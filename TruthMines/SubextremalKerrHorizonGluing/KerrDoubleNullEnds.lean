@@ -6,6 +6,8 @@ public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
 public import Mathlib.Topology.ContinuousMap.Bounded.Normed
 public import Mathlib.Analysis.ODE.Gronwall
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import Mathlib.Analysis.Calculus.Deriv.Prod
+public import Mathlib.Analysis.Calculus.ContDiff.WithLp
 
 /-!
 # Double-Null Collar Diffeomorphisms at Subextremal Kerr Horizons and Boyer–Lindquist Spheres
@@ -9944,5 +9946,3636 @@ theorem horizonCollarEnd_spec {k : ℕ} (hk : 3 ≤ k)
     rw [hosc.2.2.1 1 (by decide) μ,
       (sliceTangentVec4_horizonSlicePhi0 M_f a_f v₃ z).1,
       projH4_eq_self hz0, ← hΦz]
+
+/-! ### 4. Parametric `C^∞` Geodesic-Flow Boyer–Lindquist Initial End `Φ₁` (`v = v₁`) -/
+
+/-! #### 4A. Outgoing Null Generator on Any Exterior Boyer–Lindquist Sphere (`0 ≤ M₁`, `|a₁| ≤ M₁`) -/
+
+lemma kerrOuterHorizonRadius_nonneg {M : ℝ} (hM : 0 ≤ M) (a : ℝ) :
+    0 ≤ kerrOuterHorizonRadius M a := by
+  unfold kerrOuterHorizonRadius
+  linarith [Real.sqrt_nonneg (M ^ 2 - a ^ 2)]
+
+lemma pos_of_gt_kerrOuterHorizonRadius {M a r : ℝ} (hM : 0 ≤ M)
+    (hr : kerrOuterHorizonRadius M a < r) : 0 < r :=
+  lt_of_le_of_lt (kerrOuterHorizonRadius_nonneg hM a) hr
+
+lemma kerrDelta_pos_of_gt_outerHorizonRadius {M a r : ℝ}
+    (hM : 0 ≤ M) (ha : |a| ≤ M) (hr : kerrOuterHorizonRadius M a < r) :
+    0 < kerrDelta M a r := by
+  have hdisc : 0 ≤ M ^ 2 - a ^ 2 := by
+    have ha2 : a ^ 2 ≤ M ^ 2 := sq_le_sq.mpr (by rwa [abs_of_nonneg hM])
+    linarith
+  set s := Real.sqrt (M ^ 2 - a ^ 2)
+  have hs_nonneg : 0 ≤ s := Real.sqrt_nonneg _
+  have hs_sq : s ^ 2 = M ^ 2 - a ^ 2 := Real.sq_sqrt hdisc
+  have hr_plus : M + s < r := hr
+  have hr_minus : M - s < r := by linarith
+  have hfac : kerrDelta M a r = (r - (M + s)) * (r - (M - s)) := by
+    unfold kerrDelta
+    linear_combination hs_sq
+  rw [hfac]
+  exact mul_pos (by linarith) (by linarith)
+
+/-- Boyer–Lindquist azimuthal metric polynomial `A(M, a, r, y) = (r² + a²)² - a² Δ(M, a, r) (1 - y²)`. -/
+def kerrBL_A (M a r y : ℝ) : ℝ :=
+  (r ^ 2 + a ^ 2) ^ 2 - a ^ 2 * kerrDelta M a r * (1 - y ^ 2)
+
+lemma kerrBL_A_eq (M a r y : ℝ) :
+    kerrBL_A M a r y =
+      (r ^ 2 + a ^ 2) * kerrSigma a r y + 2 * M * r * a ^ 2 * (1 - y ^ 2) := by
+  unfold kerrBL_A kerrDelta kerrSigma
+  ring
+
+lemma stereoY_sq_le_one (isNorth : Bool) (X Y : ℝ) :
+    (stereoY isNorth X Y) ^ 2 ≤ 1 := by
+  have h := one_sub_stereoY_sq isNorth X Y
+  have hnonneg : 0 ≤ 4 * (X ^ 2 + Y ^ 2) / (1 + (X ^ 2 + Y ^ 2)) ^ 2 := by positivity
+  linarith
+
+lemma kerrBL_A_ge_pow4 (isNorth : Bool) {M r : ℝ} (hM : 0 ≤ M) (hr : 0 ≤ r) (a X Y : ℝ) :
+    r ^ 4 ≤ kerrBL_A M a r (stereoY isNorth X Y) := by
+  rw [kerrBL_A_eq]
+  unfold kerrSigma
+  have hy2 : 0 ≤ 1 - (stereoY isNorth X Y) ^ 2 := by linarith [stereoY_sq_le_one isNorth X Y]
+  have hterm2 : 0 ≤ 2 * M * r * a ^ 2 * (1 - (stereoY isNorth X Y) ^ 2) := by positivity
+  have hterm1 : r ^ 4 ≤ (r ^ 2 + a ^ 2) * (r ^ 2 + a ^ 2 * (stereoY isNorth X Y) ^ 2) := by
+    nlinarith [sq_nonneg r, sq_nonneg a, sq_nonneg (a * stereoY isNorth X Y)]
+  linarith
+
+lemma kerrBL_A_pos (isNorth : Bool) {M r : ℝ} (hM : 0 ≤ M) (hr : 0 < r) (a X Y : ℝ) :
+    0 < kerrBL_A M a r (stereoY isNorth X Y) :=
+  lt_of_lt_of_le (pow_pos hr 4) (kerrBL_A_ge_pow4 isNorth hM (le_of_lt hr) a X Y)
+
+/-- Outgoing radial velocity `ṙ = Δ₁ / (r₁² + a₁² + √A₁) > 0` at `{v_K = vK₁, r = r₁}` in ingoing Kerr
+coordinates (reduces cleanly to `ṙ = 1 / 2` at flat Minkowski `M₁ = a₁ = 0`). -/
+def blOutgoingRdot (isNorth : Bool) (M₁ a₁ r₁ X Y : ℝ) : ℝ :=
+  let y := stereoY isNorth X Y
+  kerrDelta M₁ a₁ r₁ / (r₁ ^ 2 + a₁ ^ 2 + Real.sqrt (kerrBL_A M₁ a₁ r₁ y))
+
+/-- Outgoing azimuthal velocity `φ̇ = a₁ (2 M₁ r₁ + Σ₁ ṙ) / A₁` ensuring `g_K(L₀, ∂_X) = g_K(L₀, ∂_Y) = 0`. -/
+def blOutgoingPhidot (isNorth : Bool) (M₁ a₁ r₁ X Y : ℝ) : ℝ :=
+  let y := stereoY isNorth X Y
+  (2 * M₁ * a₁ * r₁ + a₁ * kerrSigma a₁ r₁ y * blOutgoingRdot isNorth M₁ a₁ r₁ X Y) /
+    kerrBL_A M₁ a₁ r₁ y
+
+/-- Smooth outgoing null generator `L₀ = ∂_v + ṙ ∂_r + φ̇ (-Y ∂_X + X ∂_Y)` orthogonal to the
+Boyer–Lindquist coordinate sphere `{v_K = vK₁, r = r₁}` across both stereographic charts. -/
+def blOutgoingNullVec4 (isNorth : Bool) (M₁ a₁ r₁ X Y : ℝ) : Vec4 :=
+  let rdot := blOutgoingRdot isNorth M₁ a₁ r₁ X Y
+  let phidot := blOutgoingPhidot isNorth M₁ a₁ r₁ X Y
+  mkVec4 1 rdot (-phidot * Y) (phidot * X)
+
+lemma blOutgoingRdot_pos (isNorth : Bool) {M₁ a₁ r₁ : ℝ}
+    (hM₁ : 0 ≤ M₁) (ha₁ : |a₁| ≤ M₁) (hr₁ : kerrOuterHorizonRadius M₁ a₁ < r₁) (X Y : ℝ) :
+    0 < blOutgoingRdot isNorth M₁ a₁ r₁ X Y := by
+  unfold blOutgoingRdot
+  have hr_pos := pos_of_gt_kerrOuterHorizonRadius hM₁ hr₁
+  have hΔ := kerrDelta_pos_of_gt_outerHorizonRadius hM₁ ha₁ hr₁
+  have hA := kerrBL_A_pos isNorth hM₁ hr_pos a₁ X Y
+  have hden : 0 < r₁ ^ 2 + a₁ ^ 2 + Real.sqrt (kerrBL_A M₁ a₁ r₁ (stereoY isNorth X Y)) := by
+    nlinarith [sq_pos_of_pos hr_pos, sq_nonneg a₁, Real.sqrt_pos.mpr hA]
+  exact div_pos hΔ hden
+
+lemma contDiff_stereoY_pair {n : WithTop ℕ∞} (isNorth : Bool) :
+    ContDiff ℝ n (fun XY : ℝ × ℝ => stereoY isNorth XY.1 XY.2) := by
+  unfold stereoY
+  refine (contDiff_const.mul (contDiff_const.sub ((contDiff_fst.pow 2).add (contDiff_snd.pow 2)))).div
+    (contDiff_const.add ((contDiff_fst.pow 2).add (contDiff_snd.pow 2))) ?_
+  intro XY
+  exact one_add_sq_add_sq_ne_zero XY.1 XY.2
+
+lemma contDiff_blOutgoingNullVec4 {n : WithTop ℕ∞} (isNorth : Bool) {M₁ r₁ : ℝ}
+    (hM₁ : 0 ≤ M₁) (hr₁ : 0 < r₁) (a₁ : ℝ) :
+    ContDiff ℝ n (fun XY : ℝ × ℝ => blOutgoingNullVec4 isNorth M₁ a₁ r₁ XY.1 XY.2) := by
+  have hy : ContDiff ℝ n (fun XY : ℝ × ℝ => stereoY isNorth XY.1 XY.2) :=
+    contDiff_stereoY_pair isNorth
+  have hSig : ContDiff ℝ n (fun XY : ℝ × ℝ => kerrSigma a₁ r₁ (stereoY isNorth XY.1 XY.2)) := by
+    unfold kerrSigma
+    exact contDiff_const.add (contDiff_const.mul (hy.pow 2))
+  have hA : ContDiff ℝ n (fun XY : ℝ × ℝ => kerrBL_A M₁ a₁ r₁ (stereoY isNorth XY.1 XY.2)) := by
+    unfold kerrBL_A
+    exact contDiff_const.sub (contDiff_const.mul (contDiff_const.sub (hy.pow 2)))
+  have hA_ne : ∀ XY : ℝ × ℝ, kerrBL_A M₁ a₁ r₁ (stereoY isNorth XY.1 XY.2) ≠ 0 :=
+    fun XY => ne_of_gt (kerrBL_A_pos isNorth hM₁ hr₁ a₁ XY.1 XY.2)
+  have hsqA : ContDiff ℝ n
+      (fun XY : ℝ × ℝ => Real.sqrt (kerrBL_A M₁ a₁ r₁ (stereoY isNorth XY.1 XY.2))) :=
+    hA.sqrt hA_ne
+  have hrdot : ContDiff ℝ n (fun XY : ℝ × ℝ => blOutgoingRdot isNorth M₁ a₁ r₁ XY.1 XY.2) := by
+    unfold blOutgoingRdot
+    refine contDiff_const.div (contDiff_const.add hsqA) fun XY => ne_of_gt ?_
+    nlinarith [sq_pos_of_pos hr₁, sq_nonneg a₁,
+      Real.sqrt_pos.mpr (kerrBL_A_pos isNorth hM₁ hr₁ a₁ XY.1 XY.2)]
+  have hphidot : ContDiff ℝ n (fun XY : ℝ × ℝ => blOutgoingPhidot isNorth M₁ a₁ r₁ XY.1 XY.2) := by
+    unfold blOutgoingPhidot
+    exact (contDiff_const.add ((contDiff_const.mul hSig).mul hrdot)).div hA hA_ne
+  rw [contDiff_piLp]
+  intro i
+  fin_cases i
+  · simpa [blOutgoingNullVec4] using (contDiff_const : ContDiff ℝ n fun _ : ℝ × ℝ => (1 : ℝ))
+  · simpa [blOutgoingNullVec4] using hrdot
+  · simpa [blOutgoingNullVec4] using hphidot.neg.mul contDiff_snd
+  · simpa [blOutgoingNullVec4] using hphidot.mul contDiff_fst
+
+/-- Exact covector components `(g_K(z) * L₀)_α` at `z = (vK₁, r₁, X, Y)`:
+the angular components `α = 2, 3` vanish identically, `(g_K * L₀)_1 = Σ₁ / √A₁ > 0`, and
+`L₀ᵀ g_K L₀ = 0` across both stereographic charts (including the poles and flat Minkowski `M₁ = a₁ = 0`). -/
+lemma blOutgoingNull_pairings (isNorth : Bool) {M₁ r₁ : ℝ}
+    (hM₁ : 0 ≤ M₁) (hr₁ : 0 < r₁) (a₁ vK₁ X Y : ℝ) :
+    let z := mkVec4 vK₁ r₁ X Y
+    let g := kerrIngoingPolarMetric4 isNorth M₁ a₁ z
+    let L₀ := blOutgoingNullVec4 isNorth M₁ a₁ r₁ X Y
+    let y := stereoY isNorth X Y
+    bilinForm4 g L₀ L₀ = 0 ∧
+    bilinForm4 g L₀ (basisVec4 2) = 0 ∧
+    bilinForm4 g L₀ (basisVec4 3) = 0 ∧
+    bilinForm4 g (basisVec4 1) L₀ = kerrSigma a₁ r₁ y / Real.sqrt (kerrBL_A M₁ a₁ r₁ y) := by
+  intro z g L₀ y
+  have hA_pos : 0 < kerrBL_A M₁ a₁ r₁ y := kerrBL_A_pos isNorth hM₁ hr₁ a₁ X Y
+  have hA_ne : kerrBL_A M₁ a₁ r₁ y ≠ 0 := ne_of_gt hA_pos
+  set sqA := Real.sqrt (kerrBL_A M₁ a₁ r₁ y)
+  have hsqA_pos : 0 < sqA := Real.sqrt_pos.mpr hA_pos
+  have hsqA_ne : sqA ≠ 0 := ne_of_gt hsqA_pos
+  have hsqA_sq : sqA ^ 2 = kerrBL_A M₁ a₁ r₁ y := Real.sq_sqrt (le_of_lt hA_pos)
+  have hSig_pos : 0 < kerrSigma a₁ r₁ y := by
+    unfold kerrSigma; nlinarith [sq_pos_of_pos hr₁, sq_nonneg (a₁ * y)]
+  have hSig_ne : kerrSigma a₁ r₁ y ≠ 0 := ne_of_gt hSig_pos
+  have hp_ne : 1 + (X ^ 2 + Y ^ 2) ≠ 0 := one_add_sq_add_sq_ne_zero X Y
+  have hden_pos : 0 < r₁ ^ 2 + a₁ ^ 2 + sqA := by
+    nlinarith [sq_pos_of_pos hr₁, sq_nonneg a₁, hsqA_pos]
+  have hden_ne : r₁ ^ 2 + a₁ ^ 2 + sqA ≠ 0 := ne_of_gt hden_pos
+  set rdot := blOutgoingRdot isNorth M₁ a₁ r₁ X Y with hrdot_eq
+  set phidot := blOutgoingPhidot isNorth M₁ a₁ r₁ X Y with hphidot_eq
+  have hrdot_def : rdot = kerrDelta M₁ a₁ r₁ / (r₁ ^ 2 + a₁ ^ 2 + sqA) := rfl
+  have hphidot_def : phidot = (2 * M₁ * a₁ * r₁ + a₁ * kerrSigma a₁ r₁ y * rdot) /
+      kerrBL_A M₁ a₁ r₁ y := rfl
+  -- Key azimuthal orthogonality relation `H03 + rdot * H13 + phidot * H33 = 0`:
+  have hazim : (-2 * M₁ * a₁ * r₁ / kerrSigma a₁ r₁ y) + rdot * (-a₁) +
+      phidot * (((r₁ ^ 2 + a₁ ^ 2) ^ 2 - a₁ ^ 2 * kerrDelta M₁ a₁ r₁ * (1 - y ^ 2)) /
+        kerrSigma a₁ r₁ y) = 0 := by
+    have hA_unfold : (r₁ ^ 2 + a₁ ^ 2) ^ 2 - a₁ ^ 2 * kerrDelta M₁ a₁ r₁ * (1 - y ^ 2) =
+        kerrBL_A M₁ a₁ r₁ y := rfl
+    rw [hA_unfold, hphidot_def]
+    field_simp [hSig_ne, hA_ne]
+    ring
+  have hgz : g =
+      let p := 1 + (X ^ 2 + Y ^ 2)
+      let D := kerrIngoingPolarData4 M₁ a₁
+      let Q := if isNorth then D.Qpos r₁ y else D.Qneg r₁ y
+      !![D.F00 r₁ y, 1, (-4 * Y * D.H03 r₁ y) / p ^ 2, (4 * X * D.H03 r₁ y) / p ^ 2;
+         1, 0, (-4 * Y * D.H13 r₁ y) / p ^ 2, (4 * X * D.H13 r₁ y) / p ^ 2;
+         (-4 * Y * D.H03 r₁ y) / p ^ 2, (-4 * Y * D.H13 r₁ y) / p ^ 2,
+           (4 / p ^ 2) * (D.H33 r₁ y + (2 * X ^ 2 / p) * Q), (8 * X * Y / p ^ 3) * Q;
+         (4 * X * D.H03 r₁ y) / p ^ 2, (4 * X * D.H13 r₁ y) / p ^ 2,
+           (8 * X * Y / p ^ 3) * Q, (4 / p ^ 2) * (D.H33 r₁ y + (2 * Y ^ 2 / p) * Q)] := by
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      dsimp only [g, z, y, kerrIngoingPolarMetric4, stereoSym2OfPolarData4] <;>
+      simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue,
+        Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
+        Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons,
+        mkVec4_zero, mkVec4_one, mkVec4_two, mkVec4_three] <;>
+      simp [kerrIngoingPolarData4]
+  have hL2 : bilinForm4 g L₀ (basisVec4 2) = 0 := by
+    rw [hgz]
+    unfold bilinForm4
+    simp only [L₀, blOutgoingNullVec4, Fin.sum_univ_four, Matrix.of_apply,
+      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
+      Matrix.head_cons, Matrix.tail_cons, mkVec4_zero, mkVec4_one, mkVec4_two, mkVec4_three,
+      basisVec4_apply, Fin.isValue, Fin.reduceEq, ↓reduceIte, ← hrdot_eq, ← hphidot_eq, mul_zero, mul_one, one_mul, zero_mul, add_zero, zero_add]
+    dsimp only [kerrIngoingPolarData4]
+    set P := 1 + (X ^ 2 + Y ^ 2)
+    set Q := if isNorth
+      then -((1 + y) * a₁ ^ 2 * (kerrSigma a₁ r₁ y + 2 * M₁ * r₁)) / kerrSigma a₁ r₁ y
+      else -((1 - y) * a₁ ^ 2 * (kerrSigma a₁ r₁ y + 2 * M₁ * r₁)) / kerrSigma a₁ r₁ y
+    have hlin : (-4 * Y * (-2 * M₁ * a₁ * r₁ / kerrSigma a₁ r₁ y)) / P ^ 2 +
+        (-4 * Y * (-a₁)) / P ^ 2 * rdot +
+        4 / P ^ 2 * (((r₁ ^ 2 + a₁ ^ 2) ^ 2 - a₁ ^ 2 * kerrDelta M₁ a₁ r₁ * (1 - y ^ 2)) /
+          kerrSigma a₁ r₁ y + 2 * X ^ 2 / P * Q) * (-phidot * Y) +
+        8 * X * Y / P ^ 3 * Q * (phidot * X) =
+        (-4 * Y / P ^ 2) * ((-2 * M₁ * a₁ * r₁ / kerrSigma a₁ r₁ y) + rdot * (-a₁) +
+          phidot * (((r₁ ^ 2 + a₁ ^ 2) ^ 2 - a₁ ^ 2 * kerrDelta M₁ a₁ r₁ * (1 - y ^ 2)) /
+            kerrSigma a₁ r₁ y)) := by
+      field_simp [hp_ne]; ring
+    rw [hlin, hazim, mul_zero]
+  have hL3 : bilinForm4 g L₀ (basisVec4 3) = 0 := by
+    rw [hgz]
+    unfold bilinForm4
+    simp only [L₀, blOutgoingNullVec4, Fin.sum_univ_four, Matrix.of_apply,
+      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
+      Matrix.head_cons, Matrix.tail_cons, mkVec4_zero, mkVec4_one, mkVec4_two, mkVec4_three,
+      basisVec4_apply, Fin.isValue, Fin.reduceEq, ↓reduceIte, ← hrdot_eq, ← hphidot_eq, mul_zero, mul_one, one_mul, zero_mul, add_zero, zero_add]
+    dsimp only [kerrIngoingPolarData4]
+    set P := 1 + (X ^ 2 + Y ^ 2)
+    set Q := if isNorth
+      then -((1 + y) * a₁ ^ 2 * (kerrSigma a₁ r₁ y + 2 * M₁ * r₁)) / kerrSigma a₁ r₁ y
+      else -((1 - y) * a₁ ^ 2 * (kerrSigma a₁ r₁ y + 2 * M₁ * r₁)) / kerrSigma a₁ r₁ y
+    have hlin : (4 * X * (-2 * M₁ * a₁ * r₁ / kerrSigma a₁ r₁ y)) / P ^ 2 +
+        (4 * X * (-a₁)) / P ^ 2 * rdot +
+        8 * X * Y / P ^ 3 * Q * (-phidot * Y) +
+        4 / P ^ 2 * (((r₁ ^ 2 + a₁ ^ 2) ^ 2 - a₁ ^ 2 * kerrDelta M₁ a₁ r₁ * (1 - y ^ 2)) /
+          kerrSigma a₁ r₁ y + 2 * Y ^ 2 / P * Q) * (phidot * X) =
+        (4 * X / P ^ 2) * ((-2 * M₁ * a₁ * r₁ / kerrSigma a₁ r₁ y) + rdot * (-a₁) +
+          phidot * (((r₁ ^ 2 + a₁ ^ 2) ^ 2 - a₁ ^ 2 * kerrDelta M₁ a₁ r₁ * (1 - y ^ 2)) /
+            kerrSigma a₁ r₁ y)) := by
+      field_simp [hp_ne]; ring
+    rw [hlin, hazim, mul_zero]
+  have hs2 : 4 * (X ^ 2 + Y ^ 2) / (1 + (X ^ 2 + Y ^ 2)) ^ 2 = 1 - y ^ 2 :=
+    (one_sub_stereoY_sq isNorth X Y).symm
+  have hcr : bilinForm4 g (basisVec4 1) L₀ = kerrSigma a₁ r₁ y / sqA := by
+    rw [hgz]
+    unfold bilinForm4
+    simp only [L₀, blOutgoingNullVec4, Fin.sum_univ_four, Matrix.of_apply,
+      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
+      Matrix.head_cons, Matrix.tail_cons, mkVec4_zero, mkVec4_one, mkVec4_two, mkVec4_three,
+      basisVec4_apply, Fin.isValue, Fin.reduceEq, ↓reduceIte, ← hrdot_eq, ← hphidot_eq, mul_zero, mul_one, one_mul, zero_mul, add_zero, zero_add]
+    dsimp only [kerrIngoingPolarData4]
+    have h1 : 1 + (-4 * Y * -a₁) / (1 + (X ^ 2 + Y ^ 2)) ^ 2 * (-phidot * Y) +
+        4 * X * -a₁ / (1 + (X ^ 2 + Y ^ 2)) ^ 2 * (phidot * X) =
+        1 - a₁ * (4 * (X ^ 2 + Y ^ 2) / (1 + (X ^ 2 + Y ^ 2)) ^ 2) * phidot := by
+      field_simp [hp_ne]; ring
+    rw [h1, hs2, hphidot_def, hrdot_def]
+    have hA_rel := kerrBL_A_eq M₁ a₁ r₁ y
+    have hA_def : kerrBL_A M₁ a₁ r₁ y =
+        (r₁ ^ 2 + a₁ ^ 2) ^ 2 - a₁ ^ 2 * kerrDelta M₁ a₁ r₁ * (1 - y ^ 2) := rfl
+    apply sub_eq_zero.mp
+    field_simp [hA_ne, hden_ne, hsqA_ne]
+    linear_combination
+      (kerrSigma a₁ r₁ y * (r₁ ^ 2 + a₁ ^ 2)) * hsqA_sq +
+      (sqA * (r₁ ^ 2 + a₁ ^ 2 + sqA)) * hA_rel +
+      (-kerrSigma a₁ r₁ y * sqA) * hA_def
+  have hsym : g.IsSymm := by
+    ext i j; rw [hgz]; fin_cases i <;> fin_cases j <;> rfl
+  have hL00 : bilinForm4 g L₀ L₀ = 0 := by
+    have hdecomp : L₀ = basisVec4 0 + rdot • basisVec4 1 +
+        (-phidot * Y) • basisVec4 2 + (phidot * X) • basisVec4 3 := by
+      ext i; fin_cases i <;> simp [L₀, blOutgoingNullVec4, ← hrdot_eq, ← hphidot_eq, basisVec4_apply]
+    have hbilin_add_r : ∀ A B C : Vec4, bilinForm4 g A (B + C) = bilinForm4 g A B + bilinForm4 g A C := by
+      intro A B C; unfold bilinForm4
+      simp only [PiLp.add_apply]
+      rw [← Finset.sum_add_distrib]
+      refine Finset.sum_congr rfl fun α _ => ?_
+      rw [← Finset.sum_add_distrib]
+      refine Finset.sum_congr rfl fun β _ => by ring
+    have hbilin_smul_r : ∀ A B : Vec4, ∀ c : ℝ, bilinForm4 g A (c • B) = c * bilinForm4 g A B := by
+      intro A B c; unfold bilinForm4
+      simp only [PiLp.smul_apply, smul_eq_mul, Finset.mul_sum]
+      refine Finset.sum_congr rfl fun α _ => Finset.sum_congr rfl fun β _ => by ring
+    have hL1 : bilinForm4 g L₀ (basisVec4 1) = kerrSigma a₁ r₁ y / sqA := by
+      unfold bilinForm4 at hcr ⊢
+      calc ∑ i : Fin 4, ∑ j : Fin 4, g i j * L₀ i * basisVec4 1 j
+          = ∑ j : Fin 4, ∑ i : Fin 4, g i j * L₀ i * basisVec4 1 j := Finset.sum_comm
+        _ = ∑ j : Fin 4, ∑ i : Fin 4, g j i * basisVec4 1 j * L₀ i :=
+            Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun i _ => by
+              rw [hsym.apply j i]; ring
+        _ = kerrSigma a₁ r₁ y / sqA := hcr
+    have hL0 : bilinForm4 g L₀ (basisVec4 0) =
+        -(1 - 2 * M₁ * r₁ / kerrSigma a₁ r₁ y) + rdot +
+          (1 - y ^ 2) * (-2 * M₁ * a₁ * r₁ / kerrSigma a₁ r₁ y) * phidot := by
+      rw [hgz]
+      unfold bilinForm4
+      simp only [L₀, blOutgoingNullVec4, Fin.sum_univ_four, Matrix.of_apply,
+        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
+        Matrix.head_cons, Matrix.tail_cons, mkVec4_zero, mkVec4_one, mkVec4_two, mkVec4_three,
+        basisVec4_apply, Fin.isValue, Fin.reduceEq, ↓reduceIte, ← hrdot_eq, ← hphidot_eq, mul_zero, mul_one, one_mul, zero_mul, add_zero, zero_add]
+      dsimp only [kerrIngoingPolarData4]
+      have h0 : -(1 - 2 * M₁ * r₁ / kerrSigma a₁ r₁ y) + rdot +
+          (-4 * Y * (-2 * M₁ * a₁ * r₁ / kerrSigma a₁ r₁ y)) / (1 + (X ^ 2 + Y ^ 2)) ^ 2 * (-phidot * Y) +
+          4 * X * (-2 * M₁ * a₁ * r₁ / kerrSigma a₁ r₁ y) / (1 + (X ^ 2 + Y ^ 2)) ^ 2 * (phidot * X) =
+          -(1 - 2 * M₁ * r₁ / kerrSigma a₁ r₁ y) + rdot +
+            (4 * (X ^ 2 + Y ^ 2) / (1 + (X ^ 2 + Y ^ 2)) ^ 2) *
+              (-2 * M₁ * a₁ * r₁ / kerrSigma a₁ r₁ y) * phidot := by
+        field_simp [hp_ne]; ring
+      rw [h0, hs2]
+    calc bilinForm4 g L₀ L₀
+        = bilinForm4 g L₀ (basisVec4 0 + rdot • basisVec4 1 +
+            (-phidot * Y) • basisVec4 2 + (phidot * X) • basisVec4 3) := by
+          conv_rhs => rw [← hdecomp]
+      _ = bilinForm4 g L₀ (basisVec4 0) + rdot * bilinForm4 g L₀ (basisVec4 1) +
+            (-phidot * Y) * bilinForm4 g L₀ (basisVec4 2) +
+            (phidot * X) * bilinForm4 g L₀ (basisVec4 3) := by
+          rw [hbilin_add_r, hbilin_add_r, hbilin_add_r, hbilin_smul_r, hbilin_smul_r, hbilin_smul_r]
+      _ = 0 := by
+          rw [hL0, hL1, hL2, hL3, mul_zero, mul_zero, add_zero, add_zero, hphidot_def, hrdot_def]
+          have hSig_def : kerrSigma a₁ r₁ y = r₁ ^ 2 + a₁ ^ 2 * y ^ 2 := rfl
+          have hΔ_def : kerrDelta M₁ a₁ r₁ = r₁ ^ 2 - 2 * M₁ * r₁ + a₁ ^ 2 := rfl
+          have hA_def : kerrBL_A M₁ a₁ r₁ y =
+              (r₁ ^ 2 + a₁ ^ 2) ^ 2 - a₁ ^ 2 * (r₁ ^ 2 - 2 * M₁ * r₁ + a₁ ^ 2) * (1 - y ^ 2) := rfl
+          have hsq2 : sqA ^ 2 =
+              (r₁ ^ 2 + a₁ ^ 2) ^ 2 - a₁ ^ 2 * (r₁ ^ 2 - 2 * M₁ * r₁ + a₁ ^ 2) * (1 - y ^ 2) := by
+            rw [hsqA_sq, hA_def]
+          have hsq3 : sqA ^ 3 = sqA *
+              ((r₁ ^ 2 + a₁ ^ 2) ^ 2 - a₁ ^ 2 * (r₁ ^ 2 - 2 * M₁ * r₁ + a₁ ^ 2) * (1 - y ^ 2)) := by
+            rw [show sqA ^ 3 = sqA * sqA ^ 2 by ring, hsq2]
+          have hsq4 : sqA ^ 4 =
+              ((r₁ ^ 2 + a₁ ^ 2) ^ 2 - a₁ ^ 2 * (r₁ ^ 2 - 2 * M₁ * r₁ + a₁ ^ 2) * (1 - y ^ 2)) ^ 2 := by
+            rw [show sqA ^ 4 = (sqA ^ 2) ^ 2 by ring, hsq2]
+          apply sub_eq_zero.mp
+          field_simp [hSig_ne, hA_ne, hden_ne, hsqA_ne]
+          rw [hSig_def, hΔ_def, hA_def]
+          ring_nf
+          simp only [hsq4, hsq3, hsq2]
+          ring
+  exact ⟨hL00, hL2, hL3, hcr⟩
+
+lemma blOutgoingNull_cr_pos (isNorth : Bool) {M₁ r₁ : ℝ}
+    (hM₁ : 0 ≤ M₁) (hr₁ : 0 < r₁) (a₁ vK₁ X Y : ℝ) :
+    0 < bilinForm4 (kerrIngoingPolarMetric4 isNorth M₁ a₁ (mkVec4 vK₁ r₁ X Y))
+          (basisVec4 1) (blOutgoingNullVec4 isNorth M₁ a₁ r₁ X Y) := by
+  rw [(blOutgoingNull_pairings isNorth hM₁ hr₁ a₁ vK₁ X Y).2.2.2]
+  have hSig : 0 < kerrSigma a₁ r₁ (stereoY isNorth X Y) := by
+    unfold kerrSigma; nlinarith [sq_pos_of_pos hr₁, sq_nonneg (a₁ * stereoY isNorth X Y)]
+  exact div_pos hSig (Real.sqrt_pos.mpr (kerrBL_A_pos isNorth hM₁ hr₁ a₁ X Y))
+
+lemma blOutgoingNullVec4_halfTurn (isNorth : Bool) (M₁ a₁ r₁ X Y : ℝ) :
+    blOutgoingNullVec4 isNorth M₁ a₁ r₁ (-X) (-Y) =
+      halfTurnPolar4 (blOutgoingNullVec4 isNorth M₁ a₁ r₁ X Y) := by
+  have hy : stereoY isNorth (-X) (-Y) = stereoY isNorth X Y := by
+    unfold stereoY; ring
+  have hrdot : blOutgoingRdot isNorth M₁ a₁ r₁ (-X) (-Y) =
+      blOutgoingRdot isNorth M₁ a₁ r₁ X Y := by
+    unfold blOutgoingRdot; simp only [hy]
+  have hphidot : blOutgoingPhidot isNorth M₁ a₁ r₁ (-X) (-Y) =
+      blOutgoingPhidot isNorth M₁ a₁ r₁ X Y := by
+    unfold blOutgoingPhidot; simp only [hy, hrdot]
+  ext i
+  fin_cases i <;>
+    simp [blOutgoingNullVec4, halfTurnPolar4, hrdot, hphidot]
+
+lemma stereoY_stereoTransition_pair {X Y : ℝ} (hXY : X ^ 2 + Y ^ 2 ≠ 0) :
+    stereoY false (X / (X ^ 2 + Y ^ 2)) (Y / (X ^ 2 + Y ^ 2)) = stereoY true X Y := by
+  unfold stereoY poleSign
+  simp only [Bool.false_eq_true, ↓reduceIte]
+  have hp : 1 + (X ^ 2 + Y ^ 2) ≠ 0 := one_add_sq_add_sq_ne_zero X Y
+  have hpm : 1 + ((X / (X ^ 2 + Y ^ 2)) ^ 2 + (Y / (X ^ 2 + Y ^ 2)) ^ 2) ≠ 0 :=
+    one_add_sq_add_sq_ne_zero _ _
+  apply sub_eq_zero.mp
+  field_simp [hXY, hp, hpm]
+  ring
+
+lemma blOutgoingNullVec4_stereoTransition (M₁ a₁ vK₁ r₁ : ℝ) {X Y : ℝ}
+    (hXY : X ^ 2 + Y ^ 2 ≠ 0) :
+    let z := mkVec4 vK₁ r₁ X Y
+    let ρ2 := X ^ 2 + Y ^ 2
+    jacobianMat4 stereoTransition4 z *ᵥ blOutgoingNullVec4 true M₁ a₁ r₁ X Y =
+      blOutgoingNullVec4 false M₁ a₁ r₁ (X / ρ2) (Y / ρ2) := by
+  intro z ρ2
+  have hz : (z 2) ^ 2 + (z 3) ^ 2 ≠ 0 := by simpa [z] using hXY
+  have hy := stereoY_stereoTransition_pair hXY
+  have hrdot : blOutgoingRdot false M₁ a₁ r₁ (X / ρ2) (Y / ρ2) =
+      blOutgoingRdot true M₁ a₁ r₁ X Y := by
+    unfold blOutgoingRdot; simp only [ρ2, hy]
+  have hphidot : blOutgoingPhidot false M₁ a₁ r₁ (X / ρ2) (Y / ρ2) =
+      blOutgoingPhidot true M₁ a₁ r₁ X Y := by
+    unfold blOutgoingPhidot; simp only [ρ2, hy, hrdot]
+  rw [jacobianMat4_stereoTransition4 hz]
+  ext i
+  fin_cases i <;>
+    simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_four, Matrix.of_apply,
+      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
+      Matrix.head_cons, Matrix.tail_cons, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue,
+      blOutgoingNullVec4, z, mkVec4_zero, mkVec4_one, mkVec4_two, mkVec4_three, hrdot, hphidot]
+  · ring
+  · ring
+  · dsimp [ρ2]; field_simp [hXY]; ring
+  · dsimp [ρ2]; field_simp [hXY]; ring
+
+/-! #### 4B. Real-Analytic Banach-Algebra Lift of Polar Kerr Christoffel Symbols on `C([0, 1])` -/
+
+abbrev BCF01 := UnitInterval01 →ᵇ ℝ
+
+def constBCF01 : ℝ →L[ℝ] BCF01 :=
+  LinearMap.mkContinuous
+    { toFun := fun c => BoundedContinuousFunction.const UnitInterval01 c
+      map_add' := fun a b => by ext s; simp
+      map_smul' := fun r a => by ext s; simp }
+    1
+    (fun c => by
+      rw [one_mul]
+      exact (BoundedContinuousFunction.norm_le (norm_nonneg c)).mpr fun s => le_rfl)
+
+@[simp]
+lemma constBCF01_apply (c : ℝ) (s : UnitInterval01) : constBCF01 c s = c := rfl
+
+def vecAtBCF01 (γ : Fin 4 → BCF01) (s : UnitInterval01) : Vec4 :=
+  WithLp.toLp 2 fun i => γ i s
+
+@[simp]
+lemma vecAtBCF01_apply (γ : Fin 4 → BCF01) (s : UnitInterval01) (i : Fin 4) :
+    vecAtBCF01 γ s i = γ i s := rfl
+
+/-- A scalar field `f : Vec4 → ℝ` on `U` admits a real-analytic (`ContDiffAt ℝ ω`) superposition
+lift `(Fin 4 → BCF01) → BCF01` on `{γ | ∀ s ∈ [0, 1], γ(s) ∈ U}`. -/
+def LiftableAnalyticOn (U : Set Vec4) (f : Vec4 → ℝ) : Prop :=
+  ∃ F : (Fin 4 → BCF01) → BCF01,
+    (∀ γ : Fin 4 → BCF01, (∀ s : UnitInterval01, vecAtBCF01 γ s ∈ U) →
+      ContDiffAt ℝ (⊤ : WithTop ℕ∞) F γ) ∧
+    (∀ γ : Fin 4 → BCF01, (∀ s : UnitInterval01, vecAtBCF01 γ s ∈ U) →
+      ∀ s : UnitInterval01, F γ s = f (vecAtBCF01 γ s))
+
+lemma LiftableAnalyticOn.congr {U : Set Vec4} {f g : Vec4 → ℝ}
+    (hf : LiftableAnalyticOn U f) (hfg : ∀ z ∈ U, g z = f z) :
+    LiftableAnalyticOn U g := by
+  rcases hf with ⟨F, hF_cd, hF_ev⟩
+  exact ⟨F, hF_cd, fun γ hγ s => (hF_ev γ hγ s).trans (hfg _ (hγ s)).symm⟩
+
+lemma LiftableAnalyticOn.const (U : Set Vec4) (c : ℝ) :
+    LiftableAnalyticOn U (fun _ => c) :=
+  ⟨fun _ => constBCF01 c, fun _ _ => contDiffAt_const, fun _ _ _ => rfl⟩
+
+lemma LiftableAnalyticOn.coord (U : Set Vec4) (i : Fin 4) :
+    LiftableAnalyticOn U (fun z => z i) :=
+  ⟨fun γ => γ i,
+   fun _ _ => (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 4 => BCF01) i).contDiff.contDiffAt,
+   fun _ _ _ => rfl⟩
+
+lemma LiftableAnalyticOn.add {U : Set Vec4} {f g : Vec4 → ℝ}
+    (hf : LiftableAnalyticOn U f) (hg : LiftableAnalyticOn U g) :
+    LiftableAnalyticOn U (fun z => f z + g z) := by
+  rcases hf with ⟨F, hF_cd, hF_ev⟩
+  rcases hg with ⟨G, hG_cd, hG_ev⟩
+  refine ⟨fun γ => F γ + G γ, fun γ hγ => (hF_cd γ hγ).add (hG_cd γ hγ), fun γ hγ s => ?_⟩
+  change F γ s + G γ s = f (vecAtBCF01 γ s) + g (vecAtBCF01 γ s)
+  rw [hF_ev γ hγ s, hG_ev γ hγ s]
+
+lemma LiftableAnalyticOn.sub {U : Set Vec4} {f g : Vec4 → ℝ}
+    (hf : LiftableAnalyticOn U f) (hg : LiftableAnalyticOn U g) :
+    LiftableAnalyticOn U (fun z => f z - g z) := by
+  rcases hf with ⟨F, hF_cd, hF_ev⟩
+  rcases hg with ⟨G, hG_cd, hG_ev⟩
+  refine ⟨fun γ => F γ - G γ, fun γ hγ => (hF_cd γ hγ).sub (hG_cd γ hγ), fun γ hγ s => ?_⟩
+  change F γ s - G γ s = f (vecAtBCF01 γ s) - g (vecAtBCF01 γ s)
+  rw [hF_ev γ hγ s, hG_ev γ hγ s]
+
+lemma LiftableAnalyticOn.neg {U : Set Vec4} {f : Vec4 → ℝ}
+    (hf : LiftableAnalyticOn U f) :
+    LiftableAnalyticOn U (fun z => -f z) := by
+  rcases hf with ⟨F, hF_cd, hF_ev⟩
+  refine ⟨fun γ => -F γ, fun γ hγ => (hF_cd γ hγ).neg, fun γ hγ s => ?_⟩
+  change -(F γ s) = -f (vecAtBCF01 γ s)
+  rw [hF_ev γ hγ s]
+
+lemma LiftableAnalyticOn.mul {U : Set Vec4} {f g : Vec4 → ℝ}
+    (hf : LiftableAnalyticOn U f) (hg : LiftableAnalyticOn U g) :
+    LiftableAnalyticOn U (fun z => f z * g z) := by
+  rcases hf with ⟨F, hF_cd, hF_ev⟩
+  rcases hg with ⟨G, hG_cd, hG_ev⟩
+  refine ⟨fun γ => F γ * G γ, fun γ hγ => (hF_cd γ hγ).mul (hG_cd γ hγ), fun γ hγ s => ?_⟩
+  change F γ s * G γ s = f (vecAtBCF01 γ s) * g (vecAtBCF01 γ s)
+  rw [hF_ev γ hγ s, hG_ev γ hγ s]
+
+lemma LiftableAnalyticOn.pow {U : Set Vec4} {f : Vec4 → ℝ}
+    (hf : LiftableAnalyticOn U f) (m : ℕ) :
+    LiftableAnalyticOn U (fun z => (f z) ^ m) := by
+  induction m with
+  | zero => simpa using LiftableAnalyticOn.const U 1
+  | succ m ih =>
+    simpa [pow_succ] using ih.mul hf
+
+lemma LiftableAnalyticOn.sum {ι : Type*} (S : Finset ι) {U : Set Vec4}
+    {f : ι → Vec4 → ℝ} (hf : ∀ i ∈ S, LiftableAnalyticOn U (f i)) :
+    LiftableAnalyticOn U (fun z => ∑ i ∈ S, f i z) := by
+  classical
+  induction S using Finset.induction_on with
+  | empty => simpa using LiftableAnalyticOn.const U 0
+  | @insert a S ha ih =>
+    have h1 := hf a (Finset.mem_insert_self a S)
+    have h2 := ih (fun i hi => hf i (Finset.mem_insert_of_mem hi))
+    exact (h1.add h2).congr fun z _ => by simp [Finset.sum_insert ha]
+
+lemma LiftableAnalyticOn.prod {ι : Type*} (S : Finset ι) {U : Set Vec4}
+    {f : ι → Vec4 → ℝ} (hf : ∀ i ∈ S, LiftableAnalyticOn U (f i)) :
+    LiftableAnalyticOn U (fun z => ∏ i ∈ S, f i z) := by
+  classical
+  induction S using Finset.induction_on with
+  | empty => simpa using LiftableAnalyticOn.const U 1
+  | @insert a S ha ih =>
+    have h1 := hf a (Finset.mem_insert_self a S)
+    have h2 := ih (fun i hi => hf i (Finset.mem_insert_of_mem hi))
+    exact (h1.mul h2).congr fun z _ => by simp [Finset.prod_insert ha]
+
+lemma isUnit_bcf01_of_forall_ne_zero (g : BCF01) (hg : ∀ s : UnitInterval01, g s ≠ 0) :
+    ∃ u : BCF01ˣ, ↑u = g ∧ ∀ s : UnitInterval01, (↑u⁻¹ : BCF01) s = (g s)⁻¹ := by
+  let g_inv : BCF01 :=
+    BoundedContinuousFunction.mkOfCompact ⟨fun s => (g s)⁻¹, g.continuous.inv₀ hg⟩
+  have hmul1 : g * g_inv = 1 := by
+    ext s; change g s * (g s)⁻¹ = 1; exact mul_inv_cancel₀ (hg s)
+  have hmul2 : g_inv * g = 1 := by
+    ext s; change (g s)⁻¹ * g s = 1; exact inv_mul_cancel₀ (hg s)
+  refine ⟨⟨g, g_inv, hmul1, hmul2⟩, rfl, fun _ => rfl⟩
+
+lemma LiftableAnalyticOn.div {U : Set Vec4} {f g : Vec4 → ℝ}
+    (hf : LiftableAnalyticOn U f) (hg : LiftableAnalyticOn U g)
+    (hne : ∀ z ∈ U, g z ≠ 0) :
+    LiftableAnalyticOn U (fun z => f z / g z) := by
+  rcases hf with ⟨F, hF_cd, hF_ev⟩
+  rcases hg with ⟨G, hG_cd, hG_ev⟩
+  refine ⟨fun γ => F γ * Ring.inverse (G γ), fun γ hγ => ?_, fun γ hγ s => ?_⟩
+  · obtain ⟨u, hu_eq, _⟩ := isUnit_bcf01_of_forall_ne_zero (G γ)
+      (fun s => by rw [hG_ev γ hγ s]; exact hne _ (hγ s))
+    have hinv_cd : ContDiffAt ℝ (⊤ : WithTop ℕ∞) Ring.inverse (G γ) := by
+      rw [← hu_eq]
+      exact contDiffAt_ringInverse ℝ (n := (⊤ : WithTop ℕ∞)) u
+    exact (hF_cd γ hγ).mul (hinv_cd.comp γ (hG_cd γ hγ))
+  · obtain ⟨u, hu_eq, hu_inv⟩ := isUnit_bcf01_of_forall_ne_zero (G γ)
+      (fun t => by rw [hG_ev γ hγ t]; exact hne _ (hγ t))
+    have hri : Ring.inverse (G γ) = (↑u⁻¹ : BCF01) := by
+      rw [← hu_eq, Ring.inverse_unit]
+    change F γ s * (Ring.inverse (G γ)) s = f (vecAtBCF01 γ s) / g (vecAtBCF01 γ s)
+    rw [hri, hu_inv s, hF_ev γ hγ s, hG_ev γ hγ s, div_eq_mul_inv]
+
+/-- A `C¹` scalar field on open `U` such that both `f` and all four partial derivatives `pderiv4 μ f`
+admit real-analytic lifts to `BCF01`. -/
+def SmoothRationalAnalyticOn (U : Set Vec4) (f : Vec4 → ℝ) : Prop :=
+  ContDiffOn ℝ 1 f U ∧ LiftableAnalyticOn U f ∧ ∀ μ : Fin 4, LiftableAnalyticOn U (pderiv4 μ f)
+
+lemma SmoothRationalAnalyticOn.const {U : Set Vec4} (c : ℝ) :
+    SmoothRationalAnalyticOn U (fun _ => c) :=
+  ⟨contDiffOn_const, LiftableAnalyticOn.const U c,
+   fun μ => (LiftableAnalyticOn.const U 0).congr fun z _ => pderiv4_const μ c z⟩
+
+lemma SmoothRationalAnalyticOn.coord {U : Set Vec4} (i : Fin 4) :
+    SmoothRationalAnalyticOn U (fun z => z i) :=
+  ⟨contDiffOn_coord4 i U, LiftableAnalyticOn.coord U i,
+   fun μ => (LiftableAnalyticOn.const U (if i = μ then 1 else 0)).congr
+     fun z _ => pderiv4_coord μ i z⟩
+
+lemma SmoothRationalAnalyticOn.add {U : Set Vec4} (hU : IsOpen U) {f g : Vec4 → ℝ}
+    (hf : SmoothRationalAnalyticOn U f) (hg : SmoothRationalAnalyticOn U g) :
+    SmoothRationalAnalyticOn U (fun z => f z + g z) := by
+  refine ⟨hf.1.add hg.1, hf.2.1.add hg.2.1, fun μ => ((hf.2.2 μ).add (hg.2.2 μ)).congr fun z hz => ?_⟩
+  exact pderiv4_add ((hf.1.contDiffAt (hU.mem_nhds hz)).differentiableAt one_ne_zero)
+    ((hg.1.contDiffAt (hU.mem_nhds hz)).differentiableAt one_ne_zero) μ
+
+lemma SmoothRationalAnalyticOn.sub {U : Set Vec4} (hU : IsOpen U) {f g : Vec4 → ℝ}
+    (hf : SmoothRationalAnalyticOn U f) (hg : SmoothRationalAnalyticOn U g) :
+    SmoothRationalAnalyticOn U (fun z => f z - g z) := by
+  refine ⟨hf.1.sub hg.1, hf.2.1.sub hg.2.1, fun μ => ((hf.2.2 μ).sub (hg.2.2 μ)).congr fun z hz => ?_⟩
+  exact pderiv4_sub ((hf.1.contDiffAt (hU.mem_nhds hz)).differentiableAt one_ne_zero)
+    ((hg.1.contDiffAt (hU.mem_nhds hz)).differentiableAt one_ne_zero) μ
+
+lemma SmoothRationalAnalyticOn.neg {U : Set Vec4} (hU : IsOpen U) {f : Vec4 → ℝ}
+    (hf : SmoothRationalAnalyticOn U f) :
+    SmoothRationalAnalyticOn U (fun z => -f z) := by
+  simpa [zero_sub] using (SmoothRationalAnalyticOn.const 0).sub hU hf
+
+lemma SmoothRationalAnalyticOn.mul {U : Set Vec4} (hU : IsOpen U) {f g : Vec4 → ℝ}
+    (hf : SmoothRationalAnalyticOn U f) (hg : SmoothRationalAnalyticOn U g) :
+    SmoothRationalAnalyticOn U (fun z => f z * g z) := by
+  refine ⟨hf.1.mul hg.1, hf.2.1.mul hg.2.1, fun μ =>
+    (((hf.2.2 μ).mul hg.2.1).add (hf.2.1.mul (hg.2.2 μ))).congr fun z hz => ?_⟩
+  exact pderiv4_mul ((hf.1.contDiffAt (hU.mem_nhds hz)).differentiableAt one_ne_zero)
+    ((hg.1.contDiffAt (hU.mem_nhds hz)).differentiableAt one_ne_zero) μ
+
+lemma SmoothRationalAnalyticOn.pow {U : Set Vec4} (hU : IsOpen U) {f : Vec4 → ℝ}
+    (hf : SmoothRationalAnalyticOn U f) (m : ℕ) :
+    SmoothRationalAnalyticOn U (fun z => (f z) ^ m) := by
+  induction m with
+  | zero => simpa using SmoothRationalAnalyticOn.const (U := U) 1
+  | succ m ih => simpa [pow_succ] using ih.mul hU hf
+
+lemma SmoothRationalAnalyticOn.div {U : Set Vec4} (hU : IsOpen U) {f g : Vec4 → ℝ}
+    (hf : SmoothRationalAnalyticOn U f) (hg : SmoothRationalAnalyticOn U g)
+    (hne : ∀ z ∈ U, g z ≠ 0) :
+    SmoothRationalAnalyticOn U (fun z => f z / g z) := by
+  refine ⟨hf.1.div hg.1 hne, hf.2.1.div hg.2.1 hne, fun μ =>
+    ((((hf.2.2 μ).mul hg.2.1).sub (hf.2.1.mul (hg.2.2 μ))).div
+      (hg.2.1.pow 2) (fun z hz => pow_ne_zero 2 (hne z hz))).congr fun z hz => ?_⟩
+  exact pderiv4_div_of_ne ((hf.1.contDiffAt (hU.mem_nhds hz)).differentiableAt one_ne_zero)
+    ((hg.1.contDiffAt (hU.mem_nhds hz)).differentiableAt one_ne_zero) (hne z hz) μ
+
+lemma smoothRationalAnalyticOn_kerrIngoingPolarMetric4
+    (isNorth : Bool) (M a : ℝ) (α β : Fin 4) :
+    SmoothRationalAnalyticOn kerrPositiveRadiusDomain4
+      (fun z => kerrIngoingPolarMetric4 isNorth M a z α β) := by
+  let U := kerrPositiveRadiusDomain4
+  have hU : IsOpen U := isOpen_kerrPositiveRadiusDomain4
+  have hc0 := SmoothRationalAnalyticOn.coord (U := U) 0
+  have hc1 := SmoothRationalAnalyticOn.coord (U := U) 1
+  have hc2 := SmoothRationalAnalyticOn.coord (U := U) 2
+  have hc3 := SmoothRationalAnalyticOn.coord (U := U) 3
+  have hρ2 : SmoothRationalAnalyticOn U (fun z => (z 2) ^ 2 + (z 3) ^ 2) :=
+    (hc2.pow hU 2).add hU (hc3.pow hU 2)
+  have hp : SmoothRationalAnalyticOn U (fun z => 1 + ((z 2) ^ 2 + (z 3) ^ 2)) :=
+    (SmoothRationalAnalyticOn.const 1).add hU hρ2
+  have hp_ne : ∀ z ∈ U, 1 + ((z 2) ^ 2 + (z 3) ^ 2) ≠ 0 :=
+    fun z _ => one_add_sq_add_sq_ne_zero (z 2) (z 3)
+  have hy : SmoothRationalAnalyticOn U (fun z => stereoY isNorth (z 2) (z 3)) := by
+    unfold stereoY
+    exact ((SmoothRationalAnalyticOn.const (poleSign isNorth)).mul hU
+      ((SmoothRationalAnalyticOn.const 1).sub hU hρ2)).div hU hp hp_ne
+  have hSig : SmoothRationalAnalyticOn U
+      (fun z => kerrSigma a (z 1) (stereoY isNorth (z 2) (z 3))) := by
+    unfold kerrSigma
+    exact (hc1.pow hU 2).add hU ((SmoothRationalAnalyticOn.const (a ^ 2)).mul hU (hy.pow hU 2))
+  have hSig_ne : ∀ z ∈ U, kerrSigma a (z 1) (stereoY isNorth (z 2) (z 3)) ≠ 0 := by
+    intro z hz
+    have hr : 0 < z 1 := hz
+    unfold kerrSigma
+    exact ne_of_gt (by nlinarith [sq_pos_of_pos hr, sq_nonneg (a * stereoY isNorth (z 2) (z 3))])
+  have hΔ : SmoothRationalAnalyticOn U (fun z => kerrDelta M a (z 1)) := by
+    unfold kerrDelta
+    exact ((hc1.pow hU 2).sub hU
+      (((SmoothRationalAnalyticOn.const (2 * M)).mul hU hc1))).add hU
+      (SmoothRationalAnalyticOn.const (a ^ 2))
+  have hF00 : SmoothRationalAnalyticOn U
+      (fun z => (kerrIngoingPolarData4 M a).F00 (z 1) (stereoY isNorth (z 2) (z 3))) := by
+    dsimp only [kerrIngoingPolarData4]
+    exact ((SmoothRationalAnalyticOn.const 1).sub hU
+      ((((SmoothRationalAnalyticOn.const (2 * M)).mul hU hc1)).div hU hSig hSig_ne)).neg hU
+  have hH03 : SmoothRationalAnalyticOn U
+      (fun z => (kerrIngoingPolarData4 M a).H03 (z 1) (stereoY isNorth (z 2) (z 3))) := by
+    dsimp only [kerrIngoingPolarData4]
+    exact (((SmoothRationalAnalyticOn.const (-2 * M * a)).mul hU hc1)).div hU hSig hSig_ne
+  have hH33 : SmoothRationalAnalyticOn U
+      (fun z => (kerrIngoingPolarData4 M a).H33 (z 1) (stereoY isNorth (z 2) (z 3))) := by
+    dsimp only [kerrIngoingPolarData4]
+    exact ((((hc1.pow hU 2).add hU (SmoothRationalAnalyticOn.const (a ^ 2))).pow hU 2).sub hU
+      (((SmoothRationalAnalyticOn.const (a ^ 2)).mul hU hΔ).mul hU
+        ((SmoothRationalAnalyticOn.const 1).sub hU (hy.pow hU 2)))).div hU hSig hSig_ne
+  have hQ : SmoothRationalAnalyticOn U
+      (fun z => if isNorth
+        then (kerrIngoingPolarData4 M a).Qpos (z 1) (stereoY isNorth (z 2) (z 3))
+        else (kerrIngoingPolarData4 M a).Qneg (z 1) (stereoY isNorth (z 2) (z 3))) := by
+    cases isNorth <;> dsimp only [ ↓reduceIte, Bool.false_eq_true, kerrIngoingPolarData4]
+    · exact (((((SmoothRationalAnalyticOn.const 1).sub hU hy).mul hU
+        (SmoothRationalAnalyticOn.const (a ^ 2))).mul hU
+        (hSig.add hU ((SmoothRationalAnalyticOn.const (2 * M)).mul hU hc1))).neg hU).div
+        hU hSig hSig_ne
+    · exact (((((SmoothRationalAnalyticOn.const 1).add hU hy).mul hU
+        (SmoothRationalAnalyticOn.const (a ^ 2))).mul hU
+        (hSig.add hU ((SmoothRationalAnalyticOn.const (2 * M)).mul hU hc1))).neg hU).div
+        hU hSig hSig_ne
+  -- Assemble each matrix entry of `stereoSym2OfPolarData4 isNorth (kerrIngoingPolarData4 M a)`:
+  fin_cases α <;> fin_cases β <;>
+    dsimp only [kerrIngoingPolarMetric4, stereoSym2OfPolarData4] <;>
+    simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue,
+      Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val_two, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons]
+  · exact hF00
+  · exact SmoothRationalAnalyticOn.const 1
+  · exact ((((SmoothRationalAnalyticOn.const (-4 * poleSign isNorth)).mul hU hc2).mul hU
+      (SmoothRationalAnalyticOn.const 0)).sub hU
+      (((SmoothRationalAnalyticOn.const 4).mul hU hc3).mul hU hH03)).div hU
+      (hp.pow hU 2) (fun z hz => pow_ne_zero 2 (hp_ne z hz))
+  · exact ((((SmoothRationalAnalyticOn.const (-4 * poleSign isNorth)).mul hU hc3).mul hU
+      (SmoothRationalAnalyticOn.const 0)).add hU
+      (((SmoothRationalAnalyticOn.const 4).mul hU hc2).mul hU hH03)).div hU
+      (hp.pow hU 2) (fun z hz => pow_ne_zero 2 (hp_ne z hz))
+  · exact SmoothRationalAnalyticOn.const 1
+  · exact SmoothRationalAnalyticOn.const 0
+  · exact ((((SmoothRationalAnalyticOn.const (-4)).mul hU hc3).mul hU
+      (SmoothRationalAnalyticOn.const (-a)))).div hU
+      (hp.pow hU 2) (fun z hz => pow_ne_zero 2 (hp_ne z hz))
+  · exact ((((SmoothRationalAnalyticOn.const 4).mul hU hc2).mul hU
+      (SmoothRationalAnalyticOn.const (-a)))).div hU
+      (hp.pow hU 2) (fun z hz => pow_ne_zero 2 (hp_ne z hz))
+  · exact ((((SmoothRationalAnalyticOn.const (-4 * poleSign isNorth)).mul hU hc2).mul hU
+      (SmoothRationalAnalyticOn.const 0)).sub hU
+      (((SmoothRationalAnalyticOn.const 4).mul hU hc3).mul hU hH03)).div hU
+      (hp.pow hU 2) (fun z hz => pow_ne_zero 2 (hp_ne z hz))
+  · exact ((((SmoothRationalAnalyticOn.const (-4)).mul hU hc3).mul hU
+      (SmoothRationalAnalyticOn.const (-a)))).div hU
+      (hp.pow hU 2) (fun z hz => pow_ne_zero 2 (hp_ne z hz))
+  · exact (((SmoothRationalAnalyticOn.const 4).div hU (hp.pow hU 2)
+      (fun z hz => pow_ne_zero 2 (hp_ne z hz))).mul hU
+      (hH33.add hU ((((SmoothRationalAnalyticOn.const 2).mul hU (hc2.pow hU 2)).div hU hp hp_ne).mul
+        hU hQ))).add hU
+      (((((SmoothRationalAnalyticOn.const (32 * poleSign isNorth)).mul hU hc2).mul hU hc3).div hU
+        (hp.pow hU 4) (fun z hz => pow_ne_zero 4 (hp_ne z hz))).mul hU
+        (SmoothRationalAnalyticOn.const 0))
+  · exact ((((((SmoothRationalAnalyticOn.const 8).mul hU hc2).mul hU hc3).div hU
+      (hp.pow hU 3) (fun z hz => pow_ne_zero 3 (hp_ne z hz))).mul hU hQ)).sub hU
+      (((((SmoothRationalAnalyticOn.const (16 * poleSign isNorth)).mul hU
+        ((hc2.pow hU 2).sub hU (hc3.pow hU 2))).div hU
+        (hp.pow hU 4) (fun z hz => pow_ne_zero 4 (hp_ne z hz))).mul hU
+        (SmoothRationalAnalyticOn.const 0)))
+  · exact ((((SmoothRationalAnalyticOn.const (-4 * poleSign isNorth)).mul hU hc3).mul hU
+      (SmoothRationalAnalyticOn.const 0)).add hU
+      (((SmoothRationalAnalyticOn.const 4).mul hU hc2).mul hU hH03)).div hU
+      (hp.pow hU 2) (fun z hz => pow_ne_zero 2 (hp_ne z hz))
+  · exact ((((SmoothRationalAnalyticOn.const 4).mul hU hc2).mul hU
+      (SmoothRationalAnalyticOn.const (-a)))).div hU
+      (hp.pow hU 2) (fun z hz => pow_ne_zero 2 (hp_ne z hz))
+  · exact ((((((SmoothRationalAnalyticOn.const 8).mul hU hc2).mul hU hc3).div hU
+      (hp.pow hU 3) (fun z hz => pow_ne_zero 3 (hp_ne z hz))).mul hU hQ)).sub hU
+      (((((SmoothRationalAnalyticOn.const (16 * poleSign isNorth)).mul hU
+        ((hc2.pow hU 2).sub hU (hc3.pow hU 2))).div hU
+        (hp.pow hU 4) (fun z hz => pow_ne_zero 4 (hp_ne z hz))).mul hU
+        (SmoothRationalAnalyticOn.const 0)))
+  · exact (((SmoothRationalAnalyticOn.const 4).div hU (hp.pow hU 2)
+      (fun z hz => pow_ne_zero 2 (hp_ne z hz))).mul hU
+      (hH33.add hU ((((SmoothRationalAnalyticOn.const 2).mul hU (hc3.pow hU 2)).div hU hp hp_ne).mul
+        hU hQ))).sub hU
+      (((((SmoothRationalAnalyticOn.const (32 * poleSign isNorth)).mul hU hc2).mul hU hc3).div hU
+        (hp.pow hU 4) (fun z hz => pow_ne_zero 4 (hp_ne z hz))).mul hU
+        (SmoothRationalAnalyticOn.const 0))
+
+lemma liftableAnalyticOn_det4 {U : Set Vec4} {A : Vec4 → Matrix (Fin 4) (Fin 4) ℝ}
+    (hA : ∀ i j : Fin 4, LiftableAnalyticOn U (fun z => A z i j)) :
+    LiftableAnalyticOn U (fun z => (A z).det) := by
+  have hterm : ∀ σ : Equiv.Perm (Fin 4),
+      LiftableAnalyticOn U (fun z => (Equiv.Perm.sign σ : ℝ) * ∏ i : Fin 4, A z (σ i) i) :=
+    fun σ => (LiftableAnalyticOn.const U (Equiv.Perm.sign σ : ℝ)).mul
+      (LiftableAnalyticOn.prod Finset.univ fun i _ => hA (σ i) i)
+  refine (LiftableAnalyticOn.sum Finset.univ fun σ _ => hterm σ).congr fun z _ => ?_
+  rw [Matrix.det_apply]
+  refine Finset.sum_congr rfl fun σ _ => ?_
+  simp [Units.smul_def, zsmul_eq_mul]
+
+lemma liftableAnalyticOn_inv_entry4 {U : Set Vec4} {A : Vec4 → Matrix (Fin 4) (Fin 4) ℝ}
+    (hA : ∀ i j : Fin 4, LiftableAnalyticOn U (fun z => A z i j))
+    (hdet : ∀ z ∈ U, (A z).det ≠ 0) (σ ρ : Fin 4) :
+    LiftableAnalyticOn U (fun z => (A z)⁻¹ σ ρ) := by
+  have hadj : LiftableAnalyticOn U (fun z => (A z).adjugate σ ρ) := by
+    have hupd : ∀ i j : Fin 4,
+        LiftableAnalyticOn U (fun z => Matrix.updateRow (A z) ρ (Pi.single σ (1 : ℝ)) i j) := by
+      intro i j
+      by_cases hi : i = ρ
+      · subst hi
+        exact (LiftableAnalyticOn.const U ((Pi.single σ (1 : ℝ) : Fin 4 → ℝ) j)).congr
+          fun z _ => by simp [Matrix.updateRow_self]
+      · exact (hA i j).congr fun z _ => by simp [Matrix.updateRow_ne hi]
+    exact (liftableAnalyticOn_det4 hupd).congr fun z _ => Matrix.adjugate_apply (A z) σ ρ
+  refine (hadj.div (liftableAnalyticOn_det4 hA) hdet).congr fun z hz => ?_
+  rw [Matrix.inv_def, Matrix.smul_apply, smul_eq_mul, Ring.inverse_eq_inv', div_eq_inv_mul]
+
+lemma liftableAnalyticOn_christoffel4_kerrIngoingPolarMetric4
+    (isNorth : Bool) (M a : ℝ) (σ μ ν : Fin 4) :
+    LiftableAnalyticOn kerrPositiveRadiusDomain4
+      (fun z => christoffel4 (kerrIngoingPolarMetric4 isNorth M a) z σ μ ν) := by
+  let U := kerrPositiveRadiusDomain4
+  have hg := smoothRationalAnalyticOn_kerrIngoingPolarMetric4 isNorth M a
+  have hdet : ∀ z ∈ U, (kerrIngoingPolarMetric4 isNorth M a z).det ≠ 0 := fun z hz =>
+    ne_of_lt ((satisfiesEinsteinVacuum4_kerrIngoingPolarMetric4 isNorth M a).lorentzian z hz).det_neg
+  unfold christoffel4
+  exact (LiftableAnalyticOn.const U (1 / 2 : ℝ)).mul
+    (LiftableAnalyticOn.sum Finset.univ fun ρ _ =>
+      (liftableAnalyticOn_inv_entry4 (fun i j => (hg i j).2.1) hdet σ ρ).mul
+        ((((hg ν ρ).2.2 μ).add ((hg μ ρ).2.2 ν)).sub ((hg μ ν).2.2 ρ)))
+
+/-! #### 4C. Real-Analytic Picard Geodesic Flow and Grönwall Uniqueness -/
+
+def extBCF01 (f : BCF01) (t : ℝ) : ℝ :=
+  f (Set.projIcc 0 1 zero_le_one t)
+
+lemma continuous_extBCF01 (f : BCF01) : Continuous (extBCF01 f) :=
+  f.continuous.comp continuous_projIcc
+
+lemma extBCF01_of_mem (f : BCF01) {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) :
+    extBCF01 f t = f ⟨t, ht⟩ := by
+  unfold extBCF01
+  rw [Set.projIcc_of_mem zero_le_one ht]
+
+def rawIntBCF01 (f : BCF01) (u : ℝ) : ℝ :=
+  ∫ t in (0 : ℝ)..u, extBCF01 f t
+
+lemma hasStrictDerivAt_rawIntBCF01 (f : BCF01) (u : ℝ) :
+    HasStrictDerivAt (rawIntBCF01 f) (extBCF01 f u) u :=
+  (continuous_extBCF01 f).integral_hasStrictDerivAt 0 u
+
+lemma continuous_rawIntBCF01 (f : BCF01) : Continuous (rawIntBCF01 f) :=
+  continuous_iff_continuousAt.mpr fun u => (hasStrictDerivAt_rawIntBCF01 f u).hasDerivAt.continuousAt
+
+@[simp]
+lemma rawIntBCF01_zero (f : BCF01) : rawIntBCF01 f 0 = 0 :=
+  intervalIntegral.integral_same
+
+def intBCF01 : BCF01 →L[ℝ] BCF01 :=
+  LinearMap.mkContinuous
+    { toFun := fun f =>
+        BoundedContinuousFunction.mkOfCompact
+          ⟨fun s : UnitInterval01 => rawIntBCF01 f s.1,
+           (continuous_rawIntBCF01 f).comp continuous_subtype_val⟩
+      map_add' := fun f g => by
+        ext s
+        show rawIntBCF01 (f + g) s.1 = rawIntBCF01 f s.1 + rawIntBCF01 g s.1
+        unfold rawIntBCF01
+        have hcongr : extBCF01 (f + g) = fun t => extBCF01 f t + extBCF01 g t := rfl
+        rw [hcongr]
+        exact intervalIntegral.integral_add
+          ((continuous_extBCF01 f).intervalIntegrable 0 s.1)
+          ((continuous_extBCF01 g).intervalIntegrable 0 s.1)
+      map_smul' := fun c f => by
+        ext s
+        show rawIntBCF01 (c • f) s.1 = c * rawIntBCF01 f s.1
+        unfold rawIntBCF01
+        have hcongr : extBCF01 (c • f) = fun t => c * extBCF01 f t := rfl
+        rw [hcongr]
+        exact intervalIntegral.integral_const_mul c _ }
+    1
+    (fun f => by
+      rw [one_mul]
+      refine (BoundedContinuousFunction.norm_le (norm_nonneg f)).mpr fun s => ?_
+      change ‖∫ t in (0 : ℝ)..s.1, extBCF01 f t‖ ≤ ‖f‖
+      have h1 : ‖∫ t in (0 : ℝ)..s.1, extBCF01 f t‖ ≤ ‖f‖ * |s.1 - 0| :=
+        intervalIntegral.norm_integral_le_of_norm_le_const fun t _ =>
+          BoundedContinuousFunction.norm_coe_le_norm f (Set.projIcc 0 1 zero_le_one t)
+      have hs0 : 0 ≤ s.1 := s.2.1
+      have hs1 : s.1 ≤ 1 := s.2.2
+      rw [sub_zero, abs_of_nonneg hs0] at h1
+      nlinarith [norm_nonneg f])
+
+@[simp]
+lemma intBCF01_apply (f : BCF01) (s : UnitInterval01) :
+    intBCF01 f s = rawIntBCF01 f s.1 := rfl
+
+abbrev GeodStateBCF := (Fin 4 → BCF01) × (Fin 4 → BCF01)
+
+def geodPosDomainBCF : Set GeodStateBCF :=
+  {γV | ∀ s : UnitInterval01, 0 < γV.1 1 s}
+
+lemma isOpen_geodPosDomainBCF : IsOpen geodPosDomainBCF := by
+  rw [Metric.isOpen_iff]
+  intro γV hγV
+  have hs0_mem : (⟨0, left_mem_Icc.mpr zero_le_one⟩ : UnitInterval01) ∈ (Set.univ : Set UnitInterval01) :=
+    Set.mem_univ _
+  obtain ⟨s_min, _, hs_min⟩ :=
+    isCompact_univ.exists_isMinOn ⟨_, hs0_mem⟩ (γV.1 1).continuous.continuousOn
+  let m := γV.1 1 s_min
+  have hm_pos : 0 < m := hγV s_min
+  refine ⟨m / 2, half_pos hm_pos, fun γV' hball s => ?_⟩
+  have hdist : ‖γV' - γV‖ < m / 2 := by simpa [dist_eq_norm] using hball
+  have h1 : ‖γV'.1 - γV.1‖ ≤ ‖γV' - γV‖ := norm_fst_le (γV' - γV)
+  have h2 : ‖γV'.1 1 - γV.1 1‖ ≤ ‖γV'.1 - γV.1‖ := norm_le_pi_norm (γV'.1 - γV.1) 1
+  have h3 : |γV'.1 1 s - γV.1 1 s| ≤ ‖γV'.1 1 - γV.1 1‖ := by
+    simpa [Real.norm_eq_abs] using BoundedContinuousFunction.norm_coe_le_norm (γV'.1 1 - γV.1 1) s
+  have hge : m ≤ γV.1 1 s := hs_min (Set.mem_univ s)
+  have habs : -(m / 2) < γV'.1 1 s - γV.1 1 s := (abs_lt.mp (by linarith)).1
+  linarith
+
+def chrisBCF (isNorth : Bool) (M₁ a₁ : ℝ) (σ α β : Fin 4) : (Fin 4 → BCF01) → BCF01 :=
+  Classical.choose (liftableAnalyticOn_christoffel4_kerrIngoingPolarMetric4 isNorth M₁ a₁ σ α β)
+
+lemma contDiffAt_chrisBCF (isNorth : Bool) (M₁ a₁ : ℝ) (σ α β : Fin 4)
+    {γ : Fin 4 → BCF01} (hγ : ∀ s : UnitInterval01, 0 < γ 1 s) :
+    ContDiffAt ℝ (⊤ : WithTop ℕ∞) (chrisBCF isNorth M₁ a₁ σ α β) γ :=
+  (Classical.choose_spec
+    (liftableAnalyticOn_christoffel4_kerrIngoingPolarMetric4 isNorth M₁ a₁ σ α β)).1 γ hγ
+
+lemma chrisBCF_apply (isNorth : Bool) (M₁ a₁ : ℝ) (σ α β : Fin 4)
+    {γ : Fin 4 → BCF01} (hγ : ∀ s : UnitInterval01, 0 < γ 1 s) (s : UnitInterval01) :
+    chrisBCF isNorth M₁ a₁ σ α β γ s =
+      christoffel4 (kerrIngoingPolarMetric4 isNorth M₁ a₁) (vecAtBCF01 γ s) σ α β :=
+  (Classical.choose_spec
+    (liftableAnalyticOn_christoffel4_kerrIngoingPolarMetric4 isNorth M₁ a₁ σ α β)).2 γ hγ s
+
+def geodRHS_BCF (isNorth : Bool) (M₁ a₁ : ℝ) (γV : GeodStateBCF) : GeodStateBCF :=
+  (γV.2,
+   fun σ => - ∑ α : Fin 4, ∑ β : Fin 4,
+     chrisBCF isNorth M₁ a₁ σ α β γV.1 * γV.2 α * γV.2 β)
+
+lemma contDiffAt_geodRHS_BCF (isNorth : Bool) (M₁ a₁ : ℝ)
+    {γV : GeodStateBCF} (hγV : γV ∈ geodPosDomainBCF) :
+    ContDiffAt ℝ (⊤ : WithTop ℕ∞) (geodRHS_BCF isNorth M₁ a₁) γV := by
+  unfold geodRHS_BCF
+  refine contDiffAt_snd.prodMk (contDiffAt_pi.mpr fun σ => ?_)
+  refine ContDiffAt.neg (ContDiffAt.sum fun α _ => ContDiffAt.sum fun β _ => ?_)
+  have hΓ : ContDiffAt ℝ (⊤ : WithTop ℕ∞) (fun q : GeodStateBCF => chrisBCF isNorth M₁ a₁ σ α β q.1) γV :=
+    (contDiffAt_chrisBCF isNorth M₁ a₁ σ α β hγV).comp γV contDiffAt_fst
+  have hVα : ContDiffAt ℝ (⊤ : WithTop ℕ∞) (fun q : GeodStateBCF => q.2 α) γV :=
+    ((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 4 => BCF01) α).contDiff.contDiffAt).comp
+      γV contDiffAt_snd
+  have hVβ : ContDiffAt ℝ (⊤ : WithTop ℕ∞) (fun q : GeodStateBCF => q.2 β) γV :=
+    ((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 4 => BCF01) β).contDiff.contDiffAt).comp
+      γV contDiffAt_snd
+  exact (hΓ.mul hVα).mul hVβ
+
+def intGeodState : GeodStateBCF →L[ℝ] GeodStateBCF :=
+  (ContinuousLinearMap.pi fun i => intBCF01.comp (ContinuousLinearMap.proj i)).prodMap
+    (ContinuousLinearMap.pi fun i => intBCF01.comp (ContinuousLinearMap.proj i))
+
+@[simp]
+lemma intGeodState_fst (γV : GeodStateBCF) (i : Fin 4) :
+    (intGeodState γV).1 i = intBCF01 (γV.1 i) := rfl
+
+@[simp]
+lemma intGeodState_snd (γV : GeodStateBCF) (i : Fin 4) :
+    (intGeodState γV).2 i = intBCF01 (γV.2 i) := rfl
+
+def blInitGeodState (isNorth : Bool) (M₁ a₁ vK₁ r₁ : ℝ) (p : ℝ × ℝ × ℝ) : GeodStateBCF :=
+  (fun i => constBCF01 (mkVec4 vK₁ r₁ p.2.1 p.2.2 i),
+   fun i => constBCF01 (blOutgoingNullVec4 isNorth M₁ a₁ r₁ p.2.1 p.2.2 i))
+
+lemma contDiff_blInitGeodState (isNorth : Bool) {M₁ r₁ : ℝ}
+    (hM₁ : 0 ≤ M₁) (hr₁ : 0 < r₁) (a₁ vK₁ : ℝ) :
+    ContDiff ℝ (⊤ : WithTop ℕ∞) (blInitGeodState isNorth M₁ a₁ vK₁ r₁) := by
+  unfold blInitGeodState
+  have hp2 : ContDiff ℝ (⊤ : WithTop ℕ∞) (fun p : ℝ × ℝ × ℝ => p.2) := contDiff_snd
+  refine (contDiff_pi.mpr fun i => ?_).prodMk (contDiff_pi.mpr fun i => ?_)
+  · refine constBCF01.contDiff.comp ?_
+    fin_cases i <;> simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue,
+      mkVec4_zero, mkVec4_one, mkVec4_two, mkVec4_three]
+    · exact contDiff_const
+    · exact contDiff_const
+    · exact contDiff_fst.comp hp2
+    · exact contDiff_snd.comp hp2
+  · have hL := (contDiff_blOutgoingNullVec4 (n := (⊤ : WithTop ℕ∞)) isNorth hM₁ hr₁ a₁).comp hp2
+    exact constBCF01.contDiff.comp ((coordCLM4 i).contDiff.comp hL)
+
+def blPicardMap (isNorth : Bool) (M₁ a₁ vK₁ r₁ : ℝ)
+    (u : (ℝ × ℝ × ℝ) × GeodStateBCF) : GeodStateBCF :=
+  u.2 - blInitGeodState isNorth M₁ a₁ vK₁ r₁ u.1 -
+    u.1.1 • intGeodState (geodRHS_BCF isNorth M₁ a₁ u.2)
+
+lemma contDiffAt_blPicardMap (isNorth : Bool) {M₁ r₁ : ℝ}
+    (hM₁ : 0 ≤ M₁) (hr₁ : 0 < r₁) (a₁ vK₁ : ℝ)
+    {u : (ℝ × ℝ × ℝ) × GeodStateBCF} (hu : u.2 ∈ geodPosDomainBCF) :
+    ContDiffAt ℝ (⊤ : WithTop ℕ∞) (blPicardMap isNorth M₁ a₁ vK₁ r₁) u := by
+  unfold blPicardMap
+  have h1 : ContDiffAt ℝ (⊤ : WithTop ℕ∞) Prod.snd u := contDiffAt_snd
+  have h2 : ContDiffAt ℝ (⊤ : WithTop ℕ∞)
+      (fun w : (ℝ × ℝ × ℝ) × GeodStateBCF => blInitGeodState isNorth M₁ a₁ vK₁ r₁ w.1) u :=
+    (contDiff_blInitGeodState isNorth hM₁ hr₁ a₁ vK₁).contDiffAt.comp u contDiffAt_fst
+  have hτ : ContDiffAt ℝ (⊤ : WithTop ℕ∞)
+      (fun w : (ℝ × ℝ × ℝ) × GeodStateBCF => w.1.1) u :=
+    contDiffAt_fst.comp u contDiffAt_fst
+  have h3 : ContDiffAt ℝ (⊤ : WithTop ℕ∞)
+      (fun w : (ℝ × ℝ × ℝ) × GeodStateBCF => intGeodState (geodRHS_BCF isNorth M₁ a₁ w.2)) u :=
+    intGeodState.contDiff.contDiffAt.comp u
+      ((contDiffAt_geodRHS_BCF isNorth M₁ a₁ hu).comp u contDiffAt_snd)
+  exact (h1.sub h2).sub (hτ.smul h3)
+
+/-- Pointwise 1st-order geodesic ODE vector field on `Vec4 × Vec4`. -/
+def kerrGeodFieldPt (isNorth : Bool) (M₁ a₁ : ℝ) (q : Vec4 × Vec4) : Vec4 × Vec4 :=
+  (q.2,
+   WithLp.toLp 2 fun σ => - ∑ α : Fin 4, ∑ β : Fin 4,
+     christoffel4 (kerrIngoingPolarMetric4 isNorth M₁ a₁) q.1 σ α β * q.2 α * q.2 β)
+
+lemma contDiffAt_kerrGeodFieldPt (isNorth : Bool) (M₁ a₁ : ℝ)
+    {q : Vec4 × Vec4} (hq : 0 < q.1 1) :
+    ContDiffAt ℝ 1 (kerrGeodFieldPt isNorth M₁ a₁) q := by
+  have hvac := satisfiesEinsteinVacuum4_kerrIngoingPolarMetric4 isNorth M₁ a₁
+  have hca_g : ∀ c d : Fin 4,
+      ContDiffAt ℝ 2 (fun z => kerrIngoingPolarMetric4 isNorth M₁ a₁ z c d) q.1 := fun c d =>
+    ((hvac.smooth c d).of_le (by simp)).contDiffAt (isOpen_kerrPositiveRadiusDomain4.mem_nhds hq)
+  have hdg : ∀ u c d : Fin 4,
+      ContDiffAt ℝ 1 (pderiv4 u (fun z => kerrIngoingPolarMetric4 isNorth M₁ a₁ z c d)) q.1 :=
+    fun u c d => contDiffAt_pderiv4 (n := 1) u (hca_g c d) (by norm_num)
+  have hdet : (kerrIngoingPolarMetric4 isNorth M₁ a₁ q.1).det ≠ 0 :=
+    ne_of_lt (hvac.lorentzian q.1 hq).det_neg
+  have hΓ : ∀ σ α β : Fin 4,
+      ContDiffAt ℝ 1 (fun z => christoffel4 (kerrIngoingPolarMetric4 isNorth M₁ a₁) z σ α β) q.1 := by
+    intro σ α β
+    unfold christoffel4
+    refine contDiffAt_const.mul (ContDiffAt.sum fun ρ _ => ?_)
+    exact (contDiffAt_matrix_inv_entry4 (n := 1)
+      (fun c d => (hca_g c d).of_le (by norm_num)) hdet σ ρ).mul
+      (((hdg α β ρ).add (hdg β α ρ)).sub (hdg ρ α β))
+  unfold kerrGeodFieldPt
+  refine contDiffAt_snd.prodMk
+    ((PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin 4 => ℝ)).symm.contDiff.contDiffAt.comp q
+      (contDiffAt_pi.mpr fun σ => ?_))
+  refine ContDiffAt.neg (ContDiffAt.sum fun α _ => ContDiffAt.sum fun β _ => ?_)
+  exact (((hΓ σ α β).comp q contDiffAt_fst).mul
+    ((coordCLM4 α).contDiff.contDiffAt.comp q contDiffAt_snd)).mul
+    ((coordCLM4 β).contDiff.contDiffAt.comp q contDiffAt_snd)
+
+/-- Grönwall ODE uniqueness: for any fixed `(Y₀_init : GeodStateBCF)` and `τ : ℝ`, at most one
+curve `γV ∈ geodPosDomainBCF` satisfies `γV = Y₀_init + τ • intGeodState (geodRHS_BCF b M₁ a₁ γV)`. -/
+lemma geodPicard_unique (isNorth : Bool) (M₁ a₁ τ : ℝ) (Y_init : GeodStateBCF)
+    {γV₁ γV₂ : GeodStateBCF}
+    (hpos₁ : γV₁ ∈ geodPosDomainBCF) (hpos₂ : γV₂ ∈ geodPosDomainBCF)
+    (heq₁ : γV₁ = Y_init + τ • intGeodState (geodRHS_BCF isNorth M₁ a₁ γV₁))
+    (heq₂ : γV₂ = Y_init + τ • intGeodState (geodRHS_BCF isNorth M₁ a₁ γV₂)) :
+    γV₁ = γV₂ := by
+  -- Find positive lower bound `r_min > 0` and norm upper bound `R_max` on `[0, 1]`:
+  have hs0_mem : (⟨0, left_mem_Icc.mpr zero_le_one⟩ : UnitInterval01) ∈ (Set.univ : Set UnitInterval01) :=
+    Set.mem_univ _
+  obtain ⟨s₁, _, hs₁⟩ :=
+    isCompact_univ.exists_isMinOn ⟨_, hs0_mem⟩ (γV₁.1 1).continuous.continuousOn
+  obtain ⟨s₂, _, hs₂⟩ :=
+    isCompact_univ.exists_isMinOn ⟨_, hs0_mem⟩ (γV₂.1 1).continuous.continuousOn
+  let r_min := min (γV₁.1 1 s₁) (γV₂.1 1 s₂)
+  have hr_min_pos : 0 < r_min := lt_min (hpos₁ s₁) (hpos₂ s₂)
+  let R_max := max 1 (max ‖γV₁‖ ‖γV₂‖)
+  have hR_pos : 0 < R_max := lt_of_lt_of_le zero_lt_one (le_max_left _ _)
+  -- Compact convex phase box inside `{q.1 1 > 0}`:
+  let K_box : Set (Vec4 × Vec4) :=
+    {q | q.1 1 ∈ Icc (r_min / 2) (2 * R_max) ∧
+      (∀ i : Fin 4, q.1 i ∈ Icc (-2 * R_max) (2 * R_max)) ∧
+      (∀ i : Fin 4, q.2 i ∈ Icc (-2 * R_max) (2 * R_max))}
+  have hK_sub : ∀ q ∈ K_box, 0 < q.1 1 := fun q hq =>
+    lt_of_lt_of_le (half_pos hr_min_pos) hq.1.1
+  have hK_conv : Convex ℝ K_box := by
+    intro x hx y hy a b ha hb hab
+    refine ⟨convex_Icc _ _ hx.1 hy.1 ha hb hab,
+      fun i => convex_Icc _ _ (hx.2.1 i) (hy.2.1 i) ha hb hab,
+      fun i => convex_Icc _ _ (hx.2.2 i) (hy.2.2 i) ha hb hab⟩
+  have hK_closed : IsClosed K_box := by
+    have h1 : IsClosed {q : Vec4 × Vec4 | q.1 1 ∈ Icc (r_min / 2) (2 * R_max)} :=
+      isClosed_Icc.preimage ((coordCLM4 1).continuous.comp continuous_fst)
+    have h2 : IsClosed {q : Vec4 × Vec4 | ∀ i : Fin 4, q.1 i ∈ Icc (-2 * R_max) (2 * R_max)} := by
+      have hi : IsClosed (⋂ i : Fin 4, {q : Vec4 × Vec4 | q.1 i ∈ Icc (-2 * R_max) (2 * R_max)}) :=
+        isClosed_iInter fun i => isClosed_Icc.preimage ((coordCLM4 i).continuous.comp continuous_fst)
+      convert hi; ext q; simp
+    have h3 : IsClosed {q : Vec4 × Vec4 | ∀ i : Fin 4, q.2 i ∈ Icc (-2 * R_max) (2 * R_max)} := by
+      have hi : IsClosed (⋂ i : Fin 4, {q : Vec4 × Vec4 | q.2 i ∈ Icc (-2 * R_max) (2 * R_max)}) :=
+        isClosed_iInter fun i => isClosed_Icc.preimage ((coordCLM4 i).continuous.comp continuous_snd)
+      convert hi; ext q; simp
+    exact h1.inter (h2.inter h3)
+  have hK_bdd : Bornology.IsBounded K_box := by
+    rw [Metric.isBounded_iff_subset_closedBall (0 : Vec4 × Vec4)]
+    refine ⟨8 * R_max, fun q hq => ?_⟩
+    rw [Metric.mem_closedBall, dist_zero_right]
+    have hq1 : ‖q.1‖ ≤ 4 * R_max := by
+      have hsq : ‖q.1‖ ^ 2 ≤ (4 * R_max) ^ 2 := by
+        rw [EuclideanSpace.norm_sq_eq]
+        have hb : ∀ i : Fin 4, ‖q.1 i‖ ^ 2 ≤ (2 * R_max) ^ 2 := fun i => by
+          rw [Real.norm_eq_abs, sq_abs]
+          nlinarith [(hq.2.1 i).1, (hq.2.1 i).2, hR_pos]
+        simp only [Fin.sum_univ_four]
+        nlinarith [hb 0, hb 1, hb 2, hb 3]
+      nlinarith [norm_nonneg q.1, hR_pos]
+    have hq2 : ‖q.2‖ ≤ 4 * R_max := by
+      have hsq : ‖q.2‖ ^ 2 ≤ (4 * R_max) ^ 2 := by
+        rw [EuclideanSpace.norm_sq_eq]
+        have hb : ∀ i : Fin 4, ‖q.2 i‖ ^ 2 ≤ (2 * R_max) ^ 2 := fun i => by
+          rw [Real.norm_eq_abs, sq_abs]
+          nlinarith [(hq.2.2 i).1, (hq.2.2 i).2, hR_pos]
+        simp only [Fin.sum_univ_four]
+        nlinarith [hb 0, hb 1, hb 2, hb 3]
+      nlinarith [norm_nonneg q.2, hR_pos]
+    calc ‖q‖ = max ‖q.1‖ ‖q.2‖ := rfl
+      _ ≤ 8 * R_max := max_le (by linarith) (by linarith)
+  have hK_comp : IsCompact K_box := Metric.isCompact_of_isClosed_isBounded hK_closed hK_bdd
+  -- Both curves lie in `K_box` for all `s : UnitInterval01`:
+  let ptOf (γV : GeodStateBCF) (s : UnitInterval01) : Vec4 × Vec4 :=
+    (vecAtBCF01 γV.1 s, vecAtBCF01 γV.2 s)
+  have hmem_K : ∀ s : UnitInterval01, ptOf γV₁ s ∈ K_box ∧ ptOf γV₂ s ∈ K_box := by
+    intro s
+    have hbd1 : ∀ i : Fin 4, |γV₁.1 i s| ≤ R_max := fun i =>
+      le_trans (by simpa [Real.norm_eq_abs] using BoundedContinuousFunction.norm_coe_le_norm (γV₁.1 i) s)
+        (le_trans (norm_le_pi_norm γV₁.1 i)
+          (le_trans (norm_fst_le γV₁) (le_trans (le_max_left _ _) (le_max_right _ _))))
+    have hbd1' : ∀ i : Fin 4, |γV₁.2 i s| ≤ R_max := fun i =>
+      le_trans (by simpa [Real.norm_eq_abs] using BoundedContinuousFunction.norm_coe_le_norm (γV₁.2 i) s)
+        (le_trans (norm_le_pi_norm γV₁.2 i)
+          (le_trans (norm_snd_le γV₁) (le_trans (le_max_left _ _) (le_max_right _ _))))
+    have hbd2 : ∀ i : Fin 4, |γV₂.1 i s| ≤ R_max := fun i =>
+      le_trans (by simpa [Real.norm_eq_abs] using BoundedContinuousFunction.norm_coe_le_norm (γV₂.1 i) s)
+        (le_trans (norm_le_pi_norm γV₂.1 i)
+          (le_trans (norm_fst_le γV₂) (le_trans (le_max_right _ _) (le_max_right _ _))))
+    have hbd2' : ∀ i : Fin 4, |γV₂.2 i s| ≤ R_max := fun i =>
+      le_trans (by simpa [Real.norm_eq_abs] using BoundedContinuousFunction.norm_coe_le_norm (γV₂.2 i) s)
+        (le_trans (norm_le_pi_norm γV₂.2 i)
+          (le_trans (norm_snd_le γV₂) (le_trans (le_max_right _ _) (le_max_right _ _))))
+    have hr1 : r_min ≤ γV₁.1 1 s := le_trans (min_le_left _ _) (hs₁ (Set.mem_univ s))
+    have hr2 : r_min ≤ γV₂.1 1 s := le_trans (min_le_right _ _) (hs₂ (Set.mem_univ s))
+    constructor
+    · refine ⟨⟨by show r_min / 2 ≤ γV₁.1 1 s; linarith,
+               by show γV₁.1 1 s ≤ 2 * R_max; linarith [(abs_le.mp (hbd1 1)).2, hR_pos]⟩,
+              fun i => ⟨by show -2 * R_max ≤ γV₁.1 i s; linarith [(abs_le.mp (hbd1 i)).1, hR_pos],
+                        by show γV₁.1 i s ≤ 2 * R_max; linarith [(abs_le.mp (hbd1 i)).2, hR_pos]⟩,
+              fun i => ⟨by show -2 * R_max ≤ γV₁.2 i s; linarith [(abs_le.mp (hbd1' i)).1, hR_pos],
+                        by show γV₁.2 i s ≤ 2 * R_max; linarith [(abs_le.mp (hbd1' i)).2, hR_pos]⟩⟩
+    · refine ⟨⟨by show r_min / 2 ≤ γV₂.1 1 s; linarith,
+               by show γV₂.1 1 s ≤ 2 * R_max; linarith [(abs_le.mp (hbd2 1)).2, hR_pos]⟩,
+              fun i => ⟨by show -2 * R_max ≤ γV₂.1 i s; linarith [(abs_le.mp (hbd2 i)).1, hR_pos],
+                        by show γV₂.1 i s ≤ 2 * R_max; linarith [(abs_le.mp (hbd2 i)).2, hR_pos]⟩,
+              fun i => ⟨by show -2 * R_max ≤ γV₂.2 i s; linarith [(abs_le.mp (hbd2' i)).1, hR_pos],
+                        by show γV₂.2 i s ≤ 2 * R_max; linarith [(abs_le.mp (hbd2' i)).2, hR_pos]⟩⟩
+  -- Lipschitz bound on `K_box`:
+  let U_phase : Set (Vec4 × Vec4) := {q | 0 < q.1 1}
+  have hU_open : IsOpen U_phase :=
+    isOpen_lt continuous_const ((coordCLM4 1).continuous.comp continuous_fst)
+  have hF_cd : ContDiffOn ℝ 1 (kerrGeodFieldPt isNorth M₁ a₁) U_phase := fun q hq =>
+    (contDiffAt_kerrGeodFieldPt isNorth M₁ a₁ hq).contDiffWithinAt
+  have hdf_cont : ContinuousOn (fun q => ‖fderiv ℝ (kerrGeodFieldPt isNorth M₁ a₁) q‖) K_box :=
+    ((hF_cd.continuousOn_fderiv_of_isOpen hU_open le_rfl).norm).mono hK_sub
+  have hK_ne : K_box.Nonempty := ⟨ptOf γV₁ ⟨0, left_mem_Icc.mpr zero_le_one⟩, (hmem_K _).1⟩
+  obtain ⟨q_max, _, hq_max⟩ := hK_comp.exists_isMaxOn hK_ne hdf_cont
+  let L := ‖fderiv ℝ (kerrGeodFieldPt isNorth M₁ a₁) q_max‖
+  have hLip : ∀ x ∈ K_box, ∀ y ∈ K_box,
+      ‖kerrGeodFieldPt isNorth M₁ a₁ x - kerrGeodFieldPt isNorth M₁ a₁ y‖ ≤ L * ‖x - y‖ := by
+    intro x hx y hy
+    simpa [norm_sub_rev] using
+      Convex.norm_image_sub_le_of_norm_fderiv_le
+        (𝕜 := ℝ)
+        (fun q hq => (contDiffAt_kerrGeodFieldPt isNorth M₁ a₁ (hK_sub q hq)).differentiableAt one_ne_zero)
+        (fun q hq => hq_max hq) hK_conv hy hx
+  -- Apply Grönwall to the integral difference curve on `[0, 1]`:
+  let ΔR : GeodStateBCF := geodRHS_BCF isNorth M₁ a₁ γV₁ - geodRHS_BCF isNorth M₁ a₁ γV₂
+  let D_curve (u : ℝ) : Vec4 × Vec4 :=
+    (WithLp.toLp 2 fun i => τ * rawIntBCF01 (ΔR.1 i) u,
+     WithLp.toLp 2 fun i => τ * rawIntBCF01 (ΔR.2 i) u)
+  let D_deriv (u : ℝ) : Vec4 × Vec4 :=
+    (WithLp.toLp 2 fun i => τ * extBCF01 (ΔR.1 i) u,
+     WithLp.toLp 2 fun i => τ * extBCF01 (ΔR.2 i) u)
+  have hD_hasDeriv : ∀ u : ℝ, HasDerivAt D_curve (D_deriv u) u := by
+    intro u
+    let eLp := (PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin 4 => ℝ)).symm
+    refine HasDerivAt.prodMk
+      (eLp.hasFDerivAt.comp_hasDerivAt u (hasDerivAt_pi.mpr fun i =>
+        ((hasStrictDerivAt_rawIntBCF01 (ΔR.1 i) u).hasDerivAt).const_mul τ))
+      (eLp.hasFDerivAt.comp_hasDerivAt u (hasDerivAt_pi.mpr fun i =>
+        ((hasStrictDerivAt_rawIntBCF01 (ΔR.2 i) u).hasDerivAt).const_mul τ))
+  have hD_cont : ContinuousOn D_curve (Icc 0 1) :=
+    (continuous_iff_continuousAt.mpr fun u => (hD_hasDeriv u).continuousAt).continuousOn
+  have hD_zero : ‖D_curve 0‖ ≤ 0 := by
+    have h0 : D_curve 0 = 0 := by
+      refine Prod.ext ?_ ?_ <;> (ext i; simp [D_curve])
+    simp [h0]
+  have hD_val : ∀ {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1),
+      D_curve t = ptOf γV₁ ⟨t, ht⟩ - ptOf γV₂ ⟨t, ht⟩ := by
+    intro t ht
+    have hdiff : γV₁ - γV₂ = τ • intGeodState ΔR := by
+      dsimp [ΔR]
+      rw [map_sub, smul_sub]
+      calc γV₁ - γV₂
+          = (Y_init + τ • intGeodState (geodRHS_BCF isNorth M₁ a₁ γV₁)) -
+              (Y_init + τ • intGeodState (geodRHS_BCF isNorth M₁ a₁ γV₂)) := by
+            conv_lhs => rw [heq₁, heq₂]
+        _ = τ • intGeodState (geodRHS_BCF isNorth M₁ a₁ γV₁) -
+              τ • intGeodState (geodRHS_BCF isNorth M₁ a₁ γV₂) := by abel
+    refine Prod.ext ?_ ?_
+    · ext i
+      have hi := congr_arg (fun q : GeodStateBCF => q.1 i ⟨t, ht⟩) hdiff
+      simpa [D_curve, ptOf] using hi.symm
+    · ext i
+      have hi := congr_arg (fun q : GeodStateBCF => q.2 i ⟨t, ht⟩) hdiff
+      simpa [D_curve, ptOf] using hi.symm
+  have hD_deriv_val : ∀ {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1),
+      D_deriv t = τ • (kerrGeodFieldPt isNorth M₁ a₁ (ptOf γV₁ ⟨t, ht⟩) -
+                       kerrGeodFieldPt isNorth M₁ a₁ (ptOf γV₂ ⟨t, ht⟩)) := by
+    intro t ht
+    let s : UnitInterval01 := ⟨t, ht⟩
+    refine Prod.ext ?_ ?_
+    · ext i
+      simp [D_deriv, ΔR, geodRHS_BCF, kerrGeodFieldPt, ptOf, extBCF01_of_mem _ ht]
+    · ext σ
+      simp only [D_deriv, PiLp.smul_apply, PiLp.sub_apply, smul_eq_mul,
+        extBCF01_of_mem _ ht, kerrGeodFieldPt]
+      change τ * ((geodRHS_BCF isNorth M₁ a₁ γV₁).2 σ s -
+                  (geodRHS_BCF isNorth M₁ a₁ γV₂).2 σ s) = _
+      simp only [geodRHS_BCF]
+      have h1 : (-(∑ α : Fin 4, ∑ β : Fin 4, chrisBCF isNorth M₁ a₁ σ α β γV₁.1 * γV₁.2 α * γV₁.2 β)) s =
+          - ∑ α : Fin 4, ∑ β : Fin 4,
+            christoffel4 (kerrIngoingPolarMetric4 isNorth M₁ a₁) (vecAtBCF01 γV₁.1 s) σ α β *
+              γV₁.2 α s * γV₁.2 β s := by
+        simp [chrisBCF_apply isNorth M₁ a₁ σ _ _ hpos₁ s]
+      have h2 : (-(∑ α : Fin 4, ∑ β : Fin 4, chrisBCF isNorth M₁ a₁ σ α β γV₂.1 * γV₂.2 α * γV₂.2 β)) s =
+          - ∑ α : Fin 4, ∑ β : Fin 4,
+            christoffel4 (kerrIngoingPolarMetric4 isNorth M₁ a₁) (vecAtBCF01 γV₂.1 s) σ α β *
+              γV₂.2 α s * γV₂.2 β s := by
+        simp [chrisBCF_apply isNorth M₁ a₁ σ _ _ hpos₂ s]
+      rw [h1, h2]
+      have hpt1 : (ptOf γV₁ ⟨t, ht⟩).1 = vecAtBCF01 γV₁.1 s := rfl
+      have hpt2 : (ptOf γV₂ ⟨t, ht⟩).1 = vecAtBCF01 γV₂.1 s := rfl
+      have hpt1v : ∀ a : Fin 4, (ptOf γV₁ ⟨t, ht⟩).2 a = γV₁.2 a s := fun _ => rfl
+      have hpt2v : ∀ a : Fin 4, (ptOf γV₂ ⟨t, ht⟩).2 a = γV₂.2 a s := fun _ => rfl
+      simp only [Prod.smul_snd, Prod.snd_sub, PiLp.smul_apply, PiLp.sub_apply, smul_eq_mul,
+        WithLp.ofLp_toLp, hpt1, hpt2, hpt1v, hpt2v]
+  have hD_bound : ∀ t ∈ Ico (0 : ℝ) 1, ‖D_deriv t‖ ≤ (|τ| * L) * ‖D_curve t‖ + 0 := by
+    intro t ht
+    have ht_cc : t ∈ Icc (0 : ℝ) 1 := ⟨ht.1, le_of_lt ht.2⟩
+    rw [hD_deriv_val ht_cc, hD_val ht_cc, add_zero, norm_smul, Real.norm_eq_abs, mul_assoc]
+    exact mul_le_mul_of_nonneg_left
+      (hLip _ (hmem_K ⟨t, ht_cc⟩).1 _ (hmem_K ⟨t, ht_cc⟩).2) (abs_nonneg τ)
+  have hgron := norm_le_gronwallBound_of_norm_deriv_right_le hD_cont
+    (fun t ht => (hD_hasDeriv t).hasDerivWithinAt) hD_zero hD_bound
+  have hD_eq_zero : ∀ s : UnitInterval01, ptOf γV₁ s = ptOf γV₂ s := by
+    intro s
+    have hle := hgron s.1 s.2
+    rw [gronwallBound_ε0_δ0] at hle
+    have h0 : D_curve s.1 = 0 := norm_le_zero_iff.mp hle
+    rw [hD_val s.2] at h0
+    exact sub_eq_zero.mp h0
+  refine Prod.ext (funext fun i => ?_) (funext fun i => ?_)
+  · ext s; exact congr_arg (fun v : Vec4 => v i) (congr_arg Prod.fst (hD_eq_zero s))
+  · ext s; exact congr_arg (fun v : Vec4 => v i) (congr_arg Prod.snd (hD_eq_zero s))
+
+lemma blPicardMap_eq_zero_iff (isNorth : Bool) (M₁ a₁ vK₁ r₁ : ℝ)
+    (p : ℝ × ℝ × ℝ) (γV : GeodStateBCF) :
+    blPicardMap isNorth M₁ a₁ vK₁ r₁ (p, γV) = 0 ↔
+      γV = blInitGeodState isNorth M₁ a₁ vK₁ r₁ p +
+        p.1 • intGeodState (geodRHS_BCF isNorth M₁ a₁ γV) := by
+  unfold blPicardMap
+  rw [sub_eq_zero, sub_eq_iff_eq_add, add_comm]
+
+lemma blPicard_unique (isNorth : Bool) (M₁ a₁ vK₁ r₁ : ℝ) (p : ℝ × ℝ × ℝ)
+    {γV₁ γV₂ : GeodStateBCF}
+    (hpos₁ : γV₁ ∈ geodPosDomainBCF) (hpos₂ : γV₂ ∈ geodPosDomainBCF)
+    (heq₁ : blPicardMap isNorth M₁ a₁ vK₁ r₁ (p, γV₁) = 0)
+    (heq₂ : blPicardMap isNorth M₁ a₁ vK₁ r₁ (p, γV₂) = 0) :
+    γV₁ = γV₂ :=
+  geodPicard_unique isNorth M₁ a₁ p.1 (blInitGeodState isNorth M₁ a₁ vK₁ r₁ p) hpos₁ hpos₂
+    ((blPicardMap_eq_zero_iff _ _ _ _ _ p γV₁).mp heq₁)
+    ((blPicardMap_eq_zero_iff _ _ _ _ _ p γV₂).mp heq₂)
+
+open Classical in
+/-- Unique Picard geodesic curve solution in `geodPosDomainBCF` whenever it exists, defaulting to
+`blInitGeodState` outside the existence neighborhood. -/
+def blGeodSol (isNorth : Bool) (M₁ a₁ vK₁ r₁ : ℝ) (p : ℝ × ℝ × ℝ) : GeodStateBCF :=
+  if h : ∃ γV ∈ geodPosDomainBCF, blPicardMap isNorth M₁ a₁ vK₁ r₁ (p, γV) = 0
+  then Classical.choose h
+  else blInitGeodState isNorth M₁ a₁ vK₁ r₁ p
+
+lemma blGeodSol_eq_of_sol (isNorth : Bool) (M₁ a₁ vK₁ r₁ : ℝ) (p : ℝ × ℝ × ℝ)
+    {γV : GeodStateBCF} (hpos : γV ∈ geodPosDomainBCF)
+    (hsol : blPicardMap isNorth M₁ a₁ vK₁ r₁ (p, γV) = 0) :
+    blGeodSol isNorth M₁ a₁ vK₁ r₁ p = γV := by
+  classical
+  have hex : ∃ q ∈ geodPosDomainBCF, blPicardMap isNorth M₁ a₁ vK₁ r₁ (p, q) = 0 :=
+    ⟨γV, hpos, hsol⟩
+  have hdef : blGeodSol isNorth M₁ a₁ vK₁ r₁ p = Classical.choose hex := by
+    unfold blGeodSol; exact dite_eq_left_of_eq_true (eq_true hex)
+  rcases Classical.choose_spec hex with ⟨hc_pos, hc_sol⟩
+  rw [hdef]
+  exact blPicard_unique isNorth M₁ a₁ vK₁ r₁ p hc_pos hpos hc_sol hsol
+
+lemma blGeodSol_zero (isNorth : Bool) {M₁ r₁ : ℝ} (_hM₁ : 0 ≤ M₁) (hr₁ : 0 < r₁)
+    (a₁ vK₁ X Y : ℝ) :
+    blGeodSol isNorth M₁ a₁ vK₁ r₁ (0, X, Y) =
+      blInitGeodState isNorth M₁ a₁ vK₁ r₁ (0, X, Y) := by
+  apply blGeodSol_eq_of_sol
+  · intro s
+    show 0 < (blInitGeodState isNorth M₁ a₁ vK₁ r₁ (0, X, Y)).1 1 s
+    simpa [blInitGeodState] using hr₁
+  · simp [blPicardMap]
+
+/-- Uniform real-analytic existence radius `δ_ode > 0` across the compact closed disk
+`{X² + Y² ≤ 4}` and both stereographic charts `isNorth ∈ {true, false}`. -/
+lemma exists_blGeodDelta {M₁ a₁ r₁ : ℝ}
+    (hM₁ : 0 ≤ M₁) (_ha₁ : |a₁| ≤ M₁) (hr₁ : kerrOuterHorizonRadius M₁ a₁ < r₁) (vK₁ : ℝ) :
+    ∃ δ_ode : ℝ, 0 < δ_ode ∧
+      ∀ (isNorth : Bool) (p : ℝ × ℝ × ℝ),
+        |p.1| < δ_ode → p.2.1 ^ 2 + p.2.2 ^ 2 ≤ 4 →
+          ContDiffAt ℝ (⊤ : WithTop ℕ∞) (blGeodSol isNorth M₁ a₁ vK₁ r₁) p ∧
+          blGeodSol isNorth M₁ a₁ vK₁ r₁ p ∈ geodPosDomainBCF ∧
+          blPicardMap isNorth M₁ a₁ vK₁ r₁ (p, blGeodSol isNorth M₁ a₁ vK₁ r₁ p) = 0 := by
+  have hr_pos : 0 < r₁ := pos_of_gt_kerrOuterHorizonRadius hM₁ hr₁
+  -- Step 1: Pointwise local IFT neighborhood for a fixed `isNorth` and `XY₀ ∈ ℝ × ℝ`:
+  have hloc : ∀ (isNorth : Bool) (XY₀ : ℝ × ℝ),
+      ∃ r_pt : ℝ, 0 < r_pt ∧
+        ∀ p : ℝ × ℝ × ℝ, |p.1| < r_pt → dist p.2 XY₀ < r_pt →
+          ContDiffAt ℝ (⊤ : WithTop ℕ∞) (blGeodSol isNorth M₁ a₁ vK₁ r₁) p ∧
+          blGeodSol isNorth M₁ a₁ vK₁ r₁ p ∈ geodPosDomainBCF ∧
+          blPicardMap isNorth M₁ a₁ vK₁ r₁ (p, blGeodSol isNorth M₁ a₁ vK₁ r₁ p) = 0 := by
+    intro isNorth XY₀
+    let p₀ : ℝ × ℝ × ℝ := (0, XY₀)
+    let γV₀ : GeodStateBCF := blInitGeodState isNorth M₁ a₁ vK₁ r₁ p₀
+    let u₀ : (ℝ × ℝ × ℝ) × GeodStateBCF := (p₀, γV₀)
+    have hu₀ : γV₀ ∈ geodPosDomainBCF := fun s => by
+      show 0 < γV₀.1 1 s; simpa [γV₀, blInitGeodState] using hr_pos
+    have cdf : ContDiffAt ℝ (⊤ : WithTop ℕ∞) (blPicardMap isNorth M₁ a₁ vK₁ r₁) u₀ :=
+      contDiffAt_blPicardMap isNorth hM₁ hr_pos a₁ vK₁ hu₀
+    have hpu₀ : blPicardMap isNorth M₁ a₁ vK₁ r₁ u₀ = 0 := by
+      simp [blPicardMap, u₀, p₀, γV₀]
+    have hslice_deriv :
+        fderiv ℝ (blPicardMap isNorth M₁ a₁ vK₁ r₁) u₀ ∘L
+          ContinuousLinearMap.inr ℝ (ℝ × ℝ × ℝ) GeodStateBCF =
+        ContinuousLinearMap.id ℝ GeodStateBCF := by
+      have hcomp : HasFDerivAt
+          ((blPicardMap isNorth M₁ a₁ vK₁ r₁) ∘ (fun q : GeodStateBCF => (p₀, q)))
+          (fderiv ℝ (blPicardMap isNorth M₁ a₁ vK₁ r₁) u₀ ∘L
+            ContinuousLinearMap.inr ℝ (ℝ × ℝ × ℝ) GeodStateBCF) γV₀ :=
+        ((cdf.differentiableAt (by simp)).hasFDerivAt).comp γV₀ (hasFDerivAt_prodMk_right p₀ γV₀)
+      have hfn : ((blPicardMap isNorth M₁ a₁ vK₁ r₁) ∘ (fun q : GeodStateBCF => (p₀, q))) =
+          fun q : GeodStateBCF => q - γV₀ := by
+        ext q : 1
+        simp [Function.comp, blPicardMap, p₀, γV₀]
+      rw [hfn] at hcomp
+      exact hcomp.unique ((hasFDerivAt_id γV₀).sub_const γV₀)
+    have if₂ : (fderiv ℝ (blPicardMap isNorth M₁ a₁ vK₁ r₁) u₀ ∘L
+        ContinuousLinearMap.inr ℝ (ℝ × ℝ × ℝ) GeodStateBCF).IsInvertible := by
+      rw [hslice_deriv]
+      exact ⟨ContinuousLinearEquiv.refl ℝ GeodStateBCF, rfl⟩
+    let ψ := cdf.implicitFunction (by simp) if₂
+    have hψ_cd0 : ContDiffAt ℝ (⊤ : WithTop ℕ∞) ψ p₀ :=
+      cdf.contDiffAt_implicitFunction (by simp) if₂
+    have hψ_self : ψ p₀ = γV₀ := cdf.implicitFunction_apply_self (by simp) if₂
+    have hev_cd : ∀ᶠ p in 𝓝 p₀, ContDiffAt ℝ (⊤ : WithTop ℕ∞) ψ p :=
+      hψ_cd0.eventually (by simp)
+    have hev_eq : ∀ᶠ p in 𝓝 p₀, blPicardMap isNorth M₁ a₁ vK₁ r₁ (p, ψ p) = 0 := by
+      filter_upwards [cdf.eventually_apply_implicitFunction (by simp) if₂] with p hp
+      exact hp.trans hpu₀
+    have hev_pos : ∀ᶠ p in 𝓝 p₀, ψ p ∈ geodPosDomainBCF := by
+      have hcont : ContinuousAt ψ p₀ := (hψ_cd0.differentiableAt (by simp)).continuousAt
+      exact hcont.preimage_mem_nhds (by rw [hψ_self]; exact isOpen_geodPosDomainBCF.mem_nhds hu₀)
+    obtain ⟨r_pt, hr_pt_pos, hball⟩ :=
+      Metric.eventually_nhds_iff_ball.mp ((hev_cd.and hev_pos).and hev_eq)
+    refine ⟨r_pt, hr_pt_pos, fun p hτ hXY => ?_⟩
+    have hp_in_ball : ∀ q : ℝ × ℝ × ℝ, |q.1| < r_pt → dist q.2 XY₀ < r_pt →
+        q ∈ Metric.ball p₀ r_pt := by
+      intro q hq1 hq2
+      rw [Metric.mem_ball, Prod.dist_eq]
+      refine max_lt ?_ hq2
+      simpa [p₀, Real.dist_eq] using hq1
+    have hOpen_box : IsOpen {q : ℝ × ℝ × ℝ | |q.1| < r_pt ∧ dist q.2 XY₀ < r_pt} :=
+      (isOpen_lt (continuous_abs.comp continuous_fst) continuous_const).inter
+        (isOpen_lt (continuous_snd.dist continuous_const) continuous_const)
+    have heq_on_box : ∀ q : ℝ × ℝ × ℝ, |q.1| < r_pt → dist q.2 XY₀ < r_pt →
+        blGeodSol isNorth M₁ a₁ vK₁ r₁ q = ψ q := fun q hq1 hq2 => by
+      have hq := hball q (hp_in_ball q hq1 hq2)
+      exact blGeodSol_eq_of_sol isNorth M₁ a₁ vK₁ r₁ q hq.1.2 hq.2
+    have hp_props := hball p (hp_in_ball p hτ hXY)
+    have hev_sol : blGeodSol isNorth M₁ a₁ vK₁ r₁ =ᶠ[𝓝 p] ψ :=
+      Filter.eventually_of_mem (hOpen_box.mem_nhds ⟨hτ, hXY⟩) fun q hq => heq_on_box q hq.1 hq.2
+    have hsol_eq : blGeodSol isNorth M₁ a₁ vK₁ r₁ p = ψ p := heq_on_box p hτ hXY
+    exact ⟨hp_props.1.1.congr_of_eventuallyEq hev_sol,
+           by rw [hsol_eq]; exact hp_props.1.2,
+           by rw [hsol_eq]; exact hp_props.2⟩
+  -- Step 2: Uniform radius across compact `closedDisk2 = {XY | XY.1² + XY.2² ≤ 4}` and `Bool`:
+  let K_disk : Set (ℝ × ℝ) := {XY | XY.1 ^ 2 + XY.2 ^ 2 ≤ 4}
+  have hK_closed : IsClosed K_disk :=
+    isClosed_le ((continuous_fst.pow 2).add (continuous_snd.pow 2)) continuous_const
+  have hK_bdd : Bornology.IsBounded K_disk := by
+    rw [Metric.isBounded_iff_subset_closedBall (0 : ℝ × ℝ)]
+    refine ⟨3, fun XY hXY => ?_⟩
+    rw [Metric.mem_closedBall, Prod.dist_eq]
+    have hXY' : XY.1 ^ 2 + XY.2 ^ 2 ≤ 4 := hXY
+    have h1 : |XY.1| ≤ 2 := abs_le.mpr ⟨by nlinarith [sq_nonneg XY.2, hXY'],
+      by nlinarith [sq_nonneg XY.2, hXY']⟩
+    have h2 : |XY.2| ≤ 2 := abs_le.mpr ⟨by nlinarith [sq_nonneg XY.1, hXY'],
+      by nlinarith [sq_nonneg XY.1, hXY']⟩
+    simp only [Prod.fst_zero, Prod.snd_zero, Real.dist_eq, sub_zero]
+    exact max_le (by linarith) (by linarith)
+  have hK_comp : IsCompact K_disk := Metric.isCompact_of_isClosed_isBounded hK_closed hK_bdd
+  choose r_fun hr_pos_fun hr_spec using fun XY : ℝ × ℝ =>
+    show ∃ r_pt : ℝ, 0 < r_pt ∧ ∀ (b : Bool) (p : ℝ × ℝ × ℝ),
+        |p.1| < r_pt → dist p.2 XY < r_pt →
+          ContDiffAt ℝ (⊤ : WithTop ℕ∞) (blGeodSol b M₁ a₁ vK₁ r₁) p ∧
+          blGeodSol b M₁ a₁ vK₁ r₁ p ∈ geodPosDomainBCF ∧
+          blPicardMap b M₁ a₁ vK₁ r₁ (p, blGeodSol b M₁ a₁ vK₁ r₁ p) = 0 from by
+      obtain ⟨rT, hrT_pos, hT⟩ := hloc true XY
+      obtain ⟨rF, hrF_pos, hF⟩ := hloc false XY
+      refine ⟨min rT rF, lt_min hrT_pos hrF_pos, fun b p hτ hXY => ?_⟩
+      cases b
+      · exact hF p (lt_of_lt_of_le hτ (min_le_right _ _)) (lt_of_lt_of_le hXY (min_le_right _ _))
+      · exact hT p (lt_of_lt_of_le hτ (min_le_left _ _)) (lt_of_lt_of_le hXY (min_le_left _ _))
+  obtain ⟨t_fin, _, hcover⟩ :=
+    hK_comp.elim_nhds_subcover (fun XY => Metric.ball XY (r_fun XY))
+      (fun XY _ => Metric.ball_mem_nhds XY (hr_pos_fun XY))
+
+  have ht_ne : t_fin.Nonempty := by
+    have h0_mem : ((0 : ℝ), (0 : ℝ)) ∈ K_disk := by show (0 : ℝ) ^ 2 + 0 ^ 2 ≤ 4; norm_num
+    have hu := hcover h0_mem
+    rw [Set.mem_iUnion₂] at hu
+    rcases hu with ⟨x, hx, _⟩
+    exact ⟨x, hx⟩
+  refine ⟨t_fin.inf' ht_ne r_fun, (Finset.lt_inf'_iff ht_ne).mpr fun XY _ => hr_pos_fun XY,
+    fun b p hτ hXY_disk => ?_⟩
+  have hu := hcover hXY_disk
+  rw [Set.mem_iUnion₂] at hu
+  rcases hu with ⟨XY₀, hXY₀_mem, hdist⟩
+  have hle : t_fin.inf' ht_ne r_fun ≤ r_fun XY₀ := Finset.inf'_le r_fun hXY₀_mem
+  exact hr_spec XY₀ b p (lt_of_lt_of_le hτ hle) (Metric.mem_ball.mp hdist)
+
+def sOne01 : UnitInterval01 := ⟨1, right_mem_Icc.mpr zero_le_one⟩
+
+def evalBCF01 (s : UnitInterval01) : BCF01 →L[ℝ] ℝ :=
+  LinearMap.mkContinuous
+    { toFun := fun f => f s
+      map_add' := fun f g => rfl
+      map_smul' := fun c f => rfl }
+    1
+    (fun f => by rw [one_mul]; exact BoundedContinuousFunction.norm_coe_le_norm f s)
+
+@[simp]
+lemma evalBCF01_apply (s : UnitInterval01) (f : BCF01) : evalBCF01 s f = f s := rfl
+
+/-- Outgoing null hypersurface map `Φ₀(b)(u, v, X, Y)` obtained by evaluating the `C^ω` geodesic
+flow starting on `{v_K = vK₁, r = r₁}` along `L₀` at affine time `τ = v - v₁`. -/
+def blSlicePhi0 (isNorth : Bool) (M₁ a₁ v₁ vK₁ r₁ : ℝ) (w : Vec4) : Vec4 :=
+  vecAtBCF01 (blGeodSol isNorth M₁ a₁ vK₁ r₁ (w 1 - v₁, w 2, w 3)).1 sOne01
+
+def blSliceVel (isNorth : Bool) (M₁ a₁ v₁ vK₁ r₁ : ℝ) (w : Vec4) : Vec4 :=
+  vecAtBCF01 (blGeodSol isNorth M₁ a₁ vK₁ r₁ (w 1 - v₁, w 2, w 3)).2 sOne01
+
+lemma blSlicePhi0_projH4 (isNorth : Bool) (M₁ a₁ v₁ vK₁ r₁ : ℝ) (w : Vec4) :
+    blSlicePhi0 isNorth M₁ a₁ v₁ vK₁ r₁ (projH4 w) =
+      blSlicePhi0 isNorth M₁ a₁ v₁ vK₁ r₁ w := by
+  have h1 : (projH4 w) 1 = w 1 := by simp [projH4, projH4CLM, coordCLM4_apply, basisVec4_apply]
+  have h2 : (projH4 w) 2 = w 2 := by simp [projH4, projH4CLM, coordCLM4_apply, basisVec4_apply]
+  have h3 : (projH4 w) 3 = w 3 := by simp [projH4, projH4CLM, coordCLM4_apply, basisVec4_apply]
+  simp only [blSlicePhi0, h1, h2, h3]
+
+lemma contDiffAt_blParamMap (v₁ : ℝ) (w : Vec4) :
+    ContDiffAt ℝ (⊤ : WithTop ℕ∞) (fun z : Vec4 => (z 1 - v₁, z 2, z 3)) w :=
+  ((coordCLM4 1).contDiff.contDiffAt.sub contDiffAt_const).prodMk
+    (((coordCLM4 2).contDiff.contDiffAt).prodMk (coordCLM4 3).contDiff.contDiffAt)
+
+lemma contDiffAt_blSlicePhi0_and_Vel (isNorth : Bool) (M₁ a₁ v₁ vK₁ r₁ : ℝ)
+    {w : Vec4}
+    (hcd : ContDiffAt ℝ (⊤ : WithTop ℕ∞) (blGeodSol isNorth M₁ a₁ vK₁ r₁)
+      (w 1 - v₁, w 2, w 3)) :
+    ContDiffAt ℝ (⊤ : WithTop ℕ∞) (blSlicePhi0 isNorth M₁ a₁ v₁ vK₁ r₁) w ∧
+    ContDiffAt ℝ (⊤ : WithTop ℕ∞) (blSliceVel isNorth M₁ a₁ v₁ vK₁ r₁) w := by
+  let eLp := (PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin 4 => ℝ)).symm
+  have hcomp := hcd.comp w (contDiffAt_blParamMap v₁ w)
+  constructor
+  · change ContDiffAt ℝ (⊤ : WithTop ℕ∞)
+      (fun z : Vec4 => eLp (fun i => evalBCF01 sOne01 ((blGeodSol isNorth M₁ a₁ vK₁ r₁ (z 1 - v₁, z 2, z 3)).1 i))) w
+    refine eLp.contDiff.contDiffAt.comp w (contDiffAt_pi.mpr fun i => ?_)
+    exact (evalBCF01 sOne01).contDiff.contDiffAt.comp w
+      (((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 4 => BCF01) i).contDiff.contDiffAt).comp w
+        (contDiffAt_fst.comp w hcomp))
+  · change ContDiffAt ℝ (⊤ : WithTop ℕ∞)
+      (fun z : Vec4 => eLp (fun i => evalBCF01 sOne01 ((blGeodSol isNorth M₁ a₁ vK₁ r₁ (z 1 - v₁, z 2, z 3)).2 i))) w
+    refine eLp.contDiff.contDiffAt.comp w (contDiffAt_pi.mpr fun i => ?_)
+    exact (evalBCF01 sOne01).contDiff.contDiffAt.comp w
+      (((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 4 => BCF01) i).contDiff.contDiffAt).comp w
+        (contDiffAt_snd.comp w hcomp))
+
+/-- Time-rescaling invariance of `BCF01` integration:
+`s * ∫_0^u f(s * r) dr = ∫_0^{s * u} f(r) dr` for all `s, u ∈ [0, 1]`. -/
+def rescaleBCF01 {s : ℝ} (hs : s ∈ Icc (0 : ℝ) 1) (f : BCF01) : BCF01 :=
+  have hmem : ∀ t : UnitInterval01, s * t.1 ∈ Icc (0 : ℝ) 1 := fun t =>
+    ⟨mul_nonneg hs.1 t.2.1, by nlinarith [hs.1, hs.2, t.2.1, t.2.2]⟩
+  BoundedContinuousFunction.mkOfCompact
+    ⟨fun t : UnitInterval01 => f ⟨s * t.1, hmem t⟩,
+     f.continuous.comp ((continuous_const.mul continuous_subtype_val).subtype_mk hmem)⟩
+
+@[simp]
+lemma rescaleBCF01_apply {s : ℝ} (hs : s ∈ Icc (0 : ℝ) 1) (f : BCF01) (t : UnitInterval01) :
+    rescaleBCF01 hs f t =
+      f ⟨s * t.1, ⟨mul_nonneg hs.1 t.2.1, by nlinarith [hs.1, hs.2, t.2.1, t.2.2]⟩⟩ := rfl
+
+lemma mul_rawIntBCF01_rescale {s : ℝ} (hs : s ∈ Icc (0 : ℝ) 1) (f : BCF01)
+    {u : ℝ} (hu : u ∈ Icc (0 : ℝ) 1) :
+    s * rawIntBCF01 (rescaleBCF01 hs f) u = rawIntBCF01 f (s * u) := by
+  let diffFn : ℝ → ℝ := fun r => s * rawIntBCF01 (rescaleBCF01 hs f) r - rawIntBCF01 f (s * r)
+  have hderiv : ∀ r : ℝ,
+      HasDerivAt diffFn
+        (s * extBCF01 (rescaleBCF01 hs f) r - extBCF01 f (s * r) * s) r := fun r => by
+    have h1 := ((hasStrictDerivAt_rawIntBCF01 (rescaleBCF01 hs f) r).hasDerivAt).const_mul s
+    have h2 := ((hasStrictDerivAt_rawIntBCF01 f (s * r)).hasDerivAt).comp r
+      (((hasDerivAt_id r).const_mul s).congr_deriv (by ring))
+    exact h1.sub h2
+  have hzero_deriv : ∀ r ∈ Ico (0 : ℝ) 1,
+      HasDerivWithinAt diffFn 0 (Ici r) r := by
+    intro r hr
+    have hr_cc : r ∈ Icc (0 : ℝ) 1 := ⟨hr.1, le_of_lt hr.2⟩
+    have hsr_cc : s * r ∈ Icc (0 : ℝ) 1 := ⟨mul_nonneg hs.1 hr_cc.1, by nlinarith [hs.1, hs.2, hr_cc.1, hr_cc.2]⟩
+    have hval : s * extBCF01 (rescaleBCF01 hs f) r - extBCF01 f (s * r) * s = 0 := by
+      rw [extBCF01_of_mem _ hr_cc, extBCF01_of_mem _ hsr_cc, rescaleBCF01_apply]
+      ring
+    simpa [hval] using (hderiv r).hasDerivWithinAt
+  have hcont : ContinuousOn diffFn (Icc 0 1) :=
+    (continuous_iff_continuousAt.mpr fun r => (hderiv r).continuousAt).continuousOn
+  have h0 : ‖diffFn 0‖ ≤ 0 := by
+    have hz : diffFn 0 = 0 := by simp [diffFn]
+    simp [hz]
+  have hgron := norm_le_gronwallBound_of_norm_deriv_right_le (K := 0) (ε := 0) hcont hzero_deriv h0
+    (fun r _ => by simp) u hu
+  rw [gronwallBound_ε0_δ0] at hgron
+  exact sub_eq_zero.mp (norm_le_zero_iff.mp hgron)
+
+lemma blGeodSol_rescale (isNorth : Bool) (M₁ a₁ vK₁ r₁ : ℝ)
+    {p : ℝ × ℝ × ℝ} {s : ℝ} (hs : s ∈ Icc (0 : ℝ) 1)
+    (hpos : blGeodSol isNorth M₁ a₁ vK₁ r₁ p ∈ geodPosDomainBCF)
+    (hsol : blPicardMap isNorth M₁ a₁ vK₁ r₁ (p, blGeodSol isNorth M₁ a₁ vK₁ r₁ p) = 0) :
+    let γV := blGeodSol isNorth M₁ a₁ vK₁ r₁ p
+    blGeodSol isNorth M₁ a₁ vK₁ r₁ (s * p.1, p.2) =
+      (fun i => rescaleBCF01 hs (γV.1 i), fun i => rescaleBCF01 hs (γV.2 i)) := by
+  intro γV
+  let γV_s : GeodStateBCF := (fun i => rescaleBCF01 hs (γV.1 i), fun i => rescaleBCF01 hs (γV.2 i))
+  apply blGeodSol_eq_of_sol
+  · intro t
+    show 0 < γV.1 1 ⟨s * t.1, _⟩
+    exact hpos _
+  · rw [blPicardMap_eq_zero_iff] at hsol ⊢
+    have hRHS : geodRHS_BCF isNorth M₁ a₁ γV_s =
+        (fun i => rescaleBCF01 hs ((geodRHS_BCF isNorth M₁ a₁ γV).1 i),
+         fun i => rescaleBCF01 hs ((geodRHS_BCF isNorth M₁ a₁ γV).2 i)) := by
+      refine Prod.ext (funext fun i => ?_) (funext fun σ => ?_)
+      · ext t; rfl
+      · ext t
+        let st : UnitInterval01 := ⟨s * t.1, ⟨mul_nonneg hs.1 t.2.1, by nlinarith [hs.1, hs.2, t.2.1, t.2.2]⟩⟩
+        have hpos_s : γV_s ∈ geodPosDomainBCF := fun r => hpos _
+        have hvec : vecAtBCF01 γV_s.1 t = vecAtBCF01 γV.1 st := by
+          ext j; rfl
+        show (-(∑ α : Fin 4, ∑ β : Fin 4,
+            chrisBCF isNorth M₁ a₁ σ α β γV_s.1 * γV_s.2 α * γV_s.2 β)) t =
+          (-(∑ α : Fin 4, ∑ β : Fin 4,
+            chrisBCF isNorth M₁ a₁ σ α β γV.1 * γV.2 α * γV.2 β)) st
+        simp only [BoundedContinuousFunction.coe_neg, Pi.neg_apply,
+          BoundedContinuousFunction.coe_sum, Finset.sum_apply,
+          BoundedContinuousFunction.coe_mul, Pi.mul_apply]
+        congr 1
+        refine Finset.sum_congr rfl fun α _ => Finset.sum_congr rfl fun β _ => ?_
+        rw [chrisBCF_apply isNorth M₁ a₁ σ α β hpos_s t,
+          chrisBCF_apply isNorth M₁ a₁ σ α β hpos st, hvec]
+        rfl
+    rw [hRHS]
+    refine Prod.ext (funext fun i => ?_) (funext fun i => ?_)
+    · ext t
+      let st : UnitInterval01 := ⟨s * t.1, ⟨mul_nonneg hs.1 t.2.1, by nlinarith [hs.1, hs.2, t.2.1, t.2.2]⟩⟩
+      have h1 := congr_arg (fun q : GeodStateBCF => q.1 i st) hsol
+      change γV.1 i st =
+        (blInitGeodState isNorth M₁ a₁ vK₁ r₁ (s * p.1, p.2)).1 i t +
+          (s * p.1) * rawIntBCF01 (rescaleBCF01 hs ((geodRHS_BCF isNorth M₁ a₁ γV).1 i)) t.1
+      have hinit : (blInitGeodState isNorth M₁ a₁ vK₁ r₁ (s * p.1, p.2)).1 i t =
+          (blInitGeodState isNorth M₁ a₁ vK₁ r₁ p).1 i st := rfl
+      rw [hinit, mul_comm s p.1, mul_assoc, mul_rawIntBCF01_rescale hs _ t.2]
+      exact h1
+    · ext t
+      let st : UnitInterval01 := ⟨s * t.1, ⟨mul_nonneg hs.1 t.2.1, by nlinarith [hs.1, hs.2, t.2.1, t.2.2]⟩⟩
+      have h2 := congr_arg (fun q : GeodStateBCF => q.2 i st) hsol
+      change γV.2 i st =
+        (blInitGeodState isNorth M₁ a₁ vK₁ r₁ (s * p.1, p.2)).2 i t +
+          (s * p.1) * rawIntBCF01 (rescaleBCF01 hs ((geodRHS_BCF isNorth M₁ a₁ γV).2 i)) t.1
+      have hinit : (blInitGeodState isNorth M₁ a₁ vK₁ r₁ (s * p.1, p.2)).2 i t =
+          (blInitGeodState isNorth M₁ a₁ vK₁ r₁ p).2 i st := rfl
+      rw [hinit, mul_comm s p.1, mul_assoc, mul_rawIntBCF01_rescale hs _ t.2]
+      exact h2
+
+/-- Along `cylH4 (v₁ - δ) (v₁ + δ)` (`2 * δ ≤ δ_ode`), `v ↦ blSlicePhi0` has exact `v`-tangent
+`blSliceVel` and vanishing covariant acceleration `covAccel1Vec4 = 0`. -/
+lemma blSlicePhi0_tangent1_and_covAccel (isNorth : Bool) (M₁ a₁ v₁ vK₁ r₁ : ℝ)
+    {δ δ_ode : ℝ} (hδ_pos : 0 < δ) (h2δ : 2 * δ ≤ δ_ode)
+    (hspec : ∀ p : ℝ × ℝ × ℝ, |p.1| < δ_ode → p.2.1 ^ 2 + p.2.2 ^ 2 ≤ 4 →
+      ContDiffAt ℝ (⊤ : WithTop ℕ∞) (blGeodSol isNorth M₁ a₁ vK₁ r₁) p ∧
+      blGeodSol isNorth M₁ a₁ vK₁ r₁ p ∈ geodPosDomainBCF ∧
+      blPicardMap isNorth M₁ a₁ vK₁ r₁ (p, blGeodSol isNorth M₁ a₁ vK₁ r₁ p) = 0) :
+    let Φ₀ := blSlicePhi0 isNorth M₁ a₁ v₁ vK₁ r₁
+    let g_K := kerrIngoingPolarMetric4 isNorth M₁ a₁
+    (∀ w ∈ cylH4 (v₁ - δ) (v₁ + δ),
+      sliceTangentVec4 Φ₀ 1 w = blSliceVel isNorth M₁ a₁ v₁ vK₁ r₁ (projH4 w)) ∧
+    (∀ p ∈ cylH4 (v₁ - δ) (v₁ + δ), p 0 = 0 →
+      covAccel1Vec4 g_K Φ₀ p = (0 : ℝ) • sliceTangentVec4 Φ₀ 1 p) := by
+  intro Φ₀ g_K
+  let Vel := blSliceVel isNorth M₁ a₁ v₁ vK₁ r₁
+  have hmem_ode : ∀ z ∈ cylH4 (v₁ - δ) (v₁ + δ),
+      |z 1 - v₁| < δ_ode ∧ (z 2) ^ 2 + (z 3) ^ 2 ≤ 4 := fun z hz =>
+    ⟨by have h1 := hz.1.1; have h2 := hz.1.2; rw [abs_lt]; constructor <;> linarith,
+     le_of_lt hz.2⟩
+  have hΦV_cd : ∀ z ∈ cylH4 (v₁ - δ) (v₁ + δ),
+      ContDiffAt ℝ (⊤ : WithTop ℕ∞) Φ₀ z ∧ ContDiffAt ℝ (⊤ : WithTop ℕ∞) Vel z := fun z hz =>
+    contDiffAt_blSlicePhi0_and_Vel isNorth M₁ a₁ v₁ vK₁ r₁
+      (hspec _ (hmem_ode z hz).1 (hmem_ode z hz).2).1
+  -- Interior `s = 1 / 2` derivative calculation for `z` with `z 0 = 0` and `z 1 ≠ v₁`:
+  have h_away : ∀ z ∈ cylH4 (v₁ - δ) (v₁ + δ), z 0 = 0 → z 1 ≠ v₁ →
+      (∀ i : Fin 4, pderiv4 1 (fun u => Φ₀ u i) z = Vel z i) ∧
+      (∀ σ : Fin 4,
+        pderiv4 1 (fun u => Vel u σ) z =
+          - ∑ α : Fin 4, ∑ β : Fin 4,
+            christoffel4 g_K (Φ₀ z) σ α β * Vel z α * Vel z β) := by
+    intro z hz hz0 hzne
+    let τ₀ : ℝ := 2 * (z 1 - v₁)
+    have hτ₀_ne : τ₀ ≠ 0 := mul_ne_zero two_ne_zero (sub_ne_zero.mpr hzne)
+    have hτ₀_lt : |τ₀| < δ_ode := by
+      have habs : |z 1 - v₁| < δ :=
+        abs_lt.mpr ⟨by linarith [hz.1.1], by linarith [hz.1.2]⟩
+      rw [show |τ₀| = 2 * |z 1 - v₁| by dsimp [τ₀]; rw [abs_mul, abs_of_pos two_pos]]
+      linarith
+    have hXY : (z 2) ^ 2 + (z 3) ^ 2 ≤ 4 := le_of_lt hz.2
+    obtain ⟨_, hpos₀, hsol₀⟩ := hspec (τ₀, z 2, z 3) hτ₀_lt hXY
+    let γV₀ := blGeodSol isNorth M₁ a₁ vK₁ r₁ (τ₀, z 2, z 3)
+    have hs_half : (1 / 2 : ℝ) ∈ Icc (0 : ℝ) 1 := ⟨by norm_num, by norm_num⟩
+    let sHalf : UnitInterval01 := ⟨1 / 2, hs_half⟩
+    -- Curve `c(s) = mkVec4 0 (v₁ + s * τ₀) (z 2) (z 3)` passes through `z` at `s = 1 / 2`:
+    let c_line : ℝ → Vec4 := fun s => z + (s - 1 / 2) • (τ₀ • basisVec4 1)
+    have hc_at : ∀ s : ℝ, c_line s = mkVec4 0 (v₁ + s * τ₀) (z 2) (z 3) := by
+      intro s; ext j; fin_cases j <;> simp [c_line, basisVec4_apply, hz0, τ₀]; ring
+    have hc_half : c_line (1 / 2) = z := by simp [c_line]
+    have hsol_eq := (blPicardMap_eq_zero_iff isNorth M₁ a₁ vK₁ r₁ (τ₀, z 2, z 3) γV₀).mp hsol₀
+    -- Along `s ∈ Ioo 0 1`, `Φ₀ (c_line s)` and `Vel (c_line s)` match the integral representation:
+    have hev_Φ : ∀ i : Fin 4,
+        (fun s : ℝ => Φ₀ (c_line s) i) =ᶠ[𝓝 (1 / 2 : ℝ)]
+        fun s : ℝ => (blInitGeodState isNorth M₁ a₁ vK₁ r₁ (τ₀, z 2, z 3)).1 i sOne01 +
+          τ₀ * rawIntBCF01 ((geodRHS_BCF isNorth M₁ a₁ γV₀).1 i) s := by
+      intro i
+      filter_upwards [Ioo_mem_nhds (by norm_num : (0 : ℝ) < 1 / 2) (by norm_num : (1 / 2 : ℝ) < 1)]
+        with s hs_oo
+      have hs_cc : s ∈ Icc (0 : ℝ) 1 := ⟨le_of_lt hs_oo.1, le_of_lt hs_oo.2⟩
+      rw [hc_at s]
+      show (blGeodSol isNorth M₁ a₁ vK₁ r₁ ((v₁ + s * τ₀) - v₁, z 2, z 3)).1 i sOne01 = _
+      rw [show (v₁ + s * τ₀) - v₁ = s * τ₀ by ring,
+        blGeodSol_rescale isNorth M₁ a₁ vK₁ r₁ hs_cc hpos₀ hsol₀]
+      have h1 := congr_arg (fun q : GeodStateBCF => q.1 i ⟨s, hs_cc⟩) hsol_eq
+      simpa [rescaleBCF01, sOne01, blInitGeodState] using h1
+    have hev_V : ∀ σ : Fin 4,
+        (fun s : ℝ => Vel (c_line s) σ) =ᶠ[𝓝 (1 / 2 : ℝ)]
+        fun s : ℝ => (blInitGeodState isNorth M₁ a₁ vK₁ r₁ (τ₀, z 2, z 3)).2 σ sOne01 +
+          τ₀ * rawIntBCF01 ((geodRHS_BCF isNorth M₁ a₁ γV₀).2 σ) s := by
+      intro σ
+      filter_upwards [Ioo_mem_nhds (by norm_num : (0 : ℝ) < 1 / 2) (by norm_num : (1 / 2 : ℝ) < 1)]
+        with s hs_oo
+      have hs_cc : s ∈ Icc (0 : ℝ) 1 := ⟨le_of_lt hs_oo.1, le_of_lt hs_oo.2⟩
+      rw [hc_at s]
+      show (blGeodSol isNorth M₁ a₁ vK₁ r₁ ((v₁ + s * τ₀) - v₁, z 2, z 3)).2 σ sOne01 = _
+      rw [show (v₁ + s * τ₀) - v₁ = s * τ₀ by ring,
+        blGeodSol_rescale isNorth M₁ a₁ vK₁ r₁ hs_cc hpos₀ hsol₀]
+      have h2 := congr_arg (fun q : GeodStateBCF => q.2 σ ⟨s, hs_cc⟩) hsol_eq
+      simpa [rescaleBCF01, sOne01, blInitGeodState] using h2
+    have hval_half : vecAtBCF01 γV₀.1 sHalf = Φ₀ z ∧ vecAtBCF01 γV₀.2 sHalf = Vel z := by
+      have hres := blGeodSol_rescale isNorth M₁ a₁ vK₁ r₁ hs_half hpos₀ hsol₀
+      dsimp only at hres
+      have harg : ((1 / 2 : ℝ) * τ₀, z 2, z 3) = (z 1 - v₁, z 2, z 3) := by
+        refine Prod.ext ?_ rfl; simp [τ₀]
+      rw [harg] at hres
+      constructor
+      · ext i
+        show γV₀.1 i sHalf = (blGeodSol isNorth M₁ a₁ vK₁ r₁ (z 1 - v₁, z 2, z 3)).1 i sOne01
+        rw [hres]; simp [rescaleBCF01, sOne01, sHalf, γV₀]
+      · ext i
+        show γV₀.2 i sHalf = (blGeodSol isNorth M₁ a₁ vK₁ r₁ (z 1 - v₁, z 2, z 3)).2 i sOne01
+        rw [hres]; simp [rescaleBCF01, sOne01, sHalf, γV₀]
+    have hc_deriv : HasDerivAt c_line (τ₀ • basisVec4 1) (1 / 2) := by
+      have h1 : HasDerivAt (fun s : ℝ => s - 1 / 2) 1 (1 / 2) :=
+        (hasDerivAt_id (1 / 2 : ℝ)).sub_const (1 / 2)
+      exact ((h1.smul_const (τ₀ • basisVec4 1)).const_add z).congr_deriv (by simp)
+    -- Chain rule along `c_line` for any differentiable scalar `F : Vec4 → ℝ` at `z`:
+    have hchain_1 : ∀ {F : Vec4 → ℝ}, DifferentiableAt ℝ F z →
+        HasDerivAt (fun s : ℝ => F (c_line s)) (τ₀ * pderiv4 1 F z) (1 / 2) := by
+      intro F hF
+      have hfF : HasFDerivAt F (fderiv ℝ F z) (c_line (1 / 2)) := by
+        rw [hc_half]; exact hF.hasFDerivAt
+      have hd := hfF.comp_hasDerivAt (1 / 2) hc_deriv
+      refine hd.congr_deriv ?_
+      rw [map_smul, smul_eq_mul]; rfl
+    constructor
+    · intro i
+      have hdF : DifferentiableAt ℝ (fun u => Φ₀ u i) z :=
+        (((coordCLM4 i).contDiff.contDiffAt.comp z (hΦV_cd z hz).1).differentiableAt (by simp))
+      have hd1 := hchain_1 hdF
+      have hd2 : HasDerivAt (fun s : ℝ => Φ₀ (c_line s) i)
+          (τ₀ * extBCF01 ((geodRHS_BCF isNorth M₁ a₁ γV₀).1 i) (1 / 2)) (1 / 2) :=
+        (((hasStrictDerivAt_rawIntBCF01 ((geodRHS_BCF isNorth M₁ a₁ γV₀).1 i) (1 / 2)).hasDerivAt.const_mul τ₀).const_add _).congr_of_eventuallyEq (hev_Φ i)
+      have heq := hd1.unique hd2
+      rw [extBCF01_of_mem _ hs_half] at heq
+      have hRHS_i : (geodRHS_BCF isNorth M₁ a₁ γV₀).1 i sHalf = Vel z i := by
+        simpa [geodRHS_BCF] using congr_arg (fun v : Vec4 => v i) hval_half.2
+      rw [hRHS_i] at heq
+      exact mul_left_cancel₀ hτ₀_ne heq
+    · intro σ
+      have hdF : DifferentiableAt ℝ (fun u => Vel u σ) z :=
+        (((coordCLM4 σ).contDiff.contDiffAt.comp z (hΦV_cd z hz).2).differentiableAt (by simp))
+      have hd1 := hchain_1 hdF
+      have hd2 : HasDerivAt (fun s : ℝ => Vel (c_line s) σ)
+          (τ₀ * extBCF01 ((geodRHS_BCF isNorth M₁ a₁ γV₀).2 σ) (1 / 2)) (1 / 2) :=
+        (((hasStrictDerivAt_rawIntBCF01 ((geodRHS_BCF isNorth M₁ a₁ γV₀).2 σ) (1 / 2)).hasDerivAt.const_mul τ₀).const_add _).congr_of_eventuallyEq (hev_V σ)
+      have heq := hd1.unique hd2
+      rw [extBCF01_of_mem _ hs_half] at heq
+      have hRHS_σ : (geodRHS_BCF isNorth M₁ a₁ γV₀).2 σ sHalf =
+          - ∑ α : Fin 4, ∑ β : Fin 4,
+            christoffel4 g_K (Φ₀ z) σ α β * Vel z α * Vel z β := by
+        show (-(∑ α : Fin 4, ∑ β : Fin 4, chrisBCF isNorth M₁ a₁ σ α β γV₀.1 * γV₀.2 α * γV₀.2 β)) sHalf = _
+        simp only [BoundedContinuousFunction.coe_neg, Pi.neg_apply,
+          BoundedContinuousFunction.coe_sum, Finset.sum_apply,
+          BoundedContinuousFunction.coe_mul, Pi.mul_apply]
+        congr 1
+        refine Finset.sum_congr rfl fun α _ => Finset.sum_congr rfl fun β _ => ?_
+        have hVα : γV₀.2 α sHalf = Vel z α := congr_arg (fun v : Vec4 => v α) hval_half.2
+        have hVβ : γV₀.2 β sHalf = Vel z β := congr_arg (fun v : Vec4 => v β) hval_half.2
+        rw [chrisBCF_apply isNorth M₁ a₁ σ α β hpos₀ sHalf, hval_half.1, hVα, hVβ]
+      rw [hRHS_σ] at heq
+      exact mul_left_cancel₀ hτ₀_ne heq
+  -- Extend from `z 1 ≠ v₁` to all `p ∈ cylH4 (v₁ - δ) (v₁ + δ)` (`p 0 = 0`) by continuity along `v`:
+  have hΦ_cd2 : ContDiffOn ℝ 2 Φ₀ (cylH4 (v₁ - δ) (v₁ + δ)) := fun z hz =>
+    ((hΦV_cd z hz).1.of_le (by simp)).contDiffWithinAt
+  have hVel_cd2 : ContDiffOn ℝ 2 Vel (cylH4 (v₁ - δ) (v₁ + δ)) := fun z hz =>
+    ((hΦV_cd z hz).2.of_le (by simp)).contDiffWithinAt
+  have hopen_cyl := isOpen_cylH4 (v₁ - δ) (v₁ + δ)
+  have hΦ_maps : MapsTo Φ₀ (cylH4 (v₁ - δ) (v₁ + δ)) kerrPositiveRadiusDomain4 := fun z hz =>
+    (hspec _ (hmem_ode z hz).1 (hmem_ode z hz).2).2.1 sOne01
+  have h_all : ∀ p ∈ cylH4 (v₁ - δ) (v₁ + δ), p 0 = 0 →
+      (∀ i : Fin 4, pderiv4 1 (fun u => Φ₀ u i) p = Vel p i) ∧
+      (∀ σ : Fin 4,
+        pderiv4 1 (fun u => Vel u σ) p =
+          - ∑ α : Fin 4, ∑ β : Fin 4,
+            christoffel4 g_K (Φ₀ p) σ α β * Vel p α * Vel p β) := by
+    intro p hp hp0
+    by_cases hpv : p 1 = v₁
+    · -- Approach `p` via `p_n(t) = p + t • basisVec4 1` as `t → 0` (`t ≠ 0`):
+      have hline_mem : ∀ᶠ t : ℝ in 𝓝 (0 : ℝ), p + t • basisVec4 1 ∈ cylH4 (v₁ - δ) (v₁ + δ) := by
+        have hcont : Continuous (fun t : ℝ => p + t • basisVec4 1) :=
+          continuous_const.add (continuous_id.smul continuous_const)
+        have hp_zero : p + (0 : ℝ) • basisVec4 1 ∈ cylH4 (v₁ - δ) (v₁ + δ) := by simpa using hp
+        exact hcont.continuousAt.preimage_mem_nhds (hopen_cyl.mem_nhds hp_zero)
+      have hcont_pΦ : ∀ i : Fin 4, ContinuousAt (pderiv4 1 (fun u => Φ₀ u i)) p := fun i =>
+        ((contDiffOn_pderiv4_of_open 1 1 hopen_cyl
+          ((coordCLM4 i).contDiff.comp_contDiffOn hΦ_cd2)).contDiffAt
+          (hopen_cyl.mem_nhds hp)).continuousAt
+      have hcont_Vel : ∀ i : Fin 4, ContinuousAt (fun u => Vel u i) p := fun i =>
+        (((coordCLM4 i).contDiff.comp_contDiffOn hVel_cd2).contDiffAt
+          (hopen_cyl.mem_nhds hp)).continuousAt
+      have hcont_pVel : ∀ σ : Fin 4, ContinuousAt (pderiv4 1 (fun u => Vel u σ)) p := fun σ =>
+        ((contDiffOn_pderiv4_of_open 1 1 hopen_cyl
+          ((coordCLM4 σ).contDiff.comp_contDiffOn hVel_cd2)).contDiffAt
+          (hopen_cyl.mem_nhds hp)).continuousAt
+      have hvac := satisfiesEinsteinVacuum4_kerrIngoingPolarMetric4 isNorth M₁ a₁
+      have hΦp_pos : 0 < (Φ₀ p) 1 := hΦ_maps hp
+      have hca_g : ∀ c d : Fin 4, ContDiffAt ℝ 2 (fun z => g_K z c d) (Φ₀ p) := fun c d =>
+        ((hvac.smooth c d).of_le (by simp)).contDiffAt
+          (isOpen_kerrPositiveRadiusDomain4.mem_nhds hΦp_pos)
+      have hdg : ∀ u c d : Fin 4, ContDiffAt ℝ 1 (pderiv4 u (fun z => g_K z c d)) (Φ₀ p) :=
+        fun u c d => contDiffAt_pderiv4 (n := 1) u (hca_g c d) (by norm_num)
+      have hdet : (g_K (Φ₀ p)).det ≠ 0 := ne_of_lt (hvac.lorentzian (Φ₀ p) hΦp_pos).det_neg
+      have hcont_Γ : ∀ σ α β : Fin 4,
+          ContinuousAt (fun u => christoffel4 g_K (Φ₀ u) σ α β) p := fun σ α β => by
+        have hΓ_at : ContDiffAt ℝ 1 (fun z => christoffel4 g_K z σ α β) (Φ₀ p) := by
+          unfold christoffel4
+          refine contDiffAt_const.mul (ContDiffAt.sum fun ρ _ => ?_)
+          exact (contDiffAt_matrix_inv_entry4 (n := 1)
+            (fun c d => (hca_g c d).of_le (by norm_num)) hdet σ ρ).mul
+            (((hdg α β ρ).add (hdg β α ρ)).sub (hdg ρ α β))
+        exact hΓ_at.continuousAt.comp ((hΦ_cd2.contDiffAt (hopen_cyl.mem_nhds hp)).continuousAt)
+      have hcont_rhs : ∀ σ : Fin 4,
+          ContinuousAt (fun u => - ∑ α : Fin 4, ∑ β : Fin 4,
+            christoffel4 g_K (Φ₀ u) σ α β * Vel u α * Vel u β) p := fun σ => by
+        exact (tendsto_finsetSum Finset.univ fun α _ =>
+          tendsto_finsetSum Finset.univ fun β _ =>
+            (((hcont_Γ σ α β).mul (hcont_Vel α)).mul (hcont_Vel β)).tendsto).neg
+      have hline_tendsto : Filter.Tendsto (fun t : ℝ => p + t • basisVec4 1)
+          (𝓝[≠] (0 : ℝ)) (𝓝 p) :=
+        ((continuous_const.add (continuous_id.smul continuous_const)).tendsto' 0 p
+          (by simp)).mono_left nhdsWithin_le_nhds
+      have hnt : (𝓝[≠] (0 : ℝ)).NeBot := inferInstance
+      constructor
+      · intro i
+        have hev_eq : (fun t : ℝ => pderiv4 1 (fun u => Φ₀ u i) (p + t • basisVec4 1)) =ᶠ[𝓝[≠] (0 : ℝ)]
+            fun t : ℝ => Vel (p + t • basisVec4 1) i := by
+          filter_upwards [eventually_nhdsWithin_of_eventually_nhds hline_mem,
+            self_mem_nhdsWithin] with t ht hne
+          have ht0 : t ≠ 0 := Set.mem_compl_singleton_iff.mp hne
+          exact (h_away _ ht (by simp [hp0, basisVec4_apply])
+            (by simp [hpv, basisVec4_apply, ht0])).1 i
+        exact tendsto_nhds_unique
+          (((hcont_pΦ i).tendsto.comp hline_tendsto).congr' hev_eq)
+          ((hcont_Vel i).tendsto.comp hline_tendsto)
+      · intro σ
+        have hev_eq : (fun t : ℝ => pderiv4 1 (fun u => Vel u σ) (p + t • basisVec4 1)) =ᶠ[𝓝[≠] (0 : ℝ)]
+            fun t : ℝ => - ∑ α : Fin 4, ∑ β : Fin 4,
+              christoffel4 g_K (Φ₀ (p + t • basisVec4 1)) σ α β *
+                Vel (p + t • basisVec4 1) α * Vel (p + t • basisVec4 1) β := by
+          filter_upwards [eventually_nhdsWithin_of_eventually_nhds hline_mem,
+            self_mem_nhdsWithin] with t ht hne
+          have ht0 : t ≠ 0 := Set.mem_compl_singleton_iff.mp hne
+          exact (h_away _ ht (by simp [hp0, basisVec4_apply])
+            (by simp [hpv, basisVec4_apply, ht0])).2 σ
+        exact tendsto_nhds_unique
+          (((hcont_pVel σ).tendsto.comp hline_tendsto).congr' hev_eq)
+          ((hcont_rhs σ).tendsto.comp hline_tendsto)
+    · exact h_away p hp hp0 hpv
+  have hV₁_eq : ∀ w ∈ cylH4 (v₁ - δ) (v₁ + δ), sliceTangentVec4 Φ₀ 1 w = Vel (projH4 w) := by
+    intro w hw
+    have hp := projH4_mem_cylH4.mpr hw
+    ext i
+    show pderiv4 1 (fun u => Φ₀ u i) (projH4 w) = Vel (projH4 w) i
+    exact (h_all (projH4 w) hp (projH4_zero w)).1 i
+  refine ⟨hV₁_eq, fun p hp hp0 => ?_⟩
+  have hpp : projH4 p = p := projH4_eq_self hp0
+  ext σ
+  simp only [covAccel1Vec4, hpp, zero_smul, PiLp.zero_apply]
+  have hp_V₁ : pderiv4 1 (fun u => sliceTangentVec4 Φ₀ 1 u σ) p =
+      pderiv4 1 (fun u => Vel u σ) p := by
+    have hev : (fun u => sliceTangentVec4 Φ₀ 1 u σ) =ᶠ[𝓝 p]
+        fun u => Vel (projH4 u) σ :=
+      Filter.eventually_of_mem (hopen_cyl.mem_nhds hp) fun u hu =>
+        congr_arg (fun v : Vec4 => v σ) (hV₁_eq u hu)
+    have hd_Vel_p : DifferentiableAt ℝ (fun u => Vel (projH4 u) σ) p :=
+      (((coordCLM4 σ).contDiff.comp_contDiffOn
+        (hVel_cd2.comp contDiff_projH4.contDiffOn fun _ hu => projH4_mem_cylH4.mpr hu)).contDiffAt
+        (hopen_cyl.mem_nhds hp)).differentiableAt (by norm_num)
+    have hd_Vel : DifferentiableAt ℝ (fun u => Vel u σ) p :=
+      (((coordCLM4 σ).contDiff.comp_contDiffOn hVel_cd2).contDiffAt
+        (hopen_cyl.mem_nhds hp)).differentiableAt (by norm_num)
+    have hp1 : pderiv4 1 (fun u => sliceTangentVec4 Φ₀ 1 u σ) p =
+        pderiv4 1 (fun u => Vel (projH4 u) σ) p := by
+      unfold pderiv4; rw [hev.fderiv_eq]
+    rw [hp1]
+    refine pderiv4_eq_of_hasDerivAt hd_Vel_p ?_
+    have hline : (fun t : ℝ => Vel (projH4 (p + t • basisVec4 1)) σ) =
+        fun t : ℝ => Vel (p + t • basisVec4 1) σ := by
+      ext t
+      have hpr : projH4 (p + t • basisVec4 1) = p + t • basisVec4 1 :=
+        projH4_eq_self (by simp [hp0, basisVec4_apply])
+      rw [hpr]
+    rw [hline]
+    have hl : HasDerivAt (fun t : ℝ => p + t • basisVec4 1) (basisVec4 1) 0 :=
+      (((hasDerivAt_id (0 : ℝ)).smul_const (basisVec4 1)).const_add p).congr_deriv (by simp)
+    have hfV : HasFDerivAt (fun u => Vel u σ) (fderiv ℝ (fun u => Vel u σ) p)
+        (p + (0 : ℝ) • basisVec4 1) := by simpa using hd_Vel.hasFDerivAt
+    exact hfV.comp_hasDerivAt 0 hl
+  rw [hp_V₁, hV₁_eq p hp, hpp, (h_all p hp hp0).2 σ]
+  ring
+
+/-- Initial values and frame tangents of `blSlicePhi0` on the Boyer–Lindquist slice `{v = v₁}`. -/
+lemma blSlicePhi0_at_v1 (isNorth : Bool) {M₁ r₁ : ℝ}
+    (hM₁ : 0 ≤ M₁) (hr₁ : 0 < r₁) (a₁ v₁ vK₁ : ℝ) :
+    let Φ₀ := blSlicePhi0 isNorth M₁ a₁ v₁ vK₁ r₁
+    (∀ w : Vec4, w 1 = v₁ → Φ₀ w = mkVec4 vK₁ r₁ (w 2) (w 3)) ∧
+    (∀ {δ δ_ode : ℝ}, 0 < δ → 2 * δ ≤ δ_ode →
+      (∀ p : ℝ × ℝ × ℝ, |p.1| < δ_ode → p.2.1 ^ 2 + p.2.2 ^ 2 ≤ 4 →
+        ContDiffAt ℝ (⊤ : WithTop ℕ∞) (blGeodSol isNorth M₁ a₁ vK₁ r₁) p ∧
+        blGeodSol isNorth M₁ a₁ vK₁ r₁ p ∈ geodPosDomainBCF ∧
+        blPicardMap isNorth M₁ a₁ vK₁ r₁ (p, blGeodSol isNorth M₁ a₁ vK₁ r₁ p) = 0) →
+      ∀ w ∈ cylH4 (v₁ - δ) (v₁ + δ), w 1 = v₁ →
+        sliceTangentVec4 Φ₀ 1 w = blOutgoingNullVec4 isNorth M₁ a₁ r₁ (w 2) (w 3) ∧
+        sliceTangentVec4 Φ₀ 2 w = basisVec4 2 ∧
+        sliceTangentVec4 Φ₀ 3 w = basisVec4 3) := by
+  intro Φ₀
+  have hval : ∀ w : Vec4, w 1 = v₁ → Φ₀ w = mkVec4 vK₁ r₁ (w 2) (w 3) := by
+    intro w hw1
+    unfold Φ₀ blSlicePhi0
+    rw [hw1, sub_self, blGeodSol_zero isNorth hM₁ hr₁ a₁ vK₁ (w 2) (w 3)]
+    ext i; fin_cases i <;> rfl
+  refine ⟨hval, fun {δ δ_ode} hδ h2δ hspec w hw hw1 => ?_⟩
+  obtain ⟨hV₁_eq, _⟩ := blSlicePhi0_tangent1_and_covAccel isNorth M₁ a₁ v₁ vK₁ r₁ hδ h2δ hspec
+  have hpw1 : (projH4 w) 1 = v₁ := by
+    rw [show (projH4 w) 1 = w 1 by simp [projH4, projH4CLM, coordCLM4_apply, basisVec4_apply], hw1]
+  have hpw2 : (projH4 w) 2 = w 2 := by simp [projH4, projH4CLM, coordCLM4_apply, basisVec4_apply]
+  have hpw3 : (projH4 w) 3 = w 3 := by simp [projH4, projH4CLM, coordCLM4_apply, basisVec4_apply]
+  have hp_mem : projH4 w ∈ cylH4 (v₁ - δ) (v₁ + δ) := projH4_mem_cylH4.mpr hw
+  have hΦ_cd : ContDiffAt ℝ (⊤ : WithTop ℕ∞) Φ₀ (projH4 w) :=
+    (contDiffAt_blSlicePhi0_and_Vel isNorth M₁ a₁ v₁ vK₁ r₁
+      (hspec _ (by rw [hpw1, sub_self, abs_zero]; linarith)
+        (by rw [hpw2, hpw3]; exact le_of_lt hw.2)).1).1
+  refine ⟨?_, ?_, ?_⟩
+  · rw [hV₁_eq w hw]
+    unfold blSliceVel
+    rw [hpw1, sub_self, hpw2, hpw3, blGeodSol_zero isNorth hM₁ hr₁ a₁ vK₁ (w 2) (w 3)]
+    ext i; fin_cases i <;> rfl
+  · ext i
+    show pderiv4 2 (fun u => Φ₀ u i) (projH4 w) = basisVec4 2 i
+    have hd : DifferentiableAt ℝ (fun u => Φ₀ u i) (projH4 w) :=
+      (((coordCLM4 i).contDiff.contDiffAt.comp (projH4 w) hΦ_cd).differentiableAt (by simp))
+    refine pderiv4_eq_of_hasDerivAt hd ?_
+    have hline : (fun t : ℝ => Φ₀ (projH4 w + t • basisVec4 2) i) =
+        fun t : ℝ => (mkVec4 vK₁ r₁ ((projH4 w) 2 + t) ((projH4 w) 3)) i := by
+      ext t
+      rw [hval (projH4 w + t • basisVec4 2) (by simp [hpw1, basisVec4_apply])]
+      simp [basisVec4_apply]
+    rw [hline]
+    fin_cases i <;>
+      simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue,
+        mkVec4_zero, mkVec4_one, mkVec4_two, mkVec4_three, basisVec4_apply, Fin.reduceEq, ↓reduceIte]
+    · exact hasDerivAt_const 0 vK₁
+    · exact hasDerivAt_const 0 r₁
+    · exact ((hasDerivAt_id (0 : ℝ)).const_add ((projH4 w) 2)).congr_deriv (by ring)
+    · exact hasDerivAt_const 0 ((projH4 w) 3)
+  · ext i
+    show pderiv4 3 (fun u => Φ₀ u i) (projH4 w) = basisVec4 3 i
+    have hd : DifferentiableAt ℝ (fun u => Φ₀ u i) (projH4 w) :=
+      (((coordCLM4 i).contDiff.contDiffAt.comp (projH4 w) hΦ_cd).differentiableAt (by simp))
+    refine pderiv4_eq_of_hasDerivAt hd ?_
+    have hline : (fun t : ℝ => Φ₀ (projH4 w + t • basisVec4 3) i) =
+        fun t : ℝ => (mkVec4 vK₁ r₁ ((projH4 w) 2) ((projH4 w) 3 + t)) i := by
+      ext t
+      rw [hval (projH4 w + t • basisVec4 3) (by simp [hpw1, basisVec4_apply])]
+      simp [basisVec4_apply]
+    rw [hline]
+    fin_cases i <;>
+      simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue,
+        mkVec4_zero, mkVec4_one, mkVec4_two, mkVec4_three, basisVec4_apply, Fin.reduceEq, ↓reduceIte]
+    · exact hasDerivAt_const 0 vK₁
+    · exact hasDerivAt_const 0 r₁
+    · exact hasDerivAt_const 0 ((projH4 w) 2)
+    · exact ((hasDerivAt_id (0 : ℝ)).const_add ((projH4 w) 3)).congr_deriv (by ring)
+
+/-- Symmetry of partial derivatives `pderiv4 i (pderiv4 j F) x = pderiv4 j (pderiv4 i F) x` for any
+`C²` scalar function `F : Vec4 → ℝ` on an open neighborhood of `x`. -/
+lemma pderiv4_comm_of_c2 {S : Set Vec4} (hS : IsOpen S) {F : Vec4 → ℝ}
+    (hF : ContDiffOn ℝ 2 F S) {x : Vec4} (hx : x ∈ S) (i j : Fin 4) :
+    pderiv4 i (pderiv4 j F) x = pderiv4 j (pderiv4 i F) x := by
+  have hca : ContDiffAt ℝ 2 F x := hF.contDiffAt (hS.mem_nhds hx)
+  have hsym := hca.isSymmSndFDerivAt (by simp)
+  have hcalc : ∀ a b : Fin 4,
+      pderiv4 a (pderiv4 b F) x = fderiv ℝ (fderiv ℝ F) x (basisVec4 a) (basisVec4 b) := by
+    intro a b
+    let ev_b : (Vec4 →L[ℝ] ℝ) →L[ℝ] ℝ := ContinuousLinearMap.apply ℝ ℝ (basisVec4 b)
+    have hpb : pderiv4 b F = ev_b ∘ fderiv ℝ F := rfl
+    rw [hpb]
+    unfold pderiv4
+    have hdf : DifferentiableAt ℝ (fderiv ℝ F) x :=
+      (hca.fderiv_right (m := 1) (by norm_num)).differentiableAt one_ne_zero
+    rw [(ev_b.hasFDerivAt.comp x hdf.hasFDerivAt).fderiv]
+    rfl
+  rw [hcalc i j, hcalc j i]
+  exact hsym.eq (basisVec4 i) (basisVec4 j)
+
+/-- **Gauss's Lemma for Outgoing Boyer–Lindquist Null Geodesic Flow**:
+Because `v ↦ Φ₀(0, v, X, Y)` satisfies `∇_{V₁} V₁ = 0` (`κ = 0`) and starts at `v = v₁` with
+`⟨V₁, V₁⟩ = ⟨V₁, V₂⟩ = ⟨V₁, V₃⟩ = 0`, all three null-hypersurface orthogonality identities
+`null_11`, `null_12`, `null_13` hold everywhere on `cylH4 (v₁ - δ) (v₁ + δ)`. -/
+lemma blSlicePhi0_gauss_null (isNorth : Bool) {M₁ r₁ : ℝ}
+    (hM₁ : 0 ≤ M₁) (hr₁ : 0 < r₁) (a₁ v₁ vK₁ : ℝ)
+    {δ δ_ode : ℝ} (hδ_pos : 0 < δ) (h2δ : 2 * δ ≤ δ_ode)
+    (hspec : ∀ p : ℝ × ℝ × ℝ, |p.1| < δ_ode → p.2.1 ^ 2 + p.2.2 ^ 2 ≤ 4 →
+      ContDiffAt ℝ (⊤ : WithTop ℕ∞) (blGeodSol isNorth M₁ a₁ vK₁ r₁) p ∧
+      blGeodSol isNorth M₁ a₁ vK₁ r₁ p ∈ geodPosDomainBCF ∧
+      blPicardMap isNorth M₁ a₁ vK₁ r₁ (p, blGeodSol isNorth M₁ a₁ vK₁ r₁ p) = 0) :
+    let Φ₀ := blSlicePhi0 isNorth M₁ a₁ v₁ vK₁ r₁
+    let g_K := kerrIngoingPolarMetric4 isNorth M₁ a₁
+    ∀ u ∈ cylH4 (v₁ - δ) (v₁ + δ),
+      slicePair4 g_K Φ₀ u (sliceTangentVec4 Φ₀ 1 u) (sliceTangentVec4 Φ₀ 1 u) = 0 ∧
+      slicePair4 g_K Φ₀ u (sliceTangentVec4 Φ₀ 1 u) (sliceTangentVec4 Φ₀ 2 u) = 0 ∧
+      slicePair4 g_K Φ₀ u (sliceTangentVec4 Φ₀ 1 u) (sliceTangentVec4 Φ₀ 3 u) = 0 := by
+  intro Φ₀ g_K
+  let Cyl := cylH4 (v₁ - δ) (v₁ + δ)
+  have hCyl_open : IsOpen Cyl := isOpen_cylH4 (v₁ - δ) (v₁ + δ)
+  have hmem_ode : ∀ z ∈ Cyl, |z 1 - v₁| < δ_ode ∧ (z 2) ^ 2 + (z 3) ^ 2 ≤ 4 := fun z hz =>
+    ⟨by rw [abs_lt]; constructor <;> linarith [hz.1.1, hz.1.2], le_of_lt hz.2⟩
+  have hΦ_cd3 : ContDiffOn ℝ 3 Φ₀ Cyl := fun z hz =>
+    (((contDiffAt_blSlicePhi0_and_Vel isNorth M₁ a₁ v₁ vK₁ r₁
+      (hspec _ (hmem_ode z hz).1 (hmem_ode z hz).2).1).1).of_le (by simp)).contDiffWithinAt
+  have hΦ_maps : MapsTo Φ₀ Cyl kerrPositiveRadiusDomain4 := fun z hz =>
+    (hspec _ (hmem_ode z hz).1 (hmem_ode z hz).2).2.1 sOne01
+  have hΦ_proj : ∀ z : Vec4, Φ₀ (projH4 z) = Φ₀ z := blSlicePhi0_projH4 isNorth M₁ a₁ v₁ vK₁ r₁
+  have hvac := satisfiesEinsteinVacuum4_kerrIngoingPolarMetric4 isNorth M₁ a₁
+  have hgK_cd1 : ∀ α β : Fin 4, ContDiffOn ℝ 1 (fun z => g_K z α β) kerrPositiveRadiusDomain4 :=
+    fun α β => (hvac.smooth α β).of_le (by simp)
+  have hgK_symm : ∀ z ∈ kerrPositiveRadiusDomain4, (g_K z).IsSymm :=
+    fun z hz => (hvac.lorentzian z hz).isSymm
+  have hgK_det : ∀ z ∈ kerrPositiveRadiusDomain4, (g_K z).det ≠ 0 :=
+    fun z hz => ne_of_lt (hvac.lorentzian z hz).det_neg
+  obtain ⟨_, hacc⟩ := blSlicePhi0_tangent1_and_covAccel isNorth M₁ a₁ v₁ vK₁ r₁ hδ_pos h2δ hspec
+  obtain ⟨hΦ_v1, hV_v1⟩ := blSlicePhi0_at_v1 isNorth hM₁ hr₁ a₁ v₁ vK₁
+  -- Helper: a `C¹` `u`-independent function on `Cyl` with `pderiv4 1 F p = 0` on `{p 0 = 0}` and
+  -- `F = 0` on `{p 0 = 0, p 1 = v₁}` vanishes everywhere on `Cyl`:
+  have hconst_zero : ∀ {F : Vec4 → ℝ},
+      (∀ z : Vec4, F (projH4 z) = F z) →
+      ContDiffOn ℝ 1 F Cyl →
+      (∀ p ∈ Cyl, p 0 = 0 → pderiv4 1 F p = 0) →
+      (∀ p ∈ Cyl, p 0 = 0 → p 1 = v₁ → F p = 0) →
+      ∀ u ∈ Cyl, F u = 0 := by
+    intro F hF_proj hF_cd hF_p1 hF_init u hu
+    rw [← hF_proj u]
+    let γ : ℝ → Vec4 := fun t => mkVec4 0 t (u 2) (u 3)
+    have hγ_mem : ∀ t ∈ Ioo (v₁ - δ) (v₁ + δ), γ t ∈ Cyl := fun t ht =>
+      ⟨ht, by simpa [γ] using hu.2⟩
+    have hγ_deriv : ∀ t ∈ Ioo (v₁ - δ) (v₁ + δ), HasDerivAt (fun s => F (γ s)) 0 t := by
+      intro t ht
+      have hdF : DifferentiableAt ℝ F (γ t) :=
+        (hF_cd.contDiffAt (hCyl_open.mem_nhds (hγ_mem t ht))).differentiableAt one_ne_zero
+      have hl : HasDerivAt γ (basisVec4 1) t := by
+        have hfn : γ = fun s => mkVec4 0 0 (u 2) (u 3) + s • basisVec4 1 := by
+          ext s i; fin_cases i <;> simp [γ, basisVec4_apply]
+        rw [hfn]
+        exact (((hasDerivAt_id t).smul_const (basisVec4 1)).const_add _).congr_deriv (by simp)
+      have hc := hdF.hasFDerivAt.comp_hasDerivAt t hl
+      refine hc.congr_deriv ?_
+      change pderiv4 1 F (γ t) = 0
+      exact hF_p1 (γ t) (hγ_mem t ht) (by simp [γ])
+    have hv₁_mem : v₁ ∈ Ioo (v₁ - δ) (v₁ + δ) := ⟨by linarith, by linarith⟩
+    have hu1_mem : u 1 ∈ Ioo (v₁ - δ) (v₁ + δ) := hu.1
+    have heq : F (γ (u 1)) = F (γ v₁) :=
+      (convex_Ioo (v₁ - δ) (v₁ + δ)).is_const_of_fderivWithin_eq_zero
+        (fun t ht => (hγ_deriv t ht).differentiableAt.differentiableWithinAt)
+        (fun t ht => by
+          rw [fderivWithin_eq_fderiv (isOpen_Ioo.uniqueDiffWithinAt ht)
+            (hγ_deriv t ht).differentiableAt, (hγ_deriv t ht).hasFDerivAt.fderiv]
+          ext
+          simp)
+        hu1_mem hv₁_mem
+    have hproj_eq : projH4 u = γ (u 1) := by
+      ext i; fin_cases i <;> simp [projH4, projH4CLM, coordCLM4_apply, basisVec4_apply, γ]
+    rw [hproj_eq, heq]
+    exact hF_init (γ v₁) (hγ_mem v₁ hv₁_mem) (by simp [γ]) (by simp [γ])
+  -- 1. Prove `null_11`:
+  let V₁ := sliceTangentVec4 Φ₀ 1
+  let f₁₁ : Vec4 → ℝ := fun u => slicePair4 g_K Φ₀ u (V₁ u) (V₁ u)
+  have hV₁_cd2 : ContDiffOn ℝ 2 V₁ Cyl := contDiffOn_sliceTangentVec4 (r := 2) hΦ_cd3 1
+  have hf₁₁_cd1 : ContDiffOn ℝ 1 f₁₁ Cyl :=
+    contDiffOn_slicePair4 hgK_cd1
+      ((hΦ_cd3.of_le (by norm_num)).comp contDiff_projH4.contDiffOn fun _ hz => projH4_mem_cylH4.mpr hz)
+      (fun _ hz => hΦ_maps (projH4_mem_cylH4.mpr hz))
+      (hV₁_cd2.of_le (by norm_num)) (hV₁_cd2.of_le (by norm_num))
+  have hnull11 : ∀ u ∈ Cyl, f₁₁ u = 0 := by
+    refine hconst_zero (fun z => by simp [f₁₁, V₁, slicePair4_projH4, sliceTangentVec4_projH4]) hf₁₁_cd1 (fun p hp hp0 => ?_) (fun p hp _ hp1 => ?_)
+    · have hpp : projH4 p = p := projH4_eq_self hp0
+      have hid := covAccel1_pairing_identity4 isOpen_kerrPositiveRadiusDomain4 hgK_cd1 hgK_symm hgK_det
+        hΦ_proj (hΦ_cd3.of_le (by norm_num)) hΦ_maps (hV₁_cd2.of_le (by norm_num)) hp hp0 (hacc p hp hp0)
+      dsimp only at hid
+      rw [zero_mul, sub_zero] at hid
+      -- Also expand `pderiv4 1 f₁₁ p` directly by product rule:
+      have hd_Φ : DifferentiableAt ℝ Φ₀ p :=
+        ((hΦ_cd3.of_le (by norm_num)).contDiffAt (hCyl_open.mem_nhds hp)).differentiableAt one_ne_zero
+      have hd_g : ∀ α β : Fin 4, DifferentiableAt ℝ (fun z => g_K z α β) (Φ₀ p) := fun α β =>
+        ((hgK_cd1 α β).contDiffAt (isOpen_kerrPositiveRadiusDomain4.mem_nhds (hΦ_maps hp))).differentiableAt one_ne_zero
+      have hd_gc : ∀ α β : Fin 4, DifferentiableAt ℝ (fun u => g_K (Φ₀ u) α β) p :=
+        fun α β => (hd_g α β).comp p hd_Φ
+      have hd_V₁ : ∀ α : Fin 4, DifferentiableAt ℝ (fun u => V₁ u α) p := fun α =>
+        (((coordCLM4 α).contDiff.comp_contDiffOn (hV₁_cd2.of_le (by norm_num))).contDiffAt
+          (hCyl_open.mem_nhds hp)).differentiableAt one_ne_zero
+      have hf_eq : f₁₁ = fun u => ∑ α : Fin 4, ∑ β : Fin 4, g_K (Φ₀ u) α β * V₁ u α * V₁ u β := by
+        ext u; simp [f₁₁, slicePair4, bilinForm4, hΦ_proj]
+      have hp_gc : ∀ α β : Fin 4, pderiv4 1 (fun u => g_K (Φ₀ u) α β) p =
+          ∑ μ : Fin 4, pderiv4 μ (fun z => g_K z α β) (Φ₀ p) * V₁ p μ := fun α β => by
+        rw [pderiv4_comp_vec4 (hd_g α β) hd_Φ 1]
+        refine Finset.sum_congr rfl fun μ _ => by
+          dsimp [V₁, sliceTangentVec4, jacobianMat4]; rw [hpp, mul_comm]
+      have hpf : pderiv4 1 f₁₁ p =
+          (∑ μ : Fin 4, ∑ α : Fin 4, ∑ β : Fin 4,
+            pderiv4 μ (fun z => g_K z α β) (Φ₀ p) * V₁ p μ * V₁ p α * V₁ p β) +
+          2 * (∑ α : Fin 4, ∑ β : Fin 4,
+            g_K (Φ₀ p) α β * pderiv4 1 (fun u => V₁ u α) p * V₁ p β) := by
+        rw [hf_eq, pderiv4_sum Finset.univ
+          (f := fun α u => ∑ β : Fin 4, g_K (Φ₀ u) α β * V₁ u α * V₁ u β)
+          (fun α _ => DifferentiableAt.fun_sum fun β _ => ((hd_gc α β).mul (hd_V₁ α)).mul (hd_V₁ β)) 1]
+        have hexp : (∑ α : Fin 4, pderiv4 1 (fun u => ∑ β : Fin 4, g_K (Φ₀ u) α β * V₁ u α * V₁ u β) p) =
+            ∑ α : Fin 4, ∑ β : Fin 4,
+              ((∑ μ : Fin 4, pderiv4 μ (fun z => g_K z α β) (Φ₀ p) * V₁ p μ) * V₁ p α * V₁ p β +
+               g_K (Φ₀ p) α β * pderiv4 1 (fun u => V₁ u α) p * V₁ p β +
+               g_K (Φ₀ p) α β * V₁ p α * pderiv4 1 (fun u => V₁ u β) p) := by
+          refine Finset.sum_congr rfl fun α _ => ?_
+          rw [pderiv4_sum Finset.univ (f := fun β u => g_K (Φ₀ u) α β * V₁ u α * V₁ u β)
+            (fun β _ => ((hd_gc α β).mul (hd_V₁ α)).mul (hd_V₁ β)) 1]
+          refine Finset.sum_congr rfl fun β _ => ?_
+          rw [pderiv4_mul (f₁ := fun u => g_K (Φ₀ u) α β * V₁ u α) (f₂ := fun u => V₁ u β) ((hd_gc α β).mul (hd_V₁ α)) (hd_V₁ β) 1,
+            pderiv4_mul (f₁ := fun u => g_K (Φ₀ u) α β) (f₂ := fun u => V₁ u α) (hd_gc α β) (hd_V₁ α) 1, hp_gc α β]
+          ring
+        rw [hexp]
+        simp only [Finset.sum_add_distrib]
+        have h1 : (∑ x : Fin 4, ∑ x_1 : Fin 4,
+            (∑ μ : Fin 4, pderiv4 μ (fun z => g_K z x x_1) (Φ₀ p) * V₁ p μ) * V₁ p x * V₁ p x_1) =
+            ∑ μ : Fin 4, ∑ α : Fin 4, ∑ β : Fin 4,
+              pderiv4 μ (fun z => g_K z α β) (Φ₀ p) * V₁ p μ * V₁ p α * V₁ p β := by
+          calc _ = ∑ α : Fin 4, ∑ μ : Fin 4, ∑ β : Fin 4,
+                pderiv4 μ (fun z => g_K z α β) (Φ₀ p) * V₁ p μ * V₁ p α * V₁ p β := by
+                refine Finset.sum_congr rfl fun α _ => ?_
+                rw [Finset.sum_comm]
+                refine Finset.sum_congr rfl fun μ _ => ?_
+                simp only [Finset.sum_mul]
+            _ = _ := Finset.sum_comm
+        have h2 : (∑ α : Fin 4, ∑ β : Fin 4, g_K (Φ₀ p) α β * V₁ p α * pderiv4 1 (fun u => V₁ u β) p) =
+            ∑ α : Fin 4, ∑ β : Fin 4, g_K (Φ₀ p) α β * pderiv4 1 (fun u => V₁ u α) p * V₁ p β := by
+          rw [Finset.sum_comm]
+          refine Finset.sum_congr rfl fun β _ => Finset.sum_congr rfl fun α _ => ?_
+          rw [(hgK_symm (Φ₀ p) (hΦ_maps hp)).apply α β]; ring
+        rw [h1, h2]; ring
+      linarith
+    · obtain ⟨hV1_p, _, _⟩ := hV_v1 hδ_pos h2δ hspec p hp hp1
+      dsimp [f₁₁, V₁, slicePair4]
+      rw [hΦ_proj p]; dsimp [Φ₀]; rw [hΦ_v1 p hp1, hV1_p]
+      exact (blOutgoingNull_pairings isNorth hM₁ hr₁ a₁ vK₁ (p 2) (p 3)).1
+  -- 2. Prove `null_12` and `null_13` uniformly for `A ∈ {2, 3}` (`A ≠ 0`):
+  have hnull_1A : ∀ (A : Fin 4), A ≠ 0 →
+      (∀ p ∈ Cyl, p 1 = v₁ → sliceTangentVec4 Φ₀ A p = basisVec4 A) →
+      (∀ X Y : ℝ, bilinForm4 (g_K (mkVec4 vK₁ r₁ X Y)) (blOutgoingNullVec4 isNorth M₁ a₁ r₁ X Y) (basisVec4 A) = 0) →
+      ∀ u ∈ Cyl, slicePair4 g_K Φ₀ u (V₁ u) (sliceTangentVec4 Φ₀ A u) = 0 := by
+    intro A hA0 hVA_v1 hL_A
+    let V_A := sliceTangentVec4 Φ₀ A
+    let f_A : Vec4 → ℝ := fun u => slicePair4 g_K Φ₀ u (V_A u) (V₁ u)
+    have hVA_cd2 : ContDiffOn ℝ 2 V_A Cyl := contDiffOn_sliceTangentVec4 (r := 2) hΦ_cd3 A
+    have hfA_cd1 : ContDiffOn ℝ 1 f_A Cyl :=
+      contDiffOn_slicePair4 hgK_cd1
+        ((hΦ_cd3.of_le (by norm_num)).comp contDiff_projH4.contDiffOn fun _ hz => projH4_mem_cylH4.mpr hz)
+        (fun _ hz => hΦ_maps (projH4_mem_cylH4.mpr hz))
+        (hVA_cd2.of_le (by norm_num)) (hV₁_cd2.of_le (by norm_num))
+    have hfA_zero : ∀ u ∈ Cyl, f_A u = 0 := by
+      refine hconst_zero (fun z => by simp [f_A, V_A, V₁, slicePair4_projH4, sliceTangentVec4_projH4]) hfA_cd1 (fun p hp hp0 => ?_) (fun p hp _ hp1 => ?_)
+      · have hpp : projH4 p = p := projH4_eq_self hp0
+        have hid := covAccel1_pairing_identity4 isOpen_kerrPositiveRadiusDomain4 hgK_cd1 hgK_symm hgK_det
+          hΦ_proj (hΦ_cd3.of_le (by norm_num)) hΦ_maps (hVA_cd2.of_le (by norm_num)) hp hp0 (hacc p hp hp0)
+        dsimp only at hid
+        rw [zero_mul, sub_zero] at hid
+        -- Commute `pderiv4 1 (V_A · α) p = pderiv4 A (V₁ · α) p`:
+        have hcomm : ∀ α : Fin 4,
+            pderiv4 1 (fun u => V_A u α) p = pderiv4 A (fun u => V₁ u α) p := by
+          intro α
+          have hcomp_d : ∀ (d k : Fin 4), d ≠ 0 →
+              pderiv4 d (fun u => sliceTangentVec4 Φ₀ k u α) p =
+                pderiv4 d (pderiv4 k (fun z => Φ₀ z α)) p := by
+            intro d k hd0
+            have hq_cd : ContDiffOn ℝ 1 (pderiv4 k (fun z => Φ₀ z α)) Cyl :=
+              contDiffOn_pderiv4_of_open 1 k hCyl_open
+                ((coordCLM4 α).contDiff.comp_contDiffOn (hΦ_cd3.of_le (by norm_num)))
+            have hd_q : DifferentiableAt ℝ (pderiv4 k (fun z => Φ₀ z α)) p :=
+              (hq_cd.contDiffAt (hCyl_open.mem_nhds hp)).differentiableAt one_ne_zero
+            have hd_qp : DifferentiableAt ℝ (fun u => sliceTangentVec4 Φ₀ k u α) p :=
+              (((coordCLM4 α).contDiff.comp_contDiffOn
+                (contDiffOn_sliceTangentVec4 (r := 1) (hΦ_cd3.of_le (by norm_num)) k)).contDiffAt
+                (hCyl_open.mem_nhds hp)).differentiableAt one_ne_zero
+            refine pderiv4_eq_of_hasDerivAt hd_qp ?_
+            have hline : (fun t : ℝ => sliceTangentVec4 Φ₀ k (p + t • basisVec4 d) α) =
+                fun t : ℝ => pderiv4 k (fun z => Φ₀ z α) (p + t • basisVec4 d) := by
+              ext t
+              dsimp [sliceTangentVec4]
+              rw [projH4_eq_self (by simp [hp0, basisVec4_apply, Ne.symm hd0])]
+            rw [hline]
+            have hl : HasDerivAt (fun t : ℝ => p + t • basisVec4 d) (basisVec4 d) 0 :=
+              (((hasDerivAt_id (0 : ℝ)).smul_const (basisVec4 d)).const_add p).congr_deriv (by simp)
+            have hfq : HasFDerivAt (pderiv4 k (fun z => Φ₀ z α))
+                (fderiv ℝ (pderiv4 k (fun z => Φ₀ z α)) p) (p + (0 : ℝ) • basisVec4 d) := by
+              simpa using hd_q.hasFDerivAt
+            exact hfq.comp_hasDerivAt 0 hl
+          rw [hcomp_d 1 A (by decide), hcomp_d A 1 hA0]
+          exact pderiv4_comm_of_c2 hCyl_open
+            ((coordCLM4 α).contDiff.comp_contDiffOn (hΦ_cd3.of_le (by norm_num))) hp 1 A
+        -- Recognize LHS of `hid` as `pderiv4 A f₁₁ p = 0`:
+        have hd_Φ : DifferentiableAt ℝ Φ₀ p :=
+          ((hΦ_cd3.of_le (by norm_num)).contDiffAt (hCyl_open.mem_nhds hp)).differentiableAt one_ne_zero
+        have hd_g : ∀ α β : Fin 4, DifferentiableAt ℝ (fun z => g_K z α β) (Φ₀ p) := fun α β =>
+          ((hgK_cd1 α β).contDiffAt (isOpen_kerrPositiveRadiusDomain4.mem_nhds (hΦ_maps hp))).differentiableAt one_ne_zero
+        have hd_gc : ∀ α β : Fin 4, DifferentiableAt ℝ (fun u => g_K (Φ₀ u) α β) p :=
+          fun α β => (hd_g α β).comp p hd_Φ
+        have hd_V₁ : ∀ α : Fin 4, DifferentiableAt ℝ (fun u => V₁ u α) p := fun α =>
+          (((coordCLM4 α).contDiff.comp_contDiffOn (hV₁_cd2.of_le (by norm_num))).contDiffAt
+            (hCyl_open.mem_nhds hp)).differentiableAt one_ne_zero
+        have hf_eq : f₁₁ = fun u => ∑ α : Fin 4, ∑ β : Fin 4, g_K (Φ₀ u) α β * V₁ u α * V₁ u β := by
+          ext u; simp [f₁₁, slicePair4, bilinForm4, hΦ_proj]
+        have hp_gc : ∀ α β : Fin 4, pderiv4 A (fun u => g_K (Φ₀ u) α β) p =
+            ∑ μ : Fin 4, pderiv4 μ (fun z => g_K z α β) (Φ₀ p) * V_A p μ := fun α β => by
+          rw [pderiv4_comp_vec4 (hd_g α β) hd_Φ A]
+          refine Finset.sum_congr rfl fun μ _ => by
+            dsimp [V_A, sliceTangentVec4, jacobianMat4]; rw [hpp, mul_comm]
+        have hpfA_11 : pderiv4 A f₁₁ p =
+            (∑ μ : Fin 4, ∑ α : Fin 4, ∑ β : Fin 4,
+              pderiv4 μ (fun z => g_K z α β) (Φ₀ p) * V_A p μ * V₁ p α * V₁ p β) +
+            2 * (∑ α : Fin 4, ∑ β : Fin 4,
+              g_K (Φ₀ p) α β * pderiv4 A (fun u => V₁ u α) p * V₁ p β) := by
+          rw [hf_eq, pderiv4_sum Finset.univ
+            (f := fun α u => ∑ β : Fin 4, g_K (Φ₀ u) α β * V₁ u α * V₁ u β)
+            (fun α _ => DifferentiableAt.fun_sum fun β _ => ((hd_gc α β).mul (hd_V₁ α)).mul (hd_V₁ β)) A]
+          have hexp : (∑ α : Fin 4, pderiv4 A (fun u => ∑ β : Fin 4, g_K (Φ₀ u) α β * V₁ u α * V₁ u β) p) =
+              ∑ α : Fin 4, ∑ β : Fin 4,
+                ((∑ μ : Fin 4, pderiv4 μ (fun z => g_K z α β) (Φ₀ p) * V_A p μ) * V₁ p α * V₁ p β +
+                 g_K (Φ₀ p) α β * pderiv4 A (fun u => V₁ u α) p * V₁ p β +
+                 g_K (Φ₀ p) α β * V₁ p α * pderiv4 A (fun u => V₁ u β) p) := by
+            refine Finset.sum_congr rfl fun α _ => ?_
+            rw [pderiv4_sum Finset.univ (f := fun β u => g_K (Φ₀ u) α β * V₁ u α * V₁ u β)
+              (fun β _ => ((hd_gc α β).mul (hd_V₁ α)).mul (hd_V₁ β)) A]
+            refine Finset.sum_congr rfl fun β _ => ?_
+            rw [pderiv4_mul (f₁ := fun u => g_K (Φ₀ u) α β * V₁ u α) (f₂ := fun u => V₁ u β) ((hd_gc α β).mul (hd_V₁ α)) (hd_V₁ β) A,
+              pderiv4_mul (f₁ := fun u => g_K (Φ₀ u) α β) (f₂ := fun u => V₁ u α) (hd_gc α β) (hd_V₁ α) A, hp_gc α β]
+            ring
+          rw [hexp]
+          simp only [Finset.sum_add_distrib]
+          have h1 : (∑ x : Fin 4, ∑ x_1 : Fin 4,
+              (∑ μ : Fin 4, pderiv4 μ (fun z => g_K z x x_1) (Φ₀ p) * V_A p μ) * V₁ p x * V₁ p x_1) =
+              ∑ μ : Fin 4, ∑ α : Fin 4, ∑ β : Fin 4,
+                pderiv4 μ (fun z => g_K z α β) (Φ₀ p) * V_A p μ * V₁ p α * V₁ p β := by
+            calc _ = ∑ α : Fin 4, ∑ μ : Fin 4, ∑ β : Fin 4,
+                  pderiv4 μ (fun z => g_K z α β) (Φ₀ p) * V_A p μ * V₁ p α * V₁ p β := by
+                  refine Finset.sum_congr rfl fun α _ => ?_
+                  rw [Finset.sum_comm]
+                  refine Finset.sum_congr rfl fun μ _ => ?_
+                  simp only [Finset.sum_mul]
+              _ = _ := Finset.sum_comm
+          have h2 : (∑ α : Fin 4, ∑ β : Fin 4, g_K (Φ₀ p) α β * V₁ p α * pderiv4 A (fun u => V₁ u β) p) =
+              ∑ α : Fin 4, ∑ β : Fin 4, g_K (Φ₀ p) α β * pderiv4 A (fun u => V₁ u α) p * V₁ p β := by
+            rw [Finset.sum_comm]
+            refine Finset.sum_congr rfl fun β _ => Finset.sum_congr rfl fun α _ => ?_
+            rw [(hgK_symm (Φ₀ p) (hΦ_maps hp)).apply α β]; ring
+          rw [h1, h2]; ring
+        have hpfA_zero : pderiv4 A f₁₁ p = 0 := by
+          have hev0 : f₁₁ =ᶠ[𝓝 p] fun _ => (0 : ℝ) :=
+            Filter.eventually_of_mem (hCyl_open.mem_nhds hp) fun u hu => hnull11 u hu
+          unfold pderiv4
+          rw [hev0.fderiv_eq]; simp
+        simp_rw [hcomm] at hid
+        linarith
+      · obtain ⟨hV1_p, _, _⟩ := hV_v1 hδ_pos h2δ hspec p hp hp1
+        have hsym_p := hgK_symm (Φ₀ (projH4 p)) (hΦ_maps (projH4_mem_cylH4.mpr hp))
+        change slicePair4 g_K Φ₀ p (V_A p) (V₁ p) = 0
+        rw [slicePair4_symm hsym_p]
+        have hVA_p := hVA_v1 p hp hp1
+        dsimp [V₁, V_A, slicePair4]
+        rw [hΦ_proj p, hVA_p]; dsimp [Φ₀]; rw [hΦ_v1 p hp1, hV1_p]
+        exact hL_A (p 2) (p 3)
+    intro u hu
+    rw [slicePair4_symm (hgK_symm _ (hΦ_maps (projH4_mem_cylH4.mpr hu)))]
+    exact hfA_zero u hu
+  intro u hu
+  refine ⟨hnull11 u hu,
+    hnull_1A 2 (by decide) (fun p hp hp1 => (hV_v1 hδ_pos h2δ hspec p hp hp1).2.1)
+      (fun X Y => (blOutgoingNull_pairings isNorth hM₁ hr₁ a₁ vK₁ X Y).2.1) u hu,
+    hnull_1A 3 (by decide) (fun p hp hp1 => (hV_v1 hδ_pos h2δ hspec p hp hp1).2.2)
+      (fun X Y => (blOutgoingNull_pairings isNorth hM₁ hr₁ a₁ vK₁ X Y).2.2.1) u hu⟩
+
+/-! #### 4D. Isometry Pushforward of Geodesics and `boyerLindquistCollarEnd_spec` -/
+
+/-- Lowered Christoffel quadratic identity:
+`∑_σ h_{ρ σ} Γ^σ_{α κ} V^α V^κ = ∑_{α,κ} ∂_α h_{κ ρ} V^α V^κ - (1/2) ∑_{α,κ} ∂_ρ h_{α κ} V^α V^κ`. -/
+lemma sum_metric_mul_christoffel4_quad {h : Sym2Field4} {y : Vec4}
+    (hdet : (h y).det ≠ 0) (V : Fin 4 → ℝ) (ρ : Fin 4) :
+    (∑ σ : Fin 4, h y ρ σ *
+      (∑ α : Fin 4, ∑ κ : Fin 4, christoffel4 h y σ α κ * V α * V κ)) =
+    (∑ α : Fin 4, ∑ κ : Fin 4, pderiv4 α (fun z => h z κ ρ) y * V α * V κ) -
+    (1 / 2 : ℝ) * (∑ α : Fin 4, ∑ κ : Fin 4, pderiv4 ρ (fun z => h z α κ) y * V α * V κ) := by
+  have hunit : IsUnit (h y).det := isUnit_iff_ne_zero.mpr hdet
+  have hmul_inv : h y * (h y)⁻¹ = 1 := Matrix.mul_nonsing_inv (h y) hunit
+  have hrow : ∀ μ : Fin 4, (∑ σ : Fin 4, h y ρ σ * (h y)⁻¹ σ μ) = if ρ = μ then 1 else 0 := by
+    intro μ
+    have he := congr_arg (fun M : Matrix (Fin 4) (Fin 4) ℝ => M ρ μ) hmul_inv
+    simpa [Matrix.mul_apply, Matrix.one_apply] using he
+  have hchrist : ∀ α κ : Fin 4,
+      (∑ σ : Fin 4, h y ρ σ * christoffel4 h y σ α κ) =
+        (1 / 2 : ℝ) * (pderiv4 α (fun z => h z κ ρ) y +
+          pderiv4 κ (fun z => h z α ρ) y - pderiv4 ρ (fun z => h z α κ) y) := by
+    intro α κ
+    unfold christoffel4
+    have hpull : (∑ σ : Fin 4, h y ρ σ *
+          ((1 / 2 : ℝ) * ∑ μ : Fin 4, (h y)⁻¹ σ μ *
+            (pderiv4 α (fun z => h z κ μ) y + pderiv4 κ (fun z => h z α μ) y -
+              pderiv4 μ (fun z => h z α κ) y))) =
+        ∑ σ : Fin 4, ∑ μ : Fin 4,
+          (1 / 2 : ℝ) * (h y ρ σ * (h y)⁻¹ σ μ) *
+            (pderiv4 α (fun z => h z κ μ) y + pderiv4 κ (fun z => h z α μ) y -
+              pderiv4 μ (fun z => h z α κ) y) := by
+      refine Finset.sum_congr rfl fun σ _ => ?_
+      rw [Finset.mul_sum, Finset.mul_sum]
+      refine Finset.sum_congr rfl fun μ _ => by ring
+    rw [hpull, Finset.sum_comm]
+    have hcollapse : (∑ μ : Fin 4, ∑ σ : Fin 4,
+          (1 / 2 : ℝ) * (h y ρ σ * (h y)⁻¹ σ μ) *
+            (pderiv4 α (fun z => h z κ μ) y + pderiv4 κ (fun z => h z α μ) y -
+              pderiv4 μ (fun z => h z α κ) y)) =
+        ∑ μ : Fin 4, (1 / 2 : ℝ) * (if ρ = μ then 1 else 0) *
+          (pderiv4 α (fun z => h z κ μ) y + pderiv4 κ (fun z => h z α μ) y -
+            pderiv4 μ (fun z => h z α κ) y) := by
+      refine Finset.sum_congr rfl fun μ _ => ?_
+      rw [← hrow μ, Finset.mul_sum, Finset.sum_mul]
+    rw [hcollapse]
+    simp
+  have hlhs : (∑ σ : Fin 4, h y ρ σ *
+      (∑ α : Fin 4, ∑ κ : Fin 4, christoffel4 h y σ α κ * V α * V κ)) =
+      ∑ α : Fin 4, ∑ κ : Fin 4,
+        ((∑ σ : Fin 4, h y ρ σ * christoffel4 h y σ α κ) * V α * V κ) := by
+    have h1 : (∑ σ : Fin 4, h y ρ σ *
+        (∑ α : Fin 4, ∑ κ : Fin 4, christoffel4 h y σ α κ * V α * V κ)) =
+        ∑ σ : Fin 4, ∑ α : Fin 4, ∑ κ : Fin 4,
+          (h y ρ σ * christoffel4 h y σ α κ) * V α * V κ := by
+      refine Finset.sum_congr rfl fun σ _ => ?_
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl fun α _ => ?_
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl fun κ _ => by ring
+    rw [h1, Finset.sum_comm]
+    refine Finset.sum_congr rfl fun α _ => ?_
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun κ _ => ?_
+    simp only [Finset.sum_mul]
+  rw [hlhs]
+  simp_rw [hchrist]
+  have hswap : (∑ α : Fin 4, ∑ κ : Fin 4, pderiv4 κ (fun z => h z α ρ) y * V α * V κ) =
+      ∑ α : Fin 4, ∑ κ : Fin 4, pderiv4 α (fun z => h z κ ρ) y * V α * V κ := by
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun α _ => Finset.sum_congr rfl fun κ _ => by ring
+  calc (∑ α : Fin 4, ∑ κ : Fin 4,
+        (1 / 2 : ℝ) * (pderiv4 α (fun z => h z κ ρ) y + pderiv4 κ (fun z => h z α ρ) y -
+          pderiv4 ρ (fun z => h z α κ) y) * V α * V κ)
+      = (1 / 2 : ℝ) * (∑ α : Fin 4, ∑ κ : Fin 4, pderiv4 α (fun z => h z κ ρ) y * V α * V κ) +
+        (1 / 2 : ℝ) * (∑ α : Fin 4, ∑ κ : Fin 4, pderiv4 κ (fun z => h z α ρ) y * V α * V κ) -
+        (1 / 2 : ℝ) * (∑ α : Fin 4, ∑ κ : Fin 4, pderiv4 ρ (fun z => h z α κ) y * V α * V κ) := by
+        simp only [Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
+        refine Finset.sum_congr rfl fun α _ => Finset.sum_congr rfl fun κ _ => by ring
+    _ = _ := by rw [hswap]; ring
+
+/-- Pointwise transformation of the quadratic geodesic acceleration term under a `C²` local
+isometry `T` (`pullbackSym2_4 T g₂ = g₁` on open `U_src`). -/
+lemma christoffel4_pullback_quadratic {U_src U_tgt : Set Vec4}
+    (hU_src : IsOpen U_src) (hU_tgt : IsOpen U_tgt)
+    {T : Vec4 → Vec4} (hT_cd : ContDiffOn ℝ 2 T U_src) (hT_maps : MapsTo T U_src U_tgt)
+    {g₁ g₂ : Sym2Field4}
+    (hg₂_cd : ∀ μ σ : Fin 4, ContDiffOn ℝ 1 (fun y => g₂ y μ σ) U_tgt)
+    (hg₂_symm : ∀ y ∈ U_tgt, (g₂ y).IsSymm)
+    (hg₂_det : ∀ y ∈ U_tgt, (g₂ y).det ≠ 0)
+    (hpb : ∀ w ∈ U_src, pullbackSym2_4 T g₂ w = g₁ w)
+    {z : Vec4} (hz : z ∈ U_src) (hJT_det : (jacobianMat4 T z).det ≠ 0)
+    (V : Fin 4 → ℝ) (ν : Fin 4) :
+    let JT := jacobianMat4 T z
+    let W := JT *ᵥ V
+    (∑ α : Fin 4, ∑ κ : Fin 4, pderiv4 α (pderiv4 κ (fun w => T w ν)) z * V α * V κ) -
+      (∑ β : Fin 4, JT ν β *
+        (∑ α : Fin 4, ∑ κ : Fin 4, christoffel4 g₁ z β α κ * V α * V κ)) =
+    - (∑ μ : Fin 4, ∑ σ : Fin 4, christoffel4 g₂ (T z) ν μ σ * W μ * W σ) := by
+  intro JT W
+  have hTz : T z ∈ U_tgt := hT_maps hz
+  have hsym₂ : (g₂ (T z)).IsSymm := hg₂_symm (T z) hTz
+  have hdet₂ : (g₂ (T z)).det ≠ 0 := hg₂_det (T z) hTz
+  have hg₁_eq : g₁ z = JTᵀ * g₂ (T z) * JT := (hpb z hz).symm
+  have hdet₁ : (g₁ z).det ≠ 0 := by
+    rw [hg₁_eq, Matrix.det_mul, Matrix.det_mul, Matrix.det_transpose]
+    exact mul_ne_zero (mul_ne_zero hJT_det hdet₂) hJT_det
+  let M_mat : Matrix (Fin 4) (Fin 4) ℝ := JTᵀ * g₂ (T z)
+  have hM_det : M_mat.det ≠ 0 := by
+    dsimp [M_mat]; rw [Matrix.det_mul, Matrix.det_transpose]; exact mul_ne_zero hJT_det hdet₂
+  have hd_T : DifferentiableAt ℝ T z :=
+    (hT_cd.contDiffAt (hU_src.mem_nhds hz)).differentiableAt (by norm_num)
+  have hd_JT : ∀ μ a : Fin 4, DifferentiableAt ℝ (fun w => jacobianMat4 T w μ a) z := fun μ a =>
+    ((contDiffOn_pderiv4_of_open 1 a hU_src
+      ((coordCLM4 μ).contDiff.comp_contDiffOn hT_cd)).contDiffAt
+      (hU_src.mem_nhds hz)).differentiableAt one_ne_zero
+  have hd_g₂ : ∀ μ σ : Fin 4, DifferentiableAt ℝ (fun y => g₂ y μ σ) (T z) := fun μ σ =>
+    ((hg₂_cd μ σ).contDiffAt (hU_tgt.mem_nhds hTz)).differentiableAt one_ne_zero
+  have hp_g₁ : ∀ d a b : Fin 4,
+      pderiv4 d (fun w => g₁ w a b) z =
+        ∑ μ : Fin 4, ∑ σ : Fin 4,
+          (pderiv4 d (pderiv4 a (fun w => T w μ)) z * g₂ (T z) μ σ * JT σ b +
+           JT μ a * (∑ lam : Fin 4, pderiv4 lam (fun y => g₂ y μ σ) (T z) * JT lam d) * JT σ b +
+           JT μ a * g₂ (T z) μ σ * pderiv4 d (pderiv4 b (fun w => T w σ)) z) := by
+    intro d a b
+    have hev : (fun w => g₁ w a b) =ᶠ[𝓝 z]
+        fun w => ∑ μ : Fin 4, ∑ σ : Fin 4,
+          jacobianMat4 T w μ a * g₂ (T w) μ σ * jacobianMat4 T w σ b := by
+      filter_upwards [hU_src.mem_nhds hz] with w hw
+      rw [← hpb w hw, pullbackSym2_4_apply]
+      refine Finset.sum_congr rfl fun μ _ => Finset.sum_congr rfl fun σ _ => by
+        dsimp [jacobianMat4]; ring
+    have hp_eq : pderiv4 d (fun w => g₁ w a b) z =
+        pderiv4 d (fun w => ∑ μ : Fin 4, ∑ σ : Fin 4,
+          jacobianMat4 T w μ a * g₂ (T w) μ σ * jacobianMat4 T w σ b) z := by
+      unfold pderiv4; rw [hev.fderiv_eq]
+    rw [hp_eq, pderiv4_sum Finset.univ
+      (f := fun μ w => ∑ σ : Fin 4, jacobianMat4 T w μ a * g₂ (T w) μ σ * jacobianMat4 T w σ b)
+      (fun μ _ => DifferentiableAt.fun_sum fun σ _ =>
+        ((hd_JT μ a).mul ((hd_g₂ μ σ).comp z hd_T)).mul (hd_JT σ b)) d]
+    refine Finset.sum_congr rfl fun μ _ => ?_
+    rw [pderiv4_sum Finset.univ
+      (f := fun σ w => jacobianMat4 T w μ a * g₂ (T w) μ σ * jacobianMat4 T w σ b)
+      (fun σ _ => ((hd_JT μ a).mul ((hd_g₂ μ σ).comp z hd_T)).mul (hd_JT σ b)) d]
+    refine Finset.sum_congr rfl fun σ _ => ?_
+    rw [pderiv4_mul (f₁ := fun w => jacobianMat4 T w μ a * g₂ (T w) μ σ)
+        (f₂ := fun w => jacobianMat4 T w σ b)
+        ((hd_JT μ a).mul ((hd_g₂ μ σ).comp z hd_T)) (hd_JT σ b) d,
+      pderiv4_mul (f₁ := fun w => jacobianMat4 T w μ a)
+        (f₂ := fun w => g₂ (T w) μ σ)
+        (hd_JT μ a) ((hd_g₂ μ σ).comp z hd_T) d,
+      pderiv4_comp_vec4 (hd_g₂ μ σ) hd_T d]
+    dsimp [JT, jacobianMat4]; ring
+  have hT_comm : ∀ μ d a : Fin 4,
+      pderiv4 d (pderiv4 a (fun w => T w μ)) z = pderiv4 a (pderiv4 d (fun w => T w μ)) z :=
+    fun μ d a => pderiv4_comm_of_c2 hU_src ((coordCLM4 μ).contDiff.comp_contDiffOn hT_cd) hz d a
+  have hW_def : ∀ μ : Fin 4, (∑ a : Fin 4, JT μ a * V a) = W μ := fun μ => rfl
+  let lhsVec : Fin 4 → ℝ := fun n =>
+    (∑ α : Fin 4, ∑ κ : Fin 4, pderiv4 α (pderiv4 κ (fun w => T w n)) z * V α * V κ) -
+      (∑ β : Fin 4, JT n β *
+        (∑ α : Fin 4, ∑ κ : Fin 4, christoffel4 g₁ z β α κ * V α * V κ))
+  let rhsVec : Fin 4 → ℝ := fun n =>
+    - (∑ μ : Fin 4, ∑ σ : Fin 4, christoffel4 g₂ (T z) n μ σ * W μ * W σ)
+  have hM_eq : ∀ ρ : Fin 4, (M_mat *ᵥ lhsVec) ρ = (M_mat *ᵥ rhsVec) ρ := by
+    intro ρ
+    have hrhs_ρ : (M_mat *ᵥ rhsVec) ρ =
+        - ∑ lam : Fin 4, JT lam ρ *
+            ((∑ μ : Fin 4, ∑ σ : Fin 4, pderiv4 μ (fun y => g₂ y σ lam) (T z) * W μ * W σ) -
+             (1 / 2 : ℝ) * (∑ μ : Fin 4, ∑ σ : Fin 4, pderiv4 lam (fun y => g₂ y μ σ) (T z) * W μ * W σ)) := by
+      have h1 : (M_mat *ᵥ rhsVec) ρ =
+          - ∑ lam : Fin 4, JT lam ρ *
+              (∑ n : Fin 4, g₂ (T z) lam n *
+                (∑ μ : Fin 4, ∑ σ : Fin 4, christoffel4 g₂ (T z) n μ σ * W μ * W σ)) := by
+        simp only [M_mat, rhsVec, Matrix.mulVec, dotProduct, Matrix.mul_apply,
+          Matrix.transpose_apply, mul_neg, Finset.sum_neg_distrib]
+        congr 1
+        have hstep : (∑ n : Fin 4, (∑ lam : Fin 4, JT lam ρ * g₂ (T z) lam n) *
+            (∑ μ : Fin 4, ∑ σ : Fin 4, christoffel4 g₂ (T z) n μ σ * W μ * W σ)) =
+            ∑ n : Fin 4, ∑ lam : Fin 4,
+              JT lam ρ * (g₂ (T z) lam n *
+                (∑ μ : Fin 4, ∑ σ : Fin 4, christoffel4 g₂ (T z) n μ σ * W μ * W σ)) := by
+          refine Finset.sum_congr rfl fun n _ => ?_
+          rw [Finset.sum_mul]
+          refine Finset.sum_congr rfl fun lam _ => by ring
+        rw [hstep, Finset.sum_comm]
+        refine Finset.sum_congr rfl fun lam _ => (Finset.mul_sum _ _ _).symm
+      rw [h1]
+      refine congr_arg Neg.neg (Finset.sum_congr rfl fun lam _ => ?_)
+      rw [sum_metric_mul_christoffel4_quad hdet₂ W lam]
+    have hlhs_ρ : (M_mat *ᵥ lhsVec) ρ =
+        (∑ n : Fin 4, M_mat ρ n *
+          (∑ α : Fin 4, ∑ κ : Fin 4, pderiv4 α (pderiv4 κ (fun w => T w n)) z * V α * V κ)) -
+        ((∑ α : Fin 4, ∑ κ : Fin 4, pderiv4 α (fun w => g₁ w κ ρ) z * V α * V κ) -
+         (1 / 2 : ℝ) * (∑ α : Fin 4, ∑ κ : Fin 4, pderiv4 ρ (fun w => g₁ w α κ) z * V α * V κ)) := by
+      have h2 : (∑ n : Fin 4, M_mat ρ n *
+          (∑ β : Fin 4, JT n β *
+            (∑ α : Fin 4, ∑ κ : Fin 4, christoffel4 g₁ z β α κ * V α * V κ))) =
+          ∑ β : Fin 4, g₁ z ρ β *
+            (∑ α : Fin 4, ∑ κ : Fin 4, christoffel4 g₁ z β α κ * V α * V κ) := by
+        have hMJ : M_mat * JT = g₁ z := hg₁_eq.symm
+        have hstep : (∑ n : Fin 4, M_mat ρ n *
+            (∑ β : Fin 4, JT n β *
+              (∑ α : Fin 4, ∑ κ : Fin 4, christoffel4 g₁ z β α κ * V α * V κ))) =
+            ∑ n : Fin 4, ∑ β : Fin 4,
+              (M_mat ρ n * JT n β) *
+                (∑ α : Fin 4, ∑ κ : Fin 4, christoffel4 g₁ z β α κ * V α * V κ) := by
+          refine Finset.sum_congr rfl fun n _ => ?_
+          rw [Finset.mul_sum]
+          refine Finset.sum_congr rfl fun β _ => by ring
+        rw [hstep, Finset.sum_comm]
+        refine Finset.sum_congr rfl fun β _ => ?_
+        rw [← Finset.sum_mul]
+        have he := congr_arg (fun A : Matrix (Fin 4) (Fin 4) ℝ => A ρ β) hMJ
+        dsimp [Matrix.mul_apply] at he
+        rw [he]
+      calc (M_mat *ᵥ lhsVec) ρ
+          = (∑ n : Fin 4, M_mat ρ n *
+              (∑ α : Fin 4, ∑ κ : Fin 4, pderiv4 α (pderiv4 κ (fun w => T w n)) z * V α * V κ)) -
+            (∑ n : Fin 4, M_mat ρ n *
+              (∑ β : Fin 4, JT n β *
+                (∑ α : Fin 4, ∑ κ : Fin 4, christoffel4 g₁ z β α κ * V α * V κ))) := by
+              simp only [lhsVec, Matrix.mulVec, dotProduct, mul_sub, Finset.sum_sub_distrib]
+        _ = _ := by
+              rw [h2, sum_metric_mul_christoffel4_quad hdet₁ V ρ]
+    -- Now decompose the two derivative sums in `hlhs_ρ` using `hp_g₁`:
+    let T0 := ∑ n : Fin 4, M_mat ρ n *
+      (∑ α : Fin 4, ∑ κ : Fin 4, pderiv4 α (pderiv4 κ (fun w => T w n)) z * V α * V κ)
+    let C_hess := ∑ α : Fin 4, ∑ κ : Fin 4, ∑ μ : Fin 4, ∑ σ : Fin 4,
+      JT μ κ * g₂ (T z) μ σ * pderiv4 α (pderiv4 ρ (fun w => T w σ)) z * V α * V κ
+    have hsum_A : (∑ α : Fin 4, ∑ κ : Fin 4, pderiv4 α (fun w => g₁ w κ ρ) z * V α * V κ) =
+        T0 +
+        (∑ lam : Fin 4, JT lam ρ *
+          (∑ μ : Fin 4, ∑ σ : Fin 4, pderiv4 μ (fun y => g₂ y σ lam) (T z) * W μ * W σ)) +
+        C_hess := by
+      simp_rw [hp_g₁]
+      have hsplit : (∑ α : Fin 4, ∑ κ : Fin 4,
+          (∑ μ : Fin 4, ∑ σ : Fin 4,
+            (pderiv4 α (pderiv4 κ (fun w => T w μ)) z * g₂ (T z) μ σ * JT σ ρ +
+             JT μ κ * (∑ lam : Fin 4, pderiv4 lam (fun y => g₂ y μ σ) (T z) * JT lam α) * JT σ ρ +
+             JT μ κ * g₂ (T z) μ σ * pderiv4 α (pderiv4 ρ (fun w => T w σ)) z)) * V α * V κ) =
+          (∑ α : Fin 4, ∑ κ : Fin 4, ∑ μ : Fin 4, ∑ σ : Fin 4,
+            pderiv4 α (pderiv4 κ (fun w => T w μ)) z * g₂ (T z) μ σ * JT σ ρ * V α * V κ) +
+          (∑ α : Fin 4, ∑ κ : Fin 4, ∑ μ : Fin 4, ∑ σ : Fin 4,
+            JT μ κ * (∑ lam : Fin 4, pderiv4 lam (fun y => g₂ y μ σ) (T z) * JT lam α) * JT σ ρ * V α * V κ) +
+          C_hess := by
+        dsimp only [C_hess]
+        simp only [← Finset.sum_add_distrib]
+        refine Finset.sum_congr rfl fun α _ => Finset.sum_congr rfl fun κ _ => ?_
+        rw [Finset.sum_mul, Finset.sum_mul]
+        have hm : (∑ μ : Fin 4, (∑ σ : Fin 4,
+            (pderiv4 α (pderiv4 κ (fun w => T w μ)) z * g₂ (T z) μ σ * JT σ ρ +
+             JT μ κ * (∑ lam : Fin 4, pderiv4 lam (fun y => g₂ y μ σ) (T z) * JT lam α) * JT σ ρ +
+             JT μ κ * g₂ (T z) μ σ * pderiv4 α (pderiv4 ρ (fun w => T w σ)) z)) * V α * V κ) =
+            ∑ μ : Fin 4, ∑ σ : Fin 4,
+              (pderiv4 α (pderiv4 κ (fun w => T w μ)) z * g₂ (T z) μ σ * JT σ ρ * V α * V κ +
+               JT μ κ * (∑ lam : Fin 4, pderiv4 lam (fun y => g₂ y μ σ) (T z) * JT lam α) * JT σ ρ * V α * V κ +
+               JT μ κ * g₂ (T z) μ σ * pderiv4 α (pderiv4 ρ (fun w => T w σ)) z * V α * V κ) := by
+          refine Finset.sum_congr rfl fun μ _ => ?_
+          rw [Finset.sum_mul, Finset.sum_mul]
+          refine Finset.sum_congr rfl fun σ _ => by ring
+        rw [hm]
+      rw [hsplit]
+      congr 2
+      · -- First subterm = `T0`:
+        dsimp only [T0, M_mat]
+        simp only [Matrix.mul_apply, Matrix.transpose_apply]
+        calc (∑ α : Fin 4, ∑ κ : Fin 4, ∑ μ : Fin 4, ∑ σ : Fin 4,
+              pderiv4 α (pderiv4 κ (fun w => T w μ)) z * g₂ (T z) μ σ * JT σ ρ * V α * V κ)
+            = ∑ α : Fin 4, ∑ μ : Fin 4, ∑ κ : Fin 4, ∑ σ : Fin 4,
+                pderiv4 α (pderiv4 κ (fun w => T w μ)) z * g₂ (T z) μ σ * JT σ ρ * V α * V κ :=
+                Finset.sum_congr rfl fun α _ => Finset.sum_comm
+          _ = ∑ μ : Fin 4, ∑ α : Fin 4, ∑ κ : Fin 4, ∑ σ : Fin 4,
+                pderiv4 α (pderiv4 κ (fun w => T w μ)) z * g₂ (T z) μ σ * JT σ ρ * V α * V κ :=
+                Finset.sum_comm
+          _ = ∑ n : Fin 4, (∑ σ : Fin 4, JT σ ρ * g₂ (T z) σ n) *
+                (∑ α : Fin 4, ∑ κ : Fin 4, pderiv4 α (pderiv4 κ (fun w => T w n)) z * V α * V κ) := by
+                refine Finset.sum_congr rfl fun n _ => ?_
+                rw [Finset.mul_sum]
+                refine Finset.sum_congr rfl fun α _ => ?_
+                rw [Finset.mul_sum]
+                refine Finset.sum_congr rfl fun κ _ => ?_
+                rw [Finset.sum_mul]
+                refine Finset.sum_congr rfl fun σ _ => by rw [hsym₂.apply n σ]; ring
+      · -- Middle subterm = `∑_{lam,μ,σ} JT lam ρ * ∂_μ g₂_{σ lam} * W μ * W σ`:
+        -- Factor `(∑_α JT a α * V α) = W a` and `(∑_κ JT b κ * V κ) = W b`:
+        calc (∑ α : Fin 4, ∑ κ : Fin 4, ∑ μ : Fin 4, ∑ σ : Fin 4,
+              JT μ κ * (∑ lam : Fin 4, pderiv4 lam (fun y => g₂ y μ σ) (T z) * JT lam α) * JT σ ρ * V α * V κ)
+            = ∑ α : Fin 4, ∑ κ : Fin 4, ∑ σ : Fin 4, ∑ μ : Fin 4, ∑ lam : Fin 4,
+                JT σ ρ * pderiv4 lam (fun y => g₂ y μ σ) (T z) * (JT lam α * V α) * (JT μ κ * V κ) := by
+              refine Finset.sum_congr rfl fun α _ => Finset.sum_congr rfl fun κ _ => ?_
+              rw [Finset.sum_comm]
+              refine Finset.sum_congr rfl fun σ _ => Finset.sum_congr rfl fun μ _ => ?_
+              simp only [Finset.sum_mul, Finset.mul_sum]
+              refine Finset.sum_congr rfl fun lam _ => by ring
+          _ = ∑ σ : Fin 4, ∑ μ : Fin 4, ∑ lam : Fin 4,
+                JT σ ρ * pderiv4 lam (fun y => g₂ y μ σ) (T z) * W lam * W μ := by
+              -- Push `∑ α` and `∑ κ` inside:
+              calc _ = ∑ κ : Fin 4, ∑ σ : Fin 4, ∑ μ : Fin 4, ∑ lam : Fin 4,
+                    JT σ ρ * pderiv4 lam (fun y => g₂ y μ σ) (T z) * W lam * (JT μ κ * V κ) := by
+                    rw [Finset.sum_comm]
+                    refine Finset.sum_congr rfl fun κ _ => ?_
+                    rw [Finset.sum_comm]
+                    refine Finset.sum_congr rfl fun σ _ => ?_
+                    rw [Finset.sum_comm]
+                    refine Finset.sum_congr rfl fun μ _ => ?_
+                    rw [Finset.sum_comm]
+                    refine Finset.sum_congr rfl fun lam _ => ?_
+                    rw [← hW_def lam, Finset.mul_sum, Finset.sum_mul]
+                _ = _ := by
+                    rw [Finset.sum_comm]
+                    refine Finset.sum_congr rfl fun σ _ => ?_
+                    rw [Finset.sum_comm]
+                    refine Finset.sum_congr rfl fun μ _ => ?_
+                    rw [Finset.sum_comm]
+                    refine Finset.sum_congr rfl fun lam _ => ?_
+                    rw [← hW_def μ, Finset.mul_sum]
+          _ = ∑ lam : Fin 4, JT lam ρ *
+                (∑ μ : Fin 4, ∑ σ : Fin 4, pderiv4 μ (fun y => g₂ y σ lam) (T z) * W μ * W σ) := by
+              refine Finset.sum_congr rfl fun lam _ => ?_
+              rw [Finset.mul_sum, Finset.sum_comm]
+              refine Finset.sum_congr rfl fun σ _ => ?_
+              rw [Finset.mul_sum]
+              refine Finset.sum_congr rfl fun μ _ => by ring
+    have hsum_B : (∑ α : Fin 4, ∑ κ : Fin 4, pderiv4 ρ (fun w => g₁ w α κ) z * V α * V κ) =
+        2 * C_hess +
+        (∑ lam : Fin 4, JT lam ρ *
+          (∑ μ : Fin 4, ∑ σ : Fin 4, pderiv4 lam (fun y => g₂ y μ σ) (T z) * W μ * W σ)) := by
+      simp_rw [hp_g₁]
+      have hsplit : (∑ α : Fin 4, ∑ κ : Fin 4,
+          (∑ μ : Fin 4, ∑ σ : Fin 4,
+            (pderiv4 ρ (pderiv4 α (fun w => T w μ)) z * g₂ (T z) μ σ * JT σ κ +
+             JT μ α * (∑ lam : Fin 4, pderiv4 lam (fun y => g₂ y μ σ) (T z) * JT lam ρ) * JT σ κ +
+             JT μ α * g₂ (T z) μ σ * pderiv4 ρ (pderiv4 κ (fun w => T w σ)) z)) * V α * V κ) =
+          (∑ α : Fin 4, ∑ κ : Fin 4, ∑ μ : Fin 4, ∑ σ : Fin 4,
+            pderiv4 ρ (pderiv4 α (fun w => T w μ)) z * g₂ (T z) μ σ * JT σ κ * V α * V κ) +
+          (∑ α : Fin 4, ∑ κ : Fin 4, ∑ μ : Fin 4, ∑ σ : Fin 4,
+            JT μ α * g₂ (T z) μ σ * pderiv4 ρ (pderiv4 κ (fun w => T w σ)) z * V α * V κ) +
+          (∑ α : Fin 4, ∑ κ : Fin 4, ∑ μ : Fin 4, ∑ σ : Fin 4,
+            JT μ α * (∑ lam : Fin 4, pderiv4 lam (fun y => g₂ y μ σ) (T z) * JT lam ρ) * JT σ κ * V α * V κ) := by
+        simp only [← Finset.sum_add_distrib]
+        refine Finset.sum_congr rfl fun α _ => Finset.sum_congr rfl fun κ _ => ?_
+        rw [Finset.sum_mul, Finset.sum_mul]
+        have hm : (∑ μ : Fin 4, (∑ σ : Fin 4,
+            (pderiv4 ρ (pderiv4 α (fun w => T w μ)) z * g₂ (T z) μ σ * JT σ κ +
+             JT μ α * (∑ lam : Fin 4, pderiv4 lam (fun y => g₂ y μ σ) (T z) * JT lam ρ) * JT σ κ +
+             JT μ α * g₂ (T z) μ σ * pderiv4 ρ (pderiv4 κ (fun w => T w σ)) z)) * V α * V κ) =
+            ∑ μ : Fin 4, ∑ σ : Fin 4,
+              (pderiv4 ρ (pderiv4 α (fun w => T w μ)) z * g₂ (T z) μ σ * JT σ κ * V α * V κ +
+               JT μ α * g₂ (T z) μ σ * pderiv4 ρ (pderiv4 κ (fun w => T w σ)) z * V α * V κ +
+               JT μ α * (∑ lam : Fin 4, pderiv4 lam (fun y => g₂ y μ σ) (T z) * JT lam ρ) * JT σ κ * V α * V κ) := by
+          refine Finset.sum_congr rfl fun μ _ => ?_
+          rw [Finset.sum_mul, Finset.sum_mul]
+          refine Finset.sum_congr rfl fun σ _ => by ring
+        rw [hm]
+      rw [hsplit]
+      have hB1 : (∑ α : Fin 4, ∑ κ : Fin 4, ∑ μ : Fin 4, ∑ σ : Fin 4,
+            pderiv4 ρ (pderiv4 α (fun w => T w μ)) z * g₂ (T z) μ σ * JT σ κ * V α * V κ) = C_hess := by
+        dsimp only [C_hess]
+        refine Finset.sum_congr rfl fun α _ => Finset.sum_congr rfl fun κ _ => ?_
+        rw [Finset.sum_comm]
+        refine Finset.sum_congr rfl fun σ _ => Finset.sum_congr rfl fun μ _ => ?_
+        rw [hT_comm μ ρ α, hsym₂.apply μ σ]; ring
+      have hB2 : (∑ α : Fin 4, ∑ κ : Fin 4, ∑ μ : Fin 4, ∑ σ : Fin 4,
+            JT μ α * g₂ (T z) μ σ * pderiv4 ρ (pderiv4 κ (fun w => T w σ)) z * V α * V κ) = C_hess := by
+        dsimp only [C_hess]
+        rw [Finset.sum_comm]
+        refine Finset.sum_congr rfl fun κ _ => Finset.sum_congr rfl fun α _ =>
+          Finset.sum_congr rfl fun μ _ => Finset.sum_congr rfl fun σ _ => ?_
+        rw [hT_comm σ ρ κ]; ring
+      have hB3 : (∑ α : Fin 4, ∑ κ : Fin 4, ∑ μ : Fin 4, ∑ σ : Fin 4,
+            JT μ α * (∑ lam : Fin 4, pderiv4 lam (fun y => g₂ y μ σ) (T z) * JT lam ρ) * JT σ κ * V α * V κ) =
+          ∑ lam : Fin 4, JT lam ρ *
+            (∑ μ : Fin 4, ∑ σ : Fin 4, pderiv4 lam (fun y => g₂ y μ σ) (T z) * W μ * W σ) := by
+        calc _ = ∑ α : Fin 4, ∑ κ : Fin 4, ∑ lam : Fin 4, ∑ μ : Fin 4, ∑ σ : Fin 4,
+              JT lam ρ * pderiv4 lam (fun y => g₂ y μ σ) (T z) * (JT μ α * V α) * (JT σ κ * V κ) := by
+              refine Finset.sum_congr rfl fun α _ => Finset.sum_congr rfl fun κ _ => ?_
+              have hinner : (∑ μ : Fin 4, ∑ σ : Fin 4,
+                  JT μ α * (∑ lam : Fin 4, pderiv4 lam (fun y => g₂ y μ σ) (T z) * JT lam ρ) * JT σ κ * V α * V κ) =
+                  ∑ μ : Fin 4, ∑ lam : Fin 4, ∑ σ : Fin 4,
+                    JT lam ρ * pderiv4 lam (fun y => g₂ y μ σ) (T z) * (JT μ α * V α) * (JT σ κ * V κ) := by
+                refine Finset.sum_congr rfl fun μ _ => ?_
+                have hσl : (∑ σ : Fin 4,
+                    JT μ α * (∑ lam : Fin 4, pderiv4 lam (fun y => g₂ y μ σ) (T z) * JT lam ρ) * JT σ κ * V α * V κ) =
+                    ∑ σ : Fin 4, ∑ lam : Fin 4,
+                      JT lam ρ * pderiv4 lam (fun y => g₂ y μ σ) (T z) * (JT μ α * V α) * (JT σ κ * V κ) := by
+                  refine Finset.sum_congr rfl fun σ _ => ?_
+                  simp only [Finset.mul_sum, Finset.sum_mul]
+                  refine Finset.sum_congr rfl fun lam _ => by ring
+                rw [hσl, Finset.sum_comm]
+              rw [hinner, Finset.sum_comm]
+          _ = ∑ κ : Fin 4, ∑ lam : Fin 4, ∑ μ : Fin 4, ∑ σ : Fin 4,
+                JT lam ρ * pderiv4 lam (fun y => g₂ y μ σ) (T z) * W μ * (JT σ κ * V κ) := by
+              rw [Finset.sum_comm]
+              refine Finset.sum_congr rfl fun κ _ => ?_
+              rw [Finset.sum_comm]
+              refine Finset.sum_congr rfl fun lam _ => ?_
+              rw [Finset.sum_comm]
+              refine Finset.sum_congr rfl fun μ _ => ?_
+              rw [Finset.sum_comm]
+              refine Finset.sum_congr rfl fun σ _ => ?_
+              rw [← hW_def μ, Finset.mul_sum, Finset.sum_mul]
+          _ = ∑ lam : Fin 4, JT lam ρ *
+                (∑ μ : Fin 4, ∑ σ : Fin 4, pderiv4 lam (fun y => g₂ y μ σ) (T z) * W μ * W σ) := by
+              rw [Finset.sum_comm]
+              refine Finset.sum_congr rfl fun lam _ => ?_
+              rw [Finset.mul_sum, Finset.sum_comm]
+              refine Finset.sum_congr rfl fun μ _ => ?_
+              rw [Finset.mul_sum, Finset.sum_comm]
+              refine Finset.sum_congr rfl fun σ _ => ?_
+              simp only [← hW_def σ, Finset.mul_sum]
+              refine Finset.sum_congr rfl fun κ _ => by ring
+      rw [hB1, hB2, hB3]; ring
+    rw [hlhs_ρ, hrhs_ρ]
+    change T0 - ((∑ α : Fin 4, ∑ κ : Fin 4, pderiv4 α (fun w => g₁ w κ ρ) z * V α * V κ) -
+      (1 / 2 : ℝ) * (∑ α : Fin 4, ∑ κ : Fin 4, pderiv4 ρ (fun w => g₁ w α κ) z * V α * V κ)) = _
+    rw [hsum_A, hsum_B]
+    have hrw : ∀ lam : Fin 4,
+        JT lam ρ * (1 / 2 * ∑ μ : Fin 4, ∑ σ : Fin 4, pderiv4 lam (fun y => g₂ y μ σ) (T z) * W μ * W σ) =
+        (1 / 2) * (JT lam ρ * ∑ μ : Fin 4, ∑ σ : Fin 4, pderiv4 lam (fun y => g₂ y μ σ) (T z) * W μ * W σ) :=
+      fun _ => by ring
+    simp only [mul_sub, Finset.sum_sub_distrib, hrw, ← Finset.mul_sum]
+    ring
+  have hunit_M : IsUnit M_mat.det := isUnit_iff_ne_zero.mpr hM_det
+  have hdiff0 : M_mat *ᵥ (lhsVec - rhsVec) = 0 := by
+    ext ρ
+    rw [Matrix.mulVec_sub, Pi.sub_apply, hM_eq ρ, sub_self, Pi.zero_apply]
+  have hzero : lhsVec - rhsVec = 0 := by
+    calc lhsVec - rhsVec
+        = (1 : Matrix (Fin 4) (Fin 4) ℝ) *ᵥ (lhsVec - rhsVec) := (Matrix.one_mulVec _).symm
+      _ = (M_mat⁻¹ * M_mat) *ᵥ (lhsVec - rhsVec) := by rw [Matrix.nonsing_inv_mul M_mat hunit_M]
+      _ = M_mat⁻¹ *ᵥ (M_mat *ᵥ (lhsVec - rhsVec)) := (Matrix.mulVec_mulVec _ _ _).symm
+      _ = M_mat⁻¹ *ᵥ 0 := by rw [hdiff0]
+      _ = 0 := Matrix.mulVec_zero _
+  exact sub_eq_zero.mp (congr_fun hzero ν)
+
+/-- Pushing a Picard geodesic curve `γV` of `kerrIngoingPolarMetric4 b₁ M₁ a₁` forward by any `C²`
+local isometry `T : U_src → kerrPositiveRadiusDomain4` produces a Picard geodesic curve of
+`kerrIngoingPolarMetric4 b₂ M₁ a₁`. -/
+lemma geodPicard_pushforward_isometry
+    (b₁ b₂ : Bool) (M₁ a₁ : ℝ)
+    {U_src : Set Vec4} (hU_src : IsOpen U_src) (hU_sub : U_src ⊆ kerrPositiveRadiusDomain4)
+    {T : Vec4 → Vec4} (hT_cd : ContDiffOn ℝ 2 T U_src)
+    (hT_maps : MapsTo T U_src kerrPositiveRadiusDomain4)
+    (hJT_det : ∀ z ∈ U_src, (jacobianMat4 T z).det ≠ 0)
+    (hpb : ∀ z ∈ U_src,
+      pullbackSym2_4 T (kerrIngoingPolarMetric4 b₂ M₁ a₁) z =
+        kerrIngoingPolarMetric4 b₁ M₁ a₁ z)
+    {τ : ℝ} {x₀ L₀ : Vec4} {γV : GeodStateBCF}
+    (hγ_in : ∀ s : UnitInterval01, vecAtBCF01 γV.1 s ∈ U_src)
+    (hsol : γV = (fun i => constBCF01 (x₀ i), fun i => constBCF01 (L₀ i)) +
+      τ • intGeodState (geodRHS_BCF b₁ M₁ a₁ γV)) :
+    ∃ γV_T : GeodStateBCF,
+      γV_T ∈ geodPosDomainBCF ∧
+      (∀ s : UnitInterval01, vecAtBCF01 γV_T.1 s = T (vecAtBCF01 γV.1 s)) ∧
+      γV_T =
+        (fun i => constBCF01 (T x₀ i),
+         fun i => constBCF01 ((jacobianMat4 T x₀ *ᵥ fun j => L₀ j) i)) +
+        τ • intGeodState (geodRHS_BCF b₂ M₁ a₁ γV_T) := by
+  have hpos₁ : γV ∈ geodPosDomainBCF := fun s => hU_sub (hγ_in s)
+  have hγ_cont : Continuous (fun s : UnitInterval01 => vecAtBCF01 γV.1 s) :=
+    (PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin 4 => ℝ)).symm.continuous.comp
+      (continuous_pi fun i => (γV.1 i).continuous)
+  have hJT_cd1 : ∀ ν β : Fin 4, ContDiffOn ℝ 1 (fun z => jacobianMat4 T z ν β) U_src :=
+    fun ν β => contDiffOn_pderiv4_of_open 1 β hU_src
+      ((coordCLM4 ν).contDiff.comp_contDiffOn hT_cd)
+  let γV_T : GeodStateBCF :=
+    (fun i => BoundedContinuousFunction.mkOfCompact
+      ⟨fun s : UnitInterval01 => T (vecAtBCF01 γV.1 s) i,
+       ((coordCLM4 i).continuous.comp_continuousOn hT_cd.continuousOn).comp_continuous hγ_cont hγ_in⟩,
+     fun ν => BoundedContinuousFunction.mkOfCompact
+      ⟨fun s : UnitInterval01 => ∑ β : Fin 4, jacobianMat4 T (vecAtBCF01 γV.1 s) ν β * γV.2 β s,
+       continuous_finsetSum Finset.univ fun β _ =>
+         (((hJT_cd1 ν β).continuousOn.comp_continuous hγ_cont hγ_in).mul (γV.2 β).continuous)⟩)
+  have hpos₂ : γV_T ∈ geodPosDomainBCF := fun s => hT_maps (hγ_in s)
+  have hvec_T : ∀ s : UnitInterval01, vecAtBCF01 γV_T.1 s = T (vecAtBCF01 γV.1 s) := by
+    intro s; ext i; rfl
+  let s0 : UnitInterval01 := ⟨0, left_mem_Icc.mpr zero_le_one⟩
+  have hγ0 : vecAtBCF01 γV.1 s0 = x₀ := by
+    ext i
+    have h1 := congr_arg (fun q : GeodStateBCF => q.1 i s0) hsol
+    simpa [s0] using h1
+  have hV0 : (fun j : Fin 4 => γV.2 j s0) = fun j => L₀ j := by
+    ext j
+    have h2 := congr_arg (fun q : GeodStateBCF => q.2 j s0) hsol
+    simpa [s0] using h2
+  -- Extend `γ` and `V` globally to `ℝ` via `rawIntBCF01` so derivatives on `[0, 1]` are two-sided:
+  let γ_ext : ℝ → Vec4 := fun u =>
+    WithLp.toLp 2 fun i => x₀ i + τ * rawIntBCF01 ((geodRHS_BCF b₁ M₁ a₁ γV).1 i) u
+  let V_ext : ℝ → Fin 4 → ℝ := fun u j =>
+    L₀ j + τ * rawIntBCF01 ((geodRHS_BCF b₁ M₁ a₁ γV).2 j) u
+  have hγ_ext_mem : ∀ {u : ℝ} (hu : u ∈ Icc (0 : ℝ) 1), γ_ext u = vecAtBCF01 γV.1 ⟨u, hu⟩ := by
+    intro u hu; ext i
+    have h1 := congr_arg (fun q : GeodStateBCF => q.1 i ⟨u, hu⟩) hsol
+    simpa [γ_ext] using h1.symm
+  have hV_ext_mem : ∀ {u : ℝ} (hu : u ∈ Icc (0 : ℝ) 1) (j : Fin 4),
+      V_ext u j = γV.2 j ⟨u, hu⟩ := by
+    intro u hu j
+    have h2 := congr_arg (fun q : GeodStateBCF => q.2 j ⟨u, hu⟩) hsol
+    simpa [V_ext] using h2.symm
+  have hγ_ext_deriv : ∀ {u : ℝ} (hu : u ∈ Icc (0 : ℝ) 1),
+      HasDerivAt γ_ext (WithLp.toLp 2 fun i => τ * γV.2 i ⟨u, hu⟩) u := by
+    intro u hu
+    let eLp := (PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin 4 => ℝ)).symm
+    refine (eLp.hasFDerivAt.comp_hasDerivAt u (hasDerivAt_pi.mpr fun i =>
+      (((hasStrictDerivAt_rawIntBCF01 ((geodRHS_BCF b₁ M₁ a₁ γV).1 i) u).hasDerivAt.const_mul τ).const_add (x₀ i)))).congr_deriv ?_
+    ext i
+    simp [eLp, geodRHS_BCF, extBCF01_of_mem _ hu]
+  have hV_ext_deriv : ∀ {u : ℝ} (hu : u ∈ Icc (0 : ℝ) 1) (β : Fin 4),
+      HasDerivAt (fun r => V_ext r β)
+        (-τ * ∑ α : Fin 4, ∑ κ : Fin 4,
+          christoffel4 (kerrIngoingPolarMetric4 b₁ M₁ a₁) (vecAtBCF01 γV.1 ⟨u, hu⟩) β α κ *
+            γV.2 α ⟨u, hu⟩ * γV.2 κ ⟨u, hu⟩) u := by
+    intro u hu β
+    refine (((hasStrictDerivAt_rawIntBCF01 ((geodRHS_BCF b₁ M₁ a₁ γV).2 β) u).hasDerivAt.const_mul τ).const_add (L₀ β)).congr_deriv ?_
+    rw [extBCF01_of_mem _ hu]
+    let su : UnitInterval01 := ⟨u, hu⟩
+    have hRHS_β : (geodRHS_BCF b₁ M₁ a₁ γV).2 β su =
+        - ∑ α : Fin 4, ∑ κ : Fin 4,
+          christoffel4 (kerrIngoingPolarMetric4 b₁ M₁ a₁) (vecAtBCF01 γV.1 su) β α κ *
+            γV.2 α su * γV.2 κ su := by
+      show (-(∑ α : Fin 4, ∑ κ : Fin 4, chrisBCF b₁ M₁ a₁ β α κ γV.1 * γV.2 α * γV.2 κ)) su = _
+      simp only [BoundedContinuousFunction.coe_neg, Pi.neg_apply,
+        BoundedContinuousFunction.coe_sum, Finset.sum_apply,
+        BoundedContinuousFunction.coe_mul, Pi.mul_apply]
+      congr 1
+      refine Finset.sum_congr rfl fun α _ => Finset.sum_congr rfl fun κ _ => ?_
+      rw [chrisBCF_apply b₁ M₁ a₁ β α κ hpos₁ su]
+    change τ * (geodRHS_BCF b₁ M₁ a₁ γV).2 β su = _
+    rw [hRHS_β]; ring
+  have hvac₂ := satisfiesEinsteinVacuum4_kerrIngoingPolarMetric4 b₂ M₁ a₁
+  -- Verify integral equations for `γV_T.1` and `γV_T.2` via 1D Grönwall (`K = 0, ε = 0`) on `[0, 1]`:
+  refine ⟨γV_T, hpos₂, hvec_T, Prod.ext (funext fun i => ?_) (funext fun ν => ?_)⟩
+  · ext s
+    let diff1 : ℝ → ℝ := fun u =>
+      T (γ_ext u) i - (T x₀ i + τ * rawIntBCF01 ((geodRHS_BCF b₂ M₁ a₁ γV_T).1 i) u)
+    have hdiff1_deriv : ∀ u ∈ Icc (0 : ℝ) 1, HasDerivAt diff1 0 u := by
+      intro u hu
+      let su : UnitInterval01 := ⟨u, hu⟩
+      have hTi_d : DifferentiableAt ℝ (fun z => T z i) (γ_ext u) := by
+        rw [hγ_ext_mem hu]
+        exact (((coordCLM4 i).contDiff.comp_contDiffOn hT_cd).contDiffAt
+          (hU_src.mem_nhds (hγ_in su))).differentiableAt (by norm_num)
+      have hd_left := hTi_d.hasFDerivAt.comp_hasDerivAt u (hγ_ext_deriv hu)
+      have hd_right := (((hasStrictDerivAt_rawIntBCF01 ((geodRHS_BCF b₂ M₁ a₁ γV_T).1 i) u).hasDerivAt).const_mul τ).const_add (T x₀ i)
+      refine (hd_left.sub hd_right).congr_deriv ?_
+      have hl_val : fderiv ℝ (fun z => T z i) (γ_ext u) (WithLp.toLp 2 fun j => τ * γV.2 j su) =
+          τ * ∑ β : Fin 4, jacobianMat4 T (vecAtBCF01 γV.1 su) i β * γV.2 β su := by
+        have hdecomp : (WithLp.toLp 2 fun j : Fin 4 => τ * γV.2 j su) =
+            ∑ β : Fin 4, (τ * γV.2 β su) • basisVec4 β := by
+          ext j; simp [basisVec4_apply]
+        rw [hdecomp, hγ_ext_mem hu, map_sum, Finset.mul_sum]
+        refine Finset.sum_congr rfl fun β _ => ?_
+        rw [map_smul, smul_eq_mul]; dsimp [jacobianMat4, pderiv4]; ring
+      rw [hl_val, extBCF01_of_mem _ hu]
+      change τ * (∑ β : Fin 4, jacobianMat4 T (vecAtBCF01 γV.1 su) i β * γV.2 β su) -
+        τ * (γV_T.2 i su) = 0
+      dsimp [γV_T]; ring
+    have hcont1 : ContinuousOn diff1 (Icc 0 1) :=
+      fun u hu =>
+        (hdiff1_deriv u hu).continuousAt.continuousWithinAt
+    have h0_1 : ‖diff1 0‖ ≤ 0 := by
+      have hz : diff1 0 = 0 := by
+        have h00 : γ_ext 0 = x₀ := by
+          rw [hγ_ext_mem (left_mem_Icc.mpr zero_le_one), hγ0]
+        simp [diff1, h00]
+      simp [hz]
+    have hgr1 := norm_le_gronwallBound_of_norm_deriv_right_le (K := 0) (ε := 0) hcont1
+      (fun u hu => (hdiff1_deriv u ⟨hu.1, le_of_lt hu.2⟩).hasDerivWithinAt)
+      h0_1 (fun _ _ => by simp) s.1 s.2
+    rw [gronwallBound_ε0_δ0] at hgr1
+    have hzero1 : diff1 s.1 = 0 := norm_le_zero_iff.mp hgr1
+    dsimp [diff1] at hzero1
+    rw [hγ_ext_mem s.2] at hzero1
+    exact sub_eq_zero.mp hzero1
+  · ext s
+    let diff2 : ℝ → ℝ := fun u =>
+      (∑ β : Fin 4, jacobianMat4 T (γ_ext u) ν β * V_ext u β) -
+        ((jacobianMat4 T x₀ *ᵥ fun j => L₀ j) ν +
+          τ * rawIntBCF01 ((geodRHS_BCF b₂ M₁ a₁ γV_T).2 ν) u)
+    have hdiff2_deriv : ∀ u ∈ Icc (0 : ℝ) 1, HasDerivAt diff2 0 u := by
+      intro u hu
+      let su : UnitInterval01 := ⟨u, hu⟩
+      have hd_sum : HasDerivAt (fun r => ∑ β : Fin 4, jacobianMat4 T (γ_ext r) ν β * V_ext r β)
+          (τ * ((∑ α : Fin 4, ∑ κ : Fin 4,
+              pderiv4 α (pderiv4 κ (fun w => T w ν)) (vecAtBCF01 γV.1 su) * γV.2 α su * γV.2 κ su) -
+            (∑ β : Fin 4, jacobianMat4 T (vecAtBCF01 γV.1 su) ν β *
+              (∑ α : Fin 4, ∑ κ : Fin 4,
+                christoffel4 (kerrIngoingPolarMetric4 b₁ M₁ a₁) (vecAtBCF01 γV.1 su) β α κ *
+                  γV.2 α su * γV.2 κ su)))) u := by
+        have heach : ∀ β : Fin 4,
+            HasDerivAt (fun r => jacobianMat4 T (γ_ext r) ν β * V_ext r β)
+              ((∑ α : Fin 4, pderiv4 α (pderiv4 β (fun w => T w ν)) (vecAtBCF01 γV.1 su) *
+                  (τ * γV.2 α su)) * γV.2 β su +
+               jacobianMat4 T (vecAtBCF01 γV.1 su) ν β *
+                 (-τ * ∑ α : Fin 4, ∑ κ : Fin 4,
+                   christoffel4 (kerrIngoingPolarMetric4 b₁ M₁ a₁) (vecAtBCF01 γV.1 su) β α κ *
+                     γV.2 α su * γV.2 κ su)) u := by
+          intro β
+          have hJ_d : DifferentiableAt ℝ (fun z => jacobianMat4 T z ν β) (γ_ext u) := by
+            rw [hγ_ext_mem hu]
+            exact ((hJT_cd1 ν β).contDiffAt (hU_src.mem_nhds (hγ_in su))).differentiableAt one_ne_zero
+          have hdJ : HasDerivAt (fun r => jacobianMat4 T (γ_ext r) ν β)
+              (∑ α : Fin 4, pderiv4 α (pderiv4 β (fun w => T w ν)) (vecAtBCF01 γV.1 su) *
+                (τ * γV.2 α su)) u := by
+            refine (hJ_d.hasFDerivAt.comp_hasDerivAt u (hγ_ext_deriv hu)).congr_deriv ?_
+            have hdecomp : (WithLp.toLp 2 fun j : Fin 4 => τ * γV.2 j su) =
+                ∑ α : Fin 4, (τ * γV.2 α su) • basisVec4 α := by
+              ext j; simp [basisVec4_apply]
+            rw [hdecomp, hγ_ext_mem hu, map_sum]
+            refine Finset.sum_congr rfl fun α _ => ?_
+            rw [map_smul, smul_eq_mul]
+            change (τ * γV.2 α su) * pderiv4 α (pderiv4 β (fun w => T w ν)) (vecAtBCF01 γV.1 su) = _
+            ring
+          refine (hdJ.mul (hV_ext_deriv hu β)).congr_deriv ?_
+          rw [hγ_ext_mem hu, hV_ext_mem hu β]
+        refine (HasDerivAt.fun_sum fun β _ => heach β).congr_deriv ?_
+        rw [Finset.sum_add_distrib, mul_sub]
+        have hp1 : (∑ β : Fin 4, (∑ α : Fin 4,
+            pderiv4 α (pderiv4 β (fun w => T w ν)) (vecAtBCF01 γV.1 su) * (τ * γV.2 α su)) * γV.2 β su) =
+            τ * ∑ α : Fin 4, ∑ κ : Fin 4,
+              pderiv4 α (pderiv4 κ (fun w => T w ν)) (vecAtBCF01 γV.1 su) * γV.2 α su * γV.2 κ su := by
+          have hs1 : (∑ β : Fin 4, (∑ α : Fin 4,
+              pderiv4 α (pderiv4 β (fun w => T w ν)) (vecAtBCF01 γV.1 su) * (τ * γV.2 α su)) * γV.2 β su) =
+              ∑ β : Fin 4, ∑ α : Fin 4,
+                τ * (pderiv4 α (pderiv4 β (fun w => T w ν)) (vecAtBCF01 γV.1 su) * γV.2 α su * γV.2 β su) := by
+            refine Finset.sum_congr rfl fun β _ => ?_
+            rw [Finset.sum_mul]
+            refine Finset.sum_congr rfl fun α _ => by ring
+          rw [hs1, Finset.sum_comm, Finset.mul_sum]
+          refine Finset.sum_congr rfl fun α _ => (Finset.mul_sum _ _ _).symm
+        have hp2 : (∑ β : Fin 4, jacobianMat4 T (vecAtBCF01 γV.1 su) ν β *
+            (-τ * ∑ α : Fin 4, ∑ κ : Fin 4,
+              christoffel4 (kerrIngoingPolarMetric4 b₁ M₁ a₁) (vecAtBCF01 γV.1 su) β α κ *
+                γV.2 α su * γV.2 κ su)) =
+            -(τ * ∑ β : Fin 4, jacobianMat4 T (vecAtBCF01 γV.1 su) ν β *
+              (∑ α : Fin 4, ∑ κ : Fin 4,
+                christoffel4 (kerrIngoingPolarMetric4 b₁ M₁ a₁) (vecAtBCF01 γV.1 su) β α κ *
+                  γV.2 α su * γV.2 κ su)) := by
+          rw [Finset.mul_sum, ← Finset.sum_neg_distrib]
+          refine Finset.sum_congr rfl fun β _ => by ring
+        rw [hp1, hp2]; ring
+      have hd_right := (((hasStrictDerivAt_rawIntBCF01 ((geodRHS_BCF b₂ M₁ a₁ γV_T).2 ν) u).hasDerivAt).const_mul τ).const_add ((jacobianMat4 T x₀ *ᵥ fun j => L₀ j) ν)
+      refine (hd_sum.sub hd_right).congr_deriv ?_
+      have hquad := christoffel4_pullback_quadratic hU_src isOpen_kerrPositiveRadiusDomain4
+        hT_cd hT_maps (fun μ σ => (hvac₂.smooth μ σ).of_le (by simp))
+        (fun y hy => (hvac₂.lorentzian y hy).isSymm)
+        (fun y hy => ne_of_lt (hvac₂.lorentzian y hy).det_neg)
+        hpb (hγ_in su) (hJT_det _ (hγ_in su)) (fun j => γV.2 j su) ν
+      dsimp only at hquad
+      rw [hquad, extBCF01_of_mem _ hu]
+      have hRHS₂ : (geodRHS_BCF b₂ M₁ a₁ γV_T).2 ν su =
+          - ∑ μ : Fin 4, ∑ σ : Fin 4,
+            christoffel4 (kerrIngoingPolarMetric4 b₂ M₁ a₁) (T (vecAtBCF01 γV.1 su)) ν μ σ *
+              (jacobianMat4 T (vecAtBCF01 γV.1 su) *ᵥ fun j => γV.2 j su) μ *
+              (jacobianMat4 T (vecAtBCF01 γV.1 su) *ᵥ fun j => γV.2 j su) σ := by
+        show (-(∑ μ : Fin 4, ∑ σ : Fin 4, chrisBCF b₂ M₁ a₁ ν μ σ γV_T.1 * γV_T.2 μ * γV_T.2 σ)) su = _
+        simp only [BoundedContinuousFunction.coe_neg, Pi.neg_apply,
+          BoundedContinuousFunction.coe_sum, Finset.sum_apply,
+          BoundedContinuousFunction.coe_mul, Pi.mul_apply]
+        congr 1
+        refine Finset.sum_congr rfl fun μ _ => Finset.sum_congr rfl fun σ _ => ?_
+        rw [chrisBCF_apply b₂ M₁ a₁ ν μ σ hpos₂ su, hvec_T su]
+        rfl
+      change τ * (- ∑ μ : Fin 4, ∑ σ : Fin 4,
+          christoffel4 (kerrIngoingPolarMetric4 b₂ M₁ a₁) (T (vecAtBCF01 γV.1 su)) ν μ σ *
+            (jacobianMat4 T (vecAtBCF01 γV.1 su) *ᵥ fun j => γV.2 j su) μ *
+            (jacobianMat4 T (vecAtBCF01 γV.1 su) *ᵥ fun j => γV.2 j su) σ) -
+        τ * (geodRHS_BCF b₂ M₁ a₁ γV_T).2 ν su = 0
+      rw [hRHS₂]; ring
+    have hcont2 : ContinuousOn diff2 (Icc 0 1) :=
+      fun u hu =>
+        (hdiff2_deriv u hu).continuousAt.continuousWithinAt
+    have h0_2 : ‖diff2 0‖ ≤ 0 := by
+      have hz : diff2 0 = 0 := by
+        have h00 : γ_ext 0 = x₀ := by
+          rw [hγ_ext_mem (left_mem_Icc.mpr zero_le_one), hγ0]
+        have hV00 : ∀ β : Fin 4, V_ext 0 β = L₀ β := fun β => by
+          rw [hV_ext_mem (left_mem_Icc.mpr zero_le_one) β]
+          exact congr_fun hV0 β
+        simp [diff2, h00, hV00, Matrix.mulVec, dotProduct]
+      simp [hz]
+    have hgr2 := norm_le_gronwallBound_of_norm_deriv_right_le (K := 0) (ε := 0) hcont2
+      (fun u hu => (hdiff2_deriv u ⟨hu.1, le_of_lt hu.2⟩).hasDerivWithinAt)
+      h0_2 (fun _ _ => by simp) s.1 s.2
+    rw [gronwallBound_ε0_δ0] at hgr2
+    have hzero2 : diff2 s.1 = 0 := norm_le_zero_iff.mp hgr2
+    dsimp [diff2] at hzero2
+    rw [hγ_ext_mem s.2] at hzero2
+    simp_rw [hV_ext_mem s.2] at hzero2
+    exact sub_eq_zero.mp hzero2
+
+
+lemma blSlicePhi0_halfTurn (isNorth : Bool) (M₁ a₁ v₁ vK₁ r₁ : ℝ)
+    {δ_ode : ℝ}
+    (hspec : ∀ p : ℝ × ℝ × ℝ, |p.1| < δ_ode → p.2.1 ^ 2 + p.2.2 ^ 2 ≤ 4 →
+      ContDiffAt ℝ (⊤ : WithTop ℕ∞) (blGeodSol isNorth M₁ a₁ vK₁ r₁) p ∧
+      blGeodSol isNorth M₁ a₁ vK₁ r₁ p ∈ geodPosDomainBCF ∧
+      blPicardMap isNorth M₁ a₁ vK₁ r₁ (p, blGeodSol isNorth M₁ a₁ vK₁ r₁ p) = 0)
+    {w : Vec4} (hτ : |w 1 - v₁| < δ_ode) (hXY : (w 2) ^ 2 + (w 3) ^ 2 ≤ 4) :
+    halfTurnPolar4 (blSlicePhi0 isNorth M₁ a₁ v₁ vK₁ r₁ w) =
+      blSlicePhi0 isNorth M₁ a₁ v₁ vK₁ r₁ (halfTurnPolar4 w) := by
+  let p := (w 1 - v₁, w 2, w 3)
+  let p_ht := (w 1 - v₁, -w 2, -w 3)
+  obtain ⟨_, hpos, hsol⟩ := hspec p hτ hXY
+  have hht_cd : ContDiff ℝ 2 halfTurnPolar4 := by
+    let eLp := (PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin 4 => ℝ)).symm
+    change ContDiff ℝ 2 (fun z : Vec4 => eLp ![z 0, z 1, -z 2, -z 3])
+    refine eLp.contDiff.comp (contDiff_pi.mpr fun i => ?_)
+    fin_cases i <;> simp
+    · exact (coordCLM4 0).contDiff
+    · exact (coordCLM4 1).contDiff
+    · exact (coordCLM4 2).contDiff.neg
+    · exact (coordCLM4 3).contDiff.neg
+  have hJ_det : ∀ z ∈ kerrPositiveRadiusDomain4, (jacobianMat4 halfTurnPolar4 z).det ≠ 0 := by
+    intro z _
+    rw [jacobianMat4_halfTurnPolar4 z, Matrix.det_succ_row_zero]
+    simp [Fin.sum_univ_four, Fin.succAbove, Matrix.det_fin_three]
+  obtain ⟨γV_T, hpos_T, hvec_T, hsol_T⟩ :=
+    geodPicard_pushforward_isometry isNorth isNorth M₁ a₁
+      isOpen_kerrPositiveRadiusDomain4 Subset.rfl hht_cd.contDiffOn
+      (fun z hz => by have hz1 : 0 < z 1 := hz; show 0 < (halfTurnPolar4 z) 1; simpa [halfTurnPolar4] using hz1)
+      hJ_det (fun z _ => pullback_halfTurnPolar4_kerrIngoingPolarMetric4 isNorth M₁ a₁ z)
+      (x₀ := mkVec4 vK₁ r₁ (w 2) (w 3))
+      (L₀ := blOutgoingNullVec4 isNorth M₁ a₁ r₁ (w 2) (w 3))
+      hpos ((blPicardMap_eq_zero_iff isNorth M₁ a₁ vK₁ r₁ p _).mp hsol)
+  have hinit_T :
+      (fun i => constBCF01 (halfTurnPolar4 (mkVec4 vK₁ r₁ (w 2) (w 3)) i),
+       fun i => constBCF01 ((jacobianMat4 halfTurnPolar4 (mkVec4 vK₁ r₁ (w 2) (w 3)) *ᵥ
+         fun j => blOutgoingNullVec4 isNorth M₁ a₁ r₁ (w 2) (w 3) j) i)) =
+      blInitGeodState isNorth M₁ a₁ vK₁ r₁ p_ht := by
+    have hL_ht := blOutgoingNullVec4_halfTurn isNorth M₁ a₁ r₁ (w 2) (w 3)
+    refine Prod.ext (funext fun i => ?_) (funext fun i => ?_)
+    · ext s; fin_cases i <;> simp [blInitGeodState, halfTurnPolar4, p_ht]
+    · ext s
+      rw [jacobianMat4_halfTurnPolar4]
+      have hhi := congr_arg (fun v : Vec4 => v i) hL_ht.symm
+      fin_cases i <;>
+        simp [blInitGeodState, Matrix.mulVec, dotProduct, Fin.sum_univ_four, p_ht] at hhi ⊢ <;>
+        simpa [halfTurnPolar4] using hhi
+  rw [hinit_T] at hsol_T
+  have hsol_ht : blGeodSol isNorth M₁ a₁ vK₁ r₁ p_ht = γV_T :=
+    blGeodSol_eq_of_sol isNorth M₁ a₁ vK₁ r₁ p_ht hpos_T
+      ((blPicardMap_eq_zero_iff isNorth M₁ a₁ vK₁ r₁ p_ht γV_T).mpr hsol_T)
+  have harg : ((halfTurnPolar4 w) 1 - v₁, (halfTurnPolar4 w) 2, (halfTurnPolar4 w) 3) = p_ht := by
+    simp [halfTurnPolar4, p_ht]
+  unfold blSlicePhi0
+  rw [harg, hsol_ht, hvec_T sOne01]
+
+lemma blSlicePhi0_stereoTransition (M₁ a₁ v₁ vK₁ r₁ : ℝ)
+    {δ_ode : ℝ}
+    (hspecT : ∀ p : ℝ × ℝ × ℝ, |p.1| < δ_ode → p.2.1 ^ 2 + p.2.2 ^ 2 ≤ 4 →
+      ContDiffAt ℝ (⊤ : WithTop ℕ∞) (blGeodSol true M₁ a₁ vK₁ r₁) p ∧
+      blGeodSol true M₁ a₁ vK₁ r₁ p ∈ geodPosDomainBCF ∧
+      blPicardMap true M₁ a₁ vK₁ r₁ (p, blGeodSol true M₁ a₁ vK₁ r₁ p) = 0)
+    {w : Vec4} (hτ : |w 1 - v₁| < δ_ode)
+    (hXY_lo : (1 / 4 : ℝ) < (w 2) ^ 2 + (w 3) ^ 2) (hXY_hi : (w 2) ^ 2 + (w 3) ^ 2 < 4)
+    (hcurve_ne : ∀ s : UnitInterval01,
+      let γ := (blGeodSol true M₁ a₁ vK₁ r₁ (w 1 - v₁, w 2, w 3)).1
+      (γ 2 s) ^ 2 + (γ 3 s) ^ 2 ≠ 0) :
+    stereoTransition4 (blSlicePhi0 true M₁ a₁ v₁ vK₁ r₁ w) =
+      blSlicePhi0 false M₁ a₁ v₁ vK₁ r₁ (stereoTransition4 w) := by
+  let p := (w 1 - v₁, w 2, w 3)
+  let ρ2 := (w 2) ^ 2 + (w 3) ^ 2
+  have hρ2_ne : ρ2 ≠ 0 := ne_of_gt (by linarith)
+  let p_st := (w 1 - v₁, w 2 / ρ2, w 3 / ρ2)
+  obtain ⟨_, hpos, hsol⟩ := hspecT p hτ (le_of_lt hXY_hi)
+  let U_src : Set Vec4 := {z ∈ kerrPositiveRadiusDomain4 | (z 2) ^ 2 + (z 3) ^ 2 ≠ 0}
+  have hU_src_open : IsOpen U_src :=
+    isOpen_kerrPositiveRadiusDomain4.inter
+      (isOpen_ne_fun (((coordCLM4 2).continuous.pow 2).add ((coordCLM4 3).continuous.pow 2))
+        continuous_const)
+  have hJ_det : ∀ z ∈ U_src, (jacobianMat4 stereoTransition4 z).det ≠ 0 := by
+    intro z hz
+    have hρz : (z 2) ^ 2 + (z 3) ^ 2 ≠ 0 := hz.2
+    rw [jacobianMat4_stereoTransition4 hρz, Matrix.det_succ_row_zero]
+    simp [Fin.sum_univ_four, Fin.succAbove, Matrix.det_fin_three]
+    intro h0
+    apply div_ne_zero (by norm_num : (-1 : ℝ) ≠ 0) (pow_ne_zero 2 hρz)
+    rw [← h0]
+    field_simp [hρz]
+    ring
+  obtain ⟨γV_T, hpos_T, hvec_T, hsol_T⟩ :=
+    geodPicard_pushforward_isometry true false M₁ a₁
+      hU_src_open (fun _ hz => hz.1)
+      (contDiffOn_stereoTransition4.mono fun _ hz => hz.2)
+      (fun z hz => by have hz1 : 0 < z 1 := hz.1; show 0 < (stereoTransition4 z) 1; simpa [stereoTransition4] using hz1)
+      hJ_det (fun z hz => pullback_stereoTransition4_kerrIngoingPolarMetric4 M₁ a₁ hz.2)
+      (x₀ := mkVec4 vK₁ r₁ (w 2) (w 3))
+      (L₀ := blOutgoingNullVec4 true M₁ a₁ r₁ (w 2) (w 3))
+      (fun s => ⟨hpos s, hcurve_ne s⟩)
+      ((blPicardMap_eq_zero_iff true M₁ a₁ vK₁ r₁ p _).mp hsol)
+  have hinit_T :
+      (fun i => constBCF01 (stereoTransition4 (mkVec4 vK₁ r₁ (w 2) (w 3)) i),
+       fun i => constBCF01 ((jacobianMat4 stereoTransition4 (mkVec4 vK₁ r₁ (w 2) (w 3)) *ᵥ
+         fun j => blOutgoingNullVec4 true M₁ a₁ r₁ (w 2) (w 3) j) i)) =
+      blInitGeodState false M₁ a₁ vK₁ r₁ p_st := by
+    have hL_st := blOutgoingNullVec4_stereoTransition M₁ a₁ vK₁ r₁ hρ2_ne
+    dsimp only at hL_st
+    refine Prod.ext (funext fun i => ?_) (funext fun i => ?_)
+    · ext s; fin_cases i <;> simp [blInitGeodState, stereoTransition4, p_st, ρ2]
+    · ext s
+      have hhi := congr_fun hL_st i
+      simpa [blInitGeodState, p_st, ρ2] using hhi
+  rw [hinit_T] at hsol_T
+  have hsol_st : blGeodSol false M₁ a₁ vK₁ r₁ p_st = γV_T :=
+    blGeodSol_eq_of_sol false M₁ a₁ vK₁ r₁ p_st hpos_T
+      ((blPicardMap_eq_zero_iff false M₁ a₁ vK₁ r₁ p_st γV_T).mpr hsol_T)
+  have harg : ((stereoTransition4 w) 1 - v₁, (stereoTransition4 w) 2, (stereoTransition4 w) 3) = p_st := by
+    simp [stereoTransition4, p_st, ρ2]
+  unfold blSlicePhi0
+  rw [harg, hsol_st, hvec_T sOne01]
+
+/-- **Uniform Exterior Boyer–Lindquist Outgoing Null Slice Package (`0 ≤ M₁`, `|a₁| ≤ M₁`,
+`r₁ > r_+(M₁, a₁)`, including flat 4D Minkowski `M₁ = a₁ = 0`)**:
+Produces a uniform collar half-width `δ₁ > 0` around `v = v₁` on which `blSlicePhi0` satisfies
+`OutgoingNullSliceData4` (with `κ = 0`), `halfTurnPolar4` equivariance, `stereoTransition4`
+intertwining on `annulusCylH4`, and initial Boyer–Lindquist sphere embedding `{v_K = vK₁, r = r₁}`
+with radial velocity `blOutgoingRdot > 0`. -/
+theorem exists_boyerLindquistOutgoingSliceData4 {M₁ a₁ r₁ : ℝ}
+    (hM₁ : 0 ≤ M₁) (ha₁ : |a₁| ≤ M₁) (hr₁ : kerrOuterHorizonRadius M₁ a₁ < r₁)
+    (v₁ vK₁ : ℝ) :
+    ∃ δ₁ : ℝ, 0 < δ₁ ∧
+      (∀ isNorth : Bool,
+        OutgoingNullSliceData4 (v₁ - δ₁) (v₁ + δ₁) v₁ 0
+          kerrPositiveRadiusDomain4
+          (kerrIngoingPolarMetric4 isNorth M₁ a₁)
+          (blSlicePhi0 isNorth M₁ a₁ v₁ vK₁ r₁)) ∧
+      (∀ (isNorth : Bool), ∀ w ∈ cylH4 (v₁ - δ₁) (v₁ + δ₁),
+        halfTurnPolar4 (blSlicePhi0 isNorth M₁ a₁ v₁ vK₁ r₁ w) =
+          blSlicePhi0 isNorth M₁ a₁ v₁ vK₁ r₁ (halfTurnPolar4 w)) ∧
+      (∀ w ∈ annulusCylH4 (v₁ - δ₁) (v₁ + δ₁) (1 / 4 : ℝ),
+        (blSlicePhi0 true M₁ a₁ v₁ vK₁ r₁ w 2) ^ 2 +
+          (blSlicePhi0 true M₁ a₁ v₁ vK₁ r₁ w 3) ^ 2 ≠ 0 ∧
+        stereoTransition4 (blSlicePhi0 true M₁ a₁ v₁ vK₁ r₁ w) =
+          blSlicePhi0 false M₁ a₁ v₁ vK₁ r₁ (stereoTransition4 w)) ∧
+      (∀ (isNorth : Bool), ∀ w ∈ cylH4 (v₁ - δ₁) (v₁ + δ₁), w 1 = v₁ →
+        blSlicePhi0 isNorth M₁ a₁ v₁ vK₁ r₁ w = mkVec4 vK₁ r₁ (w 2) (w 3) ∧
+        sliceTangentVec4 (blSlicePhi0 isNorth M₁ a₁ v₁ vK₁ r₁) 1 w =
+          blOutgoingNullVec4 isNorth M₁ a₁ r₁ (w 2) (w 3)) := by
+  have hr_pos : 0 < r₁ := pos_of_gt_kerrOuterHorizonRadius hM₁ hr₁
+  obtain ⟨δ_ode, hδ_ode_pos, hspec⟩ := exists_blGeodDelta hM₁ ha₁ hr₁ vK₁
+  let δ₀ : ℝ := δ_ode / 4
+  have hδ₀_pos : 0 < δ₀ := by dsimp [δ₀]; linarith
+  have h2δ₀ : 2 * δ₀ ≤ δ_ode := by dsimp [δ₀]; linarith
+  -- Open neighborhood `Cyl₀ = cylH4 (v₁ - δ₀) (v₁ + δ₀)`? Wait: to cover the COMPACT closed disk
+  -- `K_disk = {XY | XY.1² + XY.2² ≤ 4}`, we need `Φ₀` and its tangents to be continuous on an
+  -- OPEN neighborhood of `{0} × {v₁} × K_disk`!
+  --Wait: `exists_blGeodDelta` gave `ContDiffAt ℝ ω (blGeodSol b ...)` at EVERY `p` with
+  -- `|p.1| < δ_ode` and `p.2.1² + p.2.2² ≤ 4`!
+  -- Therefore `blSlicePhi0 b ...` is `ContDiffAt ℝ ω` at EVERY `z = mkVec4 0 v₁ X Y` with `X² + Y² ≤ 4`!
+  let Φ₀ := fun b => blSlicePhi0 b M₁ a₁ v₁ vK₁ r₁
+  let g_K := fun b => kerrIngoingPolarMetric4 b M₁ a₁
+  have hAt_v1 : ∀ (b : Bool) (XY : ℝ × ℝ), XY.1 ^ 2 + XY.2 ^ 2 ≤ 4 →
+      ∃ r_xy : ℝ, 0 < r_xy ∧ r_xy ≤ δ₀ ∧
+        ∀ u : Vec4, |u 1 - v₁| < r_xy → dist (u 2, u 3) XY < r_xy →
+          0 < slicePair4 (g_K b) (Φ₀ b) u (sliceTangentVec4 (Φ₀ b) 2 u) (sliceTangentVec4 (Φ₀ b) 2 u) ∧
+          0 < slicePair4 (g_K b) (Φ₀ b) u (sliceTangentVec4 (Φ₀ b) 2 u) (sliceTangentVec4 (Φ₀ b) 2 u) *
+                slicePair4 (g_K b) (Φ₀ b) u (sliceTangentVec4 (Φ₀ b) 3 u) (sliceTangentVec4 (Φ₀ b) 3 u) -
+              (slicePair4 (g_K b) (Φ₀ b) u (sliceTangentVec4 (Φ₀ b) 2 u) (sliceTangentVec4 (Φ₀ b) 3 u)) ^ 2 ∧
+          0 < slicePair4 (g_K b) (Φ₀ b) u (basisVec4 1) (sliceTangentVec4 (Φ₀ b) 1 u) ∧
+          (let V₁ := sliceTangentVec4 (Φ₀ b) 1 u
+           let V₂ := sliceTangentVec4 (Φ₀ b) 2 u
+           let V₃ := sliceTangentVec4 (Φ₀ b) 3 u
+           0 < V₁ 0 * (V₂ 2 * V₃ 3 - V₂ 3 * V₃ 2) -
+               V₂ 0 * (V₁ 2 * V₃ 3 - V₁ 3 * V₃ 2) +
+               V₃ 0 * (V₁ 2 * V₂ 3 - V₁ 3 * V₂ 2)) ∧
+          ‖(blGeodSol b M₁ a₁ vK₁ r₁ (u 1 - v₁, u 2, u 3)).1 -
+            (blInitGeodState b M₁ a₁ vK₁ r₁ (u 1 - v₁, u 2, u 3)).1‖ < (1 / 8 : ℝ) := by
+    intro b XY hXY
+    let z₀ := mkVec4 0 v₁ XY.1 XY.2
+    let p₀ : ℝ × ℝ × ℝ := (0, XY.1, XY.2)
+    have hp₀_cd := (hspec b p₀ (by simp [p₀, hδ_ode_pos]) hXY).1
+    have hΦ_z₀ : ContDiffAt ℝ (⊤ : WithTop ℕ∞) (Φ₀ b) z₀ :=
+      (contDiffAt_blSlicePhi0_and_Vel b M₁ a₁ v₁ vK₁ r₁
+        (by simpa [z₀, p₀] using hp₀_cd)).1
+    -- Values of `Φ₀ b` and `sliceTangentVec4 (Φ₀ b) j` at `z₀`:
+    have hz₀_0 : z₀ 0 = 0 := by simp [z₀]
+    have hz₀_1 : z₀ 1 = v₁ := by simp [z₀]
+    have hproj_z₀ : projH4 z₀ = z₀ := projH4_eq_self hz₀_0
+    have hΦ_val : Φ₀ b z₀ = mkVec4 vK₁ r₁ XY.1 XY.2 := by
+      simpa [Φ₀, z₀] using (blSlicePhi0_at_v1 b hM₁ hr_pos a₁ v₁ vK₁).1 z₀ hz₀_1
+    -- Compute `sliceTangentVec4 (Φ₀ b) j z₀` for `j = 1, 2, 3` (works even at `X² + Y² = 4`!):
+    have hV1_z₀ : sliceTangentVec4 (Φ₀ b) 1 z₀ = blOutgoingNullVec4 b M₁ a₁ r₁ XY.1 XY.2 := by
+      -- Approach `z₀` along `(X, Y) ↦ c • (X, Y)` for `c < 1` (`c → 1`), where `z_c ∈ cylH4`!
+      have hV1_cont : ContinuousAt (sliceTangentVec4 (Φ₀ b) 1) z₀ := by
+        have hV_cd : ContDiffAt ℝ 1 (sliceTangentVec4 (Φ₀ b) 1) z₀ := by
+          let eLp := (PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin 4 => ℝ)).symm
+          have h1 : ∀ i : Fin 4, ContDiffAt ℝ 1 (pderiv4 1 (fun u => Φ₀ b u i)) z₀ := fun i =>
+            contDiffAt_pderiv4 (n := 1) 1
+              (((coordCLM4 i).contDiff.contDiffAt.comp z₀ hΦ_z₀).of_le (le_top : ((2 : ℕ∞) : WithTop ℕ∞) ≤ ⊤)) (by norm_num)
+          change ContDiffAt ℝ 1 (fun w => eLp fun i => pderiv4 1 (fun u => Φ₀ b u i) (projH4 w)) z₀
+          refine eLp.contDiff.contDiffAt.comp z₀ (contDiffAt_pi.mpr fun i => ?_)
+          have h1i : ContDiffAt ℝ 1 (pderiv4 1 (fun u => Φ₀ b u i)) (projH4 z₀) := by
+            rw [hproj_z₀]; exact h1 i
+          exact h1i.comp z₀ contDiff_projH4.contDiffAt
+        exact hV_cd.continuousAt
+      have hL_cont : ContinuousAt (fun w : Vec4 => blOutgoingNullVec4 b M₁ a₁ r₁ (w 2) (w 3)) z₀ :=
+        ((contDiff_blOutgoingNullVec4 (n := 1) b hM₁ hr_pos a₁).continuous.comp
+          (((coordCLM4 2).continuous).prodMk (coordCLM4 3).continuous)).continuousAt
+      let z_seq : ℝ → Vec4 := fun c => mkVec4 0 v₁ (c * XY.1) (c * XY.2)
+      have hseq_tend : Filter.Tendsto z_seq (𝓝[<] (1 : ℝ)) (𝓝 z₀) := by
+        have hc : Continuous z_seq := by
+          let eLp := (PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin 4 => ℝ)).symm
+          change Continuous (fun c : ℝ => eLp ![0, v₁, c * XY.1, c * XY.2])
+          refine eLp.continuous.comp (continuous_pi fun i => ?_)
+          fin_cases i <;> simp
+          · exact continuous_const
+          · exact continuous_const
+          · exact continuous_id.mul continuous_const
+          · exact continuous_id.mul continuous_const
+        exact (hc.tendsto' 1 z₀ (by ext i; fin_cases i <;> simp [z_seq, z₀])).mono_left nhdsWithin_le_nhds
+      have hnt : (𝓝[<] (1 : ℝ)).NeBot := inferInstance
+      have hev : (fun c : ℝ => sliceTangentVec4 (Φ₀ b) 1 (z_seq c)) =ᶠ[𝓝[<] (1 : ℝ)]
+          fun c : ℝ => blOutgoingNullVec4 b M₁ a₁ r₁ ((z_seq c) 2) ((z_seq c) 3) := by
+        filter_upwards [Ioo_mem_nhdsLT (by norm_num : (0 : ℝ) < 1)] with c hc
+        have hzc_cyl : z_seq c ∈ cylH4 (v₁ - δ₀) (v₁ + δ₀) := by
+          refine ⟨⟨by show v₁ - δ₀ < v₁; linarith, by show v₁ < v₁ + δ₀; linarith⟩, ?_⟩
+          show (c * XY.1) ^ 2 + (c * XY.2) ^ 2 < 4
+          have hc2 : c ^ 2 < 1 := by nlinarith [hc.1, hc.2]
+          calc (c * XY.1) ^ 2 + (c * XY.2) ^ 2 = c ^ 2 * (XY.1 ^ 2 + XY.2 ^ 2) := by ring
+            _ ≤ c ^ 2 * 4 := mul_le_mul_of_nonneg_left hXY (sq_nonneg c)
+            _ < 1 * 4 := by linarith
+            _ = 4 := one_mul 4
+        exact ((blSlicePhi0_at_v1 b hM₁ hr_pos a₁ v₁ vK₁).2 hδ₀_pos h2δ₀ (hspec b)
+          (z_seq c) hzc_cyl (by simp [z_seq])).1
+      simpa [z₀] using tendsto_nhds_unique
+        ((hV1_cont.tendsto.comp hseq_tend).congr' hev)
+        (hL_cont.tendsto.comp hseq_tend)
+    have hV2_z₀ : sliceTangentVec4 (Φ₀ b) 2 z₀ = basisVec4 2 := by
+      ext i
+      show pderiv4 2 (fun u => Φ₀ b u i) (projH4 z₀) = basisVec4 2 i
+      rw [hproj_z₀]
+      have hd : DifferentiableAt ℝ (fun u => Φ₀ b u i) z₀ :=
+        (((coordCLM4 i).contDiff.contDiffAt.comp z₀ hΦ_z₀).differentiableAt (by simp))
+      refine pderiv4_eq_of_hasDerivAt hd ?_
+      have hline : (fun t : ℝ => Φ₀ b (z₀ + t • basisVec4 2) i) =
+          fun t : ℝ => (mkVec4 vK₁ r₁ (XY.1 + t) XY.2) i := by
+        ext t
+        dsimp [Φ₀]; rw [(blSlicePhi0_at_v1 b hM₁ hr_pos a₁ v₁ vK₁).1 (z₀ + t • basisVec4 2)
+          (by simp [z₀, basisVec4_apply])]
+        simp [z₀, basisVec4_apply]
+      rw [hline]
+      fin_cases i <;> simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue,
+        mkVec4_zero, mkVec4_one, mkVec4_two, mkVec4_three, basisVec4_apply, Fin.reduceEq, ↓reduceIte]
+      · exact hasDerivAt_const 0 vK₁
+      · exact hasDerivAt_const 0 r₁
+      · exact ((hasDerivAt_id (0 : ℝ)).const_add XY.1).congr_deriv (by ring)
+      · exact hasDerivAt_const 0 XY.2
+    have hV3_z₀ : sliceTangentVec4 (Φ₀ b) 3 z₀ = basisVec4 3 := by
+      ext i
+      show pderiv4 3 (fun u => Φ₀ b u i) (projH4 z₀) = basisVec4 3 i
+      rw [hproj_z₀]
+      have hd : DifferentiableAt ℝ (fun u => Φ₀ b u i) z₀ :=
+        (((coordCLM4 i).contDiff.contDiffAt.comp z₀ hΦ_z₀).differentiableAt (by simp))
+      refine pderiv4_eq_of_hasDerivAt hd ?_
+      have hline : (fun t : ℝ => Φ₀ b (z₀ + t • basisVec4 3) i) =
+          fun t : ℝ => (mkVec4 vK₁ r₁ XY.1 (XY.2 + t)) i := by
+        ext t
+        dsimp [Φ₀]; rw [(blSlicePhi0_at_v1 b hM₁ hr_pos a₁ v₁ vK₁).1 (z₀ + t • basisVec4 3)
+          (by simp [z₀, basisVec4_apply])]
+        simp [z₀, basisVec4_apply]
+      rw [hline]
+      fin_cases i <;> simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue,
+        mkVec4_zero, mkVec4_one, mkVec4_two, mkVec4_three, basisVec4_apply, Fin.reduceEq, ↓reduceIte]
+      · exact hasDerivAt_const 0 vK₁
+      · exact hasDerivAt_const 0 r₁
+      · exact hasDerivAt_const 0 XY.1
+      · exact ((hasDerivAt_id (0 : ℝ)).const_add XY.2).congr_deriv (by ring)
+    -- Continuity in `(τ, X, Y)` at `p₀ = (0, XY.1, XY.2)` (independent of `u 0`!):
+    let embP : ℝ × ℝ × ℝ → Vec4 := fun p => mkVec4 0 (v₁ + p.1) p.2.1 p.2.2
+    have hembP_cd : ContDiff ℝ (⊤ : WithTop ℕ∞) embP := by
+      let eLp := (PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin 4 => ℝ)).symm
+      have hp2 : ContDiff ℝ (⊤ : WithTop ℕ∞) (fun p : ℝ × ℝ × ℝ => p.2) := contDiff_snd
+      change ContDiff ℝ (⊤ : WithTop ℕ∞) (fun p : ℝ × ℝ × ℝ => eLp ![0, v₁ + p.1, p.2.1, p.2.2])
+      refine eLp.contDiff.comp (contDiff_pi.mpr fun i => ?_)
+      fin_cases i <;> simp
+      · exact contDiff_const
+      · exact contDiff_const.add contDiff_fst
+      · exact contDiff_fst.comp hp2
+      · exact contDiff_snd.comp hp2
+    have hembP_0 : embP p₀ = z₀ := by ext i; fin_cases i <;> simp [embP, p₀, z₀]
+    have hVj_cont_p : ∀ j : Fin 4,
+        ContinuousAt (fun p : ℝ × ℝ × ℝ => sliceTangentVec4 (Φ₀ b) j (embP p)) p₀ := by
+      intro j
+      let eLp := (PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin 4 => ℝ)).symm
+      have h1 : ∀ i : Fin 4, ContDiffAt ℝ 1 (pderiv4 j (fun u => Φ₀ b u i)) z₀ := fun i =>
+        contDiffAt_pderiv4 (n := 1) j
+          (((coordCLM4 i).contDiff.contDiffAt.comp z₀ hΦ_z₀).of_le (le_top : ((2 : ℕ∞) : WithTop ℕ∞) ≤ ⊤)) (by norm_num)
+      have hVj_z₀ : ContinuousAt (sliceTangentVec4 (Φ₀ b) j) z₀ := by
+        have hcd : ContDiffAt ℝ 1 (sliceTangentVec4 (Φ₀ b) j) z₀ := by
+          change ContDiffAt ℝ 1 (fun w => eLp fun i => pderiv4 j (fun u => Φ₀ b u i) (projH4 w)) z₀
+          refine eLp.contDiff.contDiffAt.comp z₀ (contDiffAt_pi.mpr fun i => ?_)
+          have h1i : ContDiffAt ℝ 1 (pderiv4 j (fun u => Φ₀ b u i)) (projH4 z₀) := by
+            rw [hproj_z₀]; exact h1 i
+          exact h1i.comp z₀ contDiff_projH4.contDiffAt
+        exact hcd.continuousAt
+      have hVj_emb : ContinuousAt (sliceTangentVec4 (Φ₀ b) j) (embP p₀) := by
+        rw [hembP_0]; exact hVj_z₀
+      exact hVj_emb.comp hembP_cd.continuous.continuousAt
+    have hvac := satisfiesEinsteinVacuum4_kerrIngoingPolarMetric4 b M₁ a₁
+    have hg_cont_p : ∀ α β : Fin 4,
+        ContinuousAt (fun p : ℝ × ℝ × ℝ => g_K b (Φ₀ b (embP p)) α β) p₀ := fun α β => by
+      have hpos_z₀ : 0 < (Φ₀ b z₀) 1 := by rw [hΦ_val]; simpa using hr_pos
+      have hg_at : ContinuousAt (fun y => g_K b y α β) (Φ₀ b (embP p₀)) := by
+        rw [hembP_0]
+        exact ((hvac.smooth α β).contDiffAt
+          (isOpen_kerrPositiveRadiusDomain4.mem_nhds hpos_z₀)).continuousAt
+      have hΦ_p : ContinuousAt (fun p => Φ₀ b (embP p)) p₀ := by
+        have hc1 : ContinuousAt (Φ₀ b) (embP p₀) := by rw [hembP_0]; exact hΦ_z₀.continuousAt
+        exact hc1.comp hembP_cd.continuous.continuousAt
+      exact hg_at.tendsto.comp hΦ_p.tendsto
+    have hpair_cont : ∀ (A B : ℝ × ℝ × ℝ → Vec4),
+        ContinuousAt A p₀ → ContinuousAt B p₀ →
+        ContinuousAt (fun p => slicePair4 (g_K b) (Φ₀ b) (embP p) (A p) (B p)) p₀ := by
+      intro A B hA hB
+      have hfn : (fun p => slicePair4 (g_K b) (Φ₀ b) (embP p) (A p) (B p)) =
+          fun p => ∑ α : Fin 4, ∑ β : Fin 4, g_K b (Φ₀ b (embP p)) α β * A p α * B p β := by
+        ext p; dsimp [Φ₀]; simp [slicePair4, bilinForm4, blSlicePhi0_projH4]
+      rw [hfn]
+      exact tendsto_finsetSum Finset.univ fun α _ =>
+        tendsto_finsetSum Finset.univ fun β _ =>
+          (((hg_cont_p α β).mul (((coordCLM4 α).continuous.continuousAt).comp hA)).mul
+            (((coordCLM4 β).continuous.continuousAt).comp hB)).tendsto
+    -- Check strict positivity of all 4 invariants and `< 1 / 8` norm bound at `p₀`:
+    have hang := kerrIngoingPolarMetric4_angular_pos b hM₁ a₁
+      (z := mkVec4 vK₁ r₁ XY.1 XY.2) (by simpa using hr_pos)
+      (V₂ := basisVec4 2) (V₃ := basisVec4 3)
+      (by simp [basisVec4_apply]) (by simp [basisVec4_apply])
+      (by simp [basisVec4_apply]) (by simp [basisVec4_apply])
+    have hg22_0 : 0 < slicePair4 (g_K b) (Φ₀ b) (embP p₀)
+        (sliceTangentVec4 (Φ₀ b) 2 (embP p₀)) (sliceTangentVec4 (Φ₀ b) 2 (embP p₀)) := by
+      rw [hembP_0]; unfold slicePair4
+      rw [hproj_z₀, hΦ_val, hV2_z₀]
+      exact hang.1 (by simp [basisVec4_apply])
+    have hdet0_0 : 0 < slicePair4 (g_K b) (Φ₀ b) (embP p₀)
+          (sliceTangentVec4 (Φ₀ b) 2 (embP p₀)) (sliceTangentVec4 (Φ₀ b) 2 (embP p₀)) *
+        slicePair4 (g_K b) (Φ₀ b) (embP p₀)
+          (sliceTangentVec4 (Φ₀ b) 3 (embP p₀)) (sliceTangentVec4 (Φ₀ b) 3 (embP p₀)) -
+        (slicePair4 (g_K b) (Φ₀ b) (embP p₀)
+          (sliceTangentVec4 (Φ₀ b) 2 (embP p₀)) (sliceTangentVec4 (Φ₀ b) 3 (embP p₀))) ^ 2 := by
+      rw [hembP_0]; unfold slicePair4
+      rw [hproj_z₀, hΦ_val, hV2_z₀, hV3_z₀]
+      exact hang.2 (by simp [basisVec4_apply])
+    have hcr_0 : 0 < slicePair4 (g_K b) (Φ₀ b) (embP p₀)
+        (basisVec4 1) (sliceTangentVec4 (Φ₀ b) 1 (embP p₀)) := by
+      rw [hembP_0]; unfold slicePair4
+      rw [hproj_z₀, hΦ_val, hV1_z₀]
+      exact blOutgoingNull_cr_pos b hM₁ hr_pos a₁ vK₁ XY.1 XY.2
+    let orientFn : ℝ × ℝ × ℝ → ℝ := fun p =>
+      let V₁ := sliceTangentVec4 (Φ₀ b) 1 (embP p)
+      let V₂ := sliceTangentVec4 (Φ₀ b) 2 (embP p)
+      let V₃ := sliceTangentVec4 (Φ₀ b) 3 (embP p)
+      V₁ 0 * (V₂ 2 * V₃ 3 - V₂ 3 * V₃ 2) -
+        V₂ 0 * (V₁ 2 * V₃ 3 - V₁ 3 * V₃ 2) +
+        V₃ 0 * (V₁ 2 * V₂ 3 - V₁ 3 * V₂ 2)
+    have horient_cont : ContinuousAt orientFn p₀ := by
+      have hc : ∀ (j c : Fin 4), ContinuousAt (fun p => sliceTangentVec4 (Φ₀ b) j (embP p) c) p₀ :=
+        fun j c => ((coordCLM4 c).continuous.continuousAt).comp (hVj_cont_p j)
+      exact ((((hc 1 0).mul (((hc 2 2).mul (hc 3 3)).sub ((hc 2 3).mul (hc 3 2)))).sub
+        ((hc 2 0).mul (((hc 1 2).mul (hc 3 3)).sub ((hc 1 3).mul (hc 3 2))))).add
+        ((hc 3 0).mul (((hc 1 2).mul (hc 2 3)).sub ((hc 1 3).mul (hc 2 2)))))
+    have horient_0 : 0 < orientFn p₀ := by
+      dsimp only [orientFn]
+      rw [hembP_0, hV1_z₀, hV2_z₀, hV3_z₀]
+      simp [blOutgoingNullVec4, basisVec4_apply]
+    let normDiffFn : ℝ × ℝ × ℝ → ℝ := fun p =>
+      ‖(blGeodSol b M₁ a₁ vK₁ r₁ p).1 - (blInitGeodState b M₁ a₁ vK₁ r₁ p).1‖
+    have hnorm_cont : ContinuousAt normDiffFn p₀ :=
+      (((continuous_fst.continuousAt).comp hp₀_cd.continuousAt).sub
+        ((continuous_fst.continuousAt).comp
+          (contDiff_blInitGeodState b hM₁ hr_pos a₁ vK₁).continuous.continuousAt)).norm
+    have hnorm_0 : normDiffFn p₀ < (1 / 8 : ℝ) := by
+      dsimp [normDiffFn, p₀]
+      rw [blGeodSol_zero b hM₁ hr_pos a₁ vK₁ XY.1 XY.2, sub_self, norm_zero]
+      norm_num
+    have hev1 : ∀ᶠ p in 𝓝 p₀,
+        0 < slicePair4 (g_K b) (Φ₀ b) (embP p)
+          (sliceTangentVec4 (Φ₀ b) 2 (embP p)) (sliceTangentVec4 (Φ₀ b) 2 (embP p)) :=
+      (hpair_cont _ _ (hVj_cont_p 2) (hVj_cont_p 2)).eventually (Ioi_mem_nhds hg22_0)
+    have hev2 : ∀ᶠ p in 𝓝 p₀,
+        0 < slicePair4 (g_K b) (Φ₀ b) (embP p)
+              (sliceTangentVec4 (Φ₀ b) 2 (embP p)) (sliceTangentVec4 (Φ₀ b) 2 (embP p)) *
+            slicePair4 (g_K b) (Φ₀ b) (embP p)
+              (sliceTangentVec4 (Φ₀ b) 3 (embP p)) (sliceTangentVec4 (Φ₀ b) 3 (embP p)) -
+          (slicePair4 (g_K b) (Φ₀ b) (embP p)
+            (sliceTangentVec4 (Φ₀ b) 2 (embP p)) (sliceTangentVec4 (Φ₀ b) 3 (embP p))) ^ 2 :=
+      (((hpair_cont _ _ (hVj_cont_p 2) (hVj_cont_p 2)).mul
+        (hpair_cont _ _ (hVj_cont_p 3) (hVj_cont_p 3))).sub
+        ((hpair_cont _ _ (hVj_cont_p 2) (hVj_cont_p 3)).pow 2)).eventually (Ioi_mem_nhds hdet0_0)
+    have hev3 : ∀ᶠ p in 𝓝 p₀,
+        0 < slicePair4 (g_K b) (Φ₀ b) (embP p)
+          (basisVec4 1) (sliceTangentVec4 (Φ₀ b) 1 (embP p)) :=
+      (hpair_cont _ _ continuousAt_const (hVj_cont_p 1)).eventually (Ioi_mem_nhds hcr_0)
+    have hev4 : ∀ᶠ p in 𝓝 p₀, 0 < orientFn p :=
+      horient_cont.eventually (Ioi_mem_nhds horient_0)
+    have hev5 : ∀ᶠ p in 𝓝 p₀, normDiffFn p < (1 / 8 : ℝ) :=
+      hnorm_cont.eventually (Iio_mem_nhds hnorm_0)
+    obtain ⟨r_b, hr_b_pos, hball⟩ :=
+      Metric.eventually_nhds_iff_ball.mp (hev1.and (hev2.and (hev3.and (hev4.and hev5))))
+    let r_xy := min r_b δ₀
+    refine ⟨r_xy, lt_min hr_b_pos hδ₀_pos, min_le_right _ _, fun u hu_τ hu_xy => ?_⟩
+    let pu : ℝ × ℝ × ℝ := (u 1 - v₁, u 2, u 3)
+    have hpu_ball : pu ∈ Metric.ball p₀ r_b := by
+      rw [Metric.mem_ball, Prod.dist_eq]
+      exact max_lt
+        (by simpa [pu, p₀, Real.dist_eq] using lt_of_lt_of_le hu_τ (min_le_left _ _))
+        (lt_of_lt_of_le hu_xy (min_le_left _ _))
+    have hproj_eq : projH4 (embP pu) = projH4 u := by
+      ext i; fin_cases i <;> simp [projH4, projH4CLM, coordCLM4_apply, basisVec4_apply, embP, pu]
+    have hV_eq : ∀ j : Fin 4, sliceTangentVec4 (Φ₀ b) j (embP pu) = sliceTangentVec4 (Φ₀ b) j u := by
+      intro j
+      rw [← sliceTangentVec4_projH4 (Φ₀ b) j (embP pu), hproj_eq, sliceTangentVec4_projH4]
+    have hsp_eq : ∀ A B : Vec4,
+        slicePair4 (g_K b) (Φ₀ b) (embP pu) A B = slicePair4 (g_K b) (Φ₀ b) u A B := by
+      intro A B
+      rw [← slicePair4_projH4 (g_K b) (Φ₀ b) (embP pu) A B, hproj_eq, slicePair4_projH4]
+    rcases hball pu hpu_ball with ⟨h1, h2, h3, h4, h5⟩
+    simp only [hV_eq, hsp_eq, orientFn] at h1 h2 h3 h4
+    exact ⟨h1, h2, h3, h4, h5⟩
+  -- Finite subcover over compact `K_disk = {XY | XY.1² + XY.2² ≤ 4}` across `Bool`:
+  let K_disk : Set (ℝ × ℝ) := {XY | XY.1 ^ 2 + XY.2 ^ 2 ≤ 4}
+  have hK_closed : IsClosed K_disk :=
+    isClosed_le ((continuous_fst.pow 2).add (continuous_snd.pow 2)) continuous_const
+  have hK_bdd : Bornology.IsBounded K_disk := by
+    rw [Metric.isBounded_iff_subset_closedBall (0 : ℝ × ℝ)]
+    refine ⟨3, fun XY hXY => ?_⟩
+    have hXY' : XY.1 ^ 2 + XY.2 ^ 2 ≤ 4 := hXY
+    rw [Metric.mem_closedBall, Prod.dist_eq]
+    have h1 : |XY.1| ≤ 2 := abs_le.mpr ⟨by nlinarith [sq_nonneg XY.2, hXY'],
+      by nlinarith [sq_nonneg XY.2, hXY']⟩
+    have h2 : |XY.2| ≤ 2 := abs_le.mpr ⟨by nlinarith [sq_nonneg XY.1, hXY'],
+      by nlinarith [sq_nonneg XY.1, hXY']⟩
+    simp only [Prod.fst_zero, Prod.snd_zero, Real.dist_eq, sub_zero]
+    exact max_le (by linarith) (by linarith)
+  have hK_comp : IsCompact K_disk := Metric.isCompact_of_isClosed_isBounded hK_closed hK_bdd
+  choose r_xy hr_xy_pos hr_xy_le hr_xy_spec using fun XY : {q : ℝ × ℝ // q ∈ K_disk} =>
+    show ∃ r : ℝ, 0 < r ∧ r ≤ δ₀ ∧ ∀ (b : Bool) (u : Vec4),
+        |u 1 - v₁| < r → dist (u 2, u 3) XY.1 < r →
+          0 < slicePair4 (g_K b) (Φ₀ b) u (sliceTangentVec4 (Φ₀ b) 2 u) (sliceTangentVec4 (Φ₀ b) 2 u) ∧
+          0 < slicePair4 (g_K b) (Φ₀ b) u (sliceTangentVec4 (Φ₀ b) 2 u) (sliceTangentVec4 (Φ₀ b) 2 u) *
+                slicePair4 (g_K b) (Φ₀ b) u (sliceTangentVec4 (Φ₀ b) 3 u) (sliceTangentVec4 (Φ₀ b) 3 u) -
+              (slicePair4 (g_K b) (Φ₀ b) u (sliceTangentVec4 (Φ₀ b) 2 u) (sliceTangentVec4 (Φ₀ b) 3 u)) ^ 2 ∧
+          0 < slicePair4 (g_K b) (Φ₀ b) u (basisVec4 1) (sliceTangentVec4 (Φ₀ b) 1 u) ∧
+          (let V₁ := sliceTangentVec4 (Φ₀ b) 1 u
+           let V₂ := sliceTangentVec4 (Φ₀ b) 2 u
+           let V₃ := sliceTangentVec4 (Φ₀ b) 3 u
+           0 < V₁ 0 * (V₂ 2 * V₃ 3 - V₂ 3 * V₃ 2) -
+               V₂ 0 * (V₁ 2 * V₃ 3 - V₁ 3 * V₃ 2) +
+               V₃ 0 * (V₁ 2 * V₂ 3 - V₁ 3 * V₂ 2)) ∧
+          ‖(blGeodSol b M₁ a₁ vK₁ r₁ (u 1 - v₁, u 2, u 3)).1 -
+            (blInitGeodState b M₁ a₁ vK₁ r₁ (u 1 - v₁, u 2, u 3)).1‖ < (1 / 8 : ℝ) from by
+      obtain ⟨rT, hrT_pos, hrT_le, hT⟩ := hAt_v1 true XY.1 XY.2
+      obtain ⟨rF, hrF_pos, hrF_le, hF⟩ := hAt_v1 false XY.1 XY.2
+      refine ⟨min rT rF, lt_min hrT_pos hrF_pos, le_trans (min_le_left _ _) hrT_le,
+        fun b u hτ hxy => ?_⟩
+      cases b
+      · exact hF u (lt_of_lt_of_le hτ (min_le_right _ _)) (lt_of_lt_of_le hxy (min_le_right _ _))
+      · exact hT u (lt_of_lt_of_le hτ (min_le_left _ _)) (lt_of_lt_of_le hxy (min_le_left _ _))
+  let ball_sub : (ℝ × ℝ) → Set (ℝ × ℝ) := fun XY =>
+    if h : XY ∈ K_disk then Metric.ball XY (r_xy ⟨XY, h⟩) else Set.univ
+  obtain ⟨t_fin, ht_sub, hcover⟩ :=
+    hK_comp.elim_nhds_subcover ball_sub fun XY hXY => by
+      dsimp [ball_sub]; rw [dite_eq_left_of_eq_true (eq_true hXY)]; exact Metric.ball_mem_nhds XY (hr_xy_pos ⟨XY, hXY⟩)
+  have ht_ne : t_fin.Nonempty := by
+    have h0_mem : ((0 : ℝ), (0 : ℝ)) ∈ K_disk := by show (0 : ℝ) ^ 2 + 0 ^ 2 ≤ 4; norm_num
+    have hu := hcover h0_mem
+    rw [Set.mem_iUnion₂] at hu
+    rcases hu with ⟨x, hx, _⟩
+    exact ⟨x, hx⟩
+  let r_on_fin : (ℝ × ℝ) → ℝ := fun XY => if h : XY ∈ K_disk then r_xy ⟨XY, h⟩ else δ₀
+  let δ₁ : ℝ := t_fin.inf' ht_ne r_on_fin
+  have hδ₁_pos : 0 < δ₁ := (Finset.lt_inf'_iff ht_ne).mpr fun XY hXY => by
+    dsimp [r_on_fin]; rw [dite_eq_left_of_eq_true (eq_true (ht_sub XY hXY))]; exact hr_xy_pos _
+  have hδ₁_le_δ₀ : δ₁ ≤ δ₀ := by
+    rcases ht_ne with ⟨XY₀, hXY₀⟩
+    refine le_trans (Finset.inf'_le r_on_fin hXY₀) ?_
+    dsimp [r_on_fin]; rw [dite_eq_left_of_eq_true (eq_true (ht_sub XY₀ hXY₀))]; exact hr_xy_le _
+  have h2δ₁ : 2 * δ₁ ≤ δ_ode := by linarith
+  have hpos_all : ∀ (b : Bool), ∀ u ∈ cylH4 (v₁ - δ₁) (v₁ + δ₁),
+      0 < slicePair4 (g_K b) (Φ₀ b) u (sliceTangentVec4 (Φ₀ b) 2 u) (sliceTangentVec4 (Φ₀ b) 2 u) ∧
+      0 < slicePair4 (g_K b) (Φ₀ b) u (sliceTangentVec4 (Φ₀ b) 2 u) (sliceTangentVec4 (Φ₀ b) 2 u) *
+            slicePair4 (g_K b) (Φ₀ b) u (sliceTangentVec4 (Φ₀ b) 3 u) (sliceTangentVec4 (Φ₀ b) 3 u) -
+          (slicePair4 (g_K b) (Φ₀ b) u (sliceTangentVec4 (Φ₀ b) 2 u) (sliceTangentVec4 (Φ₀ b) 3 u)) ^ 2 ∧
+      0 < slicePair4 (g_K b) (Φ₀ b) u (basisVec4 1) (sliceTangentVec4 (Φ₀ b) 1 u) ∧
+      (let V₁ := sliceTangentVec4 (Φ₀ b) 1 u
+       let V₂ := sliceTangentVec4 (Φ₀ b) 2 u
+       let V₃ := sliceTangentVec4 (Φ₀ b) 3 u
+       0 < V₁ 0 * (V₂ 2 * V₃ 3 - V₂ 3 * V₃ 2) -
+           V₂ 0 * (V₁ 2 * V₃ 3 - V₁ 3 * V₃ 2) +
+           V₃ 0 * (V₁ 2 * V₂ 3 - V₁ 3 * V₂ 2)) ∧
+      ‖(blGeodSol b M₁ a₁ vK₁ r₁ (u 1 - v₁, u 2, u 3)).1 -
+        (blInitGeodState b M₁ a₁ vK₁ r₁ (u 1 - v₁, u 2, u 3)).1‖ < (1 / 8 : ℝ) := by
+    intro b u hu
+    have hXY_mem : (u 2, u 3) ∈ K_disk := le_of_lt hu.2
+    have hcov := hcover hXY_mem
+    rw [Set.mem_iUnion₂] at hcov
+    rcases hcov with ⟨XY₀, hXY₀_t, hball_mem⟩
+    have hXY₀_K : XY₀ ∈ K_disk := ht_sub XY₀ hXY₀_t
+    dsimp [ball_sub] at hball_mem
+    rw [dite_eq_left_of_eq_true (eq_true hXY₀_K)] at hball_mem
+    have hδ₁_le : δ₁ ≤ r_xy ⟨XY₀, hXY₀_K⟩ := by
+      have h1 := Finset.inf'_le r_on_fin hXY₀_t
+      dsimp [r_on_fin] at h1; rwa [dite_eq_left_of_eq_true (eq_true hXY₀_K)] at h1
+    have hτ : |u 1 - v₁| < r_xy ⟨XY₀, hXY₀_K⟩ :=
+      lt_of_lt_of_le (abs_lt.mpr ⟨by linarith [hu.1.1], by linarith [hu.1.2]⟩) hδ₁_le
+    exact hr_xy_spec ⟨XY₀, hXY₀_K⟩ b u hτ (Metric.mem_ball.mp hball_mem)
+  refine ⟨δ₁, hδ₁_pos, fun b => ?_, fun b w hw => ?_, fun w hw => ?_, fun b w hw hw1 => ?_⟩
+  · have hvac := satisfiesEinsteinVacuum4_kerrIngoingPolarMetric4 b M₁ a₁
+    have hmem_ode : ∀ u ∈ cylH4 (v₁ - δ₁) (v₁ + δ₁),
+        |u 1 - v₁| < δ_ode ∧ (u 2) ^ 2 + (u 3) ^ 2 ≤ 4 := fun u hu =>
+      ⟨by rw [abs_lt]; constructor <;> linarith [hu.1.1, hu.1.2], le_of_lt hu.2⟩
+    have hgauss := blSlicePhi0_gauss_null b hM₁ hr_pos a₁ v₁ vK₁ hδ₁_pos h2δ₁ (hspec b)
+    have hacc := (blSlicePhi0_tangent1_and_covAccel b M₁ a₁ v₁ vK₁ r₁ hδ₁_pos h2δ₁ (hspec b)).2
+    exact
+      { v₀_mem := ⟨by linarith, by linarith⟩
+        isOpen_UK := isOpen_kerrPositiveRadiusDomain4
+        convex_UK := convex_kerrPositiveRadiusDomain4
+        gK_cd := fun s α β => (hvac.smooth α β).of_le (by simp)
+        gK_symm := fun z hz => (hvac.lorentzian z hz).isSymm
+        gK_det := fun z hz => ne_of_lt (hvac.lorentzian z hz).det_neg
+        gK_ric := fun z hz μ ν => hvac.ricci_zero z hz μ ν
+        Φ₀_proj := blSlicePhi0_projH4 b M₁ a₁ v₁ vK₁ r₁
+        Φ₀_cd := fun s u hu =>
+          (((contDiffAt_blSlicePhi0_and_Vel b M₁ a₁ v₁ vK₁ r₁
+            (hspec b _ (hmem_ode u hu).1 (hmem_ode u hu).2).1).1).of_le (by simp)).contDiffWithinAt
+        Φ₀_maps := fun u hu => (hspec b _ (hmem_ode u hu).1 (hmem_ode u hu).2).2.1 sOne01
+        null_11 := fun u hu => (hgauss u hu).1
+        null_12 := fun u hu => (hgauss u hu).2.1
+        null_13 := fun u hu => (hgauss u hu).2.2
+        g22_pos := fun u hu => (hpos_all b u hu).1
+        det0_pos := fun u hu => (hpos_all b u hu).2.1
+        cr_pos := fun u hu => (hpos_all b u hu).2.2.1
+        orient_pos := fun u hu => (hpos_all b u hu).2.2.2.1
+        covAccel := fun p hp hp0 => hacc p hp hp0 }
+  · exact blSlicePhi0_halfTurn b M₁ a₁ v₁ vK₁ r₁ (hspec b)
+      (by rw [abs_lt]; constructor <;> linarith [hw.1.1, hw.1.2]) (le_of_lt hw.2)
+  · have hcurve_ne : ∀ s : UnitInterval01,
+        let γ := (blGeodSol true M₁ a₁ vK₁ r₁ (w 1 - v₁, w 2, w 3)).1
+        (γ 2 s) ^ 2 + (γ 3 s) ^ 2 ≠ 0 := by
+      intro s
+      let γ := (blGeodSol true M₁ a₁ vK₁ r₁ (w 1 - v₁, w 2, w 3)).1
+      let init := (blInitGeodState true M₁ a₁ vK₁ r₁ (w 1 - v₁, w 2, w 3)).1
+      have hnbd : ‖γ - init‖ < (1 / 8 : ℝ) := (hpos_all true w hw.1).2.2.2.2
+      have hd2 : |γ 2 s - w 2| < (1 / 8 : ℝ) := by
+        have h1 : |γ 2 s - init 2 s| ≤ ‖γ 2 - init 2‖ := by
+          simpa [Real.norm_eq_abs] using BoundedContinuousFunction.norm_coe_le_norm (γ 2 - init 2) s
+        have h2 : ‖γ 2 - init 2‖ ≤ ‖γ - init‖ := norm_le_pi_norm (γ - init) 2
+        have hi : init 2 s = w 2 := rfl
+        rw [hi] at h1; linarith
+      have hd3 : |γ 3 s - w 3| < (1 / 8 : ℝ) := by
+        have h1 : |γ 3 s - init 3 s| ≤ ‖γ 3 - init 3‖ := by
+          simpa [Real.norm_eq_abs] using BoundedContinuousFunction.norm_coe_le_norm (γ 3 - init 3) s
+        have h2 : ‖γ 3 - init 3‖ ≤ ‖γ - init‖ := norm_le_pi_norm (γ - init) 3
+        have hi : init 3 s = w 3 := rfl
+        rw [hi] at h1; linarith
+      have hmax : (1 / 3 : ℝ) < |w 2| ∨ (1 / 3 : ℝ) < |w 3| := by
+        by_contra! hle
+        have hsq2 : (w 2) ^ 2 ≤ (1 / 9 : ℝ) := by
+          rw [← sq_abs]; nlinarith [abs_nonneg (w 2), hle.1]
+        have hsq3 : (w 3) ^ 2 ≤ (1 / 9 : ℝ) := by
+          rw [← sq_abs]; nlinarith [abs_nonneg (w 3), hle.2]
+        linarith [hw.2]
+      rcases hmax with h2 | h3
+      · have hg2 : (0 : ℝ) < |γ 2 s| := by
+          have htri : |w 2| - |γ 2 s| ≤ |γ 2 s - w 2| := by
+            simpa [abs_sub_comm] using abs_sub_abs_le_abs_sub (w 2) (γ 2 s)
+          linarith
+        exact ne_of_gt (by nlinarith [sq_pos_of_pos hg2, sq_nonneg (γ 3 s), sq_abs (γ 2 s)])
+      · have hg3 : (0 : ℝ) < |γ 3 s| := by
+          have htri : |w 3| - |γ 3 s| ≤ |γ 3 s - w 3| := by
+            simpa [abs_sub_comm] using abs_sub_abs_le_abs_sub (w 3) (γ 3 s)
+          linarith
+        exact ne_of_gt (by nlinarith [sq_pos_of_pos hg3, sq_nonneg (γ 2 s), sq_abs (γ 3 s)])
+    refine ⟨hcurve_ne sOne01, ?_⟩
+    exact blSlicePhi0_stereoTransition M₁ a₁ v₁ vK₁ r₁ (hspec true)
+      (by rw [abs_lt]; constructor <;> linarith [hw.1.1.1, hw.1.1.2]) hw.2 hw.1.2 hcurve_ne
+  · obtain ⟨hΦ_v1, hV_v1⟩ := blSlicePhi0_at_v1 b hM₁ hr_pos a₁ v₁ vK₁
+    exact ⟨hΦ_v1 w hw1, (hV_v1 hδ₁_pos h2δ₁ (hspec b) w hw hw1).1⟩
+
+/-- **Complete Initial-End Collar Specification (`boyerLindquistCollarEnd_spec`)**:
+For any exterior Kerr, Schwarzschild, or flat Minkowski Boyer–Lindquist sphere `(M₁, a₁, r₁)`
+(`0 ≤ M₁`, `|a₁| ≤ M₁`, `r₁ > r_+(M₁, a₁)`, explicitly including flat 4D Minkowski `M₁ = a₁ = 0`),
+given the slice data from `exists_boyerLindquistOutgoingSliceData4` on `(v₁ - δ₁, v₁ + δ₁)` and any
+collar half-width `0 < δ ≤ δ₁`, the unified cubic collar builder produces two-chart `C^{k+4}`
+diffeomorphisms `Φ₁ : Bool → Vec4 → Vec4` and double-null jets `J₁ : Bool → DoubleNullJetData4`
+satisfying:
+* `halfTurnPolar4` (`R_π`) and `stereoTransition4` North-South compatibility,
+* `MapsStartToBoyerLindquistSphere4 v₁ vK₁ r₁ Φ₁` (`Φ₁(0, v₁, X, Y) = (vK₁, r₁, X, Y)` and
+  `∂_v r = blOutgoingRdot > 0`), and
+* `MatchesMetricTwoJetAlong4 k v₁ δ` (`j ≤ 2` Fréchet derivatives in all 4 spacetime directions)
+  against `(M₁, a₁)`-Kerr for any vacuum double-null bridge jet `J_bridge` matching `J₁`'s Stage-0
+  data on `|v - v₁| < δ` and 9-field initial data at `v = v₁`. -/
+theorem boyerLindquistCollarEnd_spec {k : ℕ} (hk : 3 ≤ k)
+    {v_lo' v_hi' v₁ vK₁ r₁ δ₁ δ M₁ a₁ : ℝ}
+    (hM₁ : 0 ≤ M₁) (ha₁ : |a₁| ≤ M₁) (hr₁ : kerrOuterHorizonRadius M₁ a₁ < r₁)
+    (hδ : 0 < δ) (hδ_le : δ ≤ δ₁)
+    (hlo' : v_lo' ≤ v₁ - δ) (hhi' : v₁ + δ ≤ v_hi')
+    (hS : ∀ b : Bool,
+      OutgoingNullSliceData4 (v₁ - δ₁) (v₁ + δ₁) v₁ 0
+        kerrPositiveRadiusDomain4
+        (kerrIngoingPolarMetric4 b M₁ a₁)
+        (blSlicePhi0 b M₁ a₁ v₁ vK₁ r₁))
+    (hΦ₀_ht : ∀ (b : Bool), ∀ w ∈ cylH4 (v₁ - δ₁) (v₁ + δ₁),
+      halfTurnPolar4 (blSlicePhi0 b M₁ a₁ v₁ vK₁ r₁ w) =
+        blSlicePhi0 b M₁ a₁ v₁ vK₁ r₁ (halfTurnPolar4 w))
+    (hΦ₀_st : ∀ w ∈ annulusCylH4 (v₁ - δ₁) (v₁ + δ₁) (1 / 4 : ℝ),
+      (blSlicePhi0 true M₁ a₁ v₁ vK₁ r₁ w 2) ^ 2 +
+        (blSlicePhi0 true M₁ a₁ v₁ vK₁ r₁ w 3) ^ 2 ≠ 0 ∧
+      stereoTransition4 (blSlicePhi0 true M₁ a₁ v₁ vK₁ r₁ w) =
+        blSlicePhi0 false M₁ a₁ v₁ vK₁ r₁ (stereoTransition4 w))
+    (hΦ₀_v1 : ∀ (b : Bool), ∀ w ∈ cylH4 (v₁ - δ₁) (v₁ + δ₁), w 1 = v₁ →
+      blSlicePhi0 b M₁ a₁ v₁ vK₁ r₁ w = mkVec4 vK₁ r₁ (w 2) (w 3) ∧
+      sliceTangentVec4 (blSlicePhi0 b M₁ a₁ v₁ vK₁ r₁) 1 w =
+        blOutgoingNullVec4 b M₁ a₁ r₁ (w 2) (w 3))
+    {w1_init w2_init : Bool → Vec4 → ℝ}
+    (hw1 : ∀ b : Bool,
+      ContDiffOn ℝ (((k + 11 : ℕ) : ℕ∞) : WithTop ℕ∞) (w1_init b) (cylH4 (v₁ - δ₁) (v₁ + δ₁)))
+    (hw2 : ∀ b : Bool,
+      ContDiffOn ℝ (((k + 4 : ℕ) : ℕ∞) : WithTop ℕ∞) (w2_init b) (cylH4 (v₁ - δ₁) (v₁ + δ₁)))
+    (hw1_ht : ∀ (b : Bool), ∀ w ∈ cylH4 (v₁ - δ₁) (v₁ + δ₁), w 0 = 0 → w 1 = v₁ →
+      w1_init b (halfTurnPolar4 w) = w1_init b w)
+    (hw2_ht : ∀ (b : Bool), ∀ w ∈ cylH4 (v₁ - δ₁) (v₁ + δ₁), w 0 = 0 → w 1 = v₁ →
+      w2_init b (halfTurnPolar4 w) = w2_init b w)
+    (hw1_st : ∀ w ∈ annulusCylH4 (v₁ - δ₁) (v₁ + δ₁) (1 / 4 : ℝ), w 0 = 0 → w 1 = v₁ →
+      w1_init true w = w1_init false (stereoTransition4 w))
+    (hw2_st : ∀ w ∈ annulusCylH4 (v₁ - δ₁) (v₁ + δ₁) (1 / 4 : ℝ), w 0 = 0 → w 1 = v₁ →
+      w2_init true w = w2_init false (stereoTransition4 w)) :
+    let Φ₁ := fun b => doubleNullCubicCollarPhi4 (hS b) (hw1 b) (w2_init b)
+    let J₁ := fun b => doubleNullCubicCollarJet4 (hS b) (hw1 b) (w2_init b)
+    (∀ b : Bool,
+      ContDiffOn ℝ (((k + 4 : ℕ) : ℕ∞) : WithTop ℕ∞) (Φ₁ b) (cylH4 (v₁ - δ₁) (v₁ + δ₁)) ∧
+      JetDataContDiffOn4 (k + 4) (v₁ - δ₁) (v₁ + δ₁) (J₁ b) ∧
+      JetDataProjInvOn4 (cylH4 (v₁ - δ₁) (v₁ + δ₁)) (J₁ b)) ∧
+    (∀ b : Bool,
+      (∀ w ∈ cylH4 (v₁ - δ₁) (v₁ + δ₁),
+        (J₁ b).Ω₀ (halfTurnPolar4 w) = (J₁ b).Ω₀ w ∧
+        (J₁ b).g22 (halfTurnPolar4 w) = (J₁ b).g22 w ∧
+        (J₁ b).g23 (halfTurnPolar4 w) = (J₁ b).g23 w ∧
+        (J₁ b).g33 (halfTurnPolar4 w) = (J₁ b).g33 w) ∧
+      (∀ w ∈ cylH4 (v₁ - δ₁) (v₁ + δ₁), w 0 = 0 → w 1 = v₁ →
+        -(J₁ b).b12 (halfTurnPolar4 w) = (J₁ b).b12 w ∧
+        -(J₁ b).b13 (halfTurnPolar4 w) = (J₁ b).b13 w ∧
+        (J₁ b).k22 (halfTurnPolar4 w) = (J₁ b).k22 w ∧
+        (J₁ b).k23 (halfTurnPolar4 w) = (J₁ b).k23 w ∧
+        (J₁ b).k33 (halfTurnPolar4 w) = (J₁ b).k33 w ∧
+        (J₁ b).w1 (halfTurnPolar4 w) = (J₁ b).w1 w ∧
+        (J₁ b).h22 (halfTurnPolar4 w) = (J₁ b).h22 w ∧
+        (J₁ b).h23 (halfTurnPolar4 w) = (J₁ b).h23 w ∧
+        (J₁ b).w2 (halfTurnPolar4 w) = (J₁ b).w2 w)) ∧
+    (let J' := stereoPullbackJetData4 (J₁ false);
+      (∀ w ∈ annulusCylH4 (v₁ - δ₁) (v₁ + δ₁) (1 / 4 : ℝ),
+        (J₁ true).Ω₀ w = J'.Ω₀ w ∧ (J₁ true).g22 w = J'.g22 w ∧
+        (J₁ true).g23 w = J'.g23 w ∧ (J₁ true).g33 w = J'.g33 w) ∧
+      (∀ w ∈ annulusCylH4 (v₁ - δ₁) (v₁ + δ₁) (1 / 4 : ℝ), w 0 = 0 → w 1 = v₁ →
+        (J₁ true).b12 w = J'.b12 w ∧ (J₁ true).b13 w = J'.b13 w ∧
+        (J₁ true).k22 w = J'.k22 w ∧ (J₁ true).k23 w = J'.k23 w ∧
+        (J₁ true).k33 w = J'.k33 w ∧
+        (J₁ true).w1 w = J'.w1 w ∧
+        (J₁ true).h22 w = J'.h22 w ∧ (J₁ true).h23 w = J'.h23 w ∧
+        (J₁ true).w2 w = J'.w2 w)) ∧
+    MapsStartToBoyerLindquistSphere4 v₁ vK₁ r₁ Φ₁ ∧
+    (∀ {J_bridge : Bool → DoubleNullJetData4},
+      (∀ b : Bool, JetDataContDiffOn4 3 v_lo' v_hi' (J_bridge b)) →
+      (∀ (b : Bool), ∀ w ∈ cylH4 v_lo' v_hi', 0 < (J_bridge b).Ω₀ w) →
+      (∀ (b : Bool), ∀ w ∈ cylH4 v_lo' v_hi', 0 < (J_bridge b).g22 w) →
+      (∀ (b : Bool), ∀ w ∈ cylH4 v_lo' v_hi',
+        0 < (J_bridge b).g22 w * (J_bridge b).g33 w - ((J_bridge b).g23 w) ^ 2) →
+      (∀ b : Bool, JetDataProjInvOn4 (cylH4 v_lo' v_hi') (J_bridge b)) →
+      (∀ (b : Bool), ∀ w ∈ cylH4 v_lo' v_hi', w 0 = 0 →
+        ∀ μ ν : Fin 4, ricci4 (jetDoubleNullMetric4 (J_bridge b)) w μ ν = 0) →
+      (∀ (b : Bool), ∀ w ∈ cylH4 v_lo' v_hi', w 0 = 0 →
+        pderiv4 0 (fun u => ricci4 (jetDoubleNullMetric4 (J_bridge b)) u 2 2) w = 0 ∧
+        pderiv4 0 (fun u => ricci4 (jetDoubleNullMetric4 (J_bridge b)) u 2 3) w = 0 ∧
+        pderiv4 0 (fun u => ricci4 (jetDoubleNullMetric4 (J_bridge b)) u 0 1) w = 0) →
+      (∀ (b : Bool), ∀ w ∈ cylH4 (v₁ - δ) (v₁ + δ),
+        (J_bridge b).Ω₀ w = (J₁ b).Ω₀ w ∧ (J_bridge b).g22 w = (J₁ b).g22 w ∧
+        (J_bridge b).g23 w = (J₁ b).g23 w ∧ (J_bridge b).g33 w = (J₁ b).g33 w) →
+      (∀ (b : Bool), ∀ w ∈ cylH4 (v₁ - δ) (v₁ + δ), w 0 = 0 → w 1 = v₁ →
+        (J_bridge b).b12 w = (J₁ b).b12 w ∧ (J_bridge b).b13 w = (J₁ b).b13 w ∧
+        (J_bridge b).k22 w = (J₁ b).k22 w ∧ (J_bridge b).k23 w = (J₁ b).k23 w ∧
+        (J_bridge b).k33 w = (J₁ b).k33 w ∧
+        (J_bridge b).w1 w = (J₁ b).w1 w ∧
+        (J_bridge b).h22 w = (J₁ b).h22 w ∧ (J_bridge b).h23 w = (J₁ b).h23 w ∧
+        (J_bridge b).w2 w = (J₁ b).w2 w) →
+      MatchesMetricTwoJetAlong4 k v₁ δ
+        (fun b => jetDoubleNullMetric4 (J_bridge b))
+        (fun b => kerrIngoingPolarMetric4 b M₁ a₁)
+        (fun b => jetDoubleNullDomain4 v_lo' v_hi' (J_bridge b))
+        (fun _ => kerrPositiveRadiusDomain4)
+        Φ₁) := by
+  intro Φ₁ J₁
+  let U_T_tgt : Set Vec4 := {y ∈ kerrPositiveRadiusDomain4 | (y 2) ^ 2 + (y 3) ^ 2 ≠ 0}
+  have hUT_tgt_open : IsOpen U_T_tgt :=
+    isOpen_kerrPositiveRadiusDomain4.inter
+      (isOpen_ne_fun (((coordCLM4 2).continuous.pow 2).add ((coordCLM4 3).continuous.pow 2))
+        continuous_const)
+  have hlo : v₁ - δ₁ ≤ v₁ - δ := by linarith
+  have hhi : v₁ + δ ≤ v₁ + δ₁ := by linarith
+  refine ⟨fun b => contDiffOn_doubleNullCubicCollar4 (hS b) (hw1 b) (hw2 b),
+    fun b => doubleNullCubicCollarJet4_halfTurn_compat (hS b)
+      (fun y hy => by have hy1 : 0 < y 1 := hy; show 0 < (halfTurnPolar4 y) 1; simpa [halfTurnPolar4] using hy1)
+      (fun y _ => pullback_halfTurnPolar4_kerrIngoingPolarMetric4 b M₁ a₁ y)
+      (hΦ₀_ht b)
+      (hw1 b) (hw2 b) (hw1_ht b) (hw2_ht b),
+    doubleNullCubicCollarJet4_stereoTransition_compat hS
+      hUT_tgt_open (fun _ hy => hy.2)
+      (fun y hy => by have hy1 : 0 < y 1 := hy.1; show 0 < (stereoTransition4 y) 1; simpa [stereoTransition4] using hy1)
+      (fun w hw => ⟨(hS true).Φ₀_maps hw.1, (hΦ₀_st w hw).1⟩)
+      (fun y hy => pullback_stereoTransition4_kerrIngoingPolarMetric4 M₁ a₁ hy.2)
+      (fun w hw => (hΦ₀_st w hw).2)
+      hw1 hw2 hw1_st hw2_st,
+    ?_,
+    fun hJb3 hΩb hg22b hdetb hprojb hRicb hdRicb hst0 hini =>
+      matchesMetricTwoJetAlong4_of_doubleNullCubicCollar hk hδ hlo hhi hlo' hhi' hS
+        (fun z _ hzv hz14 hz4 => by
+          have habs := abs_lt.mp hzv
+          have hz_ann : z ∈ annulusCylH4 (v₁ - δ₁) (v₁ + δ₁) (1 / 4 : ℝ) :=
+            ⟨⟨⟨by linarith, by linarith⟩, hz4⟩, hz14⟩
+          exact (hΦ₀_st z hz_ann).2.symm)
+        hw1 hw2 hJb3 hΩb hg22b hdetb hprojb hRicb hdRicb hst0 hini⟩
+  -- Verify `MapsStartToBoyerLindquistSphere4 v₁ vK₁ r₁ Φ₁`:
+  intro b X Y hXY
+  let z := mkVec4 0 v₁ X Y
+  have hδ₁_pos : 0 < δ₁ := lt_of_lt_of_le hδ hδ_le
+  have hz_cyl : z ∈ cylH4 (v₁ - δ₁) (v₁ + δ₁) :=
+    ⟨⟨by show v₁ - δ₁ < v₁; linarith, by show v₁ < v₁ + δ₁; linarith⟩, by simpa [z] using hXY⟩
+  have hz0 : z 0 = 0 := by simp [z]
+  have hz1 : z 1 = v₁ := by simp [z]
+  have hosc := doubleNullCubicCollar_osculation_at (hS b) (hw1 b) (hw2 b) hz_cyl hz0
+  obtain ⟨hΦ0_z, hV1_z⟩ := hΦ₀_v1 b z hz_cyl hz1
+  dsimp only at hosc
+  refine ⟨?_, ?_⟩
+  · show Φ₁ b z = mkVec4 vK₁ r₁ X Y
+    dsimp [Φ₁]
+    rw [hosc.1, hΦ0_z]; simp [z]
+  · show 0 < jacobianMat4 (Φ₁ b) z 1 1
+    dsimp [jacobianMat4, Φ₁]
+    rw [hosc.2.2.1 1 (by decide) 1]
+    have hV1_1 := congr_arg (fun v : Vec4 => v 1) hV1_z
+    dsimp at hV1_1
+    rw [hV1_1]
+    simpa [blOutgoingNullVec4, z] using blOutgoingRdot_pos b hM₁ ha₁ hr₁ X Y
 
 end TruthMines.SubextremalKerrHorizonGluing
