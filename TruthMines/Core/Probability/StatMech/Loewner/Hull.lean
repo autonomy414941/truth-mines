@@ -7,8 +7,8 @@ public import TruthMines.Core.Probability.StatMech.Loewner.ConformalMap
 
 Let `U` be a continuous driving function, with the Loewner maps `g_t` and the hulls `K_t`.
 
-1. `g_t z = z + 2 t / z + O(1 / |z| ^ 2)` at infinity (`loewnerMap_sub_sub_isBigO`), with an explicit
-   constant in `norm_loewnerMap_sub_sub_le`.
+1. `g_t z = z + 2 t / z + O(1 / |z| ^ 2)` at infinity (`loewnerMap_sub_sub_isBigO`), with an
+   explicit constant in `norm_loewnerMap_sub_sub_le`.
 2. `g_t` is the mapping-out function of `K_t` (`isMappingOut_loewnerMap`). It is unique by
    `IsMappingOut.eqOn`.
 3. `K_t` is bounded and relatively closed, and its complement in the upper half-plane is simply

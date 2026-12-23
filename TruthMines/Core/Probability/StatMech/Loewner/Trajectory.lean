@@ -239,7 +239,8 @@ theorem exists_isLoewnerTrajectory_apply_eq {U : ℝ → ℝ} (hU : Continuous U
       gcongr
       exact hπ a b)
     (fun a _ ↦ by
-      refine (continuous_const.div ?_ fun s ↦ norm_pos_iff.1 (hw.trans_le (hm a _))).neg.continuousOn
+      refine (continuous_const.div ?_ fun s ↦
+        norm_pos_iff.1 (hw.trans_le (hm a _))).neg.continuousOn
       fun_prop)
     (fun s _ a _ ↦ by
       simp only [f, norm_neg, norm_div, Complex.norm_ofNat]
@@ -263,7 +264,8 @@ theorem exists_isLoewnerTrajectory_apply_eq {U : ℝ → ℝ} (hU : Continuous U
     simpa [h0] using hmono ⟨le_rfl, ht⟩ hs hs.1
   have hπh (s : ℝ) (hs : s ∈ Icc 0 t) : π (h s) = h s := by
     simp [π, max_eq_left (him s hs)]
-  have hflip {s : ℝ} (hs : s ∈ Icc 0 t) : t - s ∈ Icc 0 t := ⟨by linarith [hs.2], by linarith [hs.1]⟩
+  have hflip {s : ℝ} (hs : s ∈ Icc 0 t) : t - s ∈ Icc 0 t :=
+    ⟨by linarith [hs.2], by linarith [hs.1]⟩
   refine ⟨h t, fun s ↦ h (t - s), hw.trans_le (him t ⟨ht, le_rfl⟩), ⟨by simp, fun s hs ↦ ?_,
     fun s hs ↦ ?_⟩, by simp [h0]⟩
   · intro h1

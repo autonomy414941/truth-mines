@@ -7,9 +7,9 @@ public import TruthMines.Core.Probability.StatMech.Loewner.Trajectory
 /-!
 # The conformal maps of the chordal Loewner equation
 
-Let `U` be a continuous driving function. For a point `z` of the upper half-plane, let `g_t z` be the
-value at time `t` of the trajectory which starts at `z` (`loewnerMap`). It is defined on the set
-`H_t` of points whose trajectory exists up to time `t` (`loewnerDomain`). The complement `K_t` of
+Let `U` be a continuous driving function. For a point `z` of the upper half-plane, let `g_t z` be
+the value at time `t` of the trajectory which starts at `z` (`loewnerMap`). It is defined on the
+set `H_t` of points whose trajectory exists up to time `t` (`loewnerDomain`). The complement `K_t` of
 `H_t` in the upper half-plane is the Loewner hull (`loewnerHull`).
 
 Here we prove that `H_t` is open (`isOpen_loewnerDomain`), and that `g_t` is a bijection of `H_t`
@@ -17,8 +17,8 @@ onto the upper half-plane (`bijOn_loewnerMap`) with the derivative
 `g_t' z = exp (-∫₀ᵗ 2 / (g_s z - U_s)² ds)` (`hasDerivAt_loewnerMap`).
 
 Proof. The formula for the difference of two trajectories gives the difference quotients of the
-inverse of `g_t`, and dominated convergence gives its derivative, which is not `0`. So the inverse is
-holomorphic and injective on the upper half-plane, hence open. The derivative of `g_t` follows.
+inverse of `g_t`, and dominated convergence gives its derivative, which is not `0`. So the inverse
+is holomorphic and injective on the upper half-plane, hence open. The derivative of `g_t` follows.
 
 Reference: G. F. Lawler, *Conformally Invariant Processes in the Plane*, AMS, 2005, Theorem 4.6.
 -/
@@ -139,7 +139,8 @@ private theorem hasDerivAt_inverse (hU : Continuous U) (ht : 0 ≤ t) {Z : ℂ �
     · filter_upwards [hnear] with x hx
       refine ContinuousOn.aestronglyMeasurable ?_ measurableSet_uIoc
       rw [uIoc_of_le ht]
-      exact ((hZ x (by linarith)).2.1.continuousOn_two_div (hZ w hw).2.1 hU).mono Ioc_subset_Icc_self
+      exact ((hZ x (by linarith)).2.1.continuousOn_two_div (hZ w hw).2.1 hU).mono
+        Ioc_subset_Icc_self
     · filter_upwards [hnear] with x hx
       refine Eventually.of_forall fun r hr ↦ hF hx ?_
       rw [uIoc_of_le ht] at hr

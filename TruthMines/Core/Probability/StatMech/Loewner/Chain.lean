@@ -9,13 +9,13 @@ Let `U` be a continuous driving function, with the Loewner maps `g_t`, their dom
 hulls `K_t`.
 
 1. **Markov property**: `g_{s+t} = g̃_t ∘ g_s`, where `g̃` is the chain for the driving function
-   `U (s + ·)` (`mem_loewnerDomain_add_iff`, `loewnerMap_add`), and `g_s (K_{s+t} \ K_s)` is the hull
-   of this chain at time `t` (`image_loewnerHull_diff`).
+   `U (s + ·)` (`mem_loewnerDomain_add_iff`, `loewnerMap_add`), and `g_s (K_{s+t} \ K_s)` is the
+   hull of this chain at time `t` (`image_loewnerHull_diff`).
 2. **Scaling and translation**: for `a > 0`, the driving function `a U (· / a ^ 2) + b` has the hull
    `a K_t + b` at time `a ^ 2 t` (`loewnerHull_affine`, `loewnerMap_affine`).
 3. The hulls are strictly increasing (`loewnerHull_ssubset`).
-4. `H_t` is the union of `H_s` for `s > t` (`loewnerDomain_eq_iUnion`). So `H_t` is the set of points
-   whose lifetime is greater than `t`, as in the usual definition.
+4. `H_t` is the union of `H_s` for `s > t` (`loewnerDomain_eq_iUnion`). So `H_t` is the set of
+   points whose lifetime is greater than `t`, as in the usual definition.
 5. **Local growth property**: `g_s (K_{s+t} \ K_s)` is contained in a small ball around `U_s` for
    small `t`, uniformly for `s` in a bounded interval (`exists_loewnerHull_subset_ball`).
 6. **The driving function is the Loewner transform of the hulls**: `U_s` is the only point in the
@@ -70,8 +70,8 @@ theorem mem_loewnerDomain_add_iff (hU : Continuous U) (hs : 0 ≤ s) (ht : 0 ≤
     (((h1 hx).2.loewnerMap_eq hV ht).trans hxz)
   rwa [← (bijOn_loewnerMap hU hs).injOn (h1 hx).1 hz h2]
 
-/-- **Markov property** of the Loewner chain: `g_{s+t} = g̃_t ∘ g_s`, where `g̃` is the chain for the
-driving function `U (s + ·)`. -/
+/-- **Markov property** of the Loewner chain: `g_{s+t} = g̃_t ∘ g_s`, where `g̃` is the chain for
+the driving function `U (s + ·)`. -/
 theorem loewnerMap_add (hU : Continuous U) (hs : 0 ≤ s) (ht : 0 ≤ t)
     (hz : z ∈ loewnerDomain U (s + t)) :
     loewnerMap U (s + t) z = loewnerMap (fun r ↦ U (s + r)) t (loewnerMap U s z) :=
@@ -233,7 +233,8 @@ private theorem eventually_loewnerHull_subset_ball (hU : Continuous U) (hs : 0 �
 with lifetime greater than `t`. -/
 theorem loewnerDomain_eq_iUnion (hU : Continuous U) (ht : 0 ≤ t) :
     loewnerDomain U t = ⋃ s > t, loewnerDomain U s := by
-  refine Subset.antisymm (fun z hz ↦ ?_) (iUnion₂_subset fun s hs ↦ loewnerDomain_anti (le_of_lt hs))
+  refine Subset.antisymm (fun z hz ↦ ?_) (iUnion₂_subset fun s hs ↦
+    loewnerDomain_anti (le_of_lt hs))
   have hw : 0 < (loewnerMap U t z).im := (bijOn_loewnerMap hU ht).mapsTo hz
   obtain ⟨r, hr, hr0⟩ :=
     ((eventually_loewnerHull_subset_ball hU ht hw).and self_mem_nhdsWithin).exists

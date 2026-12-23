@@ -252,7 +252,8 @@ theorem tendsto_mul_I_atTop :
   · filter_upwards [eventually_gt_atTop 0] with y hy
     simpa [upperHalfPlaneSet] using hy
 
-instance neBot_cobounded_inf_upperHalfPlaneSet : NeBot (cobounded ℂ ⊓ 𝓟 upperHalfPlaneSet) := tendsto_mul_I_atTop.neBot
+instance neBot_cobounded_inf_upperHalfPlaneSet : NeBot (cobounded ℂ ⊓ 𝓟 upperHalfPlaneSet) :=
+  tendsto_mul_I_atTop.neBot
 
 /-- Points of the upper half-plane near infinity are off a bounded set. -/
 theorem eventually_mem_diff {K : Set ℂ} (hK : IsBounded K) :
@@ -315,8 +316,8 @@ theorem exists_norm_sub_le (hg : IsMappingOut K g) (hK : IsBounded K)
         rw [Complex.add_im]
         linarith
       refine ⟨a + w, haw, tendsto_nhds_unique
-        (((hg.differentiableOn.differentiableAt (hKo.mem_nhds (hR haw).1)).continuousAt.tendsto).comp
-          hlim) ?_⟩
+        ((hg.differentiableOn.differentiableAt
+          (hKo.mem_nhds (hR haw).1)).continuousAt.tendsto.comp hlim) ?_⟩
       exact (hxw.comp hk.tendsto_atTop).congr fun n ↦ (hzx (k n)).symm
   refine ⟨R + 1, fun w hw ↦ ?_⟩
   obtain ⟨z, hz, rfl⟩ := hsub hw
