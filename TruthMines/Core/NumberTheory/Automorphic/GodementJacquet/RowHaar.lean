@@ -45,6 +45,10 @@ theorem rowRightEquiv_apply_mul (g h : Gv) (r : Fin n → Fv) :
     rowRightEquiv v (g * h) r = rowRightEquiv v h (rowRightEquiv v g r) := by
   simp only [rowRightEquiv_apply, Units.val_mul, Matrix.vecMul_vecMul]
 
+instance rowMeasure_sigmaFinite (n : ℕ) : SigmaFinite (rowMeasure v n) := by
+  unfold rowMeasure
+  infer_instance
+
 instance rowMeasure_isAddHaar (n : ℕ) : IsAddHaarMeasure (rowMeasure v n) := by
   unfold rowMeasure
   infer_instance
@@ -68,7 +72,7 @@ theorem rowRight_preserves_integer (g : Gv)
 def determinantInverseModule (A : Matrix (Fin n) (Fin n) Fv) : ℝ≥0∞ :=
   ENNReal.ofReal (((Place.fin v).moduleCharacter A.det)⁻¹)
 
-private theorem determinantInverseModule_mul (A B : Matrix (Fin n) (Fin n) Fv) :
+theorem determinantInverseModule_mul (A B : Matrix (Fin n) (Fin n) Fv) :
     determinantInverseModule v (A * B) =
       determinantInverseModule v A * determinantInverseModule v B := by
   unfold determinantInverseModule
