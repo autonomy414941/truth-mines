@@ -638,19 +638,8 @@ theorem isRealValued_lerayProjCLM (s : ℝ) {u : PeriodicSobolevVec d s}
 /-! ## Induced `L²(𝕋^d)^d` Leray–Helmholtz Projection -/
 
 /-- Exact isometric equivalence `H⁰(𝕋^d)^d ≃ₗᵢ[ℂ] L²(𝕋^d)^d`. -/
-def toL2VecEquiv (d : ℕ) : PeriodicSobolevVec d 0 ≃ₗᵢ[ℂ] TorusL2Vec d where
-  toFun u := WithLp.toLp 2 fun i => PeriodicSobolev.toL2Equiv d (u i)
-  invFun v := WithLp.toLp 2 fun i => (PeriodicSobolev.toL2Equiv d).symm (v i)
-  left_inv u := by ext i; simp
-  right_inv v := by ext i; simp
-  map_add' _ _ := by ext i; simp
-  map_smul' _ _ := by ext i; simp
-  norm_map' u := by
-    have hsq : ‖WithLp.toLp 2 (fun i => PeriodicSobolev.toL2Equiv d (u i))‖ ^ 2 = ‖u‖ ^ 2 := by
-      rw [PiLp.norm_sq_eq_of_L2, PiLp.norm_sq_eq_of_L2]
-      simp only [LinearIsometryEquiv.norm_map]
-    change ‖WithLp.toLp 2 (fun i => PeriodicSobolev.toL2Equiv d (u i))‖ = ‖u‖
-    exact (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp hsq
+def toL2VecEquiv (d : ℕ) : PeriodicSobolevVec d 0 ≃ₗᵢ[ℂ] TorusL2Vec d :=
+  LinearIsometryEquiv.piLpCongrRight 2 (fun _ : Fin d => PeriodicSobolev.toL2Equiv d)
 
 /-- The Leray–Helmholtz orthogonal projection directly on `L²(UnitAddTorus (Fin d))^d`. -/
 def lerayProjL2CLM (d : ℕ) : TorusL2Vec d →L[ℂ] TorusL2Vec d :=

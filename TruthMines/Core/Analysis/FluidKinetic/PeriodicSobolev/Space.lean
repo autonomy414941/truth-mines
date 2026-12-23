@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Analysis.Fourier.AddCircleMulti
 public import Mathlib.Analysis.InnerProductSpace.l2Space
+public import Mathlib.Analysis.Normed.Lp.lpHolder
 public import TruthMines.Core.Analysis.FluidKinetic.PeriodicSobolev.Weights
 
 import Mathlib.Tactic.Linarith
@@ -267,39 +268,16 @@ theorem inner_eq_tsum (f g : PeriodicSobolev d s) :
 def multiplierCLM (s t : ℝ) (m : (Fin d → ℤ) → ℂ) {C : ℝ} (hC : 0 ≤ C)
     (hm : ∀ k, ‖m k‖ * sobolevWeight (t - s) k ≤ C) :
     PeriodicSobolev d s →L[ℂ] PeriodicSobolev d t :=
-  let mkFreq (f : PeriodicSobolev d s) : FreqL2 d :=
-    ⟨fun k => m k * (sobolevWeight (t - s) k : ℂ) * f.toWeighted k,
-      (memℓp_gen_iff (by norm_num : (0 : ℝ) < (2 : ℝ≥0∞).toReal)).mpr (by
-        have hf_sum : Summable (fun k : Fin d → ℤ => ‖f.toWeighted k‖ ^ 2) := by
-          have := lp.hasSum_norm (p := 2) (by norm_num : (0 : ℝ) < (2 : ℝ≥0∞).toReal) f.toWeighted
-          simpa only [ENNReal.toReal_ofNat, Real.rpow_two] using this.summable
-        refine Summable.of_nonneg_of_le (fun _ => by positivity) (fun k => ?_)
-          (hf_sum.mul_left (C ^ 2))
-        rw [ENNReal.toReal_ofNat, Real.rpow_two, ← mul_pow]
-        refine pow_le_pow_left₀ (norm_nonneg _) ?_ 2
-        simp only [norm_mul, Complex.norm_real,
-          Real.norm_of_nonneg (sobolevWeight_nonneg (t - s) k)]
-        exact mul_le_mul_of_nonneg_right (hm k) (norm_nonneg _))⟩
-  LinearMap.mkContinuous
-    { toFun := fun f => ⟨mkFreq f⟩
-      map_add' := fun f g => by ext k; simp [mkFreq, mul_add]; rfl
-      map_smul' := fun c f => by ext k; simp [mkFreq]; ring }
-    C
-    (fun f => by
-      change ‖mkFreq f‖ ≤ C * ‖f.toWeighted‖
-      have hl := lp.hasSum_norm (p := 2) (by norm_num : (0 : ℝ) < (2 : ℝ≥0∞).toReal) (mkFreq f)
-      have hr := (lp.hasSum_norm (p := 2) (by norm_num : (0 : ℝ) < (2 : ℝ≥0∞).toReal)
-        f.toWeighted).mul_left (C ^ 2)
-      have hsq : ‖mkFreq f‖ ^ 2 ≤ (C * ‖f.toWeighted‖) ^ 2 := by
-        rw [mul_pow]
-        have hle := hasSum_le (fun k => by
-          simp only [mkFreq, ENNReal.toReal_ofNat, Real.rpow_two, ← mul_pow]
-          refine pow_le_pow_left₀ (norm_nonneg _) ?_ 2
-          simp only [norm_mul, Complex.norm_real,
-            Real.norm_of_nonneg (sobolevWeight_nonneg (t - s) k)]
-          exact mul_le_mul_of_nonneg_right (hm k) (norm_nonneg _)) hl hr
-        simpa only [ENNReal.toReal_ofNat, Real.rpow_two] using hle
-      nlinarith [norm_nonneg (mkFreq f), mul_nonneg hC (norm_nonneg f.toWeighted)])
+  let diag : FreqL2 d →L[ℂ] FreqL2 d :=
+    lp.mapCLM 2
+      (fun k => (m k * (sobolevWeight (t - s) k : ℂ)) • ContinuousLinearMap.id ℂ ℂ)
+      hC
+      (fun k => ContinuousLinearMap.opNorm_le_bound _ hC fun z => by
+        simp only [smul_apply, ContinuousLinearMap.id_apply, smul_eq_mul, norm_mul,
+          Complex.norm_real, Real.norm_of_nonneg (sobolevWeight_nonneg (t - s) k)]
+        exact mul_le_mul_of_nonneg_right (hm k) (norm_nonneg z))
+  (toWeightedEquiv d t).symm.toContinuousLinearEquiv.toContinuousLinearMap.comp
+    (diag.comp (toWeightedEquiv d s).toContinuousLinearEquiv.toContinuousLinearMap)
 
 @[simp]
 theorem coeff_multiplierCLM (s t : ℝ) (m : (Fin d → ℤ) → ℂ) {C : ℝ} (hC : 0 ≤ C)
@@ -310,9 +288,9 @@ theorem coeff_multiplierCLM (s t : ℝ) (m : (Fin d → ℤ) → ℂ) {C : ℝ} 
     rw [← sobolevWeight_add]
     congr 1
     ring
-  change (sobolevWeight (-t) k : ℂ) * (m k * (sobolevWeight (t - s) k : ℂ) * f.toWeighted k) =
+  change (sobolevWeight (-t) k : ℂ) * ((m k * (sobolevWeight (t - s) k : ℂ)) * f.toWeighted k) =
     m k * ((sobolevWeight (-s) k : ℂ) * f.toWeighted k)
-  calc (sobolevWeight (-t) k : ℂ) * (m k * (sobolevWeight (t - s) k : ℂ) * f.toWeighted k)
+  calc (sobolevWeight (-t) k : ℂ) * ((m k * (sobolevWeight (t - s) k : ℂ)) * f.toWeighted k)
       = m k * (((sobolevWeight (-t) k * sobolevWeight (t - s) k : ℝ) : ℂ) * f.toWeighted k) := by
           push_cast; ring
     _ = m k * ((sobolevWeight (-s) k : ℂ) * f.toWeighted k) := by rw [hw]
@@ -321,22 +299,17 @@ theorem opNorm_multiplierCLM_le (s t : ℝ) (m : (Fin d → ℤ) → ℂ) {C : �
     (hm : ∀ k, ‖m k‖ * sobolevWeight (t - s) k ≤ C) :
     ‖multiplierCLM s t m hC hm‖ ≤ C :=
   ContinuousLinearMap.opNorm_le_bound _ hC fun f => by
-    have hl := lp.hasSum_norm (p := 2) (by norm_num : (0 : ℝ) < (2 : ℝ≥0∞).toReal)
-      (multiplierCLM s t m hC hm f).toWeighted
-    have hr := (lp.hasSum_norm (p := 2) (by norm_num : (0 : ℝ) < (2 : ℝ≥0∞).toReal)
-      f.toWeighted).mul_left (C ^ 2)
-    have hsq : ‖multiplierCLM s t m hC hm f‖ ^ 2 ≤ (C * ‖f‖) ^ 2 := by
-      rw [norm_def, norm_def, mul_pow]
-      have hle := hasSum_le (fun k => by
-        change ‖m k * (sobolevWeight (t - s) k : ℂ) * f.toWeighted k‖ ^ ((2 : ℝ≥0∞).toReal) ≤
-          C ^ 2 * ‖f.toWeighted k‖ ^ ((2 : ℝ≥0∞).toReal)
-        rw [ENNReal.toReal_ofNat, Real.rpow_two, Real.rpow_two, ← mul_pow]
-        refine pow_le_pow_left₀ (norm_nonneg _) ?_ 2
-        simp only [norm_mul, Complex.norm_real,
-          Real.norm_of_nonneg (sobolevWeight_nonneg (t - s) k)]
-        exact mul_le_mul_of_nonneg_right (hm k) (norm_nonneg _)) hl hr
-      simpa only [ENNReal.toReal_ofNat, Real.rpow_two] using hle
-    nlinarith [norm_nonneg (multiplierCLM s t m hC hm f), mul_nonneg hC (norm_nonneg f)]
+    have hdiag := lp.norm_mapCLM_le (𝕜 := ℂ) 2
+      (fun k : Fin d → ℤ => (m k * (sobolevWeight (t - s) k : ℂ)) • ContinuousLinearMap.id ℂ ℂ)
+      hC
+      (fun k => ContinuousLinearMap.opNorm_le_bound _ hC fun z => by
+        simp only [smul_apply, ContinuousLinearMap.id_apply, smul_eq_mul, norm_mul,
+          Complex.norm_real, Real.norm_of_nonneg (sobolevWeight_nonneg (t - s) k)]
+        exact mul_le_mul_of_nonneg_right (hm k) (norm_nonneg z))
+    simpa only [multiplierCLM, ContinuousLinearMap.comp_apply,
+      LinearIsometryEquiv.coe_toContinuousLinearEquiv, ContinuousLinearEquiv.coe_coe,
+      LinearIsometryEquiv.norm_map] using
+      (ContinuousLinearMap.le_of_opNorm_le _ hdiag (toWeightedEquiv d s f))
 
 /-! ## Continuous Inclusions `H^s(𝕋^d) ↪ H^t(𝕋^d)` -/
 
