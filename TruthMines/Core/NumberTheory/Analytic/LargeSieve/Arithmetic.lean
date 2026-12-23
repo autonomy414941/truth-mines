@@ -10,7 +10,9 @@ public import TruthMines.Core.NumberTheory.Analytic.LargeSieve.Farey
 Let `S` be a set of integers in an interval of length `N` that avoids a set `Ω p` of `ω(p)` residue
 classes modulo every prime `p ≤ Q`. Then
 `|S| * ∑_{q ≤ Q, q squarefree} ∏_{p ∣ q} ω(p) / (p - ω(p)) ≤ N - 1 + Q²`
-(`arithmetic_large_sieve`). There is no restriction on the size of `ω(p)`.
+(`arithmetic_large_sieve`). There is no restriction on the size of `ω(p)`. If `ω(p) = p` for some
+`p ≤ Q`, then `S` is empty and the bound is trivial; the factor `ω(p) / (p - ω(p))` is then `0`, by
+Lean's convention for division by zero.
 
 The proof bounds the exponential sum of `S` at the reduced fractions `b / q` from below
 (`prod_mul_norm_sum_sq_le_sum_coprime`): Parseval and Cauchy–Schwarz for prime `q`, and the

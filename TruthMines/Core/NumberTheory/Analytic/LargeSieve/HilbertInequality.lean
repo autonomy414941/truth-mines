@@ -14,9 +14,10 @@ and for real numbers `y r` that are `δ`-separated on the line,
 `|∑_{r ≠ s} u r * conj (u s) / (y r - y s)| ≤ π δ⁻¹ ∑ |u r|²` (`norm_sum_div_sub_le`).
 
 The two inequalities share one proof. A real antisymmetric kernel `h` with a companion kernel `c`
-satisfying `h r s * h r t = h s t * (c r s - c r t)` has all its eigenvalues bounded by the column
-sums of `h² + 2 |h c|` (`norm_sum_kernel_le`). The pairs `(1 / sin, cos / sin)` and `(1 / x, 1 / x)`
-satisfy this identity, and both column sums are bounded with `∑ 1 / k² = π² / 6`.
+satisfying `h r s * h r t = h s t * (c r s - c r t)` has the squares of its eigenvalue magnitudes
+bounded by the largest column sum of `h² + 2 |h c|` (`norm_sum_kernel_le`). The pairs
+`(1 / sin, cos / sin)` and `(1 / x, 1 / x)` satisfy this identity, and both column sums are bounded
+with `∑ 1 / k² = π² / 6`.
 
 In Lean `1 / sin 0 = 0` and `1 / 0 = 0`, so the diagonal terms of the double sums vanish.
 

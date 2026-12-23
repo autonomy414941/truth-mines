@@ -9,6 +9,8 @@ public import TruthMines.Core.NumberTheory.Analytic.LargeSieve.Additive
 The reduced fractions `b / q` with `q ≤ Q` are pairwise at distance at least `Q⁻²` modulo one, so
 the additive large sieve gives
 `∑_{q ≤ Q} ∑_{b mod q, (b, q) = 1} |∑_{M < n ≤ M + N} a n e(b n / q)|² ≤ (N - 1 + Q²) ∑ |a n|²`.
+The spacing `Q⁻²` is the usual simple choice and is not the best possible for `Q ≥ 2`, so the term
+`Q²` is not claimed to be optimal.
 
 ## References
 
