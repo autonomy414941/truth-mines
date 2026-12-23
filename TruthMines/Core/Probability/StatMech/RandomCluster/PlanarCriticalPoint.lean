@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Core.Probability.StatMech.RandomCluster.PlanarDuality
 public import TruthMines.Core.Probability.StatMech.RandomCluster.Sharpness
+public import TruthMines.Core.Probability.StatMech.RandomCluster.SubcriticalUniqueness
 public import TruthMines.Core.Probability.StatMech.RandomCluster.Uniqueness
 
 /-!
@@ -15,7 +16,8 @@ For `q ≥ 1` the critical probability of the random-cluster model on `ℤ²` is
 This is the theorem of Beffara and Duminil-Copin. For `q = 1` it is the Harris–Kesten theorem. Below
 `p_c(q)` the connection probabilities decay exponentially
 (`integerLattice_two_randomCluster_phaseTransition`), and at `p_c(q)` there is no infinite cluster
-for the free measure (`randomClusterTheta_free_two_eq_zero`).
+for the free measure (`randomClusterTheta_free_two_eq_zero`). For all `p ≠ p_c(q)` the free and the
+wired measure are equal (`integerLattice_two_infiniteRandomCluster_free_eq_wired`).
 
 Proof. Let `s = √q / (1 + √q)`. Planar duality exchanges the free and the wired measure with the
 parameter `s`. So the probabilities that the rectangle `[0, n + 1] × [0, n]` is crossed add up to
@@ -29,6 +31,9 @@ for the free measure and at least `1 / 2` for the wired measure.
   by the sharpness theorem of Duminil-Copin, Raoufi and Tassion. So the crossing probabilities for
   the wired measure tend to `0`, and this contradicts the lower bound `1 / 2`.
 
+Below `p_c(q)` the free and the wired measure are equal because there is no infinite cluster. By
+duality they are then equal above `p_c(q)`.
+
 The original proof of the second part uses crossing estimates of Russo–Seymour–Welsh type at the
 self-dual point and sharp-threshold theorems instead. For the first part, the usual argument of
 Zhang considers infinite clusters of the configuration and of its dual at the same time.
@@ -37,7 +42,7 @@ References: V. Beffara and H. Duminil-Copin, *The self-dual point of the two-dim
 random-cluster model is critical for `q ≥ 1`*, Probab. Theory Related Fields 153 (2012) 511–542
 ([arXiv:1006.5073](https://arxiv.org/abs/1006.5073)); H. Duminil-Copin, A. Raoufi and V. Tassion,
 Ann. of Math. 189 (2019) 75–99; G. Grimmett, *The Random-Cluster Model*, Springer, 2006,
-Theorem 6.17, for the lower bound.
+Theorem 6.17, for the lower bound and the uniqueness of the measure.
 -/
 
 @[expose] public section
@@ -126,5 +131,50 @@ theorem integerLattice_two_randomCluster_phaseTransition (hq : 1 ≤ q)
       1 - Real.exp (-((p - √q / (1 + √q)) / 2)) ≤ randomClusterTheta 𝔾 ξ 0 p q) := by
   simpa only [integerLattice_two_randomClusterCriticalProbability hq hξ] using
     integerLattice_randomCluster_sharpness hq hξ
+
+/-- **Uniqueness of the random-cluster measure on `ℤ²`** (Grimmett, Theorem 6.17 (b)). For `q ≥ 1`
+and `p ≠ √q / (1 + √q)` the free and the wired random-cluster measure are equal. -/
+theorem integerLattice_two_infiniteRandomCluster_free_eq_wired (hq : 1 ≤ q)
+    (hp : (p : ℝ) ≠ √q / (1 + √q)) :
+    infiniteRandomCluster 𝔾 p q ∅ = infiniteRandomCluster 𝔾 p q (𝔾).edgeSet := by
+  have hc := integerLattice_two_randomClusterCriticalProbability hq (.inr rfl)
+  have hlow {r : I} (hr : (r : ℝ) < √q / (1 + √q)) :
+      infiniteRandomCluster 𝔾 r q ∅ = infiniteRandomCluster 𝔾 r q (𝔾).edgeSet :=
+    infiniteRandomCluster_free_eq_wired_of_lt integerLattice_transitive hq 0 (hr.trans_eq hc.symm)
+  rcases hp.lt_or_gt with hp | hp
+  · exact hlow hp
+  have hprob := (isInfiniteVolumeLimit (G := 𝔾) hq p (.inr rfl)).isProbabilityMeasure
+  refine infiniteRandomCluster_free_eq_wired_of_forall_mem hq fun e he ↦ ?_
+  rcases p.2.2.eq_or_lt with h₁ | h₁
+  · obtain rfl : p = 1 := Subtype.ext h₁
+    rw [infiniteRandomCluster_mem_one hq he]
+    exact measureReal_le_one
+  -- The dual parameter is smaller than the self-dual point.
+  have hq₀ : 0 < q := one_pos.trans_le hq
+  have h₂ : 0 < 1 - (p : ℝ) := sub_pos.2 h₁
+  have hd : 0 < p + q * (1 - p) := add_pos_of_nonneg_of_pos p.2.1 (mul_pos hq₀ h₂)
+  let p' : I := ⟨q * (1 - p) / (p + q * (1 - p)), by positivity,
+    (div_le_one hd).2 (by linarith [p.2.1])⟩
+  have hp' : (p' : ℝ) = q * (1 - p) / (p + q * (1 - p)) := rfl
+  have hpp : (p : ℝ) * p' = q * (1 - p) * (1 - p') := by
+    rw [hp']; field_simp; ring
+  have hs : 0 < 1 + √q := by positivity
+  have hsq := Real.mul_self_sqrt hq₀.le
+  have hlt : (p' : ℝ) < √q / (1 + √q) := by
+    rw [div_lt_iff₀ hs] at hp
+    rw [hp', div_lt_div_iff₀ hd hs]
+    have h₃ := mul_pos (Real.sqrt_pos.2 hq₀) (sub_pos.2 hp)
+    linear_combination h₃ + ((p : ℝ) - 1) * hsq
+  have hp'₁ : (p' : ℝ) < 1 := hlt.trans ((div_lt_one hs).2 (by linarith))
+  obtain ⟨k, rfl⟩ : e ∈ Set.range planarEdge := range_planarEdge ▸ he
+  have hm (k) : MeasurableSet {ω : Set (Sym2 (Fin 2 → ℤ)) | planarEdge k ∈ ω} :=
+    measurableSet_of_dependsOn (dependsOn_mem _)
+  -- Take the dual twice.
+  have k₁ := infiniteRandomCluster_dualConfig hq hp'₁ (by linear_combination hpp) (hm k)
+  have k₂ := infiniteRandomCluster_dualConfig hq h₁ hpp (measurable_dualConfig (hm k))
+  rw [← k₁, hlow hlt]
+  refine le_of_eq (k₂.symm.trans (congrArg _ ?_))
+  ext ω
+  simp [planarEdge_mem_dualConfig, dualIndex_involutive k]
 
 end TruthMines.Core.Probability.StatMech

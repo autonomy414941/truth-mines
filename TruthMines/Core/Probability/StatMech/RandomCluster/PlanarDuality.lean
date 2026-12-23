@@ -20,8 +20,8 @@ rectangle and its dual add up to `1` (`infiniteRandomCluster_crossing_add_dual`)
 The weights contain the number of clusters. Usually it is compared with that of the dual
 configuration by Euler's formula. Here a local form is used (`joinsClusters_iff_dual`): a closed
 edge joins two clusters of a finite configuration exactly if the dual edge, after it is closed, does
-not join two dual clusters. So the two weights change by the same factor if the edge is opened, and no
-faces are counted. No planar topology is used:
+not join two dual clusters. So the two weights change by the same factor if the edge is opened, and
+no faces are counted. No planar topology is used:
 
 * if both pairs of endpoints were connected, then counting the signed crossings of the dual path
   with the rows of `ℤ²` would give a function which is constant on the clusters and has different

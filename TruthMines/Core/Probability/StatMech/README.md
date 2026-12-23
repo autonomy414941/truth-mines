@@ -111,6 +111,9 @@ only on `E`, because the edges off `E` are given by the boundary condition.
 - [`RandomCluster/ParameterUniqueness.lean`](RandomCluster/ParameterUniqueness.lean): **equality of
   the free and the wired measure** for all but countably many `p` on amenable, vertex-transitive
   graphs and on `ℤ^d`.
+- [`RandomCluster/SubcriticalUniqueness.lean`](RandomCluster/SubcriticalUniqueness.lean): the free
+  and the wired measure are equal if the wired measure has no infinite cluster, in particular for
+  `p < p_c(q)` on vertex-transitive graphs.
 - [`RandomCluster/Derivative.lean`](RandomCluster/Derivative.lean): the derivative in `p` of the
   probability of an event, as a sum of covariances over the edges, and the inequality of
   `DecisionTree.lean` for random-cluster measures.
@@ -127,7 +130,8 @@ only on `E`, because the edges off `E` are given by the boundary condition.
 - [`RandomCluster/PlanarDuality.lean`](RandomCluster/PlanarDuality.lean): **planar duality** on `ℤ²`
   between the free and the wired measure, in finite and in infinite volume.
 - [`RandomCluster/PlanarCriticalPoint.lean`](RandomCluster/PlanarCriticalPoint.lean): **the critical
-  point `√q / (1 + √q)` on `ℤ²`** for `q ≥ 1`.
+  point `√q / (1 + √q)` on `ℤ²`** for `q ≥ 1`, and the equality of the free and the wired measure
+  for all other `p`.
 - [`Potts/FortuinKasteleyn.lean`](Potts/FortuinKasteleyn.lean): Potts measures in finite volume, and
   the law of a spin for a constant boundary condition as a connection probability in the
   random-cluster model.
@@ -365,12 +369,20 @@ Let `q ≥ 1`.
    the probability of a connection to distance `n` decays exponentially, and above it the
    percolation probability is at least `1 - exp (-(p - p_c(q)) / 2)`
    (`integerLattice_two_randomCluster_phaseTransition`).
+5. For every `p ≠ √q / (1 + √q)` the free and the wired measure on `ℤ²` are equal
+   (`integerLattice_two_infiniteRandomCluster_free_eq_wired`). So this is the only limit of
+   random-cluster measures on finite sets of edges, whatever configurations are used as boundary
+   conditions (`eq_infiniteRandomCluster_of_tendsto`).
 
 At the self-dual point, the crossing probabilities of `[0, n + 1] × [0, n]` are at most `1 / 2` for
 the free measure and at least `1 / 2` for the wired measure. If the free measure had an infinite
 cluster there, item 2 and the square-root trick would give crossing probabilities close to `1`. If
 the critical probability were larger than the self-dual point, the crossing probabilities for the
-wired measure would tend to `0` by the sharpness theorem. Whether the wired measure has an infinite
+wired measure would tend to `0` by the sharpness theorem.
+
+Item 5 holds below `p_c(q)` because the free and the wired measure are equal on every countable,
+locally finite graph on which the wired measure has no infinite cluster
+(`infiniteRandomCluster_free_eq_wired_of_theta`). Duality extends it to `p > p_c(q)`. Whether the wired measure has an infinite
 cluster at `p_c(q)` depends on `q` and is not treated here.
 
 ## The Potts model
