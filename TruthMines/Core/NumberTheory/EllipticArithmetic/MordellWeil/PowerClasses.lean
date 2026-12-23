@@ -29,9 +29,11 @@ noncomputable section
 open NumberField IsDedekindDomain FractionalIdeal
 open scoped nonZeroDivisors
 
-namespace TruthMines.Core
+namespace TruthMines.Core.NumberTheory.EllipticArithmetic
 
 variable {K : Type*} [Field K] [NumberField K]
+
+/-! ## Orders at finite places -/
 
 lemma count_spanSingleton_eq_ordPlace (v : HeightOneSpectrum (𝓞 K)) (x : K) :
     count K v (spanSingleton (𝓞 K)⁰ x) = ordPlace (FinitePlace.mk v) x := by
@@ -101,11 +103,7 @@ lemma exists_unit_of_forall_ordPlace_eq_zero {x : K} (hx : x ≠ 0)
   refine ⟨z, ?_⟩
   rw [← hz, Units.smul_def, Algebra.smul_def, mul_one]
 
-end TruthMines.Core
-
-namespace TruthMines.Core.NumberTheory.EllipticArithmetic
-
-variable {K : Type*} [Field K] [NumberField K]
+/-! ## The group `K(S, n)` -/
 
 /-- The fractional ideal `∏_v v^{⌊ord_v(x) / n⌋}`. -/
 def floorDivIdeal (n : ℕ) (x : K) : FractionalIdeal (𝓞 K)⁰ K :=
