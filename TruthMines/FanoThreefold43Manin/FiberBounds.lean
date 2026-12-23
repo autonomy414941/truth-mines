@@ -736,7 +736,7 @@ def yFiberFolded (x z : ℤ × ℤ) (B_nat : ℕ) : Finset (ℤ × ℤ) :=
   (intBox2 B_nat).filter fun y =>
     IsCanon2 y ∧ MaxNorm2 x ≤ MaxNorm2 y ∧ F1Int x y ≠ 0 ∧ chartHeightNat x y z ≤ B_nat
 
-private lemma sum_pow_four_le_of_le {K : ℕ} {A : ℝ} (hA : 0 ≤ A) :
+lemma sum_pow_four_le_of_le {K : ℕ} {A : ℝ} (hA : 0 ≤ A) :
     (∑ j ∈ (Finset.range (K + 1)).filter (fun j => (4 : ℝ) ^ j ≤ A), (4 : ℝ) ^ j) ≤
       (4 / 3 : ℝ) * A := by
   set F := (Finset.range (K + 1)).filter (fun j => (4 : ℝ) ^ j ≤ A)
@@ -764,7 +764,7 @@ private lemma sum_pow_four_le_of_le {K : ℕ} {A : ℝ} (hA : 0 ≤ A) :
   · rw [Finset.not_nonempty_iff_eq_empty.mp hne, Finset.sum_empty]
     positivity
 
-private lemma sum_inv_pow_four_le_of_gt {K : ℕ} {A : ℝ} (hA : 0 < A) :
+lemma sum_inv_pow_four_le_of_gt {K : ℕ} {A : ℝ} (hA : 0 < A) :
     (∑ j ∈ (Finset.range (K + 1)).filter (fun j => A < (4 : ℝ) ^ j), ((4 : ℝ) ^ j)⁻¹) ≤
       (4 / 3 : ℝ) / A := by
   set F := (Finset.range (K + 1)).filter (fun j => A < (4 : ℝ) ^ j)
@@ -804,7 +804,7 @@ private lemma sum_inv_pow_four_le_of_gt {K : ℕ} {A : ℝ} (hA : 0 < A) :
   · rw [Finset.not_nonempty_iff_eq_empty.mp hne, Finset.sum_empty]
     positivity
 
-private lemma card_pow_four_band_le {K : ℕ} {A₁ A₂ : ℝ} (hA₁ : 0 < A₁) :
+lemma card_pow_four_band_le {K : ℕ} {A₁ A₂ : ℝ} (hA₁ : 0 < A₁) :
     (((Finset.range (K + 1)).filter (fun j => A₁ < (4 : ℝ) ^ j ∧ (4 : ℝ) ^ j ≤ A₂)).card : ℝ) ≤
       1 + Real.log (max (A₂ / A₁) 1) := by
   set F := (Finset.range (K + 1)).filter (fun j => A₁ < (4 : ℝ) ^ j ∧ (4 : ℝ) ^ j ≤ A₂)
@@ -1280,6 +1280,363 @@ theorem card_y_fiber_folded_div_le {x z : ℤ × ℤ} {B_nat e : ℕ}
           (1 + Real.log (max ((4 * (X : ℝ) ^ 2 * (Z : ℝ)) / (S : ℝ)) 1)) := by
         have hbase_nn : 0 ≤ (B_nat : ℝ) / ((X : ℝ) ^ 2 * (Z : ℝ) ^ 2) := by positivity
         nlinarith
+
+private lemma card_yFiberFoldedDiv_dyadic_core_le {x z : ℤ × ℤ} {B_nat e Y₀_nat Q_cap : ℕ}
+    (hx : IsCanon2 x) (hz : IsCanon2 z) (hsx : sQuad z x ≠ 0)
+    (he_dvd : e ∣ (sQuad z x).natAbs) (hY₀ : 1 ≤ Y₀_nat)
+    {Sh : Finset (ℤ × ℤ)}
+    (hSh_sub : ∀ y ∈ Sh,
+      y ∈ yFiberFoldedDiv x z B_nat e ∧ Y₀_nat ≤ MaxNorm2 y ∧ MaxNorm2 y < 2 * Y₀_nat ∧
+        (F1Int x y).natAbs ≤ Q_cap * e) :
+    let X := MaxNorm2 x
+    let Z := MaxNorm2 z
+    let a' := (sQuad z x).natAbs / e
+    let Q_max : ℕ := min Q_cap (min ((4 * X * Y₀_nat) / e) (B_nat / (X * Z ^ 2 * Y₀_nat)))
+    (Sh.card : ℝ) ≤
+      (2 * (Q_max : ℝ)) *
+        min ((6 * (Y₀_nat : ℝ)) / (X : ℝ))
+          ((4 * (B_nat : ℝ)) / ((a' : ℝ) * (X : ℝ) * (Y₀_nat : ℝ) * (Z : ℝ))) := by
+  intro X Z a' Q_max
+  set S := (sQuad z x).natAbs
+  have hX_pos : 1 ≤ X := hx.maxNorm2_pos
+  have hZ_pos : 1 ≤ Z := hz.maxNorm2_pos
+  have hS_pos : 1 ≤ S := Int.natAbs_pos.mpr hsx
+  have he_pos : 1 ≤ e := Nat.pos_of_dvd_of_pos he_dvd hS_pos
+  have ha'_eq : e * a' = S := Nat.mul_div_cancel' he_dvd
+  have ha'_pos : 1 ≤ a' := Nat.div_pos (Nat.le_of_dvd hS_pos he_dvd) he_pos
+  have hXr : (0 : ℝ) < (X : ℝ) := by exact_mod_cast hX_pos
+  have hZr : (0 : ℝ) < (Z : ℝ) := by exact_mod_cast hZ_pos
+  have ha'r : (0 : ℝ) < (a' : ℝ) := by exact_mod_cast ha'_pos
+  have hY₀_r : (0 : ℝ) < (Y₀_nat : ℝ) := by exact_mod_cast hY₀
+  let v := bezoutPartner x
+  have hv_det : F1Int x v = 1 := F1Int_bezoutPartner hx.1
+  by_cases hne : Sh.Nonempty
+  · obtain ⟨y₀, hy₀_sh⟩ := hne
+    obtain ⟨hy₀_fib, hy₀_lo, hy₀_hi, _⟩ := hSh_sub y₀ hy₀_sh
+    obtain ⟨_, hy₀_can, hX_le_y₀, hy₀_F1, hy₀_gcd, hy₀_H⟩ := Finset.mem_filter.mp hy₀_fib
+    have hX_le_2Y₀ : X ≤ 2 * Y₀_nat := by omega
+    have ha'_XY₀Z_le : a' * X * Y₀_nat * Z ≤ 2 * B_nat := by
+      have hbez_y₀ := sQuad_div_gcd_mul_sq_maxNorm2_right_le (z := z) hx.1 hy₀_can.1 hy₀_F1
+      rw [hy₀_gcd] at hbez_y₀
+      change a' * (MaxNorm2 y₀) ^ 2 * Z ≤ 2 * chartHeightNat x y₀ z at hbez_y₀
+      calc a' * X * Y₀_nat * Z = a' * (X * Y₀_nat) * Z := by ring
+        _ ≤ a' * (MaxNorm2 y₀ * MaxNorm2 y₀) * Z :=
+            Nat.mul_le_mul_right Z (Nat.mul_le_mul_left a' (Nat.mul_le_mul hX_le_y₀ hy₀_lo))
+        _ = a' * (MaxNorm2 y₀) ^ 2 * Z := by ring
+        _ ≤ 2 * chartHeightNat x y₀ z := hbez_y₀
+        _ ≤ 2 * B_nat := Nat.mul_le_mul_left 2 hy₀_H
+    let Q_set : Finset ℤ := (Finset.Icc (-(Q_max : ℤ)) (Q_max : ℤ)).erase 0
+    have hQ_card : Q_set.card = 2 * Q_max := by
+      have h0 : (0 : ℤ) ∈ Finset.Icc (-(Q_max : ℤ)) (Q_max : ℤ) :=
+        Finset.mem_Icc.mpr ⟨neg_nonpos.mpr (Int.natCast_nonneg Q_max), Int.natCast_nonneg Q_max⟩
+      dsimp [Q_set]; rw [Finset.card_erase_of_mem h0, Int.card_Icc]
+      generalize Q_max = qm; omega
+    have hq'_mem : ∀ y ∈ Sh, F1Int x y / (e : ℤ) ∈ Q_set := by
+      intro y hy
+      obtain ⟨hy_fib, hy_lo, hy_hi, hy_cap⟩ := hSh_sub y hy
+      obtain ⟨_, _, _, hy_F1, hy_gcd, hy_H⟩ := Finset.mem_filter.mp hy_fib
+      have hdvd_q : (e : ℤ) ∣ F1Int x y := by
+        rw [← hy_gcd]; exact Int.gcd_dvd_left _ _
+      set q' := F1Int x y / (e : ℤ)
+      have hq_eq : F1Int x y = (e : ℤ) * q' := (Int.mul_ediv_cancel' hdvd_q).symm
+      have hq'_ne : q' ≠ 0 := fun h0 => hy_F1 (by rw [hq_eq, h0, mul_zero])
+      have hq_abs : e * q'.natAbs = (F1Int x y).natAbs := by
+        rw [hq_eq, Int.natAbs_mul, Int.natAbs_natCast]
+      have hq'_0 : q'.natAbs ≤ Q_cap := by
+        have : e * q'.natAbs ≤ e * Q_cap := by rw [hq_abs, mul_comm e Q_cap]; exact hy_cap
+        exact Nat.le_of_mul_le_mul_left this he_pos
+      have hq'_1 : q'.natAbs ≤ (4 * X * Y₀_nat) / e := by
+        rw [Nat.le_div_iff_mul_le he_pos, mul_comm, hq_abs]
+        unfold F1Int
+        calc (x.1 * y.2 - x.2 * y.1).natAbs
+            = (x.1 * y.2 + -(x.2 * y.1)).natAbs := by ring_nf
+          _ ≤ (x.1 * y.2).natAbs + (-(x.2 * y.1)).natAbs := Int.natAbs_add_le _ _
+          _ = x.1.natAbs * y.2.natAbs + x.2.natAbs * y.1.natAbs := by simp [Int.natAbs_mul]
+          _ ≤ X * (2 * Y₀_nat) + X * (2 * Y₀_nat) :=
+              Nat.add_le_add
+                (Nat.mul_le_mul (le_max_left _ _) ((le_max_right _ _).trans hy_hi.le))
+                (Nat.mul_le_mul (le_max_right _ _) ((le_max_left _ _).trans hy_hi.le))
+          _ = 4 * X * Y₀_nat := by ring
+      have hq'_2 : q'.natAbs ≤ B_nat / (X * Z ^ 2 * Y₀_nat) := by
+        rw [Nat.le_div_iff_mul_le (by positivity)]
+        have hnum : e * chartHeightNat x y z =
+            X * MaxNorm2 y * Z * max ((F1Int x y).natAbs * Z) (F2Int x y z).natAbs := by
+          rw [← hy_gcd]; exact Nat.mul_div_cancel' (gcd_F1Int_F2Int_dvd_chartHeightNumer x y z)
+        have hmul_e : e * (q'.natAbs * (X * Z ^ 2 * Y₀_nat)) ≤ e * B_nat := by
+          calc e * (q'.natAbs * (X * Z ^ 2 * Y₀_nat))
+              = X * Y₀_nat * Z * ((e * q'.natAbs) * Z) := by ring
+            _ = X * Y₀_nat * Z * ((F1Int x y).natAbs * Z) := by rw [hq_abs]
+            _ ≤ X * MaxNorm2 y * Z * max ((F1Int x y).natAbs * Z) (F2Int x y z).natAbs :=
+                Nat.mul_le_mul
+                  (Nat.mul_le_mul_right Z (Nat.mul_le_mul_left X hy_lo))
+                  (le_max_left _ _)
+            _ = e * chartHeightNat x y z := hnum.symm
+            _ ≤ e * B_nat := Nat.mul_le_mul_left e hy_H
+        exact Nat.le_of_mul_le_mul_left hmul_e he_pos
+      have hq'_le : q'.natAbs ≤ Q_max := le_min hq'_0 (le_min hq'_1 hq'_2)
+      exact Finset.mem_erase.mpr ⟨hq'_ne, Finset.mem_Icc.mpr ⟨by omega, by omega⟩⟩
+    let P_max : ℕ := min ((4 * Y₀_nat) / X) ((2 * B_nat) / (a' * X * Y₀_nat * Z))
+    have hp_fiber_le : ∀ q' ∈ Q_set,
+        (Sh.filter fun y => F1Int x y / (e : ℤ) = q').card ≤ P_max + 1 := by
+      intro q' _
+      set Fq := Sh.filter fun y => F1Int x y / (e : ℤ) = q'
+      have hinj : Set.InjOn (fun y => F1Int y v) (Fq : Set (ℤ × ℤ)) := by
+        intro y₁ hy₁ y₂ hy₂ hp_eq
+        dsimp only at hp_eq
+        have hq₁ : F1Int x y₁ = (e : ℤ) * q' := by
+          have hy_fib := (hSh_sub y₁ (Finset.mem_filter.mp hy₁).1).1
+          have hdvd : (e : ℤ) ∣ F1Int x y₁ := by
+            rw [← (Finset.mem_filter.mp hy_fib).2.2.2.2.1]; exact Int.gcd_dvd_left _ _
+          rw [← (Finset.mem_filter.mp hy₁).2]
+          exact (Int.mul_ediv_cancel' hdvd).symm
+        have hq₂ : F1Int x y₂ = (e : ℤ) * q' := by
+          have hy_fib := (hSh_sub y₂ (Finset.mem_filter.mp hy₂).1).1
+          have hdvd : (e : ℤ) ∣ F1Int x y₂ := by
+            rw [← (Finset.mem_filter.mp hy_fib).2.2.2.2.1]; exact Int.gcd_dvd_left _ _
+          rw [← (Finset.mem_filter.mp hy₂).2]
+          exact (Int.mul_ediv_cancel' hdvd).symm
+        rw [sl2_decomp_eq hv_det y₁, sl2_decomp_eq hv_det y₂, hq₁, hq₂, hp_eq]
+      rw [← Finset.card_image_of_injOn hinj]
+      refine card_int_finset_of_natAbs_sub_le (Fq.image fun y => F1Int y v) P_max ?_
+      intro p₁ hp₁ p₂ hp₂
+      rcases Finset.mem_image.mp hp₁ with ⟨y₁, hy₁, rfl⟩
+      rcases Finset.mem_image.mp hp₂ with ⟨y₂, hy₂, rfl⟩
+      obtain ⟨hy₁_sh, hq₁_div⟩ := Finset.mem_filter.mp hy₁
+      obtain ⟨hy₂_sh, hq₂_div⟩ := Finset.mem_filter.mp hy₂
+      obtain ⟨hy₁_fib, hy₁_lo, hy₁_hi, _⟩ := hSh_sub y₁ hy₁_sh
+      obtain ⟨hy₂_fib, hy₂_lo, hy₂_hi, _⟩ := hSh_sub y₂ hy₂_sh
+      have hq₁ : F1Int x y₁ = (e : ℤ) * q' := by
+        have hdvd : (e : ℤ) ∣ F1Int x y₁ := by
+          rw [← (Finset.mem_filter.mp hy₁_fib).2.2.2.2.1]; exact Int.gcd_dvd_left _ _
+        rw [← hq₁_div]; exact (Int.mul_ediv_cancel' hdvd).symm
+      have hq₂ : F1Int x y₂ = (e : ℤ) * q' := by
+        have hdvd : (e : ℤ) ∣ F1Int x y₂ := by
+          rw [← (Finset.mem_filter.mp hy₂_fib).2.2.2.2.1]; exact Int.gcd_dvd_left _ _
+        rw [← hq₂_div]; exact (Int.mul_ediv_cancel' hdvd).symm
+      refine le_min ?_ ?_
+      · rw [Nat.le_div_iff_mul_le hX_pos]
+        have hd1 : (F1Int y₁ v - F1Int y₂ v).natAbs * x.1.natAbs ≤ 4 * Y₀_nat := by
+          have hid : (F1Int y₁ v - F1Int y₂ v) * x.1 = y₁.1 - y₂.1 := by
+            have e1 := congrArg Prod.fst (sl2_decomp_eq hv_det y₁)
+            have e2 := congrArg Prod.fst (sl2_decomp_eq hv_det y₂)
+            dsimp at e1 e2; rw [hq₁] at e1; rw [hq₂] at e2; linarith
+          have habs := congrArg Int.natAbs hid
+          rw [Int.natAbs_mul] at habs
+          have h1 : y₁.1.natAbs < 2 * Y₀_nat := lt_of_le_of_lt (le_max_left _ _) hy₁_hi
+          have h2 : y₂.1.natAbs < 2 * Y₀_nat := lt_of_le_of_lt (le_max_left _ _) hy₂_hi
+          omega
+        have hd2 : (F1Int y₁ v - F1Int y₂ v).natAbs * x.2.natAbs ≤ 4 * Y₀_nat := by
+          have hid : (F1Int y₁ v - F1Int y₂ v) * x.2 = y₁.2 - y₂.2 := by
+            have e1 := congrArg Prod.snd (sl2_decomp_eq hv_det y₁)
+            have e2 := congrArg Prod.snd (sl2_decomp_eq hv_det y₂)
+            dsimp at e1 e2; rw [hq₁] at e1; rw [hq₂] at e2; linarith
+          have habs := congrArg Int.natAbs hid
+          rw [Int.natAbs_mul] at habs
+          have h1 : y₁.2.natAbs < 2 * Y₀_nat := lt_of_le_of_lt (le_max_right _ _) hy₁_hi
+          have h2 : y₂.2.natAbs < 2 * Y₀_nat := lt_of_le_of_lt (le_max_right _ _) hy₂_hi
+          omega
+        change (F1Int y₁ v - F1Int y₂ v).natAbs * max x.1.natAbs x.2.natAbs ≤ 4 * Y₀_nat
+        rcases max_choice x.1.natAbs x.2.natAbs with hm | hm <;> rw [hm]
+        · exact hd1
+        · exact hd2
+      · rw [Nat.le_div_iff_mul_le (by positivity)]
+        have hF2_bound : ∀ y : ℤ × ℤ, y ∈ yFiberFoldedDiv x z B_nat e →
+            Y₀_nat ≤ MaxNorm2 y → X * Y₀_nat * Z * (F2Int x y z).natAbs ≤ e * B_nat := by
+          intro y hy_f hy_l
+          obtain ⟨_, _, _, _, hy_g, hy_h⟩ := Finset.mem_filter.mp hy_f
+          have hnum : e * chartHeightNat x y z =
+              X * MaxNorm2 y * Z * max ((F1Int x y).natAbs * Z) (F2Int x y z).natAbs := by
+            rw [← hy_g]; exact Nat.mul_div_cancel' (gcd_F1Int_F2Int_dvd_chartHeightNumer x y z)
+          calc X * Y₀_nat * Z * (F2Int x y z).natAbs
+              ≤ X * MaxNorm2 y * Z * max ((F1Int x y).natAbs * Z) (F2Int x y z).natAbs :=
+                Nat.mul_le_mul (Nat.mul_le_mul_right Z (Nat.mul_le_mul_left X hy_l))
+                  (le_max_right _ _)
+            _ = e * chartHeightNat x y z := hnum.symm
+            _ ≤ e * B_nat := Nat.mul_le_mul_left e hy_h
+        have hf1 := hF2_bound y₁ hy₁_fib hy₁_lo
+        have hf2 := hF2_bound y₂ hy₂_fib hy₂_lo
+        have hid_F2 : (F1Int y₁ v - F1Int y₂ v) * sQuad z x =
+            F2Int x y₁ z - F2Int x y₂ z := by
+          rw [F2Int_sl2_decomp hv_det y₁ z, F2Int_sl2_decomp hv_det y₂ z, hq₁, hq₂]
+          ring
+        have habs_F2 : (F1Int y₁ v - F1Int y₂ v).natAbs * S ≤
+            (F2Int x y₁ z).natAbs + (F2Int x y₂ z).natAbs := by
+          have habs := congrArg Int.natAbs hid_F2
+          rw [Int.natAbs_mul] at habs
+          have habs' : (F1Int y₁ v - F1Int y₂ v).natAbs * S =
+              (F2Int x y₁ z - F2Int x y₂ z).natAbs := habs
+          calc (F1Int y₁ v - F1Int y₂ v).natAbs * S
+              = (F2Int x y₁ z + -(F2Int x y₂ z)).natAbs := by rw [habs', sub_eq_add_neg]
+            _ ≤ (F2Int x y₁ z).natAbs + (-(F2Int x y₂ z)).natAbs := Int.natAbs_add_le _ _
+            _ = (F2Int x y₁ z).natAbs + (F2Int x y₂ z).natAbs := by simp
+        have hmul_e : e * ((F1Int y₁ v - F1Int y₂ v).natAbs * (a' * X * Y₀_nat * Z)) ≤
+            e * (2 * B_nat) := by
+          calc e * ((F1Int y₁ v - F1Int y₂ v).natAbs * (a' * X * Y₀_nat * Z))
+              = X * Y₀_nat * Z * ((F1Int y₁ v - F1Int y₂ v).natAbs * (e * a')) := by ring
+            _ = X * Y₀_nat * Z * ((F1Int y₁ v - F1Int y₂ v).natAbs * S) := by rw [ha'_eq]
+            _ ≤ X * Y₀_nat * Z * ((F2Int x y₁ z).natAbs + (F2Int x y₂ z).natAbs) :=
+                Nat.mul_le_mul_left _ habs_F2
+            _ = X * Y₀_nat * Z * (F2Int x y₁ z).natAbs +
+                  X * Y₀_nat * Z * (F2Int x y₂ z).natAbs := by ring
+            _ ≤ e * B_nat + e * B_nat := Nat.add_le_add hf1 hf2
+            _ = e * (2 * B_nat) := by ring
+        exact Nat.le_of_mul_le_mul_left hmul_e he_pos
+    have hsh_le_nat : Sh.card ≤ (2 * Q_max) * (P_max + 1) := by
+      have hsum_eq : Sh.card =
+          ∑ q' ∈ Q_set, (Sh.filter fun y => F1Int x y / (e : ℤ) = q').card := by
+        rw [← Finset.card_biUnion]
+        · congr 1; ext y
+          simp only [Finset.mem_biUnion, Finset.mem_filter]
+          exact ⟨fun hy => ⟨F1Int x y / (e : ℤ), hq'_mem y hy, hy, rfl⟩,
+            fun ⟨_, _, hy, _⟩ => hy⟩
+        · intro q₁ _ q₂ _ hne_q
+          dsimp only [Function.onFun]
+          rw [Finset.disjoint_left]; intro y hy1 hy2
+          exact hne_q ((Finset.mem_filter.mp hy1).2.symm.trans (Finset.mem_filter.mp hy2).2)
+      rw [hsum_eq, ← hQ_card]
+      calc (∑ q' ∈ Q_set, (Sh.filter fun y => F1Int x y / (e : ℤ) = q').card)
+          ≤ ∑ _q' ∈ Q_set, (P_max + 1) := Finset.sum_le_sum hp_fiber_le
+        _ = Q_set.card * (P_max + 1) := by simp
+    have hP1 : ((P_max + 1 : ℕ) : ℝ) ≤ (6 * (Y₀_nat : ℝ)) / (X : ℝ) := by
+      have h1 : P_max ≤ (4 * Y₀_nat) / X := min_le_left _ _
+      have h2 : P_max * X ≤ 4 * Y₀_nat := (Nat.le_div_iff_mul_le hX_pos).mp h1
+      have h3 : (P_max : ℝ) * (X : ℝ) ≤ 4 * (Y₀_nat : ℝ) := by exact_mod_cast h2
+      have h4 : (X : ℝ) ≤ 2 * (Y₀_nat : ℝ) := by exact_mod_cast hX_le_2Y₀
+      rw [le_div_iff₀ hXr]; push_cast; linarith
+    have hP2 : ((P_max + 1 : ℕ) : ℝ) ≤
+        (4 * (B_nat : ℝ)) / ((a' : ℝ) * (X : ℝ) * (Y₀_nat : ℝ) * (Z : ℝ)) := by
+      have h1 : P_max ≤ (2 * B_nat) / (a' * X * Y₀_nat * Z) := min_le_right _ _
+      have h2 : P_max * (a' * X * Y₀_nat * Z) ≤ 2 * B_nat :=
+        (Nat.le_div_iff_mul_le (by positivity)).mp h1
+      have h3 : (P_max : ℝ) * ((a' : ℝ) * (X : ℝ) * (Y₀_nat : ℝ) * (Z : ℝ)) ≤
+          2 * (B_nat : ℝ) := by exact_mod_cast h2
+      have h4 : (a' : ℝ) * (X : ℝ) * (Y₀_nat : ℝ) * (Z : ℝ) ≤ 2 * (B_nat : ℝ) := by
+        exact_mod_cast ha'_XY₀Z_le
+      rw [le_div_iff₀ (by positivity)]; push_cast; linarith
+    have hsh_r : (Sh.card : ℝ) ≤ (2 * (Q_max : ℝ)) * ((P_max + 1 : ℕ) : ℝ) := by
+      have hc : (Sh.card : ℝ) ≤ (((2 * Q_max) * (P_max + 1) : ℕ) : ℝ) := by
+        exact_mod_cast hsh_le_nat
+      push_cast at hc ⊢; linarith
+    exact hsh_r.trans (mul_le_mul_of_nonneg_left (le_min hP1 hP2) (by positivity))
+  · rw [Finset.not_nonempty_iff_eq_empty.mp hne, Finset.card_empty, Nat.cast_zero]
+    exact mul_nonneg (by positivity) (le_min (by positivity) (by positivity))
+
+/-- **Single Dyadic `Y₀`-Shell Bound on `yFiberFoldedDiv`**:
+Simultaneous bounds across all three scaling regimes on `Y₀ ≤ MaxNorm2 y < 2 * Y₀`. -/
+theorem card_yFiberFoldedDiv_dyadic_le {x z : ℤ × ℤ} {B_nat e Y₀ : ℕ}
+    (hx : IsCanon2 x) (hz : IsCanon2 z) (hsx : sQuad z x ≠ 0)
+    (he_dvd : e ∣ (sQuad z x).natAbs) (hY₀ : 1 ≤ Y₀) :
+    let Sh := (yFiberFoldedDiv x z B_nat e).filter fun y =>
+      Y₀ ≤ MaxNorm2 y ∧ MaxNorm2 y < 2 * Y₀
+    let a' : ℕ := (sQuad z x).natAbs / e
+    (Sh.card : ℝ) ≤ (48 / (e : ℝ)) * (Y₀ : ℝ) ^ 2 ∧
+    (Sh.card : ℝ) ≤ (12 * (B_nat : ℝ)) / ((MaxNorm2 x : ℝ) ^ 2 * (MaxNorm2 z : ℝ) ^ 2) ∧
+    (Sh.card : ℝ) ≤
+      (8 * (B_nat : ℝ) ^ 2) /
+        ((a' : ℝ) * (MaxNorm2 x : ℝ) ^ 2 * (MaxNorm2 z : ℝ) ^ 3 * (Y₀ : ℝ) ^ 2) := by
+  intro Sh a'
+  set X := MaxNorm2 x
+  set Z := MaxNorm2 z
+  have hX_pos : 1 ≤ X := hx.maxNorm2_pos
+  have hZ_pos : 1 ≤ Z := hz.maxNorm2_pos
+  have hS_pos : 1 ≤ (sQuad z x).natAbs := Int.natAbs_pos.mpr hsx
+  have he_pos : 1 ≤ e := Nat.pos_of_dvd_of_pos he_dvd hS_pos
+  have ha'_pos : 1 ≤ a' := Nat.div_pos (Nat.le_of_dvd hS_pos he_dvd) he_pos
+  have hXr : (0 : ℝ) < (X : ℝ) := by exact_mod_cast hX_pos
+  have hZr : (0 : ℝ) < (Z : ℝ) := by exact_mod_cast hZ_pos
+  have her : (0 : ℝ) < (e : ℝ) := by exact_mod_cast he_pos
+  have ha'r : (0 : ℝ) < (a' : ℝ) := by exact_mod_cast ha'_pos
+  have hY₀r : (0 : ℝ) < (Y₀ : ℝ) := by exact_mod_cast hY₀
+  have hcore := card_yFiberFoldedDiv_dyadic_core_le (Q_cap := 4 * X * Y₀)
+    hx hz hsx he_dvd hY₀ (Sh := Sh) (by
+      intro y hy
+      obtain ⟨hy_fib, hy_lo, hy_hi⟩ := Finset.mem_filter.mp hy
+      refine ⟨hy_fib, hy_lo, hy_hi, ?_⟩
+      calc (F1Int x y).natAbs
+          = (x.1 * y.2 + -(x.2 * y.1)).natAbs := by unfold F1Int; ring_nf
+        _ ≤ (x.1 * y.2).natAbs + (-(x.2 * y.1)).natAbs := Int.natAbs_add_le _ _
+        _ = x.1.natAbs * y.2.natAbs + x.2.natAbs * y.1.natAbs := by simp [Int.natAbs_mul]
+        _ ≤ X * (2 * Y₀) + X * (2 * Y₀) :=
+            Nat.add_le_add
+              (Nat.mul_le_mul (le_max_left _ _) ((le_max_right _ _).trans hy_hi.le))
+              (Nat.mul_le_mul (le_max_right _ _) ((le_max_left _ _).trans hy_hi.le))
+        _ = (4 * X * Y₀) * 1 := by ring
+        _ ≤ (4 * X * Y₀) * e := Nat.mul_le_mul_left _ he_pos)
+  dsimp only at hcore
+  set Q_max : ℕ := min (4 * X * Y₀) (min ((4 * X * Y₀) / e) (B_nat / (X * Z ^ 2 * Y₀)))
+  have hQ1 : (2 * (Q_max : ℝ)) ≤ (8 * (X : ℝ) * (Y₀ : ℝ)) / (e : ℝ) := by
+    have h1 : Q_max ≤ (4 * X * Y₀) / e := (min_le_right _ _).trans (min_le_left _ _)
+    have h2 : Q_max * e ≤ 4 * X * Y₀ := (Nat.le_div_iff_mul_le he_pos).mp h1
+    have h3 : (Q_max : ℝ) * (e : ℝ) ≤ 4 * (X : ℝ) * (Y₀ : ℝ) := by exact_mod_cast h2
+    rw [le_div_iff₀ her]; linarith
+  have hQ2 : (2 * (Q_max : ℝ)) ≤ (2 * (B_nat : ℝ)) / ((X : ℝ) * (Z : ℝ) ^ 2 * (Y₀ : ℝ)) := by
+    have h1 : Q_max ≤ B_nat / (X * Z ^ 2 * Y₀) := (min_le_right _ _).trans (min_le_right _ _)
+    have h2 : Q_max * (X * Z ^ 2 * Y₀) ≤ B_nat :=
+      (Nat.le_div_iff_mul_le (by positivity)).mp h1
+    have h3 : (Q_max : ℝ) * ((X : ℝ) * (Z : ℝ) ^ 2 * (Y₀ : ℝ)) ≤ (B_nat : ℝ) := by
+      exact_mod_cast h2
+    rw [le_div_iff₀ (by positivity)]; linarith
+  set P_min : ℝ := min ((6 * (Y₀ : ℝ)) / (X : ℝ))
+    ((4 * (B_nat : ℝ)) / ((a' : ℝ) * (X : ℝ) * (Y₀ : ℝ) * (Z : ℝ)))
+  have hP_nn : 0 ≤ P_min := le_min (by positivity) (by positivity)
+  refine ⟨?_, ?_, ?_⟩
+  · calc (Sh.card : ℝ) ≤ (2 * (Q_max : ℝ)) * P_min := hcore
+      _ ≤ ((8 * (X : ℝ) * (Y₀ : ℝ)) / (e : ℝ)) * ((6 * (Y₀ : ℝ)) / (X : ℝ)) :=
+          mul_le_mul hQ1 (min_le_left _ _) hP_nn (by positivity)
+      _ = (48 / (e : ℝ)) * (Y₀ : ℝ) ^ 2 := by field_simp [her.ne', hXr.ne']; ring
+  · calc (Sh.card : ℝ) ≤ (2 * (Q_max : ℝ)) * P_min := hcore
+      _ ≤ ((2 * (B_nat : ℝ)) / ((X : ℝ) * (Z : ℝ) ^ 2 * (Y₀ : ℝ))) *
+            ((6 * (Y₀ : ℝ)) / (X : ℝ)) :=
+          mul_le_mul hQ2 (min_le_left _ _) hP_nn (by positivity)
+      _ = (12 * (B_nat : ℝ)) / ((X : ℝ) ^ 2 * (Z : ℝ) ^ 2) := by
+          field_simp [hXr.ne', hZr.ne', hY₀r.ne']; ring
+  · calc (Sh.card : ℝ) ≤ (2 * (Q_max : ℝ)) * P_min := hcore
+      _ ≤ ((2 * (B_nat : ℝ)) / ((X : ℝ) * (Z : ℝ) ^ 2 * (Y₀ : ℝ))) *
+            ((4 * (B_nat : ℝ)) / ((a' : ℝ) * (X : ℝ) * (Y₀ : ℝ) * (Z : ℝ))) :=
+          mul_le_mul hQ2 (min_le_right _ _) hP_nn (by positivity)
+      _ = (8 * (B_nat : ℝ) ^ 2) /
+            ((a' : ℝ) * (X : ℝ) ^ 2 * (Z : ℝ) ^ 3 * (Y₀ : ℝ) ^ 2) := by
+          field_simp [hXr.ne', hZr.ne', ha'r.ne', hY₀r.ne']; ring
+
+/-- **Refined Dyadic `Y₀`-Shell Bound under Small Normalized `F₁` (`|F₁(x, y)| ≤ K_w · e`)**:
+Replacing `|q'| ≤ 4 X Y₀ / e` by `|q'| ≤ K_w` saves `(K_w e) / (X Y₀)` when `e ≪ X Y₀ / K_w`. -/
+theorem card_yFiberFoldedDiv_dyadic_smallF1_le {x z : ℤ × ℤ} {B_nat e Y₀ K_w : ℕ}
+    (hx : IsCanon2 x) (hz : IsCanon2 z) (hsx : sQuad z x ≠ 0)
+    (he_dvd : e ∣ (sQuad z x).natAbs) (hY₀ : 1 ≤ Y₀) :
+    let Sh := (yFiberFoldedDiv x z B_nat e).filter fun y =>
+      Y₀ ≤ MaxNorm2 y ∧ MaxNorm2 y < 2 * Y₀ ∧ (F1Int x y).natAbs ≤ K_w * e
+    let a' : ℕ := (sQuad z x).natAbs / e
+    (Sh.card : ℝ) ≤ (12 * (K_w : ℝ) * (Y₀ : ℝ)) / (MaxNorm2 x : ℝ) ∧
+    (Sh.card : ℝ) ≤
+      (8 * (K_w : ℝ) * (B_nat : ℝ)) /
+        ((a' : ℝ) * (MaxNorm2 x : ℝ) * (Y₀ : ℝ) * (MaxNorm2 z : ℝ)) := by
+  intro Sh a'
+  have hcore := card_yFiberFoldedDiv_dyadic_core_le (Q_cap := K_w)
+    hx hz hsx he_dvd hY₀ (Sh := Sh) (by
+      intro y hy
+      obtain ⟨hy_fib, hy_lo, hy_hi, hy_cap⟩ := Finset.mem_filter.mp hy
+      exact ⟨hy_fib, hy_lo, hy_hi, hy_cap⟩)
+  dsimp only at hcore
+  set Q_max : ℕ := min K_w (min ((4 * MaxNorm2 x * Y₀) / e) (B_nat / (MaxNorm2 x * (MaxNorm2 z) ^ 2 * Y₀)))
+  have hQ0 : (2 * (Q_max : ℝ)) ≤ 2 * (K_w : ℝ) := by
+    have h1 : Q_max ≤ K_w := min_le_left _ _
+    have h2 : (Q_max : ℝ) ≤ (K_w : ℝ) := by exact_mod_cast h1
+    linarith
+  set P_min : ℝ := min ((6 * (Y₀ : ℝ)) / (MaxNorm2 x : ℝ))
+    ((4 * (B_nat : ℝ)) / ((a' : ℝ) * (MaxNorm2 x : ℝ) * (Y₀ : ℝ) * (MaxNorm2 z : ℝ)))
+  have hP_nn : 0 ≤ P_min := le_min (by positivity) (by positivity)
+  refine ⟨?_, ?_⟩
+  · calc (Sh.card : ℝ) ≤ (2 * (Q_max : ℝ)) * P_min := hcore
+      _ ≤ (2 * (K_w : ℝ)) * ((6 * (Y₀ : ℝ)) / (MaxNorm2 x : ℝ)) :=
+          mul_le_mul hQ0 (min_le_left _ _) hP_nn (by positivity)
+      _ = (12 * (K_w : ℝ) * (Y₀ : ℝ)) / (MaxNorm2 x : ℝ) := by ring
+  · calc (Sh.card : ℝ) ≤ (2 * (Q_max : ℝ)) * P_min := hcore
+      _ ≤ (2 * (K_w : ℝ)) *
+            ((4 * (B_nat : ℝ)) /
+              ((a' : ℝ) * (MaxNorm2 x : ℝ) * (Y₀ : ℝ) * (MaxNorm2 z : ℝ))) :=
+          mul_le_mul hQ0 (min_le_right _ _) hP_nn (by positivity)
+      _ = (8 * (K_w : ℝ) * (B_nat : ℝ)) /
+            ((a' : ℝ) * (MaxNorm2 x : ℝ) * (Y₀ : ℝ) * (MaxNorm2 z : ℝ)) := by ring
 
 /-- **Full Folded Conic Fiber Bound for Fixed `(x, z)`**:
 Summing `card_y_fiber_folded_div_le` over all divisors `e ∣ |sQuad z x|` yields

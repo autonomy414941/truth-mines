@@ -1130,7 +1130,7 @@ theorem abs_sum_jacobiSym_Icc_odd_sqfree_le {k : ℕ} (hk : 2 ≤ k)
     have hlog_nn : 0 ≤ Real.log (k : ℝ) := Real.log_nonneg hk_ge1
     exact mul_nonneg (Real.sqrt_nonneg _) (by linarith)
 
-private lemma chiZ_eq_zero_of_even (D : ℤ) {k : ℕ} (hk : ¬ Odd k) :
+lemma chiZ_eq_zero_of_even (D : ℤ) {k : ℕ} (hk : ¬ Odd k) :
     chiZ D k = 0 := by
   have hk2 : 2 ∣ k := by
     rw [Nat.odd_iff] at hk
@@ -1143,7 +1143,7 @@ private lemma chiZ_eq_zero_of_even (D : ℤ) {k : ℕ} (hk : ¬ Odd k) :
   unfold chiZ
   simp [hncop]
 
-private lemma chiZ_eq_jacobiSym_of_odd (D : ℤ) {k : ℕ} (hk : Odd k) :
+lemma chiZ_eq_jacobiSym_of_odd (D : ℤ) {k : ℕ} (hk : Odd k) :
     chiZ D k = jacobiSym D k := by
   have hk_ne0 : k ≠ 0 := by
     rcases hk with ⟨t, rfl⟩

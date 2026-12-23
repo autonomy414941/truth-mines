@@ -1730,7 +1730,7 @@ lemma card_zmodSqrts_le_sum_chiZ {D : ℤ} (_hD : D ≠ 0) {m : ℕ}
   rw [← hprod_m]
   exact hind m.primeFactors (Finset.Subset.refl _)
 
-private lemma card_zmodSqrts_le_divisors_card {D : ℤ} {m : ℕ}
+lemma card_zmodSqrts_le_divisors_card {D : ℤ} {m : ℕ}
     (hm : 1 ≤ m) (hcop : Nat.Coprime m (2 * D.natAbs)) :
     (zmodSqrts D m).card ≤ m.divisors.card := by
   have hm0 : m ≠ 0 := by omega
@@ -2842,7 +2842,7 @@ private lemma prod_one_add_four_div_primeFactors_le {N : ℕ} (hN : 1 ≤ N) :
   exact (hind N.primeFactors (Finset.Subset.refl _)).trans
     (Finset.sum_le_sum_of_subset_of_nonneg hsub_div fun _ _ _ => by positivity)
 
-private lemma sum_divisors_card_Icc_le {R : ℕ} (hR : 1 ≤ R) :
+lemma sum_divisors_card_Icc_le {R : ℕ} (hR : 1 ≤ R) :
     (∑ e ∈ Finset.Icc 1 R, (e.divisors.card : ℝ)) ≤
       (R : ℝ) * (1 + Real.log (R : ℝ)) := by
   have hnat : (∑ e ∈ Finset.Icc 1 R, e.divisors.card) =
@@ -3361,9 +3361,497 @@ theorem sum_card_prim_sQuad_dvd_shear_le {z : ℤ × ℤ}
           (1 + Real.log (R : ℝ)) +
         4 * (R : ℝ) * (1 + Real.log (R : ℝ)) := by ring
 
+private lemma nat_gcd_mul_left_of_coprime {a b n : ℕ} (hcop : Nat.Coprime a b) :
+    Nat.gcd (a * b) n = Nat.gcd a n * Nat.gcd b n := by
+  apply Nat.dvd_antisymm
+  · obtain ⟨d₁, d₂, hd₁a, hd₂b, heq⟩ := Nat.dvd_mul.mp (Nat.gcd_dvd_left (a * b) n)
+    have hgn : Nat.gcd (a * b) n ∣ n := Nat.gcd_dvd_right (a * b) n
+    rw [← heq] at hgn ⊢
+    exact Nat.mul_dvd_mul
+      (Nat.dvd_gcd hd₁a ((dvd_mul_right d₁ d₂).trans hgn))
+      (Nat.dvd_gcd hd₂b ((dvd_mul_left d₂ d₁).trans hgn))
+  · have hcop_g : Nat.Coprime (Nat.gcd a n) (Nat.gcd b n) :=
+      (hcop.coprime_dvd_left (Nat.gcd_dvd_left a n)).coprime_dvd_right (Nat.gcd_dvd_left b n)
+    exact Nat.dvd_gcd
+      (Nat.mul_dvd_mul (Nat.gcd_dvd_left a n) (Nat.gcd_dvd_left b n))
+      (hcop_g.mul_dvd_of_dvd_of_dvd (Nat.gcd_dvd_right a n) (Nat.gcd_dvd_right b n))
+
+private lemma nat_gcd_mul_right_of_coprime {m u v : ℕ} (hcop : Nat.Coprime m v) :
+    Nat.gcd m (u * v) = Nat.gcd m u :=
+  Nat.dvd_antisymm
+    (Nat.dvd_gcd (Nat.gcd_dvd_left _ _)
+      ((hcop.coprime_dvd_left (Nat.gcd_dvd_left _ _)).dvd_of_dvd_mul_right
+        (Nat.gcd_dvd_right _ _)))
+    (Nat.dvd_gcd (Nat.gcd_dvd_left _ _) ((Nat.gcd_dvd_right _ _).trans (dvd_mul_right u v)))
+
+private lemma badPrimeListUnram1_weight_pointwise_le {z : ℤ × ℤ} {p : ℕ} (hp : p.Prime)
+    (hz1_ndvd : ¬ ((p : ℤ) ∣ z.1)) (hz2 : z.2 ≠ 0) (a : ℕ) :
+    listInvDetSum (badPrimeListUnram1 z p hp hz2 a) ≤
+      (if p = 2 ∧ a ≠ 0 then (2 : ℝ) else 1) *
+        (((p ^ a).divisors.card : ℝ) * Real.sqrt (Nat.gcd (p ^ a) z.2.natAbs : ℝ)) /
+        ((p ^ a : ℕ) : ℝ) := by
+  let k : ℕ := z.2.natAbs.factorization p
+  have hp_pos : (0 : ℝ) < (p : ℝ) := by exact_mod_cast hp.pos
+  have hpa_pos : (0 : ℝ) < ((p ^ a : ℕ) : ℝ) := by exact_mod_cast pow_pos hp.pos a
+  rcases eq_zero_or_pos a with rfl | ha_pos
+  · unfold badPrimeListUnram1 listInvDetSum
+    simp [SkewSublat.univ]
+  · have ha0 : a ≠ 0 := ha_pos.ne'
+    have hdiv_card : (p ^ a).divisors.card = a + 1 := by
+      rw [Nat.divisors_prime_pow hp, Finset.card_map, Finset.card_range]
+    rcases le_or_gt a k with hak | hka
+    · have hw : listInvDetSum (badPrimeListUnram1 z p hp hz2 a) =
+          (1 : ℝ) / (p : ℝ) ^ ((a + 1) / 2) := by
+        unfold badPrimeListUnram1 listInvDetSum
+        rw [ite_eq_right_iff.mpr fun h => (ha0 h).elim]
+        dsimp only
+        rw [ite_eq_left_iff.mpr fun h => (h hak).elim]
+        simp only [List.map_singleton, List.sum_singleton]
+        dsimp [SkewSublat.badSmall]; push_cast; ring
+      rw [hw]
+      have hpa_dvd : p ^ a ∣ z.2.natAbs :=
+        (Nat.pow_dvd_pow p hak).trans (Nat.ordProj_dvd z.2.natAbs p)
+      have hgcd_eq : Nat.gcd (p ^ a) z.2.natAbs = p ^ a := Nat.gcd_eq_left hpa_dvd
+      rw [hgcd_eq]
+      have hsqrt_le : (1 : ℝ) / (p : ℝ) ^ ((a + 1) / 2) ≤
+          Real.sqrt ((p ^ a : ℕ) : ℝ) / ((p ^ a : ℕ) : ℝ) := by
+        rw [div_le_div_iff₀ (by positivity) hpa_pos, one_mul]
+        have h2a : a * 2 ≤ (a + 1) / 2 * 2 + a := by omega
+        have hnat2 : (p ^ a) ^ 2 ≤ p ^ a * (p ^ ((a + 1) / 2)) ^ 2 := by
+          rw [← pow_mul, ← pow_mul, ← pow_add, add_comm a]
+          exact Nat.pow_le_pow_right hp.pos h2a
+        have hr2 : ((p ^ a : ℕ) : ℝ) ^ 2 ≤
+            (Real.sqrt ((p ^ a : ℕ) : ℝ) * (p : ℝ) ^ ((a + 1) / 2)) ^ 2 := by
+          rw [mul_pow, Real.sq_sqrt hpa_pos.le]
+          exact_mod_cast hnat2
+        exact le_of_pow_le_pow_left₀ (by norm_num : 2 ≠ 0) (by positivity) hr2
+      have hfac_ge1 : (1 : ℝ) ≤
+          (if p = 2 ∧ a ≠ 0 then (2 : ℝ) else 1) * ((p ^ a).divisors.card : ℝ) := by
+        rw [hdiv_card]
+        have ha1_r : (1 : ℝ) ≤ ((a + 1 : ℕ) : ℝ) := by exact_mod_cast (by omega : 1 ≤ a + 1)
+        split_ifs <;> linarith
+      calc (1 : ℝ) / (p : ℝ) ^ ((a + 1) / 2)
+          ≤ 1 * (Real.sqrt ((p ^ a : ℕ) : ℝ) / ((p ^ a : ℕ) : ℝ)) := by linarith
+        _ ≤ ((if p = 2 ∧ a ≠ 0 then (2 : ℝ) else 1) * ((p ^ a).divisors.card : ℝ)) *
+              (Real.sqrt ((p ^ a : ℕ) : ℝ) / ((p ^ a : ℕ) : ℝ)) :=
+            mul_le_mul_of_nonneg_right hfac_ge1 (by positivity)
+        _ = (if p = 2 ∧ a ≠ 0 then (2 : ℝ) else 1) *
+              (((p ^ a).divisors.card : ℝ) * Real.sqrt ((p ^ a : ℕ) : ℝ)) /
+              ((p ^ a : ℕ) : ℝ) := by ring
+    · have hnak : ¬ (a ≤ k) := not_le_of_gt hka
+      by_cases hke : k % 2 = 0
+      · have hspec := badPrimeListUnram1_spec hp hz1_ndvd hz2 a
+        have hdet_eq : ∀ L ∈ badPrimeListUnram1 z p hp hz2 a, L.det = p ^ (k / 2 + (a - k)) := by
+          unfold badPrimeListUnram1
+          rw [ite_eq_right_iff.mpr fun h => (ha0 h).elim]
+          dsimp only
+          rw [ite_eq_right_iff.mpr fun h => (hnak h).elim,
+            ite_eq_left_iff.mpr fun h => (h hke).elim]
+          simp only [List.mem_map, Finset.mem_toList]
+          rintro L ⟨t, _, rfl⟩; rfl
+        rw [listInvDetSum_eq_of_det_eq hdet_eq]
+        have hlen_le : ((badPrimeListUnram1 z p hp hz2 a).length : ℝ) ≤
+            (if p = 2 ∧ a ≠ 0 then (2 : ℝ) else 1) * ((p ^ a).divisors.card : ℝ) := by
+          have h2 := hspec.2.1
+          rw [hdiv_card]
+          have ha2 : (2 : ℝ) ≤ ((a + 1 : ℕ) : ℝ) := by exact_mod_cast (by omega : 2 ≤ a + 1)
+          by_cases hp2 : p = 2
+          · subst hp2
+            simp only [ha0, ↓reduceIte] at h2
+            have h2r : ((badPrimeListUnram1 z 2 hp hz2 a).length : ℝ) ≤ 4 := by exact_mod_cast h2
+            split_ifs with hcond
+            · linarith
+            · exact (hcond ⟨rfl, ha0⟩).elim
+          · simp only [ha0, hp2, ↓reduceIte] at h2
+            have h2r : ((badPrimeListUnram1 z p hp hz2 a).length : ℝ) ≤ 2 := by exact_mod_cast h2
+            split_ifs with hcond
+            · exact (hp2 hcond.1).elim
+            · linarith
+        have hpk_dvd : p ^ k ∣ Nat.gcd (p ^ a) z.2.natAbs :=
+          Nat.dvd_gcd (Nat.pow_dvd_pow p hka.le) (Nat.ordProj_dvd z.2.natAbs p)
+        have hgcd_pos : 0 < Nat.gcd (p ^ a) z.2.natAbs :=
+          Nat.gcd_pos_of_pos_left _ (pow_pos hp.pos a)
+        have hpk_le : ((p ^ (k / 2) : ℕ) : ℝ) ≤ Real.sqrt (Nat.gcd (p ^ a) z.2.natAbs : ℝ) := by
+          rw [← Real.sqrt_sq (Nat.cast_nonneg _)]
+          refine Real.sqrt_le_sqrt ?_
+          have hkeq : p ^ k = (p ^ (k / 2)) ^ 2 := by
+            rw [← pow_mul]; congr 1; omega
+          have hle_nat : (p ^ (k / 2)) ^ 2 ≤ Nat.gcd (p ^ a) z.2.natAbs := by
+            rw [← hkeq]; exact Nat.le_of_dvd hgcd_pos hpk_dvd
+          exact_mod_cast hle_nat
+        have hpa_split : ((p ^ (k / 2) : ℕ) : ℝ) * ((p ^ (k / 2 + (a - k)) : ℕ) : ℝ) =
+            ((p ^ a : ℕ) : ℝ) := by
+          norm_cast; rw [← pow_add]; congr 1; omega
+        have hdet_pos : (0 : ℝ) < ((p ^ (k / 2 + (a - k)) : ℕ) : ℝ) := by
+          exact_mod_cast pow_pos hp.pos _
+        have hinv_le : (1 : ℝ) / ((p ^ (k / 2 + (a - k)) : ℕ) : ℝ) ≤
+            Real.sqrt (Nat.gcd (p ^ a) z.2.natAbs : ℝ) / ((p ^ a : ℕ) : ℝ) := by
+          rw [div_le_div_iff₀ hdet_pos hpa_pos, one_mul, ← hpa_split]
+          exact mul_le_mul_of_nonneg_right hpk_le hdet_pos.le
+        calc ((badPrimeListUnram1 z p hp hz2 a).length : ℝ) /
+                ((p ^ (k / 2 + (a - k)) : ℕ) : ℝ)
+            = ((badPrimeListUnram1 z p hp hz2 a).length : ℝ) *
+                ((1 : ℝ) / ((p ^ (k / 2 + (a - k)) : ℕ) : ℝ)) := by ring
+          _ ≤ ((if p = 2 ∧ a ≠ 0 then (2 : ℝ) else 1) * ((p ^ a).divisors.card : ℝ)) *
+                (Real.sqrt (Nat.gcd (p ^ a) z.2.natAbs : ℝ) / ((p ^ a : ℕ) : ℝ)) :=
+              mul_le_mul hlen_le hinv_le (by positivity) (by split_ifs <;> positivity)
+          _ = (if p = 2 ∧ a ≠ 0 then (2 : ℝ) else 1) *
+                (((p ^ a).divisors.card : ℝ) * Real.sqrt (Nat.gcd (p ^ a) z.2.natAbs : ℝ)) /
+                ((p ^ a : ℕ) : ℝ) := by ring
+      · unfold badPrimeListUnram1 listInvDetSum
+        rw [ite_eq_right_iff.mpr fun h => (ha0 h).elim]
+        dsimp only
+        rw [ite_eq_right_iff.mpr fun h => (hnak h).elim,
+          ite_eq_right_iff.mpr fun h => (hke h).elim]
+        simp only [List.map_nil, List.sum_nil]
+        split_ifs <;> positivity
+
+private lemma badPrimeList_weight_pointwise_le {z : ℤ × ℤ} (hz_cop : Int.gcd z.1 z.2 = 1)
+    (hz1 : z.1 ≠ 0) (hz2 : z.2 ≠ 0) {p : ℕ} (hp : p.Prime) (a : ℕ) :
+    listInvDetSum (badPrimeList z p hp hz1 hz2 a) ≤
+      (if p = 2 ∧ a ≠ 0 then (2 : ℝ) else 1) *
+        (((p ^ a).divisors.card : ℝ) *
+          Real.sqrt (Nat.gcd (p ^ a) (z.1 * z.2).natAbs : ℝ)) /
+        ((p ^ a : ℕ) : ℝ) := by
+  unfold badPrimeList
+  by_cases hpz1 : (p : ℤ) ∣ z.1
+  · simp only [hpz1, ↓reduceIte, listInvDetSum_swap]
+    have hp_ndvd_z2 : ¬ ((p : ℤ) ∣ z.2) := by
+      intro hpz2
+      have : p ∣ Int.gcd z.1 z.2 :=
+        Nat.dvd_gcd (Int.ofNat_dvd_left.mp hpz1) (Int.ofNat_dvd_left.mp hpz2)
+      rw [hz_cop] at this
+      exact hp.not_dvd_one this
+    have hcop_z2 : Nat.Coprime (p ^ a) z.2.natAbs :=
+      (hp.coprime_iff_not_dvd.mpr fun hdv =>
+        hp_ndvd_z2 (Int.ofNat_dvd_left.mpr hdv)).pow_left a
+    have hgcd : Nat.gcd (p ^ a) (z.1 * z.2).natAbs = Nat.gcd (p ^ a) z.1.natAbs := by
+      rw [Int.natAbs_mul]; exact nat_gcd_mul_right_of_coprime hcop_z2
+    rw [hgcd]
+    exact badPrimeListUnram1_weight_pointwise_le (z := (z.2, z.1)) hp hp_ndvd_z2 hz1 a
+  · simp only [hpz1, ↓reduceIte]
+    have hcop_z1 : Nat.Coprime (p ^ a) z.1.natAbs :=
+      (hp.coprime_iff_not_dvd.mpr fun hdv =>
+        hpz1 (Int.ofNat_dvd_left.mpr hdv)).pow_left a
+    have hgcd : Nat.gcd (p ^ a) (z.1 * z.2).natAbs = Nat.gcd (p ^ a) z.2.natAbs := by
+      rw [Int.natAbs_mul, mul_comm]; exact nat_gcd_mul_right_of_coprime hcop_z1
+    rw [hgcd]
+    exact badPrimeListUnram1_weight_pointwise_le hp hpz1 hz2 a
+
+private lemma prod_badPrimeList_weight_le {z : ℤ × ℤ} (hz_cop : Int.gcd z.1 z.2 = 1)
+    (hz1 : z.1 ≠ 0) (hz2 : z.2 ≠ 0) (b : ℕ) (S : Finset ℕ) (hS_pr : ∀ p ∈ S, p.Prime) :
+    (∏ p ∈ S,
+      (if hp : p.Prime then listInvDetSum (badPrimeList z p hp hz1 hz2 (b.factorization p))
+       else 1)) ≤
+      ((if 2 ∈ S then (2 : ℝ) else 1) *
+        (((∏ p ∈ S, p ^ (b.factorization p)).divisors.card : ℝ) *
+          Real.sqrt (Nat.gcd (∏ p ∈ S, p ^ (b.factorization p)) (z.1 * z.2).natAbs : ℝ))) /
+        (((∏ p ∈ S, p ^ (b.factorization p)) : ℕ) : ℝ) := by
+  induction S using Finset.cons_induction with
+  | empty =>
+    rw [Finset.prod_empty, Finset.prod_empty, Nat.divisors_one, Finset.card_singleton,
+      Nat.gcd_one_left]
+    split_ifs with h2
+    · exact (Finset.notMem_empty 2 h2).elim
+    · norm_num
+  | cons p₀ s hp₀ ih =>
+    have hp₀_pr : p₀.Prime := hS_pr p₀ (Finset.mem_cons_self p₀ s)
+    have hs_pr : ∀ p ∈ s, p.Prime := fun p hp => hS_pr p (Finset.mem_cons_of_mem hp)
+    have hcop_prod : Nat.Coprime (p₀ ^ (b.factorization p₀))
+        (∏ p ∈ s, p ^ (b.factorization p)) :=
+      Nat.Coprime.prod_right fun p hp => by
+        have hp_pr := hs_pr p hp
+        exact (hp₀_pr.coprime_iff_not_dvd.mpr fun hdv =>
+          hp₀ (((Nat.prime_dvd_prime_iff_eq hp₀_pr hp_pr).mp hdv) ▸ hp)).pow _ _
+    set q₁ : ℕ := p₀ ^ (b.factorization p₀)
+    set q₂ : ℕ := ∏ p ∈ s, p ^ (b.factorization p)
+    set c₁ : ℝ := if p₀ = 2 ∧ b.factorization p₀ ≠ 0 then 2 else 1
+    set c₂ : ℝ := if 2 ∈ s then 2 else 1
+    set c₃ : ℝ := if 2 ∈ Finset.cons p₀ s hp₀ then 2 else 1
+    have hc₁_nn : 0 ≤ c₁ := by dsimp [c₁]; split_ifs <;> norm_num
+    have hq₁_pos : (0 : ℝ) < (q₁ : ℝ) := by dsimp [q₁]; exact_mod_cast pow_pos hp₀_pr.pos _
+    have hq₂_pos : (0 : ℝ) < (q₂ : ℝ) := by
+      dsimp [q₂]
+      exact_mod_cast Finset.one_le_prod fun p hp => Nat.one_le_pow _ _ (hs_pr p hp).pos
+    have hw0 :
+        (if hp : p₀.Prime then
+          listInvDetSum (badPrimeList z p₀ hp hz1 hz2 (b.factorization p₀))
+         else 1) ≤
+        c₁ * ((q₁.divisors.card : ℝ) *
+          Real.sqrt (Nat.gcd q₁ (z.1 * z.2).natAbs : ℝ)) / (q₁ : ℝ) := by
+      rw [dite_eq_left_of_eq_true (eq_true hp₀_pr)]
+      exact badPrimeList_weight_pointwise_le hz_cop hz1 hz2 hp₀_pr (b.factorization p₀)
+    have hih :
+        (∏ p ∈ s,
+          (if hp : p.Prime then listInvDetSum (badPrimeList z p hp hz1 hz2 (b.factorization p))
+           else 1)) ≤
+        (c₂ * ((q₂.divisors.card : ℝ) *
+          Real.sqrt (Nat.gcd q₂ (z.1 * z.2).natAbs : ℝ))) / (q₂ : ℝ) := ih hs_pr
+    have hprod_nn :
+        0 ≤ ∏ p ∈ s,
+          (if hp : p.Prime then listInvDetSum (badPrimeList z p hp hz1 hz2 (b.factorization p))
+           else 1) :=
+      Finset.prod_nonneg fun p _ => by
+        split_ifs
+        · exact listInvDetSum_nonneg _
+        · norm_num
+    have hrhs1_nn :
+        0 ≤ c₁ * ((q₁.divisors.card : ℝ) *
+          Real.sqrt (Nat.gcd q₁ (z.1 * z.2).natAbs : ℝ)) / (q₁ : ℝ) :=
+      div_nonneg (mul_nonneg hc₁_nn (mul_nonneg (Nat.cast_nonneg _) (Real.sqrt_nonneg _)))
+        hq₁_pos.le
+    rw [Finset.prod_cons]
+    have hmul := mul_le_mul hw0 hih hprod_nn hrhs1_nn
+    have h2_r : c₁ * c₂ ≤ c₃ := by
+      dsimp [c₁, c₂, c₃]
+      by_cases hp2 : p₀ = 2
+      · subst hp2; simp [hp₀]; split_ifs <;> norm_num
+      · by_cases h2s : 2 ∈ s <;> simp [hp2, Ne.symm hp2, h2s]
+    have hq_cons : (∏ p ∈ Finset.cons p₀ s hp₀, p ^ (b.factorization p)) = q₁ * q₂ :=
+      Finset.prod_cons hp₀
+    change _ ≤ (c₃ * (((∏ p ∈ Finset.cons p₀ s hp₀, p ^ (b.factorization p)).divisors.card : ℝ) *
+        Real.sqrt (Nat.gcd (∏ p ∈ Finset.cons p₀ s hp₀, p ^ (b.factorization p))
+          (z.1 * z.2).natAbs : ℝ))) /
+        (((∏ p ∈ Finset.cons p₀ s hp₀, p ^ (b.factorization p)) : ℕ) : ℝ)
+    rw [hq_cons, card_divisors_mul_of_coprime hcop_prod, nat_gcd_mul_left_of_coprime hcop_prod]
+    refine hmul.trans ?_
+    rw [Nat.cast_mul, Nat.cast_mul, Nat.cast_mul, Real.sqrt_mul (Nat.cast_nonneg _)]
+    have hnum_nn : (0 : ℝ) ≤
+        (q₁.divisors.card : ℝ) * (q₂.divisors.card : ℝ) *
+        Real.sqrt (Nat.gcd q₁ (z.1 * z.2).natAbs : ℝ) *
+        Real.sqrt (Nat.gcd q₂ (z.1 * z.2).natAbs : ℝ) :=
+      mul_nonneg (mul_nonneg (mul_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))
+        (Real.sqrt_nonneg _)) (Real.sqrt_nonneg _)
+    calc (c₁ * ((q₁.divisors.card : ℝ) * Real.sqrt (Nat.gcd q₁ (z.1 * z.2).natAbs : ℝ)) / (q₁ : ℝ)) *
+          ((c₂ * ((q₂.divisors.card : ℝ) * Real.sqrt (Nat.gcd q₂ (z.1 * z.2).natAbs : ℝ))) / (q₂ : ℝ))
+        = ((c₁ * c₂) *
+            ((q₁.divisors.card : ℝ) * (q₂.divisors.card : ℝ) *
+              Real.sqrt (Nat.gcd q₁ (z.1 * z.2).natAbs : ℝ) *
+              Real.sqrt (Nat.gcd q₂ (z.1 * z.2).natAbs : ℝ))) /
+            ((q₁ : ℝ) * (q₂ : ℝ)) := by ring
+      _ ≤ (c₃ *
+            ((q₁.divisors.card : ℝ) * (q₂.divisors.card : ℝ) *
+              Real.sqrt (Nat.gcd q₁ (z.1 * z.2).natAbs : ℝ) *
+              Real.sqrt (Nat.gcd q₂ (z.1 * z.2).natAbs : ℝ))) /
+            ((q₁ : ℝ) * (q₂ : ℝ)) :=
+          div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right h2_r hnum_nn)
+            (mul_pos hq₁_pos hq₂_pos).le
+      _ = (c₃ *
+            (((q₁.divisors.card : ℝ) * (q₂.divisors.card : ℝ)) *
+              (Real.sqrt (Nat.gcd q₁ (z.1 * z.2).natAbs : ℝ) *
+                Real.sqrt (Nat.gcd q₂ (z.1 * z.2).natAbs : ℝ)))) /
+            ((q₁ : ℝ) * (q₂ : ℝ)) := by ring
+
+/-- **Pointwise Primitive Quadratic Congruence Bound in a Shear Rectangle**:
+For primitive `z = (z₁, z₂)` (`z₁ ≠ 0`, `z₂ ≠ 0`) and every `e ≥ 1`,
+factoring `e = b · g` with `b = eBad (2 |z₁ z₂|) e` and `g = eGood (2 |z₁ z₂|) e` gives
+`#{x ∈ intShearRect2 α W₁ W₂ : gcd(x)=1 ∧ e ∣ sQuad z x} ≤ 24 W₁ W₂ · (τ(b) √gcd(b, |z₁ z₂|) / b) · ((∑_{d ∣ g} χ_{z₁ z₂}(d)) / g) + 4 τ(e)`. -/
+theorem card_prim_sQuad_dvd_shear_pointwise_le {z : ℤ × ℤ}
+    (hz_cop : Int.gcd z.1 z.2 = 1) (hz1 : z.1 ≠ 0) (hz2 : z.2 ≠ 0)
+    {α W₁ W₂ : ℝ} (hW₁ : 0 < W₁) (hW₂ : 0 < W₂) {e : ℕ} (he : 1 ≤ e) :
+    (((intShearRect2 α W₁ W₂).filter fun x =>
+        Int.gcd x.1 x.2 = 1 ∧ (e : ℤ) ∣ sQuad z x).card : ℝ) ≤
+      (24 * W₁ * W₂) *
+        ((((eBad (2 * (z.1 * z.2).natAbs) e).divisors.card : ℝ) *
+          Real.sqrt (Nat.gcd (eBad (2 * (z.1 * z.2).natAbs) e) (z.1 * z.2).natAbs : ℝ)) /
+          (eBad (2 * (z.1 * z.2).natAbs) e : ℝ)) *
+        (((∑ d ∈ (eGood (2 * (z.1 * z.2).natAbs) e).divisors, chiZ (z.1 * z.2) d : ℤ) : ℝ) /
+          (eGood (2 * (z.1 * z.2).natAbs) e : ℝ)) +
+      4 * (e.divisors.card : ℝ) := by
+  have hD : z.1 * z.2 ≠ 0 := mul_ne_zero hz1 hz2
+  have hD_pos : 1 ≤ (z.1 * z.2).natAbs := Int.natAbs_pos.mpr hD
+  set M : ℕ := 2 * (z.1 * z.2).natAbs
+  have hM_pos : 1 ≤ M := by omega
+  generalize hb_eq : eBad M e = b
+  generalize hg_eq : eGood M e = g
+  have hb_pos : 1 ≤ b := hb_eq ▸ eBad_pos M e
+  have hg_pos : 1 ≤ g := hg_eq ▸ eGood_pos M e
+  have hbg_eq : b * g = e := by rw [← hb_eq, ← hg_eq]; exact eBad_mul_eGood he
+  have hcop_bg : Nat.Coprime b g := by rw [← hb_eq, ← hg_eq]; exact coprime_eBad_eGood M e
+  have hcop_gM : Nat.Coprime g M := by rw [← hg_eq]; exact coprime_eGood M e
+  have hb_sub : b.primeFactors ⊆ M.primeFactors := by
+    rw [← hb_eq]; exact primeFactors_eBad_subset hM_pos
+  have hb_prod_M : (∏ p ∈ M.primeFactors, p ^ (b.factorization p)) = b := by
+    rw [← Finset.prod_subset hb_sub]
+    · exact nat_prod_primeFactors_pow (by omega)
+    · intro p _ hp_nb
+      have hfk0 : b.factorization p = 0 := by
+        by_contra hne
+        exact hp_nb (Finsupp.mem_support_iff.mpr hne)
+      simp [hfk0]
+  let wPrime (p a : ℕ) : ℝ :=
+    if hp : p.Prime then listInvDetSum (badPrimeList z p hp hz1 hz2 a) else 1
+  have hbad_cover : ∀ (S : Finset ℕ), S ⊆ M.primeFactors →
+      ∃ Ls : List SkewSublat,
+        (∀ L ∈ Ls, ∀ q : ℕ, q.Prime → q ∉ S → Nat.Coprime L.det q) ∧
+        Ls.length ≤ (if 2 ∈ S then 2 else 1) *
+          (∏ p ∈ S, p ^ (b.factorization p)).divisors.card ∧
+        listInvDetSum Ls = (∏ p ∈ S, wPrime p (b.factorization p)) ∧
+        (∀ x : ℤ × ℤ, Int.gcd x.1 x.2 = 1 →
+          (((∏ p ∈ S, p ^ (b.factorization p)) : ℕ) : ℤ) ∣ sQuad z x →
+          ∃ L ∈ Ls, x ∈ L.carrier) := by
+    intro S hS
+    induction S using Finset.cons_induction with
+    | empty =>
+      refine ⟨[SkewSublat.univ], ?_, ?_, ?_, ?_⟩
+      · intro L hL _ _ _; rw [List.mem_singleton.mp hL]; exact Nat.coprime_one_left _
+      · simp
+      · simp [listInvDetSum, SkewSublat.univ]
+      · intro x _ _; exact ⟨SkewSublat.univ, List.mem_singleton_self _, trivial⟩
+    | cons p₀ s hp₀ ih =>
+      have hp₀_mem : p₀ ∈ M.primeFactors := hS (Finset.mem_cons_self p₀ s)
+      have hs_sub : s ⊆ M.primeFactors := fun p hp => hS (Finset.mem_cons_of_mem hp)
+      have hp₀_pr : p₀.Prime := Nat.prime_of_mem_primeFactors hp₀_mem
+      obtain ⟨Ls_s, hcop_s, hlen_s, hw_s, hcov_s⟩ := ih hs_sub
+      let L₀ := badPrimeList z p₀ hp₀_pr hz1 hz2 (b.factorization p₀)
+      obtain ⟨hdet₀, hlen₀, hcov₀⟩ :=
+        badPrimeList_spec hz_cop hz1 hz2 hp₀_pr (b.factorization p₀)
+      have hcop_pair : ∀ A ∈ L₀, ∀ B ∈ Ls_s, Nat.Coprime A.det B.det := by
+        intro A hA B hB
+        obtain ⟨j, hj⟩ := hdet₀ A hA
+        rw [hj]
+        exact ((hcop_s B hB p₀ hp₀_pr hp₀).pow_right j).symm
+      obtain ⟨hlen_c, hw_c, hdet_c, hcov_c⟩ := combineCoprimeLists_spec hcop_pair
+      refine ⟨combineCoprimeLists L₀ Ls_s, ?_, ?_, ?_, ?_⟩
+      · intro C hC q hq_pr hq_nmem
+        obtain ⟨A, hA, B, hB, hcd⟩ := hdet_c C hC
+        obtain ⟨j, hj⟩ := hdet₀ A hA
+        have hq_ne : p₀ ≠ q := fun heq => hq_nmem (heq ▸ Finset.mem_cons_self p₀ s)
+        have hq_ns : q ∉ s := fun hqs => hq_nmem (Finset.mem_cons_of_mem hqs)
+        rw [hcd, hj]
+        have hc1 : Nat.Coprime (p₀ ^ j) q :=
+          (hp₀_pr.coprime_iff_not_dvd.mpr fun hdv =>
+            hq_ne ((Nat.prime_dvd_prime_iff_eq hp₀_pr hq_pr).mp hdv)).pow_left j
+        exact hc1.mul_left (hcop_s B hB q hq_pr hq_ns)
+      · rw [hlen_c, Finset.prod_cons]
+        have hcop_prod : Nat.Coprime (p₀ ^ (b.factorization p₀))
+            (∏ p ∈ s, p ^ (b.factorization p)) :=
+          Nat.Coprime.prod_right fun p hp => by
+            have hp_pr := Nat.prime_of_mem_primeFactors (hs_sub hp)
+            exact (hp₀_pr.coprime_iff_not_dvd.mpr fun hdv =>
+              hp₀ (((Nat.prime_dvd_prime_iff_eq hp₀_pr hp_pr).mp hdv) ▸ hp)).pow _ _
+        rw [card_divisors_mul_of_coprime hcop_prod]
+        have h2_factor : (if p₀ = 2 ∧ b.factorization p₀ ≠ 0 then 2 else 1) *
+            (if 2 ∈ s then 2 else 1) ≤ (if 2 ∈ Finset.cons p₀ s hp₀ then 2 else 1) := by
+          by_cases hp2 : p₀ = 2
+          · subst hp2; simp [hp₀]; split_ifs <;> omega
+          · by_cases h2s : 2 ∈ s <;> simp [hp2, Ne.symm hp2, h2s]
+        calc L₀.length * Ls_s.length
+            ≤ ((if p₀ = 2 ∧ b.factorization p₀ ≠ 0 then 2 else 1) *
+                (p₀ ^ (b.factorization p₀)).divisors.card) *
+              ((if 2 ∈ s then 2 else 1) *
+                (∏ p ∈ s, p ^ (b.factorization p)).divisors.card) :=
+              Nat.mul_le_mul hlen₀ hlen_s
+          _ = ((if p₀ = 2 ∧ b.factorization p₀ ≠ 0 then 2 else 1) *
+                (if 2 ∈ s then 2 else 1)) *
+              ((p₀ ^ (b.factorization p₀)).divisors.card *
+                (∏ p ∈ s, p ^ (b.factorization p)).divisors.card) := by ring
+          _ ≤ (if 2 ∈ Finset.cons p₀ s hp₀ then 2 else 1) *
+              ((p₀ ^ (b.factorization p₀)).divisors.card *
+                (∏ p ∈ s, p ^ (b.factorization p)).divisors.card) :=
+              Nat.mul_le_mul_right _ h2_factor
+      · rw [hw_c, hw_s, Finset.prod_cons]
+        dsimp [wPrime]; rw [dite_eq_left_of_eq_true (eq_true hp₀_pr)]
+      · intro x hgcd hdvd
+        rw [Finset.prod_cons, Nat.cast_mul] at hdvd
+        exact hcov_c x (hcov₀ x hgcd ((dvd_mul_right _ _).trans hdvd))
+          (hcov_s x hgcd ((dvd_mul_left _ _).trans hdvd))
+  obtain ⟨L_bad, hcop_bad, hlen_bad, hw_bad, hcov_bad⟩ :=
+    hbad_cover M.primeFactors (Finset.Subset.refl _)
+  rw [hb_prod_M] at hlen_bad hcov_bad
+  have hbad_nn : 0 ≤ ((b.divisors.card : ℝ) * Real.sqrt (Nat.gcd b (z.1 * z.2).natAbs : ℝ)) :=
+    mul_nonneg (Nat.cast_nonneg _) (Real.sqrt_nonneg _)
+  have hbad_le : listInvDetSum L_bad ≤
+      2 * (((b.divisors.card : ℝ) * Real.sqrt (Nat.gcd b (z.1 * z.2).natAbs : ℝ)) / (b : ℝ)) := by
+    rw [hw_bad]
+    have h := prod_badPrimeList_weight_le hz_cop hz1 hz2 b M.primeFactors
+      (fun p hp => Nat.prime_of_mem_primeFactors hp)
+    rw [hb_prod_M] at h
+    have h2le : (if 2 ∈ M.primeFactors then (2 : ℝ) else 1) ≤ 2 := by split_ifs <;> norm_num
+    refine h.trans ?_
+    calc ((if 2 ∈ M.primeFactors then (2 : ℝ) else 1) *
+            ((b.divisors.card : ℝ) * Real.sqrt (Nat.gcd b (z.1 * z.2).natAbs : ℝ))) / (b : ℝ)
+        ≤ (2 * ((b.divisors.card : ℝ) * Real.sqrt (Nat.gcd b (z.1 * z.2).natAbs : ℝ))) / (b : ℝ) :=
+          div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right h2le hbad_nn)
+            (Nat.cast_nonneg b)
+      _ = 2 * (((b.divisors.card : ℝ) * Real.sqrt (Nat.gcd b (z.1 * z.2).natAbs : ℝ)) / (b : ℝ)) := by
+          ring
+  have hcop_gz2 : Nat.Coprime g z.2.natAbs := by
+    have : z.2.natAbs ∣ M := by
+      dsimp [M]; rw [Int.natAbs_mul]; exact ⟨2 * z.1.natAbs, by ring⟩
+    exact hcop_gM.coprime_dvd_right this
+  let L_good : List SkewSublat :=
+    (zmodSqrts (z.1 * z.2) g).toList.map fun t => SkewSublat.good z g hg_pos hcop_gz2 t
+  have hcop_bad_good : ∀ A ∈ L_bad, ∀ B ∈ L_good, Nat.Coprime A.det B.det := by
+    intro A hA B hB
+    obtain ⟨t, _, rfl⟩ := List.mem_map.mp hB
+    dsimp [SkewSublat.good]
+    refine Nat.coprime_of_dvd fun q hq_pr hqA hqg => ?_
+    have hq_not_M : q ∉ M.primeFactors := by
+      intro hqM
+      have hq_dvd_M : q ∣ M := Nat.dvd_of_mem_primeFactors hqM
+      have : q ∣ Nat.gcd g M := Nat.dvd_gcd hqg hq_dvd_M
+      rw [hcop_gM.gcd_eq_one] at this
+      exact hq_pr.not_dvd_one this
+    have hc := hcop_bad A hA q hq_pr hq_not_M
+    have : q ∣ Nat.gcd A.det q := Nat.dvd_gcd hqA (dvd_refl q)
+    rw [hc.gcd_eq_one] at this
+    exact hq_pr.not_dvd_one this
+  obtain ⟨hlen_all, hw_all, _, hcov_all⟩ := combineCoprimeLists_spec hcop_bad_good
+  have hlen_good_le : L_good.length ≤ g.divisors.card := by
+    dsimp [L_good]; rw [List.length_map, Finset.length_toList]
+    exact card_zmodSqrts_le_divisors_card hg_pos hcop_gM
+  have hw_good_le : listInvDetSum L_good ≤
+      ((∑ d ∈ g.divisors, chiZ (z.1 * z.2) d : ℤ) : ℝ) / (g : ℝ) := by
+    have hdet_g : ∀ B ∈ L_good, B.det = g := by
+      intro B hB; obtain ⟨t, _, rfl⟩ := List.mem_map.mp hB; rfl
+    rw [listInvDetSum_eq_of_det_eq hdet_g]
+    dsimp [L_good]; rw [List.length_map, Finset.length_toList]
+    refine div_le_div_of_nonneg_right ?_ (by positivity)
+    exact_mod_cast card_zmodSqrts_le_sum_chiZ hD hg_pos hcop_gM
+  have hlen_all_le : (combineCoprimeLists L_bad L_good).length ≤ 2 * e.divisors.card := by
+    rw [hlen_all, ← hbg_eq, card_divisors_mul_of_coprime hcop_bg]
+    have h2le : (if 2 ∈ M.primeFactors then 2 else 1) ≤ 2 := by split_ifs <;> omega
+    calc L_bad.length * L_good.length
+        ≤ (2 * b.divisors.card) * g.divisors.card :=
+          Nat.mul_le_mul (hlen_bad.trans (Nat.mul_le_mul_right _ h2le)) hlen_good_le
+      _ = 2 * (b.divisors.card * g.divisors.card) := by ring
+  have hshear := card_shear_filter_of_sublat_cover (α := α) hW₁ hW₂
+    (combineCoprimeLists L_bad L_good)
+    (fun x => Int.gcd x.1 x.2 = 1 ∧ (e : ℤ) ∣ sQuad z x)
+    (by
+      intro x _ ⟨hgcd, hdvd⟩
+      rw [← hbg_eq, Nat.cast_mul] at hdvd
+      have hdvd_b : (b : ℤ) ∣ sQuad z x := (dvd_mul_right _ _).trans hdvd
+      have hdvd_g : (g : ℤ) ∣ sQuad z x := (dvd_mul_left _ _).trans hdvd
+      obtain ⟨t, ht, hxt⟩ := mem_goodSublat_list hg_pos hcop_gM hgcd hdvd_g
+      have hg_ex : ∃ B ∈ L_good, x ∈ B.carrier :=
+        ⟨SkewSublat.good z g hg_pos hcop_gz2 t,
+         List.mem_map.mpr ⟨t, Finset.mem_toList.mpr ht, rfl⟩, hxt⟩
+      exact ⟨hgcd, hcov_all x (hcov_bad x hgcd hdvd_b) hg_ex⟩)
+  calc (((intShearRect2 α W₁ W₂).filter fun x =>
+          Int.gcd x.1 x.2 = 1 ∧ (e : ℤ) ∣ sQuad z x).card : ℝ)
+      ≤ (12 * W₁ * W₂) * listInvDetSum (combineCoprimeLists L_bad L_good) +
+          2 * ((combineCoprimeLists L_bad L_good).length : ℝ) := hshear
+    _ ≤ (12 * W₁ * W₂) *
+          ((2 * (((b.divisors.card : ℝ) * Real.sqrt (Nat.gcd b (z.1 * z.2).natAbs : ℝ)) / (b : ℝ))) *
+            (((∑ d ∈ g.divisors, chiZ (z.1 * z.2) d : ℤ) : ℝ) / (g : ℝ))) +
+          4 * (e.divisors.card : ℝ) := by
+        rw [hw_all]
+        have hprod_le := mul_le_mul hbad_le hw_good_le (listInvDetSum_nonneg _)
+          (mul_nonneg (by norm_num) (div_nonneg hbad_nn (Nat.cast_nonneg b)))
+        have hlen_r : ((combineCoprimeLists L_bad L_good).length : ℝ) ≤
+            2 * (e.divisors.card : ℝ) := by exact_mod_cast hlen_all_le
+        have hW_nn : 0 ≤ 12 * W₁ * W₂ := by positivity
+        linarith [mul_le_mul_of_nonneg_left hprod_le hW_nn]
+    _ = (24 * W₁ * W₂) *
+          (((b.divisors.card : ℝ) * Real.sqrt (Nat.gcd b (z.1 * z.2).natAbs : ℝ)) / (b : ℝ)) *
+          (((∑ d ∈ g.divisors, chiZ (z.1 * z.2) d : ℤ) : ℝ) / (g : ℝ)) +
+        4 * (e.divisors.card : ℝ) := by ring
+
 /-! ### Section 4: Proof of `card_small_z_openTriples_le` -/
 
-private lemma sum_arith_geom_sqrt_two_le (N : ℕ) :
+lemma sum_arith_geom_sqrt_two_le (N : ℕ) :
     (∑ r ∈ Finset.range N, ((r : ℝ) + 2) / (Real.sqrt 2) ^ r) ≤ 16 := by
   have h75_le : (7 / 5 : ℝ) ≤ Real.sqrt 2 := by
     rw [← Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 7 / 5)]
@@ -3392,7 +3880,7 @@ private lemma sum_arith_geom_sqrt_two_le (N : ℕ) :
         have hg0 : g 0 = 63 / 4 := by dsimp [g]; norm_num
         rw [hg0]; linarith
 
-private lemma divisors_card_le_two_mul_filter_sqrt {S : ℕ} (hS : 1 ≤ S) :
+lemma divisors_card_le_two_mul_filter_sqrt {S : ℕ} (hS : 1 ≤ S) :
     (S.divisors.card : ℝ) ≤
       2 * (((Finset.Icc 1 (Nat.sqrt S)).filter (fun e => e ∣ S)).card : ℝ) := by
   let D_low := (Finset.Icc 1 (Nat.sqrt S)).filter (fun e => e ∣ S)
@@ -3423,7 +3911,7 @@ private lemma divisors_card_le_two_mul_filter_sqrt {S : ℕ} (hS : 1 ≤ S) :
       _ = 2 * D_low.card := by ring
   exact_mod_cast hnat
 
-private lemma card_maxNorm2_eq_le {N : ℕ} (hN : 1 ≤ N) :
+lemma card_maxNorm2_eq_le {N : ℕ} (hN : 1 ≤ N) :
     (((intBox2 N).filter (fun p => MaxNorm2 p = N)).card : ℝ) ≤ 12 * (N : ℝ) := by
   let I := Finset.Icc (-(N : ℤ)) (N : ℤ)
   let B : Finset ℤ := {-(N : ℤ), (N : ℤ)}
@@ -3457,7 +3945,7 @@ private lemma card_maxNorm2_eq_le {N : ℕ} (hN : 1 ≤ N) :
       _ = 12 * N := by ring
   exact_mod_cast hnat
 
-private lemma sum_inv_maxNorm2_sq_box_le {M : ℕ} (hM : 1 ≤ M) :
+lemma sum_inv_maxNorm2_sq_box_le {M : ℕ} (hM : 1 ≤ M) :
     (∑ x ∈ (intBox2 M).filter (fun x => 1 ≤ MaxNorm2 x),
       (1 : ℝ) / ((MaxNorm2 x : ℝ) ^ 2)) ≤
       12 * (1 + Real.log (M : ℝ)) := by
@@ -3499,7 +3987,7 @@ private lemma sum_inv_maxNorm2_sq_box_le {M : ℕ} (hM : 1 ≤ M) :
     _ ≤ 12 * (1 + Real.log (M : ℝ)) :=
         mul_le_mul_of_nonneg_left (harmonic_Icc_le_one_add_log hM) (by norm_num)
 
-private lemma sum_badDivSum_box_le (Z_hi : ℕ) :
+lemma sum_badDivSum_box_le (Z_hi : ℕ) :
     (∑ z ∈ (intBox2 Z_hi).filter (fun z => Int.gcd z.1 z.2 = 1 ∧ z.1 ≠ 0 ∧ z.2 ≠ 0),
       (∑ d ∈ (z.1 * z.2).natAbs.divisors, ((d.divisors.card : ℝ) ^ 3) / (d : ℝ))) ≤
       36 * divisorsPow10Const * (Z_hi : ℝ) ^ 2 := by
@@ -3675,7 +4163,7 @@ private lemma sum_badDivSum_box_le (Z_hi : ℕ) :
     _ = 36 * divisorsPow10Const * (Z_hi : ℝ) ^ 2 := by
         rw [Real.sq_sqrt (le_trans (by norm_num) divisorsPow10Const_ge_one)]
 
-private lemma mem_shear_union_of_sQuad_le {z x : ℤ × ℤ} {X₀ r : ℕ}
+lemma mem_shear_union_of_sQuad_le {z x : ℤ × ℤ} {X₀ r : ℕ}
     (hz2 : z.2 ≠ 0) (hz_le : z.1.natAbs ≤ z.2.natAbs)
     (hX₀ : 1 ≤ X₀) (hx_max : MaxNorm2 x ≤ 2 * X₀)
     (hS_le : ((sQuad z x).natAbs : ℝ) ≤
@@ -3819,7 +4307,7 @@ private lemma exists_dyadic_level {S M : ℝ} (hS1 : 1 ≤ S) (hSM : S ≤ M) :
     have hdiv1 : M / (2 : ℝ) ^ K < 1 := (div_lt_one (by positivity)).mpr hMK
     linarith
 
-private lemma exists_dyadic_nat_shell {n M : ℕ} (hn1 : 1 ≤ n) (hnM : n ≤ M) :
+lemma exists_dyadic_nat_shell {n M : ℕ} (hn1 : 1 ≤ n) (hnM : n ≤ M) :
     ∃ k ∈ Finset.range (Nat.floor (2 * Real.log (M : ℝ)) + 2),
       2 ^ k ≤ n ∧ n < 2 ^ (k + 1) := by
   set K : ℕ := Nat.floor (2 * Real.log (M : ℝ)) + 2
@@ -4201,7 +4689,7 @@ private lemma large_x_dyadic_shell_prim_unram_le {z : ℤ × ℤ} {X₀ B_nat : 
         1536 * (X₀ : ℝ) * Real.sqrt (Z : ℝ) * LogB +
         32 * ((K : ℝ) * ((K : ℝ) + 2)) * LogB := by ring
 
-private lemma large_x_dyadic_shell_prim_le {z : ℤ × ℤ} {X₀ B_nat : ℕ}
+lemma large_x_dyadic_shell_prim_le {z : ℤ × ℤ} {X₀ B_nat : ℕ}
     (hz_cop : Int.gcd z.1 z.2 = 1) (hz1 : z.1 ≠ 0) (hz2 : z.2 ≠ 0)
     (hnsq : ¬ IsSquare (z.1 * z.2))
     (hX₀ : 1 ≤ X₀) (hB : 1 ≤ B_nat) (hXZ : X₀ * MaxNorm2 z ≤ B_nat) :
@@ -4266,10 +4754,10 @@ private lemma large_x_dyadic_shell_prim_le {z : ℤ × ℤ} {X₀ B_nat : ℕ}
     rw [hZ_sw, hprod_sw] at hsw
     exact hsw
 
-private def badDivZ (z : ℤ × ℤ) : ℝ :=
+def badDivZ (z : ℤ × ℤ) : ℝ :=
   ∑ d ∈ (z.1 * z.2).natAbs.divisors, ((d.divisors.card : ℝ) ^ 3) / (d : ℝ)
 
-private lemma badDivZ_nonneg (z : ℤ × ℤ) : 0 ≤ badDivZ z :=
+lemma badDivZ_nonneg (z : ℤ × ℤ) : 0 ≤ badDivZ z :=
   Finset.sum_nonneg fun _ _ => by positivity
 
 private lemma small_x_yFiberFolded_pointwise_le
