@@ -49,13 +49,11 @@ lemma volume_frontier_halfSpaceSet (m : ℕ) : volume (frontier (halfSpaceSet m)
   rw [hfr]
   exact volume_hyperplane_zero_eq_zero m
 
-lemma uniqueDiffOn_halfSpaceSet (m : ℕ) : UniqueDiffOn ℝ (halfSpaceSet m) :=
-  uniqueDiffOn_convex (fun _ hx _ hy _ _ _ _ _ => by dsimp [halfSpaceSet] at hx hy ⊢; positivity)
-    ⟨EuclideanSpace.single 0 1, by
-      change EuclideanSpace.single (0 : Fin (m + 1)) (1 : ℝ) ∈
-        interior { y : EuclideanSpace ℝ (Fin (m + 1)) | 0 ≤ y 0 }
-      rw [interior_halfSpace]
-      simp [EuclideanSpace.single]⟩
+lemma uniqueDiffOn_halfSpaceSet (m : ℕ) : UniqueDiffOn ℝ (halfSpaceSet m) := by
+  have heq : halfSpaceSet m = Set.range (modelWithCornersEuclideanHalfSpace (m + 1)) :=
+    (range_modelWithCornersEuclideanHalfSpace (m + 1)).symm
+  rw [heq]
+  exact (modelWithCornersEuclideanHalfSpace (m + 1)).uniqueDiffOn
 
 private lemma toLp_single {n : ℕ} (i : Fin n) :
     (PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin n => ℝ)).symm (Pi.single i (1 : ℝ)) =

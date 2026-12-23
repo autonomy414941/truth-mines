@@ -70,18 +70,6 @@ private lemma setLIntegral_eq_of_subset_of_ae_sdiff_eq_zero {α : Type*} [Measur
     rw [lintegral_congr_ae ((ae_restrict_iff' (hs₂.diff hs₁)).mpr hzero), lintegral_zero]
   rw [h0, add_zero]
 
-private lemma integrableOn_of_compact_subset {α : Type*} [MeasurableSpace α]
-    [TopologicalSpace α] [OpensMeasurableSpace α] [T2Space α]
-    {μ : Measure α} {s K : Set α} {f : α → ℝ}
-    (hs : MeasurableSet s) (hKc : IsCompact K) (hKs : K ⊆ s)
-    (hK : IntegrableOn f K μ) (hzero : ∀ x ∈ s, x ∉ K → f x = 0) :
-    IntegrableOn f s μ := by
-  have hunion : K ∪ (s \ K) = s := union_sdiff_cancel hKs
-  rw [← hunion]
-  refine hK.union ?_
-  exact (integrableOn_zero (s := s \ K) (μ := μ)).congr_fun
-    (fun x hx => (hzero x hx.1 hx.2).symm) (hs.diff hKc.isClosed.measurableSet)
-
 private def directionalDeriv (φ : M → ℝ) {p : M} (v : TangentSpace I p) : ℝ :=
   mfderiv I 𝓘(ℝ, ℝ) φ p v
 
@@ -93,8 +81,8 @@ structure AdmissibleModel (I : ModelWithCorners ℝ Euc H) (M : Type*)
   volume_frontier_zero : volume (frontier (range I)) = 0
   transition_interior_iff : ∀ {e₁ e₂ : OpenPartialHomeomorph M H},
     e₁ ∈ IsManifold.maximalAtlas I ∞ M → e₂ ∈ IsManifold.maximalAtlas I ∞ M →
-    ∀ (y : Euc), y ∈ chartOverlap I e₁ e₂ →
-      (chartTransition I e₁ e₂ y ∈ interior (range I) ↔ y ∈ interior (range I))
+    ∀ (y : Euc), y ∈ (I.extendCoordChange e₁ e₂).source →
+      (I.extendCoordChange e₁ e₂ y ∈ interior (range I) ↔ y ∈ interior (range I))
   dense_interior : Dense (I.interior M)
 
 theorem admissibleModel_boundaryless {N : Type*} [TopologicalSpace N]
@@ -121,13 +109,13 @@ theorem admissibleModel_halfSpace {m : ℕ} {N : Type*} [TopologicalSpace N]
   · intro e₁ e₂ he₁ he₂ y hy
     rw [interior_range_modelWithCornersEuclideanHalfSpace (m + 1)]
     have h1 : 0 ≤ y.ofLp 0 :=
-      (range_modelWithCornersEuclideanHalfSpace (m + 1) ▸ chartOverlap_subset_range e₁ e₂ hy :
+      (range_modelWithCornersEuclideanHalfSpace (m + 1) ▸ e₁.extend_target_subset_range hy.1 :
         y ∈ { y | 0 ≤ y.ofLp 0 })
-    have h2 : 0 ≤ (chartTransition (𝓡∂ (m + 1)) e₁ e₂ y).ofLp 0 :=
+    have h2 : 0 ≤ ((𝓡∂ (m + 1)).extendCoordChange e₁ e₂ y).ofLp 0 :=
       (range_modelWithCornersEuclideanHalfSpace (m + 1) ▸
-        chartOverlap_subset_range e₂ e₁ (chartTransition_mapsTo e₁ e₂ hy) :
-        chartTransition (𝓡∂ (m + 1)) e₁ e₂ y ∈ { y | 0 ≤ y.ofLp 0 })
-    change 0 < (chartTransition (𝓡∂ (m + 1)) e₁ e₂ y).ofLp 0 ↔ 0 < y.ofLp 0
+        e₂.extend_target_subset_range (by rw [← (𝓡∂ (m + 1)).extendCoordChange_symm]; exact ((𝓡∂ (m + 1)).extendCoordChange e₁ e₂).map_source hy : (𝓡∂ (m + 1)).extendCoordChange e₁ e₂ y ∈ ((𝓡∂ (m + 1)).extendCoordChange e₂ e₁).source).1 :
+        (𝓡∂ (m + 1)).extendCoordChange e₁ e₂ y ∈ { y | 0 ≤ y.ofLp 0 })
+    change 0 < ((𝓡∂ (m + 1)).extendCoordChange e₁ e₂ y).ofLp 0 ↔ 0 < y.ofLp 0
     rw [lt_iff_le_and_ne, lt_iff_le_and_ne]
     simp only [h1, h2, true_and]
     exact not_congr (by simpa only [eq_comm] using transition_zero_iff he₁ he₂ hy)
@@ -193,13 +181,13 @@ lemma measurableSet_extend_target (e : OpenPartialHomeomorph M H) :
     I.isClosed_range.measurableSet
 
 omit [ChartedSpace H M] [IsManifold I ∞ M] [MeasurableSpace M] [BorelSpace M] in
-lemma isOpen_chartOverlap_inter_interior (e₁ e₂ : OpenPartialHomeomorph M H) :
-    IsOpen (chartOverlap I e₁ e₂ ∩ interior (range I)) := by
-  have heq : chartOverlap I e₁ e₂ ∩ interior (range I) =
+lemma isOpen_extendCoordChange_source_inter_interior (e₁ e₂ : OpenPartialHomeomorph M H) :
+    IsOpen ((I.extendCoordChange e₁ e₂).source ∩ interior (range I)) := by
+  have heq : (I.extendCoordChange e₁ e₂).source ∩ interior (range I) =
       ((I.symm ⁻¹' e₁.target) ∩ (fun z : Euc => e₁.symm (I.symm z)) ⁻¹' e₂.source) ∩
         interior (range I) := by
     ext y
-    simp only [chartOverlap, mem_inter_iff, mem_extend_target_iff, mem_preimage]
+    simp only [ModelWithCorners.extendCoordChange, PartialEquiv.trans_source, PartialEquiv.symm_source, mem_inter_iff, mem_extend_target_iff, mem_preimage]
     constructor
     · rintro ⟨⟨⟨_, h1⟩, h2⟩, hi⟩
       exact ⟨⟨h1, (e₂.extend_source (I := I)) ▸ h2⟩, hi⟩
@@ -221,19 +209,19 @@ theorem chartLIntegral_eq_of_support_subset (hadm : AdmissibleModel I M)
     (he₂ : e₂ ∈ IsManifold.maximalAtlas I ∞ M)
     {f : M → ℝ≥0∞} (hsupp : ∀ p : M, f p ≠ 0 → p ∈ e₁.source ∩ e₂.source) :
     chartLIntegral g e₁ f = chartLIntegral g e₂ f := by
-  set s₁ : Set Euc := chartOverlap I e₁ e₂ ∩ interior (range I)
-  set s₂ : Set Euc := chartOverlap I e₂ e₁ ∩ interior (range I)
-  have hs₁_open : IsOpen s₁ := isOpen_chartOverlap_inter_interior e₁ e₂
+  set s₁ : Set Euc := (I.extendCoordChange e₁ e₂).source ∩ interior (range I)
+  set s₂ : Set Euc := (I.extendCoordChange e₂ e₁).source ∩ interior (range I)
+  have hs₁_open : IsOpen s₁ := isOpen_extendCoordChange_source_inter_interior e₁ e₂
   have hrestrict : ∀ (ea eb : OpenPartialHomeomorph M H)
       (hsup : ∀ p, f p ≠ 0 → p ∈ ea.source ∩ eb.source),
       chartLIntegral g ea f =
-        ∫⁻ y in chartOverlap I ea eb ∩ interior (range I),
+        ∫⁻ y in (I.extendCoordChange ea eb).source ∩ interior (range I),
           ENNReal.ofReal (chartVolumeDensity g ea y) * f ((ea.extend I).symm y) ∂volume := by
     intro ea eb hsup
     unfold chartLIntegral
     symm
     refine setLIntegral_eq_of_subset_of_ae_sdiff_eq_zero
-      (isOpen_chartOverlap_inter_interior ea eb).measurableSet
+      (isOpen_extendCoordChange_source_inter_interior ea eb).measurableSet
       (measurableSet_extend_target ea) (fun _ hy => hy.1.1) ?_
     filter_upwards [compl_mem_ae_iff.mpr hadm.volume_frontier_zero] with y hy_nfr hy_diff
     have hy_r : y ∈ range I := ea.extend_target_subset_range hy_diff.1
@@ -245,31 +233,31 @@ theorem chartLIntegral_eq_of_support_subset (hadm : AdmissibleModel I M)
       by_contra hne; exact hnot_eb (hsup _ hne).2
     rw [hf0, mul_zero]
   rw [hrestrict e₁ e₂ hsupp, hrestrict e₂ e₁ (fun p hp => (hsupp p hp).symm)]
-  have himg : chartTransition I e₁ e₂ '' s₁ = s₂ := by
+  have himg : I.extendCoordChange e₁ e₂ '' s₁ = s₂ := by
     ext z
     constructor
     · rintro ⟨y, ⟨hy_ov, hy_int⟩, rfl⟩
-      exact ⟨chartTransition_mapsTo e₁ e₂ hy_ov,
+      exact ⟨(by rw [← I.extendCoordChange_symm]; exact (I.extendCoordChange e₁ e₂).map_source hy_ov : I.extendCoordChange e₁ e₂ y ∈ (I.extendCoordChange e₂ e₁).source),
         (hadm.transition_interior_iff he₁ he₂ y hy_ov).mpr hy_int⟩
     · rintro ⟨hz_ov, hz_int⟩
-      refine ⟨chartTransition I e₂ e₁ z, ⟨chartTransition_mapsTo e₂ e₁ hz_ov,
+      refine ⟨I.extendCoordChange e₂ e₁ z, ⟨(by rw [← I.extendCoordChange_symm]; exact (I.extendCoordChange e₂ e₁).map_source hz_ov : I.extendCoordChange e₂ e₁ z ∈ (I.extendCoordChange e₁ e₂).source),
         (hadm.transition_interior_iff he₂ he₁ z hz_ov).mpr hz_int⟩, ?_⟩
-      simp only [chartTransition, Function.comp_apply]
-      rw [(e₁.extend I).left_inv hz_ov.2, (e₂.extend I).right_inv hz_ov.1]
+      simp only [ModelWithCorners.extendCoordChange, PartialEquiv.coe_trans, Function.comp_apply]
+      rw [(e₁.extend I).left_inv (by simpa using hz_ov.2), (e₂.extend I).right_inv hz_ov.1]
   have hf' : ∀ y ∈ s₁,
-      HasFDerivWithinAt (chartTransition I e₁ e₂)
-        (fderivWithin ℝ (chartTransition I e₁ e₂) (range I) y) s₁ y := by
+      HasFDerivWithinAt (I.extendCoordChange e₁ e₂)
+        (fderivWithin ℝ (I.extendCoordChange e₁ e₂) (range I) y) s₁ y := by
     intro y hy
-    have hcd := ((chartTransition_contDiffOn he₁ he₂).of_le (by simp : (1 : ℕ∞ω) ≤ (∞ : ℕ∞ω)) y hy.1).congr_set
-      (chartOverlap_eventuallyEq_range (I := I) e₁ e₂ hy.1)
+    have hcd := ((I.contDiffOn_extendCoordChange he₁ he₂).of_le (by simp : (1 : ℕ∞ω) ≤ (∞ : ℕ∞ω)) y hy.1).congr_set
+      (extendCoordChange_source_eventuallyEq_range (I := I) e₁ e₂ hy.1)
     exact (hcd.differentiableWithinAt one_ne_zero).hasFDerivWithinAt.mono
-      (fun _ hw => chartOverlap_subset_range e₁ e₂ hw.1)
-  have hinj : InjOn (chartTransition I e₁ e₂) s₁ :=
-    (chartTransition_injOn e₁ e₂).mono inter_subset_left
+      (fun _ hw => e₁.extend_target_subset_range hw.1.1)
+  have hinj : InjOn (I.extendCoordChange e₁ e₂) s₁ :=
+    ((I.extendCoordChange e₁ e₂).injOn).mono inter_subset_left
   change ∫⁻ y in s₁, _ ∂volume = ∫⁻ y in s₂, _ ∂volume
   rw [← himg, lintegral_image_eq_lintegral_abs_det_fderiv_mul volume hs₁_open.measurableSet hf' hinj]
   refine setLIntegral_congr_fun hs₁_open.measurableSet fun y hy => ?_
-  have hbase : (e₂.extend I).symm (chartTransition I e₁ e₂ y) = (e₁.extend I).symm y := by
+  have hbase : (e₂.extend I).symm (I.extendCoordChange e₁ e₂ y) = (e₁.extend I).symm y := by
     change (e₂.extend I).symm (e₂.extend I ((e₁.extend I).symm y)) = (e₁.extend I).symm y
     exact (e₂.extend I).left_inv hy.1.2
   rw [hbase, chartVolumeDensity_transform g he₁ he₂ hy.1, ENNReal.ofReal_mul (abs_nonneg _),
@@ -286,13 +274,13 @@ theorem chartIntegral_eq_of_support_subset (hadm : AdmissibleModel I M)
     {f : M → ℝ} (hsupp : ∀ p : M, f p ≠ 0 → p ∈ e₁.source ∩ e₂.source) :
     ∫ y in (e₁.extend I).target, chartVolumeDensity g e₁ y * f ((e₁.extend I).symm y) ∂volume =
     ∫ y in (e₂.extend I).target, chartVolumeDensity g e₂ y * f ((e₂.extend I).symm y) ∂volume := by
-  set s₁ : Set Euc := chartOverlap I e₁ e₂ ∩ interior (range I)
-  set s₂ : Set Euc := chartOverlap I e₂ e₁ ∩ interior (range I)
-  have hs₁_open : IsOpen s₁ := isOpen_chartOverlap_inter_interior e₁ e₂
+  set s₁ : Set Euc := (I.extendCoordChange e₁ e₂).source ∩ interior (range I)
+  set s₂ : Set Euc := (I.extendCoordChange e₂ e₁).source ∩ interior (range I)
+  have hs₁_open : IsOpen s₁ := isOpen_extendCoordChange_source_inter_interior e₁ e₂
   have hrestrict : ∀ (ea eb : OpenPartialHomeomorph M H)
       (hsup : ∀ p, f p ≠ 0 → p ∈ ea.source ∩ eb.source),
       ∫ y in (ea.extend I).target, chartVolumeDensity g ea y * f ((ea.extend I).symm y) ∂volume =
-      ∫ y in chartOverlap I ea eb ∩ interior (range I),
+      ∫ y in (I.extendCoordChange ea eb).source ∩ interior (range I),
         chartVolumeDensity g ea y * f ((ea.extend I).symm y) ∂volume := by
     intro ea eb hsup
     refine setIntegral_eq_of_subset_of_ae_sdiff_eq_zero
@@ -307,31 +295,31 @@ theorem chartIntegral_eq_of_support_subset (hadm : AdmissibleModel I M)
       by_contra hne; exact hnot_eb (hsup _ hne).2
     rw [hf0, mul_zero]
   rw [hrestrict e₁ e₂ hsupp, hrestrict e₂ e₁ (fun p hp => (hsupp p hp).symm)]
-  have himg : chartTransition I e₁ e₂ '' s₁ = s₂ := by
+  have himg : I.extendCoordChange e₁ e₂ '' s₁ = s₂ := by
     ext z
     constructor
     · rintro ⟨y, ⟨hy_ov, hy_int⟩, rfl⟩
-      exact ⟨chartTransition_mapsTo e₁ e₂ hy_ov,
+      exact ⟨(by rw [← I.extendCoordChange_symm]; exact (I.extendCoordChange e₁ e₂).map_source hy_ov : I.extendCoordChange e₁ e₂ y ∈ (I.extendCoordChange e₂ e₁).source),
         (hadm.transition_interior_iff he₁ he₂ y hy_ov).mpr hy_int⟩
     · rintro ⟨hz_ov, hz_int⟩
-      refine ⟨chartTransition I e₂ e₁ z, ⟨chartTransition_mapsTo e₂ e₁ hz_ov,
+      refine ⟨I.extendCoordChange e₂ e₁ z, ⟨(by rw [← I.extendCoordChange_symm]; exact (I.extendCoordChange e₂ e₁).map_source hz_ov : I.extendCoordChange e₂ e₁ z ∈ (I.extendCoordChange e₁ e₂).source),
         (hadm.transition_interior_iff he₂ he₁ z hz_ov).mpr hz_int⟩, ?_⟩
-      simp only [chartTransition, Function.comp_apply]
-      rw [(e₁.extend I).left_inv hz_ov.2, (e₂.extend I).right_inv hz_ov.1]
+      simp only [ModelWithCorners.extendCoordChange, PartialEquiv.coe_trans, Function.comp_apply]
+      rw [(e₁.extend I).left_inv (by simpa using hz_ov.2), (e₂.extend I).right_inv hz_ov.1]
   have hf' : ∀ y ∈ s₁,
-      HasFDerivWithinAt (chartTransition I e₁ e₂)
-        (fderivWithin ℝ (chartTransition I e₁ e₂) (range I) y) s₁ y := by
+      HasFDerivWithinAt (I.extendCoordChange e₁ e₂)
+        (fderivWithin ℝ (I.extendCoordChange e₁ e₂) (range I) y) s₁ y := by
     intro y hy
-    have hcd := ((chartTransition_contDiffOn he₁ he₂).of_le (by simp : (1 : ℕ∞ω) ≤ (∞ : ℕ∞ω)) y hy.1).congr_set
-      (chartOverlap_eventuallyEq_range (I := I) e₁ e₂ hy.1)
+    have hcd := ((I.contDiffOn_extendCoordChange he₁ he₂).of_le (by simp : (1 : ℕ∞ω) ≤ (∞ : ℕ∞ω)) y hy.1).congr_set
+      (extendCoordChange_source_eventuallyEq_range (I := I) e₁ e₂ hy.1)
     exact (hcd.differentiableWithinAt one_ne_zero).hasFDerivWithinAt.mono
-      (fun _ hw => chartOverlap_subset_range e₁ e₂ hw.1)
-  have hinj : InjOn (chartTransition I e₁ e₂) s₁ :=
-    (chartTransition_injOn e₁ e₂).mono inter_subset_left
+      (fun _ hw => e₁.extend_target_subset_range hw.1.1)
+  have hinj : InjOn (I.extendCoordChange e₁ e₂) s₁ :=
+    ((I.extendCoordChange e₁ e₂).injOn).mono inter_subset_left
   change ∫ y in s₁, _ ∂volume = ∫ y in s₂, _ ∂volume
   rw [← himg, integral_image_eq_integral_abs_det_fderiv_smul volume hs₁_open.measurableSet hf' hinj]
   refine setIntegral_congr_fun hs₁_open.measurableSet fun y hy => ?_
-  have hbase : (e₂.extend I).symm (chartTransition I e₁ e₂ y) = (e₁.extend I).symm y := by
+  have hbase : (e₂.extend I).symm (I.extendCoordChange e₁ e₂ y) = (e₁.extend I).symm y := by
     change (e₂.extend I).symm (e₂.extend I ((e₁.extend I).symm y)) = (e₁.extend I).symm y
     exact (e₂.extend I).left_inv hy.1.2
   simp only [smul_eq_mul, hbase]
@@ -405,7 +393,8 @@ lemma chartMeasure_integrable_of_hasCompactSupport [T2Space M]
       (e.extend I).target volume := by
     have hK_int : IntegrableOn (fun y => chartVolumeDensity g e y * f ((e.extend I).symm y))
         K volume := (hρf_cont.mono hK_sub).integrableOn_compact hK_comp
-    refine integrableOn_of_compact_subset ht_meas hK_comp hK_sub hK_int fun y hyt hnot => ?_
+    refine hK_int.of_forall_sdiff_eq_zero ht_meas fun y hy => ?_
+    obtain ⟨hyt, hnot⟩ := hy
     have hnot_ts : (e.extend I).symm y ∉ tsupport f := fun hts =>
       hnot ⟨(e.extend I).symm y, hts, (e.extend I).right_inv hyt⟩
     rw [image_eq_zero_of_notMem_tsupport hnot_ts, mul_zero]
@@ -663,8 +652,9 @@ theorem metricVolumeMeasure_integral_eq_chartIntegral [CompactSpace M] [T2Space 
         (ρ i ((e.extend I).symm y) * f ((e.extend I).symm y))) (e.extend I).target :=
       (chartVolumeDensity_contDiffOn g he).continuousOn.mul
         (((ρ i).contMDiff.continuous.mul hf_cont).comp_continuousOn (e.continuousOn_extend_symm))
-    refine integrableOn_of_compact_subset (measurableSet_extend_target e) hK_comp hK_sub
-      ((hcont.mono hK_sub).integrableOn_compact hK_comp) fun y hyt hnot => ?_
+    refine ((hcont.mono hK_sub).integrableOn_compact hK_comp).of_forall_sdiff_eq_zero
+      (measurableSet_extend_target e) fun y hy => ?_
+    obtain ⟨hyt, hnot⟩ := hy
     have hnt : (e.extend I).symm y ∉ tsupport f := fun hts =>
       hnot ⟨(e.extend I).symm y, hts, (e.extend I).right_inv hyt⟩
     rw [image_eq_zero_of_notMem_tsupport hnt, mul_zero, mul_zero]
@@ -726,14 +716,14 @@ theorem chartDivergence_eq_of_mem_inter (hadm : AdmissibleModel I M)
               have hcl := ((chartAt H x).extend I).left_inv
                 (((chartAt H x).extend_source (I := I)).symm ▸ mem_chart_source H x)
               have hxs_ext : x ∈ (ea.extend I).source := (ea.extend_source (I := I)).symm ▸ hxs
-              have hmem_ov : (chartAt H x).extend I x ∈ chartOverlap I (chartAt H x) ea := by
+              have hmem_ov : (chartAt H x).extend I x ∈ (I.extendCoordChange (chartAt H x) ea).source := by
                 refine ⟨((chartAt H x).extend I).map_source
                     (((chartAt H x).extend_source (I := I)).symm ▸ mem_chart_source H x), ?_⟩
                 change ((chartAt H x).extend I).symm ((chartAt H x).extend I x) ∈ (ea.extend I).source
                 rwa [hcl]
               have hi := (hadm.transition_interior_iff (IsManifold.chart_mem_maximalAtlas x) hea
                 ((chartAt H x).extend I x) hmem_ov).mpr hxi_r
-              simpa [chartTransition, Function.comp_apply, hcl] using hi
+              simpa [ModelWithCorners.extendCoordChange, PartialEquiv.coe_trans, Function.comp_apply, hcl] using hi
           · rintro ⟨⟨h1, h2⟩, hi⟩
             have hyt : y ∈ (ea.extend I).target := (mem_extend_target_iff (I := I) ea).mpr ⟨interior_subset hi, h1⟩
             exact ⟨(ea.extend I).symm y, h2, (ea.extend I).right_inv hyt⟩
@@ -819,14 +809,14 @@ theorem chartDivergence_eq_of_mem_inter (hadm : AdmissibleModel I M)
           have hcl := ((chartAt H x).extend I).left_inv
             (((chartAt H x).extend_source (I := I)).symm ▸ mem_chart_source H x)
           have hxs_ext : x ∈ (ec.extend I).source := (ec.extend_source (I := I)).symm ▸ hxs
-          have hmem_ov : (chartAt H x).extend I x ∈ chartOverlap I (chartAt H x) ec := by
+          have hmem_ov : (chartAt H x).extend I x ∈ (I.extendCoordChange (chartAt H x) ec).source := by
             refine ⟨((chartAt H x).extend I).map_source
                 (((chartAt H x).extend_source (I := I)).symm ▸ mem_chart_source H x), ?_⟩
             change ((chartAt H x).extend I).symm ((chartAt H x).extend I x) ∈ (ec.extend I).source
             rwa [hcl]
           have hi := (hadm.transition_interior_iff (IsManifold.chart_mem_maximalAtlas x) hec
             ((chartAt H x).extend I x) hmem_ov).mpr hxi_r
-          simpa [chartTransition, Function.comp_apply, hcl] using hi
+          simpa [ModelWithCorners.extendCoordChange, PartialEquiv.coe_trans, Function.comp_apply, hcl] using hi
         have hO_open : IsOpen ((ec.extend I).target ∩ interior (range I)) := by
           have : (ec.extend I).target ∩ interior (range I) =
               (I.symm ⁻¹' ec.target) ∩ interior (range I) := by
@@ -996,8 +986,9 @@ theorem chartDivergence_eq_of_mem_inter (hadm : AdmissibleModel I M)
               ((hφ_smooth.continuous.comp_continuousOn (ec.continuousOn_extend_symm)).mul
                 ((chartDivergence_continuousOn g hec hX).comp (ec.continuousOn_extend_symm)
                   (fun y hy => (ec.extend_source (I := I)) ▸ (ec.extend I).map_target hy)))
-          refine integrableOn_of_compact_subset (measurableSet_extend_target ec) hKc hKs
-            ((hc.mono hKs).integrableOn_compact hKc) fun y hyt hnot => ?_
+          refine ((hc.mono hKs).integrableOn_compact hKc).of_forall_sdiff_eq_zero
+            (measurableSet_extend_target ec) fun y hy => ?_
+          obtain ⟨hyt, hnot⟩ := hy
           have hφ0 : φ ((ec.extend I).symm y) = 0 := by
             by_contra hne; exact hnot ⟨(ec.extend I).symm y, hφ_tsupp (subset_tsupport _ hne),
               (ec.extend I).right_inv hyt⟩
@@ -1010,8 +1001,9 @@ theorem chartDivergence_eq_of_mem_inter (hadm : AdmissibleModel I M)
               (ec.extend I).target :=
             (chartVolumeDensity_contDiffOn g hec).continuousOn.mul
               (hmf_cont.comp_continuousOn (ec.continuousOn_extend_symm))
-          refine integrableOn_of_compact_subset (measurableSet_extend_target ec) hKc hKs
-            ((hc.mono hKs).integrableOn_compact hKc) fun y hyt hnot => ?_
+          refine ((hc.mono hKs).integrableOn_compact hKc).of_forall_sdiff_eq_zero
+            (measurableSet_extend_target ec) fun y hy => ?_
+          obtain ⟨hyt, hnot⟩ := hy
           have hnt : (ec.extend I).symm y ∉ tsupport φ := fun hts =>
             hnot ⟨(ec.extend I).symm y, hφ_tsupp hts, (ec.extend I).right_inv hyt⟩
           have hfev : φ =ᶠ[𝓝 ((ec.extend I).symm y)] (fun _ => (0 : ℝ)) := by
@@ -1117,12 +1109,13 @@ theorem chartDivergence_eq_of_mem_inter (hadm : AdmissibleModel I M)
             ((hφ_smooth.continuous.comp_continuousOn (ea.continuousOn_extend_symm)).mul
               (hd.comp (ea.continuousOn_extend_symm)
                 (fun y hy => (ea.extend_source (I := I)) ▸ (ea.extend I).map_target hy)))
-          refine integrableOn_of_compact_subset (measurableSet_extend_target ea) hKc hKs
-            ((hc.mono hKs).integrableOn_compact hKc) fun y hyt hnot => ?_
+          refine ((hc.mono hKs).integrableOn_compact hKc).of_forall_sdiff_eq_zero
+            (measurableSet_extend_target ea) fun y hy => ?_
+          obtain ⟨hyt, hnot⟩ := hy
           have hφ0 : φ ((ea.extend I).symm y) = 0 := by
             by_contra hne; exact hnot ⟨(ea.extend I).symm y, hφ_tsupp (subset_tsupport _ hne),
               (ea.extend I).right_inv hyt⟩
-          rw [hφ0, zero_mul, mul_zero]
+          simp only [Pi.mul_apply, Function.comp_apply, hφ0, zero_mul, mul_zero]
         -- subtract the two chart divergence integrals on ea.extend I target
         have hsub_val :
             ∫ y in (ea.extend I).target,
@@ -1150,8 +1143,9 @@ theorem chartDivergence_eq_of_mem_inter (hadm : AdmissibleModel I M)
                   (by rintro _ ⟨x, hx, rfl⟩
                       rw [(ea.extend I).left_inv ((ea.extend_source (I := I)).symm ▸ (hK_W hx).1.1.1)]
                       exact (hK_W hx).1.1.2)))
-          refine integrableOn_of_compact_subset (measurableSet_extend_target ea) hKc hKs
-            (hcd.integrableOn_compact hKc) fun y hyt hnot => ?_
+          refine (hcd.integrableOn_compact hKc).of_forall_sdiff_eq_zero
+            (measurableSet_extend_target ea) fun y hy => ?_
+          obtain ⟨hyt, hnot⟩ := hy
           have hφ0 : φ ((ea.extend I).symm y) = 0 := by
             by_contra hne; exact hnot ⟨(ea.extend I).symm y, hφ_tsupp (subset_tsupport _ hne),
               (ea.extend I).right_inv hyt⟩
@@ -1178,8 +1172,9 @@ theorem chartDivergence_eq_of_mem_inter (hadm : AdmissibleModel I M)
         have hint : IntegrableOn (fun y => chartVolumeDensity g ea y * (φ ((ea.extend I).symm y) *
             (chartDivergence g ea X ((ea.extend I).symm y) -
               chartDivergence g eb X ((ea.extend I).symm y)))) (ea.extend I).target volume :=
-          integrableOn_of_compact_subset (measurableSet_extend_target ea) hKc hKs
-            (hcd.integrableOn_compact hKc) fun y hyt hnot => by
+          (hcd.integrableOn_compact hKc).of_forall_sdiff_eq_zero
+            (measurableSet_extend_target ea) fun y hy => by
+              obtain ⟨hyt, hnot⟩ := hy
               have hφ0 : φ ((ea.extend I).symm y) = 0 := by
                 by_contra hne; exact hnot ⟨(ea.extend I).symm y, hφ_tsupp (subset_tsupport _ hne),
                   (ea.extend I).right_inv hyt⟩
@@ -1321,7 +1316,7 @@ theorem boundaryChartLIntegral_eq_of_support_subset (g : PseudoRiemannianMetric 
       (e₁.extend I∂).symm (halfSpaceEmbedding m y') := by
     rw [boundaryTransition_embed_eq he₁ he₂ hy']
     change (e₂.extend I∂).symm (e₂.extend I∂ ((e₁.extend I∂).symm (halfSpaceEmbedding m y'))) = _
-    exact (e₂.extend I∂).left_inv hy'.2
+    exact (e₂.extend I∂).left_inv (by simpa using hy'.2)
   rw [hbase, boundaryVolumeDensity_transform g he₁ he₂ hy', ENNReal.ofReal_mul (abs_nonneg _),
     mul_assoc]
 
@@ -1386,8 +1381,9 @@ lemma boundaryChartMeasure_integrable_of_hasCompactSupport [T2Space M]
     (boundaryVolumeDensity_continuousOn g he).mul (hf_cont.comp_continuousOn hcont_map)
   have hρf_int : IntegrableOn (fun y' => boundaryVolumeDensity g e y' *
       f ((e.extend I∂).symm (halfSpaceEmbedding m y'))) (boundaryDom e) volume := by
-    refine integrableOn_of_compact_subset hd_meas hK_comp hK_sub
-      ((hρf_cont.mono hK_sub).integrableOn_compact hK_comp) fun y' hd hnot => ?_
+    refine ((hρf_cont.mono hK_sub).integrableOn_compact hK_comp).of_forall_sdiff_eq_zero
+      hd_meas fun y' hy => ?_
+    obtain ⟨hd, hnot⟩ := hy
     have hnt : (e.extend I∂).symm (halfSpaceEmbedding m y') ∉ tsupport f := fun hts =>
       hnot ⟨e.extend I∂ ((e.extend I∂).symm (halfSpaceEmbedding m y')),
         ⟨(e.extend I∂).symm (halfSpaceEmbedding m y'), ⟨hts, by

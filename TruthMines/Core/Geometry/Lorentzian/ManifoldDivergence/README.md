@@ -19,8 +19,12 @@ parallel metric proxies or re-implemented partitions of unity:
   (derivation counterpart of `hasFDerivWithinAt_det`).
 * Mathlib's `ModelWithCorners` (including the half-space model `𝓡∂ (m + 1)` and
   boundaryless model `𝓘(ℝ, EuclideanSpace ℝ (Fin n))`),
+  `ModelWithCorners.extendCoordChange` (and `contDiffOn_extendCoordChange`,
+  `uniqueDiffOn_extendCoordChange_source`, `extendCoordChange_source_mem_nhdsWithin`,
+  `isInvertible_fderivWithin_extendCoordChange`), `isInvertible_mfderiv_extend`,
   `SmoothPartitionOfUnity`, `MeasureTheory.integral_divergence_of_hasFDerivAt_off_countable`,
-  and the Jacobian change-of-variables formula.
+  `MeasureTheory.IntegrableOn.of_forall_sdiff_eq_zero`, `Continuous.matrix_det`,
+  `WithLp.ofLp_sum`, and the Jacobian change-of-variables formula.
 
 ## Module layout
 
@@ -36,10 +40,10 @@ parallel metric proxies or re-implemented partitions of unity:
   `EuclideanHalfSpace (m + 1)`
   (`integral_halfSpace_divergence_of_hasCompactSupport`, derived from Mathlib's
   `MeasureTheory.Integral.DivergenceTheorem`).
-* [ChartGeometry.lean](ChartGeometry.lean): chart overlaps and
-  transitions, `chartGram` (matched to `ChartMetricGram.gram` via
-  `chartGram_eq_gram`), `chartVolumeDensity` (`√|det g|`) with change-of-variables
-  transformation law, `chartVecCoord`, and `chartDivergence`.
+* [ChartGeometry.lean](ChartGeometry.lean): chart transition helpers built directly
+  on Mathlib's `ModelWithCorners.extendCoordChange`, `chartGram` (matched to
+  `ChartMetricGram.gram` via `chartGram_eq_gram`), `chartVolumeDensity` (`√|det g|`)
+  with change-of-variables transformation law, `chartVecCoord`, and `chartDivergence`.
 * [BoundaryGeometry.lean](BoundaryGeometry.lean):
   `HasNonNullBoundary`, `IsRiemannian`, induced `boundaryGram` and
   `boundaryVolumeDensity`, `outwardUnitNormal`, `boundarySign` (`g(ν, ν) ∈ {±1}`,
@@ -83,8 +87,8 @@ parallel metric proxies or re-implemented partitions of unity:
   `global_divergence_theorem_of_leviCivita`, and
   `boundaryless_divergence_eq_zero_of_leviCivita`: identification of
   `metricDivergence` with the trace `covDivergence` of any compatible
-  torsion-free Mathlib `CovariantDerivative` at interior points, lifting the
-  global theorems to `covDivergence`.
+  torsion-free Mathlib `CovariantDerivative` at interior points (under
+  `hadm : AdmissibleModel I M`), lifting the global theorems to `covDivergence`.
 
 ## References and sign conventions
 

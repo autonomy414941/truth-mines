@@ -706,19 +706,11 @@ private lemma cov_finset_sum {ι : Type*}
       funext q; simp [Finset.sum_insert hat]
     rw [hfn, cov.isCovariantDerivativeOnUniv.add ha hsum_d, ih ht, Finset.sum_insert hat]
 
-omit [IsManifold I ∞ M] in
-private lemma isInvertible_mfderiv_extend_of_mem_maximalAtlas
-    {e : OpenPartialHomeomorph M H} (he : e ∈ IsManifold.maximalAtlas I ∞ M)
-    {p : M} (hp : p ∈ e.source) :
-    (mfderiv I 𝓘(ℝ, Euc) (e.extend I) p).IsInvertible := by
-  refine ⟨chartCoordEquiv he hp, ?_⟩
-  ext v
-  rfl
-
-/-- At every interior point `p ∈ I.interior M`, the coordinate divergence `metricDivergence g X p`
-agrees unconditionally with the intrinsic covariant divergence `covDivergence cov X p` of any
-metric-compatible torsion-free connection `cov` (Levi-Civita connection from `LeviCivitaChart.lean`),
-via Koszul's six-term identity and Jacobi's determinant derivative formula. -/
+/-- At every interior point `p ∈ I.interior M`, assuming `hadm : AdmissibleModel I M`, the
+coordinate divergence `metricDivergence g X p` agrees with the intrinsic covariant divergence
+`covDivergence cov X p` of any metric-compatible torsion-free connection `cov` (Levi-Civita
+connection from `LeviCivitaChart.lean`), via Koszul's six-term identity and Jacobi's determinant
+derivative formula. -/
 theorem metricDivergence_eq_covDivergence (hadm : AdmissibleModel I M) [T2Space M]
     (g : PseudoRiemannianMetric I M)
     (cov : CovariantDerivative I Euc (TangentSpace I : M → Type _))
@@ -741,18 +733,18 @@ theorem metricDivergence_eq_covDivergence (hadm : AdmissibleModel I M) [T2Space 
     have hmem_ri : (chartAt H q).extend I q ∈ interior (range I) := by
       refine interior_mono ?_ h1
       rw [(chartAt H q).extend_target]; exact inter_subset_right
-    have hov : (chartAt H q).extend I q ∈ chartOverlap I (chartAt H q) e :=
+    have hov : (chartAt H q).extend I q ∈ (I.extendCoordChange (chartAt H q) e).source :=
       ⟨((chartAt H q).extend I).map_source
         (((chartAt H q).extend_source (I := I)).symm ▸ mem_chart_source H q),
-       by rw [Set.mem_preimage, (e.extend_source (I := I))]
+       by rw [Set.mem_preimage, PartialEquiv.symm_symm, (e.extend_source (I := I))]
           rw [((chartAt H q).extend I).left_inv
             (((chartAt H q).extend_source (I := I)).symm ▸ mem_chart_source H q)]
           exact hqs⟩
     have hmem_e : e.extend I q ∈ interior (range I) := by
       have htr := (hadm.transition_interior_iff (IsManifold.chart_mem_maximalAtlas q) he
         ((chartAt H q).extend I q) hov).mpr hmem_ri
-      have hval : chartTransition I (chartAt H q) e ((chartAt H q).extend I q) = e.extend I q := by
-        unfold chartTransition
+      have hval : I.extendCoordChange (chartAt H q) e ((chartAt H q).extend I q) = e.extend I q := by
+        simp only [ModelWithCorners.extendCoordChange, PartialEquiv.coe_trans]
         change e.extend I (((chartAt H q).extend I).symm ((chartAt H q).extend I q)) = e.extend I q
         rw [((chartAt H q).extend I).left_inv
           (((chartAt H q).extend_source (I := I)).symm ▸ mem_chart_source H q)]
@@ -784,12 +776,14 @@ theorem metricDivergence_eq_covDivergence (hadm : AdmissibleModel I M) [T2Space 
       contMDiffAt_vectorSpace_iff_contDiffAt.mpr contDiffAt_const
     have he_cmd : ContMDiffAt I 𝓘(ℝ, Euc) ∞ (e.extend I) q :=
       (e.contMDiffOn_extend (I := I) he).contMDiffAt (e.open_source.mem_nhds hq.1)
+    have he1 : e ∈ IsManifold.maximalAtlas I 1 M :=
+      IsManifold.maximalAtlas_subset_of_le (by simp) he
     have hsm := hconst.mpullback_vectorField_preimage he_cmd
-      (isInvertible_mfderiv_extend_of_mem_maximalAtlas he hq.1) (by simp)
+      (isInvertible_mfderiv_extend he1 hq.1) (by simp)
     exact hsm.mdifferentiableAt (by simp)
   have hE_push : ∀ i : Fin n, ∀ q ∈ U,
       mfderiv I 𝓘(ℝ, Euc) (e.extend I) q (E_fld i q) = EuclideanSpace.single i 1 := fun i q hq =>
-    (isInvertible_mfderiv_extend_of_mem_maximalAtlas he hq.1).self_apply_inverse _
+    (isInvertible_mfderiv_extend (IsManifold.maximalAtlas_subset_of_le (by simp) he) hq.1).self_apply_inverse _
   have hE_basis : ∀ (i : Fin n) (q : M) (hq : q ∈ U),
       E_fld i q = chartBasis he hq.1 i := by
     intro i q hq

@@ -39,16 +39,6 @@ variable {n : ℕ} {H M : Type*} [TopologicalSpace H]
 
 local notation "Euc" => EuclideanSpace ℝ (Fin n)
 
-/-- Coordinate transition map `φ₂ ∘ φ₁⁻¹` between two extended charts. -/
-def chartTransition (I : ModelWithCorners ℝ Euc H)
-    (e₁ e₂ : OpenPartialHomeomorph M H) : Euc → Euc :=
-  (e₂.extend I) ∘ (e₁.extend I).symm
-
-/-- Overlap domain of `chartTransition I e₁ e₂` in the target of `e₁.extend I`. -/
-def chartOverlap (I : ModelWithCorners ℝ Euc H)
-    (e₁ e₂ : OpenPartialHomeomorph M H) : Set Euc :=
-  (e₁.extend I).target ∩ (e₁.extend I).symm ⁻¹' (e₂.extend I).source
-
 omit [ChartedSpace H M] [IsManifold I ∞ M] in
 lemma mem_extend_target_iff (e : OpenPartialHomeomorph M H) {y : Euc} :
     y ∈ (e.extend I).target ↔ y ∈ range I ∧ I.symm y ∈ e.target := by
@@ -64,34 +54,14 @@ lemma extend_target_eventuallyEq_range (e : OpenPartialHomeomorph M H)
   rwa [(e.extend I).right_inv hy] at h
 
 omit [ChartedSpace H M] [IsManifold I ∞ M] in
-lemma chartOverlap_subset_range (e₁ e₂ : OpenPartialHomeomorph M H) :
-    chartOverlap I e₁ e₂ ⊆ range I :=
-  fun _ hy => e₁.extend_target_subset_range hy.1
-
-omit [ChartedSpace H M] [IsManifold I ∞ M] in
-lemma chartOverlap_eventuallyEq_range (e₁ e₂ : OpenPartialHomeomorph M H)
-    {y : Euc} (hy : y ∈ chartOverlap I e₁ e₂) :
-    chartOverlap I e₁ e₂ =ᶠ[𝓝 y] range I := by
-  have hm := (mem_extend_target_iff (I := I) e₁).mp hy.1
-  have hcont : ContinuousAt (fun z : Euc => e₁.symm (I.symm z)) y :=
-    (e₁.continuousOn_symm.continuousAt (e₁.open_target.mem_nhds hm.2)).comp
-      I.continuous_invFun.continuousAt
-  have hopen1 : I.symm ⁻¹' e₁.target ∈ 𝓝 y :=
-    (e₁.open_target.preimage I.continuous_invFun).mem_nhds hm.2
-  have hopen2 : (fun z : Euc => e₁.symm (I.symm z)) ⁻¹' e₂.source ∈ 𝓝 y :=
-    hcont.preimage_mem_nhds (e₂.open_source.mem_nhds ((e₂.extend_source (I := I)) ▸ hy.2))
-  filter_upwards [Filter.inter_mem hopen1 hopen2] with z ⟨hz1, hz2⟩
-  refine propext ⟨fun h => chartOverlap_subset_range e₁ e₂ h, fun hz => ?_⟩
-  exact ⟨(mem_extend_target_iff (I := I) e₁).mpr ⟨hz, hz1⟩,
-    (e₂.extend_source (I := I)).symm ▸ hz2⟩
-
-omit [ChartedSpace H M] [IsManifold I ∞ M] in
-lemma chartOverlap_uniqueDiffOn (e₁ e₂ : OpenPartialHomeomorph M H) :
-    UniqueDiffOn ℝ (chartOverlap I e₁ e₂) := by
-  intro y hy
-  have h := I.uniqueDiffOn y (chartOverlap_subset_range e₁ e₂ hy)
-  exact h.mono_nhds (nhdsWithin_eq_iff_eventuallyEqSet.mpr
-    (chartOverlap_eventuallyEq_range (I := I) e₁ e₂ hy).symm).le
+lemma extendCoordChange_source_eventuallyEq_range (e₁ e₂ : OpenPartialHomeomorph M H)
+    {y : Euc} (hy : y ∈ (I.extendCoordChange e₁ e₂).source) :
+    (I.extendCoordChange e₁ e₂).source =ᶠ[𝓝 y] range I :=
+  nhdsWithin_eq_iff_eventuallyEqSet.mp <|
+    le_antisymm
+      (nhdsWithin_mono y fun _ h => e₁.extend_target_subset_range h.1)
+      (le_inf nhdsWithin_le_nhds
+        (Filter.le_principal_iff.mpr (I.extendCoordChange_source_mem_nhdsWithin hy)))
 
 omit [ChartedSpace H M] [IsManifold I ∞ M] in
 lemma extend_target_uniqueDiffOn (e : OpenPartialHomeomorph M H) :
@@ -100,41 +70,6 @@ lemma extend_target_uniqueDiffOn (e : OpenPartialHomeomorph M H) :
   have h := I.uniqueDiffOn y (e.extend_target_subset_range hy)
   exact h.mono_nhds (nhdsWithin_eq_iff_eventuallyEqSet.mpr
     (extend_target_eventuallyEq_range (I := I) e hy).symm).le
-
-omit [ChartedSpace H M] [IsManifold I ∞ M] in
-lemma chartTransition_mapsTo (e₁ e₂ : OpenPartialHomeomorph M H) :
-    MapsTo (chartTransition I e₁ e₂) (chartOverlap I e₁ e₂) (chartOverlap I e₂ e₁) := by
-  intro y hy
-  refine ⟨(e₂.extend I).map_source hy.2, ?_⟩
-  show (e₂.extend I).symm (e₂.extend I ((e₁.extend I).symm y)) ∈ (e₁.extend I).source
-  rw [(e₂.extend I).left_inv hy.2]
-  exact (e₁.extend I).map_target hy.1
-
-omit [ChartedSpace H M] [IsManifold I ∞ M] in
-lemma chartTransition_injOn (e₁ e₂ : OpenPartialHomeomorph M H) :
-    InjOn (chartTransition I e₁ e₂) (chartOverlap I e₁ e₂) := by
-  intro y₁ hy₁ y₂ hy₂ heq
-  have h1 := congrArg (e₂.extend I).symm heq
-  simp only [chartTransition, Function.comp_apply, (e₂.extend I).left_inv hy₁.2,
-    (e₂.extend I).left_inv hy₂.2] at h1
-  have h2 := congrArg (e₁.extend I) h1
-  rw [(e₁.extend I).right_inv hy₁.1, (e₁.extend I).right_inv hy₂.1] at h2
-  exact h2
-
-omit [IsManifold I ∞ M] in
-/-- Any transition map between charts in the maximal `C^∞` atlas is `C^∞` on their overlap. -/
-theorem chartTransition_contDiffOn {e₁ e₂ : OpenPartialHomeomorph M H}
-    (he₁ : e₁ ∈ IsManifold.maximalAtlas I ∞ M)
-    (he₂ : e₂ ∈ IsManifold.maximalAtlas I ∞ M) :
-    ContDiffOn ℝ ∞ (chartTransition I e₁ e₂) (chartOverlap I e₁ e₂) := by
-  have hmem : e₁.symm.trans e₂ ∈ contDiffGroupoid ∞ I :=
-    StructureGroupoid.compatible_of_mem_maximalAtlas he₁ he₂
-  refine hmem.1.congr (fun _ _ => rfl) |>.mono ?_
-  intro y hy
-  have hm := (mem_extend_target_iff (I := I) e₁).mp hy.1
-  refine ⟨⟨hm.2, ?_⟩, hm.1⟩
-  show e₁.symm (I.symm y) ∈ e₂.source
-  exact (e₂.extend_source (I := I)) ▸ hy.2
 
 /-- The differential of `e.extend I` as a continuous linear equivalence on `TangentSpace I p`. -/
 def chartCoordEquiv {e : OpenPartialHomeomorph M H}
@@ -227,23 +162,23 @@ def chartDivergence (g : PseudoRiemannianMetric I M) (e : OpenPartialHomeomorph 
       (fun y => chartVolumeDensity g e y * chartVecCoord e X y i)
       (range I) (e.extend I p) (EuclideanSpace.single i 1)
 
-/-- The Jacobian matrix of `chartTransition I e₁ e₂` at `y`. -/
+/-- The Jacobian matrix of `I.extendCoordChange e₁ e₂` at `y`. -/
 def transitionJac (I : ModelWithCorners ℝ Euc H) (e₁ e₂ : OpenPartialHomeomorph M H)
     (y : Euc) : Matrix (Fin n) (Fin n) ℝ :=
   LinearMap.toMatrix (EuclideanSpace.basisFun (Fin n) ℝ).toBasis
     (EuclideanSpace.basisFun (Fin n) ℝ).toBasis
-    (fderivWithin ℝ (chartTransition I e₁ e₂) (range I) y).toLinearMap
+    (fderivWithin ℝ (I.extendCoordChange e₁ e₂) (range I) y).toLinearMap
 
 omit [ChartedSpace H M] [IsManifold I ∞ M] in
 lemma transitionJac_apply (e₁ e₂ : OpenPartialHomeomorph M H) (y : Euc) (i j : Fin n) :
     transitionJac I e₁ e₂ y i j =
-      (fderivWithin ℝ (chartTransition I e₁ e₂) (range I) y (EuclideanSpace.single j 1)) i := by
+      (fderivWithin ℝ (I.extendCoordChange e₁ e₂) (range I) y (EuclideanSpace.single j 1)) i := by
   simp [transitionJac, LinearMap.toMatrix_apply, EuclideanSpace.basisFun_apply]
 
 omit [ChartedSpace H M] [IsManifold I ∞ M] in
 lemma transitionJac_det (e₁ e₂ : OpenPartialHomeomorph M H) (y : Euc) :
     (transitionJac I e₁ e₂ y).det =
-      (fderivWithin ℝ (chartTransition I e₁ e₂) (range I) y).det := by
+      (fderivWithin ℝ (I.extendCoordChange e₁ e₂) (range I) y).det := by
   simp [transitionJac]
 
 private lemma mfderivWithin_self_eq_fderivWithin (f : Euc → Euc) (s : Set Euc) (y : Euc) :
@@ -255,8 +190,8 @@ omit [IsManifold I ∞ M] in
 lemma mfderivWithin_transition_eq_comp {e₁ e₂ : OpenPartialHomeomorph M H}
     (he₁ : e₁ ∈ IsManifold.maximalAtlas I ∞ M)
     (he₂ : e₂ ∈ IsManifold.maximalAtlas I ∞ M)
-    {y : Euc} (hy : y ∈ chartOverlap I e₁ e₂) :
-    fderivWithin ℝ (chartTransition I e₁ e₂) (range I) y =
+    {y : Euc} (hy : y ∈ (I.extendCoordChange e₁ e₂).source) :
+    fderivWithin ℝ (I.extendCoordChange e₁ e₂) (range I) y =
       (mfderiv I 𝓘(ℝ, Euc) (e₂.extend I) ((e₁.extend I).symm y)).comp
         (mfderiv[range I] (e₁.extend I).symm y) := by
   have he₁1 : e₁ ∈ IsManifold.maximalAtlas I 1 M :=
@@ -267,64 +202,34 @@ lemma mfderivWithin_transition_eq_comp {e₁ e₂ : OpenPartialHomeomorph M H}
   rw [← mfderivWithin_self_eq_fderivWithin]
   exact mfderiv_comp_mfderivWithin y (e₂.mdifferentiableAt_extend he₂1 he2s)
     (mdifferentiableWithinAt_extend_symm he₁1 hy.1)
-    (I.uniqueMDiffOn y (chartOverlap_subset_range e₁ e₂ hy))
+    (I.uniqueMDiffOn y (e₁.extend_target_subset_range hy.1))
 
 omit [IsManifold I ∞ M] in
 theorem transitionJac_isUnit {e₁ e₂ : OpenPartialHomeomorph M H}
     (he₁ : e₁ ∈ IsManifold.maximalAtlas I ∞ M)
     (he₂ : e₂ ∈ IsManifold.maximalAtlas I ∞ M)
-    {y : Euc} (hy : y ∈ chartOverlap I e₁ e₂) :
+    {y : Euc} (hy : y ∈ (I.extendCoordChange e₁ e₂).source) :
     IsUnit (transitionJac I e₁ e₂ y).det := by
-  have hz : chartTransition I e₁ e₂ y ∈ chartOverlap I e₂ e₁ := chartTransition_mapsTo e₁ e₂ hy
-  have h1_diff : HasFDerivWithinAt (chartTransition I e₁ e₂)
-      (fderivWithin ℝ (chartTransition I e₁ e₂) (range I) y) (range I) y :=
-    (((chartTransition_contDiffOn he₁ he₂).of_le (by simp : (1 : ℕ∞ω) ≤ ∞) y hy).congr_set
-      (chartOverlap_eventuallyEq_range (I := I) e₁ e₂ hy)).differentiableWithinAt one_ne_zero
-      |>.hasFDerivWithinAt
-  have h2_diff : HasFDerivWithinAt (chartTransition I e₂ e₁)
-      (fderivWithin ℝ (chartTransition I e₂ e₁) (range I) (chartTransition I e₁ e₂ y))
-      (range I) (chartTransition I e₁ e₂ y) :=
-    (((chartTransition_contDiffOn he₂ he₁).of_le (by simp : (1 : ℕ∞ω) ≤ ∞) _ hz).congr_set
-      (chartOverlap_eventuallyEq_range (I := I) e₂ e₁ hz)).differentiableWithinAt one_ne_zero
-      |>.hasFDerivWithinAt
-  have hcomp_deriv : HasFDerivWithinAt (chartTransition I e₂ e₁ ∘ chartTransition I e₁ e₂)
-      ((fderivWithin ℝ (chartTransition I e₂ e₁) (range I) (chartTransition I e₁ e₂ y)).comp
-        (fderivWithin ℝ (chartTransition I e₁ e₂) (range I) y)) (range I) y :=
-    h2_diff.comp y h1_diff (fun _ _ => mem_range_self _)
-  have hid_eq : chartTransition I e₂ e₁ ∘ chartTransition I e₁ e₂ =ᶠ[𝓝[range I] y] id := by
-    have hev := chartOverlap_eventuallyEq_range (I := I) e₁ e₂ hy
-    filter_upwards [nhdsWithin_le_nhds hev, self_mem_nhdsWithin] with w hw hwr
-    have hm : w ∈ chartOverlap I e₁ e₂ := Eq.mp hw.symm hwr
-    simp only [Function.comp_apply, id_eq, chartTransition,
-      (e₂.extend I).left_inv hm.2, (e₁.extend I).right_inv hm.1]
-  have hid_deriv : HasFDerivWithinAt (chartTransition I e₂ e₁ ∘ chartTransition I e₁ e₂)
-      (ContinuousLinearMap.id ℝ Euc) (range I) y :=
-    (hasFDerivWithinAt_id y (range I)).congr_of_eventuallyEq hid_eq (by
-      simp only [Function.comp_apply, id_eq, chartTransition,
-        (e₂.extend I).left_inv hy.2, (e₁.extend I).right_inv hy.1])
-  have hclm_eq : (fderivWithin ℝ (chartTransition I e₂ e₁) (range I) (chartTransition I e₁ e₂ y)).comp
-      (fderivWithin ℝ (chartTransition I e₁ e₂) (range I) y) = ContinuousLinearMap.id ℝ Euc :=
-    (hcomp_deriv.fderivWithin (I.uniqueDiffOn y (chartOverlap_subset_range e₁ e₂ hy))).symm.trans
-      (hid_deriv.fderivWithin (I.uniqueDiffOn y (chartOverlap_subset_range e₁ e₂ hy)))
-  have hmul :
-      (transitionJac I e₂ e₁ (chartTransition I e₁ e₂ y)) * (transitionJac I e₁ e₂ y) = 1 := by
-    simp only [transitionJac, ← LinearMap.toMatrix_comp]
-    have hlin : (fderivWithin ℝ (chartTransition I e₂ e₁) (range I) (chartTransition I e₁ e₂ y)).toLinearMap.comp
-        (fderivWithin ℝ (chartTransition I e₁ e₂) (range I) y).toLinearMap = LinearMap.id :=
-      LinearMap.ext fun v => congrArg (fun L : Euc →L[ℝ] Euc => L v) hclm_eq
-    rw [hlin, LinearMap.toMatrix_id]
-  refine isUnit_iff_exists_inv'.mpr ⟨(transitionJac I e₂ e₁ (chartTransition I e₁ e₂ y)).det, ?_⟩
-  rw [← Matrix.det_mul, hmul, Matrix.det_one]
+  have hinv := I.isInvertible_fderivWithin_extendCoordChange (by simp : (∞ : ℕ∞ω) ≠ 0) he₁ he₂ hy
+  rw [fderivWithin_congr_set (extendCoordChange_source_eventuallyEq_range e₁ e₂ hy)] at hinv
+  obtain ⟨L, hL⟩ := hinv
+  rw [transitionJac_det, ← hL]
+  refine isUnit_iff_exists_inv'.mpr ⟨L.symm.toLinearMap.det, ?_⟩
+  show L.symm.toLinearMap.det * L.toLinearMap.det = 1
+  rw [← LinearMap.det_comp]
+  have hcomp : L.symm.toLinearMap.comp L.toLinearMap = LinearMap.id :=
+    LinearMap.ext fun v => L.symm_apply_apply v
+  rw [hcomp, LinearMap.det_id]
 
 omit [IsManifold I ∞ M] in
 /-- Chain rule for `mfderivWithin (e₁.extend I).symm` under a chart transition. -/
 lemma mfderivWithin_extend_symm_eq_comp_transition {e₁ e₂ : OpenPartialHomeomorph M H}
     (he₁ : e₁ ∈ IsManifold.maximalAtlas I ∞ M)
     (he₂ : e₂ ∈ IsManifold.maximalAtlas I ∞ M)
-    {y : Euc} (hy : y ∈ chartOverlap I e₁ e₂) (v : Euc) :
+    {y : Euc} (hy : y ∈ (I.extendCoordChange e₁ e₂).source) (v : Euc) :
     mfderiv[range I] (e₁.extend I).symm y v =
-      mfderiv[range I] (e₂.extend I).symm (chartTransition I e₁ e₂ y)
-        (fderivWithin ℝ (chartTransition I e₁ e₂) (range I) y v) := by
+      mfderiv[range I] (e₂.extend I).symm (I.extendCoordChange e₁ e₂ y)
+        (fderivWithin ℝ (I.extendCoordChange e₁ e₂) (range I) y v) := by
   have he₂1 : e₂ ∈ IsManifold.maximalAtlas I 1 M :=
     IsManifold.maximalAtlas_subset_of_le (by simp : (1 : ℕ∞ω) ≤ ∞) he₂
   have he2s : (e₁.extend I).symm y ∈ e₂.source := (e₂.extend_source (I := I)) ▸ hy.2
@@ -337,16 +242,16 @@ theorem chartGram_transform (g : PseudoRiemannianMetric I M)
     {e₁ e₂ : OpenPartialHomeomorph M H}
     (he₁ : e₁ ∈ IsManifold.maximalAtlas I ∞ M)
     (he₂ : e₂ ∈ IsManifold.maximalAtlas I ∞ M)
-    {y : Euc} (hy : y ∈ chartOverlap I e₁ e₂) :
+    {y : Euc} (hy : y ∈ (I.extendCoordChange e₁ e₂).source) :
     chartGram g e₁ y =
       (transitionJac I e₁ e₂ y)ᵀ *
-        chartGram g e₂ (chartTransition I e₁ e₂ y) *
+        chartGram g e₂ (I.extendCoordChange e₁ e₂ y) *
         transitionJac I e₁ e₂ y := by
-  have hbase : (e₁.extend I).symm y = (e₂.extend I).symm (chartTransition I e₁ e₂ y) := by
+  have hbase : (e₁.extend I).symm y = (e₂.extend I).symm (I.extendCoordChange e₁ e₂ y) := by
     change (e₁.extend I).symm y = (e₂.extend I).symm (e₂.extend I ((e₁.extend I).symm y))
     exact ((e₂.extend I).left_inv hy.2).symm
   have hbasis_exp : ∀ a : Fin n,
-      fderivWithin ℝ (chartTransition I e₁ e₂) (range I) y (EuclideanSpace.single a 1) =
+      fderivWithin ℝ (I.extendCoordChange e₁ e₂) (range I) y (EuclideanSpace.single a 1) =
       ∑ k : Fin n, transitionJac I e₁ e₂ y k a • EuclideanSpace.single k (1 : ℝ) := by
     intro a
     ext k
@@ -365,36 +270,29 @@ theorem chartGram_transform (g : PseudoRiemannianMetric I M)
     have hL : ∀ (f : Fin n → ℝ) (u : Fin n → TangentSpace 𝓘(ℝ, Euc) z),
         L (∑ k : Fin n, f k • u k) = ∑ k : Fin n, f k • L (u k) := fun f u => by
       rw [map_sum]; exact Finset.sum_congr rfl fun k _ => map_smul L _ _
-    have hsum_clm : ∀ (s : Finset (Fin n)) (F : Fin n → TangentSpace I p →L[ℝ] ℝ)
-        (w : TangentSpace I p), (∑ k ∈ s, F k) w = ∑ k ∈ s, F k w := by
-      intro s F w
-      classical
-      induction s using Finset.induction_on with
-      | empty => simp
-      | @insert x s hx ih => simp [Finset.sum_insert hx, ih]
-    rw [hL, hL, map_sum (g.form p), hsum_clm]
+    rw [hL, hL, map_sum (g.form p), _root_.sum_apply]
     refine Finset.sum_congr rfl fun k _ => ?_
     rw [map_smul (g.form p), _root_.smul_apply, smul_eq_mul, map_sum, Finset.mul_sum]
     exact Finset.sum_congr rfl fun l _ => by rw [map_smul, smul_eq_mul]
   have hstep :
       g.form ((e₁.extend I).symm y)
-        (mfderiv[range I] (e₂.extend I).symm (chartTransition I e₁ e₂ y)
+        (mfderiv[range I] (e₂.extend I).symm (I.extendCoordChange e₁ e₂ y)
           (∑ k : Fin n, transitionJac I e₁ e₂ y k a • EuclideanSpace.single k 1))
-        (mfderiv[range I] (e₂.extend I).symm (chartTransition I e₁ e₂ y)
+        (mfderiv[range I] (e₂.extend I).symm (I.extendCoordChange e₁ e₂ y)
           (∑ l : Fin n, transitionJac I e₁ e₂ y l b • EuclideanSpace.single l 1)) =
-      g.form ((e₂.extend I).symm (chartTransition I e₁ e₂ y))
-        (mfderiv[range I] (e₂.extend I).symm (chartTransition I e₁ e₂ y)
+      g.form ((e₂.extend I).symm (I.extendCoordChange e₁ e₂ y))
+        (mfderiv[range I] (e₂.extend I).symm (I.extendCoordChange e₁ e₂ y)
           (∑ k : Fin n, transitionJac I e₁ e₂ y k a • EuclideanSpace.single k 1))
-        (mfderiv[range I] (e₂.extend I).symm (chartTransition I e₁ e₂ y)
+        (mfderiv[range I] (e₂.extend I).symm (I.extendCoordChange e₁ e₂ y)
           (∑ l : Fin n, transitionJac I e₁ e₂ y l b • EuclideanSpace.single l 1)) := by
     have : ∀ (p₁ p₂ : M) (h : p₁ = p₂) (u v : Euc),
         g.form p₁ u v = g.form p₂ u v := by
       rintro p _ rfl u v; rfl
     exact this _ _ hbase _ _
   refine hstep.trans ?_
-  have hres := hbil ((e₂.extend I).symm (chartTransition I e₁ e₂ y))
-    (chartTransition I e₁ e₂ y)
-    (mfderiv[range I] (e₂.extend I).symm (chartTransition I e₁ e₂ y))
+  have hres := hbil ((e₂.extend I).symm (I.extendCoordChange e₁ e₂ y))
+    (I.extendCoordChange e₁ e₂ y)
+    (mfderiv[range I] (e₂.extend I).symm (I.extendCoordChange e₁ e₂ y))
     (fun k => transitionJac I e₁ e₂ y k a) (fun l => transitionJac I e₁ e₂ y l b)
     (fun k => EuclideanSpace.single k 1) (fun l => EuclideanSpace.single l 1)
   refine (Eq.trans ?_ hres).trans ?_
@@ -409,10 +307,10 @@ theorem chartVolumeDensity_transform (g : PseudoRiemannianMetric I M)
     {e₁ e₂ : OpenPartialHomeomorph M H}
     (he₁ : e₁ ∈ IsManifold.maximalAtlas I ∞ M)
     (he₂ : e₂ ∈ IsManifold.maximalAtlas I ∞ M)
-    {y : Euc} (hy : y ∈ chartOverlap I e₁ e₂) :
+    {y : Euc} (hy : y ∈ (I.extendCoordChange e₁ e₂).source) :
     chartVolumeDensity g e₁ y =
-      |(fderivWithin ℝ (chartTransition I e₁ e₂) (range I) y).det| *
-        chartVolumeDensity g e₂ (chartTransition I e₁ e₂ y) := by
+      |(fderivWithin ℝ (I.extendCoordChange e₁ e₂) (range I) y).det| *
+        chartVolumeDensity g e₂ (I.extendCoordChange e₁ e₂ y) := by
   unfold chartVolumeDensity
   rw [chartGram_transform g he₁ he₂ hy, sqrt_abs_det_congruence, transitionJac_det]
 
@@ -422,20 +320,20 @@ theorem chartVecCoord_transform (X : PseudoRiemannianMetric.TangentField I M)
     {e₁ e₂ : OpenPartialHomeomorph M H}
     (he₁ : e₁ ∈ IsManifold.maximalAtlas I ∞ M)
     (he₂ : e₂ ∈ IsManifold.maximalAtlas I ∞ M)
-    {y : Euc} (hy : y ∈ chartOverlap I e₁ e₂) :
-    chartVecCoord e₂ X (chartTransition I e₁ e₂ y) =
-      fderivWithin ℝ (chartTransition I e₁ e₂) (range I) y (chartVecCoord e₁ X y) := by
+    {y : Euc} (hy : y ∈ (I.extendCoordChange e₁ e₂).source) :
+    chartVecCoord e₂ X (I.extendCoordChange e₁ e₂ y) =
+      fderivWithin ℝ (I.extendCoordChange e₁ e₂) (range I) y (chartVecCoord e₁ X y) := by
   have he₁1 : e₁ ∈ IsManifold.maximalAtlas I 1 M :=
     IsManifold.maximalAtlas_subset_of_le (by simp : (1 : ℕ∞ω) ≤ ∞) he₁
   have h1 := mfderivWithin_transition_eq_comp he₁ he₂ hy
-  have hbase : (e₂.extend I).symm (chartTransition I e₁ e₂ y) = (e₁.extend I).symm y := by
+  have hbase : (e₂.extend I).symm (I.extendCoordChange e₁ e₂ y) = (e₁.extend I).symm y := by
     change (e₂.extend I).symm (e₂.extend I ((e₁.extend I).symm y)) = (e₁.extend I).symm y
     exact (e₂.extend I).left_inv hy.2
   have he1s : (e₁.extend I).symm y ∈ e₁.source :=
     (e₁.extend_source (I := I)) ▸ (e₁.extend I).map_target hy.1
   rw [h1]
-  change mfderiv I 𝓘(ℝ, Euc) (e₂.extend I) ((e₂.extend I).symm (chartTransition I e₁ e₂ y))
-      (X ((e₂.extend I).symm (chartTransition I e₁ e₂ y))) =
+  change mfderiv I 𝓘(ℝ, Euc) (e₂.extend I) ((e₂.extend I).symm (I.extendCoordChange e₁ e₂ y))
+      (X ((e₂.extend I).symm (I.extendCoordChange e₁ e₂ y))) =
     mfderiv I 𝓘(ℝ, Euc) (e₂.extend I) ((e₁.extend I).symm y)
       (mfderiv[range I] (e₁.extend I).symm y (chartVecCoord e₁ X y))
   rw [hbase]
@@ -443,14 +341,6 @@ theorem chartVecCoord_transform (X : PseudoRiemannianMetric.TangentField I M)
   have hid := mfderivWithin_extend_symm_comp_mfderiv_extend' he₁1 he1s
   rw [(e₁.extend I).right_inv hy.1] at hid
   exact (congrArg (fun L => L (X ((e₁.extend I).symm y))) hid).symm
-
-omit [ChartedSpace H M] [IsManifold I ∞ M] in
-private lemma eventually_mem_chartOverlap {e₁ e₂ : OpenPartialHomeomorph M H}
-    {y₀ : Euc} (hy₀ : y₀ ∈ chartOverlap I e₁ e₂) :
-    ∀ᶠ y in 𝓝[range I] y₀, y ∈ chartOverlap I e₁ e₂ := by
-  have hev := chartOverlap_eventuallyEq_range (I := I) e₁ e₂ hy₀
-  filter_upwards [nhdsWithin_le_nhds hev, self_mem_nhdsWithin] with y hy hyr
-  exact (Eq.mp hy.symm hyr)
 
 omit [IsManifold I ∞ M] in
 lemma contMDiffWithinAt_extend_symm_range {e : OpenPartialHomeomorph M H}
@@ -506,24 +396,24 @@ theorem chartGram_contDiffOn (g : PseudoRiemannianMetric I M)
   intro y₀ hy₀
   set x₀ : M := (e.extend I).symm y₀
   have hx₀ : x₀ ∈ (chartAt H x₀).source := mem_chart_source H x₀
-  have hy₀_ov : y₀ ∈ chartOverlap I e (chartAt H x₀) :=
+  have hy₀_ov : y₀ ∈ (I.extendCoordChange e (chartAt H x₀)).source :=
     ⟨hy₀, (chartAt H x₀).extend_source (I := I) ▸ hx₀⟩
-  have hov_eq : chartOverlap I e (chartAt H x₀) =ᶠ[𝓝 y₀] range I :=
-    chartOverlap_eventuallyEq_range (I := I) e (chartAt H x₀) hy₀_ov
-  have hφ_cd : ContDiffOn ℝ ∞ (chartTransition I e (chartAt H x₀))
-      (chartOverlap I e (chartAt H x₀)) :=
-    chartTransition_contDiffOn he (IsManifold.chart_mem_maximalAtlas x₀)
+  have hov_eq : (I.extendCoordChange e (chartAt H x₀)).source =ᶠ[𝓝 y₀] range I :=
+    extendCoordChange_source_eventuallyEq_range (I := I) e (chartAt H x₀) hy₀_ov
+  have hφ_cd : ContDiffOn ℝ ∞ (I.extendCoordChange e (chartAt H x₀))
+      ((I.extendCoordChange e (chartAt H x₀)).source) :=
+    I.contDiffOn_extendCoordChange he (IsManifold.chart_mem_maximalAtlas x₀)
   have hJ_cd : ContDiffWithinAt ℝ ∞
-      (fun y => fderivWithin ℝ (chartTransition I e (chartAt H x₀)) (range I) y)
+      (fun y => fderivWithin ℝ (I.extendCoordChange e (chartAt H x₀)) (range I) y)
       (range I) y₀ := by
-    have h1 := hφ_cd.fderivWithin (chartOverlap_uniqueDiffOn e (chartAt H x₀)) (m := (∞ : ℕ∞ω)) (by simp)
+    have h1 := hφ_cd.fderivWithin (I.uniqueDiffOn_extendCoordChange_source) (m := (∞ : ℕ∞ω)) (by simp)
     have h2 : ContDiffWithinAt ℝ ∞
-        (fun y => fderivWithin ℝ (chartTransition I e (chartAt H x₀))
-          (chartOverlap I e (chartAt H x₀)) y) (range I) y₀ :=
+        (fun y => fderivWithin ℝ (I.extendCoordChange e (chartAt H x₀))
+          ((I.extendCoordChange e (chartAt H x₀)).source) y) (range I) y₀ :=
       (h1 y₀ hy₀_ov).congr_set hov_eq
     refine h2.congr_of_eventuallyEq ?_ (fderivWithin_congr_set hov_eq.symm)
-    filter_upwards [eventually_mem_chartOverlap (I := I) hy₀_ov] with y hy
-    exact fderivWithin_congr_set (chartOverlap_eventuallyEq_range (I := I) e (chartAt H x₀) hy).symm
+    filter_upwards [I.extendCoordChange_source_mem_nhdsWithin hy₀_ov] with y hy
+    exact fderivWithin_congr_set (extendCoordChange_source_eventuallyEq_range (I := I) e (chartAt H x₀) hy).symm
   have hB_cmd : ContMDiffAt I 𝓘(ℝ, Euc →L[ℝ] Euc →L[ℝ] ℝ) ∞
       (fun x => ContinuousLinearMap.inCoordinates Euc (TangentSpace I) (Euc →L[ℝ] ℝ)
         (fun x => TangentSpace I x →L[ℝ] ℝ) x₀ x x₀ x (g.form x)) x₀ :=
@@ -535,7 +425,7 @@ theorem chartGram_contDiffOn (g : PseudoRiemannianMetric I M)
     contMDiffWithinAt_iff_contDiffWithinAt.mp
       (hB_cmd.comp_contMDiffWithinAt y₀ (contMDiffWithinAt_extend_symm_range he hy₀))
   have hvec_cd : ∀ k : Fin n, ContDiffWithinAt ℝ ∞
-      (fun y => fderivWithin ℝ (chartTransition I e (chartAt H x₀)) (range I) y
+      (fun y => fderivWithin ℝ (I.extendCoordChange e (chartAt H x₀)) (range I) y
         (EuclideanSpace.single k 1)) (range I) y₀ := fun k =>
     (ContinuousLinearMap.apply ℝ Euc (EuclideanSpace.single k 1) :
       (Euc →L[ℝ] Euc) →L[ℝ] Euc).contDiff.comp_contDiffWithinAt hJ_cd
@@ -544,20 +434,20 @@ theorem chartGram_contDiffOn (g : PseudoRiemannianMetric I M)
         (ContinuousLinearMap.inCoordinates Euc (TangentSpace I) (Euc →L[ℝ] ℝ)
           (fun x => TangentSpace I x →L[ℝ] ℝ) x₀ ((e.extend I).symm y) x₀ ((e.extend I).symm y)
           (g.form ((e.extend I).symm y)))
-          (fderivWithin ℝ (chartTransition I e (chartAt H x₀)) (range I) y
+          (fderivWithin ℝ (I.extendCoordChange e (chartAt H x₀)) (range I) y
             (EuclideanSpace.single i 1))
-          (fderivWithin ℝ (chartTransition I e (chartAt H x₀)) (range I) y
+          (fderivWithin ℝ (I.extendCoordChange e (chartAt H x₀)) (range I) y
             (EuclideanSpace.single j 1)))
       (range I) y₀ :=
     (hB_cd.clm_apply (hvec_cd i)).clm_apply (hvec_cd j)
-  have hmatch : ∀ y ∈ chartOverlap I e (chartAt H x₀),
+  have hmatch : ∀ y ∈ (I.extendCoordChange e (chartAt H x₀)).source,
       chartGram g e y i j =
       (ContinuousLinearMap.inCoordinates Euc (TangentSpace I) (Euc →L[ℝ] ℝ)
         (fun x => TangentSpace I x →L[ℝ] ℝ) x₀ ((e.extend I).symm y) x₀ ((e.extend I).symm y)
         (g.form ((e.extend I).symm y)))
-        (fderivWithin ℝ (chartTransition I e (chartAt H x₀)) (range I) y
+        (fderivWithin ℝ (I.extendCoordChange e (chartAt H x₀)) (range I) y
           (EuclideanSpace.single i 1))
-        (fderivWithin ℝ (chartTransition I e (chartAt H x₀)) (range I) y
+        (fderivWithin ℝ (I.extendCoordChange e (chartAt H x₀)) (range I) y
           (EuclideanSpace.single j 1)) := by
     intro y hy
     have hi := mfderivWithin_extend_symm_eq_comp_transition
@@ -593,7 +483,7 @@ theorem chartGram_contDiffOn (g : PseudoRiemannianMetric I M)
     simp only [symmL_trivializationAt_eq_mfderivWithin x₀ ((e.extend I).symm y) hpt]
     rfl
   refine (hprod.congr_of_eventuallyEq ?_ (hmatch y₀ hy₀_ov)).mono e.extend_target_subset_range
-  filter_upwards [eventually_mem_chartOverlap (I := I) hy₀_ov] with y hy
+  filter_upwards [I.extendCoordChange_source_mem_nhdsWithin hy₀_ov] with y hy
   exact hmatch y hy
 
 /-- Smoothness of `chartVolumeDensity` on the extended chart target. -/
@@ -635,71 +525,75 @@ theorem chartVecCoord_contDiffOn {e : OpenPartialHomeomorph M H}
   intro y₀ hy₀
   set x₀ : M := (e.extend I).symm y₀
   have hx₀ : x₀ ∈ (chartAt H x₀).source := mem_chart_source H x₀
-  have hy₀_ov : y₀ ∈ chartOverlap I e (chartAt H x₀) :=
+  have hy₀_ov : y₀ ∈ (I.extendCoordChange e (chartAt H x₀)).source :=
     ⟨hy₀, (chartAt H x₀).extend_source (I := I) ▸ hx₀⟩
-  have hov_eq : chartOverlap I e (chartAt H x₀) =ᶠ[𝓝 y₀] range I :=
-    chartOverlap_eventuallyEq_range (I := I) e (chartAt H x₀) hy₀_ov
-  have hφ_cd : ContDiffOn ℝ ∞ (chartTransition I e (chartAt H x₀))
-      (chartOverlap I e (chartAt H x₀)) :=
-    chartTransition_contDiffOn he (IsManifold.chart_mem_maximalAtlas x₀)
-  have hψ_cd : ContDiffOn ℝ ∞ (chartTransition I (chartAt H x₀) e)
-      (chartOverlap I (chartAt H x₀) e) :=
-    chartTransition_contDiffOn (IsManifold.chart_mem_maximalAtlas x₀) he
+  have hov_eq : (I.extendCoordChange e (chartAt H x₀)).source =ᶠ[𝓝 y₀] range I :=
+    extendCoordChange_source_eventuallyEq_range (I := I) e (chartAt H x₀) hy₀_ov
+  have hφ_cd : ContDiffOn ℝ ∞ (I.extendCoordChange e (chartAt H x₀))
+      ((I.extendCoordChange e (chartAt H x₀)).source) :=
+    I.contDiffOn_extendCoordChange he (IsManifold.chart_mem_maximalAtlas x₀)
+  have hψ_cd : ContDiffOn ℝ ∞ (I.extendCoordChange (chartAt H x₀) e)
+      ((I.extendCoordChange (chartAt H x₀) e).source) :=
+    I.contDiffOn_extendCoordChange (IsManifold.chart_mem_maximalAtlas x₀) he
   have hsymm_cmd := contMDiffWithinAt_extend_symm_range he hy₀
   have hX_triv : ContDiffWithinAt ℝ 1
-      (fun y => chartVecCoord (chartAt H x₀) X (chartTransition I e (chartAt H x₀) y))
+      (fun y => chartVecCoord (chartAt H x₀) X (I.extendCoordChange e (chartAt H x₀) y))
       (range I) y₀ := by
     have hX0 := ((contMDiffAt_section x₀).mp (hX x₀))
     have hcomp := contMDiffWithinAt_iff_contDiffWithinAt.mp
       (hX0.comp_contMDiffWithinAt y₀ (hsymm_cmd.of_le (by simp)))
     refine hcomp.congr_of_eventuallyEq ?_ ?_
-    · filter_upwards [eventually_mem_chartOverlap (I := I) hy₀_ov] with y hy
+    · filter_upwards [I.extendCoordChange_source_mem_nhdsWithin hy₀_ov] with y hy
       have hpt : (e.extend I).symm y ∈ (chartAt H x₀).source :=
         (chartAt H x₀).extend_source (I := I) ▸ hy.2
-      have hL := ((chartAt H x₀).extend I).left_inv hy.2
-      simp only [chartVecCoord, chartTransition, Function.comp_apply]
-      rw [hL]
+      have hL : ((chartAt H x₀).extend I).symm ((chartAt H x₀).extend I ((e.extend I).symm y)) =
+          (e.extend I).symm y :=
+        ((chartAt H x₀).extend I).left_inv ((chartAt H x₀).extend_source (I := I) ▸ hpt)
+      dsimp only [chartVecCoord]
+      rw [show I.extendCoordChange e (chartAt H x₀) y = (chartAt H x₀).extend I ((e.extend I).symm y) from rfl, hL]
       exact (trivializationAt_snd_eq_mfderiv x₀ ((e.extend I).symm y) hpt
         (X ((e.extend I).symm y))).symm
-    · have hL := ((chartAt H x₀).extend I).left_inv hy₀_ov.2
-      simp only [chartVecCoord, chartTransition, Function.comp_apply]
-      rw [hL]
+    · have hL : ((chartAt H x₀).extend I).symm ((chartAt H x₀).extend I ((e.extend I).symm y₀)) =
+          (e.extend I).symm y₀ :=
+        ((chartAt H x₀).extend I).left_inv ((chartAt H x₀).extend_source (I := I) ▸ hx₀)
+      dsimp only [chartVecCoord]
+      rw [show I.extendCoordChange e (chartAt H x₀) y₀ = (chartAt H x₀).extend I ((e.extend I).symm y₀) from rfl, hL]
       exact (trivializationAt_snd_eq_mfderiv x₀ ((e.extend I).symm y₀) hx₀
         (X ((e.extend I).symm y₀))).symm
-  have hz₀ := chartTransition_mapsTo e (chartAt H x₀) hy₀_ov
-  have hov_z := chartOverlap_eventuallyEq_range (I := I) (chartAt H x₀) e hz₀
+  have hz₀ := (by rw [← I.extendCoordChange_symm]; exact (I.extendCoordChange e (chartAt H x₀)).map_source hy₀_ov : I.extendCoordChange e (chartAt H x₀) y₀ ∈ (I.extendCoordChange (chartAt H x₀) e).source)
+  have hov_z := extendCoordChange_source_eventuallyEq_range (I := I) (chartAt H x₀) e hz₀
   have hJ_cd : ContDiffWithinAt ℝ ∞
-      (fun y => fderivWithin ℝ (chartTransition I (chartAt H x₀) e) (range I)
-        (chartTransition I e (chartAt H x₀) y))
+      (fun y => fderivWithin ℝ (I.extendCoordChange (chartAt H x₀) e) (range I)
+        (I.extendCoordChange e (chartAt H x₀) y))
       (range I) y₀ := by
-    have hJ0 := hψ_cd.fderivWithin (chartOverlap_uniqueDiffOn (chartAt H x₀) e) (m := (∞ : ℕ∞ω)) (by simp)
+    have hJ0 := hψ_cd.fderivWithin (I.uniqueDiffOn_extendCoordChange_source) (m := (∞ : ℕ∞ω)) (by simp)
     have hJ_at : ContDiffWithinAt ℝ ∞
-        (fun z => fderivWithin ℝ (chartTransition I (chartAt H x₀) e) (range I) z)
-        (range I) (chartTransition I e (chartAt H x₀) y₀) :=
+        (fun z => fderivWithin ℝ (I.extendCoordChange (chartAt H x₀) e) (range I) z)
+        (range I) (I.extendCoordChange e (chartAt H x₀) y₀) :=
       ((hJ0 _ hz₀).congr_set hov_z).congr_of_eventuallyEq
-        (by filter_upwards [eventually_mem_chartOverlap (I := I) hz₀] with z hz
+        (by filter_upwards [I.extendCoordChange_source_mem_nhdsWithin hz₀] with z hz
             exact fderivWithin_congr_set
-              (chartOverlap_eventuallyEq_range (I := I) (chartAt H x₀) e hz).symm)
+              (extendCoordChange_source_eventuallyEq_range (I := I) (chartAt H x₀) e hz).symm)
         (fderivWithin_congr_set hov_z.symm)
     exact hJ_at.comp y₀ ((hφ_cd y₀ hy₀_ov).congr_set hov_eq)
       (fun _ _ => mem_range_self _)
   have hprod : ContDiffWithinAt ℝ 1
-      (fun y => fderivWithin ℝ (chartTransition I (chartAt H x₀) e) (range I)
-        (chartTransition I e (chartAt H x₀) y)
-        (chartVecCoord (chartAt H x₀) X (chartTransition I e (chartAt H x₀) y)))
+      (fun y => fderivWithin ℝ (I.extendCoordChange (chartAt H x₀) e) (range I)
+        (I.extendCoordChange e (chartAt H x₀) y)
+        (chartVecCoord (chartAt H x₀) X (I.extendCoordChange e (chartAt H x₀) y)))
       (range I) y₀ :=
     (hJ_cd.of_le (by simp)).clm_apply hX_triv
-  have hback_eq : ∀ y ∈ chartOverlap I e (chartAt H x₀),
-      chartTransition I (chartAt H x₀) e (chartTransition I e (chartAt H x₀) y) = y := by
+  have hback_eq : ∀ y ∈ (I.extendCoordChange e (chartAt H x₀)).source,
+      I.extendCoordChange (chartAt H x₀) e (I.extendCoordChange e (chartAt H x₀) y) = y := by
     intro y hy
     have hpt : (e.extend I).symm y ∈ (chartAt H x₀).source :=
       (chartAt H x₀).extend_source (I := I) ▸ hy.2
     change e.extend I ((chartAt H x₀).extend I |>.symm
       (((chartAt H x₀).extend I) ((e.extend I).symm y))) = y
-    rw [((chartAt H x₀).extend I).left_inv hy.2, (e.extend I).right_inv hy.1]
+    rw [((chartAt H x₀).extend I).left_inv (by simpa using hy.2), (e.extend I).right_inv hy.1]
   refine (hprod.congr_of_eventuallyEq ?_ ?_).mono e.extend_target_subset_range
-  · filter_upwards [eventually_mem_chartOverlap (I := I) hy₀_ov] with y hy
-    have hz := chartTransition_mapsTo e (chartAt H x₀) hy
+  · filter_upwards [I.extendCoordChange_source_mem_nhdsWithin hy₀_ov] with y hy
+    have hz := (by rw [← I.extendCoordChange_symm]; exact (I.extendCoordChange e (chartAt H x₀)).map_source hy : I.extendCoordChange e (chartAt H x₀) y ∈ (I.extendCoordChange (chartAt H x₀) e).source)
     have htr := chartVecCoord_transform X (IsManifold.chart_mem_maximalAtlas x₀) he hz
     rw [hback_eq y hy] at htr
     exact htr
