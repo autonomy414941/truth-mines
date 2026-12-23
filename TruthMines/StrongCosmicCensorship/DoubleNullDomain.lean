@@ -1780,5 +1780,998 @@ theorem loweredRiemann_open_eq_wedge (E : ExpDiagDoubleNullData4)
     fin_cases i <;> rfl
   rw [hf_smul, lhsML.map_smul_univ, rhsML.map_smul_univ, hbasis_eq (f 0) (f 1) (f 2) (f 3)]
 
+
+/-! ### Section 3C: Intrinsic Double-Null Connection, Geodesic Completeness, and Tidal Obstruction Wrapper -/
+
+
+lemma curveVelocity4_open_hasDerivAt_of_contMDiffAt {U : TopologicalSpace.Opens Vec4}
+    {σ : ℝ → U} {s : ℝ} (hσ : ContMDiffAt 𝓘(ℝ, ℝ) I₄ 1 σ s) (μ : Fin 4) :
+    HasDerivAt (fun r : ℝ => (σ r : Vec4) μ) ((show Vec4 from curveVelocity4 σ s) μ) s := by
+  have hmd : MDifferentiableAt 𝓘(ℝ, ℝ) I₄ σ s := hσ.mdifferentiableAt one_ne_zero
+  have hsub : MDifferentiableAt I₄ I₄ (fun z : U => (z : Vec4)) (σ s) :=
+    (contMDiff_subtype_val (n := ∞)).contMDiffAt.mdifferentiableAt (by simp)
+  have hcomp := mfderiv_comp s hsub hmd
+  have hid : mfderiv I₄ I₄ (fun z : U => (z : Vec4)) (σ s) = ContinuousLinearMap.id ℝ Vec4 :=
+    mfderiv_extChartAt_self (I := I₄) (x := σ s)
+  have h1 := DFunLike.congr_fun hcomp ((1 : ℝ) : TangentSpace 𝓘(ℝ, ℝ) s)
+  rw [hid] at h1
+  have hval_cd : ContMDiffAt 𝓘(ℝ, ℝ) I₄ 1 (fun r : ℝ => (σ r : Vec4)) s :=
+    (contMDiff_subtype_val (n := 1)).contMDiffAt.comp s hσ
+  have hval_diff : DifferentiableAt ℝ (fun r : ℝ => (σ r : Vec4)) s :=
+    hval_cd.contDiffAt.differentiableAt one_ne_zero
+  have hcoord := (coordCLM4 μ).hasFDerivAt.comp_hasDerivAt s hval_diff.hasDerivAt
+  have hfn : ((coordCLM4 μ : Vec4 → ℝ) ∘ fun r : ℝ => (σ r : Vec4)) =
+      fun r : ℝ => (σ r : Vec4) μ := rfl
+  rw [hfn] at hcoord
+  convert hcoord using 1
+  unfold curveVelocity4
+  have h2 : (mfderiv 𝓘(ℝ, ℝ) I₄ σ s ((1 : ℝ) : TangentSpace 𝓘(ℝ, ℝ) s) : Vec4) =
+      deriv (fun r : ℝ => (σ r : Vec4)) s := by
+    calc (mfderiv 𝓘(ℝ, ℝ) I₄ σ s ((1 : ℝ) : TangentSpace 𝓘(ℝ, ℝ) s) : Vec4)
+        = mfderiv 𝓘(ℝ, ℝ) 𝓘(ℝ, Vec4) ((fun z : U => (z : Vec4)) ∘ σ) s
+            ((1 : ℝ) : TangentSpace 𝓘(ℝ, ℝ) s) := h1.symm
+      _ = fderiv ℝ (fun r : ℝ => (σ r : Vec4)) s (1 : ℝ) := by rw [mfderiv_eq_fderiv]; rfl
+      _ = deriv (fun r : ℝ => (σ r : Vec4)) s := rfl
+  exact congrArg (coordCLM4 μ) h2
+
+/-- Scalar sum of Levi-Civita connection coefficients of `(dV, dU, e₁, e₂)` on
+`futureHorizonDomain4` for `U_aff = u_aff ∘ z_0` and `V_opt = v_opt ∘ z_1`. -/
+def connCoeffSum (E : ExpDiagDoubleNullData4) (u_aff v_opt : ℝ → ℝ) (z : Vec4) : ℝ :=
+  |deriv (deriv v_opt) (z 1) - 2 * pderiv4 1 E.η4 z * deriv v_opt (z 1)| / (deriv v_opt (z 1)) ^ 2 +
+  ((1 / 2 : ℝ) * deriv v_opt (z 1) / Real.exp (2 * E.η4 z)) *
+    (|pderiv4 0 E.f₁4 z| + |pderiv4 0 E.f₂4 z|) +
+  |deriv (deriv u_aff) (z 0) - 2 * pderiv4 0 E.η4 z * deriv u_aff (z 0)| / (deriv u_aff (z 0)) ^ 2 +
+  ((1 / 2 : ℝ) * deriv u_aff (z 0) / Real.exp (2 * E.η4 z)) *
+    (|pderiv4 1 E.f₁4 z| + |pderiv4 1 E.f₂4 z|) +
+  (|pderiv4 0 E.f₁4 z| + |pderiv4 0 E.f₂4 z|) / deriv u_aff (z 0) +
+  (|pderiv4 1 E.f₁4 z| + |pderiv4 1 E.f₂4 z|) / deriv v_opt (z 1)
+
+lemma covDeriv_dU_eq (E : ExpDiagDoubleNullData4)
+    (D : CovariantDerivative I₄ Vec4 (TangentSpace I₄ : futureHorizonDomain4 → Type _))
+    (hg : E.toDiag.metric.toPseudoRiemannianMetric.Compatible D) (ht : D.torsion = 0)
+    {u_aff : ℝ → ℝ} (hu_sm : ContDiffOn ℝ (⊤ : ℕ∞) u_aff (Set.Ioi (-1)))
+    (hu_pos : ∀ u : ℝ, -1 < u → 0 < deriv u_aff u)
+    (X Y : PseudoRiemannianMetric.TangentField I₄ futureHorizonDomain4)
+    (p : futureHorizonDomain4)
+    (hY : MDifferentiableAt I₄ (𝓘(ℝ, Vec4)).tangent
+      (fun q => Bundle.TotalSpace.mk' Vec4 q (Y q)) p) :
+    let U_aff : futureHorizonDomain4 → ℝ := fun q => u_aff ((q : Vec4) 0)
+    let dU := mvfderiv I₄ U_aff
+    let e₁ : (q : futureHorizonDomain4) → TangentSpace I₄ q →L[ℝ] ℝ :=
+      fun q => Real.exp (E.f₁4 (q : Vec4)) • openCoord1Form4 2 q
+    let e₂ : (q : futureHorizonDomain4) → TangentSpace I₄ q →L[ℝ] ℝ :=
+      fun q => Real.exp (E.f₂4 (q : Vec4)) • openCoord1Form4 3 q
+    let z := (p : Vec4)
+    covDeriv1FormEval4 D dU X Y p =
+      ((deriv (deriv u_aff) (z 0) - 2 * pderiv4 0 E.η4 z * deriv u_aff (z 0)) /
+        (deriv u_aff (z 0)) ^ 2) * (dU p (X p) * dU p (Y p)) -
+      ((1 / 2 : ℝ) * deriv u_aff (z 0) / Real.exp (2 * E.η4 z)) *
+        (pderiv4 1 E.f₁4 z * (e₁ p (X p) * e₁ p (Y p)) +
+         pderiv4 1 E.f₂4 z * (e₂ p (X p) * e₂ p (Y p))) := by
+  intro U_aff dU e₁ e₂ z
+  have hdu_sm : ContDiffOn ℝ (⊤ : ℕ∞) (deriv u_aff) (Set.Ioi (-1)) :=
+    hu_sm.deriv_of_isOpen isOpen_Ioi (by simp)
+  have hdU_fn : dU = fun q : futureHorizonDomain4 =>
+      deriv u_aff ((q : Vec4) 0) • openCoord1Form4 0 q := by
+    funext q
+    exact mvfderiv_u_comp4 q ((hu_sm.contDiffAt (isOpen_Ioi.mem_nhds q.2.1)).differentiableAt (by simp))
+  have hφ_md : MDifferentiableAt I₄ 𝓘(ℝ, ℝ)
+      (fun q : futureHorizonDomain4 => deriv u_aff ((q : Vec4) 0)) p :=
+    ((contMDiff_u_comp4 hdu_sm) p).mdifferentiableAt (by simp)
+  have hdu_diff : DifferentiableAt ℝ (deriv u_aff) (z 0) :=
+    (hdu_sm.contDiffAt (isOpen_Ioi.mem_nhds p.2.1)).differentiableAt (by simp)
+  have hdU_p : dU p = deriv u_aff (z 0) • openCoord1Form4 0 p := congrFun hdU_fn p
+  conv_lhs => rw [hdU_fn]
+  rw [E.covDeriv1FormEval4_open_singleCoord D hg ht p hφ_md 0 X Y hY,
+    mvfderiv_u_comp4 p hdu_diff, hdU_p]
+  have hup : deriv u_aff ((p : Vec4) 0) ≠ 0 := (hu_pos ((p : Vec4) 0) p.2.1).ne'
+  have hef₁ : Real.exp (2 * E.f₁4 (p : Vec4)) = (Real.exp (E.f₁4 (p : Vec4))) ^ 2 := by
+    rw [two_mul, Real.exp_add, sq]
+  have hef₂ : Real.exp (2 * E.f₂4 (p : Vec4)) = (Real.exp (E.f₂4 (p : Vec4))) ^ 2 := by
+    rw [two_mul, Real.exp_add, sq]
+  have heη : Real.exp (2 * E.η4 (p : Vec4)) ≠ 0 := (Real.exp_pos _).ne'
+  dsimp only [z] at *
+  simp only [e₁, e₂, christoffelVal, Fin.sum_univ_four,
+    Fin.isValue, Matrix.of_apply, vec4_at_0, vec4_at_1, vec4_at_2, vec4_at_3,
+    smul_apply, smul_eq_mul, hef₁, hef₂]
+  field_simp [hup, heη]
+  ring1
+
+lemma covDeriv_dV_eq (E : ExpDiagDoubleNullData4)
+    (D : CovariantDerivative I₄ Vec4 (TangentSpace I₄ : futureHorizonDomain4 → Type _))
+    (hg : E.toDiag.metric.toPseudoRiemannianMetric.Compatible D) (ht : D.torsion = 0)
+    {v_opt : ℝ → ℝ} (hv_sm : ContDiffOn ℝ (⊤ : ℕ∞) v_opt (Set.Ioo (-1) 0))
+    (hv_pos : ∀ v ∈ Set.Ioo (-1 : ℝ) 0, 0 < deriv v_opt v)
+    (X Y : PseudoRiemannianMetric.TangentField I₄ futureHorizonDomain4)
+    (p : futureHorizonDomain4)
+    (hY : MDifferentiableAt I₄ (𝓘(ℝ, Vec4)).tangent
+      (fun q => Bundle.TotalSpace.mk' Vec4 q (Y q)) p) :
+    let V_opt : futureHorizonDomain4 → ℝ := fun q => v_opt ((q : Vec4) 1)
+    let dV := mvfderiv I₄ V_opt
+    let e₁ : (q : futureHorizonDomain4) → TangentSpace I₄ q →L[ℝ] ℝ :=
+      fun q => Real.exp (E.f₁4 (q : Vec4)) • openCoord1Form4 2 q
+    let e₂ : (q : futureHorizonDomain4) → TangentSpace I₄ q →L[ℝ] ℝ :=
+      fun q => Real.exp (E.f₂4 (q : Vec4)) • openCoord1Form4 3 q
+    let z := (p : Vec4)
+    covDeriv1FormEval4 D dV X Y p =
+      ((deriv (deriv v_opt) (z 1) - 2 * pderiv4 1 E.η4 z * deriv v_opt (z 1)) /
+        (deriv v_opt (z 1)) ^ 2) * (dV p (X p) * dV p (Y p)) -
+      ((1 / 2 : ℝ) * deriv v_opt (z 1) / Real.exp (2 * E.η4 z)) *
+        (pderiv4 0 E.f₁4 z * (e₁ p (X p) * e₁ p (Y p)) +
+         pderiv4 0 E.f₂4 z * (e₂ p (X p) * e₂ p (Y p))) := by
+  intro V_opt dV e₁ e₂ z
+  have hdv_sm : ContDiffOn ℝ (⊤ : ℕ∞) (deriv v_opt) (Set.Ioo (-1) 0) :=
+    hv_sm.deriv_of_isOpen isOpen_Ioo (by simp)
+  have hdV_fn : dV = fun q : futureHorizonDomain4 =>
+      deriv v_opt ((q : Vec4) 1) • openCoord1Form4 1 q := by
+    funext q
+    exact mvfderiv_v_comp4 q
+      ((hv_sm.contDiffAt (isOpen_Ioo.mem_nhds ⟨q.2.2.1, q.2.2.2⟩)).differentiableAt (by simp))
+  have hφ_md : MDifferentiableAt I₄ 𝓘(ℝ, ℝ)
+      (fun q : futureHorizonDomain4 => deriv v_opt ((q : Vec4) 1)) p :=
+    ((contMDiff_v_comp4 hdv_sm) p).mdifferentiableAt (by simp)
+  have hdv_diff : DifferentiableAt ℝ (deriv v_opt) (z 1) :=
+    (hdv_sm.contDiffAt (isOpen_Ioo.mem_nhds ⟨p.2.2.1, p.2.2.2⟩)).differentiableAt (by simp)
+  have hdV_p : dV p = deriv v_opt (z 1) • openCoord1Form4 1 p := congrFun hdV_fn p
+  conv_lhs => rw [hdV_fn]
+  rw [E.covDeriv1FormEval4_open_singleCoord D hg ht p hφ_md 1 X Y hY,
+    mvfderiv_v_comp4 p hdv_diff, hdV_p]
+  have hvp : deriv v_opt ((p : Vec4) 1) ≠ 0 := (hv_pos ((p : Vec4) 1) ⟨p.2.2.1, p.2.2.2⟩).ne'
+  have hef₁ : Real.exp (2 * E.f₁4 (p : Vec4)) = (Real.exp (E.f₁4 (p : Vec4))) ^ 2 := by
+    rw [two_mul, Real.exp_add, sq]
+  have hef₂ : Real.exp (2 * E.f₂4 (p : Vec4)) = (Real.exp (E.f₂4 (p : Vec4))) ^ 2 := by
+    rw [two_mul, Real.exp_add, sq]
+  have heη : Real.exp (2 * E.η4 (p : Vec4)) ≠ 0 := (Real.exp_pos _).ne'
+  dsimp only [z] at *
+  simp only [e₁, e₂, christoffelVal, Fin.sum_univ_four,
+    Fin.isValue, Matrix.of_apply, vec4_at_0, vec4_at_1, vec4_at_2, vec4_at_3,
+    smul_apply, smul_eq_mul, hef₁, hef₂]
+  field_simp [hvp, heη]
+  ring1
+
+lemma covDeriv_e₁_eq (E : ExpDiagDoubleNullData4)
+    (D : CovariantDerivative I₄ Vec4 (TangentSpace I₄ : futureHorizonDomain4 → Type _))
+    (hg : E.toDiag.metric.toPseudoRiemannianMetric.Compatible D) (ht : D.torsion = 0)
+    {u_aff v_opt : ℝ → ℝ}
+    (hu_sm : ContDiffOn ℝ (⊤ : ℕ∞) u_aff (Set.Ioi (-1)))
+    (hv_sm : ContDiffOn ℝ (⊤ : ℕ∞) v_opt (Set.Ioo (-1) 0))
+    (hu_pos : ∀ u : ℝ, -1 < u → 0 < deriv u_aff u)
+    (hv_pos : ∀ v ∈ Set.Ioo (-1 : ℝ) 0, 0 < deriv v_opt v)
+    (X Y : PseudoRiemannianMetric.TangentField I₄ futureHorizonDomain4)
+    (p : futureHorizonDomain4)
+    (hY : MDifferentiableAt I₄ (𝓘(ℝ, Vec4)).tangent
+      (fun q => Bundle.TotalSpace.mk' Vec4 q (Y q)) p) :
+    let U_aff : futureHorizonDomain4 → ℝ := fun q => u_aff ((q : Vec4) 0)
+    let V_opt : futureHorizonDomain4 → ℝ := fun q => v_opt ((q : Vec4) 1)
+    let dU := mvfderiv I₄ U_aff
+    let dV := mvfderiv I₄ V_opt
+    let e₁ : (q : futureHorizonDomain4) → TangentSpace I₄ q →L[ℝ] ℝ :=
+      fun q => Real.exp (E.f₁4 (q : Vec4)) • openCoord1Form4 2 q
+    let z := (p : Vec4)
+    covDeriv1FormEval4 D e₁ X Y p =
+      -((pderiv4 0 E.f₁4 z / deriv u_aff (z 0)) * (e₁ p (X p) * dU p (Y p)) +
+        (pderiv4 1 E.f₁4 z / deriv v_opt (z 1)) * (e₁ p (X p) * dV p (Y p))) := by
+  intro U_aff V_opt dU dV e₁ z
+  have hf₁_sm : ContDiffOn ℝ (⊤ : ℕ∞) (fun w : Vec4 => Real.exp (E.f₁4 w))
+      (futureHorizonDomain4 : Set Vec4) := E.smooth_f₁4.exp
+  have hφ_md : MDifferentiableAt I₄ 𝓘(ℝ, ℝ)
+      (fun q : futureHorizonDomain4 => Real.exp (E.f₁4 (q : Vec4))) p :=
+    ((contMDiff_open_of_contDiffOn hf₁_sm) p).mdifferentiableAt (by simp)
+  have hf₁_diff : DifferentiableAt ℝ E.f₁4 (p : Vec4) :=
+    (E.smooth_f₁4.contDiffAt (futureHorizonDomain4.isOpen.mem_nhds p.2)).differentiableAt (by simp)
+  have hexp_diff : DifferentiableAt ℝ (fun w : Vec4 => Real.exp (E.f₁4 w)) (p : Vec4) := hf₁_diff.exp
+  rw [E.covDeriv1FormEval4_open_singleCoord D hg ht p hφ_md 2 X Y hY,
+    mvfderiv_open_of_differentiableAt p hexp_diff (X p)]
+  have hpd_exp : ∀ μ : Fin 4,
+      pderiv4 μ (fun w : Vec4 => Real.exp (E.f₁4 w)) (p : Vec4) =
+        Real.exp (E.f₁4 (p : Vec4)) * pderiv4 μ E.f₁4 (p : Vec4) :=
+    fun μ => pderiv4_exp hf₁_diff μ
+  obtain ⟨_, _, _, _, _, hf₁2, hf₁3, _, _⟩ := E.pderiv4_field_entries p.2
+  have hdU_p : dU p = deriv u_aff ((p : Vec4) 0) • openCoord1Form4 0 p :=
+    mvfderiv_u_comp4 p ((hu_sm.contDiffAt (isOpen_Ioi.mem_nhds p.2.1)).differentiableAt (by simp))
+  have hdV_p : dV p = deriv v_opt ((p : Vec4) 1) • openCoord1Form4 1 p :=
+    mvfderiv_v_comp4 p
+      ((hv_sm.contDiffAt (isOpen_Ioo.mem_nhds ⟨p.2.2.1, p.2.2.2⟩)).differentiableAt (by simp))
+  have hup : deriv u_aff ((p : Vec4) 0) ≠ 0 := (hu_pos ((p : Vec4) 0) p.2.1).ne'
+  have hvp : deriv v_opt ((p : Vec4) 1) ≠ 0 := (hv_pos ((p : Vec4) 1) ⟨p.2.2.1, p.2.2.2⟩).ne'
+  dsimp only [z] at *
+  simp only [hdU_p, hdV_p, e₁, hpd_exp, hf₁2, hf₁3,
+    christoffelVal, Fin.sum_univ_four,
+    Fin.isValue, Matrix.of_apply, vec4_at_0, vec4_at_1, vec4_at_2, vec4_at_3,
+    smul_apply, smul_eq_mul]
+  field_simp [hup, hvp]
+  ring1
+
+lemma covDeriv_e₂_eq (E : ExpDiagDoubleNullData4)
+    (D : CovariantDerivative I₄ Vec4 (TangentSpace I₄ : futureHorizonDomain4 → Type _))
+    (hg : E.toDiag.metric.toPseudoRiemannianMetric.Compatible D) (ht : D.torsion = 0)
+    {u_aff v_opt : ℝ → ℝ}
+    (hu_sm : ContDiffOn ℝ (⊤ : ℕ∞) u_aff (Set.Ioi (-1)))
+    (hv_sm : ContDiffOn ℝ (⊤ : ℕ∞) v_opt (Set.Ioo (-1) 0))
+    (hu_pos : ∀ u : ℝ, -1 < u → 0 < deriv u_aff u)
+    (hv_pos : ∀ v ∈ Set.Ioo (-1 : ℝ) 0, 0 < deriv v_opt v)
+    (X Y : PseudoRiemannianMetric.TangentField I₄ futureHorizonDomain4)
+    (p : futureHorizonDomain4)
+    (hY : MDifferentiableAt I₄ (𝓘(ℝ, Vec4)).tangent
+      (fun q => Bundle.TotalSpace.mk' Vec4 q (Y q)) p) :
+    let U_aff : futureHorizonDomain4 → ℝ := fun q => u_aff ((q : Vec4) 0)
+    let V_opt : futureHorizonDomain4 → ℝ := fun q => v_opt ((q : Vec4) 1)
+    let dU := mvfderiv I₄ U_aff
+    let dV := mvfderiv I₄ V_opt
+    let e₂ : (q : futureHorizonDomain4) → TangentSpace I₄ q →L[ℝ] ℝ :=
+      fun q => Real.exp (E.f₂4 (q : Vec4)) • openCoord1Form4 3 q
+    let z := (p : Vec4)
+    covDeriv1FormEval4 D e₂ X Y p =
+      -((pderiv4 0 E.f₂4 z / deriv u_aff (z 0)) * (e₂ p (X p) * dU p (Y p)) +
+        (pderiv4 1 E.f₂4 z / deriv v_opt (z 1)) * (e₂ p (X p) * dV p (Y p))) := by
+  intro U_aff V_opt dU dV e₂ z
+  have hf₂_sm : ContDiffOn ℝ (⊤ : ℕ∞) (fun w : Vec4 => Real.exp (E.f₂4 w))
+      (futureHorizonDomain4 : Set Vec4) := E.smooth_f₂4.exp
+  have hφ_md : MDifferentiableAt I₄ 𝓘(ℝ, ℝ)
+      (fun q : futureHorizonDomain4 => Real.exp (E.f₂4 (q : Vec4))) p :=
+    ((contMDiff_open_of_contDiffOn hf₂_sm) p).mdifferentiableAt (by simp)
+  have hf₂_diff : DifferentiableAt ℝ E.f₂4 (p : Vec4) :=
+    (E.smooth_f₂4.contDiffAt (futureHorizonDomain4.isOpen.mem_nhds p.2)).differentiableAt (by simp)
+  have hexp_diff : DifferentiableAt ℝ (fun w : Vec4 => Real.exp (E.f₂4 w)) (p : Vec4) := hf₂_diff.exp
+  rw [E.covDeriv1FormEval4_open_singleCoord D hg ht p hφ_md 3 X Y hY,
+    mvfderiv_open_of_differentiableAt p hexp_diff (X p)]
+  have hpd_exp : ∀ μ : Fin 4,
+      pderiv4 μ (fun w : Vec4 => Real.exp (E.f₂4 w)) (p : Vec4) =
+        Real.exp (E.f₂4 (p : Vec4)) * pderiv4 μ E.f₂4 (p : Vec4) :=
+    fun μ => pderiv4_exp hf₂_diff μ
+  obtain ⟨_, _, _, _, _, _, _, hf₂2, hf₂3⟩ := E.pderiv4_field_entries p.2
+  have hdU_p : dU p = deriv u_aff ((p : Vec4) 0) • openCoord1Form4 0 p :=
+    mvfderiv_u_comp4 p ((hu_sm.contDiffAt (isOpen_Ioi.mem_nhds p.2.1)).differentiableAt (by simp))
+  have hdV_p : dV p = deriv v_opt ((p : Vec4) 1) • openCoord1Form4 1 p :=
+    mvfderiv_v_comp4 p
+      ((hv_sm.contDiffAt (isOpen_Ioo.mem_nhds ⟨p.2.2.1, p.2.2.2⟩)).differentiableAt (by simp))
+  have hup : deriv u_aff ((p : Vec4) 0) ≠ 0 := (hu_pos ((p : Vec4) 0) p.2.1).ne'
+  have hvp : deriv v_opt ((p : Vec4) 1) ≠ 0 := (hv_pos ((p : Vec4) 1) ⟨p.2.2.1, p.2.2.2⟩).ne'
+  dsimp only [z] at *
+  simp only [hdU_p, hdV_p, e₂, hpd_exp, hf₂2, hf₂3,
+    christoffelVal, Fin.sum_univ_four,
+    Fin.isValue, Matrix.of_apply, vec4_at_0, vec4_at_1, vec4_at_2, vec4_at_3,
+    smul_apply, smul_eq_mul]
+  field_simp [hup, hvp]
+  ring1
+
+/-- Pure scalar gauge and PDE bound specification on `futureHorizonDomain4` packaging an
+`ExpDiagDoubleNullData4` metric into an `IntrinsicDoubleNullTidalStructure4`. -/
+structure TidalGaugeSpec4 (E : ExpDiagDoubleNullData4) where
+  V_max : ℝ
+  hV_max_pos : 0 < V_max
+  v_opt : ℝ → ℝ
+  u_aff : ℝ → ℝ
+  hv_opt_smooth : ContDiffOn ℝ (⊤ : ℕ∞) v_opt (Set.Ioo (-1) 0)
+  hu_aff_smooth : ContDiffOn ℝ (⊤ : ℕ∞) u_aff (Set.Ioi (-1))
+  hv_opt_range : ∀ v ∈ Set.Ioo (-1 : ℝ) 0, v_opt v ∈ Set.Ioo (-V_max) 0
+  hv_opt_deriv_pos : ∀ v ∈ Set.Ioo (-1 : ℝ) 0, 0 < deriv v_opt v
+  hv_opt_tendsto_zero : Filter.Tendsto v_opt (𝓝[<] (0 : ℝ)) (𝓝 0)
+  hu_aff_pos : ∀ u : ℝ, -1 < u → 0 < u_aff u
+  hu_aff_deriv_pos : ∀ u : ℝ, -1 < u → 0 < deriv u_aff u
+  hu_aff_tendsto_top : Filter.Tendsto u_aff Filter.atTop Filter.atTop
+  Φ_lapse : ℝ → ℝ
+  hΦ_cont : Continuous Φ_lapse
+  hlam_le : ∀ z ∈ (futureHorizonDomain4 : Set Vec4),
+    2 * Real.exp (2 * E.η4 z) / (deriv v_opt (z 1) * deriv u_aff (z 0)) ≤ Φ_lapse (u_aff (z 0))
+  H_opt : ℝ → ℝ
+  C_opt : ℝ
+  hH_opt_meas : Measurable H_opt
+  hH_opt_nn : ∀ v : ℝ, 0 ≤ H_opt v
+  hH_opt_int : Integrable H_opt (volume.restrict (Set.Ioo (-V_max) 0))
+  hC_opt_nn : 0 ≤ C_opt
+  hray_U_v : ∀ z ∈ (futureHorizonDomain4 : Set Vec4),
+    2 * (|pderiv4 1 E.f₁4 z| + |pderiv4 1 E.f₂4 z|) / deriv v_opt (z 1) ≤ H_opt (v_opt (z 1))
+  hray_U_u : ∀ z ∈ (futureHorizonDomain4 : Set Vec4),
+    |deriv (deriv u_aff) (z 0) - 2 * pderiv4 0 E.η4 z * deriv u_aff (z 0)| /
+      (deriv u_aff (z 0)) ^ 2 ≤ C_opt / (u_aff (z 0)) ^ 2
+  hray_V_v : ∀ z ∈ (futureHorizonDomain4 : Set Vec4),
+    |deriv (deriv v_opt) (z 1) - 2 * pderiv4 1 E.η4 z * deriv v_opt (z 1)| /
+      (deriv v_opt (z 1)) ^ 2 ≤ H_opt (v_opt (z 1))
+  hray_V_u : ∀ z ∈ (futureHorizonDomain4 : Set Vec4),
+    2 * (|pderiv4 0 E.f₁4 z| + |pderiv4 0 E.f₂4 z|) / deriv u_aff (z 0) ≤ C_opt
+  H_conn : ℝ → ℝ
+  hH_conn_meas : Measurable H_conn
+  hH_conn_nn : ∀ v : ℝ, 0 ≤ H_conn v
+  hH_conn_l2 : MemLp H_conn (ENNReal.ofReal 2) (volume.restrict (Set.Ioo (-V_max) 0))
+  hconn_band_scalar : ∀ (U₁ U₂ : ℝ), 0 < U₁ → U₁ ≤ U₂ →
+    ∃ C_band : ℝ, 0 ≤ C_band ∧
+      ∀ z ∈ (futureHorizonDomain4 : Set Vec4), u_aff (z 0) ∈ Set.Icc U₁ U₂ →
+        E.connCoeffSum u_aff v_opt z ≤ C_band * (1 + H_conn (v_opt (z 1)))
+  hricci11 : ∀ z ∈ (futureHorizonDomain4 : Set Vec4), E.ricciVal z 1 1 = 0
+  R_low : ℝ → ℝ
+  hR_low_cont : ContinuousOn R_low (Set.Ioo (-V_max) 0)
+  hR_low_nn : ∀ v : ℝ, 0 ≤ R_low v
+  H_rem : ℝ → ℝ
+  hH_rem_meas : Measurable H_rem
+  hH_rem_nn : ∀ v : ℝ, 0 ≤ H_rem v
+  hH_rem_int : Integrable H_rem (volume.restrict (Set.Ioo (-V_max) 0))
+  hR_band_scalar : ∀ (U₁ U₂ : ℝ), 0 < U₁ → U₁ ≤ U₂ →
+    ∃ c_low_band C_rem_band : ℝ, 0 < c_low_band ∧ 0 ≤ C_rem_band ∧
+      ∀ z ∈ (futureHorizonDomain4 : Set Vec4), u_aff (z 0) ∈ Set.Icc U₁ U₂ →
+        let vp := deriv v_opt (z 1)
+        c_low_band * R_low (v_opt (z 1)) ≤ E.orthRiemann1313 vp z ∧
+        |E.orthRiemann0101 z| + |E.orthRiemann0202 vp z| + |E.orthRiemann0303 vp z| +
+        |E.orthRiemann2323 z| + |E.orthRiemann0212 z| + |E.orthRiemann0313 z| ≤
+          C_rem_band * H_rem (v_opt (z 1))
+
+lemma future_timelike_frame_cone (E : ExpDiagDoubleNullData4) (S : TidalGaugeSpec4 E)
+    (p : futureHorizonDomain4) (v : TangentSpace I₄ p)
+    (htime : E.toDiag.metric.form p v v < 0)
+    (hfut : E.toDiag.metric.form p (E.toDiag.timeOrient.vec p) v < 0) :
+    let U_aff : futureHorizonDomain4 → ℝ := fun q => S.u_aff ((q : Vec4) 0)
+    let V_opt : futureHorizonDomain4 → ℝ := fun q => S.v_opt ((q : Vec4) 1)
+    let e₁ : (q : futureHorizonDomain4) → TangentSpace I₄ q →L[ℝ] ℝ :=
+      fun q => Real.exp (E.f₁4 (q : Vec4)) • openCoord1Form4 2 q
+    let e₂ : (q : futureHorizonDomain4) → TangentSpace I₄ q →L[ℝ] ℝ :=
+      fun q => Real.exp (E.f₂4 (q : Vec4)) • openCoord1Form4 3 q
+    let z := (p : Vec4)
+    0 < mvfderiv I₄ U_aff p v ∧
+    0 < mvfderiv I₄ V_opt p v ∧
+    (e₁ p v) ^ 2 + (e₂ p v) ^ 2 <
+      4 * Real.exp (2 * E.η4 z) *
+        (mvfderiv I₄ U_aff p v * mvfderiv I₄ V_opt p v) /
+        (deriv S.u_aff (z 0) * deriv S.v_opt (z 1)) := by
+  intro U_aff V_opt e₁ e₂ z
+  have hcone := diagDoubleNull_future_timelike_cone
+    (E.toDiag.hA_pos _ p.2.1 _ ⟨p.2.2.1, p.2.2.2⟩)
+    (E.toDiag.hF₁_pos _ p.2.1 _ ⟨p.2.2.1, p.2.2.2⟩)
+    (E.toDiag.hF₂_pos _ p.2.1 _ ⟨p.2.2.1, p.2.2.2⟩)
+    (u := show Vec4 from v) htime hfut
+  have hdU_p : mvfderiv I₄ U_aff p = deriv S.u_aff (z 0) • openCoord1Form4 0 p :=
+    mvfderiv_u_comp4 p
+      ((S.hu_aff_smooth.contDiffAt (isOpen_Ioi.mem_nhds p.2.1)).differentiableAt (by simp))
+  have hdV_p : mvfderiv I₄ V_opt p = deriv S.v_opt (z 1) • openCoord1Form4 1 p :=
+    mvfderiv_v_comp4 p
+      ((S.hv_opt_smooth.contDiffAt (isOpen_Ioo.mem_nhds ⟨p.2.2.1, p.2.2.2⟩)).differentiableAt (by simp))
+  have hup : 0 < deriv S.u_aff (z 0) := S.hu_aff_deriv_pos (z 0) p.2.1
+  have hvp : 0 < deriv S.v_opt (z 1) := S.hv_opt_deriv_pos (z 1) ⟨p.2.2.1, p.2.2.2⟩
+  have hdU_pos : 0 < mvfderiv I₄ U_aff p v := by
+    rw [hdU_p]; simp only [smul_apply, smul_eq_mul, openCoord1Form4_apply]
+    exact mul_pos hup hcone.1
+  have hdV_pos : 0 < mvfderiv I₄ V_opt p v := by
+    rw [hdV_p]; simp only [smul_apply, smul_eq_mul, openCoord1Form4_apply]
+    exact mul_pos hvp hcone.2.1
+  refine ⟨hdU_pos, hdV_pos, ?_⟩
+  have htime' : matrixPair4 (E.toDiag.field p) (show Vec4 from v) (show Vec4 from v) < 0 := htime
+  unfold DiagDoubleNullData4.field toDiag diagDoubleNullField4 at htime'
+  rw [matrixPair4_diagDoubleNullMat4] at htime'
+  have hef₁ : Real.exp (2 * E.f₁ (z 0) (z 1)) = (Real.exp (E.f₁4 z)) ^ 2 := by
+    change Real.exp (2 * E.f₁4 z) = _; rw [two_mul, Real.exp_add, sq]
+  have hef₂ : Real.exp (2 * E.f₂ (z 0) (z 1)) = (Real.exp (E.f₂4 z)) ^ 2 := by
+    change Real.exp (2 * E.f₂4 z) = _; rw [two_mul, Real.exp_add, sq]
+  have hη_eq : Real.exp (2 * E.η (z 0) (z 1)) = Real.exp (2 * E.η4 z) := rfl
+  dsimp only [z] at *
+  rw [hef₁, hef₂, hη_eq] at htime'
+  have hquot : 4 * Real.exp (2 * E.η4 (p : Vec4)) *
+      (mvfderiv I₄ U_aff p v * mvfderiv I₄ V_opt p v) /
+      (deriv S.u_aff ((p : Vec4) 0) * deriv S.v_opt ((p : Vec4) 1)) =
+      4 * Real.exp (2 * E.η4 (p : Vec4)) * ((show Vec4 from v) 0 * (show Vec4 from v) 1) := by
+    rw [hdU_p, hdV_p]
+    simp only [smul_apply, smul_eq_mul, openCoord1Form4_apply]
+    field_simp [hup.ne', hvp.ne']
+  rw [hquot]
+  simp only [e₁, e₂, smul_apply, smul_eq_mul, openCoord1Form4_apply]
+  linarith
+
+lemma future_complete_of_spec (E : ExpDiagDoubleNullData4) (S : TidalGaugeSpec4 E) :
+    let U_aff : futureHorizonDomain4 → ℝ := fun q => S.u_aff ((q : Vec4) 0)
+    let V_opt : futureHorizonDomain4 → ℝ := fun q => S.v_opt ((q : Vec4) 1)
+    let e₁ : (q : futureHorizonDomain4) → TangentSpace I₄ q →L[ℝ] ℝ :=
+      fun q => Real.exp (E.f₁4 (q : Vec4)) • openCoord1Form4 2 q
+    let e₂ : (q : futureHorizonDomain4) → TangentSpace I₄ q →L[ℝ] ℝ :=
+      fun q => Real.exp (E.f₂4 (q : Vec4)) • openCoord1Form4 3 q
+    ∀ (τ₀ C_spd δ : ℝ), 0 < τ₀ → 0 < δ →
+      ∀ σ : ℝ → futureHorizonDomain4, ContMDiffOn 𝓘(ℝ, ℝ) I₄ 1 σ (Set.Ioc 0 τ₀) →
+        (∀ s ∈ Set.Ioc 0 τ₀, V_opt (σ τ₀) ≤ V_opt (σ s) ∧ V_opt (σ s) ≤ -δ) →
+        (∀ s ∈ Set.Ioc 0 τ₀, U_aff (σ τ₀) ≤ U_aff (σ s) ∧ U_aff (σ s) ≤ U_aff (σ τ₀) + C_spd * τ₀) →
+        (∀ s ∈ Set.Ioc 0 τ₀,
+          |mvfderiv I₄ V_opt (σ s) (curveVelocity4 σ s)| +
+          |mvfderiv I₄ U_aff (σ s) (curveVelocity4 σ s)| +
+          |e₁ (σ s) (curveVelocity4 σ s)| +
+          |e₂ (σ s) (curveVelocity4 σ s)| ≤ C_spd) →
+        ∃ x_lim : futureHorizonDomain4, Filter.Tendsto σ (𝓝[>] (0 : ℝ)) (𝓝 x_lim) := by
+  intro U_aff V_opt e₁ e₂ τ₀ C_spd δ hτ₀ hδ σ hσ hV_trap hU_trap hspd
+  have hu_mono : StrictMonoOn S.u_aff (Set.Ioi (-1)) :=
+    strictMonoOn_of_deriv_pos (convex_Ioi (-1)) S.hu_aff_smooth.continuousOn fun u hu => by
+      rw [interior_Ioi] at hu; exact S.hu_aff_deriv_pos u hu
+  have hv_mono : StrictMonoOn S.v_opt (Set.Ioo (-1) 0) :=
+    strictMonoOn_of_deriv_pos (convex_Ioo (-1) 0) S.hv_opt_smooth.continuousOn fun v hv => by
+      rw [interior_Ioo] at hv; exact S.hv_opt_deriv_pos v hv
+  let u₀ : ℝ := (σ τ₀ : Vec4) 0
+  let v₀ : ℝ := (σ τ₀ : Vec4) 1
+  have hu₀ : -1 < u₀ := (σ τ₀).2.1
+  have hv₀ : v₀ ∈ Set.Ioo (-1 : ℝ) 0 := ⟨(σ τ₀).2.2.1, (σ τ₀).2.2.2⟩
+  obtain ⟨M_u, hM_u⟩ :=
+    (S.hu_aff_tendsto_top.eventually_gt_atTop (S.u_aff u₀ + C_spd * τ₀)).exists_forall_of_atTop
+  let u_hi : ℝ := max u₀ M_u
+  have hu_ord : u₀ ≤ u_hi := le_max_left _ _
+  have hI_u_sub : Set.Icc u₀ u_hi ⊆ Set.Ioi (-1 : ℝ) := fun u hu => lt_of_lt_of_le hu₀ hu.1
+  have hv_ev : ∀ᶠ v in 𝓝[<] (0 : ℝ), -δ < S.v_opt v :=
+    S.hv_opt_tendsto_zero.eventually (Ioi_mem_nhds (by linarith))
+  rw [eventually_nhdsWithin_iff, Metric.eventually_nhds_iff] at hv_ev
+  obtain ⟨r_v, hr_v_pos, hrv⟩ := hv_ev
+  let v_hi : ℝ := max v₀ (-min (1 / 2) (r_v / 2))
+  have hv_ord : v₀ ≤ v_hi := le_max_left _ _
+  have hv_hi_neg : v_hi < 0 := max_lt hv₀.2 (neg_lt_zero.mpr (lt_min (by norm_num) (half_pos hr_v_pos)))
+  have hI_v_sub : Set.Icc v₀ v_hi ⊆ Set.Ioo (-1 : ℝ) 0 := fun v hv =>
+    ⟨lt_of_lt_of_le hv₀.1 hv.1, lt_of_le_of_lt hv.2 hv_hi_neg⟩
+  have hσ_u_mem : ∀ s ∈ Set.Ioc 0 τ₀, (σ s : Vec4) 0 ∈ Set.Icc u₀ u_hi := by
+    intro s hs
+    have hU := hU_trap s hs
+    have hsu : (σ s : Vec4) 0 ∈ Set.Ioi (-1 : ℝ) := (σ s).2.1
+    refine ⟨?_, ?_⟩
+    · by_contra hlt
+      push Not at hlt
+      exact not_lt_of_ge hU.1 (hu_mono hsu hu₀ hlt)
+    · by_contra hgt
+      push Not at hgt
+      have hgeM : M_u ≤ (σ s : Vec4) 0 := le_trans (le_max_right _ _) hgt.le
+      exact not_lt_of_ge hU.2 (hM_u _ hgeM)
+  have hσ_v_mem : ∀ s ∈ Set.Ioc 0 τ₀, (σ s : Vec4) 1 ∈ Set.Icc v₀ v_hi := by
+    intro s hs
+    have hV := hV_trap s hs
+    have hsv : (σ s : Vec4) 1 ∈ Set.Ioo (-1 : ℝ) 0 := ⟨(σ s).2.2.1, (σ s).2.2.2⟩
+    refine ⟨?_, ?_⟩
+    · by_contra hlt
+      push Not at hlt
+      exact not_lt_of_ge hV.1 (hv_mono hsv hv₀ hlt)
+    · by_contra hgt
+      push Not at hgt
+      have hgt_r : -min (1 / 2) (r_v / 2) < (σ s : Vec4) 1 :=
+        lt_of_le_of_lt (le_max_right _ _) hgt
+      have hdist : dist ((σ s : Vec4) 1) 0 < r_v := by
+        rw [Real.dist_eq, sub_zero, abs_of_neg hsv.2]
+        have hmin_le : min (1 / 2) (r_v / 2) ≤ r_v / 2 := min_le_right _ _
+        linarith
+      exact not_lt_of_ge hV.2 (hrv hdist hsv.2)
+  have hdu_sm : ContDiffOn ℝ (⊤ : ℕ∞) (deriv S.u_aff) (Set.Ioi (-1)) :=
+    S.hu_aff_smooth.deriv_of_isOpen isOpen_Ioi (by simp)
+  have hdv_sm : ContDiffOn ℝ (⊤ : ℕ∞) (deriv S.v_opt) (Set.Ioo (-1) 0) :=
+    S.hv_opt_smooth.deriv_of_isOpen isOpen_Ioo (by simp)
+  have hdu_cont : ContinuousOn (deriv S.u_aff) (Set.Icc u₀ u_hi) :=
+    hdu_sm.continuousOn.mono hI_u_sub
+  have hdv_cont : ContinuousOn (deriv S.v_opt) (Set.Icc v₀ v_hi) :=
+    hdv_sm.continuousOn.mono hI_v_sub
+  obtain ⟨u_m, hu_m_mem, hu_m_min⟩ :=
+    isCompact_Icc.exists_isMinOn ⟨u₀, le_rfl, hu_ord⟩ hdu_cont
+  obtain ⟨v_m, hv_m_mem, hv_m_min⟩ :=
+    isCompact_Icc.exists_isMinOn ⟨v₀, le_rfl, hv_ord⟩ hdv_cont
+  let m_u : ℝ := deriv S.u_aff u_m
+  let m_v : ℝ := deriv S.v_opt v_m
+  have hm_u_pos : 0 < m_u := S.hu_aff_deriv_pos u_m (hI_u_sub hu_m_mem)
+  have hm_v_pos : 0 < m_v := S.hv_opt_deriv_pos v_m (hI_v_sub hv_m_mem)
+  let K_uv : Set (ℝ × ℝ) := Set.Icc u₀ u_hi ×ˢ Set.Icc v₀ v_hi
+  have hK_comp : IsCompact K_uv := isCompact_Icc.prod isCompact_Icc
+  have hK_ne : K_uv.Nonempty := ⟨(u₀, v₀), ⟨le_rfl, hu_ord⟩, ⟨le_rfl, hv_ord⟩⟩
+  have hK_sub : K_uv ⊆ Set.Ioi (-1) ×ˢ Set.Ioo (-1) 0 := Set.prod_mono hI_u_sub hI_v_sub
+  obtain ⟨q₁_m, hq₁_mem, hq₁_min⟩ := hK_comp.exists_isMinOn hK_ne
+    ((Real.continuous_exp.comp_continuousOn E.hf₁_smooth.continuousOn).mono hK_sub)
+  obtain ⟨q₂_m, hq₂_mem, hq₂_min⟩ := hK_comp.exists_isMinOn hK_ne
+    ((Real.continuous_exp.comp_continuousOn E.hf₂_smooth.continuousOn).mono hK_sub)
+  let m₁ : ℝ := Real.exp (E.f₁ q₁_m.1 q₁_m.2)
+  let m₂ : ℝ := Real.exp (E.f₂ q₂_m.1 q₂_m.2)
+  have hm₁_pos : 0 < m₁ := Real.exp_pos _
+  have hm₂_pos : 0 < m₂ := Real.exp_pos _
+  have hC_nn : 0 ≤ C_spd := by
+    have h0 := hspd τ₀ ⟨hτ₀, le_rfl⟩
+    linarith [abs_nonneg (mvfderiv I₄ V_opt (σ τ₀) (curveVelocity4 σ τ₀)),
+              abs_nonneg (mvfderiv I₄ U_aff (σ τ₀) (curveVelocity4 σ τ₀)),
+              abs_nonneg (e₁ (σ τ₀) (curveVelocity4 σ τ₀)),
+              abs_nonneg (e₂ (σ τ₀) (curveVelocity4 σ τ₀))]
+  let L_c : ℝ := C_spd * (1 / m_u + 1 / m_v + 1 / m₁ + 1 / m₂)
+  have hL_nn : 0 ≤ L_c := by dsimp [L_c]; positivity
+  have hvel_le : ∀ s ∈ Set.Ioo 0 τ₀, ∀ μ : Fin 4,
+      |(show Vec4 from curveVelocity4 σ s) μ| ≤ L_c := by
+    intro s hs μ
+    have hs_oc : s ∈ Set.Ioc 0 τ₀ := ⟨hs.1, hs.2.le⟩
+    have hsp := hspd s hs_oc
+    have hu_in := hσ_u_mem s hs_oc
+    have hv_in := hσ_v_mem s hs_oc
+    have hdU_s : mvfderiv I₄ U_aff (σ s) = deriv S.u_aff ((σ s : Vec4) 0) • openCoord1Form4 0 (σ s) :=
+      mvfderiv_u_comp4 (σ s)
+        ((S.hu_aff_smooth.contDiffAt (isOpen_Ioi.mem_nhds (σ s).2.1)).differentiableAt (by simp))
+    have hdV_s : mvfderiv I₄ V_opt (σ s) = deriv S.v_opt ((σ s : Vec4) 1) • openCoord1Form4 1 (σ s) :=
+      mvfderiv_v_comp4 (σ s)
+        ((S.hv_opt_smooth.contDiffAt (isOpen_Ioo.mem_nhds ⟨(σ s).2.2.1, (σ s).2.2.2⟩)).differentiableAt
+          (by simp))
+    fin_cases μ
+    · have hle : m_u ≤ deriv S.u_aff ((σ s : Vec4) 0) := hu_m_min hu_in
+      have ha : m_u * |(show Vec4 from curveVelocity4 σ s) 0| ≤ C_spd := by
+        have h1 : |mvfderiv I₄ U_aff (σ s) (curveVelocity4 σ s)| ≤ C_spd := by
+          linarith [abs_nonneg (mvfderiv I₄ V_opt (σ s) (curveVelocity4 σ s)),
+                    abs_nonneg (e₁ (σ s) (curveVelocity4 σ s)),
+                    abs_nonneg (e₂ (σ s) (curveVelocity4 σ s))]
+        rw [hdU_s] at h1
+        simp only [smul_apply, smul_eq_mul, openCoord1Form4_apply, abs_mul,
+          abs_of_pos (lt_of_lt_of_le hm_u_pos hle)] at h1
+        nlinarith [abs_nonneg ((show Vec4 from curveVelocity4 σ s) 0)]
+      have hdiv : |(show Vec4 from curveVelocity4 σ s) 0| ≤ C_spd * (1 / m_u) := by
+        rw [mul_one_div, le_div_iff₀ hm_u_pos]; linarith
+      have hpos_rest : 0 ≤ C_spd * (1 / m_v + 1 / m₁ + 1 / m₂) := by positivity
+      dsimp [L_c]; linarith
+    · have hle : m_v ≤ deriv S.v_opt ((σ s : Vec4) 1) := hv_m_min hv_in
+      have ha : m_v * |(show Vec4 from curveVelocity4 σ s) 1| ≤ C_spd := by
+        have h1 : |mvfderiv I₄ V_opt (σ s) (curveVelocity4 σ s)| ≤ C_spd := by
+          linarith [abs_nonneg (mvfderiv I₄ U_aff (σ s) (curveVelocity4 σ s)),
+                    abs_nonneg (e₁ (σ s) (curveVelocity4 σ s)),
+                    abs_nonneg (e₂ (σ s) (curveVelocity4 σ s))]
+        rw [hdV_s] at h1
+        simp only [smul_apply, smul_eq_mul, openCoord1Form4_apply, abs_mul,
+          abs_of_pos (lt_of_lt_of_le hm_v_pos hle)] at h1
+        nlinarith [abs_nonneg ((show Vec4 from curveVelocity4 σ s) 1)]
+      have hdiv : |(show Vec4 from curveVelocity4 σ s) 1| ≤ C_spd * (1 / m_v) := by
+        rw [mul_one_div, le_div_iff₀ hm_v_pos]; linarith
+      have hpos_rest : 0 ≤ C_spd * (1 / m_u + 1 / m₁ + 1 / m₂) := by positivity
+      dsimp [L_c]; linarith
+    · have hle : m₁ ≤ Real.exp (E.f₁4 (σ s : Vec4)) :=
+        @hq₁_min ((σ s : Vec4) 0, (σ s : Vec4) 1) ⟨hu_in, hv_in⟩
+      have ha : m₁ * |(show Vec4 from curveVelocity4 σ s) 2| ≤ C_spd := by
+        have h1 : |e₁ (σ s) (curveVelocity4 σ s)| ≤ C_spd := by
+          linarith [abs_nonneg (mvfderiv I₄ V_opt (σ s) (curveVelocity4 σ s)),
+                    abs_nonneg (mvfderiv I₄ U_aff (σ s) (curveVelocity4 σ s)),
+                    abs_nonneg (e₂ (σ s) (curveVelocity4 σ s))]
+        simp only [e₁, smul_apply, smul_eq_mul, openCoord1Form4_apply, abs_mul,
+          abs_of_pos (Real.exp_pos _)] at h1
+        nlinarith [abs_nonneg ((show Vec4 from curveVelocity4 σ s) 2)]
+      have hdiv : |(show Vec4 from curveVelocity4 σ s) 2| ≤ C_spd * (1 / m₁) := by
+        rw [mul_one_div, le_div_iff₀ hm₁_pos]; linarith
+      have hpos_rest : 0 ≤ C_spd * (1 / m_u + 1 / m_v + 1 / m₂) := by positivity
+      dsimp [L_c]; linarith
+    · have hle : m₂ ≤ Real.exp (E.f₂4 (σ s : Vec4)) :=
+        @hq₂_min ((σ s : Vec4) 0, (σ s : Vec4) 1) ⟨hu_in, hv_in⟩
+      have ha : m₂ * |(show Vec4 from curveVelocity4 σ s) 3| ≤ C_spd := by
+        have h1 : |e₂ (σ s) (curveVelocity4 σ s)| ≤ C_spd := by
+          linarith [abs_nonneg (mvfderiv I₄ V_opt (σ s) (curveVelocity4 σ s)),
+                    abs_nonneg (mvfderiv I₄ U_aff (σ s) (curveVelocity4 σ s)),
+                    abs_nonneg (e₁ (σ s) (curveVelocity4 σ s))]
+        simp only [e₂, smul_apply, smul_eq_mul, openCoord1Form4_apply, abs_mul,
+          abs_of_pos (Real.exp_pos _)] at h1
+        nlinarith [abs_nonneg ((show Vec4 from curveVelocity4 σ s) 3)]
+      have hdiv : |(show Vec4 from curveVelocity4 σ s) 3| ≤ C_spd * (1 / m₂) := by
+        rw [mul_one_div, le_div_iff₀ hm₂_pos]; linarith
+      have hpos_rest : 0 ≤ C_spd * (1 / m_u + 1 / m_v + 1 / m₁) := by positivity
+      dsimp [L_c]; linarith
+  have hcoord_lip : ∀ {a b : ℝ}, a ∈ Set.Ioc 0 τ₀ → b ∈ Set.Ioc 0 τ₀ → a < b →
+      ∀ μ : Fin 4, |(σ b : Vec4) μ - (σ a : Vec4) μ| ≤ L_c * (b - a) := by
+    intro a b ha hb hab μ
+    have hcont : ContinuousOn (fun r : ℝ => (σ r : Vec4) μ) (Set.Icc a b) := by
+      have hc1 : ContinuousOn (fun r : ℝ => (σ r : Vec4)) (Set.Ioc 0 τ₀) :=
+        continuous_subtype_val.comp_continuousOn hσ.continuousOn
+      exact ((coordCLM4 μ).continuous.comp_continuousOn hc1).mono fun r hr =>
+        ⟨lt_of_lt_of_le ha.1 hr.1, le_trans hr.2 hb.2⟩
+    have hder : ∀ r ∈ Set.Ioo a b,
+        HasDerivAt (fun t : ℝ => (σ t : Vec4) μ) ((show Vec4 from curveVelocity4 σ r) μ) r := by
+      intro r hr
+      have hr_oo : r ∈ Set.Ioo 0 τ₀ := ⟨lt_trans ha.1 hr.1, lt_of_lt_of_le hr.2 hb.2⟩
+      have hnhd : Set.Ioc 0 τ₀ ∈ 𝓝 r :=
+        Filter.mem_of_superset (isOpen_Ioo.mem_nhds hr_oo) Set.Ioo_subset_Ioc_self
+      exact curveVelocity4_open_hasDerivAt_of_contMDiffAt (hσ.contMDiffAt hnhd) μ
+    obtain ⟨c, hc_mem, hc_eq⟩ := exists_hasDerivAt_eq_slope
+      (fun r : ℝ => (σ r : Vec4) μ) (fun r : ℝ => (show Vec4 from curveVelocity4 σ r) μ)
+      hab hcont hder
+    have hc_oo : c ∈ Set.Ioo 0 τ₀ := ⟨lt_trans ha.1 hc_mem.1, lt_of_lt_of_le hc_mem.2 hb.2⟩
+    have hba_pos : 0 < b - a := sub_pos.mpr hab
+    have heq : (σ b : Vec4) μ - (σ a : Vec4) μ =
+        (show Vec4 from curveVelocity4 σ c) μ * (b - a) :=
+      (eq_div_iff hba_pos.ne').mp hc_eq |>.symm
+    rw [heq, abs_mul, abs_of_pos hba_pos]
+    exact mul_le_mul_of_nonneg_right (hvel_le c hc_oo μ) hba_pos.le
+  have hdist_lip : ∀ s₁ ∈ Set.Ioc 0 τ₀, ∀ s₂ ∈ Set.Ioc 0 τ₀,
+      dist (σ s₁ : Vec4) (σ s₂ : Vec4) ≤ 2 * L_c * |s₁ - s₂| := by
+    intro s₁ hs₁ s₂ hs₂
+    have hcoord_sym : ∀ μ : Fin 4, |(σ s₁ : Vec4) μ - (σ s₂ : Vec4) μ| ≤ L_c * |s₁ - s₂| := by
+      intro μ
+      rcases lt_trichotomy s₁ s₂ with hlt | rfl | hgt
+      · rw [abs_sub_comm ((σ s₁ : Vec4) μ), abs_sub_comm s₁ s₂, abs_of_pos (sub_pos.mpr hlt)]
+        exact hcoord_lip hs₁ hs₂ hlt μ
+      · simp
+      · rw [abs_of_pos (sub_pos.mpr hgt)]
+        exact hcoord_lip hs₂ hs₁ hgt μ
+    rw [dist_eq_norm, EuclideanSpace.norm_eq]
+    have hsq : ∑ μ : Fin 4, ‖(σ s₁ : Vec4) μ - (σ s₂ : Vec4) μ‖ ^ 2 ≤
+        (2 * L_c * |s₁ - s₂|) ^ 2 := by
+      calc ∑ μ : Fin 4, ‖(σ s₁ : Vec4) μ - (σ s₂ : Vec4) μ‖ ^ 2
+          ≤ ∑ _μ : Fin 4, (L_c * |s₁ - s₂|) ^ 2 := Finset.sum_le_sum fun μ _ => by
+            rw [Real.norm_eq_abs]
+            have h0 := abs_nonneg ((σ s₁ : Vec4) μ - (σ s₂ : Vec4) μ)
+            have h1 := hcoord_sym μ
+            nlinarith
+        _ = 4 * (L_c * |s₁ - s₂|) ^ 2 := by simp
+        _ = (2 * L_c * |s₁ - s₂|) ^ 2 := by ring1
+    exact (Real.sqrt_le_sqrt hsq).trans_eq (Real.sqrt_sq (by positivity))
+  have hcauchy : Cauchy (Filter.map (fun s : ℝ => (σ s : Vec4)) (𝓝[>] (0 : ℝ))) := by
+    rw [Metric.cauchy_iff]
+    refine ⟨Filter.map_neBot, fun ε hε => ?_⟩
+    let r_δ : ℝ := min τ₀ (ε / (4 * L_c + 1))
+    have hr_pos : 0 < r_δ := lt_min hτ₀ (by positivity)
+    refine ⟨(fun s : ℝ => (σ s : Vec4)) '' Set.Ioo 0 r_δ, ?_, ?_⟩
+    · exact Filter.image_mem_map (Ioo_mem_nhdsGT hr_pos)
+    · rintro _ ⟨s₁, hs₁, rfl⟩ _ ⟨s₂, hs₂, rfl⟩
+      have hs₁_oc : s₁ ∈ Set.Ioc 0 τ₀ := ⟨hs₁.1, hs₁.2.le.trans (min_le_left _ _)⟩
+      have hs₂_oc : s₂ ∈ Set.Ioc 0 τ₀ := ⟨hs₂.1, hs₂.2.le.trans (min_le_left _ _)⟩
+      have hs_diff : |s₁ - s₂| < r_δ := by
+        rw [abs_lt]; constructor <;> linarith [hs₁.1, hs₁.2, hs₂.1, hs₂.2]
+      have hr_le : r_δ ≤ ε / (4 * L_c + 1) := min_le_right _ _
+      calc dist (σ s₁ : Vec4) (σ s₂ : Vec4)
+          ≤ 2 * L_c * |s₁ - s₂| := hdist_lip s₁ hs₁_oc s₂ hs₂_oc
+        _ ≤ 2 * L_c * (ε / (4 * L_c + 1)) := by nlinarith [hs_diff.le, hr_le, hL_nn]
+        _ < ε := by
+          rw [mul_div_assoc', div_lt_iff₀ (by positivity)]
+          nlinarith [hε, hL_nn]
+  obtain ⟨z_lim, hz_tend⟩ := CompleteSpace.complete hcauchy
+  have hIoc_nhd : Set.Ioc 0 τ₀ ∈ 𝓝[>] (0 : ℝ) :=
+    Filter.mem_of_superset (Ioo_mem_nhdsGT hτ₀) Set.Ioo_subset_Ioc_self
+  have hz0_mem : z_lim 0 ∈ Set.Icc u₀ u_hi := by
+    have h0_tend : Filter.Tendsto (fun s : ℝ => (σ s : Vec4) 0) (𝓝[>] (0 : ℝ)) (𝓝 (z_lim 0)) :=
+      ((coordCLM4 0).continuous.tendsto z_lim).comp hz_tend
+    exact isClosed_Icc.mem_of_tendsto h0_tend
+      (Filter.eventually_of_mem hIoc_nhd fun s hs => hσ_u_mem s hs)
+  have hz1_mem : z_lim 1 ∈ Set.Icc v₀ v_hi := by
+    have h1_tend : Filter.Tendsto (fun s : ℝ => (σ s : Vec4) 1) (𝓝[>] (0 : ℝ)) (𝓝 (z_lim 1)) :=
+      ((coordCLM4 1).continuous.tendsto z_lim).comp hz_tend
+    exact isClosed_Icc.mem_of_tendsto h1_tend
+      (Filter.eventually_of_mem hIoc_nhd fun s hs => hσ_v_mem s hs)
+  have hz_dom : z_lim ∈ (futureHorizonDomain4 : Set Vec4) :=
+    ⟨hI_u_sub hz0_mem, (hI_v_sub hz1_mem).1, (hI_v_sub hz1_mem).2⟩
+  exact ⟨⟨z_lim, hz_dom⟩, tendsto_subtype_rng.mpr hz_tend⟩
+
+private lemma abs_sub_le_add_abs (a b : ℝ) : |a - b| ≤ |a| + |b| := by
+  simpa only [sub_eq_add_neg, abs_neg] using abs_add_le a (-b)
+
+private lemma ray_ode_step_bound
+    {numA ap bp eη f₁' f₂' dA dB e₁X e₂X B₁ B₂ : ℝ}
+    (hap : 0 < ap) (hbp : 0 < bp) (heη : 0 < eη)
+    (hdA : 0 < dA) (hdB : 0 < dB)
+    (he_sq : e₁X ^ 2 + e₂X ^ 2 ≤ 4 * eη * (dA * dB) / (ap * bp))
+    (hc₁ : |numA| / ap ^ 2 ≤ B₁)
+    (hf : 2 * (|f₁'| + |f₂'|) / bp ≤ B₂) :
+    |(numA / ap ^ 2) * (dA * dA) -
+      ((1 / 2 : ℝ) * ap / eη) * (f₁' * (e₁X * e₁X) + f₂' * (e₂X * e₂X))| ≤
+      dA * (B₂ * dB + B₁ * dA) := by
+  have h1 : |(numA / ap ^ 2) * (dA * dA)| ≤ dA * (B₁ * dA) := by
+    rw [abs_mul, abs_div, abs_sq, abs_mul, abs_of_pos hdA]
+    nlinarith [hc₁, hdA]
+  have hc_pos : 0 < (1 / 2 : ℝ) * ap / eη := by positivity
+  have hinner : |f₁' * (e₁X * e₁X) + f₂' * (e₂X * e₂X)| ≤
+      (|f₁'| + |f₂'|) * (e₁X ^ 2 + e₂X ^ 2) := by
+    calc |f₁' * (e₁X * e₁X) + f₂' * (e₂X * e₂X)|
+        ≤ |f₁' * (e₁X * e₁X)| + |f₂' * (e₂X * e₂X)| := abs_add_le _ _
+      _ = |f₁'| * e₁X ^ 2 + |f₂'| * e₂X ^ 2 := by
+          rw [← sq e₁X, ← sq e₂X, abs_mul, abs_mul,
+            abs_of_nonneg (sq_nonneg e₁X), abs_of_nonneg (sq_nonneg e₂X)]
+      _ ≤ (|f₁'| + |f₂'|) * (e₁X ^ 2 + e₂X ^ 2) := by
+          nlinarith [abs_nonneg f₁', abs_nonneg f₂', sq_nonneg e₁X, sq_nonneg e₂X]
+  have h2 : |((1 / 2 : ℝ) * ap / eη) * (f₁' * (e₁X * e₁X) + f₂' * (e₂X * e₂X))| ≤
+      dA * (B₂ * dB) := by
+    rw [abs_mul, abs_of_pos hc_pos]
+    have hid : ((1 / 2 : ℝ) * ap / eη) *
+        ((|f₁'| + |f₂'|) * (4 * eη * (dA * dB) / (ap * bp))) =
+        dA * ((2 * (|f₁'| + |f₂'|) / bp) * dB) := by
+      field_simp [hap.ne', hbp.ne', heη.ne']
+      ring1
+    have hf_nn : 0 ≤ |f₁'| + |f₂'| := by positivity
+    have hstep : ((1 / 2 : ℝ) * ap / eη) * |f₁' * (e₁X * e₁X) + f₂' * (e₂X * e₂X)| ≤
+        dA * ((2 * (|f₁'| + |f₂'|) / bp) * dB) := by
+      rw [← hid]
+      exact mul_le_mul_of_nonneg_left
+        (le_trans hinner (mul_le_mul_of_nonneg_left he_sq hf_nn)) hc_pos.le
+    exact le_trans hstep
+      (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hf hdB.le) hdA.le)
+  calc |(numA / ap ^ 2) * (dA * dA) -
+        ((1 / 2 : ℝ) * ap / eη) * (f₁' * (e₁X * e₁X) + f₂' * (e₂X * e₂X))|
+      ≤ |(numA / ap ^ 2) * (dA * dA)| +
+        |((1 / 2 : ℝ) * ap / eη) * (f₁' * (e₁X * e₁X) + f₂' * (e₂X * e₂X))| :=
+        abs_sub_le_add_abs _ _
+    _ ≤ dA * (B₁ * dA) + dA * (B₂ * dB) := add_le_add h1 h2
+    _ = dA * (B₂ * dB + B₁ * dA) := by ring1
+
+private lemma conn_frame_step_bound
+    {numV numU up vp eη f₁₀ f₁₁ f₂₀ f₂₁ dVX dVY dUX dUY e₁X e₁Y e₂X e₂Y B : ℝ}
+    (hup : 0 < up) (hvp : 0 < vp) (heη : 0 < eη)
+    (hB : |numV| / vp ^ 2 +
+          ((1 / 2 : ℝ) * vp / eη) * (|f₁₀| + |f₂₀|) +
+          |numU| / up ^ 2 +
+          ((1 / 2 : ℝ) * up / eη) * (|f₁₁| + |f₂₁|) +
+          (|f₁₀| + |f₂₀|) / up +
+          (|f₁₁| + |f₂₁|) / vp ≤ B) :
+    let NX := |dVX| + |dUX| + |e₁X| + |e₂X|
+    let NY := |dVY| + |dUY| + |e₁Y| + |e₂Y|
+    |(numV / vp ^ 2) * (dVX * dVY) -
+      ((1 / 2 : ℝ) * vp / eη) * (f₁₀ * (e₁X * e₁Y) + f₂₀ * (e₂X * e₂Y))| +
+    |(numU / up ^ 2) * (dUX * dUY) -
+      ((1 / 2 : ℝ) * up / eη) * (f₁₁ * (e₁X * e₁Y) + f₂₁ * (e₂X * e₂Y))| +
+    |-((f₁₀ / up) * (e₁X * dUY) + (f₁₁ / vp) * (e₁X * dVY))| +
+    |-((f₂₀ / up) * (e₂X * dUY) + (f₂₁ / vp) * (e₂X * dVY))| ≤
+      B * NX * NY := by
+  intro NX NY
+  have hNX_nn : 0 ≤ NX := by dsimp [NX]; positivity
+  have hVX : |dVX| ≤ NX := by
+    dsimp [NX]; linarith [abs_nonneg dUX, abs_nonneg e₁X, abs_nonneg e₂X]
+  have hUX : |dUX| ≤ NX := by
+    dsimp [NX]; linarith [abs_nonneg dVX, abs_nonneg e₁X, abs_nonneg e₂X]
+  have h1X : |e₁X| ≤ NX := by
+    dsimp [NX]; linarith [abs_nonneg dVX, abs_nonneg dUX, abs_nonneg e₂X]
+  have h2X : |e₂X| ≤ NX := by
+    dsimp [NX]; linarith [abs_nonneg dVX, abs_nonneg dUX, abs_nonneg e₁X]
+  have hVY : |dVY| ≤ NY := by
+    dsimp [NY]; linarith [abs_nonneg dUY, abs_nonneg e₁Y, abs_nonneg e₂Y]
+  have hUY : |dUY| ≤ NY := by
+    dsimp [NY]; linarith [abs_nonneg dVY, abs_nonneg e₁Y, abs_nonneg e₂Y]
+  have h1Y : |e₁Y| ≤ NY := by
+    dsimp [NY]; linarith [abs_nonneg dVY, abs_nonneg dUY, abs_nonneg e₂Y]
+  have h2Y : |e₂Y| ≤ NY := by
+    dsimp [NY]; linarith [abs_nonneg dVY, abs_nonneg dUY, abs_nonneg e₁Y]
+  have hp_VV : |dVX| * |dVY| ≤ NX * NY := mul_le_mul hVX hVY (abs_nonneg _) hNX_nn
+  have hp_UU : |dUX| * |dUY| ≤ NX * NY := mul_le_mul hUX hUY (abs_nonneg _) hNX_nn
+  have hp_11 : |e₁X| * |e₁Y| ≤ NX * NY := mul_le_mul h1X h1Y (abs_nonneg _) hNX_nn
+  have hp_22 : |e₂X| * |e₂Y| ≤ NX * NY := mul_le_mul h2X h2Y (abs_nonneg _) hNX_nn
+  have hp_1U : |e₁X| * |dUY| ≤ NX * NY := mul_le_mul h1X hUY (abs_nonneg _) hNX_nn
+  have hp_1V : |e₁X| * |dVY| ≤ NX * NY := mul_le_mul h1X hVY (abs_nonneg _) hNX_nn
+  have hp_2U : |e₂X| * |dUY| ≤ NX * NY := mul_le_mul h2X hUY (abs_nonneg _) hNX_nn
+  have hp_2V : |e₂X| * |dVY| ≤ NX * NY := mul_le_mul h2X hVY (abs_nonneg _) hNX_nn
+  have hNY_nn : 0 ≤ NY := by dsimp [NY]; positivity
+  have h1 : |(numV / vp ^ 2) * (dVX * dVY) -
+      ((1 / 2 : ℝ) * vp / eη) * (f₁₀ * (e₁X * e₁Y) + f₂₀ * (e₂X * e₂Y))| ≤
+      (|numV| / vp ^ 2 + ((1 / 2 : ℝ) * vp / eη) * (|f₁₀| + |f₂₀|)) * (NX * NY) := by
+    have hs := abs_sub_le_add_abs
+      ((numV / vp ^ 2) * (dVX * dVY))
+      (((1 / 2 : ℝ) * vp / eη) * (f₁₀ * (e₁X * e₁Y) + f₂₀ * (e₂X * e₂Y)))
+    have ha1 : |(numV / vp ^ 2) * (dVX * dVY)| ≤ (|numV| / vp ^ 2) * (NX * NY) := by
+      rw [abs_mul, abs_div, abs_sq, abs_mul]
+      exact mul_le_mul_of_nonneg_left hp_VV (by positivity)
+    have hc : 0 < (1 / 2 : ℝ) * vp / eη := by positivity
+    have ha2 : |((1 / 2 : ℝ) * vp / eη) * (f₁₀ * (e₁X * e₁Y) + f₂₀ * (e₂X * e₂Y))| ≤
+        ((1 / 2 : ℝ) * vp / eη) * ((|f₁₀| + |f₂₀|) * (NX * NY)) := by
+      rw [abs_mul, abs_of_pos hc]
+      refine mul_le_mul_of_nonneg_left ?_ hc.le
+      have hadd : |f₁₀ * (e₁X * e₁Y) + f₂₀ * (e₂X * e₂Y)| ≤
+          |f₁₀| * (|e₁X| * |e₁Y|) + |f₂₀| * (|e₂X| * |e₂Y|) := by
+        simpa only [abs_mul] using abs_add_le (f₁₀ * (e₁X * e₁Y)) (f₂₀ * (e₂X * e₂Y))
+      have hb1 := mul_le_mul_of_nonneg_left hp_11 (abs_nonneg f₁₀)
+      have hb2 := mul_le_mul_of_nonneg_left hp_22 (abs_nonneg f₂₀)
+      linarith
+    linarith
+  have h2 : |(numU / up ^ 2) * (dUX * dUY) -
+      ((1 / 2 : ℝ) * up / eη) * (f₁₁ * (e₁X * e₁Y) + f₂₁ * (e₂X * e₂Y))| ≤
+      (|numU| / up ^ 2 + ((1 / 2 : ℝ) * up / eη) * (|f₁₁| + |f₂₁|)) * (NX * NY) := by
+    have hs := abs_sub_le_add_abs
+      ((numU / up ^ 2) * (dUX * dUY))
+      (((1 / 2 : ℝ) * up / eη) * (f₁₁ * (e₁X * e₁Y) + f₂₁ * (e₂X * e₂Y)))
+    have ha1 : |(numU / up ^ 2) * (dUX * dUY)| ≤ (|numU| / up ^ 2) * (NX * NY) := by
+      rw [abs_mul, abs_div, abs_sq, abs_mul]
+      exact mul_le_mul_of_nonneg_left hp_UU (by positivity)
+    have hc : 0 < (1 / 2 : ℝ) * up / eη := by positivity
+    have ha2 : |((1 / 2 : ℝ) * up / eη) * (f₁₁ * (e₁X * e₁Y) + f₂₁ * (e₂X * e₂Y))| ≤
+        ((1 / 2 : ℝ) * up / eη) * ((|f₁₁| + |f₂₁|) * (NX * NY)) := by
+      rw [abs_mul, abs_of_pos hc]
+      refine mul_le_mul_of_nonneg_left ?_ hc.le
+      have hadd : |f₁₁ * (e₁X * e₁Y) + f₂₁ * (e₂X * e₂Y)| ≤
+          |f₁₁| * (|e₁X| * |e₁Y|) + |f₂₁| * (|e₂X| * |e₂Y|) := by
+        simpa only [abs_mul] using abs_add_le (f₁₁ * (e₁X * e₁Y)) (f₂₁ * (e₂X * e₂Y))
+      have hb1 := mul_le_mul_of_nonneg_left hp_11 (abs_nonneg f₁₁)
+      have hb2 := mul_le_mul_of_nonneg_left hp_22 (abs_nonneg f₂₁)
+      linarith
+    linarith
+  have h3 : |-((f₁₀ / up) * (e₁X * dUY) + (f₁₁ / vp) * (e₁X * dVY))| ≤
+      (|f₁₀| / up + |f₁₁| / vp) * (NX * NY) := by
+    rw [abs_neg]
+    have hadd := abs_add_le ((f₁₀ / up) * (e₁X * dUY)) ((f₁₁ / vp) * (e₁X * dVY))
+    rw [abs_mul, abs_div, abs_of_pos hup, abs_mul,
+        abs_mul, abs_div, abs_of_pos hvp, abs_mul] at hadd
+    have hb1 := mul_le_mul_of_nonneg_left hp_1U (by positivity : 0 ≤ |f₁₀| / up)
+    have hb2 := mul_le_mul_of_nonneg_left hp_1V (by positivity : 0 ≤ |f₁₁| / vp)
+    linarith
+  have h4 : |-((f₂₀ / up) * (e₂X * dUY) + (f₂₁ / vp) * (e₂X * dVY))| ≤
+      (|f₂₀| / up + |f₂₁| / vp) * (NX * NY) := by
+    rw [abs_neg]
+    have hadd := abs_add_le ((f₂₀ / up) * (e₂X * dUY)) ((f₂₁ / vp) * (e₂X * dVY))
+    rw [abs_mul, abs_div, abs_of_pos hup, abs_mul,
+        abs_mul, abs_div, abs_of_pos hvp, abs_mul] at hadd
+    have hb1 := mul_le_mul_of_nonneg_left hp_2U (by positivity : 0 ≤ |f₂₀| / up)
+    have hb2 := mul_le_mul_of_nonneg_left hp_2V (by positivity : 0 ≤ |f₂₁| / vp)
+    linarith
+  have htot := mul_le_mul_of_nonneg_right hB (mul_nonneg hNX_nn hNY_nn)
+  calc _ ≤ ((|numV| / vp ^ 2 + ((1 / 2 : ℝ) * vp / eη) * (|f₁₀| + |f₂₀|)) +
+            (|numU| / up ^ 2 + ((1 / 2 : ℝ) * up / eη) * (|f₁₁| + |f₂₁|)) +
+            (|f₁₀| / up + |f₁₁| / vp) + (|f₂₀| / up + |f₂₁| / vp)) * (NX * NY) := by linarith
+    _ = (|numV| / vp ^ 2 + ((1 / 2 : ℝ) * vp / eη) * (|f₁₀| + |f₂₀|) +
+         |numU| / up ^ 2 + ((1 / 2 : ℝ) * up / eη) * (|f₁₁| + |f₂₁|) +
+         (|f₁₀| + |f₂₀|) / up + (|f₁₁| + |f₂₁|) / vp) * (NX * NY) := by ring1
+    _ ≤ B * (NX * NY) := htot
+    _ = B * NX * NY := by ring1
+
+/-- Package an `ExpDiagDoubleNullData4` together with a scalar `TidalGaugeSpec4` into a full
+manifold-intrinsic `IntrinsicDoubleNullTidalStructure4 E.toDiag.metric E.toDiag.timeOrient`. -/
+def mkTidalStructure (E : ExpDiagDoubleNullData4) (S : TidalGaugeSpec4 E) :
+    IntrinsicDoubleNullTidalStructure4 E.toDiag.metric E.toDiag.timeOrient where
+  V_max := S.V_max
+  hV_max_pos := S.hV_max_pos
+  V_opt p := S.v_opt ((p : Vec4) 1)
+  U_aff p := S.u_aff ((p : Vec4) 0)
+  hV_smooth := contMDiff_v_comp4 S.hv_opt_smooth
+  hU_smooth := contMDiff_u_comp4 S.hu_aff_smooth
+  hV_range p := S.hv_opt_range ((p : Vec4) 1) ⟨p.2.2.1, p.2.2.2⟩
+  hU_pos p := S.hu_aff_pos ((p : Vec4) 0) p.2.1
+  w₀ p := (-(2 * Real.exp (2 * E.η4 (p : Vec4)) / deriv S.v_opt ((p : Vec4) 1))) • openCoord1Form4 0 p
+  e₁ p := Real.exp (E.f₁4 (p : Vec4)) • openCoord1Form4 2 p
+  e₂ p := Real.exp (E.f₂4 (p : Vec4)) • openCoord1Form4 3 p
+  hw₀_smooth := by
+    apply isSmooth1Form4_open_singleCoord
+    apply contMDiff_open_of_contDiffOn (F := fun z : Vec4 =>
+      -(2 * Real.exp (2 * E.η4 z) / deriv S.v_opt (z 1)))
+    have hnum : ContDiffOn ℝ (⊤ : ℕ∞) (fun z : Vec4 => 2 * Real.exp (2 * E.η4 z))
+        (futureHorizonDomain4 : Set Vec4) :=
+      contDiffOn_const.mul (contDiffOn_const.mul E.smooth_η4).exp
+    have hdv : ContDiffOn ℝ (⊤ : ℕ∞) (deriv S.v_opt) (Set.Ioo (-1) 0) :=
+      S.hv_opt_smooth.deriv_of_isOpen isOpen_Ioo (by simp)
+    have hden : ContDiffOn ℝ (⊤ : ℕ∞) (fun z : Vec4 => deriv S.v_opt (z 1))
+        (futureHorizonDomain4 : Set Vec4) :=
+      hdv.comp (coordCLM4 1).contDiff.contDiffOn fun z hz => ⟨hz.2.1, hz.2.2⟩
+    exact (hnum.div hden fun z hz => (S.hv_opt_deriv_pos (z 1) ⟨hz.2.1, hz.2.2⟩).ne').neg
+  he₁_smooth := isSmooth1Form4_open_singleCoord (contMDiff_open_of_contDiffOn E.smooth_f₁4.exp) 2
+  he₂_smooth := isSmooth1Form4_open_singleCoord (contMDiff_open_of_contDiffOn E.smooth_f₂4.exp) 3
+  hmetric_decomp p u v := by
+    have hdV_p : mvfderiv I₄ (fun q : futureHorizonDomain4 => S.v_opt ((q : Vec4) 1)) p =
+        deriv S.v_opt ((p : Vec4) 1) • openCoord1Form4 1 p :=
+      mvfderiv_v_comp4 p
+        ((S.hv_opt_smooth.contDiffAt (isOpen_Ioo.mem_nhds ⟨p.2.2.1, p.2.2.2⟩)).differentiableAt (by simp))
+    have hvp : deriv S.v_opt ((p : Vec4) 1) ≠ 0 :=
+      (S.hv_opt_deriv_pos ((p : Vec4) 1) ⟨p.2.2.1, p.2.2.2⟩).ne'
+    have hform : E.toDiag.metric.form p u v =
+        matrixPair4 (E.toDiag.field p) (show Vec4 from u) (show Vec4 from v) := rfl
+    rw [hform, hdV_p]
+    unfold DiagDoubleNullData4.field toDiag diagDoubleNullField4
+    rw [matrixPair4_diagDoubleNullMat4]
+    dsimp only
+    have hef₁ : Real.exp (2 * E.f₁ ((p : Vec4) 0) ((p : Vec4) 1)) =
+        (Real.exp (E.f₁4 (p : Vec4))) ^ 2 := by
+      change Real.exp (2 * E.f₁4 (p : Vec4)) = _; rw [two_mul, Real.exp_add, sq]
+    have hef₂ : Real.exp (2 * E.f₂ ((p : Vec4) 0) ((p : Vec4) 1)) =
+        (Real.exp (E.f₂4 (p : Vec4))) ^ 2 := by
+      change Real.exp (2 * E.f₂4 (p : Vec4)) = _; rw [two_mul, Real.exp_add, sq]
+    have hη_eq : Real.exp (2 * E.η ((p : Vec4) 0) ((p : Vec4) 1)) =
+        Real.exp (2 * E.η4 (p : Vec4)) := rfl
+    rw [hef₁, hef₂, hη_eq]
+    simp only [smul_apply, smul_eq_mul, openCoord1Form4_apply]
+    field_simp [hvp]
+    ring1
+  lam_lapse p :=
+    2 * Real.exp (2 * E.η4 (p : Vec4)) /
+      (deriv S.v_opt ((p : Vec4) 1) * deriv S.u_aff ((p : Vec4) 0))
+  Φ_lapse := S.Φ_lapse
+  hlam_pos p := by
+    have hvp := S.hv_opt_deriv_pos ((p : Vec4) 1) ⟨p.2.2.1, p.2.2.2⟩
+    have hup := S.hu_aff_deriv_pos ((p : Vec4) 0) p.2.1
+    have hexp := Real.exp_pos (2 * E.η4 (p : Vec4))
+    positivity
+  hΦ_cont := S.hΦ_cont
+  hlam_le p := S.hlam_le (p : Vec4) p.2
+  hw₀_collinear p u := by
+    have hdU_p : mvfderiv I₄ (fun q : futureHorizonDomain4 => S.u_aff ((q : Vec4) 0)) p =
+        deriv S.u_aff ((p : Vec4) 0) • openCoord1Form4 0 p :=
+      mvfderiv_u_comp4 p
+        ((S.hu_aff_smooth.contDiffAt (isOpen_Ioi.mem_nhds p.2.1)).differentiableAt (by simp))
+    have hup : deriv S.u_aff ((p : Vec4) 0) ≠ 0 :=
+      (S.hu_aff_deriv_pos ((p : Vec4) 0) p.2.1).ne'
+    have hvp : deriv S.v_opt ((p : Vec4) 1) ≠ 0 :=
+      (S.hv_opt_deriv_pos ((p : Vec4) 1) ⟨p.2.2.1, p.2.2.2⟩).ne'
+    rw [hdU_p]
+    simp only [smul_apply, smul_eq_mul, openCoord1Form4_apply]
+    field_simp [hup, hvp]
+  hdV_pos_on_future p u htime hfut := (E.future_timelike_frame_cone S p u htime hfut).2.1
+  hfuture_complete := E.future_complete_of_spec S
+  H_opt := S.H_opt
+  C_opt := S.C_opt
+  hH_opt_meas := S.hH_opt_meas
+  hH_opt_nn := S.hH_opt_nn
+  hH_opt_int := S.hH_opt_int
+  hC_opt_nn := S.hC_opt_nn
+  hray_ode_U D hg ht X p hX htime hfut := by
+    have hcone := E.future_timelike_frame_cone S p (X p) htime hfut
+    have heq := E.covDeriv_dU_eq D hg ht S.hu_aff_smooth S.hu_aff_deriv_pos X X p hX
+    dsimp only at heq hcone
+    rw [heq]
+    exact ray_ode_step_bound
+      (S.hu_aff_deriv_pos ((p : Vec4) 0) p.2.1)
+      (S.hv_opt_deriv_pos ((p : Vec4) 1) ⟨p.2.2.1, p.2.2.2⟩)
+      (Real.exp_pos (2 * E.η4 (p : Vec4)))
+      hcone.1 hcone.2.1 hcone.2.2.le
+      (S.hray_U_u (p : Vec4) p.2)
+      (S.hray_U_v (p : Vec4) p.2)
+  hray_ode_V D hg ht X p hX htime hfut := by
+    have hcone := E.future_timelike_frame_cone S p (X p) htime hfut
+    have heq := E.covDeriv_dV_eq D hg ht S.hv_opt_smooth S.hv_opt_deriv_pos X X p hX
+    dsimp only at heq hcone
+    rw [heq]
+    have he_sym :
+        ((Real.exp (E.f₁4 (p : Vec4)) • openCoord1Form4 2 p) (X p)) ^ 2 +
+        ((Real.exp (E.f₂4 (p : Vec4)) • openCoord1Form4 3 p) (X p)) ^ 2 ≤
+        4 * Real.exp (2 * E.η4 (p : Vec4)) *
+          (mvfderiv I₄ (fun q : futureHorizonDomain4 => S.v_opt ((q : Vec4) 1)) p (X p) *
+           mvfderiv I₄ (fun q : futureHorizonDomain4 => S.u_aff ((q : Vec4) 0)) p (X p)) /
+          (deriv S.v_opt ((p : Vec4) 1) * deriv S.u_aff ((p : Vec4) 0)) := by
+      convert hcone.2.2.le using 2 <;> ring1
+    have hres := ray_ode_step_bound
+      (S.hv_opt_deriv_pos ((p : Vec4) 1) ⟨p.2.2.1, p.2.2.2⟩)
+      (S.hu_aff_deriv_pos ((p : Vec4) 0) p.2.1)
+      (Real.exp_pos (2 * E.η4 (p : Vec4)))
+      hcone.2.1 hcone.1 he_sym
+      (S.hray_V_v (p : Vec4) p.2)
+      (S.hray_V_u (p : Vec4) p.2)
+    linarith
+  H_conn := S.H_conn
+  hH_conn_meas := S.hH_conn_meas
+  hH_conn_nn := S.hH_conn_nn
+  hH_conn_l2 := S.hH_conn_l2
+  hconn_band U₁ U₂ hU₁ hU₁₂ := by
+    obtain ⟨C_band, hC_nn, hC_bound⟩ := S.hconn_band_scalar U₁ U₂ hU₁ hU₁₂
+    refine ⟨C_band, hC_nn, fun D hg ht X Y p hY hU_mem => ?_⟩
+    intro N_frame
+    have hdV := E.covDeriv_dV_eq D hg ht S.hv_opt_smooth S.hv_opt_deriv_pos X Y p hY
+    have hdU := E.covDeriv_dU_eq D hg ht S.hu_aff_smooth S.hu_aff_deriv_pos X Y p hY
+    have he₁ := E.covDeriv_e₁_eq D hg ht S.hu_aff_smooth S.hv_opt_smooth
+      S.hu_aff_deriv_pos S.hv_opt_deriv_pos X Y p hY
+    have he₂ := E.covDeriv_e₂_eq D hg ht S.hu_aff_smooth S.hv_opt_smooth
+      S.hu_aff_deriv_pos S.hv_opt_deriv_pos X Y p hY
+    dsimp only at hdV hdU he₁ he₂
+    rw [hdV, hdU, he₁, he₂]
+    exact conn_frame_step_bound
+      (S.hu_aff_deriv_pos ((p : Vec4) 0) p.2.1)
+      (S.hv_opt_deriv_pos ((p : Vec4) 1) ⟨p.2.2.1, p.2.2.2⟩)
+      (Real.exp_pos (2 * E.η4 (p : Vec4)))
+      (hC_bound (p : Vec4) p.2 hU_mem)
+  R_low := S.R_low
+  hR_low_cont := S.hR_low_cont
+  hR_low_nn := S.hR_low_nn
+  H_rem := S.H_rem
+  hH_rem_meas := S.hH_rem_meas
+  hH_rem_nn := S.hH_rem_nn
+  hH_rem_int := S.hH_rem_int
+  hR_decomp U₁ U₂ hU₁ hU₁₂ := by
+    obtain ⟨c_low, C_rem, hc_pos, hC_nn, hR_b⟩ := S.hR_band_scalar U₁ U₂ hU₁ hU₁₂
+    refine ⟨c_low, C_rem, hc_pos, hC_nn, fun D hg ht p hU_mem => ?_⟩
+    let vp : ℝ := deriv S.v_opt ((p : Vec4) 1)
+    have hvp : vp ≠ 0 := (S.hv_opt_deriv_pos ((p : Vec4) 1) ⟨p.2.2.1, p.2.2.2⟩).ne'
+    obtain ⟨hlow, hrem⟩ := hR_b (p : Vec4) p.2 hU_mem
+    refine ⟨E.orthRiemann0101 (p : Vec4),
+            E.orthRiemann0202 vp (p : Vec4),
+            E.orthRiemann0303 vp (p : Vec4),
+            E.orthRiemann1313 vp (p : Vec4),
+            E.orthRiemann2323 (p : Vec4),
+            E.orthRiemann0212 (p : Vec4),
+            E.orthRiemann0313 (p : Vec4),
+            hlow, hrem, fun u₁ u₂ u₃ u₄ => ?_⟩
+    intro dV
+    have hdV_p : dV p = vp • openCoord1Form4 1 p :=
+      mvfderiv_v_comp4 p
+        ((S.hv_opt_smooth.contDiffAt (isOpen_Ioo.mem_nhds ⟨p.2.2.1, p.2.2.2⟩)).differentiableAt (by simp))
+    have hw := E.loweredRiemann_open_eq_wedge D hg ht p
+      (w₀ := fun q => (-(2 * Real.exp (2 * E.η4 (q : Vec4)) / deriv S.v_opt ((q : Vec4) 1))) •
+        openCoord1Form4 0 q)
+      (dV := dV)
+      (e₁ := fun q => Real.exp (E.f₁4 (q : Vec4)) • openCoord1Form4 2 q)
+      (e₂ := fun q => Real.exp (E.f₂4 (q : Vec4)) • openCoord1Form4 3 q)
+      hvp rfl hdV_p rfl rfl u₁ u₂ u₃ u₄
+    have h12_eq : E.orthRiemann1212 vp (p : Vec4) = -E.orthRiemann1313 vp (p : Vec4) := by
+      have hsum := E.orthRiemann1212_add_1313_eq_neg_ricci11 vp (p : Vec4)
+      rw [S.hricci11 (p : Vec4) p.2] at hsum
+      simp only [neg_zero, zero_div] at hsum
+      linarith
+    rw [h12_eq] at hw
+    exact hw
+
+/-- Direct scalar-criterion future `C⁰ ∩ W^{1,p}_{loc}` inextendibility theorem on
+`(futureHorizonDomain4, E.toDiag.metric, E.toDiag.timeOrient)` across all `2 ≤ p < ∞`. -/
+theorem not_isFutureC0W1pLocExtendible4_of_spec (E : ExpDiagDoubleNullData4)
+    (S : TidalGaugeSpec4 E) {p : ℝ} (hp2 : 2 ≤ p)
+    (h_blowup : ∀ δ ∈ Set.Ioo (0 : ℝ) S.V_max,
+      ¬ MemLp (fun σ : ℝ => ∫ v in Set.Ioo (-δ) (-σ), S.R_low v)
+          (ENNReal.ofReal p) (volume.restrict (Set.Ioo 0 δ))) :
+    ¬ IsFutureC0W1pLocExtendible4 E.toDiag.metric E.toDiag.timeOrient p :=
+  not_isFutureC0W1pLocExtendible4_of_tidalBlowUp
+    E.toDiag.hasCompactCausalDiamonds (E.mkTidalStructure S) hp2 h_blowup
+
+
 end ExpDiagDoubleNullData4
 end TruthMines.StrongCosmicCensorship
