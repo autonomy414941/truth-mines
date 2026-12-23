@@ -179,7 +179,7 @@ theorem touchList_length_le (R : List (Rule B)) (L : Formula B) :
   · simpa using Formula.nvSub_length_le P
   · simp
 
-private theorem sum_map_le_of_nodup_subset {α : Type} (f : α → ℕ) {E l : List α}
+theorem sum_map_le_of_nodup_subset {α : Type} (f : α → ℕ) {E l : List α}
     (hE : E.Nodup) (h : E ⊆ l) : (E.map f).sum ≤ (l.map f).sum := by
   obtain ⟨l', hp, hs⟩ := hE.subperm h
   calc (E.map f).sum = (l'.map f).sum := ((hp.map f).sum_eq).symm
