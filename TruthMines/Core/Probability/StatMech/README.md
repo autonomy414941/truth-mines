@@ -11,7 +11,8 @@ uniqueness of the infinite cluster, planar duality on `ℤ²`, the bounds
 continuity of the percolation probability away from `p_c`, and the Russo–Seymour–Welsh theorem on
 `ℤ²` with its consequences at `p = 1 / 2`. It also covers the random-cluster (Fortuin–Kasteleyn)
 measures: positive association and comparison inequalities, the free and the wired measure in
-infinite volume, and the phase transition for `q ≥ 1`.
+infinite volume, their equality for all but countably many `p`, and the phase transition for
+`q ≥ 1`.
 
 The percolation measure is Mathlib's `setBer(G.edgeSet, p)`, the law of a random set of edges in
 which each edge of `G` is open independently with probability `p`. The random-cluster measures are
@@ -91,6 +92,9 @@ only on `E`, because the edges off `E` are given by the boundary condition.
   measure in **infinite volume**.
 - [`RandomCluster/PhaseTransition.lean`](RandomCluster/PhaseTransition.lean): bounds for the
   critical probabilities, and the phase transition on `ℤ^d` for `d ≥ 2`.
+- [`RandomCluster/ParameterUniqueness.lean`](RandomCluster/ParameterUniqueness.lean): **equality of
+  the free and the wired measure** for all but countably many `p` on amenable, vertex-transitive
+  graphs and on `ℤ^d`.
 
 ## Sharpness
 
@@ -196,7 +200,9 @@ graph `G`. From item 3 on, `G` has countably many vertices.
    increases to `G.edgeSet`, the measures with `ξ = ∅` (free) and those with `ξ = G.edgeSet` (wired)
    converge (`exists_isInfiniteVolumeLimit`). The limits satisfy items 1 and 2 and are invariant
    under automorphisms of `G`. Every other limit lies between them
-   (`infiniteRandomCluster_mem_Icc_of_tendsto`).
+   (`infiniteRandomCluster_mem_Icc_of_tendsto`). For the wired measures, all edges of `G` off `E`
+   are open, and different infinite clusters of these edges count as different clusters. On graphs
+   with several ends, such as trees, this is not the convention which identifies the whole boundary.
 4. Let `p_c⁰(q)` and `p_c¹(q)` be the critical probabilities for the free and the wired measure, and
    `p_c` that of percolation. On every countable, locally finite graph,
    `p_c ≤ p_c¹(q) ≤ p_c⁰(q) ≤ q p_c / (1 + (q - 1) p_c)`. The probability that the cluster of a
@@ -205,9 +211,18 @@ graph `G`. From item 3 on, `G` has countably many vertices.
 5. On `ℤ^d` with `d ≥ 2`, both lie strictly between `0` and `1`
    (`integerLattice_randomClusterCriticalProbability_mem_Ioo`). On `ℤ²` they lie between `1 / 2` and
    `q / (q + 1)` (`integerLattice_two_randomClusterCriticalProbability_mem_Icc`).
+6. Let `G` be a locally finite, vertex-transitive graph which is amenable, as in the uniqueness
+   theorem. Then the free and the wired measure are equal for all but countably many `p`
+   (`countable_free_ne_wired`), so `p_c⁰(q) = p_c¹(q)`
+   (`randomClusterCriticalProbability_free_eq_wired`). This includes `ℤ^d` for every `d`.
 
-The equality `p_c⁰(q) = p_c¹(q)` on `ℤ^d`, the value `√q / (1 + √q)` on `ℤ²`, and the coupling with
-the Potts model are not treated here.
+The proof of item 6 does not use the pressure. For `p₁ < p₂` it compares the mean number of open
+edges in a finite volume for the wired measure at `p₁` and the free measure at `p₂`. The first
+number exceeds the second one by at most a constant times the size of the boundary. So the mean
+numbers of open edges at a vertex agree wherever the one for the free measure is continuous in `p`.
+
+The value `√q / (1 + √q)` of the critical probability on `ℤ²` and the coupling with the Potts model
+are not treated here.
 
 ## Related formalizations
 
@@ -272,6 +287,8 @@ different for `q > 4`. No code is taken from any of these.
 - L. Russo, *On the critical percolation probabilities*, Z. Wahrsch. Verw. Gebiete 56 (1981)
   229–237.
 - G. Grimmett, *The Random-Cluster Model*, Grundlehren 333, Springer, 2006, Chapters 2–5.
+- G. Grimmett, *The stochastic random-cluster process and the uniqueness of random-cluster
+  measures*, Ann. Probab. 23 (1995) 1461–1510.
 - C. M. Fortuin, P. W. Kasteleyn, *On the random-cluster model I. Introduction and relation to other
   models*, Physica 57 (1972) 536–564.
 - C. M. Fortuin, *On the random-cluster model III. The simple random-cluster model*, Physica 59
