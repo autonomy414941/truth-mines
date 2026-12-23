@@ -89,7 +89,8 @@ private lemma sum_e_eq (M : ℤ) (N : ℕ) (x : ℝ) (hx : Real.sin (Real.pi * x
 
 /-- Duality for the `ℓ²` norm of a finite matrix. -/
 private lemma dual_bound {ι κ : Type*} [Fintype ι] (S : Finset κ) (T : ι → κ → ℂ) {D : ℝ}
-    (hD : 0 ≤ D) (h : ∀ b : ι → ℂ, ∑ n ∈ S, ‖∑ r, b r * T r n‖ ^ 2 ≤ D * ∑ r, ‖b r‖ ^ 2) (a : κ → ℂ) :
+    (hD : 0 ≤ D) (h : ∀ b : ι → ℂ, ∑ n ∈ S, ‖∑ r, b r * T r n‖ ^ 2 ≤ D * ∑ r, ‖b r‖ ^ 2)
+    (a : κ → ℂ) :
     ∑ r, ‖∑ n ∈ S, a n * T r n‖ ^ 2 ≤ D * ∑ n ∈ S, ‖a n‖ ^ 2 := by
   set F : ι → ℂ := fun r => ∑ n ∈ S, a n * T r n with hF
   set L := ∑ r, ‖F r‖ ^ 2 with hL
@@ -176,7 +177,8 @@ private lemma sum_norm_sq_le_add {ι : Type*} [Fintype ι] (x : ι → ℝ) {δ 
           · rw [ite_eq_right hrs, hphase, hphase, sum_e_eq _ _ _ (hsin r s hrs)]
             ring
       _ = _ := by
-          simp only [sum_add_distrib, sum_ite_eq, mem_univ, ite_true, ← sum_div, sum_sub_distrib, hH]
+          simp only [sum_add_distrib, sum_ite_eq, mem_univ, ite_true, ← sum_div,
+            sum_sub_distrib, hH]
           congr 1
           push_cast
           rw [mul_sum]
@@ -264,7 +266,8 @@ private lemma sum_norm_sq_le {ι : Type*} [Fintype ι] (x : ι → ℝ) {δ : �
       · refine (hx hrs).trans ?_
         rw [UnitAddCircle.norm_eq]
         exact round_le _ _
-    have h := sum_norm_sq_le_add (fun p : ι × Fin K => (x p.1 + (p.2 : ℕ)) / K) (div_pos hδ hK0) hsep
+    have h := sum_norm_sq_le_add (fun p : ι × Fin K => (x p.1 + (p.2 : ℕ)) / K)
+      (div_pos hδ hK0) hsep
       (K * (M + 1) - 1) (K * N + 1) (fun n => if (K : ℤ) ∣ n then a (n / K) else 0)
     have hR : ∑ n ∈ Ioc (K * (M + 1) - 1) (K * (M + 1) - 1 + (K * N + 1 : ℕ)),
         ‖(if (K : ℤ) ∣ n then a (n / K) else 0 : ℂ)‖ ^ 2 = A := by
@@ -304,7 +307,7 @@ private lemma sum_norm_sq_le {ι : Type*} [Fintype ι] (x : ι → ℝ) {δ : �
 
 /-- **The additive large sieve** with the sharp constant `N - 1 + δ⁻¹` (Montgomery–Vaughan,
 Selberg), for finitely many points of the circle that are pairwise at distance at least `δ ≤ 1`.
-The hypothesis `δ ≤ 1` only matters when there is a single point. -/
+The hypothesis `δ ≤ 1` is automatic when there are at least two points. -/
 theorem additive_large_sieve {ι : Type*} (T : Finset ι) (x : ι → UnitAddCircle) {δ : ℝ}
     (hδ : 0 < δ) (hδ1 : δ ≤ 1) (hx : (T : Set ι).Pairwise fun r s => δ ≤ ‖x r - x s‖)
     (M : ℤ) (N : ℕ) (a : ℤ → ℂ) :

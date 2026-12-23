@@ -281,7 +281,8 @@ private lemma kernel_sin_le (z : ℝ) :
   have hlhs : (1 / Real.sin (Real.pi * z)) ^ 2 +
       2 * |1 / Real.sin (Real.pi * z) * (Real.cos (Real.pi * z) / Real.sin (Real.pi * z))| =
       (1 + 2 * Real.cos (Real.pi * |y|)) / Real.sin (Real.pi * |y|) ^ 2 := by
-    rw [← hsin, ← hcos, div_mul_div_comm, one_mul, ← sq, abs_div, abs_of_nonneg (sq_nonneg (Real.sin (Real.pi * z)))]
+    rw [← hsin, ← hcos, div_mul_div_comm, one_mul, ← sq, abs_div,
+      abs_of_nonneg (sq_nonneg (Real.sin (Real.pi * z)))]
     ring
   rw [hlhs]
   rcases eq_or_ne y 0 with h0 | h0

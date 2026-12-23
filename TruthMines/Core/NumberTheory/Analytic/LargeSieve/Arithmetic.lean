@@ -10,8 +10,7 @@ public import TruthMines.Core.NumberTheory.Analytic.LargeSieve.Farey
 Let `S` be a set of integers in an interval of length `N` that avoids a set `Ω p` of `ω(p)` residue
 classes modulo every prime `p ≤ Q`. Then
 `|S| * ∑_{q ≤ Q, q squarefree} ∏_{p ∣ q} ω(p) / (p - ω(p)) ≤ N - 1 + Q²`
-(`arithmetic_large_sieve`). There is no restriction on the size of `ω(p)`, so this is a sieve for
-large sets of removed classes as well as an upper-bound sieve of Selberg strength.
+(`arithmetic_large_sieve`). There is no restriction on the size of `ω(p)`.
 
 The proof bounds the exponential sum of `S` at the reduced fractions `b / q` from below
 (`prod_mul_norm_sum_sq_le_sum_coprime`): Parseval and Cauchy–Schwarz for prime `q`, and the
@@ -194,8 +193,8 @@ private lemma div_mul_norm_sum_sq_le_sum_primitivePoints {p : ℕ} (hp : p.Prime
     fun _ _ => rfl
 
 /-- **Montgomery's lemma.** If the integers in `S` avoid the residue classes `Ω p` for each prime
-`p ∣ q`, with `q` squarefree, then the exponential sum over `S` at the reduced fractions of
-denominator `q` is at least `∏_{p ∣ q} ω(p) / (p - ω(p))` times its value at zero, in mean square. -/
+`p ∣ q`, with `q` squarefree, then the sum of `|∑_{n ∈ S} c n e(b n / q)|²` over the reduced
+fractions `b / q` is at least `∏_{p ∣ q} ω(p) / (p - ω(p))` times `|∑_{n ∈ S} c n|²`. -/
 theorem prod_mul_norm_sum_sq_le_sum_coprime (S : Finset ℤ) (Ω : (p : ℕ) → Finset (ZMod p))
     {q : ℕ} (hq : Squarefree q)
     (hΩ : ∀ p ∈ q.primeFactors, ∀ n ∈ S, (n : ZMod p) ∉ Ω p) (c : ℤ → ℂ) :
