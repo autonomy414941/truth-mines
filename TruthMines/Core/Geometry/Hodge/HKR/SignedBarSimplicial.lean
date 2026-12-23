@@ -4,10 +4,9 @@ public import Mathlib.Algebra.Category.CommAlgCat.Monoidal
 public import Mathlib.Algebra.Category.Grp.Abelian
 public import Mathlib.Algebra.Category.ModuleCat.Abelian
 public import Mathlib.AlgebraicTopology.ExtraDegeneracy
+public import Mathlib.AlgebraicTopology.SimplicialObject.II
 import Mathlib.Data.Fintype.Fin
 import Mathlib.Order.Fin.Basic
-import Mathlib.Data.Finset.Max
-import Mathlib.Order.Hom.Basic
 
 /-!
 # The two-sided simplicial bar of a commutative algebra
@@ -25,120 +24,26 @@ noncomputable section
 
 namespace TruthMines.Core.Geometry.Hodge.Hochschild.SignedBar
 
-variable {l m n : ℕ}
-
-/-- Dualize a simplex map to a map on the two-ended interval. -/
-def positions (f : Fin (m + 1) →o Fin (n + 1)) (j : Fin (n + 2)) :
-    Finset (Fin (m + 2)) :=
-  insert (Fin.last (m + 1))
-    ((Finset.univ.filter (fun i => j.val ≤ (f i).val)).image Fin.castSucc)
-
-def cut (f : Fin (m + 1) →o Fin (n + 1)) (j : Fin (n + 2)) : Fin (m + 2) :=
-  (positions f j).min' ⟨Fin.last (m + 1), Finset.mem_insert_self _ _⟩
-
-theorem cut_mem (f : Fin (m + 1) →o Fin (n + 1)) (j : Fin (n + 2)) :
-    cut f j ∈ positions f j :=
-  Finset.min'_mem _ _
-
-/-- Every nonterminal cut is exactly detected by the original simplex map. -/
-theorem cut_le_test (f : Fin (m + 1) →o Fin (n + 1)) (j : Fin (n + 2)) (i : Fin (m + 1)) :
-    cut f j ≤ i.castSucc ↔ j.val ≤ (f i).val := by
-  constructor
-  · intro h
-    rcases Finset.mem_insert.mp (cut_mem f j) with e | he
-    · rw [e] at h
-      exact False.elim ((not_le_of_gt i.castSucc_lt_last) h)
-    · rcases Finset.mem_image.mp he with ⟨k, hk, e⟩
-      have hk₀ := (Finset.mem_filter.mp hk).2
-      have hki : k.castSucc ≤ i.castSucc := by rw [e]; exact h
-      change k.val ≤ i.val at hki
-      exact le_trans hk₀ (f.monotone hki)
-  · intro h
-    apply Finset.min'_le
-    exact Finset.mem_insert_of_mem (Finset.mem_image.mpr ⟨i, by simp [h], rfl⟩)
-
-theorem le_of_tests {a b : Fin (m + 2)}
-    (h : ∀ i : Fin (m + 1), b ≤ i.castSucc → a ≤ i.castSucc) : a ≤ b := by
-  by_cases hb : b.val < m + 1
-  · let i : Fin (m + 1) := ⟨b.val, hb⟩
-    have e : i.castSucc = b := Fin.ext rfl
-    have hb' : b ≤ i.castSucc := by rw [e]
-    simpa only [e] using h i hb'
-  · change a.val ≤ b.val
-    have ha := a.isLt
-    omega
-
-theorem eq_of_tests {a b : Fin (m + 2)}
-    (h : ∀ i : Fin (m + 1), a ≤ i.castSucc ↔ b ≤ i.castSucc) : a = b :=
-  le_antisymm (le_of_tests fun i => (h i).mpr) (le_of_tests fun i => (h i).mp)
-
-/-- Composition of cuts reverses the composition of the simplex maps. -/
-theorem cut_comp (f : Fin (m + 1) →o Fin (n + 1)) (g : Fin (l + 1) →o Fin (m + 1))
-    (j : Fin (n + 2)) :
-    cut (f.comp g) j = cut g (cut f j) := by
-  apply eq_of_tests
-  intro i
-  rw [cut_le_test (f.comp g) j i, cut_le_test g (cut f j) i]
-  exact (cut_le_test f j (g i)).symm
-
-theorem cut_id (j : Fin (n + 2)) : cut (OrderHom.id : Fin (n + 1) →o Fin (n + 1)) j = j := by
-  apply eq_of_tests
-  intro i
-  rw [cut_le_test]
-  rfl
-
-theorem cut_first (f : Fin (m + 1) →o Fin (n + 1)) : cut f 0 = 0 := by
-  apply le_antisymm
-  · change cut f 0 ≤ (0 : Fin (m + 1)).castSucc
-    exact (cut_le_test f 0 0).mpr (Nat.zero_le _)
-  · exact Fin.zero_le _
-
-theorem cut_last (f : Fin (m + 1) →o Fin (n + 1)) :
-    cut f (Fin.last (n + 1)) = Fin.last (m + 1) := by
-  apply eq_of_tests
-  intro i
-  rw [cut_le_test]
-  constructor
-  · intro h
-    change n + 1 ≤ (f i).val at h
-    exact False.elim ((Nat.not_le_of_gt (f i).isLt) h)
-  · intro h
-    exact False.elim ((not_le_of_gt i.castSucc_lt_last) h)
-
-
-
-
 open CategoryTheory CategoryTheory.Limits Opposite
 open scoped TensorProduct
 
 universe u
 
-/-- The opposite simplex acts on its two-ended interval. -/
-def cutIndexFunctor : SimplexCategoryᵒᵖ ⥤ Type u where
-  obj X := ULift.{u} (Fin (X.unop.len + 2))
-  map f := ↾fun x => ⟨cut f.unop.toOrderHom x.down⟩
-  map_id X := by
-    apply ConcreteCategory.hom_ext
-    intro x
-    change ULift.up (cut OrderHom.id x.down) = x
-    rw [cut_id]
-  map_comp f g := by
-    apply ConcreteCategory.hom_ext
-    intro x
-    change ULift.up (cut (f.unop.toOrderHom.comp g.unop.toOrderHom) x.down) =
-      ULift.up (cut g.unop.toOrderHom (cut f.unop.toOrderHom x.down))
-    rw [cut_comp]
+/-- The bar uses the underlying finite indices of Mathlib's
+Gabriel–Zisman interval dual, universe-lifted for algebra coproducts. -/
+abbrev cutIndexFunctor : SimplexCategoryᵒᵖ ⥤ Type u :=
+  SimplexCategory.II.leftOp ⋙ forget SimplexCategory ⋙ uliftFunctor.{u, 0}
 
 def firstIndex (X : SimplexCategoryᵒᵖ) : cutIndexFunctor.{u}.obj X := ⟨0⟩
 def lastIndex (X : SimplexCategoryᵒᵖ) : cutIndexFunctor.{u}.obj X := ⟨Fin.last (X.unop.len + 1)⟩
 
 theorem cutIndexFunctor_first {X Y : SimplexCategoryᵒᵖ} (f : X ⟶ Y) :
     cutIndexFunctor.{u}.map f (firstIndex X) = firstIndex Y :=
-  congrArg ULift.up (cut_first f.unop.toOrderHom)
+  congrArg ULift.up (SimplexCategory.II.map'_zero f.unop.toOrderHom)
 
 theorem cutIndexFunctor_last {X Y : SimplexCategoryᵒᵖ} (f : X ⟶ Y) :
     cutIndexFunctor.{u}.map f (lastIndex X) = lastIndex Y :=
-  congrArg ULift.up (cut_last f.unop.toOrderHom)
+  congrArg ULift.up (SimplexCategory.II.map'_last f.unop.toOrderHom)
 
 variable {k : Type u} [CommRing k] (B : CommAlgCat.{u} k)
 
@@ -287,73 +192,47 @@ def barBimoduleAugmented : SimplicialObject.Augmented (ModuleCat.{u} (envelopeRi
 
 open scoped Simplicial
 
-theorem delta_val (n : ℕ) (i : Fin (n + 2)) (a : Fin (n + 1)) :
-    ((SimplexCategory.δ i).toOrderHom a).val =
-      if i.val ≤ a.val then a.val + 1 else a.val := by
-  change (i.succAbove a).val = _
-  split
-  · rename_i h
-    rw [Fin.succAbove_of_le_castSucc i a h]
-    rfl
-  · rename_i h
-    rw [Fin.succAbove_of_castSucc_lt i a (Nat.lt_of_not_ge h)]
-    rfl
-
-theorem sigma_val (n : ℕ) (i : Fin (n + 1)) (a : Fin (n + 2)) :
-    ((SimplexCategory.σ i).toOrderHom a).val =
-      if a.val ≤ i.val then a.val else a.val - 1 := by
-  change (i.predAbove a).val = _
-  split
-  · rename_i h
-    rw [Fin.predAbove_of_le_castSucc i a h]
-    rfl
-  · rename_i h
-    rw [Fin.predAbove_of_castSucc_lt i a (Nat.lt_of_not_ge h)]
-    rfl
-
+/-- The face formula of the interval dual, in the value form used
+to compare individual bar tensor factors. -/
 theorem cut_delta_val (n : ℕ) (i : Fin (n + 2)) (j : Fin (n + 3)) :
-    (cut (SimplexCategory.δ i).toOrderHom j).val =
+    (SimplexCategory.II.map' (SimplexCategory.δ i).toOrderHom j).val =
       if j.val ≤ i.val then j.val else j.val - 1 := by
-  let x : Fin (n + 2) := ⟨if j.val ≤ i.val then j.val else j.val - 1, by
-    have hi := i.isLt
-    have hj := j.isLt
-    split <;> omega⟩
-  have hx : cut (SimplexCategory.δ i).toOrderHom j = x := by
-    apply eq_of_tests
-    intro a
-    rw [cut_le_test]
-    change j.val ≤ ((SimplexCategory.δ i).toOrderHom a).val ↔
-      (if j.val ≤ i.val then j.val else j.val - 1) ≤ a.val
-    rw [delta_val]
-    split <;> split <;> omega
-  exact congrArg Fin.val hx
+  change (SimplexCategory.II.map' i.succAboveOrderEmb.toOrderHom j).val = _
+  rw [SimplexCategory.II.map'_succAboveOrderEmb]
+  split
+  · rename_i h
+    rw [Fin.predAbove_of_le_castSucc i j h]
+    rfl
+  · rename_i h
+    rw [Fin.predAbove_of_castSucc_lt i j (Nat.lt_of_not_ge h)]
+    rfl
 
+/-- The degeneracy formula of the interval dual, in the value form used
+by the initial-unit contraction. -/
 theorem cut_sigma_val (n : ℕ) (i : Fin (n + 1)) (j : Fin (n + 2)) :
-    (cut (SimplexCategory.σ i).toOrderHom j).val =
+    (SimplexCategory.II.map' (SimplexCategory.σ i).toOrderHom j).val =
       if j.val ≤ i.val then j.val else j.val + 1 := by
-  let x : Fin (n + 3) := ⟨if j.val ≤ i.val then j.val else j.val + 1, by
-    have hi := i.isLt
-    have hj := j.isLt
-    split <;> omega⟩
-  have hx : cut (SimplexCategory.σ i).toOrderHom j = x := by
-    apply eq_of_tests
-    intro a
-    rw [cut_le_test]
-    change j.val ≤ ((SimplexCategory.σ i).toOrderHom a).val ↔
-      (if j.val ≤ i.val then j.val else j.val + 1) ≤ a.val
-    rw [sigma_val]
-    split <;> split <;> omega
-  exact congrArg Fin.val hx
+  have h : SimplexCategory.II.map' (SimplexCategory.σ i).toOrderHom j =
+      i.succ.castSucc.succAbove j :=
+    SimplexCategory.II.map'_predAbove i j
+  rw [h]
+  split
+  · rename_i h₁
+    rw [Fin.succAbove_of_castSucc_lt _ _ (by exact Nat.lt_succ_of_le h₁)]
+    rfl
+  · rename_i h₁
+    rw [Fin.succAbove_of_le_castSucc _ _ (by exact Nat.succ_le_of_lt (Nat.lt_of_not_ge h₁))]
+    rfl
 
 theorem cut_delta_shift_zero (n : ℕ) (j : Fin (n + 2)) :
-    cut (SimplexCategory.δ (n := n) 0).toOrderHom j.succ = j := by
+    SimplexCategory.II.map' (SimplexCategory.δ (n := n) 0).toOrderHom j.succ = j := by
   apply Fin.ext
   rw [cut_delta_val]
   change (if j.val + 1 ≤ 0 then j.val + 1 else j.val + 1 - 1) = j.val
   split <;> omega
 
 theorem cut_delta_shift_one (j : Fin 2) :
-    cut (SimplexCategory.δ (n := 0) 1).toOrderHom j.succ = (1 : Fin 2) := by
+    SimplexCategory.II.map' (SimplexCategory.δ (n := 0) 1).toOrderHom j.succ = (1 : Fin 2) := by
   apply Fin.ext
   rw [cut_delta_val]
   change (if j.val + 1 ≤ 1 then j.val + 1 else j.val + 1 - 1) = 1
@@ -361,16 +240,16 @@ theorem cut_delta_shift_one (j : Fin 2) :
   split <;> omega
 
 theorem cut_delta_shift_succ (n : ℕ) (i : Fin (n + 2)) (j : Fin (n + 3)) :
-    cut (SimplexCategory.δ i.succ).toOrderHom j.succ =
-      (cut (SimplexCategory.δ i).toOrderHom j).succ := by
+    SimplexCategory.II.map' (SimplexCategory.δ i.succ).toOrderHom j.succ =
+      (SimplexCategory.II.map' (SimplexCategory.δ i).toOrderHom j).succ := by
   apply Fin.ext
   rw [cut_delta_val]
   simp only [Fin.val_succ, cut_delta_val]
   split <;> split <;> omega
 
 theorem cut_sigma_shift_succ (n : ℕ) (i : Fin (n + 1)) (j : Fin (n + 2)) :
-    cut (SimplexCategory.σ i.succ).toOrderHom j.succ =
-      (cut (SimplexCategory.σ i).toOrderHom j).succ := by
+    SimplexCategory.II.map' (SimplexCategory.σ i.succ).toOrderHom j.succ =
+      (SimplexCategory.II.map' (SimplexCategory.σ i).toOrderHom j).succ := by
   apply Fin.ext
   rw [cut_sigma_val]
   simp only [Fin.val_succ, cut_sigma_val]

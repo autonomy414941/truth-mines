@@ -25,71 +25,11 @@ namespace TruthMines.Core.Geometry.Hodge.Hochschild.SignedBar
 
 open CategoryTheory CategoryTheory.Limits Opposite
 open AlgebraicTopology HomologicalComplex
-open scoped TensorProduct ChangeOfRings Simplicial
+open scoped TensorProduct ChangeOfRings Simplicial TruthMines.Core.Geometry.Hodge.Hochschild
 open TruthMines.Core.Geometry.Hodge.Hochschild
 
 variable {k : Type u} [CommRing k] (B : CommAlgCat.{u} k)
 
-section ScalarComparison
-
-variable {R S T : Type u} [CommRing R] [CommRing S] [CommRing T]
-variable (f : R →+* S) (g : S →+* T) {h : R →+* T} (e : g.comp f = h)
-
-/-- Composition of native scalar extensions, with a specified composite ring map. -/
-def iteratedExtensionIso (M : ModuleCat.{u} R) :
-    (ModuleCat.extendScalars g).obj ((ModuleCat.extendScalars f).obj M) ≅
-      (ModuleCat.extendScalars h).obj M := by
-  subst h
-  exact (ModuleCat.extendScalarsComp f g).symm.app M
-
-set_option backward.isDefEq.respectTransparency false in
-theorem iteratedExtensionIso_tmul (M : ModuleCat.{u} R) (t : T) (s : S) (m : M) :
-    (iteratedExtensionIso f g e M).hom (t ⊗ₜ[S,g] (s ⊗ₜ[R,f] m)) =
-      (t * g s) ⊗ₜ[R,h] m := by
-  subst h
-  let J := (ModuleCat.extendScalarsComp f g).app M
-  apply (ModuleCat.mono_iff_injective J.hom).mp (inferInstance : Mono J.hom)
-  have lin : (t * g s) ⊗ₜ[R,g.comp f] m =
-      (t * g s) • ((1 : T) ⊗ₜ[R,g.comp f] m :
-        (ModuleCat.extendScalars (g.comp f)).obj M) := by
-    rw [ModuleCat.ExtendScalars.smul_tmul, mul_one]
-  have tmulBalance :
-      (t ⊗ₜ[S,g] (s ⊗ₜ[R,f] m) :
-        (ModuleCat.extendScalars g).obj ((ModuleCat.extendScalars f).obj M)) =
-        (t * g s) • ((1 : T) ⊗ₜ[S,g] ((1 : S) ⊗ₜ[R,f] m) :
-          (ModuleCat.extendScalars g).obj ((ModuleCat.extendScalars f).obj M)) := by
-    let V := (ModuleCat.extendScalars f).obj M
-    let v : V := (1 : S) ⊗ₜ[R,f] m
-    have hv : s • v = s ⊗ₜ[R,f] m :=
-      (ModuleCat.ExtendScalars.smul_tmul (M := M) f s 1 m).trans
-        (congrArg (fun x : S => x ⊗ₜ[R,f] m) (mul_one s))
-    let T' := (ModuleCat.restrictScalars g).obj (ModuleCat.of T T)
-    have bal : (t ⊗ₜ[S,g] (s • v) : (ModuleCat.extendScalars g).obj V) =
-        (g s * t) ⊗ₜ[S,g] v := by
-      have e := TensorProduct.smul_tmul (R := S) (M := T') (N := V) s
-        (show T' from t) v
-      exact e.symm
-    calc
-      _ = t ⊗ₜ[S,g] (s • v) := congrArg (fun x : V => t ⊗ₜ[S,g] x) hv.symm
-      _ = (g s * t) ⊗ₜ[S,g] v := bal
-      _ = (t * g s) ⊗ₜ[S,g] v :=
-        congrArg (fun x : T => x ⊗ₜ[S,g] v) (mul_comm (g s) t)
-      _ = _ := ((ModuleCat.ExtendScalars.smul_tmul (M := V) g (t * g s) 1 v).trans
-        (congrArg (fun x : T => x ⊗ₜ[S,g] v) (mul_one (t * g s)))).symm
-  have unit : J.hom ((1 : T) ⊗ₜ[R,g.comp f] m) =
-      (1 : T) ⊗ₜ[S,g] ((1 : S) ⊗ₜ[R,f] m) :=
-    ModuleCat.extendScalarsComp_hom_app_one_tmul f g M m
-  change J.hom (J.inv _) = J.hom _
-  calc
-    _ = _ := congrArg
-      (fun j : (ModuleCat.extendScalars f ⋙ ModuleCat.extendScalars g).obj M ⟶
-          (ModuleCat.extendScalars f ⋙ ModuleCat.extendScalars g).obj M =>
-        j (t ⊗ₜ[S,g] (s ⊗ₜ[R,f] m))) J.inv_hom_id
-    _ = _ := by
-      rw [lin, map_smul, unit]
-      exact tmulBalance
-
-end ScalarComparison
 
 abbrev envelopeMultiplication : (envelopeAlg B) →+* B := multiplication k B
 
@@ -100,9 +40,6 @@ theorem multiplication_comp_structure :
 abbrev envelopeExtension : ModuleCat.{u} (envelopeAlg B) ⥤ ModuleCat.{u} B :=
   ModuleCat.extendScalars (envelopeMultiplication B)
 
-local instance envelopeExtensionAdditive : (envelopeExtension B).Additive :=
-  (ModuleCat.extendRestrictScalarsAdj (envelopeMultiplication B)).left_adjoint_additive
-
 abbrev scalarBarComplex : ChainComplex (ModuleCat.{u} B) ℕ :=
   ((envelopeExtension B).mapHomologicalComplex (ComplexShape.down ℕ)).obj (barComplex B)
 
@@ -111,8 +48,8 @@ Hochschild chain module, with one coefficient copy and n interior copies. -/
 def scalarBarLevelIso (n : ℕ) :
     (scalarBarComplex B).X n ≅ leftTensorModule B (interior B n) :=
   (envelopeExtension B).mapIso (barLevelModuleIso B n) ≪≫
-    iteratedExtensionIso (algebraMap k (envelopeAlg B)) (envelopeMultiplication B)
-      (multiplication_comp_structure B) (ModuleCat.of k (interior B n)) ≪≫
+    (underivedCompOfCompEq (algebraMap k (envelopeAlg B)) (envelopeMultiplication B)
+      (multiplication_comp_structure B)).symm.app (ModuleCat.of k (interior B n)) ≪≫
     (algebraTensorModuleIso B (interior B n)).toModuleIso
 
 /-- Tensor word in the actual interior tensor algebra. -/
@@ -204,8 +141,8 @@ theorem scalarBarLevelIso_word (n : ℕ) (a : Fin (n + 2) → B) :
       (show (barComplex B).X n from barWord B n a)) =
       hochschildWord B n (collapseEndpoints B n a) := by
   let e := algebraTensorModuleIso B (interior B n)
-  let j := iteratedExtensionIso (algebraMap k (envelopeAlg B)) (envelopeMultiplication B)
-    (multiplication_comp_structure B) (ModuleCat.of k (interior B n))
+  let j := (underivedCompOfCompEq (algebraMap k (envelopeAlg B)) (envelopeMultiplication B)
+    (multiplication_comp_structure B)).symm.app (ModuleCat.of k (interior B n))
   let s : envelopeAlg B := a 0 ⊗ₜ[k] a (Fin.last (n+1))
   let v := interiorWord B n (fun j => a j.succ.castSucc)
   change e (j.hom ((envelopeExtension B).map (barLevelModuleIso B n).hom
@@ -218,7 +155,7 @@ theorem scalarBarLevelIso_word (n : ℕ) (a : Fin (n + 2) → B) :
         e (j.hom ((1 : B) ⊗ₜ[envelopeAlg B,envelopeMultiplication B] x)))
         (barLevelModuleIso_word B n a)
     _ = e ((1 * envelopeMultiplication B s) ⊗ₜ[k,algebraMap k B] v) :=
-      congrArg e (iteratedExtensionIso_tmul (algebraMap k (envelopeAlg B))
+      congrArg e (underivedCompOfCompEq_inv_tmul (algebraMap k (envelopeAlg B))
         (envelopeMultiplication B) (multiplication_comp_structure B) (ModuleCat.of k (interior B n))
         1 s v)
     _ = (1 * envelopeMultiplication B s) ⊗ₜ[k] v :=
@@ -232,7 +169,7 @@ theorem scalarBarLevelIso_word (n : ℕ) (a : Fin (n + 2) → B) :
 
 /-- Omitting the (i+1)-st source factor splits the face-index fold. -/
 theorem cut_delta_succAbove (n : ℕ) (i j : Fin (n + 2)) :
-    cut (SimplexCategory.δ i).toOrderHom (i.succ.succAbove j) = j := by
+    SimplexCategory.II.map' (SimplexCategory.δ i).toOrderHom (i.succ.succAbove j) = j := by
   apply Fin.ext
   by_cases h : j.val ≤ i.val
   · rw [Fin.succAbove_of_castSucc_lt i.succ j (by exact Nat.lt_succ_of_le h)]
@@ -245,7 +182,7 @@ theorem cut_delta_succAbove (n : ℕ) (i j : Fin (n + 2)) :
     exact Nat.add_sub_cancel _ _
 
 theorem cut_delta_hit (n : ℕ) (i : Fin (n + 2)) :
-    cut (SimplexCategory.δ i).toOrderHom i.succ = i := by
+    SimplexCategory.II.map' (SimplexCategory.δ i).toOrderHom i.succ = i := by
   apply Fin.ext
   rw [cut_delta_val]
   rw [ite_eq_right (show ¬ i.succ.val ≤ i.val by exact Nat.not_succ_le_self _)]
@@ -264,7 +201,7 @@ theorem barFace_word (n : ℕ) (i : Fin (n + 2)) (a : Fin (n + 3) → B) :
   let F (j : Fin (n + 2)) := (barFactor B (op ⦋n⦌) ⟨j⟩).hom
   have onFactor (j : Fin (n + 3)) :
       f.hom ((barFactor B (op ⦋n+1⦌) ⟨j⟩).hom (a j)) =
-        F (cut (SimplexCategory.δ i).toOrderHom j) (a j) :=
+        F (SimplexCategory.II.map' (SimplexCategory.δ i).toOrderHom j) (a j) :=
     congrArg (fun m : B ⟶ (barAlgebra B).obj (op ⦋n⦌) => m.hom (a j))
       (barFactor_map B (SimplexCategory.δ i).op ⟨j⟩)
   change f.hom (∏ j : Fin (n+3), (barFactor B (op ⦋n+1⦌) ⟨j⟩).hom (a j)) =
@@ -272,7 +209,7 @@ theorem barFace_word (n : ℕ) (i : Fin (n + 2)) (a : Fin (n + 3) → B) :
   rw [map_prod]
   simp_rw [onFactor]
   rw [Fin.prod_univ_succAbove (fun j : Fin (n+3) =>
-    F (cut (SimplexCategory.δ i).toOrderHom j) (a j)) i.succ]
+    F (SimplexCategory.II.map' (SimplexCategory.δ i).toOrderHom j) (a j)) i.succ]
   rw [Fin.prod_univ_succAbove (fun j : Fin (n+2) =>
     F j (Fin.contractNth i.castSucc (· * ·) a j)) i]
   simp_rw [cut_delta_hit, cut_delta_succAbove]

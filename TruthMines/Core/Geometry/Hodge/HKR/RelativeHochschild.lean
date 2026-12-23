@@ -290,6 +290,70 @@ def exactExtensionAfterDerived (f : S →+* A) (g : A →+* B) (hg : g.Flat)
       (P.isoLeftDerivedObj H n).symm
   exact ((K.sc n).mapHomologyIso G).symm
 
+/-- The underived extension comparison for a specified composite ring map. -/
+def underivedCompOfCompEq (f : S →+* A) (g : A →+* B) {h : S →+* B} (hh : g.comp f = h) :
+    ModuleCat.extendScalars.{u,u,u} h ≅ ModuleCat.extendScalars f ⋙ ModuleCat.extendScalars g := by
+  subst h
+  exact ModuleCat.extendScalarsComp f g
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The underived comparison sends a unit pure tensor to iterated unit tensors. -/
+theorem underivedCompOfCompEq_one (f : S →+* A) (g : A →+* B) {h : S →+* B}
+    (hh : g.comp f = h) (X : ModuleCat.{u} S) (x : X) :
+    (underivedCompOfCompEq f g hh).hom.app X ((1 : B) ⊗ₜ[S,h] x) =
+      (1 : B) ⊗ₜ[A,g] ((1 : A) ⊗ₜ[S,f] x) := by
+  subst h
+  exact ModuleCat.extendScalarsComp_hom_app_one_tmul f g X x
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The inverse composition comparison multiplies the outer scalars of an iterated tensor. -/
+theorem underivedCompOfCompEq_inv_tmul (f : S →+* A) (g : A →+* B) {h : S →+* B}
+    (e : g.comp f = h) (M : ModuleCat.{u} S) (t : B) (s : A) (m : M) :
+    (underivedCompOfCompEq f g e).inv.app M (t ⊗ₜ[A,g] (s ⊗ₜ[S,f] m)) =
+      (t * g s) ⊗ₜ[S,h] m := by
+  let J := (underivedCompOfCompEq f g e).app M
+  apply (ModuleCat.mono_iff_injective J.hom).mp (inferInstance : Mono J.hom)
+  have lin : (t * g s) ⊗ₜ[S,h] m =
+      (t * g s) • ((1 : B) ⊗ₜ[S,h] m :
+        (ModuleCat.extendScalars h).obj M) := by
+    rw [ModuleCat.ExtendScalars.smul_tmul, mul_one]
+  have tmulBalance :
+      (t ⊗ₜ[A,g] (s ⊗ₜ[S,f] m) :
+        (ModuleCat.extendScalars g).obj ((ModuleCat.extendScalars f).obj M)) =
+        (t * g s) • ((1 : B) ⊗ₜ[A,g] ((1 : A) ⊗ₜ[S,f] m) :
+          (ModuleCat.extendScalars g).obj ((ModuleCat.extendScalars f).obj M)) := by
+    let V := (ModuleCat.extendScalars f).obj M
+    let v : V := (1 : A) ⊗ₜ[S,f] m
+    have hv : s • v = s ⊗ₜ[S,f] m :=
+      (ModuleCat.ExtendScalars.smul_tmul (M := M) f s 1 m).trans
+        (congrArg (fun x : A => x ⊗ₜ[S,f] m) (mul_one s))
+    let T' := (ModuleCat.restrictScalars g).obj (ModuleCat.of B B)
+    have bal : (t ⊗ₜ[A,g] (s • v) : (ModuleCat.extendScalars g).obj V) =
+        (g s * t) ⊗ₜ[A,g] v := by
+      have e := TensorProduct.smul_tmul (R := A) (M := T') (N := V) s
+        (show T' from t) v
+      exact e.symm
+    calc
+      _ = t ⊗ₜ[A,g] (s • v) := congrArg (fun x : V => t ⊗ₜ[A,g] x) hv.symm
+      _ = (g s * t) ⊗ₜ[A,g] v := bal
+      _ = (t * g s) ⊗ₜ[A,g] v :=
+        congrArg (fun x : B => x ⊗ₜ[A,g] v) (mul_comm (g s) t)
+      _ = _ := ((ModuleCat.ExtendScalars.smul_tmul (M := V) g (t * g s) 1 v).trans
+        (congrArg (fun x : B => x ⊗ₜ[A,g] v) (mul_one (t * g s)))).symm
+  have unit : J.hom ((1 : B) ⊗ₜ[S,h] m) =
+      (1 : B) ⊗ₜ[A,g] ((1 : A) ⊗ₜ[S,f] m) :=
+    underivedCompOfCompEq_one f g e M m
+  change J.hom (J.inv _) = J.hom _
+  calc
+    _ = _ := congrArg
+      (fun j : (ModuleCat.extendScalars f ⋙ ModuleCat.extendScalars g).obj M ⟶
+          (ModuleCat.extendScalars f ⋙ ModuleCat.extendScalars g).obj M =>
+        j (t ⊗ₜ[A,g] (s ⊗ₜ[S,f] m))) J.inv_hom_id
+    _ = _ := by
+      rw [lin, map_smul, unit]
+      exact tmulBalance
+
+
 end ChangeOfRings
 
 end TruthMines.Core.Geometry.Hodge.Hochschild

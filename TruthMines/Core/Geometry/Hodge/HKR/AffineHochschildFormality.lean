@@ -24,7 +24,7 @@ on chain complexes, or global sheaf decomposition is asserted.
 
 noncomputable section
 
-universe u
+universe u w
 
 namespace TruthMines.Core.Geometry.Hodge.Hochschild.SignedBar
 
@@ -131,7 +131,7 @@ theorem affineHKRChainMap_comm_natTor (n : ℕ) :
 
 /-- Genuine affine derived HKR, in Mathlib's derived category of modules
 over the algebra. A degree n chain term is placed in cochain degree -n. -/
-def affineHKRDerivedIso [HasDerivedCategory.{u} (ModuleCat.{u} A)] :
+def affineHKRDerivedIso [HasDerivedCategory.{w} (ModuleCat.{u} A)] :
     DerivedCategory.Q.obj ((affineKahlerFormsComplex A).extend ComplexShape.embeddingDownNat) ≅
       DerivedCategory.Q.obj ((classicalHochschildComplex A).extend ComplexShape.embeddingDownNat) := by
   let f := HomologicalComplex.extendMap (affineHKRChainMap A) ComplexShape.embeddingDownNat
