@@ -34,6 +34,13 @@ the de Rham representations. The Tate twists `ℚ_p(n)` are de Rham.
 `ℚ_p`. The elements of `B_HT` fixed by `Gal(ℚ̄_p/K)` are those of `K`, and `B_HT` is a regular ring. The `B_HT`-admissible
 representations are called Hodge–Tate. For every `V`, `dim_K D_dR(V) ≤ dim_K D_HT(V)`, so de Rham representations are Hodge–Tate.
 
+**The crystalline period ring `A_cris`** (Fontaine). Let `ξ` be a generator of the kernel of `θ : W(𝒪♭) → 𝒪`. The elements
+`∑ a_n ξ^n / n!` of `B_dR⁺`, where `a_n ∈ W(𝒪♭)` tends to `0` `p`-adically, form a subring `A_cris`. It is `p`-adically complete, and it
+is the completed divided power envelope of `ker θ`: it has divided powers on the kernel of `θ : A_cris → 𝒪`, and the following universal
+property: a homomorphism `f` from `W(𝒪♭)` to a `p`-adically complete ring `S`, which maps `ker θ` to an ideal with divided powers `γ`,
+extends uniquely to a homomorphism `A_cris → S` which maps `w^n / n!` to `γ_n (f w)` for `w ∈ ker θ`. The Frobenius endomorphism of
+`W(𝒪♭)` extends uniquely to `A_cris`, and for `C = ℂ_p` it commutes with the Galois group.
+
 In the table, `R` is a commutative ring which is `p`-adically complete (and separated) and in which `p` is not a unit. These
 hypotheses hold in every statement about the tilt `R♭ = PreTilt R p`, about `θ` and about `B_dR⁺`, and the table lists only the
 additional ones. `C` is an ultrametric normed field extension of `ℚ_p`, and `𝒪 = integers C` is its ring of integers.
@@ -62,8 +69,12 @@ additional ones. `C` is an ultrametric normed field extension of `ℚ_p`, and `�
 | [Admissible.lean](Admissible.lean) | **Fontaine's criterion**: `V` is `B`-admissible if and only if `dim D_B(V) = dim V` (`isAdmissible_iff_finrank_eq`); `D_B` is left exact (`periodModuleMap_injective`, `exact_periodModuleMap`); subrepresentations and quotients of an admissible representation are admissible, and `D_B` is exact on them (`IsAdmissible.of_exact`); tensor products and duals (`IsAdmissible.tprod`, `IsAdmissible.dual`) |
 | [DeRhamRepresentation.lean](DeRhamRepresentation.lean) | For `K` finite over `ℚ_p`: `D_dR(V)` (`deRhamModule`) and **`dim_K D_dR(V) ≤ dim V`** (`finrank_deRhamModule_le`); de Rham representations are the `B_dR`-admissible ones (`IsDeRham`), and are characterized by equality (`isDeRham_iff_finrank_eq`); the powers of the cyclotomic character are de Rham (`isDeRham_of_forall_apply_eq_cyc_zpow_smul`) |
 | [HodgeTateRing.lean](HodgeTateRing.lean) | The ring `B_HT` (`BHodgeTate`) with the action of the Galois group; for `K` finite over `ℚ_p`, **`B_HT^{G_K} = K`** (`BHodgeTate.forall_smul_eq_iff`), and `B_HT` is regular (`BHodgeTate.isRegularRing`) |
-| [GradedComparison.lean](GradedComparison.lean) | Let `B` have a separated, exhaustive filtration by subspaces stable under `G`, and let `B'` contain its graded pieces, equivariantly, as independent subspaces; for instance, `B'` is the graded ring. If `D_B(V)` and `D_B'(V)` are finite-dimensional, then `dim D_B(V) ≤ dim D_B'(V)` (`finrank_periodModule_le_of_filtration`) |
+| [GradedComparison.lean](GradedComparison.lean) | Let `B` have a separated, exhaustive, decreasing filtration by subspaces stable under `G`, and let `B'` contain its graded pieces, equivariantly, as independent subspaces; for instance, `B'` is the graded ring. If `D_B(V)` and `D_B'(V)` are finite-dimensional, then `dim D_B(V) ≤ dim D_B'(V)` (`finrank_periodModule_le_of_filtration`) |
 | [HodgeTate.lean](HodgeTate.lean) | For `K` finite over `ℚ_p`: `D_HT(V)` (`hodgeTateModule`), Hodge–Tate representations (`IsHodgeTate`), `dim_K D_dR(V) ≤ dim_K D_HT(V)` (`finrank_deRhamModule_le_finrank_hodgeTateModule`); **de Rham representations are Hodge–Tate** (`IsDeRham.isHodgeTate`) |
+| [AdicSum.lean](AdicSum.lean) | Convergent series for the adic topology of an explicit ideal (`HasAdicSum`): existence, uniqueness, Cauchy products |
+| [DividedPowerCompletion.lean](DividedPowerCompletion.lean) | For `A → B` and `ξ ∈ A` with the properties of `W(𝒪♭) → B_dR⁺` (`IsDivPowBase`): the ring of the sums `∑ a_n ξ^n / n!` in `B` with `a_n → 0` `p`-adically (`divPowCompletion`). If `B` is complete for `(ξ)`, it is `p`-adically separated (`isHausdorff_divPowCompletion`); if moreover `A` is `p`-adically complete, it is `p`-adically complete (`isPrecomplete_divPowCompletion`) |
+| [DividedPowerUniversal.lean](DividedPowerUniversal.lean) | For the same `A → B` and `ξ`, with `B` a domain complete for `(ξ)`: the relations between the coefficients of these sums (`HasDivPowSum.exists_isAdicNull_of_zero`); the universal property of this ring (`existsUnique_ringHom_of_dividedPowers`); its divided powers, if moreover `A` is `p`-adically complete and `p` is prime (`divPowIdealDividedPowers`) |
+| [CrystallineRing.lean](CrystallineRing.lean) | For `C` complete and algebraically closed: the ring `A_cris` (`ACris`), complete for the `p`-adic topology (`isAdicComplete_aCris`); **`A_cris` is the completed divided power envelope of `ker θ`** (`existsUnique_aCris_ringHom`); the Frobenius endomorphism (`frobeniusACris`), which commutes with the Galois group (`frobeniusACris_smul`) |
 
 ## Generality
 
@@ -77,7 +88,7 @@ The statements about `D_B`, `D_dR` and `D_HT` hold for every representation. Con
 representation, is not assumed.
 
 Not covered here: the topology of `B_dR⁺`, continuity of the Galois action, the filtration of `D_dR(V)`, Hodge–Tate
-weights, and the rings `B_cris` and `B_st`.
+weights, the element `t` of `A_cris`, and the rings `B_cris` and `B_st`.
 
 ## References
 
