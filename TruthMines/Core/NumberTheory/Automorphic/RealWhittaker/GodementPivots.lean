@@ -16,7 +16,7 @@ def flagPivot (M:Gn n ℝ)(i:Fin n):ℝ:=diagonalCoordinate (Gn.w0 n ℝ*M) i.re
 
 theorem flagPivot_pos (M:Gn n ℝ)(i:Fin n):0<flagPivot M i:=diagonalCoordinate_pos _ _
 
-private theorem longWeyl_orthogonal (n:ℕ):(Gn.w0 n ℝ).val∈Matrix.orthogonalGroup (Fin n) ℝ:=by
+theorem longWeyl_orthogonal (n:ℕ):(Gn.w0 n ℝ).val∈Matrix.orthogonalGroup (Fin n) ℝ:=by
   apply (Matrix.mem_orthogonalGroup_iff _ _).mpr
   ext i j
   rw [Gn.w0,Gn.perm_mul,Matrix.transpose_apply,Gn.perm_apply,Matrix.one_apply]
