@@ -107,7 +107,9 @@ theorem cyclicNorm_surjective_of_hilbert90 [Finite G] (F : MulAut G) (d : ℕ)
   obtain ⟨b, hb⟩ := hsurj ⟨x, hx⟩
   exact ⟨b, congrArg Subtype.val hb⟩
 
-variable {B C : Type*} [CommRing B] [CommRing C]
+section UnitActions
+
+variable {B : Type*} [Ring B]
 
 /-- Coefficient ring automorphisms act on their genuine units. -/
 abbrev coeffUnitsAut (σ : B ≃+* B) : MulAut Bˣ :=
@@ -128,6 +130,10 @@ theorem coeffUnitsAut_period (σ : B ≃+* B) (d : ℕ) (hσ : σ ^ d = 1) :
   apply Units.ext
   rw [coeffUnitsAut_pow_val, hσ]
   rfl
+
+end UnitActions
+
+variable {B C : Type*} [CommRing B] [CommRing C]
 
 /-- The additive operator with a commutative multiplicative weight. -/
 def weightedFrob (σ : B ≃+* B) (u : Bˣ) : B →+ B where

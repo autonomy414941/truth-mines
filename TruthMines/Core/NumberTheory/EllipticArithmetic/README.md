@@ -76,18 +76,63 @@ classical complete `2`-descent followed by the height descent.
   the Core `ordPlace`, and the proof uses the finiteness of the class group and
   Dirichlet's unit theorem.
 - [MordellWeil/SplitModel.lean](MordellWeil/SplitModel.lean) shows that
-  every descent value has even order at each finite place where the roots are
-  integral with unit differences, so the descent values lie in `L⟮S, 2⟯`.
-  Hence `2 E(L)` has finite index for a split model over a number field `L`. Mathlib's naive height, approximate
-  parallelogram law and Northcott property then give finite generation
-  through `AddCommGroup.fg_of_descent'`.
+  every descent value has even order at each finite place where the three
+  root differences have a common even order, in particular where they are
+  units. So the descent values lie in `L⟮S, 2⟯` when `S` contains the other
+  primes. Hence `2 E(L)` has finite index, at most `#L⟮S, 2⟯²`, for a split
+  model over a number field `L` (`IsSplitModel.index_two_nsmul_le`). Mathlib's naive
+  height, approximate parallelogram law and Northcott property then give
+  finite generation through `AddCommGroup.fg_of_descent'`.
 - `mordellWeil` completes the square over `K` and passes to the splitting
   field of the two-division cubic, whose roots are distinct because `Δ ≠ 0`.
   The injective Core map `baseChangePointHom` embeds `E(K)` into the finitely
   generated group over that field.
 
-No bound on the rank, computation of generators, or comparison with the Core
-Selmer and Tate–Shafarevich groups is claimed.
+### Rank, torsion and regulator
+
+[MordellWeil/Invariants.lean](MordellWeil/Invariants.lean) records the
+invariants of `W(K)` that enter the Birch–Swinnerton-Dyer formula, for every
+elliptic curve `W` over every number field `K` (Silverman VIII.6.7, VIII.9):
+
+- `PointsModTorsion W` is a free `ℤ`-module of finite rank
+  `r = Module.finrank ℤ W(K)`, and `nonempty_addEquiv_prod_torsion` gives
+  `W(K) ≃ ℤ^r × W(K)_tors`, where the torsion subgroup is finite by Mathlib's
+  `WeierstrassCurve.Affine.finite_torsion`. `index_two_nsmul_eq` is
+  `[W(K) : 2 W(K)] = 2^r · #W(K)[2]`.
+- `mordellWeilRegulator W` is the Gram determinant of the Core Néron–Tate
+  pairing on a basis of `W(K)` modulo torsion. It is positive
+  (`mordellWeilRegulator_pos`), so the pairing is nondegenerate modulo
+  torsion, and it does not depend on the basis or on the lifts to points
+  (`numberFieldBsdRegulator_eq_mordellWeilRegulator`). For any `r` independent
+  points `Q`, `numberFieldBsdRegulator_eq_index_sq_mul` gives
+  `det ⟨Qᵢ, Qⱼ⟩ = [W(K)/tors : ⟨Q⟩]² · Reg(W/K)`. The normalization is the
+  `K`-relative one of `Heights/CanonicalHeight.lean`.
+
+[MordellWeil/SelmerBound.lean](MordellWeil/SelmerBound.lean) bounds the order
+of Mathlib's Selmer group of a number field:
+`#K⟮S, n⟯ ≤ n^(#S + r_K + 1) · #Cl(K)[n]` (`card_selmerGroup_le`), where `r_K`
+is the unit rank. The factors come from the valuations at `S`, the units
+modulo `n`-th powers, and the classes of the ideals `𝔞` with `𝔞ⁿ = (x)`.
+
+[MordellWeil/RankBound.lean](MordellWeil/RankBound.lean) combines the three
+statements into the rank bound from complete 2-descent
+(`IsSplitModel.finrank_add_two_le`): for a split model
+`y² = (x - e₁)(x - e₂)(x - e₃)` over `L` and a finite set `S` of primes such
+that at every prime outside `S` the three differences `eᵢ - eⱼ` have a common
+even order, `rank W(L) + 2 ≤ 2 · (#S + r_L + 1 + dim_{𝔽₂} Cl(L)[2])`. The
+infinite places account for `r_L + 1`.
+
+This is a variant of Silverman's Exercise 8.1 for `m = 2`, not that
+statement. Silverman's `S` consists of the places of bad reduction, the places
+above `2` and the infinite places. The `S` used here is read off from the
+given equation. Its defining condition does not change under `x ↦ u² x + r`,
+but its comparison with the places of bad reduction and the places above `2`
+is not formalized.
+
+No computation of generators or of the torsion subgroup, no rank bound for
+curves without full rational two-torsion, no rank bound in terms of the
+places of bad reduction, and no comparison with the Core Selmer and
+Tate–Shafarevich groups is claimed.
 
 ## Néron–Tate heights and regulator lattices
 
@@ -344,6 +389,28 @@ divides its regulator by the square of the actual subgroup index.
 See [Dokchitser–Evans–Wiersema, Lemma 36(2)–(3)](https://doi.org/10.1515/crelle-2020-0036)
 for the relative pairing and index correction. This does not assert
 finite generation or the BSD leading-term formula.
+
+With the Mordell–Weil theorem,
+[MordellWeil/QuadraticBaseChange.lean](MordellWeil/QuadraticBaseChange.lean)
+turns these family-level statements into statements about the curves. Let
+`L = K(√e)` be a quadratic extension of number fields, `W` an elliptic curve
+over `K` with short model `y² = x³ + A x + B`, and
+`Wᵉ : y² = x³ + e² A x + e³ B` its quadratic twist.
+
+- `finrank_quadratic_baseChange`: `rank W(L) = rank W(K) + rank Wᵉ(K)`
+  (Silverman, Exercise 10.16; related work: Kramer, *Arithmetic of elliptic
+  curves upon quadratic extension*, Trans. Amer. Math. Soc. 264 (1981)).
+- `mordellWeilRegulator_quadratic_baseChange`: with `ρ = rank W(L)`, there
+  is `k ≤ ρ` such that `4^k · Reg(W/L) = 2^ρ · Reg(W/K) · Reg(Wᵉ/K)`. In the
+  proof `2^k` is the index of the image of `W(K) ⊕ Wᵉ(K)` in `W(L)` modulo
+  torsion; the statement records only the existence of `k`. The factor `2^ρ`
+  comes from the relative normalization of the heights.
+- `exists_quadraticTwist_baseChange`: every elliptic curve over `K` and
+  every quadratic extension `L/K` admit such a model and such an `e`.
+
+The factorization `L(W/L, s) = L(W/K, s) · L(Wᵉ/K, s)`, the behaviour of the
+Tate–Shafarevich group, the torsion and the Tamagawa numbers under quadratic
+base change, and the value of `k` are not treated.
 
 ## Agreed boundary for the modular side
 
