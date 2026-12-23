@@ -92,6 +92,19 @@ multiset of terms of the formula equals the multiset of characters of the degene
      `S^lambda (x) S^lambda` and `g(lambda, lambda, nu) >= K_{nu, lambda}`; the inequality is also
      checked against exact values (`python3 kostka_test.py 12`, no violation).
 
+   - `skbound.py` — the bound of each piece by the two one-sided Littlewood-Richardson expressions
+     (`python3 skbound.py 6 3`: no violation, slack in about half of the cases).
+   - `inter.py` — compares each piece with the intersection of the two one-sided pieces inside the block
+     (`python3 inter.py 2 6 3`): equal for every block in 32 of 62 pairs, first failure `(3,2) (x) (3,2)`.
+   - `skewfit.py`, `randw.py` — tests whether pieces are skew Specht modules with rows the cells of the
+     matrix (`python3 qm.py 2 6 3` writes the pickle, then `python3 skewfit.py qm_2_6_3_s1.pkl`: 81 of 104
+     pieces fit), and lists the refinements for arbitrary generic weights
+     (`python3 randw.py "(4,2)" "(4,2)" 40`).
+   - `corner.py` — the alternating recursion predicted by the spectral sequence of the degeneration that
+     separates the corner cell (Kostant classes of the radical of the stabiliser of a line; equivalently
+     Bernstein straightening): `python3 corner.py 7` checks it for all triples of partitions of `n <= 7`
+     and reports how often the sign-free part alone is exact.
+
 6. **Earlier dead ends** (`orders_scan.py`, `family_scan.py`, `cone.py`, `tri22*.py`, `trigen.py`,
    `analyze223.py`, `show223.py`, `conv.py`, `test1.py`): scans of full toric degenerations and of
    reading-word rules, kept only so the negative results can be reproduced.
