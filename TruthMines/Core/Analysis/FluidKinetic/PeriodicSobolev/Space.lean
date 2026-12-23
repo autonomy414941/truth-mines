@@ -41,17 +41,8 @@ namespace TruthMines.Core.Analysis.FluidKinetic
 
 noncomputable section
 
-open scoped ComplexConjugate ENNReal InnerProductSpace lp
+open scoped ComplexConjugate ENNReal InnerProductSpace lp TruthMines.Core.EuclideanPeriodization
 open MeasureTheory Set Filter Topology
-
-/-- Normalized Haar probability measure on `UnitAddCircle`. -/
-local instance instUnitAddCircleMeasureSpaceSpace : MeasureSpace UnitAddCircle := ⟨AddCircle.haarAddCircle⟩
-
-local instance instUnitAddCircleAddHaarSpace : Measure.IsAddHaarMeasure (volume : Measure UnitAddCircle) :=
-  inferInstanceAs (Measure.IsAddHaarMeasure AddCircle.haarAddCircle)
-
-local instance instUnitAddCircleIsProbSpace : IsProbabilityMeasure (volume : Measure UnitAddCircle) :=
-  inferInstanceAs (IsProbabilityMeasure AddCircle.haarAddCircle)
 
 /-- Abbreviation for `L²(𝕋^d, ℂ)` with normalized Haar probability measure. -/
 abbrev TorusL2 (d : ℕ) : Type :=
@@ -146,8 +137,6 @@ instance instInnerProductSpaceComplex : InnerProductSpace ℂ (PeriodicSobolev d
   smul_left f g c := inner_smul_left f.toWeighted g.toWeighted c
 
 theorem norm_def (f : PeriodicSobolev d s) : ‖f‖ = ‖f.toWeighted‖ := rfl
-
-theorem inner_def (f g : PeriodicSobolev d s) : ⟪f, g⟫_ℂ = ⟪f.toWeighted, g.toWeighted⟫_ℂ := rfl
 
 /-- Defining linear isometric equivalence `H^s(𝕋^d) ≃ₗᵢ[ℂ] ℓ²(ℤ^d, ℂ)`. -/
 def toWeightedEquiv (d : ℕ) (s : ℝ) : PeriodicSobolev d s ≃ₗᵢ[ℂ] FreqL2 d where

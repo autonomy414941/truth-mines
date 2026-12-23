@@ -46,17 +46,8 @@ namespace TruthMines.Core.Analysis.FluidKinetic
 
 noncomputable section
 
-open scoped ComplexConjugate ENNReal InnerProductSpace
+open scoped ComplexConjugate ENNReal InnerProductSpace TruthMines.Core.EuclideanPeriodization
 open MeasureTheory
-
-/-- Normalized Haar probability measure on `UnitAddCircle`. -/
-local instance instUnitAddCircleMeasureSpaceLerayHelmholtz : MeasureSpace UnitAddCircle := ⟨AddCircle.haarAddCircle⟩
-
-local instance instUnitAddCircleAddHaarLerayHelmholtz : Measure.IsAddHaarMeasure (volume : Measure UnitAddCircle) :=
-  inferInstanceAs (Measure.IsAddHaarMeasure AddCircle.haarAddCircle)
-
-local instance instUnitAddCircleIsProbLerayHelmholtz : IsProbabilityMeasure (volume : Measure UnitAddCircle) :=
-  inferInstanceAs (IsProbabilityMeasure AddCircle.haarAddCircle)
 
 /-- Vector-valued periodic Sobolev Hilbert space `H^s(𝕋^d)^d` with `ℓ²` component norm
 `‖u‖² = ∑ i : Fin d, ‖u i‖_{H^s}²`. -/

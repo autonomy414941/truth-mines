@@ -6,6 +6,7 @@ public import TruthMines.Core.Analysis.FluidKinetic.PeriodicSobolev.Differential
 import Mathlib.Analysis.Calculus.SmoothSeries
 import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 import TruthMines.Core.Geometry.Hodge.ComplexTori.FourierAnalysis
+import TruthMines.Core.Geometry.Hodge.ComplexTori.FourierSynthesis
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
@@ -49,18 +50,9 @@ namespace TruthMines.Core.Analysis.FluidKinetic
 
 noncomputable section
 
-open scoped ComplexConjugate ENNReal InnerProductSpace
+open scoped ComplexConjugate ENNReal InnerProductSpace TruthMines.Core.EuclideanPeriodization
 open Filter Topology MeasureTheory Set
 open TruthMines.Core.EuclideanPeriodization
-
-/-- Normalized Haar probability measure on `UnitAddCircle`. -/
-local instance instUnitAddCircleMeasureSpaceEmbeddingAlgebra : MeasureSpace UnitAddCircle := ⟨AddCircle.haarAddCircle⟩
-
-local instance instUnitAddCircleAddHaarEmbeddingAlgebra : Measure.IsAddHaarMeasure (volume : Measure UnitAddCircle) :=
-  inferInstanceAs (Measure.IsAddHaarMeasure AddCircle.haarAddCircle)
-
-local instance instUnitAddCircleIsProbEmbeddingAlgebra : IsProbabilityMeasure (volume : Measure UnitAddCircle) :=
-  inferInstanceAs (IsProbabilityMeasure AddCircle.haarAddCircle)
 
 variable {d : ℕ} {s r : ℝ}
 
@@ -165,37 +157,9 @@ def toContinuousMapCLM (hs : (d : ℝ) < 2 * s) :
         fun k => by rw [norm_smul, UnitAddTorus.mFourier_norm, mul_one]
       have hnorm_sum : Summable (fun k : Fin d → ℤ => ‖f.coeff k • UnitAddTorus.mFourier k‖) :=
         (summable_norm_coeff hs f).congr fun k => (hterm_norm k).symm
-      have hbound : ‖∑' k : Fin d → ℤ, f.coeff k • UnitAddTorus.mFourier k‖ ≤
-          ∑' k : Fin d → ℤ, ‖f.coeff k • UnitAddTorus.mFourier k‖ := by
-        refine (ContinuousMap.norm_le _ (tsum_nonneg fun _ => norm_nonneg _)).mpr fun x => ?_
-        have hsum_x : HasSum (fun k : Fin d → ℤ => f.coeff k * UnitAddTorus.mFourier k x)
-            ((∑' k : Fin d → ℤ, f.coeff k • UnitAddTorus.mFourier k) x) := by
-          simpa only [ContinuousMap.evalCLM_apply, ContinuousMap.smul_apply, smul_eq_mul] using
-            (ContinuousMap.evalCLM ℂ x).hasSum (summable_mFourier_smul hs f).hasSum
-        rw [← hsum_x.tsum_eq]
-        calc ‖∑' k : Fin d → ℤ, f.coeff k * UnitAddTorus.mFourier k x‖
-            ≤ ∑' k : Fin d → ℤ, ‖f.coeff k * UnitAddTorus.mFourier k x‖ :=
-              norm_tsum_le_tsum_norm (by
-                refine Summable.of_nonneg_of_le (fun _ => norm_nonneg _) (fun k => ?_)
-                  (summable_norm_coeff hs f)
-                rw [norm_mul]
-                exact mul_le_of_le_one_right (norm_nonneg _)
-                  (((UnitAddTorus.mFourier k).norm_coe_le_norm x).trans_eq UnitAddTorus.mFourier_norm))
-          _ ≤ ∑' k : Fin d → ℤ, ‖f.coeff k‖ :=
-              Summable.tsum_le_tsum (fun k => by
-                rw [norm_mul]
-                exact mul_le_of_le_one_right (norm_nonneg _)
-                  (((UnitAddTorus.mFourier k).norm_coe_le_norm x).trans_eq UnitAddTorus.mFourier_norm))
-                (Summable.of_nonneg_of_le (fun _ => norm_nonneg _) (fun k => by
-                  rw [norm_mul]
-                  exact mul_le_of_le_one_right (norm_nonneg _)
-                    (((UnitAddTorus.mFourier k).norm_coe_le_norm x).trans_eq UnitAddTorus.mFourier_norm))
-                  (summable_norm_coeff hs f))
-                (summable_norm_coeff hs f)
-          _ = ∑' k : Fin d → ℤ, ‖f.coeff k • UnitAddTorus.mFourier k‖ :=
-              tsum_congr fun k => (hterm_norm k).symm
       calc ‖∑' k : Fin d → ℤ, f.coeff k • UnitAddTorus.mFourier k‖
-          ≤ ∑' k : Fin d → ℤ, ‖f.coeff k • UnitAddTorus.mFourier k‖ := hbound
+          ≤ ∑' k : Fin d → ℤ, ‖f.coeff k • UnitAddTorus.mFourier k‖ :=
+            norm_tsum_le_tsum_norm hnorm_sum
         _ = ∑' k : Fin d → ℤ, ‖f.coeff k‖ := tsum_congr hterm_norm
         _ ≤ sobolevEmbedConst d s * ‖f‖ := tsum_norm_coeff_le hs f)
 
@@ -450,67 +414,50 @@ theorem hasDerivAt_liftReal (hs : (d : ℝ) < 2 * s) (hs1 : (d : ℝ) + 2 < 2 * 
     HasDerivAt (fun t : ℝ => liftReal hs f (x + t • EuclideanSpace.single i 1))
       (liftReal (by linarith : (d : ℝ) < 2 * (s - 1))
         (partialDerivCLM i (s - 1) (by rwa [sub_add_cancel])) x) 0 := by
-  have heq : ∀ y : Space d, liftReal hs f y =
-      ∑' m : Fin d → ℤ, f.coeff m • UnitAddTorus.mFourier m (torusProj y) := fun y =>
-    (hasSum_toContinuousMapCLM_apply hs f (torusProj y)).tsum_eq.symm
-  have hfd_term : ∀ (m : Fin d → ℤ) (y : Space d),
-      HasFDerivAt (fun z : Space d => f.coeff m • UnitAddTorus.mFourier m (torusProj z))
-        (f.coeff m • ((Complex.exp (freqLinear m y) • ContinuousLinearMap.id ℝ ℂ).comp
-          (freqLinear m))) y := by
-    intro m y
-    simp_rw [mFourier_torusProj_eq_exp m]
-    have hd := (Complex.hasDerivAt_exp (freqLinear m y)).hasFDerivAt.restrictScalars ℝ
-    refine ((hd.comp y (freqLinear m).hasFDerivAt).congr_fderiv ?_).const_smul (f.coeff m)
-    apply ContinuousLinearMap.ext; intro w
-    simp [smul_eq_mul, mul_comm]
-  have hsum_u : Summable (fun m : Fin d → ℤ => sobolevWeight 1 m * ‖f.coeff m‖) := by
-    exact (summable_weight_mul_norm_coeff (by linarith : (d : ℝ) < 2 * (s - 1)) f).congr
+  have heq : liftReal hs f = fun y : Space d =>
+      ∑' m : Fin d → ℤ,
+        TruthMines.Core.Geometry.Hodge.ExponentialSeries.term (freqLinear m) (f.coeff m) y := by
+    funext y
+    unfold liftReal
+    rw [← (hasSum_toContinuousMapCLM_apply hs f (torusProj y)).tsum_eq]
+    refine tsum_congr fun m => ?_
+    simp only [TruthMines.Core.Geometry.Hodge.ExponentialSeries.term, mFourier_torusProj_eq_exp,
+      smul_eq_mul, mul_comm]
+  have hre : ∀ (m : Fin d → ℤ) (y : Space d), (freqLinear m y).re = 0 := fun m y => by
+    simp [freqLinear_apply]
+  have hsum_u : Summable (fun m : Fin d → ℤ => sobolevWeight 1 m * ‖f.coeff m‖) :=
+    (summable_weight_mul_norm_coeff (by linarith : (d : ℝ) < 2 * (s - 1)) f).congr
       fun m => by congr 2; ring
-  have hbound : ∀ (m : Fin d → ℤ) (y : Space d),
-      ‖f.coeff m • ((Complex.exp (freqLinear m y) • ContinuousLinearMap.id ℝ ℂ).comp
-        (freqLinear m))‖ ≤ sobolevWeight 1 m * ‖f.coeff m‖ := by
-    intro m y
-    refine ContinuousLinearMap.opNorm_le_bound _
-      (mul_nonneg (sobolevWeight_nonneg 1 m) (norm_nonneg _)) fun w => ?_
-    simp only [smul_apply, ContinuousLinearMap.comp_apply,
-      ContinuousLinearMap.id_apply, smul_eq_mul, norm_mul]
-    have hexp : ‖Complex.exp (freqLinear m y)‖ = 1 := by
-      rw [Complex.norm_exp, freqLinear_apply, mul_comm, Complex.I_mul_re, Complex.ofReal_im,
-        neg_zero, Real.exp_zero]
-    rw [hexp, one_mul]
-    calc ‖f.coeff m‖ * ‖freqLinear m w‖
-        ≤ ‖f.coeff m‖ * (‖freqLinear m‖ * ‖w‖) := by gcongr; exact (freqLinear m).le_opNorm w
-      _ ≤ ‖f.coeff m‖ * (‖torusFreq m‖ * ‖w‖) := by gcongr; exact norm_freqLinear_le m
-      _ ≤ ‖f.coeff m‖ * (sobolevWeight 1 m * ‖w‖) := by gcongr; exact norm_torusFreq_le_sobolevWeight_one m
-      _ = sobolevWeight 1 m * ‖f.coeff m‖ * ‖w‖ := by ring
-  have hfd := hasFDerivAt_tsum hsum_u hfd_term hbound
-    (by
-      have := (hasSum_toContinuousMapCLM_apply hs f (torusProj 0)).summable
-      simpa only [smul_eq_mul] using this) x
+  have h1 : Summable (fun m : Fin d → ℤ => ‖freqLinear m‖ * ‖f.coeff m‖) :=
+    Summable.of_nonneg_of_le (fun _ => by positivity)
+      (fun m => mul_le_mul_of_nonneg_right
+        ((norm_freqLinear_le m).trans (norm_torusFreq_le_sobolevWeight_one m)) (norm_nonneg _))
+      hsum_u
+  have hdiff : DifferentiableAt ℝ (liftReal hs f) x :=
+    ((contDiff_liftReal hs (k := 1) (by push_cast; linarith) f).differentiable (by norm_num)).differentiableAt
   have hpath : HasDerivAt (fun t : ℝ => x + t • EuclideanSpace.single i (1 : ℝ))
       (EuclideanSpace.single i (1 : ℝ)) 0 := by
     simpa using (hasDerivAt_id (0 : ℝ)).smul_const (EuclideanSpace.single i (1 : ℝ)) |>.const_add x
-  have hcomp := HasFDerivAt.comp_hasDerivAt (0 : ℝ) (by simpa using hfd) hpath
-  have hsum_d : Summable (fun m : Fin d → ℤ =>
-      f.coeff m • ((Complex.exp (freqLinear m x) • ContinuousLinearMap.id ℝ ℂ).comp
-        (freqLinear m))) :=
-    Summable.of_norm (Summable.of_nonneg_of_le (fun _ => norm_nonneg _)
-      (fun m => hbound m x) hsum_u)
-  have hval :
-      (∑' m : Fin d → ℤ,
-        f.coeff m • ((Complex.exp (freqLinear m x) • ContinuousLinearMap.id ℝ ℂ).comp
-          (freqLinear m))) (EuclideanSpace.single i 1) =
+  have hfderiv : HasFDerivAt (liftReal hs f) (fderiv ℝ (liftReal hs f) x)
+      (x + (0 : ℝ) • EuclideanSpace.single i (1 : ℝ)) := by
+    simpa using hdiff.hasFDerivAt
+  have hcomp := HasFDerivAt.comp_hasDerivAt (0 : ℝ) hfderiv hpath
+  have hval : fderiv ℝ (liftReal hs f) x (EuclideanSpace.single i 1) =
       liftReal (by linarith : (d : ℝ) < 2 * (s - 1))
         (partialDerivCLM i (s - 1) (by rwa [sub_add_cancel])) x := by
-    change (ContinuousLinearMap.apply ℝ ℂ (EuclideanSpace.single i 1))
-        (∑' m : Fin d → ℤ, f.coeff m • ((Complex.exp (freqLinear m x) • ContinuousLinearMap.id ℝ ℂ).comp
-          (freqLinear m))) = _
-    rw [← ((ContinuousLinearMap.apply ℝ ℂ (EuclideanSpace.single i 1)).hasSum hsum_d.hasSum).tsum_eq]
+    rw [heq]
+    have hmap := TruthMines.Core.Geometry.Hodge.ExponentialSeries.map_fderiv_series
+      freqLinear f.coeff hre (summable_norm_coeff hs f) h1
+      (ContinuousLinearMap.apply ℝ ℂ (EuclideanSpace.single i (1 : ℝ))) x
+    simp only [ContinuousLinearMap.apply_apply] at hmap
+    rw [hmap]
     unfold liftReal
     rw [← (hasSum_toContinuousMapCLM_apply (by linarith : (d : ℝ) < 2 * (s - 1)) _ (torusProj x)).tsum_eq]
     refine tsum_congr fun m => ?_
-    simp only [ContinuousLinearMap.apply_apply, smul_apply, ContinuousLinearMap.comp_apply,
-      ContinuousLinearMap.id_apply, smul_eq_mul, freqLinear_apply,
+    simp only [TruthMines.Core.Geometry.Hodge.ExponentialSeries.term,
+      TruthMines.Core.Geometry.Hodge.ExponentialSeries.derivativeCoefficient,
+      smul_apply, ContinuousLinearMap.smulRight_apply, smul_eq_mul,
+      freqLinear_apply,
       EuclideanSpace.inner_single_right, conj_trivial, one_mul, coeff_partialDerivCLM,
       mFourier_torusProj_eq_exp]
     have hcoeff_eq : ∀ {a b : ℝ} (h : a = b) (u : PeriodicSobolev d b),
@@ -520,8 +467,8 @@ theorem hasDerivAt_liftReal (hs : (d : ℝ) < 2 * s) (hs1 : (d : ℝ) + 2 < 2 * 
       hcoeff_eq (sub_add_cancel s 1) f
     rw [hcf]
     ring
-  rw [← hval]
-  exact hcomp.congr_of_eventuallyEq (Eventually.of_forall fun t => heq (x + t • EuclideanSpace.single i 1))
+  rw [hval] at hcomp
+  exact hcomp
 
 /-! ## Discrete Young Convolution Inequality, Wiener-Tame Bound, and Banach Algebra -/
 
@@ -778,21 +725,21 @@ theorem conv_mem_and_tame (hs : (d : ℝ) < 2 * s) (f g : PeriodicSobolev d s) :
     hmem_sq hAB_sum).trans hAB_tsum_le
 
 /-- Pointwise multiplication on `H^s(𝕋^d)` (`(d : ℝ) < 2 * s`), defined via Fourier convolution. -/
-def mul (hs : (d : ℝ) < 2 * s) (f g : PeriodicSobolev d s) : PeriodicSobolev d s :=
+protected def mul (hs : (d : ℝ) < 2 * s) (f g : PeriodicSobolev d s) : PeriodicSobolev d s :=
   PeriodicSobolev.ofCoeff s (fun k => ∑' m, f.coeff m * g.coeff (k - m)) (conv_mem_and_tame hs f g).2.1
 
 @[simp]
 theorem coeff_mul (hs : (d : ℝ) < 2 * s) (f g : PeriodicSobolev d s) (k : Fin d → ℤ) :
-    (mul hs f g).coeff k = ∑' m : Fin d → ℤ, f.coeff m * g.coeff (k - m) :=
+    (FluidKinetic.mul hs f g).coeff k = ∑' m : Fin d → ℤ, f.coeff m * g.coeff (k - m) :=
   PeriodicSobolev.coeff_ofCoeff _ _ _ k
 
 /-- **Wiener-Algebra Tame Product Estimate** for `(d : ℝ) < 2 * s`:
 `‖f · g‖_{H^s} ≤ C_s (‖f̂‖_{ℓ¹} ‖g‖_{H^s} + ‖ĝ‖_{ℓ¹} ‖f‖_{H^s})`. -/
 theorem norm_mul_le_wiener_tame (hs : (d : ℝ) < 2 * s) (f g : PeriodicSobolev d s) :
-    ‖mul hs f g‖ ≤
+    ‖FluidKinetic.mul hs f g‖ ≤
       sobolevSubaddConst s * ((∑' k, ‖f.coeff k‖) * ‖g‖ + (∑' k, ‖g.coeff k‖) * ‖f‖) := by
   have hsq := (conv_mem_and_tame hs f g).2.2
-  have hnorm_eq : ‖mul hs f g‖ ^ 2 =
+  have hnorm_eq : ‖FluidKinetic.mul hs f g‖ ^ 2 =
       ∑' k, (1 + ‖torusFreq k‖ ^ 2) ^ s * ‖∑' m, f.coeff m * g.coeff (k - m)‖ ^ 2 := by
     rw [PeriodicSobolev.norm_sq_eq_tsum]; exact tsum_congr fun k => by rw [coeff_mul]
   rw [← hnorm_eq] at hsq
@@ -801,15 +748,15 @@ theorem norm_mul_le_wiener_tame (hs : (d : ℝ) < 2 * s) (f g : PeriodicSobolev 
     mul_nonneg (sobolevSubaddConst_pos s).le
       (add_nonneg (mul_nonneg (tsum_nonneg fun _ => norm_nonneg _) (norm_nonneg g))
         (mul_nonneg (tsum_nonneg fun _ => norm_nonneg _) (norm_nonneg f)))
-  nlinarith [norm_nonneg (mul hs f g)]
+  nlinarith [norm_nonneg (FluidKinetic.mul hs f g)]
 
 /-- **Sobolev Banach-Algebra Estimate** for `(d : ℝ) < 2 * s`:
 `‖f · g‖_{H^s} ≤ sobolevAlgebraConst d s * ‖f‖_{H^s} * ‖g‖_{H^s}`. -/
-theorem norm_mul_le (hs : (d : ℝ) < 2 * s) (f g : PeriodicSobolev d s) :
-    ‖mul hs f g‖ ≤ sobolevAlgebraConst d s * ‖f‖ * ‖g‖ := by
+protected theorem norm_mul_le (hs : (d : ℝ) < 2 * s) (f g : PeriodicSobolev d s) :
+    ‖FluidKinetic.mul hs f g‖ ≤ sobolevAlgebraConst d s * ‖f‖ * ‖g‖ := by
   have hf := tsum_norm_coeff_le hs f
   have hg := tsum_norm_coeff_le hs g
-  calc ‖mul hs f g‖
+  calc ‖FluidKinetic.mul hs f g‖
       ≤ sobolevSubaddConst s * ((∑' k, ‖f.coeff k‖) * ‖g‖ + (∑' k, ‖g.coeff k‖) * ‖f‖) :=
         norm_mul_le_wiener_tame hs f g
     _ ≤ sobolevSubaddConst s *
@@ -821,7 +768,7 @@ theorem norm_mul_le (hs : (d : ℝ) < 2 * s) (f g : PeriodicSobolev d s) :
 
 /-- **Exact compatibility with pointwise multiplication in `C(UnitAddTorus (Fin d), ℂ)`**. -/
 theorem toContinuousMapCLM_mul (hs : (d : ℝ) < 2 * s) (f g : PeriodicSobolev d s) :
-    toContinuousMapCLM hs (mul hs f g) = toContinuousMapCLM hs f * toContinuousMapCLM hs g := by
+    toContinuousMapCLM hs (FluidKinetic.mul hs f g) = toContinuousMapCLM hs f * toContinuousMapCLM hs g := by
   ext x
   have hprod_sum : Summable (fun p : (Fin d → ℤ) × (Fin d → ℤ) =>
       (f.coeff p.1 * UnitAddTorus.mFourier p.1 x) *
@@ -839,10 +786,10 @@ theorem toContinuousMapCLM_mul (hs : (d : ℝ) < 2 * s) (f g : PeriodicSobolev d
       left_inv := fun ⟨a, b⟩ => by simp
       right_inv := fun ⟨k, m⟩ => by simp }
   have hprod_re := e.symm.summable_iff.mpr hprod_sum
-  calc toContinuousMapCLM hs (mul hs f g) x
+  calc toContinuousMapCLM hs (FluidKinetic.mul hs f g) x
       = ∑' k : Fin d → ℤ, (∑' m : Fin d → ℤ, f.coeff m * g.coeff (k - m)) *
           UnitAddTorus.mFourier k x :=
-        (hasSum_toContinuousMapCLM_apply hs (mul hs f g) x).tsum_eq.symm.trans
+        (hasSum_toContinuousMapCLM_apply hs (FluidKinetic.mul hs f g) x).tsum_eq.symm.trans
           (tsum_congr fun k => by rw [coeff_mul])
     _ = ∑' k : Fin d → ℤ, ∑' m : Fin d → ℤ,
           (f.coeff m * UnitAddTorus.mFourier m x) *
@@ -881,7 +828,7 @@ def mulCLM (hs : (d : ℝ) < 2 * s) :
     PeriodicSobolev d s →L[ℂ] PeriodicSobolev d s →L[ℂ] PeriodicSobolev d s :=
   LinearMap.mkContinuous₂
     { toFun := fun f =>
-        { toFun := fun g => mul hs f g
+        { toFun := fun g => FluidKinetic.mul hs f g
           map_add' := fun g₁ g₂ => by
             apply toContinuousMapCLM_injective hs
             simp [toContinuousMapCLM_mul, map_add, mul_add]
@@ -897,31 +844,31 @@ def mulCLM (hs : (d : ℝ) < 2 * s) :
         apply toContinuousMapCLM_injective hs
         simp [toContinuousMapCLM_mul, map_smul, smul_mul_assoc] }
     (sobolevAlgebraConst d s)
-    (fun f g => norm_mul_le hs f g)
+    (fun f g => FluidKinetic.norm_mul_le hs f g)
 
 @[simp]
 theorem mulCLM_apply (hs : (d : ℝ) < 2 * s) (f g : PeriodicSobolev d s) :
-    mulCLM hs f g = mul hs f g := rfl
+    mulCLM hs f g = FluidKinetic.mul hs f g := rfl
 
-theorem mul_comm (hs : (d : ℝ) < 2 * s) (f g : PeriodicSobolev d s) :
-    mul hs f g = mul hs g f := by
+protected theorem mul_comm (hs : (d : ℝ) < 2 * s) (f g : PeriodicSobolev d s) :
+    FluidKinetic.mul hs f g = FluidKinetic.mul hs g f := by
   apply toContinuousMapCLM_injective hs
-  rw [toContinuousMapCLM_mul, toContinuousMapCLM_mul, _root_.mul_comm]
+  rw [toContinuousMapCLM_mul, toContinuousMapCLM_mul, mul_comm]
 
-theorem mul_assoc (hs : (d : ℝ) < 2 * s) (f g h : PeriodicSobolev d s) :
-    mul hs (mul hs f g) h = mul hs f (mul hs g h) := by
+protected theorem mul_assoc (hs : (d : ℝ) < 2 * s) (f g h : PeriodicSobolev d s) :
+    FluidKinetic.mul hs (FluidKinetic.mul hs f g) h = FluidKinetic.mul hs f (FluidKinetic.mul hs g h) := by
   apply toContinuousMapCLM_injective hs
-  simp only [toContinuousMapCLM_mul, _root_.mul_assoc]
+  simp only [toContinuousMapCLM_mul, mul_assoc]
 
-theorem one_mul (hs : (d : ℝ) < 2 * s) (f : PeriodicSobolev d s) :
-    mul hs (PeriodicSobolev.mode s 0) f = f := by
+protected theorem one_mul (hs : (d : ℝ) < 2 * s) (f : PeriodicSobolev d s) :
+    FluidKinetic.mul hs (PeriodicSobolev.mode s 0) f = f := by
   apply toContinuousMapCLM_injective hs
   simp only [toContinuousMapCLM_mul, toContinuousMapCLM_mode, UnitAddTorus.mFourier_zero,
-    _root_.one_mul]
+    one_mul]
 
-theorem mul_one (hs : (d : ℝ) < 2 * s) (f : PeriodicSobolev d s) :
-    mul hs f (PeriodicSobolev.mode s 0) = f := by
-  rw [mul_comm, one_mul]
+protected theorem mul_one (hs : (d : ℝ) < 2 * s) (f : PeriodicSobolev d s) :
+    FluidKinetic.mul hs f (PeriodicSobolev.mode s 0) = f := by
+  rw [FluidKinetic.mul_comm, FluidKinetic.one_mul]
 
 end
 

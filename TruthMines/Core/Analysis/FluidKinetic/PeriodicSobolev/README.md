@@ -2,11 +2,14 @@
 
 Shared Foundation infrastructure (namespace `TruthMines.Core.Analysis.FluidKinetic`) for Track 10
 (`fluid-kinetic-pde`, item 1) of [FOUNDATIONS.md](../../../FOUNDATIONS.md), built directly on
-`TruthMines.Core.TorusSpectralDual` (`UnitAddTorus (Fin d)`, `freqVec`, `mFourierCoeff`,
-`torusProj`), `TruthMines.Core.Geometry.Hodge.ComplexTori.FourierAnalysis`
+Mathlib's `AddCircleMulti` (`UnitAddTorus`, `mFourierCoeff`), `Lp`, `lp`, `CompactOperator`, and
+`SmoothSeries`, together with `TruthMines.Core.EuclideanPeriodization` (`Space`, `torusProj`, and
+scoped `UnitAddCircle` Haar/probability measure instances), `TruthMines.Core.TorusSpectralDual`
+(`freqVec`), `TruthMines.Core.Geometry.Hodge.ComplexTori.FourierAnalysis`
 (`TorusFourierCharacters.coefficient_derivative_of_translate`,
-`TorusFourierCoefficients.fourierCoeff_series`), and Mathlib's `AddCircleMulti`, `Lp`, `lp`,
-`CompactOperator`, and `SmoothSeries`.
+`TorusFourierCoefficients.fourierCoeff_series`), and
+`TruthMines.Core.Geometry.Hodge.ComplexTori.FourierSynthesis`
+(`ExponentialSeries.map_fderiv_series`).
 
 ## Modules
 
@@ -35,14 +38,15 @@ Shared Foundation infrastructure (namespace `TruthMines.Core.Analysis.FluidKinet
 | Rellich–Kondrachov compact embedding `H^s(𝕋^d) ↪ H^t(𝕋^d)` (`t < s`) | [2] Ch. 4; [4] Ch. 1 | `isCompactOperator_inclusionCLM`, `isCompact_closure_image_bounded_inclusion`, `totallyBounded_image_bounded_inclusion`, `exists_convergent_subseq_of_bounded`, `isCompactOperator_toL2CLM` |
 | Spectral derivatives, Bessel isometry `(1 - Δ)`, sharp Poincaré inequality, mean-zero `(-Δ)⁻¹` isomorphism, derivative symbol identity | [1] Ch. 3; [2] Ch. 4; [4] Ch. 1 | `partialDerivCLM`, `negLaplacianCLM`, `besselPotentialEquiv`, `poincare_sq_le`, `poincare_sq_attained`, `negLaplacianMeanZeroEquiv`, `mFourierCoeff_partialDeriv_of_hasDerivAt` |
 | Sobolev embedding `H^s(𝕋^d) ↪ C^k(𝕋^d)` (`s > d/2 + k`) | [2] Ch. 4 | `toContinuousMapCLM`, `norm_toContinuousMapCLM_le`, `mFourierCoeff_toContinuousMapCLM`, `toLp_toContinuousMapCLM`, `contDiff_liftReal`, `norm_iteratedFDeriv_liftReal_le`, `hasDerivAt_liftReal` |
-| Sobolev Banach algebra (`s > d/2`) and Wiener-algebra (`ℓ¹` Fourier) tame product bound | [3] Ch. 13, §§1–3 | `mulCLM`, `toContinuousMapCLM_mul`, `norm_mul_le`, `norm_mul_le_wiener_tame` |
+| Sobolev Banach algebra (`s > d/2`) and Wiener-algebra (`ℓ¹` Fourier) tame product bound | [3] Ch. 13, §§1–3 | `mulCLM`, `toContinuousMapCLM_mul`, `FluidKinetic.norm_mul_le`, `norm_mul_le_wiener_tame` |
 | Leray–Helmholtz orthogonal projection `ℙ` and decomposition `u = ℙ u + ∇ p` | [4] Ch. 2; [5] Ch. 1, §1.8 | `lerayProjCLM`, `lerayProjCLM_idem`, `inner_lerayProjCLM_left`, `opNorm_lerayProjCLM_le`, `divCLM_lerayProjCLM`, `lerayProjCLM_eq_self_iff_divCLM_eq_zero`, `helmholtz_decomposition`, `helmholtz_orthogonality`, `norm_sq_helmholtz_decomposition`, `helmholtz_decomposition_unique`, `lerayProjCLM_partialDeriv`, `lerayProjCLM_negLaplacian`, `isRealValued_lerayProjCLM`, `mFourierCoeff_lerayProjL2CLM`, `helmholtz_orthogonality_L2` |
 
 Note: `norm_mul_le_wiener_tame` bounds `‖f g‖_{H^s}` using the Wiener `ℓ¹` Fourier norm `∑' k, ‖f.coeff k‖` (rather than the `L^∞` norm of classical Moser estimates).
 
 ## Relation to Existing Modules
 
-- Reuses `TruthMines.Core.TorusSpectralDual.freqVec` and `TruthMines.Core.EuclideanPeriodization` (`Space`, `torusProj`).
+- Reuses `TruthMines.Core.TorusSpectralDual.freqVec` and `TruthMines.Core.EuclideanPeriodization` (`Space`, `torusProj`, and its scoped `UnitAddCircle` Haar/probability measure instances across `Space`, `Differential`, `EmbeddingAlgebra`, and `LerayHelmholtz`).
 - Reuses `TruthMines.Core.Geometry.Hodge.ComplexTori.FourierAnalysis`: `TorusFourierCharacters.coefficient_derivative_of_translate` (exported as `public` for `mFourierCoeff_partialDeriv_of_hasDerivAt`) and `TorusFourierCoefficients.fourierCoeff_series` (for `mFourierCoeff_toContinuousMapCLM`).
+- Reuses `TruthMines.Core.Geometry.Hodge.ComplexTori.FourierSynthesis`: `ExponentialSeries.map_fderiv_series` (for `hasDerivAt_liftReal`).
 - Does not overlap with `TruthMines/Core/Analysis/HyperbolicPDE/` (Euclidean `ℝ^d` / `SchwartzMap` Sobolev theory).
 - Distinct from `NavierStokes3DOrbitAndAPosteriori.fourierLerayProj` and `NavierStokesLeiLinRadius/SolenoidalTensorDuality.lean:109` (`lerayProject`), both of which are specialized to `d = 3` pointwise/finite-mode frequency symbols and annihilate the `k = 0` mode. Here `leraySymbol` and `lerayProjCLM` work in arbitrary dimension `d : ℕ` and order `s : ℝ` and preserve the `k = 0` mean mode so that the Helmholtz decomposition `u = ℙ u + ∇ p` holds unconditionally on all of `H^s(𝕋^d)^d` and `L²(𝕋^d)^d`. A future consolidation PR could factor the nonzero-mode 3D projection symbols onto `leraySymbol`.

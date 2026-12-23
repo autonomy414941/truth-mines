@@ -37,17 +37,8 @@ namespace TruthMines.Core.Analysis.FluidKinetic
 
 noncomputable section
 
-open scoped ComplexConjugate ENNReal InnerProductSpace
+open scoped ComplexConjugate ENNReal InnerProductSpace TruthMines.Core.EuclideanPeriodization
 open MeasureTheory Set
-
-/-- Normalized Haar probability measure on `UnitAddCircle`. -/
-local instance instUnitAddCircleMeasureSpaceDifferential : MeasureSpace UnitAddCircle := ⟨AddCircle.haarAddCircle⟩
-
-local instance instUnitAddCircleAddHaarDifferential : Measure.IsAddHaarMeasure (volume : Measure UnitAddCircle) :=
-  inferInstanceAs (Measure.IsAddHaarMeasure AddCircle.haarAddCircle)
-
-local instance instUnitAddCircleIsProbDifferential : IsProbabilityMeasure (volume : Measure UnitAddCircle) :=
-  inferInstanceAs (IsProbabilityMeasure AddCircle.haarAddCircle)
 
 variable {d : ℕ} {s : ℝ}
 
