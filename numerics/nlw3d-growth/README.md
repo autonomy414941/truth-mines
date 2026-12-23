@@ -100,9 +100,9 @@ Results (2026-12-23):
 
 - Model problem: the ratio `<F^8>(1)/<F^8>(0)` contains 8th powers, so e^-29 means that the amplitude at the centre is 3% of that on the cone. Smallest values found: e^-29 (κ = -0.1), e^-19 (-0.05), e^-11 (0.02 to 0.08),
   e^-8.5 (0.09). For κ >= 0.1 no value below 1 was confirmed on the finer grid. These are upper bounds for the true minimum.
-- The branch of exact model profiles from κ = -0.3 folds back at κ = -0.1245 (ω = 5.1).
+- The branch of exact model profiles from κ = -0.3 folds back at κ = -0.1245 (ω = 5.1). The one-phase threshold for high frequency is κ = -0.1455 (Part 3), so at this finite ω the branch goes 0.02 beyond it.
 - Weight `(1 - s x)^{-6}`: at κ = -2 the model profile continues to s = 1. The result, `profile_weight3d_kappa_m2.txt`, is an exact real profile for the 3D weight at κ = -2 (ω = 7.4436, residual 6·10^-7). It does not belong to d = 3,
-  which needs κ = 1/3. `check_profile.py` integrates its cone data with a different method: F vanishes linearly at x = 1. The profile was followed up to κ = -1.592 (ω = 9.07), where κ was still rising.
+  which needs κ = 1/3. `check_profile.py` integrates its cone data with a different method: F vanishes linearly at x = 1. The branch continues to larger κ, see Part 3.
 - Search with the 3D weight (`target_search`), near-profiles per number of random starts: κ = -2: 48 of 115 (3 harmonics), 17 of 142 (4), 26 of 66 (5), 25 of 100 (6); with 4 harmonics κ = -1.5: 10 of 76; -1: 8 of 206; -0.75: 7 of 314;
   -0.5: 1 of 489; -0.3 and 0: 0 of 1054. **κ = 1/3 (d = 3): 0 of 5660**, of which 1430 were usable.
 - Following near-profiles in κ (`target_continuation`, x1 = 0.5): log ratios -17.5 (κ = -0.5), -15.6 (-0.37), -11.7 (-0.35), -7.7 (-0.33), -5.3 (-0.322), then lost at -0.321.
@@ -118,3 +118,52 @@ Limits:
 - Taylor steps in x (an earlier version of the flow) amplify round-off in high harmonics. Use only the version published here.
 - `breakup_spreading` is reliable up to about t = 2000. After that, round-off has grown to a visible size in the clean region (last column of the output). A run with amplitude 1 and seed 11 became unstable, because the time step is
   too large for its initial data.
+
+## Part 3: exact profiles with an accurate solver, and the one-phase threshold
+
+The profile equation of Part 2 with `F = (1-x)^μ H` in real dimension d (`μ = (d-1)/2`, potential `μ(μ-1)(1-x)^{-2} F`), or with the 3D weight and κ as a free parameter. Only κ = 1/3 belongs to d = 3.
+The solver uses multiple shooting in ln x. Free waves `x^{-inω}`, which are not smooth at the light cone, are propagated exactly (ETDRK4). This matters: a collocation grid that does not resolve them for n >= 9 produced
+false profiles with κ up to -0.21. Those were never published here, but they were on the notes card for a few hours.
+
+| File | Purpose |
+|---|---|
+| `flow.cpp`, `exact_profiles.py` | the solver: flow with exact derivative, power series at the light cone and at the centre, Newton's method, regridding |
+| `trace_branch.py` | arclength continuation of a profile in ω and κ (or d) |
+| `homotopy.py`, `refine_steps.py`, `refine_homotopy.py` | from an approximate to an exact profile; the same profile with more steps |
+| `check_jumps.py` | independent check with scipy's DOP853 in the original variables |
+| `averages.py` | τ-averages of a profile, two exact identities, position of the sonic point |
+| `averaged_profiles.py`, `from_averaged.py` | smooth averaged one-phase flows, and starting guesses built from them |
+| `sonic_condition.py` | corrected, see below |
+| `profile_kappa_m2.txt`, `profile_kappa_m0.87.txt`, `profile_d6.txt` | converged profiles |
+| `near_kappa_m0.80.txt` | a near-profile: solves the equations with 120 steps per segment, but does not persist with 135 |
+| `branch_kappa.txt`, `branch_dimension.txt` | the traced branches |
+
+    g++ -O3 -march=native -ffast-math -shared -fPIC flow.cpp -o flow.so
+    python3 check_jumps.py profile_kappa_m0.87.txt                # jumps 8e-9 of the local size
+    python3 refine_steps.py profile_d6.txt out.txt 300 400 600    # d = 5.99997, 5.99999, 6.00000
+    python3 trace_branch.py profile_kappa_m2.txt 60 out 1         # follows the main branch upwards for 60 s
+    python3 averages.py profile_kappa_m0.87.txt
+    python3 averaged_profiles.py
+    python3 from_averaged.py -.6547 30 10 120 start.txt && python3 homotopy.py start.txt 150 out.txt q
+
+Results (2026-12-23):
+
+- Validation: at the published frequency ω = 19.9084444867 the solver gives d = 5.9999991 with 7 harmonics and 600 steps per segment; the certified profile has d = 6. The error falls with the fourth power of the step.
+- Main branch for the 3D weight, from κ = -2 (ω = 7.444099): κ rises in waves, with maxima (120 to 160 steps per segment, the last two refined) (ω,κ) = (14.83,-1.142), (18.55,-1.022), (21.11,-1.015), (22.36,-0.950), (26.32,-0.903), (30.26,-0.870), and turns back at ω = 33.3.
+  The last two maxima are converged: κ = -0.8664, -0.8691, -0.8696, -0.8698 with 160, 240, 300, 400 steps at ω = 30.26.
+- Solutions with larger κ (for example -0.84 at ω = 23.87 and -0.80 at ω = 30) solve the discrete equations but move or disappear when the step is refined. They are near-profiles with a defect of about 10^-7, not confirmed profiles.
+- Dimension branch through (6,7): with up to 19 harmonics it has loops; near ω = 20 d moves between 5.96 and 6.03.
+- One-phase threshold. High-frequency flows with one phase can pass a sonic point only if κ < -0.1455, for every weight that is smooth at x = 0. With a constant number of phases the bound stays below 0. On the exact profile with κ = -0.8698
+  the core becomes sonic at x = 0.0944; the averaged theory predicts 0.0953.
+- The sonic point is a node. Averaged flows exist for every κ below the threshold, but they are only C^N there, with N = 1.9 (κ = -1.5), 2.5 (-0.9), 4.7 (-0.5), 10 (-0.3), 28 (-0.2). Fully smooth ones exist for discrete values:
+  κ = -0.925, -0.655, -0.525, -0.448, -0.397, -0.361, -0.334, ... This explains why near-profiles with tiny defects are so common, and why a small numerical error can pass for a solution.
+- For d = 3 this means: the exact profiles found so far stay below the one-phase threshold, while the equation needs κ = +1/3. A profile in d = 3 needs a flow in which the number of phases changes across the sonic sphere.
+
+Correction to Part 2: an earlier version of `sonic_condition.py` stated its condition for independent κ and weight exponent. It holds only when they are tied as in the wave equation. The values for d = 3 (0.418, 0.354, 0.333) and
+the threshold dimension 3.958 are not affected.
+
+Limits:
+
+- Everything here is numerical, without error bounds. The averaged statements hold in the limit ω → ∞.
+- Only one branch was followed far (up to ω = 33). Other exact branches may reach larger κ.
+- The smallest singular values of the Jacobian are about 10^-6 to 10^-7. Check every new solution with finer steps before trusting it.
