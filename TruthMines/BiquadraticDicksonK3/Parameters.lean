@@ -22,7 +22,7 @@ namespace TruthMines.BiquadraticDicksonK3
 
 variable {K : Type*} [Field K] [CharZero K] [IsAlgClosed K]
 
-private theorem roots (s p : K) : ∃ a b : K, a + b = s ∧ a * b = p := by
+theorem prescribed_sum_product (s p : K) : ∃ a b : K, a + b = s ∧ a * b = p := by
   obtain ⟨x, hx⟩ := IsAlgClosed.exists_pow_nat_eq (s^2 - 4*p) (show 0 < 2 by decide)
   refine ⟨(s+x)/2, (s-x)/2, by ring, ?_⟩
   linear_combination -hx / 4
@@ -31,9 +31,9 @@ private theorem roots (s p : K) : ∃ a b : K, a + b = s ∧ a * b = p := by
 formula is not confined to a curve in parameter space. -/
 theorem Parameters.surjective (b c : K) (hb : b ≠ 0) :
     ∃ p : Parameters K, p.b = b ∧ p.c = c := by
-  obtain ⟨l, l', he, h1⟩ := roots ((2-c)/b) 1
+  obtain ⟨l, l', he, h1⟩ := prescribed_sum_product ((2-c)/b) 1
   have hl : l ≠ 0 := left_ne_zero_of_mul (show l*l' ≠ 0 by rw [h1]; exact one_ne_zero)
-  obtain ⟨t, u, hs, hp⟩ := roots (1 + l^2 - 4*l/b) (l^2)
+  obtain ⟨t, u, hs, hp⟩ := prescribed_sum_product (1 + l^2 - 4*l/b) (l^2)
   have hp' : t * u ≠ 0 := by rw [hp]; exact pow_ne_zero _ hl
   have hden : (1-t) * (1-u) = 4*l/b := by linear_combination hp - hs
   have hden' : (1-t) * (1-u) ≠ 0 := by

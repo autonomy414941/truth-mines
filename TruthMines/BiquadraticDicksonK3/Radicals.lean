@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.BiquadraticDicksonK3.TwoRadicals
 public import Mathlib.Data.Rat.Lemmas
 public import Mathlib.Algebra.Algebra.Rat
 import Mathlib.Data.Rat.Cast.Lemmas
@@ -35,72 +36,18 @@ private theorem between_squares (n m : ℕ) (h : m ^ 2 < n) (g : n < (m + 1) ^ 2
   · exact h.not_ge (Nat.pow_le_pow_left e _)
   · exact g.not_ge (Nat.pow_le_pow_left e _)
 
-private theorem rational_pair {x : K} (hx : x ^ 2 = 2) {a b : ℚ}
-    (h : (a : K) + (b : K) * x = 0) : a = 0 ∧ b = 0 := by
-  by_cases hb : b = 0
-  · simpa [hb] using h
-  have ht : x = ((-a / b : ℚ) : K) := by
-    push_cast
-    apply (eq_div_iff (by exact_mod_cast hb : (b : K) ≠ 0)).mpr
-    linear_combination h
-  apply False.elim
-  apply between_squares 2 1 (by decide) (by decide)
-  rw [isSquare_iff_exists_sq]
-  refine ⟨-a / b, Rat.cast_injective (α := K) ?_⟩
-  rw [Rat.cast_pow, ← ht, hx]
-  norm_num
-
-private theorem independent_radicals {x y : K} (hx : x ^ 2 = 2) (hy : y ^ 2 = 5)
-    (a b : ℚ) : y ≠ a + (b : K) * x := by
-  intro he
-  have h : ((a ^ 2 + 2 * b ^ 2 - 5 : ℚ) : K) + ((2 * a * b : ℚ) : K) * x = 0 := by
-    rw [he] at hy
-    push_cast
-    linear_combination hy - (b : K) ^ 2 * hx
-  obtain ⟨hc, hab⟩ := rational_pair hx h
-  rcases mul_eq_zero.mp hab with ha|hb
-  · have h₀ := (mul_eq_zero.mp ha).resolve_left (by norm_num)
-    rw [h₀] at hc
-    apply between_squares 10 3 (by decide) (by decide)
-    rw [isSquare_iff_exists_sq]
-    refine ⟨2 * b, ?_⟩
-    norm_num
-    linear_combination -2 * hc
-  · rw [hb] at hc
-    apply between_squares 5 2 (by decide) (by decide)
-    rw [isSquare_iff_exists_sq]
-    refine ⟨a, ?_⟩
-    norm_num
-    linear_combination -hc
-
 theorem four_scalars {x y : K} (hx : x ^ 2 = 2) (hy : y ^ 2 = 5) {a b c d : ℚ}
     (h : (a : K) + (b : K) * x + ((c : K) + (d : K) * x) * y = 0) :
     a = 0 ∧ b = 0 ∧ c = 0 ∧ d = 0 := by
-  by_cases he : (c : K) + (d : K) * x = 0
-  · obtain ⟨rfl, rfl⟩ := rational_pair hx he
-    rw [he, zero_mul, add_zero] at h
-    exact ⟨(rational_pair hx h).1, (rational_pair hx h).2, rfl, rfl⟩
-  have hn : (c : K) ^ 2 - 2 * (d : K) ^ 2 ≠ 0 := by
-    have hd : (c : K) - (d : K) * x ≠ 0 := by
-      intro hz
-      have hm : (c : K) + ((-d : ℚ) : K) * x = 0 := by
-        rw [Rat.cast_neg, neg_mul, ← sub_eq_add_neg]
-        exact hz
-      have hs := rational_pair hx hm
-      apply he
-      simp [hs.1, neg_eq_zero.mp hs.2]
-    have eq : (c : K) ^ 2 - 2 * (d : K) ^ 2 =
-        ((c : K) + (d : K) * x) * ((c : K) - (d : K) * x) := by
-      linear_combination (d : K) ^ 2 * hx
-    rw [eq]
-    exact mul_ne_zero he hd
-  exfalso
-  apply independent_radicals hx hy ((2 * b * d - a * c) / (c ^ 2 - 2 * d ^ 2))
-    ((a * d - b * c) / (c ^ 2 - 2 * d ^ 2))
-  push_cast
-  field_simp
-  linear_combination ((c : K) - (d : K) * x) * h +
-    ((b : K) * d + (d : K) ^ 2 * y) * hx
+  have hA := between_squares 2 1 (by decide) (by decide)
+  have hB := between_squares 5 2 (by decide) (by decide)
+  have hAB : ¬IsSquare ((2:ℚ)*5) := by
+    simpa only [show (2:ℚ)*5 = (↑(10 : ℕ):ℚ) by norm_num] using
+      between_squares 10 3 (by decide) (by decide)
+  apply four_over (algebraMap ℚ K) hA hB hAB (x := x) (y := y)
+  · simpa using hx
+  · simpa using hy
+  · exact h
 
 theorem biquadratic_independent {x y : K} (hx : x ^ 2 = 2) (hy : y ^ 2 = 5) :
     LinearIndependent ℚ ![(1 : K), x, y, x * y] := by
