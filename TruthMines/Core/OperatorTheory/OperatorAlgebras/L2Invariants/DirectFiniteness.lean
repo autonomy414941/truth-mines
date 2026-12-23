@@ -40,45 +40,15 @@ variable {Γ : Type*} [Group Γ]
 
 /-! ### Projection trace bounds in `M_n(L(Γ))` and `L(Γ)` -/
 
-omit [Group Γ] in
-private lemma range_isClosed_and_starProjection_eq {n : ℕ}
-    {p : l2Vec Γ n →L[ℂ] l2Vec Γ n} (hp : IsStarProjection p) :
-    IsClosed (p.range : Set (l2Vec Γ n)) ∧
-      ∀ (_ : p.range.HasOrthogonalProjection), p.range.starProjection = p := by
-  have hcl : IsClosed (p.range : Set (l2Vec Γ n)) := by
-    have hset : (p.range : Set (l2Vec Γ n)) = ((1 - p).ker : Set (l2Vec Γ n)) := by
-      ext x
-      constructor
-      · rintro ⟨y, rfl⟩
-        change p y - p (p y) = 0
-        have hid := congrArg (fun R => R y) hp.isIdempotentElem
-        change p (p y) = p y at hid
-        rw [hid, sub_self]
-      · intro hx
-        change x - p x = 0 at hx
-        exact ⟨x, (sub_eq_zero.mp hx).symm⟩
-    rw [hset]
-    exact (1 - p).isClosed_ker
-  refine ⟨hcl, fun _ => ContinuousLinearMap.ext fun x => ?_⟩
-  refine Submodule.eq_starProjection_of_mem_of_inner_eq_zero ⟨x, rfl⟩ ?_
-  rintro _ ⟨y, rfl⟩
-  have hsa : p.adjoint = p := by
-    rw [← ContinuousLinearMap.star_eq_adjoint]
-    exact hp.isSelfAdjoint
-  change ⟪x - p x, p y⟫_ℂ = 0
-  rw [← ContinuousLinearMap.adjoint_inner_left, hsa, map_sub]
-  have hid := congrArg (fun R => R x) hp.isIdempotentElem
-  change p (p x) = p x at hid
-  rw [hid, sub_self, inner_zero_left]
-
 /-- For a projection `p` on `ℓ²(Γ)^n`, `tr_n(p) = dim_{L(Γ)}(im p)`. -/
 theorem matrixTrace_projection_eq_l2Dim_range {n : ℕ}
     {p : l2Vec Γ n →L[ℂ] l2Vec Γ n} (hp : IsStarProjection p) :
     matrixTrace n p = l2Dim p.range := by
-  obtain ⟨hcl, heq⟩ := range_isClosed_and_starProjection_eq hp
-  let _ : CompleteSpace p.range := hcl.isComplete.completeSpace_coe
-  let _ : p.range.HasOrthogonalProjection := Submodule.HasOrthogonalProjection.ofCompleteSpace _
-  rw [l2Dim_eq_matrixTrace_starProjection p.range hcl, heq inferInstance]
+  obtain ⟨hproj, hpeq⟩ := isStarProjection_iff_eq_starProjection_range.mp hp
+  have hcl : IsClosed (p.range : Set (l2Vec Γ n)) := by
+    rw [← Submodule.orthogonal_orthogonal p.range]
+    exact Submodule.isClosed_orthogonal _
+  rw [l2Dim_eq_matrixTrace_starProjection p.range hcl, ← hpeq]
 
 theorem matrixTrace_projection_nonneg {n : ℕ}
     {p : l2Vec Γ n →L[ℂ] l2Vec Γ n} (hp : IsStarProjection p) :
@@ -97,7 +67,6 @@ theorem matrixTrace_projection_le {n : ℕ}
 theorem matrixTrace_projection_eq_zero_iff {n : ℕ}
     {p : l2Vec Γ n →L[ℂ] l2Vec Γ n} (hp : IsStarProjection p) (hpeq : IsGammaEquiv p) :
     matrixTrace n p = 0 ↔ p = 0 := by
-  obtain ⟨hcl, _⟩ := range_isClosed_and_starProjection_eq hp
   have hmod : IsL2Module p.range.topologicalClosure := IsL2Module.closure_range hpeq
   rw [matrixTrace_projection_eq_l2Dim_range hp, l2Dim_eq_zero_iff hmod]
   constructor

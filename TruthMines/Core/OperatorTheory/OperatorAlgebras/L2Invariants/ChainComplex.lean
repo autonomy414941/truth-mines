@@ -5,7 +5,7 @@ public import TruthMines.Core.OperatorTheory.OperatorAlgebras.L2Invariants.Dimen
 /-!
 # Hilbert `L(Γ)`-chain complexes, reduced `L²`-homology, and `L²`-Betti numbers
 
-We define finite-type Hilbert `L(Γ)`-chain complexes `L2ChainComplex Γ` whose degree-`p` term is
+We define free finite-type Hilbert `L(Γ)`-chain complexes `L2ChainComplex Γ` whose degree-`p` term is
 `ℓ²(Γ)^(C.dim p)` with bounded `Γ`-equivariant differentials `C.d p : ℓ²(Γ)^(dim (p+1)) → ℓ²(Γ)^(dim p)`
 satisfying `C.d p ∘L C.d (p + 1) = 0`.
 
@@ -38,9 +38,9 @@ open TruthMines.Core.OperatorTheory.OperatorAlgebras
 
 variable {Γ : Type*} [Group Γ]
 
-/-! ### Finite-type Hilbert `L(Γ)`-chain complexes and reduced `L²`-homology -/
+/-! ### Free finite-type Hilbert `L(Γ)`-chain complexes and reduced `L²`-homology -/
 
-/-- A finite-type Hilbert `L(Γ)`-chain complex supported in nonnegative degrees. -/
+/-- A free finite-type Hilbert `L(Γ)`-chain complex supported in nonnegative degrees. -/
 structure L2ChainComplex (Γ : Type*) [Group Γ] where
   dim : ℕ → ℕ
   d : ∀ p : ℕ, l2Vec Γ (dim (p + 1)) →L[ℂ] l2Vec Γ (dim p)
@@ -192,6 +192,8 @@ structure L2ChainHomotopyEquiv (C D : L2ChainComplex Γ) where
   invFun : L2ChainMap D C
   hC : ∀ p : ℕ, l2Vec Γ (C.dim p) →L[ℂ] l2Vec Γ (C.dim (p + 1))
   hD : ∀ p : ℕ, l2Vec Γ (D.dim p) →L[ℂ] l2Vec Γ (D.dim (p + 1))
+  hC_equiv : ∀ p : ℕ, IsGammaEquiv (hC p)
+  hD_equiv : ∀ p : ℕ, IsGammaEquiv (hD p)
   left_zero : invFun.f 0 ∘L toFun.f 0 - 1 = C.d 0 ∘L hC 0
   left_succ : ∀ p : ℕ,
     invFun.f (p + 1) ∘L toFun.f (p + 1) - 1 = C.d (p + 1) ∘L hC (p + 1) + hC p ∘L C.d p
@@ -328,6 +330,8 @@ theorem l2Betti_eq_of_homotopyEquiv {C D : L2ChainComplex Γ}
       invFun := e.toFun
       hC := e.hD
       hD := e.hC
+      hC_equiv := e.hD_equiv
+      hD_equiv := e.hC_equiv
       left_zero := e.right_zero
       left_succ := e.right_succ
       right_zero := e.left_zero
@@ -582,16 +586,10 @@ theorem l2Betti_zero_cayleyOneComplex {m : ℕ} (S : Fin m → Γ)
           hy (S i)⁻¹, sub_self, inner_zero_right]
       · intro j _ hj; fin_cases j; exact absurd rfl hj
       · simp
-  have horth : d0.range.topologicalClosureᗮ = d0.rangeᗮ := by
-    refine le_antisymm (Submodule.orthogonal_le (Submodule.le_topologicalClosure _)) ?_
-    intro y hy x hx
-    have hcl : IsClosed ((fun z => ⟪z, y⟫_ℂ) ⁻¹' {0}) :=
-      isClosed_singleton.preimage (continuous_id.inner continuous_const)
-    exact closure_minimal (fun z hz => hy z hz) hcl hx
   have hl2 : (cayleyOneComplex S).l2Betti 0 = l2Dim (d0.range.topologicalClosureᗮ) := by
     change l2Dim ((⊤ : Submodule ℂ (l2Vec Γ 1)) ⊓ d0.range.topologicalClosureᗮ) =
       l2Dim (d0.range.topologicalClosureᗮ)
     rw [top_inf_eq]
-  rw [hl2, horth, hred, l2Dim_l2InvariantsVec]
+  rw [hl2, d0.range.orthogonal_closure, hred, l2Dim_l2InvariantsVec]
 
 end TruthMines.Core.OperatorTheory.OperatorAlgebras.L2Invariants

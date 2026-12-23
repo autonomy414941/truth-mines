@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.OperatorTheory.OperatorAlgebras.Bicommutant
 public import TruthMines.Core.OperatorTheory.OperatorAlgebras.GroupTrace
 public import Mathlib.Analysis.InnerProductSpace.Adjoint
 public import Mathlib.Analysis.InnerProductSpace.PiL2
@@ -199,41 +200,30 @@ theorem entryCLM_eq_zero_iff {m n : ℕ} (T : l2Vec Γ n →L[ℂ] l2Vec Γ m) :
   have hij := congrArg (fun R => R (x j) g) (h i j)
   simpa [entryCLM_apply] using hij
 
-/-- The diagonal right translation `g ↦ ⊕_{i=1}^n ρ_g` on `ℓ²(Γ)^n`. -/
+/-- The diagonal right translation `g ↦ ⊕_{i=1}^n ρ_g` on `ℓ²(Γ)^n`, defined via
+`Bicommutant.amplify`. -/
 def diagRight (n : ℕ) (g : Γ) : l2Vec Γ n →L[ℂ] l2Vec Γ n :=
-  ∑ i : Fin n, coordIncl n i ∘L rightTranslation g ∘L coordProj n i
+  amplify (lp (fun _ : Γ => ℂ) 2) (Fin n) (rightTranslation g)
 
 @[simp]
 theorem diagRight_apply (n : ℕ) (g : Γ) (x : l2Vec Γ n) (j : Fin n) :
-    diagRight n g x j = rightTranslation g (x j) := by
-  simp only [diagRight, sum_apply, ContinuousLinearMap.comp_apply,
-    coordProj_apply]
-  rw [WithLp.ofLp_sum, Finset.sum_apply, Finset.sum_eq_single j]
-  · simp
-  · intro i _ hi; simp [hi.symm]
-  · simp
+    diagRight n g x j = rightTranslation g (x j) := rfl
 
 @[simp]
 theorem diagRight_one (n : ℕ) : diagRight (Γ := Γ) n 1 = 1 := by
-  ext x j g
-  simp
+  have h1 : rightTranslation (Γ := Γ) 1 = 1 := by ext f k; simp
+  rw [diagRight, h1, map_one]
 
 theorem diagRight_mul (n : ℕ) (g h : Γ) :
     diagRight (Γ := Γ) n (g * h) = diagRight n g ∘L diagRight n h := by
-  ext x j k
-  simp [mul_assoc]
+  have hm : rightTranslation (Γ := Γ) (g * h) = rightTranslation g * rightTranslation h := by
+    ext f k; simp [mul_assoc]
+  rw [diagRight, hm, map_mul]; rfl
 
 @[simp]
 theorem adjoint_diagRight (n : ℕ) (g : Γ) :
     (diagRight (Γ := Γ) n g).adjoint = diagRight n g⁻¹ := by
-  rw [eq_comm, ContinuousLinearMap.eq_adjoint_iff]
-  intro x y
-  rw [PiLp.inner_apply, PiLp.inner_apply]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  simp only [diagRight_apply]
-  have h := congrArg (fun R => ⟪x j, R (y j)⟫_ℂ) (star_rightTranslation (Γ := Γ) g⁻¹)
-  rw [inv_inv, ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.adjoint_inner_right] at h
-  exact h
+  rw [← ContinuousLinearMap.star_eq_adjoint, diagRight, ← map_star, star_rightTranslation]; rfl
 
 theorem diagRight_inner (n : ℕ) (g : Γ) (x y : l2Vec Γ n) :
     ⟪diagRight n g x, diagRight n g y⟫_ℂ = ⟪x, y⟫_ℂ := by
@@ -406,15 +396,6 @@ private theorem hasOrthogonalProjection_of_isClosed {n : ℕ}
   letI : CompleteSpace V := hV.isComplete.completeSpace_coe
   Submodule.HasOrthogonalProjection.ofCompleteSpace V
 
-omit [Group Γ] in
-private lemma orthogonal_topologicalClosure {n : ℕ} (V : Submodule ℂ (l2Vec Γ n)) :
-    V.topologicalClosureᗮ = Vᗮ := by
-  refine le_antisymm (Submodule.orthogonal_le V.le_topologicalClosure) ?_
-  intro y hy x hx
-  have hcl : IsClosed ((fun z => ⟪z, y⟫_ℂ) ⁻¹' {0}) :=
-    isClosed_singleton.preimage (continuous_id.inner continuous_const)
-  exact closure_minimal (fun z hz => hy z hz) hcl hx
-
 /-- Orthogonal projection onto the topological closure of `V ⊆ ℓ²(Γ)^n`. -/
 def l2Proj {n : ℕ} (V : Submodule ℂ (l2Vec Γ n)) : l2Vec Γ n →L[ℂ] l2Vec Γ n :=
   letI : CompleteSpace V.topologicalClosure :=
@@ -458,13 +439,6 @@ theorem l2Proj_topologicalClosure {n : ℕ} (V : Submodule ℂ (l2Vec Γ n)) :
     V.topologicalClosure.topologicalClosure.starProjection_inner_eq_zero x w
       (by rwa [hcl])).symm
 
-omit [Group Γ] in
-theorem adjoint_starProjection {n : ℕ} (V : Submodule ℂ (l2Vec Γ n))
-    [V.HasOrthogonalProjection] :
-    V.starProjection.adjoint = V.starProjection := by
-  rw [eq_comm, ContinuousLinearMap.eq_adjoint_iff]
-  exact V.inner_starProjection_left_eq_right
-
 theorem starProjection_isGammaEquiv {n : ℕ} {V : Submodule ℂ (l2Vec Γ n)}
     (hV : IsL2Module V) [V.HasOrthogonalProjection] :
     IsGammaEquiv V.starProjection := by
@@ -483,9 +457,6 @@ theorem starProjection_isGammaEquiv {n : ℕ} {V : Submodule ℂ (l2Vec Γ n)}
     exact horth g _ (V.sub_starProjection_mem_orthogonal x)
   exact inner_eq_zero_symm.mp (hsub w hw)
 
-theorem isL2Module_bot {n : ℕ} : IsL2Module (⊥ : Submodule ℂ (l2Vec Γ n)) :=
-  ⟨isClosed_singleton, fun _ _ hx => by simp_all⟩
-
 theorem isL2Module_top {n : ℕ} : IsL2Module (⊤ : Submodule ℂ (l2Vec Γ n)) :=
   ⟨isClosed_univ, fun _ _ _ => trivial⟩
 
@@ -498,18 +469,6 @@ theorem IsL2Module.orthogonal {n : ℕ} {V : Submodule ℂ (l2Vec Γ n)}
 theorem IsL2Module.inf {n : ℕ} {V W : Submodule ℂ (l2Vec Γ n)}
     (hV : IsL2Module V) (hW : IsL2Module W) : IsL2Module (V ⊓ W) :=
   ⟨hV.1.inter hW.1, fun g x hx => ⟨hV.2 g x hx.1, hW.2 g x hx.2⟩⟩
-
-theorem IsL2Module.closure_sup {n : ℕ} {V W : Submodule ℂ (l2Vec Γ n)}
-    (hV : IsL2Module V) (hW : IsL2Module W) : IsL2Module (V ⊔ W).topologicalClosure := by
-  refine ⟨(V ⊔ W).isClosed_topologicalClosure, fun g x hx => ?_⟩
-  have hsub : ((V ⊔ W : Submodule ℂ (l2Vec Γ n)) : Set (l2Vec Γ n)) ⊆
-      (diagRight n g) ⁻¹' (V ⊔ W).topologicalClosure := by
-    intro y hy
-    rcases Submodule.mem_sup.mp hy with ⟨v, hv, w, hw, rfl⟩
-    exact Submodule.le_topologicalClosure _
-      (Submodule.mem_sup.mpr ⟨_, hV.2 g v hv, _, hW.2 g w hw, (map_add _ _ _).symm⟩)
-  exact closure_minimal hsub
-    ((V ⊔ W).isClosed_topologicalClosure.preimage (diagRight n g).continuous) hx
 
 theorem IsL2Module.ker {m n : ℕ} {T : l2Vec Γ n →L[ℂ] l2Vec Γ m}
     (hT : IsGammaEquiv T) : IsL2Module T.ker := by
@@ -529,39 +488,6 @@ theorem IsL2Module.closure_range {m n : ℕ} {T : l2Vec Γ n →L[ℂ] l2Vec Γ 
     exact ⟨diagRight n g y, by simpa using h.symm⟩
   exact closure_minimal hsub
     (T.range.isClosed_topologicalClosure.preimage (diagRight m g).continuous) hx
-
-theorem IsL2Module.closure_map {m n : ℕ} {T : l2Vec Γ n →L[ℂ] l2Vec Γ m}
-    (hT : IsGammaEquiv T) {V : Submodule ℂ (l2Vec Γ n)} (hV : IsL2Module V) :
-    IsL2Module (V.map T.toLinearMap).topologicalClosure := by
-  refine ⟨(V.map T.toLinearMap).isClosed_topologicalClosure, fun g x hx => ?_⟩
-  have hsub : (V.map T.toLinearMap : Set (l2Vec Γ m)) ⊆
-      (diagRight m g) ⁻¹' (V.map T.toLinearMap).topologicalClosure := by
-    rintro _ ⟨y, hy, rfl⟩
-    apply Submodule.le_topologicalClosure
-    have h := congrArg (fun R => R y) (hT g)
-    exact ⟨diagRight n g y, hV.2 g y hy, by simpa using h.symm⟩
-  exact closure_minimal hsub
-    ((V.map T.toLinearMap).isClosed_topologicalClosure.preimage (diagRight m g).continuous) hx
-
-theorem IsL2Module.closure_iSup {n : ℕ} {V : ℕ → Submodule ℂ (l2Vec Γ n)}
-    (hV : ∀ k, IsL2Module (V k)) : IsL2Module (⨆ k, V k).topologicalClosure := by
-  refine ⟨(⨆ k, V k).isClosed_topologicalClosure, fun g x hx => ?_⟩
-  have hle : ⨆ k, V k ≤ (⨆ k, V k).comap (diagRight n g).toLinearMap :=
-    iSup_le fun k z hz => Submodule.mem_iSup_of_mem k ((hV k).2 g z hz)
-  have hsub : ((⨆ k, V k : Submodule ℂ (l2Vec Γ n)) : Set (l2Vec Γ n)) ⊆
-      (diagRight n g) ⁻¹' (⨆ k, V k).topologicalClosure := fun y hy =>
-    Submodule.le_topologicalClosure _ (hle hy)
-  exact closure_minimal hsub
-    ((⨆ k, V k).isClosed_topologicalClosure.preimage (diagRight n g).continuous) hx
-
-theorem IsL2Module.iInf {n : ℕ} {V : ℕ → Submodule ℂ (l2Vec Γ n)}
-    (hV : ∀ k, IsL2Module (V k)) : IsL2Module (⨅ k, V k) := by
-  refine ⟨?_, fun g x hx =>
-    (Submodule.mem_iInf _).mpr fun k => (hV k).2 g x ((Submodule.mem_iInf _).mp hx k)⟩
-  have : ((⨅ k, V k : Submodule ℂ (l2Vec Γ n)) : Set (l2Vec Γ n)) = ⋂ k, (V k : Set _) := by
-    ext x; simp
-  rw [this]
-  exact isClosed_iInter fun k => (hV k).1
 
 /-- The Murray–von Neumann dimension `dim_{L(Γ)}(V)` of a submodule `V ⊆ ℓ²(Γ)^n`, defined as the
 unnormalized matrix trace of the orthogonal projection onto its topological closure. -/
@@ -594,7 +520,7 @@ theorem l2Dim_nonneg {n : ℕ} (V : Submodule ℂ (l2Vec Γ n)) : 0 ≤ l2Dim V 
     l2Dim_eq_matrixTrace_starProjection _ V.isClosed_topologicalClosure]
   have hid : V.topologicalClosure.starProjection.adjoint ∘L V.topologicalClosure.starProjection =
       V.topologicalClosure.starProjection := by
-    rw [adjoint_starProjection]
+    rw [← ContinuousLinearMap.star_eq_adjoint, (isSelfAdjoint_starProjection _).star_eq]
     exact V.topologicalClosure.isIdempotentElem_starProjection
   rw [← hid]
   exact matrixTrace_adjoint_comp_self_nonneg _
@@ -606,7 +532,7 @@ theorem l2Dim_add_orthogonal {n : ℕ} (V : Submodule ℂ (l2Vec Γ n)) :
     hasOrthogonalProjection_of_isClosed V.isClosed_topologicalClosure
   rw [← l2Dim_topologicalClosure,
     l2Dim_eq_matrixTrace_starProjection _ V.isClosed_topologicalClosure,
-    ← orthogonal_topologicalClosure V,
+    ← V.orthogonal_closure,
     l2Dim_eq_matrixTrace_starProjection _ V.topologicalClosure.isClosed_orthogonal,
     Submodule.starProjection_orthogonal', ← matrixTrace_add, add_sub_cancel, matrixTrace_one]
 
@@ -624,7 +550,7 @@ theorem l2Dim_eq_zero_iff {n : ℕ} {V : Submodule ℂ (l2Vec Γ n)}
   rw [← l2Dim_topologicalClosure, l2Dim_eq_matrixTrace_starProjection _ hV.1] at h
   have hid : V.topologicalClosure.starProjection.adjoint ∘L V.topologicalClosure.starProjection =
       V.topologicalClosure.starProjection := by
-    rw [adjoint_starProjection]
+    rw [← ContinuousLinearMap.star_eq_adjoint, (isSelfAdjoint_starProjection _).star_eq]
     exact V.topologicalClosure.isIdempotentElem_starProjection
   rw [← hid] at h
   have hP0 : V.topologicalClosure.starProjection = 0 :=
@@ -760,10 +686,6 @@ private lemma isUnit_adjoint_comp_self_add_smul {m n : ℕ}
     have hsmul : ((ε : ℂ) • (1 : l2Vec Γ n →L[ℂ] l2Vec Γ n)).adjoint = (ε : ℂ) • 1 := by
       rw [← ContinuousLinearMap.star_eq_adjoint, star_smul, star_one, Complex.star_def,
         Complex.conj_ofReal]
-    have hsmulR : (ε • (1 : l2Vec Γ n →L[ℂ] l2Vec Γ n)) = (ε : ℂ) • 1 := by
-      ext x j g
-      change ε • (x j g) = (ε : ℂ) * (x j g)
-      rw [Complex.real_smul]
     rw [show Aε = T.adjoint ∘L T + (ε : ℂ) • 1 from rfl, map_add,
       ContinuousLinearMap.adjoint_comp, ContinuousLinearMap.adjoint_adjoint, hsmul]
   have hsurj : Function.Surjective Aε := by
@@ -1135,65 +1057,8 @@ theorem tendsto_l2Dim_iSup_of_monotone {n : ℕ}
     hasOrthogonalProjection_of_isClosed (⨆ k, V k).isClosed_topologicalClosure
   let _ : ∀ k, (V k).HasOrthogonalProjection := fun k => hasOrthogonalProjection_of_isClosed (hclosed k)
   have hconv : ∀ x : l2Vec Γ n,
-      Tendsto (fun k => (V k).starProjection x) atTop (nhds (U.starProjection x)) := by
-    intro x
-    have hnorm_mono : Monotone (fun k => ‖(V k).starProjection x‖ ^ 2) := by
-      intro a b hab
-      have hle : V a ≤ V b := hmono hab
-      have hcomp : (V a).starProjection ((V b).starProjection x) = (V a).starProjection x := by
-        simpa using congrArg (fun R => R x) (Submodule.starProjection_comp_starProjection_of_le hle)
-      have hpyth := (V a).norm_sq_eq_add_norm_sq_starProjection ((V b).starProjection x)
-      rw [hcomp] at hpyth
-      nlinarith [sq_nonneg ‖(V a)ᗮ.starProjection ((V b).starProjection x)‖]
-    have hnorm_bdd : BddAbove (Set.range fun k => ‖(V k).starProjection x‖ ^ 2) :=
-      ⟨‖x‖ ^ 2, by
-        rintro _ ⟨k, rfl⟩
-        exact pow_le_pow_left₀ (norm_nonneg _) ((V k).norm_starProjection_apply_le x) 2⟩
-    have hcauchy : CauchySeq (fun k => (V k).starProjection x) := by
-      rw [Metric.cauchySeq_iff]
-      intro ε hε
-      have hlim := tendsto_atTop_ciSup hnorm_mono hnorm_bdd
-      obtain ⟨N, hN⟩ := Metric.cauchySeq_iff.mp hlim.cauchySeq (ε ^ 2) (sq_pos_of_pos hε)
-      refine ⟨N, fun a ha b hb => ?_⟩
-      wlog hab : a ≤ b generalizing a b
-      · rw [dist_comm]; exact this b hb a ha (le_of_not_ge hab)
-      have hle : V a ≤ V b := hmono hab
-      have hcomp : (V a).starProjection ((V b).starProjection x) = (V a).starProjection x := by
-        simpa using congrArg (fun R => R x) (Submodule.starProjection_comp_starProjection_of_le hle)
-      have hdiff : (V b).starProjection x - (V a).starProjection x =
-          (V a)ᗮ.starProjection ((V b).starProjection x) := by
-        rw [Submodule.starProjection_orthogonal']; simp [hcomp]
-      have hpyth := (V a).norm_sq_eq_add_norm_sq_starProjection ((V b).starProjection x)
-      rw [hcomp, ← hdiff] at hpyth
-      have hd : ‖(V b).starProjection x‖ ^ 2 - ‖(V a).starProjection x‖ ^ 2 < ε ^ 2 := by
-        have := hN b hb a ha
-        rw [Real.dist_eq] at this
-        linarith [le_abs_self (‖(V b).starProjection x‖ ^ 2 - ‖(V a).starProjection x‖ ^ 2)]
-      rw [dist_eq_norm, norm_sub_rev]
-      nlinarith [norm_nonneg ((V b).starProjection x - (V a).starProjection x)]
-    obtain ⟨y, hy⟩ := cauchySeq_tendsto_of_complete hcauchy
-    have hyU : y ∈ U :=
-      (⨆ k, V k).isClosed_topologicalClosure.mem_of_tendsto hy
-        (Eventually.of_forall fun k =>
-          Submodule.le_topologicalClosure _
-            (Submodule.mem_iSup_of_mem k ((V k).starProjection_apply_mem x)))
-    have hyeq : U.starProjection x = y := by
-      refine Submodule.eq_starProjection_of_mem_of_inner_eq_zero hyU fun w hw => ?_
-      have hle : ⨆ k, V k ≤ (Submodule.span ℂ ({x - y} : Set (l2Vec Γ n)))ᗮ := by
-        refine iSup_le fun k v hv => ?_
-        rw [Submodule.mem_orthogonal_singleton_iff_inner_left]
-        have ht : Tendsto (fun j => ⟪x - (V j).starProjection x, v⟫_ℂ) atTop (nhds ⟪x - y, v⟫_ℂ) :=
-          ((continuous_const.sub continuous_id).inner continuous_const).tendsto y |>.comp hy
-        have hev : (fun j => ⟪x - (V j).starProjection x, v⟫_ℂ) =ᶠ[atTop] fun _ => 0 := by
-          refine eventually_atTop.mpr ⟨k, fun j hj => ?_⟩
-          exact (V j).starProjection_inner_eq_zero x v (hmono hj hv)
-        exact inner_eq_zero_symm.mp (tendsto_nhds_unique ht (tendsto_const_nhds.congr' hev.symm))
-      have hcl : ((⨆ k, V k : Submodule ℂ (l2Vec Γ n)) : Set (l2Vec Γ n)) ⊆
-          (Submodule.span ℂ ({x - y} : Set (l2Vec Γ n)))ᗮ := hle
-      have hw' : w ∈ (Submodule.span ℂ ({x - y} : Set (l2Vec Γ n)))ᗮ :=
-        closure_minimal hcl (Submodule.isClosed_orthogonal _) hw
-      exact inner_eq_zero_symm.mp ((Submodule.mem_orthogonal_singleton_iff_inner_left).mp hw')
-    simpa [hyeq] using hy
+      Tendsto (fun k => (V k).starProjection x) atTop (nhds (U.starProjection x)) :=
+    Submodule.starProjection_tendsto_closure_iSup V hmono
   have htr : Tendsto (fun k => matrixTrace n (V k).starProjection) atTop
       (nhds (matrixTrace n U.starProjection)) := by
     simp only [matrixTrace_eq_sum_inner]
@@ -1317,35 +1182,12 @@ theorem l2Dim_eq_finrank_div_card [Fintype Γ] {n : ℕ}
   let b : OrthonormalBasis (Fin n × Γ) ℂ (l2Vec Γ n) := OrthonormalBasis.mk hON hspan
   have _ : FiniteDimensional ℂ (l2Vec Γ n) := Module.Finite.of_basis b.toBasis
   have htrace : (∑ p : Fin n × Γ, ⟪b p, V.starProjection (b p)⟫_ℂ) =
-      LinearMap.trace ℂ (l2Vec Γ n) V.starProjection.toLinearMap := by
-    rw [LinearMap.trace_eq_matrix_trace ℂ b.toBasis, Matrix.trace]
-    refine Finset.sum_congr rfl fun p _ => ?_
-    simp [Matrix.diag, LinearMap.toMatrix_apply, b.repr_apply_apply]
+      LinearMap.trace ℂ (l2Vec Γ n) V.starProjection.toLinearMap :=
+    (LinearMap.trace_eq_sum_inner V.starProjection.toLinearMap b).symm
   have hPeq : LinearMap.trace ℂ (l2Vec Γ n) V.starProjection.toLinearMap =
-      (Module.finrank ℂ V : ℂ) := by
-    let bV := Module.finBasis ℂ V
-    let bVo := Module.finBasis ℂ Vᗮ
-    let f := V.prodEquivOfIsCompl Vᗮ V.isCompl_orthogonal
-    have h1 : LinearMap.trace ℂ (l2Vec Γ n) V.starProjection.toLinearMap =
-        LinearMap.trace ℂ (V × Vᗮ) (f.symm.conj V.starProjection.toLinearMap) := by
-      simp
-    rw [h1]
-    let g : V × Vᗮ →ₗ[ℂ] V × Vᗮ := LinearMap.prodMap LinearMap.id 0
-    have hgeq : f.symm.conj V.starProjection.toLinearMap = g := by
-      refine LinearMap.ext fun p => f.injective ?_
-      rcases p with ⟨v, w⟩
-      simp only [LinearEquiv.conj_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
-        LinearEquiv.apply_symm_apply]
-      have hw0 : V.starProjection (w : l2Vec Γ n) = 0 := by
-        have : (w : l2Vec Γ n) ∈ V.starProjection.ker := by
-          rw [V.ker_starProjection]; exact w.2
-        exact this
-      change V.starProjection ((v : l2Vec Γ n) + (w : l2Vec Γ n)) = (v : l2Vec Γ n) + 0
-      rw [map_add, V.starProjection_eq_self_iff.mpr v.2, hw0, add_zero]
-    rw [hgeq]
-    let bP := bV.prod bVo
-    rw [LinearMap.trace_eq_matrix_trace ℂ bP, Matrix.trace, Fintype.sum_sum_type]
-    simp [Matrix.diag, LinearMap.toMatrix_apply, bP, g]
+      (Module.finrank ℂ V : ℂ) :=
+    LinearMap.IsProj.trace
+      ⟨V.starProjection_apply_mem, fun x hx => V.starProjection_eq_self_iff.mpr hx⟩
   have hsum_eq : (∑ p : Fin n × Γ, ⟪b p, V.starProjection (b p)⟫_ℂ) =
       (Fintype.card Γ : ℂ) * ∑ i : Fin n, ⟪stdBasis n i, V.starProjection (stdBasis n i)⟫_ℂ := by
     rw [Fintype.sum_prod_type]
