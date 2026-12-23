@@ -4,8 +4,6 @@ module
 public import TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.GLMeasureBridge
 public import TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.StandardLocal
 
-import Mathlib.MeasureTheory.Integral.Prod
-
 import TruthMines.Core.MeasureTheory.HaarAverage
 
 /-! Removal of the hyperspecial average by actual Haar invariance and Fubini. -/

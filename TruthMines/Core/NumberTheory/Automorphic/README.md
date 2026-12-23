@@ -242,7 +242,12 @@ the exponent s + aᵢ − 1 on each positive diagonal. The off-diagonal
 Gaussians integrate to one. Finally, an absolutely integrable compact
 average gives the normalized matrix coefficient identity. The argument
 does not claim the nonspherical or complex-place case, or a global
-functional equation.
+functional equation. To integrate this factor into the adelic API, the next
+step is to transport it through the existing real completion equivalence
+and compare its Haar normalization with the additive measure in
+[Arith/Thesis/LocalHaar.lean](../Arith/Thesis/LocalHaar.lean).
+The Fourier transform can use the Euclidean Frobenius coordinates; the
+exported matrix Schwartz function uses the operator norm.
 
 ## Unramified Hecke automorphic induction and its Galois-orbit fiber
 

@@ -115,19 +115,10 @@ theorem matrixEnergy_upper {n : ℕ} (b : positiveBorel n) :
   unfold matrixEnergy
   apply Finset.sum_congr rfl
   intro j _
-  let e : Fin (j.val + 1) ↪ Fin n :=
-    ⟨columnIndex j, fun _ _ h => Fin.ext (congrArg (fun i : Fin n => i.val) h)⟩
-  have he : Finset.univ.map e = Finset.Iic j := by
-    ext i
-    simp only [Finset.mem_map, Finset.mem_univ, true_and, Finset.mem_Iic]
-    constructor
-    · rintro ⟨k, rfl⟩
-      exact Nat.le_of_lt_succ k.isLt
-    · intro hi
-      exact ⟨asColumnIndex hi, Fin.ext rfl⟩
+  let e := columnIndexEmbedding j
   let f : Fin n → ℝ := fun i => (b.val.val i j) ^ 2
   change (∑ i : Fin n, f i) = ∑ i : Fin (j.val + 1), f (e i)
-  rw [← Finset.sum_map (f := f), he]
+  rw [← Finset.sum_map (f := f), columnIndexEmbedding_map_univ j]
   symm
   refine Finset.sum_subset (Finset.subset_univ _) fun i _ hi => ?_
   have hij : j < i := not_le.mp (fun h => hi (Finset.mem_Iic.mpr h))
@@ -147,7 +138,7 @@ theorem abs_det_upper {n : ℕ} (b : positiveBorel n) :
   rw [Matrix.det_of_isUpperTriangular hb.1, abs_of_pos (Finset.prod_pos fun i _ => hb.2 i)]
   rfl
 
-def realGaussian (x : ℝ) : ℂ := (Real.exp (-Real.pi * x ^ 2) : ℂ)
+def realGaussian (x : ℝ) : ℂ := (gaussian x : ℂ)
 
 def realTateGaussian (z : ℂ) (x : ℝ) : ℂ :=
   (Ioi (0 : ℝ)).indicator (fun r => (r : ℂ) ^ (z - 1) * realGaussian r) x
@@ -195,11 +186,9 @@ theorem columnZeta_integral (m : ℕ) {z : ℂ} (hz : 0 < z.re) :
   rw [integral_fintype_prod_volume_eq_prod, Fin.prod_univ_castSucc]
   simp [columnFactor, realTateGaussian_integral hz, realGaussian_integral]
 
-abbrev Cols (n : ℕ) := (j : Fin n) → Fin (j.val + 1) → ℝ
-
 /-- The true independent real Gaussian upper-entry product with its
 diagonal Mellin weights and positive-diagonal cutoff. -/
-def upperCoordinateZeta {n : ℕ} (z : Fin n → ℂ) (U : Cols n) : ℂ :=
+def upperCoordinateZeta {n : ℕ} (z : Fin n → ℂ) (U : Columns n) : ℂ :=
   ∏ j : Fin n, columnZeta j.val (z j) (U j)
 
 theorem upperCoordinateZeta_integrable {n : ℕ} {z : Fin n → ℂ} (hz : ∀ j, 0 < (z j).re) :
@@ -207,15 +196,15 @@ theorem upperCoordinateZeta_integrable {n : ℕ} {z : Fin n → ℂ} (hz : ∀ j
   Integrable.fintype_prod_dep (fun j : Fin n => columnZeta_integrable j.val (hz j))
 
 theorem upperCoordinateZeta_integral {n : ℕ} {z : Fin n → ℂ} (hz : ∀ j, 0 < (z j).re) :
-    (∫ U : Cols n, upperCoordinateZeta z U) = ∏ j : Fin n, Complex.Gammaℝ (z j) / 2 := by
+    (∫ U : Columns n, upperCoordinateZeta z U) = ∏ j : Fin n, Complex.Gammaℝ (z j) / 2 := by
   unfold upperCoordinateZeta
   rw [integral_fintype_prod_volume_eq_prod]
   exact Finset.prod_congr rfl fun j _ => columnZeta_integral j.val (hz j)
 
 theorem upperCoordinateZeta_integral_normalized {n : ℕ} {z : Fin n → ℂ}
     (hz : ∀ j, 0 < (z j).re) :
-    (∫ U : Cols n, upperCoordinateZeta z U
-      ∂((2 : ℝ≥0∞) ^ n • (volume : Measure (Cols n)))) =
+    (∫ U : Columns n, upperCoordinateZeta z U
+      ∂((2 : ℝ≥0∞) ^ n • (volume : Measure (Columns n)))) =
         ∏ j : Fin n, Complex.Gammaℝ (z j) := by
   rw [integral_smul_measure, upperCoordinateZeta_integral hz, Finset.prod_div_distrib,
     Finset.prod_const, Finset.card_univ, Fintype.card_fin]
@@ -227,12 +216,10 @@ theorem upperCoordinateZeta_integral_normalized {n : ℕ} {z : Fin n → ℂ}
 open InnerProductSpace
 open scoped SchwartzMap Matrix.Norms.Operator
 
-local notation "RMatrix[" n "]" => Matrix (Fin n) (Fin n) ℝ
-
 /-- Identify the real matrix entries linearly with the usual Euclidean
 coordinates used by the existing multidimensional Schwartz Gaussian. -/
 def realMatrixFrobeniusEquiv (n : ℕ) :
-    RMatrix[n] ≃ₗ[ℝ] EuclideanSpace ℝ (Fin n × Fin n) where
+    Mat[n] ≃ₗ[ℝ] EuclideanSpace ℝ (Fin n × Fin n) where
   toFun A := WithLp.toLp 2 (fun p : Fin n × Fin n => A p.1 p.2)
   invFun x := Matrix.of (fun i j => x (i,j))
   left_inv A := by ext i j; rfl
@@ -240,7 +227,7 @@ def realMatrixFrobeniusEquiv (n : ℕ) :
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
-theorem realMatrixFrobenius_norm_sq {n : ℕ} (A : RMatrix[n]) :
+theorem realMatrixFrobenius_norm_sq {n : ℕ} (A : Mat[n]) :
     ‖realMatrixFrobeniusEquiv n A‖ ^ 2 = matrixEnergy A := by
   rw [← real_inner_self_eq_norm_sq, PiLp.inner_apply]
   simp only [Real.inner_apply]
@@ -248,13 +235,16 @@ theorem realMatrixFrobenius_norm_sq {n : ℕ} (A : RMatrix[n]) :
   rw [Fintype.sum_prod_type, matrixEnergy, Finset.sum_comm]
   simp only [pow_two]
 
-def realMatrixSchwartzGaussian (n : ℕ) : 𝓢(RMatrix[n], ℂ) :=
+/-- The matrix Gaussian as a Schwartz function for the operator norm on
+real matrices. For Fourier analysis use the equivalent Euclidean coordinates
+via the continuous version of the Frobenius linear equivalence above. -/
+def realMatrixSchwartzGaussian (n : ℕ) : 𝓢(Mat[n], ℂ) :=
   SchwartzMap.compCLMOfContinuousLinearEquiv (𝕜 := ℂ) (F := ℂ)
     (realMatrixFrobeniusEquiv n).toContinuousLinearEquiv
     (TruthMines.Core.NumberTheory.Transcendence.Wave.schwartz
       (EuclideanSpace ℝ (Fin n × Fin n)) Real.pi_pos)
 
-theorem realMatrixSchwartzGaussian_apply {n : ℕ} (A : RMatrix[n]) :
+theorem realMatrixSchwartzGaussian_apply {n : ℕ} (A : Mat[n]) :
     realMatrixSchwartzGaussian n A = matrixGaussian A := by
   change (Real.exp (-Real.pi * ‖realMatrixFrobeniusEquiv n A‖ ^ 2) : ℂ) = _
   rw [realMatrixFrobenius_norm_sq]

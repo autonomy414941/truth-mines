@@ -94,6 +94,20 @@ def columnIndex {n : ℕ} (j : Fin n) (i : Fin (j.val + 1)) : Fin n :=
 def asColumnIndex {n : ℕ} {i j : Fin n} (h : i ≤ j) : Fin (j.val + 1) :=
   ⟨i.val, Nat.lt_succ_of_le h⟩
 
+/-- The ordinary row indices in the nonzero part of an upper-triangular column. -/
+def columnIndexEmbedding {n : ℕ} (j : Fin n) : Fin (j.val + 1) ↪ Fin n :=
+  ⟨columnIndex j, fun _ _ h => Fin.ext (congrArg (fun i : Fin n => i.val) h)⟩
+
+theorem columnIndexEmbedding_map_univ {n : ℕ} (j : Fin n) :
+    Finset.univ.map (columnIndexEmbedding j) = Finset.Iic j := by
+  ext i
+  simp only [Finset.mem_map, Finset.mem_univ, true_and, Finset.mem_Iic]
+  constructor
+  · rintro ⟨k, rfl⟩
+    exact Nat.le_of_lt_succ k.isLt
+  · intro hi
+    exact ⟨asColumnIndex hi, Fin.ext rfl⟩
+
 /-- Insert zeros below the diagonal in the ordinary column coordinates. -/
 def columnMatrix {n : ℕ} (U : Columns n) : Matrix (Fin n) (Fin n) ℝ :=
   Matrix.of fun i j => if h : i ≤ j then U j (asColumnIndex h) else 0
@@ -242,19 +256,10 @@ private theorem leftColumns_upperEntries {n : ℕ} (b g : positiveBorel n) :
   change (Matrix.toLin' (leadingBlock b.val j) ((upperEntries g).val j)) i =
     (b.val.val * g.val.val) (columnIndex j i) j
   rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
-  let e : Fin (j.val + 1) ↪ Fin n :=
-    ⟨columnIndex j, fun _ _ h => Fin.ext (congrArg (fun x : Fin n => x.val) h)⟩
+  let e := columnIndexEmbedding j
   let f : Fin n → ℝ := fun l => b.val.val (columnIndex j i) l * g.val.val l j
   change (∑ l : Fin (j.val + 1), f (e l)) = ∑ l : Fin n, f l
-  have he : Finset.univ.map e = Finset.Iic j := by
-    ext l
-    simp only [Finset.mem_map, Finset.mem_univ, true_and, Finset.mem_Iic]
-    constructor
-    · rintro ⟨k, rfl⟩
-      exact Nat.le_of_lt_succ k.isLt
-    · intro hl
-      exact ⟨asColumnIndex hl, Fin.ext rfl⟩
-  rw [← Finset.sum_map, he]
+  rw [← Finset.sum_map, columnIndexEmbedding_map_univ j]
   refine Finset.sum_subset (Finset.subset_univ _) fun l _ hl => ?_
   have hlt : j < l := not_le.mp (fun hh => hl (Finset.mem_Iic.mpr hh))
   have htri := ((mem_positiveBorel_iff n g.val).1 g.property).1
@@ -456,18 +461,8 @@ theorem columnJacobian_eq_diagPowers {n : ℕ} (g : Gn n ℝ) :
   let a (i : Fin n) := g.val i i
   have hInner (j : Fin n) :
       (∏ k : Fin (j.val + 1), a (columnIndex j k)) = ∏ i ∈ Finset.Iic j, a i := by
-    let e : Fin (j.val + 1) ↪ Fin n :=
-      ⟨columnIndex j, fun _ _ h => Fin.ext (congrArg (fun x : Fin n => x.val) h)⟩
-    have he : Finset.univ.map e = Finset.Iic j := by
-      ext l
-      simp only [Finset.mem_map, Finset.mem_univ, true_and, Finset.mem_Iic]
-      constructor
-      · rintro ⟨k, rfl⟩
-        exact Nat.le_of_lt_succ k.isLt
-      · intro hl
-        exact ⟨asColumnIndex hl, Fin.ext rfl⟩
-    change (∏ k : Fin (j.val + 1), a (e k)) = _
-    rw [← Finset.prod_map, he]
+    change (∏ k : Fin (j.val + 1), a (columnIndexEmbedding j k)) = _
+    rw [← Finset.prod_map, columnIndexEmbedding_map_univ j]
   have hFilter (j : Fin n) : Finset.Iic j = Finset.univ.filter (· ≤ j) := by
     ext i
     simp

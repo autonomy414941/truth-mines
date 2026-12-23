@@ -168,7 +168,7 @@ private theorem finite_real_prod_cpow {ι : Type*} [Fintype ι] (f : ι → ℝ)
       rw [Complex.mul_cpow_ofReal_nonneg (hf i) (Finset.prod_nonneg fun j _ => hf j), hs]
   exact h Finset.univ
 
-theorem columnZeta_eq_of_pos (m : ℕ) (z : ℂ) (U : Fin (m+1) → ℝ)
+private theorem columnZeta_eq_of_pos (m : ℕ) (z : ℂ) (U : Fin (m+1) → ℝ)
     (h : 0 < U (Fin.last m)) :
     columnZeta m z U = ((U (Fin.last m) : ℂ)^(z-1)) *
       ∏ i : Fin (m+1), realGaussian (U i) := by
@@ -177,7 +177,7 @@ theorem columnZeta_eq_of_pos (m : ℕ) (z : ℂ) (U : Fin (m+1) → ℝ)
   rw [Set.indicator_of_mem (show U (Fin.last m) ∈ Set.Ioi (0 : ℝ) from h)]
   ring
 
-theorem upperCoordinateZeta_support {n : ℕ} (z : Fin n → ℂ) :
+private theorem upperCoordinateZeta_support {n : ℕ} (z : Fin n → ℂ) :
     Function.support (upperCoordinateZeta z) ⊆ positiveColumns n := by
   intro U hU
   by_contra hn
@@ -325,11 +325,6 @@ def realSphericalCoefficient {n : ℕ} (a : Fin n → ℂ) (g : Gn n ℝ) : ℂ 
   have h (k : orthInGL n) : sphericalVector a k.val = 1 := by
     simpa using sphericalVector_right_orthogonal a 1 k.val ((orthInGL_iff n k.val).1 k.property)
   simp only [realSphericalCoefficient, mul_one, h, integral_const, probReal_univ, one_smul]
-
-theorem realSphericalCoefficient_rightOrth {n : ℕ} (a : Fin n → ℂ) (g : Gn n ℝ) (k : orthInGL n) :
-    realSphericalCoefficient a (g * k.val) = realSphericalCoefficient a g := by
-  simp only [realSphericalCoefficient, ← mul_assoc,
-    sphericalVector_right_orthogonal _ _ _ ((orthInGL_iff n k.val).1 k.property)]
 
 def realSphericalZetaIntegrand {n : ℕ} (a : Fin n → ℂ) (s : ℂ) (g : Gn n ℝ) : ℂ :=
   realSphericalCoefficient a g * localGaussianWeight s g
