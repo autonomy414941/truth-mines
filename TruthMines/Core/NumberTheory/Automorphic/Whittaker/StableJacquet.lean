@@ -52,11 +52,7 @@ theorem partialIntegral_invariant (ψ : U →* ℂˣ) (hψ : IsOpen (ψ.ker : Se
   have hmeas : MeasurableSet S := J.isOpen.measurableSet
   have hm (u : U) : a⁻¹*u ∈ S ↔ u ∈ S := by
     change a⁻¹*u ∈ J ↔ u ∈ J
-    constructor
-    · intro hu
-      simpa [mul_assoc] using J.mul_mem ha hu
-    · intro hu
-      exact J.mul_mem (J.inv_mem ha) hu
+    exact J.toSubgroup.mul_mem_cancel_left (J.inv_mem ha)
   change (∫ u in S, jacquetIntegrand v α ψ (twistedSeries v α ψ a f) u ∂μ) =
     ∫ u in S, jacquetIntegrand v α ψ f u ∂μ
   rw [← integral_indicator hmeas,← integral_indicator hmeas]

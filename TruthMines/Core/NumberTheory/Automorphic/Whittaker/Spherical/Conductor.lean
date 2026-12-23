@@ -38,15 +38,9 @@ private theorem conductorScaleData (a : Fvˣ)
   exact mul_le_of_le_one_right v.step_pos.le hy
 
 /-- Rescale the arithmetic character on the abelianized coordinate. -/
-def conductorScaledCharacter (a : Fvˣ) : Nv →* ℂˣ where
-  toFun u := Units.mk0 ((Place.fin v).psi ((a : Fv) * simpleRootSum u))
-    ((Place.fin v).psi_ne_zero _)
-  map_one' := by
-    apply Units.ext
-    simp [simpleRootSum_one]
-  map_mul' u t := by
-    apply Units.ext
-    simp [simpleRootSum_mul,mul_add,AddChar.map_add_eq_mul]
+def conductorScaledCharacter (a : Fvˣ) : Nv →* ℂˣ :=
+  genericCharacterOfAddChar v ((Place.fin v).psi.mulShift (a : Fv))
+    (fun x => (Place.fin v).psi_ne_zero ((a : Fv)*x))
 
 structure IsConductorZero (ψ : Nv →* ℂˣ) : Prop where
   smoothGeneric : SmoothGeneric ψ
@@ -76,13 +70,9 @@ theorem conductorScaledCharacter_isConductorZero (a : Fvˣ)
     rw [simpleRootSum_root h x] at hval
     exact hux hval
   refine ⟨⟨?_,fun i j h => ⟨x,hsim i j h⟩⟩,?_,fun i j h => ⟨x,hx,hsim i j h⟩⟩
-  · have he : (ψ.ker : Set Nv) =
-        (fun u : Nv => (a : Fv)*simpleRootSum u) ⁻¹' {y | (Place.fin v).psi y = 1} := by
-      ext u
-      exact ⟨fun h => congrArg Units.val h,fun h => Units.ext h⟩
-    rw [he]
+  · apply genericCharacterOfAddChar_openKernel
     exact ((Place.locallyConstant_psi_fin v).isClopen_fiber 1).2.preimage
-      (continuous_const.mul continuous_simpleRootSum)
+      (continuous_const.mul continuous_id)
   · intro u hu
     exact Units.ext (hk _ (simpleRootSum_integral v u hu))
 
@@ -96,7 +86,7 @@ theorem eventually_standardGenericCharacter_conductorZero :
       IsConductorZero w (standardGenericCharacter (n := n) w) := by
   filter_upwards [Place.eventually_dualBall (K := K)] with w hw
   have he : conductorScaledCharacter (n := n) w 1 = standardGenericCharacter w :=
-    MonoidHom.ext (fun u => Units.ext (by simp [conductorScaledCharacter,standardGenericCharacter]))
+    MonoidHom.ext (fun u => Units.ext (by simp [conductorScaledCharacter, standardGenericCharacter, genericCharacterOfAddChar]))
   rw [← he]
   exact conductorScaledCharacter_isConductorZero w 1 (by simpa using hw)
 

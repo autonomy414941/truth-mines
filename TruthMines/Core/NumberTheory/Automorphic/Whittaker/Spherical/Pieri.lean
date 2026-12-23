@@ -67,7 +67,8 @@ private theorem torusHalf_step (I : Finset (Fin n)) :
 def normalizedTorusValue (ψ : Nv →* ℂˣ) (hψ : SmoothGeneric ψ) (m : Fin n → ℤ) : ℂ :=
   sphericalWhittaker v α ψ hψ (torusDiagonal v m) / torusHalf v m
 
-private theorem torus_value_eq (ψ : Nv →* ℂˣ) (hψ : SmoothGeneric ψ) (m : Fin n → ℤ) :
+/-- Recover the ordinary value from the modulus-normalized value. -/
+theorem torus_value_eq (ψ : Nv →* ℂˣ) (hψ : SmoothGeneric ψ) (m : Fin n → ℤ) :
     sphericalWhittaker v α ψ hψ (torusDiagonal v m) =
       torusHalf v m * normalizedTorusValue v α ψ hψ m := by
   unfold normalizedTorusValue

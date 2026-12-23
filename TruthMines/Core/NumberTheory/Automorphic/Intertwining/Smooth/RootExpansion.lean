@@ -10,6 +10,8 @@ import Mathlib.Topology.Algebra.InfiniteSum.NatInt
 import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.MeasureTheory.Integral.Bochner.Set
 
+public import TruthMines.Core.NumberTheory.Automorphic.LocalTopology
+
 /-! # Simple-root shells and the compact vector tail -/
 
 @[expose] public section
@@ -78,17 +80,8 @@ theorem uniformRightLevel_conjugate (U : OpenSubgroup Kv) :
     ∀ᶠ z in 𝓝 (1 : Kv), ∀ k : Kv, k⁻¹*z*k ∈ U := by
   have : CompactSpace Kv :=
     isCompact_iff_compactSpace.mp (finitePlaceIntegralSubgroup_isCompact n v)
-  have hp (k : Kv) (_ : k ∈ (Set.univ : Set Kv)) :
-      ∀ᶠ p : Kv × Kv in 𝓝 ((1 : Kv),k), p.2⁻¹*p.1*p.2 ∈ U := by
-    have hcont : Continuous (fun p : Kv × Kv => p.2⁻¹*p.1*p.2) :=
-      (continuous_snd.inv.mul continuous_fst).mul continuous_snd
-    have hone : k⁻¹ * 1 * k ∈ U := by simp
-    exact hcont.continuousAt.eventually (U.isOpen.mem_nhds hone)
-  have hu : ∀ᶠ z : Kv in 𝓝 1, ∀ k ∈ (Set.univ : Set Kv), k⁻¹*z*k ∈ U :=
-    isCompact_univ.eventually_forall_of_forall_eventually
-      (P := fun (z k : Kv) => k⁻¹*z*k ∈ U) hp
-  filter_upwards [hu] with z hz k
-  exact hz k (Set.mem_univ k)
+  have h := eventually_conjugate_mem_of_isCompact U (isCompact_univ (X := Kv))
+  exact h.mono (fun z hz k => hz k (Set.mem_univ k))
 
 private theorem uniformRightLevel_eventuallyLower (U : OpenSubgroup Kv) (h : IsSimpleRoot i j) :
     ∀ᶠ z in 𝓝 (0 : Place.subring (Place.fin v)), ∀ k : Kv, k⁻¹*lowerIntegral v h z*k ∈ U := by

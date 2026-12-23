@@ -166,7 +166,8 @@ private theorem trailingBlockGL_mul_lift (A k : Gv n) (b : Fin n → Fv) (a : Fv
   rw [mirabolicLevi_val_eq_trailingBlock v]
   exact trailingBlock_mul_lift A.val k.val b a
 
-private theorem upperBorel_det_eq_prod (B : Bv n) :
+/-- The determinant is the product of the existing Borel diagonal units. -/
+theorem upperBorel_det_eq_prod (B : Bv n) :
     Matrix.GeneralLinearGroup.det B.val = ∏ i, upperBorelDiagonal n B i := by
   apply Units.ext
   change B.val.val.det = (Units.coeHom Fv) (∏ i, upperBorelDiagonal n B i)

@@ -51,40 +51,16 @@ theorem torusDiagonal_mul (m l : Fin n → ℤ) :
   funext i
   simp [Pi.add_apply, _root_.zpow_add]
 
-private theorem integrality_of_unit_power_nonneg {δ : ℤ} (hδ : 0 ≤ δ) : π^δ ∈ O := by
-  have hπ : π ∈ O := Local.mem_integers.mpr (by
-    rw [uniformizer_norm v]
-    exact inv_le_one_of_one_le₀ v.one_lt_step.le)
-  obtain ⟨k,rfl⟩ := Int.eq_ofNat_of_zero_le hδ
-  rw [zpow_natCast]
-  exact (Place.fin v).subring.pow_mem hπ _
-
-private theorem conj_dominant_entries (m : Fin n → ℤ) (hm : Antitone m) (u : Nv)
-    (hu : ∀ i j : Fin n, u.val.val i j ∈ O) :
-    ∀ i j : Fin n, (diagConjUpper v (torusUnits v m) u).val.val i j ∈ O := by
-  intro i j
-  change (Gn.diag (torusUnits v m)*u.val*(Gn.diag (torusUnits v m))⁻¹).val i j ∈ O
-  rw [Gn.diag_conj]
-  by_cases hij : i < j
-  · have he : ((torusUnits v m i / torusUnits v m j : Fvˣ) : Fv) = π^(m i-m j) := by
-      simp [torusUnits,div_eq_mul_inv,← _root_.zpow_sub,Units.val_zpow_eq_zpow_val]
-    rw [he]
-    exact (Place.fin v).subring.mul_mem (integrality_of_unit_power_nonneg v (sub_nonneg.mpr (hm hij.le))) (hu i j)
-  · have hN := (congrArg (fun H : Subgroup Gv => u.val ∈ H)
-        (longestInversion_eq_upperUnipotent (F := Fv) (n := n))).mp u.property
-    rw [(Gn.mem_N u.val).mp hN (le_of_not_gt hij)]
-    by_cases he : i = j
-    · subst j
-      simp
-    · simp [Matrix.one_apply_ne he]
-
 theorem conj_dominant_integral (m : Fin n → ℤ) (hm : Antitone m)
     (u : Nv) (hu : u ∈ Nint) : diagConjUpper v (torusUnits v m) u ∈ Nint := by
-  obtain ⟨h,h'⟩ := (integral_longest_iff v u).mp hu
-  apply (integral_longest_iff v _).mpr
-  refine ⟨conj_dominant_entries v m hm u h,?_⟩
-  rw [← map_inv]
-  exact conj_dominant_entries v m hm u⁻¹ h'
+  apply diagConjUpper_preserves_integral v _ _ u hu
+  intro i j hij
+  have he : ((torusUnits v m i / torusUnits v m j : Fvˣ) : Fv) = π^(m i-m j) := by
+    simp [torusUnits, div_eq_mul_inv, ← _root_.zpow_sub, Units.val_zpow_eq_zpow_val]
+  rw [he]
+  obtain ⟨k,hk⟩ := Int.eq_ofNat_of_zero_le (sub_nonneg.mpr (hm hij.le))
+  rw [hk, zpow_natCast]
+  exact uniformizer_natPow_integral v k
 
 private def liftedUnipotentLongest (I : Finset (Fin n)) (c : minusculeFreePositions I → Local.res Fv) : Nv :=
   ⟨(liftedUnipotent v I c).val, by
@@ -117,19 +93,13 @@ theorem whittaker_schubert_cell (ψ : Nv →* ℂˣ) (hψ : IsConductorZero v ψ
   change sphericalWhittaker v α ψ hψ.smoothGeneric (d * (schubertRepresentative v I c).val) = _
   rw [he,sphericalWhittaker_left,hu',Units.val_one,one_mul]
 
-set_option maxHeartbeats 650000 in
 private theorem sphericalWhittaker_sameCoset (ψ : Nv →* ℂˣ) (hψ : SmoothGeneric ψ)
     (g : Gv) {x y : Gv}
     (h : QuotientGroup.mk (s := Kv) x = QuotientGroup.mk y) :
     sphericalWhittaker v α ψ hψ (g*x) = sphericalWhittaker v α ψ hψ (g*y) := by
-  let πG := unramifiedPrincipalSeries v α
-  let w := normalizedSphericalVector v α
-  have he := sphericalAction_eq_of_coset_eq (V := UnramifiedPrincipalSeriesSpace v α)
-    v (unramifiedPrincipalSeries v α) (normalizedSphericalVector v α) h
-  have hv := congrArg ((whittakerFunctional v α ψ hψ).comp (πG g)) he
-  unfold sphericalWhittaker
-  rw [map_mul,map_mul]
-  exact hv
+  let k : Kv := ⟨x⁻¹*y, QuotientGroup.eq.mp h⟩
+  have he : g*y = (g*x)*k.val := by change g*y = (g*x)*(x⁻¹*y); group
+  rw [he, sphericalWhittaker_right]
 
 theorem minusculeWhittaker_raw (ψ : Nv →* ℂˣ) (hψ : IsConductorZero v ψ)
     (m : Fin n → ℤ) (hm : Antitone m) (I : Finset (Fin n)) :

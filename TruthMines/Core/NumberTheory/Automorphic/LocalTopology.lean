@@ -3,6 +3,8 @@ module
 public import Mathlib.Topology.Algebra.Group.Matrix
 public import TruthMines.Core.NumberTheory.Automorphic.LocalGL
 
+public import Mathlib.Topology.Algebra.OpenSubgroup
+
 /-! # The compact open integer subgroup at a finite place -/
 
 @[expose] public section
@@ -74,5 +76,27 @@ theorem finitePlaceIntegralSubgroup_isCompact (n : ℕ) (v : FinPlace K) :
   rw [h]
   exact isCompact_univ_pi fun _ => isCompact_univ_pi fun _ =>
     (Place.fin v).isCompact_subring (by simp)
+
+section CompactConjugation
+
+open Filter Topology
+open scoped Topology
+
+variable {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
+
+/-- A compact set of conjugating elements contracts a common neighborhood
+of the identity into any specified open subgroup. -/
+theorem eventually_conjugate_mem_of_isCompact (H : OpenSubgroup G) {C : Set G}
+    (hC : IsCompact C) : ∀ᶠ x : G in 𝓝 1, ∀ y ∈ C, y⁻¹*x*y ∈ H := by
+  have hOne (y : G) (_ : y ∈ C) :
+      ∀ᶠ p : G × G in 𝓝 ((1 : G),y), p.2⁻¹*p.1*p.2 ∈ H := by
+    have hcont : Continuous (fun p : G × G => p.2⁻¹*p.1*p.2) :=
+      (continuous_snd.inv.mul continuous_fst).mul continuous_snd
+    have hy : y⁻¹*1*y ∈ H := by simp
+    exact hcont.continuousAt.eventually (H.isOpen.mem_nhds hy)
+  exact hC.eventually_forall_of_forall_eventually
+    (P := fun x y : G => y⁻¹*x*y ∈ H) hOne
+
+end CompactConjugation
 
 end TruthMines.Core.NumberTheory.Automorphic

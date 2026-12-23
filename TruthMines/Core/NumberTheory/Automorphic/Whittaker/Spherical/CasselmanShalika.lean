@@ -3,7 +3,9 @@ module
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.LaurentIntegral
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.CasselmanAlgebra.Factorization
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.CentralShift
-public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.LocalCoefficient.Exact
+public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.LocalCoefficient.Functional
+
+public import TruthMines.Core.NumberTheory.Automorphic.Intertwining.Smooth.JointRationality
 
 /-! # Casselman Shalika -/
 
@@ -24,9 +26,31 @@ local notation "Fv" => Place.Completion (Place.fin v)
 local notation "Nv" => inversionUnipotent Fv (Fin.revPerm (n := n))
 local notation "q" => (v.asIdeal.absNorm : ℂ)
 
-/-- The Euler product dictated by the open-cell Haar normalization. -/
+/-- The Euler product dictated by the open-cell Haar normalization.
+It is the existing normalized Weyl denominator for the longest element. -/
 def casselmanShalikaEuler (α : Fin n → ℂˣ) : ℂ :=
-  denominator q⁻¹ (fun i => (α i : ℂ))
+  Intertwining.Smooth.normalizedWeylDenominator v (Fin.revPerm (n := n)) α
+
+theorem casselmanShalikaEuler_eq_denominator (α : Fin n → ℂˣ) :
+    casselmanShalikaEuler v α = denominator q⁻¹ (fun i => (α i : ℂ)) := by
+  classical
+  let e : Intertwining.WeylInversion (Fin.revPerm (n := n)) ≃
+      {p : Fin n × Fin n // p ∈ positiveRootPairs n} :=
+    { toFun p := ⟨(Fin.rev p.val.2, Fin.rev p.val.1), mem_positiveRootPairs.mpr (by
+        have h : p.val.1 < p.val.2 := p.property.1
+        change Fin.rev p.val.2 < Fin.rev p.val.1
+        simpa using h)⟩
+      invFun p := ⟨(Fin.rev p.val.2, Fin.rev p.val.1), by
+        have h := mem_positiveRootPairs.mp p.property
+        change Fin.rev p.val.2 < Fin.rev p.val.1 ∧
+          Fin.rev (Fin.rev p.val.1) < Fin.rev (Fin.rev p.val.2)
+        simpa using h⟩
+      left_inv p := by apply Subtype.ext; ext <;> simp
+      right_inv p := by apply Subtype.ext; ext <;> simp }
+  rw [casselmanShalikaEuler, Intertwining.Smooth.normalizedWeylDenominator,
+    denominator, ← Finset.prod_attach]
+  exact Fintype.prod_equiv e _ _ (fun p => by
+    simp [e, rootFactor, Intertwining.inversionRootRatio, Fin.revPerm_symm])
 
 theorem sphericalWhittaker_at_one (α : Fin n → ℂˣ) (ψ : Nv →* ℂˣ)
     (hψ : IsConductorZero v ψ) :
@@ -52,18 +76,9 @@ theorem sphericalWhittaker_at_one (α : Fin n → ℂˣ) (ψ : Nv →* ℂˣ)
       simp [weylTwist,a']
     rw [hw] at he
     simpa only [rootFactor,a',Units.val_mk0,inv_div] using he
-  rw [hF]
+  rw [hF, casselmanShalikaEuler_eq_denominator]
   exact laurentValue_eq_denominator q⁻¹ (inv_ne_zero hq₀) hq₁ S b hS hzero hb hW
     (fun i => (α i : ℂ)) (fun i => (α i).ne_zero)
-
-/-- Rank-two calibration of the root and Haar conventions. -/
-theorem sphericalWhittaker_at_one_GL2 (α : Fin 2 → ℂˣ)
-    (ψ : inversionUnipotent Fv (Fin.revPerm (n := 2)) →* ℂˣ) (hψ : IsConductorZero v ψ) :
-    sphericalWhittaker v α ψ hψ.smoothGeneric 1 = 1-q⁻¹*((α 0 : ℂ)/(α 1 : ℂ)) := by
-  rw [sphericalWhittaker_at_one v α ψ hψ,casselmanShalikaEuler,denominator]
-  have h : positiveRootPairs 2 = {(0,1)} := by decide
-  rw [h,Finset.prod_singleton]
-  rfl
 
 section PositiveRank
 
@@ -119,11 +134,7 @@ theorem casselmanShalika (α : Fin n → ℂˣ) (ψ : Nv →* ℂˣ) (hψ : IsCo
         torusHalf v m * casselmanShalikaEuler v α * integralSchur α m hm
       else 0 := by
   classical
-  have hδ : torusHalf v m ≠ 0 :=
-    (borelHalfModulus v n (diagonalInBorel (torusUnits v m))).ne_zero
-  have hW : sphericalWhittaker v α ψ hψ.smoothGeneric (torusDiagonal v m) =
-      torusHalf v m * normalizedTorusValue v α ψ hψ.smoothGeneric m := by
-    rw [normalizedTorusValue,mul_comm,div_mul_cancel₀ _ hδ]
+  have hW := torus_value_eq v α ψ hψ.smoothGeneric m
   by_cases hm : Antitone m
   · rw [dite_eq_left hm,hW]
     have hshift := normalizedTorusValue_uniform_shift v α ψ hψ.smoothGeneric

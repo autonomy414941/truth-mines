@@ -2,6 +2,8 @@ module
 
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.PrincipalSeries
 
+public import TruthMines.Core.NumberTheory.Automorphic.LocalTopology
+
 /-! # Uniform Support -/
 
 @[expose] public section
@@ -34,15 +36,7 @@ theorem exists_openSubgroup_conjugate_inside (H : OpenSubgroup G) (C : Set G) (h
       change y.val⁻¹*x*(y.val⁻¹)⁻¹ ∈ H
       rw [inv_inv]
       exact hx y.val y.property
-  have hOne (y : G) (_ : y ∈ C) :
-      ∀ᶠ p : G × G in 𝓝 ((1 : G),y), p.2⁻¹*p.1*p.2 ∈ H := by
-    have hcont : Continuous (fun p : G × G => p.2⁻¹*p.1*p.2) :=
-      (continuous_snd.inv.mul continuous_fst).mul continuous_snd
-    have hy : y⁻¹*1*y ∈ H := by simp
-    exact hcont.continuousAt.eventually (H.isOpen.mem_nhds hy)
-  have hall : ∀ᶠ x : G in 𝓝 1, ∀ y ∈ C, y⁻¹*x*y ∈ H :=
-    hC.eventually_forall_of_forall_eventually
-      (P := fun x y : G => y⁻¹*x*y ∈ H) hOne
+  have hall := eventually_conjugate_mem_of_isCompact H hC
   have hopen : IsOpen (S : Set G) := S.isOpen_of_mem_nhds
     (hall.mono fun x hx => (hS x).mpr hx)
   exact ⟨⟨S,hopen⟩,fun x hx => (hS x).mp hx⟩

@@ -3,6 +3,9 @@ module
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.CasselmanAlgebra.Cone
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.TailMinors
 
+public import TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.TrailingBlock
+public import TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.GLMeasureBridge
+
 /-! # Iwasawa Exponents -/
 
 @[expose] public section
@@ -70,35 +73,6 @@ private theorem ord_prod {T : Type*} (s : Finset T) (f : T → Fvˣ) :
     _ = ∑ i ∈ s, (v.ordHom (f i)).toAdd := toAdd_prod s _
     _ = ∑ i ∈ s, v.ord (f i) := Finset.sum_congr rfl (fun _ _ => rfl)
 
-private theorem det_norm_le_one (k : Kv) :
-    ‖(Matrix.GeneralLinearGroup.det k.val : Fv)‖ ≤ 1 := by
-  change ‖k.val.val.det‖ ≤ 1
-  have hi : k.val.val.det ∈ O := by
-    simpa only [Matrix.submatrix_id_id] using
-      (integral_det_minor v k (id : Fin n → Fin n) id)
-  exact Local.mem_integers.mp hi
-
-private theorem det_ord_integral (k : Kv) :
-    v.ord (Matrix.GeneralLinearGroup.det k.val) = 0 := by
-  have h₁ := det_norm_le_one v k
-  have h₂ := det_norm_le_one v k⁻¹
-  change ‖(Matrix.GeneralLinearGroup.det k.val⁻¹ : Fv)‖ ≤ 1 at h₂
-  rw [map_inv,Units.val_inv_eq_inv_val,norm_inv,← one_div,
-    div_le_iff₀ (norm_pos_iff.mpr (Matrix.GeneralLinearGroup.det k.val).ne_zero),one_mul] at h₂
-  rw [v.ord_eq_iff,neg_zero,zpow_zero]
-  exact le_antisymm h₁ h₂
-
-private theorem borel_det_prod (b : Bv) :
-    Matrix.GeneralLinearGroup.det b.val = ∏ i, upperBorelDiagonal n b i := by
-  apply Units.ext
-  change b.val.val.det = (∏ i, upperBorelDiagonal n b i : Fvˣ).val
-  have ht : tailRow (n := n) (r := n) le_rfl = id := by
-    funext i
-    apply Fin.ext
-    simp [tailRow]
-  simpa only [tailDiagonalProduct,ht,Matrix.submatrix_id_id,id_eq] using
-    determinant_borel_tail v (le_rfl : n ≤ n) b
-
 private theorem bOrders_sum_zero (u : Nv) (b : Bv) (k : Kv)
     (h : w₀*u.val = b.val*k.val) : (∑ i, bOrders v b i) = 0 := by
   have hK : w₀ ∈ Kv := perm_mem_finitePlaceIntegralSubgroup v L
@@ -106,7 +80,9 @@ private theorem bOrders_sum_zero (u : Nv) (b : Bv) (k : Kv)
   change v.ord (Matrix.GeneralLinearGroup.det (w₀*u.val)) =
     v.ord (Matrix.GeneralLinearGroup.det (b.val*k.val)) at he
   rw [map_mul,map_mul,v.ord_mul,v.ord_mul,longest_unipotent_det_one v u,
-    v.ord_one,det_ord_integral v ⟨w₀,hK⟩,det_ord_integral v k,borel_det_prod v b,ord_prod v] at he
+    v.ord_one, GodementJacquet.determinant_order_eq_zero_of_integral v w₀ hK,
+    GodementJacquet.determinant_order_eq_zero_of_integral v k.val k.property,
+    GodementJacquet.upperBorel_det_eq_prod v b, ord_prod v] at he
   simpa [bOrders] using he.symm
 
 private theorem tail_sum_eq_filter (e : Exponent n) (j : Fin n) :
