@@ -90,13 +90,6 @@ lemma isStarProjection_conj_unitary [Ring B] [StarRing B] {p : B} (hp : IsStarPr
   · show star ((u : B) * p * star (u : B)) = (u : B) * p * star (u : B)
     rw [star_mul, star_mul, star_star, hp.isSelfAdjoint.star_eq, mul_assoc]
 
-private lemma norm_one_le_one [CStarAlgebra B] : ‖(1 : B)‖ ≤ 1 := by
-  by_cases hB : Nontrivial B
-  · exact norm_one.le
-  · have : Subsingleton B := not_nontrivial_iff_subsingleton.mp hB
-    rw [show (1 : B) = 0 from Subsingleton.elim _ _, norm_zero]
-    exact zero_le_one
-
 lemma norm_one_sub_two_mul_proj_le_one [CStarAlgebra B] {p : B} (hp : IsStarProjection p) :
     ‖(1 - 2 * p : B)‖ ≤ 1 := by
   have hsa : IsSelfAdjoint (1 - 2 * p : B) := by
@@ -114,7 +107,7 @@ lemma norm_one_sub_two_mul_proj_le_one [CStarAlgebra B] {p : B} (hp : IsStarProj
       _ = 1 := by abel
   have hnorm : ‖(1 - 2 * p : B)‖ * ‖(1 - 2 * p : B)‖ = ‖(1 : B)‖ := by
     rw [← CStarRing.norm_star_mul_self (x := (1 - 2 * p : B)), hsa.star_eq, hsq]
-  nlinarith [norm_nonneg (1 - 2 * p : B), norm_one_le_one (B := B)]
+  nlinarith [norm_nonneg (1 - 2 * p : B), (IsStarProjection.one B).norm_le]
 
 /-- Key polar-part unitary lemma for nearby projections (Rørdam Section 2.2):
 in any unital C*-algebra, if `p` and `q` are projections with `‖p - q‖ < 1`, then there is a
@@ -203,7 +196,7 @@ theorem exists_unitary_pathComponentOne_conj_of_norm_sub_lt_one [CStarAlgebra B]
             ≤ ‖(1 : B)‖ + ‖(t : ℝ) • (1 - z)‖ := norm_sub_le _ _
           _ ≤ 1 + (t : ℝ) * ‖1 - z‖ := by
               gcongr
-              · exact norm_one_le_one
+              · exact (IsStarProjection.one B).norm_le
               · rw [norm_smul, Real.norm_of_nonneg t.2.1]
           _ ≤ 1 + 1 * r := by gcongr; exact t.2.2
           _ = 1 + r := by ring

@@ -305,26 +305,28 @@ def NonUnitalStarAlgHomHomotopic {A B : Type*} [NonUnitalRing A] [StarRing A] [M
   ∃ H : unitInterval → A →⋆ₙₐ[ℂ] B,
     H 0 = φ ∧ H 1 = ψ ∧ ∀ a : A, Continuous fun t => H t a
 
+/-- Unitization preserves pointwise-continuous homotopies of non-unital `⋆`-homomorphisms. -/
+lemma NonUnitalStarAlgHomHomotopic.starMap {A B : Type*}
+    [NonUnitalCStarAlgebra A] [NonUnitalCStarAlgebra B]
+    {φ ψ : A →⋆ₙₐ[ℂ] B} (h : NonUnitalStarAlgHomHomotopic φ ψ) :
+    K0Unital.StarAlgHomHomotopic (Unitization.starMap φ) (Unitization.starMap ψ) := by
+  obtain ⟨H, h0, h1, hcont⟩ := h
+  refine ⟨fun t => Unitization.starMap (H t), by dsimp; rw [h0], by dsimp; rw [h1], fun x => ?_⟩
+  cases x using Unitization.ind with
+  | inl_add_inr c a =>
+    have hfun : (fun t => Unitization.starMap (H t) (Unitization.inl c + (a : Unitization ℂ A))) =
+        fun t => Unitization.inl c + (H t a : Unitization ℂ B) := by
+      funext t
+      rw [map_add, Unitization.starMap_inl, Unitization.starMap_inr]; rfl
+    rw [hfun]
+    exact continuous_const.add (Unitization.continuous_inr.comp (hcont a))
+
 /-- **Homotopy invariance of `K₀` for general C*-algebras** (Rørdam Section 4.1). -/
 theorem map_eq_of_homotopic {A B : Type*} [NonUnitalCStarAlgebra A] [NonUnitalCStarAlgebra B]
     {φ ψ : A →⋆ₙₐ[ℂ] B} (h : NonUnitalStarAlgHomHomotopic φ ψ) :
     map φ = map ψ := by
-  obtain ⟨H, h0, h1, hcont⟩ := h
-  have hhom : K0Unital.StarAlgHomHomotopic (Unitization.starMap φ) (Unitization.starMap ψ) := by
-    refine ⟨fun t => Unitization.starMap (H t), by dsimp; rw [h0], by dsimp; rw [h1], fun x => ?_⟩
-    cases x using Unitization.ind with
-    | inl_add_inr c a =>
-      have hinr : Continuous (fun b : B => (b : Unitization ℂ B)) :=
-        (AddMonoidHomClass.isometry_of_norm (Unitization.inrNonUnitalStarAlgHom ℂ B)
-          (Unitization.norm_inr)).continuous
-      have hfun : (fun t => Unitization.starMap (H t) (Unitization.inl c + (a : Unitization ℂ A))) =
-          fun t => Unitization.inl c + (H t a : Unitization ℂ B) := by
-        funext t
-        rw [map_add, Unitization.starMap_inl, Unitization.starMap_inr]; rfl
-      rw [hfun]
-      exact continuous_const.add (hinr.comp (hcont a))
   ext x
-  exact congrFun (congrArg DFunLike.coe (K0Unital.map_eq_of_homotopic hhom)) x.1
+  exact congrFun (congrArg DFunLike.coe (K0Unital.map_eq_of_homotopic h.starMap)) x.1
 
 end Homotopy
 

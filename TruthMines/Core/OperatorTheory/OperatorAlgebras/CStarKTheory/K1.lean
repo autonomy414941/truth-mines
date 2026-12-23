@@ -936,10 +936,6 @@ lemma classOf_diagSum_one_right [TopologicalSpace A] {m d : ℕ} (u : unitary (M
         by_cases hij : i = j <;> simp [hij, heq_iff]
   rw [heq, classOf_embedTo]
 
-lemma classOf_diagSum [TopologicalSpace A] [IsTopologicalRing A] [ContinuousStar A]
-    [ContinuousSMul ℂ A] [StarModule ℂ A] {m n : ℕ} (u : unitary (Mat m A)) (v : unitary (Mat n A)) :
-    classOf (unitaryDiagSum u v) = classOf u + classOf v := rfl
-
 /-- The abelian group structure on `K1Unital A` (Rørdam Section 8.1). -/
 instance [TopologicalSpace A] [IsTopologicalRing A] [ContinuousStar A] [ContinuousSMul ℂ A]
     [StarModule ℂ A] : AddCommGroup (K1Unital A) where
@@ -1316,23 +1312,8 @@ noncomputable def ofNonUnitalStarAlgEquiv (e : A ≃⋆ₐ[ℂ] B) : K1 A ≃+ K
 /-- **Homotopy invariance of `K₁` for general C*-algebras** (Rørdam Section 8.1). -/
 theorem map_eq_of_homotopic {φ ψ : A →⋆ₙₐ[ℂ] B}
     (h : K0.NonUnitalStarAlgHomHomotopic φ ψ) :
-    map φ = map ψ := by
-  obtain ⟨H, h0, h1, hcont⟩ := h
-  have hhom : K0Unital.StarAlgHomHomotopic (Unitization.starMap φ) (Unitization.starMap ψ) := by
-    refine ⟨fun t => Unitization.starMap (H t), by dsimp; rw [h0], by dsimp; rw [h1], fun x => ?_⟩
-    cases x using Unitization.ind with
-    | inl_add_inr c a =>
-      have hinr : Continuous (fun b : B => (b : Unitization ℂ B)) :=
-        (AddMonoidHomClass.isometry_of_norm (Unitization.inrNonUnitalStarAlgHom ℂ B)
-          (Unitization.norm_inr)).continuous
-      have hfun : (fun t => Unitization.starMap (H t) (Unitization.inl c + (a : Unitization ℂ A))) =
-          fun t => Unitization.inl c + (H t a : Unitization ℂ B) := by
-        funext t
-        rw [map_add, Unitization.starMap_inl, Unitization.starMap_inr]
-        rfl
-      rw [hfun]
-      exact continuous_const.add (hinr.comp (hcont a))
-  exact K1Unital.map_eq_of_homotopic hhom
+    map φ = map ψ :=
+  K1Unital.map_eq_of_homotopic h.starMap
 
 end K1
 

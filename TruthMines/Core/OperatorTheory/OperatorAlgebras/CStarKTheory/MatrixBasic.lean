@@ -4,6 +4,7 @@ public import Mathlib.Analysis.CStarAlgebra.CStarMatrix
 public import Mathlib.Analysis.CStarAlgebra.Hom
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.LinearAlgebra.Matrix.Block
+public import Mathlib.LinearAlgebra.Matrix.Reindex
 public import Mathlib.Topology.Connected.PathConnected
 
 /-!
@@ -102,18 +103,23 @@ lemma continuous_mapMat_eval {X A B : Type*} [TopologicalSpace X]
   refine continuous_pi fun i => continuous_pi fun j => ?_
   simpa using hH (M i j)
 
+/-- Reindex a square matrix along an equivalence `Fin m ≃ Fin n` as a `⋆`-algebra equivalence. -/
+def reindexStarAlgEquiv {A : Type*} [Ring A] [StarRing A] [Algebra ℂ A] {m n : ℕ}
+    (e : Fin m ≃ Fin n) : Mat m A ≃⋆ₐ[ℂ] Mat n A :=
+  { Matrix.reindexAlgEquiv ℂ A e with
+    map_smul' := fun _ _ => rfl
+    map_star' := fun M => by
+      ext i j; simp [Matrix.star_eq_conjTranspose, Matrix.conjTranspose_apply] }
+
+@[simp]
+lemma reindexStarAlgEquiv_apply {A : Type*} [Ring A] [StarRing A] [Algebra ℂ A] {m n : ℕ}
+    (e : Fin m ≃ Fin n) (M : Mat m A) (i j : Fin n) :
+    reindexStarAlgEquiv e M i j = M (e.symm i) (e.symm j) := rfl
+
 /-- Reindex a square matrix along an equality of sizes. -/
 def castMat {A : Type*} [Ring A] [StarRing A] [Algebra ℂ A] {m n : ℕ} (h : m = n) :
-    Mat m A ≃⋆ₐ[ℂ] Mat n A where
-  toFun M := M.reindex (finCongr h) (finCongr h)
-  invFun M := M.reindex (finCongr h.symm) (finCongr h.symm)
-  left_inv M := by ext i j; simp
-  right_inv M := by ext i j; simp
-  map_mul' M N := by
-    subst h; ext i j; simp [Matrix.reindex_apply]
-  map_add' M N := by ext i j; simp
-  map_star' M := by ext i j; simp [Matrix.star_eq_conjTranspose, Matrix.conjTranspose_apply]
-  map_smul' c M := by ext i j; simp
+    Mat m A ≃⋆ₐ[ℂ] Mat n A :=
+  reindexStarAlgEquiv (finCongr h)
 
 @[simp]
 lemma castMat_apply {A : Type*} [Ring A] [StarRing A] [Algebra ℂ A] {m n : ℕ} (h : m = n)
@@ -129,15 +135,13 @@ lemma continuous_castMat {A : Type*} [Ring A] [StarRing A] [Algebra ℂ A] [Topo
 lemma reindex_finSumFinEquiv_mul {A : Type*} [NonUnitalNonAssocSemiring A] {m n : ℕ}
     (X Y : Matrix (Fin m ⊕ Fin n) (Fin m ⊕ Fin n) A) :
     X.reindex finSumFinEquiv finSumFinEquiv * Y.reindex finSumFinEquiv finSumFinEquiv =
-      (X * Y).reindex finSumFinEquiv finSumFinEquiv := by
-  ext i j
-  simp [Matrix.reindex_apply, Matrix.mul_apply, ← finSumFinEquiv.symm.sum_comp]
+      (X * Y).reindex finSumFinEquiv finSumFinEquiv :=
+  Matrix.submatrix_mul_equiv X Y finSumFinEquiv.symm finSumFinEquiv.symm finSumFinEquiv.symm
 
 /-- Reindexing along `finSumFinEquiv` preserves `1`. -/
 lemma reindex_finSumFinEquiv_one {A : Type*} [Zero A] [One A] {m n : ℕ} :
-    (1 : Matrix (Fin m ⊕ Fin n) (Fin m ⊕ Fin n) A).reindex finSumFinEquiv finSumFinEquiv = 1 := by
-  ext i j
-  simp [Matrix.reindex_apply, Matrix.one_apply, finSumFinEquiv.symm.injective.eq_iff]
+    (1 : Matrix (Fin m ⊕ Fin n) (Fin m ⊕ Fin n) A).reindex finSumFinEquiv finSumFinEquiv = 1 :=
+  Matrix.submatrix_one_equiv finSumFinEquiv.symm
 
 /-- Block-diagonal direct sum `a ⊕ b` in `Mat (m + n) A`. -/
 def diagSum {A : Type*} [Zero A] {m n : ℕ} (a : Mat m A) (b : Mat n A) : Mat (m + n) A :=

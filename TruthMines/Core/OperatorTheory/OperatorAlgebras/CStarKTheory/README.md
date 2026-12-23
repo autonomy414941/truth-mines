@@ -13,15 +13,15 @@ overrides.
 
 | Module | Lines | Summary |
 | :--- | ---: | :--- |
-| `MatrixBasic.lean` | 658 | `Mat n A := Matrix (Fin n) (Fin n) A`, block-diagonal sum `diagSum`, stabilization `unitaryEmbed`, size casts `castMat`, entrywise functoriality `mapMat`/`mapMatNU`, `unitaryCast`/`unitaryMapMat` via `Unitary.mapEquiv`/`Unitary.map`, block flattening `matMulEquiv`, rotation path `rotPath`, and Whitehead homotopy `whitehead_joined`. |
-| `Projections.lean` | 571 | `MvNEq`, `UnitaryEq`, `ProjHomotopic` on Mathlib's `IsStarProjection`, closeness lemma (`‖p - q‖ < 1` implies unitary equivalence via `pathComponent 1` and homotopy), homotopy implies unitary equivalence and Murray–von Neumann equivalence, `p ∼ q ⇒ p ⊕ 0 ∼_u q ⊕ 0`, and stabilized equivalence `ProjZeroEq` on `ProjInf A`. |
-| `K0Unital.lean` | 889 | Commutative monoid `VMonoid A`, Grothendieck group `K0Unital A := Algebra.GrothendieckAddGroup (VMonoid A)`, universal property `K0Unital.lift`, standard picture (`K0Unital.exists_eq_classOf_sub`, `K0Unital.classOf_eq_iff_exists_add_one`), functoriality, homotopy invariance, and finite products `K0Unital.prodEquiv`. |
-| `K0.lean` | 989 | Scalar quotient `unitizationProjHom` on Mathlib's `Unitization ℂ A`, `K0 A := (K0Unital.map (unitizationProjHom A)).ker`, functoriality, homotopy invariance, canonical natural isomorphism `K0.equivK0Unital` for unital algebras, standard picture `K0.classOfSubScalar` / `K0.exists_eq_classOfSubScalar`, unitary path-component lifting, half-exactness `K0.halfExact`, and split-exactness `K0.splitExactEquiv`. |
-| `K1.lean` | 1339 | `UInf A`, stabilized path-component equivalence `UOneEq`, `K1Unital A` with `AddCommGroup` structure via Whitehead's lemma, `K1Unital.classOf_mul`, functoriality, homotopy invariance, finite products `K1Unital.prodEquiv`, and general `K1 A := K1Unital (Unitization ℂ A)` with functoriality and homotopy invariance. |
-| `ComplexK.lean` | 628 | Path-connectedness of `U(n, ℂ)` (`unitary_complex_joined_one`, reusing `TruthMines.Core.unitary_row_normSq_sum`), `vMonoidComplexEquiv : VMonoid ℂ ≃+ ℕ`, `k0UnitalComplexEquiv : K0Unital ℂ ≃+ ℤ`, `k0ComplexEquiv : K0 ℂ ≃+ ℤ`, `Subsingleton (K1Unital ℂ)`, `Subsingleton (K1 ℂ)`, `k1ComplexEquiv : K1 ℂ ≃+ Unit`, and `K1.equivK1Unital : K1 A ≃+ K1Unital A` for unital C*-algebras. |
-| `Stability.lean` | 2275 | Top-left corner embedding `cornerHom`, `vMonoidStabilityEquiv`, `K0Unital.stabilityEquiv` (with `K0Unital.stabilityEquiv_naturality`), `K0.stabilityEquiv : K0 (Mat n C) ≃+ K0 C` (via `unitizationMatInclRaw` and `K0Unital.stabilityEquiv`), `K1Unital.stabilityEquiv`, and `K1.stabilityEquiv : K1 (CStarMatrix (Fin n) (Fin n) C) ≃+ K1 C` (via `unitizationMatIncl`, composed from `unitizationMatInclRaw` and `Unitization.starMap`) for `0 < n`. |
+| `MatrixBasic.lean` | 662 | `Mat n A := Matrix (Fin n) (Fin n) A`, `reindexStarAlgEquiv` (built on `Matrix.reindexAlgEquiv`), size casts `castMat`, `reindex_finSumFinEquiv_mul`/`_one` (via `Matrix.submatrix_mul_equiv`/`Matrix.submatrix_one_equiv`), block-diagonal sum `diagSum`, stabilization `unitaryEmbed`, entrywise functoriality `mapMat`/`mapMatNU`, `unitaryCast`/`unitaryMapMat` via `Unitary.mapEquiv`/`Unitary.map`, block flattening `matMulEquiv`, rotation path `rotPath`, and Whitehead homotopy `whitehead_joined`. |
+| `Projections.lean` | 564 | `MvNEq`, `UnitaryEq`, `ProjHomotopic` on Mathlib's `IsStarProjection`, closeness lemma (`‖p - q‖ < 1` implies unitary equivalence via `pathComponent 1` and homotopy), homotopy implies unitary equivalence and Murray–von Neumann equivalence, `p ∼ q ⇒ p ⊕ 0 ∼_u q ⊕ 0`, and stabilized equivalence `ProjZeroEq` on `ProjInf A`. |
+| `K0Unital.lean` | 873 | `isStarProjection_reindex` (via `reindexStarAlgEquiv`), commutative monoid `VMonoid A`, Grothendieck group `K0Unital A := Algebra.GrothendieckAddGroup (VMonoid A)`, universal property `K0Unital.lift`, standard picture (`K0Unital.exists_eq_classOf_sub`, `K0Unital.classOf_eq_iff_exists_add_one`), functoriality, homotopy invariance, and finite products `K0Unital.prodEquiv`. |
+| `K0.lean` | 991 | Scalar quotient `unitizationProjHom` on Mathlib's `Unitization ℂ A`, `K0 A := (K0Unital.map (unitizationProjHom A)).ker`, functoriality, `K0.ofNonUnitalStarAlgEquiv`, `K0.NonUnitalStarAlgHomHomotopic.starMap`, homotopy invariance, canonical natural isomorphism `K0.equivK0Unital` for unital algebras, standard picture `K0.classOfSubScalar` / `K0.exists_eq_classOfSubScalar`, unitary path-component lifting, half-exactness `K0.halfExact`, and split-exactness `K0.splitExactEquiv`. |
+| `K1.lean` | 1320 | `UInf A`, stabilized path-component equivalence `UOneEq`, `K1Unital A` with `AddCommGroup` structure via Whitehead's lemma, `K1Unital.classOf_mul`, functoriality, homotopy invariance, finite products `K1Unital.prodEquiv`, and general `K1 A := K1Unital (Unitization ℂ A)` with functoriality, `K1.ofNonUnitalStarAlgEquiv`, and homotopy invariance (reusing `K0.NonUnitalStarAlgHomHomotopic.starMap`). |
+| `ComplexK.lean` | 686 | Path-connectedness of `U(n, ℂ)` (`unitary_complex_joined_one`, reusing `TruthMines.Core.unitary_row_normSq_sum`), shared `permUnitary` (backed by `Matrix.permMatrixHom`), `stdProjℂ` / `exists_unitary_conj_eq_stdProjℂ`, `vMonoidComplexEquiv : VMonoid ℂ ≃+ ℕ` (derived from `exists_unitary_conj_eq_stdProjℂ`), `k0UnitalComplexEquiv : K0Unital ℂ ≃+ ℤ`, `k0ComplexEquiv : K0 ℂ ≃+ ℤ`, `Subsingleton (K1Unital ℂ)`, `Subsingleton (K1 ℂ)`, `k1ComplexEquiv : K1 ℂ ≃+ Unit`, and `K1.equivK1Unital : K1 A ≃+ K1Unital A` for unital C*-algebras. |
+| `Stability.lean` | 2089 | Top-left corner embedding `cornerHom`, `vMonoidStabilityEquiv`, `K0Unital.stabilityEquiv` (with `K0Unital.stabilityEquiv_naturality`), `K0.stabilityEquiv : K0 (Mat n C) ≃+ K0 C` (reusing `exists_unitary_conj_eq_stdProjℂ`, `Matrix.self_mul_conjTranspose_eq_zero`, and `unitizationMatInclRaw`), `K1Unital.stabilityEquiv` (reusing `permUnitary` and `reindexStarAlgEquiv`), and `K1.stabilityEquiv : K1 (CStarMatrix (Fin n) (Fin n) C) ≃+ K1 C` (via `unitizationMatIncl`, composed from `unitizationMatInclRaw` and `Unitization.starMap`) for `0 < n`. |
 
-Total: 7,349 lines of Lean 4.
+Total: 7,185 lines of Lean 4.
 
 ## Literature correspondence
 
@@ -79,14 +79,18 @@ Notes on exact hypotheses:
 This package builds directly on existing Mathlib and repository APIs without redefining them:
 
 - **Mathlib**: `CStarAlgebra`, `NonUnitalCStarAlgebra`, `Unitization` (including
-  `Unitization.starMap` and `Unitization.starMap_injective`), `unitary` (including `Unitary.map`,
-  `Unitary.mapEquiv`, and `Unitary.mem_pathComponentOne_iff`), `IsStarProjection` (including
-  `IsStarProjection.map`, `IsStarProjection.one_sub`, `IsStarProjection.zero`, and
-  `IsStarProjection.one`), `StarAlgHom.ofId`, `NonUnitalStarAlgHom.norm_apply_le`,
+  `Unitization.starMap`, `Unitization.starMap_injective`, and `Unitization.continuous_inr`),
+  `unitary` (including `Unitary.map`, `Unitary.mapEquiv`, and `Unitary.mem_pathComponentOne_iff`),
+  `IsStarProjection` (including `IsStarProjection.map`, `IsStarProjection.one_sub`,
+  `IsStarProjection.zero`, `IsStarProjection.one`, and `IsStarProjection.norm_le`),
+  `StarAlgHom.ofId`, `NonUnitalStarAlgHom.norm_apply_le`,
   `NonUnitalStarAlgHom.instContinuousLinearMapClassComplex` (via `open scoped CStarAlgebra`),
   `CStarMatrix` (including `CStarMatrix.ofMatrixStarAlgEquiv`, `CStarMatrix.ofMatrixL`, and
-  `CStarMatrix.ofMatrix`), `ContinuousFunctionalCalculus` (`cfc`), `Algebra.GrothendieckAddGroup`,
-  `Matrix.rank`, `Matrix.trace`, and `Matrix.IsHermitian.spectral_theorem`.
+  `CStarMatrix.ofMatrix`), `Matrix.reindexAlgEquiv`, `Matrix.submatrix_mul_equiv`,
+  `Matrix.submatrix_one_equiv`, `Matrix.permMatrixHom`, `Matrix.self_mul_conjTranspose_eq_zero`
+  (under `open scoped ComplexOrder`), `ContinuousFunctionalCalculus` (`cfc`),
+  `Algebra.GrothendieckAddGroup`, `Matrix.rank`, `Matrix.trace`, and
+  `Matrix.IsHermitian.spectral_theorem`.
 - **`TruthMines/Core/LinearAlgebra/Unitary.lean`**: `ComplexK.lean` directly imports this module
   and reuses `TruthMines.Core.unitary_row_normSq_sum` in the proof of path-connectedness of
   `U(n, ℂ)`. The rest of that module covers Frobenius (Hilbert–Schmidt) inner products, Kronecker
@@ -99,6 +103,10 @@ This package builds directly on existing Mathlib and repository APIs without red
 - **`TruthMines/Core/OperatorTheory/Resolvent.lean`**: covers resolvent and `resolventSet`
   bounds on `E →L[ℂ] E` and Banach algebras (isometric conjugation, finite-dimensional invariant
   subspaces, scalar rescaling, derivative of `(1 - w • A)⁻¹ʳ`).
+- **`TruthMines/ComplexityRankCorners/Projections.lean`**: `exists_conj` conjugates close
+  projections by a unitary near `1` under the stronger bound `‖e - g‖ ≤ 1 / 16` with quantitative
+  estimate `‖u - 1‖ ≤ 32 * ‖e - g‖`, whereas `Projections.lean` proves the sharp `‖p - q‖ < 1`
+  K-theory lemma producing a unitary in `pathComponent 1` and a projection homotopy.
 - **`TruthMines/WeakComplexityRankRealRank/`**: formalizes weak complexity rank at most one and
   real rank zero for unital C*-algebras; it defines no `K₀`/`K₁` groups.
 - **External Lean prior art**: `google-deepmind/formal-papers` includes

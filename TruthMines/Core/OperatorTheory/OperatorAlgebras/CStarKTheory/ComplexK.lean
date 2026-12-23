@@ -4,6 +4,7 @@ public import Mathlib.Analysis.Complex.Polynomial.Basic
 public import Mathlib.Analysis.Matrix.Spectrum
 public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 public import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
+public import Mathlib.LinearAlgebra.Matrix.Permutation
 public import Mathlib.LinearAlgebra.Matrix.Rank
 public import TruthMines.Core.LinearAlgebra.Unitary
 public import TruthMines.Core.OperatorTheory.OperatorAlgebras.CStarKTheory.K1
@@ -385,6 +386,134 @@ lemma rank_diagSum_complex {m n : ℕ} {p : Mat m ℂ} {q : Mat n ℂ}
     proj_complex_trace_eq_rank hp, proj_complex_trace_eq_rank hq] at htr
   exact_mod_cast htr
 
+/-- Permutation unitary matrix `P` with `P i j = 1` if `e j = i` else `0`,
+backed by Mathlib's `Matrix.permMatrixHom`. -/
+def permUnitary {k : ℕ} (e : Fin k ≃ Fin k) : unitary (Mat k ℂ) :=
+  ⟨Matrix.permMatrixHom e, by
+    rw [Unitary.mem_iff]
+    have hstar : star (Matrix.permMatrixHom (n := Fin k) (R := ℂ) e) =
+        Matrix.permMatrixHom e⁻¹ := by
+      simp [Matrix.star_eq_conjTranspose, Matrix.permMatrixHom_apply]
+    rw [hstar, ← map_mul, ← map_mul, inv_mul_cancel, mul_inv_cancel, map_one]
+    exact ⟨rfl, rfl⟩⟩
+
+lemma permUnitary_apply {k : ℕ} (e : Fin k ≃ Fin k) (i j : Fin k) :
+    (permUnitary e).1 i j = if e j = i then 1 else 0 := by
+  change (e⁻¹ : Equiv.Perm (Fin k)).toPEquiv.toMatrix i j = _
+  rw [PEquiv.toMatrix_toPEquiv_apply, Pi.single_apply]
+  have h : j = e.symm i ↔ e j = i :=
+    ⟨fun h => by simp [h], fun h => by rw [← h, e.symm_apply_apply]⟩
+  change (if j = e.symm i then (1 : ℂ) else 0) = _
+  simp only [h]
+
+/-- The rank-`r` diagonal projection `diag(1, …, 1, 0, …, 0)` in `Mat N ℂ`. -/
+def stdProjℂ (N r : ℕ) : Mat N ℂ :=
+  Matrix.diagonal fun i : Fin N => if i.val < r then (1 : ℂ) else 0
+
+lemma isStarProjection_stdProjℂ (N r : ℕ) : IsStarProjection (stdProjℂ N r) := by
+  refine ⟨?_, ?_⟩
+  · rw [IsIdempotentElem, stdProjℂ, Matrix.diagonal_mul_diagonal]
+    congr 1; ext i; by_cases h : i.val < r <;> simp [h]
+  · rw [IsSelfAdjoint, stdProjℂ, Matrix.star_eq_conjTranspose]
+    ext i j
+    by_cases hij : i = j
+    · subst hij; by_cases h : i.val < r <;> simp [Matrix.conjTranspose_apply, h]
+    · simp [Matrix.conjTranspose_apply, hij, Ne.symm hij]
+
+/-- Every self-adjoint projection in `Mat N ℂ` is unitarily equivalent to `stdProjℂ N r`
+for some `r ≤ N` (via the spectral theorem and a permutation unitary). -/
+lemma exists_unitary_conj_eq_stdProjℂ {N : ℕ} {q : Mat N ℂ} (hq : IsStarProjection q) :
+    ∃ (r : ℕ) (u : unitary (Mat N ℂ)), r ≤ N ∧ u.1 * q * star u.1 = stdProjℂ N r := by
+  have hH : q.IsHermitian := hq.isSelfAdjoint.star_eq
+  let U := hH.eigenvectorUnitary
+  have heig := proj_complex_eigenvalues_zero_or_one hq
+  let S : Finset (Fin N) := Finset.univ.filter fun i => hH.eigenvalues i = 1
+  let r := S.card
+  let T : Finset (Fin N) := Finset.univ.filter fun i => i.val < r
+  have hr : r ≤ N := by
+    calc r = S.card := rfl
+      _ ≤ (Finset.univ : Finset (Fin N)).card := Finset.card_le_univ S
+      _ = N := Fintype.card_fin N
+  have hTcard : T.card = r := by
+    have hbij : {i : Fin N // i ∈ T} ≃ Fin r :=
+      { toFun := fun ⟨i, hi⟩ => ⟨i.val, (Finset.mem_filter.mp hi).2⟩
+        invFun := fun k => ⟨⟨k.val, lt_of_lt_of_le k.isLt hr⟩, by
+          simp only [T, Finset.mem_filter, Finset.mem_univ, true_and]; exact k.isLt⟩
+        left_inv := fun ⟨i, _⟩ => Subtype.ext (Fin.ext rfl)
+        right_inv := fun k => Fin.ext rfl }
+    rw [← Fintype.card_coe T, Fintype.card_congr hbij, Fintype.card_fin]
+  have hS_eq : S.card = T.card := by rw [hTcard]
+  let fST : {i // i ∈ S} ≃ {i // i ∈ T} :=
+    Fintype.equivOfCardEq (by rw [Fintype.card_coe, Fintype.card_coe, hS_eq])
+  let fc : {i : Fin N // i ∉ S} ≃ {i : Fin N // i ∉ T} :=
+    Fintype.equivOfCardEq (by
+      have hc : ∀ W : Finset (Fin N), Fintype.card {i : Fin N // i ∉ W} = N - W.card := fun W => by
+        have hbij : {i : Fin N // i ∉ W} ≃ {i : Fin N // i ∈ Wᶜ} :=
+          { toFun := fun ⟨i, hi⟩ => ⟨i, Finset.mem_compl.mpr hi⟩
+            invFun := fun ⟨i, hi⟩ => ⟨i, Finset.mem_compl.mp hi⟩
+            left_inv := fun _ => rfl
+            right_inv := fun _ => rfl }
+        rw [Fintype.card_congr hbij, Fintype.card_coe, Finset.card_compl, Fintype.card_fin]
+      rw [hc S, hc T, hS_eq])
+  let e : Equiv.Perm (Fin N) :=
+    (Equiv.sumCompl (· ∈ S)).symm.trans ((Equiv.sumCongr fST fc).trans (Equiv.sumCompl (· ∈ T)))
+  let P : unitary (Mat N ℂ) := permUnitary e
+  refine ⟨r, P * star U, hr, ?_⟩
+  have hD : Matrix.diagonal (fun j => (hH.eigenvalues j : ℂ)) =
+      Matrix.diagonal (fun j => if j ∈ S then (1 : ℂ) else 0) := by
+    congr 1; ext j
+    rcases heig j with h0 | h1
+    · simp [S, h0]
+    · simp [S, h1]
+  have hconjU : star U.1 * q * U.1 = Matrix.diagonal (fun j => if j ∈ S then (1 : ℂ) else 0) := by
+    have hU : star U.1 * U.1 = 1 := (Unitary.mem_iff.mp U.2).1
+    calc star U.1 * q * U.1
+        = star U.1 * (U.1 * Matrix.diagonal (fun j => (hH.eigenvalues j : ℂ)) * star U.1) * U.1 := by
+          congr 1; congr 1
+          simpa [U, Unitary.conjStarAlgAut_apply, Function.comp_def] using hH.spectral_theorem
+      _ = (star U.1 * U.1) * Matrix.diagonal (fun j => (hH.eigenvalues j : ℂ)) *
+          (star U.1 * U.1) := by simp only [mul_assoc]
+      _ = Matrix.diagonal (fun j => if j ∈ S then (1 : ℂ) else 0) := by
+          rw [hU, one_mul, mul_one, hD]
+  have hstep : (P * star U).1 * q * star (P * star U).1 =
+      P.1 * Matrix.diagonal (fun j => if j ∈ S then (1 : ℂ) else 0) * star P.1 := by
+    change (P.1 * star U.1) * q * star (P.1 * star U.1) = _
+    rw [star_mul, star_star, ← hconjU]
+    simp only [mul_assoc]
+  rw [hstep]
+  ext i j
+  rw [Matrix.mul_apply, Matrix.star_eq_conjTranspose]
+  rw [Finset.sum_eq_single (e.symm j)]
+  · rw [Matrix.mul_apply]
+    rw [Finset.sum_eq_single (e.symm i)]
+    · by_cases hij : i = j
+      · subst hij
+        have hmem_iff : e.symm i ∈ S ↔ i.val < r := by
+          have hi_iff : i ∈ T ↔ e.symm i ∈ S := by
+            constructor
+            · intro hi
+              have h := congrArg e.symm
+                (show e (fST.symm ⟨i, hi⟩).1 = i by simp [e, (fST.symm ⟨i, hi⟩).2])
+              rw [Equiv.symm_apply_apply] at h; rw [← h]; exact (fST.symm ⟨i, hi⟩).2
+            · intro hi
+              have h : e (e.symm i) ∈ T := by
+                simp only [e, Equiv.trans_apply, Equiv.sumCompl_symm_apply_of_pos hi,
+                  Equiv.sumCongr_apply, Sum.map_inl, Equiv.sumCompl_apply_inl]
+                exact (fST ⟨e.symm i, hi⟩).2
+              rwa [Equiv.apply_symm_apply] at h
+          simpa [T] using hi_iff.symm
+        simp [P, permUnitary_apply, stdProjℂ, Matrix.conjTranspose_apply, hmem_iff]
+      · have hne : e.symm i ≠ e.symm j := fun h => hij (e.symm.injective h)
+        simp [P, permUnitary_apply, stdProjℂ, Matrix.conjTranspose_apply, hij, hne]
+    · intro k _ hk
+      have hne : e k ≠ i := fun h => hk (by rw [← h, Equiv.symm_apply_apply])
+      simp [P, permUnitary_apply, hne]
+    · intro hmem; exact absurd (Finset.mem_univ _) hmem
+  · intro k _ hk
+    have hne : e k ≠ j := fun h => hk (by rw [← h, Equiv.symm_apply_apply])
+    simp [P, permUnitary_apply, Matrix.conjTranspose_apply, hne]
+  · intro hmem; exact absurd (Finset.mem_univ _) hmem
+
 /-- The Murray–von Neumann monoid of `ℂ` is isomorphic to `ℕ` via matrix rank
 (Rørdam Section 3.3). -/
 noncomputable def vMonoidComplexEquiv : VMonoid ℂ ≃+ ℕ :=
@@ -409,144 +538,73 @@ noncomputable def vMonoidComplexEquiv : VMonoid ℂ ≃+ ℕ :=
         change VMonoid.mk (1 : Mat (m + n) ℂ) _ =
           VMonoid.mk (diagSum (1 : Mat m ℂ) (1 : Mat n ℂ)) _
         simp only [diagSum_one] }
+  have hrank_one : ∀ k : ℕ, (1 : Mat k ℂ).rank = k := fun k => by
+    have htr := proj_complex_trace_eq_rank (IsStarProjection.one (Mat k ℂ))
+    exact Nat.cast_injective (R := ℂ) (htr.symm.trans (by simp [Matrix.trace]))
   AddMonoidHom.toAddEquiv toF invF
     (by
       ext x
       refine Quotient.inductionOn x fun ⟨n, p, hp⟩ => ?_
       change VMonoid.mk (1 : Mat p.rank ℂ) (IsStarProjection.one _) = VMonoid.mk p hp
-      have hH : p.IsHermitian := hp.isSelfAdjoint.star_eq
-      let r := p.rank
-      let S : Finset (Fin n) := Finset.univ.filter (fun i => hH.eigenvalues i ≠ 0)
-      have hcardS : S.card = r := by
-        rw [show r = p.rank from rfl, hH.rank_eq_card_non_zero_eigs, Fintype.card_subtype]
-      have hcardSc : (Sᶜ : Finset (Fin n)).card = n - r := by
-        rw [Finset.card_compl, Fintype.card_fin, hcardS]
-      let eS : Fin r ≃ {i // i ∈ S} := (Fintype.equivFinOfCardEq (by simp [hcardS])).symm
-      let eSc : Fin (n - r) ≃ {i // i ∈ Sᶜ} := (Fintype.equivFinOfCardEq ((Fintype.card_coe _).trans hcardSc)).symm
-      let e : Fin (r + (n - r)) ≃ Fin n :=
-        finSumFinEquiv.symm.trans ((Equiv.sumCongr eS eSc).trans
-          ((Equiv.sumCongr (Equiv.refl _) (Equiv.subtypeEquivRight fun x => Finset.mem_compl)).trans
-            (Equiv.sumCompl (· ∈ S))))
-      have he_diag : (p.reindex e.symm e.symm) =
-          hH.eigenvectorUnitary.1.reindex e.symm e.symm *
-            diagSum (1 : Mat r ℂ) (0 : Mat (n - r) ℂ) *
-            star (hH.eigenvectorUnitary.1.reindex e.symm e.symm) := by
-        have hspec := hH.spectral_theorem
-        have hD : (Matrix.diagonal (fun i => (hH.eigenvalues i : ℂ))).reindex e.symm e.symm =
-            diagSum (1 : Mat r ℂ) (0 : Mat (n - r) ℂ) := by
-          ext i j
-          rw [Matrix.reindex_apply, Matrix.submatrix_apply, Matrix.diagonal_apply]
-          have hval : ∀ k : Fin (r + (n - r)),
-              (hH.eigenvalues (e k) : ℂ) = if k.val < r then 1 else 0 := by
-            intro k
-            by_cases hk : k.val < r
-            · have hk' : k = Fin.castAdd (n - r) ⟨k.val, hk⟩ := Fin.ext rfl
-              have hmem : e k ∈ S := by
-                have he : e (Fin.castAdd (n - r) ⟨k.val, hk⟩) = (eS ⟨k.val, hk⟩).1 := by
-                  simp only [e, Equiv.trans_apply, finSumFinEquiv_symm_apply_castAdd,
-                    Equiv.sumCongr_apply, Sum.map_inl, Equiv.refl_apply,
-                    Equiv.sumCompl_apply_inl]
-                rw [hk', he]
-                exact (eS ⟨k.val, hk⟩).2
-              simp only [S, Finset.mem_filter, Finset.mem_univ, true_and] at hmem
-              rcases proj_complex_eigenvalues_zero_or_one hp (e k) with h0 | h1
-              · exact absurd h0 hmem
-              · simp [hk, h1]
-            · have hk' : k = Fin.natAdd r ⟨k.val - r, by omega⟩ :=
-                Fin.ext (by change k.val = r + (k.val - r); omega)
-              have hmem : e k ∈ Sᶜ := by
-                have he : e (Fin.natAdd r ⟨k.val - r, by omega⟩) = (eSc ⟨k.val - r, by omega⟩).1 := by
-                  simp only [e, Equiv.trans_apply, finSumFinEquiv_symm_apply_natAdd,
-                    Equiv.sumCongr_apply, Sum.map_inr, Equiv.subtypeEquivRight_apply_coe,
-                    Equiv.sumCompl_apply_inr]
-                rw [hk', he]
-                exact (eSc ⟨k.val - r, by omega⟩).2
-              simp only [S, Finset.mem_compl, Finset.mem_filter, Finset.mem_univ, true_and,
-                not_not] at hmem
-              simp [hk, hmem]
-          by_cases hk : i.val < r
-          · have hi' : i = Fin.castAdd (n - r) ⟨i.val, hk⟩ := Fin.ext rfl
-            by_cases hj : j.val < r
-            · have hj' : j = Fin.castAdd (n - r) ⟨j.val, hj⟩ := Fin.ext rfl
-              rw [hi', hj', diagSum_apply_castAdd]
-              simp only [Matrix.one_apply, Equiv.symm_symm, e.apply_eq_iff_eq]
-              have h1 := hval (Fin.castAdd (n - r) ⟨i.val, hk⟩)
-              simp only [Fin.val_castAdd, hk, ↓reduceIte] at h1
-              have h1' : (hH.eigenvalues (e (Fin.castAdd (n - r) ⟨i.val, hk⟩)) : ℂ) = 1 := h1
-              by_cases hij : (⟨i.val, hk⟩ : Fin r) = ⟨j.val, hj⟩
-              · have hije : i = j := Fin.ext (congrArg (fun x : Fin r => x.val) hij)
-                subst hije
-                rw [ite_eq_left hij, ite_eq_left rfl, h1']
-              · have hne : Fin.castAdd (n - r) ⟨i.val, hk⟩ ≠ Fin.castAdd (n - r) ⟨j.val, hj⟩ :=
-                  fun h => hij (Fin.ext (congrArg (fun x : Fin (r + (n - r)) => x.val) h))
-                rw [ite_eq_right hij, ite_eq_right hne]
-            · let j' : Fin (n - r) := ⟨j.val - r, by omega⟩
-              have hj' : j = Fin.natAdd r j' :=
-                Fin.ext (by change j.val = r + (j.val - r); omega)
-              rw [hi', hj', diagSum_apply_castAdd_natAdd]
-              simp only [Equiv.symm_symm, e.apply_eq_iff_eq]
-              have hne : Fin.castAdd (n - r) ⟨i.val, hk⟩ ≠ Fin.natAdd r j' :=
-                fun h => by
-                  have := congrArg (fun x : Fin (r + (n - r)) => x.val) h
-                  simp only [Fin.val_castAdd, Fin.val_natAdd] at this
-                  omega
-              rw [ite_eq_right hne]
-          · let i' : Fin (n - r) := ⟨i.val - r, by omega⟩
-            have hi' : i = Fin.natAdd r i' :=
-              Fin.ext (by change i.val = r + (i.val - r); omega)
-            by_cases hj : j.val < r
-            · have hj' : j = Fin.castAdd (n - r) ⟨j.val, hj⟩ := Fin.ext rfl
-              rw [hi', hj', diagSum_apply_natAdd_castAdd]
-              simp only [Equiv.symm_symm, e.apply_eq_iff_eq]
-              have hne : Fin.natAdd r i' ≠ Fin.castAdd (n - r) ⟨j.val, hj⟩ :=
-                fun h => by
-                  have := congrArg (fun x : Fin (r + (n - r)) => x.val) h
-                  simp only [Fin.val_castAdd, Fin.val_natAdd] at this
-                  omega
-              rw [ite_eq_right hne]
-            · let j' : Fin (n - r) := ⟨j.val - r, by omega⟩
-              have hj' : j = Fin.natAdd r j' :=
-                Fin.ext (by change j.val = r + (j.val - r); omega)
-              rw [hi', hj', diagSum_apply_natAdd]
-              simp only [Matrix.zero_apply, Equiv.symm_symm, e.apply_eq_iff_eq]
-              have h0 := hval (Fin.natAdd r i')
-              simp only [Fin.val_natAdd, show ¬ r + i'.val < r by omega, ↓reduceIte] at h0
-              by_cases hij : Fin.natAdd r i' = Fin.natAdd r j'
-              · rw [ite_eq_left hij, h0]
-              · rw [ite_eq_right hij]
-        rw [← hD]
-        conv_lhs => rw [hspec]
-        simp only [Unitary.conjStarAlgAut_apply, Matrix.reindex_apply, Matrix.submatrix_mul_equiv,
-          Matrix.star_eq_conjTranspose, Matrix.conjTranspose_submatrix, RCLike.ofReal_eq_complex_ofReal,
-          Function.comp_def, mul_assoc]
-      have hUr : (hH.eigenvectorUnitary.1.reindex e.symm e.symm) ∈ unitary (Mat (r + (n - r)) ℂ) := by
-        rw [Unitary.mem_iff]
-        constructor <;>
-          (simp only [Matrix.reindex_apply, Matrix.star_eq_conjTranspose,
-            Matrix.conjTranspose_submatrix, Matrix.submatrix_mul_equiv]
-           have hU := Unitary.mem_iff.mp hH.eigenvectorUnitary.2
-           rw [← Matrix.star_eq_conjTranspose]
-           first
-           | rw [hU.1]
-           | rw [hU.2]
-           ext i j; simp [Matrix.one_apply])
+      obtain ⟨r, u, hr, hu⟩ := exists_unitary_conj_eq_stdProjℂ hp
+      let e : Fin n ≃ Fin (r + (n - r)) := finCongr (Nat.add_sub_cancel' hr).symm
+      have he_eq : (stdProjℂ n r).reindex e e =
+          diagSum (1 : Mat r ℂ) (0 : Mat (n - r) ℂ) := by
+        ext i j
+        rw [Matrix.reindex_apply, Matrix.submatrix_apply, stdProjℂ, Matrix.diagonal_apply]
+        by_cases hi : i.val < r <;> by_cases hj : j.val < r
+        · have hi' : i = Fin.castAdd (n - r) ⟨i.val, hi⟩ := Fin.ext rfl
+          have hj' : j = Fin.castAdd (n - r) ⟨j.val, hj⟩ := Fin.ext rfl
+          conv_rhs => rw [hi', hj', diagSum_apply_castAdd]
+          simp [e, hi, Matrix.one_apply, Fin.ext_iff]
+        · have hi' : i = Fin.castAdd (n - r) ⟨i.val, hi⟩ := Fin.ext rfl
+          have hj' : j = Fin.natAdd r ⟨j.val - r, by omega⟩ := Fin.ext (by simp; omega)
+          conv_rhs => rw [hi', hj', diagSum_apply_castAdd_natAdd]
+          have hne : (e.symm i : Fin n) ≠ e.symm j := fun h => by
+            have := congrArg Fin.val h; dsimp [e] at this; omega
+          simp [hne]
+        · have hi' : i = Fin.natAdd r ⟨i.val - r, by omega⟩ := Fin.ext (by simp; omega)
+          have hj' : j = Fin.castAdd (n - r) ⟨j.val, hj⟩ := Fin.ext rfl
+          conv_rhs => rw [hi', hj', diagSum_apply_natAdd_castAdd]
+          have hne : (e.symm i : Fin n) ≠ e.symm j := fun h => by
+            have := congrArg Fin.val h; dsimp [e] at this; omega
+          simp [hne]
+        · have hi' : i = Fin.natAdd r ⟨i.val - r, by omega⟩ := Fin.ext (by simp; omega)
+          have hj' : j = Fin.natAdd r ⟨j.val - r, by omega⟩ := Fin.ext (by simp; omega)
+          conv_rhs => rw [hi', hj', diagSum_apply_natAdd]
+          simp [e, hi]
       have h1 : VMonoid.mk (diagSum (1 : Mat r ℂ) (0 : Mat (n - r) ℂ))
           (isStarProjection_diagSum (IsStarProjection.one _) (IsStarProjection.zero _)) =
           VMonoid.mk (1 : Mat r ℂ) (IsStarProjection.one _) :=
         VMonoid.mk_diagSum_zero_right (n - r) (IsStarProjection.one _)
-      have h2 : VMonoid.mk (p.reindex e.symm e.symm) (isStarProjection_reindex e.symm hp) =
+      have h2 : VMonoid.mk (stdProjℂ n r) (isStarProjection_stdProjℂ n r) =
           VMonoid.mk (diagSum (1 : Mat r ℂ) (0 : Mat (n - r) ℂ))
-            (isStarProjection_diagSum (IsStarProjection.one _) (IsStarProjection.zero _)) :=
-        Quotient.sound (ProjZeroEq.of_mvNEq _ _ (UnitaryEq.mvNEq (isStarProjection_diagSum (IsStarProjection.one _) (IsStarProjection.zero _)) ⟨⟨_, hUr⟩, he_diag.symm⟩).symm)
-      have h3 : VMonoid.mk p hp =
-          VMonoid.mk (p.reindex e.symm e.symm) (isStarProjection_reindex e.symm hp) :=
-        Quotient.sound (projZeroEq_reindex e.symm hp)
-      exact (h3.trans (h2.trans h1)).symm)
+            (isStarProjection_diagSum (IsStarProjection.one _) (IsStarProjection.zero _)) := by
+        have h2a : VMonoid.mk (stdProjℂ n r) (isStarProjection_stdProjℂ n r) =
+            VMonoid.mk ((stdProjℂ n r).reindex e e)
+              (isStarProjection_reindex e (isStarProjection_stdProjℂ n r)) :=
+          Quotient.sound (projZeroEq_reindex e (isStarProjection_stdProjℂ n r))
+        have h2b : VMonoid.mk ((stdProjℂ n r).reindex e e)
+              (isStarProjection_reindex e (isStarProjection_stdProjℂ n r)) =
+            VMonoid.mk (diagSum (1 : Mat r ℂ) (0 : Mat (n - r) ℂ))
+              (isStarProjection_diagSum (IsStarProjection.one _) (IsStarProjection.zero _)) :=
+          congrArg (Quotient.mk (projZeroSetoid ℂ))
+            (Sigma.ext rfl (heq_of_eq (Subtype.ext he_eq)))
+        exact h2a.trans h2b
+      have h3 : VMonoid.mk p hp = VMonoid.mk (stdProjℂ n r) (isStarProjection_stdProjℂ n r) :=
+        Quotient.sound (ProjZeroEq.of_mvNEq hp (isStarProjection_stdProjℂ n r)
+          (UnitaryEq.mvNEq hp ⟨u, hu⟩))
+      have hp_eq : VMonoid.mk p hp = VMonoid.mk (1 : Mat r ℂ) (IsStarProjection.one _) :=
+        h3.trans (h2.trans h1)
+      have hr_eq : p.rank = r := by
+        have := congrArg toF hp_eq
+        change p.rank = (1 : Mat r ℂ).rank at this
+        exact this.trans (hrank_one r)
+      rw [hr_eq]
+      exact hp_eq.symm)
     (by
       apply AddMonoidHom.ext; intro k
-      change (1 : Mat k ℂ).rank = k
-      have htr := proj_complex_trace_eq_rank (IsStarProjection.one (Mat k ℂ))
-      exact Nat.cast_injective (R := ℂ) (htr.symm.trans (by simp [Matrix.trace])))
+      exact hrank_one k)
 
 /-- **`K₀(ℂ) ≅ ℤ`** for the unital definition (Rørdam Section 3.3). -/
 noncomputable def k0UnitalComplexEquiv : K0Unital ℂ ≃+ ℤ :=

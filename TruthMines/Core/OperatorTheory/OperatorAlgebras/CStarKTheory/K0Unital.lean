@@ -40,24 +40,10 @@ variable {A B C : Type*} [Ring A] [StarRing A] [Algebra ℂ A]
   [Ring B] [StarRing B] [Algebra ℂ B]
   [Ring C] [StarRing C] [Algebra ℂ C]
 
-omit [Algebra ℂ A] in
 lemma isStarProjection_reindex {m n : ℕ} (e : Fin m ≃ Fin n) {p : Mat m A}
-    (hp : IsStarProjection p) : IsStarProjection (p.reindex e e) := by
-  rw [isStarProjection_iff] at hp ⊢
-  constructor
-  · show p.reindex e e * p.reindex e e = p.reindex e e
-    ext i j
-    simp only [Matrix.reindex_apply, Matrix.submatrix_apply, Matrix.mul_apply]
-    rw [← e.sum_comp]
-    simp only [Equiv.symm_apply_apply]
-    exact congrFun (congrFun hp.1.eq (e.symm i)) (e.symm j)
-  · show star (p.reindex e e) = p.reindex e e
-    ext i j
-    simp only [Matrix.reindex_apply, Matrix.submatrix_apply, Matrix.star_eq_conjTranspose,
-      Matrix.conjTranspose_apply]
-    exact congrFun (congrFun hp.2.star_eq (e.symm i)) (e.symm j)
+    (hp : IsStarProjection p) : IsStarProjection (p.reindex e e) :=
+  IsStarProjection.map hp (reindexStarAlgEquiv e)
 
-omit [Algebra ℂ A] in
 /-- Any reindexing `p.reindex e e` of a projection is `∼_0`-equivalent to `p`. -/
 lemma projZeroEq_reindex {m n : ℕ} (e : Fin m ≃ Fin n) {p : Mat m A} (hp : IsStarProjection p) :
     ProjZeroEq ⟨m, p, hp⟩ ⟨n, p.reindex e e, isStarProjection_reindex e hp⟩ := by
@@ -190,7 +176,6 @@ lemma projZeroEq_add_zero (p : ProjInf A) :
     rw [Matrix.mul_apply] at hmul
     simpa only [Matrix.conjTranspose_apply, v, Equiv.apply_symm_apply] using hmul
 
-omit [Algebra ℂ A] in
 lemma projZeroEq_add_comm (p q : ProjInf A) :
     ProjZeroEq (projSum p q) (projSum q p) := by
   let e : Fin (p.1 + q.1) ≃ Fin (q.1 + p.1) :=
@@ -201,7 +186,6 @@ lemma projZeroEq_add_comm (p q : ProjInf A) :
   cases h1 : finSumFinEquiv.symm i <;> cases h2 : finSumFinEquiv.symm j <;>
     simp [diagSum, e, Matrix.reindex_apply, h1, h2]
 
-omit [Algebra ℂ A] in
 lemma projZeroEq_add_assoc (p q r : ProjInf A) :
     ProjZeroEq (projSum (projSum p q) r) (projSum p (projSum q r)) := by
   let e : Fin ((p.1 + q.1) + r.1) ≃ Fin (p.1 + (q.1 + r.1)) :=
