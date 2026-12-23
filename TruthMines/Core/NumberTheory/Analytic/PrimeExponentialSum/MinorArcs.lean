@@ -13,11 +13,12 @@ most `P`. Off the major arcs, Dirichlet's approximation theorem and Vinogradov's
 `|S(α)| ≤ 30 (2 N / √P + N^{4/5}) (1 + log N)⁴` (`norm_primeExpSum_le_of_notMem_majorArcs`).
 
 With the circle-method identity
-`∫₀¹ S(α)^k e(-n α) dα = ∑_{n₁ + ⋯ + n_k = n} Λ(n₁) ⋯ Λ(n_k)` (`integral_primeExpSum_pow`) and
-Parseval (`integral_norm_primeExpSum_sq`), this reduces the count of ordered representations of `N`
-as a sum of three prime powers, weighted by `Λ(n₁) Λ(n₂) Λ(n₃)`, to the major arcs with an explicit
-error (`norm_ternary_sub_majorArcs_le`). Taking `P` a power of `1 + log N` makes the error
-`O(N² / (log N)^A)` for any `A` (`exists_norm_ternary_sub_majorArcs_le`).
+`∫₀¹ S(α)^k e(-n α) dα = ∑_{n₁ + ⋯ + n_k = n} Λ(n₁) ⋯ Λ(n_k)` (`integral_primeExpSum_pow`, a case
+of `integral_sum_mul_fourierChar_pow`) and Parseval (`integral_norm_primeExpSum_sq`), this reduces
+the count of ordered representations of `N` as a sum of three prime powers, weighted by
+`Λ(n₁) Λ(n₂) Λ(n₃)`, to the major arcs with an explicit error (`norm_ternary_sub_majorArcs_le`).
+Taking `P` a power of `1 + log N` makes the error `O(N² / (log N)^A)` for any `A`
+(`exists_norm_ternary_sub_majorArcs_le`).
 
 ## References
 
@@ -138,19 +139,20 @@ private lemma coe_fourierChar_sum {ι : Type*} (s : Finset ι) (f : ι → ℝ) 
   | insert i s hi ih =>
     rw [sum_insert hi, prod_insert hi, AddChar.map_add_eq_mul, Circle.coe_mul, ih]
 
-/-- **The circle-method identity**: for `n ≤ N`, the `n`-th Fourier coefficient of `S(α)^k` counts
-the representations of `n` as an ordered sum of `k` prime powers, weighted by `Λ`. -/
-theorem integral_primeExpSum_pow (k : ℕ) {n N : ℕ} (hn : n ≤ N) :
-    ∫ α in (0 : ℝ)..1, primeExpSum N α ^ k * (𝐞 (-(α * n)) : ℂ) =
-      ((∑ x ∈ Finset.piAntidiag (univ : Finset (Fin k)) n, ∏ i, Λ (x i) : ℝ) : ℂ) := by
-  have h1 : ∀ α : ℝ, primeExpSum N α ^ k * (𝐞 (-(α * n)) : ℂ) =
+/-- **The circle-method identity** for general coefficients `c` with `c 0 = 0`: for `n ≤ N`, the
+`n`-th Fourier coefficient of `(∑_{m ≤ N} c(m) e(α m))^k` is the sum of `c(n₁) ⋯ c(n_k)` over
+`n₁ + ⋯ + n_k = n`. -/
+theorem integral_sum_mul_fourierChar_pow {c : ℕ → ℂ} (hc : c 0 = 0) (k : ℕ) {n N : ℕ}
+    (hn : n ≤ N) :
+    ∫ α in (0 : ℝ)..1, (∑ m ∈ Ioc 0 N, c m * (𝐞 (α * m) : ℂ)) ^ k * (𝐞 (-(α * n)) : ℂ) =
+      ∑ x ∈ Finset.piAntidiag (univ : Finset (Fin k)) n, ∏ i, c (x i) := by
+  have h1 : ∀ α : ℝ, (∑ m ∈ Ioc 0 N, c m * (𝐞 (α * m) : ℂ)) ^ k * (𝐞 (-(α * n)) : ℂ) =
       ∑ x ∈ Fintype.piFinset fun _ : Fin k ↦ Ioc 0 N,
-        ((∏ i, Λ (x i) : ℝ) : ℂ) * (𝐞 (α * ((∑ i, (x i : ℤ) - n : ℤ) : ℝ)) : ℂ) := by
+        (∏ i, c (x i)) * (𝐞 (α * ((∑ i, (x i : ℤ) - n : ℤ) : ℝ)) : ℂ) := by
     intro α
-    have h2 : primeExpSum N α ^ k = ∏ _i : Fin k, primeExpSum N α := by simp
-    rw [h2]
-    simp only [primeExpSum]
-    rw [prod_univ_sum, sum_mul]
+    have h2 : (∑ m ∈ Ioc 0 N, c m * (𝐞 (α * m) : ℂ)) ^ k =
+        ∏ _i : Fin k, ∑ m ∈ Ioc 0 N, c m * (𝐞 (α * m) : ℂ) := by simp
+    rw [h2, prod_univ_sum, sum_mul]
     refine sum_congr rfl fun x _ ↦ ?_
     have h3 : (∏ i, (𝐞 (α * x i) : ℂ)) = 𝐞 (∑ i, α * x i) :=
       (coe_fourierChar_sum univ fun i ↦ α * x i).symm
@@ -162,7 +164,6 @@ theorem integral_primeExpSum_pow (k : ℕ) {n N : ℕ} (hn : n ≤ N) :
   simp only [h1]
   rw [intervalIntegral.integral_finsetSum]
   · simp only [intervalIntegral.integral_const_mul, integral_fourierChar_mul_int]
-    push_cast
     simp only [mul_ite, mul_one, mul_zero]
     rw [← sum_filter]
     refine sum_subset ?_ ?_
@@ -189,9 +190,17 @@ theorem integral_primeExpSum_pow (k : ℕ) {n N : ℕ} (hn : n ≤ N) :
           refine h (sub_eq_zero.2 ?_)
           exact_mod_cast hx.1
       obtain ⟨i, hi⟩ := h4
-      exact prod_eq_zero (mem_univ i) (by rw [hi]; simp)
+      exact prod_eq_zero (mem_univ i) (by rw [hi, hc])
   · intro x _
     exact Continuous.intervalIntegrable (by fun_prop) _ _
+
+/-- The circle-method identity for primes: for `n ≤ N`, the `n`-th Fourier coefficient of `S(α)^k`
+counts the representations of `n` as an ordered sum of `k` prime powers, weighted by `Λ`. -/
+theorem integral_primeExpSum_pow (k : ℕ) {n N : ℕ} (hn : n ≤ N) :
+    ∫ α in (0 : ℝ)..1, primeExpSum N α ^ k * (𝐞 (-(α * n)) : ℂ) =
+      ((∑ x ∈ Finset.piAntidiag (univ : Finset (Fin k)) n, ∏ i, Λ (x i) : ℝ) : ℂ) := by
+  push_cast
+  exact integral_sum_mul_fourierChar_pow (c := fun m ↦ (Λ m : ℂ)) (by simp) k hn
 
 /-- **Parseval's identity** for the exponential sum over primes. -/
 theorem integral_norm_primeExpSum_sq (N : ℕ) :
@@ -276,7 +285,8 @@ theorem norm_ternary_sub_majorArcs_le {N : ℕ} (hN : 0 < N) {P : ℝ} (hP : 1 �
         rw [hC, h4]
         ring
 
-private lemma one_add_log_pow_le (k : ℕ) (hk : 0 < k) {x : ℝ} (hx : 1 ≤ x) :
+/-- Powers of `1 + log x` are `O(x^{1/5})`, with an explicit constant. -/
+theorem one_add_log_pow_le (k : ℕ) (hk : 0 < k) {x : ℝ} (hx : 1 ≤ x) :
     (1 + Real.log x) ^ k ≤ (1 + 5 * k) ^ k * x ^ (1 / 5 : ℝ) := by
   have hkr : (0 : ℝ) < k := by exact_mod_cast hk
   have hx0 : 0 ≤ x := by linarith
