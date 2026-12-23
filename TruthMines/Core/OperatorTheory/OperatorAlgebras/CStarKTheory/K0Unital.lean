@@ -23,7 +23,7 @@ Using Mathlib's `Algebra.GrothendieckAddGroup`, this file constructs:
 ## References
 
 * M. Rørdam, F. Larsen, N. J. Laustsen, *An Introduction to K-Theory for C*-Algebras*,
-  Cambridge University Press, 2000, Ch. 3 (Definitions 3.1.1, Propositions 3.1.4–3.1.7, 3.2.2).
+  Cambridge University Press, 2000, Ch. 3 (Sections 3.1–3.2), Ch. 4 (Section 4.1).
 * B. Blackadar, *K-Theory for Operator Algebras*, 2nd ed., Cambridge University Press, 1998,
   Ch. V.
 -/
@@ -39,14 +39,6 @@ section VMonoid
 variable {A B C : Type*} [Ring A] [StarRing A] [Algebra ℂ A]
   [Ring B] [StarRing B] [Algebra ℂ B]
   [Ring C] [StarRing C] [Algebra ℂ C]
-
-omit [Algebra ℂ A] in
-lemma isStarProjection_zero_mat {n : ℕ} : IsStarProjection (0 : Mat n A) :=
-  (isStarProjection_iff _).mpr ⟨show (0 : Mat n A) * 0 = 0 by simp, show star (0 : Mat n A) = 0 by simp⟩
-
-omit [Algebra ℂ A] in
-lemma isStarProjection_one_mat {n : ℕ} : IsStarProjection (1 : Mat n A) :=
-  (isStarProjection_iff _).mpr ⟨show (1 : Mat n A) * 1 = 1 by simp, show star (1 : Mat n A) = 1 by simp⟩
 
 omit [Algebra ℂ A] in
 lemma isStarProjection_reindex {m n : ℕ} (e : Fin m ≃ Fin n) {p : Mat m A}
@@ -144,7 +136,7 @@ private lemma proj_mul_conjTranspose {n : ℕ} {p : Mat n A} (hp : IsStarProject
 
 omit [Algebra ℂ A] in
 lemma projZeroEq_zero_add (p : ProjInf A) :
-    ProjZeroEq (projSum ⟨0, 0, isStarProjection_zero_mat⟩ p) p := by
+    ProjZeroEq (projSum ⟨0, 0, (IsStarProjection.zero _)⟩ p) p := by
   let v : Matrix (Fin p.1) (Fin (0 + p.1)) A :=
     fun i j => p.2.1 i (finCongr (Nat.zero_add p.1) j)
   refine ⟨v, ?_, ?_⟩
@@ -172,7 +164,7 @@ lemma projZeroEq_zero_add (p : ProjInf A) :
 
 omit [Algebra ℂ A] in
 lemma projZeroEq_add_zero (p : ProjInf A) :
-    ProjZeroEq (projSum p ⟨0, 0, isStarProjection_zero_mat⟩) p := by
+    ProjZeroEq (projSum p ⟨0, 0, (IsStarProjection.zero _)⟩) p := by
   let v : Matrix (Fin p.1) (Fin (p.1 + 0)) A :=
     fun i j => p.2.1 i (finCongr (Nat.add_zero p.1) j)
   refine ⟨v, ?_, ?_⟩
@@ -244,7 +236,7 @@ lemma projZeroEq_add_assoc (p q r : ProjInf A) :
 
 omit [Algebra ℂ A] in
 lemma projZeroEq_diagSum_zero_right {m : ℕ} (k : ℕ) {p : Mat m A} (hp : IsStarProjection p) :
-    ProjZeroEq ⟨m + k, diagSum p 0, isStarProjection_diagSum hp isStarProjection_zero_mat⟩
+    ProjZeroEq ⟨m + k, diagSum p 0, isStarProjection_diagSum hp (IsStarProjection.zero _)⟩
       ⟨m, p, hp⟩ := by
   let v : Matrix (Fin m) (Fin (m + k)) A :=
     fun i j =>
@@ -289,7 +281,7 @@ def mk {n : ℕ} (p : Mat n A) (hp : IsStarProjection p) : VMonoid A :=
   Quotient.mk (projZeroSetoid A) ⟨n, p, hp⟩
 
 instance : Zero (VMonoid A) where
-  zero := Quotient.mk (projZeroSetoid A) ⟨0, 0, isStarProjection_zero_mat⟩
+  zero := Quotient.mk (projZeroSetoid A) ⟨0, 0, (IsStarProjection.zero _)⟩
 
 instance : Add (VMonoid A) where
   add := Quotient.lift₂ (fun p q => Quotient.mk (projZeroSetoid A) (projSum p q))
@@ -304,7 +296,7 @@ instance : AddCommMonoid (VMonoid A) where
     Quotient.sound (projZeroEq_add_comm p q)
   nsmul := nsmulRec
 
-lemma mk_zero_eq_zero (n : ℕ) : mk (0 : Mat n A) isStarProjection_zero_mat = 0 :=
+lemma mk_zero_eq_zero (n : ℕ) : mk (0 : Mat n A) (IsStarProjection.zero _) = 0 :=
   Quotient.sound ⟨(0 : Matrix (Fin 0) (Fin n) A), by simp, by simp⟩
 
 lemma mk_diagSum {m n : ℕ} {p : Mat m A} {q : Mat n A}
@@ -312,11 +304,11 @@ lemma mk_diagSum {m n : ℕ} {p : Mat m A} {q : Mat n A}
     mk (diagSum p q) (isStarProjection_diagSum hp hq) = mk p hp + mk q hq := rfl
 
 lemma mk_diagSum_zero_right {m : ℕ} (k : ℕ) {p : Mat m A} (hp : IsStarProjection p) :
-    mk (diagSum p (0 : Mat k A)) (isStarProjection_diagSum hp isStarProjection_zero_mat) = mk p hp :=
+    mk (diagSum p (0 : Mat k A)) (isStarProjection_diagSum hp (IsStarProjection.zero _)) = mk p hp :=
   Quotient.sound (projZeroEq_diagSum_zero_right k hp)
 
 lemma mk_add_one_sub {n : ℕ} {p : Mat n A} (hp : IsStarProjection p) :
-    mk p hp + mk (1 - p) (isStarProjection_one_sub hp) = mk (1 : Mat n A) isStarProjection_one_mat := by
+    mk p hp + mk (1 - p) (IsStarProjection.one_sub hp) = mk (1 : Mat n A) (IsStarProjection.one _) := by
   let v : Matrix (Fin n) (Fin (n + n)) A :=
     fun i j =>
       match finSumFinEquiv.symm j with
@@ -325,8 +317,8 @@ lemma mk_add_one_sub {n : ℕ} {p : Mat n A} (hp : IsStarProjection p) :
   have hps : pᴴ = p := by rw [← Matrix.star_eq_conjTranspose, hp.isSelfAdjoint.star_eq]
   have hp2 : p * p = p := hp.isIdempotentElem.eq
   have h1ps : (1 - p)ᴴ = 1 - p := by
-    rw [← Matrix.star_eq_conjTranspose, (isStarProjection_one_sub hp).isSelfAdjoint.star_eq]
-  have h1p2 : (1 - p) * (1 - p) = 1 - p := (isStarProjection_one_sub hp).isIdempotentElem.eq
+    rw [← Matrix.star_eq_conjTranspose, (IsStarProjection.one_sub hp).isSelfAdjoint.star_eq]
+  have h1p2 : (1 - p) * (1 - p) = 1 - p := (IsStarProjection.one_sub hp).isIdempotentElem.eq
   have hp1p : p * (1 - p) = 0 := by rw [mul_sub, mul_one, hp2, sub_self]
   have h1pp : (1 - p) * p = 0 := by rw [sub_mul, one_mul, hp2, sub_self]
   refine Quotient.sound ⟨v, ?_, ?_⟩
@@ -380,7 +372,7 @@ lemma mk_add_one_sub {n : ℕ} {p : Mat n A} (hp : IsStarProjection p) :
 /-- Functoriality on `VMonoid` induced by a unital `⋆`-algebra homomorphism. -/
 def map (φ : A →⋆ₐ[ℂ] B) : VMonoid A →+ VMonoid B where
   toFun := Quotient.lift
-    (fun p => mk (mapMat p.1 φ p.2.1) (isStarProjection_map (mapMat p.1 φ) p.2.2))
+    (fun p => mk (mapMat p.1 φ p.2.1) (IsStarProjection.map p.2.2 (mapMat p.1 φ)))
     fun p q ⟨v, hv1, hv2⟩ => Quotient.sound ⟨v.map φ,
       by
         have h : (v.map φ)ᴴ * v.map φ = (vᴴ * v).map φ := by
@@ -444,7 +436,7 @@ lemma lift_of {G : Type*} [AddCommGroup G] (f : VMonoid A →+ G) (x : VMonoid A
     lift f (of x) = f x :=
   congrFun (congrArg DFunLike.coe ((Algebra.GrothendieckAddGroup.lift (G := G)).left_inv f)) x
 
-lemma classOf_zero (n : ℕ) : classOf (0 : Mat n A) isStarProjection_zero_mat = 0 := by
+lemma classOf_zero (n : ℕ) : classOf (0 : Mat n A) (IsStarProjection.zero _) = 0 := by
   rw [classOf, VMonoid.mk_zero_eq_zero, map_zero]
 
 lemma classOf_diagSum {m n : ℕ} (p : Mat m A) (hp : IsStarProjection p)
@@ -453,13 +445,13 @@ lemma classOf_diagSum {m n : ℕ} (p : Mat m A) (hp : IsStarProjection p)
   rw [classOf, VMonoid.mk_diagSum, map_add, classOf, classOf]
 
 lemma classOf_diagSum_zero_right {m : ℕ} (k : ℕ) (p : Mat m A) (hp : IsStarProjection p) :
-    classOf (diagSum p (0 : Mat k A)) (isStarProjection_diagSum hp isStarProjection_zero_mat) =
+    classOf (diagSum p (0 : Mat k A)) (isStarProjection_diagSum hp (IsStarProjection.zero _)) =
       classOf p hp := by
   rw [classOf, VMonoid.mk_diagSum_zero_right, classOf]
 
 lemma classOf_add_one_sub {n : ℕ} (p : Mat n A) (hp : IsStarProjection p) :
-    classOf p hp + classOf (1 - p) (isStarProjection_one_sub hp) =
-      classOf (1 : Mat n A) isStarProjection_one_mat := by
+    classOf p hp + classOf (1 - p) (IsStarProjection.one_sub hp) =
+      classOf (1 : Mat n A) (IsStarProjection.one _) := by
   rw [classOf, classOf, ← map_add, VMonoid.mk_add_one_sub, classOf]
 
 /-- Functoriality `K₀(φ) : K0Unital A →+ K0Unital B` for a unital `⋆`-homomorphism `φ`. -/
@@ -473,7 +465,7 @@ lemma map_of (φ : A →⋆ₐ[ℂ] B) (x : VMonoid A) :
 
 @[simp]
 lemma map_classOf (φ : A →⋆ₐ[ℂ] B) {n : ℕ} (p : Mat n A) (hp : IsStarProjection p) :
-    map φ (classOf p hp) = classOf (mapMat n φ p) (isStarProjection_map (mapMat n φ) hp) :=
+    map φ (classOf p hp) = classOf (mapMat n φ p) (IsStarProjection.map hp (mapMat n φ)) :=
   map_of φ (VMonoid.mk p hp)
 
 @[simp]
@@ -505,7 +497,7 @@ noncomputable def ofStarAlgEquiv (e : A ≃⋆ₐ[ℂ] B) : K0Unital A ≃+ K0Un
       rw [this, map_id])
 
 /-- Every element of `K0Unital A` is `[p]_0 - [q]_0` for two projections `p, q` of the same
-matrix size `n` (Rørdam Prop. 3.1.7(i)). -/
+matrix size `n` (Rørdam Section 3.1). -/
 theorem exists_eq_classOf_sub (x : K0Unital A) :
     ∃ (n : ℕ) (p q : Mat n A) (hp : IsStarProjection p) (hq : IsStarProjection q),
       x = classOf p hp - classOf q hq := by
@@ -516,15 +508,15 @@ theorem exists_eq_classOf_sub (x : K0Unital A) :
     obtain ⟨⟨n, q, hq⟩, hb⟩ := Quotient.exists_rep b.1
     refine ⟨m + n, diagSum p (0 : Mat n A),
       castMat (Nat.add_comm n m) (diagSum q (0 : Mat m A)),
-      isStarProjection_diagSum hp isStarProjection_zero_mat,
-      isStarProjection_castMat (Nat.add_comm n m) (isStarProjection_diagSum hq isStarProjection_zero_mat), ?_⟩
+      isStarProjection_diagSum hp (IsStarProjection.zero _),
+      isStarProjection_castMat (Nat.add_comm n m) (isStarProjection_diagSum hq (IsStarProjection.zero _)), ?_⟩
     have hq_cast : classOf (castMat (Nat.add_comm n m) (diagSum q (0 : Mat m A)))
-        (isStarProjection_castMat (Nat.add_comm n m) (isStarProjection_diagSum hq isStarProjection_zero_mat)) =
-        classOf (diagSum q (0 : Mat m A)) (isStarProjection_diagSum hq isStarProjection_zero_mat) := by
+        (isStarProjection_castMat (Nat.add_comm n m) (isStarProjection_diagSum hq (IsStarProjection.zero _))) =
+        classOf (diagSum q (0 : Mat m A)) (isStarProjection_diagSum hq (IsStarProjection.zero _)) := by
       rw [classOf, classOf]
       congr 1
       exact Quotient.sound (projZeroEq_reindex (finCongr (Nat.add_comm n m))
-        (isStarProjection_diagSum hq isStarProjection_zero_mat)).symm
+        (isStarProjection_diagSum hq (IsStarProjection.zero _))).symm
     rw [classOf_diagSum_zero_right n p hp, hq_cast, classOf_diagSum_zero_right m q hq]
     have hx : (AddLocalization.mk a b : K0Unital A) = of a - of b.1 := by
       change AddLocalization.mk a b = AddLocalization.mk a 0 - AddLocalization.mk b.1 0
@@ -533,14 +525,14 @@ theorem exists_eq_classOf_sub (x : K0Unital A) :
     rw [hx, ← ha, ← hb]
     rfl
 
-/-- Stable equality criterion in `K0Unital A` (Rørdam Prop. 3.1.7(iii)):
+/-- Stable equality criterion in `K0Unital A` (Rørdam Section 3.1):
 `[p]_0 = [q]_0` iff there exists `k` with `p ⊕ 1_k ∼_0 q ⊕ 1_k`. -/
 theorem classOf_eq_iff_exists_add_one {m n : ℕ} {p : Mat m A} {q : Mat n A}
     (hp : IsStarProjection p) (hq : IsStarProjection q) :
     classOf p hp = classOf q hq ↔
       ∃ k : ℕ, ProjZeroEq
-        (projSum ⟨m, p, hp⟩ ⟨k, 1, isStarProjection_one_mat⟩)
-        (projSum ⟨n, q, hq⟩ ⟨k, 1, isStarProjection_one_mat⟩) := by
+        (projSum ⟨m, p, hp⟩ ⟨k, 1, (IsStarProjection.one _)⟩)
+        (projSum ⟨n, q, hq⟩ ⟨k, 1, (IsStarProjection.one _)⟩) := by
   constructor
   · intro h
     have hloc : (AddLocalization.mk (VMonoid.mk p hp) 0 : K0Unital A) =
@@ -550,18 +542,18 @@ theorem classOf_eq_iff_exists_add_one {m n : ℕ} {p : Mat m A} {q : Mat n A}
     simp only at hr
     obtain ⟨⟨k, s, hs⟩, hrs⟩ := Quotient.exists_rep r
     refine ⟨k, ?_⟩
-    have hadd : VMonoid.mk p hp + VMonoid.mk s hs + VMonoid.mk (1 - s) (isStarProjection_one_sub hs) =
-        VMonoid.mk q hq + VMonoid.mk s hs + VMonoid.mk (1 - s) (isStarProjection_one_sub hs) := by
+    have hadd : VMonoid.mk p hp + VMonoid.mk s hs + VMonoid.mk (1 - s) (IsStarProjection.one_sub hs) =
+        VMonoid.mk q hq + VMonoid.mk s hs + VMonoid.mk (1 - s) (IsStarProjection.one_sub hs) := by
       have hr' : VMonoid.mk p hp + VMonoid.mk s hs = VMonoid.mk q hq + VMonoid.mk s hs := by
         have h1 : VMonoid.mk s hs = r := hrs
         rw [h1]
         simpa [add_comm] using hr
-      exact congrArg (· + VMonoid.mk (1 - s) (isStarProjection_one_sub hs)) hr'
+      exact congrArg (· + VMonoid.mk (1 - s) (IsStarProjection.one_sub hs)) hr'
     rw [add_assoc, add_assoc, VMonoid.mk_add_one_sub] at hadd
     exact Quotient.exact hadd
   · rintro ⟨k, hk⟩
-    have hadd : classOf p hp + classOf (1 : Mat k A) isStarProjection_one_mat =
-        classOf q hq + classOf (1 : Mat k A) isStarProjection_one_mat := by
+    have hadd : classOf p hp + classOf (1 : Mat k A) (IsStarProjection.one _) =
+        classOf q hq + classOf (1 : Mat k A) (IsStarProjection.one _) := by
       rw [classOf, classOf, classOf, ← map_add, ← map_add]
       exact congrArg of (Quotient.sound hk)
     exact add_right_cancel hadd
@@ -577,7 +569,7 @@ def StarAlgHomHomotopic {A B : Type*} [Ring A] [StarRing A] [Algebra ℂ A]
   ∃ H : unitInterval → A →⋆ₐ[ℂ] B,
     H 0 = φ ∧ H 1 = ψ ∧ ∀ a : A, Continuous fun t => H t a
 
-/-- **Homotopy invariance of `K₀` for unital C*-algebras** (Rørdam Prop. 4.1.2):
+/-- **Homotopy invariance of `K₀` for unital C*-algebras** (Rørdam Section 3.2 / Section 4.1):
 if `φ, ψ : A →⋆ₐ[ℂ] B` are homotopic, then `K0Unital.map φ = K0Unital.map ψ`. -/
 theorem map_eq_of_homotopic {A B : Type*} [CStarAlgebra A] [CStarAlgebra B]
     {φ ψ : A →⋆ₐ[ℂ] B} (h : StarAlgHomHomotopic φ ψ) :
@@ -594,7 +586,7 @@ theorem map_eq_of_homotopic {A B : Type*} [CStarAlgebra A] [CStarAlgebra B]
     toFun := fun t => mapMat n (H t) p
     continuous_toFun := continuous_mapMat_eval H hcont p
     source' := by simp [h0]
-    target' := by simp [h1] }, fun t => isStarProjection_map (mapMat n (H t)) hp⟩
+    target' := by simp [h1] }, fun t => IsStarProjection.map hp (mapMat n (H t))⟩
 
 /-- Pair projections `p ∈ Mat m A` and `q ∈ Mat n B` into `Mat (m + n) (A × B)`. -/
 abbrev pairProj {A B : Type*} [Ring A] [StarRing A] [Algebra ℂ A]
@@ -602,8 +594,8 @@ abbrev pairProj {A B : Type*} [Ring A] [StarRing A] [Algebra ℂ A]
   let p' : Mat (p.1 + q.1) A := diagSum p.2.1 0
   let q' : Mat (p.1 + q.1) B := diagSum 0 q.2.1
   let M : Mat (p.1 + q.1) (A × B) := fun i j => (p' i j, q' i j)
-  have hp' := isStarProjection_diagSum p.2.2 (isStarProjection_zero_mat (A := A) (n := q.1))
-  have hq' := isStarProjection_diagSum (isStarProjection_zero_mat (A := B) (n := p.1)) q.2.2
+  have hp' := isStarProjection_diagSum p.2.2 (IsStarProjection.zero (Mat q.1 A))
+  have hq' := isStarProjection_diagSum (IsStarProjection.zero (Mat p.1 B)) q.2.2
   ⟨p.1 + q.1, M,
     (isStarProjection_iff M).mpr ⟨show M * M = M by
       ext i j
@@ -724,8 +716,8 @@ def vMonoidProdEquiv (A B : Type*) [Ring A] [StarRing A] [Algebra ℂ A]
       refine Quotient.inductionOn x fun ⟨n, p, hp⟩ => ?_
       let pA : Mat n A := p.map Prod.fst
       let pB : Mat n B := p.map Prod.snd
-      have hpA : IsStarProjection pA := isStarProjection_map (mapMat n (StarAlgHom.fst ℂ A B)) hp
-      have hpB : IsStarProjection pB := isStarProjection_map (mapMat n (StarAlgHom.snd ℂ A B)) hp
+      have hpA : IsStarProjection pA := IsStarProjection.map hp (mapMat n (StarAlgHom.fst ℂ A B))
+      have hpB : IsStarProjection pB := IsStarProjection.map hp (mapMat n (StarAlgHom.snd ℂ A B))
       let v : Matrix (Fin n) (Fin (n + n)) (A × B) := fun i j =>
         match finSumFinEquiv.symm j with
         | Sum.inl j₁ => (pA i j₁, 0)
@@ -808,7 +800,7 @@ def vMonoidProdEquiv (A B : Type*) [Ring A] [StarRing A] [Algebra ℂ A]
         exact VMonoid.mk_diagSum_zero_right q.1 p.2.2
       · change VMonoid.mk (mapMat (p.1 + q.1) (StarAlgHom.snd ℂ A B) (pairProj p q).2.1) _ =
           VMonoid.mk q.2.1 q.2.2
-        exact Quotient.sound ((projZeroEq_add_comm ⟨p.1, 0, isStarProjection_zero_mat⟩ q).trans
+        exact Quotient.sound ((projZeroEq_add_comm ⟨p.1, 0, (IsStarProjection.zero _)⟩ q).trans
           (projZeroEq_diagSum_zero_right p.1 q.2.2)))
 
 /-- `K0Unital` preserves finite products: `K0Unital (A × B) ≃+ K0Unital A × K0Unital B`. -/

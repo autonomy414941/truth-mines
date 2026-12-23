@@ -5,6 +5,7 @@ public import Mathlib.Analysis.Matrix.Spectrum
 public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 public import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 public import Mathlib.LinearAlgebra.Matrix.Rank
+public import TruthMines.Core.LinearAlgebra.Unitary
 public import TruthMines.Core.OperatorTheory.OperatorAlgebras.CStarKTheory.K1
 
 /-!
@@ -29,7 +30,7 @@ path-connectedness of `U(n, ℂ)` and the explicit K-group isomorphisms `K₀(�
 ## References
 
 * M. Rørdam, F. Larsen, N. J. Laustsen, *An Introduction to K-Theory for C*-Algebras*,
-  Cambridge University Press, 2000, Ch. 3 (Example 3.3.1), Ch. 8 (Example 8.1.3, Prop. 8.1.7).
+  Cambridge University Press, 2000, Ch. 3 (Section 3.3), Ch. 8 (Section 8.1).
 * B. Blackadar, *K-Theory for Operator Algebras*, 2nd ed., Cambridge University Press, 1998,
   Ch. V, VIII.
 * N. E. Wegge-Olsen, *K-Theory and C*-Algebras*, Oxford University Press, 1993, Ch. 6–7.
@@ -37,7 +38,7 @@ path-connectedness of `U(n, ℂ)` and the explicit K-group isomorphisms `K₀(�
 
 @[expose] public section
 
-open scoped Matrix ComplexOrder
+open scoped Matrix ComplexOrder CStarAlgebra
 
 namespace TruthMines.Core.OperatorTheory.OperatorAlgebras.CStarKTheory
 
@@ -131,17 +132,8 @@ private lemma exists_unitary_diag_complex :
       rw [hrewrite, show U₁.1ᴴ * U₁.1 = 1 from (Unitary.mem_iff.mp U₁.2).1, Matrix.one_apply]
       split_ifs <;> ring
     have hM_row0 : ∀ j : Fin (n + 1), M.1 0 j = if j = 0 then μ else 0 := by
-      have hrow : ∑ j : Fin (n + 1), ‖M.1 0 j‖ ^ 2 = 1 := by
-        have h := congrFun (congrFun (Unitary.mem_iff.mp M.2).2 0) 0
-        rw [Matrix.mul_apply, Matrix.one_apply_eq] at h
-        have hre := congrArg Complex.re h
-        simp only [Complex.one_re, Complex.re_sum] at hre
-        rw [← hre]
-        refine Finset.sum_congr rfl fun j _ => ?_
-        have : M.1 0 j * star (M.1 0 j) = ((‖M.1 0 j‖ ^ 2 : ℝ) : ℂ) := by
-          rw [Complex.star_def, Complex.mul_conj, Complex.normSq_eq_norm_sq]
-        change ‖M.1 0 j‖ ^ 2 = (M.1 0 j * star (M.1 0 j)).re
-        rw [this, Complex.ofReal_re]
+      have hrow : ∑ j : Fin (n + 1), ‖M.1 0 j‖ ^ 2 = 1 :=
+        TruthMines.Core.unitary_row_normSq_sum M.2 0
       have hsplit : ∑ j : Fin (n + 1), ‖M.1 0 j‖ ^ 2 =
           ‖M.1 0 0‖ ^ 2 + ∑ j ∈ Finset.univ.erase 0, ‖M.1 0 j‖ ^ 2 :=
         (Finset.add_sum_erase _ _ (Finset.mem_univ 0)).symm
@@ -247,7 +239,7 @@ private lemma exists_unitary_diag_complex :
       _ = W.1 * Matrix.diagonal d * star W.1 := rfl
 
 /-- The unitary group `U(n, ℂ)` is path-connected: every unitary matrix is joined to `1`
-(Rørdam Example 8.1.3). -/
+(Rørdam Section 8.1). -/
 theorem unitary_complex_joined_one {n : ℕ} (u : unitary (Mat n ℂ)) : Joined u 1 := by
   obtain ⟨W, d, hd, hu⟩ := exists_unitary_diag_complex u
   let diagPath : unitInterval → unitary (Mat n ℂ) := fun t =>
@@ -394,7 +386,7 @@ lemma rank_diagSum_complex {m n : ℕ} {p : Mat m ℂ} {q : Mat n ℂ}
   exact_mod_cast htr
 
 /-- The Murray–von Neumann monoid of `ℂ` is isomorphic to `ℕ` via matrix rank
-(Rørdam Example 3.3.1). -/
+(Rørdam Section 3.3). -/
 noncomputable def vMonoidComplexEquiv : VMonoid ℂ ≃+ ℕ :=
   let toF : VMonoid ℂ →+ ℕ :=
     { toFun := Quotient.lift (fun p => p.2.1.rank)
@@ -409,7 +401,7 @@ noncomputable def vMonoidComplexEquiv : VMonoid ℂ ≃+ ℕ :=
       map_add' := Quotient.ind fun p => Quotient.ind fun q =>
         rank_diagSum_complex p.2.2 q.2.2 }
   let invF : ℕ →+ VMonoid ℂ :=
-    { toFun := fun k => VMonoid.mk (1 : Mat k ℂ) isStarProjection_one_mat
+    { toFun := fun k => VMonoid.mk (1 : Mat k ℂ) (IsStarProjection.one _)
       map_zero' := by
         have h10 : (1 : Mat 0 ℂ) = 0 := by ext i; exact Fin.elim0 i
         simpa [h10] using VMonoid.mk_zero_eq_zero (A := ℂ) 0
@@ -421,7 +413,7 @@ noncomputable def vMonoidComplexEquiv : VMonoid ℂ ≃+ ℕ :=
     (by
       ext x
       refine Quotient.inductionOn x fun ⟨n, p, hp⟩ => ?_
-      change VMonoid.mk (1 : Mat p.rank ℂ) isStarProjection_one_mat = VMonoid.mk p hp
+      change VMonoid.mk (1 : Mat p.rank ℂ) (IsStarProjection.one _) = VMonoid.mk p hp
       have hH : p.IsHermitian := hp.isSelfAdjoint.star_eq
       let r := p.rank
       let S : Finset (Fin n) := Finset.univ.filter (fun i => hH.eigenvalues i ≠ 0)
@@ -539,13 +531,13 @@ noncomputable def vMonoidComplexEquiv : VMonoid ℂ ≃+ ℕ :=
            | rw [hU.2]
            ext i j; simp [Matrix.one_apply])
       have h1 : VMonoid.mk (diagSum (1 : Mat r ℂ) (0 : Mat (n - r) ℂ))
-          (isStarProjection_diagSum isStarProjection_one_mat isStarProjection_zero_mat) =
-          VMonoid.mk (1 : Mat r ℂ) isStarProjection_one_mat :=
-        VMonoid.mk_diagSum_zero_right (n - r) isStarProjection_one_mat
+          (isStarProjection_diagSum (IsStarProjection.one _) (IsStarProjection.zero _)) =
+          VMonoid.mk (1 : Mat r ℂ) (IsStarProjection.one _) :=
+        VMonoid.mk_diagSum_zero_right (n - r) (IsStarProjection.one _)
       have h2 : VMonoid.mk (p.reindex e.symm e.symm) (isStarProjection_reindex e.symm hp) =
           VMonoid.mk (diagSum (1 : Mat r ℂ) (0 : Mat (n - r) ℂ))
-            (isStarProjection_diagSum isStarProjection_one_mat isStarProjection_zero_mat) :=
-        Quotient.sound (ProjZeroEq.of_mvNEq _ _ (UnitaryEq.mvNEq (isStarProjection_diagSum isStarProjection_one_mat isStarProjection_zero_mat) ⟨⟨_, hUr⟩, he_diag.symm⟩).symm)
+            (isStarProjection_diagSum (IsStarProjection.one _) (IsStarProjection.zero _)) :=
+        Quotient.sound (ProjZeroEq.of_mvNEq _ _ (UnitaryEq.mvNEq (isStarProjection_diagSum (IsStarProjection.one _) (IsStarProjection.zero _)) ⟨⟨_, hUr⟩, he_diag.symm⟩).symm)
       have h3 : VMonoid.mk p hp =
           VMonoid.mk (p.reindex e.symm e.symm) (isStarProjection_reindex e.symm hp) :=
         Quotient.sound (projZeroEq_reindex e.symm hp)
@@ -553,10 +545,10 @@ noncomputable def vMonoidComplexEquiv : VMonoid ℂ ≃+ ℕ :=
     (by
       apply AddMonoidHom.ext; intro k
       change (1 : Mat k ℂ).rank = k
-      have htr := proj_complex_trace_eq_rank (isStarProjection_one_mat (A := ℂ) (n := k))
+      have htr := proj_complex_trace_eq_rank (IsStarProjection.one (Mat k ℂ))
       exact Nat.cast_injective (R := ℂ) (htr.symm.trans (by simp [Matrix.trace])))
 
-/-- **`K₀(ℂ) ≅ ℤ`** for the unital definition (Rørdam Example 3.3.1). -/
+/-- **`K₀(ℂ) ≅ ℤ`** for the unital definition (Rørdam Section 3.3). -/
 noncomputable def k0UnitalComplexEquiv : K0Unital ℂ ≃+ ℤ :=
   let toF : K0Unital ℂ →+ ℤ :=
     K0Unital.lift ((Nat.castAddMonoidHom ℤ).comp vMonoidComplexEquiv.toAddMonoidHom)
@@ -585,7 +577,7 @@ noncomputable def k0UnitalComplexEquiv : K0Unital ℂ ≃+ ℤ :=
 noncomputable def k0ComplexEquiv : K0 ℂ ≃+ ℤ :=
   (K0.equivK0Unital ℂ).trans k0UnitalComplexEquiv
 
-/-- **`K₁(ℂ) = 0`** for the unital definition (Rørdam Example 8.1.3). -/
+/-- **`K₁(ℂ) = 0`** for the unital definition (Rørdam Section 8.1). -/
 instance : Subsingleton (K1Unital ℂ) where
   allEq x y := by
     refine Quotient.inductionOn₂ x y fun ⟨m, u⟩ ⟨n, v⟩ => ?_
@@ -601,12 +593,12 @@ instance : Subsingleton (K1Unital ℂ) where
 instance : Subsingleton (K1 ℂ) := by
   have he : K1Unital (Unitization ℂ ℂ) ≃+ K1Unital ℂ × K1Unital ℂ :=
     (K1Unital.ofStarAlgEquiv (K0.unitizationSplitEquiv ℂ)
-      (starAlgHom_continuous (K0.unitizationSplitEquiv ℂ).toStarAlgHom)
-      (starAlgHom_continuous (K0.unitizationSplitEquiv ℂ).symm.toStarAlgHom)).trans
+      (map_continuous (K0.unitizationSplitEquiv ℂ).toStarAlgHom)
+      (map_continuous (K0.unitizationSplitEquiv ℂ).symm.toStarAlgHom)).trans
       (K1Unital.prodEquiv ℂ ℂ)
   exact he.toEquiv.subsingleton
 
-/-- **`K₁(ℂ) ≅ Unit`** (Rørdam Example 8.1.3). -/
+/-- **`K₁(ℂ) ≅ Unit`** (Rørdam Section 8.1). -/
 noncomputable def k1ComplexEquiv : K1 ℂ ≃+ Unit :=
   { toFun := fun _ => ()
     invFun := fun _ => 0
@@ -621,8 +613,8 @@ noncomputable def K1.equivK1Unital (A : Type*) [CStarAlgebra A] :
     K1 A ≃+ K1Unital A :=
   let e : K1Unital (Unitization ℂ A) ≃+ K1Unital ℂ × K1Unital A :=
     (K1Unital.ofStarAlgEquiv (K0.unitizationSplitEquiv A)
-      (starAlgHom_continuous (K0.unitizationSplitEquiv A).toStarAlgHom)
-      (starAlgHom_continuous (K0.unitizationSplitEquiv A).symm.toStarAlgHom)).trans
+      (map_continuous (K0.unitizationSplitEquiv A).toStarAlgHom)
+      (map_continuous (K0.unitizationSplitEquiv A).symm.toStarAlgHom)).trans
       (K1Unital.prodEquiv ℂ A)
   e.trans
     { toFun := Prod.snd

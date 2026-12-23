@@ -11,15 +11,12 @@ public import Mathlib.Topology.Connected.PathConnected
 
 Basic matrix infrastructure over complex (unital and non-unital) C*-algebras for `K₀` and `K₁`:
 
-* `Mat n A := Matrix (Fin n) (Fin n) A`, together with the topological `⋆`-algebra equivalence
-  `toCStarMatrix : Mat n A ≃⋆ₐ[ℂ] CStarMatrix (Fin n) (Fin n) A` so that Mathlib's
-  `CStarMatrix` C*-algebra structure applies without carrying order typeclass parameters in
-  K-theory definitions.
+* `Mat n A := Matrix (Fin n) (Fin n) A`, paired with Mathlib's `CStarMatrix.ofMatrixStarAlgEquiv`
+  and `CStarMatrix.ofMatrixL` where C*-algebra norms or functional calculus are needed.
 * Block-diagonal direct sum `diagSum`, stabilization embeddings `unitaryEmbed`, size casts
   `castMat`, entrywise functoriality `mapMat` / `mapMatNU`, and block flattening `matMulEquiv`.
 * Rotation path `rotPath n t` in `unitary (Mat (n + n) A)` from `1` to `[[0, -1], [1, 0]]`,
   yielding Whitehead's lemma (`whitehead_joined`) and block-swap homotopies.
-* Contractivity and continuity of unital `⋆`-homomorphisms between unital C*-algebras.
 
 ## References
 
@@ -37,62 +34,6 @@ namespace TruthMines.Core.OperatorTheory.OperatorAlgebras.CStarKTheory
 
 /-- `n × n` matrices with entries in `A`. -/
 abbrev Mat (n : ℕ) (A : Type*) := Matrix (Fin n) (Fin n) A
-
-/-- Canonical `⋆`-algebra equivalence between `Mat n A` and Mathlib's `CStarMatrix`. -/
-def toCStarMatrix {n : ℕ} {A : Type*} [Ring A] [StarRing A] [Algebra ℂ A] :
-    Mat n A ≃⋆ₐ[ℂ] CStarMatrix (Fin n) (Fin n) A where
-  toFun := CStarMatrix.ofMatrix
-  invFun := CStarMatrix.ofMatrix.symm
-  left_inv _ := rfl
-  right_inv _ := rfl
-  map_mul' _ _ := rfl
-  map_add' _ _ := rfl
-  map_star' _ := rfl
-  map_smul' _ _ := rfl
-
-/-- `toCStarMatrix` is continuous (both sides carry the product topology). -/
-lemma continuous_toCStarMatrix {n : ℕ} {A : Type*} [CStarAlgebra A] :
-    let _ : PartialOrder A := CStarAlgebra.spectralOrder A
-    let _ : StarOrderedRing A := CStarAlgebra.spectralOrderedRing A
-    Continuous (toCStarMatrix (n := n) (A := A)) := by
-  let _ : PartialOrder A := CStarAlgebra.spectralOrder A
-  let _ : StarOrderedRing A := CStarAlgebra.spectralOrderedRing A
-  exact (CStarMatrix.ofMatrixL (m := Fin n) (n := Fin n) (A := A)).continuous
-
-/-- Every unital `⋆`-algebra homomorphism between unital C*-algebras is contractive. -/
-lemma starAlgHom_norm_map_le {A B : Type*} [CStarAlgebra A] [CStarAlgebra B]
-    (φ : A →⋆ₐ[ℂ] B) (a : A) : ‖φ a‖ ≤ ‖a‖ := by
-  let _ : PartialOrder A := CStarAlgebra.spectralOrder A
-  let _ : StarOrderedRing A := CStarAlgebra.spectralOrderedRing A
-  let _ : PartialOrder B := CStarAlgebra.spectralOrder B
-  let _ : StarOrderedRing B := CStarAlgebra.spectralOrderedRing B
-  by_cases hA : Subsingleton A
-  · have h0 : a = 0 := Subsingleton.elim _ _
-    simp [h0]
-  have : Nontrivial A := not_subsingleton_iff_nontrivial.mp hA
-  have hsq : ‖φ a‖ ^ 2 ≤ ‖a‖ ^ 2 := by
-    have hsa : IsSelfAdjoint (star a * a) := IsSelfAdjoint.star_mul_self a
-    calc ‖φ a‖ ^ 2 = ‖star (φ a) * φ a‖ := by rw [sq, CStarRing.norm_star_mul_self]
-      _ = ‖φ (star a * a)‖ := by rw [map_mul, map_star]
-      _ = (spectralRadius ℝ (φ (star a * a))).toReal :=
-          (hsa.map φ).toReal_spectralRadius_eq_norm.symm
-      _ ≤ ‖star a * a‖ := by
-          refine ENNReal.toReal_le_of_le_ofReal (norm_nonneg _) ?_
-          rw [spectralRadius_eq_of_unital]
-          refine iSup₂_le fun x hx => ?_
-          have hx' : x ∈ spectrum ℝ (star a * a) :=
-            AlgHom.spectrum_apply_subset (φ.restrictScalars ℝ) (star a * a) hx
-          have hle : ‖x‖ ≤ ‖star a * a‖ := spectrum.norm_le_norm_of_mem hx'
-          exact (show (‖x‖₊ : ENNReal) ≤ (‖star a * a‖₊ : ENNReal) from ENNReal.coe_le_coe.mpr hle).trans
-            (le_of_eq (by rw [← ENNReal.ofReal_coe_nnreal]; rfl))
-      _ = ‖a‖ ^ 2 := by rw [sq, CStarRing.norm_star_mul_self]
-
-  nlinarith [norm_nonneg (φ a), norm_nonneg a]
-
-/-- Every unital `⋆`-algebra homomorphism between unital C*-algebras is continuous. -/
-lemma starAlgHom_continuous {A B : Type*} [CStarAlgebra A] [CStarAlgebra B]
-    (φ : A →⋆ₐ[ℂ] B) : Continuous φ :=
-  AddMonoidHomClass.continuous_of_bound φ 1 fun a => by simpa using starAlgHom_norm_map_le φ a
 
 /-- Entrywise application of a unital `⋆`-homomorphism to matrices. -/
 def mapMat {A B : Type*} [Ring A] [StarRing A] [Algebra ℂ A]
@@ -339,34 +280,16 @@ lemma continuous_unitaryEmbed [TopologicalSpace A] (m n : ℕ) :
   continuous_unitaryDiagSum.comp (continuous_id.prodMk continuous_const)
 
 /-- Unitary group isomorphism induced by a size equality `m = n`. -/
-def unitaryCast {m n : ℕ} (h : m = n) : unitary (Mat m A) ≃* unitary (Mat n A) where
-  toFun u := ⟨castMat h u.1, by
-    have hu := Unitary.mem_iff.mp u.2
-    rw [Unitary.mem_iff]
-    exact ⟨by rw [← map_star, ← map_mul, hu.1, map_one],
-           by rw [← map_star, ← map_mul, hu.2, map_one]⟩⟩
-  invFun u := ⟨(castMat h).symm u.1, by
-    have hu := Unitary.mem_iff.mp u.2
-    rw [Unitary.mem_iff]
-    exact ⟨by rw [← map_star, ← map_mul, hu.1, map_one],
-           by rw [← map_star, ← map_mul, hu.2, map_one]⟩⟩
-  left_inv u := Subtype.ext ((castMat h).left_inv u.1)
-  right_inv u := Subtype.ext ((castMat h).right_inv u.1)
-  map_mul' u v := Subtype.ext (map_mul (castMat h) u.1 v.1)
+def unitaryCast {m n : ℕ} (h : m = n) : unitary (Mat m A) ≃* unitary (Mat n A) :=
+  (Unitary.mapEquiv { (castMat (A := A) h).toMulEquiv with map_star' := map_star (castMat (A := A) h) }).toMulEquiv
 
 lemma continuous_unitaryCast [TopologicalSpace A] {m n : ℕ} (h : m = n) :
     Continuous (unitaryCast (A := A) h) :=
   Continuous.subtype_mk ((continuous_castMat h).comp continuous_subtype_val) _
 
 /-- Unitary group homomorphism induced by a unital `⋆`-algebra homomorphism. -/
-def unitaryMapMat {n : ℕ} (φ : A →⋆ₐ[ℂ] B) : unitary (Mat n A) →* unitary (Mat n B) where
-  toFun u := ⟨mapMat n φ u.1, by
-    have hu := Unitary.mem_iff.mp u.2
-    rw [Unitary.mem_iff]
-    exact ⟨by rw [← map_star, ← map_mul, hu.1, map_one],
-           by rw [← map_star, ← map_mul, hu.2, map_one]⟩⟩
-  map_one' := Subtype.ext (map_one (mapMat n φ))
-  map_mul' u v := Subtype.ext (map_mul (mapMat n φ) u.1 v.1)
+def unitaryMapMat {n : ℕ} (φ : A →⋆ₐ[ℂ] B) : unitary (Mat n A) →* unitary (Mat n B) :=
+  (Unitary.map (.ofClass (mapMat n φ))).toMonoidHom
 
 @[simp]
 lemma coe_unitaryMapMat {n : ℕ} (φ : A →⋆ₐ[ℂ] B) (u : unitary (Mat n A)) :

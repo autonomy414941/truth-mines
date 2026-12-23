@@ -25,8 +25,7 @@ Using Mathlib's `Unitization ℂ A` and `K0Unital`, this file constructs:
 ## References
 
 * M. Rørdam, F. Larsen, N. J. Laustsen, *An Introduction to K-Theory for C*-Algebras*,
-  Cambridge University Press, 2000, Ch. 4 (Definition 4.1.1, Propositions 4.1.2, 4.1.4, 4.1.5,
-  4.3.2, 4.3.3).
+  Cambridge University Press, 2000, Ch. 4 (Sections 4.1–4.3).
 * B. Blackadar, *K-Theory for Operator Algebras*, 2nd ed., Cambridge University Press, 1998,
   Ch. V.
 * N. E. Wegge-Olsen, *K-Theory and C*-Algebras*, Oxford University Press, 1993, Ch. 6.
@@ -34,7 +33,7 @@ Using Mathlib's `Unitization ℂ A` and `K0Unital`, this file constructs:
 
 @[expose] public section
 
-open scoped Matrix
+open scoped Matrix CStarAlgebra
 
 namespace TruthMines.Core.OperatorTheory.OperatorAlgebras.CStarKTheory
 
@@ -47,28 +46,15 @@ def unitizationProjHom : Unitization ℂ A →⋆ₐ[ℂ] ℂ where
   toAlgHom := Unitization.fstHom ℂ A
   map_star' := Unitization.fst_star
 
-/-- The scalar inclusion `⋆`-homomorphism `ℂ →⋆ₐ[ℂ] Unitization ℂ A`. -/
-def unitizationInlHom : ℂ →⋆ₐ[ℂ] Unitization ℂ A where
-  toAlgHom := Algebra.ofId ℂ (Unitization ℂ A)
-  map_star' r := by
-    change Unitization.inl (star r) = star (Unitization.inl r)
-    exact Unitization.inl_star (A := A) r
-
 /-- The scalar retraction `s = inl ∘ π : Unitization ℂ A →⋆ₐ[ℂ] Unitization ℂ A`. -/
 def unitizationScalarHom : Unitization ℂ A →⋆ₐ[ℂ] Unitization ℂ A :=
-  (unitizationInlHom A).comp (unitizationProjHom A)
+  (StarAlgHom.ofId ℂ (Unitization ℂ A)).comp (unitizationProjHom A)
 
 omit [StarModule ℂ A] in
 @[simp]
 lemma unitizationProjHom_apply (x : Unitization ℂ A) :
     unitizationProjHom A x = x.fst := rfl
 
-omit [StarModule ℂ A] in
-@[simp]
-lemma unitizationInlHom_apply (c : ℂ) :
-    unitizationInlHom A c = Unitization.inl c := rfl
-
-omit [StarModule ℂ A] in
 @[simp]
 lemma unitizationScalarHom_apply (x : Unitization ℂ A) :
     unitizationScalarHom A x = Unitization.inl x.fst := rfl
@@ -82,7 +68,6 @@ lemma unitizationProjHom_comp_starMap {B : Type*} [NonUnitalRing B] [StarRing B]
   | inl_add_inr c a =>
     simp [map_add,       Unitization.algebraMap_eq_inl]
 
-omit [StarModule ℂ A] in
 lemma unitizationScalarHom_comp_starMap {B : Type*} [NonUnitalRing B] [StarRing B] [Module ℂ B] [IsScalarTower ℂ B B] [SMulCommClass ℂ B B] [StarModule ℂ B]
     (φ : A →⋆ₙₐ[ℂ] B) :
     (unitizationScalarHom B).comp (Unitization.starMap φ) =
@@ -92,7 +77,6 @@ lemma unitizationScalarHom_comp_starMap {B : Type*} [NonUnitalRing B] [StarRing 
   | inl_add_inr c a =>
     simp [map_add,       Unitization.algebraMap_eq_inl]
 
-omit [StarModule ℂ A] in
 lemma unitizationScalarHom_idem :
     (unitizationScalarHom A).comp (unitizationScalarHom A) = unitizationScalarHom A := by
   apply StarAlgHom.ext; intro x
@@ -101,7 +85,7 @@ lemma unitizationScalarHom_idem :
 end UnitizationMaps
 
 /-- The `K₀` group of a general (possibly non-unital) C*-algebra `A`, defined as
-`ker(K₀(π) : K₀(Unitization ℂ A) →+ K₀(ℂ))` (Rørdam Def. 4.1.1). -/
+`ker(K₀(π) : K₀(Unitization ℂ A) →+ K₀(ℂ))` (Rørdam Section 4.1). -/
 abbrev K0 (A : Type*) [NonUnitalRing A] [StarRing A] [Module ℂ A] [IsScalarTower ℂ A A] [SMulCommClass ℂ A A] [StarModule ℂ A] : Type _ :=
   (K0Unital.map (unitizationProjHom A)).ker
 
@@ -159,7 +143,7 @@ noncomputable def classOfSubScalar {n : ℕ} (p : Mat n (Unitization ℂ A))
     (hp : IsStarProjection p) : K0 A :=
   ⟨K0Unital.classOf p hp -
     K0Unital.classOf (mapMat n (unitizationScalarHom A) p)
-      (isStarProjection_map (mapMat n (unitizationScalarHom A)) hp), by
+      (IsStarProjection.map hp (mapMat n (unitizationScalarHom A))), by
     change K0Unital.map (unitizationProjHom A) _ = 0
     rw [map_sub, K0Unital.map_classOf, K0Unital.map_classOf]
     have hs : mapMat n (unitizationProjHom A) (mapMat n (unitizationScalarHom A) p) =
@@ -172,11 +156,11 @@ lemma map_classOfSubScalar (φ : A →⋆ₙₐ[ℂ] B) {n : ℕ} (p : Mat n (Un
     (hp : IsStarProjection p) :
     map φ (classOfSubScalar p hp) =
       classOfSubScalar (mapMat n (Unitization.starMap φ) p)
-        (isStarProjection_map (mapMat n (Unitization.starMap φ)) hp) := by
+        (IsStarProjection.map hp (mapMat n (Unitization.starMap φ))) := by
   apply Subtype.ext
   change K0Unital.map (Unitization.starMap φ)
     (K0Unital.classOf p hp - K0Unital.classOf (mapMat n (unitizationScalarHom A) p)
-      (isStarProjection_map (mapMat n (unitizationScalarHom A)) hp)) =
+      (IsStarProjection.map hp (mapMat n (unitizationScalarHom A)))) =
     K0Unital.classOf (mapMat n (Unitization.starMap φ) p) _ -
       K0Unital.classOf (mapMat n (unitizationScalarHom B) (mapMat n (Unitization.starMap φ) p)) _
   rw [map_sub, K0Unital.map_classOf, K0Unital.map_classOf]
@@ -186,26 +170,26 @@ lemma map_classOfSubScalar (φ : A →⋆ₙₐ[ℂ] B) {n : ℕ} (p : Mat n (Un
       (congrFun (congrArg DFunLike.coe (unitizationScalarHom_comp_starMap A φ)) (p i j)).symm
   simp only [hs]
 
-/-- Standard picture of `K₀` (Rørdam Prop. 4.1.4): every element `x ∈ K0 A` equals
+/-- Standard picture of `K₀` (Rørdam Section 4.2): every element `x ∈ K0 A` equals
 `[p]_0 - [s(p)]_0` for some projection `p ∈ Mat n (Unitization ℂ A)`. -/
 theorem exists_eq_classOfSubScalar (x : K0 A) :
     ∃ (n : ℕ) (p : Mat n (Unitization ℂ A)) (hp : IsStarProjection p),
       x = classOfSubScalar p hp := by
   obtain ⟨n, p, q, hp, hq, hx⟩ := K0Unital.exists_eq_classOf_sub x.1
   have hker : K0Unital.classOf (mapMat n (unitizationProjHom A) p)
-      (isStarProjection_map (mapMat n (unitizationProjHom A)) hp) =
+      (IsStarProjection.map hp (mapMat n (unitizationProjHom A))) =
       K0Unital.classOf (mapMat n (unitizationProjHom A) q)
-        (isStarProjection_map (mapMat n (unitizationProjHom A)) hq) := by
+        (IsStarProjection.map hq (mapMat n (unitizationProjHom A))) := by
     have h0 : K0Unital.map (unitizationProjHom A) x.1 = 0 := x.2
     rw [hx, map_sub, K0Unital.map_classOf, K0Unital.map_classOf, sub_eq_zero] at h0
     exact h0
   obtain ⟨k, hk⟩ := (K0Unital.classOf_eq_iff_exists_add_one
-    (isStarProjection_map (mapMat n (unitizationProjHom A)) hp)
-    (isStarProjection_map (mapMat n (unitizationProjHom A)) hq)).mp hker
+    (IsStarProjection.map hp (mapMat n (unitizationProjHom A)))
+    (IsStarProjection.map hq (mapMat n (unitizationProjHom A)))).mp hker
   let p₁ : Mat (n + k) (Unitization ℂ A) := diagSum p (1 : Mat k (Unitization ℂ A))
   let q₁ : Mat (n + k) (Unitization ℂ A) := diagSum q (1 : Mat k (Unitization ℂ A))
-  have hp₁ : IsStarProjection p₁ := isStarProjection_diagSum hp isStarProjection_one_mat
-  have hq₁ : IsStarProjection q₁ := isStarProjection_diagSum hq isStarProjection_one_mat
+  have hp₁ : IsStarProjection p₁ := isStarProjection_diagSum hp (IsStarProjection.one _)
+  have hq₁ : IsStarProjection q₁ := isStarProjection_diagSum hq (IsStarProjection.one _)
   have hmv : MvNEq (mapMat (n + k) (unitizationProjHom A) p₁)
       (mapMat (n + k) (unitizationProjHom A) q₁) := by
     obtain ⟨v, hv1, hv2⟩ := hk
@@ -222,18 +206,18 @@ theorem exists_eq_classOfSubScalar (x : K0 A) :
       (diagSum (mapMat (n + k) (unitizationProjHom A) p₁) (0 : Mat (n + k) ℂ))
       (diagSum (mapMat (n + k) (unitizationProjHom A) q₁) (0 : Mat (n + k) ℂ)) :=
     hmv.unitaryEq_diagSum_zero
-      (isStarProjection_map (mapMat (n + k) (unitizationProjHom A)) hp₁)
-      (isStarProjection_map (mapMat (n + k) (unitizationProjHom A)) hq₁)
+      (IsStarProjection.map hp₁ (mapMat (n + k) (unitizationProjHom A)))
+      (IsStarProjection.map hq₁ (mapMat (n + k) (unitizationProjHom A)))
   obtain ⟨w, hw⟩ := hunit
   let w' : unitary (Mat ((n + k) + (n + k)) (Unitization ℂ A)) :=
-    unitaryMapMat (unitizationInlHom A) w
+    unitaryMapMat (StarAlgHom.ofId ℂ (Unitization ℂ A)) w
   let p₂ : Mat ((n + k) + (n + k)) (Unitization ℂ A) :=
     (w' : Mat _ _) * diagSum p₁ (0 : Mat (n + k) (Unitization ℂ A)) * star (w' : Mat _ _)
   let q₂ : Mat ((n + k) + (n + k)) (Unitization ℂ A) :=
     diagSum q₁ (0 : Mat (n + k) (Unitization ℂ A))
   have hp₂ : IsStarProjection p₂ :=
-    isStarProjection_conj_unitary (isStarProjection_diagSum hp₁ isStarProjection_zero_mat) w'
-  have hq₂ : IsStarProjection q₂ := isStarProjection_diagSum hq₁ isStarProjection_zero_mat
+    isStarProjection_conj_unitary (isStarProjection_diagSum hp₁ (IsStarProjection.zero _)) w'
+  have hq₂ : IsStarProjection q₂ := isStarProjection_diagSum hq₁ (IsStarProjection.zero _)
   have hs_eq : mapMat ((n + k) + (n + k)) (unitizationScalarHom A) p₂ =
       mapMat ((n + k) + (n + k)) (unitizationScalarHom A) q₂ := by
     have hpi : mapMat ((n + k) + (n + k)) (unitizationProjHom A) p₂ =
@@ -242,7 +226,7 @@ theorem exists_eq_classOfSubScalar (x : K0 A) :
       rw [map_mul, map_mul, map_star]
       have hw_map : mapMat ((n + k) + (n + k)) (unitizationProjHom A) (w' : Mat _ _) =
           (w : Mat _ _) := by
-        ext i j; simp [w', coe_unitaryMapMat, mapMat_apply]
+        ext i j; simp [w', coe_unitaryMapMat, mapMat_apply, Unitization.algebraMap_eq_inl, Unitization.fst_inl]
       rw [hw_map]
       rw [show mapMat ((n + k) + (n + k)) (unitizationProjHom A) (diagSum p₁ 0) =
             diagSum (mapMat (n + k) (unitizationProjHom A) p₁) 0 by rw [diagSum_mapMat, map_zero],
@@ -250,14 +234,14 @@ theorem exists_eq_classOfSubScalar (x : K0 A) :
             diagSum (mapMat (n + k) (unitizationProjHom A) q₁) 0 by rw [diagSum_mapMat, map_zero]]
       exact hw
     have : mapMat ((n + k) + (n + k)) (unitizationScalarHom A) =
-        (mapMat ((n + k) + (n + k)) (unitizationInlHom A)).comp
+        (mapMat ((n + k) + (n + k)) (StarAlgHom.ofId ℂ (Unitization ℂ A))).comp
           (mapMat ((n + k) + (n + k)) (unitizationProjHom A)) :=
-      mapMat_comp ((n + k) + (n + k)) (unitizationInlHom A) (unitizationProjHom A)
+      mapMat_comp ((n + k) + (n + k)) (StarAlgHom.ofId ℂ (Unitization ℂ A)) (unitizationProjHom A)
     rw [this]
-    exact congrArg (mapMat ((n + k) + (n + k)) (unitizationInlHom A)) hpi
+    exact congrArg (mapMat ((n + k) + (n + k)) (StarAlgHom.ofId ℂ (Unitization ℂ A))) hpi
   let N := ((n + k) + (n + k)) + ((n + k) + (n + k))
   let r : Mat N (Unitization ℂ A) := diagSum p₂ (1 - q₂)
-  have hr : IsStarProjection r := isStarProjection_diagSum hp₂ (isStarProjection_one_sub hq₂)
+  have hr : IsStarProjection r := isStarProjection_diagSum hp₂ (IsStarProjection.one_sub hq₂)
   refine ⟨N, r, hr, Subtype.ext ?_⟩
   have hsr : mapMat N (unitizationScalarHom A) r =
       diagSum (mapMat _ (unitizationScalarHom A) q₂)
@@ -267,46 +251,46 @@ theorem exists_eq_classOfSubScalar (x : K0 A) :
     rw [diagSum_mapMat, hs_eq, map_sub, map_one]
   change x.1 = K0Unital.classOf r hr -
     K0Unital.classOf (mapMat N (unitizationScalarHom A) r)
-      (isStarProjection_map (mapMat N (unitizationScalarHom A)) hr)
+      (IsStarProjection.map hr (mapMat N (unitizationScalarHom A)))
   have hsr_eq : K0Unital.classOf (mapMat N (unitizationScalarHom A) r)
-      (isStarProjection_map (mapMat N (unitizationScalarHom A)) hr) =
-      K0Unital.classOf (1 : Mat ((n + k) + (n + k)) (Unitization ℂ A)) isStarProjection_one_mat := by
+      (IsStarProjection.map hr (mapMat N (unitizationScalarHom A))) =
+      K0Unital.classOf (1 : Mat ((n + k) + (n + k)) (Unitization ℂ A)) (IsStarProjection.one _) := by
     have := K0Unital.classOf_diagSum
       (mapMat _ (unitizationScalarHom A) q₂)
-      (isStarProjection_map (mapMat _ (unitizationScalarHom A)) hq₂)
+      (IsStarProjection.map hq₂ (mapMat _ (unitizationScalarHom A)))
       (1 - mapMat _ (unitizationScalarHom A) q₂)
-      (isStarProjection_one_sub (isStarProjection_map (mapMat _ (unitizationScalarHom A)) hq₂))
+      (IsStarProjection.one_sub (IsStarProjection.map hq₂ (mapMat _ (unitizationScalarHom A))))
     have hsum := K0Unital.classOf_add_one_sub
       (mapMat _ (unitizationScalarHom A) q₂)
-      (isStarProjection_map (mapMat _ (unitizationScalarHom A)) hq₂)
+      (IsStarProjection.map hq₂ (mapMat _ (unitizationScalarHom A)))
     simpa only [hsr] using this.trans hsum
   rw [hsr_eq]
   have hr_split : K0Unital.classOf r hr =
       K0Unital.classOf (diagSum p₂ (1 - q₂))
-        (isStarProjection_diagSum hp₂ (isStarProjection_one_sub hq₂)) := rfl
-  rw [hr_split, K0Unital.classOf_diagSum p₂ hp₂ (1 - q₂) (isStarProjection_one_sub hq₂)]
+        (isStarProjection_diagSum hp₂ (IsStarProjection.one_sub hq₂)) := rfl
+  rw [hr_split, K0Unital.classOf_diagSum p₂ hp₂ (1 - q₂) (IsStarProjection.one_sub hq₂)]
   have hp₂_eq : K0Unital.classOf p₂ hp₂ = K0Unital.classOf p₁ hp₁ := by
     have hu : MvNEq p₂ (diagSum p₁ (0 : Mat (n + k) (Unitization ℂ A))) :=
-      (UnitaryEq.mvNEq (isStarProjection_diagSum hp₁ isStarProjection_zero_mat) ⟨w', rfl⟩).symm
+      (UnitaryEq.mvNEq (isStarProjection_diagSum hp₁ (IsStarProjection.zero _)) ⟨w', rfl⟩).symm
     have := congrArg K0Unital.of (Quotient.sound (ProjZeroEq.of_mvNEq hp₂
-      (isStarProjection_diagSum hp₁ isStarProjection_zero_mat) hu))
+      (isStarProjection_diagSum hp₁ (IsStarProjection.zero _)) hu))
     exact this.trans (K0Unital.classOf_diagSum_zero_right (n + k) p₁ hp₁)
   have hq₂_eq : K0Unital.classOf q₂ hq₂ = K0Unital.classOf q₁ hq₁ :=
     K0Unital.classOf_diagSum_zero_right (n + k) q₁ hq₁
-  have h1q₂ : K0Unital.classOf (1 - q₂) (isStarProjection_one_sub hq₂) -
-      K0Unital.classOf (1 : Mat ((n + k) + (n + k)) (Unitization ℂ A)) isStarProjection_one_mat =
+  have h1q₂ : K0Unital.classOf (1 - q₂) (IsStarProjection.one_sub hq₂) -
+      K0Unital.classOf (1 : Mat ((n + k) + (n + k)) (Unitization ℂ A)) (IsStarProjection.one _) =
       -K0Unital.classOf q₂ hq₂ := by
     have h := K0Unital.classOf_add_one_sub q₂ hq₂
-    calc K0Unital.classOf (1 - q₂) (isStarProjection_one_sub hq₂) -
-          K0Unital.classOf (1 : Mat ((n + k) + (n + k)) (Unitization ℂ A)) isStarProjection_one_mat
-        = K0Unital.classOf (1 - q₂) (isStarProjection_one_sub hq₂) -
-            (K0Unital.classOf q₂ hq₂ + K0Unital.classOf (1 - q₂) (isStarProjection_one_sub hq₂)) := by
+    calc K0Unital.classOf (1 - q₂) (IsStarProjection.one_sub hq₂) -
+          K0Unital.classOf (1 : Mat ((n + k) + (n + k)) (Unitization ℂ A)) (IsStarProjection.one _)
+        = K0Unital.classOf (1 - q₂) (IsStarProjection.one_sub hq₂) -
+            (K0Unital.classOf q₂ hq₂ + K0Unital.classOf (1 - q₂) (IsStarProjection.one_sub hq₂)) := by
           rw [h]
       _ = -K0Unital.classOf q₂ hq₂ := by abel
   have hp₁q₁ : K0Unital.classOf p₁ hp₁ - K0Unital.classOf q₁ hq₁ =
       K0Unital.classOf p hp - K0Unital.classOf q hq := by
-    rw [K0Unital.classOf_diagSum p hp (1 : Mat k (Unitization ℂ A)) isStarProjection_one_mat,
-      K0Unital.classOf_diagSum q hq (1 : Mat k (Unitization ℂ A)) isStarProjection_one_mat]
+    rw [K0Unital.classOf_diagSum p hp (1 : Mat k (Unitization ℂ A)) (IsStarProjection.one _),
+      K0Unital.classOf_diagSum q hq (1 : Mat k (Unitization ℂ A)) (IsStarProjection.one _)]
     abel
   rw [hx, ← hp₁q₁, ← hp₂_eq, ← hq₂_eq, add_sub_assoc, h1q₂, sub_eq_add_neg]
 
@@ -321,7 +305,7 @@ def NonUnitalStarAlgHomHomotopic {A B : Type*} [NonUnitalRing A] [StarRing A] [M
   ∃ H : unitInterval → A →⋆ₙₐ[ℂ] B,
     H 0 = φ ∧ H 1 = ψ ∧ ∀ a : A, Continuous fun t => H t a
 
-/-- **Homotopy invariance of `K₀` for general C*-algebras** (Rørdam Prop. 4.1.2). -/
+/-- **Homotopy invariance of `K₀` for general C*-algebras** (Rørdam Section 4.1). -/
 theorem map_eq_of_homotopic {A B : Type*} [NonUnitalCStarAlgebra A] [NonUnitalCStarAlgebra B]
     {φ ψ : A →⋆ₙₐ[ℂ] B} (h : NonUnitalStarAlgHomHomotopic φ ψ) :
     map φ = map ψ := by
@@ -388,7 +372,7 @@ lemma fst_comp_unitizationSplitEquiv (A : Type*) [Ring A] [StarRing A] [Algebra 
   ext x; rfl
 
 /-- When `A` is unital, the general definition `K0 A` is canonically isomorphic to `K0Unital A`
-(Rørdam Prop. 4.1.3). -/
+(Rørdam Section 4.1). -/
 noncomputable def equivK0Unital (A : Type*) [Ring A] [StarRing A] [Algebra ℂ A]
     [StarModule ℂ A] :
     K0 A ≃+ K0Unital A :=
@@ -504,7 +488,7 @@ theorem unitary_lift_pathComponentOne {C D : Type*} [CStarAlgebra C] [CStarAlgeb
     rw [selfAdjoint.expUnitary_coe, selfAdjoint.expUnitary_coe]
     let _ : NormedAlgebra ℚ C := NormedAlgebra.restrictScalars ℚ ℂ C
     let _ : NormedAlgebra ℚ D := NormedAlgebra.restrictScalars ℚ ℂ D
-    have hmap := NormedSpace.map_exp π (starAlgHom_continuous π) (Complex.I • c.1)
+    have hmap := NormedSpace.map_exp π (map_continuous π) (Complex.I • c.1)
     rw [hmap, map_smul, hc]
   induction l generalizing u with
   | nil =>
@@ -551,7 +535,7 @@ private lemma lift_mat_of_exact {I A B : Type*}
   choose M₀ hM₀ using hentry
   exact ⟨M₀, Matrix.ext fun i j => hM₀ i j⟩
 
-/-- **Half-exactness of `K₀`** (Rørdam Prop. 4.1.5): for a short exact sequence
+/-- **Half-exactness of `K₀`** (Rørdam Section 4.3): for a short exact sequence
 `0 → I → A → B → 0` of C*-algebras, `Function.Exact (K0.map φ) (K0.map ψ)`. -/
 theorem halfExact {I A B : Type*}
     [NonUnitalCStarAlgebra I] [NonUnitalCStarAlgebra A] [NonUnitalCStarAlgebra B]
@@ -564,23 +548,21 @@ theorem halfExact {I A B : Type*}
   · intro hx
     obtain ⟨n, p, hp, rfl⟩ := exists_eq_classOfSubScalar x
     have hψp : K0Unital.classOf (mapMat n (Unitization.starMap ψ) p)
-        (isStarProjection_map (mapMat n (Unitization.starMap ψ)) hp) =
+        (IsStarProjection.map hp (mapMat n (Unitization.starMap ψ))) =
         K0Unital.classOf (mapMat n (unitizationScalarHom B)
           (mapMat n (Unitization.starMap ψ) p))
-          (isStarProjection_map (mapMat n (unitizationScalarHom B))
-            (isStarProjection_map (mapMat n (Unitization.starMap ψ)) hp)) := by
+          (IsStarProjection.map (IsStarProjection.map hp (mapMat n (Unitization.starMap ψ))) (mapMat n (unitizationScalarHom B))) := by
       have h0 : (map ψ (classOfSubScalar p hp)).1 = 0 := congrArg Subtype.val hx
       rw [map_classOfSubScalar] at h0
       exact sub_eq_zero.mp h0
     obtain ⟨k, hk⟩ := (K0Unital.classOf_eq_iff_exists_add_one
-      (isStarProjection_map (mapMat n (Unitization.starMap ψ)) hp)
-      (isStarProjection_map (mapMat n (unitizationScalarHom B))
-        (isStarProjection_map (mapMat n (Unitization.starMap ψ)) hp))).mp hψp
+      (IsStarProjection.map hp (mapMat n (Unitization.starMap ψ)))
+      (IsStarProjection.map (IsStarProjection.map hp (mapMat n (Unitization.starMap ψ))) (mapMat n (unitizationScalarHom B)))).mp hψp
     let N := n + k
     let p₁ : Mat N (Unitization ℂ A) := diagSum p (1 : Mat k (Unitization ℂ A))
     let q₁ : Mat N (Unitization ℂ A) := mapMat N (unitizationScalarHom A) p₁
-    have hp₁ : IsStarProjection p₁ := isStarProjection_diagSum hp isStarProjection_one_mat
-    have hq₁ : IsStarProjection q₁ := isStarProjection_map (mapMat N (unitizationScalarHom A)) hp₁
+    have hp₁ : IsStarProjection p₁ := isStarProjection_diagSum hp (IsStarProjection.one _)
+    have hq₁ : IsStarProjection q₁ := IsStarProjection.map hp₁ (mapMat N (unitizationScalarHom A))
     have hmv : MvNEq (mapMat N (Unitization.starMap ψ) p₁)
         (mapMat N (Unitization.starMap ψ) q₁) := by
       obtain ⟨v, hv1, hv2⟩ := hk
@@ -603,8 +585,8 @@ theorem halfExact {I A B : Type*}
     let _ : PartialOrder (Unitization ℂ A) := CStarAlgebra.spectralOrder _
     let _ : StarOrderedRing (Unitization ℂ A) := CStarAlgebra.spectralOrderedRing _
     obtain ⟨u, hu⟩ := hmv.unitaryEq_diagSum_zero
-      (isStarProjection_map (mapMat N (Unitization.starMap ψ)) hp₁)
-      (isStarProjection_map (mapMat N (Unitization.starMap ψ)) hq₁)
+      (IsStarProjection.map hp₁ (mapMat N (Unitization.starMap ψ)))
+      (IsStarProjection.map hq₁ (mapMat N (Unitization.starMap ψ)))
     let U : unitary (Mat ((N + N) + (N + N)) (Unitization ℂ B)) := unitaryDiagSum u (star u)
     have hU_pc : U ∈ pathComponent 1 := by
       have hwh : Joined U 1 := whitehead_joined u
@@ -616,8 +598,8 @@ theorem halfExact {I A B : Type*}
       intro M
       choose f hf using fun i j => Unitization.starMap_surjective hψ (M i j)
       exact ⟨f, Matrix.ext fun i j => hf i j⟩
-    let eA := toCStarMatrix (n := (N + N) + (N + N)) (A := Unitization ℂ A)
-    let eB := toCStarMatrix (n := (N + N) + (N + N)) (A := Unitization ℂ B)
+    let eA := CStarMatrix.ofMatrixStarAlgEquiv (n := Fin ((N + N) + (N + N))) (A := Unitization ℂ A)
+    let eB := CStarMatrix.ofMatrixStarAlgEquiv (n := Fin ((N + N) + (N + N))) (A := Unitization ℂ B)
     let πC : CStarMatrix (Fin ((N + N) + (N + N))) (Fin ((N + N) + (N + N))) (Unitization ℂ A) →⋆ₐ[ℂ]
         CStarMatrix (Fin ((N + N) + (N + N))) (Fin ((N + N) + (N + N))) (Unitization ℂ B) :=
       eB.toStarAlgHom.comp (πM.comp eA.symm.toStarAlgHom)
@@ -635,10 +617,10 @@ theorem halfExact {I A B : Type*}
           exact ⟨by rw [← map_star, ← map_mul, (Unitary.mem_iff.mp (γ t).2).1, map_one],
             by rw [← map_star, ← map_mul, (Unitary.mem_iff.mp (γ t).2).2, map_one]⟩⟩
         continuous_toFun :=
-          Continuous.subtype_mk (continuous_toCStarMatrix.comp
-            (continuous_subtype_val.comp γ.continuous)) (fun t => by
+          Continuous.subtype_mk (show Continuous (fun t => eB (γ t).1) from
+            (CStarMatrix.ofMatrixL (m := Fin ((N + N) + (N + N))) (n := Fin ((N + N) + (N + N))) (A := Unitization ℂ B)).continuous.comp
+              (continuous_subtype_val.comp γ.continuous)) (fun t => by
             rw [Unitary.mem_iff]
-            dsimp only [Function.comp_apply]
             exact ⟨by rw [← map_star, ← map_mul, (Unitary.mem_iff.mp (γ t).2).1, map_one],
               by rw [← map_star, ← map_mul, (Unitary.mem_iff.mp (γ t).2).2, map_one]⟩)
         source' := Subtype.ext (by simp [γ.source])
@@ -659,11 +641,11 @@ theorem halfExact {I A B : Type*}
     let Q : Mat M (Unitization ℂ A) := diagSum (diagSum q₁ (0 : Mat N (Unitization ℂ A)))
       (0 : Mat (N + N) (Unitization ℂ A))
     have hP : IsStarProjection P :=
-      isStarProjection_diagSum (isStarProjection_diagSum hp₁ isStarProjection_zero_mat)
-        isStarProjection_zero_mat
+      isStarProjection_diagSum (isStarProjection_diagSum hp₁ (IsStarProjection.zero _))
+        (IsStarProjection.zero _)
     have hQ : IsStarProjection Q :=
-      isStarProjection_diagSum (isStarProjection_diagSum hq₁ isStarProjection_zero_mat)
-        isStarProjection_zero_mat
+      isStarProjection_diagSum (isStarProjection_diagSum hq₁ (IsStarProjection.zero _))
+        (IsStarProjection.zero _)
     have hsP : mapMat M (unitizationScalarHom A) P = Q := by
       change mapMat ((N + N) + (N + N)) (unitizationScalarHom A)
         (diagSum (diagSum p₁ (0 : Mat N (Unitization ℂ A))) (0 : Mat (N + N) (Unitization ℂ A))) =
@@ -771,11 +753,11 @@ theorem halfExact {I A B : Type*}
     rw [hR_eq]
     have hP_eq : K0Unital.classOf P hP = K0Unital.classOf p₁ hp₁ :=
       (K0Unital.classOf_diagSum_zero_right (N + N) (diagSum p₁ (0 : Mat N (Unitization ℂ A)))
-        (isStarProjection_diagSum hp₁ isStarProjection_zero_mat)).trans
+        (isStarProjection_diagSum hp₁ (IsStarProjection.zero _))).trans
         (K0Unital.classOf_diagSum_zero_right N p₁ hp₁)
     have hQ_eq : K0Unital.classOf Q hQ = K0Unital.classOf q₁ hq₁ :=
       (K0Unital.classOf_diagSum_zero_right (N + N) (diagSum q₁ (0 : Mat N (Unitization ℂ A)))
-        (isStarProjection_diagSum hq₁ isStarProjection_zero_mat)).trans
+        (isStarProjection_diagSum hq₁ (IsStarProjection.zero _))).trans
         (K0Unital.classOf_diagSum_zero_right N q₁ hq₁)
     rw [hP_eq, hQ_eq]
     have hsq₁ : mapMat N (unitizationScalarHom A) p₁ =
@@ -783,13 +765,13 @@ theorem halfExact {I A B : Type*}
       rw [diagSum_mapMat]; simp [map_one]
     have hq₁_eq : K0Unital.classOf q₁ hq₁ =
         K0Unital.classOf (diagSum (mapMat n (unitizationScalarHom A) p) (1 : Mat k (Unitization ℂ A)))
-          (isStarProjection_diagSum (isStarProjection_map (mapMat n (unitizationScalarHom A)) hp)
-            isStarProjection_one_mat) := by
+          (isStarProjection_diagSum (IsStarProjection.map hp (mapMat n (unitizationScalarHom A)))
+            (IsStarProjection.one _)) := by
       congr 1
-    rw [hq₁_eq, K0Unital.classOf_diagSum p hp (1 : Mat k (Unitization ℂ A)) isStarProjection_one_mat,
+    rw [hq₁_eq, K0Unital.classOf_diagSum p hp (1 : Mat k (Unitization ℂ A)) (IsStarProjection.one _),
       K0Unital.classOf_diagSum (mapMat n (unitizationScalarHom A) p)
-        (isStarProjection_map (mapMat n (unitizationScalarHom A)) hp)
-        (1 : Mat k (Unitization ℂ A)) isStarProjection_one_mat]
+        (IsStarProjection.map hp (mapMat n (unitizationScalarHom A)))
+        (1 : Mat k (Unitization ℂ A)) (IsStarProjection.one _)]
     abel
   · rintro ⟨y, rfl⟩
     apply Subtype.ext
@@ -802,13 +784,13 @@ theorem halfExact {I A B : Type*}
       ext a
       exact hex.apply_apply_eq_zero a
     have hmap : Unitization.starMap (ψ.comp φ) =
-        (unitizationInlHom B).comp (unitizationProjHom I) := by
+        (StarAlgHom.ofId ℂ (Unitization ℂ B)).comp (unitizationProjHom I) := by
       apply StarAlgHom.ext; intro x
       cases x using Unitization.ind with
       | inl_add_inr c a =>
         simp [map_add,           Unitization.algebraMap_eq_inl, hcomp]
     rw [← Unitization.starMap_comp, hmap, K0Unital.map_comp]
-    change K0Unital.map (unitizationInlHom B) (K0Unital.map (unitizationProjHom I) y.1) = 0
+    change K0Unital.map (StarAlgHom.ofId ℂ (Unitization ℂ B)) (K0Unital.map (unitizationProjHom I) y.1) = 0
     rw [y.2, map_zero]
 
 /-- **Split-exactness of `K₀`** (injectivity of `K₀(φ)` for a split short exact sequence
@@ -827,20 +809,18 @@ theorem map_injective_of_splitExact {I A B : Type*}
   have h0 : (map φ (classOfSubScalar p hp)).1 = 0 := congrArg Subtype.val hy
   rw [map_classOfSubScalar] at h0
   have heq : K0Unital.classOf (mapMat n (Unitization.starMap φ) p)
-      (isStarProjection_map (mapMat n (Unitization.starMap φ)) hp) =
+      (IsStarProjection.map hp (mapMat n (Unitization.starMap φ))) =
       K0Unital.classOf (mapMat n (unitizationScalarHom A) (mapMat n (Unitization.starMap φ) p))
-        (isStarProjection_map (mapMat n (unitizationScalarHom A))
-          (isStarProjection_map (mapMat n (Unitization.starMap φ)) hp)) :=
+        (IsStarProjection.map (IsStarProjection.map hp (mapMat n (Unitization.starMap φ))) (mapMat n (unitizationScalarHom A))) :=
     sub_eq_zero.mp h0
   obtain ⟨k, hk⟩ := (K0Unital.classOf_eq_iff_exists_add_one
-    (isStarProjection_map (mapMat n (Unitization.starMap φ)) hp)
-    (isStarProjection_map (mapMat n (unitizationScalarHom A))
-      (isStarProjection_map (mapMat n (Unitization.starMap φ)) hp))).mp heq
+    (IsStarProjection.map hp (mapMat n (Unitization.starMap φ)))
+    (IsStarProjection.map (IsStarProjection.map hp (mapMat n (Unitization.starMap φ))) (mapMat n (unitizationScalarHom A)))).mp heq
   let N := n + k
   let P : Mat N (Unitization ℂ I) := diagSum p (1 : Mat k (Unitization ℂ I))
   let Q : Mat N (Unitization ℂ I) := mapMat N (unitizationScalarHom I) P
-  have hP : IsStarProjection P := isStarProjection_diagSum hp isStarProjection_one_mat
-  have hQ : IsStarProjection Q := isStarProjection_map (mapMat N (unitizationScalarHom I)) hP
+  have hP : IsStarProjection P := isStarProjection_diagSum hp (IsStarProjection.one _)
+  have hQ : IsStarProjection Q := IsStarProjection.map hP (mapMat N (unitizationScalarHom I))
   obtain ⟨v, hv1, hv2⟩ := hk
   have hφP : diagSum (mapMat n (Unitization.starMap φ) p) (1 : Mat k (Unitization ℂ A)) =
       mapMat N (Unitization.starMap φ) P := by
@@ -860,14 +840,14 @@ theorem map_injective_of_splitExact {I A B : Type*}
   let σ : Unitization ℂ A →⋆ₐ[ℂ] Unitization ℂ A :=
     (Unitization.starMap s).comp (Unitization.starMap ψ)
   have hψφP : mapMat N (Unitization.starMap ψ) (mapMat N (Unitization.starMap φ) P) =
-      mapMat N (unitizationInlHom B) (mapMat N (unitizationProjHom I) P) :=
+      mapMat N (StarAlgHom.ofId ℂ (Unitization ℂ B)) (mapMat N (unitizationProjHom I) P) :=
     Matrix.ext fun i j => by
       change Unitization.starMap ψ (Unitization.starMap φ (P i j)) = Unitization.inl (P i j).fst
       cases hval : P i j using Unitization.ind with
       | inl_add_inr c a =>
         simp [map_add, Unitization.algebraMap_eq_inl, hex.apply_apply_eq_zero a]
   have hψφQ : mapMat N (Unitization.starMap ψ) (mapMat N (Unitization.starMap φ) Q) =
-      mapMat N (unitizationInlHom B) (mapMat N (unitizationProjHom I) P) :=
+      mapMat N (StarAlgHom.ofId ℂ (Unitization ℂ B)) (mapMat N (unitizationProjHom I) P) :=
     Matrix.ext fun i j => by
       change Unitization.starMap ψ (Unitization.starMap φ (Unitization.inl (P i j).fst)) =
         Unitization.inl (P i j).fst
@@ -922,7 +902,7 @@ theorem map_injective_of_splitExact {I A B : Type*}
       rw [← StarAlgHom.comp_assoc, ← Unitization.starMap_comp, hs, Unitization.starMap_id,
         StarAlgHom.id_comp]
     have hψv'_eq : mapMat N (Unitization.starMap ψ) v' =
-        mapMat N (unitizationInlHom B) (mapMat N (unitizationProjHom I) P) := by
+        mapMat N (StarAlgHom.ofId ℂ (Unitization ℂ B)) (mapMat N (unitizationProjHom I) P) := by
       change mapMat N (Unitization.starMap ψ) (star (mapMat N σ v) * v) = _
       rw [map_mul, map_star]
       have hψw : mapMat N (Unitization.starMap ψ) (mapMat N σ v) =
@@ -930,7 +910,7 @@ theorem map_injective_of_splitExact {I A B : Type*}
         Matrix.ext fun i j => congrFun (congrArg DFunLike.coe hψσ) (v i j)
       rw [hψw, ← map_star, ← map_mul, show star v * v = vᴴ * v from rfl, hv1, hψφP]
     rw [hψv'_eq]
-    exact Matrix.ext fun i j => by simp
+    exact Matrix.ext fun i j => by simp [Unitization.algebraMap_eq_inl, Unitization.fst_inl]
   obtain ⟨v₀, hv₀⟩ := lift_mat_of_exact hex v' hψv'
   have hφM_inj : Function.Injective (mapMat N (Unitization.starMap φ)) :=
     fun _ _ hXY => Matrix.ext fun i j =>
@@ -950,14 +930,14 @@ theorem map_injective_of_splitExact {I A B : Type*}
     change mapMat (n + k) (unitizationScalarHom I) (diagSum p 1) = _
     rw [diagSum_mapMat, map_one]
   have hadd : K0Unital.classOf p hp + K0Unital.classOf (1 : Mat k (Unitization ℂ I))
-      isStarProjection_one_mat =
+      (IsStarProjection.one _) =
       K0Unital.classOf (mapMat n (unitizationScalarHom I) p)
-        (isStarProjection_map (mapMat n (unitizationScalarHom I)) hp) +
-      K0Unital.classOf (1 : Mat k (Unitization ℂ I)) isStarProjection_one_mat := by
-    rw [← K0Unital.classOf_diagSum p hp (1 : Mat k (Unitization ℂ I)) isStarProjection_one_mat,
+        (IsStarProjection.map hp (mapMat n (unitizationScalarHom I))) +
+      K0Unital.classOf (1 : Mat k (Unitization ℂ I)) (IsStarProjection.one _) := by
+    rw [← K0Unital.classOf_diagSum p hp (1 : Mat k (Unitization ℂ I)) (IsStarProjection.one _),
       ← K0Unital.classOf_diagSum (mapMat n (unitizationScalarHom I) p)
-        (isStarProjection_map (mapMat n (unitizationScalarHom I)) hp)
-        (1 : Mat k (Unitization ℂ I)) isStarProjection_one_mat]
+        (IsStarProjection.map hp (mapMat n (unitizationScalarHom I)))
+        (1 : Mat k (Unitization ℂ I)) (IsStarProjection.one _)]
     exact hPQ.trans (by congr 1)
   exact sub_eq_zero.mpr (add_right_cancel hadd)
 

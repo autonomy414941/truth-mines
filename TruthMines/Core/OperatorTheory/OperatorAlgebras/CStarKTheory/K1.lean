@@ -24,8 +24,7 @@ Using the block-diagonal direct sums and Whitehead rotation paths from `MatrixBa
 ## References
 
 * M. Rørdam, F. Larsen, N. J. Laustsen, *An Introduction to K-Theory for C*-Algebras*,
-  Cambridge University Press, 2000, Ch. 8 (Definition 8.1.1, Lemmas 8.1.2, 8.1.5,
-  Proposition 8.1.6).
+  Cambridge University Press, 2000, Ch. 8 (Section 8.1).
 * B. Blackadar, *K-Theory for Operator Algebras*, 2nd ed., Cambridge University Press, 1998,
   Ch. VIII.
 * N. E. Wegge-Olsen, *K-Theory and C*-Algebras*, Oxford University Press, 1993, Ch. 7.
@@ -33,7 +32,7 @@ Using the block-diagonal direct sums and Whitehead rotation paths from `MatrixBa
 
 @[expose] public section
 
-open scoped Matrix
+open scoped Matrix CStarAlgebra
 
 namespace TruthMines.Core.OperatorTheory.OperatorAlgebras.CStarKTheory
 
@@ -847,7 +846,7 @@ def uOneSetoid (A : Type*) [Ring A] [StarRing A] [Algebra ℂ A] [TopologicalSpa
   r := UOneEq
   iseqv := ⟨UOneEq.refl, UOneEq.symm, UOneEq.trans⟩
 
-/-- The `K₁` group of a unital C*-algebra `A` (Rørdam Def. 8.1.1). -/
+/-- The `K₁` group of a unital C*-algebra `A` (Rørdam Section 8.1). -/
 def K1Unital (A : Type*) [Ring A] [StarRing A] [Algebra ℂ A] [TopologicalSpace A] : Type _ :=
   Quotient (uOneSetoid A)
 
@@ -941,7 +940,7 @@ lemma classOf_diagSum [TopologicalSpace A] [IsTopologicalRing A] [ContinuousStar
     [ContinuousSMul ℂ A] [StarModule ℂ A] {m n : ℕ} (u : unitary (Mat m A)) (v : unitary (Mat n A)) :
     classOf (unitaryDiagSum u v) = classOf u + classOf v := rfl
 
-/-- The abelian group structure on `K1Unital A` (Rørdam Prop. 8.1.4). -/
+/-- The abelian group structure on `K1Unital A` (Rørdam Section 8.1). -/
 instance [TopologicalSpace A] [IsTopologicalRing A] [ContinuousStar A] [ContinuousSMul ℂ A]
     [StarModule ℂ A] : AddCommGroup (K1Unital A) where
   zero_add := Quotient.ind fun u => by
@@ -977,7 +976,7 @@ instance [TopologicalSpace A] [IsTopologicalRing A] [ContinuousStar A] [Continuo
   nsmul := nsmulRec
   zsmul := zsmulRec
 
-/-- **Product-to-sum identity** in `K1Unital A` (Rørdam Lemma 8.1.2):
+/-- **Product-to-sum identity** in `K1Unital A` (Rørdam Section 8.1):
 `[u * v]_1 = [u]_1 + [v]_1`. -/
 theorem classOf_mul [TopologicalSpace A] [IsTopologicalRing A] [ContinuousStar A]
     [ContinuousSMul ℂ A] [StarModule ℂ A] {n : ℕ} (u v : unitary (Mat n A)) :
@@ -1059,10 +1058,10 @@ def ofStarAlgEquiv [TopologicalSpace A] [IsTopologicalRing A] [ContinuousStar A]
         ext b; exact e.right_inv b
       simp only [h, map_id])
 
-/-- **Homotopy invariance of `K₁` for unital C*-algebras** (Rørdam Prop. 8.1.6). -/
+/-- **Homotopy invariance of `K₁` for unital C*-algebras** (Rørdam Section 8.1). -/
 theorem map_eq_of_homotopic {D E : Type*} [CStarAlgebra D] [CStarAlgebra E]
     {φ ψ : D →⋆ₐ[ℂ] E} (h : K0Unital.StarAlgHomHomotopic φ ψ) :
-    map φ (starAlgHom_continuous φ) = map ψ (starAlgHom_continuous ψ) := by
+    map φ (map_continuous φ) = map ψ (map_continuous ψ) := by
   obtain ⟨H, h0, h1, hcont⟩ := h
   ext x
   refine Quotient.inductionOn x fun ⟨n, u⟩ => ?_
@@ -1275,7 +1274,7 @@ end K1Unital
 end K1Unital
 
 /-- The `K₁` group of a general (possibly non-unital) C*-algebra `A`, defined as
-`K1Unital (Unitization ℂ A)` (Rørdam Def. 8.1.1). -/
+`K1Unital (Unitization ℂ A)` (Rørdam Section 8.1). -/
 abbrev K1 (A : Type*) [NonUnitalCStarAlgebra A] : Type _ :=
   K1Unital (Unitization ℂ A)
 
@@ -1286,7 +1285,7 @@ variable {A B C : Type*} [NonUnitalCStarAlgebra A] [NonUnitalCStarAlgebra B]
 
 /-- Functoriality `K₁(φ) : K1 A →+ K1 B` for a non-unital `⋆`-homomorphism `φ`. -/
 noncomputable def map (φ : A →⋆ₙₐ[ℂ] B) : K1 A →+ K1 B :=
-  K1Unital.map (Unitization.starMap φ) (starAlgHom_continuous (Unitization.starMap φ))
+  K1Unital.map (Unitization.starMap φ) (map_continuous (Unitization.starMap φ))
 
 @[simp]
 lemma map_id : map (NonUnitalStarAlgHom.id ℂ A) = AddMonoidHom.id (K1 A) := by
@@ -1314,7 +1313,7 @@ noncomputable def ofNonUnitalStarAlgEquiv (e : A ≃⋆ₐ[ℂ] B) : K1 A ≃+ K
           NonUnitalStarAlgHom.id ℂ B := by ext b; exact e.right_inv b
       rw [h, map_id])
 
-/-- **Homotopy invariance of `K₁` for general C*-algebras** (Rørdam Prop. 8.1.6). -/
+/-- **Homotopy invariance of `K₁` for general C*-algebras** (Rørdam Section 8.1). -/
 theorem map_eq_of_homotopic {φ ψ : A →⋆ₙₐ[ℂ] B}
     (h : K0.NonUnitalStarAlgHomHomotopic φ ψ) :
     map φ = map ψ := by

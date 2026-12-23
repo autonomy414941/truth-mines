@@ -32,7 +32,7 @@ algebras `Mat n A`:
 ## References
 
 * M. Rørdam, F. Larsen, N. J. Laustsen, *An Introduction to K-Theory for C*-Algebras*,
-  Cambridge University Press, 2000, Ch. 2 (Definitions 2.2.1, Propositions 2.2.2–2.2.7).
+  Cambridge University Press, 2000, Ch. 2 (Section 2.2).
 * B. Blackadar, *K-Theory for Operator Algebras*, 2nd ed., Cambridge University Press, 1998,
   Section 4.2–4.3.
 -/
@@ -59,51 +59,9 @@ def UnitaryEq [Monoid B] [StarMul B] (p q : B) : Prop :=
 def ProjHomotopic [Ring B] [StarRing B] [TopologicalSpace B] (p q : B) : Prop :=
   ∃ γ : Path p q, ∀ t, IsStarProjection (γ t)
 
-lemma MvNEq.refl [Mul B] [Star B] {p : B} (hp : IsStarProjection p) : MvNEq p p :=
-  ⟨p, by rw [hp.isSelfAdjoint.star_eq, hp.isIdempotentElem.eq],
-      by rw [hp.isSelfAdjoint.star_eq, hp.isIdempotentElem.eq]⟩
-
 lemma MvNEq.symm [InvolutiveStar B] [Mul B] {p q : B} (h : MvNEq p q) : MvNEq q p := by
   obtain ⟨v, hv1, hv2⟩ := h
   exact ⟨star v, by rw [star_star, hv2], by rw [star_star, hv1]⟩
-
-lemma MvNEq.trans [Semigroup B] [StarMul B] {p q r : B}
-    (hp : IsStarProjection p) (hr : IsStarProjection r)
-    (h1 : MvNEq p q) (h2 : MvNEq q r) : MvNEq p r := by
-  obtain ⟨v, hv1, hv2⟩ := h1
-  obtain ⟨w, hw1, hw2⟩ := h2
-  refine ⟨w * v, ?_, ?_⟩
-  · calc star (w * v) * (w * v) = star v * (star w * w) * v := by simp [star_mul, mul_assoc]
-      _ = star v * (v * star v) * v := by rw [hw1, hv2]
-      _ = (star v * v) * (star v * v) := by simp [mul_assoc]
-      _ = p * p := by rw [hv1]
-      _ = p := hp.isIdempotentElem.eq
-  · calc (w * v) * star (w * v) = w * (v * star v) * star w := by simp [star_mul, mul_assoc]
-      _ = w * (star w * w) * star w := by rw [hv2, hw1]
-      _ = (w * star w) * (w * star w) := by simp [mul_assoc]
-      _ = r * r := by rw [hw2]
-      _ = r := hr.isIdempotentElem.eq
-
-lemma UnitaryEq.refl [Monoid B] [StarMul B] (p : B) : UnitaryEq p p :=
-  ⟨1, by simp⟩
-
-lemma UnitaryEq.symm [Monoid B] [StarMul B] {p q : B} (h : UnitaryEq p q) : UnitaryEq q p := by
-  obtain ⟨u, rfl⟩ := h
-  refine ⟨star u, ?_⟩
-  have h1 : star (u : B) * (u : B) = 1 := (Unitary.mem_iff.mp u.2).1
-  calc (star u : B) * ((u : B) * p * star (u : B)) * star (star (u : B))
-      = (star (u : B) * (u : B)) * p * (star (u : B) * (u : B)) := by
-          simp only [star_star, mul_assoc]
-    _ = p := by rw [h1, one_mul, mul_one]
-
-lemma UnitaryEq.trans [Monoid B] [StarMul B] {p q r : B}
-    (h1 : UnitaryEq p q) (h2 : UnitaryEq q r) : UnitaryEq p r := by
-  obtain ⟨u, hu⟩ := h1
-  obtain ⟨v, hv⟩ := h2
-  refine ⟨v * u, ?_⟩
-  calc (v * u : B) * p * star (v * u : B)
-      = v * (u * p * star (u : B)) * star (v : B) := by simp [star_mul, mul_assoc]
-    _ = r := by rw [hu, hv]
 
 lemma UnitaryEq.mvNEq [Monoid B] [StarMul B] {p q : B}
     (hp : IsStarProjection p) (h : UnitaryEq p q) : MvNEq p q := by
@@ -132,21 +90,6 @@ lemma isStarProjection_conj_unitary [Ring B] [StarRing B] {p : B} (hp : IsStarPr
   · show star ((u : B) * p * star (u : B)) = (u : B) * p * star (u : B)
     rw [star_mul, star_mul, star_star, hp.isSelfAdjoint.star_eq, mul_assoc]
 
-lemma isStarProjection_map {A : Type*} [Ring A] [StarRing A] [Algebra ℂ A]
-    [Ring B] [StarRing B] [Algebra ℂ B]
-    (φ : A →⋆ₐ[ℂ] B) {p : A} (hp : IsStarProjection p) : IsStarProjection (φ p) := by
-  rw [isStarProjection_iff] at hp ⊢
-  exact ⟨show φ p * φ p = φ p by rw [← map_mul, hp.1.eq],
-         show star (φ p) = φ p by rw [← map_star, hp.2.star_eq]⟩
-
-lemma isStarProjection_one_sub [Ring B] [StarRing B] {p : B} (hp : IsStarProjection p) :
-    IsStarProjection (1 - p) := by
-  rw [isStarProjection_iff]
-  refine ⟨?_, show star (1 - p) = 1 - p by rw [star_sub, star_one, hp.isSelfAdjoint.star_eq]⟩
-  show (1 - p) * (1 - p) = 1 - p
-  rw [mul_sub, sub_mul, sub_mul, one_mul, mul_one, one_mul, hp.isIdempotentElem.eq]
-  abel
-
 private lemma norm_one_le_one [CStarAlgebra B] : ‖(1 : B)‖ ≤ 1 := by
   by_cases hB : Nontrivial B
   · exact norm_one.le
@@ -173,7 +116,7 @@ lemma norm_one_sub_two_mul_proj_le_one [CStarAlgebra B] {p : B} (hp : IsStarProj
     rw [← CStarRing.norm_star_mul_self (x := (1 - 2 * p : B)), hsa.star_eq, hsq]
   nlinarith [norm_nonneg (1 - 2 * p : B), norm_one_le_one (B := B)]
 
-/-- Key polar-part unitary lemma for nearby projections (Rørdam Prop. 2.2.4 / 2.2.7):
+/-- Key polar-part unitary lemma for nearby projections (Rørdam Section 2.2):
 in any unital C*-algebra, if `p` and `q` are projections with `‖p - q‖ < 1`, then there is a
 unitary `u` in the path component of `1` with `u * p * star u = q`. -/
 theorem exists_unitary_pathComponentOne_conj_of_norm_sub_lt_one [CStarAlgebra B]
@@ -480,10 +423,10 @@ lemma isStarProjection_diagSum {m n : ℕ} {p : Mat m A} {q : Mat n A}
 
 lemma isStarProjection_castMat {m n : ℕ} (h : m = n) {p : Mat m A} (hp : IsStarProjection p) :
     IsStarProjection (castMat h p) :=
-  isStarProjection_map (castMat (A := A) h).toStarAlgHom hp
+  IsStarProjection.map hp (castMat (A := A) h)
 
 /-- If `p ∼ q` in `Mat n C` over a unital C*-algebra `C`, then `p ⊕ 0 ∼_u q ⊕ 0` in `Mat (n + n) C`
-via the explicit unitary `[[v, 1 - q], [1 - p, star v]]` (Rørdam Prop. 2.2.2). -/
+via the explicit unitary `[[v, 1 - q], [1 - p, star v]]` (Rørdam Section 2.2). -/
 theorem MvNEq.unitaryEq_diagSum_zero {C : Type*} [CStarAlgebra C] {n : ℕ} {p q : Mat n C}
     (hp : IsStarProjection p) (hq : IsStarProjection q) (h : MvNEq p q) :
     UnitaryEq (diagSum p (0 : Mat n C)) (diagSum q (0 : Mat n C)) := by
@@ -491,22 +434,22 @@ theorem MvNEq.unitaryEq_diagSum_zero {C : Type*} [CStarAlgebra C] {n : ℕ} {p q
   let _ : StarOrderedRing C := CStarAlgebra.spectralOrderedRing C
   obtain ⟨v, hv1, hv2⟩ := h
   have hvp : v * p = v := by
-    have hv' : toCStarMatrix v * (star (toCStarMatrix v) * toCStarMatrix v) = toCStarMatrix v :=
+    have hv' : CStarMatrix.ofMatrixStarAlgEquiv v * (star (CStarMatrix.ofMatrixStarAlgEquiv v) * CStarMatrix.ofMatrixStarAlgEquiv v) = CStarMatrix.ofMatrixStarAlgEquiv v :=
       mul_star_mul_self_eq_self (by
-        have := isStarProjection_map (toCStarMatrix (n := n) (A := C)).toStarAlgHom hp
+        have := IsStarProjection.map hp (CStarMatrix.ofMatrixStarAlgEquiv (n := Fin n) (A := C))
         simpa [← hv1, map_mul, map_star] using this)
     simpa [← hv1, map_mul, map_star] using
-      congrArg (toCStarMatrix (n := n) (A := C)).symm hv'
+      congrArg (CStarMatrix.ofMatrixStarAlgEquiv (n := Fin n) (A := C)).symm hv'
   have hqv : q * v = v := by
-    have hv' : star (toCStarMatrix v) * (star (star (toCStarMatrix v)) * star (toCStarMatrix v)) =
-        star (toCStarMatrix v) :=
+    have hv' : star (CStarMatrix.ofMatrixStarAlgEquiv v) * (star (star (CStarMatrix.ofMatrixStarAlgEquiv v)) * star (CStarMatrix.ofMatrixStarAlgEquiv v)) =
+        star (CStarMatrix.ofMatrixStarAlgEquiv v) :=
       mul_star_mul_self_eq_self (by
-        have := isStarProjection_map (toCStarMatrix (n := n) (A := C)).toStarAlgHom hq
+        have := IsStarProjection.map hq (CStarMatrix.ofMatrixStarAlgEquiv (n := Fin n) (A := C))
         simpa [← hv2, star_star, map_mul, map_star] using this)
     have hst := congrArg star hv'
     simp only [star_mul, star_star] at hst
     simpa [← hv2, map_mul, map_star] using
-      congrArg (toCStarMatrix (n := n) (A := C)).symm hst
+      congrArg (CStarMatrix.ofMatrixStarAlgEquiv (n := Fin n) (A := C)).symm hst
   have hps : star p = p := hp.isSelfAdjoint.star_eq
   have hqs : star q = q := hq.isSelfAdjoint.star_eq
   have hp2 : p * p = p := hp.isIdempotentElem.eq
@@ -518,10 +461,10 @@ theorem MvNEq.unitaryEq_diagSum_zero {C : Type*} [CStarAlgebra C] {n : ℕ} {p q
   have hvs_1q : star v * (1 - q) = 0 := by
     have : star ((1 - q) * v) = 0 := by rw [h1q_v, star_zero]
     simpa [star_mul, hqs] using this
-  have h1p_sq : (1 - p) * (1 - p) = 1 - p := (isStarProjection_one_sub hp).isIdempotentElem.eq
-  have h1q_sq : (1 - q) * (1 - q) = 1 - q := (isStarProjection_one_sub hq).isIdempotentElem.eq
-  have h1p_s : star (1 - p) = 1 - p := (isStarProjection_one_sub hp).isSelfAdjoint.star_eq
-  have h1q_s : star (1 - q) = 1 - q := (isStarProjection_one_sub hq).isSelfAdjoint.star_eq
+  have h1p_sq : (1 - p) * (1 - p) = 1 - p := (IsStarProjection.one_sub hp).isIdempotentElem.eq
+  have h1q_sq : (1 - q) * (1 - q) = 1 - q := (IsStarProjection.one_sub hq).isIdempotentElem.eq
+  have h1p_s : star (1 - p) = 1 - p := (IsStarProjection.one_sub hp).isSelfAdjoint.star_eq
+  have h1q_s : star (1 - q) = 1 - q := (IsStarProjection.one_sub hq).isSelfAdjoint.star_eq
   let U : Mat (n + n) C :=
     (Matrix.fromBlocks v (1 - q) (1 - p) (star v)).reindex finSumFinEquiv finSumFinEquiv
   have hUstar : star U =
@@ -554,7 +497,7 @@ theorem MvNEq.unitaryEq_diagSum_zero {C : Type*} [CStarAlgebra C] {n : ℕ} {p q
 abbrev ProjInf (A : Type*) [Ring A] [StarRing A] :=
   Σ n : ℕ, { p : Mat n A // IsStarProjection p }
 
-/-- Murray–von Neumann equivalence across matrix sizes (Rørdam Def. 2.2.1):
+/-- Murray–von Neumann equivalence across matrix sizes (Rørdam Section 2.2):
 `p ∈ P_m(A)` and `q ∈ P_n(A)` satisfy `p ∼_0 q` iff there exists a rectangular matrix
 `v ∈ M_{n, m}(A)` with `vᴴ * v = p` and `v * vᴴ = q`. -/
 def ProjZeroEq {A : Type*} [Ring A] [StarRing A] (p q : ProjInf A) : Prop :=
@@ -606,17 +549,17 @@ lemma ProjZeroEq.of_projHomotopic {C : Type*} [CStarAlgebra C] {n : ℕ} {p q : 
   let _ : PartialOrder C := CStarAlgebra.spectralOrder C
   let _ : StarOrderedRing C := CStarAlgebra.spectralOrderedRing C
   obtain ⟨γ, hγ⟩ := h
-  let φ : Mat n C →⋆ₐ[ℂ] CStarMatrix (Fin n) (Fin n) C := (toCStarMatrix (n := n) (A := C)).toStarAlgHom
+  let φ : Mat n C →⋆ₐ[ℂ] CStarMatrix (Fin n) (Fin n) C := (CStarMatrix.ofMatrixStarAlgEquiv (n := Fin n) (A := C)).toStarAlgHom
   have h' : ProjHomotopic (φ p) (φ q) :=
     ⟨{ toFun := fun t => φ (γ t)
-       continuous_toFun := continuous_toCStarMatrix.comp γ.continuous
+       continuous_toFun := (CStarMatrix.ofMatrixL (m := Fin n) (n := Fin n) (A := C)).continuous.comp γ.continuous
        source' := by simp [φ]
        target' := by simp [φ] },
-     fun t => isStarProjection_map φ (hγ t)⟩
-  obtain ⟨v, hv1, hv2⟩ := h'.mvNEq (isStarProjection_map φ hp)
-  refine ProjZeroEq.of_mvNEq hp hq ⟨(toCStarMatrix (n := n) (A := C)).symm v, ?_, ?_⟩
-  · simpa [φ, map_mul, map_star] using congrArg (toCStarMatrix (n := n) (A := C)).symm hv1
-  · simpa [φ, map_mul, map_star] using congrArg (toCStarMatrix (n := n) (A := C)).symm hv2
+     fun t => IsStarProjection.map (hγ t) φ⟩
+  obtain ⟨v, hv1, hv2⟩ := h'.mvNEq (IsStarProjection.map hp φ)
+  refine ProjZeroEq.of_mvNEq hp hq ⟨(CStarMatrix.ofMatrixStarAlgEquiv (n := Fin n) (A := C)).symm v, ?_, ?_⟩
+  · simpa [φ, map_mul, map_star] using congrArg (CStarMatrix.ofMatrixStarAlgEquiv (n := Fin n) (A := C)).symm hv1
+  · simpa [φ, map_mul, map_star] using congrArg (CStarMatrix.ofMatrixStarAlgEquiv (n := Fin n) (A := C)).symm hv2
 
 /-- `ProjZeroEq` is an equivalence relation on `ProjInf A`. -/
 def projZeroSetoid (A : Type*) [Ring A] [StarRing A] [Algebra ℂ A] : Setoid (ProjInf A) where
