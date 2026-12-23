@@ -2,13 +2,15 @@ module
 
 public import Mathlib.Analysis.InnerProductSpace.Adjoint
 public import Mathlib.Analysis.InnerProductSpace.l2Space
+public import TruthMines.Core.OperatorTheory.Resolvent
 
 /-!
 # The regular representations of a discrete group
 
 The left and right translations of a discrete group `Γ` on the Hilbert space `ℓ²(Γ, ℂ)`, their
 action on the point masses, and the matrix coefficients of the operators that commute with one of
-the two actions.
+the two actions. Right translation is the conjugate (`TruthMines.Core.conjIsometry`) of left
+translation by the unitary `f ↦ f (·⁻¹)`.
 -/
 
 @[expose] public section
@@ -46,9 +48,10 @@ variable {Γ : Type*} [Group Γ]
 def leftTranslation (g : Γ) : lp (fun _ : Γ => ℂ) 2 →L[ℂ] lp (fun _ : Γ => ℂ) 2 :=
   (l2Reindex (Equiv.mulLeft g⁻¹)).toContinuousLinearEquiv.toContinuousLinearMap
 
-/-- Right translation `(ρ_g f)(h) = f (h g)` on `ℓ²(Γ)`. -/
+/-- Right translation `(ρ_g f)(h) = f (h g)` on `ℓ²(Γ)`: the conjugate of left translation by the
+unitary that inverts the coordinates. -/
 def rightTranslation (g : Γ) : lp (fun _ : Γ => ℂ) 2 →L[ℂ] lp (fun _ : Γ => ℂ) 2 :=
-  (l2Reindex (Equiv.mulRight g)).toContinuousLinearEquiv.toContinuousLinearMap
+  conjIsometry (l2Reindex (Equiv.inv Γ)) (leftTranslation g)
 
 @[simp]
 theorem leftTranslation_apply (g : Γ) (f : lp (fun _ : Γ => ℂ) 2) (h : Γ) :
@@ -56,7 +59,10 @@ theorem leftTranslation_apply (g : Γ) (f : lp (fun _ : Γ => ℂ) 2) (h : Γ) :
 
 @[simp]
 theorem rightTranslation_apply (g : Γ) (f : lp (fun _ : Γ => ℂ) 2) (h : Γ) :
-    rightTranslation g f h = f (h * g) := rfl
+    rightTranslation g f h = f (h * g) := by
+  rw [rightTranslation, conjIsometry_apply, l2Reindex_apply, leftTranslation_apply]
+  change f ((g⁻¹ * h⁻¹)⁻¹) = f (h * g)
+  rw [mul_inv_rev, inv_inv, inv_inv]
 
 open Classical in
 /-- The point mass `δ_g` in `ℓ²(Γ)`. -/
