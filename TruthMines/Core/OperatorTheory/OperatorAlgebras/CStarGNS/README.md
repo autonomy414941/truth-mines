@@ -1,0 +1,39 @@
+# GNS representation and Stinespring dilation for C*-algebras
+
+Classical C*-algebra representation theory for the `operator-algebras-ktheory` track, built on
+Mathlib's `CStarAlgebra`, `PositiveLinearMap`, `PositiveContinuousLinearMap`, `GNS`,
+`CStarMatrix`, and `CompletelyPositiveMap`, and integrated with
+[Bicommutant.lean](../Bicommutant.lean).
+
+| Module | Main results |
+| --- | --- |
+| [States.lean](States.lean) | Positive linear functionals and states on unital C*-algebras: Hermitian symmetry (`map_star_eq_star_map`), automatic continuity with norm formula `‖toCLM f‖ = (f 1).re` (`opNorm_toCLM_eq_map_one_re`), real-part Cauchy–Schwarz inequality (`norm_map_star_mul_sq_le_re`), convexity and weak*-compactness of `stateSet A` (`stateSet_convex`, `stateSet_isClosed`, `isCompact_stateSet_weakDual`), vector states (`vectorStateMap`, `isState_vectorStateMap`), and norm-attaining states (`exists_state_map_eq_norm_of_nonneg`, `exists_state_map_star_mul_self_eq_norm_sq`, `stateSet_nonempty`) |
+| [GNS.lean](GNS.lean) | Left kernel `leftKernel f` as a left ideal (`mul_mem_leftKernel`, `mem_leftKernel_iff_forall_mul_eq_zero`), isometric dense embedding of `A ⧸ leftKernel f` into `f.GNS` (`gnsQuotientMap_injective`, `denseRange_gnsQuotientMap`), cyclic vector `gnsCyclicVector f` with `⟪ξ, f.gnsStarAlgHom a ξ⟫_ℂ = f a` (`inner_gnsStarAlgHom_cyclicVector`), contractivity and continuity of `f.gnsStarAlgHom` (`norm_gnsNonUnitalStarAlgHom_le`, `norm_gnsStarAlgHom_le`, `gnsStarAlgHom_continuous`), packaged GNS theorem (`exists_gns_representation`), and uniqueness up to unique unitary equivalence of cyclic representations (`gnsIntertwiningEquiv`, `gnsIntertwining_unique`, `gns_unitary_equiv_of_cyclic`) |
+| [CompletePositivity.lean](CompletePositivity.lean) | Unital `*`-algebra isomorphism `cstarMatrixCLMEquiv` between `CStarMatrix (Fin k) (Fin k) (H →L[ℂ] H)` and bounded operators on `PiLp 2 (fun _ : Fin k => H)`, positivity criterion `cstarMatrix_clm_nonneg_iff`, `k`-positivity and complete positivity (`IsNPositive`, `IsCompletelyPositive`), exact equivalence with Mathlib's `CompletelyPositiveMap` (`isCompletelyPositive_iff_exists_cpMap`), sum-of-inner-products characterization (`isCompletelyPositive_iff_sum_inner_nonneg`), adjoint preservation (`cpMap_map_star`), and embedding of positive linear functionals (`cpOfPositiveLinearMap`) |
+| [Stinespring.lean](Stinespring.lean) | Canonical Stinespring dilation `(StinespringSpace Φ, stinespringRep Φ, stinespringMap Φ)` for `Φ : A →CP (H →L[ℂ] H)` with `V† (π a) V = Φ a` (`stinespring_eq`), `‖V‖ ^ 2 = ‖Φ 1‖` (`norm_stinespringMap_sq`), isometric dilation when `Φ 1 = 1` (`isometry_stinespringMap_of_map_one`), automatic boundedness `‖Φ a‖ ≤ ‖Φ 1‖ * ‖a‖` (`cpMap_norm_apply_le_norm_one_mul`), minimality (`stinespring_minimal`), converse (`cpMapOfDilation`) and characterization (`isCompletelyPositive_iff_exists_stinespring_dilation`), uniqueness up to unique unitary equivalence of minimal dilations (`stinespringIntertwiningEquiv`, `stinespringIntertwining_unique`, `stinespring_unitary_equiv_of_minimal`), general and unital Kadison–Schwarz inequalities (`kadison_schwarz_general`, `kadison_schwarz`), and GNS recovery from `cpOfPositiveLinearMap` (`stinespring_of_positiveLinearMap_equiv_gns`) |
+| [Representation.lean](Representation.lean) | Universal GNS representation `universalGNSRep A` on `UniversalGNSSpace A = lp (StateGNSSpace (A := A)) 2` with isometry and faithfulness (`norm_universalGNSRep`, `isometry_universalGNSRep`, `injective_universalGNSRep`); strong and weak operator topology closures of `f.gnsStarAlgHom.range` equal to its bicommutant (`gns_closure_strong_eq_bicommutant`, `gns_closure_weak_eq_bicommutant`) via [Bicommutant.lean](../Bicommutant.lean); and characterization of pure states as states whose GNS representation has scalar commutant (`IsPureState`, `HasScalarCommutant`, `isPureState_iff_commutant_eq_scalars`) |
+
+## Integration and scope
+
+- **Mathlib reuse:** Built directly on Mathlib's `PositiveLinearMap` (`A →ₚ[ℂ] ℂ`),
+  `PositiveContinuousLinearMap` (`A →P[ℂ] ℂ`), `PositiveLinearMap.cauchy_schwarz_star_mul`,
+  `PositiveContinuousLinearMap.ofReal_opNorm_eq_map_one`,
+  `ContinuousLinearMap.monotone_iff_opNorm_eq_map_one`, `PositiveLinearMap.PreGNS`,
+  `PositiveLinearMap.GNS`, `PositiveLinearMap.leftMulMapPreGNS`,
+  `PositiveLinearMap.gnsNonUnitalStarAlgHom`, `PositiveLinearMap.gnsStarAlgHom`, `CStarMatrix`,
+  `CompletelyPositiveMap`, `CStarAlgebra.norm_mem_spectrum_of_nonneg`, `WeakDual`, and
+  `Set.extremePoints`.
+- **Track integration:** [Representation.lean](Representation.lean) applies
+  `closure_strong_eq_bicommutant` and `closure_weak_eq_bicommutant` from
+  [Bicommutant.lean](../Bicommutant.lean) directly to GNS images. The Track 11 modules
+  `TruthMines.Core.OperatorTheory.Resolvent` and `TruthMines.Core.LinearAlgebra.Unitary` address
+  resolvent calculus and finite-dimensional unitaries, which are not needed for GNS or Stinespring
+  and are therefore not imported here.
+- **Comparison with finite-dimensional quantum channels:**
+  [Quantum/Stinespring.lean](../../../InformationTheory/Quantum/Stinespring.lean) proves
+  Stinespring dilation for finite-dimensional matrix maps `M_ι(ℂ) → M_κ(ℂ)` with explicit
+  environment dimension bound `r ≤ |ι| * |κ|`. The modules here treat arbitrary unital C*-algebras
+  and possibly infinite-dimensional complex Hilbert spaces.
+
+Not covered here: non-unital approximate-unit GNS/Stinespring, Choi–Effros lifting, completely
+positive approximation property (CPAP) / nuclearity, exactness, and $K$/$KK$-theory.
