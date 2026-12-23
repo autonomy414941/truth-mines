@@ -185,9 +185,10 @@ normalized local L-factor.
 
 [LocalZetaKernel.lean](LocalZetaKernel.lean) uses the adopted
 `LeftUnipotentQuotient` and proves continuity of the genuine descended
-kernel and the arithmetic parameter's half-plane convergence via the existing
-`GodementJacquet.spectralUnit` and shared
-[LocalSpectralParameter.lean](../LocalSpectralParameter.lean).
+kernel using the shared inverse-coset interface. It defines Laurent evaluation
+at the existing `GodementJacquet.spectralUnit`;
+[LocalSpectralParameter.lean](../LocalSpectralParameter.lean) proves the
+arithmetic parameter's norm and half-plane convergence.
 [JacquetChamberFinite.lean](JacquetChamberFinite.lean) proves a uniform
 monic annihilator for each positive maximal-parabolic Jacquet
 translation; it uses the actual Iwasawa decomposition, admissibility,
@@ -228,9 +229,9 @@ uniform annihilator yield the simple-root and central recurrences;
 absolute Fubini and separated recurrence sums feed the paired chamber
 series; the compact-right finite partition gives the actual weighted
 averages; shared nonnegative and Bochner Iwasawa formulas close the
-full local integral. The determinant-order and entry-norm results now
-share the all-rank implementations with Godement–Jacquet and the existing
-rank-two intertwining caller. The maximal parabolic pattern moves from
+full local integral. The determinant-order, unit-determinant integral-membership converse and
+entry-norm results are shared all-rank implementations with Godement–Jacquet,
+minuscule integral matrix reduction, and the rank-two intertwining caller. The maximal parabolic pattern moves from
 adelic constant terms to the common pattern module, preserving its
 definitions and existing callers. The existing compact coinvariant
 average uses the generalized linear-map version. Finite-product absolute

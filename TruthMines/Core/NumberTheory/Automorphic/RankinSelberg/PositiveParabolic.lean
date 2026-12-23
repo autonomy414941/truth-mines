@@ -50,7 +50,9 @@ theorem exists_integralUnit_of_entrywise_close (m : ℕ) :
   exact hball hb
 
 
-/-- Positive diagonal associated with the standard maximal cut. -/
+/-- Positive diagonal associated with the standard maximal cut. When the
+scalar is the uniformizer, this specializes to the existing minuscule
+diagonal for the first block of coordinates. -/
 noncomputable def maximalParabolicDiagonal {n : ℕ} (p : ℕ) (a : Fvˣ) :
     FinitePlaceGL n v :=
   Gn.diag fun i : Fin n => if i.val < p then a else 1

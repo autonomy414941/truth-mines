@@ -46,6 +46,14 @@ theorem finitePlaceIntegralSubgroup_norm_det {g : FinitePlaceGL n v}
   rw [v.norm_eq, GodementJacquet.determinant_order_eq_zero_of_integral v g hg, neg_zero, zpow_zero]
 
 
+/-- Every entry of an integral matrix unit is bounded by one. The subring
+criterion in Minuscule/IntegralMatrix is its equivalent integral formulation. -/
+theorem finitePlaceIntegralEntryNorm {g : FinitePlaceGL n v} (hg : g ∈ finitePlaceIntegralSubgroup n v) (i j : Fin n) :
+    ‖g.val i j‖ ≤ 1 := by
+  obtain ⟨k, rfl⟩ := hg
+  change ‖((k.val i j : (Place.fin v).subring) : Fv)‖ ≤ 1
+  exact Local.mem_integers.mp (k.val i j).property
+
 /-- An integral-entry matrix whose determinant is a unit belongs to
 the embedded integer general linear group. -/
 theorem mem_finitePlaceIntegralSubgroup_of_norm_det_eq_one (g : FinitePlaceGL n v)

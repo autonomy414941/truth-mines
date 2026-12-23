@@ -2,6 +2,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.Automorphic.LocalMeasure
+public import TruthMines.Core.NumberTheory.Automorphic.LocalIntegralDeterminant
 import Mathlib.Topology.MetricSpace.Ultra.Basic
 
 /-!
@@ -26,13 +27,6 @@ local notation "Fv" => Place.Completion (Place.fin v)
 local notation "Gv" => FinitePlaceGL n v
 local notation "Kv" => finitePlaceIntegralSubgroup n v
 local notation "Mv" => Matrix (Fin n) (Fin n) Fv
-
-/-- Every entry of an integral matrix unit is bounded by one. -/
-theorem finitePlaceIntegralEntryNorm {g : Gv} (hg : g ∈ Kv) (i j : Fin n) :
-    ‖g.val i j‖ ≤ 1 := by
-  change g ∈ integralSubgroup n (Place.fin v).subring at hg
-  rw [integralSubgroup_eq_matrix_units, Submonoid.mem_units_iff] at hg
-  exact Local.mem_integers.mp (hg.1 i j)
 
 /-- Entrywise bounds are multiplicative for a matrix product over the
 ultrametric completion, with no factor depending on the rank. -/

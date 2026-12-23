@@ -32,7 +32,10 @@ local notation "Q[" v "," n "]" => (LeftUnipotentQuotient (n+1) v)
 variable {V W : Type*} [AddCommGroup V] [Module ℂ V] [AddCommGroup W] [Module ℂ W]
 
 /-- The actual JPSS kernel on the left-unipotent quotient. The right
-representative is inverted to use Mathlib's native quotient model. -/
+representative is inverted to use Mathlib's native quotient model. This
+definition allows arbitrary linear functionals; under Whittaker covariance
+the projection theorem below identifies it with the shared
+`InverseCoset.descend` construction. -/
 noncomputable def equalRankZetaKernel
     (ρ : Representation ℂ G[v,n] V) (l : V →ₗ[ℂ] ℂ)
     (τ : Representation ℂ G[v,n] W) (m : W →ₗ[ℂ] ℂ)
@@ -52,22 +55,31 @@ theorem equalRankZetaKernel_projection
     (w : V) (z : W) (Φ : (Fin (n + 1) → Fv) → ℂ) (s : ℂ) (g : G[v,n]) :
     equalRankZetaKernel v ρ l τ m w z Φ s (leftUnipotentProjection v g) =
       l (ρ g w) * m (τ g z) * Φ (lastMatrixRow g) * (finitePlaceDetModule v g : ℂ) ^ s := by
-  let q := leftUnipotentProjection v g
-  have hq : leftUnipotentProjection v q.out⁻¹ = q :=
-    inverseCoset_out_inv (Gn.N (n+1) Fv) q
-  obtain ⟨u, he⟩ := (inverseCoset_eq_iff (Gn.N (n+1) Fv) g q.out⁻¹).1 hq.symm
-  have hTw : l (ρ (u.val * g) w) * m (τ (u.val * g) z) = l (ρ g w) * m (τ g z) := by
-    rw [map_mul ρ, map_mul τ, Module.End.mul_apply, Module.End.mul_apply, hcovl, hcovm,
-      mul_mul_mul_comm, ← Units.val_mul, mul_inv_cancel, Units.val_one, one_mul]
-  have hR := lastMatrixRow_mirabolic_mul (N_le_mirabolicSubgroup _ Fv u.prop) g
-  have hdu : u.val.val.det = 1 :=
-    (show (Pattern.full (n + 1)).Fits u.val.val from u.prop).det
-  have hdet : (u.val * g).val.det = g.val.det := by
-    rw [Units.val_mul, Matrix.det_mul, hdu, one_mul]
-  change l (ρ q.out⁻¹ w) * m (τ q.out⁻¹ z) * Φ (lastMatrixRow q.out⁻¹) *
-    (finitePlaceDetModule v (q.out⁻¹) : ℂ) ^ s = _
-  rw [he, hTw, hR]
-  simp only [finitePlaceDetModule, hdet]
+  let H := Gn.N (n+1) Fv
+  let f : G[v,n] → ℂ := fun g =>
+    l (ρ g w) * m (τ g z) * Φ (lastMatrixRow g) * (finitePlaceDetModule v g : ℂ) ^ s
+  have hf : ∀ (u : H) g, f (u.val * g) = f g := by
+    intro u g
+    have hTw : l (ρ (u.val * g) w) * m (τ (u.val * g) z) = l (ρ g w) * m (τ g z) := by
+      rw [map_mul ρ, map_mul τ, Module.End.mul_apply, Module.End.mul_apply, hcovl, hcovm,
+        mul_mul_mul_comm, ← Units.val_mul, mul_inv_cancel, Units.val_one, one_mul]
+    have hR := lastMatrixRow_mirabolic_mul (N_le_mirabolicSubgroup _ Fv u.prop) g
+    have hdu : u.val.val.det = 1 :=
+      (show (Pattern.full (n + 1)).Fits u.val.val from u.prop).det
+    have hdet : (u.val * g).val.det = g.val.det := by
+      rw [Units.val_mul, Matrix.det_mul, hdu, one_mul]
+    dsimp only [f]
+    rw [hTw, hR]
+    simp only [finitePlaceDetModule, hdet]
+  have heq : equalRankZetaKernel v ρ l τ m w z Φ s = descend H f hf := by
+    funext q
+    calc
+      equalRankZetaKernel v ρ l τ m w z Φ s q = f q.out⁻¹ := rfl
+      _ = descend H f hf (inverseCoset H q.out⁻¹) :=
+        (descend_inverseCoset H f hf q.out⁻¹).symm
+      _ = descend H f hf q := congrArg (descend H f hf) (inverseCoset_out_inv H q)
+  rw [heq]
+  exact descend_inverseCoset H f hf g
 
 
 private theorem isLocallyConstant_whittakerCoefficient
