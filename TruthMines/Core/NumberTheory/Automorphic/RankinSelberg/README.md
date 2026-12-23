@@ -170,9 +170,9 @@ equation or unramified factor comparison is asserted here.
 Prior-art boundary: the classical result is not new. The same
 general class of Jacquet-module and Iwahori statements has related
 formalizations in
-[the external Riemann-hypothesis project](https://github.com/leanprover-community/riemann-hypothesis/tree/a172c464)
+[the external Riemann-hypothesis project](https://github.com/leanprover-community/riemann-hypothesis/tree/a172c464fd4bcfc4f53e394dcba45d742b1409a6)
 (`GroundTheory/AutomorphicForms/IwahoriFactorization.lean`,
 `GroundTheory/AutomorphicForms/InductionJacquet.lean`).
-The present Proof uses the native Core finite-place matrices, Mathlib
+The present proof uses the native Core finite-place matrices, Mathlib
 coinvariants, and the adopted canonical quotient Haar; no external
 source has been copied or imported.
