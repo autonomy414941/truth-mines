@@ -164,8 +164,9 @@ theorem realPlaceHaar_eq_entry_determinant_density (n : ℕ) (hw : w.IsReal) :
   rw [h]
   congr 1
   funext g
-  simp only [Function.comp_apply, realGLDensity, realPlace_determinant_module n hw,
-    MeasurableEquiv.symm_symm, e]
+  rw [Function.comp_apply, realGLDensity, realPlace_determinant_module n hw,
+    MeasurableEquiv.symm_symm]
+  rfl
 
 /-- The genuine Schwartz Gaussian on matrices over the real completion. -/
 def realPlaceSchwartzGaussian (n : ℕ) (hw : w.IsReal) :
