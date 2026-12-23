@@ -438,3 +438,28 @@ selected local algebraic closure, and injects into ordinary absolute
 continuous H². The latest coherent author replay used only the three
 standard axioms. Finite support, normalized global reciprocity and
 the final pairing remain open; this is not a submission.
+
+## Simultaneous cyclic auxiliary field
+
+The arithmetic input to the cyclic splitting proof now works for
+every prescribed positive residue degree at finitely many pointed
+finite places, while all real places become complex.
+`CasselsUnramifiedSimultaneousModulusScratch.lean` proves exact
+large prime-power Frobenius order at a prime conductor outside a
+specified bound. In
+`CasselsSimultaneousCharacterAvoidanceScratch.lean`, the sizes of
+the bad evaluation kernels on the finite character group follow
+from actual character duality. The bound permits the order-two
+sign test alongside the high-order finite tests in a single
+cyclotomic character. In
+`CasselsSimultaneousGlobalSplittingScratch.lean`, the completion
+norm formula gives divisibility of the actual residue degrees of
+its cyclic cut-out field; the corresponding canonical unramified
+charts lie in those actual local fields.
+
+These are author Lean checks with only the standard logical axioms.
+This is not a submission or the assertion that an arbitrary global
+Brauer class has already been proved to split there. The remaining
+arithmetic steps are compatibility with localization in a compositum,
+finite support, and the equality between local numerical invariants
+and the matched reciprocity values.
