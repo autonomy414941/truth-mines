@@ -7,7 +7,7 @@ public import TruthMines.Core.NumberTheory.Automorphic.LocalMeasure
 import TruthMines.Core.NumberTheory.Transcendence.Shared.MatOp
 import Mathlib.Analysis.Normed.Ring.Units
 import Mathlib.MeasureTheory.Measure.Haar.Basic
-import Mathlib.MeasureTheory.Measure.WithDensity
+import TruthMines.Core.MeasureTheory.WithDensityMap
 
 /-! The determinant-density bridge from additive matrix Haar to group Haar. -/
 
@@ -88,14 +88,6 @@ theorem map_invertibleMatrixMeasure_mul_left (g : Gv) :
   rw [map_matrixMeasure_left v g, Measure.smul_apply, Measure.smul_apply, hf.comap_apply]
   rfl
 
-private theorem map_withDensity_equiv {X : Type*} [MeasurableSpace X] (e : X ≃ᵐ X)
-    (μ : Measure X) {f : X → ℝ≥0∞} (hf : Measurable f) :
-    (μ.withDensity f).map e = (μ.map e).withDensity (f ∘ e.symm) := by
-  ext S hS
-  rw [Measure.map_apply e.measurable hS, withDensity_apply _ (e.measurable hS),
-    withDensity_apply _ hS, setLIntegral_map hS (hf.comp e.symm.measurable) e.measurable]
-  simp
-
 instance determinantWeightedMatrixMeasure_isMulLeftInvariant (n : ℕ) :
     IsMulLeftInvariant (determinantWeightedMatrixMeasure v n) := by
   constructor
@@ -103,7 +95,7 @@ instance determinantWeightedMatrixMeasure_isMulLeftInvariant (n : ℕ) :
   let e := MeasurableEquiv.mulLeft g
   change ((invertibleMatrixMeasure v n).withDensity (determinantDensity v)).map e =
     (invertibleMatrixMeasure v n).withDensity (determinantDensity v)
-  rw [map_withDensity_equiv e _ (determinantDensity_measurable v)]
+  rw [TruthMines.Core.MeasureTransport.map_withDensity_equiv e _ (determinantDensity_measurable v)]
   change ((invertibleMatrixMeasure v n).map (g * ·)).withDensity
     (fun h => determinantDensity v (g⁻¹ * h)) = _
   rw [map_invertibleMatrixMeasure_mul_left v g, withDensity_smul_measure]

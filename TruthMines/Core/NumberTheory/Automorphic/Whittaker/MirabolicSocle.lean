@@ -47,10 +47,7 @@ theorem mirabolicCoind_covariant (f : MirabolicWhittakerCoindSpace v n)
 /-- Locally constant functions with genuine compact support modulo the
 upper unipotent, inside the full algebraic Whittaker coinduction. -/
 def IsMirabolicCompactCoindVector (f : MirabolicWhittakerCoindSpace v n) : Prop :=
-  IsLocallyConstant f.val ∧
-    ∃ C : Set (mirabolicSubgroup (n + 1) Fv), IsCompact C ∧
-      ∀ p, f.val p ≠ 0 → ∃ u : Gn.N (n + 1) Fv, ∃ c ∈ C,
-        p = mirabolicUnipotentInclusion n Fv u * c
+  IsLocallyConstant f.val ∧ HasCompactSupportModulo (mirabolicUnipotentInclusion n Fv) f.val
 
 theorem IsMirabolicCompactCoindVector.levi {f : MirabolicWhittakerCoindSpace v n}
     (hf : IsMirabolicCompactCoindVector v f) :
@@ -74,41 +71,11 @@ noncomputable def mirabolicCompactInduced (n : ℕ) :
     Subrepresentation (mirabolicWhittakerCoind v n) where
   toSubmodule :=
     { carrier := {f | IsMirabolicCompactCoindVector v f}
-      zero_mem' := by
-        refine ⟨IsLocallyConstant.const 0, ∅, isCompact_empty, ?_⟩
-        intro p hp
-        exact (hp rfl).elim
-      add_mem' {f g} hf hg := by
-        obtain ⟨hlf, C, hC, hfc⟩ := hf
-        obtain ⟨hlg, D, hD, hgc⟩ := hg
-        refine ⟨hlf.comp₂ hlg (· + ·), C ∪ D, hC.union hD, ?_⟩
-        intro p hp
-        change f.val p + g.val p ≠ 0 at hp
-        by_cases hfp : f.val p = 0
-        · have hgp : g.val p ≠ 0 := by simpa only [hfp, zero_add] using hp
-          obtain ⟨u, c, hc, he⟩ := hgc p hgp
-          exact ⟨u, c, Set.mem_union_right C hc, he⟩
-        · obtain ⟨u, c, hc, he⟩ := hfc p hfp
-          exact ⟨u, c, Set.mem_union_left D hc, he⟩
-      smul_mem' a f hf := by
-        obtain ⟨hloc, C, hC, hs⟩ := hf
-        refine ⟨hloc.comp (a • ·), C, hC, ?_⟩
-        intro p hp
-        apply hs p
-        intro h
-        apply hp
-        change a * f.val p = 0
-        rw [h, mul_zero] }
-  apply_mem_toSubmodule g {f} hf := by
-    obtain ⟨hloc, C, hC, hs⟩ := hf
-    refine ⟨hloc.comp_continuous (continuous_id.mul_const g),
-      (fun c => c * g⁻¹) '' C, hC.image (continuous_id.mul_const g⁻¹), ?_⟩
-    intro p hp
-    change f.val (p * g) ≠ 0 at hp
-    obtain ⟨u, c, hc, he⟩ := hs (p * g) hp
-    refine ⟨u, c * g⁻¹, ⟨c, hc, rfl⟩, ?_⟩
-    have he' := congrArg (fun d : mirabolicSubgroup (n + 1) Fv => d * g⁻¹) he
-    simpa only [mul_assoc, mul_inv_cancel, mul_one] using he'
+      zero_mem' := ⟨IsLocallyConstant.const 0, HasCompactSupportModulo.zero _⟩
+      add_mem' hf hg := ⟨hf.1.comp₂ hg.1 (· + ·), hf.2.add hg.2⟩
+      smul_mem' a _ hf := ⟨hf.1.comp (a • ·), hf.2.smul a⟩ }
+  apply_mem_toSubmodule g _ hf :=
+    ⟨hf.1.comp_continuous (continuous_id.mul_const g), hf.2.rightTranslate g⟩
 
 theorem isSmooth_of_compactCoind_containment (M : Subrepresentation (mirabolicWhittakerCoind v n))
     (hM : M ≤ mirabolicCompactInduced v n) : IsSmooth (G := mirabolicSubgroup (n + 1) Fv) (V := M.toSubmodule) M.toRepresentation := by
@@ -117,7 +84,7 @@ theorem isSmooth_of_compactCoind_containment (M : Subrepresentation (mirabolicWh
   obtain ⟨hloc, C, hC, hs⟩ := hf
   obtain ⟨U, hU, hU1, hright⟩ :=
     exists_covariant_compact_right_neighborhood (mirabolicUnipotentInclusion n Fv)
-      (upperUnipotentWhittakerCharacter v (n + 1)) f.val.val hloc
+      (fun u z => (upperUnipotentWhittakerCharacter v (n + 1) u).val * z) f.val.val hloc
       (mirabolicCoind_covariant v f.val) hC hs
   change IsOpen (M.toRepresentation.stabilizer f : Set (mirabolicSubgroup (n + 1) Fv))
   apply Subgroup.isOpen_of_mem_nhds (g := 1)
