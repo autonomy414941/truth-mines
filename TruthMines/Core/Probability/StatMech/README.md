@@ -13,8 +13,9 @@ the Harris–Kesten theorem `p_c(ℤ²) = 1 / 2`, the continuity of the percolat
 covers the random-cluster (Fortuin–Kasteleyn) measures: positive association and comparison
 inequalities, the free and the wired measure in infinite volume, their equality for all but
 countably many `p`, and the phase transition for `q ≥ 1`. For the Potts model, which includes the
-Ising model, it covers the random-cluster representation and the phase transition on `ℤ^d` for
-`d ≥ 2`. The cluster expansion for abstract polymer systems and the hard-core lattice gas are in
+Ising model, it covers the random-cluster representation, the phase transition on `ℤ^d` for `d ≥ 2`,
+and the Gibbs measures in infinite volume, with a criterion for uniqueness. The cluster expansion
+for abstract polymer systems and the hard-core lattice gas are in
 [`ClusterExpansion/`](ClusterExpansion/README.md).
 
 The percolation measure is Mathlib's `setBer(G.edgeSet, p)`, the law of a random set of edges in
@@ -106,6 +107,26 @@ only on `E`, because the edges off `E` are given by the boundary condition.
   countable, locally finite graphs with `p_c < 1`.
 - [`Potts/Lattice.lean`](Potts/Lattice.lean): the **phase transition of the Potts model** on `ℤ^d`
   for `d ≥ 2`.
+- [`Gibbs/Specification.lean`](Gibbs/Specification.lean): specifications and Gibbs measures for any
+  spin space, the **Dobrushin–Lanford–Ruelle equations**, a condition for uniqueness, and the
+  existence of Gibbs measures for finite spin spaces.
+- [`Potts/OpenEdges.lean`](Potts/OpenEdges.lean): the Potts weight as a sum over sets of open edges,
+  for spins in a finite abelian group, and correlation inequalities for these sets.
+- [`Potts/Specification.lean`](Potts/Specification.lean): the Potts measures in finite volume form a
+  specification.
+- [`Potts/Decomposition.lean`](Potts/Decomposition.lean): given the set of the sites which are
+  joined to the outside, the other spins have the free boundary condition.
+- [`Potts/FreeBoundary.lean`](Potts/FreeBoundary.lean),
+  [`Potts/ConstantBoundary.lean`](Potts/ConstantBoundary.lean): let the spins form a
+  finite abelian group. For the free boundary condition, the mean of a character of the spins in a
+  finite set `Δ` of sites increases with the volume, for volumes which contain `Δ`. For the boundary
+  condition which is constantly the identity `0` of the group, it is nonnegative and decreases.
+- [`Potts/OuterSites.lean`](Potts/OuterSites.lean),
+  [`Potts/BoundaryInfluence.lean`](Potts/BoundaryInfluence.lean),
+  [`Potts/UniformConvergence.lean`](Potts/UniformConvergence.lean): the probability to be joined to
+  the outside bounds the influence of every boundary condition.
+- [`Potts/GibbsMeasures.lean`](Potts/GibbsMeasures.lean): **the Gibbs measure is unique if and only
+  if the spontaneous magnetization vanishes**, and the Gibbs measures on `ℤ^d` for `d ≥ 2`.
 
 ## Sharpness
 
@@ -277,8 +298,43 @@ the same spin. For `q = 2` this is the Ising model at inverse temperature `β / 
 5. On `ℤ²`, `log 2 ≤ β_c ≤ log (q + 1)` (`pottsCriticalBeta_two_mem_Icc`). The exact value
    `log (1 + √q)` is not treated here.
 
-Gibbs measures in infinite volume, the free boundary condition and the joint law of spins and edges
-(the Edwards–Sokal coupling) are not treated here.
+The joint law of spins and edges (the Edwards–Sokal coupling) is not treated here.
+
+## Gibbs measures
+
+A specification is a consistent family of probability measures `γ Λ η` on `V → S`, for finite
+`Λ ⊆ V` and boundary conditions `η`. A probability measure `μ` is a Gibbs measure for `γ` if
+resampling the configuration in `Λ` from `γ Λ` does not change `μ`, for every finite `Λ`. This is
+equivalent to the Dobrushin–Lanford–Ruelle equations: `γ Λ` gives the conditional probabilities of
+`μ` given the configuration off `Λ` (`isGibbsMeasure_iff_condExp`).
+
+The Potts measures on a locally finite graph form a specification
+(`isSpecification_pottsMeasure`). Let the graph be countable, `q ≥ 2` and `β ≥ 0`.
+
+1. There is a Gibbs measure (`exists_isGibbsMeasure_potts`). For every spin `i`, the measures with
+   the constant boundary condition `i` converge on local events to a Gibbs measure
+   (`exists_isGibbsMeasure_potts_tendsto`).
+2. There is exactly one Gibbs measure if and only if the spontaneous magnetization is `0` at every
+   vertex (`existsUnique_isGibbsMeasure_potts_iff`). Then the measures in finite volume converge to
+   it on every local event, uniformly in the boundary condition (`tendstoUniformly_pottsMeasure`).
+3. If the spontaneous magnetization is not `0` at some vertex, the `q` Gibbs measures of item 1 are
+   pairwise different (`exists_injective_isGibbsMeasure_potts`).
+4. On `ℤ^d` with `d ≥ 2`, there is exactly one Gibbs measure for `β < β_c`, and there are at least
+   `q` for `β > β_c` (`existsUnique_isGibbsMeasure_of_lt`, `exists_injective_isGibbsMeasure_of_lt`).
+   At `β_c`, the Gibbs measure is unique if and only if the spontaneous magnetization at the origin
+   is `0` (`integerLattice_existsUnique_isGibbsMeasure_iff`).
+
+Item 2 is due to Aizenman, Chayes, Chayes and Newman (1987). The proof is by the random-cluster
+expansion, for any boundary condition. Given the set of the vertices which are joined to the outside
+by open edges, the other spins have the free boundary condition. The probability that a vertex is
+joined to the outside is largest for a constant boundary condition, and there it is proportional to
+the magnetization. The spins are identified with the elements of a finite abelian group. Then the
+configurations which are constant on the open edges form a group, and the lattice condition for the
+number of clusters is replaced by `|H| |K| = |H ⊔ K| |H ⊓ K|` for subgroups.
+
+The set of all Gibbs measures for `β > β_c`, and whether the Gibbs measure is unique at `β_c`, are
+not treated here. For uniqueness by Dobrushin's condition, see
+[`MeasureTheory/GaugeTheory/DobrushinComparison.lean`](../../MeasureTheory/GaugeTheory/DobrushinComparison.lean).
 
 ## Related formalizations
 
@@ -291,7 +347,12 @@ covers the Harris–FKG and BK inequalities, Russo's formula, sharpness, several
 results on `p_c(ℤ²)`; it also has a module on the Russo–Seymour–Welsh theorem.
 [`PeaBrane/statmech-lean`](https://github.com/PeaBrane/statmech-lean) (Apache-2.0) covers
 random-cluster measures on finite networks, with positive association, monotonicity and the
-Edwards–Sokal coupling, and results on Potts models on `ℤ^d`.
+Edwards–Sokal coupling, results on Potts models on `ℤ^d`, and the existence of Gibbs measures for
+interactions with finitely many spins.
+[`YaelDillies/gibbs-measure`](https://github.com/YaelDillies/gibbs-measure) (Apache-2.0) develops
+specifications as kernels, following Georgii's book.
+[`mkaratarakis/HopfieldNet`](https://github.com/mkaratarakis/HopfieldNet) (MIT) has modules on
+quasilocal specifications, the existence of Gibbs measures and their extremal decomposition.
 [`zijie123123/PottsContinuity-lean`](https://github.com/zijie123123/PottsContinuity-lean) and
 [`zijie123123/PottsDiscontinuity-lean`](https://github.com/zijie123123/PottsDiscontinuity-lean)
 (both Apache-2.0) go much further on `ℤ²`. The first one proves `p_c(q) = √q / (1 + √q)` for
@@ -357,3 +418,13 @@ different for `q > 4`. No code is taken from any of these.
 - R. Holley, *Remarks on the FKG inequalities*, Comm. Math. Phys. 36 (1974) 227–231.
 - M. Aizenman, J. T. Chayes, L. Chayes, C. M. Newman, *Discontinuity of the magnetization in
   one-dimensional 1/|x − y|² Ising and Potts models*, J. Stat. Phys. 50 (1988) 1–40.
+- M. Aizenman, J. T. Chayes, L. Chayes, C. M. Newman, *The phase boundary in dilute and random Ising
+  and Potts ferromagnets*, J. Phys. A 20 (1987) L313–L318.
+- H.-O. Georgii, O. Häggström, C. Maes, *The random geometry of equilibrium phases*, in: Phase
+  Transitions and Critical Phenomena 18, Academic Press, 2001, 1–142
+  ([arXiv:math/9905031](https://arxiv.org/abs/math/9905031)), Proposition 6.9 and Theorem 6.10.
+- H.-O. Georgii, *Gibbs Measures and Phase Transitions*, 2nd ed., de Gruyter, 2011.
+- R. L. Dobrushin, *The description of a random field by means of conditional probabilities and
+  conditions of its regularity*, Theory Probab. Appl. 13 (1968) 197–224.
+- O. E. Lanford, D. Ruelle, *Observables at infinity and states with short range correlations in
+  statistical mechanics*, Comm. Math. Phys. 13 (1969) 194–215.
