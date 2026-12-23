@@ -24,13 +24,13 @@ section CosetFunction
 variable {G H : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G] [Group H]
 
 /-- The covariant compact test carried by the left-subgroup saturation of
-a compact open subgroup. Its value at the identity is normalized to one. -/
-theorem exists_compact_covariant_coset_function
+an open subgroup. The test is normalized to one on that subgroup. -/
+theorem exists_normalized_covariant_coset_function
     (φ : H →* G) (χ : H →* ℂˣ) (S : Subgroup G) (ho : IsOpen (S : Set G))
     (hχ : ∀ h, φ h ∈ S → χ h = 1) :
     ∃ f : G → ℂ, IsLocallyConstant f ∧
       (∀ h g, f (φ h * g) = (χ h).val * f g) ∧
-      (∀ g, f g ≠ 0 → ∃ h : H, ∃ k ∈ S, g = φ h * k) ∧ f 1 = 1 := by
+      (∀ g, f g ≠ 0 → ∃ h : H, ∃ k ∈ S, g = φ h * k) ∧ (∀ k ∈ S, f k = 1) := by
   classical
   let f : G → ℂ := fun g =>
     if h : ∃ a : H, (φ a)⁻¹ * g ∈ S then (χ h.choose).val else 0
@@ -98,7 +98,19 @@ theorem exists_compact_covariant_coset_function
       exact hg (by simp [f, h])
     obtain ⟨a, ha⟩ := he
     exact ⟨a, (φ a)⁻¹ * g, ha, by simp⟩
-  · simpa only [map_one, one_mul, Units.val_one] using hfactor 1 1 S.one_mem
+  · intro k hk
+    simpa only [map_one, one_mul, Units.val_one] using hfactor 1 k hk
+
+/-- The identity-normalized form of the covariant compact coset test. -/
+theorem exists_compact_covariant_coset_function
+    (φ : H →* G) (χ : H →* ℂˣ) (S : Subgroup G) (ho : IsOpen (S : Set G))
+    (hχ : ∀ h, φ h ∈ S → χ h = 1) :
+    ∃ f : G → ℂ, IsLocallyConstant f ∧
+      (∀ h g, f (φ h * g) = (χ h).val * f g) ∧
+      (∀ g, f g ≠ 0 → ∃ h : H, ∃ k ∈ S, g = φ h * k) ∧ f 1 = 1 := by
+  obtain ⟨f, hloc, hcov, hsupp, hS⟩ :=
+    exists_normalized_covariant_coset_function φ χ S ho hχ
+  exact ⟨f, hloc, hcov, hsupp, hS 1 S.one_mem⟩
 
 end CosetFunction
 
