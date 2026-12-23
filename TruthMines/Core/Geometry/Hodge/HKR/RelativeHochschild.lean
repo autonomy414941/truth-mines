@@ -142,7 +142,8 @@ def extendScalarsCompOnComplex (f : S →+* A) (g : A →+* B)
   intro i j _
   exact (e.hom.naturality (K.d i j)).symm
 
-private theorem extendScalarsCompOnComplex_naturality (f : S →+* A) (g : A →+* B)
+/-- The canonical comparison of successive scalar extensions is natural on chain maps. -/
+theorem extendScalarsCompOnComplex_naturality (f : S →+* A) (g : A →+* B)
     {K L : ChainComplex (ModuleCat.{u} S) ℕ} (v : K ⟶ L) :
     ((ModuleCat.extendScalars (g.comp f)).mapHomologicalComplex (ComplexShape.down ℕ)).map v ≫
         (extendScalarsCompOnComplex f g L).hom =
