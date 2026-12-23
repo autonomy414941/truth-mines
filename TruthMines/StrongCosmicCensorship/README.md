@@ -72,66 +72,106 @@ connection bounds ($p/(p-1) \in (1, 2)$).
 
 ## Scope and Comparison with Literature
 
-* **Yangcheng Li, [`hexagon:2612.02652v1`](https://hexagonmath.org/pdf/2612.02652v1) (Dec 15, 2026, Theorem 1.2 & Lemma 2.2, p. 5):**
+* **Yangcheng Li, [`hexagon:2612.02652v1`](https://hexagonmath.org/pdf/2612.02652v1) (Dec 15, 2026, Theorem 1.2 & Lemma 2.2, pp. 4–5):**
   Realizes arbitrary downward-closed subsets of $[1, \infty]$ as future Sobolev extension spectra in
   4D vacuum using plane-wave metrics in Rosen form $-2\,du\,dV + \gamma_{ij}(V)\,dx^i\,dx^j$. In
-  Li's Lemma 2.2 (p. 5), the obstruction relies on the **parallel null vector field**
-  $K = \partial_u$ ($\nabla K = 0$): Li normalizes $K$ by the lapse factor $b$, establishes
-  generator-dependent ($u$-line) $L^p$ estimates, selects a positive-measure family of generators on
-  which those bounds are uniform, and multiplies by a smooth cutoff in $b$ so the cut-off field
-  stays bounded while $\partial_a L_b = \tilde{\Gamma}^k_{ab} L_k$ controls its weak derivatives in
-  $L^p_{\mathrm{loc}}$. In our expanding polarized $G_2$-symmetric family
-  `polarizedSzekeresVacuumMetric4`, both null derivatives $\partial_u \psi$ and $\partial_v \psi$
-  are nonzero, and `polarizedSzekeresVacuum_no_curvatureKernel_tangent` /
+  Li's Lemma 2.2 (pp. 4–5), on a future graph chart $U = \{(t, z) : z \in B, t_0 < t < f(z)\}$ with
+  unit vertical observer $T = \lambda^{-1}\partial_t$, one sets $K = \partial_u$,
+  $X_i = \partial_{x^i}$, $b = -g(K, T) > 0$, $k = K/b$, $Z_i = g(X_i, T)/b$, and screen fields
+  $S_i = X_i + Z_i K$. Using **parallelism** of the null vector field $K$ ($\nabla K = 0$,
+  $K^\flat = -dV$) together with the Killing equation for $X_i$ and
+  $\nabla_{X_j} X_i = \tfrac{1}{2}\gamma'_{ij} K$, Li derives equations (2.3)–(2.5):
+  $d\log b(Y) = -g(k, \nabla_Y T)$, $T Z_i = b^{-1} g(S_i, \nabla_T T)$,
+  $S_j Z_i = -\tfrac{1}{2}\gamma'_{ij} + b^{-1} g(S_i, \nabla_{S_j} T)$,
+  $\operatorname{div} S_j = K Z_j = g(S_j, \nabla_k T)$, and $S_j V = 0$. Finite total acceleration
+  along almost every **timelike extension-chart vertical** $t \mapsto (t, z)$ (Lemma 2.1) combined
+  with (2.3) yields line-dependent pointwise bounds on $|\log b|$ and $|Z_i|$, from which countable
+  exhaustion selects a positive-measure set $E \Subset B$ of chart verticals on which $|\log b|$ and
+  $|Z_i|$ are uniformly bounded; integrating the divergence of the weighted screen-field current
+  $\zeta \Phi(b) \psi(V) F(Z_i) S_j$ ($F = \arctan$, after multiplying by a boundary Lipschitz
+  cutoff in $f(z) - t$ whose derivative vanishes in the limit as the cutoff approaches the graph
+  since $\psi \in C_c^\infty(-\delta, 0)$ vanishes near $0$ and $V \to 0$ a.e., while $S_j V = 0$
+  eliminates $\psi'(V)$) produces (2.6) and yields $\gamma'_{ij} \in L^p(-\delta, 0)$ by Hölder and
+  $L^{p'}$ duality.
+
+  In our expanding polarized $G_2$-symmetric family `polarizedSzekeresVacuumMetric4`, both null
+  derivatives $\partial_u \psi$ and $\partial_v \psi$ are nonzero, and
+  `polarizedSzekeresVacuum_no_curvatureKernel_tangent` /
   `polarizedSzekeresVacuum_riemannBivector_ker_trivial` prove that **no nonzero parallel vector
-  field and no nonzero parallel $2$-form exist even locally**, so no parallel-covector cutoff
-  identity is available. Although $\partial_x, \partial_y$ remain commuting spatial translation
-  Killing fields, their covariant $v$-derivatives $\nabla_v \partial_x = \tfrac{1}{2}(\partial_v f_1/f_1)\partial_x$
-  and $\partial_v f_i$ blow up as $v \uparrow 0$ at rate $O((-v)^{-1/p_*})$ in the half-open
-  $\alpha = 0$ branch and at the logarithmically damped rate
+  field and no nonzero parallel $2$-form exist even locally**, so the parallel null field $K$ behind
+  identities (2.3)–(2.5) is absent. Although $\partial_x, \partial_y$ remain commuting spatial
+  translation Killing fields, their covariant $v$-derivatives
+  $\nabla_v \partial_x = \tfrac{1}{2}(\partial_v f_1/f_1)\partial_x$ and $\partial_v f_i$ blow up as
+  $v \uparrow 0$ at rate $O((-v)^{-1/p_*})$ in the half-open $\alpha = 0$ branch and at the
+  logarithmically damped rate
   $O((-v)^{-1/p_*}(4 - \log(-v))^{-2/p_*}) = o((-v)^{-1/p_*})$ in the closed $\alpha = 2/p_*$
   branch (which determines endpoint integrability at $p = p_*$ while failing $L^p$-integrability for
-  $p > p_*$). Moreover, in an arbitrary low-regularity extension chart the relative screen boost
-  $q = (e_{1,0}/\xi_0)^2 + (e_{2,0}/\xi_0)^2$ satisfies only $q \in L^1$ along vertical segments.
-  Main Theorem 2 overcomes this without parallel vectors via the spatial gauge projection
+  $p > p_*$). Instead of identities (2.3)–(2.5), Main Theorem 2 tests the lowered Riemann curvature
+  directly on a future graph collar $U_{\mathrm{col}}$: `exists_positive_measure_vertical_tube4`
+  (`DoubleNullCurvatureObstruction.lean`) selects a positive-measure family
+  $E_{\mathrm{good}} \subseteq \overline{B}(0, r/2)$ of timelike chart verticals on which
+  $\xi_0 \in [b_{\min}, b_{\max}]$, $\zeta_0 \in [\zeta_{\min}, \zeta_{\max}]$,
+  $U_{\mathrm{aff}} \in [U_{\mathrm{lo}}, U_{\mathrm{hi}}]$, and the relative screen boost
+  $q = (e_{1,0}/\xi_0)^2 + (e_{2,0}/\xi_0)^2 \le Q_{\max}$ are uniformly bounded pointwise (using
+  `hw₀_collinear` and `hlam_le`). Because distributional integration by parts
+  (`shiftedCurvatureIntegral4_memLp`) must integrate against a smooth spatial cutoff
+  $\chi_{\mathrm{sp}} \in C_c^\infty(B(0, r))$ across the open collar $U_{\mathrm{col}}$ rather than
+  only on the measurable tube $E_{\mathrm{good}}$, Main Theorem 2 combines smooth window cutoffs in
+  $(\xi_0, \zeta_0, U_{\mathrm{aff}})$ with the spatial gauge projection
   $\hat{e}_A = e_A - (e_{A,0}/\xi_0)\xi$ and $(1 + q)^{-4}$ boost-damped null bivector test tensor
-  (`BoostBivectorAlgebra.lean`, `DoubleNullCurvatureObstruction.lean`).
+  (`auxWindowedBoostTestArray4`, `BoostBivectorAlgebra.lean`,
+  `DoubleNullCurvatureObstruction.lean`), ensuring $|T_{\mathrm{test}}| \le 20$ and
+  $\partial T_{\mathrm{test}} \in L^{p/(p-1)}(U_{\mathrm{col}})$ across $U_{\mathrm{col}}$ while
+  maintaining a uniform positive lower bound on the tidal curvature contraction along
+  $E_{\mathrm{good}}$.
 * **Yangcheng Li, [`hexagon:2612.01346v1`](https://hexagonmath.org/pdf/2612.01346v1) (Dec 12, 2026) & [`hexagon:2612.02729v1`](https://hexagonmath.org/pdf/2612.02729v1) (Dec 16, 2026):**
-  `2612.01346v1` (Corollary 1.2, Theorem 1.3, Proposition 4.8, Corollary 4.9, Proposition 4.10)
-  transfers generatorwise first-order optical shear $p$-energy blow-up for $1 < p \le 2$ (realizing
-  exact warped-product spectra with $\beta_{\max} \le 1/2$, i.e. $p_* \in (1, 2]$, in Proposition 4.8
-  / Corollary 4.9 and $p_* \in (1, 2)$ in Proposition 4.10). Remark 4.3 (p. 11) explains why
-  off-tube $q \in L^1$ prevents extending local first-order shear $p$-energy transfer to $p > 2$,
-  and Remark 6.4 (p. 21) notes that `2612.01346v1` does not deduce inextendibility from curvature
-  blow-up. `2612.02729v1` excludes $C^0 \cap W^{1,4}_{\mathrm{loc}}$ extensions of non-flat periodic
+  `2612.01346v1` (Theorem 4.2, Proposition 4.8, Corollary 4.9, Proposition 4.10) proves local
+  generatorwise first-order optical shear $p$-energy transfer for $1 < p \le 2$ (realizing exact
+  optical warped-product spectra with $\beta_{\max} \le 1/2$, i.e. $p_* \in (1, 2]$, in Proposition
+  4.8 / Corollary 4.9 and $p_* \in (1, 2)$ in Proposition 4.10), and constructs actual 4D
+  pure-vacuum characteristic developments (from Luk's singular characteristic data with diverging
+  initial shear $q$-energy for every $q > 1$ a.e. on both initial null faces) realizing the exact
+  singleton future Sobolev extension spectrum $\{1\}$ (Corollary 6.2 and Proposition 6.3, pp. 19–21;
+  this is the closest exact 4D vacuum Sobolev spectrum outside the plane-wave class and is disjoint
+  from the thresholds $p_* \ge 2$ proved here). Unlike our `hw₀_collinear` / $(\xi_0, \zeta_0, U_{\mathrm{aff}})$
+  window setup, `2612.01346v1` uses optical hypotheses under which the available off-tube boost
+  control on the $b$-cutoff support $D_b$ is the volume integral $\int_{D_b} q\,d\mu_g \le C$
+  (from monotonicity of $u$); Remark 4.3 (p. 11) notes that `(4.13)` bounds $q^{p/2}$ for
+  $1 < p \le 2$ (`1 + \sqrt{q} \in L^p(D_b)`) whereas that argument gives no bound for $q^{p/2}$
+  when $p > 2$, so `2612.01346v1`'s argument does not cover $p > 2$ local shear transfer from those
+  inputs (while exclusion at larger exponents $s \ge p$ in Theorem 4.6 and Corollaries 6.1–6.2
+  follows from exclusion at $p \in (1, 2]$ by finite-volume $L^s \subseteq L^p$ inclusion), and
+  Remark 6.4 (p. 21) notes that `2612.01346v1` does not infer inextendibility from curvature blow-up
+  alone. `2612.02729v1` excludes $C^0 \cap W^{1,4}_{\mathrm{loc}}$ extensions of non-flat periodic
   $T^2$-symmetric vacuum developments on $T^3$ with nonzero twist via connection concentration. Main
-  Theorems 1A–1B and 2 operate directly from tidal curvature blow-up across the super-quadratic
-  range $2 < p < \infty$, yielding exact thresholds $p_* \ge 2$ in polarized pure vacuum without
-  parallel vectors.
+  Theorems 1A–1B and 2 operate directly from tidal curvature blow-up across $2 < p < \infty$,
+  yielding exact thresholds $p_* \ge 2$ in polarized pure vacuum without parallel vectors.
 * **Jan Sbierski, [*Invent. Math.* **243** (2026), 961–991 (`arXiv:2409.18838v2`)](https://arxiv.org/pdf/2409.18838), pp. 3–4 & Remark 3.38 (p. 20), and `p = 2` Scope:**
   Sbierski (pp. 3–4) highlights that establishing curvature-driven inextendibility of weak null
-  singularities in $C^0 \cap W^{1,p}_{\mathrm{loc}}$ ($1 < p < \infty$, and especially $p = 2$)
-  *"remains a challenging open problem"*, and proves Theorem 3.14 establishing $C^{0,1}_{\mathrm{loc}}$
-  (Lipschitz) inextendibility of unpolarized weak null singularities. In Remark 3.38 (p. 20),
+  singularities in $C^0 \cap W^{1,p}_{\mathrm{loc}}$ ($1 < p < \infty$) *"remains a challenging open
+  problem"*, and proves Theorem 3.14 establishing $C^{0,1}_{\mathrm{loc}}$ (Lipschitz)
+  inextendibility of unpolarized weak null singularities. Separately, in Remark 3.38 (p. 20),
   Sbierski observes that squaring his Step 3 integrated-curvature estimate and integrating once more
-  in $u_k$ *"gives a possible approach"* to $C^0$ metrics with $\partial \tilde{g} \in L^2_{\mathrm{loc}}$,
-  and identifies the obstacle as Step 2 (*"the main problem with implementing this idea of proof is
-  that the analogue of Step 2 is not known to hold"*): below Lipschitz regularity, the boundary
-  chart identification map need not extend as a $C^1$ diffeomorphism to the boundary.
+  in $\underline{u}_k$ *"gives a possible approach"* to $\tilde{g} \in C^0$ with
+  $\partial \tilde{g} \in L^2_{\mathrm{loc}}$, and identifies the obstacle as Step 2 (*"the main
+  problem with implementing this idea of proof is that the analogue of Step 2 is not known to
+  hold"*): below Lipschitz regularity, the boundary chart identification map need not extend as a
+  $C^1$ diffeomorphism to the boundary.
 
   **The critical $p = 2$ ($C^0 \cap W^{1,2}_{\mathrm{loc}}$) problem remains open and is not solved
-  here.** As our own structural observation on Main Theorem 2 (whose Rademacher under-graph collar
-  integration by parts avoids $C^1$ boundary chart extensions for $p > 2$), a different obstacle
-  arises at $p = 2$: the dual exponent $p/(p-1) = 2$ requires $H_{\mathrm{conn}} \in L^2(-V_{\max}, 0)$,
-  under which the diagonal Riccati structure $R_{1313} = dF/dV + F^2 + \dots$ forces
-  $\int_{-\delta}^{-\sigma} R_{\mathrm{low}} \in L^2(0, \delta)$. Likewise, all polarized Szekeres
-  models in Main Theorems 1A–1B contain $2$ in their spectrum ($[1, p_*)$ with $p_* > 2$ or
-  $[1, p_*]$ with $p_* \ge 2$), so all of them **are** future $C^0 \cap W^{1,2}_{\mathrm{loc}}$-extendible
-  (and are future $C^0 \cap W^{1,p}_{\mathrm{loc}}$-inextendible for $p > p_*$, or $p \ge p_*$ when
-  $\alpha = 0$).
+  here.** Main Theorem 2 (`polarized_double_null_curvature_obstruction_W1p`, `Main.lean`) explicitly
+  requires $2 < p < \infty$, pairing $\partial g_{\mathrm{ext}} \in L^p_{\mathrm{loc}}$ against
+  $\partial T_{\mathrm{test}} \in L^{p/(p-1)}_{\mathrm{loc}}$ with dual exponent
+  $p/(p-1) \in (1, 2)$ via Rademacher under-graph collar integration by parts; the endpoint $p = 2$
+  (where the dual exponent becomes $p/(p-1) = 2$, corresponding to reference connection control
+  $H_{\mathrm{conn}} \in L^2(-V_{\max}, 0)$) is outside Main Theorem 2. Likewise, all polarized
+  Szekeres models in Main Theorems 1A–1B contain $2$ in their verified spectrum ($[1, p_*)$ with
+  $p_* > 2$ or $[1, p_*]$ with $p_* \ge 2$, including $[1, 2]$ at $p_* = 2$), so all of them **are**
+  future $C^0 \cap W^{1,2}_{\mathrm{loc}}$-extendible (and are future
+  $C^0 \cap W^{1,p}_{\mathrm{loc}}$-inextendible for $p > p_*$, or $p \ge p_*$ when $\alpha = 0$).
 * **Other 2026 Results:**
   - [Jonathan Luk & Jan Sbierski, `arXiv:2604.04877`](https://arxiv.org/abs/2604.04877) and
-    [Oscar Gurriaran, `arXiv:2603.17911`](https://arxiv.org/abs/2603.17911) prove formation of
+    [Sebastian Gurriaran, `arXiv:2603.17911`](https://arxiv.org/abs/2603.17911) prove formation of
     $C^0$-extendible, $C^{0,1}_{\mathrm{loc}}$ (Lipschitz)-inextendible weak null singularities in
     rotating black hole interiors.
   - [Peter Cameron & Jan Sbierski, `arXiv:2609.05167`](https://arxiv.org/abs/2609.05167) proves

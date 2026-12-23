@@ -73,15 +73,17 @@ connection bounds (`p / (p - 1) ∈ (1, 2)`).
 
    This advances the general `C⁰ ∩ W^{1,p}_{loc}` (`1 < p < ∞`) curvature-driven inextendibility
    problem highlighted in J. Sbierski, *Invent. Math.* **243** (2026), 961–991
-   (`arXiv:2409.18838v2`, pp. 3–4), across the super-quadratic range `2 < p < ∞` (where Y. Li,
-   `hexagon:2612.01346v1`, Remark 4.3 notes that local first-order shear `p`-energy transfer breaks
-   down due to off-tube `q ∈ L^1`). For the critical `p = 2` (`C⁰ ∩ W^{1,2}_{loc}`) case, Sbierski's
-   Remark 3.38 (p. 20) notes that squaring and integrating his Step 3 curvature estimate gives a
-   possible approach, but identifies the Step 2 obstacle that below Lipschitz regularity the
-   boundary chart identification map need not extend as a `C¹` diffeomorphism to the boundary; in
-   our Rademacher graph-collar framework (which avoids `C¹` boundary identification), a different
-   obstruction appears at `p = 2`, namely that the dual exponent `p / (p - 1) = 2` requires
-   `H_conn ∈ L^2(-V_max, 0)`, leaving `p = 2` open when the reference connection is not in `L^2`.
+   (`arXiv:2409.18838v2`, pp. 3–4), across the super-quadratic range `2 < p < ∞` (whereas Y. Li,
+   `hexagon:2612.01346v1`, Theorem 4.2 and Remark 4.3, p. 11, derives local first-order shear
+   `p`-energy transfer for `1 < p ≤ 2` from off-tube volume integrability `q ∈ L^1`, noting that
+   this bound gives no estimate for `q^{p/2}` when `p > 2` so `2612.01346v1`'s argument does not
+   cover `p > 2` from those optical inputs). For the critical `p = 2` (`C⁰ ∩ W^{1,2}_{loc}`) case,
+   Sbierski's Remark 3.38 (p. 20) separately notes that squaring and integrating his Step 3
+   curvature estimate gives a possible approach, and identifies the Step 2 obstacle that below
+   Lipschitz regularity the boundary chart identification map need not extend as a `C¹`
+   diffeomorphism to the boundary; Main Theorem 2 requires `2 < p < ∞` (dual exponent
+   `p / (p - 1) ∈ (1, 2)`), so `p = 2` (where the dual exponent becomes `p / (p - 1) = 2`,
+   corresponding to `H_conn ∈ L^2(-V_max, 0)`) lies outside Main Theorem 2 and remains open.
 -/
 
 @[expose] public noncomputable section

@@ -20,7 +20,7 @@ of the four-dimensional pure Einstein vacuum (`IsVacuum`) expanding polarized `G
   Optical double-null tidal gauge (`v_optSzek`, `u_affSzek u = √(2 + u)`) and supercritical/critical
   future `C⁰ ∩ W^{1,p}_{loc}` inextendibility via Main Theorem 2.
 * **Section 4 (`szekeresEvenReflectionSpec4`, `futureSobolevSpectrum4_polarizedSzekeresVacuum_Ico`,
-  `futureSobolevSpectrum4_polarizedSzekeresVacuum_Icc`, `futureSobolevSpectrum4_polarizedSzekeresVacuum_Icc_two`)**:
+  `futureSobolevSpectrum4_polarizedSzekeresVacuum_Icc`)**:
   Two-sided even-reflection `C⁰ ∩ W^{1,p}_{loc}` extension across `{w = 0}` onto
   `extHorizonDomain4 1`, realizing exact half-open future Sobolev spectra `[1, p_*)` for all
   `p_* ∈ (2, ∞)` and exact closed future Sobolev spectra `[1, p_*]` for all `p_* ∈ [2, ∞)`
@@ -143,7 +143,8 @@ def polarizedSzekeresVacuumTimeOrient4 (p_star α : ℝ) (h : ValidEpdParams p_s
 
 /-- Exact coordinate comparison with `polarizedSzekeresMetric4` (`Defs.lean`): up to the trivial
 constant shift `η ↦ η + (1/2) log 2` (`-4 e^{2η} = -2 e^{2(η + (1/2) log 2)}`) and sign convention
-`ψ ↦ -ψ`, `polarizedSzekeresVacuumExpData4` has the exact Szekeres expanding polarized `G₂`-symmetric Szekeres coordinate matrix. -/
+`ψ ↦ -ψ`, `polarizedSzekeresVacuumExpData4` has the exact expanding polarized `G₂`-symmetric
+Szekeres coordinate matrix. -/
 lemma polarizedSzekeresVacuumField_eq_polarizedSzekeresMetric4
     (p_star α : ℝ) (h : ValidEpdParams p_star α)
     {z : Vec4} (hz : z ∈ (futureHorizonDomain4 : Set Vec4)) :
