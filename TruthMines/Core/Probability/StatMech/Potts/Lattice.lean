@@ -21,7 +21,7 @@ the critical probability of the random-cluster model: `M(β) = 0` for `β < β_c
 Proof. For the Potts model all vertices off a finite set `Λ` have the same spin, so in the
 random-cluster representation they are identified. For the wired random-cluster measure all edges of
 the lattice off `Λ` are open. Both conditions agree if the complement of `Λ` is connected
-(`escapeProbability_eq`). This holds for boxes if `d ≥ 2`. On other graphs, such as trees, the two
+(`escapeProbability_eq`). This holds for cubes if `d ≥ 2`. On other graphs, such as trees, the two
 conditions can have different limits.
 
 Reference: G. Grimmett, *The Random-Cluster Model*, Springer, 2006, Theorem 5.17, equation (5.19).
@@ -132,29 +132,16 @@ theorem iInf_escapeProbability_eq (hq : 1 ≤ q)
 
 end Complement
 
-/-! ## Boxes in the integer lattice -/
+/-! ## Cubes in the integer lattice -/
 
-section Box
+section Cube
 
 variable {ι : Type*} [Fintype ι]
 
-private noncomputable def box (ι : Type*) [Fintype ι] (n : ℕ) : Finset (ι → ℤ) :=
-  open Classical in Fintype.piFinset fun _ ↦ Finset.Icc (-n : ℤ) n
-
-private theorem notMem_box {n : ℕ} {x : ι → ℤ} :
-    x ∉ box ι n ↔ ∃ i, x i ∉ Finset.Icc (-n : ℤ) n := by
-  simp only [box, Fintype.mem_piFinset, not_forall]
-
-private theorem exists_subset_box (Λ : Finset (ι → ℤ)) : ∃ n, Λ ⊆ box ι n := by
-  refine ⟨∑ x ∈ Λ, ∑ i, (x i).natAbs, fun x hx ↦ ?_⟩
-  by_contra h
-  obtain ⟨i, hi⟩ := notMem_box.1 h
-  have h₁ : (x i).natAbs ≤ ∑ i, (x i).natAbs :=
-    Finset.single_le_sum (f := fun i ↦ (x i).natAbs) (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ i)
-  have h₂ : ∑ i, (x i).natAbs ≤ ∑ x ∈ Λ, ∑ i, (x i).natAbs :=
-    Finset.single_le_sum (f := fun x : ι → ℤ ↦ ∑ i, (x i).natAbs) (fun _ _ ↦ Nat.zero_le _) hx
-  rw [Finset.mem_Icc] at hi
-  omega
+/-- Every finite set of vertices is contained in a cube. -/
+theorem exists_subset_cube (Λ : Finset (ι → ℤ)) : ∃ n, Λ ⊆ cube ι n := by
+  choose f hf using exists_mem_cube (ι := ι)
+  exact ⟨Λ.sup f, fun x hx ↦ cube_mono (Finset.le_sup hx) (hf x)⟩
 
 open Classical in
 private theorem adj_update (x : ι → ℤ) (k : ι) (t : ℤ) :
@@ -163,14 +150,14 @@ private theorem adj_update (x : ι → ℤ) (k : ι) (t : ℤ) :
   simp
 
 open Classical in
-/-- Off the box one can change every coordinate if another coordinate is outside. -/
+/-- Off a cube one can change every coordinate if another coordinate is outside. -/
 private theorem update_mem_cluster {n : ℕ} {x : ι → ℤ} {i k : ι} (hik : i ≠ k)
-    (hi : x i ∉ Finset.Icc (-n : ℤ) n) (t : ℤ) : Function.update x k t ∈
-      cluster (integerLattice ι) (edgesMeeting (integerLattice ι) (box ι n) : Set _)ᶜ x := by
-  have hout (t : ℤ) : Function.update x k t ∉ box ι n :=
-    notMem_box.2 ⟨i, by rwa [Function.update_of_ne hik]⟩
+    (hi : ¬|x i| ≤ n) (t : ℤ) : Function.update x k t ∈
+      cluster (integerLattice ι) (edgesMeeting (integerLattice ι) (cube ι n) : Set _)ᶜ x := by
+  have hout (t : ℤ) : Function.update x k t ∉ cube ι n :=
+    fun h ↦ hi (by simpa [Function.update_of_ne hik] using mem_cube.1 h i)
   have hopen (t : ℤ) : s(Function.update x k t, Function.update x k (t + 1)) ∈
-      (edgesMeeting (integerLattice ι) (box ι n) : Set (Sym2 (ι → ℤ)))ᶜ := fun h ↦ by
+      (edgesMeeting (integerLattice ι) (cube ι n) : Set (Sym2 (ι → ℤ)))ᶜ := fun h ↦ by
     obtain ⟨-, y, hy, hy'⟩ := mem_edgesMeeting.1 h
     rcases Sym2.mem_iff.1 hy' with rfl | rfl
     exacts [hout _ hy, hout _ hy]
@@ -183,22 +170,22 @@ private theorem update_mem_cluster {n : ℕ} {x : ι → ℤ} {i k : ι} (hik : 
     rw [sub_add_cancel] at h₁ h₂
     exact mem_cluster_of_adj ih h₁.symm (by rwa [Sym2.eq_swap])
 
-/-- The complement of a box in `ℤ^d` is connected if `d ≥ 2`. -/
-private theorem isComplementConnected_box [Nontrivial ι] (n : ℕ) :
-    IsComplementConnected (integerLattice ι) (box ι n) := by
+/-- The complement of a cube in `ℤ^d` is connected if `d ≥ 2`. -/
+theorem isComplementConnected_cube [Nontrivial ι] (n : ℕ) :
+    IsComplementConnected (integerLattice ι) (cube ι n) := by
   classical
-  have hN : (n + 1 : ℤ) ∉ Finset.Icc (-n : ℤ) n := by simp
-  -- Every vertex off the box is joined to the vertex with all coordinates `n + 1`.
-  have key (a : ι → ℤ) (ha : a ∉ box ι n) : (fun _ ↦ (n + 1 : ℤ)) ∈ cluster (integerLattice ι)
-      (edgesMeeting (integerLattice ι) (box ι n) : Set (Sym2 (ι → ℤ)))ᶜ a := by
-    obtain ⟨i, hi⟩ := notMem_box.1 ha
+  have hN : ¬|(n + 1 : ℤ)| ≤ n := by rw [abs_of_nonneg (by positivity)]; simp
+  -- Every vertex off the cube is joined to the vertex with all coordinates `n + 1`.
+  have key (a : ι → ℤ) (ha : a ∉ cube ι n) : (fun _ ↦ (n + 1 : ℤ)) ∈ cluster (integerLattice ι)
+      (edgesMeeting (integerLattice ι) (cube ι n) : Set (Sym2 (ι → ℤ)))ᶜ a := by
+    obtain ⟨i, hi⟩ := not_forall.1 (mt mem_cube.2 ha)
     obtain ⟨k, hk⟩ := exists_ne i
     refine mem_cluster_trans (update_mem_cluster hk.symm hi (n + 1)) ?_
     set b := Function.update a k (n + 1 : ℤ)
     have hbk : b k = n + 1 := Function.update_self ..
     have h (s : Finset ι) : (fun j ↦ if j ∈ s then (n + 1 : ℤ) else b j) ∈
         cluster (integerLattice ι)
-          (edgesMeeting (integerLattice ι) (box ι n) : Set (Sym2 (ι → ℤ)))ᶜ b := by
+          (edgesMeeting (integerLattice ι) (cube ι n) : Set (Sym2 (ι → ℤ)))ᶜ b := by
       induction s using Finset.induction_on with
       | empty => simpa using self_mem_cluster _ b
       | insert j s _ ih =>
@@ -216,7 +203,7 @@ private theorem isComplementConnected_box [Nontrivial ι] (n : ℕ) :
     simpa using h Finset.univ
   exact fun a ha b hb ↦ mem_cluster_trans (key a ha) (mem_cluster_comm.1 (key b hb))
 
-end Box
+end Cube
 
 /-! ## The phase transition on the integer lattice -/
 
@@ -236,8 +223,8 @@ theorem integerLattice_spontaneousMagnetization_eq (hβ : 0 ≤ β) (i : S) (x :
     have : Nonempty S := ⟨i⟩
     exact_mod_cast Fintype.card_pos (α := S)
   rw [spontaneousMagnetization_eq hβ, iInf_escapeProbability_eq hq fun Λ ↦ ?_]
-  obtain ⟨n, hn⟩ := exists_subset_box Λ
-  exact ⟨_, hn, isComplementConnected_box n⟩
+  obtain ⟨n, hn⟩ := exists_subset_cube Λ
+  exact ⟨_, hn, isComplementConnected_cube n⟩
 
 variable (ι S) in
 /-- The critical inverse temperature `-log (1 - p_c(q))` of the Potts model on `ℤ^d`, where `p_c(q)`
