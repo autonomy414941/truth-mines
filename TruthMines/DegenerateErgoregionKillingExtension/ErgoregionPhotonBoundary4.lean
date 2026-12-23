@@ -441,15 +441,8 @@ lemma isCompact_euclidClosedBall2 (c : Vec2) (r : ℝ) : IsCompact (euclidClosed
       _ ≤ ‖c‖ + ‖x - c‖ := norm_add_le _ _
       _ ≤ ‖c‖ + |r| := by linarith only [h1, h2]
 
-/-- `2D` covariant Hessian `(∇²g)_p(u, v)` of `g : ℝ² → ℝ` with respect to `q : Sym2Field2`. -/
-def covHessian2 (q : Sym2Field2) (g : Vec2 → ℝ) (p u v : Vec2) : ℝ :=
-  ∑ a : Fin 2, ∑ b : Fin 2,
-    (pderiv2 a (pderiv2 b g) p -
-      ∑ c : Fin 2, christoffel2 q p c a b * pderiv2 c g p) * u a * v b
-
 /-- Graph second-derivative right-hand side `G(y, s, m)` for `2D` `q`-geodesic graphs `s = w(y)`
-with slope `m = w'(y)`, defined so that
-`covHessian2 q (fun p => p 1 - w (p 0)) ![y, w y] ![1, w' y] ![1, w' y] = -(w'' y - G(y, w y, w' y))`. -/
+with slope `m = w'(y)` (`w''(y) = G(y, w(y), w'(y))`). -/
 def optGraphGeodRHS (q : Sym2Field2) (y s m : ℝ) : ℝ :=
   let p : Vec2 := ![y, s]
   (-christoffel2 q p 1 0 0) +

@@ -2013,9 +2013,10 @@ theorem satisfiesEinsteinVacuum4_kerrSchildKerrMetric4 (M a : ℝ) :
 lemma satisfiesEinsteinVacuum4_kerrSchild_on_open (M a : ℝ) {U : Set Vec4}
     (hU : IsOpen U) (hsub : U ⊆ kerrSchildRegDomain4 a) :
     SatisfiesEinsteinVacuum4 (kerrSchildKerrMetric4 M a) U :=
+  let hvac := satisfiesEinsteinVacuum4_kerrSchildKerrMetric4 M a
   { open_domain := hU
-    smooth := fun μ ν => (contDiffOn_kerrSchildKerrMetric4 M a μ ν).mono hsub
-    lorentzian := fun _ hx => isLorentzianMatrix4_kerrSchildKerrMetric4 (hsub hx)
-    ricci_zero := fun _ hx μ ν => ricci4_kerrSchildKerrMetric4_eq_zero M a (hsub hx) μ ν }
+    smooth := fun μ ν => (hvac.smooth μ ν).mono hsub
+    lorentzian := fun _ hx => hvac.lorentzian _ (hsub hx)
+    ricci_zero := fun _ hx μ ν => hvac.ricci_zero _ (hsub hx) μ ν }
 
 end TruthMines.DegenerateErgoregionKillingExtension

@@ -7371,13 +7371,6 @@ private lemma mem_ikFullJet_pderiv_B {U : Set Vec4}
   IsSmoothLinCombOn.basis (ikFullJetField4 g L Z ω_skew)
     (Sum.inr (Sum.inl (a, b), some μ))
 
-private lemma mem_ikFullJet_Bdot {U : Set Vec4}
-    (g : Sym2Field4) (L Z : VecField4) (ω_skew : Sym2Field4) (a b : Fin 4) :
-    IsSmoothLinCombOn U (ikFullJetField4 g L Z ω_skew)
-      (fun x => ikBdot4 g L Z ω_skew x ![a, b]) :=
-  IsSmoothLinCombOn.basis (ikFullJetField4 g L Z ω_skew)
-    (Sum.inr (Sum.inr (Sum.inl (a, b)), none))
-
 private lemma mem_ikFullJet_P {U : Set Vec4}
     (g : Sym2Field4) (L Z : VecField4) (ω_skew : Sym2Field4) (a b c : Fin 4) :
     IsSmoothLinCombOn U (ikFullJetField4 g L Z ω_skew)
@@ -7398,14 +7391,6 @@ private lemma mem_ikFullJet_Pi {g : Sym2Field4} {U : Set Vec4}
       (fun x => lieDerivMetric4 Z g x a b) :=
   ((mem_ikFullJet_B g L Z ω_skew a b).add (mem_ikFullJet_B g L Z ω_skew b a)).congr
     fun _ hx => (ikPi4_and_omega_from_ikB4 hg hω_skew hx a b).1
-
-private lemma mem_ikFullJet_omega {g : Sym2Field4} {U : Set Vec4}
-    (hg : IsSmoothLorentzianMetric4 g U) (L Z : VecField4) {ω_skew : Sym2Field4}
-    (hω_skew : ∀ y ∈ U, ∀ α β : Fin 4, ω_skew y β α = -ω_skew y α β) (a b : Fin 4) :
-    IsSmoothLinCombOn U (ikFullJetField4 g L Z ω_skew)
-      (fun x => ω_skew x a b) :=
-  ((mem_ikFullJet_B g L Z ω_skew a b).sub (mem_ikFullJet_B g L Z ω_skew b a)).congr
-    fun _ hx => (ikPi4_and_omega_from_ikB4 hg hω_skew hx a b).2
 
 private lemma mem_ikFullJet_covDeriv_B {g : Sym2Field4} {U : Set Vec4}
     (hg : IsSmoothLorentzianMetric4 g U) (L Z : VecField4) (ω_skew : Sym2Field4)

@@ -9,16 +9,21 @@ Replaces the bifurcate (`κ > 0`) Kruskal collar analysis of Radu (`arXiv:2609.2
 Lemma 2.4 & Proposition 2.5, where all-null convexity `(2.38)` fails geometrically at `κ = 0`)
 for any smooth (`C^∞`) 4D stationary pure-vacuum spacetime `S : RotatingDegenerateVacuumExterior4`:
 
-1. **Intrinsic NHEK Horizon Geometry from `Ric(g) = 0`**: On the axisymmetric degenerate (`κ = 0`)
-   `S²` Killing horizon `ℋ = ℝ × ∂Q`, the `R = 0` vacuum equations `Ric_{yφ} = Ric_{yy} =
-   Ric_{φφ} = Ric_{vR} = 0` together with absence of conical singularities at both poles of `Z_col`
-   uniquely fix the Near-Horizon Extremal Kerr (`NHEK`) horizon profiles (`U_tot > 0`, `k = ±1`).
-2. **Universal `O(R³)` Strict `T`-Null Convexity & Transverse Ergosurface Annulus**: For the
-   `S¹`-averaged `NHEK`-adapted stationary collar function `σ = σ_3 ∘ spatialProj4`, all
-   `R⁰, R¹, R²` contributions to `(D²σ)(X, X)` on `T`-orthogonal null tangent vectors cancel
-   identically and `(D²σ)(X, X)` is strictly negative at `O(R³)` (`-16 (X^v)² R³ / (U_tot² (1 + y²)³)
-   + O(R⁴) < 0`) uniformly across the entire compact collar annulus up to and across its transverse
-   intersection with the ergosurface `E₀ = {g(T, T) = 0}`.
+1. **Horizon NHEK Profile Determination from `Ric(g)|_{R=0} = 0`** (formalizing the axisymmetric
+   degenerate vacuum horizon classification, cf. Lewandowski–Pawłowski `gr-qc/0208032`,
+   Kunduri–Lucietti `arXiv:0806.2051`, and Dunajski–Lucietti `arXiv:2306.17512`): On the
+   axisymmetric degenerate (`κ = 0`) `S²` Killing horizon `ℋ = ℝ × ∂Q`, integrating the `R = 0`
+   vacuum ODEs shows that the auxiliary integrating factor `G` (`G' = -B_u G`) and `Q = G · P`
+   (for the axial-orbit squared norm `P`) are quadratic in the area-moment coordinate (`G''' = Q''' = 0`),
+   which together with absence of conical singularities at both poles of `Z_col` fixes the
+   Near-Horizon Extremal Kerr (`NHEK`) profiles (`P = U_tot (1 - y²) / (1 + y²)`, `U_tot > 0`, `k = ±1`).
+2. **`O(R³)` Strict `T`-Null Convexity & Transverse Ergosurface Annulus**: For the `S¹`-averaged
+   stationary collar function `σ = σ_3 ∘ spatialProj4` constructed in `CollarTubularChart4.lean`
+   with `R = 0` radial derivative `1 / (1 + y_S(w)²)`, all `R⁰, R¹, R²` Taylor orders of
+   `(D²σ)(X, X)` on `T`-orthogonal null tangent vectors cancel identically, and normalized
+   subsequential limits converge to the strictly negative `R³` coefficient
+   `-16 / (U_tot² (1 + y_*)³) < 0`, establishing `(D²σ)(X, X) < 0` on a uniform collar
+   neighborhood up to and across its transverse intersection with `E₀ = {g(T, T) = 0}`.
 -/
 
 @[expose] public section

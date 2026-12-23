@@ -813,10 +813,6 @@ lemma covHessian4_eq_sum_covHessEntry4 (g : Sym2Field4) (φ : Vec4 → ℝ) (x :
     covHessian4 g φ x u v =
       ∑ α : Fin 4, ∑ β : Fin 4, covHessEntry4 g φ x α β * u α * v β := rfl
 
-lemma waveOp4_eq_sum_covHessEntry4 (g : Sym2Field4) (φ : Vec4 → ℝ) (x : Vec4) :
-    waveOp4 g φ x =
-      ∑ α : Fin 4, ∑ β : Fin 4, (g x)⁻¹ α β * covHessEntry4 g φ x α β := rfl
-
 lemma covHessEntry4_symm {g : Sym2Field4} {U : Set Vec4}
     (hg : IsSmoothLorentzianMetric4 g U) {φ : Vec4 → ℝ} {x : Vec4}
     (hx : x ∈ U) (hφ : ContDiffAt ℝ 2 φ x) (α β : Fin 4) :
@@ -1571,19 +1567,6 @@ lemma pderiv4_euclidDistSq4 (p₀ : Vec4) (α : Fin 4) (x : Vec4) :
     by_cases h : μ = α <;> simp [h]
   simp_rw [hterm]
   simp
-
-lemma pderiv4_pderiv4_euclidDistSq4 (p₀ : Vec4) (α β : Fin 4) (x : Vec4) :
-    pderiv4 α (pderiv4 β (euclidDistSq4 p₀)) x = if β = α then 2 else 0 := by
-  have heq : pderiv4 β (euclidDistSq4 p₀) = fun y => 2 * (y β - p₀ β) := by
-    ext y; exact pderiv4_euclidDistSq4 p₀ β y
-  rw [heq]
-  have hcoord : DifferentiableAt ℝ (fun y : Vec4 => y β) x :=
-    ((contDiff_apply ℝ (fun _ : Fin 4 => ℝ) β).contDiffAt (n := 1)).differentiableAt one_ne_zero
-  have hd : DifferentiableAt ℝ (fun y : Vec4 => y β - p₀ β) x := hcoord.sub_const (p₀ β)
-  rw [pderiv4_const_mul hd 2 α,
-      pderiv4_sub hcoord (differentiableAt_const _) α,
-      pderiv4_coord, pderiv4_const]
-  by_cases h : β = α <;> simp [h]
 
 lemma pderiv4_log_comp4 {h : Vec4 → ℝ} {x : Vec4}
     (hh : DifferentiableAt ℝ h x) (hne : h x ≠ 0) (α : Fin 4) :

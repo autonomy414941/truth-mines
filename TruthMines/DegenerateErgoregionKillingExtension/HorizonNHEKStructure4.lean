@@ -104,9 +104,6 @@ lemma rotMat2_add (θ₁ θ₂ : ℝ) : rotMat2 (θ₁ + θ₂) = rotMat2 θ₁ 
 lemma rotMat2_neg_mul (θ : ℝ) : rotMat2 (-θ) * rotMat2 θ = 1 := by
   rw [← rotMat2_add, neg_add_cancel, rotMat2_zero]
 
-lemma rotMat2_mul_neg (θ : ℝ) : rotMat2 θ * rotMat2 (-θ) = 1 := by
-  rw [← rotMat2_add, add_neg_cancel, rotMat2_zero]
-
 /-- Classification of smooth `2π`-periodic one-parameter orthogonal subgroups `ℝ → O(2)`:
 any differentiable homomorphism `A : ℝ → Matrix (Fin 2) (Fin 2) ℝ` with `A(0) = I`,
 `A(α + β) = A(α) A(β)`, `A(α)ᵀ A(α) = I`, and `A(2π) = I` has the form `A(α) = rotMat2 (m α)`

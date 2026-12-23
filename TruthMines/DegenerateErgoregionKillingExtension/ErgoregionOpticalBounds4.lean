@@ -163,117 +163,6 @@ lemma eq_zero_of_timelike_orth_causal4
     linarith
   rw [hw_split, hβ_zero, hv_zero]; simp
 
-/-- Convexity of the `t₀`-future timelike cone `{w ∈ ℝ⁴ | quadForm4 M w < 0 ∧ bilinForm4 M t₀ w < 0}`
-around a unit timelike vector `t₀` (`quadForm4 M t₀ = -1`). -/
-lemma timelike_future_cone_add4
-    {M : Matrix (Fin 4) (Fin 4) ℝ} (hM : IsLorentzianMatrix4 M)
-    {t₀ : Vec4} (ht₀_norm : quadForm4 M t₀ = -1)
-    (ht₀_pos : ∀ u : Vec4, bilinForm4 M t₀ u = 0 → u ≠ 0 → 0 < quadForm4 M u)
-    {w₁ w₂ : Vec4}
-    (hw₁ : quadForm4 M w₁ < 0 ∧ bilinForm4 M t₀ w₁ < 0)
-    (hw₂ : quadForm4 M w₂ < 0 ∧ bilinForm4 M t₀ w₂ < 0) :
-    quadForm4 M (w₁ + w₂) < 0 ∧ bilinForm4 M t₀ (w₁ + w₂) < 0 := by
-  let α₁ : ℝ := -bilinForm4 M t₀ w₁
-  let α₂ : ℝ := -bilinForm4 M t₀ w₂
-  have hα₁ : 0 < α₁ := neg_pos.mpr hw₁.2
-  have hα₂ : 0 < α₂ := neg_pos.mpr hw₂.2
-  let u₁ : Vec4 := w₁ - α₁ • t₀
-  let u₂ : Vec4 := w₂ - α₂ • t₀
-  have hu₁_orth : bilinForm4 M t₀ u₁ = 0 := by
-    dsimp [u₁, α₁]; rw [bilinForm4_sub_right, bilinForm4_smul_right]
-    change bilinForm4 M t₀ w₁ - (-bilinForm4 M t₀ w₁) * quadForm4 M t₀ = 0
-    rw [ht₀_norm]; ring
-  have hu₂_orth : bilinForm4 M t₀ u₂ = 0 := by
-    dsimp [u₂, α₂]; rw [bilinForm4_sub_right, bilinForm4_smul_right]
-    change bilinForm4 M t₀ w₂ - (-bilinForm4 M t₀ w₂) * quadForm4 M t₀ = 0
-    rw [ht₀_norm]; ring
-  have hq₁ : quadForm4 M w₁ = -α₁ ^ 2 + quadForm4 M u₁ := by
-    have hs : w₁ = α₁ • t₀ + u₁ := by dsimp [u₁]; abel
-    conv_lhs => rw [hs]
-    unfold quadForm4
-    rw [bilinForm4_add_left, bilinForm4_add_right, bilinForm4_add_right,
-        bilinForm4_smul_left, bilinForm4_smul_right,
-        bilinForm4_smul_left, bilinForm4_smul_right,
-        bilinForm4_symm hM.symm u₁ t₀, hu₁_orth]
-    change α₁ * (α₁ * quadForm4 M t₀) + α₁ * 0 + (α₁ * 0 + quadForm4 M u₁) =
-      -α₁ ^ 2 + quadForm4 M u₁
-    rw [ht₀_norm]; ring
-  have hq₂ : quadForm4 M w₂ = -α₂ ^ 2 + quadForm4 M u₂ := by
-    have hs : w₂ = α₂ • t₀ + u₂ := by dsimp [u₂]; abel
-    conv_lhs => rw [hs]
-    unfold quadForm4
-    rw [bilinForm4_add_left, bilinForm4_add_right, bilinForm4_add_right,
-        bilinForm4_smul_left, bilinForm4_smul_right,
-        bilinForm4_smul_left, bilinForm4_smul_right,
-        bilinForm4_symm hM.symm u₂ t₀, hu₂_orth]
-    change α₂ * (α₂ * quadForm4 M t₀) + α₂ * 0 + (α₂ * 0 + quadForm4 M u₂) =
-      -α₂ ^ 2 + quadForm4 M u₂
-    rw [ht₀_norm]; ring
-  have hu₁_lt : quadForm4 M u₁ < α₁ ^ 2 := by linarith [hw₁.1, hq₁]
-  have hu₂_lt : quadForm4 M u₂ < α₂ ^ 2 := by linarith [hw₂.1, hq₂]
-  have hu₁_nonneg : 0 ≤ quadForm4 M u₁ := by
-    by_cases h0 : u₁ = 0
-    · rw [h0]; unfold quadForm4 bilinForm4; simp
-    · exact le_of_lt (ht₀_pos u₁ hu₁_orth h0)
-  have hu₂_nonneg : 0 ≤ quadForm4 M u₂ := by
-    by_cases h0 : u₂ = 0
-    · rw [h0]; unfold quadForm4 bilinForm4; simp
-    · exact le_of_lt (ht₀_pos u₂ hu₂_orth h0)
-  have hcs : (bilinForm4 M u₁ u₂) ^ 2 ≤ quadForm4 M u₁ * quadForm4 M u₂ := by
-    by_cases h0 : u₂ = 0
-    · rw [h0]
-      have hb0 : bilinForm4 M u₁ 0 = 0 := by unfold bilinForm4; simp
-      have hq0 : quadForm4 M 0 = 0 := by unfold quadForm4 bilinForm4; simp
-      rw [hb0, hq0]; norm_num
-    · have hqv_pos : 0 < quadForm4 M u₂ := ht₀_pos u₂ hu₂_orth h0
-      let c : ℝ := bilinForm4 M u₁ u₂ / quadForm4 M u₂
-      let z : Vec4 := u₁ - c • u₂
-      have hz_orth : bilinForm4 M t₀ z = 0 := by
-        dsimp [z]
-        rw [bilinForm4_sub_right, bilinForm4_smul_right, hu₁_orth, hu₂_orth, mul_zero, sub_zero]
-      have hz_nonneg : 0 ≤ quadForm4 M z := by
-        by_cases hz0 : z = 0
-        · rw [hz0]; unfold quadForm4 bilinForm4; simp
-        · exact le_of_lt (ht₀_pos z hz_orth hz0)
-      rw [quadForm4_sub_smul hM.symm u₁ u₂ c, bilinForm4_symm hM.symm u₂ u₁] at hz_nonneg
-      have hmul := mul_le_mul_of_nonneg_right hz_nonneg (le_of_lt hqv_pos)
-      dsimp only [c] at hmul
-      have hsimpl :
-          (quadForm4 M u₁ -
-            2 * (bilinForm4 M u₁ u₂ / quadForm4 M u₂) * bilinForm4 M u₁ u₂ +
-            (bilinForm4 M u₁ u₂ / quadForm4 M u₂) ^ 2 * quadForm4 M u₂) * quadForm4 M u₂ =
-          quadForm4 M u₁ * quadForm4 M u₂ - (bilinForm4 M u₁ u₂) ^ 2 := by
-        field_simp [ne_of_gt hqv_pos]; ring
-      linarith
-  have hbu_lt : bilinForm4 M u₁ u₂ < α₁ * α₂ := by
-    have hprod_lt : (bilinForm4 M u₁ u₂) ^ 2 < (α₁ * α₂) ^ 2 := by
-      calc
-        (bilinForm4 M u₁ u₂) ^ 2 ≤ quadForm4 M u₁ * quadForm4 M u₂ := hcs
-        _ < α₁ ^ 2 * α₂ ^ 2 :=
-          mul_lt_mul'' hu₁_lt hu₂_lt hu₁_nonneg hu₂_nonneg
-        _ = (α₁ * α₂) ^ 2 := by ring
-    exact lt_of_abs_lt ((sq_lt_sq.mp hprod_lt).trans_eq (abs_of_pos (mul_pos hα₁ hα₂)))
-  have hsum_split : w₁ + w₂ = (α₁ + α₂) • t₀ + (u₁ + u₂) := by
-    dsimp [u₁, u₂]; ext μ; simp [Pi.add_apply, Pi.sub_apply, Pi.smul_apply]; ring
-  have hu12_orth : bilinForm4 M t₀ (u₁ + u₂) = 0 := by
-    rw [bilinForm4_add_right, hu₁_orth, hu₂_orth, add_zero]
-  have hq12 : quadForm4 M (w₁ + w₂) =
-      -(α₁ + α₂) ^ 2 + (quadForm4 M u₁ + 2 * bilinForm4 M u₁ u₂ + quadForm4 M u₂) := by
-    let u12 : Vec4 := u₁ + u₂
-    have hs12 : w₁ + w₂ = u12 - (-(α₁ + α₂)) • t₀ := by
-      dsimp [u12]; rw [hsum_split]
-      ext μ; simp [Pi.add_apply, Pi.sub_apply, Pi.smul_apply]; ring
-    rw [hs12, quadForm4_sub_smul hM.symm u12 t₀ (-(α₁ + α₂)), hu12_orth, ht₀_norm]
-    have hu_exp : quadForm4 M u12 =
-        quadForm4 M u₁ + 2 * bilinForm4 M u₁ u₂ + quadForm4 M u₂ := by
-      dsimp [u12]; unfold quadForm4
-      rw [bilinForm4_add_left, bilinForm4_add_right, bilinForm4_add_right,
-          bilinForm4_symm hM.symm u₂ u₁]
-      ring
-    rw [hu_exp]; ring
-  refine ⟨by nlinarith [hq12, hu₁_lt, hu₂_lt, hbu_lt], ?_⟩
-  rw [bilinForm4_add_right]; linarith [hw₁.2, hw₂.2]
-
 /-- Shift equivariance and causal positivity package extracted from `S.temporal_function`:
 there exists `ϑ : Vec4 → ℝ` smooth on `ℝ × S.Q` such that:
 1. `ϑ (spacetimePoint4 t q) = t + ϑ (spacetimePoint4 0 q)` for all `t ∈ ℝ` and `q ∈ S.Q`
@@ -4023,11 +3912,6 @@ lemma pderiv3_eq_of_eventuallyEq {f₁ f₂ : Vec3 → ℝ} {q : Vec3}
 lemma pderiv3_const (i : Fin 3) (c : ℝ) (q : Vec3) :
     pderiv3 i (fun _ => c) q = 0 := by
   unfold pderiv3; rw [(hasFDerivAt_const c q).fderiv]; simp
-
-lemma pderiv3_add {f₁ f₂ : Vec3 → ℝ} {q : Vec3}
-    (hd1 : DifferentiableAt ℝ f₁ q) (hd2 : DifferentiableAt ℝ f₂ q) (i : Fin 3) :
-    pderiv3 i (fun y => f₁ y + f₂ y) q = pderiv3 i f₁ q + pderiv3 i f₂ q := by
-  unfold pderiv3; rw [fderiv_fun_add hd1 hd2]; simp
 
 lemma pderiv3_sub {f₁ f₂ : Vec3 → ℝ} {q : Vec3}
     (hd1 : DifferentiableAt ℝ f₁ q) (hd2 : DifferentiableAt ℝ f₂ q) (i : Fin 3) :

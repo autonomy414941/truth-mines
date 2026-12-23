@@ -909,10 +909,6 @@ lemma linear_ode_zero_on_Icc {f df c : ℝ → ℝ} {a b s₀ : ℝ}
       dsimp [e] at hzero; rwa [hrew] at hzero
     exact sq_eq_zero_iff.mp hsq0
 
-/-- Euclidean inner product and squared norm on `Vec4 = Fin 4 → ℝ`. -/
-def euclidDot4 (u v : Vec4) : ℝ :=
-  ∑ μ : Fin 4, u μ * v μ
-
 abbrev euclidSq4 (v : Vec4) : ℝ :=
   euclidSqFin 4 v
 

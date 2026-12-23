@@ -22,7 +22,7 @@ Constructs the global geometric ingredients of `DegenerateCollarConvexityPackage
    `1 / (1 + y_S(w)²)` while guaranteeing exact `S¹`-invariance of `W_col'`, `C_plus`, `C_minus`,
    and `V_ann`.
 4. **Bochner Symmetry-Axis Ray (`exists_axis_point_in_collar`) & Twist-Potential Component
-   Reachability (`component_meets_collar_of_compact_diff`)**.
+   Reachability (`component_meets_collar_of_transverse`)**.
 -/
 
 @[expose] public section

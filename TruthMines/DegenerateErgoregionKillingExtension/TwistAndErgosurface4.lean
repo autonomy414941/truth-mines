@@ -299,25 +299,6 @@ private lemma joinedIn_of_continuousOn {X : Type*} [TopologicalSpace X]
   subst h0; subst h1
   exact ⟨mkPathFromReal γ hcont, fun t => hmem t.1 t.2⟩
 
-private lemma isPathConnected_image_of_continuousOn
-    {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
-    {s : Set X} {f : X → Y} (hs : IsPathConnected s) (hf : ContinuousOn f s) :
-    IsPathConnected (f '' s) := by
-  rcases hs with ⟨x₀, hx₀, hjoin⟩
-  refine ⟨f x₀, ⟨x₀, hx₀, rfl⟩, ?_⟩
-  rintro _ ⟨y, hy, rfl⟩
-  rcases hjoin hy with ⟨γ, hγ⟩
-  refine joinedIn_of_continuousOn
-    (fun t => f (γ (Set.projIcc (0 : ℝ) 1 zero_le_one t)))
-    ?_ ?_ ?_ ?_
-  · have hγ_cont : Continuous fun t : ℝ => (γ (Set.projIcc (0 : ℝ) 1 zero_le_one t) : X) :=
-      γ.continuous.comp continuous_projIcc
-    exact hf.comp hγ_cont.continuousOn (fun t _ => hγ _)
-  · simp
-  · simp
-  · intro t _
-    exact ⟨γ (Set.projIcc (0 : ℝ) 1 zero_le_one t), hγ _, rfl⟩
-
 lemma isCompact_unitSphere3 : IsCompact unitSphere3 := by
   have heq : unitSphere3 =
       {u : Vec3 | (1 : ℝ) ^ 2 ≤ euclidNormSq3 u ∧ euclidNormSq3 u ≤ (1 : ℝ) ^ 2} := by
@@ -658,21 +639,6 @@ lemma isOpen_Q : IsOpen S.Q := by
     ext q; exact S.mem_Q_iff q
   rw [heq]
   exact S.continuousOn_Ψ₃_inv.isOpen_inter_preimage S.isOpen_Ω₃ (isOpen_exteriorBall3 1)
-
-lemma isOpen_exteriorDomain : IsOpen S.exteriorDomain :=
-  isOpen_stationaryCylinder4 S.isOpen_Q
-
-lemma isPathConnected_Q : IsPathConnected S.Q := by
-  rw [S.Q_eq_image]
-  exact isPathConnected_image_of_continuousOn (isPathConnected_exteriorBall3 zero_le_one)
-    (S.continuousOn_Ψ₃.mono S.exteriorBall3_one_sub_r_in)
-
-lemma isConnected_Q : IsConnected S.Q :=
-  S.isPathConnected_Q.isConnected
-
-lemma isCompact_horizonSection3 : IsCompact S.horizonSection3 :=
-  isCompact_unitSphere3.image_of_continuousOn
-    (S.continuousOn_Ψ₃.mono S.unitSphere3_sub_exteriorBall3_r_in)
 
 /-- For every open neighborhood `U ⊆ ℝ³` of the spatial horizon cross-section `S.horizonSection3`,
 the exterior closed-ergoregion complement

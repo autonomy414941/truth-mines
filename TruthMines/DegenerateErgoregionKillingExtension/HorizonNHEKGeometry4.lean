@@ -770,29 +770,6 @@ lemma contDiffOn_horizonDef4 (S : RotatingDegenerateVacuumExterior4) :
     S.contDiffOn_Ψ₃_inv.comp contDiff_spatialProj4.contDiffOn (fun x hx => hx)
   exact contDiffOn_const.mul ((contDiff_euclidNormSq3.comp_contDiffOn h1).sub contDiffOn_const)
 
-lemma horizonDef4_eq_zero_on_horizon (S : RotatingDegenerateVacuumExterior4)
-    {x : Vec4} (hx : x ∈ stationaryCylinder4 S.horizonSection3) :
-    S.horizonDef4 x = 0 := by
-  rcases hx with ⟨u, hu, heq⟩
-  unfold horizonDef4
-  change (1 / 2 : ℝ) * (euclidNormSq3 (S.Ψ₃_inv (spatialProj4 x)) - 1) = 0
-  rw [← heq, S.Ψ₃_left_inv u (S.unitSphere3_sub_exteriorBall3_r_in hu)]
-  have hu1 : euclidNormSq3 u = 1 := hu
-  rw [hu1, sub_self, mul_zero]
-
-lemma horizonDef4_pos_iff_mem_Q (S : RotatingDegenerateVacuumExterior4)
-    {x : Vec4} (hx : x ∈ stationaryCylinder4 S.Ω₃) :
-    0 < S.horizonDef4 x ↔ spatialProj4 x ∈ S.Q := by
-  rw [S.mem_Q_iff]
-  unfold horizonDef4 exteriorBall3
-  change (0 < (1 / 2 : ℝ) * (euclidNormSq3 (S.Ψ₃_inv (spatialProj4 x)) - 1)) ↔
-    spatialProj4 x ∈ S.Ω₃ ∧ (1 : ℝ) ^ 2 < euclidNormSq3 (S.Ψ₃_inv (spatialProj4 x))
-  constructor
-  · intro hpos
-    exact ⟨hx, by linarith⟩
-  · rintro ⟨_, hgt⟩
-    linarith
-
 /-- Raw horizon null generator `K(x) = T(x) - Ω_rot Z_col(x)`. -/
 def rawGen4 (S : RotatingDegenerateVacuumExterior4) (x : Vec4) : Vec4 :=
   stationaryVec4 x - S.Ω_rot • S.Z_col x
@@ -1467,12 +1444,6 @@ lemma tangProj3_eq_self_of_orth {u v : Vec3}
     tangProj3 u v = v := by
   simp [tangProj3, horth]
 
-lemma tangProj3_linear (u : Vec3) (c : ℝ) (v₁ v₂ : Vec3) :
-    tangProj3 u (c • v₁ + v₂) = c • tangProj3 u v₁ + tangProj3 u v₂ := by
-  ext k
-  simp only [tangProj3, Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, Fin.sum_univ_three]
-  ring
-
 lemma contDiff_tangProj3 (v : Vec3) :
     ContDiff ℝ (⊤ : ℕ∞) (fun u : Vec3 => tangProj3 u v) := by
   rw [contDiff_pi]
@@ -1490,13 +1461,6 @@ lemma contDiffOn_tangEmbedVec4 (S : RotatingDegenerateVacuumExterior4) (v : Vec3
   have hdf : ContDiffOn ℝ (⊤ : ℕ∞) (fderiv ℝ S.horizonEmbed4) S.sphereShell3 :=
     S.contDiffOn_horizonEmbed4.fderiv_of_isOpen S.isOpen_sphereShell3 (by simp)
   exact hdf.clm_apply (contDiff_tangProj3 v).contDiffOn
-
-lemma tangEmbedVec4_linear (S : RotatingDegenerateVacuumExterior4)
-    (u : Vec3) (c : ℝ) (v₁ v₂ : Vec3) :
-    S.tangEmbedVec4 u (c • v₁ + v₂) =
-      c • S.tangEmbedVec4 u v₁ + S.tangEmbedVec4 u v₂ := by
-  unfold tangEmbedVec4
-  rw [tangProj3_linear, map_add, map_smul]
 
 lemma tangEmbedVec4_eq_sum_basis (S : RotatingDegenerateVacuumExterior4)
     (u v : Vec3) :

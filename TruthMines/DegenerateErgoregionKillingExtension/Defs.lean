@@ -304,8 +304,12 @@ def SatisfiesOrthogonalNontrapping4 (g : Sym2Field4) (Q : Set Vec3) : Prop :=
 
 /-- Smooth (`C^∞`, non-analytic) 4D stationary asymptotically timelike Einstein pure-vacuum
 exterior spacetime `(E = ℝ × Q, g, T = ∂₀)` satisfying orthogonal nontrapping (`NT`) and adjoined
-along its smooth `S²` inner boundary `ℋ = ℝ × ∂Q` inside `(Ω = ℝ × Ω₃, g)` to a rotating
-degenerate (`κ = 0`) Killing horizon collar `(U_col = ℝ × W_col, Z_col, Φ_col, Ω_rot ≠ 0)`. -/
+along its smooth `S²` inner boundary `ℋ = ℝ × ∂Q` inside `(Ω = ℝ × Ω₃, g)` to a connected
+rotating degenerate (`κ = 0`) Killing horizon collar `(U_col = ℝ × W_col, Z_col, Φ_col, Ω_rot ≠ 0)`.
+Here the stationary product chart `E = ℝ × Q`, outer asymptotic timelikeness measured in `Ψ₃_inv`,
+and a smooth temporal function `ϑ` with `T(ϑ) = 1` and timelike gradient (`temporal_function`)
+encode the global exterior regularity package derived from `GR` in Radu `arXiv:2609.23872v3`,
+Proposition 2.1, eq. `(2.3)`. -/
 structure RotatingDegenerateVacuumExterior4 where
   r_in : ℝ
   r_in_pos : 0 < r_in
