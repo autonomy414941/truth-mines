@@ -34,7 +34,7 @@ algebras `Mat n A`:
 * M. Rørdam, F. Larsen, N. J. Laustsen, *An Introduction to K-Theory for C*-Algebras*,
   Cambridge University Press, 2000, Ch. 2 (Section 2.2).
 * B. Blackadar, *K-Theory for Operator Algebras*, 2nd ed., Cambridge University Press, 1998,
-  Section 4.2–4.3.
+  Section 4.6 (incl. Prop. 4.6.6).
 -/
 
 @[expose] public section

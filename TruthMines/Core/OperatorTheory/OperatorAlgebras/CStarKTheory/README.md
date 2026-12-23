@@ -18,10 +18,10 @@ overrides.
 | `K0Unital.lean` | 848 | `isStarProjection_reindex` (via `reindexStarAlgEquiv`), commutative monoid `VMonoid A` (reusing `rectDiagSum` from `MatrixBasic.lean`), Grothendieck group `K0Unital A := Algebra.GrothendieckAddGroup (VMonoid A)`, universal property `K0Unital.lift`, standard picture (`K0Unital.exists_eq_classOf_sub`, `K0Unital.classOf_eq_iff_exists_add_one`), functoriality, homotopy invariance, and finite products `K0Unital.prodEquiv`. |
 | `K0.lean` | 981 | Scalar quotient `unitizationProjHom` on Mathlib's `Unitization ℂ A`, `K0 A := (K0Unital.map (unitizationProjHom A)).ker`, functoriality, `K0.ofNonUnitalStarAlgEquiv`, `K0.NonUnitalStarAlgHomHomotopic.starMap`, homotopy invariance, canonical natural isomorphism `K0.equivK0Unital` for unital algebras, standard picture `K0.classOfSubScalar` / `K0.exists_eq_classOfSubScalar`, unitary path-component lifting (using `Unitary.map_mem`), half-exactness `K0.halfExact`, and split-exactness `K0.splitExactEquiv`. |
 | `K1.lean` | 1302 | `UInf A`, stabilized path-component equivalence `UOneEq`, `K1Unital A` with `AddCommGroup` structure via Whitehead's lemma (reusing `Joined.mul`), `K1Unital.classOf_mul`, functoriality, homotopy invariance, finite products `K1Unital.prodEquiv`, and general `K1 A := K1Unital (Unitization ℂ A)` with functoriality, `K1.ofNonUnitalStarAlgEquiv`, and homotopy invariance (reusing `K0.NonUnitalStarAlgHomHomotopic.starMap`). |
-| `ComplexK.lean` | 686 | Path-connectedness of `U(n, ℂ)` (`unitary_complex_joined_one`, reusing `TruthMines.Core.unitary_row_normSq_sum`), shared `permUnitary` (backed by `Matrix.permMatrixHom`), `stdProjℂ` / `exists_unitary_conj_eq_stdProjℂ`, `vMonoidComplexEquiv : VMonoid ℂ ≃+ ℕ` (derived from `exists_unitary_conj_eq_stdProjℂ`), `k0UnitalComplexEquiv : K0Unital ℂ ≃+ ℤ`, `k0ComplexEquiv : K0 ℂ ≃+ ℤ`, `Subsingleton (K1Unital ℂ)`, `Subsingleton (K1 ℂ)`, `k1ComplexEquiv : K1 ℂ ≃+ Unit`, and `K1.equivK1Unital : K1 A ≃+ K1Unital A` for unital C*-algebras. |
-| `Stability.lean` | 2080 | Top-left corner embedding `cornerHom`, `vMonoidStabilityEquiv`, `K0Unital.stabilityEquiv` (with `K0Unital.stabilityEquiv_naturality`), `K0.stabilityEquiv : K0 (Mat n C) ≃+ K0 C` (reusing `exists_unitary_conj_eq_stdProjℂ`, `Matrix.self_mul_conjTranspose_eq_zero`, and `unitizationMatInclRaw`), `K1Unital.stabilityEquiv` (reusing `permUnitary`, `reindexStarAlgEquiv`, `finProdFinEquiv_symm_apply`, and `Unitary.map_mem`), and `K1.stabilityEquiv : K1 (CStarMatrix (Fin n) (Fin n) C) ≃+ K1 C` (via `unitizationMatIncl`, composed from `unitizationMatInclRaw` and `Unitization.starMap`) for `0 < n`. |
+| `ComplexK.lean` | 674 | Path-connectedness of `U(n, ℂ)` (`unitary_complex_joined_one`, reusing `TruthMines.Core.unitary_row_normSq_sum`), shared `permUnitary` (backed by `Matrix.permMatrixHom`), `stdProjℂ` / `exists_unitary_conj_eq_stdProjℂ` (using `Equiv.extendSubtype`), `vMonoidComplexEquiv : VMonoid ℂ ≃+ ℕ` (derived from `exists_unitary_conj_eq_stdProjℂ`), `k0UnitalComplexEquiv : K0Unital ℂ ≃+ ℤ`, `k0ComplexEquiv : K0 ℂ ≃+ ℤ`, `Subsingleton (K1Unital ℂ)`, `Subsingleton (K1 ℂ)`, `k1ComplexEquiv : K1 ℂ ≃+ Unit`, and `K1.equivK1Unital : K1 A ≃+ K1Unital A` for unital C*-algebras. |
+| `Stability.lean` | 1922 | Top-left corner embedding `cornerHom` (via `Matrix.single`), `vMonoidStabilityEquiv`, `K0Unital.stabilityEquiv` (with `K0Unital.stabilityEquiv_naturality`), `K0.stabilityEquiv : K0 (Mat n C) ≃+ K0 C` (reusing `exists_unitary_conj_eq_stdProjℂ`, `mul_star_mul_self_eq_self`, `Matrix.self_mul_conjTranspose_eq_zero`, and `unitizationMatInclRaw` via `Unitization.starLift`), `K1Unital.stabilityEquiv` (reusing `permUnitary`, `Equiv.extendSubtype`, `reindexStarAlgEquiv`, `finProdFinEquiv_symm_apply`, and `Unitary.map_mem`), and `K1.stabilityEquiv : K1 (CStarMatrix (Fin n) (Fin n) C) ≃+ K1 C` (via `unitizationMatIncl`, composed from `unitizationMatInclRaw` and `Unitization.starMap`, with shared `unitizationMatInclLift`) for `0 < n`. |
 
-Total: 7062 lines of Lean 4.
+Total: 6892 lines of Lean 4.
 
 ## Literature correspondence
 
@@ -80,7 +80,7 @@ This package builds directly on existing Mathlib and repository APIs without red
 
 - **Mathlib** (pinned `v4.35.0`, `56a005855ea17e0b0958f73ec801ae140b0a1679`): `CStarAlgebra`,
   `NonUnitalCStarAlgebra`, `Unitization` (including `Unitization.starMap`,
-  `Unitization.starMap_injective`, and `Unitization.continuous_inr`), `unitary` (including
+  `Unitization.starMap_injective`, `Unitization.starLift`, and `Unitization.continuous_inr`), `unitary` (including
   `Unitary.map`, `Unitary.mapEquiv`, `Unitary.map_mem`, and
   `Unitary.mem_pathComponentOne_iff`), `IsStarProjection` (including `IsStarProjection.map`,
   `IsStarProjection.one_sub`, `IsStarProjection.zero`, `IsStarProjection.one`,
@@ -91,8 +91,10 @@ This package builds directly on existing Mathlib and repository APIs without red
   `CStarMatrix` (including `CStarMatrix.ofMatrixStarAlgEquiv`, `CStarMatrix.ofMatrixL`, and
   `CStarMatrix.ofMatrix`), `Matrix.compAlgEquiv`, `Matrix.reindexAlgEquiv`,
   `Matrix.conjTranspose_reindex`, `Matrix.submatrix_mul_equiv`, `Matrix.submatrix_one_equiv`,
-  `Matrix.fromBlocks_multiply`, `Matrix.permMatrixHom`, `Matrix.self_mul_conjTranspose_eq_zero`
-  (under `open scoped ComplexOrder`), `finProdFinEquiv_symm_apply`, `Joined.mul`,
+  `Matrix.fromBlocks_multiply`, `Matrix.single` (with `Matrix.smul_single`, `Matrix.single_add`,
+  `Matrix.single_mul_single_same`, `Matrix.conjTranspose_single`), `Matrix.permMatrixHom`,
+  `Matrix.self_mul_conjTranspose_eq_zero` (under `open scoped ComplexOrder`), `Equiv.extendSubtype`,
+  `finProdFinEquiv_symm_apply`, `Joined.mul`,
   `ContinuousFunctionalCalculus` (`cfc`), `Algebra.GrothendieckAddGroup`, `Matrix.rank`,
   `Matrix.trace`, and `Matrix.IsHermitian.spectral_theorem`. Note that
   `Matrix.reindexStarAlgEquiv` does not exist in pinned Mathlib `v4.35.0`

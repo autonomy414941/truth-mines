@@ -66,7 +66,7 @@ lemma unitizationProjHom_comp_starMap {B : Type*} [NonUnitalRing B] [StarRing B]
   apply StarAlgHom.ext; intro x
   cases x using Unitization.ind with
   | inl_add_inr c a =>
-    simp [map_add,       Unitization.algebraMap_eq_inl]
+    simp [map_add, Unitization.algebraMap_eq_inl]
 
 lemma unitizationScalarHom_comp_starMap {B : Type*} [NonUnitalRing B] [StarRing B] [Module ℂ B] [IsScalarTower ℂ B B] [SMulCommClass ℂ B B] [StarModule ℂ B]
     (φ : A →⋆ₙₐ[ℂ] B) :
@@ -75,7 +75,7 @@ lemma unitizationScalarHom_comp_starMap {B : Type*} [NonUnitalRing B] [StarRing 
   apply StarAlgHom.ext; intro x
   cases x using Unitization.ind with
   | inl_add_inr c a =>
-    simp [map_add,       Unitization.algebraMap_eq_inl]
+    simp [map_add, Unitization.algebraMap_eq_inl]
 
 lemma unitizationScalarHom_idem :
     (unitizationScalarHom A).comp (unitizationScalarHom A) = unitizationScalarHom A := by
@@ -524,7 +524,7 @@ private lemma lift_mat_of_exact {I A B : Type*}
       have := congrArg (fun x => x.snd) h0
       cases hval : M i j using Unitization.ind with
       | inl_add_inr c a =>
-        simp [hval, map_add,           Unitization.algebraMap_eq_inl] at this
+        simp [hval, map_add, Unitization.algebraMap_eq_inl] at this
         simpa [hval] using this
     obtain ⟨r, hr⟩ := (hψφ (M i j).snd).mp hsnd
     refine ⟨Unitization.inl (M i j).fst + (r : Unitization ℂ I), ?_⟩
@@ -780,7 +780,7 @@ theorem halfExact {I A B : Type*}
       apply StarAlgHom.ext; intro x
       cases x using Unitization.ind with
       | inl_add_inr c a =>
-        simp [map_add,           Unitization.algebraMap_eq_inl, hcomp]
+        simp [map_add, Unitization.algebraMap_eq_inl, hcomp]
     rw [← Unitization.starMap_comp, hmap, K0Unital.map_comp]
     change K0Unital.map (StarAlgHom.ofId ℂ (Unitization ℂ B)) (K0Unital.map (unitizationProjHom I) y.1) = 0
     rw [y.2, map_zero]

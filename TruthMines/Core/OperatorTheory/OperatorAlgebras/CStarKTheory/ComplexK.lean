@@ -406,7 +406,8 @@ lemma permUnitary_apply {k : ℕ} (e : Fin k ≃ Fin k) (i j : Fin k) :
   change (if j = e.symm i then (1 : ℂ) else 0) = _
   simp only [h]
 
-/-- The rank-`r` diagonal projection `diag(1, …, 1, 0, …, 0)` in `Mat N ℂ`. -/
+/-- The diagonal projection `diag(1, …, 1, 0, …, 0)` in `Mat N ℂ`, of rank `min N r`
+(rank `r` when `r ≤ N`). -/
 def stdProjℂ (N r : ℕ) : Mat N ℂ :=
   Matrix.diagonal fun i : Fin N => if i.val < r then (1 : ℂ) else 0
 
@@ -445,18 +446,7 @@ lemma exists_unitary_conj_eq_stdProjℂ {N : ℕ} {q : Mat N ℂ} (hq : IsStarPr
   have hS_eq : S.card = T.card := by rw [hTcard]
   let fST : {i // i ∈ S} ≃ {i // i ∈ T} :=
     Fintype.equivOfCardEq (by rw [Fintype.card_coe, Fintype.card_coe, hS_eq])
-  let fc : {i : Fin N // i ∉ S} ≃ {i : Fin N // i ∉ T} :=
-    Fintype.equivOfCardEq (by
-      have hc : ∀ W : Finset (Fin N), Fintype.card {i : Fin N // i ∉ W} = N - W.card := fun W => by
-        have hbij : {i : Fin N // i ∉ W} ≃ {i : Fin N // i ∈ Wᶜ} :=
-          { toFun := fun ⟨i, hi⟩ => ⟨i, Finset.mem_compl.mpr hi⟩
-            invFun := fun ⟨i, hi⟩ => ⟨i, Finset.mem_compl.mp hi⟩
-            left_inv := fun _ => rfl
-            right_inv := fun _ => rfl }
-        rw [Fintype.card_congr hbij, Fintype.card_coe, Finset.card_compl, Fintype.card_fin]
-      rw [hc S, hc T, hS_eq])
-  let e : Equiv.Perm (Fin N) :=
-    (Equiv.sumCompl (· ∈ S)).symm.trans ((Equiv.sumCongr fST fc).trans (Equiv.sumCompl (· ∈ T)))
+  let e : Equiv.Perm (Fin N) := fST.extendSubtype
   let P : unitary (Mat N ℂ) := permUnitary e
   refine ⟨r, P * star U, hr, ?_⟩
   have hD : Matrix.diagonal (fun j => (hH.eigenvalues j : ℂ)) =
@@ -489,19 +479,17 @@ lemma exists_unitary_conj_eq_stdProjℂ {N : ℕ} {q : Mat N ℂ} (hq : IsStarPr
     · by_cases hij : i = j
       · subst hij
         have hmem_iff : e.symm i ∈ S ↔ i.val < r := by
-          have hi_iff : i ∈ T ↔ e.symm i ∈ S := by
+          have hi_iff : e.symm i ∈ S ↔ i ∈ T := by
             constructor
             · intro hi
-              have h := congrArg e.symm
-                (show e (fST.symm ⟨i, hi⟩).1 = i by simp [e, (fST.symm ⟨i, hi⟩).2])
-              rw [Equiv.symm_apply_apply] at h; rw [← h]; exact (fST.symm ⟨i, hi⟩).2
-            · intro hi
-              have h : e (e.symm i) ∈ T := by
-                simp only [e, Equiv.trans_apply, Equiv.sumCompl_symm_apply_of_pos hi,
-                  Equiv.sumCongr_apply, Sum.map_inl, Equiv.sumCompl_apply_inl]
-                exact (fST ⟨e.symm i, hi⟩).2
+              have h := fST.extendSubtype_mem (e.symm i) hi
               rwa [Equiv.apply_symm_apply] at h
-          simpa [T] using hi_iff.symm
+            · intro hi
+              by_contra hns
+              have h := fST.extendSubtype_not_mem (e.symm i) hns
+              rw [Equiv.apply_symm_apply] at h
+              exact h hi
+          simpa [T] using hi_iff
         simp [P, permUnitary_apply, stdProjℂ, Matrix.conjTranspose_apply, hmem_iff]
       · have hne : e.symm i ≠ e.symm j := fun h => hij (e.symm.injective h)
         simp [P, permUnitary_apply, stdProjℂ, Matrix.conjTranspose_apply, hij, hne]
