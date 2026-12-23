@@ -16,7 +16,9 @@ measures are obtained from measures in finite volume.
 Inequalities for increasing events pass from local events to all measurable events. The reason is
 that every measurable increasing event is approximated from inside by a decreasing intersection of
 local increasing events (`exists_local_isUpperSet_approx`). This gives stochastic domination
-(`measureReal_le_of_local`) and positive association (`measureReal_mul_le_of_local`).
+(`measureReal_le_of_local`) and positive association (`measureReal_mul_le_of_local`). If one law
+dominates another one and all coordinates have the same probabilities, then the laws are equal
+(`measure_eq_of_le_of_forall_mem`).
 
 References: H.-O. Georgii, *Gibbs Measures and Phase Transitions*, 2nd ed., Section 4.1;
 G. Grimmett, *The Random-Cluster Model*, Springer, 2006, Section 4.1.
@@ -183,6 +185,43 @@ theorem measureReal_le_of_local [Countable ι] {μ ν : Measure (Set ι)} [IsPro
   have := le_of_tendsto_of_tendsto' (tendsto_measureReal_iInter μ hl hanti)
     (tendsto_measureReal_iInter ν hl hanti) fun F ↦ h F _ (hl F) (hu F)
   linarith [measureReal_mono (μ := ν) hsub]
+
+/-- Two laws are equal if one dominates the other and all coordinates have the same
+probabilities. -/
+theorem measure_eq_of_le_of_forall_mem {μ ν : Measure (Set ι)} [IsProbabilityMeasure μ]
+    [IsProbabilityMeasure ν] (hle : ∀ (F : Finset ι) (A : Set (Set ι)), DependsOn (coordEvent A) F →
+      IsUpperSet A → μ.real A ≤ ν.real A)
+    (h : ∀ i, μ.real {ω | i ∈ ω} = ν.real {ω | i ∈ ω}) : μ = ν := by
+  classical
+  refine measure_ext_of_subset fun K ↦ ?_
+  induction K using Finset.induction_on with
+  | empty => simp
+  | insert i K _ ih =>
+    let A : Set (Set ι) := {ω | ↑K ⊆ ω}
+    let B : Set (Set ι) := {ω | i ∈ ω}
+    have hA : IsUpperSet A := fun _ _ h h' ↦ h'.trans h
+    have hB : IsUpperSet B := fun _ _ h h' ↦ h h'
+    have hAK : DependsOn (coordEvent A) (insert i K : Finset ι) :=
+      (dependsOn_subset K).mono (by simp)
+    have hBK : DependsOn (coordEvent B) (insert i K : Finset ι) :=
+      (dependsOn_mem i).mono (by simp)
+    have hBm : MeasurableSet B := measurableSet_of_dependsOn hBK
+    have hAB : DependsOn (coordEvent (A ∩ B)) (insert i K : Finset ι) := by
+      simpa using dependsOn_coordEvent_inter hAK hBK
+    have hAB' : DependsOn (coordEvent (A ∪ B)) (insert i K : Finset ι) :=
+      dependsOn_coordEvent_iff.2 fun _ _ H ↦ or_congr (dependsOn_coordEvent_iff.1 hAK H)
+        (dependsOn_coordEvent_iff.1 hBK H)
+    have heq : {ω : Set ι | ↑(insert i K : Finset ι) ⊆ ω} = A ∩ B := by
+      ext ω
+      simp [A, B, Set.insert_subset_iff, and_comm]
+    have h₁ := measureReal_union_add_inter (μ := μ) (s := A) hBm
+    have h₂ := measureReal_union_add_inter (μ := ν) (s := A) hBm
+    have h₃ := hle _ _ hAB (hA.inter hB)
+    have h₄ := hle _ _ hAB' (hA.union hB)
+    have h₅ : μ.real A = ν.real A := ih
+    have h₆ : μ.real B = ν.real B := h i
+    rw [heq]
+    linarith
 
 /-- **Positive association** for local events implies it for all measurable events. -/
 theorem measureReal_mul_le_of_local [Countable ι] {μ : Measure (Set ι)} [IsProbabilityMeasure μ]

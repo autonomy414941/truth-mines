@@ -24,8 +24,9 @@ the wired random-cluster measures `infiniteRandomCluster G p q ∅` and
 The boundary conditions are configurations of `G`. Two infinite clusters of a boundary condition
 count as different clusters.
 
-Reference: G. Grimmett, *The Random-Cluster Model*, Springer, 2006, Theorem 4.19 (a)–(c). Its part
-(d), tail-triviality, is not proved here.
+Reference: G. Grimmett, *The Random-Cluster Model*, Springer, 2006, Theorem 4.19 (a)–(c), Theorem
+4.17 (c) for positive association, and Proposition 4.28 (a) for the comparison inequalities. Part
+(d) of Theorem 4.19, tail-triviality, is not proved here.
 -/
 
 @[expose] public section
@@ -108,6 +109,42 @@ theorem isInfiniteVolumeLimit (hq : 1 ≤ q) (p : I) (hξ : ξ = ∅ ∨ ξ = G.
   have h := exists_isInfiniteVolumeLimit hq p hξ
   rw [infiniteRandomCluster, dite_eq_left h]
   exact h.choose_spec
+
+/-- The free measure on a finite set of edges is dominated by the free measure in infinite
+volume. -/
+theorem randomCluster_free_le_infinite (hq : 1 ≤ q) (p : I) {E F : Finset (Sym2 V)}
+    (hE : ↑E ⊆ G.edgeSet) (hAF : DependsOn (coordEvent A) F) (hA : IsUpperSet A) :
+    (randomCluster G E p q ∅).real A ≤ (infiniteRandomCluster G p q ∅).real A := by
+  classical
+  refine ge_of_tendsto ((isInfiniteVolumeLimit hq p (.inl rfl)).tendsto F A hAF)
+    ((eventually_ge_atTop (E.subtype (· ∈ G.edgeSet))).mono fun D hD ↦ ?_)
+  refine randomCluster_free_le hq (fun e he ↦ ?_) (measurableSet_of_dependsOn hAF) hA
+  exact (mem_edgePairs (hE he)).2 (hD (by simpa using he))
+
+/-- The wired measure on a finite set of edges dominates the wired measure in infinite volume. -/
+theorem infinite_le_randomCluster_wired (hq : 1 ≤ q) (p : I) {E F : Finset (Sym2 V)}
+    (hE : ↑E ⊆ G.edgeSet) (hAF : DependsOn (coordEvent A) F) (hA : IsUpperSet A) :
+    (infiniteRandomCluster G p q G.edgeSet).real A ≤ (randomCluster G E p q G.edgeSet).real A := by
+  classical
+  refine le_of_tendsto ((isInfiniteVolumeLimit hq p (.inr rfl)).tendsto F A hAF)
+    ((eventually_ge_atTop (E.subtype (· ∈ G.edgeSet))).mono fun D hD ↦ ?_)
+  refine randomCluster_le_wired hq (fun e he ↦ ?_) (edgePairs_subset D) subset_rfl
+    (measurableSet_of_dependsOn hAF) hA
+  exact (mem_edgePairs (hE he)).2 (hD (by simpa using he))
+
+/-- Pairs of vertices which are not edges of `G` are almost surely closed. -/
+theorem infiniteRandomCluster_mem_eq_zero (hq : 1 ≤ q) (p : I) (hξ : ξ = ∅ ∨ ξ = G.edgeSet)
+    {e : Sym2 V} (he : e ∉ G.edgeSet) : (infiniteRandomCluster G p q ξ).real {ω | e ∈ ω} = 0 := by
+  have h := isInfiniteVolumeLimit (G := G) hq p hξ
+  have hd := dependsOn_mem e
+  refine tendsto_nhds_unique (h.tendsto _ _ hd) (tendsto_const_nhds.congr fun E ↦ ?_)
+  rw [measureReal_randomCluster (one_pos.trans_le hq) (measurableSet_of_dependsOn hd)]
+  have h₁ : e ∉ edgePairs E := fun h ↦ he (edgePairs_subset E h)
+  have h₂ : e ∉ ξ := by rcases hξ with rfl | rfl <;> simp [he]
+  have : boundaryEvent (edgePairs E) ξ {ω | e ∈ ω} = ∅ := by
+    ext s
+    simp [boundaryEvent, merge, h₁, h₂]
+  simp [this]
 
 /-! ## Positive association and comparison -/
 
