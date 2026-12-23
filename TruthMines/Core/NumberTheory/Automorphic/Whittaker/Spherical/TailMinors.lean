@@ -2,6 +2,7 @@ module
 
 public import Mathlib.LinearAlgebra.Matrix.Block
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.PrincipalSeries
+public import TruthMines.Core.NumberTheory.Automorphic.Minuscule.IntegralMatrix
 
 /-! # Tail Minors -/
 
@@ -95,11 +96,8 @@ private theorem tailSubmatrix_borel_mul_reverse (hr : r ≤ n) (b : Bv) (g : Gv)
 theorem integral_det_minor (k : Kv) (a b : Fin r → Fin n) :
     (k.val.val.submatrix a b).det ∈ O := by
   classical
-  have hk : ∀ i j, k.val.val i j ∈ O := by
-    have h : k.val ∈ integralSubgroup n O := k.property
-    rw [integralSubgroup_eq_matrix_units,Submonoid.mem_units_iff] at h
-    exact h.1
-  let A : Matrix (Fin r) (Fin r) O := fun i j => ⟨k.val.val (a i) (b j),hk _ _⟩
+  let A : Matrix (Fin r) (Fin r) O :=
+    (Minuscule.integerMatrix v k.val.val (Minuscule.hasIntegralEntries_of_integralGroup v k)).submatrix a b
   have hA : ((Place.fin v).subring.subtype).mapMatrix A = k.val.val.submatrix a b := rfl
   rw [← hA,← RingHom.map_det]
   exact A.det.property
@@ -221,7 +219,7 @@ private theorem longest_integral_of_integral_entries (u : Nv)
     (hc : ∀ i j, u.val.val i j ∈ O) : u ∈ inversionUnipotentIntegers v L := by
   classical
   have hdet : u.val.val.det = 1 := congrArg Units.val (longest_unipotent_det_one v u)
-  let A : Matrix (Fin n) (Fin n) O := fun i j => ⟨_,hc i j⟩
+  let A : Matrix (Fin n) (Fin n) O := Minuscule.integerMatrix v u.val.val hc
   have hA : (Place.fin v).subring.subtype.mapMatrix A = u.val.val := rfl
   have ha : A.det = 1 := by
     apply Subtype.ext

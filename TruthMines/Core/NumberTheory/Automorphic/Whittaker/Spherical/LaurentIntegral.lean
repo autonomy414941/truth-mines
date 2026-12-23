@@ -79,7 +79,7 @@ theorem exists_sphericalWhittaker_laurent (ψ : Nv →* ℂˣ) (hψ : IsConducto
     (fun α => (normalizedSphericalVector v α).val) (spherical_family_common_level v)
   let J : Set Nv := ((unipotentLevel v M : OpenSubgroup Nv) : Set Nv)
   let E (u : Nv) := iwasawaOrders v (w₀ * u.val⁻¹)
-  let W (u : Nv) := integrand v (fun _ : Fin n => 1) ψ (normalizedSphericalVector v (fun _ : Fin n => 1)).val u
+  let W (u : Nv) := HaarIntegral.jacquetIntegrand v (fun _ : Fin n => 1) ψ (normalizedSphericalVector v (fun _ : Fin n => 1)).val u
   have hE : IsLocallyConstant E := (iwasawaOrders_isLocallyConstant v).comp_continuous
     (continuous_const.mul (continuous_inv.comp continuous_subtype_val))
   have hJc : IsCompact J := unipotentLevel_isCompact v M
@@ -123,7 +123,7 @@ theorem exists_sphericalWhittaker_laurent (ψ : Nv →* ℂˣ) (hψ : IsConducto
     rw [← heu]
     exact iwasawaOrders_positiveCone v u⁻¹
   · intro α
-    have hW (u : Nv) : integrand v α ψ (normalizedSphericalVector v α).val u =
+    have hW (u : Nv) : HaarIntegral.jacquetIntegrand v α ψ (normalizedSphericalVector v α).val u =
         W u * monomialValue (E u) (fun i => (α i : ℂ)) := by
       change (ψ u : ℂ) * value v α (w₀*u.val⁻¹) (normalizedSphericalVector v α).val = _
       rw [sphericalValue_laurent_factor v α (w₀*u.val⁻¹),← mul_assoc]
@@ -133,7 +133,7 @@ theorem exists_sphericalWhittaker_laurent (ψ : Nv →* ℂˣ) (hψ : IsConducto
     calc
       _ = whittakerFunctional v α ψ hψ.smoothGeneric (normalizedSphericalVector v α).val := by
         simp [sphericalWhittaker]
-      _ = ∫ u in J, integrand v α ψ (normalizedSphericalVector v α).val u ∂μ :=
+      _ = ∫ u in J, HaarIntegral.jacquetIntegrand v α ψ (normalizedSphericalVector v α).val u ∂μ :=
         (hM M le_rfl α).symm
       _ = ∫ u in J, W u * monomialValue (E u) (fun i => (α i : ℂ)) ∂μ := by simp only [hW]
       _ = _ := integral_eq_sum_over_finite_fibers μ J hJo.measurableSet E S

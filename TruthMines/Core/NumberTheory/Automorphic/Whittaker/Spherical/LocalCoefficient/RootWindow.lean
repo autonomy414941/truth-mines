@@ -21,11 +21,6 @@ local notation "Fv" => Place.Completion (Place.fin v)
 local notation "μ" => unitAdditiveHaar v
 local notation "B" => (fun m : ℕ => (rootCutoff v m : Set Fv))
 
-private theorem rootCutoff_zero_sub (m : ℕ) : rootCutoff v 0 ≤ rootCutoff v m := by
-  intro x hx
-  change ‖x‖ ≤ v.step^0 at hx
-  exact hx.trans ((pow_right_strictMono₀ v.one_lt_step).monotone (Nat.zero_le m))
-
 def rootWindow (y t : Fv) : ℂ := (B 0).indicator (fun _ => (1 : ℂ)) (t-y)
 
 theorem character_integral_window (χ : Multiplicative Fv →* ℂˣ)
@@ -46,7 +41,7 @@ theorem character_integral_window (χ : Multiplicative Fv →* ℂˣ)
         change f (y+t) = (B 0).indicator (fun _ => charVal v χ y) t
         have he : y+t-y = t := by abel
         by_cases ht : t ∈ B 0
-        · have hyt : y+t ∈ B m := (rootCutoff v m).add_mem hy (rootCutoff_zero_sub v m ht)
+        · have hyt : y+t ∈ B m := (rootCutoff v m).add_mem hy (rootCutoff_mono v (Nat.zero_le m) ht)
           have ht1 : ‖t‖≤1 := by simpa [rootCutoff_eq_ball v 0,mem_closedBall,dist_zero_right] using ht
           rw [show f (y+t) = (B m).indicator
             (fun x => charVal v χ x * rootWindow v y x) (y+t) from rfl,
@@ -64,15 +59,12 @@ theorem character_integral_window (χ : Multiplicative Fv →* ℂˣ)
     have hW (t : Fv) (ht : t ∈ B m) : rootWindow v y t = 0 := by
       apply Set.indicator_of_notMem
       intro hw
-      have hsub : t-y ∈ rootCutoff v m := rootCutoff_zero_sub v m hw
+      have hsub : t-y ∈ rootCutoff v m := rootCutoff_mono v (Nat.zero_le m) hw
       have hEq : t-(t-y)=y := by abel
       exact hy (hEq ▸ (rootCutoff v m).sub_mem ht hsub)
     calc
-      _ = ∫ t in B m, (0 : ℂ) ∂μ := by
-        apply setIntegral_congr_fun (rootCutoff_measurable v m)
-        intro t ht
-        change charVal v χ t * rootWindow v y t = 0
-        rw [hW t ht,mul_zero]
+      _ = ∫ t in B m, (0 : ℂ) ∂μ := setIntegral_congr_fun (rootCutoff_measurable v m)
+        (fun t ht => by simp only [hW t ht, mul_zero])
       _ = _ := integral_zero _ _
 
 theorem character_window_fubini (χ : Multiplicative Fv →* ℂˣ)
@@ -107,7 +99,7 @@ theorem character_window_fubini (χ : Multiplicative Fv →* ℂˣ)
       by_cases ht : t ∈ B m
       · rw [Set.indicator_of_mem ht,Set.indicator_of_mem ht]
         by_cases hw : t-y a ∈ B 0
-        · have hs := (rootCutoff v m).sub_mem ht (rootCutoff_zero_sub v m hw)
+        · have hs := (rootCutoff v m).sub_mem ht (rootCutoff_mono v (Nat.zero_le m) hw)
           have hya : y a ∈ B m := (show t-(t-y a)=y a by abel) ▸ hs
           simp only [rootWindow,Set.indicator_of_mem hw,mul_one,kt,ite_eq_left hya,norm_mul]
           exact mul_le_mul_of_nonneg_right (hBd t ht) (norm_nonneg _)

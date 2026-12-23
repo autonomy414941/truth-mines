@@ -110,16 +110,8 @@ theorem simpleSeed_cutoff_integral (h : IsSimpleRoot i j) (hr : ‖r‖<1)
     · have hcut : e (t,z) ∈ J ↔ t∈B :=
         longSplit_level_iff_of_integral_base v h' t z hz m
       have hchar : (ψ (e (t,z)) : ℂ) = charVal v χ t := by
-        have hmul : e (t,z) = e (0,z)*upperUnipotentRoot h'.lt t := by
-          apply Subtype.ext
-          change (Spherical.longSplit v h' (t,z)).val =
-            (Spherical.longSplit v h' (0,z)).val * (upperUnipotentRoot h'.lt t).val
-          rw [Spherical.longSplit_val,Spherical.longSplit_val]
-          have h0 : (upperUnipotentRoot h'.lt (0:Fv)).val = 1 := by
-            apply Units.ext
-            change Matrix.transvection (Fin.rev j) (Fin.rev i) (0:Fv) = 1
-            simp
-          rw [h0,mul_one]
+        have hmul : e (t,z) = e (0,z) * upperUnipotentRoot h'.lt t :=
+          Spherical.longSplit_zero_mul_root v h' t z
         have hI : e (0,z) ∈ inversionUnipotentIntegers v L :=
           (Spherical.longSplit_integral_iff v h' 0 z).mpr ⟨(Place.fin v).subring.zero_mem,hz⟩
         rw [hmul,map_mul,hψ.trivial_integral _ hI,one_mul]
@@ -155,9 +147,7 @@ theorem simpleSeed_cutoff_integral (h : IsSimpleRoot i j) (hr : ‖r‖<1)
     _ = ∫ t, Ht t ∂μ := by rw [integral_prod_mul,hHz,mul_one]
     _ = ∫ t in B, charVal v χ t * (∫ x, R x * rootWindow v x⁻¹ t ∂μ) ∂μ := by
       change (∫ t, B.indicator (fun t => charVal v χ t * (∫ x, R x * rootWindow v x⁻¹ t ∂μ)) t ∂μ) = _
-      apply integral_indicator
-      change MeasurableSet {t : Fv | ‖t‖≤v.step^m}
-      exact (isClosed_le continuous_norm continuous_const).measurableSet
+      exact integral_indicator (rootCutoff_measurable v m)
     _ = _ := character_window_fubini v χ hc hO m R Inv.inv
       (simpleRawWeight_measurable v r) measurable_inv (simpleRawWeight_cutoff_integrable v α h hr m)
 

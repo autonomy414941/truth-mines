@@ -12,7 +12,7 @@ import TruthMines.Core.NumberTheory.Automorphic.Intertwining.Smooth.RootLevels
 @[expose] public section
 
 open Set
-open TruthMines.Core.NumberTheory.Automorphic.Intertwining.Smooth (puncturedDisk_infinite)
+open TruthMines.Core.NumberTheory.Automorphic.Intertwining.Smooth (puncturedDisk_infinite RationalOn)
 open scoped BigOperators
 
 set_option autoImplicit false
@@ -33,12 +33,13 @@ def denominator (c : ℂ) (a : Fin n → ℂ) : ℂ :=
 
 theorem rootFactor_lines (c : ℂ) (p : Fin n × Fin n) :
     HasLaurentLines (fun a => rootFactor c a p) := by
-  simpa [rootFactor,div_eq_mul_inv] using
-    lines_sub (lines_const 1) (lines_mul (lines_const c)
-      (lines_mul (lines_coord p.1 1) (lines_coord p.2 (-1))))
+  intro a j
+  simpa [rootFactor, div_eq_mul_inv, sub_eq_add_neg] using
+    (RationalOn.const 1).add ((RationalOn.const (-c)).mul
+      ((lines_coord p.1 1 a j).mul (lines_coord p.2 (-1) a j)))
 
 theorem denominator_lines (c : ℂ) : HasLaurentLines (denominator (n := n) c) :=
-  lines_prod _ _ fun p _ => rootFactor_lines c p
+  fun a j => RationalOn.finset_prod _ _ fun p _ => rootFactor_lines c p a j
 
 private theorem rootFactor_ne_zero (c : ℂ) (hc : ‖c‖ < 1)
     (a : Fin n → ℂ) (ha : ∀ i, ‖a i‖ = 1) (p : Fin n × Fin n) :
@@ -76,20 +77,23 @@ private theorem simple_relation_of_unit_circle (c : ℂ) (F : (Fin n → ℂ) �
     rootFactor c a (i,j) * F (a ∘ Equiv.swap i j) = rootFactor c a (j,i) * F a := by
   let H (b : Fin n → ℂ) :=
     rootFactor c b (i,j) * F (b ∘ Equiv.swap i j) - rootFactor c b (j,i) * F b
-  have hH : HasLaurentLines H := lines_sub (lines_mul (rootFactor_lines c (i,j)) (lines_perm hF _))
-    (lines_mul (rootFactor_lines c (j,i)) hF)
+  have hH : HasLaurentLines H := by
+    intro b k
+    simpa only [H, sub_eq_add_neg, neg_one_mul] using
+      ((rootFactor_lines c (i,j) b k).mul (lines_perm hF (Equiv.swap i j) b k)).add
+        ((RationalOn.const (-1)).mul ((rootFactor_lines c (j,i) b k).mul (hF b k)))
   have ha0 (k : Fin n) : a k ≠ 0 := fun h => by simpa [h] using ha k
-  have h := lines_zero_at hH a i (puncturedDisk_infinite 1 zero_lt_one)
-    (by
+  have h := (hH a i).unique_from (RationalOn.const 0) (puncturedDisk_infinite 1 zero_lt_one)
+    (by intro t ht; exact ht.1) (by
       intro t ht
       change t ≠ 0 ∧ ‖t‖ < 1 at ht
-      refine ⟨ht.1,sub_eq_zero.mpr (hf _ ?_ ?_)⟩
+      refine sub_eq_zero.mpr (hf _ ?_ ?_)
       · intro k
         by_cases hki : k=i
         · subst k; simpa only [Function.update_self] using ht.1
         · rw [Function.update_of_ne hki]; exact ha0 k
       · rw [Function.update_self,Function.update_of_ne hij.symm,norm_div,ha,div_one]
-        exact ht.2) (ha0 i)
+        exact ht.2) (a i) (ha0 i)
   exact sub_eq_zero.mp (by simpa only [Function.update_eq_self] using h)
 
 theorem quotient_invariant_of_simple (c : ℂ) (hc : ‖c‖ < 1) (F : (Fin n → ℂ) → ℂ)

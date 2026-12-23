@@ -69,12 +69,8 @@ theorem simpleRawWeight_cutoff_integrable {n : ℕ} {i j : Fin n} (α : Fin n �
       (isCompact_closedBall _ _)
   have hint := simpleIntertwiningKernel_integrable_one v α h hr
   apply (hDint.add hint.norm).mono'
-  · have hset : MeasurableSet {x : Fv | x⁻¹ ∈ rootCutoff v m} := by
-      change MeasurableSet ((fun x : Fv => x⁻¹) ⁻¹' (rootCutoff v m : Set Fv))
-      have he : (rootCutoff v m : Set Fv) = closedBall 0 (v.step^m) := by
-        ext x; simp only [mem_closedBall,dist_zero_right]; rfl
-      rw [he]
-      exact measurable_inv measurableSet_closedBall
+  · have hset : MeasurableSet {x : Fv | x⁻¹ ∈ rootCutoff v m} :=
+      measurable_inv (rootCutoff_measurable v m)
     exact ((simpleRawWeight_measurable v r).ite hset measurable_const).aestronglyMeasurable
   · apply Filter.Eventually.of_forall
     intro x

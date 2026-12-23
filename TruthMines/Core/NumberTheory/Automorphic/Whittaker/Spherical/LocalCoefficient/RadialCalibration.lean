@@ -58,10 +58,7 @@ theorem integral_invCutoff_eq_radial (r₀ : ℂ) (χ : Multiplicative Fv →* �
   simp_rw [← radialCutoffTest_inv_apply v r₀ χ m]
   rw [additiveHaar_inv_module_inv v (radialCutoffTest v r₀ χ m)]
   simp_rw [radialCutoffTest_apply v r₀ χ m]
-  have hm : MeasurableSet (B m) := by
-    change MeasurableSet {y : Fv | ‖y‖≤v.step^m}
-    exact (isClosed_le continuous_norm continuous_const).measurableSet
-  rw [integral_indicator hm]
+  rw [integral_indicator (rootCutoff_measurable v m)]
 
 theorem integrable_radial_cutoff (h : IsSimpleRoot i j) (hr : ‖r‖<1)
     (χ : Multiplicative Fv →* ℂˣ) (hc : Continuous (charVal v χ)) (m : ℕ) :
@@ -119,10 +116,7 @@ theorem integral_radial_cutoff (h : IsSimpleRoot i j) (hr : ‖r‖<1)
     exact integral_radialWeight_integers v α h hr χ hO
   | succ m ih =>
     have hM : MeasurableSet (B m) := rootCutoff_measurable v m
-    have hSub : B m ⊆ B (m+1) := by
-      change (rootCutoff v m : Set Fv) ⊆ (rootCutoff v (m+1) : Set Fv)
-      rw [rootCutoff_eq_ball v m,rootCutoff_eq_ball v (m+1)]
-      exact closedBall_subset_closedBall ((pow_right_strictMono₀ v.one_lt_step).monotone (Nat.le_succ m))
+    have hSub : B m ⊆ B (m+1) := rootCutoff_mono v (Nat.le_succ m)
     have hs := setIntegral_sdiff hM (integrable_radial_cutoff v α h hr χ hc (m+1)) hSub
     rw [rootCutoff_sdiff_eq_cell v m,integral_radialWeight_shell v r χ hc hO ha hχ,ih] at hs
     rw [ite_eq_right (Nat.succ_ne_zero m)]

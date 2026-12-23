@@ -99,6 +99,20 @@ theorem longSplit_val {i j : Fin n} (h : IsSimpleRoot i j)
   rw [inversionChange_val]
   rfl
 
+/-- Split off the final root from the common zero-coordinate representative. -/
+theorem longSplit_zero_mul_root {i j : Fin n} (h : IsSimpleRoot i j)
+    (t : Fv) (z : inversionUnipotent Fv (removeSimple i j)) :
+    longSplit v h (t,z) = longSplit v h (0,z) * upperUnipotentRoot h.lt t := by
+  apply Subtype.ext
+  change (longSplit v h (t,z)).val =
+    (longSplit v h (0,z)).val * (upperUnipotentRoot h.lt t).val
+  rw [longSplit_val, longSplit_val]
+  have hz : (upperUnipotentRoot h.lt (0 : Fv)).val = 1 := by
+    apply Units.ext
+    change Matrix.transvection i j (0 : Fv) = 1
+    simp
+  rw [hz, mul_one]
+
 theorem longSplit_inv {i j : Fin n} (h : IsSimpleRoot i j)
     (t : Fv) (z : inversionUnipotent Fv (removeSimple i j)) :
     (longSplit v h (t,z)).val⁻¹ =

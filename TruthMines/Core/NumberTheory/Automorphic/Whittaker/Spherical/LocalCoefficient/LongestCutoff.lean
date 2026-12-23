@@ -75,15 +75,7 @@ theorem longSplit_level_iff_of_integral_base {i j : Fin n} (h : IsSimpleRoot i j
     change contraction v 0 u₀ ∈ Nint
     simpa only [contraction_zero] using hU₀
   have hU : u₀ ∈ unipotentLevel v m := unipotentLevel_monotone v (Nat.zero_le m) hZ
-  have hsplit : longSplit v h (t,z) = u₀*e := by
-    apply Subtype.ext
-    change (longSplit v h (t,z)).val = (longSplit v h (0,z)).val * e.val
-    rw [longSplit_val,longSplit_val]
-    have hy : (upperUnipotentRoot h.lt (0 : Fv)).val = 1 := by
-      apply Units.ext
-      change Matrix.transvection i j (0 : Fv) = 1
-      simp
-    rw [hy,mul_one]
+  have hsplit : longSplit v h (t,z) = u₀ * e := longSplit_zero_mul_root v h t z
   rw [hsplit,← upperUnipotentRoot_mem_level_iff v h t m]
   let J := (unipotentLevel (n := n) v m).toSubgroup
   change u₀*e ∈ J ↔ e∈J

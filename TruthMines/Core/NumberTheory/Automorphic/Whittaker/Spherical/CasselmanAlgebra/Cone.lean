@@ -9,7 +9,7 @@ public import Mathlib.Order.Interval.Finset.Fin
 @[expose] public section
 
 open Polynomial
-open TruthMines.Core.NumberTheory.Automorphic.Intertwining.Smooth (descentExponents)
+open TruthMines.Core.NumberTheory.Automorphic.Intertwining.Smooth (descentExponents RationalOn)
 open scoped BigOperators Polynomial
 
 set_option autoImplicit false
@@ -106,8 +106,9 @@ def laurentValue (S : Finset (Exponent n)) (c : Exponent n → ℂ) (a : Fin n �
 
 theorem laurentValue_lines (S : Finset (Exponent n)) (c : Exponent n → ℂ) :
     HasLaurentLines (laurentValue S c) :=
-  lines_sum _ _ fun e _ => lines_mul (lines_const (c e))
-    (lines_prod _ _ fun i _ => lines_coord i (e i))
+  fun a j => RationalOn.finset_sum _ _ fun e _ =>
+    (RationalOn.const (c e)).mul
+      (RationalOn.finset_prod _ _ fun i _ => lines_coord i (e i) a j)
 
 theorem laurentValue_scale (S : Finset (Exponent n)) (c : Exponent n → ℂ)
     (hS : ∀ e ∈ S, PositiveCone e) (a : Fin n → ℂ) {z : ℂ} (hz : z ≠ 0) :

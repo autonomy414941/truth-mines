@@ -40,7 +40,7 @@ theorem rootCutoff_compact (m : ℕ) : IsCompact (rootCutoff v m : Set Fv) := by
   rw [rootCutoff_eq_ball]
   exact isCompact_closedBall _ _
 
-private theorem rootCutoff_mono : Monotone (rootCutoff v) := by
+theorem rootCutoff_mono : Monotone (rootCutoff v) := by
   intro i j hij x hx
   change ‖x‖ ≤ v.step^i at hx
   exact hx.trans ((pow_right_strictMono₀ v.one_lt_step).monotone hij)
@@ -70,9 +70,7 @@ def charVal (χ : Multiplicative Fv →* ℂˣ) (x : Fv) : ℂ := (χ (Multiplic
 private theorem integral_rootCutoff_zero (χ : Multiplicative (Place.Completion (Place.fin v)) →* ℂˣ)
     (hO : ∀ x : Fv, ‖x‖ ≤ 1 → χ (Multiplicative.ofAdd x) = 1) :
     (∫ x in (rootCutoff v 0 : Set Fv), charVal v χ x ∂μ) = 1 := by
-  have hmeas : MeasurableSet ((rootCutoff v 0 : AddSubgroup Fv) : Set Fv) := by
-    rw [rootCutoff_eq_ball]
-    exact measurableSet_closedBall
+  have hmeas := rootCutoff_measurable v 0
   calc
     _ = (∫ _x : Fv in (rootCutoff v 0 : Set Fv), (1 : ℂ) ∂unitAdditiveHaar v) := by
       apply setIntegral_congr_fun hmeas

@@ -25,45 +25,24 @@ local notation "U" => inversionUnipotent Fv L
 local notation "w₀" => Gn.perm Fv L
 local notation "μ" => inversionUnipotentHaar v L
 
-def integrand (ψ : U →* ℂˣ) (f : Vπ) (u : U) : ℂ :=
-  (ψ u : ℂ) * value v α (w₀ * u.val⁻¹) f
-
-theorem integrand_eq_openCell (ψ : U →* ℂˣ) (f : openCellSpace v α) :
-    integrand v α ψ f.val = jacquetIntegrand v α ψ f := rfl
-
 theorem integrand_integrableOn (ψ : U →* ℂˣ) (hψ : IsOpen (ψ.ker : Set U))
     (f : Vπ) (m : ℕ) :
-    IntegrableOn (integrand v α ψ f) ((unipotentLevel v m : OpenSubgroup U) : Set U) μ := by
-  have h₁ := Units.continuous_val.comp (continuous_character_of_open_ker v ψ hψ)
-  have h₂ : Continuous (fun u : U => w₀*u.val⁻¹) :=
-    continuous_const.mul (continuous_inv.comp continuous_subtype_val)
-  exact (h₁.mul (f.property.continuous.comp h₂)).continuousOn.integrableOn_compact
+    IntegrableOn (jacquetIntegrand v α ψ f) ((unipotentLevel v m : OpenSubgroup U) : Set U) μ := by
+  exact (jacquetIntegrand_continuous v α ψ hψ f).continuousOn.integrableOn_compact
     (unipotentLevel_isCompact v m)
 
 def partialIntegral (ψ : U →* ℂˣ) (hψ : IsOpen (ψ.ker : Set U)) (m : ℕ) : Vπ →ₗ[ℂ] ℂ where
-  toFun f := ∫ u in ((unipotentLevel v m : OpenSubgroup U) : Set U), integrand v α ψ f u ∂μ
+  toFun f := ∫ u in ((unipotentLevel v m : OpenSubgroup U) : Set U), jacquetIntegrand v α ψ f u ∂μ
   map_add' f g := by
-    change (∫ u in ((unipotentLevel v m : OpenSubgroup U) : Set U), integrand v α ψ (f+g) u ∂μ) = _
-    have he : integrand v α ψ (f+g) = integrand v α ψ f + integrand v α ψ g := by
-      ext u
-      simp only [integrand,map_add,Pi.add_apply,mul_add]
-    rw [he]
+    change (∫ u in ((unipotentLevel v m : OpenSubgroup U) : Set U),
+      jacquetIntegrand v α ψ (f + g) u ∂μ) = _
+    rw [jacquetIntegrand_add]
     exact integral_add (integrand_integrableOn v α ψ hψ f m) (integrand_integrableOn v α ψ hψ g m)
   map_smul' c f := by
-    have he : integrand v α ψ (c • f) = c • integrand v α ψ f := by
-      ext u
-      simp only [integrand,map_smul,Pi.smul_apply,smul_eq_mul]
-      ring
-    change (∫ u in ((unipotentLevel v m : OpenSubgroup U) : Set U), integrand v α ψ (c • f) u ∂μ) = _
-    rw [he]
+    change (∫ u in ((unipotentLevel v m : OpenSubgroup U) : Set U),
+      jacquetIntegrand v α ψ (c • f) u ∂μ) = _
+    rw [jacquetIntegrand_smul]
     exact integral_smul c _
-
-private theorem integrand_translate (ψ : U →* ℂˣ) (a u : U) (f : Vπ) :
-    integrand v α ψ (twistedSeries v α ψ a f) u = integrand v α ψ f (a⁻¹*u) := by
-  unfold integrand
-  rw [twistedSeries_value,map_mul,map_inv,Units.val_mul,Subgroup.coe_mul,Subgroup.coe_inv,
-    _root_.mul_inv_rev,inv_inv,mul_assoc]
-  ring
 
 theorem partialIntegral_invariant (ψ : U →* ℂˣ) (hψ : IsOpen (ψ.ker : Set U)) (m : ℕ)
     (a : U) (ha : a ∈ unipotentLevel v m) (f : Vπ) :
@@ -78,18 +57,18 @@ theorem partialIntegral_invariant (ψ : U →* ℂˣ) (hψ : IsOpen (ψ.ker : Se
       simpa [mul_assoc] using J.mul_mem ha hu
     · intro hu
       exact J.mul_mem (J.inv_mem ha) hu
-  change (∫ u in S, integrand v α ψ (twistedSeries v α ψ a f) u ∂μ) =
-    ∫ u in S, integrand v α ψ f u ∂μ
+  change (∫ u in S, jacquetIntegrand v α ψ (twistedSeries v α ψ a f) u ∂μ) =
+    ∫ u in S, jacquetIntegrand v α ψ f u ∂μ
   rw [← integral_indicator hmeas,← integral_indicator hmeas]
   calc
-    _ = ∫ u, S.indicator (integrand v α ψ f) (a⁻¹*u) ∂μ := by
+    _ = ∫ u, S.indicator (jacquetIntegrand v α ψ f) (a⁻¹*u) ∂μ := by
       apply integral_congr_ae
       apply Filter.Eventually.of_forall
       intro u
-      change S.indicator (integrand v α ψ (twistedSeries v α ψ a f)) u =
-        S.indicator (integrand v α ψ f) (a⁻¹*u)
+      change S.indicator (jacquetIntegrand v α ψ (twistedSeries v α ψ a f)) u =
+        S.indicator (jacquetIntegrand v α ψ f) (a⁻¹*u)
       by_cases hu : u ∈ S
-      · rw [Set.indicator_of_mem hu,Set.indicator_of_mem ((hm u).mpr hu),integrand_translate]
+      · rw [Set.indicator_of_mem hu,Set.indicator_of_mem ((hm u).mpr hu),jacquetIntegrand_translate]
       · simp [hu,not_congr (hm u)]
     _ = _ := integral_mul_left_eq_self _ _
 
@@ -126,16 +105,13 @@ private theorem partialIntegral_eventually_openCell (ψ : U →* ℂˣ)
     ∀ᶠ m in atTop, partialIntegral v α ψ hψ m z.val = jacquetIntegral v α ψ hψ z := by
   obtain ⟨m₀,hm₀⟩ := exists_unipotentLevel_of_compact v (openCell_support_eq_compact_preimage v α z)
   filter_upwards [eventually_ge_atTop m₀] with m hm
-  change (∫ u in ((unipotentLevel v m : OpenSubgroup U) : Set U), integrand v α ψ z.val u ∂μ) =
+  change (∫ u in ((unipotentLevel v m : OpenSubgroup U) : Set U), jacquetIntegrand v α ψ z.val u ∂μ) =
      ∫ u, jacquetIntegrand v α ψ z u ∂μ
-  rw [integrand_eq_openCell]
-  apply setIntegral_eq_integral_of_forall_compl_eq_zero
+  apply setIntegral_jacquetIntegrand_eq (S := flagSupport v α z.val)
+    v α ψ z.val (Subset.refl _)
   intro u hu
-  have hv : value v α (w₀*u.val⁻¹) z.val = 0 := by
-    by_contra hne
-    exact hu (unipotentLevel_monotone v hm (hm₀ hne))
-  change (ψ u : ℂ)*value v α (w₀*u.val⁻¹) z.val = 0
-  rw [hv,mul_zero]
+  exact unipotentLevel_monotone v hm
+    (hm₀ ((leftFlag_mem_flagSupport v α z.val (w₀ * u.val⁻¹)).mp hu))
 
 attribute [local irreducible] partialIntegral in
 private theorem partialIntegral_eventually_of_openCellRep (ψ : U →* ℂˣ)

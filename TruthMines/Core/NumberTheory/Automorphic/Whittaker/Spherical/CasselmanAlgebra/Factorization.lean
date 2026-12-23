@@ -10,7 +10,7 @@ public import Mathlib.Algebra.Polynomial.BigOperators
 @[expose] public section
 
 open Polynomial Set
-open TruthMines.Core.NumberTheory.Automorphic.Intertwining.Smooth (descentExponents)
+open TruthMines.Core.NumberTheory.Automorphic.Intertwining.Smooth (descentExponents RationalOn)
 open scoped BigOperators Polynomial
 
 set_option autoImplicit false
@@ -83,12 +83,8 @@ theorem eval_minus (c : ℂ) (a : Fin n → ℂ) {t : ℂ} (ht : t ≠ 0) :
     ratio_ray a t⁻¹ (inv_ne_zero ht) p hp,inv_pow]
   rw [sub_mul,one_mul,mul_assoc,mul_assoc,inv_mul_cancel₀ (pow_ne_zero _ ht),mul_one]
 
-private theorem factor_minus_degree (c : ℂ) (a : Fin n → ℂ) (p : Fin n × Fin n)
-    (hp : p ∈ positiveRootPairs n) : (minusFactor c a p).natDegree = width p := by
-  unfold minusFactor
-  rw [natDegree_sub_eq_left_of_natDegree_lt,natDegree_pow,natDegree_X,mul_one]
-  rw [natDegree_C,natDegree_pow,natDegree_X,mul_one]
-  exact width_pos hp
+private theorem factor_minus_degree (c : ℂ) (a : Fin n → ℂ) (p : Fin n × Fin n) : (minusFactor c a p).natDegree = width p := by
+  rw [minusFactor, natDegree_X_pow_sub_C]
 
 private theorem plusFactor_ne_zero (c : ℂ) (a : Fin n → ℂ) {p : Fin n × Fin n}
     (hp : p ∈ positiveRootPairs n) : plusFactor c a p ≠ 0 := by
@@ -116,10 +112,10 @@ theorem plus_degree (c : ℂ) (hc : c ≠ 0) (a : Fin n → ℂ) (ha : ∀ i, a 
 theorem minus_degree (c : ℂ) (a : Fin n → ℂ) : (minusPoly c a).natDegree = totalWidth n := by
   unfold minusPoly totalWidth
   rw [natDegree_prod (positiveRootPairs n) (minusFactor c a) (fun p hp h => by
-    have hh := factor_minus_degree c a p hp
+    have hh := factor_minus_degree c a p
     rw [h,natDegree_zero] at hh
     exact (width_pos hp).ne' hh.symm)]
-  exact Finset.sum_congr rfl fun p hp => factor_minus_degree c a p hp
+  exact Finset.sum_congr rfl fun p hp => factor_minus_degree c a p
 
 theorem plus_separated (c : ℂ) (hc : ‖c‖ < 1) (a : Fin n → ℂ)
     (ha : ∀ i, ‖a i‖ = 1) (t : ℂ) (ht : ‖t‖ ≤ 1) : (plusPoly c a).eval t ≠ 0 := by
@@ -195,7 +191,10 @@ theorem laurentValue_eq_denominator (c : ℂ) (hc₀ : c ≠ 0) (hc : ‖c‖ < 
     have hr : rayPoint a 1 = a := by funext i; simp [rayPoint]
     change (rayPolynomial S b a).eval 1 = (plusPoly c a).eval 1 at he
     simpa only [eval_rayPolynomial S b hS a one_ne_zero,eval_plus c a one_ne_zero,hr] using he
-  exact sub_eq_zero.mp (eq_zero_of_unit_circle (lines_sub hF (denominator_lines c))
-    (fun a ha => sub_eq_zero.mpr (hu a ha)) a ha)
+  have hL : HasLaurentLines (fun x => laurentValue S b x - denominator c x) := by
+    intro a' i
+    simpa only [sub_eq_add_neg, neg_one_mul] using
+      (hF a' i).add ((RationalOn.const (-1)).mul (denominator_lines c a' i))
+  exact sub_eq_zero.mp (eq_zero_of_unit_circle hL (fun a ha => sub_eq_zero.mpr (hu a ha)) a ha)
 
 end CasselmanAlgebra
