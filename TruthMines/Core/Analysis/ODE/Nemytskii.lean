@@ -144,45 +144,41 @@ theorem continuousAt_nemytskii {I : Type*} [TopologicalSpace I] [CompactSpace I]
     have heq : nemytskii f η = nemytskii f γ₀ := by ext s; exact (IsEmpty.false s).elim
     simpa [heq] using hε
 
-/-- Pointwise evaluation of a continuous family of linear maps on a continuous path. -/
-def nemytskiiApplyInner {I : Type*} [TopologicalSpace I] [CompactSpace I]
-    {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    [NormedAddCommGroup F] [NormedSpace ℝ F]
-    (A : C(I, E →L[ℝ] F)) : C(I, E) →L[ℝ] C(I, F) :=
-  LinearMap.mkContinuous
-    { toFun := fun h =>
-        ⟨fun s => A s (h s),
-          isBoundedBilinearMap_apply.continuous.comp (A.continuous.prodMk h.continuous)⟩
-      map_add' := fun h₁ h₂ => by ext s; exact (A s).map_add (h₁ s) (h₂ s)
-      map_smul' := fun c h => by ext s; exact (A s).map_smul c (h s) }
-    ‖A‖
-    (fun h =>
-      (ContinuousMap.norm_le _ (mul_nonneg (norm_nonneg A) (norm_nonneg h))).mpr fun s =>
-        calc
-          ‖A s (h s)‖ ≤ ‖A s‖ * ‖h s‖ := ContinuousLinearMap.le_opNorm (A s) (h s)
-          _ ≤ ‖A‖ * ‖h‖ := mul_le_mul (ContinuousMap.norm_coe_le_norm A s)
-              (ContinuousMap.norm_coe_le_norm h s) (norm_nonneg (h s)) (norm_nonneg A))
+/-- Pointwise evaluation of a continuous family of linear maps on continuous paths. -/
+def pathAction {D Y Z : Type*} [TopologicalSpace D]
+    [NormedAddCommGroup Y] [NormedSpace ℝ Y]
+    [NormedAddCommGroup Z] [NormedSpace ℝ Z]
+    (K : D → Y →L[ℝ] Z) (cK : Continuous K) : C(D, Y) →ₗ[ℝ] C(D, Z) where
+  toFun g := ⟨fun r => K r (g r), cK.clm_apply g.continuous⟩
+  map_add' a b := by ext r; exact (K r).map_add _ _
+  map_smul' k a := by ext r; exact (K r).map_smul _ _
+
+/-- Continuous linear extension of `pathAction` over a compact parameter space `I`. -/
+def pathActionCLM {I Y Z : Type*} [TopologicalSpace I] [CompactSpace I]
+    [NormedAddCommGroup Y] [NormedSpace ℝ Y]
+    [NormedAddCommGroup Z] [NormedSpace ℝ Z]
+    (A : C(I, Y →L[ℝ] Z)) : C(I, Y) →L[ℝ] C(I, Z) :=
+  (pathAction A A.continuous).mkContinuous ‖A‖ fun h =>
+    (ContinuousMap.norm_le _ (mul_nonneg (norm_nonneg A) (norm_nonneg h))).mpr fun s =>
+      ((A s).le_opNorm (h s)).trans
+        (mul_le_mul (ContinuousMap.norm_coe_le_norm A s)
+          (ContinuousMap.norm_coe_le_norm h s) (norm_nonneg (h s)) (norm_nonneg A))
 
 /-- Pointwise application `(A, h) ↦ (s ↦ A s (h s))` as a bilinear continuous linear map. -/
 def nemytskiiApplyCLM (I : Type*) [TopologicalSpace I] [CompactSpace I]
     (E F : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F] :
     C(I, E →L[ℝ] F) →L[ℝ] (C(I, E) →L[ℝ] C(I, F)) :=
-  { toFun := fun A => nemytskiiApplyInner A
+  { toFun := pathActionCLM
     map_add' := fun _ _ => by ext h s; rfl
     map_smul' := fun _ _ => by ext h s; rfl
     cont := by
-      have hL : LipschitzWith 1 (fun A : C(I, E →L[ℝ] F) => nemytskiiApplyInner A) := by
+      have hL : LipschitzWith 1 (fun A : C(I, E →L[ℝ] F) => pathActionCLM A) := by
         rw [lipschitzWith_iff_dist_le_mul]
         intro A B
-        rw [NNReal.coe_one, one_mul, dist_eq_norm, show dist A B = ‖A - B‖ from dist_eq_norm A B]
-        refine ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg (A - B)) fun h => ?_
-        exact (ContinuousMap.norm_le _ (mul_nonneg (norm_nonneg (A - B)) (norm_nonneg h))).mpr fun s => by
-          change ‖(A - B) s (h s)‖ ≤ ‖A - B‖ * ‖h‖
-          calc
-            ‖(A - B) s (h s)‖ ≤ ‖(A - B) s‖ * ‖h s‖ := ContinuousLinearMap.le_opNorm _ _
-            _ ≤ ‖A - B‖ * ‖h‖ := mul_le_mul (ContinuousMap.norm_coe_le_norm (A - B) s)
-                (ContinuousMap.norm_coe_le_norm h s) (norm_nonneg (h s)) (norm_nonneg (A - B))
+        rw [NNReal.coe_one, one_mul, dist_eq_norm, show dist A B = ‖A - B‖ from dist_eq_norm A B,
+          show pathActionCLM A - pathActionCLM B = pathActionCLM (A - B) by ext h s; rfl]
+        exact LinearMap.mkContinuous_norm_le _ (norm_nonneg (A - B)) _
       exact hL.continuous }
 
 @[simp]
@@ -304,15 +300,7 @@ private theorem contDiffAt_nemytskii_nat_any.{uI, uE, uF}
       map_smul' := fun _ _ => rfl
       cont := continuous_uliftDown }
   let downPath : C(I, ULift.{uE, uF} F) →L[ℝ] C(I, F) :=
-    LinearMap.mkContinuous
-      { toFun := fun g => ⟨fun s => down (g s), down.continuous.comp g.continuous⟩
-        map_add' := fun _ _ => by ext s; rfl
-        map_smul' := fun _ _ => by ext s; rfl }
-      1
-      (fun g => by
-        rw [one_mul]
-        exact (ContinuousMap.norm_le _ (norm_nonneg g)).mpr fun s =>
-          ContinuousMap.norm_coe_le_norm g s)
+    down.compLeftContinuous ℝ I
   have hf_up : ContDiffOn ℝ k (up ∘ f) U := up.contDiff.comp_contDiffOn hf
   have hbase : ContDiffAt ℝ k (nemytskii (up ∘ f)) γ₀ :=
     contDiffAt_nemytskii_nat.{uI, uE, uF} k hU hf_up hγ₀
@@ -398,6 +386,16 @@ def volterraCLM (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E] [Complete
 theorem volterraCLM_apply {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
     (g : C(UnitTime, E)) (s : UnitTime) :
     volterraCLM E g s = ∫ τ in (0 : ℝ)..s.1, g (clampUnit τ) := rfl
+
+/-- The Volterra operator on `C([-1, 1], E)` is nonexpansive (`‖volterraCLM E g‖ ≤ ‖g‖`). -/
+theorem norm_volterraCLM_apply_le {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [CompleteSpace E] (g : C(UnitTime, E)) :
+    ‖volterraCLM E g‖ ≤ ‖g‖ := by
+  calc
+    ‖volterraCLM E g‖ ≤ ‖volterraCLM E‖ * ‖g‖ := ContinuousLinearMap.le_opNorm _ _
+    _ ≤ 1 * ‖g‖ := mul_le_mul_of_nonneg_right
+      (by rw [volterraCLM]; exact LinearMap.mkContinuous_norm_le _ zero_le_one _) (norm_nonneg g)
+    _ = ‖g‖ := one_mul _
 
 /-- The continuous linear embedding `(t₀, T, p, γ) ↦ (τ ↦ (t₀ + T * τ, γ τ, p))`
 into `C([-1, 1], ℝ × E × P)`. -/

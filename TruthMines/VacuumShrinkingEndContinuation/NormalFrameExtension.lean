@@ -244,18 +244,7 @@ theorem exists_global_smooth_ode_flow {N : ℕ}
       dsimp [δ_step]; field_simp [hpos1.ne', hpos8.ne']; ring
     rw [hrw, div_le_div_iff₀ hpos8 (by norm_num : (0 : ℝ) < 2)]
     linarith
-  have hnorm_volt : ∀ u : 𝒞, ‖TruthMines.Core.Analysis.ODE.volterraCLM E u‖ ≤ ‖u‖ := by
-    intro u
-    refine (ContinuousMap.norm_le _ (norm_nonneg u)).mpr fun s => ?_
-    rw [TruthMines.Core.Analysis.ODE.volterraCLM_apply]
-    have hle := intervalIntegral.norm_integral_le_of_norm_le_const (a := (0 : ℝ)) (b := s.1)
-      (f := fun τ => u (TruthMines.Core.Analysis.ODE.clampUnit τ)) (C := ‖u‖)
-      (fun τ _ => ContinuousMap.norm_coe_le_norm u _)
-    have hs : |s.1 - 0| ≤ 1 := by rw [sub_zero, abs_le]; exact s.2
-    calc ‖∫ τ in (0 : ℝ)..s.1, u (TruthMines.Core.Analysis.ODE.clampUnit τ)‖
-        ≤ ‖u‖ * |s.1 - 0| := hle
-      _ ≤ ‖u‖ * 1 := mul_le_mul_of_nonneg_left hs (norm_nonneg u)
-      _ = ‖u‖ := mul_one _
+
   let T_op : ℝ → E → 𝒞 → 𝒞 := fun s x γ =>
     ContinuousLinearMap.const ℝ TruthMines.Core.Analysis.ODE.UnitTime x +
       s • TruthMines.Core.Analysis.ODE.volterraCLM E (TruthMines.Core.Analysis.ODE.nemytskii V γ)
@@ -284,7 +273,7 @@ theorem exists_global_smooth_ode_flow {N : ℕ}
       rw [map_sub]
       module
     rw [hdiff, norm_smul, Real.norm_eq_abs]
-    have h1 := hnorm_volt (TruthMines.Core.Analysis.ODE.nemytskii V γ₁ -
+    have h1 := TruthMines.Core.Analysis.ODE.norm_volterraCLM_apply_le (TruthMines.Core.Analysis.ODE.nemytskii V γ₁ -
       TruthMines.Core.Analysis.ODE.nemytskii V γ₂)
     have h2 := le_trans h1 (hpost_lip γ₁ γ₂)
     have h3 := mul_le_mul hs h2 (norm_nonneg _) (by linarith)

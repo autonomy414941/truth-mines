@@ -261,7 +261,8 @@ theorem LocalFlow.eqOn_of_hasDerivAt {v : ℝ × E × P → E} {U : Set (ℝ × 
     (hinit.trans (Φ.flow_init (hsub ht₁) hx hp).symm)
 
 omit [CompleteSpace E] [CompleteSpace P] in
-/-- Cocycle (evolution) law `Φ(t₂, t₁, Φ(t₁, t₀', x, p), p) = Φ(t₂, t₀', x, p)`. -/
+/-- Cocycle (evolution) law `Φ(t₂, t₁, Φ(t₁, t₀', x, p), p) = Φ(t₂, t₀', x, p)`, assuming
+the intermediate state `Φ(t₁, t₀', x, p)` remains in `ball x₀ Φ.xRadius` (`hmid`). -/
 theorem LocalFlow.cocycle {v : ℝ × E × P → E} {U : Set (ℝ × E × P)}
     {t₀ : ℝ} {x₀ : E} {p₀ : P} (Φ : LocalFlow v U t₀ x₀ p₀)
     (hU : IsOpen U) (hv : ContDiffOn ℝ 1 v U)
@@ -277,7 +278,8 @@ theorem LocalFlow.cocycle {v : ℝ × E × P → E} {U : Set (ℝ × E × P)}
     rfl ht₂).symm
 
 /-- Existence of a parameter-dependent local flow with uniform Gronwall Lipschitz dependence
-in `(x, p)`, built directly from Mathlib's `IsPicardLindelof` and `Gronwall`. -/
+in `(x, p)` and invariance of `ball x₀ Φ.xRadius` for trajectories starting in
+`ball x₀ (Φ.xRadius / 2)`, built directly from Mathlib's `IsPicardLindelof` and `Gronwall`. -/
 theorem exists_localFlow {v : ℝ × E × P → E} {U : Set (ℝ × E × P)}
     {t₀ : ℝ} {x₀ : E} {p₀ : P}
     (hU : IsOpen U) (hv : ContDiffOn ℝ 1 v U) (hmem : (t₀, x₀, p₀) ∈ U) :
@@ -500,7 +502,8 @@ structure AutonomousLocalFlow (V : E × P → E) (U : Set (E × P))
     HasDerivAt (fun s => flow s x p) (V (flow t x p, p)) t
 
 omit [CompleteSpace E] [CompleteSpace P] in
-/-- Semigroup / local group law `Φ(t + s, x, p) = Φ(t, Φ(s, x, p), p)`. -/
+/-- Semigroup / local group law `Φ(t + s, x, p) = Φ(t, Φ(s, x, p), p)`, assuming
+the intermediate state `Φ(s, x, p)` remains in `ball x₀ Φ.xRadius` (`hmid`). -/
 theorem AutonomousLocalFlow.flow_add {V : E × P → E} {U : Set (E × P)}
     {x₀ : E} {p₀ : P} (Φ : AutonomousLocalFlow V U x₀ p₀)
     (hU : IsOpen U) (hV : ContDiffOn ℝ 1 V U)
