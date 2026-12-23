@@ -69,7 +69,7 @@ theorem measurePreserving_radicalAutomorphism (p : Pattern n)
   let ν := Measure.map e μ
   let D := PatternUnipotent.fundamentalDomain p K
   let em := e.toHomeomorph.toMeasurableEquiv
-  letI : IsHaarMeasure ν := e.isHaarMeasure_map μ
+  let : IsHaarMeasure ν := e.isHaarMeasure_map μ
   have hD : μ D = 1 := PatternUnipotent.adelicHaar_fundamentalDomain_eq_one p
     (PatternUnipotent.isFundamentalDomain_fundamentalDomain p K)
   have hED : μ (e '' D) = 1 := PatternUnipotent.adelicHaar_fundamentalDomain_eq_one p

@@ -153,24 +153,10 @@ theorem setIntegral_columnVector (hrn : r < n) (s : Set (Adele K))
 by the actual global character. -/
 def columnLast (r : ℕ) (hr : 1 ≤ r) : Fin r := ⟨r - 1, by omega⟩
 
-theorem singleColumnPhase_columnVector (hrn : r < n) (hr : 1 ≤ r) (x : Fin r → Adele K) :
+theorem singleColumnPhase_columnVector_eq_psi (hrn : r < n) (hr : 1 ≤ r)
+    (x : Fin r → Adele K) :
     ((singleColumnPhase n r K (columnVector hrn x))⁻¹ : ℂˣ).val =
-      tupleFrequency (-(Pi.single (columnLast r hr) 1 : Fin r → K)) x := by
-  rw [show -(Pi.single (columnLast r hr) 1 : Fin r → K) =
-    Pi.single (columnLast r hr) (-1) by
-      ext j
-      by_cases hj : j = columnLast r hr <;> simp [hj]]
-  have hfreq : tupleFrequency (Pi.single (columnLast r hr) (-1 : K)) x =
       Adele.psi (-x (columnLast r hr)) := by
-    change Adele.psi (∑ j, algebraMap K (Adele K)
-      ((Pi.single (columnLast r hr) (-1) : Fin r → K) j) * x j) = _
-    congr 1
-    rw [Finset.sum_eq_single (columnLast r hr)]
-    · simp
-    · intro j _ hj
-      rw [Pi.single_eq_of_ne hj, map_zero, zero_mul]
-    · simp
-  rw [hfreq]
   change ((globalGenericChar n K
     (Subgroup.inclusion (singleColumn_le_full n r (Adele K)) (columnVector hrn x)))⁻¹ : ℂˣ).val =
       Adele.psi (-x (columnLast r hr))

@@ -102,6 +102,7 @@ private theorem mem_image_semidirect_product (D : Set A) (E : Set B) (a : A) (b 
 
 include hMul hRational
 
+omit [MeasurableMul A] [MeasurableMul B] [MeasurableMul G] in
 /-- The product of two exact left fundamental domains is an exact domain
 in genuine semidirect coordinates. This is an exact, not almost-everywhere,
 statement about the rational subgroup. -/

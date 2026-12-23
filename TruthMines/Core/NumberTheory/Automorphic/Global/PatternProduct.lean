@@ -83,8 +83,8 @@ theorem continuous_lift : Continuous (h.lift (Adele K)) := by
 def kernelHomeomorph : a.grp (Adele K) ≃ₜ (h.project (Adele K)).ker where
   toFun x := ⟨patternInclusion a p h.left_le x, (h.mem_project_ker _).mpr x.property⟩
   invFun y := ⟨y.val.val, (h.mem_project_ker y.val).mp y.property⟩
-  left_inv x := Subtype.ext rfl
-  right_inv y := Subtype.ext (Subtype.ext rfl)
+  left_inv _x := Subtype.ext rfl
+  right_inv _y := Subtype.ext (Subtype.ext rfl)
   continuous_toFun := (continuous_subtype_val.subtype_mk _).subtype_mk _
   continuous_invFun := (continuous_subtype_val.comp continuous_subtype_val).subtype_mk _
 

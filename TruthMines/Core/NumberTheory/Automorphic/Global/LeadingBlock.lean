@@ -57,7 +57,7 @@ theorem leadingBlockGL_inl_inl (h : m ≤ n) (g : Gn m R) (i j : Fin m) :
   change Matrix.fromBlocks g.val 0 0 (1 : Matrix (Fin (n-m)) (Fin (n-m)) R)
     (e.symm (Fin.castLE h i)) (e.symm (Fin.castLE h j)) = _
   rw [← leadingBlockEquiv_inl h i,← leadingBlockEquiv_inl h j]
-  simp only [e,Equiv.symm_apply_apply,Matrix.fromBlocks_apply₁₁,Matrix.zero_apply]
+  simp only [e,Equiv.symm_apply_apply,Matrix.fromBlocks_apply₁₁]
 
 @[simp]
 theorem leadingBlockGL_inl_inr (h : m ≤ n) (g : Gn m R) (i : Fin m) (j : Fin (n-m)) :
@@ -84,7 +84,7 @@ theorem leadingBlockGL_inr_inr (h : m ≤ n) (g : Gn m R) (i j : Fin (n-m)) :
   change Matrix.fromBlocks g.val 0 0 (1 : Matrix (Fin (n-m)) (Fin (n-m)) R)
     (e.symm (tailIndex h i)) (e.symm (tailIndex h j)) = _
   rw [← leadingBlockEquiv_inr h i,← leadingBlockEquiv_inr h j]
-  simp only [e,Equiv.symm_apply_apply,Matrix.fromBlocks_apply₂₂,Matrix.zero_apply]
+  simp only [e,Equiv.symm_apply_apply,Matrix.fromBlocks_apply₂₂]
 
 theorem leadingBlockGL_map (h : m ≤ n) (f : R →+* S) (g : Gn m R) :
     leadingBlockGL h (Gn.map f g) = Gn.map f (leadingBlockGL h g) := by
@@ -161,7 +161,7 @@ theorem leadingBlockGL_conj_upperBlocks (h : m ≤ n) (g : Gn m R)
     Matrix.fromBlocks (g⁻¹).val 0 0 I) =
       e (Matrix.fromBlocks 1 (g.val * X) 0 D)
   congr 1
-  simp [I, Matrix.fromBlocks_multiply, g.val_inv]
+  simp [I, Matrix.fromBlocks_multiply]
 
 
 end TruthMines.Core.NumberTheory.Automorphic.Global

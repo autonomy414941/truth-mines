@@ -329,3 +329,26 @@ is contained in every nonzero smooth subrepresentation of the full
 algebraic Whittaker coinduction. Essentiality here concerns smooth
 subrepresentations only. The adopted global character restricts to the
 same standard finite-place character.
+
+## Global cuspidal Whittaker detection
+
+[Global/WhittakerInjectivity.lean](Global/WhittakerInjectivity.lean)
+proves that a continuous cuspidal function on the actual adelic
+`GL_n` over any number field, for every positive rank, vanishes on the
+mirabolic if its global Whittaker coefficient does. This is a
+column-by-column Fourier argument on exact normalized rational quotient
+domains. Cuspidality removes the zero frequency, and an actual rational
+leading mirabolic matrix transports each remaining frequency to the
+generic one. Only Fourier uniqueness for zero coefficients is needed.
+Right translation gives global genericity, and rational mirabolic-center
+density gives detection from the mirabolic under a fixed central
+transformation law.
+
+[Global/WhittakerFunctional.lean](Global/WhittakerFunctional.lean)
+uses this result to obtain a nonzero global Whittaker functional in each
+nonzero cuspidal realization and identify its finite-place covariance
+with the shared local standard character. See
+[Shalika, *The multiplicity one theorem for GL(n)*](https://annals.math.princeton.edu/1974/100-2/p01)
+for the classical Fourier argument. Neither Fourier-series summability
+nor restricted tensor factorization or strong multiplicity one is
+asserted here.

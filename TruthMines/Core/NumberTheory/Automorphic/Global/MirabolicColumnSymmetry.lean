@@ -58,16 +58,18 @@ theorem radical_matrix_eq_upperBlocks (h : m ≤ n) (u : (afterColumns n m).grp 
     have he : Fin.castLE h i = Fin.castLE h j ↔ i = j := by
       constructor
       · intro hh
-        exact Fin.ext (congrArg Fin.val hh)
+        exact Fin.ext (congrArg (fun k : Fin n => k.val) hh)
       · rintro rfl
         rfl
     simp only [Matrix.one_apply, he]
-  · exact (upperBlocks_apply_head_tail h 1 _ _ i j).symm
+  · rw [upperBlocks_apply_head_tail]
+    rfl
   · rw [upperBlocks_apply_tail_head]
     have hn : ¬ (afterColumns n m).lt (tailIndex h i) (Fin.castLE h j) :=
       fun hj => (not_le_of_gt j.isLt) ((afterColumns_lt m _ _).mp hj).2
     rw [u.property hn, Matrix.one_apply_ne (leading_head_ne_tail h j i).symm]
-  · exact (upperBlocks_apply_tail_tail h 1 _ _ i j).symm
+  · rw [upperBlocks_apply_tail_tail]
+    rfl
 
 theorem leadingBlock_conj_radical_matrix (h : m ≤ n) (a : Gn m R)
     (u : (afterColumns n m).grp R) :
@@ -87,7 +89,7 @@ theorem leadingBlock_conj_radical_mem (h : m ≤ n) (a : Gn m R) (u : (afterColu
     have he : Fin.castLE h i = Fin.castLE h j ↔ i = j := by
       constructor
       · intro hh
-        exact Fin.ext (congrArg Fin.val hh)
+        exact Fin.ext (congrArg (fun k : Fin n => k.val) hh)
       · rintro rfl
         rfl
     simp only [Matrix.one_apply, he]
@@ -125,7 +127,7 @@ theorem mirabolic_conj_radical_simpleRootSum (r : ℕ) (h : r + 1 ≤ n)
       change row'.val = r
       omega
     rw [hi, Matrix.mul_apply]
-    have hlast := (mem_mirabolicSubgroup_succ.mp a.property)
+    have hlast := ((mem_mirabolicSubgroup_succ a.val).mp a.property)
     simp_rw [hlast, Matrix.one_apply, ite_mul, one_mul, zero_mul]
     simp
   · simp only [upperBlocks_apply_tail_head]
@@ -139,7 +141,7 @@ def mirabolicMap {S : Type*} [CommRing S] (r : ℕ) (f : R →+* S)
     rw [mem_mirabolicSubgroup_succ]
     intro j
     change f (a.val (Fin.last r) j) = _
-    rw [(mem_mirabolicSubgroup_succ.mp a.property) j]
+    rw [((mem_mirabolicSubgroup_succ a.val).mp a.property) j]
     by_cases h : Fin.last r = j <;> simp [Matrix.one_apply, h]⟩
 
 /-- Partial Whittaker periods are left invariant by the leading rational
@@ -167,9 +169,10 @@ theorem columnWhittakerPeriod_left_leading_mirabolic (r : ℕ) (h : r + 1 ≤ n)
   let e := E.symm
   have he (x : p.grp (Adele K)) :
       e x ∈ PatternUnipotent.rationalSubgroup p K ↔ x ∈ PatternUnipotent.rationalSubgroup p K := by
-    rw [← radicalConjugation_rational p d hd hdi hdRat (e x)]
-    change _ ↔ E (E.symm x) ∈ _
-    rw [E.apply_symm_apply]
+    have hr := (radicalConjugation_rational p d hd hdi hdRat (e x)).symm
+    change e x ∈ PatternUnipotent.rationalSubgroup p K ↔
+      E (E.symm x) ∈ PatternUnipotent.rationalSubgroup p K at hr
+    simpa only [E.apply_symm_apply] using hr
   let χ := afterColumnsPhase n (r + 1) K
   have hxPhase (x : p.grp (Adele K)) : χ (E x) = χ x := by
     apply Units.ext

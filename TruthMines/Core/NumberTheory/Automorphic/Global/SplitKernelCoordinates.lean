@@ -47,13 +47,6 @@ def splitKernelTwist (b : B) (a : π.ker) : π.ker :=
     change π (s b * a.val * (s b)⁻¹) = 1
     simp only [map_mul,map_inv,MonoidHom.mem_ker.mp a.property,mul_one,mul_inv_cancel]⟩
 
-theorem splitKernelEquiv_mul (a : π.ker) (b : B) (a₀ : π.ker) (b₀ : B) :
-    splitKernelEquiv π s hs (a,b) * splitKernelEquiv π s hs (a₀,b₀) =
-      splitKernelEquiv π s hs (a*splitKernelTwist π s b a₀,b*b₀) := by
-  change (a.val*s b)*(a₀.val*s b₀) = (a.val*(s b*a₀.val*(s b)⁻¹))*s (b*b₀)
-  rw [map_mul]
-  group
-
 variable [TopologicalSpace G] [TopologicalSpace B] [IsTopologicalGroup G]
 
 /-- Unlike a bare semidirect group equivalence, these are the genuine

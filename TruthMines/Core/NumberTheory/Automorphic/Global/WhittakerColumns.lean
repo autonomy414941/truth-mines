@@ -3,7 +3,6 @@ module
 
 public import TruthMines.Core.LinearAlgebra.GeneralLinear.Unitriangular
 public import TruthMines.Core.NumberTheory.Automorphic.Global.WhittakerPeriod
-import Mathlib.Tactic.NoncommRing
 
 /-!
 # The actual block-radical columns and partial Whittaker periods
@@ -61,14 +60,6 @@ theorem afterColumns_step (r : ℕ) (i j : Fin n) :
   rw [afterColumns_lt,afterColumns_lt,singleColumn_lt]
   omega
 
-private theorem no_cross_nextColumn (r : ℕ) {i j k : Fin n}
-    (h : (afterColumns n (r+1)).lt i j) : ¬ (singleColumn n r).lt j k := by
-  rw [afterColumns_lt] at h
-  rw [singleColumn_lt]
-  intro e
-  have he : j.val < k.val := e.1
-  omega
-
 /-- The upper unipotent subgroup wholly in the complementary bottom block. -/
 def tailUnipotent (n r : ℕ) : Pattern n where
   lt i j := r ≤ i.val ∧ i < j
@@ -83,87 +74,12 @@ theorem afterColumns_block_split (r : ℕ) (i j : Fin n) :
   rw [afterColumns_lt,tailUnipotent_lt,Fin.lt_def]
   omega
 
-theorem headRadical_has_no_twisted_simpleRoot (r : ℕ) {i j : Fin n}
-    (h : i.val < r ∧ r ≤ j.val) (hij : i.val+1 = j.val) :
-    j.val = r := by
-  omega
-
-/-- The normalization in the phase of the reduced column step is exact:
-the ordered factors append the previous column, without a shear. -/
-theorem mul_nextColumn_coordinates {R : Type*} [CommRing R] (r : ℕ)
-    (A B : Matrix (Fin n) (Fin n) R)
-    (hA : (afterColumns n (r+1)).Fits A) (hB : (singleColumn n r).Fits B) :
-    A*B = A+B-1 := by
-  have hz : (A-1)*(B-1) = 0 := by
-    ext i j
-    rw [Matrix.mul_apply,Matrix.zero_apply]
-    refine Finset.sum_eq_zero fun k _ => ?_
-    simp only [Matrix.sub_apply]
-    by_cases h : (afterColumns n (r+1)).lt i k
-    · rw [hB (no_cross_nextColumn r h),sub_self,mul_zero]
-    · rw [hA h,sub_self,zero_mul]
-  calc
-    A*B = ((A-1)+1)*((B-1)+1) := by simp
-    _ = (A-1)*(B-1)+(A-1)+(B-1)+1 := by noncomm_ring
-    _ = A+B-1 := by rw [hz]; abel
-
 /-- Keep the root coordinates of one pattern and replace every other
 entry by the corresponding identity entry. The underlying matrix does
 not depend on any chosen basis of the group. -/
 def retainPattern {R : Type*} [CommRing R] (p : Pattern n)
     (G : Matrix (Fin n) (Fin n) R) : Matrix (Fin n) (Fin n) R :=
   fun i j => if p.lt i j then G i j else (1 : Matrix (Fin n) (Fin n) R) i j
-
-theorem fits_retainPattern {R : Type*} [CommRing R] (p : Pattern n)
-    (G : Matrix (Fin n) (Fin n) R) : p.Fits (retainPattern p G) := by
-  intro i j h
-  simp [retainPattern,h]
-
-/-- Ordered column peeling for the two actual root subgroups of
-`Q_r`, not a decomposition of an unrelated coordinate model. -/
-theorem retainPattern_column_factorization {R : Type*} [CommRing R] (r : ℕ)
-    (U : Matrix (Fin n) (Fin n) R) (hU : (afterColumns n r).Fits U) :
-    retainPattern (afterColumns n (r+1)) U * retainPattern (singleColumn n r) U = U := by
-  rw [mul_nextColumn_coordinates r _ _ (fits_retainPattern _ _) (fits_retainPattern _ _)]
-  ext i j
-  change (retainPattern (afterColumns n (r+1)) U i j + retainPattern (singleColumn n r) U i j -
-    (1 : Matrix (Fin n) (Fin n) R) i j) = U i j
-  by_cases ha : (afterColumns n (r+1)).lt i j
-  · have hb : ¬(singleColumn n r).lt i j := by
-      rw [afterColumns_lt] at ha
-      rw [singleColumn_lt]
-      omega
-    simp only [retainPattern,ite_eq_left ha,ite_eq_right hb,add_sub_cancel_right]
-  · by_cases hb : (singleColumn n r).lt i j
-    · simp only [retainPattern,ite_eq_right ha,ite_eq_left hb,add_sub_cancel_left]
-    · have h : ¬(afterColumns n r).lt i j := by
-        rw [afterColumns_step]
-        exact not_or.mpr ⟨ha,hb⟩
-      simp only [retainPattern,ite_eq_right ha,ite_eq_right hb,hU h,add_sub_cancel_right]
-
-/-- The previous physical column is additive in the restricted group;
-the extra matrix-product terms vanish exactly. -/
-theorem mul_column_entry_of_afterColumns {R : Type*} [CommRing R] (r : ℕ)
-    {U V : Matrix (Fin n) (Fin n) R} (hU : (afterColumns n r).Fits U)
-    (hV : (afterColumns n r).Fits V) (i j : Fin n) (hij : i < j) (hj : j.val = r) :
-    (U*V) i j = U i j + V i j := by
-  have h : (afterColumns n r).lt i j := (afterColumns_lt r i j).mpr ⟨hij,hj.ge⟩
-  rw [hU.mul_apply_of_lt hV h]
-  have hb : (afterColumns n r).between i j = ∅ := by
-    ext k
-    constructor
-    · intro hk
-      have hp := (Pattern.mem_between _ _ _ _).mp hk
-      have hk₁ := (afterColumns_lt r i k).mp hp.1
-      have hk₂ := (afterColumns_lt r k j).mp hp.2
-      have hlt : k.val < j.val := hk₂.1
-      have hge : r ≤ k.val := hk₁.2
-      exfalso
-      omega
-    · simp
-  rw [hb,Finset.sum_empty,add_zero]
-
-
 
 section ActualPeriod
 
@@ -245,38 +161,11 @@ theorem mem_patternRational_iff_ambient_rational (p : Pattern n) (u : p.grp (Ade
       Subtype.ext hγ
     exact ⟨⟨γ,hf⟩,he⟩
 
-/-- The full previous-column projection in the actual radical. -/
-def nextColumnProjection (n r : ℕ) (R : Type*) [CommRing R] :
-    (afterColumns n r).grp R →* (singleColumn n r).grp R :=
-  retainPatternHom _ _ (fun i j h => by
-    obtain ⟨hij,hj⟩ := (singleColumn_lt r i j).mp h
-    exact (afterColumns_lt r i j).mpr ⟨hij,hj.ge⟩)
-    (fun i j k h ha hb => by
-      have hj := ((singleColumn_lt r i j).mp h).2
-      have hka := ((afterColumns_lt r i k).mp ha).2
-      have hkb : k.val < j.val := ((afterColumns_lt r k j).mp hb).1
-      exfalso
-      omega)
-
-/-- Projection to the full bottom unipotent block; its kernel consists
-of the cross-block rows of the maximal parabolic radical. -/
-def tailProjection (n r : ℕ) (R : Type*) [CommRing R] :
-    (afterColumns n r).grp R →* (tailUnipotent n r).grp R :=
-  retainPatternHom _ _ (fun i j h => by
-    obtain ⟨hi,hij⟩ := (tailUnipotent_lt r i j).mp h
-    exact (afterColumns_lt r i j).mpr ⟨hij,hi.trans hij.le⟩)
-    (fun i j k h ha hb => by
-      have hi := ((tailUnipotent_lt r i j).mp h).1
-      have hik := ((afterColumns_lt r i k).mp ha).1
-      have hkj := ((afterColumns_lt r k j).mp hb).1
-      exact ⟨(tailUnipotent_lt r i k).mpr ⟨hi,hik⟩,
-        (tailUnipotent_lt r k j).mpr ⟨hi.trans hik.le,hkj⟩⟩)
-
 /-- Inclusion of a root pattern in a larger one inside the same
 matrix group. -/
 def patternInclusion {R : Type*} [CommRing R] (p q : Pattern n)
     (hpq : ∀ i j, p.lt i j → q.lt i j) : p.grp R →* q.grp R :=
-  Subgroup.inclusion fun g hg i j hn => hg (fun hp => hn (hpq i j hp))
+  Subgroup.inclusion fun _g hg i j hn => hg (fun hp => hn (hpq i j hp))
 
 theorem retainPatternHom_rightInverse {R : Type*} [CommRing R] (p q : Pattern n)
     (hqp : ∀ i j, q.lt i j → p.lt i j)
@@ -313,30 +202,6 @@ theorem mem_retainPatternHom_ker_iff_Fits {R : Type*} [CommRing R] (p q a : Patt
     rw [retainPatternGL_val]
     simpa [retainPattern,hq] using ha (fun h => hdisj i j h hq)
 
-theorem mem_nextColumnProjection_ker {R : Type*} [CommRing R] (n r : ℕ)
-    (g : (afterColumns n r).grp R) :
-    g ∈ (nextColumnProjection n r R).ker ↔ (afterColumns n (r+1)).Fits g.val.val := by
-  unfold nextColumnProjection
-  apply mem_retainPatternHom_ker_iff_Fits
-  · exact afterColumns_step r
-  · intro i j h₁ h₂
-    have h₁' := (afterColumns_lt (r+1) i j).mp h₁
-    have h₂' := (singleColumn_lt r i j).mp h₂
-    omega
-
-theorem mem_tailProjection_ker {R : Type*} [CommRing R] (n r : ℕ)
-    (g : (afterColumns n r).grp R) :
-    g ∈ (tailProjection n r R).ker ↔ (maximalParabolicPattern n r).Fits g.val.val := by
-  unfold tailProjection
-  apply mem_retainPatternHom_ker_iff_Fits
-  · intro i j
-    rw [maximalParabolicPattern_lt]
-    exact afterColumns_block_split r i j
-  · intro i j h₁ h₂
-    have h₁' := (maximalParabolicPattern_lt i j).mp h₁
-    have h₂' := (tailUnipotent_lt r i j).mp h₂
-    omega
-
 /-- The coordinate projections above commute with scalar extension;
 in particular they preserve the actual rational subgroups. -/
 theorem retainPatternGL_map {R S : Type*} [CommRing R] [CommRing S]
@@ -353,10 +218,6 @@ theorem retainPatternGL_map {R S : Type*} [CommRing R] [CommRing S]
   · simp only [retainPattern, ite_eq_right h]
     by_cases hij : i = j <;> simp [Matrix.one_apply, hij]
 
-
-
-
-
 theorem afterColumns_le_full (r : ℕ) (R : Type*) [CommRing R] :
     (afterColumns n r).grp R ≤ Gn.N n R := by
   intro g hg i j hij
@@ -372,36 +233,6 @@ def columnWhittakerPeriod (r : ℕ) (φ : AdelicGL n K → ℂ) (g : AdelicGL n 
   ∫ u in PatternUnipotent.fundamentalDomain p K,
     φ (u.val*g) * ((globalGenericChar n K (incl u))⁻¹ : ℂˣ).val
       ∂PatternUnipotent.adelicHaar p K
-
-theorem columnWhittakerPeriod_eq_exactDomain (r : ℕ)
-    {D : Set ((afterColumns n r).grp (Adele K))}
-    (hD : IsFundamentalDomain (PatternUnipotent.rationalSubgroup (afterColumns n r) K) D
-      (PatternUnipotent.adelicHaar (afterColumns n r) K))
-    {φ : AdelicGL n K → ℂ} (hφ : IsLeftRationalGLInvariant φ) (g : AdelicGL n K) :
-    columnWhittakerPeriod r φ g =
-      ∫ u in D, φ (u.val*g) *
-        ((globalGenericChar n K
-          (Subgroup.inclusion (afterColumns_le_full r (Adele K)) u))⁻¹ : ℂˣ).val
-        ∂PatternUnipotent.adelicHaar (afterColumns n r) K := by
-  let p := afterColumns n r
-  let iA : p.grp (Adele K) →* Gn.N n (Adele K) :=
-    Subgroup.inclusion (afterColumns_le_full r (Adele K))
-  let iK : p.grp K →* Gn.N n K := Subgroup.inclusion (afterColumns_le_full r K)
-  unfold columnWhittakerPeriod
-  refine (PatternUnipotent.isFundamentalDomain_fundamentalDomain p K).setIntegral_eq hD ?_
-  rintro ⟨_,⟨γ,rfl⟩⟩ u
-  have he : iA (PatternUnipotent.embedRational p K γ) =
-      PatternUnipotent.embedRational (Pattern.full n) K (iK γ) := rfl
-  change φ (((PatternUnipotent.embedRational p K γ).val*u.val)*g) *
-      ((globalGenericChar n K (iA (PatternUnipotent.embedRational p K γ * u)))⁻¹ : ℂˣ).val =
-        φ (u.val*g) * ((globalGenericChar n K (iA u))⁻¹ : ℂˣ).val
-  rw [map_mul,he,map_mul,_root_.mul_inv_rev,globalGenericChar_embedRational,inv_one,mul_one]
-  change φ (rationalGL n K γ.val * u.val * g) * _ = _
-  rw [mul_assoc,hφ]
-
-theorem columnWhittakerPeriod_mulRight (r : ℕ) (φ : AdelicGL n K → ℂ) (g h : AdelicGL n K) :
-    columnWhittakerPeriod r (fun x => φ (x*h)) g = columnWhittakerPeriod r φ (g*h) := by
-  simp [columnWhittakerPeriod,mul_assoc]
 
 theorem columnWhittakerPeriod_end (φ : AdelicGL n K → ℂ) (g : AdelicGL n K) :
     columnWhittakerPeriod n φ g = φ g := by
@@ -428,7 +259,6 @@ theorem columnWhittakerPeriod_end (φ : AdelicGL n K → ℂ) (g : AdelicGL n K)
         ∂PatternUnipotent.adelicHaar p K) = φ g
   rw [he, integral_const]
   simp [Measure.real,hmass]
-
 
 end ActualPeriod
 

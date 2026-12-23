@@ -6,6 +6,7 @@ public import TruthMines.Core.NumberTheory.Arith.Adele.Ray
 public import TruthMines.Core.NumberTheory.Automorphic.AdelicGroup.RestrictedProduct
 public import TruthMines.Core.LinearAlgebra.GeneralLinear.Basic
 public import TruthMines.Core.NumberTheory.Automorphic.Global.RationalLattice
+public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.MirabolicGeometry
 import Mathlib.Tactic.Group
 
 /-!
@@ -107,14 +108,6 @@ end IntegralRow
 section LocalRowChart
 
 variable {n : ℕ} {L : Type*} [NormedField L]
-
-theorem gl_row_ne_zero (g : GeneralLinearGroup (Fin n) L) (i : Fin n) :
-    (fun j => g i j) ≠ 0 := by
-  intro h
-  have hz (j : Fin n) : g i j = 0 := congrFun h j
-  have he := congrFun (congrFun g.val_inv i) i
-  simp only [Matrix.mul_apply,hz,zero_mul,Finset.sum_const_zero,Matrix.one_apply_eq] at he
-  exact zero_ne_one he
 
 /-- In the genuine local GL topology, a nearby row can replace the
 chosen row of a given matrix while remaining in any prescribed
@@ -242,7 +235,7 @@ theorem dense_restrictedAdelicGL_rational_row_direction (n : ℕ) :
     let v : Place K := Place.inf (Classical.choice inferInstance)
     have hv : v ∈ S := Or.inr rfl
     obtain ⟨g,_,hg⟩ := hS v hv
-    apply gl_row_ne_zero g (Fin.last n)
+    apply Whittaker.lastMatrixRow_ne_zero g
     funext j
     change g (Fin.last n) j = 0
     rw [hg,h]

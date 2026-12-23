@@ -142,6 +142,7 @@ private theorem existsUnique_tupleDomain {s : Set (Adele K)}
     funext i
     exact congrArg Subtype.val (huniq i ⟨z.val i,mem_tuplePrincipal.mp z.property i⟩ (hz i (mem_univ i)))
 
+omit [Fintype ι] in
 private theorem tupleCompactQuotient {s C : Set (Adele K)} (hC : IsCompact C) (hsC : s ⊆ C)
     (hu : ∀ x : Adele K, ∃! q : Adele.principal K, q +ᵥ x ∈ s) :
     CompactSpace ((ι → Adele K) ⧸ tuplePrincipal) := by
@@ -194,14 +195,14 @@ theorem tupleFourier_zero_of_coefficients_zero {s C : Set (Adele K)}
   · intro x hx
     apply mem_tuplePrincipal.mpr
     intro i
-    exact Adele.psi_separates (x i) (fun ai => by simpa [mul_comm] using hx (Pi.single i ai))
+    exact Adele.psi_separates (x i) (fun ai => by simpa only [tupleFrequency_single_left, mul_comm] using hx (Pi.single i ai))
   · intro a ha
     have hi : ∃ i, a i ≠ 0 := by
       by_contra! h
       exact ha (funext h)
     obtain ⟨i, h⟩ := hi
     obtain ⟨x,hx⟩ := Thesis.psi_nondegenerate (a i) h
-    exact ⟨Pi.single i x, by simpa using hx⟩
+    exact ⟨Pi.single i x, by simpa only [tupleFrequency_single_right] using hx⟩
 
 
 end AdelicTupleFourier
