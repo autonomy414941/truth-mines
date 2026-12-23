@@ -810,13 +810,13 @@ theorem polarizedSzekeresVacuum_riemannBivector_ker_trivial
       hb10, hb20, hb30, hb21, hb31, hb32,
       hB01, hB23, hB02_12.1, hB02_12.2, hB03_13.1, hB03_13.2]
 
+private def toTan4 (q : futureHorizonDomain4) (x : Vec4) : TangentSpace I₄ q := x
+
 /-- Intrinsic tangent curvature-kernel triviality at
 `p₀ = ⟨szekeresRefPoint4, szekeresRefPoint4_mem⟩`: no non-zero tangent vector `v` at `p₀` is
 annihilated by all curvature operators `R(a, b)` of `polarizedSzekeresVacuumMetric4 p_star α h`.
 In particular, `(futureHorizonDomain4, polarizedSzekeresVacuumMetric4 p_star α h)` admits no non-vanishing
 parallel vector field (sharply distinguishing it from all pp-waves and Rosen plane waves). -/
-private def toTan4 (q : futureHorizonDomain4) (x : Vec4) : TangentSpace I₄ q := x
-
 theorem polarizedSzekeresVacuum_no_curvatureKernel_tangent
     {p_star α : ℝ} (h : ValidEpdParams p_star α)
     (D : CovariantDerivative I₄ Vec4 (TangentSpace I₄ : futureHorizonDomain4 → Type _))

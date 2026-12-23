@@ -44,13 +44,16 @@ connection bounds ($p/(p-1) \in (1, 2)$).
    - compact causal diamonds (`HasCompactCausalDiamonds4 g T`); and
    - a polarized double-null tidal structure `IntrinsicDoubleNullTidalStructure4 g T (p / (p - 1))`
      for $2 < p < \infty$ (dual exponent $p' = p/(p-1) \in (1, 2)$), consisting of global optical
-     functions $V_{\mathrm{opt}} \in (-V_{\max}, 0)$ and $U_{\mathrm{aff}} > 0$ with collinear
+     functions $V_{\mathrm{opt}} \in (-V_{\max}, 0)$ (with $dV_{\mathrm{opt}} > 0$ on
+     future-timelike vectors, `hdV_pos_on_future`) and $U_{\mathrm{aff}} > 0$ with collinear
      outgoing null $1$-form $w_0 = -\lambda_{\mathrm{lapse}}\,dU_{\mathrm{aff}}$ (`hw₀_collinear`)
      and positive lapse bounded above on $U_{\mathrm{aff}}$-sublevels by a continuous function
      $0 < \lambda_{\mathrm{lapse}}(p) \le \Phi_{\mathrm{lapse}}(U_{\mathrm{aff}}(p))$ (`hlam_pos`,
      `hlam_le`), future completeness along bounded-speed curves away from $\{V_{\mathrm{opt}} = 0\}$
-     (`hfuture_complete`, excluding a finite future $u$ boundary face), $L^1(-V_{\max}, 0)$ ray-ODE
-     envelopes (`hray_ode_U`, `hray_ode_V`), $U_{\mathrm{aff}}$-band-uniform
+     (`hfuture_complete`, excluding a finite future $u$ boundary face), ray-ODE bounds
+     (`hray_ode_U`, `hray_ode_V`) controlled by $H_{\mathrm{opt}} \in L^1(-V_{\max}, 0)$ and
+     $C_{\mathrm{opt}} \ge 0$ (with $(C_{\mathrm{opt}}/U_{\mathrm{aff}}^2)\,dU_{\mathrm{aff}}(X)$
+     and $C_{\mathrm{opt}}\,dU_{\mathrm{aff}}(X)$ cross-terms), $U_{\mathrm{aff}}$-band-uniform
      $L^{p/(p-1)}(-V_{\max}, 0)$ covariant coframe connection bounds (`hconn_band`, `hH_conn_lq`),
      and a polarized $8$-term semi-orthonormal lowered Riemann decomposition (`hR_decomp`, with
      traceless incoming tidal block $R_{1212} = -R_{1313}$, vanishing cross-polarization
@@ -99,9 +102,11 @@ connection bounds ($p/(p-1) \in (1, 2)$).
   `polarizedSzekeresVacuum_no_curvatureKernel_tangent` /
   `polarizedSzekeresVacuum_riemannBivector_ker_trivial` prove that **no nonzero parallel vector
   field and no nonzero parallel $2$-form exist even locally**, so the parallel null field $K$ behind
-  identities (2.3)–(2.5) is absent. Although $\partial_x, \partial_y$ remain commuting spatial
-  translation Killing fields, their covariant $v$-derivatives
-  $\nabla_v \partial_x = \tfrac{1}{2}(\partial_v f_1/f_1)\partial_x$ and $\partial_v f_i$ blow up as
+  identities (2.3)–(2.5) is absent. Writing $F_1 = (3 + u + v)e^{-2\psi}$ and
+  $F_2 = (3 + u + v)e^{2\psi}$ for the transverse metric coefficients (so
+  $F_i = e^{2 f_i}$ in `ExpDiagDoubleNullData4`), although $\partial_x, \partial_y$ remain commuting
+  spatial translation Killing fields, their covariant $v$-derivatives
+  $\nabla_v \partial_x = \tfrac{1}{2}(\partial_v F_1/F_1)\partial_x$ and $\partial_v F_i$ blow up as
   $v \uparrow 0$ at rate $O((-v)^{-1/p_*})$ in the half-open $\alpha = 0$ branch and at the
   logarithmically damped rate
   $O((-v)^{-1/p_*}(4 - \log(-v))^{-2/p_*}) = o((-v)^{-1/p_*})$ in the closed $\alpha = 2/p_*$
@@ -153,7 +158,8 @@ connection bounds ($p/(p-1) \in (1, 2)$).
   transfer from those inputs (while exclusion at larger exponents $s \ge p$ in Corollary 1.2,
   Theorem 1.3, Theorem 4.6, and Corollaries 6.1–6.2 follows from exclusion at $p \in (1, 2]$ by
   finite-volume $L^s \subseteq L^p$ inclusion), and **Remark 6.4** (p. 21) notes that `2612.01346v1`
-  does not infer inextendibility from curvature blow-up alone. `2612.02729v1` (Theorem 1.1, p. 8)
+  does not infer inextendibility from curvature blow-up alone. `2612.02729v1` (Theorem 1.1, p. 1,
+  proved on p. 8)
   excludes $C^0 \cap W^{1,4}_{\mathrm{loc}}$ extensions of non-flat periodic $T^2$-symmetric vacuum
   developments on $T^3$ with nonzero twist via a one-sided Killing estimate and twist rigidity.
   Relative to `2612.01346v1`, what is new here for $p > 2$ is covering 4D pure-vacuum spacetimes

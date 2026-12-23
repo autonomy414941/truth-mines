@@ -664,8 +664,10 @@ def boostRemainderConst4 (b_min b_max : ℝ) : ℝ :=
 
 /-- Pointwise `(1 + q)⁻⁴`-damped Weyl curvature contraction lower bound across arbitrary
 `SO⁺(1, 3)` boosts `q ∈ [0, ∞)` on `[b_min, b_max]`: the principal Weyl tidal block `R₁₃₁₃ ≥ 0`
-(`R₁₂₁₂ = -R₁₃₁₃`) contributes at least `30 (ξ 0)² (1 + q)⁻⁴ R₁₃₁₃`, while all six remaining
-orthonormal curvature blocks are uniformly bounded by `boostRemainderConst4 b_min b_max`
+(`R₁₂₁₂ = -R₁₃₁₃`) contributes at least `30 (ξ 0)² (1 + q)⁻⁴ R₁₃₁₃`, while the combined contribution
+of the six remaining curvature blocks (`R₀₁₀₁, R₀₂₀₂, R₀₃₀₃, R₂₃₂₃, R₀₂₁₂, R₀₃₁₃`) is bounded in
+magnitude by
+`boostRemainderConst4 b_min b_max * (|R₀₁₀₁| + |R₀₂₀₂| + |R₀₃₀₃| + |R₂₃₂₃| + |R₀₂₁₂| + |R₀₃₁₃|)`
 independently of `q`. -/
 theorem boost_damped_orthonormal_curvature_lower4
     {G G_inv : Matrix (Fin 4) (Fin 4) ℝ}

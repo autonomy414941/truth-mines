@@ -52,12 +52,14 @@ connection bounds (`p / (p - 1) ∈ (1, 2)`).
    Let `(M, g, T)` be a smooth four-dimensional time-oriented Lorentzian manifold satisfying
    `HasCompactCausalDiamonds4 g T` and equipped with an
    `IntrinsicDoubleNullTidalStructure4 g T (p / (p - 1))` (`2 < p < ∞`, dual exponent
-   `p / (p - 1) ∈ (1, 2)`): global double-null optical functions `V_opt ∈ (-V_max, 0)` and
-   `U_aff > 0` with `w₀ = -lam_lapse dU_aff` (`hw₀_collinear`) and positive lapse bounded above by
-   a continuous function of `U_aff` (`0 < lam_lapse p ≤ Φ_lapse (U_aff p)`, `hlam_pos`, `hlam_le`),
-   future completeness along bounded-speed curves away from `{V_opt = 0}` (`hfuture_complete`,
-   excluding a finite future `u` boundary face), `L^1(-V_max, 0)` ray-ODE envelopes
-   (`hray_ode_U`, `hray_ode_V`), `U_aff`-band-uniform `L^{p/(p-1)}(-V_max, 0)` covariant coframe
+   `p / (p - 1) ∈ (1, 2)`): global double-null optical functions `V_opt ∈ (-V_max, 0)` (with
+   `dV_opt > 0` on future-timelike vectors, `hdV_pos_on_future`) and `U_aff > 0` with
+   `w₀ = -lam_lapse dU_aff` (`hw₀_collinear`) and positive lapse bounded above by a continuous
+   function of `U_aff` (`0 < lam_lapse p ≤ Φ_lapse (U_aff p)`, `hlam_pos`, `hlam_le`), future
+   completeness along bounded-speed curves away from `{V_opt = 0}` (`hfuture_complete`, excluding a
+   finite future `u` boundary face), ray-ODE bounds (`hray_ode_U`, `hray_ode_V`) controlled by
+   `H_opt ∈ L^1(-V_max, 0)` and `C_opt ≥ 0` (with `(C_opt / U_aff^2) dU_aff(X)` and
+   `C_opt dU_aff(X)` cross-terms), `U_aff`-band-uniform `L^{p/(p-1)}(-V_max, 0)` covariant coframe
    connection bounds (`hconn_band`, `hH_conn_lq`), and a polarized 8-term semi-orthonormal lowered
    Riemann decomposition (`hR_decomp`, with traceless incoming tidal block `R₁₂₁₂ = -R₁₃₁₃`,
    vanishing cross-polarization `R₁₂₁₃ = 0`, `L^1(-V_max, 0)` non-principal curvature remainder
