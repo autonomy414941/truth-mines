@@ -2,7 +2,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.Automorphic.RankinSelberg.ChamberRowTest
-public import TruthMines.Core.NumberTheory.Automorphic.RankinSelberg.EqualRankLaurent
+public import TruthMines.Core.NumberTheory.Automorphic.RankinSelberg.LocalZetaKernel
 public import Mathlib.Order.Interval.Finset.Fin
 
 /-! # Arithmetic modulus and determinant in root-difference coordinates -/

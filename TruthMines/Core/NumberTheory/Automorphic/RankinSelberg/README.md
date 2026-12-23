@@ -124,7 +124,8 @@ arbitrary positive rank and any pair of smooth representations admitting
 nonzero standard and inverse-standard Whittaker functionals. It uses the
 adopted normalized full quotient of [WeilQuotient.lean](WeilQuotient.lean)
 directly, by its hyperspecial restriction. The test is supported on that
-orbit. [EqualRankLaurent.lean](EqualRankLaurent.lean) proves actual
+orbit. [LocalZetaKernel.lean](LocalZetaKernel.lean) defines the genuine
+descended continuous kernel and the arithmetic variable. [EqualRankLaurent.lean](EqualRankLaurent.lean) proves actual
 simultaneous right translation of arbitrary convergent tests, giving all
 Laurent monomials by translating the unit test. Here the actual determinant
 factor is the Tate modulus `Place.moduleCharacter`, not the topology norm.
@@ -166,10 +167,18 @@ constant one for all such weighted compact-average series.
 eventual germs on the positive real parameter axis.
 `ZetaRationalSpan.lean` defines the ordinary complex span of rational
 continuations of the actual local integrals. `LaurentIdeal.lean` proves
-the algebraic normalization of a cleared Laurent ideal containing the
-common denominator, using the ordinary polynomial PID and localization.
+the algebraic normalization and uniqueness of a cleared Laurent ideal
+containing the common denominator, using the ordinary polynomial PID
+and localization.
 
-The complete quotient integral additionally needs the shared countable
-Iwasawa orbit partition and its arithmetic mass identity; it is not in
-this checkpoint. This development does not assert a local functional
+The proof in `IwasawaConnection.lean` integrates the genuine nonnegative
+norm over the whole quotient and then obtains the complex integral on a
+common right half-plane, using the shared countable Iwasawa orbit
+identities as explicit inputs. `ZetaFractionalIdeal.lean` proves stability
+of the ordinary complex span under Laurent multiplication by real
+right translation, and `EqualRankLFactor.lean` proves the unique
+normalized inverse-polynomial generator by feeding in that rationality
+theorem. The shared Iwasawa proofs are not yet adopted at this checkpoint;
+their application, not an assumed classical theorem, is the remaining
+integration. This development does not assert a local functional
 equation, a Langlands factor comparison, or a global converse theorem.

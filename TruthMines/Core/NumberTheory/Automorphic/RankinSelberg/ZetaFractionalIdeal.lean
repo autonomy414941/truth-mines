@@ -2,6 +2,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.Automorphic.RankinSelberg.ZetaRationalSpan
+public import TruthMines.Core.NumberTheory.Automorphic.RankinSelberg.EqualRankLaurent
 
 /-!
 # The actual rational local zeta span and its fractional ideal

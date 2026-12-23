@@ -119,4 +119,63 @@ theorem exists_normalized_laurentFraction_generator (D : Polynomial k) (hD : D.e
     rw [hI, Ideal.mem_span_singleton]
     exact ⟨a, rfl⟩
 
+
+/-- A polynomial with nonzero constant coefficient divides a polynomial
+in the ordinary ring whenever it divides it after Laurent localization. -/
+private theorem polynomial_dvd_of_laurent_mul {P Q : Polynomial k}
+    (hP : P.eval 0 ≠ 0) (a : LaurentPolynomial k)
+    (h : (Q : RatFunc k) = (P : RatFunc k) * laurentToRatFunc a) : P ∣ Q := by
+  obtain ⟨n, B, hB⟩ := LaurentPolynomial.exists_T_pow a
+  have hB' := congrArg (laurentToRatFunc (k := k)) hB
+  rw [laurentToRatFunc_toLaurent, map_mul, ← Polynomial.toLaurent_X_pow,
+    laurentToRatFunc_toLaurent] at hB'
+  have he : Q * X^n = P * B := by
+    apply RatFunc.algebraMap_injective
+    rw [map_mul, map_mul]
+    change (Q : RatFunc k) * ((X^n : Polynomial k) : RatFunc k) =
+      (P : RatFunc k) * (B : RatFunc k)
+    rw [h, hB']
+    ring
+  have hcop : IsCoprime P (X : Polynomial k) := by
+    rcases (Polynomial.irreducible_X (R := k)).isCoprime_or_dvd P with h | h
+    · exact h.symm
+    · rw [Polynomial.X_dvd_iff, Polynomial.coeff_zero_eq_eval_zero] at h
+      exact (hP h).elim
+  exact hcop.pow_right.dvd_of_dvd_mul_right ⟨B, he⟩
+
+/-- Normalization at zero makes the inverse-polynomial generator
+unique, not merely unique up to an arbitrary Laurent unit. -/
+theorem normalized_laurentFraction_generator_unique {P Q : Polynomial k}
+    (hP : P.eval 0 = 1) (hQ : Q.eval 0 = 1)
+    (h : {z : RatFunc k | ∃ a : LaurentPolynomial k, z = laurentToRatFunc a / (P : RatFunc k)} =
+      {z : RatFunc k | ∃ a : LaurentPolynomial k, z = laurentToRatFunc a / (Q : RatFunc k)}) :
+    P = Q := by
+  have hPne : P ≠ 0 := by intro he; rw [he, Polynomial.eval_zero] at hP; exact zero_ne_one hP
+  have hQne : Q ≠ 0 := by intro he; rw [he, Polynomial.eval_zero] at hQ; exact zero_ne_one hQ
+  have hp : (P : RatFunc k) ≠ 0 := RatFunc.algebraMap_ne_zero hPne
+  have hq : (Q : RatFunc k) ≠ 0 := RatFunc.algebraMap_ne_zero hQne
+  have ha : ∃ a : LaurentPolynomial k, (1 : RatFunc k) / P = laurentToRatFunc a / Q := by
+    apply (Set.ext_iff.mp h _).1
+    exact ⟨1, by simp⟩
+  have hb : ∃ a : LaurentPolynomial k, (1 : RatFunc k) / Q = laurentToRatFunc a / P := by
+    apply (Set.ext_iff.mp h _).2
+    exact ⟨1, by simp⟩
+  obtain ⟨a, ha⟩ := ha
+  obtain ⟨b, hb⟩ := hb
+  have ha' : (Q : RatFunc k) = (P : RatFunc k) * laurentToRatFunc a := by
+    field_simp at ha
+    simpa [mul_comm] using ha
+  have hb' : (P : RatFunc k) = (Q : RatFunc k) * laurentToRatFunc b := by
+    field_simp at hb
+    simpa [mul_comm] using hb
+  have hpq := polynomial_dvd_of_laurent_mul (by simp [hP]) a ha'
+  have hqp := polynomial_dvd_of_laurent_mul (by simp [hQ]) b hb'
+  have hd := natDegree_le_of_dvd hqp hPne
+  obtain ⟨B, rfl⟩ := hpq
+  have hBn : B ≠ 0 := by intro he; rw [he, mul_zero] at hQne; exact hQne rfl
+  rw [natDegree_mul hPne hBn] at hd
+  obtain ⟨c, hc⟩ := natDegree_eq_zero.mp (show B.natDegree = 0 by omega)
+  rw [← hc, Polynomial.eval_mul, hP, Polynomial.eval_C, one_mul] at hQ
+  rw [← hc, hQ, map_one, mul_one]
+
 end TruthMines.Core.NumberTheory.Automorphic.RankinSelberg

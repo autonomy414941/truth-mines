@@ -3,7 +3,7 @@ module
 
 public import TruthMines.Core.NumberTheory.Automorphic.RankinSelberg.EqualRankUnit
 public import Mathlib.MeasureTheory.Group.Action
-public import TruthMines.Core.NumberTheory.Automorphic.CompactInvariants.Exactness
+public import TruthMines.Core.NumberTheory.Automorphic.RankinSelberg.LocalZetaKernel
 public import Mathlib.Algebra.Polynomial.Laurent
 public import TruthMines.Core.NumberTheory.Arith.Place.Relative
 import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
@@ -13,10 +13,8 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 
 The unit test and ordinary simultaneous right translation realize each
 integer Laurent monomial on the actual unipotent quotient. In particular
-the complex span of everywhere absolutely convergent tests contains the
-usual evaluated Laurent-polynomial ring. This is the Laurent-ring
-inclusion in Jacquet–Piatetski-Shapiro–Shalika §2.7(ii), not the
-rationality or full fractional-ideal theorem.
+this supplies the translations and monomials used in the
+principal fractional ideal theorem of Jacquet–Piatetski-Shapiro–Shalika §2.7(ii).
 -/
 
 @[expose] public section
@@ -170,9 +168,6 @@ the negative integer power. Higher entries are units equal to one. -/
 noncomputable def monomialShift (k : ℤ) : G[v,n] :=
   Gn.diag fun i : Fin (n + 1) => if i = 0 then v.uniformizer ^ (-k) else 1
 
-private theorem residue_card_pos : 0 < (v.asIdeal.absNorm : ℝ) := by
-  exact_mod_cast Nat.zero_lt_one.trans (NumberField.HeightOneSpectrum.one_lt_absNorm v)
-
 theorem monomialShift_det_module (k : ℤ) :
     finitePlaceDetModule v (monomialShift (n := n) v k) = (v.asIdeal.absNorm : ℝ) ^ k := by
   have hdet : Matrix.GeneralLinearGroup.det (monomialShift (n := n) v k) =
@@ -192,7 +187,7 @@ theorem monomialShift_exponent (k : ℤ) (s : ℂ) :
       ((v.asIdeal.absNorm : ℂ) ^ (-s)) ^ k := by
   have harg : (v.asIdeal.absNorm : ℂ).arg = 0 := by
     rw [← Complex.ofReal_natCast]
-    exact Complex.arg_ofReal_of_nonneg (residue_card_pos v).le
+    exact Complex.arg_ofReal_of_nonneg (finitePlaceResidueCard_pos v).le
   have hlo : -Real.pi < (k : ℝ) * (v.asIdeal.absNorm : ℂ).arg := by simpa [harg] using Real.pi_pos
   have hhi : (k : ℝ) * (v.asIdeal.absNorm : ℂ).arg ≤ Real.pi := by simpa [harg] using Real.pi_pos.le
   rw [monomialShift_det_module, Complex.ofReal_zpow, Complex.ofReal_natCast, ← Complex.cpow_neg,
@@ -225,158 +220,5 @@ theorem exists_equalRank_JPSS_monomial
       (monomialShift v k)
   refine ⟨w', z', Φ', f', hΦ', hΦc', hF', fun s => ?_⟩
   exact ⟨(h' s).1, (h' s).2.trans (monomialShift_exponent v k s)⟩
-
-/-- The actual JPSS kernel on the left-unipotent quotient. The right
-representative is inverted to use Mathlib's native quotient model. -/
-noncomputable def equalRankZetaKernel
-    (ρ : Representation ℂ G[v,n] V) (l : V →ₗ[ℂ] ℂ)
-    (τ : Representation ℂ G[v,n] W) (m : W →ₗ[ℂ] ℂ)
-    (w : V) (z : W) (Φ : (Fin (n + 1) → Fv) → ℂ) (s : ℂ) (q : Q[v,n]) : ℂ :=
-  let g := q.out⁻¹
-  l (ρ g w) * m (τ g z) * Φ (lastMatrixRow g) * (finitePlaceDetModule v g : ℂ) ^ s
-
-/-- The kernel evaluates at each actual matrix using that matrix, not
-a choice-dependent representative. -/
-theorem equalRankZetaKernel_projection
-    (ρ : Representation ℂ G[v,n] V) (l : V →ₗ[ℂ] ℂ)
-    (τ : Representation ℂ G[v,n] W) (m : W →ₗ[ℂ] ℂ)
-    (hcovl : ∀ (u : Gn.N (n + 1) Fv) w,
-      l (ρ u.val w) = (upperUnipotentWhittakerCharacter v (n + 1) u).val * l w)
-    (hcovm : ∀ (u : Gn.N (n + 1) Fv) z,
-      m (τ u.val z) = ((upperUnipotentWhittakerCharacter v (n + 1) u)⁻¹).val * m z)
-    (w : V) (z : W) (Φ : (Fin (n + 1) → Fv) → ℂ) (s : ℂ) (g : G[v,n]) :
-    equalRankZetaKernel v ρ l τ m w z Φ s (leftUnipotentProjection v g) =
-      l (ρ g w) * m (τ g z) * Φ (lastMatrixRow g) * (finitePlaceDetModule v g : ℂ) ^ s := by
-  let q := leftUnipotentProjection v g
-  have hq : leftUnipotentProjection v q.out⁻¹ = q :=
-    inverseCoset_out_inv (Gn.N (n+1) Fv) q
-  obtain ⟨u, he⟩ := (inverseCoset_eq_iff (Gn.N (n+1) Fv) g q.out⁻¹).1 hq.symm
-  have hTw : l (ρ (u.val * g) w) * m (τ (u.val * g) z) = l (ρ g w) * m (τ g z) := by
-    rw [map_mul ρ, map_mul τ, Module.End.mul_apply, Module.End.mul_apply, hcovl, hcovm,
-      mul_mul_mul_comm, ← Units.val_mul, mul_inv_cancel, Units.val_one, one_mul]
-  have hR := lastMatrixRow_mirabolic_mul (N_le_mirabolicSubgroup _ Fv u.prop) g
-  have hdu : u.val.val.det = 1 :=
-    (show (Pattern.full (n + 1)).Fits u.val.val from u.prop).det
-  have hdet : (u.val * g).val.det = g.val.det := by
-    rw [Units.val_mul, Matrix.det_mul, hdu, one_mul]
-  change l (ρ q.out⁻¹ w) * m (τ q.out⁻¹ z) * Φ (lastMatrixRow q.out⁻¹) *
-    (finitePlaceDetModule v (q.out⁻¹) : ℂ) ^ s = _
-  rw [he, hTw, hR]
-  simp only [finitePlaceDetModule, hdet]
-
-
-private theorem isLocallyConstant_whittakerCoefficient
-    (ρ : Representation ℂ G[v,n] V) (hρ : IsSmooth ρ) (ell : V →ₗ[ℂ] ℂ) (w : V) :
-    IsLocallyConstant (fun g : G[v,n] => ell (ρ g w)) := by
-  let e : G[v,n] → (⊤ : Subgroup G[v,n]) := fun g => ⟨g, trivial⟩
-  have he : Continuous e := continuous_id.subtype_mk _
-  exact (((orbit_isLocallyConstant (⊤ : Subgroup G[v,n]) hρ w).comp_continuous he).comp ell)
-
-/-- The descended integrand is continuous on the actual quotient. The
-arbitrary choice of matrix representative does not enter this result. -/
-theorem continuous_equalRankZetaKernel
-    (ρ : Representation ℂ G[v,n] V) (hρ : IsSmooth ρ) (l : V →ₗ[ℂ] ℂ)
-    (τ : Representation ℂ G[v,n] W) (hτ : IsSmooth τ) (m : W →ₗ[ℂ] ℂ)
-    (hcovl : ∀ (u : Gn.N (n + 1) Fv) w,
-      l (ρ u.val w) = (upperUnipotentWhittakerCharacter v (n + 1) u).val * l w)
-    (hcovm : ∀ (u : Gn.N (n + 1) Fv) z,
-      m (τ u.val z) = ((upperUnipotentWhittakerCharacter v (n + 1) u)⁻¹).val * m z)
-    (w : V) (z : W) (Φ : (Fin (n + 1) → Fv) → ℂ) (hΦ : IsLocallyConstant Φ) (s : ℂ) :
-    Continuous (equalRankZetaKernel v ρ l τ m w z Φ s) := by
-  let π := leftUnipotentProjection (n := n+1) v
-  have ho : IsOpenMap π := isOpenMap_inverseCoset (Gn.N (n+1) Fv)
-  have hc : Continuous π := continuous_inverseCoset (Gn.N (n+1) Fv)
-  have hsurj : Function.Surjective π := inverseCoset_surj (Gn.N (n+1) Fv)
-  apply (ho.isQuotientMap hc hsurj).continuous_iff.2
-  have hπ : (equalRankZetaKernel v ρ l τ m w z Φ s) ∘ π =
-      fun g => l (ρ g w) * m (τ g z) * Φ (lastMatrixRow g) * (finitePlaceDetModule v g : ℂ) ^ s :=
-    funext fun g => equalRankZetaKernel_projection v ρ l τ m hcovl hcovm w z Φ s g
-  rw [hπ]
-  have hD : Continuous (fun g : G[v,n] => (finitePlaceDetModule v g : ℂ)) :=
-    Complex.continuous_ofReal.comp ((Place.fin v).continuous_moduleCharacter.comp
-      (Units.continuous_val.comp GeneralLinearGroup.continuous_det))
-  have hp : Continuous (fun g : G[v,n] => (finitePlaceDetModule v g : ℂ) ^ s) := by
-    apply continuous_iff_continuousAt.2
-    intro g
-    let f : G[v,n] → ℂ := fun h => (finitePlaceDetModule v h : ℂ)
-    have h1 : ContinuousAt f g := hD.continuousAt
-    have h2 : ContinuousAt (fun x : ℂ => x ^ s) (f g) :=
-      continuousAt_cpow_const (Complex.ofReal_mem_slitPlane.mpr (finitePlaceDetModule_pos v g))
-    exact h2.comp h1
-  exact (((isLocallyConstant_whittakerCoefficient v ρ hρ l w).continuous.mul
-    (isLocallyConstant_whittakerCoefficient v τ hτ m z).continuous).mul
-      (hΦ.continuous.comp continuous_lastMatrixRow)).mul hp
-
-/-- A local zeta integral on the genuine quotient. Absolute convergence
-is stated separately for the tests to which the theorem is applied. -/
-noncomputable def equalRankZeta
-    (ρ : Representation ℂ G[v,n] V) (l : V →ₗ[ℂ] ℂ)
-    (τ : Representation ℂ G[v,n] W) (m : W →ₗ[ℂ] ℂ)
-    (μ : Measure Q[v,n]) (w : V) (z : W) (Φ : (Fin (n + 1) → Fv) → ℂ) (s : ℂ) : ℂ :=
-  ∫ q, equalRankZetaKernel v ρ l τ m w z Φ s q ∂μ
-
-/-- The ordinary complex linear span of actual local zeta integrals
-from test triples absolutely convergent on the whole complex plane. -/
-noncomputable def entireEqualRankZetaSpan
-    (ρ : Representation ℂ G[v,n] V) (l : V →ₗ[ℂ] ℂ)
-    (τ : Representation ℂ G[v,n] W) (m : W →ₗ[ℂ] ℂ)
-    (μ : Measure Q[v,n]) : Submodule ℂ (ℂ → ℂ) :=
-  Submodule.span ℂ { F | ∃ (w : V) (z : W) (Φ : (Fin (n + 1) → Fv) → ℂ),
-    IsLocallyConstant Φ ∧ HasCompactSupport Φ ∧
-    (∀ s, Integrable (equalRankZetaKernel v ρ l τ m w z Φ s) μ) ∧
-      F = equalRankZeta v ρ l τ m μ w z Φ }
-
-/-- The usual local parameter q raised to the negative complex exponent, as a unit. -/
-noncomputable def finitePlaceLaurentParameter (s : ℂ) : ℂˣ :=
-  Units.mk0 ((v.asIdeal.absNorm : ℂ) ^ (-s)) <|
-    fun hzero => (by exact_mod_cast (residue_card_pos v).ne' : (v.asIdeal.absNorm : ℂ) ≠ 0)
-      ((Complex.cpow_eq_zero_iff _ _).1 hzero).1
-
-/-- The usual evaluated Laurent polynomial at \(q^{-s}\). -/
-noncomputable def finitePlaceLaurentEvaluate (p : LaurentPolynomial ℂ) (s : ℂ) : ℂ :=
-  LaurentPolynomial.eval₂ (RingHom.id ℂ) (finitePlaceLaurentParameter v s) p
-
-/-- Evaluated Laurent polynomials belong to the span of genuine
-equal-rank JPSS integrals. The test triples for monomials have
-absolute convergence for every complex parameter. -/
-theorem finitePlaceLaurentEvaluate_mem_entireEqualRankZetaSpan
-    (ρ : Representation ℂ G[v,n] V) (hρ : IsSmooth ρ) (l : V →ₗ[ℂ] ℂ) (hl : l ≠ 0)
-    (τ : Representation ℂ G[v,n] W) (hτ : IsSmooth τ) (m : W →ₗ[ℂ] ℂ) (hm : m ≠ 0)
-    (hcovl : ∀ (u : Gn.N (n + 1) Fv) w,
-      l (ρ u.val w) = (upperUnipotentWhittakerCharacter v (n + 1) u).val * l w)
-    (hcovm : ∀ (u : Gn.N (n + 1) Fv) z,
-      m (τ u.val z) = ((upperUnipotentWhittakerCharacter v (n + 1) u)⁻¹).val * m z)
-    (p : LaurentPolynomial ℂ) :
-    finitePlaceLaurentEvaluate v p ∈ entireEqualRankZetaSpan v ρ l τ m (leftUnipotentQuotientMeasure (n+1) v) := by
-  refine p.induction_on' ?_ ?_
-  · intro p p' hp hp'
-    have e : finitePlaceLaurentEvaluate v (p + p') =
-        finitePlaceLaurentEvaluate v p + finitePlaceLaurentEvaluate v p' := by
-      ext s
-      exact map_add _ _ _
-    rw [e]
-    exact Submodule.add_mem _ hp hp'
-  · intro k c
-    obtain ⟨w, z, Φ, f, hΦ, hΦc, hF, hfi⟩ :=
-      exists_equalRank_JPSS_monomial v ρ hρ l hl τ hτ m hm hcovl hcovm k
-    have he (s : ℂ) : equalRankZetaKernel v ρ l τ m w z Φ s = f s := by
-      funext q
-      have hq : leftUnipotentProjection v q.out⁻¹ = q :=
-        inverseCoset_out_inv (Gn.N (n+1) Fv) q
-      simpa only [equalRankZetaKernel, hq] using (hF q.out⁻¹ s).symm
-    have hz : equalRankZeta v ρ l τ m (leftUnipotentQuotientMeasure (n+1) v) w z Φ ∈ entireEqualRankZetaSpan v ρ l τ m (leftUnipotentQuotientMeasure (n+1) v) :=
-      Submodule.subset_span ⟨w, z, Φ, hΦ, hΦc, fun s => (he s).symm ▸ (hfi s).1, rfl⟩
-    have hcalc (s : ℂ) : equalRankZeta v ρ l τ m (leftUnipotentQuotientMeasure (n+1) v) w z Φ s =
-        ((v.asIdeal.absNorm : ℂ) ^ (-s)) ^ k := by
-      rw [equalRankZeta, he]
-      exact (hfi s).2
-    have hval : finitePlaceLaurentEvaluate v (LaurentPolynomial.C c * LaurentPolynomial.T k) =
-        c • equalRankZeta v ρ l τ m (leftUnipotentQuotientMeasure (n+1) v) w z Φ := by
-      funext s
-      rw [Pi.smul_apply, smul_eq_mul, hcalc, finitePlaceLaurentEvaluate,
-        LaurentPolynomial.eval₂_C_mul_T]
-      simp [finitePlaceLaurentParameter]
-    rw [hval]
-    exact Submodule.smul_mem _ _ hz
 
 end TruthMines.Core.NumberTheory.Automorphic.RankinSelberg

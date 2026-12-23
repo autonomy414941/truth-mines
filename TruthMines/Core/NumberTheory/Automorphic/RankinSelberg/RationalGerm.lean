@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.NumberTheory.Automorphic.RankinSelberg.EqualRankLaurent
+public import TruthMines.Core.NumberTheory.Automorphic.RankinSelberg.LocalZetaKernel
 public import TruthMines.Core.NumberTheory.Automorphic.RankinSelberg.LaurentIdeal
 public import Mathlib.Order.Filter.Germ.Basic
 public import Mathlib.Algebra.Polynomial.Roots
@@ -29,25 +29,6 @@ variable {K : Type*} [Field K] [NumberField K] (v : FinPlace K)
 
 local notation "q" => (v.asIdeal.absNorm : ℝ)
 local notation "𝒢" => Filter.Germ (atTop : Filter ℝ) ℂ
-
-theorem finitePlaceLaurentParameter_norm (s : ℂ) :
-    ‖(finitePlaceLaurentParameter v s : ℂ)‖ = q ^ (-s.re) := by
-  have hq : 0 < q := by
-    exact_mod_cast Nat.zero_lt_one.trans (NumberField.HeightOneSpectrum.one_lt_absNorm v)
-  change ‖(v.asIdeal.absNorm : ℂ) ^ (-s)‖ = _
-  rw [← Complex.ofReal_natCast, Complex.norm_cpow_eq_rpow_re_of_pos hq, Complex.neg_re]
-
-/-- Every positive convergence radius corresponds to an actual right
-half-plane in the complex local exponent. -/
-theorem exists_right_halfPlane_parameter_norm_lt (r : ℝ) (hr : 0 < r) :
-    ∃ R : ℝ, ∀ s : ℂ, R < s.re → ‖(finitePlaceLaurentParameter v s : ℂ)‖ < r := by
-  have hq : 1 < q := by exact_mod_cast NumberField.HeightOneSpectrum.one_lt_absNorm v
-  let R := -Real.log r / Real.log q
-  refine ⟨R, fun s hs => ?_⟩
-  rw [finitePlaceLaurentParameter_norm, Real.rpow_def_of_pos (zero_lt_one.trans hq),
-    ← Real.exp_log hr, Real.exp_lt_exp]
-  have h := (div_lt_iff₀ (Real.log_pos hq)).mp hs
-  linarith [mul_comm s.re (Real.log q)]
 
 private theorem eventually_parameter_ne_root (a : ℂ) :
     ∀ᶠ r : ℝ in atTop, (finitePlaceLaurentParameter v (r : ℂ) : ℂ) ≠ a := by
