@@ -67,32 +67,11 @@ abbrev l2Vec (Γ : Type*) (n : ℕ) : Type _ :=
 def coordProj (n : ℕ) (i : Fin n) : l2Vec Γ n →L[ℂ] lp (fun _ : Γ => ℂ) 2 :=
   PiLp.proj 2 (fun _ : Fin n => lp (fun _ : Γ => ℂ) 2) i
 
-/-- Inclusion of the `i`-th `ℓ²(Γ)` summand. -/
+/-- Inclusion of the `i`-th `ℓ²(Γ)` summand, constructed via `PiLp.continuousLinearEquiv` and
+`ContinuousLinearMap.single` as in `Bicommutant.entry`. -/
 def coordIncl (n : ℕ) (i : Fin n) : lp (fun _ : Γ => ℂ) 2 →L[ℂ] l2Vec Γ n :=
-  LinearMap.mkContinuous
-    { toFun := fun f => WithLp.toLp 2 (Pi.single (M := fun _ : Fin n => lp (fun _ : Γ => ℂ) 2) i f)
-      map_add' := fun f g => by
-        ext j
-        by_cases h : j = i
-        · subst h; simp
-        · simp [h]
-      map_smul' := fun c f => by
-        ext j
-        by_cases h : j = i
-        · subst h; simp
-        · simp [h] }
-    1
-    (fun f => by
-      have hsq : ‖(WithLp.toLp 2 (Pi.single (M := fun _ : Fin n => lp (fun _ : Γ => ℂ) 2) i f) :
-          l2Vec Γ n)‖ ^ 2 = ‖f‖ ^ 2 := by
-        rw [PiLp.norm_sq_eq_of_L2, Finset.sum_eq_single i]
-        · simp
-        · intro j _ hj; simp [hj]
-        · simp
-      change ‖(WithLp.toLp 2 (Pi.single (M := fun _ : Fin n => lp (fun _ : Γ => ℂ) 2) i f) :
-          l2Vec Γ n)‖ ≤ 1 * ‖f‖
-      nlinarith [norm_nonneg (WithLp.toLp 2 (Pi.single
-          (M := fun _ : Fin n => lp (fun _ : Γ => ℂ) 2) i f) : l2Vec Γ n), norm_nonneg f])
+  ((PiLp.continuousLinearEquiv 2 ℂ (fun _ : Fin n => lp (fun _ : Γ => ℂ) 2)).symm.toContinuousLinearMap).comp
+    (ContinuousLinearMap.single ℂ (fun _ : Fin n => lp (fun _ : Γ => ℂ) 2) i)
 
 omit [Group Γ] in
 @[simp]
@@ -433,24 +412,6 @@ theorem l2Proj_topologicalClosure {n : ℕ} (V : Submodule ℂ (l2Vec Γ n)) :
     V.topologicalClosure.topologicalClosure.starProjection_inner_eq_zero x w
       (by rwa [hcl])).symm
 
-theorem starProjection_isGammaEquiv {n : ℕ} {V : Submodule ℂ (l2Vec Γ n)}
-    (hV : IsL2Module V) [V.HasOrthogonalProjection] :
-    IsGammaEquiv V.starProjection := by
-  have horth : ∀ g : Γ, ∀ y ∈ Vᗮ, diagRight n g y ∈ Vᗮ := by
-    intro g y hy x hx
-    rw [← ContinuousLinearMap.adjoint_inner_left, adjoint_diagRight]
-    exact hy _ (hV.2 g⁻¹ x hx)
-  intro g
-  refine ContinuousLinearMap.ext fun x => ?_
-  simp only [ContinuousLinearMap.comp_apply]
-  symm
-  refine Submodule.eq_starProjection_of_mem_of_inner_eq_zero
-    (hV.2 g _ (V.starProjection_apply_mem x)) fun w hw => ?_
-  have hsub : diagRight n g x - diagRight n g (V.starProjection x) ∈ Vᗮ := by
-    rw [← map_sub]
-    exact horth g _ (V.sub_starProjection_mem_orthogonal x)
-  exact inner_eq_zero_symm.mp (hsub w hw)
-
 theorem isL2Module_top {n : ℕ} : IsL2Module (⊤ : Submodule ℂ (l2Vec Γ n)) :=
   ⟨isClosed_univ, fun _ _ _ => trivial⟩
 
@@ -459,6 +420,20 @@ theorem IsL2Module.orthogonal {n : ℕ} {V : Submodule ℂ (l2Vec Γ n)}
   ⟨V.isClosed_orthogonal, fun g y hy x hx => by
     rw [← ContinuousLinearMap.adjoint_inner_left, adjoint_diagRight]
     exact hy _ (hV.2 g⁻¹ x hx)⟩
+
+theorem starProjection_isGammaEquiv {n : ℕ} {V : Submodule ℂ (l2Vec Γ n)}
+    (hV : IsL2Module V) [V.HasOrthogonalProjection] :
+    IsGammaEquiv V.starProjection := by
+  intro g
+  refine ContinuousLinearMap.ext fun x => ?_
+  simp only [ContinuousLinearMap.comp_apply]
+  symm
+  refine Submodule.eq_starProjection_of_mem_of_inner_eq_zero
+    (hV.2 g _ (V.starProjection_apply_mem x)) fun w hw => ?_
+  have hsub : diagRight n g x - diagRight n g (V.starProjection x) ∈ Vᗮ := by
+    rw [← map_sub]
+    exact hV.orthogonal.2 g _ (V.sub_starProjection_mem_orthogonal x)
+  exact inner_eq_zero_symm.mp (hsub w hw)
 
 theorem IsL2Module.inf {n : ℕ} {V W : Submodule ℂ (l2Vec Γ n)}
     (hV : IsL2Module V) (hW : IsL2Module W) : IsL2Module (V ⊓ W) :=
@@ -484,9 +459,19 @@ theorem IsL2Module.closure_range {m n : ℕ} {T : l2Vec Γ n →L[ℂ] l2Vec Γ 
     (T.range.isClosed_topologicalClosure.preimage (diagRight m g).continuous) hx
 
 /-- The Murray–von Neumann dimension `dim_{L(Γ)}(V)` of a submodule `V ⊆ ℓ²(Γ)^n`, defined as the
-unnormalized matrix trace of the orthogonal projection onto its topological closure. -/
+unnormalized matrix trace of the orthogonal projection onto its topological closure. For a general
+submodule without `Γ`-invariance, this simply evaluates that projection trace; for closed
+`Γ`-invariant submodules (`IsL2Module V`), `l2Proj V` equals `V.starProjection` and lies in
+`M_n(L(Γ))`. -/
 def l2Dim {n : ℕ} (V : Submodule ℂ (l2Vec Γ n)) : ℝ :=
   matrixTrace n (l2Proj V)
+
+omit [Group Γ] in
+private lemma starProjection_adjoint_comp_self {n : ℕ} (V : Submodule ℂ (l2Vec Γ n))
+    [V.HasOrthogonalProjection] :
+    V.starProjection.adjoint ∘L V.starProjection = V.starProjection := by
+  rw [← ContinuousLinearMap.star_eq_adjoint, (isSelfAdjoint_starProjection _).star_eq]
+  exact V.isIdempotentElem_starProjection
 
 theorem l2Dim_topologicalClosure {n : ℕ} (V : Submodule ℂ (l2Vec Γ n)) :
     l2Dim V.topologicalClosure = l2Dim V := by
@@ -512,11 +497,7 @@ theorem l2Dim_nonneg {n : ℕ} (V : Submodule ℂ (l2Vec Γ n)) : 0 ≤ l2Dim V 
     hasOrthogonalProjection_of_isClosed V.isClosed_topologicalClosure
   rw [← l2Dim_topologicalClosure,
     l2Dim_eq_matrixTrace_starProjection _ V.isClosed_topologicalClosure]
-  have hid : V.topologicalClosure.starProjection.adjoint ∘L V.topologicalClosure.starProjection =
-      V.topologicalClosure.starProjection := by
-    rw [← ContinuousLinearMap.star_eq_adjoint, (isSelfAdjoint_starProjection _).star_eq]
-    exact V.topologicalClosure.isIdempotentElem_starProjection
-  rw [← hid]
+  rw [← starProjection_adjoint_comp_self V.topologicalClosure]
   exact matrixTrace_adjoint_comp_self_nonneg _
 
 /-- Orthogonal complement formula: `dim_{L(Γ)}(V) + dim_{L(Γ)}(Vᗮ) = n`. -/
@@ -542,11 +523,7 @@ theorem l2Dim_eq_zero_iff {n : ℕ} {V : Submodule ℂ (l2Vec Γ n)}
   let _ : V.topologicalClosure.HasOrthogonalProjection :=
     hasOrthogonalProjection_of_isClosed hV.1
   rw [← l2Dim_topologicalClosure, l2Dim_eq_matrixTrace_starProjection _ hV.1] at h
-  have hid : V.topologicalClosure.starProjection.adjoint ∘L V.topologicalClosure.starProjection =
-      V.topologicalClosure.starProjection := by
-    rw [← ContinuousLinearMap.star_eq_adjoint, (isSelfAdjoint_starProjection _).star_eq]
-    exact V.topologicalClosure.isIdempotentElem_starProjection
-  rw [← hid] at h
+  rw [← starProjection_adjoint_comp_self V.topologicalClosure] at h
   have hP0 : V.topologicalClosure.starProjection = 0 :=
     (matrixTrace_adjoint_comp_self_eq_zero_iff (starProjection_isGammaEquiv hV)).mp h
   rw [eq_bot_iff]
@@ -669,17 +646,12 @@ private lemma tendsto_resolvent_trace {m n : ℕ}
     have hL : invAε ∘L Aε = 1 := u.inv_mul
     have hR : Aε ∘L invAε = 1 := u.mul_inv
     have hcomm : A ∘L invAε = invAε ∘L A := by
-      have h1 : Aε ∘L A = A ∘L Aε := by
+      have h1 : Commute A (u : l2Vec Γ n →L[ℂ] l2Vec Γ n) := by
+        change A ∘L Aε = Aε ∘L A
         ext z j g
         simp [Aε]
         congr 1
-      have hstep1 : invAε ∘L Aε ∘L A ∘L invAε = A ∘L invAε := by
-        rw [← ContinuousLinearMap.comp_assoc invAε Aε, hL]; ext z; simp
-      have hstep2 : invAε ∘L A ∘L Aε ∘L invAε = invAε ∘L A := by
-        rw [hR]; ext z; simp
-      rw [← hstep1, ← hstep2]
-      rw [← ContinuousLinearMap.comp_assoc Aε A invAε, h1,
-        ContinuousLinearMap.comp_assoc]
+      exact h1.units_inv_right
     have hSk : S k x = A y := by
       change (invAε ∘L A) x = A (invAε x)
       rw [← hcomm]; rfl
@@ -814,18 +786,8 @@ theorem l2Dim_ker_add_range {m n : ℕ}
     have huL : invAε ∘L Aε = 1 := u.inv_mul
     have huR : Aε ∘L invAε = 1 := u.mul_inv
     have hAεeq : IsGammaEquiv Aε := (hT.adjoint.comp hT).add (isGammaEquiv_one.smul _)
-    have hinvAeq : IsGammaEquiv invAε := by
-      intro g
-      have h1 : invAε ∘L Aε ∘L diagRight n g ∘L invAε = diagRight n g ∘L invAε := by
-        rw [← ContinuousLinearMap.comp_assoc invAε Aε, huL]
-        ext x; simp
-      have h2 : invAε ∘L diagRight n g ∘L Aε ∘L invAε = invAε ∘L diagRight n g := by
-        rw [huR]; ext x; simp
-      rw [← h1, ← h2]
-      have hc : Aε ∘L diagRight n g ∘L invAε = diagRight n g ∘L Aε ∘L invAε := by
-        rw [← ContinuousLinearMap.comp_assoc Aε (diagRight n g) invAε, ← hAεeq g,
-          ContinuousLinearMap.comp_assoc]
-      rw [hc]
+    have hinvAeq : IsGammaEquiv invAε := fun g =>
+      Commute.units_inv_right (hAεeq g)
     have hinter : invBε ∘L T = T ∘L invAε := by
       have hTA : Bε ∘L T = T ∘L Aε := by
         ext x j g
@@ -1150,25 +1112,37 @@ theorem exists_restrictEquiv_l2Dim (H : Subgroup Γ) [Finite (Γ ⧸ H)] (n : �
   let eQ : Fin d ≃ Γ ⧸ H := (finCongr hd.symm).trans (Fintype.equivFin (Γ ⧸ H)).symm
   let r : Fin d → Γ := fun j => Quotient.out (eQ j)
   let eG : Fin d × H ≃ Γ :=
-    { toFun := fun p => r p.1 * p.2
-      invFun := fun g =>
-        let j := eQ.symm (QuotientGroup.mk g)
-        have hrel : (r j)⁻¹ * g ∈ H := by
-          have heq : QuotientGroup.mk (s := H) (r j) = QuotientGroup.mk g := by
-            simp [r, j, Quotient.out_eq]
-          exact QuotientGroup.eq.mp heq
-        (j, ⟨(r j)⁻¹ * g, hrel⟩)
-      left_inv := by
-        rintro ⟨j, h⟩
-        have hmk : QuotientGroup.mk (s := H) (r j * h) = eQ j := by
-          have : QuotientGroup.mk (s := H) (r j * h) = QuotientGroup.mk (r j) :=
-            QuotientGroup.eq.mpr (by simp [h.2])
-          rw [this]
-          exact Quotient.out_eq (eQ j)
-        ext
-        · simp [hmk]
-        · simp [hmk]
-      right_inv := fun g => by simp }
+    (Equiv.prodCongr eQ (Equiv.refl H)).trans
+      (Subgroup.groupEquivQuotientProdSubgroup (s := H)).symm
+  have heG_apply : ∀ (j : Fin d) (h : H), eG (j, h) = r j * h := fun j h => by
+    have hval2 : ∀ {s t u : Set Γ} (_h1 : s = t) (_h2 : t = u)
+        (e1 : ({ y : Γ // y ∈ u } ≃ s) = ({ y : Γ // y ∈ u } ≃ t))
+        (e2 : ({ y : Γ // y ∈ u } ≃ t) = ({ y : Γ // y ∈ u } ≃ { y : Γ // y ∈ u }))
+        (a : { y : Γ // y ∈ u }), ((e1.mpr (id (e2.mpr (Equiv.refl _)))) a).1 = a.1 := by
+      rintro s t _ rfl rfl e1 e2 a; rfl
+    have hfwd : ∀ (x : Γ),
+        ((Subgroup.groupEquivQuotientProdSubgroup (s := H)) x).1 = QuotientGroup.mk x ∧
+        ((Subgroup.groupEquivQuotientProdSubgroup (s := H)) x).2.1 =
+          (Quotient.out (QuotientGroup.mk (s := H) x))⁻¹ * x := fun x => by
+      simp only [Subgroup.groupEquivQuotientProdSubgroup, Trans.trans, Equiv.trans_apply,
+        Equiv.sigmaEquivProd_apply, Equiv.sigmaCongrRight_apply,
+        Subgroup.leftCosetEquivSubgroup, Equiv.coe_fn_mk]
+      refine ⟨rfl, ?_⟩
+      congr 1
+      open scoped Pointwise in
+      exact hval2 (s := Quotient.out (QuotientGroup.mk (s := H) x) • (H : Set Γ))
+        (t := { y : Γ | (y : Γ ⧸ H) = Quotient.mk'' (Quotient.out (QuotientGroup.mk (s := H) x)) })
+        (u := { y : Γ | (y : Γ ⧸ H) = QuotientGroup.mk x })
+        (QuotientGroup.eq_class_eq_leftCoset H _).symm
+        (by ext y; simp [Quotient.out_eq]) _ _ _
+    change (Subgroup.groupEquivQuotientProdSubgroup (s := H)).symm (eQ j, h) = Quotient.out (eQ j) * h
+    rw [Equiv.symm_apply_eq]
+    have hmk : QuotientGroup.mk (s := H) (Quotient.out (eQ j) * h) = eQ j := by
+      rw [show QuotientGroup.mk (s := H) (Quotient.out (eQ j) * h) = QuotientGroup.mk (Quotient.out (eQ j)) from
+        QuotientGroup.eq.mpr (by simp [h.2])]
+      exact Quotient.out_eq (eQ j)
+    obtain ⟨hfst, hsnd⟩ := hfwd (Quotient.out (eQ j) * h)
+    exact Prod.ext (by rw [hfst, hmk]) (Subtype.ext (by rw [hsnd, hmk]; simp))
   let eIdx : Fin n × Fin d ≃ Fin (n * d) := finProdFinEquiv
   have hmem_slice : ∀ (f : l2Vec Γ n) (i : Fin n) (j : Fin d),
       Memℓp (fun h : H => f i (r j * h)) 2 := by
@@ -1195,11 +1169,14 @@ theorem exists_restrictEquiv_l2Dim (H : Subgroup Γ) [Finite (Γ ⧸ H)] (n : �
         ⟨fun g => f (eIdx (i, (eG.symm g).1)) (eG.symm g).2, hmem_inv f i⟩
       left_inv := fun f => by
         ext i g
-        simp [eG]
+        simp only [Equiv.symm_apply_apply]
+        change f i (r (eG.symm g).1 * (eG.symm g).2) = f i g
+        rw [← heG_apply, eG.apply_symm_apply]
       right_inv := fun f => by
         ext k h
-        have hsym : eG.symm (r (eIdx.symm k).2 * h) = ((eIdx.symm k).2, h) :=
-          eG.symm_apply_apply ((eIdx.symm k).2, h)
+        have hsym : eG.symm (r (eIdx.symm k).2 * h) = ((eIdx.symm k).2, h) := by
+          rw [← heG_apply]
+          exact eG.symm_apply_apply ((eIdx.symm k).2, h)
         simp [hsym]
       map_add' := fun _ _ => by ext k h; rfl
       map_smul' := fun _ _ => by ext k h; rfl
@@ -1218,11 +1195,14 @@ theorem exists_restrictEquiv_l2Dim (H : Subgroup Γ) [Finite (Γ ⧸ H)] (n : �
             simpa using lp.norm_rpow_eq_tsum (by norm_num : (0 : ℝ) < (2 : ENNReal).toReal)
               (⟨fun h : H => f i (r j * h), hmem_slice f i j⟩ : lp (fun _ : H => ℂ) 2)
           simp_rw [Equiv.symm_apply_apply, hL, hR]
-          have hs : Summable (fun q : Fin d × H => ‖f i (r q.1 * q.2)‖ ^ 2) := by
+          have hs : Summable (fun q : Fin d × H => ‖f i (eG q)‖ ^ 2) := by
             have hs0 : Summable (fun g : Γ => ‖f i g‖ ^ 2) := by
               simpa using (memℓp_gen_iff (by norm_num)).mp (f i).2
             exact hs0.comp_injective eG.injective
-          rw [← eG.tsum_eq]
+          have hterm_eq : ∀ j : Fin d, ∀ h : H, ‖f i (r j * h)‖ ^ 2 = ‖f i (eG (j, h))‖ ^ 2 :=
+            fun j h => by rw [heG_apply]
+          simp_rw [hterm_eq]
+          rw [← eG.tsum_eq (fun g : Γ => ‖f i g‖ ^ 2)]
           symm
           exact (hs.tsum_prod' fun j => hs.comp_injective (fun _ _ hh => by simpa using hh)).trans
             (tsum_fintype _)

@@ -94,40 +94,20 @@ theorem matrixTrace_projection_eq_nat_iff {n : ℕ}
     constructor <;> intro h <;> linarith
   rw [hiff, matrixTrace_projection_eq_zero_iff hsub hsub_eq, sub_eq_zero, eq_comm]
 
-private def liftOne (a : lp (fun _ : Γ => ℂ) 2 →L[ℂ] lp (fun _ : Γ => ℂ) 2) :
-    l2Vec Γ 1 →L[ℂ] l2Vec Γ 1 :=
-  coordIncl 1 0 ∘L a ∘L coordProj 1 0
+private def liftOne :
+    (lp (fun _ : Γ => ℂ) 2 →L[ℂ] lp (fun _ : Γ => ℂ) 2) →⋆ₐ[ℂ] (l2Vec Γ 1 →L[ℂ] l2Vec Γ 1) :=
+  amplify (lp (fun _ : Γ => ℂ) 2) (Fin 1)
 
 private lemma liftOne_isGammaEquiv {a : lp (fun _ : Γ => ℂ) 2 →L[ℂ] lp (fun _ : Γ => ℂ) 2}
-    (ha : a ∈ groupVonNeumann Γ) : IsGammaEquiv (liftOne a) := by
-  rw [isGammaEquiv_iff_entries_mem]
-  intro i j
-  fin_cases i
-  fin_cases j
-  have : entryCLM 0 0 (liftOne a) = a := by
-    ext f g
-    simp [liftOne, entryCLM]
-  exact this.symm ▸ ha
-
-omit [Group Γ] in
-private lemma liftOne_isStarProjection {p : lp (fun _ : Γ => ℂ) 2 →L[ℂ] lp (fun _ : Γ => ℂ) 2}
-    (hp : IsStarProjection p) : IsStarProjection (liftOne p) := by
-  refine ⟨?_, ?_⟩
-  · ext x i g
-    fin_cases i
-    have hid := congrArg (fun R => R (x 0) g) hp.isIdempotentElem
-    simpa [liftOne, mul_apply_eq_comp] using hid
-  · rw [IsSelfAdjoint, ContinuousLinearMap.star_eq_adjoint]
-    have hsa : p.adjoint = p := by
-      rw [← ContinuousLinearMap.star_eq_adjoint]
-      exact hp.isSelfAdjoint
-    simp [liftOne, ContinuousLinearMap.adjoint_comp, hsa, ContinuousLinearMap.comp_assoc]
+    (ha : a ∈ groupVonNeumann Γ) : IsGammaEquiv (liftOne a) := fun g => by
+  change liftOne (rightTranslation g) * liftOne a = liftOne a * liftOne (rightTranslation g)
+  rw [← map_mul, ← map_mul, ((mem_groupVonNeumann_iff Γ a).mp ha g).symm]
 
 private lemma matrixTrace_liftOne (a : lp (fun _ : Γ => ℂ) 2 →L[ℂ] lp (fun _ : Γ => ℂ) 2) :
     matrixTrace 1 (liftOne a) = (groupTrace a).re := by
   have : entryCLM 0 0 (liftOne a) = a := by
     ext f g
-    simp [liftOne, entryCLM]
+    rfl
   simp [matrixTrace, this]
 
 private lemma groupTrace_im_of_isStarProjection
@@ -143,7 +123,7 @@ private lemma groupTrace_im_of_isStarProjection
 theorem groupTrace_projection_bounds
     {p : lp (fun _ : Γ => ℂ) 2 →L[ℂ] lp (fun _ : Γ => ℂ) 2} (hp : IsStarProjection p) :
     0 ≤ (groupTrace p).re ∧ (groupTrace p).re ≤ 1 ∧ (groupTrace p).im = 0 := by
-  have h := liftOne_isStarProjection hp
+  have h := hp.map liftOne
   rw [← matrixTrace_liftOne p]
   exact ⟨matrixTrace_projection_nonneg h, by simpa using matrixTrace_projection_le h,
     groupTrace_im_of_isStarProjection hp⟩
@@ -156,7 +136,7 @@ theorem groupTrace_projection_eq_zero_iff
   refine ⟨fun h => ?_, fun h => by simp [h]⟩
   have hre : matrixTrace 1 (liftOne p) = 0 := by rw [matrixTrace_liftOne, h]; rfl
   have h0 : liftOne p = 0 :=
-    (matrixTrace_projection_eq_zero_iff (liftOne_isStarProjection hp)
+    (matrixTrace_projection_eq_zero_iff (hp.map liftOne)
       (liftOne_isGammaEquiv hmem)).mp hre
   ext f g
   have := congrArg (fun R => R (coordIncl 1 0 f) 0 g) h0
@@ -207,10 +187,8 @@ theorem groupVonNeumann_direct_finite
     (ha : a ∈ groupVonNeumann Γ) (hab : a * b = 1) :
     b * a = 1 := by
   have hcomp : liftOne a ∘L liftOne b = 1 := by
-    ext x i g
-    fin_cases i
-    have h := congrArg (fun R => R (x 0) g) hab
-    simpa [liftOne, mul_apply_eq_comp] using h
+    change liftOne a * liftOne b = 1
+    rw [← map_mul, hab, map_one]
   have hrev := isGammaEquiv_direct_finite (liftOne_isGammaEquiv ha) hcomp
   ext f g
   have h := congrArg (fun R => R (coordIncl 1 0 f) 0 g) hrev
