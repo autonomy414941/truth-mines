@@ -101,6 +101,64 @@ local notation "b'" => (addPointCocycle W τ a' c')
 private abbrev scalarH₂ (u : PointCocycle W τ) :=
   (groupCohomology.functor ℤ H 2).map (scalarCoefficient W τ u)
 
+private theorem scalar_transport_apply {u v : PointCocycle W τ}
+    (h : u = v) (r : H2 (scalarUnitRep τ)) :
+    (groupCohomology.functor ℤ H 2).map (twistCocycleTransport W τ h) (scalarH₂ W τ u r) =
+      scalarH₂ W τ v r := by
+  subst v
+  have e : twistCocycleTransport W τ (rfl : u = u) = 𝟙 (twistUnitRep W τ u) := rfl
+  rw [e,(groupCohomology.functor ℤ H 2).map_id] <;> rfl
+
+private theorem sum_cover_map_comp :
+    groupCohomology.map q (rationalCoverCoeff W σ τ q ν hν b) 2 ≫
+      (groupCohomology.functor ℤ H 2).map (twistCocycleTransport W τ
+        (pointAdd_push W σ τ q ν hν a c)) =
+      groupCohomology.map q (sumCoverCoeff W σ τ q ν hν a c) 2 := by
+  change groupCohomology.map q (rationalCoverCoeff W σ τ q ν hν b) 2 ≫
+    groupCohomology.map (MonoidHom.id H) (twistCocycleTransport W τ
+      (pointAdd_push W σ τ q ν hν a c)) 2 = _
+  rw [← groupCohomology.map_comp] <;> rfl
+
+private theorem apply_comp_equality {A B C : ModuleCat ℤ}
+    (p : A ⟶ B) (q : B ⟶ C) (r : A ⟶ C) (e : p ≫ q = r) (x : A) :
+    q (p x) = r x :=
+  congrArg (fun m : A ⟶ C => m.hom x) e
+
+private theorem sum_cover_map_apply (z : H2 (twistUnitRep W σ b)) :
+    (groupCohomology.functor ℤ H 2).map (twistCocycleTransport W τ
+        (pointAdd_push W σ τ q ν hν a c))
+      (groupCohomology.map q (rationalCoverCoeff W σ τ q ν hν b) 2 z) =
+      groupCohomology.map q (sumCoverCoeff W σ τ q ν hν a c) 2 z := by
+  let A := H2 (twistUnitRep W σ b)
+  let B := H2 (twistUnitRep W τ (PointCocycle.push W σ τ q ν hν b))
+  let C := H2 (twistUnitRep W τ b')
+  let p : A ⟶ B := groupCohomology.map q (rationalCoverCoeff W σ τ q ν hν b) 2
+  let r : A ⟶ C := groupCohomology.map q (sumCoverCoeff W σ τ q ν hν a c) 2
+  let t : B ⟶ C := (groupCohomology.functor ℤ H 2).map
+    (twistCocycleTransport W τ (pointAdd_push W σ τ q ν hν a c))
+  have e : p ≫ t = r := sum_cover_map_comp W σ τ q ν hν a c
+  exact apply_comp_equality p t r e z
+
+/-- The scalar residue equation on the original coefficient cover. -/
+def IsPushResidue (u : PointCocycle W σ) (z : H2 (twistUnitRep W σ u))
+    (r : H2 (scalarUnitRep τ)) : Prop :=
+  scalarH₂ W τ (PointCocycle.push W σ τ q ν hν u) r =
+    groupCohomology.map q (rationalCoverCoeff W σ τ q ν hν u) 2 z
+
+/-- The scalar residue equation on the transported sum cover. -/
+def IsSumPushResidue (z : H2 (twistUnitRep W σ b)) (r : H2 (scalarUnitRep τ)) : Prop :=
+  scalarH₂ W τ b' r = groupCohomology.map q (sumCoverCoeff W σ τ q ν hν a c) 2 z
+
+/-- The sum of the two pushed cocycles and the push of their sum
+give the same residue equation after the canonical coefficient transport. -/
+theorem sumResidueOfPush (z : H2 (twistUnitRep W σ b)) (r : H2 (scalarUnitRep τ))
+    (hr : IsPushResidue W σ τ q ν hν b z r) :
+    IsSumPushResidue W σ τ q ν hν a c z r := by
+  unfold IsPushResidue at hr
+  unfold IsSumPushResidue
+  rw [← sum_cover_map_apply W σ τ q ν hν a c z, ← hr]
+  exact (scalar_transport_apply W τ (pointAdd_push W σ τ q ν hν a c) r).symm
+
 /-- The local difference for left addition is the restriction of
 the *same* global scalar class, whenever both actual local twists
 are trivial. -/
@@ -111,15 +169,14 @@ theorem leftResidual_difference
     (x : H2 (scalarUnitRep σ)) (f : H2 (twistUnitRep W σ b))
     (f₀ : H2 (twistUnitRep W σ a)) (f₁ : H2 (twistUnitRep W σ c))
     (r r₀ r₁ : H2 (scalarUnitRep τ))
-    (hg :
-      groupCohomology.map (MonoidHom.id G) (productScalarCoeff W σ a c) 2 x =
-      groupCohomology.map (MonoidHom.id G) (addProductCoeff W σ a c) 2 f -
-        (groupCohomology.map (MonoidHom.id G) (firstProductCoeff W σ a c) 2 f₀ +
-          groupCohomology.map (MonoidHom.id G) (secondProductCoeff W σ a c) 2 f₁))
-    (hr : scalarH₂ W τ b' r = groupCohomology.map q (sumCoverCoeff W σ τ q ν hν a c) 2 f)
-    (hr₀ : scalarH₂ W τ a' r₀ = groupCohomology.map q (rationalCoverCoeff W σ τ q ν hν a) 2 f₀)
-    (hr₁ : scalarH₂ W τ c' r₁ = groupCohomology.map q (rationalCoverCoeff W σ τ q ν hν c) 2 f₁) :
+    (hg : LeftH2Scalar W σ a c f f₀ f₁ x)
+    (hr : IsSumPushResidue W σ τ q ν hν a c f r)
+    (hr₀ : IsPushResidue W σ τ q ν hν a f₀ r₀)
+    (hr₁ : IsPushResidue W σ τ q ν hν c f₁ r₁) :
     r-(r₀+r₁) = groupCohomology.map q (scalarOnCover σ τ q ν hν) 2 x := by
+  unfold LeftH2Scalar at hg
+  unfold IsSumPushResidue at hr
+  unfold IsPushResidue at hr₀ hr₁
   let U := H2 (productUnitRep W τ a' c')
   let I := groupCohomology.map (MonoidHom.id G) (productScalarCoeff W σ a c) 2
   let J := groupCohomology.map (MonoidHom.id H) (productScalarCoeff W τ a' c') 2

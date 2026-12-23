@@ -152,17 +152,22 @@ theorem leftAddition_global_scalar
     (z-(z₀+z₁)) p hh
   exact ⟨H2π S sc,scalar_class_of_cochain i sc _ p hsc⟩
 
-def LeftClassScalar (a c : PointCocycle W σ)
-    (f : cocycles₂ (twistUnitRep W σ (addPointCocycle W σ a c)))
-    (f₀ : cocycles₂ (twistUnitRep W σ a)) (f₁ : cocycles₂ (twistUnitRep W σ c))
+def LeftH2Scalar (a c : PointCocycle W σ)
+    (z : H2 (twistUnitRep W σ (addPointCocycle W σ a c)))
+    (z₀ : H2 (twistUnitRep W σ a)) (z₁ : H2 (twistUnitRep W σ c))
     (x : H2 (scalarUnitRep σ)) : Prop :=
-  let z := H2π (twistUnitRep W σ (addPointCocycle W σ a c)) f
-  let z₀ := H2π (twistUnitRep W σ a) f₀
-  let z₁ := H2π (twistUnitRep W σ c) f₁
   groupCohomology.map (MonoidHom.id G) (productScalarCoeff W σ a c) 2 x =
     groupCohomology.map (MonoidHom.id G) (addProductCoeff W σ a c) 2 z -
       (groupCohomology.map (MonoidHom.id G) (firstProductCoeff W σ a c) 2 z₀ +
         groupCohomology.map (MonoidHom.id G) (secondProductCoeff W σ a c) 2 z₁)
+
+def LeftClassScalar (a c : PointCocycle W σ)
+    (f : cocycles₂ (twistUnitRep W σ (addPointCocycle W σ a c)))
+    (f₀ : cocycles₂ (twistUnitRep W σ a)) (f₁ : cocycles₂ (twistUnitRep W σ c))
+    (x : H2 (scalarUnitRep σ)) : Prop :=
+  LeftH2Scalar W σ a c
+    (H2π (twistUnitRep W σ (addPointCocycle W σ a c)) f)
+    (H2π (twistUnitRep W σ a) f₀) (H2π (twistUnitRep W σ c) f₁) x
 
 theorem leftAddition_global_H2
     (a b c : PointCocycle W σ) :

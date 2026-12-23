@@ -64,6 +64,16 @@ theorem pointed_invariant_inflation (x : ptH2 ι hKL) :
   have hW := pointed_invariant_factor ι hKW (i x)
   exact hW.trans (hv.trans ((stageInv_inflation ι hKL hKW hLW (jL x)).trans hL.symm))
 
+/-- The finite local invariant is unchanged whenever the actual upper
+class has the prescribed lower class as its inflation. -/
+theorem pointed_invariant_eq_of_compatible (x : ptH2 ι hKL) (y : ptH2 ι hKW)
+    (h : y = ptInflation ι hKL hKW hLW x) :
+    pointedCompletionInvariant ι hKW y = pointedCompletionInvariant ι hKL x := by
+  subst y
+  exact pointed_invariant_inflation ι hKL hKW hLW x
+
+#print axioms pointed_invariant_eq_of_compatible
+
 #print axioms pointed_invariant_inflation
 
 end CasselsPointedBrauerInvariantNaturalityScratch
