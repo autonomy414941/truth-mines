@@ -21,7 +21,7 @@ Ann. of Math. 175 (2012) 1653–1665, Section 3.
 
 @[expose] public section
 
-namespace TruthMines.Core.Probability.StatMech
+namespace TruthMines.Core.Probability.StatMech.SelfAvoidingWalk
 
 open Real HoneycombVertex Finset ENNReal
 
@@ -434,4 +434,4 @@ theorem walkSum_isSelfAvoiding_ne_top {q : ℝ} (hq₀ : 0 ≤ q) (hq₁ : q < 1
   rw [walkSum_reverse (P := fun e ↦ ∃ a' c, e = a' ++ c ∧ IsHalfPlaneWalk a' ∧ c.length ≤ 2)]
   exact (walkSum_le_mul fun l h ↦ h).trans (mul_le_mul' h₂ hK.ge)
 
-end TruthMines.Core.Probability.StatMech
+end TruthMines.Core.Probability.StatMech.SelfAvoidingWalk

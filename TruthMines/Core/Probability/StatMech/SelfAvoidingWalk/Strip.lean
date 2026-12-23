@@ -17,7 +17,7 @@ Reference: H. Duminil-Copin and S. Smirnov, *The connective constant of the hone
 
 @[expose] public section
 
-namespace TruthMines.Core.Probability.StatMech
+namespace TruthMines.Core.Probability.StatMech.SelfAvoidingWalk
 
 open Real HoneycombVertex Finset
 
@@ -228,7 +228,7 @@ theorem IsBridge.re_weight {T : ℕ} (hT : 1 ≤ T) {l : List (Fin 3)} (h : IsBr
   rw [h.2.2] at h₁
   rw [abs_le] at h₂
   have h₃ : winding (0 :: l ++ [0]) = 0 := by omega
-  rw [StatMech.re_weight, h₃]
+  rw [SelfAvoidingWalk.re_weight, h₃]
   simp
 
 theorem IsArch.re_weight {T : ℕ} (hT : 1 ≤ T) {l : List (Fin 3)} (h : IsArch T l) :
@@ -237,7 +237,7 @@ theorem IsArch.re_weight {T : ℕ} (hT : 1 ≤ T) {l : List (Fin 3)} (h : IsArch
   rw [h.2.2.2] at h₁
   rw [abs_le] at h₂
   have h₃ : winding (0 :: l ++ [0]) = 3 ∨ winding (0 :: l ++ [0]) = -3 := by omega
-  rw [StatMech.re_weight, mul_comm]
+  rw [SelfAvoidingWalk.re_weight, mul_comm]
   rcases h₃ with h₃ | h₃ <;> rw [h₃]
   · norm_num
   · rw [← Real.cos_neg (3 * (π / 8))]
@@ -246,4 +246,4 @@ theorem IsArch.re_weight {T : ℕ} (hT : 1 ≤ T) {l : List (Fin 3)} (h : IsArch
 theorem IsBridge.not_isArch {T : ℕ} {l : List (Fin 3)} (h : IsBridge T l) : ¬ IsArch T l :=
   fun h' ↦ by have := h.2.2.symm.trans h'.2.2.2; omega
 
-end TruthMines.Core.Probability.StatMech
+end TruthMines.Core.Probability.StatMech.SelfAvoidingWalk

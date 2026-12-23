@@ -13,9 +13,9 @@ ends at the middle `z` of its last edge, which it enters from the vertex `v`. It
 winding of the list of labels in units of `π / 3`. The list has the last edge first, so `W` belongs
 to the reversed walk, and `γ` itself turns by `W_γ = -W π / 3`.
 
-The observable of Duminil-Copin and Smirnov is the sum `F(z) = ∑ exp (-i σ W_γ) x ^ |l|` over all
-walks `γ` from the source to `z`, with spin `σ = 5 / 8`. The edges have length `1` here, so
-`z - v = exp (i W_γ) / 2`, and the contribution of `γ` to `(z - v) F(z)` is
+The observable of Duminil-Copin and Smirnov is the sum `F(z) = ∑ exp (-i σ W_γ) x ^ |l|` over the
+self-avoiding walks `γ` in the domain from the source to `z`, with spin `σ = 5 / 8`. The edges have
+length `1` here, so `z - v = exp (i W_γ) / 2`, and the contribution of `γ` to `(z - v) F(z)` is
 `exp (3 i W_γ / 8) x ^ |l| / 2`. This is one half of the complex conjugate of the weight of `γ`. The
 relations below are therefore the conjugates of the relations in the paper, up to the factor `2`.
 They are stated for the individual walks, before the summation over `γ`.
@@ -23,9 +23,9 @@ They are stated for the individual walks, before the summation over `γ`.
 The weights satisfy two relations. The weights of the two walks that extend a walk by one edge add
 up to its weight (`sum_weight_cons`), because `2 x cos (π / 8) = 1`. The weights of two walks that
 close the same loop in the two directions cancel (`weight_add_weight_reverse`), because their
-windings differ by `8`. So in a domain on the right of the source, the weights of the walks which
-leave the domain have the sum `1`, up to the walks that are still in the domain
-(`sum_exitWeight_add_domainWeight`). This is the discrete contour integral of the observable.
+windings differ by `8`. So in a domain on the right of the source which contains `walkOrigin`, the
+weights of the walks which leave the domain have the sum `1`, up to the walks that are still in the
+domain (`sum_exitWeight_add_domainWeight`). This is the discrete contour integral of the observable.
 
 Reference: H. Duminil-Copin and S. Smirnov, *The connective constant of the honeycomb lattice equals
 √(2+√2)*, Ann. of Math. 175 (2012) 1653–1665, Lemma 1 and Lemma 2.
@@ -33,7 +33,7 @@ Reference: H. Duminil-Copin and S. Smirnov, *The connective constant of the hone
 
 @[expose] public section
 
-namespace TruthMines.Core.Probability.StatMech
+namespace TruthMines.Core.Probability.StatMech.SelfAvoidingWalk
 
 open Real HoneycombVertex Finset
 
@@ -495,9 +495,9 @@ theorem domainWeight_eq (hD : IsRightDomain D) (n : ℕ) :
   simp only [sum_add_distrib]
   rw [h', add_zero]
 
-/-- **The contour integral of the observable.** In a domain on the right of the source, the weights
-of the walks with at most `N` edges which leave the domain with the last edge, and the weights of
-the walks with `N` edges in the domain, have the sum `1`. -/
+/-- **The contour integral of the observable.** In a domain on the right of the source which
+contains `walkOrigin`, the weights of the walks with at most `N` edges which leave the domain with
+the last edge, and the weights of the walks with `N` edges in the domain, have the sum `1`. -/
 theorem sum_exitWeight_add_domainWeight (hD : IsRightDomain D) (ho : walkOrigin ∈ D) (N : ℕ) :
     ∑ n ∈ range N, exitWeight D n + domainWeight D N = 1 := by
   induction N with
@@ -506,4 +506,4 @@ theorem sum_exitWeight_add_domainWeight (hD : IsRightDomain D) (ho : walkOrigin 
     simp [domainWeight, words, sum_filter, this, weight, winding, phase_zero]
   | succ N ih => rw [sum_range_succ, add_assoc, ← domainWeight_eq hD, ih]
 
-end TruthMines.Core.Probability.StatMech
+end TruthMines.Core.Probability.StatMech.SelfAvoidingWalk

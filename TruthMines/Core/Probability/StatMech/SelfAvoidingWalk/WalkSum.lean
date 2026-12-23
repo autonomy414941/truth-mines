@@ -13,7 +13,7 @@ then `walkSum P x ≤ walkSum Q x * walkSum R x`.
 
 @[expose] public section
 
-namespace TruthMines.Core.Probability.StatMech
+namespace TruthMines.Core.Probability.StatMech.SelfAvoidingWalk
 
 open Finset ENNReal
 
@@ -112,4 +112,4 @@ theorem walkSum_le_of_forall_length {C : ℝ≥0∞} {Q : ℕ → List (Fin 3) �
   · rw [walkTerm_of_neg h₁]
     exact zero_le
 
-end TruthMines.Core.Probability.StatMech
+end TruthMines.Core.Probability.StatMech.SelfAvoidingWalk

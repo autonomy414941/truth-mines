@@ -14,9 +14,14 @@ gives, for the generating functions `A T` of arches and `B T` of bridges in the 
 * `cos (3 π / 8) * (x * A T) + x * B T = 1`, if the generating function of all self-avoiding walks
   is finite (`arch_add_bridge_eq_one`).
 
-An arch of width `T + 1` consists of two bridges, so the second relation gives a lower bound
-`c / T` for `B T`. Bridges of different widths are different walks, so the generating function of
-the self-avoiding walks is infinite at the critical fugacity (`walkSum_isSelfAvoiding_eq_top`).
+The factor `x` belongs to the step with which the walk leaves the strip: `x * B T` is the sum over
+the walks that leave the strip on the right side, and it is the quantity `B_T` of the paper.
+
+An arch in the strip of width `T + 1` which reaches the last column consists of two bridges. So, if
+the generating function of all self-avoiding walks is finite, the second relation gives a lower
+bound `c / T` for `B T`. Bridges of different widths are different walks, so the sum of the `B T` is
+finite, too. This is a contradiction. Hence the generating function of the self-avoiding walks is
+infinite at the critical fugacity (`walkSum_isSelfAvoiding_eq_top`).
 
 Reference: H. Duminil-Copin and S. Smirnov, *The connective constant of the honeycomb lattice equals
 √(2+√2)*, Ann. of Math. 175 (2012) 1653–1665, Section 3.
@@ -24,7 +29,7 @@ Reference: H. Duminil-Copin and S. Smirnov, *The connective constant of the hone
 
 @[expose] public section
 
-namespace TruthMines.Core.Probability.StatMech
+namespace TruthMines.Core.Probability.StatMech.SelfAvoidingWalk
 
 open Real HoneycombVertex Finset Filter ENNReal
 open scoped Topology
@@ -100,7 +105,8 @@ theorem ofReal_term (c : ℕ) (n : ℕ) :
     ENNReal.ofReal_pow criticalFugacity_pos.le, ← critical, pow_succ]
   ring
 
-/-- The generating function of the bridges of width `T` is at most `1` at the critical fugacity. -/
+/-- At the critical fugacity `x`, the product of `x` and the generating function of the bridges of
+width `T` is at most `1`. -/
 theorem mul_walkSum_isBridge_le_one {T : ℕ} (hT : 1 ≤ T) :
     critical * walkSum (IsBridge T) critical ≤ 1 := by
   rw [walkSum_eq_tsum, ← ENNReal.tsum_mul_left]
@@ -135,7 +141,8 @@ theorem re_exitWeight_strip {T : ℕ} (hT : 1 ≤ T) (n : ℕ) :
     wordCount]
   ring
 
-/-- The relation between arches and bridges at the critical fugacity. -/
+/-- The relation between arches and bridges at the critical fugacity, if the generating function of
+all self-avoiding walks is finite there. -/
 theorem arch_add_bridge_eq_one (hZ : walkSum IsSelfAvoiding critical ≠ ⊤) {T : ℕ} (hT : 1 ≤ T) :
     ENNReal.ofReal (Real.cos (3 * (π / 8))) * (critical * walkSum (IsArch T) critical) +
       critical * walkSum (IsBridge T) critical = 1 := by
@@ -355,4 +362,4 @@ theorem walkSum_isSelfAvoiding_eq_top : walkSum IsSelfAvoiding critical = ⊤ :=
   · rw [hb]
     exact ENNReal.summable_toReal (ne_top_of_le_ne_top hZ (tsum_walkSum_isBridge_le critical))
 
-end TruthMines.Core.Probability.StatMech
+end TruthMines.Core.Probability.StatMech.SelfAvoidingWalk

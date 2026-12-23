@@ -10,18 +10,18 @@ first. The symmetries of the lattice preserve the labels, so whether a walk is s
 only on the list (`nodup_trail_iff`), and one can cut, join and reverse walks as lists.
 
 `winding` is the total turning of a walk in units of `π / 3`, read from its last edge to its first
-one. The two consequences of the theorem of
-turning tangents for walks are:
+one. The two consequences of the theorem of turning tangents for walks are:
 
 * `winding_loop`: the winding of a loop at the end of a self-avoiding walk from a point which sees
   the loop in a half-plane;
-* `abs_winding_le_three`: the winding of a self-avoiding walk is at most `3` if the two end points
-  see it in half-planes.
+* `abs_winding_le_three`: the winding of a self-avoiding walk is at most `3` in absolute value if
+  each end point sees the walk in the half-plane which is symmetric around the edge at this end
+  point.
 -/
 
 @[expose] public section
 
-namespace TruthMines.Core.Probability.StatMech
+namespace TruthMines.Core.Probability.StatMech.SelfAvoidingWalk
 
 open Real HoneycombVertex
 
@@ -371,8 +371,8 @@ theorem winding_loop {s : HoneycombVertex} {p q : List (Fin 3)} {i j : Fin 3} {u
     rw [getLast_map_trail hP']
     exact hu w hw
 
-/-- The winding of a self-avoiding walk is at most `3` if its two end points see the walk in
-half-planes which are symmetric around the last and the first edge. -/
+/-- The winding of a self-avoiding walk is at most `3` in absolute value if its two end points see
+the walk in the half-planes which are symmetric around the last and the first edge. -/
 theorem abs_winding_le_three {s w : HoneycombVertex} {i j : Fin 3} {q : List (Fin 3)}
     (h : (trail s (i :: (q ++ [j]))).Nodup) (hw : walkEnd s (i :: (q ++ [j])) = w)
     (h₁ : ∀ x ∈ trail (step j s) q,
@@ -442,4 +442,4 @@ theorem exists_winding_eq (s : HoneycombVertex) (hs : s.x + s.y + s.z = 0) (l : 
     rw [winding, ← h₁, h₂]
     linarith
 
-end TruthMines.Core.Probability.StatMech
+end TruthMines.Core.Probability.StatMech.SelfAvoidingWalk

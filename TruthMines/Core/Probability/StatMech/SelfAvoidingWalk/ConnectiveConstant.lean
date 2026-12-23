@@ -22,7 +22,7 @@ and critical exponents of O(n) models in two dimensions*, Phys. Rev. Lett. 49 (1
 
 @[expose] public section
 
-namespace TruthMines.Core.Probability.StatMech
+namespace TruthMines.Core.Probability.StatMech.SelfAvoidingWalk
 
 open Real HoneycombVertex Finset Filter
 open scoped Topology ENNReal
@@ -212,4 +212,4 @@ theorem inv_sqrt_le_criticalProbability_honeycomb (v : HoneycombVertex) :
   rw [Real.one_le_sqrt]
   linarith [Real.sqrt_nonneg 2]
 
-end TruthMines.Core.Probability.StatMech
+end TruthMines.Core.Probability.StatMech.SelfAvoidingWalk

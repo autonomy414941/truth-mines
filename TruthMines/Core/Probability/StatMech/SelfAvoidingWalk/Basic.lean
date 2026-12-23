@@ -7,10 +7,12 @@ public import TruthMines.Core.Probability.StatMech.Percolation.Basic
 # Self-avoiding walks and percolation
 
 `sawCount G v n` is the number of self-avoiding walks with `n` steps from the vertex `v` of a graph
-`G`. If `n`-th roots of these numbers converge to `μ`, then `μ` is the connective constant of `G`.
+`G`. If the `n`-th roots of these numbers converge to `μ`, then `μ` is the connective constant of
+`G`.
 
-An infinite open cluster contains self-avoiding walks of every length, so the percolation
-probability satisfies `θ(p) ≤ c n * p ^ n` (`theta_le_sawCount_mul_pow`), and the critical
+Let `G` be locally finite. An infinite open cluster contains self-avoiding walks of every length, so
+the percolation probability satisfies `θ(p) ≤ c n * p ^ n`, where `c n = sawCount G v n`
+(`theta_le_sawCount_mul_pow`). If the connective constant `μ` exists and `μ ≥ 1`, the critical
 probability is at least `1 / μ` (`inv_le_criticalProbability`).
 
 Reference: S. R. Broadbent and J. M. Hammersley, *Percolation processes I. Crystals and mazes*,
@@ -20,7 +22,7 @@ Section 1.4.
 
 @[expose] public section
 
-namespace TruthMines.Core.Probability.StatMech
+namespace TruthMines.Core.Probability.StatMech.SelfAvoidingWalk
 
 open MeasureTheory ProbabilityTheory unitInterval Filter
 open scoped Topology
@@ -90,8 +92,8 @@ theorem measureReal_edges_subset {v w : V} {q : G.Walk v w} (hq : q.IsPath) (p :
     List.toFinset_card_of_nodup (SimpleGraph.Walk.edges_nodup_of_support_nodup hq.support_nodup),
     SimpleGraph.Walk.length_edges]
 
-/-- The percolation probability is at most the mean number of open self-avoiding walks with `n`
-steps. -/
+/-- On a locally finite graph, the percolation probability is at most the mean number of open
+self-avoiding walks with `n` steps. -/
 theorem theta_le_sawCount_mul_pow [G.LocallyFinite] (v : V) (p : I) (n : ℕ) :
     theta G v p ≤ sawCount G v n * (p : ℝ) ^ n := by
   have hfin : {q : (w : V) × G.Walk v w | q.2.IsPath ∧ q.2.length = n}.Finite :=
@@ -110,8 +112,8 @@ theorem theta_le_sawCount_mul_pow [G.LocallyFinite] (v : V) (p : I) (n : ℕ) :
     _ = sawCount G v n * (p : ℝ) ^ n := by
         rw [Finset.sum_const, nsmul_eq_mul, sawCount, Set.ncard_eq_toFinset_card _ hfin]
 
-/-- **The bound of Broadbent and Hammersley**: the critical probability is at least the inverse of
-the connective constant. -/
+/-- **The bound of Broadbent and Hammersley**: on a locally finite graph with a connective constant
+`μ ≥ 1`, the critical probability is at least `1 / μ`. -/
 theorem inv_le_criticalProbability [G.LocallyFinite] {v : V} {μ : ℝ} (hμ : 1 ≤ μ)
     (h : Tendsto (fun n ↦ (sawCount G v n : ℝ) ^ (n : ℝ)⁻¹) atTop (𝓝 μ)) :
     μ⁻¹ ≤ criticalProbability G v := by
@@ -142,4 +144,4 @@ theorem inv_le_criticalProbability [G.LocallyFinite] {v : V} {μ : ℝ} (hμ : 1
   rw [← Real.rpow_inv_natCast_pow (Nat.cast_nonneg (sawCount G v n)) hn₀]
   exact pow_le_pow_left₀ (by positivity) hn.le n
 
-end TruthMines.Core.Probability.StatMech
+end TruthMines.Core.Probability.StatMech.SelfAvoidingWalk

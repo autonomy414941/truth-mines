@@ -20,7 +20,7 @@ tangents needs: edges without a common vertex are separated, and the angles betw
 
 @[expose] public section
 
-namespace TruthMines.Core.Probability.StatMech
+namespace TruthMines.Core.Probability.StatMech.SelfAvoidingWalk
 
 open Complex Real
 
@@ -427,4 +427,4 @@ theorem planeDot_step (i : Fin 3) (v w : HoneycombVertex) :
   · linear_combination ((1 - 2 * ((v.x : ℝ) + v.y + v.z)) * (w.y - w.z - (v.y - v.z)) / 2) * h₃
   · linear_combination (-(1 - 2 * ((v.x : ℝ) + v.y + v.z)) * (w.y - w.z - (v.y - v.z)) / 2) * h₃
 
-end TruthMines.Core.Probability.StatMech
+end TruthMines.Core.Probability.StatMech.SelfAvoidingWalk

@@ -11,8 +11,9 @@ discrete form of Hopf's argument for the theorem of turning tangents gives, for 
 `a` to `z`, that its turning is the sum of its views from `a` and from `z` (`turning_eq_view`).
 
 For a simple closed path which is the end of a simple path from a point `s` that sees the whole
-closed path in a half-plane, this gives the exact value of the turning (`turning_loop`). If the two
-end points of a path see it in half-planes, the turning is at most `π` (`abs_turning_le_pi`).
+closed path in a half-plane, this gives the exact value of the turning (`turning_loop`). If each
+end point of a simple path sees the path in the half-plane which is symmetric around the edge at
+this end point, the turning is at most `π` in absolute value (`abs_turning_le_pi`).
 
 "Simple" is used in the form of a separation property: two disjoint segments `[a, b]` and `[c, d]`
 satisfy `Separated a b c d`, which says that the differences between points of the first and points
@@ -24,7 +25,7 @@ Reference: H. Hopf, *Über die Drehung der Tangenten und Sehnen ebener Kurven*, 
 
 @[expose] public section
 
-namespace TruthMines.Core.Probability.StatMech
+namespace TruthMines.Core.Probability.StatMech.SelfAvoidingWalk
 
 open Complex Real
 
@@ -118,7 +119,7 @@ def SimplePath : List ℂ → Prop
 theorem Corner.turnAngle_add {a b c : ℂ} (h : Corner a b c) :
     turnAngle (b - a) (c - a) + turnAngle (c - a) (c - b) = turnAngle (b - a) (c - b) := by
   obtain ⟨u, h₁, h₂⟩ := h
-  refine StatMech.turnAngle_add h₁ ?_ h₂
+  refine SelfAvoidingWalk.turnAngle_add h₁ ?_ h₂
   rw [← sub_add_sub_cancel c b a, planeDot_add]
   exact add_pos h₂ h₁
 
@@ -172,8 +173,8 @@ theorem view_eq_sub {p : ℂ} {φ : ℂ → ℝ} (l : List ℂ) :
     rw [List.getLast_cons (by simp), view, h.1, ih d h.2]
     ring
 
-/-- A path that starts and ends in the same direction from `s`, as seen in a half-plane, has the
-view given by its two end points. -/
+/-- If `p` sees the whole path in an open half-plane, the view of the path from `p` is the angle
+between its two end points. -/
 theorem view_eq_turnAngle {u p c : ℂ} {l : List ℂ} (h : ∀ q ∈ c :: l, 0 < planeDot u (q - p)) :
     view p (c :: l) = turnAngle (c - p) ((c :: l).getLast (by simp) - p) := by
   have key : ∀ q ∈ c :: l, ∀ r ∈ c :: l,
@@ -260,8 +261,8 @@ theorem turning_loop {u v c d z : ℂ} {l P : List ℂ}
   rw [turnAngle_sub_comm c z v]
   linarith
 
-/-- The turning of a simple path is at most `π` if the two end points see the path in half-planes
-which are symmetric around the first and the last step. -/
+/-- The turning of a simple path is at most `π` in absolute value if the two end points see the path
+in the half-planes which are symmetric around the first and the last step. -/
 theorem abs_turning_le_pi {w c z s : ℂ} {l : List ℂ} (hz : (c :: l).getLast (by simp) = z)
     (hws : w ≠ s) (h : SimplePath (w :: c :: (l ++ [s])))
     (h₁ : ∀ q ∈ c :: l, 0 < planeDot (z - s) (q - s)) (h₂ : 0 ≤ planeDot (z - s) (w - s))
@@ -290,4 +291,4 @@ theorem abs_turning_le_pi {w c z s : ℂ} {l : List ℂ} (hz : (c :: l).getLast 
   rw [abs_le]
   constructor <;> linarith [h₅.1, h₅.2, h₆.1, h₆.2]
 
-end TruthMines.Core.Probability.StatMech
+end TruthMines.Core.Probability.StatMech.SelfAvoidingWalk

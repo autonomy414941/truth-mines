@@ -5,8 +5,9 @@
 This directory covers a part of Target 3 (*Critical scaling limits & Loewner evolution*) of the
 approved `lattice-statmech-critical` foundation track in
 [`FOUNDATIONS.md`](../../../FOUNDATIONS.md): Smirnov's parafermionic observable, one of the
-"classical 2D critical observables" of that target. The namespace is
-`TruthMines.Core.Probability.StatMech`. The theorems are classical, and no new result is claimed.
+"classical 2D critical observables" of that target. The declarations are in
+`TruthMines.Core.Probability.StatMech.SelfAvoidingWalk`, a part of the namespace of the track. The
+theorems are classical, and no new result is claimed.
 
 ## Main results
 
@@ -38,14 +39,17 @@ middle of the last edge and `v` is the vertex before it.
 1. **The contour integral** (`sum_exitWeight_add_domainWeight`). The weights of the two walks that
    extend a walk by one edge add up to its weight, because `2 x cos (π / 8) = 1`. If the new edge
    closes a loop, the walk that goes around the loop in the other direction has the opposite weight.
-   So the walks that leave a domain have total weight `1`, up to the walks that are still inside
-   after `N` steps.
+   So, in a domain which contains the first vertex and lies on the right of the source, the walks
+   that leave the domain have total weight `1`, up to the walks that are still inside after `N`
+   steps.
 2. **The turning of a loop** (`winding_loop`). The cancellation needs the exact value of the turning
    of a loop at the end of a self-avoiding walk. It follows from a discrete form of Hopf's theorem
    of turning tangents (`turning_eq_view`): the turning of a simple polygonal path is the sum of the
    angles by which it moves as seen from its two end points.
 3. **The strip.** In a strip of width `T`, let `A_T` and `B_T` be the generating functions of the
-   walks that leave on the left and on the right. Then `B_T ≤ 1`
+   walks that leave on the left and on the right, where the step which leaves the strip is counted.
+   Without this step the walks are arches and bridges, so `B_T` is `x` times the generating function
+   of the bridges. Then `B_T ≤ 1`
    (`mul_walkSum_isBridge_le_one`), and `cos (3 π / 8) A_T + B_T = 1` if the generating function of
    all self-avoiding walks is finite at `x` (`arch_add_bridge_eq_one`).
 4. **Divergence at `x`** (`walkSum_isSelfAvoiding_eq_top`). By the second relation, `B_T` would be
