@@ -6,12 +6,15 @@ public import TruthMines.Core.Analysis.FluidKinetic.LocalCompactness
 /-!
 # Strong compactness of velocity averages
 
-If `a(v) · ∇ₓ fₙ = gₙ` with `fₙ` and `gₙ` bounded in `L²(X × V)`, then the averages
+Let `ψ ∈ L²(μ)` be a weight that is nondegenerate for `a` with an exponent `0 < α < 2`
+(`IsNondegenerate`). If `a(v) · ∇ₓ fₙ = gₙ` with `fₙ` and `gₙ` bounded in `L²(X × V)`, then the averages
 `∫ fₙ(x, v) ψ(v) dμ(v)` have a subsequence that converges strongly in `L²(K)` for every set `K` of finite
-measure (`exists_subseq_tendsto_velocityAverage`). The densities `fₙ` themselves need only converge
-weakly. Existence proofs for nonlinear kinetic equations use this strong convergence to pass to the
-limit in the collision terms. `exists_subseq_tendsto_velocityAverage_spacetime` states the result for
-`∂ₜ + v · ∇ₓ`.
+measure (`exists_subseq_tendsto_velocityAverage`). Nondegeneracy cannot be dropped: for `a = 0`, `gₙ = 0`
+and `fₙ(x, v) = uₙ(x) φ(v)` the averages are multiples of the arbitrary bounded sequence `uₙ`.
+
+The densities `fₙ` themselves need only converge weakly. Existence proofs for nonlinear kinetic equations
+use this strong convergence to pass to the limit in the collision terms. `exists_subseq_tendsto_velocityAverage_spacetime` states the result for
+`∂ₜ + v · ∇ₓ` and bounded measurable weights that vanish outside a ball, which are nondegenerate.
 
 ## References
 
@@ -36,8 +39,8 @@ variable {X V : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X] [FiniteD
   [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V]
 
 /-- **Compactness of velocity averages.** If `a(v) · ∇ₓ fₙ = gₙ` with `fₙ` and `gₙ` bounded in
-`L²(X × V)` and the weight `ψ` is nondegenerate, then a subsequence of the averages `∫ fₙ ψ dμ`
-converges in `L²(K)` for every set `K` of finite measure. -/
+`L²(X × V)` and the weight `ψ ∈ L²(μ)` is nondegenerate with exponent `0 < α < 2`, then a subsequence
+of the averages `∫ fₙ ψ dμ` converges in `L²(K)` for every set `K` of finite measure. -/
 theorem exists_subseq_tendsto_velocityAverage {μ : Measure V} [IsLocallyFiniteMeasure μ]
     {a : V → X} (ha : Continuous a) {f g : ℕ → X × V → ℂ} {M : ℝ≥0}
     (hf : ∀ n, MemLp (f n) 2 (volume.prod μ)) (hg : ∀ n, MemLp (g n) 2 (volume.prod μ))

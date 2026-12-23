@@ -46,22 +46,24 @@ These are statements about the operator at a fixed time.
 ## Velocity averaging
 
 Let `X` be a finite-dimensional real inner product space (position, or time and position), `V` a
-finite-dimensional real normed space with a locally finite measure `μ`, and `a : V → X` continuous. If
-`a(v) · ∇ₓ f = g` in the sense of distributions with `f, g ∈ L²`, then `f` itself need not be regular in `x`, but
-the averages `∫ f(x, v) ψ(v) dμ(v)` are (Golse–Lions–Perthame–Sentis, J. Funct. Anal. 76 (1988)).
+finite-dimensional real normed space with a locally finite measure `μ`, and `a : V → X` continuous. Suppose that
+`a(v) · ∇ₓ f = g` in the sense of distributions with `f, g ∈ L²`. Then `f` itself need not be regular in `x`. But
+if the weight `ψ ∈ L²(μ)` is nondegenerate for `a` with an exponent `0 < α < 2`, then the average
+`∫ f(x, v) ψ(v) dμ(v)` is in `H^(α/2)` (Golse–Lions–Perthame–Sentis, J. Funct. Anal. 76 (1988)). All the averaging and
+compactness results below use this nondegeneracy condition, or weights for which it is proved.
 
 | Module | Main results |
 | --- | --- |
-| [TransportEquation.lean](TransportEquation.lean) | Weak solutions on `Ω × V` (`IsWeakTransportOn`, `IsWeakTransport`); `C¹` functions are weak solutions with their classical derivative; for `f, g ∈ L²` the equation holds on `X` at almost every velocity (`IsWeakTransport.ae_slice`) |
+| [TransportEquation.lean](TransportEquation.lean) | Weak solutions on `Ω × V`, with `f` and `g` locally integrable by definition (`IsWeakTransportOn`, `IsWeakTransport`); `C¹` functions are weak solutions with their classical derivative; for `f, g ∈ L²` the equation holds on `X` at almost every velocity (`IsWeakTransport.ae_slice`) |
 | [WeightedDuality.lean](WeightedDuality.lean) | Bounds for `∫ ‖ξ‖^α ‖r‖²` by duality with Schwartz functions (`lintegral_rpow_mul_le_of_dual`) |
 | [TransportResolvent.lean](TransportResolvent.lean) | The resolvent symbol `(δ + 2πi ξ · a)⁻¹` of a directional derivative and the resolvent identity in Fourier variables |
 | [VelocityNondegeneracy.lean](VelocityNondegeneracy.lean) | The nondegeneracy condition `∫_{‖e · a(v)‖ ≤ ε} ‖ψ‖² dμ ≤ C ε^α` (`IsNondegenerate`); it holds with `α = 1` for `v · ∇ₓ` and `∂ₜ + v · ∇ₓ` and bounded weights that vanish outside a ball |
 | [VelocityAverage.lean](VelocityAverage.lean) | Velocity averages (`velocityAverage`), their `L²` bound, and the dual estimate for weak solutions |
-| [VelocityAveraging.lean](VelocityAveraging.lean) | **Velocity averaging lemma**: for `0 < α < 2`, `∫ ‖ξ‖^α ‖ρ̂‖² ≤ C' ‖f‖^(2-α) ‖g‖^α` with an explicit `C'`, and `ρ ∈ H^(α/2)(X)` in the sense of Mathlib's `TemperedDistribution.MemSobolev` (`memSobolev_velocityAverage`) |
-| [LocalAveraging.lean](LocalAveraging.lean) | The averaging lemma for solutions on `Ω × V` that are square integrable on compact subsets (`IsWeakTransportOn.memSobolev_velocityAverage`) |
+| [VelocityAveraging.lean](VelocityAveraging.lean) | **Velocity averaging lemma**: for a nondegenerate weight with exponent `0 < α < 2`, `∫ ‖ξ‖^α ‖ρ̂‖² ≤ C' ‖f‖^(2-α) ‖g‖^α` with an explicit `C'`, and `ρ ∈ H^(α/2)(X)` in the sense of Mathlib's `TemperedDistribution.MemSobolev` (`memSobolev_velocityAverage`) |
+| [LocalAveraging.lean](LocalAveraging.lean) | The averaging lemma, for nondegenerate weights that vanish outside a ball, for solutions on `Ω × V` such that `f` and `g` are square integrable on compact subsets (`IsWeakTransportOn.memSobolev_velocityAverage`) |
 | [KineticAveraging.lean](KineticAveraging.lean) | `H^(1/2)` regularity for `v · ∇ₓ f = g`, for `∂ₜ f + v · ∇ₓ f = g`, and locally for weak solutions of the Boltzmann equation with `F, Q(F) ∈ L²_loc` (`IsWeakBoltzmannSolutionOn.memSobolev_half`) |
 | [LocalCompactness.lean](LocalCompactness.lean) | Rellich–Kondrachov theorem for `H^(α/2)(X)`, `α > 0`: bounded sequences have subsequences converging in `L²(K)` for every `K` of finite measure |
-| [VelocityCompactness.lean](VelocityCompactness.lean) | Averages of bounded sequences of solutions are compact in `L²(K)` for every `K` of finite measure (`exists_subseq_tendsto_velocityAverage`) |
+| [VelocityCompactness.lean](VelocityCompactness.lean) | For a nondegenerate weight with exponent `0 < α < 2`, averages of bounded sequences of solutions are compact in `L²(K)` for every `K` of finite measure (`exists_subseq_tendsto_velocityAverage`) |
 
 ### Hypotheses
 

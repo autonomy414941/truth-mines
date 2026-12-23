@@ -17,8 +17,8 @@ finite-dimensional real normed space of velocities with a locally finite measure
 `a : V → X` a continuous velocity field. The equation `a(v) · ∇ₓ f = g` on `X × V` is understood in
 the sense of distributions.
 
-* `IsWeakTransportOn`: the weak formulation on `Ω × V`, tested against smooth functions of `(x, v)` with
-  compact support in `Ω × V`; `IsWeakTransport` is the case `Ω = X`;
+* `IsWeakTransportOn`: the weak formulation on `Ω × V` for locally integrable `f` and `g`, tested against
+  smooth functions of `(x, v)` with compact support in `Ω × V`; `IsWeakTransport` is the case `Ω = X`;
 * `isWeakTransport_of_contDiff`: continuously differentiable functions are weak solutions, with their
   classical derivative on the right-hand side;
 * `IsWeakTransport.ae_slice`: for `f, g ∈ L²(X × V)` the equation holds on `X` at almost every
@@ -44,11 +44,14 @@ variable {X V : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X] [FiniteD
   [MeasurableSpace X] [BorelSpace X] [NormedAddCommGroup V] [NormedSpace ℝ V]
   [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V]
 
-/-- `f` solves the transport equation `a(v) · ∇ₓ f = g` on `Ω × V` in the sense of distributions:
-`∫ f a(v) · ∇ₓ Φ = -∫ g Φ` for every smooth `Φ` with compact support in `Ω × V`. The densities `f` and
-`g` should be locally integrable on `Ω × V`, so that both integrals converge. -/
-def IsWeakTransportOn (μ : Measure V) (a : V → X) (Ω : Set X) (f g : X × V → ℂ) : Prop :=
-  ∀ Φ : X × V → ℂ, ContDiff ℝ ∞ Φ → HasCompactSupport Φ → tsupport Φ ⊆ Ω ×ˢ univ →
+/-- `f` solves the transport equation `a(v) · ∇ₓ f = g` on `Ω × V` in the sense of distributions: `f`
+and `g` are integrable on compact subsets of `Ω × V`, and `∫ f a(v) · ∇ₓ Φ = -∫ g Φ` for every smooth
+`Φ` with compact support in `Ω × V`. Integrability is part of the definition because Lean assigns the
+value `0` to integrals that do not converge. -/
+structure IsWeakTransportOn (μ : Measure V) (a : V → X) (Ω : Set X) (f g : X × V → ℂ) : Prop where
+  integrableOn_density : ∀ S, IsCompact S → S ⊆ Ω ×ˢ univ → IntegrableOn f S (volume.prod μ)
+  integrableOn_source : ∀ S, IsCompact S → S ⊆ Ω ×ˢ univ → IntegrableOn g S (volume.prod μ)
+  integral_eq : ∀ Φ : X × V → ℂ, ContDiff ℝ ∞ Φ → HasCompactSupport Φ → tsupport Φ ⊆ Ω ×ˢ univ →
     ∫ p, f p * fderiv ℝ Φ p (a p.2, 0) ∂(volume.prod μ) = -∫ p, g p * Φ p ∂(volume.prod μ)
 
 /-- `f` solves the transport equation `a(v) · ∇ₓ f = g` on `X × V` in the sense of distributions. -/
@@ -60,7 +63,9 @@ the right-hand side. -/
 theorem isWeakTransport_of_contDiff {μ : Measure V} [IsLocallyFiniteMeasure μ] {a : V → X}
     (ha : Continuous a) {f : X × V → ℂ} (hf : ContDiff ℝ 1 f) :
     IsWeakTransport μ a f fun p => fderiv ℝ f p (a p.2, 0) := by
-  intro Φ hΦ hΦc _
+  refine ⟨fun S hS _ => hf.continuous.continuousOn.integrableOn_compact hS, fun S hS _ =>
+    (((hf.continuous_fderiv one_ne_zero).clm_apply (by fun_prop)).continuousOn).integrableOn_compact
+      hS, fun Φ hΦ hΦc _ => ?_⟩
   have hΦ1 : ContDiff ℝ 1 Φ := hΦ.of_le (by simp)
   have hda : ∀ {F : X × V → ℂ}, ContDiff ℝ 1 F → Continuous fun p => fderiv ℝ F p (a p.2, 0) :=
     fun hF => (hF.continuous_fderiv one_ne_zero).clm_apply (by fun_prop)
@@ -184,7 +189,7 @@ private lemma ae_slice_of_hasCompactSupport (ha : Continuous a) (hf : MemLp f 2 
       have e3 : HasFDerivAt (fun p : X × V => χ p.2 • θ p.1) _ p := e1.smul e2
       rw [e3.fderiv]
       simp
-    have key := h _ hΦ hs (by simp)
+    have key := h.integral_eq _ hΦ hs (by simp)
     simp only [hd] at key
     calc ∫ v, χ v • (∫ x, slicePairing a f g θ (x, v)) ∂μ
         = ∫ v, (∫ x, χ v • slicePairing a f g θ (x, v)) ∂μ := by simp only [integral_smul]

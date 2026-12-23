@@ -99,9 +99,14 @@ theorem IsWeakTransportOn.mul_cutoff (h : IsWeakTransportOn μ a Ω f g) (ha : C
     exact left_ne_zero_of_mul h0 (by rw [h1]; rfl)
   have hcc : HasCompactSupport c := hK.of_isClosed_subset (isClosed_tsupport _) hsub
   have hcc' : HasCompactSupport c' := hK.of_isClosed_subset (isClosed_tsupport _) hsub'
-  refine ⟨memLp_mul_of_hasCompactSupport hf hcs.continuous hcc (hsub.trans hKΩ),
-    (memLp_mul_of_hasCompactSupport hg hcs.continuous hcc (hsub.trans hKΩ)).add
-      (memLp_mul_of_hasCompactSupport hf hc'c hcc' (hsub'.trans hKΩ)), fun Φ hΦ hΦc _ => ?_⟩
+  have hm1 := memLp_mul_of_hasCompactSupport hf hcs.continuous hcc (hsub.trans hKΩ)
+  have hm2 := (memLp_mul_of_hasCompactSupport hg hcs.continuous hcc (hsub.trans hKΩ)).add
+    (memLp_mul_of_hasCompactSupport hf hc'c hcc' (hsub'.trans hKΩ))
+  have hloc {F : X × V → ℂ} (hF : MemLp F 2 (volume.prod μ)) (S : Set (X × V)) (hS : IsCompact S) :
+      IntegrableOn F S (volume.prod μ) :=
+    (hF.locallyIntegrable one_le_two).integrableOn_isCompact hS
+  refine ⟨hm1, hm2, fun S hS _ => hloc hm1 S hS, fun S hS _ => hloc hm2 S hS,
+    fun Φ hΦ hΦc _ => ?_⟩
   have hDΦ : Continuous fun p : X × V => fderiv ℝ Φ p (a p.2, 0) :=
     (hΦ.continuous_fderiv (by simp)).clm_apply (by fun_prop)
   -- the derivative of the localized test function
@@ -126,7 +131,7 @@ theorem IsWeakTransportOn.mul_cutoff (h : IsWeakTransportOn μ a Ω f g) (ha : C
   have hΨc : HasCompactSupport fun p => c p * Φ p := hcc.mul_right
   have hΨ : tsupport (fun p => c p * Φ p) ⊆ Ω ×ˢ univ :=
     (tsupport_mul_subset_left).trans (hsub.trans hKΩ)
-  have key := h _ (hcs.mul hΦ) hΨc hΨ
+  have key := h.integral_eq _ (hcs.mul hΦ) hΨc hΨ
   have i1 : Integrable (fun p => (c p * fderiv ℝ Φ p (a p.2, 0)) * f p) (volume.prod μ) :=
     integrable_mul_of_hasCompactSupport hf (hcs.continuous.mul hDΦ) hcc.mul_right
       (tsupport_mul_subset_left.trans (hsub.trans hKΩ))

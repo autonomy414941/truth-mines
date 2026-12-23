@@ -79,7 +79,8 @@ theorem memSobolev_half_velocityAverage {f g : WithLp 2 (ℝ × E) × E → ℂ}
 
 /-- `F(t, x, v)` is a weak solution of the Boltzmann equation `∂ₜ F + v · ∇ₓ F = Q(F)` with collision
 kernel `K` on the set `Ω` of times and positions: the collision integral converges absolutely at almost
-every point of `Ω × E`, and the equation holds in the sense of distributions on `Ω × E`. -/
+every point of `Ω × E`, and the equation holds in the sense of distributions on `Ω × E`. In particular
+`F` and `Q(F)` are integrable on compact subsets of `Ω × E` (`IsWeakTransportOn`). -/
 structure IsWeakBoltzmannSolutionOn (K : CollisionKernel) (Ω : Set (WithLp 2 (ℝ × E)))
     (F : WithLp 2 (ℝ × E) × E → ℝ) : Prop where
   integrable_netFlux : ∀ᵐ p ∂(volume.restrict Ω).prod (volume : Measure E),
