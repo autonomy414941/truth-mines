@@ -31,7 +31,10 @@ $\Omega(n^2)$ symbols. No superlinear line bound and no superquadratic symbol bo
   `FregeSystem.essential_bound` for every Frege system over every basis.
 - [MethodLimit.lean](MethodLimit.lean): essential formulas are subformulas, hence the quantities
   bounded by `essential_bound` never exceed $|\tau|$ and $|\tau|^2$ (`essential_sum_le_sq`): the
-  method stops at the quadratic barrier.
+  method stops at the quadratic barrier. In terms of depth: all subformula occurrences of $\tau$
+  together have size at most $|\tau| (\mathrm{depth}(\tau) + 1)$ (`Formula.sum_size_subs_le`,
+  `essential_sum_le_size_mul_depth`), so the quadratic bound is an effect of nesting depth and
+  the method gives nothing beyond $|\tau| \log |\tau|$ for tautologies of logarithmic depth.
 - [Quadratic.lean](Quadratic.lean): `FregeSystem.quadratic_lower_bound` — for any basis with a
   negation connective, the towers $\neg^{2n} T$ need $\ge (2n+1)/c_F$ lines and $\ge 2n^2/c_F$
   symbols, with $c_F$ the total symbol size of the rules of $F$.
