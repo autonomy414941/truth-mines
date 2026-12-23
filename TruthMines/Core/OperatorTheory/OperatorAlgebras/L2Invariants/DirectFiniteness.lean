@@ -24,7 +24,7 @@ Using the faithful trace and Murray–von Neumann dimension on `M_n(L(Γ))`, we 
 ## References
 
 * W. Lück, *L²-Invariants: Theory and Applications to Geometry and K-Theory*, Section 1.1.
-* I. Kaplansky, *Fields and Rings*, Part III (direct finiteness of group algebras).
+* I. Kaplansky, *Fields and Rings* (direct finiteness of group algebras).
 -/
 
 @[expose] public section

@@ -314,16 +314,21 @@ theorem matrixTrace_comp_comm {m n : ℕ}
     exact groupTrace_mul_comm (hSm i j) (hTm j i)
   exact congrArg Complex.re hc
 
+omit [Group Γ] in
+private lemma inner_adjoint_comp_self_re_nonneg {m n : ℕ}
+    (T : l2Vec Γ n →L[ℂ] l2Vec Γ m) (x : l2Vec Γ n) :
+    0 ≤ (⟪x, (T.adjoint ∘L T) x⟫_ℂ).re := by
+  rw [ContinuousLinearMap.comp_apply, ContinuousLinearMap.adjoint_inner_right]
+  have := inner_self_eq_norm_sq (𝕜 := ℂ) (T x)
+  change 0 ≤ RCLike.re ⟪T x, T x⟫_ℂ
+  rw [this]
+  positivity
+
 theorem matrixTrace_adjoint_comp_self_nonneg {m n : ℕ}
     (T : l2Vec Γ n →L[ℂ] l2Vec Γ m) :
     0 ≤ matrixTrace n (T.adjoint ∘L T) := by
   rw [matrixTrace_eq_sum_inner]
-  refine Finset.sum_nonneg fun i _ => ?_
-  rw [ContinuousLinearMap.comp_apply, ContinuousLinearMap.adjoint_inner_right]
-  have := inner_self_eq_norm_sq (𝕜 := ℂ) (T (stdBasis n i))
-  change 0 ≤ RCLike.re ⟪T (stdBasis n i), T (stdBasis n i)⟫_ℂ
-  rw [this]
-  positivity
+  exact Finset.sum_nonneg fun i _ => inner_adjoint_comp_self_re_nonneg T (stdBasis n i)
 
 /-- **Faithfulness** of the matrix trace on `M_n(L(Γ))`. -/
 theorem matrixTrace_adjoint_comp_self_eq_zero_iff {m n : ℕ}
@@ -332,16 +337,9 @@ theorem matrixTrace_adjoint_comp_self_eq_zero_iff {m n : ℕ}
   refine ⟨fun h => ?_, fun h => by simp [h]⟩
   have hTm := (isGammaEquiv_iff_entries_mem T).mp hT
   rw [matrixTrace_eq_sum_inner] at h
-  have hterm : ∀ i : Fin n, (⟪stdBasis n i, (T.adjoint ∘L T) (stdBasis n i)⟫_ℂ).re = 0 := by
-    have hnn : ∀ i : Fin n, 0 ≤ (⟪stdBasis n i, (T.adjoint ∘L T) (stdBasis n i)⟫_ℂ).re := by
-      intro i
-      rw [ContinuousLinearMap.comp_apply, ContinuousLinearMap.adjoint_inner_right]
-      have := inner_self_eq_norm_sq (𝕜 := ℂ) (T (stdBasis n i))
-      change 0 ≤ RCLike.re ⟪T (stdBasis n i), T (stdBasis n i)⟫_ℂ
-      rw [this]
-      positivity
-    intro i
-    exact (Finset.sum_eq_zero_iff_of_nonneg (fun j _ => hnn j)).mp h i (Finset.mem_univ i)
+  have hterm : ∀ i : Fin n, (⟪stdBasis n i, (T.adjoint ∘L T) (stdBasis n i)⟫_ℂ).re = 0 :=
+    fun i => (Finset.sum_eq_zero_iff_of_nonneg
+      (fun j _ => inner_adjoint_comp_self_re_nonneg T (stdBasis n j))).mp h i (Finset.mem_univ i)
   rw [← entryCLM_eq_zero_iff]
   intro j i
   have hsum : (∑ r : Fin m, (groupTrace (star (entryCLM r i T) * entryCLM r i T)).re) = 0 := by
@@ -395,22 +393,9 @@ theorem l2Proj_eq_starProjection {n : ℕ} (V : Submodule ℂ (l2Vec Γ n))
 omit [Group Γ] in
 theorem l2Proj_topologicalClosure {n : ℕ} (V : Submodule ℂ (l2Vec Γ n)) :
     l2Proj V.topologicalClosure = l2Proj V := by
-  have hcl : V.topologicalClosure.topologicalClosure = V.topologicalClosure :=
-    V.isClosed_topologicalClosure.submodule_topologicalClosure_eq
   let _ : V.topologicalClosure.HasOrthogonalProjection :=
     hasOrthogonalProjection_of_isClosed V.isClosed_topologicalClosure
-  let _ : V.topologicalClosure.topologicalClosure.HasOrthogonalProjection :=
-    hasOrthogonalProjection_of_isClosed V.topologicalClosure.isClosed_topologicalClosure
-  refine ContinuousLinearMap.ext fun x => ?_
-  change V.topologicalClosure.topologicalClosure.starProjection x =
-    V.topologicalClosure.starProjection x
-  have hmem : V.topologicalClosure.topologicalClosure.starProjection x ∈
-      V.topologicalClosure := by
-    have hm := V.topologicalClosure.topologicalClosure.starProjection_apply_mem x
-    exact (SetLike.ext_iff.mp hcl _).mp hm
-  exact (Submodule.eq_starProjection_of_mem_of_inner_eq_zero hmem fun w hw =>
-    V.topologicalClosure.topologicalClosure.starProjection_inner_eq_zero x w
-      (by rwa [hcl])).symm
+  exact l2Proj_eq_starProjection V.topologicalClosure V.isClosed_topologicalClosure
 
 theorem isL2Module_top {n : ℕ} : IsL2Module (⊤ : Submodule ℂ (l2Vec Γ n)) :=
   ⟨isClosed_univ, fun _ _ _ => trivial⟩
@@ -541,11 +526,7 @@ theorem l2Dim_eq_nat_iff {n : ℕ} {V : Submodule ℂ (l2Vec Γ n)}
   have hcl : Vᗮ.topologicalClosure = Vᗮ := V.isClosed_orthogonal.submodule_topologicalClosure_eq
   rw [hiff, l2Dim_eq_zero_iff (by rw [hcl]; exact hV.orthogonal)]
   let _ : V.HasOrthogonalProjection := hasOrthogonalProjection_of_isClosed hV.1
-  constructor
-  · intro h
-    rw [← Submodule.orthogonal_orthogonal V, h, Submodule.bot_orthogonal_eq_top]
-  · intro h
-    rw [h, Submodule.top_orthogonal_eq_bot]
+  exact V.orthogonal_eq_bot_iff
 
 /-- Orthogonal additivity for nested closed submodules: `V ≤ W` implies
 `dim(V) + dim(W ⊓ Vᗮ) = dim(W)`. -/
@@ -643,7 +624,6 @@ private lemma tendsto_resolvent_trace {m n : ℕ}
     set u := (isUnit_adjoint_comp_self_add_smul T hε).unit
     let invAε : l2Vec Γ n →L[ℂ] l2Vec Γ n := u⁻¹.val
     set y := invAε x
-    have hL : invAε ∘L Aε = 1 := u.inv_mul
     have hR : Aε ∘L invAε = 1 := u.mul_inv
     have hcomm : A ∘L invAε = invAε ∘L A := by
       have h1 : Commute A (u : l2Vec Γ n →L[ℂ] l2Vec Γ n) := by
@@ -783,7 +763,6 @@ theorem l2Dim_ker_add_range {m n : ℕ}
     have hvL : invBε ∘L Bε = 1 := by
       rw [← hBε_eq]
       exact v.inv_mul
-    have huL : invAε ∘L Aε = 1 := u.inv_mul
     have huR : Aε ∘L invAε = 1 := u.mul_inv
     have hAεeq : IsGammaEquiv Aε := (hT.adjoint.comp hT).add (isGammaEquiv_one.smul _)
     have hinvAeq : IsGammaEquiv invAε := fun g =>

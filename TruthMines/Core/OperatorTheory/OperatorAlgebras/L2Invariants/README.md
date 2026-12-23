@@ -23,4 +23,4 @@ set `S : Fin m → Γ`).
 
 * W. Lück, *L²-Invariants: Theory and Applications to Geometry and K-Theory*, Sections 1.1, 1.2, 1.3, and 6.2.
 * F. J. Murray, J. von Neumann, *On rings of operators IV*, Ann. of Math. 44 (1943).
-* I. Kaplansky, *Fields and Rings*, Part III (direct finiteness of group algebras).
+* I. Kaplansky, *Fields and Rings* (direct finiteness of group algebras).
