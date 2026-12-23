@@ -152,21 +152,6 @@ theorem exists_injective_isGibbsMeasure_potts [Nontrivial S] (hβ : 0 ≤ β)
 
 section Lattice
 
-omit [Fintype S] [MeasurableSpace S] [MeasurableSingletonClass S] in
-/-- The probability that the cluster of `x` is infinite is invariant under automorphisms. -/
-theorem randomClusterTheta_map {p : unitInterval} {q : ℝ} (hq : 1 ≤ q) {ξ : Set (Sym2 V)}
-    (hξ : ξ = ∅ ∨ ξ = G.edgeSet) (φ : G ≃g G) (x : V) :
-    randomClusterTheta G ξ (φ x) p q = randomClusterTheta G ξ x p q := by
-  rw [randomClusterTheta, randomClusterTheta,
-    ← infiniteRandomCluster_automorphism hq p hξ φ (measurableSet_infinite_cluster x)]
-  congr 1
-  ext ω
-  have h : cluster G (Sym2.map φ ⁻¹' ω) x = φ ⁻¹' cluster G ω (φ x) :=
-    Set.ext fun y ↦ (mem_cluster_map φ).symm
-  simp only [Set.mem_ofPred_eq, h]
-  exact (Set.infinite_coe_iff.symm.trans
-    ((φ.toEquiv.subtypeEquiv fun _ ↦ Iff.rfl).infinite_iff.trans Set.infinite_coe_iff)).symm
-
 variable {ι : Type*} [Fintype ι] [Nontrivial ι] [Nontrivial S]
 
 theorem integerLattice_spontaneousMagnetization_eq_origin (hβ : 0 ≤ β) (i : S) (x : ι → ℤ) :
@@ -175,7 +160,7 @@ theorem integerLattice_spontaneousMagnetization_eq_origin (hβ : 0 ≤ β) (i : 
   have hq : (1 : ℝ) ≤ Fintype.card S := by exact_mod_cast Fintype.card_pos (α := S)
   obtain ⟨φ, hφ⟩ := integerLattice_transitive (0 : ι → ℤ) x
   rw [integerLattice_spontaneousMagnetization_eq hβ, integerLattice_spontaneousMagnetization_eq hβ,
-    ← hφ, randomClusterTheta_map hq (.inr rfl)]
+    ← hφ, randomClusterTheta_automorphism hq (.inr rfl)]
 
 /-- On the lattice, the Gibbs measure is unique if and only if the spontaneous magnetization at the
 origin vanishes. -/
