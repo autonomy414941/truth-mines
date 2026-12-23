@@ -3,6 +3,7 @@ module
 
 public import TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.AdelicPoisson.RestrictedProduct
 import Mathlib.MeasureTheory.Integral.Pi
+import TruthMines.Core.Analysis.UltrametricCompactSupport
 import Mathlib.Topology.MetricSpace.Ultra.Pi
 
 /-! # Fourier inversion for arbitrary compact locally constant vectors
@@ -106,53 +107,12 @@ private lemma finiteVec_induction {p : ((I → F) → ℂ) → Prop} {f : (I →
     (add : ∀ g h, p g → p h → p (g+h))
     (ballCase : ∀ (x : I → F) (r : ℝ), 0 < r → ∀ z : ℂ,
       p ((closedBall x r).indicator (fun _ => z))) : p f := by
-  obtain ⟨δ,hδ,h⟩ := lebesgue_number_lemma_of_metric hf.2 hf.1.isOpen_fiber
-    (fun x _ => mem_iUnion.mpr ⟨f x,rfl⟩)
-  let r := δ / 2
-  have hr : 0 < r := half_pos hδ
-  have hrd : r < δ := half_lt_self hδ
-  let J := {s : Set (I → F) // ∃ x z, s = closedBall x r ∧ ∀ y ∈ s, f y = z}
-  let U : J → Set (I → F) := Subtype.val
-  have op (j : J) : IsOpen (U j) := by
-    obtain ⟨_,x,z,rfl,-⟩ := j
-    exact IsUltrametricDist.isOpen_closedBall x hr.ne'
-  have cover : tsupport f ⊆ ⋃ j, U j := by
-    intro x hx
-    obtain ⟨z,hz⟩ := h x hx
-    exact mem_iUnion.mpr ⟨⟨_,x,z,rfl,fun y hy => hz (closedBall_subset_ball hrd hy)⟩,
-      mem_closedBall_self hr.le⟩
-  obtain ⟨t,ht⟩ := hf.2.elim_finite_subcover U op cover
-  have disj : Pairwise (fun i j => Disjoint (U i) (U j)) := by
-    rintro ⟨_,x,z,rfl,_⟩ ⟨_,y,z',rfl,_⟩ ne
-    rcases IsUltrametricDist.closedBall_eq_or_disjoint x y r with h | h
-    · exact (ne (Subtype.ext h)).elim
-    · exact h
-  have expansion : f = ∑ j ∈ t, (U j).indicator f := by
-    ext x
-    simp only [Finset.sum_apply]
-    rcases em (∃ j ∈ t, x ∈ U j) with ⟨j, hj, hx⟩ | hx
-    · symm
-      calc
-        _ = (U j).indicator f x := by
-          refine Finset.sum_eq_single_of_mem j hj ?_
-          intro k _ hkj
-          exact Set.indicator_of_notMem
-            (fun h => Set.disjoint_left.mp (disj hkj) h hx) _
-        _ = f x := Set.indicator_of_mem hx _
-    · have notCell (j : J) (hj : j ∈ t) : x ∉ U j := fun h => hx ⟨j, hj, h⟩
-      have vanish : f x = 0 := by
-        by_contra hx'
-        obtain ⟨j, hj, h⟩ := mem_iUnion₂.mp (ht (subset_tsupport f hx'))
-        exact notCell j hj h
-      rw [vanish]
-      symm
-      exact Finset.sum_eq_zero fun j hj => Set.indicator_of_notMem (notCell j hj) _
-  rw [expansion]
-  apply Finset.sum_induction _ p add zero
-  rintro ⟨_,x,z,rfl,hz⟩ _
-  change p ((closedBall x r).indicator f)
-  rw [indicator_congr hz]
-  exact ballCase x r hr z
+  refine TruthMines.Core.Analysis.ultrametric_compactSupport_induction
+    (fun r : Set.Ioi (0 : ℝ) => r.val) hf.1 hf.2 ?_ zero add ?_
+  · intro δ hδ
+    exact ⟨⟨δ / 2, half_pos hδ⟩, half_pos hδ, half_lt_self hδ⟩
+  · intro x r z
+    exact ballCase x r.val r.property z
 
 private lemma closedBall_indicator_eq (x y : I → F) {r : ℝ} (hr : 0 < r) (z : ℂ) :
     (closedBall x r).indicator (fun _ => z) y =

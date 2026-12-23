@@ -1,4 +1,5 @@
--- SPDX-License-Identifier: MIT
+-- SPDX-License-Identifier: Apache-2.0
+-- Adapted in part from Arith.Thesis.Growth (openai/math commit 0a7d702b).
 module
 
 public import TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.AdelicPoisson.SchwartzBruhat
