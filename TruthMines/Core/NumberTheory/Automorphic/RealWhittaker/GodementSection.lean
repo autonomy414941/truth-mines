@@ -31,15 +31,6 @@ theorem flagPivot_prod (M:Gn n ℝ):(∏i, flagPivot M i)=|M.val.det|:=by
     _=|L.val.det| * |K.val.det|:=by rw [dL,ad,mul_one,abs_of_pos pos]
     _=|M.val.det|:=by rw [hM,Units.val_mul,Matrix.det_mul,abs_mul]
 
-private theorem prod_cpow {ι:Type*}(s:Finset ι)(p:ι→ℝ)(hp:∀i,0<p i)(a:ℂ):
-    ((∏i∈s,p i:ℝ):ℂ)^a=∏i∈s,(p i:ℂ)^a:=by
-  classical
-  induction s using Finset.induction_on with
-  | empty=>simp
-  | @insert i s h ih=>
-    rw [Finset.prod_insert h,Finset.prod_insert h,Complex.ofReal_mul,
-      Complex.mul_cpow_ofReal_nonneg (hp i).le (Finset.prod_nonneg (fun j _=>(hp j).le)),ih]
-
 /-- Each prefix determinant contains a fixed pivot in exactly the rows
 strictly after it. Kept separate from complex powers and measure theory. -/
 private theorem prod_prefix {G:Type*}[CommMonoid G](k:ℕ)(f:Fin k→G):
@@ -134,7 +125,7 @@ theorem godement_spherical_section (M:Gn (n+1) ℝ)(a:Fin (n+1)→ℂ)
   obtain ⟨hi,H⟩:=godementSectionKernel_integral M a ha
   refine ⟨hi,?_⟩
   let e:=godementExponent a (Fin.last n)
-  rw [H,←flagPivot_prod M,prod_cpow _ _ (flagPivot_pos M),sphericalVector_pivots]
+  rw [H,←flagPivot_prod M,GodementJacquet.finite_real_prod_cpow _ (fun i=>(flagPivot_pos M i).le),sphericalVector_pivots]
   rw [Fin.prod_univ_castSucc (fun i:Fin (n+1)=>(flagPivot M i:ℂ)^e),
     Fin.prod_univ_castSucc (fun i:Fin (n+1)=>(flagPivot M i:ℂ)^godementExponent a i)]
   have hs (i:Fin n):

@@ -37,6 +37,20 @@ def rectangularEnergy {ι κ : Type*} [Fintype ι] [Fintype κ] (A : Matrix ι �
 
 def matrixEnergy {n : ℕ} (A : Mat[n]) : ℝ := rectangularEnergy A
 
+/-- Complex powers distribute over finite products of nonnegative real factors. -/
+theorem finite_real_prod_cpow {ι : Type*} [Fintype ι] (f : ι → ℝ)
+    (hf : ∀ i, 0 ≤ f i) (z : ℂ) :
+    (((∏ i, f i) : ℝ) : ℂ)^z = ∏ i, (f i : ℂ)^z := by
+  classical
+  have h (s : Finset ι) : (((∏ i ∈ s, f i) : ℝ) : ℂ)^z =
+      ∏ i ∈ s, (f i : ℂ)^z := by
+    induction s using Finset.induction_on with
+    | empty => simp
+    | @insert i s hi hs =>
+      rw [Finset.prod_insert hi, Finset.prod_insert hi, Complex.ofReal_mul]
+      rw [Complex.mul_cpow_ofReal_nonneg (hf i) (Finset.prod_nonneg fun j _ => hf j), hs]
+  exact h Finset.univ
+
 theorem matrixEnergy_eq_sum_sq {n : ℕ} (A : Mat[n]) :
     matrixEnergy A = ∑ j : Fin n, ∑ i : Fin n, (A i j) ^ 2 := rfl
 
