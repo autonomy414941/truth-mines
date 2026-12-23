@@ -354,14 +354,14 @@ theorem uniform_higher_support (ψ : Nv →* ℂˣ) (hψ : SmoothGeneric ψ)
           (∀ (g : J) (w : UnramifiedPrincipalSeriesSpace v (a i)),
             A (twistedSeries v (a i) ψ g.val w) = A w) → A z = A (f i)) ∧
         ∀ g : J, twistedSeries v (a i) ψ g.val z = z := by
-    let τ : Representation ℂ J (UnramifiedPrincipalSeriesSpace v (a i)) :=
-      (twistedSeries v (a i) ψ).comp J.subtype
-    have hτ : IsSmooth τ := by
+    let τ := (twistedSeries v (a i) ψ).comp J.subtype
+    have hτ : IsSmooth (G := ↥J) (V := UnramifiedPrincipalSeriesSpace v (a i)) τ := by
       intro w
       change IsOpen ((Subtype.val : J → Nv) ⁻¹'
         {g | twistedSeries v (a i) ψ g w = w})
       exact (twistedSeries_smooth v (a i) ψ hψ.1 w).preimage continuous_subtype_val
-    obtain ⟨z,hspan,hq,hfix⟩ := exists_compact_average τ hτ ⊤ htop (f i)
+    obtain ⟨z,hspan,hq,hfix⟩ := exists_compact_average
+      (G := ↥J) (V := UnramifiedPrincipalSeriesSpace v (a i)) τ hτ ⊤ htop (f i)
     refine ⟨z,?_,?_,fun g => hfix ⟨g,trivial⟩⟩
     · refine Submodule.span_mono ?_ hspan
       rintro _ ⟨g,rfl⟩
