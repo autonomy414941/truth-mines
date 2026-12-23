@@ -44,4 +44,25 @@ theorem finitePlaceIntegralSubgroup_norm_det {g : FinitePlaceGL n v}
   change ‖((Matrix.GeneralLinearGroup.det g : Fvˣ) : Fv)‖ = 1
   rw [v.norm_eq, finitePlaceIntegralSubgroup_det_ord_zero v g hg, neg_zero, zpow_zero]
 
+
+/-- An integral-entry matrix whose determinant is a unit belongs to
+the embedded integer general linear group. -/
+theorem mem_finitePlaceIntegralSubgroup_of_norm_det_eq_one (g : FinitePlaceGL n v)
+    (hentry : ∀ i j, ‖g.val i j‖ ≤ 1) (hdet : ‖g.val.det‖ = 1) :
+    g ∈ finitePlaceIntegralSubgroup n v := by
+  let O := (Place.fin v).subring
+  let A : Matrix (Fin n) (Fin n) O := fun i j => ⟨g.val i j, Local.mem_integers.mpr (hentry i j)⟩
+  have hA : A.map O.subtype = g.val := rfl
+  have hdetA : O.subtype A.det = g.val.det := by
+    rw [RingHom.map_det]
+    change (A.map O.subtype).det = _
+    rw [hA]
+  have hunit : IsUnit A := (Matrix.isUnit_iff_isUnit_det A).2 (Local.isUnit_iff_norm.2 (by
+    change ‖O.subtype A.det‖ = 1
+    rwa [hdetA]))
+  obtain ⟨a, ha⟩ := hunit
+  refine ⟨a, Units.ext ?_⟩
+  change a.val.map O.subtype = _
+  rwa [ha]
+
 end TruthMines.Core.NumberTheory.Automorphic

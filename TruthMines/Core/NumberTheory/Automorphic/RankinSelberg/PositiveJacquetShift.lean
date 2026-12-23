@@ -129,13 +129,16 @@ omit [TopologicalSpace G] [IsTopologicalGroup G] in
 private theorem commute_jacquetShift
     (ρ : Representation ℂ G V) (U : Subgroup G) {t m : G}
     (ht : ∀ u : U, t * u.val * t⁻¹ ∈ U) (hm : ∀ u : U, m * u.val * m⁻¹ ∈ U)
-    (hc : t * m = m * t) :
+    (hc : ∃ u : U, t * m = u.val * m * t) :
     Commute (jacquetShift ρ U t ht) (jacquetShift ρ U m hm) := by
   apply LinearMap.ext
   intro x
   obtain ⟨y, rfl⟩ := Coinvariants.mk_surjective (ρ.comp U.subtype) x
   simp only [Module.End.mul_apply, jacquetShift_mk]
-  rw [← Module.End.mul_apply, ← map_mul, hc, map_mul, Module.End.mul_apply]
+  obtain ⟨u, hu⟩ := hc
+  rw [← Module.End.mul_apply, ← map_mul, hu, map_mul, map_mul, Module.End.mul_apply,
+    Module.End.mul_apply]
+  exact Coinvariants.mk_self_apply (ρ := ρ.comp U.subtype) u (ρ m (ρ t y))
 
 /-- The same polynomial annihilates the entire ordinary Jacquet quotient
 when the parabolic translates of the fixed vectors generate. -/
@@ -144,7 +147,7 @@ theorem jacquetShift_monic_of_generated (ρ : Representation ℂ G V) (hρ : IsS
     (ht : ∀ u : U, t * u.val * t⁻¹ ∈ U)
     (hfactor : ∀ j : J, ∃ u : U, ∃ k : J, j.val * t = u.val * t * k.val)
     (hM : ∀ (m : M) (u : U), m.val * u.val * m.val⁻¹ ∈ U)
-    (hcent : ∀ m : M, t * m.val = m.val * t)
+    (hcent : ∀ m : M, ∃ u : U, t * m.val = u.val * m.val * t)
     (hgen : Submodule.span ℂ (Set.range
       (fun a : U × M × ↥(Representation.invariants (ρ.comp J.subtype)) =>
         ρ (a.1.val * a.2.1.val) a.2.2.val)) = ⊤)
