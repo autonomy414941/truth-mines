@@ -28,7 +28,7 @@ open Polynomial
 theorem pencil_apply (d e : A →+ A) (v : Polynomial A) :
     pencil d e v = onCoeffs d v + X * onCoeffs e v := rfl
 
-private theorem pencil_trace {s : A →+* A} {d e : A →+ A} {tr : A →+ B}
+theorem pencil_trace {s : A →+* A} {d e : A →+ A} {tr : A →+ B}
     (h : IsTrace s d tr) (h' : ∀ x, tr (e x) = 0) :
     IsTrace (mapRingHom s) (pencil d e) (onCoeffs tr) where
   cyclic := h.polynomial.cyclic

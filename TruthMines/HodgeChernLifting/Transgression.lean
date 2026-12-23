@@ -124,7 +124,7 @@ private theorem IsCurved.twist_pow (h : IsCurved s d f) {a : A} (ha : s a = -a) 
     rw [pow_succ, h.leibniz, ih, h.twist_bianchi ha, map_pow, h.twist_even ha]
     noncomm_ring
 
-private theorem variation (h : IsCurved s d f) (T : IsTrace s d tr)
+theorem variation (h : IsCurved s d f) (T : IsTrace s d tr)
     {a b : A} (ha : s a = -a) (hb : s b = -b) (j : ℕ) :
     tr ((d b + b * a + a * b) * (twist d f a ^ j)) = 0 := by
   let K := twist d f a ^ j
