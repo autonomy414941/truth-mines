@@ -106,7 +106,7 @@ private theorem mirabolicColumnTheta_kernel_open :
 private theorem exists_mirabolicColumnTheta_ne_one :
     ∃ b : U, mirabolicColumnTheta v n b ≠ 1 := by
   obtain ⟨d, hd⟩ := Place.exists_dual_radius v
-  obtain ⟨c, _, hc⟩ := exists_mirabolicColumnScale_norm_gt v ‖d.val‖
+  obtain ⟨c, hc⟩ := NormedField.exists_lt_norm (α := Fv) ‖d.val‖
   have hc' : c ∉ (Place.fin v).dualBall := by
     rw [hd, Metric.mem_closedBall, dist_zero_right]
     exact not_le.mpr hc

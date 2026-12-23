@@ -69,12 +69,13 @@ a local injectivity assumption.
 states the short exact sequence in
 [Bernstein–Zelevinsky I, Proposition 3.2(e)](https://www.numdam.org/article/ASENS_1977_4_10_4_441_0.pdf#page=12)
 on the canonical matrix groups, at each finite place of every number
-field and in every rank n+1 ≥ 2. For a smooth complex representation V
-of P_(n+1), let U be its additive column, let θ be the adopted Whittaker
-character restricted to U, and let H be the inverse image of P_n under
+field and in every rank n+2 with n ≥ 0 (the Lean index). For a smooth
+complex representation V of P_(n+2), let U be its additive column of
+dimension n+1, let θ be the adopted Whittaker character restricted to U,
+and let H be the inverse image of P_(n+1) under
 the top-left projection. The sequence is
 
-    0 → c-Ind_H^P (V_(U,θ)) → V → Infl_GL_n^P (V_U) → 0.
+    0 → c-Ind_H^P (V_(U,θ)) → V → Infl_GL_(n+1)^P (V_U) → 0.
 
 The left map is characterized by theta-evaluation after translation:
 if it sends a compactly induced function f to x, then the class of p·x
@@ -82,13 +83,14 @@ in V_(U,θ) is f(p) for every p
 (`mirabolicBernsteinZelevinsky_inclusion_evaluate`). The right map is
 the native ordinary coinvariant quotient; the short exactness theorem
 returns injectivity, `Function.Exact`, and surjectivity together. [MirabolicColumnJacquet.lean](MirabolicColumnJacquet.lean)
-constructs the two actual quotient actions and identifies the right
-quotient with inflation. The paired half-modulus factors in the
-classical normalized composite cancel, so the displayed composite uses
-the genuine stabilizer action on theta-coinvariants with no additional
-modulus twist. Smoothness of the two quotients and compact induction is
-proved for these same types. The Lean index `n` is one less than the
-dimension of the column (so the group is `P_(n+2)`).
+uses the native quotient representation of the relation submodule.
+It handles both the arithmetic-column action and the character twist
+with its smaller stabilizer, whereas the normal-subgroup convenience
+wrapper applies directly only to a normal subgroup with untwisted
+restriction. The paired half-modulus factors in the classical composites
+cancel. The theorem mirabolicBernsteinZelevinsky_smoothTerms places all
+these terms in the smooth category and proves the right term is exactly
+inflated from its smooth lower general-linear representation.
 
 [MirabolicBernsteinZelevinskyNaturality.lean](MirabolicBernsteinZelevinskyNaturality.lean)
 proves both commuting squares for every intertwiner, using the standard
@@ -109,8 +111,10 @@ lift it to compact representatives. All compactly induced sections
 are obtained by lifting on individual row fibers and gluing with
 the shared compact character cuts, now with vector-valued coefficients.
 
-This is the finite-local mirabolic short exact sequence. It does not
-assert local GL-to-mirabolic restriction injectivity (Theorem 4.9),
+This is the finite-local sequence asserted in Proposition 3.2(e),
+with its evaluation-characterized inclusion. The adjunctions and
+the separate isomorphisms i′ and j′ in (e) are not formalized here.
+This does not assert local GL-to-mirabolic restriction injectivity (Theorem 4.9),
 the full iterated derivative filtration, archimedean results, local
 functional equations, or global strong multiplicity one. It reuses
 the existing matrix groups, compact averaging and coinduction; in

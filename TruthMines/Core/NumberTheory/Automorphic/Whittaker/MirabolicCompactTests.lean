@@ -123,8 +123,7 @@ local notation "Fv" => Place.Completion (Place.fin v)
 def IsMirabolicCompactTest (f : Gn n Fv → ℂ) : Prop :=
   IsLocallyConstant f ∧
     (∀ (u : Gn.N n Fv) g, f (u.val * g) = (upperUnipotentWhittakerCharacter v n u).val * f g) ∧
-    ∃ C : Set (Gn n Fv), IsCompact C ∧
-      ∀ g, f g ≠ 0 → ∃ u : Gn.N n Fv, ∃ c ∈ C, g = u.val * c
+    HasCompactSupportModulo (Gn.N n Fv).subtype f
 
 theorem IsMirabolicCompactTest.exists_right_neighborhood {f : Gn n Fv → ℂ}
     (hf : IsMirabolicCompactTest v f) :

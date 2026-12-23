@@ -29,58 +29,32 @@ section QuotientAction
 variable {G U H V : Type*} [Group G] [Group U] [Group H]
   [AddCommGroup V] [Module ℂ V]
 
-/-- Descend the action of an element that transports the defining relations. -/
-def coinvariantActionMap (ρ : Representation ℂ G V) (j : H →* G)
-    (τ : Representation ℂ U V)
-    (hc : ∀ (h : H) (u : U), ∃ u' : U,
-      (ρ (j h)).comp (τ u) = (τ u').comp (ρ (j h))) (h : H) :
-    Coinvariants τ →ₗ[ℂ] Coinvariants τ :=
-  Coinvariants.lift τ ((Coinvariants.mk τ).comp (ρ (j h))) (by
-    intro u
-    apply LinearMap.ext
-    intro x
-    obtain ⟨u', hu'⟩ := hc h u
-    have hh := DFunLike.congr_fun hu' x
-    change ρ (j h) (τ u x) = τ u' (ρ (j h) x) at hh
-    change Coinvariants.mk τ (ρ (j h) (τ u x)) = Coinvariants.mk τ (ρ (j h) x)
-    rw [hh, Coinvariants.mk_self_apply])
-
-private theorem coinvariantActionMap_mk (ρ : Representation ℂ G V) (j : H →* G)
-    (τ : Representation ℂ U V)
-    (hc : ∀ (h : H) (u : U), ∃ u' : U,
-      (ρ (j h)).comp (τ u) = (τ u').comp (ρ (j h))) (h : H) (x : V) :
-    coinvariantActionMap ρ j τ hc h (Coinvariants.mk τ x) =
-      Coinvariants.mk τ (ρ (j h) x) := by
-  simp only [coinvariantActionMap, Coinvariants.lift_mk, LinearMap.comp_apply]
-
-/-- The action induced on native coinvariants by a compatible normalizing action. -/
+/-- The native quotient representation of the normalizing action, on
+the native coinvariant quotient. Unlike the normal-subgroup convenience
+definition `Representation.toCoinvariants`, this accepts a separate
+normalizing homomorphism and a representation of the column group.
+Thus it also covers the inverse-character twist and its smaller
+stabilizer without changing the carrier used for column averaging. -/
 def coinvariantAction (ρ : Representation ℂ G V) (j : H →* G)
     (τ : Representation ℂ U V)
     (hc : ∀ (h : H) (u : U), ∃ u' : U,
       (ρ (j h)).comp (τ u) = (τ u').comp (ρ (j h))) :
-    Representation ℂ H (Coinvariants τ) where
-  toFun := coinvariantActionMap ρ j τ hc
-  map_one' := by
-    apply LinearMap.ext
-    intro q
-    obtain ⟨x, rfl⟩ := Coinvariants.mk_surjective τ q
-    change coinvariantActionMap ρ j τ hc 1 (Coinvariants.mk τ x) = (1 : Module.End ℂ _) _
-    simp [coinvariantActionMap_mk]
-  map_mul' g h := by
-    apply LinearMap.ext
-    intro q
-    obtain ⟨x, rfl⟩ := Coinvariants.mk_surjective τ q
-    change coinvariantActionMap ρ j τ hc (g * h) (Coinvariants.mk τ x) =
-      coinvariantActionMap ρ j τ hc g (coinvariantActionMap ρ j τ hc h (Coinvariants.mk τ x))
-    simp only [coinvariantActionMap_mk, map_mul, Module.End.mul_apply]
+    Representation ℂ H (Coinvariants τ) :=
+  Representation.quotient (ρ.comp j) (Coinvariants.ker τ) (fun h => by
+    apply Submodule.span_le.2
+    rintro _ ⟨⟨u, x⟩, rfl⟩
+    change ρ (j h) (τ u x - x) ∈ Coinvariants.ker τ
+    obtain ⟨u', hu'⟩ := hc h u
+    have he : ρ (j h) (τ u x) = τ u' (ρ (j h) x) := DFunLike.congr_fun hu' x
+    rw [map_sub, he]
+    exact Coinvariants.sub_mem_ker u' (ρ (j h) x))
 
 private theorem coinvariantAction_mk (ρ : Representation ℂ G V) (j : H →* G)
     (τ : Representation ℂ U V)
     (hc : ∀ (h : H) (u : U), ∃ u' : U,
       (ρ (j h)).comp (τ u) = (τ u').comp (ρ (j h))) (h : H) (x : V) :
     coinvariantAction ρ j τ hc h (Coinvariants.mk τ x) =
-      Coinvariants.mk τ (ρ (j h) x) :=
-  coinvariantActionMap_mk ρ j τ hc h x
+      Coinvariants.mk τ (ρ (j h) x) := rfl
 
 private theorem coinvariantAction_isSmooth [TopologicalSpace G] [TopologicalSpace H]
     [IsTopologicalGroup H] (ρ : Representation ℂ G V) (hρ : IsSmooth ρ)

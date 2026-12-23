@@ -38,11 +38,6 @@ def mirabolicOrbitCompactInduction (τ : Representation ℂ H V) :
   apply_mem_toSubmodule p _ hf :=
     ⟨hf.1.comp_continuous (continuous_id.mul_const p), hf.2.rightTranslate p⟩
 
-theorem mirabolicOrbitCompactInduction_apply_apply (τ : Representation ℂ H V)
-    (p : P) (f : (mirabolicOrbitCompactInduction v τ).toSubmodule) (g : P) :
-    ((mirabolicOrbitCompactInduction v τ).toRepresentation p f).val.val g =
-      f.val.val (g * p) := rfl
-
 theorem mirabolicOrbitCompactInduction_covariant (τ : Representation ℂ H V)
     (f : (mirabolicOrbitCompactInduction v τ).toSubmodule) (h : H) (p : P) :
     f.val.val (h.val * p) = τ h (f.val.val p) :=

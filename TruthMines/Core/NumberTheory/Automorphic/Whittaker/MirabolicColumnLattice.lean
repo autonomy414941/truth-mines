@@ -110,42 +110,14 @@ theorem isOpen_mirabolicColumnAnnihilator_lattice (c : Fv) (hc : c ≠ 0) :
   rw [mirabolicColumnAnnihilator_lattice v c hc d hd]
   exact isOpen_mirabolicScaledColumnLattice v _ (div_ne_zero d.ne_zero hc)
 
-private theorem mirabolic_uniformizer_norm :
-    ‖(v.uniformizer : Fv)‖ = v.step⁻¹ := by
-  simpa only [v.ord_uniformizer, _root_.zpow_neg_one] using v.norm_eq v.uniformizer
-
-private theorem mirabolic_uniformizer_ne_zero : (v.uniformizer : Fv) ≠ 0 :=
-  norm_pos_iff.mp ((mirabolic_uniformizer_norm v).symm ▸ inv_pos.mpr v.step_pos)
-
-theorem exists_mirabolicColumnScale_norm_lt {ε : ℝ} (hε : 0 < ε) :
-    ∃ c : Fv, c ≠ 0 ∧ ‖c‖ < ε := by
-  have hp : ‖(v.uniformizer : Fv)‖ < 1 := by
-    rw [mirabolic_uniformizer_norm v]
-    exact inv_lt_one_of_one_lt₀ v.one_lt_step
-  have hT : Tendsto (fun k : ℕ => (v.uniformizer : Fv) ^ k) atTop (𝓝 0) :=
-    tendsto_pow_atTop_nhds_zero_of_norm_lt_one hp
-  have hn : Tendsto (fun k : ℕ => ‖(v.uniformizer : Fv) ^ k‖) atTop (𝓝 0) := by
-    simpa only [norm_zero, Function.comp_def] using (continuous_norm.tendsto (0 : Fv)).comp hT
-  obtain ⟨k, hk⟩ := (hn.eventually (Iio_mem_nhds hε)).exists
-  exact ⟨(v.uniformizer : Fv) ^ k, pow_ne_zero _ (mirabolic_uniformizer_ne_zero v), hk⟩
-
-theorem exists_mirabolicColumnScale_norm_gt (R : ℝ) :
-    ∃ c : Fv, c ≠ 0 ∧ R < ‖c‖ := by
-  have hT : Tendsto (fun k : ℕ => v.step ^ k) atTop atTop :=
-    tendsto_pow_atTop_atTop_of_one_lt v.one_lt_step
-  obtain ⟨k, hk⟩ := (hT.eventually (Ioi_mem_atTop R)).exists
-  change R < v.step ^ k at hk
-  refine ⟨((v.uniformizer : Fv)⁻¹) ^ k, pow_ne_zero _ (inv_ne_zero (mirabolic_uniformizer_ne_zero v)), ?_⟩
-  rw [norm_pow, norm_inv, mirabolic_uniformizer_norm v, inv_inv]
-  exact hk
-
 /-- Small scaled lattices form a neighborhood basis at the identity column. -/
 theorem exists_mirabolicScaledColumnLattice_subset_nhds {S : Set (Multiplicative (Fin m → Fv))} (hS : S ∈ 𝓝 1) :
     ∃ c : Fv, c ≠ 0 ∧ (mirabolicScaledColumnLattice v m c : Set (Multiplicative (Fin m → Fv))) ⊆ S := by
   let S' : Set (Fin m → Fv) := fun x => Multiplicative.ofAdd x ∈ S
   have hS' : S' ∈ 𝓝 (0 : Fin m → Fv) := hS
   obtain ⟨ε, hε, hball⟩ := Metric.mem_nhds_iff.1 hS'
-  obtain ⟨c, hc, hcε⟩ := exists_mirabolicColumnScale_norm_lt v hε
+  obtain ⟨c, hcpos, hcε⟩ := NormedField.exists_norm_lt (α := Fv) hε
+  have hc := norm_pos_iff.mp hcpos
   refine ⟨c, hc, fun b hb => hball ?_⟩
   change b.toAdd ∈ Metric.ball (0 : Fin m → Fv) ε
   rw [Metric.mem_ball, dist_zero_right]
@@ -159,7 +131,9 @@ theorem exists_mirabolicScaledColumnLattice_contains_finset
   classical
   let bounds : Finset ℝ := insert 0 (S.image (fun b => ‖b.toAdd‖))
   let M := bounds.max' (Finset.insert_nonempty _ _)
-  obtain ⟨c, hc, hbig⟩ := exists_mirabolicColumnScale_norm_gt v M
+  obtain ⟨c, hbig⟩ := NormedField.exists_lt_norm (α := Fv) M
+  have hM : 0 ≤ M := bounds.le_max' _ (Finset.mem_insert_self _ _)
+  have hc := norm_pos_iff.mp (hM.trans_lt hbig)
   refine ⟨c, hc, fun b hb => ?_⟩
   have hNorm : ‖b.toAdd‖ ≤ ‖c‖ :=
     (bounds.le_max' _ (Finset.mem_insert_of_mem (Finset.mem_image.mpr ⟨b, hb, rfl⟩))).trans hbig.le

@@ -8,9 +8,11 @@ public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.MirabolicColumn
 
 For any smooth representation of the actual mirabolic at a finite
 place, the ordinary column kernel is the compact induction of its
-standard twisted column quotient. These are the unnormalized
-composites of the adjoint functors in Bernstein–Zelevinsky I, 3.2(e):
-the paired normalization factors cancel in the composites.
+standard twisted column quotient. This is the exact sequence of
+Bernstein–Zelevinsky I, Proposition 3.2(e), with the inclusion
+characterized by theta evaluation. The two modulus factors cancel in
+each classical composite. The adjunctions and their other unit and
+counit isomorphisms are not formalized here.
 -/
 
 @[expose] public section
@@ -22,6 +24,7 @@ set_option autoImplicit false
 namespace TruthMines.Core.NumberTheory.Automorphic.Whittaker
 
 open NumberField Representation Set Topology
+open TruthMines.Core.LinearAlgebra.GeneralLinear
 open TruthMines.Core.NumberTheory.Arith
 
 variable {K : Type*} [Field K] [NumberField K] (v : FinPlace K) {n : ℕ}
@@ -178,8 +181,29 @@ def mirabolicBernsteinZelevinsky_inclusion (hρ : IsSmooth ρ) :
     Coinvariants.mk (mirabolicColumnThetaTwist v ρ)
       (ρ p (mirabolicBernsteinZelevinsky_inclusion v ρ hρ f)) = f.val.val p := by
   let e := mirabolicKernelCompactEquiv v ρ hρ
-  have h := e.apply_symm_apply f
-  exact congrArg (fun y : MirabolicCompactThetaInductionSpace v ρ => y.val.val p) h
+  have h := congrArg (fun y : MirabolicCompactThetaInductionSpace v ρ => y.val.val p)
+    (e.apply_symm_apply f)
+  change (mirabolicKernelCompactEvaluation v ρ hρ (e.symm f)).val.val p = _ at h
+  rw [mirabolicKernelCompactEvaluation_apply] at h
+  exact h
+
+/-- The sequence is in the smooth category: the stabilizer coefficients
+and both outer terms are smooth, and the right-hand term is exactly
+inflation along last-column deletion of a smooth general-linear
+representation. -/
+theorem mirabolicBernsteinZelevinsky_smoothTerms (hρ : IsSmooth ρ) :
+    IsSmooth (mirabolicTwistedColumnQuotient v ρ) ∧
+    IsSmooth (G := P) (V := MirabolicCompactThetaInductionSpace v ρ)
+      (mirabolicOrbitCompactInduction v (mirabolicTwistedColumnQuotient v ρ)).toRepresentation ∧
+    IsSmooth (mirabolicOrdinaryColumnQuotient ρ) ∧
+    IsSmooth (mirabolicOrdinaryLeviQuotient ρ) ∧
+    (mirabolicOrdinaryLeviQuotient ρ).comp (mirabolicLeviProjection (n + 1) Fv) =
+      mirabolicOrdinaryColumnQuotient ρ := by
+  have h := mirabolicOrdinaryColumnQuotient_isSmooth ρ hρ
+  refine ⟨mirabolicTwistedColumnQuotient_isSmooth v ρ hρ,
+    mirabolicOrbitCompactInduction_isSmooth v _, h, ?_, mirabolicOrdinaryLeviQuotient_inflate ρ⟩
+  intro x
+  exact (h x).preimage (continuous_mirabolicLevi (F := Fv) (n := n + 1))
 
 /-- The natural Bernstein–Zelevinsky short exact sequence: compact
 induction of the theta quotient, the smooth mirabolic representation,
