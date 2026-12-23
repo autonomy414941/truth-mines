@@ -356,6 +356,8 @@ theorem tendsto_card_outerBoundary_cube_div : Filter.Tendsto
   rw [div_le_iff₀ hpos]
   linarith
 
+/-- The lattice `ℤ^d` is amenable: it has finite sets whose outer boundary is small compared with
+their size. -/
 theorem integerLattice_exists_outerBoundary_le {ε : ℝ} (hε : 0 < ε) : ∃ Λ : Finset (ι → ℤ),
     Λ.Nonempty ∧ (outerBoundary (integerLattice ι) Λ).card ≤ ε * Λ.card := by
   obtain ⟨n, hn⟩ := ((tendsto_card_outerBoundary_cube_div (ι := ι)).eventually_le_const hε).exists

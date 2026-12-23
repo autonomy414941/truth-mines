@@ -26,8 +26,8 @@ Let all degrees be at most `Δ ≥ 1`, and let `ρ Δ = Δ ^ Δ / (Δ + 1) ^ (Δ
 * `abs_latticeGas_truncated_le`: the truncated correlations decay exponentially for `0 ≤ z < ρ Δ`.
 * `integerLattice_latticeGasPressure`: the case of the cubes in `ℤ^d`, with `Δ = 2 d`.
 
-The radius `ρ Δ` is the one which follows from Dobrushin's condition. The disc without zeros of
-Shearer, of radius `(Δ - 1) ^ (Δ - 1) / Δ ^ Δ`, is larger and is not treated here.
+The radius `ρ Δ` is the one which follows from Dobrushin's condition. For `Δ ≥ 2`, the disc without
+zeros of Shearer, of radius `(Δ - 1) ^ (Δ - 1) / Δ ^ Δ`, is larger and is not treated here.
 
 References: R. L. Dobrushin, *Estimates of semi-invariants for the Ising model at low temperatures*,
 Amer. Math. Soc. Transl. (2) 177 (1996) 59–81; A. D. Scott, A. D. Sokal, *The repulsive lattice gas,
@@ -151,7 +151,7 @@ variable (G) in
 /-- The pressure of the hard-core lattice gas with activity `z` on a vertex-transitive graph: the
 sum of the weights of all clusters whose first point is a given vertex `o`. -/
 noncomputable def latticeGasPressure (o : V) (z : ℂ) : ℂ :=
-  ∑' c, (clustersFrom o).indicator (clusterWeight G fun _ ↦ z) c
+  ∑' c, (clustersFrom o).indicator (polymerClusterWeight G fun _ ↦ z) c
 
 theorem clustersFrom_subset (x : V) : clustersFrom x ⊆ {c : Σ n, Fin n → V | ∃ i, c.2 i = x} :=
   fun _ ⟨h, hx⟩ ↦ ⟨⟨0, h⟩, hx⟩
@@ -165,7 +165,8 @@ theorem latticeGasPressure_map (g : G ≃g G) (o : V) (z : ℂ) :
   refine tsum_congr fun ⟨n, s⟩ ↦ ?_
   have h₁ : e ⟨n, s⟩ ∈ clustersFrom (g o) ↔ (⟨n, s⟩ : Σ n, Fin n → V) ∈ clustersFrom o :=
     exists_congr fun _ ↦ g.injective.eq_iff
-  have h₂ : clusterWeight G (fun _ ↦ z) (e ⟨n, s⟩) = clusterWeight G (fun _ ↦ z) ⟨n, s⟩ := by
+  have h₂ : polymerClusterWeight G (fun _ ↦ z) (e ⟨n, s⟩) =
+      polymerClusterWeight G (fun _ ↦ z) ⟨n, s⟩ := by
     have : incompatibilityGraph G (g ∘ s) = incompatibilityGraph G s := by
       ext i j
       simp [incompatibilityGraph, g.injective.eq_iff, g.map_adj_iff]
@@ -177,7 +178,7 @@ variable [G.LocallyFinite] {Δ : ℕ}
 
 private theorem summable_from (hΔ : 0 < Δ) (hG : ∀ x, G.degree x ≤ Δ) {z : ℂ}
     (hz : ‖z‖ ≤ latticeGasRadius Δ) (x : V) :
-    Summable ((clustersFrom x).indicator fun c ↦ ‖clusterWeight G (fun _ ↦ z) c‖) :=
+    Summable ((clustersFrom x).indicator fun c ↦ ‖polymerClusterWeight G (fun _ ↦ z) c‖) :=
   .of_nonneg_of_le (fun c ↦ Set.indicator_nonneg (fun _ _ ↦ norm_nonneg _) c)
     (fun c ↦ Set.indicator_le_indicator_of_subset (clustersFrom_subset x)
       (fun _ ↦ norm_nonneg _) c)
@@ -192,13 +193,13 @@ theorem differentiableOn_latticeGasPressure (hΔ : 0 < Δ) (hG : ∀ x, G.degree
       (by rw [Complex.norm_real, Real.norm_of_nonneg hρ.le]) o) (fun c ↦ ?_) isOpen_ball
     fun c z hz ↦ ?_
   · by_cases hc : c ∈ clustersFrom o
-    · simp only [Set.indicator_of_mem hc, clusterWeight, prod_const]
+    · simp only [Set.indicator_of_mem hc, polymerClusterWeight, prod_const]
       fun_prop
     · simp only [Set.indicator_of_notMem hc]
       fun_prop
   · rw [norm_indicator_eq_indicator_norm]
     refine Set.indicator_le_indicator ?_
-    have := norm_clusterWeight_le (G := G) (θ := 1) (w := fun _ ↦ z)
+    have := norm_polymerClusterWeight_le (G := G) (θ := 1) (w := fun _ ↦ z)
       (w' := fun _ ↦ (latticeGasRadius Δ : ℂ)) (fun _ ↦ by
         rw [one_mul, Complex.norm_real, Real.norm_of_nonneg hρ.le]
         exact (mem_ball_zero_iff.1 hz).le) c
@@ -210,14 +211,14 @@ partition function given by the cluster expansion is `|Λ|` times the pressure, 
 theorem norm_tsum_sub_card_mul_pressure_le (hΔ : 0 < Δ) (hG : ∀ x, G.degree x ≤ Δ)
     (htrans : ∀ x y : V, ∃ g : G ≃g G, g x = y) {z : ℂ} (hz : ‖z‖ ≤ latticeGasRadius Δ) (o : V)
     (Λ : Finset V) :
-    ‖(∑' c : clustersIn (Λ : Set V), clusterWeight G (fun _ ↦ z) c) -
+    ‖(∑' c : clustersIn (Λ : Set V), polymerClusterWeight G (fun _ ↦ z) c) -
       #Λ * latticeGasPressure G o z‖ ≤ #(outerBoundary G Λ) * Real.log (1 + 1 / Δ) := by
   classical
   have h := latticeGas_dobrushinCondition hΔ hG hz
-  have hfrom (x : V) : Summable ((clustersFrom x).indicator (clusterWeight G fun _ ↦ z)) :=
+  have hfrom (x : V) : Summable ((clustersFrom x).indicator (polymerClusterWeight G fun _ ↦ z)) :=
     .of_norm (by simpa only [norm_indicator_eq_indicator_norm] using summable_from hΔ hG hz x)
   have h₁ : (#Λ : ℂ) * latticeGasPressure G o z =
-      ∑' c, ∑ x ∈ Λ, (clustersFrom x).indicator (clusterWeight G fun _ ↦ z) c := by
+      ∑' c, ∑ x ∈ Λ, (clustersFrom x).indicator (polymerClusterWeight G fun _ ↦ z) c := by
     rw [Summable.tsum_finsetSum fun x _ ↦ hfrom x, ← nsmul_eq_mul, ← sum_const]
     refine sum_congr rfl fun x _ ↦ ?_
     obtain ⟨g, rfl⟩ := htrans o x
@@ -226,17 +227,17 @@ theorem norm_tsum_sub_card_mul_pressure_le (hΔ : 0 < Δ) (hG : ∀ x, G.degree 
   have hg := summable_sum fun y (_ : y ∈ outerBoundary G Λ) ↦ h.summable_indicator_mem y
   refine (tsum_of_norm_bounded hg.hasSum fun c ↦ ?_).trans ?_
   · have hnn (y : V) : 0 ≤ {c : Σ n, Fin n → V | ∃ i, c.2 i = y}.indicator
-        (fun c ↦ ‖clusterWeight G (fun _ ↦ z) c‖) c :=
+        (fun c ↦ ‖polymerClusterWeight G (fun _ ↦ z) c‖) c :=
       Set.indicator_nonneg (fun _ _ ↦ norm_nonneg _) c
     have hrhs := sum_nonneg fun y (_ : y ∈ outerBoundary G Λ) ↦ hnn y
-    by_cases h₀ : clusterWeight G (fun _ ↦ z) c = 0
+    by_cases h₀ : polymerClusterWeight G (fun _ ↦ z) c = 0
     · simp [Set.indicator_apply, h₀]
     -- a cluster with nonzero weight is not empty
     have hpos : 0 < c.1 := by
-      obtain ⟨i⟩ := (connected_of_clusterWeight_ne_zero h₀).nonempty
+      obtain ⟨i⟩ := (connected_of_polymerClusterWeight_ne_zero h₀).nonempty
       exact i.pos
-    have h₂ : ∑ x ∈ Λ, (clustersFrom x).indicator (clusterWeight G fun _ ↦ z) c =
-        if c.2 ⟨0, hpos⟩ ∈ Λ then clusterWeight G (fun _ ↦ z) c else 0 := by
+    have h₂ : ∑ x ∈ Λ, (clustersFrom x).indicator (polymerClusterWeight G fun _ ↦ z) c =
+        if c.2 ⟨0, hpos⟩ ∈ Λ then polymerClusterWeight G (fun _ ↦ z) c else 0 := by
       have (x : V) : c ∈ clustersFrom x ↔ c.2 ⟨0, hpos⟩ = x := ⟨fun ⟨_, h⟩ ↦ h, fun h ↦ ⟨hpos, h⟩⟩
       simp only [Set.indicator_apply, this]
       exact sum_ite_eq Λ _ _
@@ -248,26 +249,28 @@ theorem norm_tsum_sub_card_mul_pressure_le (hΔ : 0 < Δ) (hG : ∀ x, G.degree 
       split_ifs with h₃
       · simp only [clustersIn, Set.mem_ofPred_eq, not_forall] at hc
         obtain ⟨j, hj⟩ := hc
-        obtain ⟨k, hk, x, hx, hadj⟩ := exists_adj_of_clusterWeight_ne_zero h₀ (mem_coe.2 h₃) hj
+        obtain ⟨k, hk, x, hx, hadj⟩ :=
+          exists_adj_of_polymerClusterWeight_ne_zero h₀ (mem_coe.2 h₃) hj
         refine le_trans (le_of_eq ?_) (single_le_sum (fun y _ ↦ hnn y)
           (mem_outerBoundary.2 ⟨hk, x, hx, hadj⟩ : c.2 k ∈ outerBoundary G Λ))
         exact (Set.indicator_of_mem (s := {c' : Σ n, Fin n → V | ∃ i, c'.2 i = c.2 k})
-          ⟨k, rfl⟩ fun c ↦ ‖clusterWeight G (fun _ ↦ z) c‖).symm
+          ⟨k, rfl⟩ fun c ↦ ‖polymerClusterWeight G (fun _ ↦ z) c‖).symm
       · rwa [norm_zero]
   · rw [Summable.tsum_finsetSum fun y _ ↦ h.summable_indicator_mem y, ← nsmul_eq_mul, ← sum_const]
     exact sum_le_sum fun y _ ↦ h.tsum_indicator_mem_le y
 
 /-- For real activities the cluster expansion gives the real logarithm of the partition function. -/
-theorem tsum_clusterWeight_eq_log (hΔ : 0 < Δ) (hG : ∀ x, G.degree x ≤ Δ) {z : ℝ} (hz₀ : 0 ≤ z)
+theorem tsum_polymerClusterWeight_eq_log (hΔ : 0 < Δ) (hG : ∀ x, G.degree x ≤ Δ) {z : ℝ}
+    (hz₀ : 0 ≤ z)
     (hz : z ≤ latticeGasRadius Δ) (Λ : Finset V) :
-    ∑' c : clustersIn (Λ : Set V), clusterWeight G (fun _ ↦ (z : ℂ)) c =
+    ∑' c : clustersIn (Λ : Set V), polymerClusterWeight G (fun _ ↦ (z : ℂ)) c =
       (Real.log (polymerPartition G Λ fun _ ↦ z) : ℂ) := by
   have h := latticeGas_dobrushinCondition (z := z) hΔ hG
     (by rwa [Complex.norm_real, Real.norm_of_nonneg hz₀])
-  have h₁ (c : Σ n, Fin n → V) : clusterWeight G (fun _ ↦ (z : ℂ)) c =
+  have h₁ (c : Σ n, Fin n → V) : polymerClusterWeight G (fun _ ↦ (z : ℂ)) c =
       (((ursell (incompatibilityGraph G c.2) : ℝ) / (c.1 ! : ℝ) * ∏ _i : Fin c.1, z : ℝ) : ℂ) := by
-    simp [clusterWeight]
-  have h₂ := h.exp_tsum_clusterWeight Λ
+    simp [polymerClusterWeight]
+  have h₂ := h.exp_tsum_polymerClusterWeight Λ
   simp only [h₁] at h₂ ⊢
   rw [← Complex.ofReal_tsum, ← Complex.ofReal_exp] at h₂
   have h₃ : polymerPartition G Λ (fun _ ↦ (z : ℂ)) =
@@ -292,7 +295,7 @@ theorem tendsto_log_latticeGas_div_card (hΔ : 0 < Δ) (hG : ∀ x, G.degree x �
   have hpos : (0 : ℝ) < #(Λ n) := by exact_mod_cast (hne n).card_pos
   have h := norm_tsum_sub_card_mul_pressure_le hΔ hG htrans (z := z)
     (by rwa [Complex.norm_real, Real.norm_of_nonneg hz₀]) o (Λ n)
-  rw [tsum_clusterWeight_eq_log hΔ hG hz₀ hz] at h
+  rw [tsum_polymerClusterWeight_eq_log hΔ hG hz₀ hz] at h
   have h₁ : ((Real.log (polymerPartition G (Λ n) fun _ ↦ z) / #(Λ n) : ℝ) : ℂ) -
       latticeGasPressure G o z = ((#(Λ n) : ℝ)⁻¹ : ℂ) *
         ((Real.log (polymerPartition G (Λ n) fun _ ↦ z) : ℂ) -

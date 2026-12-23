@@ -34,8 +34,8 @@ polymers.
    its exponential is `Z Λ`. The sum of `|weight| exp (∑ d)` over all clusters which are
    incompatible with `x` is at most `a x`, without a restriction to a finite volume. The same
    expansion holds under Dobrushin's condition, with the bound `μ x` for the clusters which contain
-   `x` (`DobrushinCondition.exp_tsum_clusterWeight`,
-   `DobrushinCondition.tsum_norm_clusterWeight_le`).
+   `x` (`DobrushinCondition.exp_tsum_polymerClusterWeight`,
+   `DobrushinCondition.tsum_norm_polymerClusterWeight_le`).
 3. **Decay of truncated correlations** (`DobrushinCondition.exists_exp_mul_eq`). If the weights are
    at most `θ ≤ 1` times weights with Dobrushin's condition, then
    `Z Λ Z (Λ \ (A ∪ B)) = exp S Z (Λ \ A) Z (Λ \ B)` with
@@ -83,9 +83,9 @@ condition, all clusters have nonpositive weights, and the sum of their absolute 
 
 ## Not treated here
 
-The larger radius `(Δ - 1) ^ (Δ - 1) / Δ ^ Δ` of Shearer, polymer systems with soft interactions,
-Gibbs measures in infinite volume, and the expansions of the Ising model at high and at low
-temperature.
+The larger radius `(Δ - 1) ^ (Δ - 1) / Δ ^ Δ` of Shearer for `Δ ≥ 2`, polymer systems with soft
+interactions, Gibbs measures in infinite volume, and the expansions of the Ising model at high and
+at low temperature.
 
 ## Related formalizations
 
@@ -98,6 +98,13 @@ The descriptions follow the READMEs of these projects. No code is taken from the
 - [`Shariq81/yang-mills-mass-gap`](https://github.com/Shariq81/yang-mills-mass-gap) (Coq) contains
   the bounds of Kotecký and Preiss with the Penrose tree-graph inequality, and applications to
   lattice gauge theory at strong coupling.
+- [`24high/cluster-expansion-lean`](https://github.com/24high/cluster-expansion-lean) (Lean 4)
+  treats abstract polymer systems too: the criteria of Kotecký–Preiss, Dobrushin and
+  Fernández–Procacci, the cluster series with the Penrose tree-graph bound, and thermodynamic
+  limits.
+- The open Mathlib pull request
+  [#42888](https://github.com/leanprover-community/mathlib4/pull/42888) proposes the partition
+  function over the independent sets of a graph and the criteria of Dobrushin and Kotecký–Preiss.
 
 ## References
 

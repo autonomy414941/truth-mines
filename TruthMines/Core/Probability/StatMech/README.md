@@ -13,8 +13,9 @@ the Harris–Kesten theorem `p_c(ℤ²) = 1 / 2`, the continuity of the percolat
 covers the random-cluster (Fortuin–Kasteleyn) measures: positive association and comparison
 inequalities, the free and the wired measure in infinite volume, their equality for all but
 countably many `p`, and the phase transition for `q ≥ 1`. For the Potts model, which includes the
-Ising model, it covers the random-cluster representation and the phase transition on `ℤ^d` for `d ≥
-2`.
+Ising model, it covers the random-cluster representation and the phase transition on `ℤ^d` for
+`d ≥ 2`. The cluster expansion for abstract polymer systems and the hard-core lattice gas are in
+[`ClusterExpansion/`](ClusterExpansion/README.md).
 
 The percolation measure is Mathlib's `setBer(G.edgeSet, p)`, the law of a random set of edges in
 which each edge of `G` is open independently with probability `p`. The random-cluster measures are
