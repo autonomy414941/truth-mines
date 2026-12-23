@@ -341,20 +341,35 @@ theorem uniform_higher_support (ψ : Nv →* ℂˣ) (hψ : SmoothGeneric ψ)
   obtain ⟨M,hCover⟩ := exists_level_covering_compact_support v ψ hψ r hr hSc hsub
   let J : Subgroup Nv := (unipotentLevel v M).toSubgroup
   have hJ : IsCompact (J : Set Nv) := unipotentLevel_isCompact v M
-  have hAvg (i : I) := exists_compact_average_preserving_linear
-    (twistedSeries v (a i) ψ) (twistedSeries_smooth v (a i) ψ hψ.1) J hJ (f i)
+  let τ (i : I) := (twistedSeries v (a i) ψ).comp J.subtype
+  let _ : CompactSpace J := isCompact_iff_compactSpace.mp hJ
+  have htop : IsCompact ((⊤ : Subgroup J) : Set J) := by
+    simpa only [Subgroup.coe_top] using (isCompact_univ : IsCompact (Set.univ : Set J))
+  -- The adopted compact average is applied to the restricted, not ambient,
+  -- representation. Its coinvariant relation preserves every J-fixed test.
+  have hAvg (i : I) := exists_compact_average (τ i)
+    (fun w => (twistedSeries_smooth v (a i) ψ hψ.1 w).preimage continuous_subtype_val)
+    ⊤ htop (f i)
   choose z hspan hq hfix using hAvg
-  refine ⟨M,z,?_,?_,hq⟩
+  have hspanJ (i : I) :
+      z i ∈ Submodule.span ℂ (Set.range fun u : J => twistedSeries v (a i) ψ u.val (f i)) := by
+    refine Submodule.span_mono ?_ (hspan i)
+    rintro _ ⟨g, rfl⟩
+    exact ⟨g.val, rfl⟩
+  refine ⟨M,z,?_,?_,?_⟩
   · obtain ⟨H,hH⟩ := hf
     let C : Set Gv := Subtype.val '' (J : Set Nv)
     have hC : IsCompact C := hJ.image continuous_subtype_val
     obtain ⟨H',hH'⟩ := exists_openSubgroup_conjugate_inside H C hC
     refine ⟨H',fun i x hx => ?_⟩
-    exact fixed_span_of_conjugate_level v (a i) ψ J H (f i) (z i) (hH i) (hspan i) x
+    exact fixed_span_of_conjugate_level v (a i) ψ J H (f i) (z i) (hH i) (hspanJ i) x
       (fun u => hH' x hx u.val.val ⟨u.val,u.property,rfl⟩)
   · intro i
     exact higher_support_of_fixed_span v (a i) ψ r M hsub hCover (f i) (z i)
-      (fun q hq => mem_iUnion.mpr ⟨i,hq⟩) (hspan i) (hfix i)
+      (fun q hq => mem_iUnion.mpr ⟨i,hq⟩) (hspanJ i) (fun g => hfix i ⟨g, trivial⟩)
+  · intro i A hA
+    have hτA (g : J) : A.comp (τ i g) = A := LinearMap.ext (hA g)
+    exact congrArg (Coinvariants.lift (τ i) A hτA) (hq i)
 
 end UniformBruhatPart
 
