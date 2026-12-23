@@ -8,15 +8,16 @@ public import TruthMines.Core.NumberTheory.PadicHodge.DividedPowerCompletion
 /-!
 # The universal property of the completed divided power envelope
 
-Let `A → B` and `ξ ∈ A` be as in `DividedPowerCompletion.lean`, with `B` a domain, and let `R` be
-the ring `divPowCompletion p B ξ` of the sums `∑ a_n ξ^n / n!` in `B` with `a_n → 0` for the
-`p`-adic topology of `A`. This file proves that `R` is the `p`-adically complete divided power
-envelope of the ideal `(ξ)` of `A`:
+Let `A → B` and `ξ ∈ A` satisfy `IsDivPowBase` (see `DividedPowerCompletion.lean`). Assume that `B`
+is a domain, complete for `(ξ)`, that `p` is prime, and that `A` is `p`-adically complete. Let `R`
+be the ring `divPowCompletion p B ξ` of the sums `∑ a_n ξ^n / n!` in `B` with `a_n → 0` for the
+`p`-adic topology of `A`, which is `p`-adically complete. This file proves that `R` is the
+`p`-adically complete divided power envelope of the ideal `(ξ)` of `A`:
 
 * `divPowIdealDividedPowers`: the ideal `R ∩ ξ B` of `R` has divided powers `x ↦ x ^ n / n!`.
 * `existsUnique_ringHom_of_dividedPowers`: a homomorphism `f` from `A` to a `p`-adically complete
   ring `S`, such that `f ξ` is in an ideal with divided powers `γ`, extends uniquely to a
-  homomorphism `R → S` with `ξ^n / n! ↦ γ_n (f ξ)`.
+  homomorphism `R → S` with `ξ^n / n! ↦ γ_n (f ξ)`. (This does not use that `A` is complete.)
 
 So the completed envelope, which is defined without `B`, embeds in `B`. For `A_cris` and `B_dR⁺`
 this is a theorem of Fontaine.

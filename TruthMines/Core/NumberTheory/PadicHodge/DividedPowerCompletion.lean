@@ -19,10 +19,14 @@ coefficients `a_n` tend to `0` for the `p`-adic topology of `A`.
 
 The example is `A = W(𝒪♭)`, `B = B_dR⁺` and `ξ` a generator of the kernel of Fontaine's map `θ`.
 Then the ring is `A_cris`. The class `IsDivPowBase` lists the properties of this example which are
-used. They are verified in `CrystallineRing.lean`.
+used, except for the completeness of `A` and `B`, which is assumed separately where it is needed.
+They are verified in `CrystallineRing.lean`.
 
-**Main result.** `isHausdorff_divPowCompletion` and `isPrecomplete_divPowCompletion`: the ring
-`divPowCompletion p B ξ` is separated and complete for the `p`-adic topology.
+**Main results.** Let `A → B` and `ξ` satisfy `IsDivPowBase`, and let `B` be complete for `(ξ)`.
+* `isHausdorff_divPowCompletion`: `divPowCompletion p B ξ` is separated for the `p`-adic topology.
+* `isPrecomplete_divPowCompletion`: if moreover `A` is `p`-adically complete, then
+  `divPowCompletion p B ξ` is `p`-adically complete. The hypothesis on `A` cannot be omitted: for
+  `A = ℤ[T]`, `B = ℚ⟦T⟧` and `ξ = T`, the constant terms of the elements of this ring are integers.
 
 Its divided powers and its universal property are in `DividedPowerUniversal.lean`.
 
