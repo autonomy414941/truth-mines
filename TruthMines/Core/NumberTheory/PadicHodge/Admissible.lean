@@ -21,6 +21,11 @@ proves Fontaine's theorems:
 * tensor products and duals of admissible representations are admissible (`IsAdmissible.tprod`,
   `IsAdmissible.dual`).
 
+Two statements hold without the hypothesis that the rings are regular: `V` is admissible if `B ⊗ V`
+has a `B`-basis of vectors fixed by `G` (`isAdmissible_of_basis`), and for an equivariant
+homomorphism `B → B'` a `B`-admissible representation is `B'`-admissible
+(`IsAdmissible.of_algebraMap`).
+
 ## Reference
 
 * J.-M. Fontaine, *Représentations p-adiques semi-stables*, Astérisque 223 (1994), 113–184,
@@ -36,21 +41,93 @@ open scoped TensorProduct
 
 variable {E G F B : Type*} [Field E] [Group G] [Field F] [CommRing B] [IsDomain B] [Algebra E F]
   [Algebra E B] [Algebra F B] [IsScalarTower E F B] [MulSemiringAction G B] [SMulCommClass G E B]
-  [SMulCommClass G F B] [IsRegularRing E G B] [Algebra.IsInvariant F B G]
-  {V : Type*} [AddCommGroup V] [Module E V] (ρ : Representation E G V)
+  [SMulCommClass G F B] {V : Type*} [AddCommGroup V] [Module E V] (ρ : Representation E G V)
 
 variable (F B) in
 /-- A representation `V` is `B`-admissible if `B ⊗ D_B(V) → B ⊗ V` is bijective. -/
 def IsAdmissible : Prop := Function.Bijective (periodComparison F B ρ)
+
+/-- If `V` is `B`-admissible, then `dim D_B(V) = dim V`. -/
+theorem IsAdmissible.finrank_eq [FiniteDimensional E V] (h : IsAdmissible F B ρ) :
+    finrank F (periodModule F B ρ) = finrank E V := by
+  have := (LinearEquiv.ofBijective _ h).finrank_eq
+  rwa [finrank_baseChange, finrank_baseChange] at this
+
+variable [Algebra.IsInvariant F B G]
+
+/-- If `B ⊗ V` has a `B`-basis of vectors fixed by `G`, then `V` is `B`-admissible. Here `B` need
+not be regular. -/
+theorem isAdmissible_of_basis {ι : Type*} [Finite ι]
+    (c : Basis ι B (B ⊗[E] V)) (hc : ∀ i, c i ∈ periodModule F B ρ) : IsAdmissible F B ρ := by
+  have := Fintype.ofFinite ι
+  let d (i : ι) : periodModule F B ρ := ⟨c i, hc i⟩
+  have hd : LinearIndependent F d :=
+    LinearIndependent.of_comp (periodModule F B ρ).subtype (c.linearIndependent.restrict_scalars' F)
+  have hs : ⊤ ≤ Submodule.span F (Set.range d) := by
+    rintro x -
+    -- the coordinates of `x` are fixed by `G`
+    have h (i : ι) (g : G) : g • c.repr x i = c.repr x i := by
+      have h1 : periodAction B ρ g (∑ j, c.repr x j • c j) = ∑ j, (g • c.repr x j) • c j := by
+        rw [map_sum]
+        exact Finset.sum_congr rfl fun j _ ↦ by rw [periodAction_smul, hc j g]
+      rw [c.sum_repr, x.2 g] at h1
+      have h2 := congrArg (fun y ↦ ⇑(c.repr y)) h1
+      rw [c.repr_sum_self] at h2
+      exact (congrFun h2 i).symm
+    choose a ha using fun i ↦ Algebra.IsInvariant.isInvariant (A := F) (G := G) _ (h i)
+    have hx : x = ∑ i, a i • d i := by
+      refine Subtype.ext ?_
+      rw [← c.sum_repr (x : B ⊗[E] V), Submodule.coe_sum]
+      refine Finset.sum_congr rfl fun i _ ↦ ?_
+      rw [← ha i, algebraMap_smul]
+      rfl
+    rw [hx]
+    exact Submodule.sum_mem _ fun i _ ↦
+      Submodule.smul_mem _ _ (Submodule.subset_span (Set.mem_range_self i))
+  let b := Algebra.TensorProduct.basis B (Basis.mk hd hs)
+  have h : periodComparison F B ρ = (b.equiv c (Equiv.refl ι)).toLinearMap := by
+    refine b.ext fun i ↦ ?_
+    rw [LinearEquiv.coe_coe, Basis.equiv_apply, Algebra.TensorProduct.basis_apply, Basis.mk_apply,
+      periodComparison_tmul, one_smul]
+    rfl
+  rw [IsAdmissible, h]
+  exact (b.equiv c (Equiv.refl ι)).bijective
+
+omit [Algebra.IsInvariant F B G] in
+/-- Let `B → B'` be an equivariant homomorphism, and `F'` the field of fixed elements of `B'`. If
+`V` is `B`-admissible, then it is `B'`-admissible. Here `B` and `B'` need not be regular. -/
+theorem IsAdmissible.of_algebraMap [FiniteDimensional E V] {F' B' : Type*} [Field F'] [CommRing B']
+    [IsDomain B'] [Algebra E F'] [Algebra E B'] [Algebra F' B'] [IsScalarTower E F' B']
+    [MulSemiringAction G B'] [SMulCommClass G E B'] [SMulCommClass G F' B']
+    [Algebra.IsInvariant F' B' G] [Algebra B B'] [IsScalarTower E B B']
+    (hG : ∀ (g : G) (b : B), algebraMap B B' (g • b) = g • algebraMap B B' b)
+    (h : IsAdmissible F B ρ) : IsAdmissible F' B' ρ := by
+  let b := (Algebra.TensorProduct.basis B (Free.chooseBasis F (periodModule F B ρ))).map
+    (LinearEquiv.ofBijective _ h)
+  have := Module.Finite.finite_basis b
+  let e := TensorProduct.AlgebraTensorModule.cancelBaseChange E B B' B' V
+  refine isAdmissible_of_basis (F := F') ρ ((Algebra.TensorProduct.basis B' b).map e) fun i g ↦ ?_
+  have he (x : B ⊗[E] V) : periodAction B' ρ g (e (1 ⊗ₜ x)) = e (1 ⊗ₜ periodAction B ρ g x) := by
+    induction x with
+    | tmul a v => simp [e, Algebra.smul_def, hG]
+    | add x y hx hy => rw [TensorProduct.tmul_add, map_add, map_add, hx, hy, map_add,
+        TensorProduct.tmul_add, map_add]
+  have hb : periodAction B ρ g (b i) = b i := by
+    have h1 : b i = (Free.chooseBasis F (periodModule F B ρ) i : B ⊗[E] V) := by
+      rw [Basis.map_apply, Algebra.TensorProduct.basis_apply]
+      exact (periodComparison_tmul ρ _ _).trans (one_smul _ _)
+    rw [h1]
+    exact (Free.chooseBasis F (periodModule F B ρ) i).2 g
+  rw [Basis.map_apply, Algebra.TensorProduct.basis_apply, he, hb]
+
+variable [IsRegularRing E G B]
 
 /-- **Fontaine's criterion.** Let `B` be regular and `V` finite-dimensional. Then `V` is
 `B`-admissible if and only if `dim D_B(V) = dim V`. -/
 theorem isAdmissible_iff_finrank_eq [FiniteDimensional E V] :
     IsAdmissible F B ρ ↔ finrank F (periodModule F B ρ) = finrank E V := by
   constructor
-  · intro h
-    have := (LinearEquiv.ofBijective _ h).finrank_eq
-    rwa [finrank_baseChange, finrank_baseChange] at this
+  · exact IsAdmissible.finrank_eq ρ
   · intro h
     refine ⟨periodComparison_injective ρ, ?_⟩
     have b := finBasisOfFinrankEq F (periodModule F B ρ) h

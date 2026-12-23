@@ -2,6 +2,8 @@
 module
 
 public import TruthMines.Core.NumberTheory.Automorphic.Intertwining.Smooth.Simple
+public import TruthMines.Core.NumberTheory.Automorphic.LocalIntegralDeterminant
+public import TruthMines.Core.NumberTheory.Automorphic.LocalCongruence
 import TruthMines.Core.NumberTheory.Arith.Place.IntegerUniformizer
 import Mathlib.LinearAlgebra.Matrix.Adjugate
 import Mathlib.Topology.MetricSpace.Ultra.Basic
@@ -35,27 +37,11 @@ local notation "K₂" => finitePlaceIntegralSubgroup 2 v
 local notation "B₂" => upperBorel (F := Fv) 2
 local notation "O" => Place.subring (Place.fin v)
 
-theorem rankTwoIntegralEntryNorm (g : K₂) (a b : Fin 2) : ‖g.val.val a b‖ ≤ 1 := by
-  have hg : g.val ∈ integralSubgroup 2 (Place.fin v).subring := g.property
-  rw [integralSubgroup_eq_matrix_units,Submonoid.mem_units_iff] at hg
-  exact Local.mem_integers.mp (hg.1 a b)
+theorem rankTwoIntegralEntryNorm (g : K₂) (a b : Fin 2) : ‖g.val.val a b‖ ≤ 1 :=
+  finitePlaceIntegralEntryNorm v g.prop a b
 
-private theorem rankTwoDetNorm_le (g : K₂) : ‖g.val.val.det‖ ≤ 1 := by
-  rw [Matrix.det_fin_two,sub_eq_add_neg]
-  apply (IsUltrametricDist.norm_add_le_max _ _).trans
-  rw [norm_neg,norm_mul,norm_mul]
-  exact max_le
-    ((mul_le_of_le_one_right (norm_nonneg _) (rankTwoIntegralEntryNorm v g 1 1)).trans
-      (rankTwoIntegralEntryNorm v g 0 0))
-    ((mul_le_of_le_one_right (norm_nonneg _) (rankTwoIntegralEntryNorm v g 1 0)).trans
-      (rankTwoIntegralEntryNorm v g 0 1))
-
-theorem rankTwoDetNorm (g : K₂) : ‖g.val.val.det‖ = 1 := by
-  refine (rankTwoDetNorm_le v g).antisymm ?_
-  have he : ‖(g⁻¹).val.val.det‖ * ‖g.val.val.det‖ = 1 := by
-    change ‖((g.val⁻¹).det : Fv)‖ * ‖(g.val.det : Fv)‖ = 1
-    rw [← norm_mul,← Units.val_mul,← map_mul,inv_mul_cancel,map_one,Units.val_one,norm_one]
-  exact he ▸ mul_le_of_le_one_left (norm_nonneg _) (rankTwoDetNorm_le v g⁻¹)
+theorem rankTwoDetNorm (g : K₂) : ‖g.val.val.det‖ = 1 :=
+  finitePlaceIntegralSubgroup_norm_det v g.prop
 
 theorem lowerLeftInv (g : G₂) :
     (g⁻¹).val 1 0 = g.val.det⁻¹ * (-g.val 1 0) := by
