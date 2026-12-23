@@ -313,6 +313,12 @@ private theorem clusterWeight_mul_le' (hs : s ⊆ E) (hq₁ : 0 < q₁) (hq : q�
         gcongr
     _ = _ := by ring
 
+/-- **The FKG lattice condition** for the weights of the random-cluster model with `q ≥ 1`. -/
+theorem clusterWeight_mul_le_inter_union {p : I} {ξ : Set (Sym2 V)} (hq : 1 ≤ q) (hs : s ⊆ E)
+    (t : Finset (Sym2 V)) : clusterWeight G E p q ξ s * clusterWeight G E p q ξ t ≤
+      clusterWeight G E p q ξ (s ∩ t) * clusterWeight G E p q ξ (s ∪ t) :=
+  clusterWeight_mul_le hs le_rfl (one_pos.trans_le hq) le_rfl hq subset_rfl
+
 end Compare
 
 private theorem merge_mono (hξ : ξ₁ ⊆ ξ₂) {ω₁ ω₂ : Set (Sym2 V)} (hω : ω₁ ⊆ ω₂) :
@@ -362,7 +368,7 @@ theorem randomCluster_fkg (hq : 1 ≤ q) (hAm : MeasurableSet A) (hBm : Measurab
   have hup {C : Set (Set (Sym2 V))} (hC : IsUpperSet C) : IsUpperSet (boundaryEvent E ξ C) :=
     fun s t hst ↦ hC (merge_mono subset_rfl (Finset.coe_subset.2 hst))
   have h := sum_mul_sum_le_of_fkg (E := E) (clusterWeight_nonneg (G := G) (E := E) (p := p)
-    (ξ := ξ) hq₀) (fun s hs t _ ↦ clusterWeight_mul_le hs le_rfl hq₀ le_rfl hq subset_rfl)
+    (ξ := ξ) hq₀) (fun s hs t _ ↦ clusterWeight_mul_le_inter_union hq hs t)
     (hup hA) (hup hB)
   rw [measureReal_randomCluster hq₀ hAm, measureReal_randomCluster hq₀ hBm,
     measureReal_randomCluster hq₀ (hAm.inter hBm), div_mul_div_comm, div_le_div_iff₀
