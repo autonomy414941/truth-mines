@@ -111,4 +111,59 @@ theorem reverse_mul_sequenceSeries_isPolynomial (P : Polynomial k) (hP : P.Monic
     rw [coeff_reverse_mul_sequenceSeries_of_le P u (by omega)]
     exact h _ (by omega)
 
+
+
+/-- The usual recurrence implies precisely its monic operator relation. -/
+theorem aeval_zero_of_recurrenceOfShiftPolynomial (P : Polynomial k) (hP : P.Monic)
+    (u : ℕ → k) (hu : (recurrenceOfShiftPolynomial P).IsSolution u) :
+    Polynomial.aeval (sequenceShiftAlg k).toLinearMap P u = 0 := by
+  funext n
+  have hn := hu n
+  change u (n + P.natDegree) =
+    ∑ j : Fin P.natDegree, -P.coeff j.val * u (n + j.val) at hn
+  simp only [neg_mul, Finset.sum_neg_distrib] at hn
+  rw [Fin.sum_univ_eq_sum_range (fun j : ℕ => P.coeff j * u (n + j)) P.natDegree] at hn
+  rw [aeval_sequenceShift_apply, sum_range_succ, coeff_natDegree, hP, one_mul, hn]
+  simp
+
+/-- Shifting a tail relation to the origin does not change its reversed
+denominator. -/
+theorem aeval_zero_shifted_of_tail (P : Polynomial k) (u : ℕ → k) (N : ℕ)
+    (h : ∀ m, N ≤ m → (Polynomial.aeval (sequenceShiftAlg k).toLinearMap P u) m = 0) :
+    Polynomial.aeval (sequenceShiftAlg k).toLinearMap (X ^ N * P) u = 0 := by
+  funext n
+  rw [map_mul, map_pow, aeval_X, Module.End.mul_apply, sequenceShift_pow_apply]
+  exact h _ (by omega)
+
+/-- Conversely the absorbed tail relation annihilates every indicated
+coordinate in the actual unshifted sequence. -/
+theorem tail_aeval_zero_of_aeval_shifted (P : Polynomial k) (u : ℕ → k) (N : ℕ)
+    (h : Polynomial.aeval (sequenceShiftAlg k).toLinearMap (X ^ N * P) u = 0) :
+    ∀ m, N ≤ m → (Polynomial.aeval (sequenceShiftAlg k).toLinearMap P u) m = 0 := by
+  intro m hm
+  have h0 := congrFun h (m - N)
+  rw [map_mul, map_pow, aeval_X, Module.End.mul_apply, sequenceShift_pow_apply,
+    Nat.sub_add_cancel hm] at h0
+  exact h0
+
+/-- Products of two tails have a common monic recurrence depending only
+on the respective original recurrence polynomials. -/
+theorem exists_monic_for_pointwise_tail_product (P Q : Polynomial k) (hP : P.Monic) (hQ : Q.Monic) :
+    ∃ R : Polynomial k, R.Monic ∧ ∀ (u v : ℕ → k) (N : ℕ),
+      (∀ m, N ≤ m → (Polynomial.aeval (sequenceShiftAlg k).toLinearMap P u) m = 0) →
+      (∀ m, N ≤ m → (Polynomial.aeval (sequenceShiftAlg k).toLinearMap Q v) m = 0) →
+      ∀ m, N ≤ m → (Polynomial.aeval (sequenceShiftAlg k).toLinearMap R (u * v)) m = 0 := by
+  obtain ⟨R, hR, hp⟩ := exists_monic_for_pointwise_product
+    (recurrenceOfShiftPolynomial P) (recurrenceOfShiftPolynomial Q)
+  refine ⟨R, hR, fun u v N hu hv m hm => ?_⟩
+  have h := congrFun (hp _ _
+    (recurrenceOfShiftPolynomial_tail P hP u N hu)
+    (recurrenceOfShiftPolynomial_tail Q hQ v N hv)) (m - N)
+  rw [aeval_sequenceShift_apply] at h ⊢
+  change _ = (0 : k) at h
+  rw [← h]
+  refine sum_congr rfl fun j _ => ?_
+  have he : N + (m - N + j) = m + j := by omega
+  simp only [Pi.mul_apply, he]
+
 end TruthMines.Core.NumberTheory.Automorphic.RankinSelberg
