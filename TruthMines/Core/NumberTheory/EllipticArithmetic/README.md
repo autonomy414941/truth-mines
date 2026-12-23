@@ -456,8 +456,16 @@ The mass is positive and finite, and is exactly
 The factor is two for the complex normalization and two for the actual
 affine sheets. Mathlib's `Complex.volume_preserving_equiv_real_prod`
 identifies the ambient measure with real planar Lebesgue measure.
+The public `complexGaugeMeasure_apply` gives the value on every
+native Borel set by the two measurable sheet preimages.
 [Conrad, §6](https://math.stanford.edu/~conrad/BSDseminar/Notes/L3.pdf#page=19)
-specifies the complex-place differential normalization; the
+specifies this `|ω ∧ ω̄|` normalization. Dokchitser--Dokchitser's convention
+has a further factor of two at each complex place; it is not used here.
+The scalar formulas in
+[NumberFieldBsdRegulatorAndPeriods](../../../NumberFieldBsdRegulatorAndPeriods/NumberFieldHeightsAndPeriods.lean)
+and [CyclicCubicTwoPartBsd](../../../CyclicCubicTwoPartBsd/Defs.lean)
+are identified with the actual measure's mass in their own packages.
+The
 [Formal Conjectures scalar complex period](https://google-deepmind.github.io/formal-conjectures/src/FormalConjecturesForMathlib/AlgebraicGeometry/EllipticCurve/GlobalPeriod/)
 uses the same integral without constructing the point-group Haar
 measure. This is a local measure identity, not complex uniformization
