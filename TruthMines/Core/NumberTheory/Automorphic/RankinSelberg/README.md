@@ -130,3 +130,28 @@ same determinant density, so every left Haar measure on this group is
 right invariant. The local quotient-measure hypotheses remain explicit.
 This does not establish the rationality of arbitrary test integrals,
 their full fractional ideal, or the local Euler denominator.
+
+### Genuine chamber reduction and paired series (work in progress)
+
+The simple-root and central translations are the actual matrices in
+`FinitePlaceGL`.  The common annihilator of their action on the
+positive Jacquet quotient yields a recurrence uniform in all other
+torus coordinates. At the final cut the radical is trivial, so the
+annihilator is a genuine polynomial in the central representation
+operator. `WhittakerGrid.lean` and `WhittakerGridSupport.lean` establish
+these recurrences and the one-sided support using smoothness and
+the nontrivial local additive character.
+
+`ChamberRowTest.lean` proves the integer torus reindexing and the actual
+last-row formula; compact locally constant row tests vanish below a
+central cutoff and are constant above a second cutoff, uniformly over
+compact families of nonzero rows. `WhittakerPairSeries.lean` feeds these
+facts into the finite grid theorem: every such actual paired series,
+with arbitrary initial integer origin and arbitrary polynomial
+specializations of zero constant term, is absolutely summable on one
+uniform convergence disk and has one common polynomial denominator
+with constant coefficient one (depending only on the representations
+and specializations). This is still a statement about the series, not
+the full completed quotient integral or the principal fractional
+ideal. The adopted normalized quotient measure and its countable
+Iwasawa decomposition must be connected without redefining either.
