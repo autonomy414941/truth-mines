@@ -250,7 +250,8 @@ theorem norm_integral_majorArcs_sub_le {N : ℕ} (hN : 0 < N) {P : ℝ} (hP : 1 
   have hP0 : 0 < P := by linarith
   have hNr : (0 : ℝ) < N := by exact_mod_cast hN
   have hδ0 : 0 < P / N := by positivity
-  have hE0 : 0 ≤ E := (abs_nonneg _).trans (hE 1 1 one_pos (by simpa using hP) (by simp) 0 (by simp))
+  have hE0 : 0 ≤ E :=
+    (abs_nonneg _).trans (hE 1 1 one_pos (by simpa using hP) (by simp) 0 (by simp))
   have hE1 : |∑ n ∈ Ioc 0 N, Λ n - N| ≤ E := by
     have h := hE 1 1 one_pos (by simpa using hP) (by simp) N le_rfl
     have h1 : ∀ n : ℕ, vonMangoldt.residueClass ((1 : ℕ) : ZMod 1) n = Λ n := fun n ↦

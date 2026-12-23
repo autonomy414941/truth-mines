@@ -44,7 +44,8 @@ theorem norm_linearExpSum_le (N : ℕ) (β : ℝ) : ‖linearExpSum N β‖ ≤ 
 
 theorem norm_linearExpSum_le_inv (N : ℕ) {β : ℝ} (hβ : β ≠ 0) (hβ' : |β| ≤ 1 / 2) :
     ‖linearExpSum N β‖ ≤ 1 / (2 * |β|) := by
-  have h1 : ‖(β : UnitAddCircle)‖ = |β| := (AddCircle.norm_coe_eq_abs_iff 1 one_ne_zero).2 (by simpa using hβ')
+  have h1 : ‖(β : UnitAddCircle)‖ = |β| :=
+    (AddCircle.norm_coe_eq_abs_iff 1 one_ne_zero).2 (by simpa using hβ')
   have h2 := norm_sum_fourierChar_le β 0 N
   refine h2.trans ?_
   rw [← h1]

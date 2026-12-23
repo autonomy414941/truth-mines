@@ -14,10 +14,11 @@ most `P`. Off the major arcs, Dirichlet's approximation theorem and Vinogradov's
 
 With the circle-method identity
 `∫₀¹ S(α)^k e(-n α) dα = ∑_{n₁ + ⋯ + n_k = n} Λ(n₁) ⋯ Λ(n_k)` (`integral_primeExpSum_pow`, a case
-of `integral_sum_mul_fourierChar_pow`) and Parseval (`integral_norm_primeExpSum_sq`), this reduces the count of ordered representations of `N`
-as a sum of three prime powers, weighted by `Λ(n₁) Λ(n₂) Λ(n₃)`, to the major arcs with an explicit
-error (`norm_ternary_sub_majorArcs_le`). Taking `P` a power of `1 + log N` makes the error
-`O(N² / (log N)^A)` for any `A` (`exists_norm_ternary_sub_majorArcs_le`).
+of `integral_sum_mul_fourierChar_pow`) and Parseval (`integral_norm_primeExpSum_sq`), this reduces
+the count of ordered representations of `N` as a sum of three prime powers, weighted by
+`Λ(n₁) Λ(n₂) Λ(n₃)`, to the major arcs with an explicit error (`norm_ternary_sub_majorArcs_le`).
+Taking `P` a power of `1 + log N` makes the error `O(N² / (log N)^A)` for any `A`
+(`exists_norm_ternary_sub_majorArcs_le`).
 
 ## References
 
