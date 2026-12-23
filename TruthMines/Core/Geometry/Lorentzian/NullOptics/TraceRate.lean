@@ -71,6 +71,7 @@ private theorem trace_conjugation_rate {V ι : Type*} [Fintype ι] [DecidableEq 
   rw [← htr, LinearMap.trace_eq_matrix_trace ℝ b]
   simp [Matrix.trace, Matrix.diag, LinearMap.toMatrix_apply, eq, Finsupp.single_apply]
 
+omit [CompleteSpace E] in
 /-- Differentiation commutes with trace in a moving frame. The coefficient
 and frame identities are only local; no derivatives of the frame are assumed
 to vanish at the point. -/
