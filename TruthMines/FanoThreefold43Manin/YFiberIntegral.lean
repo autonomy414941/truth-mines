@@ -1712,14 +1712,14 @@ private lemma sum_divisors_cubed_div_mul_sqrt_le (M : ℕ) :
         mul_le_mul_of_nonneg_left hgeom (by positivity)
     _ = 18 * divisorsPow16Const := by ring
 
-private def dyadicXZShell (X₀ Z₀ : ℕ) : Finset ((ℤ × ℤ) × (ℤ × ℤ)) :=
+def dyadicXZShell (X₀ Z₀ : ℕ) : Finset ((ℤ × ℤ) × (ℤ × ℤ)) :=
   let X_set := (intBox2 (2 * X₀)).filter fun x =>
     IsCanon2 x ∧ X₀ ≤ MaxNorm2 x ∧ MaxNorm2 x < 2 * X₀
   let Z_set := (intBox2 (2 * Z₀)).filter fun z =>
     IsCanon2 z ∧ ¬ IsSquare (z.1 * z.2) ∧ Z₀ ≤ MaxNorm2 z ∧ MaxNorm2 z < 2 * Z₀
   X_set ×ˢ Z_set
 
-private lemma sQuad_natAbs_le_sixteen {X₀ Z₀ : ℕ} {x z : ℤ × ℤ}
+lemma sQuad_natAbs_le_sixteen {X₀ Z₀ : ℕ} {x z : ℤ × ℤ}
     (hx : MaxNorm2 x < 2 * X₀) (hz : MaxNorm2 z < 2 * Z₀) :
     (sQuad z x).natAbs ≤ 16 * X₀ ^ 2 * Z₀ := by
   unfold sQuad
@@ -2551,7 +2551,7 @@ private lemma sum_tau3_sQuad_dyadic_le_of_z_lt_x {B : ℝ} (hB : Real.exp 32 ≤
     _ = (10 : ℝ) ^ 15 * divisorsPow16Const * (Real.log B) ^ 8 *
           ((X₀ : ℝ) ^ 2 * (Z₀ : ℝ) ^ 2) := by ring
 
-private lemma sum_tau3_sQuad_dyadic_le {B : ℝ} (hB : Real.exp 32 ≤ B)
+lemma sum_tau3_sQuad_dyadic_le {B : ℝ} (hB : Real.exp 32 ≤ B)
     {X₀ Z₀ : ℕ} (hX₀ : 1 ≤ X₀) (hZ₀ : 1 ≤ Z₀)
     (hX_hi : X₀ ≤ Nat.floor B) (hZ_hi : Z₀ ≤ Nat.floor B) :
     (∑ xz ∈ dyadicXZShell X₀ Z₀,
@@ -2778,14 +2778,14 @@ private lemma sum_shavedXZPairs_tau_div_sq_le {B : ℝ} (hB : Real.exp 32 ≤ B)
 
 /-! ### Subsection 3.3a: `2D` Shear Volume, Fubini Step Sandwiching & Geometric Packing -/
 
-private def shearLin (p₁ p₂ q₁ q₂ : ℝ) : (ℝ × ℝ) →ₗ[ℝ] (ℝ × ℝ) :=
+def shearLin (p₁ p₂ q₁ q₂ : ℝ) : (ℝ × ℝ) →ₗ[ℝ] (ℝ × ℝ) :=
   (LinearMap.fst ℝ ℝ ℝ).smulRight (p₁, p₂) + (LinearMap.snd ℝ ℝ ℝ).smulRight (q₁, q₂)
 
-private lemma shearLin_apply (p₁ p₂ q₁ q₂ τ w : ℝ) :
+lemma shearLin_apply (p₁ p₂ q₁ q₂ τ w : ℝ) :
     shearLin p₁ p₂ q₁ q₂ (τ, w) = (p₁ * τ + q₁ * w, p₂ * τ + q₂ * w) := by
   dsimp [shearLin]; ext <;> dsimp <;> ring
 
-private lemma det_shearLin (p₁ p₂ q₁ q₂ : ℝ) :
+lemma det_shearLin (p₁ p₂ q₁ q₂ : ℝ) :
     LinearMap.det (shearLin p₁ p₂ q₁ q₂) = p₁ * q₂ - p₂ * q₁ := by
   let e : (Fin 2 → ℝ) ≃ₗ[ℝ] (ℝ × ℝ) :=
     { toFun := fun f => (f 0, f 1)
@@ -2805,7 +2805,7 @@ private lemma volume_image_shearLin (p₁ p₂ q₁ q₂ : ℝ) (s : Set (ℝ ×
     rw [Measure.volume_eq_prod]; infer_instance
   rw [Measure.addHaar_image_linearMap volume (shearLin p₁ p₂ q₁ q₂) s, det_shearLin]
 
-private lemma volume_preimage_shearLin {p₁ p₂ q₁ q₂ : ℝ}
+lemma volume_preimage_shearLin {p₁ p₂ q₁ q₂ : ℝ}
     (hdet : p₁ * q₂ - p₂ * q₁ ≠ 0) (s : Set (ℝ × ℝ)) :
     volume ((shearLin p₁ p₂ q₁ q₂) ⁻¹' s) =
       ENNReal.ofReal (1 / |p₁ * q₂ - p₂ * q₁|) * volume s := by
@@ -2835,7 +2835,7 @@ private lemma volume_preimage_shearLin {p₁ p₂ q₁ q₂ : ℝ}
     rw [heq, one_div, abs_inv, one_div]
   rw [hpre, volume_image_shearLin, hinv_det]
 
-private lemma volume_real_preimage_shearLin {p₁ p₂ q₁ q₂ : ℝ}
+lemma volume_real_preimage_shearLin {p₁ p₂ q₁ q₂ : ℝ}
     (hdet : 0 < p₁ * q₂ - p₂ * q₁) (s : Set (ℝ × ℝ)) :
     MeasureTheory.volume.real ((shearLin p₁ p₂ q₁ q₂) ⁻¹' s) =
       (1 / (p₁ * q₂ - p₂ * q₁)) * MeasureTheory.volume.real s := by
@@ -2852,7 +2852,7 @@ private lemma volume_smul_R2 (r : ℝ) (s : Set (ℝ × ℝ)) :
     rw [Module.finrank_prod, Module.finrank_self]
   rw [hfr, abs_of_nonneg (sq_nonneg r)]
 
-private lemma volume_real_smul_R2 (r : ℝ) (s : Set (ℝ × ℝ)) :
+lemma volume_real_smul_R2 (r : ℝ) (s : Set (ℝ × ℝ)) :
     MeasureTheory.volume.real (r • s) = r ^ 2 * MeasureTheory.volume.real s := by
   rw [MeasureTheory.measureReal_def, MeasureTheory.measureReal_def, volume_smul_R2,
       ENNReal.toReal_mul, ENNReal.toReal_ofReal (sq_nonneg r)]
@@ -3097,13 +3097,13 @@ private lemma smul_paramYSet {r : ℝ} (hr : 0 < r) (R_y R_f H : ℝ) (e : ℕ) 
         field_simp [hr.ne']
       rw [hcancel]; linarith
 
-private lemma volume_real_paramYSet_homog {r : ℝ} (hr : 0 < r)
+lemma volume_real_paramYSet_homog {r : ℝ} (hr : 0 < r)
     (R_y R_f H : ℝ) (e : ℕ) (x z : ℤ × ℤ) :
     MeasureTheory.volume.real (paramYSet (r * R_y) (r * R_f) (r ^ 2 * H) e x z) =
       r ^ 2 * MeasureTheory.volume.real (paramYSet R_y R_f H e x z) := by
   rw [← smul_paramYSet hr, volume_real_smul_R2]
 
-private lemma volume_real_paramYSet_le {B R_y R_f H : ℝ} (hB : Real.exp 32 ≤ B)
+lemma volume_real_paramYSet_le {B R_y R_f H : ℝ} (hB : Real.exp 32 ≤ B)
     {e : ℕ} (he : 1 ≤ e) {x z : ℤ × ℤ} (hx : 1 ≤ MaxNorm2 x) (hz : 1 ≤ MaxNorm2 z)
     (hRy : (MaxNorm2 x : ℝ) ≤ R_y) (hRf : (e : ℝ) ≤ R_f)
     (hH_pos : 0 < H) (hH_hi : H ≤ 16 * B) :
@@ -3282,7 +3282,7 @@ private lemma paramYSet_mono_H {R_y R_f H₁ H₂ : ℝ} (hH : H₁ ≤ H₂) (e
     paramYSet R_y R_f H₁ e x z ⊆ paramYSet R_y R_f H₂ e x z := fun _ ⟨h1, h2, h3⟩ =>
   ⟨h1, h2, h3.trans (mul_le_mul_of_nonneg_left hH (Nat.cast_nonneg e))⟩
 
-private lemma volume_real_paramYSet_diff_le_packing {R_y R_f H₁ H₂ : ℝ}
+lemma volume_real_paramYSet_diff_le_packing {R_y R_f H₁ H₂ : ℝ}
     (hRy : 0 ≤ R_y) (hRf : 0 < R_f) (hH₁ : 0 < H₁) (hH : H₁ < H₂)
     {e N : ℕ} (he : 1 ≤ e) (hN : 1 ≤ N) (hpow : (H₂ / H₁) ^ N ≤ 4)
     {x z : ℤ × ℤ} (hx : 1 ≤ MaxNorm2 x) (hz : 1 ≤ MaxNorm2 z) :
@@ -4302,7 +4302,7 @@ private lemma shavedYDivFinset_eq_empty_of_gt_floor {B : ℝ} (hB : Real.exp 32 
     have hhi : y.2.natAbs ≤ Nat.floor B := by unfold MaxNorm2 at hY_hi; omega
     omega
 
-private lemma half_pow_le_floor_pow {B : ℝ} (hB : Real.exp 32 ≤ B) {d : ℕ} (hd : 1 ≤ d) :
+lemma half_pow_le_floor_pow {B : ℝ} (hB : Real.exp 32 ≤ B) {d : ℕ} (hd : 1 ≤ d) :
     (1 / 2 : ℝ) * (Real.log B) ^ d ≤ ((Nat.floor ((Real.log B) ^ d) : ℕ) : ℝ) := by
   have hL : 32 ≤ Real.log B := by
     rw [← Real.log_exp 32]; exact Real.log_le_log (Real.exp_pos 32) hB
@@ -4590,14 +4590,14 @@ private lemma sum_gcd_div_sq_Icc_le {m : ℕ} (hm : 1 ≤ m) (M : ℕ) :
       simpa using h2
     linarith
 
-private lemma abs_moebius_cast_le_one (n : ℕ) :
+lemma abs_moebius_cast_le_one (n : ℕ) :
     |(ArithmeticFunction.moebius n : ℝ)| ≤ 1 := by
   rcases ArithmeticFunction.moebius_eq_or n with h | h | h <;> simp [h]
 
 
 /-! ### Subsection 3.3c: `δ_τ`-Translated `w`-Step Sandwiching & Packing Bound for `1 ≤ ℓ ≤ L_y B` -/
 
-private lemma continuous_shearLin (p₁ p₂ q₁ q₂ : ℝ) :
+lemma continuous_shearLin (p₁ p₂ q₁ q₂ : ℝ) :
     Continuous (shearLin p₁ p₂ q₁ q₂) := by
   have heq : (shearLin p₁ p₂ q₁ q₂ : ℝ × ℝ → ℝ × ℝ) =
       fun p => (p₁ * p.1 + q₁ * p.2, p₂ * p.1 + q₂ * p.2) :=
@@ -4605,7 +4605,7 @@ private lemma continuous_shearLin (p₁ p₂ q₁ q₂ : ℝ) :
   rw [heq]
   fun_prop
 
-private lemma abs_realNorm2_sub_le (a b : ℝ × ℝ) :
+lemma abs_realNorm2_sub_le (a b : ℝ × ℝ) :
     |realNorm2 a - realNorm2 b| ≤ realNorm2 (a - b) := by
   have haux : ∀ p q : ℝ × ℝ, realNorm2 p ≤ realNorm2 (p - q) + realNorm2 q := by
     intro p q
