@@ -3,11 +3,12 @@
 ## Scope and track alignment
 
 This directory belongs to Target 3 (*Critical scaling limits & Loewner evolution*) of the approved
-`lattice-statmech-critical` foundation track in [`FOUNDATIONS.md`](../../../FOUNDATIONS.md), under
-the namespace `TruthMines.Core.Probability.StatMech`. It proves Cardy's formula for site percolation
-at `p = 1 / 2` on the triangular lattice, for the equilateral triangle, and the
-Russo–Seymour–Welsh and one-arm estimates which the proof needs. The theorems are classical, and no
-new result is claimed.
+`lattice-statmech-critical` foundation track in [`FOUNDATIONS.md`](../../../FOUNDATIONS.md). Its
+declarations are in `TruthMines.Core.Probability.StatMech.TriangularLattice`, a part of the
+namespace of the track, because the bond percolation files use some of the same short names. It
+proves Cardy's formula for site percolation at `p = 1 / 2` on the triangular lattice, for the
+equilateral triangle, and the Russo–Seymour–Welsh and one-arm estimates which the proof needs. The
+theorems are classical, and no new result is claimed.
 
 ## Main results
 

@@ -17,7 +17,7 @@ One of the two paths is an arm, and the one-arm estimate shows that this is unli
 
 @[expose] public section
 
-namespace TruthMines.Core.Probability.StatMech
+namespace TruthMines.Core.Probability.StatMech.TriangularLattice
 
 open MeasureTheory ProbabilityTheory unitInterval Face
 
@@ -480,4 +480,4 @@ theorem separation_eq_zero (hN : 0 < N) (hv : v ∈ triangleFaces N) (hk : v.ver
     separation p N i v = 0 := by
   simp [separation, not_separated_of_mem_arc hN hv hk]
 
-end TruthMines.Core.Probability.StatMech
+end TruthMines.Core.Probability.StatMech.TriangularLattice

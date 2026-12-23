@@ -17,7 +17,7 @@ open and `0` otherwise.
 
 @[expose] public section
 
-namespace TruthMines.Core.Probability.StatMech
+namespace TruthMines.Core.Probability.StatMech.TriangularLattice
 
 open MeasureTheory ProbabilityTheory unitInterval Face
 
@@ -329,4 +329,4 @@ theorem measureReal_interface (hp : (p : ℝ) = 1 / 2) (β : ℤ × ℤ → ZMod
       Subtype.ext h₂⟩
     simpa only [hA, Set.mem_ofPred_eq, h₂] using hQ
 
-end TruthMines.Core.Probability.StatMech
+end TruthMines.Core.Probability.StatMech.TriangularLattice

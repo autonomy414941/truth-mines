@@ -22,7 +22,7 @@ Reference: G. Grimmett, *Percolation*, 2nd ed., Section 11.7.
 
 @[expose] public section
 
-namespace TruthMines.Core.Probability.StatMech
+namespace TruthMines.Core.Probability.StatMech.TriangularLattice
 
 open MeasureTheory ProbabilityTheory unitInterval
 
@@ -211,4 +211,4 @@ theorem one_arm_triangular {ε : ℝ} (hε : 0 < ε) : ∃ Λ : ℤ, 1 ≤ Λ �
   exact ⟨3 ^ (k + 1), one_le_pow₀ (by norm_num), fun p hp r R hr hR ↦
     (h p hp k r R hr hR).trans hk.le⟩
 
-end TruthMines.Core.Probability.StatMech
+end TruthMines.Core.Probability.StatMech.TriangularLattice

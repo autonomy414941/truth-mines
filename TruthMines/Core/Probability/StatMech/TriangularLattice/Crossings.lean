@@ -22,7 +22,7 @@ bottom.
 
 @[expose] public section
 
-namespace TruthMines.Core.Probability.StatMech
+namespace TruthMines.Core.Probability.StatMech.TriangularLattice
 
 open Face
 
@@ -341,4 +341,4 @@ theorem exists_mem_of_crossings {P Q : Set (ℤ × ℤ)} (hP : P ∈ crossingH (
 
 end
 
-end TruthMines.Core.Probability.StatMech
+end TruthMines.Core.Probability.StatMech.TriangularLattice

@@ -19,7 +19,7 @@ of the boundary of the triangle, for critical site percolation (`separation`).
 
 @[expose] public section
 
-namespace TruthMines.Core.Probability.StatMech
+namespace TruthMines.Core.Probability.StatMech.TriangularLattice
 
 open MeasureTheory ProbabilityTheory unitInterval Face
 
@@ -286,4 +286,4 @@ theorem sum_edgeObservable_parallelogram (hp : (p : ℝ) = 1 / 2) (hN : 0 < N) {
   simp only [h₂, Finset.sum_sub_distrib, Nat.cast_zero, add_zero] at h
   exact h
 
-end TruthMines.Core.Probability.StatMech
+end TruthMines.Core.Probability.StatMech.TriangularLattice

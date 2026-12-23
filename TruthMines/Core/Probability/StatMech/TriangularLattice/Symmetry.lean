@@ -16,7 +16,7 @@ Reference: H. Kesten, *Percolation theory for mathematicians*, Birkhäuser, 1982
 
 @[expose] public section
 
-namespace TruthMines.Core.Probability.StatMech
+namespace TruthMines.Core.Probability.StatMech.TriangularLattice
 
 open MeasureTheory ProbabilityTheory unitInterval
 
@@ -225,4 +225,4 @@ theorem measureReal_crossingH_rhombus (hp : (p : ℝ) = 1 / 2) {n : ℤ} (hn : 0
 
 end
 
-end TruthMines.Core.Probability.StatMech
+end TruthMines.Core.Probability.StatMech.TriangularLattice

@@ -22,7 +22,7 @@ References: G. Grimmett, *Percolation*, 2nd ed., Section 11.7; B. Bollobás and 
 
 @[expose] public section
 
-namespace TruthMines.Core.Probability.StatMech
+namespace TruthMines.Core.Probability.StatMech.TriangularLattice
 
 variable {n : ℤ} {ω ω' C : Set (ℤ × ℤ)} {x y : ℤ × ℤ}
 
@@ -336,4 +336,4 @@ theorem exists_mem_lowerFront (hx : x.1 = 0) (hy : y.1 = n)
       simp only at this; omega
     · exact congrArg Prod.snd hs
 
-end TruthMines.Core.Probability.StatMech
+end TruthMines.Core.Probability.StatMech.TriangularLattice

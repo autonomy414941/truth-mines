@@ -14,7 +14,7 @@ is a boundary value of the separation probability (`measureReal_triangleCrossing
 
 @[expose] public section
 
-namespace TruthMines.Core.Probability.StatMech
+namespace TruthMines.Core.Probability.StatMech.TriangularLattice
 
 open MeasureTheory ProbabilityTheory unitInterval Face
 
@@ -320,4 +320,4 @@ theorem measureReal_triangleCrossing (hp : (p : ℝ) = 1 / 2) (hk : 0 ≤ k) (hk
   refine congrArg (fun m : ℕ ↦ (m : ℝ) / _) (Nat.card_congr (Equiv.subtypeEquivRight fun η ↦ ?_))
   exact and_congr_right fun hη ↦ separated_iff_of_outer ho hog hs hη
 
-end TruthMines.Core.Probability.StatMech
+end TruthMines.Core.Probability.StatMech.TriangularLattice

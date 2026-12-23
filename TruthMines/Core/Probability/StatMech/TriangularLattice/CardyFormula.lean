@@ -17,7 +17,7 @@ Smirnov (2001).
 
 @[expose] public section
 
-namespace TruthMines.Core.Probability.StatMech
+namespace TruthMines.Core.Probability.StatMech.TriangularLattice
 
 open MeasureTheory ProbabilityTheory unitInterval Filter Topology
 
@@ -55,4 +55,4 @@ theorem cardy_formula_triangular {p : I} (hp : (p : ℝ) = 1 / 2) {k : ℕ → �
   push_cast
   rfl
 
-end TruthMines.Core.Probability.StatMech
+end TruthMines.Core.Probability.StatMech.TriangularLattice

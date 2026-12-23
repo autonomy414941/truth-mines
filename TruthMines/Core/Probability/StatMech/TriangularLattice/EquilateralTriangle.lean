@@ -20,7 +20,7 @@ Let `ω = exp (2 π i / 3)`. In the coordinates `(x, y)` of the point `x + y ω`
 
 @[expose] public section
 
-namespace TruthMines.Core.Probability.StatMech
+namespace TruthMines.Core.Probability.StatMech.TriangularLattice
 
 open MeasureTheory Filter Topology Set
 
@@ -453,4 +453,4 @@ theorem eq_barycentric (hg : ∀ i, Continuous (Function.uncurry (g i)))
 
 end Barycentric
 
-end TruthMines.Core.Probability.StatMech
+end TruthMines.Core.Probability.StatMech.TriangularLattice

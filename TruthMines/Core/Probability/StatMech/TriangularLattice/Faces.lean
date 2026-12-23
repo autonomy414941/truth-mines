@@ -28,7 +28,7 @@ arguments about site percolation on the triangular lattice.
 
 @[expose] public section
 
-namespace TruthMines.Core.Probability.StatMech
+namespace TruthMines.Core.Probability.StatMech.TriangularLattice
 
 /-- The triangular lattice: the graph on `ℤ²` in which the neighbours of a site are its translates
 by `±(1, 0)`, `±(0, 1)` and `±(1, 1)`. -/
@@ -269,4 +269,4 @@ theorem exists_disagree_of_columns {D : Set Face} {a₀ b₀ : ℤ} (ha : ∀ f 
     · simpa [disagree, h₁, add_comm] using hw.symm
     · simpa [disagree, h₂] using hd
 
-end TruthMines.Core.Probability.StatMech
+end TruthMines.Core.Probability.StatMech.TriangularLattice

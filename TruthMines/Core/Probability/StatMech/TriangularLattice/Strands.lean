@@ -24,7 +24,7 @@ No embedded curves are used. Planarity enters through the exactness condition of
 
 @[expose] public section
 
-namespace TruthMines.Core.Probability.StatMech
+namespace TruthMines.Core.Probability.StatMech.TriangularLattice
 
 open Face
 
@@ -153,8 +153,8 @@ open Classical in
 theorem IsContour.strandContour (hη : IsContour η) (x : Face) : IsContour (strandContour η x) := by
   intro k f
   by_cases h : η k f = 0
-  · simp [StatMech.strandContour, hη k f, h]
-  · simp only [StatMech.strandContour, hη k f]
+  · simp [TriangularLattice.strandContour, hη k f, h]
+  · simp only [TriangularLattice.strandContour, hη k f]
     exact if_congr (hη.reachable_nbr_iff h) rfl rfl
 
 open Classical in
@@ -401,4 +401,4 @@ theorem IsDisc.joined_boundarySites_of_connected (hD : IsDisc D S)
 
 end
 
-end TruthMines.Core.Probability.StatMech
+end TruthMines.Core.Probability.StatMech.TriangularLattice

@@ -27,7 +27,7 @@ References: L. Russo, *Z. Wahrsch. Verw. Gebiete* 43 (1978) 39–48; P. D. Seymo
 
 @[expose] public section
 
-namespace TruthMines.Core.Probability.StatMech
+namespace TruthMines.Core.Probability.StatMech.TriangularLattice
 
 open MeasureTheory ProbabilityTheory unitInterval
 
@@ -574,4 +574,4 @@ theorem russo_seymour_welsh_triangular (K : ℕ) : ∃ c : ℝ, 0 < c ∧ ∀ (p
       have : 0 ≤ K * m := by positivity
       omega) (by omega) hxy
 
-end TruthMines.Core.Probability.StatMech
+end TruthMines.Core.Probability.StatMech.TriangularLattice

@@ -18,7 +18,7 @@ interior edges cancel, one boundary edge remains, and every face except `v` cont
 
 @[expose] public section
 
-namespace TruthMines.Core.Probability.StatMech
+namespace TruthMines.Core.Probability.StatMech.TriangularLattice
 
 open Face
 
@@ -403,4 +403,4 @@ theorem exists_eq_add_of_mem_strand (hN : 0 < N) (hvN : v ∈ triangleFaces N) {
 
 end Arms
 
-end TruthMines.Core.Probability.StatMech
+end TruthMines.Core.Probability.StatMech.TriangularLattice

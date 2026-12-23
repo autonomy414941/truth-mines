@@ -15,7 +15,7 @@ Smirnov's theorem.
 
 @[expose] public section
 
-namespace TruthMines.Core.Probability.StatMech
+namespace TruthMines.Core.Probability.StatMech.TriangularLattice
 
 open MeasureTheory ProbabilityTheory unitInterval Face Filter Topology
 
@@ -430,4 +430,4 @@ theorem tendsto_separation (hp : (p : ℝ) = 1 / 2) {f : ℕ → Face}
   rw [Real.dist_eq, sub_zero, Real.dist_eq, abs_abs]
   linarith
 
-end TruthMines.Core.Probability.StatMech
+end TruthMines.Core.Probability.StatMech.TriangularLattice

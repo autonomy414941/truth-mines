@@ -24,7 +24,7 @@ References: S. Smirnov, *C. R. Acad. Sci. Paris* 333 (2001) 239–244; M. Khrist
 
 @[expose] public section
 
-namespace TruthMines.Core.Probability.StatMech
+namespace TruthMines.Core.Probability.StatMech.TriangularLattice
 
 open Face
 
@@ -482,4 +482,4 @@ theorem card_separated_sdiff (hN : 0 < N) (hv : v ∈ triangleFaces N)
     have := mem_strand_trans hf (mem_strand_trans (mem_strand_comm.1 hf') h₁)
     exact hvi (h₂ ▸ this)
 
-end TruthMines.Core.Probability.StatMech
+end TruthMines.Core.Probability.StatMech.TriangularLattice

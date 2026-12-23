@@ -13,7 +13,7 @@ lattice of mesh `1 / N` is compared with the corresponding lattice sum
 
 @[expose] public section
 
-namespace TruthMines.Core.Probability.StatMech
+namespace TruthMines.Core.Probability.StatMech.TriangularLattice
 
 open MeasureTheory Filter Topology
 
@@ -121,4 +121,4 @@ theorem tendsto_floor_div (s : ℝ) : Tendsto (fun N : ℕ ↦ (⌊N * s⌋ / N 
     rw [div_le_iff₀ hN, mul_comm s]
     exact Int.floor_le _
 
-end TruthMines.Core.Probability.StatMech
+end TruthMines.Core.Probability.StatMech.TriangularLattice

@@ -23,7 +23,7 @@ M. Khristoforov and S. Smirnov, *Percolation and O(1) loop model*, arXiv:2111.15
 
 @[expose] public section
 
-namespace TruthMines.Core.Probability.StatMech
+namespace TruthMines.Core.Probability.StatMech.TriangularLattice
 
 open Face
 
@@ -261,4 +261,4 @@ theorem card_switch (D : Finset Face) (s : Face → ZMod 2) (x a v : Face) (Q : 
   · rw [hst η.2.1 η.2.2.1]
     exact η.2.2
 
-end TruthMines.Core.Probability.StatMech
+end TruthMines.Core.Probability.StatMech.TriangularLattice
