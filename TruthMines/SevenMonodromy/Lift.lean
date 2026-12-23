@@ -29,11 +29,12 @@ structure LiftAt (b : Rect 20 6) (x : Sq 6) (a : Sq 20) : Prop where
 /-- At a finite cone point the lift belongs to the Weyl group. -/
 structure FiniteLift (b : Rect 20 6) (x : Sq 6) (a : Sq 20) : Prop extends LiftAt b x a where
   weyl : Weyl k3 a
+  roots : ∃ (k : ℕ) (R : Rect 20 k), OrthogonalRoots k3 a R
 
 theorem finiteLift_of_roots {b : Rect 20 6} {x : Sq 6} {a : Sq 20}
     {k : ℕ} {R : Rect 20 k} (hr : OrthogonalRoots k3 a R)
     (e : a * b = b * x) : FiniteLift b x a :=
-  ⟨⟨hr.involution, hr.isometry k3_symm, e⟩, hr.weyl⟩
+  ⟨⟨hr.involution, hr.isometry k3_symm, e⟩, hr.weyl, k, R, hr⟩
 
 /-- A common integral lift of the five local operators for the Gram matrix q.
 The marking need not have saturated image. -/

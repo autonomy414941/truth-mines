@@ -46,22 +46,11 @@ theorem diagonal_apply (x : Fin 6 → K) :
   norm_num [Fin.sum_univ_succ]
   ring
 
-/-- Choose one isotropic three-space inside the seven-space. -/
-def InPlane (x : Fin 7 → K) : Prop := x 0 = 0 ∧ x 2 = 0 ∧ x 4 = 0 ∧ x 6 = 0
-
 omit [CharZero K] in
-theorem InPlane.zero {x : Fin 7 → K} (hx : InPlane x) : form K small x = 0 := by
-  simp [small_apply, hx.1, hx.2.1, hx.2.2.1, hx.2.2.2]
-
-omit [CharZero K] in
-theorem InPlane.add {x y : Fin 7 → K} (hx : InPlane x) (hy : InPlane y) : InPlane (x+y) := by
-  simp [InPlane, hx.1, hx.2.1, hx.2.2.1, hx.2.2.2, hy.1, hy.2.1, hy.2.2.1, hy.2.2.2]
-
-omit [CharZero K] in
-theorem find_vector (f : (Fin 6 → K) →ₗ[K] (Fin 7 → K)) (a : K) :
-    ∃ x, x ≠ 0 ∧ InPlane (f x) ∧ x 5 = a * x 0 := by
+theorem find_vector (f : (Fin 6 → K) →ₗ[K] (Fin 4 → K)) (a : K) :
+    ∃ x, x ≠ 0 ∧ f x = 0 ∧ x 5 = a * x 0 := by
   let g : (Fin 6 → K) →ₗ[K] (Fin 5 → K) :=
-    { toFun := fun x => ![f x 0, f x 2, f x 4, f x 6, x 5 - a * x 0]
+    { toFun := fun x => ![f x 0, f x 1, f x 2, f x 3, x 5 - a * x 0]
       map_add' := by intro x y; funext i; fin_cases i <;> simp; ring
       map_smul' := by intro r x; funext i; fin_cases i <;> simp; ring }
   have hk : g.ker ≠ ⊥ := LinearMap.ker_ne_bot_of_finrank_lt (by
@@ -70,8 +59,13 @@ theorem find_vector (f : (Fin 6 → K) →ₗ[K] (Fin 7 → K)) (a : K) :
   rw [Ne, LinearMap.ker_eq_bot'] at hk
   push Not at hk
   obtain ⟨x,hx,hne⟩ := hk
-  exact ⟨x, hne, ⟨congrFun hx 0, congrFun hx 1, congrFun hx 2, congrFun hx 3⟩,
-    sub_eq_zero.mp (congrFun hx 4)⟩
+  refine ⟨x, hne, ?_, sub_eq_zero.mp (congrFun hx 4)⟩
+  funext i
+  fin_cases i
+  · exact congrFun hx 0
+  · exact congrFun hx 1
+  · exact congrFun hx 2
+  · exact congrFun hx 3
 
 theorem force_line (φ : K →+* ℚ_[7]) {x : Fin 6 → K} (hx : x ≠ 0)
     (h : form K splitDiag x = 0) (h' : x 0 ^ 2 = x 5 ^ 2) :
@@ -83,21 +77,35 @@ theorem force_line (φ : K →+* ℚ_[7]) {x : Fin 6 → K} (hx : x ≠ 0)
   funext i
   fin_cases i <;> assumption
 
-/-- There is no map scaling the form by a nonzero factor. Injectivity
-is not needed in the hypothesis. -/
-theorem no_map (φ : K →+* ℚ_[7]) (f : (Fin 6 → K) →ₗ[K] (Fin 7 → K)) (c : K) (hc : c ≠ 0)
-    (h : ∀ x, form K small (f x) = c * form K splitDiag x) : False := by
-  have hz (x) (hx : InPlane (f x)) : form K splitDiag x = 0 :=
-    (mul_eq_zero.mp ((h x).symm.trans hx.zero)).resolve_left hc
+/-- The kernel of four linear forms cannot be totally isotropic. -/
+theorem no_plane (φ : K →+* ℚ_[7]) (f : (Fin 6 → K) →ₗ[K] (Fin 4 → K))
+    (hz : ∀ x, f x = 0 → form K splitDiag x = 0) : False := by
   obtain ⟨x,hx,px,ex⟩ := find_vector f 1
   obtain ⟨y,hy,py,ey⟩ := find_vector f (-1)
   obtain ⟨x₀,x₁,x₂,x₃,x₄⟩ := force_line φ hx (hz x px) (by rw [ex]; ring)
   obtain ⟨y₀,y₁,y₂,y₃,y₄⟩ := force_line φ hy (hz y py) (by rw [ey]; ring)
-  have hh := hz (x+y) (by rw [map_add]; exact px.add py)
+  have hh := hz (x+y) (by rw [map_add, px, py, add_zero])
   rw [diagonal_apply] at hh
   simp only [Pi.add_apply, x₁,x₂,x₃,x₄,y₁,y₂,y₃,y₄,ex,ey] at hh
   apply mul_ne_zero (mul_ne_zero (by norm_num : (4 : K) ≠ 0) x₀) y₀
   linear_combination hh
+
+/-- There is no map scaling the form by a nonzero factor. Injectivity
+is not needed in the hypothesis. -/
+theorem no_map (φ : K →+* ℚ_[7]) (f : (Fin 6 → K) →ₗ[K] (Fin 7 → K)) (c : K) (hc : c ≠ 0)
+    (h : ∀ x, form K small (f x) = c * form K splitDiag x) : False := by
+  let g : (Fin 7 → K) →ₗ[K] (Fin 4 → K) :=
+    { toFun := fun x => ![x 0, x 2, x 4, x 6]
+      map_add' := by intro x y; funext i; fin_cases i <;> rfl
+      map_smul' := by intro r x; funext i; fin_cases i <;> rfl }
+  apply no_plane φ (g.comp f)
+  intro x hx
+  have h₀ : f x 0 = 0 := congrFun hx 0
+  have h₂ : f x 2 = 0 := congrFun hx 1
+  have h₄ : f x 4 = 0 := congrFun hx 2
+  have h₆ : f x 6 = 0 := congrFun hx 3
+  have he : form K small (f x) = 0 := by simp [small_apply,h₀,h₂,h₄,h₆]
+  exact (mul_eq_zero.mp ((h x).symm.trans he)).resolve_left hc
 
 theorem obstruction {q : Sq 6} (φ : K →+* ℚ_[7])
     (e : Nonempty ((form K splitDiag).IsometryEquiv (form K q))) :
