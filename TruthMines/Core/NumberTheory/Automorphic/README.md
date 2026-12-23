@@ -231,7 +231,7 @@ on each locally closed cell. Compact averaging reuses
 Nonlongest cells are removed by a simple-root stabilizer whose character is
 nontrivial, and the free longest orbit is handled by the existing normalized
 unipotent Haar measure. See
-[Casselman–Shalika (1980), Corollaries 1.7–1.8](https://numdam.org/item/CM_1980__41_2_207_0.pdf#page=4).
+[Casselman–Shalika (1980), Corollaries 1.7–1.8](https://numdam.org/item/CM_1980__41_2_207_0.pdf#page=8).
 This is uniqueness and existence, not the explicit Casselman–Shalika
 spherical value formula or a claim of absolute convergence on arbitrary
 principal-series vectors.

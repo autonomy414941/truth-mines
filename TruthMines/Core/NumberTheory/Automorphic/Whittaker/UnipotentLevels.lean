@@ -3,7 +3,7 @@ module
 public import Mathlib.Analysis.SpecificLimits.Normed
 public import TruthMines.Core.NumberTheory.Arith.Place.IntegerUniformizer
 public import TruthMines.Core.NumberTheory.Arith.Thesis.Psi
-public import TruthMines.Core.NumberTheory.Automorphic.Intertwining.InversionGroup
+public import TruthMines.Core.NumberTheory.Automorphic.Intertwining.InversionStep
 public import TruthMines.Core.NumberTheory.Automorphic.Intertwining.RootMatrices
 public import TruthMines.Core.NumberTheory.Automorphic.Intertwining.Smooth.CompactPicture
 
@@ -368,38 +368,6 @@ def simpleRootPairs (n : ℕ) : Finset (Fin n × Fin n) :=
 def simpleRootSum (u : Nv) : F :=
   ∑ a ∈ simpleRootPairs n, u.val.val a.1 a.2
 
-private theorem upperProduct_adjacent (u t : Gn.N n F) {i j : Fin n} (h : IsSimpleRoot i j) :
-    (u.val * t.val).val i j = u.val.val i j + t.val.val i j := by
-  classical
-  rw [Units.val_mul,Matrix.mul_apply]
-  have hi := h.lt
-  have hm : (∑ k : Fin n, u.val.val i k * t.val.val k j) =
-      ∑ k : Fin n, ((if k = i then t.val.val i j else 0) +
-        (if k = j then u.val.val i j else 0)) := by
-    apply Finset.sum_congr rfl
-    intro k _
-    by_cases hki : k = i
-    · subst k
-      rw [(Gn.mem_N u.val).mp u.prop le_rfl,Matrix.one_apply_eq]
-      simp [hi.ne]
-    · by_cases hkj : k = j
-      · subst k
-        rw [(Gn.mem_N t.val).mp t.prop le_rfl,Matrix.one_apply_eq]
-        simp [hki]
-      · simp only [hki,hkj,ite_false,zero_add]
-        by_cases hx : k < i
-        · rw [(Gn.mem_N u.val).mp u.prop hx.le,Matrix.one_apply_ne hx.ne',zero_mul]
-        · have hk : j < k := by
-            change j.val < k.val
-            have hne : k.val ≠ i.val := fun he => hki (Fin.ext he)
-            have hne' : k.val ≠ j.val := fun he => hkj (Fin.ext he)
-            change ¬ k.val < i.val at hx
-            change i.val + 1 = j.val at h
-            omega
-          rw [(Gn.mem_N t.val).mp t.prop hk.le,Matrix.one_apply_ne hk.ne',mul_zero]
-  rw [hm,Finset.sum_add_distrib]
-  simp [add_comm]
-
 theorem simpleRootSum_one : simpleRootSum (1 : Nv) = 0 := by
   unfold simpleRootSum
   apply Finset.sum_eq_zero
@@ -408,13 +376,24 @@ theorem simpleRootSum_one : simpleRootSum (1 : Nv) = 0 := by
   exact Matrix.one_apply_ne h.lt.ne
 
 theorem simpleRootSum_mul (u t : Nv) : simpleRootSum (u*t) = simpleRootSum u + simpleRootSum t := by
-  have hu : u.val ∈ Gn.N n F := by rw [← longestInversion_eq_upperUnipotent]; exact u.prop
-  have ht : t.val ∈ Gn.N n F := by rw [← longestInversion_eq_upperUnipotent]; exact t.prop
   unfold simpleRootSum
   rw [← Finset.sum_add_distrib]
   apply Finset.sum_congr rfl
   intro a ha
-  exact upperProduct_adjacent (F := F) (n := n) ⟨u.val,hu⟩ ⟨t.val,ht⟩ (Finset.mem_filter.mp ha).2
+  have h : IsSimpleRoot a.1 a.2 := (Finset.mem_filter.mp ha).2
+  let s := Equiv.swap a.1 a.2
+  let w := s * (Fin.revPerm (n := n))
+  have hs : s * s = 1 := by
+    apply Equiv.ext
+    intro i
+    change s (s i) = i
+    exact Equiv.swap_apply_self a.1 a.2 i
+  have hw : s * w = Fin.revPerm := by
+    change s * (s * Fin.revPerm) = Fin.revPerm
+    rw [← mul_assoc, hs, one_mul]
+  let intoStep : Nv →* inversionUnipotent F (s*w) := Subgroup.inclusion (by rw [hw])
+  let coordinate := (inversionSimpleCoordinate (F := F) h w).comp intoStep
+  exact congrArg Multiplicative.toAdd (map_mul coordinate u t)
 
 theorem simpleRootSum_root {i j : Fin n} (h : IsSimpleRoot i j) (x : F) :
     simpleRootSum (upperUnipotentRoot h.lt x) = x := by

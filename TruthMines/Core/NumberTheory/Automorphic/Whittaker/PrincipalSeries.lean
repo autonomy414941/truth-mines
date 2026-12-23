@@ -6,7 +6,7 @@ public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.SupportFiltrati
 /-!
 # Rodier uniqueness for the smooth normalized unramified principal series
 
-The theorem is the minimal-parabolic case of Rodier uniqueness used in Casselman–Shalika, *The unramified principal series of p-adic groups II*, Compositio Mathematica 41 (1980), especially Corollaries 1.7 and 1.8. The quotient is that of the actual locally constant normalized induced representation. The Haar formula is made only on open-cell supported vectors. No irreducibility of the inducing tuple is assumed.
+The theorem is the minimal-parabolic case of Rodier uniqueness used in Casselman–Shalika, *The unramified principal series of p-adic groups II*, Compositio Mathematica 41 (1980), especially Corollaries 1.7 and 1.8. The quotient is that of the actual locally constant normalized induced representation. The Haar formula is made only on open-cell supported vectors. The induced principal series may be reducible.
 -/
 
 @[expose] public section
