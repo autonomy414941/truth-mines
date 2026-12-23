@@ -249,25 +249,26 @@ theorem isUnit_adjoinRoot_of_charpoly_gl {n : ℕ} (γ : GeneralLinearGroup (Fin
 
 variable {S : Type*} [CommRing S] [Algebra R S]
 
-private def polynomialEvalOfAnnihilator {n : ℕ} (Y : Matrix (Fin n) (Fin n) S)
-    (p : S[X]) (hp : aeval Y p = 0) : AdjoinRoot p →+* Matrix (Fin n) (Fin n) S :=
-  let C := Algebra.adjoin S ({Y} : Set (Matrix (Fin n) (Fin n) S))
+/-- Evaluate the monic quotient in any algebra in which its polynomial annihilates the argument. -/
+def polynomialEvalOfAnnihilator {B : Type*} [Ring B] [Algebra S B] (Y : B)
+    (p : S[X]) (hp : aeval Y p = 0) : AdjoinRoot p →+* B :=
+  let C := Algebra.adjoin S ({Y} : Set (B))
   letI : CommRing C := Algebra.instCommRingAdjoinSingleton Y
   let r : C := ⟨Y, Algebra.subset_adjoin (Set.mem_singleton Y)⟩
   C.val.toRingHom.comp (AdjoinRoot.lift (algebraMap S C) r (by
     rw [← Polynomial.aeval_def]
     apply Subtype.ext
-    change ((aeval r p : C) : Matrix (Fin n) (Fin n) S) = 0
+    change ((aeval r p : C) : B) = 0
     rw [Polynomial.aeval_subalgebra_coe]
     exact hp))
 
-@[simp] private theorem polynomialEvalOfAnnihilator_mk {n : ℕ} (Y : Matrix (Fin n) (Fin n) S)
+@[simp] theorem polynomialEvalOfAnnihilator_mk {B : Type*} [Ring B] [Algebra S B] (Y : B)
     (p : S[X]) (hp : aeval Y p = 0) (q : S[X]) :
     polynomialEvalOfAnnihilator Y p hp (AdjoinRoot.mk p q) = aeval Y q := by
   rw [polynomialEvalOfAnnihilator, RingHom.comp_apply, AdjoinRoot.lift_mk, ← Polynomial.aeval_def]
   exact Polynomial.aeval_subalgebra_coe q _ _
 
-@[simp] private theorem polynomialEvalOfAnnihilator_root {n : ℕ} (Y : Matrix (Fin n) (Fin n) S)
+@[simp] theorem polynomialEvalOfAnnihilator_root {B : Type*} [Ring B] [Algebra S B] (Y : B)
     (p : S[X]) (hp : aeval Y p = 0) :
     polynomialEvalOfAnnihilator Y p hp (AdjoinRoot.root p) = Y := by
   rw [AdjoinRoot.root, polynomialEvalOfAnnihilator_mk, Polynomial.aeval_X]

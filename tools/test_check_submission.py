@@ -504,6 +504,116 @@ class LeanStaticCheckTest(unittest.TestCase):
         )
         self.assertEqual(cs.check_lean_static_text(non_core, "TruthMines/Demo/Basic.lean"), [])
 
+    def test_enforces_core_subject_allowlist_and_forward_only_namespace(self) -> None:
+        rogue = (
+            "module\n"
+            "namespace TruthMines.Core.Physics.Demo\n"
+            "theorem ok : True := trivial\n"
+            "end TruthMines.Core.Physics.Demo\n"
+        )
+        rogue_findings = cs.check_lean_static_text(rogue, "TruthMines/Core/Physics/Demo.lean")
+        self.assertEqual([(f.line, f.severity) for f in rogue_findings], [(1, "error")])
+        self.assertIn("Unapproved `TruthMines/Core/` subject directory `Physics`", rogue_findings[0].message)
+
+        # Every approved subject directory passes the subject allowlist check.
+        for subject in sorted(cs.CORE_SUBJECT_DIRS):
+            sample = (
+                "module\n"
+                f"namespace TruthMines.Core.{subject}.Sample\n"
+                "theorem ok : True := trivial\n"
+                f"end TruthMines.Core.{subject}.Sample\n"
+            )
+            self.assertEqual(
+                cs.check_lean_static_text(
+                    sample,
+                    f"TruthMines/Core/{subject}/Sample.lean",
+                    require_subject_namespace=True,
+                ),
+                [],
+            )
+
+        # Exact subject namespace, sub-namespace, stacked namespaces, and barrel files pass.
+        exact_ns = (
+            "module\n"
+            "namespace TruthMines.Core.Analysis\n"
+            "theorem ok : True := trivial\n"
+            "end TruthMines.Core.Analysis\n"
+        )
+        self.assertEqual(
+            cs.check_lean_static_text(
+                exact_ns,
+                "TruthMines/Core/Analysis/Exact.lean",
+                require_subject_namespace=True,
+            ),
+            [],
+        )
+
+        stacked_ns = (
+            "module\n"
+            "namespace TruthMines\n"
+            "open Real\n"
+            "namespace Core.Analysis.ODE\n"
+            "theorem ok : True := trivial\n"
+            "end Core.Analysis.ODE\n"
+            "end TruthMines\n"
+        )
+        self.assertEqual(
+            cs.check_lean_static_text(
+                stacked_ns,
+                "TruthMines/Core/Analysis/ODE/Stacked.lean",
+                require_subject_namespace=True,
+            ),
+            [],
+        )
+
+        barrel = (
+            "module\n"
+            "public import Mathlib.Data.Real.Basic\n"
+        )
+        self.assertEqual(
+            cs.check_lean_static_text(
+                barrel,
+                "TruthMines/Core/Analysis/Barrel.lean",
+                require_subject_namespace=True,
+            ),
+            [],
+        )
+
+        # Mismatched namespace fails only when `require_subject_namespace=True`.
+        mismatched = (
+            "module\n"
+            "-- namespace TruthMines.Core.MeasureTheory.Commented\n"
+            "namespace HaarAverage\n"
+            "theorem ok : True := trivial\n"
+            "end HaarAverage\n"
+        )
+        self.assertEqual(
+            cs.check_lean_static_text(mismatched, "TruthMines/Core/MeasureTheory/HaarAverage.lean"),
+            [],
+        )
+        ns_findings = cs.check_lean_static_text(
+            mismatched,
+            "TruthMines/Core/MeasureTheory/HaarAverage.lean",
+            require_subject_namespace=True,
+        )
+        self.assertEqual([(f.line, f.severity) for f in ns_findings], [(3, "error")])
+        self.assertIn("`HaarAverage`", ns_findings[0].message)
+        self.assertIn("`TruthMines.Core.MeasureTheory`", ns_findings[0].message)
+
+        # Prefix collision like `TruthMines.Core.AnalysisExtra` must still be rejected.
+        prefix_collision = (
+            "module\n"
+            "namespace TruthMines.Core.AnalysisExtra\n"
+            "theorem ok : True := trivial\n"
+            "end TruthMines.Core.AnalysisExtra\n"
+        )
+        collision_findings = cs.check_lean_static_text(
+            prefix_collision,
+            "TruthMines/Core/Analysis/Collision.lean",
+            require_subject_namespace=True,
+        )
+        self.assertEqual([(f.line, f.severity) for f in collision_findings], [(2, "error")])
+
 
 class GitDiffAndCliTest(unittest.TestCase):
     def setUp(self) -> None:
@@ -553,6 +663,69 @@ class GitDiffAndCliTest(unittest.TestCase):
 
         code_missing, _, _ = run_cli(["--root", str(self.root), "does-not-exist.py"])
         self.assertEqual(code_missing, 2)
+
+    def test_diff_enforces_core_namespace_only_for_newly_added_files(self) -> None:
+        core_dir = self.root / "TruthMines" / "Core" / "Analysis"
+        core_dir.mkdir(parents=True)
+        legacy = core_dir / "Legacy.lean"
+        legacy.write_text(
+            "module\n"
+            "namespace LegacyOld\n"
+            "theorem old_ok : True := trivial\n"
+            "end LegacyOld\n",
+            encoding="utf-8",
+        )
+        subprocess.run(["git", "add", "."], cwd=self.root, check=True)
+        subprocess.run(["git", "commit", "-m", "Add legacy Core file"], cwd=self.root, check=True, capture_output=True)
+
+        # Modifying an existing legacy Core file with a mismatched namespace passes.
+        legacy.write_text(
+            "module\n"
+            "namespace LegacyOld\n"
+            "theorem old_ok : True := trivial\n"
+            "theorem old_ok2 : True := trivial\n"
+            "end LegacyOld\n",
+            encoding="utf-8",
+        )
+        code_mod, out_mod, err_mod = run_cli(["--root", str(self.root), "--diff", "HEAD", "--json"])
+        self.assertEqual(code_mod, 0, err_mod or out_mod)
+
+        # Adding a new Core file with a mismatched namespace fails (both untracked and staged/committed).
+        added_bad = core_dir / "AddedBad.lean"
+        added_bad.write_text(
+            "module\n"
+            "namespace WrongNs\n"
+            "theorem bad : True := trivial\n"
+            "end WrongNs\n",
+            encoding="utf-8",
+        )
+        code_untracked, out_untracked, err_untracked = run_cli(
+            ["--root", str(self.root), "--diff", "HEAD", "--json"]
+        )
+        self.assertEqual(code_untracked, 1, err_untracked)
+        payload = json.loads(out_untracked)
+        self.assertEqual(
+            [(f["check"], f["path"], f["line"]) for f in payload["findings"]],
+            [("lean_static", "TruthMines/Core/Analysis/AddedBad.lean", 2)],
+        )
+
+        # Staging and committing the newly added bad file against HEAD~1 also fails.
+        subprocess.run(["git", "add", "TruthMines/Core/Analysis/AddedBad.lean"], cwd=self.root, check=True)
+        subprocess.run(
+            ["git", "commit", "-m", "Add bad Core file"],
+            cwd=self.root,
+            check=True,
+            capture_output=True,
+        )
+        code_committed, out_committed, err_committed = run_cli(
+            ["--root", str(self.root), "--diff", "HEAD~1", "--json"]
+        )
+        self.assertEqual(code_committed, 1, err_committed)
+        payload_committed = json.loads(out_committed)
+        self.assertEqual(
+            [(f["check"], f["path"], f["line"]) for f in payload_committed["findings"]],
+            [("lean_static", "TruthMines/Core/Analysis/AddedBad.lean", 2)],
+        )
 
 
 if __name__ == "__main__":

@@ -12,6 +12,10 @@ Classical von Neumann algebra theory for the `operator-algebras-ktheory` track, 
 | [GroupTrace.lean](GroupTrace.lean) | The canonical trace: trace property, positivity and faithfulness on `L(Γ)` |
 | [GroupFactor.lean](GroupFactor.lean) | `L(Γ)` has trivial center if and only if every nontrivial conjugacy class is infinite (`groupVonNeumann_center_trivial_iff`) |
 
+C*-algebra representation theory (states, GNS theorem, universal GNS representation, pure states,
+completely positive maps, Stinespring dilation, and Kadison–Schwarz) lives in
+[CStarGNS/README.md](CStarGNS/README.md).
+
 The group results hold for every discrete group, with no countability assumption. The compact-group
 analogue on Haar `L²` is in
 [CompactGroupVonNeumann.lean](../../MeasureTheory/GaugeTheory/CompactGroupVonNeumann.lean).

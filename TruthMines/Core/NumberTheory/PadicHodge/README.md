@@ -14,6 +14,33 @@ residue field `C`, complete for its maximal ideal, and `B_dR` is its field of fr
 `𝒪`. Then `t = log [ε]` converges in `B_dR⁺` and is a uniformizer, so `B_dR = B_dR⁺[1/t]`. For `C = ℂ_p` the absolute Galois
 group of `ℚ_p` acts on `B_dR⁺`, and `g t = χ(g) t`, where `χ` is the cyclotomic character.
 
+**Galois invariants of `ℂ_p`** (Tate, Sen, Ax). Let `K` be an intermediate field of `ℚ̄_p / ℚ_p`. The elements of `ℂ_p` fixed by
+`Gal(ℚ̄_p/K)` are those of the completion of `K`. If `K` is finite over `ℚ_p` and `n ≠ 0`, then `x = 0` is the only element of `ℂ_p`
+with `g x = χ(g)^n x` for all `g` in `Gal(ℚ̄_p/K)`.
+
+**Galois invariants of `B_dR`** (Fontaine). The inclusion `ℚ̄_p → ℂ_p` lifts uniquely to a homomorphism of `ℚ_p`-algebras
+`ℚ̄_p → B_dR⁺`. If `K` is finite over `ℚ_p`, the elements of `B_dR` fixed by `Gal(ℚ̄_p/K)` are those of `K`.
+
+**Admissible representations** (Fontaine). Let `B` be a domain with an `E`-linear action of a group `G`, such that
+`(Frac B)^G = B^G` and every `b ≠ 0` with a `G`-stable line `E b` is a unit. By a criterion of Fontaine, `B` is then
+`(E, G)`-regular. (His definition is more general and also covers rings which are not domains; they are not treated here.)
+Let `F = B^G` (a field), and `V` a finite-dimensional representation of `G` over `E`. Put `D_B(V) = (B ⊗ V)^G`. Then
+`dim_F D_B(V) ≤ dim_E V`, with equality if and only if `B ⊗_F D_B(V) → B ⊗_E V` is bijective. In that case `V` is called
+`B`-admissible. Subrepresentations, quotients, tensor products and duals of admissible representations are admissible. For
+`B = B_dR`, `E = ℚ_p` and `G = Gal(ℚ̄_p/K)` with `K` finite over `ℚ_p`, this gives the vector space `D_dR(V)` over `K`, and
+the de Rham representations. The Tate twists `ℚ_p(n)` are de Rham.
+
+**De Rham representations are Hodge–Tate** (Fontaine). Let `B_HT = ℂ_p[t, t⁻¹]`, with `g t = χ(g) t`, and let `K` be finite over
+`ℚ_p`. The elements of `B_HT` fixed by `Gal(ℚ̄_p/K)` are those of `K`, and `B_HT` is a regular ring. The `B_HT`-admissible
+representations are called Hodge–Tate. For every `V`, `dim_K D_dR(V) ≤ dim_K D_HT(V)`, so de Rham representations are Hodge–Tate.
+
+**The crystalline period ring `A_cris`** (Fontaine). Let `ξ` be a generator of the kernel of `θ : W(𝒪♭) → 𝒪`. The elements
+`∑ a_n ξ^n / n!` of `B_dR⁺`, where `a_n ∈ W(𝒪♭)` tends to `0` `p`-adically, form a subring `A_cris`. It is `p`-adically complete, and it
+is the completed divided power envelope of `ker θ`: it has divided powers on the kernel of `θ : A_cris → 𝒪`, and the following universal
+property: a homomorphism `f` from `W(𝒪♭)` to a `p`-adically complete ring `S`, which maps `ker θ` to an ideal with divided powers `γ`,
+extends uniquely to a homomorphism `A_cris → S` which maps `w^n / n!` to `γ_n (f w)` for `w ∈ ker θ`. The Frobenius endomorphism of
+`W(𝒪♭)` extends uniquely to `A_cris`, and for `C = ℂ_p` it commutes with the Galois group.
+
 In the table, `R` is a commutative ring which is `p`-adically complete (and separated) and in which `p` is not a unit. These
 hypotheses hold in every statement about the tilt `R♭ = PreTilt R p`, about `θ` and about `B_dR⁺`, and the table lists only the
 additional ones. `C` is an ultrametric normed field extension of `ℚ_p`, and `𝒪 = integers C` is its ring of integers.
@@ -32,6 +59,22 @@ additional ones. `C` is an ultrametric normed field extension of `ℚ_p`, and `�
 | [TateGenerator.lean](TateGenerator.lean) | Compatible systems of primitive `p`-power roots of unity (`IsTateGenerator`); they exist in `𝒪` if `C` is complete and algebraically closed (`exists_isTateGenerator`); for `C` complete and such a system `ε` in `𝒪`, `ω = 1 + [ε^{1/p}] + ⋯ + [ε^{1/p}]^(p-1)` generates `ker θ` (`ker_fontaineTheta_eq_span_cyclotomicOmega`) |
 | [CyclotomicPeriod.lean](CyclotomicPeriod.lean) | For `C` complete and algebraically closed: `log [ε]` for `ε♯ = 1` (`periodLog`); for a generator `ε` of the Tate module `t = log [ε]` is a uniformizer of `B_dR⁺` (`irreducible_periodLog`), and `B_dR = B_dR⁺[1/t]` (`isLocalizationAway_periodLog`) |
 | [GaloisPeriod.lean](GaloisPeriod.lean) | For `C` complete and algebraically closed, `ε ↦ log [ε]` is `ℤ_p`-linear (`periodLog_eq_algebraMap_mul`); **`g t = χ(g) t`** for `C = ℂ_p` (`smul_periodLog`, `exists_irreducible_smul_eq_cyc_mul`) |
+| [AxApproximation.lean](AxApproximation.lean) | Ax's theorem, for an algebraic closure `L` of a field `K` of characteristic `0` with a Galois-invariant ultrametric norm and `\|p\| < 1`: if the conjugates of `x ∈ L` are at distance at most `Δ` from `x`, some `a ∈ K` has `\|x - a\| ≤ \|p\|^(-p/(p-1)²) Δ` (`exists_norm_sub_algebraMap_le`) |
+| [AxSenTate.lean](AxSenTate.lean) | **The Ax–Sen–Tate theorem**: for `K` complete, of characteristic `0` and residue characteristic `p`, the elements of the completed algebraic closure fixed by the Galois group are those of `K` (`forall_smul_eq_iff_mem_range_algebraMap`); in `ℂ_p`, the elements fixed by `Gal(ℚ̄_p/K)` are those of the completion of `K`, for every intermediate field `K` (`mem_completed_iff`, `mem_completed_fixedField_iff`), and those of `K` if `K` is finite over `ℚ_p` (`mem_range_algebraMap_iff`) |
+| [CyclotomicTrace.lean](CyclotomicTrace.lean) | The normalized trace to `ℚ_p` satisfies `\|tr y\| ≤ p \|y\|` on `ℚ_p(ζ)`, for `ζ` of any order `p^(n+1)` (`norm_normalizedTrace_le`) |
+| [TateInvariants.lean](TateInvariants.lean) | **Tate's theorem**: for `K` finite over `ℚ_p` and `n ≠ 0`, an element `x` of `ℂ_p` with `g x = χ(g)^n x` for all `g ∈ Gal(ℚ̄_p/K)` is `0` (`eq_zero_of_forall_mem_fixingSubgroup_smul_eq`) |
+| [AlgebraicSection.lean](AlgebraicSection.lean) | For a `k`-algebra complete for an ideal `I`, homomorphisms from a separable algebraic extension of `k` to `A/I` lift uniquely to `A` (`exists_algHom_comp_eq_of_isAdicComplete`, `algHom_ext_of_isAdicComplete`); the embedding `ℚ̄_p → B_dR⁺` (`algebraicSection`, `eq_algebraicSection`), which commutes with the Galois group (`smul_algebraicSection`) |
+| [DeRhamInvariants.lean](DeRhamInvariants.lean) | The field `B_dR` with the action of the Galois group; **`B_dR^{G_K} = K`** for `K` finite over `ℚ_p` (`forall_smul_eq_iff_mem_image_algebraicSection`) |
+| [RegularRing.lean](RegularRing.lean) | `(E, G)`-regular rings, for domains (`IsRegularRing`), for instance fields; `D_B(V)` (`periodModule`); the comparison map `B ⊗ D_B(V) → B ⊗ V` is injective (`periodComparison_injective`), and `dim D_B(V) ≤ dim V` (`finrank_periodModule_le`) |
+| [Admissible.lean](Admissible.lean) | **Fontaine's criterion**: `V` is `B`-admissible if and only if `dim D_B(V) = dim V` (`isAdmissible_iff_finrank_eq`); `D_B` is left exact (`periodModuleMap_injective`, `exact_periodModuleMap`); subrepresentations and quotients of an admissible representation are admissible, and `D_B` is exact on them (`IsAdmissible.of_exact`); tensor products and duals (`IsAdmissible.tprod`, `IsAdmissible.dual`) |
+| [DeRhamRepresentation.lean](DeRhamRepresentation.lean) | For `K` finite over `ℚ_p`: `D_dR(V)` (`deRhamModule`) and **`dim_K D_dR(V) ≤ dim V`** (`finrank_deRhamModule_le`); de Rham representations are the `B_dR`-admissible ones (`IsDeRham`), and are characterized by equality (`isDeRham_iff_finrank_eq`); the powers of the cyclotomic character are de Rham (`isDeRham_of_forall_apply_eq_cyc_zpow_smul`) |
+| [HodgeTateRing.lean](HodgeTateRing.lean) | The ring `B_HT` (`BHodgeTate`) with the action of the Galois group; for `K` finite over `ℚ_p`, **`B_HT^{G_K} = K`** (`BHodgeTate.forall_smul_eq_iff`), and `B_HT` is regular (`BHodgeTate.isRegularRing`) |
+| [GradedComparison.lean](GradedComparison.lean) | Let `B` have a separated, exhaustive, decreasing filtration by subspaces stable under `G`, and let `B'` contain its graded pieces, equivariantly, as independent subspaces; for instance, `B'` is the graded ring. If `D_B(V)` and `D_B'(V)` are finite-dimensional, then `dim D_B(V) ≤ dim D_B'(V)` (`finrank_periodModule_le_of_filtration`) |
+| [HodgeTate.lean](HodgeTate.lean) | For `K` finite over `ℚ_p`: `D_HT(V)` (`hodgeTateModule`), Hodge–Tate representations (`IsHodgeTate`), `dim_K D_dR(V) ≤ dim_K D_HT(V)` (`finrank_deRhamModule_le_finrank_hodgeTateModule`); **de Rham representations are Hodge–Tate** (`IsDeRham.isHodgeTate`) |
+| [AdicSum.lean](AdicSum.lean) | Convergent series for the adic topology of an explicit ideal (`HasAdicSum`): existence, uniqueness, Cauchy products |
+| [DividedPowerCompletion.lean](DividedPowerCompletion.lean) | For `A → B` and `ξ ∈ A` with the properties of `W(𝒪♭) → B_dR⁺` (`IsDivPowBase`): the ring of the sums `∑ a_n ξ^n / n!` in `B` with `a_n → 0` `p`-adically (`divPowCompletion`). If `B` is complete for `(ξ)`, it is `p`-adically separated (`isHausdorff_divPowCompletion`); if moreover `A` is `p`-adically complete, it is `p`-adically complete (`isPrecomplete_divPowCompletion`) |
+| [DividedPowerUniversal.lean](DividedPowerUniversal.lean) | For the same `A → B` and `ξ`, with `B` a domain complete for `(ξ)`: the relations between the coefficients of these sums (`HasDivPowSum.exists_isAdicNull_of_zero`); the universal property of this ring (`existsUnique_ringHom_of_dividedPowers`); its divided powers, if moreover `A` is `p`-adically complete and `p` is prime (`divPowIdealDividedPowers`) |
+| [CrystallineRing.lean](CrystallineRing.lean) | For `C` complete and algebraically closed: the ring `A_cris` (`ACris`), complete for the `p`-adic topology (`isAdicComplete_aCris`); **`A_cris` is the completed divided power envelope of `ker θ`** (`existsUnique_aCris_ringHom`); the Frobenius endomorphism (`frobeniusACris`), which commutes with the Galois group (`frobeniusACris_smul`) |
 
 ## Generality
 
@@ -41,11 +84,18 @@ is a field.
 
 The Galois action is stated for `integers ℂ_[p]`, on which `Arith/Local` defines the action of `GQp p`.
 
-Not covered here: the topology of `B_dR⁺`, continuity of the Galois action, the action on the field `B_dR` and its invariants,
-and the rings `B_HT`, `B_cris` and `B_st`.
+The statements about `D_B`, `D_dR` and `D_HT` hold for every representation. Continuity, which is part of the usual definition of a `p`-adic
+representation, is not assumed.
+
+Not covered here: the topology of `B_dR⁺`, continuity of the Galois action, the filtration of `D_dR(V)`, Hodge–Tate
+weights, the element `t` of `A_cris`, and the rings `B_cris` and `B_st`.
 
 ## References
 
 - J.-M. Fontaine, *Sur certains types de représentations p-adiques du groupe de Galois d'un corps local; construction d'un
   anneau de Barsotti–Tate*, Ann. of Math. 115 (1982), 529–577.
 - J.-M. Fontaine, *Le corps des périodes p-adiques*, Astérisque 223 (1994), 59–101.
+- J.-M. Fontaine, *Représentations p-adiques semi-stables*, Astérisque 223 (1994), 113–184.
+- J. Tate, *p-divisible groups*, Proc. Conf. Local Fields (Driebergen, 1966), 158–183.
+- S. Sen, *On automorphisms of local fields*, Ann. of Math. 90 (1969), 33–46.
+- J. Ax, *Zeros of polynomials over local fields — the Galois action*, J. Algebra 15 (1970), 417–428.

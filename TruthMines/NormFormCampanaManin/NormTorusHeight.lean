@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.Campana.Powerful
+public import TruthMines.Core.Analysis.FiniteProductSum
 public import TruthMines.Core.NumberTheory.Arith.Adele.Global
 public import TruthMines.Core.NumberTheory.Arith.Place.Budget
 public import TruthMines.Core.NumberTheory.Arith.Thesis.Growth
@@ -823,25 +824,10 @@ lemma adeleHeight_galoisCocycle_le (P : TorusPoint K E) (g : Gal(E/K)) :
 lemma summable_pi_prod {α β : Type*} [Fintype α] {f : β → ℝ}
     (hf0 : ∀ b, 0 ≤ f b) (hf : Summable f) :
     Summable (fun x : α → β => ∏ a : α, f (x a)) := by
-  refine summable_of_sum_le (c := (∑' b : β, f b) ^ Fintype.card α)
-    (fun x => prod_nonneg fun a _ => hf0 (x a)) fun s => ?_
-  let T : Finset β := s.biUnion fun x => univ.image x
-  have hsT : s ⊆ Fintype.piFinset (fun _ : α => T) := by
-    intro x hx
-    rw [Fintype.mem_piFinset]
-    intro a
-    exact mem_biUnion.mpr ⟨x, hx, mem_image_of_mem x (mem_univ a)⟩
-  calc
-    ∑ x ∈ s, ∏ a : α, f (x a) ≤
-        ∑ x ∈ Fintype.piFinset (fun _ : α => T), ∏ a : α, f (x a) :=
-      sum_le_sum_of_subset_of_nonneg hsT fun x _ _ => prod_nonneg fun a _ => hf0 (x a)
-    _ = ∏ _ : α, ∑ b ∈ T, f b := (prod_univ_sum (fun _ : α => T) (fun _ b => f b)).symm
-    _ ≤ ∏ _ : α, ∑' b : β, f b := by
-      gcongr
-      · exact fun _ _ => sum_nonneg fun b _ => hf0 b
-      · exact hf.sum_le_tsum T fun b _ => hf0 b
-    _ = (∑' b : β, f b) ^ Fintype.card α := by
-      rw [prod_const, card_univ]
+  have hn : Summable (fun b => ‖f b‖) :=
+    hf.congr (fun b => (Real.norm_of_nonneg (hf0 b)).symm)
+  exact (TruthMines.Core.Analysis.summable_norm_prod_and_tsum
+    (fun _ : α => f) (fun _ => hn)).1.of_norm
 
 /-- Polynomial inverse-height summability on `T(K)`, ensuring absolute convergence of the
 anticanonical height zeta function `Z_m(s)` for `Re(s) ≥ 3 [E : K]`. -/
