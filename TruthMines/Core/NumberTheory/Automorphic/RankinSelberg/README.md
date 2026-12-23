@@ -64,3 +64,26 @@ not the statement of Theorem 4.1. Pascadi–Thorner,
 prove a stronger positive-semidefinite cover statement covering ramified
 primes and coefficients of the inverse and logarithm. Here the cover and
 the covered function are the unramified Rankin–Selberg product itself.
+
+## The actual unipotent quotient and its normalization
+
+`WeilQuotient.lean` specializes the compact-open case of the Weil formula to
+the actual matrix group at every finite place of every number field and in
+every rank. It uses the existing `Gn.N` subgroup in the quotient
+`FinitePlaceGL n v ⧸ Gn.N n (Place.fin v).Completion`, with inversion for the
+left-coset convention. It uses the existing longest-inversion Haar measure
+for the unipotent subgroup, not a new coordinate-class model. The group
+measure gives `GL_n(O_v)` mass one and agrees with the determinant-weighted
+matrix measure used by Godement–Jacquet.
+
+`lintegral_unipotentWeil` is the full quotient integration identity for
+nonnegative measurable functions. `leftUnipotentQuotientMeasure_restrict_integralGroup`
+identifies the restriction to the hyperspecial image with the pushforward of
+group Haar restricted to the hyperspecial. In particular the image has mass
+one. The general construction in `Core/MeasureTheory/WeilIntegration.lean`
+gives uniqueness and, for a right-invariant group measure, invariance under
+right translation. It uses one compact-open slice in each double coset and
+the reciprocal of its unipotent stabilizer volume. Compare Folland, *A
+Course in Abstract Harmonic Analysis*, second edition, Lemma 2.49 and
+Theorem 2.51. This package does not evaluate a local Euler integral or
+assert a Cartan or Casselman–Shalika formula.
