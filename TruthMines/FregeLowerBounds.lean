@@ -8,3 +8,6 @@ public import TruthMines.FregeLowerBounds.Simulation
 public import TruthMines.FregeLowerBounds.Hilbert
 public import TruthMines.FregeLowerBounds.HilbertSystem
 public import TruthMines.FregeLowerBounds.Main
+public import TruthMines.FregeLowerBounds.Game
+public import TruthMines.FregeLowerBounds.GameBound
+public import TruthMines.FregeLowerBounds.GameProof
