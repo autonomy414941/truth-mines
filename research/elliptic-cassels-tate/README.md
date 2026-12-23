@@ -2,6 +2,20 @@
 
 This is a preservation and pre-submission review snapshot, not a completed theorem or a proposed contribution. It uses genuine continuous Galois cohomology, actual field-unit actions and finite local towers. Sources are outside the main formalization module globs.
 
+## Latest preserved checkpoint
+
+The actual scalar defect of the three left-additivity line classes, its
+restriction at each completion, and its zero total invariant now yield
+`CasselsTateLeftSumScratch.corrected_left_lineSum_add`. This is the
+same-stage geometric addition on the existing Weierstrass point classes.
+The grounded choice comparison and the bilinear alternating interface
+in `CasselsTateChoiceUniquenessScratch.lean` and
+`CasselsTatePairingScratch.lean` have author kernel checks with precisely
+the standard three axioms. Both files still take their clearly stated
+finite-stage inflation stability input. The unconditional all-place
+bridge is not included in this checkpoint. The source archive has not
+had an independent cold replay. No Ready submission is implied.
+
 Kernel-checked milestone entry points are the finite-stage inflation maps, their exhaustiveness for absolute continuous degree-two cohomology, the bound for finite relative degree-two cohomology, the actual local ramification degree identity, the valuation description of the finite unramified invariant, and the true Frobenius restriction rule. The relevant top-level source files are listed below with their scope:
 
 - `CasselsAbsoluteFiniteH2InflationScratch.lean`: injection and exhaustiveness by actual finite Galois stages.
