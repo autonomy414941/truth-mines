@@ -179,6 +179,12 @@ See [Godement–Jacquet, Lemma 6.10](https://doi.org/10.1007/BFb0070263) and
 No ramified formula, completed global integral, or converse theorem is
 claimed here.
 
+## Finite-place Iwasawa integration
+
+[The normalized unipotent quotient formula](RankinSelberg/README.md#finite-place-iwasawa-orbit-formula)
+gives the full integer Iwasawa orbit partition and its explicit residue-cardinality
+weights, for both nonnegative and Bochner integrals.
+
 ## Real Iwasawa factorization and Haar integration
 
 [RealWhittaker/RealIwasawa.lean](RealWhittaker/RealIwasawa.lean) proves

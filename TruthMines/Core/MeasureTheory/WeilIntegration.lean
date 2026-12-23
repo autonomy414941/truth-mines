@@ -62,7 +62,7 @@ def compactStabilizer (H K : Subgroup G) (a : G) : Set H :=
   (fun u : H => a⁻¹ * (u : G) * a) ⁻¹' K
 
 omit [MeasurableSpace G] [BorelSpace G] [SecondCountableTopology G] in
-private theorem isOpen_compactStabilizer (a : G) (hK : IsOpen (K : Set G)) :
+theorem isOpen_compactStabilizer (a : G) (hK : IsOpen (K : Set G)) :
     IsOpen (compactStabilizer H K a) :=
   hK.preimage ((continuous_const.mul continuous_subtype_val).mul continuous_const)
 
