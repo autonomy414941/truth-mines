@@ -52,13 +52,16 @@ theorem wilsonRectangle_staticCharge_axes {μ ν : Fin 4} (hd : ν ≠ μ)
   simpa only [z, rectangle_perm, pair_perm] using h
 
 /-- Combining (A1.7) and (A1.9): a single contractible fundamental rectangle
-is controlled by the physical electric sector on the same torus. The perimeter
-factor is retained, rather than asserting Kanazawa's distinct sharper bound. -/
+is controlled by the physical electric sector on the same torus. The extent-dependent
+prefactor is explicit and is not the constant two in the direct SU(2) loop–flux inequality. -/
 theorem wilsonRectangle_electricFlux {d : Fin 4} (hd : d ≠ 0) {H M : ℕ}
     (ht : L d = 2*H) (hs : L 0 = 2*M) {β : ℝ} (hβ : 0 ≤ β)
-    (I J : ℕ) (hI : I ≤ H) (hJ : J ≤ M) :
-    |rectangleMean β (0 : Site4D L) d 0 I J|^((2*H)*(2*M)) ≤
+    (x : Site4D L) (I J : ℕ) (hI : I ≤ H) (hJ : J ≤ M) :
+    |rectangleMean β x d 0 I J|^((2*H)*(2*M)) ≤
       (4:ℝ)^(I*(2*M)) * (4*electricFlux (L := L) β d 0)^(I*J) := by
+  have hb : rectangleMean β x d 0 I J = rectangleMean β (0 : Site4D L) d 0 I J :=
+    wilsonExpectation_rectangle_base (N := 2) β (φ := fun t => t/2) (continuous_id.div_const 2) x 0 d 0 I J
+  rw [hb]
   have hpair : windingPair β d (0 : Site4D L) (shiftSiteN 0 0 J) =
       correlation β d (0 : Site4D L) (J : ZMod (L 0)) := by
     have zz : slice (0 : Site4D L) 0 = 0 := by funext k; by_cases hk : k = 0 <;> simp [slice,hk]
