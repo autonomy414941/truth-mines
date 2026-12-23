@@ -57,10 +57,10 @@ theorem exists_shortTime_smooth_flow {n : ℕ∞ω} (hn1 : 1 ≤ n) (hn : n ≤ 
   let embed : Param × Path → C(UnitTime, ℝ × E × P) :=
     fun q => affinePathCLM E P (q.1.1, q.1.2.1, q.1.2.2.2, q.2)
   let F : Param × Path → Path :=
-    fun q => q.2 - constPathCLM UnitTime E q.1.2.2.1 -
+    fun q => q.2 - ContinuousLinearMap.const ℝ UnitTime q.1.2.2.1 -
       q.1.2.1 • volterraCLM E (nemytskii v (embed q))
   let q₀ : Param := (t₀, 0, x₀, p₀)
-  let γ₀ : Path := constPathCLM UnitTime E x₀
+  let γ₀ : Path := ContinuousLinearMap.const ℝ UnitTime x₀
   let u₀ : Param × Path := (q₀, γ₀)
   have hembed₀ : embed u₀ ∈ pathOpen UnitTime U := by
     intro τ
@@ -82,9 +82,9 @@ theorem exists_shortTime_smooth_flow {n : ℕ∞ω} (hn1 : 1 ≤ n) (hn : n ≤ 
       (contDiffAt_nemytskii hn hU hv hu).comp u hembed_cd.contDiffAt
     have hT : ContDiffAt ℝ n (fun q : Param × Path => q.1.2.1) u :=
       (contDiff_fst.comp (contDiff_snd.comp contDiff_fst)).contDiffAt
-    have hx : ContDiffAt ℝ n (fun q : Param × Path => constPathCLM UnitTime E q.1.2.2.1) u :=
-      ((constPathCLM UnitTime E).contDiff.comp
-        (contDiff_fst.comp (contDiff_snd.comp (contDiff_snd.comp contDiff_fst)))).contDiffAt
+    have hx : ContDiffAt ℝ n (fun q : Param × Path => ContinuousLinearMap.const ℝ UnitTime q.1.2.2.1) u :=
+      (ContinuousLinearMap.const ℝ (M := E) UnitTime).contDiff.contDiffAt.comp u
+        (contDiff_fst.comp (contDiff_snd.comp (contDiff_snd.comp contDiff_fst))).contDiffAt
     exact (contDiff_snd.contDiffAt.sub hx).sub
       (hT.smul ((volterraCLM E).contDiff.contDiffAt.comp u hnem))
   have hF_cd : ContDiffAt ℝ n F u₀ := hF_cd_at u₀ hembed₀
@@ -94,12 +94,12 @@ theorem exists_shortTime_smooth_flow {n : ℕ∞ω} (hn1 : 1 ≤ n) (hn : n ≤ 
     change x₀ - x₀ - (0 : ℝ) • _ = 0
     simp
   have hderiv_γ : HasFDerivAt (fun γ : Path => F (q₀, γ)) (ContinuousLinearMap.id ℝ Path) γ₀ := by
-    have hsimp : (fun γ : Path => F (q₀, γ)) = fun γ => γ - constPathCLM UnitTime E x₀ := by
+    have hsimp : (fun γ : Path => F (q₀, γ)) = fun γ => γ - ContinuousLinearMap.const ℝ UnitTime x₀ := by
       funext γ
-      change γ - constPathCLM UnitTime E x₀ - (0 : ℝ) • _ = γ - constPathCLM UnitTime E x₀
+      change γ - ContinuousLinearMap.const ℝ UnitTime x₀ - (0 : ℝ) • _ = γ - ContinuousLinearMap.const ℝ UnitTime x₀
       simp
     rw [hsimp]
-    exact (hasFDerivAt_id γ₀).sub_const (constPathCLM UnitTime E x₀)
+    exact (hasFDerivAt_id γ₀).sub_const (ContinuousLinearMap.const ℝ UnitTime x₀)
   have hcomp_eq : fderiv ℝ F u₀ ∘L ContinuousLinearMap.inr ℝ Param Path =
       ContinuousLinearMap.id ℝ Path := by
     have h1 : HasFDerivAt (fun γ : Path => F (q₀, γ))
@@ -791,7 +791,8 @@ theorem hasDerivAt_fderiv_p_flow
   simpa [fderiv_id, fderiv_const_apply] using h
 
 /-- Local invertibility of the spatial Jacobian `D_x Φ(t, t₀', x, p)` of a `C¹` `LocalFlow`,
-with explicit continuous linear inverse `D_x Φ(t₀', t, Φ(t, t₀', x, p), p)`. -/
+assuming `Φ.flow t t₀' x p ∈ ball x₀ Φ.xRadius`, with explicit continuous linear inverse
+`D_x Φ(t₀', t, Φ(t, t₀', x, p), p)`. -/
 theorem LocalFlow.isInvertible_fderiv_x_flow
     {v : ℝ × E × P → E} {U : Set (ℝ × E × P)}
     {t₀ : ℝ} {x₀ : E} {p₀ : P} (Φ : LocalFlow v U t₀ x₀ p₀)
@@ -849,7 +850,8 @@ theorem LocalFlow.isInvertible_fderiv_x_flow
   exact ⟨e, rfl, rfl⟩
 
 /-- Local invertibility of the spatial Jacobian `D_x Φ(t, x, p)` of a `C¹` `AutonomousLocalFlow`,
-with explicit continuous linear inverse `D_x Φ(-t, Φ(t, x, p), p)`. -/
+assuming `Φ.flow t x p ∈ ball x₀ Φ.xRadius`, with explicit continuous linear inverse
+`D_x Φ(-t, Φ(t, x, p), p)`. -/
 theorem AutonomousLocalFlow.isInvertible_fderiv_x_flow
     {V : E × P → E} {U : Set (E × P)}
     {x₀ : E} {p₀ : P} (Φ : AutonomousLocalFlow V U x₀ p₀)

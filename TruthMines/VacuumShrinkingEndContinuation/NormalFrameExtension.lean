@@ -17,8 +17,9 @@ Implements the second half of **Proof II** (`Construct the regular frame` and
 1. **Universal `C^∞` Autonomous ODE Flow (`exists_global_smooth_ode_flow`)**:
    Proves joint `C^∞` smoothness `(s, x) ↦ flow s x` for any globally smooth Lipschitz vector
    field on `EuclideanSpace ℝ (Fin N)` by constructing the global flow via Banach contraction
-   using `TruthMines.Core.Analysis.ODE` (`UnitTime`, `nemytskii`, `volterraCLM`, `constPathCLM`,
-   and `ContinuousMap.evalCLM`) and applying `TruthMines.Core.Analysis.ODE.contDiffOn_flow_of_hasDerivAt`,
+   using `TruthMines.Core.Analysis.ODE` (`UnitTime`, `nemytskii`, `volterraCLM`, `clampUnit`,
+   `ContinuousLinearMap.const`, and `ContinuousMap.evalCLM`) and applying
+   `TruthMines.Core.Analysis.ODE.contDiffOn_flow_of_hasDerivAt`,
    plus smooth compact bump cutoffs extending local vector fields from compact subsets of open domains.
 2. **20D Geodesic + Parallel Orthonormal Frame Flow (`State20`) and `b_U` Observer Bound**:
    Propagates `(E(s, y), U(s, y), e_1(s, y), e_2(s, y), e_3(s, y))` from a sufficiently late
@@ -205,7 +206,7 @@ lemma exists_global_smooth_extension_on_compact {N : ℕ}
   · rw [hzero_outside x hx, norm_zero]
     exact le_max_left 0 M
 
-/-- Unit compact time interval `[0, 1]` used for rescaled Picard–Volterra smooth ODE dependence. -/
+/-- Unit compact time interval `[0, 1]` used to parametrize trajectory segments in `𝒟_n`. -/
 abbrev UnitInterval01 : Type := Icc (0 : ℝ) 1
 
 /-- **Universal `C^∞` Global Autonomous ODE Flow on `EuclideanSpace ℝ (Fin N)`**:
@@ -256,7 +257,7 @@ theorem exists_global_smooth_ode_flow {N : ℕ}
       _ ≤ ‖u‖ * 1 := mul_le_mul_of_nonneg_left hs (norm_nonneg u)
       _ = ‖u‖ := mul_one _
   let T_op : ℝ → E → 𝒞 → 𝒞 := fun s x γ =>
-    TruthMines.Core.Analysis.ODE.constPathCLM TruthMines.Core.Analysis.ODE.UnitTime E x +
+    ContinuousLinearMap.const ℝ TruthMines.Core.Analysis.ODE.UnitTime x +
       s • TruthMines.Core.Analysis.ODE.volterraCLM E (TruthMines.Core.Analysis.ODE.nemytskii V γ)
   have hpost_lip : ∀ γ₁ γ₂ : 𝒞,
       ‖TruthMines.Core.Analysis.ODE.nemytskii V γ₁ -
@@ -298,7 +299,7 @@ theorem exists_global_smooth_ode_flow {N : ℕ}
   let Γ_small : ℝ → E → 𝒞 := fun s x =>
     if hs : |s| ≤ 3 / 4 * δ_step then
       ContractingWith.fixedPoint (T_op s x) (hcontract s hs x)
-    else TruthMines.Core.Analysis.ODE.constPathCLM TruthMines.Core.Analysis.ODE.UnitTime E x
+    else ContinuousLinearMap.const ℝ TruthMines.Core.Analysis.ODE.UnitTime x
   have hΓ_fp : ∀ s : ℝ, |s| ≤ 3 / 4 * δ_step → ∀ x : E,
       T_op s x (Γ_small s x) = Γ_small s x := by
     intro s hs x
@@ -317,21 +318,21 @@ theorem exists_global_smooth_ode_flow {N : ℕ}
   have hflow_small_zero : ∀ x : E, flow_small 0 x = x := by
     intro x
     have h0 : |(0 : ℝ)| ≤ 3 / 4 * δ_step := by rw [abs_zero]; exact h34δ_pos.le
-    have hfp0 : T_op 0 x (TruthMines.Core.Analysis.ODE.constPathCLM _ E x) =
-        TruthMines.Core.Analysis.ODE.constPathCLM _ E x := by
+    have hfp0 : T_op 0 x (ContinuousLinearMap.const ℝ TruthMines.Core.Analysis.ODE.UnitTime x) =
+        ContinuousLinearMap.const ℝ TruthMines.Core.Analysis.ODE.UnitTime x := by
       simp [T_op]
-    have heq := hΓ_uniq 0 h0 x (TruthMines.Core.Analysis.ODE.constPathCLM _ E x) hfp0
+    have heq := hΓ_uniq 0 h0 x (ContinuousLinearMap.const ℝ TruthMines.Core.Analysis.ODE.UnitTime x) hfp0
     dsimp [flow_small]
     rw [← heq]
-    simp [ContinuousMap.evalCLM_apply, TruthMines.Core.Analysis.ODE.constPathCLM_apply]
+    rw [ContinuousMap.evalCLM_apply]; rfl
   have hΓ_eval : ∀ (s : ℝ) (x : E) (γ : 𝒞) (t : TruthMines.Core.Analysis.ODE.UnitTime),
       (T_op s x γ) t =
         x + s • ∫ v in (0 : ℝ)..t.1, V (γ (TruthMines.Core.Analysis.ODE.clampUnit v)) := by
     intro s x γ t
-    change (TruthMines.Core.Analysis.ODE.constPathCLM _ E x) t +
+    change (ContinuousLinearMap.const ℝ TruthMines.Core.Analysis.ODE.UnitTime x) t +
         s • (TruthMines.Core.Analysis.ODE.volterraCLM E
           (TruthMines.Core.Analysis.ODE.nemytskii V γ)) t = _
-    rw [TruthMines.Core.Analysis.ODE.constPathCLM_apply,
+    rw [show (ContinuousLinearMap.const ℝ TruthMines.Core.Analysis.ODE.UnitTime x) t = x from rfl,
       TruthMines.Core.Analysis.ODE.volterraCLM_apply]
     congr 2
     refine intervalIntegral.integral_congr fun v _ => ?_

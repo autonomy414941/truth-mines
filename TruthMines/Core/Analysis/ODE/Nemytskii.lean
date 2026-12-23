@@ -42,19 +42,11 @@ def pathOpen (I : Type*) [TopologicalSpace I] {E : Type*} [NormedAddCommGroup E]
 theorem isOpen_pathOpen {I : Type*} [TopologicalSpace I] [CompactSpace I]
     {E : Type*} [NormedAddCommGroup E] {U : Set E} (hU : IsOpen U) :
     IsOpen (pathOpen I U) := by
-  rw [Metric.isOpen_iff]
-  intro γ hγ
-  have hcomp : IsCompact (Set.range γ) := isCompact_range γ.continuous
-  have hsub : Set.range γ ⊆ U := by
-    rintro _ ⟨s, rfl⟩
-    exact hγ s
-  obtain ⟨δ, hδ, hthick⟩ := hcomp.exists_thickening_subset_open hU hsub
-  refine ⟨δ, hδ, fun η hη s => hthick ?_⟩
-  rw [Metric.mem_thickening_iff]
-  refine ⟨γ s, ⟨s, rfl⟩, ?_⟩
-  calc
-    dist (η s) (γ s) ≤ dist η γ := ContinuousMap.dist_apply_le_dist s
-    _ < δ := hη
+  have heq : pathOpen I U = {γ : C(I, E) | Set.range γ ⊆ U} := by
+    ext γ
+    simp [pathOpen, Set.range_subset_iff]
+  rw [heq]
+  exact ContinuousMap.isOpen_setOfPred_range_subset hU
 
 /-- The Nemytskii (composition) operator `γ ↦ f ∘ γ` on `C(I, E)`. -/
 def nemytskii {I : Type*} [TopologicalSpace I] [CompactSpace I]
@@ -350,24 +342,6 @@ theorem contDiffAt_nemytskii {I : Type*} [TopologicalSpace I] [CompactSpace I]
       exact contDiffAt_nemytskii_nat_any hU (hf.of_le (by simp)) hγ₀
     | coe k =>
       exact contDiffAt_nemytskii_nat_any hU hf hγ₀
-
-/-- Constant path embedding `x ↦ (fun _ ↦ x)` as a continuous linear map into `C(I, E)`. -/
-def constPathCLM (I : Type*) [TopologicalSpace I] [CompactSpace I]
-    (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E] :
-    E →L[ℝ] C(I, E) :=
-  LinearMap.mkContinuous
-    { toFun := fun x => ContinuousMap.const I x
-      map_add' := fun _ _ => by ext; rfl
-      map_smul' := fun _ _ => by ext; rfl }
-    1
-    (fun x => by
-      rw [one_mul]
-      exact (ContinuousMap.norm_le _ (norm_nonneg x)).mpr (fun _ => le_rfl))
-
-@[simp]
-theorem constPathCLM_apply {I : Type*} [TopologicalSpace I] [CompactSpace I]
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (x : E) (s : I) :
-    constPathCLM I E x s = x := rfl
 
 /-- Clamp a real number into `UnitTime = [-1, 1]`. -/
 def clampUnit (τ : ℝ) : UnitTime :=
