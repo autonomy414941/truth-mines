@@ -340,6 +340,80 @@ theorem abs_layerError_le {B L M ν σ : ℝ} (hB : 1 ≤ B) (hL : 1 ≤ L) (hM 
         gcongr
         linarith
 
+/-- The error terms vanish near the wall, where the stream function is not truncated, and away from
+the layer. -/
+theorem layerError_eq_zero {ν h a r : ℝ} (hh : 0 < h) (ha : 0 < a) (hr : 2 * r < h)
+    {φ : Plane → ℝ} {x : Plane} (hx : x ∈ Ω.carrier) (hφ : x ∈ Ω.strip r → |φ x| < a)
+    (hxD : x ∉ Ω.strip h \ Ω.strip r) : layerError Ω ν h a φ x = 0 := by
+  by_cases hxS : x ∈ Ω.strip h
+  · have hxN : x ∈ Ω.strip r := by
+      by_contra hcon
+      exact hxD ⟨hxS, hcon⟩
+    have h1 := wallCut_eventuallyEq_one Ω hh (hxN.2.trans_lt hr)
+    rw [layerError, pd_eq_zero_of_eventuallyEq 0 h1, pd_eq_zero_of_eventuallyEq 1 h1,
+      lap_eq_zero_of_eventuallyEq h1, deriv_deriv_trunc_eq_zero ha (hφ hxN)]
+    ring
+  · have h1 : 2 * h < -(Ω.ρ x) := by
+      by_contra hcon
+      exact hxS ⟨hx, not_lt.mp hcon⟩
+    have h2 := wallCut_eventuallyEq_zero Ω hh h1
+    rw [layerError, pd_eq_zero_of_eventuallyEq 0 h2, pd_eq_zero_of_eventuallyEq 1 h2,
+      lap_eq_zero_of_eventuallyEq h2, h2.eq_of_nhds]
+    ring
+
+/-- The test field vanishes away from the layer. -/
+theorem rotGrad_testStream_eq_zero {h a : ℝ} (hh : 0 < h) {φ : Plane → ℝ} {x : Plane}
+    (hx : x ∈ Ω.carrier) (hxS : x ∉ Ω.strip h) : rotGrad (testStream Ω h a φ) x = 0 := by
+  have h1 : 2 * h < -(Ω.ρ x) := by
+    by_contra hcon
+    exact hxS ⟨hx, not_lt.mp hcon⟩
+  have h2 : testStream Ω h a φ =ᶠ[𝓝 x] fun _ => 0 := by
+    filter_upwards [wallCut_eventuallyEq_zero Ω hh h1] with y hy
+    rw [testStream, hy, zero_mul]
+  rw [rotGrad_eq, h2.fderiv_eq]
+  simp
+
+/-- With `a = σ ν` and `h = σ² ν` the test field is bounded. -/
+theorem norm_rotGrad_testStream_le {B L M ν σ : ℝ} (hB : 1 ≤ B) (hL : 1 ≤ L) (hM : 1 ≤ M)
+    (hν : 0 < ν) (hσ : 1 ≤ σ) {φ : Plane → ℝ} (hφs : ContDiff ℝ ∞ φ) {x : Plane}
+    (htr : ∀ s, |trunc (σ * ν) s| ≤ B * (σ * ν)) (hφ : ‖rotGrad φ x‖ ≤ M)
+    (hcut : ∀ i, |pd i (wallCut Ω (σ ^ 2 * ν)) x| ≤ L / (σ ^ 2 * ν)) :
+    ‖rotGrad (testStream Ω (σ ^ 2 * ν) (σ * ν) φ) x‖ ≤ 9 * B * L * M := by
+  have hσ0 : 0 < σ := by linarith
+  have hM0 : 0 < M := by linarith
+  have hBL : 1 ≤ B * L := one_le_mul_of_one_le_of_one_le hB hL
+  have h1 : ∀ i, |pd i (testStream Ω (σ ^ 2 * ν) (σ * ν) φ) x| ≤ 2 * (B * L * M) := by
+    intro i
+    have h2 := pd_mul_comp i (contDiff_wallCut Ω (σ ^ 2 * ν)) (contDiff_trunc (σ * ν)) hφs x
+    have hw : |wallCut Ω (σ ^ 2 * ν) x| ≤ 1 := by
+      rw [abs_of_nonneg (wallCut_nonneg Ω _ x)]
+      exact wallCut_le_one Ω _ x
+    have hd : |deriv (trunc (σ * ν)) (φ x)| ≤ 1 := by
+      rw [abs_of_nonneg (deriv_trunc_nonneg _ _)]
+      exact deriv_trunc_le_one _ _
+    have h3 := (abs_add_le _ _).trans (add_le_add
+      (abs_mul_le_of_le hw (abs_mul_le_of_le hd ((abs_pd_le_norm i φ x).trans hφ)))
+      (abs_mul_le_of_le (htr (φ x)) (hcut i)))
+    rw [show testStream Ω (σ ^ 2 * ν) (σ * ν) φ =
+      fun y => wallCut Ω (σ ^ 2 * ν) y * trunc (σ * ν) (φ y) from rfl, h2]
+    refine h3.trans ?_
+    calc 1 * (1 * M) + B * (σ * ν) * (L / (σ ^ 2 * ν)) = M + B * L / σ := by
+          field_simp
+      _ ≤ M + B * L := by
+          gcongr
+          exact div_le_self (by positivity) hσ
+      _ ≤ B * L * M + B * L * M := add_le_add (le_mul_of_one_le_left hM0.le hBL)
+          (le_mul_of_one_le_right (by positivity) hM)
+      _ = 2 * (B * L * M) := by ring
+  calc ‖rotGrad (testStream Ω (σ ^ 2 * ν) (σ * ν) φ) x‖
+      ≤ |rotGrad (testStream Ω (σ ^ 2 * ν) (σ * ν) φ) x 0| +
+          |rotGrad (testStream Ω (σ ^ 2 * ν) (σ * ν) φ) x 1| := norm_le_abs_add_abs _
+    _ ≤ 2 * (B * L * M) + 2 * (B * L * M) := by
+        rw [rotGrad_apply_zero, rotGrad_apply_one, abs_neg]
+        exact add_le_add (h1 1) (h1 0)
+    _ ≤ 9 * B * L * M := by nlinarith [mul_pos (mul_pos (by linarith : 0 < B)
+        (by linarith : 0 < L)) hM0]
+
 variable (Ω)
 
 theorem integrableOn_strip {F : Type*} [NormedAddCommGroup F] {g : Plane → F} (hg : Continuous g)
@@ -427,74 +501,20 @@ theorem exists_hole_step : ∃ C h₀ : ℝ, 9 ≤ C ∧ 0 < h₀ ∧ ∀ M, 1 �
           ring
   -- the error vanishes near the wall and away from the layer
   have hE0 : ∀ x ∈ Ω.carrier, x ∉ Ω.strip (σ ^ 2 * ν) \ Ω.strip (s * ν) →
-      layerError Ω ν (σ ^ 2 * ν) (σ * ν) φ x = 0 := by
-    intro x hx hxD
-    by_cases hxS : x ∈ Ω.strip (σ ^ 2 * ν)
-    · have hxN : x ∈ Ω.strip (s * ν) := by
-        by_contra hcon
-        exact hxD ⟨hxS, hcon⟩
-      have h1 := wallCut_eventuallyEq_one Ω hh (hxN.2.trans_lt hsσ)
-      rw [layerError, pd_eq_zero_of_eventuallyEq 0 h1, pd_eq_zero_of_eventuallyEq 1 h1,
-        lap_eq_zero_of_eventuallyEq h1, deriv_deriv_trunc_eq_zero ha (hφN x hxN)]
-      ring
-    · have h1 : 2 * (σ ^ 2 * ν) < -(Ω.ρ x) := by
-        by_contra hcon
-        exact hxS ⟨hx, not_lt.mp hcon⟩
-      have h2 := wallCut_eventuallyEq_zero Ω hh h1
-      rw [layerError, pd_eq_zero_of_eventuallyEq 0 h2, pd_eq_zero_of_eventuallyEq 1 h2,
-        lap_eq_zero_of_eventuallyEq h2, h2.eq_of_nhds]
-      ring
+      layerError Ω ν (σ ^ 2 * ν) (σ * ν) φ x = 0 := fun x hx hxD =>
+    layerError_eq_zero hh ha hsσ hx (hφN x) hxD
   have hEb : ∀ x ∈ Ω.strip (σ ^ 2 * ν),
       |layerError Ω ν (σ ^ 2 * ν) (σ * ν) φ x| ≤ 9 * B * L * M ^ 2 / σ := fun x hx =>
     abs_layerError_le hB hL hM hν hσ1 (htr _ ha) (hbd x hx) (hcut _ hh hh1 x hx.1)
   -- the test field
   have hΘ := isNoSlipStream_testStream (Ω := Ω) (σ ^ 2 * ν) (σ * ν) hφ
   have hΘ0 : ∀ x ∈ Ω.carrier, x ∉ Ω.strip (σ ^ 2 * ν) →
-      rotGrad (testStream Ω (σ ^ 2 * ν) (σ * ν) φ) x = 0 := by
-    intro x hx hxS
-    have h1 : 2 * (σ ^ 2 * ν) < -(Ω.ρ x) := by
-      by_contra hcon
-      exact hxS ⟨hx, not_lt.mp hcon⟩
-    have h2 : testStream Ω (σ ^ 2 * ν) (σ * ν) φ =ᶠ[𝓝 x] fun _ => 0 := by
-      filter_upwards [wallCut_eventuallyEq_zero Ω hh h1] with y hy
-      rw [testStream, hy, zero_mul]
-    rw [rotGrad_eq, h2.fderiv_eq]
-    simp
+      rotGrad (testStream Ω (σ ^ 2 * ν) (σ * ν) φ) x = 0 := fun x hx hxS =>
+    rotGrad_testStream_eq_zero hh hx hxS
   have hΘb : ∀ x ∈ Ω.strip (σ ^ 2 * ν),
-      ‖rotGrad (testStream Ω (σ ^ 2 * ν) (σ * ν) φ) x‖ ≤ C * M := by
-    intro x hx
-    have h1 : ∀ i, |pd i (testStream Ω (σ ^ 2 * ν) (σ * ν) φ) x| ≤ 2 * (B * L * M) := by
-      intro i
-      have h2 := pd_mul_comp i (contDiff_wallCut Ω (σ ^ 2 * ν)) (contDiff_trunc (σ * ν)) hφ.smooth x
-      have hw : |wallCut Ω (σ ^ 2 * ν) x| ≤ 1 := by
-        rw [abs_of_nonneg (wallCut_nonneg Ω _ x)]
-        exact wallCut_le_one Ω _ x
-      have hd : |deriv (trunc (σ * ν)) (φ x)| ≤ 1 := by
-        rw [abs_of_nonneg (deriv_trunc_nonneg _ _)]
-        exact deriv_trunc_le_one _ _
-      have h3 := (abs_add_le _ _).trans (add_le_add
-        (abs_mul_le_of_le hw (abs_mul_le_of_le hd ((abs_pd_le_norm i φ x).trans (hbd x hx))))
-        (abs_mul_le_of_le (htr _ ha (φ x)).1 ((hcut _ hh hh1 x hx.1).1 i)))
-      rw [show testStream Ω (σ ^ 2 * ν) (σ * ν) φ =
-        fun y => wallCut Ω (σ ^ 2 * ν) y * trunc (σ * ν) (φ y) from rfl, h2]
-      refine h3.trans ?_
-      calc 1 * (1 * M) + B * (σ * ν) * (L / (σ ^ 2 * ν)) = M + B * L / σ := by
-            field_simp
-        _ ≤ M + B * L := by
-            gcongr
-            exact div_le_self (by positivity) hσ1
-        _ ≤ B * L * M + B * L * M := add_le_add (le_mul_of_one_le_left hM0.le hBL)
-            (le_mul_of_one_le_right (by positivity) hM)
-        _ = 2 * (B * L * M) := by ring
-    calc ‖rotGrad (testStream Ω (σ ^ 2 * ν) (σ * ν) φ) x‖
-        ≤ |rotGrad (testStream Ω (σ ^ 2 * ν) (σ * ν) φ) x 0| +
-            |rotGrad (testStream Ω (σ ^ 2 * ν) (σ * ν) φ) x 1| := norm_le_abs_add_abs _
-      _ ≤ 2 * (B * L * M) + 2 * (B * L * M) := by
-          rw [rotGrad_apply_zero, rotGrad_apply_one, abs_neg]
-          exact add_le_add (h1 1) (h1 0)
-      _ ≤ 9 * B * L * M := by nlinarith [mul_pos (mul_pos (by linarith : 0 < B)
-          (by linarith : 0 < L)) hM0]
-      _ ≤ C * M := by gcongr
+      ‖rotGrad (testStream Ω (σ ^ 2 * ν) (σ * ν) φ) x‖ ≤ C * M := fun x hx =>
+    (norm_rotGrad_testStream_le hB hL hM hν hσ1 hφ.smooth (fun r => (htr _ ha r).1) (hbd x hx)
+      (hcut _ hh hh1 x hx.1).1).trans (by gcongr)
   -- the identity
   have hω : Continuous (lap φ) := (contDiff_lap hφ.smooth).continuous
   have hEc := continuous_layerError (Ω := Ω) ν (σ ^ 2 * ν) (σ * ν) hφ.smooth

@@ -68,6 +68,30 @@ theorem abs_integral_strainWork_le (hE : IsEulerFlow Ω T u₀ ψ p)
   have hsT : s ∈ Icc 0 T := ⟨hs.1, hs.2.trans ht.2⟩
   exact abs_strainWork_le (contDiff_slice hE.smooth_stream s) (hN.memLp_slice s hsT) (hC s hsT)
 
+/-- The velocity difference is bounded in terms of the initial energy. -/
+theorem gap_le_four_mul (hE : IsEulerFlow Ω T u₀ ψ p) (hN : IsNoSlipNavierStokes Ω T ν u₀ u G)
+    (hν : 0 < ν) {t : ℝ} (ht : t ∈ Icc 0 T) :
+    ∫ x in Ω.carrier, ‖u t x - rotGrad (ψ t) x‖ ^ 2 ≤ 4 * ∫ x in Ω.carrier, ‖u₀ x‖ ^ 2 := by
+  have i1 := integrable_norm_sq (hN.memLp_slice t ht)
+  have he : MemLp (rotGrad (ψ t)) 2 (volume.restrict Ω.carrier) :=
+    memLp_carrier_of_continuous Ω (contDiff_rotGrad (contDiff_slice hE.smooth_stream t)).continuous
+  have i2 := integrable_norm_sq he
+  calc ∫ x in Ω.carrier, ‖u t x - rotGrad (ψ t) x‖ ^ 2
+      ≤ ∫ x in Ω.carrier, (2 * ‖u t x‖ ^ 2 + 2 * ‖rotGrad (ψ t) x‖ ^ 2) := by
+        refine integral_mono (integrable_norm_sq ((hN.memLp_slice t ht).sub he))
+          ((i1.const_mul 2).add (i2.const_mul 2)) fun x => ?_
+        have h1 := norm_sub_le (u t x) (rotGrad (ψ t) x)
+        have h2 := norm_nonneg (u t x - rotGrad (ψ t) x)
+        simp only
+        nlinarith [sq_nonneg (‖u t x‖ - ‖rotGrad (ψ t) x‖)]
+    _ = 2 * (∫ x in Ω.carrier, ‖u t x‖ ^ 2) + 2 * ∫ x in Ω.carrier, ‖rotGrad (ψ t) x‖ ^ 2 := by
+        rw [← integral_const_mul, ← integral_const_mul]
+        exact integral_add (i1.const_mul 2) (i2.const_mul 2)
+    _ ≤ 4 * ∫ x in Ω.carrier, ‖u₀ x‖ ^ 2 := by
+        rw [hE.energy_eq ht]
+        have := hN.norm_sq_le hν ht
+        linarith
+
 /-- **The flux controls the velocity difference.** -/
 theorem IsEulerFlow.gap_le_of_flux_le (hE : IsEulerFlow Ω T u₀ ψ p) (hT : 0 < T) :
     ∃ K h₀ : ℝ, 0 < K ∧ 0 < h₀ ∧ ∀ ν > 0, ∀ (u : ℝ → Plane → Plane)
@@ -101,28 +125,8 @@ theorem IsEulerFlow.gap_le_of_flux_le (hE : IsEulerFlow Ω T u₀ ψ p) (hT : 0 
       _ ≤ _ := by linarith
   have hgap0 : ∀ t ∈ Icc 0 T, 0 ≤ ∫ x in Ω.carrier, ‖u t x - rotGrad (ψ t) x‖ ^ 2 :=
     fun t _ => integral_nonneg fun _ => by positivity
-  have hgapB : ∀ t ∈ Icc 0 T, ∫ x in Ω.carrier, ‖u t x - rotGrad (ψ t) x‖ ^ 2 ≤ 4 * E := by
-    intro t ht
-    have i1 := integrable_norm_sq (hN.memLp_slice t ht)
-    have he : MemLp (rotGrad (ψ t)) 2 (volume.restrict Ω.carrier) :=
-      memLp_carrier_of_continuous Ω (contDiff_rotGrad (contDiff_slice hE.smooth_stream t)).continuous
-    have i2 := integrable_norm_sq he
-    calc ∫ x in Ω.carrier, ‖u t x - rotGrad (ψ t) x‖ ^ 2
-        ≤ ∫ x in Ω.carrier, (2 * ‖u t x‖ ^ 2 + 2 * ‖rotGrad (ψ t) x‖ ^ 2) := by
-          refine integral_mono (integrable_norm_sq ((hN.memLp_slice t ht).sub he))
-            ((i1.const_mul 2).add (i2.const_mul 2)) fun x => ?_
-          have h1 := norm_sub_le (u t x) (rotGrad (ψ t) x)
-          have h2 := norm_nonneg (u t x - rotGrad (ψ t) x)
-          simp only
-          nlinarith [sq_nonneg (‖u t x‖ - ‖rotGrad (ψ t) x‖)]
-      _ = 2 * (∫ x in Ω.carrier, ‖u t x‖ ^ 2) + 2 * ∫ x in Ω.carrier, ‖rotGrad (ψ t) x‖ ^ 2 := by
-          rw [← integral_const_mul, ← integral_const_mul]
-          exact integral_add (i1.const_mul 2) (i2.const_mul 2)
-      _ ≤ 4 * E := by
-          rw [hE.energy_eq ht]
-          have := hN.norm_sq_le hν ht
-          simp only [E]
-          linarith
+  have hgapB : ∀ t ∈ Icc 0 T, ∫ x in Ω.carrier, ‖u t x - rotGrad (ψ t) x‖ ^ 2 ≤ 4 * E :=
+    fun t ht => gap_le_four_mul hE hN hν ht
   have hmain : ∀ t ∈ Icc 0 T, ∫ x in Ω.carrier, ‖u t x - rotGrad (ψ t) x‖ ^ 2 ≤
       A + 2 * C * ∫ s in 0..t, ∫ x in Ω.carrier, ‖u s x - rotGrad (ψ s) x‖ ^ 2 := by
     intro t ht
