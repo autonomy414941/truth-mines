@@ -84,7 +84,7 @@ private theorem algebraicIndependent_of_sq_rat_mul_pi
           ((Polynomial.mapRingHom evR).comp e.toAlgHom.toRingHom)
         commutes' := fun r ↦ by
           change Polynomial.eval z (Polynomial.map evR (e (algebraMap ℚ _ r))) = algebraMap ℚ ℝ r
-          rw [AlgHom.commutes]
+          rw [e.commutes]
           change Polynomial.eval z (Polynomial.map evR (Polynomial.C (MvPolynomial.C r))) = _
           rw [Polynomial.map_C, Polynomial.eval_C]
           exact (MvPolynomial.aeval (![Real.pi] : Fin 1 → ℝ)).commutes r }
@@ -93,12 +93,15 @@ private theorem algebraicIndependent_of_sq_rat_mul_pi
       intro i
       fin_cases i
       · change Polynomial.eval z (Polynomial.map evR (e (MvPolynomial.X 0))) = _
-        rw [MvPolynomial.finSuccEquiv_X_zero, Polynomial.map_X, Polynomial.eval_X, aeval_X]
+        rw [MvPolynomial.finSuccEquiv_X_zero, Polynomial.map_X, Polynomial.eval_X,
+          MvPolynomial.aeval_X]
         rfl
       · change Polynomial.eval z (Polynomial.map evR (e (MvPolynomial.X 1))) = _
         change Polynomial.eval z (Polynomial.map evR (e (MvPolynomial.X (0 : Fin 1).succ))) = _
         rw [MvPolynomial.finSuccEquiv_X_succ, Polynomial.map_C, Polynomial.eval_C]
-        simpa [evR] using (aeval_X (![Real.pi] : Fin 1 → ℝ) 0)
+        dsimp [evR]
+        rw [MvPolynomial.aeval_X, MvPolynomial.aeval_X]
+        rfl
     simpa [lhsHom, e.apply_symm_apply] using DFunLike.congr_fun hhom (e.symm Q)
   have hP_at_x : Polynomial.eval x (P.map evR) = 0 := by
     have h1 := hev_spec x P
@@ -115,7 +118,7 @@ private theorem algebraicIndependent_of_sq_rat_mul_pi
   have hQ_at_x2 : Polynomial.eval (x ^ 2) (Q_norm.map evR) = 0 := by
     have h1 : (Q_norm.comp (Polynomial.X ^ 2)).map evR =
         (Q_norm.map evR).comp (Polynomial.X ^ 2) := by
-      simpa using Polynomial.map_comp evR Q_norm (Polynomial.X ^ 2)
+      rw [Polynomial.map_comp, Polynomial.map_pow, Polynomial.map_X]
     have h2 : Polynomial.eval x ((Q_norm.comp (Polynomial.X ^ 2)).map evR) = 0 := by
       rw [hQ_comp, Polynomial.map_mul, Polynomial.eval_mul, hP_at_x, zero_mul]
     rw [h1, Polynomial.eval_comp, Polynomial.eval_pow, Polynomial.eval_X] at h2
@@ -126,9 +129,9 @@ private theorem algebraicIndependent_of_sq_rat_mul_pi
     dsimp only [Q_y]
     have h1 : (Q_norm.comp (Polynomial.C c_q * Polynomial.X ^ 2)).map evR =
         (Q_norm.map evR).comp (Polynomial.C (evR c_q) * Polynomial.X ^ 2) := by
-      have hm := Polynomial.map_comp evR Q_norm (Polynomial.C c_q * Polynomial.X ^ 2)
-      simpa using hm
-    have hc_ev : evR c_q = (q : ℝ) := by simp [evR, c_q]
+      rw [Polynomial.map_comp, Polynomial.map_mul, Polynomial.map_C, Polynomial.map_pow,
+        Polynomial.map_X]
+    have hc_ev : evR c_q = (q : ℝ) := MvPolynomial.aeval_C _ q
     rw [h1, Polynomial.eval_comp, Polynomial.eval_mul, Polynomial.eval_C, hc_ev,
       Polynomial.eval_pow, Polynomial.eval_X, ← hsq]
     exact hQ_at_x2
@@ -139,29 +142,30 @@ private theorem algebraicIndependent_of_sq_rat_mul_pi
     have hc_ne0 : c_q ≠ 0 := by
       intro h0
       have hq0 : MvPolynomial.aeval (0 : Fin 1 → ℚ) c_q = 0 := by rw [h0, map_zero]
-      simp [c_q] at hq0
-      exact hq hq0
-    ext k
+      rw [MvPolynomial.aeval_C] at hq0
+      exact hq (Rat.cast_eq_zero.mp hq0)
+    refine Polynomial.ext fun k ↦ ?_
     rw [Polynomial.coeff_zero]
     have hcoeff_2k : Q_y.coeff (2 * k) = Q_norm.coeff k * c_q ^ k := by
       dsimp only [Q_y]
-      rw [Polynomial.comp, Polynomial.eval₂_eq_sum, Polynomial.sum_def, Polynomial.finset_sum_coeff]
+      rw [Polynomial.comp, Polynomial.eval₂_eq_sum, Polynomial.sum_def, Polynomial.finsetSum_coeff]
       have hterm : ∀ n : ℕ,
-          (Q_norm.coeff n • (Polynomial.C c_q * Polynomial.X ^ 2) ^ n).coeff (2 * k) =
+          (Polynomial.C (Q_norm.coeff n) * (Polynomial.C c_q * Polynomial.X ^ 2) ^ n).coeff (2 * k) =
             if n = k then Q_norm.coeff k * c_q ^ k else 0 := by
         intro n
         have hpow : (Polynomial.C c_q * Polynomial.X ^ 2) ^ n =
             Polynomial.monomial (2 * n) (c_q ^ n) := by
           rw [mul_pow, ← Polynomial.C_pow, ← pow_mul, Polynomial.C_mul_X_pow_eq_monomial]
-        rw [hpow, Polynomial.smul_monomial, smul_eq_mul, Polynomial.coeff_monomial]
+        rw [← Polynomial.smul_eq_C_mul, hpow, Polynomial.smul_monomial, smul_eq_mul,
+          Polynomial.coeff_monomial]
         by_cases hnk : n = k
         · subst hnk; simp
         · have h2 : 2 * n ≠ 2 * k := by omega
           simp [hnk, h2]
-      simp_rw [hterm]
+      rw [Finset.sum_congr rfl fun n _ ↦ hterm n]
       by_cases hk : k ∈ Q_norm.support
-      · rw [Finset.sum_ite_eq' Q_norm.support k, if_pos hk]
-      · rw [Finset.sum_ite_eq' Q_norm.support k, if_neg hk,
+      · rw [Finset.sum_ite_eq' Q_norm.support k, ite_eq_left hk]
+      · rw [Finset.sum_ite_eq' Q_norm.support k, ite_eq_right hk,
           Polynomial.notMem_support_iff.mp hk, zero_mul]
     have h0 : Q_y.coeff (2 * k) = 0 := by rw [hQy_zero, Polynomial.coeff_zero]
     rw [hcoeff_2k] at h0
@@ -169,10 +173,11 @@ private theorem algebraicIndependent_of_sq_rat_mul_pi
   have hprod0 : P * P_neg = 0 := by rw [← hQ_comp, hQ_norm_zero, Polynomial.zero_comp]
   rcases mul_eq_zero.mp hprod0 with hP0 | hPneg0
   · exact hP0
-  · have hneg_comp : P_neg.comp (-Polynomial.X) = P := by
+  · have hnx2 : (-Polynomial.X : Polynomial R) ^ 2 = Polynomial.X ^ 2 := by ring
+    have hneg_comp : P_neg.comp (-Polynomial.X) = P := by
       dsimp only [P_neg]
       rw [hP_decomp, Polynomial.sub_comp, Polynomial.mul_comp, Polynomial.X_comp,
-        Polynomial.comp_assoc, Polynomial.pow_comp, Polynomial.X_comp, neg_sq]
+        Polynomial.comp_assoc, Polynomial.comp_assoc, Polynomial.pow_comp, Polynomial.X_comp, hnx2]
       ring
     rw [← hneg_comp, hPneg0, Polynomial.zero_comp]
 
@@ -276,7 +281,7 @@ theorem algebraicIndependent_realPeriod_pi
   have hΔ_ne0 : 4 * A ^ 3 + 27 * B ^ 2 ≠ 0 := by
     intro h0
     have hq0 : (4 * (A : ℚ) ^ 3 + 27 * (B : ℚ) ^ 2 : ℚ) = 0 := by exact_mod_cast h0
-    apply (inferInstanceAs E.IsElliptic).1.ne_zero
+    apply E.isUnit_Δ.ne_zero
     dsimp [E, shortWeierstrassCurve, WeierstrassCurve.Δ, WeierstrassCurve.b₂,
       WeierstrassCurve.b₄, WeierstrassCurve.b₆, WeierstrassCurve.b₈]
     linear_combination -16 * hq0
@@ -393,9 +398,8 @@ theorem cmZeta_quad (isJ0 : Bool) {L : IntermediateField ℚ ℂ} (hI_L : I ∈ 
     {ω₃ : L} (hω₃ : ω₃ ^ 2 + ω₃ + 1 = 0) :
     (cmZeta isJ0 hI_L ω₃) ^ 2 - (cmTrace isJ0 : L) * cmZeta isJ0 hI_L ω₃ + 1 = 0 := by
   cases isJ0
-  · dsimp [cmZeta, cmTrace]
-    have hi : (⟨I, hI_L⟩ : L) ^ 2 = -1 := Subtype.ext Complex.I_sq
-    linear_combination hi
+  · apply Subtype.ext
+    simp [cmZeta, cmTrace, Complex.I_sq]
   · dsimp [cmZeta, cmTrace]
     linear_combination hω₃
 
@@ -408,7 +412,7 @@ theorem cmGen_ne_zero {F : Type*} [Field F] (isJ0 : Bool) {ζ : F}
 `-i` (`u² = -1, u³ = i`) for `j = 1728`. -/
 def cmVarUnit {F : Type*} [Field F] (isJ0 : Bool) {ζ : F}
     (hζ : ζ ^ 2 - (cmTrace isJ0 : F) * ζ + 1 = 0) : Fˣ :=
-  if his : isJ0 then
+  if isJ0 then
     Units.mk0 (ζ ^ 2) (pow_ne_zero 2 (cmGen_ne_zero isJ0 hζ))
   else
     Units.mk0 (-ζ) (neg_ne_zero.mpr (cmGen_ne_zero isJ0 hζ))
@@ -427,11 +431,9 @@ theorem cmVarChange_smul_eq {F : Type*} [Field F] (isJ0 : Bool) {A B : ℤ}
   cases isJ0
   · have hB0 : B = 0 := hAB
     dsimp [cmTrace] at hζ
-    have hζ_ne : ζ ≠ 0 := cmGen_ne_zero false (by simpa [cmTrace] using hζ)
     have hu_inv : (↑((cmVarChange false hζ).u⁻¹) : F) = (-ζ)⁻¹ := by
       rw [Units.val_inv_eq_inv_val]; rfl
     have hu4 : ((-ζ)⁻¹ : F) ^ 4 = 1 := by
-      have hneg_ne : -ζ ≠ 0 := neg_ne_zero.mpr hζ_ne
       have h4 : (-ζ) ^ 4 = (1 : F) := by
         linear_combination (ζ ^ 2 - 1) * hζ
       rw [inv_pow, h4, inv_one]
@@ -440,13 +442,14 @@ theorem cmVarChange_smul_eq {F : Type*} [Field F] (isJ0 : Bool) {A B : ℤ}
     · rw [variableChange_a₂, hu_inv]; simp [cmVarChange, shortWeierstrassCurve]
     · rw [variableChange_a₃, hu_inv]; simp [cmVarChange, shortWeierstrassCurve]
     · rw [variableChange_a₄, hu_inv]
-      simp [cmVarChange, shortWeierstrassCurve, WeierstrassCurve.b₂, WeierstrassCurve.b₄, hu4]
+      dsimp [cmVarChange, shortWeierstrassCurve, WeierstrassCurve.b₂, WeierstrassCurve.b₄]
+      rw [hu4]; ring
     · rw [variableChange_a₆, hu_inv]
-      simp [cmVarChange, shortWeierstrassCurve, WeierstrassCurve.b₂, WeierstrassCurve.b₄,
-        WeierstrassCurve.b₆, hB0]
+      dsimp [cmVarChange, shortWeierstrassCurve, WeierstrassCurve.b₂, WeierstrassCurve.b₄,
+        WeierstrassCurve.b₆]
+      rw [hB0]; simp
   · have hA0 : A = 0 := hAB
     dsimp [cmTrace] at hζ
-    have hζ_ne : ζ ≠ 0 := cmGen_ne_zero true (by simpa [cmTrace] using hζ)
     have hu_inv : (↑((cmVarChange true hζ).u⁻¹) : F) = (ζ ^ 2)⁻¹ := by
       rw [Units.val_inv_eq_inv_val]; rfl
     have hu6 : ((ζ ^ 2)⁻¹ : F) ^ 6 = 1 := by
@@ -460,17 +463,19 @@ theorem cmVarChange_smul_eq {F : Type*} [Field F] (isJ0 : Bool) {A B : ℤ}
     · rw [variableChange_a₂, hu_inv]; simp [cmVarChange, shortWeierstrassCurve]
     · rw [variableChange_a₃, hu_inv]; simp [cmVarChange, shortWeierstrassCurve]
     · rw [variableChange_a₄, hu_inv]
-      simp [cmVarChange, shortWeierstrassCurve, WeierstrassCurve.b₂, WeierstrassCurve.b₄, hA0]
+      dsimp [cmVarChange, shortWeierstrassCurve, WeierstrassCurve.b₂, WeierstrassCurve.b₄]
+      rw [hA0]; simp
     · rw [variableChange_a₆, hu_inv]
-      simp [cmVarChange, shortWeierstrassCurve, WeierstrassCurve.b₂, WeierstrassCurve.b₄,
-        WeierstrassCurve.b₆, hu6]
+      dsimp [cmVarChange, shortWeierstrassCurve, WeierstrassCurve.b₂, WeierstrassCurve.b₄,
+        WeierstrassCurve.b₆]
+      rw [hu6]; ring
 
-private def pointEquivOfEqCurve {F : Type*} [Field F] [DecidableEq F]
+def pointEquivOfEqCurve {F : Type*} [Field F] [DecidableEq F]
     {W₁ W₂ : WeierstrassCurve F} (h : W₁ = W₂) :
     W₁.toAffine.Point ≃+ W₂.toAffine.Point :=
   h ▸ AddEquiv.refl _
 
-private theorem pointEquivOfEqCurve_some {F : Type*} [Field F] [DecidableEq F]
+theorem pointEquivOfEqCurve_some {F : Type*} [Field F] [DecidableEq F]
     {W₁ W₂ : WeierstrassCurve F} (h : W₁ = W₂) (x y : F)
     (hns₁ : W₁.toAffine.Nonsingular x y) (hns₂ : W₂.toAffine.Nonsingular x y) :
     pointEquivOfEqCurve h (Point.some x y hns₁) = Point.some x y hns₂ := by
@@ -519,7 +524,7 @@ theorem cmEndoEquiv_some_x_y {F : Type*} [Field F] [DecidableEq F] (isJ0 : Bool)
       linear_combination (-ζ * y) * hζ
     · dsimp [cmTrace] at hζ
       dsimp [variableChangeY, C, cmVarChange, cmVarUnit]
-      linear_combination (ζ ^ 4 + ζ ^ 2 - 2 * ζ) * y * hζ
+      linear_combination (ζ ^ 4 - ζ ^ 3 + ζ - 1) * y * hζ
   refine ⟨hx_eq ▸ hy_eq ▸ hns_img, ?_⟩
   rw [happly]
   congr 1
@@ -534,15 +539,17 @@ theorem cmEndoEquiv_quad {F : Type*} [Field F] [CharZero F] [DecidableEq F]
     (P : (shortWeierstrassCurve (A : F) (B : F)).toAffine.Point) :
     let φ := cmEndoEquiv isJ0 hAB hζ
     φ (φ P) - cmTrace isJ0 • φ P + P = 0 := by
-  intro φ
+  dsimp only
   cases P with
-  | zero => simp [map_zero]
+  | zero =>
+    change (cmEndoEquiv isJ0 hAB hζ) ((cmEndoEquiv isJ0 hAB hζ) 0) -
+      cmTrace isJ0 • (cmEndoEquiv isJ0 hAB hζ) 0 + 0 = 0
+    rw [map_zero, map_zero, smul_zero, sub_zero, add_zero]
   | some x y hns =>
     obtain ⟨hns₁, hφ₁⟩ := cmEndoEquiv_some_x_y isJ0 hAB hζ x y hns
     obtain ⟨hns₂, hφ₂⟩ := cmEndoEquiv_some_x_y isJ0 hAB hζ
       (if isJ0 then ζ * x else -x) (if isJ0 then y else ζ * y) hns₁
-    rw [hφ₁] at hφ₂ ⊢
-    rw [hφ₂]
+    rw [hφ₁, hφ₂]
     cases isJ0
     · -- `isJ0 = false` (`j = 1728`, `cmTrace = 0`, `ζ² + 1 = 0`): `(-(-x), ζ (ζ y)) = (x, -y) = -P`
       dsimp [cmTrace] at hζ ⊢
@@ -583,22 +590,23 @@ theorem cmEndoEquiv_quad {F : Type*} [Field F] [CharZero F] [DecidableEq F]
         have hp2 : Point.some (ζ * (ζ * 0)) y hns₂ = Point.some 0 y hns := by
           congr 1; ring
         rw [hp1, hp2]
-        have hYne : y ≠ (shortWeierstrassCurve ((0 : ℤ) : F) (B : F)).toAffine.negY 0 y := by
+        have hYne : y ≠ (shortWeierstrassCurve (A : F) (B : F)).toAffine.negY 0 y := by
           dsimp [WeierstrassCurve.Affine.negY, shortWeierstrassCurve]
           intro h; apply hy_ne0
           have h2 : (2 : F) * y = 0 := by linear_combination h
           exact (mul_eq_zero.mp h2).resolve_left two_ne_zero
         have h2P : Point.some 0 y hns + Point.some 0 y hns = -(Point.some 0 y hns) := by
           rw [Point.add_self_of_Y_ne hYne, Point.neg_some hns]
-          have hsl : (shortWeierstrassCurve ((0 : ℤ) : F) (B : F)).toAffine.slope 0 0 y y = 0 := by
+          have hsl : (shortWeierstrassCurve (A : F) (B : F)).toAffine.slope 0 0 y y = 0 := by
             rw [WeierstrassCurve.Affine.slope_of_Y_ne rfl hYne]
             dsimp [shortWeierstrassCurve]
-            simp
+            rw [hA0]; simp
           congr 1
-          · simp [WeierstrassCurve.Affine.addX, hsl, shortWeierstrassCurve]
-          · simp [WeierstrassCurve.Affine.addY, WeierstrassCurve.Affine.negAddY,
-              WeierstrassCurve.Affine.addX, WeierstrassCurve.Affine.negY, hsl,
-              shortWeierstrassCurve]
+          · rw [WeierstrassCurve.Affine.addX, hsl]
+            dsimp [shortWeierstrassCurve]; ring
+          · rw [WeierstrassCurve.Affine.addY, WeierstrassCurve.Affine.negAddY,
+              WeierstrassCurve.Affine.addX, WeierstrassCurve.Affine.negY, hsl]
+            dsimp [shortWeierstrassCurve]; ring
         rw [h2P, neg_add_cancel]
       · have hζ_ne0 : ζ ≠ 0 := cmGen_ne_zero true (by simpa [cmTrace] using hζ)
         have hζ_ne1 : ζ ≠ 1 := by
@@ -616,12 +624,12 @@ theorem cmEndoEquiv_quad {F : Type*} [Field F] [CharZero F] [DecidableEq F]
               (ζ * (ζ * x)) (ζ * x) y y = 0 := by
             rw [WeierstrassCurve.Affine.slope_of_X_ne hXne, sub_self, zero_div]
           congr 1
-          · dsimp [WeierstrassCurve.Affine.addX, shortWeierstrassCurve]
-            rw [hsl]
+          · rw [WeierstrassCurve.Affine.addX, hsl]
+            dsimp [shortWeierstrassCurve]
             linear_combination -x * hζ
-          · dsimp [WeierstrassCurve.Affine.addY, WeierstrassCurve.Affine.negAddY,
-              WeierstrassCurve.Affine.addX, WeierstrassCurve.Affine.negY, shortWeierstrassCurve]
-            rw [hsl]
+          · rw [WeierstrassCurve.Affine.addY, WeierstrassCurve.Affine.negAddY,
+              WeierstrassCurve.Affine.addX, WeierstrassCurve.Affine.negY, hsl]
+            dsimp [shortWeierstrassCurve]
             ring
         rw [h12, neg_add_cancel]
 
