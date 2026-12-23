@@ -46,8 +46,8 @@ only on `E`, because the edges off `E` are given by the boundary condition.
   occurrence `A □ B` (`disjointOccurrence`), the **van den Berg–Kesten inequality**
   (`bk_inequality`), and the approximation of increasing events by increasing local events.
 - [`DecisionTree.lean`](DecisionTree.lean): decision trees which read the coordinates of a finite
-  set one by one, and the **O'Donnell–Saks–Schramm–Servedio inequality** for weights which satisfy
-  the FKG lattice condition (`variance_le_sum_queries`).
+  set one by one, and the **O'Donnell–Saks–Schramm–Servedio inequality** for positive weights which
+  satisfy the FKG lattice condition (`variance_le_sum_queries`).
 - [`SharpThreshold.lean`](SharpThreshold.lean): sequences of functions with
   `n θ_n (1 - θ_n) ≤ 2 (θ_0 + … + θ_{n-1}) θ_n'` have a sharp threshold
   (`IsThresholdFamily.exp_decay_or_le_lim`).
@@ -278,8 +278,12 @@ Let `G` be a connected, locally finite, vertex-transitive graph with countably m
 2. If `p > p_c`, then `θ¹(p, q) ≥ 1 - exp (-(p - p_c) / 2)` (`one_sub_exp_le_randomClusterTheta`).
    If `G` is amenable, this also holds for the free measure
    (`one_sub_exp_le_randomClusterTheta_free`).
-3. The same dichotomy holds if all vertices off the finite volume are identified
-   (`exists_escape_le_exp`, `one_sub_exp_le_iInf_escape`).
+3. For a general wiring of the outside, for example if all vertices off the finite volume are
+   identified, let `θ_H(p)` be the limit of the probability that `o` is joined to the outside. If
+   `θ_H(p₂) = 0` and `p₁ < p₂`, the decay at `p₁` is exponential (`exists_escape_le_exp`). If
+   `θ_H(p₁) > 0` and `p₁ < p₂`, then `θ_H(p₂) ≥ 1 - exp (-(p₂ - p₁) / 2)`
+   (`one_sub_exp_le_iInf_escape`). The critical value belongs to the wiring and can differ from
+   `p_c`, for example on trees.
 
 `integerLattice_randomCluster_sharpness` states items 1 and 2 for `ℤ^d`, with the distance measured
 by the largest coordinate. This is the theorem of Duminil-Copin, Raoufi and Tassion, for graphs
@@ -288,6 +292,8 @@ without weights on the edges. The proof follows theirs. The differences are:
 - The O'Donnell–Saks–Schramm–Servedio inequality is proved by induction on the decision tree, with a
   monotone coupling of the two values of one edge, and not by an encoding with independent uniform
   variables.
+- This inequality is proved for positive weights. In the paper it is stated for all monotonic
+  measures, also those which give probability `0` to some sets.
 - The lower bound in item 2 is explicit and holds for all `p > p_c`. In the paper it is
   `c (p - p_c)` for `p` close to `p_c`, with a constant which is not specified.
 

@@ -21,7 +21,8 @@ values in `[0, 1]`, then every increasing function `g ≥ 0` satisfies
 
 (`abs_cov_le_sum_queries`), where `1_e(s) = 1` if `e ∈ s` and `0` otherwise. For `g = h` this is the
 inequality of O'Donnell, Saks, Schramm and Servedio for the variance of `g`
-(`variance_le_sum_queries`), in the generality of Duminil-Copin, Raoufi and Tassion.
+(`variance_le_sum_queries`). Duminil-Copin, Raoufi and Tassion prove it for all monotonic measures.
+These can give probability `0` to some sets, which is excluded here because `w` is positive.
 
 Proof. Run the tree on a random set `X`. Construct a second random set `Y` at the same time: when
 the tree reads a coordinate, the values for `X` and `Y` are coupled monotonically, given the values
@@ -713,10 +714,11 @@ section Main
 
 variable {E : Finset ι} {w g h : Finset ι → ℝ} {T : DecisionTree ι}
 
-/-- **The OSSS inequality for two functions.** Let the weight `w` satisfy the FKG lattice condition,
-let the tree `T` determine a function `h` with values in `[0, 1]`, and let `g ≥ 0` be increasing.
-Then the covariance of `h` and `g` is at most the sum over the coordinates `e` of the probability
-that `T` reads `e` times the covariance of `g` and the indicator function of `e`. -/
+/-- **The OSSS inequality for two functions.** Let the weight `w` be positive and satisfy the FKG
+lattice condition, let the tree `T` determine a function `h` with values in `[0, 1]`, and let
+`g ≥ 0` be increasing. Then the covariance of `h` and `g` is at most the sum over the coordinates
+`e` of the probability that `T` reads `e` times the covariance of `g` and the indicator function of
+`e`. -/
 theorem abs_cov_le_sum_queries (hw : ∀ s, 0 < w s)
     (hfkg : ∀ s ⊆ E, ∀ t ⊆ E, w s * w t ≤ w (s ∩ t) * w (s ∪ t)) (hT : T.IsReduced E ∅)
     (hTh : T.Determines E h) (hh : ∀ s, h s ∈ Set.Icc (0 : ℝ) 1) (hg₀ : ∀ s, 0 ≤ g s)
@@ -758,10 +760,11 @@ theorem abs_cov_le_sum_queries (hw : ∀ s, 0 < w s)
   exact Finset.sum_congr rfl fun e _ ↦ by ring
 
 /-- **The OSSS inequality** (O'Donnell–Saks–Schramm–Servedio for product measures;
-Duminil-Copin–Raoufi–Tassion, Theorem 1.1, for monotonic measures). Let the weight `w` satisfy the
-FKG lattice condition, and let the tree `T` determine an increasing function `g` with values in
-`[0, 1]`. Then the variance of `g` is at most the sum over the coordinates `e` of the probability
-that `T` reads `e` times the covariance of `g` and the indicator function of `e`. -/
+Duminil-Copin–Raoufi–Tassion, Theorem 1.1, for all monotonic measures, also those which give
+probability `0` to some sets). Let the weight `w` be positive and satisfy the FKG lattice condition,
+and let the tree `T` determine an increasing function `g` with values in `[0, 1]`. Then the variance
+of `g` is at most the sum over the coordinates `e` of the probability that `T` reads `e` times the
+covariance of `g` and the indicator function of `e`. -/
 theorem variance_le_sum_queries (hw : ∀ s, 0 < w s)
     (hfkg : ∀ s ⊆ E, ∀ t ⊆ E, w s * w t ≤ w (s ∩ t) * w (s ∪ t)) (hT : T.IsReduced E ∅)
     (hTg : T.Determines E g) (hg₁ : ∀ s, g s ∈ Set.Icc (0 : ℝ) 1) (hg : Monotone g) :
