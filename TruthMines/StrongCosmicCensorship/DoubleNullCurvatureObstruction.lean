@@ -6,16 +6,22 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 
 /-!
-# Intrinsic Double-Null Curvature Obstruction to `C⁰ ∩ W^{1,p}_{loc}` Extensions (`2 ≤ p < ∞`)
+# Polarized Double-Null Curvature Obstruction to `C⁰ ∩ W^{1,p}_{loc}` Extensions (`2 < p < ∞`)
 
-Main Theorem I (`not_isFutureC0W1pLocExtendible4_of_tidalBlowUp`):
-On an arbitrary smooth four-dimensional time-oriented Lorentzian manifold `(M, g, T)` with compact
-smooth causal diamonds (`HasCompactCausalDiamonds4 g T`), an intrinsic double-null semi-orthonormal
-coframe structure whose principal incoming Weyl tidal curvature `R₁₃₁₃` has `L^p`-divergent
-truncated null integrals (`2 ≤ p < ∞`) and `L^{p/(p-1)}`-controlled first-order spin coefficients
-admits no future `C⁰ ∩ W^{1,p}_{loc}` Lorentzian extension into any connected Hausdorff smooth
-four-manifold `(M_ext, g_ext)`. No symmetry, no Killing field, no special holonomy, and no field
-equation are assumed on `(M_ext, g_ext)`, and no parallel bivector is required on `(M, g)`.
+Polarized Double-Null Tidal Curvature Obstruction (`not_isFutureC0W1pLocExtendible4_of_tidalBlowUp`):
+Let `(M, g, T)` be a smooth four-dimensional time-oriented Lorentzian manifold satisfying
+`HasCompactCausalDiamonds4 g T` and equipped with an `IntrinsicDoubleNullTidalStructure4 g T (p / (p - 1))`
+(`2 < p < ∞`, dual exponent `p / (p - 1) ∈ (1, 2)`): global double-null optical functions
+`V_opt ∈ (-V_max, 0)` and `U_aff > 0` with future completeness along bounded-speed curves away from
+`{V_opt = 0}` (`hfuture_complete`), `L^1(-V_max, 0)` ray-ODE envelopes (`hray_ode_U`, `hray_ode_V`),
+`U_aff`-band-uniform `L^{p/(p-1)}(-V_max, 0)` covariant coframe connection bounds (`hconn_band`,
+`hH_conn_lq`), and a polarized 8-term semi-orthonormal lowered Riemann decomposition (`hR_decomp`,
+with traceless incoming tidal block `R₁₂₁₂ = -R₁₃₁₃`, vanishing mixed polarization `R₁₂₁₃ = 0`, and
+`L^1(-V_max, 0)` non-principal curvature remainder `H_rem`). If the truncated incoming tidal
+curvature integral `σ ↦ ∫_{v ∈ (-δ, -σ)} R_low(v) dv` fails to lie in `L^p(0, δ)` for every
+`δ ∈ (0, V_max)`, then `(M, g, T)` admits no future `C⁰ ∩ W^{1,p}_{loc}` Lorentzian extension into
+any connected Hausdorff smooth four-manifold `(M_ext, g_ext)` (with no symmetry and no field
+equation assumed on `(M_ext, g_ext)`, and no parallel vector or bivector required on `(M, g)`).
 -/
 
 @[expose] public noncomputable section
@@ -1465,7 +1471,7 @@ four-dimensional time-oriented Lorentzian manifold `(M, g, T)`. No coordinate sy
 Killing symmetry, and no parallel bivector are assumed. -/
 structure IntrinsicDoubleNullTidalStructure4
     {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
-    (g : LorentzianMetric I₄ M) (T : TimeOrientation4 g) where
+    (g : LorentzianMetric I₄ M) (T : TimeOrientation4 g) (q_conn : ℝ) where
   V_max : ℝ
   hV_max_pos : 0 < V_max
   V_opt : M → ℝ
@@ -1537,7 +1543,7 @@ structure IntrinsicDoubleNullTidalStructure4
   H_conn : ℝ → ℝ
   hH_conn_meas : Measurable H_conn
   hH_conn_nn : ∀ v : ℝ, 0 ≤ H_conn v
-  hH_conn_l2 : MemLp H_conn (ENNReal.ofReal 2) (volume.restrict (Set.Ioo (-V_max) 0))
+  hH_conn_lq : MemLp H_conn (ENNReal.ofReal q_conn) (volume.restrict (Set.Ioo (-V_max) 0))
   hconn_band :
     ∀ (U₁ U₂ : ℝ), 0 < U₁ → U₁ ≤ U₂ →
       ∃ C_band : ℝ, 0 ≤ C_band ∧
@@ -2299,8 +2305,8 @@ measure along whose vertical rays `s ↦ y(s, y') = (f(y') - s, y')` (`s ∈ (0,
 hold uniformly for all `y' ∈ E_good` and `s ∈ (0, τ₀]`, `τ ∈ (0, τ₀)`. -/
 theorem exists_positive_measure_vertical_tube4
     {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
-    {g : LorentzianMetric I₄ M} {T : TimeOrientation4 g}
-    (S_tid : IntrinsicDoubleNullTidalStructure4 g T)
+    {g : LorentzianMetric I₄ M} {T : TimeOrientation4 g} {q_conn : ℝ}
+    (S_tid : IntrinsicDoubleNullTidalStructure4 g T q_conn)
     {M_ext : Type*} [TopologicalSpace M_ext] [T2Space M_ext]
     [ChartedSpace Vec4 M_ext] [IsManifold I₄ ∞ M_ext] [ConnectedSpace M_ext]
     {g_ext : ContinuousLorentzianMetric4 M_ext} {ι : M → M_ext} {p : ℝ}
@@ -3403,11 +3409,11 @@ set_option maxHeartbeats 1200000 in
 `pderiv4 e (auxWindowedBoostTestArray4 ...)` (`2 ≤ p < ∞`, `p.HolderConjugate q_conj`). -/
 lemma memLp_pderiv4_auxWindowedBoostTestArray4
     {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
-    {g : LorentzianMetric I₄ M} {T : TimeOrientation4 g}
-    (S_tid : IntrinsicDoubleNullTidalStructure4 g T)
+    {g : LorentzianMetric I₄ M} {T : TimeOrientation4 g} {p q_conj : ℝ}
+    (S_tid : IntrinsicDoubleNullTidalStructure4 g T q_conj)
     {M_ext : Type*} [TopologicalSpace M_ext] [T2Space M_ext]
     [ChartedSpace Vec4 M_ext] [IsManifold I₄ ∞ M_ext] [ConnectedSpace M_ext]
-    {g_ext : ContinuousLorentzianMetric4 M_ext} {ι : M → M_ext} {p q_conj : ℝ}
+    {g_ext : ContinuousLorentzianMetric4 M_ext} {ι : M → M_ext}
     (hp2 : 2 ≤ p) (hpq : p.HolderConjugate q_conj)
     (h_w1p : IsProperC0W1pLocExtension4 g p g_ext ι)
     {p_ext : M_ext} (fc : FirstExitGraphChart4 g T g_ext ι p_ext)
@@ -3569,18 +3575,16 @@ lemma memLp_pderiv4_auxWindowedBoostTestArray4
       filter_upwards [ae_restrict_mem hU_open.measurableSet] with z hz
       simpa only [Real.norm_eq_abs] using abs_christoffel4_le_sum_pderiv4 (hinv2 z hz) lam u v
     exact (hlp.mono_exponent (ENNReal.ofReal_le_ofReal hq_le_p)).norm
-  -- Optical pullback of H_conn ∈ L^2(-V_max, 0) ⊆ L^{q_conj}(-V_max, 0)
+  -- Optical pullback of H_conn ∈ L^{q_conj}(-V_max, 0)
   have hHconn_lq : MemLp (fun y : Vec4 => if b_min / 2 ≤ ξ_ch y 0 then S_tid.H_conn (V_ch y) else 0)
       (ENNReal.ofReal q_conj) (volume.restrict U_col) := by
-    let : IsFiniteMeasure (volume.restrict (Set.Ioo (-S_tid.V_max) 0)) := ⟨by simp⟩
     have hV_c1 : ContDiffOn ℝ 1 V_ch U_col := ((hV_sc.mono hU_cp).of_le (by simp))
     have hξ0_cont : ContinuousOn (fun y => ξ_ch y 0) U_col := (hdV_sm_cp 0).continuousOn.mono hU_cp
-    have hl2 := memLp_indicator_optical_pullback4 fc.hf_lip fc.hr_pos fc.hτ₀_pos
-      (half_pos hb_min) (by norm_num : (1 : ℝ) ≤ 2) hV_c1
+    exact memLp_indicator_optical_pullback4 fc.hf_lip fc.hr_pos fc.hτ₀_pos
+      (half_pos hb_min) hq_gt1.le hV_c1
       (fun y _ => S_tid.hV_range (cp.symm y)) hξ0_cont hξ0_pos
       (fun y hy => (hdV_pderiv y (hU_cp hy) 0).symm)
-      S_tid.hH_conn_meas S_tid.hH_conn_nn S_tid.hH_conn_l2
-    exact hl2.mono_exponent (ENNReal.ofReal_le_ofReal hq_le2)
+      S_tid.hH_conn_meas S_tid.hH_conn_nn S_tid.hH_conn_lq
   -- Pointwise derivative bound from abs_pderiv4_auxWindowedBoostTestArray4_le + hconn_band
   obtain ⟨C_aux, hC_aux_nn, hC_aux⟩ := abs_pderiv4_auxWindowedBoostTestArray4_le hU_open
     hb_min hbb hζ_min hζζ hU_lo hUU hξ0_pos (hU_sc.mono hU_cp)
@@ -3847,20 +3851,21 @@ lemma memLp_pderiv4_auxWindowedBoostTestArray4
   · exact haux_y.trans hDom_nn
 
 set_option maxHeartbeats 1600000 in
-/-- **Main Theorem I (`not_isFutureC0W1pLocExtendible4_of_tidalBlowUp`):**
+/-- **Polarized Double-Null Tidal Curvature Obstruction (`not_isFutureC0W1pLocExtendible4_of_tidalBlowUp`):**
 Let `(M, g, T)` be a smooth four-dimensional time-oriented Lorentzian manifold with compact smooth
-causal diamonds (`HasCompactCausalDiamonds4 g T`) equipped with an intrinsic double-null
-semi-orthonormal coframe structure `S_tid : IntrinsicDoubleNullTidalStructure4 g T`. If `2 ≤ p < ∞`
-and for every small optical depth `δ ∈ (0, S_tid.V_max)` the truncated incoming tidal curvature
-integral `σ ↦ ∫_{v ∈ (-δ, -σ)} S_tid.R_low(v) dv` fails to lie in `L^p(0, δ)`, then `(M, g, T)` is
-**future `C⁰ ∩ W^{1,p}_{loc}`-inextendible** into any connected Hausdorff smooth four-manifold
-`(M_ext, g_ext)`. -/
+causal diamonds (`HasCompactCausalDiamonds4 g T`) equipped with a polarized double-null
+semi-orthonormal coframe structure `S_tid : IntrinsicDoubleNullTidalStructure4 g T (p / (p - 1))`
+with dual-exponent `L^{p/(p-1)}(-V_max, 0)` connection control (`2 < p < ∞`, so
+`p / (p - 1) ∈ (1, 2)`). If for every small optical depth `δ ∈ (0, S_tid.V_max)` the truncated
+incoming tidal curvature integral `σ ↦ ∫_{v ∈ (-δ, -σ)} S_tid.R_low(v) dv` fails to lie in
+`L^p(0, δ)`, then `(M, g, T)` is **future `C⁰ ∩ W^{1,p}_{loc}`-inextendible** into any connected
+Hausdorff smooth four-manifold `(M_ext, g_ext)`. -/
 theorem not_isFutureC0W1pLocExtendible4_of_tidalBlowUp
     {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
     {g : LorentzianMetric I₄ M} {T : TimeOrientation4 g}
-    (h_diam : HasCompactCausalDiamonds4 g T)
-    (S_tid : IntrinsicDoubleNullTidalStructure4 g T)
-    {p : ℝ} (hp2 : 2 ≤ p)
+    (h_diam : HasCompactCausalDiamonds4 g T) {p : ℝ}
+    (S_tid : IntrinsicDoubleNullTidalStructure4 g T (p / (p - 1)))
+    (hp_gt2 : 2 < p)
     (h_blowup : ∀ δ ∈ Set.Ioo (0 : ℝ) S_tid.V_max,
       ¬ MemLp (fun σ : ℝ => ∫ v in Set.Ioo (-δ) (-σ), S_tid.R_low v)
           (ENNReal.ofReal p) (volume.restrict (Set.Ioo 0 δ))) :
@@ -3868,6 +3873,7 @@ theorem not_isFutureC0W1pLocExtendible4_of_tidalBlowUp
   rintro ⟨M_ext, ts, hT2, cs, hMan, hConn, g_ext, ι, h_w1p, ⟨p_ext, hp_ext⟩⟩
   let : TopologicalSpace M_ext := ts
   let : ChartedSpace Vec4 M_ext := cs
+  have hp2 : 2 ≤ p := hp_gt2.le
   have hp1 : 1 < p := by linarith
   let q_conj : ℝ := p / (p - 1)
   have hpq : p.HolderConjugate q_conj := Real.holderConjugate_iff.mpr ⟨hp1, by

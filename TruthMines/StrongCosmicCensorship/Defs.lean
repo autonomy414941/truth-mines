@@ -12,8 +12,8 @@ public import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 /-!
 # Low-Regularity `C⁰ ∩ W^{1,p}_{loc}` Lorentzian Extensions and Non-PP-Wave Curvature Obstructions
 
-Core geometric definitions for four-dimensional low-regularity Sobolev inextendibility (`2 ≤ p < ∞`)
-from intrinsic curvature blow-up beyond special holonomy:
+Core geometric definitions for four-dimensional low-regularity Sobolev inextendibility (`2 < p < ∞`)
+and non-special-holonomy pure-vacuum colliding-plane-wave Sobolev extension spectra:
 
 * Intrinsic continuous index-one Lorentzian metrics (`ContinuousLorentzianMetric4`) on arbitrary
   smooth four-manifolds `M_ext`, chart component matrices (`cMetricInChart4`), and distributional
@@ -28,8 +28,9 @@ from intrinsic curvature blow-up beyond special holonomy:
   `4 × 4` bivectors (`bivectorFrobSq4`), and
   shifted Lipschitz-graph curvature integrals (`shiftedCurvatureIntegral4`, explicitly defined as a
   chart-coordinate Euclidean component sum).
-* Symmetric four-dimensional Szekeres colliding-plane-wave pure-vacuum coordinate metrics
-  (`collidingWaveMetric4`) possessing full generic Lorentz holonomy.
+* Four-dimensional Szekeres colliding-plane-wave coordinate metrics (`collidingWaveMetric4`),
+  instantiated in `CollidingWaveVacuum.lean` for Euler–Poisson–Darboux kernel superpositions with
+  trivial lowered Riemann bivector kernel (`collidingVacuum_riemannBivector_ker_trivial`).
 -/
 
 @[expose] public noncomputable section
@@ -203,13 +204,14 @@ def shiftedCurvatureIntegral4
         T_test (joinTimeSpatial4 (f y' - s) y') a b c d *
           loweredRiemann4 g_chart (joinTimeSpatial4 (f y' - s) y') a b c d)
 
-/-- Symmetric four-dimensional colliding-wave coordinate metric
+/-- Four-dimensional Szekeres colliding-plane-wave coordinate metric
 `g_{η,ψ} = -2 e^{2 η(u, v)} du dv + (3 + u + v)(e^{2 ψ(u, v)} dx² + e^{-2 ψ(u, v)} dy²)`
-in coordinates `(u, v, x, y) = (x₀, x₁, x₂, x₃)`. Whenever `ψ` solves the symmetric
-Euler–Poisson–Darboux wave equation `2(3 + u + v) ψ_{uv} + ψ_u + ψ_v = 0` and `η` satisfies
+in coordinates `(u, v, x, y) = (x₀, x₁, x₂, x₃)`. Whenever `ψ` solves the Euler–Poisson–Darboux
+wave equation `2(3 + u + v) ψ_{uv} + ψ_u + ψ_v = 0` and `η` satisfies
 `η_u = -1/(4(3 + u + v)) + (3 + u + v) ψ_u²`, `η_v = -1/(4(3 + u + v)) + (3 + u + v) ψ_v²`,
-`collidingWaveMetric4 η ψ` is an exact four-dimensional pure Einstein vacuum metric with full
-generic `SO⁺(1, 3)` Lorentz holonomy (`det M₆ ≠ 0`, zero parallel bivectors). -/
+`collidingWaveMetric4 η ψ` satisfies the Einstein vacuum equations; for the Euler–Poisson–Darboux
+kernel family `collidingVacuumMetric4` in `CollidingWaveVacuum.lean`, its lowered Riemann bivector
+operator has trivial kernel (`collidingVacuum_riemannBivector_ker_trivial`). -/
 def collidingWaveMetric4 (η ψ : ℝ → ℝ → ℝ) : Sym2Field4 := fun x =>
   let u := x 0
   let v := x 1

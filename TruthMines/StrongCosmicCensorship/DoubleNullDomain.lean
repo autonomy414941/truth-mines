@@ -2037,7 +2037,7 @@ lemma covDeriv_e₂_eq (E : ExpDiagDoubleNullData4)
 
 /-- Pure scalar gauge and PDE bound specification on `futureHorizonDomain4` packaging an
 `ExpDiagDoubleNullData4` metric into an `IntrinsicDoubleNullTidalStructure4`. -/
-structure TidalGaugeSpec4 (E : ExpDiagDoubleNullData4) where
+structure TidalGaugeSpec4 (E : ExpDiagDoubleNullData4) (q_conn : ℝ) where
   V_max : ℝ
   hV_max_pos : 0 < V_max
   v_opt : ℝ → ℝ
@@ -2073,7 +2073,7 @@ structure TidalGaugeSpec4 (E : ExpDiagDoubleNullData4) where
   H_conn : ℝ → ℝ
   hH_conn_meas : Measurable H_conn
   hH_conn_nn : ∀ v : ℝ, 0 ≤ H_conn v
-  hH_conn_l2 : MemLp H_conn (ENNReal.ofReal 2) (volume.restrict (Set.Ioo (-V_max) 0))
+  hH_conn_lq : MemLp H_conn (ENNReal.ofReal q_conn) (volume.restrict (Set.Ioo (-V_max) 0))
   hconn_band_scalar : ∀ (U₁ U₂ : ℝ), 0 < U₁ → U₁ ≤ U₂ →
     ∃ C_band : ℝ, 0 ≤ C_band ∧
       ∀ z ∈ (futureHorizonDomain4 : Set Vec4), u_aff (z 0) ∈ Set.Icc U₁ U₂ →
@@ -2095,7 +2095,7 @@ structure TidalGaugeSpec4 (E : ExpDiagDoubleNullData4) where
         |E.orthRiemann2323 z| + |E.orthRiemann0212 z| + |E.orthRiemann0313 z| ≤
           C_rem_band * H_rem (v_opt (z 1))
 
-lemma future_timelike_frame_cone (E : ExpDiagDoubleNullData4) (S : TidalGaugeSpec4 E)
+lemma future_timelike_frame_cone (E : ExpDiagDoubleNullData4) {q_conn : ℝ} (S : TidalGaugeSpec4 E q_conn)
     (p : futureHorizonDomain4) (v : TangentSpace I₄ p)
     (htime : E.toDiag.metric.form p v v < 0)
     (hfut : E.toDiag.metric.form p (E.toDiag.timeOrient.vec p) v < 0) :
@@ -2154,7 +2154,7 @@ lemma future_timelike_frame_cone (E : ExpDiagDoubleNullData4) (S : TidalGaugeSpe
   simp only [e₁, e₂, smul_apply, smul_eq_mul, openCoord1Form4_apply]
   linarith
 
-lemma future_complete_of_spec (E : ExpDiagDoubleNullData4) (S : TidalGaugeSpec4 E) :
+lemma future_complete_of_spec (E : ExpDiagDoubleNullData4) {q_conn : ℝ} (S : TidalGaugeSpec4 E q_conn) :
     let U_aff : futureHorizonDomain4 → ℝ := fun q => S.u_aff ((q : Vec4) 0)
     let V_opt : futureHorizonDomain4 → ℝ := fun q => S.v_opt ((q : Vec4) 1)
     let e₁ : (q : futureHorizonDomain4) → TangentSpace I₄ q →L[ℝ] ℝ :=
@@ -2583,8 +2583,8 @@ private lemma conn_frame_step_bound
 
 /-- Package an `ExpDiagDoubleNullData4` together with a scalar `TidalGaugeSpec4` into a full
 manifold-intrinsic `IntrinsicDoubleNullTidalStructure4 E.toDiag.metric E.toDiag.timeOrient`. -/
-def mkTidalStructure (E : ExpDiagDoubleNullData4) (S : TidalGaugeSpec4 E) :
-    IntrinsicDoubleNullTidalStructure4 E.toDiag.metric E.toDiag.timeOrient where
+def mkTidalStructure (E : ExpDiagDoubleNullData4) {q_conn : ℝ} (S : TidalGaugeSpec4 E q_conn) :
+    IntrinsicDoubleNullTidalStructure4 E.toDiag.metric E.toDiag.timeOrient q_conn where
   V_max := S.V_max
   hV_max_pos := S.hV_max_pos
   V_opt p := S.v_opt ((p : Vec4) 1)
@@ -2703,7 +2703,7 @@ def mkTidalStructure (E : ExpDiagDoubleNullData4) (S : TidalGaugeSpec4 E) :
   H_conn := S.H_conn
   hH_conn_meas := S.hH_conn_meas
   hH_conn_nn := S.hH_conn_nn
-  hH_conn_l2 := S.hH_conn_l2
+  hH_conn_lq := S.hH_conn_lq
   hconn_band U₁ U₂ hU₁ hU₁₂ := by
     obtain ⟨C_band, hC_nn, hC_bound⟩ := S.hconn_band_scalar U₁ U₂ hU₁ hU₁₂
     refine ⟨C_band, hC_nn, fun D hg ht X Y p hY hU_mem => ?_⟩
@@ -2762,15 +2762,16 @@ def mkTidalStructure (E : ExpDiagDoubleNullData4) (S : TidalGaugeSpec4 E) :
     exact hw
 
 /-- Direct scalar-criterion future `C⁰ ∩ W^{1,p}_{loc}` inextendibility theorem on
-`(futureHorizonDomain4, E.toDiag.metric, E.toDiag.timeOrient)` across all `2 ≤ p < ∞`. -/
-theorem not_isFutureC0W1pLocExtendible4_of_spec (E : ExpDiagDoubleNullData4)
-    (S : TidalGaugeSpec4 E) {p : ℝ} (hp2 : 2 ≤ p)
+`(futureHorizonDomain4, E.toDiag.metric, E.toDiag.timeOrient)` across all `2 < p < ∞` under
+dual-exponent `L^{p/(p-1)}` connection control. -/
+theorem not_isFutureC0W1pLocExtendible4_of_spec (E : ExpDiagDoubleNullData4) {p : ℝ}
+    (S : TidalGaugeSpec4 E (p / (p - 1))) (hp_gt2 : 2 < p)
     (h_blowup : ∀ δ ∈ Set.Ioo (0 : ℝ) S.V_max,
       ¬ MemLp (fun σ : ℝ => ∫ v in Set.Ioo (-δ) (-σ), S.R_low v)
           (ENNReal.ofReal p) (volume.restrict (Set.Ioo 0 δ))) :
     ¬ IsFutureC0W1pLocExtendible4 E.toDiag.metric E.toDiag.timeOrient p :=
   not_isFutureC0W1pLocExtendible4_of_tidalBlowUp
-    E.toDiag.hasCompactCausalDiamonds (E.mkTidalStructure S) hp2 h_blowup
+    E.toDiag.hasCompactCausalDiamonds (E.mkTidalStructure S) hp_gt2 h_blowup
 
 
 end ExpDiagDoubleNullData4

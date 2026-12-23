@@ -1,6 +1,7 @@
 module
 
-public import TruthMines.StrongCosmicCensorship.WarpedProductSpectrum
+public import TruthMines.StrongCosmicCensorship.ReflectionExtension
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 public import Mathlib.Analysis.Calculus.ParametricIntegral
 public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 public import Mathlib.MeasureTheory.Integral.IntegralEqImproper
@@ -44,6 +45,115 @@ private lemma Ioc_ae_eq_Ioo_local (a b : ℝ) :
     exact Set.mem_singleton_iff.mpr (le_antisymm hx.1.2 (not_lt.mp fun hlt => hx.2 ⟨hx.1.1, hlt⟩))
   · refine measure_mono_null (fun x hx => ?_) measure_empty
     exact False.elim (hx.2 ⟨hx.1.1, hx.1.2.le⟩)
+
+/-- `x ↦ x ^ r` is integrable on `(0, b)` whenever `b > 0` and `r > -1`. -/
+lemma integrableOn_rpow_Ioo {b r : ℝ} (_hb : 0 < b) (hr : -1 < r) :
+    IntegrableOn (fun x : ℝ => x ^ r) (Set.Ioo 0 b) volume := by
+  have hioc : IntegrableOn (fun x : ℝ => x ^ r) (Set.Ioc 0 b) volume :=
+    (intervalIntegral.intervalIntegrable_rpow' (a := 0) (b := b) hr).1
+  simpa only [IntegrableOn, Measure.restrict_congr_set (Ioc_ae_eq_Ioo_local 0 b)] using hioc
+
+/-- Truncated power envelope `x ↦ if 0 < x then x ^ r else 0` lies in `L^p(0, b)` whenever
+`b > 0`, `p > 0`, and `r * p > -1`. -/
+lemma memLp_pos_rpow_Ioo {b r p : ℝ} (hb : 0 < b) (hp : 0 < p) (hrp : -1 < r * p) :
+    MemLp (fun x : ℝ => if 0 < x then x ^ r else 0)
+      (ENNReal.ofReal p) (volume.restrict (Set.Ioo 0 b)) := by
+  let f : ℝ → ℝ := fun x => if 0 < x then x ^ r else 0
+  have hf_meas : Measurable f :=
+    Measurable.ite isOpen_Ioi.measurableSet (measurable_id.pow_const r) measurable_const
+  have hp0 : ENNReal.ofReal p ≠ 0 := by simp [ENNReal.ofReal_eq_zero, not_le.mpr hp]
+  have hp_top : ENNReal.ofReal p ≠ ⊤ := ENNReal.ofReal_ne_top
+  rw [memLp_iff,
+    eLpNorm_lt_top_iff_lintegral_rpow_enorm_lt_top hp0 hp_top hf_meas.aestronglyMeasurable,
+    ENNReal.toReal_ofReal hp.le]
+  have hint : IntegrableOn (fun x : ℝ => x ^ (r * p)) (Set.Ioo 0 b) volume :=
+    integrableOn_rpow_Ioo hb hrp
+  have hfin : ∫⁻ x in Set.Ioo 0 b, ‖x ^ (r * p)‖ₑ ∂volume < ⊤ :=
+    hint.hasFiniteIntegral
+  have heq : ∫⁻ x in Set.Ioo 0 b, ‖f x‖ₑ ^ p ∂volume =
+      ∫⁻ x in Set.Ioo 0 b, ‖x ^ (r * p)‖ₑ ∂volume := by
+    refine setLIntegral_congr_fun isOpen_Ioo.measurableSet fun x hx => ?_
+    dsimp only [f]
+    simp only [hx.1, ↓reduceIte]
+    have h1 : 0 ≤ x ^ r := Real.rpow_nonneg hx.1.le r
+    have h2 : 0 ≤ x ^ (r * p) := Real.rpow_nonneg hx.1.le (r * p)
+    rw [Real.enorm_eq_ofReal h1, Real.enorm_eq_ofReal h2,
+      ENNReal.ofReal_rpow_of_nonneg h1 hp.le, ← Real.rpow_mul hx.1.le]
+  rwa [heq]
+
+/-- `x ↦ x⁻¹` is not integrable on `(0, δ)` for any `δ > 0`. -/
+lemma not_integrableOn_inv_Ioo {δ : ℝ} (hδ : 0 < δ) :
+    ¬ IntegrableOn (fun x : ℝ => x⁻¹) (Set.Ioo 0 δ) volume := by
+  intro hint
+  let M : ℝ := ∫ x in Set.Ioo 0 δ, x⁻¹
+  let L : ℝ := max 0 M + 1
+  have hL_pos : 0 < L := by dsimp [L]; positivity
+  let ε : ℝ := δ * Real.exp (-L)
+  have hε_pos : 0 < ε := mul_pos hδ (Real.exp_pos _)
+  have hε_lt : ε < δ := by
+    have hexp_lt : Real.exp (-L) < 1 := Real.exp_lt_one_iff.mpr (by linarith)
+    calc ε = δ * Real.exp (-L) := rfl
+      _ < δ * 1 := mul_lt_mul_of_pos_left hexp_lt hδ
+      _ = δ := mul_one δ
+  have hsub : Set.Ioo ε δ ⊆ Set.Ioo 0 δ := fun x hx => ⟨lt_trans hε_pos hx.1, hx.2⟩
+  have hmono : ∫ x in Set.Ioo ε δ, x⁻¹ ≤ M := by
+    refine setIntegral_mono_set hint ?_ hsub.eventuallyLE
+    filter_upwards [ae_restrict_mem isOpen_Ioo.measurableSet] with x hx
+    exact inv_nonneg.mpr hx.1.le
+  have hftc : ∫ x in ε..δ, x⁻¹ = Real.log δ - Real.log ε := by
+    refine intervalIntegral.integral_eq_sub_of_hasDerivAt
+      (f := Real.log) (f' := fun x => x⁻¹) (fun x hx => ?_) ?_
+    · rw [Set.uIcc_of_le hε_lt.le] at hx
+      exact Real.hasDerivAt_log (lt_of_lt_of_le hε_pos hx.1).ne'
+    · refine ContinuousOn.intervalIntegrable ?_
+      rw [Set.uIcc_of_le hε_lt.le]
+      exact continuousOn_inv₀.mono fun x hx => (lt_of_lt_of_le hε_pos hx.1).ne'
+  have hint_eq : ∫ x in ε..δ, x⁻¹ = ∫ x in Set.Ioo ε δ, x⁻¹ := by
+    rw [intervalIntegral.integral_of_le hε_lt.le, Measure.restrict_congr_set (Ioc_ae_eq_Ioo_local _ _)]
+  have hlog_val : Real.log δ - Real.log ε = L := by
+    dsimp [ε]
+    rw [Real.log_mul hδ.ne' (Real.exp_pos _).ne', Real.log_exp]
+    ring
+  rw [hint_eq] at hftc
+  have hLM : L ≤ M := by linarith [hmono, hftc, hlog_val]
+  have hML : M < L := by
+    have : M ≤ max 0 M := le_max_right 0 M
+    dsimp [L]; linarith
+  linarith
+
+/-- `x ↦ x ^ r` does not lie in `L^p(0, δ)` whenever `0 < δ ≤ 1`, `1 ≤ p`, and `r * p ≤ -1`. -/
+lemma not_memLp_rpow_Ioo_of_le {δ r p : ℝ}
+    (hδ0 : 0 < δ) (hδ1 : δ ≤ 1) (hp1 : 1 ≤ p) (hrp : r * p ≤ -1) :
+    ¬ MemLp (fun x : ℝ => x ^ r) (ENNReal.ofReal p) (volume.restrict (Set.Ioo 0 δ)) := by
+  intro hLp
+  have hp_pos : 0 < p := lt_of_lt_of_le zero_lt_one hp1
+  have hp0 : ENNReal.ofReal p ≠ 0 := by simp [ENNReal.ofReal_eq_zero, not_le.mpr hp_pos]
+  have hp_top : ENNReal.ofReal p ≠ ⊤ := ENNReal.ofReal_ne_top
+  have hfin := lintegral_rpow_enorm_lt_top_of_eLpNorm_lt_top hp0 hp_top hLp.eLpNorm_lt_top
+  rw [ENNReal.toReal_ofReal hp_pos.le] at hfin
+  have heq : ∫⁻ x in Set.Ioo 0 δ, ‖x ^ (r * p)‖ₑ ∂volume =
+      ∫⁻ x in Set.Ioo 0 δ, ‖x ^ r‖ₑ ^ p ∂volume := by
+    refine setLIntegral_congr_fun isOpen_Ioo.measurableSet fun x hx => ?_
+    have h1 : 0 ≤ x ^ r := Real.rpow_nonneg hx.1.le r
+    have h2 : 0 ≤ x ^ (r * p) := Real.rpow_nonneg hx.1.le (r * p)
+    rw [Real.enorm_eq_ofReal h1, Real.enorm_eq_ofReal h2,
+      Real.rpow_mul hx.1.le, ← ENNReal.ofReal_rpow_of_nonneg h1 hp_pos.le]
+  have hrp_int : IntegrableOn (fun x : ℝ => x ^ (r * p)) (Set.Ioo 0 δ) volume := by
+    refine ⟨?_, ?_⟩
+    · have hc : ContinuousOn (fun x : ℝ => x ^ (r * p)) (Set.Ioo 0 δ) :=
+        fun x hx => (Real.continuousAt_rpow_const x (r * p) (Or.inl hx.1.ne')).continuousWithinAt
+      exact hc.aestronglyMeasurable isOpen_Ioo.measurableSet
+    · change ∫⁻ x in Set.Ioo 0 δ, ‖x ^ (r * p)‖ₑ ∂volume < ⊤
+      rwa [heq]
+  have hinv_int : IntegrableOn (fun x : ℝ => x⁻¹) (Set.Ioo 0 δ) volume := by
+    have hinv_c : ContinuousOn (fun x : ℝ => x⁻¹) (Set.Ioo 0 δ) :=
+      continuousOn_inv₀.mono fun x hx => hx.1.ne'
+    refine hrp_int.mono' (hinv_c.aestronglyMeasurable isOpen_Ioo.measurableSet) ?_
+    filter_upwards [ae_restrict_mem isOpen_Ioo.measurableSet] with x hx
+    have hx_le1 : x ≤ 1 := hx.2.le.trans hδ1
+    rw [Real.norm_eq_abs, abs_of_pos (inv_pos.mpr hx.1), ← Real.rpow_neg_one]
+    exact Real.rpow_le_rpow_of_exponent_ge hx.1 hx_le1 hrp
+  exact not_integrableOn_inv_Ioo hδ0 hinv_int
 
 /-- Antitonicity of `x ↦ x ^ b` on `(0, ∞)` when `b ≤ 0`. -/
 lemma rpow_anti_of_nonpos {x y b : ℝ} (hx : 0 < x) (hxy : x ≤ y) (hb : b ≤ 0) :

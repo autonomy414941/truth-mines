@@ -1934,8 +1934,9 @@ lemma colliding_inv_exp_eta_le {p_star α U₂ : ℝ} (h : ValidEpdParams p_star
 
 /-- Complete `TidalGaugeSpec4` for `collidingVacuumExpData4 p_star α h` across all
 `ValidEpdParams p_star α`. -/
-def collidingTidalGaugeSpec4 (p_star α : ℝ) (h : ValidEpdParams p_star α) :
-    ExpDiagDoubleNullData4.TidalGaugeSpec4 (collidingVacuumExpData4 p_star α h) where
+def collidingTidalGaugeSpec4 (p_star α q_conn : ℝ) (h : ValidEpdParams p_star α)
+    (hq2 : q_conn ≤ 2) :
+    ExpDiagDoubleNullData4.TidalGaugeSpec4 (collidingVacuumExpData4 p_star α h) q_conn where
   V_max := 1
   hV_max_pos := zero_lt_one
   v_opt := v_optColl p_star α
@@ -2004,7 +2005,9 @@ def collidingTidalGaugeSpec4 (p_star α : ℝ) (h : ValidEpdParams p_star α) :
   H_conn := envVColl p_star α
   hH_conn_meas := measurable_envVColl p_star α
   hH_conn_nn := envVColl_nonneg p_star α
-  hH_conn_l2 := memLp_envVColl_two h
+  hH_conn_lq := by
+    let : IsFiniteMeasure (volume.restrict (Set.Ioo (-1 : ℝ) 0)) := ⟨by simp⟩
+    exact (memLp_envVColl_two h).mono_exponent (ENNReal.ofReal_le_ofReal hq2)
   hconn_band_scalar U₁ U₂ _hU₁ _hU₁₂ := by
     obtain ⟨m_raw, _, hm_raw_pos, _, hg0_bd⟩ := exists_g0Coll_bounds h
     have hKM_rpow_pos : 0 < (max 1 (M0Coll p_star α h)) ^ (1 / p_star) :=
@@ -2442,22 +2445,30 @@ def collidingTidalGaugeSpec4 (p_star α : ℝ) (h : ValidEpdParams p_star α) :
             dsimp [C_rem_band]; ring
 
 /-- Supercritical and critical future `C⁰ ∩ W^{1,p}_{loc}` inextendibility for the
-colliding-plane-wave pure-vacuum family across all `2 ≤ p` satisfying
+colliding-plane-wave pure-vacuum family across all `2 < p` satisfying
 `(α = 0 ∧ p_star ≤ p)` or `p_star < p`. -/
 theorem not_isFutureC0W1pLocExtendible4_collidingVacuum
     {p_star α p : ℝ} (h : ValidEpdParams p_star α)
     (hp_cond : (α = 0 ∧ p_star ≤ p) ∨ p_star < p) :
     ¬ IsFutureC0W1pLocExtendible4
         (collidingVacuumMetric4 p_star α h) (collidingVacuumTimeOrient4 p_star α h) p := by
-  have hp2 : 2 ≤ p := by
-    rcases hp_cond with ⟨_, hle⟩ | hlt
-    · exact le_trans h.hp_ge2 hle
-    · exact le_trans h.hp_ge2 hlt.le
+  have hp_gt2 : 2 < p := by
+    rcases hp_cond with ⟨hα0, hle⟩ | hlt
+    · rcases h with ⟨hp_gt, _⟩ | ⟨hp_ge, hα_eq⟩
+      · exact lt_of_lt_of_le hp_gt hle
+      · exfalso
+        have : (0 : ℝ) < 2 / p_star := div_pos zero_lt_two (lt_of_lt_of_le zero_lt_two hp_ge)
+        linarith
+    · exact lt_of_le_of_lt h.hp_ge2 hlt
+  have hq2 : p / (p - 1) ≤ 2 := by
+    rw [div_le_iff₀ (by linarith)]
+    linarith
   refine (collidingVacuumExpData4 p_star α h).not_isFutureC0W1pLocExtendible4_of_spec
-    (collidingTidalGaugeSpec4 p_star α h) hp2 ?_
+    (collidingTidalGaugeSpec4 p_star α (p / (p - 1)) h hq2) hp_gt2 ?_
   intro δ hδ
-  have hV_eq : (collidingTidalGaugeSpec4 p_star α h).V_max = 1 := rfl
-  have hR_eq : (collidingTidalGaugeSpec4 p_star α h).R_low = epdRlowClamped p_star α 1 := rfl
+  have hV_eq : (collidingTidalGaugeSpec4 p_star α (p / (p - 1)) h hq2).V_max = 1 := rfl
+  have hR_eq : (collidingTidalGaugeSpec4 p_star α (p / (p - 1)) h hq2).R_low =
+      epdRlowClamped p_star α 1 := rfl
   rw [hV_eq] at hδ
   rw [hR_eq]
   exact not_memLp_integral_epdRlowClamped h zero_lt_one hp_cond
