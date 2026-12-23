@@ -7,8 +7,9 @@ This directory covers part of Target 1 (*Percolation & correlation inequalities*
 namespace `TruthMines.Core.Probability.StatMech`: Russo's formula, the sharpness of the phase
 transition for Bernoulli bond percolation, the Harris–FKG and van den Berg–Kesten inequalities, the
 uniqueness of the infinite cluster, planar duality on `ℤ²`, the bounds
-`1 / (2 d) ≤ p_c(ℤ^d) ≤ 1 / 2` for `d ≥ 2`, the Harris–Kesten theorem `p_c(ℤ²) = 1 / 2`, and the
-continuity of the percolation probability away from `p_c`.
+`1 / (2 d) ≤ p_c(ℤ^d) ≤ 1 / 2` for `d ≥ 2`, the Harris–Kesten theorem `p_c(ℤ²) = 1 / 2`, the
+continuity of the percolation probability away from `p_c`, and the Russo–Seymour–Welsh theorem on
+`ℤ²` with its consequences at `p = 1 / 2`.
 
 The percolation measure is Mathlib's `setBer(G.edgeSet, p)`, the law of a random set of edges in
 which each edge of `G` is open independently with probability `p`.
@@ -54,13 +55,23 @@ which each edge of `G` is open independently with probability `p`.
 - [`Percolation/Uniqueness.lean`](Percolation/Uniqueness.lean): existence and **uniqueness of the
   infinite cluster** on amenable, vertex-transitive graphs and on `ℤ^d`.
 - [`Percolation/PlanarDuality.lean`](Percolation/PlanarDuality.lean): the dual configuration on
-  `ℤ²`, its law, the duality of rectangle crossings, and the crossing probability `1 / 2` of
-  `[0, n + 1] × [0, n]` at `p = 1 / 2`.
+  `ℤ²`, its law, the duality of the crossings of any rectangle, and the crossing probability `1 / 2`
+  of `[0, n + 1] × [0, n]` at `p = 1 / 2`.
 - [`Percolation/PhaseTransition.lean`](Percolation/PhaseTransition.lean): monotonicity of `p_c`
   under graph embeddings, and the nontrivial phase transition on `ℤ^d` for `d ≥ 2`.
 - [`Percolation/HarrisKesten.lean`](Percolation/HarrisKesten.lean): the **Harris–Kesten theorem**.
 - [`Percolation/Continuity.lean`](Percolation/Continuity.lean): **continuity of the percolation
   probability** away from `p_c`, and on `[0, 1]` for `ℤ²`.
+- [`Percolation/PlanarCrossings.lean`](Percolation/PlanarCrossings.lean): two open crossings of a
+  rectangle in different directions meet, and crossings of overlapping rectangles are joined to a
+  crossing of their union.
+- [`Percolation/Interface.lean`](Percolation/Interface.lean): the cluster of the left side of a
+  rectangle, the set `filled C` which it separates from the right side, and the dual open paths
+  along the boundary of this set.
+- [`Percolation/RussoSeymourWelsh.lean`](Percolation/RussoSeymourWelsh.lean): the
+  **Russo–Seymour–Welsh theorem**.
+- [`Percolation/CriticalCrossings.lean`](Percolation/CriticalCrossings.lean): the **box-crossing
+  property** and **power-law bounds for the one-arm probability** at `p = 1 / 2` on `ℤ²`.
 
 ## Sharpness
 
@@ -119,15 +130,36 @@ for the exploration of each cluster.
    probability tending to `1` (`tendsto_measureReal_crossing`).
 
 Items 1 and 2 follow from item 3, because the crossing probability is `1 / 2` at `p = 1 / 2`. The
-proof of item 3 uses the uniqueness of the infinite cluster and the square-root trick. The
-Russo–Seymour–Welsh theorem is not used and not proved here.
+proof of item 3 uses the uniqueness of the infinite cluster and the square-root trick instead of the
+Russo–Seymour–Welsh theorem.
 
 ## Continuity of the percolation probability
 
 Let `G` be a graph as in the uniqueness theorem. Then `θ` is continuous at every `p ≠ p_c`, and at
 `p_c` if `θ(p_c) = 0` (`continuousAt_theta`, van den Berg–Keane). This applies to `ℤ^d`
 (`continuousAt_theta_integerLattice`). On `ℤ²`, `θ` is continuous on `[0, 1]`
-(`continuous_theta_integerLattice_two`). The value `θ(p_c)` on `ℤ^d` for `d ≥ 3` is not treated here.
+(`continuous_theta_integerLattice_two`). The value `θ(p_c)` on `ℤ^d` for `d ≥ 3` is not treated
+here.
+
+## The Russo–Seymour–Welsh theorem
+
+Consider bond percolation on `ℤ²`. A rectangle `[0, m] × [0, n]` is crossed if an open path inside
+it joins its left side to its right side.
+
+1. Let `n ≥ 1`, and suppose that `[0, n]²` and `[0, 2 n]²` are crossed with probability at least
+   `δ`. Then `[0, (j + 2) n] × [0, 2 n]` is crossed with probability at least `δ (δ ^ 6 / 4) ^ j`,
+   for every `p` and `j` (`russo_seymour_welsh`).
+2. At `p = 1 / 2`, for every `K` there is `c > 0` such that for all `n ≥ 1` the rectangle
+   `[0, K n] × [0, n]` is crossed with probability at least `c`, and `[0, n] × [0, K n]` with
+   probability at most `1 - c` (`box_crossing_property_half`).
+3. At `p = 1 / 2`, there are `α > 0` and `C` such that for all `n ≥ 1` the open cluster of the
+   origin contains a point `y` with `max |y i| ≥ n` with probability at least `n ^ (-1 / 2) / 2` and
+   at most `C n ^ (-α)` (`one_arm_half`).
+
+The proof of item 1 follows Bollobás and Riordan, but it conditions on the dual cluster of a side of
+a square instead of the leftmost crossing. Item 3 uses the van den Berg–Kesten inequality for the
+lower bound, and independent annuli for the upper bound. The value of the one-arm exponent, which is
+expected to be `5 / 48`, is not treated here.
 
 ## Related formalizations
 
@@ -137,7 +169,8 @@ READMEs, [`nitromannitol/Lattice-Probability`](https://github.com/nitromannitol/
 (Apache-2.0) covers sharpness, Russo's formula, the Harris–FKG and BK inequalities and Kesten's
 theorem, and [`tomhutchcroft/perclib`](https://github.com/tomhutchcroft/perclib) (Apache-2.0)
 covers the Harris–FKG and BK inequalities, Russo's formula, sharpness, several lattice models and
-results on `p_c(ℤ²)`. No code is taken from them.
+results on `p_c(ℤ²)`; it also has a module on the Russo–Seymour–Welsh theorem. No code is taken from
+them.
 
 ## References
 
@@ -160,7 +193,12 @@ results on `p_c(ℤ²)`. No code is taken from them.
   Math. 26 (1984) 61–65.
 - R. Cerf, *A lower bound on the two-arms exponent for critical percolation on the lattice*, Ann.
   Probab. 43 (2015) 2458–2480 ([arXiv:1306.3105](https://arxiv.org/abs/1306.3105)).
-- G. Grimmett, *Percolation*, 2nd ed., Springer, 1999, Sections 8.2 and 11.3.
+- G. Grimmett, *Percolation*, 2nd ed., Springer, 1999, Sections 8.2, 11.3, 11.7 and 11.8.
+- L. Russo, *A note on percolation*, Z. Wahrsch. Verw. Gebiete 43 (1978) 39–48.
+- P. D. Seymour, D. J. A. Welsh, *Percolation probabilities on the square lattice*, Ann. Discrete
+  Math. 3 (1978) 227–245.
+- B. Bollobás, O. Riordan, *A short proof of the Harris–Kesten theorem*, Bull. London Math. Soc. 38
+  (2006) 470–484 ([arXiv:math/0410359](https://arxiv.org/abs/math/0410359)), Lemma 6.
 - H. Kesten, *The critical probability of bond percolation on the square lattice equals 1/2*, Comm.
   Math. Phys. 74 (1980) 41–59.
 - S. R. Broadbent, J. M. Hammersley, *Percolation processes. I. Crystals and mazes*, Proc. Cambridge
