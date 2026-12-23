@@ -5,8 +5,10 @@
 This directory covers part of Target 1 (*Percolation & correlation inequalities*) of the approved
 `lattice-statmech-critical` foundation track in [`FOUNDATIONS.md`](../../FOUNDATIONS.md), under the
 namespace `TruthMines.Core.Probability.StatMech`: Russo's formula, the sharpness of the phase
-transition for Bernoulli bond percolation, the Harris–FKG and van den Berg–Kesten inequalities, planar
-duality on `ℤ²`, and the bounds `1 / (2 d) ≤ p_c(ℤ^d) ≤ 1 / 2` for `d ≥ 2`.
+transition for Bernoulli bond percolation, the Harris–FKG and van den Berg–Kesten inequalities, the
+uniqueness of the infinite cluster, planar duality on `ℤ²`, the bounds
+`1 / (2 d) ≤ p_c(ℤ^d) ≤ 1 / 2` for `d ≥ 2`, the Harris–Kesten theorem `p_c(ℤ²) = 1 / 2`, and the
+continuity of the percolation probability away from `p_c`.
 
 The percolation measure is Mathlib's `setBer(G.edgeSet, p)`, the law of a random set of edges in
 which each edge of `G` is open independently with probability `p`.
@@ -21,10 +23,18 @@ which each edge of `G` is open independently with probability `p`.
   event as a predicate on coordinates (`coordEvent`); `dependsOnCoords_iff_dependsOn` identifies it
   with `DependsOnCoords` of
   [`Combinatorics/LovaszLocalLemma.lean`](../../Combinatorics/LovaszLocalLemma.lean).
+- [`Resampling.lean`](Resampling.lean): resampling the coordinates off a finite set, the
+  approximation of measurable events by local events, the zero-one law for events which are not
+  affected by finite changes, and insertion tolerance.
+- [`Coupling.lean`](Coupling.lean): the standard coupling of the laws `setBer(u, p)` for all `p` by
+  uniform labels, and monotonicity in `p` of the probability of a measurable increasing event.
+- [`Exploration.lean`](Exploration.lean): random sets of coordinates which are determined by the
+  values they reveal, the change of the parameter `p` for functions of the revealed values, and a
+  bound for the derivative in `p` of their means.
 - [`CorrelationInequalities.lean`](CorrelationInequalities.lean): the **Harris–FKG inequality**
-  (`harris_fkg`), the disjoint occurrence `A □ B` (`disjointOccurrence`), the **van den Berg–Kesten
-  inequality** (`bk_inequality`), and the approximation of increasing events by increasing local
-  events.
+  (`harris_fkg`), the square-root trick (`prod_measureReal_compl_le`), the disjoint
+  occurrence `A □ B` (`disjointOccurrence`), the **van den Berg–Kesten inequality**
+  (`bk_inequality`), and the approximation of increasing events by increasing local events.
 - [`Percolation/Basic.lean`](Percolation/Basic.lean): open paths (`ConnectedIn`, `Escapes`), open
   clusters, the percolation probability `theta`, the critical probability
   `criticalProbability = sup {p | θ(p) = 0}`, and the finite edge sets exploring these events.
@@ -38,11 +48,19 @@ which each edge of `G` is open independently with probability `p`.
   the critical probability does not depend on the vertex.
 - [`Percolation/Lattice.lean`](Percolation/Lattice.lean): the nearest-neighbour graph on `ℤ^d` and
   the theorem in its classical form.
+- [`Percolation/ClusterMerging.lean`](Percolation/ClusterMerging.lean): the
+  **Aizenman–Kesten–Newman inequality** for the mean number of edges of a finite set which join two
+  clusters meeting a given set of vertices (`exists_sum_mergeEvent_le`).
+- [`Percolation/Uniqueness.lean`](Percolation/Uniqueness.lean): existence and **uniqueness of the
+  infinite cluster** on amenable, vertex-transitive graphs and on `ℤ^d`.
 - [`Percolation/PlanarDuality.lean`](Percolation/PlanarDuality.lean): the dual configuration on
   `ℤ²`, its law, the duality of rectangle crossings, and the crossing probability `1 / 2` of
   `[0, n + 1] × [0, n]` at `p = 1 / 2`.
 - [`Percolation/PhaseTransition.lean`](Percolation/PhaseTransition.lean): monotonicity of `p_c`
   under graph embeddings, and the nontrivial phase transition on `ℤ^d` for `d ≥ 2`.
+- [`Percolation/HarrisKesten.lean`](Percolation/HarrisKesten.lean): the **Harris–Kesten theorem**.
+- [`Percolation/Continuity.lean`](Percolation/Continuity.lean): **continuity of the percolation
+  probability** away from `p_c`, and on `[0, 1]` for `ℤ²`.
 
 ## Sharpness
 
@@ -65,9 +83,9 @@ Let `P = setBer(u, p)` be the law of a random subset of `u` in any index type.
 1. `P(A) P(B) ≤ P(A ∩ B)` for all measurable increasing events `A` and `B` (`harris_fkg`). The
    events may depend on infinitely many coordinates.
 2. `P(A □ B) ≤ P(A) P(B)` for all increasing events `A` and `B`, if the index type is countable
-   (`bk_inequality`). Here `A □ B` is the event that there are disjoint finite sets `K` and `L` of
-   coordinates such that the values of the configuration on `K` force `A` and those on `L` force
-   `B`.
+   (`bk_inequality`). For events which are not measurable, `P` is the outer measure. Here `A □ B` is
+   the event that there are disjoint finite sets `K` and `L` of coordinates such that the values of
+   the configuration on `K` force `A` and those on `L` force `B`.
 3. On a connected, locally finite graph, `p ^ dist(x, y) θ_x(p) ≤ θ_y(p)` (`pow_dist_mul_theta_le`),
    so `p_c` does not depend on the vertex (`criticalProbability_eq_of_connected`).
 
@@ -78,17 +96,48 @@ Let `P = setBer(u, p)` be the law of a random subset of `u` in any index type.
 2. `1 / (2 d) ≤ p_c(ℤ^d) ≤ 1 / 2` for every `d ≥ 2` (`latticeCriticalProbability_mem_Icc`).
 3. `θ(p) ≥ (2 p - 1) / p` for every `d ≥ 2` and `p > 1 / 2` (`le_theta_of_half_lt`).
 
-For `d = 2`, item 2 contains the upper bound in the Harris–Kesten theorem `p_c(ℤ²) = 1 / 2`. The
-lower bound (Harris) is not proved here.
+## Uniqueness of the infinite cluster
+
+Let `G` be a connected, locally finite, vertex-transitive graph which is amenable: for every `ε > 0`
+there is a finite set `Λ ≠ ∅` of vertices whose outer boundary has at most `ε |Λ|` points. Then for
+every `p ∈ [0, 1]` two infinite open clusters are almost surely equal (`ae_cluster_eq_of_infinite`).
+This includes `ℤ^d` for every `d` (`integerLattice_ae_cluster_eq_of_infinite`).
+
+The proof is a form of the one by Aizenman, Kesten and Newman. Let `F` be a finite set of edges and
+`B` a finite set of vertices, and count the edges of `F` whose endpoints lie, without this edge, in
+two distinct clusters which both meet `B`. For `0 < p < 1` and every `δ > 0` their mean number is at
+most `2 δ |F| + C(p, δ) |B|`. By Russo's formula it is at most the derivative of the mean number of
+clusters which meet `B`, up to the sign. This derivative is controlled by a change of the parameter
+for the exploration of each cluster.
+
+## The Harris–Kesten theorem
+
+1. `θ(p) = 0` on `ℤ²` exactly for `p ≤ 1 / 2` (`theta_integerLattice_two_eq_zero_iff`). So there is
+   no infinite cluster at the critical point.
+2. `p_c(ℤ²) = 1 / 2` (`latticeCriticalProbability_two`).
+3. If `θ(p) > 0`, then the rectangles `[0, 2 n + 1] × [0, 2 n]` are crossed from left to right with
+   probability tending to `1` (`tendsto_measureReal_crossing`).
+
+Items 1 and 2 follow from item 3, because the crossing probability is `1 / 2` at `p = 1 / 2`. The
+proof of item 3 uses the uniqueness of the infinite cluster and the square-root trick. The
+Russo–Seymour–Welsh theorem is not used and not proved here.
+
+## Continuity of the percolation probability
+
+Let `G` be a graph as in the uniqueness theorem. Then `θ` is continuous at every `p ≠ p_c`, and at
+`p_c` if `θ(p_c) = 0` (`continuousAt_theta`, van den Berg–Keane). This applies to `ℤ^d`
+(`continuousAt_theta_integerLattice`). On `ℤ²`, `θ` is continuous on `[0, 1]`
+(`continuous_theta_integerLattice_two`). The value `θ(p_c)` on `ℤ^d` for `d ≥ 3` is not treated here.
 
 ## Related formalizations
 
 The Lean 4 repository [`zijie123123/Sharpness`](https://github.com/zijie123123/Sharpness)
-(Apache-2.0) proves sharpness on `ℤ^d` for `d ≥ 2` in a finite-volume model. According to its README,
-[`nitromannitol/Lattice-Probability`](https://github.com/nitromannitol/Lattice-Probability)
+(Apache-2.0) proves sharpness on `ℤ^d` for `d ≥ 2` in a finite-volume model. According to their
+READMEs, [`nitromannitol/Lattice-Probability`](https://github.com/nitromannitol/Lattice-Probability)
 (Apache-2.0) covers sharpness, Russo's formula, the Harris–FKG and BK inequalities and Kesten's
-theorem. [`tomhutchcroft/perclib`](https://github.com/tomhutchcroft/perclib) (Apache-2.0) contains the
-BK inequality on countable index sets and results on `p_c(ℤ²)`. No code is taken from them.
+theorem, and [`tomhutchcroft/perclib`](https://github.com/tomhutchcroft/perclib) (Apache-2.0)
+covers the Harris–FKG and BK inequalities, Russo's formula, sharpness, several lattice models and
+results on `p_c(ℤ²)`. No code is taken from them.
 
 ## References
 
@@ -100,6 +149,18 @@ BK inequality on countable index sets and results on `p_c(ℤ²)`. No code is ta
   ([arXiv:1502.03051](https://arxiv.org/abs/1502.03051)), Theorem 1.1.
 - H. Duminil-Copin, *Sixty years of percolation*, Proc. ICM 2018
   ([arXiv:1712.04651](https://arxiv.org/abs/1712.04651)), Section 4.1.
+- M. Aizenman, H. Kesten, C. M. Newman, *Uniqueness of the infinite cluster and continuity of
+  connectivity functions for short and long range percolation*, Comm. Math. Phys. 111 (1987)
+  505–531.
+- A. Gandolfi, G. Grimmett, L. Russo, *On the uniqueness of the infinite cluster in the percolation
+  model*, Comm. Math. Phys. 114 (1988) 549–552.
+- R. M. Burton, M. Keane, *Density and uniqueness in percolation*, Comm. Math. Phys. 121 (1989)
+  501–505.
+- J. van den Berg, M. Keane, *On the continuity of the percolation probability function*, Contemp.
+  Math. 26 (1984) 61–65.
+- R. Cerf, *A lower bound on the two-arms exponent for critical percolation on the lattice*, Ann.
+  Probab. 43 (2015) 2458–2480 ([arXiv:1306.3105](https://arxiv.org/abs/1306.3105)).
+- G. Grimmett, *Percolation*, 2nd ed., Springer, 1999, Sections 8.2 and 11.3.
 - H. Kesten, *The critical probability of bond percolation on the square lattice equals 1/2*, Comm.
   Math. Phys. 74 (1980) 41–59.
 - S. R. Broadbent, J. M. Hammersley, *Percolation processes. I. Crystals and mazes*, Proc. Cambridge

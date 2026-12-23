@@ -31,8 +31,10 @@ $\alpha$ pass to corners?" They introduce it with "The following question seems 
 tried to find an answer and were not able to)" and add: "This would be interesting to know
 even for $\alpha=1$."
 
-The theorem answers the case $\alpha=1$. The case $\alpha\ge2$ stays open: the proof uses
-spectral projections of elements of $E$, so it needs $E$ to be finite-dimensional.
+The theorem answers the case $\alpha=1$. The proof uses spectral projections of elements of
+$E$, so it needs $E$ to be finite-dimensional. For $\alpha=2$ the answer is no, see
+[ComplexityRankTwoCorners](../ComplexityRankTwoCorners/README.md). The case $\alpha\ge3$ stays
+open.
 
 The definition is Definitions 2.1–2.3 of Jaime and Willett for $\alpha=1$. They write
 $S\subseteq_\varepsilon T$ if every element of the unit ball of $S$ is within
