@@ -43,12 +43,6 @@ lemma isClosed_halfSpaceSet (m : ℕ) : IsClosed (halfSpaceSet m) :=
 lemma isOpen_openHalfSpaceSet (m : ℕ) : IsOpen (openHalfSpaceSet m) :=
   isOpen_lt continuous_const (EuclideanSpace.proj (0 : Fin (m + 1))).continuous
 
-lemma volume_frontier_halfSpaceSet (m : ℕ) : volume (frontier (halfSpaceSet m)) = 0 := by
-  have hfr : frontier (halfSpaceSet m) = { y : EuclideanSpace ℝ (Fin (m + 1)) | y 0 = 0 } := by
-    simp [halfSpaceSet, eq_comm]
-  rw [hfr]
-  exact volume_hyperplane_zero_eq_zero m
-
 lemma uniqueDiffOn_halfSpaceSet (m : ℕ) : UniqueDiffOn ℝ (halfSpaceSet m) := by
   have heq : halfSpaceSet m = Set.range (modelWithCornersEuclideanHalfSpace (m + 1)) :=
     (range_modelWithCornersEuclideanHalfSpace (m + 1)).symm

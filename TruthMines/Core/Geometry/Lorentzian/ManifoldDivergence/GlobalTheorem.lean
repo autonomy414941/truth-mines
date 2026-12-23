@@ -7,6 +7,7 @@ public import Mathlib.Geometry.Manifold.Instances.Real
 import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 import Mathlib.Geometry.Manifold.VectorField.LieBracket
 import Mathlib.LinearAlgebra.Matrix.Trace
+import Mathlib.Analysis.Convex.Measure
 import Mathlib.MeasureTheory.Constructions.Pi
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import TruthMines.Core.Geometry.Lorentzian.ChartFrame
@@ -664,7 +665,7 @@ theorem metricVolumeMeasure_boundary_eq_zero [CompactSpace M] [T2Space M]
           (((chartAt H∂ i.1).extend I∂).symm y) = 0 := by
     rw [ae_restrict_iff' (measurableSet_extend_target (chartAt H∂ i.1))]
     have hcompl : ∀ᵐ y ∂volume, y ∉ frontier (range I∂) := by
-      rw [ae_iff]; simpa using volume_frontier_range_halfSpace m
+      rw [ae_iff]; simpa using (𝓡∂ (m + 1)).convex_range.addHaar_frontier volume
     filter_upwards [hcompl] with y hynf hyt
     have hnb : ((chartAt H∂ i.1).extend I∂).symm y ∉ (𝓡∂ (m + 1)).boundary M := fun hb =>
       hynf (hsub_fr ⟨hyt, hb⟩)
@@ -701,40 +702,7 @@ theorem metricDivergence_eq_covDivergence (hadm : AdmissibleModel I M) [T2Space 
   let U : Set M := e.source ∩ I.interior M
   have hU_open : IsOpen U := e.open_source.inter (I.isOpen_interior (by simp : (∞ : ℕ∞ω) ≠ 0))
   have hpU : p ∈ U := ⟨hp, hp_int⟩
-  have htgt_nhds : ∀ q ∈ U, (e.extend I).target ∈ 𝓝 (e.extend I q) := by
-    intro q ⟨hqs, hqi⟩
-    have h1 : (chartAt H q).extend I q ∈ interior ((chartAt H q).extend I).target :=
-      ModelWithCorners.isInteriorPoint_iff.mp hqi
-    have hmem_ri : (chartAt H q).extend I q ∈ interior (range I) := by
-      refine interior_mono ?_ h1
-      rw [(chartAt H q).extend_target]; exact inter_subset_right
-    have hov : (chartAt H q).extend I q ∈ (I.extendCoordChange (chartAt H q) e).source :=
-      ⟨((chartAt H q).extend I).map_source
-        (((chartAt H q).extend_source (I := I)).symm ▸ mem_chart_source H q),
-       by rw [Set.mem_preimage, PartialEquiv.symm_symm, (e.extend_source (I := I))]
-          rw [((chartAt H q).extend I).left_inv
-            (((chartAt H q).extend_source (I := I)).symm ▸ mem_chart_source H q)]
-          exact hqs⟩
-    have hmem_e : e.extend I q ∈ interior (range I) := by
-      have htr := (hadm.transition_interior_iff (IsManifold.chart_mem_maximalAtlas q) he
-        ((chartAt H q).extend I q) hov).mpr hmem_ri
-      have hval : I.extendCoordChange (chartAt H q) e ((chartAt H q).extend I q) = e.extend I q := by
-        simp only [ModelWithCorners.extendCoordChange, PartialEquiv.coe_trans]
-        change e.extend I (((chartAt H q).extend I).symm ((chartAt H q).extend I q)) = e.extend I q
-        rw [((chartAt H q).extend I).left_inv
-          (((chartAt H q).extend_source (I := I)).symm ▸ mem_chart_source H q)]
-      rwa [hval] at htr
-    have hq_t : e.extend I q ∈ (e.extend I).target :=
-      (e.extend I).map_source ((e.extend_source (I := I)).symm ▸ hqs)
-    have heq : (e.extend I).target =ᶠ[𝓝 (e.extend I q)] range I :=
-      extend_target_eventuallyEq_range (I := I) e hq_t
-    have hr_nhds : range I ∈ 𝓝 (e.extend I q) :=
-      Filter.mem_of_superset (isOpen_interior.mem_nhds hmem_e) interior_subset
-    filter_upwards [heq, hr_nhds] with z hze hzr
-    exact hze.symm ▸ hzr
-  have hrange_nhds : ∀ q ∈ U, range I ∈ 𝓝 (e.extend I q) := fun q hq =>
-    Filter.mem_of_superset (htgt_nhds q hq)
-      (by rw [e.extend_target]; exact inter_subset_right)
+  have hrange_nhds : range I ∈ 𝓝 (e.extend I p) := range_mem_nhds_isInteriorPoint hp_int
   -- Local coordinate frame fields `E_fld i = (e.extend I)* (e_i)`.
   let E_fld : Fin n → PseudoRiemannianMetric.TangentField I M := fun i =>
     VectorField.mpullback I 𝓘(ℝ, Euc) (e.extend I) (Function.const Euc (EuclideanSpace.single i 1))
@@ -804,7 +772,7 @@ theorem metricDivergence_eq_covDivergence (hadm : AdmissibleModel I M) [T2Space 
     intro f i
     have he_inv : MDiffAt (e.extend I).symm (e.extend I p) :=
       ((contMDiffWithinAt_extend_symm_range he hp_t).contMDiffAt
-        (hrange_nhds p hpU)).mdifferentiableAt (by simp)
+        (hrange_nhds)).mdifferentiableAt (by simp)
     have he_md : MDiffAt (e.extend I) p :=
       ((e.contMDiffOn_extend (I := I) he).contMDiffAt (e.open_source.mem_nhds hp)).mdifferentiableAt
         (by simp)
@@ -820,13 +788,13 @@ theorem metricDivergence_eq_covDivergence (hadm : AdmissibleModel I M) [T2Space 
       change mfderiv 𝓘(ℝ, Euc) 𝓘(ℝ, ℝ) (f ∘ (e.extend I).symm) (e.extend I p)
         (mfderiv I 𝓘(ℝ, Euc) (e.extend I) p (E_fld i p)) = _
       rw [hE_push i p hpU, mfderiv_eq_fderiv,
-        (fderivWithin_of_mem_nhds (hrange_nhds p hpU)).symm]
+        (fderivWithin_of_mem_nhds (hrange_nhds)).symm]
       rfl
     · have hF_nmd : ¬DifferentiableWithinAt ℝ (f ∘ (e.extend I).symm) (range I) (e.extend I p) := by
         intro hd
         apply hf
         have hFd : MDiffAt (f ∘ (e.extend I).symm) (e.extend I p) :=
-          mdifferentiableAt_iff_differentiableAt.mpr (hd.differentiableAt (hrange_nhds p hpU))
+          mdifferentiableAt_iff_differentiableAt.mpr (hd.differentiableAt (hrange_nhds))
         exact (hFd.comp p he_md).congr_of_eventuallyEq hcomp
       rw [mfderiv_zero_of_not_mdifferentiableAt hf, zero_apply,
         fderivWithin_zero_of_not_differentiableWithinAt hF_nmd, zero_apply]
@@ -990,7 +958,7 @@ theorem metricDivergence_eq_covDivergence (hadm : AdmissibleModel I M) [T2Space 
     have hcd_r := hcd.mono_of_mem_nhdsWithin (extend_target_mem_nhdsWithin_range e hp_t)
     have hcmd : MDiffAt (fun y => chartVecCoord e X y j) (e.extend I p) :=
       mdifferentiableAt_iff_differentiableAt.mpr
-        ((hcd_r.differentiableWithinAt one_ne_zero).differentiableAt (hrange_nhds p hpU))
+        ((hcd_r.differentiableWithinAt one_ne_zero).differentiableAt (hrange_nhds))
     exact MDifferentiableAt.comp p hcmd (((e.contMDiffOn_extend (I := I) he).contMDiffAt
       (e.open_source.mem_nhds hp)).mdifferentiableAt (by simp))
   have hX_eq_sum : ∀ q ∈ U, X q = ∑ j : Fin n, Xc j q • E_fld j q := by
@@ -1118,13 +1086,8 @@ theorem boundaryless_divergence_eq_zero_of_leviCivita {M' : Type*} [TopologicalS
     ∫ x, NullOptics.expansion cov X x ∂(metricVolumeMeasure g) = 0 := by
   rw [← boundaryless_divergence_eq_zero g hX]
   refine integral_congr_ae (Filter.Eventually.of_forall fun x => ?_)
-  have hpi : (𝓘(ℝ, Euc)).IsInteriorPoint x := by
-    rw [ModelWithCorners.isInteriorPoint_iff]
-    have hopen : IsOpen (extChartAt 𝓘(ℝ, Euc) x).target := by
-      rw [extChartAt_target]; simp [(chartAt Euc x).open_target]
-    rw [hopen.interior_eq]
-    exact mem_extChartAt_target x
-  exact (metricDivergence_eq_covDivergence admissibleModel_boundaryless g cov hc ht hX hpi).symm
+  exact (metricDivergence_eq_covDivergence admissibleModel_boundaryless g cov hc ht hX
+    BoundarylessManifold.isInteriorPoint).symm
 
 end LeviCivitaBridge
 
@@ -1234,7 +1197,7 @@ private lemma icc_fderivWithin_right_to_left {q : Icc01}
   rw [heq.fderivWithin_eq hval,
     hfd.fderivWithin ((modelWithCornersEuclideanHalfSpace (0 + 1)).uniqueDiffOn _ (mem_range_self _))]
 
-private lemma icc_coordChange_eq_id_or_neg_id' (p q : Icc01)
+private lemma icc_coordChange_eq_id_or_neg_id (p q : Icc01)
     (hp : q ∈ (chartAt (EuclideanHalfSpace (0 + 1)) p).source) :
     ((tangentBundleCore I₁ Icc01).coordChange (achart (EuclideanHalfSpace (0 + 1)) p)
         (achart (EuclideanHalfSpace (0 + 1)) q) q = ContinuousLinearMap.id ℝ Euc1) ∨
@@ -1306,7 +1269,7 @@ private def iccMetric (σ : ℝ) (hσ : σ ≠ 0) : PseudoRiemannianMetric I₁ 
       ((trivializationAt Euc1 (TangentSpace I₁) p).symmL ℝ q u))
       ((trivializationAt Euc1 (TangentSpace I₁) p).symmL ℝ q v) = iccBilin σ u v
     rw [TangentBundle.symmL_trivializationAt_eq_core hq]
-    rcases icc_coordChange_eq_id_or_neg_id' p q hq with hpos | hneg
+    rcases icc_coordChange_eq_id_or_neg_id p q hq with hpos | hneg
     · rw [hpos]; rfl
     · rw [hneg]; change iccBilin σ (-u) (-v) = iccBilin σ u v; simp [iccBilin_apply]
   symmetric _ u v := by
@@ -1414,18 +1377,14 @@ private lemma icc_mfderiv_extend_symm (i : Icc01) {y : Euc1}
         (((chartAt (EuclideanHalfSpace (0 + 1)) i).extend I₁).symm y) := by
   let e := chartAt (EuclideanHalfSpace (0 + 1)) i
   set p : Icc01 := (e.extend I₁).symm y
+  have hps : p ∈ e.source := (e.extend_source (I := I₁)) ▸ (e.extend I₁).map_target hy
   have hright : e.extend I₁ p = y := (e.extend I₁).right_inv hy
-  have hmd : MDifferentiableWithinAt 𝓘(ℝ, Euc1) I₁ (e.extend I₁).symm (range I₁) y :=
-    (contMDiffWithinAt_extend_symm_range (IsManifold.chart_mem_maximalAtlas i) hy).mdifferentiableWithinAt
-      (by simp)
-  rw [tangentBundleCore_coordChange, show (achart (EuclideanHalfSpace (0 + 1)) i).1 = e from rfl,
-    hright, mfderivWithin, ite_eq_left hmd]
-  apply ContinuousLinearMap.ext; intro v
-  dsimp only [ContinuousLinearMap.comp_apply, tangentSpaceCastModel]
-  simp only [writtenInExtChartAt, extChartAt_model_space_eq_id, PartialEquiv.refl_symm,
-    PartialEquiv.refl_coe, modelWithCornersSelf_coe, Set.range_id, Set.preimage_id,
-    Set.inter_univ, id_eq]
-  rfl
+  have h1 := TangentBundle.symmL_trivializationAt (I := I₁) (𝕜 := ℝ) hps
+  rw [TangentBundle.symmL_trivializationAt_eq_core hps] at h1
+  rw [← hright]
+  exact by
+    change @Eq (Euc1 →L[ℝ] TangentSpace I₁ p) _ _
+    simpa only [extChartAt] using h1.symm
 
 private lemma icc_mfderiv_extend_apply (e : OpenPartialHomeomorph Icc01 (EuclideanHalfSpace (0 + 1)))
     (he : e ∈ IsManifold.maximalAtlas I₁ ∞ Icc01)
@@ -1449,7 +1408,7 @@ private lemma iccMetric_density_chart (σ : ℝ) (hσ : σ ≠ 0) (i : Icc01)
   have hgram : chartGram (iccMetric σ hσ) e y = Matrix.of fun _ _ => σ := by
     ext a b
     rw [Subsingleton.elim a 0, Subsingleton.elim b 0]
-    have hcc := icc_coordChange_eq_id_or_neg_id' i p hps
+    have hcc := icc_coordChange_eq_id_or_neg_id i p hps
     have hmf := icc_mfderiv_extend_symm i hy
     change iccBilin σ (mfderiv[range I₁] (e.extend I₁).symm y (EuclideanSpace.single 0 1))
       (mfderiv[range I₁] (e.extend I₁).symm y (EuclideanSpace.single 0 1)) = σ

@@ -26,7 +26,14 @@ parallel metric proxies or re-implemented partitions of unity:
   `SmoothPartitionOfUnity`, `MeasureTheory.integral_divergence_of_hasFDerivAt_off_countable`,
   `MeasureTheory.IntegrableOn.of_forall_sdiff_eq_zero`,
   `ContinuousOn.measurable_piecewise`, `Continuous.matrix_det`,
-  `LinearEquiv.isUnit_det'`, `WithLp.ofLp_sum`, and the Jacobian
+  `LinearEquiv.isUnit_det'`, `WithLp.ofLp_sum`, `Convex.addHaar_frontier` /
+  `ModelWithCorners.convex_range`, `range_mem_nhds_isInteriorPoint`,
+  `ModelWithCorners.interior_eq_univ`, `BoundarylessManifold.isInteriorPoint`,
+  `ModelWithCorners.uniqueDiffOn_preimage`,
+  `ModelWithCorners.contDiffWithinAt_extendCoordChange`, `ContDiffOn.abs` /
+  `ContDiffOn.sqrt`, `HasFDerivWithinAt.abs_of_neg` / `abs_of_pos`,
+  `TangentBundle.symmL_trivializationAt` /
+  `continuousLinearMapAt_trivializationAt`, and the Jacobian
   change-of-variables formula.
 
 ## Module layout
@@ -34,8 +41,8 @@ parallel metric proxies or re-implemented partitions of unity:
 * [Algebra.lean](Algebra.lean): Jacobi's formula for `det` and
   `√|det G|` (`hasFDerivWithinAt_det`, `hasFDerivWithinAt_sqrt_abs_det`),
   `det_blockLowerTriangular`, `outwardSign` (with `outwardSign_eq_one_of_posDef`),
-  half-space boundary embedding/projection (`halfSpaceEmbedding`,
-  `halfSpaceProj`), and `volume_hyperplane_zero_eq_zero`.
+  and half-space boundary embedding/projection (`halfSpaceEmbedding`,
+  `halfSpaceProj`).
 * [LocalDivergence.lean](LocalDivergence.lean): compactly supported
   `C¹` divergence theorems on `ℝⁿ`
   (`integral_divergence_eq_zero_of_hasCompactSupport`, via

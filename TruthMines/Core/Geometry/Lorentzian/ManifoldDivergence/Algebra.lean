@@ -6,7 +6,8 @@ public import Mathlib.Analysis.Calculus.FDeriv.Linear
 public import Mathlib.Analysis.Calculus.FDeriv.Mul
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.Matrix.PosDef
-public import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import Mathlib.Analysis.Calculus.Deriv.Abs
+import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.LinearAlgebra.Matrix.Adjugate
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
@@ -120,39 +121,24 @@ theorem hasFDerivWithinAt_sqrt_abs_det {E ι : Type*}
         ∑ i : ι, ∑ j : ι, (G y)⁻¹ i j • G' j i) s y := by
   have hd := hasFDerivWithinAt_det hG hdet
   have hne : (G y).det ≠ 0 := hdet.ne_zero
+  have hsq : Real.sqrt |(G y).det| ≠ 0 := (Real.sqrt_pos.mpr (abs_pos.mpr hne)).ne'
   rcases hne.lt_or_gt with hneg | hpos
-  · have hneg' : -(G y).det > 0 := by linarith
-    have habs : ∀ᶠ z in 𝓝[s] y, |(G z).det| = -(G z).det := by
-      have hlt : ∀ᶠ z in 𝓝[s] y, (G z).det < 0 :=
-        hd.continuousWithinAt.eventually (isOpen_Iio.mem_nhds hneg)
-      filter_upwards [hlt] with z hz using abs_of_neg hz
-    have hsqrt := (Real.hasDerivAt_sqrt hneg'.ne').comp_hasFDerivWithinAt y hd.neg
-    have hcongr : HasFDerivWithinAt (fun z => Real.sqrt |(G z).det|) _ s y :=
-      hsqrt.congr_of_eventuallyEq
-        (habs.mono fun z hz => by simp [hz]) (by simp [abs_of_neg hneg])
-    refine hcongr.congr_fderiv ?_
+  · have hsqrt := (Real.hasDerivAt_sqrt (abs_pos.mpr hne).ne').comp_hasFDerivWithinAt y
+      (HasFDerivWithinAt.abs_of_neg hd hneg)
+    refine hsqrt.congr_fderiv ?_
     apply ContinuousLinearMap.ext; intro v
-    have hsq : Real.sqrt (-(G y).det) ≠ 0 := (Real.sqrt_pos.mpr hneg').ne'
     simp only [FunLike.coe_smul, _root_.neg_apply, FunLike.coe_sum, Pi.smul_apply,
       Finset.sum_apply, smul_eq_mul]
-    rw [abs_of_neg hneg]
+    rw [abs_of_neg hneg] at hsq ⊢
     field_simp [hsq]
-    rw [Real.sq_sqrt hneg'.le]
+    rw [Real.sq_sqrt (by linarith : 0 ≤ -(G y).det)]
     ring
-  · have habs : ∀ᶠ z in 𝓝[s] y, |(G z).det| = (G z).det := by
-      have hgt : ∀ᶠ z in 𝓝[s] y, 0 < (G z).det :=
-        hd.continuousWithinAt.eventually (isOpen_Ioi.mem_nhds hpos)
-      filter_upwards [hgt] with z hz using abs_of_pos hz
-    have hsqrt := (Real.hasDerivAt_sqrt hpos.ne').comp_hasFDerivWithinAt y hd
-    have hcongr : HasFDerivWithinAt (fun z => Real.sqrt |(G z).det|) _ s y :=
-      hsqrt.congr_of_eventuallyEq
-        (habs.mono fun z hz => by simp [hz]) (by simp [abs_of_pos hpos])
-    refine hcongr.congr_fderiv ?_
+  · have hsqrt := (Real.hasDerivAt_sqrt (abs_pos.mpr hne).ne').comp_hasFDerivWithinAt y
+      (HasFDerivWithinAt.abs_of_pos hd hpos)
+    refine hsqrt.congr_fderiv ?_
     apply ContinuousLinearMap.ext; intro v
-    have hsq : Real.sqrt (G y).det ≠ 0 := (Real.sqrt_pos.mpr hpos).ne'
-    simp only [FunLike.coe_smul, FunLike.coe_sum, Pi.smul_apply,
-      Finset.sum_apply, smul_eq_mul]
-    rw [abs_of_pos hpos]
+    simp only [FunLike.coe_smul, FunLike.coe_sum, Pi.smul_apply, Finset.sum_apply, smul_eq_mul]
+    rw [abs_of_pos hpos] at hsq ⊢
     field_simp [hsq]
     rw [Real.sq_sqrt hpos.le]
 
@@ -410,20 +396,5 @@ lemma halfSpaceEmbedding_proj_of_zero {m : ℕ} {y : EuclideanSpace ℝ (Fin (m 
 
 lemma halfSpaceEmbedding_injective (m : ℕ) : Function.Injective (halfSpaceEmbedding m) :=
   Function.LeftInverse.injective (halfSpaceProj_comp_embedding m)
-
-/-- The coordinate hyperplane `{y : y 0 = 0}` in `ℝ^{m+1}` has Lebesgue measure zero. -/
-theorem volume_hyperplane_zero_eq_zero (m : ℕ) :
-    volume { y : EuclideanSpace ℝ (Fin (m + 1)) | y 0 = 0 } = 0 := by
-  let S : Submodule ℝ (EuclideanSpace ℝ (Fin (m + 1))) :=
-    LinearMap.ker (EuclideanSpace.proj (0 : Fin (m + 1))).toLinearMap
-  have hS : S ≠ ⊤ := by
-    intro htop
-    have hmem : EuclideanSpace.single (0 : Fin (m + 1)) (1 : ℝ) ∈ S := by
-      rw [htop]; trivial
-    change (EuclideanSpace.single (0 : Fin (m + 1)) (1 : ℝ)) 0 = 0 at hmem
-    simp at hmem
-  have hset : { y : EuclideanSpace ℝ (Fin (m + 1)) | y 0 = 0 } = (S : Set _) := rfl
-  rw [hset]
-  exact Measure.addHaar_submodule volume S hS
 
 end TruthMines.Core.Geometry.Lorentzian.ManifoldDivergence

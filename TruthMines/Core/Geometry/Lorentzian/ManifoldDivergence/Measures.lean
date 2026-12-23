@@ -11,6 +11,7 @@ import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
 import Mathlib.Geometry.Manifold.MFDeriv.FDeriv
 import Mathlib.MeasureTheory.Function.Jacobian
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
+import Mathlib.Analysis.Convex.Measure
 import Mathlib.MeasureTheory.Measure.Sum
 
 /-!
@@ -89,20 +90,12 @@ theorem admissibleModel_boundaryless {N : Type*} [TopologicalSpace N]
   refine ⟨?_, ?_, ?_⟩
   · simp [frontier_univ]
   · intro _ _ _ _ _ _; simp [interior_univ]
-  · have h : (𝓘(ℝ, EuclideanSpace ℝ (Fin n))).interior N = univ := by
-      ext x
-      change (𝓘(ℝ, EuclideanSpace ℝ (Fin n))).IsInteriorPoint x ↔ True
-      simp only [ModelWithCorners.isInteriorPoint_iff, iff_true,
-        extChartAt_coe, extChartAt_target, modelWithCornersSelf_coe, id_eq,
-        modelWithCornersSelf_coe_symm, preimage_id_eq, range_id, inter_univ]
-      rw [(chartAt (EuclideanSpace ℝ (Fin n)) x).open_target.interior_eq]
-      exact (chartAt (EuclideanSpace ℝ (Fin n)) x).map_source (mem_chart_source _ x)
-    rw [h]; exact dense_univ
+  · rw [ModelWithCorners.interior_eq_univ]; exact dense_univ
 
 theorem admissibleModel_halfSpace {m : ℕ} {N : Type*} [TopologicalSpace N]
     [ChartedSpace (EuclideanHalfSpace (m + 1)) N] [IsManifold (𝓡∂ (m + 1)) ∞ N] :
     AdmissibleModel (𝓡∂ (m + 1)) N := by
-  refine ⟨volume_frontier_range_halfSpace m, ?_, ?_⟩
+  refine ⟨(𝓡∂ (m + 1)).convex_range.addHaar_frontier volume, ?_, ?_⟩
   · intro e₁ e₂ he₁ he₂ y hy
     rw [interior_range_modelWithCornersEuclideanHalfSpace (m + 1)]
     have h1 : 0 ≤ y.ofLp 0 :=
@@ -224,9 +217,8 @@ private lemma extendCoordChange_overlap_props (hadm : AdmissibleModel I M)
       simp only [ModelWithCorners.extendCoordChange, PartialEquiv.coe_trans, Function.comp_apply]
       rw [(e₁.extend I).left_inv (by simpa using hz_ov.2), (e₂.extend I).right_inv hz_ov.1]
   · intro y hy
-    have hcd := ((I.contDiffOn_extendCoordChange he₁ he₂).of_le
-      (by simp : (1 : ℕ∞ω) ≤ (∞ : ℕ∞ω)) y hy.1).congr_set
-      (extendCoordChange_source_eventuallyEq_range (I := I) e₁ e₂ hy.1)
+    have hcd := (I.contDiffWithinAt_extendCoordChange he₁ he₂ hy.1).of_le
+      (by simp : (1 : ℕ∞ω) ≤ (∞ : ℕ∞ω))
     exact (hcd.differentiableWithinAt one_ne_zero).hasFDerivWithinAt.mono
       (fun _ hw => e₁.extend_target_subset_range hw.1.1)
 

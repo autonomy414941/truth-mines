@@ -36,11 +36,6 @@ local notation "EucB" => EuclideanSpace ℝ (Fin m)
 local notation "H∂" => EuclideanHalfSpace (m + 1)
 local notation "I∂" => modelWithCornersEuclideanHalfSpace (m + 1)
 
-lemma volume_frontier_range_halfSpace (m : ℕ) :
-    MeasureTheory.volume (frontier (range (modelWithCornersEuclideanHalfSpace (m + 1)))) = 0 := by
-  rw [range_modelWithCornersEuclideanHalfSpace (m + 1)]
-  exact volume_frontier_halfSpaceSet m
-
 lemma halfSpaceEmbedding_mem_range (m : ℕ) (y' : EuclideanSpace ℝ (Fin m)) :
     halfSpaceEmbedding m y' ∈ range (modelWithCornersEuclideanHalfSpace (m + 1)) := by
   rw [range_modelWithCornersEuclideanHalfSpace (m + 1)]
@@ -157,12 +152,17 @@ theorem transition_zero_of_zero {e₁ e₂ : OpenPartialHomeomorph M H∂}
   by_contra hne
   have hpos : 0 < I∂.extendCoordChange e₁ e₂ y 0 :=
     lt_of_le_of_ne (by
-      have hm := (by rw [← I∂.extendCoordChange_symm]; exact (I∂.extendCoordChange e₁ e₂).map_source hy : I∂.extendCoordChange e₁ e₂ y ∈ (I∂.extendCoordChange e₂ e₁).source)
+      have hm : I∂.extendCoordChange e₁ e₂ y ∈ (I∂.extendCoordChange e₂ e₁).source := by
+        rw [← I∂.extendCoordChange_symm]
+        exact (I∂.extendCoordChange e₁ e₂).map_source hy
       have hr : I∂.extendCoordChange e₁ e₂ y ∈ { y | 0 ≤ y.ofLp 0 } :=
         range_modelWithCornersEuclideanHalfSpace (m + 1) ▸ e₂.extend_target_subset_range hm.1
       exact hr) (Ne.symm hne)
   set z : Euc := I∂.extendCoordChange e₁ e₂ y
-  have hz : z ∈ (I∂.extendCoordChange e₂ e₁).source := (by rw [← I∂.extendCoordChange_symm]; exact (I∂.extendCoordChange e₁ e₂).map_source hy : I∂.extendCoordChange e₁ e₂ y ∈ (I∂.extendCoordChange e₂ e₁).source)
+  have hz : z ∈ (I∂.extendCoordChange e₂ e₁).source := by
+    change I∂.extendCoordChange e₁ e₂ y ∈ (I∂.extendCoordChange e₂ e₁).source
+    rw [← I∂.extendCoordChange_symm]
+    exact (I∂.extendCoordChange e₁ e₂).map_source hy
   have hinv_z : I∂.extendCoordChange e₂ e₁ z = y := by
     simp only [z, ModelWithCorners.extendCoordChange, PartialEquiv.coe_trans, Function.comp_apply]
     rw [(e₂.extend I∂).left_inv (by simpa using hy.2), (e₁.extend I∂).right_inv hy.1]
@@ -250,10 +250,10 @@ theorem transitionJac_zero_succ {e₁ e₂ : OpenPartialHomeomorph M H∂}
     transitionJac I∂ e₁ e₂ y 0 j.succ = 0 := by
   have hΦ0 : I∂.extendCoordChange e₁ e₂ y 0 = 0 := transition_zero_of_zero he₁ he₂ hy hy0
   have hdiff : HasFDerivWithinAt (fun z => (I∂.extendCoordChange e₁ e₂ z).ofLp 0)
-      ((EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin (m + 1))).comp (fderivWithin ℝ (I∂.extendCoordChange e₁ e₂) (range I∂) y))
+      ((EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin (m + 1))).comp
+        (fderivWithin ℝ (I∂.extendCoordChange e₁ e₂) (range I∂) y))
       (range I∂) y := by
-    have hcd := ((I∂.contDiffOn_extendCoordChange he₁ he₂).of_le (by simp : (1 : ℕ∞ω) ≤ ∞) y hy).congr_set
-      (extendCoordChange_source_eventuallyEq_range (I := I∂) e₁ e₂ hy)
+    have hcd := (I∂.contDiffWithinAt_extendCoordChange he₁ he₂ hy).of_le (by simp : (1 : ℕ∞ω) ≤ ∞)
     exact (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin (m + 1))).hasFDerivAt.comp_hasFDerivWithinAt y
       (hcd.differentiableWithinAt one_ne_zero).hasFDerivWithinAt
   have hmaps : ∀ t : ℝ, y + t • EuclideanSpace.single j.succ (1 : ℝ) ∈ range I∂ := fun t => by
@@ -296,10 +296,10 @@ theorem transitionJac_zero_zero_pos {e₁ e₂ : OpenPartialHomeomorph M H∂}
   have hΦ0 : I∂.extendCoordChange e₁ e₂ y 0 = 0 := transition_zero_of_zero he₁ he₂ hy hy0
   have hnonneg : 0 ≤ transitionJac I∂ e₁ e₂ y 0 0 := by
     have hdiff : HasFDerivWithinAt (fun z => (I∂.extendCoordChange e₁ e₂ z).ofLp 0)
-        ((EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin (m + 1))).comp (fderivWithin ℝ (I∂.extendCoordChange e₁ e₂) (range I∂) y))
+        ((EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin (m + 1))).comp
+          (fderivWithin ℝ (I∂.extendCoordChange e₁ e₂) (range I∂) y))
         (range I∂) y := by
-      have hcd := ((I∂.contDiffOn_extendCoordChange he₁ he₂).of_le (by simp : (1 : ℕ∞ω) ≤ ∞) y hy).congr_set
-        (extendCoordChange_source_eventuallyEq_range (I := I∂) e₁ e₂ hy)
+      have hcd := (I∂.contDiffWithinAt_extendCoordChange he₁ he₂ hy).of_le (by simp : (1 : ℕ∞ω) ≤ ∞)
       exact (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin (m + 1))).hasFDerivAt.comp_hasFDerivWithinAt y
         (hcd.differentiableWithinAt one_ne_zero).hasFDerivWithinAt
     have hline : HasDerivWithinAt
@@ -414,8 +414,7 @@ theorem boundaryTransition_hasFDerivAt {e₁ e₂ : OpenPartialHomeomorph M H∂
       ((halfSpaceProj m).comp
         ((fderivWithin ℝ (I∂.extendCoordChange e₁ e₂) (range I∂) (halfSpaceEmbedding m y')).comp
           (halfSpaceEmbedding m))) y' := by
-  have hφ_cd := ((I∂.contDiffOn_extendCoordChange he₁ he₂).of_le (by simp : (1 : ℕ∞ω) ≤ ∞) _ hy').congr_set
-    (extendCoordChange_source_eventuallyEq_range (I := I∂) e₁ e₂ hy')
+  have hφ_cd := (I∂.contDiffWithinAt_extendCoordChange he₁ he₂ hy').of_le (by simp : (1 : ℕ∞ω) ≤ ∞)
   have hφ_d : HasFDerivWithinAt (I∂.extendCoordChange e₁ e₂)
       (fderivWithin ℝ (I∂.extendCoordChange e₁ e₂) (range I∂) (halfSpaceEmbedding m y'))
       (range I∂) (halfSpaceEmbedding m y') :=
