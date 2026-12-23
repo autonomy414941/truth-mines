@@ -1,0 +1,62 @@
+# Fontaine's period rings
+
+First modules of the `padic-hodge-and-motives` track. The rings are Mathlib's: the tilt `PreTilt`, Fontaine's map
+`WittVector.fontaineTheta`, and the period rings `BDeRhamPlus` and `BDeRham`, which Mathlib defines and leaves without
+structure theorems. The ring of integers `integers C` and its `p`-adic completeness come from
+[Arith/Local](../Arith/Local).
+
+**Main result** (Fontaine). Let `C` be a complete, algebraically closed, ultrametric extension of `ℚ_p`, for instance `ℂ_p`,
+with ring of integers `𝒪`. Choose a compatible system `p♭` of `p`-power roots of `p`, and put `ξ = [p♭] - p`.
+Then `ξ` generates the kernel of `θ : W(𝒪♭) → 𝒪`. The ring `B_dR⁺` is a discrete valuation ring with uniformizer `ξ` and
+residue field `C`, complete for its maximal ideal, and `B_dR` is its field of fractions.
+
+**The period `t`** (Fontaine). Let `ε = (1, ζ_p, ζ_{p²}, …)` be a compatible system of primitive `p`-power roots of unity in
+`𝒪`. Then `t = log [ε]` converges in `B_dR⁺` and is a uniformizer, so `B_dR = B_dR⁺[1/t]`. For `C = ℂ_p` the absolute Galois
+group of `ℚ_p` acts on `B_dR⁺`, and `g t = χ(g) t`, where `χ` is the cyclotomic character.
+
+**Galois invariants of `ℂ_p`** (Tate, Sen, Ax). Let `K` be an intermediate field of `ℚ̄_p / ℚ_p`. The elements of `ℂ_p` fixed by
+`Gal(ℚ̄_p/K)` are those of the completion of `K`. If `K` is finite over `ℚ_p` and `n ≠ 0`, then `x = 0` is the only element of `ℂ_p`
+with `g x = χ(g)^n x` for all `g` in `Gal(ℚ̄_p/K)`.
+
+In the table, `R` is a commutative ring which is `p`-adically complete (and separated) and in which `p` is not a unit. These
+hypotheses hold in every statement about the tilt `R♭ = PreTilt R p`, about `θ` and about `B_dR⁺`, and the table lists only the
+additional ones. `C` is an ultrametric normed field extension of `ℚ_p`, and `𝒪 = integers C` is its ring of integers.
+
+| Module | Main results |
+| --- | --- |
+| [Tilt.lean](Tilt.lean) | Untilts of `p`-power roots (`untiltRoot`); if `R` is a domain, then so is `R♭` (`isDomain_preTilt`); if `R` is an integrally closed domain, then divisibility in `R♭` is divisibility of untilts (`dvd_iff_untilt_dvd`), and if moreover the untilt of `ϖ` is associated to `p`, then `ϖ` generates the kernel of `R♭ → R/p` (`ker_coeff_zero_eq_span`) |
+| [ThetaKernel.lean](ThetaKernel.lean) | If `R` is an integrally closed domain and `p ≠ 0` in `R`, an element of `ker θ` whose reduction has untilt associated to `p` generates `ker θ` (`ker_fontaineTheta_eq_span_of_associated`); the case `[ϖ] - p`, where `ϖ` has untilt `p` (`ker_fontaineTheta_eq_span_teichmuller_sub`) |
+| [PrincipalCompletion.lean](PrincipalCompletion.lean) | A domain complete along a nonzero principal maximal ideal is a discrete valuation ring; so is the completion of a domain along a nonzero principal maximal ideal (`isDiscreteValuationRing_adicCompletion`) |
+| [BDeRham.lean](BDeRham.lean) | Under the hypotheses below: the extension of `θ` to `B_dR⁺` (`thetaDeRham`), its kernel, the discrete valuation ring `B_dR⁺`, its residue field (`residueFieldEquiv`), and its field of fractions `B_dR` (`isFractionRing_bDeRham`) |
+| [AlgebraicallyClosed.lean](AlgebraicallyClosed.lean) | `𝒪[1/p] = C`; if `C` is algebraically closed, then Frobenius is surjective on `𝒪/p`, and if `C` is also complete, then so is the untilt `𝒪♭ → 𝒪` |
+| [PadicComplex.lean](PadicComplex.lean) | The main result for `integers C`, and for Mathlib's `𝓞_ℂ_[p]` (`isDiscreteValuationRing_bDeRhamPlus_padicComplexInt`, `residueFieldEquivPadicComplexInt`) |
+| [Functoriality.lean](Functoriality.lean) | A ring homomorphism `R → S` induces maps of tilts, of `W(R♭)` and of `B_dR⁺` (`bDeRhamPlusMap`), compatible with `θ` (`thetaDeRham_map`); a monoid acting on `R` acts on `B_dR⁺`, and `θ` is equivariant (`thetaDeRham_smul`) |
+| [PadicStructure.lean](PadicStructure.lean) | `B_dR⁺` is a `ℚ_p`-algebra; the induced maps are `ℚ_p`-linear (`bDeRhamPlusMap_algebraMap`), and for `R = 𝒪` with `C` complete, `θ : B_dR⁺ → C` is a map of `ℚ_p`-algebras (`thetaDeRham_algebraMap_padic`) |
+| [AdicLogarithm.lean](AdicLogarithm.lean) | For a `ℚ`-algebra complete for an ideal `I`: the logarithm on `1 + I` (`adicLog`), `log (u v) = log u + log v` (`adicLog_mul`), and `log u ≡ u - 1` modulo `I²` (`adicLog_sub_mem`) |
+| [TateGenerator.lean](TateGenerator.lean) | Compatible systems of primitive `p`-power roots of unity (`IsTateGenerator`); they exist in `𝒪` if `C` is complete and algebraically closed (`exists_isTateGenerator`); for `C` complete and such a system `ε` in `𝒪`, `ω = 1 + [ε^{1/p}] + ⋯ + [ε^{1/p}]^(p-1)` generates `ker θ` (`ker_fontaineTheta_eq_span_cyclotomicOmega`) |
+| [CyclotomicPeriod.lean](CyclotomicPeriod.lean) | For `C` complete and algebraically closed: `log [ε]` for `ε♯ = 1` (`periodLog`); for a generator `ε` of the Tate module `t = log [ε]` is a uniformizer of `B_dR⁺` (`irreducible_periodLog`), and `B_dR = B_dR⁺[1/t]` (`isLocalizationAway_periodLog`) |
+| [GaloisPeriod.lean](GaloisPeriod.lean) | For `C` complete and algebraically closed, `ε ↦ log [ε]` is `ℤ_p`-linear (`periodLog_eq_algebraMap_mul`); **`g t = χ(g) t`** for `C = ℂ_p` (`smul_periodLog`, `exists_irreducible_smul_eq_cyc_mul`) |
+| [AxApproximation.lean](AxApproximation.lean) | Ax's theorem, for an algebraic closure `L` of a field `K` of characteristic `0` with a Galois-invariant ultrametric norm and `\|p\| < 1`: if the conjugates of `x ∈ L` are at distance at most `Δ` from `x`, some `a ∈ K` has `\|x - a\| ≤ \|p\|^(-p/(p-1)²) Δ` (`exists_norm_sub_algebraMap_le`) |
+| [AxSenTate.lean](AxSenTate.lean) | **The Ax–Sen–Tate theorem**: for `K` complete, of characteristic `0` and residue characteristic `p`, the elements of the completed algebraic closure fixed by the Galois group are those of `K` (`forall_smul_eq_iff_mem_range_algebraMap`); in `ℂ_p`, the elements fixed by `Gal(ℚ̄_p/K)` are those of the completion of `K`, for every intermediate field `K` (`mem_completed_iff`, `mem_completed_fixedField_iff`), and those of `K` if `K` is finite over `ℚ_p` (`mem_range_algebraMap_iff`) |
+| [CyclotomicTrace.lean](CyclotomicTrace.lean) | The normalized trace to `ℚ_p` satisfies `\|tr y\| ≤ p \|y\|` on `ℚ_p(ζ)`, for `ζ` of any order `p^(n+1)` (`norm_normalizedTrace_le`) |
+| [TateInvariants.lean](TateInvariants.lean) | **Tate's theorem**: for `K` finite over `ℚ_p` and `n ≠ 0`, an element `x` of `ℂ_p` with `g x = χ(g)^n x` for all `g ∈ Gal(ℚ̄_p/K)` is `0` (`eq_zero_of_forall_mem_fixingSubgroup_smul_eq`) |
+
+## Generality
+
+`BDeRham.lean` proves the statements about `B_dR⁺` and `B_dR` when, in addition, `R` is a domain, `K = R[1/p]` is a field, `θ` is
+surjective, and `ker θ` is generated by a nonzero element. The last condition excludes `R = ℤ_p`, where `θ` is an isomorphism and `B_dR⁺ = ℚ_p`
+is a field.
+
+The Galois action is stated for `integers ℂ_[p]`, on which `Arith/Local` defines the action of `GQp p`.
+
+Not covered here: the topology of `B_dR⁺`, continuity of the Galois action, the action on the field `B_dR` and its invariants,
+and the rings `B_HT`, `B_cris` and `B_st`.
+
+## References
+
+- J.-M. Fontaine, *Sur certains types de représentations p-adiques du groupe de Galois d'un corps local; construction d'un
+  anneau de Barsotti–Tate*, Ann. of Math. 115 (1982), 529–577.
+- J.-M. Fontaine, *Le corps des périodes p-adiques*, Astérisque 223 (1994), 59–101.
+- J. Tate, *p-divisible groups*, Proc. Conf. Local Fields (Driebergen, 1966), 158–183.
+- S. Sen, *On automorphisms of local fields*, Ann. of Math. 90 (1969), 33–46.
+- J. Ax, *Zeros of polynomials over local fields — the Galois action*, J. Algebra 15 (1970), 417–428.

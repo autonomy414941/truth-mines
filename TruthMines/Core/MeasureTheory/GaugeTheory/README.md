@@ -727,9 +727,17 @@ comparisons are checked by kernel reduction.
 
 This is the one-plaquette character series, not the separate physical
 transfer-eigenvalue series or a continuum mass-gap assertion. It uses the
-canonical SU(2) Haar/Wilson data and the Weyl character polynomials; it
-does not identify those polynomials with traces in an abstract
-representation-theory API.
+canonical SU(2) Haar/Wilson data and the Weyl character polynomials.
+[UnitaryDual](SU2WilsonBessel/UnitaryDual.lean) identifies those polynomials
+with the characters of all genuine continuous irreducible unitary classes,
+without repetition: spin `m/2` has dimension `m+1`. The relative coefficient
+of each actual representation is the modified Bessel ratio above.
+[SurfaceAmplitude](SU2WilsonBessel/SurfaceAmplitude.lean) applies this
+identification to a one-face Wilson lattice surface: for any genus and fixed
+boundary holonomy, the normalized amplitude is the sum of the Bessel-weighted
+spin characters with one inverse dimension squared per handle. This uses
+the full product Haar measure on the handle variables; it does not identify
+a continuum heat-kernel measure.
 
 ### Wilson boundary Schwinger sampling
 
@@ -768,3 +776,14 @@ trace-zero chart, cubic log-linear error, chart independence, and
 two-sided equivariance. The native Wilson rectangular Stokes word gives
 the small-curvature condition for its averaged contours and proves
 covariance under the existing site gauge transformation.
+
+### Oriented surface holonomy
+
+[`SurfaceHolonomy.lean`](SurfaceHolonomy.lean) gives the compact-group Frobenius
+surface-word formula for every genus. The holonomy is the ordered product
+of commutators of independent pairs of Haar edges. For an irreducible unitary
+representation of dimension `d`, averaging its matrix at the holonomy times
+a fixed boundary element multiplies its boundary matrix by `d^(-2g)`.
+`SurfaceHolonomy.frobenius_surface_integral` integrates any absolutely
+summable normalized-character expansion directly over all Haar handles.
+This is an exact group integration identity, not a claim about a continuum limit.
