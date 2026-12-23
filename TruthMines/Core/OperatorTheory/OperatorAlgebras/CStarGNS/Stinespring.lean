@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Analysis.InnerProductSpace.Adjoint
 public import Mathlib.LinearAlgebra.TensorProduct.Basic
+public import Mathlib.LinearAlgebra.TensorProduct.Finiteness
 public import TruthMines.Core.OperatorTheory.OperatorAlgebras.CStarGNS.CompletePositivity
 public import TruthMines.Core.OperatorTheory.OperatorAlgebras.CStarGNS.GNS
 public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Completion
@@ -42,6 +43,8 @@ product core `stinespringCore Φ` on the algebraic tensor product `A ⊗[ℂ] H`
 * W. F. Stinespring, *Positive functions on C*-algebras*, Proc. AMS 6 (1955), 211–216.
 * R. V. Kadison, *A generalized Schwarz inequality and algebraic invariants for operator
   algebras*, Ann. of Math. 56 (1952), 494–503.
+* M.-D. Choi, *A Schwarz inequality for positive linear maps on C*-algebras*,
+  Illinois J. Math. 18 (1974), 565–574.
 * V. Paulsen, *Completely Bounded Maps and Operator Algebras*, Theorem 4.1.
 * M. Takesaki, *Theory of Operator Algebras I*, Theorem IV.3.6.
 -/
@@ -55,29 +58,10 @@ open scoped BigOperators ComplexOrder InnerProductSpace TensorProduct CStarAlgeb
 
 namespace TruthMines.Core.OperatorTheory.OperatorAlgebras
 
-section Helpers
-
-/-- Every element of `A ⊗[ℂ] H` can be written as a finite sum of pure tensors indexed by `Fin k`. -/
-private theorem exists_fin_sum_tmul {A H : Type*} [AddCommGroup A] [Module ℂ A]
-    [AddCommGroup H] [Module ℂ H] (u : A ⊗[ℂ] H) :
-    ∃ (k : ℕ) (a : Fin k → A) (v : Fin k → H), u = ∑ i : Fin k, a i ⊗ₜ[ℂ] v i := by
-  induction u using TensorProduct.inductionOn with
-  | tmul a v => exact ⟨1, fun _ => a, fun _ => v, by simp⟩
-  | add x y hx hy =>
-    obtain ⟨k₁, a₁, v₁, rfl⟩ := hx
-    obtain ⟨k₂, a₂, v₂, rfl⟩ := hy
-    refine ⟨k₁ + k₂, Fin.append a₁ a₂, Fin.append v₁ v₂, ?_⟩
-    rw [Fin.sum_univ_add]
-    congr 1 <;> refine Finset.sum_congr rfl fun i _ => ?_ <;> simp
-
-end Helpers
-
 section StinespringConstruction
 
 variable {A : Type*} [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-
-
 
 /-- Right-hand linear functional `b ⊗ₜ w ↦ ⟪v, Φ (star a * b) w⟫_ℂ` on `A ⊗[ℂ] H`. -/
 def stinespringInnerRight (Φ : A →CP (H →L[ℂ] H)) (a : A) (v : H) : (A ⊗[ℂ] H) →ₗ[ℂ] ℂ :=
@@ -179,7 +163,7 @@ def stinespringCore (Φ : A →CP (H →L[ℂ] H)) : PreInnerProductSpace.Core �
     | add u₁ u₁' h1 h2 =>
       simp [map_add, h1, h2]
   re_inner_nonneg u := by
-    obtain ⟨k, a, v, hu⟩ := exists_fin_sum_tmul u
+    obtain ⟨k, a, v, hu⟩ := TensorProduct.exists_sum_tmul_eq u
     have hsum : stinespringInnerBilin Φ u u =
         ∑ i : Fin k, ∑ j : Fin k, ⟪v i, Φ (star (a i) * a j) (v j)⟫_ℂ := by
       rw [hu]
@@ -236,7 +220,7 @@ def leftMulPreStinespring (Φ : A →CP (H →L[ℂ] H)) (a : A) :
   let L' : PreStinespring Φ →ₗ[ℂ] PreStinespring Φ := L
   L'.mkContinuous ‖a‖ fun x => by
     let u : A ⊗[ℂ] H := x
-    obtain ⟨k, b, v, hu⟩ := exists_fin_sum_tmul u
+    obtain ⟨k, b, v, hu⟩ := TensorProduct.exists_sum_tmul_eq u
     rw [← sq_le_sq₀ (norm_nonneg _) (by positivity), mul_pow]
     have hx_inner : ‖x‖ ^ 2 =
         (∑ i : Fin k, ∑ j : Fin k, ⟪v i, Φ (star (b i) * b j) (v j)⟫_ℂ).re := by
@@ -728,15 +712,9 @@ theorem kadison_schwarz_norm_sq {Φ : A →CP (H →L[ℂ] H)} (h1 : Φ 1 = 1) (
     ‖Φ a x‖ ^ 2 ≤ (⟪x, Φ (star a * a) x⟫_ℂ).re := by
   have h := kadison_schwarz_norm_sq_general Φ a x
   have hn : ‖Φ 1‖ ≤ 1 := norm_map_one_le_one h1
-  have hnn : 0 ≤ (⟪x, Φ (star a * a) x⟫_ℂ).re := by
-    have hpos : 0 ≤ Φ (star a * a) := map_nonneg Φ (star_mul_self_nonneg a)
-    have hval := (ContinuousLinearMap.isPositive_iff_complex (Φ (star a * a))).mp
-      (ContinuousLinearMap.nonneg_iff_isPositive.mp hpos) x
-    have hval' : ((⟪Φ (star a * a) x, x⟫_ℂ).re : ℂ) = ⟪Φ (star a * a) x, x⟫_ℂ := hval.1
-    have hc : ⟪x, Φ (star a * a) x⟫_ℂ = ⟪Φ (star a * a) x, x⟫_ℂ := by
-      rw [← inner_conj_symm, ← hval', Complex.conj_ofReal]
-    rw [hc]
-    exact hval.2
+  have hnn : 0 ≤ (⟪x, Φ (star a * a) x⟫_ℂ).re :=
+    (ContinuousLinearMap.nonneg_iff_isPositive.mp
+      (map_nonneg Φ (star_mul_self_nonneg a))).re_inner_nonneg_right x
   calc ‖Φ a x‖ ^ 2 ≤ ‖Φ 1‖ * (⟪x, Φ (star a * a) x⟫_ℂ).re := h
     _ ≤ 1 * (⟪x, Φ (star a * a) x⟫_ℂ).re := mul_le_mul_of_nonneg_right hn hnn
     _ = (⟪x, Φ (star a * a) x⟫_ℂ).re := one_mul _

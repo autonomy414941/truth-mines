@@ -46,6 +46,23 @@ open scoped ComplexOrder InnerProductSpace NNReal
 
 namespace TruthMines.Core.OperatorTheory.OperatorAlgebras
 
+/-- A bounded operator on a complex inner product space is positive if and only if its
+right-hand quadratic form is nonnegative in `ComplexOrder`. -/
+theorem isPositive_iff_inner_right {H : Type*}
+    [NormedAddCommGroup H] [InnerProductSpace ℂ H] (T : H →L[ℂ] H) :
+    T.IsPositive ↔ ∀ v, 0 ≤ ⟪v, T v⟫_ℂ := by
+  refine ⟨fun h v => h.inner_nonneg_right v, ?_⟩
+  rw [ContinuousLinearMap.isPositive_iff_complex]
+  intro h v
+  have hv := Complex.nonneg_iff.mp (h v)
+  refine ⟨Complex.ext rfl ?_, ?_⟩
+  · change (0 : ℝ) = (⟪T v, v⟫_ℂ).im
+    have hi : (⟪T v, v⟫_ℂ).im = -(⟪v, T v⟫_ℂ).im :=
+      inner_im_symm (𝕜 := ℂ) (T v) v
+    rw [hi, ← hv.2, neg_zero]
+  · rw [inner_re_symm]
+    exact hv.1
+
 section PositiveFunctional
 
 variable {A : Type*} [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
@@ -218,23 +235,9 @@ def vectorStateMap {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] 
   map_smul' c a := by simp [inner_smul_right]
   monotone' a b hab := by
     change ⟪ξ, π a ξ⟫_ℂ ≤ ⟪ξ, π b ξ⟫_ℂ
-    have hnonneg : 0 ≤ π (b - a) := map_nonneg π (sub_nonneg.mpr hab)
-    have hpos : (π (b - a)).IsPositive := ContinuousLinearMap.nonneg_iff_isPositive.mp hnonneg
-    have hval : ((⟪(π (b - a)) ξ, ξ⟫_ℂ).re : ℂ) = ⟪(π (b - a)) ξ, ξ⟫_ℂ ∧
-        0 ≤ (⟪(π (b - a)) ξ, ξ⟫_ℂ).re :=
-      (ContinuousLinearMap.isPositive_iff_complex (π (b - a))).mp hpos ξ
-    have hconj : ⟪ξ, π (b - a) ξ⟫_ℂ = ⟪π (b - a) ξ, ξ⟫_ℂ := by
-      rw [← inner_conj_symm, ← hval.1, Complex.conj_ofReal]
-    rw [Complex.le_def]
-    have hsub : ⟪ξ, π b ξ⟫_ℂ - ⟪ξ, π a ξ⟫_ℂ = ⟪π (b - a) ξ, ξ⟫_ℂ := by
-      rw [← inner_sub_right, ← sub_apply, ← map_sub, hconj]
-    constructor
-    · have := congr_arg Complex.re hsub
-      rw [Complex.sub_re] at this
-      linarith [hval.2]
-    · have := congr_arg Complex.im hsub
-      rw [Complex.sub_im, ← hval.1, Complex.ofReal_im] at this
-      linarith
+    rw [← sub_nonneg, ← inner_sub_right, ← sub_apply, ← map_sub]
+    exact (ContinuousLinearMap.nonneg_iff_isPositive.mp
+      (map_nonneg π (sub_nonneg.mpr hab))).inner_nonneg_right ξ
 
 @[simp]
 theorem vectorStateMap_apply {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]

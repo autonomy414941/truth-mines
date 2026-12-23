@@ -149,36 +149,18 @@ theorem cstarMatrix_clm_nonneg_iff (M : CStarMatrix (Fin k) (Fin k) (H →L[ℂ]
     0 ≤ M ↔ ∀ v : Fin k → H, 0 ≤ ∑ i : Fin k, ∑ j : Fin k, ⟪v i, M i j (v j)⟫_ℂ := by
   have hnonneg : 0 ≤ M ↔ 0 ≤ cstarMatrixCLMEquiv k H M := by
     simpa [map_zero] using (map_le_map_iff (cstarMatrixCLMEquiv k H) (a := 0) (b := M)).symm
-  rw [hnonneg,
-    ContinuousLinearMap.nonneg_iff_isPositive, ContinuousLinearMap.isPositive_iff_complex]
+  rw [hnonneg, ContinuousLinearMap.nonneg_iff_isPositive, isPositive_iff_inner_right]
   have hinner : ∀ v : PiLp 2 (fun _ : Fin k => H),
       ⟪v, cstarMatrixCLMEquiv k H M v⟫_ℂ =
         ∑ i : Fin k, ∑ j : Fin k, ⟪v i, M i j (v j)⟫_ℂ := by
     intro v
     change ⟪v, cstarMatrixToCLM M v⟫_ℂ = _
     simp [PiLp.inner_apply, inner_sum]
-  have hcomplex : ∀ z : ℂ, ((z.re : ℂ) = z ∧ 0 ≤ z.re) ↔ 0 ≤ star z := by
-    intro z
-    rw [Complex.nonneg_iff, Complex.star_def, Complex.conj_re, Complex.conj_im]
-    constructor
-    · rintro ⟨hre, hnn⟩
-      refine ⟨hnn, ?_⟩
-      have him := congr_arg Complex.im hre
-      simp only [Complex.ofReal_im] at him
-      simp [← him]
-    · rintro ⟨hnn, him⟩
-      refine ⟨Complex.ext rfl ?_, hnn⟩
-      simp only [Complex.ofReal_im]
-      linarith
   constructor
   · intro h v
-    have hv := (hcomplex _).mp (h (WithLp.toLp 2 v))
-    rw [← inner_conj_symm, ← Complex.star_def, hinner (WithLp.toLp 2 v), star_star] at hv
-    exact hv
+    simpa [hinner (WithLp.toLp 2 v)] using h (WithLp.toLp 2 v)
   · intro h v
-    refine (hcomplex _).mpr ?_
-    rw [← inner_conj_symm, ← Complex.star_def, hinner v, star_star]
-    exact h (fun i => v i)
+    simpa [hinner v] using h (fun i => v i)
 
 end MatrixCLM
 

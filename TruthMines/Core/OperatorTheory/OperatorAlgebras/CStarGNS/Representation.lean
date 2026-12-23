@@ -2,7 +2,9 @@ module
 
 public import Mathlib.Analysis.Convex.Extreme
 public import Mathlib.Analysis.InnerProductSpace.Dual
+public import Mathlib.Algebra.Star.Center
 public import Mathlib.Analysis.InnerProductSpace.l2Space
+public import Mathlib.Analysis.Normed.Lp.lpHolder
 public import TruthMines.Core.OperatorTheory.OperatorAlgebras.Bicommutant
 public import TruthMines.Core.OperatorTheory.OperatorAlgebras.CStarGNS.GNS
 
@@ -60,57 +62,10 @@ abbrev StateGNSSpace (φ : stateSet A) :=
 abbrev UniversalGNSSpace (A : Type*) [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A] :=
   lp (StateGNSSpace (A := A)) 2
 
-/-- Coordinatewise action of `a : A` on `UniversalGNSSpace A` as a linear map. -/
-def universalGNSLin (a : A) : UniversalGNSSpace A →ₗ[ℂ] UniversalGNSSpace A where
-  toFun x :=
-    ⟨(fun φ => (toPositiveLinearMap (stateSet_mono φ.2)).gnsStarAlgHom a (x φ) :
-        PreLp (StateGNSSpace (A := A))), by
-      show Memℓp (fun φ : stateSet A =>
-        (toPositiveLinearMap (stateSet_mono φ.2)).gnsStarAlgHom a (x φ)) 2
-      rw [memℓp_gen_iff (by norm_num : (0 : ℝ) < (2 : ℝ≥0∞).toReal)]
-      have hx := (memℓp_gen_iff (by norm_num : (0 : ℝ) < (2 : ℝ≥0∞).toReal)).mp x.2
-      refine Summable.of_nonneg_of_le (fun φ => by positivity) (fun φ => ?_)
-        (hx.mul_left (‖a‖ ^ (2 : ℝ)))
-      have hle : ‖(toPositiveLinearMap (stateSet_mono φ.2)).gnsStarAlgHom a (x φ)‖ ≤ ‖a‖ * ‖x φ‖ :=
-        ((toPositiveLinearMap (stateSet_mono φ.2)).gnsStarAlgHom a).le_opNorm (x φ) |>.trans
-          (mul_le_mul_of_nonneg_right (norm_gnsStarAlgHom_le _ a) (norm_nonneg _))
-      calc ‖(toPositiveLinearMap (stateSet_mono φ.2)).gnsStarAlgHom a (x φ)‖ ^ (2 : ℝ)
-          ≤ (‖a‖ * ‖x φ‖) ^ (2 : ℝ) := Real.rpow_le_rpow (norm_nonneg _) hle (by norm_num)
-        _ = ‖a‖ ^ (2 : ℝ) * ‖x φ‖ ^ (2 : ℝ) := Real.mul_rpow (norm_nonneg _) (norm_nonneg _)⟩
-  map_add' x y := by
-    ext φ
-    exact ((toPositiveLinearMap (stateSet_mono φ.2)).gnsStarAlgHom a).map_add (x φ) (y φ)
-  map_smul' c x := by
-    ext φ
-    exact ((toPositiveLinearMap (stateSet_mono φ.2)).gnsStarAlgHom a).map_smul c (x φ)
-
-theorem universalGNSLin_bound (a : A) (x : UniversalGNSSpace A) :
-    ‖universalGNSLin a x‖ ≤ ‖a‖ * ‖x‖ := by
-      rw [← sq_le_sq₀ (norm_nonneg _) (by positivity), mul_pow]
-      have h2 : (2 : ℝ≥0∞).toReal = (2 : ℝ) := by norm_num
-      rw [← Real.rpow_two ‖universalGNSLin a x‖, ← Real.rpow_two ‖x‖, ← h2,
-        lp.norm_rpow_eq_tsum (by norm_num : (0 : ℝ) < (2 : ℝ≥0∞).toReal),
-        lp.norm_rpow_eq_tsum (by norm_num : (0 : ℝ) < (2 : ℝ≥0∞).toReal)]
-      have hx := (memℓp_gen_iff (by norm_num : (0 : ℝ) < (2 : ℝ≥0∞).toReal)).mp x.2
-      simp only [ENNReal.toReal_ofNat, Real.rpow_two] at hx ⊢
-      rw [← tsum_mul_left]
-      have hLHS : Summable fun φ : stateSet A =>
-          ‖(toPositiveLinearMap (stateSet_mono φ.2)).gnsStarAlgHom a (x φ)‖ ^ 2 := by
-        refine Summable.of_nonneg_of_le (fun _ => sq_nonneg _) (fun φ => ?_)
-          (hx.mul_left (‖a‖ ^ 2))
-        have hle := ((toPositiveLinearMap (stateSet_mono φ.2)).gnsStarAlgHom a).le_opNorm (x φ) |>.trans
-          (mul_le_mul_of_nonneg_right (norm_gnsStarAlgHom_le _ a) (norm_nonneg _))
-        rw [← mul_pow]
-        exact pow_le_pow_left₀ (norm_nonneg _) hle 2
-      refine hLHS.tsum_le_tsum (fun φ => ?_) (hx.mul_left (‖a‖ ^ 2))
-      have hle := ((toPositiveLinearMap (stateSet_mono φ.2)).gnsStarAlgHom a).le_opNorm (x φ) |>.trans
-        (mul_le_mul_of_nonneg_right (norm_gnsStarAlgHom_le _ a) (norm_nonneg _))
-      rw [← mul_pow]
-      exact pow_le_pow_left₀ (norm_nonneg _) hle 2
-
-/-- Coordinatewise action of `a : A` on `UniversalGNSSpace A`. -/
+/-- Coordinatewise action of `a : A` on `UniversalGNSSpace A`, via Mathlib's `lp.mapCLM`. -/
 def universalGNSOp (a : A) : UniversalGNSSpace A →L[ℂ] UniversalGNSSpace A :=
-  (universalGNSLin a).mkContinuous ‖a‖ (universalGNSLin_bound a)
+  lp.mapCLM 2 (fun φ : stateSet A => (toPositiveLinearMap (stateSet_mono φ.2)).gnsStarAlgHom a)
+    (norm_nonneg a) (fun _ => norm_gnsStarAlgHom_le _ a)
 
 @[simp]
 theorem universalGNSOp_apply (a : A) (x : UniversalGNSSpace A) (φ : stateSet A) :
@@ -151,8 +106,9 @@ theorem universalGNSRep_apply (a : A) (x : UniversalGNSSpace A) (φ : stateSet A
 /-- **Gelfand–Naimark Theorem (norm isometry)**: the universal GNS representation is isometric. -/
 theorem norm_universalGNSRep (a : A) : ‖universalGNSRep A a‖ = ‖a‖ := by
   apply le_antisymm
-  · exact LinearMap.mkContinuous_norm_le (universalGNSLin a) (norm_nonneg a)
-      (universalGNSLin_bound a)
+  · exact lp.norm_mapCLM_le 2
+      (fun φ : stateSet A => (toPositiveLinearMap (stateSet_mono φ.2)).gnsStarAlgHom a)
+      (norm_nonneg a) (fun _ => norm_gnsStarAlgHom_le _ a)
   · rcases subsingleton_or_nontrivial A with _ | _
     · rw [Subsingleton.elim a 0, norm_zero]; exact norm_nonneg (universalGNSRep A 0)
     · obtain ⟨φ, hφ, hval⟩ := exists_state_map_star_mul_self_eq_norm_sq a
@@ -242,15 +198,6 @@ def HasScalarCommutant {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ
     [CompleteSpace H] (π : A →⋆ₐ[ℂ] (H →L[ℂ] H)) : Prop :=
   ∀ T ∈ centralizer (π.range : Set (H →L[ℂ] H)), ∃ c : ℂ, T = c • (1 : H →L[ℂ] H)
 
-private theorem centralizer_range_star_mem (f : A →ₚ[ℂ] ℂ) {T : f.GNS →L[ℂ] f.GNS}
-    (hT : T ∈ centralizer (f.gnsStarAlgHom.range : Set (f.GNS →L[ℂ] f.GNS))) :
-    star T ∈ centralizer (f.gnsStarAlgHom.range : Set (f.GNS →L[ℂ] f.GNS)) := by
-  rintro _ ⟨a, rfl⟩
-  have h := hT (f.gnsStarAlgHom (star a)) ⟨star a, rfl⟩
-  have hs := congr_arg star h
-  simp only [star_mul, map_star, star_star] at hs
-  exact hs.symm
-
 private theorem mkCommutantState (f : A →ₚ[ℂ] ℂ)
     (P : f.GNS →L[ℂ] f.GNS) (hP : 0 ≤ P)
     (hPcomm : P ∈ centralizer (f.gnsStarAlgHom.range : Set (f.GNS →L[ℂ] f.GNS)))
@@ -319,13 +266,9 @@ private theorem mkCommutantState (f : A →ₚ[ℂ] ℂ)
 private theorem clm_nonneg_of_inner_re_nonneg {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℂ E] [CompleteSpace E] {T : E →L[ℂ] E}
     (h : ∀ x : E, 0 ≤ (⟪x, T x⟫_ℂ).re ∧ (⟪x, T x⟫_ℂ).im = 0) : 0 ≤ T := by
-  rw [ContinuousLinearMap.nonneg_iff_isPositive, ContinuousLinearMap.isPositive_iff_complex]
+  rw [ContinuousLinearMap.nonneg_iff_isPositive, isPositive_iff_inner_right]
   intro x
-  have ⟨hre, him⟩ := h x
-  have hc : ⟪T x, x⟫_ℂ = ⟪x, T x⟫_ℂ := by
-    rw [← inner_conj_symm, Complex.conj_eq_iff_im.mpr him]
-  rw [hc]
-  exact ⟨Complex.ext (by simp) (by simp [him]), hre⟩
+  exact Complex.nonneg_iff.mpr ⟨(h x).1, (h x).2.symm⟩
 
 private theorem shifted_selfAdjoint_op_props {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℂ E] [CompleteSpace E] {S : E →L[ℂ] E} (hSsa : IsSelfAdjoint S) :
@@ -509,7 +452,8 @@ private theorem isPureState_implies_scalarCommutant {φ : A →L[ℂ] ℂ} (hpur
   let f : A →ₚ[ℂ] ℂ := toPositiveLinearMap hpure.1.1
   let π := f.gnsStarAlgHom
   intro T hT
-  have hTstar := centralizer_range_star_mem f hT
+  have hTstar : star T ∈ centralizer (π.range : Set (f.GNS →L[ℂ] f.GNS)) :=
+    Set.star_mem_centralizer' (by rintro _ ⟨a, rfl⟩; exact ⟨star a, map_star π a⟩) hT
   set S₁ : f.GNS →L[ℂ] f.GNS := (realPart T : f.GNS →L[ℂ] f.GNS)
   set S₂ : f.GNS →L[ℂ] f.GNS := (imaginaryPart T : f.GNS →L[ℂ] f.GNS)
   have hS₁_comm : S₁ ∈ centralizer (π.range : Set (f.GNS →L[ℂ] f.GNS)) := by
@@ -692,7 +636,7 @@ private theorem scalarCommutant_implies_isPureState {φ : A →L[ℂ] ℂ} (hφ 
   have ht_ne : (t : ℂ) ≠ 0 := by exact_mod_cast ht.ne'
   exact mul_left_cancel₀ ht_ne this
 
-/-- **Pure states and irreducibility of GNS** (Takesaki I.9.22 / Dixmier 2.5.4):
+/-- **Pure states and scalar commutant** (Takesaki I.9.22 / Dixmier 2.5.4):
 a state `φ ∈ stateSet A` is a pure state (extreme point of `stateSet A`) if and only if the
 commutant of its GNS representation consists solely of scalar multiples of the identity. -/
 theorem isPureState_iff_commutant_eq_scalars {φ : A →L[ℂ] ℂ} (hφ : φ ∈ stateSet A) :
