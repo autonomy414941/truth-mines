@@ -157,6 +157,35 @@ by the existing fixed-line theorem. The package does not use or claim
 the whole Satake isomorphism, arbitrary spherical irreducibles, or a
 global multiplicity-one theorem.
 
+## Normalized spherical Satake isomorphism
+
+[Spherical/Satake.lean](Spherical/Satake.lean) gives
+`Spherical.finitePlaceNormalizedSatake`: for every positive rank and every
+finite place of a number field, the complex spherical Hecke algebra for
+the actual standard integral subgroup is isomorphic to the algebra of
+permutation-invariant Laurent polynomials. No Cartan-decomposition
+hypothesis is required from callers: the proof applies the existing
+`finitePlace_cartan` in uniformizer coordinates of the same finite place.
+
+[CompactOpenHecke.lean](CompactOpenHecke.lean) shares the finite right-coset
+sum with the existing minuscule operators. The opposite endomorphism
+algebra of the coset representation realizes convolution, and evaluation
+at the identity coset identifies it with the pinned Mathlib `HeckeRing`
+carrier. Its convolution is explicit rather than a competing global
+instance. Valuations of the exterior minors bound the Cartan labels of
+products; their top coefficient is a nonzero coset count. Induction in
+the dominance filtration then identifies monomials of the minuscule
+operators and the invertible central operator with a triangular basis.
+
+A minuscule operator of degree `r` maps to `(√q)^(r(n-r)) e_r`; the
+central uniformizer class maps to the product of the torus variables.
+This is the normalization of
+[Gross, §§2–3, especially (3.14)](https://people.math.harvard.edu/~gross/preprints/sat.pdf).
+The theorem `finitePlaceNormalizedSatake_eigenvalue` identifies evaluation
+of the transform at the existing unramified inducing values with the
+action of **every** convolution operator on the normalized
+principal-series fixed line, not just the minuscule generators.
+
 ## Spherical Godement–Jacquet integral
 
 [GodementJacquet/SphericalIntegral.lean](GodementJacquet/SphericalIntegral.lean)
