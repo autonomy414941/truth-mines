@@ -70,9 +70,6 @@ private lemma setLIntegral_eq_of_subset_of_ae_sdiff_eq_zero {α : Type*} [Measur
     rw [lintegral_congr_ae ((ae_restrict_iff' (hs₂.diff hs₁)).mpr hzero), lintegral_zero]
   rw [h0, add_zero]
 
-private def directionalDeriv (φ : M → ℝ) {p : M} (v : TangentSpace I p) : ℝ :=
-  mfderiv I 𝓘(ℝ, ℝ) φ p v
-
 /-- Regularity assumptions satisfied by both the boundaryless model `𝓘(ℝ, Euc)` and the
 half-space model `𝓡∂ (m + 1)`: the frontier of `range I` has zero Lebesgue measure, transition maps
 preserve the interior of `range I`, and the manifold interior is dense. -/
@@ -200,6 +197,55 @@ lemma isOpen_extendCoordChange_source_inter_interior (e₁ e₂ : OpenPartialHom
     e₂.open_source).inter isOpen_interior
 
 omit [MeasurableSpace M] [BorelSpace M] in
+private lemma extendCoordChange_overlap_props (hadm : AdmissibleModel I M)
+    {e₁ e₂ : OpenPartialHomeomorph M H}
+    (he₁ : e₁ ∈ IsManifold.maximalAtlas I ∞ M)
+    (he₂ : e₂ ∈ IsManifold.maximalAtlas I ∞ M) :
+    let s₁ := (I.extendCoordChange e₁ e₂).source ∩ interior (range I)
+    let s₂ := (I.extendCoordChange e₂ e₁).source ∩ interior (range I)
+    I.extendCoordChange e₁ e₂ '' s₁ = s₂ ∧
+      (∀ y ∈ s₁, HasFDerivWithinAt (I.extendCoordChange e₁ e₂)
+        (fderivWithin ℝ (I.extendCoordChange e₁ e₂) (range I) y) s₁ y) ∧
+      InjOn (I.extendCoordChange e₁ e₂) s₁ ∧
+      (∀ y ∈ s₁, (e₂.extend I).symm (I.extendCoordChange e₁ e₂ y) = (e₁.extend I).symm y) := by
+  refine ⟨?_, ?_, ((I.extendCoordChange e₁ e₂).injOn).mono inter_subset_left,
+    fun y hy => (e₂.extend I).left_inv hy.1.2⟩
+  · ext z
+    constructor
+    · rintro ⟨y, ⟨hy_ov, hy_int⟩, rfl⟩
+      exact ⟨(by rw [← I.extendCoordChange_symm]; exact (I.extendCoordChange e₁ e₂).map_source hy_ov :
+          I.extendCoordChange e₁ e₂ y ∈ (I.extendCoordChange e₂ e₁).source),
+        (hadm.transition_interior_iff he₁ he₂ y hy_ov).mpr hy_int⟩
+    · rintro ⟨hz_ov, hz_int⟩
+      refine ⟨I.extendCoordChange e₂ e₁ z,
+        ⟨(by rw [← I.extendCoordChange_symm]; exact (I.extendCoordChange e₂ e₁).map_source hz_ov :
+            I.extendCoordChange e₂ e₁ z ∈ (I.extendCoordChange e₁ e₂).source),
+          (hadm.transition_interior_iff he₂ he₁ z hz_ov).mpr hz_int⟩, ?_⟩
+      simp only [ModelWithCorners.extendCoordChange, PartialEquiv.coe_trans, Function.comp_apply]
+      rw [(e₁.extend I).left_inv (by simpa using hz_ov.2), (e₂.extend I).right_inv hz_ov.1]
+  · intro y hy
+    have hcd := ((I.contDiffOn_extendCoordChange he₁ he₂).of_le
+      (by simp : (1 : ℕ∞ω) ≤ (∞ : ℕ∞ω)) y hy.1).congr_set
+      (extendCoordChange_source_eventuallyEq_range (I := I) e₁ e₂ hy.1)
+    exact (hcd.differentiableWithinAt one_ne_zero).hasFDerivWithinAt.mono
+      (fun _ hw => e₁.extend_target_subset_range hw.1.1)
+
+omit [MeasurableSpace M] [BorelSpace M] in
+private lemma ae_sdiff_overlap_apply_eq_zero {α : Type*} [Zero α]
+    (hadm : AdmissibleModel I M) {ea eb : OpenPartialHomeomorph M H}
+    {f : M → α} (hsup : ∀ p : M, f p ≠ 0 → p ∈ ea.source ∩ eb.source) :
+    ∀ᵐ y ∂volume,
+      y ∈ (ea.extend I).target \ ((I.extendCoordChange ea eb).source ∩ interior (range I)) →
+        f ((ea.extend I).symm y) = 0 := by
+  filter_upwards [compl_mem_ae_iff.mpr hadm.volume_frontier_zero] with y hy_nfr hy_diff
+  have hy_r : y ∈ range I := ea.extend_target_subset_range hy_diff.1
+  have hy_int : y ∈ interior (range I) := by
+    by_contra hni; exact hy_nfr ⟨subset_closure hy_r, hni⟩
+  have hnot_eb : (ea.extend I).symm y ∉ eb.source := fun hmem =>
+    hy_diff.2 ⟨⟨hy_diff.1, (eb.extend_source (I := I)).symm ▸ hmem⟩, hy_int⟩
+  by_contra hne; exact hnot_eb (hsup _ hne).2
+
+omit [MeasurableSpace M] [BorelSpace M] in
 /-- Coordinate change-of-variables invariance of `chartLIntegral` for functions supported inside
 the overlap of two maximal-atlas charts. -/
 theorem chartLIntegral_eq_of_support_subset (hadm : AdmissibleModel I M)
@@ -223,44 +269,13 @@ theorem chartLIntegral_eq_of_support_subset (hadm : AdmissibleModel I M)
     refine setLIntegral_eq_of_subset_of_ae_sdiff_eq_zero
       (isOpen_extendCoordChange_source_inter_interior ea eb).measurableSet
       (measurableSet_extend_target ea) (fun _ hy => hy.1.1) ?_
-    filter_upwards [compl_mem_ae_iff.mpr hadm.volume_frontier_zero] with y hy_nfr hy_diff
-    have hy_r : y ∈ range I := ea.extend_target_subset_range hy_diff.1
-    have hy_int : y ∈ interior (range I) := by
-      by_contra hni; exact hy_nfr ⟨subset_closure hy_r, hni⟩
-    have hnot_eb : (ea.extend I).symm y ∉ eb.source := fun hmem =>
-      hy_diff.2 ⟨⟨hy_diff.1, (eb.extend_source (I := I)).symm ▸ hmem⟩, hy_int⟩
-    have hf0 : f ((ea.extend I).symm y) = 0 := by
-      by_contra hne; exact hnot_eb (hsup _ hne).2
-    rw [hf0, mul_zero]
+    filter_upwards [ae_sdiff_overlap_apply_eq_zero hadm hsup] with y hy0 hy_diff
+    rw [hy0 hy_diff, mul_zero]
   rw [hrestrict e₁ e₂ hsupp, hrestrict e₂ e₁ (fun p hp => (hsupp p hp).symm)]
-  have himg : I.extendCoordChange e₁ e₂ '' s₁ = s₂ := by
-    ext z
-    constructor
-    · rintro ⟨y, ⟨hy_ov, hy_int⟩, rfl⟩
-      exact ⟨(by rw [← I.extendCoordChange_symm]; exact (I.extendCoordChange e₁ e₂).map_source hy_ov : I.extendCoordChange e₁ e₂ y ∈ (I.extendCoordChange e₂ e₁).source),
-        (hadm.transition_interior_iff he₁ he₂ y hy_ov).mpr hy_int⟩
-    · rintro ⟨hz_ov, hz_int⟩
-      refine ⟨I.extendCoordChange e₂ e₁ z, ⟨(by rw [← I.extendCoordChange_symm]; exact (I.extendCoordChange e₂ e₁).map_source hz_ov : I.extendCoordChange e₂ e₁ z ∈ (I.extendCoordChange e₁ e₂).source),
-        (hadm.transition_interior_iff he₂ he₁ z hz_ov).mpr hz_int⟩, ?_⟩
-      simp only [ModelWithCorners.extendCoordChange, PartialEquiv.coe_trans, Function.comp_apply]
-      rw [(e₁.extend I).left_inv (by simpa using hz_ov.2), (e₂.extend I).right_inv hz_ov.1]
-  have hf' : ∀ y ∈ s₁,
-      HasFDerivWithinAt (I.extendCoordChange e₁ e₂)
-        (fderivWithin ℝ (I.extendCoordChange e₁ e₂) (range I) y) s₁ y := by
-    intro y hy
-    have hcd := ((I.contDiffOn_extendCoordChange he₁ he₂).of_le (by simp : (1 : ℕ∞ω) ≤ (∞ : ℕ∞ω)) y hy.1).congr_set
-      (extendCoordChange_source_eventuallyEq_range (I := I) e₁ e₂ hy.1)
-    exact (hcd.differentiableWithinAt one_ne_zero).hasFDerivWithinAt.mono
-      (fun _ hw => e₁.extend_target_subset_range hw.1.1)
-  have hinj : InjOn (I.extendCoordChange e₁ e₂) s₁ :=
-    ((I.extendCoordChange e₁ e₂).injOn).mono inter_subset_left
-  change ∫⁻ y in s₁, _ ∂volume = ∫⁻ y in s₂, _ ∂volume
+  obtain ⟨himg, hf', hinj, hbase⟩ := extendCoordChange_overlap_props hadm he₁ he₂
   rw [← himg, lintegral_image_eq_lintegral_abs_det_fderiv_mul volume hs₁_open.measurableSet hf' hinj]
   refine setLIntegral_congr_fun hs₁_open.measurableSet fun y hy => ?_
-  have hbase : (e₂.extend I).symm (I.extendCoordChange e₁ e₂ y) = (e₁.extend I).symm y := by
-    change (e₂.extend I).symm (e₂.extend I ((e₁.extend I).symm y)) = (e₁.extend I).symm y
-    exact (e₂.extend I).left_inv hy.1.2
-  rw [hbase, chartVolumeDensity_transform g he₁ he₂ hy.1, ENNReal.ofReal_mul (abs_nonneg _),
+  rw [hbase y hy, chartVolumeDensity_transform g he₁ he₂ hy.1, ENNReal.ofReal_mul (abs_nonneg _),
     mul_assoc]
 
 omit [MeasurableSpace M] [BorelSpace M] in
@@ -285,44 +300,13 @@ theorem chartIntegral_eq_of_support_subset (hadm : AdmissibleModel I M)
     intro ea eb hsup
     refine setIntegral_eq_of_subset_of_ae_sdiff_eq_zero
       (measurableSet_extend_target ea).nullMeasurableSet (fun _ hy => hy.1.1) ?_
-    filter_upwards [compl_mem_ae_iff.mpr hadm.volume_frontier_zero] with y hy_nfr hy_diff
-    have hy_r : y ∈ range I := ea.extend_target_subset_range hy_diff.1
-    have hy_int : y ∈ interior (range I) := by
-      by_contra hni; exact hy_nfr ⟨subset_closure hy_r, hni⟩
-    have hnot_eb : (ea.extend I).symm y ∉ eb.source := fun hmem =>
-      hy_diff.2 ⟨⟨hy_diff.1, (eb.extend_source (I := I)).symm ▸ hmem⟩, hy_int⟩
-    have hf0 : f ((ea.extend I).symm y) = 0 := by
-      by_contra hne; exact hnot_eb (hsup _ hne).2
-    rw [hf0, mul_zero]
+    filter_upwards [ae_sdiff_overlap_apply_eq_zero hadm hsup] with y hy0 hy_diff
+    rw [hy0 hy_diff, mul_zero]
   rw [hrestrict e₁ e₂ hsupp, hrestrict e₂ e₁ (fun p hp => (hsupp p hp).symm)]
-  have himg : I.extendCoordChange e₁ e₂ '' s₁ = s₂ := by
-    ext z
-    constructor
-    · rintro ⟨y, ⟨hy_ov, hy_int⟩, rfl⟩
-      exact ⟨(by rw [← I.extendCoordChange_symm]; exact (I.extendCoordChange e₁ e₂).map_source hy_ov : I.extendCoordChange e₁ e₂ y ∈ (I.extendCoordChange e₂ e₁).source),
-        (hadm.transition_interior_iff he₁ he₂ y hy_ov).mpr hy_int⟩
-    · rintro ⟨hz_ov, hz_int⟩
-      refine ⟨I.extendCoordChange e₂ e₁ z, ⟨(by rw [← I.extendCoordChange_symm]; exact (I.extendCoordChange e₂ e₁).map_source hz_ov : I.extendCoordChange e₂ e₁ z ∈ (I.extendCoordChange e₁ e₂).source),
-        (hadm.transition_interior_iff he₂ he₁ z hz_ov).mpr hz_int⟩, ?_⟩
-      simp only [ModelWithCorners.extendCoordChange, PartialEquiv.coe_trans, Function.comp_apply]
-      rw [(e₁.extend I).left_inv (by simpa using hz_ov.2), (e₂.extend I).right_inv hz_ov.1]
-  have hf' : ∀ y ∈ s₁,
-      HasFDerivWithinAt (I.extendCoordChange e₁ e₂)
-        (fderivWithin ℝ (I.extendCoordChange e₁ e₂) (range I) y) s₁ y := by
-    intro y hy
-    have hcd := ((I.contDiffOn_extendCoordChange he₁ he₂).of_le (by simp : (1 : ℕ∞ω) ≤ (∞ : ℕ∞ω)) y hy.1).congr_set
-      (extendCoordChange_source_eventuallyEq_range (I := I) e₁ e₂ hy.1)
-    exact (hcd.differentiableWithinAt one_ne_zero).hasFDerivWithinAt.mono
-      (fun _ hw => e₁.extend_target_subset_range hw.1.1)
-  have hinj : InjOn (I.extendCoordChange e₁ e₂) s₁ :=
-    ((I.extendCoordChange e₁ e₂).injOn).mono inter_subset_left
-  change ∫ y in s₁, _ ∂volume = ∫ y in s₂, _ ∂volume
+  obtain ⟨himg, hf', hinj, hbase⟩ := extendCoordChange_overlap_props hadm he₁ he₂
   rw [← himg, integral_image_eq_integral_abs_det_fderiv_smul volume hs₁_open.measurableSet hf' hinj]
   refine setIntegral_congr_fun hs₁_open.measurableSet fun y hy => ?_
-  have hbase : (e₂.extend I).symm (I.extendCoordChange e₁ e₂ y) = (e₁.extend I).symm y := by
-    change (e₂.extend I).symm (e₂.extend I ((e₁.extend I).symm y)) = (e₁.extend I).symm y
-    exact (e₂.extend I).left_inv hy.1.2
-  simp only [smul_eq_mul, hbase]
+  simp only [smul_eq_mul, hbase y hy]
   rw [chartVolumeDensity_transform g he₁ he₂ hy.1, mul_assoc]
 
 /-- The local measure obtained by pushing forward `√|det g| dV` along `(e.extend I).symm`. -/
@@ -916,14 +900,14 @@ theorem chartDivergence_eq_of_mem_inter (hadm : AdmissibleModel I M)
               hcomp_ev hnt_φ).fderivWithin (I.uniqueDiffOn y (ec.extend_target_subset_range hy))]
             simp only [zero_apply]
           rw [hrhs, hdiv0, mul_zero]
-      have hmf_cont : Continuous (fun x => directionalDeriv φ (X x)) := by
+      have hmf_cont : Continuous (fun x => mvfderiv I φ x (X x)) := by
         rw [continuous_iff_continuousAt]
         intro x
         by_cases hxs : x ∈ ea.source
-        · have hce : ∀ z ∈ ea.source, directionalDeriv φ (X z) =
+        · have hce : ∀ z ∈ ea.source, mvfderiv I φ z (X z) =
               fderiv ℝ b (ea.extend I z) (chartVecCoord ea X (ea.extend I z)) := by
             intro z hzs
-            unfold directionalDeriv
+            change mfderiv I 𝓘(ℝ, ℝ) φ z (X z) = _
             have h1 : φ =ᶠ[𝓝 z] b ∘ ea.extend I := by
               filter_upwards [ea.open_source.mem_nhds hzs] with w hw; exact ite_eq_left hw
             rw [h1.mfderiv_eq]
@@ -959,8 +943,8 @@ theorem chartDivergence_eq_of_mem_inter (hadm : AdmissibleModel I M)
           have hfev : φ =ᶠ[𝓝 z] (fun _ => (0 : ℝ)) := by
             filter_upwards [(isClosed_tsupport φ).isOpen_compl.mem_nhds hz] with w hw
             exact image_eq_zero_of_notMem_tsupport hw
-          change (0 : ℝ) = directionalDeriv φ (X z)
-          unfold directionalDeriv
+          change (0 : ℝ) = mvfderiv I φ z (X z)
+          change (0 : ℝ) = mfderiv I 𝓘(ℝ, ℝ) φ z (X z)
           rw [hfev.mfderiv_eq, mfderiv_const, ContinuousLinearMap.comp_apply, zero_apply, map_zero]; rfl
       have hterm_eq : ∀ (ec : OpenPartialHomeomorph M H)
           (hec : ec ∈ IsManifold.maximalAtlas I ∞ M) (hKM_ec : K_M ⊆ ec.source),
@@ -968,7 +952,7 @@ theorem chartDivergence_eq_of_mem_inter (hadm : AdmissibleModel I M)
             chartVolumeDensity g ec y * (φ ((ec.extend I).symm y) *
               chartDivergence g ec X ((ec.extend I).symm y)) ∂volume +
           ∫ y in (ec.extend I).target,
-            chartVolumeDensity g ec y * directionalDeriv φ (X ((ec.extend I).symm y)) ∂volume = 0 := by
+            chartVolumeDensity g ec y * mvfderiv I φ ((ec.extend I).symm y) (X ((ec.extend I).symm y)) ∂volume = 0 := by
         intro ec hec hKM_ec
         have hKc : IsCompact ((ec.extend I) '' K_M) :=
           hK_comp.image_of_continuousOn
@@ -994,10 +978,10 @@ theorem chartDivergence_eq_of_mem_inter (hadm : AdmissibleModel I M)
               (ec.extend I).right_inv hyt⟩
           rw [hφ0, zero_mul, mul_zero]
         have hint2 : IntegrableOn (fun y => chartVolumeDensity g ec y *
-            directionalDeriv φ (X ((ec.extend I).symm y)))
+            mvfderiv I φ ((ec.extend I).symm y) (X ((ec.extend I).symm y)))
             (ec.extend I).target volume := by
           have hc : ContinuousOn (fun y => chartVolumeDensity g ec y *
-              directionalDeriv φ (X ((ec.extend I).symm y)))
+              mvfderiv I φ ((ec.extend I).symm y) (X ((ec.extend I).symm y)))
               (ec.extend I).target :=
             (chartVolumeDensity_contDiffOn g hec).continuousOn.mul
               (hmf_cont.comp_continuousOn (ec.continuousOn_extend_symm))
@@ -1009,8 +993,8 @@ theorem chartDivergence_eq_of_mem_inter (hadm : AdmissibleModel I M)
           have hfev : φ =ᶠ[𝓝 ((ec.extend I).symm y)] (fun _ => (0 : ℝ)) := by
             filter_upwards [(isClosed_tsupport φ).isOpen_compl.mem_nhds hnt] with z hz
             exact image_eq_zero_of_notMem_tsupport hz
-          have h0 : directionalDeriv φ (X ((ec.extend I).symm y)) = 0 := by
-            unfold directionalDeriv
+          have h0 : mvfderiv I φ ((ec.extend I).symm y) (X ((ec.extend I).symm y)) = 0 := by
+            change mfderiv I 𝓘(ℝ, ℝ) φ ((ec.extend I).symm y) (X ((ec.extend I).symm y)) = 0
             rw [hfev.mfderiv_eq, mfderiv_const]
             rfl
           rw [h0, mul_zero]
@@ -1022,7 +1006,7 @@ theorem chartDivergence_eq_of_mem_inter (hadm : AdmissibleModel I M)
         rw [chartDivergence_smul g hec (hφ_smooth.of_le (by simp)) hX hxs, hrt, mul_add]
         congr 1
         · congr 1
-          have hval : directionalDeriv φ (X ((ec.extend I).symm y)) =
+          have hval : mvfderiv I φ ((ec.extend I).symm y) (X ((ec.extend I).symm y)) =
               fderivWithin ℝ (φ ∘ (ec.extend I).symm) (range I) y (chartVecCoord ec X y) := by
             have h1 : φ =ᶠ[𝓝 ((ec.extend I).symm y)] (φ ∘ (ec.extend I).symm) ∘ ec.extend I := by
               filter_upwards [ec.open_source.mem_nhds hxs] with z hz
@@ -1030,26 +1014,9 @@ theorem chartDivergence_eq_of_mem_inter (hadm : AdmissibleModel I M)
             have hd1 : MDifferentiableAt I 𝓘(ℝ, Euc) (ec.extend I) ((ec.extend I).symm y) :=
               ((ec.contMDiffOn_extend (I := I) hec).contMDiffAt (ec.open_source.mem_nhds hxs)).mdifferentiableAt
                 (by simp : (∞ : ℕ∞ω) ≠ 0)
-            have h_img_eq : I '' ec.target = (ec.extend I).target := by
-              ext z
-              simp only [mem_image, mem_extend_target_iff]
-              constructor
-              · rintro ⟨w, hw, rfl⟩
-                exact ⟨mem_range_self w, by rwa [I.left_inv]⟩
-              · rintro ⟨⟨w, rfl⟩, hw⟩
-                exact ⟨w, by rwa [I.left_inv] at hw, rfl⟩
             have hd2 : MDifferentiableWithinAt 𝓘(ℝ, Euc) 𝓘(ℝ, ℝ) (φ ∘ (ec.extend I).symm) (range I) y := by
               have hcm : ContMDiffWithinAt 𝓘(ℝ, Euc) I ∞ (ec.extend I).symm (range I) y :=
-                ((contMDiffOn_extend_symm hec) y (h_img_eq.symm ▸ hy)).mono_of_mem_nhdsWithin
-                  (by
-                    rw [h_img_eq]
-                    exact Filter.mem_of_superset
-                      (Filter.inter_mem
-                        ((extend_target_eventuallyEq_range (I := I) ec hy).filter_mono
-                          nhdsWithin_le_nhds)
-                        self_mem_nhdsWithin)
-                      fun z ⟨hz_eq, hz_r⟩ =>
-                        (show (z ∈ (ec.extend I).target) = (z ∈ range I) from hz_eq).symm ▸ hz_r)
+                contMDiffWithinAt_extend_symm_range hec hy
               have hcmd : ContMDiffWithinAt 𝓘(ℝ, Euc) 𝓘(ℝ, ℝ) ∞ (φ ∘ (ec.extend I).symm) (range I) y :=
                 (hφ_smooth ((ec.extend I).symm y)).comp_contMDiffWithinAt y hcm
               exact hcmd.mdifferentiableWithinAt (by simp : (∞ : ℕ∞ω) ≠ 0)
@@ -1057,7 +1024,7 @@ theorem chartDivergence_eq_of_mem_inter (hadm : AdmissibleModel I M)
               (s := univ) (u := range I) hd2 hd1.mdifferentiableWithinAt
               (fun _ _ => mem_range_self _) (uniqueMDiffWithinAt_univ I) hrt
             rw [mfderivWithin_univ, mfderivWithin_univ] at hmf
-            unfold directionalDeriv
+            change mfderiv I 𝓘(ℝ, ℝ) φ ((ec.extend I).symm y) (X ((ec.extend I).symm y)) = _
             rw [h1.mfderiv_eq]
             have happ := congrArg (fun L => L (X ((ec.extend I).symm y))) hmf
             rw [mfderivWithin_eq_fderivWithin] at happ
@@ -1067,17 +1034,17 @@ theorem chartDivergence_eq_of_mem_inter (hadm : AdmissibleModel I M)
       have h2 := hterm_eq eb heb (fun x hx => (hK_W hx).1.1.2)
       have hswap_dφ :
           ∫ y in (ea.extend I).target,
-            chartVolumeDensity g ea y * directionalDeriv φ (X ((ea.extend I).symm y)) ∂volume =
+            chartVolumeDensity g ea y * mvfderiv I φ ((ea.extend I).symm y) (X ((ea.extend I).symm y)) ∂volume =
           ∫ y in (eb.extend I).target,
-            chartVolumeDensity g eb y * directionalDeriv φ (X ((eb.extend I).symm y)) ∂volume :=
+            chartVolumeDensity g eb y * mvfderiv I φ ((eb.extend I).symm y) (X ((eb.extend I).symm y)) ∂volume :=
         chartIntegral_eq_of_support_subset hadm g hea heb
-          (f := fun x => directionalDeriv φ (X x)) fun x hx => by
+          (f := fun x => mvfderiv I φ x (X x)) fun x hx => by
           have hts : x ∈ tsupport φ := by
             by_contra hnt
             have hfev : φ =ᶠ[𝓝 x] (fun _ => (0 : ℝ)) := by
               filter_upwards [(isClosed_tsupport φ).isOpen_compl.mem_nhds hnt] with z hz
               exact image_eq_zero_of_notMem_tsupport hz
-            exact hx (by unfold directionalDeriv; rw [hfev.mfderiv_eq, mfderiv_const]; rfl)
+            exact hx (by change mfderiv I 𝓘(ℝ, ℝ) φ x (X x) = 0; rw [hfev.mfderiv_eq, mfderiv_const]; rfl)
           exact (hK_W (hφ_tsupp hts)).1.1
       have hswap_div :
           ∫ y in (eb.extend I).target,

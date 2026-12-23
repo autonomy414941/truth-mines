@@ -182,16 +182,8 @@ theorem inv_zero_zero_eq_det_submatrix_div_det {m : ℕ}
     (G : Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ) :
     G⁻¹ 0 0 = (G.submatrix Fin.succ Fin.succ).det / G.det := by
   rw [Matrix.inv_def, Matrix.smul_apply, smul_eq_mul, Ring.inverse_eq_inv',
-    Matrix.adjugate_apply]
-  have hdet_upd : (G.updateRow 0 (Pi.single 0 1)).det = (G.submatrix Fin.succ Fin.succ).det := by
-    rw [Matrix.det_succ_row_zero, Finset.sum_eq_single (0 : Fin (m + 1))]
-    · simp only [Fin.val_zero, pow_zero, one_mul, Matrix.updateRow_self, Pi.single_eq_same,
-        Fin.succAbove_zero]
-      congr 1
-    · intro j _ hj
-      simp [Pi.single_eq_of_ne hj]
-    · intro h; exact (h (Finset.mem_univ _)).elim
-  rw [hdet_upd, div_eq_inv_mul]
+    Matrix.adjugate_fin_succ_eq_det_submatrix, div_eq_inv_mul]
+  simp
 
 /-- Outward normal sign `ε = sign((G⁻¹) 0 0) ∈ {1, -1}` (`-1` for spacelike boundary in
 Lorentzian signature, `+1` for timelike or Riemannian boundary). -/

@@ -1012,23 +1012,15 @@ theorem metricDivergence_eq_covDivergence (hadm : AdmissibleModel I M) [T2Space 
               (EuclideanSpace.single i 1) • b j +
             Xc j p • cov (E_fld j) p (E_fld i p)) := by
     intro i
-    have hcongr := (cov.isCovariantDerivativeOnUniv.mono (subset_univ U)).congr_of_eqOn
-      (σ := X) (σ' := fun q => ∑ j : Fin n, Xc j q • E_fld j q)
-      (s := U)
-      (hX.mdifferentiableAt one_ne_zero)
-      (MDifferentiableAt.sum_section fun j _ => (hXc_md j).smul_section (hE_md j p hpU))
-      (hU_open.mem_nhds hpU) hX_eq_sum
-    rw [hcongr]
-    change (cov (fun q => ∑ j ∈ Finset.univ, (Xc j • E_fld j) q) p) (b i) = _
-    rw [ConnectionCoefficients.connection_sum cov p (fun j => Xc j • E_fld j) Finset.univ (fun j _ => (hXc_md j).smul_section (hE_md j p hpU)),
-      sum_apply]
+    rw [ConnectionCoefficients.differentiate_coefficients cov (b i) X E_fld Xc
+      (hX.mdifferentiableAt one_ne_zero) (fun j => hE_md j p hpU) hXc_md
+      (Filter.eventually_of_mem (hU_open.mem_nhds hpU) hX_eq_sum)]
     refine Finset.sum_congr rfl fun j _ => ?_
-    rw [cov.isCovariantDerivativeOnUniv.leibniz (hE_md j p hpU) (hXc_md j),
-      add_apply, smul_apply, ContinuousLinearMap.smulRight_apply,
-      ← hE_basis i p hpU, ← hE_basis j p hpU, add_comm]
+    rw [← hE_basis i p hpU, ← hE_basis j p hpU, add_comm]
     congr 1
     congr 1
-    rw [show (d% (Xc j) p) (E_fld i p) = mfderiv I 𝓘(ℝ, ℝ) (Xc j) p (E_fld i p) from rfl, hrate]
+    rw [show mvfderiv I (Xc j) p (E_fld i p) = mfderiv I 𝓘(ℝ, ℝ) (Xc j) p (E_fld i p) from rfl,
+      hrate]
     have hev2 : (Xc j ∘ (e.extend I).symm) =ᶠ[𝓝[range I] (e.extend I p)]
         (fun y => chartVecCoord e X y j) := by
       filter_upwards [extend_target_mem_nhdsWithin_range e hp_t] with y hy

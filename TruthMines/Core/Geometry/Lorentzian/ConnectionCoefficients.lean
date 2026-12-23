@@ -15,11 +15,9 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
 local notation "Field" => PseudoRiemannianMetric.TangentField I M
 
-/-- Finite-sum linearity of a covariant derivative at a point where every summand is
-differentiable. -/
-theorem connection_sum {ι : Type*}
+private theorem connection_sum {ι : Type*}
     (D : CovariantDerivative I E (TangentSpace I : M → Type _)) (p : M)
-    (s : ι → Field) (t : Finset ι) (hs : ∀ i ∈ t, MDiffAt (T% (s i)) p) :
+    (s : ι → Field) (t : Finset ι) (hs : ∀ i, MDiffAt (T% (s i)) p) :
     D (fun q => ∑ i ∈ t, s i q) p = ∑ i ∈ t, D (s i) p := by
   classical
   induction t using Finset.induction_on with
@@ -27,12 +25,10 @@ theorem connection_sum {ι : Type*}
     simp only [Finset.sum_empty]
     exact D.isCovariantDerivativeOnUniv.zero
   | insert i t hi ih =>
-    have hi_d : MDiffAt (T% (s i)) p := hs i (Finset.mem_insert_self i t)
-    have ht_d : ∀ j ∈ t, MDiffAt (T% (s j)) p := fun j hj => hs j (Finset.mem_insert_of_mem hj)
     have e : (fun q => ∑ j ∈ insert i t, s j q) = s i + (fun q => ∑ j ∈ t, s j q) := by
       funext q; simp [hi]
-    rw [e, D.isCovariantDerivativeOnUniv.add hi_d
-      (MDifferentiableAt.sum_section ht_d), ih ht_d, Finset.sum_insert hi]
+    rw [e, D.isCovariantDerivativeOnUniv.add (hs i)
+      (MDifferentiableAt.sum_section (s := t) (fun j _ => hs j)), ih, Finset.sum_insert hi]
 
 /-- Differentiate a section expressed in any moving differentiable frame;
 the two summands are its scalar rate and the contribution of the frame.
@@ -50,7 +46,7 @@ theorem differentiate_coefficients {ι : Type*} [Fintype ι]
   have hg : MDiffAt (T% (fun q => ∑ i, t i q)) p :=
     MDifferentiableAt.sum_section (s := Finset.univ) (fun j _ => ht j)
   have h := D.isCovariantDerivativeOn.congr_of_eventuallyEq hY hg Filter.univ_mem he
-  rw [h, connection_sum D p t Finset.univ (fun j _ => ht j), sum_apply]
+  rw [h, connection_sum D p t Finset.univ ht, sum_apply]
   apply Finset.sum_congr rfl
   intro i _
   change D (c i • s i) p v = _
