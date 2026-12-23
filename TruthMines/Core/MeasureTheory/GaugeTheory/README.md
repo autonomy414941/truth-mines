@@ -739,6 +739,22 @@ spin characters with one inverse dimension squared per handle. This uses
 the full product Haar measure on the handle variables; it does not identify
 a continuum heat-kernel measure.
 
+### Exact spin-foam partition on the four-dimensional torus
+
+Import [WilsonPartition](WilsonSpinFoam/WilsonPartition.lean) and use
+`WilsonSpinFoam.wilson_spin_foam_duality` for the unnormalized native
+`partitionFunction 2 L β`, at any positive coupling and any nonzero side
+lengths. Its absolutely convergent series runs over all actual SU(2) spin
+labels on the plaquettes. Each summand is a product of explicit modified
+Bessel weights and a finite contraction of orthogonal link projectors.
+These project onto the invariants of the oriented incident tensors;
+coincident links on a thin torus remain separate tensor factors. No
+plaquette-independence assumption, continuum limit or mass-gap claim is made.
+The underlying [contraction](WilsonSpinFoam/PlaquetteContraction.lean)
+works on arbitrary finite quadrangle data for compact groups with normalized
+two-sided Haar measure. The classical source is
+[Oeckl–Pfeiffer, Theorem 3.1](https://arxiv.org/abs/hep-th/0008095).
+
 ### Wilson boundary Schwinger sampling
 
 [`BoundarySchwingerSample.lean`](BoundarySchwingerSample.lean) and

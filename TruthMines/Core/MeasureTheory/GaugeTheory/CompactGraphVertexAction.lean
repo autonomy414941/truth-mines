@@ -27,7 +27,8 @@ private theorem endpointFiber_prod (d : E → V) (f : E → ℂ) :
   exact (Equiv.sigmaFiberEquiv d).prod_comp f
 
 omit [DecidableEq E] in
-private theorem endpointTensor_product (a : E → IrrepClass G) (s t : E → V)
+/-- Regroup all tensor entries by oriented strand, preserving both halves of a loop. -/
+theorem endpointTensor_product (a : E → IrrepClass G) (s t : E → V)
     (g : V → G) (p q : GraphIndex a) :
     (∏ v, vertexTensorMatrix a s t v ((g v)⁻¹)
       (endpointSlotEquiv a s t q v) (endpointSlotEquiv a s t p v)) =
