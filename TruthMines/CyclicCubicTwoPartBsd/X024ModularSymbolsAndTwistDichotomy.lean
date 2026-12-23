@@ -10,12 +10,12 @@ public import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 
 Establishes the complete modular-symbol table of `x024CuspForm ∈ S₂(Γ₀(24))` on
 `Γ₀(24) \ SL(2, ℤ) ≃ ℙ¹(ℤ/24ℤ)`, the mod-`4` cusp potential `(maninPhi u r : ZMod 4) = 1` for
-`gcd(u, r) = gcd(r, 24) = 1`, the `p`-independent odd rational quadratic-twist central `L`-factor
-`x024TwistRatFactor q : ℤ` (`M_5 = 1`, `M_{29} = 1`, `M_{53} = 9`, `M_{101} = 1`), the cyclic-cubic
-central `L`-factor `x024CyclicCubicFactor p hp3 : ℕ` (`N_7 = 1`, `N_{13} = 1`, `N_{19} = 9`), and
-the sextic-twist Hecke–Euler mod-`2` dichotomy (`4 ∣ N_{p, q}` when `q` splits in `K_p`, and
-`¬ (2 ∣ N_{p, q}) ↔ ¬ (2 ∣ N_p)` when `q` is inert in `K_p`), together with rank-`0` Weak and
-`2`-part Strong Birch–Swinnerton-Dyer assembly over `CyclicCubicField p`.
+`0 < r` and `gcd(u, r) = gcd(r, 24) = 1`, the `p`-independent odd rational quadratic-twist central
+`L`-factor `x024TwistRatFactor q : ℤ` (`M_5 = 1`, `M_{29} = 1`, `M_{53} = 9`, `M_{101} = 1`), the
+cyclic-cubic central `L`-factor `x024CyclicCubicFactor p hp3 : ℕ` (`N_7 = 1`, `N_{13} = 1`,
+`N_{19} = 9`), and the sextic-twist Hecke–Euler mod-`2` dichotomy (`4 ∣ N_{p, q}` when `q ≠ p` is
+not inert in `K_p`, and `¬ (2 ∣ N_{p, q}) ↔ ¬ (2 ∣ N_p)` when `q` is inert in `K_p`), together
+with rank-`0` Weak and `2`-part Strong Birch–Swinnerton-Dyer assembly over `CyclicCubicField p`.
 -/
 
 @[expose] public section

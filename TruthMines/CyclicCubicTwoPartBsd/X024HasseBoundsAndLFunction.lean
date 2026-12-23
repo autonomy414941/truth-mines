@@ -19,9 +19,11 @@ Establishes (`0 sorry`):
 1. `hasse_bound_finiteField` over arbitrary finite fields `𝔽_q` (`((q + 1 - #W₀(𝔽_q))² ≤ 4 q)`),
    `abs_LFunction_le_card_divisors_mul_sqrt`, and `{3 / 2 < s.re}` absolute convergence and complex
    analyticity of `LSeries (fun n ↦ c n * (W.LFunction n : ℂ))` for every bounded twist `‖c n‖ ≤ 1`;
-2. equivalence of `IsGlobalMinimalModel` (`ℤ_[p]`) and `IsNumberFieldGlobalMinimalModel` (`𝓞 ℚ`),
-   together with complete `WeierstrassCurve.LFunction` evaluation across good, additive, and
-   multiplicative primes;
+2. equivalence of `IsGlobalMinimalModel` (`ℤ`-integral and `ℤ_[p]`-minimal) with `ℤ`-integral
+   Dedekind-spectrum adic-completion minimality (`isGlobalMinimalModel_iff_forall_adicCompletion`),
+   the forward implication `IsGlobalMinimalModel W → IsNumberFieldGlobalMinimalModel W` over `ℚ`
+   (`isNumberFieldGlobalMinimalModel_of_isGlobalMinimalModel_rat`), and complete
+   `WeierstrassCurve.LFunction` evaluation across good, additive, and multiplicative primes;
 3. `x024AlgCurve_LFunction_characterization`, `x024AlgCurve_eight_dvd_and_hasseCoeff`, and the
    exact quadratic-twist `L`-function identity
    `(x024Twist q).LFunction n = legendreSym q (n : ℤ) * x024Curve.LFunction n` across all `n : ℕ`

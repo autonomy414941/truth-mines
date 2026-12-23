@@ -1270,9 +1270,9 @@ theorem right_gcd_exists (a b : QuatMax) (hb : b ≠ 0) :
   exact hwf (qnorm b).toNat a b hb rfl
 
 /-- The additive-index-`4` all-even suborder predicate `z ∈ 𝒪̃ = ℤ[i] ⊕ ℤ[i] J`
-(`2 ∣ X₁, X₂, Y₁, Y₂`, corresponding to one of the four independent coordinate-parity cosets in
-`QuatMax`; for odd-norm elements, multiplication by `{1, ω, ω²}` permutes the three non-zero
-cosets against `𝒪̃`). -/
+(`2 ∣ X₁, X₂, Y₁, Y₂`, cutting out one of the four independent coordinate-parity cosets in
+`QuatMax`; as proved at `exists_unique_right_omega_isSub`, for every odd-norm `z ∈ QuatMax`
+exactly one of `{z, z * ω, z * ω²}` satisfies `IsSub`). -/
 def IsSub (z : QuatMax) : Prop :=
   z.x1 % 2 = 0 ∧ z.x2 % 2 = 0 ∧ z.y1 % 2 = 0 ∧ z.y2 % 2 = 0
 
