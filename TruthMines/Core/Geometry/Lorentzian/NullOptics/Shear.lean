@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.Geometry.Lorentzian.NullOptics.Screen
+public import TruthMines.Core.Geometry.Lorentzian.Basic
 public import Mathlib.LinearAlgebra.Trace
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.NormNum

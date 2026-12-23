@@ -13,9 +13,10 @@ open subset of an actual four-dimensional Lorentzian manifold. All first
 derivatives, curvature contractions, and null vectors use the intrinsic
 metric and connection, not a coordinate or scalar proxy.
 
-For this standard local congruence form of the equation see Galloway,
-"Maximum principles for null hypersurfaces and null splitting theorems",
-Section II, and Poisson, A Relativist's Toolkit, Chapter 2.
+For the open-set congruence form, see Poisson, A Relativist's Toolkit,
+Chapter 2. Galloway, "Maximum principles for null hypersurfaces and null
+splitting theorems", Section II, derives the corresponding equation along
+null hypersurface generators.
 -/
 @[expose] public noncomputable section
 open Set Bundle FiberBundle

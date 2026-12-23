@@ -25,13 +25,12 @@ theorem expansion_sq_le_trace_square (g : LorentzianMetric I M)
       g.form p u (B v) = g.form p v (B u)) :
     (LinearMap.trace ℝ V B)^2 ≤ 2 * LinearMap.trace ℝ V (B * B) := by
   classical
-  obtain ⟨t, htt, _⟩ := g.index_one p
+  obtain ⟨t, htt, hpos⟩ := g.index_one p
   let a := -(g.form p t k)
   have ha : a ≠ 0 := by
     intro h
     have htk : g.form p t k = 0 := neg_eq_zero.mp h
-    have z := (screen_nonneg_eq_zero g hk hkk ((g.symmetric p k t).trans htk)).1
-    linarith
+    exact (hpos k htk hk).ne' hkk
   have htk : g.form p t k = -a := by simp [a]
   have hkt : g.form p k t = -a := (g.symmetric p k t).trans htk
   let u := a⁻¹ • k - t
