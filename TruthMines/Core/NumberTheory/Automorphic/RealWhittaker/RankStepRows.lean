@@ -113,26 +113,30 @@ theorem rootJacobian_ne_zero (d:Fin n→ℝˣ):rootJacobian d≠0:=by
   intro p _
   exact div_ne_zero (d _).ne_zero (d _).ne_zero
 
-/-- Exact Jacobian of the change of free rank-n entries; the subsequent
-unipotent translation changes no Haar factor. -/
-theorem map_rankStepCoordinates (v:Fin n→ℝ):
-    Measure.map (rankStepCoordinates v) volume=
-      ENNReal.ofReal |(rootJacobian (rankStepDiagonal v))⁻¹| • volume:=by
+theorem measurable_rescaleEntries (d:Fin n→ℝˣ):Measurable (rescaleEntries d):=by
+  unfold rescaleEntries;fun_prop
+
+theorem map_rescaleEntries (d:Fin n→ℝˣ):
+    Measure.map (rescaleEntries d) volume=ENNReal.ofReal |(rootJacobian d)⁻¹| • volume:=by
   classical
-  let d:=rankStepDiagonal v
-  let u:=(longestUnipotentEquiv n ℝ) (rankStepUpper v)
   let A:Matrix (Unitriangular.UpperIndex n) (Unitriangular.UpperIndex n) ℝ:=
     Matrix.diagonal fun p=>(d p.val.2:ℝ)/(d p.val.1:ℝ)
   have hc:rescaleEntries d=Matrix.toLin' A:=by
     funext x p
     simp [rescaleEntries,A,Matrix.mulVec_diagonal]
   have hd:A.det=rootJacobian d:=Matrix.det_diagonal
-  have hg : Measurable (rescaleEntries d):=by rw [hc];exact
-    (Matrix.toLin' A).continuous_of_finiteDimensional.measurable
+  rw [hc,Real.map_matrix_volume_pi_eq_smul_volume_pi (by rw [hd];exact rootJacobian_ne_zero d),hd]
+
+/-- Exact Jacobian of the change of free rank-n entries; the subsequent
+unipotent translation changes no Haar factor. -/
+theorem map_rankStepCoordinates (v:Fin n→ℝ):
+    Measure.map (rankStepCoordinates v) volume=
+      ENNReal.ofReal |(rootJacobian (rankStepDiagonal v))⁻¹| • volume:=by
+  let d:=rankStepDiagonal v
+  let u:=(longestUnipotentEquiv n ℝ) (rankStepUpper v)
   have er:rankStepCoordinates v=coordinateRight u ∘ rescaleEntries d:=rfl
-  rw [er,←Measure.map_map (coordinateRight_preserves_volume u).measurable hg,hc,
-    Real.map_matrix_volume_pi_eq_smul_volume_pi (by rw [hd];exact rootJacobian_ne_zero d),
-    hd,Measure.map_smul,(coordinateRight_preserves_volume u).map_eq]
+  rw [er,←Measure.map_map (coordinateRight_preserves_volume u).measurable (measurable_rescaleEntries d),
+    map_rescaleEntries,Measure.map_smul,(coordinateRight_preserves_volume u).map_eq]
   exact (coordinateRight_preserves_volume u).measurable.aemeasurable
 
 end TruthMines.Core.NumberTheory.Automorphic.RealWhittaker

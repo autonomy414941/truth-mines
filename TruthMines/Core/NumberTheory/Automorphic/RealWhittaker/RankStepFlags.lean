@@ -80,7 +80,7 @@ theorem prefixVolume_rankStep (x:UpperCoordinates n)(v:Fin n→ℝ)(h:k≤n):
   ext i j
   exact congrFun (congrFun H (i.castLE h)) (j.castLE h)
 
-private theorem longWeyl_diagonal (d:Fin n→ℝˣ):
+theorem longWeyl_diagonal (d:Fin n→ℝˣ):
     Gn.w0 n ℝ*Gn.diag d=Gn.diag (fun i=>d i.rev)*Gn.w0 n ℝ:=by
   apply Units.ext
   ext i j
