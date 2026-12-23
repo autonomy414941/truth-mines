@@ -53,13 +53,14 @@ correlation asymptotics, or a mass gap.
    gauge and surface comparison. The other bound discards only the nonnegative
    cross-tile action.
 
-The generic Core modules use dependent rectangular products and signed
-incidence in place of Mathlib's binary Kronecker product and unsigned
-graph incidence. Both applications use the existing Wilson lattice.
+The Core modules use dependent rectangular products and signed incidence.
+The checked axial Maxwell limit is a classical four-dimensional ingredient;
+the full periodic two-sided pressure estimate is a separate result for the
+existing Wilson law, not a restatement of the classical Maxwell limit.
 
 ## Literature and scope
 
-- [Chatterjee, *The leading term of the Yang–Mills free energy*, Theorem 2.1](https://arxiv.org/html/1602.01222v6)
+- [Chatterjee, *The leading term of the Yang–Mills free energy*, Theorem 2.1](https://arxiv.org/pdf/1602.01222#page=3)
   gives the weak-coupling leading free-energy term in open boxes for
   $U(N)$. The present statement uses normalized $SU(N)$ link Haar measure,
   the exact periodic Wilson action above, rectangular periodic tori,
@@ -76,8 +77,8 @@ graph incidence. Both applications use the existing Wilson lattice.
 - [Faria da Veiga and O'Carroll, Theorem 3](https://arxiv.org/html/2205.07376)
   gives thermodynamic and ultraviolet stability bounds for the scaled full-model
   $U(N)$ free energy, not the two-sided periodic $SU(N)$ constant-term estimate.
-- [Eriksson, Theorem 5, v1](https://airr.science/papers/ARR-2026-70PXF1E9VQ9S49KY/versions/v1/)
-  gives an infinite-volume SU(2) weak-coupling lower bound; Theorem 4
+- [Eriksson, Theorem 1.5, v1](https://airr.science/papers/ARR-2026-70PXF1E9VQ9S49KY/versions/v1/ARR-2026-70PXF1E9VQ9S49KY-v1.pdf)
+  gives an infinite-volume SU(2) weak-coupling lower bound; Theorem 1.4
   gives a different all-coupling lower bound. As a normalization check,
   substituting the inverse radius-√2 sphere volume
   $c_2=1/(4\sqrt 2\,\pi^2)$ gives the same one-loop constant
