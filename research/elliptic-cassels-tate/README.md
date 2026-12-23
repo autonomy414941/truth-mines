@@ -1,8 +1,11 @@
-# Cassels–Tate foundation: local invariant work in progress
+# Cassels–Tate foundation: preserved research
 
-This is a preservation and pre-submission review snapshot, not a completed theorem or a proposed contribution. It uses genuine continuous Galois cohomology, actual field-unit actions and finite local towers. Sources are outside the main formalization module globs.
+The unconditional elliptic pairing and its exact replay entry point are
+recorded in [PAIRING-HANDOFF.md](PAIRING-HANDOFF.md). This is an
+author-checked preservation snapshot, not a Ready submission or
+independent review. The earlier milestones below are historical.
 
-## Latest preserved checkpoint
+## Earlier preserved checkpoint
 
 The actual scalar defect of the three left-additivity line classes, its
 restriction at each completion, and its zero total invariant now yield

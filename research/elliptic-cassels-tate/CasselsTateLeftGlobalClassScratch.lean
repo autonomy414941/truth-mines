@@ -169,6 +169,15 @@ def LeftClassScalar (a c : PointCocycle W σ)
     (H2π (twistUnitRep W σ (addPointCocycle W σ a c)) f)
     (H2π (twistUnitRep W σ a) f₀) (H2π (twistUnitRep W σ c) f₁) x
 
+/-- The three actual line cochains together with a chosen class for
+their global defect. -/
+structure LeftPacket (a c : PointCocycle W σ) where
+  total : cocycles₂ (twistUnitRep W σ (addPointCocycle W σ a c))
+  first : cocycles₂ (twistUnitRep W σ a)
+  second : cocycles₂ (twistUnitRep W σ c)
+  globalClass : H2 (scalarUnitRep σ)
+  is_global : LeftClassScalar W σ a c total first second globalClass
+
 theorem leftAddition_global_H2
     (a b c : PointCocycle W σ) :
     let B := productUnitRep W σ a c

@@ -7,7 +7,7 @@ noncomputable section
 namespace CasselsPGroupIdeleClassH1Scratch
 
 open CategoryTheory groupCohomology IntermediateField
-open CasselsActualIdeleSequenceScratch CasselsIdeleClassH90Scratch CasselsIdeleClassTowerScratch
+open CasselsActualIdeleSequenceScratch CasselsCyclicIdeleClassH1Scratch CasselsIdeleClassTowerScratch
 open scoped Classical
 
 section Tower
@@ -98,7 +98,7 @@ private theorem classH1_pGroup_aux (d : ℕ) :
   intro d ih K L _ _ _ _ _ _ hP hd
   by_cases hC : IsCyclic Gal(L/K)
   · letI := hC
-    exact ⟨fun a b => (cyclic_idele_class_H1_zero a).trans (cyclic_idele_class_H1_zero b).symm⟩
+    exact classH1_subsingleton
   · obtain ⟨N,hN,h0,h1⟩ := properNormal p hP hC
     letI := hN
     let F := fixedField N

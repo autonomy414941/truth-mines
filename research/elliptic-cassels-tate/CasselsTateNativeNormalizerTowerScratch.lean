@@ -203,6 +203,18 @@ def finiteNativeTower (u : FinPlace K) :
   let s := finiteCanonicalMap j k (pointAt u) r₀
   exact scalarPlaceCast (B := K) (F := T) h₁.symm s
 
+/-- The ordinary scalar inflation along the coherent completion
+places, retaining their existing names. -/
+def directNativeTower (v : Place K) :=
+  letI := incAlg j
+  letI := incAlg k
+  letI := incAlg l
+  letI := tower_inc j k
+  letI := galoisRel j
+  letI := galoisRel l
+  letI : IsGalois C T := IsGalois.tower_top_of_isGalois K C T
+  nativeTowerInflationAt (K := K) (coherentUpperPlace_comap j k v)
+
 set_option maxHeartbeats 260000 in
 /-- The native scalar transport, explicitly identifying the chosen
 completion names with their finite or infinite presentations. -/
@@ -217,18 +229,12 @@ def actualNativeTower (v : Place K) :
   letI : IsGalois C T := IsGalois.tower_top_of_isGalois K C T
   cases v with
   | fin u => exact finiteNativeTower j k u
-  | inf u =>
-    intro r
-    have h₀ : nativeUpperPlace j (coherentArchLift j) (Place.inf u) =
-        Place.inf ((coherentArchLift j) u).val := rfl
-    have h₁ : nativeUpperPlace l (coherentArchLift l) (Place.inf u) =
-        Place.inf ((coherentArchLift l) u).val := rfl
-    let r₀ := scalarPlaceCast (B := K) (F := C) h₀ r
-    let s := (nativeTowerInflationAt (K := K) (C := C) (T := T)
-      (u := Place.inf ((coherentArchLift l) u).val)
-      (w := Place.inf ((coherentArchLift j) u).val)
-      (coherentArchLift_comap j k u)).hom r₀
-    exact scalarPlaceCast (B := K) (F := T) h₁.symm s
+  | inf u => exact fun r => directNativeTower j k (Place.inf u) r
+
+theorem actualNativeTower_inf_direct (u : NumberField.InfinitePlace K)
+    (r : NativeScalarAt j (coherentArchLift j) (Place.inf u)) :
+    actualNativeTower j k (Place.inf u) r = directNativeTower j k (Place.inf u) r := by
+  rfl
 
 theorem scalarPlaceCast_cancel {B F : Type} [Field B] [Field F] [NumberField B] [NumberField F]
     [Algebra B F] [IsGalois B F] {w u : Place F} (h : w = u)

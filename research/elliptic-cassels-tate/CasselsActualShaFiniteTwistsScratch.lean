@@ -58,7 +58,7 @@ private theorem nativePointCocycle_law (z : cocycles₁ (pointRep W)) :
     @Affine.Point.add qbar _ (W.toAffine.baseChange qbar) d (z g) (pointGaloisMap W g (z h)))
     (Subsingleton.elim _ _)
 
-/-- Both unchanged absolute Sha inputs have finite locally trivial
+/-- Both unchanged absolute Sha inputs admit finite locally trivial
 models over the same number field, for use in the homogeneous-space
 formula. This does not replace Sha by a subgroup at a fixed level. -/
 theorem exists_common_locally_trivial_finite_Sha_twists (x y : pointSha K W) :
