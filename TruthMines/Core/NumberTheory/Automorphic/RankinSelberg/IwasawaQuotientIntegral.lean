@@ -7,8 +7,13 @@ public import TruthMines.Core.NumberTheory.Automorphic.RankinSelberg.IwasawaStab
 # Integration by the integer Iwasawa orbits
 
 The genuine Weil quotient is the countable disjoint union of its
-hyperspecial orbits. Apply its compact averaging formula on each orbit
-to a general integrable test, without imposing right invariance.
+hyperspecial orbits. The diagonal torus is the disjoint union of its
+uniformizer translates of the diagonal unit group. The unit group has
+mass one and is absorbed into the hyperspecial Haar average, so the
+usual torus integral becomes a sum of the normalized orbit integrals.
+We give the nonnegative and the complex Bochner forms, without imposing
+right invariance. See Kurinczuk–Matringe, Corollary 2.6, for the classical
+Iwasawa formula on compactly supported locally constant tests.
 -/
 
 @[expose] public noncomputable section
@@ -39,29 +44,16 @@ private theorem lintegral_iwasawaQuotientOrbit (v : FinPlace F) (ell : Fin n →
     (∫⁻ q in iwasawaQuotientOrbit v ell, f q ∂leftUnipotentQuotientMeasure n v) =
       d[v, ell]⁻¹ *
         ∫⁻ k in K[v], f (leftUnipotentProjection v (a[v, ell] * k)) ∂finitePlaceSphericalHaar n v := by
-  let a := a[v, ell]
-  let S := compactSlice K[v] a
-  change (∫⁻ q in leftUnipotentProjection v '' S, f q ∂leftUnipotentQuotientMeasure n v) = _
-  have hP : Measurable (leftUnipotentProjection (n := n) v) := measurable_inverseCoset N[v]
-  rw [leftUnipotentQuotientMeasure_restrict_hyperspecialOrbit, lintegral_smul_measure,
+  change (∫⁻ q in leftUnipotentProjection v '' compactSlice K[v] a[v, ell],
+    f q ∂leftUnipotentQuotientMeasure n v) = _
+  have hP : Measurable (fun k : G[v] => leftUnipotentProjection v (a[v, ell] * k)) :=
+    (measurable_inverseCoset N[v]).comp (measurable_const_mul a[v, ell])
+  rw [leftUnipotentQuotientMeasure_restrict_hyperspecialOrbit_map_mul, lintegral_smul_measure,
     lintegral_map hf hP]
-  congr 1
-  let μ := finitePlaceSphericalHaar n v
-  let l := MeasurableEquiv.mulLeft a
-  have hl : μ.map l = μ := (measurePreserving_mul_left μ a).map_eq
-  have hpre : l ⁻¹' S = (K[v] : Set G[v]) := by
-    ext k
-    change a⁻¹ * (a * k) ∈ K[v] ↔ k ∈ K[v]
-    rw [inv_mul_cancel_left]
-  have he := setLIntegral_map (μ := μ)
-    (isOpen_compactSlice a (finitePlaceIntegralSubgroup_isOpen n v)).measurableSet
-    (hf.comp hP) l.measurable
-  rw [hl, hpre] at he
-  exact he
 
 /-- The nonnegative integral is the full sum of compact Haar averages.
 It holds before any proof of integrability of a complex test or its norm. -/
-theorem lintegral_leftUnipotentQuotient_iwasawa (v : FinPlace F)
+private theorem lintegral_leftUnipotentQuotient_iwasawa (v : FinPlace F)
     {f : LeftUnipotentQuotient n v → ℝ≥0∞} (hf : Measurable f) :
     (∫⁻ q, f q ∂leftUnipotentQuotientMeasure n v) =
       ∑' ell : Fin n → ℤ, d[v, ell]⁻¹ *
@@ -88,7 +80,7 @@ theorem lintegral_leftUnipotentQuotient_iwasawa_arithmetic (v : FinPlace F)
 /-- All integer Iwasawa orbits contribute their actual compact Haar
 averages, with reciprocal stabilizer mass. This is a summable series
 on the genuine quotient, for an integrable complex test. -/
-theorem hasSum_integral_leftUnipotentQuotient_iwasawa (v : FinPlace F)
+private theorem hasSum_integral_leftUnipotentQuotient_iwasawa (v : FinPlace F)
     {f : LeftUnipotentQuotient n v → ℂ}
     (hf : Measurable f) (hi : Integrable f (leftUnipotentQuotientMeasure n v)) :
     HasSum (fun ell : Fin n → ℤ => (d[v, ell]⁻¹).toReal •
@@ -110,15 +102,6 @@ theorem hasSum_integral_leftUnipotentQuotient_iwasawa (v : FinPlace F)
   simpa only [show (fun ell => ∫ q in iwasawaQuotientOrbit v ell,
       f q ∂leftUnipotentQuotientMeasure n v) = _ from funext he] using hs
 
-/-- The Iwasawa integral as the resulting countable sum. -/
-theorem integral_leftUnipotentQuotient_iwasawa (v : FinPlace F)
-    {f : LeftUnipotentQuotient n v → ℂ}
-    (hf : Measurable f) (hi : Integrable f (leftUnipotentQuotientMeasure n v)) :
-    (∫ q, f q ∂leftUnipotentQuotientMeasure n v) =
-      ∑' ell : Fin n → ℤ, (d[v, ell]⁻¹).toReal •
-        ∫ k in K[v], f (leftUnipotentProjection v (a[v, ell] * k)) ∂finitePlaceSphericalHaar n v :=
-  (hasSum_integral_leftUnipotentQuotient_iwasawa v hf hi).tsum_eq.symm
-
 /-- The same summable Iwasawa decomposition with the coefficient
 written in the true residue-field cardinality, independently of the
 topological norm step. -/
@@ -126,10 +109,15 @@ theorem hasSum_integral_leftUnipotentQuotient_iwasawa_arithmetic (v : FinPlace F
     {f : LeftUnipotentQuotient n v → ℂ}
     (hf : Measurable f) (hi : Integrable f (leftUnipotentQuotientMeasure n v)) :
     HasSum (fun ell : Fin n → ℤ =>
-      (ENNReal.ofReal ((v.asIdeal.absNorm : ℝ) ^ (-positiveRootOrderSum ell))).toReal •
+      ((v.asIdeal.absNorm : ℝ) ^ (-positiveRootOrderSum ell)) •
         ∫ k in K[v], f (leftUnipotentProjection v (a[v, ell] * k)) ∂finitePlaceSphericalHaar n v)
       (∫ q, f q ∂leftUnipotentQuotientMeasure n v) := by
-  simpa only [finitePlaceUnipotentHaar_diagonalStabilizer_inv_eq_zpow] using
-    hasSum_integral_leftUnipotentQuotient_iwasawa v hf hi
+  have hq : 0 < (v.asIdeal.absNorm : ℝ) := by
+    exact_mod_cast (Nat.zero_lt_one.trans (NumberField.HeightOneSpectrum.one_lt_absNorm v))
+  have hCoeff (ell : Fin n → ℤ) :
+      (d[v, ell]⁻¹).toReal = (v.asIdeal.absNorm : ℝ) ^ (-positiveRootOrderSum ell) := by
+    rw [finitePlaceUnipotentHaar_diagonalStabilizer_inv_eq_zpow,
+      ENNReal.toReal_ofReal (zpow_pos hq _).le]
+  simpa only [hCoeff] using hasSum_integral_leftUnipotentQuotient_iwasawa v hf hi
 
 end TruthMines.Core.NumberTheory.Automorphic.RankinSelberg

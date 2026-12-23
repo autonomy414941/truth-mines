@@ -4,8 +4,9 @@ module
 public import TruthMines.Core.NumberTheory.Automorphic.RankinSelberg.IwasawaOrbitGeometry
 public import TruthMines.Core.NumberTheory.Automorphic.UnipotentCoordinates
 
-import TruthMines.Core.NumberTheory.Arith.Thesis.LocalUnitHaar
+public import TruthMines.Core.NumberTheory.Arith.Thesis.LocalUnitHaar
 import TruthMines.Core.NumberTheory.Automorphic.Whittaker.UnipotentLevels
+import TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.IntegralGroupVolume
 
 /-! The Iwasawa stabilizer mass in the actual normalized unipotent Haar. -/
 
@@ -34,25 +35,16 @@ local notation "Root[" n "]" => PatternUnipotent.Index (Pattern.full n)
 suffices for integrality of the element and its inverse. -/
 private theorem unipotent_mem_hyperspecial_iff (v : FinPlace F) (u : N[v]) :
     u.val ∈ K[v] ↔ ∀ j : Root[n], u.val j.val.1 j.val.2 ∈ I[v] := by
+  have hd : u.val.det = 1 := Units.ext (Pattern.Fits.det u.property)
+  rw [GodementJacquet.mem_integralGroup_iff_cube_order, hd, v.ord_one, and_true,
+    GodementJacquet.mem_matrixUnitCube_iff]
   constructor
   · intro hu j
-    rw [finitePlaceIntegralSubgroup, integralSubgroup_eq_matrix_units] at hu
-    exact ((Submonoid.mem_units_iff _ _).mp hu).1 j.val.1 j.val.2
-  · intro hu
-    let z (j : Root[n]) : I[v] := ⟨u.val j.val.1 j.val.2, hu j⟩
-    let w := PatternUnipotent.grpOfCoords (Pattern.full n) z
-    change u.val ∈ integralSubgroup n I[v]
-    refine ⟨w.val, ?_⟩
-    apply Units.ext
-    ext i j
-    change (I[v]).subtype (w.val i j) = u.val i j
+    exact hu j.val.1 j.val.2
+  · intro hu i j
     by_cases h : (Pattern.full n).lt i j
-    · rw [show w.val i j = z ⟨(i,j), h⟩ from
-        PatternUnipotent.grpOfCoords_apply_of_lt _ _ h]
-      rfl
-    · rw [u.property h]
-      change (I[v]).subtype (PatternUnipotent.matrixOfCoords (Pattern.full n) z i j) = _
-      rw [PatternUnipotent.matrixOfCoords, dite_eq_right h, Matrix.one_apply, Matrix.one_apply]
+    · exact hu ⟨(i, j), h⟩
+    · rw [u.property h, Matrix.one_apply]
       split <;> simp
 
 /-- Identify the existing normalized Haar with the common root-entry
@@ -121,12 +113,12 @@ theorem finitePlaceUnipotentHaar_diagonalStabilizer (v : FinPlace F) (ell : Fin 
   have hpre : e.symm ⁻¹' S = Set.pi Set.univ (fun j : Root[n] => c j • (I[v] : Set F[v])) := by
     ext x
     let u := e.symm x
-    let u' : Intertwining.inversionUnipotent F[v] (Fin.revPerm (n := n)) :=
-      ⟨u.val, by simpa only [Whittaker.Exhaustion.longestInversion_eq_upperUnipotent] using u.property⟩
-    let z := Whittaker.Exhaustion.diagConjUpper v shift⁻¹ u'
-    have hz : z.val ∈ N[v] := by
-      simpa only [Whittaker.Exhaustion.longestInversion_eq_upperUnipotent] using z.property
-    let w : N[v] := ⟨z.val, hz⟩
+    let z := Gn.diag shift⁻¹ * u.val * (Gn.diag shift⁻¹)⁻¹
+    have hz : z ∈ N[v] := by
+      rw [← Whittaker.Exhaustion.longestInversion_eq_upperUnipotent]
+      exact Whittaker.Exhaustion.diagConj_mem_longest shift⁻¹ u.val
+        (by simpa only [Whittaker.Exhaustion.longestInversion_eq_upperUnipotent] using u.property)
+    let w : N[v] := ⟨z, hz⟩
     have hw : w.val = a⁻¹ * u.val * a := by
       change Gn.diag shift⁻¹ * u.val * (Gn.diag shift⁻¹)⁻¹ = _
       simp only [a, map_inv, inv_inv]

@@ -56,16 +56,6 @@ private theorem diagonalInBorel_integral (v : FinPlace F) (t : Fin n → F[v]ˣ)
       simpa using (hp i).2
     · simpa only [Matrix.diagonal_apply_ne _ h] using (Place.fin v).subring.zero_mem
 
-private theorem diagonalInBorel_mul_here {L : Type*} [Field L] (a b : Fin n → Lˣ) :
-    diagonalInBorel (a * b) = diagonalInBorel a * diagonalInBorel b := by
-  apply Subtype.ext
-  simp [diagonalInBorel, map_mul]
-
-private theorem val_diagonalInBorel_eq_diag {L : Type*} [Field L] (d : Fin n → Lˣ) :
-    (diagonalInBorel d).val = Gn.diag d := by
-  apply Units.ext
-  rfl
-
 private theorem mem_upperUnipotent_of_diagonal_one (v : FinPlace F) (b : B[v])
     (hb : upperBorelDiagonal n b = 1) : b.val ∈ N[v] := by
   apply (Gn.mem_N b.val).mpr
@@ -77,16 +67,8 @@ private theorem mem_upperUnipotent_of_diagonal_one (v : FinPlace F) (b : B[v])
     have h := congrArg (fun z : F[v]ˣ => (z : F[v])) (congrFun hb i)
     simpa only [upperBorelDiagonal_val, Pi.one_apply, Units.val_one, Matrix.one_apply_eq] using h
 
-private theorem unipotent_mem_borel (v : FinPlace F) (u : N[v]) : u.val ∈ B[v] := by
-  apply mem_upperBorel_of_triangular
-  intro i j hij
-  have he := (Gn.mem_N u.val).mp u.property hij.le
-  change u.val i j = (1 : Matrix (Fin n) (Fin n) F[v]) i j at he
-  change j < i at hij
-  exact he.trans (Matrix.one_apply_ne hij.ne')
-
 private theorem unipotent_borel_diagonal_one (v : FinPlace F) (u : N[v]) :
-    upperBorelDiagonal n (⟨u.val, unipotent_mem_borel v u⟩ : B[v]) = 1 := by
+    upperBorelDiagonal n (⟨u.val, mem_upperBorel_of_mem_unipotent u.val u.prop⟩ : B[v]) = 1 := by
   funext i
   apply Units.ext
   simpa only [upperBorelDiagonal_val, Pi.one_apply, Units.val_one, Matrix.one_apply_eq] using
@@ -108,7 +90,7 @@ theorem exists_unipotent_diagonal_hyperspecial (v : FinPlace F) (g : G[v]) :
     simp only [t, ell, FinPlace.ord_mul, v.ord_zpow, v.ord_uniformizer, mul_one, neg_add_cancel]
   have hd : aB * diagonalInBorel t = diagonalInBorel a := by
     unfold aB
-    rw [← diagonalInBorel_mul_here]
+    rw [← diagonalInBorel_mul]
     congr 1
     funext i
     change v.uniformizer ^ ell i * (v.uniformizer ^ (-ell i) * a i) = a i
@@ -119,7 +101,7 @@ theorem exists_unipotent_diagonal_hyperspecial (v : FinPlace F) (g : G[v]) :
   refine ⟨u, ell, k, ?_⟩
   change g = (b.val * (diagonalInBorel a).val⁻¹) * a[v, ell] *
     ((diagonalInBorel t).val * bk.val.2.val)
-  rw [iwasawaDiagonal, ← val_diagonalInBorel_eq_diag]
+  rw [iwasawaDiagonal, ← diagonalInBorel_val]
   calc
     g = b.val * bk.val.2.val := bk.property
     _ = (b.val * (diagonalInBorel a).val⁻¹) * (diagonalInBorel a).val * bk.val.2.val := by group
@@ -141,12 +123,12 @@ theorem iwasawa_exponent_unique (v : FinPlace F) (u u' : N[v])
     (ell ell' : Fin n → ℤ) (k k' : K[v])
     (h : u.val * a[v, ell] * k.val = u'.val * a[v, ell'] * k'.val) :
     ell = ell' := by
-  let ub : B[v] := ⟨u.val, unipotent_mem_borel v u⟩
-  let ub' : B[v] := ⟨u'.val, unipotent_mem_borel v u'⟩
+  let ub : B[v] := ⟨u.val, mem_upperBorel_of_mem_unipotent u.val u.prop⟩
+  let ub' : B[v] := ⟨u'.val, mem_upperBorel_of_mem_unipotent u'.val u'.prop⟩
   let ab : B[v] := diagonalInBorel (fun i => v.uniformizer ^ ell i)
   let ab' : B[v] := diagonalInBorel (fun i => v.uniformizer ^ ell' i)
   have hh : (ub * ab).val * k.val = (ub' * ab').val * k'.val := by
-    simpa only [Subgroup.coe_mul, ub, ub', ab, ab', val_diagonalInBorel_eq_diag, iwasawaDiagonal] using h
+    simpa only [Subgroup.coe_mul, ub, ub', ab, ab', diagonalInBorel_val, iwasawaDiagonal] using h
   funext i
   simpa only [map_mul, ub, ub', ab, ab', unipotent_borel_diagonal_one,
     upperBorelDiagonal_diagonalInBorel, one_mul, v.ord_zpow, v.ord_uniformizer, mul_one] using
