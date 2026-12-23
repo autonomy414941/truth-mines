@@ -68,7 +68,7 @@ def between (i j : Fin n) : Finset (Fin n) := Finset.univ.filter fun k => r.lt i
 lemma between_empty {i j} (h : ¬r.lt i j) : r.between i j = ∅ := by
   ext k; simp; exact fun x y => h (r.trans x y)
 
-variable {R : Type} [CommRing R]
+variable {R : Type*} [CommRing R]
 
 def Fits (A : Mat n n R) : Prop :=
   ∀ ⦃i j⦄, ¬r.lt i j → A i j = (1 : Mat n n R) i j
@@ -145,7 +145,7 @@ lemma det (ha : r.Fits A) : A.det = 1 := by
 
 end Fits
 
-def grp (R : Type) [CommRing R] : Subgroup (Gn n R) where
+def grp (R : Type*) [CommRing R] : Subgroup (Gn n R) where
   carrier := {g | r.Fits g.val}
   one_mem' := r.fits_one
   mul_mem' := Fits.mul
@@ -158,7 +158,7 @@ end Pattern
 
 section Conjugation
 
-variable {m n : ℕ} {R : Type} [CommRing R]
+variable {m n : ℕ} {R : Type*} [CommRing R]
 
 namespace Gn
 variable (w : Equiv.Perm (Fin n))
@@ -188,9 +188,9 @@ end Gn
 end Conjugation
 
 namespace Gn
-variable {m n : ℕ} {R : Type} [CommRing R]
+variable {m n : ℕ} {R : Type*} [CommRing R]
 
-abbrev N (n : ℕ) (R : Type) [CommRing R] := (Pattern.full n).grp R
+abbrev N (n : ℕ) (R : Type*) [CommRing R] := (Pattern.full n).grp R
 
 lemma mem_N (g : Gn n R) :
     g ∈ N n R ↔ ∀ ⦃i j⦄, j ≤ i → g i j = (1 : Mat n n R) i j := by

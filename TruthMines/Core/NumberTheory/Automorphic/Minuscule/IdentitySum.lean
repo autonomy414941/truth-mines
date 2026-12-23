@@ -34,11 +34,6 @@ variable {K : Type*} [Field K] [NumberField K] {n : ℕ}
 
 local notation "ResidueAt" => (fun v : FinPlace K => Local.res (Place.Completion (Place.fin v)))
 
-private theorem residueCardSqrt_sq (v : FinPlace K) :
-    (residueCardSqrt v : ℂ)^2 = (v.asIdeal.absNorm : ℂ) := by
-  change (↑(Real.sqrt (v.asIdeal.absNorm : ℝ)) : ℂ)^2 = _
-  rw [← Complex.ofReal_pow,Real.sq_sqrt (by positivity),Complex.ofReal_natCast]
-
 private theorem sphericalValueAt_sameCoset (v : FinPlace K) (α : Fin n → ℂˣ)
     (f : UnramifiedSphericalSpace v α) {x y : FinitePlaceGL n v}
     (h : QuotientGroup.mk (s := finitePlaceIntegralSubgroup n v) x = QuotientGroup.mk y) :
