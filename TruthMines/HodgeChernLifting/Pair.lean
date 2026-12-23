@@ -103,7 +103,8 @@ theorem propagate_pair {J S : Type*} [Ring S] (P : Ambient C R)
     (τ : R →ₗ[A] A) (T : IsTrace P.s P.D.toAddMonoidHom τ.toAddMonoidHom)
     (hp : ρ (τ ((P.one (C.v 0))^2 * (P.one (C.v 1))^2)) ≠ 0) :
     finrank K (P.kernel ρ hρ hf F) = 3 ∧
-    (∀ a : Fin 2 → A, (∃ i, ρ (a i) ≠ 0) → C.square a ∉ C.boundaries) ∧ Propagates C := by
+    (∀ a : Fin 2 → A, (∃ i, ρ (a i) ≠ 0) → C.square a ∉ C.boundaries) ∧
+    P.detectsCommutant ρ hρ hf F ∧ Propagates C := by
   have e := propagate P ρ hρ hs hs' hf hv F hF
     (by rw [Fintype.card_fin]; exact hd) (P.minors_of_pair ρ τ T hp)
   rw [Fintype.card_fin] at e

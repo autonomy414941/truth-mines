@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.HodgeChernLifting.Semiregularity
+public import TruthMines.HodgeChernLifting.Commutant
 
 /-!
 # Propagation over a Hodge locus through a non-smooth fibre
@@ -67,8 +67,8 @@ theorem propagate_of_bound (ρ : A →ₐ[K] K) (hρ : ∀ a, ρ a = 0 ↔ a ∈
 stay in the required filtration steps, and the kernel of the
 corresponding semiregularity components in central H² has dimension
 at most n(n+1)/2. The minor pairings force equality, every nonzero
-marked tangent has nonzero primary obstruction, and nonetheless the
-object and the entire marked frame lift over the original base. -/
+marked tangent has nonzero primary obstruction, the kernel meets the commutant trivially,
+and the object and the entire marked frame lift over the original base. -/
 theorem propagate (ρ : A →ₐ[K] K) (hρ : ∀ a, ρ a = 0 ↔ a ∈ maximalIdeal A)
     (hs : SeparatesReduction A R) (hs' : SeparatesReduction A W)
     (hf : C.f ∈ thick W (maximalIdeal A))
@@ -79,17 +79,14 @@ theorem propagate (ρ : A →ₐ[K] K) (hρ : ∀ a, ρ a = 0 ↔ a ∈ maximalI
     (ht : P.minorTraces ρ.toRingHom) :
     finrank K (P.kernel ρ hρ hf F) = (Fintype.card ι + 1).choose 2 ∧
     (∀ a : ι → A, (∃ i, ρ (a i) ≠ 0) → C.square a ∉ C.boundaries) ∧
-    Propagates C := by
+    P.detectsCommutant ρ hρ hf F ∧ Propagates C := by
   have h := kernel_bound P ρ hρ hf F hF hd
-  have := h.1
   have hr : Residue ρ.toRingHom := ⟨fun r => ⟨algebraMap K A r,ρ.commutes r⟩,hρ⟩
   have hu : IsUnit (2:A) := by
     simpa only [map_ofNat] using (isUnit_iff_ne_zero.mpr
       (show (2:K) ≠ 0 by norm_num)).map (algebraMap K A)
-  refine ⟨le_antisymm hd ?_,P.primary_nonzero ρ.toRingHom hu hr hv ht,
+  obtain ⟨he,hc⟩ := P.detects_of_bound ρ hρ hv hf F hF hd ht
+  exact ⟨he,P.primary_nonzero ρ.toRingHom hu hr hv ht,hc,
     propagate_of_bound P ρ hρ hs hs' hf hv ht h⟩
-  exact (P.lower_bound ρ hu hf hv hρ ht).trans
-    (LinearMap.finrank_le_finrank_of_injective
-      (Submodule.inclusion_injective (P.obstruction_le_kernel ρ hρ hf F hF)))
 
 end TruthMines.HodgeChernLifting

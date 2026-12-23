@@ -73,6 +73,21 @@ structure DetectsMinor (i j : ι) (τ : R →ₗ[A] A) (r : K) : Prop where
 
 variable [IsLocalRing A]
 
+omit [Fintype ι] in
+theorem exact_mul_mem (τ : R →ₗ[A] A)
+    (T : IsTrace P.s P.D.toAddMonoidHom τ.toAddMonoidHom)
+    {z w : R} (hz : z ∈ LinearMap.range P.D ⊔ thick R (maximalIdeal A))
+    (hw : P.D w ∈ thick R (maximalIdeal A)) :
+    τ (z * w) ∈ maximalIdeal A := by
+  obtain ⟨_,⟨u,rfl⟩,e,he,rfl⟩ := Submodule.mem_sup.mp hz
+  have ht : τ (P.D u * w) + τ (P.s u * P.D w) = 0 := by
+    rw [← map_add]
+    exact (congrArg τ (P.curved.leibniz u w)).symm.trans (T.closed _)
+  rw [add_mul, map_add, eq_neg_of_add_eq_zero_left ht]
+  exact Submodule.add_mem _ (Submodule.neg_mem _
+    (thick_coeff τ (thick_map (LinearMap.mulLeft A _) hw)))
+    (thick_coeff τ (thick_map (LinearMap.mulRight A _) he))
+
 theorem pairing_boundary (hv : ∀ i, C.d (C.v i) ∈ thick W (maximalIdeal A))
     (τ : R →ₗ[A] A) (T : IsTrace P.s P.D.toAddMonoidHom τ.toAddMonoidHom)
     (c : ι → A) {z : W} (hz : z ∈ C.boundaries) :
@@ -88,16 +103,9 @@ theorem pairing_boundary (hv : ∀ i, C.d (C.v i) ∈ thick W (maximalIdeal A))
     rw [h]
     exact Submodule.add_mem _ (thick_map (LinearMap.mulRight A v) hd)
       (thick_map (LinearMap.mulLeft A (P.s v)) hd)
-  have ht : τ (P.D (P.one u) * (v*v)) + τ (P.s (P.one u) * P.D (v*v)) = 0 := by
-    rw [← map_add]
-    exact (congrArg τ (P.curved.leibniz (P.one u) (v*v))).symm.trans (T.closed _)
-  have hb : P.pairing τ c (C.d u) ∈ maximalIdeal A := by
-    change τ (P.two (C.d u) * (v*v)) ∈ _
-    rw [P.differential, eq_neg_of_add_eq_zero_left ht]
-    exact Submodule.neg_mem _ (thick_coeff τ (thick_map (LinearMap.mulLeft A _) hd'))
-  have hh := thick_coeff (P.pairing τ c) hu
-  rw [map_sub] at hh
-  simpa only [sub_add_cancel] using Submodule.add_mem _ hh hb
+  apply P.exact_mul_mem τ T _ hd'
+  refine Submodule.mem_sup.mpr ⟨P.D (P.one u), ⟨_,rfl⟩, _, thick_map P.two hu, ?_⟩
+  rw [map_sub, P.differential, add_sub_cancel]
 
 /-- A coefficient tensor for a class, with its pairings. -/
 def Represents (z : W) (B : ι → ι → A) : Prop :=

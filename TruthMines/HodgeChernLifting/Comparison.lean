@@ -97,7 +97,7 @@ theorem propagation (hs : SeparatesReduction A R) (hs' : SeparatesReduction A W)
     FiniteDimensional ℂ (P.kernel ρ hρ hf F) ∧
     finrank ℂ (P.kernel ρ hρ hf F) = (Fintype.card ι + 1).choose 2 ∧
     (∀ a : ι → A, (∃ i, ρ (a i) ≠ 0) → C.square a ∉ C.boundaries) ∧
-    Propagates C := by
+    P.detectsCommutant ρ hρ hf F ∧ Propagates C := by
   have h := T.kernel_upper
   have := h.1
   exact ⟨h.1, propagate P ρ hρ hs hs' hf hv F hF h.2 T.minors⟩

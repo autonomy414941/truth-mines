@@ -100,13 +100,13 @@ theorem lower_bound :
   rwa [finrank_pi, Sym2.card] at h
 
 theorem span_of_bound (hd : finrank K P.obstructionSpace ≤ (Fintype.card ι + 1).choose 2)
-    (z : W) (hz : P.residual z) : z ∈ C.squareSpan := by
+    (z : W) (hz : C.boundaries.mkQ z ∈ P.obstructionSpace) : z ∈ C.squareSpan := by
   have e : finrank K (Sym2 ι → K) = finrank K P.obstructionSpace := by
     rw [finrank_pi, Sym2.card]
     exact le_antisymm (P.lower_bound ρ h₂ hf hv hρ ht) hd
   have hs := (LinearMap.injective_iff_surjective_of_finrank_eq_finrank e).mp
     (P.products_injective ρ h₂ hf hv hρ ht)
-  obtain ⟨f,he⟩ := hs ⟨C.boundaries.mkQ z,P.obstruction_mem hz⟩
+  obtain ⟨f,he⟩ := hs ⟨C.boundaries.mkQ z,hz⟩
   have eq : z - C.contract (entries A f) ∈ C.boundaries :=
     (Submodule.Quotient.eq _).mp (congrArg Subtype.val he.symm)
   exact Submodule.mem_sup.mpr ⟨_,eq,_,(P.symmetric_contract ρ.toRingHom h₂
@@ -133,6 +133,7 @@ theorem lift_of_bound (ρ : A →ₐ[K] K)
   have hr : Residue ρ.toRingHom := ⟨fun x => ⟨algebraMap K A x,ρ.commutes x⟩,hρ⟩
   have h₂ : IsUnit (2:A) := by
     simpa only [map_ofNat] using (isUnit_iff_ne_zero.mpr (show (2:K) ≠ 0 by norm_num)).map (algebraMap K A)
-  exact liftVeronese P _ hr hsep hf hv (P.span_of_bound ρ h₂ hf hv hρ ht hd) ht
+  exact liftVeronese P _ hr hsep hf hv
+    (fun z hz => P.span_of_bound ρ h₂ hf hv hρ ht hd z (P.obstruction_mem hz)) ht
 
 end TruthMines.HodgeChernLifting

@@ -65,6 +65,8 @@ theorem model_calculation :
     (∀ u : fixedSpace L 1, u ≠ 0 → (model L).prod u u ≠ 0) ∧
     FiniteDimensional ℂ (modelKernel L) ∧
     finrank ℂ (modelKernel L) = (Fintype.card ι + 1).choose 2 ∧
+    (realization L).detectsCommutant (AlgHom.id ℂ ℂ) special_residue (model_small L)
+      (planeComponents L) ∧
     Propagates.{0,s} (model L) ∧ Represented.{s} (model L) := by
   have : IsPrecomplete (maximalIdeal ℂ) (fixedSpace L 1) := by
     rw [maximalIdeal_eq_bot]; exact IsPrecomplete.bot _
@@ -72,7 +74,7 @@ theorem model_calculation :
     rw [maximalIdeal_eq_bot]; exact IsHausdorff.bot _
   have h := (modelComparison L).propagation separates_free separates_free
     (fun _ => Submodule.zero_mem _) (plane_filtered L)
-  exact ⟨tangent_dimension L,all_obstructed L,h.1,h.2.1,h.2.2.2,
-    h.2.2.2.of_basis _ (marked_basis L)⟩
+  exact ⟨tangent_dimension L,all_obstructed L,h.1,h.2.1,h.2.2.2.1,h.2.2.2.2,
+    h.2.2.2.2.of_basis _ (marked_basis L)⟩
 
 end TruthMines.HodgeChernLifting.Torus
