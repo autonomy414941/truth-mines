@@ -10,7 +10,7 @@ public import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 
 `PNull L u` says that `u` is joined to `1` in the invertible elements of `1 + L`. An algebra has the
 *edge property* if for closed ideals `L`, `J` every `u ∈ 1 + J` with `PNull L u` satisfies
-`PNull (L ⊓ J) u`. In terms of K-theory this says that `K₁(L ∩ J) → K₁(L)` is injective.
+`PNull (L ⊓ J) u`. In terms of K-theory this is an unstabilized form of injectivity of `K₁(L ∩ J) → K₁(L)`.
 -/
 
 @[expose] public section
@@ -59,15 +59,6 @@ theorem PNull.of_homotopic (hL : IsCIdeal L) (H : C(I, A)) (hH : ∀ t, IsUnit (
     (hH1 : ∀ t, H t - 1 ∈ L) (hv : PNull L (H 0)) : PNull L (H 1) :=
   Null.of_homotopic (fun _ => hL) (H.comp ⟨Prod.fst, by fun_prop⟩)
     ⟨fun p => hH _, fun p => hH1 _⟩ (fun _ => rfl) (fun _ => rfl) hv
-
-theorem PNull.map {B : Type*} [CStarAlgebra B] {M : NonUnitalStarSubalgebra ℂ B}
-    (π : A →⋆ₐ[ℂ] B) (hM : ∀ x ∈ L, π x ∈ M) (h : PNull L u) : PNull M (π u) := by
-  obtain ⟨W, h1, h2, h3, h4⟩ := pnull_iff.1 h
-  exact pnull_iff.2 ⟨⟨fun t => π (W t), (continuous_starHom π).comp W.continuous⟩,
-    fun t => (h1 t).map π, fun t => by
-      change π (W t) - 1 ∈ M
-      rw [← map_one π, ← map_sub]; exact hM _ (h2 t),
-    by change π (W 0) = 1; rw [h3, map_one], congrArg π h4⟩
 
 theorem PNull.push {C : Type*} [CStarAlgebra C] {i : C →⋆ₙₐ[ℂ] A} {c : C}
     (h : PNull (pull i L) c) : PNull L (1 + i (c - 1)) := Null.push h

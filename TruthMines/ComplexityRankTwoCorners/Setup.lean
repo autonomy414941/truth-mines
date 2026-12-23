@@ -111,8 +111,6 @@ noncomputable instance : Algebra C(Circ, ℂ) S.Cen :=
   S.ΦC.toAlgebra' fun f x => Subtype.ext
     (Subalgebra.mem_centralizer_iff ℂ |>.1 x.2 _ ⟨f, rfl⟩)
 
-theorem coe_smul (f : C(Circ, ℂ)) (x : S.Cen) : ((f • x : S.Cen) : A) = S.Φ f * x := rfl
-
 /-- The operators and the coefficients of the pump. -/
 noncomputable def pump : Pump C(Circ, ℂ) S.Cen where
   P := ⟨S.P, S.mem_cen (S.Φ_comm S.uP S.sP)⟩

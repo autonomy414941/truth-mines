@@ -55,7 +55,7 @@ invertible elements of $1+L$ (`PNull` in [Edge.lean](Edge.lean)).
 
 **Rank at most one.** Let $A$ have rank at most one, let $L,J$ be closed ideals, and let
 $u\in1+J$ be null-homotopic in $1+L$. Then $u$ is null-homotopic in $1+L\cap J$. In K-theoretic
-terms, $K_1(L\cap J)\to K_1(L)$ is injective.
+terms, this is an unstabilized form of injectivity of $K_1(L\cap J)\to K_1(L)$.
 
 **Rank at most two.** Let $B$ have rank at most two and let $I_1,I_2$ be closed ideals. Let
 $\omega^N=1$ with $\omega$ close to $1$, and let $v\in I_1$ be a small element with
