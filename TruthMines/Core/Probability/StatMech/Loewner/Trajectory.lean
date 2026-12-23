@@ -6,6 +6,22 @@ public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 /-!
 # Trajectories of the chordal Loewner equation
+
+Let `U : ℝ → ℝ` be continuous. A trajectory of the chordal Loewner equation with driving function
+`U` is a solution of `u' = 2 / (u - U)` on `[0, t]` which does not meet `U`
+(`IsLoewnerTrajectory`). Only the values of `U` on `[0, t]` matter.
+
+1. The difference of two trajectories is the difference of their initial points times
+   `exp (-∫ 2 / ((u - U) (v - U)))` (`IsLoewnerTrajectory.sub_eq`). So a trajectory is determined by
+   its initial point, and by its end point. No theorem on the smooth dependence on initial values is
+   used here or in the sequel.
+2. The imaginary part keeps its sign, and it decreases in the upper half-plane
+   (`IsLoewnerTrajectory.im_eq`, `IsLoewnerTrajectory.im_le_im`).
+3. Every point of the upper half-plane is the end point of a trajectory in the upper half-plane
+   (`exists_isLoewnerTrajectory_apply_eq`). The reversed equation has a solution for all times,
+   because its vector field is bounded and Lipschitz where the imaginary part is bounded below.
+4. Trajectories exist up to time `t` for initial points far from the driving function
+   (`exists_isLoewnerTrajectory_of_le`).
 -/
 
 @[expose] public section

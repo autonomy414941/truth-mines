@@ -9,6 +9,25 @@ public import Mathlib.Analysis.Convex.Contractible
 
 /-!
 # The mapping-out function of a hull in the upper half-plane
+
+A mapping-out function of a bounded set `K` is a conformal map `g` of the complement of `K` in the
+upper half-plane onto the upper half-plane with `g z - z → 0` at infinity (`IsMappingOut`). If
+`z (g z - z) → c`, then `c` is the half-plane capacity of `K` (`HasHalfPlaneCapacity`).
+
+The main result is the uniqueness of `g` (`IsMappingOut.eqOn`), hence of the half-plane capacity
+(`HasHalfPlaneCapacity.unique`). The existence for every hull is not treated here.
+
+Proof. Let `g` and `g'` be mapping-out functions and `φ = g' ∘ g⁻¹`. The inverse `g⁻¹` moves points
+high above `K` by at most `1`, so `φ (i y) - i y → 0` for `y → ∞`. The Schwarz–Pick inequality for
+the points `i y` and `w` (`schwarzPick_upperHalfPlane`) gives `Im w ≤ Im (φ w)` in the limit. By
+symmetry `Im φ w = Im w`, so `φ w - w` is constant, and the constant is `0`. This argument does not
+use the Schwarz reflection principle or boundary values.
+
+It also uses that the inverse of an injective holomorphic function is holomorphic
+(`differentiableOn_of_bijOn`).
+
+Reference: N. Berestycki, J. R. Norris, *Lectures on Schramm–Loewner Evolution*, 2016, Theorem 4.3
+for the uniqueness, and Section 6.2 for the half-plane capacity.
 -/
 
 @[expose] public section
@@ -86,7 +105,7 @@ end Injective
 
 section Pick
 
-theorem norm_sub_conj_sq (a b : ℂ) : ‖a - conj b‖ ^ 2 = ‖a - b‖ ^ 2 + 4 * a.im * b.im := by
+private theorem norm_sub_conj_sq (a b : ℂ) : ‖a - conj b‖ ^ 2 = ‖a - b‖ ^ 2 + 4 * a.im * b.im := by
   simp only [Complex.sq_norm, Complex.normSq_apply, Complex.sub_re, Complex.sub_im,
     Complex.conj_re, Complex.conj_im]
   ring
@@ -219,11 +238,13 @@ structure IsMappingOut (K : Set ℂ) (g : ℂ → ℂ) : Prop where
   bijOn : BijOn g (upperHalfPlaneSet \ K) upperHalfPlaneSet
   tendsto_sub : Tendsto (fun z ↦ g z - z) (cobounded ℂ ⊓ 𝓟 upperHalfPlaneSet) (𝓝 0)
 
-/-- `K` has half-plane capacity `c`: the mapping-out function is `z + c / z + o(1 / z)`. -/
+/-- `K` has half-plane capacity `c`: it has a mapping-out function `g`, and `g z` is
+`z + c / z + o(1 / |z|)` at infinity. -/
 def HasHalfPlaneCapacity (K : Set ℂ) (c : ℝ) : Prop :=
   ∃ g, IsMappingOut K g ∧
     Tendsto (fun z ↦ z * (g z - z)) (cobounded ℂ ⊓ 𝓟 upperHalfPlaneSet) (𝓝 (c : ℂ))
 
+/-- The points `i y` tend to infinity in the upper half-plane for `y → ∞`. -/
 theorem tendsto_mul_I_atTop :
     Tendsto (fun y : ℝ ↦ (y : ℂ) * Complex.I) atTop (cobounded ℂ ⊓ 𝓟 upperHalfPlaneSet) := by
   refine tendsto_inf.2 ⟨tendsto_norm_atTop_iff_cobounded.1 ?_, tendsto_principal.2 ?_⟩
@@ -231,7 +252,7 @@ theorem tendsto_mul_I_atTop :
   · filter_upwards [eventually_gt_atTop 0] with y hy
     simpa [upperHalfPlaneSet] using hy
 
-instance : NeBot (cobounded ℂ ⊓ 𝓟 upperHalfPlaneSet) := tendsto_mul_I_atTop.neBot
+instance neBot_cobounded_inf_upperHalfPlaneSet : NeBot (cobounded ℂ ⊓ 𝓟 upperHalfPlaneSet) := tendsto_mul_I_atTop.neBot
 
 /-- Points of the upper half-plane near infinity are off a bounded set. -/
 theorem eventually_mem_diff {K : Set ℂ} (hK : IsBounded K) :

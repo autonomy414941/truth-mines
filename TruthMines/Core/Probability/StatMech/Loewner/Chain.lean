@@ -4,6 +4,30 @@ public import TruthMines.Core.Probability.StatMech.Loewner.Hull
 
 /-!
 # Loewner chains: Markov property, scaling, and the driving function
+
+Let `U` be a continuous driving function, with the Loewner maps `g_t`, their domains `H_t` and the
+hulls `K_t`.
+
+1. **Markov property**: `g_{s+t} = g̃_t ∘ g_s`, where `g̃` is the chain for the driving function
+   `U (s + ·)` (`mem_loewnerDomain_add_iff`, `loewnerMap_add`), and `g_s (K_{s+t} \ K_s)` is the hull
+   of this chain at time `t` (`image_loewnerHull_diff`).
+2. **Scaling and translation**: for `a > 0`, the driving function `a U (· / a ^ 2) + b` has the hull
+   `a K_t + b` at time `a ^ 2 t` (`loewnerHull_affine`, `loewnerMap_affine`).
+3. The hulls are strictly increasing (`loewnerHull_ssubset`).
+4. `H_t` is the union of `H_s` for `s > t` (`loewnerDomain_eq_iUnion`). So `H_t` is the set of points
+   whose lifetime is greater than `t`, as in the usual definition.
+5. **Local growth property**: `g_s (K_{s+t} \ K_s)` is contained in a small ball around `U_s` for
+   small `t`, uniformly for `s` in a bounded interval (`exists_loewnerHull_subset_ball`).
+6. **The driving function is the Loewner transform of the hulls**: `U_s` is the only point in the
+   closure of `g_s (K_{s+t} \ K_s)` for all `t > 0` (`iInter_closure_image_loewnerHull`). So the
+   hulls determine the driving function (`eqOn_of_loewnerHull_eq`).
+
+Properties 1 and 2 are the deterministic form of the domain Markov property and the scale invariance
+of Schramm–Loewner evolutions, for which `U` is a multiple of Brownian motion.
+
+References: G. F. Lawler, *Conformally Invariant Processes in the Plane*, AMS, 2005, Section 4.1;
+N. Berestycki, J. R. Norris, *Lectures on Schramm–Loewner Evolution*, 2016, Proposition 8.2 and
+Theorem 8.5.
 -/
 
 @[expose] public section
@@ -113,15 +137,17 @@ theorem mem_loewnerDomain_affine_iff (ha : 0 < a) :
   · rintro ⟨hz, u, hu⟩
     rw [him] at hz
     have := hu.affine (a := a⁻¹) (by positivity) (-(a⁻¹ * b))
-    refine ⟨(mul_pos_iff_of_pos_left ha).1 hz, _, ?_⟩
-    convert this using 1
-    · ext r
-      field_simp
-      ring_nf
-    · field_simp
-    · push_cast
+    have e1 : (fun r ↦ a⁻¹ * (a * U (r / a⁻¹ ^ 2 / a ^ 2) + b) + -(a⁻¹ * b)) = U := by
+      ext r
+      rw [show r / a⁻¹ ^ 2 / a ^ 2 = r by field_simp, mul_add, inv_mul_cancel_left₀ ha.ne']
+      ring
+    have e2 : a⁻¹ ^ 2 * (a ^ 2 * t) = t := by field_simp
+    have e3 : ((a⁻¹ : ℝ) : ℂ) * (a * z + b) + ((-(a⁻¹ * b) : ℝ) : ℂ) = z := by
+      push_cast
       field_simp
       ring
+    rw [e1, e2, e3] at this
+    exact ⟨(mul_pos_iff_of_pos_left ha).1 hz, _, this⟩
   · rintro ⟨hz, u, hu⟩
     exact ⟨by rw [him]; positivity, _, hu.affine ha b⟩
 
@@ -159,61 +185,89 @@ end Affine
 
 /-! ## The driving function is determined by the hulls -/
 
-/-- The hull is not empty after a positive time, because it has positive half-plane capacity. -/
-theorem loewnerHull_nonempty (hU : Continuous U) (ht : 0 < t) : (loewnerHull U t).Nonempty := by
-  by_contra h
-  rw [not_nonempty_iff_eq_empty] at h
-  have h1 := hasHalfPlaneCapacity_loewnerHull hU ht.le
-  have ho := isOpen_upperHalfPlaneSet_diff_loewnerHull hU ht.le
-  rw [h] at h1 ho
-  have h2 : HasHalfPlaneCapacity ∅ 0 := by
-    refine ⟨id, ⟨differentiableOn_id, ?_, by simp⟩, by simp⟩
-    rw [sdiff_empty]
-    exact bijOn_id _
-  have := h1.unique h2 isBounded_empty ho
+/-- The hulls are strictly increasing, because their half-plane capacities are. -/
+theorem loewnerHull_ssubset (hU : Continuous U) (hs : 0 ≤ s) (hst : s < t) :
+    loewnerHull U s ⊂ loewnerHull U t := by
+  refine (loewnerHull_mono hst.le).ssubset_of_ne fun h ↦ ?_
+  have ht := hs.trans hst.le
+  have h1 := hasHalfPlaneCapacity_loewnerHull hU hs
+  rw [h] at h1
+  have := h1.unique (hasHalfPlaneCapacity_loewnerHull hU ht) (isBounded_loewnerHull hU ht)
+    (isOpen_upperHalfPlaneSet_diff_loewnerHull hU ht)
   linarith
 
-/-- For small times the hull is close to the initial point of the driving function. -/
-theorem eventually_loewnerHull_subset_ball (hU : Continuous U) {δ : ℝ} (hδ : 0 < δ) :
-    ∀ᶠ t in 𝓝[>] (0 : ℝ), loewnerHull U t ⊆ Metric.ball (U 0 : ℂ) δ := by
-  obtain ⟨ε, hε, hball⟩ := Metric.continuousAt_iff.1 hU.continuousAt (δ / 2) (half_pos hδ)
-  have h1 : ∀ᶠ t in 𝓝[>] (0 : ℝ), t < min ε (δ ^ 2 / 32) :=
-    mem_nhdsWithin_of_mem_nhds (Iio_mem_nhds (by positivity))
-  filter_upwards [h1, self_mem_nhdsWithin] with t ht ht0 z hz
-  obtain ⟨s, hs, hzs⟩ := exists_norm_sub_lt_of_mem_loewnerHull hU (le_of_lt ht0)
-    (r := δ / 4) (by positivity) (by nlinarith [ht.trans_le (min_le_right _ _)]) hz
-  have h2 : ‖(U s : ℂ) - U 0‖ < δ / 2 := by
+theorem loewnerHull_nonempty (hU : Continuous U) (ht : 0 < t) : (loewnerHull U t).Nonempty :=
+  (nonempty_of_ssubset (loewnerHull_ssubset hU le_rfl ht)).mono sdiff_subset
+
+/-- **Local growth property**: the hull which grows between the times `s` and `s + t`, seen through
+`g_s`, is close to `U_s` for small `t`, uniformly for `s` in a bounded interval. By
+`image_loewnerHull_diff` this is the hull at time `t` for the driving function `U (s + ·)`. -/
+theorem exists_loewnerHull_subset_ball (hU : Continuous U) (T : ℝ) {δ : ℝ} (hδ : 0 < δ) :
+    ∃ ε > 0, ∀ s ∈ Icc 0 T, ∀ t ∈ Icc 0 ε,
+      loewnerHull (fun r ↦ U (s + r)) t ⊆ Metric.ball (U s : ℂ) δ := by
+  obtain ⟨η, hη, hUη⟩ := Metric.uniformContinuousOn_iff.1
+    (isCompact_Icc.uniformContinuousOn_of_continuous (hU.continuousOn (s := Icc 0 (T + 1))))
+    (δ / 2) (half_pos hδ)
+  refine ⟨min (η / 2) (min 1 (δ ^ 2 / 32)), by positivity, fun s hs t ht z hz ↦ ?_⟩
+  have ht1 : t ≤ η / 2 := ht.2.trans (min_le_left _ _)
+  have ht2 : t ≤ 1 := ht.2.trans ((min_le_right _ _).trans (min_le_left _ _))
+  have ht3 : t ≤ δ ^ 2 / 32 := ht.2.trans ((min_le_right _ _).trans (min_le_right _ _))
+  obtain ⟨r, hr, hzr⟩ := exists_norm_sub_lt_of_mem_loewnerHull (by fun_prop) ht.1
+    (r := δ / 4) (by positivity) (by nlinarith) hz
+  have h2 : ‖(U (s + r) : ℂ) - U s‖ < δ / 2 := by
     rw [← Complex.ofReal_sub, Complex.norm_real, ← dist_eq_norm]
-    refine hball ?_
-    rw [Real.dist_eq, sub_zero, abs_of_nonneg hs.1]
-    exact hs.2.trans_lt (ht.trans_le (min_le_left _ _))
+    refine hUη _ ⟨by linarith [hs.1, hr.1], by linarith [hs.2, hr.2]⟩ _
+      ⟨hs.1, by linarith [hs.2]⟩ ?_
+    rw [Real.dist_eq, add_sub_cancel_left, abs_of_nonneg hr.1]
+    linarith [hr.2]
   rw [mem_ball_iff_norm]
-  linarith [norm_sub_le_norm_sub_add_norm_sub z (U s : ℂ) (U 0)]
+  linarith [norm_sub_le_norm_sub_add_norm_sub z (U (s + r) : ℂ) (U s)]
+
+private theorem eventually_loewnerHull_subset_ball (hU : Continuous U) (hs : 0 ≤ s) {δ : ℝ}
+    (hδ : 0 < δ) :
+    ∀ᶠ t in 𝓝[>] (0 : ℝ), loewnerHull (fun r ↦ U (s + r)) t ⊆ Metric.ball (U s : ℂ) δ := by
+  obtain ⟨ε, hε, h⟩ := exists_loewnerHull_subset_ball hU s hδ
+  filter_upwards [Ioc_mem_nhdsGT hε] with t ht using h s ⟨hs, le_rfl⟩ t ⟨ht.1.le, ht.2⟩
+
+/-- A trajectory which exists up to time `t` exists a little longer. So `H_t` is the set of points
+with lifetime greater than `t`. -/
+theorem loewnerDomain_eq_iUnion (hU : Continuous U) (ht : 0 ≤ t) :
+    loewnerDomain U t = ⋃ s > t, loewnerDomain U s := by
+  refine Subset.antisymm (fun z hz ↦ ?_) (iUnion₂_subset fun s hs ↦ loewnerDomain_anti (le_of_lt hs))
+  have hw : 0 < (loewnerMap U t z).im := (bijOn_loewnerMap hU ht).mapsTo hz
+  obtain ⟨r, hr, hr0⟩ :=
+    ((eventually_loewnerHull_subset_ball hU ht hw).and self_mem_nhdsWithin).exists
+  have hr0 : 0 < r := hr0
+  refine mem_iUnion₂.2 ⟨t + r, by change t < t + r; linarith,
+    (mem_loewnerDomain_add_iff hU ht hr0.le).2 ⟨hz, ?_⟩⟩
+  by_contra h
+  have h1 := mem_ball_iff_norm.1 (hr ⟨hw, h⟩)
+  have h2 := Complex.abs_im_le_norm (loewnerMap U t z - U t)
+  rw [Complex.sub_im, Complex.ofReal_im, sub_zero, abs_of_pos hw] at h2
+  linarith
 
 /-- **The driving function is read off from the hulls**: `U_s` is the only point in the closure of
 `g_s (K_{s+t} \ K_s)` for all `t > 0`. -/
 theorem iInter_closure_image_loewnerHull (hU : Continuous U) (hs : 0 ≤ s) :
     ⋂ t > 0, closure (loewnerMap U s '' (loewnerHull U (s + t) \ loewnerHull U s)) =
       {(U s : ℂ)} := by
-  set V : ℝ → ℝ := fun r ↦ U (s + r) with hVdef
-  have hV : Continuous V := by fun_prop
-  have hV0 : V 0 = U s := by simp [V]
+  have hV : Continuous fun r ↦ U (s + r) := by fun_prop
   have hset : ⋂ t > 0, closure (loewnerMap U s '' (loewnerHull U (s + t) \ loewnerHull U s)) =
-      ⋂ t > 0, closure (loewnerHull V t) :=
+      ⋂ t > 0, closure (loewnerHull (fun r ↦ U (s + r)) t) :=
     iInter₂_congr fun t ht ↦ by rw [image_loewnerHull_diff hU hs (le_of_lt ht)]
-  rw [hset, ← hV0]
+  rw [hset]
   refine Subset.antisymm (fun w hw ↦ ?_) (singleton_subset_iff.2 (mem_iInter₂.2 fun t ht ↦ ?_))
   · rw [mem_singleton_iff, ← dist_le_zero]
     refine le_of_forall_pos_le_add fun δ hδ ↦ ?_
     obtain ⟨t, ht, ht0⟩ :=
-      ((eventually_loewnerHull_subset_ball hV hδ).and self_mem_nhdsWithin).exists
+      ((eventually_loewnerHull_subset_ball hU hs hδ).and self_mem_nhdsWithin).exists
     rw [zero_add]
     exact closure_minimal (ht.trans Metric.ball_subset_closedBall) Metric.isClosed_closedBall
       (mem_iInter₂.1 hw t ht0)
   · refine Metric.mem_closure_iff.2 fun δ hδ ↦ ?_
     have h1 : ∀ᶠ r in 𝓝[>] (0 : ℝ), r < t := mem_nhdsWithin_of_mem_nhds (Iio_mem_nhds ht)
     obtain ⟨r, ⟨hr, hr0⟩, hrt⟩ :=
-      (((eventually_loewnerHull_subset_ball hV hδ).and self_mem_nhdsWithin).and h1).exists
+      (((eventually_loewnerHull_subset_ball hU hs hδ).and self_mem_nhdsWithin).and h1).exists
     obtain ⟨w, hw⟩ := loewnerHull_nonempty hV hr0
     exact ⟨w, loewnerHull_mono hrt.le hw, Metric.mem_ball'.1 (hr hw)⟩
 

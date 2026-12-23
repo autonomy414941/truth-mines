@@ -4,6 +4,20 @@ public import TruthMines.Core.Probability.StatMech.Loewner.ConformalMap
 
 /-!
 # Loewner hulls and their half-plane capacity
+
+Let `U` be a continuous driving function, with the Loewner maps `g_t` and the hulls `K_t`.
+
+1. `g_t z = z + 2 t / z + O(1 / |z| ^ 2)` at infinity (`loewnerMap_sub_sub_isBigO`), with an explicit
+   constant in `norm_loewnerMap_sub_sub_le`.
+2. `g_t` is the mapping-out function of `K_t` (`isMappingOut_loewnerMap`). It is unique by
+   `IsMappingOut.eqOn`.
+3. `K_t` is bounded and relatively closed, and its complement in the upper half-plane is simply
+   connected (`isHalfPlaneHull_loewnerHull`).
+4. `K_t` has half-plane capacity `2 t` (`hasHalfPlaneCapacity_loewnerHull`).
+
+References: G. F. Lawler, *Conformally Invariant Processes in the Plane*, AMS, 2005, Theorem 4.6,
+for the measures `2 δ_{U_t}`; N. Berestycki, J. R. Norris, *Lectures on Schramm–Loewner Evolution*,
+2016, Proposition 8.2.
 -/
 
 @[expose] public section
