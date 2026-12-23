@@ -20,7 +20,8 @@ Proof. The formula for the difference of two trajectories gives the difference q
 inverse of `g_t`, and dominated convergence gives its derivative, which is not `0`. So the inverse
 is holomorphic and injective on the upper half-plane, hence open. The derivative of `g_t` follows.
 
-Reference: G. F. Lawler, *Conformally Invariant Processes in the Plane*, AMS, 2005, Theorem 4.6.
+References: N. Berestycki, J. R. Norris, *Lectures on Schramm–Loewner Evolution*, 2016, Propositions
+8.1 and 8.2; G. F. Lawler, *Conformally Invariant Processes in the Plane*, AMS, 2005, Section 4.1.
 -/
 
 @[expose] public section

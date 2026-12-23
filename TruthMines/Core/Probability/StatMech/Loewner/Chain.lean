@@ -25,9 +25,9 @@ hulls `K_t`.
 Properties 1 and 2 are the deterministic form of the domain Markov property and the scale invariance
 of Schramm–Loewner evolutions, for which `U` is a multiple of Brownian motion.
 
-References: G. F. Lawler, *Conformally Invariant Processes in the Plane*, AMS, 2005, Section 4.1;
-N. Berestycki, J. R. Norris, *Lectures on Schramm–Loewner Evolution*, 2016, Proposition 8.2 and
-Theorem 8.5.
+References: N. Berestycki, J. R. Norris, *Lectures on Schramm–Loewner Evolution*, 2016, Section 7.1,
+Proposition 8.2 and Section 9.1; G. F. Lawler, *Conformally Invariant Processes in the Plane*, AMS,
+2005, Section 4.1.
 -/
 
 @[expose] public section

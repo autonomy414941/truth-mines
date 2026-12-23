@@ -38,9 +38,10 @@ and let `K_t = ℍ \ H_t` be the Loewner hull. For all `s, t ≥ 0`:
 8. Scaling and translation: for `a > 0`, the hull for `a U_{· / a²} + b` at time `a² t` is
    `a K_t + b` (`loewnerHull_affine`, `loewnerMap_affine`).
 
-Items 1 to 4 are Theorem 4.6 in Lawler's book for the measures `2 δ_{U_t}`. Items 4 to 6 are
-Proposition 8.2 in the notes by Berestycki and Norris, and item 3 uses the uniqueness statement in
-their Theorem 4.3.
+In the notes by Berestycki and Norris, Proposition 8.2 states that the hulls `K_t` have the local
+growth property and half-plane capacity `2 t`, that `g_t` is the mapping-out function of `K_t`, and
+that `U` is recovered from the hulls as in item 6. The uniqueness in item 3 and the form of the
+expansion in item 2 are in their Theorem 4.3.
 
 ## Modules
 
@@ -63,8 +64,10 @@ their Theorem 4.3.
 
 ## References
 
+- N. Berestycki, J. R. Norris,
+  [*Lectures on Schramm–Loewner Evolution*](https://www.statslab.cam.ac.uk/~james/Lectures/sle.pdf),
+  2016, Theorem 4.3, Section 7.1, Propositions 8.1 and 8.2.
 - G. F. Lawler, *Conformally Invariant Processes in the Plane*, Mathematical Surveys and Monographs
-  114, AMS, 2005, Chapters 3 and 4.
-- N. Berestycki, J. R. Norris, *Lectures on Schramm–Loewner Evolution*, Cambridge, 2016.
+  114, AMS, 2005, Section 4.1.
 - O. Schramm, *Scaling limits of loop-erased random walks and uniform spanning trees*, Israel J.
   Math. 118 (2000) 221–288.

@@ -15,9 +15,9 @@ Let `U` be a continuous driving function, with the Loewner maps `g_t` and the hu
    connected (`isHalfPlaneHull_loewnerHull`).
 4. `K_t` has half-plane capacity `2 t` (`hasHalfPlaneCapacity_loewnerHull`).
 
-References: G. F. Lawler, *Conformally Invariant Processes in the Plane*, AMS, 2005, Theorem 4.6,
-for the measures `2 δ_{U_t}`; N. Berestycki, J. R. Norris, *Lectures on Schramm–Loewner Evolution*,
-2016, Proposition 8.2.
+References: N. Berestycki, J. R. Norris, *Lectures on Schramm–Loewner Evolution*, 2016, Theorem 4.3
+and Proposition 8.2; G. F. Lawler, *Conformally Invariant Processes in the Plane*, AMS, 2005,
+Section 4.1.
 -/
 
 @[expose] public section
