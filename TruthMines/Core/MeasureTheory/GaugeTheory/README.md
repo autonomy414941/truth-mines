@@ -727,9 +727,17 @@ comparisons are checked by kernel reduction.
 
 This is the one-plaquette character series, not the separate physical
 transfer-eigenvalue series or a continuum mass-gap assertion. It uses the
-canonical SU(2) Haar/Wilson data and the Weyl character polynomials; it
-does not identify those polynomials with traces in an abstract
-representation-theory API.
+canonical SU(2) Haar/Wilson data and the Weyl character polynomials.
+[UnitaryDual](SU2WilsonBessel/UnitaryDual.lean) identifies those polynomials
+with the characters of all genuine continuous irreducible unitary classes,
+without repetition: spin `m/2` has dimension `m+1`. The relative coefficient
+of each actual representation is the modified Bessel ratio above.
+[SurfaceAmplitude](SU2WilsonBessel/SurfaceAmplitude.lean) applies this
+identification to a one-face Wilson lattice surface: for any genus and fixed
+boundary holonomy, the normalized amplitude is the sum of the Bessel-weighted
+spin characters with one inverse dimension squared per handle. This uses
+the full product Haar measure on the handle variables; it does not identify
+a continuum heat-kernel measure.
 
 ### Wilson boundary Schwinger sampling
 
