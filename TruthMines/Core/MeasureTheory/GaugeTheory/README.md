@@ -762,6 +762,18 @@ over corners at that site. With the native action the unnormalized character
 coefficient has an extra factor exp(−β) per plaquette compared to a Wilson
 action without the additive constant.
 
+For the normalized expectation of an **arbitrary spin network**, import
+[NetworkDuality](WilsonSpinFoam/NetworkDuality.lean).
+`WilsonSpinFoam.Network.wilson_network_site_duality` implements
+[Oeckl–Pfeiffer, Theorem 3.3, equations (3.17)–(3.19)](https://arxiv.org/abs/hep-th/0008095).
+The inserted link representation is tensored into the incidence representation
+*before* taking its invariant subspace. Each external site intertwiner is
+contracted with only the magnetic indices at that site. The outer series
+converges absolutely after the finite intertwiner contractions. The native
+orthonormal spin network differs from the source's unscaled observable by
+the product of square roots of its link-representation dimensions; see
+`Network.spinTensorObservable_eq`.
+
 ### Wilson boundary Schwinger sampling
 
 [`BoundarySchwingerSample.lean`](BoundarySchwingerSample.lean) and

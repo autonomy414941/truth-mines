@@ -30,20 +30,8 @@ theorem projector_eq_basis {E V G : Type*} [Fintype E] [DecidableEq E] [Decidabl
     [Group G] [TopologicalSpace G] (a : E → IrrepClass G) (s t : E → V) (v : V)
     (i j : VertexSlot a s t v) :
     invariantProjectorEntry a s t v i j =
-      ∑ k, (vertexInvariantBasis s t a v k).1 i * star ((vertexInvariantBasis s t a v k).1 j) := by
-  let B := vertexInvariantBasis s t a v
-  let Z := vertexInvariantSpace a s t v
-  let basis := EuclideanSpace.basisFun (VertexSlot a s t v) ℂ j
-  let ev : EuclideanSpace ℂ (VertexSlot a s t v) →ₗ[ℂ] ℂ :=
-    (LinearMap.proj i).comp (WithLp.linearEquiv 2 ℂ (VertexSlot a s t v → ℂ)).toLinearMap
-  change ev (Z.starProjection basis) = _
-  rw [B.starProjection_eq_sum_rankOne]
-  simp only [sum_apply, map_sum]
-  apply Finset.sum_congr rfl fun k _ => ?_
-  change ev (⟪(B k).1, basis⟫_ℂ • (B k).1) = _
-  rw [map_smul]
-  change ⟪(B k).1, basis⟫_ℂ * (B k).1 i = _
-  simp [basis, EuclideanSpace.basisFun_apply, EuclideanSpace.inner_single_right, B, mul_comm]
+      ∑ k, (vertexInvariantBasis s t a v k).1 i * star ((vertexInvariantBasis s t a v k).1 j) :=
+  projectionEntry_eq_basis (vertexInvariantSpace a s t v) (vertexInvariantBasis s t a v) i j
 
 variable {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
 def origin (l : Link4D L) := l.1
@@ -115,20 +103,20 @@ def localCol (j : Plaquette4D L → ℕ) (v : Link4D L) (y : colors j (dest v)) 
   Fin.cast (by rcases c with ⟨e,h⟩|⟨e,h⟩ <;> cases e <;> rfl) (y ⟨colOcc c,col_loc c⟩)
 
 omit [∀ μ, NeZero (L μ)] in
-private theorem localRow_bySite (j : Plaquette4D L → ℕ) (v : Link4D L) (i : ∀ f, corners (spinAt j f)) :
+theorem localRow_bySite (j : Plaquette4D L → ℕ) (v : Link4D L) (i : ∀ f, corners (spinAt j f)) :
     localRow j v (bySite j i (origin v)) =
       slot (spinAt j) (b 0) (b 1) (b 2) (b 3) (rows (spinAt j) i) v := by
   funext c
   rcases c with ⟨e,h⟩|⟨e,h⟩ <;> cases e <;> rfl
 
 omit [∀ μ, NeZero (L μ)] in
-private theorem localCol_bySite (j : Plaquette4D L → ℕ) (v : Link4D L) (i : ∀ f, corners (spinAt j f)) :
+theorem localCol_bySite (j : Plaquette4D L → ℕ) (v : Link4D L) (i : ∀ f, corners (spinAt j f)) :
     localCol j v (bySite j i (dest v)) =
       slot (spinAt j) (b 0) (b 1) (b 2) (b 3) (cols (spinAt j) i) v := by
   funext c
   rcases c with ⟨e,h⟩|⟨e,h⟩ <;> cases e <;> rfl
 
-private theorem overFibers {V X : Type*} [Fintype V] [Fintype X] [DecidableEq X]
+theorem overFibers {V X : Type*} [Fintype V] [Fintype X] [DecidableEq X]
     (o : V → X) (Y : X → Type*) (m : ∀ v, Y (o v) → ℂ) (y : ∀ x, Y x) :
     (∏ x, ∏ l : {l : V // o l = x}, m l.1 (l.2.symm ▸ y x)) = ∏ l, m l (y (o l)) := by
   classical
