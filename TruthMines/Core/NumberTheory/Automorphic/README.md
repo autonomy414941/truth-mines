@@ -452,3 +452,14 @@ is contained in every nonzero smooth subrepresentation of the full
 algebraic Whittaker coinduction. Essentiality here concerns smooth
 subrepresentations only. The adopted global character restricts to the
 same standard finite-place character.
+
+## Local mirabolic exact sequence
+
+[Whittaker/README.md](Whittaker/README.md)
+describes the Bernstein–Zelevinsky exact sequence on the native smooth
+mirabolic representations at each finite place of a number field. The
+ordinary column quotient is the actual inflated lower-rank quotient,
+and its kernel is canonically identified with compact induction of the
+actual theta-coinvariants, naturally in the representation. This neither adds a second local field or
+representation model nor assumes the GL-to-mirabolic restriction
+injectivity theorem.

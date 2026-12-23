@@ -84,6 +84,7 @@ theorem IsMirabolicCompactTest.fiber {f : Gn (n + 1) Fv → ℂ}
     refine ⟨mirabolicTopLeft '' (p ⁻¹' C), (hp.isCompact_preimage hC).image continuous_mirabolicTopLeft, ?_⟩
     intro A hA
     obtain ⟨u, c, hc, he⟩ := hsupp ((mirabolicLevi n Fv A).val * S) hA
+    change (mirabolicLevi n Fv A).val * S = u.val * c at he
     have hc' : c = u.val⁻¹ * ((mirabolicLevi n Fv A).val * S) := by
       rw [he, inv_mul_cancel_left]
     have hq : c * S⁻¹ ∈ mirabolicSubgroup (n + 1) Fv := by
