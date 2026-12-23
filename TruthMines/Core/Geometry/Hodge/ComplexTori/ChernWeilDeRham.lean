@@ -1,7 +1,6 @@
 module
 
 public import TruthMines.Core.Geometry.Hodge.ComplexTori.DeRham
-public import TruthMines.Core.Geometry.Hodge.ComplexTori.Periods
 public import TruthMines.Core.Geometry.Hodge.ChernWeil.DeRham
 
 /-!
@@ -9,9 +8,10 @@ public import TruthMines.Core.Geometry.Hodge.ChernWeil.DeRham
 
 On a torus `V ⧸ L`, the smooth forms of `ComplexTori/DeRhamForms.lean` are the
 smooth forms of the shared Chern–Weil development, `ChernWeil/SmoothForm.lean`.
-The first are periodic smooth functions on the cover. The second are
-tangent-space form fields that are smooth in every manifold chart. The inverse
-charts of the covering atlas are the covering projection, with identity
+Both are fields of alternating forms on the tangent spaces of the same atlas.
+Smoothness is tested on the cover for the first and in every chart for the
+second, and `torusFormLift_contDiff_iff_chart` says that these tests agree. The
+inverse charts of the covering atlas are the covering projection, with identity
 derivative. So the two exterior derivatives agree, and the identification is a
 bijection of complexes.
 
@@ -38,154 +38,36 @@ variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] (L : Submodule �
 
 attribute [local instance] torusChartedSpace
 
-/-- The inverse charts of the torus are the covering projection, whose
-derivative is the identity: every chart pullback of a form field is its
-covering pullback. -/
-theorem torus_chartForm {k : ℕ} (a : FormField V (ComplexTorus L) k) (x : ComplexTorus L)
-    (y : V) : chartForm a x y = a (QuotientAddGroup.mk y) := by
-  have key : ∀ f : V → ComplexTorus L, f = QuotientAddGroup.mk →
-      (a (f y)).compContinuousLinearMap (mfderiv 𝓘(ℝ, V) 𝓘(ℝ, V) f y) =
-        a (QuotientAddGroup.mk y) := by
-    rintro f rfl
-    rw [torus_mfderiv_projection L y]
-    ext m
-    rfl
-  exact key _ (torus_chartAt_symm L x)
+/-- Smooth forms in the covering description are exactly the smooth forms on the
+torus manifold in the sense of the Chern–Weil complex: both are fields of
+alternating forms on the same tangent spaces, and the covering test for
+smoothness is equivalent to the chart test. -/
+def toChernWeilForm {k : ℕ} : TorusSmoothForm L k ≃+ SmoothForm V (ComplexTorus L) k where
+  toFun a := ⟨a.val, (torusFormLift_contDiff_iff_chart a.val).1 a.property⟩
+  invFun α := ⟨α.field, (torusFormLift_contDiff_iff_chart α.field).2 α.smooth_chart⟩
+  left_inv _ := rfl
+  right_inv _ := rfl
+  map_add' _ _ := rfl
 
-omit [NormedSpace ℝ V] in
-theorem torus_mk_chartAt_self (x : ComplexTorus L) :
-    (QuotientAddGroup.mk (chartAt V x x) : ComplexTorus L) = x := by
-  have h := (chartAt V x).left_inv (mem_chart_source V x)
-  rwa [torus_chartAt_symm L x] at h
-
-omit [NormedSpace ℝ V] [DiscreteTopology L] in
-theorem torus_mk_add_mem (q : V) {l : V} (hl : l ∈ L) :
-    (QuotientAddGroup.mk (q + l) : ComplexTorus L) = QuotientAddGroup.mk q := by
-  apply QuotientAddGroup.eq_iff_sub_mem.2
-  simpa using hl
-
-/-- A periodic function on the cover that is smooth on every chart target of
-the torus atlas is smooth. -/
-theorem torus_contDiff_of_chart {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
-    {f : V → F} (hper : ∀ l ∈ L, ∀ q, f (q + l) = f q)
-    (hloc : ∀ x : ComplexTorus L, ContDiffOn ℝ ∞ f (chartAt V x).target) :
-    ContDiff ℝ ∞ f := by
-  rw [contDiff_iff_contDiffAt]
-  intro y
-  let x : ComplexTorus L := QuotientAddGroup.mk y
-  let y1 := chartAt V x x
-  have hy1 : y1 ∈ (chartAt V x).target := (chartAt V x).map_source (mem_chart_source V x)
-  have hd : y1 - y ∈ L := QuotientAddGroup.eq_iff_sub_mem.1 (torus_mk_chartAt_self L x)
-  have h1 : ContDiffAt ℝ ∞ f (y + (y1 - y)) := by
-    rw [show y + (y1 - y) = y1 by abel]
-    exact (hloc x).contDiffAt ((chartAt V x).open_target.mem_nhds hy1)
-  have h2 := ContDiffAt.comp (g := f) (f := fun z : V => z + (y1 - y)) y h1
-    (contDiffAt_id.add contDiffAt_const)
-  have hper' : f ∘ (fun z : V => z + (y1 - y)) = f := funext fun z => hper _ hd z
-  rwa [hper'] at h2
-
-theorem formField_congr {k : ℕ} (a : FormField V (ComplexTorus L) k) {p q : ComplexTorus L}
-    (h : p = q) : (a p : V [⋀^Fin k]→L[ℝ] ℂ) = a q := by
-  subst h
-  rfl
-
-theorem real_smul_alternating {k : ℕ} (r : ℝ) (c : V [⋀^Fin k]→L[ℝ] ℂ) :
-    (r : ℂ) • c = r • c := by
-  ext m
-  simp only [ContinuousAlternatingMap.smul_apply, smul_eq_mul, Complex.real_smul]
-
-/-- A smooth form on the torus in the covering description is a smooth form
-on the torus manifold in the sense of the Chern–Weil complex. -/
-def toChernWeilForm {k : ℕ} (a : TorusSmoothForm L k) : SmoothForm V (ComplexTorus L) k :=
-  ⟨a.coeff, fun x => by
-    have h : chartForm (a.coeff : FormField V (ComplexTorus L) k) x = a.lift := by
-      funext y
-      rw [torus_chartForm, TorusSmoothForm.lift_apply]
-    rw [h]
-    exact a.lift_contDiff.contDiffOn⟩
-
+/-- The inverse charts are the covering projection, so every chart pullback is
+the covering lift. -/
 theorem chartForm_toChernWeilForm {k : ℕ} (a : TorusSmoothForm L k) (x : ComplexTorus L) :
     chartForm (toChernWeilForm L a).field x = a.lift := by
-  funext y
-  rw [torus_chartForm, TorusSmoothForm.lift_apply]
-  rfl
+  change torusFormPullback L a.coeff (chartAt V x).symm = a.lift
+  rw [torus_chartAt_symm L x, TorusSmoothForm.pullback_mk_eq_lift]
 
 theorem toChernWeilForm_field_eq_lift {k : ℕ} (a : TorusSmoothForm L k) (x : ComplexTorus L) :
     ((toChernWeilForm L a).field x : V [⋀^Fin k]→L[ℝ] ℂ) = a.lift (chartAt V x x) := by
-  rw [TorusSmoothForm.lift_apply, torus_mk_chartAt_self]
-  rfl
-
-theorem toChernWeilForm_zero {k : ℕ} : toChernWeilForm L (0 : TorusSmoothForm L k) = 0 := by
-  apply SmoothForm.ext
-  funext x
-  rw [toChernWeilForm_field_eq_lift, TorusSmoothForm.lift_zero]
-  rfl
-
-theorem toChernWeilForm_add {k : ℕ} (a b : TorusSmoothForm L k) :
-    toChernWeilForm L (a + b) = toChernWeilForm L a + toChernWeilForm L b := by
-  apply SmoothForm.ext
-  funext x
-  change ((toChernWeilForm L (a + b)).field x : V [⋀^Fin k]→L[ℝ] ℂ) =
-    (toChernWeilForm L a).field x + (toChernWeilForm L b).field x
-  rw [toChernWeilForm_field_eq_lift, toChernWeilForm_field_eq_lift,
-    toChernWeilForm_field_eq_lift, TorusSmoothForm.lift_add]
-  rfl
-
-theorem toChernWeilForm_sub {k : ℕ} (a b : TorusSmoothForm L k) :
-    toChernWeilForm L (a - b) = toChernWeilForm L a - toChernWeilForm L b := by
-  apply SmoothForm.ext
-  funext x
-  change ((toChernWeilForm L (a - b)).field x : V [⋀^Fin k]→L[ℝ] ℂ) =
-    (toChernWeilForm L a).field x - (toChernWeilForm L b).field x
-  rw [toChernWeilForm_field_eq_lift, toChernWeilForm_field_eq_lift,
-    toChernWeilForm_field_eq_lift, TorusSmoothForm.lift_sub]
+  have hx : (QuotientAddGroup.mk (chartAt V x x) : ComplexTorus L) = x := by
+    rw [← torus_chartAt_symm L x]
+    exact (chartAt V x).left_inv (mem_chart_source V x)
+  rw [TorusSmoothForm.lift_apply, hx]
   rfl
 
 theorem toChernWeilForm_real_smul {k : ℕ} (r : ℝ) (a : TorusSmoothForm L k) :
     toChernWeilForm L ((r : ℂ) • a) = r • toChernWeilForm L a := by
-  apply SmoothForm.ext
-  funext x
-  change ((toChernWeilForm L ((r : ℂ) • a)).field x : V [⋀^Fin k]→L[ℝ] ℂ) =
-    r • (toChernWeilForm L a).field x
-  rw [toChernWeilForm_field_eq_lift, toChernWeilForm_field_eq_lift, TorusSmoothForm.lift_smul]
-  exact real_smul_alternating r _
-
-theorem toChernWeilForm_injective {k : ℕ} :
-    Function.Injective (toChernWeilForm L (k := k)) := by
-  intro a b h
-  apply TorusSmoothForm.ext_of_lift
-  funext y
-  rw [TorusSmoothForm.lift_apply, TorusSmoothForm.lift_apply]
-  exact congrArg (fun α : SmoothForm V (ComplexTorus L) k =>
-    (α.field (QuotientAddGroup.mk y) : V [⋀^Fin k]→L[ℝ] ℂ)) h
-
-/-- The pullback of a Chern–Weil form field to the cover. -/
-def chernWeilLift {k : ℕ} (a : FormField V (ComplexTorus L) k) : V → (V [⋀^Fin k]→L[ℝ] ℂ) :=
-  fun y => a (QuotientAddGroup.mk y)
-
-theorem chernWeilLift_add_mem {k : ℕ} (a : FormField V (ComplexTorus L) k) (l : V) (hl : l ∈ L)
-    (q : V) : chernWeilLift L a (q + l) = chernWeilLift L a q :=
-  formField_congr L a (torus_mk_add_mem L q hl)
-
-theorem contDiff_chernWeilLift {k : ℕ} (α : SmoothForm V (ComplexTorus L) k) :
-    ContDiff ℝ ∞ (chernWeilLift L α.field) := by
-  refine torus_contDiff_of_chart L (chernWeilLift_add_mem L α.field) (fun x => ?_)
-  have h : chartForm α.field x = chernWeilLift L α.field :=
-    funext (torus_chartForm L α.field x)
-  rw [← h]
-  exact α.smooth_chart x
-
-/-- The covering description of a Chern–Weil smooth form on the torus. -/
-def ofChernWeilForm {k : ℕ} (α : SmoothForm V (ComplexTorus L) k) : TorusSmoothForm L k :=
-  TorusSmoothForm.ofPeriodic (chernWeilLift L α.field) (contDiff_chernWeilLift L α)
-    (chernWeilLift_add_mem L α.field)
-
-theorem toChernWeilForm_ofChernWeilForm {k : ℕ} (α : SmoothForm V (ComplexTorus L) k) :
-    toChernWeilForm L (ofChernWeilForm L α) = α := by
-  apply SmoothForm.ext
-  funext x
-  rw [toChernWeilForm_field_eq_lift, ofChernWeilForm, TorusSmoothForm.lift_ofPeriodic]
-  exact formField_congr L α.field (torus_mk_chartAt_self L x)
+  ext x m
+  exact (Complex.real_smul (x := r) (z := (a.val x : V [⋀^Fin k]→L[ℝ] ℂ) m)).symm
 
 variable [hM : IsManifold 𝓘(ℝ, V) ∞ (ComplexTorus L)]
 
@@ -195,47 +77,33 @@ theorem toChernWeilForm_exteriorDerivative {k : ℕ} (a : TorusSmoothForm L k) :
       toChernWeilForm L (TorusSmoothForm.exteriorD L k a) := by
   apply SmoothForm.ext
   funext x
-  have hc : mfderiv 𝓘(ℝ, V) 𝓘(ℝ, V) (chartAt V x : ComplexTorus L → V) x =
-      ContinuousLinearMap.id ℝ V :=
-    mfderiv_extChartAt_self (I := 𝓘(ℝ, V)) (x := x)
-  change (extDeriv (chartForm (toChernWeilForm L a).field x) (chartAt V x x)).compContinuousLinearMap
-      (mfderiv 𝓘(ℝ, V) 𝓘(ℝ, V) (chartAt V x : ComplexTorus L → V) x) =
-    (toChernWeilForm L (TorusSmoothForm.exteriorD L k a)).field x
-  rw [hc, chartForm_toChernWeilForm, toChernWeilForm_field_eq_lift,
-    TorusSmoothForm.lift_exteriorD]
-  ext m
-  rfl
+  obtain ⟨b, hb⟩ := (toChernWeilForm L).surjective (toChernWeilForm L a).exteriorDerivative
+  have h := chartForm_exteriorDerivativeField (toChernWeilForm L a) x (mem_chart_target V x)
+  change chartForm (toChernWeilForm L a).exteriorDerivative.field x _ = _ at h
+  rw [← hb, chartForm_toChernWeilForm, chartForm_toChernWeilForm,
+    ← TorusSmoothForm.lift_exteriorD] at h
+  rw [← hb]
+  exact ((toChernWeilForm_field_eq_lift L b x).trans h).trans
+    (toChernWeilForm_field_eq_lift L _ x).symm
 
-local instance closedFormsAddCommGroup' (k : ℕ) :
-    AddCommGroup ↥(closedForms (E := V) (M := ComplexTorus L) k) :=
-  Submodule.addCommGroup (R := ℝ) (M := SmoothForm V (ComplexTorus L) k) (closedForms k)
+attribute [local instance] closedFormsAddCommGroup
 
-theorem toChernWeilForm_mem_closedForms {k : ℕ} (a : torusClosedForms L k) :
-    toChernWeilForm L a.val ∈ closedForms (E := V) (M := ComplexTorus L) k := by
-  apply LinearMap.mem_ker.mpr
-  change (toChernWeilForm L a.val).exteriorDerivative = 0
-  rw [toChernWeilForm_exteriorDerivative, a.property, toChernWeilForm_zero]
-
-theorem ofChernWeilForm_mem_torusClosedForms {k : ℕ}
-    (α : ↥(closedForms (E := V) (M := ComplexTorus L) k)) :
-    ofChernWeilForm L α.val ∈ torusClosedForms L k := by
-  apply LinearMap.mem_ker.mpr
-  apply toChernWeilForm_injective L
-  rw [← toChernWeilForm_exteriorDerivative, toChernWeilForm_ofChernWeilForm,
-    toChernWeilForm_zero]
-  exact α.property
+theorem toChernWeilForm_mem_closedForms_iff {k : ℕ} (a : TorusSmoothForm L k) :
+    toChernWeilForm L a ∈ closedForms (E := V) (M := ComplexTorus L) k ↔
+      a ∈ torusClosedForms L k := by
+  change (toChernWeilForm L a).exteriorDerivative = 0 ↔ TorusSmoothForm.exteriorD L k a = 0
+  rw [toChernWeilForm_exteriorDerivative, EmbeddingLike.map_eq_zero_iff]
 
 /-- The closed Chern–Weil form of a constant alternating covector. -/
 def constantClosedForm {k : ℕ} (c : V [⋀^Fin k]→L[ℝ] ℂ) :
     ↥(closedForms (E := V) (M := ComplexTorus L) k) :=
   ⟨toChernWeilForm L (TorusSmoothForm.constant L k c),
-    toChernWeilForm_mem_closedForms L ⟨_, TorusSmoothForm.exteriorD_constant L c⟩⟩
+    (toChernWeilForm_mem_closedForms_iff L _).2 (TorusSmoothForm.exteriorD_constant L c)⟩
 
 theorem constantClosedForm_field {k : ℕ} (c : V [⋀^Fin k]→L[ℝ] ℂ) (x : ComplexTorus L) :
-    ((constantClosedForm L c).val.field x : V [⋀^Fin k]→L[ℝ] ℂ) = c := by
-  change ((toChernWeilForm L (TorusSmoothForm.constant L k c)).field x :
-    V [⋀^Fin k]→L[ℝ] ℂ) = c
-  rw [toChernWeilForm_field_eq_lift, TorusSmoothForm.lift_constant]
+    ((constantClosedForm L c).val.field x : V [⋀^Fin k]→L[ℝ] ℂ) = c :=
+  (toChernWeilForm_field_eq_lift L _ x).trans
+    (congrFun (TorusSmoothForm.lift_constant L c) _)
 
 /-- The Chern–Weil de Rham class of a constant alternating covector on the torus. -/
 def torusSmoothDeRhamClass (k : ℕ) :
@@ -248,13 +116,15 @@ def torusSmoothDeRhamClass (k : ℕ) :
     change toChernWeilForm L (TorusSmoothForm.constant L k (c + c')) =
       toChernWeilForm L (TorusSmoothForm.constant L k c) +
         toChernWeilForm L (TorusSmoothForm.constant L k c')
-    rw [map_add, toChernWeilForm_add]
+    rw [map_add, map_add]
   map_smul' r c := by
     have h : constantClosedForm L (r • c) = r • constantClosedForm L c := by
       apply Subtype.ext
       change toChernWeilForm L (TorusSmoothForm.constant L k (r • c)) =
         r • toChernWeilForm L (TorusSmoothForm.constant L k c)
-      rw [← toChernWeilForm_real_smul, ← map_smul, real_smul_alternating]
+      rw [← toChernWeilForm_real_smul, ← map_smul]
+      exact congrArg (fun d => toChernWeilForm L (TorusSmoothForm.constant L k d))
+        (RCLike.real_smul_eq_coe_smul (K := ℂ) r c)
     change deRhamClass (constantClosedForm L (r • c)) = r • deRhamClass (constantClosedForm L c)
     rw [h]
     exact Submodule.Quotient.mk_smul _ r _
@@ -264,7 +134,7 @@ theorem torusSmoothDeRhamClass_apply {k : ℕ} (c : V [⋀^Fin k]→L[ℝ] ℂ) 
 
 /-- A torus-closed form is torus-exact exactly when its Chern–Weil form is exact. -/
 theorem toChernWeil_exact_iff {k : ℕ} (a : torusClosedForms L k) :
-    (⟨toChernWeilForm L a.val, toChernWeilForm_mem_closedForms L a⟩ :
+    (⟨toChernWeilForm L a.val, (toChernWeilForm_mem_closedForms_iff L _).2 a.property⟩ :
         ↥(closedForms (E := V) (M := ComplexTorus L) k)) ∈
         exactForms (E := V) (M := ComplexTorus L) k ↔
       a ∈ torusExactForms L k := by
@@ -272,24 +142,15 @@ theorem toChernWeil_exact_iff {k : ℕ} (a : torusClosedForms L k) :
   | zero =>
     change _ ∈ (⊥ : Submodule ℝ _) ↔ a ∈ torusExactForms L 0
     rw [torusExactForms_zero, Submodule.mem_bot, Submodule.mem_bot]
-    constructor
-    · intro h
-      apply Subtype.ext
-      apply toChernWeilForm_injective L
-      change toChernWeilForm L a.val = toChernWeilForm L 0
-      rw [toChernWeilForm_zero]
-      exact congrArg Subtype.val h
-    · intro h
-      apply Subtype.ext
-      change toChernWeilForm L a.val = 0
-      rw [h]
-      exact toChernWeilForm_zero L
+    have h := (toChernWeilForm L (k := 0)).map_eq_zero_iff (x := a.val)
+    exact ⟨fun h0 => Subtype.ext (h.1 (congrArg Subtype.val h0)),
+      fun h0 => Subtype.ext (h.2 (congrArg Subtype.val h0))⟩
   | succ k =>
     rw [mem_torusExactForms_succ_iff]
     constructor
     · rintro ⟨β, hβ⟩
-      refine ⟨ofChernWeilForm L β, toChernWeilForm_injective L ?_⟩
-      rw [← toChernWeilForm_exteriorDerivative, toChernWeilForm_ofChernWeilForm]
+      refine ⟨(toChernWeilForm L).symm β, (toChernWeilForm L).injective ?_⟩
+      rw [← toChernWeilForm_exteriorDerivative, AddEquiv.apply_symm_apply]
       exact congrArg Subtype.val hβ
     · rintro ⟨b, hb⟩
       refine ⟨toChernWeilForm L b, Subtype.ext ?_⟩
@@ -314,31 +175,22 @@ theorem torusSmoothDeRhamClass_injective (k : ℕ) :
 theorem torusSmoothDeRhamClass_surjective (k : ℕ) :
     Function.Surjective (torusSmoothDeRhamClass L k) := by
   intro γ
-  obtain ⟨α, rfl⟩ := Submodule.Quotient.mk_surjective _ γ
-  let a : torusClosedForms L k := ⟨ofChernWeilForm L α.val, ofChernWeilForm_mem_torusClosedForms L α⟩
-  let c := (torusDeRhamEquiv L k).symm ((torusExactForms L k).mkQ a)
-  have hc : torusDeRhamClass L k c = (torusExactForms L k).mkQ a := by
+  obtain ⟨⟨α, hα⟩, rfl⟩ := Submodule.Quotient.mk_surjective _ γ
+  obtain ⟨a, rfl⟩ := (toChernWeilForm L).surjective α
+  let a' : torusClosedForms L k := ⟨a, (toChernWeilForm_mem_closedForms_iff L a).1 hα⟩
+  let c := (torusDeRhamEquiv L k).symm ((torusExactForms L k).mkQ a')
+  have hc : torusDeRhamClass L k c = (torusExactForms L k).mkQ a' := by
     rw [← torusDeRhamEquiv_apply]
     exact (torusDeRhamEquiv L k).apply_symm_apply _
   rw [torusDeRhamClass_eq_mkQ_constant] at hc
-  have hdiff := (Submodule.Quotient.eq _).1 hc
-  refine ⟨c, ?_⟩
-  change deRhamClass (constantClosedForm L c) = deRhamClass α
-  rw [deRhamClass_eq_iff]
-  have hα : (⟨toChernWeilForm L a.val, toChernWeilForm_mem_closedForms L a⟩ :
-      ↥(closedForms (E := V) (M := ComplexTorus L) k)) = α :=
-    Subtype.ext (toChernWeilForm_ofChernWeilForm L α.val)
-  have hsub : constantClosedForm L c - α =
-      ⟨toChernWeilForm L (⟨_, TorusSmoothForm.exteriorD_constant L c⟩ - a :
+  refine ⟨c, (deRhamClass_eq_iff _ _).2 ?_⟩
+  have hsub : constantClosedForm L c - ⟨toChernWeilForm L a, hα⟩ =
+      ⟨toChernWeilForm L (⟨_, TorusSmoothForm.exteriorD_constant L c⟩ - a' :
           torusClosedForms L k).val,
-        toChernWeilForm_mem_closedForms L _⟩ := by
-    rw [← hα]
-    apply Subtype.ext
-    change toChernWeilForm L (TorusSmoothForm.constant L k c) - toChernWeilForm L a.val =
-      toChernWeilForm L (TorusSmoothForm.constant L k c - a.val)
-    rw [toChernWeilForm_sub]
+        (toChernWeilForm_mem_closedForms_iff L _).2 (Subtype.property _)⟩ :=
+    Subtype.ext (map_sub (toChernWeilForm L (k := k)) _ _).symm
   rw [hsub]
-  exact (toChernWeil_exact_iff L _).2 hdiff
+  exact (toChernWeil_exact_iff L _).2 ((Submodule.Quotient.eq _).1 hc)
 
 /-- **De Rham theorem for tori, Chern–Weil form.** On a compact torus every
 class of the shared smooth de Rham quotient has exactly one constant

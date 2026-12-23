@@ -41,8 +41,9 @@ public def torusFormLift (L : Submodule ℤ V) [DiscreteTopology L] {k : ℕ}
 
 variable {L : Submodule ℤ V} [DiscreteTopology L] {k : ℕ}
 
+/-- The covering pullback reads off the coefficients at the image point. -/
 @[simp]
-theorem torusFormLift_apply (a : (q : ComplexTorus L) → (TorusTangent L q) [⋀^Fin k]→L[ℝ] ℂ)
+public theorem torusFormLift_apply (a : (q : ComplexTorus L) → (TorusTangent L q) [⋀^Fin k]→L[ℝ] ℂ)
     (x : V) : torusFormLift L a x = a (QuotientAddGroup.mk x) := by
   let _ := torusChartedSpace L
   simp only [torusFormLift, torusFormPullback, torus_mfderiv_projection]
@@ -58,6 +59,31 @@ private theorem torusFormLift_period
   let c (q : ComplexTorus L) : V [⋀^Fin k]→L[ℝ] ℂ := a q
   change c (p (x + v)) = c (p x)
   simp only [map_add, hv', add_zero]
+
+/-- A lattice-periodic function on the cover is smooth as soon as it is smooth on
+every chart target of the covering atlas. -/
+public theorem torus_contDiff_of_chart {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    {f : V → F} (hper : ∀ v ∈ L, ∀ x, f (x + v) = f x)
+    (hloc : ∀ q : ComplexTorus L, let _ := torusChartedSpace L
+      ContDiffOn ℝ ∞ f (chartAt V q).target) : ContDiff ℝ ∞ f := by
+  let _ := torusChartedSpace L
+  apply contDiff_iff_contDiffAt.2
+  intro x
+  let p := QuotientAddGroup.mk' L.toAddSubgroup
+  let e := chartAt V (p x)
+  let y := e (p x)
+  have hx : p x ∈ e.source := mem_chart_source V (p x)
+  have hy : y ∈ e.target := e.map_source hx
+  have hy_eq : p y = p x :=
+    (congrFun (torus_chartAt_symm L (p x)) y).symm.trans (e.left_inv hx)
+  have hd : y - x ∈ L := QuotientAddGroup.eq_iff_sub_mem.1 hy_eq
+  have hsm : ContDiffAt ℝ ∞ f y := (hloc (p x)).contDiffAt (e.open_target.mem_nhds hy)
+  have hxy : x + (y - x) = y := by rw [add_comm, sub_add_cancel]
+  have hsm' : ContDiffAt ℝ ∞ f (x + (y - x)) := by rwa [hxy]
+  have ht : ContDiffAt ℝ ∞ (fun z : V => z + (y - x)) x :=
+    contDiffAt_id.add contDiffAt_const
+  have hc := hsm'.comp x ht
+  rwa [show f ∘ (fun z => z + (y - x)) = f from funext (hper (y - x) hd)] at hc
 
 /-- The covering-pullback test is equivalent to the ordinary inverse-chart
 criterion for smooth forms. Thus it does not exclude any smooth forms on the
@@ -75,30 +101,10 @@ public theorem torusFormLift_contDiff_iff_chart
     rw [torus_chartAt_symm L q]
     exact h.contDiffOn
   · intro h
-    apply contDiff_iff_contDiffAt.2
-    intro x
-    let p := QuotientAddGroup.mk' L.toAddSubgroup
-    let e := chartAt V (p x)
-    let y := e (p x)
-    have hx : p x ∈ e.source := mem_chart_source V (p x)
-    have hy : y ∈ e.target := e.map_source hx
-    have hy_eq : p y = p x :=
-      (congrFun (torus_chartAt_symm L (p x)) y).symm.trans (e.left_inv hx)
-    have hd : y - x ∈ L := QuotientAddGroup.eq_iff_sub_mem.1 hy_eq
-    have hchart := h (p x)
-    dsimp only at hchart
-    rw [torus_chartAt_symm L (p x)] at hchart
-    have hsm : ContDiffAt ℝ ∞ (torusFormLift L a) y := by
-      apply hchart.contDiffAt
-      exact e.open_target.mem_nhds hy
-    have hxy : x + (y - x) = y := by rw [add_comm, sub_add_cancel]
-    have hsm' : ContDiffAt ℝ ∞ (torusFormLift L a) (x + (y - x)) := by rwa [hxy]
-    have ht : ContDiffAt ℝ ∞ (fun z : V => z + (y - x)) x :=
-      contDiffAt_id.add contDiffAt_const
-    have hc := hsm'.comp x ht
-    rw [show (torusFormLift L a) ∘ (fun z => z + (y - x)) = torusFormLift L a from
-      funext (torusFormLift_period a (y - x) hd)] at hc
-    exact hc
+    refine torus_contDiff_of_chart (torusFormLift_period a) fun q => ?_
+    have hq := h q
+    dsimp only at hq
+    rwa [torus_chartAt_symm L q] at hq
 
 /-- Smooth complex-valued real differential forms as a submodule of all fields of
 alternating forms on the genuine real tangent spaces, with their usual pointwise operations. -/

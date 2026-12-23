@@ -26,7 +26,9 @@ variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V]
 variable {L : Submodule ℤ V} [DiscreteTopology L]
 
 omit [NormedSpace ℂ V] in
-private theorem eventually_eq_add_of_lattice_displacement {W : Type*} [TopologicalSpace W]
+/-- Two continuous maps whose difference lies in a discrete lattice locally differ by a
+constant lattice vector. -/
+public theorem eventually_eq_add_of_lattice_displacement {W : Type*} [TopologicalSpace W]
     {s : Set W} (hs : IsOpen s) {f g : W → V}
     (hf : ContinuousOn f s) (hg : ContinuousOn g s)
     (hL : ∀ x ∈ s, f x - g x ∈ L) {x : W} (hx : x ∈ s) :

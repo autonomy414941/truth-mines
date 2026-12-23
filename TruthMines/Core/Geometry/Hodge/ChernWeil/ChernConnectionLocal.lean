@@ -56,7 +56,8 @@ theorem partialFDeriv_of_complexDifferentiable {f : E → F} {x : E} (hf : Diffe
   rw [partialFDeriv_formula, h, smul_smul, Complex.I_mul_I, neg_one_smul, sub_neg_eq_add, ← two_smul ℂ, smul_smul]
   norm_num
 
-private theorem partialFDeriv_mul {A : Type*} [NormedRing A] [NormedAlgebra ℂ A]
+/-- The Leibniz rule for the `(1,0)`-differential with values in a normed algebra. -/
+theorem partialFDeriv_mul {A : Type*} [NormedRing A] [NormedAlgebra ℂ A]
     {f g : E → A} {x u : E}
     (hf : DifferentiableAt ℝ f x) (hg : DifferentiableAt ℝ g x) :
     partialFDeriv (fun y => f y * g y) x u =

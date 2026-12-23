@@ -5,6 +5,7 @@ public import Mathlib.Geometry.Manifold.VectorBundle.Basic
 public import Mathlib.Algebra.Module.ZLattice.Basic
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+import TruthMines.Core.Geometry.Hodge.ComplexScalar
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 
 /-!
@@ -35,12 +36,10 @@ section Forms
 
 variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V] [NormedSpace ℝ V]
 
-theorem ofReal_smul_vec [IsScalarTower ℝ ℂ V] (r : ℝ) (v : V) : (r : ℂ) • v = r • v := by
-  rw [← smul_one_smul ℂ r v, Complex.real_smul, mul_one]
-
 /-- A real alternating form of Hodge type `(1,1)` with integer values on a lattice.
 These are exactly the constant representatives of integral `(1,1)` classes of the
-torus `V ⧸ L`. -/
+torus `V ⧸ L`. A `RiemannForm L` is the same data together with the positivity
+`E(v, iv) > 0`, which is not assumed here. -/
 structure IntegralHodgeForm (L : Submodule ℤ V) where
   /-- The underlying real bilinear form. -/
   form : V →ₗ[ℝ] V →ₗ[ℝ] ℝ
@@ -62,7 +61,10 @@ theorem form_I_left (u v : V) : Ω.form (I • u) v = -Ω.form u (I • v) := by
   rw [smul_smul, I_mul_I, neg_one_smul, map_neg, LinearMap.neg_apply] at h
   linarith
 
-/-- The Hermitian form `H u v = E (i u) v + i E u v`, complex linear in `u`. -/
+/-- The Hermitian form `H u v = E (i u) v + i E u v`, complex linear in `u`.
+`RiemannForm.toSesq` uses the other convention `E u (i v) + i E u v`, complex linear
+in `v`. The real parts are opposite because `E (i u) v = -E u (i v)`. So for a
+Riemann form `E` this `H` is negative definite. -/
 def herm (u v : V) : ℂ := (Ω.form (I • u) v : ℂ) + I * (Ω.form u v : ℂ)
 
 theorem herm_add_left (u u' v : V) : Ω.herm (u + u') v = Ω.herm u v + Ω.herm u' v := by
@@ -112,10 +114,7 @@ theorem herm_sub_swap (u v : V) : Ω.herm u v - Ω.herm v u = 2 * I * Ω.form u 
   ring
 
 theorem herm_smul_left (a : ℂ) (u v : V) : Ω.herm (a • u) v = a * Ω.herm u v := by
-  have ha : a • u = a.re • u + a.im • (I • u) := by
-    conv_lhs => rw [← Complex.re_add_im a]
-    rw [add_smul, mul_smul, ofReal_smul_vec, ofReal_smul_vec]
-  rw [ha, herm_add_left, herm_real_smul_left, herm_real_smul_left, herm_I_left]
+  rw [DerivativeTypes.complex_smul_components a u, herm_add_left, herm_real_smul_left, herm_real_smul_left, herm_I_left]
   conv_rhs => rw [← Complex.re_add_im a]
   ring
 
@@ -147,25 +146,6 @@ structure Splitting where
   B_add_right : ∀ a b b', B a (b + b') = B a b + B a b'
   B_sub : ∀ a b, (B a b : ℝ) - B b a = Ω.form a b
 
-private theorem form_basis_expand {ι : Type*} [Fintype ι] (b : Module.Basis ι ℤ L) (x y : L) :
-    Ω.form x y = ∑ i, ∑ j, ((b.repr x i : ℝ) * (b.repr y j : ℝ)) * Ω.form (b i) (b j) := by
-  have hx : (x : V) = ∑ i, (b.repr x i : ℝ) • (b i : V) := by
-    conv_lhs => rw [← b.sum_repr x]
-    simp only [Submodule.coe_sum, Submodule.coe_smul_of_tower]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [← Int.cast_smul_eq_zsmul ℝ]
-  have hy : (y : V) = ∑ j, (b.repr y j : ℝ) • (b j : V) := by
-    conv_lhs => rw [← b.sum_repr y]
-    simp only [Submodule.coe_sum, Submodule.coe_smul_of_tower]
-    refine Finset.sum_congr rfl fun j _ => ?_
-    rw [← Int.cast_smul_eq_zsmul ℝ]
-  rw [hx, hy]
-  simp only [map_sum, map_smul, LinearMap.sum_apply, LinearMap.smul_apply, smul_eq_mul,
-    Finset.mul_sum]
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
-  ring
-
 /-- Every integral `(1,1)` form admits an integral splitting: take the strictly
 upper-triangular part in a lattice basis. -/
 theorem exists_splitting [DiscreteTopology L] [FiniteDimensional ℝ V] [IsZLattice ℝ L] :
@@ -192,7 +172,7 @@ theorem exists_splitting [DiscreteTopology L] [FiniteDimensional ℝ V] [IsZLatt
     refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
     split_ifs <;> ring
   · intro x y
-    rw [form_basis_expand Ω b x y]
+    rw [lattice_bilin_expand b Ω.form x y]
     simp only [B, Int.cast_sum, Int.cast_ite, Int.cast_mul, Int.cast_zero]
     rw [Finset.sum_comm (f := fun i j => if e i < e j then
       ((b.repr y i : ℤ) : ℝ) * ((b.repr x j : ℤ) : ℝ) * ((c i j : ℤ) : ℝ) else 0),
@@ -297,15 +277,15 @@ variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V] [NormedSpace ℝ
 def chart (i : ComplexTorus L) : OpenPartialHomeomorph (ComplexTorus L) V :=
   let _ := torusChartedSpace L
   chartAt V i
-omit [NormedSpace ℂ V] [NormedSpace ℝ V] in
 
+omit [NormedSpace ℂ V] [NormedSpace ℝ V] in
 theorem proj_chart (i : ComplexTorus L) (x : ComplexTorus L) (hx : x ∈ (chart L i).source) :
     QuotientAddGroup.mk (s := L.toAddSubgroup) (chart L i x) = x := by
   let _ := torusChartedSpace L
   rw [← congrFun (torus_chartAt_symm L i) (chart L i x)]
   exact (chart L i).left_inv hx
-omit [NormedSpace ℂ V] [NormedSpace ℝ V] in
 
+omit [NormedSpace ℂ V] [NormedSpace ℝ V] in
 theorem in_chart (i : ComplexTorus L) : i ∈ (chart L i).source := by
   let _ := torusChartedSpace L
   exact mem_chart_source V i
@@ -354,23 +334,16 @@ omit [NormedSpace ℂ V] [NormedSpace ℝ V] in
 theorem displacement_eventually_const (i j x : ComplexTorus L)
     (hx : x ∈ (chart L i).source ∩ (chart L j).source) :
     displacement L i j =ᶠ[𝓝 x] fun _ => displacement L i j x := by
-  let U := (chart L i).source ∩ (chart L j).source
-  have ho : IsOpen U := (chart L i).open_source.inter (chart L j).open_source
-  let Δ : U → L := fun y => ⟨chart L j y - chart L i y, QuotientAddGroup.eq_iff_sub_mem.1
-    ((proj_chart L j y y.property.2).trans (proj_chart L i y y.property.1).symm)⟩
-  have hc : Continuous Δ :=
-    ((((chart L j).continuousOn.mono inter_subset_right).domRestrict).sub
-      (((chart L i).continuousOn.mono inter_subset_left).domRestrict)).subtype_mk _
-  let O : Set U := Δ ⁻¹' {Δ ⟨x, hx⟩}
-  have ho' : IsOpen (Subtype.val '' O : Set (ComplexTorus L)) :=
-    ho.isOpenMap_subtype_val _ ((isOpen_discrete _).preimage hc)
-  have hx' : x ∈ Subtype.val '' O := ⟨⟨x, hx⟩, rfl, rfl⟩
-  filter_upwards [ho'.mem_nhds hx'] with y hy
-  obtain ⟨y, hy, rfl⟩ := hy
-  change Δ y = Δ ⟨x, hx⟩ at hy
+  have ho : IsOpen ((chart L i).source ∩ (chart L j).source) :=
+    (chart L i).open_source.inter (chart L j).open_source
+  have h := eventually_eq_add_of_lattice_displacement (L := L) ho
+    ((chart L j).continuousOn.mono inter_subset_right)
+    ((chart L i).continuousOn.mono inter_subset_left)
+    (fun y hy => QuotientAddGroup.eq_iff_sub_mem.1
+      ((proj_chart L j y hy.2).trans (proj_chart L i y hy.1).symm)) hx
+  filter_upwards [h, ho.mem_nhds hx] with y hy hy'
   apply Subtype.ext
-  rw [displacement_val L i j y.val y.property, displacement_val L i j x hx]
-  exact congrArg Subtype.val hy
+  rw [displacement_val L i j y hy', displacement_val L i j x hx, hy, add_sub_cancel_left]
 
 variable {L} (Ω : IntegralHodgeForm L) (s : Splitting Ω) [FiniteDimensional ℝ V]
   (F : Type*) [NormedAddCommGroup F] [NormedSpace ℂ F]

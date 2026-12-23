@@ -258,7 +258,10 @@ Fourier proof credited there to C. P. Ramanujam); see also
 of `ComplexTori/DeRhamForms.lean` with the smooth forms of the shared
 Chern–Weil development on the same quotient atlas. The inverse charts are
 the covering projection, so the two exterior derivatives agree.
-`toChernWeilForm` is a bijection of complexes. Combined with
+`toChernWeilForm` is an additive equivalence that commutes with them:
+both sides are the same tangent fields, and
+`torusFormLift_contDiff_iff_chart` identifies the two smoothness
+conditions. Combined with
 `torusDeRhamEquiv`, it gives `torusSmoothDeRhamEquiv`: every class of
 `SmoothDeRhamCohomology` on a compact torus has exactly one constant
 representative. Chern–Weil characteristic classes of bundles on tori are
@@ -277,6 +280,12 @@ factor of automorphy `exp (π H(v, λ) + π/2 H(λ, λ) + π i B(λ, λ))`, wher
 `H(u, v) = E(iu, v) + i E(u, v)`. A splitting always exists
 (`exists_splitting`).
 
+The form data are those of a `RiemannForm` without its positivity
+`E(v, iv) > 0`. The Hermitian form differs from the one in
+`ComplexTori/Hermitian.lean`, which is `E(u, iv) + i E(u, v)`: the real
+parts are opposite. For a Riemann form `E`, the form `H` used here is
+therefore negative definite, and `L(H, α)` is the negative bundle.
+
 `ComplexTori/AppellHumbertChern.lean` computes the Chern–Weil first Chern
 character of this bundle: `appellHumbert_firstChern` says
 `ch₁ (L(H, α)) = [E]`. The left side is the existing
@@ -286,12 +295,17 @@ Appell–Humbert metric `exp (-π H(v, v))`. Their ratio is a positive
 function on the torus, and its logarithmic `(1,0)`-derivative is a
 global smooth one-form. The metric has constant curvature `2πi E`.
 
+This uses Karoubi's normalization `1/(2πi)` of the shared Chern
+character. The more common normalization `i/(2π)` has the opposite sign,
+so in that convention the first Chern class of `L(H, α)` is `-[Im H]`.
+
 Consequences, in the Chern–Weil de Rham quotient:
 
 - `lefschetz_oneOne`: a class in `H²` whose invariant representative is
-  real, of type `(1,1)`, and integral on the lattice is the first Chern
-  class of a holomorphic line bundle (Lefschetz `(1,1)` for tori,
-  existence part).
+  of type `(1,1)` and integral on the lattice is the first Chern class
+  of a holomorphic line bundle (Lefschetz `(1,1)` for tori, existence
+  part). Realness is not a hypothesis: it follows from integrality,
+  because the lattice spans `V`.
 - `exists_appellHumbert_firstChern_eq_nsmul`: if the representative is
   only rational on the lattice, a positive integer multiple of the class
   is such a first Chern class.

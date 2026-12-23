@@ -24,7 +24,12 @@ metrics differ by a positive function on the torus; its logarithmic
 `(1,0)`-derivative is a global smooth one-form whose exterior derivative is the
 difference of the two curvature forms. The Appell–Humbert metric has constant
 curvature `π (H u v - H v u) = 2 π i E u v`, and the Karoubi normalization
-`1/(2πi)` turns it into `E`.
+`1/(2πi)` of the shared Chern character turns it into `E`.
+
+Sign convention: the more common normalization `i/(2π)` of the first Chern class
+differs from `1/(2πi)` by a sign, so in that convention `c₁ (L(H, α)) = -[E]`. For a
+Riemann form `E`, that is `E(v, iv) > 0`, the form `H` is negative definite and
+`L(H, α)` is the negative line bundle; `L(-H, α⁻¹)` is the polarizing one.
 
 As a consequence every integral translation-invariant `(1,1)` class on a compact
 complex torus is the first Chern class of a holomorphic line bundle (the
@@ -105,33 +110,8 @@ theorem trace_unit (M : Matrix Unit Unit ℂ) : Matrix.trace M = unitEntry M := 
   simp [Matrix.trace, unitEntry_apply]
 
 theorem unitEntry_inv (M : Matrix Unit Unit ℂ) : unitEntry M⁻¹ = (unitEntry M)⁻¹ := by
-  by_cases h : M () () = 0
-  · have hM : M = 0 := by
-      ext i j
-      cases i
-      cases j
-      exact h
-    simp [hM, unitEntry_apply]
-  · have hinv : M⁻¹ = Matrix.of (fun _ _ => (M () ())⁻¹) := by
-      apply Matrix.inv_eq_left_inv
-      ext i j
-      cases i
-      cases j
-      simp [Matrix.mul_apply, h]
-    rw [hinv]
-    rfl
-
-/-- The Leibniz rule for the `(1,0)`-derivative of complex functions. -/
-theorem partialFDeriv_mul_complex {f g : V → ℂ} {x : V} (hf : DifferentiableAt ℝ f x)
-    (hg : DifferentiableAt ℝ g x) (u : V) :
-    partialFDeriv (fun y => f y * g y) x u =
-      partialFDeriv f x u * g x + f x * partialFDeriv g x u := by
-  have h (w : V) : fderiv ℝ (fun y => f y * g y) x w =
-      f x * fderiv ℝ g x w + fderiv ℝ f x w * g x := by
-    rw [fderiv_fun_mul' hf hg]
-    rfl
-  simp only [partialFDeriv_formula, h, smul_eq_mul]
-  ring
+  rw [Matrix.inv_subsingleton, unitEntry_apply, unitEntry_apply, Matrix.diagonal_apply_eq,
+    Ring.inverse_eq_inv]
 
 /-- For a product of two nowhere vanishing scalar metrics the Chern curvature
 is the sum of the two curvatures. -/
@@ -150,7 +130,7 @@ theorem chernLocalCurvature_mul_complex {f g : V → ℂ} {x : V}
       fun y => (f y)⁻¹ * partialFDeriv f y w + (g y)⁻¹ * partialFDeriv g y w := by
     filter_upwards [hf, hg] with y hy hy'
     simp only [chernConnectionCoeff]
-    rw [partialFDeriv_mul_complex hy.1 hy'.1]
+    rw [partialFDeriv_mul hy.1 hy'.1]
     field_simp [hy.2, hy'.2]
   have hcomm (a b : ℂ) : a * b - b * a = 0 := by ring
   simp only [chernLocalCurvature, (hc v).fderiv_eq, (hc u).fderiv_eq, hcomm, add_zero]
@@ -420,11 +400,8 @@ def ratioLift (q : V) : ℂ := ratio Ω s c (QuotientAddGroup.mk q)
 theorem ratioLift_ne_zero (q : V) : ratioLift Ω s c q ≠ 0 := ratio_ne_zero Ω s c _
 
 theorem ratioLift_add (q : V) {l : V} (hl : l ∈ L) :
-    ratioLift Ω s c (q + l) = ratioLift Ω s c q := by
-  unfold ratioLift
-  congr 1
-  apply QuotientAddGroup.eq_iff_sub_mem.2
-  simpa using hl
+    ratioLift Ω s c (q + l) = ratioLift Ω s c q :=
+  congrArg (ratio Ω s c) (QuotientAddGroup.mk_add_of_mem q hl)
 
 theorem contDiffAt_ratioLift_chart (x : ComplexTorus L) {q : V}
     (hq : q ∈ (chartAt V x).target) : ContDiffAt ℝ ∞ (ratioLift Ω s c) q := by
@@ -443,21 +420,9 @@ theorem contDiffAt_ratioLift_chart (x : ComplexTorus L) {q : V}
   exact (hG'.mul ((contDiff_metric Ω).contDiffAt.inv (metric_ne_zero Ω q))).congr_of_eventuallyEq
     hloc.symm
 
-theorem contDiff_ratioLift : ContDiff ℝ ∞ (ratioLift Ω s c) := by
-  rw [contDiff_iff_contDiffAt]
-  intro y
-  let x : ComplexTorus L := QuotientAddGroup.mk y
-  let y1 := chartAt V x x
-  have hy1 : y1 ∈ (chartAt V x).target := (chartAt V x).map_source (mem_chart_source V x)
-  have hd : y1 - y ∈ L := QuotientAddGroup.eq_iff_sub_mem.1 (torus_mk_chartAt_self L x)
-  have h1 : ContDiffAt ℝ ∞ (ratioLift Ω s c) (y + (y1 - y)) := by
-    rw [show y + (y1 - y) = y1 by abel]
-    exact contDiffAt_ratioLift_chart Ω s c x hy1
-  have h2 := ContDiffAt.comp (g := ratioLift Ω s c) (f := fun z : V => z + (y1 - y)) y h1
-    (contDiffAt_id.add contDiffAt_const)
-  have hper : ratioLift Ω s c ∘ (fun z : V => z + (y1 - y)) = ratioLift Ω s c :=
-    funext fun z => ratioLift_add Ω s c z hd
-  rwa [hper] at h2
+theorem contDiff_ratioLift : ContDiff ℝ ∞ (ratioLift Ω s c) :=
+  torus_contDiff_of_chart (fun _ hl q => ratioLift_add Ω s c q hl) fun x _ hq =>
+    (contDiffAt_ratioLift_chart Ω s c x hq).contDiffWithinAt
 
 /-- The logarithmic `(1,0)`-derivative of the ratio, on the covering space. -/
 def ratioLog (q : V) : V →L[ℝ] ℂ :=
@@ -501,21 +466,6 @@ def correctionForm : SmoothForm V (ComplexTorus L) 1 :=
     (contDiff_correctionLift Ω s c)
     (fun l hl q => by simp only [ratioLog_add Ω s c q hl]))
 
-omit [NormedSpace ℂ V] [FiniteDimensional ℝ V] in
-private theorem extDeriv_oneCovector' {Λ : V → V →L[ℝ] ℂ} {x u v : V}
-    (hΛ : DifferentiableAt ℝ Λ x) :
-    extDeriv (fun y => oneCovector (Λ y)) x ![u, v] =
-      fderiv ℝ (fun y => Λ y v) x u - fderiv ℝ (fun y => Λ y u) x v := by
-  let A := (oneCovector (E := V)).toContinuousLinearEquiv
-  have hA : DifferentiableAt ℝ (fun y => A (Λ y)) x := A.differentiableAt.comp x hΛ
-  change extDeriv (fun y => A (Λ y)) x ![u, v] = _
-  rw [extDeriv_apply hA, Fin.sum_univ_two]
-  have h0 : (fun y => A (Λ y) ((0 : Fin 2).removeNth (![u, v]))) = fun y => Λ y v := rfl
-  have h1 : (fun y => A (Λ y) ((1 : Fin 2).removeNth (![u, v]))) = fun y => Λ y u := rfl
-  rw [h0, h1]
-  simp only [Fin.val_zero, Fin.val_one, pow_zero, pow_one, one_smul, neg_one_smul,
-    Matrix.cons_val_zero, Matrix.cons_val_one, sub_eq_add_neg]
-
 theorem correctionForm_exteriorDerivative_field (x : ComplexTorus L) (u v : V) :
     (correctionForm Ω s c).exteriorDerivative.field x ![u, v] =
       SmoothFormMatrix.chernNormalization 1 *
@@ -523,8 +473,8 @@ theorem correctionForm_exteriorDerivative_field (x : ComplexTorus L) (u v : V) :
           fderiv ℝ (fun q => ratioLog Ω s c q u) (chartAt V x x) v) := by
   rw [correctionForm, toChernWeilForm_exteriorDerivative, toChernWeilForm_field_eq_lift,
     TorusSmoothForm.lift_exteriorD, TorusSmoothForm.lift_ofPeriodic]
-  refine (extDeriv_oneCovector'
-    (Λ := fun q => SmoothFormMatrix.chernNormalization 1 • ratioLog Ω s c q)
+  refine (extDeriv_oneCovector
+    (L := fun q => SmoothFormMatrix.chernNormalization 1 • ratioLog Ω s c q)
     (((contDiff_ratioLog Ω s c).const_smul _).differentiable (by simp) _)).trans ?_
   have hf (w : V) : (fun q => (SmoothFormMatrix.chernNormalization 1 • ratioLog Ω s c q) w) =
       fun q => SmoothFormMatrix.chernNormalization 1 * ratioLog Ω s c q w := rfl
@@ -534,18 +484,6 @@ theorem correctionForm_exteriorDerivative_field (x : ComplexTorus L) (u v : V) :
   ring
 
 variable [DecidableEq ι]
-
-private theorem holomorphicFirstChernClosedForm_field' (x : ComplexTorus L) (w : Fin 2 → V) :
-    c.holomorphicFirstChernClosedForm.val.field x w =
-      SmoothFormMatrix.chernNormalization 1 * c.correctedFirstChernTrace.val.field x w := by
-  rw [holomorphicFirstChernClosedForm, closedWedge_val, closedConstantZeroForm_val]
-  have hw : w ∘ finCongr (Nat.zero_add 2) = w := by
-    funext i
-    rfl
-  have h := wedge_degreeZero_field (constantZeroForm (SmoothFormMatrix.chernNormalization 1))
-    c.correctedFirstChernTrace.val x w
-  erw [hw] at h
-  simpa only [constantZeroForm_apply] using h
 
 theorem chernNormalization_one_mul : SmoothFormMatrix.chernNormalization 1 *
     (2 * (Real.pi : ℂ) * I) = 1 := by
@@ -600,7 +538,7 @@ theorem holomorphicFirstChernClosedForm_eq :
     calc c.holomorphicFirstChernClosedForm.val.field x ![u, v]
         = SmoothFormMatrix.chernNormalization 1 *
             c.correctedFirstChernTrace.val.field x ![u, v] :=
-          holomorphicFirstChernClosedForm_field' Ω s c x ![u, v]
+          c.holomorphicFirstChernClosedForm_field x ![u, v]
       _ = SmoothFormMatrix.chernNormalization 1 * Matrix.trace (chernLocalCurvature
             (c.chartGram e x) (fun q => (c.chartGram e x q)⁻¹) y u v) :=
           congrArg (SmoothFormMatrix.chernNormalization 1 * ·) (c.firstChern_corrected_field e he u v)
@@ -619,21 +557,6 @@ theorem holomorphicFirstChernClosedForm_eq :
   refine hL.trans (Eq.trans ?_ hR.symm)
   linear_combination (Ω.form u v : ℂ) * chernNormalization_one_mul
 
-omit [NormedSpace ℂ V] [FiniteDimensional ℝ V] in
-private theorem deRhamClass_exteriorDerivativeToClosed' (β : SmoothForm V (ComplexTorus L) 1) :
-    deRhamClass (exteriorDerivativeToClosed 1 β) = 0 := by
-  let _ : AddCommGroup ↥(closedForms (E := V) (M := ComplexTorus L) 2) :=
-    Submodule.addCommGroup (R := ℝ) (M := SmoothForm V (ComplexTorus L) 2) (closedForms 2)
-  rw [← deRhamClass_zero 2, deRhamClass_eq_iff]
-  have he : exteriorDerivativeToClosed 1 β -
-      (0 : ↥(closedForms (E := V) (M := ComplexTorus L) 2)) = exteriorDerivativeToClosed 1 β := by
-    apply Subtype.ext
-    change (exteriorDerivativeToClosed 1 β).val - (0 : SmoothForm V (ComplexTorus L) 2) =
-      (exteriorDerivativeToClosed 1 β).val
-    exact sub_zero (exteriorDerivativeToClosed 1 β).val
-  erw [he]
-  exact ⟨β, rfl⟩
-
 local instance torusCompact [IsZLattice ℝ L] : CompactSpace (ComplexTorus L) := torus_compact L
 
 /-- **Appell–Humbert / Lefschetz (1,1) on complex tori.** The Chern–Weil first
@@ -646,7 +569,7 @@ theorem appellHumbert_firstChern [IsZLattice ℝ L] :
   obtain ⟨t, ⟨c⟩⟩ := exists_weightedBundleCharts (E := V) (κ := Unit) (V := LineFiber Ω s)
   rw [bundleChernCharacterComponent_eq c 1, ← c.holomorphicFirstChernClosedForm_class,
     holomorphicFirstChernClosedForm_eq Ω s c, deRhamClass_add,
-    deRhamClass_exteriorDerivativeToClosed', add_zero]
+    deRhamClass_exteriorDerivative_toClosed, add_zero]
 
 end Chern
 
@@ -661,79 +584,75 @@ variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V] [NormedSpace ℝ
 attribute [local instance] torusChartedSpace torusComplexManifold torusRealManifold
   lineFiberModuleReal lineFiberTower lineRealBundle lineHolomorphicBundle lineSmoothBundle
 
-private theorem vec2_update_zero {W : Type*} (u v x : W) :
-    Function.update ![u, v] 0 x = ![x, v] := by
-  ext i
-  fin_cases i <;> rfl
-
-private theorem vec2_update_one {W : Type*} (u v x : W) :
-    Function.update ![u, v] 1 x = ![u, x] := by
-  ext i
-  fin_cases i <;> rfl
+omit [NormedSpace ℂ V] [FiniteDimensional ℝ V] in
+/-- The real part of an alternating two-covector, as a real bilinear form. -/
+def covectorRe (c : V [⋀^Fin 2]→L[ℝ] ℂ) : LinearMap.BilinForm ℝ V :=
+  (twoCovectorBilin c).compr₂ Complex.reLm
 
 omit [NormedSpace ℂ V] [FiniteDimensional ℝ V] in
-/-- An alternating two-covector as a complex-valued real bilinear form. -/
-def covectorBilin (c : V [⋀^Fin 2]→L[ℝ] ℂ) : V →ₗ[ℝ] V →ₗ[ℝ] ℂ :=
-  LinearMap.mk₂ ℝ (fun u v => c ![u, v])
-    (fun u u' v => by
-      have h := c.map_update_add ![u, v] 0 u u'
-      rwa [vec2_update_zero, vec2_update_zero, vec2_update_zero] at h)
-    (fun r u v => by
-      have h := c.map_update_smul ![u, v] 0 r u
-      rwa [vec2_update_zero, vec2_update_zero] at h)
-    (fun u v v' => by
-      have h := c.map_update_add ![u, v] 1 v v'
-      rwa [vec2_update_one, vec2_update_one, vec2_update_one] at h)
-    (fun r u v => by
-      have h := c.map_update_smul ![u, v] 1 r v
-      rwa [vec2_update_one, vec2_update_one] at h)
+theorem covectorRe_apply (c : V [⋀^Fin 2]→L[ℝ] ℂ) (u v : V) :
+    covectorRe c u v = (c ![u, v]).re :=
+  congrArg Complex.re (twoCovectorBilin_apply c u v)
 
 omit [NormedSpace ℂ V] [FiniteDimensional ℝ V] in
-theorem covectorBilin_apply (c : V [⋀^Fin 2]→L[ℝ] ℂ) (u v : V) :
-    covectorBilin c u v = c ![u, v] := rfl
-
-omit [NormedSpace ℂ V] [FiniteDimensional ℝ V] in
-/-- The integral form of Hodge type `(1,1)` determined by a real constant
-two-covector, integral on the lattice and invariant under the complex structure. -/
+/-- The integral form of Hodge type `(1,1)` determined by a constant two-covector
+that is integral on the lattice and invariant under the complex structure. -/
 def IntegralHodgeForm.ofCovector (c : V [⋀^Fin 2]→L[ℝ] ℂ)
     (hI : ∀ u v, c ![I • u, I • v] = c ![u, v])
     (hint : ∀ u ∈ L, ∀ v ∈ L, ∃ n : ℤ, c ![u, v] = n) : IntegralHodgeForm L where
-  form := (covectorBilin c).compr₂ Complex.reLm
+  form := covectorRe c
   form_self u := by
-    change (c ![u, u]).re = 0
-    rw [c.map_eq_zero_of_eq ![u, u] (i := 0) (j := 1) rfl (by decide), Complex.zero_re]
-  form_I u v := by
-    change (c ![I • u, I • v]).re = (c ![u, v]).re
-    rw [hI]
+    rw [covectorRe_apply, c.map_eq_zero_of_eq ![u, u] (i := 0) (j := 1) rfl (by decide),
+      Complex.zero_re]
+  form_I u v := by rw [covectorRe_apply, covectorRe_apply, hI]
   form_int u hu v hv := by
     obtain ⟨n, hn⟩ := hint u hu v hv
-    refine ⟨n, ?_⟩
-    change (c ![u, v]).re = n
-    rw [hn, Complex.intCast_re]
+    exact ⟨n, by rw [covectorRe_apply, hn, Complex.intCast_re]⟩
 
-omit [DiscreteTopology L] in
+variable [IsZLattice ℝ L]
+
+omit [NormedSpace ℂ V] [FiniteDimensional ℝ V] in
+/-- A two-covector with real values on a full lattice is real, because the lattice
+spans `V` over the reals. -/
+theorem covector_im_eq_zero (c : V [⋀^Fin 2]→L[ℝ] ℂ)
+    (h : ∀ u ∈ L, ∀ v ∈ L, (c ![u, v]).im = 0) (u v : V) : (c ![u, v]).im = 0 := by
+  have hspan : Submodule.span ℝ (L : Set V) = ⊤ := IsZLattice.span_top
+  let B : LinearMap.BilinForm ℝ V := (twoCovectorBilin c).compr₂ Complex.imLm
+  have hB (u v : V) : B u v = (c ![u, v]).im :=
+    congrArg Complex.im (twoCovectorBilin_apply c u v)
+  have h0 : B = 0 := LinearMap.ext_on hspan fun u hu => LinearMap.ext_on hspan fun v hv =>
+    (hB u v).trans (h u hu v hv)
+  rw [← hB, h0]
+  rfl
+
 theorem IntegralHodgeForm.covector_ofCovector (c : V [⋀^Fin 2]→L[ℝ] ℂ)
-    (hre : ∀ u v, (c ![u, v]).im = 0) (hI : ∀ u v, c ![I • u, I • v] = c ![u, v])
+    (hI : ∀ u v, c ![I • u, I • v] = c ![u, v])
     (hint : ∀ u ∈ L, ∀ v ∈ L, ∃ n : ℤ, c ![u, v] = n) :
     (IntegralHodgeForm.ofCovector c hI hint).covector = c := by
+  have hre := covector_im_eq_zero (L := L) c fun u hu v hv => by
+    obtain ⟨n, hn⟩ := hint u hu v hv
+    rw [hn, Complex.intCast_im]
   ext w
   obtain ⟨u, v, rfl⟩ : ∃ u v : V, w = ![u, v] :=
     ⟨w 0, w 1, by ext i; fin_cases i <;> rfl⟩
   rw [IntegralHodgeForm.covector_apply]
-  change ((c ![u, v]).re : ℂ) = c ![u, v]
-  exact Complex.ext (by simp) (by simp [hre u v])
-
-variable [IsZLattice ℝ L]
+  exact (congrArg Complex.ofReal (covectorRe_apply c u v)).trans
+    (Complex.ext (Complex.ofReal_re _) ((Complex.ofReal_im _).trans (hre u v).symm))
 
 attribute [local instance] torusCompact
 
 /-- **Lefschetz `(1,1)` for complex tori, constant forms.** If a constant
-two-form `c` on a compact complex torus `V ⧸ L` is real, of Hodge type `(1,1)`,
-and takes integer values on the lattice, then its de Rham class is the first
-Chern class of a holomorphic line bundle, namely an Appell–Humbert bundle
-`L(H, α)` with `Im H = c`. -/
+two-form `c` on a compact complex torus `V ⧸ L` is of Hodge type `(1,1)` and takes
+integer values on the lattice, then its de Rham class is the first Chern class of a
+holomorphic line bundle, namely an Appell–Humbert bundle `L(H, α)` with `Im H = c`.
+
+Such a form is automatically real, since `L` spans `V`. The hypothesis `hI` is the
+complex structure test of `SmoothForm.hasHodgeType11_of_complexStructure`, which gives
+the invariant form `HasHodgeType 1`. The first Chern class is the Chern–Weil class
+`bundleChernCharacterComponent 1` with the Karoubi normalization `1/(2πi)`; in the
+convention `i/(2π)` the same bundle has first Chern class `-[Im H]`. -/
 theorem exists_appellHumbert_firstChern_eq (c : V [⋀^Fin 2]→L[ℝ] ℂ)
-    (hre : ∀ u v, (c ![u, v]).im = 0) (hI : ∀ u v, c ![I • u, I • v] = c ![u, v])
+    (hI : ∀ u v, c ![I • u, I • v] = c ![u, v])
     (hint : ∀ u ∈ L, ∀ v ∈ L, ∃ n : ℤ, c ![u, v] = n) :
     ∃ (Ω : IntegralHodgeForm L) (s : Splitting Ω),
       bundleChernCharacterComponent (E := V) (κ := Unit) (V := LineFiber Ω s) 1 =
@@ -743,20 +662,20 @@ theorem exists_appellHumbert_firstChern_eq (c : V [⋀^Fin 2]→L[ℝ] ℂ)
   refine ⟨Ω, s, ?_⟩
   rw [appellHumbert_firstChern, torusSmoothDeRhamClass_apply]
   change deRhamClass (constantClosedForm L Ω.covector) = deRhamClass (constantClosedForm L c)
-  rw [IntegralHodgeForm.covector_ofCovector c hre hI hint]
+  rw [IntegralHodgeForm.covector_ofCovector c hI hint]
 
 /-- **Lefschetz `(1,1)` for complex tori.** A class in the smooth de Rham
-cohomology `H²` of a compact complex torus whose invariant representative is
-real, of Hodge type `(1,1)`, and integral on the lattice is the first Chern
-class of a holomorphic line bundle. -/
+cohomology `H²` of a compact complex torus whose invariant representative is of
+Hodge type `(1,1)` and integral on the lattice is the first Chern class of a
+holomorphic line bundle. The sign convention is that of
+`exists_appellHumbert_firstChern_eq`. -/
 theorem lefschetz_oneOne (γ : SmoothDeRhamCohomology (E := V) (M := ComplexTorus L) 2)
-    (hre : ∀ u v, ((torusSmoothDeRhamEquiv L 2).symm γ ![u, v]).im = 0)
     (hI : ∀ u v, (torusSmoothDeRhamEquiv L 2).symm γ ![I • u, I • v] =
       (torusSmoothDeRhamEquiv L 2).symm γ ![u, v])
     (hint : ∀ u ∈ L, ∀ v ∈ L, ∃ n : ℤ, (torusSmoothDeRhamEquiv L 2).symm γ ![u, v] = n) :
     ∃ (Ω : IntegralHodgeForm L) (s : Splitting Ω),
       bundleChernCharacterComponent (E := V) (κ := Unit) (V := LineFiber Ω s) 1 = γ := by
-  obtain ⟨Ω, s, h⟩ := exists_appellHumbert_firstChern_eq _ hre hI hint
+  obtain ⟨Ω, s, h⟩ := exists_appellHumbert_firstChern_eq _ hI hint
   refine ⟨Ω, s, h.trans ?_⟩
   exact (torusSmoothDeRhamEquiv L 2).apply_symm_apply γ
 
@@ -771,35 +690,16 @@ variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V] [NormedSpace ℝ
 attribute [local instance] torusChartedSpace torusComplexManifold torusRealManifold
   lineFiberModuleReal lineFiberTower lineRealBundle lineHolomorphicBundle lineSmoothBundle
 
-omit [NormedSpace ℂ V] [FiniteDimensional ℝ V] [DiscreteTopology L] in
-/-- A real bilinear form that is integral on a lattice basis is integral on the lattice. -/
-private theorem bilin_int_of_basis {ι : Type*} [Fintype ι] (B : V →ₗ[ℝ] V →ₗ[ℝ] ℂ)
-    (b : Module.Basis ι ℤ L) (h : ∀ i j, B (b i) (b j) ∈ (Int.castAddHom ℂ).range) (l m : L) :
-    B l m ∈ (Int.castAddHom ℂ).range := by
-  have hz (a a' : ℤ) (x y : V) : B (a • x) (a' • y) = a • a' • B x y := by
-    rw [map_zsmul (B (a • x)) a' y]
-    have h1 : B (a • x) y = a • B x y := by
-      change B.flip y (a • x) = a • B.flip y x
-      exact map_zsmul (B.flip y) a x
-    rw [h1, smul_comm]
-  rw [← b.sum_repr l, ← b.sum_repr m, Submodule.coe_sum, Submodule.coe_sum, map_sum B,
-    LinearMap.sum_apply]
-  refine AddSubgroup.sum_mem _ fun i _ => ?_
-  rw [map_sum]
-  refine AddSubgroup.sum_mem _ fun j _ => ?_
-  rw [Submodule.coe_smul, Submodule.coe_smul, hz]
-  exact AddSubgroup.zsmul_mem _ (AddSubgroup.zsmul_mem _ (h i j) _) _
-
 variable [IsZLattice ℝ L]
 
 attribute [local instance] torusCompact
 
 /-- **Rational Lefschetz `(1,1)` for complex tori.** If a constant two-form `c`
-on a compact complex torus is real, of Hodge type `(1,1)`, and rational on the
-lattice, then a positive integer multiple of its de Rham class is the first
-Chern class of a holomorphic line bundle. -/
+on a compact complex torus is of Hodge type `(1,1)` and rational on the lattice,
+then a positive integer multiple of its de Rham class is the first Chern class of a
+holomorphic line bundle. -/
 theorem exists_appellHumbert_firstChern_eq_nsmul (c : V [⋀^Fin 2]→L[ℝ] ℂ)
-    (hre : ∀ u v, (c ![u, v]).im = 0) (hI : ∀ u v, c ![I • u, I • v] = c ![u, v])
+    (hI : ∀ u v, c ![I • u, I • v] = c ![u, v])
     (hrat : ∀ u ∈ L, ∀ v ∈ L, ∃ q : ℚ, c ![u, v] = q) :
     ∃ n : ℕ, 0 < n ∧ ∃ (Ω : IntegralHodgeForm L) (s : Splitting Ω),
       bundleChernCharacterComponent (E := V) (κ := Unit) (V := LineFiber Ω s) 1 =
@@ -808,41 +708,34 @@ theorem exists_appellHumbert_firstChern_eq_nsmul (c : V [⋀^Fin 2]→L[ℝ] ℂ
   have := ZLattice.module_free ℝ L
   have := ZLattice.module_finite ℝ L
   let b := Module.Free.chooseBasis ℤ L
-  have hq := fun i j => hrat (b i : V) (b i).2 (b j : V) (b j).2
-  choose q hq using hq
+  choose q hq using fun i j => hrat (b i : V) (b i).2 (b j : V) (b j).2
   let n : ℕ := ∏ i, ∏ j, (q i j).den
   have hn : 0 < n := Finset.prod_pos fun i _ => Finset.prod_pos fun j _ => (q i j).den_pos
-  have hsmul (z : ℂ) : (n : ℝ) • z = (n : ℂ) * z := by
-    rw [Complex.real_smul, Complex.ofReal_natCast]
-  have hbase (i j) : covectorBilin ((n : ℝ) • c) (b i) (b j) ∈ (Int.castAddHom ℂ).range := by
-    have hd : (q i j).den ∣ n :=
+  have hsmul (u v : V) : ((n : ℝ) • c) ![u, v] = (n : ℂ) * c ![u, v] := by
+    rw [ContinuousAlternatingMap.smul_apply, Complex.real_smul, Complex.ofReal_natCast]
+  have hbase (i j) : ∃ z : ℤ, (z : ℝ) = covectorRe ((n : ℝ) • c) (b i).val (b j).val := by
+    obtain ⟨k, hk⟩ : (q i j).den ∣ n :=
       (Finset.dvd_prod_of_mem _ (Finset.mem_univ j)).trans
         (Finset.dvd_prod_of_mem (fun i => ∏ j, (q i j).den) (Finset.mem_univ i))
-    obtain ⟨k, hk⟩ := hd
-    refine ⟨k * (q i j).num, ?_⟩
-    rw [covectorBilin_apply, ContinuousAlternatingMap.smul_apply, hq, hsmul,
-      show (n : ℂ) = ((q i j).den * k : ℕ) from congrArg _ hk]
-    have h1 : ((q i j).den : ℚ) * q i j = (q i j).num := by
-      rw [mul_comm]
-      exact Rat.mul_den_eq_num _
-    have h2 : (((q i j).den * k : ℕ) : ℚ) * q i j = ((k * (q i j).num : ℤ) : ℚ) := by
+    have h : (n : ℚ) * q i j = ((k * (q i j).num : ℤ) : ℚ) := by
+      rw [hk]
       push_cast
-      linear_combination (k : ℚ) * h1
-    have h3 := congrArg (fun t : ℚ => (t : ℂ)) h2
-    simp only [Rat.cast_mul, Rat.cast_natCast, Rat.cast_intCast] at h3
-    rw [Int.coe_castAddHom]
-    exact h3.symm
+      linear_combination (k : ℚ) * Rat.mul_den_eq_num (q i j)
+    refine ⟨k * (q i j).num, ?_⟩
+    rw [covectorRe_apply, hsmul, hq, ← Complex.intCast_re]
+    exact congrArg Complex.re (mod_cast h.symm)
   have hint : ∀ u ∈ L, ∀ v ∈ L, ∃ z : ℤ, ((n : ℝ) • c) ![u, v] = z := by
     intro u hu v hv
-    obtain ⟨z, hz⟩ := bilin_int_of_basis (covectorBilin ((n : ℝ) • c)) b hbase ⟨u, hu⟩ ⟨v, hv⟩
-    exact ⟨z, hz.symm⟩
-  have hre' : ∀ u v, (((n : ℝ) • c) ![u, v]).im = 0 := by
-    intro u v
-    rw [ContinuousAlternatingMap.smul_apply, Complex.smul_im, hre, smul_zero]
+    obtain ⟨z, hz⟩ := integral_of_basis_values b _ hbase ⟨u, hu⟩ ⟨v, hv⟩
+    obtain ⟨r, hr⟩ := hrat u hu v hv
+    refine ⟨z, Complex.ext ?_ ?_⟩
+    · rw [Complex.intCast_re, hz, covectorRe_apply]
+    · rw [hsmul, hr, Complex.intCast_im]
+      simp
   have hI' : ∀ u v, ((n : ℝ) • c) ![I • u, I • v] = ((n : ℝ) • c) ![u, v] := by
     intro u v
-    rw [ContinuousAlternatingMap.smul_apply, ContinuousAlternatingMap.smul_apply, hI]
-  obtain ⟨Ω, s, h⟩ := exists_appellHumbert_firstChern_eq _ hre' hI' hint
+    rw [hsmul, hsmul, hI]
+  obtain ⟨Ω, s, h⟩ := exists_appellHumbert_firstChern_eq _ hI' hint
   exact ⟨n, hn, Ω, s, h.trans (map_smul _ _ _)⟩
 
 end Rational

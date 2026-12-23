@@ -246,45 +246,30 @@ private theorem periodIntegralBasis_coe (τ : Matrix ι ι ℂ) (hp : (τ.map Co
     (i : ι ⊕ ι) : (periodIntegralBasis τ hp i).val = periodRealBasis τ hp i := by
   simp [periodIntegralBasis,Module.Basis.restrictScalars_apply]
 
-omit [Fintype ι] [DecidableEq ι] in
-private theorem integral_of_basis_values {J : Type*} [Fintype J] [DecidableEq J]
-    {L : Submodule ℤ (ι → ℂ)} (b : Module.Basis J ℤ L)
-    (E : LinearMap.BilinForm ℝ (ι → ℂ))
+/-- A real bilinear form on lattice vectors, expanded in a lattice basis. -/
+public theorem lattice_bilin_expand {J W : Type*} [Fintype J] [AddCommGroup W] [Module ℝ W]
+    {L : Submodule ℤ W} (b : Module.Basis J ℤ L) (E : LinearMap.BilinForm ℝ W) (u v : L) :
+    E u v = ∑ i, ∑ j, ((b.repr u i : ℝ) * (b.repr v j : ℝ)) * E (b i) (b j) := by
+  have hx (x : L) : (x : W) = ∑ i, (b.repr x i : ℝ) • (b i : W) := by
+    conv_lhs => rw [← b.sum_repr x]
+    simp only [Submodule.coe_sum, Submodule.coe_smul_of_tower]
+    exact Finset.sum_congr rfl fun i _ => (Int.cast_smul_eq_zsmul ℝ _ _).symm
+  rw [hx u, hx v]
+  simp only [map_sum, map_smul, LinearMap.sum_apply, LinearMap.smul_apply, smul_eq_mul,
+    Finset.mul_sum]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
+  ring
+
+/-- A real bilinear form that is integral on a lattice basis is integral on the lattice. -/
+public theorem integral_of_basis_values {J W : Type*} [Fintype J] [AddCommGroup W] [Module ℝ W]
+    {L : Submodule ℤ W} (b : Module.Basis J ℤ L) (E : LinearMap.BilinForm ℝ W)
     (h : ∀ i j, ∃ n : ℤ, (n : ℝ) = E (b i).val (b j).val) :
     ∀ u v : L, ∃ n : ℤ, (n : ℝ) = E u.val v.val := by
   choose n hn using h
   intro u v
-  let c := b.repr u
-  let d := b.repr v
-  have hu : u.val = ∑ i, (c i : ℝ) • (b i).val := by
-    have H := congrArg (fun x : L => L.subtype x) ((b.sum_repr u).symm)
-    simp only [map_sum,map_zsmul] at H
-    calc
-      u.val = ∑ i, (c i : ℤ) • (b i).val := by simpa only [c, Submodule.subtype_apply] using H
-      _ = _ := by
-        apply Finset.sum_congr rfl
-        intro i hi
-        exact (Int.cast_smul_eq_zsmul ℝ (c i) (b i).val).symm
-  have hv : v.val = ∑ i, (d i : ℝ) • (b i).val := by
-    have H := congrArg (fun x : L => L.subtype x) ((b.sum_repr v).symm)
-    simp only [map_sum,map_zsmul] at H
-    calc
-      v.val = ∑ i, (d i : ℤ) • (b i).val := by simpa only [d, Submodule.subtype_apply] using H
-      _ = _ := by
-        apply Finset.sum_congr rfl
-        intro i hi
-        exact (Int.cast_smul_eq_zsmul ℝ (d i) (b i).val).symm
-  refine ⟨∑ i, ∑ j, c i * d j * n i j,?_⟩
-  rw [hu,hv]
-  simp [Int.cast_sum,Int.cast_mul,map_sum,LinearMap.sum_apply,← hn,
-    mul_comm]
-  simp only [Finset.mul_sum]
-  conv_lhs => rw [Finset.sum_comm]
-  apply Finset.sum_congr rfl
-  intro j hj
-  apply Finset.sum_congr rfl
-  intro i hi
-  ring
+  refine ⟨∑ i, ∑ j, b.repr u i * b.repr v j * n i j, ?_⟩
+  simp only [lattice_bilin_expand b E u v, Int.cast_sum, Int.cast_mul, hn]
 
 private theorem inverseGramForm_integral (τ : Matrix ι ι ℂ) (hs : τ.IsSymm)
     (hp : (τ.map Complex.im).PosDef) : ∀ u v : periodLattice τ,
