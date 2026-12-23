@@ -2,6 +2,18 @@ module
 
 public import TruthMines.Core.NumberTheory.Analytic.ThreePrimes.RamanujanSum
 
+/-!
+# Ramanujan sums on average
+
+`|c_q(n)|` can be as large as `φ(q)`, but its average over `n ≤ N` is at most the number of divisors
+of `q` (`sum_norm_ramanujanSum_le`). This makes the tail of the binary singular series small for
+almost all `n`.
+
+## References
+
+* R. C. Vaughan, *The Hardy–Littlewood Method*, §3.2.
+-/
+
 @[expose] public section
 
 open Finset ArithmeticFunction

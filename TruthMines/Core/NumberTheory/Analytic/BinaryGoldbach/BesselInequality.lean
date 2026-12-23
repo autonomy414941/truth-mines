@@ -2,6 +2,14 @@ module
 
 public import TruthMines.Core.NumberTheory.Analytic.PrimeExponentialSum.MinorArcs
 
+/-!
+# Bessel's inequality for Fourier coefficients on a period
+
+`sum_norm_integral_mul_fourierChar_sq_le` bounds the mean square of the Fourier coefficients of a
+bounded measurable function on `(0, 1]`. The circle method applies it to a power of an exponential
+sum restricted to the minor arcs, which is not continuous.
+-/
+
 @[expose] public section
 
 open Finset MeasureTheory

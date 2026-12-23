@@ -2,6 +2,17 @@ module
 
 public import TruthMines.Core.NumberTheory.Analytic.ThreePrimes.SingularIntegral
 
+/-!
+# The singular integral of the binary Goldbach problem
+
+With `T(β) = ∑_{m ≤ N} e(β m)`, the integral of `T(β)² e(-n β)` over `|β| ≤ δ` is
+`n + O(1 / δ + 1)` uniformly for `1 ≤ n ≤ N` (`norm_integral_linearExpSum_sq_sub_le`).
+
+## References
+
+* R. C. Vaughan, *The Hardy–Littlewood Method*, §3.2.
+-/
+
 @[expose] public section
 
 open Finset MeasureTheory

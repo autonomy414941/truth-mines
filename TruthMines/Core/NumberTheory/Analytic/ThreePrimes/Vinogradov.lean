@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Algebra.Order.Antidiag.Pi
 public import Mathlib.Analysis.Asymptotics.Defs
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
 public import TruthMines.Core.NumberTheory.Analytic.ThreePrimes.SingularSeries
 import Mathlib.NumberTheory.Chebyshev
@@ -40,19 +41,33 @@ open scoped FourierTransform ArithmeticFunction.Moebius
 
 namespace TruthMines.Core.NumberTheory.Analytic
 
+/-- Powers of `1 + log N` are `O(N^ε)`. -/
+theorem exists_one_add_log_pow_le_rpow (k : ℕ) {ε : ℝ} (hε : 0 < ε) :
+    ∃ K : ℝ, 0 < K ∧ ∀ N : ℕ, 0 < N → (1 + Real.log N) ^ k ≤ K * (N : ℝ) ^ ε := by
+  have hk : (0 : ℝ) < k + 1 := by positivity
+  refine ⟨(1 + (k + 1) / ε) ^ (k + 1), by positivity, fun N hN ↦ ?_⟩
+  have hN1 : (1 : ℝ) ≤ N := by exact_mod_cast hN
+  have hN0 : (0 : ℝ) ≤ N := by linarith
+  have hℓ : 1 ≤ 1 + Real.log N := by linarith [Real.log_nonneg hN1]
+  have h1 := Real.log_le_rpow_div hN0 (by positivity : (0 : ℝ) < ε / (k + 1))
+  have h2 : 1 ≤ (N : ℝ) ^ (ε / (k + 1)) := Real.one_le_rpow hN1 (by positivity)
+  have h3 : 1 + Real.log N ≤ (1 + (k + 1) / ε) * (N : ℝ) ^ (ε / (k + 1)) := by
+    rw [div_div_eq_mul_div, mul_div_assoc] at h1
+    linarith
+  calc (1 + Real.log N) ^ k ≤ (1 + Real.log N) ^ (k + 1) := pow_le_pow_right₀ hℓ (by omega)
+    _ ≤ ((1 + (k + 1) / ε) * (N : ℝ) ^ (ε / (k + 1))) ^ (k + 1) :=
+        pow_le_pow_left₀ (by linarith) h3 _
+    _ = _ := by
+        rw [mul_pow, ← Real.rpow_natCast ((N : ℝ) ^ (ε / (k + 1))), ← Real.rpow_mul hN0]
+        congr 2
+        push_cast
+        field_simp
+
 /-- Powers of `1 + log N` are `O(√N)`. -/
 private theorem exists_one_add_log_pow_le (k : ℕ) :
     ∃ K : ℝ, 0 < K ∧ ∀ N : ℕ, 0 < N → (1 + Real.log N) ^ k ≤ K * √N := by
-  refine ⟨(1 + 5 * (k + 1 : ℕ)) ^ (k + 1), by positivity, fun N hN ↦ ?_⟩
-  have hN1 : (1 : ℝ) ≤ N := by exact_mod_cast hN
-  have hℓ : 1 ≤ 1 + Real.log N := by linarith [Real.log_nonneg hN1]
-  calc (1 + Real.log N) ^ k ≤ (1 + Real.log N) ^ (k + 1) := pow_le_pow_right₀ hℓ (by omega)
-    _ ≤ (1 + 5 * (k + 1 : ℕ)) ^ (k + 1) * (N : ℝ) ^ (1 / 5 : ℝ) :=
-        one_add_log_pow_le (k + 1) (by omega) hN1
-    _ ≤ _ := by
-        rw [Real.sqrt_eq_rpow]
-        exact mul_le_mul_of_nonneg_left
-          (Real.rpow_le_rpow_of_exponent_le hN1 (by norm_num)) (by positivity)
+  simpa only [Real.sqrt_eq_rpow] using
+    exists_one_add_log_pow_le_rpow k (show (0 : ℝ) < 1 / 2 by norm_num)
 
 /-- `K √N < N` for large `N`. -/
 private theorem eventually_mul_sqrt_lt (K : ℝ) : ∀ᶠ N : ℕ in atTop, K * √N < N := by

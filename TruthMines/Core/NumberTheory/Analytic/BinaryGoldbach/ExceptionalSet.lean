@@ -40,28 +40,6 @@ open Finset ArithmeticFunction Filter
 
 namespace TruthMines.Core.NumberTheory.Analytic
 
-/-- Powers of `1 + log N` are `O(N^ε)`. -/
-private theorem exists_one_add_log_pow_le_rpow (k : ℕ) {ε : ℝ} (hε : 0 < ε) :
-    ∃ K : ℝ, 0 < K ∧ ∀ N : ℕ, 0 < N → (1 + Real.log N) ^ k ≤ K * (N : ℝ) ^ ε := by
-  have hk : (0 : ℝ) < k + 1 := by positivity
-  refine ⟨(1 + (k + 1) / ε) ^ (k + 1), by positivity, fun N hN ↦ ?_⟩
-  have hN1 : (1 : ℝ) ≤ N := by exact_mod_cast hN
-  have hN0 : (0 : ℝ) ≤ N := by linarith
-  have hℓ : 1 ≤ 1 + Real.log N := by linarith [Real.log_nonneg hN1]
-  have h1 := Real.log_le_rpow_div hN0 (by positivity : (0 : ℝ) < ε / (k + 1))
-  have h2 : 1 ≤ (N : ℝ) ^ (ε / (k + 1)) := Real.one_le_rpow hN1 (by positivity)
-  have h3 : 1 + Real.log N ≤ (1 + (k + 1) / ε) * (N : ℝ) ^ (ε / (k + 1)) := by
-    rw [div_div_eq_mul_div, mul_div_assoc] at h1
-    linarith
-  calc (1 + Real.log N) ^ k ≤ (1 + Real.log N) ^ (k + 1) := pow_le_pow_right₀ hℓ (by omega)
-    _ ≤ ((1 + (k + 1) / ε) * (N : ℝ) ^ (ε / (k + 1))) ^ (k + 1) :=
-        pow_le_pow_left₀ (by linarith) h3 _
-    _ = _ := by
-        rw [mul_pow, ← Real.rpow_natCast ((N : ℝ) ^ (ε / (k + 1))), ← Real.rpow_mul hN0]
-        congr 2
-        push_cast
-        field_simp
-
 private theorem exists_eventually_sum_sq_vonMangoldt_le : ∃ C : ℝ, 0 < C ∧ ∀ᶠ N : ℕ in atTop,
     ∑ n ∈ Ioc 0 N, (∑ x ∈ antidiagonal n, Λ x.1 * Λ x.2 - binarySingularSeries n * n) ^ 2 ≤
       C * (N : ℝ) ^ (3 - 1 / 200 : ℝ) := by
@@ -81,8 +59,9 @@ private theorem exists_eventually_sum_sq_vonMangoldt_le : ∃ C : ℝ, 0 < C ∧
     congr 1
     ring
   have hPN : 2 * P ^ 3 < N := by
-    calc 2 * P ^ 3 < (N : ℝ) ^ (17 / 20 : ℝ) * P ^ 3 := by gcongr
-      _ = N := by
+    calc (2 : ℝ) * P ^ 3 < (N : ℝ) ^ (17 / 20 : ℝ) * P ^ 3 :=
+          mul_lt_mul_of_pos_right hN₁ (by positivity)
+      _ = (N : ℝ) := by
           rw [hPpow, ← Real.rpow_add hNr]
           norm_num
   have hPN' : P ≤ N := by
@@ -118,9 +97,7 @@ private theorem exists_eventually_sum_sq_vonMangoldt_le : ∃ C : ℝ, 0 < C ∧
           rw [Real.sq_sqrt hNr.le, hPpow, Real.rpow_add hNr, Real.rpow_add hNr, Real.rpow_two]
           norm_num
           ring
-      _ ≤ _ := by
-          gcongr
-          exact hexp _ (by norm_num)
+      _ ≤ _ := mul_le_mul_of_nonneg_left (hexp _ (by norm_num)) (by positivity)
 
 private theorem isBigO_of_eventually_le {f : ℕ → ℝ} {a : ℝ} (hf : ∀ N, 0 ≤ f N)
     (h : ∃ C : ℝ, 0 < C ∧ ∀ᶠ N : ℕ in atTop, f N ≤ C * (N : ℝ) ^ a) :
@@ -226,10 +203,8 @@ private theorem exists_eventually_sum_sq_primes_le : ∃ C : ℝ, 0 < C ∧ ∀�
       _ = 16 * K * (N : ℝ) ^ (2 + 1 / 2 : ℝ) := by
           rw [Real.sq_sqrt hNr.le, Real.rpow_add hNr, Real.rpow_two]
           ring
-      _ ≤ _ := by
-          gcongr
-          · exact hN1
-          · norm_num
+      _ ≤ _ := mul_le_mul_of_nonneg_left
+          (Real.rpow_le_rpow_of_exponent_le hN1 (by norm_num)) (by positivity)
   calc _ ≤ ∑ n ∈ Ioc 0 N, (2 * (∑ x ∈ antidiagonal n, Λ x.1 * Λ x.2 -
           binarySingularSeries n * n) ^ 2 + 2 * (4 * √N * Real.log N ^ 2) ^ 2) := by
         refine sum_le_sum fun n hn ↦ ?_
@@ -277,7 +252,7 @@ private theorem card_exceptions_upper_half_le (N : ℕ) :
     (sum_le_sum_of_subset_of_nonneg (fun n hn ↦ ?_) fun n _ _ ↦ sq_nonneg
       (∑ x ∈ antidiagonal n with x.1.Prime ∧ x.2.Prime,
         Real.log x.1 * Real.log x.2 - binarySingularSeries n * n))
-  · rw [mem_sdiff, mem_goldbachExceptions, mem_goldbachExceptions] at hn
+  · rw [Finset.mem_sdiff, mem_goldbachExceptions, mem_goldbachExceptions] at hn
     obtain ⟨⟨h1, h2, h3⟩, h4⟩ := hn
     have h5 : N < 2 * n := by
       by_contra h
@@ -292,7 +267,7 @@ private theorem card_exceptions_upper_half_le (N : ℕ) :
     have h8 : (0 : ℝ) ≤ n := Nat.cast_nonneg n
     rw [h6, sum_empty, zero_sub, neg_sq]
     exact pow_le_pow_left₀ (by positivity) (h5r.trans (le_mul_of_one_le_left h8 h7)) 2
-  · exact mem_Ioc.2 (mem_goldbachExceptions.1 (mem_sdiff.1 hn).1).1
+  · exact mem_Ioc.2 (mem_goldbachExceptions.1 (Finset.mem_sdiff.1 hn).1).1
 
 /-- **The exceptional set in Goldbach's problem** (Montgomery–Vaughan 1975, here with the exponent
 `1 - 1/200`): all but `O(N^{1 - 1/200})` of the even integers up to `N` are sums of two primes. -/
