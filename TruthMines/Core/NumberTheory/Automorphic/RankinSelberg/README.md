@@ -64,3 +64,30 @@ not the statement of Theorem 4.1. Pascadi–Thorner,
 prove a stronger positive-semidefinite cover statement covering ramified
 primes and coefficients of the inverse and logarithm. Here the cover and
 the covered function are the unramified Rankin–Selberg product itself.
+
+
+## Equal-rank local unit test
+
+[EqualRankUnit.lean](EqualRankUnit.lean) proves the unit integral in
+Jacquet–Piatetski-Shapiro–Shalika,
+[*Rankin–Selberg Convolutions*, §2.7(ii), proof on p. 393](https://www.math.columbia.edu/~hj/Rankin%20Selberg%20convolutions.pdf#page=28).
+For every finite place of a Core number field and every positive rank,
+a pair of genuine smooth representations with nonzero Whittaker
+functionals for the standard character and its inverse admits a single
+choice of vectors and a Schwartz–Bruhat test on the last row. Their
+equal-rank integral is absolutely convergent and equals one for **every**
+complex exponent (`exists_equalRank_JPSS_unit`).
+
+The proof uses the actual mirabolic compact-test theorem, not a
+spherical or unramified assumption. The descended integrand is supported
+on the integral orbit in the Mathlib coset space for the genuine upper
+unipotent subgroup. Its probability measure is the pushforward of
+normalized Haar restricted to the integral subgroup. The identity
+`restrict_weilMeasure_eq_map_integralSubgroup` identifies this local
+normalization (with the corresponding group Haar) with the restriction
+of any true quotient measure satisfying Weil's formula and
+\(\operatorname{vol}(N\cap K)=1\). The theorem
+`exists_equalRank_JPSS_unit_of_weil` gives the unit integral directly
+for such a full quotient measure. No global quotient measure
+construction, spherical Euler factor evaluation, or rationality of
+arbitrary zeta integrals is asserted here.
