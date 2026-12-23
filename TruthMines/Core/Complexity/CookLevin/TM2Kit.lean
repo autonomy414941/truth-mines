@@ -5,7 +5,7 @@ public import TruthMines.Core.Complexity.CookLevin.Classes
 public import TruthMines.Core.Complexity.CookLevin.CNF
 
 /-!
-# Reusable finite-stack `TM2` subroutines and complexity-class closure theorems
+# Reusable finite-stack `TM2` subroutines
 
 Builds directly on `TruthMines.Core.Complexity.FiniteStackTM2` (`revTransferStmt`,
 `dupRevTransferStmt`, `pushConstStmt`, `compFinStackTM2`, `outLenPoly`) and Mathlib's
@@ -14,11 +14,8 @@ Builds directly on `TruthMines.Core.Complexity.FiniteStackTM2` (`revTransferStmt
 - `clearStackStmt` / `clearStack_evals`,
 - `bitsToNatLSB` / `natToBitsLSB`, `binIncFixed` / `binIncFixed_evals`,
   `binIncUnbounded` / `binIncUnb_evals`,
-- `idFinStackTM2` and `constFinStackTM2`,
-- `decodeTokensOpt` / `decodeTokensFinStackTM2` and `encodeTokensFinStackTM2`,
-- `fstFinStackTM2` and `InP.to_inNP`,
-- `mapFstFinStackTM2`, `hornerUnaryFinStackTM2`, `checkWitLenTagFinStackTM2`,
-  `guardFinStackTM2`, and `InNP.of_reducible`.
+- `idFinStackTM2`,
+- `decodeTokensOpt` / `decodeTokensFinStackTM2`, and `encodeTokensFinStackTM2`.
 -/
 
 @[expose] public section
@@ -97,6 +94,16 @@ lemma natToBitsLSB_zero (B : ℕ) : natToBitsLSB B 0 = List.replicate B false :=
   | zero => rfl
   | succ B ih => simp [natToBitsLSB, ih, List.replicate_succ]
 
+lemma natToBitsLSB_replicate_true (B : ℕ) :
+    natToBitsLSB B (2 ^ B - 1) = List.replicate B true := by
+  induction B with
+  | zero => rfl
+  | succ B ih =>
+      have hpos : 1 ≤ 2 ^ B := Nat.one_le_two_pow
+      have hodd : (2 ^ (B + 1) - 1) % 2 = 1 := by rw [Nat.pow_succ]; omega
+      have hdiv : (2 ^ (B + 1) - 1) / 2 = 2 ^ B - 1 := by rw [Nat.pow_succ]; omega
+      simp [List.replicate_succ, natToBitsLSB, hodd, hdiv, ih]
+
 lemma bitsToNatLSB_natToBitsLSB {B n : ℕ} (hn : n < 2 ^ B) :
     bitsToNatLSB (natToBitsLSB B n) = n := by
   induction B generalizing n with
@@ -114,27 +121,6 @@ lemma bitsToNatLSB_lt (bs : List Bool) : bitsToNatLSB bs < 2 ^ bs.length := by
   induction bs with
   | nil => simp [bitsToNatLSB]
   | cons b rest ih => cases b <;> simp [bitsToNatLSB, Nat.pow_succ] <;> omega
-
-lemma bitsToNatLSB_append (a b : List Bool) :
-    bitsToNatLSB (a ++ b) = bitsToNatLSB a + 2 ^ a.length * bitsToNatLSB b := by
-  induction a with
-  | nil => simp [bitsToNatLSB]
-  | cons x rest ih =>
-      cases x <;> simp only [List.cons_append, bitsToNatLSB, ih, List.length_cons, Nat.pow_succ]
-      · rw [Nat.mul_add, Nat.mul_comm (2 ^ rest.length) 2, Nat.mul_assoc]
-      · rw [Nat.mul_add, Nat.mul_comm (2 ^ rest.length) 2, Nat.mul_assoc]; omega
-
-lemma bitsToNatLSB_replicate_false (B : ℕ) : bitsToNatLSB (List.replicate B false) = 0 := by
-  induction B with
-  | zero => rfl
-  | succ B ih => simp [List.replicate_succ, bitsToNatLSB, ih]
-
-lemma bitsToNatLSB_replicate_true (B : ℕ) : bitsToNatLSB (List.replicate B true) = 2 ^ B - 1 := by
-  induction B with
-  | zero => rfl
-  | succ B ih =>
-      have hpos : 1 ≤ 2 ^ B := Nat.one_le_two_pow
-      simp [List.replicate_succ, bitsToNatLSB, ih, Nat.pow_succ]; omega
 
 lemma natToBitsLSB_bitsToNatLSB (bs : List Bool) :
     natToBitsLSB bs.length (bitsToNatLSB bs) = bs := by
@@ -164,18 +150,6 @@ lemma bitsToNatLSB_encodeNat (n : ℕ) : bitsToNatLSB (encodeNat n) = n := by
     | zero => rfl
     | pos p => exact hpos p
   simpa using hgo (n : Num)
-
-lemma encodeNat_eq_append_true_of_lt {B n : ℕ} (hn : n < 2 ^ B) :
-    encodeNat (n + 2 ^ B) = natToBitsLSB B n ++ [true] := by
-  have hcanon : isCanonBits (natToBitsLSB B n ++ [true]) = true := isCanonBits_append_true _
-  have hval : bitsToNatLSB (natToBitsLSB B n ++ [true]) = n + 2 ^ B := by
-    rw [bitsToNatLSB_append, bitsToNatLSB_natToBitsLSB hn, natToBitsLSB_length]
-    simp [bitsToNatLSB]
-  have hdec : decodeNat (natToBitsLSB B n ++ [true]) = n + 2 ^ B := by
-    have h1 := bitsToNatLSB_encodeNat (decodeNat (natToBitsLSB B n ++ [true]))
-    rw [encodeNat_decodeNat_of_isCanon hcanon, hval] at h1
-    exact h1.symm
-  rw [← hdec, encodeNat_decodeNat_of_isCanon hcanon]
 
 /-- Fixed-width LSB-first binary increment returning `(newBits, carryOut)`. -/
 def binIncFixed : List Bool → List Bool × Bool
@@ -586,94 +560,6 @@ noncomputable def idFinStackTM2 {α αΓ : Type} [Fintype αΓ] (ea : α → Lis
   toTM2 := idComputableInPolyTime ea
   stkAlphabetFin _ := ‹Fintype αΓ›
 
-inductive ConstLbl : Type | clear | push | rev | halt deriving DecidableEq
-instance : Fintype ConstLbl := ⟨{.clear, .push, .rev, .halt}, fun k => by cases k <;> simp⟩
-
-inductive ConstStk : Type | s0 | s1 | s2 deriving DecidableEq
-instance : Fintype ConstStk := ⟨{.s0, .s1, .s2}, fun k => by cases k <;> simp⟩
-
-abbrev constΓ (αΓ βΓ : Type) : ConstStk → Type
-  | .s0 => αΓ
-  | .s1 => βΓ
-  | .s2 => βΓ
-
-def constProg {αΓ βΓ : Type} [Inhabited βΓ] (cs : List βΓ) :
-    ConstLbl → Turing.TM2.Stmt (constΓ αΓ βΓ) ConstLbl (Option αΓ × Option βΓ)
-  | .clear => clearStackStmt .s0 Prod.fst (fun v o => (o, v.2)) .clear .push
-  | .push => pushConstStmt .s1 cs .rev
-  | .rev => revTransferStmt .s1 .s2 id default Prod.snd (fun v o => (v.1, o)) .rev .halt
-  | .halt => .halt
-
-abbrev constFinTM2 {αΓ βΓ : Type} [Fintype αΓ] [Fintype βΓ] [Inhabited βΓ]
-    (cs : List βΓ) : FinTM2 where
-  K := ConstStk
-  k₀ := .s0
-  k₁ := .s2
-  Γ := constΓ αΓ βΓ
-  Λ := ConstLbl
-  main := .clear
-  σ := Option αΓ × Option βΓ
-  initialState := (none, none)
-  m := constProg cs
-
-/-- Any constant output list is computable in linear time by a finite-stack `FinTM2`. -/
-noncomputable def constFinStackTM2 {αΓ βΓ : Type} [Fintype αΓ] [Fintype βΓ] [Inhabited βΓ]
-    (cs : List βΓ) :
-    FinStackTM2ComputableInPolyTime (id : List αΓ → List αΓ) (id : List βΓ → List βΓ)
-      (fun _ => cs) where
-  toTM2 :=
-    { tm := constFinTM2 cs
-      inputAlphabet := Equiv.refl αΓ
-      outputAlphabet := Equiv.refl βΓ
-      time := Polynomial.X + Polynomial.C (cs.length + 4)
-      outputsFun := fun xs => by
-        let M := constFinTM2 (αΓ := αΓ) (βΓ := βΓ) cs
-        have h0 : (initList M (xs.map (Equiv.refl αΓ).invFun)).stk .s0 = xs := by
-          have := initList_stk_eq M (xs.map (Equiv.refl αΓ).invFun)
-          dsimp only [M, constFinTM2] at this
-          simpa [List.map_id] using this
-        have hp1 := clearStack_evals M.m .s0 Prod.fst (fun v o => (o, v.2))
-          (fun _ _ => rfl) (fun _ _ _ => rfl) (fun _ => rfl) .clear .push rfl
-          xs (none, none) (initList M (xs.map (Equiv.refl αΓ).invFun)).stk rfl h0
-        let S1 := Function.update (initList M (xs.map (Equiv.refl αΓ).invFun)).stk .s0 []
-        have hstep2 : M.step ⟨some .push, (none, none), S1⟩ =
-            some ⟨some .rev, (none, none), Function.update S1 .s1 cs.reverse⟩ := by
-          have h := stepAux_pushConstStmt (Γ := constΓ αΓ βΓ) (σ := Option αΓ × Option βΓ) .s1 cs ConstLbl.rev (none, none) S1
-          have h1 : S1 .s1 = [] := rfl
-          change some (Turing.TM2.stepAux (constProg cs ConstLbl.push) (none, none) S1) = _
-          dsimp only [constProg]
-          rw [h, h1, List.append_nil]
-          rfl
-        let S2 := Function.update S1 .s1 cs.reverse
-        have hp3 := revTransfer_evals M.m .s1 .s2 (fun h => by cases h) id default Prod.snd
-          (fun v o => (v.1, o)) (fun _ _ => rfl) (fun _ _ _ => rfl) (fun _ => rfl)
-          .rev .halt rfl cs.reverse (none, none) S2 rfl rfl
-        have hS2_s2 : S2 .s2 = [] := rfl
-        rw [hS2_s2, List.append_nil, List.map_id, List.reverse_reverse, List.length_reverse] at hp3
-        have hstk_end : Function.update (Function.update S2 .s1 []) .s2 cs =
-            (haltList M (cs.map (Equiv.refl βΓ).invFun)).stk := by
-          funext k; cases k <;> simp [S2, S1, M, constFinTM2, haltList, Function.update, List.map_id]
-        rw [hstk_end] at hp3
-        let ev1 : EvalsTo M.step (initList M (xs.map (Equiv.refl αΓ).invFun))
-            (some ⟨some .push, (none, none), S1⟩) := ⟨xs.length + 1, hp1⟩
-        let ev2 : EvalsTo M.step ⟨some .push, (none, none), S1⟩
-            (some ⟨some .rev, (none, none), S2⟩) := ⟨1, hstep2⟩
-        let ev3 : EvalsTo M.step ⟨some .rev, (none, none), S2⟩
-            (some ⟨some .halt, (none, none), (haltList M (cs.map (Equiv.refl βΓ).invFun)).stk⟩) :=
-          ⟨cs.length + 1, hp3⟩
-        let ev4 : EvalsTo M.step
-            ⟨some .halt, (none, none), (haltList M (cs.map (Equiv.refl βΓ).invFun)).stk⟩
-            (some (haltList M (cs.map (Equiv.refl βΓ).invFun))) := ⟨1, rfl⟩
-        refine ⟨evalsTo_seq (evalsTo_seq (evalsTo_seq ev1 ev2) ev3) ev4, ?_⟩
-        simp only [Polynomial.eval_add, Polynomial.eval_X, Polynomial.eval_C, id_eq]
-        dsimp only [evalsTo_seq, EvalsTo.trans, ev1, ev2, ev3, ev4]
-        omega }
-  stkAlphabetFin
-    | .s0 => ‹Fintype αΓ›
-    | .s1 => ‹Fintype βΓ›
-    | .s2 => ‹Fintype βΓ›
-
-
 inductive TokDecStk : Type | s0 | s1 | s2 deriving DecidableEq
 instance : Fintype TokDecStk := ⟨{.s0, .s1, .s2}, fun k => by cases k <;> simp⟩
 
@@ -742,10 +628,6 @@ def decodeTokensOpt (s : List Bool) : List (Option CNFToken) :=
   match decodeTokens s with
   | some ts => ts.map some
   | none => [none]
-
-lemma decodeTokensOpt_encodeTokens (ts : List CNFToken) :
-    decodeTokensOpt (encodeTokens ts) = ts.map some := by
-  simp [decodeTokensOpt]
 
 lemma decodeTokensOpt_eq_map_some_iff {s : List Bool} {ts : List CNFToken} :
     decodeTokensOpt s = ts.map some ↔ decodeTokens s = some ts := by

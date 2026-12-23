@@ -7,11 +7,14 @@ public import Mathlib.Data.List.Basic
 /-!
 # Boolean CNF, 3-CNF, canonical binary encodings, `SAT`, and `3-SAT`
 
-This module defines standard Boolean literals, clauses, CNF formulas, evaluation semantics,
-satisfiability, canonical 3-bit self-delimiting binary encodings built on Mathlib's binary
-`Computability.encodeNat` / `Computability.decodeNat`, the languages `SAT` and `ThreeSAT`
-over `Bool`, and the polynomial-size clause-splitting reduction `toExactThreeCNF` from `CNF`
-to exact `3-CNF` (every clause has length `3`) preserving satisfiability.
+This module defines standard Boolean literals, clauses, CNF formulas (over unbounded `ℕ`
+variable indices, distinct from the fixed-width `Fin n` formulas in `SwitchingLemma.Formula`),
+evaluation semantics, satisfiability, canonical 3-bit binary encodings built on Mathlib's binary
+`Computability.encodeNat` / `Computability.decodeNat` (individual literals and clauses carry
+delimiters, while complete formulas terminate at end-of-input and are not prefix-free), the
+languages `SAT` and `ThreeSAT` over `Bool`, and the polynomial-size clause-splitting reduction
+`toExactThreeCNF` from `CNF` to exact `3-CNF` (every clause has length `3`, allowing repeated
+variables) preserving satisfiability.
 -/
 
 @[expose] public section
@@ -54,20 +57,16 @@ def CNF.eval (α : ℕ → Bool) (φ : CNF) : Bool :=
 def CNF.Satisfiable (φ : CNF) : Prop :=
   ∃ α : ℕ → Bool, φ.eval α = true
 
-/-- A CNF formula is a 3-CNF if every clause has at most `3` literals. -/
-def CNF.IsThreeCNF (φ : CNF) : Prop :=
-  ∀ c ∈ φ, c.length ≤ 3
-
-/-- A CNF formula is an exact 3-CNF if every clause has exactly `3` literals. -/
+/-- A CNF formula is an exact 3-CNF if every clause has exactly `3` literal occurrences
+(repeated variables within a clause are allowed). -/
 def CNF.IsExactThreeCNF (φ : CNF) : Prop :=
   ∀ c ∈ φ, c.length = 3
 
-lemma CNF.IsExactThreeCNF.isThreeCNF {φ : CNF} (h : φ.IsExactThreeCNF) : φ.IsThreeCNF :=
-  fun c hc => (h c hc).le
-
 /-! ### Tokenization and canonical 3-bit binary encoding -/
 
-/-- Token alphabet for self-delimiting binary encoding of CNF formulas.
+/-- Token alphabet for canonical 3-bit binary encoding of CNF formulas.
+Individual literals end in `.litPos`/`.litNeg` and clauses end in `.endClause`, while complete
+formulas terminate at end-of-input (so complete formula encodings are not prefix-free).
 Variable indices use Mathlib's LSB-first canonical binary `encodeNat` (either empty for `0`
 or ending in `.bit1`). -/
 inductive CNFToken : Type
@@ -83,6 +82,9 @@ instance : Fintype CNFToken where
   complete t := by cases t <;> simp
 
 instance : Inhabited CNFToken := ⟨.bit0⟩
+
+/-- Convert a Boolean digit to its CNF token. -/
+def bitTok (b : Bool) : CNFToken := if b then .bit1 else .bit0
 
 /-- Fixed 3-bit encoding of each token. -/
 def CNFToken.toBits : CNFToken → List Bool
@@ -100,13 +102,6 @@ def CNFToken.ofBits : Bool → Bool → Bool → Option CNFToken
   | false, true, true => some .litNeg
   | true, false, false => some .endClause
   | _, _, _ => none
-
-@[simp]
-lemma CNFToken.ofBits_toBits (t : CNFToken) :
-    match t.toBits with
-    | [b₀, b₁, b₂] => CNFToken.ofBits b₀ b₁ b₂ = some t
-    | _ => False := by
-  cases t <;> rfl
 
 /-- Decode a bitstring into a list of tokens in 3-bit chunks. -/
 def decodeTokens : List Bool → Option (List CNFToken)
@@ -261,9 +256,28 @@ lemma encodeNat_mul_two_add_one (v : ℕ) :
       rw [h2, h]
       rfl
 
+/-- Length upper bound `(encodeNat n).length ≤ n` for Mathlib's binary `encodeNat`. -/
+lemma encodeNat_length_le (n : ℕ) : (encodeNat n).length ≤ n := by
+  have hpos : ∀ p : PosNum, (encodePosNum p).length ≤ (p : ℕ) := by
+    intro p; induction p with
+    | one => simp [encodePosNum]
+    | bit0 m ih =>
+        have hm : 1 ≤ (m : ℕ) := Nat.succ_le_of_lt (PosNum.cast_pos m)
+        simp only [encodePosNum, List.length_cons, PosNum.cast_bit0]; omega
+    | bit1 m ih =>
+        simp only [encodePosNum, List.length_cons, PosNum.cast_bit1]; omega
+  change (encodeNum (n : Num)).length ≤ n
+  cases h : (n : Num) with
+  | zero => simp [encodeNum]
+  | pos p =>
+      have hn : n = (p : ℕ) := by
+        have := congrArg (fun m : Num => (m : ℕ)) h
+        simpa using this
+      rw [hn]; exact hpos p
+
 /-- Encode a literal into tokens. -/
 def encodeLit (l : Lit) : List CNFToken :=
-  (encodeNat l.var).map (fun b => if b then .bit1 else .bit0) ++
+  (encodeNat l.var).map bitTok ++
     [if l.pos then .litPos else .litNeg]
 
 /-- Encode a clause into tokens. -/
@@ -316,12 +330,12 @@ def decodeCNFBits (s : List Bool) : Option CNF :=
 private lemma decodeCNFGo_bits (bs : List Bool) (revBits : List Bool)
     (revClause : Clause) (revForm : CNF) (rest : List CNFToken) :
     decodeCNFGo revBits revClause revForm
-        (bs.map (fun b => if b then .bit1 else .bit0) ++ rest) =
+        (bs.map bitTok ++ rest) =
       decodeCNFGo (bs.reverse ++ revBits) revClause revForm rest := by
   induction bs generalizing revBits with
   | nil => simp
   | cons b rs ih =>
-      cases b <;> simp [decodeCNFGo, ih, List.reverse_cons, List.append_assoc]
+      cases b <;> simp [bitTok, decodeCNFGo, ih, List.reverse_cons, List.append_assoc]
 
 private lemma decodeCNFGo_encodeLit (l : Lit) (revClause : Clause) (revForm : CNF)
     (rest : List CNFToken) :
@@ -382,7 +396,7 @@ lemma encodeCNFTokens_of_decodeCNFTokens {ts : List CNFToken} {φ : CNF}
       encodeCNF φ =
         encodeCNF revForm.reverse ++
           revClause.reverse.flatMap encodeLit ++
-          revBits.reverse.map (fun b => if b then .bit1 else .bit0) ++ ts := by
+          revBits.reverse.map bitTok ++ ts := by
     intro ts
     induction ts with
     | nil =>
@@ -399,10 +413,10 @@ lemma encodeCNFTokens_of_decodeCNFTokens {ts : List CNFToken} {φ : CNF}
         cases t with
         | bit0 =>
             have := ih (false :: revBits) revClause revForm φ hd
-            simpa [List.reverse_cons, List.map_append, List.append_assoc] using this
+            simpa [bitTok, List.reverse_cons, List.map_append, List.append_assoc] using this
         | bit1 =>
             have := ih (true :: revBits) revClause revForm φ hd
-            simpa [List.reverse_cons, List.map_append, List.append_assoc] using this
+            simpa [bitTok, List.reverse_cons, List.map_append, List.append_assoc] using this
         | litPos =>
             simp only [decodeCNFGo] at hd
             split_ifs at hd with hc
@@ -596,9 +610,6 @@ lemma unsat3CNF_not_satisfiable : ¬ unsat3CNF.Satisfiable := by
     Bool.and_eq_true, Clause.eval, List.any_cons, List.any_nil, Bool.or_false,
     Lit.eval, auxLit, Bool.or_eq_true] at hα
   cases h1 : α 1 <;> cases h3 : α 3 <;> cases h5 : α 5 <;> simp [h1, h3, h5] at hα
-
-lemma unsat3CNF_exact3 : unsat3CNF.IsExactThreeCNF :=
-  splitClause_exact3 0 []
 
 private lemma splitClauseTail_fst_ge (z : ℕ) (x₁ x₂ x₃ : Lit) (rest : List Lit) :
     z ≤ (splitClause.splitClauseTail z x₁ x₂ x₃ rest).1 := by

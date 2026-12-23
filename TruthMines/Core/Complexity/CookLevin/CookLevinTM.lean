@@ -16,8 +16,10 @@ proves `sat_npHard : NPHard SAT`.
 
 The reduction composes three genuine `TM2ComputableInPolyTime` machines via
 `FiniteStackTM2.compComputableInPolyTime`:
-1. `prepCountsTM2`: computes `x`, `P = q.eval x.length` witness markers (via
-   `hornerPolyCarryFinStackTM2`), and `B = c₁ + d * (encodeNat x.length).length` width bits.
+1. `prepCountsTM2`: computes `x`, `P = q.eval x.length` witness markers, and
+   `B = c₁ + d * (encodeNat x.length).length` width bits by composing
+   `FiniteStackTM2.tm2Reencode`/`mapListComputableInPolyTime`, `hornerPolyCarryFinStackTM2`,
+   and `prepFromTriTM2`.
 2. `emitTableauTM2`: runs the exact 5-phase template loop matching `TableauSpec.tableauCNF`.
 3. `encodeTokensFinStackTM2`: encodes `List CNFToken` into binary `List Bool`.
 -/
@@ -48,29 +50,6 @@ lemma poly_eval_le_coeffSum (p : Polynomial ℕ) (n : ℕ) :
   exact Nat.mul_le_mul_left _ <|
     (Nat.pow_le_pow_left (Nat.le_succ n) e).trans (Nat.pow_le_pow_right (Nat.succ_pos n) hed)
 
-lemma encodeNat_len_le (n : ℕ) : (encodeNat n).length ≤ n := by
-  have hpos : ∀ p : PosNum, (encodePosNum p).length ≤ (p : ℕ) := by
-    intro p; induction p with
-    | one => simp [encodePosNum]
-    | bit0 m ih =>
-        have hm : 1 ≤ (m : ℕ) := Nat.succ_le_of_lt (PosNum.cast_pos m)
-        simp only [encodePosNum, List.length_cons, PosNum.cast_bit0]; omega
-    | bit1 m ih =>
-        simp only [encodePosNum, List.length_cons, PosNum.cast_bit1]; omega
-  change (encodeNum (n : Num)).length ≤ n
-  cases h : (n : Num) with
-  | zero => simp [encodeNum]
-  | pos p =>
-      have hn : n = (p : ℕ) := by
-        have := congrArg (fun m : Num => (m : ℕ)) h
-        simpa using this
-      rw [hn]; exact hpos p
-
-lemma nat_lt_two_pow (n : ℕ) : n < 2 ^ n := by
-  induction n with
-  | zero => decide
-  | succ n ih => rw [Nat.pow_succ]; omega
-
 /-! ### Stage 1: Preparing `x`, `P = q.eval x.length`, and `B = c₁ + d * bitLen x.length` -/
 
 /-- Token alphabet emitted by Stage 1 and consumed by Stage 2. -/
@@ -94,80 +73,6 @@ def prepEncode (q : Polynomial ℕ) (c₁ d : ℕ) (x : List Bool) : List PrepTo
   x.map .xBit ++
     List.replicate (q.eval x.length) .pMark ++
     List.replicate (c₁ + d * (encodeNat x.length).length) .bZero
-
-/-! #### `injLeftFinStackTM2 : x ↦ pairBoolEncoding.encode (x, [])` -/
-
-private inductive InjLLbl : Type | toTmp | toOut | halt deriving DecidableEq
-private instance : Fintype InjLLbl := Fintype.ofList [.toTmp, .toOut, .halt] (by intro l; cases l <;> simp)
-
-private inductive InjLStk : Type | inp | tmp | out deriving DecidableEq
-private instance : Fintype InjLStk := Fintype.ofList [.inp, .tmp, .out] (by intro k; cases k <;> simp)
-
-private abbrev injLΓ : InjLStk → Type
-  | .inp => Bool
-  | .tmp => Bool ⊕ Bool
-  | .out => Bool ⊕ Bool
-
-private def injLProg : InjLLbl → Turing.TM2.Stmt injLΓ InjLLbl (Option (Bool ⊕ Bool))
-  | .toTmp => revTransferStmt .inp .tmp Sum.inl (.inl false) id (fun _ o => o) .toTmp .toOut
-  | .toOut => revTransferStmt .tmp .out id (.inl false) id (fun _ o => o) .toOut .halt
-  | .halt => .halt
-
-private abbrev injLFinTM2 : FinTM2 where
-  K := InjLStk
-  k₀ := .inp
-  k₁ := .out
-  Γ := injLΓ
-  Λ := InjLLbl
-  main := .toTmp
-  σ := Option (Bool ⊕ Bool)
-  initialState := none
-  m := injLProg
-
-private noncomputable def injLeftTM2 :
-    TM2ComputableInPolyTime (id : List Bool → List Bool) pairBoolEncoding.encode (fun x => (x, [])) where
-  tm := injLFinTM2
-  inputAlphabet := Equiv.refl Bool
-  outputAlphabet := Equiv.refl (Bool ⊕ Bool)
-  time := Polynomial.C 2 * Polynomial.X + Polynomial.C 3
-  outputsFun := fun x => by
-    let c₀ := initList injLFinTM2 (x.map (Equiv.refl Bool).invFun)
-    have h0 : c₀.stk .inp = x := by simp [c₀, initList, Turing.initList]
-    have ht : c₀.stk .tmp = [] := by simp [c₀, initList, Turing.initList]
-    have ho : c₀.stk .out = [] := by simp [c₀, initList, Turing.initList]
-    have h1 := revTransfer_evals injLProg .inp .tmp (by intro h; cases h)
-      Sum.inl (.inl false) id (fun _ o => o) (fun _ _ => rfl) (fun _ _ _ => rfl) (fun _ => rfl)
-      .toTmp .toOut rfl x none c₀.stk rfl h0
-    rw [ht, List.append_nil] at h1
-    let S1 := Function.update (Function.update c₀.stk .inp []) .tmp (x.map Sum.inl).reverse
-    have h2 := revTransfer_evals injLProg .tmp .out (by intro h; cases h)
-      id (.inl false) id (fun _ o => o) (fun _ _ => rfl) (fun _ _ _ => rfl) (fun _ => rfl)
-      .toOut .halt rfl (x.map Sum.inl).reverse none S1 rfl (by simp [S1])
-    rw [List.length_reverse, List.length_map, List.map_id, List.reverse_reverse,
-      show S1 .out = [] by simp [S1, ho], List.append_nil] at h2
-    have h3 : (flip bind (Turing.TM2.step injLProg))^[1]
-        (some ⟨some .halt, none,
-          Function.update (Function.update S1 .tmp []) .out (x.map Sum.inl)⟩) =
-        some ⟨none, none,
-          Function.update (Function.update S1 .tmp []) .out (x.map Sum.inl)⟩ := by
-      change (Turing.TM2.step injLProg ⟨some .halt, none, _⟩) = some _
-      simp [Turing.TM2.step, Turing.TM2.stepAux, injLProg]
-    have hrun := iterate_step_trans _ (iterate_step_trans _ h1 h2) h3
-    refine ⟨⟨(x.length + 1) + (x.length + 1) + 1, ?_⟩, ?_⟩
-    · simp only [FinTM2.step, Option.map_some, Equiv.invFun_as_coe, Equiv.refl_symm,
-        Equiv.coe_refl, List.map_id, id_eq]
-      have hc₀ : initList injLFinTM2 x = ⟨some .toTmp, none, c₀.stk⟩ := by
-        dsimp only [c₀]
-        simp only [Equiv.invFun_as_coe, Equiv.refl_symm, Equiv.coe_refl, List.map_id]
-        rfl
-      rw [hc₀]
-      exact hrun.trans (by
-        congr 2; funext k; cases k <;>
-          simp [S1, Function.update, pairBoolEncoding, encodingProd,
-            encodingList, c₀, initList, Turing.initList])
-    · simp only [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X,
-        id_eq]
-      omega
 
 /-! #### `prepFromTriTM2 : encodeTri x [] (replicate P false) ↦ prepEncode q c₁ d x` -/
 
@@ -307,7 +212,7 @@ private lemma prep_read_evals (c₁ d Lmax : ℕ) :
   | nil =>
       intro xr pr cnt v S htri hb hu hpt hmax hxp hI hX hP hL hLT hO
       have hlen_le : (encodeNat cnt).length ≤ Lmax :=
-        (encodeNat_len_le cnt).trans (by simp at hmax; omega)
+        (encodeNat_length_le cnt).trans (by simp at hmax; omega)
       let v1 : PrepState := { v with tri := none }
       have h0 : Turing.TM2.step (prepProg c₁ d) ⟨some .read, v, S⟩ = some ⟨some .emitLen, v1, S⟩ := by
         change some (Turing.TM2.stepAux (prepProg c₁ d .read) v S) = _
@@ -372,7 +277,7 @@ private lemma prep_read_evals (c₁ d Lmax : ℕ) :
             (by simp [S2]) (by simp [S2, S1, hLT]) (by simp [S2, S1, hO])
             with ⟨nr, hnr, hr⟩
           have hlen_c : (encodeNat cnt).length ≤ Lmax :=
-            (encodeNat_len_le cnt).trans (by simp at hmax; omega)
+            (encodeNat_length_le cnt).trans (by simp at hmax; omega)
           have h0' : (flip bind (Turing.TM2.step (prepProg c₁ d)))^[1] (some ⟨some .read, v, S⟩) =
               some ⟨some .incLen, v1, S1⟩ := h0
           have hrun := iterate_step_trans _ h0' (iterate_step_trans _ hi hr)
@@ -460,7 +365,9 @@ private noncomputable def prepFromTriTM2 (c₁ d : ℕ) :
 private noncomputable def prepCountsTM2 (q : Polynomial ℕ) (c₁ d : ℕ) :
     TM2ComputableInPolyTime (id : List Bool → List Bool) (prepEncode q c₁ d) id :=
   let h1 : TM2ComputableInPolyTime (id : List Bool → List Bool) pairBoolEncoding.encode
-      (fun x => (x, [])) := injLeftTM2
+      (fun x => (x, [])) :=
+    tm2Reencode (mapListComputableInPolyTime (Sum.inl : Bool → Bool ⊕ Bool)) id
+      (fun _ => rfl) (fun x => by simp [pairBoolEncoding, encodingProd, encodingList])
   let h2 : TM2ComputableInPolyTime pairBoolEncoding.encode
       (id : List TriBool → List TriBool)
       (fun p => encodeTri p.1 p.2 (List.replicate (q.eval p.1.length) false)) :=
@@ -515,12 +422,12 @@ private def compileProgTmpl (pt : ProgTmpl) : List TmplStep :=
 private def runTmplSpec (B : ℕ) (tBits t1Bits jBits j1Bits : List Bool) :
     List TmplStep → List CNFToken
   | [] => []
-  | .pushBit b :: rest => (if b then .bit1 else .bit0) :: runTmplSpec B tBits t1Bits jBits j1Bits rest
+  | .pushBit b :: rest => bitTok b :: runTmplSpec B tBits t1Bits jBits j1Bits rest
   | .emitTime s :: rest =>
-      (selTimeBits B tBits t1Bits s).map (fun b => if b then .bit1 else .bit0) ++
+      (selTimeBits B tBits t1Bits s).map bitTok ++
         runTmplSpec B tBits t1Bits jBits j1Bits rest
   | .emitPos s :: rest =>
-      (selPosBits B jBits j1Bits s).map (fun b => if b then .bit1 else .bit0) ++
+      (selPosBits B jBits j1Bits s).map bitTok ++
         runTmplSpec B tBits t1Bits jBits j1Bits rest
   | .finishLit p :: rest =>
       .bit1 :: (if p then .litPos else .litNeg) :: runTmplSpec B tBits t1Bits jBits j1Bits rest
@@ -537,7 +444,7 @@ private lemma runTmplSpec_append (B : ℕ) (tBits t1Bits jBits j1Bits : List Boo
 
 private lemma runTmplSpec_pushBits (B : ℕ) (tBits t1Bits jBits j1Bits bs : List Bool) :
     runTmplSpec B tBits t1Bits jBits j1Bits (bs.map .pushBit) =
-      bs.map (fun b => if b then .bit1 else .bit0) := by
+      bs.map bitTok := by
   induction bs with
   | nil => rfl
   | cons b rest ih => simp [runTmplSpec, ih]
@@ -705,8 +612,6 @@ private def emitRetLbl : EmitRet → EmitLbl
   | .afterStkS => .p4JMove1
   | .afterStkL => .p4JClrJ
 
-private def bitTokC (b : Bool) : CNFToken := if b then .bit1 else .bit0
-
 private noncomputable def loadTmplStmt (spec : TableauSpec) : List TmplId → Turing.TM2.Stmt emitΓ EmitLbl EmitState
   | [] => .goto fun _ => .tmplLoop
   | tid :: rest =>
@@ -780,13 +685,13 @@ private noncomputable def emitProg (spec : TableauSpec) :
               (.load (fun v => { v with b := none }) (.goto fun _ => .dupZBO1b))))
           (.load (fun v => { v with b := none }) (.goto fun _ => .tmplLoop)))
   | .dupZBO1b => dupRevTransferStmt .zB .tmp .outRev id false (fun _ => .bit0) .bit0 (fun v => v.b) (fun v o => { v with b := o }) .dupZBO1b .dupZB0b
-  | .dupTa => dupRevTransferStmt .t .tmp .outRev id false bitTokC .bit0 (fun v => v.b) (fun v o => { v with b := o }) .dupTa .dupTb
+  | .dupTa => dupRevTransferStmt .t .tmp .outRev id false bitTok .bit0 (fun v => v.b) (fun v o => { v with b := o }) .dupTa .dupTb
   | .dupTb => revTransferStmt .tmp .t id false (fun v => v.b) (fun v o => { v with b := o }) .dupTb .tmplLoop
-  | .dupT1a => dupRevTransferStmt .t1 .tmp .outRev id false bitTokC .bit0 (fun v => v.b) (fun v o => { v with b := o }) .dupT1a .dupT1b
+  | .dupT1a => dupRevTransferStmt .t1 .tmp .outRev id false bitTok .bit0 (fun v => v.b) (fun v o => { v with b := o }) .dupT1a .dupT1b
   | .dupT1b => revTransferStmt .tmp .t1 id false (fun v => v.b) (fun v o => { v with b := o }) .dupT1b .tmplLoop
-  | .dupJa => dupRevTransferStmt .j .tmp .outRev id false bitTokC .bit0 (fun v => v.b) (fun v o => { v with b := o }) .dupJa .dupJb
+  | .dupJa => dupRevTransferStmt .j .tmp .outRev id false bitTok .bit0 (fun v => v.b) (fun v o => { v with b := o }) .dupJa .dupJb
   | .dupJb => revTransferStmt .tmp .j id false (fun v => v.b) (fun v o => { v with b := o }) .dupJb .tmplLoop
-  | .dupJ1a => dupRevTransferStmt .j1 .tmp .outRev id false bitTokC .bit0 (fun v => v.b) (fun v o => { v with b := o }) .dupJ1a .dupJ1b
+  | .dupJ1a => dupRevTransferStmt .j1 .tmp .outRev id false bitTok .bit0 (fun v => v.b) (fun v o => { v with b := o }) .dupJ1a .dupJ1b
   | .dupJ1b => revTransferStmt .tmp .j1 id false (fun v => v.b) (fun v o => { v with b := o }) .dupJ1b .tmplLoop
   -- Phase 1: copy zB -> j, then initX, initP, initT
   | .p1CopyZBJ1 => revTransferStmt .zB .tmp id false (fun v => v.b) (fun v o => { v with b := o }) .p1CopyZBJ1 .p1CopyZBJ2
@@ -918,7 +823,7 @@ private lemma emit_dupZB0_evals (spec : TableauSpec) (B : ℕ) (v : EmitState)
     (flip bind (Turing.TM2.step (emitProg spec)))^[2 * B + 2] (some ⟨some .dupZB0a, v, S⟩) =
       some ⟨some .tmplLoop, v,
         Function.update S .outRev
-          (((List.replicate B false).map bitTokC).reverse ++ S .outRev)⟩ := by
+          (((List.replicate B false).map bitTok).reverse ++ S .outRev)⟩ := by
   have h1 := dupRevTransfer_evals (emitProg spec) .zB .tmp .outRev
     (by intro h; cases h) (by intro h; cases h) (by intro h; cases h)
     id false (fun _ => .bit0) .bit0 (fun u => u.b) (fun u o => { u with b := o })
@@ -935,7 +840,7 @@ private lemma emit_dupZB0_evals (spec : TableauSpec) (B : ℕ) (v : EmitState)
   rw [List.length_reverse, List.length_replicate, List.map_id, List.reverse_reverse] at h2
   have hrun := iterate_step_trans _ h1 h2
   rw [show (B + 1) + (B + 1) = 2 * B + 2 by omega] at hrun
-  rw [hrun]; congr 2; funext k; cases k <;> simp [S1, Function.update, hZB, hT, bitTokC]
+  rw [hrun]; congr 2; funext k; cases k <;> simp [S1, Function.update, hZB, hT, bitTok]
 
 private lemma emit_dupZB1_evals (spec : TableauSpec) (B : ℕ) (v : EmitState)
     (S : ∀ k, List (emitΓ k)) (hb : v.b = none)
@@ -943,7 +848,7 @@ private lemma emit_dupZB1_evals (spec : TableauSpec) (B : ℕ) (v : EmitState)
     (flip bind (Turing.TM2.step (emitProg spec)))^[2 * B + 2] (some ⟨some .dupZB1a, v, S⟩) =
       some ⟨some .tmplLoop, v,
         Function.update S .outRev
-          (((List.replicate B true).map bitTokC).reverse ++ S .outRev)⟩ := by
+          (((List.replicate B true).map bitTok).reverse ++ S .outRev)⟩ := by
   have h1 := dupRevTransfer_evals (emitProg spec) .zB .tmp .outRev
     (by intro h; cases h) (by intro h; cases h) (by intro h; cases h)
     id false (fun _ => .bit1) .bit0 (fun u => u.b) (fun u o => { u with b := o })
@@ -960,7 +865,7 @@ private lemma emit_dupZB1_evals (spec : TableauSpec) (B : ℕ) (v : EmitState)
   rw [List.length_reverse, List.length_replicate, List.map_id, List.reverse_reverse] at h2
   have hrun := iterate_step_trans _ h1 h2
   rw [show (B + 1) + (B + 1) = 2 * B + 2 by omega] at hrun
-  rw [hrun]; congr 2; funext k; cases k <;> simp [S1, Function.update, hZB, hT, bitTokC]
+  rw [hrun]; congr 2; funext k; cases k <;> simp [S1, Function.update, hZB, hT, bitTok]
 
 private lemma emit_dupZBO1_evals (spec : TableauSpec) (B : ℕ) (hB : 1 ≤ B) (v : EmitState)
     (S : ∀ k, List (emitΓ k)) (hb : v.b = none)
@@ -968,7 +873,7 @@ private lemma emit_dupZBO1_evals (spec : TableauSpec) (B : ℕ) (hB : 1 ≤ B) (
     (flip bind (Turing.TM2.step (emitProg spec)))^[2 * B + 2] (some ⟨some .dupZBO1a, v, S⟩) =
       some ⟨some .tmplLoop, v,
         Function.update S .outRev
-          (((natToBitsLSB B 1).map bitTokC).reverse ++ S .outRev)⟩ := by
+          (((natToBitsLSB B 1).map bitTok).reverse ++ S .outRev)⟩ := by
   have hrep : List.replicate B false = false :: List.replicate (B - 1) false := by
     cases B with
     | zero => omega
@@ -1006,22 +911,22 @@ private lemma emit_dupZBO1_evals (spec : TableauSpec) (B : ℕ) (hB : 1 ≤ B) (
   have hrun := iterate_step_trans _ (emit_step1 h0) (iterate_step_trans _ h1 h2)
   rw [show 1 + ((B - 1 + 1) + (B + 1)) = 2 * B + 2 by omega] at hrun
   rw [hrun, natToBitsLSB_one hB]; congr 2
-  funext k; cases k <;> simp [S2, S1, Function.update, hZB, hT, bitTokC, List.append_assoc]
+  funext k; cases k <;> simp [S2, S1, Function.update, hZB, hT, bitTok, List.append_assoc]
 
 private lemma emit_dupBool_evals (spec : TableauSpec) (src : EmitStk) (la lb : EmitLbl)
     (hs_t : src ≠ .tmp) (hs_o : src ≠ .outRev)
     (e : emitΓ src ≃ Bool) (xs : List Bool) (v : EmitState) (S : ∀ k, List (emitΓ k))
     (hb : v.b = none) (hS : S src = xs.map e.symm) (hT : S .tmp = [])
     (hma : emitProg spec la = dupRevTransferStmt src .tmp .outRev e false
-      (fun x => bitTokC (e x)) .bit0
+      (fun x => bitTok (e x)) .bit0
       (fun u => u.b.map e.symm) (fun u o => { u with b := o.map e }) la lb)
     (hmb : emitProg spec lb = revTransferStmt .tmp src e.symm (e.symm false)
       (fun u => u.b.map e.symm) (fun u o => { u with b := o.map e }) lb .tmplLoop) :
     (flip bind (Turing.TM2.step (emitProg spec)))^[2 * xs.length + 2] (some ⟨some la, v, S⟩) =
       some ⟨some .tmplLoop, v,
-        Function.update S .outRev ((xs.map bitTokC).reverse ++ S .outRev)⟩ := by
+        Function.update S .outRev ((xs.map bitTok).reverse ++ S .outRev)⟩ := by
   have h1 := dupRevTransfer_evals (emitProg spec) src .tmp .outRev hs_t hs_o (by intro h; cases h)
-    e false (fun x => bitTokC (e x)) .bit0
+    e false (fun x => bitTok (e x)) .bit0
     (fun u => u.b.map e.symm) (fun u o => { u with b := o.map e })
     (fun u o => by simp [Option.map_map, Function.comp_def])
     (fun u o₁ o₂ => by simp)
@@ -1029,11 +934,11 @@ private lemma emit_dupBool_evals (spec : TableauSpec) (src : EmitStk) (la lb : E
     la lb hma (xs.map e.symm) v S (by simp [hb]) hS
   rw [List.length_map, hT, List.append_nil, List.map_map, List.map_map] at h1
   have hm1 : List.map (⇑e ∘ ⇑e.symm) xs = xs := by simp [Function.comp_def]
-  have hm2 : List.map ((fun x => bitTokC (e x)) ∘ ⇑e.symm) xs = xs.map bitTokC := by
+  have hm2 : List.map ((fun x => bitTok (e x)) ∘ ⇑e.symm) xs = xs.map bitTok := by
     simp [Function.comp_def]
   rw [hm1, hm2] at h1
   let S1 := Function.update (Function.update (Function.update S src []) .tmp xs.reverse)
-    .outRev ((xs.map bitTokC).reverse ++ S .outRev)
+    .outRev ((xs.map bitTok).reverse ++ S .outRev)
   have h2 := revTransfer_evals (emitProg spec) .tmp src hs_t.symm
     e.symm (e.symm false)
     (fun u => u.b.map e.symm) (fun u o => { u with b := o.map e })
@@ -1258,11 +1163,11 @@ private lemma emit_tmplLoop_evals (spec : TableauSpec) (B : ℕ) (hB : 1 ≤ B)
           · exact hstep_push [.bit0] (by
               change some (Turing.TM2.stepAux (emitProg spec .tmplLoop) v S) = _
               simp [emitProg, Turing.TM2.stepAux, hTmpl, hveq, S1, Function.update_comm])
-              (by simp [runTmplSpec])
+              (by simp [runTmplSpec, bitTok])
           · exact hstep_push [.bit1] (by
               change some (Turing.TM2.stepAux (emitProg spec .tmplLoop) v S) = _
               simp [emitProg, Turing.TM2.stepAux, hTmpl, hveq, S1, Function.update_comm])
-              (by simp [runTmplSpec])
+              (by simp [runTmplSpec, bitTok])
       | finishLit p =>
           cases p
           · exact hstep_push [.bit1, .litNeg] (by
@@ -1280,56 +1185,56 @@ private lemma emit_tmplLoop_evals (spec : TableauSpec) (B : ℕ) (hB : 1 ≤ B)
             (by simp [runTmplSpec])
       | emitTime sel =>
           cases sel
-          · exact hstep_sub .dupZB0a ((List.replicate B false).map bitTokC) (2 * B + 2) le_rfl
+          · exact hstep_sub .dupZB0a ((List.replicate B false).map bitTok) (2 * B + 2) le_rfl
               (by change some (Turing.TM2.stepAux (emitProg spec .tmplLoop) v S) = _
                   simp [emitProg, Turing.TM2.stepAux, hTmpl, hveq, S1])
               (emit_dupZB0_evals spec B v S1 hb (by simp [S1, hZB]) (by simp [S1, hT]))
-              (by simp [runTmplSpec, selTimeBits, bitTokC])
-          · exact hstep_sub .dupZB1a ((List.replicate B true).map bitTokC) (2 * B + 2) le_rfl
+              (by simp [runTmplSpec, selTimeBits, bitTok])
+          · exact hstep_sub .dupZB1a ((List.replicate B true).map bitTok) (2 * B + 2) le_rfl
               (by change some (Turing.TM2.stepAux (emitProg spec .tmplLoop) v S) = _
                   simp [emitProg, Turing.TM2.stepAux, hTmpl, hveq, S1])
               (emit_dupZB1_evals spec B v S1 hb (by simp [S1, hZB]) (by simp [S1, hT]))
-              (by simp [runTmplSpec, selTimeBits, bitTokC])
-          · exact hstep_sub .dupTa (t.map bitTokC) (2 * t.length + 2) (by omega)
+              (by simp [runTmplSpec, selTimeBits, bitTok])
+          · exact hstep_sub .dupTa (t.map bitTok) (2 * t.length + 2) (by omega)
               (by change some (Turing.TM2.stepAux (emitProg spec .tmplLoop) v S) = _
                   simp [emitProg, Turing.TM2.stepAux, hTmpl, hveq, S1])
               (emit_dupBool_evals spec .t .dupTa .dupTb (by intro h; cases h) (by intro h; cases h)
                 (Equiv.refl Bool) t v S1 hb (by simp [S1, hSt]) (by simp [S1, hT]) (by simp [emitProg]) (by simp [emitProg]))
-              (by simp [runTmplSpec, selTimeBits, bitTokC])
-          · exact hstep_sub .dupT1a (t1.map bitTokC) (2 * t1.length + 2) (by omega)
+              (by simp [runTmplSpec, selTimeBits])
+          · exact hstep_sub .dupT1a (t1.map bitTok) (2 * t1.length + 2) (by omega)
               (by change some (Turing.TM2.stepAux (emitProg spec .tmplLoop) v S) = _
                   simp [emitProg, Turing.TM2.stepAux, hTmpl, hveq, S1])
               (emit_dupBool_evals spec .t1 .dupT1a .dupT1b (by intro h; cases h) (by intro h; cases h)
                 (Equiv.refl Bool) t1 v S1 hb (by simp [S1, hSt1]) (by simp [S1, hT]) (by simp [emitProg]) (by simp [emitProg]))
-              (by simp [runTmplSpec, selTimeBits, bitTokC])
+              (by simp [runTmplSpec, selTimeBits])
       | emitPos sel =>
           cases sel
           · exact hstep_push [] (by
               change some (Turing.TM2.stepAux (emitProg spec .tmplLoop) v S) = _
               simp [emitProg, Turing.TM2.stepAux, hTmpl, hveq, S1, Function.update_comm])
               (by simp [runTmplSpec, selPosBits])
-          · exact hstep_sub .dupZB0a ((List.replicate B false).map bitTokC) (2 * B + 2) le_rfl
+          · exact hstep_sub .dupZB0a ((List.replicate B false).map bitTok) (2 * B + 2) le_rfl
               (by change some (Turing.TM2.stepAux (emitProg spec .tmplLoop) v S) = _
                   simp [emitProg, Turing.TM2.stepAux, hTmpl, hveq, S1])
               (emit_dupZB0_evals spec B v S1 hb (by simp [S1, hZB]) (by simp [S1, hT]))
-              (by simp [runTmplSpec, selPosBits, bitTokC])
-          · exact hstep_sub .dupZBO1a ((natToBitsLSB B 1).map bitTokC) (2 * B + 2) le_rfl
+              (by simp [runTmplSpec, selPosBits, bitTok])
+          · exact hstep_sub .dupZBO1a ((natToBitsLSB B 1).map bitTok) (2 * B + 2) le_rfl
               (by change some (Turing.TM2.stepAux (emitProg spec .tmplLoop) v S) = _
                   simp [emitProg, Turing.TM2.stepAux, hTmpl, hveq, S1])
               (emit_dupZBO1_evals spec B hB v S1 hb (by simp [S1, hZB]) (by simp [S1, hT]))
-              (by simp [runTmplSpec, selPosBits, bitTokC, natToBitsLSB_one hB])
-          · exact hstep_sub .dupJa (j.map bitTokC) (2 * j.length + 2) (by omega)
+              (by simp [runTmplSpec, selPosBits, bitTok, natToBitsLSB_one hB])
+          · exact hstep_sub .dupJa (j.map bitTok) (2 * j.length + 2) (by omega)
               (by change some (Turing.TM2.stepAux (emitProg spec .tmplLoop) v S) = _
                   simp [emitProg, Turing.TM2.stepAux, hTmpl, hveq, S1])
               (emit_dupBool_evals spec .j .dupJa .dupJb (by intro h; cases h) (by intro h; cases h)
                 (Equiv.refl Bool) j v S1 hb (by simp [S1, hSj]) (by simp [S1, hT]) (by simp [emitProg]) (by simp [emitProg]))
-              (by simp [runTmplSpec, selPosBits, bitTokC])
-          · exact hstep_sub .dupJ1a (j1.map bitTokC) (2 * j1.length + 2) (by omega)
+              (by simp [runTmplSpec, selPosBits])
+          · exact hstep_sub .dupJ1a (j1.map bitTok) (2 * j1.length + 2) (by omega)
               (by change some (Turing.TM2.stepAux (emitProg spec .tmplLoop) v S) = _
                   simp [emitProg, Turing.TM2.stepAux, hTmpl, hveq, S1])
               (emit_dupBool_evals spec .j1 .dupJ1a .dupJ1b (by intro h; cases h) (by intro h; cases h)
                 (Equiv.refl Bool) j1 v S1 hb (by simp [S1, hSj1]) (by simp [S1, hT]) (by simp [emitProg]) (by simp [emitProg]))
-              (by simp [runTmplSpec, selPosBits, bitTokC])
+              (by simp [runTmplSpec, selPosBits])
 
 private lemma emit_runTmpl_evals (spec : TableauSpec) (B : ℕ) (hB : 1 ≤ B)
     (tid : TmplId) (ret : EmitRet) (t t1 j j1 : List Bool)
@@ -2384,27 +2289,6 @@ private lemma two_pow_encodeNat_le (n : ℕ) : 2 ^ (encodeNat n).length ≤ 2 * 
         simpa using this
       rw [hn]; exact (hpos p).trans (Nat.le_succ _)
 
-private lemma succ_le_two_pow_encodeNat (n : ℕ) : n + 1 ≤ 2 ^ (encodeNat n).length := by
-  have hpos : ∀ p : PosNum, (p : ℕ) < 2 ^ (encodePosNum p).length := by
-    intro p; induction p with
-    | one => simp [encodePosNum]
-    | bit0 m ih =>
-        simp only [encodePosNum, List.length_cons, Nat.pow_succ, PosNum.cast_bit0]; omega
-    | bit1 m ih =>
-        simp only [encodePosNum, List.length_cons, Nat.pow_succ, PosNum.cast_bit1]; omega
-  change n + 1 ≤ 2 ^ (encodeNum (n : Num)).length
-  cases h : (n : Num) with
-  | zero =>
-      have hn : n = 0 := by
-        have := congrArg (fun m : Num => (m : ℕ)) h
-        simpa using this
-      rw [hn]; simp [encodeNum]
-  | pos p =>
-      have hn : n = (p : ℕ) := by
-        have := congrArg (fun m : Num => (m : ℕ)) h
-        simpa using this
-      rw [hn]; exact Nat.succ_le_of_lt (hpos p)
-
 private lemma tableauCNF_encode_len_le (spec : TableauSpec) (B P : ℕ) (x : List Bool)
     (_hB : 1 ≤ B) (hXP : x.length + P < 2 ^ B) :
     (encodeCNF (spec.tableauCNF B P x)).length ≤
@@ -2545,7 +2429,7 @@ private lemma emit_total_bound (B P xl T n0 n1a n1b n1c n2 n3 n4 outLen inpLen :
       100 * (T + 4) * (2 ^ B) ^ 3 := by
   set M := 2 ^ B
   have hM1 : 1 ≤ M := Nat.one_le_two_pow
-  have hBM : B ≤ M := (nat_lt_two_pow B).le
+  have hBM : B ≤ M := (Nat.lt_two_pow_self (n := B)).le
   have hB2M : B + 2 ≤ 2 * M := by
     have : ∀ k, 1 ≤ k → k + 2 ≤ 2 * 2 ^ k := by
       intro k hk; induction k with
@@ -3072,10 +2956,10 @@ theorem sat_npHard : NPHard SAT := by
       dsimp only [Ctot]; nlinarith
     have hpow_n : (n + 1) ^ d ≤ 2 ^ (d * (encodeNat n).length) := by
       calc (n + 1) ^ d ≤ (2 ^ (encodeNat n).length) ^ d :=
-            Nat.pow_le_pow_left (succ_le_two_pow_encodeNat n) d
+            Nat.pow_le_pow_left (Nat.succ_le_of_lt (lt_two_pow_encodeNat_length n)) d
         _ = 2 ^ (d * (encodeNat n).length) := by rw [← Nat.pow_mul, Nat.mul_comm]
     have hc1_lt : Ctot < 2 ^ c₁ := by
-      have := nat_lt_two_pow c₁; omega
+      have := Nat.lt_two_pow_self (n := c₁); omega
     calc n + P + p.eval (pairBoolEncoding.encode (x, w)).length * tmMaxMicro spec.tm + 1
         ≤ Ctot * (n + 1) ^ d := hlhs
       _ ≤ Ctot * 2 ^ (d * (encodeNat n).length) := Nat.mul_le_mul_left _ hpow_n

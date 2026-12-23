@@ -27,32 +27,11 @@ open TruthMines.Core.Complexity.FiniteStackTM2
 
 /-! ### Token helpers and length bounds -/
 
-/-- Convert a Boolean digit to its CNF token. -/
-def bitTok (b : Bool) : CNFToken := if b then .bit1 else .bit0
-
 /-- Convert a literal polarity to its CNF token. -/
 def polTok (p : Bool) : CNFToken := if p then .litPos else .litNeg
 
 lemma encodeLit_eq_tokens (l : Lit) :
     encodeLit l = (encodeNat l.var).map bitTok ++ [polTok l.pos] := rfl
-
-lemma encodeNat_length_le (n : ℕ) : (encodeNat n).length ≤ n := by
-  have hpos : ∀ p : PosNum, (encodePosNum p).length ≤ (p : ℕ) := by
-    intro p; induction p with
-    | one => simp [encodePosNum]
-    | bit0 m ih =>
-        have hm : 1 ≤ (m : ℕ) := Nat.succ_le_of_lt (PosNum.cast_pos m)
-        simp only [encodePosNum, List.length_cons, PosNum.cast_bit0]; omega
-    | bit1 m ih =>
-        simp only [encodePosNum, List.length_cons, PosNum.cast_bit1]; omega
-  change (encodeNum (n : Num)).length ≤ n
-  cases h : (n : Num) with
-  | zero => simp [encodeNum]
-  | pos p =>
-      have hn : n = (p : ℕ) := by
-        have := congrArg (fun m : Num => (m : ℕ)) h
-        simpa using this
-      rw [hn]; exact hpos p
 
 lemma encodeLit_aux_length_le (z : ℕ) (p : Bool) : (encodeLit (auxLit z p)).length ≤ z + 2 := by
   have := encodeNat_length_le z

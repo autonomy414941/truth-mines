@@ -57,12 +57,12 @@ def tokLits (ts : List CNFToken) : List (List Bool × Bool) :=
   tokLitsGo [] ts
 
 lemma tokLitsGo_bits (bs revBits : List Bool) (rest : List CNFToken) :
-    tokLitsGo revBits (bs.map (fun b => if b then .bit1 else .bit0) ++ rest) =
+    tokLitsGo revBits (bs.map bitTok ++ rest) =
       tokLitsGo (bs.reverse ++ revBits) rest := by
   induction bs generalizing revBits with
   | nil => simp
   | cons b tl ih =>
-      cases b <;> simp [tokLitsGo, ih, List.reverse_cons, List.append_assoc]
+      cases b <;> simp [bitTok, tokLitsGo, ih, List.reverse_cons, List.append_assoc]
 
 lemma tokLitsGo_encodeLit (l : Lit) (rest : List CNFToken) :
     tokLitsGo [] (encodeLit l ++ rest) = (encodeNat l.var, l.pos) :: tokLitsGo [] rest := by
@@ -187,7 +187,7 @@ private lemma pass1Go_bits (exact3 : Bool) (bs : List Bool)
     (inVar lastBit clauseSat : Bool) (clLen : Option (Fin 4))
     (rest : List CNFToken) (w : List Bool) :
     pass1Go exact3 inVar lastBit clauseSat clLen
-        (bs.map (fun b => if b then .bit1 else .bit0) ++ rest) w =
+        (bs.map bitTok ++ rest) w =
       match bs.getLast? with
       | none => pass1Go exact3 inVar lastBit clauseSat clLen rest w
       | some b => pass1Go exact3 true b clauseSat clLen rest w := by
@@ -195,10 +195,10 @@ private lemma pass1Go_bits (exact3 : Bool) (bs : List Bool)
   | nil => simp
   | cons b tl ih =>
       cases tl with
-      | nil => cases b <;> simp [pass1Go]
+      | nil => cases b <;> simp [bitTok, pass1Go]
       | cons b' tl' =>
           cases b <;> (simp only [List.map_cons, List.cons_append, Bool.false_eq_true, ↓reduceIte,
-            pass1Go, List.getLast?_cons_cons]; exact ih _ _)
+            bitTok, pass1Go, List.getLast?_cons_cons]; exact ih _ _)
 
 private lemma pass1Go_encodeLit (exact3 clauseSat : Bool) (clLen : Option (Fin 4))
     (l : Lit) (rest : List CNFToken) (b : Bool) (w : List Bool) :

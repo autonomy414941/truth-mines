@@ -14,8 +14,7 @@ This module supplies the uniform polynomial-time closure theorems left open afte
   `(x, w) ↦ (f x, w)` using `FiniteStackTM2.Simulation.evalsTo_embedStmtR`.
 - `hornerPolyCarryFinStackTM2`: evaluate any polynomial `q : Polynomial ℕ` in unary via Horner's
   rule while carrying `(x, w)` untouched.
-- `hornerUnaryFinStackTM2`: compute `x ↦ x.map .inl ++ (List.replicate (q.eval x.length) false).map .inr`.
-- `checkWitLenTagFinStackTM2` and `guardFinStackTM2`: enforce exact witness length
+- `cmpLenTagFinStackTM2` and `guardOptFinStackTM2`: enforce witness length
   `w.length ≤ q.eval y.length` before running an arbitrary `FinStackTM2` verifier.
 - `InNP.of_reducible`: closure of `InNP` under `PolyTimeReducible`.
 -/

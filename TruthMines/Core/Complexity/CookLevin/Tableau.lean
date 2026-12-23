@@ -66,66 +66,6 @@ lemma encodeNat_decodeNat_append_true (bs : List Bool) :
     encodeNat (decodeNat (bs ++ [true])) = bs ++ [true] :=
   encodeNat_decodeNat_of_isCanon (isCanonBits_append_true bs)
 
-/-- Upper bound `2 ^ (encodeNat n).length ≤ 2 * (n + 1)`. -/
-lemma two_pow_encodeNat_length_le (n : ℕ) : 2 ^ (encodeNat n).length ≤ 2 * (n + 1) := by
-  induction n using Nat.strongRecOn with
-  | ind n ih =>
-      by_cases h0 : n = 0
-      · subst h0; simp [encodeNat, encodeNum]
-      · by_cases h1 : n = 1
-        · subst h1
-          have : encodeNat 1 = [true] := encodeNat_mul_two_add_one 0
-          simp [this]
-        · by_cases hb : n % 2 = 0
-          · have heq : n = 2 * (n / 2) := by omega
-            have hpos : n / 2 ≠ 0 := by omega
-            have hmul : encodeNat n = false :: encodeNat (n / 2) := by
-              conv_lhs => rw [heq]
-              rw [encodeNat_mul_two, ite_eq_right_iff.mpr (fun h => absurd h hpos)]
-            rw [hmul, List.length_cons, Nat.pow_succ]
-            have hih := ih (n / 2) (by omega)
-            have hpow := Nat.mul_le_mul_right 2 (show 2 ^ (encodeNat (n / 2)).length ≤ 2 * (n / 2) by
-              by_cases hn2 : n / 2 = 1
-              · rw [hn2]
-                have : encodeNat 1 = [true] := encodeNat_mul_two_add_one 0
-                simp [this]
-              · have := ih (n / 2) (by omega)
-                exact by
-                  clear this
-                  have hsub : ∀ m, m ≥ 1 → 2 ^ (encodeNat m).length ≤ 2 * m := by
-                    intro m
-                    induction m using Nat.strongRecOn with
-                    | ind m ihm =>
-                        intro hm
-                        by_cases hm1 : m = 1
-                        · subst hm1
-                          have : encodeNat 1 = [true] := encodeNat_mul_two_add_one 0
-                          simp [this]
-                        · by_cases hmb : m % 2 = 0
-                          · have hmeq : m = 2 * (m / 2) := by omega
-                            have hmm : encodeNat m = false :: encodeNat (m / 2) := by
-                              conv_lhs => rw [hmeq]
-                              rw [encodeNat_mul_two, ite_eq_right_iff.mpr (by omega)]
-                            rw [hmm, List.length_cons, Nat.pow_succ]
-                            have := ihm (m / 2) (by omega) (by omega)
-                            omega
-                          · have hmeq : m = 2 * (m / 2) + 1 := by omega
-                            have hmm : encodeNat m = true :: encodeNat (m / 2) := by
-                              conv_lhs => rw [hmeq]
-                              exact encodeNat_mul_two_add_one (m / 2)
-                            rw [hmm, List.length_cons, Nat.pow_succ]
-                            have := ihm (m / 2) (by omega) (by omega)
-                            omega
-                  exact hsub (n / 2) (by omega))
-            omega
-          · have heq : n = 2 * (n / 2) + 1 := by omega
-            have hmul : encodeNat n = true :: encodeNat (n / 2) := by
-              conv_lhs => rw [heq]
-              exact encodeNat_mul_two_add_one (n / 2)
-            rw [hmul, List.length_cons, Nat.pow_succ]
-            have hih := ih (n / 2) (by omega)
-            omega
-
 /-! ### Single-stack-operation micro-machine compiler for `Turing.FinTM2` -/
 
 /-- A single-step micro-instruction performing at most one stack operation. -/
@@ -266,9 +206,6 @@ lemma stmtDepth_le_tmMaxMicro (tm : Turing.FinTM2) (l : tm.Λ) :
   unfold tmMaxMicro
   have h := Finset.le_sup (f := fun l' : tm.Λ => stmtDepth (tm.m l')) (Finset.mem_univ l)
   exact Nat.le_trans h (Nat.le_add_left _ _)
-
-lemma tmMaxMicro_pos (tm : Turing.FinTM2) : 1 ≤ tmMaxMicro tm := by
-  unfold tmMaxMicro; exact Nat.le_add_right _ _
 
 /-- Micro-machine configuration. -/
 structure MicroCfg (tm : Turing.FinTM2) where
@@ -571,16 +508,6 @@ def selPosBits (B : ℕ) (jBits j1Bits : List Bool) : PosSel → List Bool
   | .j => jBits
   | .j1 => j1Bits
 
-lemma selTimeBits_length {B : ℕ} {tBits t1Bits : List Bool}
-    (ht : tBits.length = B) (ht1 : t1Bits.length = B) (s : TimeSel) :
-    (selTimeBits B tBits t1Bits s).length = B := by
-  cases s <;> simp [selTimeBits, ht, ht1]
-
-lemma selPosBits_length {B : ℕ} (hB : 1 ≤ B) {jBits j1Bits : List Bool}
-    (hj : jBits.length = B) (hj1 : j1Bits.length = B) (s : PosSel) :
-    (selPosBits B jBits j1Bits s).length = if s = .none then 0 else B := by
-  cases s <;> simp [selPosBits, hj, hj1]; omega
-
 /-- Variable ID bit list produced by a literal template (before trailing `true` sentinel). -/
 def litTmplRawBits (B : ℕ) (tBits t1Bits jBits j1Bits : List Bool) (lt : LitTmpl) : List Bool :=
   lt.tag ++ selTimeBits B tBits t1Bits lt.time ++ selPosBits B jBits j1Bits lt.pos
@@ -600,12 +527,12 @@ def evalProgTmpl (B : ℕ) (tBits t1Bits jBits j1Bits : List Bool) (pt : ProgTmp
 /-- Bit encoding of an instantiated literal matches its template bit sequence directly. -/
 lemma encodeLit_evalLitTmpl (B : ℕ) (tBits t1Bits jBits j1Bits : List Bool) (lt : LitTmpl) :
     encodeLit (evalLitTmpl B tBits t1Bits jBits j1Bits lt) =
-      (litTmplRawBits B tBits t1Bits jBits j1Bits lt).map (fun b => if b then .bit1 else .bit0) ++
+      (litTmplRawBits B tBits t1Bits jBits j1Bits lt).map bitTok ++
         [.bit1, if lt.pol then .litPos else .litNeg] := by
   simp only [encodeLit, evalLitTmpl, litTmplRawBits,
     encodeNat_decodeNat_append_true, List.map_append]
   cases lt with
-  | mk tag time pos pol => cases pol <;> simp [List.append_assoc]
+  | mk tag time pos pol => cases pol <;> simp [bitTok, List.append_assoc]
 
 /-! ### Tableau specification for a finite-stack verifier `FinTM2` -/
 
@@ -907,22 +834,9 @@ private lemma eval_ctrlLitT {B : ℕ} {α : ℕ → Bool} {tBits t1Bits jBits j1
     (evalLitTmpl B tBits t1Bits jBits j1Bits (spec.ctrlLitT c ts pol)).eval α =
       (α (spec.ctrlVar B c (match ts with
         | .zero => 0 | .last => 2 ^ B - 1 | .t => t | .t1 => t1)) == pol) := by
-  have hzero : List.replicate B false = natToBitsLSB B 0 := by
-    have : ∀ n, List.replicate n false = natToBitsLSB n 0 := fun n => by
-      induction n with
-      | zero => rfl
-      | succ n ih => simp [List.replicate_succ, natToBitsLSB, ih]
-    exact this B
-  have hlast : List.replicate B true = natToBitsLSB B (2 ^ B - 1) := by
-    have : ∀ n, List.replicate n true = natToBitsLSB n (2 ^ n - 1) := fun n => by
-      induction n with
-      | zero => rfl
-      | succ n ih =>
-          have hpos : 1 ≤ 2 ^ n := Nat.one_le_two_pow
-          have hodd : (2 ^ (n + 1) - 1) % 2 = 1 := by rw [Nat.pow_succ]; omega
-          have hdiv : (2 ^ (n + 1) - 1) / 2 = 2 ^ n - 1 := by rw [Nat.pow_succ]; omega
-          simp [List.replicate_succ, natToBitsLSB, hodd, hdiv, ih]
-    exact this B
+  have hzero : List.replicate B false = natToBitsLSB B 0 := (natToBitsLSB_zero B).symm
+  have hlast : List.replicate B true = natToBitsLSB B (2 ^ B - 1) :=
+    (natToBitsLSB_replicate_true B).symm
   cases ts <;> cases pol <;>
     simp [evalLitTmpl, litTmplRawBits, ctrlLitT, selTimeBits, selPosBits, ctrlVar,
       ht, ht1, hzero, hlast, Lit.eval]
@@ -938,32 +852,13 @@ private lemma eval_cellLitT {B : ℕ} (hB : 1 ≤ B) {α : ℕ → Bool}
         | .none => 0 | .zero => 0 | .one => 1 | .j => j | .j1 => j1)
         (match ts with
         | .zero => 0 | .last => 2 ^ B - 1 | .t => t | .t1 => t1)) == pol) := by
-  have hzero : List.replicate B false = natToBitsLSB B 0 := by
-    have : ∀ n, List.replicate n false = natToBitsLSB n 0 := fun n => by
-      induction n with
-      | zero => rfl
-      | succ n ih => simp [List.replicate_succ, natToBitsLSB, ih]
-    exact this B
+  have hzero : List.replicate B false = natToBitsLSB B 0 := (natToBitsLSB_zero B).symm
   have hone : true :: List.replicate (B - 1) false = natToBitsLSB B 1 := by
     cases B with
     | zero => omega
-    | succ B =>
-        simp only [Nat.add_sub_cancel, natToBitsLSB]
-        have : ∀ n, List.replicate n false = natToBitsLSB n 0 := fun n => by
-          induction n with
-          | zero => rfl
-          | succ n ih => simp [List.replicate_succ, natToBitsLSB, ih]
-        simp [this]
-  have hlast : List.replicate B true = natToBitsLSB B (2 ^ B - 1) := by
-    have : ∀ n, List.replicate n true = natToBitsLSB n (2 ^ n - 1) := fun n => by
-      induction n with
-      | zero => rfl
-      | succ n ih =>
-          have hpos : 1 ≤ 2 ^ n := Nat.one_le_two_pow
-          have hodd : (2 ^ (n + 1) - 1) % 2 = 1 := by rw [Nat.pow_succ]; omega
-          have hdiv : (2 ^ (n + 1) - 1) / 2 = 2 ^ n - 1 := by rw [Nat.pow_succ]; omega
-          simp [List.replicate_succ, natToBitsLSB, hodd, hdiv, ih]
-    exact this B
+    | succ B => simp [natToBitsLSB, natToBitsLSB_zero]
+  have hlast : List.replicate B true = natToBitsLSB B (2 ^ B - 1) :=
+    (natToBitsLSB_replicate_true B).symm
   cases ps with
   | none => exact absurd rfl hps
   | zero | one | j | j1 =>
@@ -1010,12 +905,7 @@ theorem tableauCNF_satisfiable_iff (B P : ℕ) (x : List Bool)
             (some (initList spec.tm ((pairBoolEncoding.encode (x, w)).map spec.e₀.symm))) =
             some ⟨none, v, S⟩ ∧ S spec.tm.k₁ = [spec.e₁.symm true] := by
   classical
-  have hzeroB : List.replicate B false = natToBitsLSB B 0 := by
-    have : ∀ n, List.replicate n false = natToBitsLSB n 0 := fun n => by
-      induction n with
-      | zero => rfl
-      | succ n ih => simp [List.replicate_succ, natToBitsLSB, ih]
-    exact this B
+  have hzeroB : List.replicate B false = natToBitsLSB B 0 := (natToBitsLSB_zero B).symm
   have h2B_pos : 2 ≤ 2 ^ B := by
     have := Nat.pow_le_pow_right (by omega : 1 ≤ 2) hB
     simpa using this
