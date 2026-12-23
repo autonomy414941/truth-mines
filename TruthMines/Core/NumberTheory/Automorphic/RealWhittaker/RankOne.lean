@@ -27,7 +27,7 @@ theorem sphericalWhittaker_rankOne (a:Fin 1→ℂ)(g:Gn 1 ℝ):
   rw [Measure.volume_pi_eq_dirac (0:UpperCoordinates 1)]
   simp
 
-private theorem exp_cpow_real (t:ℝ)(s:ℂ):
+theorem exp_cpow_real (t:ℝ)(s:ℂ):
     ((Real.exp t:ℝ):ℂ)^s=Complex.exp ((t:ℂ)*s):=by
   rw [Complex.cpow_def_of_ne_zero (Complex.ofReal_ne_zero.mpr (Real.exp_ne_zero _)),
     ←Complex.ofReal_log (Real.exp_pos _).le,Real.log_exp]
