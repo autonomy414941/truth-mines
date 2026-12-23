@@ -67,6 +67,36 @@ theorem SpacelikeMarking.firstCoordinates_pos (m:SpacelikeMarking G S)
     ring
   exact eq ▸ pos
 
+/-- The differential of any smooth map whose chart germ is the
+coordinate initial plane sends each spatial chart vector to the corresponding
+ambient spatial vector. No unit normal or second fundamental form is used. -/
+theorem push_spatial_of_initial_germ (f : S → M) (u : OpenPartialHomeomorph S Vec3)
+    (a : OpenPartialHomeomorph M Vec4) (hu : u ∈ IsManifold.maximalAtlas I₃ ∞ S)
+    (ha : a ∈ IsManifold.maximalAtlas I₄ ∞ M) {p : S} (pu : p ∈ u.source) (pc : f p ∈ a.source)
+    (sf : MDifferentiableAt I₃ I₄ f p)
+    (eq : (a : M → Vec4) ∘ f =ᶠ[𝓝 p] initialSlice ∘ (u : S → Vec3)) (i : Fin 3) :
+    mfderiv I₃ I₄ f p (AtlasChart.field u (basisVec3 i) p) =
+      AtlasChart.field a (basisVec4 i.succ) (f p) := by
+  let v:=AtlasChart.field u (basisVec3 i) p
+  have d:mvfderiv I₃ ((a:M→Vec4)∘f) p v=mvfderiv I₃ (initialSlice∘(u:S→Vec3)) p v:=by
+    unfold mvfderiv;rw [eq.mfderiv_eq (I:=I₃) (I':=I₄)];rfl
+  have ds:MDifferentiableAt I₃ I₄ initialSlice (u p):=(initialSlice_smooth.differentiable (by simp) (u p)).mdifferentiableAt
+  have A:=mvfderiv_comp_apply (f:=f) (g:=(a:M→Vec4)) p
+    ((contMDiffAt_of_mem_maximalAtlas ha pc).mdifferentiableAt (by simp))
+    (sf) v
+  have C:=mvfderiv_comp_apply (f:=(u:S→Vec3)) (g:=initialSlice) p ds
+    ((contMDiffAt_of_mem_maximalAtlas hu pu).mdifferentiableAt (by simp)) v
+  have axis:fderiv ℝ initialSlice (u p) (basisVec3 i)=basisVec4 i.succ:=by
+    have s:= initial_spatial_jet (id:Vec4→Vec4) (u p) differentiableAt_id i
+    simpa [chartJet,basisVec3,basisVec4] using s.symm
+  have uv:mvfderiv I₃ u p v=basisVec3 i:=AtlasChart.push_field u hu _ pu
+  apply (AtlasConnection.mvfderiv_chart_isInvertible a ha pc).injective
+  change mvfderiv I₄ a (f p) (mfderiv I₃ I₄ f p v)=_
+  rw [←A,d,C,mvfderiv_eq_fderiv]
+  change fderiv ℝ initialSlice (u p) (mvfderiv I₃ u p v)=_
+  rw [uv]
+  exact axis.trans (AtlasChart.push_field a ha _ pc).symm
+
 /-- Differentiating the marking identity gives the tangential coordinate
 frame, everywhere on the open spatial patch, not only at the original point. -/
 theorem SpacelikeMarking.Adapted.push_spatial {m:SpacelikeMarking G S}
@@ -81,25 +111,8 @@ theorem SpacelikeMarking.Adapted.push_spatial {m:SpacelikeMarking G S}
     filter_upwards [u.open_source.mem_nhds pu,c] with q qu qD
     have qq:=(h.ident (u q) qD).2.2.1
     rwa [u.left_inv qu] at qq
-  let v:=AtlasChart.field u (basisVec3 i) p
-  have d:mvfderiv I₃ ((a:M→Vec4)∘m.map) p v=mvfderiv I₃ (initialSlice∘(u:S→Vec3)) p v:=by
-    unfold mvfderiv;rw [eq.mfderiv_eq (I:=I₃) (I':=I₄)];rfl
-  have ds:MDifferentiableAt I₃ I₄ initialSlice (u p):=(initialSlice_smooth.differentiable (by simp) (u p)).mdifferentiableAt
-  have A:=mvfderiv_comp_apply (f:=m.map) (g:=(a:M→Vec4)) p
-    ((contMDiffAt_of_mem_maximalAtlas h.atlas ip.2.1).mdifferentiableAt (by simp))
-    (m.embedded.contMDiff.contMDiffAt.mdifferentiableAt (by simp)) v
-  have C:=mvfderiv_comp_apply (f:=(u:S→Vec3)) (g:=initialSlice) p ds
-    ((contMDiffAt_of_mem_maximalAtlas hu pu).mdifferentiableAt (by simp)) v
-  have axis:fderiv ℝ initialSlice (u p) (basisVec3 i)=basisVec4 i.succ:=by
-    have s:= initial_spatial_jet (id:Vec4→Vec4) (u p) differentiableAt_id i
-    simpa [chartJet,basisVec3,basisVec4] using s.symm
-  have uv:mvfderiv I₃ u p v=basisVec3 i:=AtlasChart.push_field u hu _ pu
-  apply (AtlasConnection.mvfderiv_chart_isInvertible a h.atlas ip.2.1).injective
-  change mvfderiv I₄ a (m.map p) (mfderiv I₃ I₄ m.map p v)=_
-  rw [←A,d,C,mvfderiv_eq_fderiv]
-  change fderiv ℝ initialSlice (u p) (mvfderiv I₃ u p v)=_
-  rw [uv]
-  exact axis.trans (AtlasChart.push_field a h.atlas _ ip.2.1).symm
+  exact push_spatial_of_initial_germ m.map u a hu h.atlas pu ip.2.1
+    (m.embedded.contMDiff.contMDiffAt.mdifferentiableAt (by simp)) eq i
 
 /-- The canonical chart normal is the actual prescribed timelike normal, and
 the signed coordinate second fundamental form is the original intrinsic one. -/

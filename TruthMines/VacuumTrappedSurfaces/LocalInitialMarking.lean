@@ -2,7 +2,6 @@ module
 
 public import TruthMines.VacuumTrappedSurfaces.AbstractInitialData
 public import TruthMines.VacuumTrappedSurfaces.IntrinsicSecondFormRealization
-import TruthMines.Core.Geometry.Lorentzian.ChartCurvature
 
 /-!
 # Intrinsic realization on a whole spatial patch of a local Einstein development
@@ -107,14 +106,8 @@ theorem marking_of_local_forms (U : TopologicalSpace.Opens Vec4) (G : Lorentzian
       change G.form (f s) _ _ = h (u.symm (u s)) _ _ at r
       rw [back] at r
       simpa only [open_frame,X] using r
-  have span (s : S) (v : TangentSpace I₃ s) : ∃ cs : Fin 3 → ℝ, v = ∑ i, cs i • X i s := by
-    obtain ⟨b,hb,_⟩ := AtlasChart.tangentBasis_of_chart (EuclideanSpace.basisFun (Fin 3) ℝ).toBasis u hu (all s)
-    refine ⟨fun i => b.repr v i,?_⟩
-    have frame (i : Fin 3) : b i = X i s := by
-      rw [hb]
-      change AtlasChart.field u ((EuclideanSpace.basisFun (Fin 3) ℝ) i) s = _
-      rw [EuclideanSpace.basisFun_apply]; rfl
-    simpa only [frame] using (b.sum_repr v).symm
+  have span (s : S) (v : TangentSpace I₃ s) : ∃ cs : Fin 3 → ℝ, v = ∑ i, cs i • X i s :=
+    EmbeddedDevelopment.spatial_frame_span u hu (all s) v
   have nativeFirst (s : S) (v w : TangentSpace I₃ s) : G.sliceFlat I₃ f s v w = h s v w := by
     obtain ⟨cv,ev⟩ := span s v
     obtain ⟨cw,ew⟩ := span s w

@@ -2,6 +2,7 @@ module
 
 public import TruthMines.VacuumTrappedSurfaces.EmbeddedInitialForms
 public import TruthMines.Core.Geometry.Lorentzian.SecondFundamentalForm
+import TruthMines.Core.Geometry.Lorentzian.ChartCurvature
 
 /-!
 # Realizing the signed second fundamental form from genuine adapted chart data
@@ -23,6 +24,18 @@ local notation "I₃" => 𝓘(ℝ,Vec3)
 local notation "I₄" => 𝓘(ℝ,Vec4)
 variable {S M : Type*} [TopologicalSpace S] [ChartedSpace Vec3 S] [IsManifold I₃ ∞ S]
   [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M] {G : LorentzianMetric I₄ M}
+
+/-- Expansion in the genuine spatial tangent basis of any smooth chart. -/
+theorem spatial_frame_span (u : OpenPartialHomeomorph S Vec3) (hu : u ∈ IsManifold.maximalAtlas I₃ ∞ S)
+    {p : S} (hp : p ∈ u.source) (v : TangentSpace I₃ p) :
+    ∃ cs : Fin 3 → ℝ, v = ∑ i, cs i • AtlasChart.field u (basisVec3 i) p := by
+  obtain ⟨b,hb,_⟩ := AtlasChart.tangentBasis_of_chart (EuclideanSpace.basisFun (Fin 3) ℝ).toBasis u hu hp
+  refine ⟨fun i => b.repr v i,?_⟩
+  have frame (i : Fin 3) : b i = AtlasChart.field u (basisVec3 i) p := by
+    rw [hb]
+    change AtlasChart.field u ((EuclideanSpace.basisFun (Fin 3) ℝ) i) p = _
+    rw [EuclideanSpace.basisFun_apply]; rfl
+  simpa only [frame] using (b.sum_repr v).symm
 
 /-- The pointwise frame values computed in adapted chart Cauchy existence
 suffice for the full intrinsic signed fundamental form. No condition on an
@@ -69,20 +82,8 @@ theorem SpacelikeMarking.hasSecondForm_of_adapted_frames (m : SpacelikeMarking G
     change G.form x (m.normal p) (D (Z j) x (L (X i p))) =
       -(G.form x (D N x (L (X i p))) (L (X j p))) at normalFormula
     exact (neg_neg _).symm.trans (congrArg Neg.neg (normalFormula.symm.trans val))
-  have span (t : TangentSpace I₃ p) : ∃ c : Fin 3 → ℝ, t = ∑ i, c i • X i p := by
-    let b := EuclideanSpace.basisFun (Fin 3) ℝ
-    let z := mvfderiv I₃ u p t
-    refine ⟨fun i => b.repr z i,?_⟩
-    apply (AtlasConnection.mvfderiv_chart_isInvertible u hu pu).injective
-    rw [map_sum]
-    simp only [map_smul]
-    calc z = ∑ i, b.repr z i • b i := (b.sum_repr z).symm
-         _ = _ := by
-           apply sum_congr rfl
-           intro i _
-           have ax : mvfderiv I₃ u p (X i p) = basisVec3 i := AtlasChart.push_field u hu _ pu
-           have bi : b i = basisVec3 i := by simp [b,basisVec3]
-           exact congrArg (fun v => b.repr z i • v) (bi.trans ax.symm)
+  have span (t : TangentSpace I₃ p) : ∃ c : Fin 3 → ℝ, t = ∑ i, c i • X i p :=
+    spatial_frame_span u hu pu t
   have calcAll (v w : TangentSpace I₃ p) : G.form x (D N x (L v)) (L w) = -(K p v w) := by
     obtain ⟨cv,ev⟩ := span v
     obtain ⟨cw,ew⟩ := span w
