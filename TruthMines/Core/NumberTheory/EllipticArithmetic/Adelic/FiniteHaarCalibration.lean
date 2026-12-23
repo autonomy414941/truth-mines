@@ -123,6 +123,15 @@ private theorem nativeSmoothGauge_smul {p : ℕ} [Fact p.Prime] (v : PPlace K p)
   rw [Measure.comap_smul, Measure.map_smul, Measure.smul_apply, smul_eq_mul]
   exact (nativeSmoothResidueChart_measurableEmbedding V q).measurable.aemeasurable
 
+/-- The minimal gauge relative to the supplied additive field Haar.
+The restriction theorem identifies this measure with the smooth chart atlas. -/
+def minimalGaugeForAdditiveHaar {p : ℕ} [Fact p.Prime] (v : PPlace K p)
+    (V : WeierstrassCurve v.place.Completion) [V.IsElliptic]
+    [V.IsMinimal (integers v.place.Completion)]
+    (σ : ∀ z : Place K, Measure z.Completion) [∀ z : Place K, (σ z).IsAddHaarMeasure] :
+    @Measure V.toAffine.Point (nativePointAmbientBorel V) :=
+  localAdditiveScale σ v.place • minimalFiniteGauge v V
+
 /-- On a minimal local equation the arbitrary additive Haar really
 induces the smooth differential gauge. The chosen extension is Haar in
 the actual compactification topology, including for bad reduction. -/
@@ -134,7 +143,7 @@ theorem minimalLocalGaugeForAdditiveHaar_restrict {p : ℕ} [Fact p.Prime] (v : 
     let O := integers F
     letI : MeasurableSpace O := (borel F).comap Subtype.val
     letI : MeasurableSpace V.toAffine.Point := nativePointAmbientBorel V
-    (localAdditiveScale σ v.place • minimalFiniteGauge v V).restrict
+    (minimalGaugeForAdditiveHaar v V σ).restrict
       (placeNativeSmoothReductionSubgroup v V : Set V.toAffine.Point) =
       Measure.map (fun P : NativeSmoothDomain V ↦ P.val)
         (nativeSmoothGaugeMeasure V (Measure.comap (Subtype.val : O → F) (σ v.place))) := by
@@ -161,32 +170,82 @@ namespace TruthMines.Core.NumberTheory.EllipticArithmetic.Adelic
 
 variable {K : Type*} [Field K] [NumberField K]
 
-private theorem finiteLocalScale_eq_integerMass (z : FinPlace K)
-    (σ : ∀ v : Place K, Measure v.Completion) [∀ v : Place K, (σ v).IsAddHaarMeasure] :
-    σ (.fin z) (Place.fin z).subring = localAdditiveScale σ (.fin z) := by
-  rw [localHaar_eq_smul σ (.fin z), Measure.smul_apply, smul_eq_mul,
-    integralNormalizedLocalHaar, unitAdditiveHaar_integers, mul_one]
+theorem minimalGaugeForAdditiveHaar_isAddHaar {p : ℕ} [Fact p.Prime] (v : PPlace K p)
+    (T : WeierstrassCurve v.place.Completion) [T.IsElliptic]
+    [T.IsMinimal (integers v.place.Completion)]
+    (σ : ∀ z : Place K, Measure z.Completion) [∀ z : Place K, (σ z).IsAddHaarMeasure] :
+    letI : TopologicalSpace T.toAffine.Point := nativePointAffineCompactificationTopology T
+    letI : MeasurableSpace T.toAffine.Point := nativePointAmbientBorel T
+    (minimalGaugeForAdditiveHaar v T σ).IsAddHaarMeasure := by
+  let : TopologicalSpace T.toAffine.Point := nativePointAffineCompactificationTopology T
+  let : MeasurableSpace T.toAffine.Point := nativePointAmbientBorel T
+  let : BorelSpace T.toAffine.Point := ⟨nativePointAmbientBorel_eq_borel_compactification T⟩
+  let : CompactSpace T.toAffine.Point := nativePointAffineCompactification_compactSpace T
+  let : IsTopologicalAddGroup T.toAffine.Point := by
+    change @IsTopologicalAddGroup T.toAffine.Point (nativePointAffineCompactificationTopology T) _
+    rw [← finitePlacePointTopology_eq_affineCompactification v T]
+    exact finitePlacePointMetric_topologicalGroup v T
+  let : (minimalFiniteGauge v T).IsAddHaarMeasure := (minimalFiniteGauge_spec v T).1
+  have hc := localAdditiveScale_pos_finite σ v.place
+  unfold minimalGaugeForAdditiveHaar
+  exact Measure.IsAddHaarMeasure.smul _ hc.1.ne' hc.2.ne
 
-/-- At any finite place, every minimalizing change gives the original
-adelic gauge by applying the differential modulus and inverse Euler
-factor to the actual push-forward of the minimal gauge, scaled by the
-mass assigned by the given field Haar to its valuation ring. The
-restriction theorem identifies the arbitrary-Haar minimal gauge itself
-with the actual smooth residue atlas. -/
+/-- The actual calibrated Haar on any minimal equation is transported
+through the ordinary Weierstrass coordinate change and multiplied by the
+differential scale and inverse Euler factor. The definition exposes the
+calibrated minimal measure, whose smooth-reduction restriction is proved
+by `minimalLocalGaugeForAdditiveHaar_restrict`. -/
+def finiteGaugeWithAdditiveHaar {p : ℕ} [Fact p.Prime] (v : PPlace K p)
+    (W : WeierstrassCurve K) [W.IsElliptic]
+    (C : MinimalizingHeightChangeAtPPlace v W)
+    (σ : ∀ u : Place K, Measure u.Completion) [∀ u : Place K, (σ u).IsAddHaarMeasure] :
+    Measure (NativeCompletionPoint W v.place) := by
+  let V := W.baseChange v.place.Completion
+  let T := C.val • V
+  let : T.IsMinimal (integers v.place.Completion) := C.property
+  let : TopologicalSpace T.toAffine.Point := nativePointAffineCompactificationTopology T
+  let : MeasurableSpace T.toAffine.Point := nativePointAmbientBorel T
+  exact (finiteDifferentialScale v C.val * (finiteEulerMass v T)⁻¹) •
+    Measure.map (pointChangeHomeomorph C.val V) (minimalGaugeForAdditiveHaar v T σ)
+
+private theorem finiteGaugeWithAdditiveHaar_eq_smul {p : ℕ} [Fact p.Prime] (v : PPlace K p)
+    (W : WeierstrassCurve K) [W.IsElliptic]
+    (C : MinimalizingHeightChangeAtPPlace v W)
+    (σ : ∀ u : Place K, Measure u.Completion) [∀ u : Place K, (σ u).IsAddHaarMeasure] :
+    finiteGaugeWithAdditiveHaar v W C σ = localAdditiveScale σ v.place • finiteLocalGauge v W C := by
+  let V := W.baseChange v.place.Completion
+  let T := C.val • V
+  let : T.IsMinimal (integers v.place.Completion) := C.property
+  let : TopologicalSpace T.toAffine.Point := nativePointAffineCompactificationTopology T
+  let : MeasurableSpace T.toAffine.Point := nativePointAmbientBorel T
+  let : BorelSpace T.toAffine.Point := ⟨nativePointAmbientBorel_eq_borel_compactification T⟩
+  have hm : Measurable (pointChangeHomeomorph C.val V) :=
+    (pointChangeHomeomorph C.val V).continuous.measurable
+  let c := localAdditiveScale σ v.place
+  let b := finiteDifferentialScale v C.val * (finiteEulerMass v T)⁻¹
+  let ρ := minimalFiniteGauge v T
+  let f := pointChangeHomeomorph C.val V
+  change b • Measure.map f (c • ρ) = c • (b • Measure.map f ρ)
+  rw [Measure.map_smul _ hm.aemeasurable, smul_smul, smul_smul, mul_comm b]
+
+/-- The finite-place factor is the actual coordinate pushforward of the
+calibrated minimal gauge, for every local minimalizing choice. The
+minimal gauge is Haar and its restriction is the smooth residue atlas
+formed directly from the supplied additive Haar (the two preceding
+calibration theorems). -/
 theorem finite_localGaugeForAdditiveHaar_chart_transport (W : WeierstrassCurve K) [W.IsElliptic]
     (σ : ∀ u : Place K, Measure u.Completion) [∀ u : Place K, (σ u).IsAddHaarMeasure]
     (z : FinPlace K) :
     letI : Fact z.resPrime.val.Prime := ⟨z.resPrime.property⟩
     let v : PPlace K z.resPrime.val := ⟨z, rfl⟩
     ∀ C : MinimalizingHeightChangeAtPPlace v W,
-      localGaugeForAdditiveHaar W σ (.fin z) =
-        (σ (.fin z) (Place.fin z).subring) • finiteLocalGauge v W C := by
+      localGaugeForAdditiveHaar W σ (.fin z) = finiteGaugeWithAdditiveHaar v W C σ := by
   let : Fact z.resPrime.val.Prime := ⟨z.resPrime.property⟩
   let v : PPlace K z.resPrime.val := ⟨z, rfl⟩
   change ∀ C : MinimalizingHeightChangeAtPPlace v W, _
   intro C
-  rw [finiteLocalScale_eq_integerMass z σ, localGaugeForAdditiveHaar,
-    adelicLocalFactor_fin_eq_of_minimalizing W z C]
+  rw [localGaugeForAdditiveHaar, adelicLocalFactor_fin_eq_of_minimalizing W z C,
+    finiteGaugeWithAdditiveHaar_eq_smul v W C σ]
   rfl
 
 end TruthMines.Core.NumberTheory.EllipticArithmetic.Adelic

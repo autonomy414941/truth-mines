@@ -6,7 +6,7 @@ public import TruthMines.Core.NumberTheory.Automorphic.ParabolicPattern
 public import TruthMines.Core.NumberTheory.Automorphic.UnipotentCoordinates
 public import TruthMines.Core.NumberTheory.Arith.Thesis.SelfDualCovolume
 public import Mathlib.RepresentationTheory.Basic
-import TruthMines.Core.NumberTheory.Arith.Thesis.Poisson
+import TruthMines.Core.NumberTheory.Arith.Thesis.Unfold
 import Mathlib.MeasureTheory.Constructions.Pi
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.LinearAlgebra.Matrix.Adjugate

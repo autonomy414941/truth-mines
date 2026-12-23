@@ -29,11 +29,7 @@ same scalar as the finite self-dual integral mass in Tate's additive adeles. -/
 theorem adelicDiscriminantFactor_eq_finiteSelfDualMass (K : Type*) [Field K] [NumberField K] :
     adelicDiscriminantFactor K = Adele.finiteSelfDualMass K := by
   have h := Adele.finiteSelfDualMass_mul_discriminant_sqrt K
-  have hD :
-      (NNReal.sqrt ‖discr K‖₊ : ℝ≥0∞) = ENNReal.ofReal (Real.sqrt |(discr K : ℝ)|) := by
-    rw [← ENNReal.ofReal_coe_nnreal, Real.coe_sqrt]
-    exact congrArg (ENNReal.ofReal ∘ Real.sqrt) (Int.norm_eq_abs (discr K))
-  rw [hD] at h
+  rw [Adele.discriminantSqrt_coeENNReal] at h
   have hs : ENNReal.ofReal (Real.sqrt |(discr K : ℝ)|) ≠ 0 :=
     (ENNReal.ofReal_pos.mpr (Real.sqrt_pos_of_pos (abs_pos.mpr
       (Int.cast_ne_zero.mpr (discr_ne_zero K))))).ne'
@@ -65,8 +61,10 @@ variable (W : WeierstrassCurve K) [W.IsElliptic]
 variable (σ : ∀ v : Place K, Measure v.Completion)
 variable [∀ v : Place K, (σ v).IsAddHaarMeasure]
 
-/-- The same invariant differential and Euler factor, now integrated with
-the supplied local additive Haar instead of the standard one. -/
+/-- Rescale the existing invariant-differential gauge by the local Haar ratio.
+The real, complex and finite-place chart calibration theorems identify this
+definition with the differential construction for the supplied additive
+Haar. -/
 def localGaugeForAdditiveHaar (v : Place K) : Measure (NativeCompletionPoint W v) :=
   localAdditiveScale σ v • adelicLocalFactor W v
 
@@ -188,6 +186,7 @@ theorem exists_adelicTamagawaMeasure_eq_of_ambientHaar (W : WeierstrassCurve K) 
       (ν : Measure (Adele K ⧸ principal K)),
       (∀ v : FinPlace K, σ (.fin v) (Place.fin v).subring = 1) ∧
       RProd.Projective μ σ ∧ ν.IsAddHaarMeasure ∧ AddQuotientMeasureEqMeasurePreimage μ ν ∧
+      (ν univ)⁻¹ • ν = selfDualQuotientHaar K ∧
       (ν univ)⁻¹ • @rawGaugeForAdditiveHaar K _ _ W _ σ hHaar = adelicTamagawaMeasure W := by
   obtain ⟨σ, hHaar, hFin, hP⟩ := exists_localHaar_decomposition_of_additiveHaar μ
   let := hHaar
@@ -198,6 +197,7 @@ theorem exists_adelicTamagawaMeasure_eq_of_ambientHaar (W : WeierstrassCurve K) 
     (additiveHaar_eq_familyScale_smul σ hU μ hP).symm
   let : AddQuotientMeasureEqMeasurePreimage μ ν := hEq ▸ hQuot
   exact ⟨σ, hHaar, ν, hFin, hP, hν, inferInstance,
+    (inverseCovolume_smul_eq_selfDual μ ν).2,
     adelicTamagawaMeasure_eq_of_additiveHaar_choice W σ hU μ hP ν⟩
 
 /-- The Tate self-dual family gives the Tamagawa measure directly: the

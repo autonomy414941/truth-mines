@@ -40,6 +40,12 @@ theorem finiteSelfDualMass_pos_finite (K : Type*) [Field K] [NumberField K] :
   · exact finprod_induction (· ≠ ∞) ENNReal.one_ne_top (fun _ _ => ENNReal.mul_ne_top)
       (fun i => finitePlace_dx_integers_ne_top i)
 
+/-- Equivalent real and nonnegative-real expressions for the discriminant square root. -/
+theorem discriminantSqrt_coeENNReal (K : Type*) [Field K] [NumberField K] :
+    (NNReal.sqrt ‖discr K‖₊ : ℝ≥0∞) = ENNReal.ofReal (Real.sqrt |(discr K : ℝ)|) := by
+  rw [← ENNReal.ofReal_coe_nnreal, Real.coe_sqrt]
+  exact congrArg (ENNReal.ofReal ∘ Real.sqrt) (Int.norm_eq_abs (discr K))
+
 /-- The global finite self-dual scalar is the reciprocal square root
 of the absolute field discriminant. -/
 theorem finiteSelfDualMass_mul_discriminant_sqrt (K : Type*) [Field K] [NumberField K] :
@@ -61,11 +67,7 @@ theorem finiteSelfDualMass_mul_discriminant_sqrt (K : Type*) [Field K] [NumberFi
     rw [inv_pow, Real.sq_sqrt (abs_nonneg _), hsq]
   have hmass := (ENNReal.ofReal_toReal (finiteSelfDualMass_pos_finite K).2.ne).symm.trans
     (congrArg ENNReal.ofReal hm)
-  have hArch :
-      (NNReal.sqrt ‖discr K‖₊ : ℝ≥0∞) = ENNReal.ofReal (Real.sqrt |(discr K : ℝ)|) := by
-    rw [← ENNReal.ofReal_coe_nnreal, Real.coe_sqrt]
-    exact congrArg (ENNReal.ofReal ∘ Real.sqrt) (Int.norm_eq_abs (discr K))
-  rw [hmass, hArch, ← ENNReal.ofReal_mul (inv_nonneg.mpr hR.le),
+  rw [hmass, discriminantSqrt_coeENNReal, ← ENNReal.ofReal_mul (inv_nonneg.mpr hR.le),
     inv_mul_cancel₀ hR.ne', ENNReal.ofReal_one]
 
 /-- Dividing out the finite unit-ball volumes replaces the self-dual

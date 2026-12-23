@@ -2,6 +2,14 @@ module
 
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Adelic.HaarNormalization
 
+/-!
+# Real and complex differential-gauge calibration
+
+Transport the supplied additive Haar measures to the standard coordinate
+charts. The trace self-dual complex Haar contains the factor two, so the
+complex sheet density uses the reciprocal norm with no extra factor two.
+-/
+
 @[expose] public section
 
 noncomputable section

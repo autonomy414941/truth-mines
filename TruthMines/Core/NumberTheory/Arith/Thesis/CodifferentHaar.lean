@@ -229,26 +229,4 @@ theorem finiteLocalSelfDualProduct_square_eq_inv_discriminant
     rw [Place.mem_subring_fin, Metric.mem_closedBall, dist_zero_right]
   simpa only [m, heq] using finiteSelfDualMass_square_eq_codifferent v
 
-/-- The square of the actual normalized local mass is the residue
-cardinality to minus the absolute different exponent. -/
-theorem finiteSelfDualMass_square_eq_residueCard_zpow (v : FinPlace K) :
-    ((Place.fin v).dx.real (Metric.closedBall 0 1)) ^ 2 =
-      (v.asIdeal.absNorm : ℝ) ^
-        (- FractionalIdeal.count K v (differentIdeal ℤ (𝓞 K) : FracIdeal K)) := by
-  let I : FracIdeal K := FractionalIdeal.dual ℤ ℚ (1 : FracIdeal K)
-  let D : FracIdeal K := (differentIdeal ℤ (𝓞 K) : FracIdeal K)
-  let d : ℤ := FractionalIdeal.count K v D
-  have hI : I ≠ 0 := FractionalIdeal.dual_ne_zero ℤ ℚ (by exact one_ne_zero)
-  have hD : D = I⁻¹ := coeIdeal_differentIdeal ℤ ℚ K (𝓞 K)
-  have hID : I = D⁻¹ := by rw [hD, inv_inv]
-  have hc : FractionalIdeal.count K v I = -d := by
-    rw [hID, FractionalIdeal.count_inv]
-  rw [finiteSelfDualMass_square_eq_codifferent]
-  change (v.radius I)⁻¹ ^ v.deg = (v.asIdeal.absNorm : ℝ) ^ (-d)
-  rw [v.radius_eq hI, hc, neg_neg]
-  have hswap : (v.step ^ d) ^ v.deg = (v.step ^ v.deg) ^ d := by
-    rw [← zpow_natCast, ← zpow_mul, mul_comm d, zpow_mul, zpow_natCast]
-  rw [inv_pow, hswap, ← zpow_neg, v.step_pow_deg]
-
-
 end TruthMines.Core.NumberTheory.Arith

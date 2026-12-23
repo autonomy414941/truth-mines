@@ -598,8 +598,9 @@ of finite smooth-reduction indices and the product of local
 differential scales, divided by the square root of the absolute
 number-field discriminant. This is the minimal-Weierstrass form of
 [Conrad, §6, (6.1)–(6.3)](https://math.stanford.edu/~conrad/BSDseminar/Notes/L3.pdf#page=19):
-the discriminant factor is the classical normalization, not a new
-calculation of the additive adele quotient covolume.
+the discriminant factor is the classical normalization. Its identification
+with the actual additive quotient covolume is proved below in
+Adelic/HaarNormalization.lean.
 [Adelic/DifferentialScaling.lean](Adelic/DifferentialScaling.lean)
 proves that any nonzero global scalar multiple of the fixed invariant
 differential gives the same normalized measure by the product formula.
