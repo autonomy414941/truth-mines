@@ -30,11 +30,12 @@ theorem symbol_apply (c : OpenPartialHomeomorph M E)
   have e := AtlasChart.projected_covariant_action_vec b c hc D hp (AtlasChart.field c u)
     (AtlasChart.field_mdifferentiable c hc _ hp) (AtlasChart.field c v p)
   rw [AtlasConnection.coordinateVelocity_frame_derivative c hc p hp u,
-    ContinuousLinearMap.zero_apply,zero_add] at e
+    zero_apply,zero_add] at e
   change mvfderiv I₀ c p (D (AtlasChart.field c u) p (AtlasChart.field c v p)) =
     AtlasChart.connectionSymbol b c D p (mvfderiv I₀ c p (AtlasChart.field c u p))
       (mvfderiv I₀ c p (AtlasChart.field c v p)) at e
-  rw [AtlasChart.push_field c hc u hp,AtlasChart.push_field c hc v hp] at e
+  rw [show mvfderiv I₀ c p (AtlasChart.field c u p) = u from AtlasChart.push_field c hc u hp,
+    show mvfderiv I₀ c p (AtlasChart.field c v p) = v from AtlasChart.push_field c hc v hp] at e
   exact e.symm
 
 private theorem transition_velocity (c d : OpenPartialHomeomorph M E)
@@ -42,6 +43,7 @@ private theorem transition_velocity (c d : OpenPartialHomeomorph M E)
     (v : TangentSpace I₀ p) :
     fderiv ℝ (fun y => d (c.symm y)) (c p) (mvfderiv I₀ c p v) = mvfderiv I₀ d p v := by
   rw [← AtlasChart.rate c hc hp (d : M → E),AtlasConnection.frame_velocity c hc p hp]
+  rfl
 
 /-- The full inhomogeneous Christoffel transition law of the actual
 connection, with its derivative term supplied by the coordinate change. -/
@@ -64,8 +66,12 @@ theorem transition_symbol (c d : OpenPartialHomeomorph M E)
   change mvfderiv I₀ H p (AtlasChart.field c v p) +
       AtlasChart.connectionSymbol b d D p (mvfderiv I₀ d p (AtlasChart.field c u p))
         (mvfderiv I₀ d p (AtlasChart.field c v p)) = _
-  rw [AtlasChart.rate c hc hp H,AtlasChart.rate c hc hp (d : M → E) u,
-    AtlasChart.rate c hc hp (d : M → E) v]
+  rw [show mvfderiv I₀ H p (AtlasChart.field c v p) =
+      fderiv ℝ (fun y => H (c.symm y)) (c p) v from AtlasChart.rate c hc hp H v,
+    show mvfderiv I₀ d p (AtlasChart.field c u p) =
+      fderiv ℝ (fun y => d (c.symm y)) (c p) u from AtlasChart.rate c hc hp (d : M → E) u,
+    show mvfderiv I₀ d p (AtlasChart.field c v p) =
+      fderiv ℝ (fun y => d (c.symm y)) (c p) v from AtlasChart.rate c hc hp (d : M → E) v]
   have e : (fun y => H (c.symm y)) =ᶠ[𝓝 (c p)] fun y =>
       fderiv ℝ (fun z => d (c.symm z)) y u := by
     filter_upwards [c.open_target.mem_nhds (c.map_source hp)] with y hy
@@ -113,7 +119,7 @@ theorem chart_rate_transfer (c d : OpenPartialHomeomorph M E)
   have hv : L x u = v := transition_velocity c d hc hp (curveVelocity (I := I₀) γ t)
   have hchart : HasDerivAt (fun s => c (γ s)) u t :=
     chart_curve_hasDerivAt (contMDiffAt_of_mem_maximalAtlas hc hp) hg
-  have hs : ContMDiffAt I₀ I₀ d (c.symm x) := by
+  have hs : ContMDiffAt I₀ I₀ ∞ d (c.symm x) := by
     dsimp [x]; rw [c.left_inv hp]
     exact contMDiffAt_of_mem_maximalAtlas hd hq
   have hf : ContDiffAt ℝ ∞ f x :=

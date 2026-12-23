@@ -43,7 +43,7 @@ structure SprayFlow (Γ : E → E →L[ℝ] E →L[ℝ] E) (U : Set E) (x₀ : E
   smooth : ContDiffOn ℝ ∞ (fun q : ℝ × (E × E) => flow q.1 q.2)
     (Ioo (-δ) δ ×ˢ ball (x₀,0) r)
 
-/-- A smooth connection symbol supplies a smooth phase flow for all
+/-- A smooth connection spray supplies a smooth phase flow for all
 initial conditions in one neighborhood of the zero velocity. -/
 theorem exists_sprayFlow {Γ : E → E →L[ℝ] E →L[ℝ] E} {U : Set E}
     (hU : IsOpen U) (hSpray : ContDiffOn ℝ ∞ (spray Γ) (U ×ˢ (univ : Set E))) {x₀ : E} (hx₀ : x₀ ∈ U) :

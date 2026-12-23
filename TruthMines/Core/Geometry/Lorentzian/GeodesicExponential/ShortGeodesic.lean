@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Core.Geometry.Lorentzian.GeodesicExponential.Intrinsic
 public import TruthMines.Core.Geometry.Lorentzian.GeodesicExponential.EndpointPair
+import Mathlib.Analysis.Calculus.Deriv.Prod
 
 /-! # Local two-point geodesic problem on the actual manifold
 
@@ -46,7 +47,8 @@ theorem chart_geodesic_eqOn (D : Conn)
       (hf.1.contMDiffAt (isOpen_Ioo.mem_nhds ht))
     have hvel := hf.2 c hc t ht (hfc t ht)
     rw [← symbol_apply B c hc D (hfc t ht)] at hvel
-    have hrate := hpos.prodMk hvel
+    have hpos' : HasDerivAt (fun s => c (f s)) (chartVelocity c f t) t := hpos
+    have hrate := HasDerivAt.prodMk hpos' hvel
     refine ⟨?_,trivial,c.map_source (hfc t ht),trivial⟩
     simpa [phase,V,spray,Γ,c.left_inv (hfc t ht)] using hrate
   have heq : EqOn (phase γ) (phase η) (Ioo a b) :=
@@ -106,6 +108,9 @@ theorem short_geodesic_bvp (D : Conn)
   have hz2 : F.endpoint τ z.1 z.2 = c y := congrArg Prod.snd hpair
   obtain ⟨γ,hγ,hγ0,hγv,hγ1,hγc⟩ :=
     realize_geodesic B c hc D F hτ htime (hsub hz)
+  change γ 0 = c.symm z.1 at hγ0
+  change chartVelocity c γ 0 = z.2 at hγv
+  change γ 1 = c.symm (F.endpoint τ z.1 z.2) at hγ1
   rw [hz1,c.left_inv hx.1] at hγ0
   rw [hz2,c.left_inv hy.1] at hγ1
   refine ⟨hq,γ,hγ,hγ0,hγ1,hγv,?_,hγc,?_⟩
@@ -116,6 +121,9 @@ theorem short_geodesic_bvp (D : Conn)
   have hw' : w ∈ e.source := hw
   obtain ⟨η',hη',hη'0,hη'v,hη'1,hη'c⟩ :=
     realize_geodesic B c hc D F hτ htime (hsub hw')
+  change η' 0 = c.symm w.1 at hη'0
+  change chartVelocity c η' 0 = w.2 at hη'v
+  change η' 1 = c.symm (F.endpoint τ w.1 w.2) at hη'1
   have hs0 : (0:ℝ) ∈ Ioo (-2:ℝ) 2 := by norm_num
   have hs1 : (1:ℝ) ∈ Ioo (-2:ℝ) 2 := by norm_num
   have hη'0' : η' 0 = x := hη'0.trans (c.left_inv hx.1)

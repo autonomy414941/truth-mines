@@ -12,6 +12,7 @@ source. It uses the existing smooth connection and real maximal-atlas
 charts, without completeness or signature restrictions.
 -/
 @[expose] public noncomputable section
+set_option backward.isDefEq.respectTransparency false
 open Filter Set Metric Bundle
 open scoped ContDiff Topology Manifold
 namespace TruthMines.Core.Geometry.Lorentzian.GeodesicExponential
@@ -50,9 +51,11 @@ theorem geodesic_exp_local_diffeomorphism (D : Conn)
   have hx : (c p,(0:E)) ∈ ball (c p,0) F.r := mem_ball_self F.r_pos
   obtain ⟨e,he,h0,e0,hsrc,htgt,hse,hsei⟩ :=
     F.endpoint_local_diffeomorphism c.open_target hSpray ht hτ.ne' hx
-  obtain ⟨L,hL⟩ := AtlasConnection.mvfderiv_chart_isInvertible c hc hp
-  let u := L.toHomeomorph.toOpenPartialHomeomorph
-  let exp := (u.trans e).trans c.symm
+  let C : E →L[ℝ] E := mvfderiv I₀ c p
+  have hC : C.IsInvertible := AtlasConnection.mvfderiv_chart_isInvertible c hc hp
+  obtain ⟨L,hL⟩ := hC
+  let u : OpenPartialHomeomorph E E := L.toHomeomorph.toOpenPartialHomeomorph
+  let exp : OpenPartialHomeomorph E M := (u.trans e).trans c.symm
   have heq (v : E) : exp v = c.symm (e (L v)) := rfl
   have hsrc' (v : E) : v ∈ exp.source ↔ L v ∈ e.source := by
     constructor
@@ -60,20 +63,23 @@ theorem geodesic_exp_local_diffeomorphism (D : Conn)
       exact h.1.2
     · intro h
       exact ⟨⟨trivial,h⟩,htgt (e.map_source h)⟩
-  have h0exp : (0 : E) ∈ exp.source := (hsrc' 0).mpr (by simpa using h0)
+  have h0exp : (0 : E) ∈ exp.source := (hsrc' 0).mpr (by rw [map_zero]; exact h0)
   have hexp0 : exp 0 = p := by
-    rw [heq,map_zero,e0,c.left_inv hp]
+    rw [heq (0:E),map_zero,e0,c.left_inv hp]
   have hs (v : E) (hv : v ∈ exp.source) : ContMDiffAt I₀ I₀ ∞ exp v := by
     have hv' := (hsrc' v).mp hv
     have he' := (hse.contDiffAt (e.open_source.mem_nhds hv')).comp v L.contDiff.contDiffAt
     have hce := contMDiffAt_symm_of_mem_maximalAtlas hc (htgt (e.map_source hv'))
+    change ContMDiffAt I₀ I₀ ∞ ((c.symm : E → M) ∘ ((e : E → E) ∘ (L : E → E))) v
     exact hce.comp v he'.contMDiffAt
   have hsi (q : M) (hq : q ∈ exp.target) : ContMDiffAt I₀ I₀ ∞ exp.symm q := by
     have hqc : q ∈ c.source := hq.1
     have hqe : c q ∈ e.target := hq.2.1
     have hce := contMDiffAt_of_mem_maximalAtlas hc hqc
     have hei := (hsei.contDiffAt (e.open_target.mem_nhds hqe)).contMDiffAt.comp q hce
-    exact (L.symm.contDiff.contMDiffAt).comp q hei
+    have hLsi : ContDiffAt ℝ ∞ (L.symm : E → E) (e.symm (c q)) := L.symm.contDiff.contDiffAt
+    change ContMDiffAt I₀ I₀ ∞ ((L.symm : E → E) ∘ ((e.symm : E → E) ∘ (c : M → E))) q
+    exact hLsi.contMDiffAt.comp q hei
   have hder : mfderiv I₀ I₀ (exp : E → M) 0 = ContinuousLinearMap.id ℝ E := by
     have hE : HasFDerivAt (e : E → E) (ContinuousLinearMap.id ℝ E) 0 := by
       rw [he]
@@ -88,8 +94,8 @@ theorem geodesic_exp_local_diffeomorphism (D : Conn)
     rw [mfderiv_comp 0 hCE hEL.differentiableAt.mdifferentiableAt,mfderiv_eq_fderiv,hEL.fderiv]
     rw [map_zero,e0]
     have cMD : c.MDifferentiable I₀ I₀ :=
-      ⟨fun q hq => (contMDiffAt_of_mem_maximalAtlas hc hq).mdifferentiableAt (by simp),
-        fun q hq => (contMDiffAt_symm_of_mem_maximalAtlas hc hq).mdifferentiableAt (by simp)⟩
+      ⟨fun q hq => (contMDiffAt_of_mem_maximalAtlas hc hq).mdifferentiableAt (by simp) |>.mdifferentiableWithinAt,
+        fun q hq => (contMDiffAt_symm_of_mem_maximalAtlas hc hq).mdifferentiableAt (by simp) |>.mdifferentiableWithinAt⟩
     apply ContinuousLinearMap.ext
     intro v
     change mfderiv I₀ I₀ c.symm (c p) (L v) = v
@@ -104,10 +110,15 @@ theorem geodesic_exp_local_diffeomorphism (D : Conn)
   rw [c.left_inv hp] at hγ0
   refine ⟨γ,hgeo,hγ0,?_,?_⟩
   · apply L.injective
-    have h' : mfderiv I₀ I₀ c p (curveVelocity (I := I₀) γ 0) = L v := by
-      simpa [chartVelocity,hγ0] using hvel
+    have eC : (show E →L[ℝ] E from mvfderiv I₀ c (γ 0)) = C := by
+      dsimp [C]
+      rw [hγ0]
+    have h' : C (curveVelocity (I := I₀) γ 0) = L v := by
+      change (show E →L[ℝ] E from mvfderiv I₀ c (γ 0)) (curveVelocity (I := I₀) γ 0) = L v at hvel
+      rw [eC] at hvel
+      exact hvel
     exact (DFunLike.congr_fun hL (curveVelocity (I := I₀) γ 0)).trans h'
-  · rw [heq,he]
+  · rw [heq v,he]
     exact hγ1
 
 end TruthMines.Core.Geometry.Lorentzian.GeodesicExponential

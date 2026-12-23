@@ -6,8 +6,8 @@ public import TruthMines.Core.Geometry.Lorentzian.GeodesicExponential.SprayFlow
 /-! # Smoothness of the actual connection spray in an atlas chart
 
 The finite sum evaluates the already defined connection symbol itself;
-no auxiliary connection, smoothness assumption about the symbol, or
-operator-space topology is required.
+no auxiliary connection or separate regularity assumption about the
+operator-valued symbol is required.
 -/
 @[expose] public noncomputable section
 set_option backward.isDefEq.respectTransparency false
@@ -50,12 +50,14 @@ theorem chartSpray_smooth (c : OpenPartialHomeomorph M E)
       _ = _ := by
         dsimp only [w]
         simp only [map_sum,map_smul,sum_apply,smul_apply,Finset.smul_sum,smul_smul]
+        rw [Finset.sum_comm]
         apply Finset.sum_congr rfl
         intro j _
         apply Finset.sum_congr rfl
         intro i _
         rw [show Γ q.1 (b j) (b i) = C j i q.1 from
           AtlasChart.connectionSymbol_basis b c D (c.symm q.1) i j]
+        rw [mul_comm (b.coord i q.2) (b.coord j q.2)]
   have hb (j : ι) : ContDiff ℝ ∞ (fun q : E × E => b.coord j q.2) :=
     (b.coord j).toContinuousLinearMap.contDiff.comp contDiff_snd
   have hsum : ContDiffOn ℝ ∞
