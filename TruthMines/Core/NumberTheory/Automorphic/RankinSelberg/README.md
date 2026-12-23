@@ -158,3 +158,121 @@ finite-place comparison and the previously established adelic
 [constant terms](../Global/ConstantTerm.lean). The real-specific
 [longest-cell chart](../RealWhittaker/UnipotentCoordinates.lean) has its
 own existing upper-index interface and is unchanged.
+
+## Equal-rank JPSS rationality and absolute convergence
+
+This package proves the equal-rank case of Jacquet–Piatetski-Shapiro–Shalika,
+[*Rankin–Selberg Convolutions*, §2.7(i) and the rationality/common-denominator
+part of (ii), pp. 390–392](https://www.math.columbia.edu/~hj/Rankin%20Selberg%20convolutions.pdf#page=25).
+Part (i) establishes absolute convergence for large real part; rationality
+and the uniform denominator are in (ii) and its proof. The normalized
+fractional-ideal generator in (ii) is a separate downstream theorem.
+Neither the unequal-rank integrals nor their additional test indices are
+claimed here.
+
+At every finite place of a Core number field and every positive rank,
+for a pair of actual smooth admissible finitely generated representations
+and arbitrary linear functionals with standard and inverse-standard
+Whittaker covariance, the local zeta integrals have one right half-plane
+of absolute convergence and one common ordinary polynomial denominator
+$D$ in the local variable $q^{-s}$, with $D(0)=1$. The numerator is a
+Laurent polynomial depending on the Whittaker vectors and Schwartz test.
+This formulation allows the functionals to vanish and does not assume
+Whittaker-model uniqueness; the Whittaker-type representations of JPSS
+are the intended special case. The polynomial $D$ is a common
+denominator, generally not minimal; it is not asserted to define the
+normalized local L-factor.
+
+[LocalZetaKernel.lean](LocalZetaKernel.lean) uses the adopted
+`LeftUnipotentQuotient` and proves continuity of the genuine descended
+kernel using the shared inverse-coset interface. It defines Laurent evaluation
+at the existing `GodementJacquet.spectralUnit`;
+[LocalSpectralParameter.lean](../LocalSpectralParameter.lean) proves the
+arithmetic parameter's norm and half-plane convergence.
+[JacquetChamberFinite.lean](JacquetChamberFinite.lean) proves a uniform
+monic annihilator for each positive maximal-parabolic Jacquet
+translation; it uses the actual Iwasawa decomposition, admissibility,
+finite generation, and compact fixed vectors. The center is the final
+cut with trivial radical. [WhittakerGrid.lean](WhittakerGrid.lean) proves
+the true simple-root/central recurrences; [WhittakerGridSupport.lean](WhittakerGridSupport.lean)
+gives the true one-sided support by smoothness and the nontrivial
+additive character.
+
+[ChamberRowTest.lean](ChamberRowTest.lean) gives the integer torus
+reindexing and the actual last-row formula. The Schwartz row test has
+uniform central lower/upper cutoffs on every compact nonzero-row
+family. The separated recurrence grid and product of two actual
+Whittaker coefficients have one common denominator and genuine
+absolute convergence by [RecurrenceGridAnalytic.lean](RecurrenceGridAnalytic.lean)
+and [WhittakerPairSeries.lean](WhittakerPairSeries.lean).
+
+[CompactChamberData.lean](CompactChamberData.lean) proves finiteness of
+the entire simultaneous compact-right data, with a single measurable
+partition for both complex and norm averages. [ChamberWeights.lean](ChamberWeights.lean)
+proves the determinant order $\sum_i(i+1)b_i$ and inverse modular
+exponent $\sum_i(i+1)(n-i)b_i$ in integer chamber coordinates.
+Here $q$ is the actual residue cardinality, through the Tate modulus,
+not the norm-step parameter. [ChamberAveraging.lean](ChamberAveraging.lean)
+supplies the absolutely summable actual weighted Haar integrals of
+norms and the same common denominator for the complex compact averages.
+
+[IwasawaConnection.lean](IwasawaConnection.lean) proves
+`exists_equalRank_rationality` by directly applying the foregoing shared
+nonnegative and Bochner Iwasawa orbit formulas to the actual quotient
+kernel, without additional orbit-integration assumptions. The
+normalized fractional-ideal generator in (ii) is completed separately.
+No functional equation or unramified factor comparison is asserted here.
+
+**Dependency map and consolidation.** The genuine compact average on
+ordinary Jacquet coinvariants, positive parabolic factorization, and
+uniform annihilator yield the simple-root and central recurrences;
+absolute Fubini and separated recurrence sums feed the paired chamber
+series; the compact-right finite partition gives the actual weighted
+averages; shared nonnegative and Bochner Iwasawa formulas close the
+full local integral. The determinant-order, unit-determinant integral-membership converse and
+entry-norm results are shared all-rank implementations with Godement–Jacquet,
+minuscule integral matrix reduction, and the rank-two intertwining caller. The maximal parabolic pattern moves from
+adelic constant terms to the common pattern module, preserving its
+definitions and existing callers. The existing compact coinvariant
+average uses the generalized linear-map version. Finite-product absolute
+Fubini is shared with both existing norm-torus height summability proofs.
+The repeated compact-open fixed-vector finiteness hypothesis is the
+transparent `IsAdmissible` abbreviation; `IsSmooth` remains independent.
+
+**Prior-art boundary.** The classical result and its Lean formalization
+are not new. The external Langlands-lib project already contains
+[`equalRankAnalytic`](https://github.com/math-yiluo/Langlands-lib/blob/20124de54138ba3e96c8689cdaaf934ff299d2ba/Langlands/AllField/Representation/RankinSelberg/EqualRankAnalyticProof.lean#L40),
+which proves its genuine equal-rank convergence, rational continuation,
+common denominator and normalized generator statement. Its
+[all-field statement](https://github.com/math-yiluo/Langlands-lib/blob/20124de54138ba3e96c8689cdaaf934ff299d2ba/Langlands/AllField/Representation/RankinSelberg/AnalyticStatementSupplement.lean#L74)
+allows a general specified nonarchimedean field, unitary additive
+character, and compatible quotient measure. The
+[analytic conclusion and Whittaker-type hypothesis](https://github.com/math-yiluo/Langlands-lib/blob/20124de54138ba3e96c8689cdaaf934ff299d2ba/Langlands/Representation/RankinSelberg/AnalyticStatement.lean#L58)
+use a one-dimensional Whittaker functional space and nonzero functionals,
+and quantify the convergence half-plane separately for each test.
+The present theorem is more restricted in its local-field, character,
+and Haar conventions but permits arbitrary smooth admissible finitely
+generated representations with given covariant functionals (without
+the Whittaker-type dimension hypothesis) and one common half-plane and
+denominator chosen before all those functionals and tests. Its proof
+uses the existing Core objects directly rather than requiring another
+representation or measure model. The external source declarations and
+their statement definitions were inspected at the pinned commit; their
+transitive compilation and axiom audit were not run.
+
+At the pinned
+revision of the external Riemann-hypothesis project,
+[IwahoriFactorization.lean](https://github.com/leanprover-community/riemann-hypothesis/blob/a172c464fd4bcfc4f53e394dcba45d742b1409a6/src/GroundTheory/AutomorphicForms/IwahoriFactorization.lean#L336)
+proves congruence subgroup Iwahori factorization for all block patterns
+and, in
+[`jacquetFixedMap_surjective_congruenceSubgroup`](https://github.com/leanprover-community/riemann-hypothesis/blob/a172c464fd4bcfc4f53e394dcba45d742b1409a6/src/GroundTheory/AutomorphicForms/IwahoriFactorization.lean#L521),
+surjectivity of the Jacquet fixed-vector map. Its
+[InductionJacquet.lean](https://github.com/leanprover-community/riemann-hypothesis/blob/a172c464fd4bcfc4f53e394dcba45d742b1409a6/src/GroundTheory/AutomorphicForms/InductionJacquet.lean#L201)
+also proves Jacquet translation, exactness and fixed-vector lifting
+using smoothness and admissibility. These genuinely overlap ingredients
+in the present positive parabolic and Jacquet shift construction.
+The current theorem uses the native Core finite-place matrices, Mathlib
+coinvariants and adopted quotient Haar, producing the common denominator
+and absolute convergence of the genuine local zeta integrals.
+We claim no novelty for these ingredients or the classical JPSS theorem,
+and neither copy nor import the external files.

@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Core.Geometry.Lorentzian.ManifoldDivergence.Measures
 public import TruthMines.Core.Geometry.Lorentzian.NullOptics.Expansion
+import TruthMines.Core.Geometry.Lorentzian.ConnectionCoefficients
 public import Mathlib.Geometry.Manifold.Instances.Real
 import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 import Mathlib.Geometry.Manifold.VectorField.LieBracket
@@ -1019,7 +1020,7 @@ theorem metricDivergence_eq_covDivergence (hadm : AdmissibleModel I M) [T2Space 
       (hU_open.mem_nhds hpU) hX_eq_sum
     rw [hcongr]
     change (cov (fun q => ∑ j ∈ Finset.univ, (Xc j • E_fld j) q) p) (b i) = _
-    rw [NullOptics.connection_sum cov p (fun j => Xc j • E_fld j) Finset.univ (fun j _ => (hXc_md j).smul_section (hE_md j p hpU)),
+    rw [ConnectionCoefficients.connection_sum cov p (fun j => Xc j • E_fld j) Finset.univ (fun j _ => (hXc_md j).smul_section (hE_md j p hpU)),
       sum_apply]
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [cov.isCovariantDerivativeOnUniv.leibniz (hE_md j p hpU) (hXc_md j),

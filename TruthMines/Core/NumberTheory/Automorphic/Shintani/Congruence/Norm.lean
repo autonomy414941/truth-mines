@@ -30,15 +30,14 @@ namespace TruthMines.Core.NumberTheory.Automorphic.Shintani.Congruence
 
 section FiniteCoefficients
 
-variable {R S k l ι : Type*} [CommRing R] [CommRing S] [Algebra R S] [Finite R] [Finite S]
-variable [Field k] [Fintype k] [Field l] [Finite l] [Algebra k l] [Fintype ι] [Nonempty ι]
+variable {R S ι : Type*} [CommRing R] [CommRing S] [Algebra R S] [Finite R] [Finite S]
+variable [Fintype ι] [Nonempty ι]
 
-private theorem normClassesFromCyclicResidue (n d : ℕ)
+private theorem normClassesFromCyclicCoefficients (n d : ℕ)
     (σ : S ≃ₐ[R] S) (hσ : σ ^ d = 1) (b : Basis ι R S)
-    (q : S →+* l) (hq : Function.Surjective q) (hker : ∀ x, q x = 0 → IsNilpotent x)
-    (hd : Module.finrank k l = d)
-    (hres : ∀ z : S, q (σ z) = FiniteField.frobeniusAlgEquivOfAlgebraic k l (q z))
-    (t : S) (ht : ∑ j ∈ Finset.range d, (σ.toRingEquiv ^ j) t = 1)
+    (hN : ∀ (p : S[X]), p.Monic → ∀ (hσp : p.map σ.toRingHom = p) (u : (AdjoinRoot p)ˣ),
+      monicUnitAut σ.toRingEquiv p hσp u = u →
+        ∃ c : (AdjoinRoot p)ˣ, twistedNorm (monicUnitAut σ.toRingEquiv p hσp) d c = u)
     (hi : Function.Injective (algebraMap R S))
     (hfix : ∀ x : S, σ x = x → ∃ r : R, algebraMap R S r = x) :
     let F := glCoefficients n σ
@@ -58,13 +57,6 @@ private theorem normClassesFromCyclicResidue (n d : ℕ)
   have hF : F ^ d = 1 := by
     change (glCoefficients n σ) ^ d = _
     rw [← map_pow, hσ, map_one]
-  have hσR : σ.toRingEquiv ^ d = 1 := by
-    apply RingEquiv.ext
-    intro z
-    have h := DFunLike.congr_fun hσ z
-    rw [RingAut.coe_pow]
-    rw [AlgEquiv.coe_pow] at h
-    exact h
   let : Finite (GeneralLinearGroup (Fin n) R) := Finite.of_injective Units.val Units.val_injective
   let : Finite (GeneralLinearGroup (Fin n) S) := Finite.of_injective Units.val Units.val_injective
   have hfix' (a : S) : σ a = a ↔ ∃ b : R, algebraMap R S b = a := by
@@ -80,16 +72,6 @@ private theorem normClassesFromCyclicResidue (n d : ℕ)
       exact (e y).property
   have hReflect (A B : GeneralLinearGroup (Fin n) R) : IsConj (i A) (i B) → IsConj A B :=
     isConj_generalLinear_of_isConj_map_of_basis b A B
-  have hN (p : S[X]) (hp : p.Monic) (hσp : p.map σ.toRingHom = p) (u : (AdjoinRoot p)ˣ)
-      (hu : monicUnitAut σ.toRingEquiv p hσp u = u) :
-      ∃ c : (AdjoinRoot p)ˣ, twistedNorm (monicUnitAut σ.toRingEquiv p hσp) d c = u := by
-    rw [← hd]
-    have hn : σ.toRingEquiv ^ Module.finrank k l = 1 := by rw [hd]; exact hσR
-    have htn : ∑ j ∈ Finset.range (Module.finrank k l), (σ.toRingEquiv ^ j) t = 1 := by
-      rw [hd]
-      exact ht
-    exact monicNilpotentNorm_surjective (S := S) (k := k) (L := l) q hq hker σ.toRingEquiv
-      hn hres t htn p hp hσp u hu
   exact intrinsicCyclicNormClasses F d hF i (glMap_injective _ hi n) hfixGL hReflect
     (central_matrix_norm_of_monicNorm σ d hN)
 
@@ -101,12 +83,30 @@ variable {K L : Type*} [Field K] [Field L] [NumberField K] [NumberField L] [Alge
 variable [IsGalois K L] {v : FinPlace K} {w : FinPlace L}
 
 set_option maxHeartbeats 600000 in
-/-- Full principal-congruence-level norm correspondence, with intrinsic
-identification of classes, stabilizer isomorphism and exact weights. -/
-theorem principalCongruenceNormStatement_proof
+/-- Shared arithmetic input for norms in the full matrix algebra and in
+arbitrary finite orders: the genuine equivariant normal basis, fixed
+coefficient descent, and the surjective unit norm in each fixed monic algebra. -/
+theorem actualCongruenceArithmeticNormInputs
     (hw : (Place.fin w).comap (algebraMap K L) = Place.fin v)
-    {g : Gal(L/K)} (hg : IsArithFrobAt (𝓞 K) g w.asIdeal) (n m : ℕ) :
-    principalCongruenceNormStatement hw hg n m := by
+    (he : w.relE (algebraMap K L) = 1)
+    {g : Gal(L/K)} (hg : IsArithFrobAt (𝓞 K) g w.asIdeal) (m : ℕ) (hm : 0 < m) :
+    letI := Place.mapAlgebra (algebraMap K L) hw
+    let V := integers v.place.Completion
+    let W := integers w.place.Completion
+    let I := maximalIdeal V ^ m
+    let R := V ⧸ I
+    let S := W ⧸ I.map (algebraMap V W)
+    let D := stabilizer Gal(L/K) (Place.fin w)
+    let g₀ : D := ⟨g, FinPlace.mem_stabilizer_of_isArithFrobAt hg⟩
+    let d := w.relF (algebraMap K L)
+    let act : D →* (S ≃ₐ[R] S) := (quotientFrobHom I).comp (actualIntegerFrobHom hw)
+    let σ := act g₀
+    ∃ b : Basis D R S, (∀ a c, act a (b c) = b (a * c)) ∧ σ ^ d = 1 ∧
+      Function.Injective (algebraMap R S) ∧
+      (∀ x : S, σ x = x → ∃ r : R, algebraMap R S r = x) ∧
+      ∀ (p : S[X]), p.Monic → ∀ (hσp : p.map σ.toRingHom = p) (u : (AdjoinRoot p)ˣ),
+        monicUnitAut σ.toRingEquiv p hσp u = u →
+          ∃ c : (AdjoinRoot p)ˣ, twistedNorm (monicUnitAut σ.toRingEquiv p hσp) d c = u := by
   let := Place.mapAlgebra (algebraMap K L) hw
   let : FiniteDimensional v.place.Completion w.place.Completion := Place.mapAlgebra_finite _ hw
   let V := integers v.place.Completion
@@ -122,20 +122,14 @@ theorem principalCongruenceNormStatement_proof
   let d := w.relF (algebraMap K L)
   let act : D →* (S ≃ₐ[R] S) := (quotientFrobHom I).comp (actualIntegerFrobHom hw)
   let σ := act g₀
-  let F : MulAut (GeneralLinearGroup (Fin n) S) := glCoefficients n σ
-  change 0 < m → w.relE (algebraMap K L) = 1 → _
-  intro hm he
   have hJ : J = maximalIdeal W ^ m :=
     map_maximalIdeal_pow_of_full_residue_degree (actual_unramified_full_residue_degree hw he) m
   have hgd : g₀ ^ d = 1 := arithmeticFrob_pow_relF hw he hg
   have hσ : σ ^ d = 1 := by change (act g₀)^d = _; rw [← map_pow, hgd, map_one]
-  have hF : F ^ d = 1 := by change (glCoefficients n σ)^d = _; rw [← map_pow, hσ, map_one]
-  refine ⟨hJ, hF, ?_⟩
   let : Fintype D := Fintype.ofFinite _
   let : Fintype k := Fintype.ofFinite _
   let : Module.Finite k l := Module.Finite.of_finite
   let : Algebra.IsAlgebraic k l := Algebra.IsAlgebraic.of_finite k l
-  let : Finite R := actual_finite_congruence_ring v m
   let : Finite S := by
     change Finite (W ⧸ J)
     rw [hJ]
@@ -167,9 +161,58 @@ theorem principalCongruenceNormStatement_proof
     rw [Nat.card_eq_fintype_card] at hx
     exact hx
   have hd : Module.finrank k l = d := actual_residue_finrank hw
-  exact normClassesFromCyclicResidue (R := R) (S := S) (k := k) (l := l) n d σ hσ b q hq hqker
-    hd hqF t ht hCyc.1 hCyc.2.2
+  have hσR : σ.toRingEquiv ^ d = 1 := by
+    apply RingEquiv.ext
+    intro z
+    have h := DFunLike.congr_fun hσ z
+    rw [RingAut.coe_pow]
+    rw [AlgEquiv.coe_pow] at h
+    exact h
+  have hn : σ.toRingEquiv ^ Module.finrank k l = 1 := by rw [hd]; exact hσR
+  have htn : ∑ j ∈ Finset.range (Module.finrank k l), (σ.toRingEquiv ^ j) t = 1 := by
+    rw [hd]
+    exact ht
+  refine ⟨b, hb, hσ, hCyc.1, hCyc.2.2, ?_⟩
+  intro p hp hs u hu
+  change ∃ c : (AdjoinRoot p)ˣ, twistedNorm (monicUnitAut σ.toRingEquiv p hs) d c = u
+  rw [← hd]
+  exact monicNilpotentNorm_surjective (S := S) (k := k) (L := l) q hq hqker
+    σ.toRingEquiv hn hqF t htn p hp hs u hu
 
+set_option maxHeartbeats 600000 in
+/-- Full principal-congruence-level norm correspondence, with intrinsic
+identification of classes, stabilizer isomorphism and exact weights. -/
+theorem principalCongruenceNormStatement_proof
+    (hw : (Place.fin w).comap (algebraMap K L) = Place.fin v)
+    {g : Gal(L/K)} (hg : IsArithFrobAt (𝓞 K) g w.asIdeal) (n m : ℕ) :
+    principalCongruenceNormStatement hw hg n m := by
+  let := Place.mapAlgebra (algebraMap K L) hw
+  let : FiniteDimensional v.place.Completion w.place.Completion := Place.mapAlgebra_finite _ hw
+  let V := integers v.place.Completion
+  let W := integers w.place.Completion
+  let I := maximalIdeal V ^ m
+  let J := I.map (algebraMap V W)
+  let R := V ⧸ I
+  let S := W ⧸ J
+  let D := stabilizer Gal(L/K) (Place.fin w)
+  let g₀ : D := ⟨g,FinPlace.mem_stabilizer_of_isArithFrobAt hg⟩
+  let d := w.relF (algebraMap K L)
+  let act : D →* (S ≃ₐ[R] S) := (quotientFrobHom I).comp (actualIntegerFrobHom hw)
+  let σ := act g₀
+  let F : MulAut (GeneralLinearGroup (Fin n) S) := glCoefficients n σ
+  change 0 < m → w.relE (algebraMap K L) = 1 → _
+  intro hm he
+  have hJ : J = maximalIdeal W ^ m :=
+    map_maximalIdeal_pow_of_full_residue_degree (actual_unramified_full_residue_degree hw he) m
+  obtain ⟨b, _, hσ, hi, hfix, hN⟩ := actualCongruenceArithmeticNormInputs hw he hg m hm
+  have hF : F ^ d = 1 := by change (glCoefficients n σ)^d = _; rw [← map_pow, hσ, map_one]
+  let : Fintype D := Fintype.ofFinite _
+  let : Finite R := actual_finite_congruence_ring v m
+  let : Finite S := by
+    change Finite (W ⧸ J)
+    rw [hJ]
+    exact actual_finite_congruence_ring w m
+  exact ⟨hJ, hF, normClassesFromCyclicCoefficients n d σ hσ b hN hi hfix⟩
 
 end LocalNorm
 

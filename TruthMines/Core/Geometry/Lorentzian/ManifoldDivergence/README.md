@@ -14,7 +14,7 @@ parallel metric proxies or re-implemented partitions of unity:
 * `TruthMines.Core.Geometry.Lorentzian.Basic` (`PseudoRiemannianMetric`,
   `LorentzianMetric`), `ChartIndex` (`ChartMetricGram.gram`,
   `ChartMetricGram.gram_unit`), `LeviCivitaChart` (`Compatible`, `koszul`),
-  `ChartFrame` (`constVector_bracket`), `NullOptics.TraceRate` (`connection_sum`),
+  `ChartFrame` (`constVector_bracket`), `ConnectionCoefficients` (`connection_sum`),
   `NullOptics.Expansion` (`expansion`), `TruthMines.Core.Analysis.CompactTests`
   (`IsC1TestOn`), and `TruthMines.Core.LinearAlgebra.Determinant.Jacobi`
   (derivation counterpart of `hasFDerivWithinAt_det`).
@@ -67,7 +67,7 @@ parallel metric proxies or re-implemented partitions of unity:
   `riemannian_divergence_theorem`, `lorentzian_divergence_theorem`,
   `global_divergence_eq_zero_of_boundary_empty`),
   `metricVolumeMeasure_boundary_eq_zero`, the Levi-Civita bridge
-  (`NullOptics.expansion`, `NullOptics.connection_sum`, `metricDivergence_eq_covDivergence`,
+  (`NullOptics.expansion`, `ConnectionCoefficients.connection_sum`, `metricDivergence_eq_covDivergence`,
   `global_divergence_theorem_of_leviCivita`,
   `boundaryless_divergence_eq_zero_of_leviCivita`), and non-vacuity witnesses on
   `Set.Icc (0 : ℝ) 1` (`riemannian_divergence_witness_Icc` with `g = dx²`,

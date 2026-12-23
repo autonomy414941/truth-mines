@@ -739,6 +739,41 @@ spin characters with one inverse dimension squared per handle. This uses
 the full product Haar measure on the handle variables; it does not identify
 a continuum heat-kernel measure.
 
+### Exact spin-foam partition on the four-dimensional torus
+
+Import [WilsonPartition](WilsonSpinFoam/WilsonPartition.lean) and use
+`WilsonSpinFoam.wilson_spin_foam_duality` for the unnormalized native
+`partitionFunction 2 L β`, at any positive coupling and any nonzero side
+lengths. Its absolutely convergent series runs over all actual SU(2) spin
+labels on the plaquettes. Each summand is a product of explicit modified
+Bessel weights and a finite contraction of orthogonal link projectors.
+These project onto the invariants of the oriented incident tensors;
+coincident links on a thin torus remain separate tensor factors. No
+plaquette-independence assumption, continuum limit or mass-gap claim is made.
+The underlying [contraction](WilsonSpinFoam/PlaquetteContraction.lean)
+works on arbitrary finite quadrangle data for second-countable compact groups with normalized
+two-sided Haar measure. The classical source is
+[Oeckl–Pfeiffer, equation (3.8) in the proof of Theorem 3.1](https://arxiv.org/abs/hep-th/0008095).
+For the final site-factorized Theorem 3.1, equation (3.12), import
+[SiteLocal](WilsonSpinFoam/SiteLocal.lean) and use
+`WilsonSpinFoam.SiteLocal.wilson_site_duality`. Each link now carries one
+orthonormal intertwiner label. Each site factor contains only a finite sum
+over corners at that site. With the native action the unnormalized character
+coefficient has an extra factor exp(−β) per plaquette compared to a Wilson
+action without the additive constant.
+
+For the normalized expectation of an **arbitrary spin network**, import
+[NetworkDuality](WilsonSpinFoam/NetworkDuality.lean).
+`WilsonSpinFoam.Network.wilson_network_site_duality` implements
+[Oeckl–Pfeiffer, Theorem 3.3, equations (3.17)–(3.19)](https://arxiv.org/abs/hep-th/0008095).
+The inserted link representation is tensored into the incidence representation
+*before* taking its invariant subspace. Each external site intertwiner is
+contracted with only the magnetic indices at that site. The outer series
+converges absolutely after the finite intertwiner contractions. The native
+orthonormal spin network differs from the source's unscaled observable by
+the product of square roots of its link-representation dimensions; see
+`Network.spinTensorObservable_eq`.
+
 ### Wilson boundary Schwinger sampling
 
 [`BoundarySchwingerSample.lean`](BoundarySchwingerSample.lean) and

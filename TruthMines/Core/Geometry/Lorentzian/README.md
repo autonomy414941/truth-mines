@@ -45,6 +45,8 @@ the global black-hole boundary conditions.
 * [KillingEquation.lean](KillingEquation.lean) identifies the metric Lie derivative with the symmetrized covariant derivative of a differentiable field. It gives a bilinear vanishing criterion on arbitrary local tests.
 * [The chart comparison](../../../BlackHoleUniqueness/ManifoldKilling.lean) identifies this condition with the existing four-dimensional Killing equation, without assuming a coordinate identity. The [polar realization](../../../BlackHoleUniqueness/IntrinsicPolarKilling.lean) constructs the two chartwise smooth metrics from their actual distorted-Kerr coefficients.
 
+* [KillingTransport/](KillingTransport/README.md) proves the classical intrinsic second covariant derivative formula, global first-jet rigidity on connected smooth manifolds, and the sharp bound of ten independent Killing fields in 4D, attained on the actual Minkowski metric.
+
 ## Marked spacelike developments: pointwise comparison and rigidity
 
 * [LocalIsometry](LocalIsometry.lean) defines smooth isometries of open sets by equality of the true tangent pairings. [SpacelikeMarking](SpacelikeMarking.lean) models genuine smooth embeddings with unit timelike normal and positive induced form. In any finite codimension-one model its two-sided collar is **constructed**, with the original tangential parametrization and prescribed normal. [SpacelikeCollar](SpacelikeCollar.lean) supplies the transverse inverse function argument used here.
@@ -62,4 +64,4 @@ the global black-hole boundary conditions.
 
 ## Manifold divergence and boundary-flux theorem
 
-* [ManifoldDivergence/](ManifoldDivergence/README.md) proves the global Riemannian and Lorentzian divergence / Stokes boundary-flux theorems on compact Hausdorff smooth manifolds with boundary (`𝓡∂ (m + 1)`) and without boundary, built directly on `PseudoRiemannianMetric`, `LorentzianMetric`, `ChartMetricGram`, `LeviCivitaChart`, `ChartFrame`, Mathlib's `SmoothPartitionOfUnity`, and `MeasureTheory.Integral.DivergenceTheorem`, together with a Levi-Civita `CovariantDerivative` divergence bridge (reusing `NullOptics.expansion` and `NullOptics.connection_sum`) and non-vacuity witnesses on `[0, 1]`.
+* [ManifoldDivergence/](ManifoldDivergence/README.md) proves the global Riemannian and Lorentzian divergence / Stokes boundary-flux theorems on compact Hausdorff smooth manifolds with boundary (`𝓡∂ (m + 1)`) and without boundary, built directly on `PseudoRiemannianMetric`, `LorentzianMetric`, `ChartMetricGram`, `LeviCivitaChart`, `ChartFrame`, Mathlib's `SmoothPartitionOfUnity`, and `MeasureTheory.Integral.DivergenceTheorem`, together with a Levi-Civita `CovariantDerivative` divergence bridge (reusing `NullOptics.expansion` and `ConnectionCoefficients.connection_sum`) and non-vacuity witnesses on `[0, 1]`.
