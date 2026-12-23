@@ -207,3 +207,31 @@ local `SatakeParameter` side and global finite-order `CFT.Hecke`
 principal-series fibers; global cuspidal `GL_n(𝔸_F)` representations, Strong
 Multiplicity One for `n ≥ 2`, and the Arthur–Clozel trace-formula base-change
 lift remain separate work.
+
+## Minimal-parabolic Whittaker uniqueness
+
+[Whittaker/PrincipalSeries.lean](Whittaker/PrincipalSeries.lean) proves the
+minimal-parabolic Rodier theorem for the actual smooth normalized unramified
+principal series. At any Core finite place and rank, every smooth character of
+the upper unipotent subgroup that is nontrivial on each simple root has a
+one-dimensional twisted Jacquet quotient. The induced representation may be
+reducible. The equivalence `Whittaker.whittakerCoinvariantsEquiv` is identified
+with the normalized Haar integral on the compactly supported open-cell
+vectors by `Whittaker.whittakerCoinvariantsEquiv_openCell`. The callable
+`Whittaker.whittakerFunctional` has the actual character covariance and is
+unique up to scalar. `Whittaker.StandardCharacter.standardGenericCharacter`
+gives a genuine smooth generic character at every finite place by reusing the
+arithmetic local additive character and its bounded dual unit ball.
+
+The argument uses the original Bruhat decomposition and the actual compact
+flag quotient, not a finite model of it. Southwest ranks separate the cells;
+a compact unipotent exhaustion and Mathlib's open-orbit theorem control compact supports
+on each locally closed cell. Compact averaging reuses
+[the existing fixed-vector theorem](CompactInvariants/Exactness.lean).
+Nonlongest cells are removed by a simple-root stabilizer whose character is
+nontrivial, and the free longest orbit is handled by the existing normalized
+unipotent Haar measure. See
+[Casselman–Shalika (1980), Corollaries 1.7–1.8](https://numdam.org/item/CM_1980__41_2_207_0.pdf#page=8).
+This is uniqueness and existence, not the explicit Casselman–Shalika
+spherical value formula or a claim of absolute convergence on arbitrary
+principal-series vectors.
