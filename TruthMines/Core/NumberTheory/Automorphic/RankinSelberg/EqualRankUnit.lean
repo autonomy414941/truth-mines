@@ -2,6 +2,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.MirabolicStandardTest
+public import TruthMines.Core.NumberTheory.Automorphic.LocalIntegralDeterminant
 public import Mathlib.Analysis.SpecialFunctions.Pow.Complex
 public import Mathlib.MeasureTheory.Integral.Bochner.Set
 public import Mathlib.MeasureTheory.Measure.OpenPos
@@ -74,24 +75,6 @@ private noncomputable abbrev lastLevi (v : FinPlace K) (n : ℕ) :
 
 local notation "iL[" v "," n "]" => (lastLevi v n)
 
-private theorem integral_det_norm_one {m : ℕ} {g : FinitePlaceGL m v}
-    (hg : g ∈ finitePlaceIntegralSubgroup m v) : ‖g.val.det‖ = 1 := by
-  let O := (Place.fin v).subring
-  have hle {a : FinitePlaceGL m v} (ha : a ∈ finitePlaceIntegralSubgroup m v) :
-      ‖a.val.det‖ ≤ 1 := by
-    obtain ⟨b, rfl⟩ := ha
-    change ‖Matrix.det (O.subtype.mapMatrix b.val)‖ ≤ 1
-    rw [← RingHom.map_det]
-    exact (Place.mem_subring_fin v _).1 b.val.det.prop
-  have hinv := hle ((finitePlaceIntegralSubgroup m v).inv_mem hg)
-  have hprod : ‖g.val.det‖ * ‖g⁻¹.val.det‖ = 1 := by
-    rw [← norm_mul, ← Matrix.det_mul, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-      Matrix.det_one, norm_one]
-  exact le_antisymm (hle hg) (by
-    calc
-      1 = ‖g.val.det‖ * ‖g⁻¹.val.det‖ := hprod.symm
-      _ ≤ ‖g.val.det‖ * 1 := mul_le_mul_of_nonneg_left hinv (norm_nonneg _)
-      _ = ‖g.val.det‖ := mul_one _)
 
 private theorem levi_det (A : Gn n Fv) : (iL[v,n] A).val.det = A.val.det := by
   change (Matrix.reindex finSumFinEquiv finSumFinEquiv
@@ -464,7 +447,7 @@ private theorem exists_equalRank_unit_integrand
     have hd : ‖(u.val * (iL[v,n] A * k)).val.det‖ = 1 := by
       rw [Units.val_mul, Units.val_mul, Matrix.det_mul, Matrix.det_mul,
         hdu, one_mul, levi_det v A, norm_mul,
-        integral_det_norm_one v (hMle hA), integral_det_norm_one v hk.1, mul_one]
+        finitePlaceIntegralSubgroup_norm_det v (hMle hA), finitePlaceIntegralSubgroup_norm_det v hk.1, mul_one]
     have hAM : A ∈ {a : Gn n Fv | ∃ u : Gn.N n Fv, ∃ b ∈ M, a = u.val * b} :=
       ⟨1, A, hA, by simp⟩
     rw [hTu, hTr _ _ hk, hMT, Set.indicator_of_mem hAM,

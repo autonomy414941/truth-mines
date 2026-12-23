@@ -100,3 +100,24 @@ gives a level-controlled diagonal unit indicator in the rank-two
 Kirillov model over $\mathbb Q_p$. It does not give a paired equal-rank
 quotient integral. The present proof does not claim its quantitative
 level bound.
+
+
+## Laurent-polynomial subspace
+
+[EqualRankLaurent.lean](EqualRankLaurent.lean) defines the genuine zeta
+integral on the left unipotent quotient. For a right-invariant quotient
+measure satisfying the normalized Weil formula, every Laurent monomial
+\(q^{-ks}\), \(k\in\mathbb Z\), is the integral of a single test triple
+that is absolutely convergent at every complex exponent. The proof
+translates the unit test on the right and uses an actual diagonal
+matrix with determinant a uniformizer to power \(-k\). It follows that
+evaluations at \(q^{-s}\) of Laurent polynomials belong to the complex
+span of genuine, everywhere absolutely convergent test integrals
+(`finitePlaceLaurentEvaluate_mem_entireEqualRankZetaSpan_of_weil`).
+
+The group-side input is the unimodularity of the actual finite-place
+\(\mathrm{GL}_n\): the left and right matrix Jacobians cancel against the
+same determinant density, so every left Haar measure on this group is
+right invariant. The local quotient-measure hypotheses remain explicit.
+This does not establish the rationality of arbitrary test integrals,
+their full fractional ideal, or the local Euler denominator.
