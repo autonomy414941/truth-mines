@@ -42,16 +42,9 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 
 /-- Bounded measurable weights that vanish outside a ball are square integrable. -/
 lemma memLp_two_of_bounded_of_support {ψ : E → ℂ} (hψ : AEStronglyMeasurable ψ volume) {M R : ℝ≥0}
-    (hM : ∀ v, ‖ψ v‖ ≤ M) (hR : ∀ v, (R : ℝ) < ‖v‖ → ψ v = 0) : MemLp ψ 2 volume := by
-  have hs : MeasurableSet (closedBall (0 : E) R) := measurableSet_closedBall
-  have h1 : MemLp ((closedBall (0 : E) R).indicator fun _ => (M : ℝ)) 2 volume :=
-    memLp_indicator_const 2 hs.nullMeasurableSet _ (Or.inr measure_closedBall_lt_top.ne)
-  refine h1.mono hψ (.of_forall fun v => ?_)
-  by_cases hv : ‖v‖ ≤ R
-  · rw [indicator_of_mem (by simpa using hv)]
-    exact (hM v).trans (le_abs_self _)
-  · rw [hR v (not_le.mp hv), norm_zero]
-    exact norm_nonneg _
+    (hM : ∀ v, ‖ψ v‖ ≤ M) (hR : ∀ v, (R : ℝ) < ‖v‖ → ψ v = 0) : MemLp ψ 2 volume :=
+  (HasCompactSupport.intro (isCompact_closedBall (0 : E) R) fun v hv =>
+    hR v (by simpa using hv)).memLp_of_bound hψ M (.of_forall hM)
 
 /-- **Averaging lemma for `v · ∇ₓ f = g`.** For `f, g ∈ L²(E × E)` and a bounded measurable weight that
 vanishes outside a ball, the velocity average lies in `H^{1/2}(E)`. -/

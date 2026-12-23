@@ -68,7 +68,8 @@ variable {X : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X] [FiniteDim
 /-- An estimate against Schwartz functions with a bounded weight extends to square integrable
 functions. -/
 lemma enorm_integral_le_of_schwartz {r : X → ℂ} (hr : MemLp r 2) {w : X → ℝ}
-    (hwm : AEStronglyMeasurable w volume) (hw0 : ∀ ξ, 0 ≤ w ξ) {w₀ : ℝ} (hw : ∀ ξ, w ξ ≤ w₀) {H : ℝ≥0∞} (hH : H ≠ ⊤)
+    (hwm : AEStronglyMeasurable w volume) (hw0 : ∀ ξ, 0 ≤ w ξ) {w₀ : ℝ} (hw : ∀ ξ, w ξ ≤ w₀)
+    {H : ℝ≥0∞} (hH : H ≠ ⊤)
     (h : ∀ φ : 𝓢(X, ℂ), ‖∫ ξ, r ξ * φ ξ‖ₑ ≤ H * eLpNorm (fun ξ => w ξ • φ ξ) 2 volume)
     {q : X → ℂ} (hq : MemLp q 2) :
     ‖∫ ξ, r ξ * q ξ‖ₑ ≤ H * eLpNorm (fun ξ => w ξ • q ξ) 2 volume := by
@@ -131,7 +132,8 @@ lemma enorm_integral_le_of_schwartz {r : X → ℂ} (hr : MemLp r 2) {w : X → 
 /-- If `r` is bounded in the dual of a weighted space with weight `w² ≤ K |ξ|^{-α}`, then
 `∫ |ξ|^α |r|²` is finite. -/
 lemma lintegral_rpow_mul_le_of_dual {r : X → ℂ} (hr : MemLp r 2) {w : X → ℝ}
-    (hwm : AEStronglyMeasurable w volume) (hw0 : ∀ ξ, 0 ≤ w ξ) {w₀ : ℝ} (hw : ∀ ξ, w ξ ≤ w₀) {H : ℝ≥0∞} (hH : H ≠ ⊤)
+    (hwm : AEStronglyMeasurable w volume) (hw0 : ∀ ξ, 0 ≤ w ξ) {w₀ : ℝ} (hw : ∀ ξ, w ξ ≤ w₀)
+    {H : ℝ≥0∞} (hH : H ≠ ⊤)
     {α K : ℝ} (hα : 0 < α) (hK0 : 0 ≤ K) (hK : ∀ ξ, ξ ≠ 0 → ‖ξ‖ ^ α * w ξ ^ 2 ≤ K)
     (h : ∀ φ : 𝓢(X, ℂ), ‖∫ ξ, r ξ * φ ξ‖ₑ ≤ H * eLpNorm (fun ξ => w ξ • φ ξ) 2 volume) :
     ∫⁻ ξ, ENNReal.ofReal (‖ξ‖ ^ α) * ‖r ξ‖ₑ ^ 2 ≤ H ^ 2 * ENNReal.ofReal K := by

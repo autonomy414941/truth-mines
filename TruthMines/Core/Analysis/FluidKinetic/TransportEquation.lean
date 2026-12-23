@@ -132,7 +132,8 @@ private lemma integrable_smul_slicePairing (ha : Continuous a) (hf : MemLp f 2 (
           image_eq_zero_of_notMem_tsupport fun h => hp (tsupport_fderiv_subset ℝ h)
         simp [this]
       · simp [image_eq_zero_of_notMem_tsupport hp]
-    refine (hf.integrable_mul (hc.memLp_of_hasCompactSupport hs : MemLp _ 2 _)).congr (.of_forall fun p => ?_)
+    refine (hf.integrable_mul (hc.memLp_of_hasCompactSupport hs : MemLp _ 2 _)).congr
+      (.of_forall fun p => ?_)
     simp only [Pi.mul_apply, Complex.real_smul]
     ring
   · have hc : Continuous fun p : X × V => χ p.2 • θ p.1 := by fun_prop
@@ -142,7 +143,8 @@ private lemma integrable_smul_slicePairing (ha : Continuous a) (hf : MemLp f 2 (
       rcases hp with hp | hp
       · simp [image_eq_zero_of_notMem_tsupport hp]
       · simp [image_eq_zero_of_notMem_tsupport hp]
-    refine (hg.integrable_mul (hc.memLp_of_hasCompactSupport hs : MemLp _ 2 _)).congr (.of_forall fun p => ?_)
+    refine (hg.integrable_mul (hc.memLp_of_hasCompactSupport hs : MemLp _ 2 _)).congr
+      (.of_forall fun p => ?_)
     simp only [Pi.mul_apply, Complex.real_smul]
     ring
 
@@ -209,7 +211,8 @@ private lemma ae_slice_of_hasCompactSupport (ha : Continuous a) (hf : MemLp f 2 
 private def SliceEq (a : X) (u w : X → ℂ) (φ : 𝓢(X, ℂ)) : Prop :=
   ∫ x, (u x * fderiv ℝ φ x a + w x * φ x) = 0
 
-private def toGraph (φ : 𝓢(X, ℂ)) : Lp ℂ 2 (volume : Measure X) × Lp (X →L[ℝ] ℂ) 2 (volume : Measure X) :=
+private def toGraph (φ : 𝓢(X, ℂ)) :
+    Lp ℂ 2 (volume : Measure X) × Lp (X →L[ℝ] ℂ) 2 (volume : Measure X) :=
   (φ.toLp 2, (SchwartzMap.fderivCLM ℝ X ℂ φ).toLp 2)
 
 private lemma sliceEq_of_mem_closure {u w : X → ℂ} (hu : MemLp u 2) (hw : MemLp w 2) (a : X)

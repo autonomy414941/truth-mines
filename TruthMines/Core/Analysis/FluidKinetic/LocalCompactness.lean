@@ -77,32 +77,25 @@ theorem fourierInv_toLp_ae_eq {q : X → ℂ} (h1 : Integrable q) (h2 : MemLp q 
   have e1 := congrArg (fun T : 𝓢'(X, ℂ) => T Φ) (Lp.fourierInv_toTemperedDistribution_eq (h2.toLp q))
   simp only [TemperedDistribution.fourierInv_apply, Lp.toTemperedDistribution_apply,
     smul_eq_mul] at e1
-  have hint : Integrable (fun p : X × X => Φ p.1 * (Real.fourierChar ⟪p.2, p.1⟫ • q p.2))
-      ((volume : Measure X).prod volume) := by
-    have h3 : Integrable (fun p : X × X => Φ p.1 * q p.2) ((volume : Measure X).prod volume) :=
-      Φ.integrable.mul_prod h1
-    refine h3.mono ?_ (.of_forall fun p => ?_)
-    · have hc : Continuous fun p : X × X => Real.fourierChar ⟪p.2, p.1⟫ :=
-        Real.continuous_fourierChar.comp (by fun_prop)
-      exact (Φ.continuous.comp continuous_fst).aestronglyMeasurable.mul
-        (hc.aestronglyMeasurable.smul h1.aestronglyMeasurable.comp_snd)
-    · rw [norm_mul, norm_mul, Circle.norm_smul]
   calc ∫ x, φ x • (𝓕⁻ (h2.toLp q) : Lp ℂ 2 (volume : Measure X)) x
       = ∫ x, Φ x * (𝓕⁻ (h2.toLp q) : Lp ℂ 2 (volume : Measure X)) x := by
         simp only [hΦ, Complex.real_smul]
     _ = ∫ ξ, (𝓕⁻ Φ : 𝓢(X, ℂ)) ξ * (h2.toLp q) ξ := e1.symm
-    _ = ∫ ξ, (∫ x, Φ x * (Real.fourierChar ⟪ξ, x⟫ • q ξ)) := by
+    _ = ∫ ξ, 𝓕⁻ (Φ : X → ℂ) ξ • q ξ := by
         refine integral_congr_ae ?_
         filter_upwards [h2.coeFn_toLp] with ξ hξ
-        rw [hξ, SchwartzMap.fourierInv_coe, Real.fourierInv_eq, ← integral_mul_const]
-        refine integral_congr_ae (.of_forall fun x => ?_)
-        simp only [Circle.smul_def, smul_eq_mul, real_inner_comm ξ x]
-        ring
-    _ = ∫ x, (∫ ξ, Φ x * (Real.fourierChar ⟪ξ, x⟫ • q ξ)) := (integral_integral_swap hint).symm
-    _ = ∫ x, φ x • 𝓕⁻ q x := by
-        refine integral_congr_ae (.of_forall fun x => ?_)
-        simp only [integral_const_mul]
-        rw [hΦ, Real.fourierInv_eq, Complex.real_smul]
+        rw [hξ, SchwartzMap.fourierInv_coe, smul_eq_mul]
+    _ = ∫ x, Φ x • 𝓕⁻ q x := by
+        have hflip : (-innerₗ X).flip = -innerₗ X := by
+          ext x y
+          simp [real_inner_comm]
+        have h := VectorFourier.integral_fourierIntegral_smul_eq_flip (L := -innerₗ X)
+          Real.continuous_fourierChar
+          (by change Continuous fun p : X × X => -⟪p.1, p.2⟫; fun_prop)
+          (Φ.integrable (μ := volume)) h1
+        rw [hflip] at h
+        exact h
+    _ = ∫ x, φ x • 𝓕⁻ q x := by simp only [hΦ, Complex.real_smul, smul_eq_mul]
 
 /-- Restriction of an `L²` function to a measurable set of frequencies. -/
 def freqCutoff {B : Set X} (hB : MeasurableSet B) (r : Lp ℂ 2 (volume : Measure X)) :
@@ -203,8 +196,8 @@ lemma tendsto_eLpNorm_fourierInv_freqCutoff {d : ℕ → Lp ℂ 2 (volume : Meas
 lemma freqCutoff_sub {B : Set X} (hB : MeasurableSet B) (r s : Lp ℂ 2 (volume : Measure X)) :
     freqCutoff hB (r - s) = freqCutoff hB r - freqCutoff hB s := by
   refine Lp.ext ?_
-  filter_upwards [Lp.coeFn_sub (freqCutoff hB r) (freqCutoff hB s), coeFn_freqCutoff hB r, coeFn_freqCutoff hB s,
-    coeFn_freqCutoff hB (r - s), Lp.coeFn_sub r s] with ξ h1 h2 h3 h4 h5
+  filter_upwards [Lp.coeFn_sub (freqCutoff hB r) (freqCutoff hB s), coeFn_freqCutoff hB r,
+    coeFn_freqCutoff hB s, coeFn_freqCutoff hB (r - s), Lp.coeFn_sub r s] with ξ h1 h2 h3 h4 h5
   rw [h1, Pi.sub_apply, h2, h3, h4]
   by_cases hξ : ξ ∈ B
   · simp only [indicator_of_mem hξ, h5, Pi.sub_apply]
@@ -308,7 +301,8 @@ theorem exists_subseq_tendsto_of_lintegral_fourier_le {u : ℕ → Lp ℂ 2 (vol
           Lp ℂ 2 (volume : Measure X)) 2 (volume.restrict K) + H N := by
     intro N hN n
     set hB := measurableSet_closedBall (x := (0 : X)) (ε := (N : ℝ))
-    have e1 : u (k n) - J.symm r' = J.symm (freqCutoff hB (d n)) + J.symm (freqCutoff hB.compl (d n)) := by
+    have e1 : u (k n) - J.symm r' =
+        J.symm (freqCutoff hB (d n)) + J.symm (freqCutoff hB.compl (d n)) := by
       rw [← map_add, freqCutoff_add_freqCutoff_compl]
       simp only [d, map_sub, LinearIsometryEquiv.symm_apply_apply]
     have e2 : (fun x => u (k n) x - (J.symm r') x) =ᵐ[volume.restrict K]
