@@ -2,6 +2,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.Automorphic.Global.RationalLattice
+public import TruthMines.Core.NumberTheory.Automorphic.ParabolicPattern
 public import TruthMines.Core.NumberTheory.Automorphic.UnipotentCoordinates
 public import TruthMines.Core.NumberTheory.Arith.Thesis.Measure
 public import Mathlib.RepresentationTheory.Basic
@@ -650,45 +651,6 @@ open TruthMines.Core.NumberTheory.Arith
 section ParabolicCuspidality
 
 variable {K : Type*} [Field K] [NumberField K]
-
-/-- A function `f : Fin n → ℕ` defines the unipotent radical of a proper standard
-parabolic subgroup of `GL_n` when it is monotone and non-constant (`∃ i j, f i < f j`). -/
-def IsProperParabolicBlockFn {n : ℕ} (f : Fin n → ℕ) : Prop :=
-  Monotone f ∧ ∃ i j : Fin n, f i < f j
-
-/-- Block step function of the `(p, n - p)` standard maximal parabolic subgroup. -/
-def maximalParabolicBlockFn (n p : ℕ) (i : Fin n) : ℕ :=
-  if i.val < p then 0 else 1
-
-/-- Unipotent radical pattern of the `(p, n - p)` standard maximal parabolic subgroup. -/
-def maximalParabolicPattern (n p : ℕ) : Pattern n :=
-  Pattern.ofLT (maximalParabolicBlockFn n p)
-
-@[simp] theorem maximalParabolicPattern_lt {n p : ℕ} (i j : Fin n) :
-    (maximalParabolicPattern n p).lt i j ↔ i.val < p ∧ p ≤ j.val := by
-  simp only [maximalParabolicPattern, Pattern.ofLT_lt, maximalParabolicBlockFn]
-  by_cases hi : i.val < p
-  · by_cases hj : j.val < p
-    · simp [hi, hj]
-    · simp [hi, hj]
-      omega
-  · by_cases hj : j.val < p
-    · simp [hi, hj]
-    · simp [hi, hj]
-
-theorem isProperParabolicBlockFn_maximal {n p : ℕ} (hp1 : 1 ≤ p) (hpn : p < n) :
-    IsProperParabolicBlockFn (maximalParabolicBlockFn n p) := by
-  refine ⟨?_, ⟨⟨0, by omega⟩, ⟨p, hpn⟩, ?_⟩⟩
-  · intro i j hij
-    dsimp [maximalParabolicBlockFn]
-    have hij_val : i.val ≤ j.val := hij
-    by_cases hi : i.val < p
-    · by_cases hj : j.val < p <;> simp [hi, hj]
-    · have hj : ¬ j.val < p := by omega
-      simp [hi, hj]
-  · dsimp [maximalParabolicBlockFn]
-    have h0 : (0 : ℕ) < p := by omega
-    simp [h0]
 
 /-- Left invariance under the closed discrete rational subgroup `GL_n(K) ≤ AdelicGL n K`. -/
 def IsLeftRationalGLInvariant {n : ℕ} (φ : AdelicGL n K → ℂ) : Prop :=
