@@ -7,8 +7,9 @@ This directory belongs to Target 3 (*Critical scaling limits & Loewner evolution
 declarations are in `TruthMines.Core.Probability.StatMech.TriangularLattice`, a part of the
 namespace of the track, because the bond percolation files use some of the same short names. It
 proves Cardy's formula for site percolation at `p = 1 / 2` on the triangular lattice, for the
-equilateral triangle, and the Russo–Seymour–Welsh and one-arm estimates which the proof needs. The
-theorems are classical, and no new result is claimed.
+equilateral triangle, and the Russo–Seymour–Welsh and one-arm estimates which the proof needs. It
+also proves that the laws of the rescaled exploration paths are tight. The theorems are classical,
+and no new result is claimed.
 
 ## Main results
 
@@ -33,6 +34,14 @@ Mathlib's `setBer(Set.univ, p)`. Let `p = 1 / 2`.
    bottom to the top with probability at least `c`.
 4. **One-arm estimate** (`one_arm_triangular`). For every `ε > 0` there is `Λ` such that an open
    path joins distance `r` to distance `R ≥ Λ r` from the origin with probability at most `ε`.
+5. **Exploration path** (`existsUnique_explorationPath`). Colour the boundary of the triangle as in
+   item 2. The interface between the two colours contains exactly one path which joins the two ends
+   of the side with the colour `1`.
+6. **Tightness of the exploration path** (`isTightMeasureSet_explorationCurve`). Rescale the
+   exploration path in the triangle of size `N` by `1 / N`. For `N ≥ 1`, the laws of these paths in
+   the [space of curves modulo reparametrization](../RandomCurves/README.md) are tight. So every
+   sequence of sizes has a subsequence along which the laws converge weakly
+   (`exists_tendsto_explorationLaw`).
 
 ## Proof
 
@@ -56,6 +65,13 @@ each face of a disc is the interface of a colouring of the sites. No embedded cu
   principle it is zero.
 - The crossing probability in item 1 is exactly a boundary value of `h_0` in a triangle of size
   `n + 3` (`measureReal_triangleCrossing`).
+- For item 6, a segment of the exploration path which crosses an annulus gives a connected set of
+  sites of each colour which crosses a slightly smaller annulus. Away from the two ends of the path,
+  the boundary sites in the annulus have only one colour, so the sets of the other colour consist of
+  interior sites. Separate segments use each site at most `6` times. By Menger's theorem, `6 j`
+  crossings give `j` disjoint arms of this colour. By the van den Berg–Kesten inequality, their
+  probability is at most the `j`-th power of the one-arm probability. For large `j` the exponent is
+  larger than `2`, and the theorem of Aizenman and Burchard applies.
 
 ## Modules
 
@@ -85,6 +101,9 @@ each face of a disc is the interface of a colouring of the sites. No embedded cu
 - [`ContourIntegral.lean`](ContourIntegral.lean), [`ScalingLimit.lean`](ScalingLimit.lean): the
   limit, and item 2.
 - [`CardyFormula.lean`](CardyFormula.lean): item 1.
+- [`MultiArm.lean`](MultiArm.lean): the probability of many arms, which may share sites.
+- [`ExplorationPath.lean`](ExplorationPath.lean): item 5, and the sites along the exploration path.
+- [`ExplorationTightness.lean`](ExplorationTightness.lean): item 6.
 
 ## Not treated here
 
@@ -92,7 +111,8 @@ each face of a disc is the interface of a colouring of the sites. No embedded cu
   hypergeometric formula for rectangles.
 - The theorem of Kesten that the critical probability of site percolation on the triangular lattice
   is `1 / 2`. The results are stated for `p = 1 / 2`.
-- The convergence of the exploration path to `SLE_6`.
+- The convergence of the exploration path to `SLE_6`. Item 6 gives limits along subsequences, but
+  they are not identified here.
 
 ## References
 
@@ -103,3 +123,8 @@ each face of a disc is the interface of a colouring of the sites. No embedded cu
 - B. Bollobás and O. Riordan, *Percolation*, Cambridge University Press, 2006, Chapter 7; and *A
   short proof of the Harris–Kesten theorem*, Bull. London Math. Soc. 38 (2006) 470–484.
 - G. Grimmett, *Percolation*, 2nd ed., Springer, 1999, Section 11.7.
+- M. Aizenman, A. Burchard, *Hölder regularity and dimension bounds for random curves*, Duke Math.
+  J. 99 (1999) 419–453 ([arXiv:math/9801027](https://arxiv.org/abs/math/9801027)).
+- F. Camia, C. M. Newman, *Critical percolation exploration path and SLE₆: a proof of convergence*,
+  Probab. Theory Related Fields 139 (2007) 473–519
+  ([arXiv:math/0604487](https://arxiv.org/abs/math/0604487)).
