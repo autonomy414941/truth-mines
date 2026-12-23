@@ -387,7 +387,7 @@ theorem exteriorPairing_separates (k : ℕ) {v w : ⋀[S]^k V}
 
 /-- Ordinary interior product as a bilinear operation in the polyvector
 and the form, using the existing exterior contraction in each fiber. -/
-def exteriorContractionLinear (i k : ℕ) :
+@[expose] def exteriorContractionLinear (i k : ℕ) :
     (⋀[S]^i (Module.Dual S V)) →ₗ[S] (⋀[S]^(i + k) V) →ₗ[S] (⋀[S]^k V) where
   toFun := exteriorContraction S V i k
   map_add' x y := by
@@ -402,6 +402,11 @@ def exteriorContractionLinear (i k : ℕ) :
     apply exteriorPairing_separates S V k
     intro z
     simp only [RingHom.id_apply, LinearMap.smul_apply, map_smul, exteriorContraction_pairing]
+
+/-- Evaluating the existing bilinear interior product gives ordinary contraction. -/
+@[simp] theorem exteriorContractionLinear_apply (i k : ℕ)
+    (x : ⋀[S]^i (Module.Dual S V)) (w : ⋀[S]^(i + k) V) :
+    exteriorContractionLinear S V i k x w = exteriorContraction S V i k x w := rfl
 
 end ExteriorContraction
 
