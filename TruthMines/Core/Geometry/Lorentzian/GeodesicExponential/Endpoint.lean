@@ -35,16 +35,16 @@ theorem endpoint_smooth {τ : ℝ} (ht : τ ∈ Ioo (-F.δ) F.δ) :
     (fun q hq => ⟨ht,hq⟩)
   exact contDiff_fst.comp_contDiffOn h
 
-theorem endpoint_zero (hU : IsOpen U) (hΓ : ContDiffOn ℝ ∞ Γ U)
+theorem endpoint_zero (hU : IsOpen U) (hSpray : ContDiffOn ℝ ∞ (spray Γ) (U ×ˢ (univ : Set E)))
     {τ : ℝ} (ht : τ ∈ Ioo (-F.δ) F.δ)
     {x : E} (hx : (x,(0:E)) ∈ ball (x₀,0) F.r) :
     F.endpoint τ x 0 = x := by
-  simp [endpoint,F.zero_velocity hU hΓ hx ht]
+  simp [endpoint,F.zero_velocity hU hSpray hx ht]
 
 /-- The full Fréchet derivative of the genuine normalized endpoint with
 respect to the initial velocity is the identity at zero. The proof uses
 affine scaling of the trajectory, not a pointwise formal Taylor series. -/
-theorem endpoint_hasFDerivAt_zero (hU : IsOpen U) (hΓ : ContDiffOn ℝ ∞ Γ U)
+theorem endpoint_hasFDerivAt_zero (hU : IsOpen U) (hSpray : ContDiffOn ℝ ∞ (spray Γ) (U ×ˢ (univ : Set E)))
     {τ : ℝ} (ht : τ ∈ Ioo (-F.δ) F.δ) (hτ : τ ≠ 0)
     {x : E} (hx : (x,(0:E)) ∈ ball (x₀,0) F.r) :
     HasFDerivAt (F.endpoint τ x) (ContinuousLinearMap.id ℝ E) 0 := by
@@ -78,7 +78,7 @@ theorem endpoint_hasFDerivAt_zero (hU : IsOpen U) (hΓ : ContDiffOn ℝ ∞ Γ U
       filter_upwards [hn', isOpen_Ioo.mem_nhds (show (0:ℝ) ∈ Ioo (-1) 1 by norm_num)] with a ha ha'
       have habs : |a| ≤ 1 := (abs_lt.mpr ha').le
       have hza : scalePhase a z ∈ ball (x₀,0) F.r := by simpa [z,scalePhase] using ha
-      have e := congrArg Prod.fst (F.scale_flow hU hΓ hz habs hza ht)
+      have e := congrArg Prod.fst (F.scale_flow hU hSpray hz habs hza ht)
       simpa [endpoint,z,scalePhase,smul_comm τ⁻¹ a w] using e
     have hv : HasDerivAt (fun a : ℝ => a • w) w 0 := by
       simpa using (hasDerivAt_id (0:ℝ)).smul_const w
@@ -103,7 +103,7 @@ theorem endpoint_hasFDerivAt_zero (hU : IsOpen U) (hΓ : ContDiffOn ℝ ∞ Γ U
 /-- The local endpoint is a smooth invertible map at zero initial
 velocity. This is the exact exponential-map differential and local
 inverse function conclusion in the chart. -/
-theorem endpoint_local_diffeomorphism (hU : IsOpen U) (hΓ : ContDiffOn ℝ ∞ Γ U)
+theorem endpoint_local_diffeomorphism (hU : IsOpen U) (hSpray : ContDiffOn ℝ ∞ (spray Γ) (U ×ˢ (univ : Set E)))
     {τ : ℝ} (ht : τ ∈ Ioo (-F.δ) F.δ) (hτ : τ ≠ 0)
     {x : E} (hx : (x,(0:E)) ∈ ball (x₀,0) F.r) :
     ∃ e : OpenPartialHomeomorph E E,
@@ -117,10 +117,10 @@ theorem endpoint_local_diffeomorphism (hU : IsOpen U) (hΓ : ContDiffOn ℝ ∞ 
   have hs : ContDiffOn ℝ ∞ (F.endpoint τ x) W :=
     (F.endpoint_smooth ht).comp (contDiff_const.prodMk contDiff_id).contDiffOn (fun _ h => h)
   obtain ⟨e,he,h0e,hsub,hreg,hinv⟩ := SpacelikeCollar.smoothInverseOn
-    hW hs h0 (ContinuousLinearEquiv.refl ℝ E) (F.endpoint_hasFDerivAt_zero hU hΓ ht hτ hx)
+    hW hs h0 (ContinuousLinearEquiv.refl ℝ E) (F.endpoint_hasFDerivAt_zero hU hSpray ht hτ hx)
   refine ⟨e,he,h0e,?_,hsub,?_,hreg,hinv⟩
   · rw [show e 0 = F.endpoint τ x 0 from congrFun he 0]
-    exact F.endpoint_zero hU hΓ ht hx
+    exact F.endpoint_zero hU hSpray ht hx
   · intro y hy
     have hpre := hsub (e.map_target hy)
     have hp : (x,τ⁻¹ • e.symm y) ∈ ball (x₀,0) F.r := hpre

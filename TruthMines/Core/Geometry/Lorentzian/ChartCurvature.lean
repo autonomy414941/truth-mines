@@ -57,7 +57,7 @@ def connectionSymbol (c : OpenPartialHomeomorph X E)
     mvfderiv I₀ c p (D (field c (b j)) p (field c (b i) p)))).toContinuousLinearMap)).toContinuousLinearMap
 
 omit [CompleteSpace E] [Fintype ι] in
-private theorem connectionSymbol_basis (c : OpenPartialHomeomorph X E)
+theorem connectionSymbol_basis (c : OpenPartialHomeomorph X E)
     (D : CovariantDerivative I₀ E (TangentSpace I₀ : X → Type _)) (p : X) (i j : ι) :
     connectionSymbol b c D p (b j) (b i) =
       mvfderiv I₀ c p (D (field c (b j)) p (field c (b i) p)) := by

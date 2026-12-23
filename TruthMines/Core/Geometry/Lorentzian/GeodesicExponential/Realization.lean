@@ -89,6 +89,6 @@ theorem realize_geodesic (c : OpenPartialHomeomorph M E)
   · simp [γ,hQ0,z]
   · rw [hvelocity 0 (by norm_num),hQ0]
     simp [z,smul_smul,mul_inv_cancel₀ hτ.ne']
-  · simp [γ,Q,endpoint,z]
+  · simp [γ,Q,SprayFlow.endpoint,z]
 
 end TruthMines.Core.Geometry.Lorentzian.GeodesicExponential

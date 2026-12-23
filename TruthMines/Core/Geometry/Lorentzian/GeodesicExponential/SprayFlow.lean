@@ -20,14 +20,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E
 def spray (Γ : E → E →L[ℝ] E →L[ℝ] E) (z : E × E) : E × E :=
   (z.2,-Γ z.1 z.2 z.2)
 
-theorem spray_smooth {Γ : E → E →L[ℝ] E →L[ℝ] E} {U : Set E}
-    (hΓ : ContDiffOn ℝ ∞ Γ U) :
-    ContDiffOn ℝ ∞ (spray Γ) (U ×ˢ (univ : Set E)) := by
-  have h : ContDiffOn ℝ ∞ (fun z : E × E => Γ z.1) (U ×ˢ univ) :=
-    hΓ.comp contDiff_fst.contDiffOn (fun _ hz => hz.1)
-  exact contDiff_snd.contDiffOn.prodMk
-    ((h.clm_apply contDiff_snd.contDiffOn).clm_apply contDiff_snd.contDiffOn).neg
-
 /-- Multiplication of the tangent velocity by a scalar does not change
 the base point. -/
 def scalePhase (a : ℝ) : E × E →L[ℝ] (E × E) :=
@@ -54,12 +46,12 @@ structure SprayFlow (Γ : E → E →L[ℝ] E →L[ℝ] E) (U : Set E) (x₀ : E
 /-- A smooth connection symbol supplies a smooth phase flow for all
 initial conditions in one neighborhood of the zero velocity. -/
 theorem exists_sprayFlow {Γ : E → E →L[ℝ] E →L[ℝ] E} {U : Set E}
-    (hU : IsOpen U) (hΓ : ContDiffOn ℝ ∞ Γ U) {x₀ : E} (hx₀ : x₀ ∈ U) :
+    (hU : IsOpen U) (hSpray : ContDiffOn ℝ ∞ (spray Γ) (U ×ˢ (univ : Set E))) {x₀ : E} (hx₀ : x₀ ∈ U) :
     Nonempty (SprayFlow Γ U x₀) := by
   obtain ⟨φ,δ,r,hδ,hr,_,hdom,hzero,hder,_,_,hs⟩ :=
     TruthMines.Core.Analysis.ODE.exists_autonomous_smooth_flow
       (E := E × E) (n := ∞) (by simp) le_rfl
-      (hU.prod isOpen_univ) (spray_smooth (E := E) hΓ) (x₀ := (x₀,0)) ⟨hx₀,trivial⟩
+      (hU.prod isOpen_univ) hSpray (x₀ := (x₀,0)) ⟨hx₀,trivial⟩
   exact ⟨⟨φ,δ,r,hδ,hr,fun ht hz => (hdom ht hz).1,hzero,hder,hs⟩⟩
 
 namespace SprayFlow
@@ -77,7 +69,7 @@ private theorem scaled_time_mem {a t : ℝ} (ha : |a| ≤ 1)
 
 /-- Affine reparametrization is proved by uniqueness of the actual shared
 flow. This includes zero and negative scaling. -/
-theorem scale_flow (hU : IsOpen U) (hΓ : ContDiffOn ℝ ∞ Γ U)
+theorem scale_flow (hU : IsOpen U) (hSpray : ContDiffOn ℝ ∞ (spray Γ) (U ×ˢ (univ : Set E)))
     {z : E × E} (hz : z ∈ ball (x₀,0) F.r) {a : ℝ} (ha : |a| ≤ 1)
     (hza : scalePhase a z ∈ ball (x₀,0) F.r)
     {t : ℝ} (ht : t ∈ Ioo (-F.δ) F.δ) :
@@ -85,7 +77,7 @@ theorem scale_flow (hU : IsOpen U) (hΓ : ContDiffOn ℝ ∞ Γ U)
   let S := U ×ˢ (univ : Set E)
   let V : ℝ × (E × E) → E × E := fun y => spray Γ y.2
   have hv : ContDiffOn ℝ 1 V (univ ×ˢ S) :=
-    (spray_smooth hΓ).of_le (by simp) |>.comp contDiff_snd.contDiffOn (fun _ h => h.2)
+    hSpray.of_le (by simp) |>.comp contDiff_snd.contDiffOn (fun _ h => h.2)
   have e := TruthMines.Core.Analysis.ODE.eqOn_of_hasDerivAt_Ioo
     (v := V) (U := univ ×ˢ S) (f := fun s => F.flow s (scalePhase a z))
     (g := fun s => scalePhase a (F.flow (a*s) z)) (isOpen_univ.prod (hU.prod isOpen_univ))
@@ -106,12 +98,12 @@ theorem scale_flow (hU : IsOpen U) (hΓ : ContDiffOn ℝ ∞ Γ U)
   exact e ht
 
 /-- The equilibrium corresponding to zero initial velocity is constant. -/
-theorem zero_velocity (hU : IsOpen U) (hΓ : ContDiffOn ℝ ∞ Γ U)
+theorem zero_velocity (hU : IsOpen U) (hSpray : ContDiffOn ℝ ∞ (spray Γ) (U ×ˢ (univ : Set E)))
     {x : E} (hx : (x,(0:E)) ∈ ball (x₀,0) F.r)
     {t : ℝ} (ht : t ∈ Ioo (-F.δ) F.δ) : F.flow t (x,0) = (x,0) := by
   have hs : scalePhase (E := E) 0 (x,0) = (x,0) := by simp [scalePhase]
   have hza : scalePhase (E := E) 0 (x,0) ∈ ball (x₀,0) F.r := by rw [hs]; exact hx
-  have h := F.scale_flow hU hΓ (z := (x,0)) hx (a := 0) (by norm_num) hza ht
+  have h := F.scale_flow hU hSpray (z := (x,0)) hx (a := 0) (by norm_num) hza ht
   simpa [hs,F.zero_time hx] using h
 
 end SprayFlow

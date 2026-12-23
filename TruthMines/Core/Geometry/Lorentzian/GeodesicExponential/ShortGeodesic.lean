@@ -37,7 +37,7 @@ theorem chart_geodesic_eqOn (D : Conn)
   let V : ℝ × (E × E) → E × E := fun z => spray Γ z.2
   let phase (f : ℝ → M) (t : ℝ) := (c (f t),chartVelocity c f t)
   have hV : ContDiffOn ℝ 1 V Ω :=
-    ((spray_smooth (connectionSymbol_smooth B c hc D hreg)).of_le (by simp)).comp
+    ((chartSpray_smooth B c hc D hreg).of_le (by simp)).comp
       contDiff_snd.contDiffOn (fun _ h => h.2)
   have hphase (f : ℝ → M) (hf : IsGeodesicOn D f (Ioo a b))
       (hfc : ∀ t ∈ Ioo a b, f t ∈ c.source) (t : ℝ) (ht : t ∈ Ioo a b) :
@@ -82,14 +82,14 @@ theorem short_geodesic_bvp (D : Conn)
   have hc : c ∈ IsManifold.maximalAtlas I₀ ∞ M := IsManifold.chart_mem_maximalAtlas p
   have hp : p ∈ c.source := mem_chart_source E p
   let Γ := fun y => AtlasChart.connectionSymbol B c D (c.symm y)
-  have hΓ : ContDiffOn ℝ ∞ Γ c.target := connectionSymbol_smooth B c hc D hreg
-  obtain ⟨F⟩ := exists_sprayFlow c.open_target hΓ (c.map_source hp)
+  have hSpray : ContDiffOn ℝ ∞ (spray Γ) (c.target ×ˢ (univ : Set E)) := chartSpray_smooth B c hc D hreg
+  obtain ⟨F⟩ := exists_sprayFlow c.open_target hSpray (c.map_source hp)
   let τ := F.δ/4
   have hτ : 0 < τ := by dsimp [τ]; linarith [F.δ_pos]
   have htime : 2*τ < F.δ := by dsimp [τ]; linarith [F.δ_pos]
   have ht : τ ∈ Ioo (-F.δ) F.δ := ⟨by linarith [F.δ_pos],by linarith⟩
   obtain ⟨e,he,h0,htgt,hsub,_,hinv⟩ :=
-    F.endpointPair_local_diffeomorphism c.open_target hΓ ht hτ.ne'
+    F.endpointPair_local_diffeomorphism c.open_target hSpray ht hτ.ne'
   obtain ⟨r,hr,hrsub⟩ := Metric.isOpen_iff.mp e.open_target (c p,c p) htgt
   let W := c.source ∩ c ⁻¹' ball (c p) r
   have hW : IsOpen W := c.isOpen_inter_preimage isOpen_ball

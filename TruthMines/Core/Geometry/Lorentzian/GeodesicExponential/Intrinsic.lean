@@ -41,15 +41,15 @@ theorem geodesic_exp_local_diffeomorphism (D : Conn)
   have hc : c ∈ IsManifold.maximalAtlas I₀ ∞ M := IsManifold.chart_mem_maximalAtlas p
   have hp : p ∈ c.source := mem_chart_source E p
   let Γ := fun y => AtlasChart.connectionSymbol b c D (c.symm y)
-  have hΓ : ContDiffOn ℝ ∞ Γ c.target := connectionSymbol_smooth b c hc D hreg
-  obtain ⟨F⟩ := exists_sprayFlow c.open_target hΓ (c.map_source hp)
+  have hSpray : ContDiffOn ℝ ∞ (spray Γ) (c.target ×ˢ (univ : Set E)) := chartSpray_smooth b c hc D hreg
+  obtain ⟨F⟩ := exists_sprayFlow c.open_target hSpray (c.map_source hp)
   let τ := F.δ / 4
   have hτ : 0 < τ := by dsimp [τ]; linarith [F.δ_pos]
   have htime : 2*τ < F.δ := by dsimp [τ]; linarith [F.δ_pos]
   have ht : τ ∈ Ioo (-F.δ) F.δ := ⟨by linarith [F.δ_pos],by linarith⟩
   have hx : (c p,(0:E)) ∈ ball (c p,0) F.r := mem_ball_self F.r_pos
   obtain ⟨e,he,h0,e0,hsrc,htgt,hse,hsei⟩ :=
-    F.endpoint_local_diffeomorphism c.open_target hΓ ht hτ.ne' hx
+    F.endpoint_local_diffeomorphism c.open_target hSpray ht hτ.ne' hx
   obtain ⟨L,hL⟩ := AtlasConnection.mvfderiv_chart_isInvertible c hc hp
   let u := L.toHomeomorph.toOpenPartialHomeomorph
   let exp := (u.trans e).trans c.symm
@@ -77,7 +77,7 @@ theorem geodesic_exp_local_diffeomorphism (D : Conn)
   have hder : mfderiv I₀ I₀ (exp : E → M) 0 = ContinuousLinearMap.id ℝ E := by
     have hE : HasFDerivAt (e : E → E) (ContinuousLinearMap.id ℝ E) 0 := by
       rw [he]
-      exact F.endpoint_hasFDerivAt_zero c.open_target hΓ ht hτ.ne' hx
+      exact F.endpoint_hasFDerivAt_zero c.open_target hSpray ht hτ.ne' hx
     have hEL : HasFDerivAt (fun v : E => e (L v)) L.toContinuousLinearMap 0 := by
       have hE' : HasFDerivAt (e : E → E) (ContinuousLinearMap.id ℝ E) (L 0) := by simpa using hE
       simpa [Function.comp_def] using hE'.comp 0 L.toContinuousLinearMap.hasFDerivAt
