@@ -25,7 +25,8 @@ import TruthMines.Core.NumberTheory.Arith.Thesis.Poisson
    `rankTwo_fourierWhittaker_expansion` (under `Kˣ`-summability of Whittaker
    coefficients), unconditional Whittaker injectivity on continuous cuspidal
    functions `rankTwo_cuspidal_eq_zero_iff_whittaker_eq_zero`, an explicit
-   nonzero global Whittaker witness `sampleRankTwoWhittaker` (`W 1 = 1`), and
+   nonzero global Whittaker satisfiability theorem
+   `exists_ne_zero_isGlobalRankTwoWhittakerFunction` (`W 1 = 1`), and
    under local normal `Kˣ`-summability (existence of a neighborhood-uniform
    summable majorant along `diag(α, 1)`), the Jacquet–Langlands rank-two
    mirabolic Whittaker periodization criterion `mirabolicWhittakerPeriod_isCuspidal_iff`
@@ -397,8 +398,11 @@ theorem isLeftRationalGLInvariant_iff_mirabolic_and_lastSwap {m : ℕ}
     exact hle (Subgroup.mem_top γ) g
 
 /-- At rank `2`, left `GL_2(K)`-invariance is equivalent to left `P_2(K)`-invariance
-plus left invariance under `weylElement2 K = ((0, 1), (-1, 0))` (compare the proof of
-Theorem 11.3 in Jacquet–Langlands, *Automorphic Forms on GL(2)*, LNM 114 (1970), §11). -/
+(under the mirabolic subgroup `mirabolicSubgroup 2 K` fixing `(0, 1)`, without
+requiring central-character invariance on the full upper-triangular Borel subgroup)
+plus left invariance under `weylElement2 K = ((0, 1), (-1, 0))` (strengthening the
+Borel-and-Weyl generation step in the proof of Theorem 11.3 in Jacquet–Langlands,
+*Automorphic Forms on GL(2)*, LNM 114 (1970), §11, p. 184). -/
 theorem isLeftRationalGLInvariant2_iff_mirabolic_and_weyl2
     (φ : AdelicGL 2 K → ℂ) :
     IsLeftRationalGLInvariant φ ↔

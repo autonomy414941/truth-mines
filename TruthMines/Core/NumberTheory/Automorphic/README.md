@@ -213,9 +213,10 @@ lift remain separate work.
 ## Closed discrete rational subgroup, parabolic constant terms, and rank-two Whittaker periodization
 
 The `Global/` subpackage builds the global adelic `GL_n(𝔸_K)` closed discrete
-rational subgroup, parabolic constant-term, continuous cuspidal representation,
-and rank-two Fourier–Whittaker periodization layer on top of `AdelicGL n K` and
-Core's `Adele.dx K` / `Adele.psi` Haar and Fourier theory:
+rational subgroup, parabolic constant-term, right-translation representation on
+continuous cuspidal functions, and rank-two Fourier–Whittaker periodization
+layer on top of `AdelicGL n K` and Core's `Adele.dx K` / `Adele.psi` Haar and
+Fourier theory:
 
 - [Global/RationalLattice.lean](Global/RationalLattice.lean) defines the
   diagonal rational embedding `rationalGL n K : GeneralLinearGroup (Fin n) K →* AdelicGL n K`
@@ -279,11 +280,14 @@ Core's `Adele.dx K` / `Adele.psi` Haar and Fourier theory:
   Theorem 11.3, pp. 183–184 in the 1970 typeset edition), the one-directional
   cuspidal-to-Whittaker recovery `isGlobalRankTwoWhittakerFunction_of_cuspidal`
   under the same local normal summability hypothesis, and an explicit nonzero
-  satisfiability witness `exists_ne_zero_isGlobalRankTwoWhittakerFunction`. Smooth/moderate-growth/$Z(\mathfrak{g})$-finite/$K$-finite automorphic-form
-  conditions, automatic rapid decay of cusp forms, global $L$-function
-  functional-equation converse theorems (`[JL70, Theorem 11.3]`,
-  `[CPS94, Theorem 1]`), higher-rank Shalika–Piatetski-Shapiro expansions for
-  `n ≥ 3`, and Strong Multiplicity One remain separate.
+  satisfiability witness `exists_ne_zero_isGlobalRankTwoWhittakerFunction`.
+
+Smooth/moderate-growth/$Z(\mathfrak{g})$-finite/$K$-finite automorphic-form
+conditions, topological continuity of the right-translation action, automatic
+rapid decay of cusp forms, global $L$-function functional-equation converse
+theorems (`[JL70, Theorem 11.3]`, `[CPS94, Theorem 1]`), higher-rank
+Shalika–Piatetski-Shapiro expansions for `n ≥ 3`, and Strong Multiplicity One
+remain separate.
 
 ## Minimal-parabolic Whittaker uniqueness
 

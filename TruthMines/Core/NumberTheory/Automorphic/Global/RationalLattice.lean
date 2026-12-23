@@ -30,7 +30,7 @@ open Matrix Filter NumberField Topology
 open TruthMines.Core.LinearAlgebra.GeneralLinear
 open TruthMines.Core.NumberTheory.Arith
 
-section RationalLattice
+section RationalSubgroup
 
 variable {K : Type*} [Field K] [NumberField K]
 
@@ -159,7 +159,7 @@ theorem continuous_placeGLEmbed (n : ℕ) (v : Place K) :
     have h1 := congrArg (fun M : PlaceGL n w => M.val i j) (adelicGLEval_placeGLEmbed_ne n hwv g)
     simpa [Matrix.one_apply_ne hij] using h1
 
-end RationalLattice
+end RationalSubgroup
 
 section Mirabolic
 
@@ -255,12 +255,16 @@ abbrev lastAdjacentSwap (m : ℕ) : Equiv.Perm (Fin (m + 2)) :=
   Equiv.swap (Fin.castSucc (Fin.last m)) (Fin.last (m + 1))
 
 /-- Over any field `F` and in every rank `m + 2 ≥ 2`, the mirabolic subgroup
-`mirabolicSubgroup (m + 2) F` together with the single adjacent Weyl swap
-`Gn.perm F (lastAdjacentSwap m)` generates all of `GL_{m+2}(F)` via the Bruhat
-decomposition `Gn.bruhat` (generalizing the rank-two `P_F` and `w` generation step
-in the proof of Theorem 11.3 of Jacquet–Langlands, *Automorphic Forms on GL(2)*,
-LNM 114 (1970), §11; compare the opposite-mirabolic and parabolic generation
-remarks in Cogdell–Piatetski-Shapiro, *Publ. Math. IHÉS* 79 (1994), pp. 181, 189). -/
+`mirabolicSubgroup (m + 2) F` (fixing the bottom row `(0, ..., 0, 1)`) together
+with the single adjacent Weyl swap `Gn.perm F (lastAdjacentSwap m)` generates
+all of `GL_{m+2}(F)` via the Bruhat decomposition `Gn.bruhat`. This strengthens
+and generalizes to all ranks the rank-two generation step in the proof of
+Theorem 11.3 of Jacquet–Langlands, *Automorphic Forms on GL(2)*, LNM 114 (1970),
+§11, p. 184 (where `P_F` denotes the full upper-triangular Borel subgroup
+obtained by first assuming central-character invariance, whereas
+`mirabolicSubgroup 2 F` is strictly smaller and requires no central subgroup;
+compare also the parabolic and mirabolic-center generation remarks in
+Cogdell–Piatetski-Shapiro, *Publ. Math. IHÉS* 79 (1994), pp. 181, 189). -/
 theorem mirabolic_and_lastSwap_closure_eq_top (m : ℕ) (F : Type*) [Field F] :
     Subgroup.closure
       ((mirabolicSubgroup (m + 2) F : Set (GeneralLinearGroup (Fin (m + 2)) F)) ∪
@@ -357,9 +361,12 @@ theorem mirabolic_and_lastSwap_closure_eq_top (m : ℕ) (F : Type*) [Field F] :
 def weylElement2 (R : Type*) [CommRing R] : GeneralLinearGroup (Fin 2) R :=
   Gn.perm R (lastAdjacentSwap 0) * Gn.diag ![-1, 1]
 
-/-- Over any field `F`, `mirabolicSubgroup 2 F` together with `weylElement2 F`
-generates `GL_2(F)` (used in the proof of Theorem 11.3 of Jacquet–Langlands,
-*Automorphic Forms on GL(2)*, LNM 114 (1970), §11). -/
+/-- Over any field `F`, `mirabolicSubgroup 2 F` (the strictly smaller bottom-row
+stabilizer `((*, *), (0, 1))`, without the scalar center) together with
+`weylElement2 F` generates `GL_2(F)`, strengthening the rank-two upper-triangular
+Borel-and-Weyl (`P_F` and `w`) generation step in the proof of Theorem 11.3 of
+Jacquet–Langlands, *Automorphic Forms on GL(2)*, LNM 114 (1970), §11, p. 184,
+so no central-character invariance hypothesis is needed. -/
 theorem mirabolic2_and_weyl2_closure_eq_top (F : Type*) [Field F] :
     Subgroup.closure
       ((mirabolicSubgroup 2 F : Set (GeneralLinearGroup (Fin 2) F)) ∪
