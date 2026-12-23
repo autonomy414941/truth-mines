@@ -73,8 +73,8 @@ only on `E`, because the edges off `E` are given by the boundary condition.
 - [`Percolation/Uniqueness.lean`](Percolation/Uniqueness.lean): existence and **uniqueness of the
   infinite cluster** on amenable, vertex-transitive graphs and on `ℤ^d`.
 - [`Percolation/BurtonKeane.lean`](Percolation/BurtonKeane.lean): the **theorem of Burton and
-  Keane**, uniqueness of the infinite cluster for every invariant, insertion tolerant law on these
-  graphs.
+  Keane**, uniqueness of the infinite cluster for every invariant, strongly insertion tolerant law on
+  these graphs.
 - [`Percolation/PlanarDuality.lean`](Percolation/PlanarDuality.lean): the dual configuration on
   `ℤ²`, its law, the duality of the crossings of any rectangle, and the crossing probability `1 / 2`
   of `[0, n + 1] × [0, n]` at `p = 1 / 2`.
@@ -216,9 +216,11 @@ every `p ∈ [0, 1]` two infinite open clusters are almost surely equal (`ae_clu
 This includes `ℤ^d` for every `d` (`integerLattice_ae_cluster_eq_of_infinite`).
 
 On the same graphs this holds for every law on sets of edges which is invariant under the
-automorphisms of `G` and insertion tolerant, in the form
-`P(ω ∪ {e} ∈ A) ≤ C P(ω ∈ A)` for all edges `e` and measurable `A`, with a constant `C`
-(`ae_cluster_eq_of_invariant`, Burton–Keane). The edges need not be independent.
+automorphisms of `G` and strongly insertion tolerant: there is a constant `C` with
+`P(ω ∪ {e} ∈ A) ≤ C P(ω ∈ A)` for all edges `e` and measurable `A`
+(`ae_cluster_eq_of_invariant`, Burton–Keane). The edges need not be independent. The hypothesis is
+stronger than insertion tolerance, which only says that `P(ω ∈ A) = 0` implies
+`P(ω ∪ {e} ∈ A) = 0`. The theorem is not proved here for all insertion tolerant laws.
 
 The proof for independent edges is a form of the one by Aizenman, Kesten and Newman. Let `F` be a
 finite set of edges and `B` a finite set of vertices, and count the edges of `F` whose endpoints

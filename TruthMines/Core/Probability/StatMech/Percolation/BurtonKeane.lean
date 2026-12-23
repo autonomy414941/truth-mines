@@ -10,9 +10,13 @@ public import TruthMines.Core.Probability.StatMech.Percolation.Uniqueness
 Let `G` be a connected, locally finite, vertex-transitive graph which is amenable: for every `ε > 0`
 there is a finite set `Λ ≠ ∅` of vertices whose outer boundary has at most `ε |Λ|` points. Let `μ`
 be the law of a random set of open edges which is invariant under the automorphisms of `G` and
-insertion-tolerant. Then there is almost surely at most one infinite open cluster
-(`ae_cluster_eq_of_invariant`). The edges are not required to be independent. For Bernoulli
-percolation see `Percolation/Uniqueness.lean`.
+strongly insertion-tolerant: there is a constant `C` such that opening a given edge increases the
+probability of every event at most by the factor `C`. Then there is almost surely at most one
+infinite open cluster (`ae_cluster_eq_of_invariant`). The edges are not required to be independent.
+For Bernoulli percolation see `Percolation/Uniqueness.lean`.
+
+This hypothesis is stronger than insertion tolerance, which only says that `μ(ω ∈ A) = 0` implies
+`μ(ω ∪ {e} ∈ A) = 0`. It holds for the random-cluster measures with `p > 0`.
 
 Proof. A furcation at `x` is the event that all edges near `x` are open and that closing them leaves
 at least three infinite clusters which meet a neighbourhood of `x`.
@@ -492,8 +496,8 @@ private theorem exists_infinite_cluster_sdiff {K : Set V} (hK : K.Finite) {D : S
       (self_mem_cluster _ v)
   · exact Set.mem_biUnion ha (mem_cluster_of_adj hau huv ⟨ho, he⟩)
 
-/-- An invariant and insertion-tolerant law on an amenable vertex-transitive graph has almost surely
-at most two infinite clusters. -/
+/-- An invariant and strongly insertion-tolerant law on an amenable vertex-transitive graph has
+almost surely at most two infinite clusters. -/
 private theorem measureReal_three (hconn : G.Connected) (htrans : ∀ x y : V, ∃ φ : G ≃g G, φ x = y)
     (hG : ∀ ε : ℝ, 0 < ε → ∃ Λ : Finset V, Λ.Nonempty ∧ (outerBoundary G Λ).card ≤ ε * Λ.card)
     (hinv : ∀ (φ : G ≃g G) (A : Set (Set (Sym2 V))), MeasurableSet A →
@@ -585,8 +589,9 @@ private theorem union_notMem_distinctInfinite {D : Finset (Sym2 V)}
 
 /-- **The Burton–Keane theorem.** Let `G` be a connected, locally finite, vertex-transitive and
 amenable graph, and `μ` the law of a random set of open edges which is invariant under the
-automorphisms of `G` and insertion-tolerant: opening a given edge increases the probability of an
-event at most by a constant factor. Then two infinite open clusters are almost surely equal. -/
+automorphisms of `G` and strongly insertion-tolerant: there is a constant `C` such that opening a
+given edge increases the probability of every event at most by the factor `C`. Then two infinite
+open clusters are almost surely equal. -/
 theorem ae_cluster_eq_of_invariant (hconn : G.Connected) (htrans : ∀ x y : V, ∃ φ : G ≃g G, φ x = y)
     (hG : ∀ ε : ℝ, 0 < ε → ∃ Λ : Finset V, Λ.Nonempty ∧ (outerBoundary G Λ).card ≤ ε * Λ.card)
     (hinv : ∀ (φ : G ≃g G) (A : Set (Set (Sym2 V))), MeasurableSet A →
