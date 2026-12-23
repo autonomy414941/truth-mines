@@ -205,20 +205,21 @@ projection formula `induce_baseChange_eq_finsetDirectSum_twists` with local
 `Spherical.lean` and `HeckeInduction.lean`, these results cover the unramified
 local `SatakeParameter` side and global finite-order `CFT.Hecke`
 principal-series fibers; global cuspidal `GL_n(𝔸_F)` representations
-(beyond the global cuspidal-function, parabolic constant-term, and mirabolic
-unipotent converse infrastructure in `Global/` below), Strong Multiplicity One
-for `n ≥ 2`, and the Arthur–Clozel trace-formula base-change lift remain
-separate work.
+(beyond the continuous global cuspidal-function space, parabolic constant-term,
+and rank-two Whittaker periodization infrastructure in `Global/` below), Strong
+Multiplicity One for `n ≥ 2`, and the Arthur–Clozel trace-formula base-change
+lift remain separate work.
 
-## Global rational lattice, parabolic constant terms, and mirabolic converse theorems
+## Global rational lattice, parabolic constant terms, and rank-two Whittaker periodization
 
 The `Global/` subpackage builds the global adelic `GL_n(𝔸_K)` lattice,
-parabolic constant-term, Fourier–Whittaker, and mirabolic unipotent converse
-layer on top of `AdelicGL n K` and Core's `Adele.dx K` / `Adele.psi` Haar and
-Fourier theory:
+parabolic constant-term, continuous cuspidal representation, and rank-two
+Fourier–Whittaker periodization layer on top of `AdelicGL n K` and Core's
+`Adele.dx K` / `Adele.psi` Haar and Fourier theory:
 
 - [Global/RationalLattice.lean](Global/RationalLattice.lean) defines the
   diagonal rational embedding `rationalGL n K : GeneralLinearGroup (Fin n) K →* AdelicGL n K`
+  and the continuous single-place inclusion `placeGLEmbed n v : PlaceGL n v →* AdelicGL n K`,
   and proves injectivity, local-evaluation compatibility, and discreteness and
   closedness of `GL_n(K)` inside `AdelicGL n K` (`discreteTopology_rationalGLRange`,
   `isClosed_rationalGLRange`). It also defines the mirabolic subgroup
@@ -234,35 +235,46 @@ Fourier theory:
   `Adele.measurePreserving_mul_rationalUnit`. For every upper-unitriangular root
   pattern `r : Pattern n` (including all parabolic unipotent radicals
   `Pattern.ofLT f` and maximal parabolic radicals `maximalParabolicPattern n p`),
-  it constructs the bi-invariant adelic Haar measure `r.adelicHaar K`, proves
-  `isHaarMeasure_adelicHaar` and `adelicHaar_fundamentalDomain_eq_one`
-  ($\operatorname{vol}(U_r(K) \backslash U_r(\mathbb{A}_K)) = 1$ via inductive
-  central-root fiber decomposition), defines `r.constantTerm` and
-  `IsCuspidalAutomorphicFunction`, and proves the all-rank maximal-parabolic
-  cuspidality equivalence `isCuspidalAutomorphicFunction_iff_maximalConstantTerms_eq_zero`
+  it constructs the bi-invariant adelic Haar measure `r.adelicHaar K` via
+  inductive triangular shears, proves `isHaarMeasure_adelicHaar` and
+  `adelicHaar_fundamentalDomain_eq_one`
+  ($\operatorname{vol}(U_r(K) \backslash U_r(\mathbb{A}_K)) = 1$), defines
+  `r.constantTerm` and the continuous function-level cuspidality predicate
+  `IsCuspidalAutomorphicFunction` (with right-translation representation
+  `cuspidalRightAction n K` on `cuspidalFunctionSubmodule n K`), and proves the
+  all-rank maximal-parabolic cuspidality equivalence
+  `isCuspidalAutomorphicFunction_iff_maximalConstantTerms_eq_zero`
   (vanishing of constant terms along all `GL_n(K)`-conjugates of all proper
   standard parabolic unipotent radicals reduces to the `n - 1` standard maximal
   parabolics; compare
   [Cogdell–Piatetski-Shapiro (1994), §6, p. 189](https://www.numdam.org/item/PMIHES_1994__79__157_0.pdf)).
-- [Global/UnipotentConverse.lean](Global/UnipotentConverse.lean) constructs the
+- [Global/WhittakerPeriod.lean](Global/WhittakerPeriod.lean) constructs the
   all-rank canonical global generic character
   `globalGenericChar n K : Gn.N n (Adele K) →* ℂˣ` (continuous, trivial on
-  `N_n(K)`, and non-degenerate on every simple root) and the global Whittaker
-  functional `globalWhittakerCoeff`, and proves the all-rank mirabolic-Weyl
-  cuspidality criterion `mirabolic_and_lastSwap_isCuspidal_iff`
-  ([Cogdell–Piatetski-Shapiro (1994), Proposition 6.1](https://www.numdam.org/item/PMIHES_1994__79__157_0.pdf)).
-  At rank two, it proves the global Fourier–Whittaker expansion
-  `rankTwo_fourierWhittaker_expansion`, Whittaker injectivity on cuspidal
-  functions `rankTwo_cuspidal_eq_zero_iff_whittaker_eq_zero`, and the
-  Jacquet–Langlands mirabolic unipotent converse theorem
-  `mirabolicWhittakerPeriod_isCuspidal_iff` together with the inverse cuspidal-to-Whittaker
-  recovery `isGlobalRankTwoWhittakerFunction_of_cuspidal` (compare
-  Jacquet–Langlands, *Automorphic Forms on GL(2)*, LNM 114 (1970), §11,
-  Proposition 11.1.1). Global $L$-function analytic continuation and
+  `N_n(K)`, non-degenerate on every simple root, and agreeing via
+  `globalGenericChar_comp_finitePlaceInversionEmbed` with
+  `Whittaker.StandardCharacter.standardGenericCharacter` on local inversion
+  unipotents at every finite place) and the right-translation-compatible global
+  Whittaker coefficient `globalWhittakerCoeff`, and derives the all-rank
+  mirabolic-Weyl cuspidality criterion `mirabolic_and_lastSwap_isCuspidal_iff`
+  from generation and maximal-parabolic reduction. At rank two, it proves
+  Whittaker injectivity on continuous cuspidal functions
+  `rankTwo_cuspidal_eq_zero_iff_whittaker_eq_zero` (directly from adelic
+  character orthogonality, with no summability assumption), the
+  Fourier–Whittaker expansion `rankTwo_fourierWhittaker_expansion` under
+  pointwise absolute summability over `Kˣ`, the mirabolic Whittaker
+  periodization criterion `mirabolicWhittakerPeriod_isCuspidal_iff` for
+  locally uniformly `Kˣ`-summable generic Whittaker functions
+  `IsGlobalRankTwoWhittakerFunction` (compare Jacquet–Langlands, *Automorphic
+  Forms on GL(2)*, LNM 114 (1970), §11, proof of Theorem 11.3, pp. 183–184),
+  the inverse cuspidal-to-Whittaker recovery
+  `isGlobalRankTwoWhittakerFunction_of_cuspidal`, and an explicit nonzero
+  satisfiability witness `exists_ne_zero_isGlobalRankTwoWhittakerFunction`.
+  Smooth/moderate-growth/$Z(\mathfrak{g})$-finite/$K$-finite automorphic-form
+  conditions, automatic rapid decay of cusp forms, global $L$-function
   functional-equation converse theorems (`[JL70, Theorem 11.3]`,
-  `[CPS94, Theorem 1]`), general-rank Shalika–Piatetski-Shapiro Fourier–Whittaker
-  expansions for `n ≥ 3`, and Jacquet–Shalika Strong Multiplicity One remain
-  separate.
+  `[CPS94, Theorem 1]`), higher-rank Shalika–Piatetski-Shapiro expansions for
+  `n ≥ 3`, and Strong Multiplicity One remain separate.
 
 ## Minimal-parabolic Whittaker uniqueness
 

@@ -2,25 +2,34 @@
 module
 
 public import TruthMines.Core.NumberTheory.Automorphic.Global.ConstantTerm
-public import TruthMines.Core.NumberTheory.Arith.Thesis.Psi
+public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.UnipotentLevels
 import TruthMines.Core.NumberTheory.Arith.Thesis.FourierSeries
 import TruthMines.Core.NumberTheory.Arith.Thesis.Poisson
 
 /-!
-# Global generic characters, Fourier–Whittaker expansion, and mirabolic converse theorems
+# Global generic characters, Fourier–Whittaker expansion, and rank-two Whittaker periodization
 
 1. Constructs the canonical all-rank global generic character
    `globalGenericChar n K : Gn.N n (Adele K) →* ℂˣ`, proves its continuity,
-   triviality on `Gn.N n K`, and non-degeneracy on every simple root, and defines
-   the all-rank global Whittaker functional `globalWhittakerCoeff` with left
-   `Gn.N n (Adele K)`-covariance (`globalWhittakerCoeff_unipotent_mul`).
-2. Proves the all-rank Cogdell–Piatetski-Shapiro mirabolic-Weyl cuspidality
-   criterion `mirabolic_and_lastSwap_isCuspidal_iff` (`[CPS94, Prop. 6.1]`).
+   triviality on `Gn.N n K`, non-degeneracy on every simple root, and exact
+   compatibility (`globalGenericChar_comp_finitePlaceInversionEmbed`) with
+   `Whittaker.StandardCharacter.standardGenericCharacter` at every finite place,
+   and defines the all-rank global Whittaker functional `globalWhittakerCoeff`
+   with left `Gn.N n (Adele K)`-covariance (`globalWhittakerCoeff_unipotent_mul`)
+   and right-translation equivariance (`globalWhittakerCoeff_mulRight`).
+2. Proves the all-rank mirabolic–Weyl automorphy and cuspidality criterion
+   `mirabolic_and_lastSwap_isCuspidal_iff` as a corollary of
+   `mirabolic_and_lastSwap_closure_eq_top` and
+   `isCuspidalAutomorphicFunction_iff_maximalConstantTerms_eq_zero`.
 3. At rank `2`, proves the global Fourier–Whittaker expansion
-   `rankTwo_fourierWhittaker_expansion`, Whittaker injectivity on cuspidal
-   functions `rankTwo_cuspidal_eq_zero_iff_whittaker_eq_zero`, and the
-   Jacquet–Langlands mirabolic unipotent converse theorem
-   `mirabolicWhittakerPeriod_isCuspidal_iff` (`[JL70, §11, Prop. 11.1.1]`).
+   `rankTwo_fourierWhittaker_expansion` (under `Kˣ`-summability of Whittaker
+   coefficients), unconditional Whittaker injectivity on continuous cuspidal
+   functions `rankTwo_cuspidal_eq_zero_iff_whittaker_eq_zero`, an explicit
+   nonzero global Whittaker witness `sampleRankTwoWhittaker` (`W 1 = 1`), and
+   the Jacquet–Langlands rank-two mirabolic Whittaker periodization criterion
+   `mirabolicWhittakerPeriod_isCuspidal_iff` together with inverse cuspidal-to-Whittaker
+   recovery `isGlobalRankTwoWhittakerFunction_of_cuspidal` (from the proof of
+   Theorem 11.3 in Jacquet–Langlands, *Automorphic Forms on GL(2)*, LNM 114 (1970), §11).
 -/
 
 @[expose] public section
@@ -245,6 +254,98 @@ theorem globalWhittakerCoeff_unipotent_mul {n : ℕ}
   rw [integral_const_mul,
     (Pattern.full n).setIntegral_mul_right_fundamentalDomain F hF_inv u₀]
 
+/-- Right-translation equivariance of the global Whittaker functional:
+`W_{R(h)φ}(g) = W_φ(g * h)` for all `g, h : AdelicGL n K`. -/
+theorem globalWhittakerCoeff_mulRight {n : ℕ}
+    (φ : AdelicGL n K → ℂ) (h g : AdelicGL n K) :
+    globalWhittakerCoeff (fun x => φ (x * h)) g = globalWhittakerCoeff φ (g * h) := by
+  dsimp [globalWhittakerCoeff]
+  simp only [mul_assoc]
+
+/-- Over any field `F`, `globalSimpleRootSum` agrees with
+`Whittaker.StandardCharacter.simpleRootSum` on `inversionUnipotent F Fin.revPerm`. -/
+theorem globalSimpleRootSum_eq_simpleRootSum {F : Type*} [Field F] {n : ℕ}
+    (u : Intertwining.inversionUnipotent F (Fin.revPerm (n := n))) :
+    globalSimpleRootSum
+      ⟨u.val, Whittaker.Exhaustion.longestInversion_eq_upperUnipotent (F := F) (n := n) ▸ u.property⟩ =
+      Whittaker.StandardCharacter.simpleRootSum u := by
+  dsimp [globalSimpleRootSum, Whittaker.StandardCharacter.simpleRootSum]
+  refine Finset.sum_bij (fun (i : Fin (n - 1)) _ =>
+    ((⟨i.val, by omega⟩ : Fin n), (⟨i.val + 1, by omega⟩ : Fin n))) ?_ ?_ ?_ ?_
+  · intro i _
+    simp [Whittaker.StandardCharacter.simpleRootPairs, Intertwining.IsSimpleRoot]
+  · intro i₁ _ i₂ _ h
+    exact Fin.ext (congrArg (fun p : Fin n × Fin n => p.1.val) h)
+  · rintro ⟨a, b⟩ hab
+    have hs : a.val + 1 = b.val := (Finset.mem_filter.mp hab).2
+    have ha_lt : a.val < n - 1 := by have := b.isLt; omega
+    refine ⟨⟨a.val, ha_lt⟩, Finset.mem_univ _, ?_⟩
+    apply Prod.ext
+    · rfl
+    · exact Fin.ext hs
+  · intro i _
+    rfl
+
+/-- Single-place unipotent inclusion `Gn.N n v.Completion →* Gn.N n (Adele K)`. -/
+def placeUnipotentEmbed (n : ℕ) (v : Place K) :
+    Gn.N n v.Completion →* Gn.N n (Adele K) where
+  toFun u := ⟨placeGLEmbed n v u.val, by
+    rw [Gn.mem_N]
+    intro i j hij
+    apply Adele.ext
+    intro w
+    change (adelicGLEval n w (placeGLEmbed n v u.val)).val i j =
+      ((1 : Matrix (Fin n) (Fin n) (Adele K)) i j) w
+    rcases eq_or_ne w v with rfl | hwv
+    · rw [adelicGLEval_placeGLEmbed_same, (Gn.mem_N u.val).mp u.property hij]
+      by_cases heq : i = j
+      · subst heq; simp
+      · simp [Matrix.one_apply_ne heq]
+    · rw [adelicGLEval_placeGLEmbed_ne n hwv]
+      by_cases heq : i = j
+      · subst heq; simp
+      · simp [Matrix.one_apply_ne heq]⟩
+  map_one' := by
+    apply Subtype.ext
+    exact map_one (placeGLEmbed n v)
+  map_mul' u₁ u₂ := by
+    apply Subtype.ext
+    exact map_mul (placeGLEmbed n v) u₁.val u₂.val
+
+/-- Finite-place unipotent inclusion from `inversionUnipotent ((Place.fin v).Completion) Fin.revPerm`
+into `Gn.N n (Adele K)`. -/
+def finitePlaceInversionEmbed (n : ℕ) (v : FinPlace K) :
+    Intertwining.inversionUnipotent ((Place.fin v).Completion) (Fin.revPerm (n := n)) →*
+      Gn.N n (Adele K) :=
+  (placeUnipotentEmbed n (Place.fin v)).comp
+    (Subgroup.inclusion (Whittaker.Exhaustion.longestInversion_eq_upperUnipotent
+      (F := (Place.fin v).Completion) (n := n)).le)
+
+/-- Local–global compatibility: restricting `globalGenericChar n K` to any finite place
+`v : FinPlace K` recovers `Whittaker.StandardCharacter.standardGenericCharacter v`. -/
+theorem globalGenericChar_comp_finitePlaceInversionEmbed (n : ℕ) (v : FinPlace K) :
+    (globalGenericChar n K).comp (finitePlaceInversionEmbed n v) =
+      Whittaker.StandardCharacter.standardGenericCharacter (n := n) v := by
+  ext u
+  rw [MonoidHom.comp_apply, globalGenericChar_val]
+  change Adele.psi (globalSimpleRootSum (finitePlaceInversionEmbed n v u)) =
+    (Place.fin v).psi (Whittaker.StandardCharacter.simpleRootSum u)
+  have hsum : globalSimpleRootSum (finitePlaceInversionEmbed n v u) =
+      Adele.single (Place.fin v)
+        (globalSimpleRootSum
+          ⟨u.val, Whittaker.Exhaustion.longestInversion_eq_upperUnipotent
+            (F := (Place.fin v).Completion) (n := n) ▸ u.property⟩) := by
+    dsimp [globalSimpleRootSum, finitePlaceInversionEmbed, placeUnipotentEmbed]
+    rw [map_sum]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    have hne : (⟨i.val, by omega⟩ : Fin n) ≠ ⟨i.val + 1, by omega⟩ := by
+      intro h
+      have hv := congrArg Fin.val h
+      dsimp at hv
+      omega
+    exact placeGLEmbed_apply_entry_eq_single n (Place.fin v) u.val _ _ hne
+  rw [hsum, Adele.psi_single, globalSimpleRootSum_eq_simpleRootSum]
+
 end AdelicGeneric
 
 end GlobalGenericCharAndWhittaker
@@ -272,7 +373,7 @@ private def leftRationalStabilizer {n : ℕ} (φ : AdelicGL n K → ℂ) :
 
 /-- A function on `AdelicGL (m + 2) K` is left-invariant under all of `GL_{m+2}(K)`
 if and only if it is left-invariant under `mirabolicSubgroup (m + 2) K` and under
-the single adjacent Weyl transposition `lastAdjacentSwap m` (`[CPS94, Lemma 6.1]`). -/
+the single adjacent Weyl transposition `lastAdjacentSwap m`. -/
 theorem isLeftRationalGLInvariant_iff_mirabolic_and_lastSwap {m : ℕ}
     (φ : AdelicGL (m + 2) K → ℂ) :
     IsLeftRationalGLInvariant φ ↔
@@ -297,7 +398,8 @@ theorem isLeftRationalGLInvariant_iff_mirabolic_and_lastSwap {m : ℕ}
     exact hle (Subgroup.mem_top γ) g
 
 /-- At rank `2`, left `GL_2(K)`-invariance is equivalent to left `P_2(K)`-invariance
-plus left invariance under `weylElement2 K = ((0, 1), (-1, 0))` (`[JL70, §11]`). -/
+plus left invariance under `weylElement2 K = ((0, 1), (-1, 0))` (compare the proof of
+Theorem 11.3 in Jacquet–Langlands, *Automorphic Forms on GL(2)*, LNM 114 (1970), §11). -/
 theorem isLeftRationalGLInvariant2_iff_mirabolic_and_weyl2
     (φ : AdelicGL 2 K → ℂ) :
     IsLeftRationalGLInvariant φ ↔
@@ -320,13 +422,13 @@ theorem isLeftRationalGLInvariant2_iff_mirabolic_and_weyl2
     rw [mirabolic2_and_weyl2_closure_eq_top K] at hle
     exact hle (Subgroup.mem_top γ) g
 
-/-- **All-rank Cogdell–Piatetski-Shapiro mirabolic-Weyl cuspidality criterion**
-(`[CPS94, Prop. 6.1]`):
+/-- **All-rank mirabolic–Weyl automorphy and cuspidality criterion**
+(corollary of `mirabolic_and_lastSwap_closure_eq_top` and
+`isCuspidalAutomorphicFunction_iff_maximalConstantTerms_eq_zero`):
 for every `m : ℕ`, a continuous left-`P_{m+2}(K)`-invariant function
-`U : AdelicGL (m + 2) K → ℂ` is a genuine left-`GL_{m+2}(K)`-invariant cuspidal
-automorphic function along all proper `K`-rational parabolics if and only if it is
-invariant under the single adjacent Weyl swap `lastAdjacentSwap m` and its `m + 1`
-standard maximal parabolic constant terms vanish identically. -/
+`U : AdelicGL (m + 2) K → ℂ` satisfies `IsCuspidalAutomorphicFunction U` if and only if
+it is left-invariant under the single adjacent Weyl swap `lastAdjacentSwap m` and its
+`m + 1` standard maximal parabolic constant terms vanish identically. -/
 theorem mirabolic_and_lastSwap_isCuspidal_iff {m : ℕ}
     {U : AdelicGL (m + 2) K → ℂ}
     (hcont : Continuous U) (hmir : IsLeftMirabolicInvariant U) :
@@ -356,11 +458,8 @@ private theorem fin2_eq_zero_or_one (i : Fin 2) : i = 0 ∨ i = 1 := by
   · exact Or.inl rfl
   · exact Or.inr rfl
 
-/-- The unique strictly upper-triangular coordinate `(0, 1)` of `Pattern.full 2`. -/
-def root01 : (Pattern.full 2).Index := ⟨(0, 1), show (0 : Fin 2) < 1 by decide⟩
-
 instance uniquePatternFull2Index : Unique (Pattern.full 2).Index where
-  default := root01
+  default := ⟨(0, 1), show (0 : Fin 2) < 1 by decide⟩
   uniq ij := by
     rcases ij with ⟨⟨i, j⟩, hij⟩
     have hlt : i.val < j.val := hij
@@ -405,7 +504,7 @@ def upperUnipotent2 {R : Type*} [CommRing R] (x : R) : Gn.N 2 R :=
   apply Subtype.ext
   apply Units.ext
   exact (upperUnipotent2 (0 : R)).property.ext_mat (Pattern.full 2).fits_one fun i j hij => by
-    have heq : (⟨(i, j), hij⟩ : (Pattern.full 2).Index) = root01 := Subsingleton.elim _ _
+    have heq : (⟨(i, j), hij⟩ : (Pattern.full 2).Index) = default := Subsingleton.elim _ _
     have hi : i = 0 := congrArg (fun p : (Pattern.full 2).Index => p.1.1) heq
     have hj : j = 1 := congrArg (fun p : (Pattern.full 2).Index => p.1.2) heq
     subst hi hj
@@ -418,7 +517,7 @@ theorem upperUnipotent2_add {R : Type*} [CommRing R] (x y : R) :
   apply Units.ext
   exact (upperUnipotent2 (x + y)).property.ext_mat
     ((upperUnipotent2 x * upperUnipotent2 y).property) fun i j hij => by
-      have heq : (⟨(i, j), hij⟩ : (Pattern.full 2).Index) = root01 := Subsingleton.elim _ _
+      have heq : (⟨(i, j), hij⟩ : (Pattern.full 2).Index) = default := Subsingleton.elim _ _
       have hi : i = 0 := congrArg (fun p : (Pattern.full 2).Index => p.1.1) heq
       have hj : j = 1 := congrArg (fun p : (Pattern.full 2).Index => p.1.2) heq
       subst hi hj
@@ -695,50 +794,13 @@ theorem fourierCoeff2_eq_globalWhittakerCoeff
   have hN_inv : ∀ (γ : Gn.N 2 K) (h : AdelicGL 2 K), φ (rationalGL 2 K γ.val * h) = φ h :=
     fun γ h => hmir (N_le_mirabolicSubgroup 2 K γ.property) h
   rw [globalWhittakerCoeff2_eq_adeleIntegral hs hu hN_inv]
-  let m : Adele K ≃ₜ Adele K :=
-    { toFun := fun x => algebraMap K (Adele K) α.val * x
-      invFun := fun x => algebraMap K (Adele K) (α⁻¹ : Kˣ).val * x
-      left_inv := fun x => by
-        dsimp only
-        rw [← mul_assoc, ← map_mul, Units.inv_mul, map_one, one_mul]
-      right_inv := fun x => by
-        dsimp only
-        rw [← mul_assoc, ← map_mul, Units.mul_inv, map_one, one_mul]
-      continuous_toFun := continuous_const.mul continuous_id
-      continuous_invFun := continuous_const.mul continuous_id }
+  let m := Adele.mulRationalUnitEquiv α
   have hmp_m : MeasurePreserving m (Adele.dx K) (Adele.dx K) :=
     Adele.measurePreserving_mul_rationalUnit α
   have hs_dom : IsAddFundamentalDomain (Adele.principal K) s (Adele.dx K) :=
     .mk' hs.nullMeasurableSet hu
-  have hsm_meas : MeasurableSet (m '' s) :=
-    m.toMeasurableEquiv.measurableSet_image.mpr hs
-  have hsm_dom : IsAddFundamentalDomain (Adele.principal K) (m '' s) (Adele.dx K) := by
-    refine .mk' hsm_meas.nullMeasurableSet fun y => ?_
-    let pEquiv : Adele.principal K ≃ Adele.principal K :=
-      { toFun := fun h => ⟨m.symm h.val, by
-          obtain ⟨a, ha⟩ := h.property
-          exact ⟨(α⁻¹ : Kˣ).val * a, by change algebraMap K (Adele K) _ = m.symm h.val; rw [map_mul, ha]; rfl⟩⟩
-        invFun := fun h => ⟨m h.val, by
-          obtain ⟨a, ha⟩ := h.property
-          exact ⟨α.val * a, by change algebraMap K (Adele K) _ = m h.val; rw [map_mul, ha]; rfl⟩⟩
-        left_inv := fun h => Subtype.ext (m.apply_symm_apply h.val)
-        right_inv := fun h => Subtype.ext (m.symm_apply_apply h.val) }
-    have hiff : ∀ h : Adele.principal K, h +ᵥ y ∈ m '' s ↔ pEquiv h +ᵥ m.symm y ∈ s := by
-      intro h
-      change h.val + y ∈ m '' s ↔ m.symm h.val + m.symm y ∈ s
-      have hadd : m.symm (h.val + y) = m.symm h.val + m.symm y := mul_add _ h.val y
-      rw [← hadd]
-      exact ⟨by rintro ⟨z, hz, hmz⟩; rw [← hmz, m.symm_apply_apply]; exact hz,
-        fun hz => ⟨m.symm (h.val + y), hz, m.apply_symm_apply _⟩⟩
-    obtain ⟨h₀, hh₀, hun⟩ := hu (m.symm y)
-    refine ⟨pEquiv.symm h₀, ?_, ?_⟩
-    · dsimp only
-      rw [hiff, pEquiv.apply_symm_apply]
-      exact hh₀
-    · intro h hh
-      apply pEquiv.injective
-      rw [pEquiv.apply_symm_apply]
-      exact hun (pEquiv h) ((hiff h).mp hh)
+  have hsm_dom : IsAddFundamentalDomain (Adele.principal K) (m '' s) (Adele.dx K) :=
+    Adele.isAddFundamentalDomain_image_mul_rationalUnit α hs hu
   let G : Adele K → ℂ :=
     fun y => φ ((upperUnipotent2 y).val * (rationalGL 2 K (diagFirst2 α) * g)) * Adele.psi (-y)
   have hG_per : ∀ (h : Adele.principal K) (y : Adele K), G (h +ᵥ y) = G y := by
@@ -765,8 +827,8 @@ theorem fourierCoeff2_eq_globalWhittakerCoeff
     rw [hconj, hmir hd_mem ((upperUnipotent2 x).val * g)]
     rfl
   simp_rw [hpt]
-  have mp_res := hmp_m.restrict_image_emb m.toMeasurableEquiv.measurableEmbedding s
-  rw [mp_res.integral_comp m.toMeasurableEquiv.measurableEmbedding G]
+  have mp_res := hmp_m.restrict_image_emb m.toHomeomorph.toMeasurableEquiv.measurableEmbedding s
+  rw [mp_res.integral_comp m.toHomeomorph.toMeasurableEquiv.measurableEmbedding G]
   exact hsm_dom.setIntegral_eq hs_dom hG_per
 
 /-- **Rank-2 global Fourier–Whittaker expansion** (`[JL70, §11]` / `[Shalika 1974]`):
@@ -868,14 +930,12 @@ theorem rankTwo_cuspidal_fourierWhittaker_expansion
   rw [rankTwo_fourierWhittaker_expansion hφ.continuous hmir g hsum,
     hφ.maximalConstantTerm_eq_zero (le_refl 1) (by omega : 1 < 2) g, zero_add]
 
-/-- **Rank-2 global Whittaker injectivity / multiplicity-one vanishing criterion**:
-a cuspidal automorphic function `φ : AdelicGL 2 K → ℂ` with summable Whittaker
-coefficients vanishes identically if and only if its global Whittaker functional
-`globalWhittakerCoeff φ` vanishes identically. -/
+/-- **Unconditional rank-2 global Whittaker injectivity**:
+a continuous cuspidal function `φ : AdelicGL 2 K → ℂ` vanishes identically if and only
+if its global Whittaker functional `globalWhittakerCoeff φ` vanishes identically
+(compare Jacquet–Langlands, *Automorphic Forms on GL(2)*, LNM 114 (1970), §11, p. 178). -/
 theorem rankTwo_cuspidal_eq_zero_iff_whittaker_eq_zero
-    {φ : AdelicGL 2 K → ℂ} (hφ : IsCuspidalAutomorphicFunction φ)
-    (hsum : ∀ g : AdelicGL 2 K, Summable (fun α : Kˣ =>
-      globalWhittakerCoeff φ (rationalGL 2 K (diagFirst2 α) * g))) :
+    {φ : AdelicGL 2 K → ℂ} (hφ : IsCuspidalAutomorphicFunction φ) :
     φ = 0 ↔ globalWhittakerCoeff φ = 0 := by
   constructor
   · rintro rfl
@@ -883,30 +943,30 @@ theorem rankTwo_cuspidal_eq_zero_iff_whittaker_eq_zero
     simp [globalWhittakerCoeff]
   · intro hW
     funext g
-    rw [rankTwo_cuspidal_fourierWhittaker_expansion hφ g (hsum g)]
+    have hsum : Summable (fun α : Kˣ =>
+        globalWhittakerCoeff φ (rationalGL 2 K (diagFirst2 α) * g)) := by
+      simp [hW]
+    rw [rankTwo_cuspidal_fourierWhittaker_expansion hφ g hsum]
     simp [hW]
 
-/-- A global generic Whittaker function on `AdelicGL 2 K` with rational central
-invariance and locally uniform `Kˣ`-summability along the mirabolic torus (`[JL70, §11]`). -/
+/-- A continuous global generic Whittaker function on `AdelicGL 2 K` with locally
+uniform `Kˣ`-summability along the mirabolic torus `diag(α, 1)`. -/
 structure IsGlobalRankTwoWhittakerFunction (W : AdelicGL 2 K → ℂ) : Prop where
   continuous : Continuous W
   unipotent_mul :
     ∀ (x : Adele K) (g : AdelicGL 2 K),
       W ((upperUnipotent2 x).val * g) = Adele.psi x * W g
-  rational_center_invariant :
-    ∀ (z : Kˣ) (g : AdelicGL 2 K),
-      W (rationalGL 2 K (Gn.scalar 2 z) * g) = W g
   locally_uniform_summable :
     ∀ g₀ : AdelicGL 2 K, ∃ V ∈ 𝓝 g₀, ∃ B : Kˣ → ℝ,
       Summable B ∧ ∀ α : Kˣ, ∀ g ∈ V, ‖W (rationalGL 2 K (diagFirst2 α) * g)‖ ≤ B α
 
-/-- Non-vacuity witness for `IsGlobalRankTwoWhittakerFunction`. -/
+/-- Zero witness for `IsGlobalRankTwoWhittakerFunction` (see also the explicit
+nonzero witness `exists_ne_zero_isGlobalRankTwoWhittakerFunction` below). -/
 theorem isGlobalRankTwoWhittakerFunction_zero :
     IsGlobalRankTwoWhittakerFunction (0 : AdelicGL 2 K → ℂ) where
   continuous := continuous_const
   unipotent_mul _ _ := by simp
-  rational_center_invariant _ _ := by simp
-  locally_uniform_summable g₀ := ⟨Set.univ, Filter.univ_mem, 0, summable_zero, by simp⟩
+  locally_uniform_summable _ := ⟨Set.univ, Filter.univ_mem, 0, summable_zero, by simp⟩
 
 /-- The mirabolic Whittaker periodization `U_W(g) = ∑_{α ∈ Kˣ} W(diag(α, 1) g)`. -/
 def mirabolicWhittakerPeriod (W : AdelicGL 2 K → ℂ) (g : AdelicGL 2 K) : ℂ :=
@@ -963,24 +1023,10 @@ theorem isLeftMirabolicInvariant_mirabolicWhittakerPeriod
   simp_rw [hterm]
   exact (Equiv.mulRight β).tsum_eq fun α => W (rationalGL 2 K (diagFirst2 α) * g)
 
-/-- `mirabolicWhittakerPeriod W` is automatically left-invariant under the rational center `Kˣ`. -/
-theorem mirabolicWhittakerPeriod_rational_center
-    {W : AdelicGL 2 K → ℂ} (hW : IsGlobalRankTwoWhittakerFunction W)
-    (z : Kˣ) (g : AdelicGL 2 K) :
-    mirabolicWhittakerPeriod W (rationalGL 2 K (Gn.scalar 2 z) * g) =
-      mirabolicWhittakerPeriod W g := by
-  dsimp [mirabolicWhittakerPeriod]
-  refine tsum_congr fun α => ?_
-  have hcomm : diagFirst2 α * Gn.scalar 2 z = Gn.scalar 2 z * diagFirst2 α := by
-    apply Units.ext
-    refine Matrix.ext fun i j => ?_
-    rcases fin2_eq_zero_or_one i with rfl | rfl <;>
-      rcases fin2_eq_zero_or_one j with rfl | rfl <;>
-      simp [diagFirst2, Gn.scalar, GeneralLinearGroup.scalar, Gn.val_diag, mul_comm]
-  rw [← mul_assoc, ← map_mul, hcomm, map_mul, mul_assoc, hW.rational_center_invariant]
-
 /-- The maximal parabolic `(1, 1)` constant term of `mirabolicWhittakerPeriod W`
-vanishes identically (`[JL70, Prop. 11.1.1]`). -/
+vanishes identically (from the proof of Theorem 11.3 in Jacquet–Langlands,
+*Automorphic Forms on GL(2)*, LNM 114 (1970), §11; compare Lemma 6.1 of
+Cogdell–Piatetski-Shapiro, *Publ. Math. IHÉS* 79 (1994), p. 177). -/
 theorem constantTerm_mirabolicWhittakerPeriod_eq_zero
     {W : AdelicGL 2 K → ℂ} (hW : IsGlobalRankTwoWhittakerFunction W)
     (g : AdelicGL 2 K) :
@@ -1125,13 +1171,13 @@ theorem globalWhittakerCoeff_mirabolicWhittakerPeriod
     dsimp [ν]
     rw [integral_const_mul, integral_psi_rational_mul_eq_zero hs_dom hne, mul_zero]
 
-/-- **Jacquet–Langlands `GL_2` mirabolic unipotent converse theorem**
-(`[JL70, §11, Prop. 11.1.1]`):
+/-- **Jacquet–Langlands rank-two mirabolic Whittaker periodization criterion**
+(algebraic and Fourier periodization step in the proof of Theorem 11.3 of
+Jacquet–Langlands, *Automorphic Forms on GL(2)*, LNM 114 (1970), §11):
 for any `W : AdelicGL 2 K → ℂ` satisfying `IsGlobalRankTwoWhittakerFunction W`,
-its mirabolic Whittaker periodization `U_W(g) = ∑_{α ∈ Kˣ} W(diag(α, 1) g)` is a
-genuine left-`GL_2(K)`-invariant cuspidal automorphic function on `AdelicGL 2 K`
-if and only if `U_W(w₂ g) = U_W(g)` for all `g ∈ AdelicGL 2 K`, where
-`w₂ = weylElement2 K = ((0, 1), (-1, 0))`. -/
+its mirabolic Whittaker periodization `U_W(g) = ∑_{α ∈ Kˣ} W(diag(α, 1) g)` satisfies
+`IsCuspidalAutomorphicFunction U_W` if and only if `U_W(w₂ g) = U_W(g)` for all
+`g ∈ AdelicGL 2 K`, where `w₂ = weylElement2 K = ((0, 1), (-1, 0))`. -/
 theorem mirabolicWhittakerPeriod_isCuspidal_iff
     {W : AdelicGL 2 K → ℂ} (hW : IsGlobalRankTwoWhittakerFunction W) :
     IsCuspidalAutomorphicFunction (mirabolicWhittakerPeriod W) ↔
@@ -1233,29 +1279,620 @@ theorem isGlobalRankTwoWhittakerFunction_of_cuspidal
         (((continuous_subtype_val.comp continuous_upperUnipotent2).comp continuous_fst).mul
           continuous_snd)).mul
         ((Adele.continuous_psi.comp continuous_neg).comp continuous_fst))
-  refine ⟨⟨hW_cont, ?_, ?_, hloc⟩, ?_⟩
+  refine ⟨⟨hW_cont, ?_, hloc⟩, ?_⟩
   · intro x g
     rw [globalWhittakerCoeff_unipotent_mul hN_inv (upperUnipotent2 x) g,
       globalGenericChar_upperUnipotent2]
-  · intro z g
-    obtain ⟨s, hs_meas, -, hu⟩ := Adele.exists_compact_exact_domain K
-    rw [globalWhittakerCoeff2_eq_adeleIntegral hs_meas hu hN_inv,
-      globalWhittakerCoeff2_eq_adeleIntegral hs_meas hu hN_inv]
-    refine setIntegral_congr_fun hs_meas fun x _ => ?_
-    have hcomm : (upperUnipotent2 x).val * rationalGL 2 K (Gn.scalar 2 z) =
-        rationalGL 2 K (Gn.scalar 2 z) * (upperUnipotent2 x).val := by
-      apply Units.ext
-      refine Matrix.ext fun i j => ?_
-      rcases fin2_eq_zero_or_one i with rfl | rfl <;>
-        rcases fin2_eq_zero_or_one j with rfl | rfl <;>
-        simp [Gn.scalar, GeneralLinearGroup.scalar, Matrix.mul_apply, Fin.sum_univ_two, mul_comm]
-    rw [← mul_assoc, hcomm, mul_assoc, hφ.left_invariant (Gn.scalar 2 z)]
   · funext g
     obtain ⟨V, hV_nhds, B, hB_sum, hB_bound⟩ := hloc g
     have hsum_g : Summable (fun α : Kˣ =>
         globalWhittakerCoeff φ (rationalGL 2 K (diagFirst2 α) * g)) :=
       hB_sum.of_norm_bounded fun α => hB_bound α g (mem_of_mem_nhds hV_nhds)
     exact (rankTwo_cuspidal_fourierWhittaker_expansion hφ g hsum_g).symm
+
+section NonzeroRankTwoWhittakerWitness
+
+private theorem continuous_if_isClopen {Y : Type*} [TopologicalSpace Y]
+    {S : Set Y} (hS : IsClopen S) [DecidablePred (· ∈ S)]
+    {f₁ f₂ : Y → ℂ} (hf₁ : ContinuousOn f₁ S) (hf₂ : Continuous f₂) :
+    Continuous (fun y => if y ∈ S then f₁ y else f₂ y) := by
+  refine continuous_iff_continuousAt.mpr fun y₀ => ?_
+  by_cases hy₀ : y₀ ∈ S
+  · have hnhds : S ∈ 𝓝 y₀ := hS.2.mem_nhds hy₀
+    refine ((hf₁ y₀ hy₀).continuousAt hnhds).congr ?_
+    filter_upwards [hnhds] with y hy
+    simp [hy]
+  · have hnhds : Sᶜ ∈ 𝓝 y₀ := hS.compl.2.mem_nhds hy₀
+    refine hf₂.continuousAt.congr ?_
+    filter_upwards [hnhds] with y hy
+    have hnot : y ∉ S := hy
+    simp [hnot]
+
+private theorem continuous_placeGL_val (v : Place K) :
+    Continuous (fun g : PlaceGL 2 v => (g.val : Matrix (Fin 2) (Fin 2) v.Completion)) :=
+  Units.continuous_val
+
+private theorem continuous_placeGL_entry (v : Place K) (i j : Fin 2) :
+    Continuous (fun g : PlaceGL 2 v => g i j) :=
+  (continuous_apply j).comp ((continuous_apply i).comp (continuous_placeGL_val v))
+
+private def finWhittakerSetA (v : FinPlace K) : Set (FinitePlaceGL 2 v) :=
+  {g | ‖g.val.det‖ = 1 ∧ ‖g 1 0‖ ≤ 1 ∧ ‖g 1 1‖ = 1}
+
+private def finWhittakerSetB (v : FinPlace K) : Set (FinitePlaceGL 2 v) :=
+  {g | ‖g.val.det‖ = 1 ∧ ‖g 1 0‖ = 1 ∧ ‖g 1 1‖ < 1}
+
+private theorem isClopen_norm_eq_one_fin (v : FinPlace K) :
+    IsClopen {x : (Place.fin v).Completion | ‖x‖ = 1} := by
+  have heq : {x : (Place.fin v).Completion | ‖x‖ = 1} =
+      Metric.closedBall (0 : (Place.fin v).Completion) 1 \
+        Metric.ball (0 : (Place.fin v).Completion) 1 := by
+    ext x
+    change ‖x‖ = 1 ↔ x ∈ Metric.closedBall 0 1 ∧ x ∉ Metric.ball 0 1
+    simp only [Metric.mem_closedBall, Metric.mem_ball, dist_zero_right]
+    exact ⟨fun h => ⟨by linarith, by linarith⟩, fun ⟨h1, h2⟩ => le_antisymm h1 (not_lt.mp h2)⟩
+  rw [heq]
+  exact (IsUltrametricDist.isClopen_closedBall 0 one_ne_zero).diff
+    (IsUltrametricDist.isClopen_ball 0 1)
+
+private theorem isClopen_finWhittakerSetA (v : FinPlace K) :
+    IsClopen (finWhittakerSetA v) := by
+  have hdet : Continuous (fun g : FinitePlaceGL 2 v => g.val.det) :=
+    (continuous_placeGL_val (Place.fin v)).matrix_det
+  have h10 := continuous_placeGL_entry (Place.fin v) 1 0
+  have h11 := continuous_placeGL_entry (Place.fin v) 1 1
+  have hc1 : IsClopen {g : FinitePlaceGL 2 v | ‖g.val.det‖ = 1} :=
+    (isClopen_norm_eq_one_fin v).preimage hdet
+  have hc2 : IsClopen {g : FinitePlaceGL 2 v | ‖g 1 0‖ ≤ 1} := by
+    have he : {g : FinitePlaceGL 2 v | ‖g 1 0‖ ≤ 1} =
+        (fun g : FinitePlaceGL 2 v => g 1 0) ⁻¹' Metric.closedBall 0 1 := by
+      ext g; simp [dist_zero_right]
+    rw [he]
+    exact (IsUltrametricDist.isClopen_closedBall 0 one_ne_zero).preimage h10
+  have hc3 : IsClopen {g : FinitePlaceGL 2 v | ‖g 1 1‖ = 1} :=
+    (isClopen_norm_eq_one_fin v).preimage h11
+  exact hc1.inter (hc2.inter hc3)
+
+private theorem isClopen_finWhittakerSetB (v : FinPlace K) :
+    IsClopen (finWhittakerSetB v) := by
+  have hdet : Continuous (fun g : FinitePlaceGL 2 v => g.val.det) :=
+    (continuous_placeGL_val (Place.fin v)).matrix_det
+  have h10 := continuous_placeGL_entry (Place.fin v) 1 0
+  have h11 := continuous_placeGL_entry (Place.fin v) 1 1
+  have hc1 : IsClopen {g : FinitePlaceGL 2 v | ‖g.val.det‖ = 1} :=
+    (isClopen_norm_eq_one_fin v).preimage hdet
+  have hc2 : IsClopen {g : FinitePlaceGL 2 v | ‖g 1 0‖ = 1} :=
+    (isClopen_norm_eq_one_fin v).preimage h10
+  have hc3 : IsClopen {g : FinitePlaceGL 2 v | ‖g 1 1‖ < 1} := by
+    have he : {g : FinitePlaceGL 2 v | ‖g 1 1‖ < 1} =
+        (fun g : FinitePlaceGL 2 v => g 1 1) ⁻¹' Metric.ball 0 1 := by
+      ext g; simp [dist_zero_right]
+    rw [he]
+    exact (IsUltrametricDist.isClopen_ball 0 1).preimage h11
+  exact hc1.inter (hc2.inter hc3)
+
+private def localWhittakerFin (v : FinPlace K) (g : FinitePlaceGL 2 v) : ℂ := by
+  classical
+  exact if g ∈ finWhittakerSetA v then (Place.fin v).psi (g 0 1 / g 1 1)
+    else if g ∈ finWhittakerSetB v then (Place.fin v).psi (g 0 0 / g 1 0)
+    else 0
+
+private theorem continuous_localWhittakerFin (v : FinPlace K) :
+    Continuous (localWhittakerFin v) := by
+  classical
+  have hentry := continuous_placeGL_entry (Place.fin v)
+  have hdivB : ContinuousOn (fun g : FinitePlaceGL 2 v => (Place.fin v).psi (g 0 0 / g 1 0))
+      (finWhittakerSetB v) := by
+    have hd : ContinuousOn (fun g : FinitePlaceGL 2 v => g 0 0 / g 1 0) (finWhittakerSetB v) :=
+      (hentry 0 0).continuousOn.div (hentry 1 0).continuousOn fun g hg =>
+        norm_ne_zero_iff.mp (by rw [hg.2.1]; exact one_ne_zero)
+    exact (Place.continuous_psi (Place.fin v)).comp_continuousOn hd
+  have hB : Continuous (fun g : FinitePlaceGL 2 v =>
+      if g ∈ finWhittakerSetB v then (Place.fin v).psi (g 0 0 / g 1 0) else 0) :=
+    continuous_if_isClopen (isClopen_finWhittakerSetB v) hdivB continuous_const
+  have hdivA : ContinuousOn (fun g : FinitePlaceGL 2 v => (Place.fin v).psi (g 0 1 / g 1 1))
+      (finWhittakerSetA v) := by
+    have hd : ContinuousOn (fun g : FinitePlaceGL 2 v => g 0 1 / g 1 1) (finWhittakerSetA v) :=
+      (hentry 0 1).continuousOn.div (hentry 1 1).continuousOn fun g hg =>
+        norm_ne_zero_iff.mp (by rw [hg.2.2]; exact one_ne_zero)
+    exact (Place.continuous_psi (Place.fin v)).comp_continuousOn hd
+  exact continuous_if_isClopen (isClopen_finWhittakerSetA v) hdivA hB
+
+private theorem localWhittakerFin_eq_one_of_mem_integral (v : FinPlace K)
+    {k : FinitePlaceGL 2 v} (hk : k ∈ finitePlaceIntegralSubgroup 2 v) :
+    localWhittakerFin v k = 1 := by
+  classical
+  obtain ⟨k₀, rfl⟩ := hk
+  let S := (Place.fin v).subring
+  let M : Matrix (Fin 2) (Fin 2) (Place.fin v).Completion :=
+    (GeneralLinearGroup.map S.subtype k₀).val
+  have hentry_mem : ∀ i j : Fin 2, M i j ∈ S := fun i j => (k₀.val i j).property
+  have hentry_le : ∀ i j : Fin 2, ‖M i j‖ ≤ 1 := fun i j =>
+    (Place.mem_subring_fin v (M i j)).mp (hentry_mem i j)
+  have hdet_le : ‖M.det‖ ≤ 1 := by
+    have hmem : M.det ∈ S := by
+      rw [Matrix.det_fin_two]
+      exact S.sub_mem (S.mul_mem (hentry_mem 0 0) (hentry_mem 1 1))
+        (S.mul_mem (hentry_mem 0 1) (hentry_mem 1 0))
+    exact (Place.mem_subring_fin v M.det).mp hmem
+  let Minv : Matrix (Fin 2) (Fin 2) (Place.fin v).Completion :=
+    (((GeneralLinearGroup.map S.subtype k₀)⁻¹).val)
+  have hinv_mem : ∀ i j : Fin 2, Minv i j ∈ S := by
+    intro i j
+    have hmap : Minv i j = ((k₀⁻¹).val i j).val := by
+      change (((GeneralLinearGroup.map S.subtype k₀)⁻¹).val) i j = _
+      rw [← map_inv]
+      rfl
+    rw [hmap]
+    exact ((k₀⁻¹).val i j).property
+  have hdet_inv_le : ‖Minv.det‖ ≤ 1 := by
+    have hmem : Minv.det ∈ S := by
+      rw [Matrix.det_fin_two]
+      exact S.sub_mem (S.mul_mem (hinv_mem 0 0) (hinv_mem 1 1))
+        (S.mul_mem (hinv_mem 0 1) (hinv_mem 1 0))
+    exact (Place.mem_subring_fin v Minv.det).mp hmem
+  have hdet_mul : M.det * Minv.det = 1 := by
+    dsimp [M, Minv]
+    rw [← Matrix.det_mul, Units.mul_inv, Matrix.det_one]
+  have hdet_eq : ‖M.det‖ = 1 := by
+    have hprod : ‖M.det‖ * ‖Minv.det‖ = 1 := by
+      rw [← norm_mul, hdet_mul, norm_one]
+    nlinarith [norm_nonneg M.det, norm_nonneg Minv.det]
+  by_cases h11 : ‖M 1 1‖ = 1
+  · have hA : GeneralLinearGroup.map S.subtype k₀ ∈ finWhittakerSetA v :=
+      ⟨hdet_eq, hentry_le 1 0, h11⟩
+    dsimp [localWhittakerFin]
+    rw [ite_eq_left hA]
+    apply Place.psi_fin_eq_one v
+    rw [norm_div, h11, div_one]
+    exact hentry_le 0 1
+  · have h11_lt : ‖M 1 1‖ < 1 := lt_of_le_of_ne (hentry_le 1 1) h11
+    have h10_eq : ‖M 1 0‖ = 1 := by
+      have hdet2 : M.det = M 0 0 * M 1 1 - M 0 1 * M 1 0 := Matrix.det_fin_two M
+      have hprod_lt : ‖M 0 0 * M 1 1‖ < 1 := by
+        rw [norm_mul]
+        exact lt_of_le_of_lt (mul_le_of_le_one_left (norm_nonneg _) (hentry_le 0 0)) h11_lt
+      have hmax : 1 ≤ max ‖M 0 0 * M 1 1‖ ‖M 0 1 * M 1 0‖ := by
+        have h1 : 1 = ‖M 0 0 * M 1 1 + -(M 0 1 * M 1 0)‖ := by
+          rw [← sub_eq_add_neg, ← hdet2, hdet_eq]
+        rw [h1]
+        simpa only [norm_neg] using
+          IsUltrametricDist.norm_add_le_max (M 0 0 * M 1 1) (-(M 0 1 * M 1 0))
+      have hprod2 : 1 ≤ ‖M 0 1 * M 1 0‖ := by
+        rcases le_max_iff.mp hmax with h | h
+        · linarith
+        · exact h
+      rw [norm_mul] at hprod2
+      have hle1 : ‖M 0 1‖ * ‖M 1 0‖ ≤ 1 * ‖M 1 0‖ :=
+        mul_le_mul_of_nonneg_right (hentry_le 0 1) (norm_nonneg _)
+      exact le_antisymm (hentry_le 1 0) (by linarith)
+    have hnotA : GeneralLinearGroup.map S.subtype k₀ ∉ finWhittakerSetA v :=
+      fun h => h11 h.2.2
+    have hB : GeneralLinearGroup.map S.subtype k₀ ∈ finWhittakerSetB v :=
+      ⟨hdet_eq, h10_eq, h11_lt⟩
+    dsimp [localWhittakerFin]
+    rw [ite_eq_right hnotA, ite_eq_left hB]
+    apply Place.psi_fin_eq_one v
+    rw [norm_div, h10_eq, div_one]
+    exact hentry_le 0 0
+
+private theorem norm_localWhittakerFin_le_one (v : FinPlace K) (g : FinitePlaceGL 2 v) :
+    ‖localWhittakerFin v g‖ ≤ 1 := by
+  classical
+  dsimp [localWhittakerFin]
+  split_ifs
+  · rw [Place.norm_psi]
+  · rw [Place.norm_psi]
+  · simp
+
+private theorem norm_det_eq_one_of_localWhittakerFin_ne_zero (v : FinPlace K)
+    {g : FinitePlaceGL 2 v} (h : localWhittakerFin v g ≠ 0) :
+    ‖g.val.det‖ = 1 := by
+  classical
+  dsimp [localWhittakerFin] at h
+  split_ifs at h with hA hB
+  · exact hA.1
+  · exact hB.1
+  · exact (h rfl).elim
+
+private theorem localWhittakerFin_unipotent_mul (v : FinPlace K)
+    (x : (Place.fin v).Completion) (g : FinitePlaceGL 2 v) :
+    localWhittakerFin v ((upperUnipotent2 x).val * g) =
+      (Place.fin v).psi x * localWhittakerFin v g := by
+  classical
+  let u := (upperUnipotent2 x).val
+  have hdet_u : u.val.det = 1 := by
+    rw [Matrix.det_fin_two]
+    simp [u]
+  have hdet : ((u * g).val).det = g.val.det := by
+    rw [Units.val_mul, Matrix.det_mul, hdet_u, one_mul]
+  have h10 : (u * g) 1 0 = g 1 0 := by
+    simp [u, Units.val_mul, Matrix.mul_apply, Fin.sum_univ_two]
+  have h11 : (u * g) 1 1 = g 1 1 := by
+    simp [u, Units.val_mul, Matrix.mul_apply, Fin.sum_univ_two]
+  have h00 : (u * g) 0 0 = g 0 0 + x * g 1 0 := by
+    simp [u, Units.val_mul, Matrix.mul_apply, Fin.sum_univ_two]
+  have h01 : (u * g) 0 1 = g 0 1 + x * g 1 1 := by
+    simp [u, Units.val_mul, Matrix.mul_apply, Fin.sum_univ_two]
+  have hmemA : (u * g ∈ finWhittakerSetA v) ↔ (g ∈ finWhittakerSetA v) := by
+    change (‖((u * g).val).det‖ = 1 ∧ ‖(u * g) 1 0‖ ≤ 1 ∧ ‖(u * g) 1 1‖ = 1) ↔
+      (‖g.val.det‖ = 1 ∧ ‖g 1 0‖ ≤ 1 ∧ ‖g 1 1‖ = 1)
+    rw [hdet, h10, h11]
+  have hmemB : (u * g ∈ finWhittakerSetB v) ↔ (g ∈ finWhittakerSetB v) := by
+    change (‖((u * g).val).det‖ = 1 ∧ ‖(u * g) 1 0‖ = 1 ∧ ‖(u * g) 1 1‖ < 1) ↔
+      (‖g.val.det‖ = 1 ∧ ‖g 1 0‖ = 1 ∧ ‖g 1 1‖ < 1)
+    rw [hdet, h10, h11]
+  have hgoal :
+      (if (u * g) ∈ finWhittakerSetA v then (Place.fin v).psi ((u * g) 0 1 / (u * g) 1 1)
+        else if (u * g) ∈ finWhittakerSetB v then (Place.fin v).psi ((u * g) 0 0 / (u * g) 1 0)
+        else 0) =
+      (Place.fin v).psi x *
+        (if g ∈ finWhittakerSetA v then (Place.fin v).psi (g 0 1 / g 1 1)
+        else if g ∈ finWhittakerSetB v then (Place.fin v).psi (g 0 0 / g 1 0)
+        else 0) := by
+    by_cases hA : g ∈ finWhittakerSetA v
+    · rw [ite_eq_left (hmemA.mpr hA), ite_eq_left hA, h01, h11]
+      have hg11_ne : g 1 1 ≠ 0 := norm_ne_zero_iff.mp (by rw [hA.2.2]; exact one_ne_zero)
+      have hdiv : (g 0 1 + x * g 1 1) / g 1 1 = x + g 0 1 / g 1 1 := by
+        rw [add_div, mul_div_cancel_right₀ x hg11_ne, add_comm]
+      rw [hdiv, AddChar.map_add_eq_mul]
+    · rw [ite_eq_right (mt hmemA.mp hA), ite_eq_right hA]
+      by_cases hB : g ∈ finWhittakerSetB v
+      · rw [ite_eq_left (hmemB.mpr hB), ite_eq_left hB, h00, h10]
+        have hg10_ne : g 1 0 ≠ 0 := norm_ne_zero_iff.mp (by rw [hB.2.1]; exact one_ne_zero)
+        have hdiv : (g 0 0 + x * g 1 0) / g 1 0 = x + g 0 0 / g 1 0 := by
+          rw [add_div, mul_div_cancel_right₀ x hg10_ne, add_comm]
+        rw [hdiv, AddChar.map_add_eq_mul]
+      · rw [ite_eq_right (mt hmemB.mp hB), ite_eq_right hB, mul_zero]
+  simpa only [localWhittakerFin, u] using hgoal
+
+private def tentCutoff (t : ℝ) : ℝ :=
+  max 0 (1 - 2 * |t - 1|)
+
+private theorem continuous_tentCutoff : Continuous tentCutoff :=
+  continuous_const.max (continuous_const.sub (continuous_const.mul (continuous_id.sub continuous_const).abs))
+
+private theorem tentCutoff_one : tentCutoff 1 = 1 := by
+  simp [tentCutoff]
+
+private theorem tentCutoff_nonneg (t : ℝ) : 0 ≤ tentCutoff t :=
+  le_max_left 0 _
+
+private theorem tentCutoff_le_one (t : ℝ) : tentCutoff t ≤ 1 := by
+  refine max_le zero_le_one ?_
+  have h := abs_nonneg (t - 1)
+  linarith
+
+private theorem tentCutoff_eq_zero_of_lt_half {t : ℝ} (ht : t < 1 / 2) :
+    tentCutoff t = 0 := by
+  refine max_eq_left ?_
+  have habs : 1 / 2 < |t - 1| := by
+    rw [abs_of_neg (by linarith)]
+    linarith
+  linarith
+
+private theorem tentCutoff_eq_zero_of_gt_two {t : ℝ} (ht : 2 < t) :
+    tentCutoff t = 0 := by
+  refine max_eq_left ?_
+  have habs : 1 < |t - 1| := by
+    rw [abs_of_pos (by linarith)]
+    linarith
+  linarith
+
+private def localWhittakerInf (w : NumberField.InfinitePlace K)
+    (g : PlaceGL 2 (Place.inf w)) : ℂ :=
+  (((tentCutoff ‖g 1 1‖ * tentCutoff ‖g.val.det‖ : ℝ) : ℂ)) *
+    (Place.inf w).psi (g 0 1 / g 1 1)
+
+private theorem continuous_localWhittakerInf (w : NumberField.InfinitePlace K) :
+    Continuous (localWhittakerInf w) := by
+  have h01 := continuous_placeGL_entry (Place.inf w) 0 1
+  have h11 := continuous_placeGL_entry (Place.inf w) 1 1
+  have hdet : Continuous (fun g : PlaceGL 2 (Place.inf w) => g.val.det) :=
+    (continuous_placeGL_val (Place.inf w)).matrix_det
+  have hamp : Continuous (fun g : PlaceGL 2 (Place.inf w) =>
+      (((tentCutoff ‖g 1 1‖ * tentCutoff ‖g.val.det‖ : ℝ) : ℂ))) :=
+    Complex.continuous_ofReal.comp
+      ((continuous_tentCutoff.comp h11.norm).mul (continuous_tentCutoff.comp hdet.norm))
+  refine continuous_iff_continuousAt.mpr fun g₀ => ?_
+  by_cases hg₀ : g₀ 1 1 = 0
+  · have hopen : IsOpen {g : PlaceGL 2 (Place.inf w) | ‖g 1 1‖ < 1 / 2} :=
+      isOpen_lt h11.norm continuous_const
+    have hmem : g₀ ∈ {g : PlaceGL 2 (Place.inf w) | ‖g 1 1‖ < 1 / 2} := by
+      change ‖g₀ 1 1‖ < 1 / 2
+      rw [hg₀, norm_zero]
+      norm_num
+    refine (continuous_const : Continuous fun _ : PlaceGL 2 (Place.inf w) => (0 : ℂ)).continuousAt.congr ?_
+    filter_upwards [hopen.mem_nhds hmem] with g hg
+    dsimp [localWhittakerInf]
+    rw [tentCutoff_eq_zero_of_lt_half hg]
+    simp
+  · refine hamp.continuousAt.mul ?_
+    exact ((Place.continuous_psi (Place.inf w)).continuousAt).comp
+      (h01.continuousAt.div h11.continuousAt hg₀)
+
+private theorem localWhittakerInf_one (w : NumberField.InfinitePlace K) :
+    localWhittakerInf w 1 = 1 := by
+  let e : PlaceGL 2 (Place.inf w) := 1
+  change (((tentCutoff ‖e 1 1‖ * tentCutoff ‖e.val.det‖ : ℝ) : ℂ)) *
+    (Place.inf w).psi (e 0 1 / e 1 1) = 1
+  have h11 : e 1 1 = 1 := rfl
+  have h01 : e 0 1 = 0 := rfl
+  have hdet : e.val.det = 1 := Matrix.det_one
+  rw [h11, h01, hdet, norm_one, tentCutoff_one, zero_div, AddChar.map_zero_eq_one]
+  simp
+
+private theorem norm_localWhittakerInf_le_one (w : NumberField.InfinitePlace K)
+    (g : PlaceGL 2 (Place.inf w)) :
+    ‖localWhittakerInf w g‖ ≤ 1 := by
+  dsimp [localWhittakerInf]
+  rw [norm_mul, Place.norm_psi, mul_one, Complex.norm_real, Real.norm_of_nonneg
+    (mul_nonneg (tentCutoff_nonneg _) (tentCutoff_nonneg _))]
+  have h1 := tentCutoff_le_one ‖g 1 1‖
+  have h2 := tentCutoff_le_one ‖g.val.det‖
+  have h0 := tentCutoff_nonneg ‖g.val.det‖
+  nlinarith
+
+private theorem norm_det_le_two_of_localWhittakerInf_ne_zero (w : NumberField.InfinitePlace K)
+    {g : PlaceGL 2 (Place.inf w)} (h : localWhittakerInf w g ≠ 0) :
+    ‖g.val.det‖ ≤ 2 := by
+  by_contra hgt
+  apply h
+  dsimp [localWhittakerInf]
+  rw [tentCutoff_eq_zero_of_gt_two (lt_of_not_ge hgt)]
+  simp
+
+private theorem localWhittakerInf_unipotent_mul (w : NumberField.InfinitePlace K)
+    (x : (Place.inf w).Completion) (g : PlaceGL 2 (Place.inf w)) :
+    localWhittakerInf w ((upperUnipotent2 x).val * g) =
+      (Place.inf w).psi x * localWhittakerInf w g := by
+  let u := (upperUnipotent2 x).val
+  have hdet_u : u.val.det = 1 := by
+    rw [Matrix.det_fin_two]
+    simp [u]
+  have hdet : ((u * g).val).det = g.val.det := by
+    rw [Units.val_mul, Matrix.det_mul, hdet_u, one_mul]
+  have h11 : (u * g) 1 1 = g 1 1 := by
+    simp [u, Units.val_mul, Matrix.mul_apply, Fin.sum_univ_two]
+  have h01 : (u * g) 0 1 = g 0 1 + x * g 1 1 := by
+    simp [u, Units.val_mul, Matrix.mul_apply, Fin.sum_univ_two]
+  change (((tentCutoff ‖(u * g) 1 1‖ * tentCutoff ‖((u * g).val).det‖ : ℝ) : ℂ)) *
+      (Place.inf w).psi ((u * g) 0 1 / (u * g) 1 1) =
+    (Place.inf w).psi x *
+      ((((tentCutoff ‖g 1 1‖ * tentCutoff ‖g.val.det‖ : ℝ) : ℂ)) *
+        (Place.inf w).psi (g 0 1 / g 1 1))
+  rw [hdet, h11, h01]
+  by_cases hg11 : g 1 1 = 0
+  · rw [hg11, norm_zero, tentCutoff_eq_zero_of_lt_half (by norm_num)]
+    simp
+  · have hdiv : (g 0 1 + x * g 1 1) / g 1 1 = x + g 0 1 / g 1 1 := by
+      rw [add_div, mul_div_cancel_right₀ x hg11, add_comm]
+    rw [hdiv, AddChar.map_add_eq_mul]
+    ring
+
+private def localWhittakerPlace : ∀ v : Place K, PlaceGL 2 v → ℂ
+  | .fin v => localWhittakerFin v
+  | .inf w => localWhittakerInf w
+
+private theorem continuous_localWhittakerPlace (v : Place K) :
+    Continuous (localWhittakerPlace (K := K) v) := by
+  cases v with
+  | fin v => exact continuous_localWhittakerFin v
+  | inf w => exact continuous_localWhittakerInf w
+
+private theorem eventually_localWhittakerPlace_eq_one :
+    ∀ᶠ v : Place K in cofinite, ∀ k ∈ (placeGLSubgroup 2 v : Set (PlaceGL 2 v)),
+      localWhittakerPlace v k = 1 := by
+  filter_upwards [Place.eventually_not_isInf] with v hv k hk
+  cases v with
+  | inf w => exact (hv rfl).elim
+  | fin v => exact localWhittakerFin_eq_one_of_mem_integral v hk
+
+private theorem finite_mulSupport_localWhittakerPlace (g : AdelicGL 2 K) :
+    Function.HasFiniteMulSupport (fun v : Place K => localWhittakerPlace v (adelicGLEval 2 v g)) := by
+  show ∀ᶠ v : Place K in cofinite, localWhittakerPlace v (adelicGLEval 2 v g) = 1
+  filter_upwards [(adelicGLToPlaces g).property, eventually_localWhittakerPlace_eq_one] with v hv h1
+  exact h1 _ hv
+
+private def sampleRankTwoWhittaker (g : AdelicGL 2 K) : ℂ :=
+  ∏ᶠ v : Place K, localWhittakerPlace v (adelicGLEval 2 v g)
+
+private theorem sampleRankTwoWhittaker_one :
+    sampleRankTwoWhittaker (1 : AdelicGL 2 K) = 1 := by
+  dsimp [sampleRankTwoWhittaker]
+  refine finprod_eq_one_of_forall_eq_one fun v => ?_
+  rw [map_one]
+  cases v with
+  | fin u =>
+    exact localWhittakerFin_eq_one_of_mem_integral u (finitePlaceIntegralSubgroup 2 u).one_mem
+  | inf w => exact localWhittakerInf_one w
+
+private theorem continuous_sampleRankTwoWhittaker :
+    Continuous (sampleRankTwoWhittaker (K := K)) := by
+  have heq : (sampleRankTwoWhittaker (K := K)) =
+      (fun x : RestrictedAdelicGL 2 K => ∏ᶠ v : Place K, localWhittakerPlace v (x v)) ∘
+        (adelicGLRestrictedProductEquiv 2 K) :=
+    funext fun _ => rfl
+  rw [heq]
+  refine (RProd.continuous_tensor (fun v => by
+      cases v with
+      | inf w => rw [placeGLSubgroup_inf, Subgroup.coe_top]; exact isOpen_univ
+      | fin u => simpa only [placeGLSubgroup_fin] using finitePlaceIntegralSubgroup_isOpen 2 u)
+    localWhittakerPlace continuous_localWhittakerPlace
+    eventually_localWhittakerPlace_eq_one).comp
+    (adelicGLRestrictedProductEquiv 2 K).continuous
+
+private theorem norm_sampleRankTwoWhittaker_le_one (g : AdelicGL 2 K) :
+    ‖sampleRankTwoWhittaker g‖ ≤ 1 := by
+  classical
+  have hfin := finite_mulSupport_localWhittakerPlace g
+  dsimp [sampleRankTwoWhittaker]
+  rw [finprod_eq_prod_of_mulSupport_subset _ (s := hfin.toFinset)
+    (fun v hv => hfin.mem_toFinset.mpr hv)]
+  rw [norm_prod]
+  induction hfin.toFinset using Finset.induction_on with
+  | empty => simp
+  | @insert v s hv ih =>
+    rw [Finset.prod_insert hv]
+    have hle : ‖localWhittakerPlace v (adelicGLEval 2 v g)‖ ≤ 1 := by
+      cases v with
+      | fin u => exact norm_localWhittakerFin_le_one u _
+      | inf w => exact norm_localWhittakerInf_le_one w _
+    calc
+      ‖localWhittakerPlace v (adelicGLEval 2 v g)‖ *
+          ∏ u ∈ s, ‖localWhittakerPlace u (adelicGLEval 2 u g)‖
+        ≤ 1 * 1 := mul_le_mul hle ih (Finset.prod_nonneg fun _ _ => norm_nonneg _) zero_le_one
+      _ = 1 := one_mul 1
+
+private theorem sampleRankTwoWhittaker_unipotent_mul (x : Adele K) (g : AdelicGL 2 K) :
+    sampleRankTwoWhittaker ((upperUnipotent2 x).val * g) =
+      Adele.psi x * sampleRankTwoWhittaker g := by
+  dsimp [sampleRankTwoWhittaker]
+  rw [Adele.psi_def,
+    ← finprod_mul_distrib (Adele.finite_psi x) (finite_mulSupport_localWhittakerPlace g)]
+  refine finprod_congr fun v => ?_
+  rw [map_mul]
+  have hu_eval : adelicGLEval 2 v (upperUnipotent2 x).val = (upperUnipotent2 (x v)).val := by
+    apply Units.ext
+    refine Matrix.ext fun i j => ?_
+    change (Adele.eval v).toRingHom ((upperUnipotent2 x).val i j) =
+      (upperUnipotent2 (x v)).val i j
+    rcases fin2_eq_zero_or_one i with rfl | rfl <;>
+      rcases fin2_eq_zero_or_one j with rfl | rfl <;>
+      simp
+  rw [hu_eval]
+  cases v with
+  | fin u => exact localWhittakerFin_unipotent_mul u (x (.fin u)) (adelicGLEval 2 (.fin u) g)
+  | inf w => exact localWhittakerInf_unipotent_mul w (x (.inf w)) (adelicGLEval 2 (.inf w) g)
+
+private theorem isGlobalRankTwoWhittakerFunction_sampleRankTwoWhittaker :
+    IsGlobalRankTwoWhittakerFunction (sampleRankTwoWhittaker (K := K)) where
+  continuous := continuous_sampleRankTwoWhittaker
+  unipotent_mul := sampleRankTwoWhittaker_unipotent_mul
+  locally_uniform_summable g₀ := by
+    classical
+    let dInv : AdelicGL 2 K → Adele K := fun g => ((g⁻¹).val).det
+    have hdInv_cont : Continuous dInv :=
+      (Units.continuous_coe_inv : Continuous fun g : AdelicGL 2 K => (g⁻¹).val).matrix_det
+    let x₀ : Adele K := dInv g₀
+    let U₀ : ∀ v : Place K, Set v.Completion := fun v => Metric.closedBall (x₀ v) 1
+    have hU₀_eq : ∀ᶠ v : Place K in cofinite, U₀ v = (v.subring : Set v.Completion) := by
+      filter_upwards [Place.eventually_not_isInf, Adele.eventually_norm_le x₀] with v hv hx₀
+      cases v with
+      | inf w => exact (hv rfl).elim
+      | fin u =>
+        ext y
+        change y ∈ U₀ (.fin u) ↔ y ∈ (Place.fin u).subring
+        rw [Place.mem_subring_fin]
+        simp only [U₀, Metric.mem_closedBall, dist_eq_norm]
+        constructor
+        · intro hy
+          have h1 : ‖y‖ = ‖(y - x₀ (.fin u)) + x₀ (.fin u)‖ := by ring_nf
+          rw [h1]
+          exact (IsUltrametricDist.norm_add_le_max _ _).trans (max_le hy hx₀)
+        · intro hy
+          rw [sub_eq_add_neg]
+          exact (IsUltrametricDist.norm_add_le_max _ _).trans
+            (max_le hy ((norm_neg _).trans_le hx₀))
+    have hK₀_nhds : Adele.pi U₀ ∈ 𝓝 x₀ :=
+      Adele.pi_mem_nhds (fun v => Metric.closedBall_mem_nhds (x₀ v) zero_lt_one)
+        (hU₀_eq.mono fun _ h => h.symm.le)
+    have hK₀_comp : IsCompact (Adele.pi U₀) :=
+      Adele.isCompact_pi (fun v => isCompact_closedBall (x₀ v) 1)
+        (hU₀_eq.mono fun _ h => h.le)
+    let C_ball : ∀ v : Place K, Set v.Completion := fun v =>
+      if v.IsInf then Metric.closedBall 0 2 else Metric.closedBall 0 1
+    have hC_eq : ∀ᶠ v : Place K in cofinite, C_ball v = (v.subring : Set v.Completion) := by
+      filter_upwards [Place.eventually_not_isInf] with v hv
+      cases v with
+      | inf w => exact (hv rfl).elim
+      | fin u =>
+        ext y
+        change y ∈ C_ball (.fin u) ↔ y ∈ (Place.fin u).subring
+        rw [Place.mem_subring_fin]
+        simp [C_ball, Place.IsInf, dist_zero_right]
+    have hC_comp : IsCompact (Adele.pi C_ball) :=
+      Adele.isCompact_pi
+        (fun v => by
+          dsimp [C_ball]
+          split_ifs <;> exact isCompact_closedBall 0 _)
+        (hC_eq.mono fun _ h => h.le)
+    let M_comp : Set (Adele K) :=
+      (fun p : Adele K × Adele K => p.1 * p.2) '' (Adele.pi C_ball ×ˢ Adele.pi U₀)
+    have hM_comp : IsCompact M_comp := (hC_comp.prod hK₀_comp).image continuous_mul
+    have hP_closed : IsClosed ((Adele.principal K : AddSubgroup (Adele K)) : Set (Adele K)) :=
+      (Adele.principal K).isClosed_of_discreteTopology
+    let preP : Set (Adele.principal K) := Subtype.val ⁻¹' M_comp
+    have hpreP_comp : IsCompact preP :=
+      hP_closed.isClosedEmbedding_subtypeVal.isCompact_preimage hM_comp
+    have hpreP_fin : preP.Finite := hpreP_comp.finite_of_discrete
+    let S_units : Set Kˣ := (fun α : Kˣ =>
+      (⟨algebraMap K (Adele K) α.val, ⟨α.val, rfl⟩⟩ : Adele.principal K)) ⁻¹' preP
+    have hS_fin : S_units.Finite :=
+      hpreP_fin.preimage (fun α₁ _ α₂ _ h =>
+        Units.ext ((algebraMap K (Adele K)).injective (congrArg Subtype.val h)))
+    let B : Kˣ → ℝ := fun α => if α ∈ S_units then 1 else 0
+    have hB_sum : Summable B :=
+      summable_of_ne_finset_zero (s := hS_fin.toFinset) fun α hα => by
+        have hnot : α ∉ S_units := fun h => hα (hS_fin.mem_toFinset.mpr h)
+        simp [B, hnot]
+    refine ⟨dInv ⁻¹' Adele.pi U₀, hdInv_cont.continuousAt hK₀_nhds, B, hB_sum, ?_⟩
+    intro α g hg
+    let hprod := rationalGL 2 K (diagFirst2 α) * g
+    by_cases hW0 : sampleRankTwoWhittaker hprod = 0
+    · change ‖sampleRankTwoWhittaker hprod‖ ≤ B α
+      rw [hW0, norm_zero]
+      dsimp [B]
+      split_ifs <;> norm_num
+    · have hmem_C : (hprod.val).det ∈ Adele.pi C_ball := by
+        intro v
+        have hloc_ne : localWhittakerPlace v (adelicGLEval 2 v hprod) ≠ 0 := by
+          intro hzero
+          apply hW0
+          dsimp [sampleRankTwoWhittaker]
+          exact finprod_eq_zero _ v hzero (finite_mulSupport_localWhittakerPlace _)
+        have hdet_v : ((hprod.val).det) v = ((adelicGLEval 2 v hprod).val).det := by
+          change (Adele.eval v).toRingHom ((hprod.val).det) = _
+          rw [RingHom.map_det]
+          rfl
+        cases v with
+        | fin u =>
+          dsimp [localWhittakerPlace] at hloc_ne
+          have h1 := norm_det_eq_one_of_localWhittakerFin_ne_zero u hloc_ne
+          change ((hprod.val).det) (.fin u) ∈ C_ball (.fin u)
+          dsimp [C_ball]
+          rw [ite_eq_right (by simp [Place.IsInf]), Metric.mem_closedBall, dist_zero_right]
+          exact le_of_eq (by rw [hdet_v]; exact h1)
+        | inf w =>
+          dsimp [localWhittakerPlace] at hloc_ne
+          have h2 := norm_det_le_two_of_localWhittakerInf_ne_zero w hloc_ne
+          change ((hprod.val).det) (.inf w) ∈ C_ball (.inf w)
+          dsimp [C_ball]
+          rw [ite_eq_left (by simp [Place.IsInf]), Metric.mem_closedBall, dist_zero_right]
+          rwa [hdet_v]
+      have hα_eq : algebraMap K (Adele K) α.val = (hprod.val).det * dInv g := by
+        dsimp [hprod, dInv]
+        rw [Matrix.det_mul, mul_assoc, ← Matrix.det_mul,
+          Units.mul_inv, Matrix.det_one, mul_one, Matrix.det_fin_two]
+        simp [diagFirst2, Gn.val_diag]
+      have hα_in : α ∈ S_units :=
+        ⟨((hprod.val).det, dInv g), ⟨hmem_C, hg⟩, hα_eq.symm⟩
+      change ‖sampleRankTwoWhittaker hprod‖ ≤ B α
+      dsimp [B]
+      rw [ite_eq_left hα_in]
+      exact norm_sampleRankTwoWhittaker_le_one _
+
+/-- Nonzero satisfiability witness for `IsGlobalRankTwoWhittakerFunction`, normalized at `1`. -/
+theorem exists_ne_zero_isGlobalRankTwoWhittakerFunction :
+    ∃ W : AdelicGL 2 K → ℂ, W ≠ 0 ∧ W 1 = 1 ∧ IsGlobalRankTwoWhittakerFunction W := by
+  refine ⟨sampleRankTwoWhittaker, ?_, sampleRankTwoWhittaker_one,
+    isGlobalRankTwoWhittakerFunction_sampleRankTwoWhittaker⟩
+  intro h
+  have h1 : sampleRankTwoWhittaker (1 : AdelicGL 2 K) = 0 := congrFun h 1
+  rw [sampleRankTwoWhittaker_one] at h1
+  exact one_ne_zero h1
+
+end NonzeroRankTwoWhittakerWitness
 
 end RankTwoAdelic
 

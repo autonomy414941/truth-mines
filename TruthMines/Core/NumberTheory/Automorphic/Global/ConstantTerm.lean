@@ -3,6 +3,7 @@ module
 
 public import TruthMines.Core.NumberTheory.Automorphic.Global.RationalLattice
 public import TruthMines.Core.NumberTheory.Arith.Thesis.Measure
+public import Mathlib.RepresentationTheory.Basic
 import TruthMines.Core.NumberTheory.Arith.Thesis.Poisson
 import TruthMines.Core.NumberTheory.Arith.Thesis.Standard
 import Mathlib.MeasureTheory.Constructions.Pi
@@ -18,13 +19,14 @@ import Mathlib.LinearAlgebra.Matrix.Adjugate
    multiplication by `α ∈ Kˣ` on `(𝔸_K, dx)`.
 2. Equips every root-pattern unipotent group `r.grp (Adele K) ≤ AdelicGL n K`
    with its canonical left- and right-invariant Haar measure `r.adelicHaar K`
-   normalized to have covolume `1` modulo its discrete `K`-rational lattice
-   `r.rationalSubgroup K`.
-3. Defines parabolic constant terms and `IsCuspidalAutomorphicFunction` over all
-   proper `K`-rational parabolic subgroups of `GL_n`, and proves the all-rank
-   maximal-parabolic cuspidality reduction theorem
-   `isCuspidalAutomorphicFunction_iff_maximalConstantTerms_eq_zero`
-   (`[Gelfand–Graev–PS]`, `[CPS94, §6, p. 189]`).
+   (via measure-preserving triangular coordinate shears) normalized to have
+   covolume `1` modulo its discrete `K`-rational lattice `r.rationalSubgroup K`.
+3. Defines parabolic constant terms and the continuous function-level cuspidality
+   predicate `IsCuspidalAutomorphicFunction` (with its complex submodule
+   `cuspidalFunctionSubmodule` and right-translation `AdelicGL n K`-representation
+   `cuspidalRightAction`), and proves the all-rank maximal-parabolic cuspidality
+   reduction theorem `isCuspidalAutomorphicFunction_iff_maximalConstantTerms_eq_zero`
+   (Cogdell–Piatetski-Shapiro, *Publ. Math. IHÉS* 79 (1994), §6, p. 189).
 -/
 
 @[expose] public section
@@ -184,35 +186,70 @@ theorem exists_compact_exact_domain (K : Type*) [Field K] [NumberField K] :
       rwa [add_comm, ← sub_eq_add_neg]⟩
   exact ⟨s, hm, ⟨S, hc, hsub⟩, hu⟩
 
+/-- Topological additive-group automorphism of `Adele K` given by multiplication by `α ∈ Kˣ`. -/
+def mulRationalUnitEquiv (α : Kˣ) : Adele K ≃ₜ+ Adele K where
+  toFun x := algebraMap K (Adele K) α.val * x
+  invFun x := algebraMap K (Adele K) (α⁻¹ : Kˣ).val * x
+  left_inv x := by
+    dsimp only
+    rw [← mul_assoc, ← map_mul, Units.inv_mul, map_one, one_mul]
+  right_inv x := by
+    dsimp only
+    rw [← mul_assoc, ← map_mul, Units.mul_inv, map_one, one_mul]
+  map_add' x y := mul_add _ x y
+  continuous_toFun := continuous_const.mul continuous_id
+  continuous_invFun := continuous_const.mul continuous_id
+
+/-- Dilation by `α ∈ Kˣ` maps any exact measurable fundamental domain `s` of
+`Adele.principal K` in `Adele K` to an additive fundamental domain `(mulRationalUnitEquiv α) '' s`. -/
+theorem isAddFundamentalDomain_image_mul_rationalUnit (α : Kˣ)
+    {s : Set (Adele K)} (hs_meas : MeasurableSet s)
+    (hu : ∀ a : Adele K, ∃! h : principal K, h +ᵥ a ∈ s) :
+    IsAddFundamentalDomain (principal K) (mulRationalUnitEquiv α '' s) (dx K) := by
+  let m := mulRationalUnitEquiv α
+  have hs'_meas : MeasurableSet (m '' s) :=
+    m.toHomeomorph.toMeasurableEquiv.measurableSet_image.mpr hs_meas
+  refine .mk' hs'_meas.nullMeasurableSet fun x => ?_
+  let pEquiv : principal K ≃ principal K :=
+    { toFun := fun h => ⟨m.symm h.val, by
+        obtain ⟨a, ha⟩ := h.property
+        exact ⟨(α⁻¹ : Kˣ).val * a, by change algebraMap K (Adele K) _ = m.symm h.val; rw [map_mul, ha]; rfl⟩⟩
+      invFun := fun h => ⟨m h.val, by
+        obtain ⟨a, ha⟩ := h.property
+        exact ⟨α.val * a, by change algebraMap K (Adele K) _ = m h.val; rw [map_mul, ha]; rfl⟩⟩
+      left_inv := fun h => Subtype.ext (m.apply_symm_apply h.val)
+      right_inv := fun h => Subtype.ext (m.symm_apply_apply h.val) }
+  have hiff : ∀ h : principal K, h +ᵥ x ∈ m '' s ↔ pEquiv h +ᵥ m.symm x ∈ s := by
+    intro h
+    change h.val + x ∈ m '' s ↔ m.symm h.val + m.symm x ∈ s
+    have hadd : m.symm (h.val + x) = m.symm h.val + m.symm x := map_add m.symm h.val x
+    rw [← hadd]
+    exact ⟨by rintro ⟨z, hz, hmz⟩; rw [← hmz, m.symm_apply_apply]; exact hz,
+      fun hz => ⟨m.symm (h.val + x), hz, m.apply_symm_apply _⟩⟩
+  obtain ⟨h₀, hh₀, hunique⟩ := hu (m.symm x)
+  refine ⟨pEquiv.symm h₀, ?_, ?_⟩
+  · dsimp only
+    rw [hiff, pEquiv.apply_symm_apply]
+    exact hh₀
+  · intro h hh
+    apply pEquiv.injective
+    rw [pEquiv.apply_symm_apply]
+    exact hunique (pEquiv h) ((hiff h).mp hh)
+
 /-- Multiplication by any nonzero rational `α ∈ Kˣ` preserves `Adele.dx K`
 (the adelic product formula on additive Haar measure). -/
 theorem measurePreserving_mul_rationalUnit (α : Kˣ) :
     MeasurePreserving (fun x : Adele K => algebraMap K (Adele K) α.val * x) (dx K) (dx K) := by
-  let f : Adele K → Adele K := fun x => algebraMap K (Adele K) α.val * x
-  let finv : Adele K → Adele K := fun x => algebraMap K (Adele K) (α⁻¹ : Kˣ).val * x
-  have hf_cont : Continuous f := continuous_const.mul continuous_id
-  have hfinv_cont : Continuous finv := continuous_const.mul continuous_id
-  have hleft : Function.LeftInverse finv f := fun x => by
-    dsimp [f, finv]
-    rw [← mul_assoc, ← map_mul, Units.inv_mul, map_one, one_mul]
-  have hright : Function.RightInverse finv f := fun x => by
-    dsimp [f, finv]
-    rw [← mul_assoc, ← map_mul, Units.mul_inv, map_one, one_mul]
-  let m : Adele K ≃ₜ+ Adele K :=
-    { toFun := f
-      invFun := finv
-      left_inv := hleft
-      right_inv := hright
-      map_add' := fun x y => mul_add _ x y
-      continuous_toFun := hf_cont
-      continuous_invFun := hfinv_cont }
+  let m := mulRationalUnitEquiv α
+  let f : Adele K → Adele K := m
+  have hf_cont : Continuous f := m.continuous
+  have hleft : Function.LeftInverse m.symm f := m.left_inv
+  have hright : Function.RightInverse m.symm f := m.right_inv
   let ν : Measure (Adele K) := Measure.map f (dx K)
-  have hm_coe : (m : Adele K → Adele K) = f := rfl
-  have hmsymm_coe : (m.symm : Adele K → Adele K) = finv := rfl
   have hfin : IsFiniteMeasureOnCompacts ν :=
     ⟨fun C hC => by
       dsimp [ν]
-      rw [Measure.map_apply hf_cont.measurable hC.isClosed.measurableSet, ← hm_coe]
+      rw [Measure.map_apply hf_cont.measurable hC.isClosed.measurableSet]
       exact (m.toHomeomorph.isCompact_preimage.mpr hC).measure_lt_top⟩
   have hopen : ν.IsOpenPosMeasure :=
     ⟨fun U hU hn => by
@@ -223,7 +260,7 @@ theorem measurePreserving_mul_rationalUnit (α : Kˣ) :
     ⟨fun z => by
       obtain ⟨w, rfl⟩ := hright.surjective z
       have hcomp : ((f w + ·) ∘ f) = (f ∘ (w + ·)) :=
-        funext fun x => (mul_add _ w x).symm
+        funext fun x => (map_add m w x).symm
       dsimp [ν]
       rw [Measure.map_map (measurable_const_add _) hf_cont.measurable, hcomp,
         ← Measure.map_map hf_cont.measurable (measurable_const_add _),
@@ -239,45 +276,14 @@ theorem measurePreserving_mul_rationalUnit (α : Kˣ) :
   let s' : Set (Adele K) := m '' s
   have hs'_meas : MeasurableSet s' :=
     m.toHomeomorph.toMeasurableEquiv.measurableSet_image.mpr hs_meas
-  have hs'_dom : IsAddFundamentalDomain (principal K) s' (dx K) := by
-    refine .mk' hs'_meas.nullMeasurableSet fun x => ?_
-    let pEquiv : principal K ≃ principal K :=
-      { toFun := fun h => ⟨finv h.val, by
-          obtain ⟨a, ha⟩ := h.property
-          exact ⟨(α⁻¹ : Kˣ).val * a, by dsimp [finv]; rw [map_mul, ha]⟩⟩
-        invFun := fun h => ⟨f h.val, by
-          obtain ⟨a, ha⟩ := h.property
-          exact ⟨α.val * a, by dsimp [f]; rw [map_mul, ha]⟩⟩
-        left_inv := fun h => Subtype.ext (hright h.val)
-        right_inv := fun h => Subtype.ext (hleft h.val) }
-    have hiff : ∀ h : principal K, h +ᵥ x ∈ s' ↔ pEquiv h +ᵥ finv x ∈ s := by
-      intro h
-      change h.val + x ∈ m '' s ↔ finv h.val + finv x ∈ s
-      have hadd : finv (h.val + x) = finv h.val + finv x := mul_add _ h.val x
-      rw [← hadd]
-      constructor
-      · rintro ⟨z, hz, heq⟩
-        have hfz : finv (h.val + x) = z := by
-          rw [← heq, hm_coe]
-          exact hleft z
-        rwa [hfz]
-      · intro hz
-        exact ⟨finv (h.val + x), hz, by rw [hm_coe]; exact hright _⟩
-    obtain ⟨h₀, hh₀, hunique⟩ := hu (finv x)
-    refine ⟨pEquiv.symm h₀, ?_, ?_⟩
-    · dsimp only
-      rw [hiff, pEquiv.apply_symm_apply]
-      exact hh₀
-    · intro h hh
-      apply pEquiv.injective
-      rw [pEquiv.apply_symm_apply]
-      exact hunique (pEquiv h) ((hiff h).mp hh)
+  have hs'_dom : IsAddFundamentalDomain (principal K) s' (dx K) :=
+    isAddFundamentalDomain_image_mul_rationalUnit α hs_meas hu
   have hν_s' : ν s' = 1 := by
     change Measure.map f (dx K) s' = 1
     rw [Measure.map_apply hf_cont.measurable hs'_meas]
     have hpre : f ⁻¹' s' = s := by
       ext x
-      simp only [s', Set.mem_preimage, Set.mem_image, hm_coe]
+      simp only [s', Set.mem_preimage, Set.mem_image]
       exact ⟨by rintro ⟨z, hz, hzx⟩; have hxz : z = x := hleft.injective hzx; rwa [← hxz],
         fun hx => ⟨x, hx, rfl⟩⟩
     rw [hpre, dx_domain_eq_one hs_dom]
@@ -299,48 +305,6 @@ open Matrix Filter MeasureTheory Set NumberField Topology
 open TruthMines.Core.LinearAlgebra.GeneralLinear
 open TruthMines.Core.NumberTheory.Arith
 open scoped ENNReal Classical
-
-section ContinuousMatrixHelpers
-
-private theorem continuous_matrix_det {m : Type*} [Fintype m] [DecidableEq m]
-    {R : Type*} [CommRing R] [TopologicalSpace R] [IsTopologicalRing R] :
-    Continuous (Matrix.det : Matrix m m R → R) := by
-  have hdet : (Matrix.det : Matrix m m R → R) =
-      fun M => ∑ σ : Equiv.Perm m, ((Equiv.Perm.sign σ : ℤ) : R) * ∏ i : m, M (σ i) i := by
-    funext M
-    rw [Matrix.det_apply]
-    refine Finset.sum_congr rfl fun σ _ => ?_
-    rw [Units.smul_def, zsmul_eq_mul]
-  rw [hdet]
-  refine continuous_finsetSum _ fun σ _ => continuous_const.mul ?_
-  exact continuous_finsetProd _ fun i _ => (continuous_apply i).comp (continuous_apply (σ i))
-
-private theorem continuous_matrix_adjugate {m : Type*} [Fintype m] [DecidableEq m]
-    {R : Type*} [CommRing R] [TopologicalSpace R] [IsTopologicalRing R] :
-    Continuous (Matrix.adjugate : Matrix m m R → Matrix m m R) := by
-  refine continuous_matrix fun i j => ?_
-  have heq : (fun M : Matrix m m R => M.adjugate i j) =
-      fun M => ((Mᵀ).updateCol j (Pi.single i 1)).det := by
-    funext M
-    rw [Matrix.adjugate_def, Matrix.of_apply, Matrix.cramer_apply]
-  rw [heq]
-  refine continuous_matrix_det.comp (continuous_matrix fun r c => ?_)
-  by_cases hcj : c = j
-  · subst hcj
-    have hconst : (fun M : Matrix m m R => ((Mᵀ).updateCol c (Pi.single i 1)) r c) =
-        fun _ => (Pi.single i (1 : R) : m → R) r := by
-      funext M
-      simp
-    rw [hconst]
-    exact continuous_const
-  · have hentry : (fun M : Matrix m m R => ((Mᵀ).updateCol j (Pi.single i 1)) r c) =
-        fun M => M c r := by
-      funext M
-      simp [hcj]
-    rw [hentry]
-    exact (continuous_apply r).comp (continuous_apply c)
-
-end ContinuousMatrixHelpers
 
 section TriangularShear
 
@@ -647,7 +611,7 @@ def Pattern.homeomorphCoords (K : Type*) [Field K] [NumberField K] :
     apply Units.continuous_iff.mpr
     constructor
     · exact hmat
-    · exact continuous_matrix_adjugate.comp hmat
+    · exact hmat.matrix_adjugate
 
 instance (K : Type*) [Field K] [NumberField K] : MeasurableSpace (r.grp (Adele K)) := borel _
 instance (K : Type*) [Field K] [NumberField K] : BorelSpace (r.grp (Adele K)) :=
@@ -1007,12 +971,6 @@ theorem Pattern.adelicHaar_fundamentalDomain_eq_one {K : Type*} [Field K] [Numbe
   rw [hpre, Measure.pi_pi]
   simp [Adele.dx_domain_eq_one hs_dom]
 
-theorem Pattern.adelicHaar_fundamentalDomain_real_eq_one {K : Type*} [Field K] [NumberField K]
-    {D : Set (r.grp (Adele K))}
-    (hD : IsFundamentalDomain (r.rationalSubgroup K) D (r.adelicHaar K)) :
-    (r.adelicHaar K).real D = 1 := by
-  rw [Measure.real, r.adelicHaar_fundamentalDomain_eq_one hD, ENNReal.toReal_one]
-
 /-- Chosen compact-bounded exact measurable fundamental domain for `r.rationalSubgroup K \ r.grp (Adele K)`. -/
 def Pattern.fundamentalDomain (K : Type*) [Field K] [NumberField K] : Set (r.grp (Adele K)) :=
   r.domainOfSet (Adele.exists_compact_exact_domain K).choose
@@ -1025,24 +983,6 @@ theorem Pattern.isFundamentalDomain_fundamentalDomain (K : Type*) [Field K] [Num
     IsFundamentalDomain (r.rationalSubgroup K) (r.fundamentalDomain K) (r.adelicHaar K) :=
   r.isFundamentalDomain_domainOfSet (Adele.exists_compact_exact_domain K).choose_spec.1
     (Adele.exists_compact_exact_domain K).choose_spec.2.2
-
-theorem Pattern.exists_isCompact_superset_fundamentalDomain (K : Type*) [Field K] [NumberField K] :
-    ∃ C : Set (r.grp (Adele K)), IsCompact C ∧ r.fundamentalDomain K ⊆ C := by
-  classical
-  obtain ⟨S, hS_comp, hsS⟩ := (Adele.exists_compact_exact_domain K).choose_spec.2.1
-  let C : Set (r.grp (Adele K)) :=
-    (r.homeomorphCoords K) ⁻¹' (Set.pi Set.univ fun _ : r.Index => S)
-  have hC_comp : IsCompact C :=
-    (r.homeomorphCoords K).isCompact_preimage.mpr (isCompact_univ_pi fun _ => hS_comp)
-  refine ⟨C, hC_comp, ?_⟩
-  intro u hu ij _
-  exact hsS (hu ij (Set.mem_univ _))
-
-theorem Pattern.integrableOn_fundamentalDomain_of_continuous {K : Type*} [Field K] [NumberField K]
-    {F : r.grp (Adele K) → ℂ} (hF : Continuous F) :
-    IntegrableOn F (r.fundamentalDomain K) (r.adelicHaar K) := by
-  obtain ⟨C, hC_comp, hsub⟩ := r.exists_isCompact_superset_fundamentalDomain K
-  exact (hF.continuousOn.integrableOn_compact hC_comp).mono_set hsub
 
 /-- Right translation of an exact fundamental domain on `r.grp (Adele K)` preserves
 the integral of any left-`r.rationalSubgroup K`-invariant function (using unimodularity
@@ -1185,10 +1125,16 @@ def IsLeftRationalGLInvariant {n : ℕ} (φ : AdelicGL n K → ℂ) : Prop :=
   ∀ (γ : GeneralLinearGroup (Fin n) K) (g : AdelicGL n K),
     φ (rationalGL n K γ * g) = φ g
 
-/-- A continuous left-`GL_n(K)`-invariant function `φ : AdelicGL n K → ℂ` is
-cuspidal if its constant term vanishes along every `GL_n(K)`-conjugate of every
-proper standard parabolic unipotent radical `(Pattern.ofLT f).grp (Adele K)`
-(i.e. along the unipotent radical of every proper `K`-rational parabolic subgroup of `GL_n`). -/
+/-- Continuous function-level cuspidality predicate on `AdelicGL n K`:
+a continuous left-`GL_n(K)`-invariant function `φ : AdelicGL n K → ℂ` satisfies
+`IsCuspidalAutomorphicFunction φ` when its constant term vanishes along every
+`GL_n(K)`-conjugate of every proper standard parabolic unipotent radical
+`(Pattern.ofLT f).grp (Adele K)` (i.e. along the unipotent radical of every proper
+`K`-rational parabolic subgroup of `GL_n`).
+
+This is the topological and parabolic-vanishing layer used for constant-term
+reduction, Fourier–Whittaker expansion, and right-translation module structure;
+archimedean `K_∞`- and `𝔷`-finiteness and moderate growth are not bundled here. -/
 structure IsCuspidalAutomorphicFunction {n : ℕ} (φ : AdelicGL n K → ℂ) : Prop where
   continuous : Continuous φ
   left_invariant : IsLeftRationalGLInvariant φ
@@ -1517,6 +1463,109 @@ theorem exists_ne_zero_isCuspidalAutomorphicFunction_rankOne :
   intro h
   have h1 : (1 : ℂ) = 0 := congrFun h 1
   exact one_ne_zero h1
+
+private theorem integrableOn_parabolicConjugate_of_continuous {n : ℕ}
+    {φ : AdelicGL n K → ℂ} (hcont : Continuous φ)
+    (f : Fin n → ℕ) (γ : GeneralLinearGroup (Fin n) K) (g : AdelicGL n K) :
+    IntegrableOn
+      (fun u : (Pattern.ofLT f).grp (Adele K) =>
+        φ (rationalGL n K γ * u.val * (rationalGL n K γ)⁻¹ * g))
+      ((Pattern.ofLT f).fundamentalDomain K) ((Pattern.ofLT f).adelicHaar K) := by
+  classical
+  let r := Pattern.ofLT f
+  obtain ⟨S, hS_comp, hsS⟩ := (Adele.exists_compact_exact_domain K).choose_spec.2.1
+  let C : Set (r.grp (Adele K)) :=
+    (r.homeomorphCoords K) ⁻¹' (Set.pi Set.univ fun _ : r.Index => S)
+  have hC_comp : IsCompact C :=
+    (r.homeomorphCoords K).isCompact_preimage.mpr (isCompact_univ_pi fun _ => hS_comp)
+  have hsub : r.fundamentalDomain K ⊆ C := fun u hu ij _ => hsS (hu ij (Set.mem_univ _))
+  have hF_cont : Continuous (fun u : r.grp (Adele K) =>
+      φ (rationalGL n K γ * u.val * (rationalGL n K γ)⁻¹ * g)) :=
+    hcont.comp (((continuous_const.mul continuous_subtype_val).mul continuous_const).mul
+      continuous_const)
+  exact (hF_cont.continuousOn.integrableOn_compact hC_comp).mono_set hsub
+
+theorem IsCuspidalAutomorphicFunction.add {n : ℕ}
+    {φ ψ : AdelicGL n K → ℂ}
+    (hφ : IsCuspidalAutomorphicFunction φ) (hψ : IsCuspidalAutomorphicFunction ψ) :
+    IsCuspidalAutomorphicFunction (φ + ψ) where
+  continuous := hφ.continuous.add hψ.continuous
+  left_invariant γ g := by
+    change φ (rationalGL n K γ * g) + ψ (rationalGL n K γ * g) = φ g + ψ g
+    rw [hφ.left_invariant γ g, hψ.left_invariant γ g]
+  parabolic_constantTerm_zero f hf γ g := by
+    change (∫ u in (Pattern.ofLT f).fundamentalDomain K,
+      (φ (rationalGL n K γ * u.val * (rationalGL n K γ)⁻¹ * g) +
+        ψ (rationalGL n K γ * u.val * (rationalGL n K γ)⁻¹ * g))
+          ∂((Pattern.ofLT f).adelicHaar K)) = 0
+    rw [integral_add
+      (integrableOn_parabolicConjugate_of_continuous hφ.continuous f γ g)
+      (integrableOn_parabolicConjugate_of_continuous hψ.continuous f γ g),
+      hφ.parabolic_constantTerm_zero f hf γ g,
+      hψ.parabolic_constantTerm_zero f hf γ g, add_zero]
+
+theorem IsCuspidalAutomorphicFunction.smul {n : ℕ} (c : ℂ)
+    {φ : AdelicGL n K → ℂ} (hφ : IsCuspidalAutomorphicFunction φ) :
+    IsCuspidalAutomorphicFunction (c • φ) where
+  continuous := continuous_const.mul hφ.continuous
+  left_invariant γ g := by
+    change c * φ (rationalGL n K γ * g) = c * φ g
+    rw [hφ.left_invariant γ g]
+  parabolic_constantTerm_zero f hf γ g := by
+    change (∫ u in (Pattern.ofLT f).fundamentalDomain K,
+      c * φ (rationalGL n K γ * u.val * (rationalGL n K γ)⁻¹ * g)
+        ∂((Pattern.ofLT f).adelicHaar K)) = 0
+    rw [integral_const_mul, hφ.parabolic_constantTerm_zero f hf γ g, mul_zero]
+
+theorem IsCuspidalAutomorphicFunction.neg {n : ℕ}
+    {φ : AdelicGL n K → ℂ} (hφ : IsCuspidalAutomorphicFunction φ) :
+    IsCuspidalAutomorphicFunction (-φ) := by
+  have heq : (-φ) = (-1 : ℂ) • φ := by
+    funext g
+    simp
+  rw [heq]
+  exact hφ.smul (-1)
+
+/-- `IsCuspidalAutomorphicFunction` is preserved by right translation under `AdelicGL n K`. -/
+theorem IsCuspidalAutomorphicFunction.mulRight {n : ℕ}
+    {φ : AdelicGL n K → ℂ} (hφ : IsCuspidalAutomorphicFunction φ) (h : AdelicGL n K) :
+    IsCuspidalAutomorphicFunction (fun g => φ (g * h)) where
+  continuous := hφ.continuous.comp (continuous_id.mul continuous_const)
+  left_invariant γ g := by
+    dsimp only
+    rw [mul_assoc, hφ.left_invariant γ (g * h)]
+  parabolic_constantTerm_zero f hf γ g := by
+    have hassoc : (fun u : (Pattern.ofLT f).grp (Adele K) =>
+        φ ((rationalGL n K γ * u.val * (rationalGL n K γ)⁻¹ * g) * h)) =
+      fun u => φ (rationalGL n K γ * u.val * (rationalGL n K γ)⁻¹ * (g * h)) := by
+      funext u
+      simp only [mul_assoc]
+    rw [hassoc]
+    exact hφ.parabolic_constantTerm_zero f hf γ (g * h)
+
+/-- The complex vector space of continuous cuspidal functions on `AdelicGL n K`. -/
+def cuspidalFunctionSubmodule (n : ℕ) (K : Type*) [Field K] [NumberField K] :
+    Submodule ℂ (AdelicGL n K → ℂ) where
+  carrier := {φ | IsCuspidalAutomorphicFunction φ}
+  zero_mem' := isCuspidalAutomorphicFunction_zero n
+  add_mem' hφ hψ := hφ.add hψ
+  smul_mem' c _ hφ := hφ.smul c
+
+/-- The right-translation representation of `AdelicGL n K` on `cuspidalFunctionSubmodule n K`. -/
+def cuspidalRightAction (n : ℕ) (K : Type*) [Field K] [NumberField K] :
+    Representation ℂ (AdelicGL n K) (cuspidalFunctionSubmodule n K) where
+  toFun h :=
+    { toFun := fun φ => ⟨fun g => φ.1 (g * h), φ.2.mulRight h⟩
+      map_add' := fun _ _ => Subtype.ext rfl
+      map_smul' := fun _ _ => Subtype.ext rfl }
+  map_one' := by
+    ext φ g
+    change φ.1 (g * 1) = φ.1 g
+    rw [mul_one]
+  map_mul' h₁ h₂ := by
+    ext φ g
+    change φ.1 (g * (h₁ * h₂)) = φ.1 ((g * h₁) * h₂)
+    rw [mul_assoc]
 
 end ParabolicCuspidality
 

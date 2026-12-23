@@ -6,14 +6,15 @@ public import TruthMines.Core.NumberTheory.Automorphic.AdelicGroup.RestrictedPro
 public import TruthMines.Core.NumberTheory.Arith.Adele.Ideal
 
 /-!
-# The rational matrix lattice in `GL_n(𝔸_K)` and mirabolic-Weyl generation
+# The rational matrix lattice in `GL_n(𝔸_K)`, single-place embeddings, and mirabolic-Weyl generation
 
-Defines the diagonal embedding `rationalGL n K : GL_n(K) →* AdelicGL n K`,
-proves its injectivity, discreteness, closedness, and placewise evaluation
-compatibility, defines the mirabolic subgroup `mirabolicSubgroup n R` fixing
-the final standard basis covector, and proves the all-rank mirabolic + single
-adjacent Weyl swap generation theorem over arbitrary fields (`[JL70, §11]`,
-`[CPS94, Lemma 6.1]`).
+Defines the diagonal embedding `rationalGL n K : GL_n(K) →* AdelicGL n K` and
+the continuous single-place inclusion `placeGLEmbed n v : PlaceGL n v →* AdelicGL n K`,
+proves injectivity, discreteness, closedness, and placewise evaluation
+compatibility of `rationalGL n K`, defines the mirabolic subgroup
+`mirabolicSubgroup n R` fixing the final standard basis covector, and proves
+via the Bruhat decomposition `Gn.bruhat` that `mirabolicSubgroup (m + 2) F` and
+the single last adjacent transposition generate `GL_{m+2}(F)` over any field `F`.
 -/
 
 @[expose] public section
@@ -24,7 +25,7 @@ set_option autoImplicit false
 
 namespace TruthMines.Core.NumberTheory.Automorphic
 
-open Matrix NumberField Topology
+open Matrix Filter NumberField Topology
 open TruthMines.Core.LinearAlgebra.GeneralLinear
 open TruthMines.Core.NumberTheory.Arith
 
@@ -92,6 +93,117 @@ instance discreteTopology_rationalGLRange (n : ℕ) (K : Type*) [Field K] [Numbe
 theorem isClosed_rationalGLRange (n : ℕ) (K : Type*) [Field K] [NumberField K] :
     IsClosed ((rationalGL n K).range : Set (AdelicGL n K)) :=
   (rationalGL n K).range.isClosed_of_discreteTopology
+
+/-- Single-place inclusion `PlaceGL n v →* RestrictedAdelicGL n K` placing `g` at `v`
+and `1` at every place `w ≠ v`. -/
+def restrictedPlaceGLEmbed (n : ℕ) (v : Place K) :
+    PlaceGL n v →* RestrictedAdelicGL n K where
+  toFun g := by
+    classical
+    refine ⟨fun w => if h : w = v then h ▸ g else 1, ?_⟩
+    refine Filter.eventually_cofinite.mpr ?_
+    refine (Set.finite_singleton v).subset fun w hw => ?_
+    by_cases hwv : w = v
+    · exact Set.mem_singleton_iff.mpr hwv
+    · exfalso
+      apply hw
+      change (if h : w = v then h ▸ g else 1) ∈ placeGLSubgroup n w
+      simp [hwv, (placeGLSubgroup n w).one_mem]
+  map_one' := by
+    classical
+    apply Subtype.ext
+    funext w
+    change (if h : w = v then h ▸ (1 : PlaceGL n v) else 1) = 1
+    by_cases hwv : w = v
+    · subst hwv; simp
+    · simp [hwv]
+  map_mul' g₁ g₂ := by
+    classical
+    apply Subtype.ext
+    funext w
+    change (if h : w = v then h ▸ (g₁ * g₂) else 1) =
+      (if h : w = v then h ▸ g₁ else 1) * (if h : w = v then h ▸ g₂ else 1)
+    by_cases hwv : w = v
+    · subst hwv; simp
+    · simp [hwv]
+
+private theorem continuous_restrictedPlaceGLEmbed (n : ℕ) (v : Place K) :
+    Continuous (restrictedPlaceGLEmbed n v) := by
+  classical
+  refine continuous_iff_continuousAt.mpr fun g₀ => ?_
+  apply (RProd.tendsto_iff (fun w => by
+    cases w with
+    | inf u => rw [placeGLSubgroup_inf, Subgroup.coe_top]; exact isOpen_univ
+    | fin u => simpa only [placeGLSubgroup_fin] using finitePlaceIntegralSubgroup_isOpen n u)).mpr
+  refine ⟨fun w => ?_, {v}ᶜ, (Set.finite_singleton v).compl_mem_cofinite, ?_⟩
+  · by_cases hwv : w = v
+    · subst hwv
+      have heq : (fun g : PlaceGL n w => restrictedPlaceGLEmbed n w g w) = id := by
+        funext g
+        change (if h : w = w then h ▸ g else 1) = g
+        simp
+      have h0 : restrictedPlaceGLEmbed n w g₀ w = g₀ := congrFun heq g₀
+      rw [heq, h0]
+      exact tendsto_id
+    · have heq : (fun g : PlaceGL n v => restrictedPlaceGLEmbed n v g w) = fun _ => 1 := by
+        funext g
+        change (if h : w = v then h ▸ g else 1) = 1
+        simp [hwv]
+      have h0 : restrictedPlaceGLEmbed n v g₀ w = 1 := congrFun heq g₀
+      rw [heq, h0]
+      exact tendsto_const_nhds
+  · refine Filter.Eventually.of_forall fun g w hw => ?_
+    have hwv : w ≠ v := by simpa using hw
+    change (if h : w = v then h ▸ g else 1) ∈ placeGLSubgroup n w
+    simp [hwv, (placeGLSubgroup n w).one_mem]
+
+/-- Canonical single-place inclusion `PlaceGL n v →* AdelicGL n K` sending `g_v`
+to the adelic matrix equal to `g_v` at `v` and `1` at all places `w ≠ v`. -/
+def placeGLEmbed (n : ℕ) (v : Place K) : PlaceGL n v →* AdelicGL n K :=
+  (adelicGLRestrictedProductEquiv n K).symm.toMonoidHom.comp (restrictedPlaceGLEmbed n v)
+
+theorem continuous_placeGLEmbed (n : ℕ) (v : Place K) :
+    Continuous (placeGLEmbed n v) :=
+  (adelicGLRestrictedProductEquiv n K).symm.continuous.comp
+    (continuous_restrictedPlaceGLEmbed n v)
+
+@[simp] theorem adelicGLEval_placeGLEmbed_same (n : ℕ) (v : Place K) (g : PlaceGL n v) :
+    adelicGLEval n v (placeGLEmbed n v g) = g := by
+  classical
+  have heval : adelicGLEval n v (placeGLEmbed n v g) =
+      adelicGLRestrictedProductEquiv n K (placeGLEmbed n v g) v := rfl
+  rw [heval, placeGLEmbed, MonoidHom.comp_apply]
+  change (adelicGLRestrictedProductEquiv n K
+    ((adelicGLRestrictedProductEquiv n K).symm (restrictedPlaceGLEmbed n v g))) v = g
+  rw [(adelicGLRestrictedProductEquiv n K).apply_symm_apply]
+  change (if h : v = v then h ▸ g else 1) = g
+  simp
+
+@[simp] theorem adelicGLEval_placeGLEmbed_ne (n : ℕ) {v w : Place K} (hwv : w ≠ v)
+    (g : PlaceGL n v) :
+    adelicGLEval n w (placeGLEmbed n v g) = 1 := by
+  classical
+  have heval : adelicGLEval n w (placeGLEmbed n v g) =
+      adelicGLRestrictedProductEquiv n K (placeGLEmbed n v g) w := rfl
+  rw [heval, placeGLEmbed, MonoidHom.comp_apply]
+  change (adelicGLRestrictedProductEquiv n K
+    ((adelicGLRestrictedProductEquiv n K).symm (restrictedPlaceGLEmbed n v g))) w = 1
+  rw [(adelicGLRestrictedProductEquiv n K).apply_symm_apply]
+  change (if h : w = v then h ▸ g else 1) = 1
+  simp [hwv]
+
+@[simp] theorem placeGLEmbed_apply_entry_eq_single (n : ℕ) (v : Place K)
+    (g : PlaceGL n v) (i j : Fin n) (hij : i ≠ j) :
+    (placeGLEmbed n v g) i j = Adele.single v (g i j) := by
+  apply Adele.ext
+  intro w
+  change (adelicGLEval n w (placeGLEmbed n v g)).val i j = Adele.single v (g i j) w
+  rcases eq_or_ne w v with rfl | hwv
+  · rw [Adele.single_same]
+    exact congrArg (fun M : PlaceGL n w => M.val i j) (adelicGLEval_placeGLEmbed_same n w g)
+  · rw [Adele.single_ne hwv]
+    have h1 := congrArg (fun M : PlaceGL n w => M.val i j) (adelicGLEval_placeGLEmbed_ne n hwv g)
+    simpa [Matrix.one_apply_ne hij] using h1
 
 end RationalLattice
 
@@ -190,8 +302,11 @@ abbrev lastAdjacentSwap (m : ℕ) : Equiv.Perm (Fin (m + 2)) :=
 
 /-- Over any field `F` and in every rank `m + 2 ≥ 2`, the mirabolic subgroup
 `mirabolicSubgroup (m + 2) F` together with the single adjacent Weyl swap
-`Gn.perm F (lastAdjacentSwap m)` generates all of `GL_{m+2}(F)`
-(`[JL70, §11]`, `[CPS94, Lemma 6.1]`). -/
+`Gn.perm F (lastAdjacentSwap m)` generates all of `GL_{m+2}(F)` via the Bruhat
+decomposition `Gn.bruhat` (compare the rank-two `P_F` and `w` generation step in
+the proof of Theorem 11.3 of Jacquet–Langlands, *Automorphic Forms on GL(2)*,
+LNM 114 (1970), §11, and the mirabolic generation remarks in
+Cogdell–Piatetski-Shapiro, *Publ. Math. IHÉS* 79 (1994), pp. 181, 189). -/
 theorem mirabolic_and_lastSwap_closure_eq_top (m : ℕ) (F : Type*) [Field F] :
     Subgroup.closure
       ((mirabolicSubgroup (m + 2) F : Set (GeneralLinearGroup (Fin (m + 2)) F)) ∪
@@ -305,7 +420,8 @@ def weylElement2 (R : Type*) [CommRing R] : GeneralLinearGroup (Fin 2) R :=
   simp [weylElement2, lastAdjacentSwap, Units.val_mul, Gn.val_diag, Gn.perm_apply]
 
 /-- Over any field `F`, `mirabolicSubgroup 2 F` together with `weylElement2 F`
-generates `GL_2(F)` (`[JL70, §11]`). -/
+generates `GL_2(F)` (used in the proof of Theorem 11.3 of Jacquet–Langlands,
+*Automorphic Forms on GL(2)*, LNM 114 (1970), §11). -/
 theorem mirabolic2_and_weyl2_closure_eq_top (F : Type*) [Field F] :
     Subgroup.closure
       ((mirabolicSubgroup 2 F : Set (GeneralLinearGroup (Fin 2) F)) ∪
