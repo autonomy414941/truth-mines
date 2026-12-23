@@ -55,8 +55,4 @@ and all sites of the periodic spatial cube. -/
 def magneticMass (L : ℕ) [NeZero L] {β : ℝ} (hβ : 0 ≤ β) (p : ℕ) (r q : ℝ) : ℝ :=
   ∑ f : Face L, intervalMass (transfer 2 (cube L) hβ) p r q (loop f).M
 
-/-- Rényi entropy of order `t/p` of the normalized transfer power at period `p`. -/
-def thermalCost (T : ThermalTransfer H) (t p : ℕ) : ℝ :=
-  (p * Real.log (T.Z t) - t * Real.log (T.Z p)) / ((p : ℝ) - t)
-
 end TruthMines.ThermalPressure
