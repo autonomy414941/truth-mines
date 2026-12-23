@@ -1,0 +1,138 @@
+/- SPDX-License-Identifier: MIT -/
+module
+
+public import TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.RowDecomposition
+
+import Mathlib.LinearAlgebra.Matrix.Reindex
+
+/-! The genuine trailing one-dimensional Borel block and its spherical character. -/
+
+@[expose] public noncomputable section
+
+open Matrix NumberField
+open TruthMines.Core.NumberTheory.Arith
+
+namespace TruthMines.Core.NumberTheory.Automorphic.GodementJacquet
+
+/-- The actual matrix with upper-left block (A), upper-right column (b),
+and last row zero except for its last entry (a). -/
+def trailingBlock {R : Type*} [Zero R] {n : ℕ}
+    (A : Matrix (Fin n) (Fin n) R) (b : Fin n → R) (a : R) :
+    Matrix (Fin (n + 1)) (Fin (n + 1)) R :=
+  Matrix.reindex finSumFinEquiv finSumFinEquiv
+    (Matrix.fromBlocks A (fun i (_ : Fin 1) => b i) 0 (fun _ _ : Fin 1 => a))
+
+section Block
+
+variable {R : Type*} [Zero R] {n : ℕ}
+    (A : Matrix (Fin n) (Fin n) R) (b : Fin n → R) (a : R)
+
+@[simp] theorem trailingBlock_castSucc (i j : Fin n) :
+    trailingBlock A b a i.castSucc j.castSucc = A i j := by
+  simp [trailingBlock]
+  rfl
+
+@[simp] theorem trailingBlock_upperRight (i : Fin n) :
+    trailingBlock A b a i.castSucc (Fin.last n) = b i := by
+  simp [trailingBlock]
+  rfl
+
+@[simp] theorem trailingBlock_lowerLeft (j : Fin n) :
+    trailingBlock A b a (Fin.last n) j.castSucc = 0 := by
+  simp [trailingBlock]
+  rfl
+
+@[simp] theorem trailingBlock_lowerRight :
+    trailingBlock A b a (Fin.last n) (Fin.last n) = a := by
+  simp [trailingBlock]
+  rfl
+
+end Block
+
+theorem trailingBlock_det {R : Type*} [CommRing R] {n : ℕ}
+    (A : Matrix (Fin n) (Fin n) R) (b : Fin n → R) (a : R) :
+    (trailingBlock A b a).det = A.det * a := by
+  rw [trailingBlock, Matrix.det_reindex_self]
+  calc
+    _ = A.det * Matrix.det ((fun _ _ : Fin 1 => a) : Matrix (Fin 1) (Fin 1) R) :=
+      Matrix.det_fromBlocks_zero₂₁ A (fun i (_ : Fin 1) => b i) (fun _ _ : Fin 1 => a)
+    _ = _ := congrArg (A.det * ·)
+      (Matrix.det_fin_one ((fun _ _ => a) : Matrix (Fin 1) (Fin 1) R))
+
+private theorem trailingBlock_mul_lift {R : Type*} [Semiring R] {n : ℕ}
+    (A B : Matrix (Fin n) (Fin n) R) (b : Fin n → R) (a : R) :
+    trailingBlock A b a * trailingBlock B 0 1 = trailingBlock (A * B) b a := by
+  ext i j
+  induction i using Fin.lastCases <;> induction j using Fin.lastCases <;>
+    simp [Matrix.mul_apply, Fin.sum_univ_castSucc]
+
+private def trailingLiftHom (R : Type*) [Semiring R] (n : ℕ) :
+    Matrix (Fin n) (Fin n) R →* Matrix (Fin (n + 1)) (Fin (n + 1)) R where
+  toFun A := trailingBlock A 0 1
+  map_one' := by
+    ext i j
+    induction i using Fin.lastCases <;> induction j using Fin.lastCases <;>
+      simp [Matrix.one_apply, Fin.castSucc_ne_last, (Fin.castSucc_ne_last _).symm]
+  map_mul' A B := (trailingBlock_mul_lift A B 0 1).symm
+
+variable {K : Type*} [Field K] [NumberField K] {n : ℕ} (v : FinPlace K)
+
+local notation "Fv" => Place.Completion (Place.fin v)
+local notation "Bv" => upperBorel (F := Fv)
+local notation "Gv" => fun m => FinitePlaceGL m v
+
+/-- The invertible trailing block on Mathlib's actual group of matrix units. -/
+def trailingBlockGL (A : Gv n) (b : Fin n → Fv) (a : Fvˣ) : Gv (n + 1) :=
+  Matrix.GeneralLinearGroup.mkOfDetNeZero (trailingBlock A.val b a)
+    (by rw [trailingBlock_det]; exact mul_ne_zero A.det_ne_zero a.ne_zero)
+
+@[simp] theorem trailingBlockGL_val (A : Gv n) (b : Fin n → Fv) (a : Fvˣ) :
+    (trailingBlockGL v A b a).val = trailingBlock A.val b a := rfl
+
+/-- The native upper Borel contains the trailing block of an upper Borel. -/
+def trailingBorel (A : Bv n) (b : Fin n → Fv) (a : Fvˣ) : Bv (n + 1) :=
+  ⟨trailingBlockGL v A.val b a, by
+    apply mem_upperBorel_of_triangular
+    intro i j hij
+    change trailingBlock A.val.val b a i j = 0
+    induction i using Fin.lastCases with
+    | last =>
+      induction j using Fin.lastCases with
+      | last => exact (lt_irrefl _ hij).elim
+      | cast j => exact trailingBlock_lowerLeft _ _ _ j
+    | cast i =>
+      induction j using Fin.lastCases with
+      | last => exact (not_lt_of_ge (Fin.le_last _) hij).elim
+      | cast j =>
+        rw [trailingBlock_castSucc]
+        exact A.property.1 (by simpa using hij)⟩
+
+@[simp] theorem trailingBorel_val (A : Bv n) (b : Fin n → Fv) (a : Fvˣ) :
+    (trailingBorel v A b a).val = trailingBlockGL v A.val b a := rfl
+
+@[simp] theorem trailingBorelDiagonal_castSucc (A : Bv n) (b : Fin n → Fv) (a : Fvˣ)
+    (i : Fin n) :
+    upperBorelDiagonal (n + 1) (trailingBorel v A b a) i.castSucc =
+      upperBorelDiagonal n A i := by
+  apply Units.ext
+  simp only [upperBorelDiagonal_val, trailingBorel_val, trailingBlockGL_val, trailingBlock_castSucc]
+
+@[simp] theorem trailingBorelDiagonal_last (A : Bv n) (b : Fin n → Fv) (a : Fvˣ) :
+    upperBorelDiagonal (n + 1) (trailingBorel v A b a) (Fin.last n) = a := by
+  apply Units.ext
+  simp only [upperBorelDiagonal_val, trailingBorel_val, trailingBlockGL_val, trailingBlock_lowerRight]
+
+/-- Block rank recursion with the actual normalized Borel character and the
+additional positive roots against the last coordinate. -/
+theorem normalizedCharacter_trailingBorel (α : Fin (n + 1) → ℂˣ)
+    (A : Bv n) (b : Fin n → Fv) (a : Fvˣ) :
+    normalizedUnramifiedCharacter v α (trailingBorel v A b a) =
+      normalizedUnramifiedCharacter v (fun i => α i.castSucc) A *
+        (α (Fin.last n) ^ v.ord a *
+          residueCardSqrt v ^ ∑ i : Fin n, (v.ord a - v.ord (upperBorelDiagonal n A i))) := by
+  simp only [normalizedUnramifiedCharacter, MonoidHom.mul_apply, borelHalfModulus_eq_zpow,
+    unramifiedBorelCharacter, MonoidHom.coe_mk, OneHom.coe_mk, positiveRootOrderSum_castSucc,
+    Fin.prod_univ_castSucc, trailingBorelDiagonal_castSucc, trailingBorelDiagonal_last, zpow_add]
+  exact mul_mul_mul_comm _ _ _ _
+
+end TruthMines.Core.NumberTheory.Automorphic.GodementJacquet

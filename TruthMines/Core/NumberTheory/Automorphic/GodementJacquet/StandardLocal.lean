@@ -3,6 +3,7 @@ module
 
 public import TruthMines.Core.NumberTheory.Automorphic.LocalMeasure
 public import TruthMines.Core.NumberTheory.Automorphic.PrincipalSeries
+public import TruthMines.Core.NumberTheory.Automorphic.Minuscule.Specification
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import TruthMines.Core.NumberTheory.Arith.Thesis.LocalUnitHaar
 
@@ -56,10 +57,6 @@ def sphericalZeta (α : Fin n → ℂˣ) (κ : Measure Kv)
     (μ : Measure Gv) (s : ℂ) : ℂ :=
   ∫ g, sphericalZetaIntegrand v α κ s g ∂μ
 
-/-- The multiset of actual inducing parameter entries in the shared Satake type. -/
-def inducingSatakeParameter (α : Fin n → ℂˣ) : SatakeParameter n :=
-  ⟨(Finset.univ : Finset (Fin n)).val.map α, by simp⟩
-
 /-- Early target, not a theorem: absolute convergence and the standard
 inverse Euler denominator from the genuine local integral. The two
 Haar measures have their usual hyperspecial volume-one normalization. -/
@@ -68,6 +65,6 @@ def SphericalZetaTarget (α : Fin n → ℂˣ) (κ : Measure Kv) (μ : Measure G
     μ (Kv : Set Gv) = 1 →
       ∀ s : ℂ, (∀ i, ‖(α i : ℂ) * (v.asIdeal.absNorm : ℂ) ^ (-s)‖ < 1) →
         Integrable (sphericalZetaIntegrand v α κ s) μ ∧
-          sphericalZeta v α κ μ s = ((inducingSatakeParameter α).eulerDen v s)⁻¹
+          sphericalZeta v α κ μ s = ((SatakeParameter.ofInducingValues α).eulerDen v s)⁻¹
 
 end TruthMines.Core.NumberTheory.Automorphic.GodementJacquet
