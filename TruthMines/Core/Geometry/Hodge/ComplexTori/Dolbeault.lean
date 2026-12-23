@@ -32,9 +32,9 @@ public def torusDolbeaultClosed (p q : ℕ) : Submodule ℂ (TorusSmoothForm L (
 
 /-- The natural additive group of cycles, using the group of actual smooth forms. -/
 public instance torusDolbeaultClosedAddCommGroup (p q : ℕ) :
-    AddCommGroup (torusDolbeaultClosed L p q) := by
+    AddCommGroup (torusDolbeaultClosed L p q) :=
   letI : AddCommGroup (TorusSmoothForm L (p+q)) := (torusSmoothForms L (p+q)).addCommGroup
-  exact Submodule.addCommGroup (torusDolbeaultClosed L p q)
+  Submodule.addCommGroup (torusDolbeaultClosed L p q)
 
 /-- Native characterization of a closed form in the smooth Dolbeault complex. -/
 public theorem mem_torusDolbeaultClosed_iff (p q : ℕ) (a : TorusSmoothForm L (p+q)) :
@@ -57,11 +57,35 @@ public def torusDolbeaultExact (p : ℕ) : (q : ℕ) → Submodule ℂ (torusDol
   | 0 => ⊥
   | q+1 => LinearMap.range (dolbeaultIncoming L p q)
 
+/-- There are no nonzero Dolbeault boundaries in antiholomorphic degree zero. -/
+@[simp]
+public theorem torusDolbeaultExact_zero (p : ℕ) : torusDolbeaultExact L p 0 = ⊥ := by
+  unfold torusDolbeaultExact
+  rfl
+
+/-- A `∂̄`-closed pure `(p, q + 1)`-form is `∂̄`-exact precisely when it has a smooth pure
+`(p, q)`-primitive under `TorusDolbeault.dTypeMinus p`. -/
+public theorem mem_torusDolbeaultExact_succ_iff (p q : ℕ)
+    (a : torusDolbeaultClosed L p (q+1)) :
+    a ∈ torusDolbeaultExact L p (q+1) ↔
+      ∃ b : torusPureForms (k := p+q) L p, TorusDolbeault.dTypeMinus p b.val = a.val := by
+  change (∃ b, dolbeaultIncoming L p q b = a) ↔ _
+  constructor
+  · rintro ⟨b, hb⟩
+    refine ⟨b, ?_⟩
+    have hval : (TorusDolbeault.differential p q b).val = a.val := congrArg Subtype.val hb
+    rwa [TorusDolbeault.differential_val] at hval
+  · rintro ⟨b, hb⟩
+    refine ⟨b, Subtype.ext ?_⟩
+    change (TorusDolbeault.differential p q b).val = a.val
+    rwa [TorusDolbeault.differential_val]
+
 /-- The genuine smooth Dolbeault cohomology of the complex torus quotient. -/
 public abbrev TorusDolbeaultCohomology (p q : ℕ) :=
   (↥(torusDolbeaultClosed L p q)) ⧸ (torusDolbeaultExact L p q)
 
 /-- Pure translation-invariant alternating covectors in bidegree `(p,q)`. -/
+@[expose]
 public def torusPureCovectors (p q : ℕ) : Submodule ℂ (Alt (p+q) E) :=
   (K - weight (p+q) p • LinearMap.id).ker
 
@@ -93,6 +117,16 @@ private def dolbeaultConstantClosed (p q : ℕ) :
 public def torusDolbeaultClass (p q : ℕ) :
     torusPureCovectors (E := E) p q →ₗ[ℂ] TorusDolbeaultCohomology L p q :=
   (torusDolbeaultExact L p q).mkQ.comp (dolbeaultConstantClosed L p q)
+
+/-- The Dolbeault class of a constant pure covector is the quotient class of its constant form. -/
+public theorem torusDolbeaultClass_eq_mkQ_constant (p q : ℕ)
+    (c : torusPureCovectors (E := E) p q)
+    (h : TorusSmoothForm.constant L (p+q) c.val ∈ torusDolbeaultClosed L p q) :
+    torusDolbeaultClass L p q c =
+      (torusDolbeaultExact L p q).mkQ ⟨TorusSmoothForm.constant L (p+q) c.val, h⟩ := by
+  unfold torusDolbeaultClass
+  rw [LinearMap.comp_apply]
+  congr 1
 
 section CompactTorus
 
@@ -129,8 +163,8 @@ private theorem exact_zero_coefficient {ι : Type*} [Fintype ι] (b : Module.Bas
 private theorem constant_no_exact (p q : ℕ) (c : torusPureCovectors (E := E) p q)
     (hc : dolbeaultConstantClosed L p q c ∈ torusDolbeaultExact L p q) :
     c = 0 := by
-  letI : Module.Free ℤ L := ZLattice.module_free ℝ L
-  letI : Module.Finite ℤ L := ZLattice.module_finite ℝ L
+  let _ : Module.Free ℤ L := ZLattice.module_free ℝ L
+  let _ : Module.Finite ℤ L := ZLattice.module_finite ℝ L
   let b := Module.finBasis ℤ L
   have h := exact_zero_coefficient L b p q _ hc
   change formCoeff L b (TorusSmoothForm.constant L _ c.val) 0 = 0 at h
@@ -163,7 +197,7 @@ private theorem pure_represents_const {ι : Type*} [Fintype ι] (b : Module.Basi
     apply Subtype.ext
     change (TorusDolbeault.differential p q _).val = a.val - TorusSmoothForm.constant L _ c.val
     rw [TorusDolbeault.differential_val]
-    letI : AddCommGroup (TorusSmoothForm L (p+q+1)) := (torusSmoothForms L (p+q+1)).addCommGroup
+    let _ : AddCommGroup (TorusSmoothForm L (p+q+1)) := (torusSmoothForms L (p+q+1)).addCommGroup
     exact eq_sub_of_add_eq h
 
 private theorem class_injective (p q : ℕ) :
@@ -175,7 +209,7 @@ private theorem class_injective (p q : ℕ) :
   change torusDolbeaultClass L p q (c-d) = 0
   calc
     torusDolbeaultClass L p q (c-d) = torusDolbeaultClass L p q c - torusDolbeaultClass L p q d := by
-      letI : AddCommGroup (torusPureCovectors (E := E) p q) :=
+      let _ : AddCommGroup (torusPureCovectors (E := E) p q) :=
         Submodule.addCommGroup (torusPureCovectors (E := E) p q)
       exact map_sub (torusDolbeaultClass L p q) c d
     _ = 0 := sub_eq_zero.2 h
@@ -184,8 +218,8 @@ private theorem class_surjective (p q : ℕ) :
     Function.Surjective (torusDolbeaultClass L p q) := by
   intro x
   obtain ⟨a, rfl⟩ := (torusDolbeaultExact L p q).mkQ_surjective x
-  letI : Module.Free ℤ L := ZLattice.module_free ℝ L
-  letI : Module.Finite ℤ L := ZLattice.module_finite ℝ L
+  let _ : Module.Free ℤ L := ZLattice.module_free ℝ L
+  let _ : Module.Finite ℤ L := ZLattice.module_finite ℝ L
   let b := Module.finBasis ℤ L
   obtain ⟨c, hc⟩ := pure_represents_const L b p q a
   refine ⟨c, ?_⟩
