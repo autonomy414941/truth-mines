@@ -179,6 +179,7 @@ connect ordered Schwartz tests to the existing Wilson boundary and future observ
 | [Probability/ProbabilityMixtures.lean](Probability/ProbabilityMixtures.lean) | MIT | Equal mixtures of probability measures |
 | [Probability/NeymanPearson.lean](Probability/NeymanPearson.lean) | MIT | Randomized likelihood-ratio threshold tests attaining Neyman–Pearson oracle power and pointwise monotonicity across levels |
 | [Probability/ProbabilisticPolynomials.lean](Probability/ProbabilisticPolynomials.lean) | MIT | Ring-universal probabilistic polynomials (`ProbPoly`, `RInd`), weighted Hamming-ball Möbius interpolation (`ballPoly`, `compose`), uniform product Hoeffding bounds (`hoeffding_count`), and majority amplification |
+| [Probability/StatMech/](Probability/StatMech/README.md) | MIT | Local events of Bernoulli random sets with Russo's formula, and Bernoulli bond percolation on connected, locally finite, vertex-transitive graphs: sharpness of the phase transition in the Duminil-Copin–Tassion form, with exponential decay below $p_c$ and $\theta(p) \ge \frac{p-p_c}{p(1-p_c)}$ above it, and the case of $\mathbb{Z}^d$ |
 
 ### Operator Theory
 
