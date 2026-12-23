@@ -361,3 +361,38 @@ Its input is a scalar three-cochain together with an actual idèle
 two-cochain whose differential is its diagonal. Its conclusion is an
 actual field-unit two-cochain killing the inflated obstruction after
 a finite cyclic compositum. The input is not a global H³ axiom.
+
+## The actual Sha inputs and locally trivial finite twists
+
+The author-checked entry point
+`CasselsActualShaFiniteTwistsScratch.exists_common_locally_trivial_finite_Sha_twists`
+takes two elements of the original all-place continuous `pointSha`
+and preserves their native cohomology classes. Both locally constant
+point cocycles are represented on a common genuine finite Galois
+extension. For every upper completion their associated twists have
+rational points. There is no chosen Kummer level and no Sha
+finiteness assumption.
+
+This uses the existing native degree-one comparison, with its
+functoriality now exposed in
+`TruthMines/Core/NumberTheory/EllipticArithmetic/ContinuousCohomology.lean`.
+The actual completion embeddings are compared by a finite Galois
+conjugator. The change of a local coboundary primitive is given by the
+point cocycle at that conjugator; the resulting point descends via
+the actual fixed field of the restriction kernel.
+
+`CasselsScalarObstructionFiniteTwistsScratch.scalar_primitive_of_finite_locally_trivial_twist`
+connects these points to the earlier scalar lift. The equivariant
+angular maps are transported across each orbit of places. Outside
+the ramified set and the non-unit places of the finitely many scalar
+values, the unit part uses a base uniformizer. The resulting
+cochain lies in the actual idèle restricted product and still
+has the specified scalar boundary.
+
+`CasselsFiniteWeierstrassLineDivisorScratch.lineUnit_principal`
+checks the actual finite-level affine fractional-ideal identity for
+the line function, including inverse pairs and tangents. The
+geometric divisor and the rational cochain used in the pairing
+are the next connection. The absolute reciprocity identity,
+finite support of the pairing residuals, additivity and the final
+alternating Cassels–Tate pairing are not proved here.

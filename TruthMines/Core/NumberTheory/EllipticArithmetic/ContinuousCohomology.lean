@@ -714,6 +714,19 @@ public def discreteH1Comparison (A : Rep.{w,w,w} k G)
 
 @[expose] public section
 
+/-- The degree-one comparison commutes with the actual continuous
+pullback along an arbitrary continuous group homomorphism, as well
+as with the equivariant coefficient map. -/
+theorem discreteH1Comparison_map {H : Type w} [Group H] [TopologicalSpace H]
+    [IsTopologicalGroup H] (f : H →ₜ* G)
+    {A : Rep.{w,w,w} k G} {B : Rep.{w,w,w} k H} (p : Rep.res (f : H →* G) A ⟶ B)
+    (hA : ∀ a : A, IsLocallyConstant (fun g : G => A.ρ g a))
+    (hB : ∀ b : B, IsLocallyConstant (fun h : H => B.ρ h b)) (x : nativeH1 A) :
+    discreteH1Comparison B hB (_root_.ContinuousCohomology.map f (discreteTopHom p) 1 x) =
+      mapContinuous (f : H →* G) f.continuous_toFun p (discreteH1Comparison A hA x) :=
+  comparison_natural f _ (discreteTopRep_action_continuous A hA)
+    (discreteTopRep_action_continuous B hB) x
+
 theorem discreteH1Comparison_natural {A B : Rep.{w,w,w} k G} (f : A ⟶ B)
     (hA : ∀ a : A, IsLocallyConstant (fun g : G => A.ρ g a))
     (hB : ∀ b : B, IsLocallyConstant (fun g : G => B.ρ g b)) (x : nativeH1 A) :
