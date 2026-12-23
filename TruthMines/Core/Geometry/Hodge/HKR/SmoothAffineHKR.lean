@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Core.Geometry.Hodge.HKR.SmoothDiagonalResolution
 public import TruthMines.Core.Geometry.Hodge.HKR.CovectorComplexBaseChange
+public import TruthMines.Core.Geometry.Hodge.HKR.ZeroDifferentialHomology
 
 /-!
 # Smooth affine Hochschild–Kostant–Rosenberg
@@ -57,28 +58,32 @@ def smoothDiagonalExtensionIso :
     exact isUnit_one
   exact extendLocalizedSelf (U := U) d hβ
 
+/-- The localization of the enveloping algebra used for the smooth diagonal is flat. -/
+theorem smoothDiagonalLocalization_flat :
+    (algebraMap (Envelope R A) (smoothDiagonalEnvelope R A)).Flat :=
+  RingHom.flat_algebraMap_iff.mpr
+    (IsLocalization.flat (smoothDiagonalEnvelope R A) (Submonoid.powers (smoothDiagonalDenominator R A)))
+
+/-- Compare derived scalar extension on the original diagonal to the
+same scalar extension over the localized diagonal. -/
+def relativeToSmoothLocalDerived (n : ℕ) :
+    relative R A n ≅ ((ModuleCat.extendScalars (smoothDiagonalMultiplication R A)).leftDerived n).obj
+      (quotientModule (smoothDiagonalMultiplication R A)) :=
+  let α := algebraMap (Envelope R A) (smoothDiagonalEnvelope R A)
+  let β := smoothDiagonalMultiplication R A
+  let hαβ := liftedMultiplication_comp R A (smoothDiagonalDenominator R A)
+    (smoothDiagonalDenominator_mem R A)
+  flatExtensionCompositionOfCompEq α β (smoothDiagonalLocalization_flat R A)
+    (diagonal R A) hαβ n ≪≫
+      ((ModuleCat.extendScalars β).leftDerived n).mapIso (smoothDiagonalExtensionIso R A)
+
 /-- Derived scalar extension over the original envelope computed with
 the actual resolution on the open that contains the diagonal. -/
 def relativeToSmoothDiagonalHomology (n : ℕ) :
-    relative R A n ≅ (smoothReducedComplex R A).homology n := by
-  let D := Envelope R A
-  let d := smoothDiagonalDenominator R A
-  let U := smoothDiagonalEnvelope R A
-  let α := algebraMap D U
-  let β := smoothDiagonalMultiplication R A
-  have hαβ : β.comp α = multiplication R A :=
-    liftedMultiplication_comp R A d (smoothDiagonalDenominator_mem R A)
-  have hα : α.Flat := RingHom.flat_algebraMap_iff.mpr (IsLocalization.flat U (Submonoid.powers d))
-  let E := ModuleCat.extendScalars β
-  let P := smoothDiagonalResolution R A
-  let eFlat : relative R A n ≅
-      (E.leftDerived n).obj ((ModuleCat.extendScalars α).obj (diagonal R A)) := by
-    have e := flatExtensionComposition α β hα (diagonal R A) n
-    change ((ModuleCat.extendScalars (β.comp α)).leftDerived n).obj _ ≅ _ at e
-    rw [hαβ] at e
-    exact e
-  exact eFlat ≪≫ (E.leftDerived n).mapIso (smoothDiagonalExtensionIso R A) ≪≫
-    P.isoLeftDerivedObj E n
+    relative R A n ≅ (smoothReducedComplex R A).homology n :=
+  relativeToSmoothLocalDerived R A n ≪≫
+    (smoothDiagonalResolution R A).isoLeftDerivedObj
+      (ModuleCat.extendScalars (smoothDiagonalMultiplication R A)) n
 
 set_option backward.isDefEq.respectTransparency false in
 /-- After multiplication of the two factors, the Koszul differentials vanish. -/
@@ -102,8 +107,7 @@ theorem smoothReducedComplex_d_zero (i j : ℕ) : (smoothReducedComplex R A).d i
 /-- Homology of the reduced smooth resolution is its term in each degree. -/
 def smoothDiagonalHomologyIso (n : ℕ) :
     (smoothReducedComplex R A).homology n ≅ (smoothReducedComplex R A).X n :=
-  (ShortComplex.LeftHomologyData.ofZeros _
-    (smoothReducedComplex_d_zero R A _ _) (smoothReducedComplex_d_zero R A _ _)).homologyIso
+  ResolvedCap.zeroTermIso (smoothReducedComplex R A) (smoothReducedComplex_d_zero R A) n
 
 /-- Reducing the chosen scalar extensions of the degree-one generators
 recovers the actual Kähler module. -/

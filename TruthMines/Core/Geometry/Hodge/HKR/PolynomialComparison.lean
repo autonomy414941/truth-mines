@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.Geometry.Hodge.HKR.DiagonalResolution
+public import TruthMines.Core.Geometry.Hodge.HKR.ZeroDifferentialHomology
 
 /-!
 # Polynomial Hochschild–Kostant–Rosenberg comparison
@@ -68,8 +69,7 @@ def torToTensorHomology (n : ℕ) :
 /-- All boundaries are zero after tensoring, so homology is the term. -/
 def tensorHomologyIso (n : ℕ) :
     (tensorComplex R m).homology n ≅ (tensorComplex R m).X n :=
-  (ShortComplex.LeftHomologyData.ofZeros _ (tensorComplex_d_zero R m _ _)
-    (tensorComplex_d_zero R m _ _)).homologyIso
+  Hochschild.ResolvedCap.zeroTermIso (tensorComplex R m) (tensorComplex_d_zero R m) n
 
 /-- The coefficient-ring exterior term with the multiplication action. -/
 abbrev wedgeOnDiagonal (n : ℕ) : ModuleCat.{u} (Envelope R m) :=

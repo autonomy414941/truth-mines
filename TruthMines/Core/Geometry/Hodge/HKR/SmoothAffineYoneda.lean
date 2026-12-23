@@ -2,8 +2,8 @@ module
 
 public import TruthMines.Core.Geometry.Hodge.HKR.SmoothAffineCohomology
 import TruthMines.Core.Geometry.Hodge.HKR.KoszulContractionCocycle
-import TruthMines.Core.Geometry.Hodge.HKR.ResolvedYoneda
-import Mathlib.LinearAlgebra.ExteriorPower.Pairing
+public import TruthMines.Core.Geometry.Hodge.HKR.ResolvedYoneda
+public import Mathlib.LinearAlgebra.ExteriorPower.Pairing
 
 /-!
 # Multiplicative smooth affine Hochschild–Kostant–Rosenberg
@@ -128,6 +128,14 @@ private theorem gradeClass_eq_form (n : ℕ) (z : ⋀[A]^n (Module.Dual A Ω[A�
     simpa only [mul_one] using he
   exact DFunLike.congr_fun h z
 
+/-- The polyvector coordinates of diagonal self-Ext are normalized by
+the native determinant pairing on the Kähler exterior degree. -/
+theorem smoothAffineHKRClass_pairing (n : ℕ) (z : ⋀[A]^n (Module.Dual A Ω[A⁄R])) :
+    smoothCohomologicalHKRHom R A (ModuleCat.of A A) n (smoothAffineHKRClass R A n z) =
+      exteriorPower.pairingDual A Ω[A⁄R] n z := by
+  rw [gradeClass_eq_form, smoothCohomologicalHKRHom_on_class]
+
+
 private theorem gradeClass_one_form (ell : Module.Dual A Ω[A⁄R]) :
     smoothAffineHKRClass R A 1 (exteriorPower.ιMulti A 1 (fun _ => ell)) =
       smoothDiagonalCohomologyClass R A (ModuleCat.of A A) 1
@@ -241,42 +249,85 @@ end SmoothLift
 
 private abbrev localDiagonal := quotientModule (smoothDiagonalMultiplication R A)
 
-private abbrev localSelfExt (n : ℕ) := Ext (localDiagonal R A) (localDiagonal R A) n
+/-- Self-Ext of the diagonal over its localized enveloping algebra. -/
+abbrev smoothLocalizedSelfExt (n : ℕ) := Ext (quotientModule (smoothDiagonalMultiplication R A))
+  (quotientModule (smoothDiagonalMultiplication R A)) n
 
-private abbrev localFormClass (n : ℕ) (φ : (⋀[A]^n Ω[A⁄R]) →ₗ[A] A) : localSelfExt R A n :=
+private abbrev localFormClass (n : ℕ) (φ : (⋀[A]^n Ω[A⁄R]) →ₗ[A] A) :
+    smoothLocalizedSelfExt R A n :=
   (smoothDiagonalResolution R A).extMk (smoothDiagonalFormCocycle R A (ModuleCat.of A A) n φ)
     (n + 1) rfl (smoothDiagonalFormCocycle_closed R A (ModuleCat.of A A) n φ)
 
 set_option backward.isDefEq.respectTransparency false in
-private def liftBack {n : ℕ} (x : localSelfExt R A n) : relativeCohomology R A (ModuleCat.of A A) n := by
+/-- The exact localization comparison on the native diagonal self-Ext groups. -/
+@[expose] def smoothLocalExt (n : ℕ) :
+    relativeCohomology R A (ModuleCat.of A A) n ≃ smoothLocalizedSelfExt R A n := by
   let α := algebraMap (Envelope R A) (smoothDiagonalEnvelope R A)
   let β := smoothDiagonalMultiplication R A
   let μ := multiplication R A
   have h := (liftedMultiplication_comp R A (smoothDiagonalDenominator R A)
     (smoothDiagonalDenominator_mem R A)).symm
-  have hα : α.Flat := RingHom.flat_algebraMap_iff.mpr
-    (IsLocalization.flat (smoothDiagonalEnvelope R A) (Submonoid.powers (smoothDiagonalDenominator R A)))
+  have hα : α.Flat := smoothDiagonalLocalization_flat R A
   letI : PreservesFiniteLimits (ModuleCat.extendScalars α) :=
     ModuleCat.preservesFiniteLimits_extendScalars_of_flat hα
-  exact adjBack (ModuleCat.extendRestrictScalarsAdj α) (smoothDiagonalExtensionIso R A)
-    (ModuleCat.restrictScalarsComp'App α β μ h (ModuleCat.of A A)) x
+  exact adjSelfExtEquiv (ModuleCat.extendRestrictScalarsAdj α) (smoothDiagonalExtensionIso R A)
+    (ModuleCat.restrictScalarsComp'App α β μ h (ModuleCat.of A A)) n
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem liftBack_comp {a b c : ℕ} (x : localSelfExt R A a) (y : localSelfExt R A b)
+/-- Localizing a native diagonal Ext class agrees with applying exact
+scalar extension and comparing the two diagonals by their actual isomorphism. -/
+theorem smoothLocalExt_intertwines {n : ℕ}
+    (x : relativeCohomology R A (ModuleCat.of A A) n) :
+    let α := algebraMap (Envelope R A) (smoothDiagonalEnvelope R A)
+    let L := ModuleCat.extendScalars α
+    letI : PreservesFiniteLimits L :=
+      ModuleCat.preservesFiniteLimits_extendScalars_of_flat (smoothDiagonalLocalization_flat R A)
+    let e := smoothDiagonalExtensionIso R A
+    (x.mapExactFunctor L).comp (Ext.mk₀ e.hom) (add_zero n) =
+      (Ext.mk₀ e.hom).comp (smoothLocalExt R A n x) (zero_add n) := by
+  let α := algebraMap (Envelope R A) (smoothDiagonalEnvelope R A)
+  let β := smoothDiagonalMultiplication R A
+  let μ := multiplication R A
+  let L := ModuleCat.extendScalars α
+  let : PreservesFiniteLimits L :=
+    ModuleCat.preservesFiniteLimits_extendScalars_of_flat (smoothDiagonalLocalization_flat R A)
+  let h := (liftedMultiplication_comp R A (smoothDiagonalDenominator R A)
+    (smoothDiagonalDenominator_mem R A)).symm
+  exact adjSelfExtEquiv_intertwines (ModuleCat.extendRestrictScalarsAdj α)
+    (smoothDiagonalExtensionIso R A)
+    (ModuleCat.restrictScalarsComp'App α β μ h (ModuleCat.of A A))
+    (smoothDiagonalExtensionIso_adj R A) x
+
+private def liftBack {n : ℕ} (x : smoothLocalizedSelfExt R A n) : relativeCohomology R A (ModuleCat.of A A) n :=
+  (smoothLocalExt R A n).symm x
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem liftBack_comp {a b c : ℕ} (x : smoothLocalizedSelfExt R A a) (y : smoothLocalizedSelfExt R A b)
     (h : a + b = c) :
     liftBack R A (x.comp y h) = (liftBack R A x).comp (liftBack R A y) h := by
   let α := algebraMap (Envelope R A) (smoothDiagonalEnvelope R A)
-  have hα : α.Flat := RingHom.flat_algebraMap_iff.mpr
-    (IsLocalization.flat (smoothDiagonalEnvelope R A) (Submonoid.powers (smoothDiagonalDenominator R A)))
+  have hα : α.Flat := smoothDiagonalLocalization_flat R A
   let : PreservesFiniteLimits (ModuleCat.extendScalars α) :=
     ModuleCat.preservesFiniteLimits_extendScalars_of_flat hα
-  unfold liftBack
+  simp only [liftBack, smoothLocalExt, adjSelfExtEquiv_symm_apply]
   exact adjBack_comp (ModuleCat.extendRestrictScalarsAdj _)
     (smoothDiagonalExtensionIso R A) _ (smoothDiagonalExtensionIso_adj R A) x y h
 
 private theorem liftBack_form (n : ℕ) (φ : (⋀[A]^n Ω[A⁄R]) →ₗ[A] A) :
     liftBack R A (localFormClass R A n φ) =
-      smoothDiagonalCohomologyClass R A (ModuleCat.of A A) n φ := rfl
+      smoothDiagonalCohomologyClass R A (ModuleCat.of A A) n φ := by
+  simp only [liftBack, smoothLocalExt, adjSelfExtEquiv_symm_apply]
+  rfl
+
+/-- Localizing a marked form class recovers its original projective cocycle. -/
+theorem smoothLocalExt_form (n : ℕ) (φ : (⋀[A]^n Ω[A⁄R]) →ₗ[A] A) :
+    smoothLocalExt R A n (smoothDiagonalCohomologyClass R A (ModuleCat.of A A) n φ) =
+      (smoothDiagonalResolution R A).extMk (smoothDiagonalFormCocycle R A (ModuleCat.of A A) n φ)
+        (n + 1) rfl (smoothDiagonalFormCocycle_closed R A (ModuleCat.of A A) n φ) := by
+  apply (smoothLocalExt R A n).symm.injective
+  rw [Equiv.symm_apply_apply]
+  exact (liftBack_form R A n φ).symm
+
 
 set_option backward.isDefEq.respectTransparency false in
 set_option maxHeartbeats 900000 in
@@ -374,7 +425,9 @@ private theorem localFormClass_comp_left_one (n : ℕ)
   simpa only [he, f] using h
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem augment_eq_form_zero :
+/-- The localized Koszul augmentation is the degree-zero form cocycle
+of the standard exterior unitor. -/
+theorem augment_eq_form_zero :
     (smoothDiagonalResolution R A).π.f 0 =
       smoothDiagonalFormCocycle R A (ModuleCat.of A A) 0 (exteriorPower.zeroEquiv A Ω[A⁄R]).toLinearMap := by
   let U := smoothDiagonalEnvelope R A
@@ -413,11 +466,10 @@ set_option backward.isDefEq.respectTransparency false in
 private theorem liftBack_unit :
     liftBack R A (Ext.mk₀ (𝟙 (localDiagonal R A))) = Ext.mk₀ (𝟙 (diagonal R A)) := by
   let α := algebraMap (Envelope R A) (smoothDiagonalEnvelope R A)
-  have hα : α.Flat := RingHom.flat_algebraMap_iff.mpr
-    (IsLocalization.flat (smoothDiagonalEnvelope R A) (Submonoid.powers (smoothDiagonalDenominator R A)))
+  have hα : α.Flat := smoothDiagonalLocalization_flat R A
   let : PreservesFiniteLimits (ModuleCat.extendScalars α) :=
     ModuleCat.preservesFiniteLimits_extendScalars_of_flat hα
-  unfold liftBack
+  simp only [liftBack, smoothLocalExt, adjSelfExtEquiv_symm_apply]
   exact adjBack_unit (ModuleCat.extendRestrictScalarsAdj _)
     (smoothDiagonalExtensionIso R A) _ (smoothDiagonalExtensionIso_adj R A)
 
