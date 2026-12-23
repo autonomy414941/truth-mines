@@ -22,7 +22,9 @@ open ContinuousLinearMap
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 variable {X Y : Type} [Fintype X] [Fintype Y]
 
-/-- A finite measurement on a single copy of the physical Hilbert space. -/
+/-- A finite measurement on a single copy of the physical Hilbert space.
+Unlike a matrix `FinitePOVM` it acts on the original, possibly infinite
+space. We form the joint effects before taking finite spectral sections. -/
 structure Measurement (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     (X : Type) [Fintype X] where
   op : X → H →L[ℂ] H
