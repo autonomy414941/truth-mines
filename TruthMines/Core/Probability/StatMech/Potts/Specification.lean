@@ -6,6 +6,13 @@ public import TruthMines.Core.Probability.StatMech.Potts.OpenEdges
 /-!
 # The specification of the Potts model
 
+The Potts measures `pottsMeasure G Λ β η` on a locally finite graph form a specification
+(`isSpecification_pottsMeasure`). Consistency follows from the symmetry of the resampling in
+`Λ ⊆ Λ'`: the old and the new configuration can be exchanged (`sum_extendSpin_swap`), and the part
+of the weight for `Λ'` which does not belong to `Λ` is the same for both (`pottsWeight_mul_comm`).
+
+The probability of a local event depends on finitely many coordinates of the boundary condition
+(`dependsOn_pottsMeasure_real`).
 -/
 
 @[expose] public section
@@ -95,13 +102,15 @@ theorem pottsWeight_mul_comm (h : Λ ⊆ Λ') (β : ℝ) (σ : V → S) (ρ : Λ
   have key (σ' : V → S) : pottsWeight G Λ' β σ' = pottsWeight G Λ β σ' *
       Real.exp (β * ((edgesMeeting G Λ' \ edgesMeeting G Λ).filter
         fun e ↦ (e.map σ').IsDiag).card) := by
-    rw [pottsWeight, pottsWeight, ← Real.exp_add, ← mul_add, ← Nat.cast_add, ← Finset.card_union_of_disjoint]
+    rw [pottsWeight, pottsWeight, ← Real.exp_add, ← mul_add, ← Nat.cast_add,
+      ← Finset.card_union_of_disjoint]
     · rw [← Finset.filter_union, Finset.union_sdiff_of_subset (edgesMeeting_mono h)]
     · exact Finset.disjoint_filter_filter Finset.disjoint_sdiff
   have hc : (edgesMeeting G Λ' \ edgesMeeting G Λ).filter
       (fun e ↦ (e.map (extendSpin Λ σ ρ)).IsDiag) =
       (edgesMeeting G Λ' \ edgesMeeting G Λ).filter fun e ↦ (e.map σ).IsDiag := by
-    refine Finset.filter_congr fun e he ↦ isDiag_map_congr fun x hx ↦ extendSpin_of_notMem fun hΛ ↦ ?_
+    refine Finset.filter_congr fun e he ↦
+      isDiag_map_congr fun x hx ↦ extendSpin_of_notMem fun hΛ ↦ ?_
     obtain ⟨h₁, h₂⟩ := Finset.mem_sdiff.1 he
     exact h₂ (mem_edgesMeeting.2 ⟨(mem_edgesMeeting.1 h₁).1, x, hΛ, hx⟩)
   rw [key, key σ, hc]

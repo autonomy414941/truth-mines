@@ -6,6 +6,15 @@ public import TruthMines.Core.Probability.StatMech.Potts.Specification
 /-!
 # The probability to be joined to the outside
 
+For the Potts model in `Λ` with boundary condition `η`, expanded over the sets of open edges, the
+quotient of `outerMass G Λ t η x` and the total weight `openMass Λ t η _` is the probability that
+`x` is joined to the outside of `Λ`. Here `t = exp β - 1`. This probability is largest for a
+constant boundary condition (`outerMass_mul_le`), and then it determines the probability that the
+spin at `x` agrees with the boundary condition (`measureReal_pottsMeasure_zero`).
+
+For a boundary condition which is not constant, there is an additional restriction on the open
+edges: they must not join two sites off `Λ` with different spins. This is a decreasing event, so it
+lowers the probability of the increasing event that `x` is joined to the outside.
 -/
 
 @[expose] public section

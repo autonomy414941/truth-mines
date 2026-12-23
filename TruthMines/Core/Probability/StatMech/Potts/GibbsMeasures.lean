@@ -7,6 +7,34 @@ public import TruthMines.Core.Probability.StatMech.Potts.UniformConvergence
 /-!
 # Gibbs measures of the Potts model
 
+Let `G` be a countable, locally finite graph, `S` a finite set of `q ≥ 2` spins and `β ≥ 0`. The
+Gibbs measures of the Potts model are the probability measures on `V → S` which satisfy the
+Dobrushin–Lanford–Ruelle equations for the measures `pottsMeasure G Λ β η` in finite volume.
+
+Main results:
+
+* `existsUnique_isGibbsMeasure_potts_iff`: **there is exactly one Gibbs measure if and only if the
+  spontaneous magnetization vanishes** at every site;
+* `tendstoUniformly_pottsMeasure`: in this case, the measures in finite volume converge to it on
+  local events, uniformly in the boundary condition;
+* `exists_isGibbsMeasure_potts_tendsto`: the measures with the constant boundary condition `i`
+  converge to a Gibbs measure, for every `i`;
+* `exists_injective_isGibbsMeasure_potts`: if the spontaneous magnetization does not vanish, these
+  `q` Gibbs measures are pairwise different.
+
+On `ℤ^d` with `d ≥ 2` there is exactly one Gibbs measure for `β < β_c`
+(`existsUnique_isGibbsMeasure_of_lt`), and there are at least `q` for `β > β_c`
+(`exists_injective_isGibbsMeasure_of_lt`). At `β_c` there is exactly one if and only if the
+spontaneous magnetization vanishes there (`integerLattice_existsUnique_isGibbsMeasure_iff`); which
+case occurs is not treated here.
+
+The equivalence is due to Aizenman, Chayes, Chayes and Newman. The graph is not required to be
+amenable or transitive.
+
+References: M. Aizenman, J. T. Chayes, L. Chayes and C. M. Newman, *J. Stat. Phys.* 50 (1988) 1–40;
+H.-O. Georgii, O. Häggström and C. Maes, *The random geometry of equilibrium phases*,
+[arXiv:math/9905031](https://arxiv.org/abs/math/9905031), Proposition 6.9 and Theorem 6.10, where
+the inverse temperature is half of the `β` here.
 -/
 
 @[expose] public section

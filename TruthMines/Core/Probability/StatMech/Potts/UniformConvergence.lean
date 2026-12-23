@@ -6,6 +6,12 @@ public import TruthMines.Core.Probability.StatMech.Potts.PhaseTransition
 /-!
 # Uniform convergence without spontaneous magnetization
 
+If the spontaneous magnetization of the Potts model vanishes at every site, then the probability of
+every local event converges as the volume increases, uniformly in the boundary condition
+(`exists_forall_eventually_abs_sub_le`). In this file the spins form an abelian group, and the
+magnetization is that of the spin `0`. The general case is in `Potts/GibbsMeasures.lean`.
+
+Reference: M. Aizenman, J. T. Chayes, L. Chayes and C. M. Newman, *J. Stat. Phys.* 50 (1988) 1–40.
 -/
 
 @[expose] public section

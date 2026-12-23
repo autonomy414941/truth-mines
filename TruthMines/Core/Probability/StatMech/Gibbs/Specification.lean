@@ -10,6 +10,34 @@ public import Mathlib.Logic.Function.DependsOn
 /-!
 # Specifications and Gibbs measures
 
+Let `V` be a set of sites and `S` a measurable space of spins. A specification
+(`IsSpecification`) is a consistent family of probability measures `γ Λ η` on `V → S`, for finite
+`Λ ⊆ V` and boundary conditions `η`. A probability measure `μ` on `V → S` is a Gibbs measure for `γ`
+(`IsGibbsMeasure`) if it does not change when the configuration in a finite set `Λ` is resampled
+from `γ Λ`.
+
+Main results:
+
+* `isGibbsMeasure_iff_condExp`: `μ` is a Gibbs measure exactly if it satisfies the
+  **Dobrushin–Lanford–Ruelle equations**, that is, if `γ Λ` gives the conditional probabilities
+  under `μ` given the configuration off `Λ`;
+* `IsGibbsMeasure.eq_of_forall_local`: there is at most one Gibbs measure if, for every local event,
+  the probabilities under `γ Λ η` come close to a constant, uniformly in `η`;
+* `IsSpecification.exists_isGibbsMeasure_tendsto`, `IsSpecification.exists_isGibbsMeasure`: if `S`
+  is finite, `V` is countable and the probabilities of local events are continuous in the boundary
+  condition, then the limits of the measures in finite volume are Gibbs measures, so that **Gibbs
+  measures exist**;
+* `IsSpecification.tendsto_of_unique`: under the same conditions, if there is only one Gibbs
+  measure, then the measures in finite volume converge to it for all boundary conditions.
+
+An event is local if it depends on finitely many coordinates, in the sense of Mathlib's `DependsOn`.
+The specifications here are not required to come from an interaction. For Gibbs measures of a
+finite-range interaction which satisfies Dobrushin's condition, see
+`TruthMines.Core.MeasureTheory.GaugeTheory.DobrushinComparison`.
+
+References: R. L. Dobrushin, *Theory Probab. Appl.* 13 (1968) 197–224; O. E. Lanford and D. Ruelle,
+*Comm. Math. Phys.* 13 (1969) 194–215; H.-O. Georgii, *Gibbs Measures and Phase Transitions*, de
+Gruyter, 2nd ed., 2011.
 -/
 
 @[expose] public section
@@ -60,7 +88,7 @@ theorem IsGibbsMeasure.integral_real (hγ : IsSpecification γ) (hμ : IsGibbsMe
   rw [hγ.integral_real Λ hA, hμ.lintegral_apply Λ hA, measureReal_def]
 
 /-- **The DLR equations.** A probability measure is a Gibbs measure exactly if, for every finite
-`Λ`, the conditional probability of every event given the configuration off `Λ` is given by `γ Λ`. -/
+`Λ`, the conditional probabilities given the configuration off `Λ` are those of `γ Λ`. -/
 theorem isGibbsMeasure_iff_condExp (hγ : IsSpecification γ) [IsProbabilityMeasure μ] :
     IsGibbsMeasure γ μ ↔ ∀ (Λ : Finset V) (A : Set (V → S)), MeasurableSet A →
       μ[A.indicator fun _ ↦ (1 : ℝ) | cylinderEvents (Λ : Set V)ᶜ] =ᵐ[μ]

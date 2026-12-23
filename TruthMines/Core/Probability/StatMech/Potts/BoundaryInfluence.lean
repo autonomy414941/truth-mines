@@ -6,6 +6,12 @@ public import TruthMines.Core.Probability.StatMech.Potts.OuterSites
 /-!
 # The influence of the boundary condition in the Potts model
 
+The mean of a character of the spins in `Δ` differs from its limit for the free boundary condition
+by at most twice the probability that a site of a larger set `Λ₀` is joined to the outside, up to an
+error which is small if `Λ₀` is large (`norm_openSum_sub_le`). The proof decomposes the mean along
+the set of the sites which are joined to the outside. By Fourier expansion on the finite group of
+configurations on `F`, the probability of an event which depends on the spins in `F` is a
+combination of the means of characters (`exists_pottsMeasure_real_eq_sum`).
 -/
 
 @[expose] public section

@@ -5,6 +5,14 @@ public import TruthMines.Core.Probability.StatMech.Potts.OpenEdges
 /-!
 # Decomposition along the sites which are joined to the outside
 
+Consider the Potts model in `Λ` with a boundary condition `η`, expanded over the sets `s` of open
+edges as in `Potts/OpenEdges.lean`. Let `outerSites S Λ s` be the set of the sites in `Λ` which are
+joined to the outside of `Λ` by open edges. Given that this set is `U`, the spins in `Λ \ U` have
+the law of the Potts model on `Λ \ U` with the free boundary condition, whatever `η` is
+(`openSum_mul_openSum`). So a boundary condition influences only the sites which are joined to the
+outside.
+
+Reference: M. Aizenman, J. T. Chayes, L. Chayes and C. M. Newman, *J. Stat. Phys.* 50 (1988) 1–40.
 -/
 
 @[expose] public section
@@ -24,8 +32,9 @@ theorem IsConstantOn.eq {σ : V → S} {s : Finset (Sym2 V)} (h : IsConstantOn �
 
 open Classical in
 variable (S) in
-/-- The sites in `Λ` which are joined to the outside of `Λ` by the open edges `s`. In terms of spins:
-every configuration which is constant on the open edges, and `0` off `Λ`, vanishes there. -/
+/-- The sites in `Λ` which are joined to the outside of `Λ` by the open edges `s`. This is expressed
+by spins: every configuration which is constant on the open edges, and `0` off `Λ`, vanishes there.
+For this description, `S` must have more than one element. -/
 noncomputable def outerSites (Λ : Finset V) (s : Finset (Sym2 V)) : Finset V :=
   Λ.filter fun x ↦ ∀ τ ∈ constantSpins (S := S) Λ s, extendSpin Λ 0 τ x = 0
 
@@ -45,10 +54,12 @@ noncomputable def edgesWithin (W : Finset V) : Finset (Sym2 V) :=
 theorem mem_edgesWithin {e : Sym2 V} : e ∈ edgesWithin G W ↔ e ∈ G.edgeSet ∧ ∀ x ∈ e, x ∈ W := by
   classical
   rw [edgesWithin, Finset.mem_filter, mem_edgesMeeting]
-  refine ⟨fun h ↦ ⟨h.1.1, h.2⟩, fun h ↦ ⟨⟨h.1, _, h.2 _ (Sym2.out_fst_mem e), Sym2.out_fst_mem e⟩, h.2⟩⟩
+  exact ⟨fun h ↦ ⟨h.1.1, h.2⟩,
+    fun h ↦ ⟨⟨h.1, _, h.2 _ (Sym2.out_fst_mem e), Sym2.out_fst_mem e⟩, h.2⟩⟩
 
 theorem edgesWithin_mono {W' : Finset V} (h : W ⊆ W') : edgesWithin G W ⊆ edgesWithin G W' :=
-  fun _ he ↦ mem_edgesWithin.2 ⟨(mem_edgesWithin.1 he).1, fun x hx ↦ h ((mem_edgesWithin.1 he).2 x hx)⟩
+  fun _ he ↦ mem_edgesWithin.2 ⟨(mem_edgesWithin.1 he).1,
+    fun x hx ↦ h ((mem_edgesWithin.1 he).2 x hx)⟩
 
 theorem edgesWithin_subset_edgesMeeting (h : W ⊆ Λ) : edgesWithin G W ⊆ edgesMeeting G Λ :=
   fun e he ↦ mem_edgesMeeting.2 ⟨(mem_edgesWithin.1 he).1, _,
@@ -144,9 +155,9 @@ noncomputable def openSum (Λ : Finset V) (t : ℝ) (η : V → S) (P : Finset (
     if IsConstantOn (extendSpin Λ η τ) s then (t : ℂ) ^ s.card * f (extendSpin Λ η τ) else 0
 
 open Classical in
-/-- **The other sites have a free boundary condition.** Consider the sets of open edges for which `U`
-is the set of sites joined to the outside. For a function `f` of the spins in `Λ \ U`, the mean over
-these sets does not depend on the boundary condition: it is the mean for the free boundary
+/-- **The other sites have a free boundary condition.** Consider the sets of open edges for which
+`U` is the set of sites joined to the outside. For a function `f` of the spins in `Λ \ U`, the mean
+over these sets does not depend on the boundary condition: it is the mean for the free boundary
 condition on `Λ \ U`. Here this is stated without division. The proof exchanges the edges and spins
 in `Λ \ U` between two copies of the system. -/
 theorem openSum_mul_openSum [Nontrivial S] (t : ℝ) (η : V → S) (U : Finset V) {f : (V → S) → ℂ}

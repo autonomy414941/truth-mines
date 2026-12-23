@@ -8,6 +8,24 @@ public import TruthMines.Core.Probability.StatMech.Potts.FortuinKasteleyn
 /-!
 # Spin configurations which are constant on open edges
 
+By the expansion of Fortuin and Kasteleyn, the weight `exp (β m(σ))` of the Potts model is the sum
+of `(exp β - 1) ^ |s|` over the sets `s` of edges on which `σ` is constant (`pottsWeight_eq_sum`).
+The edges in `s` are called open.
+
+Let the spins form a finite abelian group. This is no restriction, because the Potts model only uses
+whether two spins are equal. Then the configurations in `Λ` which are constant on `s`, with the
+boundary condition `0`, form a group `constantSpins Λ s`. For a family `H` of subgroups with
+`H (s ∪ s') = H s ⊓ H s'`, this file compares sums with the weights `t ^ |s| |H s|`
+(`subgroupWeight`). These weights satisfy the lattice condition of Holley and of Fortuin, Kasteleyn
+and Ginibre because of `|H| |K| = |H ⊔ K| |H ⊓ K|`, so no clusters have to be counted. The main
+results are
+
+* `sum_subgroupWeight_mul_le`: monotonicity in the set of edges which can be open, and in the group
+  of configurations;
+* `sum_subgroupWeight_le_of_decreasing`: the correlation of an increasing and a decreasing event.
+
+References: C. M. Fortuin and P. W. Kasteleyn, *Physica* 57 (1972) 536–564; R. Holley, *Comm. Math.
+Phys.* 36 (1974) 227–231.
 -/
 
 @[expose] public section
@@ -66,7 +84,8 @@ private theorem subgroupWeight_mul_le (ht : 0 ≤ t) (hH : ∀ s s', H (s ∪ s'
     rw [← h₂]
     norm_cast
     rw [card_mul_card_eq_sup_inf]
-    exact Nat.mul_le_mul_right _ (Nat.card_le_card_of_injective _ (AddSubgroup.inclusion_injective h₁))
+    exact Nat.mul_le_mul_right _
+      (Nat.card_le_card_of_injective _ (AddSubgroup.inclusion_injective h₁))
   have h₄ : t ^ s.card * t ^ s'.card = t ^ (s ∩ s').card * t ^ (s ∪ s').card := by
     rw [← pow_add, ← pow_add, add_comm (s ∩ s').card, Finset.card_union_add_card_inter]
   simp only [subgroupWeight]
@@ -217,7 +236,7 @@ theorem extendSpin_add (η η' : V → S) (τ τ' : Λ → S) :
   · simp only [Pi.add_apply, extendSpin_of_mem hx]
   · simp only [Pi.add_apply, extendSpin_of_notMem hx]
 
-/-- The configurations on `Λ` which are constant on the edges in `s`, if they are extended by `0`. -/
+/-- The configurations on `Λ` which, extended by `0`, are constant on the edges in `s`. -/
 def constantSpins (Λ : Finset V) (s : Finset (Sym2 V)) : AddSubgroup (Λ → S) where
   carrier := {τ | IsConstantOn (extendSpin Λ 0 τ) s}
   zero_mem' := by

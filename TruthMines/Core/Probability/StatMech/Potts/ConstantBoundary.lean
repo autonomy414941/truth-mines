@@ -5,6 +5,14 @@ public import TruthMines.Core.Probability.StatMech.Potts.BoundaryInfluence
 /-!
 # Means of characters for a constant boundary condition
 
+Let the spins form a finite abelian group. For the Potts model with the boundary condition `0`, the
+means of the characters are nonnegative, and they decrease as the volume increases
+(`constantMean_antitone`). So the probabilities of local events converge
+(`exists_tendsto_pottsMeasure_zero`). The proof considers the smaller volume `Λ` as the larger
+volume `Λ'` with the additional restriction that the spins vanish off `Λ`.
+
+Reference: H.-O. Georgii, O. Häggström and C. Maes, *The random geometry of equilibrium phases*,
+[arXiv:math/9905031](https://arxiv.org/abs/math/9905031), Proposition 6.9.
 -/
 
 @[expose] public section
@@ -83,7 +91,8 @@ theorem sum_subgroupWeight_vanishingOff (h : Λ ⊆ Λ') (β : ℝ) (ψ : AddCha
           (fun s ↦ constantSpins (S := S) Λ' s ⊓ vanishingOff Λ Λ') s else 0 : ℝ) : ℂ) =
       ∑ τ : Λ' → S, if τ ∈ vanishingOff (S := S) Λ Λ' then
         (if IsConstantOn (extendSpin Λ' (0 : V → S) τ) s then
-          ((Real.exp β - 1) ^ s.card : ℂ) else 0) * spinCharacter Δ ψ (extendSpin Λ' 0 τ) else 0 := by
+          ((Real.exp β - 1) ^ s.card : ℂ) else 0) *
+            spinCharacter Δ ψ (extendSpin Λ' 0 τ) else 0 := by
     have h₃ := sum_spinCharacter ψ (constantSpins (S := S) Λ' s ⊓ vanishingOff Λ Λ')
     have h₄ : ((if IsTrivialOn ψ (constantSpins (S := S) Λ' s ⊓ vanishingOff Λ Λ') then
         subgroupWeight (Real.exp β - 1)

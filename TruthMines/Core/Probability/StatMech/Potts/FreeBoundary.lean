@@ -7,6 +7,11 @@ public import TruthMines.Core.Probability.StatMech.Potts.Specification
 /-!
 # Means of characters for the free boundary condition
 
+Let the spins form a finite abelian group, and let `ψ` be a character of the group of configurations
+on a finite set `Δ` of sites. For the Potts model with the free boundary condition, the mean of `ψ`
+is the probability that `ψ` is trivial on the configurations which are constant on the open edges
+(`openSum_spinCharacter`). This is an increasing event. So the mean increases with the volume
+(`freeMean_mono`), and it converges (`exists_freeMean_limit`).
 -/
 
 @[expose] public section
