@@ -6,6 +6,15 @@ part of the Lean library. The scripts only reproduce the numerical evidence reco
 notes card for this problem. They need Python 3 with `numpy` and `sympy`; all output files are written
 to the current directory.
 
+## Prior art (read first)
+
+The case of a third partition with two rows is settled by A. D. Lauda and G. Panova, *Two-row Kronecker
+coefficients via Gaussian forests*, arXiv:2612.11653 (December 2026), through a rigged-configuration
+(fermionic) formula for `(s_lambda * s_mu)(1, q)`. Items 1 and 2 below were written before that paper was
+found; they turn out to give a realization of its formula: for every pair `(lambda, mu)` tested, the
+multiset of terms of the formula equals the multiset of characters of the degeneration pieces
+(`lp_compare.py`, `lp_compare4.py`). They are not a new rule for the two-row case.
+
 ## What the scripts test
 
 1. **Layer-independent degeneration (third partition with two rows).**
@@ -51,6 +60,19 @@ to the current directory.
    The model is therefore an upper bound in general (the notes give an argument for the inequality) and
    is conjecturally exact when one partition has two rows.
 
-4. **Earlier dead ends** (`orders_scan.py`, `family_scan.py`, `cone.py`, `tri22*.py`, `trigen.py`,
+4. **Comparison with the published two-row formula, and three layers.**
+   - `lp_compare.py` — the fermionic formula transcribed from the introduction of arXiv:2612.11653:
+     `python3 lp_compare.py 1 10 10` checks it against exact values for all pairs of partitions
+     (`n <= 10`, no mismatch); `python3 lp_compare.py 1 16 3` compares its terms with the three-row rule
+     (identical multisets for `n <= 16`).
+   - `lp_compare4.py` — the same comparison with directly computed pieces
+     (`python3 lp_compare4.py struct_4x4x2_1_6.pkl`): identical multisets for `4 x 4` (`n <= 6`),
+     `3 x 4` (`n = 7`) and `3 x 3` (`n = 8`).
+   - `partial_c.py` — the degeneration for any number of layers with Schur decompositions of the pieces
+     (`python3 partial_c.py 3x3x3 6`): the pieces are `GL_3`-modules and their sum reproduces all
+     Kronecker coefficients with at most three rows for `n <= 6`, but they are no longer free products
+     (for `lambda = mu = (4,2)` the piece of `((3,1,0),(1,1,0))` has dimension 53).
+
+5. **Earlier dead ends** (`orders_scan.py`, `family_scan.py`, `cone.py`, `tri22*.py`, `trigen.py`,
    `analyze223.py`, `show223.py`, `conv.py`, `test1.py`): scans of full toric degenerations and of
    reading-word rules, kept only so the negative results can be reproduced.
