@@ -220,6 +220,13 @@ It supplies the measure normalization for subsequent archimedean
 Godement–Jacquet and Whittaker/Stade integrals; it does not evaluate those
 integrals or assert a global functional equation.
 
+## The real spherical Jacquet integral
+
+[Real spherical Whittaker functions](RealWhittaker/README.md) gives the
+Gaussian radial formula for the actual Jacquet integral, its absolute
+convergence on the strict chamber, and its joint entire continuation
+at every real invertible matrix.
+
 ## The real spherical Godement–Jacquet integral
 
 [GodementJacquet/RealSphericalIntegral.lean](GodementJacquet/RealSphericalIntegral.lean)
