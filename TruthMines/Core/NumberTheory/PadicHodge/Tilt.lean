@@ -88,7 +88,8 @@ theorem untilt_eq_zero {x : PreTilt R p} : x.untilt = 0 ↔ x = 0 := by
     exact Perfection.teichmuller_zero
 
 variable (R p) in
-/-- The tilt of a `p`-adically complete domain is a domain. -/
+/-- The tilt of a `p`-adically complete domain is a domain. Mathlib proves this for the ring of
+integers of a valued field (`PreTilt.isDomain`); no valuation is needed here. -/
 theorem isDomain_preTilt : IsDomain (PreTilt R p) := by
   have : Nontrivial (PreTilt R p) := CharP.nontrivial_of_char_ne_one (Fact.out : p.Prime).ne_one
   have : NoZeroDivisors (PreTilt R p) := ⟨fun {x y} h => by

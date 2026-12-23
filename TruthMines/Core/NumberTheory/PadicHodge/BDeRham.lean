@@ -211,8 +211,8 @@ theorem irreducible_toBDeRhamPlus [IsDomain (BDeRhamPlus R p)]
   have hI := ker_fontaineThetaInvertP_eq_span (natCast_mem_nonZeroDivisors K) hker
   have hmax : (span {toBDeRhamPlus R p (algebraMap W♭ Wₚ ξ)}).IsMaximal :=
     isMaximal_span_algebraMap hI
-  exact irreducible_of_isMaximal
-    (algebraMap_adicCompletion_ne_zero hI (algebraMap_wittVector_ne_zero hξ))
+  exact irreducible_of_isMaximal_span_singleton
+    (algebraMap_adicCompletion_ne_zero hI (algebraMap_wittVector_ne_zero hξ)) hmax
 
 omit [IsDomain R] in
 /-- The kernel of `θ` is the maximal ideal of `B_dR⁺`. -/
@@ -238,10 +238,10 @@ theorem residueFieldEquiv_residue [IsLocalRing (BDeRhamPlus R p)]
 
 /-! ### The field `B_dR` -/
 
-noncomputable instance : CommRing (BDeRham R p) :=
+noncomputable instance commRingBDeRham : CommRing (BDeRham R p) :=
   inferInstanceAs (CommRing (Localization _))
 
-noncomputable instance : Algebra (BDeRhamPlus R p) (BDeRham R p) :=
+noncomputable instance algebraBDeRham : Algebra (BDeRhamPlus R p) (BDeRham R p) :=
   inferInstanceAs (Algebra (BDeRhamPlus R p) (Localization _))
 
 include K in

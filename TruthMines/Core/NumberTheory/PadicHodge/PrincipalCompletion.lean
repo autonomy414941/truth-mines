@@ -6,8 +6,10 @@ public import Mathlib.RingTheory.DiscreteValuationRing.Basic
 /-!
 # Completion along a principal maximal ideal
 
-* `isDiscreteValuationRing_of_isAdicComplete`: a ring which is complete for a principal maximal
-  ideal with a generator that is not nilpotent is a discrete valuation ring.
+* `isDomain_of_isAdicComplete`: a ring which is complete for a principal maximal ideal with a
+  generator that is not nilpotent is a domain;
+* `isDiscreteValuationRing_of_isAdicComplete`: if the ring is a domain and the generator is not
+  zero, then it is a discrete valuation ring;
 * `isDiscreteValuationRing_adicCompletion`: the completion of a domain along a nonzero principal
   maximal ideal is a discrete valuation ring.
 -/
@@ -65,16 +67,12 @@ theorem isDomain_of_isAdicComplete (hb : ¬ IsNilpotent b) : IsDomain B := by
     exact (Units.mul_left_eq_zero _).1 this⟩
   exact NoZeroDivisors.to_isDomain B
 
-omit hcomp in
-theorem irreducible_of_isMaximal [IsDomain B] (hb : b ≠ 0) : Irreducible b :=
-  ((span_singleton_prime hb).1 hmax.isPrime).irreducible
-
 variable (b) in
 include hmax hcomp in
 /-- A domain complete along a nonzero principal maximal ideal is a discrete valuation ring. -/
 theorem isDiscreteValuationRing_of_isAdicComplete [IsDomain B] (hb : b ≠ 0) :
     IsDiscreteValuationRing B :=
-  .ofHasUnitMulPowIrreducibleFactorization ⟨b, irreducible_of_isMaximal hb, fun hx => by
+  .ofHasUnitMulPowIrreducibleFactorization ⟨b, irreducible_of_isMaximal_span_singleton hb hmax, fun hx => by
     obtain ⟨n, u, hu⟩ := exists_eq_pow_mul_unit (b := b) hx
     exact ⟨n, u, hu.symm⟩⟩
 
