@@ -62,3 +62,71 @@ integration here is different: completions of all number fields at finite
 places, all ranks and compact tests, and the essential compact subrepresentation
 among nonzero smooth subrepresentations, without
 a local injectivity assumption.
+
+## The Bernstein–Zelevinsky short exact sequence
+
+[MirabolicBernsteinZelevinsky.lean](MirabolicBernsteinZelevinsky.lean)
+states the short exact sequence in
+[Bernstein–Zelevinsky I, Proposition 3.2(e)](https://www.numdam.org/article/ASENS_1977_4_10_4_441_0.pdf#page=12)
+on the canonical matrix groups, at each finite place of every number
+field and in every rank n+2 with n ≥ 0 (the Lean index). For a smooth
+complex representation V of P_(n+2), let U be its additive column of
+dimension n+1, let θ be the adopted Whittaker character restricted to U,
+and let H be the inverse image of P_(n+1) under
+the top-left projection. The sequence is
+
+    0 → c-Ind_H^P (V_(U,θ)) → V → Infl_GL_(n+1)^P (V_U) → 0.
+
+The left map is characterized by theta-evaluation after translation:
+if it sends a compactly induced function f to x, then the class of p·x
+in V_(U,θ) is f(p) for every p
+(`mirabolicBernsteinZelevinsky_inclusion_evaluate`). The right map is
+the native ordinary coinvariant quotient; the short exactness theorem
+returns injectivity, `Function.Exact`, and surjectivity together. [MirabolicColumnJacquet.lean](MirabolicColumnJacquet.lean)
+uses the native quotient representation of the relation submodule.
+It handles both the arithmetic-column action and the character twist
+with its smaller stabilizer, whereas the normal-subgroup convenience
+wrapper applies directly only to a normal subgroup with untwisted
+restriction. The paired half-modulus factors in the classical composites
+cancel. The theorem mirabolicBernsteinZelevinsky_smoothTerms places all
+these terms in the smooth category and proves the right term is exactly
+inflated from its smooth lower general-linear representation.
+
+[MirabolicBernsteinZelevinskyNaturality.lean](MirabolicBernsteinZelevinskyNaturality.lean)
+proves both commuting squares for every intertwiner, using the standard
+coinvariant maps and the restriction of the standard coinduction map.
+In particular the left arrow, not just an arbitrarily chosen
+identification of the kernel, is natural.
+
+[MirabolicColumnJointDetection.lean](MirabolicColumnJointDetection.lean)
+proves that the ordinary and all translated theta quotients jointly
+detect every smooth vector. Finite relation witnesses cover a compact
+dual lattice. One uniform finite quotient and the exact double
+annihilator identity then give a nonzero scalar multiple of the vector
+after summing its character projections. The dual radius is the one
+from the actual arithmetic additive character, not an assumed
+self-dual integer lattice. The ordinary kernel's evaluations have
+support in a compact row shell disjoint from zero; continuous charts
+lift it to compact representatives. All compactly induced sections
+are obtained by lifting on individual row fibers and gluing with
+the shared compact character cuts, now with vector-valued coefficients.
+
+This is the finite-local sequence asserted in Proposition 3.2(e),
+with its evaluation-characterized inclusion. The adjunctions and
+the separate isomorphisms i′ and j′ in (e) are not formalized here.
+This does not assert local GL-to-mirabolic restriction injectivity (Theorem 4.9),
+the full iterated derivative filtration, archimedean results, local
+functional equations, or global strong multiplicity one. It reuses
+the existing matrix groups, compact averaging and coinduction; in
+particular the earlier scalar compact induction still uses the same
+actual representation and support condition.
+
+For comparison, the public [ordinary coinvariant exactness catalogue
+entry](https://andrewodesky.com/rh/lean/GlobalTheory.T.mirabolic_psi_minus_exact/)
+concerns preservation of exactness by ordinary coinvariants, rather
+than identification of the kernel of the quotient map itself. The
+[Tau Ceti compact induction implementation](https://github.com/TauCetiProject/TauCeti/blob/0670fb5269bc23cb10717fced45ebb3c279a9910/TauCeti/RepresentationTheory/Smooth/CompactInduction.lean)
+is an antecedent for the general coinduction support construction;
+its [Kirillov function-space implementation](https://github.com/TauCetiProject/TauCeti/blob/0670fb5269bc23cb10717fced45ebb3c279a9910/TauCeti/RepresentationTheory/Mirabolic/Kirillov/Functions.lean)
+concerns the rank-two p-adic function models. No first-formalization
+claim is made, and neither implementation is a dependency.
