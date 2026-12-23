@@ -128,7 +128,9 @@ theorem index_two_nsmul_eq :
 
 /-- The Néron–Tate regulator `Reg(W/K)` of an elliptic curve over a number field: the Gram
 determinant of the canonical height pairing on a basis of `W(K)` modulo torsion. It equals `1`
-when the rank is zero. -/
+when the rank is zero. The pairing is the `K`-relative one of `Heights/CanonicalHeight.lean`; the
+regulator of the degree-normalized height of Silverman VIII.9 is `[K : ℚ]⁻ʳ` times this one,
+with `r = rank W(K)`. -/
 noncomputable def mordellWeilRegulator : ℝ :=
   numberFieldBsdRegulator W (exists_basis_modTorsion W).choose
 
