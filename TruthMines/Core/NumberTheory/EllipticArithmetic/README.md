@@ -404,6 +404,27 @@ They do not provide analytic continuation or assume equality to the
 Fourier coefficients of a modular form; that hypothesis remains with
 signed interpolation.
 
+### Real gauge measure and the real period
+
+[Archimedean/RealGauge.lean](Archimedean/RealGauge.lean) constructs the measure
+of the absolute invariant differential on the native real point group,
+using the coordinate Borel space also used by the finite-place comparison.
+The two sign charts have density `1/√(Ψ₂Sq(x))` and together give exactly
+the usual real-period integral. The actual affine addition formulas
+give the signed Jacobian in each chart. The resulting Borel measure has
+no atoms and is invariant under every translation; no topological-group
+or topological Haar instance is asserted here.
+
+[Archimedean/RealGaugeFinite.lean](Archimedean/RealGaugeFinite.lean) proves
+positive finite mass. The density is locally dominated by an inverse
+square root at simple real roots and by an inverse three-halves power
+at positive infinity. The existing rational real period
+`UniversalBsdRegulatorAndPeriods.realPeriod` agrees with the total mass
+after real base change in
+[RealGaugeComparison.lean](../../../UniversalBsdRegulatorAndPeriods/RealGaugeComparison.lean). The differential is attached to the chosen
+equation; the mass is the BSD real factor when it is a Néron differential,
+for example for a global minimal model over the rationals.
+
 ### Gauge measure on the smooth specialization locus
 
 [LocalReduction/InfinityChart.lean](LocalReduction/InfinityChart.lean) proves
