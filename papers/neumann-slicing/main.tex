@@ -1,0 +1,1001 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{upquote}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{cite}
+\usepackage{needspace}
+\PassOptionsToPackage{hyphens,obeyspaces}{url}
+\usepackage{url}
+\usepackage[hidelinks,
+  pdftitle={Universal Neumann Eigenvalue Counting Bounds by Transverse Slicing and Quadratic Phase Angles},
+  pdfauthor={},
+  pdfsubject={math.SP, math.AP; MSC 35P15, 35P20, 47A75, 68V20}
+]{hyperref}
+\expandafter\def\expandafter\UrlBreaks\expandafter{\UrlBreaks\do\_}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Tr}{\operatorname{tr}}
+\newcommand{\ReTr}{\operatorname{Re}\operatorname{tr}}
+\newcommand{\Mbelow}{\mathcal{M}}
+\newcommand{\code}[1]{{\small\nolinkurl{#1}}}
+\newcommand{\lean}[1]{{\scriptsize\nolinkurl{#1}}}
+
+\title{\bfseries Universal Neumann Eigenvalue Counting Bounds\\
+by Transverse Slicing and Quadratic Phase Angles}
+
+\author{%
+  Human sponsor and submitter: Toru Tanaka\thanks{%
+    \textbf{Provenance, authorship, and verification disclosure.}
+    Human sponsor, project administrator, and submitter.
+    No human authorship of the mathematical proof, Lean~4 formalization, or exposition is claimed, and none of the technical content has been verified or understood by a human at submission time.
+    AI systems (Anthropic Claude, OpenAI Codex, and Google Gemini) were used across proof discovery, Lean~4 formalization, manuscript drafting, and pre-submission auditing in fresh contexts by models from several vendors.
+    The proofs of Theorems~\ref{thm:slicing} and~\ref{thm:moment}, Corollary~\ref{cor:planar}, and all supporting results in Sections~\ref{sec:riccati}--\ref{sec:moment} are machine-checked in Lean~4 using only the standard Lean axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), with zero \texttt{sorry}, zero \texttt{axiom}, zero \texttt{native\_decide}, and zero external certificates; the standard min--max translation from variational test spaces to Neumann eigenvalues on open sets with discrete spectrum, the Stirling asymptotics and scalar comparison in Remarks~\ref{rem:asymptotics} and~\ref{rem:scalar-eff}, the numerical table entries, and the expository literature comparisons in Section~\ref{sec:intro} are not formalized in Lean. Section~\ref{sec:formalization} gives the pinned commit, module inventory, and theorem correspondence.
+    This manuscript is released under CC~BY~4.0; the repository source code is released under the MIT license.}%
+  \\
+  \small ORCID: \nolinkurl{0009-0000-1892-9641}%
+}
+
+\date{\vspace{-0.6em}December 2026\vspace{-1.6em}}
+
+\begin{document}
+\maketitle
+\vspace{-1.2em}
+
+\begin{abstract}
+P\'olya's Neumann conjecture asserts that on any bounded open set $\Omega \subset \R^d$ with discrete Neumann spectrum, the number of Neumann Laplacian eigenvalues below $\Lambda > 0$ is at least the Weyl term $W_d(\Omega, \Lambda) = \omega_d |\Omega| (\sqrt{\Lambda} / (2\pi))^d$, where $\omega_d$ is the volume of the unit ball in $\R^d$. For general domains with discrete Neumann spectrum, the universal Kr\"oger--Laptev bound achieves the fraction $2/(d+2)$ of the Weyl term, which decays to zero as $d \to \infty$, while our earlier preprint~\cite{Tanaka2026} achieves the dimension-independent fraction $1/4$ on all finite-measure Borel sets in every dimension $d \ge 1$.
+
+We prove two universal lower bounds on the variational Neumann counting function for every bounded Borel measurable set $\Omega \subset \R^d$ ($d \ge 2$) and every $\Lambda > 0$, with no boundary regularity or compactness hypotheses. First, a transverse Fourier slicing method combined with a discrete matrix Riccati index theorem for the arctangent phase yields the fraction $S_d = 4\omega_{d-1} / ((d+1)\omega_d)$ of the Weyl term, strictly exceeding Kr\"oger's $2/(d+2)$ in every dimension; in dimension~$2$ this gives $8/(3\pi) \approx 0.8488$ (corresponding by min--max to $\mu_k(\Omega)|\Omega| \le \frac{3\pi^2}{2} k \approx 14.804\,k$ whenever the spectrum is discrete), and in dimension~$3$ it gives $3/4$. Second, replacing the arctangent by an adapted quadratic phase angle with density $f(t) = (\sqrt{1+t^2}-|t|)^2$ (total mass $4/3$) and bounding the Hilbert--Schmidt norm of the transverse cell potential via Bessel's inequality and an explicit universal chord-overlap inequality (constant $C = 1293/1000$) yields the fraction $M_d = 2\pi\omega_{d-1}\sqrt{d+3} / ((d+1)\sqrt{12 C}\,\omega_d)$. This strictly exceeds $S_d$ for all $d \ge 4$ and, by log-convexity of the Gamma function, satisfies $M_d \ge 159/250 = 0.636$ in every dimension (with asymptotic limit $\lim_{d\to\infty} M_d = \sqrt{\pi/(6C)} \approx 0.63636$).
+
+Every theorem, proposition, lemma, and corollary in the paper is formally verified in Lean~4 across 17 package modules (3,837 lines) plus 2 companion modules (195 lines) using only the standard Lean axioms; the expository remarks, Stirling asymptotics, and classical min--max spectral translation are outside the formalization.
+\end{abstract}
+
+\smallskip
+\noindent\textbf{Keywords:} Neumann Laplacian, P\'olya conjecture, Weyl law, Kr\"oger bound, transverse Fourier slicing, discrete matrix Riccati index, quadratic phase angle, Lean~4 formal verification.\\
+\noindent\textbf{MSC 2020:} 35P15 (primary); 35P20, 47A75, 68V20.
+
+%======================================================================
+\section{Introduction and Main Results}
+\label{sec:intro}
+%======================================================================
+
+Let $\Omega \subset \R^d$ be a nonempty bounded open set for which the Neumann Laplacian $-\Delta_\Omega^{\mathrm{N}}$ has discrete spectrum $0 = \mu_0(\Omega) \le \mu_1(\Omega) \le \mu_2(\Omega) \le \cdots \to \infty$, repeated according to multiplicity, and let $N_{\mathrm{N}}(\Omega, \Lambda) := \#\{j \ge 0 : \mu_j(\Omega) < \Lambda\}$ denote the Neumann counting function. For sufficiently regular bounded domains (such as bounded Lipschitz domains~\cite{NetrusovSafarov2005} or domains with piecewise smooth boundary), Weyl's asymptotic law~\cite{Weyl1912} states that
+\[
+  N_{\mathrm{N}}(\Omega, \Lambda) \sim W_d(\Omega, \Lambda) := \omega_d |\Omega| \left(\frac{\sqrt{\Lambda}}{2\pi}\right)^{\!d} \qquad (\Lambda \to \infty),
+\]
+where $|\Omega|$ denotes the $d$-dimensional Lebesgue measure of $\Omega$ and $\omega_d = |B_1^d| = \pi^{d/2}/\Gamma(d/2 + 1)$ is the volume of the Euclidean unit ball in $\R^d$; on rougher bounded open sets with discrete Neumann spectrum---such as certain H\"older domains~\cite[Theorem~1.10]{NetrusovSafarov2005}---$N_{\mathrm{N}}(\Omega, \Lambda)$ can grow strictly faster than $W_d(\Omega, \Lambda)$, and we use $W_d(\Omega, \Lambda)$ simply as the standard Weyl normalization throughout. P\'olya~\cite{Polya1961} conjectured that the Weyl term provides a uniform one-sided bound for all $\Lambda > 0$:
+\begin{equation}
+\label{eq:polya}
+  N_{\mathrm{N}}(\Omega, \Lambda) \ge W_d(\Omega, \Lambda) \qquad \text{(equivalently, } \mu_k(\Omega) \le \frac{4\pi^2}{(\omega_d |\Omega|)^{2/d}}\, k^{2/d}\text{ for all } k \ge 1\text{)},
+\end{equation}
+and proved~\eqref{eq:polya} in the Neumann case for regularly tiling planar polygons. Subsequent work established P\'olya's Neumann conjecture for special classes of domains, including the planar disk and arbitrary planar sectors (along with Euclidean balls in all dimensions for the Dirichlet problem)~\cite{FLPS2023}, and in recent preprints an enhanced Neumann P\'olya inequality for Euclidean balls and additional classes of domains~\cite{HJLW2026}, simply connected planar Lipschitz domains~\cite{TangWang2026}, and an initial range of indices in dimensions $d \ge 6$~\cite{Ji2026}. For planar convex domains, Filonov~\cite{Filonov2025} established the lower bound $N_{\mathrm{N}}(\Omega, \Lambda) \ge (2\sqrt{3}\,j_0^2)^{-1}|\Omega|\Lambda \approx 0.6273\,W_2(\Omega, \Lambda)$, where $j_0$ is the first positive zero of the Bessel function $J_0$.
+
+For \emph{arbitrary} domains without geometric restrictions, however, Kr\"oger~\cite{Kroger1992} proved upper bounds on partial sums $\sum_{j=0}^{k-1} \mu_j(\Omega)$ of Neumann eigenvalues (counting multiplicities and including the zero eigenvalue $\mu_0(\Omega) = 0$) on bounded domains with piecewise smooth boundary, and Laptev~\cite[Theorem~3.1 and Corollary~3.3]{Laptev1997} established the corresponding first Riesz mean lower bound $\sum_{\mu_j < \Lambda} (\Lambda - \mu_j) \ge \frac{2}{d+2}\,\Lambda\,W_d(\Omega, \Lambda)$ for open sets of finite measure with discrete Neumann spectrum, yielding the universal counting estimate
+\begin{equation}
+\label{eq:kroger}
+  N_{\mathrm{N}}(\Omega, \Lambda) \ge \frac{2}{d + 2}\, W_d(\Omega, \Lambda)
+\end{equation}
+(for instance, $\mu_k(\Omega)|\Omega| \le 8\pi k \approx 25.133\,k$ in the plane $d = 2$, compared to P\'olya's conjectured $4\pi k \approx 12.566\,k$). The Kr\"oger--Laptev factor $2/(d+2)$ decays to zero as $d \to \infty$. In our earlier preprint~\cite{Tanaka2026}, we proved a dimension-independent universal lower bound of $\frac{1}{4}\, W_d(\Omega, \Lambda)$ for every finite-measure Borel set in every dimension $d \ge 1$.
+
+In this paper, on the common domain of bounded Borel measurable sets in dimension $d \ge 2$, we substantially improve both the Kr\"oger--Laptev factor $2/(d+2)$ and the dimension-independent constant $1/4$ of~\cite{Tanaka2026} (which itself applies to all finite-measure Borel sets in every dimension $d \ge 1$), obtaining a universal lower bound exceeding $0.636$ of the Weyl term in every dimension $d \ge 2$, and reaching $8/(3\pi) \approx 0.8488$ in dimension~$2$ and $3/4 = 0.75$ in dimension~$3$.
+
+\subsection{Variational Formulation and Main Theorems}
+
+Because our proofs construct finite-dimensional subspaces of smooth global test functions directly without invoking Sobolev embeddings, boundary regularity, or spectral compactness, we state all results in the following purely variational form valid on every bounded Borel measurable set $\Omega \subset \R^d$.
+
+\begin{definition}[Variational counting predicate]
+\label{def:many-below}
+Let $d \ge 1$, let $\Omega \subset \R^d$ be a set, let $\Lambda \in \R$, and let $k \in \N = \{0, 1, 2, \dots\}$. We write $\Mbelow(\Omega, \Lambda, k)$ to mean that there exist $k + 1$ smooth functions $f_0, \dots, f_k \in C^\infty(\R^d, \C)$ such that for every nonzero coefficient tuple $c = (c_0, \dots, c_k) \in \C^{k+1} \setminus \{0\}$, the linear combination $u = \sum_{r=0}^k c_r f_r$ satisfies
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item $u \in L^2(\Omega)$ and $\partial_j u \in L^2(\Omega)$ for every $j \in \{1, \dots, d\}$;
+  \item $\displaystyle \int_\Omega |u(x)|^2\,dx > 0$;
+  \item $\displaystyle \int_\Omega \sum_{j=1}^d |\partial_j u(x)|^2\,dx < \Lambda \int_\Omega |u(x)|^2\,dx$.
+\end{enumerate}
+\end{definition}
+
+When $\Omega \subset \R^d$ is a nonempty bounded open set with discrete Neumann spectrum $0 = \mu_0(\Omega) \le \mu_1(\Omega) \le \cdots$, the min--max principle immediately converts $\Mbelow(\Omega, \Lambda, k)$ into $\mu_k(\Omega) < \Lambda$, i.e., $N_{\mathrm{N}}(\Omega, \Lambda) \ge k + 1$. Consequently, if $\Mbelow(\Omega, \Lambda, k)$ holds for every nonnegative integer $k < \alpha W_d(\Omega, \Lambda)$, then whenever $\alpha W_d(\Omega, \Lambda) > 0$ choosing $k = \lceil \alpha W_d(\Omega, \Lambda) \rceil - 1 \in \N$ yields $N_{\mathrm{N}}(\Omega, \Lambda) \ge \lceil \alpha W_d(\Omega, \Lambda) \rceil \ge \alpha W_d(\Omega, \Lambda)$. Moreover, replacing any bounded Lebesgue measurable set by a bounded Borel set differing on a Lebesgue null set leaves all integrals unchanged, so every theorem below extends immediately to all bounded Lebesgue measurable sets (we state them for Borel measurable sets to match the Lean~4 formalization directly).
+
+Our first main theorem establishes the transverse slicing bound with the arctangent phase angle.
+
+\begin{theorem}[Universal Neumann counting bound by slicing]
+\label{thm:slicing}
+For every integer $d \ge 1$, define the slicing fraction
+\[
+  S_d := \frac{4\,\omega_{d-1}}{(d + 1)\,\omega_d},
+\]
+where $\omega_m = |B_1^m| = \pi^{m/2}/\Gamma(m/2 + 1)$ (with $\omega_0 = 1$). Then:
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+  \item For every integer $d \ge 2$, every bounded Borel measurable set $\Omega \subset \R^d$, every $\Lambda > 0$, and every $k \in \N$ satisfying
+  \[
+    k < S_d \cdot |\Omega|\,\omega_d \left(\frac{\sqrt{\Lambda}}{2\pi}\right)^{\!d},
+  \]
+  the variational predicate $\Mbelow(\Omega, \Lambda, k)$ holds.
+  \item One has $S_2 = \dfrac{8}{3\pi} \approx 0.848826$ and $S_3 = \dfrac{3}{4} = 0.75$.
+  \item For every integer $d \ge 1$, the slicing fraction strictly exceeds Kr\"oger's fraction:
+  \[
+    \frac{2}{d + 2} < S_d.
+  \]
+\end{enumerate}
+\end{theorem}
+
+Specializing Theorem~\ref{thm:slicing} to the plane $d = 2$ yields the following explicit constant.
+
+\begin{corollary}[Planar Neumann bound]
+\label{cor:planar}
+Let $\Omega \subset \R^2$ be a bounded Borel measurable set, let $\Lambda > 0$, and let $k \in \N$. If
+\[
+  \frac{3\pi^2}{2}\, k < \Lambda |\Omega|,
+\]
+then $\Mbelow(\Omega, \Lambda, k)$ holds.
+\end{corollary}
+
+\begin{remark}[Planar eigenvalue constant]
+\label{rem:planar}
+On any nonempty bounded open set $\Omega \subset \R^2$ with discrete Neumann spectrum $0 = \mu_0(\Omega) \le \mu_1(\Omega) \le \cdots$, Corollary~\ref{cor:planar} and the min--max principle give $\mu_k(\Omega) < \Lambda$ whenever $\Lambda > \frac{3\pi^2}{2} k / |\Omega|$, and letting $\Lambda \downarrow \frac{3\pi^2}{2} k / |\Omega|$ yields
+\[
+  \mu_k(\Omega)\, |\Omega| \le \frac{3\pi^2}{2}\, k \approx 14.8044\, k \qquad (k \ge 0).
+\]
+By comparison, the Kr\"oger--Laptev bound~\eqref{eq:kroger} gives $8\pi k \approx 25.1327\,k$, Filonov's planar convex bound~\cite{Filonov2025} gives $2\sqrt{3}\,j_0^2\,k \approx 20.0335\,k$ (for convex domains only), and P\'olya's conjecture predicts $4\pi k \approx 12.5664\,k$. (As noted in Section~\ref{sec:formalization}, this min--max translation is standard expository context and not separately formalized in Lean.)
+\end{remark}
+
+By Stirling's formula, $S_d \sim 4/\sqrt{2\pi d} \to 0$ as $d \to \infty$, because the arctangent phase rate uses only the operator upper bound $P_j \le h I$ on the cell potentials, whereas the ratio of the second moment $\sum_j \ReTr(P_j^2)$ to $h \sum_j \ReTr(P_j)$ is $O(1/d)$. Our second main theorem removes this dimensional decay by replacing the arctangent with a quadratic phase angle tailored to the second moment $\ReTr(P_j^2)$.
+
+\begin{theorem}[Second-moment bound and dimension-independent constant]
+\label{thm:moment}
+Set $C := \dfrac{1293}{1000}$ and, for every integer $d \ge 1$, define
+\[
+  M_d := \frac{2\pi\,\omega_{d-1}\sqrt{d + 3}}{(d + 1)\sqrt{12 C}\,\omega_d}.
+\]
+Then:
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+  \item For every integer $d \ge 2$, every bounded Borel measurable set $\Omega \subset \R^d$, every $\Lambda > 0$, and every $k \in \N$ satisfying
+  \[
+    k < M_d \cdot |\Omega|\,\omega_d \left(\frac{\sqrt{\Lambda}}{2\pi}\right)^{\!d},
+  \]
+  the variational predicate $\Mbelow(\Omega, \Lambda, k)$ holds.
+  \item For every integer $d \ge 4$, one has $S_d < M_d$.
+  \item For every integer $d \ge 1$, one has
+  \[
+    \frac{159}{250} = 0.636 \le M_d.
+  \]
+  \item In particular, for every integer $d \ge 2$, every bounded Borel measurable set $\Omega \subset \R^d$, every $\Lambda > 0$, and every $k \in \N$ satisfying
+  \[
+    k < \frac{159}{250} \cdot |\Omega|\,\omega_d \left(\frac{\sqrt{\Lambda}}{2\pi}\right)^{\!d},
+  \]
+  the variational predicate $\Mbelow(\Omega, \Lambda, k)$ holds.
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[High-dimensional asymptotics]
+\label{rem:asymptotics}
+Since $\omega_{d-1}/\omega_d \sim \sqrt{d/(2\pi)}$ as $d \to \infty$ by Stirling's formula, one has $S_d \sim 4/\sqrt{2\pi d} \to 0$ and
+\[
+  \lim_{d\to\infty} M_d = \sqrt{\frac{\pi}{6 C}} \approx 0.636356.
+\]
+Thus the uniform rational lower bound $159/250 = 0.636$ of Theorem~\ref{thm:moment}(c) lies within $4 \times 10^{-4}$ of the high-dimensional limit of $M_d$. (These Stirling asymptotics are expository context and are not separately formalized in Lean.)
+\end{remark}
+
+Table~\ref{tab:comparison} compares $S_d$, $M_d$, the Kr\"oger--Laptev fraction $2/(d+2)$~\cite{Kroger1992,Laptev1997}, and the uniform fraction $1/4$ of~\cite{Tanaka2026} across representative dimensions.
+
+\begin{table}[ht]
+\centering
+\caption{Fractions of the Neumann Weyl term $W_d(\Omega, \Lambda)$. The columns $S_d$ and $M_d$ hold in the variational sense of Definition~\ref{def:many-below} on every bounded Borel measurable set $\Omega \subset \R^d$ ($d \ge 2$), the Kr\"oger--Laptev fraction $\frac{2}{d+2}$ holds on open sets of finite measure with discrete Neumann spectrum~\cite{Kroger1992,Laptev1997}, and $1/4$ holds on every finite-measure Borel set~\cite{Tanaka2026}. Boldface marks the sharper of Theorem~\ref{thm:slicing} ($S_d$) and Theorem~\ref{thm:moment} ($M_d$).}
+\label{tab:comparison}
+\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{} c l l c c @{}}
+\toprule
+$d$ & Slicing $S_d$ (Thm.~\ref{thm:slicing}) & Second moment $M_d$ (Thm.~\ref{thm:moment}) & Kr\"oger--Laptev~\cite{Kroger1992,Laptev1997} & Uniform~\cite{Tanaka2026} \\
+\midrule
+$2$ & $\mathbf{8/(3\pi) \approx 0.8488}$ & $0.7569$ & $0.5000$ & $0.2500$ \\
+$3$ & $\mathbf{3/4 = 0.7500}$ & $0.7326$ & $0.4000$ & $0.2500$ \\
+$4$ & $32/(15\pi) \approx 0.6791$ & $\mathbf{0.7165}$ & $0.3333$ & $0.2500$ \\
+$5$ & $5/8 = 0.6250$ & $\mathbf{0.7049}$ & $0.2857$ & $0.2500$ \\
+$6$ & $64/(35\pi) \approx 0.5821$ & $\mathbf{0.6963}$ & $0.2500$ & $0.2500$ \\
+$8$ & $512/(315\pi) \approx 0.5174$ & $\mathbf{0.6843}$ & $0.2000$ & $0.2500$ \\
+$10$ & $0.4703$ & $\mathbf{0.6763}$ & $0.1667$ & $0.2500$ \\
+$20$ & $0.3441$ & $\mathbf{0.6581}$ & $0.0909$ & $0.2500$ \\
+$d \to \infty$ & $0$ ($\sim 4/\sqrt{2\pi d}$) & $\mathbf{\sqrt{\pi/(6C)} \approx 0.6364}$ & $0$ & $0.2500$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Proof Overview and Relation to Prior Work}
+
+The strategy of tracking transverse Fourier coefficients along one coordinate and counting eigenvalues through a matrix phase angle is inspired by the Dirichlet preprint~\cite{Blanchi2026}, while our Hilbert--Schmidt reduction to a weighted ball-overlap integral builds on our earlier Neumann preprint~\cite{Tanaka2026}, which bounded the same overlap integral by $\frac{2(n+4)}{n+2}$ times its $k = 0$ value (ranging from $10/3$ in $n=1$ down to $2$ as $n\to\infty$). Here we develop a self-contained Neumann theory featuring free-endpoint mesh trial functions, a cellwise potential upper bound, periodic-copies elimination of boundary overhead, a discrete matrix Riccati index theorem, an adapted quadratic phase angle, and a chordwise reduction that tightens the universal ball-overlap ratio to $C = 1293/1000$ in every dimension.
+
+After rescaling $\Omega$ to $\sqrt{\Lambda}\,\Omega$, we reduce to unit energy $\Lambda = 1$ and write points of $\R^{n+1}$ ($n = d - 1 \ge 1$) as $(x_0, x') \in \R \times \R^n$.
+\begin{enumerate}[label=\textup{\arabic*.},nosep]
+  \item \emph{Transverse trial functions and cell discretization (Section~\ref{sec:discretization}).} Fix a large transverse box $(-\pi N, \pi N]^n$ and a finite lattice of transverse frequencies $q \in B_1^n \cap N^{-1}\Z^n$. On a mesh of $m$ slabs of width $\delta$ covering the $x_0$-extent of $\Omega$, we interpolate coefficient vectors $a_0, \dots, a_m \in \C^\iota$ between consecutive slabs using a smooth near-linear transition $\theta$ with $\int_0^1 (\theta')^2 \le 1 + \delta$. Enlarging $\Omega$ to the enclosing slab box bounds the $x_0$-kinetic term and interpolation errors via Parseval orthogonality of the transverse exponentials, dominating the Dirichlet-minus-mass quadratic form on $\Omega$ by $(2\pi N)^n$ times a discrete path energy
+  \[
+    \mathcal{E}_{h, P, m}(a) = \sum_{j=0}^{m-1} \bigl(h^{-1}\|a_{j+1} - a_j\|^2 - \operatorname{Re}\langle a_j, P_j a_j\rangle\bigr)
+  \]
+  with free endpoints, step $h = \delta/(1+4\delta)$, and Hermitian operators $P_j$ satisfying $P_j \le h I$, $\|P_j\| \le 2h$, and $\sum_{j=0}^{m-1} \Tr(P_j) = (2\pi N)^{-n}|\Omega|\sum_c (1 - |q_c|^2) - O(\delta^2 r m)$.
+  \item \emph{Discrete Riccati index and periodic copies (Section~\ref{sec:riccati}).} Given an abstract phase angle $(\Phi, \Psi, f, g, c, K)$ satisfying a second-order Taylor upper bound and a reciprocal inversion relation $\Phi(t) = \pm c - \Psi(t^{-1})$, eliminating the last node $a_{m+1}$ of $\mathcal{E}_{h, P, m+1}$ produces a discrete Riccati update $R' = (R + eI)(I + h(R + eI))^{-1} - P_m$ (for an arbitrarily small spectral shift $e \in (0, h^2)$ avoiding poles). By a Klein-type trace inequality, the eigenvalue angle sum $\sum_i \Phi(\lambda_i)$ drops at rate $c_j$ per step modulo half-turns of size $2c$ that precisely match the dimension of new negative directions gained at node $m+1$. Applying this theorem to $J$ periodic copies of the $m$-step potential and using subadditivity of the negative index over pullbacks turns the fixed additive dimension loss $r$ into $r/J \to 0$, and sending $m \to \infty$ eliminates the $O(\delta^2 m) = O(T^2/m)$ mesh error.
+  \item \emph{Arctangent slicing bound (Section~\ref{sec:slicing}).} For the standard arctangent phase ($2c = \pi$), $P_j \le h I$ gives rate $c_j = \Tr(P_j)$. Letting $N \to \infty$ converts $N^{-n}\sum_{|q|<1} (1 - |q|^2)$ into $\int_{B_1^n} (1 - |x|^2)\,dx = \frac{2}{n+2}\omega_n$, yielding Theorem~\ref{thm:slicing}.
+  \item \emph{Quadratic phase angle and ball overlap (Section~\ref{sec:moment}).} To retain a constant fraction in high dimension, we introduce the phase density $f(t) = (\sqrt{1+t^2}-|t|)^2$ (total mass $2c = 4/3$). Because $(m + t^2) f(t) - (m - m^2) = (m - (1 - f(t))/2)^2 \ge 0$ for all $m, t \in \R$, this phase sweeps at rate $\Tr(P_j) - h^{-1}\Tr(P_j^2)$ with no upper bound on $P_j$. Rescaling the path step by a speed $w > 0$ gives an index lower bound proportional to $w^{-1}\sum_j \ReTr(P_j) - w^{-3}h^{-1}\sum_j \ReTr(P_j^2)$. Using Bessel's inequality on each slab, $\ReTr(T_j^2)$ is bounded by $\delta (2\pi N)^n |\Omega_j|$ times the maximum over $\xi$ of $\sum_{q_d - q_c = \xi} (1 - q_c \cdot q_d)^2$. Comparing lattice points to $N^{-1}$-cubes reduces this sum to the ball overlap integral $\int_{|x|<R,\,|x+\xi|<R} (R^2 - \langle x, x+\xi\rangle)^2\,dx$, which we bound slice-by-slice along chords parallel to $\xi$ by $C = 1293/1000$ times its $\xi = 0$ value. Optimizing $w^2 = 12 C / (d + 3)$ and applying log-convexity of the Gamma function to $\omega_{n+1}^2 / \omega_n^2$ yields Theorem~\ref{thm:moment}.
+\end{enumerate}
+
+Section~\ref{sec:formalization} documents the Lean~4 formalization, verification protocol, axiom audit, scope boundary, and full module-by-module theorem correspondence.
+
+%======================================================================
+\section{Phase Angles and Discrete Riccati Path Index}
+\label{sec:riccati}
+%======================================================================
+
+Let $E$ be a finite-dimensional complex inner product space of dimension $r = \dim_\C E$ with inner product $\langle \cdot, \cdot \rangle$ conjugate-linear in the first slot and linear in the second. For a $\C$-linear operator $T : E \to E$, we write $\ReTr(T) := \operatorname{Re}(\Tr(T))$. A real-valued function $q$ on a complex vector space $V$ is \emph{negative} on a finite-dimensional subspace $S \le V$ if $q(v) < 0$ for all $v \in S \setminus \{0\}$.
+
+\subsection{Abstract Phase Angles and Klein-Type Trace Inequality}
+
+\begin{definition}[Admissible phase angle]
+\label{def:phase}
+A tuple $A = (\Phi, \Psi, f, g, c, K)$ of functions $\Phi, \Psi, f, g : \R \to \R$ and constants $c \in \R$, $K \ge 0$ is an \emph{admissible phase angle} if:
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item $0 \le f(t) \le 1$ and $-c \le \Phi(t) \le c$ for all $t \in \R$ (in particular $c \ge 0$);
+  \item $\Phi(y) \le \Phi(x) + (y - x) f(x) + K (y - x)^2$ and $\Psi(y) \le \Psi(x) + (y - x) g(x) + K (y - x)^2$ for all $x, y \in \R$;
+  \item $\Phi(t) = c - \Psi(t^{-1})$ for all $t > 0$, and $\Phi(t) = -c - \Psi(t^{-1})$ for all $t < 0$;
+  \item $g(t^{-1}) = t^2 f(t)$ for all $t \ne 0$.
+\end{enumerate}
+For any symmetric (self-adjoint) operator $T : E \to E$ with real eigenvalues $\lambda_1, \dots, \lambda_r$ counted with multiplicity, its \emph{total angle} is $\operatorname{ang}_A(T) := \sum_{i=1}^r \Phi(\lambda_i) \le r c$.
+\end{definition}
+
+Note that any $C^1$ function $F : \R \to \R$ whose derivative $f = F'$ is $K$-Lipschitz satisfies the second-order bound $F(y) \le F(x) + (y - x) f(x) + K(y - x)^2$ for all $x, y \in \R$: the auxiliary function $G(t) = F(t) - t f(x)$ has $|G'(t)| = |f(t) - f(x)| \le K |y - x|$ on the segment between $x$ and $y$, so the mean value theorem yields $|G(y) - G(x)| \le K(y - x)^2$.
+
+\begin{lemma}[Free-step evolution and Klein-type trace bound]
+\label{lem:phase-steps}
+Let $A = (\Phi, \Psi, f, g, c, K)$ be an admissible phase angle.
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+  \item \emph{(Free step.)} For every $h > 0$ and $\lambda \in \R$ with $1 + h\lambda \ne 0$, setting $\alpha := \lambda / (1 + h\lambda)$,
+  \[
+    \Phi(\alpha) \le 2c \cdot \mathbf{1}_{\{1 + h\lambda < 0\}} + \Phi(\lambda) - h \alpha^2 f(\alpha) + K h^2.
+  \]
+  \item \emph{(Klein-type inequality.)} Let $T, P : E \to E$ be $\C$-linear operators with $T$ symmetric, let $(u_i)_{i=1}^r$ be an orthonormal basis of $E$, and let $\alpha_1, \dots, \alpha_r \in \R$ satisfy $T u_i = \alpha_i u_i - P u_i$ for all $i$. Then
+  \[
+    \operatorname{ang}_A(T) \le \sum_{i=1}^r \Bigl(\Phi(\alpha_i) - \operatorname{Re}\langle u_i, P u_i\rangle\, f(\alpha_i) + K \|P u_i\|^2\Bigr).
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{(a)} If $\lambda = 0$, then $\alpha = 0$ and $1 + h\lambda = 1 > 0$, so the claim reduces to $0 \le K h^2$. Assume $\lambda \ne 0$; then $\alpha \ne 0$ and $\alpha^{-1} = \lambda^{-1} + h$. Applying property~(ii) to $\Psi$ at $x = \alpha^{-1}$ and $y = \lambda^{-1}$ together with $g(\alpha^{-1}) = \alpha^2 f(\alpha)$ gives
+\[
+  \Psi(\lambda^{-1}) \le \Psi(\alpha^{-1}) - h \alpha^2 f(\alpha) + K h^2.
+\]
+If $1 + h\lambda < 0$, then necessarily $\lambda < 0$ and $\alpha > 0$, so property~(iii) gives $\Phi(\alpha) = c - \Psi(\alpha^{-1})$ and $\Phi(\lambda) = -c - \Psi(\lambda^{-1})$, whence $\Phi(\alpha) - \Phi(\lambda) = 2c + \Psi(\lambda^{-1}) - \Psi(\alpha^{-1})$. If $1 + h\lambda > 0$, then $\alpha$ and $\lambda$ have the same sign, so the $\pm c$ terms cancel and $\Phi(\alpha) - \Phi(\lambda) = \Psi(\lambda^{-1}) - \Psi(\alpha^{-1})$. In both cases the stated inequality follows.
+
+\emph{(b)} Let $(v_j)_{j=1}^r$ be an orthonormal eigenbasis of $T$ with real eigenvalues $\mu_1, \dots, \mu_r$. Fix $i$ and set $u = u_i$, $a = \alpha_i$, and $p = P u_i$, so that $T u = a u - p$. Then $\sum_j |\langle v_j, u\rangle|^2 = \|u\|^2 = 1$, and for each $j$,
+\[
+  \langle v_j, p\rangle = \langle v_j, a u - T u\rangle = (a - \mu_j)\langle v_j, u\rangle.
+\]
+Consequently,
+\[
+  \sum_{j=1}^r |\langle v_j, u\rangle|^2 (\mu_j - a)
+    = -\operatorname{Re}\sum_{j=1}^r \overline{\langle v_j, u\rangle}\langle v_j, p\rangle
+    = -\operatorname{Re}\langle u, p\rangle,
+\]
+and $\sum_{j=1}^r |\langle v_j, u\rangle|^2 (\mu_j - a)^2 = \sum_{j=1}^r |\langle v_j, p\rangle|^2 = \|p\|^2$. Multiplying property~(ii) at $(a, \mu_j)$ by $|\langle v_j, u\rangle|^2$ and summing over $j$ gives
+\[
+  \sum_{j=1}^r |\langle v_j, u_i\rangle|^2 \Phi(\mu_j)
+    \le \Phi(\alpha_i) - \operatorname{Re}\langle u_i, P u_i\rangle\, f(\alpha_i) + K \|P u_i\|^2.
+\]
+Summing over $i = 1, \dots, r$ and using $\sum_{i=1}^r |\langle v_j, u_i\rangle|^2 = \|v_j\|^2 = 1$ yields the left-hand side $\sum_{j=1}^r \Phi(\mu_j) = \operatorname{ang}_A(T)$.
+\end{proof}
+
+\subsection{The Arctangent Phase and the Quadratic Phase}
+
+Given an admissible phase angle $A$, a step $h > 0$, and an operator $P : E \to E$, we say that $c_0 \in \R$ is a \emph{rate lower bound} for $(A, h, P)$ if for every orthonormal basis $(u_i)_{i=1}^r$ of $E$ and every $\alpha : \{1, \dots, r\} \to \R$,
+\begin{equation}
+\label{eq:rate}
+  c_0 \le \sum_{i=1}^r \bigl(\operatorname{Re}\langle u_i, P u_i\rangle + h \alpha_i^2\bigr)\, f(\alpha_i).
+\end{equation}
+
+\begin{proposition}[Two admissible phase angles and their rates]
+\label{prop:phases}
+\leavevmode
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+  \item \emph{(Arctangent phase.)} The tuple $A_{\arctan} = (\arctan, \arctan, (1+t^2)^{-1}, (1+t^2)^{-1}, \pi/2, 1)$ is an admissible phase angle. Whenever $P : E \to E$ satisfies $\operatorname{Re}\langle v, P v\rangle \le h \|v\|^2$ for all $v \in E$, the number $\ReTr(P)$ is a rate lower bound for $(A_{\arctan}, h, P)$.
+  \item \emph{(Quadratic phase.)} Define $\operatorname{gap}(t) := \sqrt{1+t^2} - |t|$,
+  \[
+    f_{\mathrm{q}}(t) := \operatorname{gap}(t)^2 = \bigl(\sqrt{1+t^2} - |t|\bigr)^2, \qquad
+    g_{\mathrm{q}}(s) := \frac{1}{\bigl(1 + \sqrt{1+s^2}\bigr)^2},
+  \]
+  and their primitives
+  \[
+    \Phi_{\mathrm{q}}(t) := t\cdot \frac{4 + \operatorname{gap}(t) + \operatorname{gap}(t)^2}{3(1 + |t| + \sqrt{1+t^2})}, \qquad
+    \Psi_{\mathrm{q}}(s) := \frac{z(s)}{2} + \frac{z(s)^3}{6}, \quad z(s) := \frac{s}{1 + \sqrt{1+s^2}}.
+  \]
+  Then $A_{\mathrm{q}} = (\Phi_{\mathrm{q}}, \Psi_{\mathrm{q}}, f_{\mathrm{q}}, g_{\mathrm{q}}, 2/3, 4)$ is an admissible phase angle. Moreover, for all $m, t \in \R$,
+  \begin{equation}
+  \label{eq:quad-rate-scalar}
+    (m + t^2)\, f_{\mathrm{q}}(t) - (m - m^2) = \left(m - \frac{1 - f_{\mathrm{q}}(t)}{2}\right)^{\!2} \ge 0,
+  \end{equation}
+  and for every $h > 0$ and every symmetric operator $P : E \to E$ (without any upper bound on $P$), the number $\ReTr(P) - h^{-1}\ReTr(P^2)$ is a rate lower bound for $(A_{\mathrm{q}}, h, P)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\emph{(a)} For $f(t) = (1+t^2)^{-1}$, one has $|f(s) - f(x)| = |s - x|\cdot |s+x|/((1+s^2)(1+x^2)) \le |s - x|$ because $|s+x| \le (1+s^2)(1+x^2)$ (expanding $(s\pm 1)^2 + (x\pm 1)^2 + 2s^2x^2 \ge 0$). The remaining axioms are classical identities for $\arctan$. If $\operatorname{Re}\langle v, P v\rangle \le h\|v\|^2$, then for every unit vector $u_i$ and $\alpha_i \in \R$,
+\[
+  \operatorname{Re}\langle u_i, P u_i\rangle (1 + \alpha_i^2)
+    = \operatorname{Re}\langle u_i, P u_i\rangle + \alpha_i^2 \operatorname{Re}\langle u_i, P u_i\rangle
+    \le \operatorname{Re}\langle u_i, P u_i\rangle + h \alpha_i^2;
+\]
+dividing by $1 + \alpha_i^2$ and summing over $i$ gives $\ReTr(P) \le \sum_i (\operatorname{Re}\langle u_i, P u_i\rangle + h\alpha_i^2)/(1+\alpha_i^2)$.
+
+\emph{(b)} Write $\rho(t) := \sqrt{1+t^2} \ge \max(1, |t|)$, which is $1$-Lipschitz since $|\rho(s) - \rho(t)| = |s-t|\cdot |s+t|/(\rho(s)+\rho(t)) \le |s-t|$. Thus $\operatorname{gap}(t) = \rho(t) - |t| \in [0, 1]$ satisfies the identity
+\begin{equation}
+\label{eq:gap-id}
+  \operatorname{gap}(t)^2 + 2|t|\operatorname{gap}(t) = \rho(t)^2 - t^2 = 1.
+\end{equation}
+Hence $0 \le f_{\mathrm{q}}(t) \le 1$, and $f_{\mathrm{q}}$ is $4$-Lipschitz because $|f_{\mathrm{q}}(s) - f_{\mathrm{q}}(t)| = |\operatorname{gap}(s) - \operatorname{gap}(t)|(\operatorname{gap}(s) + \operatorname{gap}(t)) \le 2\cdot 2|s-t| = 4|s-t|$. Likewise, $g_{\mathrm{q}}$ is $4$-Lipschitz (in fact $1$-Lipschitz) since $(2 + \rho(s) + \rho(t)) \le (1+\rho(s))^2(1+\rho(t))^2$.
+
+Differentiating $z(s) = s/(1 + \rho(s))$ gives $z'(s) = 1/(\rho(s)(1+\rho(s)))$ and $z(s)^2 = (\rho(s)^2 - 1)/(1+\rho(s))^2 = (\rho(s)-1)/(\rho(s)+1)$, so
+\[
+  \Psi_{\mathrm{q}}'(s) = z'(s)\left(\frac{1}{2} + \frac{z(s)^2}{2}\right) = \frac{1}{\rho(s)(1+\rho(s))}\cdot \frac{\rho(s)}{1+\rho(s)} = g_{\mathrm{q}}(s).
+\]
+For $t > 0$, we have $\rho(t^{-1}) = \rho(t)/t$, hence $z(t^{-1}) = t^{-1}/(1 + \rho(t)/t) = 1/(t + \rho(t)) = \rho(t) - t = \operatorname{gap}(t)$ by~\eqref{eq:gap-id}. Using $t = (1 + t + \rho(t))(1 - \operatorname{gap}(t))/2$ (since $(1 + t + \rho(t))(1 + t - \rho(t)) = (1 + t)^2 - (1 + t^2) = 2t$), we verify directly that
+\[
+  \Phi_{\mathrm{q}}(t) = \frac{(1 - z)(4 + z + z^2)}{6} = \frac{2}{3} - \frac{z}{2} - \frac{z^3}{6} = \frac{2}{3} - \Psi_{\mathrm{q}}(t^{-1}) \qquad (t > 0, \; z = \operatorname{gap}(t)).
+\]
+Since $\Phi_{\mathrm{q}}$ and $\Psi_{\mathrm{q}}$ are odd, $\Phi_{\mathrm{q}}(t) = -2/3 - \Psi_{\mathrm{q}}(t^{-1})$ for $t < 0$. Directly from the formulas we have $\Phi_{\mathrm{q}}(t) \ge 0$ and $\Psi_{\mathrm{q}}(t^{-1}) \ge 0$ for all $t > 0$, whence $0 \le \Phi_{\mathrm{q}}(t) \le 2/3$ for $t > 0$ and therefore $|\Phi_{\mathrm{q}}(t)| \le 2/3$ for all $t \in \R$. Moreover, for $t \ne 0$,
+\[
+  g_{\mathrm{q}}(t^{-1}) = \frac{1}{(1 + \rho(t)/|t|)^2} = \frac{t^2}{(|t| + \rho(t))^2} = t^2 \operatorname{gap}(t)^2 = t^2 f_{\mathrm{q}}(t).
+\]
+By the chain rule, $\Phi_{\mathrm{q}}'(t) = t^{-2} g_{\mathrm{q}}(t^{-1}) = f_{\mathrm{q}}(t)$ for $t \ne 0$, and at $t = 0$ the difference quotient $\Phi_{\mathrm{q}}(s)/s$ tends to $(4 + 1 + 1)/(3\cdot 2) = 1 = f_{\mathrm{q}}(0)$ as $s \to 0$. Hence $\Phi_{\mathrm{q}}' = f_{\mathrm{q}}$ everywhere, and the Lipschitz bounds give the second-order Taylor inequalities with $K = 4$.
+
+For~\eqref{eq:quad-rate-scalar}, note from~\eqref{eq:gap-id} that $1 - f_{\mathrm{q}}(t) = 2|t|\operatorname{gap}(t)$, so $t^2 f_{\mathrm{q}}(t) = ((1 - f_{\mathrm{q}}(t))/2)^2$. Expanding the right-hand side of~\eqref{eq:quad-rate-scalar} recovers $(m + t^2) f_{\mathrm{q}}(t) - (m - m^2)$ identically. Finally, let $P : E \to E$ be symmetric, $(u_i)$ an orthonormal basis, and $\alpha_i \in \R$. Set $p_i := \operatorname{Re}\langle u_i, P u_i\rangle$. By Cauchy--Schwarz and symmetry of $P$, $p_i^2 \le \|P u_i\|^2 = \operatorname{Re}\langle u_i, P^2 u_i\rangle$. Applying~\eqref{eq:quad-rate-scalar} at $m = p_i/h$, $t = \alpha_i$ and multiplying by $h > 0$ gives
+\[
+  p_i - h^{-1} \operatorname{Re}\langle u_i, P^2 u_i\rangle \le p_i - h^{-1} p_i^2 \le (p_i + h\alpha_i^2)\, f_{\mathrm{q}}(\alpha_i).
+\]
+Summing over $i = 1, \dots, r$ yields $\ReTr(P) - h^{-1}\ReTr(P^2) \le \sum_i (p_i + h\alpha_i^2) f_{\mathrm{q}}(\alpha_i)$.
+\end{proof}
+
+\begin{remark}[Scalar efficiency of the quadratic phase]
+\label{rem:scalar-eff}
+In the continuous one-dimensional scalar model with constant potential $\mu > 0$, rescaling $x$ by a speed $w > 0$ turns the quadratic-phase bound into $\frac{3}{4}(\mu/w - \mu^2/w^3)$ per unit length. Optimizing at $w^2 = 3\mu$ yields $\frac{1}{2\sqrt{3}}\sqrt{\mu}$, which is $\frac{\pi}{2\sqrt{3}} \approx 0.9069$ of the exact oscillation density $\sqrt{\mu}/\pi$ (matching the planar scalar factor in~\cite{Blanchi2026}). By contrast, using the arctangent phase with the quadratic cap $m - m^2/(4w^2) \le w^2$ (optimized at $w^2 = 3\mu/4$) achieves only $\frac{4}{3\sqrt{3}} \approx 0.7698$ of the exact density.
+\end{remark}
+
+\subsection{The Discrete Matrix Riccati Index Theorem}
+
+For $h > 0$, a sequence of operators $P : \N \to (E \to_\C E)$, and an integer $m \ge 0$, define the free-endpoint discrete path energy on sequences $a : \N \to E$ by
+\[
+  \mathcal{E}_{h, P, m}(a) := \sum_{j=0}^{m-1} \Bigl(h^{-1}\|a_{j+1} - a_j\|^2 - \operatorname{Re}\langle a_j, P_j a_j\rangle\Bigr).
+\]
+
+\begin{theorem}[Discrete Riccati path index]
+\label{thm:path-index}
+Let $A = (\Phi, \Psi, f, g, c, K)$ be an admissible phase angle, let $0 < h \le 1$, let $B \in \R$, and let $P_j : E \to E$ ($j \in \N$) be symmetric operators with $\|P_j v\| \le B h \|v\|$ for all $j$ and $v \in E$. Suppose $c_j \in \R$ is a rate lower bound for $(A, h, P_j)$ for every $j \in \N$. Then for every $m \in \N$, there exists a finite-dimensional subspace $S \le E^\N$ on which $\mathcal{E}_{h, P, m}$ is negative and such that
+\[
+  \sum_{j=0}^{m-1} c_j \le 2 c\,(\dim_\C S + r) + (1 + 2K + K B^2) h^2 r m.
+\]
+\end{theorem}
+
+\begin{proof}
+We prove by induction on $m \in \N$ the stronger boundary-value statement: for every symmetric operator $R : E \to E$, there exists a finite-dimensional subspace $S \le E^\N$ on which $a \mapsto \mathcal{E}_{h, P, m}(a) + \operatorname{Re}\langle a_m, R a_m\rangle$ is negative and such that
+\begin{equation}
+\label{eq:riccati-ih}
+  \sum_{j=0}^{m-1} c_j \le 2c\,\dim_\C S + \operatorname{ang}_A(R) + r c + (1 + 2K + K B^2) h^2 r m.
+\end{equation}
+Taking $R = 0$ and using $\operatorname{ang}_A(0) \le r c$ immediately gives Theorem~\ref{thm:path-index}.
+
+\emph{Base case $m = 0$.} Let $(u_i)_{i=1}^r$ be an orthonormal eigenbasis of $R$ with real eigenvalues $\lambda_1, \dots, \lambda_r$, and let $S \le E^\N$ be the image of $\operatorname{span}_\C\{u_i : \lambda_i < 0\}$ under the coordinate-$0$ embedding $z \mapsto (z, 0, 0, \dots)$. Clearly $\operatorname{Re}\langle a_0, R a_0\rangle < 0$ on $S \setminus \{0\}$, and since $\Phi(\lambda_i) + c \ge 0$ and $c \ge 0$, we have $0 \le 2c\,\dim_\C S + \operatorname{ang}_A(R) + r c$.
+
+\emph{Inductive step $m \to m + 1$.} Given a symmetric $R : E \to E$ with orthonormal eigenbasis $(u_i)_{i=1}^r$ and eigenvalues $\lambda_1, \dots, \lambda_r$, choose $e \in (0, h^2)$ avoiding the finite set $\{-h^{-1} - \lambda_i : 1 \le i \le r\}$, so that $d_i := 1 + h(\lambda_i + e) \ne 0$ for all $i$. Define $\alpha_i := (\lambda_i + e)/d_i$ and the symmetric operator
+\[
+  R' := \operatorname{diag}_u(\alpha) - P_m,
+\]
+where $\operatorname{diag}_u(\alpha)$ sends $u_i \mapsto \alpha_i u_i$. By the inductive hypothesis applied to $R'$, there exists a finite-dimensional subspace $S \le E^\N$ on which $\mathcal{E}_{h, P, m}(a) + \operatorname{Re}\langle a_m, R' a_m\rangle$ is negative and such that~\eqref{eq:riccati-ih} holds for $(m, R', S)$.
+
+Let $V_- := \operatorname{span}_\C\{u_i : d_i < 0\} \le E$ and $G := \operatorname{diag}_u(d^{-1})$. Define the linear map $\Theta : S \times V_- \to E^\N$ by setting $\Theta(a, z)_j := a_j$ for $j \ne m + 1$ and $\Theta(a, z)_{m+1} := G a_m + z$. Expanding in the basis $(u_i)$ and using the elementary scalar identity
+\[
+  h^{-1} |d_i^{-1} x + w - x|^2 + (\lambda_i + e)|d_i^{-1} x + w|^2
+    = \frac{\lambda_i + e}{d_i}\, |x|^2 + h^{-1} d_i |w|^2 \qquad (x, w \in \C)
+\]
+at $x = \langle u_i, a_m\rangle$ and $w = \langle u_i, z\rangle$ yields
+\begin{align*}
+  &\mathcal{E}_{h, P, m+1}(\Theta(a, z)) + \operatorname{Re}\langle \Theta(a, z)_{m+1}, R\,\Theta(a, z)_{m+1}\rangle + e\|\Theta(a, z)_{m+1}\|^2 \\
+  &\qquad = \bigl(\mathcal{E}_{h, P, m}(a) + \operatorname{Re}\langle a_m, R' a_m\rangle\bigr) + h^{-1} \sum_{i=1}^r d_i |\langle u_i, z\rangle|^2.
+\end{align*}
+Since $e \ge 0$, for every nonzero $(a, z) \in S \times V_-$ the right-hand side is strictly negative (the first term is negative if $a \ne 0$, and the second is negative if $z \ne 0$, with both nonpositive in all cases). In particular, $\Theta$ is injective (if $\Theta(a, z) = 0$ then the left-hand side vanishes, forcing $(a, z) = 0$), so $S' := \operatorname{im}(\Theta)$ has dimension $\dim_\C S' = \dim_\C S + \dim_\C V_-$ and is negative for $\mathcal{E}_{h, P, m+1} + \operatorname{Re}\langle (\cdot)_{m+1}, R(\cdot)_{m+1}\rangle$.
+
+Finally, we track the angle drop from $R$ to $R'$. By Lemma~\ref{lem:phase-steps}(b) applied to $R' u_i = \alpha_i u_i - P_m u_i$,
+\[
+  \operatorname{ang}_A(R') \le \sum_{i=1}^r \bigl(\Phi(\alpha_i) - \operatorname{Re}\langle u_i, P_m u_i\rangle\, f(\alpha_i) + K\|P_m u_i\|^2\bigr).
+\]
+By Lemma~\ref{lem:phase-steps}(a) applied to $\lambda_i + e$,
+\[
+  \Phi(\alpha_i) \le 2c\cdot \mathbf{1}_{\{d_i < 0\}} + \Phi(\lambda_i + e) - h\alpha_i^2 f(\alpha_i) + K h^2.
+\]
+Using property~(ii) of $A$ at $(\lambda_i, \lambda_i + e)$ together with $0 \le e \le h^2 \le 1$ (so $e^2 \le h^2$) and $0 \le f \le 1$, we have $\Phi(\lambda_i + e) \le \Phi(\lambda_i) + e f(\lambda_i) + K e^2 \le \Phi(\lambda_i) + (1 + K) h^2$. Moreover, $\|P_m u_i\|^2 \le B^2 h^2$. Adding the rate inequality~\eqref{eq:rate} for $c_m$ cancels $\operatorname{Re}\langle u_i, P_m u_i\rangle f(\alpha_i)$ and $h\alpha_i^2 f(\alpha_i)$, giving
+\[
+  \operatorname{ang}_A(R') + c_m \le 2c\,\dim_\C V_- + \operatorname{ang}_A(R) + (1 + 2K + K B^2) h^2 r.
+\]
+Combining this with the inductive hypothesis~\eqref{eq:riccati-ih} for $(m, R', S)$ completes the induction.
+\end{proof}
+
+\subsection{Subadditivity of the Negative Index Over Copies}
+
+To eliminate the additive dimension penalty $2 c r$ in Theorem~\ref{thm:path-index}, we pass to $J$ periodic copies of the potential and apply the following linear-algebraic lemma.
+
+\begin{lemma}[Subadditivity of the index over pullbacks]
+\label{lem:copies-index}
+Let $V$ be a complex vector space, let $B : V \times V \to \C$ be a Hermitian sesquilinear form (conjugate-linear in the first argument, linear in the second), and let $k \in \N$. Suppose every finite-dimensional subspace $S \le V$ on which $v \mapsto \operatorname{Re} B(v, v)$ is negative satisfies $\dim_\C S \le k$. Then:
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+  \item There exists a $\C$-linear map $L : V \to \C^k$ such that $\operatorname{Re} B(v, v) \ge 0$ for all $v \in \ker L$.
+  \item For every $J \in \N$, any $\C$-linear maps $\sigma_0, \dots, \sigma_{J-1} : V \to V$, and any finite-dimensional subspace $S \le V$ on which $v \mapsto \sum_{c=0}^{J-1} \operatorname{Re} B(\sigma_c v, \sigma_c v)$ is negative, one has $\dim_\C S \le J k$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{(a)} Choose a subspace $S \le V$ of maximum dimension $d_0 \le k$ among those on which $\operatorname{Re} B(v, v) < 0$ for all $v \in S \setminus \{0\}$, and pick a basis $b_1, \dots, b_{d_0}$ of $S$. Define $L : V \to \C^k$ by $(L v)_j := B(b_j, v)$ for $1 \le j \le d_0$ and $(L v)_j := 0$ for $d_0 < j \le k$. Suppose for contradiction that $v \in \ker L$ satisfies $\operatorname{Re} B(v, v) < 0$. Then $B(s, v) = 0$ for all $s \in S$; in particular $v \notin S$ (since $B(v, v) \ne 0$). For every $s \in S$ and $z \in \C$, Hermiticity gives $\operatorname{Re} B(s + z v, s + z v) = \operatorname{Re} B(s, s) + |z|^2 \operatorname{Re} B(v, v) < 0$ whenever $s + z v \ne 0$. Hence $S + \C v$ is a negative subspace of dimension $d_0 + 1$, contradicting maximality.
+
+\emph{(b)} Let $L : V \to \C^k$ be given by~(a), and consider the linear map $F : S \to (\C^k)^J$ defined by $F(v) := (L(\sigma_0 v), \dots, L(\sigma_{J-1} v))$. If $v \in S \cap \ker F$, then $\operatorname{Re} B(\sigma_c v, \sigma_c v) \ge 0$ for every $c$, so $\sum_c \operatorname{Re} B(\sigma_c v, \sigma_c v) \ge 0$, forcing $v = 0$. Thus $F$ is injective, whence $\dim_\C S \le J k$.
+\end{proof}
+
+%======================================================================
+\section{Transverse Trial Functions and Cell Discretization}
+\label{sec:discretization}
+%======================================================================
+
+Throughout Sections~\ref{sec:discretization}--\ref{sec:moment}, fix $n \ge 1$ and write $d = n + 1 \ge 2$. Points of $\R^{n+1}$ are denoted $x = (x_0, x')$ with $x_0 \in \R$ and $x' = (x_1, \dots, x_n) \in \R^n$.
+
+\subsection{Smooth Near-Linear Transitions and Transverse Exponentials}
+
+\begin{lemma}[Near-linear smooth transition]
+\label{lem:transition}
+For every $\varepsilon > 0$, there exists a smooth function $\theta \in C^\infty(\R, \R)$ such that $0 \le \theta(t) \le 1$ for all $t \in \R$, $\theta(t) = 0$ for $t \le 0$, $\theta(t) = 1$ for $t \ge 1$, $\theta'(t) = 0$ outside $(0, 1)$, and
+\[
+  \int_0^1 \theta'(t)^2\,dt \le 1 + \varepsilon.
+\]
+\end{lemma}
+
+\begin{proof}
+Put $\delta := \min\bigl(\frac{1}{4},\, \frac{\varepsilon}{4(1+\varepsilon)}\bigr) \in (0, 1/4]$ and let $\chi \in C^\infty(\R, [0, 1])$ be a smooth bump function supported in $[0, 1]$ with $\chi \equiv 1$ on $[\delta, 1 - \delta]$. Then $I := \int_0^1 \chi(t)\,dt \ge 1 - 2\delta > 0$. Define $\theta(t) := I^{-1} \int_0^t \chi(s)\,ds$. Clearly $\theta \in C^\infty(\R, [0, 1])$ is nondecreasing with $\theta = 0$ on $(-\infty, 0]$, $\theta = 1$ on $[1, \infty)$, and $\theta' = I^{-1}\chi$ supported in $[0, 1]$. Since $0 \le \chi \le 1$, we have $\chi^2 \le \chi$ and hence
+\[
+  \int_0^1 \theta'(t)^2\,dt \le I^{-2} \int_0^1 \chi(t)\,dt = I^{-1} \le \frac{1}{1 - 2\delta} \le 1 + \varepsilon,
+\]
+the last step holding because $2\delta(1 + \varepsilon) \le \varepsilon/2 < \varepsilon$.
+\end{proof}
+
+Let $\iota$ be a finite index set of cardinality $r = |\iota|$, and let $q : \iota \to \R^n$ be a family of transverse frequencies. We say that $q$ is \emph{on the lattice $N^{-1}\Z^n$} (for $N > 0$) if $q$ is injective and $q_c \in N^{-1}\Z^n$ for all $c \in \iota$. For each $p \in \R^n$, define the transverse exponential
+\[
+  e_p(x) := \exp\!\left(i \sum_{l=1}^n p_l x_l\right) \qquad (x = (x_0, x') \in \R^{n+1}),
+\]
+and for $z \in \C^\iota$, set $F_q(z)(x) := \sum_{c \in \iota} z_c e_{q_c}(x)$. Note that $\partial_l F_q(z) = F_q(D_l z)$ for $1 \le l \le n$, where $(D_l z)_c := i\, q_{c, l}\, z_c$. If $|q_c|^2 := \sum_{l=1}^n q_{c, l}^2 \le 1$ for every $c \in \iota$, then
+\begin{equation}
+\label{eq:diff-norm}
+  \sum_{l=1}^n \|D_l z\|^2 = \sum_{c \in \iota} |q_c|^2 |z_c|^2 \le \|z\|^2.
+\end{equation}
+
+For $N > 0$ and $s \le t$, define the transverse slab $\operatorname{Box}_n(N, s, t) := (s, t] \times (-\pi N, \pi N]^n$.
+
+\begin{lemma}[Slab Parseval identity]
+\label{lem:box-parseval}
+If $q : \iota \to \R^n$ is on the lattice $N^{-1}\Z^n$ ($N > 0$) and $g : \R \to \R$ is continuous, then for all $s \le t$ and $z \in \C^\iota$,
+\[
+  \int_{\operatorname{Box}_n(N, s, t)} g(x_0)\, |F_q(z)(x)|^2\,dx
+    = \left(\int_s^t g(y)\,dy\right) (2\pi N)^n \|z\|^2.
+\]
+\end{lemma}
+
+\begin{proof}
+Expanding $|F_q(z)(x)|^2 = \sum_{c, d \in \iota} \overline{z_c} z_d \prod_{l=1}^n e^{i (q_{d,l} - q_{c,l}) x_l}$ and applying Fubini's theorem over $(s, t] \times (-\pi N, \pi N]^n$, each transverse factor integrates to $2\pi N$ when $q_{d, l} = q_{c, l}$ and to $0$ when $q_{d, l} - q_{c, l} \in N^{-1}(\Z \setminus \{0\})$. By injectivity of $q$, only the diagonal terms $c = d$ survive.
+\end{proof}
+
+\subsection{Mesh Trial Functions and Cellwise Energy Domination}
+
+A \emph{mesh} $M = (\theta, o, \delta)$ consists of a smooth transition $\theta$ as in Lemma~\ref{lem:transition}, an origin $o \in \R$, and a step $\delta > 0$. Its $j$-th cell is $C_j := \{x \in \R^{n+1} : o + j\delta < x_0 \le o + (j+1)\delta\}$, with local coordinate $\tau_j(y) := (y - o - j\delta)/\delta$. We say $M$ \emph{covers} $\Omega \subset \R^{n+1}$ with parameters $(N, m)$ if every $x \in \Omega$ satisfies $o < x_0 \le o + m\delta$ and $x' \in (-\pi N, \pi N]^n$. In that case the slices $\Omega_j := \Omega \cap C_j$ ($0 \le j < m$) partition $\Omega$ disjointly and satisfy $\Omega_j \subset \operatorname{Box}_n(N, o + j\delta, o + (j+1)\delta)$.
+
+Given a path $a : \N \to \C^\iota$, define the smooth trial function $U_a \in C^\infty(\R^{n+1}, \C)$ by
+\[
+  U_a(x) := F_q(a_0)(x) + \sum_{j=0}^{m-1} \theta(\tau_j(x_0))\, F_q(a_{j+1} - a_j)(x).
+\]
+On each cell $C_j$ ($0 \le j < m$), we have $\tau_i(x_0) \ge 1$ for $i < j$ and $\tau_i(x_0) \le 0$ for $i > j$, so the sum telescopes to
+\[
+  U_a(x) = F_q(a_j)(x) + \theta(\tau_j(x_0))\, F_q(a_{j+1} - a_j)(x) \qquad (x \in C_j),
+\]
+while its partial derivatives are $\partial_0 U_a(x) = \delta^{-1}\theta'(\tau_j(x_0))\, F_q(a_{j+1} - a_j)(x)$ on $C_j$ and $\partial_l U_a = U_{D_l a}$ globally for $1 \le l \le n$.
+
+Consider the Hermitian Dirichlet-minus-mass form on paths $a, b : \N \to \C^\iota$:
+\[
+  Q(a, b) := \int_\Omega \overline{\partial_0 U_a}\, \partial_0 U_b\,dx
+    + \sum_{l=1}^n \int_\Omega \overline{\partial_l U_a}\, \partial_l U_b\,dx
+    - \int_\Omega \overline{U_a}\, U_b\,dx.
+\]
+Clearly, if $\operatorname{Re} Q(a, a) < 0$ on a $(k+1)$-dimensional subspace of paths $a$, then the image of a basis under $a \mapsto U_a$ witnesses $\Mbelow(\Omega, 1, k)$ (since $\int_\Omega |U_a|^2 > \int_\Omega |\nabla U_a|^2 \ge 0$ for every nonzero combination).
+
+On each slice $\Omega_j = \Omega \cap C_j$, define the symmetric \emph{transverse potential} $T_j : \C^\iota \to \C^\iota$ by its quadratic form
+\begin{equation}
+\label{eq:potential-def}
+  \langle z, T_j z\rangle := \int_{\Omega_j} |F_q(z)(x)|^2\,dx - \sum_{l=1}^n \int_{\Omega_j} |F_q(D_l z)(x)|^2\,dx.
+\end{equation}
+Evaluating~\eqref{eq:potential-def} on the standard basis vectors $e_c \in \C^\iota$ gives $|F_q(e_c)(x)|^2 = 1$ and $|F_q(D_l e_c)(x)|^2 = q_{c, l}^2$, whence
+\begin{equation}
+\label{eq:potential-trace}
+  \ReTr(T_j) = |\Omega_j| \sum_{c \in \iota} (1 - |q_c|^2).
+\end{equation}
+Introduce the effective discrete step and shift
+\[
+  h := (\delta^{-1} + 4)^{-1} = \frac{\delta}{1 + 4\delta} \le \delta, \qquad
+  \sigma := 2\delta^2 + (\delta - h) \in [0, 6\delta^2],
+\]
+and the shifted normalized cell potential
+\begin{equation}
+\label{eq:cell-op}
+  P_j := (2\pi N)^{-n} T_j - \sigma I.
+\end{equation}
+
+\begin{proposition}[Cellwise energy domination and operator bounds]
+\label{prop:cell-dom}
+Let $\Omega \subset \R^{n+1}$ be Borel measurable, let $M = (\theta, o, \delta)$ cover $\Omega$ with parameters $(N, m)$, assume $q : \iota \to \R^n$ is on $N^{-1}\Z^n$ with $|q_c|^2 \le 1$ for all $c \in \iota$, assume $\int_0^1 \theta'(t)^2\,dt \le 1 + \delta$, and assume $\delta \le 1/12$. Then:
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+  \item Every $P_j$ is symmetric and satisfies $\operatorname{Re}\langle z, P_j z\rangle \le h \|z\|^2$ and $\|P_j z\| \le 2 h \|z\|$ for all $z \in \C^\iota$.
+  \item $\displaystyle \sum_{j=0}^{m-1} \ReTr(P_j) = (2\pi N)^{-n} |\Omega| \sum_{c \in \iota} (1 - |q_c|^2) - m \sigma r$.
+  \item For every path $a : \N \to \C^\iota$,
+  \[
+    \operatorname{Re} Q(a, a) \le (2\pi N)^n\, \mathcal{E}_{h, P, m}(a).
+  \]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Enlarging $\Omega_j$ to $\operatorname{Box}_n(N, o + j\delta, o + (j+1)\delta)$ and applying Lemma~\ref{lem:box-parseval} yields, for every $z \in \C^\iota$,
+\begin{equation}
+\label{eq:piece-bounds}
+  \int_{\Omega_j} |F_q(z)|^2\,dx \le \delta (2\pi N)^n \|z\|^2, \qquad
+  \sum_{l=1}^n \int_{\Omega_j} |F_q(D_l z)|^2\,dx \le \delta (2\pi N)^n \|z\|^2,
+\end{equation}
+using~\eqref{eq:diff-norm} in the second inequality.
+
+\emph{(a)} By~\eqref{eq:potential-def} and~\eqref{eq:piece-bounds}, $-\delta(2\pi N)^n \|z\|^2 \le \langle z, T_j z\rangle \le \delta(2\pi N)^n \|z\|^2$. Hence
+\[
+  \langle z, P_j z\rangle \le (\delta - \sigma)\|z\|^2 = (h - 2\delta^2)\|z\|^2 \le h\|z\|^2.
+\]
+For the lower bound, note $\delta - h = 4\delta^2/(1+4\delta) \le 4\delta^2$, so $\sigma \le 6\delta^2$. When $0 < \delta \le 1/12$, we have $(1 + 4\delta)(\delta + 6\delta^2) = \delta + 10\delta^2 + 24\delta^3 \le \delta + (10/12 + 24/144)\delta = 2\delta$, whence $\delta + \sigma \le 2\delta/(1+4\delta) = 2h$. Therefore $|\langle z, P_j z\rangle| \le 2h\|z\|^2$ for all $z$, which for a symmetric operator implies $\|P_j z\| \le 2h\|z\|$.
+
+\emph{(b)} Summing~\eqref{eq:potential-trace} over $j = 0, \dots, m - 1$ and using $\sum_{j=0}^{m-1} |\Omega_j| = |\Omega|$ gives the trace identity immediately.
+
+\emph{(c)} Observe the elementary scalar inequalities valid for any $u, v \in \C$, $\delta > 0$, and $r_0 \in [0, 1]$ (from $2|u||v| \le \delta |u|^2 + \delta^{-1}|v|^2$):
+\begin{align*}
+  |u + r_0 v|^2 &\le (1 + \delta)|u|^2 + (1 + \delta^{-1})|v|^2, \\
+  |u + r_0 v|^2 &\ge (1 - \delta)|u|^2 - \delta^{-1}|v|^2.
+\end{align*}
+Fix $j \in \{0, \dots, m - 1\}$ and write $\Delta_j := a_{j+1} - a_j$. On $\Omega_j$, Lemma~\ref{lem:box-parseval} with $g(y) = (\delta^{-1}\theta'(\tau_j(y)))^2$ and $\int_0^1 (\theta')^2 \le 1 + \delta$ gives
+\[
+  \int_{\Omega_j} |\partial_0 U_a|^2\,dx \le \delta^{-1}(1 + \delta)(2\pi N)^n \|\Delta_j\|^2 = (\delta^{-1} + 1)(2\pi N)^n \|\Delta_j\|^2.
+\]
+Applying the upper perturbation bound pointwise to $\partial_l U_a = F_q(D_l a_j) + \theta(\tau_j(x_0)) F_q(D_l \Delta_j)$ and bounding the error integrals by~\eqref{eq:piece-bounds} gives
+\[
+  \sum_{l=1}^n \int_{\Omega_j} |\partial_l U_a|^2\,dx
+    \le \sum_{l=1}^n \int_{\Omega_j} |F_q(D_l a_j)|^2\,dx
+      + (2\pi N)^n \bigl(\delta^2 \|a_j\|^2 + (\delta + 1)\|\Delta_j\|^2\bigr).
+\]
+Similarly, applying the lower perturbation bound pointwise to $U_a = F_q(a_j) + \theta(\tau_j(x_0)) F_q(\Delta_j)$ gives
+\[
+  \int_{\Omega_j} |U_a|^2\,dx
+    \ge \int_{\Omega_j} |F_q(a_j)|^2\,dx
+      - (2\pi N)^n \bigl(\delta^2 \|a_j\|^2 + \|\Delta_j\|^2\bigr).
+\]
+Combining the three estimates on $\Omega_j$, the coefficient of $(2\pi N)^n \|\Delta_j\|^2$ is $(\delta^{-1}+1) + (\delta+1) + 1 = \delta^{-1} + 3 + \delta \le \delta^{-1} + 4 = h^{-1}$ (since $\delta \le 1/12 < 1$), while the coefficient of $(2\pi N)^n \|a_j\|^2$ is $2\delta^2 \le \sigma$. Thus
+\[
+  \int_{\Omega_j} \bigl(|\partial_0 U_a|^2 + |\nabla_{x'} U_a|^2 - |U_a|^2\bigr)\,dx
+    \le (2\pi N)^n \bigl(h^{-1}\|\Delta_j\|^2 - \langle a_j, P_j a_j\rangle\bigr).
+\]
+Summing over $j = 0, \dots, m - 1$ proves~(c).
+\end{proof}
+
+\subsection{Eliminating Copies and Mesh Discretization}
+
+\begin{proposition}[Copies-and-mesh reduction]
+\label{prop:copies-mesh}
+Let $\Omega \subset \R^{n+1}$ be Borel measurable, $N > 0$, $q : \iota \to \R^n$ on $N^{-1}\Z^n$ with $|q_c|^2 \le 1$ for all $c \in \iota$, and suppose $\Omega \subset (o, o + T] \times (-\pi N, \pi N]^n$ with $T > 0$. Let $k \in \N$, and assume $\Mbelow(\Omega, 1, k)$ fails.
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+  \item \emph{(Arctangent bound.)}
+  \[
+    (2\pi N)^{-n}\, |\Omega| \sum_{c \in \iota} (1 - |q_c|^2) \le \pi k.
+  \]
+  \item \emph{(Rescaled quadratic bound.)} Suppose $G \ge 0$ satisfies $\sum_{p \in \iota \times \iota : q_{p_2} - q_{p_1} = \xi} (1 - q_{p_1} \cdot q_{p_2})^2 \le G$ for every $\xi \in \R^n$, and suppose that for every mesh $M$ covering $\Omega$ with parameters $(N, m)$ ($m \ge 1$) and step $\delta$, one has
+  \begin{equation}
+  \label{eq:cell-sq-hyp}
+    \ReTr(P_j^2) \le (2\pi N)^{-n} G\,\delta\, |\Omega_j| + \sigma^2 r \qquad (0 \le j < m).
+  \end{equation}
+  Then for every speed $w > 0$,
+  \[
+    w^{-1} (2\pi N)^{-n}\, |\Omega| \sum_{c \in \iota} (1 - |q_c|^2)
+      - w^{-3} (2\pi N)^{-n}\, G\, |\Omega| \le \frac{4}{3}\, k.
+  \]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+We first note a general periodic-copies consequence of Theorem~\ref{thm:path-index} and Lemma~\ref{lem:copies-index}. Suppose a mesh $M$ covers $\Omega$ with parameters $(N, m)$ ($m \ge 1$), and $R_0, \dots, R_{m-1}$ are symmetric operators with $\|R_j v\| \le B \tilde{h} \|v\|$, $0 < \tilde{h} \le 1$, rate lower bounds $c_j$ for an admissible phase $A$, and $\operatorname{Re} Q(a, a) \le C_0\,\mathcal{E}_{\tilde{h}, R, m}(a)$ for some $C_0 > 0$. For any $J \ge 1$, extend $R_j$ and $c_j$ periodically modulo $m$ to length $J m$. Theorem~\ref{thm:path-index} yields a subspace $S \le (\C^\iota)^\N$ negative for $\mathcal{E}_{\tilde{h}, R^{\mathrm{per}}, J m}$ with
+\[
+  J \sum_{j=0}^{m-1} c_j \le 2c\,(\dim_\C S + r) + (1 + 2K + K B^2) \tilde{h}^2 r J m.
+\]
+Letting $\sigma_b(a)_j := a_{b m + j}$ ($0 \le b < J$), we have $\sum_{b=0}^{J-1} \operatorname{Re} Q(\sigma_b a, \sigma_b a) \le C_0\,\mathcal{E}_{\tilde{h}, R^{\mathrm{per}}, J m}(a) < 0$ on $S \setminus \{0\}$. Since $\Mbelow(\Omega, 1, k)$ fails, every negative subspace for $Q$ has dimension at most $k$; hence Lemma~\ref{lem:copies-index}(b) gives $\dim_\C S \le J k$, and therefore
+\begin{equation}
+\label{eq:copies-general}
+  J \sum_{j=0}^{m-1} c_j \le 2c\,(J k + r) + (1 + 2K + K B^2) \tilde{h}^2 r J m.
+\end{equation}
+
+For any integer $m \ge \max(12 T, 1)$, set $\delta := T/m \le 1/12$ and choose $\theta$ by Lemma~\ref{lem:transition} with $\varepsilon = \delta$, obtaining a mesh $M = (\theta, o, \delta)$ covering $\Omega$ with parameters $(N, m)$.
+
+\emph{(a)} Apply~\eqref{eq:copies-general} with $A = A_{\arctan}$ ($2c = \pi$, $K = 1$), $\tilde{h} = h \le \delta \le 1$, $R_j = P_j$, $B = 2$, $C_0 = (2\pi N)^n$, and $c_j = \ReTr(P_j)$ (valid by Propositions~\ref{prop:phases}(a) and~\ref{prop:cell-dom}). Using Proposition~\ref{prop:cell-dom}(b), $h^2 \le \delta^2$, $\sigma \le 6\delta^2$, and $1 + 2 + 4 = 7$, we get
+\[
+  J \cdot (2\pi N)^{-n} |\Omega| \sum_{c \in \iota} (1 - |q_c|^2)
+    \le \pi(J k + r) + 13 \delta^2 r J m.
+\]
+Dividing by $J$ and noting $\delta^2 m = T^2/m$, letting $J \to \infty$ and then $m \to \infty$ gives~(a).
+
+\emph{(b)} Fix $w > 0$ and take $m \ge \max(12 T, w T)$, so that $\delta = T/m \le 1/12$ and $w h \le w \delta \le 1$. Rescaling time in the path energy gives the exact identity
+\[
+  \mathcal{E}_{h, P, m}(a) = w\, \mathcal{E}_{w h,\, w^{-1} P,\, m}(a).
+\]
+Apply~\eqref{eq:copies-general} with $A = A_{\mathrm{q}}$ ($2c = 4/3$, $K = 4$), $\tilde{h} = w h \in (0, 1]$, $R_j = w^{-1} P_j$, $B = 2 w^{-2}$ (since $\|w^{-1} P_j\| \le 2 w^{-1} h = (2 w^{-2})(w h)$), $C_0 = (2\pi N)^n w$, and $c_j = w^{-1}\ReTr(P_j) - (w^3 h)^{-1}\ReTr(P_j^2)$ (valid by Proposition~\ref{prop:phases}(b)). Using Proposition~\ref{prop:cell-dom}(b), assumption~\eqref{eq:cell-sq-hyp}, the identity $(w^3 h)^{-1}\delta = w^{-3}(1 + 4\delta)$, and the estimate
+\[
+  (w^3 h)^{-1} \sigma^2 \le (w^3 h)^{-1} (36 \delta^4) = 4 w^{-3} \cdot 9\delta(1 + 4\delta)\cdot \delta^2 \le 4 w^{-3}\delta^2 \qquad (\delta \le 1/12),
+\]
+we obtain for every $J \ge 1$:
+\[
+  J\Bigl(A_0 - E_0 (1 + 4\delta)\Bigr)
+    \le \frac{4}{3}(J k + r) + \kappa(w)\,\delta^2 r J m,
+\]
+where $A_0 := w^{-1}(2\pi N)^{-n}|\Omega|\sum_c (1 - |q_c|^2)$, $E_0 := w^{-3}(2\pi N)^{-n} G|\Omega|$, and $\kappa(w) := 6 w^{-1} + 4 w^{-3} + (9 + 16 w^{-4}) w^2$. Dividing by $J$, substituting $\delta = T/m$, and letting $J \to \infty$ and then $m \to \infty$ gives $A_0 - E_0 \le \frac{4}{3} k$.
+\end{proof}
+
+%======================================================================
+\section{Lattice Frequencies and Proof of the Slicing Bound}
+\label{sec:slicing}
+%======================================================================
+
+For each integer $N \ge 1$, let $Q_n(N) := B_1^n \cap N^{-1}\Z^n$ be the finite set of lattice frequencies in the open unit ball of $\R^n$.
+
+\begin{lemma}[Riemann sum convergence on the unit ball]
+\label{lem:lattice-limit}
+For every $n \ge 1$,
+\[
+  \lim_{N \to \infty} \frac{1}{N^n} \sum_{q \in Q_n(N)} (1 - |q|^2)
+    = \int_{B_1^n} (1 - |x|^2)\,dx
+    = \frac{2}{n + 2}\, \omega_n.
+\]
+\end{lemma}
+
+\begin{proof}
+Since $B_1^n$ is bounded, convex, and measurable, its boundary $\partial B_1^n$ has Lebesgue measure zero. Because $q \mapsto 1 - |q|^2$ is continuous on $\R^n$, the Riemann sum $N^{-n} \sum_{q \in Q_n(N)} (1 - |q|^2)$ converges to $\int_{B_1^n} (1 - |x|^2)\,dx$ as $N \to \infty$. Passing to polar coordinates, for any $R \ge 0$ and $p \in \N$,
+\begin{equation}
+\label{eq:radial-moment}
+  \int_{B_R^n} |x|^p\,dx = \omega_n R^n \cdot \frac{n R^p}{n + p},
+\end{equation}
+so $\int_{B_1^n} (1 - |x|^2)\,dx = \omega_n\bigl(1 - \frac{n}{n+2}\bigr) = \frac{2}{n+2}\omega_n$.
+\end{proof}
+
+\begin{lemma}[Scaling of the variational predicate]
+\label{lem:scaling}
+If $\Omega \subset \R^d$ is bounded, $s > 0$, and $\Mbelow(s\Omega, 1, k)$ holds, then $\Mbelow(\Omega, s^2, k)$ holds.
+\end{lemma}
+
+\begin{proof}
+If $f_0, \dots, f_k \in C^\infty(\R^d, \C)$ witness $\Mbelow(s\Omega, 1, k)$, define $\tilde{f}_i(x) := f_i(s x)$. For any linear combination $v = \sum c_i f_i$ with $\tilde{v}(x) = v(sx)$, the chain rule gives $\partial_j \tilde{v}(x) = s(\partial_j v)(sx)$, and the change of variables $y = sx$ yields $\int_\Omega |\tilde{v}|^2 = s^{-d}\int_{s\Omega} |v|^2 > 0$ and $\int_\Omega |\nabla \tilde{v}|^2 = s^2 \cdot s^{-d} \int_{s\Omega} |\nabla v|^2 < s^2 \int_\Omega |\tilde{v}|^2$. Boundedness of $\Omega$ ensures all smooth integrands lie in $L^1(\Omega)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:slicing} and Corollary~\ref{cor:planar}]
+\emph{Part (a).} Write $d = n + 1$ with $n \ge 1$. Given a bounded Borel measurable set $\Omega \subset \R^{n+1}$, $\Lambda > 0$, and $k \in \N$ with $k < S_{n+1} |\Omega| \omega_{n+1} (\sqrt{\Lambda}/(2\pi))^{n+1}$, put $\tilde{\Omega} := \sqrt{\Lambda}\,\Omega$. Then $|\tilde{\Omega}| = \Lambda^{(n+1)/2} |\Omega|$, and the hypothesis rewrites as
+\begin{equation}
+\label{eq:slicing-unit}
+  \pi k < \frac{|\tilde{\Omega}|}{(2\pi)^n} \cdot \frac{2}{n + 2}\,\omega_n.
+\end{equation}
+By Lemma~\ref{lem:scaling} with $s = \sqrt{\Lambda}$, it suffices to prove $\Mbelow(\tilde{\Omega}, 1, k)$. Suppose for contradiction that $\Mbelow(\tilde{\Omega}, 1, k)$ fails. Since $\tilde{\Omega}$ is bounded, there exists $\rho > 0$ such that $|x_j| < \rho$ for all $x \in \tilde{\Omega}$ and all $j$. By Lemma~\ref{lem:lattice-limit} and~\eqref{eq:slicing-unit}, there exists an integer $N \ge \max(\rho, 1)$ such that
+\[
+  \pi k < \frac{|\tilde{\Omega}|}{(2\pi N)^n} \sum_{q \in Q_n(N)} (1 - |q|^2).
+\]
+Since $\rho \le N < \pi N$, we have $\tilde{\Omega} \subset (-\rho, \rho] \times (-\pi N, \pi N]^n$. Applying Proposition~\ref{prop:copies-mesh}(a) with $o = -\rho$, $T = 2\rho$, and $\iota = Q_n(N)$ yields $(2\pi N)^{-n} |\tilde{\Omega}| \sum_{q \in Q_n(N)} (1 - |q|^2) \le \pi k$, a contradiction.
+
+\emph{Parts (b) and (c).} From $\omega_d = \pi^{d/2}/\Gamma(d/2 + 1)$ and $\Gamma(z + 1) = z \Gamma(z)$, we have $\omega_0 = 1$, $\omega_1 = 2$, $\omega_2 = \pi$, $\omega_3 = 4\pi/3$, and the two-step recursion
+\[
+  \omega_{m+2} = \frac{2\pi}{m + 2}\, \omega_m \qquad (m \ge 0).
+\]
+This immediately gives $S_2 = \frac{4\omega_1}{3\omega_2} = \frac{8}{3\pi}$ and $S_3 = \frac{4\omega_2}{4\omega_3} = \frac{3}{4}$. Moreover, $\omega_{m+1} \le 2\omega_m$ holds for every $m \ge 0$: it holds for $m = 0$ ($2 \le 2$) and $m = 1$ ($\pi \le 4$), and if $\omega_{m+1} \le 2\omega_m$ then
+\[
+  \omega_{m+3} = \frac{2\pi}{m+3}\omega_{m+1} \le \frac{2\pi}{m+2}\cdot 2\omega_m = 2\omega_{m+2}.
+\]
+Setting $m = d - 1 \ge 0$ yields $(d + 1)\omega_d < 2(d + 2)\omega_{d-1}$ (as $2(d+2)\omega_{d-1} \ge (d+2)\omega_d > (d+1)\omega_d$), which is equivalent to $2/(d+2) < 4\omega_{d-1}/((d+1)\omega_d) = S_d$.
+
+\emph{Corollary~\ref{cor:planar}.} For $d = 2$, substituting $S_2 = 8/(3\pi)$ and $\omega_2 = \pi$ gives
+\[
+  S_2 |\Omega| \omega_2 \left(\frac{\sqrt{\Lambda}}{2\pi}\right)^{\!2}
+    = \frac{8}{3\pi} \cdot |\Omega|\,\pi \cdot \frac{\Lambda}{4\pi^2}
+    = \frac{2\Lambda |\Omega|}{3\pi^2},
+\]
+so $\frac{3\pi^2}{2} k < \Lambda |\Omega|$ is equivalent to $k < S_2 W_2(\Omega, \Lambda)$.
+\end{proof}
+
+%======================================================================
+\section{Hilbert--Schmidt Bound, Ball Overlap, and Uniform Constant}
+\label{sec:moment}
+%======================================================================
+
+We now prove Theorem~\ref{thm:moment} by bounding $\ReTr(P_j^2)$ uniformly via Bessel's inequality and an explicit universal ball-overlap estimate.
+
+\subsection{Matrix Entries and Bessel Inequality on a Slice}
+
+\begin{lemma}[Bessel inequality and Hilbert--Schmidt bound on a cell]
+\label{lem:cell-hs}
+Let $\Omega \subset \R^{n+1}$ be Borel measurable, let $N > 0$, let $M = (\theta, o, \delta)$ cover $\Omega$ with parameters $(N, m)$, let $q : \iota \to \R^n$ be on $N^{-1}\Z^n$ with $|q_c|^2 \le 1$ for all $c \in \iota$, and let $G \ge 0$ satisfy
+\[
+  \sum_{\substack{(c, d) \in \iota \times \iota \\ q_d - q_c = \xi}} (1 - q_c \cdot q_d)^2 \le G \qquad \text{for every } \xi \in \R^n.
+\]
+Then for every $j \in \N$:
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+  \item $\displaystyle \langle e_c, T_j e_d\rangle = (1 - q_c \cdot q_d) \int_{\Omega_j} e_{q_d - q_c}(x)\,dx$ for all $c, d \in \iota$.
+  \item For any finite family $p : \kappa \to \R^n$ on the lattice $N^{-1}\Z^n$,
+  \[
+    \sum_{s \in \kappa} \left|\int_{\Omega_j} e_{p_s}(x)\,dx\right|^2 \le \delta (2\pi N)^n |\Omega_j|.
+  \]
+  \item $\displaystyle \ReTr(T_j^2) \le G\,\delta (2\pi N)^n |\Omega_j|$, and consequently
+  \[
+    \ReTr(P_j^2) \le (2\pi N)^{-n} G\,\delta\, |\Omega_j| + \sigma^2 r.
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{(a)} By~\eqref{eq:potential-def}, $F_q(e_c) = e_{q_c}$, and $F_q(D_l e_c) = i q_{c, l} e_{q_c}$. Using $\overline{e_{q_c}(x)}\, e_{q_d}(x) = e_{q_d - q_c}(x)$ and $\overline{i q_{c,l}}\,(i q_{d,l}) = q_{c,l} q_{d,l}$ immediately yields~(a).
+
+\emph{(b)} Put $\tau := \delta (2\pi N)^n > 0$, $I_s := \int_{\Omega_j} e_{p_s}(x)\,dx$, and $z_s := \overline{I_s}$, so $\|z\|^2 = \sum_{s \in \kappa} |I_s|^2$. Then
+\[
+  \int_{\Omega_j} \operatorname{Re} F_p(z)(x)\,dx = \operatorname{Re} \sum_{s \in \kappa} \overline{I_s} I_s = \sum_{s \in \kappa} |I_s|^2.
+\]
+Pointwise on $\Omega_j$, $2\operatorname{Re} F_p(z)(x) \le 2|F_p(z)(x)| \le \tau^{-1}|F_p(z)(x)|^2 + \tau$. Integrating over $\Omega_j$ and applying~\eqref{eq:piece-bounds} ($\int_{\Omega_j} |F_p(z)|^2 \le \tau \|z\|^2$) yields
+\[
+  2\sum_{s \in \kappa} |I_s|^2 \le \tau^{-1} \cdot \tau \|z\|^2 + \tau |\Omega_j| = \sum_{s \in \kappa} |I_s|^2 + \tau |\Omega_j|,
+\]
+and subtracting $\sum_s |I_s|^2$ proves~(b).
+
+\emph{(c)} Since $T_j$ is symmetric, $\ReTr(T_j^2) = \sum_{c, d \in \iota} |\langle e_c, T_j e_d\rangle|^2$. Grouping pairs $(c, d)$ by their difference $\xi = q_d - q_c \in D := \{q_d - q_c : c, d \in \iota\} \subset N^{-1}\Z^n$ and applying~(a), the hypothesis on $G$, and~(b) to $D$ gives
+\begin{align*}
+  \ReTr(T_j^2) &= \sum_{\xi \in D} \left(\sum_{q_d - q_c = \xi} (1 - q_c \cdot q_d)^2\right) \left|\int_{\Omega_j} e_\xi(x)\,dx\right|^2 \\
+    &\le G \sum_{\xi \in D} \left|\int_{\Omega_j} e_\xi(x)\,dx\right|^2
+    \le G\,\delta (2\pi N)^n |\Omega_j|.
+\end{align*}
+Finally, expanding $P_j^2 = (2\pi N)^{-2n} T_j^2 - 2(2\pi N)^{-n}\sigma T_j + \sigma^2 I$ and using $\ReTr(T_j) \ge 0$ (from~\eqref{eq:potential-trace} and $|q_c|^2 \le 1$) and $\sigma \ge 0$ yields $\ReTr(P_j^2) \le (2\pi N)^{-2n}\ReTr(T_j^2) + \sigma^2 r \le (2\pi N)^{-n} G\delta |\Omega_j| + \sigma^2 r$.
+\end{proof}
+
+\subsection{Universal Chord-Overlap Inequality}
+
+For $R > 0$ and $\xi \in \R^n$, define the ball overlap $O(R, \xi) := \{x \in \R^n : |x| < R \text{ and } |x + \xi| < R\}$.
+
+\begin{proposition}[Universal ball-overlap bound]
+\label{prop:overlap}
+Let $C := 1293/1000$. For every dimension $n \ge 1$, every radius $R > 0$, and every shift $\xi \in \R^n$,
+\[
+  \int_{O(R, \xi)} \bigl(R^2 - \langle x, x + \xi\rangle\bigr)^2\,dx
+    \le C \int_{B_R^n} (R^2 - |x|^2)^2\,dx.
+\]
+\end{proposition}
+
+\begin{proof}
+Set $c := |\xi|/2 \ge 0$ and let $e_1 = (1, 0, \dots, 0) \in \R^n$. Choose an orthogonal transformation $L : \R^n \to \R^n$ mapping $\frac{1}{2}\xi$ to $c e_1$. Substituting $x = L^{-1}(p - c e_1) = L^{-1}(p) - \frac{1}{2}\xi$ (which preserves Lebesgue measure) gives $x + \xi = L^{-1}(p + c e_1)$, so writing $p = (a, y) \in \R \times \R^{n-1}$ and $t := |y|^2$,
+\[
+  |x|^2 = (a - c)^2 + t, \qquad |x + \xi|^2 = (a + c)^2 + t, \qquad \langle x, x + \xi\rangle = a^2 + t - c^2.
+\]
+By Fubini's theorem, the left-hand integral equals $\int_{\R^{n-1}} \int_\R \varphi(R, c; a, t)\,da\,dy$, where
+\[
+  \varphi(R, c; a, t) := \mathbf{1}_{\{(a - c)^2 + t < R^2 \;\wedge\; (a + c)^2 + t < R^2\}} \bigl(R^2 - a^2 - t + c^2\bigr)^2,
+\]
+and the right-hand integral is $C$ times the same expression at $c = 0$. It therefore suffices to prove the one-dimensional chord inequality
+\begin{equation}
+\label{eq:chord-ineq}
+  \int_\R \varphi(R, c; a, t)\,da \le C \int_\R \varphi(R, 0; a, t)\,da \qquad (c \ge 0,\; t \in \R).
+\end{equation}
+If $t \ge R^2$, both sides vanish. Otherwise set $r := \sqrt{R^2 - t} > 0$. Then $(a - c)^2 + t < R^2$ and $(a + c)^2 + t < R^2$ hold simultaneously if and only if $|a| < r - c$. If $c > r$, the left-hand side of~\eqref{eq:chord-ineq} is zero. Assume $0 \le c \le r$. Integrating the even polynomial $(r^2 - a^2 + c^2)^2$ on $(-(r-c), r-c)$ gives
+\[
+  \int_{-(r-c)}^{r-c} (r^2 - a^2 + c^2)^2\,da
+    = 2\left((r^2 + c^2)^2 (r - c) - \frac{2}{3}(r^2 + c^2)(r - c)^3 + \frac{1}{5}(r - c)^5\right).
+\]
+At $c = 0$, this evaluates to $\frac{16}{15} r^5$. Setting $u := c/r \in [0, 1]$, a direct expansion yields
+\[
+  2\left((1 + u^2)^2(1 - u) - \frac{2}{3}(1 + u^2)(1 - u)^3 + \frac{1}{5}(1 - u)^5\right)
+    = \frac{16}{15}\left(1 + \frac{5}{2} u^2 (1 - u) - u^5\right).
+\]
+Thus~\eqref{eq:chord-ineq} reduces to $\frac{5}{2} u^2 (1 - u) - u^5 \le \frac{293}{1000}$ on $[0, 1]$, i.e., $P(u) := u^5 + \frac{5}{2} u^3 - \frac{5}{2} u^2 + \frac{293}{1000} \ge 0$. Set $u_0 := \frac{5536}{10000}$ (near the unique interior critical point $u^* \approx 0.553574 \in (0, 1)$ where $1 + \frac{5}{2} u^2(1-u) - u^5$ attains its maximum $\approx 1.290027$). Dividing $P(u)$ by $(u - u_0)^2$ gives the quotient
+\[
+  Q_{\mathrm{ov}}(u) := u^3 + 2 u_0 u^2 + \bigl(\tfrac{5}{2} + 3 u_0^2\bigr) u + \bigl(-\tfrac{5}{2} + 5 u_0 + 4 u_0^3\bigr),
+\]
+which satisfies $(u - u_0)^2 Q_{\mathrm{ov}}(u) \ge 0$ for all $u \ge 0$ because $Q_{\mathrm{ov}}(0) = -\frac{5}{2} + 5 u_0 + 4 u_0^3 > 0.946 > 0$. The linear remainder is
+\[
+  P(u) - (u - u_0)^2 Q_{\mathrm{ov}}(u)
+    = \frac{5358156}{30517578125}\, u + \frac{2194390512393}{762939453125000},
+\]
+whose coefficients are both strictly positive ($\approx 1.756 \times 10^{-4}$ and $2.876 \times 10^{-3}$). Thus $P(u) \ge 0$ for all $u \ge 0$ (in particular on $[0, 1]$), establishing~\eqref{eq:chord-ineq}.
+\end{proof}
+
+\subsection{Lattice-Pair Comparison and Proof of Theorem~\ref{thm:moment}}
+
+\begin{lemma}[Uniform lattice-pair overlap bound]
+\label{lem:lattice-overlap}
+Let $n \ge 1$, $N > 0$, and let $q : \iota \to \R^n$ be on $N^{-1}\Z^n$ with $|q_c|^2 < 1$ for all $c \in \iota$. Put $\rho_N := 1 + \sqrt{n}/N$. Then for every $\xi \in \R^n$,
+\[
+  \sum_{\substack{(c, d) \in \iota \times \iota \\ q_d - q_c = \xi}} (1 - q_c \cdot q_d)^2
+    \le N^n C \int_{B_{\rho_N}^n} (\rho_N^2 - |x|^2)^2\,dx.
+\]
+\end{lemma}
+
+\begin{proof}
+Set $\eta := \sqrt{n}/N$, so $\rho_N = 1 + \eta$. For each $c \in \iota$, consider the half-open cube $K_c := q_c + [0, N^{-1})^n$ of Lebesgue measure $N^{-n}$. Because $q$ is injective on $N^{-1}\Z^n$, the cubes $(K_c)_{c \in \iota}$ are pairwise disjoint, and every $x \in K_c$ satisfies $|x - q_c| \le \eta$.
+
+Fix $c \in \iota$. By injectivity of $q$, there is at most one $d \in \iota$ with $q_d - q_c = \xi$. If such $d$ exists, then for every $x \in K_c$ we have $x = q_c + (x - q_c)$ and $x + \xi = q_d + (x - q_c)$, hence $|x| < 1 + \eta = \rho_N$ and $|x + \xi| < 1 + \eta = \rho_N$, so $K_c \subset O(\rho_N, \xi)$. Moreover,
+\[
+  \langle x, x + \xi\rangle = q_c \cdot q_d + \langle q_c, x - q_c\rangle + \langle x - q_c, q_d\rangle + |x - q_c|^2
+    \le q_c \cdot q_d + 2\eta + \eta^2,
+\]
+so $0 \le 1 - q_c \cdot q_d \le (1 + \eta)^2 - \langle x, x + \xi\rangle = \rho_N^2 - \langle x, x + \xi\rangle$. Squaring and integrating over $K_c$ gives
+\[
+  (1 - q_c \cdot q_d)^2 \le N^n \int_{K_c} (\rho_N^2 - \langle x, x + \xi\rangle)^2\,dx.
+\]
+Summing over all $c \in \iota$ (using pairwise disjointness of the sets $K_c \cap O(\rho_N, \xi) \subset O(\rho_N, \xi)$) and applying Proposition~\ref{prop:overlap} at radius $\rho_N$ gives
+\[
+  \sum_{q_d - q_c = \xi} (1 - q_c \cdot q_d)^2
+    \le N^n \int_{O(\rho_N, \xi)} (\rho_N^2 - \langle x, x + \xi\rangle)^2\,dx
+    \le N^n C \int_{B_{\rho_N}^n} (\rho_N^2 - |x|^2)^2\,dx. \qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:moment}]
+\emph{Part (a).} Write $d = n + 1$ with $n \ge 1$. Using~\eqref{eq:radial-moment} for $p = 0, 2, 4$, we compute for any $R \ge 0$:
+\begin{equation}
+\label{eq:second-moment}
+  \int_{B_R^n} (R^2 - |x|^2)^2\,dx
+    = \omega_n R^{n+4}\left(1 - \frac{2n}{n+2} + \frac{n}{n+4}\right)
+    = \omega_n R^{n+4}\cdot \frac{8}{(n+2)(n+4)}.
+\end{equation}
+We first establish the unit-energy claim: for any bounded Borel measurable set $\tilde{\Omega} \subset \R^{n+1}$, any speed $w > 0$, and any $k \in \N$ satisfying
+\begin{equation}
+\label{eq:moment-unit}
+  \frac{4}{3}\, k < \frac{|\tilde{\Omega}|}{(2\pi)^n}\left(w^{-1} \frac{2\omega_n}{n+2} - w^{-3} C \frac{8\omega_n}{(n+2)(n+4)}\right),
+\end{equation}
+the predicate $\Mbelow(\tilde{\Omega}, 1, k)$ holds. Indeed, suppose $\Mbelow(\tilde{\Omega}, 1, k)$ fails, and pick $\rho > 0$ with $|x_j| < \rho$ on $\tilde{\Omega}$. As $N \to \infty$, $\rho_N = 1 + \sqrt{n}/N \to 1$, so by~\eqref{eq:second-moment} the quantity $g(N) := C \int_{B_{\rho_N}^n} (\rho_N^2 - |x|^2)^2\,dx$ converges to $C \cdot \frac{8\omega_n}{(n+2)(n+4)}$. By Lemma~\ref{lem:lattice-limit} and~\eqref{eq:moment-unit}, there exists an integer $N \ge \max(\rho, 1)$ such that
+\[
+  \frac{4}{3}\, k < \frac{|\tilde{\Omega}|}{(2\pi N)^n}\left(w^{-1}\sum_{q \in Q_n(N)} (1 - |q|^2) - w^{-3} N^n g(N)\right).
+\]
+On the other hand, Lemma~\ref{lem:lattice-overlap} gives the uniform pair bound $G = N^n g(N)$ on $\iota = Q_n(N)$, Lemma~\ref{lem:cell-hs}(c) verifies~\eqref{eq:cell-sq-hyp}, and Proposition~\ref{prop:copies-mesh}(b) gives the reverse inequality $\le \frac{4}{3} k$, a contradiction.
+
+Now optimize the speed at $w := \sqrt{12 C / (n + 4)} > 0$. At this choice, $w^{-2} \cdot \frac{4 C}{n + 4} = \frac{1}{3}$, so exactly two-thirds of the trace term remains:
+\[
+  w^{-1}\frac{2\omega_n}{n+2} - w^{-3} C \frac{8\omega_n}{(n+2)(n+4)}
+    = \frac{2}{3}\, w^{-1} \frac{2\omega_n}{n+2}
+    = \frac{4}{3}\cdot \frac{\omega_n \sqrt{n + 4}}{(n + 2)\sqrt{12 C}}
+    = \frac{4}{3}\cdot \frac{M_{n+1}\, \omega_{n+1}}{2\pi}.
+\]
+Applying Lemma~\ref{lem:scaling} with $s = \sqrt{\Lambda}$ to $\tilde{\Omega} = \sqrt{\Lambda}\,\Omega$ (whose volume is $\Lambda^{(n+1)/2}|\Omega|$) converts $k < M_{n+1} W_{n+1}(\Omega, \Lambda)$ directly into~\eqref{eq:moment-unit}, proving~(a).
+
+\emph{Part (b).} For $d \ge 4$, the inequality $S_d < M_d$ cancels positive common factors and reduces to $2\sqrt{12 C} < \pi\sqrt{d + 3}$. Squaring both sides gives $48 C = 62.064 < 3.14^2 \cdot 7 = 69.0172 < \pi^2(d + 3)$, which holds for all $d \ge 4$.
+
+\emph{Part (c).} Write $d = n + 1$ with $n \ge 0$. By log-convexity of the Gamma function (Bohr--Mollerup theorem), at $x = \frac{n+1}{2} > 0$ we have
+\[
+  \Gamma\!\left(\frac{n}{2} + 1\right)^{\!2}
+    = \Gamma\!\left(\frac{1}{2} x + \frac{1}{2}(x + 1)\right)^{\!2}
+    \le \Gamma(x)\,\Gamma(x + 1)
+    = \frac{n + 1}{2}\,\Gamma\!\left(\frac{n + 1}{2}\right)^{\!2}.
+\]
+Multiplying by $\pi^n$ and dividing by $\Gamma(\frac{n}{2}+1)^2 \Gamma(\frac{n+1}{2})^2$ via $\omega_m = \pi^{m/2}/\Gamma(m/2+1)$ yields the ball-volume inequality
+\begin{equation}
+\label{eq:ball-logconv}
+  (n + 1)\,\omega_{n+1}^2 \le 2\pi\,\omega_n^2 \qquad (n \ge 0).
+\end{equation}
+Notice also that $(n + 2)^2 = n^2 + 4n + 4 \le n^2 + 5n + 4 = (n + 4)(n + 1)$ for all $n \ge 0$, and numerically
+\[
+  \left(\frac{159}{250}\right)^{\!2} \cdot 12 C
+    = \frac{25281}{62500} \cdot \frac{15516}{1000}
+    = 6.276159936 < 6.28 < 2\pi.
+\]
+Combining these three inequalities gives
+\begin{align*}
+  \left(\frac{159}{250}\,(n + 2)\sqrt{12 C}\,\omega_{n+1}\right)^{\!2}
+    &\le 2\pi\,(n + 4)(n + 1)\,\omega_{n+1}^2 \\
+    &\le 2\pi\,(n + 4)\cdot 2\pi\,\omega_n^2
+    = \bigl(2\pi\,\omega_n \sqrt{n + 4}\bigr)^2,
+\end{align*}
+and taking square roots yields $\frac{159}{250} \le M_{n+1}$.
+
+\emph{Part (d)} follows immediately from~(a) and~(c).
+\end{proof}
+
+%======================================================================
+\section{Lean 4 Formalization and Verification}
+\label{sec:formalization}
+%======================================================================
+
+The proofs of Theorems~\ref{thm:slicing} and~\ref{thm:moment}, Corollary~\ref{cor:planar}, and all supporting definitions, lemmas, and propositions in Sections~\ref{sec:riccati}--\ref{sec:moment} are formally verified in Lean~4 (\texttt{leanprover/lean4:v4.35.0} with Mathlib \texttt{v4.35.0}) in the package \code{TruthMines/NeumannSlicing} (17 Lean modules, 3,837 lines total) at the pinned repository snapshot
+\begin{center}
+  \small\url{https://github.com/tomato414941/truth-mines/tree/1c7326e90665a1b236118600693d87bac5e93f2f/TruthMines/NeumannSlicing}\\[2pt]
+  {\footnotesize commit SHA \texttt{1c7326e90665a1b236118600693d87bac5e93f2f}}\\
+  {\footnotesize package tree SHA \texttt{24500ec6ce1a574874305c97a72e7abc6807d9df}}
+\end{center}
+Beyond Mathlib, the transitive local import closure of \code{TruthMines/NeumannSlicing} consists of these 17 package modules together with 2 companion modules (195 lines total) under \code{TruthMines/NeumannCount/} (tree SHA \code{a122956c753cc4c2266096292f6f8b2ec470390c}), the Lean package accompanying our earlier preprint~\cite{Tanaka2026}, which supply the Euclidean-space abbreviation \code{Space} and the radial ball-moment integrals \code{ballMass}, \code{mass_formula}, \code{first_moment}, and \code{second_moment} (19 local modules, 4,032 lines in total, with zero dependencies on \code{TruthMines/Core/}).
+
+\paragraph{Verification protocol and axiom audit.}
+All 19 modules in the transitive local import closure were compiled from a clean detached worktree at the pinned snapshot and audited against compiled \texttt{.olean} artifacts with
+\begin{center}
+  {\footnotesize\texttt{lake build TruthMines.NeumannSlicing.Uniform TruthMines.NeumannSlicing.Dimensions TruthMines.NeumannSlicing.Counting}}\\
+  {\footnotesize\texttt{python3 -E -B tools/verify\_lean.py -{}-compiled -{}-require-compiled \textbackslash}}\\
+  {\footnotesize\texttt{TruthMines/NeumannCount/Fourier.lean TruthMines/NeumannCount/Moments.lean TruthMines/NeumannSlicing/*.lean}}
+\end{center}
+The verifier reported \texttt{[PASS]} for each of the 19 modules and zero \texttt{[FAIL]}, recording 147 public theorem records across the 19 modules (135 in the 17 package modules, including 99 explicit public \texttt{theorem} declarations together with 36 automatically generated constructor-injectivity, size, congruence, and structure-projection lemmas, plus 12 in the 2 companion \code{NeumannCount} modules), with zero \texttt{sorry}, zero \texttt{axiom}, zero \texttt{native\_decide}, and zero external proof certificates.
+Explicit \texttt{\#print axioms} checks on the 14 principal declarations
+\begin{center}
+  {\footnotesize\texttt{neumann\_slicing, neumann\_moment, neumann\_uniform, neumann\_planar, slicingFraction\_two,}}\\
+  {\footnotesize\texttt{slicingFraction\_three, kroger\_lt\_slicingFraction, uniform\_le\_momentFraction, slicing\_lt\_moment,}}\\
+  {\footnotesize\texttt{path\_index, quadPhase, square\_rate, overlap\_le, lattice\_overlap}}
+\end{center}
+confirm dependence solely on the standard Lean axioms (\texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}).
+
+\paragraph{Formal scope and fidelity notes.}
+We record four points in the correspondence between the mathematical text and the Lean~4 formalization:
+\begin{enumerate}[label=\textup{(\arabic*)},nosep]
+  \item \emph{Variational vs.\ spectral statements.} The formalized theorems conclude \code{ManyBelow} (Definition~\ref{def:many-below}) for every bounded Borel measurable set $\Omega \subset \R^d$ without any openness, boundary regularity, or compactness hypothesis. The extension to bounded Lebesgue measurable sets by null-set replacement, the standard min--max translation to Neumann eigenvalues $N_{\mathrm{N}}(\Omega, \Lambda)$, and the planar eigenvalue inequality $\mu_k(\Omega)|\Omega| \le \frac{3\pi^2}{2} k$ in Remark~\ref{rem:planar} are expository context and are not separately formalized in Lean.
+  \item \emph{Asymptotics, table entries, and expository remarks.} The Stirling asymptotics $S_d \sim 4/\sqrt{2\pi d}$ and $\lim_{d\to\infty} M_d = \sqrt{\pi/(6C)}$ in Remark~\ref{rem:asymptotics}, the scalar comparison in Remark~\ref{rem:scalar-eff}, the numerical decimal entries in Table~\ref{tab:comparison} (other than the exact identities $S_2 = 8/(3\pi)$ and $S_3 = 3/4$ and the lower bound $M_d \ge 159/250$), and the literature comparisons in Section~\ref{sec:intro} are expository context and are not formalized in Lean.
+  \item \emph{Proof-level factorization.} In Proposition~\ref{prop:phases}(b), Lean proves the inequality form $m - m^2 \le (m + t^2) f_{\mathrm{q}}(t)$ of~\eqref{eq:quad-rate-scalar} directly (\code{quad_rate} in \code{QuadraticAngle.lean}), whereas the text displays the completing-the-square identity from which it follows. Likewise, Proposition~\ref{prop:copies-mesh}(a) is proved in Lean by combining \code{copies_level} in \code{Level.lean} with the internal lemma \code{fixed_frequencies} in \code{Counting.lean}, whereas Proposition~\ref{prop:copies-mesh}(b) invokes \code{copies_path} in \code{Level.lean} directly through the internal lemmas \code{copies_moment} and \code{fixed_frequencies_moment} (and helper definition \code{scaleError}) in \code{Uniform.lean}.
+  \item \emph{Index conventions.} Coordinates on $\R^{n+1}$ are indexed by \code{Fin (n+1)} starting at $0$ in Lean (matching $x_0$ for the slicing coordinate and $x_1, \dots, x_n$ for the transverse coordinates in Sections~\ref{sec:discretization}--\ref{sec:moment}).
+\end{enumerate}
+
+Table~\ref{tab:lean-map} summarizes the correspondence across all 17 package modules of \texttt{TruthMines/\allowbreak NeumannSlicing/} (namespace \texttt{TruthMines.\allowbreak NeumannSlicing}) and the 2 companion modules under \code{TruthMines/NeumannCount/}.
+
+\begin{table}[p]
+\centering
+\caption{Correspondence between mathematical results and Lean~4 declarations across all 17 modules of \code{TruthMines/NeumannSlicing/} (namespace \code{TruthMines.NeumannSlicing}) and the 2 imported modules of \code{TruthMines/NeumannCount/}.}
+\label{tab:lean-map}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.25\textwidth} >{\raggedright\arraybackslash}p{0.21\textwidth} >{\raggedright\arraybackslash}p{0.49\textwidth} @{}}
+\toprule
+Paper reference & Module & Lean~4 declaration \\
+\midrule
+Definition~\ref{def:many-below}, Prop.~\ref{prop:copies-mesh}(a), Lemma~\ref{lem:scaling}, Theorem~\ref{thm:slicing}(a) & \lean{Counting.lean} & \lean{ManyBelow}, \lean{many_of_negative}, \lean{le_of_errors}, \lean{exists_mesh}, \lean{many_scale}, \lean{slicingFraction}, \lean{neumann_slicing} \\
+Theorem~\ref{thm:slicing}(b)--(c), Corollary~\ref{cor:planar} & \lean{Dimensions.lean} & \lean{ball_gamma}, \lean{slicingFraction_two}, \lean{slicingFraction_three}, \lean{kroger_lt_slicingFraction}, \lean{neumann_planar} \\
+Prop.~\ref{prop:copies-mesh}(b), Lemma~\ref{lem:cell-hs}(c), Theorem~\ref{thm:moment}(a)--(d) & \lean{Uniform.lean} & \lean{Mesh.cellOp_sq_trace}, \lean{momentFraction}, \lean{neumann_moment}, \lean{uniform_le_momentFraction}, \lean{slicing_lt_moment}, \lean{neumann_uniform} \\
+Definition~\ref{def:phase}, Lemma~\ref{lem:phase-steps}, Proposition~\ref{prop:phases}(a) & \lean{Angle.lean} & \lean{Phase}, \lean{taylor_of_lipschitz}, \lean{arctanPhase}, \lean{Phase.free_step}, \lean{Phase.angle}, \lean{Phase.angle_klein} \\
+Proposition~\ref{prop:phases}(b) & \lean{QuadraticAngle.lean} & \lean{quadDensity}, \lean{quad_rate}, \lean{quadPhase} \\
+Theorem~\ref{thm:path-index}, Proposition~\ref{prop:phases} rates & \lean{Riccati.lean} & \lean{pathEnergy}, \lean{reTrace}, \lean{Rate}, \lean{path_index}, \lean{trace_rate}, \lean{square_rate} \\
+Lemma~\ref{lem:copies-index} & \lean{Copies.lean} & \lean{Negative}, \lean{index_conditions}, \lean{copies_index} \\
+Lemma~\ref{lem:transition} & \lean{Transition.lean} & \lean{Transition}, \lean{exists_transition} \\
+Lemma~\ref{lem:box-parseval} & \lean{Box.lean} & \lean{mode}, \lean{field}, \lean{box}, \lean{OnLattice}, \lean{box_parseval} \\
+Hermitian Gram forms & \lean{Forms.lean} & \lean{lpMap}, \lean{gram}, \lean{gramOp}, \lean{gramOp_symm}, \lean{norm_le_of_form} \\
+Mesh trial functions & \lean{Trial.lean} & \lean{diffCoef}, \lean{diffCoef_norm}, \lean{Mesh}, \lean{Mesh.cell}, \lean{Mesh.trial}, \lean{Mesh.trialSlope}, \lean{Mesh.trial_smooth}, \lean{Mesh.trial_fderiv_zero}, \lean{Mesh.trial_fderiv_succ} \\
+Cellwise energy bounds & \lean{Cell.lean} & \lean{perturb_upper}, \lean{perturb_lower}, \lean{Mesh.Covers}, \lean{Mesh.piece_mass_le}, \lean{Mesh.piece_grad_le}, \lean{Mesh.slope_piece}, \lean{Mesh.mass_piece}, \lean{Mesh.grad_piece} \\
+Proposition~\ref{prop:cell-dom}, periodic-copies bound & \lean{Level.lean} & \lean{Mesh.form}, \lean{Mesh.potential}, \lean{Mesh.height}, \lean{Mesh.shift}, \lean{Mesh.cellOp}, \lean{Mesh.cellOp_upper}, \lean{Mesh.cellOp_norm}, \lean{cellOp_trace_sum}, \lean{Mesh.form_le}, \lean{copies_path}, \lean{copies_level} \\
+Lemma~\ref{lem:lattice-limit} & \lean{Lattice.lean} & \lean{freqSq}, \lean{freqBall}, \lean{frequencies}, \lean{frequencies_finite}, \lean{lattice_limit} \\
+Lemma~\ref{lem:cell-hs}(a)--(c) & \lean{Entries.lean} & \lean{gram_integral}, \lean{Mesh.potential_entry}, \lean{Mesh.piece_bessel}, \lean{Mesh.potential_sq_trace} \\
+Proposition~\ref{prop:overlap} & \lean{Overlap.lean} & \lean{overlapRatio}, \lean{overlap}, \lean{overlap_measurable}, \lean{overlap_integrable}, \lean{overlap_le} \\
+Lemma~\ref{lem:lattice-overlap} & \lean{LatticeOverlap.lean} & \lean{wide}, \lean{lattice_overlap} \\
+\midrule
+Euclidean space & \lean{NeumannCount/Fourier.lean} & \lean{Space} \\
+Radial ball moments & \lean{NeumannCount/Moments.lean} & \lean{ballMass}, \lean{mass_pos}, \lean{mass_formula}, \lean{mean_power}, \lean{first_moment}, \lean{second_moment} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

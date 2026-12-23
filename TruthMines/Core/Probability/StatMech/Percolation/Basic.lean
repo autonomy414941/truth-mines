@@ -88,6 +88,10 @@ theorem trans (h₁ : ConnectedIn G ω S x y) (h₂ : ConnectedIn G ω S y z) :
     ConnectedIn G ω S x z :=
   connectedIn_iff.2 ⟨h₁.left_mem, (connectedIn_iff.1 h₁).2.trans (connectedIn_iff.1 h₂).2⟩
 
+theorem symm (h : ConnectedIn G ω S x y) : ConnectedIn G ω S y x :=
+  let ⟨w, hw⟩ := h
+  ⟨w.reverse, by simpa using hw⟩
+
 theorem of_adj (h : (openGraph G ω).Adj x y) (hx : x ∈ S) (hy : y ∈ S) :
     ConnectedIn G ω S x y :=
   connectedIn_iff.2 ⟨hx, .single ⟨h, hy⟩⟩
@@ -112,21 +116,34 @@ theorem transfer (h : ConnectedIn G ω S x y)
     exact ih.trans (.of_adj (openGraph_adj.2 ⟨hadj.1, H b c hb hc hadj.1 hadj.2⟩)
       ih.right_mem hbc.2)
 
-/-- A path from `C` to its complement has a last edge leaving `C`. -/
+/-- The points of a path to `y` are joined to `y`. -/
+theorem of_forall (h : ConnectedIn G ω S x y) (hT : ∀ z, ConnectedIn G ω S z y → z ∈ T) :
+    ConnectedIn G ω T x y := by
+  obtain ⟨hx, h'⟩ := connectedIn_iff.1 h
+  clear h
+  induction h' using Relation.ReflTransGen.head_induction_on with
+  | refl => exact .refl (hT _ (.refl hx))
+  | @head a b hab hb ih =>
+    have hb : ConnectedIn G ω S b y := connectedIn_iff.2 ⟨hab.2, hb⟩
+    exact (of_adj hab.1 (hT a ((of_adj hab.1 hx hab.2).trans hb)) (hT b hb)).trans (ih hab.2)
+
+/-- A path in `T` from `C` to its complement has a last edge leaving `C`. -/
 theorem exists_last_exit (h : ConnectedIn G ω T x y) (hx : x ∈ C) (hy : y ∉ C) :
-    ∃ a ∈ C, ∃ b, (openGraph G ω).Adj a b ∧ ConnectedIn G ω Cᶜ b y := by
-  have key : ConnectedIn G ω Cᶜ x y ∨
-      ∃ a ∈ C, ∃ b, (openGraph G ω).Adj a b ∧ ConnectedIn G ω Cᶜ b y := by
-    have h' := (connectedIn_iff.1 h).2
+    ∃ a ∈ T ∩ C, ∃ b, (openGraph G ω).Adj a b ∧ ConnectedIn G ω (T \ C) b y := by
+  have key : ConnectedIn G ω (T \ C) x y ∨
+      ∃ a ∈ T ∩ C, ∃ b, (openGraph G ω).Adj a b ∧ ConnectedIn G ω (T \ C) b y := by
+    have hyT := h.right_mem
+    obtain ⟨hxT, h'⟩ := connectedIn_iff.1 h
     clear h hx
     induction h' using Relation.ReflTransGen.head_induction_on with
-    | refl => exact .inl (.refl hy)
+    | refl => exact .inl (.refl ⟨hyT, hy⟩)
     | @head a b hab _ ih =>
-      refine ih.elim (fun hb ↦ ?_) .inr
+      refine (ih hab.2).elim (fun hb ↦ ?_) .inr
       by_cases ha : a ∈ C
-      · exact .inr ⟨a, ha, b, hab.1, hb⟩
-      · exact .inl ((of_adj hab.1 ha hb.left_mem).trans hb)
-  exact key.resolve_left fun h ↦ h.left_mem hx
+      · exact .inr ⟨a, ⟨hxT, ha⟩, b, hab.1, hb⟩
+      · have haT : a ∈ T \ C := ⟨hxT, ha⟩
+        exact .inl ((of_adj hab.1 haT hb.left_mem).trans hb)
+  exact key.resolve_left fun h ↦ h.left_mem.2 hx
 
 /-- A path from `C` to its complement has a first edge leaving `C`. -/
 theorem exists_first_exit (h : ConnectedIn G ω T x y) (hx : x ∈ C) (hy : y ∉ C) :
@@ -139,6 +156,25 @@ theorem exists_first_exit (h : ConnectedIn G ω T x y) (hx : x ∈ C) (hy : y �
     by_cases hb : b ∈ C
     · exact ⟨b, hb, c, hbc.2, hy, hbc.1, connectedIn_iff.2 ⟨hxT, hab⟩⟩
     · exact ih hb
+
+/-- Let `φ` increase by at most `1` along each edge. A path on which `φ` takes a value `≤ c` at the
+first point and a value `≥ c` at the last one ends with a path from the level `c` above this
+level. -/
+theorem exists_level {φ : V → ℤ} (hφ : ∀ a b, G.Adj a b → φ b ≤ φ a + 1) {c : ℤ}
+    (h : ConnectedIn G ω S x y) (hx : φ x ≤ c) (hy : c ≤ φ y) :
+    ∃ z, φ z = c ∧ ConnectedIn G ω S x z ∧ ConnectedIn G ω (S ∩ {v | c ≤ φ v}) z y := by
+  rcases hy.eq_or_lt with hy | hy
+  · exact ⟨y, hy.symm, h, .refl ⟨h.right_mem, hy.le⟩⟩
+  · obtain ⟨a, ⟨haS, ha⟩, b, hab, hb⟩ :=
+      h.exists_last_exit (C := {v | φ v ≤ c}) hx (not_le.2 hy)
+    have ha : φ a ≤ c := ha
+    have hbc : ¬ φ b ≤ c := hb.left_mem.2
+    have := hφ a b (openGraph_adj.1 hab).1
+    have ha' : a ∈ S ∩ {v | c ≤ φ v} := ⟨haS, show c ≤ φ a by omega⟩
+    have hb' : ConnectedIn G ω (S ∩ {v | c ≤ φ v}) b y :=
+      hb.mono subset_rfl fun v hv ↦ ⟨hv.1, show c ≤ φ v from (not_le.1 hv.2).le⟩
+    have hay := (of_adj hab ha' hb'.left_mem).trans hb'
+    exact ⟨a, by omega, h.trans (hay.mono subset_rfl Set.inter_subset_left).symm, hay⟩
 
 end ConnectedIn
 
@@ -220,6 +256,13 @@ theorem ConnectedIn.map (φ : G ≃g G) (h : ConnectedIn G (Sym2.map φ ⁻¹' �
   have hadj := openGraph_adj.1 hab.1
   exact openGraph_adj.2 ⟨φ.map_adj_iff.2 hadj.1, hadj.2⟩
 
+theorem ConnectedIn.comap (φ : G ≃g G) (h : ConnectedIn G ω T (φ x) (φ y))
+    (hT : ∀ z, φ z ∈ T → z ∈ S) : ConnectedIn G (Sym2.map φ ⁻¹' ω) S x y := by
+  have hω : Sym2.map φ.symm ⁻¹' (Sym2.map φ ⁻¹' ω) = ω := by
+    ext e; induction e; simp
+  have h' := ConnectedIn.map (T := S) φ.symm (hω.symm ▸ h) fun z hz ↦ hT _ (by simpa using hz)
+  simpa using h'
+
 theorem mem_cluster_map (φ : G ≃g G) :
     φ y ∈ cluster G ω (φ x) ↔ y ∈ cluster G (Sym2.map φ ⁻¹' ω) x := by
   let ψ : openGraph G (Sym2.map φ ⁻¹' ω) ≃g openGraph G ω :=
@@ -233,6 +276,14 @@ theorem setBernoulli_preimage_automorphism (φ : G ≃g G) {A : Set (Set (Sym2 V
     setBer(G.edgeSet, p) {ω | Sym2.map φ ⁻¹' ω ∈ A} = setBer(G.edgeSet, p) A :=
   setBernoulli_preimage_of_injective (Sym2.map.injective φ.injective)
     (fun e ↦ by induction e; simp [φ.map_adj_iff]) hA p
+
+/-- An automorphism which maps the configurations of `A` into `B` shows that `A` is not more likely
+than `B`. -/
+theorem measureReal_le_of_automorphism (φ : G ≃g G) {A B : Set (Set (Sym2 V))}
+    (hA : MeasurableSet A) (h : ∀ ω, Sym2.map φ ⁻¹' ω ∈ A → ω ∈ B) (p : I) :
+    setBer(G.edgeSet, p).real A ≤ setBer(G.edgeSet, p).real B := by
+  rw [measureReal_def, measureReal_def, ← setBernoulli_preimage_automorphism φ hA p]
+  exact ENNReal.toReal_mono (measure_ne_top _ _) (measure_mono h)
 
 /-! ## Escape events -/
 
@@ -327,27 +378,35 @@ theorem measurableSet_escapes (Λ : Finset V) (T : Set V) (x : V) :
   measurableSet_of_dependsOn (F := edgesMeeting G Λ)
     ((dependsOn_escapes Λ T x).mono fun _ h ↦ h.1)
 
+/-- The union of the clusters in `S` of the points of `X` is explored through edges in `S` which
+meet it. -/
+theorem dependsOn_clustersIn_eq (S : Finset V) {X : Set V} (C : Set V) (hX : X ⊆ S) :
+    DependsOn (coordEvent {ω | {y | ∃ x ∈ X, ConnectedIn G ω S x y} = C})
+      {e ∈ edgesMeeting G S | (∀ z ∈ e, z ∈ S) ∧ ∃ z ∈ e, z ∈ C} := by
+  refine dependsOn_coordEvent_of_imp fun ω ω' H h ↦ ?_
+  have h' : ∀ y, (∃ x ∈ X, ConnectedIn G ω S x y) ↔ y ∈ C := fun y ↦ Set.ext_iff.1 h y
+  have key {a b : V} (ha : a ∈ C) (hb : b ∈ S) (hab : G.Adj a b) : s(a, b) ∈ ω ↔ s(a, b) ∈ ω' := by
+    have haS : a ∈ (S : Set V) := let ⟨_, _, h⟩ := (h' a).2 ha; h.right_mem
+    refine H _ ⟨mem_edgesMeeting.2 ⟨hab, a, haS, by simp⟩, ?_, a, by simp, ha⟩
+    simpa using ⟨haS, hb⟩
+  ext y
+  refine ⟨fun ⟨x, hx, hy⟩ ↦ ?_, fun hy ↦ ?_⟩
+  · by_contra hyC
+    obtain ⟨a, ha, b, hb, hbC, hab, -⟩ :=
+      ConnectedIn.exists_first_exit hy ((h' x).1 ⟨x, hx, .refl (hX hx)⟩) hyC
+    have hadj := openGraph_adj.1 hab
+    obtain ⟨z, hz, hza⟩ := (h' a).2 ha
+    exact hbC ((h' b).1 ⟨z, hz, hza.trans (.of_adj
+      (openGraph_adj.2 ⟨hadj.1, (key ha hb hadj.1).2 hadj.2⟩) hza.right_mem hb)⟩)
+  · obtain ⟨x, hx, hxy⟩ := (h' y).2 hy
+    exact ⟨x, hx, hxy.transfer fun a b ha hb hab hω ↦
+      (key ((h' a).1 ⟨x, hx, ha⟩) hb.right_mem hab).1 hω⟩
+
 /-- The cluster of `x` in `S` is explored through edges in `S` which meet the cluster. -/
 theorem dependsOn_clusterIn_eq (S : Finset V) (x : V) (C : Set V) (hx : x ∈ S) :
     DependsOn (coordEvent {ω | {y | ConnectedIn G ω S x y} = C})
       {e ∈ edgesMeeting G S | (∀ z ∈ e, z ∈ S) ∧ ∃ z ∈ e, z ∈ C} := by
-  refine dependsOn_coordEvent_of_imp fun ω ω' H h ↦ ?_
-  have h' : ∀ y, ConnectedIn G ω S x y ↔ y ∈ C := fun y ↦ Set.ext_iff.1 h y
-  have key {a b : V} (ha : a ∈ C) (hb : b ∈ S) (hab : G.Adj a b) : s(a, b) ∈ ω ↔ s(a, b) ∈ ω' := by
-    have haS : a ∈ (S : Set V) := ((h' a).2 ha).right_mem
-    refine H _ ⟨mem_edgesMeeting.2 ⟨hab, a, haS, by simp⟩, ?_, a, by simp, ha⟩
-    simpa using ⟨haS, hb⟩
-  ext y
-  refine ⟨fun hy ↦ ?_, fun hy ↦ ?_⟩
-  · by_contra hyC
-    obtain ⟨a, ha, b, hb, hbC, hab, -⟩ :=
-      ConnectedIn.exists_first_exit hy ((h' x).1 (.refl hx)) hyC
-    have hadj := openGraph_adj.1 hab
-    have hxa := (h' a).2 ha
-    exact hbC ((h' b).1 (hxa.trans (.of_adj
-      (openGraph_adj.2 ⟨hadj.1, (key ha hb hadj.1).2 hadj.2⟩) hxa.right_mem hb)))
-  · exact ((h' y).2 hy).transfer fun a b ha hb hab hω ↦
-      (key ((h' a).1 ha) hb.right_mem hab).1 hω
+  simpa using dependsOn_clustersIn_eq (X := {x}) S C (by simpa using hx)
 
 /-- The set of vertices of `Λ` which do not escape `Λ` is explored through edges which are not
 contained in it. -/
