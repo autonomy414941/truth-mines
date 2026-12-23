@@ -25,7 +25,7 @@ local notation "q" => (v.asIdeal.absNorm : ℂ)
 section RawWeight
 
 open Set Metric MeasureTheory MeasureTheory.Measure Topology
-open scoped ENNReal Classical
+open scoped ENNReal NNReal Classical
 
 open Arith Intertwining
 
@@ -68,10 +68,9 @@ theorem simpleRawWeight_cutoff_integrable {n : ℕ} {i j : Fin n} (α : Fin n �
   let r : ℂ := (α i : ℂ)/α j
   let k := simpleRawWeight v r
   let f := simpleIntertwiningKernel v α h 1
-  let C := max (v.asIdeal.absNorm : ℝ) (max 1 ‖r⁻¹‖)
-  let D := C^m*C^m
-  have hC : 1≤C := (le_max_left _ _).trans (le_max_right _ _)
-  have hD : 0≤D := by positivity
+  let D₊ : ℝ≥0 := (Finset.Icc (0 : ℤ) m).sup (fun z => ‖q^z * r^(-z)‖₊)
+  let D : ℝ := D₊
+  have hD : 0 ≤ D := by positivity
   have hDint : Integrable ((closedBall (0:Fv) 1).indicator (fun _ => D)) μ := by
     apply IntegrableOn.integrable_indicator _ measurableSet_closedBall
     exact (continuous_const : Continuous (fun _x : Fv => D)).continuousOn.integrableOn_compact
@@ -105,20 +104,11 @@ theorem simpleRawWeight_cutoff_integrable {n : ℕ} {i j : Fin n} (α : Fin n �
           change ‖x⁻¹‖ ≤ v.step^m at hwin
           apply (zpow_right_strictMono₀ v.one_lt_step).le_iff_le.mp
           simpa only [← hinv,zpow_natCast] using hwin
-        let t := (v.ord a).toNat
-        have ht : (t:ℤ) = v.ord a := Int.toNat_of_nonneg hlow
-        have htt : t≤m := by omega
-        rw [Set.indicator_of_mem hO]
-        have hn : ‖k x‖ = (v.asIdeal.absNorm : ℝ)^t * ‖r⁻¹‖^t := by
-          rw [hka,← ht,_root_.zpow_neg,zpow_natCast,zpow_natCast,← inv_pow,norm_mul,norm_pow,norm_pow]
-          simp
-        have hq : (v.asIdeal.absNorm : ℝ) ^ t ≤ C ^ m :=
-          (pow_le_pow_left₀ (by positivity) (le_max_left _ _) _).trans
-            ((pow_right_mono₀ hC) htt)
-        have hrb : ‖r⁻¹‖^t ≤ C^m :=
-          (pow_le_pow_left₀ (norm_nonneg _) ((le_max_right _ _).trans (le_max_right _ _)) _).trans
-            ((pow_right_mono₀ hC) htt)
-        exact (hn.le.trans (mul_le_mul hq hrb (by positivity) (by positivity))).trans (le_add_of_nonneg_right (norm_nonneg (f x)))
+        rw [Set.indicator_of_mem hO, hka]
+        have hb : ‖q^v.ord a * r^(-v.ord a)‖₊ ≤ D₊ :=
+          Finset.le_sup (f := fun z => ‖q^z * r^(-z)‖₊) (Finset.mem_Icc.mpr ⟨hlow, hhigh⟩)
+        exact (show ‖q^v.ord a * r^(-v.ord a)‖ ≤ D from hb).trans
+          (le_add_of_nonneg_right (norm_nonneg (f x)))
       · rw [Set.indicator_of_notMem hO,zero_add,hka]
         have hgt : 1<‖(a:Fv)‖ := by
           change 1<‖x‖

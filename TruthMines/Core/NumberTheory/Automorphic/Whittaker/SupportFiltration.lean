@@ -237,22 +237,22 @@ private theorem eval_zero_of_span_translates (ψ : U →* ℂˣ) (J : Subgroup U
     rw [twistedSeries_value,hf u,mul_zero]
   exact hker hz
 
+/-- One compact averaging level covers the relevant part of a flag cell
+and contains a stabilizer with nontrivial character. -/
+abbrev levelCoversFlagCell (ψ : U →* ℂˣ) (S : Set X) (w : W) (m : ℕ) : Prop :=
+  (∀ q : ↥(flagCell (F := Fv) w), q.val ∈ S →
+    ∃ u : U, u ∈ unipotentLevel v m ∧ u • cellBase (F := Fv) w = q) ∧
+  ∃ u : U, u ∈ unipotentLevel v m ∧ ψ u ≠ 1 ∧
+    Gn.perm Fv w * u.val * (Gn.perm Fv w)⁻¹ ∈ upperBorel (F := Fv) n
+
 /-- One level works for every vector whose flag support is contained in
 the same compact set at the indicated rank. -/
 theorem exists_level_covering_compact_support (ψ : U →* ℂˣ) (hψ : SmoothGeneric ψ)
     (r : ℕ) (hr : r < reverseScore n) {S : Set X} (hS : IsCompact S)
     (hf : S ⊆ scoreAtLeast v r) :
-    ∃ M : ℕ, ∀ w : W, permutationScore w = r →
-      (∀ q : ↥(flagCell (F := Fv) w), q.val ∈ S →
-        ∃ u : U, u ∈ unipotentLevel v M ∧ u • cellBase (F := Fv) w = q) ∧
-      ∃ u : U, u ∈ unipotentLevel v M ∧ ψ u ≠ 1 ∧
-        Gn.perm Fv w * u.val * (Gn.perm Fv w)⁻¹ ∈ upperBorel (F := Fv) n := by
+    ∃ M : ℕ, ∀ w : W, permutationScore w = r → levelCoversFlagCell v ψ S w M := by
   classical
-  let coverCell (w : W) (m : ℕ) : Prop :=
-    (∀ q : ↥(flagCell (F := Fv) w), q.val ∈ S →
-      ∃ u : U, u ∈ unipotentLevel v m ∧ u • cellBase (F := Fv) w = q) ∧
-    ∃ u : U, u ∈ unipotentLevel v m ∧ ψ u ≠ 1 ∧
-      Gn.perm Fv w * u.val * (Gn.perm Fv w)⁻¹ ∈ upperBorel (F := Fv) n
+  let coverCell (w : W) (m : ℕ) := levelCoversFlagCell v ψ S w m
   have hcover (w : W) : ∃ m, permutationScore w = r → coverCell w m := by
     by_cases hw : permutationScore w = r
     · have hne : w ≠ L := by
@@ -281,11 +281,7 @@ theorem exists_level_covering_compact_support (ψ : U →* ℂˣ) (hψ : SmoothG
 in the same compact support bound and at the same chosen level. -/
 theorem higher_support_of_fixed_span (ψ : U →* ℂˣ)
     (r M : ℕ) {S : Set X} (hS : S ⊆ scoreAtLeast v r)
-    (hCover : ∀ w : W, permutationScore w = r →
-      (∀ q : ↥(flagCell (F := Fv) w), q.val ∈ S →
-        ∃ u : U, u ∈ unipotentLevel v M ∧ u • cellBase (F := Fv) w = q) ∧
-      ∃ u : U, u ∈ unipotentLevel v M ∧ ψ u ≠ 1 ∧
-        Gn.perm Fv w * u.val * (Gn.perm Fv w)⁻¹ ∈ upperBorel (F := Fv) n)
+    (hCover : ∀ w : W, permutationScore w = r → levelCoversFlagCell v ψ S w M)
     (f z : Vπ) (hf : flagSupport v α f ⊆ S)
     (hspan : z ∈ Submodule.span ℂ (Set.range fun u : (unipotentLevel v M).toSubgroup =>
       (twistedSeries v α ψ) u.val f))

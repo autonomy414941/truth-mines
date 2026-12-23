@@ -252,44 +252,31 @@ theorem character_integral_window (χ : Multiplicative Fv →* ℂˣ)
     (m : ℕ) (y : Fv) :
     (∫ t in B m, charVal v χ t * rootWindow v y t ∂μ) =
       (B m).indicator (charVal v χ) y := by
-  by_cases hy : y ∈ B m
-  · rw [Set.indicator_of_mem hy,← integral_indicator (rootCutoff_measurable v m)]
-    let f : Fv → ℂ := (B m).indicator (fun t => charVal v χ t * rootWindow v y t)
-    change (∫ t, f t ∂μ) = _
-    calc
-      _ = ∫ t, f (y+t) ∂μ := (MeasureTheory.integral_add_left_eq_self f y).symm
-      _ = ∫ t, (B 0).indicator (fun _ => charVal v χ y) t ∂μ := by
-        apply integral_congr_ae
-        apply Filter.Eventually.of_forall
-        intro t
-        change f (y+t) = (B 0).indicator (fun _ => charVal v χ y) t
-        have he : y+t-y = t := by abel
-        by_cases ht : t ∈ B 0
-        · have hyt : y+t ∈ B m := (rootCutoff v m).add_mem hy (rootCutoff_mono v (Nat.zero_le m) ht)
-          have ht1 : ‖t‖≤1 := by simpa [rootCutoff_eq_ball v 0,mem_closedBall,dist_zero_right] using ht
-          rw [show f (y+t) = (B m).indicator
-            (fun x => charVal v χ x * rootWindow v y x) (y+t) from rfl,
-            Set.indicator_of_mem hyt,rootWindow,he,Set.indicator_of_mem ht,Set.indicator_of_mem ht,mul_one]
-          unfold charVal
-          change (χ (Multiplicative.ofAdd y * Multiplicative.ofAdd t) : ℂ) = _
-          rw [map_mul,hO t ht1,mul_one]
-        · simp [f,rootWindow,he,ht]
-      _ = _ := by
-        rw [integral_indicator (rootCutoff_measurable v 0)]
-        change (∫ _ in (rootCutoff v 0 : Set Fv), charVal v χ y ∂μ) = _
-        rw [rootCutoff_eq_ball,pow_zero]
-        simp [integral_const,measureReal_def]
-  · rw [Set.indicator_of_notMem hy]
-    have hW (t : Fv) (ht : t ∈ B m) : rootWindow v y t = 0 := by
-      apply Set.indicator_of_notMem
-      intro hw
-      have hsub : t-y ∈ rootCutoff v m := rootCutoff_mono v (Nat.zero_le m) hw
-      have hEq : t-(t-y)=y := by abel
-      exact hy (hEq ▸ (rootCutoff v m).sub_mem ht hsub)
-    calc
-      _ = ∫ t in B m, (0 : ℂ) ∂μ := setIntegral_congr_fun (rootCutoff_measurable v m)
-        (fun t ht => by simp only [hW t ht, mul_zero])
-      _ = _ := integral_zero _ _
+  let f := (B m).indicator (fun t => charVal v χ t * rootWindow v y t)
+  have hshift (t : Fv) : f (y+t) = (B 0).indicator (fun _ => (B m).indicator (charVal v χ) y) t := by
+    have he : y+t-y = t := by abel
+    by_cases ht : t ∈ B 0
+    · have htm := rootCutoff_mono v (Nat.zero_le m) ht
+      have hm : y+t ∈ B m ↔ y ∈ B m := by
+        refine ⟨fun h => ?_, fun h => (rootCutoff v m).add_mem h htm⟩
+        change y ∈ rootCutoff v m
+        simpa only [add_sub_cancel_right] using (rootCutoff v m).sub_mem h htm
+      by_cases hy : y ∈ B m
+      · have ht1 : ‖t‖ ≤ 1 := by
+          simpa [rootCutoff_eq_ball v 0,mem_closedBall,dist_zero_right] using ht
+        simp only [f,rootWindow,he,indicator_of_mem (hm.mpr hy),indicator_of_mem ht,
+          indicator_of_mem hy,mul_one]
+        change (χ (Multiplicative.ofAdd y * Multiplicative.ofAdd t) : ℂ) = _
+        rw [map_mul,hO t ht1,mul_one]
+        rfl
+      · simp only [f, indicator_of_notMem (hy ∘ hm.mp), indicator_of_mem ht, indicator_of_notMem hy]
+    · simp [f,rootWindow,he,ht]
+  rw [← integral_indicator (rootCutoff_measurable v m)]
+  change (∫ t, f t ∂μ) = _
+  rw [← MeasureTheory.integral_add_left_eq_self f y]
+  simp_rw [hshift]
+  rw [integral_indicator (rootCutoff_measurable v 0),rootCutoff_eq_ball,pow_zero]
+  simp [integral_const,measureReal_def]
 
 theorem character_window_fubini (χ : Multiplicative Fv →* ℂˣ)
     (hc : Continuous (charVal v χ))

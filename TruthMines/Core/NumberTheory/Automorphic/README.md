@@ -159,17 +159,10 @@ global multiplicity-one theorem.
 
 ## Unramified Casselman–Shalika
 
-[Whittaker/Spherical/CasselmanShalika.lean](Whittaker/Spherical/CasselmanShalika.lean)
-evaluates the Haar-normalized spherical Whittaker function at every finite
-place, positive rank, and integral coweight for a conductor-zero character.
-The dominant value is the upper Borel half-modulus times the integral
-Schur character and `∏_{i<j} (1 − q⁻¹ α_i/α_j)`, including repeated or
-reducible parameters. It vanishes off that chamber. See
-[Casselman–Shalika, Theorem 5.4 (p. 227)](https://numdam.org/item/CM_1980__41_2_207_0.pdf#page=22)
-and [Lemma 5.1 (p. 224)](https://numdam.org/item/CM_1980__41_2_207_0.pdf#page=19).
-[Tau Ceti's Schur bialternant](https://github.com/TauCetiProject/TauCeti/blob/cd41bffcb343151b3e58c89392e206b11fe78c1c/TauCeti/RingTheory/MvPolynomial/Symmetric/Schur/Bialternant.lean#L273-L322)
-formalizes the algebraic identity, not the local Whittaker integral or its
-normalization; no external code is imported.
+[The all-rank finite-place formula](Whittaker/Spherical/CasselmanShalika.lean)
+evaluates the actual Haar-normalized spherical Whittaker function, including
+repeated parameters and vanishing off the dominant chamber. See
+[Casselman–Shalika, Theorem 5.4 and Lemma 5.1](https://numdam.org/item/CM_1980__41_2_207_0.pdf#page=22).
 
 ## Spherical Godement–Jacquet integral
 
