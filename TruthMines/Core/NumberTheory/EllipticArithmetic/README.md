@@ -54,6 +54,41 @@ declarations and continues to use them. The minimal local polynomial module
 uses and re-exports the same coordinate proofs and field-only point
 bijection, so its point count requires no extra decidable equality.
 
+## Mordell–Weil theorem
+
+[MordellWeil.lean](MordellWeil.lean) proves `mordellWeil`: for every
+elliptic Weierstrass curve over every number field `K`, Mathlib's group of
+`K`-rational points (including the point at infinity) is finitely generated
+(Silverman, *The Arithmetic of Elliptic Curves*, VIII.6.7). The proof is the
+classical complete `2`-descent followed by the height descent.
+
+- [MordellWeil/TwoDescent.lean](MordellWeil/TwoDescent.lean) defines the
+  `x - e` descent homomorphism `E(F) → Fˣ/(Fˣ)²` for a split model
+  `y² = (x - e₁)(x - e₂)(x - e₃)` over any field, with values in the existing
+  Core square classes `SingleFold.Descent.Classes`. It halves explicitly every
+  point in the common kernel of the maps for `e₁` and `e₂` when `2 ≠ 0`
+  (Silverman X.1.4).
+- [MordellWeil/PowerClasses.lean](MordellWeil/PowerClasses.lean) proves
+  `finite_selmerGroup`: Mathlib's Selmer group `K⟮S, n⟯`
+  (`IsDedekindDomain.selmerGroup` over `𝓞 K`) is finite for every finite set
+  `S` of primes and every `n > 0` (Silverman VIII.1.6). Mathlib lists this
+  finiteness as a TODO. `mk_mem_selmerGroup_iff` expresses membership through
+  the Core `ordPlace`, and the proof uses the finiteness of the class group and
+  Dirichlet's unit theorem.
+- [MordellWeil/SplitModel.lean](MordellWeil/SplitModel.lean) shows that
+  every descent value has even order at each finite place where the roots are
+  integral with unit differences, so the descent values lie in `L⟮S, 2⟯`.
+  Hence `2 E(L)` has finite index for a split model over a number field `L`. Mathlib's naive height, approximate
+  parallelogram law and Northcott property then give finite generation
+  through `AddCommGroup.fg_of_descent'`.
+- `mordellWeil` completes the square over `K` and passes to the splitting
+  field of the two-division cubic, whose roots are distinct because `Δ ≠ 0`.
+  The injective Core map `baseChangePointHom` embeds `E(K)` into the finitely
+  generated group over that field.
+
+No bound on the rank, computation of generators, or comparison with the Core
+Selmer and Tate–Shafarevich groups is claimed.
+
 ## Néron–Tate heights and regulator lattices
 
 [Heights/CanonicalHeight.lean](Heights/CanonicalHeight.lean) contains the

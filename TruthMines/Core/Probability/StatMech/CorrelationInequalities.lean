@@ -139,7 +139,7 @@ theorem harris_of_dependsOn {F : Finset ι} (hA : DependsOn (coordEvent A) F)
 theorem exists_isUpperSet_local_symmDiff_le (hA : MeasurableSet A) (hA' : IsUpperSet A) (p : I)
     {ε : ENNReal} (hε : 0 < ε) : ∃ (F : Finset ι) (A' : Set (Set ι)),
       DependsOn (coordEvent A') F ∧ IsUpperSet A' ∧ setBer(u, p) (symmDiff A' A) ≤ 3 * ε := by
-  obtain ⟨F, H, hF, hH⟩ := exists_local_symmDiff_lt (u := u) hA p hε
+  obtain ⟨F, H, hF, hH⟩ := exists_local_symmDiff_lt setBer(u, p) hA hε
   set P := setBer(u, p)
   have hHm := measurableSet_of_dependsOn hF
   -- `A'` is the event that `A` has conditional probability more than `1 / 2` given the trace on `F`.
@@ -236,27 +236,36 @@ theorem harris_fkg (hAm : MeasurableSet A) (hBm : MeasurableSet B) (hA : IsUpper
   have e₂ : P.real A * P.real B' ≤ P.real A' * P.real B' + ε / 4 := by nlinarith
   linarith
 
-/-- **Square-root trick.** Finitely many increasing events fail simultaneously with probability at
-least the product of the probabilities that each of them fails. So if a union of `n` increasing
-events with equal probabilities is likely, then each of them is likely. -/
-theorem prod_measureReal_compl_le {κ : Type*} (s : Finset κ) {A : κ → Set (Set ι)}
-    (hAm : ∀ k, MeasurableSet (A k)) (hA : ∀ k, IsUpperSet (A k)) (p : I) :
-    ∏ k ∈ s, setBer(u, p).real (A k)ᶜ ≤ setBer(u, p).real (⋃ k ∈ s, A k)ᶜ := by
+/-- **Square-root trick** for positively associated laws. Finitely many increasing events fail
+simultaneously with probability at least the product of the probabilities that each of them fails.
+So if a union of `n` increasing events with equal probabilities is likely, then each of them is
+likely. -/
+theorem prod_measureReal_compl_le_of_fkg {μ : Measure (Set ι)} [IsProbabilityMeasure μ]
+    (hμ : ∀ A B : Set (Set ι), MeasurableSet A → MeasurableSet B → IsUpperSet A → IsUpperSet B →
+      μ.real A * μ.real B ≤ μ.real (A ∩ B)) {κ : Type*} (s : Finset κ) {A : κ → Set (Set ι)}
+    (hAm : ∀ k, MeasurableSet (A k)) (hA : ∀ k, IsUpperSet (A k)) :
+    ∏ k ∈ s, μ.real (A k)ᶜ ≤ μ.real (⋃ k ∈ s, A k)ᶜ := by
   classical
   induction s using Finset.induction_on with
   | empty => simp
   | insert k s hk ih =>
     have hBm : MeasurableSet (⋃ k ∈ s, A k) := s.measurableSet_biUnion fun k _ ↦ hAm k
     have hB : IsUpperSet (⋃ k ∈ s, A k) := isUpperSet_iUnion₂ fun k _ ↦ hA k
-    have h₁ := harris_fkg (u := u) (hAm k) hBm (hA k) hB p
-    have h₂ := measureReal_union_add_inter (μ := setBer(u, p)) (s := A k) hBm
+    have h₁ := hμ _ _ (hAm k) hBm (hA k) hB
+    have h₂ := measureReal_union_add_inter (μ := μ) (s := A k) hBm
       (measure_ne_top _ _) (measure_ne_top _ _)
-    have h₃ : (0 : ℝ) ≤ setBer(u, p).real (A k)ᶜ := measureReal_nonneg
+    have h₃ : (0 : ℝ) ≤ μ.real (A k)ᶜ := measureReal_nonneg
     rw [Finset.prod_insert hk, Finset.set_biUnion_insert]
     refine (mul_le_mul_of_nonneg_left ih h₃).trans ?_
     rw [probReal_compl_eq_one_sub (hAm k), probReal_compl_eq_one_sub hBm,
       probReal_compl_eq_one_sub ((hAm k).union hBm)]
     linarith
+
+/-- The square-root trick for Bernoulli random sets. -/
+theorem prod_measureReal_compl_le {κ : Type*} (s : Finset κ) {A : κ → Set (Set ι)}
+    (hAm : ∀ k, MeasurableSet (A k)) (hA : ∀ k, IsUpperSet (A k)) (p : I) :
+    ∏ k ∈ s, setBer(u, p).real (A k)ᶜ ≤ setBer(u, p).real (⋃ k ∈ s, A k)ᶜ :=
+  prod_measureReal_compl_le_of_fkg (fun _ _ hAm hBm hA hB ↦ harris_fkg hAm hBm hA hB p) s hAm hA
 
 /-! ## Disjoint occurrence -/
 

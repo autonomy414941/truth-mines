@@ -231,22 +231,27 @@ theorem dist_map (φ : G ≃g G) {x y : V} (h : G.Reachable x y) :
   refine (dist_map_le φ h).antisymm ?_
   simpa using dist_map_le φ.symm (φ.reachable_iff.2 h)
 
+omit [G.LocallyFinite] in
+/-- The cluster of `φ x` reaches distance `n` if and only if the cluster of `x` does after the
+configuration is transported by `φ`. -/
+theorem far_map (φ : G ≃g G) (x : V) (n : ℕ) :
+    far G (φ x) n = {ω | Sym2.map φ ⁻¹' ω ∈ far G x n} := by
+  ext ω
+  have hd {y : V} (hy : y ∈ cluster G (Sym2.map φ ⁻¹' ω) x) :
+      G.dist (φ x) (φ y) = G.dist x y :=
+    dist_map φ (SimpleGraph.Reachable.mono inf_le_left hy)
+  constructor
+  · rintro ⟨y, hy, hn⟩
+    obtain ⟨y, rfl⟩ := φ.surjective y
+    have hy := (mem_cluster_map φ).1 hy
+    exact ⟨y, hy, hd hy ▸ hn⟩
+  · rintro ⟨y, hy, hn⟩
+    exact ⟨φ y, (mem_cluster_map φ).2 hy, (hd hy).symm ▸ hn⟩
+
 /-- The probability of reaching distance `n` is the same from `x` and from `φ x`. -/
 theorem measureReal_far_map (φ : G ≃g G) (x : V) (n : ℕ) (p : I) :
     setBer(G.edgeSet, p).real (far G (φ x) n) = setBer(G.edgeSet, p).real (far G x n) := by
-  have h : far G (φ x) n = {ω | Sym2.map φ ⁻¹' ω ∈ far G x n} := by
-    ext ω
-    have hd {y : V} (hy : y ∈ cluster G (Sym2.map φ ⁻¹' ω) x) :
-        G.dist (φ x) (φ y) = G.dist x y :=
-      dist_map φ (SimpleGraph.Reachable.mono inf_le_left hy)
-    constructor
-    · rintro ⟨y, hy, hn⟩
-      obtain ⟨y, rfl⟩ := φ.surjective y
-      have hy := (mem_cluster_map φ).1 hy
-      exact ⟨y, hy, hd hy ▸ hn⟩
-    · rintro ⟨y, hy, hn⟩
-      exact ⟨φ y, (mem_cluster_map φ).2 hy, (hd hy).symm ▸ hn⟩
-  rw [measureReal_def, measureReal_def, h, setBernoulli_preimage_automorphism φ
+  rw [measureReal_def, measureReal_def, far_map, setBernoulli_preimage_automorphism φ
     (measurableSet_of_dependsOn (dependsOn_far x n))]
 
 /-! ## Exponential decay -/
