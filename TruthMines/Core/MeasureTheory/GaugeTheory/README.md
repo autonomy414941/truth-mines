@@ -768,3 +768,14 @@ trace-zero chart, cubic log-linear error, chart independence, and
 two-sided equivariance. The native Wilson rectangular Stokes word gives
 the small-curvature condition for its averaged contours and proves
 covariance under the existing site gauge transformation.
+
+### Oriented surface holonomy
+
+[`SurfaceHolonomy.lean`](SurfaceHolonomy.lean) gives the compact-group Frobenius
+surface-word formula for every genus. The holonomy is the ordered product
+of commutators of independent pairs of Haar edges. For an irreducible unitary
+representation of dimension `d`, averaging its matrix at the holonomy times
+a fixed boundary element multiplies its boundary matrix by `d^(-2g)`.
+`SurfaceHolonomy.frobenius_surface_integral` integrates any absolutely
+summable normalized-character expansion directly over all Haar handles.
+This is an exact group integration identity, not a claim about a continuum limit.
