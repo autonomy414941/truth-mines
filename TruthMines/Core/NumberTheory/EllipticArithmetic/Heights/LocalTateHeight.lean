@@ -149,6 +149,25 @@ private theorem lower_of_reconstruction {r s C : ℝ} (hr : 0 < r) (hC : 0 < C)
     _ ≤ C * r ^ 2 * s := h
     _ = s * C * r ^ 2 := by ring
 
+private theorem radius_addSubEval_lower (v : AbsoluteValue K ℝ) (W : WeierstrassCurve K)
+    [W.IsElliptic] (x : Fin 3 → K) (hx : x ≠ 0) {B : ℝ} (hB : 0 < B)
+    (hBX : radius v (fun ij ↦ (inversePolynomials W ij).eval x) ≤ B * radius v x ^ 2) :
+    radius v x ^ 2 / (3 * B) ≤ radius v (addSubEval W x) := by
+  have hlinear := v.iSup_abv_linearMap_apply_le
+    (fun ij ↦ (inversePolynomials W ij).eval x) (addSubEval W x)
+  change radius v (fun i ↦ ∑ j, (inversePolynomials W (i, j)).eval x * addSubEval W x j) ≤
+    (Nat.card (Fin 3) : ℝ) * radius v (fun ij ↦ (inversePolynomials W ij).eval x) *
+      radius v (addSubEval W x) at hlinear
+  rw [radius_reconstruction, Nat.card_fin] at hlinear
+  apply lower_of_reconstruction (radius_pos v hx) (by positivity)
+  calc
+    radius v x ^ 4 ≤ (3 : ℝ) * radius v (fun ij ↦ (inversePolynomials W ij).eval x) *
+        radius v (addSubEval W x) := hlinear
+    _ ≤ 3 * (B * radius v x ^ 2) * radius v (addSubEval W x) := by
+      gcongr
+      exact radius_nonneg _ _
+    _ = 3 * B * radius v x ^ 2 * radius v (addSubEval W x) := by ring
+
 /-- Uniform two-sided radius distortion of the addition–subtraction map, using its homogeneous inverse certificate. -/
 theorem radius_addSubEval_bounded (v : AbsoluteValue K ℝ) (W : WeierstrassCurve K)
     [W.IsElliptic] :
@@ -159,22 +178,7 @@ theorem radius_addSubEval_bounded (v : AbsoluteValue K ℝ) (W : WeierstrassCurv
   obtain ⟨B, hB, hB'⟩ := iSup_eval_bound v (isHomogeneous_inversePolynomials W)
   refine ⟨max A (3 * B), hA.trans (le_max_left _ _), ?_⟩
   intro x hx
-  have hBX := hB' x
-  have hlinear := v.iSup_abv_linearMap_apply_le
-    (fun ij ↦ (inversePolynomials W ij).eval x) (addSubEval W x)
-  change radius v (fun i ↦ ∑ j, (inversePolynomials W (i, j)).eval x * addSubEval W x j) ≤
-    (Nat.card (Fin 3) : ℝ) * radius v (fun ij ↦ (inversePolynomials W ij).eval x) *
-      radius v (addSubEval W x) at hlinear
-  rw [radius_reconstruction, Nat.card_fin] at hlinear
-  have hlower : radius v x ^ 2 / (3 * B) ≤ radius v (addSubEval W x) := by
-    apply lower_of_reconstruction (radius_pos v hx) (by linarith)
-    calc
-      radius v x ^ 4 ≤ (3 : ℝ) * radius v (fun ij ↦ (inversePolynomials W ij).eval x) *
-          radius v (addSubEval W x) := hlinear
-      _ ≤ 3 * (B * radius v x ^ 2) * radius v (addSubEval W x) := by
-        gcongr
-        exact radius_nonneg _ _
-      _ = 3 * B * radius v x ^ 2 * radius v (addSubEval W x) := by ring
+  have hlower := radius_addSubEval_lower v W x hx (zero_lt_one.trans_le hB) (hB' x)
   exact ⟨(div_le_div_of_nonneg_left (sq_nonneg _) (by linarith) (le_max_right _ _)).trans hlower,
     (hA' x).trans (mul_le_mul_of_nonneg_right (le_max_left _ _) (sq_nonneg _))⟩
 
@@ -218,6 +222,59 @@ theorem logDuplicationRatio_eq_log_radius_duplicationLift (v : AbsoluteValue K �
   simpa only [Matrix.cons_val_zero, Matrix.cons_val_one] using
     congrArg (fun R ↦ Real.log R - 4 * Real.log (radius v P.xRep)) hr
 
+private theorem logDuplicationRatio_bounds_of_radius (v : AbsoluteValue K ℝ)
+    (W : WeierstrassCurve K) (P : W.toAffine.Point) {A C : ℝ} (hApos : 0 < A) (hCpos : 0 < C)
+    (hlowRadius : radius v (P.sym2x P) ^ 2 / C ≤ radius v (addSubEval W (P.sym2x P)))
+    (huppRadius : radius v (addSubEval W (P.sym2x P)) ≤ A * radius v (P.sym2x P) ^ 2) :
+    -Real.log C ≤ logDuplicationRatio v W P ∧
+      logDuplicationRatio v W P ≤ Real.log (4 * A) := by
+  let r := radius v P.xRep
+  let s := radius v (P.sym2x P)
+  let t := radius v (addSubEval W (P.sym2x P))
+  have hr : 0 < r := radius_pos _ P.xRep_ne_zero
+  have hs : 0 ≤ s := radius_nonneg ..
+  have hlow : r ^ 4 / C ≤ t := calc
+    r ^ 4 / C = (r ^ 2) ^ 2 / C := by ring
+    _ ≤ s ^ 2 / C :=
+      div_le_div_of_nonneg_right (pow_le_pow_left₀ (sq_nonneg _) (radius_sq_le_sym2x_self v P) 2)
+        hCpos.le
+    _ ≤ t := hlowRadius
+  have hupp : t ≤ (4 * A) * r ^ 4 := calc
+    t ≤ A * s ^ 2 := huppRadius
+    _ ≤ A * (2 * r ^ 2)^2 :=
+      mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hs (radius_sym2x_self_le v P) 2) hApos.le
+    _ = (4 * A) * r ^ 4 := by ring
+  have ht : 0 < t := (by positivity : 0 < r ^ 4 / C).trans_le hlow
+  have hll := Real.log_le_log (by positivity : 0 < r ^ 4 / C) hlow
+  have hlu := Real.log_le_log ht hupp
+  rw [Real.log_div (by positivity : r ^ 4 ≠ 0) hCpos.ne', Real.log_pow] at hll
+  rw [Real.log_mul (by positivity : 4 * A ≠ 0) (by positivity : r ^ 4 ≠ 0), Real.log_pow] at hlu
+  change -Real.log C ≤ Real.log t - 4 * Real.log r ∧
+    Real.log t - 4 * Real.log r ≤ Real.log (4 * A)
+  norm_num at hll hlu
+  exact ⟨by linarith only [hll], by linarith only [hlu]⟩
+
+/-- A forward bound on the addition–subtraction map and an inverse bound on the
+actual discriminant-scaled certificate give signed bounds for the duplication ratio. -/
+theorem logDuplicationRatio_bounds_of_addSubMap_eval (v : AbsoluteValue K ℝ)
+    (W : WeierstrassCurve K) [W.IsElliptic] (P : W.toAffine.Point) {A B : ℝ}
+    (hA : 0 < A) (hB : 0 < B)
+    (hforward : ∀ i, v ((W.addSubMap i).eval (P.sym2x P)) ≤ A * radius v (P.sym2x P) ^ 2)
+    (hinverse : ∀ ij, v ((W.addSubMapCoeff ij).eval (P.sym2x P)) ≤
+      v W.Δ * (B * radius v (P.sym2x P) ^ 2)) :
+    -Real.log (3 * B) ≤ logDuplicationRatio v W P ∧
+      logDuplicationRatio v W P ≤ Real.log (4 * A) := by
+  have hvΔ : 0 < v W.Δ := v.pos (isUnit_iff_ne_zero.mp (W.isElliptic_iff.mp ‹W.IsElliptic›))
+  have hi : radius v (fun ij ↦ (inversePolynomials W ij).eval (P.sym2x P)) ≤
+      B * radius v (P.sym2x P) ^ 2 := by
+    apply radius_le
+    intro ij
+    rw [inversePolynomials, eval_mul, eval_C, Units.val_inv_eq_inv_val, W.coe_Δ', v.map_mul,
+      map_inv₀ v, ← div_eq_inv_mul, div_le_iff₀ hvΔ, mul_comm]
+    exact hinverse ij
+  exact logDuplicationRatio_bounds_of_radius v W P hA (by positivity)
+    (radius_addSubEval_lower v W _ (P.sym2x_ne_zero P) hB hi) (radius_le v _ hforward)
+
 /-- A single finite bound controls the local logarithmic duplication ratio
 on the entire point group, including the identity and two-torsion. -/
 theorem logDuplicationRatio_bounded (v : AbsoluteValue K ℝ) (W : WeierstrassCurve K)
@@ -227,33 +284,10 @@ theorem logDuplicationRatio_bounded (v : AbsoluteValue K ℝ) (W : WeierstrassCu
   have hCpos : 0 < C := by positivity
   have hC4 : 1 ≤ 4 * C := by linarith
   refine ⟨Real.log (4 * C), Real.log_nonneg hC4, fun P ↦ ?_⟩
-  let r := radius v P.xRep
-  let s := radius v (P.sym2x P)
-  let t := radius v (addSubEval W (P.sym2x P))
-  have hr : 0 < r := radius_pos _ P.xRep_ne_zero
-  have hs : 0 ≤ s := radius_nonneg ..
-  have hp := hC' (P.sym2x P) (P.sym2x_ne_zero P)
-  have hlow : r ^ 4 / C ≤ t := calc
-    r ^ 4 / C = (r ^ 2) ^ 2 / C := by ring
-    _ ≤ s ^ 2 / C :=
-      div_le_div_of_nonneg_right (pow_le_pow_left₀ (sq_nonneg _) (radius_sq_le_sym2x_self v P) 2)
-        hCpos.le
-    _ ≤ t := hp.1
-  have hupp : t ≤ (4 * C) * r ^ 4 := calc
-    t ≤ C * s ^ 2 := hp.2
-    _ ≤ C * (2 * r ^ 2)^2 :=
-      mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hs (radius_sym2x_self_le v P) 2) hCpos.le
-    _ = (4 * C) * r ^ 4 := by ring
-  have ht : 0 < t := (by positivity : 0 < r ^ 4 / C).trans_le hlow
-  have hll := Real.log_le_log (by positivity : 0 < r ^ 4 / C) hlow
-  have hlu := Real.log_le_log ht hupp
+  obtain ⟨hl, hu⟩ := hC' (P.sym2x P) (P.sym2x_ne_zero P)
+  obtain ⟨hl', hu'⟩ := logDuplicationRatio_bounds_of_radius v W P hCpos hCpos hl hu
   have hlg := Real.log_le_log hCpos (show C ≤ 4 * C by linarith)
-  rw [Real.log_div (by positivity : r ^ 4 ≠ 0) hCpos.ne', Real.log_pow] at hll
-  rw [Real.log_mul (by positivity : 4 * C ≠ 0) (by positivity : r ^ 4 ≠ 0), Real.log_pow] at hlu
-  change |Real.log t - 4 * Real.log r| ≤ Real.log (4 * C)
-  apply abs_le.mpr
-  norm_num at hll hlu
-  constructor <;> linarith only [hll, hlu, hlg]
+  exact abs_le.mpr ⟨(neg_le_neg hlg).trans hl', hu'⟩
 
 private theorem logDuplicationRatio_eq_zero_of_unit_coeffs
     {v : AbsoluteValue K ℝ} (hv : IsNonarchimedean v) (W : WeierstrassCurve K) [W.IsElliptic]

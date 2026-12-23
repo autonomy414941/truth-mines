@@ -72,6 +72,20 @@ theorem exists_integral_singular_specialization (W : WeierstrassCurve K)
     exact hP ⟨.some (residue O X) (residue O Y) hN,X,Y,rfl,rfl,rfl,rfl⟩
   · exact (hP ⟨0,hInf⟩).elim
 
+/-- An affine point of a good-reduction minimal equation belongs to the
+genuine smooth reduction subgroup. -/
+theorem some_mem_placeNativeSmoothReductionSubgroup_of_goodReduction
+    (W : WeierstrassCurve K) [W.IsElliptic] [W.IsMinimal O] (hGood : W.HasGoodReduction O)
+    {x y : K} (h : W.toAffine.Nonsingular x y) :
+    Affine.Point.some x y h ∈ placeNativeSmoothReductionSubgroup v W := by
+  by_contra hSing
+  obtain ⟨X,Y,_,_,hEq,hSingR⟩ := exists_integral_singular_specialization v W h hSing
+  let : (W.reduction O).IsElliptic :=
+    (WeierstrassCurve.hasGoodReduction_iff_isElliptic_reduction O).mp hGood
+  have hr : (W.reduction O).toAffine.Equation (residue O X) (residue O Y) :=
+    hEq.map (residue O)
+  exact hSingR ((W.reduction O).toAffine.equation_iff_nonsingular.mp hr)
+
 /-- The genuine identity residue disk E₁ as an additive subgroup. -/
 def placeNativeFormalDisc (W : WeierstrassCurve K)
     [W.IsElliptic] [W.IsIntegral O] : AddSubgroup W.toAffine.Point :=
