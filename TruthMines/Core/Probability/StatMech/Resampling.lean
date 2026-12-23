@@ -74,9 +74,9 @@ theorem measurePreserving_merge (F : Finset ι) (p : I) :
   rw [map_prod_map _ _ hS hS, map_map hmerge (hS.prodMap hS), hc, ← map_map hS hm, hP]
 
 /-- Every measurable event is approximated by local events. -/
-theorem exists_local_symmDiff_lt (hA : MeasurableSet A) (p : I) {ε : ENNReal}
-    (hε : 0 < ε) : ∃ (F : Finset ι) (H : Set (Set ι)), DependsOn (coordEvent H) F ∧
-      setBer(u, p) (symmDiff H A) < ε := by
+theorem exists_local_symmDiff_lt (μ : Measure (Set ι)) [IsFiniteMeasure μ] (hA : MeasurableSet A)
+    {ε : ENNReal} (hε : 0 < ε) : ∃ (F : Finset ι) (H : Set (Set ι)), DependsOn (coordEvent H) F ∧
+      μ (symmDiff H A) < ε := by
   classical
   let C : Set (Set (Set ι)) := {H | ∃ F : Finset ι, DependsOn (coordEvent H) F}
   have hC : IsSetRing C := by
@@ -97,7 +97,7 @@ theorem exists_local_symmDiff_lt (hA : MeasurableSet A) (p : I) {ε : ENNReal}
         (MeasurableSpace.measurableSet_generateFrom ⟨{i}, dependsOn_mem i⟩)
     exact fun s hs ↦ by simpa using this hs
   obtain ⟨H, ⟨F, hF⟩, hH⟩ := exists_measure_symmDiff_lt_of_generateFrom_isSetRing
-    (μ := setBer(u, p)) hC ⟨{Set.univ}, Set.countable_singleton _,
+    (μ := μ) hC ⟨{Set.univ}, Set.countable_singleton _,
       Set.singleton_subset_iff.2 ⟨∅, fun _ _ _ ↦ rfl⟩, by simp⟩ hgen hA hε
   exact ⟨F, H, hF, hH⟩
 
@@ -130,7 +130,7 @@ theorem measure_eq_zero_or_one_of_finite_symmDiff (hA : MeasurableSet A)
   -- Approximate `A` by a local event.
   have hsq : setBer(u, p).real A = setBer(u, p).real A * setBer(u, p).real A := by
     refine eq_of_abs_sub_le_all fun ε hε ↦ ?_
-    obtain ⟨F, H, hH, hε'⟩ := exists_local_symmDiff_lt (u := u) hA p
+    obtain ⟨F, H, hH, hε'⟩ := exists_local_symmDiff_lt setBer(u, p) hA
       (ε := ENNReal.ofReal (ε / 2)) (by simpa using hε)
     have hd : setBer(u, p).real (symmDiff H A) ≤ ε / 2 :=
       ENNReal.toReal_le_of_le_ofReal (by positivity) hε'.le

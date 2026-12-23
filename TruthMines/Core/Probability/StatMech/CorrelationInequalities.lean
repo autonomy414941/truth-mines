@@ -139,7 +139,7 @@ theorem harris_of_dependsOn {F : Finset ι} (hA : DependsOn (coordEvent A) F)
 theorem exists_isUpperSet_local_symmDiff_le (hA : MeasurableSet A) (hA' : IsUpperSet A) (p : I)
     {ε : ENNReal} (hε : 0 < ε) : ∃ (F : Finset ι) (A' : Set (Set ι)),
       DependsOn (coordEvent A') F ∧ IsUpperSet A' ∧ setBer(u, p) (symmDiff A' A) ≤ 3 * ε := by
-  obtain ⟨F, H, hF, hH⟩ := exists_local_symmDiff_lt (u := u) hA p hε
+  obtain ⟨F, H, hF, hH⟩ := exists_local_symmDiff_lt setBer(u, p) hA hε
   set P := setBer(u, p)
   have hHm := measurableSet_of_dependsOn hF
   -- `A'` is the event that `A` has conditional probability more than `1 / 2` given the trace on `F`.
