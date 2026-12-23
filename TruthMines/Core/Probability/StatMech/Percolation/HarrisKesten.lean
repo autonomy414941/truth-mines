@@ -83,7 +83,7 @@ theorem measureReal_faceEvent_le (m n : ℕ) (i j : ι) (s t : ℤˣ) (p : I) :
     setBer((integerLattice ι).edgeSet, p).real (faceEvent m n i s) ≤
       setBer((integerLattice ι).edgeSet, p).real (faceEvent m n j t) := by
   classical
-  let φ := latticeSignedPerm (t * s) (Equiv.swap i j)
+  let φ := latticeSignedPerm (fun _ ↦ t * s) (Equiv.swap i j)
   have hφ {k : ℕ} (z : ι → ℤ) (hz : z ∈ (cube ι k : Set (ι → ℤ))) : φ z ∈ cube ι k :=
     mem_cube.2 fun l ↦ by
       rw [latticeSignedPerm_apply]
@@ -270,10 +270,8 @@ private theorem compl_crossing_subset (m n : ℕ) :
       have := abs_le.1 (mem_cube.1 h 0)
       simp only [e, latticeShift_apply, Pi.add_apply, Matrix.cons_val_zero] at this
       omega
-  have hyz : ConnectedIn G η R y (e z) := by
-    obtain ⟨w, hw⟩ := hay
-    have hya : ConnectedIn G η R y a := ⟨w.reverse, by simpa using hw⟩
-    exact hya.trans ((hab.mono subset_rfl ((cube_mono n.le_succ).trans hcR)).trans hbz)
+  have hyz : ConnectedIn G η R y (e z) :=
+    hay.symm.trans ((hab.mono subset_rfl ((cube_mono n.le_succ).trans hcR)).trans hbz)
   have hfin := hyz.map (T := (rectangle (2 * (n + 1) + 1) (2 * (n + 1)) : Set (Fin 2 → ℤ))) τ
     fun v hv ↦ by
       have h1 := abs_le.1 hv.2.2
