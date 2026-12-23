@@ -69,7 +69,7 @@ the covered function are the unramified Rankin–Selberg product itself.
 
 [WeilQuotient.lean](WeilQuotient.lean) specializes the compact-open Weil
 formula to every finite place of every number field and every rank. It uses
-the existing unitriangular subgroup \`Gn.N\` and Mathlib's actual coset space,
+the existing unitriangular subgroup `Gn.N` and Mathlib's actual coset space,
 with inversion for left quotients. The quotient measurable structure is
 the Borel structure of the quotient topology, and its measure is regular
 and invariant under the right group action without assumptions on
@@ -81,13 +81,13 @@ the hyperspecial subgroup mass one and agrees with the determinant-weighted
 matrix measure from Godement–Jacquet. Its right invariance uses the same
 native left and right matrix Jacobians and one determinant density.
 
-- \`lintegral_unipotentWeil\` and \`integral_unipotentWeil\` integrate,
+- `lintegral_unipotentWeil` and `integral_unipotentWeil` integrate,
   respectively, every nonnegative measurable test and every measurable
   integrable complex test.
-- \`leftUnipotentQuotientMeasure_restrict_integralGroup\` identifies the
+- `leftUnipotentQuotientMeasure_restrict_integralGroup` identifies the
   measure on the hyperspecial image, of mass one, with the restricted
   group-Haar pushforward.
-- \`integral_leftUnipotentQuotient_hyperspecialOrbit\` integrates on every
+- `integral_leftUnipotentQuotient_hyperspecialOrbit` integrates on every
   hyperspecial orbit by Haar averaging on that subgroup with the reciprocal
   unipotent stabilizer mass. The test need not be right fixed.
 
