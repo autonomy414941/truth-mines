@@ -6,6 +6,7 @@ public import TruthMines.Core.NumberTheory.Arith.CFT.FieldLocal
 public import TruthMines.Core.NumberTheory.Arith.CFT.GalMatch
 public import TruthMines.Core.NumberTheory.Arith.Adele.Ideal
 public import TruthMines.Core.NumberTheory.Arith.Place.Infinity
+public import TruthMines.Core.NumberTheory.Arith.Place.AdicCompletionComparison
 public import TruthMines.Core.NumberTheory.Arith.Place.RelativeLemmas
 public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.LFunction.ClassFieldTheory
 
@@ -40,6 +41,9 @@ open TruthMines.Core.NumberTheory.Arith.Local
 open TruthMines.Core.NumberTheory.Arith.CFT
 
 namespace TruthMines.CyclicCubicTwoPartBsd
+
+-- Preserve the existing name; its only implementation is now in Core.
+export TruthMines.Core.NumberTheory.Arith (adicCompletionAlgEquivPlaceCompletion)
 
 private theorem pow_eq_of_mod_eq_aux {M : Type*} [CommMonoid M] {ζ : M} {p : ℕ}
     (hζ : ζ ^ p = 1) {a b : ℕ} (hab : a % p = b % p) :
@@ -253,81 +257,6 @@ theorem inert_ne_conductor_cyclicCubicField (p : ℕ) [hp : Fact p.Prime] (hp3 :
   have hp_dvd1 : (p : ℤ) ∣ 1 := ⟨b.repr z 0, hrepr⟩
   have hp1 : p = 1 := Int.natCast_dvd_natCast.mp hp_dvd1 |> Nat.dvd_one.mp
   exact hp.out.ne_one hp1
-
-/-- Canonical `K`-algebra equivalence `(Place.fin v).Completion ≃ₐ[K] v.adicCompletion K` between
-the normalized absolute-value completion in `TruthMines.Core.NumberTheory.Arith` and Mathlib's
-`HeightOneSpectrum.adicCompletion`. -/
-def adicCompletionAlgEquivPlaceCompletion (v : HeightOneSpectrum (𝓞 K)) :
-    (Place.fin v).Completion ≃ₐ[K] v.adicCompletion K := by
-  let vp : FinPlace K := v
-  let f : K →+* v.adicCompletion K := algebraMap K (v.adicCompletion K)
-  have hf_norm : ∀ x : K, ‖f x‖ = vp.abv x ^ vp.deg := by
-    intro x
-    rw [vp.abv_pow_deg, FinPlace.mathlib, FinitePlace.equivHeightOneSpectrum_symm_apply]
-    rfl
-  let f₀ : WithAbs vp.abv →+* v.adicCompletion K :=
-    f.comp (WithAbs.equiv vp.abv).toRingHom
-  have hf₀_norm : ∀ x : WithAbs vp.abv, ‖f₀ x‖ = ‖x‖ ^ vp.deg := fun x ↦ hf_norm x.ofAbs
-  have hf₀_cont : Continuous f₀ := by
-    refine continuous_of_continuousAt_zero f₀.toAddMonoidHom ?_
-    rw [ContinuousAt, map_zero, Metric.tendsto_nhds_nhds]
-    intro ε hε
-    have hd_pos : (0 : ℝ) < (vp.deg : ℝ) := Nat.cast_pos.mpr vp.deg_pos
-    refine ⟨ε ^ (vp.deg : ℝ)⁻¹, Real.rpow_pos_of_pos hε _, fun x hx ↦ ?_⟩
-    rw [dist_zero_right] at hx ⊢
-    change ‖f₀ x‖ < ε
-    rw [hf₀_norm]
-    calc ‖x‖ ^ vp.deg
-        = (‖x‖ ^ (vp.deg : ℝ)) := (Real.rpow_natCast ‖x‖ vp.deg).symm
-      _ < ((ε ^ (vp.deg : ℝ)⁻¹) ^ (vp.deg : ℝ)) :=
-          Real.rpow_lt_rpow (norm_nonneg x) hx hd_pos
-      _ = ε := Real.rpow_inv_rpow hε.le hd_pos.ne'
-  let g : (Place.fin vp).Completion →+* v.adicCompletion K :=
-    (UniformSpace.Completion.extensionHom f₀ hf₀_cont).comp
-      (Place.fin vp).completionEquiv.toRingHom
-  have hg_alg : ∀ x : K, g (algebraMap K (Place.fin vp).Completion x) = f x := fun x ↦
-    UniformSpace.Completion.extensionHom_coe f₀ hf₀_cont (WithAbs.toAbs vp.abv x)
-  have hg_cont : Continuous g :=
-    (UniformSpace.Completion.continuous_extension).comp
-      (Place.fin vp).completionEquiv_isometry.continuous
-  have hg_norm : ∀ z : (Place.fin vp).Completion, ‖g z‖ = ‖z‖ ^ vp.deg := by
-    intro z
-    refine (Place.fin vp).denseRange_algebraMap.induction_on z
-      (isClosed_eq hg_cont.norm (continuous_norm.pow vp.deg)) fun x ↦ ?_
-    rw [hg_alg, Place.norm_algebraMap, Place.abv_fin, hf_norm]
-  have hg_closed : IsClosed (Set.range g) := by
-    rw [← isSeqClosed_iff_isClosed]
-    intro seq y hmem hlim
-    choose z hz using hmem
-    have hcauchy : CauchySeq z := by
-      rw [Metric.cauchySeq_iff]
-      intro ε hε
-      obtain ⟨N, hN⟩ := Metric.cauchySeq_iff.mp hlim.cauchySeq (ε ^ vp.deg) (pow_pos hε vp.deg)
-      refine ⟨N, fun m hm n hn ↦ ?_⟩
-      have hmn := hN m hm n hn
-      rw [← hz m, ← hz n, dist_eq_norm, ← map_sub, hg_norm] at hmn
-      rw [dist_eq_norm]
-      by_contra hge
-      push Not at hge
-      exact not_le_of_gt hmn (pow_le_pow_left₀ hε.le hge vp.deg)
-    obtain ⟨z₀, hz₀⟩ := cauchySeq_tendsto_of_complete hcauchy
-    have hgz₀ : Tendsto (g ∘ z) atTop (𝓝 (g z₀)) := (hg_cont.tendsto z₀).comp hz₀
-    have hgz_eq : (g ∘ z) = seq := funext hz
-    rw [hgz_eq] at hgz₀
-    exact ⟨z₀, tendsto_nhds_unique hgz₀ hlim⟩
-  have hg_surj : Function.Surjective g := by
-    intro y
-    have hsub : Set.range f ⊆ Set.range g := by
-      rintro _ ⟨x, rfl⟩
-      exact ⟨algebraMap K (Place.fin vp).Completion x, hg_alg x⟩
-    have hdense : DenseRange f := v.denseRange_algebraMap K
-    have : y ∈ closure (Set.range g) :=
-      closure_mono hsub (hdense y)
-    rwa [hg_closed.closure_eq] at this
-  exact AlgEquiv.ofBijective
-    { toRingHom := g
-      commutes' := hg_alg }
-    ⟨g.injective, hg_surj⟩
 
 end InertPrimeIdealAndValuation
 

@@ -86,21 +86,6 @@ private theorem flatExtensionComposition_hom_zero (f : S →+* A) (g : A →+* B
         (ModuleCat.extendScalarsComp f g).hom.app X
   rw [Iso.inv_hom_id_assoc, ha]
 
-/-- The underived extension comparison for a specified composite ring map. -/
-def underivedCompOfCompEq (f : S →+* A) (g : A →+* B) {h : S →+* B} (hh : g.comp f = h) :
-    ModuleCat.extendScalars.{u,u,u} h ≅ ModuleCat.extendScalars f ⋙ ModuleCat.extendScalars g := by
-  subst h
-  exact ModuleCat.extendScalarsComp f g
-
-set_option backward.isDefEq.respectTransparency false in
-/-- The underived comparison sends a unit pure tensor to iterated unit tensors. -/
-theorem underivedCompOfCompEq_one (f : S →+* A) (g : A →+* B) {h : S →+* B}
-    (hh : g.comp f = h) (X : ModuleCat.{u} S) (x : X) :
-    (underivedCompOfCompEq f g hh).hom.app X ((1 : B) ⊗ₜ[S,h] x) =
-      (1 : B) ⊗ₜ[A,g] ((1 : A) ⊗ₜ[S,f] x) := by
-  subst h
-  exact ModuleCat.extendScalarsComp_hom_app_one_tmul f g X x
-
 set_option backward.isDefEq.respectTransparency false in
 /-- The flat first-extension comparison is compatible with the degree-zero augmentation. -/
 theorem flatExtensionCompositionOfCompEq_hom_zero (f : S →+* A) (g : A →+* B) (hf : f.Flat)

@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.Geometry.Hodge.HKR.CovectorResolution
+public import TruthMines.Core.Geometry.Hodge.HKR.RelativeHochschild
 public import Mathlib.Algebra.Homology.Additive
 
 /-!
@@ -24,24 +25,6 @@ namespace TruthMines.Core.Geometry.Hodge.Hochschild
 universe u
 
 variable {D B V : Type u} [CommRing D] [CommRing B] [Algebra D B] [AddCommGroup V] [Module D V]
-
-/-- Actual categorical extension of scalars written as the usual tensor
-product with the given algebra. -/
-def extendScalarsTensorIso (M : ModuleCat.{u} D) :
-    (ModuleCat.extendScalars (algebraMap D B)).obj M ≅ ModuleCat.of B (B ⊗[D] M) := by
-  let X := (ModuleCat.restrictScalars (algebraMap D B)).obj (ModuleCat.of B B)
-  letI : Module B X := inferInstanceAs (Module B B)
-  letI : IsScalarTower D B X :=
-    ⟨fun d b x => by
-      change (d • b) * (show B from x) = algebraMap D B d * (b * (show B from x))
-      rw [Algebra.smul_def, mul_assoc]⟩
-  let e : X ≃ₗ[B] B :=
-    { AddEquiv.refl B with map_smul' := fun _ _ => rfl }
-  exact (AlgebraTensorModule.congr e (LinearEquiv.refl D M)).toModuleIso
-
-@[simp] theorem extendScalarsTensorIso_tmul (M : ModuleCat.{u} D) (b : B) (m : M) :
-    (extendScalarsTensorIso (B := B) M).hom (b ⊗ₜ[D,algebraMap D B] m) = b ⊗ₜ[D] m :=
-  rfl
 
 /-- Categorical scalar extension of the regular module identifies with the
 target ring via the right tensor unitor. -/
