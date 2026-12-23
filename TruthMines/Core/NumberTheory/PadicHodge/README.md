@@ -14,6 +14,10 @@ residue field `C`, complete for its maximal ideal, and `B_dR` is its field of fr
 `𝒪`. Then `t = log [ε]` converges in `B_dR⁺` and is a uniformizer, so `B_dR = B_dR⁺[1/t]`. For `C = ℂ_p` the absolute Galois
 group of `ℚ_p` acts on `B_dR⁺`, and `g t = χ(g) t`, where `χ` is the cyclotomic character.
 
+**Galois invariants of `ℂ_p`** (Tate, Sen, Ax). Let `K` be an intermediate field of `ℚ̄_p / ℚ_p`. The elements of `ℂ_p` fixed by
+`Gal(ℚ̄_p/K)` are those of the completion of `K`. If `K` is finite over `ℚ_p` and `n ≠ 0`, then `x = 0` is the only element of `ℂ_p`
+with `g x = χ(g)^n x` for all `g` in `Gal(ℚ̄_p/K)`.
+
 In the table, `R` is a commutative ring which is `p`-adically complete (and separated) and in which `p` is not a unit. These
 hypotheses hold in every statement about the tilt `R♭ = PreTilt R p`, about `θ` and about `B_dR⁺`, and the table lists only the
 additional ones. `C` is an ultrametric normed field extension of `ℚ_p`, and `𝒪 = integers C` is its ring of integers.
@@ -32,6 +36,10 @@ additional ones. `C` is an ultrametric normed field extension of `ℚ_p`, and `�
 | [TateGenerator.lean](TateGenerator.lean) | Compatible systems of primitive `p`-power roots of unity (`IsTateGenerator`); they exist in `𝒪` if `C` is complete and algebraically closed (`exists_isTateGenerator`); for `C` complete and such a system `ε` in `𝒪`, `ω = 1 + [ε^{1/p}] + ⋯ + [ε^{1/p}]^(p-1)` generates `ker θ` (`ker_fontaineTheta_eq_span_cyclotomicOmega`) |
 | [CyclotomicPeriod.lean](CyclotomicPeriod.lean) | For `C` complete and algebraically closed: `log [ε]` for `ε♯ = 1` (`periodLog`); for a generator `ε` of the Tate module `t = log [ε]` is a uniformizer of `B_dR⁺` (`irreducible_periodLog`), and `B_dR = B_dR⁺[1/t]` (`isLocalizationAway_periodLog`) |
 | [GaloisPeriod.lean](GaloisPeriod.lean) | For `C` complete and algebraically closed, `ε ↦ log [ε]` is `ℤ_p`-linear (`periodLog_eq_algebraMap_mul`); **`g t = χ(g) t`** for `C = ℂ_p` (`smul_periodLog`, `exists_irreducible_smul_eq_cyc_mul`) |
+| [AxApproximation.lean](AxApproximation.lean) | Ax's theorem, for an algebraic closure `L` of a field `K` of characteristic `0` with a Galois-invariant ultrametric norm and `\|p\| < 1`: if the conjugates of `x ∈ L` are at distance at most `Δ` from `x`, some `a ∈ K` has `\|x - a\| ≤ \|p\|^(-p/(p-1)²) Δ` (`exists_norm_sub_algebraMap_le`) |
+| [AxSenTate.lean](AxSenTate.lean) | **The Ax–Sen–Tate theorem**: for `K` complete, of characteristic `0` and residue characteristic `p`, the elements of the completed algebraic closure fixed by the Galois group are those of `K` (`forall_smul_eq_iff_mem_range_algebraMap`); in `ℂ_p`, the elements fixed by `Gal(ℚ̄_p/K)` are those of the completion of `K`, for every intermediate field `K` (`mem_completed_iff`, `mem_completed_fixedField_iff`), and those of `K` if `K` is finite over `ℚ_p` (`mem_range_algebraMap_iff`) |
+| [CyclotomicTrace.lean](CyclotomicTrace.lean) | The normalized trace to `ℚ_p` satisfies `\|tr y\| ≤ p \|y\|` on `ℚ_p(ζ)`, for `ζ` of any order `p^(n+1)` (`norm_normalizedTrace_le`) |
+| [TateInvariants.lean](TateInvariants.lean) | **Tate's theorem**: for `K` finite over `ℚ_p` and `n ≠ 0`, an element `x` of `ℂ_p` with `g x = χ(g)^n x` for all `g ∈ Gal(ℚ̄_p/K)` is `0` (`eq_zero_of_forall_mem_fixingSubgroup_smul_eq`) |
 
 ## Generality
 
@@ -49,3 +57,6 @@ and the rings `B_HT`, `B_cris` and `B_st`.
 - J.-M. Fontaine, *Sur certains types de représentations p-adiques du groupe de Galois d'un corps local; construction d'un
   anneau de Barsotti–Tate*, Ann. of Math. 115 (1982), 529–577.
 - J.-M. Fontaine, *Le corps des périodes p-adiques*, Astérisque 223 (1994), 59–101.
+- J. Tate, *p-divisible groups*, Proc. Conf. Local Fields (Driebergen, 1966), 158–183.
+- S. Sen, *On automorphisms of local fields*, Ann. of Math. 90 (1969), 33–46.
+- J. Ax, *Zeros of polynomials over local fields — the Galois action*, J. Algebra 15 (1970), 417–428.
