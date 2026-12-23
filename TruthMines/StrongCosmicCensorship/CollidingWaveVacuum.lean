@@ -115,7 +115,7 @@ lemma hasDerivAt_dsigmaColl_uv {u v : ℝ} (hu : -1 < u) (hv : v ∈ Set.Ioo (-3
   rw [heq]
   exact hinv.congr_deriv (by field_simp [hU_pos.ne'])
 
-private lemma horizonProd_subset_epdDomain2 :
+lemma horizonProd_subset_epdDomain2 :
     Set.Ioi (-1 : ℝ) ×ˢ Set.Ioo (-1 : ℝ) 0 ⊆ epdDomain2 :=
   fun _ hp => ⟨hp.1, by linarith [hp.2.1], hp.2.2⟩
 
@@ -1611,7 +1611,7 @@ lemma CHColl_pos {p_star α : ℝ} (h : ValidEpdParams p_star α) :
   have hrp : 0 < (max 1 (M0Coll p_star α h)) ^ (1 / p_star) := Real.rpow_pos_of_pos hK _
   positivity [h.hp_pos]
 
-private lemma colliding_f_u_sum_le {p_star α : ℝ} (h : ValidEpdParams p_star α)
+lemma colliding_f_u_sum_le {p_star α : ℝ} (h : ValidEpdParams p_star α)
     {z : Vec4} (hz : z ∈ (futureHorizonDomain4 : Set Vec4)) :
     |pderiv4 0 (collidingVacuumExpData4 p_star α h).f₁4 z| +
       |pderiv4 0 (collidingVacuumExpData4 p_star α h).f₂4 z| ≤
@@ -1631,7 +1631,7 @@ private lemma colliding_f_u_sum_le {p_star α : ℝ} (h : ValidEpdParams p_star 
       1 / (3 + z 0 + z 1) := by field_simp [hU_pos.ne']; ring
   linarith only [h1, h2, hdu, hhalf]
 
-private lemma colliding_f_v_sum_le {p_star α : ℝ} (h : ValidEpdParams p_star α)
+lemma colliding_f_v_sum_le {p_star α : ℝ} (h : ValidEpdParams p_star α)
     {z : Vec4} (hz : z ∈ (futureHorizonDomain4 : Set Vec4)) :
     |pderiv4 1 (collidingVacuumExpData4 p_star α h).f₁4 z| +
       |pderiv4 1 (collidingVacuumExpData4 p_star α h).f₂4 z| ≤
@@ -1667,7 +1667,7 @@ private lemma colliding_f_v_sum_le {p_star α : ℝ} (h : ValidEpdParams p_star 
       _ = (1 + 2 * p_star) * epdEnv p_star α (-z 1) := by ring
   linarith only [h1, h2, hdv_le1]
 
-private lemma colliding_ray_Uu_le {p_star α : ℝ} (h : ValidEpdParams p_star α)
+lemma colliding_ray_Uu_le {p_star α : ℝ} (h : ValidEpdParams p_star α)
     {z : Vec4} (hz : z ∈ (futureHorizonDomain4 : Set Vec4)) :
     |deriv (deriv u_affColl) (z 0) -
         2 * pderiv4 0 (collidingVacuumExpData4 p_star α h).η4 z * deriv u_affColl (z 0)| /
@@ -1761,7 +1761,7 @@ private lemma colliding_ray_Uu_le {p_star α : ℝ} (h : ValidEpdParams p_star �
       ≤ 1 / (2 + z 0) + 8 / (2 + z 0) := hquot.trans (add_le_add hq1 hq2)
     _ = 9 / (2 + z 0) := by ring
 
-private lemma colliding_ray_Vu_le {p_star α : ℝ} (h : ValidEpdParams p_star α)
+lemma colliding_ray_Vu_le {p_star α : ℝ} (h : ValidEpdParams p_star α)
     {z : Vec4} (hz : z ∈ (futureHorizonDomain4 : Set Vec4)) :
     2 * (|pderiv4 0 (collidingVacuumExpData4 p_star α h).f₁4 z| +
         |pderiv4 0 (collidingVacuumExpData4 p_star α h).f₂4 z|) /
@@ -1805,7 +1805,7 @@ private lemma colliding_ray_Vu_le {p_star α : ℝ} (h : ValidEpdParams p_star �
         field_simp [hs_pos.ne', (show (2 + z 0 : ℝ) ≠ 0 by linarith)]; linarith only [hsq_s]
     _ ≤ 12 := div_le_self (by norm_num) hs_ge1
 
-private lemma colliding_ray_Uv_le {p_star α : ℝ} (h : ValidEpdParams p_star α)
+lemma colliding_ray_Uv_le {p_star α : ℝ} (h : ValidEpdParams p_star α)
     {z : Vec4} (hz : z ∈ (futureHorizonDomain4 : Set Vec4)) :
     2 * (|pderiv4 1 (collidingVacuumExpData4 p_star α h).f₁4 z| +
         |pderiv4 1 (collidingVacuumExpData4 p_star α h).f₂4 z|) /
@@ -1846,7 +1846,7 @@ private lemma colliding_ray_Uv_le {p_star α : ℝ} (h : ValidEpdParams p_star �
           _ = (4 + 4 * (1 + 2 * p_star)) * (max 1 (M0Coll p_star α h)) ^ (1 / p_star) *
                 (1 + epdEnv p_star α (-v_optColl p_star α (z 1))) := by ring
 
-private lemma colliding_ray_Vv_le {p_star α : ℝ} (h : ValidEpdParams p_star α)
+lemma colliding_ray_Vv_le {p_star α : ℝ} (h : ValidEpdParams p_star α)
     {z : Vec4} (hz : z ∈ (futureHorizonDomain4 : Set Vec4)) :
     |deriv (deriv (v_optColl p_star α)) (z 1) -
         2 * pderiv4 1 (collidingVacuumExpData4 p_star α h).η4 z *
@@ -1911,7 +1911,7 @@ private lemma colliding_ray_Vv_le {p_star α : ℝ} (h : ValidEpdParams p_star �
           _ = (4 + 4 * (1 + 2 * p_star)) * (max 1 (M0Coll p_star α h)) ^ (1 / p_star) *
                 (1 + epdEnv p_star α (-v_optColl p_star α (z 1))) := by ring
 
-private lemma colliding_inv_exp_eta_le {p_star α U₂ : ℝ} (h : ValidEpdParams p_star α)
+lemma colliding_inv_exp_eta_le {p_star α U₂ : ℝ} (h : ValidEpdParams p_star α)
     {m_raw : ℝ} (hm_raw_pos : 0 < m_raw)
     (hg0_bd : ∀ s ∈ Set.Icc (-1 : ℝ) 0, m_raw ≤ g0Coll p_star α s)
     {z : Vec4} (hz : z ∈ (futureHorizonDomain4 : Set Vec4))
@@ -2552,7 +2552,7 @@ lemma epdEnv_v_invColl_le {p_star α : ℝ} (h : ValidEpdParams p_star α)
 
 /-- Unified `ReflectedHalfCoeffSpec4 1 (epdEnv p_star α)` builder for any positive exponential
 composite `(u, w) ↦ c₀ * exp(2 * Φ(u, v_invColl w))`. -/
-private lemma reflectedHalfCoeffSpec4_exp_v_invColl
+lemma reflectedHalfCoeffSpec4_exp_v_invColl
     {p_star α : ℝ} (h : ValidEpdParams p_star α)
     (c₀ : ℝ) {Φ : ℝ → ℝ → ℝ}
     (hΦ_cont : ContinuousOn (fun p : ℝ × ℝ => Φ p.1 p.2)
