@@ -481,7 +481,9 @@ private theorem gradeClass_unit :
   rw [gradeClass_zero_form, ← liftBack_form, localFormClass_zero_unit, liftBack_unit]
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem gradeClass_comp_left_one (n : ℕ) (ell : Module.Dual A Ω[A⁄R])
+/-- Left wedge by one Kähler functional is native Yoneda composition
+with its degree-one smooth HKR class. -/
+theorem smoothAffineHKRClass_comp_left_one (n : ℕ) (ell : Module.Dual A Ω[A⁄R])
     (z : ⋀[A]^n (Module.Dual A Ω[A⁄R])) :
     (smoothAffineHKRClass R A 1 (exteriorPower.ιMulti A 1 (fun _ => ell))).comp
         (smoothAffineHKRClass R A n z) (by omega) =
@@ -517,13 +519,13 @@ private theorem gradeClass_comp_decomposable (a b : ℕ)
     let p : ⋀[A]^(a + b) T := (smoothAffineHKRClass R A (a + b)).symm (x.comp z rfl)
     have hd : (smoothAffineHKRClass R A (a + 1) (exteriorPower.ιMulti A (a + 1) f)).comp z h =
         smoothAffineHKRClass R A (a + b + 1) (wedge (f 0) (a + b) p) := by
-      rw [wedge_head a f, ← gradeClass_comp_left_one R A a (f 0)]
+      rw [wedge_head a f, ← smoothAffineHKRClass_comp_left_one R A a (f 0)]
       change (e.comp x (Nat.add_comm 1 a)).comp z h = _
       rw [Ext.comp_assoc e x z (Nat.add_comm 1 a) rfl (show 1 + a + b = a + b + 1 by omega)]
       have hp : x.comp z rfl = smoothAffineHKRClass R A (a + b) p :=
         ((smoothAffineHKRClass R A (a + b)).apply_symm_apply _).symm
       rw [hp]
-      exact gradeClass_comp_left_one R A (a + b) (f 0) p
+      exact smoothAffineHKRClass_comp_left_one R A (a + b) (f 0) p
     change (((smoothAffineHKRClass R A (a + b + 1)).symm
       ((smoothAffineHKRClass R A (a + 1) (exteriorPower.ιMulti A (a + 1) f)).comp z h)) : E) = _
     rw [hd, LinearEquiv.symm_apply_apply, wedge_coe]

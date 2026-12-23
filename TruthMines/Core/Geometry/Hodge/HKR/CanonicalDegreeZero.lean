@@ -127,7 +127,6 @@ private abbrev D := Envelope R A
 private abbrev U := smoothDiagonalEnvelope R A
 private abbrev α := algebraMap (D R A) (U R A)
 private abbrev β := smoothDiagonalMultiplication R A
-private abbrev L := ModuleCat.extendScalars (α R A)
 private abbrev G := ModuleCat.extendScalars (β R A)
 private abbrev Z := quotientModule (β R A)
 private abbrev P := smoothDiagonalResolution R A

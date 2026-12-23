@@ -480,9 +480,10 @@ the signed bar-chain comparison or the global Todd-corrected precalculus of
 existing all-degree smooth affine isomorphisms on actual diagonal Ext and Tor.
 Start from the short exact sequence of the diagonal ideal of multiplication,
 and factor its degree-one coefficient morphisms through the actual Mathlib
-Kähler module. For the native Koszul cocycle orientation, the normalized
-degree-one class is the negative of this connecting class: Mathlib uses
-the negative first projection in the mapping-cone triangle.
+Kähler module (`Hochschild.conormalExtOne`). For the native Koszul
+cocycle orientation, the normalized degree-one class is the negative
+of this connecting class (`Hochschild.smoothAffineHKRClass_one_intrinsic`):
+Mathlib uses the negative first projection in the mapping-cone triangle.
 `Hochschild.intrinsicSmoothAffineHKRClass_on_wedge` computes every decomposable
 polyvector by taking the ordered Yoneda product of these degree-one classes.
 The resulting exterior map is an $A$-linear equivalence in all degrees.

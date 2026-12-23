@@ -180,14 +180,6 @@ private theorem augmentedForm_cocycle {n : ℕ}
   change E (e.hom ≫ e.inv ≫ E.symm g) = g
   rw [Iso.hom_inv_id_assoc, Equiv.apply_symm_apply]
 
-private theorem extMk_congr {C : Type*} [Category C] [Abelian C] [HasExt C]
-    {X Y : C} (Q : ProjectiveResolution X) {n : ℕ}
-    {x y : Q.complex.X n ⟶ Y} (hx : Q.complex.d (n + 1) n ≫ x = 0)
-    (hy : Q.complex.d (n + 1) n ≫ y = 0) (h : x = y) :
-    Q.extMk x (n + 1) rfl hx = Q.extMk y (n + 1) rfl hy := by
-  subst y
-  rfl
-
 set_option backward.isDefEq.respectTransparency false in
 set_option maxHeartbeats 700000 in
 private theorem nativeClass_augmentedForm {n : ℕ}

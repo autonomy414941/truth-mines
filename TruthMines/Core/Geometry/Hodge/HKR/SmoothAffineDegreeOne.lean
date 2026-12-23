@@ -363,7 +363,7 @@ private theorem localIdealCocycle_on_generator (ell : Module.Dual A Ω[A⁄R]) (
   rw [smoothDiagonalExtensionIso_unit, fromIdeal_diagonalLiftSection]
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem smoothForm_on_generator_probe (ell : Module.Dual A Ω[A⁄R]) (w : Ω[A⁄R]) :
+private theorem smoothForm_on_generator (ell : Module.Dual A Ω[A⁄R]) (w : Ω[A⁄R]) :
     smoothDiagonalFormCocycle R A (ModuleCat.of A A) 1
       (ell.comp (exteriorPower.oneEquiv A Ω[A⁄R]).toLinearMap)
       (exteriorPower.ιMulti (U R A) 1 (fun _ =>
@@ -393,7 +393,7 @@ private theorem localIdealCocycle_comp_pOne (ell : Module.Dual A Ω[A⁄R]) :
       simp [e]
     change q (pOneToIdeal R A (e.symm (gen w))) = φ (e.symm (gen w))
     rw [hg]
-    exact (localIdealCocycle_on_generator R A ell w).trans (smoothForm_on_generator_probe R A ell w).symm
+    exact (localIdealCocycle_on_generator R A ell w).trans (smoothForm_on_generator R A ell w).symm
   have hab : a = b := by
     apply LinearMap.ext
     intro w
@@ -420,11 +420,6 @@ private theorem localIdealCocycle_comp_pOne (ell : Module.Dual A Ω[A⁄R]) :
   change q (pOneToIdeal R A w) = φ w
   exact h
 
-private theorem pExtMk_congr {C : Type*} [Category C] [CategoryTheory.Abelian C] [HasExt C]
-    {X Y : C} (P : ProjectiveResolution X) {f g : P.complex.X 1 ⟶ Y}
-    (hf : P.complex.d 2 1 ≫ f = 0) (hg : P.complex.d 2 1 ≫ g = 0) (h : f = g) :
-    P.extMk f 2 rfl hf = P.extMk g 2 rfl hg := by subst g; rfl
-
 set_option backward.isDefEq.respectTransparency false in
 private theorem localizedConnectingClass_neg (ell : Module.Dual A Ω[A⁄R]) :
     smoothLocalExt R A 1 ((diagonalSES_exact R A).extClass.comp
@@ -442,7 +437,7 @@ private theorem localizedConnectingClass_neg (ell : Module.Dual A Ω[A⁄R]) :
   have hc' : (P R A).complex.d 2 1 ≫ (-φ) = 0 := by
     simpa only [Preadditive.comp_neg, neg_zero] using congrArg Neg.neg hc
   rw [(P R A).neg_extMk φ 2 rfl hc]
-  exact pExtMk_congr (P R A) _ _ hh
+  exact ResolvedYoneda.extMk_congr (P R A) _ _ hh
 
 
 

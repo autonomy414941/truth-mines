@@ -9,7 +9,7 @@ import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 # Canonical degree-one classes on the diagonal
 
 The native short exact sequence of the diagonal identifies Ext in
-degree one with derivations into an arbitrary symmetric coefficient.
+degree one with Kähler functionals into an arbitrary symmetric coefficient.
 The ideal maps kill products, so the identification factors through
 the existing Kähler differentials.
 -/
@@ -179,12 +179,5 @@ differentials, with the native short-exact-sequence connecting sign. -/
 def conormalExtOne (M : ModuleCat.{u} A) :
     (Ω[A⁄R] →ₗ[A] M) ≃+ relativeCohomology R A M 1 :=
   (conormalHomEquiv R A M).trans (diagonalConnecting R A M)
-
-/-- The canonical degree-one Hochschild class of a derivation, computed by
-the native connecting map for the diagonal exact sequence. -/
-def derivationExtOne (M : ModuleCat.{u} A) :
-    Derivation R A M ≃+ relativeCohomology R A M 1 :=
-  (KaehlerDifferential.linearMapEquivDerivation R A).symm.toAddEquiv.trans
-    (conormalExtOne R A M)
 
 end TruthMines.Core.Geometry.Hodge.Hochschild

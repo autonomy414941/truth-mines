@@ -36,8 +36,6 @@ universe u
 
 variable (R A : Type u) [CommRing R] [CommRing A] [Algebra R A]
 
-private abbrev Polyvector := Module.Dual A Ω[A⁄R]
-private abbrev SelfExt (n : ℕ) := relativeCohomology R A (ModuleCat.of A A) n
 
 /-- The ordered Yoneda monomial attached to conormal functionals, defined
 without smoothness and without any choice of local resolution. -/
@@ -48,17 +46,6 @@ def intrinsicYonedaMonomial :
       (intrinsicYonedaMonomial n (fun i => v i.succ)) (Nat.add_comm 1 n)
 
 variable [Algebra.Smooth R A]
-
-set_option backward.isDefEq.respectTransparency false in
-private theorem class_left_wedge (n : ℕ) (t : Polyvector R A) (x : ⋀[A]^n (Polyvector R A)) :
-    (smoothAffineHKRClass R A 1 (exteriorPower.ιMulti A 1 (fun _ => t))).comp
-      (smoothAffineHKRClass R A n x) (Nat.add_comm 1 n) =
-    smoothAffineHKRClass R A (n + 1) (wedge t n x) := by
-  apply (smoothAffineHKRClass R A (n + 1)).symm.injective
-  apply Subtype.ext
-  rw [smoothAffineHKR_yoneda, LinearEquiv.symm_apply_apply, LinearEquiv.symm_apply_apply,
-    LinearEquiv.symm_apply_apply, wedge_coe, exteriorPower.ιMulti_apply_coe]
-  simp
 
 set_option backward.isDefEq.respectTransparency false in
 /-- The existing smooth HKR class of a decomposable polyvector is exactly
@@ -75,7 +62,7 @@ theorem intrinsicYonedaMonomial_eq_hkr (n : ℕ) (v : Fin n → Module.Dual A Ω
         exteriorPower.ιMulti_apply_coe, ExteriorAlgebra.ιMulti_zero_apply]
   | succ n ih =>
       rw [intrinsicYonedaMonomial, ← smoothAffineHKRClass_one_intrinsic, ih,
-        class_left_wedge, wedge_head]
+        smoothAffineHKRClass_comp_left_one, wedge_head]
 
 /-- In the smooth case the intrinsic Yoneda monomial is alternating
 over the original coefficient algebra. -/
@@ -138,7 +125,6 @@ theorem intrinsicSmoothAffineHKRClass_unique (n : ℕ)
   exact (h v).trans (intrinsicSmoothAffineHKRClass_on_wedge R A n v).symm
 
 private abbrev Forms (n : ℕ) := ⋀[A]^n Ω[A⁄R]
-private abbrev Polys (n : ℕ) := ⋀[A]^n (Polyvector R A)
 
 set_option backward.isDefEq.respectTransparency false in
 /-- The scalar cap functional evaluates the existing smooth affine form by the determinant pairing. -/
