@@ -220,7 +220,8 @@ noncomputable section
 variable {E M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]
 
-private theorem pull_chartForm_center {k : ℕ} (a : FormField E M k) (x : M) :
+/-- Pulling a chart expression back to the center recovers the original value. -/
+public theorem pull_chartForm_center {k : ℕ} (a : FormField E M k) (x : M) :
     (chartForm a x (chartAt E x x)).compContinuousLinearMap
       (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (chartAt E x : M → E) x) = a x := by
   have hx : x ∈ (chartAt E x).source := mem_chart_source E x
