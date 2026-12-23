@@ -37,36 +37,21 @@ variable {V : Type*} {G : SimpleGraph V} {E : Finset (Sym2 V)} {p : I} {q : ℝ}
 
 section Insertion
 
-private theorem merge_insert [DecidableEq (Sym2 V)] (he : e ∈ E) (s : Finset (Sym2 V)) :
-    merge E (insert e s : Finset (Sym2 V)) ξ = insert e (merge E s ξ) := by
-  ext a
-  by_cases ha : a = e
-  · simp [merge, ha, he]
-  · simp [merge, ha]
-
 /-- Opening an edge changes the weight of a configuration at most by a constant factor. -/
 private theorem mul_clusterWeight_le [DecidableEq (Sym2 V)] (hq : 1 ≤ q) (he : e ∈ E)
     {s : Finset (Sym2 V)} (hes : e ∉ s) : p * clusterWeight G E p q ξ s ≤
       q * (1 - p) * clusterWeight G E p q ξ (insert e s) := by
-  have hq₀ : 0 < q := one_pos.trans_le hq
-  have hp := p.2.1
+  classical
+  have hw := clusterWeight_nonneg (G := G) (E := E) (p := p) (ξ := ξ) (one_pos.trans_le hq)
+    (insert e s)
+  have h := mul_clusterWeight_eq_insert (G := G) (p := p) (q := q) (ξ := ξ) he hes
   have hp' : (0 : ℝ) ≤ 1 - p := sub_nonneg.2 p.2.2
-  have h₁ : p * traceWeight E s p = (1 - p) * traceWeight E (insert e s) p := by
-    rw [traceWeight, traceWeight, ← Finset.mul_prod_erase E _ he, ← Finset.mul_prod_erase E _ he,
-      ite_eq_right hes, ite_eq_left (Finset.mem_insert_self e s), mul_left_comm]
-    congr 2
-    refine Finset.prod_congr rfl fun a ha ↦ ?_
-    simp [Finset.ne_of_mem_erase ha]
-  have h₂ := clusterCount_eq_insert_add (G := G) (endpoints_finite E) (fun x hx ↦ ⟨e, he, hx⟩)
-    (merge E s ξ)
-  have h₃ : q ^ clusterCount G (endpoints E) (merge E s ξ) ≤
-      q * q ^ clusterCount G (endpoints E) (insert e (merge E s ξ)) := by
-    rw [← pow_succ']
-    exact pow_le_pow_right₀ hq (by split_ifs at h₂ <;> omega)
-  rw [clusterWeight, clusterWeight, merge_insert he, ← mul_assoc, h₁]
-  calc _ ≤ (1 - p) * traceWeight E (insert e s) p *
-        (q * q ^ clusterCount G (endpoints E) (insert e (merge E s ξ))) :=
-        mul_le_mul_of_nonneg_left h₃ (mul_nonneg hp' (traceWeight_nonneg _ _ p.2))
+  have hle : q ^ (if JoinsClusters G (merge E s ξ) e then 1 else 0) ≤ q := by
+    split_ifs
+    · rw [pow_one]
+    · rwa [pow_zero]
+  calc p * clusterWeight G E p q ξ s = _ := h
+    _ ≤ (1 - p) * q * clusterWeight G E p q ξ (insert e s) := by gcongr
     _ = _ := by ring
 
 /-- **Insertion tolerance** of random-cluster measures on finite sets of edges. -/
