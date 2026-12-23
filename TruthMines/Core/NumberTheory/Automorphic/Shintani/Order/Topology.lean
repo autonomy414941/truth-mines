@@ -2,6 +2,7 @@
 module
 
 public import Mathlib.RingTheory.AdicCompletion.Basic
+public import Mathlib.Topology.Algebra.Group.Units
 public import Mathlib.Topology.Algebra.Module.Compact
 public import Mathlib.Topology.Algebra.Module.ModuleTopology
 public import TruthMines.Core.NumberTheory.Arith.Local.Adic
@@ -100,22 +101,13 @@ private def orderBasisHomeomorph [Fintype ι] : A ≃ₜ (ι → R) := by
       continuous_toFun := IsModuleTopology.continuous_of_linearMap b.equivFun.toLinearMap
       continuous_invFun := IsModuleTopology.continuous_of_linearMap b.equivFun.symm.toLinearMap }
 
-theorem finiteFreeOrder_t2 [Fintype ι] [T2Space R] : T2Space A :=
-  (orderBasisHomeomorph b).isEmbedding.t2Space
-
 theorem compactFiniteFreeOrderUnits [Fintype ι] [CompactSpace R] [T2Space R] : CompactSpace Aˣ := by
   let : Module.Finite R A := Module.Finite.of_basis b
   let : ContinuousAdd A := IsModuleTopology.toContinuousAdd R A
   let : CompactSpace A := Module.Finite.compactSpace R A
-  let : T2Space A := finiteFreeOrder_t2 b
+  let : T2Space A := (orderBasisHomeomorph b).isEmbedding.t2Space
   let : IsTopologicalRing A := IsModuleTopology.isTopologicalRing R A
-  have h := Submonoid.units_isCompact (S := (⊤ : Submonoid A))
-    (show IsCompact (Set.univ : Set A) from isCompact_univ)
-  have he : (((⊤ : Submonoid A).units : Subgroup Aˣ) : Set Aˣ) = Set.univ := by
-    ext x
-    change x ∈ (⊤ : Submonoid A).units ↔ x ∈ Set.univ
-    simp
-  exact ⟨by simpa only [he] using h⟩
+  infer_instance
 
 /-- The two-sided scalar ideal is open whenever the base ideal is open. -/
 theorem scalarOrderCongruenceIdeal_isOpen [Finite ι] (I : Ideal R) (hI : IsOpen (I : Set R)) :
