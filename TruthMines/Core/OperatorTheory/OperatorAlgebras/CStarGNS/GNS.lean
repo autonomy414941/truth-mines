@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
 public import TruthMines.Core.OperatorTheory.OperatorAlgebras.CStarGNS.States
 
 /-!
@@ -11,8 +12,10 @@ This module completes Mathlib's GNS construction (`PositiveLinearMap.PreGNS`,
 C*-algebra `A` with a positive linear functional `f : A →ₚ[ℂ] ℂ`:
 
 - The left kernel `leftKernel f = {a : A | f (star a * a) = 0}`, its left-ideal property,
-  its Cauchy–Schwarz characterization, and the isometric dense embedding of `A ⧸ leftKernel f`
-  into `f.GNS`.
+  its Cauchy–Schwarz characterization, and the dense embedding of `A ⧸ leftKernel f` into `f.GNS`,
+  which is isometric for the induced GNS pre-Hilbert inner product `gnsQuotientInner f`
+  (`gnsQuotientInner_mk`; this need not agree with the C*-algebra quotient norm on
+  `A ⧸ leftKernel f`).
 - The cyclic vector `gnsCyclicVector f`, the vector-state identity
   `⟪gnsCyclicVector f, f.gnsStarAlgHom a (gnsCyclicVector f)⟫_ℂ = f a`, and the norm identity
   `‖gnsCyclicVector f‖ ^ 2 = (f 1).re` (unit norm when `IsState f`).
@@ -48,19 +51,8 @@ variable {A : Type*} [NonUnitalCStarAlgebra A] [PartialOrder A] [StarOrderedRing
 /-- Contractivity of Mathlib's non-unital GNS representation:
 `‖f.gnsNonUnitalStarAlgHom a‖ ≤ ‖a‖`. -/
 theorem norm_gnsNonUnitalStarAlgHom_le (f : A →ₚ[ℂ] ℂ) (a : A) :
-    ‖f.gnsNonUnitalStarAlgHom a‖ ≤ ‖a‖ := by
-  refine ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg a) fun x => ?_
-  induction x using Completion.induction_on with
-  | hp =>
-    exact isClosed_le (f.gnsNonUnitalStarAlgHom a).continuous.norm
-      (continuous_const.mul continuous_norm)
-  | ih x =>
-    rw [PositiveLinearMap.gnsNonUnitalStarAlgHom_apply_coe, Completion.norm_coe,
-      Completion.norm_coe]
-    have h := (f.leftMulMapPreGNS a).le_opNorm x
-    have hbound : ‖f.leftMulMapPreGNS a‖ ≤ ‖a‖ :=
-      LinearMap.mkContinuous_norm_le _ (norm_nonneg a) _
-    exact h.trans (mul_le_mul_of_nonneg_right hbound (norm_nonneg x))
+    ‖f.gnsNonUnitalStarAlgHom a‖ ≤ ‖a‖ :=
+  NonUnitalStarAlgHom.norm_apply_le f.gnsNonUnitalStarAlgHom a
 
 end NonUnitalContractivity
 
@@ -234,13 +226,6 @@ theorem isCyclicRep_gns (f : A →ₚ[ℂ] ℂ) :
     exact ⟨fun ⟨a, ha⟩ => ⟨f.toPreGNS a, ha⟩, fun ⟨y, hy⟩ => ⟨f.ofPreGNS y, by simpa using hy⟩⟩
   rw [IsCyclicRep, hrange]
   exact Completion.denseRange_coe
-
-/-- Closed linear span of the GNS orbit equals `⊤`. -/
-theorem topologicalClosure_gnsOrbit_eq_top (f : A →ₚ[ℂ] ℂ) :
-    (Submodule.span ℂ (Set.range fun a : A => f.gnsStarAlgHom a (gnsCyclicVector f))).topologicalClosure = ⊤ := by
-  refine eq_top_iff.mpr fun x _ => ?_
-  change x ∈ closure (Submodule.span ℂ (Set.range fun a : A => f.gnsStarAlgHom a (gnsCyclicVector f)) : Set f.GNS)
-  exact (isCyclicRep_gns f).mono Submodule.subset_span x
 
 /-- **GNS Representation Theorem**: every positive linear functional `f : A →ₚ[ℂ] ℂ` on a unital
 C*-algebra `A` is implemented as the vector state `a ↦ ⟪ξ, π a ξ⟫_ℂ` of a contractive cyclic

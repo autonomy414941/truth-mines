@@ -30,7 +30,7 @@ sesquilinear form `⟪a ⊗ₜ v, b ⊗ₜ w⟫_ℂ = ⟪v, Φ (star a * b) w⟫
   (`stinespringIntertwiningEquiv`, `stinespring_unitary_equiv_of_minimal`).
 - The Kadison–Schwarz inequality in both general form
   `(Φ a).adjoint * Φ a ≤ ‖Φ 1‖ • Φ (star a * a)` (`kadison_schwarz_general`) and unital form
-  `(Φ a).adjoint * Φ a ≤ Φ (star a * a)` (`kadison_schwarz`, plus vector forms).
+  `(Φ a).adjoint * Φ a ≤ Φ (star a * a)` (`kadison_schwarz`, plus vector-norm forms).
 - Bridge to GNS (`stinespring_of_positiveLinearMap_equiv_gns`): applying Stinespring to
   `cpOfPositiveLinearMap f` recovers the GNS representation up to unique unitary equivalence.
 
@@ -66,37 +66,6 @@ private theorem exists_fin_sum_tmul {A H : Type*} [AddCommGroup A] [Module ℂ A
     refine ⟨k₁ + k₂, Fin.append a₁ a₂, Fin.append v₁ v₂, ?_⟩
     rw [Fin.sum_univ_add]
     congr 1 <;> refine Finset.sum_congr rfl fun i _ => ?_ <;> simp
-
-/-- For any bounded operator `V : H →L[ℂ] K` between complex Hilbert spaces,
-`‖V‖ ^ 2 = ‖V.adjoint.comp V‖`. -/
-theorem opNorm_sq_eq_opNorm_adjoint_comp {H K : Type*}
-    [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
-    [NormedAddCommGroup K] [InnerProductSpace ℂ K] [CompleteSpace K]
-    (V : H →L[ℂ] K) : ‖V‖ ^ 2 = ‖V.adjoint.comp V‖ := by
-  apply le_antisymm
-  · have hbound : ‖V‖ ≤ √‖V.adjoint.comp V‖ := by
-      refine ContinuousLinearMap.opNorm_le_bound V (Real.sqrt_nonneg _) fun x => ?_
-      rw [← sq_le_sq₀ (norm_nonneg _) (by positivity), mul_pow, Real.sq_sqrt (norm_nonneg _)]
-      have hsq : ((‖V x‖ ^ 2 : ℝ) : ℂ) = ⟪x, (V.adjoint.comp V) x⟫_ℂ := by
-        rw [ContinuousLinearMap.comp_apply, ContinuousLinearMap.adjoint_inner_right,
-          inner_self_eq_norm_sq_to_K]
-        norm_cast
-      have hre : ‖V x‖ ^ 2 = (⟪x, (V.adjoint.comp V) x⟫_ℂ).re := by
-        have := congr_arg Complex.re hsq
-        rw [Complex.ofReal_re] at this
-        exact this
-      rw [hre]
-      calc (⟪x, (V.adjoint.comp V) x⟫_ℂ).re
-          ≤ ‖⟪x, (V.adjoint.comp V) x⟫_ℂ‖ := Complex.re_le_norm _
-        _ ≤ ‖x‖ * ‖(V.adjoint.comp V) x‖ := norm_inner_le_norm _ _
-        _ ≤ ‖x‖ * (‖V.adjoint.comp V‖ * ‖x‖) :=
-            mul_le_mul_of_nonneg_left ((V.adjoint.comp V).le_opNorm x) (norm_nonneg x)
-        _ = ‖V.adjoint.comp V‖ * ‖x‖ ^ 2 := by ring
-    calc ‖V‖ ^ 2 ≤ (√‖V.adjoint.comp V‖) ^ 2 := pow_le_pow_left₀ (norm_nonneg V) hbound 2
-      _ = ‖V.adjoint.comp V‖ := Real.sq_sqrt (norm_nonneg _)
-  · calc ‖V.adjoint.comp V‖ ≤ ‖V.adjoint‖ * ‖V‖ := ContinuousLinearMap.opNorm_comp_le _ _
-      _ = ‖V‖ * ‖V‖ := by rw [LinearIsometryEquiv.norm_map ContinuousLinearMap.adjoint]
-      _ = ‖V‖ ^ 2 := (sq _).symm
 
 end Helpers
 
@@ -232,7 +201,7 @@ def preStinespringCore (Φ : A →CP (H →L[ℂ] H)) :
         | tmul b w =>
           rw [stinespringInnerBilin_tmul, stinespringInnerBilin_tmul, inner_conj_symm,
             ← ContinuousLinearMap.adjoint_inner_right, ← ContinuousLinearMap.star_eq_adjoint,
-            ← cpMap_map_star Φ, star_mul, star_star]
+            ← map_star Φ, star_mul, star_star]
         | add u₂ u₂' h1 h2 => simp [map_add, h1, h2]
       | add u₁ u₁' h1 h2 =>
         intro u₂; simp [map_add, h1, h2]
@@ -358,10 +327,6 @@ theorem leftMulPreStinespring_tmul (Φ : A →CP (H →L[ℂ] H)) (a b : A) (v :
     leftMulPreStinespring Φ a (toPreStinespring Φ (b ⊗ₜ[ℂ] v)) =
       toPreStinespring Φ ((a * b) ⊗ₜ[ℂ] v) := rfl
 
-theorem norm_leftMulPreStinespring_le (Φ : A →CP (H →L[ℂ] H)) (a : A) :
-    ‖leftMulPreStinespring Φ a‖ ≤ ‖a‖ :=
-  LinearMap.mkContinuous_norm_le _ (norm_nonneg a) _
-
 /-- The unital `*`-representation `π : A →⋆ₐ[ℂ] (StinespringSpace Φ →L[ℂ] StinespringSpace Φ)`
 of the Stinespring dilation. -/
 def stinespringRep (Φ : A →CP (H →L[ℂ] H)) :
@@ -485,18 +450,8 @@ theorem stinespringRep_apply_tmul (Φ : A →CP (H →L[ℂ] H)) (a b : A) (v : 
 
 /-- Contractivity of the Stinespring representation: `‖stinespringRep Φ a‖ ≤ ‖a‖`. -/
 theorem norm_stinespringRep_le (Φ : A →CP (H →L[ℂ] H)) (a : A) :
-    ‖stinespringRep Φ a‖ ≤ ‖a‖ := by
-  refine ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg a) fun z => ?_
-  induction z using Completion.induction_on with
-  | hp =>
-    exact isClosed_le (stinespringRep Φ a).continuous.norm
-      (continuous_const.mul continuous_norm)
-  | ih x =>
-    change ‖(leftMulPreStinespring Φ a).completion (x : StinespringSpace Φ)‖ ≤
-      ‖a‖ * ‖(x : StinespringSpace Φ)‖
-    rw [ContinuousLinearMap.completion_apply_coe, Completion.norm_coe, Completion.norm_coe]
-    exact ((leftMulPreStinespring Φ a).le_opNorm x).trans
-      (mul_le_mul_of_nonneg_right (norm_leftMulPreStinespring_le Φ a) (norm_nonneg x))
+    ‖stinespringRep Φ a‖ ≤ ‖a‖ :=
+  NonUnitalStarAlgHom.norm_apply_le (stinespringRep Φ) a
 
 /-- The bounded linear map `V : H →L[ℂ] StinespringSpace Φ` lifting `v ↦ 1 ⊗ₜ v`. -/
 def stinespringMapPre (Φ : A →CP (H →L[ℂ] H)) : H →ₗ[ℂ] PreStinespring Φ where
@@ -553,7 +508,7 @@ theorem norm_stinespringMap_apply_sq (Φ : A →CP (H →L[ℂ] H)) (v : H) :
 /-- Operator norm identity: `‖stinespringMap Φ‖ ^ 2 = ‖Φ 1‖`. -/
 theorem norm_stinespringMap_sq (Φ : A →CP (H →L[ℂ] H)) :
     ‖stinespringMap Φ‖ ^ 2 = ‖Φ 1‖ := by
-  rw [opNorm_sq_eq_opNorm_adjoint_comp]
+  rw [sq, ← ContinuousLinearMap.norm_adjoint_comp_self (stinespringMap Φ)]
   have h1 := stinespring_eq Φ 1
   rw [map_one] at h1
   change (stinespringMap Φ).adjoint.comp
@@ -569,14 +524,6 @@ theorem isometry_stinespringMap_of_map_one {Φ : A →CP (H →L[ℂ] H)} (h1 : 
     one_apply_eq_self]
   have h := congr_arg Complex.re (inner_self_eq_norm_sq_to_K (𝕜 := ℂ) v)
   norm_cast at h
-
-theorem adjoint_comp_stinespringMap_of_map_one {Φ : A →CP (H →L[ℂ] H)} (h1 : Φ 1 = 1) :
-    (stinespringMap Φ).adjoint.comp (stinespringMap Φ) = 1 := by
-  have h := stinespring_eq Φ 1
-  rw [map_one] at h
-  change (stinespringMap Φ).adjoint.comp
-    ((ContinuousLinearMap.id ℂ (StinespringSpace Φ)).comp (stinespringMap Φ)) = Φ 1 at h
-  rwa [ContinuousLinearMap.id_comp, h1] at h
 
 /-- **Automatic boundedness** of completely positive maps on a unital C*-algebra:
 `‖Φ a‖ ≤ ‖Φ 1‖ * ‖a‖`. -/
@@ -1006,25 +953,6 @@ theorem kadison_schwarz_norm_sq {Φ : A →CP (H →L[ℂ] H)} (h1 : Φ 1 = 1) (
     _ ≤ 1 * (⟪x, Φ (star a * a) x⟫_ℂ).re := mul_le_mul_of_nonneg_right hn hnn
     _ = (⟪x, Φ (star a * a) x⟫_ℂ).re := one_mul _
 
-/-- **Kadison–Schwarz inequality** (complex inner-product form) for unital completely positive
-maps: `⟪Φ a x, Φ a x⟫_ℂ ≤ ⟪x, Φ (star a * a) x⟫_ℂ`. -/
-theorem kadison_schwarz_inner {Φ : A →CP (H →L[ℂ] H)} (h1 : Φ 1 = 1) (a : A) (x : H) :
-    ⟪Φ a x, Φ a x⟫_ℂ ≤ ⟪x, Φ (star a * a) x⟫_ℂ := by
-  have hpos : 0 ≤ Φ (star a * a) := map_nonneg Φ (star_mul_self_nonneg a)
-  have hval := (ContinuousLinearMap.isPositive_iff_complex (Φ (star a * a))).mp
-    (ContinuousLinearMap.nonneg_iff_isPositive.mp hpos) x
-  have hval' : ((⟪Φ (star a * a) x, x⟫_ℂ).re : ℂ) = ⟪Φ (star a * a) x, x⟫_ℂ := hval.1
-  have hre : ⟪x, Φ (star a * a) x⟫_ℂ = ((⟪x, Φ (star a * a) x⟫_ℂ).re : ℂ) := by
-    have hc : ⟪x, Φ (star a * a) x⟫_ℂ = ⟪Φ (star a * a) x, x⟫_ℂ := by
-      rw [← inner_conj_symm, ← hval', Complex.conj_ofReal]
-    rw [hc, ← hval', Complex.ofReal_re]
-  have hlhs : ⟪Φ a x, Φ a x⟫_ℂ = ((‖Φ a x‖ ^ 2 : ℝ) : ℂ) := by
-    rw [inner_self_eq_norm_sq_to_K]; norm_cast
-  rw [hlhs, hre, Complex.le_def]
-  refine ⟨?_, by rw [Complex.ofReal_im, Complex.ofReal_im]⟩
-  rw [Complex.ofReal_re, Complex.ofReal_re]
-  exact kadison_schwarz_norm_sq h1 a x
-
 /-- **Kadison–Schwarz inequality** (Loewner operator order form) for unital completely positive
 maps: `(Φ a).adjoint * Φ a ≤ Φ (star a * a)`. -/
 theorem kadison_schwarz {Φ : A →CP (H →L[ℂ] H)} (h1 : Φ 1 = 1) (a : A) :
@@ -1044,12 +972,6 @@ theorem kadison_schwarz {Φ : A →CP (H →L[ℂ] H)} (h1 : Φ 1 = 1) (a : A) :
     exact (ContinuousLinearMap.nonneg_iff_isPositive.mp hpos).smul_of_nonneg
       (Complex.zero_le_real.mpr (sub_nonneg.mpr hn))
   exact hgen.trans hle
-
-/-- **Kadison–Schwarz inequality** written with `star`: `star (Φ a) * Φ a ≤ Φ (star a * a)`. -/
-theorem kadison_schwarz_star {Φ : A →CP (H →L[ℂ] H)} (h1 : Φ 1 = 1) (a : A) :
-    star (Φ a) * Φ a ≤ Φ (star a * a) := by
-  rw [ContinuousLinearMap.star_eq_adjoint]
-  exact kadison_schwarz h1 a
 
 /-! ### Recovering GNS as a special case of Stinespring -/
 

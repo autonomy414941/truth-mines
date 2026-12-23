@@ -6,6 +6,7 @@ public import Mathlib.Analysis.CStarAlgebra.CStarMatrix
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.InnerProductSpace.Positive
 public import Mathlib.Analysis.InnerProductSpace.StarOrder
+public import TruthMines.Core.OperatorTheory.OperatorAlgebras.Bicommutant
 public import TruthMines.Core.OperatorTheory.OperatorAlgebras.CStarGNS.States
 
 /-!
@@ -17,7 +18,8 @@ C*-algebra `A` into the bounded operators on a complex Hilbert space `H`:
 
 - Unital `*`-algebra isomorphism `cstarMatrixCLMEquiv` identifying
   `CStarMatrix (Fin k) (Fin k) (H →L[ℂ] H)` with bounded operators on the `ℓ²`-direct sum
-  `PiLp 2 (fun _ : Fin k => H)`.
+  `PiLp 2 (fun _ : Fin k => H)`, reusing `entry`, `entry_apply`, and `apply_eq_sum_entry` from
+  `Bicommutant.lean`.
 - Positivity characterization `cstarMatrix_clm_nonneg_iff`:
   `0 ≤ M ↔ ∀ v : Fin k → H, 0 ≤ ∑ i, ∑ j, ⟪v i, M i j (v j)⟫_ℂ`.
 - `n`-positivity (`IsNPositive k Φ`) and complete positivity (`IsCompletelyPositive Φ`), bridged
@@ -25,7 +27,6 @@ C*-algebra `A` into the bounded operators on a complex Hilbert space `H`:
 - Equivalence theorem `isCompletelyPositive_iff_sum_inner_nonneg`:
   `Φ` is completely positive if and only if
   `∀ k (a : Fin k → A) (v : Fin k → H), 0 ≤ ∑ i, ∑ j, ⟪v i, Φ (star (a i) * a j) (v j)⟫_ℂ`.
-- Adjoint preservation `cpMap_map_star : Φ (star a) = star (Φ a)`.
 - Bridge `cpOfPositiveLinearMap` viewing any positive linear functional `f : A →ₚ[ℂ] ℂ` as a
   completely positive map `A →CP (ℂ →L[ℂ] ℂ)`.
 
@@ -48,39 +49,6 @@ namespace TruthMines.Core.OperatorTheory.OperatorAlgebras
 section MatrixCLM
 
 variable {k : ℕ} {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
-
-/-- Coordinate projection `PiLp 2 (fun _ : Fin k => H) →L[ℂ] H`. -/
-def piLpProjCLM (i : Fin k) : PiLp 2 (fun _ : Fin k => H) →L[ℂ] H :=
-  LinearMap.mkContinuous
-    { toFun := fun v => v i
-      map_add' := fun _ _ => rfl
-      map_smul' := fun _ _ => rfl }
-    1 fun v => by
-      rw [one_mul]
-      exact PiLp.norm_apply_le v i
-
-@[simp]
-theorem piLpProjCLM_apply (i : Fin k) (v : PiLp 2 (fun _ : Fin k => H)) :
-    piLpProjCLM i v = v i := rfl
-
-/-- Coordinate inclusion `H →L[ℂ] PiLp 2 (fun _ : Fin k => H)`. -/
-def piLpSingleCLM (j : Fin k) : H →L[ℂ] PiLp 2 (fun _ : Fin k => H) :=
-  LinearMap.mkContinuous
-    { toFun := fun x => WithLp.toLp 2 (fun i : Fin k => if i = j then x else 0)
-      map_add' := fun x y => by ext i; by_cases h : i = j <;> simp [h]
-      map_smul' := fun c x => by ext i; by_cases h : i = j <;> simp [h] }
-    1 fun x => by
-      rw [one_mul]
-      apply le_of_eq
-      rw [← sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _), PiLp.norm_sq_eq_of_L2]
-      rw [Finset.sum_eq_single j]
-      · simp
-      · intro i _ hi; simp [hi]
-      · intro h; exact absurd (Finset.mem_univ j) h
-
-@[simp]
-theorem piLpSingleCLM_apply (j : Fin k) (x : H) (i : Fin k) :
-    piLpSingleCLM j x i = if i = j then x else 0 := rfl
 
 /-- Action of a matrix of bounded operators on `PiLp 2 (fun _ : Fin k => H)`. -/
 def cstarMatrixToCLM (M : CStarMatrix (Fin k) (Fin k) (H →L[ℂ] H)) :
@@ -111,17 +79,19 @@ theorem cstarMatrixToCLM_apply (M : CStarMatrix (Fin k) (Fin k) (H →L[ℂ] H))
     (v : PiLp 2 (fun _ : Fin k => H)) (i : Fin k) :
     cstarMatrixToCLM M v i = ∑ j : Fin k, M i j (v j) := rfl
 
+variable [CompleteSpace H]
+
 /-- Extract the matrix entries of a bounded operator on `PiLp 2 (fun _ : Fin k => H)`. -/
 def clmToCStarMatrix (T : PiLp 2 (fun _ : Fin k => H) →L[ℂ] PiLp 2 (fun _ : Fin k => H)) :
     CStarMatrix (Fin k) (Fin k) (H →L[ℂ] H) :=
-  CStarMatrix.ofMatrix fun i j => (piLpProjCLM i).comp (T.comp (piLpSingleCLM j))
+  CStarMatrix.ofMatrix (entry T)
 
+omit [CompleteSpace H] in
 @[simp]
 theorem clmToCStarMatrix_apply (T : PiLp 2 (fun _ : Fin k => H) →L[ℂ] PiLp 2 (fun _ : Fin k => H))
     (i j : Fin k) (x : H) :
-    clmToCStarMatrix T i j x = T (piLpSingleCLM j x) i := rfl
-
-variable [CompleteSpace H]
+    clmToCStarMatrix T i j x = T (WithLp.toLp 2 (Pi.single j x)) i :=
+  entry_apply T i j x
 
 /-- Unital `*`-algebra isomorphism between `k × k` matrices over `H →L[ℂ] H` and bounded operators
 on `PiLp 2 (fun _ : Fin k => H)`. -/
@@ -133,26 +103,16 @@ def cstarMatrixCLMEquiv (k : ℕ) (H : Type*) [NormedAddCommGroup H] [InnerProdu
   invFun := clmToCStarMatrix
   left_inv M := by
     ext i j x
-    simp only [clmToCStarMatrix_apply, cstarMatrixToCLM_apply, piLpSingleCLM_apply]
+    simp only [clmToCStarMatrix_apply, cstarMatrixToCLM_apply]
     rw [Finset.sum_eq_single j]
-    · simp
-    · intro l _ hl; simp [hl]
+    · simp [Pi.single_eq_same]
+    · intro l _ hl; simp [Pi.single_eq_of_ne hl]
     · intro h; exact absurd (Finset.mem_univ j) h
   right_inv T := by
     ext v i
-    simp only [cstarMatrixToCLM_apply, clmToCStarMatrix_apply]
-    have hv : v = ∑ j : Fin k, piLpSingleCLM j (v j) := by
-      ext l
-      have hsum : (∑ j : Fin k, piLpSingleCLM j (v j)) l =
-          ∑ j : Fin k, (piLpSingleCLM j (v j)) l := by
-        simp [WithLp.ofLp_sum]
-      rw [hsum, Finset.sum_eq_single l]
-      · simp
-      · intro j _ hj; simp [Ne.symm hj]
-      · intro h; exact absurd (Finset.mem_univ l) h
-    conv_rhs => rw [hv]
-    rw [map_sum]
-    simp [WithLp.ofLp_sum]
+    rw [cstarMatrixToCLM_apply]
+    simp_rw [clmToCStarMatrix_apply, ← entry_apply]
+    exact (apply_eq_sum_entry T v i).symm
   map_mul' M N := by
     ext v i
     change ∑ j : Fin k, (M * N) i j (v j) =
@@ -182,37 +142,14 @@ def cstarMatrixCLMEquiv (k : ℕ) (H : Type*) [NormedAddCommGroup H] [InnerProdu
     rw [CStarMatrix.star_apply, ContinuousLinearMap.star_eq_adjoint,
       ContinuousLinearMap.adjoint_inner_left]
 
-private theorem starAlgHom_nonneg {A B : Type*}
-    [Ring A] [StarRing A] [Algebra ℂ A] [PartialOrder A] [StarOrderedRing A]
-    [Ring B] [StarRing B] [Algebra ℂ B] [PartialOrder B] [StarOrderedRing B]
-    (f : A →⋆ₐ[ℂ] B) {y : A} (hy : 0 ≤ y) : 0 ≤ f y := by
-  have hmap : ∀ z : A, z ∈ AddSubmonoid.closure (Set.range fun s : A => star s * s) →
-      f z ∈ AddSubmonoid.closure (Set.range fun s : B => star s * s) := by
-    intro z hz
-    induction hz using AddSubmonoid.closure_induction with
-    | mem _ hw =>
-      obtain ⟨c, rfl⟩ := hw
-      rw [map_mul, map_star]
-      exact AddSubmonoid.subset_closure ⟨f c, rfl⟩
-    | zero => simp
-    | add a b _ _ ha hb =>
-      rw [map_add]
-      exact AddSubmonoid.add_mem _ ha hb
-  exact StarOrderedRing.nonneg_iff.mpr (hmap y (StarOrderedRing.nonneg_iff.mp hy))
-
-private theorem starAlgEquiv_nonneg_iff {R S : Type*}
-    [Ring R] [StarRing R] [Algebra ℂ R] [PartialOrder R] [StarOrderedRing R]
-    [Ring S] [StarRing S] [Algebra ℂ S] [PartialOrder S] [StarOrderedRing S]
-    (e : R ≃⋆ₐ[ℂ] S) (x : R) : 0 ≤ x ↔ 0 ≤ e x :=
-  ⟨fun hx => starAlgHom_nonneg e.toStarAlgHom hx,
-   fun hx => by simpa using starAlgHom_nonneg e.symm.toStarAlgHom hx⟩
-
 /-- Positivity characterization for matrices of bounded Hilbert-space operators:
 `0 ≤ M` if and only if the quadratic form `∑ i, ∑ j, ⟪v i, M i j (v j)⟫_ℂ` is nonnegative (in
 `ComplexOrder`) for every `v : Fin k → H`. -/
 theorem cstarMatrix_clm_nonneg_iff (M : CStarMatrix (Fin k) (Fin k) (H →L[ℂ] H)) :
     0 ≤ M ↔ ∀ v : Fin k → H, 0 ≤ ∑ i : Fin k, ∑ j : Fin k, ⟪v i, M i j (v j)⟫_ℂ := by
-  rw [starAlgEquiv_nonneg_iff (cstarMatrixCLMEquiv k H) M,
+  have hnonneg : 0 ≤ M ↔ 0 ≤ cstarMatrixCLMEquiv k H M := by
+    simpa [map_zero] using (map_le_map_iff (cstarMatrixCLMEquiv k H) (a := 0) (b := M)).symm
+  rw [hnonneg,
     ContinuousLinearMap.nonneg_iff_isPositive, ContinuousLinearMap.isPositive_iff_complex]
   have hinner : ∀ v : PiLp 2 (fun _ : Fin k => H),
       ⟪v, cstarMatrixCLMEquiv k H M v⟫_ℂ =
@@ -355,69 +292,6 @@ theorem cpMap_sum_inner_nonneg (Φ : A →CP (H →L[ℂ] H)) (k : ℕ) (a : Fin
 theorem cpMap_sum_inner_re_nonneg (Φ : A →CP (H →L[ℂ] H)) (k : ℕ) (a : Fin k → A) (v : Fin k → H) :
     0 ≤ (∑ i : Fin k, ∑ j : Fin k, ⟪v i, Φ (star (a i) * a j) (v j)⟫_ℂ).re :=
   (Complex.nonneg_iff.mp (cpMap_sum_inner_nonneg Φ k a v)).1
-
-/-- Completely positive maps preserve self-adjoint elements. -/
-theorem cpMap_map_isSelfAdjoint (Φ : A →CP (H →L[ℂ] H)) {a : A} (ha : IsSelfAdjoint a) :
-    IsSelfAdjoint (Φ a) := by
-  have h1 : 0 ≤ Φ 1 := map_nonneg Φ (by rw [show (1 : A) = star 1 * 1 by simp]; exact star_mul_self_nonneg 1)
-  have hle : 0 ≤ ((‖a‖ : ℝ) : ℂ) • (1 : A) - a := by
-    rw [sub_nonneg, Complex.coe_smul, ← Algebra.algebraMap_eq_smul_one]
-    exact ha.le_algebraMap_norm_self
-  have h2 : 0 ≤ Φ (((‖a‖ : ℝ) : ℂ) • (1 : A) - a) := map_nonneg Φ hle
-  have hs1 : IsSelfAdjoint (Φ 1) :=
-    (ContinuousLinearMap.nonneg_iff_isPositive.mp h1).isSelfAdjoint
-  have hs2 : IsSelfAdjoint (Φ (((‖a‖ : ℝ) : ℂ) • (1 : A) - a)) :=
-    (ContinuousLinearMap.nonneg_iff_isPositive.mp h2).isSelfAdjoint
-  have heq : Φ a = ((‖a‖ : ℝ) : ℂ) • Φ 1 - Φ (((‖a‖ : ℝ) : ℂ) • (1 : A) - a) := by
-    rw [map_sub, map_smul]; abel
-  rw [heq]
-  change star (((‖a‖ : ℝ) : ℂ) • Φ 1 - Φ (((‖a‖ : ℝ) : ℂ) • (1 : A) - a)) = _
-  rw [star_sub, star_smul, hs1.star_eq, hs2.star_eq]
-  simp
-
-/-- Completely positive maps preserve the involution: `Φ (star a) = star (Φ a)`. -/
-theorem cpMap_map_star (Φ : A →CP (H →L[ℂ] H)) (a : A) : Φ (star a) = star (Φ a) := by
-  set x : A := (2⁻¹ : ℂ) • (a + star a)
-  set y : A := (-(2⁻¹ : ℂ) * Complex.I) • (a - star a)
-  have hx : IsSelfAdjoint x := by
-    change star x = x
-    dsimp only [x]
-    rw [star_smul, star_add, star_star, add_comm]
-    have hc : star (2⁻¹ : ℂ) = (2⁻¹ : ℂ) := by simp
-    rw [hc]
-  have hy : IsSelfAdjoint y := by
-    change star y = y
-    dsimp only [y]
-    rw [star_smul, star_sub, star_star]
-    have hc : star (-(2⁻¹ : ℂ) * Complex.I) = (2⁻¹ : ℂ) * Complex.I := by
-      simp [Complex.conj_I]
-    rw [hc, ← neg_sub a (star a), smul_neg, ← neg_smul, ← neg_mul]
-  have hdecomp : a = x + Complex.I • y := by
-    dsimp only [x, y]
-    rw [smul_smul]
-    have hI : Complex.I * (-(2⁻¹ : ℂ) * Complex.I) = (2⁻¹ : ℂ) := by
-      calc Complex.I * (-(2⁻¹ : ℂ) * Complex.I) = -(2⁻¹ : ℂ) * (Complex.I * Complex.I) := by ring
-        _ = (2⁻¹ : ℂ) := by rw [Complex.I_mul_I]; norm_num
-    rw [hI, smul_add, smul_sub]
-    have hadd : (2⁻¹ : ℂ) • a + (2⁻¹ : ℂ) • a = a := by rw [← add_smul]; norm_num
-    calc a = (2⁻¹ : ℂ) • a + (2⁻¹ : ℂ) • a := hadd.symm
-      _ = ((2⁻¹ : ℂ) • a + (2⁻¹ : ℂ) • star a) + ((2⁻¹ : ℂ) • a - (2⁻¹ : ℂ) • star a) := by abel
-  have hstar : star a = x - Complex.I • y := by
-    calc star a = star (x + Complex.I • y) := by rw [← hdecomp]
-      _ = star x + star (Complex.I • y) := by rw [star_add]
-      _ = star x + star Complex.I • star y := by rw [star_smul Complex.I y]
-      _ = x - Complex.I • y := by
-        rw [hx.star_eq, hy.star_eq, Complex.star_def, Complex.conj_I, neg_smul, sub_eq_add_neg]
-  have hfx := cpMap_map_isSelfAdjoint Φ hx
-  have hfy := cpMap_map_isSelfAdjoint Φ hy
-  calc Φ (star a) = Φ (x - Complex.I • y) := by rw [hstar]
-    _ = Φ x - Φ (Complex.I • y) := by rw [map_sub]
-    _ = Φ x - Complex.I • Φ y := by rw [map_smul Φ Complex.I y]
-    _ = star (Φ x) + star Complex.I • star (Φ y) := by
-      rw [hfx.star_eq, hfy.star_eq, Complex.star_def, Complex.conj_I, neg_smul, sub_eq_add_neg]
-    _ = star (Φ x + Complex.I • Φ y) := by rw [star_add, star_smul]
-    _ = star (Φ x + Φ (Complex.I • y)) := by rw [map_smul Φ Complex.I y]
-    _ = star (Φ a) := by rw [← map_add, ← hdecomp]
 
 /-- Every positive linear functional `f : A →ₚ[ℂ] ℂ` induces a completely positive map
 `A →CP (ℂ →L[ℂ] ℂ)` given by scalar multiplication `a ↦ f a • 1`. -/

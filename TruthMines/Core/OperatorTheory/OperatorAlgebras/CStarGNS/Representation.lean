@@ -30,7 +30,7 @@ three classical consequences of the GNS construction for a unital C*-algebra `A`
 * I. M. Gelfand and M. A. Naimark, *On the imbedding of normed rings into the ring of operators in
   Hilbert space*, Mat. Sb. 12 (1943), 197–213.
 * I. E. Segal, *Irreducible representations of operator algebras*, Bull. AMS 53 (1947), 73–88.
-* M. Takesaki, *Theory of Operator Algebras I*, Theorems I.9.14, I.9.8, and I.9.18.
+* M. Takesaki, *Theory of Operator Algebras I*, Section I.9 (including Theorems I.9.14 and I.9.22).
 * J. Dixmier, *C*-Algebras*, Theorems 2.5.4 and 2.6.1.
 -/
 
@@ -501,64 +501,37 @@ private theorem scalar_of_isSelfAdjoint_commutant (f : A →ₚ[ℂ] ℂ) (hf : 
   rw [← sub_smul, ← Complex.ofReal_sub] at hS_eq
   exact hS_eq
 
-private theorem isSelfAdjoint_real_part {E : Type*} [AddCommGroup E] [Module ℂ E]
-    [StarAddMonoid E] [StarModule ℂ E] (T : E) :
-    IsSelfAdjoint ((2⁻¹ : ℂ) • (T + star T)) := by
-  change star ((2⁻¹ : ℂ) • (T + star T)) = (2⁻¹ : ℂ) • (T + star T)
-  rw [star_smul, star_add, star_star, add_comm, show star (2⁻¹ : ℂ) = (2⁻¹ : ℂ) by simp]
-
-private theorem isSelfAdjoint_imag_part {E : Type*} [AddCommGroup E] [Module ℂ E]
-    [StarAddMonoid E] [StarModule ℂ E] (T : E) :
-    IsSelfAdjoint ((-(2⁻¹ : ℂ) * Complex.I) • (T - star T)) := by
-  change star ((-(2⁻¹ : ℂ) * Complex.I) • (T - star T)) =
-    (-(2⁻¹ : ℂ) * Complex.I) • (T - star T)
-  rw [star_smul, star_sub, star_star,
-    show star (-(2⁻¹ : ℂ) * Complex.I) = (2⁻¹ : ℂ) * Complex.I by simp [Complex.conj_I],
-    ← neg_sub T (star T), smul_neg, ← neg_smul, ← neg_mul]
-
-private theorem op_cartesian_decomp {E : Type*} [AddCommGroup E] [Module ℂ E] [Star E]
-    (T : E) :
-    T = ((2⁻¹ : ℂ) • (T + star T)) +
-      Complex.I • ((-(2⁻¹ : ℂ) * Complex.I) • (T - star T)) := by
-  rw [smul_smul, show Complex.I * (-(2⁻¹ : ℂ) * Complex.I) = (2⁻¹ : ℂ) by
-    calc Complex.I * (-(2⁻¹ : ℂ) * Complex.I) = -(2⁻¹ : ℂ) * (Complex.I * Complex.I) := by ring
-      _ = (2⁻¹ : ℂ) := by rw [Complex.I_mul_I]; norm_num]
-  rw [smul_add, smul_sub]
-  have hadd : (2⁻¹ : ℂ) • T + (2⁻¹ : ℂ) • T = T := by rw [← add_smul]; norm_num
-  calc T = (2⁻¹ : ℂ) • T + (2⁻¹ : ℂ) • T := hadd.symm
-    _ = ((2⁻¹ : ℂ) • T + (2⁻¹ : ℂ) • star T) + ((2⁻¹ : ℂ) • T - (2⁻¹ : ℂ) • star T) := by abel
-
 private theorem isPureState_implies_scalarCommutant {φ : A →L[ℂ] ℂ} (hpure : IsPureState φ) :
     HasScalarCommutant (toPositiveLinearMap hpure.1.1).gnsStarAlgHom := by
   let f : A →ₚ[ℂ] ℂ := toPositiveLinearMap hpure.1.1
   let π := f.gnsStarAlgHom
   intro T hT
   have hTstar := centralizer_range_star_mem f hT
-  set S₁ : f.GNS →L[ℂ] f.GNS := (2⁻¹ : ℂ) • (T + star T)
-  set S₂ : f.GNS →L[ℂ] f.GNS := (-(2⁻¹ : ℂ) * Complex.I) • (T - star T)
+  set S₁ : f.GNS →L[ℂ] f.GNS := (realPart T : f.GNS →L[ℂ] f.GNS)
+  set S₂ : f.GNS →L[ℂ] f.GNS := (imaginaryPart T : f.GNS →L[ℂ] f.GNS)
   have hS₁_comm : S₁ ∈ centralizer (π.range : Set (f.GNS →L[ℂ] f.GNS)) := by
     rintro _ ⟨a, rfl⟩
     have hTa : π a * T = T * π a := hT _ ⟨a, rfl⟩
     have hTsa : π a * star T = star T * π a := hTstar _ ⟨a, rfl⟩
-    simp only [S₁, smul_mul_assoc, mul_smul_comm, add_mul, mul_add]
-    change (2⁻¹ : ℂ) • (π a * T + π a * star T) = (2⁻¹ : ℂ) • (T * π a + star T * π a)
+    simp only [S₁, realPart_apply_coe, smul_mul_assoc, mul_smul_comm, add_mul, mul_add]
+    change (2⁻¹ : ℝ) • (π a * T + π a * star T) = (2⁻¹ : ℝ) • (T * π a + star T * π a)
     rw [hTa, hTsa]
   have hS₂_comm : S₂ ∈ centralizer (π.range : Set (f.GNS →L[ℂ] f.GNS)) := by
     rintro _ ⟨a, rfl⟩
     have hTa : π a * T = T * π a := hT _ ⟨a, rfl⟩
     have hTsa : π a * star T = star T * π a := hTstar _ ⟨a, rfl⟩
-    simp only [S₂, smul_mul_assoc, mul_smul_comm, sub_mul, mul_sub]
-    change (-(2⁻¹ : ℂ) * Complex.I) • (π a * T - π a * star T) =
-      (-(2⁻¹ : ℂ) * Complex.I) • (T * π a - star T * π a)
+    simp only [S₂, imaginaryPart_apply_coe, smul_mul_assoc, mul_smul_comm, sub_mul, mul_sub]
+    change (-Complex.I) • (2⁻¹ : ℝ) • (π a * T - π a * star T) =
+      (-Complex.I) • (2⁻¹ : ℝ) • (T * π a - star T * π a)
     rw [hTa, hTsa]
-  have hS₁_sa : IsSelfAdjoint S₁ := isSelfAdjoint_real_part T
-  have hS₂_sa : IsSelfAdjoint S₂ := isSelfAdjoint_imag_part T
+  have hS₁_sa : IsSelfAdjoint S₁ := selfAdjoint.isSelfAdjoint (x := realPart T)
+  have hS₂_sa : IsSelfAdjoint S₂ := selfAdjoint.isSelfAdjoint (x := imaginaryPart T)
   have hpure_f : IsPureState (toCLM f) := by
     rwa [toCLM_toPositiveLinearMap]
   obtain ⟨r₁, hr₁⟩ := scalar_of_isSelfAdjoint_commutant f hpure.1.2 hpure_f hS₁_comm hS₁_sa
   obtain ⟨r₂, hr₂⟩ := scalar_of_isSelfAdjoint_commutant f hpure.1.2 hpure_f hS₂_comm hS₂_sa
   refine ⟨(r₁ : ℂ) + Complex.I * (r₂ : ℂ), ?_⟩
-  have hdecomp : T = S₁ + Complex.I • S₂ := op_cartesian_decomp T
+  have hdecomp : T = S₁ + Complex.I • S₂ := (realPart_add_I_smul_imaginaryPart T).symm
   rw [hdecomp, hr₁, hr₂, smul_smul, add_smul]
 
 private theorem scalarCommutant_implies_isPureState {φ : A →L[ℂ] ℂ} (hφ : φ ∈ stateSet A)
@@ -668,7 +641,7 @@ private theorem scalarCommutant_implies_isPureState {φ : A →L[ℂ] ℂ} (hφ 
       ContinuousLinearMap.fromCompletion_apply_coe (formPre x) y
     have h3 : starRingEnd ℂ (g (star (f.ofPreGNS x) * f.ofPreGNS y)) =
         g (star (f.ofPreGNS y) * f.ofPreGNS x) := by
-      have := map_star_eq_star_map (toPositiveLinearMap hg.1) (star (f.ofPreGNS x) * f.ofPreGNS y)
+      have := map_star (toPositiveLinearMap hg.1) (star (f.ofPreGNS x) * f.ofPreGNS y)
       simpa [star_mul, star_star, Complex.star_def] using this.symm
     rw [← inner_conj_symm, h1, h2, map_mul, Complex.conj_ofReal, h3]
   have hS_comm : S ∈ centralizer (π.range : Set (f.GNS →L[ℂ] f.GNS)) := by
@@ -716,7 +689,7 @@ private theorem scalarCommutant_implies_isPureState {φ : A →L[ℂ] ℂ} (hφ 
   have ht_ne : (t : ℂ) ≠ 0 := by exact_mod_cast ht.ne'
   exact mul_left_cancel₀ ht_ne this
 
-/-- **Pure states and irreducibility of GNS** (Takesaki I.9.8 / Dixmier 2.5.4):
+/-- **Pure states and irreducibility of GNS** (Takesaki I.9.22 / Dixmier 2.5.4):
 a state `φ ∈ stateSet A` is a pure state (extreme point of `stateSet A`) if and only if the
 commutant of its GNS representation consists solely of scalar multiples of the identity. -/
 theorem isPureState_iff_commutant_eq_scalars {φ : A →L[ℂ] ℂ} (hφ : φ ∈ stateSet A) :

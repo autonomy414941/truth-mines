@@ -101,7 +101,7 @@ theorem amplify_apply (T : H →L[ℂ] H) (y : PiLp 2 (fun _ : ι => H)) (i : ι
 
 variable {H} {ι}
 
-private def entry [DecidableEq ι]
+def entry [DecidableEq ι]
     (R : PiLp 2 (fun _ : ι => H) →L[ℂ] PiLp 2 (fun _ : ι => H)) (i j : ι) : H →L[ℂ] H :=
   ((ContinuousLinearMap.proj i).comp
     (PiLp.continuousLinearEquiv 2 ℂ (fun _ : ι => H)).toContinuousLinearMap).comp
@@ -109,12 +109,12 @@ private def entry [DecidableEq ι]
         (ContinuousLinearMap.single ℂ (fun _ : ι => H) j)))
 
 omit [CompleteSpace H] [Fintype ι] in
-private theorem entry_apply [DecidableEq ι]
+theorem entry_apply [DecidableEq ι]
     (R : PiLp 2 (fun _ : ι => H) →L[ℂ] PiLp 2 (fun _ : ι => H)) (i j : ι) (v : H) :
     entry R i j v = R (WithLp.toLp 2 (Pi.single j v)) i := rfl
 
 omit [CompleteSpace H] in
-private theorem apply_eq_sum_entry [DecidableEq ι]
+theorem apply_eq_sum_entry [DecidableEq ι]
     (R : PiLp 2 (fun _ : ι => H) →L[ℂ] PiLp 2 (fun _ : ι => H)) (y : PiLp 2 (fun _ : ι => H))
     (i : ι) : R y i = ∑ j, entry R i j (y j) := by
   have hy : y = ∑ j, WithLp.toLp 2 (Pi.single j (y j)) := by

@@ -19,7 +19,8 @@ This module builds on Mathlib's `PositiveLinearMap` (`A →ₚ[ℂ] ℂ`), `Posi
 `ContinuousLinearMap.monotone_iff_opNorm_eq_map_one` to supply the basic API for positive linear
 functionals and states on a unital C*-algebra `A`:
 
-- Hermitian symmetry `f (star a) = star (f a)` and positivity of `f (star a * a)`.
+- Positivity of `f (star a * a)` (with Hermitian symmetry `f (star a) = star (f a)` provided
+  directly by Mathlib's `map_star`).
 - Automatic continuity with operator norm `‖toCLM f‖ = (f 1).re` and the sharp bound
   `‖f a‖ ≤ (f 1).re * ‖a‖`.
 - The real-part Cauchy–Schwarz inequality for `f (star x * y)`.
@@ -66,8 +67,6 @@ theorem toPositiveCLM_apply (f : A →ₚ[ℂ] ℂ) (a : A) : toPositiveCLM f a 
 @[simp]
 theorem toCLM_apply (f : A →ₚ[ℂ] ℂ) (a : A) : toCLM f a = f a := rfl
 
-theorem toCLM_monotone (f : A →ₚ[ℂ] ℂ) : Monotone (toCLM f) := f.monotone'
-
 theorem map_star_mul_self_nonneg (f : A →ₚ[ℂ] ℂ) (a : A) : 0 ≤ f (star a * a) :=
   f.map_nonneg (star_mul_self_nonneg a)
 
@@ -80,75 +79,6 @@ theorem map_star_mul_self_im_eq_zero (f : A →ₚ[ℂ] ℂ) (a : A) : (f (star 
 theorem map_star_mul_self_eq_re (f : A →ₚ[ℂ] ℂ) (a : A) :
     f (star a * a) = ((f (star a * a)).re : ℂ) :=
   Complex.ext rfl (by simp [map_star_mul_self_im_eq_zero f a])
-
-theorem map_one_nonneg (f : A →ₚ[ℂ] ℂ) : 0 ≤ f 1 := by
-  simpa using map_star_mul_self_nonneg f 1
-
-theorem map_one_re_nonneg (f : A →ₚ[ℂ] ℂ) : 0 ≤ (f 1).re :=
-  (Complex.nonneg_iff.mp (map_one_nonneg f)).1
-
-theorem map_one_im_eq_zero (f : A →ₚ[ℂ] ℂ) : (f 1).im = 0 :=
-  (Complex.nonneg_iff.mp (map_one_nonneg f)).2.symm
-
-theorem map_one_eq_re (f : A →ₚ[ℂ] ℂ) : f 1 = ((f 1).re : ℂ) :=
-  Complex.ext rfl (by simp [map_one_im_eq_zero f])
-
-/-- Positive linear functionals take real values on self-adjoint elements. -/
-theorem map_isSelfAdjoint_im_eq_zero (f : A →ₚ[ℂ] ℂ) {a : A} (ha : IsSelfAdjoint a) :
-    (f a).im = 0 := by
-  have hle : 0 ≤ ((‖a‖ : ℝ) : ℂ) • (1 : A) - a := by
-    rw [sub_nonneg, Complex.coe_smul, ← Algebra.algebraMap_eq_smul_one]
-    exact ha.le_algebraMap_norm_self
-  have h := (Complex.nonneg_iff.mp (f.map_nonneg hle)).2
-  rw [map_sub, map_smul, Complex.sub_im, smul_eq_mul,
-    Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, zero_mul, add_zero,
-    map_one_im_eq_zero f, mul_zero, zero_sub, eq_comm, neg_eq_zero] at h
-  exact h
-
-/-- **Hermitian symmetry** of positive linear functionals: `f (star a) = star (f a)`. -/
-theorem map_star_eq_star_map (f : A →ₚ[ℂ] ℂ) (a : A) : f (star a) = star (f a) := by
-  set x : A := (2⁻¹ : ℂ) • (a + star a)
-  set y : A := (-(2⁻¹ : ℂ) * Complex.I) • (a - star a)
-  have hx : IsSelfAdjoint x := by
-    change star x = x
-    dsimp only [x]
-    rw [star_smul, star_add, star_star, add_comm]
-    have hc : star (2⁻¹ : ℂ) = (2⁻¹ : ℂ) := by simp
-    rw [hc]
-  have hy : IsSelfAdjoint y := by
-    change star y = y
-    dsimp only [y]
-    rw [star_smul, star_sub, star_star]
-    have hc : star (-(2⁻¹ : ℂ) * Complex.I) = (2⁻¹ : ℂ) * Complex.I := by
-      simp [Complex.conj_I]
-    rw [hc, ← neg_sub a (star a), smul_neg, ← neg_smul, ← neg_mul]
-  have hdecomp : a = x + Complex.I • y := by
-    dsimp only [x, y]
-    rw [smul_smul]
-    have hI : Complex.I * (-(2⁻¹ : ℂ) * Complex.I) = (2⁻¹ : ℂ) := by
-      calc Complex.I * (-(2⁻¹ : ℂ) * Complex.I) = -(2⁻¹ : ℂ) * (Complex.I * Complex.I) := by ring
-        _ = (2⁻¹ : ℂ) := by rw [Complex.I_mul_I]; norm_num
-    rw [hI, smul_add, smul_sub]
-    have hadd : (2⁻¹ : ℂ) • a + (2⁻¹ : ℂ) • a = a := by
-      rw [← add_smul]; norm_num
-    calc a = (2⁻¹ : ℂ) • a + (2⁻¹ : ℂ) • a := hadd.symm
-      _ = ((2⁻¹ : ℂ) • a + (2⁻¹ : ℂ) • star a) + ((2⁻¹ : ℂ) • a - (2⁻¹ : ℂ) • star a) := by abel
-  have hstar : star a = x - Complex.I • y := by
-    calc star a = star (x + Complex.I • y) := by rw [← hdecomp]
-      _ = star x + star (Complex.I • y) := by rw [star_add]
-      _ = star x + star Complex.I • star y := by rw [star_smul Complex.I y]
-      _ = x - Complex.I • y := by
-        rw [hx.star_eq, hy.star_eq, Complex.star_def, Complex.conj_I, neg_smul, sub_eq_add_neg]
-  have hfx : star (f x) = f x := Complex.conj_eq_iff_im.mpr (map_isSelfAdjoint_im_eq_zero f hx)
-  have hfy : star (f y) = f y := Complex.conj_eq_iff_im.mpr (map_isSelfAdjoint_im_eq_zero f hy)
-  calc f (star a) = f (x - Complex.I • y) := by rw [hstar]
-    _ = f x - f (Complex.I • y) := by rw [map_sub]
-    _ = f x - Complex.I • f y := by rw [map_smul f Complex.I y]
-    _ = star (f x) + star Complex.I • star (f y) := by
-      rw [hfx, hfy, Complex.star_def, Complex.conj_I, neg_smul, sub_eq_add_neg]
-    _ = star (f x + Complex.I • f y) := by rw [star_add, star_smul]
-    _ = star (f x + f (Complex.I • y)) := by rw [map_smul f Complex.I y]
-    _ = star (f a) := by rw [← map_add, ← hdecomp]
 
 /-- Operator norm of a positive linear functional equals `f 1` (as a complex number). -/
 theorem ofReal_opNorm_toCLM_eq_map_one (f : A →ₚ[ℂ] ℂ) : (‖toCLM f‖ : ℂ) = f 1 :=
@@ -172,23 +102,6 @@ theorem norm_map_star_mul_sq_le_re (f : A →ₚ[ℂ] ℂ) (x y : A) :
     rw [Complex.norm_real, Real.norm_of_nonneg (map_star_mul_self_re_nonneg f z)]
   simpa [hre] using PositiveLinearMap.norm_map_star_mul_sq_le f x y
 
-/-- Quadratic Cauchy–Schwarz bound `‖f a‖ ^ 2 ≤ (f 1).re * (f (star a * a)).re`. -/
-theorem norm_map_sq_le_map_one_re_mul (f : A →ₚ[ℂ] ℂ) (a : A) :
-    ‖f a‖ ^ 2 ≤ (f 1).re * (f (star a * a)).re := by
-  simpa using norm_map_star_mul_sq_le_re f 1 a
-
-/-- Order bound `(f (star a * a)).re ≤ ‖a‖ ^ 2 * (f 1).re`. -/
-theorem map_star_mul_self_re_le_norm_sq_mul (f : A →ₚ[ℂ] ℂ) (a : A) :
-    (f (star a * a)).re ≤ ‖a‖ ^ 2 * (f 1).re := by
-  have hle : star a * a ≤ ((‖a‖ ^ 2 : ℝ) : ℂ) • (1 : A) := by
-    rw [Complex.coe_smul, ← Algebra.algebraMap_eq_smul_one]
-    exact CStarAlgebra.star_mul_le_algebraMap_norm_sq a
-  have h : (f (star a * a)).re ≤ (f (((‖a‖ ^ 2 : ℝ) : ℂ) • 1)).re :=
-    (Complex.le_def.mp (f.monotone' hle)).1
-  rw [map_smul, smul_eq_mul, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
-    zero_mul, sub_zero] at h
-  exact h
-
 end PositiveFunctional
 
 section States
@@ -200,17 +113,6 @@ def IsState (f : A →ₚ[ℂ] ℂ) : Prop := f 1 = 1
 
 omit [StarOrderedRing A] in
 theorem IsState.map_one {f : A →ₚ[ℂ] ℂ} (hf : IsState f) : f 1 = 1 := hf
-
-theorem IsState.opNorm_toCLM_eq_one {f : A →ₚ[ℂ] ℂ} (hf : IsState f) : ‖toCLM f‖ = 1 := by
-  rw [opNorm_toCLM_eq_map_one_re, hf, Complex.one_re]
-
-theorem IsState.norm_map_le {f : A →ₚ[ℂ] ℂ} (hf : IsState f) (a : A) : ‖f a‖ ≤ ‖a‖ := by
-  have h := norm_map_le_map_one_re_mul_norm f a
-  rwa [hf.map_one, Complex.one_re, one_mul] at h
-
-theorem isState_iff_opNorm_eq_one_and_map_one (f : A →ₚ[ℂ] ℂ) :
-    IsState f ↔ ‖toCLM f‖ = 1 ∧ f 1 = 1 :=
-  ⟨fun hf => ⟨hf.opNorm_toCLM_eq_one, hf⟩, fun h => h.2⟩
 
 /-- The positive cone of continuous linear functionals on `A`. -/
 def positiveCone (A : Type*) [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A] :
@@ -272,12 +174,6 @@ theorem stateSet_convex : Convex ℝ (stateSet A) := by
   rw [hφ.2, hψ.2, mul_one, mul_one]
   exact_mod_cast hst
 
-/-- Convex combinations of states remain states. -/
-theorem IsState.convex_comb {f g : A →ₚ[ℂ] ℂ} (hf : IsState f) (hg : IsState g)
-    {s t : ℝ} (hs : 0 ≤ s) (ht : 0 ≤ t) (hst : s + t = 1) :
-    s • toCLM f + t • toCLM g ∈ stateSet A :=
-  stateSet_convex ⟨f.monotone', hf.map_one⟩ ⟨g.monotone', hg.map_one⟩ hs ht hst
-
 /-- The state space is norm-closed in `A →L[ℂ] ℂ`. -/
 theorem stateSet_isClosed : IsClosed (stateSet A) := by
   have h : stateSet A = {φ : A →L[ℂ] ℂ | ‖φ‖ = 1} ∩ {φ : A →L[ℂ] ℂ | φ 1 = 1} := by
@@ -331,21 +227,7 @@ def vectorStateMap {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] 
   map_smul' c a := by simp [inner_smul_right]
   monotone' a b hab := by
     change ⟪ξ, π a ξ⟫_ℂ ≤ ⟪ξ, π b ξ⟫_ℂ
-    have hnonneg : 0 ≤ π (b - a) := by
-      have hmap : ∀ x : A, x ∈ AddSubmonoid.closure (Set.range fun s : A => star s * s) →
-          π x ∈ AddSubmonoid.closure (Set.range fun s : H →L[ℂ] H => star s * s) := by
-        intro x hx
-        induction hx using AddSubmonoid.closure_induction with
-        | mem _ hy =>
-          obtain ⟨c, rfl⟩ := hy
-          rw [map_mul, map_star]
-          exact AddSubmonoid.subset_closure ⟨π c, rfl⟩
-        | zero => simp
-        | add x y _ _ hx hy =>
-          rw [map_add]
-          exact AddSubmonoid.add_mem _ hx hy
-      exact StarOrderedRing.nonneg_iff.mpr
-        (hmap (b - a) (StarOrderedRing.nonneg_iff.mp (sub_nonneg.mpr hab)))
+    have hnonneg : 0 ≤ π (b - a) := map_nonneg π (sub_nonneg.mpr hab)
     have hpos : (π (b - a)).IsPositive := ContinuousLinearMap.nonneg_iff_isPositive.mp hnonneg
     have hval : ((⟪(π (b - a)) ξ, ξ⟫_ℂ).re : ℂ) = ⟪(π (b - a)) ξ, ξ⟫_ℂ ∧
         0 ≤ (⟪(π (b - a)) ξ, ξ⟫_ℂ).re :=
