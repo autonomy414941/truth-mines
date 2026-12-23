@@ -89,17 +89,6 @@ lower-rank weight. -/
 def rowEnvelope (e:Fin n→ℝ)(g:Gn n ℝ):ℝ:=
   ∏i,(diagonalCoordinate (Gn.w0 n ℝ*g) i.rev)^(e i)
 
-private theorem rpow_prod {ι:Type*}[Fintype ι](f:ι→ℝ)(p:ℝ)(hf:∀i,0<f i):
-    (∏i,f i)^p=∏i,(f i)^p:=by
-  classical
-  have eq (s:Finset ι):(∏i∈s,f i)^p=∏i∈s,(f i)^p:=by
-    induction s using Finset.induction_on with
-    | empty => simp
-    | insert a s has ih =>
-      rw [Finset.prod_insert has,Finset.prod_insert has,Real.mul_rpow (hf a).le
-        (Finset.prod_nonneg (fun i _=>(hf i).le)),ih]
-  exact eq _
-
 theorem rowEnvelope_rankStep (e:Fin (n+1)→ℝ)(x:UpperCoordinates n)(v:Fin n→ℝ):
     let u:=Unitriangular.ofUpper x
     let big:=((longestUnipotentEquiv (n+1) ℝ) (u.snoc (u.actVec v))).val
@@ -111,7 +100,7 @@ theorem rowEnvelope_rankStep (e:Fin (n+1)→ℝ)(x:UpperCoordinates n)(v:Fin n�
     (diagonalCoordinate_pos _ _).le]
   rw [Finset.prod_mul_distrib,Real.inv_rpow (Finset.prod_nonneg fun i _=>(rankStepDiagonal_pos v i).le),
     ←Real.rpow_neg (Finset.prod_nonneg fun i _=>(rankStepDiagonal_pos v i).le),
-    rpow_prod _ _ (rankStepDiagonal_pos v)]
+    ←Real.finsetProd_rpow Finset.univ (fun i=>(rankStepDiagonal v i:ℝ)) (fun i _=>(rankStepDiagonal_pos v i).le)]
   simp_rw [sub_eq_add_neg,Real.rpow_add (rankStepDiagonal_pos _ _)]
   rw [Finset.prod_mul_distrib]
   ring

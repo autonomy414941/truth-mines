@@ -82,14 +82,8 @@ theorem prefixVolume_rankStep (x:UpperCoordinates n)(v:Fin n→ℝ)(h:k≤n):
 
 theorem longWeyl_diagonal (d:Fin n→ℝˣ):
     Gn.w0 n ℝ*Gn.diag d=Gn.diag (fun i=>d i.rev)*Gn.w0 n ℝ:=by
-  apply Units.ext
-  ext i j
-  simp only [Units.val_mul,Gn.w0,Gn.perm_mul,Gn.mul_perm,Gn.val_diag,
-    Fin.revPerm_symm,Fin.revPerm_apply]
-  by_cases h:i.rev=j
-  · subst j;simp
-  · have h':i≠j.rev:=fun e=>h (by rw [e,Fin.rev_rev])
-    simp [Matrix.diagonal_apply_ne _ h,Matrix.diagonal_apply_ne _ h']
+  simpa only [Gn.w0,Function.comp_def,Fin.revPerm_apply,Fin.rev_rev] using
+    (Gn.diag_mul_perm (fun i:Fin n=>d i.rev) Fin.revPerm).symm
 
 theorem diagonalCoordinate_rankStep (x:UpperCoordinates n)(v:Fin n→ℝ)(i:Fin n):
     let u:=Unitriangular.ofUpper x
