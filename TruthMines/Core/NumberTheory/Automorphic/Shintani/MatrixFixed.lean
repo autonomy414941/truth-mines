@@ -75,14 +75,6 @@ def matrixFixedGroupEquivOfScalar {n : ℕ}
     exact x.inv_val
   exact ⟨⟨A,B,hAB,hBA⟩, Subtype.ext (Units.ext hA)⟩
 
-@[simp] theorem matrixFixedGroupEquivOfScalar_coe {n : ℕ}
-    (i : R →+* S) (hi : Function.Injective i)
-    (F : MulAut (GeneralLinearGroup (Fin n) S)) (σ : S ≃+* S)
-    (hentry : ∀ (X : GeneralLinearGroup (Fin n) S) (p q : Fin n), F X p q = σ (X p q))
-    (hσ : ∀ x : S, σ x = x ↔ ∃ a : R, i a = x) (A : GeneralLinearGroup (Fin n) R) :
-    (matrixFixedGroupEquivOfScalar i hi F σ hentry hσ A : GeneralLinearGroup (Fin n) S) =
-      GeneralLinearGroup.map i A := rfl
-
 end FixedMatrices
 
 variable (k E : Type*) [Field k] [Fintype k] [Field E] [Algebra k E]
