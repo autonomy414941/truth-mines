@@ -152,7 +152,20 @@ theorem continuous_of_dependsOn {X : Type*} [TopologicalSpace X] {f : (V → S) 
     rw [this]
     exact continuous_of_discreteTopology.comp (by fun_prop)
 
-variable [Finite S] [MeasurableSingletonClass S] [Countable V]
+variable [Finite S] [MeasurableSingletonClass S]
+
+omit [TopologicalSpace S] [DiscreteTopology S] in
+/-- Local events are measurable if the spin space is finite. -/
+theorem measurableSet_of_local {F : Finset V} (hA : DependsOn (· ∈ A) (F : Set V)) :
+    MeasurableSet A := by
+  have h : A = F.restrict ⁻¹' (F.restrict '' A) := by
+    refine (Set.subset_preimage_image _ _).antisymm ?_
+    rintro σ ⟨σ', hσ', h⟩
+    exact (hA fun x hx ↦ congrFun h ⟨x, hx⟩).mp hσ'
+  rw [h]
+  exact (Finset.measurable_restrict F) (Set.toFinite _).measurableSet
+
+variable [Countable V]
 
 /-- **Limits of measures in finite volume are Gibbs measures.** Let `S` be finite, and suppose that
 the probabilities of local events under `γ Λ η` are continuous in `η`. Along every ultrafilter for
