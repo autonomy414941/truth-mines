@@ -108,7 +108,6 @@ theorem isRegularSolution_vortex (T : ℝ) :
   obtain ⟨A, hA⟩ := hu.continuous.bounded_above_of_compact_support hs
   obtain ⟨B, hB⟩ := (hu.continuous_fderiv one_ne_zero).bounded_above_of_compact_support
     (hs.fderiv ℝ)
-  have h0 : ∀ t, fderiv ℝ ((0 : ℝ → Plane → ℝ) t) = 0 := fun t => fderiv_zero
   exact
     { continuousOn_u := (hu.continuous.comp continuous_snd).continuousOn
       continuousOn_θ := continuous_const.continuousOn
@@ -119,7 +118,6 @@ theorem isRegularSolution_vortex (T : ℝ) :
       bound_u := ⟨A, fun _ _ => hA⟩
       bound_fderiv_u := ⟨B, fun _ _ => hB⟩
       bound_fderiv_θ := ⟨0, fun t _ x => by simp⟩
-      lipschitz_fderiv_θ := ⟨0, fun t _ => by rw [h0 t]; exact LipschitzWith.const _⟩
       energy := ⟨|∫ x, ‖vortexVelocity x‖ ^ 2|, fun _ _ =>
         ⟨(hu.continuous.norm.pow 2).integrable_of_hasCompactSupport hus, by simp,
           le_abs_self _, by simp⟩⟩

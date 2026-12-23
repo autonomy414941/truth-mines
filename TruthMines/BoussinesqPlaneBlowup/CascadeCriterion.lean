@@ -1,5 +1,6 @@
 import TruthMines.BoussinesqPlaneBlowup.EnergyStability
-import TruthMines.BoussinesqPlaneBlowup.Interpolation
+import Mathlib.Analysis.Real.Pi.Bounds
+import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 
 /-!
 # Uniqueness, and blowup from a cascade of approximate solutions
@@ -31,7 +32,6 @@ theorem IsRegularSolution.mono (h : IsRegularSolution T u θ p) (hτ : τ ≤ T)
       bound_u := h.bound_u.imp fun _ hC t ht => hC t (hc ht)
       bound_fderiv_u := h.bound_fderiv_u.imp fun _ hC t ht => hC t (ho ht)
       bound_fderiv_θ := h.bound_fderiv_θ.imp fun _ hC t ht => hC t (ho ht)
-      lipschitz_fderiv_θ := h.lipschitz_fderiv_θ.imp fun _ hC t ht => hC t (ho ht)
       energy := h.energy.imp fun _ hC t ht => hC t (hc ht)
       pressure := h.pressure.imp fun _ hC t ht => hC t (ho ht)
       div_free := fun t ht => h.div_free t (ho ht)
@@ -88,42 +88,90 @@ theorem IsApproximateSolution.mono {f : ℝ → Plane → Plane} {g : ℝ → Pl
       momentum := fun t ht => h.momentum t (ho ht)
       transport := fun t ht => h.transport t (ho ht) }
 
-/-- **Cascade criterion.** Consider a sequence of approximate solutions whose data converge in
-`L²` to `(u₀, θ₀)` and whose residuals tend to zero in `L²`, both faster than the fourth power of
-the Hessian bounds of the stage densities. If the stage density gradients are unbounded at times
-before `T`, then no regular solution on `[0, T]` starts from `(u₀, θ₀)`. The stages need not live
-up to time `T`. -/
+/-- A function whose increments over a small ball are large is far in `L²` from every function with
+a small Lipschitz constant. -/
+theorem increment_sq_le {a b : Plane → ℝ} (hb : Differentiable ℝ b) {L : ℝ}
+    (hL : ∀ x, ‖fderiv ℝ b x‖ ≤ L) (hint : Integrable fun x => (a x - b x) ^ 2) {x e : Plane}
+    (he : ‖e‖ ≤ 1) {r G : ℝ} (hr : 0 < r) (hG : L ≤ G)
+    (hinc : ∀ y ∈ Metric.ball x r, r * G ≤ |a (y + r • e) - a y|) :
+    (G - L) ^ 2 * r ^ 4 ≤ 2 * ∫ y, (a y - b y) ^ 2 := by
+  have hL0 : 0 ≤ L := (norm_nonneg _).trans (hL x)
+  have hint' : Integrable fun y => (a (y + r • e) - b (y + r • e)) ^ 2 :=
+    hint.comp_add_right (r • e)
+  have hpt : ∀ y ∈ Metric.ball x r, (r * (G - L)) ^ 2 ≤
+      2 * (a (y + r • e) - b (y + r • e)) ^ 2 + 2 * (a y - b y) ^ 2 := by
+    intro y hy
+    have h1 : |b (y + r • e) - b y| ≤ L * r := by
+      have h := Convex.norm_image_sub_le_of_norm_fderiv_le (𝕜 := ℝ) (fun z _ => hb z)
+        (fun z _ => hL z) convex_univ (mem_univ y) (mem_univ (y + r • e))
+      rw [add_sub_cancel_left, norm_smul, Real.norm_of_nonneg hr.le, Real.norm_eq_abs] at h
+      calc _ ≤ L * (r * ‖e‖) := h
+        _ ≤ L * (r * 1) := by gcongr
+        _ = L * r := by ring
+    have h2 : r * (G - L) ≤ |a (y + r • e) - b (y + r • e)| + |a y - b y| := by
+      have h3 : a (y + r • e) - a y = (a (y + r • e) - b (y + r • e)) +
+        (b (y + r • e) - b y) - (a y - b y) := by ring
+      have h4 := hinc y hy
+      rw [h3] at h4
+      have h5 := (abs_sub ((a (y + r • e) - b (y + r • e)) + (b (y + r • e) - b y))
+        (a y - b y)).trans (add_le_add_left (abs_add_le _ _) _)
+      nlinarith
+    have h0 : 0 ≤ r * (G - L) := mul_nonneg hr.le (sub_nonneg.mpr hG)
+    calc _ ≤ (|a (y + r • e) - b (y + r • e)| + |a y - b y|) ^ 2 := pow_le_pow_left₀ h0 h2 2
+      _ ≤ _ := by
+          rw [← sq_abs (a (y + r • e) - b (y + r • e)), ← sq_abs (a y - b y)]
+          nlinarith [sq_nonneg (|a (y + r • e) - b (y + r • e)| - |a y - b y|)]
+  have hvol : volume.real (Metric.ball x r) = r ^ 2 * Real.pi := by
+    rw [Measure.real, EuclideanSpace.volume_ball_fin_two, ENNReal.toReal_mul, ENNReal.toReal_pow,
+      ENNReal.toReal_ofReal hr.le, ENNReal.toReal_ofReal Real.pi_pos.le]
+  have hs : Integrable fun y =>
+      2 * (a (y + r • e) - b (y + r • e)) ^ 2 + 2 * (a y - b y) ^ 2 :=
+    (hint'.const_mul 2).add (hint.const_mul 2)
+  have h1 := setIntegral_ge_of_const_le (μ := (volume : Measure Plane)) measurableSet_ball
+    measure_ball_lt_top.ne hpt hs.integrableOn
+  have h2 := h1.trans (setIntegral_le_integral hs
+    (Eventually.of_forall fun y => by positivity))
+  rw [integral_add (hint'.const_mul 2) (hint.const_mul 2), integral_const_mul, integral_const_mul,
+    integral_add_right_eq_self (fun y => (a y - b y) ^ 2) (r • e), hvol, smul_eq_mul] at h2
+  have h3 : (0 : ℝ) ≤ ∫ y, (a y - b y) ^ 2 := integral_nonneg fun y => sq_nonneg _
+  have h4 : (G - L) ^ 2 * r ^ 4 * 3 ≤ (r * (G - L)) ^ 2 * (r ^ 2 * Real.pi) := by
+    have : (r * (G - L)) ^ 2 * (r ^ 2 * Real.pi) = (G - L) ^ 2 * r ^ 4 * Real.pi := by ring
+    rw [this]; gcongr; exact Real.pi_gt_three.le
+  linarith
+
+/-- **Cascade criterion.** Consider a sequence of approximate solutions such that, at a time
+`t j < T`, the density of stage `j` has increments of slope at least `G j` over a ball of radius
+`r j`, with `G j → ∞`. Suppose the data converge in `L²` to `(u₀, θ₀)` and the residuals tend to
+zero in `L²`, both faster than `(r j) ^ 4`. Then no regular solution on `[0, T]` starts from
+`(u₀, θ₀)`. The stages need not live up to time `T`. -/
 theorem cascade_blowup {u₀ : Plane → Plane} {θ₀ : Plane → ℝ}
-    {U f : ℕ → ℝ → Plane → Plane} {Θ P g : ℕ → ℝ → Plane → ℝ} {S t : ℕ → ℝ} {x : ℕ → Plane}
-    {K ρ : ℕ → ℝ} (hreg : ∀ j, IsApproximateSolution (S j) (U j) (Θ j) (P j) (f j) (g j))
+    {U f : ℕ → ℝ → Plane → Plane} {Θ P g : ℕ → ℝ → Plane → ℝ} {S t : ℕ → ℝ} {x e : ℕ → Plane}
+    {r G ρ : ℕ → ℝ} (hsol : ∀ j, IsApproximateSolution (S j) (U j) (Θ j) (P j) (f j) (g j))
     (hρ : ∀ j, 0 ≤ ρ j)
     (hres : ∀ j, ∀ s ∈ Ioo 0 (S j), Integrable (residualDensity (f j) (g j) s) ∧
       ∫ x, residualDensity (f j) (g j) s x ≤ ρ j)
-    (ht : ∀ j, t j ∈ Ioo 0 (S j)) (htT : ∀ j, t j < T) (hK : ∀ j, 0 ≤ K j)
-    (hLip : ∀ j x y, ‖fderiv ℝ (Θ j (t j)) x - fderiv ℝ (Θ j (t j)) y‖ ≤ K j * ‖x - y‖)
-    (hdata : Tendsto (fun j => (1 + K j) ^ 4 *
-      ((∫ x, (‖U j 0 x - u₀ x‖ ^ 2 + (Θ j 0 x - θ₀ x) ^ 2)) + ρ j)) atTop (𝓝 0))
-    (hgrow : Tendsto (fun j => ‖fderiv ℝ (Θ j (t j)) (x j)‖) atTop atTop) :
+    (ht : ∀ j, t j ∈ Ioo 0 (S j)) (htT : ∀ j, t j < T) (hr : ∀ j, 0 < r j) (he : ∀ j, ‖e j‖ ≤ 1)
+    (hinc : ∀ j, ∀ y ∈ Metric.ball (x j) (r j),
+      r j * G j ≤ |Θ j (t j) (y + r j • e j) - Θ j (t j) y|)
+    (hG : Tendsto G atTop atTop)
+    (hdata : Tendsto (fun j => ((r j) ^ 4)⁻¹ *
+      ((∫ x, (‖U j 0 x - u₀ x‖ ^ 2 + (Θ j 0 x - θ₀ x) ^ 2)) + ρ j)) atTop (𝓝 0)) :
     ¬∃ (v : ℝ → Plane → Plane) (φ q : ℝ → Plane → ℝ),
       IsRegularSolution T v φ q ∧ v 0 = u₀ ∧ φ 0 = θ₀ := by
   rintro ⟨v, φ, q, hv, rfl, rfl⟩
   obtain ⟨A, hA⟩ := hv.bound_fderiv_u
   obtain ⟨B, hB⟩ := hv.bound_fderiv_θ
-  obtain ⟨N, hN⟩ := hv.lipschitz_fderiv_θ
   set L := max 0 (max A B) with hLdef
   have hL : 0 ≤ L := le_max_left _ _
   have hAL : A ≤ L := (le_max_left _ _).trans (le_max_right _ _)
   have hBL : B ≤ L := (le_max_right _ _).trans (le_max_right _ _)
   set D : ℕ → ℝ := fun j => (∫ x, energyDensity (U j) v (Θ j) φ 0 x) + ρ j with hD
   set E := Real.exp ((2 + 3 * L) * T) with hE
-  -- the density gradients of the stages stay within a bounded distance of those of `φ`
-  have hkey : ∀ j, ‖fderiv ℝ (Θ j (t j)) (x j) - fderiv ℝ (φ (t j)) (x j)‖ ^ 6 ≤
-      1366 * (1 + (N : ℝ)) ^ 4 * E * ((1 + K j) ^ 4 * D j) := by
-    intro j
+  have hkey : ∀ j, L ≤ G j → (G j - L) ^ 2 ≤ 2 * E * (((r j) ^ 4)⁻¹ * D j) := by
+    intro j hGj
     set τ := min (S j) T with hτ
     have hjτ : t j ∈ Ioo 0 τ := ⟨(ht j).1, lt_min (ht j).2 (htT j)⟩
-    have hjT : t j ∈ Ioo 0 T := ⟨(ht j).1, htT j⟩
-    have h₁ := (hreg j).mono (min_le_left (S j) T)
+    have h₁ := (hsol j).mono (min_le_left (S j) T)
     have h₂ := hv.mono (min_le_right (S j) T)
     have hst := energy_stability h₁ h₂ (hρ j)
       (fun s hs => hres j s ⟨hs.1, hs.2.trans_le (min_le_left _ _)⟩) hL
@@ -134,54 +182,34 @@ theorem cascade_blowup {u₀ : Plane → Plane} {θ₀ : Plane → ℝ}
     have hei := (hM (t j) (Ioo_subset_Icc_self hjτ)).1
     have hΘ := contDiff_slice h₁.contDiffOn_θ hjτ
     have hφ := contDiff_slice h₂.contDiffOn_θ hjτ
-    have hfd : ∀ y, fderiv ℝ (fun y => Θ j (t j) y - φ (t j) y) y =
-        fderiv ℝ (Θ j (t j)) y - fderiv ℝ (φ (t j)) y := fun y =>
-      ((hΘ.differentiable one_ne_zero y).hasFDerivAt.sub
-        (hφ.differentiable one_ne_zero y).hasFDerivAt).fderiv
     have hle : ∀ y, (Θ j (t j) y - φ (t j) y) ^ 2 ≤ energyDensity (U j) v (Θ j) φ (t j) y :=
       fun y => le_add_of_nonneg_left (by positivity)
     have hint : Integrable fun y => (Θ j (t j) y - φ (t j) y) ^ 2 :=
       hei.mono' ((hΘ.continuous.sub hφ.continuous).pow 2).aestronglyMeasurable
         (Eventually.of_forall fun y => by
           rw [Real.norm_of_nonneg (by positivity)]; exact hle y)
-    have hKN : (0 : ℝ) < (1 + K j) * (1 + N) := by
-      have := hK j; positivity
-    have h := norm_fderiv_pow_six_le (g := fun y => Θ j (t j) y - φ (t j) y)
-      (K := (1 + K j) * (1 + N))
-      ((hΘ.differentiable one_ne_zero).sub (hφ.differentiable one_ne_zero)) hKN
-      (fun y z => by
-        rw [hfd, hfd, sub_sub_sub_comm]
-        have h1 := hLip j y z
-        have h2 : ‖fderiv ℝ (φ (t j)) y - fderiv ℝ (φ (t j)) z‖ ≤ N * ‖y - z‖ := by
-          simpa [dist_eq_norm] using (hN (t j) hjT).dist_le_mul y z
-        calc _ ≤ K j * ‖y - z‖ + N * ‖y - z‖ := (norm_sub_le _ _).trans (add_le_add h1 h2)
-          _ = (K j + N) * ‖y - z‖ := by ring
-          _ ≤ (1 + K j) * (1 + N) * ‖y - z‖ := by
-              gcongr; nlinarith [mul_nonneg (hK j) N.coe_nonneg]) hint (x j)
-    rw [hfd] at h
+    have h := increment_sq_le (hφ.differentiable one_ne_zero)
+      (fun y => (hB (t j) ⟨(ht j).1, htT j⟩ y).trans hBL) hint (he j) (hr j) hGj (hinc j)
     have hD0 : 0 ≤ D j := add_nonneg (integral_nonneg (energyDensity_nonneg 0)) (hρ j)
-    calc _ ≤ 1366 * ((1 + K j) * (1 + N)) ^ 4 * ∫ y, (Θ j (t j) y - φ (t j) y) ^ 2 := h
-      _ ≤ 1366 * ((1 + K j) * (1 + N)) ^ 4 * (E * D j) := by
-          gcongr
-          refine (integral_mono hint hei hle).trans (hst.trans ?_)
-          have : Real.exp ((2 + 3 * L) * t j) ≤ E := by
-            rw [hE]; gcongr; exact (htT j).le
-          exact mul_le_mul_of_nonneg_right this hD0
+    have h5 : ∫ y, (Θ j (t j) y - φ (t j) y) ^ 2 ≤ E * D j := by
+      refine (integral_mono hint hei hle).trans (hst.trans ?_)
+      have : Real.exp ((2 + 3 * L) * t j) ≤ E := by
+        rw [hE]; gcongr; exact (htT j).le
+      exact mul_le_mul_of_nonneg_right this hD0
+    have hr4 : 0 < (r j) ^ 4 := pow_pos (hr j) 4
+    calc (G j - L) ^ 2 = (G j - L) ^ 2 * (r j) ^ 4 * ((r j) ^ 4)⁻¹ :=
+          (mul_inv_cancel_right₀ hr4.ne' _).symm
+      _ ≤ 2 * (E * D j) * ((r j) ^ 4)⁻¹ :=
+          mul_le_mul_of_nonneg_right (h.trans (mul_le_mul_of_nonneg_left h5 two_pos.le))
+            (inv_nonneg.mpr hr4.le)
       _ = _ := by ring
-  have hzero : Tendsto (fun j => 1366 * (1 + (N : ℝ)) ^ 4 * E * ((1 + K j) ^ 4 * D j)) atTop
-      (𝓝 0) := by
-    have h := hdata.const_mul (1366 * (1 + (N : ℝ)) ^ 4 * E)
+  have hzero : Tendsto (fun j => 2 * E * (((r j) ^ 4)⁻¹ * D j)) atTop (𝓝 0) := by
+    have h := hdata.const_mul (2 * E)
     rw [mul_zero] at h
     exact h
-  have hsmall : ∀ᶠ j in atTop,
-      1366 * (1 + (N : ℝ)) ^ 4 * E * ((1 + K j) ^ 4 * D j) < 1 := hzero.eventually_lt_const one_pos
-  obtain ⟨j, hj1, hj2⟩ := (hsmall.and (hgrow.eventually_ge_atTop (L + 2))).exists
-  have h6 := (hkey j).trans_lt hj1
-  have h7 : ‖fderiv ℝ (Θ j (t j)) (x j) - fderiv ℝ (φ (t j)) (x j)‖ < 1 := by
-    by_contra hcon
-    exact absurd (one_le_pow₀ (n := 6) (not_lt.mp hcon)) (not_le.mpr h6)
-  have h8 : ‖fderiv ℝ (φ (t j)) (x j)‖ ≤ L := (hB (t j) ⟨(ht j).1, htT j⟩ (x j)).trans hBL
-  have h9 := norm_sub_norm_le (fderiv ℝ (Θ j (t j)) (x j)) (fderiv ℝ (φ (t j)) (x j))
-  linarith
+  obtain ⟨j, hj1, hj2⟩ :=
+    ((hzero.eventually_lt_const one_pos).and (hG.eventually_ge_atTop (L + 1))).exists
+  have h6 := (hkey j (by linarith)).trans_lt hj1
+  nlinarith
 
 end TruthMines.BoussinesqPlaneBlowup
