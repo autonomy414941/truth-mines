@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Core.Geometry.Hodge.HKR.ResolvedYoneda
 public import Mathlib.CategoryTheory.Abelian.LeftDerived
+public import TruthMines.Core.Geometry.Hodge.HKR.ZeroDifferentialHomology
 public import Mathlib.Algebra.Homology.HomotopyCategory.ShiftSequence
 import Mathlib.Algebra.Homology.Embedding.ExtendHomology
 import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Zero
@@ -33,15 +34,17 @@ universe w v u v' u'
 variable {C : Type u} [Category.{v} C] [Abelian C]
     [HasDerivedCategory C] {X : C} (P : ProjectiveResolution X)
 
-private abbrev resolvedObj := (HomotopyCategory.quotient C (ComplexShape.up ℤ)).obj P.cochainComplex
+/-- The projective resolution in the genuine homotopy category. -/
+abbrev resolvedObj := (HomotopyCategory.quotient C (ComplexShape.up ℤ)).obj P.cochainComplex
 
-private def resolvedDiagonalIso :
+/-- The augmentation of the resolution in the derived category. -/
+@[expose] def resolvedDiagonalIso :
     Qh.obj (resolvedObj P) ≅ (DerivedCategory.singleFunctor C 0).obj X :=
   (quotientCompQhIso C).app P.cochainComplex ≪≫ resolutionIso P
 
 /-- The comparison from the genuine shifted endomorphisms of the homotopy
 resolution to the corresponding derived-category endomorphisms. -/
-private def shiftedQhEquiv (i : ℕ) :
+def shiftedQhEquiv (i : ℕ) :
     ShiftedHom (resolvedObj P) (resolvedObj P) (i : ℤ) ≃
       ShiftedHom (Qh.obj (resolvedObj P)) (Qh.obj (resolvedObj P)) (i : ℤ) :=
   (Equiv.ofBijective (Qh.map :
@@ -49,7 +52,8 @@ private def shiftedQhEquiv (i : ℕ) :
       (CochainComplex.IsKProjective.Qh_map_bijective P.cochainComplex _)).trans
     (Iso.homCongr (Iso.refl (Qh.obj (resolvedObj P))) ((Qh.commShiftIso (i : ℤ)).app (resolvedObj P)))
 
-private theorem shiftedQhEquiv_apply (i : ℕ)
+/-- The comparison sends a shifted map to its localization. -/
+theorem shiftedQhEquiv_apply (i : ℕ)
     (f : ShiftedHom (resolvedObj P) (resolvedObj P) (i : ℤ)) :
     shiftedQhEquiv P i f = f.map Qh := by
   simp [shiftedQhEquiv, ShiftedHom.map, Iso.homCongr]
@@ -58,12 +62,13 @@ variable [HasExt.{w} C]
 
 /-- A class in native Ext, represented as a morphism in the homotopy category,
 not by an extra choice of a chain representative. -/
-private def resolvedExt {i : ℕ} (x : Ext X X i) :
+def resolvedExt {i : ℕ} (x : Ext X X i) :
     ShiftedHom (resolvedObj P) (resolvedObj P) (i : ℤ) :=
   (shiftedQhEquiv P i).symm
     ((resolvedDiagonalIso P).hom ≫ x.hom ≫ (resolvedDiagonalIso P).inv⟦(i : ℤ)⟧')
 
-private theorem resolvedExt_map {i : ℕ} (x : Ext X X i) :
+/-- The derived image of the resolved Ext class, via augmentation. -/
+theorem resolvedExt_map {i : ℕ} (x : Ext X X i) :
     (resolvedExt P x).map Qh =
       (resolvedDiagonalIso P).hom ≫ x.hom ≫ (resolvedDiagonalIso P).inv⟦(i : ℤ)⟧' := by
   rw [← shiftedQhEquiv_apply, resolvedExt, Equiv.apply_symm_apply]
@@ -153,7 +158,7 @@ variable {D : Type u'} [Category.{v'} D] [Abelian D]
 
 /-- Applying an additive functor on the homotopy category and taking shifted
 homology makes the underlying action before any smooth HKR comparison. -/
-private def shiftedHomologyAction {i : ℕ} (x : Ext X X i) (a b : ℤ) (h : (i : ℤ) + a = b) :
+@[expose] def shiftedHomologyAction {i : ℕ} (x : Ext X X i) (a b : ℤ) (h : (i : ℤ) + a = b) :
     (HomotopyCategory.homologyFunctor D (ComplexShape.up ℤ) a).obj
       ((F.mapHomotopyCategory (ComplexShape.up ℤ)).obj (resolvedObj P)) ⟶
     (HomotopyCategory.homologyFunctor D (ComplexShape.up ℤ) b).obj
@@ -223,7 +228,8 @@ private theorem mappedExtendX_at {i : ι} {i' : ι'} (h : e.f i = i') :
 
 set_option backward.isDefEq.respectTransparency false in
 /-- Applying an additive functor commutes with zero extension of a complex. -/
-private def mapExtendIso : extendedImage F e K ≅ (baseImage F K).extend e := by
+def mapExtendIso : (F.mapHomologicalComplex c').obj (K.extend e) ≅
+    ((F.mapHomologicalComplex c).obj K).extend e := by
   refine HomologicalComplex.Hom.isoOfComponents (mappedExtendX F e K) ?_
   intro i' j' _h
   by_cases hi : ∃ i, e.f i = i'
@@ -242,10 +248,11 @@ private def mapExtendIso : extendedImage F e K ≅ (baseImage F K).extend e := b
     · exact ((baseImage F K).isZero_extend_X e j' (fun j hj' => hj ⟨j,hj'⟩)).eq_of_tgt _ _
   · exact (F.map_isZero (K.isZero_extend_X e i' (fun i hi' => hi ⟨i,hi'⟩))).eq_of_src _ _
 
+/-- On an index in the original complex, zero extension uses only the two term identifications. -/
 @[reassoc]
-private theorem mapExtendIso_at {i : ι} {i' : ι'} (h : e.f i = i') :
+theorem mapExtendIso_at {i : ι} {i' : ι'} (h : e.f i = i') :
     (mapExtendIso F e K).hom.f i' =
-      (F.mapIso (K.extendXIso e h)).hom ≫ ((baseImage F K).extendXIso e h).inv := by
+      (F.mapIso (K.extendXIso e h)).hom ≫ (((F.mapHomologicalComplex c).obj K).extendXIso e h).inv := by
   change (mappedExtendX F e K i').hom = _
   rw [mappedExtendX_at F e K h]
   rfl
@@ -257,7 +264,7 @@ variable [EnoughProjectives C] {X : C} (P : ProjectiveResolution X)
 set_option backward.isDefEq.respectTransparency false in
 /-- The negative-degree homology after additive scalar extension of the
 cochain resolution is the ordinary native left-derived functor object. -/
-private def shiftedHomologyIsoLeftDerived (n : ℕ) :
+@[expose] def shiftedHomologyIsoLeftDerived (n : ℕ) :
     (HomotopyCategory.homologyFunctor D (ComplexShape.up ℤ) (-(n : ℤ))).obj
       ((F.mapHomotopyCategory (ComplexShape.up ℤ)).obj
         ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).obj P.cochainComplex)) ≅
@@ -289,7 +296,7 @@ variable {C : Type u} [Category.{v} C] [Abelian C] [EnoughProjectives C]
     {D : Type u'} [Category.{v'} D] [Abelian D] (F : C ⥤ D) [F.Additive]
 
 /-- The intrinsic action of native self-Ext on a genuine left-derived object. -/
-def derivedAction {i n k : ℕ} (x : Ext X X i) (h : i + k = n) :
+@[expose] def derivedAction {i n k : ℕ} (x : Ext X X i) (h : i + k = n) :
     (F.leftDerived n).obj X ⟶ (F.leftDerived k).obj X :=
   (shiftedHomologyIsoLeftDerived F P n).inv ≫
     shiftedHomologyAction P F x (-(n : ℤ)) (-(k : ℤ)) (by omega) ≫
@@ -322,12 +329,6 @@ namespace TruthMines.Core.Geometry.Hodge.Hochschild.ResolvedCap
 universe u v
 
 variable {C : Type u} [Category.{v} C] [Abelian C]
-
-/-- Homology of a zero-differential complex is its term. -/
-@[expose] def zeroTermIso {ι : Type*} {c : ComplexShape ι}
-    (K : HomologicalComplex C c) (hz : ∀ i j, K.d i j = 0) (a : ι) :
-    K.homology a ≅ K.X a :=
-  (ShortComplex.LeftHomologyData.ofZeros (K.sc a) (hz _ _) (hz _ _)).homologyIso
 
 set_option backward.isDefEq.respectTransparency false in
 @[reassoc]
@@ -452,9 +453,9 @@ variable {C : Type u} [Category.{v} C] [Abelian C] [EnoughProjectives C]
     {D : Type u'} [Category.{v'} D] [Abelian D] (F : C ⥤ D) [F.Additive]
 
 /-- The chain resolution after the additive functor. -/
-abbrev Hchain := (F.mapHomologicalComplex (ComplexShape.down ℕ)).obj P.complex
+abbrev mappedChain := (F.mapHomologicalComplex (ComplexShape.down ℕ)).obj P.complex
 /-- The same resolution in cochain indices, after the additive functor. -/
-abbrev Hcochain := (F.mapHomologicalComplex (ComplexShape.up ℤ)).obj P.cochainComplex
+abbrev mappedCochain := (F.mapHomologicalComplex (ComplexShape.up ℤ)).obj P.cochainComplex
 
 private theorem extend_d_zero {ι ι' : Type*} {c : ComplexShape ι} {c' : ComplexShape ι'}
     (K : HomologicalComplex D c) (e : c.Embedding c') (hz : ∀ i j, K.d i j = 0) :
@@ -470,8 +471,8 @@ private theorem extend_d_zero {ι ι' : Type*} {c : ComplexShape ι} {c' : Compl
 
 omit [EnoughProjectives C] [HasExt C] [HasDerivedCategory C] in
 set_option backward.isDefEq.respectTransparency false in
-private theorem mappedCochain_zero (hz : ∀ i j, (Hchain P F).d i j = 0) :
-    ∀ i j, (Hcochain P F).d i j = 0 := by
+private theorem mappedCochain_zero (hz : ∀ i j, (mappedChain P F).d i j = 0) :
+    ∀ i j, (mappedCochain P F).d i j = 0 := by
   intro i j
   let E := mapExtendIso F ComplexShape.embeddingDownNat P.complex
   change ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj
@@ -481,20 +482,20 @@ private theorem mappedCochain_zero (hz : ∀ i j, (Hchain P F).d i j = 0) :
 
 /-- The native left-derived object identifies to the term when the
 scalar-extended differentials vanish. -/
-@[expose] def leftDerivedZeroCoords (hz : ∀ i j, (Hchain P F).d i j = 0) (n : ℕ) :
+@[expose] def leftDerivedZeroCoords (hz : ∀ i j, (mappedChain P F).d i j = 0) (n : ℕ) :
     (F.leftDerived n).obj X ≅ F.obj (P.complex.X n) :=
-  P.isoLeftDerivedObj F n ≪≫ zeroTermIso (Hchain P F) hz n
+  P.isoLeftDerivedObj F n ≪≫ zeroTermIso (mappedChain P F) hz n
 
-private def homotopyHCoords (hz : ∀ i j, (Hchain P F).d i j = 0) (n : ℕ) :
+private def homotopyHCoords (hz : ∀ i j, (mappedChain P F).d i j = 0) (n : ℕ) :
     (HomotopyCategory.homologyFunctor D (ComplexShape.up ℤ) (-(n : ℤ))).obj
       ((F.mapHomotopyCategory (ComplexShape.up ℤ)).obj (resolvedObj P)) ≅ F.obj (P.complex.X n) :=
   (HomotopyCategory.homologyFunctorFactors D (ComplexShape.up ℤ) (-(n : ℤ))).app
-      (Hcochain P F) ≪≫ zeroTermIso (Hcochain P F) (mappedCochain_zero P F hz) (-(n : ℤ)) ≪≫
+      (mappedCochain P F) ≪≫ zeroTermIso (mappedCochain P F) (mappedCochain_zero P F hz) (-(n : ℤ)) ≪≫
     F.mapIso (P.cochainComplexXIso (-(n : ℤ)) n rfl)
 
 set_option backward.isDefEq.respectTransparency false in
 omit [HasExt C] [HasDerivedCategory C] in
-private theorem shiftedHomology_zeroCoords (hz : ∀ i j, (Hchain P F).d i j = 0) (n : ℕ) :
+private theorem shiftedHomology_zeroCoords (hz : ∀ i j, (mappedChain P F).d i j = 0) (n : ℕ) :
     shiftedHomologyIsoLeftDerived F P n ≪≫ leftDerivedZeroCoords P F hz n =
       homotopyHCoords P F hz n := by
   apply Iso.ext
@@ -532,34 +533,34 @@ private theorem shiftedHomology_zeroCoords (hz : ∀ i j, (Hchain P F).d i j = 0
 
 set_option backward.isDefEq.respectTransparency false in
 /-- When the mapped differential vanishes, this action is the mapped shifted component. -/
-theorem derivedAction_zero_component (hz : ∀ i j, (Hchain P F).d i j = 0)
+theorem derivedAction_zero_component (hz : ∀ i j, (mappedChain P F).d i j = 0)
     {i n k : ℕ} (h : i + k = n) (x : Cocycle P.cochainComplex P.cochainComplex i) :
     (leftDerivedZeroCoords P F hz n).inv ≫
       derivedAction P F (nativeClass P x) h ≫ (leftDerivedZeroCoords P F hz k).hom =
     (F.mapIso (P.cochainComplexXIso (-(n : ℤ)) n rfl)).inv ≫
       (ShiftedHom.map (Cocycle.equivHomShift.symm x)
         (F.mapHomologicalComplex (ComplexShape.up ℤ))).f (-(n : ℤ)) ≫
-      (CochainComplex.shiftFunctorObjXIso (Hcochain P F) (i : ℤ) (-(n : ℤ)) (-(k : ℤ)) (by omega)).hom ≫
+      (CochainComplex.shiftFunctorObjXIso (mappedCochain P F) (i : ℤ) (-(n : ℤ)) (-(k : ℤ)) (by omega)).hom ≫
       (F.mapIso (P.cochainComplexXIso (-(k : ℤ)) k rfl)).hom := by
   let rhs :=
     (F.mapIso (P.cochainComplexXIso (-(n : ℤ)) n rfl)).inv ≫
       (ShiftedHom.map (Cocycle.equivHomShift.symm x)
         (F.mapHomologicalComplex (ComplexShape.up ℤ))).f (-(n : ℤ)) ≫
-      (CochainComplex.shiftFunctorObjXIso (Hcochain P F) (i : ℤ) (-(n : ℤ)) (-(k : ℤ)) (by omega)).hom ≫
+      (CochainComplex.shiftFunctorObjXIso (mappedCochain P F) (i : ℤ) (-(n : ℤ)) (-(k : ℤ)) (by omega)).hom ≫
       (F.mapIso (P.cochainComplexXIso (-(k : ℤ)) k rfl)).hom
   have hframe :
       (shiftedHomologyIsoLeftDerived F P n ≪≫ (leftDerivedZeroCoords P F hz n)).inv ≫
         shiftedHomologyAction P F (nativeClass P x) (-(n : ℤ)) (-(k : ℤ)) (by omega) ≫
           (shiftedHomologyIsoLeftDerived F P k ≪≫ (leftDerivedZeroCoords P F hz k)).hom = rhs := by
     rw [shiftedHomology_zeroCoords, shiftedHomology_zeroCoords, shiftedHomology_ofCocycle]
-    have hc := zeroTerm_shiftMap (Hcochain P F) (Hcochain P F)
+    have hc := zeroTerm_shiftMap (mappedCochain P F) (mappedCochain P F)
       (mappedCochain_zero P F hz) (mappedCochain_zero P F hz)
       (ShiftedHom.map (Cocycle.equivHomShift.symm x) (F.mapHomologicalComplex (ComplexShape.up ℤ)))
       (-(n : ℤ)) (-(k : ℤ)) (by omega)
     have hh := congrArg (fun g => (F.mapIso (P.cochainComplexXIso (-(n : ℤ)) n rfl)).inv ≫
       g ≫ (F.mapIso (P.cochainComplexXIso (-(k : ℤ)) k rfl)).hom) hc
     simpa only [rhs, homotopyHCoords, Iso.trans_inv, Iso.trans_hom, Category.assoc,
-      Iso.app_inv, Iso.app_hom, Hcochain, Iso.inv_hom_id_app_assoc] using hh
+      Iso.app_inv, Iso.app_hom, mappedCochain, Iso.inv_hom_id_app_assoc] using hh
   simpa only [rhs, derivedAction, Iso.trans_inv, Iso.trans_hom, Category.assoc] using hframe
 
 end TruthMines.Core.Geometry.Hodge.Hochschild.ResolvedCap
@@ -583,5 +584,55 @@ theorem mappedCocycle_component {K L : CochainComplex C ℤ} {i : ℤ}
   simp [CochainComplex.shiftFunctorObjXIso]
 
 end Components
+
+end TruthMines.Core.Geometry.Hodge.Hochschild.ResolvedCap
+
+namespace TruthMines.Core.Geometry.Hodge.Hochschild.ResolvedCap
+
+open CategoryTheory CategoryTheory.Abelian DerivedCategory
+
+universe u v w u' v'
+
+variable {C : Type u} [Category.{v} C] [Abelian C] [HasDerivedCategory C] [HasExt.{w} C]
+    {X : C} (P : ProjectiveResolution X)
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem resolvedExt_unit :
+    resolvedExt P (Ext.mk₀ (𝟙 X)) = ShiftedHom.mk₀ (0 : ℤ) rfl (𝟙 (resolvedObj P)) := by
+  apply (shiftedQhEquiv P 0).injective
+  simp only [shiftedQhEquiv_apply]
+  let V : HomotopyCategory C (ComplexShape.up ℤ) ⥤ DerivedCategory C := Qh
+  have hm := ShiftedHom.map_mk₀ (0 : ℤ) rfl (𝟙 (resolvedObj P)) V
+  rw [resolvedExt_map, Ext.mk₀_hom, hm, V.map_id, (DerivedCategory.singleFunctor C 0).map_id X]
+  let e := resolvedDiagonalIso P
+  let Z := CategoryTheory.shiftFunctorZero' (DerivedCategory C) (0 : ℤ) rfl
+  let S := CategoryTheory.shiftFunctor (DerivedCategory C) (0 : ℤ)
+  simp only [ShiftedHom.mk₀, Int.natCast_zero, Category.id_comp]
+  have hnat : e.inv ≫ Z.inv.app (Qh.obj (resolvedObj P)) =
+      Z.inv.app ((DerivedCategory.singleFunctor C 0).obj X) ≫ S.map e.inv :=
+    Z.inv.naturality e.inv
+  rw [← hnat, Iso.hom_inv_id_assoc]
+
+variable [EnoughProjectives C] {D : Type u'} [Category.{v'} D] [Abelian D] (F : C ⥤ D) [F.Additive]
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The degree-zero identity extension acts by the identity. -/
+theorem derivedAction_unit (n : ℕ) :
+    derivedAction P F (Ext.mk₀ (𝟙 X)) (Nat.zero_add n) = 𝟙 ((F.leftDerived n).obj X) := by
+  let FH := F.mapHomotopyCategory (ComplexShape.up ℤ)
+  let T := HomotopyCategory.homologyFunctor D (ComplexShape.up ℤ) 0
+  let Y := FH.obj (resolvedObj P)
+  have ht : T.shiftMap (ShiftedHom.mk₀ (0 : ℤ) rfl (𝟙 Y))
+      (-(n : ℤ)) (-(n : ℤ)) (zero_add _) = 𝟙 _ := by
+    rw [Functor.shiftMap, Functor.shiftIso_zero_hom_app]
+
+    simp [ShiftedHom.mk₀, CategoryTheory.shiftFunctorZero', ← Functor.map_comp]
+  have hm := ShiftedHom.map_mk₀ (0 : ℤ) rfl (𝟙 (resolvedObj P)) FH
+  have ha : shiftedHomologyAction P F (Ext.mk₀ (𝟙 X)) (-(n : ℤ)) (-(n : ℤ)) (by omega) = 𝟙 _ := by
+    unfold shiftedHomologyAction
+    rw [resolvedExt_unit, hm, FH.map_id]
+    exact ht
+  unfold derivedAction
+  rw [ha, Category.id_comp, Iso.inv_hom_id]
 
 end TruthMines.Core.Geometry.Hodge.Hochschild.ResolvedCap

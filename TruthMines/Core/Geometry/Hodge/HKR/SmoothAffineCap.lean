@@ -1,7 +1,8 @@
 module
 
 public import TruthMines.Core.Geometry.Hodge.HKR.SmoothAffineYoneda
-import TruthMines.Core.Geometry.Hodge.HKR.ResolvedCapAction
+public import TruthMines.Core.Geometry.Hodge.HKR.RelativeDiagonalCap
+import TruthMines.Core.Geometry.Hodge.HKR.KoszulContractionCocycle
 public import Mathlib.LinearAlgebra.ExteriorPower.WedgePairing
 import Mathlib.LinearAlgebra.Dual.Lemmas
 import Mathlib.LinearAlgebra.ExteriorPower.Basis
@@ -31,10 +32,9 @@ noncomputable section
 
 namespace TruthMines.Core.Geometry.Hodge.Hochschild
 
-open CategoryTheory CategoryTheory.Abelian
+open CategoryTheory CategoryTheory.Abelian CategoryTheory.Limits
 open scoped TensorProduct ChangeOfRings ModuleCat.Algebra
 open scoped TruthMines.Core.Geometry.Hodge.Hochschild
-open TruthMines.Core.Geometry.Hodge.Hochschild
 open TruthMines.Core.Geometry.Hodge.PolynomialHKR.Koszul
 open TruthMines.Core.Geometry.Hodge.Hochschild.ResolvedCap
 
@@ -47,15 +47,14 @@ private abbrev localScalarExt := ModuleCat.extendScalars (smoothDiagonalMultipli
 
 /-- The ordinary relative Tor object, expressed by exact localization
 as the genuine left-derived scalar extension over the localized diagonal. -/
-private def smoothLocalTorIso (n : ℕ) :
+private abbrev smoothLocalTorIso (n : ℕ) :
     relative R A n ≅ ((localScalarExt R A).leftDerived n).obj (localDiag R A) :=
-  relativeToSmoothDiagonalHomology R A n ≪≫
-    ((smoothDiagonalResolution R A).isoLeftDerivedObj (localScalarExt R A) n).symm
+  relativeToSmoothLocalDerived R A n
 
 set_option backward.isDefEq.respectTransparency false in
 /-- The actual derived Tor action, computed in the exact localization
 of the smooth diagonal. This definition does not use exterior powers. -/
-def smoothAffineCap {i n k : ℕ}
+private def smoothAffineCap {i n k : ℕ}
     (x : relativeCohomology R A (ModuleCat.of A A) i) (h : i + k = n) :
     relative R A n ⟶ relative R A k := by
   let := HasDerivedCategory.standard (ModuleCat (smoothDiagonalEnvelope R A))
@@ -64,24 +63,69 @@ def smoothAffineCap {i n k : ℕ}
       (smoothLocalTorIso R A k).inv
 
 set_option backward.isDefEq.respectTransparency false in
-theorem smoothAffineCap_comp {i j l n m k : ℕ}
-    (x : relativeCohomology R A (ModuleCat.of A A) i)
-    (y : relativeCohomology R A (ModuleCat.of A A) j)
-    (hi : i + m = n) (hj : j + k = m) (hl : i + j = l) :
-    smoothAffineCap R A x hi ≫ smoothAffineCap R A y hj =
-      smoothAffineCap R A (x.comp y hl) (by omega) := by
-  let := HasDerivedCategory.standard (ModuleCat (smoothDiagonalEnvelope R A))
-  have h := derivedAction_comp (smoothDiagonalResolution R A) (localScalarExt R A)
-    (smoothLocalExt R A i x) (smoothLocalExt R A j y) hi hj hl
-  simpa only [smoothAffineCap, Category.assoc, Iso.inv_hom_id_assoc, smoothLocalExt_comp] using
-    congrArg (fun f => (smoothLocalTorIso R A n).hom ≫ f ≫ (smoothLocalTorIso R A k).inv) h
+/-- Native cap over the original envelope is computed by the smooth
+localized resolution. Neither the chosen resolution nor this diagonal
+neighborhood is an extra input to the action on the original Tor group. -/
+private theorem relativeCap_eq_smoothAffineCap {i n k : ℕ}
+    (x : relativeCohomology R A (ModuleCat.of A A) i) (h : i + k = n) :
+    relativeCap R A x h = smoothAffineCap R A x h := by
+  let S := Envelope R A
+  let U := smoothDiagonalEnvelope R A
+  let α := algebraMap S U
+  let β := smoothDiagonalMultiplication R A
+  let hp := liftedMultiplication_comp R A (smoothDiagonalDenominator R A)
+    (smoothDiagonalDenominator_mem R A)
+  let L := ModuleCat.extendScalars α
+  let F := ModuleCat.extendScalars β
+  let X := diagonal R A
+  let e := smoothDiagonalExtensionIso R A
+  let hα := smoothDiagonalLocalization_flat R A
+  let : PreservesFiniteLimits L := ModuleCat.preservesFiniteLimits_extendScalars_of_flat hα
+  let : L.PreservesProjectiveObjects :=
+    Functor.preservesProjectiveObjects_of_adjunction_of_preservesEpimorphisms
+      (ModuleCat.extendRestrictScalarsAdj α)
+  let := HasDerivedCategory.standard (ModuleCat S)
+  let := HasDerivedCategory.standard (ModuleCat U)
+  let P := ProjectiveResolution.of X
+  let Q := L.mapProjectiveResolution P
+  let T := smoothDiagonalResolution R A
+  let B (m : ℕ) := flatExtensionCompositionOfCompEq α β hα X hp m
+  let u := x.mapExactFunctor L
+  let v := smoothLocalExt R A i x
+  have h1 : relativeCap R A x h ≫ (B k).hom =
+      (B n).hom ≫ derivedAction Q F u h :=
+    derivedAction_flatExtension α β hα hp X x h
+  let q : Q.Hom T e.hom :=
+    ⟨ProjectiveResolution.lift e.hom Q T, by
+      rw [ChainComplex.single₀_map_f_zero]
+      exact ProjectiveResolution.lift_commutes_zero _ _ _⟩
+  have h2 : derivedAction Q F u h ≫ (F.leftDerived k).map e.hom =
+      (F.leftDerived n).map e.hom ≫ derivedAction T F v h :=
+    derivedAction_naturality F q h u v (smoothLocalExt_intertwines R A x)
+  have hB (m : ℕ) : (smoothLocalTorIso R A m).hom =
+      (B m).hom ≫ (F.leftDerived m).map e.hom := rfl
+  apply (cancel_mono (smoothLocalTorIso R A k).hom).mp
+  simp only [smoothAffineCap, Category.assoc, Iso.inv_hom_id, Category.comp_id]
+  rw [hB k, hB n, reassoc_of% h1, h2]
+  exact (Category.assoc (B n).hom ((F.leftDerived n).map e.hom) (derivedAction T F v h)).symm
+
+/-- The original diagonal cap is computed by the localized Koszul
+resolution, along the actual flat change-of-rings comparison. -/
+theorem relativeCap_smooth_localization {i n k : ℕ}
+    (x : relativeCohomology R A (ModuleCat.of A A) i) (h : i + k = n) :
+    letI := HasDerivedCategory.standard (ModuleCat (smoothDiagonalEnvelope R A))
+    relativeCap R A x h =
+      (relativeToSmoothLocalDerived R A n).hom ≫
+        derivedAction (smoothDiagonalResolution R A)
+          (ModuleCat.extendScalars (smoothDiagonalMultiplication R A)) (smoothLocalExt R A i x) h ≫
+        (relativeToSmoothLocalDerived R A k).inv := by
+  exact relativeCap_eq_smoothAffineCap R A x h
 
 end TruthMines.Core.Geometry.Hodge.Hochschild
 
 namespace TruthMines.Core.Geometry.Hodge.Hochschild
 
-open CategoryTheory CategoryTheory.Abelian
-open TruthMines.Core.Geometry.Hodge.Hochschild
+open CategoryTheory CategoryTheory.Abelian CategoryTheory.Limits
 open scoped TensorProduct ModuleCat.Algebra
 
 universe u
@@ -94,13 +138,6 @@ private abbrev ext := relativeCohomology R A (ModuleCat.of A A)
 def smoothH0Iso : relative R A 0 ≅ ModuleCat.of A A :=
   smoothAffineHKR R A 0 ≪≫ (exteriorPower.zeroEquiv A Ω[A⁄R]).toModuleIso
 
-/-- The degree-zero evaluation identity to be proved on the actual reduced
-projective resolution. -/
-private def CapToDegreeZero : Prop :=
-  ∀ (n : ℕ) (x : ext R A n) (w : relative R A n),
-    (smoothH0Iso R A).hom (smoothAffineCap R A x (add_zero n) w) =
-      smoothCohomologicalHKRHom R A (ModuleCat.of A A) n x ((smoothAffineHKR R A n).hom w)
-
 end TruthMines.Core.Geometry.Hodge.Hochschild
 
 namespace TruthMines.Core.Geometry.Hodge.Hochschild
@@ -108,7 +145,6 @@ namespace TruthMines.Core.Geometry.Hodge.Hochschild
 open CategoryTheory CategoryTheory.Abelian CochainComplex HomComplex
 open scoped TensorProduct ChangeOfRings ModuleCat.Algebra
 open scoped TruthMines.Core.Geometry.Hodge.Hochschild
-open TruthMines.Core.Geometry.Hodge.Hochschild
 open TruthMines.Core.Geometry.Hodge.Hochschild.ResolvedYoneda
 
 universe u
@@ -233,20 +269,23 @@ private theorem localCapToZero_component {n : ℕ}
       ((E R A).mapIso ((P R A).cochainComplexXIso q n rfl)).inv ≫
         (ShiftedHom.map (Cocycle.equivHomShift.symm f)
           ((E R A).mapHomologicalComplex (ComplexShape.up ℤ))).f q ≫
-        (CochainComplex.shiftFunctorObjXIso (Hcochain (P R A) (E R A)) (n : ℤ) q r
+        (CochainComplex.shiftFunctorObjXIso (mappedCochain (P R A) (E R A)) (n : ℤ) q r
           (by dsimp [q, r]; omega)).hom ≫
         ((E R A).mapIso ((P R A).cochainComplexXIso r 0 rfl)).hom = (E R A).map (v t) := by
-    simpa only [Hcochain, v, t, Functor.map_comp, Functor.mapIso_hom,
+    simpa only [mappedCochain, v, t, Functor.map_comp, Functor.mapIso_hom,
       Functor.mapIso_inv, Category.assoc] using hc'
   have he := hc.trans (hm'.trans (congrArg (E R A).map hv))
   simpa only [relativeCoords, smoothAffineCap, smoothLocalTorIso, leftDerivedZeroCoords,
-    smoothDiagonalHomologyIso, zeroTermIso, Iso.trans_inv, Iso.trans_hom, Iso.symm_inv, Iso.symm_hom,
-    Category.assoc, Iso.inv_hom_id_assoc, Iso.hom_inv_id_assoc, hf, Hchain, smoothReducedComplex,
+    relativeToSmoothDiagonalHomology, smoothDiagonalHomologyIso, zeroTermIso, Iso.trans_inv, Iso.trans_hom, Iso.symm_inv, Iso.symm_hom,
+    Category.assoc, Iso.inv_hom_id_assoc, Iso.hom_inv_id_assoc, hf, mappedChain, smoothReducedComplex,
     E, β, P, localScalarExt] using he
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem native_cap_evaluation : CapToDegreeZero R A := by
-  intro n x w
+private theorem native_cap_evaluation (n : ℕ)
+    (x : relativeCohomology R A (D A) n) (w : relative R A n) :
+    (smoothH0Iso R A).hom (relativeCap R A x (add_zero n) w) =
+      smoothCohomologicalHKRHom R A (D A) n x ((smoothAffineHKR R A n).hom w) := by
+  rw [relativeCap_eq_smoothAffineCap R A]
   let := HasDerivedCategory.standard (ModuleCat (smoothDiagonalEnvelope R A))
   obtain ⟨f, hf⟩ := exists_nativeCocycle (P R A) (smoothLocalExt R A n x)
   have hφ : smoothCohomologicalHKRHom R A (D A) n x = augmentedForm R A f := by
@@ -278,7 +317,7 @@ theorem smoothAffineHKR_cap_pairing (i k : ℕ)
     (x : relativeCohomology R A (ModuleCat.of A A) i) (w : relative R A (i + k))
     (y : ⋀[A]^k (Module.Dual A Ω[A⁄R])) :
     exteriorPower.pairingDual A Ω[A⁄R] k y
-        ((smoothAffineHKR R A k).hom (smoothAffineCap R A x (rfl : i + k = i + k) w)) =
+        ((smoothAffineHKR R A k).hom (relativeCap R A x (rfl : i + k = i + k) w)) =
       exteriorPower.pairingDual A Ω[A⁄R] (i + k)
         (exteriorPower.wedge A (Module.Dual A Ω[A⁄R]) i k ((smoothAffineHKRClass R A i).symm x) y)
         ((smoothAffineHKR R A (i + k)).hom w) := by
@@ -291,12 +330,12 @@ theorem smoothAffineHKR_cap_pairing (i k : ℕ)
     rw [smoothAffineHKR_yoneda]
     simp only [y', LinearEquiv.symm_apply_apply]
     rfl
-  have he := eval k y' (smoothAffineCap R A x (rfl : i + k = i + k) w)
+  have he := eval k y' (relativeCap R A x (rfl : i + k = i + k) w)
   change _ = smoothCohomologicalHKRHom R A (ModuleCat.of A A) k (smoothAffineHKRClass R A k y)
-    ((smoothAffineHKR R A k).hom (smoothAffineCap R A x (rfl : i + k = i + k) w)) at he
+    ((smoothAffineHKR R A k).hom (relativeCap R A x (rfl : i + k = i + k) w)) at he
   rw [smoothAffineHKRClass_pairing] at he
   have hf := eval (i + k) (x.comp y' (rfl : i + k = i + k)) w
-  rw [← smoothAffineCap_comp R A x y' (rfl : i + k = i + k) (add_zero k) (rfl : i + k = i + k),
+  rw [← relativeCap_comp R A x y' (rfl : i + k = i + k) (add_zero k) (rfl : i + k = i + k),
     ModuleCat.comp_apply, hc, smoothAffineHKRClass_pairing] at hf
   change _ =
     exteriorPower.pairingDual A Ω[A⁄R] (i + k) z ((smoothAffineHKR R A (i + k)).hom w)
@@ -358,7 +397,7 @@ base, the derived cap action on actual Hochschild Tor agrees with the
 ordinary interior product under the two affine HKR comparisons. -/
 theorem smoothAffineHKR_cap (i k : ℕ)
     (x : relativeCohomology R A (ModuleCat.of A A) i) (w : relative R A (i + k)) :
-    (smoothAffineHKR R A k).hom (smoothAffineCap R A x (rfl : i + k = i + k) w) =
+    (smoothAffineHKR R A k).hom (relativeCap R A x (rfl : i + k = i + k) w) =
       exteriorContraction A Ω[A⁄R] i k ((smoothAffineHKRClass R A i).symm x)
         ((smoothAffineHKR R A (i + k)).hom w) := by
   apply exteriorPairing_separates A Ω[A⁄R] k
@@ -366,5 +405,76 @@ theorem smoothAffineHKR_cap (i k : ℕ)
   exact (smoothAffineHKR_cap_pairing R A i k x w y).trans
     (exteriorContraction_pairing A Ω[A⁄R] i k ((smoothAffineHKRClass R A i).symm x)
       ((smoothAffineHKR R A (i + k)).hom w) y).symm
+
+end TruthMines.Core.Geometry.Hodge.Hochschild
+
+namespace TruthMines.Core.Geometry.Hodge.Hochschild
+
+open TruthMines.Core.Geometry.Hodge.PolynomialHKR.Koszul
+
+universe u
+variable (S V : Type u) [CommRing S] [AddCommGroup V] [Module S V]
+    [Module.Finite S V] [Module.Projective S V]
+
+omit [Module.Finite S V] [Module.Projective S V] in
+private theorem exteriorGrade_cast_value {a b : ℕ} (h : a = b) (x : ⋀[S]^a V) :
+    ((h ▸ x : ⋀[S]^b V) : ExteriorAlgebra S V) = x := by
+  subst b
+  rfl
+
+omit [Module.Finite S V] [Module.Projective S V] in
+private theorem exteriorGrade_cast_pairing {a b : ℕ} (h : a = b)
+    (x : ⋀[S]^a (Module.Dual S V)) (w : ⋀[S]^a V) :
+    exteriorPower.pairingDual S V b (h ▸ x) (h ▸ w) =
+      exteriorPower.pairingDual S V a x w := by
+  subst b
+  rfl
+
+/-- Interior product by a one-vector is the existing Koszul contraction
+on the native exterior algebra, after transporting the degree index. -/
+theorem exteriorContraction_one (k : ℕ) (f : Module.Dual S V) (w : ⋀[S]^(1 + k) V) :
+    exteriorContraction S V 1 k (exteriorPower.ιMulti S 1 (fun _ => f)) w =
+      contract f k ((Nat.add_comm 1 k) ▸ w) := by
+  apply exteriorPairing_separates S V k
+  intro y
+  rw [exteriorContraction_pairing]
+  let e := Nat.add_comm 1 k
+  let z := exteriorPower.wedge S (Module.Dual S V) 1 k
+    (exteriorPower.ιMulti S 1 (fun _ => f)) y
+  have hz : (e ▸ z : ⋀[S]^(k + 1) (Module.Dual S V)) = wedge f k y := by
+    apply Subtype.ext
+    rw [exteriorGrade_cast_value, wedge_coe]
+    change ((exteriorPower.wedge S (Module.Dual S V) 1 k
+      (exteriorPower.ιMulti S 1 (fun _ => f)) y : ⋀[S]^(1 + k) (Module.Dual S V)) :
+        ExteriorAlgebra S (Module.Dual S V)) = _
+    simp only [exteriorPower.wedge, DirectSum.gMulLHom_apply_apply, SetLike.coe_gMul]
+    congr 1
+    change ExteriorAlgebra.ιMulti S 1 (fun _ => f) = _
+    simp [ExteriorAlgebra.ιMulti_succ_apply]
+  have hc := exteriorGrade_cast_pairing S V e z w
+  rw [hz] at hc
+  exact hc.symm.trans (pairingDual_wedge_contract f k y (e ▸ w))
+
+/-- Acting by a wedge of polyvectors agrees with successive contraction,
+in the same ordered right-action convention as the native Yoneda action. -/
+theorem exteriorContraction_wedge (i j k : ℕ)
+    (x : ⋀[S]^i (Module.Dual S V)) (y : ⋀[S]^j (Module.Dual S V)) (w : ⋀[S]^(i + (j + k)) V) :
+    exteriorContraction S V j k y (exteriorContraction S V i (j + k) x w) =
+      exteriorContraction S V (i + j) k
+        (exteriorPower.wedge S (Module.Dual S V) i j x y) ((Nat.add_assoc i j k).symm ▸ w) := by
+  apply exteriorPairing_separates S V k
+  intro z
+  rw [exteriorContraction_pairing, exteriorContraction_pairing, exteriorContraction_pairing]
+  let e := (Nat.add_assoc i j k).symm
+  let v := exteriorPower.wedge S (Module.Dual S V) i (j + k) x
+    (exteriorPower.wedge S (Module.Dual S V) j k y z)
+  have hv : (e ▸ v : ⋀[S]^((i + j) + k) (Module.Dual S V)) =
+      exteriorPower.wedge S (Module.Dual S V) (i + j) k
+        (exteriorPower.wedge S (Module.Dual S V) i j x y) z := by
+    apply Subtype.ext
+    rw [exteriorGrade_cast_value]
+    simp only [v, exteriorPower.wedge, DirectSum.gMulLHom_apply_apply, SetLike.coe_gMul, mul_assoc]
+  exact (exteriorGrade_cast_pairing S V e v w).symm.trans
+    (congrArg (fun a => exteriorPower.pairingDual S V ((i + j) + k) a (e ▸ w)) hv)
 
 end TruthMines.Core.Geometry.Hodge.Hochschild

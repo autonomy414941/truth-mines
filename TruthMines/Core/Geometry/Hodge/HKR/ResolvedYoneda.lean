@@ -300,6 +300,16 @@ private theorem adjForward_eq_map (adj : F ⊣ G) (e : F.obj X ≅ Z) (u : X ≅
   rw [adj.extEquiv_symm_naturality_left x (Ext.mk₀ u.hom) (add_zero n),
     adj.extEquiv_symm_mk₀, ← hu, Equiv.symm_apply_apply]
 
+/-- Forward transport along the adjunction intertwines the class
+mapped by the exact functor and the target diagonal class. -/
+theorem adjSelfExtEquiv_intertwines (adj : F ⊣ G) (e : F.obj X ≅ Z) (u : X ≅ G.obj Z)
+    (hu : adj.homEquiv X Z e.hom = u.hom) {n : ℕ} (x : Ext X X n) :
+    (x.mapExactFunctor F).comp (Ext.mk₀ e.hom) (add_zero n) =
+      (Ext.mk₀ e.hom).comp (adjSelfExtEquiv adj e u n x) (zero_add n) := by
+  change _ = (Ext.mk₀ e.hom).comp (adjForward adj e u x) (zero_add n)
+  rw [adjForward_eq_map adj e u hu]
+  simp only [extConj, Ext.mk₀_comp_mk₀_assoc, e.hom_inv_id, Ext.mk₀_id_comp]
+
 /-- If the two isomorphisms are adjoint mates (`hu`), the exact adjunction
 comparison preserves the native Yoneda product. -/
 theorem adjBack_comp (adj : F ⊣ G) (e : F.obj X ≅ Z) (u : X ≅ G.obj Z)

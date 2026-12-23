@@ -6,6 +6,7 @@ public import Mathlib.Algebra.Category.ModuleCat.Descent
 public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Basic
 public import Mathlib.Algebra.Category.ModuleCat.Projective
 public import Mathlib.CategoryTheory.Abelian.LeftDerived
+public import Mathlib.Algebra.Category.ModuleCat.Ext.HasExt
 public import Mathlib.CategoryTheory.Adjunction.Additive
 public import Mathlib.CategoryTheory.Monoidal.Tor
 public import Mathlib.RingTheory.Etale.Basic
@@ -71,6 +72,11 @@ abbrev relative (n : ℕ) : ModuleCat.{u} A :=
 /-- The standard Tor description, as an enveloping-algebra module. -/
 abbrev relativeTor (n : ℕ) : ModuleCat.{u} (Envelope R A) :=
   (((CategoryTheory.Tor (ModuleCat.{u} (Envelope R A))) n).obj (diagonal R A)).obj (diagonal R A)
+
+/-- Ordinary enveloping-algebra derived Ext of the diagonal with the symmetric
+bimodule obtained by restricting an `A`-module along multiplication. -/
+abbrev relativeCohomology (M : ModuleCat.{u} A) (n : ℕ) :=
+  CategoryTheory.Abelian.Ext (diagonal R A) ((ModuleCat.restrictScalars (multiplication R A)).obj M) n
 
 end Multiplication
 
@@ -140,6 +146,20 @@ def flatExtensionComposition (f : S →+* A) (g : A →+* B) (hf : f.Flat)
   exact P.isoLeftDerivedObj H n ≪≫
     HomologicalComplex.homologyMapIso (extendScalarsCompOnComplex f g P.complex) n ≪≫
       (P'.isoLeftDerivedObj G n).symm
+
+/-- The flat comparison, with the composite ring homomorphism specified
+by an equality to an existing ring map. -/
+def flatExtensionCompositionOfCompEq (f : S →+* A) (g : A →+* B) (hf : f.Flat)
+    (X : ModuleCat.{u} S) {p : S →+* B} (hp : g.comp f = p) (n : ℕ) :
+    ((ModuleCat.extendScalars p).leftDerived n).obj X ≅
+      ((ModuleCat.extendScalars g).leftDerived n).obj ((ModuleCat.extendScalars f).obj X) := by
+  subst p
+  exact flatExtensionComposition f g hf X n
+
+@[simp]
+theorem flatExtensionCompositionOfCompEq_rfl (f : S →+* A) (g : A →+* B) (hf : f.Flat)
+    (X : ModuleCat.{u} S) (n : ℕ) :
+    flatExtensionCompositionOfCompEq f g hf X rfl n = flatExtensionComposition f g hf X n := rfl
 
 /-- The flat first-extension comparison is natural in the input module. -/
 @[reassoc] theorem flatExtensionComposition_naturality (f : S →+* A) (g : A →+* B)

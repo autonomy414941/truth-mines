@@ -414,8 +414,8 @@ argument, see [Stacks, Lemma 31.23.8](https://stacks.math.columbia.edu/tag/067R)
 The comparison uses the chosen smooth diagonal data from the previous
 section. The standard comparison with bar cochain cohomology under
 ground-module projectivity is not asserted here for the general smooth
-case. Choice independence, global HKR, and the contraction action on
-homology are not asserted.
+case. This additive comparison alone does not establish a statement
+about the cap action; see the later cap comparison.
 
 ### Multiplicative smooth affine cohomological HKR
 
@@ -439,30 +439,34 @@ It uses the same chosen smooth diagonal data as the additive comparison.
 
 ### Cap product and smooth affine HKR
 
-[HKR/SmoothAffineCap.lean](HKR/SmoothAffineCap.lean) constructs
-`Hochschild.smoothAffineCap` from a native diagonal Ext class and an
-actual left-derived diagonal Tor group. It applies scalar extension to
-the shifted morphism on the projective resolution in the homotopy
-category. The operation is defined independently of the exterior
-coordinates. `Hochschild.smoothAffineCap_comp` gives the right-action
-law, in the same order as `Ext.comp` above.
+[HKR/RelativeDiagonalCap.lean](HKR/RelativeDiagonalCap.lean) defines
+`Hochschild.relativeCap` directly over the original enveloping algebra
+of any commutative algebra, using native diagonal Ext and genuine
+left-derived diagonal Tor. It applies scalar extension to the shifted
+morphism on a projective resolution in the homotopy category. The
+operation is independent of the resolution, and the exact
+change-of-rings comparison intertwines it with the localized
+calculation. The operation is additive, and the identity extension acts
+as the identity. Its composition order is the order of `Ext.comp`.
 
-`Hochschild.smoothAffineHKR_cap` carries that action to ordinary
-interior product on the exterior powers of the Kähler module. The
-construction `Hochschild.exteriorContraction` uses only exterior
-multiplication and the perfect determinant pairing. In
-`Hochschild.smoothAffineHKR_cap_pairing`, applying `x` and then
-pairing against `y` is the same as evaluating `x ∧ y` against the
-original form. The order is important and no factorials are inverted.
-The proof identifies the degree-zero action with actual evaluation on
-the reduced Koszul resolution, then uses the Yoneda right-action law.
+[HKR/SmoothAffineCap.lean](HKR/SmoothAffineCap.lean) proves
+`Hochschild.smoothAffineHKR_cap`: in every degree, HKR carries this
+action to ordinary interior product on the exterior Kähler module.
+The operation `Hochschild.exteriorContraction` is defined using only
+exterior multiplication and the perfect determinant pairing; in
+degree one it is the existing Koszul contraction on `ExteriorAlgebra`.
+`Hochschild.smoothAffineHKR_cap_pairing` states the exact normalization:
+pairing the result of acting by `x` against `y` is evaluation of
+`x ∧ y` on the original form, with no degree sign or factorial.
+The calculation uses ordinary evaluation in degree zero on the reduced
+Koszul resolution together with the native Yoneda right-composition law.
 
-[Armenta, Theorem 4.2 and §5](https://arxiv.org/abs/1908.02255v2)
-compares a projective-resolution action with the ordinary bar cap
-convention and computes contraction for polynomial algebras. The
-theorem here uses the diagrammatic derived convention and applies
-to every smooth affine commutative algebra over any commutative base.
-It does not assert the separate signed bar comparison, independence
-of the chosen HKR diagonal data, or the global Todd-corrected
-precalculus of
+[Armenta, Theorem 4.2 and §5.2](https://arxiv.org/abs/1908.02255v2)
+compares an unshifted projective-resolution lift with the ordinary bar
+cap, with the factor `(-1)^(i*k)` for a class of degree `i` acting from
+degree `i+k` to `k`, and computes ordinary contraction for polynomial
+algebras. The comparison here is for actual shifted derived morphisms
+and uses the determinant normalization above. It does not formalize
+the signed bar-chain comparison, choice-independence of the HKR
+diagonal data, or the global Todd-corrected precalculus of
 [Calaque–Rossi–Van den Bergh](https://annals.math.princeton.edu/2012/176-2/p04).

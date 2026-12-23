@@ -1,7 +1,6 @@
 module
 
 public import TruthMines.Core.Geometry.Hodge.HKR.SmoothAffineHKR
-public import Mathlib.Algebra.Category.ModuleCat.Ext.HasExt
 public import Mathlib.Algebra.Homology.DerivedCategory.Ext.MapAdjunction
 public import Mathlib.CategoryTheory.Abelian.Projective.Ext
 import Mathlib.CategoryTheory.Whiskering
@@ -120,11 +119,6 @@ private def extensionHomIso (X : ModuleCat D) :
 end Scalar
 
 variable (R A : Type u) [CommRing R] [CommRing A] [Algebra R A] [Algebra.Smooth R A]
-
-/-- Ordinary enveloping-algebra derived Ext of the diagonal with the symmetric
-bimodule obtained by restricting an `A`-module along multiplication. -/
-abbrev relativeCohomology (M : ModuleCat.{u} A) (n : ℕ) :=
-  Ext (diagonal R A) ((ModuleCat.restrictScalars (multiplication R A)).obj M) n
 
 set_option backward.isDefEq.respectTransparency false in
 /-- Cochains into a symmetric module vanish on the localized Koszul differential. -/
