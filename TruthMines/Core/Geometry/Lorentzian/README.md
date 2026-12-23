@@ -45,6 +45,8 @@ the global black-hole boundary conditions.
 * [KillingEquation.lean](KillingEquation.lean) identifies the metric Lie derivative with the symmetrized covariant derivative of a differentiable field. It gives a bilinear vanishing criterion on arbitrary local tests.
 * [The chart comparison](../../../BlackHoleUniqueness/ManifoldKilling.lean) identifies this condition with the existing four-dimensional Killing equation, without assuming a coordinate identity. The [polar realization](../../../BlackHoleUniqueness/IntrinsicPolarKilling.lean) constructs the two chartwise smooth metrics from their actual distorted-Kerr coefficients.
 
+* [KillingTransport/](KillingTransport/README.md) proves the classical intrinsic second covariant derivative formula, global first-jet rigidity on connected smooth manifolds, and the sharp bound of ten independent Killing fields in 4D, attained on the actual Minkowski metric.
+
 ## Marked spacelike developments: pointwise comparison and rigidity
 
 * [LocalIsometry](LocalIsometry.lean) defines smooth isometries of open sets by equality of the true tangent pairings. [SpacelikeMarking](SpacelikeMarking.lean) models genuine smooth embeddings with unit timelike normal and positive induced form. In any finite codimension-one model its two-sided collar is **constructed**, with the original tangential parametrization and prescribed normal. [SpacelikeCollar](SpacelikeCollar.lean) supplies the transverse inverse function argument used here.
