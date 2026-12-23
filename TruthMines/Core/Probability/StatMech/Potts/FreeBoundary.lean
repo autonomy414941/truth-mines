@@ -10,8 +10,9 @@ public import TruthMines.Core.Probability.StatMech.Potts.Specification
 Let the spins form a finite abelian group, and let `ψ` be a character of the group of configurations
 on a finite set `Δ` of sites. For the Potts model with the free boundary condition, the mean of `ψ`
 is the probability that `ψ` is trivial on the configurations which are constant on the open edges
-(`openSum_spinCharacter`). This is an increasing event. So the mean increases with the volume
-(`freeMean_mono`), and it converges (`exists_freeMean_limit`).
+(`openSum_spinCharacter`). This is an increasing event. So the mean increases with the volume, for
+volumes which contain `Δ` (`freeMean_mono`, `freeMean_eq_of_subset`), and it converges
+(`exists_freeMean_limit`).
 -/
 
 @[expose] public section
@@ -102,7 +103,8 @@ theorem openSum_one (P : Finset (Finset (Sym2 V))) :
 open Classical in
 variable (G) in
 /-- The mean of the character `ψ` for the Potts model on `W` with the free boundary condition, where
-`t = exp β - 1`. It is computed in a volume `Λ ⊇ W`, but it does not depend on `Λ`. -/
+`t = exp β - 1`. It is computed in a volume `Λ`. If `Δ ⊆ Λ` and `W ⊆ Λ`, it does not change if `Λ`
+is enlarged (`freeMean_eq_of_subset`). Sites of `Δ` which are not in `Λ` have the spin `0`. -/
 noncomputable def freeMean (Λ W : Finset V) (t : ℝ) (ψ : AddChar (Δ → S) ℂ) : ℝ :=
   (∑ s ∈ (edgesWithin G W).powerset, if IsTrivialOn ψ (constantSpins (S := S) Λ s) then
     subgroupWeight t (constantSpins (S := S) Λ) s else 0) /
@@ -147,6 +149,8 @@ theorem card_mul_openSum (h : Λ ⊆ Λ') (hW : W ⊆ Λ) {f : (V → S) → ℂ
   simp only [h₂, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, ← Finset.mul_sum] at key
   exact key
 
+/-- The free mean does not depend on the volume `Λ` in which it is computed, provided that `Λ`
+contains `W` and the set `Δ` of the character. -/
 theorem freeMean_eq_of_subset (hΔ : Δ ⊆ Λ) (h : Λ ⊆ Λ') (hW : W ⊆ Λ)
     (ht : 0 ≤ t) (ψ : AddChar (Δ → S) ℂ) : freeMean G Λ' W t ψ = freeMean G Λ W t ψ := by
   classical

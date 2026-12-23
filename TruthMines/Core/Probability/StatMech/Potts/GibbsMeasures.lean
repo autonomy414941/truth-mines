@@ -135,8 +135,8 @@ theorem tendstoUniformly_pottsMeasure [Nontrivial S] (hβ : 0 ≤ β) {i : S}
   rw [dist_comm]
   exact (h η).trans_lt (half_lt_self hε)
 
-/-- **The pure phases.** The measures with the constant boundary condition `i` converge on local
-events, and their limit is a Gibbs measure. -/
+/-- **Limits for constant boundary conditions.** The measures with the constant boundary condition
+`i` converge on local events, and their limit is a Gibbs measure. -/
 theorem exists_isGibbsMeasure_potts_tendsto (G : SimpleGraph V) [G.LocallyFinite] (hβ : 0 ≤ β)
     (i : S) : ∃ μ : Measure (V → S), IsGibbsMeasure (fun Λ η ↦ pottsMeasure G Λ β η) μ ∧
       ∀ (F : Finset V) (A : Set (V → S)), DependsOn (· ∈ A) (F : Set V) →

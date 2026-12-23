@@ -39,7 +39,8 @@ section Subgroups
 variable {ι A : Type*} [AddCommGroup A] [Finite A]
 
 omit [Finite A] in
-/-- For subgroups `H` and `K` of a finite abelian group, `|H| |K| = |H ⊔ K| |H ⊓ K|`. -/
+/-- For subgroups `H` and `K` of an abelian group, `|H| |K| = |H ⊔ K| |H ⊓ K|`. Here
+`Nat.card` of an infinite group is `0`. -/
 theorem card_mul_card_eq_sup_inf (H K : AddSubgroup A) :
     Nat.card H * Nat.card K =
       Nat.card (H ⊔ K : AddSubgroup A) * Nat.card (H ⊓ K : AddSubgroup A) := by

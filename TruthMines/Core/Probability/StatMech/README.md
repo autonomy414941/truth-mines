@@ -118,9 +118,9 @@ only on `E`, because the edges off `E` are given by the boundary condition.
   joined to the outside, the other spins have the free boundary condition.
 - [`Potts/FreeBoundary.lean`](Potts/FreeBoundary.lean),
   [`Potts/ConstantBoundary.lean`](Potts/ConstantBoundary.lean): let the spins form a
-  finite abelian group. The means of characters of the spins increase with the volume for the free
-  boundary condition. For the boundary condition which is constantly the identity `0` of the group,
-  they are nonnegative and decrease.
+  finite abelian group. For the free boundary condition, the mean of a character of the spins in a
+  finite set `Δ` of sites increases with the volume, for volumes which contain `Δ`. For the boundary
+  condition which is constantly the identity `0` of the group, it is nonnegative and decreases.
 - [`Potts/OuterSites.lean`](Potts/OuterSites.lean),
   [`Potts/BoundaryInfluence.lean`](Potts/BoundaryInfluence.lean),
   [`Potts/UniformConvergence.lean`](Potts/UniformConvergence.lean): the probability to be joined to
