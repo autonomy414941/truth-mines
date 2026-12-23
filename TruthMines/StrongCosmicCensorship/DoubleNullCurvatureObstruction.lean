@@ -1564,12 +1564,12 @@ structure IntrinsicDoubleNullTidalStructure4
   hH_rem_int : Integrable H_rem (volume.restrict (Set.Ioo (-V_max) 0))
   hR_decomp :
     ∀ (U₁ U₂ : ℝ), 0 < U₁ → U₁ ≤ U₂ →
-      ∃ C_rem_band : ℝ, 0 ≤ C_rem_band ∧
+      ∃ c_low_band C_rem_band : ℝ, 0 < c_low_band ∧ 0 ≤ C_rem_band ∧
         ∀ (D : CovariantDerivative I₄ Vec4 (TangentSpace I₄ : M → Type _))
           (hg : g.toPseudoRiemannianMetric.Compatible D) (ht : D.torsion = 0) (p : M),
           U_aff p ∈ Set.Icc U₁ U₂ →
           ∃ R₀₁₀₁ R₀₂₀₂ R₀₃₀₃ R₁₃₁₃ R₂₃₂₃ R₀₂₁₂ R₀₃₁₃ : ℝ,
-            R_low (V_opt p) ≤ R₁₃₁₃ ∧
+            c_low_band * R_low (V_opt p) ≤ R₁₃₁₃ ∧
             |R₀₁₀₁| + |R₀₂₀₂| + |R₀₃₀₃| + |R₂₃₂₃| + |R₀₂₁₂| + |R₀₃₁₃| ≤
               C_rem_band * H_rem (V_opt p) ∧
             ∀ u₁ u₂ u₃ u₄ : TangentSpace I₄ p,
@@ -3987,8 +3987,8 @@ theorem not_isFutureC0W1pLocExtendible4_of_tidalBlowUp
       hT_c1 hT_bound hdT_lq
   -- 4. Pointwise curvature contraction lower bound across U_col and on the good tube E_good
   have hU_band_le : U_lo / 2 ≤ 2 * U_hi := by linarith [hU_lo, hUU]
-  obtain ⟨C_rem_band, hC_rem_nn, hC_rem⟩ := S_tid.hR_decomp (U_lo / 2) (2 * U_hi)
-    (half_pos hU_lo) hU_band_le
+  obtain ⟨c_low_band, C_rem_band, hc_low_pos, hC_rem_nn, hC_rem⟩ :=
+    S_tid.hR_decomp (U_lo / 2) (2 * U_hi) (half_pos hU_lo) hU_band_le
   let C_rem_tot : ℝ := boostRemainderConst4 (b_min / 2) (2 * b_max) * C_rem_band
   have hC_rem_tot_nn : 0 ≤ C_rem_tot := by
     dsimp [C_rem_tot, boostRemainderConst4]
@@ -4022,8 +4022,9 @@ theorem not_isFutureC0W1pLocExtendible4_of_tidalBlowUp
           ((hchr_sm lam a rho).continuousOn.mul (hchr_sm rho b c).continuousOn).sub
             ((hchr_sm lam b rho).continuousOn.mul (hchr_sm rho a c).continuousOn))
     exact hT_c.mul hR_c
-  let c₀ : ℝ := 30 * b_min / (1 + Q_max) ^ 4
-  have hc₀_pos : 0 < c₀ := div_pos (by positivity) (pow_pos (by linarith [hQ_nn]) 4)
+  let c₀ : ℝ := (30 * b_min / (1 + Q_max) ^ 4) * c_low_band
+  have hc₀_pos : 0 < c₀ :=
+    mul_pos (div_pos (by positivity) (pow_pos (by linarith [hQ_nn]) 4)) hc_low_pos
   have hΦ_lower_all : ∀ y ∈ U_col,
       -C_rem_tot * F_rem y ≤ Φ_curv y ∧
         ((b_min ≤ ξ_ch y 0 ∧ ξ_ch y 0 ≤ b_max ∧
@@ -4046,7 +4047,7 @@ theorem not_isFutureC0W1pLocExtendible4_of_tidalBlowUp
       have hp7 := coframe_inv_covectorPair4 (hG_decomp y hy) (hG_det y hy)
       obtain ⟨R₀₁₀₁, R₀₂₀₂, R₀₃₀₃, R₁₃₁₃, R₂₃₂₃, R₀₂₁₂, R₀₃₁₃, hR_lo, hR_rem_bd, hR_eval⟩ :=
         hC_rem D_lc hg_lc ht_lc (cp.symm y) hwin_U
-      have hR13_nn : 0 ≤ R₁₃₁₃ := (S_tid.hR_low_nn _).trans hR_lo
+      have hR13_nn : 0 ≤ R₁₃₁₃ := (mul_nonneg hc_low_pos.le (S_tid.hR_low_nn _)).trans hR_lo
       have hR_mat_eq : ∀ a b c d : Fin 4,
           loweredRiemann4 g_chart y a b c d =
             R₀₁₀₁ * (wedgeBivector4 (w_ch y) (ξ_ch y) a b * wedgeBivector4 (w_ch y) (ξ_ch y) c d) +
@@ -4153,10 +4154,11 @@ theorem not_isFutureC0W1pLocExtendible4_of_tidalBlowUp
             exact (div_le_div_of_nonneg_right hnum (by positivity)).trans
               (div_le_div_of_nonneg_left (by positivity) (by positivity) hpow_le)
           calc c₀ * (ξ_ch y 0 * S_tid.R_low (V_ch y))
-              = (30 * (b_min * ξ_ch y 0) / (1 + Q_max) ^ 4) * S_tid.R_low (V_ch y) := by
+              = (30 * (b_min * ξ_ch y 0) / (1 + Q_max) ^ 4) *
+                  (c_low_band * S_tid.R_low (V_ch y)) := by
                 dsimp [c₀]; ring
             _ ≤ (30 * (ξ_ch y 0) ^ 2 / (1 + q) ^ 4) * R₁₃₁₃ :=
-                mul_le_mul h1 hR_lo (S_tid.hR_low_nn _) (by positivity)
+                mul_le_mul h1 hR_lo (mul_nonneg hc_low_pos.le (S_tid.hR_low_nn _)) (by positivity)
         linarith [hmul_core, hprinc_lo, hrem_le]
     · -- Outside the triple window: T_test y = 0, so Φ_curv y = 0!
       have hT0 : ∀ a b c d : Fin 4, T_test y a b c d = 0 := by
