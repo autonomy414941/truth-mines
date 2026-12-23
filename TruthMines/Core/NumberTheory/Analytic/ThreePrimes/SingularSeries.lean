@@ -274,8 +274,8 @@ private theorem half_le_prod_Icc (m : ℕ) (hm : 2 ≤ m) :
   rw [h, div_le_div_iff₀ (by norm_num) (by linarith)]
   linarith
 
-/-- An infinite product over the primes is at least `1` if its factor at `2` is `2` and its factor at
-every odd prime `p` is at least `1 - (p - 1)⁻²`. -/
+/-- An infinite product over the primes is at least `1` if its factor at `2` is `2` and each factor
+at an odd prime `p` is at least `1 - (p - 1)⁻²`. -/
 theorem one_le_of_hasProd_primes {f : ℕ → ℝ} {a : ℝ}
     (hf : HasProd (fun p : Nat.Primes ↦ f p) a) (h2 : f 2 = 2)
     (h3 : ∀ p : ℕ, 3 ≤ p → 1 - 1 / ((p : ℝ) - 1) ^ 2 ≤ f p) : 1 ≤ a := by
