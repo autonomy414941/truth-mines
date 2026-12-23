@@ -85,7 +85,7 @@ theorem simpleRoot_square_density (s:ℂ)(t:Fin n→ℝ):
   unfold radialDelta rootHaarWeight
   rw [←Complex.exp_add,←Complex.exp_add];exact congrArg Complex.exp (simpleRoot_exponent s t)
 
-private theorem rho_snoc (x:Fin n→ℝ):rhoPair (Fin.snoc x 0)=rhoPair x+((∑i,x i:ℝ):ℂ)/2:=by
+theorem rho_snoc (x:Fin n→ℝ):rhoPair (Fin.snoc x 0)=rhoPair x+((∑i,x i:ℝ):ℂ)/2:=by
   have shift (i:Fin n):rootShift i.castSucc=rootShift i+1/2:=by
     simp [rootShift];ring
   unfold rhoPair;rw [Fin.sum_univ_castSucc]
