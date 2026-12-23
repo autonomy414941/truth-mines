@@ -146,8 +146,9 @@ theorem finitePlaceOrderTensorFinite {A : Type*} [Ring A] [Finite A]
   exact Finite.of_equiv (D → A) (tensorRightCoords b).symm.toEquiv
 
 set_option maxHeartbeats 600000 in
-/-- At an actual unramified finite place, finite arithmetic norm
-pushes uniform arithmetic unit counting to uniform class counting. -/
+/-- The arithmetic norm sends uniform counting on the relative unit group to
+the class distribution induced by uniform counting on the base unit group.
+Each base conjugacy class is therefore weighted by its relative cardinality. -/
 theorem finitePlaceOrderNorm_countingMean {A : Type*} [Ring A] [Finite A]
     [Algebra (integers v.place.Completion) A]
     (hw : (Place.fin w).comap (algebraMap K L) = Place.fin v)
