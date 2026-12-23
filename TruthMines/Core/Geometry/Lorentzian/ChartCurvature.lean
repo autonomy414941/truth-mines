@@ -51,7 +51,7 @@ theorem tangentBasis_of_chart (c : OpenPartialHomeomorph X E)
 
 /-- The existing linear basis constructor assembles the projected actual
 connection action. This is not a second definition of a connection. -/
-private def connectionSymbol (c : OpenPartialHomeomorph X E)
+def connectionSymbol (c : OpenPartialHomeomorph X E)
     (D : CovariantDerivative I₀ E (TangentSpace I₀ : X → Type _)) (p : X) : E →L[ℝ] E →L[ℝ] E :=
   (b.constr ℝ (fun j => (b.constr ℝ (fun i =>
     mvfderiv I₀ c p (D (field c (b j)) p (field c (b i) p)))).toContinuousLinearMap)).toContinuousLinearMap
@@ -70,7 +70,7 @@ private theorem connectionSymbol_basis (c : OpenPartialHomeomorph X E)
     mvfderiv I₀ c p (D (field c (b j)) p (field c (b k) p)))) (b i) = _
   rw [Module.Basis.constr_basis]
 
-private theorem connection_eq_chart_symbol (c : OpenPartialHomeomorph X E)
+theorem connection_eq_chart_symbol (c : OpenPartialHomeomorph X E)
     (hc : c ∈ IsManifold.maximalAtlas I₀ ∞ X)
     (D : CovariantDerivative I₀ E (TangentSpace I₀ : X → Type _))
     {p : X} (hp : p ∈ c.source)
@@ -87,6 +87,23 @@ private theorem connection_eq_chart_symbol (c : OpenPartialHomeomorph X E)
   rw [he,AtlasConnection.chartAction_frame c hc _ p hp]
   exact (connectionSymbol_basis b c D p i j).symm
 
+/-- Project the action of the actual covariant derivative on any tangent
+direction to the model space. Both the ordinary derivative and the
+bilinear symbol are in the same atlas chart. -/
+theorem projected_covariant_action_vec (c : OpenPartialHomeomorph X E)
+    (hc : c ∈ IsManifold.maximalAtlas I₀ ∞ X)
+    (D : CovariantDerivative I₀ E (TangentSpace I₀ : X → Type _))
+    {p : X} (hp : p ∈ c.source)
+    (Y : PseudoRiemannianMetric.TangentField I₀ X) (hy : MDifferentiableAt I₀ (𝓘(ℝ,E)).tangent (fun q => TotalSpace.mk' E q (Y q)) p)
+    (v : TangentSpace I₀ p) :
+    mvfderiv I₀ c p (D Y p v) =
+      mvfderiv I₀ (AtlasConnection.coordinateVelocity c Y) p v +
+        connectionSymbol b c D p (AtlasConnection.coordinateVelocity c Y p) (mvfderiv I₀ c p v) := by
+  rw [connection_eq_chart_symbol b c hc D hp Y hy]
+  unfold AtlasConnection.connectionFromCoefficients
+  simp only [ContinuousLinearMap.comp_apply, _root_.add_apply]
+  rw [(AtlasConnection.mvfderiv_chart_isInvertible c hc hp).self_apply_inverse]
+
 private theorem projected_covariant_action (c : OpenPartialHomeomorph X E)
     (hc : c ∈ IsManifold.maximalAtlas I₀ ∞ X)
     (D : CovariantDerivative I₀ E (TangentSpace I₀ : X → Type _))
@@ -95,10 +112,7 @@ private theorem projected_covariant_action (c : OpenPartialHomeomorph X E)
     mvfderiv I₀ c p (D Y p (field c (b i) p)) =
       mvfderiv I₀ (AtlasConnection.coordinateVelocity c Y) p (field c (b i) p) +
         connectionSymbol b c D p (AtlasConnection.coordinateVelocity c Y p) (b i) := by
-  rw [connection_eq_chart_symbol b c hc D hp Y hy]
-  unfold AtlasConnection.connectionFromCoefficients
-  simp only [ContinuousLinearMap.comp_apply, _root_.add_apply]
-  rw [(AtlasConnection.mvfderiv_chart_isInvertible c hc hp).self_apply_inverse]
+  rw [projected_covariant_action_vec b c hc D hp Y hy]
   rw [show mvfderiv I₀ c p (field c (b i) p) = b i
       from AtlasChart.push_field c hc _ hp]
 
