@@ -504,3 +504,24 @@ valuation ring. Its uniformizer is the image of the same coefficient
 uniformizer, not an auxiliary point evaluation. Preservation of the
 vertical valuation under the twisted curve action, hence the finite
 support of the geometric residual, still needs verification.
+
+The direct p-adic localization squares for genuine inflation and
+restriction are now both kernel-checked. First compare the actual
+decomposition homomorphisms on field elements and their coefficient
+inclusions, then take the ordinary cochain maps. Using explicit
+places, a zero class in the p-adic model is precisely a zero class
+in the completed-field realization. The remaining arithmetic
+assembly specializes the degree-matched chart result in the common
+number-field compositum; the global cyclic presentation and the
+normalized reciprocity sum are not yet established here.
+
+On the geometry side, vertical reduction from the generic local ring
+is surjective onto the residue curve's actual function field, and its
+kernel is the maximal ideal. A coordinate-ring element has valuation
+one exactly when its specialization is nonzero. The normalized
+valuation is preserved by a field map once it preserves valuation-one
+units and the value of the coefficient uniformizer. Finally, if the
+valuation of a true local scalar residual is a coboundary, its
+relative class is zero at an unramified place. These are steps toward
+finite support; they do not yet prove that the actual twisted curve
+action preserves the vertical valuation.
