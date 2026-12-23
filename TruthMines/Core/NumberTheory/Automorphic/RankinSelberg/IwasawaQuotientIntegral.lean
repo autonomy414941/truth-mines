@@ -49,7 +49,7 @@ private theorem lintegral_iwasawaQuotientOrbit (v : FinPlace F) (ell : Fin n →
   have hP : Measurable (fun k : G[v] => leftUnipotentProjection v (a[v, ell] * k)) :=
     (measurable_inverseCoset N[v]).comp (measurable_const_mul a[v, ell])
   rw [leftUnipotentQuotientMeasure_restrict_hyperspecialOrbit_map_mul, lintegral_smul_measure,
-    lintegral_map hf hP]
+    lintegral_map hf hP, smul_eq_mul]
 
 /-- The nonnegative integral is the full sum of compact Haar averages.
 It holds before any proof of integrability of a complex test or its norm. -/
