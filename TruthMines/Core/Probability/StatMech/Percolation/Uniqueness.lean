@@ -40,6 +40,16 @@ variable (G) in
 def distinctInfinite (x y : V) : Set (Set (Sym2 V)) :=
   {ω | (cluster G ω x).Infinite ∧ (cluster G ω y).Infinite ∧ y ∉ cluster G ω x}
 
+/-- Automorphisms map distinct infinite clusters to distinct infinite clusters. -/
+theorem mem_distinctInfinite_map (φ : G ≃g G) {ω : Set (Sym2 V)} :
+    ω ∈ distinctInfinite G (φ x) (φ y) ↔ Sym2.map φ ⁻¹' ω ∈ distinctInfinite G x y := by
+  have hc (z : V) : (cluster G ω (φ z)).Infinite ↔ (cluster G (Sym2.map φ ⁻¹' ω) z).Infinite := by
+    rw [← Set.infinite_image_iff (s := cluster G (Sym2.map φ ⁻¹' _) z) φ.injective.injOn]
+    refine iff_of_eq (congrArg _ (Set.ext fun a ↦ ?_))
+    obtain ⟨a, rfl⟩ := φ.surjective a
+    rw [mem_cluster_map, φ.injective.mem_set_image]
+  exact and_congr (hc x) (and_congr (hc y) (not_congr (mem_cluster_map φ)))
+
 section LocallyFinite
 
 variable [G.LocallyFinite]
@@ -125,14 +135,7 @@ private theorem measure_distinctInfinite_map (φ : G ≃g G) (x y : V) (p : I) :
     ext e
     simp only [Set.mem_preimage, Set.mem_sdiff, Set.mem_singleton_iff, ← Sym2.map_mk,
       (Sym2.map.injective φ.injective).eq_iff]
-  have hc (z : V) : (cluster G (ω \ {s(φ x, φ y)}) (φ z)).Infinite ↔
-      (cluster G (Sym2.map φ ⁻¹' ω \ {s(x, y)}) z).Infinite := by
-    rw [← hω, ← Set.infinite_image_iff (s := cluster G (Sym2.map φ ⁻¹' _) z) φ.injective.injOn]
-    refine iff_of_eq (congrArg _ (Set.ext fun a ↦ ?_))
-    obtain ⟨a, rfl⟩ := φ.surjective a
-    rw [mem_cluster_map, φ.injective.mem_set_image]
-  change _ ∧ _ ∧ _ ↔ _ ∧ _ ∧ _
-  rw [hc, hc, mem_cluster_map, hω]
+  exact (mem_distinctInfinite_map φ).trans (by rw [hω]; rfl)
 
 /-- On an amenable vertex-transitive graph the endpoints of an edge almost surely do not lie in
 distinct infinite clusters after the edge is closed. -/
@@ -280,7 +283,7 @@ theorem ae_cluster_eq_of_infinite (hconn : G.Connected)
 
 omit [G.LocallyFinite] in
 /-- Opening finitely many edges does not create an infinite cluster if there was none. -/
-private theorem finite_cluster_union {ω D : Set (Sym2 V)} (hD : D.Finite)
+theorem finite_cluster_union {ω D : Set (Sym2 V)} (hD : D.Finite)
     (h : ∀ x, (cluster G ω x).Finite) : ∀ x, (cluster G (D ∪ ω) x).Finite := by
   induction D, hD using Set.Finite.induction_on with
   | empty => simpa using h
