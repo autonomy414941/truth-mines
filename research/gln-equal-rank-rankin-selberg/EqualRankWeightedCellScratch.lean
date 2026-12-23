@@ -15,7 +15,7 @@ local notation "Bv" => finitePlaceBorel (n + 1) v
 
 variable (ell : Fin (n + 1) → ℤ)
 
-private def cellBorel : Bv :=
+private abbrev cellBorel : Bv :=
   diagonalInBorel (fun i => v.uniformizer ^ ell i)
 
 local notation "d" => Subtype.val (cellBorel v n ell)

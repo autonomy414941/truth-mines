@@ -15,7 +15,7 @@ alphabets and no distinct-root restriction. This is the local integral in
 Jacquet–Piatetski-Shapiro–Shalika, *Rankin–Selberg Convolutions*, §2.4(1);
 it is not the adjacent-rank integral.
 
-The eight source modules prove: the genuinely locally constant,
+The eleven source modules prove: the genuinely locally constant,
 compactly supported row test; invariance under actual unipotents and
 hyperspecial compacts; the exact last-exponent cutoff in genuine Iwasawa
 coordinates; the equal-rank group integrand and its determinant module
@@ -24,8 +24,15 @@ square radii; the chamber restriction; and the complex and absolute
 weighted cell identities given the diagonal Whittaker values and
 determinant degree. Every queried declaration uses only
 `propext`, `Classical.choice`, and `Quot.sound`.
-All eight archive sources were rebuilt in a new output directory against
+All eleven archive sources were rebuilt in a new output directory against
 the pinned Core, without warning or error.
+
+The additional checked modules `EqualRankCellSeriesScratch.lean` and
+`EqualRankDegreeTransportScratch.lean` link the complex and absolute
+weighted chamber sums to degreewise partition families.
+`EqualRankSatakeAdapterScratch.lean` identifies the resulting Euler
+product with the reciprocal of the existing Core tensor Satake
+denominator, without conjugating the second alphabet.
 
 ## Remaining actual assembly
 
@@ -51,8 +58,8 @@ or independent review is claimed by this archive.
 ## Replay
 
 Use the checked-out commit's toolchain and dependency lock.
-Run from its repository root. All six Core targets are explicit;
-the eight components are rebuilt in a fresh output directory.
+Run from its repository root. All eight Core targets are explicit;
+the eleven components are rebuilt in a fresh output directory.
 
 ```bash
 set -eu
@@ -67,8 +74,10 @@ targets=(
   TruthMines.Core.LinearAlgebra.GeneralLinear.Unitriangular
   TruthMines.Core.NumberTheory.Arith.Place.RelativeLemmas
   TruthMines.Core.NumberTheory.Arith.Thesis.LocalUnitHaar
+  TruthMines.Core.NumberTheory.Automorphic.BaseChange
+  TruthMines.Core.NumberTheory.Automorphic.Minuscule.Specification
 )
-test "${#targets[@]}" -eq 6
+test "${#targets[@]}" -eq 8
 lake build "${targets[@]}"
 export LEAN_PATH="$out"
 while IFS= read -r module; do

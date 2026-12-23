@@ -6,3 +6,6 @@ EqualRankBalancedConvergenceScratch
 EqualRankEulerParameterScratch
 EqualRankChamberSelectionScratch
 EqualRankWeightedCellScratch
+EqualRankCellSeriesScratch
+EqualRankDegreeTransportScratch
+EqualRankSatakeAdapterScratch
