@@ -11,7 +11,7 @@ every local event converges as the volume increases, uniformly in the boundary c
 (`exists_forall_eventually_abs_sub_le`). In this file the spins form an abelian group, and the
 magnetization is that of the spin `0`. The general case is in `Potts/GibbsMeasures.lean`.
 
-Reference: M. Aizenman, J. T. Chayes, L. Chayes and C. M. Newman, *J. Stat. Phys.* 50 (1988) 1–40.
+Reference: M. Aizenman, J. T. Chayes, L. Chayes and C. M. Newman, *J. Phys. A* 20 (1987) L313–L318.
 -/
 
 @[expose] public section

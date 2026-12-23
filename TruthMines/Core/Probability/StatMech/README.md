@@ -322,11 +322,11 @@ The Potts measures on a locally finite graph form a specification
    At `β_c`, the Gibbs measure is unique if and only if the spontaneous magnetization at the origin
    is `0` (`integerLattice_existsUnique_isGibbsMeasure_iff`).
 
-Item 2 is due to Aizenman, Chayes, Chayes and Newman. The proof is by the random-cluster expansion,
-for any boundary condition. Given the set of the vertices which are joined to the outside by open
-edges, the other spins have the free boundary condition. The probability that a vertex is joined to
-the outside is largest for a constant boundary condition, and there it is proportional to the
-magnetization. The spins are identified with the elements of a finite abelian group. Then the
+Item 2 is due to Aizenman, Chayes, Chayes and Newman (1987). The proof is by the random-cluster
+expansion, for any boundary condition. Given the set of the vertices which are joined to the outside
+by open edges, the other spins have the free boundary condition. The probability that a vertex is
+joined to the outside is largest for a constant boundary condition, and there it is proportional to
+the magnetization. The spins are identified with the elements of a finite abelian group. Then the
 configurations which are constant on the open edges form a group, and the lattice condition for the
 number of clusters is replaced by `|H| |K| = |H ⊔ K| |H ⊓ K|` for subgroups.
 
@@ -414,6 +414,8 @@ different for `q > 4`. No code is taken from any of these.
 - R. Holley, *Remarks on the FKG inequalities*, Comm. Math. Phys. 36 (1974) 227–231.
 - M. Aizenman, J. T. Chayes, L. Chayes, C. M. Newman, *Discontinuity of the magnetization in
   one-dimensional 1/|x − y|² Ising and Potts models*, J. Stat. Phys. 50 (1988) 1–40.
+- M. Aizenman, J. T. Chayes, L. Chayes, C. M. Newman, *The phase boundary in dilute and random Ising
+  and Potts ferromagnets*, J. Phys. A 20 (1987) L313–L318.
 - H.-O. Georgii, O. Häggström, C. Maes, *The random geometry of equilibrium phases*, in: Phase
   Transitions and Critical Phenomena 18, Academic Press, 2001, 1–142
   ([arXiv:math/9905031](https://arxiv.org/abs/math/9905031)), Proposition 6.9 and Theorem 6.10.

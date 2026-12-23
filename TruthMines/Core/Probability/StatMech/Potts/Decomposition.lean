@@ -12,7 +12,7 @@ the law of the Potts model on `Λ \ U` with the free boundary condition, whateve
 (`openSum_mul_openSum`). So a boundary condition influences only the sites which are joined to the
 outside.
 
-Reference: M. Aizenman, J. T. Chayes, L. Chayes and C. M. Newman, *J. Stat. Phys.* 50 (1988) 1–40.
+Reference: M. Aizenman, J. T. Chayes, L. Chayes and C. M. Newman, *J. Phys. A* 20 (1987) L313–L318.
 -/
 
 @[expose] public section

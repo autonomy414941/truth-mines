@@ -28,10 +28,10 @@ On `ℤ^d` with `d ≥ 2` there is exactly one Gibbs measure for `β < β_c`
 spontaneous magnetization vanishes there (`integerLattice_existsUnique_isGibbsMeasure_iff`); which
 case occurs is not treated here.
 
-The equivalence is due to Aizenman, Chayes, Chayes and Newman. The graph is not required to be
-amenable or transitive.
+The equivalence is due to Aizenman, Chayes, Chayes and Newman; the formulation follows Georgii,
+Häggström and Maes. The graph is not required to be amenable or transitive.
 
-References: M. Aizenman, J. T. Chayes, L. Chayes and C. M. Newman, *J. Stat. Phys.* 50 (1988) 1–40;
+References: M. Aizenman, J. T. Chayes, L. Chayes and C. M. Newman, *J. Phys. A* 20 (1987) L313–L318;
 H.-O. Georgii, O. Häggström and C. Maes, *The random geometry of equilibrium phases*,
 [arXiv:math/9905031](https://arxiv.org/abs/math/9905031), Proposition 6.9 and Theorem 6.10, where
 the inverse temperature is half of the `β` here.
