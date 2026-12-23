@@ -101,12 +101,12 @@ theorem orbitNorm_clm_comp_le (ρ : ℝ≥0) (L : E →L[ℝ] F) {u : W → E} (
   simp only [enorm_eq_nnnorm]
   exact_mod_cast h
 
-/-- The norm is submultiplicative for a bounded bilinear map. -/
-theorem orbitNorm_bilin_le (ρ : ℝ≥0) (B : E →L[ℝ] F →L[ℝ] G) {u : W → E} {w : W → F}
-    (hu : ContDiff ℝ ∞ u) (hw : ContDiff ℝ ∞ w) :
-    orbitNorm ρ (fun v => B (u v) (w v)) ≤ ‖B‖ₑ * orbitNorm ρ u * orbitNorm ρ w := by
-  rw [mul_assoc, orbitNorm, orbitNorm, orbitNorm, ennreal_tsum_mul_tsum, ← ENNReal.tsum_mul_left]
-  refine ENNReal.tsum_le_tsum fun n => ?_
+/-- The terms of the norm of a product. -/
+theorem enorm_iteratedFDeriv_bilin_le (ρ : ℝ≥0) (B : E →L[ℝ] F →L[ℝ] G) {u : W → E} {w : W → F}
+    (hu : ContDiff ℝ ∞ u) (hw : ContDiff ℝ ∞ w) (n : ℕ) :
+    ‖iteratedFDeriv ℝ n (fun v => B (u v) (w v)) 0‖ₑ * orbitWeight ρ n ≤
+      ‖B‖ₑ * ∑ p ∈ antidiagonal n, (‖iteratedFDeriv ℝ p.1 u 0‖ₑ * orbitWeight ρ p.1) *
+        (‖iteratedFDeriv ℝ p.2 w 0‖ₑ * orbitWeight ρ p.2) := by
   have h := B.norm_iteratedFDeriv_le_of_bilinear hu hw 0 (n := n) (by exact_mod_cast le_top)
   have h' : ‖iteratedFDeriv ℝ n (fun v => B (u v) (w v)) 0‖ₑ ≤ ‖B‖ₑ * ∑ i ∈ range (n + 1),
       (n.choose i : ℝ≥0∞) * ‖iteratedFDeriv ℝ i u 0‖ₑ * ‖iteratedFDeriv ℝ (n - i) w 0‖ₑ := by
@@ -148,6 +148,13 @@ theorem orbitNorm_bilin_le (ρ : ℝ≥0) (B : E →L[ℝ] F →L[ℝ] G) {u : W
         rw [← Nat.sum_antidiagonal_eq_sum_range_succ (fun i j =>
           (‖iteratedFDeriv ℝ i u 0‖ₑ * orbitWeight ρ i) *
             (‖iteratedFDeriv ℝ j w 0‖ₑ * orbitWeight ρ j)) n]
+
+/-- The norm is submultiplicative for a bounded bilinear map. -/
+theorem orbitNorm_bilin_le (ρ : ℝ≥0) (B : E →L[ℝ] F →L[ℝ] G) {u : W → E} {w : W → F}
+    (hu : ContDiff ℝ ∞ u) (hw : ContDiff ℝ ∞ w) :
+    orbitNorm ρ (fun v => B (u v) (w v)) ≤ ‖B‖ₑ * orbitNorm ρ u * orbitNorm ρ w := by
+  rw [mul_assoc, orbitNorm, orbitNorm, orbitNorm, ennreal_tsum_mul_tsum, ← ENNReal.tsum_mul_left]
+  exact ENNReal.tsum_le_tsum fun n => enorm_iteratedFDeriv_bilin_le ρ B hu hw n
 
 theorem add_mul_pow_le (a b : ℝ≥0) (n : ℕ) :
     a ^ (n + 1) + (n + 1) * a ^ n * b ≤ (a + b) ^ (n + 1) := by
