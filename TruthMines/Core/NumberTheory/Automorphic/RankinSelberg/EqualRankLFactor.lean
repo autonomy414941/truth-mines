@@ -25,14 +25,10 @@ open _root_.MeasureTheory _root_.MeasureTheory.Measure
 open TruthMines.Core.NumberTheory.Arith
 open TruthMines.Core.LinearAlgebra.GeneralLinear
 open Whittaker
-open scoped ENNReal
 
 variable {K : Type*} [Field K] [NumberField K] (v : FinPlace K) {n : ℕ}
 local notation "Fv" => Place.Completion (Place.fin v)
 local notation "G" => FinitePlaceGL (n+1) v
-local notation "K₀" => finitePlaceIntegralSubgroup (n+1) v
-local notation "Q" => LeftUnipotentQuotient (n+1) v
-local notation "μ" => finitePlaceSphericalHaar (n+1) v
 local notation "ν" => leftUnipotentQuotientMeasure (n+1) v
 
 variable {V W : Type*} [AddCommGroup V] [Module ℂ V] [AddCommGroup W] [Module ℂ W]

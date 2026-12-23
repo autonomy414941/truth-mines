@@ -12,9 +12,10 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 /-!
 # The Laurent-polynomial subspace of the equal-rank local zeta integrals
 
-The unit test and ordinary simultaneous right translation realize each
-integer Laurent monomial on the actual unipotent quotient. In particular
-this supplies the translations and monomials used in the
+Ordinary simultaneous right translation multiplies a genuine local
+integral by each integer Laurent monomial on the actual unipotent
+quotient, using the adopted Iwasawa diagonal. Together with the
+unit test this proves Laurent stability in the
 principal fractional ideal theorem of Jacquet–Piatetski-Shapiro–Shalika §2.7(ii).
 -/
 
@@ -56,22 +57,6 @@ private noncomputable def lastRowRightHomeomorph (a : G[v,n]) :
   continuous_toFun := continuous_vecMul_fixed v a.val
   continuous_invFun := continuous_vecMul_fixed v a⁻¹.val
 
-private theorem measurable_left_smul_coset (a : G[v,n]) :
-    Measurable (fun x : Q[v,n] => a • x) := by
-  let _ : SecondCountableTopology G[v,n] := generalLinearGroup_secondCountable (F := Fv) (n + 1)
-  exact QuotientGroup.measurable_from_quotient.2
-    (QuotientGroup.measurable_coe.comp (measurable_const_mul a))
-
-/-- The adopted quotient measure's right invariance as the native
-measure-preserving action on inverse cosets. -/
-instance leftUnipotentQuotientMeasure_smulInvariant :
-    SMulInvariantMeasure G[v,n] Q[v,n] (leftUnipotentQuotientMeasure (n+1) v) := by
-  constructor
-  intro g S hS
-  rw [← Measure.map_apply (measurable_left_smul_coset v g) hS]
-  simpa only [inv_inv] using congrArg (fun μ : Measure Q[v,n] => μ S)
-    (leftUnipotentQuotient_rightTranslation v g⁻¹)
-
 variable {V W : Type*} [AddCommGroup V] [Module ℂ V] [AddCommGroup W] [Module ℂ W]
 
 /-- Simultaneous right translation multiplies an arbitrary convergent
@@ -97,8 +82,8 @@ theorem exists_equalRank_JPSS_translate
       invFun := (a • ·)
       left_inv := smul_inv_smul a
       right_inv := inv_smul_smul a
-      measurable_toFun := measurable_left_smul_coset v a⁻¹
-      measurable_invFun := measurable_left_smul_coset v a }
+      measurable_toFun := (continuous_const_smul a⁻¹).measurable
+      measurable_invFun := (continuous_const_smul a).measurable }
   have he : MeasurePreserving e μ μ := by
     refine ⟨e.measurable, ?_⟩
     ext E hE
@@ -140,30 +125,6 @@ theorem exists_equalRank_JPSS_translate
     change (∫ q, c s * f s (e q) ∂μ) = c s * (∫ q, f s q ∂μ)
     rw [integral_const_mul, he.integral_comp e.measurableEmbedding]
 
-/-- A genuine equal-rank unit test transported by simultaneous right
-translation realizes the inverse determinant monomial on the actual
-homogeneous quotient. -/
-theorem exists_equalRank_JPSS_translate_of_unit
-    (ρ : Representation ℂ G[v,n] V) (l : V →ₗ[ℂ] ℂ)
-    (τ : Representation ℂ G[v,n] W) (m : W →ₗ[ℂ] ℂ)
-    (μ : Measure Q[v,n]) [SMulInvariantMeasure G[v,n] Q[v,n] μ]
-    (w : V) (z : W) (Φ : (Fin (n + 1) → Fv) → ℂ) (f : Q[v,n] → ℂ)
-    (hΦ : IsLocallyConstant Φ) (hΦc : HasCompactSupport Φ) (hf : Integrable f μ)
-    (h1 : (∫ q, f q ∂μ) = 1)
-    (h : ∀ (g : G[v,n]) (s : ℂ), f (leftUnipotentProjection v g) =
-      l (ρ g w) * m (τ g z) * Φ (lastMatrixRow g) * (finitePlaceDetModule v g : ℂ) ^ s)
-    (a : G[v,n]) :
-    ∃ (w' : V) (z' : W) (Φ' : (Fin (n + 1) → Fv) → ℂ) (f' : ℂ → Q[v,n] → ℂ),
-      IsLocallyConstant Φ' ∧ HasCompactSupport Φ' ∧
-      (∀ (g : G[v,n]) (s : ℂ),
-        f' s (leftUnipotentProjection v g) =
-          l (ρ g w') * m (τ g z') * Φ' (lastMatrixRow g) * (finitePlaceDetModule v g : ℂ) ^ s) ∧
-      ∀ s, Integrable (f' s) μ ∧ (∫ q, f' s q ∂μ) = ((finitePlaceDetModule v a : ℂ) ^ s)⁻¹ := by
-  obtain ⟨w', z', Φ', f', hΦ', hΦc', hproj, hf'⟩ :=
-    exists_equalRank_JPSS_translate v ρ l τ m μ w z Φ (fun _ => f) hΦ hΦc h a
-  exact ⟨w', z', Φ', f', hΦ', hΦc', hproj, fun s => by
-    simpa only [h1, mul_one] using hf' s hf⟩
-
 /-- One actual finite-place GL matrix with determinant uniformizer to
 the negative integer power. Higher entries are units equal to one. -/
 noncomputable def monomialShift (k : ℤ) : G[v,n] :=
@@ -191,33 +152,5 @@ theorem monomialShift_exponent (k : ℤ) (s : ℂ) :
   have hhi : (k : ℝ) * (v.asIdeal.absNorm : ℂ).arg ≤ Real.pi := by simpa [harg] using Real.pi_pos.le
   rw [monomialShift_det_module, Complex.ofReal_zpow, Complex.ofReal_natCast, ← Complex.cpow_neg,
     ← Complex.cpow_int_mul' hlo hhi, Complex.cpow_int_mul]
-
-open scoped ENNReal
-
-/-- The unit construction plus simultaneous right translation realizes
-every Laurent monomial by a single actual test triple. This is the
-Laurent-ring inclusion step, not a rationality theorem. -/
-theorem exists_equalRank_JPSS_monomial
-    (ρ : Representation ℂ G[v,n] V) (hρ : IsSmooth ρ) (l : V →ₗ[ℂ] ℂ) (hl : l ≠ 0)
-    (τ : Representation ℂ G[v,n] W) (hτ : IsSmooth τ) (m : W →ₗ[ℂ] ℂ) (hm : m ≠ 0)
-    (hcovl : ∀ (u : Gn.N (n + 1) Fv) w,
-      l (ρ u.val w) = (upperUnipotentWhittakerCharacter v (n + 1) u).val * l w)
-    (hcovm : ∀ (u : Gn.N (n + 1) Fv) z,
-      m (τ u.val z) = ((upperUnipotentWhittakerCharacter v (n + 1) u)⁻¹).val * m z)
-    (k : ℤ) :
-    ∃ (w : V) (z : W) (Φ : (Fin (n + 1) → Fv) → ℂ) (f : ℂ → Q[v,n] → ℂ),
-      IsLocallyConstant Φ ∧ HasCompactSupport Φ ∧
-      (∀ (g : G[v,n]) (s : ℂ),
-        f s (leftUnipotentProjection v g) =
-          l (ρ g w) * m (τ g z) * Φ (lastMatrixRow g) * (finitePlaceDetModule v g : ℂ) ^ s) ∧
-      ∀ s, Integrable (f s) (leftUnipotentQuotientMeasure (n+1) v) ∧
-        (∫ q, f s q ∂leftUnipotentQuotientMeasure (n+1) v) = ((v.asIdeal.absNorm : ℂ) ^ (-s)) ^ k := by
-  obtain ⟨w, z, Φ, f, hΦ, hΦc, _, hF, hI, h1⟩ :=
-    exists_equalRank_JPSS_unit v ρ hρ l hl τ hτ m hm hcovl hcovm
-  obtain ⟨w', z', Φ', f', hΦ', hΦc', hF', h'⟩ :=
-    exists_equalRank_JPSS_translate_of_unit v ρ l τ m (leftUnipotentQuotientMeasure (n+1) v) w z Φ f hΦ hΦc hI h1 hF
-      (monomialShift v k)
-  refine ⟨w', z', Φ', f', hΦ', hΦc', hF', fun s => ?_⟩
-  exact ⟨(h' s).1, (h' s).2.trans (monomialShift_exponent v k s)⟩
 
 end TruthMines.Core.NumberTheory.Automorphic.RankinSelberg

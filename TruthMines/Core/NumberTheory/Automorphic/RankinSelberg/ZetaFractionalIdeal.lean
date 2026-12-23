@@ -150,8 +150,8 @@ private theorem exists_cleared_numerator_of_mem (v : FinPlace K) {n : ℕ}
 
 /-- The normalized inverse polynomial generates precisely the ordinary
 complex span of actual rational zeta continuations. The inputs here are
-the common denominator and eventual integrability that the actual orbit
-calculation must supply. -/
+the common denominator and eventual integrability supplied by the adopted
+`exists_equalRank_rationality`. -/
 theorem rationalEqualRankZetaSpan_principal_fractionalIdeal (v : FinPlace K) {n : ℕ}
     (ρ : Representation ℂ (FinitePlaceGL (n+1) v) V) (ell : V →ₗ[ℂ] ℂ)
     (τ : Representation ℂ (FinitePlaceGL (n+1) v) W) (m : W →ₗ[ℂ] ℂ)

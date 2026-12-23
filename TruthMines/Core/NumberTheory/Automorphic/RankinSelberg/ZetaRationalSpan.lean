@@ -51,8 +51,8 @@ noncomputable def rationalEqualRankZetaSpan (v : FinPlace K) {n : ℕ}
 /-- Rational continuations on a genuine complex right half-plane.
 The numerator is Laurent, the denominator is an ordinary polynomial
 nonvanishing on that half-plane, and the actual integral is absolutely
-convergent there. The later rationality theorem identifies this set with
-the injective real-axis germ description. -/
+convergent there. The final normalized-generator theorem identifies this set with
+the injective real-axis germ description using the adopted rationality theorem. -/
 noncomputable def rationalEqualRankZetaComplexSet
     (ρ : Representation ℂ G V) (ell : V →ₗ[ℂ] ℂ)
     (τ : Representation ℂ G W) (m : W →ₗ[ℂ] ℂ) : Set (RatFunc ℂ) :=
@@ -82,7 +82,7 @@ def EqualRankEventuallyIntegrable (v : FinPlace K) {n : ℕ}
       ∀ᶠ s : ℝ in atTop, Integrable (equalRankZetaKernel v ρ ell τ m w z Φ (s : ℂ)) (leftUnipotentQuotientMeasure (n+1) v)
 
 /-- A common Laurent denominator for the actual rational continuations.
-The forthcoming orbit sum supplies this property, not an analytic axiom. -/
+The adopted `exists_equalRank_rationality` supplies this property, not an analytic axiom. -/
 def EqualRankCommonLaurentDenominator (v : FinPlace K) {n : ℕ}
     (ρ : Representation ℂ (FinitePlaceGL (n+1) v) V) (ell : V →ₗ[ℂ] ℂ)
     (τ : Representation ℂ (FinitePlaceGL (n+1) v) W) (m : W →ₗ[ℂ] ℂ)

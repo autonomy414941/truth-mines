@@ -166,7 +166,8 @@ This package proves the equal-rank case of Jacquet–Piatetski-Shapiro–Shalika
 part of (ii), pp. 390–392](https://www.math.columbia.edu/~hj/Rankin%20Selberg%20convolutions.pdf#page=25).
 Part (i) establishes absolute convergence for large real part; rationality
 and the uniform denominator are in (ii) and its proof. The normalized
-fractional-ideal generator in (ii) is a separate downstream theorem.
+fractional-ideal generator in (ii) is proved by the
+[normalized fractional ideal](#equal-rank-jpss-normalized-fractional-ideal) below.
 Neither the unequal-rank integrals nor their additional test indices are
 claimed here.
 
@@ -220,7 +221,8 @@ norms and the same common denominator for the complex compact averages.
 `exists_equalRank_rationality` by directly applying the foregoing shared
 nonnegative and Bochner Iwasawa orbit formulas to the actual quotient
 kernel, without additional orbit-integration assumptions. The
-normalized fractional-ideal generator in (ii) is completed separately.
+normalized fractional-ideal generator in (ii) is proved below in
+[EqualRankLFactor.lean](EqualRankLFactor.lean).
 No functional equation or unramified factor comparison is asserted here.
 
 **Dependency map and consolidation.** The genuine compact average on
@@ -332,6 +334,15 @@ is defined as a Laurent-coefficient submodule span, and it proves
 Here the ordinary complex span is the initial actual zeta space and
 its full Laurent closure is proved from simultaneous right translation,
 within the existing Core representations and normalized quotient Haar.
+In the algebra layer, the same pinned source also defines
+[`laurentToRatFunc`](https://github.com/math-yiluo/Langlands-lib/blob/20124de54138ba3e96c8689cdaaf934ff299d2ba/Langlands/Representation/RankinSelberg/RationalZeta.lean#L27)
+and its compatibility lemma with the same natural Mathlib evaluation at
+the invertible rational indeterminate, and a normalized-generator
+uniqueness proof. Our field-generic Laurent evaluation is the direct
+Mathlib evaluation; the field-generic denominator-clearing proof starts
+from the contraction of the Laurent ideal in the ordinary polynomial
+PID and its extension back under localization. The match is explicitly
+acknowledged; the external proof is not a dependency.
 This is a comparison of the exposed statements, not a claim that other
 external files have not established closure. We claim no external
 novelty and use no copied source or additional dependency.
