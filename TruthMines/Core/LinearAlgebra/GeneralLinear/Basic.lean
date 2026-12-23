@@ -14,19 +14,19 @@ open Matrix
 
 namespace TruthMines.Core.LinearAlgebra.GeneralLinear
 
-abbrev Mat (m n : ℕ) (R : Type) := Matrix (Fin m) (Fin n) R
-abbrev Gn (n : ℕ) (R : Type) [CommRing R] := GL (Fin n) R
+abbrev Mat (m n : ℕ) (R : Type*) := Matrix (Fin m) (Fin n) R
+abbrev Gn (n : ℕ) (R : Type*) [CommRing R] := GL (Fin n) R
 
 namespace Gn
 
-variable {m n : ℕ} {R S : Type} [CommRing R] [CommRing S]
+variable {m n : ℕ} {R S : Type*} [CommRing R] [CommRing S]
 
 -- Wrappers. `Gn.map` sometimes needs explicit (n:=n).
 abbrev map (f : R →+* S) : Gn n R →* Gn n S := GeneralLinearGroup.map f
 abbrev det : Gn n R →* Rˣ := GeneralLinearGroup.det
 abbrev scalar (n : ℕ) : Rˣ →* Gn n R := GeneralLinearGroup.scalar _
 
-def perm (R : Type) [CommRing R] : Equiv.Perm (Fin n) →* Gn n R :=
+def perm (R : Type*) [CommRing R] : Equiv.Perm (Fin n) →* Gn n R :=
   Matrix.permMatrixHom.toHomUnits
 
 lemma val_perm (w : Equiv.Perm (Fin n)) :
@@ -36,7 +36,7 @@ lemma perm_apply (w : Equiv.Perm (Fin n)) (i j : Fin n) :
     perm R w i j = if i = w j then 1 else 0 := by
   simp [val_perm, Equiv.symm_apply_eq]
 
-def w0 (n : ℕ) (R : Type) [CommRing R] : Gn n R :=
+def w0 (n : ℕ) (R : Type*) [CommRing R] : Gn n R :=
   perm R Fin.revPerm
 
 @[simp] lemma inv_w0 : (w0 n R)⁻¹ = w0 n R := by
