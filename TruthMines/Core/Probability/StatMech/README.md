@@ -194,6 +194,12 @@ a square instead of the leftmost crossing. Item 3 uses the van den Berg–Kesten
 lower bound, and independent annuli for the upper bound. The value of the one-arm exponent, which is
 expected to be `5 / 48`, is not treated here.
 
+## The chordal Loewner equation
+
+The directory [`Loewner/`](Loewner/README.md) treats the chordal Loewner equation for a continuous
+driving function: the conformal maps `g_t`, the hulls and their half-plane capacity `2 t`, the
+Markov property and scaling, and the recovery of the driving function from the hulls.
+
 ## The random-cluster model
 
 For a finite set `E` of edges, `p ∈ [0, 1]`, `q > 0` and a configuration `ξ`, the measure
