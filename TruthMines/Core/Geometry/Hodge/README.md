@@ -553,7 +553,9 @@ projective modules, so the sheaf condition on a covering sieve reduces
 to gluing sections of the actual structure sheaf. The comparison
 `zariskiHKRSheafIso` is an isomorphism of module sheaves on the small
 affine site. The dense-subsite equivalence gives the corresponding
-isomorphism of additive sheaves on the ordinary Zariski opens.
+isomorphism of additive sheaves on the ordinary Zariski opens. This
+compares the extensions from the affine site, not an independently
+constructed differential sheaf on arbitrary opens.
 
 This establishes the smooth Zariski homology-sheaf comparison in
 [Weibel–Geller, Corollary 0.4 and Section 4](https://www.e-periodica.ch/cntmng?pid=com-001%3A1991%3A66%3A%3A27#page=4)

@@ -101,19 +101,6 @@ def nativeRes {U V : X.AffineZariskiSite} (e : V ⟶ U) (n : ℕ) :
   exact (ModuleCat.extendRestrictScalarsAdj (siteRes e).hom).homEquiv _ _
     (baseChangeMap (baseGlobalSections S) (affineSectionRing U) (affineSectionRing V) n)
 
-set_option backward.isDefEq.respectTransparency false in
-/-- Evaluate the native restriction using the genuine Tor base-change map. -/
-theorem nativeRes_on_one {U V : X.AffineZariskiSite} (e : V ⟶ U) (n : ℕ)
-    (x : nativeSections f n U) :
-    letI := siteGroundAlgebra f U
-    letI := siteGroundAlgebra f V
-    letI := siteResAlgebra e
-    letI := siteResTower f e
-    letI := siteResEtale e
-    (nativeRes f e n) x =
-      baseChangeMap (baseGlobalSections S) (affineSectionRing U) (affineSectionRing V) n ((1 : affineSectionRing V) ⊗ₜ[affineSectionRing U,(siteRes e).hom] x) := by
-  rfl
-
 /-- Exterior Kähler forms on an affine chart, relative to the constant
 ring of global ground sections. For an affine ground scheme this is
 the system of relative forms over that scheme. -/
@@ -131,27 +118,6 @@ def siteFormRes {U V : X.AffineZariskiSite} (e : V ⟶ U) (n : ℕ) :
   letI := siteResEtale e
   exact (ModuleCat.extendRestrictScalarsAdj (siteRes e).hom).homEquiv _ _
     (etaleFormsBaseChangeIso (baseGlobalSections S) (affineSectionRing U) (affineSectionRing V) n).hom
-
-set_option backward.isDefEq.respectTransparency false in
-/-- The restriction of exterior forms exhibits their actual algebra base change. -/
-theorem siteFormsBaseChange {U V : X.AffineZariskiSite} (e : V ⟶ U) (n : ℕ) :
-    letI := siteGroundAlgebra f U
-    letI := siteGroundAlgebra f V
-    letI := siteResAlgebra e
-    let j : (⋀[affineSectionRing U]^n Ω[affineSectionRing U⁄baseGlobalSections S]) →ₗ[affineSectionRing U] (⋀[affineSectionRing V]^n Ω[affineSectionRing V⁄baseGlobalSections S]) :=
-      (siteFormRes f e n).hom
-    IsBaseChange (affineSectionRing V) j := by
-  let := siteGroundAlgebra f U
-  let := siteGroundAlgebra f V
-  let := siteResAlgebra e
-  let := siteResTower f e
-  let := siteResEtale e
-  apply IsBaseChange.of_equiv (etaleFormsBaseChange (baseGlobalSections S) (affineSectionRing U) (affineSectionRing V) n)
-  intro w
-  change etaleFormsBaseChange (baseGlobalSections S) (affineSectionRing U) (affineSectionRing V) n ((1 : affineSectionRing V) ⊗ₜ[affineSectionRing U] w) =
-    (etaleFormsBaseChangeIso (baseGlobalSections S) (affineSectionRing U) (affineSectionRing V) n).hom ((1 : affineSectionRing V) ⊗ₜ[affineSectionRing U,(siteRes e).hom]
-      (show siteForms f n U from w))
-  exact (etaleFormsBaseChangeIso_one (baseGlobalSections S) (affineSectionRing U) (affineSectionRing V) n w).symm
 
 /-- The existing intrinsic smooth HKR equivalence on an affine chart. -/
 def siteIntrinsicHKR [IsAffine S] [Smooth f] (U : X.AffineZariskiSite) (n : ℕ) :
