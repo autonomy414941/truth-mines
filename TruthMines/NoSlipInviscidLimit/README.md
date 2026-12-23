@@ -2,7 +2,7 @@
 
 **Status: open. Nothing in this package proves or refutes the problem.** The package contains a
 formal statement of the problem, a proved reformulation of it, and criteria for convergence in terms
-of the time derivative of the velocity near the wall.
+of the time derivative of the velocity and of the vorticity near the wall.
 
 ## The problem
 
@@ -97,17 +97,52 @@ the exact derivative of a small kinetic energy, and picks one of many disjoint s
 pigeonhole principle. For `1 ≤ c` it uses that only the flux in excess of the dissipation matters
 (`IsEulerFlow.exists_excess_gap_criterion`).
 
+## Vorticity of both signs at every scale
+
+`VorticityShell` shows that a failure of the limit needs vorticity at every distance from the wall, not
+only in a layer of thickness about `ν`. It assumes `IsClassicalNoSlipFlow` and a bound `M` for the speed
+in a neighbourhood of the wall.
+
+Let `ω` be the vorticity of `u^ν`. For the shell `2h < -ρ ≤ 2k` let `minorVorticity Ω T h k u` be the
+integral over `0 < t < T` of the smaller of the two numbers `∫ ω⁺` and `∫ ω⁻`, taken over the shell.
+The constants `s`, `Λ`, `k₀`, `η` below do not depend on `ν`, on the shell or on the solution.
+
+* `IsEulerFlow.exists_minorVorticity_criterion`: let `s ν ≤ h` and `Λ h ≤ k ≤ k₀`. If
+  `minorVorticity Ω T h k u ≤ η log (k / h)`, then the flow stays `ε`-close to the Euler flow.
+* `convergesToEuler_of_minorVorticity`: convergence holds if near the wall the part of the vorticity
+  with the less frequent sign is `o(log (1 / ν))` in `L¹`. This covers vorticity of one sign and
+  vorticity that is bounded in `L¹`.
+* `convergesToEuler_of_interior_vorticity`: the shell may also stay at a fixed distance from the wall
+  while `ν → 0`. It is enough that the same quantity for the points with `-ρ > 2h` is at most
+  `c log (1 / h)` for small `ν`, for every `c > 0` and some arbitrarily small `h`.
+* `exists_minorVorticity_of_not_convergesToEuler`: if convergence fails, then along a sequence `ν → 0`
+  every shell as above carries more than `η log (k / h)` of vorticity of each sign.
+* `IsEulerFlow.exists_vorticity_criterion`, `exists_vorticity_of_not_convergesToEuler`: the same with
+  `∫ (|ω| + a ω)`, where `a` is any slowly varying function with values in `[-1, 1]`. With such a weight
+  the sign that is tested may change along the wall.
+
+The proof starts from an exact identity for `∫ g(ρ) |ρ ∇φ - φ ∇ρ|²`, where `φ` is the stream function
+(`integral_relGradSq`). With `g = |ρ|⁻³` it bounds the normal velocity in all dyadic layers of the shell
+together by the vorticity in the shell (`exists_relGradSq_bound`). The flux through one layer is bounded
+by the normal velocity in that layer (`exists_flux_shell_bound`). Since the shell has about
+`log (k / h)` dyadic layers, one of them has a small flux.
+
 ## Relation to the literature
 
 The argument is the relative energy method of Kato (1984), applied with a test field cut off at an
 arbitrary scale `h` instead of the scale `ν`. Momentum flux at the wall in the inviscid limit is
 studied by Quan and Eyink (arXiv:2206.05325); Constantin, Elgindi, Ignatova and Vicol
 (arXiv:1512.05674) give sufficient conditions on the product of the velocity components near the
-wall.
+wall. Constantin, Kukavica and Vicol (arXiv:1403.5748) prove convergence under a one-sided bound for the
+vorticity in a layer of thickness about `ν`, when the Euler velocity does not change sign on the
+boundary. Constantin, Lopes Filho, Nussenzveig Lopes and Vicol (arXiv:1809.03661) show that interior `L¹`
+bounds for the vorticity and a condition against concentration make the weak limits weak solutions of the
+Euler equations.
 
 ## Files
 
 `Basic` (definitions and statement), `Calculus`, `Domain`, `Cutoff`, `Layer`, `LayerBounds`,
 `Euler`, `Integrability`, `Gronwall`, `FluxBalance`, `Estimates`, `TwoSided`, `Equivalence`. For the
 time-derivative criterion: `Vorticity`, `Truncation`, `TraceGradient`, `HoleFilling`, `Unsteady`. For
-the frozen shell: `Tangency`, `Frame`, `Dissipative`, `SmoothFlow`, `ShellTime`, `FrozenShell`.
+the frozen shell: `Tangency`, `Frame`, `Dissipative`, `SmoothFlow`, `ShellTime`, `FrozenShell`. For the
+vorticity in shells: `HardyShell`, `NormalVelocity`, `FluxNormal`, `VorticityShell`.
