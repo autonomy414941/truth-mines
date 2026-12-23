@@ -288,6 +288,38 @@ completion-level zeta theorem transports the already evaluated real
 spherical integral. A next use of the trace kernel is the matrix
 Poisson identity for translated adelic Schwartz–Bruhat tests.
 
+## Adelic matrix Poisson summation
+
+[GodementJacquet/AdelicPoisson/Poisson.lean](GodementJacquet/AdelicPoisson/Poisson.lean)
+proves `AdelicPoisson.matrix_poisson` over every Core number field and in every
+rank: the two sums over the full rational matrix lattice agree and both
+converge absolutely. The transform is the actual Bochner integral on the
+matrix adele space, with character `ψ(-Tr(XY))` and the product of the
+self-dual additive entry measures. Its local factors use the same
+[arithmetic matrix transform](GodementJacquet/ArithmeticMatrixFourier.lean)
+as the real-place normalization above, not the finite spherical measure with
+integer-ring mass one.
+
+The test space is the finite span of restricted tensors with one joint
+archimedean Schwartz factor and arbitrary locally constant, compactly
+supported finite factors. At almost every finite place the factor is the
+indicator of the integral matrices. The infinite-place factor is not
+required to separate across entries or embeddings.
+[Translated.lean](GodementJacquet/AdelicPoisson/Translated.lean) applies the
+formula to actual left and right adelic general-linear translates of any
+such test. The theorem uses the Fourier transform of the translated test;
+it does not yet rewrite it as a dual translate times a determinant factor.
+Elimination of singular-rank terms and the completed zeta functional equation
+are not claimed.
+
+This is the matrix Poisson input of
+[Godement–Jacquet, *Global Theory*](https://doi.org/10.1007/BFb0070265);
+see also
+[Strassberg, Prop. 3.5, pp. 27–28](https://gdz.sub.uni-goettingen.de/download/pdf/PPN235181684_0245/PPN235181684_0245.pdf#page=35),
+where the formula for translated tests precedes the removal of singular
+matrices. The scalar arithmetic normalization comes from
+[Core's Tate theory](../Arith/Thesis/Poisson.lean).
+
 ## Unramified Hecke automorphic induction and its Galois-orbit fiber
 
 [HeckeInduction.lean](HeckeInduction.lean) extends

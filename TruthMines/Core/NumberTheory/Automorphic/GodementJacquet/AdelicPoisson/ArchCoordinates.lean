@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: MIT
 module
 
-public import TruthMines.Core.NumberTheory.Arith.Thesis.Fourier
+public import TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.AdelicPoisson.RestrictedProduct
 import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 
 /-! # Real coordinates for the joint archimedean block
@@ -163,6 +163,10 @@ abbrev ArchVector := (w : InfinitePlace K) → I → (Place.inf w).Completion
 def archVectorMeasure : Measure (ArchVector I K) :=
   Measure.pi fun w => Measure.pi fun _ => (Place.inf w).dx
 
+instance : SigmaFinite (archVectorMeasure I K) := by
+  unfold archVectorMeasure
+  infer_instance
+
 private abbrev ArchRealIndex := Σ w : InfinitePlace K, Σ _ : I, archIndex w
 
 private abbrev ArchEuclidean := EuclideanSpace ℝ (ArchRealIndex I K)
@@ -192,26 +196,6 @@ private lemma archScale_pos : 0 < (archScale I K : ℝ) := by
     Real.toNNReal_pos.mpr (placeCoords w).c_pos
 
 section Products
-
-variable {A : Type*} {B : A → Type*} [Fintype A] [∀ a, Fintype (B a)]
-  {X : (a : A) → B a → Type*} [∀ a b, MeasurableSpace (X a b)]
-  (μ : ∀ a b, Measure (X a b)) [∀ a b, SigmaFinite (μ a b)]
-
-private theorem sigmaFlatten_preserving :
-    MeasurePreserving (fun u : ((a : A) → (b : B a) → X a b) => Sigma.uncurry u)
-      (Measure.pi fun a => Measure.pi (μ a)) (Measure.pi fun p : Sigma B => μ p.1 p.2) := by
-  have hf : Measurable (fun u : ((a : A) → (b : B a) → X a b) => Sigma.uncurry u) :=
-    measurable_pi_iff.mpr fun p => (measurable_pi_apply p.2).comp (measurable_pi_apply p.1)
-  refine ⟨hf, (Measure.pi_eq fun s hs => ?_).symm⟩
-  rw [Measure.map_apply hf (MeasurableSet.univ_pi hs)]
-  have he : (fun u : ((a : A) → (b : B a) → X a b) => Sigma.uncurry u) ⁻¹'
-      Set.pi Set.univ s = Set.pi Set.univ (fun a : A => Set.pi Set.univ (fun b => s ⟨a,b⟩)) := by
-    ext u
-    simp only [Set.mem_preimage, Set.mem_pi, Set.mem_univ, true_implies]
-    exact ⟨fun h a b => h ⟨a,b⟩, fun h p => h p.1 p.2⟩
-  rw [he, Measure.pi_pi]
-  simp_rw [Measure.pi_pi]
-  rw [Fintype.prod_sigma]
 
 private theorem pi_nnreal_smul {A : Type*} [Fintype A] {X : A → Type*}
     [∀ a, MeasurableSpace (X a)] (ν : ∀ a, Measure (X a)) [∀ a, SigmaFinite (ν a)]
@@ -260,6 +244,16 @@ private lemma archCoord_map :
         change Measure.map _ ((archScale I K : ℝ≥0∞) • _) = _
         rw [Measure.map_smul _ h.measurable.aemeasurable, h.map_eq]
         rfl)
+
+theorem archSchwartz_integrable (f : 𝓢(ArchVector I K, ℂ)) :
+    Integrable f (archVectorMeasure I K) := by
+  let g := SchwartzMap.compCLMOfContinuousLinearEquiv ℝ (archCoord I K).symm f
+  let ν := (archScale I K : ℝ≥0∞) • (volume : Measure (ArchEuclidean I K))
+  have hg : Integrable g ν := (g.integrable (μ := volume)).smul_measure ENNReal.coe_ne_top
+  have hm : MeasurePreserving (archCoord I K) (archVectorMeasure I K) ν :=
+    ⟨(archCoord I K).continuous.measurable, archCoord_map I K⟩
+  have he : (fun x => g (archCoord I K x)) = (f : ArchVector I K → ℂ) := by ext x; simp [g]
+  exact he ▸ (hm.integrable_comp hg.1).mpr hg
 
 private def archWeight (p : ArchRealIndex I K) : ℝ := (placeCoords p.1).d p.2.2
 

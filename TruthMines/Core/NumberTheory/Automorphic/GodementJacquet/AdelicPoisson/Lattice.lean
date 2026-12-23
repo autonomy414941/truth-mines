@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: MIT
 module
 
-public import TruthMines.Core.NumberTheory.Arith.Thesis.Poisson
+public import TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.AdelicPoisson.RestrictedProduct
 
 /-! # The principal lattice in the finite-dimensional adelic additive group
 
@@ -24,8 +24,6 @@ variable (ι : Type*) [Fintype ι] (K : Type*) [Field K] [NumberField K]
 
 def principalVec : AddSubgroup (ι → Adele K) :=
   AddSubgroup.pi Set.univ (fun _ => Adele.principal K)
-
-def dxVec : Measure (ι → Adele K) := Measure.pi (fun _ => Adele.dx K)
 
 private def principalCoords (x : principalVec ι K) : ι → Adele.principal K := fun i =>
   ⟨x.val i, (AddSubgroup.mem_pi Set.univ).mp x.property i (Set.mem_univ _)⟩
@@ -249,7 +247,8 @@ theorem vecTraceSum_hat {s : Set (ι → Adele K)}
       F (diagVec ι K x + y) *
         χ (-Y) ((principalEquivVec ι K x).val + y)
     rw [AddChar.map_add_eq_mul, vecChar_principal, one_mul]
-  rw [eF, (unfold_periodize_add hs (principalEquivVec ι K) hg).2.1]
+  have eu := (unfold_periodize_add (μ := dxVec ι K) hs (principalEquivVec ι K) hg).2.1
+  rw [eF, eu]
   unfold vecFourier
   exact integral_congr_ae (Filter.Eventually.of_forall fun X =>
     congrArg (fun z => F X * z) (hChar X))

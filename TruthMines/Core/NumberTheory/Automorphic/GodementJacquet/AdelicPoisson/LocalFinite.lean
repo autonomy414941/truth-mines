@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: MIT
 module
 
-public import TruthMines.Core.NumberTheory.Arith.Thesis.Poisson
+public import TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.AdelicPoisson.RestrictedProduct
 import Mathlib.MeasureTheory.Integral.Pi
 
 /-! # Fourier inversion for arbitrary compact locally constant vectors
@@ -23,12 +23,9 @@ noncomputable section
 
 variable {I K : Type*} [Fintype I] [Field K] [NumberField K]
 
-abbrev localVecMeasure (v : Place K) : Measure (I → v.Completion) :=
-  Measure.pi (fun _ => v.dx)
-
 def localVecFourier (v : Place K) (f : (I → v.Completion) → ℂ)
     (y : I → v.Completion) : ℂ :=
-  ∫ x, f x * v.psi (-(∑ i, y i * x i)) ∂(localVecMeasure v)
+  ∫ x, f x * v.psi (-(∑ i, y i * x i)) ∂(localVectorMeasure I K v)
 
 private lemma psi_sum (v : Place K) (a : I → v.Completion) :
     v.psi (-(∑ i, a i)) = ∏ i, v.psi (-a i) := by
@@ -50,7 +47,7 @@ def CompactLocallyConstant (f : (I → v.Completion) → ℂ) : Prop :=
   IsLocallyConstant f ∧ HasCompactSupport f
 
 lemma CompactLocallyConstant.integrable {f : (I → v.Completion) → ℂ}
-    (hf : CompactLocallyConstant v f) : Integrable f (localVecMeasure v) :=
+    (hf : CompactLocallyConstant v f) : Integrable f (localVectorMeasure I K v) :=
   hf.1.continuous.integrable_of_hasCompactSupport hf.2
 
 omit [Fintype I] in
@@ -84,7 +81,7 @@ lemma CompactLocallyConstant.product {f : I → v.Completion → ℂ}
     exact hx (Finset.prod_eq_zero (Finset.mem_univ i) h)
 
 private lemma localVecFourier_add {f g : (I → v.Completion) → ℂ}
-    (hf : Integrable f (localVecMeasure v)) (hg : Integrable g (localVecMeasure v))
+    (hf : Integrable f (localVectorMeasure I K v)) (hg : Integrable g (localVectorMeasure I K v))
     (y : I → v.Completion) :
     localVecFourier v (f + g) y = localVecFourier v f y + localVecFourier v g y := by
   have hψ : Continuous (fun x : I → v.Completion => v.psi (-(∑ i, y i * x i))) := by

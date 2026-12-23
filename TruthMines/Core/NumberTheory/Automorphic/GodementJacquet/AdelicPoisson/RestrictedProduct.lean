@@ -33,6 +33,9 @@ def toLocal (x : ι → Adele K) : RestrictedVec ι K :=
   ⟨fun _v i => x i _v, (eventually_all.2 fun i : ι => (x i).eventually_mem).mono fun _v hv =>
     (AddSubgroup.mem_pi _).mpr fun i _ => hv i⟩
 
+@[simp] theorem toLocal_apply (x : ι → Adele K) (v : Place K) :
+    toLocal ι K x v = fun i => x i v := rfl
+
 def fromLocal (x : RestrictedVec ι K) : ι → Adele K := fun i =>
   ⟨fun v => x v i, x.2.mono fun _v hv =>
     (AddSubgroup.mem_pi _).mp hv i (Set.mem_univ _)⟩
@@ -77,10 +80,34 @@ def adelicVectorRestrictedEquiv : (ι → Adele K) ≃ₜ+ RestrictedVec ι K wh
 instance : MeasurableSpace (RestrictedVec ι K) := borel _
 instance : BorelSpace (RestrictedVec ι K) := ⟨rfl⟩
 
-abbrev adelicVectorMeasure : Measure (ι → Adele K) := Measure.pi (fun _ => Adele.dx K)
+def dxVec : Measure (ι → Adele K) := Measure.pi (fun _ => Adele.dx K)
 
 abbrev localVectorMeasure (v : Place K) : Measure (ι → v.Completion) :=
   Measure.pi (fun _ => Place.dx v)
+
+section SigmaMeasures
+
+variable {A : Type*} {B : A → Type*} [Fintype A] [∀ a, Fintype (B a)]
+  {X : (a : A) → B a → Type*} [∀ a b, MeasurableSpace (X a b)]
+  (μ : ∀ a b, Measure (X a b)) [∀ a b, SigmaFinite (μ a b)]
+
+theorem sigmaFlatten_preserving :
+    MeasurePreserving (fun u : ((a : A) → (b : B a) → X a b) => Sigma.uncurry u)
+      (Measure.pi fun a => Measure.pi (μ a)) (Measure.pi fun p : Sigma B => μ p.1 p.2) := by
+  have hf : Measurable (fun u : ((a : A) → (b : B a) → X a b) => Sigma.uncurry u) :=
+    measurable_pi_iff.mpr fun p => (measurable_pi_apply p.2).comp (measurable_pi_apply p.1)
+  refine ⟨hf, (Measure.pi_eq fun s hs => ?_).symm⟩
+  rw [Measure.map_apply hf (MeasurableSet.univ_pi hs)]
+  have he : (fun u : ((a : A) → (b : B a) → X a b) => Sigma.uncurry u) ⁻¹'
+      Set.pi Set.univ s = Set.pi Set.univ (fun a : A => Set.pi Set.univ (fun b => s ⟨a,b⟩)) := by
+    ext u
+    simp only [Set.mem_preimage, Set.mem_pi, Set.mem_univ, true_implies]
+    exact ⟨fun h a b => h ⟨a,b⟩, fun h p => h p.1 p.2⟩
+  rw [he, Measure.pi_pi]
+  simp_rw [Measure.pi_pi]
+  rw [Fintype.prod_sigma]
+
+end SigmaMeasures
 
 section PiMeasures
 
@@ -103,16 +130,10 @@ def flatten : ((i : I) → (j : J) → β i j) ≃ᵐ ((p : I × J) → β p.1 p
 theorem flatten_measurePreserving (ν : ∀ i j, Measure (β i j)) [∀ i j, SigmaFinite (ν i j)] :
     MeasurePreserving (flatten : ((i : I) → (j : J) → β i j) ≃ᵐ _)
       (Measure.pi fun i => Measure.pi (ν i)) (Measure.pi fun p : I × J => ν p.1 p.2) := by
-  refine ⟨flatten.measurable, (Measure.pi_eq fun s hs => ?_).symm⟩
-  rw [Measure.map_apply flatten.measurable (MeasurableSet.univ_pi hs)]
-  have he : flatten ⁻¹' Set.pi Set.univ s =
-      Set.pi Set.univ (fun i : I => Set.pi Set.univ (fun j : J => s (i,j))) := by
-    ext x
-    simp only [Set.mem_preimage, Set.mem_pi, Set.mem_univ, true_implies]
-    exact ⟨fun hx i j => hx (i,j), fun hx p => hx p.1 p.2⟩
-  rw [he, Measure.pi_pi]
-  simp_rw [Measure.pi_pi]
-  rw [Fintype.prod_prod_type]
+  have h₁ := sigmaFlatten_preserving (B := fun _ : I => J) ν
+  have h₂ := measurePreserving_piCongrLeft (fun p : I × J => ν p.1 p.2)
+    (Equiv.sigmaEquivProd I J)
+  exact h₂.comp h₁
 
 theorem swap_measurePreserving :
     MeasurePreserving (fun (x : I → (j : J) → α j) (j : J) (i : I) => x i j)
@@ -130,7 +151,8 @@ variable {ι K}
 
 theorem projective_map :
     RProd.Projective
-      ((adelicVectorMeasure ι K).map (toLocal ι K)) (localVectorMeasure ι K) := by
+      ((dxVec ι K).map (toLocal ι K)) (localVectorMeasure ι K) := by
+  unfold dxVec
   have hs (S : Finset (Place K)) :
       MeasurableSet (RProd.slice (A := fun v => (integerVec ι K v : Set (ι → v.Completion))) S) :=
     (RestrictedProduct.isOpen_forall_imp_mem (integerVec_isOpen ι K)).measurableSet
