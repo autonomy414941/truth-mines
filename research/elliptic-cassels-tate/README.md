@@ -309,3 +309,55 @@ Author-checked, standard axioms only. Actual scalar transport commutes with Weie
 For the scalar obstruction of the homogeneous-space construction, let f be a finite-stage function lift of the divisor coboundary. Its third coboundary is a scalar cochain of finite range. At all but finitely many places those values are units. For an idèle primitive one may take the unit part of local angular evaluations at the unramified places outside that finite set, and the actual angular evaluations at the other places. The actual finite-stage assembly is not yet checked. This does not replace the separate finite-support proof for the final Cassels–Tate local Brauer classes.
 
 To finish the scalar lift compare the finite idèle-class H² with the image from idèles after adjoining a cyclic auxiliary field M of degree n=[L:K]. An auxiliary cyclic generator is represented by an actual base idèle; its restriction to LM/L evaluates to the n-th power under norm compatibility. Its inflation has order n, exhausting the inflation kernel once the degree-n bound and the arithmetic maps are checked. Absolute Brauer reciprocity, archimedean comparison, finite support, and first-variable additivity are not established in this snapshot.
+
+## The finite arithmetic for removing the scalar obstruction
+
+The following modules passed targeted author Lean checks with only
+the three standard logical axioms. This is a research checkpoint,
+not a submission.
+
+- `CasselsNativeAuxiliaryCyclicScratch.lean` constructs an actual
+  cyclic cut-out of any positive order. Its local companion,
+  `CasselsNativeLocalAuxiliaryCharacterScratch.lean`, gives an
+  unramified character with prescribed arithmetic Frobenius order at
+  an actual finite place.
+- `CasselsActualCyclicIdeleBocksteinScratch.lean` identifies the norm
+  kernel of the matched Hecke character with the principal-times-norm
+  subgroup using existing Core class field theory. A base idèle of
+  the full character order gives a Bockstein class of the full
+  extension degree in actual idèle-class H².
+- `CasselsGlobalIdeleClassH2SizeScratch.lean`,
+  `CasselsNativeClassKernelScratch.lean`, and
+  `CasselsClassBocksteinTowerScratch.lean` prove the finite degree
+  bound, the full-order criterion for an inflation image to lift
+  from idèles, and compatibility of the carry with ordinary
+  inflation and restriction. `CasselsClassInflationIdeleImageScratch.lean`
+  combines these on the actual cyclic compositum, simultaneously for
+  every class of the base level. No disjointness of the cyclic and
+  base extensions is required.
+- `CasselsNativeScalarLiftScratch.lean` and
+  `CasselsScalarInflationNativeScratch.lean` prove at the cochain
+  level that the scalar three-cochain of an actual idèle primitive
+  becomes a coboundary when the inflated class has an idèle lift.
+- `CasselsWeierstrassAnyTranslationNaturalityScratch.lean` proves
+  that coefficients commute with actual translation and preserve
+  the origin order over arbitrary fields.
+  `CasselsWeierstrassRationalAngularScratch.lean` descends the
+  angular retraction to a characteristic-zero coefficient field
+  via the absolute Galois fixed-field theorem.
+  `CasselsWeierstrassRationalTwistAngularScratch.lean` checks the
+  equivariant retraction for a rational point of the actual twist,
+  in particular the negative of the primitive point when the twist
+  cocycle is a coboundary.
+
+The actual local angular retractions still need to be assembled as a
+restricted-product idèle primitive for the Cassels–Tate cochains.
+This checkpoint does not assert global Brauer reciprocity, global H³
+vanishing, or the Cassels–Tate pairing.
+
+The integrated, author-checked result is
+`CasselsCasselsTateScalarObstructionScratch.scalar_primitive_after_cyclic_compositum`.
+Its input is a scalar three-cochain together with an actual idèle
+two-cochain whose differential is its diagonal. Its conclusion is an
+actual field-unit two-cochain killing the inflated obstruction after
+a finite cyclic compositum. The input is not a global H³ axiom.
