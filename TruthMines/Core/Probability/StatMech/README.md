@@ -2,8 +2,9 @@
 
 ## Scope and track alignment
 
-This directory covers part of Target 1 (*Percolation & correlation inequalities*) and a first part
-of Target 2 (*DLR Gibbs measures & cluster expansions*) of the approved `lattice-statmech-critical`
+This directory covers part of Target 1 (*Percolation & correlation inequalities*), a first part of
+Target 2 (*DLR Gibbs measures & cluster expansions*) and a part of Target 3 (*Critical scaling limits
+& Loewner evolution*) of the approved `lattice-statmech-critical`
 foundation track in [`FOUNDATIONS.md`](../../FOUNDATIONS.md), under the namespace
 `TruthMines.Core.Probability.StatMech`: Russo's formula, the sharpness of the phase transition for
 Bernoulli bond percolation, the Harris–FKG and van den Berg–Kesten inequalities, the uniqueness of
@@ -18,6 +19,10 @@ Ising model, it covers the random-cluster representation, the phase transition o
 with its sharpness, the critical inverse temperature `log (1 + √q)` on `ℤ²`, and the Gibbs measures
 in infinite volume, with a criterion for uniqueness. The cluster expansion for abstract polymer
 systems and the hard-core lattice gas are in [`ClusterExpansion/`](ClusterExpansion/README.md).
+Target 3 is in [`Loewner/`](Loewner/README.md) (the Loewner equation and Schramm's theorem on
+`SLE_κ`), [`TriangularLattice/`](TriangularLattice/README.md) (Cardy's formula) and
+[`SelfAvoidingWalk/`](SelfAvoidingWalk/README.md) (the connective constant of the honeycomb
+lattice).
 
 The percolation measure is Mathlib's `setBer(G.edgeSet, p)`, the law of a random set of edges in
 which each edge of `G` is open independently with probability `p`. The random-cluster measures are
@@ -276,19 +281,24 @@ a square instead of the leftmost crossing. Item 3 uses the van den Berg–Kesten
 lower bound, and independent annuli for the upper bound. The value of the one-arm exponent, which is
 expected to be `5 / 48`, is not treated here.
 
-## The chordal Loewner equation
+## The chordal Loewner equation and Schramm–Loewner evolution
 
-The directory [`Loewner/`](Loewner/README.md) treats the chordal Loewner equation for a continuous
-driving function: the conformal maps `g_t`, the hulls and their half-plane capacity `2 t`, the
-Markov property and scaling, and the recovery of the driving function from the hulls.
+The directory [`Loewner/`](Loewner/README.md) belongs to Target 3 (*Critical scaling limits & Loewner
+evolution*) of the track. It treats the chordal Loewner equation for a continuous driving function:
+the conformal maps `g_t`, the hulls and their half-plane capacity `2 t`, the Markov property and
+scaling, and the recovery of the driving function from the hulls. It defines the law of chordal
+`SLE_κ` for `κ ≥ 0`, and proves **Schramm's theorem**: the law of a random Loewner chain is the law
+of `SLE_κ` for some `κ ≥ 0` if and only if it is scale invariant and has the domain Markov property
+(`exists_eq_sleMeasure_iff`). It also proves Kolmogorov's continuity criterion on `[0, ∞)` and the
+existence of Brownian motion.
 
 ## Site percolation on the triangular lattice
 
-The directory [`TriangularLattice/`](TriangularLattice/README.md) belongs to Target 3 (*Critical
-scaling limits & Loewner evolution*) of the track. It treats site percolation at `p = 1 / 2` on the
-triangular lattice: the Russo–Seymour–Welsh theorem and the one-arm estimate,
-Smirnov's theorem on the scaling limit of the separation probabilities in an equilateral triangle
-(`tendsto_separation`), and **Cardy's formula** for this triangle (`cardy_formula_triangular`).
+The directory [`TriangularLattice/`](TriangularLattice/README.md) belongs to Target 3, too. It
+treats site percolation at `p = 1 / 2` on the triangular lattice: the Russo–Seymour–Welsh theorem
+and the one-arm estimate, Smirnov's theorem on the scaling limit of the separation probabilities in
+an equilateral triangle (`tendsto_separation`), and **Cardy's formula** for this triangle
+(`cardy_formula_triangular`).
 
 ## Self-avoiding walks on the honeycomb lattice
 

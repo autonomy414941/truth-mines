@@ -202,7 +202,8 @@ private theorem exists_solution_mem_closedBall {f : ℝ → ℂ → ℂ} {t : �
   nth_rw 1 [← hα]
   rw [ODE.FunSpace.compProj_of_mem hr, ODE.FunSpace.next_apply]
 
-private theorem norm_two_div_sub_le {a b : ℂ} {m : ℝ} (hm : 0 < m) (ha : m ≤ ‖a‖) (hb : m ≤ ‖b‖) :
+/-- The map `a ↦ 2 / a` is Lipschitz with the constant `2 / m ^ 2` on `{|a| ≥ m}`. -/
+theorem norm_two_div_sub_le {a b : ℂ} {m : ℝ} (hm : 0 < m) (ha : m ≤ ‖a‖) (hb : m ≤ ‖b‖) :
     ‖2 / a - 2 / b‖ ≤ 2 / m ^ 2 * ‖a - b‖ := by
   have ha' : a ≠ 0 := norm_pos_iff.1 (hm.trans_le ha)
   have hb' : b ≠ 0 := norm_pos_iff.1 (hm.trans_le hb)
