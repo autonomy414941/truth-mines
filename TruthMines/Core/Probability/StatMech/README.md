@@ -7,7 +7,8 @@ This directory covers part of Target 1 (*Percolation & correlation inequalities*
 namespace `TruthMines.Core.Probability.StatMech`: Russo's formula, the sharpness of the phase
 transition for Bernoulli bond percolation, the Harris–FKG and van den Berg–Kesten inequalities, the
 uniqueness of the infinite cluster, planar duality on `ℤ²`, the bounds
-`1 / (2 d) ≤ p_c(ℤ^d) ≤ 1 / 2` for `d ≥ 2`, and the Harris–Kesten theorem `p_c(ℤ²) = 1 / 2`.
+`1 / (2 d) ≤ p_c(ℤ^d) ≤ 1 / 2` for `d ≥ 2`, the Harris–Kesten theorem `p_c(ℤ²) = 1 / 2`, and the
+continuity of the percolation probability away from `p_c`.
 
 The percolation measure is Mathlib's `setBer(G.edgeSet, p)`, the law of a random set of edges in
 which each edge of `G` is open independently with probability `p`.
@@ -25,6 +26,8 @@ which each edge of `G` is open independently with probability `p`.
 - [`Resampling.lean`](Resampling.lean): resampling the coordinates off a finite set, the
   approximation of measurable events by local events, the zero-one law for events which are not
   affected by finite changes, and insertion tolerance.
+- [`Coupling.lean`](Coupling.lean): the standard coupling of the laws `setBer(u, p)` for all `p` by
+  uniform labels, and monotonicity in `p` of the probability of a measurable increasing event.
 - [`Exploration.lean`](Exploration.lean): random sets of coordinates which are determined by the
   values they reveal, the change of the parameter `p` for functions of the revealed values, and a
   bound for the derivative in `p` of their means.
@@ -56,6 +59,8 @@ which each edge of `G` is open independently with probability `p`.
 - [`Percolation/PhaseTransition.lean`](Percolation/PhaseTransition.lean): monotonicity of `p_c`
   under graph embeddings, and the nontrivial phase transition on `ℤ^d` for `d ≥ 2`.
 - [`Percolation/HarrisKesten.lean`](Percolation/HarrisKesten.lean): the **Harris–Kesten theorem**.
+- [`Percolation/Continuity.lean`](Percolation/Continuity.lean): **continuity of the percolation
+  probability** away from `p_c`, and on `[0, 1]` for `ℤ²`.
 
 ## Sharpness
 
@@ -117,6 +122,13 @@ Items 1 and 2 follow from item 3, because the crossing probability is `1 / 2` at
 proof of item 3 uses the uniqueness of the infinite cluster and the square-root trick. The
 Russo–Seymour–Welsh theorem is not used and not proved here.
 
+## Continuity of the percolation probability
+
+Let `G` be a graph as in the uniqueness theorem. Then `θ` is continuous at every `p ≠ p_c`, and at
+`p_c` if `θ(p_c) = 0` (`continuousAt_theta`, van den Berg–Keane). This applies to `ℤ^d`
+(`continuousAt_theta_integerLattice`). On `ℤ²`, `θ` is continuous on `[0, 1]`
+(`continuous_theta_integerLattice_two`). The value `θ(p_c)` on `ℤ^d` for `d ≥ 3` is not treated here.
+
 ## Related formalizations
 
 The Lean 4 repository [`zijie123123/Sharpness`](https://github.com/zijie123123/Sharpness)
@@ -124,8 +136,8 @@ The Lean 4 repository [`zijie123123/Sharpness`](https://github.com/zijie123123/S
 READMEs, [`nitromannitol/Lattice-Probability`](https://github.com/nitromannitol/Lattice-Probability)
 (Apache-2.0) covers sharpness, Russo's formula, the Harris–FKG and BK inequalities and Kesten's
 theorem, and [`tomhutchcroft/perclib`](https://github.com/tomhutchcroft/perclib) (Apache-2.0)
-covers the Harris–FKG and BK inequalities, Russo's formula, sharpness and several lattice models. No
-code is taken from them.
+covers the Harris–FKG and BK inequalities, Russo's formula, sharpness, several lattice models and
+results on `p_c(ℤ²)`. No code is taken from them.
 
 ## References
 
@@ -144,6 +156,8 @@ code is taken from them.
   model*, Comm. Math. Phys. 114 (1988) 549–552.
 - R. M. Burton, M. Keane, *Density and uniqueness in percolation*, Comm. Math. Phys. 121 (1989)
   501–505.
+- J. van den Berg, M. Keane, *On the continuity of the percolation probability function*, Contemp.
+  Math. 26 (1984) 61–65.
 - R. Cerf, *A lower bound on the two-arms exponent for critical percolation on the lattice*, Ann.
   Probab. 43 (2015) 2458–2480 ([arXiv:1306.3105](https://arxiv.org/abs/1306.3105)).
 - G. Grimmett, *Percolation*, 2nd ed., Springer, 1999, Sections 8.2 and 11.3.
