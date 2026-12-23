@@ -46,12 +46,6 @@ lemma basicVec_eq (w : FinPlace K) (x : FiniteVector I w) :
     unfold Place.basic
     exact indicator_of_notMem (s := {a | ‖a‖ ≤ 1}) hi _
 
-lemma basicVec_finiteTest (w : FinPlace K) :
-    CompactLocallyConstant (Place.fin w) (basicVec I w) := by
-  simp_rw [show basicVec I w = fun x : FiniteVector I w => ∏ i, (Place.fin w).basic (x i) from
-    funext (basicVec_eq w)]
-  exact CompactLocallyConstant.product _ (fun _ => Place.test_basic _)
-
 private lemma eventually_basicVec_volume :
     ∀ᶠ w : FinPlace K in cofinite,
       (localVectorMeasure I K (Place.fin w)) (integerVec I K (Place.fin w) : Set _) = 1 := by

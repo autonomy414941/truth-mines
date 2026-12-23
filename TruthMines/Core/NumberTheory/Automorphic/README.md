@@ -292,8 +292,8 @@ every coordinate. At a finite place the existing spherical zeta measure
 instead uses additive Haar with integer-ring mass one; the two entry
 measures need not agree at places dividing the different. The
 completion-level zeta theorem transports the already evaluated real
-spherical integral. A next use of the trace kernel is the matrix
-Poisson identity for translated adelic Schwartz–Bruhat tests.
+spherical integral. See [adelic matrix Poisson summation](#adelic-matrix-poisson-summation)
+for the use of the same trace kernel on translated Schwartz–Bruhat tests.
 
 ## Adelic matrix Poisson summation
 

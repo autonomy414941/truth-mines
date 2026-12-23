@@ -114,12 +114,9 @@ private lemma joint_height (x : I → Adele K) :
   rw [swap_finprod a ha, Place.finprod_split hb]
   rfl
 
-def vectorDecay (x : I → Adele K) : ℝ := ∏ i, (x i).decay
+private def vectorDecay (x : I → Adele K) : ℝ := ∏ i, (x i).decay
 
-private lemma vectorDecay_nonneg (x : I → Adele K) : 0 ≤ vectorDecay x :=
-  Finset.prod_nonneg fun i _ => (x i).decay_nonneg
-
-theorem RestrictedTest.decay (T : RestrictedTest I K) :
+private theorem RestrictedTest.decay (T : RestrictedTest I K) :
     ∃ C ≥ 0, ∀ x : I → Adele K, ‖T.eval x‖ ≤ C * vectorDecay x := by
   obtain ⟨D,hD,hArch⟩ := arch_weight_bound T.arch
   choose C hC hFin using fun w => finite_weight_bound w (T.fin w) (T.finite_test w)
@@ -170,21 +167,13 @@ theorem RestrictedTest.decay (T : RestrictedTest I K) :
 
 section LatticeSum
 
-private def splitTuple (A : Type*) (n : ℕ) :
-    (Fin (n+1) → A) ≃ A × (Fin n → A) where
-  toFun x := (x 0, fun i => x i.succ)
-  invFun p := Fin.cons p.1 p.2
-  left_inv x := by
-    funext i
-    refine Fin.cases ?_ (fun j => ?_) i <;> simp
-  right_inv p := by rcases p with ⟨a,x⟩; simp
-
 private lemma summable_prod_fin {A : Type*} (n : ℕ) (f : Fin n → A → ℝ)
     (h : ∀ i, Summable (f i)) (hn : ∀ i a, 0 ≤ f i a) :
     Summable fun x : Fin n → A => ∏ i, f i (x i) := by
   induction n with
   | zero => exact (hasSum_fintype _).summable
   | succ n ih =>
+    let E := (Fin.consEquiv (fun _ : Fin (n+1) => A)).symm
     let G (x : Fin n → A) := ∏ i, f i.succ (x i)
     let H (x : A × (Fin n → A)) := f 0 x.1 * G x.2
     have hg : Summable G := ih (fun i => f i.succ) (fun i => h i.succ) (fun i => hn i.succ)
@@ -192,11 +181,11 @@ private lemma summable_prod_fin {A : Type*} (n : ℕ) (f : Fin n → A → ℝ)
     have hF : Summable (fun a => ‖f 0 a‖) := by simpa [Real.norm_of_nonneg (hn 0 _)] using h 0
     have hG : Summable (fun x => ‖G x‖) := by simpa [Real.norm_of_nonneg (hg₀ _)] using hg
     have hH : Summable H := (hF.mul_norm hG).of_norm
-    have he (x : Fin (n+1) → A) : (∏ i, f i (x i)) = H (splitTuple A n x) := by
+    have he (x : Fin (n+1) → A) : (∏ i, f i (x i)) = H (E x) := by
       rw [Fin.prod_univ_succ]
       rfl
-    have ht : Summable (H ∘ splitTuple A n) :=
-      (Equiv.summable_iff (f := H) (splitTuple A n)).mpr hH
+    have ht : Summable (H ∘ E) :=
+      (Equiv.summable_iff (f := H) E).mpr hH
     exact (funext he).symm ▸ ht
 
 private lemma summable_prod_vector {A : Type*} (f : I → A → ℝ)
@@ -212,33 +201,48 @@ private lemma summable_prod_vector {A : Type*} (f : I → A → ℝ)
   have ht : Summable (G ∘ E) := (Equiv.summable_iff (f := G) E).mpr hG
   exact (funext hm).symm ▸ ht
 
-theorem summable_vectorDecay :
+private theorem summable_vectorDecay :
     Summable (fun x : I → K => vectorDecay (diagVec I K x)) :=
   summable_prod_vector (fun _ a => Adele.decay (algebraMap K (Adele K) a))
     (fun _ => Adele.summable_decay K) (fun _ _ => Adele.decay_nonneg _)
 
-theorem RestrictedTest.absolute_sum (T : RestrictedTest I K) :
-    Summable (fun x : I → K => ‖T.eval (diagVec I K x)‖) := by
-  obtain ⟨C,hC,h⟩ := T.decay
-  exact ((summable_vectorDecay (I := I) (K := K)).mul_left C).of_nonneg_of_le
-    (fun _ => norm_nonneg _) (fun x => h (diagVec I K x))
+private theorem schwartzBruhat_growth {f : (I → Adele K) → ℂ} (hf : f ∈ SchwartzBruhat I K) :
+    Continuous f ∧ ∃ C ≥ 0, ∀ x : I → Adele K, ‖f x‖ ≤ C * vectorDecay x := by
+  refine Submodule.span_induction
+    (p := fun f _ => Continuous f ∧ ∃ C ≥ 0, ∀ x, ‖f x‖ ≤ C * vectorDecay x)
+    ?_ ?_ ?_ ?_ hf
+  · rintro _ ⟨T,rfl⟩
+    exact ⟨T.continuous, T.decay⟩
+  · exact ⟨continuous_const, 0, le_rfl, fun x => by simp⟩
+  · rintro f g _ _ ⟨hf,C,hC,hbound⟩ ⟨hg,D,hD,hbound'⟩
+    refine ⟨hf.add hg, C + D, add_nonneg hC hD, fun x => ?_⟩
+    simpa only [Pi.add_apply, add_mul] using (norm_add_le (f x) (g x)).trans
+      (add_le_add (hbound x) (hbound' x))
+  · rintro c f _ ⟨hf,C,hC,hbound⟩
+    refine ⟨continuous_const.smul hf, ‖c‖ * C, mul_nonneg (norm_nonneg _) hC, fun x => ?_⟩
+    simpa only [Pi.smul_apply, norm_smul, mul_assoc] using
+      (mul_le_mul_of_nonneg_left (hbound x) (norm_nonneg c))
 
-theorem RestrictedTest.period_continuous (T : RestrictedTest I K) :
-    Continuous (vecPeriod I K T.eval) := by
-  obtain ⟨C,hC,h⟩ := T.decay
+/-- Full Schwartz–Bruhat tests have absolute rational lattice sums and continuous periodizations. -/
+theorem schwartzBruhat_summation {f : (I → Adele K) → ℂ} (hf : f ∈ SchwartzBruhat I K) :
+    Continuous f ∧ Continuous (vecPeriod I K f) ∧
+      Summable (fun x : I → K => ‖f (diagVec I K x)‖) := by
+  obtain ⟨hc, C, hC, h⟩ := schwartzBruhat_growth hf
+  refine ⟨hc, ?_, ((summable_vectorDecay (I := I) (K := K)).mul_left C).of_nonneg_of_le
+    (fun _ => norm_nonneg _) (fun x => h (diagVec I K x))⟩
   obtain ⟨A,hA,hAineq⟩ := Adele.decay_add_bound K
   refine continuous_iff_continuousAt.2 fun y : I → Adele K => ?_
   choose M hM using fun i : I => exists_gt (Adele.height (y i))
   let U := {z : I → Adele K | ∀ i : I, (z i).height ≤ M i}
   let D := ∏ i : I, (A * M i)^3
   have hU : U ∈ 𝓝 y := by
-    have hc (i : I) : Continuous (fun z : I → Adele K => (z i).height) :=
+    have hheight (i : I) : Continuous (fun z : I → Adele K => (z i).height) :=
       (Adele.continuous_height (K := K)).comp (continuous_apply i)
-    exact eventually_all.mpr fun i => (hc i).continuousAt.preimage_mem_nhds (ge_mem_nhds (hM i))
+    exact eventually_all.mpr fun i => (hheight i).continuousAt.preimage_mem_nhds (ge_mem_nhds (hM i))
   have hu : Summable (fun x : I → K => (C * D) * vectorDecay (diagVec I K x)) :=
     summable_vectorDecay.mul_left (C * D)
   refine (continuousOn_tsum (s := U)
-    (fun x : I → K => (T.continuous.comp (continuous_const.add continuous_id)).continuousOn)
+    (fun x : I → K => (hc.comp (continuous_const.add continuous_id)).continuousOn)
     hu ?_).continuousAt hU
   intro x z hz
   refine (h _).trans ?_

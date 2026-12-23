@@ -98,59 +98,20 @@ theorem vecFourier_inversion {f : (I → Adele K) → ℂ} (hf : f ∈ SchwartzB
     rw [vecFourier_smul, vecFourier_smul, hF]
     rfl
 
-private theorem RestrictedTest.poisson (T : RestrictedTest I K) :
-    vecTraceSum I K T.eval = vecTraceSum I K (vecFourier I K T.eval) := by
-  have hHat := T.hat_eval
-  refine vecPoisson_of_fourier_inversion I K T.integrable T.continuous
-    (hHat ▸ T.hat.integrable) (hHat ▸ T.hat.continuous)
-    T.period_continuous (hHat ▸ T.hat.period_continuous)
-    T.absolute_sum.of_norm (hHat ▸ T.hat.absolute_sum.of_norm) ?_
-  intro y
-  rw [← hHat, ← T.hat.hat_eval, T.hat_hat_eval]
-  congr 1
-  ext i
-  simp [diagVec]
-
-private theorem absolute_add {J : Type*} {f g : J → ℂ}
-    (hf : Summable (fun x => ‖f x‖)) (hg : Summable (fun x => ‖g x‖)) :
-    Summable (fun x => ‖(f+g) x‖) :=
-  (hf.add hg).of_nonneg_of_le (fun _ => norm_nonneg _) (fun x => norm_add_le (f x) (g x))
-
-private theorem absolute_smul {J : Type*} {f : J → ℂ} (c : ℂ)
-    (hf : Summable (fun x => ‖f x‖)) : Summable (fun x => ‖(c • f) x‖) := by
-  simpa only [Pi.smul_apply, norm_smul] using hf.mul_left ‖c‖
-
 theorem vector_poisson {f : (I → Adele K) → ℂ} (hf : f ∈ SchwartzBruhat I K) :
     Summable (fun x : I → K => ‖f (diagVec I K x)‖) ∧
       Summable (fun x : I → K => ‖vecFourier I K f (diagVec I K x)‖) ∧
       vecTraceSum I K f = vecTraceSum I K (vecFourier I K f) := by
-  let P (F : (I → Adele K) → ℂ) : Prop :=
-    Integrable F (dxVec I K) ∧
-    Summable (fun x : I → K => ‖F (diagVec I K x)‖) ∧
-    Summable (fun x : I → K => ‖vecFourier I K F (diagVec I K x)‖) ∧
-    vecTraceSum I K F = vecTraceSum I K (vecFourier I K F)
-  suffices h : P f from h.2
-  refine Submodule.span_induction (p := fun F _ => P F) ?_ ?_ ?_ ?_ hf
-  · rintro _ ⟨T,rfl⟩
-    exact ⟨T.integrable, T.absolute_sum, T.hat_eval ▸ T.hat.absolute_sum, T.poisson⟩
-  · have e : vecFourier I K (0 : (I → Adele K) → ℂ) = 0 := by
-      ext x
-      simp [vecFourier]
-    simp [P,e]
-  · intro F G hF hG pF pG
-    have e := vecFourier_add pF.1 pG.1
-    refine ⟨pF.1.add pG.1, absolute_add pF.2.1 pG.2.1,
-      e.symm ▸ absolute_add pF.2.2.1 pG.2.2.1, ?_⟩
-    simp only [e, vecTraceSum, Pi.add_apply]
-    rw [pF.2.1.of_norm.tsum_add pG.2.1.of_norm, pF.2.2.1.of_norm.tsum_add pG.2.2.1.of_norm]
-    exact congrArg₂ (· + ·) pF.2.2.2 pG.2.2.2
-  · intro c F hF pF
-    have e := vecFourier_smul (I := I) (K := K) c F
-    refine ⟨pF.1.smul c, absolute_smul c pF.2.1,
-      e.symm ▸ absolute_smul c pF.2.2.1, ?_⟩
-    unfold vecTraceSum
-    simp only [e, Pi.smul_apply, smul_eq_mul, tsum_mul_left]
-    exact congrArg (c * ·) pF.2.2.2
+  have hg := vecFourier_mem hf
+  obtain ⟨hFc, hP, hSumF⟩ := schwartzBruhat_summation hf
+  obtain ⟨hGc, hQ, hSumG⟩ := schwartzBruhat_summation hg
+  refine ⟨hSumF, hSumG, vecPoisson_of_fourier_inversion I K (schwartzBruhat_integrable hf) hFc
+    (schwartzBruhat_integrable hg) hGc hP hQ hSumF.of_norm hSumG.of_norm (fun y => ?_)⟩
+  rw [vecFourier_inversion hf]
+  have hneg : -(diagVec I K y) = diagVec I K (-y) := by
+    ext i
+    simp [diagVec]
+  exact congrArg f hneg
 
 end
 

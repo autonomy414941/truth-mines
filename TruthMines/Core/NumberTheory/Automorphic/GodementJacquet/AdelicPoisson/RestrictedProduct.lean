@@ -36,10 +36,6 @@ def toLocal (x : ι → Adele K) : RestrictedVec ι K :=
 @[simp] theorem toLocal_apply (x : ι → Adele K) (v : Place K) :
     toLocal ι K x v = fun i => x i v := rfl
 
-def fromLocal (x : RestrictedVec ι K) : ι → Adele K := fun i =>
-  ⟨fun v => x v i, x.2.mono fun _v hv =>
-    (AddSubgroup.mem_pi _).mp hv i (Set.mem_univ _)⟩
-
 theorem integerVec_isOpen (v : Place K) :
     IsOpen (integerVec ι K v : Set (ι → v.Completion)) := by
   change IsOpen (Set.pi Set.univ fun _ : ι => (v.subring : Set v.Completion))
@@ -56,26 +52,6 @@ theorem toLocal_continuous : Continuous (toLocal ι K) := by
       eventually_all.2 hs
     filter_upwards [hAll] with y hy v hv
     exact (AddSubgroup.mem_pi _).mpr fun i _ => hy i v (Set.mem_iInter.mp hv i)
-
-theorem fromLocal_continuous : Continuous (fromLocal ι K) := by
-  apply continuous_pi
-  intro i
-  refine continuous_iff_continuousAt.2 fun x => ?_
-  obtain ⟨hc,S,hS,hs⟩ :=
-    (RProd.tendsto_iff (integerVec_isOpen ι K)).1 (tendsto_id (x := 𝓝 x))
-  apply (Adele.tendsto_iff).2
-  refine ⟨fun v => ((continuous_apply i).tendsto (x v)).comp (hc v), S, hS, ?_⟩
-  filter_upwards [hs] with y hy v hv
-  exact (AddSubgroup.mem_pi _).mp (hy v hv) i (Set.mem_univ _)
-
-def adelicVectorRestrictedEquiv : (ι → Adele K) ≃ₜ+ RestrictedVec ι K where
-  toFun := toLocal ι K
-  invFun := fromLocal ι K
-  left_inv x := by funext i; rfl
-  right_inv x := by cases x; rfl
-  map_add' x y := rfl
-  continuous_toFun := toLocal_continuous ι K
-  continuous_invFun := fromLocal_continuous ι K
 
 instance : MeasurableSpace (RestrictedVec ι K) := borel _
 instance : BorelSpace (RestrictedVec ι K) := ⟨rfl⟩

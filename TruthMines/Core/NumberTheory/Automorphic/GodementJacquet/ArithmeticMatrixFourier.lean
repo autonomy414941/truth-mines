@@ -21,9 +21,8 @@ namespace TruthMines.Core.NumberTheory.Automorphic.GodementJacquet
 variable {K : Type*} [Field K] [NumberField K]
 
 /-- The self-dual arithmetic measure on matrix entries at any place.
-At a finite place this is not the measure normalized to give
-the integer matrix lattice volume one: the latter uses unit-normalized
-additive Haar in each entry. -/
+At finite places it agrees with the unit-lattice normalization at almost
+every place, but the two can differ at places dividing the different. -/
 def placeMatrixSelfDualMeasure (n : ℕ) (v : Place K) :
     Measure (Matrix (Fin n) (Fin n) v.Completion) :=
   Measure.pi fun _ : Fin n => Measure.pi fun _ : Fin n => v.dx
