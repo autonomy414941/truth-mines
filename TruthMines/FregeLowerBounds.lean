@@ -15,3 +15,4 @@ public import TruthMines.FregeLowerBounds.GameConverse
 public import TruthMines.FregeLowerBounds.TowerAdversary
 public import TruthMines.FregeLowerBounds.CountingLimit
 public import TruthMines.FregeLowerBounds.Certificate
+public import TruthMines.FregeLowerBounds.DefectRank
