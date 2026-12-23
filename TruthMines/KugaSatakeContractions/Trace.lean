@@ -8,8 +8,8 @@ public import Mathlib.LinearAlgebra.Trace
 # Contraction of the two prescribed tensors
 
 The trace pairing recovers the original polar form. By cyclicity, contracting
-the two prescribed tensors against any pair of rational weight-one Hodge
-maps gives an invariant bilinear form.
+the two prescribed tensors against a weight-one Hodge isomorphism
+and its inverse gives an invariant bilinear form.
 -/
 
 @[expose] public section
@@ -71,7 +71,7 @@ def contract (r : QuadraticForm ℚ W) (d : W) (k : V → Module.End ℚ (even r
 def contractions (P : Frame (realForm q)) (T : Frame (realForm r)) (e : V) (d : W) :
     Submodule ℚ (V → W → ℚ) :=
   Submodule.span ℚ {b | ∃ F : HodgeHom T P, ∃ L : HodgeHom P T,
-    b = contract r d (term e F L)}
+    InversePair F L ∧ b = contract r d (term e F L)}
 
 theorem term_axis (e : V) (F : HodgeHom T P) (L : HodgeHom P T) (φ : Coeff) (x : V) :
     term e F L (axis P φ x) = leftJ T φ * term e F L x - term e F L x * leftJ T φ := by
@@ -102,7 +102,7 @@ theorem span_invariant [FiniteDimensional ℚ W] {e : V} {d : W} {b : V → W �
   unfold contractions at h
   induction h using Submodule.span_induction with
   | mem b hb =>
-    obtain ⟨F, L, rfl⟩ := hb
+    obtain ⟨F, L, _, rfl⟩ := hb
     exact contract_invariant e d F L φ x y
   | zero => exact add_zero _
   | add b b' _ _ h h' =>
@@ -117,8 +117,8 @@ theorem contract_mem {e : V} (d : W) {k : V → Module.End ℚ (even r)} (h : k 
   unfold through at h
   induction h using Submodule.span_induction with
   | mem k hk =>
-    obtain ⟨F, L, rfl⟩ := hk
-    exact Submodule.subset_span ⟨F, L, rfl⟩
+    obtain ⟨F, L, hinv, rfl⟩ := hk
+    exact Submodule.subset_span ⟨F, L, hinv, rfl⟩
   | zero =>
     convert (contractions P T e d).zero_mem using 1
     funext x y

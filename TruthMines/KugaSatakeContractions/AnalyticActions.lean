@@ -1,15 +1,15 @@
 module
 
-public import TruthMines.KugaSatakeContractions.LatticeLift
+public import TruthMines.KugaSatakeContractions.Isogeny
 public import TruthMines.KugaSatakeContractions.Contractions
 
 /-!
-# Holomorphic maps on the Kuga–Satake tori
+# Holomorphic isogenies on the Kuga–Satake tori
 
 For each polarization we realize the even Clifford structure on an actual
-complex torus. The generators below use analytic group homomorphisms of
+complex torus. The generators below use analytic isogenies of
 these quotients and their induced rational actions. An integral multiple
-of every weight-one morphism is such an action.
+of every weight-one isomorphism is such an action.
 -/
 
 @[expose] public section
@@ -56,61 +56,114 @@ def onWeightOne (f : M.Hom N) : HodgeHom P T where
     obtain ⟨z, rfl⟩ := (scalarEquiv q).surjective c
     rw [← scalarEquiv_complex, extend_scalar, f.action_commutes, scalarEquiv_complex, extend_scalar]
 
-/-- Compose with a pair of holomorphic maps on the tori, using
-the rational actions induced by their lifts. -/
-def analyticTerm (e : V) (F : N.Hom M) (L : M.Hom N) (x : V) :
-    Module.End ℚ (even r) :=
-  L.action.comp ((Spin.kappa q e x).comp F.action)
+/-- The rational inverse of the action of a holomorphic torus homomorphism
+intertwines the complex structures as well. -/
+theorem inverse_is_hodge (F : N.Hom M) (B : even q →ₗ[ℚ] even r)
+    (hl : ∀ c, B (F.action c) = c) (hr : ∀ c, F.action (B c) = c) :
+    ∃ L : HodgeHom P T, L.rational = B ∧ InversePair (onWeightOne F) L := by
+  let A := (onWeightOne F).realMap
+  have hA (c : even r) : A (realize r c) = realize q (F.action c) :=
+    (onWeightOne F).agrees c
+  have hf (c : even (realForm q)) : A (extend B c) = c := by
+    induction c using induction_even with
+    | add x y hx hy => rw [map_add, map_add, hx, hy]
+    | pure a x => rw [map_smul, map_smul, extend_realize, hA, hr]
+  have hg (c : even (realForm r)) : extend B (A c) = c := by
+    induction c using induction_even with
+    | add x y hx hy => rw [map_add, map_add, hx, hy]
+    | pure a x => rw [map_smul, map_smul, hA, extend_realize, hl]
+  have hi : Function.Injective A := Function.LeftInverse.injective (g := extend B) hg
+  let L : HodgeHom P T := {
+    rational := B
+    realMap := extend B
+    agrees := extend_realize B
+    intertwines := fun c => hi (by
+      have h : A (T.J (extend B c)) = P.J (A (extend B c)) :=
+        (onWeightOne F).intertwines _
+      rw [hf, h, hf]) }
+  exact ⟨L, rfl, ⟨hl, hr⟩⟩
 
+/-- The actual isogeny and the inverse of its induced rational map.
+The latter is uniquely specified by the two inverse equations. -/
+structure Transport (N : KSTorus T) (M : KSTorus P) where
+  F : N.Hom M
+  isogeny : F.Isogeny
+  back : even q →ₗ[ℚ] even r
+  left : ∀ c, back (F.action c) = c
+  right : ∀ c, F.action (back c) = c
+
+def analyticTerm (e : V) (U : Transport N M) (x : V) : Module.End ℚ (even r) :=
+  U.back.comp ((Spin.kappa q e x).comp U.F.action)
+
+/-- Simultaneous conjugation span. -/
 def analyticSpan (M : KSTorus P) (N : KSTorus T) (e : V) :
     Submodule ℚ (V → Module.End ℚ (even r)) :=
-  Submodule.span ℚ {k | ∃ F : N.Hom M, ∃ L : M.Hom N, k = analyticTerm e F L}
+  Submodule.span ℚ {k | ∃ U : Transport N M, k = analyticTerm e U}
 
+/-- Trace pairings obtained by single isogenies and rational linear
+combinations. Each isogeny acts by conjugation. -/
 def analyticPairings (M : KSTorus P) (N : KSTorus T) (e : V) (d : W) :
     Submodule ℚ (V → W → ℚ) :=
-  Submodule.span ℚ {b | ∃ F : N.Hom M, ∃ L : M.Hom N,
-    b = contract r d (analyticTerm e F L)}
+  Submodule.span ℚ {b | ∃ U : Transport N M, b = contract r d (analyticTerm e U)}
 
-theorem term_multiple (M : KSTorus P) (N : KSTorus T) (e : V)
-    (F : HodgeHom T P) (L : HodgeHom P T) :
-    ∃ a : ℚ, a ≠ 0 ∧ ∃ A : N.Hom M, ∃ B : M.Hom N, a • term e F L = analyticTerm e A B := by
+theorem realizes_conjugation (M : KSTorus P) (N : KSTorus T) (e : V)
+    (F : HodgeHom T P) (L : HodgeHom P T) (h : InversePair F L) :
+    ∃ U : Transport N M, term e F L = analyticTerm e U := by
   obtain ⟨m, hm, A, ha⟩ := N.realize_multiple M F.rational F.commutes_complex
   obtain ⟨n, hn, B, hb⟩ := M.realize_multiple N L.rational L.commutes_complex
-  refine ⟨(n : ℚ) * m, mul_ne_zero (Nat.cast_ne_zero.mpr hn) (Nat.cast_ne_zero.mpr hm), A, B, ?_⟩
-  funext x
-  apply LinearMap.ext
-  intro c
-  rw [Pi.smul_apply, LinearMap.smul_apply, term, analyticTerm, ha, hb]
-  simp only [LinearMap.comp_apply, LinearMap.smul_apply, map_nsmul, mul_smul, Nat.cast_smul_eq_nsmul]
-  rw [smul_comm n m]
+  have his : A.Isogeny := by
+    apply A.isogeny_of_multiples B (Nat.mul_pos (Nat.pos_of_ne_zero hm) (Nat.pos_of_ne_zero hn))
+    · intro c
+      rw [ha, hb, LinearMap.smul_apply, LinearMap.smul_apply, map_nsmul, h.1, mul_smul,
+        smul_comm n m]
+    · intro c
+      rw [ha, hb, LinearMap.smul_apply, LinearMap.smul_apply, map_nsmul, h.2, mul_smul]
+  have hm' : (m : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hm
+  have he : A.action = (m : ℚ) • F.rational := by rw [ha, Nat.cast_smul_eq_nsmul]
+  let U : Transport N M := {
+    F := A
+    isogeny := his
+    back := (m : ℚ)⁻¹ • L.rational
+    left := fun c => by
+      rw [he, LinearMap.smul_apply, LinearMap.smul_apply, map_smul, h.1, inv_smul_smul₀ hm']
+    right := fun c => by
+      rw [he, LinearMap.smul_apply, LinearMap.smul_apply, map_smul, h.2, smul_inv_smul₀ hm'] }
+  refine ⟨U, funext fun x => LinearMap.ext fun c => ?_⟩
+  change L.rational (Spin.kappa q e x (F.rational c)) =
+    ((m : ℚ)⁻¹ • L.rational) (Spin.kappa q e x (A.action c))
+  rw [he, LinearMap.smul_apply, LinearMap.smul_apply, map_smul, map_smul, inv_smul_smul₀ hm']
+
+theorem analytic_generators (M : KSTorus P) (N : KSTorus T) (e : V)
+    (k : V → Module.End ℚ (even r)) :
+    (∃ U : Transport N M, k = analyticTerm e U) ↔
+      ∃ F : HodgeHom T P, ∃ L : HodgeHom P T, InversePair F L ∧ k = term e F L := by
+  constructor
+  · rintro ⟨U, rfl⟩
+    obtain ⟨L, hL, hi⟩ := inverse_is_hodge U.F U.back U.left U.right
+    refine ⟨onWeightOne U.F, L, hi, ?_⟩
+    funext x
+    rw [term, hL]
+    rfl
+  · rintro ⟨F, L, hi, rfl⟩
+    exact realizes_conjugation M N e F L hi
 
 theorem analytic_span_eq (M : KSTorus P) (N : KSTorus T) (e : V) :
     analyticSpan M N e = through P T e := by
-  apply le_antisymm
-  · apply Submodule.span_le.mpr
-    rintro k ⟨F, L, rfl⟩
-    exact Submodule.subset_span ⟨onWeightOne F, onWeightOne L, rfl⟩
-  · apply Submodule.span_le.mpr
-    rintro k ⟨F, L, rfl⟩
-    obtain ⟨a, ha, A, B, h⟩ := term_multiple M N e F L
-    rw [← inv_smul_smul₀ ha (term e F L), h]
-    exact (analyticSpan M N e).smul_mem _ (Submodule.subset_span ⟨A, B, rfl⟩)
+  unfold analyticSpan through
+  exact congrArg (Submodule.span ℚ) (Set.ext (analytic_generators M N e))
 
 theorem analytic_pairings_eq (M : KSTorus P) (N : KSTorus T) (e : V) (d : W) :
     analyticPairings M N e d = contractions P T e d := by
-  apply le_antisymm
-  · apply Submodule.span_le.mpr
-    rintro b ⟨F, L, rfl⟩
-    exact Submodule.subset_span ⟨onWeightOne F, onWeightOne L, rfl⟩
-  · apply Submodule.span_le.mpr
-    rintro b ⟨F, L, rfl⟩
-    obtain ⟨a, ha, A, B, h⟩ := term_multiple M N e F L
-    have hb : a • contract r d (term e F L) = contract r d (analyticTerm e A B) := by
-      rw [← h]
-      funext x y
-      simp only [contract, Pi.smul_apply, smul_mul_assoc, map_smul]
-    rw [← inv_smul_smul₀ ha (contract r d (term e F L)), hb]
-    exact (analyticPairings M N e d).smul_mem _ (Submodule.subset_span ⟨A, B, rfl⟩)
+  unfold analyticPairings contractions
+  apply congrArg (Submodule.span ℚ)
+  ext b
+  constructor
+  · rintro ⟨U, rfl⟩
+    obtain ⟨F, L, hi, he⟩ := (analytic_generators M N e _).mp ⟨U, rfl⟩
+    exact ⟨F, L, hi, congrArg (contract r d) he⟩
+  · rintro ⟨F, L, hi, rfl⟩
+    obtain ⟨U, he⟩ := realizes_conjugation M N e F L hi
+    exact ⟨U, congrArg (contract r d) he⟩
 
 end Descent
 

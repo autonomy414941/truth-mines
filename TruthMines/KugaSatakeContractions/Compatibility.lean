@@ -32,10 +32,11 @@ variable {W : Type*} [AddCommGroup W] [Module ℚ W]
 def term (e : V) (F : HodgeHom T P) (L : HodgeHom P T) (x : V) : Module.End ℚ (even r) :=
   L.rational.comp ((Spin.kappa q e x).comp F.rational)
 
-/-- Span under the two weight-one Hodge actions. -/
+/-- Span of conjugates by weight-one Hodge isomorphisms. -/
 def through (P : Frame (realForm q)) (T : Frame (realForm r)) (e : V) :
     Submodule ℚ (V → Module.End ℚ (even r)) :=
-  Submodule.span ℚ {k | ∃ F : HodgeHom T P, ∃ L : HodgeHom P T, k = term e F L}
+  Submodule.span ℚ {k | ∃ F : HodgeHom T P, ∃ L : HodgeHom P T,
+    InversePair F L ∧ k = term e F L}
 
 variable {s : QuadraticForm ℚ V} {B : Frame (realForm s)}
 
@@ -45,10 +46,18 @@ theorem conjugate_span (g : s.IsometryEquiv r) (hv : Spin.evenEquiv (realLift g)
   unfold fixed at hk
   induction hk using Submodule.span_induction with
   | mem k hk =>
-    obtain ⟨F, L, rfl⟩ := hk
+    obtain ⟨F, L, hp, rfl⟩ := hk
     let G := compose F (inverse g hv)
     let J := compose (forward g hv) L
-    exact ⟨term e G J, Submodule.subset_span ⟨G, J, rfl⟩, fun _ _ => rfl⟩
+    have hij : InversePair G J := by
+      constructor
+      · intro c
+        change Spin.evenEquiv g (L.rational (F.rational ((Spin.evenEquiv g).symm c))) = c
+        rw [hp.1, AlgEquiv.apply_symm_apply]
+      · intro c
+        change F.rational ((Spin.evenEquiv g).symm (Spin.evenEquiv g (L.rational c))) = c
+        rw [AlgEquiv.symm_apply_apply, hp.2]
+    exact ⟨term e G J, Submodule.subset_span ⟨G, J, hij, rfl⟩, fun _ _ => rfl⟩
   | zero =>
     refine ⟨0, (through P T e).zero_mem, fun x c => ?_⟩
     exact (map_zero (Spin.evenEquiv g)).symm

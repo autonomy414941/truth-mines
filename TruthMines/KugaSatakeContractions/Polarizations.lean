@@ -53,9 +53,9 @@ theorem roots_recover (D : P.Aligned T) (hp : P.NegativeComplement)
     rw [N.match_volume T hA φ, hv]
   exact recover_isometry g hm hd
 
-/-- The canonical tensor for q is in the rational span of the one
-fixed canonical tensor for r, using only rational Hodge maps on the
-two weight-one factors. The map on V is exactly the identity. -/
+/-- The canonical tensor for q is in the rational span of conjugates of
+one fixed tensor for r by rational weight-one Hodge isomorphisms.
+The map on V is exactly the identity. -/
 theorem unchanged_input (D : P.Aligned T) (hp : P.NegativeComplement)
     (ht : T.NegativeComplement) {d : V} (hd : r d ≠ 0) (e : V) :
     (fun x c => Spin.kappa q e x c) ∈ fixed P T d := by

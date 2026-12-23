@@ -170,25 +170,6 @@ theorem Matches.symm (h : Matches P T G) : Matches T P G.symm := by
   intro φ
   rw [← h φ, AlgEquiv.symm_apply_apply]
 
-/-- Rational coefficient of a scalar multiple of a real isomorphism. -/
-def entry (G : even (realForm q) ≃ₐ[ℝ] even (realForm r)) (ψ : Coeff) (t : ℝ) :
-    even q →ₗ[ℚ] even r :=
-  (project r ψ).comp (((t • G.toLinearMap).restrictScalars ℚ).comp (realize q).toLinearMap)
-
-theorem entry_apply (ψ : Coeff) (t : ℝ) (c : even q) :
-    entry G ψ t c = project r ψ (t • G (realize q c)) := rfl
-
-theorem Matches.entry_commutes (h : Matches P T G) (ψ : Coeff) (t : ℝ) :
-    Commutes P T (entry G ψ t) := by
-  intro φ c
-  rw [entry_apply, entry_apply, map_mul, map_mul, h φ, ← mul_smul_comm, project_left]
-
-def Matches.hom (h : Matches P T G) (ψ : Coeff) (t : ℝ) : HodgeHom P T :=
-  (h.entry_commutes ψ t).hodge
-
-theorem Matches.hom_apply (h : Matches P T G) (ψ : Coeff) (t : ℝ) (c : even q) :
-    (h.hom ψ t).rational c = project r ψ (t • G (realize q c)) := rfl
-
 end Descent
 
 end KS

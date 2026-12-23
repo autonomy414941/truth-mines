@@ -1,27 +1,33 @@
 module
 
 public import TruthMines.KugaSatakeContractions.AnalyticActions
+public import Mathlib.Tactic.TFAE
 
 /-!
-# Trace contractions of holomorphic maps between Kuga–Satake tori
+# The isogeny orbit of the Kuga–Satake tensor
 
 Let V and W be rational polarized structures of K3 type with no rational
 (1,1) classes. Fix any two nonisotropic auxiliary vectors. We prove that
 the rational Hodge morphisms V → W, viewed as pairings, are exactly the
-span of traces of the two prescribed Kuga–Satake tensors composed with
-holomorphic group homomorphisms between their actual complex tori.
+rational span of trace pairings between the second tensor and conjugates
+of the first tensor by individual holomorphic isogenies. The same space
+is obtained by testing membership of the uncontracted tensor in the
+simultaneous conjugation span.
 
 The two tori can be formed with arbitrary marked rational lattices.
-The theorem uses neither a Hodge similarity hypothesis nor a prior
-identification of the vector spaces. The underlying tensor identity
-for a Hodge isomorphism holds even in the presence of (1,1) classes.
+Each frame orients its positive plane with the line spanned by x + i y
+of type (2,0). Mathlib uses the full polar form. Our normalization is
+2 tr(κ_r(d,x) κ_r(d,y)) = r(d) polar_r(x,y) dim C⁺(r).
+There is no assumption of a similarity or prior identification of V and W.
 
 The closest comparison is M. Varesco, *Hodge similarities, algebraic
 classes, and Kuga–Satake varieties*, Math. Z. 305 (2023), Proposition 3.1
 and Section 4. The real quadratic twist question is discussed in
 B. van Geemen, *Real multiplication on K3 surfaces and Kuga Satake
-varieties*, Sections 7.8 and 7.10. Our statements concern exact tensors
-and complex tori. They make no assumption or claim about cycle classes.
+varieties*, Sections 7.8 and 7.10. For the corestricted algebra, see U. Schlickewei,
+*The Hodge conjecture for self-products of certain K3 surfaces*, Theorem
+3.3.1. Our statements concern exact tensors and complex tori.
+They make no assumption or claim about cycle classes.
 -/
 
 @[expose] public section
@@ -42,44 +48,26 @@ variable {W : Type*} [AddCommGroup W] [Module ℚ W]
   {q : QuadraticForm ℚ V} {r : QuadraticForm ℚ W}
   {P : Frame (realForm q)} {T : Frame (realForm r)}
 
-variable [FiniteDimensional ℚ V] {e : V} {d : W}
+variable [FiniteDimensional ℚ V] [FiniteDimensional ℚ W] {e : V} {d : W}
 
-/-- An arbitrary Hodge isomorphism takes the prescribed tensor to a sum
-of terms using only holomorphic homomorphisms on the weight-one sides.
-The input in each generator is exactly x. -/
-theorem isomorphism_compatibility
-    (hp : P.NegativeComplement) (ht : T.NegativeComplement)
-    (M : KSTorus P) (N : KSTorus T) (he : q e ≠ 0) (d : W)
-    (f : V ≃ₗ[ℚ] W) (hf : HodgeMap P T f.toLinearMap) :
-    (fun x => Spin.kappa r d (f x)) ∈ analyticSpan M N e := by
-  rw [analytic_span_eq]
-  exact through_iso f hf hp ht he d
-
-variable [FiniteDimensional ℚ W]
-
-/-- Every Hodge morphism between the two transcendental structures
-can be recovered from the two fixed tensors using holomorphic group
-homomorphisms of complex tori. Every such contraction is a Hodge
-morphism under the polar pairing. -/
+/-- The full Hom space as a space of pairings, with equivalent tests by
+simultaneous conjugates of the prescribed tensor and by trace contractions.
+In each generator the same isogeny and its rational inverse act at every x.
+Choices of the two frames, lattices and auxiliaries are independent. -/
 theorem hodge_contractions
     (hp : P.NegativeComplement) (ht : T.NegativeComplement)
     (hp' : P.Full) (ht' : T.Full)
     (M : KSTorus P) (N : KSTorus T) (he : q e ≠ 0) (hd : r d ≠ 0) (b : V → W → ℚ) :
-    b ∈ analyticPairings M N e d ↔
-      ∃ f : V →ₗ[ℚ] W, HodgeMap P T f ∧ b = fun x y => QuadraticMap.polar r (f x) y := by
-  rw [analytic_pairings_eq]
-  exact contraction_space hp ht hp' ht' he hd
-
-/-- The criterion on the uncontracted tensor is equivalent to the
-criterion on pairings and to the usual Hodge condition itself. -/
-theorem hodge_iff_tensor
-    (hp : P.NegativeComplement) (ht : T.NegativeComplement)
-    (hp' : P.Full) (ht' : T.Full)
-    (M : KSTorus P) (N : KSTorus T) (he : q e ≠ 0) (hd : r d ≠ 0) (f : V →ₗ[ℚ] W) :
-    (HodgeMap P T f ↔ (fun x => Spin.kappa r d (f x)) ∈ analyticSpan M N e) ∧
-    (HodgeMap P T f ↔ (fun x y => QuadraticMap.polar r (f x) y) ∈ analyticPairings M N e d) := by
+    List.TFAE [
+      ∃ f : V →ₗ[ℚ] W, HodgeMap P T f ∧ b = fun x y => QuadraticMap.polar r (f x) y,
+      ∃ f : V →ₗ[ℚ] W, (fun x => Spin.kappa r d (f x)) ∈ analyticSpan M N e ∧
+        b = fun x y => QuadraticMap.polar r (f x) y,
+      b ∈ analyticPairings M N e d] := by
   rw [analytic_span_eq, analytic_pairings_eq]
-  exact characterize hp ht hp' ht' he hd f
+  tfae_have 1 ↔ 2 := exists_congr fun f =>
+    and_congr (characterize hp ht hp' ht' he hd f).1 Iff.rfl
+  tfae_have 3 ↔ 1 := contraction_space hp ht hp' ht' he hd
+  tfae_finish
 
 end KS
 

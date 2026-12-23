@@ -33,8 +33,6 @@ variable (M : Model J) (N : Model J')
 def mark : H →ₗ[ℚ] Coordinates M.n :=
   (M.chart.toLinearMap.restrictScalars ℚ).comp (TensorProduct.mk ℚ ℝ H 1)
 
-theorem mark_apply (x : H) : M.mark x = M.chart (1 ⊗ₜ[ℚ] x) := rfl
-
 theorem mark_injective : Function.Injective M.mark := by
   obtain ⟨φ, hφ⟩ := Module.Projective.exists_dual_eq_one ℚ (one_ne_zero : (1 : ℝ) ≠ 0)
   intro x y h

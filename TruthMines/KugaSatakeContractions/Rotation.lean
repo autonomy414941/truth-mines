@@ -81,13 +81,6 @@ theorem Morphism.coordinates (h : P.Morphism T f) {a b : ℝ}
     T.perp, T.swap, smul_eq_mul] at he
   exact ⟨by linear_combination he.1, by linear_combination he.2⟩
 
-theorem Morphism.rotate (h : P.Morphism T f) (z : U) :
-    f (P.rotation z) = T.rotation (f z) := by
-  obtain ⟨a, b, hx, hy⟩ := h.1
-  obtain ⟨ex, ey⟩ := h.coordinates hx hy z
-  rw [rotation_apply, rotation_apply, ex, ey, map_sub, map_smul, map_smul, hx, hy]
-  module
-
 theorem morphism_of_rotation (h : ∀ z, f (P.rotation z) = T.rotation (f z)) :
     P.Morphism T f := by
   constructor

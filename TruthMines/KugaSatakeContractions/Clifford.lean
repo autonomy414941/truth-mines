@@ -6,8 +6,8 @@ public import Mathlib.LinearAlgebra.QuadraticForm.IsometryEquiv
 /-!
 # The prescribed Kuga–Satake tensor on the rational even Clifford algebra
 
-We use right multiplication by a fixed auxiliary vector. The correction for an
-isometry and a change of auxiliary is a single even right multiplication.
+We use right multiplication by a fixed auxiliary vector. An isometry transports
+the tensor and its auxiliary vector by the induced Clifford isomorphism.
 -/
 
 @[expose] public section
@@ -106,29 +106,6 @@ def kappa (q : QuadraticForm K V) (e : V) : V →ₗ[K] Module.End K (even q) :=
 
 @[simp] theorem kappa_val (e x : V) (c : even q) :
     (kappa q e x c : CliffordAlgebra q) = ι q x * c.val * ι q e := rfl
-
-/-- The right correction is the even element d⁻¹g(e). -/
-def correction (g : q.IsometryEquiv r) (e : V) (d : W) : even r :=
-  (r d)⁻¹ • (even.ι r).bilin d (g e)
-
-theorem change_auxiliary (d y x : W) (hd : r d ≠ 0) (c : even r) :
-    kappa r d x c * ((r d)⁻¹ • (even.ι r).bilin d y) = kappa r y x c := by
-  apply Subtype.ext
-  change ι r x * c.val * ι r d * ((r d)⁻¹ • (ι r d * ι r y)) =
-    ι r x * c.val * ι r y
-  rw [mul_smul_comm, mul_assoc (ι r x * c.val), ← mul_assoc (ι r d),
-    ι_sq_scalar, ← Algebra.smul_def, mul_smul_comm, inv_smul_smul₀ hd]
-
-theorem transport (g : q.IsometryEquiv r) (e x : V) (d : W) (hd : r d ≠ 0)
-    (c : even q) :
-    kappa q e x c = (evenEquiv g).symm
-      (kappa r d (g x) (evenEquiv g c) * correction g e d) := by
-  apply (evenEquiv g).injective
-  rw [AlgEquiv.apply_symm_apply, correction, change_auxiliary d (g e) (g x) hd]
-  apply Subtype.ext
-  rw [evenEquiv_val, kappa_val, kappa_val, evenEquiv_val, map_mul, map_mul]
-  simp only [equivOfIsometry_apply, map_apply_ι]
-  rfl
 
 theorem evenEquiv_symm (g : q.IsometryEquiv r) :
     evenEquiv g.symm = (evenEquiv g).symm := rfl
