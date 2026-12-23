@@ -8078,28 +8078,132 @@ private theorem collarTransportProfiles_eq_zero_one_side
   exact ⟨b, hb0, hb_rg, hUC.2⟩
 
 
-/-- **Step 4E Main Theorem: Unique Continuation from Formal `∞`-Jet Axisymmetry to Genuine `C^∞`
-Collar Isometry on a `StationaryGaussianNullCollar4` (`0 sorry`)**:
-Given smooth 4D pure-vacuum rotating mean-degenerate horizon data
-`RotatingMeanDegenerateHorizonData4 g T ΦT Ω H f_H ι` and a calibrated two-sided stationary
-Gaussian null collar `StationaryGaussianNullCollar4 g T ΦT Ω H`, there exist a `T`-invariant open
-collar neighborhood `U' ⊆ Ω` containing `H`, a smooth vector field `Z` with effective
-`2π`-periodic `S¹` Killing flow `ΦZ` on `U'` commuting with `(T, ΦT)`, and a nonzero angular
-velocity `Ω_rot ≠ 0` such that `K := fun x => T x - Ω_rot • Z x` makes `H` a degenerate (`κ = 0`)
-Killing horizon on `U'` with affinely geodesic null generators. -/
-theorem collar_killing_extension_of_stationary_gnc_collar
+/-- Explicit witness predicate unpacking the fields of `StationaryGaussianNullCollar4` for a fixed
+collar tuple `(U, Z, L₀, ΦZ, r_aff, r_fn, Γ_DL, A_aux, Ψ₀, O_S2, Ω_rot, a₀, r₀, C_collar)`. -/
+structure StationaryGaussianNullCollarWitness4
+    (g : Sym2Field4) (T : VecField4) (ΦT : ℝ → Vec4 → Vec4) (Ω H : Set Vec4)
+    (U : Set Vec4) (Z L₀ : VecField4) (ΦZ : ℝ → Vec4 → Vec4)
+    (r_aff r_fn Γ_DL : Vec4 → ℝ) (A_aux : Sym2Field4)
+    (Ψ₀ : ℝ → Vec3 → Vec4) (O_S2 : Set Vec3)
+    (Ω_rot a₀ r₀ C_collar : ℝ) : Prop where
+  witness :
+    IsOpen U ∧
+    U ⊆ Ω ∧
+    H ⊆ U ∧
+    Ω_rot ≠ 0 ∧
+    0 < a₀ ∧
+    0 < r₀ ∧
+    0 < C_collar ∧
+    (∀ s : ℝ, MapsTo (ΦT s) U U) ∧
+    ContDiffOn ℝ (⊤ : ℕ∞) Z U ∧
+    ContDiffOn ℝ (⊤ : ℕ∞) L₀ U ∧
+    ContDiffOn ℝ (⊤ : ℕ∞) r_aff U ∧
+    ContDiffOn ℝ (⊤ : ℕ∞) r_fn U ∧
+    ContDiffOn ℝ (⊤ : ℕ∞) Γ_DL U ∧
+    H = {x ∈ U | r_fn x = 0} ∧
+    H = {x ∈ U | r_aff x = 0} ∧
+    (∀ x ∈ U, |r_fn x| < r₀) ∧
+    (∀ x ∈ H, ∃ μ : Fin 4, pderiv4 μ r_fn x ≠ 0) ∧
+    (∀ x ∈ H, gradNormSq4 g r_fn x = 0) ∧
+    (∀ x ∈ U, a₀ ^ 2 ≤ Γ_DL x ∧ Γ_DL x ≤ 2 * a₀ ^ 2) ∧
+    (∀ x ∈ U, r_fn x = r_aff x / Γ_DL x) ∧
+    (∀ s : ℝ, ∀ x ∈ U, r_aff (ΦT s x) = r_aff x) ∧
+    (∀ θ : ℝ, ∀ x ∈ U, r_aff (ΦZ θ x) = r_aff x) ∧
+    (∀ s : ℝ, ∀ x ∈ U, Γ_DL (ΦT s x) = Γ_DL x) ∧
+    (∀ θ : ℝ, ∀ x ∈ U, Γ_DL (ΦZ θ x) = Γ_DL x) ∧
+    (∀ x ∈ U, ∑ μ : Fin 4, T x μ * pderiv4 μ Γ_DL x = 0) ∧
+    (∀ x ∈ U, ∑ μ : Fin 4, Z x μ * pderiv4 μ Γ_DL x = 0) ∧
+    (∀ x ∈ U, ∑ μ : Fin 4, L₀ x μ * pderiv4 μ Γ_DL x = 0) ∧
+    (∀ x ∈ U, |Γ_DL x * gradNormSq4 g r_fn x - (r_fn x) ^ 2| ≤ C_collar * |r_fn x| ^ 3) ∧
+    ContDiffOn ℝ (⊤ : ℕ∞) (Function.uncurry ΦZ) (Set.univ ×ˢ U) ∧
+    (∀ θ : ℝ, MapsTo (ΦZ θ) U U) ∧
+    (∀ θ : ℝ, MapsTo (ΦZ θ) H H) ∧
+    (∀ x ∈ U, ΦZ 0 x = x) ∧
+    (∀ θ₁ θ₂ : ℝ, ∀ x ∈ U, ΦZ (θ₁ + θ₂) x = ΦZ θ₁ (ΦZ θ₂ x)) ∧
+    (∀ x ∈ U, ΦZ (2 * Real.pi) x = x) ∧
+    (∀ θ ∈ Ioo (0 : ℝ) (2 * Real.pi), ∃ x ∈ H, ΦZ θ x ≠ x) ∧
+    (∀ x ∈ U, ∀ σ : Fin 4, HasDerivAt (fun θ => ΦZ θ x σ) (Z x σ) 0) ∧
+    (∀ x ∈ U, lieBracket4 T Z x = 0) ∧
+    (∀ s θ : ℝ, ∀ x ∈ U, ΦT s (ΦZ θ x) = ΦZ θ (ΦT s x)) ∧
+    (∀ x ∈ U, ∑ μ : Fin 4, L₀ x μ * pderiv4 μ r_aff x = 1) ∧
+    (∀ x ∈ H, bilinForm4 (g x) (T x - Ω_rot • Z x) (L₀ x) = 1) ∧
+    (∀ x ∈ U, quadForm4 (g x) (L₀ x) = 0) ∧
+    (∀ x ∈ U, covDerivVec4 g L₀ L₀ x = 0) ∧
+    (∀ x ∈ U, lieBracket4 L₀ Z x = 0) ∧
+    (∀ x ∈ U, lieBracket4 L₀ T x = 0) ∧
+    (∀ x ∈ U, ∀ ν : Fin 4, ∑ μ : Fin 4, L₀ x μ * lieDerivMetric4 Z g x μ ν = 0) ∧
+    (∀ x ∈ H, (T x - Ω_rot • Z x) ≠ 0) ∧
+    (∀ x ∈ H, quadForm4 (g x) (T x - Ω_rot • Z x) = 0) ∧
+    (∀ x ∈ H, ∃ α : ℝ, α ≠ 0 ∧
+      ∀ ν : Fin 4,
+        (∑ μ : Fin 4, g x μ ν * (T x - Ω_rot • Z x) μ) = α * pderiv4 ν r_fn x) ∧
+    (∀ x ∈ H, covDerivVec4 g (fun z => T z - Ω_rot • Z z) (fun z => T z - Ω_rot • Z z) x = 0) ∧
+    (∀ m : ℕ, ∀ x ∈ H, ∀ μ ν : Fin 4,
+      iterLieScalar4 m L₀ (fun z => lieDerivMetric4 Z g z μ ν) x = 0) ∧
+    IsOpen O_S2 ∧
+    unitSphere2 ⊆ O_S2 ∧
+    (∀ θ : ℝ, MapsTo (rotZ3 θ) O_S2 O_S2) ∧
+    ContDiffOn ℝ (⊤ : ℕ∞) (Function.uncurry Ψ₀) (Ioo (-r₀) r₀ ×ˢ O_S2) ∧
+    (∀ r ∈ Ioo (-r₀) r₀, ∀ q ∈ O_S2, Ψ₀ r q ∈ U) ∧
+    (∀ q ∈ O_S2, Ψ₀ 0 q ∈ H) ∧
+    (∀ r ∈ Ioo (-r₀) r₀, ∀ q ∈ O_S2, r_fn (Ψ₀ r q) = r) ∧
+    (∀ r ∈ Ioo (-r₀) r₀, ∀ q ∈ O_S2,
+      HasDerivAt (fun s => Ψ₀ s q) (Γ_DL (Ψ₀ 0 q) • L₀ (Ψ₀ r q)) r) ∧
+    (∀ θ : ℝ, ∀ r ∈ Ioo (-r₀) r₀, ∀ q ∈ O_S2, ΦZ θ (Ψ₀ r q) = Ψ₀ r (rotZ3 θ q)) ∧
+    (∀ x ∈ U, ∃ v : ℝ, ∃ q ∈ unitSphere2, ΦT v (Ψ₀ (r_fn x) q) = x) ∧
+    (∀ r ∈ Ioo (-r₀) r₀, ∀ q ∈ O_S2,
+      bilinForm4 (g (Ψ₀ r q)) (collarHorizonGen4 T Z Ω_rot (Ψ₀ r q)) (L₀ (Ψ₀ r q)) = 1) ∧
+    (∀ r ∈ Ioo (-r₀) r₀, ∀ q ∈ O_S2, ∀ u : Vec3, @inner ℝ Vec3 _ q u = 0 →
+      bilinForm4 (g (Ψ₀ r q)) (L₀ (Ψ₀ r q)) (fderiv ℝ (Ψ₀ r) q u) = 0) ∧
+    (∀ q ∈ unitSphere2, Γ_DL (Ψ₀ 0 q) = a₀ ^ 2 * (1 + (q 2) ^ 2)) ∧
+    (∀ q ∈ unitSphere2, ∀ u w : Vec3,
+      @inner ℝ Vec3 _ q u = 0 → @inner ℝ Vec3 _ q w = 0 →
+      bilinForm4 (g (Ψ₀ 0 q)) (fderiv ℝ (Ψ₀ 0) q u) (fderiv ℝ (Ψ₀ 0) q w) =
+        a₀ ^ 2 * (1 + (q 2) ^ 2) * @inner ℝ Vec3 _ u w +
+        a₀ ^ 2 * ((3 + (q 2) ^ 2) / (1 + (q 2) ^ 2)) *
+          (q 0 * u 1 - q 1 * u 0) * (q 0 * w 1 - q 1 * w 0)) ∧
+    (∀ q ∈ unitSphere2, ∀ u : Vec3,
+      @inner ℝ Vec3 _ q u = 0 → q 0 * u 1 - q 1 * u 0 = 0 →
+      HasDerivAt
+        (fun r => bilinForm4 (g (Ψ₀ r q))
+          (collarHorizonGen4 T Z Ω_rot (Ψ₀ r q)) (fderiv ℝ (Ψ₀ r) q u))
+        0 0) ∧
+    (∀ μ ν : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun z => A_aux z μ ν) U) ∧
+    (∀ z ∈ U, ∀ p q : Fin 4, A_aux z p q + A_aux z q p = 0) ∧
+    (∀ x ∈ H, ∀ ν τ : Fin 4, A_aux x ν τ = 0) ∧
+    (∀ s : ℝ, ∀ x ∈ U, ∀ μ ν : Fin 4, pullbackSym2_4 (ΦT s) A_aux x μ ν = A_aux x μ ν) ∧
+    (∀ z ∈ U, ∀ ν τ : Fin 4,
+      ∑ μ : Fin 4, L₀ z μ * covDerivSym2_4 g A_aux z μ ν τ =
+        (∑ μ : Fin 4, covDerivVec10_4 g L₀ z τ μ * lieDerivMetric4 Z g z ν μ) -
+        (∑ μ : Fin 4, covDerivVec10_4 g L₀ z ν μ * lieDerivMetric4 Z g z τ μ))
+
+lemma StationaryGaussianNullCollarWitness4.toStationaryGaussianNullCollar4
+    {g : Sym2Field4} {T : VecField4} {ΦT : ℝ → Vec4 → Vec4} {Ω H : Set Vec4}
+    {U : Set Vec4} {Z L₀ : VecField4} {ΦZ : ℝ → Vec4 → Vec4}
+    {r_aff r_fn Γ_DL : Vec4 → ℝ} {A_aux : Sym2Field4}
+    {Ψ₀ : ℝ → Vec3 → Vec4} {O_S2 : Set Vec3} {Ω_rot a₀ r₀ C_collar : ℝ}
+    (hW : StationaryGaussianNullCollarWitness4 g T ΦT Ω H U Z L₀ ΦZ r_aff r_fn Γ_DL A_aux
+      Ψ₀ O_S2 Ω_rot a₀ r₀ C_collar) :
+    StationaryGaussianNullCollar4 g T ΦT Ω H :=
+  ⟨⟨U, Z, L₀, ΦZ, r_aff, r_fn, Γ_DL, A_aux, Ψ₀, O_S2, Ω_rot, a₀, r₀, C_collar, hW.witness⟩⟩
+
+/-- Direct Killing extension `IsKillingField4 Z g (boostedSubcollar4 U r_fn r₁)` for the explicit
+axial vector field `Z` of a `StationaryGaussianNullCollarWitness4`. -/
+theorem subcollar_killing_of_stationary_gnc_collar_witness
     {g : Sym2Field4} {T : VecField4} {ΦT : ℝ → Vec4 → Vec4}
     {Ω H : Set Vec4} {f_H : Vec4 → ℝ} {ι : Vec3 → Vec4}
+    {U : Set Vec4} {Z L₀ : VecField4} {ΦZ : ℝ → Vec4 → Vec4}
+    {r_aff r_fn Γ_DL : Vec4 → ℝ} {A_aux : Sym2Field4}
+    {Ψ₀ : ℝ → Vec3 → Vec4} {O_S2 : Set Vec3} {Ω_rot a₀ r₀ C_collar : ℝ}
     (hData : RotatingMeanDegenerateHorizonData4 g T ΦT Ω H f_H ι)
-    (hGnc : StationaryGaussianNullCollar4 g T ΦT Ω H) :
-    ∃ (U' : Set Vec4) (Z : VecField4) (ΦZ : ℝ → Vec4 → Vec4) (Ω_rot : ℝ),
-      U' ⊆ Ω ∧
-      Ω_rot ≠ 0 ∧
-      IsEffectivePeriodicKillingFlow4 g T ΦT Z ΦZ U' H ∧
-      IsDegenerateKillingHorizon4 g (fun x => T x - Ω_rot • Z x) U' H := by
-  rcases hGnc.exists_gnc_collar with
-    ⟨U, Z, L₀, ΦZ, r_aff, r_fn, Γ_DL, A_aux, Ψ₀, O_S2, Ω_rot, a₀, r₀, C_collar,
-     hOpenU, hU_Ω, hH_U, hΩ_ne, ha₀, hr₀, hCcol, hΦT_U,
+    (hWit : StationaryGaussianNullCollarWitness4 g T ΦT Ω H U Z L₀ ΦZ r_aff r_fn Γ_DL A_aux
+      Ψ₀ O_S2 Ω_rot a₀ r₀ C_collar) :
+    ∃ r₁ : ℝ, 0 < r₁ ∧ r₁ ≤ r₀ ∧
+      IsKillingField4 Z g (boostedSubcollar4 U r_fn r₁) ∧
+      IsEffectivePeriodicKillingFlow4 g T ΦT Z ΦZ (boostedSubcollar4 U r_fn r₁) H ∧
+      IsDegenerateKillingHorizon4 g (fun x => T x - Ω_rot • Z x) (boostedSubcollar4 U r_fn r₁) H := by
+  rcases hWit.witness with
+    ⟨hOpenU, hU_Ω, hH_U, hΩ_ne, ha₀, hr₀, hCcol, hΦT_U,
      hZ_sm, hL₀_sm, hra_sm, hrf_sm, hΓ_sm,
      hH_rf, hH_ra, _hrf_lt, hrf_reg, hrf_null,
      hΓ_bds, hrf_def, hra_ΦT, hra_ΦZ, hΓ_ΦT, hΓ_ΦZ, _hT_Γ, _hZ_Γ, hL₀_Γ, hboost_norm,
@@ -8483,6 +8587,33 @@ theorem collar_killing_extension_of_stationary_gnc_collar
     hZ_sm hrf_sm hH_rf hrf_reg hrf_null
     hΦZ_sm hΦZ_H hΦZ_zero hΦZ_add hΦZ_per hΦZ_eff hΦZ_gen hTZ hFlows
     hK_ne hK_null hK_norm hK_geod hKillZ
-  exact ⟨U', Z, ΦZ, Ω_rot, Subset.trans hSub.2.1 hU_Ω, hΩ_ne, hAsm.1, hAsm.2⟩
+  exact ⟨r₁, hr₁_pos, hr₁_le_r0, hKillZ, hAsm.1, hAsm.2⟩
+
+/-- **Step 4E Main Theorem: Unique Continuation from Formal `∞`-Jet Axisymmetry to Genuine `C^∞`
+Collar Isometry on a `StationaryGaussianNullCollar4`**:
+Given smooth 4D pure-vacuum rotating mean-degenerate horizon data
+`RotatingMeanDegenerateHorizonData4 g T ΦT Ω H f_H ι` and a calibrated two-sided stationary
+Gaussian null collar `StationaryGaussianNullCollar4 g T ΦT Ω H`, there exist a `T`-invariant open
+collar neighborhood `U' ⊆ Ω` containing `H`, a smooth vector field `Z` with effective
+`2π`-periodic `S¹` Killing flow `ΦZ` on `U'` commuting with `(T, ΦT)`, and a nonzero angular
+velocity `Ω_rot ≠ 0` such that `K := fun x => T x - Ω_rot • Z x` makes `H` a degenerate (`κ = 0`)
+Killing horizon on `U'` with affinely geodesic null generators. -/
+theorem collar_killing_extension_of_stationary_gnc_collar
+    {g : Sym2Field4} {T : VecField4} {ΦT : ℝ → Vec4 → Vec4}
+    {Ω H : Set Vec4} {f_H : Vec4 → ℝ} {ι : Vec3 → Vec4}
+    (hData : RotatingMeanDegenerateHorizonData4 g T ΦT Ω H f_H ι)
+    (hGnc : StationaryGaussianNullCollar4 g T ΦT Ω H) :
+    ∃ (U' : Set Vec4) (Z : VecField4) (ΦZ : ℝ → Vec4 → Vec4) (Ω_rot : ℝ),
+      U' ⊆ Ω ∧
+      Ω_rot ≠ 0 ∧
+      IsEffectivePeriodicKillingFlow4 g T ΦT Z ΦZ U' H ∧
+      IsDegenerateKillingHorizon4 g (fun x => T x - Ω_rot • Z x) U' H := by
+  rcases hGnc.exists_gnc_collar with
+    ⟨U, Z, L₀, ΦZ, r_aff, r_fn, Γ_DL, A_aux, Ψ₀, O_S2, Ω_rot, a₀, r₀, C_collar, hW⟩
+  rcases subcollar_killing_of_stationary_gnc_collar_witness hData ⟨hW⟩ with
+    ⟨r₁, _hr₁_pos, _hr₁_le, _hKillZ, hFlowZ, hDegH⟩
+  have hSub_U : boostedSubcollar4 U r_fn r₁ ⊆ Ω :=
+    fun _ hx => hW.2.1 hx.1
+  exact ⟨boostedSubcollar4 U r_fn r₁, Z, ΦZ, Ω_rot, hSub_U, hW.2.2.2.1, hFlowZ, hDegH⟩
 
 end TruthMines.RotatingDegenerateHawkingRigidity
