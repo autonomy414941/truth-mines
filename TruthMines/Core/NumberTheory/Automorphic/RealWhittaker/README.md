@@ -21,6 +21,14 @@ group, not an abstract family satisfying a radial recurrence.
   the multivariable analytic expansion. It does not assert convergence of
   the original unipotent integral outside the chamber.
 
+At rank two and the identity the integral specializes, in the conventional
+Bessel notation, to 2 K_{(a₀−a₁)/2}(2π), in agreement with Ishii–Stade,
+Proposition 1.2. This is a normalization check, not a separately formalized
+Bessel identity. The diagonal API `giventalWhittaker_diagonal` is intended
+for the archimedean Rankin–Selberg Mellin integral; the present theorem's
+strip upper bound does not itself prove decay or evaluate that integral.
+`realGenericCharacter_root` identifies the character on each simple root.
+
 This is the real class-one case of the Gaussian recurrence in
 [Ishii–Miyazaki, §3.1 and Theorem A.1](https://arxiv.org/html/2006.04095v1#A1),
 with the spectral order reversed and the normalization of

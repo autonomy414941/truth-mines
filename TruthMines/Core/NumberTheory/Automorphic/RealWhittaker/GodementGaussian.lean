@@ -1,5 +1,6 @@
 module
 public import TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.GenuineConvergence
+public import TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.RealGaussian
 public import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
 /-! # The Gaussian Fourier step in real Godement propagation
 
@@ -21,9 +22,6 @@ variable {n:ℕ}
 def rootFrequency (p:Unitriangular.UpperIndex n):ℝ:=if IsSimpleRoot p.val.1 p.val.2 then 1 else 0
 def scaledUnipotent (l r:Fin n→ℝ)(x:UpperCoordinates n):Matrix (Fin n) (Fin n) ℝ:=
   Matrix.diagonal l*(rootChart n x).val.val*Matrix.diagonal r
-def matrixGaussian {ι κ:Type*}[Fintype ι][Fintype κ](M:Matrix ι κ ℝ):ℂ:=
-  (Real.exp (-Real.pi*(∑i,∑j,(M i j)^2)):ℂ)
-
 private theorem sum_upper (F:Fin n×Fin n→ℝ):
     (∑p:Unitriangular.UpperIndex n,F p.val)=
     ∑i:Fin n,∑j:Fin n,if i<j then F (i,j) else 0:=by
@@ -112,10 +110,11 @@ theorem rootGaussianKernel_integral (w ξ:UpperCoordinates n)(hw:∀p,0<w p):
     exact gaussianRoot_factor (hw p) _
 
 private theorem gaussian_character_split (l r:Fin n→ℝ)(x:UpperCoordinates n):
-    matrixGaussian (scaledUnipotent l r x)*((realGenericCharacter n (rootChart n x))⁻¹:Circle)=
+    GodementJacquet.rectangularGaussian (scaledUnipotent l r x)*((realGenericCharacter n (rootChart n x))⁻¹:Circle)=
     (Real.exp (-Real.pi*∑i,(l i*r i)^2):ℂ)*
       rootGaussianKernel (fun p=>l p.val.1*r p.val.2) rootFrequency x:=by
-  unfold matrixGaussian rootGaussianKernel
+  rw [GodementJacquet.rectangularGaussian_rows]
+  unfold rootGaussianKernel
   rw [scaledUnipotent_energy]
   change (Real.exp _:ℂ)*((Real.fourierChar (StandardCharacter.simpleRootSum (rootChart n x)))⁻¹:Circle)=_
   simp only [←AddChar.map_neg_eq_inv,Real.fourierChar_apply,simpleRootSum_coordinates,
@@ -132,7 +131,7 @@ integral against the spherical Whittaker character, with its full Jacobian
 and the Gaussian decay in adjacent diagonal quotients. -/
 theorem godement_scaled_unipotent (l r:Fin n→ℝ)(hl:∀i,0<l i)(hr:∀i,0<r i):
     let f:=fun x:UpperCoordinates n=>
-      matrixGaussian (scaledUnipotent l r x)*((realGenericCharacter n (rootChart n x))⁻¹:Circle)
+      GodementJacquet.rectangularGaussian (scaledUnipotent l r x)*((realGenericCharacter n (rootChart n x))⁻¹:Circle)
     Integrable f ∧ (∫x:UpperCoordinates n,f x)=
       (Real.exp (-Real.pi*∑i,(l i*r i)^2):ℂ)*
       ∏p:Unitriangular.UpperIndex n,((l p.val.1*r p.val.2:ℝ):ℂ)⁻¹*

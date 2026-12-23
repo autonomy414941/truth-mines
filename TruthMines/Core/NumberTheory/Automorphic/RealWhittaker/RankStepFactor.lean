@@ -140,12 +140,5 @@ theorem rankStepFactor_gram (v:Fin n→ℝ):
   · simpa only [Matrix.mul_apply,Matrix.transpose_apply,Matrix.one_apply,eq_comm,mul_comm]
       using up j i h
 
-theorem rankStepFactor_det_pos (v:Fin n→ℝ):0<(rankStepFactor v).det:=by
-  rw [Matrix.det_of_isUpperTriangular (rankStepFactor_upper v)]
-  apply Finset.prod_pos
-  intro i _
-  rw [rankStepFactor_diag]
-  exact div_pos (Real.sqrt_pos.mpr (tailSquare_pos _ _)) (Real.sqrt_pos.mpr (tailSquare_pos _ _))
-
 end TruthMines.Core.NumberTheory.Automorphic.RealWhittaker
 end

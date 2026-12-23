@@ -49,9 +49,9 @@ private theorem simple_product (l:Fin n→ℝ)(r:Fin (n+1)→ℝ):
   simp [f,rootFrequency,hn]
 
 private theorem rectangle_gaussian (l:Fin n→ℝ)(r:Fin (n+1)→ℝ)(x:UpperCoordinates (n+1)):
-    matrixGaussian (godementRectangle l r x)=
+    GodementJacquet.rectangularGaussian (godementRectangle l r x)=
       (Real.exp (Real.pi*(r (Fin.last n))^2):ℂ)*
-        matrixGaussian (scaledUnipotent (Fin.snoc l 1) r x):=by
+        GodementJacquet.rectangularGaussian (scaledUnipotent (Fin.snoc l 1) r x):=by
   let A:=scaledUnipotent (Fin.snoc l 1) r x
   have row (j:Fin (n+1)):A (Fin.last n) j=if Fin.last n=j then r (Fin.last n) else 0:=by
     change (Matrix.diagonal (Fin.snoc l 1)*(rootChart (n+1) x).val.val*Matrix.diagonal r) _ _=_
@@ -66,6 +66,7 @@ private theorem rectangle_gaussian (l:Fin n→ℝ)(r:Fin (n+1)→ℝ)(x:UpperCoo
   have last:(∑j,A (Fin.last n) j^2)=r (Fin.last n)^2:=by
     simp_rw [row]
     simp [ite_pow]
+  simp_rw [GodementJacquet.rectangularGaussian_rows]
   change (Real.exp (-Real.pi*(∑i:Fin n,∑j,A i.castSucc j^2)):ℂ)=
     (Real.exp _:ℂ)*(Real.exp (-Real.pi*(∑i:Fin (n+1),∑j,A i j^2)):ℂ)
   rw [←Complex.ofReal_mul,←Real.exp_add,Fin.sum_univ_castSucc,last]
@@ -76,7 +77,7 @@ integral of Ishii--Miyazaki, Appendix (A.1). In the source's positive
 coordinates take (l_i=1/t_i), (r_j=a_j). -/
 theorem godement_rectangle_fourier (l:Fin n→ℝ)(r:Fin (n+1)→ℝ)(hl:∀i,0<l i)(hr:∀i,0<r i):
     let f:=fun x:UpperCoordinates (n+1)=>
-      matrixGaussian (godementRectangle l r x)*((realGenericCharacter (n+1) (rootChart (n+1) x))⁻¹:Circle)
+      GodementJacquet.rectangularGaussian (godementRectangle l r x)*((realGenericCharacter (n+1) (rootChart (n+1) x))⁻¹:Circle)
     Integrable f ∧ (∫x:UpperCoordinates (n+1),f x)=
       (Real.exp (-Real.pi*∑i:Fin n,(l i*r i.castSucc)^2):ℂ)*
       (∏p:Unitriangular.UpperIndex (n+1),((l (rootRow p)*r p.val.2:ℝ):ℂ)⁻¹)*

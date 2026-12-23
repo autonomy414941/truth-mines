@@ -16,7 +16,7 @@ set_option autoImplicit false
 variable {n:ℕ}
 
 def godementFourier (r:Fin (n+1)→ℝ)(B:Gn n ℝ):ℂ:=
-  ∫x:UpperCoordinates (n+1),matrixGaussian (rootRectSeed B r x)*
+  ∫x:UpperCoordinates (n+1),GodementJacquet.rectangularGaussian (rootRectSeed B r x)*
     (((realGenericCharacter (n+1) (rootChart (n+1) x))⁻¹:Circle):ℂ)
 
 def godementObservable (a:Fin (n+1)→ℂ)(r:Fin (n+1)→ℝ)(B:Gn n ℝ):ℂ:=
@@ -31,13 +31,9 @@ private theorem fourier_measurable (r:Fin (n+1)→ℝ):Measurable (godementFouri
     have H:=((continuous_rootMatrix (n+1)).comp (continuous_snd (X:=Gn n ℝ))).matrix_mul
       (continuous_const (y:=Matrix.diagonal r))
     exact continuous_matrix (fun i j=>(H.matrix_elem i.castSucc j))
-  have hch:Continuous fun u:UpperCoordinates (n+1)=>(((realGenericCharacter (n+1) (rootChart (n+1) u))⁻¹:Circle):ℂ):=by
-    have hs:Continuous (fun u:UpperCoordinates (n+1)=>StandardCharacter.simpleRootSum (rootChart (n+1) u)):=by
-      unfold StandardCharacter.simpleRootSum
-      exact continuous_finsetSum _ (fun p _=>(continuous_rootMatrix (n+1)).matrix_elem p.1 p.2)
-    exact continuous_subtype_val.comp ((Real.continuous_fourierChar.comp hs).inv)
-  have hg:Continuous (fun p:X=>matrixGaussian (T p)):=by
-    unfold matrixGaussian
+  have hch:=root_inverse_character_continuous (n+1)
+  have hg:Continuous (fun p:X=>GodementJacquet.rectangularGaussian (T p)):=by
+    simp_rw [GodementJacquet.rectangularGaussian_rows]
     apply Complex.continuous_ofReal.comp;apply Real.continuous_exp.comp
     exact continuous_const.mul (continuous_finsetSum _ (fun i _=>
       continuous_finsetSum _ (fun j _=>(hc.matrix_elem i j).pow 2)))
@@ -53,13 +49,6 @@ theorem godementObservable_measurable (a:Fin (n+1)→ℂ)(r:Fin (n+1)→ℝ):
   have hD:Continuous (fun B:Gn n ℝ=>|B.val.det|):=(Units.continuous_val.matrix_det).abs
   exact (((Complex.continuous_ofReal.measurable.comp hD.measurable).pow_const _).mul hS).mul (fourier_measurable r)
 
-private theorem orth_det_abs (K:Gn n ℝ)(hK:K.val∈Matrix.orthogonalGroup (Fin n) ℝ):
-    |K.val.det|=1:=by
-  have H:=congrArg Matrix.det ((Matrix.mem_orthogonalGroup_iff _ _).mp hK)
-  rw [Matrix.det_mul,Matrix.det_transpose,Matrix.det_one] at H
-  have hsq:|K.val.det|^2=1:=by rw [sq_abs,sq,H]
-  nlinarith [abs_nonneg K.val.det]
-
 theorem godementObservable_orth (a:Fin (n+1)→ℂ)(r:Fin (n+1)→ℝ)(k:orthInGL n)(B:Gn n ℝ):
     godementObservable a r (k.val*B)=godementObservable a r B:=by
   have hk:=(orthInGL_iff n k.val).mp k.property
@@ -67,9 +56,9 @@ theorem godementObservable_orth (a:Fin (n+1)→ℂ)(r:Fin (n+1)→ℝ)(k:orthInG
   have hF:godementFourier r (k.val*B)=godementFourier r B:=by
     unfold godementFourier;apply integral_congr_ae;filter_upwards with x
     unfold rootRectSeed
-    rw [Units.val_mul,Matrix.mul_assoc,matrixGaussian_left_orthogonal _ hk]
+    rw [Units.val_mul,Matrix.mul_assoc,GodementJacquet.rectangularGaussian_mul_left _ hk]
   unfold godementObservable
-  rw [hF,Units.val_mul,Matrix.det_mul,abs_mul,orth_det_abs _ hk,one_mul,
+  rw [hF,Units.val_mul,Matrix.det_mul,abs_mul,GodementJacquet.abs_det_of_realOrthogonal hk,one_mul,
     _root_.mul_inv_rev,←mul_assoc,sphericalVector_right_orthogonal (tailSpectral a) (Gn.w0 n ℝ*B⁻¹) k.val⁻¹ hi]
 
 theorem godementObservable_row (a:Fin (n+1)→ℂ)(r:positiveDiagonal (n+1))(p:GodementRows n):
@@ -98,14 +87,10 @@ theorem godementObservable_iwasawa (a:Fin (n+1)→ℂ)(r:positiveDiagonal (n+1))
     have h:=(root_rectangular_fourier_iwasawa v d k.val hk t.property r.val r.property).2
     rw [leadingUnipotent_character,map_inv] at h
     exact h
-  have hv:v.val.val.det=1:=by
-    let V:=Unitriangular.ofUpper u
-    change V.toMatrix.det=1
-    have hu:V.toMatrix.IsUpperTriangular:=fun _ _ h=>V.below_diag_zero h
-    rw [Matrix.det_of_isUpperTriangular hu];simp
+  have hv:v.val.val.det=1:=rootChart_det u
   have D:|g.val.det|=|T.val.det|:=by
     dsimp only [g];rw [Units.val_mul,Units.val_mul,Matrix.det_mul,Matrix.det_mul,
-      hv,one_mul,abs_mul,orth_det_abs _ hk,mul_one]
+      hv,one_mul,abs_mul,GodementJacquet.abs_det_of_realOrthogonal hk,mul_one]
   have Di:|(g⁻¹).val.det|=|T.val.det|⁻¹:=by
     have q:=map_inv (Matrix.GeneralLinearGroup.det: Gn n ℝ →* ℝˣ) g
     have q':(g⁻¹).val.det=g.val.det⁻¹:=by

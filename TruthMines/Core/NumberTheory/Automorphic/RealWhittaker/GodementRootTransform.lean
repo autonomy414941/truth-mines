@@ -80,8 +80,8 @@ private theorem diagonal_leading (l:Fin n→ℝ)(r:Fin (n+1)→ℝ)(x:UpperCoord
 
 private theorem compact_remove (u:U)(d:Fin n→ℝˣ)(K:Gn n ℝ)
     (hK:K.val∈Matrix.orthogonalGroup (Fin n) ℝ)(r:Fin (n+1)→ℝ)(x:UpperCoordinates (n+1)):
-    matrixGaussian (rootRectSeed ((u.val*Gn.diag d*K)⁻¹) r x)=
-      matrixGaussian (godementRectangle (fun i=>(d i:ℝ)⁻¹) r
+    GodementJacquet.rectangularGaussian (rootRectSeed ((u.val*Gn.diag d*K)⁻¹) r x)=
+      GodementJacquet.rectangularGaussian (godementRectangle (fun i=>(d i:ℝ)⁻¹) r
         (coordinateLeft (leadingUnipotent u⁻¹) x)):=by
   let B:=(u.val*Gn.diag d*K)⁻¹
   let Ux:=(rootChart (n+1) x).val.val
@@ -99,7 +99,7 @@ private theorem compact_remove (u:U)(d:Fin n→ℝˣ)(K:Gn n ℝ)
     rw [Gn.val_diag]
     simp only [Pi.inv_apply,Units.val_inv_eq_inv_val]
     exact diagonal_leading _ _ _
-  rw [←matrixGaussian_left_orthogonal K hK (rootRectSeed B r x),mat]
+  rw [←GodementJacquet.rectangularGaussian_mul_left K.val hK (rootRectSeed B r x),mat]
 
 /-- The Fourier integral with an arbitrary square multiplier, expressed in
 the Iwasawa data of its inverse. All factors on the right besides the
@@ -109,24 +109,24 @@ theorem root_rectangular_fourier_iwasawa (u:U)(d:Fin n→ℝˣ)(K:Gn n ℝ)
     (r:Fin (n+1)→ℝ)(hr:∀i,0<r i):
     let B:=(u.val*Gn.diag d*K)⁻¹
     let phase:=((realGenericCharacter (n+1) (leadingUnipotent u⁻¹)):ℂ)
-    let F:=fun x:UpperCoordinates (n+1)=>matrixGaussian (rootRectSeed B r x)*
+    let F:=fun x:UpperCoordinates (n+1)=>GodementJacquet.rectangularGaussian (rootRectSeed B r x)*
       (((realGenericCharacter (n+1) (rootChart (n+1) x))⁻¹:Circle):ℂ)
     Integrable F ∧ (∫x:UpperCoordinates (n+1),F x)=phase*rootRectValue (fun i=>(d i:ℝ)⁻¹) r:=by
   dsimp only
   let l:=fun i=>(d i:ℝ)⁻¹
   let v:=leadingUnipotent u⁻¹
   let phase:=((realGenericCharacter (n+1) v):ℂ)
-  let G:=fun x:UpperCoordinates (n+1)=>matrixGaussian (godementRectangle l r x)*
+  let G:=fun x:UpperCoordinates (n+1)=>GodementJacquet.rectangularGaussian (godementRectangle l r x)*
     (((realGenericCharacter (n+1) (rootChart (n+1) x))⁻¹:Circle):ℂ)
   have HH:=godement_rectangle_fourier l r (fun i=>inv_pos.mpr (hd i)) hr
   have hi:Integrable G:=HH.1
   have he:(∫x,G x)=rootRectValue l r:=HH.2
   let e:=coordinateLeftEquiv v
   have eq (x:UpperCoordinates (n+1)):
-      matrixGaussian (rootRectSeed ((u.val*Gn.diag d*K)⁻¹) r x)*
+      GodementJacquet.rectangularGaussian (rootRectSeed ((u.val*Gn.diag d*K)⁻¹) r x)*
         (((realGenericCharacter (n+1) (rootChart (n+1) x))⁻¹:Circle):ℂ)=phase*G (e x):=by
     rw [compact_remove _ _ _ hK]
-    change _=((realGenericCharacter (n+1) v):ℂ)*(matrixGaussian (godementRectangle l r (coordinateLeft v x))*
+    change _=((realGenericCharacter (n+1) v):ℂ)*(GodementJacquet.rectangularGaussian (godementRectangle l r (coordinateLeft v x))*
       (((realGenericCharacter (n+1) (rootChart (n+1) (coordinateLeft v x)))⁻¹:Circle):ℂ))
     rw [rootChart_coordinateLeft,map_mul]
     simp only [_root_.mul_inv_rev,Circle.coe_mul,Circle.coe_inv]
