@@ -8,7 +8,8 @@ public import TruthMines.Core.Probability.StatMech.Percolation.PlanarDuality
 
 * `criticalProbability_le_of_embedding`: the critical probability decreases along embeddings;
 * `latticeCriticalProbability_two_le_half`: `p_c(ℤ²) ≤ 1 / 2`. Below `p_c` the crossing
-  probabilities of large rectangles tend to `0`, but at `p = 1 / 2` they are `1 / 2` by duality;
+  probabilities of large rectangles tend to `0` (`tendsto_measureReal_crossing_zero`, for any
+  invariant law with exponential decay), but at `p = 1 / 2` they are `1 / 2` by duality;
 * `latticeCriticalProbability_mem_Icc`: `1 / (2 d) ≤ p_c(ℤ^d) ≤ 1 / 2` for `d ≥ 2`;
 * `le_theta_of_half_lt`: `θ(p) ≥ (2 p - 1) / p` for `d ≥ 2` and `p > 1 / 2`.
 
@@ -82,11 +83,15 @@ theorem latticeCriticalProbability_anti (e : κ ↪ ι) :
 
 /-! ## The upper bound -/
 
+section Invariant
+
+variable {μ : Measure (Set (Sym2 (Fin 2 → ℤ)))} [IsFiniteMeasure μ]
+
 /-- A crossing of `[0, m] × [0, n]` starts at one of the `n + 1` points on the left side. -/
-theorem measureReal_crossing_le (m n : ℕ) (p : I) :
-    setBer((integerLattice (Fin 2)).edgeSet, p).real (crossing m n) ≤
-      (n + 1) * setBer((integerLattice (Fin 2)).edgeSet, p).real
-        (far (integerLattice (Fin 2)) 0 m) := by
+theorem measureReal_crossing_le (hinv : ∀ (φ : integerLattice (Fin 2) ≃g integerLattice (Fin 2))
+    (A : Set (Set (Sym2 (Fin 2 → ℤ)))), MeasurableSet A →
+      μ.real {ω | Sym2.map φ ⁻¹' ω ∈ A} = μ.real A) (m n : ℕ) :
+    μ.real (crossing m n) ≤ (n + 1) * μ.real (far (integerLattice (Fin 2)) 0 m) := by
   have hsub : crossing m n ⊆
       ⋃ i ∈ Finset.range (n + 1), far (integerLattice (Fin 2)) ![0, (i : ℤ)] m := by
     rintro ω ⟨i, j, h⟩
@@ -101,7 +106,27 @@ theorem measureReal_crossing_le (m n : ℕ) (p : I) :
   rw [Finset.sum_congr rfl fun i _ ↦ ?_, Finset.sum_const, Finset.card_range, nsmul_eq_mul]
   · push_cast; rfl
   · obtain ⟨φ, hφ⟩ := integerLattice_transitive 0 ![0, (i : ℤ)]
-    rw [← hφ, measureReal_far_map]
+    rw [← hφ, far_map, hinv φ _ (measurableSet_of_dependsOn (dependsOn_far 0 m))]
+
+/-- If the probability that the cluster of the origin reaches distance `n` decays exponentially,
+then crossings of large rectangles `[0, n + 1] × [0, n]` are unlikely. -/
+theorem tendsto_measureReal_crossing_zero
+    (hinv : ∀ (φ : integerLattice (Fin 2) ≃g integerLattice (Fin 2))
+      (A : Set (Set (Sym2 (Fin 2 → ℤ)))), MeasurableSet A →
+        μ.real {ω | Sym2.map φ ⁻¹' ω ∈ A} = μ.real A) {c : ℝ} (hc : 0 < c)
+    (h : ∀ n : ℕ, 1 ≤ n → μ.real (far (integerLattice (Fin 2)) 0 n) ≤ Real.exp (-c * n)) :
+    Tendsto (fun n ↦ μ.real (crossing (n + 1) n)) atTop (𝓝 0) := by
+  have hlim : Tendsto (fun x : ℝ ↦ x * Real.exp (-c * x)) atTop (𝓝 0) := by
+    simpa using tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero 1 c hc
+  refine squeeze_zero (fun _ ↦ measureReal_nonneg) (fun n ↦ ?_)
+    (hlim.comp (tendsto_natCast_atTop_atTop.comp (tendsto_add_atTop_nat 1)))
+  refine (measureReal_crossing_le hinv _ _).trans ?_
+  simp only [Function.comp_apply]
+  push_cast
+  refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+  exact_mod_cast h (n + 1) (by omega)
+
+end Invariant
 
 /-- **`p_c(ℤ²) ≤ 1 / 2`** (Kesten; proof from sharpness and self-duality). -/
 theorem latticeCriticalProbability_two_le_half :
@@ -110,17 +135,9 @@ theorem latticeCriticalProbability_two_le_half :
   let p : I := ⟨1 / 2, by norm_num, by norm_num⟩
   obtain ⟨c, hc, h⟩ := exp_decay_of_lt_criticalProbability (p := p)
     integerLattice_connected integerLattice_transitive 0 hlt
-  -- Crossings of large rectangles would be unlikely.
-  have hbound (n : ℕ) : 1 / 2 ≤ ((n + 1 : ℕ) : ℝ) * Real.exp (-c * (n + 1 : ℕ)) := by
-    rw [← measureReal_crossing_half n (p := p) rfl]
-    refine (measureReal_crossing_le _ _ _).trans ?_
-    push_cast
-    refine mul_le_mul_of_nonneg_left ?_ (by positivity)
-    exact_mod_cast h (n + 1) (by omega)
-  have hlim : Tendsto (fun x : ℝ ↦ x * Real.exp (-c * x)) atTop (𝓝 0) := by
-    simpa using tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero 1 c hc
-  have := ge_of_tendsto' (hlim.comp (tendsto_natCast_atTop_atTop.comp (tendsto_add_atTop_nat 1)))
-    hbound
+  have hlim := tendsto_measureReal_crossing_zero (fun φ _ hA ↦
+    congrArg ENNReal.toReal (setBernoulli_preimage_automorphism φ hA p)) hc h
+  have := ge_of_tendsto' hlim fun n ↦ (measureReal_crossing_half n (p := p) rfl).ge
   norm_num at this
 
 /-! ## The lower bound -/
