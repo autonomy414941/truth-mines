@@ -17,9 +17,7 @@ cluster, and the critical point `√q / (1 + √q)` on `ℤ²`. For the Potts mo
 Ising model, it covers the random-cluster representation, the phase transition on `ℤ^d` for `d ≥ 2`
 with its sharpness, the critical inverse temperature `log (1 + √q)` on `ℤ²`, and the Gibbs measures
 in infinite volume, with a criterion for uniqueness. The cluster expansion for abstract polymer
-systems and the hard-core lattice gas are in [`ClusterExpansion/`](ClusterExpansion/README.md), and
-self-avoiding walks, with the connective constant of the honeycomb lattice, are in
-[`SelfAvoidingWalk/`](SelfAvoidingWalk/README.md).
+systems and the hard-core lattice gas are in [`ClusterExpansion/`](ClusterExpansion/README.md).
 
 The percolation measure is Mathlib's `setBer(G.edgeSet, p)`, the law of a random set of edges in
 which each edge of `G` is open independently with probability `p`. The random-cluster measures are
@@ -291,6 +289,14 @@ scaling limits & Loewner evolution*) of the track. It treats site percolation at
 triangular lattice: the Russo–Seymour–Welsh theorem and the one-arm estimate,
 Smirnov's theorem on the scaling limit of the separation probabilities in an equilateral triangle
 (`tendsto_separation`), and **Cardy's formula** for this triangle (`cardy_formula_triangular`).
+
+## Self-avoiding walks on the honeycomb lattice
+
+The directory [`SelfAvoidingWalk/`](SelfAvoidingWalk/README.md) belongs to Target 3, too. With
+Smirnov's parafermionic observable, it proves the theorem of Duminil-Copin and Smirnov that the
+connective constant of the honeycomb lattice is `√(2 + √2)` (`tendsto_sawCount_honeycomb`). It also
+proves that the critical probability of bond percolation on a locally finite graph with a connective
+constant `μ ≥ 1` is at least `1 / μ` (`inv_le_criticalProbability`).
 
 ## The random-cluster model
 

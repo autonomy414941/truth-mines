@@ -320,8 +320,8 @@ theorem separated_chord {v w : HoneycombVertex} {i j k : Fin 3} (hij : i ≠ j) 
 noncomputable def edgeDir (i : Fin 3) : ℂ :=
   ⟨coord 1 (-1 / 2) (-1 / 2) i, coord 0 (√3 / 2) (-(√3 / 2)) i⟩
 
-/-- The turn between an edge with label `i` and a following edge with label `j`, in units of
-`π / 3`. -/
+/-- The turn between an edge with label `i` and a following edge with label `j ≠ i`, in units of
+`π / 3`. For `i = j` the value is `0`, by convention. -/
 def labelTurn (i j : Fin 3) : ℤ := if j = i + 1 then -1 else if i = j + 1 then 1 else 0
 
 theorem labelTurn_comm (i j : Fin 3) : labelTurn j i = -labelTurn i j := by

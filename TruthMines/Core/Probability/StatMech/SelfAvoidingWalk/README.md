@@ -11,15 +11,17 @@ theorems are classical, and no new result is claimed.
 
 ## Main results
 
-Let `c_n` be the number of self-avoiding walks with `n` steps from a vertex `v` of a graph `G`
-(`sawCount G v n`).
+Let `c_n` be the number of self-avoiding walks with `n` steps from a vertex `v` of a locally finite
+graph `G` (`sawCount G v n`; on other graphs this number can be infinite, and then `sawCount` is
+`0`).
 
 1. On the honeycomb lattice, `c_n ^ (1 / n) → √(2 + √2)` (`tendsto_sawCount_honeycomb`). This is
    Theorem 1 of Duminil-Copin and Smirnov.
 2. On the honeycomb lattice, `√(2 + √2) ^ n ≤ c_n` for every `n` (`pow_le_sawCount_honeycomb`).
-3. Let `G` be locally finite. The percolation probability satisfies `θ(p) ≤ c_n p ^ n` for every `n`
-   (`theta_le_sawCount_mul_pow`). If `c_n ^ (1 / n) → μ` with `μ ≥ 1`, then the critical probability
-   for bond percolation is at least `1 / μ` (`inv_le_criticalProbability`). So it is at least
+3. On a locally finite graph `G`, the probability `θ(p)` that the open cluster of `v` is infinite
+   satisfies `θ(p) ≤ c_n p ^ n` for every `n` (`theta_le_sawCount_mul_pow`). If
+   `c_n ^ (1 / n) → μ` with `μ ≥ 1`, then the critical probability for bond percolation from `v` is
+   at least `1 / μ` (`inv_le_criticalProbability`). So it is at least
    `1 / √(2 + √2) ≈ 0.541` on the honeycomb lattice
    (`inv_sqrt_le_criticalProbability_honeycomb`).
 

@@ -94,7 +94,7 @@ theorem phase_neg_add_phase (W : ℤ) :
   rw [Complex.two_cos, neg_mul, neg_mul]
 
 /-- The weight of a walk with labels `l`, which comes to its first vertex along an edge with label
-`0`. -/
+`0`. It is used for walks without backtracking, for which `winding` is the turning. -/
 noncomputable def weight (l : List (Fin 3)) : ℂ :=
   (criticalFugacity : ℂ) ^ l.length * phase (winding (l ++ [0]))
 

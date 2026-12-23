@@ -5,10 +5,10 @@ public import TruthMines.Core.Probability.StatMech.SelfAvoidingWalk.Observable
 /-!
 # Walks in strips of the honeycomb lattice
 
-`strip T` is a strip with `T` columns of edges, and `box T L` is a finite trapezoid in it. A walk in
-the strip can leave it on the right, after a bridge (`IsBridge`), or on the left, after an arch
-(`IsArch`). The winding of a walk that leaves a box is at most `3` in absolute value
-(`Leaves.abs_winding_le`), so the real part of its weight is not negative. It is
+`strip T` is a strip with `T` columns of vertices, which are zigzag lines, and `box T L` is a finite
+trapezoid in it. A walk in the strip can leave it on the right, after a bridge (`IsBridge`), or on
+the left, after an arch (`IsArch`). The winding of a walk that leaves a box is at most `3` in
+absolute value (`Leaves.abs_winding_le`), so the real part of its weight is not negative. It is
 `x ^ |m|` on the right side and `cos (3 π / 8) x ^ |m|` on the left side.
 
 Reference: H. Duminil-Copin and S. Smirnov, *The connective constant of the honeycomb lattice equals
@@ -150,7 +150,8 @@ def IsBridge (T : ℕ) (l : List (Fin 3)) : Prop :=
   StaysIn (strip T) l ∧ (walkEnd walkOrigin l).x = T ∧
     (walkEnd walkOrigin l).x + (walkEnd walkOrigin l).y + (walkEnd walkOrigin l).z = 0
 
-/-- An arch: a self-avoiding walk in the strip that starts and ends on the left side. -/
+/-- An arch: a self-avoiding walk with at least one step in the strip that starts and ends on the
+left side. -/
 def IsArch (T : ℕ) (l : List (Fin 3)) : Prop :=
   StaysIn (strip T) l ∧ l ≠ [] ∧ (walkEnd walkOrigin l).x = 1 ∧
     (walkEnd walkOrigin l).x + (walkEnd walkOrigin l).y + (walkEnd walkOrigin l).z = 1

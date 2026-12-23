@@ -6,14 +6,16 @@ public import TruthMines.Core.Probability.StatMech.Percolation.Basic
 /-!
 # Self-avoiding walks and percolation
 
-`sawCount G v n` is the number of self-avoiding walks with `n` steps from the vertex `v` of a graph
-`G`. If the `n`-th roots of these numbers converge to `μ`, then `μ` is the connective constant of
-`G`.
+Let `G` be a locally finite graph and `v` a vertex. `sawCount G v n` is the number of self-avoiding
+walks with `n` steps from `v`. If the `n`-th roots of these numbers converge to `μ`, we call `μ` the
+connective constant of `G` at `v`. In general it can depend on `v`, for example on a graph which is
+not connected. (The definition of `sawCount` makes sense for every graph, but it has the value `0`
+if there are infinitely many such walks.)
 
-Let `G` be locally finite. An infinite open cluster contains self-avoiding walks of every length, so
-the percolation probability satisfies `θ(p) ≤ c n * p ^ n`, where `c n = sawCount G v n`
-(`theta_le_sawCount_mul_pow`). If the connective constant `μ` exists and `μ ≥ 1`, the critical
-probability is at least `1 / μ` (`inv_le_criticalProbability`).
+If the open cluster of `v` is infinite, it contains self-avoiding walks of every length from `v`, so
+the percolation probability `θ(p)` at `v` satisfies `θ(p) ≤ c n * p ^ n`, where
+`c n = sawCount G v n` (`theta_le_sawCount_mul_pow`). If the connective constant `μ` at `v` exists
+and `μ ≥ 1`, the critical probability is at least `1 / μ` (`inv_le_criticalProbability`).
 
 Reference: S. R. Broadbent and J. M. Hammersley, *Percolation processes I. Crystals and mazes*,
 Proc. Cambridge Philos. Soc. 53 (1957) 629–641; G. Grimmett, *Percolation*, 2nd ed., Springer, 1999,
@@ -29,7 +31,9 @@ open scoped Topology
 
 variable {V : Type*} (G : SimpleGraph V)
 
-/-- The number of self-avoiding walks with `n` steps from `v`. -/
+/-- The number of self-avoiding walks with `n` steps from `v`, if it is finite, as on a locally
+finite graph. If there are infinitely many such walks, the value is `0` by the convention of
+`Set.ncard`. -/
 noncomputable def sawCount (v : V) (n : ℕ) : ℕ :=
   {p : (w : V) × G.Walk v w | p.2.IsPath ∧ p.2.length = n}.ncard
 
@@ -56,8 +60,8 @@ theorem finite_walks_length [G.LocallyFinite] (n : ℕ) :
     | @cons _ u _ h p =>
       exact Set.mem_iUnion.2 ⟨⟨u, h⟩, ⟨w, p⟩, by simpa using hp, rfl⟩
 
-/-- On a locally finite graph, an infinite open cluster contains an open self-avoiding walk with `n`
-steps from each of its vertices. -/
+/-- On a locally finite graph, if the open cluster of `v` is infinite, there is an open
+self-avoiding walk with `n` steps from `v`. -/
 theorem exists_isPath_of_infinite_cluster [G.LocallyFinite] {ω : Set (Sym2 V)} {v : V}
     (h : (cluster G ω v).Infinite) (n : ℕ) :
     ∃ p : (w : V) × G.Walk v w, (p.2.IsPath ∧ p.2.length = n) ∧ ∀ e ∈ p.2.edges, e ∈ ω := by
@@ -114,7 +118,7 @@ theorem theta_le_sawCount_mul_pow [G.LocallyFinite] (v : V) (p : I) (n : ℕ) :
         rw [Finset.sum_const, nsmul_eq_mul, sawCount, Set.ncard_eq_toFinset_card _ hfin]
 
 /-- **The bound of Broadbent and Hammersley**: on a locally finite graph with a connective constant
-`μ ≥ 1`, the critical probability is at least `1 / μ`. -/
+`μ ≥ 1` at `v`, the critical probability for percolation from `v` is at least `1 / μ`. -/
 theorem inv_le_criticalProbability [G.LocallyFinite] {v : V} {μ : ℝ} (hμ : 1 ≤ μ)
     (h : Tendsto (fun n ↦ (sawCount G v n : ℝ) ^ (n : ℝ)⁻¹) atTop (𝓝 μ)) :
     μ⁻¹ ≤ criticalProbability G v := by

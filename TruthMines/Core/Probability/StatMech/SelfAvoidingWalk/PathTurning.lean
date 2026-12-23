@@ -98,7 +98,8 @@ noncomputable def turning : List ℂ → ℝ
   | a :: b :: c :: l => turnAngle (b - a) (c - b) + turning (b :: c :: l)
   | _ => 0
 
-/-- The total angle by which the path through the points of a list moves, as seen from `p`. -/
+/-- The total angle by which the path through the points of a list moves, as seen from `p`. Steps
+from `p` or to `p` contribute `0`. -/
 noncomputable def view (p : ℂ) : List ℂ → ℝ
   | a :: b :: l => turnAngle (a - p) (b - p) + view p (b :: l)
   | _ => 0
@@ -239,8 +240,8 @@ theorem turning_closed {v c d z : ℂ} {l : List ℂ} (hz : (c :: d :: l).getLas
     exact add_pos hu₂ hu₁
   linarith
 
-/-- **The turning of a closed path at the end of a simple path.** The path goes from `s`, the last
-point of `v :: P`, to `v`, and then around the closed path `v, c, d, …, z, v`. Suppose that
+/-- **The turning of a closed path at the end of a path.** The path goes from `s`, the last point of
+`v :: P`, to `v`, and then around the simple closed path `v, c, d, …, z, v`. Suppose that
 `s` sees the closed path in a half-plane, and that `v :: P` meets neither the path `c, d, …, z` nor
 the segment `[c, z]`. Then the closed path does not turn around the direction from `v` to the path
 `v :: P`, so its turning, without the angle at `v`, is given by the directions of `c` and `z` from
