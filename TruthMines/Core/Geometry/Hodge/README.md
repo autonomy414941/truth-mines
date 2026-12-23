@@ -362,9 +362,9 @@ factors, giving the displayed comparison in all degrees.
 This is the affine homological theorem in
 [Loday, *Cyclic Homology*, 2nd ed., §§3.4.4–3.4.9](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/loday-book.pdf#page=119).
 It reuses the existing polynomial diagonal resolution and the affine
-étale-diagonal localization. The comparison uses a choice of
-projective lift and denominator; we do not assert independence of
-these choices or naturality in the algebra here. No bar-chain
+étale-diagonal localization. The computation first uses a choice of
+projective lift and denominator; the intrinsic comparison below
+characterizes the resulting map without them. No bar-chain
 comparison, product comparison, scheme-level decomposition, or
 Hochschild contraction on Hodge cohomology is asserted.
 
@@ -436,6 +436,8 @@ of cup multiplication with this native composition is not included.
 The proof computes Yoneda action using genuine contraction on the localized
 Koszul resolution and transports it through the exact scalar adjunction.
 It uses the same chosen smooth diagonal data as the additive comparison.
+The intrinsic normalization below identifies its generators without
+any of that data.
 
 ### Cap product and smooth affine HKR
 
@@ -468,6 +470,40 @@ cap, with the factor `(-1)^(i*k)` for a class of degree `i` acting from
 degree `i+k` to `k`, and computes ordinary contraction for polynomial
 algebras. The comparison here is for actual shifted derived morphisms
 and uses the determinant normalization above. It does not formalize
-the signed bar-chain comparison, choice-independence of the HKR
-diagonal data, or the global Todd-corrected precalculus of
+the signed bar-chain comparison or the global Todd-corrected precalculus of
 [Calaque–Rossi–Van den Bergh](https://annals.math.princeton.edu/2012/176-2/p04).
+
+
+### Intrinsic normalization and independence of smooth diagonal data
+
+[HKR/CanonicalAffineHKR.lean](HKR/CanonicalAffineHKR.lean) characterizes the
+existing all-degree smooth affine isomorphisms on actual diagonal Ext and Tor.
+Start from the short exact sequence of the diagonal ideal of multiplication,
+and factor its degree-one coefficient morphisms through the actual Mathlib
+Kähler module (`Hochschild.conormalExtOne`). For the native Koszul
+cocycle orientation, the normalized degree-one class is the negative
+of this connecting class (`Hochschild.smoothAffineHKRClass_one_intrinsic`):
+Mathlib uses the negative first projection in the mapping-cone triangle.
+`Hochschild.intrinsicSmoothAffineHKRClass_on_wedge` computes every decomposable
+polyvector by taking the ordered Yoneda product of these degree-one classes.
+The resulting exterior map is an $A$-linear equivalence in all degrees.
+
+The scalar map in homological degree zero is independently the native
+left-derived degree-zero isomorphism followed by the scalar-extension
+counit. Using this map, `Hochschild.intrinsicHKRForm_eval` identifies evaluation
+against each polyvector with the native cap scalar.
+`Hochschild.intrinsicSmoothAffineHKR_unique` states that these evaluations
+determine the form uniquely. These formulas refer only to the original
+multiplication map, actual Ext and Tor, Kähler differentials, Yoneda
+composition, and cap. The comparison theorems identify both formulas
+with the earlier ones constructed using projective lifts and a principal
+neighbourhood of the diagonal.
+
+This is the intrinsic duality in [Hochschild–Kostant–Rosenberg, Section 4 and
+Theorem 5.2](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/HKR62.pdf)
+and the canonicity assertion following
+[Kaledin, Theorem 1.2](https://www.ms.u-tokyo.ac.jp/publication/docs/lecturenotes02-kaledin.pdf).
+The theorem is in the ordinary diagonal Ext–Tor model for smooth algebras
+over any commutative base. Neither comparison with signed bar cochains, nor
+naturality for a change of algebra, nor a global scheme-level version is
+asserted here.

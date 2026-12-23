@@ -23,9 +23,9 @@ endomorphism of the local resolution, so its Yoneda action is computed
 on ordinary cochains. This becomes left wedge under the determinant
 pairing and descends through the exact localization adjunction.
 Associativity and decomposable generators give multiplication in all
-degrees. The HKR equivalence uses the existing choice of smooth
-diagonal data. No choice-independence, comparison with the bar cup
-product, or cap product is asserted.
+degrees. This proof uses the chosen smooth diagonal data. The subsequent intrinsic
+normalization identifies the resulting map without those choices. This
+module does not compare with the bar cup product or cap product.
 -/
 
 public section
@@ -61,7 +61,8 @@ end Localization
 variable (R A : Type u) [CommRing R] [CommRing A] [Algebra R A] [Algebra.Smooth R A]
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem smoothDiagonalExtensionIso_unit (x : diagonal R A) :
+/-- The unit tensor maps to the original diagonal element after localizing. -/
+theorem smoothDiagonalExtensionIso_unit (x : diagonal R A) :
     let U := smoothDiagonalEnvelope R A
     (smoothDiagonalExtensionIso R A).hom
       ((1 : U) ⊗ₜ[Envelope R A,algebraMap (Envelope R A) U] x) = x := by
@@ -136,7 +137,8 @@ theorem smoothAffineHKRClass_pairing (n : ℕ) (z : ⋀[A]^n (Module.Dual A Ω[A
   rw [gradeClass_eq_form, smoothCohomologicalHKRHom_on_class]
 
 
-private theorem gradeClass_one_form (ell : Module.Dual A Ω[A⁄R]) :
+/-- A single exterior generator is represented by its Kähler functional cocycle. -/
+theorem smoothAffineHKRClass_one_form (ell : Module.Dual A Ω[A⁄R]) :
     smoothAffineHKRClass R A 1 (exteriorPower.ιMulti A 1 (fun _ => ell)) =
       smoothDiagonalCohomologyClass R A (ModuleCat.of A A) 1
         (ell.comp (exteriorPower.oneEquiv A Ω[A⁄R]).toLinearMap) := by
@@ -195,7 +197,8 @@ private theorem exists_lift_covector (ell : Module.Dual A Ω[A⁄R]) :
     rw [(extendCovector A g).map_add, F.map_add, hx, hy]
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem localized_form_on_wedge (M : ModuleCat.{u} A) (n : ℕ)
+/-- A form cocycle evaluates a local decomposable wedge on its reduced Kähler generators. -/
+theorem localized_form_on_wedge (M : ModuleCat.{u} A) (n : ℕ)
     (φ : (⋀[A]^n Ω[A⁄R]) →ₗ[A] M) (v : Fin n → smoothDiagonalGenerators R A) :
     letI : Algebra (smoothDiagonalEnvelope R A) A := (smoothDiagonalMultiplication R A).toAlgebra
     smoothDiagonalFormCocycle R A M n φ (exteriorPower.ιMulti (smoothDiagonalEnvelope R A) n v) =
@@ -478,12 +481,14 @@ private theorem gradeClass_unit :
   rw [gradeClass_zero_form, ← liftBack_form, localFormClass_zero_unit, liftBack_unit]
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem gradeClass_comp_left_one (n : ℕ) (ell : Module.Dual A Ω[A⁄R])
+/-- Left wedge by one Kähler functional is native Yoneda composition
+with its degree-one smooth HKR class. -/
+theorem smoothAffineHKRClass_comp_left_one (n : ℕ) (ell : Module.Dual A Ω[A⁄R])
     (z : ⋀[A]^n (Module.Dual A Ω[A⁄R])) :
     (smoothAffineHKRClass R A 1 (exteriorPower.ιMulti A 1 (fun _ => ell))).comp
         (smoothAffineHKRClass R A n z) (by omega) =
       smoothAffineHKRClass R A (n + 1) (wedge ell n z) := by
-  rw [gradeClass_one_form, gradeClass_eq_form R A n z, ← liftBack_form R A 1,
+  rw [smoothAffineHKRClass_one_form, gradeClass_eq_form R A n z, ← liftBack_form R A 1,
     ← liftBack_form R A n, ← liftBack_comp, localFormClass_comp_left_one, liftBack_form,
     gradeClass_eq_form]
   congr 1
@@ -514,13 +519,13 @@ private theorem gradeClass_comp_decomposable (a b : ℕ)
     let p : ⋀[A]^(a + b) T := (smoothAffineHKRClass R A (a + b)).symm (x.comp z rfl)
     have hd : (smoothAffineHKRClass R A (a + 1) (exteriorPower.ιMulti A (a + 1) f)).comp z h =
         smoothAffineHKRClass R A (a + b + 1) (wedge (f 0) (a + b) p) := by
-      rw [wedge_head a f, ← gradeClass_comp_left_one R A a (f 0)]
+      rw [wedge_head a f, ← smoothAffineHKRClass_comp_left_one R A a (f 0)]
       change (e.comp x (Nat.add_comm 1 a)).comp z h = _
       rw [Ext.comp_assoc e x z (Nat.add_comm 1 a) rfl (show 1 + a + b = a + b + 1 by omega)]
       have hp : x.comp z rfl = smoothAffineHKRClass R A (a + b) p :=
         ((smoothAffineHKRClass R A (a + b)).apply_symm_apply _).symm
       rw [hp]
-      exact gradeClass_comp_left_one R A (a + b) (f 0) p
+      exact smoothAffineHKRClass_comp_left_one R A (a + b) (f 0) p
     change (((smoothAffineHKRClass R A (a + b + 1)).symm
       ((smoothAffineHKRClass R A (a + 1) (exteriorPower.ιMulti A (a + 1) f)).comp z h)) : E) = _
     rw [hd, LinearEquiv.symm_apply_apply, wedge_coe]
