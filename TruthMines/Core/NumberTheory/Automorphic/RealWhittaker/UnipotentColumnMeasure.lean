@@ -67,8 +67,7 @@ private theorem act_coordinates_measurable (n:ℕ):Measurable (fun p:UpperCoordi
 private theorem act_coordinates_map (x:UpperCoordinates n):
     Measure.map (fun v=>(Unitriangular.ofUpper x).actVec v) volume=volume:=by
   let u:=Unitriangular.ofUpper x
-  have ht:u.toMatrix.IsUpperTriangular:=fun _ _ h=>u.below_diag_zero h
-  have hd:u.toMatrix.det=1:=by rw [Matrix.det_of_isUpperTriangular ht];simp
+  have hd:=u.det_toMatrix
   change Measure.map (Matrix.toLin' u.toMatrix) volume=volume
   rw [Real.map_matrix_volume_pi_eq_smul_volume_pi (by rw [hd];norm_num),hd]
   simp

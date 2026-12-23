@@ -1,5 +1,5 @@
 module
-public import TruthMines.Core.LinearAlgebra.Unitriangular.Basic
+public import TruthMines.Core.LinearAlgebra.Unitriangular.Determinant
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.UnipotentLevels
 public import TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.SphericalVector
 public import TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.UnipotentCoordinates
@@ -24,6 +24,9 @@ open scoped BigOperators
 namespace TruthMines.Core.NumberTheory.Automorphic.RealWhittaker
 set_option autoImplicit false
 variable {n:ℕ}
+
+theorem rootChart_det (x:UpperCoordinates n):(rootChart n x).val.val.det=1:=
+  (Unitriangular.ofUpper x).det_toMatrix
 
 /-- Standard real generic character with value exp(2πit) on every simple root. -/
 def realGenericCharacter (n:ℕ) :

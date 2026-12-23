@@ -45,13 +45,6 @@ theorem godementSectionKernel_real_norm (M:Gn (n+1) ℝ)(a:Fin (n+1)→ℂ)(p:Go
   unfold godementSectionKernel
   simp only [norm_prod,Complex.ofReal_prod,real_row_norm,nu_real]
 
-private theorem root_det (x:UpperCoordinates n):(rootChart n x).val.val.det=1:=by
-  let u:=Unitriangular.ofUpper x
-  change u.toMatrix.det=1
-  have hup:u.toMatrix.IsUpperTriangular:=fun _ _ h=>u.below_diag_zero h
-  rw [Matrix.det_of_isUpperTriangular hup]
-  simp
-
 private theorem continuous_section_at_root (a:Fin (n+1)→ℂ)(g:Gn (n+1) ℝ):
     Continuous fun z:UpperCoordinates (n+1)×GodementRows n=>
       godementSectionKernel ((rootChart (n+1) z.1).val*g) a z.2:=by
@@ -73,13 +66,6 @@ private theorem continuous_section_at_root (a:Fin (n+1)→ℂ)(g:Gn (n+1) ℝ):
   · apply Complex.continuous_ofReal.comp
     apply Real.continuous_exp.comp
     exact continuous_const.mul (continuous_finsetSum _ (fun j _=>(cw i j).pow 2))
-
-private theorem root_inverse_character_continuous (n:ℕ):
-    Continuous fun x:UpperCoordinates n=>(((realGenericCharacter n (rootChart n x))⁻¹:Circle):ℂ):=by
-  have hu:Continuous (fun x:UpperCoordinates n=>StandardCharacter.simpleRootSum (rootChart n x)):=by
-    unfold StandardCharacter.simpleRootSum
-    exact continuous_finsetSum _ (fun p _=>(continuous_rootMatrix n).matrix_elem p.1 p.2)
-  exact continuous_subtype_val.comp ((Real.continuous_fourierChar.comp hu).inv)
 
 /-- The tensor of the true Jacquet phase with the rectangular Gaussian
 section, in ordinary Lebesgue coordinates on the two actual matrix groups. -/
@@ -107,7 +93,7 @@ private theorem integral_section_norm (a:Fin (n+1)→ℂ)(ha:StrictAnti (fun i=>
   let M:=(rootChart (n+1) x).val*g
   have hd:M.val.det=g.val.det:=by
     change (((rootChart (n+1) x).val.val)*g.val).det=_
-    rw [Matrix.det_mul,root_det,one_mul]
+    rw [Matrix.det_mul,rootChart_det,one_mul]
   have H:=(godement_spherical_section M b (nu_positive_of_chamber b hb)).2
   rw [hd] at H
   have mass:(((∫p:GodementRows n,‖godementSectionKernel M a p‖):ℝ):ℂ)=
@@ -169,7 +155,7 @@ theorem gaussian_unfolds_jacquet (a:Fin (n+1)→ℂ)(ha:StrictAnti (fun i=>(a i)
   have H:=(godement_spherical_section M a (nu_positive_of_chamber a ha)).2
   have hd:M.val.det=g.val.det:=by
     change (((rootChart (n+1) x).val.val)*g.val).det=_
-    rw [Matrix.det_mul,root_det,one_mul]
+    rw [Matrix.det_mul,rootChart_det,one_mul]
   rw [hd] at H
   simp only [F,godementJacquetKernel,integral_mul_const]
   change (2^n*((∫p:GodementRows n,godementSectionKernel M a p)*_))*c=gam*(_*_)

@@ -64,27 +64,13 @@ private theorem prefix_dot (M:Gn (n+1) ℝ)(p:GodementRows n)(i:Fin n)(j:Fin (n+
 
 theorem godementSectionKernel_matrix (M:Gn (n+1) ℝ)(a:Fin (n+1)→ℂ)(p:GodementRows n):
     godementSectionKernel M a p=godementRowWeight a p*
-      matrixGaussian ((godementRowGroup p).val*leadingRows M.val):=by
-  unfold godementSectionKernel godementRowWeight originalGodementRow matrixGaussian
+      GodementJacquet.rectangularGaussian ((godementRowGroup p).val*leadingRows M.val):=by
+  unfold godementSectionKernel godementRowWeight originalGodementRow
+  rw [GodementJacquet.rectangularGaussian_rows]
   simp_rw [prefix_dot M p]
   rw [Finset.prod_mul_distrib]
   congr 1
   rw [←Complex.ofReal_prod,←Real.exp_sum,Finset.mul_sum]
-
-/-- Left multiplication by an actual orthogonal matrix does not change
-the Gaussian on rectangular matrices of any number of columns. -/
-theorem matrixGaussian_left_orthogonal {κ:Type*}[Fintype κ](K:Gn n ℝ)
-    (hK:K.val∈Matrix.orthogonalGroup (Fin n) ℝ)(A:Matrix (Fin n) κ ℝ):
-    matrixGaussian (K.val*A)=matrixGaussian A:=by
-  have eq:(K.val*A)ᵀ*(K.val*A)=Aᵀ*A:=by
-    rw [Matrix.transpose_mul,Matrix.mul_assoc,←Matrix.mul_assoc K.valᵀ K.val A,
-      (Matrix.mem_orthogonalGroup_iff' _ _).mp hK,Matrix.one_mul]
-  have col (j:κ):(∑i:Fin n,((K.val*A) i j)^2)=∑i:Fin n,(A i j)^2:=by
-    simpa only [Matrix.mul_apply,Matrix.transpose_apply,sq] using congrArg (fun B:Matrix κ κ ℝ=>B j j) eq
-  unfold matrixGaussian
-  rw [Finset.sum_comm]
-  simp_rw [col]
-  rw [Finset.sum_comm]
 
 end TruthMines.Core.NumberTheory.Automorphic.RealWhittaker
 end

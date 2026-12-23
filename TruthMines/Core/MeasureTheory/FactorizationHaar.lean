@@ -86,6 +86,25 @@ theorem map_compactSubgroup_mul_right (μ : Measure G) [IsHaarMeasure μ]
   rw [Measure.map_apply ht P.isCompact.measurableSet, hP] at h₁
   exact h₁.trans h₂.symm
 
+omit [LocallyCompactSpace G] [T2Space G] in
+/-- A sigma-finite bi-invariant measure is inversion invariant. Compare it
+with its inversion pushforward on the symmetric compact set C ∪ C⁻¹. -/
+theorem invInvariant_of_left_right (μ : Measure G) [SigmaFinite μ]
+    [IsMulLeftInvariant μ] [IsMulRightInvariant μ] (C : PositiveCompacts G) :
+    IsInvInvariant μ := by
+  let P : PositiveCompacts G :=
+    ⟨⟨(C : Set G) ∪ (C : Set G)⁻¹, C.isCompact.union C.isCompact.inv⟩,
+      C.interior_nonempty.mono (interior_mono subset_union_left)⟩
+  let _ : SigmaFinite μ.inv := (MeasurableEquiv.inv G).sigmaFinite_map
+  have hp : μ.inv (P : Set G) = μ P := by
+    rw [Measure.inv_apply]
+    congr 1
+    ext x
+    change (x⁻¹ ∈ (C : Set G) ∨ (x⁻¹)⁻¹ ∈ (C : Set G)) ↔
+      (x ∈ (C : Set G) ∨ x⁻¹ ∈ (C : Set G))
+    rw [inv_inv, or_comm]
+  exact ⟨(haarMeasure_unique μ.inv P).trans (hp ▸ (haarMeasure_unique μ P).symm)⟩
+
 /-- In Iwasawa coordinates, pulling back genuine group Haar gives
 a genuine Haar measure of the product group. The right factor is inverted
 in the multiplication map. -/

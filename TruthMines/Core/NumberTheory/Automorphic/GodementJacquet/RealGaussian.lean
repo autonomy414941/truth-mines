@@ -31,18 +31,51 @@ namespace TruthMines.Core.NumberTheory.Automorphic.GodementJacquet
 
 local notation "Mat[" n "]" => Matrix (Fin n) (Fin n) ℝ
 
-def matrixEnergy {n : ℕ} (A : Mat[n]) : ℝ :=
-  ∑ j : Fin n, ∑ i : Fin n, (A i j) ^ 2
+/-- Squared Frobenius norm of a rectangular real matrix, in column order. -/
+def rectangularEnergy {ι κ : Type*} [Fintype ι] [Fintype κ] (A : Matrix ι κ ℝ) : ℝ :=
+  ∑ j, ∑ i, (A i j) ^ 2
+
+def matrixEnergy {n : ℕ} (A : Mat[n]) : ℝ := rectangularEnergy A
+
+theorem matrixEnergy_eq_sum_sq {n : ℕ} (A : Mat[n]) :
+    matrixEnergy A = ∑ j : Fin n, ∑ i : Fin n, (A i j) ^ 2 := rfl
+
+/-- Left orthogonal invariance uses the column Gram matrix for any number
+of columns, including the matrices in rectangular Godement sections. -/
+theorem rectangularEnergy_mul_left {n : ℕ} {κ : Type*} [Fintype κ]
+    (K : Mat[n]) (hK : K ∈ Matrix.orthogonalGroup (Fin n) ℝ) (A : Matrix (Fin n) κ ℝ) :
+    rectangularEnergy (K * A) = rectangularEnergy A := by
+  have eq : (K * A)ᵀ * (K * A) = Aᵀ * A := by
+    rw [Matrix.transpose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc Kᵀ K A,
+      (Matrix.mem_orthogonalGroup_iff' _ _).mp hK, Matrix.one_mul]
+  apply Finset.sum_congr rfl
+  intro j _
+  simpa only [Matrix.mul_apply, Matrix.transpose_apply, sq] using
+    congrArg (fun B : Matrix κ κ ℝ => B j j) eq
+
+def rectangularGaussian {ι κ : Type*} [Fintype ι] [Fintype κ] (A : Matrix ι κ ℝ) : ℂ :=
+  (Real.exp (-Real.pi * rectangularEnergy A) : ℂ)
+
+theorem rectangularGaussian_rows {ι κ : Type*} [Fintype ι] [Fintype κ] (A : Matrix ι κ ℝ) :
+    rectangularGaussian A = (Real.exp (-Real.pi * (∑ i, ∑ j, (A i j)^2)) : ℂ) := by
+  unfold rectangularGaussian rectangularEnergy
+  rw [Finset.sum_comm]
+
+theorem rectangularGaussian_mul_left {n : ℕ} {κ : Type*} [Fintype κ]
+    (K : Mat[n]) (hK : K ∈ Matrix.orthogonalGroup (Fin n) ℝ) (A : Matrix (Fin n) κ ℝ) :
+    rectangularGaussian (K * A) = rectangularGaussian A := by
+  unfold rectangularGaussian
+  rw [rectangularEnergy_mul_left K hK A]
 
 theorem matrixEnergy_eq_row {n : ℕ} (A : Mat[n]) :
     matrixEnergy A = ∑ i : Fin n, (A * Aᵀ) i i := by
-  unfold matrixEnergy
+  simp only [matrixEnergy_eq_sum_sq]
   rw [Finset.sum_comm]
   simp only [Matrix.mul_apply, Matrix.transpose_apply, pow_two]
 
 theorem matrixEnergy_transpose {n : ℕ} (A : Mat[n]) :
     matrixEnergy Aᵀ = matrixEnergy A := by
-  unfold matrixEnergy
+  simp only [matrixEnergy_eq_sum_sq]
   simp only [Matrix.transpose_apply]
   rw [Finset.sum_comm]
 
@@ -57,20 +90,17 @@ theorem matrixEnergy_mul_right_orthogonal {n : ℕ} (A K : Mat[n])
 theorem matrixEnergy_mul_left_orthogonal {n : ℕ} (K A : Mat[n])
     (hK : K ∈ Matrix.orthogonalGroup (Fin n) ℝ) :
     matrixEnergy (K * A) = matrixEnergy A := by
-  calc
-    _ = matrixEnergy (Aᵀ * Kᵀ) := by rw [← Matrix.transpose_mul, matrixEnergy_transpose]
-    _ = matrixEnergy Aᵀ := by
-      apply matrixEnergy_mul_right_orthogonal
-      apply (Matrix.mem_orthogonalGroup_iff _ _).2
-      rw [Matrix.transpose_transpose]
-      exact (Matrix.mem_orthogonalGroup_iff' _ _).1 hK
-    _ = _ := matrixEnergy_transpose A
+  exact rectangularEnergy_mul_left K hK A
 
 def matrixGaussian {n : ℕ} (A : Mat[n]) : ℂ :=
   (Real.exp (-Real.pi * matrixEnergy A) : ℂ)
 
+theorem matrixGaussian_eq_rectangular {n : ℕ} (A : Mat[n]) :
+    matrixGaussian A = rectangularGaussian A := rfl
+
 theorem matrixGaussian_continuous (n : ℕ) : Continuous (matrixGaussian (n := n)) := by
-  unfold matrixGaussian matrixEnergy
+  unfold matrixGaussian
+  simp only [matrixEnergy_eq_sum_sq]
   have hm (i j : Fin n) : Continuous (fun A : Mat[n] => A i j) :=
     (continuous_apply j).comp (continuous_apply i)
   exact Complex.continuous_ofReal.comp <| Real.continuous_exp.comp <|
@@ -86,8 +116,8 @@ theorem matrixGaussian_mul_right {n : ℕ} (A K : Mat[n])
 theorem matrixGaussian_mul_left {n : ℕ} (K A : Mat[n])
     (hK : K ∈ Matrix.orthogonalGroup (Fin n) ℝ) :
     matrixGaussian (K*A) = matrixGaussian A := by
-  rw [matrixGaussian, matrixEnergy_mul_left_orthogonal K A hK]
-  rfl
+  rw [matrixGaussian_eq_rectangular, matrixGaussian_eq_rectangular]
+  exact rectangularGaussian_mul_left K hK A
 
 theorem abs_det_of_realOrthogonal {n : ℕ} {K : Mat[n]}
     (hK : K ∈ Matrix.orthogonalGroup (Fin n) ℝ) : |K.det| = 1 := by
@@ -112,7 +142,7 @@ theorem matrixEnergy_upper {n : ℕ} (b : positiveBorel n) :
       ∑ j : Fin n, ∑ i : Fin (j.val + 1), ((upperEntries b).val j i) ^ 2 := by
   classical
   have ht := ((mem_positiveBorel_iff n b.val).1 b.property).1
-  unfold matrixEnergy
+  simp only [matrixEnergy_eq_sum_sq]
   apply Finset.sum_congr rfl
   intro j _
   let e := columnIndexEmbedding j
@@ -232,7 +262,7 @@ theorem realMatrixFrobenius_norm_sq {n : ℕ} (A : Mat[n]) :
   rw [← real_inner_self_eq_norm_sq, PiLp.inner_apply]
   simp only [Real.inner_apply]
   change (∑ p : Fin n × Fin n, A p.1 p.2 * A p.1 p.2) = _
-  rw [Fintype.sum_prod_type, matrixEnergy, Finset.sum_comm]
+  rw [Fintype.sum_prod_type, matrixEnergy_eq_sum_sq, Finset.sum_comm]
   simp only [pow_two]
 
 /-- The matrix Gaussian as a Schwartz function for the operator norm on

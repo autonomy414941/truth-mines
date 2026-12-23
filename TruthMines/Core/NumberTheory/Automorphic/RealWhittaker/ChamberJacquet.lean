@@ -24,6 +24,15 @@ private theorem exponent_formula (a:Fin n→ℂ)(i:Fin n):
     Complex.natCast_re,Complex.one_re,eq]
   ring
 
+theorem root_inverse_character_continuous (n:ℕ):
+    Continuous fun x:UpperCoordinates n=>(((realGenericCharacter n (rootChart n x))⁻¹:Circle):ℂ):=by
+  have hv:Continuous (fun x:UpperCoordinates n=>(rootChart n x).val):=
+    (generalLinearGroup_val_isEmbedding (F:=ℝ) n).isInducing.continuous_iff.mpr (continuous_rootMatrix n)
+  have hchart:Continuous (fun x:UpperCoordinates n=>rootChart n x):=
+    hv.subtype_mk (fun x=>(rootChart n x).property)
+  exact continuous_subtype_val.comp ((Real.continuous_fourierChar.comp
+    (StandardCharacter.continuous_simpleRootSum.comp hchart)).inv)
+
 theorem jacquetIntegrand_measurable (a:Fin n→ℂ)(g:Gn n ℝ):Measurable (jacquetIntegrand a g):=by
   let B:=fun x:UpperCoordinates n=>Gn.w0 n ℝ*(rootChart n x).val*g
   have hb:Continuous (fun x=>(B x).val):=
@@ -31,12 +40,7 @@ theorem jacquetIntegrand_measurable (a:Fin n→ℂ)(g:Gn n ℝ):Measurable (jacq
   have hv:Measurable (fun x=>sphericalVector a (B x)):=by
     exact ((sphericalVector_continuous a).comp
       ((generalLinearGroup_val_isEmbedding (F:=ℝ) n).isInducing.continuous_iff.mpr hb)).measurable
-  have hu:Continuous (fun x:UpperCoordinates n=>StandardCharacter.simpleRootSum (rootChart n x)):=by
-    unfold StandardCharacter.simpleRootSum
-    exact continuous_finsetSum _ (fun p _=>(continuous_rootMatrix n).matrix_elem p.1 p.2)
-  have hg:Continuous (fun x:UpperCoordinates n=>realGenericCharacter n (rootChart n x)):=
-    Real.continuous_fourierChar.comp hu
-  exact hv.mul (continuous_subtype_val.comp hg.inv).measurable
+  exact hv.mul (root_inverse_character_continuous n).measurable
 
 theorem norm_jacquetIntegrand_one (a:Fin n→ℂ)(x:UpperCoordinates n):
     ‖jacquetIntegrand a 1 x‖=rowDensity (reverseSpectralExponent a) x:=by

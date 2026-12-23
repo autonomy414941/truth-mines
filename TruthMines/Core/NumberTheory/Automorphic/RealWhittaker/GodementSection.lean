@@ -1,4 +1,5 @@
 module
+public import TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.RealGaussian
 public import TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.GodementPivots
 public import Mathlib.MeasureTheory.Integral.Pi
 /-! # The Godement Gaussian realization on the actual real general linear group
@@ -24,11 +25,7 @@ theorem flagPivot_prod (M:Gn n ℝ):(∏i, flagPivot M i)=|M.val.det|:=by
     have hu:L.valᵀ.IsUpperTriangular:=fun _ _ h=>ht _ _ h
     rw [Matrix.det_of_isUpperTriangular hu]
     simp only [Matrix.transpose_apply,hd]
-  have eq:=congrArg Matrix.det ((Matrix.mem_orthogonalGroup_iff _ _).mp hK)
-  rw [Matrix.det_mul,Matrix.det_transpose,Matrix.det_one] at eq
-  have ad:|K.val.det|=1:=by
-    have hsq:|K.val.det|^2=1:=by rw [sq_abs,sq,eq]
-    nlinarith [abs_nonneg K.val.det]
+  have ad:=GodementJacquet.abs_det_of_realOrthogonal hK
   have pos:0<∏i,flagPivot M i:=Finset.prod_pos (fun i _=>flagPivot_pos M i)
   calc
     _=|L.val.det| * |K.val.det|:=by rw [dL,ad,mul_one,abs_of_pos pos]

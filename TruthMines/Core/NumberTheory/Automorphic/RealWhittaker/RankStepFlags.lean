@@ -130,11 +130,6 @@ theorem prefixVolume_full (A:Matrix (Fin n) (Fin n) ℝ):prefixVolume A n le_rfl
   change Real.sqrt (A*Aᵀ).det=_
   rw [Matrix.det_mul,Matrix.det_transpose,←sq,Real.sqrt_sq_eq_abs]
 
-private theorem unitriangular_det (u:Unitriangular n ℝ):u.toMatrix.det=1:=by
-  have h:u.toMatrix.IsUpperTriangular:=fun _ _ h=>u.below_diag_zero h
-  rw [Matrix.det_of_isUpperTriangular h]
-  simp
-
 /-- The first Iwasawa coordinate not inherited from the lower rank is the
 inverse product of the positive diagonal coordinates of the column factor. -/
 theorem diagonalCoordinate_rankStep_zero (x:UpperCoordinates n)(v:Fin n→ℝ):
@@ -150,10 +145,10 @@ theorem diagonalCoordinate_rankStep_zero (x:UpperCoordinates n)(v:Fin n→ℝ):
   have H:(Gn.diag d*(rootChart n z).val).val.det=∏i,(d i:ℝ):=by
     rw [Units.val_mul,Matrix.det_mul,Gn.val_diag,Matrix.det_diagonal]
     change _*(Unitriangular.ofUpper z).toMatrix.det=_
-    rw [unitriangular_det,mul_one]
+    rw [Unitriangular.det_toMatrix,mul_one]
   rw [diagonalCoordinate_longWeyl_prefix]
   change prefixVolume U.toMatrix (n+1) _ / prefixVolume U.toMatrix n _=_
-  rw [prefixVolume_full,unitriangular_det,abs_one,prefixVolume_rankStep x v le_rfl,
+  rw [prefixVolume_full,Unitriangular.det_toMatrix,abs_one,prefixVolume_rankStep x v le_rfl,
     prefixVolume_full,H,abs_of_pos (Finset.prod_pos (fun i _=>rankStepDiagonal_pos v i)),one_div]
 
 end TruthMines.Core.NumberTheory.Automorphic.RealWhittaker
