@@ -6,6 +6,8 @@ public import TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.StandardL
 
 import Mathlib.MeasureTheory.Integral.Prod
 
+import TruthMines.Core.MeasureTheory.HaarAverage
+
 /-! Removal of the hyperspecial average by actual Haar invariance and Fubini. -/
 
 @[expose] public noncomputable section
@@ -109,30 +111,12 @@ theorem sphericalZeta_of_vectorZeta (α : Fin n → ℂˣ) (s : ℂ)
     inferInstanceAs (LocallyCompactSpace (Fin n → Fin n → (Place.fin v).Completion))
   have : LocallyCompactSpace Gv := (matrixVal_isOpenEmbedding v n).locallyCompactSpace
   have : SecondCountableTopology Gv := generalLinearGroup_secondCountable n
-  let F := vectorZetaIntegrand v α s
-  let B : Kv × Gv → ℂ := fun p => F (p.1.val * p.2)
-  have hB : Measurable B :=
-    (vectorZetaIntegrand_measurable v α s).comp
-      ((measurable_subtype_coe.comp measurable_fst).mul measurable_snd)
-  have hN (k : Kv) : (∫ g, ‖B (k,g)‖ ∂μ) = ∫ g, ‖F g‖ ∂μ := by
-    simpa [B] using ((measurePreserving_mul_left μ k.val).integral_comp
-      (MeasurableEquiv.mulLeft k.val).measurableEmbedding (fun g : Gv => ‖F g‖))
-  have hJ : Integrable B (κ.prod μ) := by
-    refine (integrable_prod_iff hB.aestronglyMeasurable).2 ⟨?_, ?_⟩
-    · exact Filter.Eventually.of_forall fun k =>
-        (measurePreserving_mul_left μ (k : Gv)).integrable_comp_of_integrable h
-    · simp only [hN]
-      exact integrable_const _
-  have hAvg : (fun g => ∫ k : Kv, B (k,g) ∂κ) = sphericalZetaIntegrand v α κ s :=
+  have hAvg := TruthMines.Core.HaarAverage.integral_leftSubgroupAverage _ κ μ
+    (vectorZetaIntegrand v α s) (vectorZetaIntegrand_measurable v α s) h
+  have hEq : (fun g : Gv => ∫ k : Kv, vectorZetaIntegrand v α s (k.val * g) ∂κ) =
+      sphericalZetaIntegrand v α κ s :=
     funext (integral_vectorZetaIntegrand_left v α s κ)
-  refine ⟨hAvg ▸ hJ.integral_prod_right, ?_⟩
-  have hFub : (∫ k : Kv, ∫ g, B (k,g) ∂μ ∂κ) = ∫ g, ∫ k : Kv, B (k,g) ∂κ ∂μ :=
-    integral_integral_swap (f := fun k g => B (k,g)) hJ
-  change (∫ g, sphericalZetaIntegrand v α κ s g ∂μ) = _
-  rw [← hAvg, ← hFub]
-  have hK (k : Kv) : (∫ g, B (k,g) ∂μ) = ∫ g, F g ∂μ := by
-    simpa [B] using ((measurePreserving_mul_left μ k.val).integral_comp
-      (MeasurableEquiv.mulLeft k.val).measurableEmbedding F)
-  simp [hK, F]
+  rw [hEq] at hAvg
+  exact hAvg
 
 end TruthMines.Core.NumberTheory.Automorphic.GodementJacquet

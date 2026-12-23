@@ -399,14 +399,7 @@ theorem map_rawBorelHomeomorph (n : ℕ) :
   have he₁ := (isOpen_positiveDiagonal n).isOpenEmbedding_subtypeVal.measurableEmbedding
   have he : MeasurableEmbedding e := he₁.prodMap MeasurableEmbedding.id
   have hφ := (upperCoordinate_isOpenEmbedding n).measurableEmbedding
-  have hsφ : range (upperCoordinate n) = positiveColumns n := by
-    ext U
-    constructor
-    · rintro ⟨b, rfl⟩
-      exact (upperEntries b).property
-    · intro hU
-      refine ⟨upperOfEntries ⟨U,hU⟩, ?_⟩
-      exact congrArg Subtype.val ((upperEntriesEquiv n).apply_symm_apply ⟨U,hU⟩)
+  have hsφ := upperCoordinate_range n
   have hsE : S = splitColumnsHomeomorph n '' positiveColumns n := (splitColumns_image n).symm
   apply he.map_injective
   rw [Measure.map_map he.measurable (rawBorelHomeomorph n).continuous.measurable]

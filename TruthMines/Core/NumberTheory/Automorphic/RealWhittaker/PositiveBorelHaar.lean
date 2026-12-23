@@ -275,6 +275,16 @@ def upperCoordinate (n : ℕ) (g : positiveBorel n) : Columns n :=
 theorem upperCoordinate_isOpenEmbedding (n : ℕ) : IsOpenEmbedding (upperCoordinate n) :=
   (isOpen_positiveColumns n).isOpenEmbedding_subtypeVal.comp (upperEntriesHomeomorph n).isOpenEmbedding
 
+theorem upperCoordinate_range (n : ℕ) :
+    Set.range (upperCoordinate n) = positiveColumns n := by
+  ext U
+  constructor
+  · rintro ⟨b,rfl⟩
+    exact (upperEntries b).property
+  · intro hU
+    refine ⟨upperOfEntries ⟨U,hU⟩, ?_⟩
+    exact congrArg Subtype.val ((upperEntriesEquiv n).apply_symm_apply _)
+
 def upperAddMeasure (n : ℕ) : Measure (positiveBorel n) :=
   (volume : Measure (Columns n)).comap (upperCoordinate n)
 

@@ -221,6 +221,29 @@ It supplies the measure normalization for subsequent archimedean
 Godement–Jacquet and Whittaker/Stade integrals; it does not evaluate those
 integrals or assert a global functional equation.
 
+## The real spherical Godement–Jacquet integral
+
+[GodementJacquet/RealSphericalIntegral.lean](GodementJacquet/RealSphericalIntegral.lean)
+proves the real spherical case of
+[Humphries, Theorem 4.23 and Proposition 8.20](https://www.cambridge.org/core/journals/journal-of-the-institute-of-mathematics-of-jussieu/article/archimedean-newform-theory-for-operatorname-mathrm-gln/5B8EF22457D0AAB4E6282B6ABEAC5032).
+For every rank and every parameter family with Re(s + aᵢ) > 0, the true
+Godement–Jacquet integral of the normalized compact-picture coefficient
+against the matrix Schwartz Gaussian is absolutely convergent and equals
+∏ᵢ Γℝ(s + aᵢ). The measure is the same real Iwasawa Haar probability
+normalization on the compact factor described above.
+
+[RealWhittaker/SphericalVector.lean](RealWhittaker/SphericalVector.lean)
+uses the existing positive Gram diagonal for the inducing section.
+[GodementJacquet/RealGaussian.lean](GodementJacquet/RealGaussian.lean) turns
+the existing Euclidean Schwartz Gaussian into the actual matrix Gaussian
+and proves the upper-entry Mellin product. On the positive Borel, the
+determinant, normalized inducing character, and Haar powers leave exactly
+the exponent s + aᵢ − 1 on each positive diagonal. The off-diagonal
+Gaussians integrate to one. Finally, an absolutely integrable compact
+average gives the normalized matrix coefficient identity. The argument
+does not claim the nonspherical or complex-place case, or a global
+functional equation.
+
 ## Unramified Hecke automorphic induction and its Galois-orbit fiber
 
 [HeckeInduction.lean](HeckeInduction.lean) extends
