@@ -16,7 +16,8 @@ of edges `setBer(G.edgeSet, p)`: every edge of `G` is open independently with pr
 * `cluster G ω x`, `theta G x p`, `criticalProbability G x`: the open cluster, the percolation
   probability, and the critical probability `sup {p | θ(p) = 0}`.
 
-The file determines finite sets of edges on which these events depend, for finite `S` and `Λ`.
+The file contains the elementary properties of clusters and determines finite sets of edges on which
+these events depend, for finite `S` and `Λ`.
 -/
 
 @[expose] public section
@@ -147,6 +148,94 @@ theorem connectedIn_univ : ConnectedIn G ω Set.univ x y ↔ (openGraph G ω).Re
 theorem mem_cluster_iff : y ∈ cluster G ω x ↔ ConnectedIn G ω Set.univ x y :=
   connectedIn_univ.symm
 
+/-! ## Clusters -/
+
+theorem self_mem_cluster (ω : Set (Sym2 V)) (x : V) : x ∈ cluster G ω x :=
+  SimpleGraph.Reachable.refl x
+
+theorem mem_cluster_comm : y ∈ cluster G ω x ↔ x ∈ cluster G ω y :=
+  ⟨SimpleGraph.Reachable.symm, SimpleGraph.Reachable.symm⟩
+
+theorem mem_cluster_trans (hy : y ∈ cluster G ω x) (hz : z ∈ cluster G ω y) :
+    z ∈ cluster G ω x :=
+  SimpleGraph.Reachable.trans hy hz
+
+theorem cluster_eq_of_mem (h : y ∈ cluster G ω x) : cluster G ω y = cluster G ω x :=
+  Set.ext fun _ ↦ ⟨mem_cluster_trans h, mem_cluster_trans (mem_cluster_comm.1 h)⟩
+
+theorem cluster_mono (h : ω ⊆ ω') (x : V) : cluster G ω x ⊆ cluster G ω' x :=
+  fun _ hy ↦ mem_cluster_iff.2 ((mem_cluster_iff.1 hy).mono h subset_rfl)
+
+theorem mem_cluster_of_adj (hy : y ∈ cluster G ω x) (h : G.Adj y z) (ho : s(y, z) ∈ ω) :
+    z ∈ cluster G ω x :=
+  mem_cluster_trans hy (openGraph_adj.2 ⟨h, ho⟩).reachable
+
+/-- A set of vertices which contains `x` and is closed under open edges contains the cluster. -/
+theorem cluster_subset {S : Set V} (hx : x ∈ S) (h : ∀ a ∈ cluster G ω x, a ∈ S →
+    ∀ b, G.Adj a b → s(a, b) ∈ ω → b ∈ S) : cluster G ω x ⊆ S := by
+  intro y hy
+  obtain ⟨-, hy⟩ := connectedIn_iff.1 (mem_cluster_iff.1 hy)
+  induction hy with
+  | refl => exact hx
+  | @tail b c hb hbc ih =>
+    have hadj := openGraph_adj.1 hbc.1
+    exact h b (mem_cluster_iff.2 (connectedIn_iff.2 ⟨trivial, hb⟩))
+      (ih (mem_cluster_iff.2 (connectedIn_iff.2 ⟨trivial, hb⟩))) c hadj.1 hadj.2
+
+/-- The cluster is determined by the edges which meet it. -/
+theorem cluster_congr (h : ∀ a ∈ cluster G ω x, ∀ b, G.Adj a b → (s(a, b) ∈ ω ↔ s(a, b) ∈ ω')) :
+    cluster G ω' x = cluster G ω x :=
+  (cluster_subset (self_mem_cluster ω x) fun _ _ ha b hab ho ↦
+    mem_cluster_of_adj ha hab ((h _ ha b hab).2 ho)).antisymm
+  (cluster_subset (self_mem_cluster ω' x) fun a ha ha' b hab ho ↦
+    mem_cluster_of_adj ha' hab ((h a ha b hab).1 ho))
+
+/-- Opening the edge `s(x, z)` joins at most the clusters of `x` and `z`. -/
+theorem cluster_insert_subset : cluster G (insert s(x, z) ω) x ⊆ cluster G ω x ∪ cluster G ω z := by
+  refine cluster_subset (.inl (self_mem_cluster ω x)) fun a _ ha b hab ho ↦ ?_
+  rcases ho with ho | ho
+  · rcases Sym2.eq_iff.1 ho with ⟨-, rfl⟩ | ⟨-, rfl⟩
+    · exact .inr (self_mem_cluster ω b)
+    · exact .inl (self_mem_cluster ω b)
+  · exact ha.imp (mem_cluster_of_adj · hab ho) (mem_cluster_of_adj · hab ho)
+
+/-- Points of a cluster are joined inside a large set of an exhaustion of the cluster. -/
+theorem exists_connectedIn_of_mem_cluster {S : ℕ → Set V} (hS : Monotone S)
+    (hcov : ∀ z ∈ cluster G ω x, ∃ n, z ∈ S n) (hy : y ∈ cluster G ω x) :
+    ∃ n, ConnectedIn G ω (S n) x y := by
+  refine cluster_subset (S := {y | ∃ n, ConnectedIn G ω (S n) x y}) ?_ (fun a ha h b hab ho ↦ ?_) hy
+  · obtain ⟨n, hn⟩ := hcov x (self_mem_cluster ω x)
+    exact ⟨n, .refl hn⟩
+  · obtain ⟨n, hn⟩ := h
+    obtain ⟨k, hk⟩ := hcov b (mem_cluster_of_adj ha hab ho)
+    refine ⟨max n k, (hn.mono subset_rfl (hS (le_max_left n k))).trans
+      (.of_adj (openGraph_adj.2 ⟨hab, ho⟩) (hS (le_max_left n k) hn.right_mem)
+        (hS (le_max_right n k) hk))⟩
+
+/-- An automorphism of the graph maps open paths to open paths. -/
+theorem ConnectedIn.map (φ : G ≃g G) (h : ConnectedIn G (Sym2.map φ ⁻¹' ω) S x y)
+    (hS : ∀ z ∈ S, φ z ∈ T) : ConnectedIn G ω T (φ x) (φ y) := by
+  obtain ⟨hx, h⟩ := connectedIn_iff.1 h
+  refine connectedIn_iff.2 ⟨hS x hx, h.lift φ fun a b hab ↦ ⟨?_, hS b hab.2⟩⟩
+  have hadj := openGraph_adj.1 hab.1
+  exact openGraph_adj.2 ⟨φ.map_adj_iff.2 hadj.1, hadj.2⟩
+
+theorem mem_cluster_map (φ : G ≃g G) :
+    φ y ∈ cluster G ω (φ x) ↔ y ∈ cluster G (Sym2.map φ ⁻¹' ω) x := by
+  let ψ : openGraph G (Sym2.map φ ⁻¹' ω) ≃g openGraph G ω :=
+    { toEquiv := φ.toEquiv
+      map_rel_iff' := by intro a b; simp [φ.map_adj_iff] }
+  exact ψ.reachable_iff (u := x) (v := y)
+
+/-- Automorphisms of the graph preserve the law of percolation. -/
+theorem setBernoulli_preimage_automorphism (φ : G ≃g G) {A : Set (Set (Sym2 V))}
+    (hA : MeasurableSet A) (p : I) :
+    setBer(G.edgeSet, p) {ω | Sym2.map φ ⁻¹' ω ∈ A} = setBer(G.edgeSet, p) A :=
+  setBernoulli_preimage_of_injective (Sym2.map.injective φ.injective)
+    (fun e ↦ by induction e; simp [φ.map_adj_iff]) hA p
+
+/-! ## Escape events -/
+
 namespace Escapes
 
 theorem mono (h : Escapes G ω T Λ x) (hω : ω ⊆ ω') (hS : T ⊆ S) : Escapes G ω' S Λ x :=
@@ -227,6 +316,16 @@ theorem dependsOn_connectedIn (S : Finset V) (x y : V) :
   refine ConnectedIn.transfer h fun a b ha hb hab hω ↦ (H _ ⟨?_, ?_⟩).1 hω
   · exact mem_edgesMeeting.2 ⟨hab, a, ha.right_mem, by simp⟩
   · simpa using ⟨ha.right_mem, hb.right_mem⟩
+
+theorem measurableSet_connectedIn (S : Finset V) (x y : V) :
+    MeasurableSet {ω | ConnectedIn G ω S x y} :=
+  measurableSet_of_dependsOn (F := edgesMeeting G S)
+    ((dependsOn_connectedIn S x y).mono fun _ h ↦ h.1)
+
+theorem measurableSet_escapes (Λ : Finset V) (T : Set V) (x : V) :
+    MeasurableSet {ω | Escapes G ω T Λ x} :=
+  measurableSet_of_dependsOn (F := edgesMeeting G Λ)
+    ((dependsOn_escapes Λ T x).mono fun _ h ↦ h.1)
 
 /-- The cluster of `x` in `S` is explored through edges in `S` which meet the cluster. -/
 theorem dependsOn_clusterIn_eq (S : Finset V) (x : V) (C : Set V) (hx : x ∈ S) :

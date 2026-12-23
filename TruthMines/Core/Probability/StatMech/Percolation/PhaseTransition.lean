@@ -13,7 +13,7 @@ public import TruthMines.Core.Probability.StatMech.Percolation.PlanarDuality
 * `le_theta_of_half_lt`: `θ(p) ≥ (2 p - 1) / p` for `d ≥ 2` and `p > 1 / 2`.
 
 The upper bound is one of the two inequalities in the Harris–Kesten theorem `p_c(ℤ²) = 1 / 2`. The
-other one, `p_c(ℤ²) ≥ 1 / 2` (Harris), is not proved here.
+other one, `p_c(ℤ²) ≥ 1 / 2` (Harris), is proved in `HarrisKesten.lean`.
 
 References: H. Duminil-Copin and V. Tassion, *Enseign. Math.* 62 (2016) 199–206, remarks after
 Theorem 1.1; H. Kesten, *Comm. Math. Phys.* 74 (1980) 41–59; S. R. Broadbent and J. M. Hammersley,
