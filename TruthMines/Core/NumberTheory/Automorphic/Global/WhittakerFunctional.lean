@@ -21,6 +21,8 @@ standard character used by the compact mirabolic test theorem.
 set_option autoImplicit false
 noncomputable section
 
+open scoped BigOperators
+
 namespace TruthMines.Core.NumberTheory.Automorphic.Global
 
 open MeasureTheory NumberField Filter
@@ -154,7 +156,7 @@ private theorem centralCharacter_eq_of_cofinite_finitePlaces
   let f' := ω'.comp (Idele.unitsEquiv (K := K)).toMonoidHom
   let r : Idele K →* ℂˣ := f / f'
   have hc : Continuous r :=
-    (hω.comp Idele.continuous_unitsEquiv).div (hω'.comp Idele.continuous_unitsEquiv)
+    (hω.comp Idele.continuous_unitsEquiv).div' (hω'.comp Idele.continuous_unitsEquiv)
   have hclosed : IsClosed (r.ker : Set (Idele K)) := isClosed_eq hc continuous_const
   have hdker : (Idele.diag (K := K)).range ≤ r.ker := by
     rintro _ ⟨z, rfl⟩
@@ -167,7 +169,8 @@ private theorem centralCharacter_eq_of_cofinite_finitePlaces
       exact div_eq_one.mpr (h.1 u hu)
     exact Idele.single_range_le_of_ord hunit v.ord_uniformizer (div_eq_one.mpr h.2)
   have ht := Idele.eq_top hclosed hdker hcof
-  ext z
+  apply MonoidHom.ext
+  intro z
   have hmem : Idele.unitsEquiv.symm z ∈ r.ker := by
     rw [ht]
     exact Subgroup.mem_top _
@@ -193,6 +196,48 @@ theorem globalWhittakerCoeff_eq_on_mirabolic_of_finset {φ ξ : AdelicGL n K →
       ((globalWhittakerCoeff ξ) ∘ adelicGLOnFinset p) := funext (hfin p hp)
   rw [he] at hf
   exact tendsto_nhds_unique hf hg
+
+open Classical in
+/-- A placewise multiplier on the actual mirabolic, valid after arbitrary
+translations at the other places, gives a product on genuine finite-support
+adeles. This does not assume a tensor factorization of the representation. -/
+theorem globalWhittakerCoeff_onFinset_eq_prod (φ : AdelicGL n K → ℂ)
+    (B : (v : Place K) → mirabolicSubgroup n v.Completion → ℂ)
+    (hB : ∀ (v : Place K) (q : mirabolicSubgroup n v.Completion)
+      (p : AdelicGL n K), p ∈ mirabolicSubgroup n (Adele K) →
+      adelicGLEval n v p = 1 →
+      globalWhittakerCoeff φ (placeGLEmbed n v q.val * p) =
+        B v q * globalWhittakerCoeff φ p)
+    {p : AdelicGL n K} (hp : p ∈ mirabolicSubgroup n (Adele K)) (s : Finset (Place K)) :
+    globalWhittakerCoeff φ (adelicGLOnFinset p s) =
+      (∏ v ∈ s, B v ⟨adelicGLEval n v p, mem_mirabolicSubgroup_iff_local.mp hp v⟩) *
+        globalWhittakerCoeff φ 1 := by
+  induction s using Finset.induction_on with
+  | empty => simp only [adelicGLOnFinset_empty, Finset.prod_empty, one_mul]
+  | @insert v s hv ih =>
+    have he : adelicGLEval n v (adelicGLOnFinset p s) = 1 := by
+      rw [adelicGLEval_onFinset, ite_eq_right hv]
+    rw [adelicGLOnFinset_insert p s v hv, Finset.prod_insert hv]
+    rw [hB v ⟨adelicGLEval n v p, mem_mirabolicSubgroup_iff_local.mp hp v⟩
+      (adelicGLOnFinset p s) (adelicGLOnFinset_mem_mirabolic hp s) he, ih, mul_assoc]
+
+/-- Matching placewise multipliers and the value at the identity gives
+equality of the genuine global Whittaker functions on the adelic mirabolic. -/
+theorem globalWhittakerCoeff_eq_on_mirabolic_of_placewise {φ ξ : AdelicGL n K → ℂ}
+    (hφ : Continuous φ) (hξ : Continuous ξ)
+    (h1 : globalWhittakerCoeff φ 1 = globalWhittakerCoeff ξ 1)
+    (B : (v : Place K) → mirabolicSubgroup n v.Completion → ℂ)
+    (hB : ∀ (v : Place K) (q : mirabolicSubgroup n v.Completion)
+      (p : AdelicGL n K), p ∈ mirabolicSubgroup n (Adele K) →
+      adelicGLEval n v p = 1 →
+      globalWhittakerCoeff φ (placeGLEmbed n v q.val * p) =
+          B v q * globalWhittakerCoeff φ p ∧
+        globalWhittakerCoeff ξ (placeGLEmbed n v q.val * p) =
+          B v q * globalWhittakerCoeff ξ p) :
+    ∀ p ∈ mirabolicSubgroup n (Adele K), globalWhittakerCoeff φ p = globalWhittakerCoeff ξ p := by
+  refine globalWhittakerCoeff_eq_on_mirabolic_of_finset hφ hξ fun p hp s => ?_
+  rw [globalWhittakerCoeff_onFinset_eq_prod φ B (fun v q p h hp' => (hB v q p h hp').1) hp s,
+    globalWhittakerCoeff_onFinset_eq_prod ξ B (fun v q p h hp' => (hB v q p h hp').2) hp s, h1]
 
 /-- Cofinite central agreement suffices in the true mirabolic comparison.
 No identification of the central characters at the exceptional places,

@@ -19,22 +19,28 @@ namespace TruthMines.Core.NumberTheory.Automorphic.Global
 variable {K : Type*} [Field K] [NumberField K] {n : ℕ}
 
 open Classical in
+/-- Keep precisely the selected coordinates in the restricted product. -/
+def adelicGLOnFinsetPlaces (g : AdelicGL n K) (s : Finset (Place K)) :
+    RestrictedAdelicGL n K :=
+  ⟨fun v => if v ∈ s then adelicGLEval n v g else 1, by
+    refine (adelicGLToPlaces g).property.mono fun v hv => ?_
+    change adelicGLEval n v g ∈ placeGLSubgroup n v at hv
+    change (if v ∈ s then adelicGLEval n v g else 1) ∈ placeGLSubgroup n v
+    by_cases h : v ∈ s
+    · rwa [ite_eq_left h]
+    · rw [ite_eq_right h]
+      exact (placeGLSubgroup n v).one_mem⟩
+
 /-- Preserve the coordinates in a finite set, including any selected infinite
 places, and put the identity elsewhere. -/
 def adelicGLOnFinset (g : AdelicGL n K) (s : Finset (Place K)) : AdelicGL n K :=
-  (adelicGLRestrictedProductEquiv n K).symm
-    ⟨fun v => if v ∈ s then adelicGLEval n v g else 1, by
-      refine (adelicGLToPlaces g).property.mono fun v hv => ?_
-      by_cases h : v ∈ s
-      · simpa only [if_pos h] using hv
-      · rw [if_neg h]
-        exact (placeGLSubgroup n v).one_mem⟩
+  (adelicGLRestrictedProductEquiv n K).symm (adelicGLOnFinsetPlaces g s)
 
 open Classical in
 theorem adelicGLEval_onFinset (g : AdelicGL n K) (s : Finset (Place K)) (v : Place K) :
     adelicGLEval n v (adelicGLOnFinset g s) = if v ∈ s then adelicGLEval n v g else 1 := by
-  change (adelicGLRestrictedProductEquiv n K (adelicGLOnFinset g s)) v = _
-  simp only [adelicGLOnFinset, (adelicGLRestrictedProductEquiv n K).apply_symm_apply]
+  exact congrArg (fun q : RestrictedAdelicGL n K => q v)
+    ((adelicGLRestrictedProductEquiv n K).apply_symm_apply (adelicGLOnFinsetPlaces g s))
 
 /-- Increasing finite-support truncations converge in the restricted product
 topology, not only in the product of the individual local topologies. -/
@@ -50,7 +56,7 @@ theorem tendsto_adelicGLOnFinset (g : AdelicGL n K) :
       have hm : v ∈ s := hs (by simp)
       have he : (e (adelicGLOnFinset g s)) v = (e g) v := by
         change adelicGLEval n v (adelicGLOnFinset g s) = adelicGLEval n v g
-        rw [adelicGLEval_onFinset, if_pos hm]
+        rw [adelicGLEval_onFinset, ite_eq_left hm]
       simp only [he]
     · apply Eventually.of_forall
       intro s v hv
@@ -59,8 +65,12 @@ theorem tendsto_adelicGLOnFinset (g : AdelicGL n K) :
       split
       · exact hv
       · exact (placeGLSubgroup n v).one_mem
-  simpa only [Function.comp_apply, e.symm_apply_apply] using
+  have hc : Tendsto (fun s => e.symm (e (adelicGLOnFinset g s))) atTop (𝓝 (e.symm (e g))) :=
     (e.symm.continuous.tendsto (e g)).comp ht
+  have he : (fun s => e.symm (e (adelicGLOnFinset g s))) = adelicGLOnFinset g :=
+    funext fun s => e.symm_apply_apply _
+  rw [he, e.symm_apply_apply] at hc
+  exact hc
 
 @[simp] theorem adelicGLOnFinset_empty (g : AdelicGL n K) :
     adelicGLOnFinset g ∅ = 1 := by
