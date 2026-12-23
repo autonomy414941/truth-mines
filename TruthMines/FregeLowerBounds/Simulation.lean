@@ -233,7 +233,7 @@ theorem FregeSystem.simulation (F F' : FregeSystem B) :
           ≤ K * S + K * π.length * S := Nat.add_le_add h1 (le_trans hsize h2)
         _ = K * (π.length + 1) * S := by ring
 
-private theorem poly_absorb (C m n : ℕ) (hn : 1 ≤ n) : C * n ^ m ≤ n ^ (m + C) + (m + C) := by
+theorem poly_absorb (C m n : ℕ) (hn : 1 ≤ n) : C * n ^ m ≤ n ^ (m + C) + (m + C) := by
   rcases Nat.lt_or_ge n 2 with h | h
   · have h1 : n = 1 := by omega
     subst h1
