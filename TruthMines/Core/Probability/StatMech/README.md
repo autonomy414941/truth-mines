@@ -123,6 +123,14 @@ Let `P = setBer(u, p)` be the law of a random subset of `u` in any index type.
 3. On a connected, locally finite graph, `p ^ dist(x, y) θ_x(p) ≤ θ_y(p)` (`pow_dist_mul_theta_le`),
    so `p_c` does not depend on the vertex (`criticalProbability_eq_of_connected`).
 
+## Cluster expansion
+
+The directory [`ClusterExpansion/`](ClusterExpansion/README.md) covers the cluster expansion of
+Target 2 of the track: the **theorem of Kotecký and Preiss** for abstract polymer systems
+(`kotecky_preiss`), Dobrushin's condition for partition functions without zeros, the decay of
+truncated correlations, and the analytic pressure of the hard-core lattice gas on `ℤ^d` at small
+activity.
+
 ## The phase transition on `ℤ^d`
 
 1. The rectangle `[0, n + 1] × [0, n]` of `ℤ²` is crossed by an open path from left to right with
