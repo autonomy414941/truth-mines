@@ -20,7 +20,7 @@ set_option autoImplicit false
 open Matrix
 
 namespace TruthMines.Core.LinearAlgebra.GeneralLinear.Elimination
-variable {F : Type} [Field F] {m n : ℕ}
+variable {F : Type*} [Field F] {m n : ℕ}
 
 /-- Shear clearing a column or row (after transpose). -/
 def op (i : Fin m) (z : Fin m → F) : Mat m m F :=
@@ -202,7 +202,7 @@ lemma pivotable_bruhat : Pivotable (Gn.N m F) (Gn.N n F) :=
 end TruthMines.Core.LinearAlgebra.GeneralLinear.Elimination
 
 namespace TruthMines.Core.LinearAlgebra.GeneralLinear.Gn
-variable {F : Type} [Field F] {n : ℕ}
+variable {F : Type*} [Field F] {n : ℕ}
 
 /-- Bruhat decomposition over any field. -/
 theorem bruhat (g : Gn n F) :
