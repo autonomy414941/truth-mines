@@ -618,8 +618,9 @@ structure sheaf, not merely additive.
 
 The sources of the cap and Yoneda maps are the sheafifications of
 the actual presheaf tensors. Their comparison with the already
-sheafy basis tensors is induced by the sheafification unit and is
-natural. Thus `ZariskiHKR.ordinaryZariskiHKRCapSquare` and
+sheafy basis tensors is induced by the sheafification unit and
+commutes with isomorphisms of both tensor factors, as needed for HKR.
+Thus `ZariskiHKR.ordinaryZariskiHKRCapSquare` and
 `ZariskiHKR.ordinaryZariskiHKRYonedaSquare` identify native cap and
 Yoneda with exterior contraction and wedge in the usual module
 category in every degree. Under the chart section isomorphisms,

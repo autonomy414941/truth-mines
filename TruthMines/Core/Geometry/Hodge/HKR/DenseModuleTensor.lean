@@ -103,7 +103,10 @@ abbrev presheafRestriction : PresheafOfModules.{u} (underlyingRing R).obj ⥤
   PresheafOfModules.pushforward (F := G) (𝟙 (smallRing (J := J) G (underlyingRing R)).obj)
 
 set_option backward.isDefEq.respectTransparency false in
-/-- The sectionwise tensor commutes with precomposition and identity restriction of scalars. -/
+/-- The sectionwise tensor commutes with precomposition and identity restriction of scalars.
+This is the identity-scalar variant of the monoidal structure on
+`PresheafOfModules.pushforward₀OfCommRingCat` in Mathlib's
+`ModuleCat.Presheaf.PushforwardZeroMonoidal`. -/
 def presheafTensorRestriction (M N : SheafOfModules.{u} (underlyingRing R)) :
     sectionTensor (smallCommRing (J := J) G R)
       ((commModuleRestriction (J := J) G R).obj M)
@@ -225,7 +228,7 @@ theorem tensorUnitOnBasis_natural {M N M' N' : SheafOfModules.{u} (underlyingRin
   exact congrArg (fun z => a ≫ F.map z) hw
 
 set_option backward.isDefEq.respectTransparency false in
-/-- Naturality of the canonical basis presentation of the ordinary module tensor. -/
+/-- Naturality of the basis tensor presentation with respect to isomorphisms of the factors. -/
 theorem pointwiseRestrictTensorIso_natural
     {M N M' N' : SheafOfModules.{u} (underlyingRing R)}
     (e : M ≅ M') (g : N ≅ N')
@@ -332,7 +335,7 @@ theorem denseTensorAtBasis_natural {M N M' N' : Mod₀} (e : M ≅ M') (g : N �
   rw [← Category.assoc, hTensor, Category.assoc, hn, Category.assoc]
 
 set_option backward.isDefEq.respectTransparency false in
-/-- Naturality of the actual sheaf tensor presentation. -/
+/-- Naturality of the sheaf tensor presentation with respect to isomorphisms of the factors. -/
 theorem denseTensorPresentation_natural {M N M' N' : Mod₀} (e : M ≅ M') (g : N ≅ N')
     (h : Presheaf.IsSheaf J (sectionTensor S₀ M N).presheaf)
     (h' : Presheaf.IsSheaf J (sectionTensor S₀ M' N').presheaf) :
