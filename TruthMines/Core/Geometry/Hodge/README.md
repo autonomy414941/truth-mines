@@ -583,6 +583,30 @@ comparison uses ordinary affine Ext and Tor. It does not identify
 Yoneda composition with signed bar cup, or address sheaf gluing,
 the Gerstenhaber bracket, the Connes operator, or Todd corrections.
 
+### The explicit affine signed-bar HKR map
+
+[ExplicitAffineHKR.lean](HKR/ExplicitAffineHKR.lean) identifies the
+classical word evaluation on the actual signed Hochschild complex with
+the intrinsic smooth diagonal isomorphism. For a smooth commutative
+algebra over any field, the induced unscaled map is the intrinsic
+comparison times `(-1)^n n!` in degree `n`. The sign is forced by the
+left-minus-right bar boundary and right-minus-left conormal convention.
+Over a characteristic-zero field the normalized chain map sends
+`a₀ ⊗ … ⊗ aₙ` to `a₀ da₁ ∧ … ∧ daₙ / n!` and is a
+quasi-isomorphism. The entry points are
+`SignedBar.rawFormsHom_to_native`,
+`SignedBar.explicitHKRChainMap_on_native`, and
+`SignedBar.explicitHKRChainMap_quasiIso`.
+
+The proof compares a small free Koszul complex with the localized
+two-sided bar and smooth diagonal resolutions. It does not assert that
+the small complex is itself a resolution. The classical normalization
+and smooth comparison are [Weibel, Corollary 9.4.4 and Theorem 9.4.7](https://doi.org/10.1017/CBO9781139644136.010).
+`SignedBar.explicitHKRChainMap_natural` gives the chain square for
+every map of algebras over the same characteristic-zero field,
+using actual extension of coefficients and exterior pullback.
+No mixed-complex or global-derived splitting is claimed.
+
 ### Smooth Zariski Hochschild homology sheaves
 
 For a smooth morphism of schemes to an affine base,
@@ -696,3 +720,36 @@ comparison with the induced operations on Dolbeault/Hodge
 cohomology remains separate. The result does not identify the
 chart-built objects with derived internal Ext on the fiber product
 or assert a global derived splitting or Todd-corrected comparison.
+
+### The ordinary sheafified signed Hochschild complex
+
+[ZariskiSignedBar.lean](HKR/ZariskiSignedBar.lean) takes actual signed
+Hochschild chains on each affine section algebra, with the restriction
+applying the algebra map to every tensor slot.
+[ZariskiSignedComparison.lean](HKR/ZariskiSignedComparison.lean) glues
+the affine map taking a word to
+`(a₀ / n!) • (da₁ ∧ … ∧ daₙ)` before sheafification.
+
+For a smooth morphism to an affine base with global sections a
+characteristic-zero field,
+[OrdinarySignedBarHKR.lean](HKR/OrdinarySignedBarHKR.lean) proves that
+this map, after termwise ordinary module sheafification, is a
+quasi-isomorphism in every degree (`ordinarySignedBarHKR_quasiIso`).
+The target has zero differential. Its degree terms identify with
+the existing `ordinaryForms` by the sheafification counit. The
+genuine affine bar-resolution isomorphisms give
+`ordinaryNativeToSignedBar` from the existing `ordinaryTor`.
+Under these identifications, `ordinarySignedBarHKR_on_native`
+identifies the induced homology map with `(-1)^n` times
+`ordinaryHKRIso` in degree `n`. The sign is the convention of the
+affine bar-resolution comparison, not a change to the native HKR map.
+
+The sheafified chain model is in [Weibel, *Cyclic homology for
+schemes*, §1](https://sites.math.rutgers.edu/~weibel/archive/papers-dir/hc-schemes.pdf).
+See also [Weibel–Geller, §4 and the proof of Theorem 4.2](https://doi.org/10.1007/BF02566656)
+for the definition and the exact-sheafification identification of its
+homology sheaves. The affine factorial formula uses [Weibel,
+Corollary 9.4.4 and Theorem 9.4.7](https://doi.org/10.1017/CBO9781139644136.010).
+The chain sheaves are not required to be quasi-coherent. This
+comparison does not identify a derived diagonal pullback, compute
+global hypercohomology, or make a Todd-corrected claim.
