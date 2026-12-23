@@ -147,7 +147,7 @@ local instance placeGL_secondCountable : SecondCountableTopology G[n, v] :=
 local instance placeGL_locallyCompact : LocallyCompactSpace G[n, v] :=
   (finitePlaceIntegralPositiveCompact n v).locallyCompactSpace_of_group
 
-private theorem finitePlaceUnipotent_subtypeClosedEmbedding :
+theorem finitePlaceUnipotent_subtypeClosedEmbedding :
     IsClosedEmbedding (fun u : N[n, v] => (u : G[n, v])) :=
   IsClosedEmbedding.subtypeVal (finitePlaceUnipotent_isClosed (n := n) v)
 
@@ -223,6 +223,32 @@ theorem leftUnipotentQuotientMeasure_restrict_hyperspecialOrbit (a : G[n, v]) :
   quotientMeasure_restrict_compactSlice _ _ (finitePlaceUnipotent_isClosed v)
     (finitePlaceIntegralSubgroup_isOpen n v) (finitePlaceIntegralSubgroup_isCompact n v) a
 
+/-- Express the orbit restriction directly as the weighted pushforward of
+Haar on the hyperspecial. The same equality serves both integration kinds. -/
+theorem leftUnipotentQuotientMeasure_restrict_hyperspecialOrbit_map_mul (a : G[n, v]) :
+    let d := finitePlaceUnipotentHaar n v (compactStabilizer (N[n, v]) K₀[n, v] a)
+    (leftUnipotentQuotientMeasure n v).restrict
+        (leftUnipotentProjection v '' compactSlice K₀[n, v] a) =
+      d⁻¹ • ((finitePlaceSphericalHaar n v).restrict (K₀[n, v] : Set G[n, v])).map
+        (fun k => leftUnipotentProjection v (a * k)) := by
+  dsimp only
+  rw [leftUnipotentQuotientMeasure_restrict_hyperspecialOrbit]
+  congr 1
+  let μ := finitePlaceSphericalHaar n v
+  let l := MeasurableEquiv.mulLeft a
+  have hl : μ.map l = μ := (measurePreserving_mul_left μ a).map_eq
+  have hpre : l ⁻¹' (compactSlice K₀[n, v] a) = (K₀[n, v] : Set G[n, v]) := by
+    ext k
+    change a⁻¹ * (a * k) ∈ K₀[n, v] ↔ k ∈ K₀[n, v]
+    rw [inv_mul_cancel_left]
+  have hm : (μ.restrict (K₀[n, v] : Set G[n, v])).map l =
+      μ.restrict (compactSlice K₀[n, v] a) := by
+    rw [← hpre, ← Measure.restrict_map l.measurable
+      (isOpen_compactSlice a (finitePlaceIntegralSubgroup_isOpen n v)).measurableSet, hl]
+  have hcomp : (leftUnipotentProjection v ∘ l) = fun k : G[n, v] =>
+      leftUnipotentProjection v (a * k) := rfl
+  rw [← hm, Measure.map_map (measurable_inverseCoset (N[n, v])) l.measurable, hcomp]
+
 /-- The actual compact averaging formula for non-right-fixed complex tests
 on a hyperspecial orbit. No spherical invariance of the integrand is used. -/
 theorem integral_leftUnipotentQuotient_hyperspecialOrbit (a : G[n, v])
@@ -232,22 +258,10 @@ theorem integral_leftUnipotentQuotient_hyperspecialOrbit (a : G[n, v])
       f q ∂leftUnipotentQuotientMeasure n v) =
       (d⁻¹).toReal • ∫ k in K₀[n, v], f (leftUnipotentProjection v (a * k)) ∂finitePlaceSphericalHaar n v := by
   dsimp only
-  rw [leftUnipotentQuotientMeasure_restrict_hyperspecialOrbit, integral_smul_measure,
-    integral_map (measurable_inverseCoset (N[n, v])).aemeasurable
-      hf.stronglyMeasurable.aestronglyMeasurable]
-  congr 1
-  let μ := finitePlaceSphericalHaar n v
-  let l := MeasurableEquiv.mulLeft a
-  have hl : μ.map l = μ := (measurePreserving_mul_left μ a).map_eq
-  have hpre : l ⁻¹' (compactSlice K₀[n, v] a) = (K₀[n, v] : Set G[n, v]) := by
-    ext k
-    change a⁻¹ * (a * k) ∈ K₀[n, v] ↔ k ∈ K₀[n, v]
-    rw [inv_mul_cancel_left]
-  have he := setIntegral_map_equiv (μ := μ) l (f ∘ leftUnipotentProjection v)
-    (compactSlice K₀[n, v] a)
-  rw [hl, hpre] at he
-  exact he
-
+  have hP : Measurable (fun k : G[n, v] => leftUnipotentProjection v (a * k)) :=
+    (measurable_inverseCoset (N[n, v])).comp (measurable_const_mul a)
+  rw [leftUnipotentQuotientMeasure_restrict_hyperspecialOrbit_map_mul, integral_smul_measure,
+    integral_map hP.aemeasurable hf.stronglyMeasurable.aestronglyMeasurable]
 
 /-- The hyperspecial image has mass one in the actual quotient measure. -/
 theorem leftUnipotentQuotientMeasure_integralGroup :

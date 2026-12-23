@@ -186,6 +186,12 @@ See [Godement–Jacquet, Lemma 6.10](https://doi.org/10.1007/BFb0070263) and
 No ramified formula, completed global integral, or converse theorem is
 claimed here.
 
+## Finite-place Iwasawa integration
+
+[The normalized unipotent quotient formula](RankinSelberg/README.md#finite-place-iwasawa-orbit-formula)
+gives the full integer Iwasawa orbit partition and its explicit residue-cardinality
+weights, for both nonnegative and Bochner integrals.
+
 ## Real Iwasawa factorization and Haar integration
 
 [RealWhittaker/RealIwasawa.lean](RealWhittaker/RealIwasawa.lean) proves
@@ -226,6 +232,18 @@ This is the real case of
 It supplies the measure normalization for subsequent archimedean
 Godement–Jacquet and Whittaker/Stade integrals; it does not evaluate those
 integrals or assert a global functional equation.
+
+## The real spherical Jacquet integral
+
+[Real spherical Whittaker functions](RealWhittaker/README.md) gives the
+Gaussian radial formula for the actual Jacquet integral, its absolute
+convergence on the strict chamber, and its joint entire continuation
+at every real invertible matrix.
+
+[`realGroupStade`](RealWhittaker/GroupStade.lean) evaluates the true
+equal- and adjacent-rank real spherical Rankin–Selberg integrals on
+the unipotent quotient, including their absolute convergence, the
+simple-root-coordinate formulas and the full product of real gamma factors.
 
 ## The real spherical Godement–Jacquet integral
 
@@ -412,6 +430,15 @@ and its connection to the native integral subgroups. This is a
 finite residue input to Track 1.3, not Shintani's irreducible character
 lifting theorem, an identity of local-field orbital integrals, or
 Arthur–Clozel's automorphic base change theorem.
+
+## The principal-congruence Shintani norm
+
+[Shintani/Congruence](Shintani/Congruence/README.md) gives the cyclic norm
+bijection for every positive congruence depth at an actual unramified
+finite place of a Galois number-field extension. It identifies
+stabilizers and normalized class weights and commutes with reduction
+between levels. The quotient is the principal congruence quotient of the
+existing finite-place integral group.
 
 ## Closed discrete rational subgroup, parabolic constant terms, and rank-two Whittaker periodization
 
