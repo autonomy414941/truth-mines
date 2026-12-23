@@ -200,7 +200,8 @@ lemma size_pow_add_le (c n : ℕ) : Nat.size (n ^ c + c) ≤ c * Nat.log 2 n + c
   have h3 : c < 2 ^ c := Nat.lt_two_pow_self
   have h4 : 2 ^ c ≤ 2 ^ (c * Nat.log 2 n + c) :=
     Nat.pow_le_pow_right (by norm_num) (Nat.le_add_left _ _)
-  have h5 : 2 ^ (c * Nat.log 2 n + c + 1) = 2 ^ (c * Nat.log 2 n + c) + 2 ^ (c * Nat.log 2 n + c) := by
+  have h5 : 2 ^ (c * Nat.log 2 n + c + 1) =
+      2 ^ (c * Nat.log 2 n + c) + 2 ^ (c * Nat.log 2 n + c) := by
     ring
   rw [h5]
   rw [h2] at h1
