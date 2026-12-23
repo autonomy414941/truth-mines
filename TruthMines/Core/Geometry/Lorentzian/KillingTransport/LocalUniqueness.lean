@@ -81,7 +81,7 @@ theorem locally_zero_of_zero_jet (b : Module.Basis ι ℝ E) (hc : c ∈ IsManif
   classical
   let x₀ := c p
   let J : E → JetIndex ι → ℝ := fun z => jetState c b D K (c.symm z)
-  let Γ (z : E) (i j k : ι) : ℝ := connectionCoeff c b D i j k (c.symm z)
+  let Γ (z : E) (i j k : ι) : ℝ := AtlasChart.connectionCoefficient b c D (c.symm z) i k j
   let R (z : E) (i j m k : ι) : ℝ := curvatureCoeff c b D hreg ht i j m k (c.symm z)
   have hx₀ : x₀ ∈ c.target := c.map_source hp
   have hJ₀ : J x₀ = 0 := by
@@ -97,7 +97,7 @@ theorem locally_zero_of_zero_jet (b : Module.Basis ι ℝ E) (hc : c ∈ IsManif
     differentiableAt_pi.2 fun a => (hcomp z hz a).differentiableAt (by simp)
   have cΓ : ContinuousAt Γ x₀ :=
     continuousAt_pi.2 fun i => continuousAt_pi.2 fun j => continuousAt_pi.2 fun k => by
-      have h := connectionCoeff_smooth c b hc D hreg (c.map_target hx₀) i j k
+      have h := connectionCoefficient_smooth c b hc D hreg (c.map_target hx₀) i j k
       exact (h.comp x₀ (contMDiffAt_symm_of_mem_maximalAtlas hc hx₀)).continuousAt
   have cR : ContinuousAt R x₀ :=
     continuousAt_pi.2 fun i => continuousAt_pi.2 fun j => continuousAt_pi.2 fun m =>

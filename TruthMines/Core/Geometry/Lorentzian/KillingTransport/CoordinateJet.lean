@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Core.Geometry.Lorentzian.KillingTransport.Prolongation
 public import TruthMines.Core.Geometry.Lorentzian.ConnectionCoefficients
-public import TruthMines.Core.Geometry.Lorentzian.ConnectionRegularity
+public import TruthMines.Core.Geometry.Lorentzian.ChartCurvature
 public import TruthMines.Core.Geometry.Lorentzian.CurvatureDivergence
 import Mathlib.Tactic.Module
 
@@ -78,9 +78,6 @@ theorem coeff_rate (hc : c ∈ IsManifold.maximalAtlas 𝓘(ℝ,E) ∞ M) (D : C
     coeff_frame c b hc _ _ hp, mul_ite,mul_one,mul_zero,Finset.sum_ite_eq',Finset.mem_univ,ite_true] at eq
   linarith
 
-def connectionCoeff (D : Conn) (i j k : ι) : M → ℝ :=
-  coeff c b (along D (frame c b k) (frame c b j)) i
-
 def curvatureCoeff (D : Conn)
     (hreg : ∀ U : Set M, IsOpen U → ContMDiffCovariantDerivativeOn E ∞ D.toFun U)
     (ht : D.torsion = 0) (i j m k : ι) : M → ℝ :=
@@ -96,10 +93,11 @@ theorem along_smooth (D : Conn)
     CMDiff[c.source] ∞ (T% (along D X Y)) :=
   ((hreg c.source c.open_source).contMDiff (σ := Y) hY).clm_bundle_apply hX
 
-theorem connectionCoeff_smooth (hc : c ∈ IsManifold.maximalAtlas 𝓘(ℝ,E) ∞ M) (D : Conn)
+omit [DecidableEq ι] in
+theorem connectionCoefficient_smooth (hc : c ∈ IsManifold.maximalAtlas 𝓘(ℝ,E) ∞ M) (D : Conn)
     (hreg : ∀ U : Set M, IsOpen U → ContMDiffCovariantDerivativeOn E ∞ D.toFun U)
     {p : M} (hp : p ∈ c.source) (i j k : ι) :
-    CMDiffAt ∞ (connectionCoeff c b D i j k) p :=
+    CMDiffAt ∞ (fun q => AtlasChart.connectionCoefficient b c D q i k j) p :=
   coeff_smooth c b hc _ hp
     ((along_smooth c D hreg _ _ (frame_smooth c b hc k) (frame_smooth c b hc j)).contMDiffAt
       (c.open_source.mem_nhds hp)) i
@@ -128,7 +126,7 @@ theorem value_component_rate (hc : c ∈ IsManifold.maximalAtlas 𝓘(ℝ,E) ∞
     {p : M} (hp : p ∈ c.source) (hK : CMDiffAt ∞ (T% K) p) (i k : ι) :
     mvfderiv I₀ (coeff c b K i) p (frame c b k p) =
       firstJetCoeff c b D K i k p -
-        ∑ j, coeff c b K j p * connectionCoeff c b D i j k p := by
+        ∑ j, coeff c b K j p * AtlasChart.connectionCoefficient b c D p i k j := by
   exact coeff_rate c b hc D K hp hK i (frame c b k p)
 
 /-- The second half follows from the intrinsic Killing transport law.
@@ -140,9 +138,9 @@ theorem derivative_component_rate (hc : c ∈ IsManifold.maximalAtlas 𝓘(ℝ,E
     (K : Field) (hK : CMDiff[c.source] ∞ (T% K)) (hk : g.IsIntrinsicKillingOn K c.source)
     {p : M} (hp : p ∈ c.source) (i j k : ι) :
     mvfderiv I₀ (firstJetCoeff c b D K i j) p (frame c b k p) =
-      (∑ m, connectionCoeff c b D m j k p * firstJetCoeff c b D K i m p) +
+      (∑ m, AtlasChart.connectionCoefficient b c D p m k j * firstJetCoeff c b D K i m p) +
       (∑ m, coeff c b K m p * curvatureCoeff c b D hreg ht i j m k p) -
-      (∑ m, firstJetCoeff c b D K m j p * connectionCoeff c b D i m k p) := by
+      (∑ m, firstJetCoeff c b D K m j p * AtlasChart.connectionCoefficient b c D p i k m) := by
   let S := frame c b
   let Y := along D (S j) K
   have dY := (along_smooth c D hreg _ _ (frame_smooth c b hc j) hK).contMDiffAt
@@ -150,7 +148,7 @@ theorem derivative_component_rate (hc : c ∈ IsManifold.maximalAtlas 𝓘(ℝ,E
   have h := coeff_rate c b hc D Y hp dY i (S k p)
   change mvfderiv I₀ (firstJetCoeff c b D K i j) p (S k p) =
       linearCoeff c b i p (D Y p (S k p)) -
-        ∑ m, firstJetCoeff c b D K m j p * connectionCoeff c b D i m k p at h
+        ∑ m, firstJetCoeff c b D K m j p * AtlasChart.connectionCoefficient b c D p i k m at h
   rw [h]
   have sec := killing_second_covariant_derivative g D hreg hg ht K (S k) (S j)
     c.open_source hp hK hk (frame_smooth c b hc k) (frame_smooth c b hc j)
@@ -161,7 +159,7 @@ theorem derivative_component_rate (hc : c ∈ IsManifold.maximalAtlas 𝓘(ℝ,E
     rw [sub_eq_iff_eq_add] at sec
     simpa [add_comm] using sec
   rw [e,map_add]
-  have hΓ : D (S j) p (S k p) = ∑ m, connectionCoeff c b D m j k p • S m p :=
+  have hΓ : D (S j) p (S k p) = ∑ m, AtlasChart.connectionCoefficient b c D p m k j • S m p :=
     sum_coeff c b hc (along D (S k) (S j)) hp
   have hval : K p = ∑ m, coeff c b K m p • S m p := sum_coeff c b hc K hp
   rw [hΓ, hval]
