@@ -386,8 +386,8 @@ private theorem norm_stepKernel_le {x h η : ℝ} (hx : 1 ≤ x) (hh : 1 ≤ h) 
     _ ≤ h * (2 * x) ^ s.re * (4 * x) ^ η * (9 * (1 + |s.im|) ^ (-(1 + η))) := by gcongr
     _ = _ := by ring
 
-private theorem log_add_two_le {t α : ℝ} (hα : 0 < α) (hα1 : α ≤ 1) :
-    1 + Real.log (|t| + 2) ≤ 3 / α * (1 + |t|) ^ α := by
+private theorem add_log_add_two_le {t α B : ℝ} (hα : 0 < α) (hα1 : α ≤ 1) (hB : 0 ≤ B) :
+    B + Real.log (|t| + 2) ≤ (B + 3 / α) * (1 + |t|) ^ α := by
   have h0 : 0 < 1 + |t| := by positivity
   have h1 : Real.log (|t| + 2) ≤ Real.log 2 + Real.log (1 + |t|) := by
     rw [← Real.log_mul two_ne_zero h0.ne']
@@ -398,8 +398,9 @@ private theorem log_add_two_le {t α : ℝ} (hα : 0 < α) (hα1 : α ≤ 1) :
   have h5 : 1 ≤ 1 / α * (1 + |t|) ^ α := one_le_mul_of_one_le_of_one_le h4 h3
   have h6 : (1 + |t|) ^ α / α = 1 / α * (1 + |t|) ^ α := by ring
   have h7 : 3 / α * (1 + |t|) ^ α = 3 * (1 / α * (1 + |t|) ^ α) := by ring
+  have h8 := le_mul_of_one_le_right hB h3
   have := Real.log_two_lt_d9
-  rw [h7]
+  rw [add_mul, h7]
   linarith
 
 private theorem integral_one_add_abs_rpow {α : ℝ} (hα : 0 < α) :
@@ -417,19 +418,19 @@ private theorem integral_one_add_abs_rpow {α : ℝ} (hα : 0 < α) :
   ring
 
 /-- **Smoothed Perron estimate.** Let `a` have Dirichlet series `D s + ε / (s - 1)` on `Re s = 2`,
-where `D` is holomorphic for `Re s > 1 / 2` and `|D s| ≤ A (1 + log (|Im s| + 2))` for
+where `D` is holomorphic for `Re s > 1 / 2` and `|D s| ≤ A (B + log (|Im s| + 2))` for
 `1 / 2 + δ ≤ Re s ≤ 2`. Then the sum of `a n ((x + h - n)₊ - (x - n)₊)` differs from
 `ε ((x + h - 1)² - (x - 1)²) / 2` by at most
-`9 h (2 x) ^ (1 / 2 + δ) (4 x) ^ (2 δ) A / δ ^ 2`. -/
+`3 h (2 x) ^ (1 / 2 + δ) (4 x) ^ (2 δ) A (B + 3 / δ) / δ`. -/
 theorem norm_tsum_smoothed_sub_le {a : ℕ → ℂ} {D : ℂ → ℂ} {ε : ℂ} (ha0 : a 0 = 0)
     (ha : LSeriesSummable a 2)
     (hD : ∀ s : ℂ, s.re = 2 → LSeries a s = D s + ε * (1 / (s - 1)))
-    (hDd : DifferentiableOn ℂ D {s | 1 / 2 < s.re}) {x h δ A : ℝ} (hx : 1 ≤ x) (hh : 1 ≤ h)
-    (hhx : h ≤ x) (hδ : 0 < δ) (hδ1 : δ ≤ 1 / 2) (hA : 0 ≤ A)
-    (hb : ∀ s : ℂ, 1 / 2 + δ ≤ s.re → s.re ≤ 2 → ‖D s‖ ≤ A * (1 + Real.log (|s.im| + 2))) :
+    (hDd : DifferentiableOn ℂ D {s | 1 / 2 < s.re}) {x h δ A B : ℝ} (hx : 1 ≤ x) (hh : 1 ≤ h)
+    (hhx : h ≤ x) (hδ : 0 < δ) (hδ1 : δ ≤ 1 / 2) (hA : 0 ≤ A) (hB : 0 ≤ B)
+    (hb : ∀ s : ℂ, 1 / 2 + δ ≤ s.re → s.re ≤ 2 → ‖D s‖ ≤ A * (B + Real.log (|s.im| + 2))) :
     ‖∑' n : ℕ, a n * ((max (x + h - n) 0 - max (x - n) 0 : ℝ) : ℂ) -
         ε * (((x + h - 1) ^ 2 - (x - 1) ^ 2) / 2 : ℝ)‖ ≤
-      9 * h * (2 * x) ^ (1 / 2 + δ) * (4 * x) ^ (2 * δ) * A / δ ^ 2 := by
+      3 * h * (2 * x) ^ (1 / 2 + δ) * (4 * x) ^ (2 * δ) * (A * (B + 3 / δ)) / δ := by
   have hx0 : 0 < x := by linarith
   obtain ⟨hi1, hs1⟩ := hasSum_riesz ha0 ha (fun t => hD _ (lineTwo_re t)) (X := x + h) (by linarith)
   obtain ⟨hi2, hs2⟩ := hasSum_riesz ha0 ha (fun t => hD _ (lineTwo_re t)) hx
@@ -463,15 +464,16 @@ theorem norm_tsum_smoothed_sub_le {a : ℕ → ℂ} {D : ℂ → ℂ} {ε : ℂ}
     exact ((hX _ (by linarith)).sub (hX _ hx0)).differentiableWithinAt
   have hGb (s : ℂ) (h1 : 1 / 2 + δ ≤ s.re) (h2 : s.re ≤ 2) {η α : ℝ} (hη : 0 ≤ η) (hη1 : η ≤ 1)
       (hα : 0 < α) (hα1 : α ≤ 1) : ‖G s‖ ≤
-        9 * h * (2 * x) ^ s.re * (4 * x) ^ η * (A * (3 / α)) * (1 + |s.im|) ^ (α - (1 + η)) := by
+        9 * h * (2 * x) ^ s.re * (4 * x) ^ η * (A * (B + 3 / α)) * (1 + |s.im|) ^ (α - (1 + η)) := by
     have h3 := norm_stepKernel_le hx hh hhx hη hη1 (s := s) (by linarith)
-    have h4 := (hb s h1 h2).trans (mul_le_mul_of_nonneg_left (log_add_two_le (t := s.im) hα hα1) hA)
+    have h4 := (hb s h1 h2).trans (mul_le_mul_of_nonneg_left
+      (add_log_add_two_le (t := s.im) hα hα1 hB) hA)
     calc ‖G s‖ = ‖D s‖ * ‖stepKernel x h s‖ := norm_mul _ _
-      _ ≤ (A * (3 / α * (1 + |s.im|) ^ α)) *
+      _ ≤ (A * ((B + 3 / α) * (1 + |s.im|) ^ α)) *
           (9 * h * (2 * x) ^ s.re * (4 * x) ^ η * (1 + |s.im|) ^ (-(1 + η))) := by gcongr
       _ = _ := by rw [sub_eq_add_neg, Real.rpow_add (by positivity)]; ring
   obtain ⟨hint, hshift⟩ := integral_line_eq (σ := 1 / 2 + δ) (τ := 2)
-    (L := 9 * h * (2 * x) ^ (2 : ℝ) * (4 * x) ^ (1 : ℝ) * (A * (3 / (1 / 2)))) (by linarith) hGd
+    (L := 9 * h * (2 * x) ^ (2 : ℝ) * (4 * x) ^ (1 : ℝ) * (A * (B + 3 / (1 / 2)))) (by linarith) hGd
     fun s h1 h2 => by
       refine (hGb s h1 h2 zero_le_one le_rfl one_half_pos (by norm_num)).trans ?_
       have h3 : (2 * x) ^ s.re ≤ (2 * x) ^ (2 : ℝ) :=
@@ -481,7 +483,7 @@ theorem norm_tsum_smoothed_sub_le {a : ℕ → ℂ} {D : ℂ → ℂ} {ε : ℂ}
   rw [hsum, ← hshift, norm_mul]
   have hI := integral_one_add_abs_rpow hδ
   have hbound : ‖∫ t : ℝ, G ((1 / 2 + δ : ℝ) + t * I)‖ ≤
-      9 * h * (2 * x) ^ (1 / 2 + δ) * (4 * x) ^ (2 * δ) * (A * (3 / δ)) * (2 / δ) := by
+      9 * h * (2 * x) ^ (1 / 2 + δ) * (4 * x) ^ (2 * δ) * (A * (B + 3 / δ)) * (2 / δ) := by
     rw [← hI.2, ← integral_const_mul]
     refine norm_integral_le_of_norm_le (hI.1.const_mul _) (Eventually.of_forall fun t => ?_)
     have h1 := hGb ((1 / 2 + δ : ℝ) + t * I) (by simp) (by simp; linarith) (η := 2 * δ) (α := δ)
@@ -494,7 +496,7 @@ theorem norm_tsum_smoothed_sub_le {a : ℕ → ℂ} {D : ℂ → ℂ} {ε : ℂ}
     rw [show (1 / (2 * π) : ℂ) = ((1 / (2 * π) : ℝ) : ℂ) by push_cast; rfl, norm_real,
       Real.norm_of_nonneg (by positivity)]
     exact one_div_le_one_div_of_le (by norm_num) (by linarith [Real.pi_gt_three])
-  calc _ ≤ 1 / 6 * (9 * h * (2 * x) ^ (1 / 2 + δ) * (4 * x) ^ (2 * δ) * (A * (3 / δ)) * (2 / δ)) := by
+  calc _ ≤ 1 / 6 * (9 * h * (2 * x) ^ (1 / 2 + δ) * (4 * x) ^ (2 * δ) * (A * (B + 3 / δ)) * (2 / δ)) := by
         gcongr
     _ = _ := by field_simp; ring
 
