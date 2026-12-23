@@ -12,11 +12,12 @@ the Harris–Kesten theorem `p_c(ℤ²) = 1 / 2`, the continuity of the percolat
 `p_c`, and the Russo–Seymour–Welsh theorem on `ℤ²` with its consequences at `p = 1 / 2`. It also
 covers the random-cluster (Fortuin–Kasteleyn) measures: positive association and comparison
 inequalities, the free and the wired measure in infinite volume, their equality for all but
-countably many `p`, and the phase transition for `q ≥ 1` with its sharpness. For the Potts model,
-which includes the Ising model, it covers the random-cluster representation, the phase transition on
-`ℤ^d` for `d ≥ 2` with its sharpness, and the Gibbs measures in infinite volume, with a criterion for
-uniqueness. The cluster expansion for abstract polymer systems and the hard-core lattice gas are in
-[`ClusterExpansion/`](ClusterExpansion/README.md).
+countably many `p`, the phase transition for `q ≥ 1` with its sharpness, uniqueness of the infinite
+cluster, and the critical point `√q / (1 + √q)` on `ℤ²`. For the Potts model, which includes the
+Ising model, it covers the random-cluster representation, the phase transition on `ℤ^d` for `d ≥ 2`
+with its sharpness, the critical inverse temperature `log (1 + √q)` on `ℤ²`, and the Gibbs measures
+in infinite volume, with a criterion for uniqueness. The cluster expansion for abstract polymer
+systems and the hard-core lattice gas are in [`ClusterExpansion/`](ClusterExpansion/README.md).
 
 The percolation measure is Mathlib's `setBer(G.edgeSet, p)`, the law of a random set of edges in
 which each edge of `G` is open independently with probability `p`. The random-cluster measures are
@@ -34,18 +35,19 @@ only on `E`, because the edges off `E` are given by the boundary condition.
   event as a predicate on coordinates (`coordEvent`); `dependsOnCoords_iff_dependsOn` identifies it
   with `DependsOnCoords` of
   [`Combinatorics/LovaszLocalLemma.lean`](../../Combinatorics/LovaszLocalLemma.lean).
-- [`Resampling.lean`](Resampling.lean): resampling the coordinates off a finite set, the
-  approximation of measurable events by local events, the zero-one law for events which are not
-  affected by finite changes, and insertion tolerance.
+- [`Resampling.lean`](Resampling.lean): the approximation of measurable events by local events for
+  the law of any random set, resampling the coordinates off a finite set, the zero-one law for
+  events which are not affected by finite changes, and insertion tolerance.
 - [`Coupling.lean`](Coupling.lean): the standard coupling of the laws `setBer(u, p)` for all `p` by
   uniform labels, and monotonicity in `p` of the probability of a measurable increasing event.
 - [`Exploration.lean`](Exploration.lean): random sets of coordinates which are determined by the
   values they reveal, the change of the parameter `p` for functions of the revealed values, and a
   bound for the derivative in `p` of their means.
 - [`CorrelationInequalities.lean`](CorrelationInequalities.lean): the **Harris–FKG inequality**
-  (`harris_fkg`), the square-root trick (`prod_measureReal_compl_le`), the disjoint
-  occurrence `A □ B` (`disjointOccurrence`), the **van den Berg–Kesten inequality**
-  (`bk_inequality`), and the approximation of increasing events by increasing local events.
+  (`harris_fkg`), the square-root trick for positively associated laws
+  (`prod_measureReal_compl_le_of_fkg`), the disjoint occurrence `A □ B` (`disjointOccurrence`), the
+  **van den Berg–Kesten inequality** (`bk_inequality`), and the approximation of increasing events
+  by increasing local events.
 - [`DecisionTree.lean`](DecisionTree.lean): decision trees which read the coordinates of a finite
   set one by one, and the **O'Donnell–Saks–Schramm–Servedio inequality** for positive weights which
   satisfy the FKG lattice condition (`variance_le_sum_queries`).
@@ -70,12 +72,17 @@ only on `E`, because the edges off `E` are given by the boundary condition.
   clusters meeting a given set of vertices (`exists_sum_mergeEvent_le`).
 - [`Percolation/Uniqueness.lean`](Percolation/Uniqueness.lean): existence and **uniqueness of the
   infinite cluster** on amenable, vertex-transitive graphs and on `ℤ^d`.
+- [`Percolation/BurtonKeane.lean`](Percolation/BurtonKeane.lean): the **theorem of Burton and
+  Keane**, uniqueness of the infinite cluster for every invariant, strongly insertion tolerant law on
+  these graphs.
 - [`Percolation/PlanarDuality.lean`](Percolation/PlanarDuality.lean): the dual configuration on
   `ℤ²`, its law, the duality of the crossings of any rectangle, and the crossing probability `1 / 2`
   of `[0, n + 1] × [0, n]` at `p = 1 / 2`.
 - [`Percolation/PhaseTransition.lean`](Percolation/PhaseTransition.lean): monotonicity of `p_c`
   under graph embeddings, and the nontrivial phase transition on `ℤ^d` for `d ≥ 2`.
-- [`Percolation/HarrisKesten.lean`](Percolation/HarrisKesten.lean): the **Harris–Kesten theorem**.
+- [`Percolation/HarrisKesten.lean`](Percolation/HarrisKesten.lean): the **Harris–Kesten theorem**,
+  and the crossing probabilities of large rectangles for invariant, positively associated laws with
+  a unique infinite cluster.
 - [`Percolation/Continuity.lean`](Percolation/Continuity.lean): **continuity of the percolation
   probability** away from `p_c`, and on `[0, 1]` for `ℤ²`.
 - [`Percolation/PlanarCrossings.lean`](Percolation/PlanarCrossings.lean): two open crossings of a
@@ -105,6 +112,9 @@ only on `E`, because the edges off `E` are given by the boundary condition.
 - [`RandomCluster/ParameterUniqueness.lean`](RandomCluster/ParameterUniqueness.lean): **equality of
   the free and the wired measure** for all but countably many `p` on amenable, vertex-transitive
   graphs and on `ℤ^d`.
+- [`RandomCluster/SubcriticalUniqueness.lean`](RandomCluster/SubcriticalUniqueness.lean): the free
+  and the wired measure are equal if the wired measure has no infinite cluster, in particular for
+  `p < p_c(q)` on vertex-transitive graphs.
 - [`RandomCluster/Derivative.lean`](RandomCluster/Derivative.lean): the derivative in `p` of the
   probability of an event, as a sum of covariances over the edges, and the inequality of
   `DecisionTree.lean` for random-cluster measures.
@@ -115,6 +125,14 @@ only on `E`, because the edges off `E` are given by the boundary condition.
   vertex is joined to the outside.
 - [`RandomCluster/Sharpness.lean`](RandomCluster/Sharpness.lean): **sharpness of the phase
   transition** for `q ≥ 1` on connected, locally finite, vertex-transitive graphs and on `ℤ^d`.
+- [`RandomCluster/Uniqueness.lean`](RandomCluster/Uniqueness.lean): insertion tolerance, triviality
+  of the tail events, and **uniqueness of the infinite cluster** for the free and the wired measure
+  on amenable, vertex-transitive graphs.
+- [`RandomCluster/PlanarDuality.lean`](RandomCluster/PlanarDuality.lean): **planar duality** on `ℤ²`
+  between the free and the wired measure, in finite and in infinite volume.
+- [`RandomCluster/PlanarCriticalPoint.lean`](RandomCluster/PlanarCriticalPoint.lean): **the critical
+  point `√q / (1 + √q)` on `ℤ²`** for `q ≥ 1`, and the equality of the free and the wired measure
+  for all other `p`.
 - [`Potts/FortuinKasteleyn.lean`](Potts/FortuinKasteleyn.lean): Potts measures in finite volume, and
   the law of a spin for a constant boundary condition as a connection probability in the
   random-cluster model.
@@ -145,6 +163,8 @@ only on `E`, because the edges off `E` are given by the boundary condition.
   the outside bounds the influence of every boundary condition.
 - [`Potts/GibbsMeasures.lean`](Potts/GibbsMeasures.lean): **the Gibbs measure is unique if and only
   if the spontaneous magnetization vanishes**, and the Gibbs measures on `ℤ^d` for `d ≥ 2`.
+- [`Potts/PlanarCriticalPoint.lean`](Potts/PlanarCriticalPoint.lean): the critical inverse
+  temperature `log (1 + √q)` **of the Potts model on `ℤ²`**.
 
 ## Sharpness
 
@@ -195,12 +215,26 @@ there is a finite set `Λ ≠ ∅` of vertices whose outer boundary has at most 
 every `p ∈ [0, 1]` two infinite open clusters are almost surely equal (`ae_cluster_eq_of_infinite`).
 This includes `ℤ^d` for every `d` (`integerLattice_ae_cluster_eq_of_infinite`).
 
-The proof is a form of the one by Aizenman, Kesten and Newman. Let `F` be a finite set of edges and
-`B` a finite set of vertices, and count the edges of `F` whose endpoints lie, without this edge, in
-two distinct clusters which both meet `B`. For `0 < p < 1` and every `δ > 0` their mean number is at
-most `2 δ |F| + C(p, δ) |B|`. By Russo's formula it is at most the derivative of the mean number of
-clusters which meet `B`, up to the sign. This derivative is controlled by a change of the parameter
-for the exploration of each cluster.
+On the same graphs this holds for every law on sets of edges which is invariant under the
+automorphisms of `G` and strongly insertion tolerant: there is a constant `C` with
+`P(ω ∪ {e} ∈ A) ≤ C P(ω ∈ A)` for all edges `e` and measurable `A`
+(`ae_cluster_eq_of_invariant`, Burton–Keane). The edges need not be independent. The hypothesis is
+stronger than insertion tolerance, which only says that `P(ω ∈ A) = 0` implies
+`P(ω ∪ {e} ∈ A) = 0`. The theorem is not proved here for all insertion tolerant laws.
+
+The proof for independent edges is a form of the one by Aizenman, Kesten and Newman. Let `F` be a
+finite set of edges and `B` a finite set of vertices, and count the edges of `F` whose endpoints
+lie, without this edge, in two distinct clusters which both meet `B`. For `0 < p < 1` and every
+`δ > 0` their mean number is at most `2 δ |F| + C(p, δ) |B|`. By Russo's formula it is at most the
+derivative of the mean number of clusters which meet `B`, up to the sign. This derivative is
+controlled by a change of the parameter for the exploration of each cluster.
+
+The proof for invariant laws is the one by Burton and Keane. If there are three infinite clusters
+with positive probability, then by insertion tolerance there are furcations with positive
+probability: places where all edges are open, and closing them leaves three infinite clusters
+nearby. In a finite set, the number of furcations far away from each other is at most the size of
+the boundary (`card_le_card_of_furcation`), which contradicts invariance and amenability. Two
+infinite clusters are excluded by opening a path between them.
 
 ## The Harris–Kesten theorem
 
@@ -285,7 +319,7 @@ edges in a finite volume for the wired measure at `p₁` and the free measure at
 number exceeds the second one by at most a constant times the size of the boundary. So the mean
 numbers of open edges at a vertex agree wherever the one for the free measure is continuous in `p`.
 
-The value `√q / (1 + √q)` of the critical probability on `ℤ²` is not treated here.
+The critical probability on `ℤ²` is computed in a section below.
 
 ## Sharpness for the random-cluster model
 
@@ -318,6 +352,42 @@ without weights on the edges. The proof follows theirs. The differences are:
 - The lower bound in item 2 is explicit and holds for all `p > p_c`. In the paper it is
   `c (p - p_c)` for `p` close to `p_c`, with a constant which is not specified.
 
+## The critical point of the random-cluster model on `ℤ²`
+
+Let `q ≥ 1`.
+
+1. If `p p' = q (1 - p) (1 - p')` and `p < 1`, the dual configuration of the free random-cluster
+   measure with parameter `p` has the law of the wired random-cluster measure with parameter `p'`,
+   on every finite set of edges (`measureReal_randomCluster_dualConfig`, for all `q > 0`) and in
+   infinite volume (`infiniteRandomCluster_dualConfig`). The self-dual point `p = p'` is
+   `√q / (1 + √q)`.
+2. On connected, locally finite, vertex-transitive, amenable graphs with countably many vertices,
+   two infinite clusters are almost surely equal for the free and the wired measure
+   (`infiniteRandomCluster_ae_cluster_eq`), and events which are not affected by finite changes have
+   probability `0` or `1` (`infiniteRandomCluster_zero_one`, on every countable graph).
+3. The free measure on `ℤ²` has no infinite cluster for `p ≤ √q / (1 + √q)`
+   (`randomClusterTheta_free_two_eq_zero`).
+4. `p_c(q) = √q / (1 + √q)` for the free and the wired measure
+   (`integerLattice_two_randomClusterCriticalProbability`, Beffara–Duminil-Copin). Below this value
+   the probability of a connection to distance `n` decays exponentially, and above it the
+   percolation probability is at least `1 - exp (-(p - p_c(q)) / 2)`
+   (`integerLattice_two_randomCluster_phaseTransition`).
+5. For every `p ≠ √q / (1 + √q)` the free and the wired measure on `ℤ²` are equal
+   (`integerLattice_two_infiniteRandomCluster_free_eq_wired`). So this is the only limit of
+   random-cluster measures on finite sets of edges, whatever configurations are used as boundary
+   conditions (`eq_infiniteRandomCluster_of_tendsto`).
+
+At the self-dual point, the crossing probabilities of `[0, n + 1] × [0, n]` are at most `1 / 2` for
+the free measure and at least `1 / 2` for the wired measure. If the free measure had an infinite
+cluster there, item 2 and the square-root trick would give crossing probabilities close to `1`. If
+the critical probability were larger than the self-dual point, the crossing probabilities for the
+wired measure would tend to `0` by the sharpness theorem.
+
+Item 5 holds below `p_c(q)` because the free and the wired measure are equal on every countable,
+locally finite graph on which the wired measure has no infinite cluster
+(`infiniteRandomCluster_free_eq_wired_of_theta`). Duality extends it to `p > p_c(q)`. Whether the
+wired measure has an infinite cluster at `p_c(q)` depends on `q` and is not treated here.
+
 ## The Potts model
 
 Let `S` be a set of `q ≥ 2` spin values and `β ≥ 0`. For a finite set `Λ` of vertices, the measure
@@ -344,8 +414,8 @@ the same spin. For `q = 2` this is the Ising model at inverse temperature `β / 
    random-cluster measure (`integerLattice_spontaneousMagnetization_eq`). So
    `β_c = -log (1 - p_c¹(q))` satisfies `0 < β_c < ∞`, `M(β) = 0` for `β < β_c`, and `M(β) > 0` for
    `β > β_c` (`spontaneousMagnetization_eq_zero_of_lt`, `spontaneousMagnetization_pos_of_lt`).
-5. On `ℤ²`, `log 2 ≤ β_c ≤ log (q + 1)` (`pottsCriticalBeta_two_mem_Icc`). The exact value
-   `log (1 + √q)` is not treated here.
+5. On `ℤ²`, `β_c = log (1 + √q)` (`pottsCriticalBeta_two`). In the usual normalization of the Ising
+   model this is the value `log (1 + √2) / 2` for `q = 2`.
 6. Let `G` be a graph as in the section on sharpness, and suppose that `M(β') = 0`. Then for every
    `0 ≤ β < β'` there is `c > 0` such that for all `n ≥ 1`, for the boundary condition `i` on the
    ball of radius `n` around `o`, the probability of `σ o = i` lies between `1 / q` and
@@ -379,6 +449,8 @@ The Potts measures on a locally finite graph form a specification
    `q` for `β > β_c` (`existsUnique_isGibbsMeasure_of_lt`, `exists_injective_isGibbsMeasure_of_lt`).
    At `β_c`, the Gibbs measure is unique if and only if the spontaneous magnetization at the origin
    is `0` (`integerLattice_existsUnique_isGibbsMeasure_iff`).
+5. On `ℤ²`, there is exactly one Gibbs measure for `0 ≤ β < log (1 + √q)`, and there are at least
+   `q` for `β > log (1 + √q)` (`integerLattice_two_potts_phaseTransition`).
 
 Item 2 is due to Aizenman, Chayes, Chayes and Newman (1987). The proof is by the random-cluster
 expansion, for any boundary condition. Given the set of the vertices which are joined to the outside
@@ -468,13 +540,20 @@ Duminil-Copin, Raoufi and Tassion. The second one proves that the free and the w
   ([arXiv:cs/0508071](https://arxiv.org/abs/cs/0508071)).
 - M. Aizenman, D. J. Barsky, R. Fernández, *The phase transition in a general class of Ising-type
   models is sharp*, J. Stat. Phys. 47 (1987) 343–374.
-- G. Grimmett, *The Random-Cluster Model*, Grundlehren 333, Springer, 2006, Chapters 2–5.
+- V. Beffara, H. Duminil-Copin, *The self-dual point of the two-dimensional random-cluster model is
+  critical for q ≥ 1*, Probab. Theory Related Fields 153 (2012) 511–542
+  ([arXiv:1006.5073](https://arxiv.org/abs/1006.5073)), Theorems 1–3.
+- G. Grimmett, *The Random-Cluster Model*, Grundlehren 333, Springer, 2006, Chapters 2–6.
 - G. Grimmett, *The stochastic random-cluster process and the uniqueness of random-cluster
   measures*, Ann. Probab. 23 (1995) 1461–1510.
 - C. M. Fortuin, P. W. Kasteleyn, *On the random-cluster model I. Introduction and relation to other
   models*, Physica 57 (1972) 536–564.
 - C. M. Fortuin, *On the random-cluster model III. The simple random-cluster model*, Physica 59
   (1972) 545–570.
+- H. A. Kramers, G. H. Wannier, *Statistics of the two-dimensional ferromagnet. Part I*, Phys. Rev.
+  60 (1941) 252–262.
+- L. Onsager, *Crystal statistics. I. A two-dimensional model with an order-disorder transition*,
+  Phys. Rev. 65 (1944) 117–149.
 - R. Peierls, *On Ising's model of ferromagnetism*, Proc. Cambridge Philos. Soc. 32 (1936) 477–481.
 - R. B. Potts, *Some generalized order-disorder transformations*, Proc. Cambridge Philos. Soc. 48
   (1952) 106–109.
