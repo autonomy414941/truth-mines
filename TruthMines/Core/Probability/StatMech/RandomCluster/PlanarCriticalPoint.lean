@@ -29,14 +29,15 @@ for the free measure and at least `1 / 2` for the wired measure.
   by the sharpness theorem of Duminil-Copin, Raoufi and Tassion. So the crossing probabilities for
   the wired measure tend to `0`, and this contradicts the lower bound `1 / 2`.
 
-The original proof of the second part uses crossing estimates of Russo–Seymour–Welsh type for the
-self-dual point and a sharp-threshold theorem instead.
+The original proof of the second part uses crossing estimates of Russo–Seymour–Welsh type at the
+self-dual point and sharp-threshold theorems instead. For the first part, the usual argument of Zhang
+considers infinite clusters of the configuration and of its dual at the same time.
 
 References: V. Beffara and H. Duminil-Copin, *The self-dual point of the two-dimensional
 random-cluster model is critical for `q ≥ 1`*, Probab. Theory Related Fields 153 (2012) 511–542
 ([arXiv:1006.5073](https://arxiv.org/abs/1006.5073)); H. Duminil-Copin, A. Raoufi and V. Tassion,
-Ann. of Math. 189 (2019) 75–99; G. Grimmett, *The Random-Cluster Model*, Springer, 2006, Chapter 6,
-where the lower bound is Theorem 6.17.
+Ann. of Math. 189 (2019) 75–99; G. Grimmett, *The Random-Cluster Model*, Springer, 2006,
+Theorem 6.17, for the lower bound.
 -/
 
 @[expose] public section

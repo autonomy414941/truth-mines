@@ -9,12 +9,17 @@ public import TruthMines.Core.Probability.StatMech.BernoulliEvents
 If the coordinates off a finite set `F` are replaced by those of an independent copy, the law of a
 Bernoulli random set does not change (`measurePreserving_merge`). Consequences:
 
-* `exists_local_symmDiff_lt`: every measurable event is approximated by events which depend on
-  finitely many coordinates;
 * `measure_eq_zero_or_one_of_finite_symmDiff`: an event which is not affected by changing finitely
   many coordinates has probability `0` or `1` (Kolmogorov);
 * `measure_insert_mem_eq_zero`: insertion tolerance. For `p > 0`, adding a point of `u` to the
   random set maps no event of positive probability into a null event.
+
+Two statements hold for the law of any random set, or for any finite measure:
+
+* `exists_local_symmDiff_lt`: every measurable event is approximated by events which depend on
+  finitely many coordinates;
+* `measureReal_le_mul_of_local`: an inequality `ν ≤ C μ` for these local events holds for all
+  measurable events.
 
 Reference: R. Lyons and Y. Peres, *Probability on Trees and Networks*, Chapter 7.
 -/

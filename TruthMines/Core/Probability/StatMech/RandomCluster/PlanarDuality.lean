@@ -31,7 +31,7 @@ faces are counted. No planar topology is used:
 
 References: G. Grimmett, *The Random-Cluster Model*, Springer, 2006, Section 6.1; V. Beffara and
 H. Duminil-Copin, *Probab. Theory Related Fields* 153 (2012) 511–542
-([arXiv:1006.5073](https://arxiv.org/abs/1006.5073)), Section 2.
+([arXiv:1006.5073](https://arxiv.org/abs/1006.5073)), Section 1.
 -/
 
 @[expose] public section
@@ -337,10 +337,6 @@ private theorem finset_ext (hE : ↑E ⊆ (𝔾).edgeSet) (hF : ↑F ⊆ (𝔾).
     obtain ⟨k, rfl⟩ := he
     exact h k
   · exact iff_of_false (fun h ↦ he (hE h)) fun h ↦ he (hF h)
-
-theorem crossedEdges_crossedEdges (hE : ↑E ⊆ (𝔾).edgeSet) : crossedEdges (crossedEdges E) = E :=
-  finset_ext (crossedEdges_subset _) hE fun k ↦ by
-    rw [planarEdge_mem_crossedEdges, planarEdge_mem_crossedEdges, dualIndex_involutive]
 
 /-- The dual of a configuration in `E` is closed exactly at the edges which cross open edges. It
 satisfies the wired boundary condition off the dual of `E`. -/

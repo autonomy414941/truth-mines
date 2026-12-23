@@ -21,7 +21,7 @@ proves:
   cluster.
 
 Reference: G. Grimmett, *The Random-Cluster Model*, Springer, 2006, Theorem 4.19 (d) for tail
-triviality and Section 5.1 for the infinite cluster.
+triviality and Theorem 5.99 for the infinite cluster.
 -/
 
 @[expose] public section
