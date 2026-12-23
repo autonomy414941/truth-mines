@@ -18,6 +18,54 @@ degree-`2n` character has a genuine closed `(n,n)` representative.
 These results use the same covector exterior product as the
 complex-torus modules below and are not restricted to tori.
 
+## The Chern character and generalized semiregularity
+
+[Semiregularity/](Semiregularity/) proves the small-extension
+obstruction assertion of Bandiera, Lepri and Manetti,
+[*L-infinity liftings of semiregularity maps via Chern–Simons classes*](https://arxiv.org/abs/2111.12985),
+Definitions 2.1, 2.2, 2.5 and 2.9 and the consequence of Corollary 2.10.
+The proof uses direct polynomial transgression and exact linearization
+over the small ideal. It does not construct the full L-infinity lifting.
+
+* [Pair](Semiregularity/Pair.lean) uses an internally integer-graded
+  associative algebra A over a characteristic-zero field, a degree-one
+  derivation D, curvature F with D² = [F,−] and DF = 0, and a homogeneous
+  D-stable Lie ideal I containing F. The graded commutator subspace is
+  denoted by [A,A]. The map [sigma](Semiregularity/Cohomology.lean)
+  sends [z] in H²(A/I) to [Fᵏz]/k! in degree 2k+2 of
+  A/([A,A] + Iᵏ⁺¹A). These are quotient complexes, and I need not be
+  an associative ideal.
+* [Pair.small_extension](Semiregularity/SmallExtension.lean) constructs
+  the obstruction in J ⊗ H²(A/I) for a surjection B → C of commutative
+  coefficient algebras with kernel J. The preimage of the parameter
+  ideal annihilates J. The class is independent of the cochain lift
+  and representative modulo I. It vanishes exactly when the
+  Maurer–Cartan representative lifts, and every sigma kills it.
+  The proof needs no finiteness condition on J. The assertion is at
+  the level of Maurer–Cartan elements, before quotienting by gauge.
+* [WeightedBundleCharts.chern_semiregularity](Semiregularity/ChernConnection.lean)
+  specializes the theorem to the actual Chern connection of a
+  holomorphic bundle presented in weighted charts. The endomorphism
+  algebra is a parallel projector corner of matrices of smooth forms.
+  Its trace gives [Tr(Fᵏz)]/k! in H²ᵏ⁺²(Ω/Fᵏ⁺¹Ω), with holomorphic
+  filtration on the full smooth de Rham complex. The uninserted power
+  traces agree in cohomology with the projector forms in Chern–Weil
+  theory. [Filtration](Semiregularity/Filtration.lean) proves
+  multiplicativity and differential stability of this filtration
+  using the circle action on covectors and actual chart derivatives.
+* [Torus.sigma_one_injective](Semiregularity/TorusInjective.lean)
+  uses the flat Kähler form as central curvature on the scalar smooth
+  exterior algebra of a compact complex torus of dimension at least
+  three. The first positive component is nonzero and injective on all
+  of H²(A/I). The proof combines the Fourier contraction for smooth
+  Dolbeault forms, Hard Lefschetz and the invariant representative of
+  a smooth de Rham class. This scalar example assumes no integral
+  polarization or realization by a line bundle.
+
+These are fixed-manifold statements. Identification with sheaf
+deformation functors, variation of the complex structure, and
+algebraicity of Hodge classes remain separate questions.
+
 ## Complex tori
 
 `ComplexTori/Periods.lean` proves the forward Riemann period relations for

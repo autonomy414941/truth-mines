@@ -37,10 +37,6 @@ theorem add {a b : Alt k E} (ha : Filtered q a) (hb : Filtered q b) :
   intro t ht
   rw [map_add, ha t ht, hb t ht, zero_add]
 
-theorem neg {a : Alt k E} (ha : Filtered q a) : Filtered q (-a) := by
-  intro t ht
-  rw [map_neg, ha t ht, neg_zero]
-
 theorem of_eigen {a : Alt k E} {t : ℕ} (ht : t ≤ k) (h : q ≤ t)
     (ha : K a = weight k t • a) : Filtered q a := by
   intro i hi
