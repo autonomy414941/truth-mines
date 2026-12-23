@@ -92,14 +92,14 @@ end Parameters
 structure Source (p : Parameters K) where
   x : K
   y : K
-  v : K
-  h : K
+  v₁ : K
+  v₂ : K
   x_ne : x ≠ 0
   y_ne : y ≠ 0
-  v_ne : v ≠ 0
-  h_ne : h ≠ 0
-  first : v ^ 10 = branch p.t x
-  second : h ^ 10 = branch p.u y
+  v₁_ne : v₁ ≠ 0
+  v₂_ne : v₂ ≠ 0
+  first : v₁ ^ 10 = branch p.t x
+  second : v₂ ^ 10 = branch p.u y
 
 theorem dickson_four {z : K} (hz : z ≠ 0) :
     d4 ((z + z⁻¹) ^ 2 - 2) = z ^ 8 + (z ^ 8)⁻¹ := by
@@ -121,11 +121,11 @@ def z : K := P.x / (p.a * P.y)
 
 def q : K := P.z + P.z⁻¹
 
-def s : K := P.v / (p.d * P.h)
+def s : K := P.v₁ / (p.d * P.v₂)
 
 /-- The signed discriminant of the quadratic in the eighth power of `y`. -/
 def delta : K := (p.t / P.x ^ 8 - P.x ^ 8) -
-    P.v ^ 10 / P.h ^ 10 * (p.u / P.y ^ 8 - P.y ^ 8)
+    P.v₁ ^ 10 / P.v₂ ^ 10 * (p.u / P.y ^ 8 - P.y ^ 8)
 
 def W : K := P.delta / (1 - p.t)
 
@@ -136,12 +136,12 @@ def r : K := P.q ^ 2
 def w : K := P.q * (P.W / P.s ^ 5)
 
 theorem z_ne : P.z ≠ 0 := div_ne_zero P.x_ne (mul_ne_zero p.a_ne P.y_ne)
-theorem s_ne : P.s ≠ 0 := div_ne_zero P.v_ne (mul_ne_zero p.d_ne P.h_ne)
+theorem s_ne : P.s ≠ 0 := div_ne_zero P.v₁_ne (mul_ne_zero p.d_ne P.v₂_ne)
 
 theorem ratio :
-    P.s ^ 10 = P.v ^ 10 / P.h ^ 10 * (1 - p.u) / (1 - p.t) := by
+    P.s ^ 10 = P.v₁ ^ 10 / P.v₂ ^ 10 * (1 - p.u) / (1 - p.t) := by
   rw [s, div_pow, mul_pow, ← p.d_spec]
-  field_simp [p.d_ne, p.one_u, P.h_ne]
+  field_simp [p.d_ne, p.one_u, P.v₂_ne]
 
 private theorem branch_discriminant (A B t u m : K) (hA : A ≠ 0) (hB : B ≠ 0)
     (h : A - (1+t) + t/A = m * (B - (1+u) + u/B)) :
@@ -158,12 +158,12 @@ private theorem branch_discriminant (A B t u m : K) (hA : A ≠ 0) (hB : B ≠ 0
   ring
 
 theorem delta_square :
-    P.delta ^ 2 = (1-p.t)^2 + (P.v^10 / P.h^10)^2 * (1-p.u)^2 +
-      P.v^10 / P.h^10 * (4 * (p.u * P.x^8 / P.y^8 + p.t * P.y^8 / P.x^8)
+    P.delta ^ 2 = (1-p.t)^2 + (P.v₁^10 / P.v₂^10)^2 * (1-p.u)^2 +
+      P.v₁^10 / P.v₂^10 * (4 * (p.u * P.x^8 / P.y^8 + p.t * P.y^8 / P.x^8)
         - 2 * (1+p.t) * (1+p.u)) := by
   apply branch_discriminant _ _ _ _ _ (pow_ne_zero _ P.x_ne) (pow_ne_zero _ P.y_ne)
   change branch p.t P.x = _ * branch p.u P.y
-  rw [← P.first, ← P.second, div_mul_cancel₀ _ (pow_ne_zero _ P.h_ne)]
+  rw [← P.first, ← P.second, div_mul_cancel₀ _ (pow_ne_zero _ P.v₂_ne)]
 
 theorem dickson_term :
     p.a ^ 8 * p.u * d4 (P.r - 2) = p.u * P.x ^ 8 / P.y ^ 8 + p.t * P.y ^ 8 / P.x ^ 8 := by
@@ -173,7 +173,7 @@ theorem dickson_term :
 theorem intermediate :
     P.W ^ 2 = (P.s ^ 10) ^ 2 + (p.b * d4 (P.r - 2) + p.c) * P.s ^ 10 + 1 := by
   rw [W, div_pow, P.delta_square, ← P.dickson_term, P.ratio, Parameters.b, Parameters.c]
-  field_simp [p.one_t, p.one_u, P.h_ne]
+  field_simp [p.one_t, p.one_u, P.v₂_ne]
   ring
 
 /-- The genus-two quotient, followed by the common sign quotient. -/
