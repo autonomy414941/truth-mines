@@ -4,13 +4,15 @@ public import TruthMines.Core.NumberTheory.EllipticArithmetic.Heights.LocalTateH
 import all Mathlib.AlgebraicGeometry.EllipticCurve.Affine.AddSubMap
 
 /-!
-# Explicit invariant bounds for the Tate correction
+# Explicit model-dependent bounds for the Tate correction
 
 The Mathlib addition–subtraction quadrics and their homogeneous inverse
-certificate give signed logarithmic bounds using only the values of
-`b₂`, `b₄`, `b₆`, `b₈` and the nonzero discriminant. The constants bound
+certificate give signed logarithmic bounds for the given equation using
+only the values of `b₂`, `b₄`, `b₆`, `b₈` and the nonzero discriminant. The constants bound
 each coefficient by a monomial in one invariant size and sum the absolute
-integer coefficients before applying the reconstruction identity.
+integer coefficients before applying the reconstruction identity. The
+forward row sums of absolute integer coefficients are at most 5. For the
+inverse certificate the maximum is 188 (entry (1,0)), rounded up to 192.
 -/
 
 @[expose] public section
@@ -60,13 +62,13 @@ private theorem abs_insert_pow (v : AbsoluteValue K ℝ)
   exact pow_le_pow_left₀ (v.nonneg _) ha n
 
 /-- An explicit size of the invariants occurring in Mathlib's Kummer polynomials. -/
-noncomputable def tateInvariantMass (v : AbsoluteValue K ℝ) (W : WeierstrassCurve K) : ℝ :=
+noncomputable def tateModelSize (v : AbsoluteValue K ℝ) (W : WeierstrassCurve K) : ℝ :=
   1 + v W.b₂ + v W.b₄ + v W.b₆ + v W.b₈
 
 private theorem bound_b_invariants (v : AbsoluteValue K ℝ) (W : WeierstrassCurve K) :
-    1 ≤ tateInvariantMass v W ∧ v W.b₂ ≤ tateInvariantMass v W ∧ v W.b₄ ≤ tateInvariantMass v W ∧
-      v W.b₆ ≤ tateInvariantMass v W ∧ v W.b₈ ≤ tateInvariantMass v W := by
-  unfold tateInvariantMass
+    1 ≤ tateModelSize v W ∧ v W.b₂ ≤ tateModelSize v W ∧ v W.b₄ ≤ tateModelSize v W ∧
+      v W.b₆ ≤ tateModelSize v W ∧ v W.b₈ ≤ tateModelSize v W := by
+  unfold tateModelSize
   have a := v.nonneg W.b₂
   have b := v.nonneg W.b₄
   have c := v.nonneg W.b₆
@@ -75,10 +77,10 @@ private theorem bound_b_invariants (v : AbsoluteValue K ℝ) (W : WeierstrassCur
 
 private theorem bound_addSubMap_forward (v : AbsoluteValue K ℝ) (W : WeierstrassCurve K)
     (x : Fin 3 → K) (i : Fin 3) :
-    v ((W.addSubMap i).eval x) ≤ 5 * tateInvariantMass v W * radius v x ^ 2 := by
+    v ((W.addSubMap i).eval x) ≤ 5 * tateModelSize v W * radius v x ^ 2 := by
   obtain ⟨hM, h₂, h₄, h₆, h₈⟩ := bound_b_invariants v W
   have hx (j : Fin 3) : v (x j) ≤ radius v x := Finite.le_ciSup (v ∘ x) j
-  have p : radius v x ^ 2 ≤ tateInvariantMass v W * radius v x ^ 2 := by
+  have p : radius v x ^ 2 ≤ tateModelSize v W * radius v x ^ 2 := by
     simpa only [one_mul] using mul_le_mul_of_nonneg_right hM (sq_nonneg (radius v x))
   fin_cases i <;>
     simp only [WeierstrassCurve.addSubMap, Fin.isValue, Fin.mk_one, Fin.zero_eta, Fin.reduceFinMk,
@@ -101,16 +103,16 @@ private theorem bound_addSubMap_forward (v : AbsoluteValue K ℝ) (W : Weierstra
 
 private theorem bound_addSubMapCoeff (v : AbsoluteValue K ℝ) (W : WeierstrassCurve K)
     (x : Fin 3 → K) (ij : Fin 3 × Fin 3) :
-    v ((W.addSubMapCoeff ij).eval x) ≤ 192 * tateInvariantMass v W ^ 3 * radius v x ^ 2 := by
+    v ((W.addSubMapCoeff ij).eval x) ≤ 192 * tateModelSize v W ^ 3 * radius v x ^ 2 := by
   obtain ⟨hM, h₂, h₄, h₆, h₈⟩ := bound_b_invariants v W
   have hx (j : Fin 3) : v (x j) ≤ radius v x := Finite.le_ciSup (v ∘ x) j
   have hr : 0 ≤ radius v x ^ 2 := sq_nonneg _
-  have q₀ : radius v x ^ 2 ≤ tateInvariantMass v W ^ 3 * radius v x ^ 2 := by
-    simpa only [one_mul] using mul_le_mul_of_nonneg_right (show (1 : ℝ) ≤ tateInvariantMass v W ^ 3 from one_le_pow₀ hM) hr
-  have q₁ : tateInvariantMass v W * radius v x ^ 2 ≤ tateInvariantMass v W ^ 3 * radius v x ^ 2 := by
+  have q₀ : radius v x ^ 2 ≤ tateModelSize v W ^ 3 * radius v x ^ 2 := by
+    simpa only [one_mul] using mul_le_mul_of_nonneg_right (show (1 : ℝ) ≤ tateModelSize v W ^ 3 from one_le_pow₀ hM) hr
+  have q₁ : tateModelSize v W * radius v x ^ 2 ≤ tateModelSize v W ^ 3 * radius v x ^ 2 := by
     simpa only [pow_one] using
       mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hM (show (1 : ℕ) ≤ 3 by decide)) hr
-  have q₂ : tateInvariantMass v W ^ 2 * radius v x ^ 2 ≤ tateInvariantMass v W ^ 3 * radius v x ^ 2 :=
+  have q₂ : tateModelSize v W ^ 2 * radius v x ^ 2 ≤ tateModelSize v W ^ 3 * radius v x ^ 2 :=
     mul_le_mul_of_nonneg_right (pow_le_pow_right₀ hM (by decide)) hr
   fin_cases ij <;>
     simp only [WeierstrassCurve.addSubMapCoeff, Nat.succ_eq_add_one, Nat.reduceAdd,
@@ -135,28 +137,28 @@ private theorem bound_addSubMapCoeff (v : AbsoluteValue K ℝ) (W : WeierstrassC
 
 /-- Lower bound on the signed logarithmic Tate correction at one orbit step. -/
 noncomputable def tateDuplicationLowerBound (v : AbsoluteValue K ℝ) (W : WeierstrassCurve K) : ℝ :=
-  -Real.log (3 * max 1 (192 * tateInvariantMass v W ^ 3 / v W.Δ))
+  -Real.log (3 * max 1 (192 * tateModelSize v W ^ 3 / v W.Δ))
 
 /-- Upper bound on the signed logarithmic Tate correction at one orbit step. -/
 noncomputable def tateDuplicationUpperBound (v : AbsoluteValue K ℝ) (W : WeierstrassCurve K) : ℝ :=
-  Real.log (4 * (5 * tateInvariantMass v W))
+  Real.log (4 * (5 * tateModelSize v W))
 
 /-- The explicit bounds hold along the entire orbit, including after a
 two-torsion point doubles to the identity. -/
-theorem logDuplicationRatio_invariant_bounds (v : AbsoluteValue K ℝ)
+theorem logDuplicationRatio_model_bounds (v : AbsoluteValue K ℝ)
     (W : WeierstrassCurve K) [W.IsElliptic] (P : W.toAffine.Point) :
     tateDuplicationLowerBound v W ≤ logDuplicationRatio v W P ∧
       logDuplicationRatio v W P ≤ tateDuplicationUpperBound v W := by
-  let B := max 1 (192 * tateInvariantMass v W ^ 3 / v W.Δ)
+  let B := max 1 (192 * tateModelSize v W ^ 3 / v W.Δ)
   have hΔ : 0 < v W.Δ := v.pos (isUnit_iff_ne_zero.mp (W.isElliptic_iff.mp ‹W.IsElliptic›))
   have hB : 0 < B := zero_lt_one.trans_le (le_max_left _ _)
-  have hM : 0 < tateInvariantMass v W := zero_lt_one.trans_le (bound_b_invariants v W).1
-  have hBounds : 192 * tateInvariantMass v W ^ 3 ≤ v W.Δ * B := calc
-    192 * tateInvariantMass v W ^ 3 ≤ B * v W.Δ :=
+  have hM : 0 < tateModelSize v W := zero_lt_one.trans_le (bound_b_invariants v W).1
+  have hBounds : 192 * tateModelSize v W ^ 3 ≤ v W.Δ * B := calc
+    192 * tateModelSize v W ^ 3 ≤ B * v W.Δ :=
       (div_le_iff₀ hΔ).mp (le_max_right _ _)
     _ = _ := mul_comm _ _
   refine logDuplicationRatio_bounds_of_addSubMap_eval v W P
-    (by positivity : 0 < 5 * tateInvariantMass v W) hB (bound_addSubMap_forward v W _) ?_
+    (by positivity : 0 < 5 * tateModelSize v W) hB (bound_addSubMap_forward v W _) ?_
   intro ij
   rw [← mul_assoc]
   exact (bound_addSubMapCoeff v W _ ij).trans

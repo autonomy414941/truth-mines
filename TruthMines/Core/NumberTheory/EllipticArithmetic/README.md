@@ -143,23 +143,27 @@ canonical height at any nonidentity point over a number field. The height
 is half the canonical x-height of [Müller–Stoll, §3](https://arxiv.org/pdf/1509.08748#page=4).
 The finite terms are exact on minimal equations, and the existing
 homogeneous Tate series is truncated separately at each real or complex
-place. The finite support is explicit: outside the logarithmic support
-of the Weierstrass coefficients, discriminant and point's x-coordinate,
-the equation is integral with unit discriminant and the local height is
-zero. A caller may supply any finite cover of this support and its
-minimalizing changes; the result does not depend on the choices of
-minimal model.
+place. At finite places only nonintegral coefficients or x-coordinates
+or a nonunit discriminant can force terms into the support cover.
+In particular primes dividing only the numerator of the x-coordinate
+need no local model when the other good-integrality conditions hold.
+A caller may supply any finite cover of this support and its minimalizing
+changes; the result does not depend on the choices of minimal model.
 
 For a place with absolute value $v$, let
 $M=1+v(b_2)+v(b_4)+v(b_6)+v(b_8)$ and
 $B=\max(1,192M^3/v(\Delta))$.
-[Heights/LocalTateInvariantBounds.lean](Heights/LocalTateInvariantBounds.lean)
+[Heights/LocalTateModelBounds.lean](Heights/LocalTateModelBounds.lean)
 bounds the genuine duplication ratio by the existing homogeneous
-certificate. The signed tail after $N$ terms lies between
+certificate. These bounds depend on the Weierstrass equation, even though
+the enclosed height does not. The signed tail after $N$ terms lies between
 $-4^{-N}\log(3B)/6$ and $4^{-N}\log(20M)/6$.
-The theorem sums these bounds with the existing place weights, so
-multiplying by $[K:\mathbf Q]$ gives the convention used by the relative
-Néron–Tate pairing. The estimates do not require optimal extrema
+The theorem sums these bounds with the existing place weights.
+`numberFieldBsdHeightMatrix_certified_coordinate_enclosure` combines
+three such enclosures to bound each actual BSD height-matrix entry divided
+by $[K:\mathbf Q]$, including when an input or sum is the identity.
+Multiplying by $[K:\mathbf Q]$ recovers the relative convention used in
+the regulator. The estimates do not require optimal extrema
 (compare [Cremona–Prickett–Siksek, Proposition 7](https://johncremona.github.io/papers/CPS.pdf#page=14)).
 The enclosure is an exact-real statement, not an executable
 implementation or a bit-complexity bound.
