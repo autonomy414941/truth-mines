@@ -64,7 +64,8 @@ private theorem cellValue_eq (h : IsSimpleRoot i j) (k : ℕ) {x : Fv}
     rw [simpleIntertwiningKernel_nonintegral v α h a hlarge, ha, neg_neg, zpow_natCast]
     rfl
 
-private theorem simpleRootCell_real_succ (k : ℕ) :
+/-- The exact real Haar mass of a nonintegral root shell. -/
+theorem simpleRootCell_real_succ (k : ℕ) :
     Measure.real μ (simpleRootCell v (k+1)) =
       (q : ℝ) ^ (k+1) * (1 - (q : ℝ)⁻¹) := by
   have hq : (q : ℝ≥0∞) ≠ 0 := by
