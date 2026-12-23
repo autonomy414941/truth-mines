@@ -124,7 +124,7 @@ theorem wilson_spin_foam_duality (β : ℝ) (hβ : 0 < β) :
   have bound (j : Plaquette4D L → ℕ) (U : GaugeConfig 2 L) :
       ‖coloringValue β j U‖ ≤ ∏ p, M (j p) := by
     rw [coloringValue, Real.norm_eq_abs, Finset.abs_prod]
-    apply Finset.prod_le_prod (fun _ _ => abs_nonneg _)
+    apply Finset.prod_le_prod₀ (fun _ _ => abs_nonneg _)
     intro p _
     rw [abs_mul, abs_of_pos (wilsonCharacterCoeff_pos _ hβ)]
     exact mul_le_mul_of_nonneg_left (abs_spinCharacter_le _ _) (wilsonCharacterCoeff_pos _ hβ).le
