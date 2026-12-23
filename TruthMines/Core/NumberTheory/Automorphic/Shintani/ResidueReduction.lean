@@ -25,21 +25,26 @@ open TruthMines.Core.NumberTheory.Arith.Local
 
 namespace TruthMines.Core.NumberTheory.Automorphic.Shintani
 
+/-- A surjective local ring map is surjective on genuine invertible
+matrices: lift the entries and reflect unitness of the determinant. -/
+theorem glMap_surjective_of_local {R S : Type*} [CommRing R] [CommRing S]
+    (f : R →+* S) (hf : Function.Surjective f) [IsLocalHom f] (n : ℕ) :
+    Function.Surjective (GeneralLinearGroup.map (n := Fin n) f) := by
+  classical
+  intro A
+  choose a ha using fun (i j : Fin n) ↦ hf (A i j)
+  let M : Matrix (Fin n) (Fin n) R := a
+  have hM : f.mapMatrix M = (A : Matrix (Fin n) (Fin n) S) := Matrix.ext ha
+  have hu : IsUnit M.det := (isUnit_map_iff f M.det).mp (by
+    rw [RingHom.map_det, hM]
+    exact (GeneralLinearGroup.det A).isUnit)
+  exact ⟨GeneralLinearGroup.mk'' M hu, Units.ext hM⟩
+
 /-- Reduction is surjective on the actual general linear group of a
 local ring, not only on its individual matrix entries. -/
 theorem residue_gl_surjective (R : Type*) [CommRing R] [IsLocalRing R] (n : ℕ) :
-    Function.Surjective (GeneralLinearGroup.map (n := Fin n) (residue R)) := by
-  classical
-  intro A
-  choose a ha using fun (i j : Fin n) ↦ residue_surjective (A i j)
-  let M : Matrix (Fin n) (Fin n) R := a
-  have hM : (residue R).mapMatrix M = (A : Matrix (Fin n) (Fin n) (ResidueField R)) := by
-    ext i j
-    exact ha i j
-  have hu : IsUnit M.det := (residue_ne_zero_iff_isUnit M.det).mp (by
-    rw [RingHom.map_det, hM]
-    exact Units.ne_zero (GeneralLinearGroup.det A))
-  exact ⟨GeneralLinearGroup.mk'' M hu, Units.ext hM⟩
+    Function.Surjective (GeneralLinearGroup.map (n := Fin n) (residue R)) :=
+  glMap_surjective_of_local (residue R) residue_surjective n
 
 variable {K : Type*} [Field K] [NumberField K]
 

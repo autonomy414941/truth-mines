@@ -412,6 +412,15 @@ finite residue input to Track 1.3, not Shintani's irreducible character
 lifting theorem, an identity of local-field orbital integrals, or
 Arthur–Clozel's automorphic base change theorem.
 
+## The principal-congruence Shintani norm
+
+[Shintani/Congruence](Shintani/Congruence/README.md) gives the cyclic norm
+bijection for every positive congruence depth at an actual unramified
+finite place of a Galois number-field extension. It identifies
+stabilizers and normalized class weights and commutes with reduction
+between levels. The quotient is the principal congruence quotient of the
+existing finite-place integral group.
+
 ## Closed discrete rational subgroup, parabolic constant terms, and rank-two Whittaker periodization
 
 The `Global/` subpackage builds the global adelic `GL_n(𝔸_K)` closed discrete
