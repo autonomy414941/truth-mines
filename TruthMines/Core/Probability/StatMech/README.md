@@ -349,6 +349,8 @@ Edwards–Sokal coupling, results on Potts models on `ℤ^d`, and the existence 
 interactions with finitely many spins.
 [`YaelDillies/gibbs-measure`](https://github.com/YaelDillies/gibbs-measure) (Apache-2.0) develops
 specifications as kernels, following Georgii's book.
+[`mkaratarakis/HopfieldNet`](https://github.com/mkaratarakis/HopfieldNet) (MIT) has modules on
+quasilocal specifications, the existence of Gibbs measures and their extremal decomposition.
 [`zijie123123/PottsContinuity-lean`](https://github.com/zijie123123/PottsContinuity-lean) and
 [`zijie123123/PottsDiscontinuity-lean`](https://github.com/zijie123123/PottsDiscontinuity-lean)
 (both Apache-2.0) go much further on `ℤ²`. The first one proves `p_c(q) = √q / (1 + √q)` for
