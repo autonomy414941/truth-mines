@@ -76,7 +76,7 @@ theorem theta_zero (x : V) : theta G x 0 = 0 := by
     Measure.dirac_apply' _ (measurableSet_infinite_cluster x)]
   simp [h]
 
-/-- On a connected graph, either all vertices percolate or none does. -/
+/-- On a connected graph, the percolation probabilities of all vertices vanish or none does. -/
 theorem theta_eq_zero_iff (hconn : G.Connected) (x y : V) (p : I) :
     theta G x p = 0 ↔ theta G y p = 0 := by
   rcases p.2.1.eq_or_lt with hp | hp

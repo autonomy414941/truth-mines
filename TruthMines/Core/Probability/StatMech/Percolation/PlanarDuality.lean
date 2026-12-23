@@ -339,14 +339,16 @@ theorem setBernoulli_dualConfig {A : Set (Set (Sym2 (Fin 2 → ℤ)))} (hA : Mea
   refine propext (iff_of_eq (congrArg (· ∈ A) ?_))
   rw [Set.image_preimage_eq_inter_range, range_planarEdge, Set.inter_eq_left.2 hω]
 
-theorem measurableSet_crossing (m n : ℕ) : MeasurableSet (crossing m n) := by
-  have : crossing m n = ⋃ i : ℤ, ⋃ j : ℤ,
-      {ω | ConnectedIn (integerLattice (Fin 2)) ω (rectangle m n) ![0, i] ![(m : ℤ), j]} := by
-    ext; simp [crossing]
-  rw [this]
-  exact .iUnion fun i ↦ .iUnion fun j ↦
-    measurableSet_of_dependsOn (F := edgesMeeting _ (rectangle m n))
-      ((dependsOn_connectedIn _ _ _).mono fun _ h ↦ h.1)
+theorem dependsOn_crossing (m n : ℕ) : DependsOn (coordEvent (crossing m n))
+    (edgesMeeting (integerLattice (Fin 2)) (rectangle m n)) :=
+  dependsOn_coordEvent_iff.2 fun _ _ H ↦ exists₂_congr fun _ _ ↦
+    dependsOn_coordEvent_iff.1 (dependsOn_connectedIn _ _ _) fun e he ↦ H e he.1
+
+theorem isUpperSet_crossing (m n : ℕ) : IsUpperSet (crossing m n) :=
+  fun _ _ h ⟨i, j, hij⟩ ↦ ⟨i, j, hij.mono h subset_rfl⟩
+
+theorem measurableSet_crossing (m n : ℕ) : MeasurableSet (crossing m n) :=
+  measurableSet_of_dependsOn (dependsOn_crossing m n)
 
 /-- At `p = 1 / 2`, the rectangle `[0, n + 1] × [0, n]` is crossed by an open path from left to
 right with probability `1 / 2`. -/
