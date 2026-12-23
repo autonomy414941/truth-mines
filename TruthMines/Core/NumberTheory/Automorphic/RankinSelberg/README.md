@@ -194,7 +194,28 @@ Fubini is shared with the existing norm-torus height summability proof.
 The repeated compact-open fixed-vector finiteness hypothesis is the
 transparent `IsAdmissible` abbreviation; `IsSmooth` remains independent.
 
-**Prior-art boundary.** The classical result is not new. At the pinned
+**Prior-art boundary.** The classical result and its Lean formalization
+are not new. The external Langlands-lib project already contains
+[`equalRankAnalytic`](https://github.com/math-yiluo/Langlands-lib/blob/20124de54138ba3e96c8689cdaaf934ff299d2ba/Langlands/AllField/Representation/RankinSelberg/EqualRankAnalyticProof.lean#L40),
+which proves its genuine equal-rank convergence, rational continuation,
+common denominator and normalized generator statement. Its
+[all-field statement](https://github.com/math-yiluo/Langlands-lib/blob/20124de54138ba3e96c8689cdaaf934ff299d2ba/Langlands/AllField/Representation/RankinSelberg/AnalyticStatementSupplement.lean#L74)
+allows a general specified nonarchimedean field, unitary additive
+character, and compatible quotient measure. The
+[analytic conclusion and Whittaker-type hypothesis](https://github.com/math-yiluo/Langlands-lib/blob/20124de54138ba3e96c8689cdaaf934ff299d2ba/Langlands/Representation/RankinSelberg/AnalyticStatement.lean#L58)
+use a one-dimensional Whittaker functional space and nonzero functionals,
+and quantify the convergence half-plane separately for each test.
+The present theorem is more restricted in its local-field, character,
+and Haar conventions but permits arbitrary smooth admissible finitely
+generated representations with given covariant functionals (without
+the Whittaker-type dimension hypothesis) and one common half-plane and
+denominator chosen before all those functionals and tests. Its proof
+uses the existing Core objects directly rather than requiring another
+representation or measure model. The external source declarations and
+their statement definitions were inspected at the pinned commit; their
+transitive compilation and axiom audit were not run.
+
+At the pinned
 revision of the external Riemann-hypothesis project,
 [IwahoriFactorization.lean](https://github.com/leanprover-community/riemann-hypothesis/blob/a172c464fd4bcfc4f53e394dcba45d742b1409a6/src/GroundTheory/AutomorphicForms/IwahoriFactorization.lean#L336)
 proves congruence subgroup Iwahori factorization for all block patterns
