@@ -50,9 +50,8 @@ theorem two_point_spectral_condition (G : ℤ × (Fin 3 → ℤ) → ℂ) (A : F
         Represents (fun n a => G (n,a)) (μ : Measure _) → μ = ν) ∧
       ∀ p ∈ (ν : Measure SpectralBox).support,
         (∀ i ∈ A, p.1.val * ‖1 - (p.2 i : ℂ)‖ ^ 2 ≤ (1 - p.1.val)^2) ∧
-        (halfEnergy p.1.val ≤ 1/8 →
-          (1 - 5 * halfEnergy p.1.val ^ 2)^A.card *
-            (∑ i ∈ A, ‖1 - (p.2 i : ℂ)‖ ^ 2) ≤ 4 * halfEnergy p.1.val ^ 2) := by
+        (0 < p.1.val → (∑ i ∈ A, ‖1 - (p.2 i : ℂ)‖ ^ 2) ≤
+          (1 + latticeEnergySq p.1.val / 8)^A.card * latticeEnergySq p.1.val) := by
   obtain ⟨ν, hν, hu⟩ := ht.measure
   refine ⟨ν, hν, hu, fun p hp => ⟨fun i hi => ?_, ?_⟩⟩
   · obtain ⟨δ, hδ, _⟩ := (hd i hi).measure

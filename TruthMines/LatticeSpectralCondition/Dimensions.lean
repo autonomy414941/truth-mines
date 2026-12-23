@@ -80,9 +80,8 @@ theorem spectral_condition_le_three (hd : d ≤ 3) (G : ℤ × (Fin d → ℤ) �
       (∀ n a, (∫ p, mode n a p ∂(ν : Measure (Box d))) = G (n,a)) ∧
       ∀ p ∈ (ν : Measure (Box d)).support,
         (∀ i, p.1.val * ‖1 - (p.2 i : ℂ)‖ ^ 2 ≤ (1 - p.1.val)^2) ∧
-        (halfEnergy p.1.val ≤ 1/8 →
-          (1 - 5 * halfEnergy p.1.val ^ 2)^d *
-            (∑ i, ‖1 - (p.2 i : ℂ)‖ ^ 2) ≤ 4 * halfEnergy p.1.val ^ 2) := by
+        (0 < p.1.val → (∑ i, ‖1 - (p.2 i : ℂ)‖ ^ 2) ≤
+          (1 + latticeEnergySq p.1.val / 8)^d * latticeEnergySq p.1.val) := by
   let e : Fin d ↪ Fin 3 := Fin.castLEEmb hd
   let G' : ℤ × (Fin 3 → ℤ) → ℂ := fun p => G (p.1, p.2 ∘ e)
   have hg : ∀ i ∈ Finset.univ.image e, Reflected (fun n a => G' (tilt i n a)) := by

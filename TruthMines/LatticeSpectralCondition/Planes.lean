@@ -2,7 +2,7 @@ module
 
 public import TruthMines.LatticeSpectralCondition.Comparison
 public import TruthMines.LatticeSpectralCondition.Coordinates
-public import TruthMines.LatticeSpectralCondition.Split
+public import TruthMines.LatticeSpectralCondition.Energy
 
 /-!
 # Comparing the ordinary and tilted time directions
@@ -61,45 +61,36 @@ theorem SlicePair.component (h : SlicePair i K D) (hp : p ∈ K) :
   · rw [← he, zero_mul]
     exact sq_nonneg _
   have ht : PolynomialTest (step i p) := h.normal_test hp h0 (fun y _ _ => y.1.property.2)
-  have hc := ht.cone ((norm_step i p).trans_le p.1.property.2)
+  have hc := ht.cone
   rw [norm_step, step_re] at hc
   rw [← halfChord_eq]
   linarith
 
-/-- Drop one momentum, keep all the others, and pay the missing component in
-the energy budget. Everything is evaluated on actual supports. -/
-theorem SlicePair.drop (h : SlicePair i K D) (hp : p ∈ K)
-    (hsmall : halfEnergy p.1.val ≤ 1 / 8) :
-    ∃ x ∈ K, mask i x = mask i p ∧ halfEnergy x.1.val ≤ halfEnergy p.1.val ∧
-      (1 - 5 * halfEnergy p.1.val^2) * (halfChord i p + halfEnergy x.1.val^2) ≤
-        halfEnergy p.1.val ^ 2 := by
+/-- Drop a momentum and keep every spectator fixed. The new point actually
+belongs to the original support and the loss is quadratic in the residual
+squared energy, with no small-energy cutoff. -/
+theorem SlicePair.drop (h : SlicePair i K D) (hp : p ∈ K) (h0 : 0 < p.1.val) :
+    ∃ x ∈ K, mask i x = mask i p ∧ p.1.val ≤ x.1.val ∧
+      latticeEnergySq x.1.val ≤
+        (latticeEnergySq p.1.val - 4*halfChord i p) *
+        (1 + (latticeEnergySq p.1.val - 4*halfChord i p) / 8) := by
   obtain ⟨x, hx, hmx, hρ⟩ := max_on_fiber h.ordinary i p ⟨p, hp, rfl⟩
-  have h0 : 0 < p.1.val := by
-    refine lt_of_le_of_ne p.1.property.1 ?_
-    intro h0
-    rw [← h0] at hsmall
-    norm_num [halfEnergy] at hsmall
   obtain ⟨d, hd, hmd, _⟩ := h.forward p hp h0 1
   obtain ⟨y, hy, hmy, hγ⟩ := max_on_fiber h.diagonal i p ⟨d, hd, hmd⟩
-  have hb := halfEnergy_antitone p.1.property.1 (hρ p hp rfl)
-  refine ⟨x, hx, hmx, hb, ?_⟩
-  have hf := (h.normal_test hp h0 hγ).split y.1.property.1 y.1.property.2 p.1.property.2
-    (norm_step i p) (halfChord_nonneg i p) (step_re i p) (by linarith)
-  apply two_planes hsmall (halfEnergy_nonneg x.1.property.1 x.1.property.2) hb
-    (halfChord_nonneg i p) hf
-  intro ha
-  have hy0 : 0 < y.1.val := by
-    refine lt_of_le_of_ne y.1.property.1 ?_
-    intro hy0
-    rw [← hy0] at ha
-    norm_num [halfEnergy] at ha
+  have hf := h.normal_test hp h0 hγ
+  have hy0 := hf.pos (h0.trans_eq (norm_step i p).symm)
+  have hx0 := h0.trans_le (hρ p hp rfl)
   have ht := h.diagonal_test hy hy0 (ρ := x.1.val)
     (fun q hq he => hρ q hq (he.trans hmy))
-  have hr := ht.split (sq_nonneg _) (pow_le_one₀ x.1.property.1 x.1.property.2)
-    y.1.property.2 (norm_step i y) (halfChord_nonneg i y) (step_re i y) ha
-  rw [halfEnergy_sq x.1.property.1] at hr
-  have hc : 0 ≤ 1 - 5 * halfEnergy y.1.val ^ 2 := by
-    nlinarith [halfEnergy_nonneg y.1.property.1 y.1.property.2]
-  exact (le_add_of_nonneg_right (mul_nonneg hc (halfChord_nonneg i y))).trans hr
+  let t := Real.sqrt y.1.val
+  have ht0 : 0 < t := Real.sqrt_pos.mpr hy0
+  have ht1 : t ≤ 1 := Real.sqrt_le_one.mpr y.1.property.2
+  have he : t^2 = y.1.val := Real.sq_sqrt hy0.le
+  have hf' : PolynomialTest (step i p) (t^2) := he.symm ▸ hf
+  have hr := ht.residual hx0 x.1.property.2 hy0 (norm_step i y) (step_re i y)
+  rw [← he, energy_double ht0] at hr
+  refine ⟨x, hx, hmx, hρ p hp rfl, two_planes (energy_nonneg ht0)
+    (hf'.residual ht0 ht1 h0 (norm_step i p) (step_re i p)) ?_⟩
+  linarith [halfChord_nonneg i y]
 
 end TruthMines.LatticeSpectralCondition

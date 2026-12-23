@@ -18,51 +18,47 @@ open TruthMines.Core.OperatorTheory.OsterwalderSchrader.SpacetimeSpectrum
 
 variable {K : Set SpectralBox} {p : SpectralBox}
 
-/-- The damping factor in the iteration is evaluated only once at the
-starting energy; all later energies are smaller. The floor m can be zero. -/
-theorem iterate_planes (A : Finset (Fin 3)) (hA : ∀ i ∈ A, ∃ D, SlicePair i K D)
-    {m : ℝ} (hm : 0 ≤ m) (hK : ∀ x ∈ K, m ≤ halfEnergy x.1.val) (hp : p ∈ K)
-    (hb : halfEnergy p.1.val ≤ 1/8) :
-    (1 - 5 * halfEnergy p.1.val ^ 2)^A.card * (m^2 + ∑ i ∈ A, halfChord i p)
-      ≤ halfEnergy p.1.val ^ 2 := by
+private theorem step_sum {D X W u f : ℝ} (hu : 0 ≤ u)
+    (hu' : u ≤ D) (hf : 1 ≤ f)
+    (hx : X ≤ (D-u)*(1+(D-u)/8)) (hw : W ≤ f*X) :
+    u + W ≤ f*(1+D/8)*D := by
+  have hx' : u + X ≤ (1+D/8)*D := by
+    nlinarith [mul_le_mul_of_nonneg_left hu' hu]
+  linarith [mul_le_mul_of_nonneg_left hx' (show 0 ≤ f by linarith),
+    mul_le_mul_of_nonneg_right hf hu]
+
+/-- Global lattice mass-shell inequality on the full joint support. For
+r = exp(-E) we have latticeEnergySq r = 4 sinh²(E/2). The mass parameter
+m may be any lower bound on 2 sinh(E/2), for instance zero. Only finite
+energies (positive transfer parameters) enter the statement. -/
+theorem lattice_mass_shell (A : Finset (Fin 3)) (hA : ∀ i ∈ A, ∃ D, SlicePair i K D)
+    {m : ℝ} (hK : ∀ x ∈ K, 0 < x.1.val → m^2 ≤ latticeEnergySq x.1.val)
+    (hp : p ∈ K) (h0 : 0 < p.1.val) :
+    m^2 + ∑ i ∈ A, ‖1 - (p.2 i : ℂ)‖ ^ 2 ≤
+      (1 + latticeEnergySq p.1.val / 8)^A.card * latticeEnergySq p.1.val := by
   induction A using Finset.induction_on generalizing p with
-  | empty => simpa using pow_le_pow_left₀ hm (hK p hp) 2
+  | empty => simpa using hK p hp h0
   | @insert i A hi ih =>
     obtain ⟨D, hD⟩ := hA i (Finset.mem_insert_self i A)
-    obtain ⟨x, hx, he, hl, hs⟩ := hD.drop hp hb
-    have ind := ih (fun j hj => hA j (Finset.mem_insert_of_mem hj)) hx (hl.trans hb)
-    have hsum : ∑ j ∈ A, halfChord j x = ∑ j ∈ A, halfChord j p := by
+    obtain ⟨x, hx, he, hl, hs⟩ := hD.drop hp h0
+    have hx0 := h0.trans_le hl
+    have ind := ih (fun j hj => hA j (Finset.mem_insert_of_mem hj)) hx hx0
+    have hsum : ∑ j ∈ A, ‖1 - (x.2 j : ℂ)‖ ^ 2 = ∑ j ∈ A, ‖1 - (p.2 j : ℂ)‖ ^ 2 := by
       apply Finset.sum_congr rfl
       intro j hj
-      exact halfChord_eq_of_mask (fun h : j = i => hi (h ▸ hj)) he
+      rw [← halfChord_eq, ← halfChord_eq, halfChord_eq_of_mask (fun h : j = i => hi (h ▸ hj)) he]
     rw [hsum] at ind
-    let d := 1 - 5 * halfEnergy p.1.val ^ 2
-    have hd : 0 ≤ d := by
-      dsimp [d]
-      nlinarith [halfEnergy_nonneg p.1.property.1 p.1.property.2]
-    have hd1 : d ≤ 1 := sub_le_self _ (by positivity)
-    have hdx : d ≤ 1 - 5 * halfEnergy x.1.val ^ 2 := by
-      dsimp [d]
-      linarith [pow_le_pow_left₀ (hm.trans (hK x hx)) hl 2]
-    have hlow := (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hd hdx A.card)
-      (add_nonneg (sq_nonneg m) (Finset.sum_nonneg (fun j _ => halfChord_nonneg j p)))).trans ind
-    have hc := mul_le_of_le_one_left (halfChord_nonneg i p) (pow_le_one₀ hd hd1 (n := A.card))
-    rw [Finset.sum_insert hi, Finset.card_insert_of_notMem hi, pow_succ']
-    calc
-      _ = d * (d^A.card * halfChord i p + d^A.card * (m^2 + ∑ j ∈ A, halfChord j p)) := by
-        unfold d
-        ring
-      _ ≤ _ := (mul_le_mul_of_nonneg_left (add_le_add hc hlow) hd).trans hs
-
-/-- Finite-spacing mass-shell inequality on the full joint support.
-Here m is the infimum of tanh(E/2) on the sector, or any smaller nonnegative
-lower bound. Taking zero requires no positive gap hypothesis. -/
-theorem lattice_mass_shell (A : Finset (Fin 3)) (hA : ∀ i ∈ A, ∃ D, SlicePair i K D)
-    {m : ℝ} (hm : 0 ≤ m) (hK : ∀ x ∈ K, m ≤ halfEnergy x.1.val) (hp : p ∈ K)
-    (hb : halfEnergy p.1.val ≤ 1/8) :
-    (1 - 5 * halfEnergy p.1.val ^ 2)^A.card *
-      (4*m^2 + ∑ i ∈ A, ‖1 - (p.2 i : ℂ)‖ ^ 2) ≤ 4 * halfEnergy p.1.val ^ 2 := by
-  simp_rw [← halfChord_eq, ← Finset.mul_sum]
-  linarith [iterate_planes A hA hm hK hp hb]
+    have hu : ‖1 - (p.2 i : ℂ)‖ ^ 2 ≤ latticeEnergySq p.1.val := by
+      rw [latticeEnergySq, le_div_iff₀ h0, mul_comm]
+      exact hD.component hp
+    have hd := energy_nonneg h0
+    have hx' := energy_nonneg hx0
+    have hi' := ind.trans (mul_le_mul_of_nonneg_right
+      (pow_le_pow_left₀ (by positivity) (add_le_add le_rfl
+        (div_le_div_of_nonneg_right (energy_antitone h0 hl x.1.property.2)
+          (by norm_num : (0:ℝ) ≤ 8))) _) hx')
+    rw [halfChord_eq] at hs
+    rw [Finset.sum_insert hi, add_left_comm, Finset.card_insert_of_notMem hi, pow_succ]
+    exact step_sum (sq_nonneg _) hu (one_le_pow₀ (by linarith)) hs hi'
 
 end TruthMines.LatticeSpectralCondition

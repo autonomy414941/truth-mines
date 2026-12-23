@@ -66,13 +66,13 @@ theorem support_of_measures (A : Finset (Fin 3))
     (ht : Represents (fun n a => G (n,a)) ν)
     (hd : ∀ i ∈ A, ∃ δ : FiniteMeasure SpectralBox,
       Represents (fun n a => G (tilt i n a)) (δ : Measure _))
-    {p : SpectralBox} (hp : p ∈ ν.support) (hb : halfEnergy p.1.val ≤ 1/8) :
-    (1 - 5 * halfEnergy p.1.val ^ 2)^A.card *
-      (∑ i ∈ A, ‖1 - (p.2 i : ℂ)‖ ^ 2) ≤ 4 * halfEnergy p.1.val ^ 2 := by
+    {p : SpectralBox} (hp : p ∈ ν.support) (h0 : 0 < p.1.val) :
+    (∑ i ∈ A, ‖1 - (p.2 i : ℂ)‖ ^ 2) ≤
+      (1 + latticeEnergySq p.1.val / 8)^A.card * latticeEnergySq p.1.val := by
   have ha (i : Fin 3) (hi : i ∈ A) : ∃ D, SlicePair i ν.support D := by
     obtain ⟨δ, hδ⟩ := hd i hi
     exact ⟨_, pair_of_measures ht hδ⟩
-  simpa using lattice_mass_shell A ha (le_rfl : (0:ℝ) ≤ 0)
-    (fun x _ => halfEnergy_nonneg x.1.property.1 x.1.property.2) hp hb
+  simpa using lattice_mass_shell A ha (m := 0)
+    (fun x _ hx => by simpa using energy_nonneg hx) hp h0
 
 end TruthMines.LatticeSpectralCondition

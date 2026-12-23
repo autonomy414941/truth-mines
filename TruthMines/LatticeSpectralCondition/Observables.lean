@@ -81,18 +81,17 @@ theorem pair (R : Reflection G ordinary) {i : Fin 3} (S : Reflection G (diagonal
 
 /-- Fixed-lattice energy-momentum constraint, simultaneous for a family of
 local observables. The sector may have any nonnegative lower energy m in
-the variable tanh(E/2), in particular zero. -/
+the variable 2 sinh(E/2), in particular zero. -/
 theorem spectral_condition (R : Reflection G ordinary) (A : Finset (Fin 3))
     (hr : ∀ i ∈ A, Nonempty (Reflection G (diagonal i)))
-    {m : ℝ} (hm : 0 ≤ m) (hR : ∀ p ∈ R.rp.jointSupport, m ≤ halfEnergy p.1.val)
+    {m : ℝ} (hR : ∀ p ∈ R.rp.jointSupport, 0 < p.1.val → m^2 ≤ latticeEnergySq p.1.val)
     {p : SpectralBox} (hp : p ∈ R.rp.jointSupport) :
     (∀ i ∈ A, p.1.val * ‖1 - (p.2 i : ℂ)‖ ^ 2 ≤ (1 - p.1.val)^2) ∧
-    (halfEnergy p.1.val ≤ 1/8 →
-      (1 - 5 * halfEnergy p.1.val ^ 2)^A.card *
-        (4*m^2 + ∑ i ∈ A, ‖1 - (p.2 i : ℂ)‖ ^ 2) ≤ 4 * halfEnergy p.1.val ^ 2) := by
+    (0 < p.1.val → m^2 + ∑ i ∈ A, ‖1 - (p.2 i : ℂ)‖ ^ 2 ≤
+        (1 + latticeEnergySq p.1.val / 8)^A.card * latticeEnergySq p.1.val) := by
   have h (i : Fin 3) (hi : i ∈ A) := R.pair (hr i hi).some
   exact ⟨fun i hi => (h i hi).component hp,
-    lattice_mass_shell A (fun i hi => ⟨_, h i hi⟩) hm hR hp⟩
+    lattice_mass_shell A (fun i hi => ⟨_, h i hi⟩) hR hp⟩
 
 end Reflection
 
