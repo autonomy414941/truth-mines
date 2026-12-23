@@ -150,27 +150,9 @@ private theorem realGLAddMeasure_relative {n : ℕ}
     (hC : (realMatrixMeasure n).map L = c • realMatrixMeasure n)
     (hComm : ∀ g : GLR[n], (E g).val = L g.val) :
     (realGLAddMeasure n).map E = c • realGLAddMeasure n := by
-  let j : GLR[n] → Mat[n] := fun g => g.val
-  have hj := (realGL_chart n).measurableEmbedding
-  have hL : Measurable L := L.toContinuousLinearEquiv.continuous.measurable
-  ext S hS
-  have hpre : j '' (E ⁻¹' S) = L ⁻¹' (j '' S) := by
-    ext A
-    constructor
-    · rintro ⟨x,hx,rfl⟩
-      exact ⟨E x,hx,hComm x⟩
-    · rintro ⟨x,hx,he⟩
-      refine ⟨E.symm x, ?_, ?_⟩
-      · change E (E.symm x) ∈ S
-        simpa only [E.apply_symm_apply] using hx
-      · apply L.injective
-        rw [← hComm, E.apply_symm_apply]
-        exact he
-  change (((realMatrixMeasure n).comap j).map E) S = (c • (realMatrixMeasure n).comap j) S
-  rw [Measure.map_apply E.measurable hS, hj.comap_apply, hpre,
-    ← Measure.map_apply hL (hj.measurableSet_image' hS)]
-  change ((realMatrixMeasure n).map L) (j '' S) = _
-  rw [hC, Measure.smul_apply, Measure.smul_apply, hj.comap_apply]
+  exact TruthMines.Core.MeasureTransport.map_comap_embedding_of_scale E
+    L.toContinuousLinearEquiv.continuous.measurable L.injective
+    (realGL_chart n).measurableEmbedding hComm (realMatrixMeasure n) c hC
 
 /-- Multiplicative Haar on the actual real general linear group from
 entrywise Lebesgue and the density |det|⁻ⁿ, before the compact
@@ -182,11 +164,9 @@ private theorem realGLWeighted_preserved {n : ℕ} (g : GLR[n]) (e : GLR[n] ≃�
     (hE : (realGLAddMeasure n).map e = realGLDensity g • realGLAddMeasure n)
     (hF : ∀ x, realGLDensity (e.symm x) = realGLDensity g⁻¹ * realGLDensity x) :
     (realGLWeighted n).map e = realGLWeighted n := by
-  unfold realGLWeighted
-  rw [TruthMines.Core.MeasureTransport.map_withDensity_equiv e _ (realGLDensity_measurable n), hE, withDensity_smul_measure]
-  have he : realGLDensity ∘ e.symm = realGLDensity g⁻¹ • realGLDensity := funext hF
-  rw [he, withDensity_smul _ (realGLDensity_measurable n), smul_smul, ← realGLDensity_mul,
-    mul_inv_cancel, realGLDensity_one, one_smul]
+  exact TruthMines.Core.MeasureTransport.map_withDensity_eq_self_of_reciprocal e _
+    (realGLDensity_measurable n) hE (funext hF)
+    (by rw [← realGLDensity_mul, mul_inv_cancel, realGLDensity_one])
 
 private theorem realGLWeighted_left (n : ℕ) : IsMulLeftInvariant (realGLWeighted n) := by
   constructor
@@ -276,25 +256,10 @@ theorem realGLHaar_rightInvariant (n : ℕ) : IsMulRightInvariant (realGLHaar n)
 theorem realGLHaar_invInvariant (n : ℕ) : IsInvInvariant (realGLHaar n) := by
   let : LocallyCompactSpace (GLR[n]) := (realGL_chart n).locallyCompactSpace
   let : SecondCountableTopology (GLR[n]) := generalLinearGroup_secondCountable n
-  let : MeasurableMul₂ (GLR[n]) := ⟨continuous_mul.measurable⟩
-  let : MeasurableInv (GLR[n]) := ⟨continuous_inv.measurable⟩
   let μ := realGLHaar n
-  let : IsHaarMeasure μ := realGLHaar_isHaar n
-  let : IsMulRightInvariant μ := realGLHaar_rightInvariant n
-  let C : PositiveCompacts (GLR[n]) := Classical.choice inferInstance
-  let S : Set (GLR[n]) := (C : Set _) ∪ (C : Set _)⁻¹
-  let P : PositiveCompacts (GLR[n]) := ⟨⟨S, C.isCompact.union C.isCompact.inv⟩,
-    C.interior_nonempty.mono (interior_mono subset_union_left)⟩
-  have hP : μ.inv (P : Set _) = μ (P : Set _) := by
-    rw [Measure.inv_apply]
-    change μ (((C : Set _) ∪ (C : Set _)⁻¹)⁻¹) = μ ((C : Set _) ∪ (C : Set _)⁻¹)
-    have he : ((C : Set (GLR[n])) ∪ (C : Set _)⁻¹)⁻¹ = (C : Set _) ∪ (C : Set _)⁻¹ := by
-      ext x
-      change (x⁻¹ ∈ (C : Set _) ∨ (x⁻¹)⁻¹ ∈ (C : Set _)) ↔
-        (x ∈ (C : Set _) ∨ x⁻¹ ∈ (C : Set _))
-      rw [inv_inv, or_comm]
-    rw [he]
-  exact ⟨(haarMeasure_unique μ.inv P).trans (hP ▸ (haarMeasure_unique μ P).symm)⟩
+  let _ : IsHaarMeasure μ := realGLHaar_isHaar n
+  let _ : IsMulRightInvariant μ := realGLHaar_rightInvariant n
+  exact TruthMines.Core.HaarFactorization.invInvariant_of_left_right μ (Classical.choice inferInstance)
 
 /-- Transposition on the actual invertible real matrices, including its
 continuous inverse. -/

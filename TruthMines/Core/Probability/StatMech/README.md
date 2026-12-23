@@ -13,8 +13,9 @@ the Harris–Kesten theorem `p_c(ℤ²) = 1 / 2`, the continuity of the percolat
 covers the random-cluster (Fortuin–Kasteleyn) measures: positive association and comparison
 inequalities, the free and the wired measure in infinite volume, their equality for all but
 countably many `p`, and the phase transition for `q ≥ 1`. For the Potts model, which includes the
-Ising model, it covers the random-cluster representation and the phase transition on `ℤ^d` for `d ≥
-2`.
+Ising model, it covers the random-cluster representation and the phase transition on `ℤ^d` for
+`d ≥ 2`. The cluster expansion for abstract polymer systems and the hard-core lattice gas are in
+[`ClusterExpansion/`](ClusterExpansion/README.md).
 
 The percolation measure is Mathlib's `setBer(G.edgeSet, p)`, the law of a random set of edges in
 which each edge of `G` is open independently with probability `p`. The random-cluster measures are
@@ -133,6 +134,14 @@ Let `P = setBer(u, p)` be the law of a random subset of `u` in any index type.
 3. On a connected, locally finite graph, `p ^ dist(x, y) θ_x(p) ≤ θ_y(p)` (`pow_dist_mul_theta_le`),
    so `p_c` does not depend on the vertex (`criticalProbability_eq_of_connected`).
 
+## Cluster expansion
+
+The directory [`ClusterExpansion/`](ClusterExpansion/README.md) covers the cluster expansion of
+Target 2 of the track: the **theorem of Kotecký and Preiss** for abstract polymer systems
+(`kotecky_preiss`), Dobrushin's condition for partition functions without zeros, the decay of
+truncated correlations, and the analytic pressure of the hard-core lattice gas on `ℤ^d` at small
+activity.
+
 ## The phase transition on `ℤ^d`
 
 1. The rectangle `[0, n + 1] × [0, n]` of `ℤ²` is crossed by an open path from left to right with
@@ -193,6 +202,12 @@ The proof of item 1 follows Bollobás and Riordan, but it conditions on the dual
 a square instead of the leftmost crossing. Item 3 uses the van den Berg–Kesten inequality for the
 lower bound, and independent annuli for the upper bound. The value of the one-arm exponent, which is
 expected to be `5 / 48`, is not treated here.
+
+## The chordal Loewner equation
+
+The directory [`Loewner/`](Loewner/README.md) treats the chordal Loewner equation for a continuous
+driving function: the conformal maps `g_t`, the hulls and their half-plane capacity `2 t`, the
+Markov property and scaling, and the recovery of the driving function from the hulls.
 
 ## The random-cluster model
 
