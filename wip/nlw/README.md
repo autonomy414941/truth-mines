@@ -18,6 +18,7 @@ Coordinates inside the backward cone of the blowup point (`t' = T-t`, `V = t'+x3
 | `strength.py` | flux gap and best λ/K of random triples for several p |
 | `shift.py`, `check_quad.py` | mean flow with one long wave (quasi-linear model) and a check of its second order means |
 | `full_search.py` | least squares search for travelling patterns on 0 <= X < oo; no positive control yet |
+| `limit_search.py`, `cross.py` | the same search for the limit p -> infinity (finds only radial states) and the solver it uses |
 | `conv.py` | grid check of the cases stored in `hits_*.npy` |
 
 Run from this directory, for example `python3 conv.py hits_K800.npy 800 0 40` or `python3 phase.py 0.3333333333 11 46 800 9` (alpha, seed, seconds, K, grid).
