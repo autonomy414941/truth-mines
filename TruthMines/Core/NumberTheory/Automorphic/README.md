@@ -18,6 +18,12 @@ and adele ring.
   [Satake, §8.2](https://www.numdam.org/item/PMIHES_1963__18__5_0.pdf)
   for the local-field case, using a valuation-maximal pivot instead of a
   chosen uniformizer.
+- `Cartan.lean` proves the Cartan decomposition for all matrix ranks over an
+  arbitrary valuation subring, with the diagonal representative in dominant
+  order (`d j / d i` integral for `i ≤ j`), and specializes it to each Core
+  finite place. It instantiates the shared elimination framework of
+  `Core.LinearAlgebra.GeneralLinear.Bruhat` with the valuation as pivot
+  weight. Uniqueness of the dominant diagonal is not asserted.
 - `RankOne.lean` identifies the inverse Euler factor of the resulting
   rank-one parameter convention with the existing unramified
   `CFT.Hecke.eulerDen` from Core's Tate thesis modules.
@@ -150,6 +156,98 @@ when inducing values coincide. Evaluation at the identity is sufficient
 by the existing fixed-line theorem. The package does not use or claim
 the whole Satake isomorphism, arbitrary spherical irreducibles, or a
 global multiplicity-one theorem.
+
+## Spherical Godement–Jacquet integral
+
+[GodementJacquet/SphericalIntegral.lean](GodementJacquet/SphericalIntegral.lean)
+proves the classical unramified standard local factor on the native
+finite-place general linear group, at arbitrary rank. Write `q` for the
+residue cardinality and `αᵢ` for the inducing parameters. The genuine
+spherical coefficient against the characteristic function of integral
+matrices, with determinant exponent `s + (n - 1)/2` and hyperspecial volume
+one, is absolutely integrable whenever `|αᵢ q^(-s)| < 1` for every i. Its
+integral is the reciprocal of the existing Satake Euler denominator
+(`GodementJacquet.sphericalZeta_eq_inv_eulerDen`).
+
+The proof identifies multiplicative Haar with the determinant density on
+the actual additive matrix space, computes its hyperspecial mass, and
+evaluates the integral by successive last-row shells. Each pivot is chosen
+only after passing to a fixed Tonelli fibre. The zero extension at singular
+matrices and the unaveraged-vector-to-coefficient Fubini step are explicit.
+See [Godement–Jacquet, Lemma 6.10](https://doi.org/10.1007/BFb0070263) and
+[Humphries, Eq. (1.1) and its spherical discussion](https://arxiv.org/pdf/1903.02031#page=1).
+No ramified formula, completed global integral, or converse theorem is
+claimed here.
+
+## Real Iwasawa factorization and Haar integration
+
+[RealWhittaker/RealIwasawa.lean](RealWhittaker/RealIwasawa.lean) proves
+existence of the upper-unipotent, strictly positive diagonal,
+and orthogonal factors of every actual real invertible matrix. Its diagonal
+is recovered from the trailing row Gram volumes used by the real spherical
+inducing vector. The upper unipotent is the existing long-cell subgroup with
+the ordinary strictly upper matrix entries as its coordinates.
+
+[RealWhittaker/IwasawaHaar.lean](RealWhittaker/IwasawaHaar.lean) proves that
+the normalized product pushes forward to genuine left Haar on the native
+real matrix group. The compact factor is the existing probability Haar on
+O(n). In positive diagonal coordinates the density against ordinary diagonal
+and unipotent entry Lebesgue measure is
+`(∏ᵢ 2/aᵢ) · (∏ᵢ<ⱼ aⱼ/aᵢ)`. Each 2 accounts for the signs placed in the
+orthogonal factor; the second product is the inverse Borel modulus.
+`realIwasawaMap_measurePreserving` states the full pushforward equality and
+`realGLHaar_iwasawa_lintegral` gives the corresponding Tonelli formula. The
+same normalization is available in ordinary positive upper-triangular
+entries via `realPositiveBorel_raw_lintegral`, with weight
+`2ⁿ ∏ᵢ aᵢ^{−(n−i)}` (zero-based indices).
+`realIwasawaHomeomorph` gives uniqueness and continuous dependence of the
+three factors; `realGLHaar_integrable_iff` and `realGLHaar_integral`
+transport genuine Bochner integrability and integration.
+
+[RealWhittaker/RealGLHaarSymmetry.lean](RealWhittaker/RealGLHaarSymmetry.lean)
+proves right invariance, inversion invariance, and transpose invariance
+for the same Haar normalization. For a left orthogonal-invariant integrand,
+`realGLHaar_lower_lintegral` gives the transposed upper-entry formula.
+The absolute determinant of multiplication
+on the full matrix space is the same on both sides. The result uses the
+probability compact-factor convention, not unscaled determinant-weighted
+matrix Lebesgue measure. Transport to a real Core place uses
+`Infinity.equivReal`, consistently with `Thesis.Place.dx_real`;
+this place transport is not part of the package.
+
+This is the real case of
+[Humphries, *Archimedean Newform Theory for GL(n)*, §2.1.4](https://www.cambridge.org/core/journals/journal-of-the-institute-of-mathematics-of-jussieu/article/archimedean-newform-theory-for-operatorname-mathrm-gln/5B8EF22457D0AAB4E6282B6ABEAC5032).
+It supplies the measure normalization for subsequent archimedean
+Godement–Jacquet and Whittaker/Stade integrals; it does not evaluate those
+integrals or assert a global functional equation.
+
+## The real spherical Godement–Jacquet integral
+
+[GodementJacquet/RealSphericalIntegral.lean](GodementJacquet/RealSphericalIntegral.lean)
+proves the real spherical case of
+[Humphries, Theorem 4.23 and Proposition 8.20](https://www.cambridge.org/core/journals/journal-of-the-institute-of-mathematics-of-jussieu/article/archimedean-newform-theory-for-operatorname-mathrm-gln/5B8EF22457D0AAB4E6282B6ABEAC5032).
+For every rank and every parameter family with Re(s + aᵢ) > 0, the true
+Godement–Jacquet integral of the normalized compact-picture coefficient
+against the matrix Schwartz Gaussian is absolutely convergent and equals
+∏ᵢ Γℝ(s + aᵢ). The measure is the same real Iwasawa Haar probability
+normalization on the compact factor described above.
+
+[RealWhittaker/SphericalVector.lean](RealWhittaker/SphericalVector.lean)
+uses the existing positive Gram diagonal for the inducing section.
+[GodementJacquet/RealGaussian.lean](GodementJacquet/RealGaussian.lean) turns
+the existing Euclidean Schwartz Gaussian into the actual matrix Gaussian
+and proves the upper-entry Mellin product. On the positive Borel, the
+determinant, normalized inducing character, and Haar powers leave exactly
+the exponent s + aᵢ − 1 on each positive diagonal. The off-diagonal
+Gaussians integrate to one. Finally, an absolutely integrable compact
+average gives the normalized matrix coefficient identity. The argument
+does not claim the nonspherical or complex-place case, or a global
+functional equation. To integrate this factor into the adelic API, the next
+step is to transport it through the existing real completion equivalence
+and compare its Haar normalization with the additive measure in
+[Arith/Thesis/LocalHaar.lean](../Arith/Thesis/LocalHaar.lean).
+The Fourier transform can use the Euclidean Frobenius coordinates; the
+exported matrix Schwartz function uses the operator norm.
 
 ## Unramified Hecke automorphic induction and its Galois-orbit fiber
 
@@ -388,6 +486,17 @@ is contained in every nonzero smooth subrepresentation of the full
 algebraic Whittaker coinduction. Essentiality here concerns smooth
 subrepresentations only. The adopted global character restricts to the
 same standard finite-place character.
+
+## Local mirabolic exact sequence
+
+[Whittaker/README.md](Whittaker/README.md)
+describes the Bernstein–Zelevinsky exact sequence on the native smooth
+mirabolic representations at each finite place of a number field. The
+ordinary column quotient is the actual inflated lower-rank quotient,
+and its kernel is canonically identified with compact induction of the
+actual theta-coinvariants, naturally in the representation. This neither adds a second local field or
+representation model nor assumes the GL-to-mirabolic restriction
+injectivity theorem.
 
 ## Global cuspidal Whittaker detection
 
