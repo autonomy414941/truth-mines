@@ -71,29 +71,6 @@ theorem finiteGaugeIndexAt_eq_index_of_minimalizing (W : WeierstrassCurve K) [W.
   exact (Nat.cast_injective (R := ℝ))
     (mul_right_cancel₀ (ENNReal.toReal_pos hs.1.ne' hs.2.ne).ne' h)
 
-/-- The native index is invariant under changing the global equation:
-one can choose the same minimal equation for both models. -/
-theorem finiteGaugeIndexAt_variableChange (W : WeierstrassCurve K) [W.IsElliptic]
-    (A : VariableChange K) :
-    finiteGaugeIndexAt v (A • W) = finiteGaugeIndexAt v W := by
-  let D := gaugeMinimalizingChangeAt v (A • W)
-  have h : (D.val * A.map (algebraMap K L)) • W.baseChange L =
-      D.val • (A • W).baseChange L := by
-    rw [mul_smul]
-    exact congrArg (D.val • ·) (W.map_variableChange A (algebraMap K L))
-  let C : MinimalizingHeightChangeAtPPlace v W :=
-    ⟨D.val * A.map (algebraMap K L), h.symm ▸ D.property⟩
-  let : (D.val • (A • W).baseChange L).IsMinimal O := D.property
-  let : (C.val • W.baseChange L).IsMinimal O := C.property
-  have hi (U U' : WeierstrassCurve L) [U.IsElliptic] [U'.IsElliptic]
-      [U.IsMinimal O] [U'.IsMinimal O] (hu : U = U') :
-      (placeNativeSmoothReductionSubgroup v U).index =
-        (placeNativeSmoothReductionSubgroup v U').index := by
-    subst U'
-    rfl
-  exact (finiteGaugeIndexAt_eq_index_of_minimalizing v (A • W) D).trans
-    ((hi _ _ h.symm).trans (finiteGaugeIndexAt_eq_index_of_minimalizing v W C).symm)
-
 /-- The finite local measure and its proven normalization on the original curve. -/
 structure FiniteGaugeData (W : WeierstrassCurve K) [W.IsElliptic] (z : FinPlace K) where
   measure : Measure (NativeCompletionPoint W (Place.fin z))

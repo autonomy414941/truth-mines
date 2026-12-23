@@ -12,7 +12,10 @@ The two completions of a number field use norms differing by the positive
 local-degree power. The identity on the dense number field therefore
 extends to an algebra equivalence, and the unit balls correspond. This
 connects the native arithmetic completion with Mathlib's adic completion
-without changing either normalization.
+without changing either normalization. This is the completion equivalence
+formerly implemented in the cyclic-cubic class-group development. The
+construction stays opaque; downstream uses the algebra-equiv interface or
+the explicit norm and valuation-ring compatibility lemmas.
 -/
 
 public section
@@ -92,7 +95,7 @@ private theorem completionToAdic_surjective : Function.Surjective (completionToA
   exact Set.range_eq_univ.mp (by simpa only [hc.closure_eq] using hd.closure_eq)
 
 /-- The norm-completed field and the adic-completed field, over the same number field. -/
-def completionAdicAlgEquiv :
+def adicCompletionAlgEquivPlaceCompletion :
     z.place.Completion ≃ₐ[K] z.adicCompletion K where
   __ := RingEquiv.ofBijective (completionToAdic z)
     ⟨(completionToAdic z).injective, completionToAdic_surjective z⟩
@@ -101,14 +104,14 @@ def completionAdicAlgEquiv :
 
 /-- The adic norm uses the residue-field normalization, rather than the
 rational p-adic normalization used by the native finite-place norm. -/
-theorem completionAdicAlgEquiv_norm (x : z.place.Completion) :
-    ‖completionAdicAlgEquiv z x‖ = ‖x‖ ^ z.deg :=
+theorem norm_adicCompletionAlgEquivPlaceCompletion (x : z.place.Completion) :
+    ‖adicCompletionAlgEquivPlaceCompletion z x‖ = ‖x‖ ^ z.deg :=
   completionToAdic_norm z x
 
 private theorem completionToAdic_mem_integers_iff (x : z.place.Completion) :
-    completionAdicAlgEquiv z x ∈ z.adicCompletionIntegers K ↔ x ∈ integers z.place.Completion := by
-  change Valued.v (completionAdicAlgEquiv z x) ≤ 1 ↔ _
-  rw [← Valued.toNormedField.norm_le_one_iff, completionAdicAlgEquiv_norm, mem_integers]
+    adicCompletionAlgEquivPlaceCompletion z x ∈ z.adicCompletionIntegers K ↔ x ∈ integers z.place.Completion := by
+  change Valued.v (adicCompletionAlgEquivPlaceCompletion z x) ≤ 1 ↔ _
+  rw [← Valued.toNormedField.norm_le_one_iff, norm_adicCompletionAlgEquivPlaceCompletion, mem_integers]
   refine ⟨fun h ↦ ?_, pow_le_one₀ (norm_nonneg _)⟩
   rw [← one_pow z.deg] at h
   exact le_of_pow_le_pow_left₀ z.deg_pos.ne' zero_le_one h
@@ -116,7 +119,7 @@ private theorem completionToAdic_mem_integers_iff (x : z.place.Completion) :
 /-- Integral subrings on either side of the same finite completion. -/
 def completionAdicIntegersEquiv :
     integers z.place.Completion ≃+* z.adicCompletionIntegers K := by
-  let e := completionAdicAlgEquiv z
+  let e := adicCompletionAlgEquivPlaceCompletion z
   refine
     { toFun := fun x ↦ ⟨e x.val, (completionToAdic_mem_integers_iff z x.val).mpr x.property⟩
       invFun := fun y ↦ ⟨e.symm y.val, ?_⟩
@@ -132,8 +135,8 @@ def completionAdicIntegersEquiv :
 /-- The finite-completion field equivalence restricts to the indicated integer ring equivalence. -/
 theorem completionAdicIntegersEquiv_compat (x : integers z.place.Completion) :
     algebraMap (z.adicCompletionIntegers K) (z.adicCompletion K) (completionAdicIntegersEquiv z x) =
-      completionAdicAlgEquiv z (algebraMap (integers z.place.Completion) z.place.Completion x) := by
-  change (completionAdicAlgEquiv z) x.val = (completionAdicAlgEquiv z) x.val
+      adicCompletionAlgEquivPlaceCompletion z (algebraMap (integers z.place.Completion) z.place.Completion x) := by
+  change (adicCompletionAlgEquivPlaceCompletion z) x.val = (adicCompletionAlgEquivPlaceCompletion z) x.val
   exact Eq.refl _
 
 end TruthMines.Core.NumberTheory.Arith

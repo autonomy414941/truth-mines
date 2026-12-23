@@ -511,10 +511,12 @@ the conjectural BSD formula.
 identifies those finite indices with the existing BSD Tamagawa numbers at
 every finite place. It uses the actual comparison of the normed and adic
 completions, their valuation rings, and their smooth reduction subgroups.
-The final volume theorem uses the existing BSD period and finite product;
-it retains the finite differential correction on arbitrary equations and
-removes it on a globally minimal one. No global minimal model is assumed
-to exist over an arbitrary number field.
+The completion equivalence previously implemented in the cyclic-cubic
+class-group development is shared from Core by those existing callers.
+The final volume theorem uses the existing BSD period and finite product.
+It keeps the finite differential correction as a product of local scales
+on arbitrary equations without identifying it with a fractional ideal norm.
+The correction is absent when a global minimal equation is given.
 
 ### Gauge measure on the smooth specialization locus
 

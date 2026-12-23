@@ -4,6 +4,7 @@ public import TruthMines.CyclicCubicTwoPartBsd.AdelicGaugeVolume
 public import TruthMines.Core.NumberTheory.Arith.Place.AdicCompletionComparison
 import TruthMines.Core.NumberTheory.EllipticArithmetic.LFunction.RationalEuler
 import TruthMines.Core.NumberTheory.EllipticArithmetic.AffinePointBaseChange
+import TruthMines.CyclicCubicTwoPartBsd.NumberFieldTamagawaAndTorsion
 
 /-!
 # Identify the adelic elliptic Tamagawa volume with the existing BSD factors
@@ -13,8 +14,10 @@ Euler-corrected native gauge is the Tamagawa number defined using Mathlib's
 adic completion. The comparison transports the actual smooth-reduction
 subgroup on an actual minimal Weierstrass model, including its
 projective reduction to infinity. The finite differential correction for a
-nonminimal equation remains separate. This identifies the volume part of
-the BSD expressions, not the conjectural leading-coefficient formula.
+nonminimal equation remains a product of local scales. This identifies the
+minimal-Weierstrass volume term of the BSD expressions, not the conjectural
+leading-coefficient formula. The comparison with a fractional ideal norm or
+the schematic Néron component groups is not stated here.
 
 See Tate, *Algorithm for determining the type of a singular fiber in an
 elliptic pencil*, §5, Theorem 5.2; and Conrad, *Néron models, Tamagawa factors,
@@ -244,7 +247,7 @@ private theorem bsd_index_at_pPlace {K : Type} [Field K] [NumberField K]
     {p : ℕ} [Fact p.Prime] (w : PPlace K p) (W : WeierstrassCurve K) [W.IsElliptic] :
     finiteGaugeIndexAt w W = numberFieldLocalTamagawa W w.val := by
   exact index_at_mapped_minimalModel (L := w.val.adicCompletion K)
-    (R := ↥(w.val.adicCompletionIntegers K)) w (completionAdicAlgEquiv w.val)
+    (R := ↥(w.val.adicCompletionIntegers K)) w (adicCompletionAlgEquivPlaceCompletion w.val)
     (completionAdicIntegersEquiv w.val) (completionAdicIntegersEquiv_compat w.val) W
 
 private theorem finiteGaugeIndex_unwrap {K : Type*} [Field K] [NumberField K]
@@ -270,18 +273,22 @@ theorem finiteGaugeIndex_eq_numberFieldLocalTamagawa {K : Type} [Field K] [Numbe
 theorem numberFieldLocalTamagawa_variableChange {K : Type} [Field K] [NumberField K]
     (W : WeierstrassCurve K) [W.IsElliptic] (A : VariableChange K) (z : FinPlace K) :
     numberFieldLocalTamagawa (A • W) z = numberFieldLocalTamagawa W z := by
-  have h₀ := finiteGaugeIndex_eq_numberFieldLocalTamagawa (A • W) z
-  have h₁ := finiteGaugeIndex_eq_numberFieldLocalTamagawa W z
-  let : Fact z.resPrime.val.Prime := ⟨z.resPrime.property⟩
-  let w : PPlace K z.resPrime.val := ⟨z, rfl⟩
-  have hf₀ : finiteGaugeIndex (A • W) z = finiteGaugeIndexAt w (A • W) :=
-    finiteGaugeIndex_unwrap (A • W) z
-  have hf₁ : finiteGaugeIndex W z = finiteGaugeIndexAt w W :=
-    finiteGaugeIndex_unwrap W z
-  have hi : finiteGaugeIndexAt w (A • W) = finiteGaugeIndexAt w W :=
-    finiteGaugeIndexAt_variableChange w W A
-  exact h₀.symm.trans (hf₀.trans (hi.trans (hf₁.symm.trans h₁)))
-
+  let L := z.adicCompletion K
+  let R := z.adicCompletionIntegers K
+  let V := W.baseChange L
+  let V' := (A • W).baseChange L
+  let C := (V.exists_isMinimal R).choose
+  let D := (V'.exists_isMinimal R).choose
+  let B := A.map (algebraMap K L)
+  have hB : B • V = V' := W.map_variableChange A (algebraMap K L)
+  have h : (D * B * C⁻¹) • V.minimal R = V'.minimal R := by
+    change (D * B * C⁻¹) • (C • V) = D • V'
+    simp only [mul_smul, inv_smul_smul, hB]
+  have hΔ : (V.minimal R).Δ ≠ 0 := by
+    change (C • W.baseChange L).Δ ≠ 0
+    exact (C • W.baseChange L).isUnit_Δ.ne_zero
+  unfold numberFieldLocalTamagawa
+  exact nonsingularReductionSubgroup_index_eq_of_isMinimal R hΔ h
 
 /-- The BSD local numbers have finite multiplicative support, not merely a formal finprod. -/
 theorem numberFieldLocalTamagawa_finiteSupport {K : Type} [Field K] [NumberField K]
@@ -332,7 +339,7 @@ theorem adelicTamagawaVolume_eq_bsd_of_globalMinimal {K : Type} [Field K] [Numbe
         (numberFieldGlobalTamagawa W : ℝ≥0∞) := by
   rw [adelicTamagawaVolume_eq_bsd]
   have hScale (z : FinPlace K) : finiteGaugeScale W z = 1 := by
-    let e := completionAdicAlgEquiv z
+    let e := adicCompletionAlgEquivPlaceCompletion z
     apply finiteGaugeScale_eq_one_of_isMinimal
     apply (dvrWeierstrass_isMinimal_map_iff (completionAdicIntegersEquiv z)
       e.toRingEquiv (completionAdicIntegersEquiv_compat z) _).mp
