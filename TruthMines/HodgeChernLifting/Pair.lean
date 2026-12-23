@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.HodgeChernLifting.Dimension
+public import TruthMines.HodgeChernLifting.Hodge
 import Mathlib.Tactic.NoncommRing
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Abel
@@ -67,25 +67,14 @@ theorem Ambient.pair_determinant (P : Ambient C R)
 variable [IsLocalRing A] [Field K] [CharZero K] [Algebra K A]
   [Module K W] [IsScalarTower K A W] [Algebra ℚ A]
 
-/-- **Three-obstruction criterion.** A nonzero trace of the product of
-the two tangent squares, together with an upper bound of three on the
-residual obstruction dimension, implies direct formal propagation of
-the object and both marked tangent classes. -/
-theorem liftPair (P : Ambient C R) [FiniteDimensional K P.obstructionSpace]
-    [IsPrecomplete (maximalIdeal A) U] [IsHausdorff (maximalIdeal A) W]
-    (ρ : A →ₐ[K] K) (hρ : ∀ a, ρ a = 0 ↔ a ∈ maximalIdeal A)
-    (hsep : SeparatesReduction A R)
-    (hf : C.f ∈ thick W (maximalIdeal A))
-    (hv : ∀ i, C.d (C.v i) ∈ thick W (maximalIdeal A))
+omit [IsLocalRing A] [Algebra ℚ A] [Module K W] [IsScalarTower K A W] in
+theorem Ambient.minors_of_pair (P : Ambient C R) (ρ : A →ₐ[K] K)
     (τ : R →ₗ[A] A) (T : IsTrace P.s P.D.toAddMonoidHom τ.toAddMonoidHom)
-    (hp : ρ (τ ((P.one (C.v 0))^2 * (P.one (C.v 1))^2)) ≠ 0)
-    (hd : finrank K P.obstructionSpace ≤ 3) :
-    ∃ x ∈ thick U (maximalIdeal A), C.f + C.d x + C.prod x x = 0 ∧
-      ∀ i, ∃ u : U, u - C.v i ∈ thick U (maximalIdeal A) ∧ C.d u + C.bracket x u = 0 := by
+    (hp : ρ (τ ((P.one (C.v 0))^2 * (P.one (C.v 1))^2)) ≠ 0) :
+    P.minorTraces ρ.toRingHom := by
   have h₂ : IsUnit (2:A) := by
     simpa only [map_ofNat] using (isUnit_iff_ne_zero.mpr
       (show (2:K) ≠ 0 by norm_num)).map (algebraMap K A)
-  apply lift_of_bound P ρ hρ hsep hf hv _ (by rw [Fintype.card_fin]; exact hd)
   intro i j hij
   refine ⟨τ,_,T,hp,fun a c => ?_⟩
   simp only [P.pair_determinant τ T h₂, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom,
@@ -98,5 +87,26 @@ theorem liftPair (P : Ambient C R) [FiniteDimensional K P.obstructionSpace]
       (ρ (a 1) * ρ (c 0) - ρ (a 0) * ρ (c 1)) ^ 2
     ring
   · exact (hij rfl).elim
+
+/-- **Three-obstruction criterion.** A single nonzero quartic period
+and a bound of three on the semiregularity kernel suffice to lift
+the object and the pair and obtain a finite flat chart of degree three. -/
+theorem propagate_pair {J S : Type*} [Ring S] (P : Ambient C R)
+    [IsPrecomplete (maximalIdeal A) U] [IsHausdorff (maximalIdeal A) W]
+    (ρ : A →ₐ[K] K) (hρ : ∀ a, ρ a = 0 ↔ a ∈ maximalIdeal A)
+    (hs : SeparatesReduction A R) (hs' : SeparatesReduction A W)
+    (hf : C.f ∈ thick W (maximalIdeal A))
+    (hv : ∀ i, C.d (C.v i) ∈ thick W (maximalIdeal A))
+    (F : J → Component P S) (hF : ∀ j, (F j).staysFiltered)
+    [FiniteDimensional K (P.kernel ρ hρ hf F)]
+    (hd : finrank K (P.kernel ρ hρ hf F) ≤ 3)
+    (τ : R →ₗ[A] A) (T : IsTrace P.s P.D.toAddMonoidHom τ.toAddMonoidHom)
+    (hp : ρ (τ ((P.one (C.v 0))^2 * (P.one (C.v 1))^2)) ≠ 0) :
+    finrank K (P.kernel ρ hρ hf F) = 3 ∧
+    (∀ a : Fin 2 → A, (∃ i, ρ (a i) ≠ 0) → C.square a ∉ C.boundaries) ∧ Propagates C := by
+  have e := propagate P ρ hρ hs hs' hf hv F hF
+    (by rw [Fintype.card_fin]; exact hd) (P.minors_of_pair ρ τ T hp)
+  rw [Fintype.card_fin] at e
+  exact e
 
 end TruthMines.HodgeChernLifting

@@ -61,23 +61,15 @@ theorem symmetric_contract (h₂ : IsUnit (2:A)) (B : ι → ι → A)
       P.Represents ρ (C.contract B) B) ?_ ?_ ?_ ?_
   · intro a
     have e : C.contract (fun i j => a i*a j) = C.square a := C.contract_product a a
-    refine ⟨Submodule.subset_span ⟨a,e.symm⟩, ⟨by simp,fun i j τ r t c => ?_⟩⟩
-    rw [e, t.formula]
-    simp only [minor, map_mul]
-    ring
-  · exact ⟨by simp,⟨by simp,fun i j τ r _ c => by simp [minor]⟩⟩
+    exact ⟨Submodule.subset_span ⟨a,e.symm⟩, e.symm ▸ P.represents_square ρ a⟩
+  · rw [map_zero]
+    exact ⟨Submodule.zero_mem _,P.represents_zero ρ⟩
   · intro M N h g
-    refine ⟨by rw [map_add]; exact Submodule.add_mem _ h.1 g.1,
-      ⟨by simp,fun i j τ r t c => ?_⟩⟩
-    rw [map_add, map_add, map_add, h.2.2 i j τ r t c, g.2.2 i j τ r t c]
-    simp only [minor, Pi.add_apply, map_add]
-    ring
+    rw [map_add]
+    exact ⟨Submodule.add_mem _ h.1 g.1,P.represents_add ρ h.2 g.2⟩
   · intro a M h
-    refine ⟨by rw [map_smul]; exact Submodule.smul_mem _ a h.1,
-      ⟨by simp,fun i j τ r t c => ?_⟩⟩
-    rw [map_smul, map_smul, smul_eq_mul, map_mul, h.2.2 i j τ r t c]
-    simp only [minor, Pi.smul_apply, smul_eq_mul, map_mul]
-    ring
+    rw [map_smul]
+    exact ⟨Submodule.smul_mem _ a h.1,P.represents_smul ρ a h.2⟩
 
 variable [Nontrivial ι] [CharZero K]
 

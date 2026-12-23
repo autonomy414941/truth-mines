@@ -2,7 +2,8 @@ module
 
 public import TruthMines.HodgeChernLifting.MatrixAlgebra
 public import TruthMines.HodgeChernLifting.FixedTangent
-public import TruthMines.HodgeChernLifting.ChartAlgebra
+public import TruthMines.HodgeChernLifting.Comparison
+public import TruthMines.HodgeChernLifting.Zeroth
 
 /-!
 # The closed-fibre model on the square of a complex torus
@@ -87,65 +88,66 @@ def realization : Ambient (model L) (Mat (Coh L)) where
     rw [map_zero]
     exact ⟨sign_involutive L, by simp, by simp, by simp, map_zero _, rfl⟩
 
-theorem model_minors : (realization L).minorTraces (RingHom.id ℂ) := by
-  intro i j _
-  refine ⟨test L (plane i j), -8, test_closed L (show Even 4 by decide) _, by norm_num, ?_⟩
-  intro a c
-  change test L (plane i j) ((realization L).two ((model L).square a) *
-    ((realization L).one (mix c (model L).v) * (realization L).one (mix c (model L).v))) = _
-  rw [← (realization L).multiply]
-  change test L (plane i j) (pack L 2 ((model L).square a).val *
-    pack L 2 ((model L).square c).val) = _
-  rw [square_model, square_model, ← pack_compose, test_pack]
-  exact quartic_trace L a c i j
-
 theorem model_boundaries : (model L).boundaries = ⊥ := by
   rw [Frame.boundaries, maximalIdeal_eq_bot]
   change LinearMap.range (0 : fixedSpace L 1 →ₗ[ℂ] fixedSpace L 2) ⊔ _ = _
   simp [thick]
 
-/-- Recover the invariant degree-two matrix from a class in the obstruction kernel. -/
-def forget : (realization L).obstructionSpace →ₗ[ℂ] Mat (H L 2) :=
-  (fixedSpace L 2).subtype.comp
-    ((Submodule.quotEquivOfEqBot _ (model_boundaries L)).toLinearMap.comp
-      (realization L).obstructionSpace.subtype)
+theorem special_residue :
+    ∀ a : ℂ, (AlgHom.id ℂ ℂ) a = 0 ↔ a ∈ maximalIdeal ℂ := by
+  intro a
+  rw [maximalIdeal_eq_bot,Ideal.mem_bot]
+  rfl
 
-theorem forget_injective : Function.Injective (forget L) :=
-  Subtype.val_injective.comp
-    ((Submodule.quotEquivOfEqBot _ (model_boundaries L)).injective.comp Subtype.val_injective)
+theorem model_small : (model L).f ∈ thick (fixedSpace L 2) (maximalIdeal ℂ) :=
+  Submodule.zero_mem _
 
-theorem forget_fixed (z : (realization L).obstructionSpace) : Fixed (forget L z) :=
-  ((Submodule.quotEquivOfEqBot _ (model_boundaries L)) z.val).property
+/-- The scalar components of the ordinary trace on the central fibre. -/
+def planeComponents (v : Fin 2 → Space ι × Space ι) : Component (realization L) ℂ :=
+  traceComponent (realization L) (test L v) (test_closed L (show Even 2 by decide) v)
 
-private theorem trace_vanish {K R U W ι : Type*} [Field K] [Ring R] [Algebra K R]
-    [AddCommGroup U] [Module K U] [AddCommGroup W] [Module K W]
-    {C : Frame K U W ι} (P : Ambient C R) (hb : C.boundaries = ⊥)
-    (τ : R →ₗ[K] K) (ht : IsTrace P.s P.D.toAddMonoidHom τ.toAddMonoidHom)
-    (hf : τ (P.two C.f) = 0) (z : P.obstructionSpace) :
-    τ (P.two (Submodule.quotEquivOfEqBot _ hb z.val)) = 0 := by
-  obtain ⟨w,hw,he⟩ := z.property
-  rw [← he]
-  change τ (P.two w) = 0
-  clear he
-  induction hw using Submodule.span_induction with
-  | mem a ha =>
-    have hm := (show P.residual a from ha).2.1 τ ht hf
-    rwa [maximalIdeal_eq_bot,Ideal.mem_bot] at hm
-  | zero => simp
-  | add a b _ _ ha hb => rw [map_add,map_add,ha,hb,add_zero]
-  | smul c a _ ha => rw [map_smul,map_smul,ha,smul_zero]
+theorem plane_filtered (v : Fin 2 → Space ι × Space ι) :
+    (planeComponents L v).staysFiltered := by
+  apply trace_filtered
+  change test L v ((realization L).two 0) = 0
+  rw [map_zero,map_zero]
 
-theorem forget_trace (z : (realization L).obstructionSpace) : (forget L z).trace = 0 := by
-  refine rep_ext (a := (forget L z).trace) (b := 0) fun v => ?_
-  refine (test_pack L v (forget L z)).symm.trans ?_
-  have h := trace_vanish (realization L) (model_boundaries L) (test L v)
-    (test_closed L (show Even 2 by decide) v)
-    (by change test L v ((realization L).two 0) = 0; rw [map_zero,map_zero]) z
-  refine h.trans ?_
-  exact congrArg (fun t : TorusHodge.Alt 2 (Space ι × Space ι) => t v) ((rep (L := L) (k := 2)).map_zero.symm)
+/-- This is the model's own cohomology identification, with the
+vanishing boundary subspace computed above. -/
+def modelClass : (fixedSpace L 2 ⧸ (model L).boundaries) ≃ₗ[ℂ] fixedSpace L 2 :=
+  Submodule.quotEquivOfEqBot _ (model_boundaries L)
 
-theorem model_upper : FiniteDimensional ℂ (realization L).obstructionSpace ∧
-    finrank ℂ (realization L).obstructionSpace ≤ (Fintype.card ι + 1).choose 2 :=
-  fixed_bound (forget L) (forget_fixed L) (forget_trace L) (forget_injective L)
+theorem plane_sigma (v : Fin 2 → Space ι × Space ι) (z : fixedSpace L 2) :
+    (planeComponents L v).sigma (AlgHom.id ℂ ℂ) special_residue (model_small L)
+      ((model L).boundaries.mkQ z) = rep z.val.trace v :=
+  (trace_sigma (realization L) (test L v) (test_closed L (show Even 2 by decide) v)
+    (AlgHom.id ℂ ℂ) special_residue (model_small L) z).trans (test_pack L v z.val)
+
+theorem faithful_class {M N : Type*} [AddCommGroup M] [Module ℂ M]
+    [AddCommGroup N] [Module ℂ N] (e : M ≃ₗ[ℂ] N) (z : M) (h : e.toLinearMap z = 0) :
+    z = 0 := e.injective (h.trans (map_zero e).symm)
+
+theorem check_on_representatives {M : Type*} [AddCommGroup M] [Module ℂ M]
+    (Y : Submodule ℂ M) (f : (M ⧸ Y) →ₗ[ℂ] ℂ) (g : M ⧸ Y → ℂ)
+    (h : ∀ z, f (Y.mkQ z) = g (Y.mkQ z)) (z : M ⧸ Y) : f z = g z := by
+  obtain ⟨u,rfl⟩ := Submodule.Quotient.mk_surjective Y z
+  exact h u
+
+/-- All comparison data, including the unprojected compositions on
+degree-one classes, are realized without assumptions on the dimensions. -/
+def modelComparison :
+    Comparison L (AlgHom.id ℂ ℂ) special_residue (model_small L) (planeComponents L) where
+  cl := (modelClass L).toLinearMap
+  faithful z _ := faithful_class (modelClass L) z
+  marked a := square_model L a
+  degreeTwo v := ⟨v,fun z _ => check_on_representatives (model L).boundaries
+    ((planeComponents L v).sigma (AlgHom.id ℂ ℂ) special_residue (model_small L))
+    (fun q => rep (modelClass L q).val.trace v) (plane_sigma L v) z⟩
+  degreeFour v := by
+    refine ⟨test L v, test_closed L (show Even 4 by decide) v, fun a c => ?_⟩
+    change test L v (pack L 2 ((model L).square a).val *
+      pack L 2 ((model L).square c).val) =
+      rep (k := 4) (compose ((model L).square a).val ((model L).square c).val).trace v
+    rw [← pack_compose, test_pack]
 
 end TruthMines.HodgeChernLifting.Torus

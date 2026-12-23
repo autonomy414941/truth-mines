@@ -57,12 +57,31 @@ theorem mixed_commutator (v : R) :
 
 variable [IsLocalRing A]
 
+theorem mixed_small (hf : C.f ∈ thick W (maximalIdeal A)) :
+    P.D b ∈ thick R (maximalIdeal A) := by
+  rw [eq_neg_of_add_eq_zero_left L.mixed_closed]
+  exact Submodule.neg_mem _ (thick_map L.e (thick_map P.two hf))
+
+theorem mixed_power_closed (hf : C.f ∈ thick W (maximalIdeal A)) (j : ℕ) :
+    P.D (b^j) ∈ thick R (maximalIdeal A) := by
+  have hb := L.mixed_small hf
+  induction j with
+  | zero =>
+    have e := P.curved.leibniz 1 1
+    simp only [one_mul, mul_one, map_one] at e
+    have ee : P.D 1 = 0 := add_left_cancel (a := P.D 1) (e.symm.trans (add_zero _).symm)
+    rw [pow_zero, ee]
+    exact Submodule.zero_mem _
+  | succ j hi =>
+    rw [pow_succ, show P.D (b^j*b) = P.D (b^j)*b + P.s (b^j)*P.D b from
+      P.curved.leibniz _ _]
+    exact Submodule.add_mem _ (thick_map (LinearMap.mulRight A b) hi)
+      (thick_map (LinearMap.mulLeft A _) hb)
+
 private theorem power_commutator (hf : C.f ∈ thick W (maximalIdeal A)) {v : R}
     (hv : P.D v ∈ thick R (maximalIdeal A)) (j : ℕ) :
     ∃ w, b^j*v - v*b^j - P.D w ∈ thick R (maximalIdeal A) := by
-  have hb : P.D b ∈ thick R (maximalIdeal A) := by
-    rw [eq_neg_of_add_eq_zero_left L.mixed_closed]
-    exact Submodule.neg_mem _ (thick_map L.e (thick_map P.two hf))
+  have hb := L.mixed_small hf
   have hc : b*v - v*b - P.D (L.e v) ∈ thick R (maximalIdeal A) := by
     rw [← L.mixed_commutator v, add_sub_cancel_left]
     exact thick_map L.e hv
@@ -70,20 +89,7 @@ private theorem power_commutator (hf : C.f ∈ thick W (maximalIdeal A)) {v : R}
   | zero => exact ⟨0,by simp⟩
   | succ j ih =>
     obtain ⟨w,hw⟩ := ih
-    have hD : P.D (b^j) ∈ thick R (maximalIdeal A) := by
-      clear hw
-      induction j with
-      | zero =>
-        have e := P.curved.leibniz 1 1
-        simp only [one_mul, mul_one, map_one] at e
-        have ee : P.D 1 = 0 := add_left_cancel (a := P.D 1) (e.symm.trans (add_zero _).symm)
-        rw [pow_zero, ee]
-        exact Submodule.zero_mem _
-      | succ j hi =>
-        rw [pow_succ, show P.D (b^j*b) = P.D (b^j)*b + P.s (b^j)*P.D b from
-          P.curved.leibniz _ _]
-        exact Submodule.add_mem _ (thick_map (LinearMap.mulRight A b) hi)
-          (thick_map (LinearMap.mulLeft A _) hb)
+    have hD := L.mixed_power_closed hf j
     refine ⟨b^j * L.e v + w*b,?_⟩
     have e : b^(j+1)*v - v*b^(j+1) - P.D (b^j * L.e v + w*b) =
         b^j * (b*v - v*b - P.D (L.e v)) + (b^j*v - v*b^j - P.D w)*b -

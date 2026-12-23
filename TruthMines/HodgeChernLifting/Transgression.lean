@@ -41,7 +41,7 @@ theorem IsTrace.polynomial (h : IsTrace s d tr) :
     ext i
     rw [coeff_coeffMap, coeff_coeffMap, h.closed, coeff_zero]
 
-private theorem IsCurved.polynomial (h : IsCurved s d f) :
+theorem IsCurved.polynomial (h : IsCurved s d f) :
     IsCurved (mapRingHom s) (coeffMap d) (C f) where
   involutive := map_involutive s h.involutive
   odd := coeffMap_map_anti s d h.odd

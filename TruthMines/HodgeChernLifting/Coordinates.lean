@@ -123,7 +123,7 @@ private theorem expansion (x : U) (w : ι → U) (h : κ → U)
   abel
 
 omit [DecidableEq ι] [DecidableEq κ] in
-private theorem sum_thick (a : κ → B) (h : κ → U)
+theorem sum_thick (a : κ → B) (h : κ → U)
     (I : Ideal B) (ha : ∀ p, a p ∈ I) :
     (∑ p, a p ⊗ₜ[A] h p) ∈ thick (B ⊗[A] U) I :=
   Submodule.sum_mem _ fun p _ => by

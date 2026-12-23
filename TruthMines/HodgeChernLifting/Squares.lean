@@ -105,6 +105,37 @@ def Represents (z : W) (B : ι → ι → A) : Prop :=
   ∀ i j τ r, P.DetectsMinor ρ i j τ r → ∀ c : ι → A,
     ρ (P.pairing τ c z) = r * minor (fun p q => ρ (B p q)) i j (ρ (c i)) (ρ (c j))
 
+theorem represents_add {z w : W} {B D : ι → ι → A}
+    (h : P.Represents ρ z B) (g : P.Represents ρ w D) :
+    P.Represents ρ (z+w) (B+D) := by
+  refine ⟨?_,fun i j τ r t c => ?_⟩
+  · rw [map_add, add_sub_add_comm]
+    exact Submodule.add_mem _ h.1 g.1
+  · rw [map_add, map_add, h.2 i j τ r t c, g.2 i j τ r t c]
+    simp only [minor, Pi.add_apply, map_add]
+    ring
+
+theorem represents_smul {z : W} {B : ι → ι → A} (a : A) (h : P.Represents ρ z B) :
+    P.Represents ρ (a • z) (a • B) := by
+  refine ⟨?_,fun i j τ r t c => ?_⟩
+  · rw [map_smul, ← smul_sub]
+    exact Submodule.smul_mem _ a h.1
+  · rw [map_smul, smul_eq_mul, map_mul, h.2 i j τ r t c]
+    simp only [minor, Pi.smul_apply, smul_eq_mul, map_mul]
+    ring
+
+theorem represents_square (v : ι → A) :
+    P.Represents ρ (C.square v) (fun i j => v i * v j) := by
+  refine ⟨?_,fun i j τ r t c => ?_⟩
+  · rw [C.contract_product, Frame.square, sub_self]
+    exact Submodule.zero_mem _
+  · rw [t.formula]
+    simp only [minor, map_mul]
+    ring
+
+theorem represents_zero : P.Represents ρ 0 0 :=
+  ⟨by simp,fun i j τ r _ c => by simp [minor]⟩
+
 theorem presentation (hρ : ∀ a, ρ a = 0 ↔ a ∈ maximalIdeal A)
     (hv : ∀ i, C.d (C.v i) ∈ thick W (maximalIdeal A)) {z : W}
     (hz : z ∈ C.squareSpan) : ∃ B, P.Represents ρ z B := by
@@ -112,41 +143,23 @@ theorem presentation (hρ : ∀ a, ρ a = 0 ↔ a ∈ maximalIdeal A)
     refine ⟨by simpa using h,fun i j τ r t c => ?_⟩
     rw [(hρ _).mpr (P.pairing_boundary hv τ t.trace c h)]
     simp [minor]
-  have ha {z w : W} {B D : ι → ι → A} (h : P.Represents ρ z B) (g : P.Represents ρ w D) :
-      P.Represents ρ (z+w) (B+D) := by
-    refine ⟨?_,fun i j τ r t c => ?_⟩
-    · rw [map_add, add_sub_add_comm]
-      exact Submodule.add_mem _ h.1 g.1
-    · rw [map_add, map_add, h.2 i j τ r t c, g.2 i j τ r t c]
-      simp only [minor, Pi.add_apply, map_add]
-      ring
   obtain ⟨a,ha',b,hb',rfl⟩ := Submodule.mem_sup.mp hz
   suffices ∃ B, P.Represents ρ b B by
     obtain ⟨B,hB⟩ := this
-    exact ⟨0+B,ha (hb a ha') hB⟩
+    exact ⟨0+B,P.represents_add ρ (hb a ha') hB⟩
   clear ha' hz
   induction hb' using Submodule.span_induction with
   | mem y hy =>
     obtain ⟨v,rfl⟩ := hy
-    refine ⟨fun i j => v i * v j,⟨?_,fun i j τ r t c => ?_⟩⟩
-    · rw [C.contract_product, Frame.square, sub_self]
-      exact Submodule.zero_mem _
-    · rw [t.formula]
-      simp only [minor, map_mul]
-      ring
-  | zero => exact ⟨0,hb _ (Submodule.zero_mem _)⟩
+    exact ⟨_,P.represents_square ρ v⟩
+  | zero => exact ⟨0,P.represents_zero ρ⟩
   | add y z _ _ hy hz =>
     obtain ⟨B,hB⟩ := hy
     obtain ⟨D,hD⟩ := hz
-    exact ⟨B+D,ha hB hD⟩
+    exact ⟨B+D,P.represents_add ρ hB hD⟩
   | smul a y _ hy =>
     obtain ⟨B,hB⟩ := hy
-    refine ⟨a • B,⟨?_,fun i j τ r t c => ?_⟩⟩
-    · rw [map_smul, ← smul_sub]
-      exact Submodule.smul_mem _ a hB.1
-    · rw [map_smul, smul_eq_mul, map_mul, hB.2 i j τ r t c]
-      simp only [minor, Pi.smul_apply, smul_eq_mul, map_mul]
-      ring
+    exact ⟨_,P.represents_smul ρ a hB⟩
 
 end Ambient
 end TruthMines.HodgeChernLifting
