@@ -499,7 +499,7 @@ theorem abs_chessboard_zmod_two_mul_pow_le {α : Type*} {M : ℕ} [NeZero M]
 
 /-! ## Section 2: Site-Hyperplane Temporal-Slab Chessboard Inequality on `Lattice4DWilson` -/
 
-private theorem wilsonExpectationC_ofReal {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+theorem wilsonExpectationC_ofReal {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
     (β : ℝ) (H : GaugeConfig N L → ℝ) :
     wilsonExpectationC N L β (fun U => (H U : ℂ)) = (wilsonExpectation N L β H : ℂ) := by
   rw [← integral_wilsonMeasure_complex, integral_complex_ofReal, integral_wilsonMeasure]
@@ -826,7 +826,7 @@ private theorem wilsonExpectation_linkReflect_symm_real {N : ℕ}
   rw [hcoe U, linkReflectConfig_involutive, hbw U]
   ring
 
-private theorem wilsonExpectation_linkReflect_cauchy_schwarz_real {N : ℕ}
+theorem wilsonExpectation_linkReflect_cauchy_schwarz_real {N : ℕ}
     {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M : ℕ} (heven : L 0 = 2 * M) (hM2 : 2 ≤ M)
     {β : ℝ} (hβ : 0 ≤ β)
     {F G : GaugeConfig N L → ℝ} (hF_cont : Continuous F) (hG_cont : Continuous G)
