@@ -173,6 +173,33 @@ See [Godement–Jacquet, Lemma 6.10](https://doi.org/10.1007/BFb0070263) and
 No ramified formula, completed global integral, or converse theorem is
 claimed here.
 
+## Real Iwasawa factorization and Haar integration
+
+[RealWhittaker/RealIwasawa.lean](RealWhittaker/RealIwasawa.lean) proves
+existence and uniqueness of the upper-unipotent, strictly positive diagonal,
+and orthogonal factors of every actual real invertible matrix. Its diagonal
+is recovered from the trailing row Gram volumes used by the real spherical
+inducing vector. The upper unipotent is the existing long-cell subgroup with
+the ordinary strictly upper matrix entries as its coordinates.
+
+[RealWhittaker/IwasawaHaar.lean](RealWhittaker/IwasawaHaar.lean) proves that
+the normalized product pushes forward to genuine left Haar on the native
+real matrix group. The compact factor is the existing probability Haar on
+O(n). In positive diagonal coordinates the density against ordinary diagonal
+and unipotent entry Lebesgue measure is
+`(∏ᵢ 2/aᵢ) · (∏ᵢ<ⱼ aⱼ/aᵢ)`. Each 2 accounts for the signs placed in the
+orthogonal factor; the second product is the inverse Borel modulus.
+`realIwasawaMap_measurePreserving` states the full pushforward equality and
+`realGLHaar_iwasawa_lintegral` gives the corresponding Tonelli formula. The
+same normalization is available in ordinary positive upper-triangular
+entries via `realPositiveBorel_raw_lintegral`.
+
+This is the real case of
+[Humphries, *Archimedean Newform Theory for GL(n)*, §2.1.4](https://www.cambridge.org/core/journals/journal-of-the-institute-of-mathematics-of-jussieu/article/archimedean-newform-theory-for-operatorname-mathrm-gln/5B8EF22457D0AAB4E6282B6ABEAC5032).
+It supplies the measure normalization for subsequent archimedean
+Godement–Jacquet and Whittaker/Stade integrals; it does not evaluate those
+integrals or assert a global functional equation.
+
 ## Unramified Hecke automorphic induction and its Galois-orbit fiber
 
 [HeckeInduction.lean](HeckeInduction.lean) extends
