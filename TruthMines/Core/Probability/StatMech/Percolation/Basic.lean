@@ -263,9 +263,10 @@ theorem ConnectedIn.comap (φ : G ≃g G) (h : ConnectedIn G ω T (φ x) (φ y))
   have h' := ConnectedIn.map (T := S) φ.symm (hω.symm ▸ h) fun z hz ↦ hT _ (by simpa using hz)
   simpa using h'
 
-theorem mem_cluster_map (φ : G ≃g G) :
-    φ y ∈ cluster G ω (φ x) ↔ y ∈ cluster G (Sym2.map φ ⁻¹' ω) x := by
-  let ψ : openGraph G (Sym2.map φ ⁻¹' ω) ≃g openGraph G ω :=
+/-- An isomorphism of graphs maps open clusters to open clusters. -/
+theorem mem_cluster_map {G' : SimpleGraph V} (φ : G ≃g G') :
+    φ y ∈ cluster G' ω (φ x) ↔ y ∈ cluster G (Sym2.map φ ⁻¹' ω) x := by
+  let ψ : openGraph G (Sym2.map φ ⁻¹' ω) ≃g openGraph G' ω :=
     { toEquiv := φ.toEquiv
       map_rel_iff' := by intro a b; simp [φ.map_adj_iff] }
   exact ψ.reachable_iff (u := x) (v := y)
