@@ -2,13 +2,7 @@ module
 
 public import TruthMines.YangMills4DPlaquetteCorrelationLength.TileMaxwellComparison
 
-/-!
-# Coordinates of the open-box cochain complex
-
-Uses the existing oriented links and plaquettes of the open Wilson tiles.
-The vertex differential feeds the existing plaquette coboundary without
-any replacement of its link conventions.
--/
+/-! # Native axial gauge and box Hodge coordinates -/
 
 @[expose] public section
 

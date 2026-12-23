@@ -1,6 +1,5 @@
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 public import TruthMines.YangMills4DPlaquetteCorrelationLength.BoxAxialDispersion
 public import TruthMines.YangMills4DPlaquetteCorrelationLength.BoxDispersionIntegral
 public import TruthMines.YangMills4DPlaquetteCorrelationLength.BoxGridCornerGap
@@ -15,8 +14,8 @@ set_option autoImplicit false
 
 namespace TruthMines.YangMills4DPlaquetteCorrelationLength
 
-open Filter MeasureTheory Set
-open scoped BigOperators Matrix Topology
+open MeasureTheory Set
+open scoped BigOperators Matrix
 
 /-- Four-dimensional volume bounds for mesoscopic rectangles. -/
 theorem boxSite_card_bounds {m : Fin 4 → ℕ} {n : ℕ} (hm : ∀ i, n ≤ m i) (hM : ∀ i, m i ≤ 2 * n) :

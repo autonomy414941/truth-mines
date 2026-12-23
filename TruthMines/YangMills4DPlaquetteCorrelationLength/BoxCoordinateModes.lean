@@ -12,7 +12,7 @@ set_option autoImplicit false
 
 namespace TruthMines.YangMills4DPlaquetteCorrelationLength
 
-open TruthMines.Core.LinearAlgebra.DiscreteHodge
+open Hodge
 open Matrix
 open scoped Matrix
 

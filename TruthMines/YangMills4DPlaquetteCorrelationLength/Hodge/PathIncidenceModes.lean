@@ -6,18 +6,13 @@ public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 public import Mathlib.LinearAlgebra.Matrix.ToLin
 public import Mathlib.Tactic.Ring
 
-/-!
-# Oriented path incidence and open-boundary modes
-
-One-dimensional factors for the Hodge Laplacians of rectangular lattice boxes.
-There are `n+1` vertices and `n` open edges, with unit weights.
--/
+/-! # Signed path incidence and its sine/cosine modes -/
 
 @[expose] public section
 
 set_option autoImplicit false
 
-namespace TruthMines.Core.LinearAlgebra.DiscreteHodge
+namespace TruthMines.YangMills4DPlaquetteCorrelationLength.Hodge
 
 open Matrix
 open scoped Matrix
@@ -294,4 +289,4 @@ theorem pathEdgeBasis_apply (n : ℕ) (k : Fin n) :
     pathEdgeBasis n k = pathEdgeSin n (pathModeAngle n k.succ) := by
   simp [pathEdgeBasis]
 
-end TruthMines.Core.LinearAlgebra.DiscreteHodge
+end TruthMines.YangMills4DPlaquetteCorrelationLength.Hodge

@@ -1,7 +1,7 @@
 module
 
 public import Mathlib.LinearAlgebra.Matrix.Rank
-public import TruthMines.Core.LinearAlgebra.DiscreteHodge.AxialHodgeDeterminant
+public import TruthMines.YangMills4DPlaquetteCorrelationLength.Hodge.AxialHodgeDeterminant
 public import TruthMines.YangMills4DPlaquetteCorrelationLength.BoxTreeIncidence
 
 /-!
@@ -14,7 +14,7 @@ set_option autoImplicit false
 
 namespace TruthMines.YangMills4DPlaquetteCorrelationLength
 
-open TruthMines.Core.LinearAlgebra.DiscreteHodge
+open Hodge
 open Matrix
 open scoped Matrix BigOperators
 

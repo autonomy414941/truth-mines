@@ -167,7 +167,6 @@ connect ordered Schwartz tests to the existing Wilson boundary and future observ
 | [LinearAlgebra/GeneralLinear/Unitriangular.lean](LinearAlgebra/GeneralLinear/Unitriangular.lean) | Apache-2.0 | Unipotent subgroups from root patterns (strict partial orders) |
 | [LinearAlgebra/CoordinateEchelon.lean](LinearAlgebra/CoordinateEchelon.lean) | Apache-2.0 | Echelon pivot coordinates of a finite-dimensional coordinate subspace over a field |
 | [LinearAlgebra/GreedyBasis.lean](LinearAlgebra/GreedyBasis.lean) | Apache-2.0 | Single basis adapted to all weight thresholds |
-| [LinearAlgebra/DiscreteHodge/](LinearAlgebra/DiscreteHodge/AxialHodgeDeterminant.lean) | MIT | Signed open-path incidence and its sine/cosine bases, dependent rectangular tensor multiplication, and cochain Hodge determinant factorization in a volume-one frame; used by the open-box axial Maxwell determinant |
 | [LinearAlgebra/Matrix/TraceTwo.lean](LinearAlgebra/Matrix/TraceTwo.lean) | Apache-2.0 | Two-dimensional trace relation (Cayley–Hamilton) |
 | [LinearAlgebra/Unitriangular/Basic.lean](LinearAlgebra/Unitriangular/Basic.lean) | Apache-2.0 | Unitriangular matrix primitives |
 

@@ -5,19 +5,13 @@ public import Mathlib.Data.Matrix.Basic
 public import Mathlib.Data.Matrix.Mul
 public import Mathlib.LinearAlgebra.Matrix.ToLin
 
-/-!
-# Coordinatewise mode tensors on rectangles
-
-The dependent-index matrix tensor combines the vertex and edge path
-eigenbases, which have different local sizes in the distinguished
-orientation of a one-form.
--/
+/-! # Dependent rectangular matrix modes -/
 
 @[expose] public section
 
 set_option autoImplicit false
 
-namespace TruthMines.Core.LinearAlgebra.DiscreteHodge
+namespace TruthMines.YangMills4DPlaquetteCorrelationLength.Hodge
 
 open Matrix
 open scoped Matrix BigOperators
@@ -126,4 +120,4 @@ noncomputable def rectangleModeEquiv {ι R : Type*} [Fintype ι] [DecidableEq ι
   · rw [← Matrix.mulVecLin_mul, rectangleTensor_mul]
     simp_rw [hQP, rectangleTensor_one, Matrix.mulVecLin_one]
 
-end TruthMines.Core.LinearAlgebra.DiscreteHodge
+end TruthMines.YangMills4DPlaquetteCorrelationLength.Hodge

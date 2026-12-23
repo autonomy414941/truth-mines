@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 public import TruthMines.Core.MeasureTheory.GaugeTheory.WilsonPeriodicTransferSpectrum
 public import TruthMines.YangMills4DPlaquetteCorrelationLength.SUNHaarDensityAtIdentity
 public import TruthMines.YangMills4DPlaquetteCorrelationLength.WilsonPressureAssembly
@@ -70,18 +71,15 @@ private theorem eventually_pressure_tile_monomials {p ε : ℝ}
 set_option maxHeartbeats 400000 in
 /-- Periodic Wilson pressure for every tile side 4 ≤ n ≤ β^p, p < 1/18.
 The constant uses the normalized local Haar density and the Maxwell integral. -/
-theorem periodic_wilson_weakCoupling_pressure (N : ℕ) (hN : 2 ≤ N)
-    {p : ℝ} (hp₁₈ : p < 1 / 18) :
-    ∃ (c β₀ C : ℝ), 0 < c ∧ Real.exp 1 < β₀ ∧ 0 < C ∧
-    IsSUNHaarExponentialDensity (le_trans (by decide) hN) c ∧
-    ∀ β : ℝ, β₀ ≤ β → ∀ (n : ℕ), 4 ≤ n → (n : ℝ) ≤ β ^ p →
-      ∀ (L : Fin 4 → ℕ) [∀ i, NeZero (L i)],
-        (∀ i, 2 * n ≤ L i) →
-        let D : ℝ := ((N ^ 2 - 1 : ℕ) : ℝ)
-        |torusPressure N L β + (3 * D / 2) * Real.log β -
-            (3 * Real.log c + (3 * D / 2) * Real.log (2 * Real.pi * (N : ℝ)) -
-              D * maxwellDispersionIntegral4D)| ≤
-          C * Real.log β / (n : ℝ) := by
+theorem periodic_wilson_weakCoupling_pressure (N : ℕ) (hN : 2 ≤ N) :
+    ∃ (c C : ℝ), 0 < c ∧ 0 < C ∧ IsSUNHaarExponentialDensity (le_trans (by decide) hN) c ∧
+      ∀ p : ℝ, p < 1 / 18 → ∃ β₀, Real.exp 1 < β₀ ∧
+        ∀ β : ℝ, β₀ ≤ β → ∀ n : ℕ, 4 ≤ n → (n : ℝ) ≤ β ^ p →
+          ∀ (L : Fin 4 → ℕ) [∀ i, NeZero (L i)], (∀ i, 2 * n ≤ L i) →
+            let D : ℝ := ((N ^ 2 - 1 : ℕ) : ℝ)
+            |torusPressure N L β + (3 * D / 2) * Real.log β -
+                (3 * Real.log c + (3 * D / 2) * Real.log (2 * Real.pi * (N : ℝ)) -
+                  D * maxwellDispersionIntegral4D)| ≤ C * Real.log β / (n : ℝ) := by
   obtain ⟨β₀, r, δ, c, Cj, V, Φ, j, hβ₀, hr₀, hr₁, hδ, hc, hCj, hV, _, hΦ, hj,
       hball, hexp, hinv, hjb, hchart, hreg⟩ := exists_weakCoupling_tile_regime hN
   let D : ℝ := (N ^ 2 - 1 : ℕ)
@@ -91,6 +89,8 @@ theorem periodic_wilson_weakCoupling_pressure (N : ℕ) (hN : 2 ≤ N)
   have hDensity : IsSUNHaarExponentialDensity hN₁ c :=
     isSUNHaarExponentialDensity_of_chart hN₁ hr₀ hc hCj hV hΦ hexp hinv
       (fun x hx => (hjb x hx).2.2) hchart
+  refine ⟨c, C, hc, hC, hDensity, ?_⟩
+  intro p hp₁₈
   let A := tileGoodCoeff N
   let a₄ := 72 * A * (N : ℝ)
   let a₅ := 64 * Cj * a₄
@@ -112,7 +112,7 @@ theorem periodic_wilson_weakCoupling_pressure (N : ℕ) (hN : 2 ≤ N)
   have hrδ := lt_min hr₀ hδ
   have hε : 0 < ε := by dsimp [ε]; positivity
   obtain ⟨B, hB⟩ := Filter.eventually_atTop.mp (eventually_pressure_tile_monomials hp₁₈ hε)
-  refine ⟨c, max β₀ B, C, hc, hβ₀.trans_le (le_max_left _ _), hC, hDensity,
+  refine ⟨max β₀ B, hβ₀.trans_le (le_max_left _ _),
     fun β hβ n hn4 hnScale L _ hL => ?_⟩
   obtain ⟨hβe, _, _, _, hTiny, hSurfBall, _⟩ :=
     hreg ((le_max_left β₀ B).trans hβ)
@@ -208,20 +208,75 @@ theorem periodic_wilson_weakCoupling_pressure (N : ℕ) (hN : 2 ≤ N)
     (fun a => ⟨(hEach a).1, (hEach a).2.1⟩)
   have hResult := torus_logPressure_of_tiles hN hn4 hL hβe hRatio (fun a => (hEach a).2.2)
   rw [torusPressure_eq_perSite]
-  change |Real.log (partitionFunction N L β) / (Fintype.card (Site4D L) : ℝ) +
-      (3 * D / 2) * Real.log β -
-      (3 * Real.log c + (3 * D / 2) * Real.log (2 * Real.pi * (N : ℝ)) -
-        D * maxwellDispersionIntegral4D)| ≤ C * Real.log β / (n : ℝ)
-  have hIdentity :
-      Real.log (partitionFunction N L β) / (Fintype.card (Site4D L) : ℝ) +
-        (3 * D / 2) * Real.log β -
-        (3 * Real.log c + (3 * D / 2) * Real.log (2 * Real.pi * (N : ℝ)) -
-          D * maxwellDispersionIntegral4D) =
-      Real.log (partitionFunction N L β) / (Fintype.card (Site4D L) : ℝ) -
-        wilsonPressureBulk N c β := by
-    dsimp only [wilsonPressureBulk, D]
-    ring
-  rw [hIdentity]
-  exact hResult
+  convert hResult using 2
+  dsimp only [wilsonPressureBulk]
+  ring
+
+/-- Joint weak-coupling and large-volume pressure limit on periodic rectangles.
+The lower bound on each period need only grow faster than log β. -/
+theorem tendsto_periodic_wilson_pressure_joint (N : ℕ) (hN : 2 ≤ N) :
+    ∃ c : ℝ, 0 < c ∧ IsSUNHaarExponentialDensity (le_trans (by decide) hN) c ∧
+      ∀ {ι : Type*} {l : Filter ι} {β : ι → ℝ} {M : ι → ℕ} (L : ι → Fin 4 → ℕ)
+        [∀ i j, NeZero (L i j)], Tendsto β l atTop →
+        Tendsto (fun i => (M i : ℝ) / Real.log (β i)) l atTop →
+        (∀ i j, M i ≤ L i j) →
+        let D : ℝ := (N ^ 2 - 1 : ℕ)
+        Tendsto (fun i => torusPressure N (L i) (β i) + (3 * D / 2) * Real.log (β i))
+          l (𝓝 (3 * Real.log c + (3 * D / 2) * Real.log (2 * Real.pi * (N : ℝ)) -
+            D * maxwellDispersionIntegral4D)) := by
+  obtain ⟨c, C, hc, hC, hcD, hP⟩ := periodic_wilson_weakCoupling_pressure N hN
+  let p : ℝ := 1 / 24
+  have hp : 0 < p := by norm_num [p]
+  obtain ⟨b, hb, hbound⟩ := hP p (by norm_num [p])
+  refine ⟨c, hc, hcD, ?_⟩
+  intro ι l β M L inst hβ hM hL
+  have hPow := (tendsto_rpow_atTop hp).comp hβ
+  have h₁ := ((isLittleO_log_rpow_atTop hp).tendsto_div_nhds_zero).comp hβ
+  have h₂ : Tendsto (fun i => Real.log (β i) / (M i : ℝ)) l (𝓝 0) := by
+    simpa only [Function.comp_def, inv_div] using tendsto_inv_atTop_zero.comp hM
+  have hErr : Tendsto (fun i => (2 * C) * (Real.log (β i) / β i ^ p) +
+      (4 * C) * (Real.log (β i) / (M i : ℝ))) l (𝓝 0) := by
+    simpa only [Function.comp_def, mul_zero, add_zero] using
+      (h₁.const_mul (2 * C)).add (h₂.const_mul (4 * C))
+  apply Metric.tendsto_nhds.2
+  intro ε hε
+  filter_upwards [hβ.eventually (eventually_ge_atTop b), hPow.eventually (eventually_ge_atTop 4),
+    hM.eventually (eventually_ge_atTop 8), hErr.eventually (gt_mem_nhds hε)] with i hi hi₁ hi₂ he
+  let x := min (β i ^ p) ((M i : ℝ) / 2)
+  let n : ℕ := ⌊x⌋₊
+  have hlog : 1 ≤ Real.log (β i) := by
+    rw [← Real.log_exp 1]
+    exact (Real.log_lt_log (Real.exp_pos 1) (hb.trans_le hi)).le
+  have hM' : (8 : ℝ) ≤ M i := by
+    have hm := (le_div_iff₀ (zero_lt_one.trans_le hlog)).mp hi₂
+    linarith
+  have hx : 4 ≤ x := le_min hi₁ (by linarith)
+  have hn : 4 ≤ n := Nat.le_floor hx
+  have hn_le : (n : ℝ) ≤ x := Nat.floor_le (by linarith)
+  have hn_half : x / 2 ≤ (n : ℝ) := by
+    have h := Nat.lt_floor_add_one x
+    change x < (n : ℝ) + 1 at h
+    linarith
+  have hperiod (j : Fin 4) : 2 * n ≤ L i j := by
+    have hm := hn_le.trans (min_le_right (β i ^ p) ((M i : ℝ) / 2))
+    have hnM : 2 * (n : ℝ) ≤ M i := by linarith
+    exact (show 2 * n ≤ M i by exact_mod_cast hnM).trans (hL i j)
+  rw [Real.dist_eq]
+  refine ((hbound (β i) hi n hn (hn_le.trans (min_le_left _ _)) (L i) hperiod).trans ?_).trans_lt he
+  have hlog₀ : 0 ≤ Real.log (β i) := zero_le_one.trans hlog
+  have hβpos : 0 < β i := (Real.exp_pos 1).trans (hb.trans_le hi)
+  calc
+    C * Real.log (β i) / (n : ℝ) ≤ C * Real.log (β i) / (x / 2) :=
+      div_le_div_of_nonneg_left (mul_nonneg hC.le hlog₀) (by linarith) hn_half
+    _ = 2 * C * (Real.log (β i) / x) := by ring
+    _ ≤ _ := by
+      dsimp only [x]
+      rcases le_total (β i ^ p) ((M i : ℝ) / 2) with ht | ht
+      · rw [min_eq_left ht]
+        exact le_add_of_nonneg_right (by positivity)
+      · rw [min_eq_right ht]
+        rw [show 2 * C * (Real.log (β i) / ((M i : ℝ) / 2)) =
+          4 * C * (Real.log (β i) / (M i : ℝ)) by ring]
+        exact le_add_of_nonneg_left (by positivity)
 
 end TruthMines.YangMills4DPlaquetteCorrelationLength

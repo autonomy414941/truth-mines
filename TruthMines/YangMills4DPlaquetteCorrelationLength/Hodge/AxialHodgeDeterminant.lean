@@ -4,20 +4,13 @@ public import Mathlib.Data.Matrix.ColumnRowPartitioned
 public import Mathlib.LinearAlgebra.Matrix.SchurComplement
 public import Mathlib.Tactic.Ring
 
-/-!
-# Axial gauge and the finite Hodge determinant
-
-For a finite cochain differential, a volume-one frame separating gradients
-and transverse coordinates gives a determinant comparison with the one-form
-Hodge Laplacian. The root-incidence frame of a spanning tree is the
-application to open lattice boxes.
--/
+/-! # Axial determinant in a volume-one frame -/
 
 @[expose] public section
 
 set_option autoImplicit false
 
-namespace TruthMines.Core.LinearAlgebra.DiscreteHodge
+namespace TruthMines.YangMills4DPlaquetteCorrelationLength.Hodge
 
 open Matrix
 open scoped Matrix
@@ -172,4 +165,4 @@ theorem det_shifted_rooted_scalar {a 𝕂 : Type*} [Fintype a] [DecidableEq a] [
   rw [hL, hR, Matrix.det_smul, Matrix.det_smul, hSyl]
   simp [Fintype.card_sum, pow_succ, mul_comm, mul_assoc]
 
-end TruthMines.Core.LinearAlgebra.DiscreteHodge
+end TruthMines.YangMills4DPlaquetteCorrelationLength.Hodge
