@@ -45,6 +45,7 @@ theorem halfLine_local {H : ℕ} (he : L 0 = 2*H) (x : Site4D L) (hx : x 0 = 0)
   have hp := NeZero.pos (L 0)
   simpa [IsClosedPosHalfLink, shiftSiteN_coord, hx, ZMod.val_natCast_of_lt (by omega : j < L 0)] using hj
 
+omit [∀ μ, NeZero (L μ)] in
 theorem boundary_space_local {H : ℕ} {d : Fin 4} (hd : d ≠ 0) (J : ℕ)
     (x : Site4D L) (hx : (x 0).val ≤ H) (U V : GaugeConfig 2 L)
     (h : ∀ e, IsClosedPosHalfLink H e → U e = V e) :
