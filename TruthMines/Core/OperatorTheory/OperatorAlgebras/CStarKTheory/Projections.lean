@@ -92,22 +92,11 @@ lemma isStarProjection_conj_unitary [Ring B] [StarRing B] {p : B} (hp : IsStarPr
 
 lemma norm_one_sub_two_mul_proj_le_one [CStarAlgebra B] {p : B} (hp : IsStarProjection p) :
     ‖(1 - 2 * p : B)‖ ≤ 1 := by
-  have hsa : IsSelfAdjoint (1 - 2 * p : B) := by
-    show star (1 - 2 * p : B) = 1 - 2 * p
-    rw [star_sub, star_one, star_mul, hp.isSelfAdjoint.star_eq,
-      show (2 : B) = 1 + 1 from one_add_one_eq_two.symm, star_add, star_one]
-    noncomm_ring
-  have hsq : (1 - 2 * p : B) * (1 - 2 * p) = 1 := by
-    have h2 : (2 : B) * p = p + p := two_mul p
-    rw [h2]
-    have hp2 := hp.isIdempotentElem.eq
-    calc (1 - (p + p)) * (1 - (p + p))
-        = 1 - (p + p) - (p + p) + (p * p + p * p + p * p + p * p) := by noncomm_ring
-      _ = 1 - (p + p) - (p + p) + (p + p + p + p) := by rw [hp2]
-      _ = 1 := by abel
-  have hnorm : ‖(1 - 2 * p : B)‖ * ‖(1 - 2 * p : B)‖ = ‖(1 : B)‖ := by
-    rw [← CStarRing.norm_star_mul_self (x := (1 - 2 * p : B)), hsa.star_eq, hsq]
-  nlinarith [norm_nonneg (1 - 2 * p : B), (IsStarProjection.one B).norm_le]
+  by_cases hB : Nontrivial B
+  · rw [show (1 - 2 * p : B) = -(2 * p - 1) by abel, norm_neg,
+      CStarRing.norm_of_mem_unitary hp.two_mul_sub_one_mem_unitary]
+  · rw [not_nontrivial_iff_subsingleton] at hB
+    simp [Subsingleton.elim (1 - 2 * p : B) 0]
 
 /-- Key polar-part unitary lemma for nearby projections (Rørdam Section 2.2):
 in any unital C*-algebra, if `p` and `q` are projections with `‖p - q‖ < 1`, then there is a
@@ -353,13 +342,8 @@ theorem ProjHomotopic.exists_unitary_pathComponentOne [CStarAlgebra B]
       obtain ⟨v, hv_path, hv_eq⟩ :=
         exists_unitary_pathComponentOne_conj_of_norm_sub_lt_one (hγ t₁) (hγ t₂) hnorm
       refine ⟨v * u, ?_, ?_⟩
-      · obtain ⟨α⟩ := hu_path
-        obtain ⟨β⟩ := hv_path
-        exact ⟨{
-          toFun := fun s => β s * α s
-          continuous_toFun := β.continuous.mul α.continuous
-          source' := by simp
-          target' := by simp }⟩
+      · change Joined 1 (v * u)
+        simpa only [one_mul] using hv_path.mul hu_path
       · calc (v * u : B) * p * star (v * u : B)
             = (v : B) * ((u : B) * p * star (u : B)) * star (v : B) := by
                 simp [star_mul, mul_assoc]
@@ -479,12 +463,10 @@ theorem MvNEq.unitaryEq_diagSum_zero {C : Type*} [CStarAlgebra C] {n : ℕ} {p q
       simp [hv1, hv2, h1p_v, hv_1p, h1q_v, hvs_1q, h1p_sq, h1q_sq, Matrix.fromBlocks_one]
   refine ⟨⟨U, hUmem⟩, ?_⟩
   change U * diagSum p 0 * star U = diagSum q 0
-  rw [hUstar, diagSum, diagSum, reindex_finSumFinEquiv_mul, reindex_finSumFinEquiv_mul]
+  rw [hUstar, diagSum, diagSum, rectDiagSum, rectDiagSum, reindex_finSumFinEquiv_mul, reindex_finSumFinEquiv_mul]
   congr 1
   rw [Matrix.fromBlocks_multiply, Matrix.fromBlocks_multiply]
-  have h1pp : (1 - p) * p = 0 := by rw [sub_mul, one_mul, hp2, sub_self]
-  have hp1p : p * (1 - p) = 0 := by rw [mul_sub, mul_one, hp2, sub_self]
-  simp [hvp, hv2, h1pp, hv_1p]
+  simp [hvp, hv2, hp.one_sub_mul_self, hv_1p]
 
 /-- Infinitely stabilized projections `⋃_n P_n(A)`. -/
 abbrev ProjInf (A : Type*) [Ring A] [StarRing A] :=

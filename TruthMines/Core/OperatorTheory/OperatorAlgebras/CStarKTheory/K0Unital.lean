@@ -73,31 +73,6 @@ lemma projZeroEq_of_eq {p q : ProjInf A} (h : p = q) : ProjZeroEq p q := by
 abbrev projSum (p q : ProjInf A) : ProjInf A :=
   ⟨p.1 + q.1, diagSum p.2.1 q.2.1, isStarProjection_diagSum p.2.2 q.2.2⟩
 
-/-- Rectangular block-diagonal direct sum of partial isometries. -/
-def rectDiagSum {m₁ n₁ m₂ n₂ : ℕ}
-    (v : Matrix (Fin n₁) (Fin m₁) A) (w : Matrix (Fin n₂) (Fin m₂) A) :
-    Matrix (Fin (n₁ + n₂)) (Fin (m₁ + m₂)) A :=
-  (Matrix.fromBlocks v 0 0 w).reindex finSumFinEquiv finSumFinEquiv
-
-omit [Algebra ℂ A] in
-lemma rectDiagSum_conjTranspose {m₁ n₁ m₂ n₂ : ℕ}
-    (v : Matrix (Fin n₁) (Fin m₁) A) (w : Matrix (Fin n₂) (Fin m₂) A) :
-    (rectDiagSum v w)ᴴ = rectDiagSum vᴴ wᴴ := by
-  ext i j
-  cases h1 : finSumFinEquiv.symm i <;> cases h2 : finSumFinEquiv.symm j <;>
-    simp [rectDiagSum, Matrix.reindex_apply, Matrix.conjTranspose_apply, h1, h2]
-
-omit [StarRing A] [Algebra ℂ A] in
-lemma rectDiagSum_mul {m₁ k₁ n₁ m₂ k₂ n₂ : ℕ}
-    (u₁ : Matrix (Fin n₁) (Fin k₁) A) (u₂ : Matrix (Fin n₂) (Fin k₂) A)
-    (v₁ : Matrix (Fin k₁) (Fin m₁) A) (v₂ : Matrix (Fin k₂) (Fin m₂) A) :
-    rectDiagSum u₁ u₂ * rectDiagSum v₁ v₂ = rectDiagSum (u₁ * v₁) (u₂ * v₂) := by
-  ext i j
-  simp only [rectDiagSum, Matrix.reindex_apply, Matrix.submatrix_apply, Matrix.mul_apply]
-  rw [← finSumFinEquiv.sum_comp, Fintype.sum_sum_type]
-  cases h1 : finSumFinEquiv.symm i <;> cases h2 : finSumFinEquiv.symm j <;>
-    simp [Matrix.mul_apply]
-
 omit [Algebra ℂ A] in
 lemma projZeroEq_projSum {p₁ p₂ q₁ q₂ : ProjInf A}
     (hp : ProjZeroEq p₁ p₂) (hq : ProjZeroEq q₁ q₂) :
@@ -184,7 +159,7 @@ lemma projZeroEq_add_comm (p q : ProjInf A) :
   refine Sigma.ext rfl (heq_of_eq (Subtype.ext ?_))
   ext i j
   cases h1 : finSumFinEquiv.symm i <;> cases h2 : finSumFinEquiv.symm j <;>
-    simp [diagSum, e, Matrix.reindex_apply, h1, h2]
+    simp [diagSum, rectDiagSum, e, Matrix.reindex_apply, h1, h2]
 
 lemma projZeroEq_add_assoc (p q r : ProjInf A) :
     ProjZeroEq (projSum (projSum p q) r) (projSum p (projSum q r)) := by
@@ -199,24 +174,24 @@ lemma projZeroEq_add_assoc (p q r : ProjInf A) :
   cases h1 : finSumFinEquiv.symm i with
   | inl i₁ =>
     cases h2 : finSumFinEquiv.symm j with
-    | inl j₁ => simp [diagSum, e, Matrix.reindex_apply, h1, h2]
+    | inl j₁ => simp [diagSum, rectDiagSum, e, Matrix.reindex_apply, h1, h2]
     | inr j₂ =>
       cases h2' : finSumFinEquiv.symm j₂ <;>
-        simp [projSum, diagSum, e, Matrix.reindex_apply, h1, h2, h2']
+        simp [projSum, diagSum, rectDiagSum, e, Matrix.reindex_apply, h1, h2, h2']
   | inr i₂ =>
     cases h1' : finSumFinEquiv.symm i₂ with
     | inl i₂₁ =>
       cases h2 : finSumFinEquiv.symm j with
-      | inl j₁ => simp [projSum, diagSum, e, Matrix.reindex_apply, h1, h1', h2]
+      | inl j₁ => simp [projSum, diagSum, rectDiagSum, e, Matrix.reindex_apply, h1, h1', h2]
       | inr j₂ =>
         cases h2' : finSumFinEquiv.symm j₂ <;>
-          simp [projSum, diagSum, e, Matrix.reindex_apply, h1, h1', h2, h2']
+          simp [projSum, diagSum, rectDiagSum, e, Matrix.reindex_apply, h1, h1', h2, h2']
     | inr i₂₂ =>
       cases h2 : finSumFinEquiv.symm j with
-      | inl j₁ => simp [projSum, diagSum, e, Matrix.reindex_apply, h1, h1', h2]
+      | inl j₁ => simp [projSum, diagSum, rectDiagSum, e, Matrix.reindex_apply, h1, h1', h2]
       | inr j₂ =>
         cases h2' : finSumFinEquiv.symm j₂ <;>
-          simp [projSum, diagSum, e, Matrix.reindex_apply, h1, h1', h2, h2']
+          simp [projSum, diagSum, rectDiagSum, e, Matrix.reindex_apply, h1, h1', h2, h2']
 
 omit [Algebra ℂ A] in
 lemma projZeroEq_diagSum_zero_right {m : ℕ} (k : ℕ) {p : Mat m A} (hp : IsStarProjection p) :
@@ -238,15 +213,15 @@ lemma projZeroEq_diagSum_zero_right {m : ℕ} (k : ℕ) {p : Mat m A} (hp : IsSt
       | inl j₁ =>
         have h := congrFun (congrFun hmul i₁) j₁
         rw [Matrix.mul_apply] at h
-        simpa [v, diagSum, Matrix.reindex_apply, Matrix.conjTranspose_apply, h1, h2] using h
+        simpa [v, diagSum, rectDiagSum, Matrix.reindex_apply, Matrix.conjTranspose_apply, h1, h2] using h
       | inr j₂ =>
-        simp [v, diagSum, Matrix.reindex_apply, h1, h2]
+        simp [v, diagSum, rectDiagSum, Matrix.reindex_apply, h1, h2]
     | inr i₂ =>
       cases h2 : finSumFinEquiv.symm j with
       | inl j₁ =>
-        simp [v, diagSum, Matrix.reindex_apply, h1, h2]
+        simp [v, diagSum, rectDiagSum, Matrix.reindex_apply, h1, h2]
       | inr j₂ =>
-        simp [v, diagSum, Matrix.reindex_apply, h1, h2]
+        simp [v, diagSum, rectDiagSum, Matrix.reindex_apply, h1, h2]
   · ext i j
     change ∑ x, v i x * star (v j x) = p i j
     rw [← finSumFinEquiv.sum_comp, Fintype.sum_sum_type]
@@ -303,8 +278,8 @@ lemma mk_add_one_sub {n : ℕ} {p : Mat n A} (hp : IsStarProjection p) :
   have h1ps : (1 - p)ᴴ = 1 - p := by
     rw [← Matrix.star_eq_conjTranspose, (IsStarProjection.one_sub hp).isSelfAdjoint.star_eq]
   have h1p2 : (1 - p) * (1 - p) = 1 - p := (IsStarProjection.one_sub hp).isIdempotentElem.eq
-  have hp1p : p * (1 - p) = 0 := by rw [mul_sub, mul_one, hp2, sub_self]
-  have h1pp : (1 - p) * p = 0 := by rw [sub_mul, one_mul, hp2, sub_self]
+  have hp1p : p * (1 - p) = 0 := hp.mul_one_sub_self
+  have h1pp : (1 - p) * p = 0 := hp.one_sub_mul_self
   refine Quotient.sound ⟨v, ?_, ?_⟩
   · ext i j
     change ∑ x, star (v x i) * v x j = diagSum p (1 - p) i j
@@ -315,13 +290,13 @@ lemma mk_add_one_sub {n : ℕ} {p : Mat n A} (hp : IsStarProjection p) :
         have h := congrFun (congrFun (by rw [hps, hp2] : pᴴ * p = p) i₁) j₁
         rw [Matrix.mul_apply] at h
         rw [show diagSum p (1 - p) i j = p i₁ j₁ by
-          simp [diagSum, Matrix.reindex_apply, Matrix.submatrix_apply, h1, h2]]
+          simp [diagSum, rectDiagSum, Matrix.reindex_apply, Matrix.submatrix_apply, h1, h2]]
         simpa [v, Matrix.conjTranspose_apply, h1, h2] using h
       | inr j₂ =>
         have h := congrFun (congrFun (by rw [hps, hp1p] : pᴴ * (1 - p) = 0) i₁) j₂
         rw [Matrix.mul_apply] at h
         rw [show diagSum p (1 - p) i j = 0 by
-          simp [diagSum, Matrix.reindex_apply, Matrix.submatrix_apply, h1, h2]]
+          simp [diagSum, rectDiagSum, Matrix.reindex_apply, Matrix.submatrix_apply, h1, h2]]
         simpa [v, Matrix.conjTranspose_apply, h1, h2] using h
     | inr i₂ =>
       cases h2 : finSumFinEquiv.symm j with
@@ -329,13 +304,13 @@ lemma mk_add_one_sub {n : ℕ} {p : Mat n A} (hp : IsStarProjection p) :
         have h := congrFun (congrFun (by rw [h1ps, h1pp] : (1 - p)ᴴ * p = 0) i₂) j₁
         rw [Matrix.mul_apply] at h
         rw [show diagSum p (1 - p) i j = 0 by
-          simp [diagSum, Matrix.reindex_apply, Matrix.submatrix_apply, h1, h2]]
+          simp [diagSum, rectDiagSum, Matrix.reindex_apply, Matrix.submatrix_apply, h1, h2]]
         simpa [v, Matrix.conjTranspose_apply, h1, h2] using h
       | inr j₂ =>
         have h := congrFun (congrFun (by rw [h1ps, h1p2] : (1 - p)ᴴ * (1 - p) = 1 - p) i₂) j₂
         rw [Matrix.mul_apply] at h
         rw [show diagSum p (1 - p) i j = (1 - p) i₂ j₂ by
-          simp [diagSum, Matrix.reindex_apply, Matrix.submatrix_apply, h1, h2]]
+          simp [diagSum, rectDiagSum, Matrix.reindex_apply, Matrix.submatrix_apply, h1, h2]]
         simpa [v, Matrix.conjTranspose_apply, h1, h2] using h
   · ext i j
     change ∑ x, v i x * star (v j x) = (1 : Mat n A) i j
@@ -681,7 +656,7 @@ def vMonoidProdEquiv (A B : Type*) [Ring A] [StarRing A] [Algebra ℂ A]
             (pairProj (projSum p₁ p₂) (projSum q₁ q₂)).2.1 (g si) (g sj) =
               (projSum (pairProj p₁ q₁) (pairProj p₂ q₂)).2.1 (f si) (f sj) := by
           rintro ((a | c) | (b | d)) ((a' | c') | (b' | d')) <;>
-            simp [f, g, pairProj, diagSum, projSum, Matrix.reindex_apply, Matrix.fromBlocks,
+            simp [f, g, pairProj, diagSum, rectDiagSum, projSum, Matrix.reindex_apply, Matrix.fromBlocks,
               Matrix.zero_apply]
         ext i j
         · obtain ⟨si, rfl⟩ := hsurj i
@@ -717,16 +692,16 @@ def vMonoidProdEquiv (A B : Type*) [Ring A] [StarRing A] [Algebra ℂ A]
             | inl j₁ =>
               have h := congrFun (congrFun (proj_conjTranspose_mul hpA) i₁) j₁
               rw [Matrix.mul_apply] at h
-              simpa [v, diagSum, Matrix.reindex_apply, Matrix.submatrix_apply,
+              simpa [v, diagSum, rectDiagSum, Matrix.reindex_apply, Matrix.submatrix_apply,
                 Matrix.conjTranspose_apply, Matrix.fromBlocks_apply₁₁, h1, h2] using h
             | inr j₂ =>
-              simp [v, diagSum, Matrix.reindex_apply, Matrix.submatrix_apply, h1, h2]
+              simp [v, diagSum, rectDiagSum, Matrix.reindex_apply, Matrix.submatrix_apply, h1, h2]
           | inr i₂ =>
             cases h2 : finSumFinEquiv.symm j with
             | inl j₁ =>
-              simp [v, diagSum, Matrix.reindex_apply, Matrix.submatrix_apply, h1, h2]
+              simp [v, diagSum, rectDiagSum, Matrix.reindex_apply, Matrix.submatrix_apply, h1, h2]
             | inr j₂ =>
-              simp [v, diagSum, Matrix.reindex_apply, Matrix.submatrix_apply, h1, h2]
+              simp [v, diagSum, rectDiagSum, Matrix.reindex_apply, Matrix.submatrix_apply, h1, h2]
         · change (∑ x, star (v x i) * v x j).2 = diagSum (0 : Mat n B) pB i j
           rw [Prod.snd_sum]
           change ∑ x, star (v x i).2 * (v x j).2 = diagSum (0 : Mat n B) pB i j
@@ -734,17 +709,17 @@ def vMonoidProdEquiv (A B : Type*) [Ring A] [StarRing A] [Algebra ℂ A]
           | inl i₁ =>
             cases h2 : finSumFinEquiv.symm j with
             | inl j₁ =>
-              simp [v, diagSum, Matrix.reindex_apply, Matrix.submatrix_apply, h1, h2]
+              simp [v, diagSum, rectDiagSum, Matrix.reindex_apply, Matrix.submatrix_apply, h1, h2]
             | inr j₂ =>
-              simp [v, diagSum, Matrix.reindex_apply, Matrix.submatrix_apply, h1, h2]
+              simp [v, diagSum, rectDiagSum, Matrix.reindex_apply, Matrix.submatrix_apply, h1, h2]
           | inr i₂ =>
             cases h2 : finSumFinEquiv.symm j with
             | inl j₁ =>
-              simp [v, diagSum, Matrix.reindex_apply, Matrix.submatrix_apply, h1, h2]
+              simp [v, diagSum, rectDiagSum, Matrix.reindex_apply, Matrix.submatrix_apply, h1, h2]
             | inr j₂ =>
               have h := congrFun (congrFun (proj_conjTranspose_mul hpB) i₂) j₂
               rw [Matrix.mul_apply] at h
-              simpa [v, diagSum, Matrix.reindex_apply, Matrix.submatrix_apply,
+              simpa [v, diagSum, rectDiagSum, Matrix.reindex_apply, Matrix.submatrix_apply,
                 Matrix.conjTranspose_apply, Matrix.fromBlocks_apply₂₂, h1, h2] using h
       · have hL : ∀ x : Fin n,
             (finSumFinEquiv (m := n) (n := n)).symm (finSumFinEquiv (Sum.inl x)) = Sum.inl x :=

@@ -3,6 +3,7 @@ module
 public import Mathlib.Analysis.CStarAlgebra.CStarMatrix
 public import Mathlib.Analysis.CStarAlgebra.Hom
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Mathlib.Data.Matrix.Composition
 public import Mathlib.LinearAlgebra.Matrix.Block
 public import Mathlib.LinearAlgebra.Matrix.Reindex
 public import Mathlib.Topology.Connected.PathConnected
@@ -39,28 +40,11 @@ abbrev Mat (n : ℕ) (A : Type*) := Matrix (Fin n) (Fin n) A
 /-- Entrywise application of a unital `⋆`-homomorphism to matrices. -/
 def mapMat {A B : Type*} [Ring A] [StarRing A] [Algebra ℂ A]
     [Ring B] [StarRing B] [Algebra ℂ B]
-    (n : ℕ) (φ : A →⋆ₐ[ℂ] B) : Mat n A →⋆ₐ[ℂ] Mat n B where
-  toFun M := M.map φ
-  map_one' := by
-    ext i j
-    by_cases h : i = j <;> simp [h, Matrix.one_apply]
-  map_mul' M N := by
-    ext i j
-    simp [Matrix.mul_apply, map_sum, map_mul]
-  map_zero' := by ext i j; simp
-  map_add' M N := by ext i j; simp [map_add]
-  commutes' c := by
-    ext i j
-    by_cases h : i = j
-    · subst h
-      change φ ((Matrix.diagonal (algebraMap ℂ (Fin n → A) c)) i i) =
-        (Matrix.diagonal (algebraMap ℂ (Fin n → B) c)) i i
-      simp only [Matrix.diagonal_apply_eq, Pi.algebraMap_apply]
-      exact φ.commutes c
-    · simp [h, Matrix.algebraMap_eq_diagonal]
-  map_star' M := by
-    ext i j
-    simp [Matrix.star_eq_conjTranspose, Matrix.conjTranspose_apply, map_star]
+    (n : ℕ) (φ : A →⋆ₐ[ℂ] B) : Mat n A →⋆ₐ[ℂ] Mat n B :=
+  { AlgHom.mapMatrix φ.toAlgHom with
+    map_star' := fun M => by
+      ext i j
+      simp [Matrix.star_eq_conjTranspose, Matrix.conjTranspose_apply, map_star] }
 
 @[simp]
 lemma mapMat_apply {A B : Type*} [Ring A] [StarRing A] [Algebra ℂ A]
@@ -103,18 +87,13 @@ lemma continuous_mapMat_eval {X A B : Type*} [TopologicalSpace X]
   refine continuous_pi fun i => continuous_pi fun j => ?_
   simpa using hH (M i j)
 
-/-- Reindex a square matrix along an equivalence `Fin m ≃ Fin n` as a `⋆`-algebra equivalence. -/
+/-- Reindex a square matrix along an equivalence `Fin m ≃ Fin n` as a `⋆`-algebra equivalence.
+Extends Mathlib's `Matrix.reindexAlgEquiv` (pinned Mathlib `v4.35.0` has no `Matrix.reindexStarAlgEquiv`). -/
 def reindexStarAlgEquiv {A : Type*} [Ring A] [StarRing A] [Algebra ℂ A] {m n : ℕ}
     (e : Fin m ≃ Fin n) : Mat m A ≃⋆ₐ[ℂ] Mat n A :=
   { Matrix.reindexAlgEquiv ℂ A e with
     map_smul' := fun _ _ => rfl
-    map_star' := fun M => by
-      ext i j; simp [Matrix.star_eq_conjTranspose, Matrix.conjTranspose_apply] }
-
-@[simp]
-lemma reindexStarAlgEquiv_apply {A : Type*} [Ring A] [StarRing A] [Algebra ℂ A] {m n : ℕ}
-    (e : Fin m ≃ Fin n) (M : Mat m A) (i j : Fin n) :
-    reindexStarAlgEquiv e M i j = M (e.symm i) (e.symm j) := rfl
+    map_star' := fun M => Matrix.conjTranspose_reindex e e M }
 
 /-- Reindex a square matrix along an equality of sizes. -/
 def castMat {A : Type*} [Ring A] [StarRing A] [Algebra ℂ A] {m n : ℕ} (h : m = n) :
@@ -143,9 +122,31 @@ lemma reindex_finSumFinEquiv_one {A : Type*} [Zero A] [One A] {m n : ℕ} :
     (1 : Matrix (Fin m ⊕ Fin n) (Fin m ⊕ Fin n) A).reindex finSumFinEquiv finSumFinEquiv = 1 :=
   Matrix.submatrix_one_equiv finSumFinEquiv.symm
 
-/-- Block-diagonal direct sum `a ⊕ b` in `Mat (m + n) A`. -/
+/-- Rectangular block-diagonal direct sum of matrices. -/
+def rectDiagSum {A : Type*} [Zero A] {m₁ n₁ m₂ n₂ : ℕ}
+    (v : Matrix (Fin n₁) (Fin m₁) A) (w : Matrix (Fin n₂) (Fin m₂) A) :
+    Matrix (Fin (n₁ + n₂)) (Fin (m₁ + m₂)) A :=
+  (Matrix.fromBlocks v 0 0 w).reindex finSumFinEquiv finSumFinEquiv
+
+lemma rectDiagSum_conjTranspose {A : Type*} [AddMonoid A] [StarAddMonoid A] {m₁ n₁ m₂ n₂ : ℕ}
+    (v : Matrix (Fin n₁) (Fin m₁) A) (w : Matrix (Fin n₂) (Fin m₂) A) :
+    (rectDiagSum v w)ᴴ = rectDiagSum vᴴ wᴴ := by
+  ext i j
+  cases h1 : finSumFinEquiv.symm i <;> cases h2 : finSumFinEquiv.symm j <;>
+    simp [rectDiagSum, Matrix.reindex_apply, Matrix.conjTranspose_apply, h1, h2]
+
+lemma rectDiagSum_mul {A : Type*} [NonUnitalNonAssocSemiring A] {m₁ k₁ n₁ m₂ k₂ n₂ : ℕ}
+    (u₁ : Matrix (Fin n₁) (Fin k₁) A) (u₂ : Matrix (Fin n₂) (Fin k₂) A)
+    (v₁ : Matrix (Fin k₁) (Fin m₁) A) (v₂ : Matrix (Fin k₂) (Fin m₂) A) :
+    rectDiagSum u₁ u₂ * rectDiagSum v₁ v₂ = rectDiagSum (u₁ * v₁) (u₂ * v₂) := by
+  simp only [rectDiagSum, Matrix.reindex_apply]
+  rw [Matrix.submatrix_mul_equiv _ _ finSumFinEquiv.symm finSumFinEquiv.symm finSumFinEquiv.symm,
+    Matrix.fromBlocks_multiply]
+  simp
+
+/-- Block-diagonal direct sum `a ⊕ b` in `Mat (m + n) A`, specialized from `rectDiagSum`. -/
 def diagSum {A : Type*} [Zero A] {m n : ℕ} (a : Mat m A) (b : Mat n A) : Mat (m + n) A :=
-  (Matrix.fromBlocks a 0 0 b).reindex finSumFinEquiv finSumFinEquiv
+  rectDiagSum a b
 
 section DiagSumProps
 variable {A B : Type*} [Ring A] [StarRing A] [Algebra ℂ A]
@@ -154,49 +155,45 @@ variable {A B : Type*} [Ring A] [StarRing A] [Algebra ℂ A]
 omit [StarRing A] [Algebra ℂ A] in
 lemma diagSum_apply_castAdd {m n : ℕ} (a : Mat m A) (b : Mat n A) (i j : Fin m) :
     diagSum a b (Fin.castAdd n i) (Fin.castAdd n j) = a i j := by
-  simp [diagSum, Matrix.reindex_apply, finSumFinEquiv_symm_apply_castAdd]
+  simp [diagSum, rectDiagSum, Matrix.reindex_apply, finSumFinEquiv_symm_apply_castAdd]
 
 omit [StarRing A] [Algebra ℂ A] in
 lemma diagSum_apply_natAdd {m n : ℕ} (a : Mat m A) (b : Mat n A) (i j : Fin n) :
     diagSum a b (Fin.natAdd m i) (Fin.natAdd m j) = b i j := by
-  simp [diagSum, Matrix.reindex_apply, finSumFinEquiv_symm_apply_natAdd]
+  simp [diagSum, rectDiagSum, Matrix.reindex_apply, finSumFinEquiv_symm_apply_natAdd]
 
 omit [StarRing A] [Algebra ℂ A] in
 lemma diagSum_apply_castAdd_natAdd {m n : ℕ} (a : Mat m A) (b : Mat n A) (i : Fin m) (j : Fin n) :
     diagSum a b (Fin.castAdd n i) (Fin.natAdd m j) = 0 := by
-  simp [diagSum, Matrix.reindex_apply, finSumFinEquiv_symm_apply_castAdd,
+  simp [diagSum, rectDiagSum, Matrix.reindex_apply, finSumFinEquiv_symm_apply_castAdd,
     finSumFinEquiv_symm_apply_natAdd]
 
 omit [StarRing A] [Algebra ℂ A] in
 lemma diagSum_apply_natAdd_castAdd {m n : ℕ} (a : Mat m A) (b : Mat n A) (i : Fin n) (j : Fin m) :
     diagSum a b (Fin.natAdd m i) (Fin.castAdd n j) = 0 := by
-  simp [diagSum, Matrix.reindex_apply, finSumFinEquiv_symm_apply_castAdd,
+  simp [diagSum, rectDiagSum, Matrix.reindex_apply, finSumFinEquiv_symm_apply_castAdd,
     finSumFinEquiv_symm_apply_natAdd]
 
 omit [StarRing A] [Algebra ℂ A] in
 @[simp]
 lemma diagSum_one {m n : ℕ} : diagSum (1 : Mat m A) (1 : Mat n A) = 1 := by
-  rw [diagSum, Matrix.fromBlocks_one, reindex_finSumFinEquiv_one]
+  rw [diagSum, rectDiagSum, Matrix.fromBlocks_one, reindex_finSumFinEquiv_one]
 
 omit [StarRing A] [Algebra ℂ A] in
 lemma diagSum_mul {m n : ℕ} (a₁ a₂ : Mat m A) (b₁ b₂ : Mat n A) :
-    diagSum (a₁ * a₂) (b₁ * b₂) = diagSum a₁ b₁ * diagSum a₂ b₂ := by
-  rw [diagSum, diagSum, diagSum, reindex_finSumFinEquiv_mul, Matrix.fromBlocks_multiply]
-  simp
+    diagSum (a₁ * a₂) (b₁ * b₂) = diagSum a₁ b₁ * diagSum a₂ b₂ :=
+  (rectDiagSum_mul a₁ b₁ a₂ b₂).symm
 
 omit [Algebra ℂ A] in
 lemma diagSum_star {m n : ℕ} (a : Mat m A) (b : Mat n A) :
-    star (diagSum a b) = diagSum (star a) (star b) := by
-  ext i j
-  cases h1 : finSumFinEquiv.symm i <;> cases h2 : finSumFinEquiv.symm j <;>
-    simp [diagSum, Matrix.reindex_apply, Matrix.star_eq_conjTranspose,
-      Matrix.conjTranspose_apply, h1, h2]
+    star (diagSum a b) = diagSum (star a) (star b) :=
+  rectDiagSum_conjTranspose a b
 
 lemma diagSum_mapMat {m n : ℕ} (φ : A →⋆ₐ[ℂ] B) (a : Mat m A) (b : Mat n A) :
     mapMat (m + n) φ (diagSum a b) = diagSum (mapMat m φ a) (mapMat n φ b) := by
   ext i j
   cases h1 : finSumFinEquiv.symm i <;> cases h2 : finSumFinEquiv.symm j <;>
-    simp [diagSum, Matrix.reindex_apply, h1, h2, map_zero]
+    simp [diagSum, rectDiagSum, Matrix.reindex_apply, h1, h2, map_zero]
 
 lemma diagSum_mapMatNU {C D : Type*} [NonUnitalRing C] [StarRing C] [Module ℂ C]
     [NonUnitalRing D] [StarRing D] [Module ℂ D]
@@ -204,7 +201,7 @@ lemma diagSum_mapMatNU {C D : Type*} [NonUnitalRing C] [StarRing C] [Module ℂ 
     mapMatNU (m + n) φ (diagSum a b) = diagSum (mapMatNU m φ a) (mapMatNU n φ b) := by
   ext i j
   cases h1 : finSumFinEquiv.symm i <;> cases h2 : finSumFinEquiv.symm j <;>
-    simp [diagSum, Matrix.reindex_apply, h1, h2, map_zero]
+    simp [diagSum, rectDiagSum, Matrix.reindex_apply, h1, h2, map_zero]
 
 omit [Algebra ℂ A] in
 lemma diagSum_mem_unitary {m n : ℕ} {u : Mat m A} {v : Mat n A}
@@ -223,23 +220,23 @@ lemma continuous_diagSum [TopologicalSpace A] {m n : ℕ} :
     cases h2 : finSumFinEquiv.symm j with
     | inl j₁ =>
       have : (fun p : Mat m A × Mat n A => diagSum p.1 p.2 i j) = fun p => p.1 i₁ j₁ := by
-        funext p; simp [diagSum, Matrix.reindex_apply, h1, h2]
+        funext p; simp [diagSum, rectDiagSum, Matrix.reindex_apply, h1, h2]
       rw [this]
       exact ((continuous_apply j₁).comp (continuous_apply i₁)).comp
         (continuous_fst : Continuous fun p : Mat m A × Mat n A => p.1)
     | inr j₂ =>
       have : (fun p : Mat m A × Mat n A => diagSum p.1 p.2 i j) = fun _ => 0 := by
-        funext p; simp [diagSum, Matrix.reindex_apply, h1, h2]
+        funext p; simp [diagSum, rectDiagSum, Matrix.reindex_apply, h1, h2]
       rw [this]; exact continuous_const
   | inr i₂ =>
     cases h2 : finSumFinEquiv.symm j with
     | inl j₁ =>
       have : (fun p : Mat m A × Mat n A => diagSum p.1 p.2 i j) = fun _ => 0 := by
-        funext p; simp [diagSum, Matrix.reindex_apply, h1, h2]
+        funext p; simp [diagSum, rectDiagSum, Matrix.reindex_apply, h1, h2]
       rw [this]; exact continuous_const
     | inr j₂ =>
       have : (fun p : Mat m A × Mat n A => diagSum p.1 p.2 i j) = fun p => p.2 i₂ j₂ := by
-        funext p; simp [diagSum, Matrix.reindex_apply, h1, h2]
+        funext p; simp [diagSum, rectDiagSum, Matrix.reindex_apply, h1, h2]
       rw [this]
       exact ((continuous_apply j₂).comp (continuous_apply i₂)).comp
         (continuous_snd : Continuous fun p : Mat m A × Mat n A => p.2)
@@ -307,34 +304,11 @@ lemma unitaryMapMat_unitaryDiagSum {m n : ℕ} (φ : A →⋆ₐ[ℂ] B)
 
 /-- Block flattening equivalence `Mat m (Mat n A) ≃⋆ₐ[ℂ] Mat (m * n) A`.
 Uses `finProdFinEquiv`, which preserves block-diagonal sums strictly on the nose. -/
-def matMulEquiv (m n : ℕ) : Mat m (Mat n A) ≃⋆ₐ[ℂ] Mat (m * n) A where
-  toFun M := fun i j =>
-    M (finProdFinEquiv.symm i).1 (finProdFinEquiv.symm j).1
-      (finProdFinEquiv.symm i).2 (finProdFinEquiv.symm j).2
-  invFun N := fun i₁ j₁ i₂ j₂ => N (finProdFinEquiv (i₁, i₂)) (finProdFinEquiv (j₁, j₂))
-  left_inv M := by
-    funext i₁ j₁ i₂ j₂
-    simp only [Equiv.symm_apply_apply]
-  right_inv N := by
-    funext i j
-    simp only [Prod.mk.eta, Equiv.apply_symm_apply]
-  map_mul' M N := by
-    funext i j
-    change (∑ k : Fin m, (M (finProdFinEquiv.symm i).1 k * N k (finProdFinEquiv.symm j).1))
-        (finProdFinEquiv.symm i).2 (finProdFinEquiv.symm j).2 =
-      ∑ k : Fin (m * n),
-        M (finProdFinEquiv.symm i).1 (finProdFinEquiv.symm k).1
-          (finProdFinEquiv.symm i).2 (finProdFinEquiv.symm k).2 *
-        N (finProdFinEquiv.symm k).1 (finProdFinEquiv.symm j).1
-          (finProdFinEquiv.symm k).2 (finProdFinEquiv.symm j).2
-    conv_rhs =>
-      rw [← finProdFinEquiv.sum_comp, Fintype.sum_prod_type]
-    simp only [Equiv.symm_apply_apply, Matrix.sum_apply, Matrix.mul_apply]
-  map_add' _ _ := rfl
-  map_star' M := by
-    funext i j
-    rfl
-  map_smul' _ _ := rfl
+def matMulEquiv (m n : ℕ) : Mat m (Mat n A) ≃⋆ₐ[ℂ] Mat (m * n) A :=
+  { (Matrix.compAlgEquiv (Fin m) (Fin n) A ℂ).trans
+      (Matrix.reindexAlgEquiv ℂ A finProdFinEquiv) with
+    map_smul' := fun _ _ => rfl
+    map_star' := fun _ => rfl }
 
 @[simp]
 lemma matMulEquiv_apply {m n : ℕ} (M : Mat m (Mat n A)) (i j : Fin (m * n)) :
@@ -357,18 +331,6 @@ lemma continuous_matMulEquiv_symm [TopologicalSpace A] (m n : ℕ) :
   exact (continuous_apply (finProdFinEquiv (j₁, j₂))).comp
     (continuous_apply (finProdFinEquiv (i₁, i₂)))
 
-lemma finProdFinEquiv_symm_eq {m n : ℕ} (hn : 0 < n) (k : Fin (m * n)) :
-    finProdFinEquiv.symm k =
-      (⟨k.val / n, (Nat.div_lt_iff_lt_mul hn).mpr k.isLt⟩,
-       ⟨k.val % n, Nat.mod_lt _ hn⟩) := by
-  apply finProdFinEquiv.injective
-  rw [Equiv.apply_symm_apply]
-  apply Fin.ext
-  change k.val = (⟨k.val % n, _⟩ : Fin n).val + n * (⟨k.val / n, _⟩ : Fin m).val
-  dsimp
-  rw [Nat.add_comm]
-  exact (Nat.div_add_mod k.val n).symm
-
 lemma matMulEquiv_diagSum {m₁ m₂ n : ℕ} (a : Mat m₁ (Mat n A)) (b : Mat m₂ (Mat n A)) :
     matMulEquiv (m₁ + m₂) n (diagSum a b) =
       castMat (Nat.add_mul m₁ m₂ n).symm (diagSum (matMulEquiv m₁ n a) (matMulEquiv m₂ n b)) := by
@@ -376,7 +338,7 @@ lemma matMulEquiv_diagSum {m₁ m₂ n : ℕ} (a : Mat m₁ (Mat n A)) (b : Mat 
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · exact Fin.elim0 (by simpa using i)
   · simp only [matMulEquiv_apply, castMat_apply]
-    rw [finProdFinEquiv_symm_eq hn i, finProdFinEquiv_symm_eq hn j]
+    simp only [finProdFinEquiv_symm_apply, Fin.divNat, Fin.modNat]
     by_cases hi : i.val < m₁ * n <;> by_cases hj : j.val < m₁ * n
     · have hi' : i.val / n < m₁ := (Nat.div_lt_iff_lt_mul hn).mpr hi
       have hj' : j.val / n < m₁ := (Nat.div_lt_iff_lt_mul hn).mpr hj
@@ -388,8 +350,8 @@ lemma matMulEquiv_diagSum {m₁ m₂ n : ℕ} (a : Mat m₁ (Mat n A)) (b : Mat 
           Fin.castAdd (m₂ * n) ⟨i.val, hi⟩ := rfl
       have h4 : finCongr (Nat.add_mul m₁ m₂ n).symm.symm j =
           Fin.castAdd (m₂ * n) ⟨j.val, hj⟩ := rfl
-      rw [h1, h2, h3, h4, diagSum_apply_castAdd, diagSum_apply_castAdd,
-        matMulEquiv_apply, finProdFinEquiv_symm_eq hn, finProdFinEquiv_symm_eq hn]
+      rw [h1, h2, h3, h4, diagSum_apply_castAdd, diagSum_apply_castAdd]
+      simp only [matMulEquiv_apply, finProdFinEquiv_symm_apply, Fin.divNat, Fin.modNat]
     · have hi' : i.val / n < m₁ := (Nat.div_lt_iff_lt_mul hn).mpr hi
       have hj_ge : m₁ * n ≤ j.val := Nat.le_of_not_lt hj
       have hj' : m₁ ≤ j.val / n := (Nat.le_div_iff_mul_le hn).mpr hj_ge
@@ -435,8 +397,8 @@ lemma matMulEquiv_diagSum {m₁ m₂ n : ℕ} (a : Mat m₁ (Mat n A)) (b : Mat 
       have h4 : finCongr (Nat.add_mul m₁ m₂ n).symm.symm j =
           Fin.natAdd (m₁ * n) ⟨j.val - m₁ * n, Nat.sub_lt_left_of_lt_add hj_ge (by simpa only [Nat.add_mul] using j.isLt)⟩ := by
         ext; simp; omega
-      rw [h1, h2, h3, h4, diagSum_apply_natAdd, diagSum_apply_natAdd,
-        matMulEquiv_apply, finProdFinEquiv_symm_eq hn, finProdFinEquiv_symm_eq hn]
+      rw [h1, h2, h3, h4, diagSum_apply_natAdd, diagSum_apply_natAdd]
+      simp only [matMulEquiv_apply, finProdFinEquiv_symm_apply, Fin.divNat, Fin.modNat]
       congr 1
       · apply Fin.ext; dsimp
         have hd : i.val - m₁ * n = n * (i.val / n - m₁) + i.val % n := by
@@ -555,7 +517,7 @@ lemma rotMat_pi_div_two_conj_diagSum {n : ℕ} (a b : Mat n A) :
     ext i j
     cases h1 : finSumFinEquiv.symm i <;> cases h2 : finSumFinEquiv.symm j <;>
       simp [rotMat, Real.cos_pi_div_two, Real.sin_pi_div_two, Matrix.reindex_apply, h1, h2]
-  rw [hstar, hrot, diagSum, diagSum, reindex_finSumFinEquiv_mul, reindex_finSumFinEquiv_mul]
+  rw [hstar, hrot, diagSum, diagSum, rectDiagSum, rectDiagSum, reindex_finSumFinEquiv_mul, reindex_finSumFinEquiv_mul]
   congr 1
   rw [Matrix.fromBlocks_multiply, Matrix.fromBlocks_multiply]
   simp
@@ -650,12 +612,7 @@ theorem unitaryDiagSum_mul_one_joined [TopologicalSpace A] [IsTopologicalRing A]
   have h2 : unitaryDiagSum u v = unitaryDiagSum u 1 * unitaryDiagSum 1 v := by
     rw [← unitaryDiagSum_mul, mul_one, one_mul]
   rw [h1, h2]
-  obtain ⟨γ⟩ := unitaryDiagSum_comm_joined v (1 : unitary (Mat n A))
-  exact ⟨{
-    toFun := fun t => unitaryDiagSum u 1 * γ t
-    continuous_toFun := continuous_const.mul γ.continuous
-    source' := by simp
-    target' := by simp }⟩
+  exact (Joined.refl (unitaryDiagSum u 1)).mul (unitaryDiagSum_comm_joined v 1)
 
 end Rotation
 

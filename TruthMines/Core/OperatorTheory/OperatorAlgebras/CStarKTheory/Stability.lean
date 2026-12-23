@@ -17,8 +17,8 @@ matrices `M_n(A)`:
 * `K1Unital.stabilityEquiv n hn : K1Unital (Mat n A) ≃+ K1Unital A` (using path-connectedness
   `unitary_complex_joined_one` to contract permutation-matrix conjugations to the identity).
 * `K1.stabilityEquiv n hn : K1 (CStarMatrix (Fin n) (Fin n) A) ≃+ K1 A` for any (possibly
-  non-unital) C*-algebra `A` (comparing `Unitization ℂ (M_n(A))` with `M_n(Unitization ℂ A)`
-  via `unitary_complex_joined_one`).
+  non-unital) C*-algebra `A` with `[PartialOrder A] [StarOrderedRing A]` (comparing
+  `Unitization ℂ (M_n(A))` with `M_n(Unitization ℂ A)` via `unitary_complex_joined_one`).
 
 ## References
 
@@ -484,264 +484,264 @@ lemma k0StabMap_surjective {C : Type*} [NonUnitalCStarAlgebra C] (n : ℕ) (hn :
     K0Unital.stabilityEquiv n hn
   have hι_inj : Function.Injective ι := unitizationMatInclRaw_injective hn
   intro y
-  ·
-    obtain ⟨m, p, hp, hy⟩ := K0.exists_eq_classOfSubScalar y
-    let q : Mat m ℂ := mapMat m (unitizationProjHom C) p
-    have hq : IsStarProjection q := IsStarProjection.map hp _
-    let r : ℕ := q.rank
-    let k : ℕ := (n - r % n) % n
-    let d : ℕ := m + n
-    let N : ℕ := d * n
-    have hr_le : r ≤ m := by
-      have := q.rank_le_width
-      simpa using this
-    have hk_lt : k < n := Nat.mod_lt _ hn
-    have hmk_le : m + k ≤ N := by
-      have h1 : m ≤ m * n := Nat.le_mul_of_pos_right m hn
-      have h2 : k ≤ n * n := le_trans (le_of_lt hk_lt) (Nat.le_mul_of_pos_right n hn)
-      calc m + k ≤ m * n + n * n := Nat.add_le_add h1 h2
-        _ = (m + n) * n := (Nat.add_mul m n n).symm
-    have hdiv_n : n ∣ r + k := by
-      have h1 : (r + k) % n = 0 := by
-        dsimp only [k]
-        rw [Nat.add_mod, Nat.mod_mod]
-        by_cases h0 : r % n = 0
-        · simp [h0]
-        · have hlt : r % n < n := Nat.mod_lt r hn
-          have hsub : n - r % n < n := by omega
-          rw [Nat.mod_eq_of_lt hsub, Nat.add_sub_cancel' (le_of_lt hlt), Nat.mod_self]
-      exact Nat.dvd_of_mod_eq_zero h1
-    let t : ℕ := (r + k) / n
-    have htn : t * n = r + k := Nat.div_mul_cancel hdiv_n
-    let rem : ℕ := N - (m + k)
-    have hN_eq : m + k + rem = N := Nat.add_sub_cancel' hmk_le
-    let p_pad : Mat (m + k + rem) (Unitization ℂ C) :=
-      diagSum (diagSum p (1 : Mat k (Unitization ℂ C))) (0 : Mat rem (Unitization ℂ C))
-    have hp_pad : IsStarProjection p_pad :=
-      isStarProjection_diagSum (isStarProjection_diagSum hp (IsStarProjection.one _))
-        (IsStarProjection.zero _)
-    let sC : Unitization ℂ C →⋆ₐ[ℂ] Unitization ℂ C := unitizationScalarHom C
-    have hy_pad : y.1 = K0Unital.classOf p_pad hp_pad -
-        K0Unital.classOf (mapMat (m + k + rem) sC p_pad) (IsStarProjection.map hp_pad _) := by
-      rw [hy]
-      have hy0 : (K0.classOfSubScalar p hp).1 =
-          K0Unital.classOf p hp - K0Unital.classOf (mapMat m sC p) (IsStarProjection.map hp _) := rfl
-      rw [hy0]
-      have h1 : K0Unital.classOf p_pad hp_pad =
-          K0Unital.classOf p hp + K0Unital.classOf (1 : Mat k (Unitization ℂ C))
-            (IsStarProjection.one _) := by
-        rw [K0Unital.classOf_diagSum _ (isStarProjection_diagSum hp (IsStarProjection.one _))
-              _ (IsStarProjection.zero _),
-            K0Unital.classOf_zero, add_zero,
-            K0Unital.classOf_diagSum _ hp _ (IsStarProjection.one _)]
-      have h2 : K0Unital.classOf (mapMat (m + k + rem) sC p_pad)
+  obtain ⟨m, p, hp, hy⟩ := K0.exists_eq_classOfSubScalar y
+  let q : Mat m ℂ := mapMat m (unitizationProjHom C) p
+  have hq : IsStarProjection q := IsStarProjection.map hp _
+  let r : ℕ := q.rank
+  let k : ℕ := (n - r % n) % n
+  let d : ℕ := m + n
+  let N : ℕ := d * n
+  have hr_le : r ≤ m := by
+    have := q.rank_le_width
+    simpa using this
+  have hk_lt : k < n := Nat.mod_lt _ hn
+  have hmk_le : m + k ≤ N := by
+    have h1 : m ≤ m * n := Nat.le_mul_of_pos_right m hn
+    have h2 : k ≤ n * n := le_trans (le_of_lt hk_lt) (Nat.le_mul_of_pos_right n hn)
+    calc m + k ≤ m * n + n * n := Nat.add_le_add h1 h2
+      _ = (m + n) * n := (Nat.add_mul m n n).symm
+  have hdiv_n : n ∣ r + k := by
+    have h1 : (r + k) % n = 0 := by
+      dsimp only [k]
+      rw [Nat.add_mod, Nat.mod_mod]
+      by_cases h0 : r % n = 0
+      · simp [h0]
+      · have hlt : r % n < n := Nat.mod_lt r hn
+        have hsub : n - r % n < n := by omega
+        rw [Nat.mod_eq_of_lt hsub, Nat.add_sub_cancel' (le_of_lt hlt), Nat.mod_self]
+    exact Nat.dvd_of_mod_eq_zero h1
+  let t : ℕ := (r + k) / n
+  have htn : t * n = r + k := Nat.div_mul_cancel hdiv_n
+  let rem : ℕ := N - (m + k)
+  have hN_eq : m + k + rem = N := Nat.add_sub_cancel' hmk_le
+  let p_pad : Mat (m + k + rem) (Unitization ℂ C) :=
+    diagSum (diagSum p (1 : Mat k (Unitization ℂ C))) (0 : Mat rem (Unitization ℂ C))
+  have hp_pad : IsStarProjection p_pad :=
+    isStarProjection_diagSum (isStarProjection_diagSum hp (IsStarProjection.one _))
+      (IsStarProjection.zero _)
+  let sC : Unitization ℂ C →⋆ₐ[ℂ] Unitization ℂ C := unitizationScalarHom C
+  have hy_pad : y.1 = K0Unital.classOf p_pad hp_pad -
+      K0Unital.classOf (mapMat (m + k + rem) sC p_pad) (IsStarProjection.map hp_pad _) := by
+    rw [hy]
+    have hy0 : (K0.classOfSubScalar p hp).1 =
+        K0Unital.classOf p hp - K0Unital.classOf (mapMat m sC p) (IsStarProjection.map hp _) := rfl
+    rw [hy0]
+    have h1 : K0Unital.classOf p_pad hp_pad =
+        K0Unital.classOf p hp + K0Unital.classOf (1 : Mat k (Unitization ℂ C))
+          (IsStarProjection.one _) := by
+      rw [K0Unital.classOf_diagSum _ (isStarProjection_diagSum hp (IsStarProjection.one _))
+            _ (IsStarProjection.zero _),
+          K0Unital.classOf_zero, add_zero,
+          K0Unital.classOf_diagSum _ hp _ (IsStarProjection.one _)]
+    have h2 : K0Unital.classOf (mapMat (m + k + rem) sC p_pad)
+        (IsStarProjection.map hp_pad _) =
+        K0Unital.classOf (mapMat m sC p) (IsStarProjection.map hp _) +
+          K0Unital.classOf (1 : Mat k (Unitization ℂ C)) (IsStarProjection.one _) := by
+      have hmap_eq : mapMat (m + k + rem) sC p_pad =
+          diagSum (diagSum (mapMat m sC p) (1 : Mat k (Unitization ℂ C)))
+            (0 : Mat rem (Unitization ℂ C)) := by
+        change mapMat (m + k + rem) sC (diagSum (diagSum p 1) 0) = _
+        rw [diagSum_mapMat, diagSum_mapMat, map_one, map_zero]
+      have hcl : K0Unital.classOf (mapMat (m + k + rem) sC p_pad)
           (IsStarProjection.map hp_pad _) =
-          K0Unital.classOf (mapMat m sC p) (IsStarProjection.map hp _) +
-            K0Unital.classOf (1 : Mat k (Unitization ℂ C)) (IsStarProjection.one _) := by
-        have hmap_eq : mapMat (m + k + rem) sC p_pad =
-            diagSum (diagSum (mapMat m sC p) (1 : Mat k (Unitization ℂ C)))
-              (0 : Mat rem (Unitization ℂ C)) := by
-          change mapMat (m + k + rem) sC (diagSum (diagSum p 1) 0) = _
-          rw [diagSum_mapMat, diagSum_mapMat, map_one, map_zero]
-        have hcl : K0Unital.classOf (mapMat (m + k + rem) sC p_pad)
-            (IsStarProjection.map hp_pad _) =
-            K0Unital.classOf
-              (diagSum (diagSum (mapMat m sC p) (1 : Mat k (Unitization ℂ C)))
-                (0 : Mat rem (Unitization ℂ C)))
-              (isStarProjection_diagSum
-                (isStarProjection_diagSum (IsStarProjection.map hp _) (IsStarProjection.one _))
-                (IsStarProjection.zero _)) :=
-          congrArg K0Unital.of (Quotient.sound (projZeroEq_of_eq
-            (Sigma.ext rfl (heq_of_eq (Subtype.ext hmap_eq)))))
-        rw [hcl,
-            K0Unital.classOf_diagSum _ (isStarProjection_diagSum (IsStarProjection.map hp _)
-              (IsStarProjection.one _)) _ (IsStarProjection.zero _),
-            K0Unital.classOf_zero, add_zero,
-            K0Unital.classOf_diagSum _ (IsStarProjection.map hp _) _ (IsStarProjection.one _)]
-      rw [h1, h2]; abel
-    let p₁ : Mat N (Unitization ℂ C) :=
-      Matrix.reindex (finCongr hN_eq) (finCongr hN_eq) p_pad
-    have hp₁ : IsStarProjection p₁ := isStarProjection_reindex (finCongr hN_eq) hp_pad
-    have hy₁ : y.1 = K0Unital.classOf p₁ hp₁ -
-        K0Unital.classOf (mapMat N sC p₁) (IsStarProjection.map hp₁ _) := by
-      rw [hy_pad]
-      have hre1 : K0Unital.classOf p₁ hp₁ = K0Unital.classOf p_pad hp_pad :=
-        congrArg K0Unital.of (Quotient.sound (projZeroEq_reindex (finCongr hN_eq) hp_pad).symm)
-      have hre2 : K0Unital.classOf (mapMat N sC p₁) (IsStarProjection.map hp₁ _) =
-          K0Unital.classOf (mapMat (m + k + rem) sC p_pad) (IsStarProjection.map hp_pad _) := by
-        have hm : mapMat N sC p₁ =
-            Matrix.reindex (finCongr hN_eq) (finCongr hN_eq) (mapMat (m + k + rem) sC p_pad) := by
-          apply Matrix.ext; intro i j; rfl
-        have hcl : K0Unital.classOf (mapMat N sC p₁) (IsStarProjection.map hp₁ _) =
-            K0Unital.classOf
-              (Matrix.reindex (finCongr hN_eq) (finCongr hN_eq) (mapMat (m + k + rem) sC p_pad))
-              (isStarProjection_reindex (finCongr hN_eq) (IsStarProjection.map hp_pad _)) :=
-          congrArg K0Unital.of (Quotient.sound (projZeroEq_of_eq
-            (Sigma.ext rfl (heq_of_eq (Subtype.ext hm)))))
-        rw [hcl]
-        exact congrArg K0Unital.of
-          (Quotient.sound (projZeroEq_reindex (finCongr hN_eq) (IsStarProjection.map hp_pad _)).symm)
-      rw [hre1, hre2]
-    let q₁ : Mat N ℂ := mapMat N (unitizationProjHom C) p₁
-    have hq₁ : IsStarProjection q₁ := IsStarProjection.map hp₁ _
-    obtain ⟨r₁, u, hr₁_le, hu_conj⟩ := exists_unitary_conj_eq_stdProjℂ hq₁
-    have hr₁_eq : r₁ = t * n := by
-      have htr1 : q₁.trace = (r₁ : ℂ) := by
-        have h1 : q₁.trace = (stdProjℂ N r₁).trace := by
-          rw [← hu_conj, Matrix.trace_mul_cycle, (Unitary.mem_iff.mp u.2).1, one_mul]
-        have h2 : (stdProjℂ N r₁).trace = (r₁ : ℂ) := by
-          rw [stdProjℂ, Matrix.trace_diagonal]
-          simp only [Finset.sum_ite, Finset.sum_const_zero, add_zero, Finset.sum_const, nsmul_eq_mul,
-            mul_one]
-          have hcard : (Finset.univ.filter fun i : Fin N => i.val < r₁).card = r₁ := by
-            have hbij : {i : Fin N // i ∈ Finset.univ.filter fun i : Fin N => i.val < r₁} ≃ Fin r₁ :=
-              { toFun := fun ⟨i, hi⟩ => ⟨i.val, (Finset.mem_filter.mp hi).2⟩
-                invFun := fun j => ⟨⟨j.val, lt_of_lt_of_le j.isLt hr₁_le⟩, by simp [j.isLt]⟩
-                left_inv := fun _ => Subtype.ext (Fin.ext rfl)
-                right_inv := fun _ => Fin.ext rfl }
-            rw [← Fintype.card_coe, Fintype.card_congr hbij, Fintype.card_fin]
-          rw [hcard]
-        exact h1.trans h2
-      have htr2 : q₁.trace = ((r + k : ℕ) : ℂ) := by
-        have hre : q₁.trace = (mapMat (m + k + rem) (unitizationProjHom C) p_pad).trace := by
-          change (Matrix.reindex (finCongr hN_eq) (finCongr hN_eq)
-            (mapMat (m + k + rem) (unitizationProjHom C) p_pad)).trace = _
-          rw [Matrix.trace, Matrix.trace]
-          exact (finCongr hN_eq).symm.sum_comp
-            (Matrix.diag (mapMat (m + k + rem) (unitizationProjHom C) p_pad))
-        rw [hre]
-        have hmp : mapMat (m + k + rem) (unitizationProjHom C) p_pad =
-            diagSum (diagSum q (1 : Mat k ℂ)) (0 : Mat rem ℂ) := by
-          change mapMat (m + k + rem) (unitizationProjHom C) (diagSum (diagSum p 1) 0) = _
-          rw [diagSum_mapMat, diagSum_mapMat, map_one, map_zero]
-        rw [hmp]
-        have htr_diag : ∀ {a b : ℕ} (X : Mat a ℂ) (Y : Mat b ℂ),
-            (diagSum X Y).trace = X.trace + Y.trace := fun {a b} X Y => by
-          rw [Matrix.trace, Matrix.trace, Matrix.trace, Fin.sum_univ_add]
-          simp [Matrix.diag, diagSum_apply_castAdd, diagSum_apply_natAdd]
-        rw [htr_diag, htr_diag, Matrix.trace_one, Fintype.card_fin, Matrix.trace_zero, add_zero,
-          proj_complex_trace_eq_rank hq]
-        push_cast; rfl
-      have hceq : (r₁ : ℂ) = ((r + k : ℕ) : ℂ) := htr1.symm.trans htr2
-      have hneq : r₁ = r + k := by exact_mod_cast hceq
-      rw [hneq, htn]
-    rw [hr₁_eq] at hu_conj
-    let uL : unitary (Mat N (Unitization ℂ C)) := unitaryMapMat (StarAlgHom.ofId ℂ (Unitization ℂ C)) u
-    let p₂ : Mat N (Unitization ℂ C) := uL.1 * p₁ * star uL.1
-    have hp₂ : IsStarProjection p₂ := isStarProjection_conj_unitary hp₁ uL
-    have hy₂ : y.1 = K0Unital.classOf p₂ hp₂ -
-        K0Unital.classOf (mapMat N sC p₂) (IsStarProjection.map hp₂ _) := by
-      rw [hy₁, classOf_unitary_conj uL hp₁]
-      have hs_conj : mapMat N sC p₂ = uL.1 * mapMat N sC p₁ * star uL.1 := by
-        change mapMat N sC (uL.1 * p₁ * star uL.1) = _
-        rw [map_mul, map_mul, map_star]
-        have hsu : mapMat N sC uL.1 = uL.1 := by
-          apply Matrix.ext; intro i j; simp [uL, sC, Unitization.algebraMap_eq_inl]
-        rw [hsu]
-      have hcl : K0Unital.classOf (mapMat N sC p₂) (IsStarProjection.map hp₂ _) =
-          K0Unital.classOf (uL.1 * mapMat N sC p₁ * star uL.1)
-            (isStarProjection_conj_unitary (IsStarProjection.map hp₁ _) uL) :=
+          K0Unital.classOf
+            (diagSum (diagSum (mapMat m sC p) (1 : Mat k (Unitization ℂ C)))
+              (0 : Mat rem (Unitization ℂ C)))
+            (isStarProjection_diagSum
+              (isStarProjection_diagSum (IsStarProjection.map hp _) (IsStarProjection.one _))
+              (IsStarProjection.zero _)) :=
         congrArg K0Unital.of (Quotient.sound (projZeroEq_of_eq
-          (Sigma.ext rfl (heq_of_eq (Subtype.ext hs_conj)))))
-      rw [hcl, classOf_unitary_conj uL (IsStarProjection.map hp₁ _)]
-    have hq₂ : mapMat N (unitizationProjHom C) p₂ = stdProjℂ N (t * n) := by
-      change mapMat N (unitizationProjHom C) (uL.1 * p₁ * star uL.1) = stdProjℂ N (t * n)
+          (Sigma.ext rfl (heq_of_eq (Subtype.ext hmap_eq)))))
+      rw [hcl,
+          K0Unital.classOf_diagSum _ (isStarProjection_diagSum (IsStarProjection.map hp _)
+            (IsStarProjection.one _)) _ (IsStarProjection.zero _),
+          K0Unital.classOf_zero, add_zero,
+          K0Unital.classOf_diagSum _ (IsStarProjection.map hp _) _ (IsStarProjection.one _)]
+    rw [h1, h2]; abel
+  let p₁ : Mat N (Unitization ℂ C) :=
+    Matrix.reindex (finCongr hN_eq) (finCongr hN_eq) p_pad
+  have hp₁ : IsStarProjection p₁ := isStarProjection_reindex (finCongr hN_eq) hp_pad
+  have hy₁ : y.1 = K0Unital.classOf p₁ hp₁ -
+      K0Unital.classOf (mapMat N sC p₁) (IsStarProjection.map hp₁ _) := by
+    rw [hy_pad]
+    have hre1 : K0Unital.classOf p₁ hp₁ = K0Unital.classOf p_pad hp_pad :=
+      congrArg K0Unital.of (Quotient.sound (projZeroEq_reindex (finCongr hN_eq) hp_pad).symm)
+    have hre2 : K0Unital.classOf (mapMat N sC p₁) (IsStarProjection.map hp₁ _) =
+        K0Unital.classOf (mapMat (m + k + rem) sC p_pad) (IsStarProjection.map hp_pad _) := by
+      have hm : mapMat N sC p₁ =
+          Matrix.reindex (finCongr hN_eq) (finCongr hN_eq) (mapMat (m + k + rem) sC p_pad) := by
+        apply Matrix.ext; intro i j; rfl
+      have hcl : K0Unital.classOf (mapMat N sC p₁) (IsStarProjection.map hp₁ _) =
+          K0Unital.classOf
+            (Matrix.reindex (finCongr hN_eq) (finCongr hN_eq) (mapMat (m + k + rem) sC p_pad))
+            (isStarProjection_reindex (finCongr hN_eq) (IsStarProjection.map hp_pad _)) :=
+        congrArg K0Unital.of (Quotient.sound (projZeroEq_of_eq
+          (Sigma.ext rfl (heq_of_eq (Subtype.ext hm)))))
+      rw [hcl]
+      exact congrArg K0Unital.of
+        (Quotient.sound (projZeroEq_reindex (finCongr hN_eq) (IsStarProjection.map hp_pad _)).symm)
+    rw [hre1, hre2]
+  let q₁ : Mat N ℂ := mapMat N (unitizationProjHom C) p₁
+  have hq₁ : IsStarProjection q₁ := IsStarProjection.map hp₁ _
+  obtain ⟨r₁, u, hr₁_le, hu_conj⟩ := exists_unitary_conj_eq_stdProjℂ hq₁
+  have hr₁_eq : r₁ = t * n := by
+    have htr1 : q₁.trace = (r₁ : ℂ) := by
+      have h1 : q₁.trace = (stdProjℂ N r₁).trace := by
+        rw [← hu_conj, Matrix.trace_mul_cycle, (Unitary.mem_iff.mp u.2).1, one_mul]
+      have h2 : (stdProjℂ N r₁).trace = (r₁ : ℂ) := by
+        rw [stdProjℂ, Matrix.trace_diagonal]
+        simp only [Finset.sum_ite, Finset.sum_const_zero, add_zero, Finset.sum_const, nsmul_eq_mul,
+          mul_one]
+        have hcard : (Finset.univ.filter fun i : Fin N => i.val < r₁).card = r₁ := by
+          have hbij : {i : Fin N // i ∈ Finset.univ.filter fun i : Fin N => i.val < r₁} ≃ Fin r₁ :=
+            { toFun := fun ⟨i, hi⟩ => ⟨i.val, (Finset.mem_filter.mp hi).2⟩
+              invFun := fun j => ⟨⟨j.val, lt_of_lt_of_le j.isLt hr₁_le⟩, by simp [j.isLt]⟩
+              left_inv := fun _ => Subtype.ext (Fin.ext rfl)
+              right_inv := fun _ => Fin.ext rfl }
+          rw [← Fintype.card_coe, Fintype.card_congr hbij, Fintype.card_fin]
+        rw [hcard]
+      exact h1.trans h2
+    have htr2 : q₁.trace = ((r + k : ℕ) : ℂ) := by
+      have hre : q₁.trace = (mapMat (m + k + rem) (unitizationProjHom C) p_pad).trace := by
+        change (Matrix.reindex (finCongr hN_eq) (finCongr hN_eq)
+          (mapMat (m + k + rem) (unitizationProjHom C) p_pad)).trace = _
+        rw [Matrix.trace, Matrix.trace]
+        exact (finCongr hN_eq).symm.sum_comp
+          (Matrix.diag (mapMat (m + k + rem) (unitizationProjHom C) p_pad))
+      rw [hre]
+      have hmp : mapMat (m + k + rem) (unitizationProjHom C) p_pad =
+          diagSum (diagSum q (1 : Mat k ℂ)) (0 : Mat rem ℂ) := by
+        change mapMat (m + k + rem) (unitizationProjHom C) (diagSum (diagSum p 1) 0) = _
+        rw [diagSum_mapMat, diagSum_mapMat, map_one, map_zero]
+      rw [hmp]
+      have htr_diag : ∀ {a b : ℕ} (X : Mat a ℂ) (Y : Mat b ℂ),
+          (diagSum X Y).trace = X.trace + Y.trace := fun {a b} X Y => by
+        rw [Matrix.trace, Matrix.trace, Matrix.trace, Fin.sum_univ_add]
+        simp [Matrix.diag, diagSum_apply_castAdd, diagSum_apply_natAdd]
+      rw [htr_diag, htr_diag, Matrix.trace_one, Fintype.card_fin, Matrix.trace_zero, add_zero,
+        proj_complex_trace_eq_rank hq]
+      push_cast; rfl
+    have hceq : (r₁ : ℂ) = ((r + k : ℕ) : ℂ) := htr1.symm.trans htr2
+    have hneq : r₁ = r + k := by exact_mod_cast hceq
+    rw [hneq, htn]
+  rw [hr₁_eq] at hu_conj
+  let uL : unitary (Mat N (Unitization ℂ C)) := unitaryMapMat (StarAlgHom.ofId ℂ (Unitization ℂ C)) u
+  let p₂ : Mat N (Unitization ℂ C) := uL.1 * p₁ * star uL.1
+  have hp₂ : IsStarProjection p₂ := isStarProjection_conj_unitary hp₁ uL
+  have hy₂ : y.1 = K0Unital.classOf p₂ hp₂ -
+      K0Unital.classOf (mapMat N sC p₂) (IsStarProjection.map hp₂ _) := by
+    rw [hy₁, classOf_unitary_conj uL hp₁]
+    have hs_conj : mapMat N sC p₂ = uL.1 * mapMat N sC p₁ * star uL.1 := by
+      change mapMat N sC (uL.1 * p₁ * star uL.1) = _
       rw [map_mul, map_mul, map_star]
-      have hπu : mapMat N (unitizationProjHom C) uL.1 = u.1 := by
-        ext i j; simp [uL, Unitization.algebraMap_eq_inl, Unitization.fst_inl]
-      rw [hπu, hu_conj]
-    let eM := matMulEquiv d n (A := Unitization ℂ C)
-    let P_mat : Mat d (Mat n (Unitization ℂ C)) := eM.symm p₂
-    have hP_mat : IsStarProjection P_mat := IsStarProjection.map hp₂ eM.symm.toStarAlgHom
-    have hψP_mat : ∀ i j r' s', (P_mat i j r' s').fst =
-        if i = j then if i.val < t then if r' = s' then 1 else 0 else 0 else 0 := fun i j r' s' => by
-      have h := congrFun (congrFun hq₂ (finProdFinEquiv (i, r'))) (finProdFinEquiv (j, s'))
-      have hL : mapMat N (unitizationProjHom C) p₂ (finProdFinEquiv (i, r')) (finProdFinEquiv (j, s')) =
-          (P_mat i j r' s').fst := by
-        change (p₂ (finProdFinEquiv (i, r')) (finProdFinEquiv (j, s'))).fst = _
-        have heq : P_mat i j r' s' = p₂ (finProdFinEquiv (i, r')) (finProdFinEquiv (j, s')) := rfl
-        rw [heq]
-      rw [hL] at h
-      rw [h, stdProjℂ, Matrix.diagonal_apply]
-      have hiff_eq : finProdFinEquiv (i, r') = finProdFinEquiv (j, s') ↔ i = j ∧ r' = s' := by
-        rw [finProdFinEquiv.injective.eq_iff, Prod.ext_iff]
-      have hlt_iff : (finProdFinEquiv (i, r')).val < t * n ↔ i.val < t := by
-        have hp := finProdFinEquiv.symm_apply_apply (i, r')
-        rw [finProdFinEquiv_symm_apply] at hp
-        have hdiv : (finProdFinEquiv (i, r')).val / n = i.val := congrArg (fun p => p.1.val) hp
-        exact (Nat.div_lt_iff_lt_mul hn).symm.trans (by rw [hdiv])
-      simp only [hiff_eq, hlt_iff]
+      have hsu : mapMat N sC uL.1 = uL.1 := by
+        apply Matrix.ext; intro i j; simp [uL, sC, Unitization.algebraMap_eq_inl]
+      rw [hsu]
+    have hcl : K0Unital.classOf (mapMat N sC p₂) (IsStarProjection.map hp₂ _) =
+        K0Unital.classOf (uL.1 * mapMat N sC p₁ * star uL.1)
+          (isStarProjection_conj_unitary (IsStarProjection.map hp₁ _) uL) :=
+      congrArg K0Unital.of (Quotient.sound (projZeroEq_of_eq
+        (Sigma.ext rfl (heq_of_eq (Subtype.ext hs_conj)))))
+    rw [hcl, classOf_unitary_conj uL (IsStarProjection.map hp₁ _)]
+  have hq₂ : mapMat N (unitizationProjHom C) p₂ = stdProjℂ N (t * n) := by
+    change mapMat N (unitizationProjHom C) (uL.1 * p₁ * star uL.1) = stdProjℂ N (t * n)
+    rw [map_mul, map_mul, map_star]
+    have hπu : mapMat N (unitizationProjHom C) uL.1 = u.1 := by
+      ext i j; simp [uL, Unitization.algebraMap_eq_inl, Unitization.fst_inl]
+    rw [hπu, hu_conj]
+  let eM := matMulEquiv d n (A := Unitization ℂ C)
+  let P_mat : Mat d (Mat n (Unitization ℂ C)) := eM.symm p₂
+  have hP_mat : IsStarProjection P_mat := IsStarProjection.map hp₂ eM.symm.toStarAlgHom
+  have hψP_mat : ∀ i j r' s', (P_mat i j r' s').fst =
+      if i = j then if i.val < t then if r' = s' then 1 else 0 else 0 else 0 := fun i j r' s' => by
+    have h := congrFun (congrFun hq₂ (finProdFinEquiv (i, r'))) (finProdFinEquiv (j, s'))
+    have hL : mapMat N (unitizationProjHom C) p₂ (finProdFinEquiv (i, r')) (finProdFinEquiv (j, s')) =
+        (P_mat i j r' s').fst := by
+      change (p₂ (finProdFinEquiv (i, r')) (finProdFinEquiv (j, s'))).fst = _
+      have heq : P_mat i j r' s' = p₂ (finProdFinEquiv (i, r')) (finProdFinEquiv (j, s')) := rfl
+      rw [heq]
+    rw [hL] at h
+    rw [h, stdProjℂ, Matrix.diagonal_apply]
+    have hiff_eq : finProdFinEquiv (i, r') = finProdFinEquiv (j, s') ↔ i = j ∧ r' = s' := by
+      rw [finProdFinEquiv.injective.eq_iff, Prod.ext_iff]
+    have hlt_iff : (finProdFinEquiv (i, r')).val < t * n ↔ i.val < t := by
+      have hp := finProdFinEquiv.symm_apply_apply (i, r')
+      rw [finProdFinEquiv_symm_apply] at hp
+      have hdiv : (finProdFinEquiv (i, r')).val / n = i.val := congrArg (fun p => p.1.val) hp
+      exact (Nat.div_lt_iff_lt_mul hn).symm.trans (by rw [hdiv])
+    simp only [hiff_eq, hlt_iff]
+    by_cases hij : i = j <;> by_cases hrs : r' = s' <;> by_cases hit : i.val < t <;>
+      simp [hij, hrs]
+  let P : Mat d (Unitization ℂ (Mat n C)) :=
+    Matrix.of fun i j =>
+      Unitization.inl (if i = j ∧ i.val < t then (1 : ℂ) else 0) +
+        Unitization.inr (Matrix.of fun r' s' => (P_mat i j r' s').snd)
+  have hιP : mapMat d ι P = P_mat := by
+    apply Matrix.ext; intro i j; apply Matrix.ext; intro r' s'
+    rw [mapMat_apply, unitizationMatInclRaw_apply]
+    have hfst := hψP_mat i j r' s'
+    apply Unitization.ext
+    · rw [hfst]
       by_cases hij : i = j <;> by_cases hrs : r' = s' <;> by_cases hit : i.val < t <;>
-        simp [hij, hrs]
-    let P : Mat d (Unitization ℂ (Mat n C)) :=
-      Matrix.of fun i j =>
-        Unitization.inl (if i = j ∧ i.val < t then (1 : ℂ) else 0) +
-          Unitization.inr (Matrix.of fun r' s' => (P_mat i j r' s').snd)
-    have hιP : mapMat d ι P = P_mat := by
+        simp [P, hij, hrs, hit]
+    · by_cases hrs : r' = s' <;> simp [P, hrs, Unitization.snd_inl]
+  have hιd_inj : Function.Injective (mapMat d ι) := fun X Y hXY => by
+    apply Matrix.ext; intro i j; exact hι_inj (congrFun (congrFun hXY i) j)
+  have hP : IsStarProjection P :=
+    ⟨hιd_inj (by rw [map_mul, hιP, hP_mat.isIdempotentElem.eq]),
+     hιd_inj (by rw [map_star, hιP, hP_mat.isSelfAdjoint.star_eq])⟩
+  refine ⟨K0.classOfSubScalar P hP, ?_⟩
+  apply Subtype.ext
+  change eA (K0Unital.map ι (K0Unital.classOf P hP -
+    K0Unital.classOf (mapMat d (unitizationScalarHom (Mat n C)) P)
+      (IsStarProjection.map hP _))) = y.1
+  rw [map_sub, map_sub, K0Unital.map_classOf, K0Unital.map_classOf, hy₂]
+  have h1 : eA (K0Unital.classOf (mapMat d ι P) (IsStarProjection.map hP _)) =
+      K0Unital.classOf p₂ hp₂ := by
+    have hc : K0Unital.classOf (mapMat d ι P) (IsStarProjection.map hP _) =
+        K0Unital.classOf P_mat hP_mat :=
+      congrArg K0Unital.of (Quotient.sound (projZeroEq_of_eq
+        (Sigma.ext rfl (heq_of_eq (Subtype.ext hιP)))))
+    rw [hc]
+    have hst : eA (K0Unital.classOf P_mat hP_mat) =
+        K0Unital.classOf (eM P_mat) (IsStarProjection.map hP_mat eM.toStarAlgHom) :=
+      K0Unital.lift_of (K0Unital.of.comp (vMonoidStabilityEquiv (A := Unitization ℂ C) n hn).toAddMonoidHom) _
+    rw [hst]
+    exact congrArg K0Unital.of (Quotient.sound (projZeroEq_of_eq
+      (Sigma.ext rfl (heq_of_eq (Subtype.ext (eM.apply_symm_apply p₂))))))
+  have h2 : eA (K0Unital.classOf (mapMat d ι (mapMat d (unitizationScalarHom (Mat n C)) P))
+      (IsStarProjection.map (IsStarProjection.map hP _) _)) =
+      K0Unital.classOf (mapMat N sC p₂) (IsStarProjection.map hp₂ _) := by
+    have hsc_eq : mapMat d ι (mapMat d (unitizationScalarHom (Mat n C)) P) =
+        eM.symm (mapMat N sC p₂) := by
       apply Matrix.ext; intro i j; apply Matrix.ext; intro r' s'
       rw [mapMat_apply, unitizationMatInclRaw_apply]
       have hfst := hψP_mat i j r' s'
+      have hrhs : eM.symm (mapMat N sC p₂) i j r' s' = Unitization.inl (P_mat i j r' s').fst := rfl
+      rw [hrhs]
       apply Unitization.ext
       · rw [hfst]
         by_cases hij : i = j <;> by_cases hrs : r' = s' <;> by_cases hit : i.val < t <;>
           simp [P, hij, hrs, hit]
       · by_cases hrs : r' = s' <;> simp [P, hrs, Unitization.snd_inl]
-    have hιd_inj : Function.Injective (mapMat d ι) := fun X Y hXY => by
-      apply Matrix.ext; intro i j; exact hι_inj (congrFun (congrFun hXY i) j)
-    have hP : IsStarProjection P :=
-      ⟨hιd_inj (by rw [map_mul, hιP, hP_mat.isIdempotentElem.eq]),
-       hιd_inj (by rw [map_star, hιP, hP_mat.isSelfAdjoint.star_eq])⟩
-    refine ⟨K0.classOfSubScalar P hP, ?_⟩
-    apply Subtype.ext
-    change eA (K0Unital.map ι (K0Unital.classOf P hP -
-      K0Unital.classOf (mapMat d (unitizationScalarHom (Mat n C)) P)
-        (IsStarProjection.map hP _))) = y.1
-    rw [map_sub, map_sub, K0Unital.map_classOf, K0Unital.map_classOf, hy₂]
-    have h1 : eA (K0Unital.classOf (mapMat d ι P) (IsStarProjection.map hP _)) =
-        K0Unital.classOf p₂ hp₂ := by
-      have hc : K0Unital.classOf (mapMat d ι P) (IsStarProjection.map hP _) =
-          K0Unital.classOf P_mat hP_mat :=
-        congrArg K0Unital.of (Quotient.sound (projZeroEq_of_eq
-          (Sigma.ext rfl (heq_of_eq (Subtype.ext hιP)))))
-      rw [hc]
-      have hst : eA (K0Unital.classOf P_mat hP_mat) =
-          K0Unital.classOf (eM P_mat) (IsStarProjection.map hP_mat eM.toStarAlgHom) :=
-        K0Unital.lift_of (K0Unital.of.comp (vMonoidStabilityEquiv (A := Unitization ℂ C) n hn).toAddMonoidHom) _
-      rw [hst]
-      exact congrArg K0Unital.of (Quotient.sound (projZeroEq_of_eq
-        (Sigma.ext rfl (heq_of_eq (Subtype.ext (eM.apply_symm_apply p₂))))))
-    have h2 : eA (K0Unital.classOf (mapMat d ι (mapMat d (unitizationScalarHom (Mat n C)) P))
-        (IsStarProjection.map (IsStarProjection.map hP _) _)) =
-        K0Unital.classOf (mapMat N sC p₂) (IsStarProjection.map hp₂ _) := by
-      have hsc_eq : mapMat d ι (mapMat d (unitizationScalarHom (Mat n C)) P) =
-          eM.symm (mapMat N sC p₂) := by
-        apply Matrix.ext; intro i j; apply Matrix.ext; intro r' s'
-        rw [mapMat_apply, unitizationMatInclRaw_apply]
-        have hfst := hψP_mat i j r' s'
-        have hrhs : eM.symm (mapMat N sC p₂) i j r' s' = Unitization.inl (P_mat i j r' s').fst := rfl
-        rw [hrhs]
-        apply Unitization.ext
-        · rw [hfst]
-          by_cases hij : i = j <;> by_cases hrs : r' = s' <;> by_cases hit : i.val < t <;>
-            simp [P, hij, hrs, hit]
-        · by_cases hrs : r' = s' <;> simp [P, hrs, Unitization.snd_inl]
-      have hc : K0Unital.classOf (mapMat d ι (mapMat d (unitizationScalarHom (Mat n C)) P))
-          (IsStarProjection.map (IsStarProjection.map hP _) _) =
-          K0Unital.classOf (eM.symm (mapMat N sC p₂))
-            (IsStarProjection.map (IsStarProjection.map hp₂ (mapMat N sC)) eM.symm.toStarAlgHom) :=
-        congrArg K0Unital.of (Quotient.sound (projZeroEq_of_eq
-          (Sigma.ext rfl (heq_of_eq (Subtype.ext hsc_eq)))))
-      rw [hc]
-      have hps : IsStarProjection (eM.symm (mapMat N sC p₂)) :=
-        IsStarProjection.map (IsStarProjection.map hp₂ (mapMat N sC)) eM.symm.toStarAlgHom
-      have hst : eA (K0Unital.classOf (eM.symm (mapMat N sC p₂)) hps) =
-          K0Unital.classOf (eM (eM.symm (mapMat N sC p₂)))
-            (IsStarProjection.map hps eM.toStarAlgHom) :=
-        K0Unital.lift_of (K0Unital.of.comp (vMonoidStabilityEquiv (A := Unitization ℂ C) n hn).toAddMonoidHom) _
-      rw [hst]
-      exact congrArg K0Unital.of (Quotient.sound (projZeroEq_of_eq
-        (Sigma.ext rfl (heq_of_eq (Subtype.ext (eM.apply_symm_apply _))))))
-    rw [h1, h2]
+    have hc : K0Unital.classOf (mapMat d ι (mapMat d (unitizationScalarHom (Mat n C)) P))
+        (IsStarProjection.map (IsStarProjection.map hP _) _) =
+        K0Unital.classOf (eM.symm (mapMat N sC p₂))
+          (IsStarProjection.map (IsStarProjection.map hp₂ (mapMat N sC)) eM.symm.toStarAlgHom) :=
+      congrArg K0Unital.of (Quotient.sound (projZeroEq_of_eq
+        (Sigma.ext rfl (heq_of_eq (Subtype.ext hsc_eq)))))
+    rw [hc]
+    have hps : IsStarProjection (eM.symm (mapMat N sC p₂)) :=
+      IsStarProjection.map (IsStarProjection.map hp₂ (mapMat N sC)) eM.symm.toStarAlgHom
+    have hst : eA (K0Unital.classOf (eM.symm (mapMat N sC p₂)) hps) =
+        K0Unital.classOf (eM (eM.symm (mapMat N sC p₂)))
+          (IsStarProjection.map hps eM.toStarAlgHom) :=
+      K0Unital.lift_of (K0Unital.of.comp (vMonoidStabilityEquiv (A := Unitization ℂ C) n hn).toAddMonoidHom) _
+    rw [hst]
+    exact congrArg K0Unital.of (Quotient.sound (projZeroEq_of_eq
+      (Sigma.ext rfl (heq_of_eq (Subtype.ext (eM.apply_symm_apply _))))))
+  rw [h1, h2]
+
 lemma k0StabMap_injective {C : Type*} [NonUnitalCStarAlgebra C] (n : ℕ) (hn : 0 < n) :
     Function.Injective (k0StabMap (C := C) n hn) := by
   let ι : Unitization ℂ (Mat n C) →⋆ₐ[ℂ] Mat n (Unitization ℂ C) := unitizationMatInclRaw n
@@ -756,276 +756,275 @@ lemma k0StabMap_injective {C : Type*} [NonUnitalCStarAlgebra C] (n : ℕ) (hn : 
   have hι_inj : Function.Injective ι := unitizationMatInclRaw_injective hn
   rw [injective_iff_map_eq_zero]
   intro x hx
-  ·
-    have hιx : K0Unital.map ι x.1 = 0 := eA.injective (by
-      rw [map_zero]; exact congrArg Subtype.val hx)
-    obtain ⟨d, P, hP, hx_eq⟩ := K0.exists_eq_classOfSubScalar x
-    let q : Mat d ℂ := mapMat d π₁ P
-    have hq : IsStarProjection q := IsStarProjection.map hP _
-    obtain ⟨t, u, ht_le, hu_conj⟩ := exists_unitary_conj_eq_stdProjℂ hq
-    let uL : unitary (Mat d (Unitization ℂ (Mat n C))) := unitaryMapMat σ₁ u
-    let P' : Mat d (Unitization ℂ (Mat n C)) := uL.1 * P * star uL.1
-    have hP' : IsStarProjection P' := isStarProjection_conj_unitary hP uL
-    let Q₀ : Mat d (Unitization ℂ (Mat n C)) := mapMat d σ₁ (stdProjℂ d t)
-    have hQ₀ : IsStarProjection Q₀ := IsStarProjection.map (isStarProjection_stdProjℂ d t) _
-    have hx_eq' : x.1 = K0Unital.classOf P' hP' - K0Unital.classOf Q₀ hQ₀ := by
-      have hx0 : (K0.classOfSubScalar P hP).1 =
-          K0Unital.classOf P hP - K0Unital.classOf (mapMat d (unitizationScalarHom (Mat n C)) P)
-            (IsStarProjection.map hP _) := rfl
-      rw [hx_eq, hx0, classOf_unitary_conj uL hP]
-      have hs_eq : mapMat d (unitizationScalarHom (Mat n C)) P =
-          (star uL).1 * Q₀ * star (star uL).1 := by
-        have h1 : mapMat d (unitizationScalarHom (Mat n C)) P = mapMat d σ₁ q := by
-          apply Matrix.ext; intro i j; rfl
-        rw [h1]
-        have hq_eq : q = star u.1 * stdProjℂ d t * u.1 := by
-          rw [← hu_conj]
-          calc q = (star u.1 * u.1) * q * (star u.1 * u.1) := by
-                rw [(Unitary.mem_iff.mp u.2).1, one_mul, mul_one]
-            _ = star u.1 * (u.1 * q * star u.1) * u.1 := by simp only [mul_assoc]
-        rw [hq_eq, map_mul, map_mul, map_star]
-        change star uL.1 * Q₀ * uL.1 = star uL.1 * Q₀ * star (star uL.1)
-        rw [star_star]
-      have hcl : K0Unital.classOf (mapMat d (unitizationScalarHom (Mat n C)) P)
-          (IsStarProjection.map hP _) =
-          K0Unital.classOf ((star uL).1 * Q₀ * star (star uL).1)
-            (isStarProjection_conj_unitary hQ₀ (star uL)) :=
-        congrArg K0Unital.of (Quotient.sound (projZeroEq_of_eq
-          (Sigma.ext rfl (heq_of_eq (Subtype.ext hs_eq)))))
-      rw [hcl, classOf_unitary_conj (star uL) hQ₀]
-    have heq_ι : K0Unital.classOf (mapMat d ι P') (IsStarProjection.map hP' _) =
-        K0Unital.classOf (mapMat d ι Q₀) (IsStarProjection.map hQ₀ _) := by
-      rw [hx_eq', map_sub, K0Unital.map_classOf, K0Unital.map_classOf] at hιx
-      exact sub_eq_zero.mp hιx
-    obtain ⟨k, v, hv1, hv2⟩ := (K0Unital.classOf_eq_iff_exists_add_one
-      (IsStarProjection.map hP' _) (IsStarProjection.map hQ₀ _)).mp heq_ι
-    let E : Mat (d + k) (Mat n ℂ) :=
-      diagSum (mapMat d α (stdProjℂ d t)) (1 : Mat k (Mat n ℂ))
-    have hE_proj : IsStarProjection E :=
-      isStarProjection_diagSum (IsStarProjection.map (isStarProjection_stdProjℂ d t) _)
-        (IsStarProjection.one _)
-    have hπP' : mapMat d π₁ P' = stdProjℂ d t := by
-      change mapMat d π₁ (uL.1 * P * star uL.1) = stdProjℂ d t
-      rw [map_mul, map_mul, map_star]
-      have hπu : mapMat d π₁ uL.1 = u.1 := by ext i j; simp [uL, π₁, σ₁, Unitization.algebraMap_eq_inl, Unitization.fst_inl]
-      rw [hπu, hu_conj]
-    have hψ_ιP' : mapMat d ψ (mapMat d ι P') = mapMat d α (stdProjℂ d t) := by
-      have hc : mapMat d ψ (mapMat d ι P') = mapMat d (ψ.comp ι) P' :=
-        (congrFun (congrArg DFunLike.coe (mapMat_comp d ψ ι)) P').symm
-      rw [hc, hψι, mapMat_comp, StarAlgHom.comp_apply, hπP']
-    have hψ_ιQ₀ : mapMat d ψ (mapMat d ι Q₀) = mapMat d α (stdProjℂ d t) := by
-      have hc : mapMat d ψ (mapMat d ι Q₀) = mapMat d (ψ.comp ι) Q₀ :=
-        (congrFun (congrArg DFunLike.coe (mapMat_comp d ψ ι)) Q₀).symm
-      rw [hc, hψι, mapMat_comp, StarAlgHom.comp_apply]
-      have : mapMat d π₁ Q₀ = stdProjℂ d t := by ext i j; simp [Q₀, π₁, σ₁, Unitization.algebraMap_eq_inl, Unitization.fst_inl]
-      rw [this]
-    let v₀ : Mat (d + k) (Mat n ℂ) := mapMat (d + k) ψ v
-    have hv₀1 : v₀ᴴ * v₀ = E := by
-      change star (mapMat (d + k) ψ v) * mapMat (d + k) ψ v = E
-      rw [← map_star, ← map_mul, show star v * v = vᴴ * v from rfl, hv1, diagSum_mapMat,
-        hψ_ιP', map_one]
-    have hv₀2 : v₀ * v₀ᴴ = E := by
-      change mapMat (d + k) ψ v * star (mapMat (d + k) ψ v) = E
-      rw [← map_star, ← map_mul, show v * star v = v * vᴴ from rfl, hv2, diagSum_mapMat,
-        hψ_ιQ₀, map_one]
-    have hve : v₀ * E = v₀ := by
-      let z := v₀ - v₀ * E
+  have hιx : K0Unital.map ι x.1 = 0 := eA.injective (by
+    rw [map_zero]; exact congrArg Subtype.val hx)
+  obtain ⟨d, P, hP, hx_eq⟩ := K0.exists_eq_classOfSubScalar x
+  let q : Mat d ℂ := mapMat d π₁ P
+  have hq : IsStarProjection q := IsStarProjection.map hP _
+  obtain ⟨t, u, ht_le, hu_conj⟩ := exists_unitary_conj_eq_stdProjℂ hq
+  let uL : unitary (Mat d (Unitization ℂ (Mat n C))) := unitaryMapMat σ₁ u
+  let P' : Mat d (Unitization ℂ (Mat n C)) := uL.1 * P * star uL.1
+  have hP' : IsStarProjection P' := isStarProjection_conj_unitary hP uL
+  let Q₀ : Mat d (Unitization ℂ (Mat n C)) := mapMat d σ₁ (stdProjℂ d t)
+  have hQ₀ : IsStarProjection Q₀ := IsStarProjection.map (isStarProjection_stdProjℂ d t) _
+  have hx_eq' : x.1 = K0Unital.classOf P' hP' - K0Unital.classOf Q₀ hQ₀ := by
+    have hx0 : (K0.classOfSubScalar P hP).1 =
+        K0Unital.classOf P hP - K0Unital.classOf (mapMat d (unitizationScalarHom (Mat n C)) P)
+          (IsStarProjection.map hP _) := rfl
+    rw [hx_eq, hx0, classOf_unitary_conj uL hP]
+    have hs_eq : mapMat d (unitizationScalarHom (Mat n C)) P =
+        (star uL).1 * Q₀ * star (star uL).1 := by
+      have h1 : mapMat d (unitizationScalarHom (Mat n C)) P = mapMat d σ₁ q := by
+        apply Matrix.ext; intro i j; rfl
+      rw [h1]
+      have hq_eq : q = star u.1 * stdProjℂ d t * u.1 := by
+        rw [← hu_conj]
+        calc q = (star u.1 * u.1) * q * (star u.1 * u.1) := by
+              rw [(Unitary.mem_iff.mp u.2).1, one_mul, mul_one]
+          _ = star u.1 * (u.1 * q * star u.1) * u.1 := by simp only [mul_assoc]
+      rw [hq_eq, map_mul, map_mul, map_star]
+      change star uL.1 * Q₀ * uL.1 = star uL.1 * Q₀ * star (star uL.1)
+      rw [star_star]
+    have hcl : K0Unital.classOf (mapMat d (unitizationScalarHom (Mat n C)) P)
+        (IsStarProjection.map hP _) =
+        K0Unital.classOf ((star uL).1 * Q₀ * star (star uL).1)
+          (isStarProjection_conj_unitary hQ₀ (star uL)) :=
+      congrArg K0Unital.of (Quotient.sound (projZeroEq_of_eq
+        (Sigma.ext rfl (heq_of_eq (Subtype.ext hs_eq)))))
+    rw [hcl, classOf_unitary_conj (star uL) hQ₀]
+  have heq_ι : K0Unital.classOf (mapMat d ι P') (IsStarProjection.map hP' _) =
+      K0Unital.classOf (mapMat d ι Q₀) (IsStarProjection.map hQ₀ _) := by
+    rw [hx_eq', map_sub, K0Unital.map_classOf, K0Unital.map_classOf] at hιx
+    exact sub_eq_zero.mp hιx
+  obtain ⟨k, v, hv1, hv2⟩ := (K0Unital.classOf_eq_iff_exists_add_one
+    (IsStarProjection.map hP' _) (IsStarProjection.map hQ₀ _)).mp heq_ι
+  let E : Mat (d + k) (Mat n ℂ) :=
+    diagSum (mapMat d α (stdProjℂ d t)) (1 : Mat k (Mat n ℂ))
+  have hE_proj : IsStarProjection E :=
+    isStarProjection_diagSum (IsStarProjection.map (isStarProjection_stdProjℂ d t) _)
+      (IsStarProjection.one _)
+  have hπP' : mapMat d π₁ P' = stdProjℂ d t := by
+    change mapMat d π₁ (uL.1 * P * star uL.1) = stdProjℂ d t
+    rw [map_mul, map_mul, map_star]
+    have hπu : mapMat d π₁ uL.1 = u.1 := by ext i j; simp [uL, π₁, σ₁, Unitization.algebraMap_eq_inl, Unitization.fst_inl]
+    rw [hπu, hu_conj]
+  have hψ_ιP' : mapMat d ψ (mapMat d ι P') = mapMat d α (stdProjℂ d t) := by
+    have hc : mapMat d ψ (mapMat d ι P') = mapMat d (ψ.comp ι) P' :=
+      (congrFun (congrArg DFunLike.coe (mapMat_comp d ψ ι)) P').symm
+    rw [hc, hψι, mapMat_comp, StarAlgHom.comp_apply, hπP']
+  have hψ_ιQ₀ : mapMat d ψ (mapMat d ι Q₀) = mapMat d α (stdProjℂ d t) := by
+    have hc : mapMat d ψ (mapMat d ι Q₀) = mapMat d (ψ.comp ι) Q₀ :=
+      (congrFun (congrArg DFunLike.coe (mapMat_comp d ψ ι)) Q₀).symm
+    rw [hc, hψι, mapMat_comp, StarAlgHom.comp_apply]
+    have : mapMat d π₁ Q₀ = stdProjℂ d t := by ext i j; simp [Q₀, π₁, σ₁, Unitization.algebraMap_eq_inl, Unitization.fst_inl]
+    rw [this]
+  let v₀ : Mat (d + k) (Mat n ℂ) := mapMat (d + k) ψ v
+  have hv₀1 : v₀ᴴ * v₀ = E := by
+    change star (mapMat (d + k) ψ v) * mapMat (d + k) ψ v = E
+    rw [← map_star, ← map_mul, show star v * v = vᴴ * v from rfl, hv1, diagSum_mapMat,
+      hψ_ιP', map_one]
+  have hv₀2 : v₀ * v₀ᴴ = E := by
+    change mapMat (d + k) ψ v * star (mapMat (d + k) ψ v) = E
+    rw [← map_star, ← map_mul, show v * star v = v * vᴴ from rfl, hv2, diagSum_mapMat,
+      hψ_ιQ₀, map_one]
+  have hve : v₀ * E = v₀ := by
+    let z := v₀ - v₀ * E
+    let eMat := matMulEquiv (d + k) n (A := ℂ)
+    have hz0 : z * zᴴ = 0 := by
+      change (v₀ - v₀ * E) * star (v₀ - v₀ * E) = 0
+      rw [star_sub, star_mul, hE_proj.isSelfAdjoint.star_eq, sub_mul, mul_sub, mul_sub]
+      have ha : v₀ * v₀ᴴ = E := hv₀2
+      have hb : v₀ * (E * v₀ᴴ) = E := by
+        calc v₀ * (E * v₀ᴴ) = v₀ * ((v₀ᴴ * v₀) * v₀ᴴ) := by rw [hv₀1]
+          _ = (v₀ * v₀ᴴ) * (v₀ * v₀ᴴ) := by simp only [mul_assoc]
+          _ = E * E := by rw [hv₀2]
+          _ = E := hE_proj.isIdempotentElem.eq
+      have hc : v₀ * E * v₀ᴴ = E := by rw [mul_assoc, hb]
+      have hd : v₀ * E * (E * v₀ᴴ) = E := by
+        calc v₀ * E * (E * v₀ᴴ) = v₀ * (E * E) * v₀ᴴ := by simp only [mul_assoc]
+          _ = v₀ * E * v₀ᴴ := by rw [hE_proj.isIdempotentElem.eq]
+          _ = E := hc
+      change v₀ * v₀ᴴ - v₀ * (E * v₀ᴴ) - (v₀ * E * v₀ᴴ - v₀ * E * (E * v₀ᴴ)) = 0
+      rw [ha, hb, hc, hd, sub_self]
+    have hz_eq : eMat z = 0 := by
+      open scoped ComplexOrder in
+      exact Matrix.self_mul_conjTranspose_eq_zero.mp
+        (by rw [show (eMat z)ᴴ = eMat zᴴ from (map_star eMat z).symm, ← map_mul, hz0, map_zero])
+    exact (sub_eq_zero.mp (eMat.injective (show eMat z = eMat 0 by rw [hz_eq, map_zero]))).symm
+  have hev : E * v₀ = v₀ := by
+    have : v₀ᴴ * E = v₀ᴴ := by
+      let z := v₀ᴴ - v₀ᴴ * E
       let eMat := matMulEquiv (d + k) n (A := ℂ)
       have hz0 : z * zᴴ = 0 := by
-        change (v₀ - v₀ * E) * star (v₀ - v₀ * E) = 0
-        rw [star_sub, star_mul, hE_proj.isSelfAdjoint.star_eq, sub_mul, mul_sub, mul_sub]
-        have ha : v₀ * v₀ᴴ = E := hv₀2
-        have hb : v₀ * (E * v₀ᴴ) = E := by
-          calc v₀ * (E * v₀ᴴ) = v₀ * ((v₀ᴴ * v₀) * v₀ᴴ) := by rw [hv₀1]
-            _ = (v₀ * v₀ᴴ) * (v₀ * v₀ᴴ) := by simp only [mul_assoc]
-            _ = E * E := by rw [hv₀2]
+        change (v₀ᴴ - v₀ᴴ * E) * star (v₀ᴴ - v₀ᴴ * E) = 0
+        rw [star_sub, star_mul, hE_proj.isSelfAdjoint.star_eq,
+          show star v₀ᴴ = v₀ from star_star v₀, sub_mul, mul_sub, mul_sub]
+        have ha : v₀ᴴ * v₀ = E := hv₀1
+        have hb : v₀ᴴ * (E * v₀) = E := by
+          calc v₀ᴴ * (E * v₀) = v₀ᴴ * ((v₀ * v₀ᴴ) * v₀) := by rw [hv₀2]
+            _ = (v₀ᴴ * v₀) * (v₀ᴴ * v₀) := by simp only [mul_assoc]
+            _ = E * E := by rw [hv₀1]
             _ = E := hE_proj.isIdempotentElem.eq
-        have hc : v₀ * E * v₀ᴴ = E := by rw [mul_assoc, hb]
-        have hd : v₀ * E * (E * v₀ᴴ) = E := by
-          calc v₀ * E * (E * v₀ᴴ) = v₀ * (E * E) * v₀ᴴ := by simp only [mul_assoc]
-            _ = v₀ * E * v₀ᴴ := by rw [hE_proj.isIdempotentElem.eq]
+        have hc : v₀ᴴ * E * v₀ = E := by rw [mul_assoc, hb]
+        have hd : v₀ᴴ * E * (E * v₀) = E := by
+          calc v₀ᴴ * E * (E * v₀) = v₀ᴴ * (E * E) * v₀ := by simp only [mul_assoc]
+            _ = v₀ᴴ * E * v₀ := by rw [hE_proj.isIdempotentElem.eq]
             _ = E := hc
-        change v₀ * v₀ᴴ - v₀ * (E * v₀ᴴ) - (v₀ * E * v₀ᴴ - v₀ * E * (E * v₀ᴴ)) = 0
         rw [ha, hb, hc, hd, sub_self]
       have hz_eq : eMat z = 0 := by
         open scoped ComplexOrder in
         exact Matrix.self_mul_conjTranspose_eq_zero.mp
           (by rw [show (eMat z)ᴴ = eMat zᴴ from (map_star eMat z).symm, ← map_mul, hz0, map_zero])
       exact (sub_eq_zero.mp (eMat.injective (show eMat z = eMat 0 by rw [hz_eq, map_zero]))).symm
-    have hev : E * v₀ = v₀ := by
-      have : v₀ᴴ * E = v₀ᴴ := by
-        let z := v₀ᴴ - v₀ᴴ * E
-        let eMat := matMulEquiv (d + k) n (A := ℂ)
-        have hz0 : z * zᴴ = 0 := by
-          change (v₀ᴴ - v₀ᴴ * E) * star (v₀ᴴ - v₀ᴴ * E) = 0
-          rw [star_sub, star_mul, hE_proj.isSelfAdjoint.star_eq,
-            show star v₀ᴴ = v₀ from star_star v₀, sub_mul, mul_sub, mul_sub]
-          have ha : v₀ᴴ * v₀ = E := hv₀1
-          have hb : v₀ᴴ * (E * v₀) = E := by
-            calc v₀ᴴ * (E * v₀) = v₀ᴴ * ((v₀ * v₀ᴴ) * v₀) := by rw [hv₀2]
-              _ = (v₀ᴴ * v₀) * (v₀ᴴ * v₀) := by simp only [mul_assoc]
-              _ = E * E := by rw [hv₀1]
-              _ = E := hE_proj.isIdempotentElem.eq
-          have hc : v₀ᴴ * E * v₀ = E := by rw [mul_assoc, hb]
-          have hd : v₀ᴴ * E * (E * v₀) = E := by
-            calc v₀ᴴ * E * (E * v₀) = v₀ᴴ * (E * E) * v₀ := by simp only [mul_assoc]
-              _ = v₀ᴴ * E * v₀ := by rw [hE_proj.isIdempotentElem.eq]
-              _ = E := hc
-          rw [ha, hb, hc, hd, sub_self]
-        have hz_eq : eMat z = 0 := by
-          open scoped ComplexOrder in
-          exact Matrix.self_mul_conjTranspose_eq_zero.mp
-            (by rw [show (eMat z)ᴴ = eMat zᴴ from (map_star eMat z).symm, ← map_mul, hz0, map_zero])
-        exact (sub_eq_zero.mp (eMat.injective (show eMat z = eMat 0 by rw [hz_eq, map_zero]))).symm
-      have hst := congrArg star this
-      rw [star_mul, hE_proj.isSelfAdjoint.star_eq] at hst
-      change E * star (star v₀) = star (star v₀) at hst
-      rwa [star_star] at hst
-    let w : Mat (d + k) (Mat n ℂ) := v₀ + (1 - E)
-    have hE_idem : E * E = E := hE_proj.isIdempotentElem.eq
-    have hE_sa : star E = E := hE_proj.isSelfAdjoint.star_eq
-    have hw_star : star w = v₀ᴴ + (1 - E) := by simp only [w, star_add, star_sub, star_one, hE_sa]; rfl
-    have h1E_v₀ : (1 - E) * v₀ = 0 := by rw [sub_mul, one_mul, hev, sub_self]
-    have hv₀_1E : v₀ * (1 - E) = 0 := by rw [mul_sub, mul_one, hve, sub_self]
-    have hv₀h_1E : v₀ᴴ * (1 - E) = 0 := by
-      have := congrArg star h1E_v₀; rwa [star_mul, star_sub, star_one, hE_sa, star_zero] at this
-    have h1E_v₀h : (1 - E) * v₀ᴴ = 0 := by
-      have := congrArg star hv₀_1E
-      rw [star_mul, star_sub, star_one, hE_sa, star_zero] at this
-      exact this
-    have h1E_sq : (1 - E) * (1 - E) = 1 - E := by
-      rw [sub_mul, mul_sub, mul_sub, one_mul, mul_one, one_mul, hE_idem]; abel
-    have hw1 : star w * w = 1 := by
-      rw [hw_star]; dsimp only [w]
-      rw [add_mul, mul_add, mul_add, show v₀ᴴ * v₀ = E from hv₀1, hv₀h_1E, h1E_v₀, h1E_sq]
-      abel
-    have hw2 : w * star w = 1 := by
-      rw [hw_star]; dsimp only [w]
-      rw [add_mul, mul_add, mul_add, show v₀ * v₀ᴴ = E from hv₀2, hv₀_1E, h1E_v₀h, h1E_sq]
-      abel
-    let v' : Mat (d + k) (Unitization ℂ (Mat n C)) :=
-      Matrix.of fun i j =>
-        Unitization.inl (if i = j then if h : i.val < d then if i.val < t then 1 else 0 else 1 else 0) +
-          Unitization.inr (Matrix.of fun r' s' => ((mapMat (d + k) σ (star w) * v) i j r' s').snd)
-    have hψv' : mapMat (d + k) ψ (mapMat (d + k) σ (star w) * v) = E := by
-      rw [map_mul]
-      have hψσ : mapMat (d + k) ψ (mapMat (d + k) σ (star w)) = star w := by
-        ext i j r' s'; simp [ψ, σ, Unitization.algebraMap_eq_inl, Unitization.fst_inl]
-      rw [hψσ, hw_star, add_mul, show v₀ᴴ * v₀ = E from hv₀1, h1E_v₀, add_zero]
-    have hιv' : mapMat (d + k) ι v' = mapMat (d + k) σ (star w) * v := by
-      apply Matrix.ext; intro i j; apply Matrix.ext; intro r' s'
-      have h0 := congrFun (congrFun (congrFun (congrFun hψv' i) j) r') s'
-      have hE_entry : E i j r' s' =
-          if i = j then if i.val < d then if i.val < t then if r' = s' then 1 else 0 else 0
-            else if r' = s' then 1 else 0 else 0 := by
-        by_cases hi : i.val < d <;> by_cases hj : j.val < d
-        · have hi' : i = Fin.castAdd k ⟨i.val, hi⟩ := Fin.ext rfl
-          have hj' : j = Fin.castAdd k ⟨j.val, hj⟩ := Fin.ext rfl
-          rw [hi', hj', show E (Fin.castAdd k ⟨i.val, hi⟩) (Fin.castAdd k ⟨j.val, hj⟩) =
-            mapMat d α (stdProjℂ d t) ⟨i.val, hi⟩ ⟨j.val, hj⟩ from diagSum_apply_castAdd _ _ _ _]
-          have hfin : (⟨i.val, hi⟩ : Fin d) = ⟨j.val, hj⟩ ↔ i = j := by
-            simp [Fin.ext_iff]
-          by_cases hij : i = j
-          · subst hij
-            by_cases hit : i.val < t <;> by_cases hrs : r' = s' <;>
-              simp [α, StarAlgHom.ofId, stdProjℂ, hrs, hit, hi]
-          · have hfij : (⟨i.val, hi⟩ : Fin d) ≠ ⟨j.val, hj⟩ := mt hfin.mp hij
-            simp [stdProjℂ, hij, hfij]
-        · have hi' : i = Fin.castAdd k ⟨i.val, hi⟩ := Fin.ext rfl
-          have hj' : j = Fin.natAdd d ⟨j.val - d, by omega⟩ := Fin.ext (by simp; omega)
-          have hij : i ≠ j := fun h => hj (h ▸ hi)
-          have hE0 : E i j = 0 := by
-            rw [hi', hj']; exact diagSum_apply_castAdd_natAdd _ _ _ _
-          simp [hE0, hij]
-        · have hi' : i = Fin.natAdd d ⟨i.val - d, by omega⟩ := Fin.ext (by simp; omega)
-          have hj' : j = Fin.castAdd k ⟨j.val, hj⟩ := Fin.ext rfl
-          have hij : i ≠ j := fun h => hi (h ▸ hj)
-          have hE0 : E i j = 0 := by
-            rw [hi', hj']; exact diagSum_apply_natAdd_castAdd _ _ _ _
-          simp [hE0, hij]
-        · have hi' : i = Fin.natAdd d ⟨i.val - d, by omega⟩ := Fin.ext (by simp; omega)
-          have hj' : j = Fin.natAdd d ⟨j.val - d, by omega⟩ := Fin.ext (by simp; omega)
-          rw [hi', hj', show E (Fin.natAdd d ⟨i.val - d, by omega⟩)
-            (Fin.natAdd d ⟨j.val - d, by omega⟩) =
-            (1 : Mat k (Mat n ℂ)) ⟨i.val - d, by omega⟩ ⟨j.val - d, by omega⟩ from
-            diagSum_apply_natAdd _ _ _ _]
-          have hfin : (⟨i.val - d, by omega⟩ : Fin k) = ⟨j.val - d, by omega⟩ ↔ i = j := by
-            constructor
-            · intro h; exact Fin.ext (by have hv := congrArg Fin.val h; simp only at hv; omega)
-            · intro h; exact Fin.ext (by subst h; rfl)
-          by_cases hij : i = j
-          · subst hij
-            by_cases hrs : r' = s' <;>
-              simp [Matrix.one_apply, hrs]
-          · have hfij : (⟨i.val - d, by omega⟩ : Fin k) ≠ ⟨j.val - d, by omega⟩ := mt hfin.mp hij
-            simp [hfij]
-            intro heq; exact absurd (Fin.ext heq) hfij
-      rw [hE_entry] at h0
-      have h0' : ((mapMat (d + k) σ (star w) * v) i j r' s').fst =
-          if i = j then if i.val < d then if i.val < t then if r' = s' then 1 else 0 else 0
-            else if r' = s' then 1 else 0 else 0 := h0
-      rw [mapMat_apply, unitizationMatInclRaw_apply]
-      apply Unitization.ext
-      · rw [h0']
+    have hst := congrArg star this
+    rw [star_mul, hE_proj.isSelfAdjoint.star_eq] at hst
+    change E * star (star v₀) = star (star v₀) at hst
+    rwa [star_star] at hst
+  let w : Mat (d + k) (Mat n ℂ) := v₀ + (1 - E)
+  have hE_idem : E * E = E := hE_proj.isIdempotentElem.eq
+  have hE_sa : star E = E := hE_proj.isSelfAdjoint.star_eq
+  have hw_star : star w = v₀ᴴ + (1 - E) := by simp only [w, star_add, star_sub, star_one, hE_sa]; rfl
+  have h1E_v₀ : (1 - E) * v₀ = 0 := by rw [sub_mul, one_mul, hev, sub_self]
+  have hv₀_1E : v₀ * (1 - E) = 0 := by rw [mul_sub, mul_one, hve, sub_self]
+  have hv₀h_1E : v₀ᴴ * (1 - E) = 0 := by
+    have := congrArg star h1E_v₀; rwa [star_mul, star_sub, star_one, hE_sa, star_zero] at this
+  have h1E_v₀h : (1 - E) * v₀ᴴ = 0 := by
+    have := congrArg star hv₀_1E
+    rw [star_mul, star_sub, star_one, hE_sa, star_zero] at this
+    exact this
+  have h1E_sq : (1 - E) * (1 - E) = 1 - E := by
+    rw [sub_mul, mul_sub, mul_sub, one_mul, mul_one, one_mul, hE_idem]; abel
+  have hw1 : star w * w = 1 := by
+    rw [hw_star]; dsimp only [w]
+    rw [add_mul, mul_add, mul_add, show v₀ᴴ * v₀ = E from hv₀1, hv₀h_1E, h1E_v₀, h1E_sq]
+    abel
+  have hw2 : w * star w = 1 := by
+    rw [hw_star]; dsimp only [w]
+    rw [add_mul, mul_add, mul_add, show v₀ * v₀ᴴ = E from hv₀2, hv₀_1E, h1E_v₀h, h1E_sq]
+    abel
+  let v' : Mat (d + k) (Unitization ℂ (Mat n C)) :=
+    Matrix.of fun i j =>
+      Unitization.inl (if i = j then if h : i.val < d then if i.val < t then 1 else 0 else 1 else 0) +
+        Unitization.inr (Matrix.of fun r' s' => ((mapMat (d + k) σ (star w) * v) i j r' s').snd)
+  have hψv' : mapMat (d + k) ψ (mapMat (d + k) σ (star w) * v) = E := by
+    rw [map_mul]
+    have hψσ : mapMat (d + k) ψ (mapMat (d + k) σ (star w)) = star w := by
+      ext i j r' s'; simp [ψ, σ, Unitization.algebraMap_eq_inl, Unitization.fst_inl]
+    rw [hψσ, hw_star, add_mul, show v₀ᴴ * v₀ = E from hv₀1, h1E_v₀, add_zero]
+  have hιv' : mapMat (d + k) ι v' = mapMat (d + k) σ (star w) * v := by
+    apply Matrix.ext; intro i j; apply Matrix.ext; intro r' s'
+    have h0 := congrFun (congrFun (congrFun (congrFun hψv' i) j) r') s'
+    have hE_entry : E i j r' s' =
+        if i = j then if i.val < d then if i.val < t then if r' = s' then 1 else 0 else 0
+          else if r' = s' then 1 else 0 else 0 := by
+      by_cases hi : i.val < d <;> by_cases hj : j.val < d
+      · have hi' : i = Fin.castAdd k ⟨i.val, hi⟩ := Fin.ext rfl
+        have hj' : j = Fin.castAdd k ⟨j.val, hj⟩ := Fin.ext rfl
+        rw [hi', hj', show E (Fin.castAdd k ⟨i.val, hi⟩) (Fin.castAdd k ⟨j.val, hj⟩) =
+          mapMat d α (stdProjℂ d t) ⟨i.val, hi⟩ ⟨j.val, hj⟩ from diagSum_apply_castAdd _ _ _ _]
+        have hfin : (⟨i.val, hi⟩ : Fin d) = ⟨j.val, hj⟩ ↔ i = j := by
+          simp [Fin.ext_iff]
         by_cases hij : i = j
         · subst hij
-          by_cases hid : i.val < d
-          · by_cases hit : i.val < t <;> by_cases hrs : r' = s' <;>
-              simp [v', hid, hit, hrs]
-          · by_cases hrs : r' = s' <;> simp [v', hid, hrs]
-        · by_cases hrs : r' = s' <;> simp [v', hij, hrs]
-      · by_cases hrs : r' = s' <;> simp [v', hrs, Unitization.snd_inl]
-    have hιdk_inj : Function.Injective (mapMat (d + k) ι) := fun X Y hXY => by
-      apply Matrix.ext; intro i j; exact hι_inj (congrFun (congrFun hXY i) j)
-    have hσE : mapMat (d + k) σ E = diagSum (mapMat d ι Q₀) (1 : Mat k (Mat n (Unitization ℂ C))) := by
-      change mapMat (d + k) σ (diagSum (mapMat d α (stdProjℂ d t)) 1) = _
-      rw [diagSum_mapMat, map_one]
-      congr 1
-      apply Matrix.ext; intro i j; apply Matrix.ext; intro r' s'
-      rw [mapMat_apply, mapMat_apply, mapMat_apply, mapMat_apply, unitizationMatInclRaw_apply]
-      apply Unitization.ext
-      · by_cases hij : i = j
-        · subst hij
           by_cases hit : i.val < t <;> by_cases hrs : r' = s' <;>
-            simp [α, StarAlgHom.ofId, Q₀, σ₁, stdProjℂ, hit, hrs]
-        · by_cases hrs : r' = s' <;>
-            simp [α, StarAlgHom.ofId, Q₀, σ₁, stdProjℂ, hij, hrs]
-      · by_cases hrs : r' = s' <;> simp [α, StarAlgHom.ofId, Q₀, σ₁, hrs, Unitization.algebraMap_eq_inl, Unitization.snd_inl]
-    have hv'1 : v'ᴴ * v' = diagSum P' (1 : Mat k (Unitization ℂ (Mat n C))) :=
-      hιdk_inj (by
-        rw [show v'ᴴ * v' = star v' * v' from rfl, map_mul, map_star, hιv',
-          diagSum_mapMat, map_one, star_mul, ← map_star, star_star]
-        calc star v * mapMat (d + k) σ w * (mapMat (d + k) σ (star w) * v)
-            = star v * (mapMat (d + k) σ w * mapMat (d + k) σ (star w)) * v := by
-              simp only [mul_assoc]
-          _ = star v * mapMat (d + k) σ (w * star w) * v := by rw [← map_mul]
-          _ = vᴴ * v := by rw [hw2, map_one, mul_one]; rfl
-          _ = diagSum (mapMat d ι P') 1 := hv1)
-    have hv'2 : v' * v'ᴴ = diagSum Q₀ (1 : Mat k (Unitization ℂ (Mat n C))) :=
-      hιdk_inj (by
-        rw [show v' * v'ᴴ = v' * star v' from rfl, map_mul, map_star, hιv',
-          diagSum_mapMat, map_one, ← hσE, star_mul, ← map_star, star_star]
-        calc mapMat (d + k) σ (star w) * v * (star v * mapMat (d + k) σ w)
-            = mapMat (d + k) σ (star w) * (v * vᴴ) * mapMat (d + k) σ w := by
-              simp only [mul_assoc]; rfl
-          _ = mapMat (d + k) σ (star w * E * w) := by
-              have hv2' : v * vᴴ = diagSum (mapMat d ι Q₀) 1 := hv2
-              rw [hv2', ← hσE, ← map_mul, ← map_mul]
-          _ = mapMat (d + k) σ E := by
-              have hwew : star w * E * w = E := by
-                rw [hw_star, add_mul, sub_mul, one_mul, hE_idem, sub_self, add_zero]
-                dsimp only [w]
-                rw [mul_add, mul_sub, mul_one,
-                  show v₀ᴴ * E = v₀ᴴ by
-                    have := congrArg star hev
-                    rwa [star_mul, hE_sa] at this,
-                  hv₀1, show v₀ᴴ - v₀ᴴ * E = v₀ᴴ * (1 - E) by rw [mul_sub, mul_one],
-                  hv₀h_1E, add_zero]
-              rw [hwew])
-    have heqPQ : K0Unital.classOf P' hP' = K0Unital.classOf Q₀ hQ₀ :=
-      (K0Unital.classOf_eq_iff_exists_add_one hP' hQ₀).mpr ⟨k, v', hv'1, hv'2⟩
-    apply Subtype.ext
-    rw [hx_eq', heqPQ, sub_self]; rfl
+            simp [α, StarAlgHom.ofId, stdProjℂ, hrs, hit, hi]
+        · have hfij : (⟨i.val, hi⟩ : Fin d) ≠ ⟨j.val, hj⟩ := mt hfin.mp hij
+          simp [stdProjℂ, hij, hfij]
+      · have hi' : i = Fin.castAdd k ⟨i.val, hi⟩ := Fin.ext rfl
+        have hj' : j = Fin.natAdd d ⟨j.val - d, by omega⟩ := Fin.ext (by simp; omega)
+        have hij : i ≠ j := fun h => hj (h ▸ hi)
+        have hE0 : E i j = 0 := by
+          rw [hi', hj']; exact diagSum_apply_castAdd_natAdd _ _ _ _
+        simp [hE0, hij]
+      · have hi' : i = Fin.natAdd d ⟨i.val - d, by omega⟩ := Fin.ext (by simp; omega)
+        have hj' : j = Fin.castAdd k ⟨j.val, hj⟩ := Fin.ext rfl
+        have hij : i ≠ j := fun h => hi (h ▸ hj)
+        have hE0 : E i j = 0 := by
+          rw [hi', hj']; exact diagSum_apply_natAdd_castAdd _ _ _ _
+        simp [hE0, hij]
+      · have hi' : i = Fin.natAdd d ⟨i.val - d, by omega⟩ := Fin.ext (by simp; omega)
+        have hj' : j = Fin.natAdd d ⟨j.val - d, by omega⟩ := Fin.ext (by simp; omega)
+        rw [hi', hj', show E (Fin.natAdd d ⟨i.val - d, by omega⟩)
+          (Fin.natAdd d ⟨j.val - d, by omega⟩) =
+          (1 : Mat k (Mat n ℂ)) ⟨i.val - d, by omega⟩ ⟨j.val - d, by omega⟩ from
+          diagSum_apply_natAdd _ _ _ _]
+        have hfin : (⟨i.val - d, by omega⟩ : Fin k) = ⟨j.val - d, by omega⟩ ↔ i = j := by
+          constructor
+          · intro h; exact Fin.ext (by have hv := congrArg Fin.val h; simp only at hv; omega)
+          · intro h; exact Fin.ext (by subst h; rfl)
+        by_cases hij : i = j
+        · subst hij
+          by_cases hrs : r' = s' <;>
+            simp [Matrix.one_apply, hrs]
+        · have hfij : (⟨i.val - d, by omega⟩ : Fin k) ≠ ⟨j.val - d, by omega⟩ := mt hfin.mp hij
+          simp [hfij]
+          intro heq; exact absurd (Fin.ext heq) hfij
+    rw [hE_entry] at h0
+    have h0' : ((mapMat (d + k) σ (star w) * v) i j r' s').fst =
+        if i = j then if i.val < d then if i.val < t then if r' = s' then 1 else 0 else 0
+          else if r' = s' then 1 else 0 else 0 := h0
+    rw [mapMat_apply, unitizationMatInclRaw_apply]
+    apply Unitization.ext
+    · rw [h0']
+      by_cases hij : i = j
+      · subst hij
+        by_cases hid : i.val < d
+        · by_cases hit : i.val < t <;> by_cases hrs : r' = s' <;>
+            simp [v', hid, hit, hrs]
+        · by_cases hrs : r' = s' <;> simp [v', hid, hrs]
+      · by_cases hrs : r' = s' <;> simp [v', hij, hrs]
+    · by_cases hrs : r' = s' <;> simp [v', hrs, Unitization.snd_inl]
+  have hιdk_inj : Function.Injective (mapMat (d + k) ι) := fun X Y hXY => by
+    apply Matrix.ext; intro i j; exact hι_inj (congrFun (congrFun hXY i) j)
+  have hσE : mapMat (d + k) σ E = diagSum (mapMat d ι Q₀) (1 : Mat k (Mat n (Unitization ℂ C))) := by
+    change mapMat (d + k) σ (diagSum (mapMat d α (stdProjℂ d t)) 1) = _
+    rw [diagSum_mapMat, map_one]
+    congr 1
+    apply Matrix.ext; intro i j; apply Matrix.ext; intro r' s'
+    rw [mapMat_apply, mapMat_apply, mapMat_apply, mapMat_apply, unitizationMatInclRaw_apply]
+    apply Unitization.ext
+    · by_cases hij : i = j
+      · subst hij
+        by_cases hit : i.val < t <;> by_cases hrs : r' = s' <;>
+          simp [α, StarAlgHom.ofId, Q₀, σ₁, stdProjℂ, hit, hrs]
+      · by_cases hrs : r' = s' <;>
+          simp [α, StarAlgHom.ofId, Q₀, σ₁, stdProjℂ, hij, hrs]
+    · by_cases hrs : r' = s' <;> simp [α, StarAlgHom.ofId, Q₀, σ₁, hrs, Unitization.algebraMap_eq_inl, Unitization.snd_inl]
+  have hv'1 : v'ᴴ * v' = diagSum P' (1 : Mat k (Unitization ℂ (Mat n C))) :=
+    hιdk_inj (by
+      rw [show v'ᴴ * v' = star v' * v' from rfl, map_mul, map_star, hιv',
+        diagSum_mapMat, map_one, star_mul, ← map_star, star_star]
+      calc star v * mapMat (d + k) σ w * (mapMat (d + k) σ (star w) * v)
+          = star v * (mapMat (d + k) σ w * mapMat (d + k) σ (star w)) * v := by
+            simp only [mul_assoc]
+        _ = star v * mapMat (d + k) σ (w * star w) * v := by rw [← map_mul]
+        _ = vᴴ * v := by rw [hw2, map_one, mul_one]; rfl
+        _ = diagSum (mapMat d ι P') 1 := hv1)
+  have hv'2 : v' * v'ᴴ = diagSum Q₀ (1 : Mat k (Unitization ℂ (Mat n C))) :=
+    hιdk_inj (by
+      rw [show v' * v'ᴴ = v' * star v' from rfl, map_mul, map_star, hιv',
+        diagSum_mapMat, map_one, ← hσE, star_mul, ← map_star, star_star]
+      calc mapMat (d + k) σ (star w) * v * (star v * mapMat (d + k) σ w)
+          = mapMat (d + k) σ (star w) * (v * vᴴ) * mapMat (d + k) σ w := by
+            simp only [mul_assoc]; rfl
+        _ = mapMat (d + k) σ (star w * E * w) := by
+            have hv2' : v * vᴴ = diagSum (mapMat d ι Q₀) 1 := hv2
+            rw [hv2', ← hσE, ← map_mul, ← map_mul]
+        _ = mapMat (d + k) σ E := by
+            have hwew : star w * E * w = E := by
+              rw [hw_star, add_mul, sub_mul, one_mul, hE_idem, sub_self, add_zero]
+              dsimp only [w]
+              rw [mul_add, mul_sub, mul_one,
+                show v₀ᴴ * E = v₀ᴴ by
+                  have := congrArg star hev
+                  rwa [star_mul, hE_sa] at this,
+                hv₀1, show v₀ᴴ - v₀ᴴ * E = v₀ᴴ * (1 - E) by rw [mul_sub, mul_one],
+                hv₀h_1E, add_zero]
+            rw [hwew])
+  have heqPQ : K0Unital.classOf P' hP' = K0Unital.classOf Q₀ hQ₀ :=
+    (K0Unital.classOf_eq_iff_exists_add_one hP' hQ₀).mpr ⟨k, v', hv'1, hv'2⟩
+  apply Subtype.ext
+  rw [hx_eq', heqPQ, sub_self]; rfl
 
 /-- **Matrix stability of `K₀` for general (possibly non-unital) C*-algebras**:
 `K0 (Mat n C) ≃+ K0 C` for every `n > 0`. -/
@@ -1265,8 +1264,12 @@ noncomputable def k1StabToF {C : Type*} [CStarAlgebra C] (n : ℕ) (hn : 0 < n) 
               unitaryEmbedTo (Nat.mul_le_mul_right n hm) (toU m w) =
                 toU k (unitaryEmbedTo hm w) := fun {m} hm w => by
             apply Subtype.ext; ext i j
-            have hi := finProdFinEquiv_symm_eq hn i
-            have hj := finProdFinEquiv_symm_eq hn j
+            have hi : finProdFinEquiv.symm i =
+                (⟨i.val / n, (Nat.div_lt_iff_lt_mul hn).mpr i.isLt⟩, ⟨i.val % n, Nat.mod_lt _ hn⟩) := by
+              simp only [finProdFinEquiv_symm_apply, Fin.divNat, Fin.modNat]
+            have hj : finProdFinEquiv.symm j =
+                (⟨j.val / n, (Nat.div_lt_iff_lt_mul hn).mpr j.isLt⟩, ⟨j.val % n, Nat.mod_lt _ hn⟩) := by
+              simp only [finProdFinEquiv_symm_apply, Fin.divNat, Fin.modNat]
             rw [coe_unitaryEmbedTo_apply]
             change _ = (unitaryEmbedTo hm w).1 (finProdFinEquiv.symm i).1 (finProdFinEquiv.symm j).1
               (finProdFinEquiv.symm i).2 (finProdFinEquiv.symm j).2
@@ -1578,10 +1581,7 @@ lemma joined_of_joined_k1StabToU {C : Type*} [CStarAlgebra C] (n k : ℕ)
     Joined a b := by
   let eMat := matMulEquiv k n (A := C)
   obtain ⟨γ⟩ := hj
-  have hmem : ∀ t, eMat.symm (γ t).1 ∈ unitary (Mat k (Mat n C)) := fun t => by
-    rw [Unitary.mem_iff]
-    exact ⟨by rw [← map_star, ← map_mul, (Unitary.mem_iff.mp (γ t).2).1, map_one],
-      by rw [← map_star, ← map_mul, (Unitary.mem_iff.mp (γ t).2).2, map_one]⟩
+  have hmem : ∀ t, eMat.symm (γ t).1 ∈ unitary (Mat k (Mat n C)) := fun t => Unitary.map_mem eMat.symm (γ t).2
   exact ⟨{
     toFun := fun t => ⟨eMat.symm (γ t).1, hmem t⟩
     continuous_toFun := Continuous.subtype_mk
@@ -1792,90 +1792,82 @@ lemma unitizationMatIncl_k1_surj {C : Type*} [NonUnitalCStarAlgebra C]
   let σ : Mat n ℂ →⋆ₐ[ℂ] Mat n (Unitization ℂ C) := mapMat n (StarAlgHom.ofId ℂ (Unitization ℂ C))
   have hι_cont : Continuous ι := continuous_unitizationMatIncl n
   let hι_map := K1Unital.map ι hι_cont
-  ·
-    intro y
-    refine Quotient.inductionOn y fun ⟨m, u⟩ => ?_
-    let vℂ : unitary (Mat (m * n) ℂ) :=
-      ⟨matMulEquiv m n (mapMat m π u.1), by
-        rw [Unitary.mem_iff]
-        exact ⟨by rw [← map_star, ← map_mul, ← map_star, ← map_mul, (Unitary.mem_iff.mp u.2).1,
-            map_one, map_one],
-          by rw [← map_star, ← map_mul, ← map_star, ← map_mul, (Unitary.mem_iff.mp u.2).2,
-            map_one, map_one]⟩⟩
-    obtain ⟨γ⟩ := unitary_complex_joined_one vℂ
-    let eM := matMulEquiv m n (A := ℂ)
-    let wPath : unitInterval → unitary (Mat m (Mat n (Unitization ℂ C))) := fun t =>
-      unitaryMapMat σ ⟨eM.symm (γ t).1, by
-        rw [Unitary.mem_iff]
-        exact ⟨by rw [← map_star, ← map_mul, (Unitary.mem_iff.mp (γ t).2).1, map_one],
-          by rw [← map_star, ← map_mul, (Unitary.mem_iff.mp (γ t).2).2, map_one]⟩⟩
-    let w := wPath 0
-    let u' : unitary (Mat m (Mat n (Unitization ℂ C))) := star w * u
-    have hu'_eq : K1Unital.classOf u' = K1Unital.classOf u :=
-      Quotient.sound (UOneEq.of_joined ⟨{
-        toFun := fun t => star (wPath t) * u
-        continuous_toFun := by
-          refine Continuous.subtype_mk ?_ _
-          have hc : Continuous (fun t => (wPath t).1) :=
-            (continuous_pi fun i => continuous_pi fun j =>
-              continuous_pi fun r => continuous_pi fun s =>
-                (map_continuous (StarAlgHom.ofId ℂ (Unitization ℂ C))).comp
-                  ((continuous_apply s).comp ((continuous_apply r).comp
-                    ((continuous_apply j).comp ((continuous_apply i).comp
-                      ((continuous_matMulEquiv_symm m n).comp
-                        (γ.continuous.subtype_val)))))))
-          exact (continuous_star.comp hc).mul continuous_const
-        source' := rfl
-        target' := by
-          apply Subtype.ext
-          have h1 : (wPath 1).1 = 1 := by
-            simp [wPath, γ.target, map_one]
-          change star (wPath 1).1 * u.1 = u.1
-          rw [h1, star_one, one_mul] }⟩)
-    have hπu' : mapMat m π u'.1 = 1 := by
-      change mapMat m π (star w.1 * u.1) = 1
-      rw [map_mul, map_star]
-      have hπw : mapMat m π w.1 = mapMat m π u.1 := by
-        ext i j r s
-        rw [mapMat_apply, mapMat_apply, mapMat_apply, mapMat_apply]
-        have : (w.1 i j r s) = Unitization.inl ((eM.symm (γ 0).1) i j r s) := rfl
-        rw [this, γ.source]
-        change (Unitization.inl ((eM.symm (eM (mapMat m π u.1))) i j r s) : Unitization ℂ C).fst =
-          (mapMat m π u.1) i j r s
-        simp [eM]
-      rw [hπw]
-      exact (Unitary.mem_iff.mp (unitaryMapMat π u).2).1
-    let liftU : Mat m (Unitization ℂ (CStarMatrix (Fin n) (Fin n) C)) :=
-      Matrix.of fun i j => Unitization.inl (if i = j then 1 else 0) +
-        Unitization.inr (CStarMatrix.ofMatrix (Matrix.of fun r s => (u'.1 i j r s).snd))
-    have hlift_map : mapMat m ι liftU = u'.1 := by
-      apply Matrix.ext; intro i j; apply Matrix.ext; intro r s
-      have h0 := congrFun (congrFun (congrFun (congrFun hπu' i) j) r) s
-      rw [mapMat_apply, mapMat_apply] at h0
-      have h0' : (u'.1 i j r s).fst = if i = j then if r = s then 1 else 0 else 0 := by
-        have h0'' : (u'.1 i j r s).fst = (1 : Mat m (Mat n ℂ)) i j r s := h0
-        by_cases hij : i = j <;> by_cases hrs : r = s <;>
-          simpa [Matrix.one_apply, hij, hrs] using h0''
-      rw [mapMat_apply]
-      apply Unitization.ext
-      · by_cases hij : i = j <;> by_cases hrs : r = s
-        · subst hij; subst hrs; simpa [liftU, ι, unitizationMatIncl_apply] using h0'.symm
-        · subst hij; simpa [liftU, ι, unitizationMatIncl_apply, hrs] using h0'.symm
-        · subst hrs; simpa [liftU, ι, unitizationMatIncl_apply, hij] using h0'.symm
-        · simpa [liftU, ι, unitizationMatIncl_apply, hij, hrs] using h0'.symm
-      · by_cases hrs : r = s <;> simp [liftU, ι, unitizationMatIncl_apply, hrs, Unitization.snd_inl]
-    have hι_inj : Function.Injective ι := unitizationMatIncl_injective hn
-    have hlift_unit : liftU ∈ unitary (Mat m (Unitization ℂ (CStarMatrix (Fin n) (Fin n) C))) := by
-      have hinjM : Function.Injective (mapMat m ι) := fun X Y hXY => by
-        apply Matrix.ext; intro i j; exact hι_inj (congrFun (congrFun hXY i) j)
-      rw [Unitary.mem_iff]
-      exact ⟨hinjM (by rw [map_mul, map_star, hlift_map, map_one]; exact (Unitary.mem_iff.mp u'.2).1),
-        hinjM (by rw [map_mul, map_star, hlift_map, map_one]; exact (Unitary.mem_iff.mp u'.2).2)⟩
-    refine ⟨K1Unital.classOf ⟨liftU, hlift_unit⟩, ?_⟩
-    change hι_map (K1Unital.classOf ⟨liftU, hlift_unit⟩) = K1Unital.classOf u
-    rw [← hu'_eq]
-    change K1Unital.classOf (unitaryMapMat ι ⟨liftU, hlift_unit⟩) = K1Unital.classOf u'
-    congr 1; exact Subtype.ext hlift_map
+  intro y
+  refine Quotient.inductionOn y fun ⟨m, u⟩ => ?_
+  let vℂ : unitary (Mat (m * n) ℂ) :=
+    ⟨matMulEquiv m n (mapMat m π u.1),
+      Unitary.map_mem (matMulEquiv m n) (Unitary.map_mem (mapMat m π) u.2)⟩
+  obtain ⟨γ⟩ := unitary_complex_joined_one vℂ
+  let eM := matMulEquiv m n (A := ℂ)
+  let wPath : unitInterval → unitary (Mat m (Mat n (Unitization ℂ C))) := fun t =>
+    unitaryMapMat σ ⟨eM.symm (γ t).1, Unitary.map_mem eM.symm (γ t).2⟩
+  let w := wPath 0
+  let u' : unitary (Mat m (Mat n (Unitization ℂ C))) := star w * u
+  have hu'_eq : K1Unital.classOf u' = K1Unital.classOf u :=
+    Quotient.sound (UOneEq.of_joined ⟨{
+      toFun := fun t => star (wPath t) * u
+      continuous_toFun := by
+        refine Continuous.subtype_mk ?_ _
+        have hc : Continuous (fun t => (wPath t).1) :=
+          (continuous_pi fun i => continuous_pi fun j =>
+            continuous_pi fun r => continuous_pi fun s =>
+              (map_continuous (StarAlgHom.ofId ℂ (Unitization ℂ C))).comp
+                ((continuous_apply s).comp ((continuous_apply r).comp
+                  ((continuous_apply j).comp ((continuous_apply i).comp
+                    ((continuous_matMulEquiv_symm m n).comp
+                      (γ.continuous.subtype_val)))))))
+        exact (continuous_star.comp hc).mul continuous_const
+      source' := rfl
+      target' := by
+        apply Subtype.ext
+        have h1 : (wPath 1).1 = 1 := by
+          simp [wPath, γ.target, map_one]
+        change star (wPath 1).1 * u.1 = u.1
+        rw [h1, star_one, one_mul] }⟩)
+  have hπu' : mapMat m π u'.1 = 1 := by
+    change mapMat m π (star w.1 * u.1) = 1
+    rw [map_mul, map_star]
+    have hπw : mapMat m π w.1 = mapMat m π u.1 := by
+      ext i j r s
+      rw [mapMat_apply, mapMat_apply, mapMat_apply, mapMat_apply]
+      have : (w.1 i j r s) = Unitization.inl ((eM.symm (γ 0).1) i j r s) := rfl
+      rw [this, γ.source]
+      change (Unitization.inl ((eM.symm (eM (mapMat m π u.1))) i j r s) : Unitization ℂ C).fst =
+        (mapMat m π u.1) i j r s
+      simp [eM]
+    rw [hπw]
+    exact (Unitary.mem_iff.mp (unitaryMapMat π u).2).1
+  let liftU : Mat m (Unitization ℂ (CStarMatrix (Fin n) (Fin n) C)) :=
+    Matrix.of fun i j => Unitization.inl (if i = j then 1 else 0) +
+      Unitization.inr (CStarMatrix.ofMatrix (Matrix.of fun r s => (u'.1 i j r s).snd))
+  have hlift_map : mapMat m ι liftU = u'.1 := by
+    apply Matrix.ext; intro i j; apply Matrix.ext; intro r s
+    have h0 := congrFun (congrFun (congrFun (congrFun hπu' i) j) r) s
+    rw [mapMat_apply, mapMat_apply] at h0
+    have h0' : (u'.1 i j r s).fst = if i = j then if r = s then 1 else 0 else 0 := by
+      have h0'' : (u'.1 i j r s).fst = (1 : Mat m (Mat n ℂ)) i j r s := h0
+      by_cases hij : i = j <;> by_cases hrs : r = s <;>
+        simpa [Matrix.one_apply, hij, hrs] using h0''
+    rw [mapMat_apply]
+    apply Unitization.ext
+    · by_cases hij : i = j <;> by_cases hrs : r = s
+      · subst hij; subst hrs; simpa [liftU, ι, unitizationMatIncl_apply] using h0'.symm
+      · subst hij; simpa [liftU, ι, unitizationMatIncl_apply, hrs] using h0'.symm
+      · subst hrs; simpa [liftU, ι, unitizationMatIncl_apply, hij] using h0'.symm
+      · simpa [liftU, ι, unitizationMatIncl_apply, hij, hrs] using h0'.symm
+    · by_cases hrs : r = s <;> simp [liftU, ι, unitizationMatIncl_apply, hrs, Unitization.snd_inl]
+  have hι_inj : Function.Injective ι := unitizationMatIncl_injective hn
+  have hlift_unit : liftU ∈ unitary (Mat m (Unitization ℂ (CStarMatrix (Fin n) (Fin n) C))) := by
+    have hinjM : Function.Injective (mapMat m ι) := fun X Y hXY => by
+      apply Matrix.ext; intro i j; exact hι_inj (congrFun (congrFun hXY i) j)
+    rw [Unitary.mem_iff]
+    exact ⟨hinjM (by rw [map_mul, map_star, hlift_map, map_one]; exact (Unitary.mem_iff.mp u'.2).1),
+      hinjM (by rw [map_mul, map_star, hlift_map, map_one]; exact (Unitary.mem_iff.mp u'.2).2)⟩
+  refine ⟨K1Unital.classOf ⟨liftU, hlift_unit⟩, ?_⟩
+  change hι_map (K1Unital.classOf ⟨liftU, hlift_unit⟩) = K1Unital.classOf u
+  rw [← hu'_eq]
+  change K1Unital.classOf (unitaryMapMat ι ⟨liftU, hlift_unit⟩) = K1Unital.classOf u'
+  congr 1; exact Subtype.ext hlift_map
 
 lemma continuous_unitizationMatIncl_liftPath {C : Type*} [NonUnitalCStarAlgebra C]
     [PartialOrder C] [StarOrderedRing C] (n k : ℕ) {a b : unitary (Mat k (Mat n (Unitization ℂ C)))}
@@ -2020,59 +2012,58 @@ lemma unitizationMatIncl_k1_inj {C : Type*} [NonUnitalCStarAlgebra C]
   let hι_map := K1Unital.map ι hι_cont
   rw [injective_iff_map_eq_zero]
   intro x hx
-  ·
-    refine Quotient.inductionOn x (fun ⟨m, u⟩ hx => ?_) hx
-    have hx' : K1Unital.classOf (unitaryMapMat ι u) = 0 := by
-      have hm := K1Unital.map_classOf ι hι_cont u
-      exact hm.symm.trans hx
-    -- Shift `u` by its scalar part so `π(ι(u')) = 1` without changing the `K₁` class.
-    let α : unitary (Mat m ℂ) :=
-      unitaryMapMat (unitizationProjHom (CStarMatrix (Fin n) (Fin n) C)) u
-    obtain ⟨γα⟩ := unitary_complex_joined_one α
-    let wPath : unitInterval → unitary (Mat m (Unitization ℂ (CStarMatrix (Fin n) (Fin n) C))) :=
-      fun t => unitaryMapMat (StarAlgHom.ofId ℂ (Unitization ℂ (CStarMatrix (Fin n) (Fin n) C))) (γα t)
-    let u' : unitary (Mat m (Unitization ℂ (CStarMatrix (Fin n) (Fin n) C))) := star (wPath 0) * u
-    have hu'_eq : (Quotient.mk (uOneSetoid _) ⟨m, u'⟩ : K1 (CStarMatrix (Fin n) (Fin n) C)) =
-        Quotient.mk (uOneSetoid _) ⟨m, u⟩ :=
-      Quotient.sound (UOneEq.of_joined ⟨{
-        toFun := fun t => star (wPath t) * u
-        continuous_toFun := by
-          refine Continuous.subtype_mk ?_ _
-          have hc : Continuous (fun t => (wPath t).1) :=
-            continuous_pi fun i => continuous_pi fun j =>
-              (map_continuous (StarAlgHom.ofId ℂ (Unitization ℂ (CStarMatrix (Fin n) (Fin n) C)))).comp
-                ((continuous_apply j).comp ((continuous_apply i).comp
-                  (γα.continuous.subtype_val)))
-          exact (continuous_star.comp hc).mul continuous_const
-        source' := rfl
-        target' := by
-          apply Subtype.ext
-          have h1 : (wPath 1).1 = 1 := by simp [wPath, γα.target, map_one]
-          change star (wPath 1).1 * u.1 = u.1
-          rw [h1, star_one, one_mul] }⟩)
-    have hιu'_zero : K1Unital.classOf (unitaryMapMat ι u') = 0 := by
-      have h1 : hι_map (Quotient.mk (uOneSetoid _) ⟨m, u'⟩) = hι_map (Quotient.mk (uOneSetoid _) ⟨m, u⟩) :=
-        congrArg hι_map hu'_eq
-      exact h1.trans hx'
-    have hπu' : mapMat m π (mapMat m ι u'.1) = 1 := by
-      have hfst : mapMat m (unitizationProjHom (CStarMatrix (Fin n) (Fin n) C)) u'.1 = 1 := by
-        change mapMat m (unitizationProjHom _) (star (wPath 0).1 * u.1) = 1
-        rw [map_mul, map_star]
-        have hw : mapMat m (unitizationProjHom _) (wPath 0).1 = α.1 := by
-          ext i j
-          change (Unitization.inl ((γα 0).1 i j) :
-            Unitization ℂ (CStarMatrix (Fin n) (Fin n) C)).fst = α.1 i j
-          simp [γα.source]
-        rw [hw]
-        exact (Unitary.mem_iff.mp α.2).1
-      ext i j r s
-      have h := congrFun (congrFun hfst i) j
-      change (u'.1 i j).fst = if i = j then 1 else 0 at h
-      by_cases hij : i = j <;> by_cases hrs : r = s <;>
-        simp [mapMat_apply, π, ι, unitizationMatIncl_apply, hij, hrs, Matrix.one_apply] <;>
-        simpa [hij] using h
-    rw [← hu'_eq]
-    exact unitizationMatIncl_lift_joined_one n hn u' hιu'_zero hπu'
+  refine Quotient.inductionOn x (fun ⟨m, u⟩ hx => ?_) hx
+  have hx' : K1Unital.classOf (unitaryMapMat ι u) = 0 := by
+    have hm := K1Unital.map_classOf ι hι_cont u
+    exact hm.symm.trans hx
+  -- Shift `u` by its scalar part so `π(ι(u')) = 1` without changing the `K₁` class.
+  let α : unitary (Mat m ℂ) :=
+    unitaryMapMat (unitizationProjHom (CStarMatrix (Fin n) (Fin n) C)) u
+  obtain ⟨γα⟩ := unitary_complex_joined_one α
+  let wPath : unitInterval → unitary (Mat m (Unitization ℂ (CStarMatrix (Fin n) (Fin n) C))) :=
+    fun t => unitaryMapMat (StarAlgHom.ofId ℂ (Unitization ℂ (CStarMatrix (Fin n) (Fin n) C))) (γα t)
+  let u' : unitary (Mat m (Unitization ℂ (CStarMatrix (Fin n) (Fin n) C))) := star (wPath 0) * u
+  have hu'_eq : (Quotient.mk (uOneSetoid _) ⟨m, u'⟩ : K1 (CStarMatrix (Fin n) (Fin n) C)) =
+      Quotient.mk (uOneSetoid _) ⟨m, u⟩ :=
+    Quotient.sound (UOneEq.of_joined ⟨{
+      toFun := fun t => star (wPath t) * u
+      continuous_toFun := by
+        refine Continuous.subtype_mk ?_ _
+        have hc : Continuous (fun t => (wPath t).1) :=
+          continuous_pi fun i => continuous_pi fun j =>
+            (map_continuous (StarAlgHom.ofId ℂ (Unitization ℂ (CStarMatrix (Fin n) (Fin n) C)))).comp
+              ((continuous_apply j).comp ((continuous_apply i).comp
+                (γα.continuous.subtype_val)))
+        exact (continuous_star.comp hc).mul continuous_const
+      source' := rfl
+      target' := by
+        apply Subtype.ext
+        have h1 : (wPath 1).1 = 1 := by simp [wPath, γα.target, map_one]
+        change star (wPath 1).1 * u.1 = u.1
+        rw [h1, star_one, one_mul] }⟩)
+  have hιu'_zero : K1Unital.classOf (unitaryMapMat ι u') = 0 := by
+    have h1 : hι_map (Quotient.mk (uOneSetoid _) ⟨m, u'⟩) = hι_map (Quotient.mk (uOneSetoid _) ⟨m, u⟩) :=
+      congrArg hι_map hu'_eq
+    exact h1.trans hx'
+  have hπu' : mapMat m π (mapMat m ι u'.1) = 1 := by
+    have hfst : mapMat m (unitizationProjHom (CStarMatrix (Fin n) (Fin n) C)) u'.1 = 1 := by
+      change mapMat m (unitizationProjHom _) (star (wPath 0).1 * u.1) = 1
+      rw [map_mul, map_star]
+      have hw : mapMat m (unitizationProjHom _) (wPath 0).1 = α.1 := by
+        ext i j
+        change (Unitization.inl ((γα 0).1 i j) :
+          Unitization ℂ (CStarMatrix (Fin n) (Fin n) C)).fst = α.1 i j
+        simp [γα.source]
+      rw [hw]
+      exact (Unitary.mem_iff.mp α.2).1
+    ext i j r s
+    have h := congrFun (congrFun hfst i) j
+    change (u'.1 i j).fst = if i = j then 1 else 0 at h
+    by_cases hij : i = j <;> by_cases hrs : r = s <;>
+      simp [mapMat_apply, π, ι, unitizationMatIncl_apply, hij, hrs, Matrix.one_apply] <;>
+      simpa [hij] using h
+  rw [← hu'_eq]
+  exact unitizationMatIncl_lift_joined_one n hn u' hιu'_zero hπu'
 
 /-- **Matrix stability of `K₁` for general (possibly non-unital) C*-algebras**:
 `K1 (CStarMatrix (Fin n) (Fin n) C) ≃+ K1 C` for every `n > 0`. -/

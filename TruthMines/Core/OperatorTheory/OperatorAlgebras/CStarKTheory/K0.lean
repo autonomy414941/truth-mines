@@ -608,30 +608,20 @@ theorem halfExact {I A B : Type*}
     have hπC_surj : Function.Surjective πC :=
       eB.surjective.comp (hπM_surj.comp eA.symm.surjective)
     let UC : unitary (CStarMatrix (Fin ((N + N) + (N + N))) (Fin ((N + N) + (N + N)))
-        (Unitization ℂ B)) := ⟨eB U.1, by
-      rw [Unitary.mem_iff]; exact ⟨by rw [← map_star, ← map_mul, (Unitary.mem_iff.mp U.2).1, map_one],
-        by rw [← map_star, ← map_mul, (Unitary.mem_iff.mp U.2).2, map_one]⟩⟩
+        (Unitization ℂ B)) := ⟨eB U.1, Unitary.map_mem eB U.2⟩
     have hUC_pc : UC ∈ pathComponent 1 := by
       obtain ⟨γ⟩ := hU_pc
       exact ⟨{
-        toFun := fun t => ⟨eB (γ t).1, by
-          rw [Unitary.mem_iff]
-          exact ⟨by rw [← map_star, ← map_mul, (Unitary.mem_iff.mp (γ t).2).1, map_one],
-            by rw [← map_star, ← map_mul, (Unitary.mem_iff.mp (γ t).2).2, map_one]⟩⟩
+        toFun := fun t => ⟨eB (γ t).1, Unitary.map_mem eB (γ t).2⟩
         continuous_toFun :=
           Continuous.subtype_mk (show Continuous (fun t => eB (γ t).1) from
             (CStarMatrix.ofMatrixL (m := Fin ((N + N) + (N + N))) (n := Fin ((N + N) + (N + N))) (A := Unitization ℂ B)).continuous.comp
-              (continuous_subtype_val.comp γ.continuous)) (fun t => by
-            rw [Unitary.mem_iff]
-            exact ⟨by rw [← map_star, ← map_mul, (Unitary.mem_iff.mp (γ t).2).1, map_one],
-              by rw [← map_star, ← map_mul, (Unitary.mem_iff.mp (γ t).2).2, map_one]⟩)
+              (continuous_subtype_val.comp γ.continuous)) (fun t => Unitary.map_mem eB (γ t).2)
         source' := Subtype.ext (by simp [γ.source])
         target' := Subtype.ext (by simp [γ.target, UC]) }⟩
     obtain ⟨WC, _, hWC⟩ := unitary_lift_pathComponentOne hπC_surj hUC_pc
-    let W : unitary (Mat ((N + N) + (N + N)) (Unitization ℂ A)) := ⟨eA.symm WC.1, by
-      rw [Unitary.mem_iff]
-      exact ⟨by rw [← map_star, ← map_mul, (Unitary.mem_iff.mp WC.2).1, map_one],
-        by rw [← map_star, ← map_mul, (Unitary.mem_iff.mp WC.2).2, map_one]⟩⟩
+    let W : unitary (Mat ((N + N) + (N + N)) (Unitization ℂ A)) :=
+      ⟨eA.symm WC.1, Unitary.map_mem eA.symm WC.2⟩
     have hW : πM W.1 = U.1 := by
       have := congrArg eB.symm hWC
       simpa [πC, W, UC] using this

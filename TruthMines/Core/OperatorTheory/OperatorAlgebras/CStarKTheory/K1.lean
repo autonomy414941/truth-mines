@@ -344,24 +344,6 @@ private lemma shiftSign_eq_of_lt (m n : ℕ) {i j : Fin (m + n)} (hi : i.val < n
     shiftSign m n i * star (shiftSign m n j) = 1 := by
   rw [shiftSign_star]; simp [shiftSign, hi, hj, ← pow_add, ← two_mul, pow_mul]
 
-omit [Algebra ℂ A] in
-private lemma unitary_joined_mul [TopologicalSpace A] [IsTopologicalRing A] {n : ℕ}
-    {u₁ u₂ v₁ v₂ : unitary (Mat n A)} (hu : Joined u₁ u₂) (hv : Joined v₁ v₂) :
-    Joined (u₁ * v₁) (u₂ * v₂) := by
-  obtain ⟨γ₁⟩ := hu
-  obtain ⟨γ₂⟩ := hv
-  have hcont : Continuous (fun t : unitInterval => (γ₁ t * γ₂ t : Mat n A)) :=
-    continuous_pi fun i => continuous_pi fun j => by
-      simp_rw [Matrix.mul_apply]
-      exact continuous_finsetSum Finset.univ fun x _ =>
-        ((continuous_apply x).comp ((continuous_apply i).comp γ₁.continuous.subtype_val)).mul
-        ((continuous_apply j).comp ((continuous_apply x).comp γ₂.continuous.subtype_val))
-  exact ⟨{
-    toFun := fun t => γ₁ t * γ₂ t
-    continuous_toFun := hcont.subtype_mk _
-    source' := by simp [γ₁.source, γ₂.source]
-    target' := by simp [γ₁.target, γ₂.target] }⟩
-
 private def monomialMat (n : ℕ) (π : Fin n → Fin n) (c : Fin n → ℂ) : Mat n A :=
   fun i j => if j = π i then c i • (1 : A) else 0
 
@@ -572,7 +554,7 @@ private lemma shiftSwap_one_joined_one [TopologicalSpace A] [IsTopologicalRing A
         · have hge : ¬ i.val < 1 := by omega
           simp [hi0, hi1, hge]
     rw [← hmul]
-    simpa only [one_mul] using unitary_joined_mul hadj hrhs
+    simpa only [one_mul] using hadj.mul hrhs
 
 private lemma shiftSwap_joined_one [TopologicalSpace A] [IsTopologicalRing A]
     [ContinuousStar A] [ContinuousSMul ℂ A] [StarModule ℂ A] (m n : ℕ) :
@@ -674,7 +656,7 @@ private lemma shiftSwap_joined_one [TopologicalSpace A] [IsTopologicalRing A]
           have hsub : i.val - (n + 1) = i.val - 1 - n := by omega
           simp [hin, hie, hge, h1, h2, hsub]
     rw [← hmul]
-    simpa only [one_mul] using unitary_joined_mul hlhs hrhs
+    simpa only [one_mul] using hlhs.mul hrhs
 
 /-- General block-swap homotopy: `u ⊕ v` is joined to `v ⊕ u` in `unitary (Mat (n + m) A)`
 for arbitrary sizes `m, n : ℕ`. -/
