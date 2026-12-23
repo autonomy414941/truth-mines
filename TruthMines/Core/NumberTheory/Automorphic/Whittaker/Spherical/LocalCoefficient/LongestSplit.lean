@@ -11,20 +11,14 @@ public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.Local
 @[expose] public section
 
 open Matrix MeasureTheory MeasureTheory.Measure Topology
-open TruthMines.Core.LinearAlgebra.GeneralLinear
-open TruthMines.Core.NumberTheory.Arith
-open TruthMines.Core.NumberTheory.Automorphic
-open TruthMines.Core.NumberTheory.Automorphic.Intertwining
-open TruthMines.Core.NumberTheory.Automorphic.Intertwining.Smooth
-open TruthMines.Core.NumberTheory.Automorphic.Whittaker
-open TruthMines.Core.NumberTheory.Automorphic.Whittaker.Genericity
-open TruthMines.Core.NumberTheory.Automorphic.Whittaker.HaarIntegral
-open TruthMines.Core.NumberTheory.Automorphic.Whittaker.Witness
 
 set_option autoImplicit false
 noncomputable section
 
 namespace TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical
+
+open LinearAlgebra.GeneralLinear Arith Intertwining Intertwining.Smooth Whittaker.Genericity
+open Whittaker.HaarIntegral Whittaker.Witness
 
 variable {K : Type*} [Field K] [NumberField K] {n : ℕ} (v : FinPlace K)
 variable (α : Fin n → ℂˣ)
@@ -161,4 +155,4 @@ theorem simpleKernel_seed_longSplit {i j : Fin n} (h : IsSimpleRoot i j)
   · rw [Set.indicator_of_mem (hm.mpr hz),ite_eq_left hz]
   · rw [Set.indicator_of_notMem (fun h => hz (hm.mp h)),ite_eq_right hz]
 
-end TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical
+end

@@ -235,3 +235,18 @@ unipotent Haar measure. See
 This is uniqueness and existence, not the explicit Casselman–Shalika
 spherical value formula or a claim of absolute convergence on arbitrary
 principal-series vectors.
+
+## Unramified Casselman–Shalika
+
+[Whittaker/Spherical/CasselmanShalika.lean](Whittaker/Spherical/CasselmanShalika.lean)
+evaluates the Haar-normalized spherical Whittaker function at every finite
+place, positive rank, and integral coweight, for every conductor-zero
+upper-unipotent character. Its dominant value is the upper Borel
+half-modulus times the integral Schur character and
+`∏_{i<j} (1 − q⁻¹ α_i/α_j)`; it vanishes off the dominant chamber.
+Repeated parameters and reducible principal series are included.
+
+The actual minuscule Hecke recurrence fixes the Schur shape. A single
+compact Jacquet cutoff gives positive-root Laurent support, and the exact
+Weyl relations identify the Euler factor without assuming a nonzero
+identity value. See [Casselman–Shalika (1980), §§2, 4–5](https://numdam.org/item/CM_1980__41_2_207_0.pdf#page=18).

@@ -13,20 +13,15 @@ with the integral unipotent factor removed by conductor-zero covariance.
 @[expose] public section
 
 open Matrix Set Topology Filter Representation
-open TruthMines.Core.LinearAlgebra.GeneralLinear
-open TruthMines.Core.NumberTheory.Arith
-open TruthMines.Core.NumberTheory.Automorphic
-open TruthMines.Core.NumberTheory.Automorphic.Minuscule
-open TruthMines.Core.NumberTheory.Automorphic.Intertwining
-open TruthMines.Core.NumberTheory.Automorphic.Whittaker
-open TruthMines.Core.NumberTheory.Automorphic.Whittaker.Exhaustion
-open TruthMines.Core.NumberTheory.Automorphic.Whittaker.Genericity
 
 open scoped BigOperators
 set_option autoImplicit false
 noncomputable section
 
 namespace TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical
+
+open LinearAlgebra.GeneralLinear Arith Minuscule Intertwining Whittaker.Exhaustion
+open Whittaker.Genericity
 
 variable {K : Type*} [Field K] [NumberField K] {n : ℕ} (v : FinPlace K)
 variable (α : Fin n → ℂˣ)
@@ -197,4 +192,4 @@ theorem minusculeWhittaker_raw (ψ : Nv →* ℂˣ) (hψ : IsConductorZero v ψ)
         nsmul_eq_mul,Fintype.card_fun,Fintype.card_coe,hq,Nat.cast_pow]
       rfl
 
-end TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical
+end

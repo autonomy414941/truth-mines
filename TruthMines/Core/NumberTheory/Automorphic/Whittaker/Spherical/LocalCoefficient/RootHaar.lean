@@ -11,14 +11,14 @@ public import TruthMines.Core.NumberTheory.Arith.Thesis.LocalUnitHaar
 @[expose] public section
 
 open Set MeasurableSpace MeasureTheory MeasureTheory.Measure
-open TruthMines.Core.NumberTheory.Arith
-open TruthMines.Core.NumberTheory.Arith.Thesis
 open scoped ENNReal
 
 set_option autoImplicit false
 noncomputable section
 
 namespace TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical
+
+open Arith Arith.Thesis
 
 variable {K : Type*} [Field K] [NumberField K] (v : FinPlace K)
 local notation "Fv" => Place.Completion (Place.fin v)
@@ -85,4 +85,4 @@ theorem additiveHaar_character_integral_eq_zero (χ : Multiplicative Fv →* ℂ
   rw [← integral_indicator hS]
   exact hz
 
-end TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical
+end

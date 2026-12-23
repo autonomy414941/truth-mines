@@ -12,19 +12,14 @@ on the integers and nontrivial at depth one on each simple root.
 @[expose] public section
 
 open Matrix Set Topology Filter
-open TruthMines.Core.LinearAlgebra.GeneralLinear
-open TruthMines.Core.NumberTheory.Arith
-open TruthMines.Core.NumberTheory.Arith.Thesis
-open TruthMines.Core.NumberTheory.Automorphic
-open TruthMines.Core.NumberTheory.Automorphic.Intertwining
-open TruthMines.Core.NumberTheory.Automorphic.Whittaker.Exhaustion
-open TruthMines.Core.NumberTheory.Automorphic.Whittaker.Genericity
-open TruthMines.Core.NumberTheory.Automorphic.Whittaker.StandardCharacter
 
 set_option autoImplicit false
 noncomputable section
 
 namespace TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical
+
+open LinearAlgebra.GeneralLinear Arith Arith.Thesis Intertwining Whittaker.Exhaustion
+open Whittaker.Genericity Whittaker.StandardCharacter
 
 variable {K : Type*} [Field K] [NumberField K] (v : FinPlace K) {n : ℕ}
 local notation "Fv" => Place.Completion (Place.fin v)
@@ -114,4 +109,4 @@ theorem exists_conductorZero_character : ∃ ψ : Nv →* ℂˣ, IsConductorZero
     apply Units.ext
     exact hk _ (simpleRootSum_integral v u hu)
 
-end TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical
+end

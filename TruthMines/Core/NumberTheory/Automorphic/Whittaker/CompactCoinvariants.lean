@@ -264,6 +264,30 @@ theorem exists_compact_average (ρ : Representation ℂ G V) (hρ : IsSmooth ρ)
   refine ⟨z.val.val,z.val.property,hm,fun u => ?_⟩
   exact congrArg Subtype.val (z.property ⟨u,trivial⟩)
 
+
+/-- The compact average preserves every linear functional invariant under
+the chosen compact subgroup, even when it is not invariant under the
+whole group. -/
+theorem exists_compact_average_preserving_linear (ρ : Representation ℂ G V) (hρ : IsSmooth ρ)
+    (U : Subgroup G) (hU : IsCompact (U : Set G)) (v : V) :
+    ∃ z : V,
+      z ∈ Submodule.span ℂ (Set.range fun u : U => ρ u.val v) ∧
+      (∀ A : V →ₗ[ℂ] ℂ, (∀ u : U, ∀ x : V, A (ρ u.val x) = A x) → A z = A v) ∧
+      ∀ u : U, ρ u.val z = z := by
+  let _ : CompactSpace U := isCompact_iff_compactSpace.mp hU
+  let τ : Representation ℂ U V := ρ.comp U.subtype
+  have hτ : IsSmooth τ := fun z => (hρ z).preimage continuous_subtype_val
+  have htop : IsCompact ((⊤ : Subgroup U) : Set U) := by
+    simpa only [Subgroup.coe_top] using (isCompact_univ : IsCompact (Set.univ : Set U))
+  obtain ⟨z,hspan,hmk,hfix⟩ := exists_compact_average τ hτ ⊤ htop v
+  refine ⟨z,?_,?_,fun u => hfix ⟨u,trivial⟩⟩
+  · apply (Submodule.span_mono ?_) hspan
+    rintro _ ⟨u,rfl⟩
+    exact ⟨u.val,rfl⟩
+  · intro A hA
+    have hτA (u : U) : A.comp (τ u) = A := LinearMap.ext (hA u)
+    exact congrArg (Coinvariants.lift τ A hτA) hmk
+
 end SmoothAveraging
 
 end

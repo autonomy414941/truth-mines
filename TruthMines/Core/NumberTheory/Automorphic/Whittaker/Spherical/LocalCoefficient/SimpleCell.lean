@@ -11,17 +11,13 @@ public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.UnipotentLevels
 @[expose] public section
 
 open Matrix
-open TruthMines.Core.LinearAlgebra.GeneralLinear
-open TruthMines.Core.NumberTheory.Arith
-open TruthMines.Core.NumberTheory.Automorphic
-open TruthMines.Core.NumberTheory.Automorphic.Intertwining
-open TruthMines.Core.NumberTheory.Automorphic.Intertwining.Smooth
-open TruthMines.Core.NumberTheory.Automorphic.Whittaker.Genericity
 
 set_option autoImplicit false
 noncomputable section
 
 namespace TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical
+
+open LinearAlgebra.GeneralLinear Arith Intertwining Intertwining.Smooth Whittaker.Genericity
 
 section Algebra
 
@@ -101,4 +97,4 @@ theorem fullSimpleKernel_longest_chart {i j : Fin n} (h : IsSimpleRoot i j)
     _ = w₀*(N x.val⁻¹*N t)*z := by rw [hT,mul_assoc w₀]
     _ = _ := by rw [upperUnipotentRoot_val_mul]
 
-end TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical
+end

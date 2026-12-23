@@ -10,16 +10,13 @@ public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.PrincipalSeries
 @[expose] public section
 
 open Matrix
-open TruthMines.Core.LinearAlgebra.GeneralLinear
-open TruthMines.Core.NumberTheory.Arith
-open TruthMines.Core.NumberTheory.Automorphic
-open TruthMines.Core.NumberTheory.Automorphic.Intertwining
-open TruthMines.Core.NumberTheory.Automorphic.Whittaker.Exhaustion
 open scoped BigOperators
 
 set_option autoImplicit false
 noncomputable section
 namespace TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical
+
+open LinearAlgebra.GeneralLinear Arith Intertwining Whittaker.Exhaustion
 
 variable {K : Type*} [Field K] [NumberField K] {n r : ℕ} (v : FinPlace K)
 local notation "Fv" => Place.Completion (Place.fin v)
@@ -100,7 +97,6 @@ private theorem tailSubmatrix_borel_mul_reverse (hr : r ≤ n) (b : Bv) (g : Gv)
     (fun k => b.val.val (tailRow hr (Fin.rev i)) (tailRow hr k) * g.val (tailRow hr k) (cols j))
     (by intro k _; exact Finset.mem_univ k)).symm)
 
-
 private theorem integral_det_minor (k : Kv) (a b : Fin r → Fin n) :
     (k.val.val.submatrix a b).det ∈ O := by
   classical
@@ -178,4 +174,96 @@ theorem tailOrder_nonpos_of_isLongestOrbit (hr : r ≤ n) (u : Nv) (b : Bv) (k :
   have hp := (zpow_right_strictMono₀ v.one_lt_step).le_iff_le.mp hD
   omega
 
-end TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical
+/-- Every trailing minor is integral when all the Borel pivot orders vanish. -/
+private theorem longest_head_minor_integral_of_zero_orders (hr : r ≤ n) (u : Nv)
+    (b : Bv) (k : Kv) (h : w₀*u.val = b.val*k.val)
+    (hzero : ∀ i, v.ord (upperBorelDiagonal n b i) = 0) (cols : Fin r → Fin n) :
+    (u.val.val.submatrix (headRow hr) cols).det ∈ O := by
+  rw [← longest_reverse_tail_submatrix v hr u cols,h,tailSubmatrix_borel_mul_reverse v hr,
+    Matrix.det_mul,determinant_borel_tail_reverse v hr]
+  apply (Place.fin v).subring.mul_mem _ (integral_det_minor v k (tailRow hr ∘ Fin.rev) cols)
+  change (Units.coeHom Fv (∏ i, upperBorelDiagonal n b (tailRow hr i))) ∈ O
+  rw [map_prod]
+  apply (Place.fin v).subring.prod_mem
+  intro i _
+  apply Local.mem_integers.mpr
+  change ‖(↑(upperBorelDiagonal n b (tailRow hr i)) : Fv)‖ ≤ 1
+  rw [v.norm_eq,hzero,neg_zero,zpow_zero]
+
+private theorem longest_head_minor_entry (u : Nv) (i j : Fin n) :
+    ∃ (cols : Fin (i.val+1) → Fin n),
+      (u.val.val.submatrix (headRow (Nat.succ_le_of_lt i.isLt)) cols).det = u.val.val i j := by
+  classical
+  let h : i.val+1 ≤ n := Nat.succ_le_of_lt i.isLt
+  let t : Fin (i.val+1) := Fin.last i.val
+  let cols (a : Fin (i.val+1)) : Fin n := if a=t then j else headRow h a
+  refine ⟨cols,?_⟩
+  have hu := (congrArg (fun H : Subgroup Gv => u.val ∈ H)
+      (longestInversion_eq_upperUnipotent (F := Fv) (n := n))).mp u.property
+  have he : (u.val.val.submatrix (headRow h) cols).IsUpperTriangular := by
+    intro a b hab
+    have hb : b ≠ t := by
+      intro hEq
+      subst b
+      exact (Fin.le_last a).not_gt hab
+    have hl : headRow h b < headRow h a := hab
+    change u.val.val (headRow h a) (cols b) = 0
+    rw [show cols b = headRow h b from ite_eq_right hb,(Gn.mem_N u.val).mp hu hl.le,
+      Matrix.one_apply_ne hl.ne']
+  rw [Matrix.det_of_isUpperTriangular he]
+  rw [Finset.prod_eq_single_of_mem t (Finset.mem_univ t)]
+  · have ht : headRow h t = i := Fin.ext rfl
+    simp [cols,ht]
+  · intro a _ ha
+    change u.val.val (headRow h a) (cols a) = 1
+    rw [show cols a = headRow h a from ite_eq_right ha,(Gn.mem_N u.val).mp hu le_rfl,
+      Matrix.one_apply_eq]
+
+private theorem longest_integral_of_integral_entries (u : Nv)
+    (hc : ∀ i j, u.val.val i j ∈ O) : u ∈ inversionUnipotentIntegers v L := by
+  classical
+  have hu := (congrArg (fun H : Subgroup Gv => u.val ∈ H)
+      (longestInversion_eq_upperUnipotent (F := Fv) (n := n))).mp u.property
+  have hdet : u.val.val.det = 1 := by
+    have htri : u.val.val.IsUpperTriangular := by
+      intro i j h
+      change j < i at h
+      exact ((Gn.mem_N u.val).mp hu h.le).trans (Matrix.one_apply_ne h.ne')
+    rw [Matrix.det_of_isUpperTriangular htri]
+    have hd (i : Fin n) : u.val.val i i = 1 := by
+      rw [(Gn.mem_N u.val).mp hu le_rfl,Matrix.one_apply_eq]
+    simp [hd]
+  let A : Matrix (Fin n) (Fin n) O := fun i j => ⟨_,hc i j⟩
+  have hA : (Place.fin v).subring.subtype.mapMatrix A = u.val.val := rfl
+  have ha : A.det = 1 := by
+    apply Subtype.ext
+    change (Place.fin v).subring.subtype A.det = 1
+    rw [RingHom.map_det,hA,hdet]
+  let UO := Matrix.GeneralLinearGroup.mk'' A (by rw [ha]; exact isUnit_one)
+  change u.val ∈ integralSubgroup n O
+  refine ⟨UO,?_⟩
+  exact Units.ext hA
+
+/-- Zero Iwasawa exponent on the actual open orbit corresponds exactly to
+the integer unipotents. This identifies the constant Laurent coefficient. -/
+theorem zeroIwasawa_exponents_iff_integral (u : Nv) (b : Bv) (k : Kv)
+    (h : w₀*u.val = b.val*k.val) :
+    (∀ i, v.ord (upperBorelDiagonal n b i) = 0) ↔ u ∈ inversionUnipotentIntegers v L := by
+  constructor
+  · intro hzero
+    apply longest_integral_of_integral_entries v u
+    intro i j
+    obtain ⟨cols,he⟩ := longest_head_minor_entry v u i j
+    exact he ▸ longest_head_minor_integral_of_zero_orders v
+      (Nat.succ_le_of_lt i.isLt) u b k h hzero cols
+  · intro hu i
+    have hG := (finitePlaceIntegralSubgroup n v).mul_mem (perm_mem_finitePlaceIntegralSubgroup v L) hu
+    have hb : b.val ∈ Kv := by
+      have hb' := (finitePlaceIntegralSubgroup n v).mul_mem hG
+        ((finitePlaceIntegralSubgroup n v).inv_mem k.property)
+      change w₀*u.val*k.val⁻¹ ∈ Kv at hb'
+      rw [h,mul_assoc,mul_inv_cancel,mul_one] at hb'
+      exact hb'
+    exact diagonalOrder_eq_zero_of_integral v b hb i
+
+end

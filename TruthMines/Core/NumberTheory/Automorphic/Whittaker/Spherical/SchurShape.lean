@@ -9,15 +9,13 @@ public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.Schur
 
 @[expose] public section
 
-open TruthMines.Core.NumberTheory.Arith
-open TruthMines.Core.NumberTheory.Automorphic
-open TruthMines.Core.NumberTheory.Automorphic.Intertwining
-open TruthMines.Core.NumberTheory.Automorphic.Whittaker.Genericity
 open scoped BigOperators
 
 set_option autoImplicit false
 noncomputable section
 namespace TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical
+
+open Arith Intertwining Whittaker.Genericity
 
 variable {n : ℕ} (α : Fin n → ℂˣ)
 local notation "ev" => MvPolynomial.eval (fun i => (α i : ℂ))
@@ -115,4 +113,4 @@ theorem normalizedTorusValue_schur_shape (ψ : Nv →* ℂˣ) (hψ : IsConductor
     congrArg (normalizedTorusValue v α ψ hψ.smoothGeneric) castShape_zero] at hh
   exact hh
 
-end TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical
+end

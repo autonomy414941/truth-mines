@@ -13,19 +13,14 @@ multiplicity and gives the vertical-strip recurrence.
 @[expose] public section
 
 open Matrix Set Topology Filter Representation
-open TruthMines.Core.LinearAlgebra.GeneralLinear
-open TruthMines.Core.NumberTheory.Arith
-open TruthMines.Core.NumberTheory.Automorphic
-open TruthMines.Core.NumberTheory.Automorphic.Minuscule
-open TruthMines.Core.NumberTheory.Automorphic.Intertwining
-open TruthMines.Core.NumberTheory.Automorphic.Whittaker
-open TruthMines.Core.NumberTheory.Automorphic.Whittaker.Genericity
 
 open scoped BigOperators
 set_option autoImplicit false
 noncomputable section
 
 namespace TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical
+
+open LinearAlgebra.GeneralLinear Arith Minuscule Intertwining Whittaker.Genericity
 
 variable {K : Type*} [Field K] [NumberField K] {n : ℕ} (v : FinPlace K)
 variable (α : Fin n → ℂˣ)
@@ -151,4 +146,4 @@ theorem minusculeWhittaker_pieri (ψ : Nv →* ℂˣ) (hψ : IsConductorZero v �
       ring
     _ = _ := (Finset.mul_sum _ _ _).symm
 
-end TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical
+end

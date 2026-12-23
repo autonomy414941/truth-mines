@@ -11,12 +11,12 @@ public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.Local
 @[expose] public section
 
 open Metric Set MeasureTheory MeasureTheory.Measure
-open TruthMines.Core.NumberTheory.Arith
-open TruthMines.Core.NumberTheory.Automorphic.Intertwining
 
 set_option autoImplicit false
 noncomputable section
 namespace TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical
+
+open Arith Intertwining
 
 variable {K : Type*} [Field K] [NumberField K] (v : FinPlace K)
 local notation "Fv" => Place.Completion (Place.fin v)
@@ -39,7 +39,7 @@ private theorem rootCutoff_mono : Monotone (rootCutoff v) := by
   change ‖x‖ ≤ v.step^i at hx
   exact hx.trans ((pow_right_strictMono₀ v.one_lt_step).monotone hij)
 
-private theorem rootCutoff_sdiff_eq_cell (m : ℕ) :
+theorem rootCutoff_sdiff_eq_cell (m : ℕ) :
     (rootCutoff v (m+1) : Set Fv) \ (rootCutoff v m : Set Fv) = simpleRootCell v (m+1) := by
   have H : StrictMono (fun i : ℕ => v.step^i) := pow_right_strictMono₀ v.one_lt_step
   ext x
@@ -60,7 +60,6 @@ private theorem rootCutoff_sdiff_eq_cell (m : ℕ) :
     rw [hk,show k+1=m+1 by omega]
 
 def charVal (χ : Multiplicative Fv →* ℂˣ) (x : Fv) : ℂ := (χ (Multiplicative.ofAdd x) : ℂ)
-
 
 private theorem integral_rootCutoff_zero (χ : Multiplicative (Place.Completion (Place.fin v)) →* ℂˣ)
     (hO : ∀ x : Fv, ‖x‖ ≤ 1 → χ (Multiplicative.ofAdd x) = 1) :
@@ -110,4 +109,4 @@ theorem integral_simpleRootCell_character (χ : Multiplicative (Place.Completion
   · rw [integral_rootCutoff_positive v χ ha hχ m (by omega)]
     simp [h]
 
-end TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical
+end

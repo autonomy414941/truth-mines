@@ -11,17 +11,12 @@ public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.Suppo
 @[expose] public section
 
 open Matrix
-open TruthMines.Core.LinearAlgebra.GeneralLinear
-open TruthMines.Core.NumberTheory.Arith
-open TruthMines.Core.NumberTheory.Automorphic
-open TruthMines.Core.NumberTheory.Automorphic.Intertwining
-open TruthMines.Core.NumberTheory.Automorphic.Whittaker
-open TruthMines.Core.NumberTheory.Automorphic.Whittaker.Exhaustion
-open TruthMines.Core.NumberTheory.Automorphic.Whittaker.Genericity
 
 set_option autoImplicit false
 noncomputable section
 namespace TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical
+
+open LinearAlgebra.GeneralLinear Arith Intertwining Whittaker.Exhaustion Whittaker.Genericity
 
 variable {K : Type*} [Field K] [NumberField K] {n : ℕ} (v : FinPlace K)
 local notation "Fv" => Place.Completion (Place.fin v)
@@ -109,4 +104,4 @@ theorem longSplit_level_iff_of_integral_base {i j : Fin n} (h : IsSimpleRoot i j
     simpa only [inv_mul_cancel_left] using hh
   · exact J.mul_mem hU'
 
-end TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical
+end

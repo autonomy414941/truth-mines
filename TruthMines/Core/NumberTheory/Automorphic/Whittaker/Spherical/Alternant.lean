@@ -9,7 +9,6 @@ public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.Pieri
 @[expose] public section
 
 open Matrix
-open TruthMines.Core.NumberTheory.Automorphic
 open scoped BigOperators
 
 set_option autoImplicit false
@@ -116,4 +115,4 @@ theorem centeredAlternant_add_eq_zero_of_ascent (m : Fin n → ℤ) (hm : Antito
     (α x : ℂ)^(((m+stepTuple J)+staircase (n := n)) j)
   rw [he]
 
-end TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical
+end

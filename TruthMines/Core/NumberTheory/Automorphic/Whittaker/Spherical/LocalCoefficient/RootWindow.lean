@@ -10,12 +10,13 @@ public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.Local
 @[expose] public section
 
 open Metric Set MeasureTheory MeasureTheory.Measure
-open TruthMines.Core.NumberTheory.Arith
 open scoped Classical
 
 set_option autoImplicit false
 noncomputable section
 namespace TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical
+
+open Arith
 
 variable {K : Type*} [Field K] [NumberField K] (v : FinPlace K)
 local notation "Fv" => Place.Completion (Place.fin v)
@@ -146,4 +147,4 @@ theorem character_window_fubini (χ : Multiplicative Fv →* ℂˣ)
       simp only [hpoint,integral_const_mul,integral_indicator (rootCutoff_measurable v m)]
       rw [character_integral_window v χ hO]
 
-end TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical
+end

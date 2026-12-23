@@ -12,17 +12,13 @@ vanishing on non-dominant diagonal powers.
 @[expose] public section
 
 open Matrix Set Topology Filter Representation
-open TruthMines.Core.LinearAlgebra.GeneralLinear
-open TruthMines.Core.NumberTheory.Arith
-open TruthMines.Core.NumberTheory.Automorphic
-open TruthMines.Core.NumberTheory.Automorphic.Intertwining
-open TruthMines.Core.NumberTheory.Automorphic.Whittaker
-open TruthMines.Core.NumberTheory.Automorphic.Whittaker.Genericity
 
 set_option autoImplicit false
 noncomputable section
 
 namespace TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical
+
+open LinearAlgebra.GeneralLinear Arith Intertwining Whittaker.Genericity
 
 variable {K : Type*} [Field K] [NumberField K] {n : ℕ} (v : FinPlace K)
 variable (α : Fin n → ℂˣ)
@@ -123,4 +119,4 @@ theorem sphericalWhittaker_torus_eq_zero_of_adjacent_ascent (ψ : Nv →* ℂˣ)
   have hp' : (ψ u : ℂ) = 1 := mul_right_cancel₀ hz (hp.symm.trans (one_mul _).symm)
   exact hne (Units.ext hp')
 
-end TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical
+end

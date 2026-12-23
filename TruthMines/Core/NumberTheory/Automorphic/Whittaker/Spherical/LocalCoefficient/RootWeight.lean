@@ -10,12 +10,12 @@ public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.Local
 @[expose] public section
 
 open Matrix Metric Set MeasureTheory MeasureTheory.Measure
-open TruthMines.Core.NumberTheory.Arith
-open TruthMines.Core.NumberTheory.Automorphic.Intertwining
 
 set_option autoImplicit false
 noncomputable section
 namespace TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical
+
+open Arith Intertwining
 
 variable {K : Type*} [Field K] [NumberField K] (v : FinPlace K)
 local notation "Fv" => Place.Completion (Place.fin v)
@@ -72,4 +72,4 @@ theorem integral_radialWeight_shell (r : ℂ) (χ : Multiplicative Fv →* ℂˣ
   · subst m; simp
   · simp [h]
 
-end TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical
+end

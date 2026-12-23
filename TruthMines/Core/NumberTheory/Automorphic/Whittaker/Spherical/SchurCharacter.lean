@@ -89,4 +89,4 @@ theorem eq_eval_schurTriangular_of_pieri (F : (Fin n → ℕ) → ℂ)
       rw [map_sub,map_mul]
       ring
 
-end TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical
+end
