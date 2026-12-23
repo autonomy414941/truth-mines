@@ -74,9 +74,11 @@ existing Wilson law, not a restatement of the classical Maxwell limit.
   four axes sends the open-box tree used here to the one in Eq. (3);
   the change in orientation signs leaves the real Maxwell quadratic
   form unchanged.
-- [Faria da Veiga and O'Carroll, Theorem 3](https://arxiv.org/html/2205.07376)
-  gives thermodynamic and ultraviolet stability bounds for the scaled full-model
-  $U(N)$ free energy, not the two-sided periodic $SU(N)$ constant-term estimate.
+- [Faria da Veiga and O’Carroll, published version](https://doi.org/10.1016/S0034-4877(25)00035-7)
+  give uniform thermodynamic and ultraviolet stability for scaled
+  Wilson partition functions with free and periodic boundary conditions
+  and groups $U(N)$ and $SU(N)$. Their bounds do not identify this common
+  weak-coupling constant with a vanishing finite-volume error.
 - [Eriksson, Theorem 1.5, v1](https://airr.science/papers/ARR-2026-70PXF1E9VQ9S49KY/versions/v1/ARR-2026-70PXF1E9VQ9S49KY-v1.pdf)
   gives an infinite-volume SU(2) weak-coupling lower bound; Theorem 1.4
   gives a different all-coupling lower bound. As a normalization check,
@@ -85,6 +87,10 @@ existing Wilson law, not a restatement of the classical Maxwell limit.
   $\tfrac14\log(2/\pi)-I_4/2$ per plaquette, after removing the bare
   $\beta$ shift of the trace-only action. This substitution is a
   paper check, not a separate Lean claim.
+- [Wang, §5](https://doi.org/10.5281/zenodo.25151061) discusses the SU(2)
+  vacuum pressure and vacuum-subtracted thermal pressure on even cylinders
+  with spatial lengths at least $\lfloor\beta^{1/4}\rfloor$. This overlaps the rank-two
+  pressure analysis, not the full rank, parity and volume regime here.
 - The repository's existing
   [finite-torus covariance and correlation-length proof](README.md)
   supplies the chart, linearization and tiling inputs, but has a different
