@@ -18,6 +18,12 @@ and adele ring.
   [Satake, §8.2](https://www.numdam.org/item/PMIHES_1963__18__5_0.pdf)
   for the local-field case, using a valuation-maximal pivot instead of a
   chosen uniformizer.
+- `Cartan.lean` proves the Cartan decomposition for all matrix ranks over an
+  arbitrary valuation subring, with the diagonal representative in dominant
+  order (`d j / d i` integral for `i ≤ j`), and specializes it to each Core
+  finite place. It instantiates the shared elimination framework of
+  `Core.LinearAlgebra.GeneralLinear.Bruhat` with the valuation as pivot
+  weight. Uniqueness of the dominant diagonal is not asserted.
 - `RankOne.lean` identifies the inverse Euler factor of the resulting
   rank-one parameter convention with the existing unramified
   `CFT.Hecke.eulerDen` from Core's Tate thesis modules.
@@ -48,6 +54,201 @@ right stabilizers for all vectors in the locally constant model
 (`unramifiedPrincipalSeries_isSmooth`). No Satake classification or
 Hecke-algebra isomorphism is assumed here.
 
+## Spherical standard intertwining integrals
+
+[Intertwining/GindikinKarpelevich.lean](Intertwining/GindikinKarpelevich.lean)
+proves `Intertwining.gindikinKarpelevich`: at every finite place, for every rank
+and Weyl element `w`, the standard integral
+`∫ f_α(w⁻¹ u g) du` on the existing normalized hyperspecial line converges
+absolutely and is the product of `(1 - q⁻¹ r)/(1 - r)` times
+`f_(α ∘ w⁻¹)(g)`. Each positive target root `(a,b)` with
+`w⁻¹ b < w⁻¹ a` contributes `r = α_(w⁻¹ b)/α_(w⁻¹ a)`; the convergence
+condition is `|r| < 1` for these roots. The integral is over the actual subgroup
+`U ∩ w U⁻ w⁻¹`, with its intersection with the hyperspecial group of mass
+one. This uses the standard complementary subgroup to the quotient in
+[Casselman (1980), Theorem 3.1 and Remark 3.3](https://www.numdam.org/article/CM_1980__40_3_387_0.pdf#page=15).
+The two-by-two corollary in [Intertwining/Calibration.lean](Intertwining/Calibration.lean)
+checks the root direction at the identity. Casselman's §3 assumes a regular
+inducing character; the directly convergent integral here needs only the
+stated inequalities for the inverted roots.
+
+The proof reuses `GeneralLinear.Gn.perm` and `Pattern.grp` over arbitrary
+coefficient universes. It splits the genuine normalized Haar at each adjacent
+Weyl step and applies Fubini only after proving absolute convergence. This
+provides the unramified standard-intertwiner input to the registered
+Rankin–Selberg direction: for a block interchange, the inverted roots are the
+cross-block character pairs in the usual `GL(m+n)` construction. See
+[Shahidi (1981), §2.3, Example 1](https://www.math.purdue.edu/~fshahidi/articles/Shahidi%20%5B1981%2C%2059pp%5D---On%20certain%20L-functions.pdf#page=29)
+for the `GL(m) × GL(n)` (L)-factor setting. That spherical result concerns
+only the convergence chamber. The following section adds local unramified
+rational continuation; ramified and global continuation and the
+Rankin–Selberg functional equation remain separate.
+
+## Normalized smooth Weyl intertwiners
+
+[Intertwining/Smooth/Theorem.lean](Intertwining/Smooth/Theorem.lean) builds a
+Mathlib representation equivalence `normalizedWeylEquiv` between the existing
+smooth unramified principal series with parameters `α` and `α ∘ w⁻¹`, for
+every finite place, rank and Weyl element. This equivalence uses the uniform
+domain that excludes `α_i/α_j = q` for ordered distinct indices. Equal
+parameters are allowed. `normalizedWeylMap_mul` proves twisted composition on
+this uniform domain for arbitrary Weyl products, not just reduced ones.
+
+The individual `normalizedWeylMapOn` requires only the ratios of the inverted
+roots for its own Weyl element to avoid `q`, not the full uniform condition.
+`normalizedWeylMap_eq_integral` holds on the entire inverted-root convergence
+chamber, which implies those specific inequalities without an independent
+genericity hypothesis. It identifies the map on every vector with the genuine
+inversion-unipotent Haar integral divided by the existing Gindikin–Karpelevich
+product. `normalizedWeylMapOn_spherical` gives the normalized vector at the
+twisted parameter on the whole individual nonpole domain.
+
+[Intertwining/Smooth/JointRationality.lean](Intertwining/Smooth/JointRationality.lean)
+gives finite-level polynomial numerators in all `α_i` and their inverses,
+with the common nonzero denominator `∏_(inverted roots) (1 - q⁻¹ r)` on that
+domain. The finite quotient is the actual compact group modulo any open right
+level; the coefficient formula is not an Iwahori-only proxy.
+
+The proof uses the genuine Iwasawa compact picture and the spherical
+Gindikin–Karpelevich bound to obtain absolute convergence. For the
+length-additive Haar change of coordinates and analytic dependence on the
+regular locus, compare
+[Casselman, §6.4, Theorem 6.4.4 and Remark 6.4.5](https://personal.math.ubc.ca/~cass/courses/seminar/casselman.pdf#page=64).
+The absolute shell estimates and polynomial identity here do not require
+distinct inducing characters. For normalization and the
+full product law, compare the universal
+Iwahori-fixed module of
+[Haines–Kottwitz–Prasad, §2.2, (2.2.1)–(2.2.2)](https://www.math.umd.edu/~tjh/IHA.apr.09.pdf#page=9).
+The proof here uses the exact integral on the two rank-two Iwahori cosets,
+then the cyclicity of the actual flag vector to get the inverse on the whole
+rank-two smooth representation. Restriction along each embedded rank-two
+block gives the inverse in arbitrary rank. There is no claim about ramified
+or global intertwiners, irreducibility, or an automorphic functional equation.
+
+## Minuscule spherical Hecke eigenvalues
+
+[Minuscule/Theorem.lean](Minuscule/Theorem.lean) computes the actual
+finite-place double-coset operator on the normalized unramified principal
+series for every rank and every minuscule degree. Write `K` for the
+standard integral subgroup, `q` for the cardinality of the residue field,
+and `a_I` for the diagonal with the existing uniformizer in the positions
+`I`. The operator sums once over each class `xK` inside `Ka_IK`. The generic
+`sphericalHeckeOperator` acts on the actual `K`-invariants of any complex
+representation and does not depend on representatives.
+
+The minuscule eigenvalue for `r = |I|` is
+`(√q)^(r(n-r)) e_r(α)`, where `e_r(α)` is the signed coefficient of
+the existing `SatakeParameter.eulerPolynomial`. See
+[Macdonald, Chapter V, §§2–4](https://math.berkeley.edu/~corteel/MATH249/macdonald.pdf#page=311)
+and [Li–Rapoport–Zhang, §3.4](https://doi.org/10.1007/s00229-024-01572-0) for the
+usual Satake transform normalization. Their `q_F` is the residue
+cardinality of the group field, denoted by `q` here. At rank two the
+one-uniformizer double coset gives `√q (α₀ + α₁)`, not the individual
+normalized vector value `α₀ / √q` at the diagonal.
+
+The integral conjugation criterion identifies classes with the images
+of the reduced matrices. The explicit Schubert charts then give a
+bijection with the varying pivot pattern and its free residue
+coordinates. Each cell has `q^d` representatives with the same Borel
+weight. The root count cancels the pattern-dependent exponent; the
+remaining square-free sum is the native Euler coefficient, including
+when inducing values coincide. Evaluation at the identity is sufficient
+by the existing fixed-line theorem. The package does not use or claim
+the whole Satake isomorphism, arbitrary spherical irreducibles, or a
+global multiplicity-one theorem.
+
+## Spherical Godement–Jacquet integral
+
+[GodementJacquet/SphericalIntegral.lean](GodementJacquet/SphericalIntegral.lean)
+proves the classical unramified standard local factor on the native
+finite-place general linear group, at arbitrary rank. Write `q` for the
+residue cardinality and `αᵢ` for the inducing parameters. The genuine
+spherical coefficient against the characteristic function of integral
+matrices, with determinant exponent `s + (n - 1)/2` and hyperspecial volume
+one, is absolutely integrable whenever `|αᵢ q^(-s)| < 1` for every i. Its
+integral is the reciprocal of the existing Satake Euler denominator
+(`GodementJacquet.sphericalZeta_eq_inv_eulerDen`).
+
+The proof identifies multiplicative Haar with the determinant density on
+the actual additive matrix space, computes its hyperspecial mass, and
+evaluates the integral by successive last-row shells. Each pivot is chosen
+only after passing to a fixed Tonelli fibre. The zero extension at singular
+matrices and the unaveraged-vector-to-coefficient Fubini step are explicit.
+See [Godement–Jacquet, Lemma 6.10](https://doi.org/10.1007/BFb0070263) and
+[Humphries, Eq. (1.1) and its spherical discussion](https://arxiv.org/pdf/1903.02031#page=1).
+No ramified formula, completed global integral, or converse theorem is
+claimed here.
+
+## Real Iwasawa factorization and Haar integration
+
+[RealWhittaker/RealIwasawa.lean](RealWhittaker/RealIwasawa.lean) proves
+existence of the upper-unipotent, strictly positive diagonal,
+and orthogonal factors of every actual real invertible matrix. Its diagonal
+is recovered from the trailing row Gram volumes used by the real spherical
+inducing vector. The upper unipotent is the existing long-cell subgroup with
+the ordinary strictly upper matrix entries as its coordinates.
+
+[RealWhittaker/IwasawaHaar.lean](RealWhittaker/IwasawaHaar.lean) proves that
+the normalized product pushes forward to genuine left Haar on the native
+real matrix group. The compact factor is the existing probability Haar on
+O(n). In positive diagonal coordinates the density against ordinary diagonal
+and unipotent entry Lebesgue measure is
+`(∏ᵢ 2/aᵢ) · (∏ᵢ<ⱼ aⱼ/aᵢ)`. Each 2 accounts for the signs placed in the
+orthogonal factor; the second product is the inverse Borel modulus.
+`realIwasawaMap_measurePreserving` states the full pushforward equality and
+`realGLHaar_iwasawa_lintegral` gives the corresponding Tonelli formula. The
+same normalization is available in ordinary positive upper-triangular
+entries via `realPositiveBorel_raw_lintegral`, with weight
+`2ⁿ ∏ᵢ aᵢ^{−(n−i)}` (zero-based indices).
+`realIwasawaHomeomorph` gives uniqueness and continuous dependence of the
+three factors; `realGLHaar_integrable_iff` and `realGLHaar_integral`
+transport genuine Bochner integrability and integration.
+
+[RealWhittaker/RealGLHaarSymmetry.lean](RealWhittaker/RealGLHaarSymmetry.lean)
+proves right invariance, inversion invariance, and transpose invariance
+for the same Haar normalization. For a left orthogonal-invariant integrand,
+`realGLHaar_lower_lintegral` gives the transposed upper-entry formula.
+The absolute determinant of multiplication
+on the full matrix space is the same on both sides. The result uses the
+probability compact-factor convention, not unscaled determinant-weighted
+matrix Lebesgue measure. Transport to a real Core place uses
+`Infinity.equivReal`, consistently with `Thesis.Place.dx_real`;
+this place transport is not part of the package.
+
+This is the real case of
+[Humphries, *Archimedean Newform Theory for GL(n)*, §2.1.4](https://www.cambridge.org/core/journals/journal-of-the-institute-of-mathematics-of-jussieu/article/archimedean-newform-theory-for-operatorname-mathrm-gln/5B8EF22457D0AAB4E6282B6ABEAC5032).
+It supplies the measure normalization for subsequent archimedean
+Godement–Jacquet and Whittaker/Stade integrals; it does not evaluate those
+integrals or assert a global functional equation.
+
+## The real spherical Godement–Jacquet integral
+
+[GodementJacquet/RealSphericalIntegral.lean](GodementJacquet/RealSphericalIntegral.lean)
+proves the real spherical case of
+[Humphries, Theorem 4.23 and Proposition 8.20](https://www.cambridge.org/core/journals/journal-of-the-institute-of-mathematics-of-jussieu/article/archimedean-newform-theory-for-operatorname-mathrm-gln/5B8EF22457D0AAB4E6282B6ABEAC5032).
+For every rank and every parameter family with Re(s + aᵢ) > 0, the true
+Godement–Jacquet integral of the normalized compact-picture coefficient
+against the matrix Schwartz Gaussian is absolutely convergent and equals
+∏ᵢ Γℝ(s + aᵢ). The measure is the same real Iwasawa Haar probability
+normalization on the compact factor described above.
+
+[RealWhittaker/SphericalVector.lean](RealWhittaker/SphericalVector.lean)
+uses the existing positive Gram diagonal for the inducing section.
+[GodementJacquet/RealGaussian.lean](GodementJacquet/RealGaussian.lean) turns
+the existing Euclidean Schwartz Gaussian into the actual matrix Gaussian
+and proves the upper-entry Mellin product. On the positive Borel, the
+determinant, normalized inducing character, and Haar powers leave exactly
+the exponent s + aᵢ − 1 on each positive diagonal. The off-diagonal
+Gaussians integrate to one. Finally, an absolutely integrable compact
+average gives the normalized matrix coefficient identity. The argument
+does not claim the nonspherical or complex-place case, or a global
+functional equation. To integrate this factor into the adelic API, the next
+step is to transport it through the existing real completion equivalence
+and compare its Haar normalization with the additive measure in
+[Arith/Thesis/LocalHaar.lean](../Arith/Thesis/LocalHaar.lean).
+The Fourier transform can use the Euclidean Frobenius coordinates; the
+exported matrix Schwartz function uses the operator norm.
+
 ## Unramified Hecke automorphic induction and its Galois-orbit fiber
 
 [HeckeInduction.lean](HeckeInduction.lean) extends
@@ -68,3 +269,231 @@ automorphic induction and its `Gal(L/F)`-orbit fiber at the level of local
 unramified `SatakeParameter` families and `CFT.Hecke` characters (distinct from
 the base-change character-twist descent fiber); it does not construct global
 cuspidal `GL_n(𝔸_F)` representations or prove the Satake isomorphism.
+
+## Unramified local base change, Mackey projection formulas, and Hecke base-change fibers
+
+[BaseChange.lean](BaseChange.lean) adds local unramified base change
+`SatakeParameter.baseChange` (raising Satake eigenvalues to the relative
+residue degree `w.relF i`), character twists `twist` / `twistHecke`, finite
+isobaric direct sums `finsetDirectSum`, complex conjugation `conj`,
+Rankin–Selberg tensor products `tensor` (bridged to
+`RankinSelberg.eigenProducts` via `complexEigenvalues_tensor_conj`), and
+all-rank unramified automorphic induction `SatakeParameter.induce` (recovering
+`induceUnramifiedHecke` at rank one). It proves all-rank Galois Mackey
+restriction `baseChange_induce_eq_finsetDirectSum` (with rank-one Hecke
+specialization `baseChange_induceUnramifiedHecke_eq_finsetDirectSum`), the
+Artin-reciprocity base-change kernel isomorphism
+`galCharEquivHeckeBaseChangeKer : (Gal(L/F) →* (↥qbar)ˣ) ≃* heckeBaseChangeKer e`
+(agreeing with `CFT.Descent.ann χ` when `L = χ.H`,
+`heckeBaseChangeKer_eq_descentAnn`), exact cardinality
+`card_heckeBaseChangeKer` (`Nat.card (Abelianization Gal(L/F))` for arbitrary
+finite Galois extensions, and `Module.finrank F L` when abelian),
+unramifiedness at base places unramified in `L / F`
+(`unramified_of_mem_heckeBaseChangeKer`), the all-rank
+principal-series global base-change fiber equivalences for finite-order Hecke
+character families (`Fin n → CFT.Hecke F`)
+`finsetDirectSum_ofUnramifiedHecke_baseChange_eventually_eq_iff` and
+`finsetDirectSum_ofUnramifiedHecke_baseChange_eventually_eq_iff_galChar`
+(`Equiv.Perm (Fin n) ⋉ (heckeBaseChangeKer e)^n`, specializing at `n = 1` to
+`ofUnramifiedHecke_baseChange_eventually_eq_iff`), and the all-rank abelian
+projection formula `induce_baseChange_eq_finsetDirectSum_twists` with local
+`L`-factor and Rankin–Selberg corollaries
+`eulerDen_baseChange_prod_above_eq_prod_twists` and
+`rankinSelberg_eulerDen_baseChange_prod_above_eq_prod_twists`. As in
+`Spherical.lean` and `HeckeInduction.lean`, these results cover the unramified
+local `SatakeParameter` side and global finite-order `CFT.Hecke`
+principal-series fibers; global cuspidal `GL_n(𝔸_F)` representations
+(beyond the continuous global cuspidal-function space, parabolic constant-term,
+and rank-two Whittaker periodization infrastructure in `Global/` below), Strong
+Multiplicity One for `n ≥ 2`, and the Arthur–Clozel trace-formula base-change
+lift remain separate work.
+
+## The finite residue Shintani norm
+
+[Shintani/FiniteWeights.lean](Shintani/FiniteWeights.lean) proves the
+general-linear case of [Shintani (1976), Lemma 2-6](https://www.jstage.jst.go.jp/article/jmath1948/28/2/28_2_396/_pdf#page=6)
+in its Lang form, as in
+[Vinroot, Proposition 2.1](https://www.math.wm.edu/~vinroot/ShintaniRealMM.pdf#page=3).
+For every extension of finite fields `K/k` and every rank,
+`Shintani.residueShintaniNorm` is a bijection from the q-Frobenius
+twisted conjugacy classes of the actual `GL(n,K)` to the
+ordinary conjugacy classes of `GL(n,k)`. It identifies the
+finite stabilizers and preserves normalized class sizes. The
+representative theorem matches the ordered product
+`X F(X) … F^(d−1)(X)`, where `d = [K:k]`, by conjugacy already over `K`.
+Our convention is `U⁻¹ X F(U)` and the forward ordered product;
+inverting the source matrix and target representative gives the
+reverse-product convention in Shintani's original paper.
+
+[Shintani/FiniteMatrixConjDescent.lean](Shintani/FiniteMatrixConjDescent.lean)
+proves the intrinsic converse: if a matrix over the base field is
+conjugate to the ordered norm over the finite extension, its ordinary
+base-field class is exactly the one returned by the bijection.
+Restriction of scalars converts matrix similarity to an isomorphism
+of direct powers of finite polynomial modules. Counting injections
+from finite test modules cancels the common power; no rational
+canonical form data is assumed.
+
+The proof derives matrix Hilbert 90 from linear independence of the
+distinct Frobenius homomorphisms and a basis of fixed columns, without
+division by the residue characteristic. A common coefficient period
+and the finite order of the first norm block give the two actual Lang
+surjections. To descend the norm conjugator from the algebraic closure
+to the extension field, a second Lang equation is solved in the units
+of the commutative algebra generated by the base norm. This does not
+assume semisimplicity or a prime-to-characteristic extension degree.
+
+[Shintani/FinitePlaceNorm.lean](Shintani/FinitePlaceNorm.lean) applies
+this package to the existing `finitePlaceIntegralSubgroup`, the
+minuscule `reduceIntegralGroup` map, and
+`Arith.Local` residue fields for compatible local completions. Every
+base residue class is obtained from an actual integral matrix. The
+fibers are precisely twisted conjugacy after reduction, with the
+conjugating matrix itself liftable to the extension integral subgroup.
+[Shintani/FinitePlaceCompatibility.lean](Shintani/FinitePlaceCompatibility.lean)
+uses the canonical Core embedding of completions for places lying over
+one another. Its reduction square is the one induced by the actual
+number-field inclusion; it also commutes with reduction on global
+integers. These are residue-level statements, not a norm on local
+integral points before reduction.
+
+The closest checked Lean predecessor is the
+[FLT development's `Def_TwistedNormClasses.lean`](https://github.com/TianyiPeng/fermats-last-theorem/blob/9e5f05a13048588eeef806e16f4cb2161801bc8a/Definitions/Def_TwistedNormClasses.lean).
+It already has ordered norm identities and a `GL(2)`
+cyclic-extension norm-class map. The result here is the bijection,
+centralizer and counting comparison for all ranks over finite fields,
+and its connection to the native integral subgroups. This is a
+finite residue input to Track 1.3, not Shintani's irreducible character
+lifting theorem, an identity of local-field orbital integrals, or
+Arthur–Clozel's automorphic base change theorem.
+
+## Closed discrete rational subgroup, parabolic constant terms, and rank-two Whittaker periodization
+
+The `Global/` subpackage builds the global adelic `GL_n(𝔸_K)` closed discrete
+rational subgroup, parabolic constant-term, right-translation representation on
+continuous cuspidal functions, and rank-two Fourier–Whittaker periodization
+layer on top of `AdelicGL n K` and Core's `Adele.dx K` / `Adele.psi` Haar and
+Fourier theory:
+
+- [Global/RationalLattice.lean](Global/RationalLattice.lean) defines the
+  diagonal rational embedding `rationalGL n K : GeneralLinearGroup (Fin n) K →* AdelicGL n K`
+  and the continuous single-place inclusion `placeGLEmbed n v : PlaceGL n v →* AdelicGL n K`
+  (`continuous_placeGLEmbed`, via `RestrictedProduct.mulSingleMonoidHom`), and proves
+  injectivity (`rationalGL_injective`), local-evaluation compatibility
+  (`adelicGLEval_rationalGL`, `adelicGLEval_placeGLEmbed_same`,
+  `adelicGLEval_placeGLEmbed_ne`), and discreteness and closedness of the rational
+  subgroup `GL_n(K)` inside `AdelicGL n K` (`discreteTopology_rationalGLRange`,
+  `isClosed_rationalGLRange`). It uses the shared
+  [`mirabolicSubgroup n R`](MirabolicSubgroup.lean) (`P_n`) and proves over every field `F` that `GL_n(F)`
+  is generated by `P_n(F)` and the single last adjacent transposition
+  `lastAdjacentSwap` for all `n ≥ 2` (`mirabolic_and_lastSwap_closure_eq_top`),
+  and at rank two by `P_2(F)` and `weylElement2 F = ((0, 1), (-1, 0))`
+  (`mirabolic2_and_weyl2_closure_eq_top`).
+- [Global/ConstantTerm.lean](Global/ConstantTerm.lean) proves covolume-one
+  normalization `adele_dx_domain_eq_one` for every additive fundamental domain of
+  `K` in `𝔸_K`, existence of compactly bounded exact fundamental domains
+  `exists_compact_exact_adele_domain`, and `Kˣ`-dilation Haar invariance
+  `adele_measurePreserving_mul_rationalUnit` (by comparing covolume-one fundamental
+  domains under `Kˣ`-scaling). For every upper-unitriangular root pattern
+  `r : Pattern n` (including all parabolic unipotent radicals `Pattern.ofLT f` and
+  maximal parabolic radicals `maximalParabolicPattern n p`), it constructs the
+  bi-invariant adelic Haar measure `PatternUnipotent.adelicHaar r K` via inductive
+  triangular shears, proves `PatternUnipotent.isHaarMeasure_adelicHaar` and
+  `PatternUnipotent.adelicHaar_fundamentalDomain_eq_one`
+  ($\operatorname{vol}(U_r(K) \backslash U_r(\mathbb{A}_K)) = 1$ modulo the unipotent
+  lattice `PatternUnipotent.rationalSubgroup r K`), defines
+  `PatternUnipotent.constantTerm r` and the continuous function-level cuspidality
+  predicate `IsCuspidalAutomorphicFunction` (with right-translation representation
+  `cuspidalRightAction n K` on `cuspidalFunctionSubmodule n K` and rank-one nonzero
+  witness `exists_ne_zero_isCuspidalAutomorphicFunction_rankOne`; no nonzero cuspidal
+  witness for `n ≥ 2` is constructed here), and proves the all-rank maximal-parabolic
+  cuspidality equivalence `isCuspidalAutomorphicFunction_iff_maximalConstantTerms_eq_zero`
+  (vanishing of constant terms along all `GL_n(K)`-conjugates of all proper standard
+  parabolic unipotent radicals reduces to the `n - 1` standard maximal parabolics;
+  compare [Cogdell–Piatetski-Shapiro (1994), §6, p. 189](https://www.numdam.org/item/PMIHES_1994__79__157_0.pdf)).
+- [Global/WhittakerPeriod.lean](Global/WhittakerPeriod.lean) constructs the
+  all-rank canonical global generic character
+  `globalGenericChar n K : Gn.N n (Adele K) →* ℂˣ` (`continuous_globalGenericChar`,
+  trivial on `N_n(K)`, non-degenerate on every simple root via
+  `exists_globalGenericChar_simpleRoot_ne_one`, and agreeing via
+  `globalGenericChar_comp_finitePlaceInversionEmbed` with
+  `Whittaker.StandardCharacter.standardGenericCharacter` on local inversion
+  unipotents at every finite place) and the right-translation-compatible global
+  Whittaker coefficient `globalWhittakerCoeff` (`globalWhittakerCoeff_mulRight`),
+  and derives the all-rank mirabolic-Weyl cuspidality criterion
+  `mirabolic_and_lastSwap_isCuspidal_iff` from generation and maximal-parabolic
+  reduction. At rank two, it proves the Fourier–Whittaker expansion
+  `rankTwo_fourierWhittaker_expansion` under pointwise absolute summability over
+  `Kˣ`, Whittaker injectivity on continuous cuspidal functions
+  `rankTwo_cuspidal_eq_zero_iff_whittaker_eq_zero` (via the Fourier–Whittaker
+  expansion on `K \ 𝔸_K` with trivial zero-term summability, requiring no analytic
+  summability hypothesis; compare Jacquet–Langlands, *Automorphic Forms on GL(2)*,
+  LNM 114 (1970), §11, Proposition 11.1.1), Whittaker recovery
+  `globalWhittakerCoeff_mirabolicWhittakerPeriod` and the mirabolic Whittaker
+  periodization criterion `mirabolicWhittakerPeriod_isCuspidal_iff` for generic
+  Whittaker functions `IsGlobalRankTwoWhittakerFunction` satisfying local normal
+  `Kˣ`-summability (`locally_normal_summable`: a neighborhood-uniform summable
+  majorant along `diag(α, 1)`; compare Jacquet–Langlands, LNM 114 (1970), §11,
+  proof of Theorem 11.3), the one-directional cuspidal-to-Whittaker recovery
+  `isGlobalRankTwoWhittakerFunction_of_cuspidal` under the same local normal
+  summability hypothesis, and an explicit nonzero satisfiability witness
+  `exists_ne_zero_isGlobalRankTwoWhittakerFunction`.
+
+Smooth/moderate-growth/$Z(\mathfrak{g})$-finite/$K$-finite automorphic-form
+conditions, topological continuity of the right-translation action, automatic
+rapid decay of cusp forms, global $L$-function functional-equation converse
+theorems (`[JL70, Theorem 11.3]`, `[CPS94, Theorem 1]`), higher-rank
+Shalika–Piatetski-Shapiro expansions for `n ≥ 3`, and Strong Multiplicity One
+remain separate.
+
+## Minimal-parabolic Whittaker uniqueness
+
+[Whittaker/PrincipalSeries.lean](Whittaker/PrincipalSeries.lean) proves the
+minimal-parabolic Rodier theorem for the actual smooth normalized unramified
+principal series. At any Core finite place and rank, every smooth character of
+the upper unipotent subgroup that is nontrivial on each simple root has a
+one-dimensional twisted Jacquet quotient. The induced representation may be
+reducible. The equivalence `Whittaker.whittakerCoinvariantsEquiv` is identified
+with the normalized Haar integral on the compactly supported open-cell
+vectors by `Whittaker.whittakerCoinvariantsEquiv_openCell`. The callable
+`Whittaker.whittakerFunctional` has the actual character covariance and is
+unique up to scalar. `Whittaker.StandardCharacter.standardGenericCharacter`
+gives a genuine smooth generic character at every finite place by reusing the
+arithmetic local additive character and its bounded dual unit ball.
+
+The argument uses the original Bruhat decomposition and the actual compact
+flag quotient, not a finite model of it. Southwest ranks separate the cells;
+a compact unipotent exhaustion and Mathlib's open-orbit theorem control compact supports
+on each locally closed cell. Compact averaging reuses
+[the existing fixed-vector theorem](CompactInvariants/Exactness.lean).
+Nonlongest cells are removed by a simple-root stabilizer whose character is
+nontrivial, and the free longest orbit is handled by the existing normalized
+unipotent Haar measure. See
+[Casselman–Shalika (1980), Corollaries 1.7–1.8](https://numdam.org/item/CM_1980__41_2_207_0.pdf#page=8).
+This is uniqueness and existence, not the explicit Casselman–Shalika
+spherical value formula or a claim of absolute convergence on arbitrary
+principal-series vectors.
+
+
+## Local mirabolic compact Whittaker tests
+
+[Whittaker/README.md](Whittaker/README.md) describes compact test realization
+on the shared mirabolic subgroup at finite places of number fields. The
+local API gives compact tests in arbitrary smooth generic representations
+and a common identity-normalized test whose two Whittaker evaluations
+agree on the whole mirabolic. The compact induction is irreducible and
+is contained in every nonzero smooth subrepresentation of the full
+algebraic Whittaker coinduction. Essentiality here concerns smooth
+subrepresentations only. The adopted global character restricts to the
+same standard finite-place character.
+
+## Local mirabolic exact sequence
+
+[Whittaker/README.md](Whittaker/README.md)
+describes the Bernstein–Zelevinsky exact sequence on the native smooth
+mirabolic representations at each finite place of a number field. The
+ordinary column quotient is the actual inflated lower-rank quotient,
+and its kernel is canonically identified with compact induction of the
+actual theta-coinvariants, naturally in the representation. This neither adds a second local field or
+representation model nor assumes the GL-to-mirabolic restriction
+injectivity theorem.

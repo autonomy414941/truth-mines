@@ -10,6 +10,57 @@ This module formalizes classical operator quantization, not the Yang–Mills mas
 * `EuclideanMeasure` builds actual Koopman pullbacks on Mathlib `L²(μ)` and identifies every shifted correlation `∫ conjugate(F(θx)) G(τ_t x) dμ` with a matrix coefficient of the completed transfer. Here measure preservation, the original integral site positivity, invariance of the positive-time subspace forward, and strong continuity on ambient `L²` are inputs; none of the conclusions about the physical semigroup is assumed.
 * The downstream `YangMills4DPlaquetteCorrelationLength.SitePhysicalHilbert` constructs the completed Hilbert space of the actual SU(N) Wilson site reflection for all even temporal extents and real couplings, including a unit vacuum. It makes no translation-invariance claim for the positive half of a finite circle.
 
+### Minimal Euclidean dilation of the physical transfer
+
+[Existence](EuclideanDilation/Existence.lean) and
+[uniqueness](EuclideanDilation/Uniqueness.lean) prove the converse to
+semigroup quantization in
+[Neeb–Ólafsson, Proposition 4.1](https://arxiv.org/pdf/1312.6161#page=20)
+([published version](https://doi.org/10.1007/s11785-014-0402-2)).
+Given a strongly continuous Hermitian contraction semigroup $C$ on a
+complex Hilbert space $H$, they construct a complete Euclidean Hilbert
+space $E$, a strongly continuous unitary translation group $U$ and a
+reflection-positive future $E_+$. The embedded slice $JH$ is the entire
+reflection-fixed part of $E_+$. Translations of $JH$ span a dense subspace
+of $E$. On the genuine OS completion, $qJ$ is a unitary from $H$ and
+intertwines $C$ with the physical transfer at every nonnegative time.
+
+The characterization of the slice makes the unitary between two such
+realizations unique once it must send $Jx$ to $J'x$ for every $x$.
+It intertwines the ambient groups and reflections and identifies the
+closed futures. This is a dilation in Euclidean time. The unitary group
+of real-time Hamiltonian evolution acts on the physical space itself.
+
+The proof uses the following identity.
+
+$$
+ \langle U_s Jx, U_t Jy\rangle_E=\langle x,C_{|s-t|}y\rangle_H.
+$$
+
+* [Kernel positivity](EuclideanDilation/Kernel.lean) follows by removing
+  the earliest time in a finite sum and completing a square. Mathlib's
+  vector-valued reproducing kernel space then gives $E$. Strong continuity
+  passes from individual kernel vectors to their closed span by isometry.
+* For $f\in E_+$ one has $f(-t)=C_t f(0)$ when $t\ge0$. The
+  [reflected form](EuclideanDilation/Future.lean) is exactly the inner
+  product of the values at zero. This proves the
+  [quotient identification](EuclideanDilation/Quantization.lean).
+* In any such realization a future vector orthogonal to all future
+  translates of the slice has zero physical image, so is also orthogonal
+  to all past translates. Cyclicity forces it to vanish. This
+  [minimality argument](EuclideanDilation/Minimal.lean) and the orbit
+  identity give uniqueness.
+
+The [measure version](EuclideanDilation/Measure.lean) recovers all
+reflected integrals of the original time action. The
+[Schwinger version](EuclideanDilation/Schwinger.lean) realizes every
+shifted polynomial pair of the existing intrinsic transfer and keeps the
+normalized vacuum fixed. In particular this applies to the scalar OS
+time data obtained from
+[bounded Wilson slice fields](../../../YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/BoundarySchwingerScaling.lean).
+It does not recover an original Euclidean field measure, rotation
+covariance, a non-vacuum excitation or a mass gap.
+
 ### Time-zero multiplication and ordered fields
 
 [TimeZeroSharp](TimeZeroSharp.lean) constructs the unique unital star
@@ -58,13 +109,56 @@ Let T be the positive one-step transfer for any [actual even-periodic infinite-v
 * for every continuous gauge-invariant observable F of a bounded future time window there is C_F with |C(F,F;n)| ≤ C_F rⁿ for every n ≥ 0;
 * for every two such F,G there is C_F,G with |C(F,G;n)| ≤ C_F,G rⁿ for every n ≥ 0.
 
-Here C(F,G;n) is the reflected, shifted integral under the given Wilson measure minus the conjugate of the mean of F times the mean of G. The rate r is common but the prefactors may vary. For r < 1 the spectral interval is a genuine gap above the chosen vacuum. The theorem does **not** show that any r < 1 exists, promote one empirical channel to all states, or take a continuum limit.
+Here C(F,G;n) is the reflected, shifted integral under the given Wilson measure minus the conjugate of the mean of F times the mean of G. The rate r is common but the prefactors may vary. For r < 1 the spectral interval is a genuine gap above the chosen vacuum. The theorem does **not** show that any r < 1 exists, promote one empirical channel to all states, or take a continuum limit. A rate is proved at [strong coupling](../../../YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/StrongCoupling.md).
 
 **Why these are the right test vectors.** The [actual observables](../../MeasureTheory/GaugeTheory/FutureObservables.lean) form a complex submodule: the sum of two time windows has the larger width, and scalar multiplication preserves a window. The existing [`denseRange_localQ`](../../../YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/Physical.lean) proves density of the **image itself**, not just its span. Projection onto Ω-perp is continuous and onto, so the centered images are dense there. `vacuumRestriction_apply_coe` shows that compression agrees with the true restricted dynamics. `localQ_connectedCoefficient` identifies the vacuum subtraction with the actual integrals, also at n = 0.
 
 **Classical basis.** [Lüscher, *Selected Topics in Lattice Field Theory*, §2.1, pp. 460–461](https://luscher.web.cern.ch/luscher/lectures/LesHouches88.pdf#page=11) gives the transfer-matrix interpretation and finite-spatial-volume spectral expansion. For the non-discrete case use [Teschl, *Mathematical Methods in Quantum Mechanics*, 2nd ed., §3.1, Theorems 3.7–3.8](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe.pdf#page=108). If an observable vector x has spectral weight above r+ε, its even moment is at least (r+ε)^(2n) times that weight. A bound C_x r^(2n) therefore forces the projection on [r+ε,∞) to annihilate x. A bounded projection annihilating a dense set is zero. This gives the converse for continuous as well as discrete spectra; no isolated eigenvalue is postulated. See [Osterwalder–Seiler, *Gauge field theories on a lattice*, DOI `10.1016/0003-4916(78)90039-8`](https://doi.org/10.1016/0003-4916%2878%2990039-8) for the gauge-theory framework.
 
 **Kernel-checked route.** `SpectralGap` identifies even moments with squared orbit norms; after rescaling by 1/r, the pointwise bounded-orbit argument gives ‖Tx‖ ≤ r‖x‖. `DenseSpectrum` passes to every vector by closedness and applies Mathlib's C*-norm/spectrum theorem. `VacuumSpectrum` projects to the actual vacuum complement. The Wilson specialization uses the single previously constructed Hilbert space, T, Ω, and exact measure correlations. No second Haar law, state space, transfer or approximation is introduced. The [finite-channel algebraic construction in #504](https://github.com/tomato414941/truth-mines/pull/504) is not used as a surrogate for this dense infinite-volume space.
+
+## Periodic traces and the zero-temperature limit
+
+[Thermal](Thermal/Data.lean) uses a positive operator with a Hilbert
+eigenbasis and nonzero, finite power traces. For period $p$, denote the
+power trace by $Z(p)$. A width-$w$ bounded insertion $A$ has mean
+$\mu=\operatorname{Tr}(T^{p-w}A)/Z(p)$. Put $B=A-\mu T^w$. Then
+
+$$C(n)=\operatorname{Tr}(T^{p-2w-n}B^*T^n B)/Z(p)$$
+
+[equals](Thermal/Connected.lean) the uncentered reflected pair minus
+$|\mu|^2$ when $2w+n<p$. [Lehmann](Thermal/Lehmann.lean)
+establishes the unconditional double sum over transfer eigenstates,
+with terms $\lambda_i^{p-2w-n}\lambda_j^n |B_{ji}|^2/Z(p)$. Each term
+is monotone in one of the two directions as $n$ changes. This controls
+the rounding error between twice a discrete delay and the discrete
+delay for twice the physical time.
+
+[Vacuum](Thermal/Vacuum.lean) gives
+$|\mu-\langle e_i,Ae_i\rangle/\lambda_i^w|^2
+\le (Z(p)/\lambda_i^p-1) C(0)$ for $2w<p$ and $\lambda_i>0$.
+[Zero](Thermal/Zero.lean) proves the zero-temperature projection formula
+at a simple maximal eigenvalue. Compare [Bulava et al., Eqs. (6)–(12)](https://arxiv.org/pdf/0708.2072#page=4)
+for the thermal trace, vacuum projection and spectral representation.
+The quantitative comparison is the operator estimate in
+[Bhattacharjee et al., version 1, §7.7, Lemma 14 and Proposition 4](https://doi.org/10.20944/preprints202611.1282.v1).
+Here $C(0)$ is real and nonnegative.
+
+[Covariance](Thermal/Covariance.lean) controls the approach to vacuum
+decay even when the operators vary with the mesh. Write
+$D=\operatorname{Tr}(T^{p-4w}(B^*B)^2)/Z(p)$ and
+$\eta=Z(p)^2/Z(2p)-1$. If $4w<p$, $2w+2n<p$, $b\ge0$ and
+$\eta\le b^p$, the estimate is
+
+$$|C(n)|\le (\eta+b^n)|C(0)|+\sqrt{\sqrt{\eta D}\,|C(2n)|}.$$
+
+[Spectrum](Thermal/Spectrum.lean) passes it to a given physical
+semigroup using $b=\exp(-ma)$, $m>0$, mesh $a\to0$, $ap\to\infty$,
+bounded physical widths and $\eta D\to0$ for each test. Convergence at
+$\lfloor t/a\rfloor$ for each fixed physical time on a dense family
+then gives the spectral interval $[0,\exp(-mt)]$ on the vacuum
+complement. The [periodic Wilson instance](../../MeasureTheory/GaugeTheory/README.md#finite-volume-vacuum-and-thermal-correlations)
+supplies the actual finite-volume transfer, vacuum and integrals.
 
 ## The logarithmic Hamiltonian and real time
 

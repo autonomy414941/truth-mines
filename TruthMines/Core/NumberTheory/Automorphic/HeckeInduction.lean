@@ -41,7 +41,9 @@ induction), this module extends `Automorphic.SatakeParameter` and
    (`Local.FrobeniusDensity`), and compact-group Artin character pairing (`Artin.pairing`,
    `CFT.Char.pair_toArtin`), equality of induced Satake parameters above all but finitely many
    rational primes (`∀ᶠ p : Nat.Primes in cofinite`) holds if and only if
-   `∃ σ : Gal(L/F), ψ₂ = ψ₁.baseChange σ.toRingHom` (`induceUnramifiedHecke_eventually_eq_iff`).
+   `∃ σ : Gal(L/F), ψ₂ = ψ₁.baseChange σ.toRingHom` (`induceUnramifiedHecke_eventually_eq_iff`),
+   via the shared degree-one Frobenius-density permutation theorem
+   `exists_perm_hecke_eq_of_eventually_degree_one_euler_sum_eq`.
 
 **Scope boundary.** Automorphic induction and its `Gal(L/F)`-orbit fiber are formalized here at the
 level of local unramified `SatakeParameter` families induced from finite-order `Arith.CFT.Hecke`
@@ -284,7 +286,8 @@ end SatakeParameter
 
 section GaloisInvariance
 
-private theorem mem_above_smul {F L : IntermediateField ℚ ℂ} [NumberField F] [NumberField L]
+/-- The Galois group `Gal(L/F)` permutes the finite places `Artin.above e v` lying over `v`. -/
+theorem mem_above_smul {F L : IntermediateField ℚ ℂ} [NumberField F] [NumberField L]
     (e : F ≤ L) (v : FinPlace F)
     (σ : letI := incAlg e; Gal(L/F)) (w : FinPlace L) :
     letI := incAlg e
@@ -293,6 +296,17 @@ private theorem mem_above_smul {F L : IntermediateField ℚ ℂ} [NumberField F]
   rw [Artin.mem_above, Artin.mem_above]
   change (σ • w).comap (algebraMap F L) = v ↔ w.comap (algebraMap F L) = v
   rw [FinPlace.comap_smul]
+
+/-- Pullback of a place `w ∈ Artin.above e v` along `σ : Gal(L/F)` stays in `Artin.above e v`. -/
+theorem mem_above_comap_gal {F L : IntermediateField ℚ ℂ}
+    [NumberField F] [NumberField L] (e : F ≤ L) (v : FinPlace F)
+    {w : FinPlace L} (hw : w ∈ Artin.above e v)
+    (σ : letI := incAlg e; Gal(L/F)) :
+    w.comap σ.toRingHom ∈ Artin.above e v := by
+  let := incAlg e
+  have hsw : σ.symm • w = w.comap σ.toRingHom := rfl
+  rw [← hsw]
+  exact (mem_above_smul e v σ.symm w).mpr hw
 
 /-- Galois invariance of unramified Hecke automorphic induction: for every `σ : Gal(L/F)`,
 `ψ` and `ψ.baseChange σ.toRingHom` have identical induced Satake parameters at every unramified
@@ -305,22 +319,15 @@ theorem SatakeParameter.induceUnramifiedHecke_baseChange_gal
     (σ : letI := incAlg e; Gal(L/F)) :
     letI := incAlg e
     SatakeParameter.induceUnramifiedHecke e (ψ.baseChange σ.toRingHom) v hdeg
-        (fun w hw =>
-          have hmem : w.comap σ.toRingHom ∈ Artin.above e v := by
-            have hsw : σ.symm • w = w.comap σ.toRingHom := rfl
-            rw [← hsw]
-            exact (mem_above_smul e v σ.symm w).mpr hw
-          (hψ _ hmem).baseChange rfl) =
+        (fun _w hw => (hψ _ (mem_above_comap_gal e v hw σ)).baseChange rfl) =
       SatakeParameter.induceUnramifiedHecke e ψ v hdeg hψ := by
   let := incAlg e
   rw [← SatakeParameter.eulerPolynomial_inj,
     SatakeParameter.eulerPolynomial_induceUnramifiedHecke,
     SatakeParameter.eulerPolynomial_induceUnramifiedHecke]
   refine Finset.prod_bij (fun w _ => w.comap σ.toRingHom) ?_ ?_ ?_ ?_
-  · intro w hw
-    have hsw : σ.symm • w = w.comap σ.toRingHom := rfl
-    rw [← hsw]
-    exact (mem_above_smul e v σ.symm w).mpr hw
+  · intro _w hw
+    exact mem_above_comap_gal e v hw σ
   · intro w₁ _ w₂ _ hEq
     have hcomp : ∀ u : FinPlace L, (u.comap σ.toRingHom).comap σ.symm.toRingHom = u :=
       FinPlace.comap_smul_self σ.symm
@@ -360,7 +367,8 @@ private theorem coeff_zero_prod_one_sub_C_mul_X {R ι : Type*} [CommRing R]
       ring
     rw [hsplit, coeff_sub, coeff_C_mul, coeff_mul_X_zero, mul_zero, sub_zero, ih]
 
-private theorem coeff_one_prod_one_sub_C_mul_X {R ι : Type*} [CommRing R]
+/-- Linear coefficient of a finite product of inverse degree-one Euler factors `∏ (1 - a_i X)`. -/
+theorem coeff_one_prod_one_sub_C_mul_X {R ι : Type*} [CommRing R]
     (s : Finset ι) (a : ι → R) :
     (∏ i ∈ s, (1 - C (a i) * X)).coeff 1 = - ∑ i ∈ s, a i := by
   induction s using Finset.induction_on with
@@ -375,6 +383,9 @@ private theorem coeff_one_prod_one_sub_C_mul_X {R ι : Type*} [CommRing R]
       coeff_zero_prod_one_sub_C_mul_X, mul_one, ih]
     ring
 
+/-- Character-orthogonality extraction on a compact topological group: if two finite sums of
+continuous finite-order characters agree pointwise, every summand on the right occurs on the
+left. -/
 private theorem exists_char_eq_of_pointwise_sum_eq
     {G I : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G]
     [Fintype I] (α : I → CFT.Char G) (β : I → CFT.Char G) (i₀ : I)
@@ -407,39 +418,67 @@ private theorem exists_char_eq_of_pointwise_sum_eq
   · exact ⟨i, heq.symm⟩
   · exact (hi rfl).elim
 
-private theorem above_unramified_relF_sum
+/-- For any extension of number fields `e : F ≤ L` and any finite base place `v : FinPlace F`,
+the relative local degrees `(Place.fin w).relDeg (inc e)` over `w ∈ Artin.above e v` sum to
+`[L : F]`. -/
+theorem above_relDeg_sum
+    {F L : IntermediateField ℚ ℂ} [NumberField F] [NumberField L]
+    (e : F ≤ L) (v : FinPlace F) :
+    letI := incAlg e
+    ∑ w ∈ Artin.above e v, (Place.fin w).relDeg (inc e) = Module.finrank F L := by
+  let := incAlg e
+  have hbij :
+      ∑ w ∈ Artin.above e v, (Place.fin w).relDeg (inc e) =
+        ∑ w : FinPlace.Above (inc e) v, (Place.fin w.1).relDeg (inc e) := by
+    symm
+    refine Finset.sum_bij (fun w _ => w.1) ?_ ?_ ?_ ?_
+    · intro w _; exact (Artin.mem_above e v).mpr w.2
+    · intro w₁ _ w₂ _ h; exact Subtype.ext h
+    · intro w hw; exact ⟨⟨w, (Artin.mem_above e v).mp hw⟩, Finset.mem_univ _, rfl⟩
+    · intro _ _; rfl
+  have hsum2 :
+      ∑ w : FinPlace.Above (inc e) v, (Place.fin w.1).relDeg (inc e) =
+        ∑ u : Place.Above (inc e) (Place.fin v), u.1.relDeg (inc e) :=
+    (FinPlace.aboveEquiv (inc e) v).sum_comp fun u => u.1.relDeg (inc e)
+  rw [hbij, hsum2]
+  exact Place.sum_relDeg F L (Place.fin v)
+
+/-- If every place `w` of `L` above `v` is absolutely unramified (`w.e = 1`), then the relative
+residue degrees above `v` sum to `[L : F]`. -/
+theorem above_unramified_relF_sum
     {F L : IntermediateField ℚ ℂ} [NumberField F] [NumberField L]
     (e : F ≤ L) (v : FinPlace F)
     (hunram : ∀ w ∈ Artin.above e v, w.e = 1) :
     letI := incAlg e
     ∑ w ∈ Artin.above e v, w.relF (inc e) = Module.finrank F L := by
   let := incAlg e
-  have hrelE : ∀ w ∈ Artin.above e v, w.relE (inc e) = 1 := by
-    intro w hw
-    have he := FinPlace.e_eq ((Artin.mem_above e v).mp hw)
-    rw [hunram w hw] at he
-    exact Nat.eq_one_of_mul_eq_one_left he.symm
-  have hsum1 :
-      ∑ w ∈ Artin.above e v, w.relF (inc e) =
-        ∑ w : FinPlace.Above (inc e) v, (Place.fin w.1).relDeg (inc e) := by
-    have hbij :
-        ∑ w : FinPlace.Above (inc e) v, (Place.fin w.1).relDeg (inc e) =
-          ∑ w ∈ Artin.above e v, (Place.fin w).relDeg (inc e) := by
-      refine Finset.sum_bij (fun w _ => w.1) ?_ ?_ ?_ ?_
-      · intro w _; exact (Artin.mem_above e v).mpr w.2
-      · intro w₁ _ w₂ _ h; exact Subtype.ext h
-      · intro w hw; exact ⟨⟨w, (Artin.mem_above e v).mp hw⟩, Finset.mem_univ _, rfl⟩
-      · intro _ _; rfl
-    rw [hbij]
-    refine Finset.sum_congr rfl fun w hw => ?_
-    rw [FinPlace.relDeg_fin, hrelE w hw, one_mul]
-  rw [hsum1]
-  have hsum2 :
-      ∑ w : FinPlace.Above (inc e) v, (Place.fin w.1).relDeg (inc e) =
-        ∑ u : Place.Above (inc e) (Place.fin v), u.1.relDeg (inc e) :=
-    (FinPlace.aboveEquiv (inc e) v).sum_comp fun u => u.1.relDeg (inc e)
-  rw [hsum2]
-  exact Place.sum_relDeg F L (Place.fin v)
+  rw [← above_relDeg_sum e v]
+  refine Finset.sum_congr rfl fun w hw => ?_
+  have he := FinPlace.e_eq ((Artin.mem_above e v).mp hw)
+  rw [hunram w hw] at he
+  rw [FinPlace.relDeg_fin, Nat.eq_one_of_mul_eq_one_left he.symm, one_mul]
+
+/-- Conversely, if the relative residue degrees above `v` sum to `[L : F]`, then every place
+`w ∈ Artin.above e v` has relative ramification index `w.relE (inc e) = 1`. -/
+theorem above_relE_eq_one_of_relF_sum
+    {F L : IntermediateField ℚ ℂ} [NumberField F] [NumberField L]
+    (e : F ≤ L) (v : FinPlace F)
+    (hdeg : letI := incAlg e; ∑ w ∈ Artin.above e v, w.relF (inc e) = Module.finrank F L)
+    {w : FinPlace L} (hw : w ∈ Artin.above e v) :
+    letI := incAlg e
+    w.relE (inc e) = 1 := by
+  let := incAlg e
+  have hle : ∀ u ∈ Artin.above e v, u.relF (inc e) ≤ (Place.fin u).relDeg (inc e) := by
+    intro u hu
+    rw [FinPlace.relDeg_fin]
+    have he := FinPlace.e_eq ((Artin.mem_above e v).mp hu)
+    have hu_pos : 0 < u.e := u.e_pos
+    rw [he] at hu_pos
+    exact Nat.le_mul_of_pos_left _ (Nat.pos_of_ne_zero (right_ne_zero_of_mul hu_pos.ne'))
+  have hEq := (Finset.sum_eq_sum_iff_of_le hle).mp (hdeg.trans (above_relDeg_sum e v).symm) w hw
+  rw [FinPlace.relDeg_fin] at hEq
+  exact Nat.mul_right_cancel (FinPlace.relF_pos (inc e) w)
+    (by simpa only [one_mul] using hEq.symm)
 
 private theorem sum_gal_euler_eq_of_degree_one
     {F L : IntermediateField ℚ ℂ} [NumberField F] [NumberField L]
@@ -474,10 +513,7 @@ private theorem sum_gal_euler_eq_of_degree_one
     rw [hw_f1] at hf
     exact Nat.eq_one_of_mul_eq_one_left hf.symm
   let Φ : Gal(L/F) → FinPlace L := fun σ => w.comap σ.toRingHom
-  have hΦ_mem : ∀ σ : Gal(L/F), Φ σ ∈ Artin.above e v := fun σ => by
-    have hsw : σ.symm • w = Φ σ := rfl
-    rw [← hsw]
-    exact (mem_above_smul e v σ.symm w).mpr hw_mem
+  have hΦ_mem : ∀ σ : Gal(L/F), Φ σ ∈ Artin.above e v := mem_above_comap_gal e v hw_mem
   have hΦ_relF : ∀ σ : Gal(L/F), (Φ σ).relF (inc e) = 1 := fun σ => by
     have hsw : σ.symm • w = Φ σ := rfl
     rw [← hsw]
@@ -531,6 +567,160 @@ private theorem sum_gal_euler_eq_of_degree_one
   rw [map_sum, map_sum]
   exact hcoeff
 
+private theorem exists_perm_char_eq_of_pointwise_sum_eq_fin
+    {G : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] :
+    ∀ {n : ℕ} (α β : Fin n → CFT.Char G),
+      (∀ g : G, ∑ j : Fin n, (α j g : qbar) = ∑ j : Fin n, (β j g : qbar)) →
+      ∃ π : Equiv.Perm (Fin n), ∀ j : Fin n, β j = α (π j)
+  | 0, _, _, _ => ⟨Equiv.refl (Fin 0), fun j => Fin.elim0 j⟩
+  | n + 1, α, β, hsum => by
+      obtain ⟨i₀, hi₀⟩ := exists_char_eq_of_pointwise_sum_eq α β (Fin.last n) hsum
+      let σ₀ : Equiv.Perm (Fin (n + 1)) := Equiv.swap i₀ (Fin.last n)
+      have hlast : α (σ₀ (Fin.last n)) = β (Fin.last n) := by
+        dsimp only [σ₀]
+        rw [Equiv.swap_apply_right]
+        exact hi₀
+      have hsum_init : ∀ g : G,
+          ∑ j : Fin n, (α (σ₀ j.castSucc) g : qbar) =
+            ∑ j : Fin n, (β j.castSucc g : qbar) := by
+        intro g
+        have htot :
+            ∑ j : Fin (n + 1), (α (σ₀ j) g : qbar) =
+              ∑ j : Fin (n + 1), (β j g : qbar) :=
+          (Equiv.sum_comp σ₀ fun j => (α j g : qbar)).trans (hsum g)
+        rw [Fin.sum_univ_castSucc, Fin.sum_univ_castSucc, hlast] at htot
+        exact add_right_cancel htot
+      obtain ⟨π₀, hπ₀⟩ :=
+        exists_perm_char_eq_of_pointwise_sum_eq_fin
+          (fun j : Fin n => α (σ₀ j.castSucc)) (fun j : Fin n => β j.castSucc) hsum_init
+      let π₁ : Equiv.Perm (Fin (n + 1)) :=
+        { toFun := Fin.lastCases (Fin.last n) (fun j => (π₀ j).castSucc)
+          invFun := Fin.lastCases (Fin.last n) (fun j => (π₀.symm j).castSucc)
+          left_inv := fun k => by
+            refine Fin.lastCases ?_ (fun j => ?_) k <;> simp
+          right_inv := fun k => by
+            refine Fin.lastCases ?_ (fun j => ?_) k <;> simp }
+      refine ⟨π₁.trans σ₀, fun k => ?_⟩
+      refine Fin.lastCases ?_ (fun j => ?_) k
+      · simp [π₁, hlast]
+      · simpa [π₁] using hπ₀ j
+
+private theorem exists_frobenius_in_common_ker
+    {L : IntermediateField ℚ ℂ} [NumberField L] [Local.FrobeniusDensity]
+    {ι_idx : Type*} [Finite ι_idx] (α β : ι_idx → CFT.GalChar L)
+    {P : Nat.Primes → Prop} (hP : ∀ᶠ p : Nat.Primes in cofinite, P p) (τ : GK L) :
+    ∃ (g : GK L) (p : Nat.Primes) (_ : P p) (ι : qbar →+* Local.Qpbar p),
+      (∀ i : ι_idx, g * τ ∈ (α i).ker) ∧
+      (∀ i : ι_idx, g * τ ∈ (β i).ker) ∧
+      Local.localField L ι = ⊥ ∧
+      Local.IsGeoFrobK L ι g := by
+  let U : Subgroup (GK L) := (⨅ i : ι_idx, (α i).ker) ⊓ (⨅ i : ι_idx, (β i).ker)
+  have hU_open : IsOpen (U : Set (GK L)) := by
+    have hset : (U : Set (GK L)) =
+        (⋂ i : ι_idx, ((α i).ker : Set (GK L))) ∩
+          (⋂ i : ι_idx, ((β i).ker : Set (GK L))) := by
+      ext g; simp [U]
+    rw [hset]
+    exact (isOpen_iInter_of_finite fun i => (α i).isOpen_ker).inter
+      (isOpen_iInter_of_finite fun i => (β i).isOpen_ker)
+  let W : Set (GK L) := {g : GK L | g * τ ∈ U}
+  have hW_open : IsOpen W := by
+    change IsOpen ((fun g : GK L => g * τ) ⁻¹' (U : Set (GK L)))
+    exact hU_open.preimage (continuous_id.mul continuous_const)
+  have hτ_mem : τ⁻¹ ∈ W := by
+    show τ⁻¹ * τ ∈ U
+    rw [inv_mul_cancel]
+    exact U.one_mem
+  obtain ⟨g, ⟨hgW, ⟨p, hpP, ι, hbot, hgFrob⟩⟩⟩ :=
+    mem_closure_iff.mp (Local.FrobeniusDensity.dense L P hP τ⁻¹) W hW_open hτ_mem
+  exact ⟨g, p, hpP, ι, Subgroup.mem_iInf.mp hgW.1, Subgroup.mem_iInf.mp hgW.2, hbot, hgFrob⟩
+
+private theorem galChar_eval_eq_hecke_euler_of_isGeoFrobK
+    {L : IntermediateField ℚ ℂ} [NumberField L] {p : Nat.Primes}
+    (ι : qbar →+* Local.Qpbar p) {g τ : GK L} (hgFrob : Local.IsGeoFrobK L ι g)
+    (χ : CFT.GalChar L) (φ : CFT.Hecke L)
+    (hφ_unram : φ.Unramified (Local.finPlace L ι))
+    (hfm : CFT.FrobMatch χ φ ι) (hker : g * τ ∈ χ.ker) :
+    (χ τ : qbar) = φ.euler (Local.finPlace L ι) := by
+  obtain ⟨s, hs, hgs⟩ := (Local.isGeoFrobK_iff L ι).mp hgFrob
+  have hg_val : χ g = (φ.euler (Local.finPlace L ι))⁻¹ := hgs ▸ (hfm.at_frob hs)
+  have hgτ : χ (g * τ) = 1 := hker
+  rw [map_mul, hg_val] at hgτ
+  have heul_ne : φ.euler (Local.finPlace L ι) ≠ 0 := φ.euler_ne_zero.mpr hφ_unram
+  calc
+    (χ τ : qbar) = (φ.euler (Local.finPlace L ι) * (φ.euler (Local.finPlace L ι))⁻¹) * χ τ := by
+      rw [mul_inv_cancel₀ heul_ne, one_mul]
+    _ = φ.euler (Local.finPlace L ι) * ((φ.euler (Local.finPlace L ι))⁻¹ * χ τ) := mul_assoc ..
+    _ = φ.euler (Local.finPlace L ι) * 1 := by rw [hgτ]
+    _ = φ.euler (Local.finPlace L ι) := mul_one _
+
+/-- **Chebotarev–Reciprocity Permutation Identification for Finite-Order Hecke Families**:
+for any finite index type `ι_idx` and any two families of finite-order Hecke characters
+`ψ_fam, φ_fam : ι_idx → CFT.Hecke L`, if above all but finitely many rational primes every
+degree-one place `w : FinPlace L` is unramified for all `ψ_fam i` and `φ_fam i` and satisfies
+`∑ i : ι_idx, (ψ_fam i).euler w = ∑ i : ι_idx, (φ_fam i).euler w`, then `φ_fam` is a permutation
+of `ψ_fam`. -/
+theorem exists_perm_hecke_eq_of_eventually_degree_one_euler_sum_eq
+    {L : IntermediateField ℚ ℂ} [NumberField L]
+    {ι_idx : Type*} [Fintype ι_idx] (ψ_fam φ_fam : ι_idx → CFT.Hecke L)
+    (h : ∀ᶠ p : Nat.Primes in cofinite,
+      ∀ w : FinPlace L, w.resPrime = p → w.deg = 1 →
+        (∀ i : ι_idx, (ψ_fam i).Unramified w) ∧
+        (∀ i : ι_idx, (φ_fam i).Unramified w) ∧
+        (∑ i : ι_idx, (ψ_fam i).euler w) = ∑ i : ι_idx, (φ_fam i).euler w) :
+    ∃ π : Equiv.Perm ι_idx, ∀ i : ι_idx, φ_fam i = ψ_fam (π i) := by
+  have : Thesis.LTheory.{0} := Thesis.assemblyStepLTheory
+  have : CFT.Full := ExtendedRiemannHypothesis.classFieldTheory
+  have : Local.FrobeniusDensity := Local.FrobeniusDensity.assemblyStep
+  let α : ι_idx → CFT.GalChar L := fun i => (ψ_fam i).galois
+  let β : ι_idx → CFT.GalChar L := fun i => (φ_fam i).galois
+  have hmatch₁ : ∀ᶠ p : Nat.Primes in cofinite,
+      ∀ (i : ι_idx) (ι : qbar →+* Local.Qpbar p), CFT.FrobMatch (α i) (ψ_fam i) ι :=
+    Filter.eventually_all.mpr fun i =>
+      CFT.match_iff_frobMatch.mp (CFT.Hecke.match_galois (ψ_fam i))
+  have hmatch₂ : ∀ᶠ p : Nat.Primes in cofinite,
+      ∀ (i : ι_idx) (ι : qbar →+* Local.Qpbar p), CFT.FrobMatch (β i) (φ_fam i) ι :=
+    Filter.eventually_all.mpr fun i =>
+      CFT.match_iff_frobMatch.mp (CFT.Hecke.match_galois (φ_fam i))
+  let P : Nat.Primes → Prop := fun p =>
+    (∀ (i : ι_idx) (ι : qbar →+* Local.Qpbar p), CFT.FrobMatch (α i) (ψ_fam i) ι) ∧
+    (∀ (i : ι_idx) (ι : qbar →+* Local.Qpbar p), CFT.FrobMatch (β i) (φ_fam i) ι) ∧
+    (∀ w : FinPlace L, w.resPrime = p → w.deg = 1 →
+      (∀ i : ι_idx, (ψ_fam i).Unramified w) ∧
+      (∀ i : ι_idx, (φ_fam i).Unramified w) ∧
+      (∑ i : ι_idx, (ψ_fam i).euler w) = ∑ i : ι_idx, (φ_fam i).euler w)
+  have hP : ∀ᶠ p : Nat.Primes in cofinite, P p := by
+    filter_upwards [hmatch₁, hmatch₂, h] with p h1 h2 h3
+    exact ⟨h1, h2, h3⟩
+  have hpointwise : ∀ τ : GK L,
+      ∑ i : ι_idx, (α i τ : qbar) = ∑ i : ι_idx, (β i τ : qbar) := by
+    intro τ
+    obtain ⟨g, p, hpP, ι, hker₁, hker₂, hbot, hgFrob⟩ :=
+      exists_frobenius_in_common_ker α β hP τ
+    let w := Local.finPlace L ι
+    have hw_p : w.resPrime = p := Subtype.ext (Local.resPrime_finPlace L ι)
+    have hw_deg : w.deg = 1 := (Local.localField_eq_bot_iff L ι).mp hbot
+    obtain ⟨h₁_w, h₂_w, hsum_eul⟩ := hpP.2.2 w hw_p hw_deg
+    have hα_val : ∀ i : ι_idx, (α i τ : qbar) = (ψ_fam i).euler w := fun i =>
+      galChar_eval_eq_hecke_euler_of_isGeoFrobK ι hgFrob (α i) (ψ_fam i) (h₁_w i)
+        (hpP.1 i ι) (hker₁ i)
+    have hβ_val : ∀ i : ι_idx, (β i τ : qbar) = (φ_fam i).euler w := fun i =>
+      galChar_eval_eq_hecke_euler_of_isGeoFrobK ι hgFrob (β i) (φ_fam i) (h₂_w i)
+        (hpP.2.1 i ι) (hker₂ i)
+    simp_rw [hα_val, hβ_val]
+    exact hsum_eul
+  let eqv := Fintype.equivFin ι_idx
+  have hpointwise_fin : ∀ τ : GK L,
+      ∑ j : Fin (Fintype.card ι_idx), (α (eqv.symm j) τ : qbar) =
+        ∑ j : Fin (Fintype.card ι_idx), (β (eqv.symm j) τ : qbar) := fun τ => by
+    rw [eqv.symm.sum_comp (fun i => (α i τ : qbar)),
+      eqv.symm.sum_comp (fun i => (β i τ : qbar)), hpointwise τ]
+  obtain ⟨π_fin, hπ_fin⟩ :=
+    exists_perm_char_eq_of_pointwise_sum_eq_fin (fun j => α (eqv.symm j))
+      (fun j => β (eqv.symm j)) hpointwise_fin
+  refine ⟨eqv.trans (π_fin.trans eqv.symm), fun i => CFT.heckeEquiv.symm.injective ?_⟩
+  simpa [Equiv.trans_apply] using hπ_fin (eqv i)
+
 /-- **Unconditional Galois Automorphic-Induction Fiber Theorem**
 (Hecke-character case, at the level of unramified Satake parameters):
 for any finite Galois extension `e : F ≤ L` and any finite-order Hecke characters
@@ -553,11 +743,6 @@ theorem galois_orbit_of_induceUnramifiedHecke_eventually_eq
     letI := incAlg e
     ∃ σ : Gal(L/F), ψ₂ = ψ₁.baseChange σ.toRingHom := by
   let := incAlg e
-  have : Thesis.LTheory.{0} := Thesis.assemblyStepLTheory
-  have : CFT.Full := ExtendedRiemannHypothesis.classFieldTheory
-  have : Local.FrobeniusDensity := Local.FrobeniusDensity.assemblyStep
-  let α : Gal(L/F) → CFT.GalChar L := fun σ => (ψ₁.baseChange σ.toRingHom).galois
-  let β : Gal(L/F) → CFT.GalChar L := fun σ => (ψ₂.baseChange σ.toRingHom).galois
   have hunram₁ : ∀ᶠ p : Nat.Primes in cofinite,
       ∀ ι : qbar →+* Local.Qpbar p, ψ₁.Unramified (Local.finPlace L ι) :=
     CFT.eventually_finPlace.mp ψ₁.eventually_unramified
@@ -584,120 +769,38 @@ theorem galois_orbit_of_induceUnramifiedHecke_eventually_eq
     have hfp : Local.finPlace L ι = w := congrArg Subtype.val hι
     rw [← hfp]
     exact hp ι
-  have hmatch₁ : ∀ᶠ p : Nat.Primes in cofinite,
-      ∀ (σ : Gal(L/F)) (ι : qbar →+* Local.Qpbar p),
-        CFT.FrobMatch (α σ) (ψ₁.baseChange σ.toRingHom) ι :=
-    Filter.eventually_all.mpr fun σ =>
-      CFT.match_iff_frobMatch.mp (CFT.Hecke.match_galois (ψ₁.baseChange σ.toRingHom))
-  have hmatch₂ : ∀ᶠ p : Nat.Primes in cofinite,
-      ∀ (σ : Gal(L/F)) (ι : qbar →+* Local.Qpbar p),
-        CFT.FrobMatch (β σ) (ψ₂.baseChange σ.toRingHom) ι :=
-    Filter.eventually_all.mpr fun σ =>
-      CFT.match_iff_frobMatch.mp (CFT.Hecke.match_galois (ψ₂.baseChange σ.toRingHom))
-  let P : Nat.Primes → Prop := fun p =>
-    (∀ w : FinPlace L, w.resPrime = p → w.e = 1) ∧
-    (∀ w : FinPlace L, w.resPrime = p → ψ₁.Unramified w) ∧
-    (∀ w : FinPlace L, w.resPrime = p → ψ₂.Unramified w) ∧
-    (∀ (σ : Gal(L/F)) (ι : qbar →+* Local.Qpbar p),
-      CFT.FrobMatch (α σ) (ψ₁.baseChange σ.toRingHom) ι) ∧
-    (∀ (σ : Gal(L/F)) (ι : qbar →+* Local.Qpbar p),
-      CFT.FrobMatch (β σ) (ψ₂.baseChange σ.toRingHom) ι) ∧
-    (∀ (v : FinPlace F), v.resPrime = p →
-      ∀ (hdeg : ∑ w ∈ Artin.above e v, w.relF (inc e) = Module.finrank F L)
-        (h₁ : ∀ w ∈ Artin.above e v, ψ₁.Unramified w)
-        (h₂ : ∀ w ∈ Artin.above e v, ψ₂.Unramified w),
-        SatakeParameter.induceUnramifiedHecke e ψ₁ v hdeg h₁ =
-          SatakeParameter.induceUnramifiedHecke e ψ₂ v hdeg h₂)
-  have hP : ∀ᶠ p : Nat.Primes in cofinite, P p := by
-    filter_upwards [hinert_L, hunram₁_p, hunram₂_p, hmatch₁, hmatch₂, heq] with
-      p h1 h2 h3 h4 h5 h6
-    exact ⟨h1, h2, h3, h4, h5, h6⟩
-  have hpointwise : ∀ τ : GK L,
-      ∑ σ : Gal(L/F), (α σ τ : qbar) = ∑ σ : Gal(L/F), (β σ τ : qbar) := by
-    intro τ
-    let U : Subgroup (GK L) := (⨅ σ : Gal(L/F), (α σ).ker) ⊓ (⨅ σ : Gal(L/F), (β σ).ker)
-    have hU_open : IsOpen (U : Set (GK L)) := by
-      have hset : (U : Set (GK L)) =
-          (⋂ σ : Gal(L/F), ((α σ).ker : Set (GK L))) ∩
-            (⋂ σ : Gal(L/F), ((β σ).ker : Set (GK L))) := by
-        ext g; simp [U]
-      rw [hset]
-      exact (isOpen_iInter_of_finite fun σ => (α σ).isOpen_ker).inter
-        (isOpen_iInter_of_finite fun σ => (β σ).isOpen_ker)
-    let W : Set (GK L) := {g : GK L | g * τ ∈ U}
-    have hW_open : IsOpen W := by
-      change IsOpen ((fun g : GK L => g * τ) ⁻¹' (U : Set (GK L)))
-      exact hU_open.preimage (continuous_id.mul continuous_const)
-    have hτ_mem : τ⁻¹ ∈ W := by
-      show τ⁻¹ * τ ∈ U
-      rw [inv_mul_cancel]
-      exact U.one_mem
-    have hdense := Local.FrobeniusDensity.dense L P hP
-    obtain ⟨g, ⟨hgW, ⟨p, hpP, ι, hbot, hgFrob⟩⟩⟩ :=
-      mem_closure_iff.mp (hdense τ⁻¹) W hW_open hτ_mem
-    let w := Local.finPlace L ι
-    have hw_deg : w.deg = 1 := (Local.localField_eq_bot_iff L ι).mp hbot
+  have hev : ∀ᶠ p : Nat.Primes in cofinite,
+      ∀ w : FinPlace L, w.resPrime = p → w.deg = 1 →
+        (∀ σ : Gal(L/F), (ψ₁.baseChange σ.toRingHom).Unramified w) ∧
+        (∀ σ : Gal(L/F), (ψ₂.baseChange σ.toRingHom).Unramified w) ∧
+        (∑ σ : Gal(L/F), (ψ₁.baseChange σ.toRingHom).euler w) =
+          ∑ σ : Gal(L/F), (ψ₂.baseChange σ.toRingHom).euler w := by
+    filter_upwards [hinert_L, hunram₁_p, hunram₂_p, heq] with p h1 h2 h3 h4 w hw_p hw_deg
     let v := w.comap (inc e)
     have hv_p : v.resPrime = p := by
       apply Subtype.ext
-      rw [FinPlace.resPrime_comap (inc e), Local.resPrime_finPlace L ι]
-    have hunram_v : ∀ u ∈ Artin.above e v, u.e = 1 := by
-      intro u hu
-      apply hpP.1 u
-      apply Subtype.ext
-      rw [← FinPlace.resPrime_comap (inc e), (Artin.mem_above e v).mp hu, hv_p]
-    have h₁_v : ∀ u ∈ Artin.above e v, ψ₁.Unramified u := by
-      intro u hu
-      apply hpP.2.1 u
-      apply Subtype.ext
-      rw [← FinPlace.resPrime_comap (inc e), (Artin.mem_above e v).mp hu, hv_p]
-    have h₂_v : ∀ u ∈ Artin.above e v, ψ₂.Unramified u := by
-      intro u hu
-      apply hpP.2.2.1 u
-      apply Subtype.ext
-      rw [← FinPlace.resPrime_comap (inc e), (Artin.mem_above e v).mp hu, hv_p]
-    have hSatEq := hpP.2.2.2.2.2 v hv_p (above_unramified_relF_sum e v hunram_v) h₁_v h₂_v
-    have hsum_eul :=
-      sum_gal_euler_eq_of_degree_one e ψ₁ ψ₂ hw_deg hunram_v h₁_v h₂_v hSatEq
-    obtain ⟨s, hs, hgs⟩ := (Local.isGeoFrobK_iff L ι).mp hgFrob
+      rw [FinPlace.resPrime_comap (inc e), congrArg Subtype.val hw_p]
+    have hunram_v : ∀ u ∈ Artin.above e v, u.e = 1 := fun u hu =>
+      h1 u (Subtype.ext (by rw [← FinPlace.resPrime_comap (inc e), (Artin.mem_above e v).mp hu,
+        congrArg Subtype.val hv_p]))
+    have h₁_v : ∀ u ∈ Artin.above e v, ψ₁.Unramified u := fun u hu =>
+      h2 u (Subtype.ext (by rw [← FinPlace.resPrime_comap (inc e), (Artin.mem_above e v).mp hu,
+        congrArg Subtype.val hv_p]))
+    have h₂_v : ∀ u ∈ Artin.above e v, ψ₂.Unramified u := fun u hu =>
+      h3 u (Subtype.ext (by rw [← FinPlace.resPrime_comap (inc e), (Artin.mem_above e v).mp hu,
+        congrArg Subtype.val hv_p]))
     have hw_mem : w ∈ Artin.above e v := (Artin.mem_above e v).mpr rfl
-    have heval_char : ∀ (χ : CFT.GalChar L) (φ : CFT.Hecke L),
-        φ.Unramified w → CFT.FrobMatch χ φ ι → g * τ ∈ χ.ker → (χ τ : qbar) = φ.euler w := by
-      intro χ φ hφ_unram hfm hker
-      have hg_val : χ g = (φ.euler w)⁻¹ := hgs ▸ (hfm.at_frob hs)
-      have hgτ : χ (g * τ) = 1 := hker
-      rw [map_mul, hg_val] at hgτ
-      have heul_ne : φ.euler w ≠ 0 := φ.euler_ne_zero.mpr hφ_unram
-      calc
-        (χ τ : qbar) = (φ.euler w * (φ.euler w)⁻¹) * χ τ := by
-          rw [mul_inv_cancel₀ heul_ne, one_mul]
-        _ = φ.euler w * ((φ.euler w)⁻¹ * χ τ) := mul_assoc ..
-        _ = φ.euler w * 1 := by rw [hgτ]
-        _ = φ.euler w := mul_one _
-    have hα_val : ∀ σ : Gal(L/F), (α σ τ : qbar) = (ψ₁.baseChange σ.toRingHom).euler w := by
-      intro σ
-      have hm : w.comap σ.toRingHom ∈ Artin.above e v := by
-        have hsw : σ.symm • w = w.comap σ.toRingHom := rfl
-        rw [← hsw]; exact (mem_above_smul e v σ.symm w).mpr hw_mem
-      exact heval_char (α σ) (ψ₁.baseChange σ.toRingHom) ((h₁_v _ hm).baseChange rfl)
-        (hpP.2.2.2.1 σ ι) ((Subgroup.mem_iInf.mp hgW.1) σ)
-    have hβ_val : ∀ σ : Gal(L/F), (β σ τ : qbar) = (ψ₂.baseChange σ.toRingHom).euler w := by
-      intro σ
-      have hm : w.comap σ.toRingHom ∈ Artin.above e v := by
-        have hsw : σ.symm • w = w.comap σ.toRingHom := rfl
-        rw [← hsw]; exact (mem_above_smul e v σ.symm w).mpr hw_mem
-      exact heval_char (β σ) (ψ₂.baseChange σ.toRingHom) ((h₂_v _ hm).baseChange rfl)
-        (hpP.2.2.2.2.1 σ ι) ((Subgroup.mem_iInf.mp hgW.2) σ)
-    simp_rw [hα_val, hβ_val]
-    exact hsum_eul
-  obtain ⟨σ, hσ_eq⟩ :=
-    exists_char_eq_of_pointwise_sum_eq α β (1 : Gal(L/F)) hpointwise
-  have hβ1 : β 1 = ψ₂.galois := by
-    dsimp only [β]
-    have hid : (1 : Gal(L/F)).toRingHom = RingHom.id L := RingHom.ext fun _ => rfl
-    rw [hid, CFT.Hecke.baseChange_id]
-  rw [hβ1] at hσ_eq
-  exact ⟨σ, (CFT.heckeEquiv.symm.injective hσ_eq).symm⟩
+    refine ⟨fun σ => (h₁_v _ (mem_above_comap_gal e v hw_mem σ)).baseChange rfl,
+      fun σ => (h₂_v _ (mem_above_comap_gal e v hw_mem σ)).baseChange rfl,
+      sum_gal_euler_eq_of_degree_one e ψ₁ ψ₂ hw_deg hunram_v h₁_v h₂_v
+        (h4 v hv_p (above_unramified_relF_sum e v hunram_v) h₁_v h₂_v)⟩
+  obtain ⟨π, hπ⟩ := exists_perm_hecke_eq_of_eventually_degree_one_euler_sum_eq
+    (fun σ : Gal(L/F) => ψ₁.baseChange σ.toRingHom)
+    (fun σ : Gal(L/F) => ψ₂.baseChange σ.toRingHom) hev
+  have h1 := hπ (1 : Gal(L/F))
+  have hid : (1 : Gal(L/F)).toRingHom = RingHom.id L := RingHom.ext fun _ => rfl
+  rw [hid, CFT.Hecke.baseChange_id] at h1
+  exact ⟨π 1, h1⟩
 
 /-- **Unconditional Galois Automorphic-Induction Fiber Equivalence**:
 for any finite Galois extension `e : F ≤ L` and any finite-order Hecke characters

@@ -1,0 +1,828 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{upquote}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{cite}
+\usepackage{needspace}
+\PassOptionsToPackage{hyphens,obeyspaces}{url}
+\usepackage{url}
+\usepackage[hidelinks,
+  pdftitle={Probabilistic Degree s\^{}(14/15) and Super-Quadratic Depth-3 Reductions for Full-Binary-Basis Boolean Formulas},
+  pdfauthor={},
+  pdfsubject={cs.CC, math.CO, cs.DM; MSC 68Q06, 06E30, 68Q17, 13B25, 68V20}
+]{hyperref}
+\expandafter\def\expandafter\UrlBreaks\expandafter{\UrlBreaks\do\_\do\.}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Ftwo}{\mathbb{F}_2}
+\newcommand{\Btwo}{B_2}
+\newcommand{\bit}{\operatorname{bit}}
+\newcommand{\degp}{\operatorname{deg}}
+\newcommand{\corr}{\operatorname{corr}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\Pr}
+\newcommand{\code}[1]{{\small\nolinkurl{#1}}}
+\newcommand{\lean}[1]{{\scriptsize\nolinkurl{#1}}}
+
+\title{\bfseries Probabilistic Degree $s^{14/15}$ and Super-Quadratic Depth-3 Reductions\\
+for Full-Binary-Basis Boolean Formulas}
+
+\author{%
+  Human sponsor and submitter: Toru Tanaka\thanks{%
+    \textbf{Provenance, authorship, and verification disclosure.}
+    Human sponsor, project administrator, and submitter.
+    No human authorship of the mathematical proof, Lean~4 formalization, or exposition is claimed, and none of the technical content has been verified or understood by a human at submission time.
+    AI systems (Anthropic Claude, OpenAI Codex, and Google Gemini) were used across proof discovery, Lean~4 formalization, and manuscript drafting, with fresh-context cross-vendor pre-submission auditing by OpenAI Codex.
+    The principal degree, approximation, and correlation bounds (Theorems~\ref{thm:fourteen-fifteenths}, \ref{thm:unit-constant}, and~\ref{thm:depth3-corr}) and their underlying formal lemmas in Sections~\ref{sec:spine}--\ref{sec:depth3} are machine-checked in Lean~4 using only the standard Lean axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), with zero \texttt{sorry}, zero \texttt{axiom}, zero \texttt{native\_decide}, and zero external proof certificates.
+    The shared core module \code{ProbabilisticPolynomials.lean} and the four-letter contraction, heavy-cut, and small-size scaffolding in \code{ProbabilisticDegree.lean}, \code{SpineFactorization.lean}, and \code{Defs.lean} adapt MIT-licensed infrastructure and proof architecture from Yuki Obuchi's 2026 Lean~4 formalization~\cite{Obuchi2026}.
+    Certain elementary reformulations, combined existential statements, the expository substitution remark (Remark~\ref{rem:expository-1-14}), the numerical crossover and saving-ratio comparisons, and the literature discussion in Section~\ref{sec:intro} are presented only in the manuscript outside the Lean formalization.
+    Section~\ref{sec:formalization} gives the pinned commit, module inventory, exact verification counts, and theorem correspondence.
+    This manuscript is released under CC~BY~4.0; the repository source code is released under the MIT license.}%
+  \\
+  \small ORCID: \nolinkurl{0009-0000-1892-9641}%
+}
+
+\date{\vspace{-0.6em}December 2026\vspace{-1.6em}}
+
+\begin{document}
+\maketitle
+\vspace{-1.2em}
+
+\begin{abstract}
+Golovnev, Kulikov, and Williams (ITCS 2021; arXiv:1811.04828) asked whether every De Morgan formula of leaf size $s$ admits an $\Ftwo$-probabilistic polynomial of degree $s^{0.99}$ and error $1/3$ (Open Problem~5.2 in the arXiv version, conjecturing $O(\sqrt{s})$) and proved conditional depth-3 reductions from sublinear $\Ftwo$-probabilistic degree. Obuchi (2026) gave the first unconditional sublinear bounds for De Morgan formulas over every commutative ring $R$---error-$1/8$ degree $2^{1/5} s^{49/50}$ (Lean-formalized, saving $1/50$) and $2000^{11/500} s^{489/500}$ (script-verified, saving $11/500$)---noting that full-binary-basis ($\Btwo$) formulas with $\mathrm{XOR}$/$\mathrm{XNOR}$ gates are not covered because $1$-hole segments take four functional values rather than three.
+
+We overcome this four-letter obstruction and substantially strengthen the exponent saving over every commutative ring $R$:
+\begin{enumerate}[label=\textup{(\arabic*)},nosep]
+  \item \emph{General-ring $2 s^{14/15}$ probabilistic degree.} Combining a $16$-gate spine factorization $g_x(z) = b(x) + \Delta(x)(1 - 2\Phi(x))z$ with disjoint leaf budgets $w_\Delta + w_\Phi = w$, a tree-preserving heavy cut, uncentered small-segment intercepts absorbed by a terminal charge floor $b_0 = 18/125$, and $3$-level active majority telescoping closed by a single-step MGF bound at $u = 3/5$, we prove that every $\Btwo$-formula $F$ of size $s \ge 1$ has an error-$1/1024$ (hence error-$1/3$) probabilistic polynomial over every commutative ring $R$ of degree at most $2 s^{14/15}$---raising the exponent saving from $11/500$ (respectively $1/50$) to $1/15$ over the strictly stronger basis $\Btwo$.
+  \item \emph{Four-letter contraction and unit-constant bounds.} Adapting weighted Hamming-ball M\"obius interpolation to four-letter indicators gives $D^R_{1/8}(F) \le 2^{1/8} s^{79/80}$ via a $180$-level kernel-checked integer certificate and unit-constant $D^R_{1/3}(F) \le s^{99/100}$ for all $s \ge 1$.
+  \item \emph{Unconditional super-quadratic $\Btwo$ depth-3 reduction and $\Ftwo$ Walsh correlation.} Unlike De Morgan formulas, $\Btwo$-formulas have shrinkage exponent $\Gamma = 1$ and worst-case real approximate degree $\Theta(s)$, blocking standard shrinkage and real-polynomial reductions above Nechiporuk's $\Omega(n^2/\log n)$ barrier. From the $79/80$ $\Ftwo$-probabilistic degree bound, heavy cutting, majority amplification, Walsh--Fourier inversion, and Hoeffding derandomization, for every $0 \le \alpha < 1/79$, $\gamma(\alpha) = (1/79 - \alpha)/200$, and $n \ge N_0(\alpha)$, every $n$-variable $\Btwo$-formula of size at most $n^{2+\alpha}$ admits a deterministic depth-3 $\mathrm{SUM} \circ \mathrm{MOD}_2 \circ \mathrm{AND}$ uniform $\pm 1/3$ approximation with at most $2^{n^{1-\gamma(\alpha)}}$ terms, $\Ftwo$-degree at most $n^{1-\gamma(\alpha)}$, and $\ell_1$-weight at most $2^{n^{1-\gamma(\alpha)}}$, and has Walsh correlation at least $2^{-n^{1-\gamma(\alpha)}}$ with an $\Ftwo$-polynomial of degree at most $n^{1-\gamma(\alpha)}$.
+\end{enumerate}
+The principal bounds in Theorems~\ref{thm:fourteen-fifteenths}--\ref{thm:depth3-corr} are machine-checked in Lean~4 across 10 modules (6,947 lines, adapting MIT-licensed infrastructure and proof architecture from~\cite{Obuchi2026}) using only standard Lean axioms; Section~\ref{sec:formalization} documents the exact formal scope.
+\end{abstract}
+
+\smallskip
+\noindent\textbf{Keywords:} Boolean formulas, full binary basis, probabilistic polynomials, circuit depth reduction, Walsh correlation, commutative rings, Lean~4 formal verification.\\
+\noindent\textbf{MSC 2020:} 68Q06 (primary); 06E30, 68Q17, 13B25, 68V20.
+
+%======================================================================
+\section{Introduction and Main Results}
+\label{sec:intro}
+%======================================================================
+
+A probabilistic polynomial over a commutative ring $R$ represents a Boolean function $f : \{0,1\}^n \to \{0,1\}$ by a distribution over multivariate polynomials $P \in R[X_0,\dots,X_{n-1}]$ of bounded total degree such that, on every input $x \in \{0,1\}^n$, the evaluation $P(x)$ agrees with $f(x)$ with high probability. Introduced by Razborov~\cite{Razborov1987} and Smolensky~\cite{Smolensky1987} to prove exponential lower bounds against constant-depth circuits with modular gates, probabilistic polynomials have become a primary algebraic instrument for circuit lower bounds and depth reductions.
+
+For De Morgan formulas (built from $\{\mathrm{AND}, \mathrm{OR}, \mathrm{NOT}\}$), the worst-case real approximate degree is $O(\sqrt{s})$ by Reichardt's quantum query algorithm~\cite{Reichardt2011} (matching the classical $\Omega(\sqrt{s})$ lower bound for parity/$\mathrm{OR}$), whereas over finite fields---and in particular over $\Ftwo$---even achieving any sublinear probabilistic degree $s^{1-\delta}$ remained open for years. Golovnev, Kulikov, and Williams~\cite{GolovnevKulikovWilliams2021} highlighted this gap as Open Problem~5.2 in the arXiv version (with the $O(\sqrt{s})$ conjecture appearing as Open Problem~4 in the ITCS~2021 conference version):
+\begin{quote}
+\emph{Show that every DeMorgan formula of size $s$ has a probabilistic polynomial over $\Ftwo$ of degree $s^{0.99}$ and error $1/3$, or give evidence this is not true. We conjecture the degree can be made $O(\sqrt{s})$.}
+\end{quote}
+In the same work, they established a conditional depth-3 reduction (\cite[Theorem~14 in the conference version; Theorem~3.4 in the arXiv version]{GolovnevKulikovWilliams2021}): if De Morgan formulas of size $\ell$ admit error-$1/3$ $\Ftwo$-probabilistic polynomials of degree $\ell^{1-\delta}$, then De Morgan formulas of size $O(n^{3+\alpha})$ (for $\alpha < \delta/(1-\delta)$) reduce to depth-3 $\mathrm{SUM}_{2^{n^{1-\gamma}}} \circ \mathrm{MOD}_2 \circ \mathrm{AND}_{n^{1-\gamma}}$ circuits, combining formula decomposition, Reichardt's $O(\sqrt{s})$ real-polynomial approximation, and robustification (a super-cubic regime complementary to the shrinkage exponent $\Gamma = 2$ of De Morgan formulas~\cite{Hastad1998,Tal2014}).
+
+Recently, Obuchi~\cite{Obuchi2026} resolved this problem unconditionally for De Morgan formulas, in fact over \emph{every} commutative ring $R$, by combining heavy-tree decomposition with weighted Hamming-ball M\"obius interpolation over a three-letter alphabet $\{0, 1, \mathrm{id}\}$. Obuchi proved error-$1/8$ probabilistic degree at most $2^{1/5} s^{49/50}$ (formalized in Lean~4, exponent saving $1/50$) and $2000^{11/500} s^{489/500}$ (checked via Python script, saving $11/500$), yielding $D^R_{1/3}(F) \le s^{99/100}$ for every De Morgan formula of size $s$. At the same time, Obuchi explicitly noted that formulas over the \emph{full binary basis} $\Btwo$ (all $16$ binary Boolean gates, including $\mathrm{XOR}$ and $\mathrm{XNOR}$) are outside that framework because a $1$-hole segment can compute four unary Boolean functions $\{0, 1, \mathrm{id}, \neg\}$ rather than three.
+
+Full-binary-basis formulas are strictly more powerful than De Morgan formulas in two structural respects directly relevant to depth reduction: because parity has linear $\Btwo$-formula size, $\Btwo$-formulas have shrinkage exponent $\Gamma = 1$ (rather than $2$) and worst-case real approximate degree $\Theta(s)$ (rather than $\Theta(\sqrt{s})$). Consequently, standard random-restriction shrinkage arguments stall at the quadratic barrier (see Seto and Tamaki~\cite{SetoTamaki2013} for satisfiability and average-case hardness results for linear-size full-binary-basis formulas), leaving Nechiporuk's $\Omega(n^2/\log n)$ bound~\cite{Nechiporuk1966} as the strongest known explicit $\Btwo$-formula lower bound for six decades, while Reichardt's $O(\sqrt{s})$ real-polynomial top-formula reduction cannot be applied.
+
+In this paper, we overcome the four-letter obstruction for $\Btwo$-formulas over arbitrary commutative rings, push the probabilistic-degree exponent down to $14/15$ (an exponent saving of $1/15$, more than three times the De Morgan savings $11/500$ and $1/50$, achieved over the strictly stronger basis $\Btwo$), and derive an unconditional super-quadratic depth-3 $\mathrm{SUM} \circ \mathrm{MOD}_2 \circ \mathrm{AND}$ reduction and low-degree $\Ftwo$-polynomial Walsh correlation theorem for $\Btwo$-formulas of size $n^{2+\alpha}$ beyond Nechiporuk's quadratic barrier.
+
+\paragraph{Attribution of shared infrastructure and adapted proof architecture.}
+Our Lean~4 formalization adapts MIT-licensed infrastructure and proof architecture from Yuki Obuchi's De Morgan repository~\cite{Obuchi2026} (commit \texttt{a461720da1}):
+\begin{itemize}[nosep]
+  \item The shared core module \code{TruthMines/Core/Probability/ProbabilisticPolynomials.lean} adapts Obuchi's ring-universal probabilistic polynomials, weighted Hamming-ball M\"obius interpolation over finite product alphabets, finite-product Hoeffding bounds, ring-universal multilinear threshold polynomials, and concave power-sum bounds to Lean~4.35.0.
+  \item In Section~\ref{sec:unit-constant} (and the corresponding modules \code{Defs.lean}, \code{SpineFactorization.lean}, and \code{ProbabilisticDegree.lean}), the heavy-cut recursion structure, multi-level contraction-chain induction, and small-size binary leaf-ball composition adapt the corresponding De Morgan implementation architecture of~\cite{Obuchi2026} to the full binary basis $\Btwo$ and four-letter indicators.
+\end{itemize}
+Our new mathematical contributions are the $16$-gate commutative-ring spine factorization with disjoint leaf budgets (Section~\ref{sec:spine}), the tree-preserving heavy cut, uncentered small-segment intercept absorption, $3$-level active majority telescoping, and single-step exponential-moment closure establishing the $2 s^{14/15}$ bound (Section~\ref{sec:fourteen-fifteenths}), the four-letter $180$-level integer contraction certificate extending $79/80$ and unit-constant $99/100$ bounds to $\Btwo$ (Section~\ref{sec:unit-constant}), and the unconditional super-quadratic $\Btwo$ depth-3 reduction and $\Ftwo$ Walsh correlation theorems (Section~\ref{sec:depth3}).
+
+\subsection{Definitions and Notation}
+
+Let $R$ be a commutative ring with~$1$, and write $\bit_R : \{0,1\} \to R$ for the canonical map $\bit_R(0) = 0_R$, $\bit_R(1) = 1_R$ (allowing the zero ring, where $0_R = 1_R$). For $n \in \N$, a \emph{full-binary-basis ($\Btwo$) Boolean formula} on $n$ variables is a rooted binary tree whose leaves are literals ($x_i$ or $\neg x_i$, $i \in \{0,\dots,n-1\}$) or Boolean constants ($0$ or $1$), and whose internal nodes are labelled by arbitrary binary Boolean operations $\mathrm{op} : \{0,1\}^2 \to \{0,1\}$ (all $16$ binary gates, including $\mathrm{XOR}$ and $\mathrm{XNOR}$). The \emph{leaf size} $|F| \ge 1$ of a $\Btwo$-formula $F$ is its total number of leaves, and $F(x) \in \{0,1\}$ denotes its evaluation on $x \in \{0,1\}^n$. Every De Morgan formula is in particular a $\Btwo$-formula of identical leaf size.
+
+\begin{definition}[Uniform probabilistic polynomial over a commutative ring]
+\label{def:probpoly}
+Let $R$ be a commutative ring and $n \in \N$. A \emph{(uniform) probabilistic polynomial} $P$ over $R$ in $n$ variables consists of a non-empty finite sample space $\Omega$ and a family $\{P_\omega\}_{\omega \in \Omega} \subset R[X_0,\dots,X_{n-1}]$. Its \emph{degree} is $\degp(P) := \max_{\omega \in \Omega} \deg(P_\omega)$, where $\deg(\cdot)$ denotes total degree. For a Boolean function $f : \{0,1\}^n \to \{0,1\}$ and $\varepsilon \ge 0$, we say that $P$ \emph{computes $f$ with error at most $\varepsilon$} if for every $x \in \{0,1\}^n$,
+\[
+  \bigl|\{\omega \in \Omega : P_\omega(\bit_R(x_0),\dots,\bit_R(x_{n-1})) \ne \bit_R(f(x))\}\bigr|
+  \le \varepsilon \, |\Omega|.
+\]
+We write $D^R_\varepsilon(f)$ for the minimum degree of a probabilistic polynomial over $R$ computing $f$ with error at most $\varepsilon$.
+\end{definition}
+
+For Boolean values $b \in \{0,1\}$, let $\chi(b) := (-1)^b \in \{+1,-1\}$, and for $z \in \Ftwo$, write $(-1)^z \in \{+1,-1\}$ for the additive character sending $0 \mapsto +1$ and $1 \mapsto -1$.
+
+\begin{definition}[Depth-3 $\mathrm{SUM} \circ \mathrm{MOD}_2 \circ \mathrm{AND}$ representation and $\Ftwo$ Walsh correlation]
+\label{def:depth3-corr}
+A \emph{depth-3 parity-of-AND representation} on $n$ variables is a tuple $A = (m, (w_k)_{k=0}^{m-1}, (q_k)_{k=0}^{m-1})$ with $w_k \in \R$ and $q_k \in \Ftwo[X_0,\dots,X_{n-1}]$, evaluating on $x \in \{0,1\}^n$ to
+\[
+  A(x) := \sum_{k=0}^{m-1} w_k \, (-1)^{q_k(x)}.
+\]
+Its \emph{bottom $\Ftwo$-degree} is $\deg_{\max}(A) := \max_{0 \le k < m} \deg(q_k)$ (taking $0$ when $m = 0$) and its \emph{$\ell_1$-weight} is $\|A\|_1 := \sum_{k=0}^{m-1} |w_k|$. We say that $A$ \emph{uniformly $\varepsilon$-approximates} $f : \{0,1\}^n \to \{0,1\}$ (in $\{\pm 1\}$-convention) if $|A(x) - (-1)^{f(x)}| \le \varepsilon$ for all $x \in \{0,1\}^n$ (equivalently, $\tfrac{1}{2}(1 - A(x))$ approximates $f(x) \in \{0,1\}$ within $\varepsilon/2$).
+
+For $f : \{0,1\}^n \to \{0,1\}$ and $q \in \Ftwo[X_0,\dots,X_{n-1}]$, the \emph{Walsh correlation} between $f$ and $q$ is
+\[
+  \corr(f, q) := \left|\frac{1}{2^n} \sum_{x \in \{0,1\}^n} (-1)^{f(x)} (-1)^{q(x)}\right|.
+\]
+\end{definition}
+
+\subsection{Main Results}
+
+Our first and principal theorem establishes probabilistic degree $2 s^{14/15}$ at fixed error $1/1024$ for all $\Btwo$-formulas over every commutative ring.
+
+\begin{theorem}[General-ring $2 s^{14/15}$ probabilistic degree for $\Btwo$-formulas]
+\label{thm:fourteen-fifteenths}
+For every commutative ring $R$, every $n \in \N$, and every full-binary-basis Boolean formula $F$ on $n$ variables of leaf size $s = |F| \ge 1$, there exists a probabilistic polynomial $P$ over $R$ computing $F$ with error at most $1/1024$ and total degree
+\[
+  \degp(P) \le 2 \, s^{14/15}.
+\]
+In particular, $D^R_{1/3}(F) \le D^R_{1/1024}(F) \le 2 \, s^{14/15}$ for every commutative ring $R$, including $R = \Ftwo$.
+\end{theorem}
+
+As an expository comparison, the exponent saving $1 - 14/15 = 1/15 \approx 0.0667$ improves upon Obuchi's De-Morgan-only savings $11/500 = 0.022$ (script-verified) and $1/50 = 0.02$ (Lean-verified) by factors of $100/33 \approx 3.03$ and $10/3 \approx 3.33$, respectively, while simultaneously extending from the De Morgan basis to the full binary basis $\Btwo$.
+
+Because Theorem~\ref{thm:fourteen-fifteenths} carries a leading constant $2$, for small formula sizes (numerically $s < 2^{300/17} \approx 2.05 \times 10^5$) a unit-constant bound is sharper. Our second theorem retains the four-letter Hamming-ball contraction bounds that deliver both $2^{1/8} s^{79/80}$ at error $1/8$ and the exact unit-constant bound $s^{99/100}$ at error $1/3$ for \emph{all} $s \ge 1$.
+
+\begin{theorem}[Four-letter contraction and unit-constant bounds]
+\label{thm:unit-constant}
+For every commutative ring $R$, every $n \in \N$, and every $\Btwo$-formula $F$ on $n$ variables of leaf size $s = |F| \ge 1$:
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+  \item There exists a probabilistic polynomial $P$ over $R$ computing $F$ with error at most $1/8$ and total degree $\degp(P) \le 2^{1/8} \, s^{79/80}$.
+  \item There exists a probabilistic polynomial $Q$ over $R$ computing $F$ with error at most $1/3$ and total degree $\degp(Q) \le s^{99/100}$ (with leading constant $1$ for every $s \ge 1$, including over $R = \Ftwo$).
+\end{enumerate}
+\end{theorem}
+
+Our third theorem applies the $\Ftwo$-specialization of Theorem~\ref{thm:unit-constant}(a) to obtain an unconditional non-asymptotic and super-quadratic depth-3 $\mathrm{SUM} \circ \mathrm{MOD}_2 \circ \mathrm{AND}$ reduction, low-degree $\Ftwo$-polynomial Walsh correlation bound, and super-quadratic $\Btwo$-formula lower-bound criterion beyond Nechiporuk's quadratic barrier.
+
+\begin{theorem}[Unconditional super-quadratic $\Btwo$ depth-3 reduction and $\Ftwo$ Walsh correlation]
+\label{thm:depth3-corr}
+Let $n \in \N$ and let $F$ be a $\Btwo$-formula on $n$ variables of leaf size $s = |F| \ge 1$.
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+  \item \emph{Non-asymptotic cut bounds.} For every real threshold $t > 1/2$, there exists an integer $K$ with $1 \le K \le \max(1, 6s/t)$ such that for every $u \in \N$ satisfying $12K \le 2^{u+2}$:
+  \begin{itemize}[nosep]
+    \item there exists a deterministic depth-3 representation $A$ uniformly $(1/3)$-approximating $F$ (hence $(1/6)$-approximating $F$ in $\{0,1\}$) with $m = 50(n+1)2^K$ terms, bottom $\Ftwo$-degree $\deg_{\max}(A) \le (2u+1)\,2^{1/8}(2t)^{79/80}$, and $\ell_1$-weight $\|A\|_1 \le 2^{K/2}$;
+    \item there exists $q \in \Ftwo[X_0,\dots,X_{n-1}]$ with $\deg(q) \le (2u+1)\,2^{1/8}(2t)^{79/80}$ and $\corr(F, q) \ge \tfrac{2}{3} 2^{-K/2}$.
+  \end{itemize}
+  \item \emph{Explicit super-quadratic regime.} For every $0 \le \alpha < 1/79$, define
+  \[
+    \gamma(\alpha) := \frac{1/79 - \alpha}{200} \in (0, 1), \qquad
+    N_0(\alpha) := 10^6 + \left\lceil \left(\frac{10000}{\gamma(\alpha)}\right)^{1/(90\gamma(\alpha))} \right\rceil.
+  \]
+  Then for every $n \ge N_0(\alpha)$ and every $n$-variable $\Btwo$-formula $F$ of leaf size $s \le n^{2+\alpha}$, there exist:
+  \begin{itemize}[nosep]
+    \item a deterministic depth-3 representation $A$ uniformly $(1/3)$-approximating $F$ with at most $2^{n^{1-\gamma(\alpha)}}$ terms, bottom $\Ftwo$-degree at most $n^{1-\gamma(\alpha)}$, and $\ell_1$-weight at most $2^{n^{1-\gamma(\alpha)}}$;
+    \item a polynomial $q \in \Ftwo[X_0,\dots,X_{n-1}]$ with $\deg(q) \le n^{1-\gamma(\alpha)}$ and $\corr(F, q) \ge 2^{-n^{1-\gamma(\alpha)}}$.
+  \end{itemize}
+  \item \emph{Super-quadratic lower-bound criterion.} For $0 \le \alpha < 1/79$ and $n \ge N_0(\alpha)$, if a Boolean function $f : \{0,1\}^n \to \{0,1\}$ satisfies $\corr(f, q) < 2^{-n^{1-\gamma(\alpha)}}$ for every $q \in \Ftwo[X_0,\dots,X_{n-1}]$ of degree at most $n^{1-\gamma(\alpha)}$, then every $\Btwo$-formula computing $f$ has leaf size strictly greater than $n^{2+\alpha}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Scope of the $79/80$ vs.\ $14/15$ depth-3 reduction and open frontier]
+\label{rem:expository-1-14}
+In our Lean~4 formalization, Theorem~\ref{thm:depth3-corr} is built directly on Theorem~\ref{thm:unit-constant}(a) ($79/80$), yielding the formally verified super-quadratic range $0 \le \alpha < 1/79$. As an expository observation outside the Lean formalization, substituting Theorem~\ref{thm:fourteen-fifteenths} ($2 s^{14/15}$ at error $1/1024$) into the same cut-and-Walsh template (balancing $s/t \ll n$ against $t^{14/15} \ll n$) would extend the super-quadratic exponent range to $0 \le \alpha < 1/14$ with a correspondingly adjusted threshold $N_0(\alpha)$; we do not formalize that substitution and claim only the verified range $0 \le \alpha < 1/79$ in Theorem~\ref{thm:depth3-corr}. Two central frontier problems remain open: whether $D^{\Ftwo}_{1/3}(F) \le s^{1/2+\varepsilon}$ holds for all $\varepsilon > 0$ and large $\Btwo$-formulas (the $\Btwo$ analogue of the $O(\sqrt{s})$ conjecture of~\cite{GolovnevKulikovWilliams2021}), and whether subexponential depth-3 $\mathrm{SUM} \circ \mathrm{MOD}_2 \circ \mathrm{AND}$ reductions extend across the full near-cubic range $s \le n^{2+\alpha}$ for all $0 \le \alpha < 1$.
+\end{remark}
+
+%======================================================================
+\section{Sixteen-Gate Spine Factorization Over Commutative Rings}
+\label{sec:spine}
+%======================================================================
+
+Every $\Btwo$-formula $F$ admits an exact ring polynomial $\operatorname{poly}_R(F) \in R[X_0,\dots,X_{n-1}]$ of total degree at most $|F|$, obtained inductively by sending a positive literal $x_i$ to $X_i$, a negated literal $\neg x_i$ to $1 - X_i$, a constant $b$ to $\bit_R(b)$, and a binary gate $\mathrm{op}(G,H)$ to the exact bilinear interpolant
+\begin{align}
+  \operatorname{gatePoly}_R(\mathrm{op}; p, q)
+  &:= (1 - p)(1 - q)\bit_R(\mathrm{op}(0,0))
+    + (1 - p)q\bit_R(\mathrm{op}(0,1)) \nonumber\\
+  &\quad + p(1 - q)\bit_R(\mathrm{op}(1,0))
+    + pq\bit_R(\mathrm{op}(1,1)).
+  \label{eq:gatepoly}
+\end{align}
+Moreover, $\Btwo$-formulas enjoy leaf-preserving negation: negating a literal or constant flips its polarity, and negating $\mathrm{op}(G,H)$ replaces $\mathrm{op}$ by $(u,v) \mapsto \neg\mathrm{op}(u,v)$, preserving leaf size.
+
+\subsection{Pruning Degenerate Gates and Classifying the Ten Non-Degenerate Gates}
+
+A binary gate $\mathrm{op} : \{0,1\}^2 \to \{0,1\}$ is \emph{non-degenerate} if it depends nontrivially on both inputs: there exist $u_0, u_1, v$ with $\mathrm{op}(u_0, v) \ne \mathrm{op}(u_1, v)$ and $u, v_0, v_1$ with $\mathrm{op}(u, v_0) \ne \mathrm{op}(u, v_1)$. Of the $16$ binary Boolean operations, $6$ are degenerate (the two constants $0, 1$ and the four projections $u, \neg u, v, \neg v$) and $10$ are non-degenerate.
+
+\begin{lemma}[Degenerate-gate pruning]
+\label{lem:prune}
+Every $\Btwo$-formula $F$ can be transformed into a $\Btwo$-formula $F'$ such that every internal gate of $F'$ is non-degenerate, $|F'| \le |F|$, and $F'(x) = F(x)$ for all $x \in \{0,1\}^n$.
+\end{lemma}
+
+\begin{proof}
+Proceed by structural induction on $F$. Leaves are already non-degenerate. For $\mathrm{op}(G,H)$, prune $G \mapsto G'$ and $H \mapsto H'$. If $\mathrm{op}$ is non-degenerate, return $\mathrm{op}(G',H')$. If $\mathrm{op}$ is constant $b$, return the leaf constant $b$ (size $1 \le |G'| + |H'|$). If $\mathrm{op}(u,v)$ depends only on $u$, return $G'$ or $\neg G'$ (size $|G'| < |G'| + |H'|$); symmetrically if it depends only on $v$, return $H'$ or $\neg H'$.
+\end{proof}
+
+Now consider a single step along a spine path in a non-degenerate $\Btwo$-formula: a non-degenerate gate $\mathrm{op}(S(x), z)$ where $S$ is an off-spine side $\Btwo$-formula and $z \in \{0,1\}$ is the spine hole input. Exhaustive case analysis on the $10$ non-degenerate gates splits them into two disjoint families.
+
+\begin{proposition}[Classification of the ten non-degenerate spine steps]
+\label{prop:ten-gates}
+For every non-degenerate binary operation $\mathrm{op} : \{0,1\}^2 \to \{0,1\}$, exactly one of the following holds:
+\begin{enumerate}[label=\textup{(\arabic*)},nosep]
+  \item \emph{XOR-type (2 gates: $\mathrm{XOR}$ and $\mathrm{XNOR}$).} There is a constant $c \in \{0,1\}$ such that $\mathrm{op}(s, z) = s \oplus z \oplus c$ for all $s, z \in \{0,1\}$.
+  \item \emph{AND-type (8 gates: $\mathrm{AND}, \mathrm{OR}, \mathrm{NAND}, \mathrm{NOR}$, and the four implications / inhibited implications).} There are constants $s_{\mathrm{pass}}, \mathrm{flip}, c_{\mathrm{kill}} \in \{0,1\}$ such that for all $s, z \in \{0,1\}$,
+  \[
+    \mathrm{op}(s, z) =
+    \begin{cases}
+      z \oplus \mathrm{flip} & \text{if } s = s_{\mathrm{pass}}, \\
+      c_{\mathrm{kill}}      & \text{if } s \ne s_{\mathrm{pass}}.
+    \end{cases}
+  \]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For each fixed $s \in \{0,1\}$, the unary map $z \mapsto \mathrm{op}(s, z)$ is either \emph{sensitive} (bijective: $\mathrm{op}(s,0) \ne \mathrm{op}(s,1)$) or \emph{killing} (constant). Because $\mathrm{op}$ depends on $z$, at least one of $s \in \{0,1\}$ is sensitive. If both $s = 0$ and $s = 1$ are sensitive, then since $\mathrm{op}$ also depends on $s$, one of $z \mapsto \mathrm{op}(0,z)$ and $z \mapsto \mathrm{op}(1,z)$ is the identity and the other is negation, giving $\mathrm{XOR}$ ($c = 0$) or $\mathrm{XNOR}$ ($c = 1$). If exactly one $s_{\mathrm{pass}} \in \{0,1\}$ is sensitive, then on $s = s_{\mathrm{pass}}$ the map is $z \mapsto z \oplus \mathrm{flip}$ for a unique $\mathrm{flip} \in \{0,1\}$, while on $s = \neg s_{\mathrm{pass}}$ it is a constant $c_{\mathrm{kill}} \in \{0,1\}$.
+\end{proof}
+
+\subsection{Multiplicative--Additive Factorization of \texorpdfstring{$1$}{1}-Hole Segments}
+
+A \emph{$1$-hole spine segment} is a finite list $\sigma = [\tau_1, \dots, \tau_\ell]$ of spine steps, each classified by Proposition~\ref{prop:ten-gates} as either an XOR-type step $(c_i, S_i)$ or an AND-type step $(s_{\mathrm{pass},i}, \mathrm{flip}_i, c_{\mathrm{kill},i}, S_i)$, with side $\Btwo$-formula $S_i$. Its \emph{off-spine leaf weight} is $w(\sigma) := \sum_{i=1}^\ell |S_i|$, and it defines a parametrized unary Boolean function $g_{\sigma,x} : \{0,1\} \to \{0,1\}$ by composing the steps from bottom ($\tau_\ell$) to top ($\tau_1$) on the hole input $z$.
+
+For any $1$-hole segment $\sigma$, we construct three Boolean functions, each represented either as a $\Btwo$-formula or as an \emph{external Boolean constant} (carrying leaf budget $0$, distinct from a leaf node $\mathrm{const}\,b$ of size $1$, and represented by a constant polynomial of degree $0$):
+\begin{itemize}[nosep]
+  \item the \emph{intercept} $b_\sigma(x) := g_{\sigma,x}(0)$, built recursively from the bottom constant $0$ by folding constants via unary simplification at each step (applying leaf-preserving negation or returning a constant whenever a step simplifies to a unary function of $S_i$ or a constant); its leaf budget is at most $w(\sigma)$ (in particular, $b_\sigma$ is the external constant $0$ of budget $0$ when $\sigma$ is empty);
+  \item the \emph{pass indicator} $\Delta_\sigma(x)$, defined as the conjunction of the literals $(S_i(x) = s_{\mathrm{pass},i})$ over all AND-type steps $\tau_i$ in $\sigma$ (or the external constant $1$ of budget $0$ if there are no AND-type steps), having leaf budget $w_{\mathrm{and}}(\sigma) := \sum_{i \text{ AND-type}} |S_i|$;
+  \item the \emph{parity-flip indicator} $\Phi_\sigma(x)$, defined as the $\mathrm{XOR}$ of all side formulas $S_i(x)$ at XOR-type steps $\tau_i$ together with the constant parity bit $\bigoplus_{i \text{ XOR-type}} c_i \oplus \bigoplus_{i \text{ AND-type}} \mathrm{flip}_i$ (or that external constant bit of budget $0$ if there are no XOR-type steps), having leaf budget $w_{\mathrm{xor}}(\sigma) := \sum_{i \text{ XOR-type}} |S_i|$.
+\end{itemize}
+Because every step in $\sigma$ is either AND-type or XOR-type, the leaf budgets of $\Delta_\sigma$ and $\Phi_\sigma$ form an \emph{exact disjoint partition} of the segment's off-spine leaf weight:
+\begin{equation}
+  w_{\mathrm{and}}(\sigma) + w_{\mathrm{xor}}(\sigma) = w(\sigma).
+  \label{eq:disjoint-split}
+\end{equation}
+
+\begin{theorem}[Exact commutative-ring spine factorization]
+\label{thm:spine-factorization}
+For every $1$-hole segment $\sigma$, every input $x \in \{0,1\}^n$, and every hole value $z \in \{0,1\}$, the following Boolean characterization and exact ring identity hold:
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+  \item \emph{Sensitivity and flip.} $g_{\sigma,x}(0) \ne g_{\sigma,x}(1)$ if and only if $\Delta_\sigma(x) = 1$, and whenever $\Delta_\sigma(x) = 1$, $g_{\sigma,x}(z) = z \oplus \Phi_\sigma(x)$ for both $z \in \{0,1\}$ (in particular $b_\sigma(x) = \Phi_\sigma(x)$).
+  \item \emph{Exact identity over every commutative ring $R$.} Writing $\bar{b} = \bit_R(b_\sigma(x))$, $\bar{\Delta} = \bit_R(\Delta_\sigma(x))$, $\bar{\Phi} = \bit_R(\Phi_\sigma(x))$, and $\bar{z} = \bit_R(z)$,
+  \begin{equation}
+    \bit_R(g_{\sigma,x}(z)) = \bar{b} + \bar{\Delta}\,(1 - 2\bar{\Phi})\,\bar{z}
+    \qquad \text{in } R.
+    \label{eq:ring-spine-id}
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{(a)} Induct on the length of $\sigma$. For the empty segment, $g_{[],x}(z) = z$, $\Delta_{[]} = 1$, and $\Phi_{[]} = 0$. Prepending an XOR-type step $(c, S)$ composes on the outside with $u \mapsto u \oplus S(x) \oplus c$, which is bijective (preserving sensitivity $\Delta$) and adds $S(x) \oplus c$ to the total flip $\Phi$. Prepending an AND-type step $(s_{\mathrm{pass}}, \mathrm{flip}, c_{\mathrm{kill}}, S)$ kills the output to the constant $c_{\mathrm{kill}}$ if $S(x) \ne s_{\mathrm{pass}}$ (setting $\Delta = 0$), and otherwise applies $u \mapsto u \oplus \mathrm{flip}$ (multiplying $\Delta$ by $\mathbf{1}[S(x)=s_{\mathrm{pass}}]$ and adding $\mathrm{flip}$ to $\Phi$).
+
+\emph{(b)} We distinguish three cases according to $(\Delta_\sigma(x), \Phi_\sigma(x))$:
+\begin{itemize}[nosep]
+  \item If $\Delta_\sigma(x) = 0$, then $g_{\sigma,x}$ is constant, so $g_{\sigma,x}(z) = g_{\sigma,x}(0) = b_\sigma(x)$ and the right-hand side is $\bar{b} + 0 = \bar{b}$.
+  \item If $\Delta_\sigma(x) = 1$ and $\Phi_\sigma(x) = 0$, then by~(a) $g_{\sigma,x}(z) = z$ and $b_\sigma(x) = 0$, while the right-hand side is $0 + 1 \cdot (1 - 0)\cdot \bar{z} = \bar{z}$.
+  \item If $\Delta_\sigma(x) = 1$ and $\Phi_\sigma(x) = 1$, then by~(a) $g_{\sigma,x}(z) = \neg z$ and $b_\sigma(x) = 1$, while the right-hand side is $1 + 1 \cdot (1 - 2)\cdot \bar{z} = 1 - \bar{z} = \bit_R(\neg z)$.
+\end{itemize}
+Because every step uses only the ring identities of $0_R$ and $1_R$, \eqref{eq:ring-spine-id} holds in every commutative ring $R$ (including characteristic~$2$, where $1 - 2\bar{\Phi} = 1$ and $1 - \bar{z} = 1 + \bar{z}$).
+\end{proof}
+
+Equation~\eqref{eq:ring-spine-id} together with the disjoint leaf split~\eqref{eq:disjoint-split} is the algebraic engine behind both of our main probabilistic-degree theorems. In Section~\ref{sec:unit-constant}, it produces exact four-letter random indicator polynomials; in Section~\ref{sec:fourteen-fifteenths}, it keeps the intercept $b_\sigma(x)$ strictly additive and decoupled from the descendant hole $z$, enabling our uncentered small-segment telescoping argument.
+
+%======================================================================
+\section{Active Majority Telescoping and the \texorpdfstring{$2 s^{14/15}$}{2 s\^{}(14/15)} Bound}
+\label{sec:fourteen-fifteenths}
+%======================================================================
+
+We now prove Theorem~\ref{thm:fourteen-fifteenths} by strong induction on the leaf size $s = |F| \ge 1$. For $s \le 256$, the exact polynomial $\operatorname{poly}_R(F)$ has error $0 \le 1/1024$ and total degree at most $s \le 2 s^{14/15}$ (since $s \le 256 = 2^8 < 2^{15}$ implies $s^{1/15} \le 2$, hence $s \le 2 s^{14/15}$). Assume therefore $s > 256$, prune $F$ via Lemma~\ref{lem:prune} to a non-degenerate formula $G$ with $|G| = s_0 \le s$ (if $s_0 \le 256$ the base case again applies), and assume the induction hypothesis for every $\Btwo$-formula of leaf size strictly less than $s_0$. Set the unit scale $T := s_0 / 256 > 1$.
+
+\subsection{Exact Binomial Odd-Majority Amplification Over Commutative Rings}
+
+Over any commutative ring $R$, define the $m$-input $k$-threshold polynomial $\operatorname{thr}_{m,k}$ in the polynomial ring $R[y_0,\dots,y_{m-1}]$ recursively via $\operatorname{thr}_{m,0} := 1$, $\operatorname{thr}_{0,k+1} := 0$, and
+\[
+  \operatorname{thr}_{m+1,k+1}(y_0,\dots,y_m)
+  := y_0\,\operatorname{thr}_{m,k}(y_1,\dots,y_m)
+     + (1 - y_0)\,\operatorname{thr}_{m,k+1}(y_1,\dots,y_m).
+\]
+By induction on $m$, substituting polynomials $P_0,\dots,P_{m-1}$ of degree at most $D$ yields total degree at most $mD$. Moreover, for \emph{arbitrary} ring elements $z_0,\dots,z_{m-1} \in R$, we have $\operatorname{thr}_{m,k}(z) = 1_R$ if at least $k$ entries equal $1_R$, and $\operatorname{thr}_{m,k}(z) = 0_R$ if at least $m - k + 1$ entries equal $0_R$ (with no restriction on the remaining entries). Composing $\operatorname{thr}_{2t+1, t+1}$ with $2t+1$ independent copies of a probabilistic polynomial $P$ yields exact binomial error decay.
+
+\begin{lemma}[Exact binomial odd-majority amplification]
+\label{lem:amplify-choose}
+Let $P$ be a probabilistic polynomial over a commutative ring $R$ computing $f : \{0,1\}^n \to \{0,1\}$ with error at most $\varepsilon \ge 0$ and degree at most $D$. For every $t \in \N$, there exists a probabilistic polynomial $Q$ over $R$ computing $f$ with error at most $\binom{2t+1}{t+1}\varepsilon^{t+1}$ and degree at most $(2t+1)D$.
+\end{lemma}
+
+\begin{proof}
+Take sample space $\Omega_Q := \Omega_P^{2t+1}$ and $Q_{(\omega_0,\dots,\omega_{2t})} := \operatorname{thr}_{2t+1, t+1}(P_{\omega_0},\dots,P_{\omega_{2t}})$. For any $x \in \{0,1\}^n$, let $B_x \subseteq \Omega_P$ be the error event of $P$ on $x$, so $|B_x| \le \varepsilon |\Omega_P|$. Whenever fewer than $t+1$ coordinates $\omega_i$ fall in $B_x$, at least $t+1$ coordinates evaluate to $\bit_R(f(x))$; since $(2t+1) - (t+1) + 1 = t+1$, the recursive threshold properties above guarantee $\operatorname{thr}_{2t+1,t+1}(P_{\omega_0}(x),\dots,P_{\omega_{2t}}(x)) = \bit_R(f(x))$ regardless of the ring values on the remaining at most $t$ coordinates. Thus $Q$ errs on $x$ only if at least $t+1$ coordinates lie in $B_x$. Summing over all $\binom{2t+1}{t+1}$ choices of a $(t+1)$-subset of coordinates bounds the error count by $\binom{2t+1}{t+1} |B_x|^{t+1} |\Omega_P|^t \le \binom{2t+1}{t+1}\varepsilon^{t+1} |\Omega_Q|$.
+\end{proof}
+
+Applying Lemma~\ref{lem:amplify-choose} to a base probabilistic polynomial $P_1$ of error $p := 1/1024$ and degree $D$ produces $3$-majority $P_3$ (error $\le v := 3 p^2$, degree $\le 3D$) and $5$-majority $P_5$ (error $\le 10 p^3$, degree $\le 5D$).
+
+\subsection{Tree-Preserving Heavy Cut and Greedy Chain Packing}
+
+Fix $T = s_0 / 256 > 1$ and a small-segment threshold $\tau := T/8$. Call a subformula of $G$ \emph{heavy} if its leaf size is at least $T$, and \emph{light} otherwise. Because $G$ is heavy ($s_0 = 256 T \ge T$), the heavy nodes form a rooted binary skeleton whose leaves are the \emph{terminals}: heavy subformulas whose two children are both light, so every terminal $H$ satisfies $T \le |H| < 2T$.
+
+Along each unary path of heavy nodes between consecutive branching nodes (or between a branching node/root and a terminal), each step attaches one light side formula $S_i$ (size $< T$) via a non-degenerate gate. We partition each such spine path greedily into a chain of items of two types:
+\begin{itemize}[nosep]
+  \item \emph{large steps}: single steps whose side formula has size $|S_i| > T/8$ (and $< T$);
+  \item \emph{small segments}: maximal contiguous runs of light steps whose combined off-spine leaf count satisfies $0 < w(\sigma) \le T/8$.
+\end{itemize}
+Because consecutive small segments are merged whenever their combined off-spine leaf count is at most $T/8$, every pair of adjacent items in any chain has combined off-spine leaf count strictly greater than $T/8$ (the \emph{adjacent-heavy} property).
+
+\begin{lemma}[Tree-preserving heavy cut and chain item bound]
+\label{lem:heavy-tree}
+Let $G$ be a non-degenerate $\Btwo$-formula with $|G| = s_0 = 256 T > 256$. Its heavy skeleton decomposes $G$ into a binary tree with $B \ge 1$ terminals (total terminal leaf count $m T$, where $1 \le B \le m \le 256$), non-terminal off-spine leaf count $(256 - m)T$, and $2B - 1$ unary spine chains whose total number $J$ of items (large steps plus small segments) satisfies
+\begin{equation}
+  J \le 16(256 - m) + 2B - 1 < 16(256 - m) + 2B.
+  \label{eq:item-count}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Each of the $B$ terminals has leaf size in $[T, 2T)$, giving $B T \le m T \le s_0 = 256 T$, hence $1 \le B \le m \le 256$, and the remaining $(256 - m)T$ leaves lie in the off-spine side formulas of the $2B - 1$ chains. In any chain $C$ of length $|C|$ with adjacent-heavy threshold $\tau = T/8$, pairing consecutive items $(0,1), (2,3), \dots$ yields $\lfloor |C|/2 \rfloor$ disjoint pairs each of leaf weight $> T/8$, so $\lfloor |C|/2 \rfloor \cdot (T/8) \le w(C)$, which implies $|C| \le (16/T)\,w(C) + 1$. Summing over all $2B - 1$ chains gives $J \le (16/T)\cdot(256 - m)T + (2B - 1) = 16(256 - m) + 2B - 1$.
+\end{proof}
+
+\subsection{Formal Weighted Polynomials and Uncentered Small-Segment Intercepts}
+
+To control both polynomial degree and tail probabilities simultaneously across the binary skeleton and unary chains without multiplying degrees prematurely, we work with \emph{formal weighted polynomial lists}: finite lists $A = [(w_1, Q_1), \dots, (w_r, Q_r)]$ with real weights $w_i \in \R$ and polynomials $Q_i \in R[X_0,\dots,X_{n-1}]$. Let $\operatorname{evalSum}(A) := \sum_i Q_i$ be the untruncated polynomial sum, and for a formal cutoff $W \ge 0$ let
+\[
+  \operatorname{trunc}_W(A) := \sum_{i :\, w_i \le W} Q_i.
+\]
+We write $\operatorname{DegBounded}_D(A)$ if $\deg(Q_i) \le D \cdot w_i$ for every $(w_i, Q_i) \in A$, and for a fixed input $x \in \{0,1\}^n$ and threshold $C \in \R$ we write $\operatorname{DominatedBy}_{x,C}(A)$ if every term $(w_i, Q_i) \in A$ with $w_i > C$ evaluates to $Q_i(\bit_R(x)) = 0$. The crucial consequence is immediate:
+\begin{equation}
+  \operatorname{DominatedBy}_{x,C}(A) \text{ and } C \le W
+  \implies \operatorname{trunc}_W(A)(\bit_R(x)) = \operatorname{evalSum}(A)(\bit_R(x)),
+  \label{eq:trunc-exact}
+\end{equation}
+while for $D, W \ge 0$, $\operatorname{DegBounded}_D(A)$ guarantees $\deg(\operatorname{trunc}_W(A)) \le D \cdot W$.
+
+Formal addition appends lists (taking $\max$ of domination thresholds), scalar multiplication preserves weights and domination, and formal Cauchy multiplication multiplies polynomials while adding weights (adding domination thresholds). Hence the bilinear gate lift $\operatorname{gateW}(\mathrm{op}; A, B)$---defined by applying~\eqref{eq:gatepoly} to formal weighted lists---preserves $\operatorname{DegBounded}_D$, evaluates to $\operatorname{gatePoly}_R(\mathrm{op}; \operatorname{evalSum}(A), \operatorname{evalSum}(B))$, and satisfies
+\[
+  \operatorname{DominatedBy}_{x,C_1}(A) \land \operatorname{DominatedBy}_{x,C_2}(B)
+  \implies \operatorname{DominatedBy}_{x,\,C_1 + C_2}(\operatorname{gateW}(\mathrm{op}; A, B))
+\]
+whenever $C_1, C_2 \ge 0$. Likewise, for a small segment $\sigma$, the formal spine lift
+\[
+  \operatorname{smallSegW}(A_b, A_\Delta, A_\Phi, U)
+  := A_b + A_\Delta \cdot (1 - 2 A_\Phi) \cdot U
+\]
+preserves $\operatorname{DegBounded}_D$ and satisfies
+\begin{align*}
+  \operatorname{evalSum}\bigl(&\operatorname{smallSegW}(A_b, A_\Delta, A_\Phi, U)\bigr) \\
+  &= \operatorname{evalSum}(A_b)
+    + \operatorname{evalSum}(A_\Delta)\bigl(1 - 2\operatorname{evalSum}(A_\Phi)\bigr)\operatorname{evalSum}(U).
+\end{align*}
+Moreover, if $A_b, A_\Delta, A_\Phi, U$ have domination thresholds $C_b, C_\Delta, C_\Phi, C_U \ge 0$ at $x$, then the list $\operatorname{smallSegW}(A_b, A_\Delta, A_\Phi, U)$ is dominated at $x$ by
+\begin{equation}
+  \max\bigl(C_b,\; C_\Delta + C_\Phi + C_U\bigr).
+  \label{eq:smallseg-dom}
+\end{equation}
+
+Now fix the degree scale $D := 2 T^{14/15}$ and for any subformula $H$ of leaf weight $w < s_0$ let $a := (w/T)^{14/15}$ be its normalized formal weight. By the induction hypothesis and Lemma~\ref{lem:amplify-choose}, $H$ admits independent probabilistic polynomials $P_1, P_3, P_5$ with errors at most $p = 1/1024$, $v = 3p^2$, $10p^3$ and degrees at most $Da, 3Da, 5Da$. We form two kinds of $3$-level telescoping leaves:
+\begin{enumerate}[label=\textup{(\arabic*)},nosep]
+  \item \emph{Centered telescoping leaf} (used for terminals, large steps, and small-segment $\Delta$ and $\Phi$): draw a uniform random bit $c \in \{0,1\}$ independently of $(P_1, P_3, P_5)$, and form the $4$-term weighted list
+  \begin{align*}
+    \operatorname{centeredLeaf}&(a; c, P_1, P_3, P_5) \\
+    &:= \bigl[(0, \bit_R(c)),\; (a, P_1 - \bit_R(c)),\; (3a, P_3 - P_1),\; (5a, P_5 - P_3)\bigr].
+  \end{align*}
+  Its untruncated sum telescopes identically to $P_5$. On \emph{every} sample (whether or not $P_5$ succeeds), we define its active charge (with deterministic floor $f \in [0, a]$; we take $f = b_0 := 18/125$ on terminals and $f = 0$ on nonterminals) by four mutually exclusive cases:
+  \[
+    Z_{\mathrm{cent}}(a, f; x) :=
+    \begin{cases}
+      5a & \text{if } P_3(x) \ne \bit_R(H(x)), \\
+      3a & \text{if } P_3(x) = \bit_R(H(x)) \text{ and } P_1(x) \ne \bit_R(H(x)), \\
+      a  & \text{if } P_3(x) = P_1(x) = \bit_R(H(x)) \text{ and } c \ne H(x), \\
+      f  & \text{if } P_3(x) = P_1(x) = \bit_R(H(x)) \text{ and } c = H(x).
+    \end{cases}
+  \]
+  Whenever $P_5(x) = \bit_R(H(x))$, this weighted list is dominated at $x$ by $Z_{\mathrm{cent}}(a, f; x)$. Because $Z_{\mathrm{cent}}$ is defined on the entire sample space, its moment-generating function can be bounded unconditionally; moreover, with probability at least $(1 - p - v)/2$ the guess $c$ matches $H(x)$ while $P_1$ and $P_3$ both succeed, reducing the charge from $a$ down to $f$ ($0$ on nonterminals, $b_0$ on terminals).
+  \item \emph{Uncentered intercept leaf} (used for small-segment intercepts $b_\sigma$): omit the random bit $c$ and form the $3$-term list
+  \[
+    \operatorname{interceptLeaf}(a_w; P_1, P_3, P_5)
+    := \bigl[(a_w, P_1),\; (3a_w, P_3 - P_1),\; (5a_w, P_5 - P_3)\bigr].
+  \]
+  Its untruncated sum again telescopes to $P_5$. On every sample, define its \emph{extra intercept charge} by three mutually exclusive cases:
+  \[
+    Z_{\mathrm{int}}(a_w; x) :=
+    \begin{cases}
+      4a_w & \text{if } P_3(x) \ne \bit_R(b_\sigma(x)), \\
+      2a_w & \text{if } P_3(x) = \bit_R(b_\sigma(x)) \text{ and } P_1(x) \ne \bit_R(b_\sigma(x)), \\
+      0    & \text{if } P_3(x) = P_1(x) = \bit_R(b_\sigma(x)).
+    \end{cases}
+  \]
+  Whenever $P_5(x) = \bit_R(b_\sigma(x))$, $\operatorname{interceptLeaf}(a_w; P_1, P_3, P_5)$ is dominated at $x$ by $a_w + Z_{\mathrm{int}}(a_w; x)$.
+\end{enumerate}
+
+The next lemma captures why leaving the intercept uncentered is decisive: because every subtree contains at least one terminal, its random charge is deterministically at least $b_0 = 18/125$, which swallows the entire base intercept weight $a_w \le (1/8)^{14/15} \le 18/125$ for free.
+
+\begin{lemma}[Absorption of uncentered small-segment intercepts]
+\label{lem:intercept-absorb}
+Let $\sigma$ be a small segment of leaf weight $w \le T/8$, with normalized weight $a_w = (w/T)^{14/15}$. Then $a_w \le (1/8)^{14/15} \le b_0 := 18/125$. Consequently, if a descendant weighted polynomial $U$ has domination threshold $C_U \ge b_0$, and $A_\Delta, A_\Phi$ have non-negative domination thresholds $C_\Delta, C_\Phi \ge 0$, while $A_b$ is dominated by $a_w + Z_{\mathrm{int}}$, then $\operatorname{smallSegW}(A_b, A_\Delta, A_\Phi, U)$ is dominated by
+\[
+  Z_{\mathrm{int}} + C_\Delta + C_\Phi + C_U.
+\]
+\end{lemma}
+
+\begin{proof}
+Since $125^{15} \le 8^{14} \cdot 18^{15}$ (exact integer arithmetic: $125^{15} \approx 2.84 \times 10^{31}$ while $8^{14} \cdot 18^{15} \approx 2.97 \times 10^{31}$), we have $(1/8)^{14/15} \le 18/125 = b_0$, so $a_w \le b_0 \le C_U$. Because $C_\Delta, C_\Phi, Z_{\mathrm{int}} \ge 0$, both $a_w + Z_{\mathrm{int}}$ and $C_\Delta + C_\Phi + C_U$ are bounded above by $Z_{\mathrm{int}} + C_\Delta + C_\Phi + C_U$, and the claim follows from~\eqref{eq:smallseg-dom}.
+\end{proof}
+
+\subsection{Single-Step Exponential-Moment Closure at \texorpdfstring{$u = 3/5$}{u = 3/5}}
+
+Compiling the entire heavy tree bottom-up produces a product probability space $\Omega$, a formal weighted polynomial list $A_\omega$ satisfying $\operatorname{DegBounded}_{2T^{14/15}}(A_\omega)$, a good event $\mathrm{goodP5}(x,\omega)$ asserting that all $5$-majority leaves evaluate correctly on $x$, and an additive random charge $C(x,\omega) \ge b_0$ (a sum of independent per-occurrence charges across the $B$ terminals and $J$ chain items) such that $\mathrm{goodP5}(x,\omega)$ implies both $\operatorname{evalSum}(A_\omega)(\bit_R(x)) = \bit_R(G(x))$ and $\operatorname{DominatedBy}_{x, C(x,\omega)}(A_\omega)$.
+
+Each terminal uses $1$ sub-estimator occurrence, each large step uses $1$, and each small segment uses $3$ (for $b_\sigma$, $\Delta_\sigma$, $\Phi_\sigma$), so the total number of sub-estimator occurrences satisfies
+\begin{equation}
+  N_{\mathrm{occ}} \le B + 3J \le B + 3\bigl(16(256 - m) + 2B\bigr)
+  = 12288 - 48m + 7B \le 12288,
+  \label{eq:occ-count}
+\end{equation}
+where the last inequality holds because $B \le m$ gives $-48m + 7B \le -41m < 0$.
+
+Fix the tilting parameter $u := 3/5$, base error $p := 1/1024$, and $v := 3p^2$. Because the charges are independent across occurrences, the moment-generating function $\E[\exp(u\,C(x,\omega))]$ factorizes as a product over all occurrences. The following proposition bounds each factor cleanly.
+
+\begin{proposition}[Per-occurrence exponential-moment bounds]
+\label{prop:mgf-bounds}
+Set $u = 3/5$, $p = 1/1024$, $v = 3p^2$, and $b_0 = 18/125$.
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+  \item \emph{Intercept occurrence.} For every $0 \le a \le b_0$,
+  \[
+    (1 - p - v) + p\,e^{2ua} + v\,e^{4ua} \le \exp\!\left(u \cdot \frac{22}{10000}\,a\right).
+  \]
+  \item \emph{Nonterminal centered occurrence.} For every $x \in [0, 1]$ with $a = x^{14/15}$,
+  \[
+    (1 - p - v)\frac{e^{ua} + 1}{2} + p\,e^{3ua} + v\,e^{5ua}
+    \le \exp\!\left(u\left(\frac{3}{5}\,x + \frac{13}{10000} - \frac{22}{10000}\,a\right)\right).
+  \]
+  \item \emph{Terminal centered occurrence.} For every $x \in [1, 2]$ with $a = x^{14/15}$,
+  \[
+    (1 - p - v)\frac{e^{ua} + e^{u b_0}}{2} + p\,e^{3ua} + v\,e^{5ua}
+    \le \exp\!\left(u \cdot \frac{639}{1000}\,x\right).
+  \]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+All three inequalities are verified via elementary rational approximations to $\exp$ without floating-point arithmetic. For $z \in [0, 1]$, the Taylor remainder bound yields $e^z \le 1 + z + \tfrac{1}{2}z^2 + \tfrac{2}{9}z^3$, whence $e^w \le (1 + w/k + \tfrac{1}{2}(w/k)^2 + \tfrac{2}{9}(w/k)^3)^k$ for $w \in [0, k]$.
+
+\emph{(a)} For $c \in \{2u, 4u\}$ and $0 \le a \le b_0 = 18/125$, we have $0 \le ca \le c b_0 \le 4 \cdot \tfrac{3}{5} \cdot \tfrac{18}{125} < 1$, so the cubic upper bound $e^z - 1 \le z(1 + \tfrac{1}{2} z + \tfrac{2}{9} z^2)$ yields
+\[
+  e^{ca} - 1 \le c a \left(1 + \frac{c b_0}{2} + \frac{2}{9}(c b_0)^2\right).
+\]
+Applying this to $c = 2u$ and $c = 4u$, direct rational arithmetic gives
+\begin{align*}
+  p(e^{2ua} - 1) + v(e^{4ua} - 1)
+  &\le \left[p \cdot 2u\!\left(1 + u b_0 + \frac{8}{9}(u b_0)^2\right)
+    + v \cdot 4u\!\left(1 + 2u b_0 + \frac{32}{9}(u b_0)^2\right)\right] a \\
+  &\le u \cdot \frac{22}{10000}\,a,
+\end{align*}
+and $1 + t \le e^t$ finishes~(a).
+
+\emph{(b)} Set $M_0 := (e^{ua} + 1)/2 \ge 1$. By the two-point Hoeffding lemma on $\{0, a\}$, $M_0 \le \exp(u a / 2 + u^2 a^2 / 8)$. Since $M_0 \ge 1$ and $e^{3ua}, e^{5ua} \ge 1$, the left-hand side is at most
+\[
+  M_0 \cdot \bigl(1 + p(e^{3ua} - 1) + v(e^{5ua} - 1)\bigr).
+\]
+For $c \in \{3u, 5u\} \subset [0,4]$ and $a \in [0,1]$, expanding $(1 + c a / 4 + \tfrac{1}{2}(c a / 4)^2 + \tfrac{2}{9}(c a / 4)^3)^4 - 1 - ca$ and bounding $a^k \le a^2$ ($2 \le k \le 12$) gives $e^{ca} - 1 \le ca + \kappa_c a^2$ with explicit rational $\kappa_c$. Checking the linear and quadratic coefficients yields
+\[
+  p(e^{3ua} - 1) + v(e^{5ua} - 1)
+  \le u\left(\left(\frac{5053}{10000} - \frac{1}{2} - \frac{22}{10000}\right)a
+    + \left(\frac{810}{10000} - \frac{u}{8}\right)a^2\right).
+\]
+Applying $1 + t \le e^t$ and multiplying by the Hoeffding bound for $M_0$ reduces~(b) to the polynomial inequality (substituting $y = x^{1/15} \in [0,1]$, so $a = y^{14}$, $x = y^{15}$, $a^2 = y^{28}$)
+\[
+  P(y) := 13 - 5053\,y^{14} + 6000\,y^{15} - 810\,y^{28} \ge 0 \qquad \forall y \in [0, 1].
+\]
+For $y \in [0, 39/50]$, setting $c_0 = 35371/45000$ and $z = y/c_0 \ge 0$, the identity
+\[
+  14 z^{15} + 1 - 15 z^{14} = (z - 1)^2 \sum_{j=0}^{13} (j + 1) z^j \ge 0
+\]
+gives $6000 y^{15} - 5053 y^{14} \ge -(6000/14) c_0^{15}$, and $(6000/14) c_0^{15} + 810 (39/50)^{28} \le 13$. On $[39/50, 1]$, writing $P(y) = 13 - y^{14}(5053 - 6000 y + 810 y^{14})$, covering $[39/50, 1]$ by $34$ explicit rational subintervals $[\alpha_j, \beta_j]$ on each of which $\beta_j^{14}(5053 - 6000\alpha_j + 810\beta_j^{14}) \le 13$ proves $P(y) \ge 0$ everywhere on $[0, 1]$.
+
+\emph{(c)} Setting $q := 31/30$ and $y := x^{1/15}/q \ge 0$ in the same identity $14 y^{15} + 1 - 15 y^{14} \ge 0$ yields the global tangent upper bound
+\[
+  x^{14/15} \le \frac{14}{15q}\,x + \frac{q^{14}}{15}
+  \le \frac{9033}{10000}\,x + \frac{1056}{10000} =: L(x) \qquad (x \ge 0).
+\]
+Dividing both sides of~(c) by $\exp(u \cdot \tfrac{639}{1000} x)$ and replacing $a$ by $L(x)$ yields a non-negative linear combination $\Phi(x)$ of four exponentials of affine functions of $x$, which is convex on $[1, 2]$. Direct rational checks using $k=8$ cubic upper bounds (and $e^{-z} \le (1 + z/8 + \tfrac{1}{2}(z/8)^2)^{-8}$ for the negative exponent) establish $\Phi(1) \le 1$ and $\Phi(2) \le 1$, hence $\Phi(x) \le 1$ for all $x \in [1, 2]$.
+\end{proof}
+
+\subsection{Completion of the Proof of Theorem~\ref{thm:fourteen-fifteenths}}
+
+Notice the exact cancellation on every small segment $\sigma$ with disjoint leaf split $w = w_\Delta + w_\Phi$ (from~\eqref{eq:disjoint-split}): letting $x_w = w/T = x_\Delta + x_\Phi$, subadditivity of $x \mapsto x^{14/15}$ gives
+\[
+  a_w = (x_\Delta + x_\Phi)^{14/15} \le x_\Delta^{14/15} + x_\Phi^{14/15} = a_\Delta + a_\Phi.
+\]
+Multiplying Proposition~\ref{prop:mgf-bounds}(a) for $b_\sigma$ against Proposition~\ref{prop:mgf-bounds}(b) for $\Delta_\sigma$ and $\Phi_\sigma$, the intercept penalty $+\tfrac{22}{10000} a_w$ cancels completely against $-\tfrac{22}{10000}(a_\Delta + a_\Phi)$, so the combined MGF of a small segment is bounded by
+\[
+  \exp\!\left(u\left(\frac{3}{5}\,x_w + 2 \cdot \frac{13}{10000}\right)\right).
+\]
+Each large step uses a single centered occurrence (budget $\tfrac{3}{5} x_{\mathrm{side}} + \tfrac{13}{10000} \le \tfrac{3}{5} x_{\mathrm{side}} + 2 \cdot \tfrac{13}{10000}$), and each terminal $H$ contributes budget $\tfrac{639}{1000} (|H|/T)$ by Proposition~\ref{prop:mgf-bounds}(c). Summing across all $B$ terminals (total normalized weight $m$) and all $J \le 16(256 - m) + 2B$ chain items (total normalized weight $256 - m$) shows that $\E[\exp(u\,C(x,\omega))] \le \exp(u\,S(m,B))$, where
+\[
+  S(m, B) := \frac{3}{5}(256 - m) + \frac{13}{10000}\bigl(32(256 - m) + 4B\bigr) + \frac{639}{1000}\,m.
+\]
+
+\begin{proof}[Proof of Theorem~\ref{thm:fourteen-fifteenths}]
+Define the truncated probabilistic polynomial $P_\omega := \operatorname{trunc}_W(A_\omega)$ at formal weight cutoff $W := 256^{14/15}$. Since $\operatorname{DegBounded}_{2T^{14/15}}(A_\omega)$ holds for every $\omega \in \Omega$, we obtain
+\[
+  \deg(P_\omega) \le 2 T^{14/15} \cdot 256^{14/15} = 2 (256 T)^{14/15} = 2 s_0^{14/15} \le 2 s^{14/15}.
+\]
+For any fixed input $x \in \{0,1\}^n$, by~\eqref{eq:trunc-exact}, $P_\omega(\bit_R(x)) \ne \bit_R(G(x))$ implies either $\neg\mathrm{goodP5}(x,\omega)$ or $C(x,\omega) \ge W$. We bound the two events separately:
+\begin{enumerate}[label=\textup{(\arabic*)},nosep]
+  \item By~\eqref{eq:occ-count} and the union bound over the $N_{\mathrm{occ}} \le 12288$ independent $5$-majority estimators (each of error $\le 10 p^3 = 10 \cdot 1024^{-3}$),
+  \[
+    \Prob\bigl[\neg\mathrm{goodP5}(x,\omega)\bigr]
+    \le 12288 \cdot \frac{10}{1024^3}
+    = \frac{120}{1024^2}
+    < \frac{128}{1024^2}
+    = \frac{1}{8} \cdot \frac{1}{1024}.
+  \]
+  \item By Markov's inequality on $\exp(u\,C(x,\omega))$,
+  \[
+    \Prob\bigl[C(x,\omega) \ge W\bigr]
+    \le \exp\bigl(u(S(m,B) - W)\bigr).
+  \]
+  Since $(4422/25)^{15} \le 256^{14}$, we have $W = 256^{14/15} \ge 4422/25 = 176.88$. Moreover, for $1 \le B \le m \le 256$, $S(m, B)$ is linear with positive coefficient on $B$, so $S(m, B) \le S(m, m) = 164.2496 + 0.0026\,m \le S(256, 256) = 164.9152$, giving
+  \[
+    u\bigl(S(m,B) - W\bigr)
+    \le \frac{3}{5}(164.9152 - 176.88)
+    = -7.17888 \le -7.173.
+  \]
+  Since $e > 2.718$ and $e^{0.173} \ge 1.173$, we have $e^{7.173} \ge 2.718^7 \cdot 1.173 > 8192/7$, hence
+  \[
+    \Prob\bigl[C(x,\omega) \ge W\bigr] \le e^{-7.173} \le \frac{7}{8} \cdot \frac{1}{1024}.
+  \]
+\end{enumerate}
+Summing the two bounds gives $\Prob[P_\omega(\bit_R(x)) \ne \bit_R(F(x))] \le (\tfrac{1}{8} + \tfrac{7}{8}) \cdot \tfrac{1}{1024} = \tfrac{1}{1024}$, closing the strong induction and proving Theorem~\ref{thm:fourteen-fifteenths}.
+\end{proof}
+
+%======================================================================
+\section{Four-Letter Hamming-Ball Contraction and Unit-Constant Bounds}
+\label{sec:unit-constant}
+%======================================================================
+
+In this section we prove Theorem~\ref{thm:unit-constant}, which resolves the four-letter $\Btwo$ obstruction within the weighted Hamming-ball M\"obius interpolation framework adapted from~\cite{Obuchi2026} and provides both the unit-constant bound $D^R_{1/3}(F) \le s^{99/100}$ for all $s \ge 1$ and the $2^{1/8} s^{79/80}$ bound used in Section~\ref{sec:depth3}.
+
+\subsection{Four-Letter Random Indicator Polynomials and Heavy Cuts}
+
+For any $1$-hole segment $\sigma$, encode the four possible unary functions $g_{\sigma,x} \in \{0, 1, \mathrm{id}, \neg\}$ by the pair $(b_0, b_1) = (g_{\sigma,x}(0), g_{\sigma,x}(1))$ via the bijection $\mathrm{code}_4 : \{0,1\}^2 \to \{0,1,2,3\}$:
+\[
+  (0,0) \mapsto 0 \;\;(\text{const } 0), \qquad
+  (1,1) \mapsto 1 \;\;(\text{const } 1), \qquad
+  (0,1) \mapsto 2 \;\;(\mathrm{id}), \qquad
+  (1,0) \mapsto 3 \;\;(\neg).
+\]
+Given polynomials $p_0, d, \phi \in R[X_0,\dots,X_{n-1}]$ approximating $b_\sigma(x)$, $\Delta_\sigma(x)$, and $\Phi_\sigma(x)$, define the four ring-universal indicator polynomials
+\begin{align*}
+  I_0(p_0, d, \phi) &:= 1 - p_0 - d(1 - \phi), &
+  I_1(p_0, d, \phi) &:= p_0 - d\phi, \\
+  I_2(p_0, d, \phi) &:= d(1 - \phi), &
+  I_3(p_0, d, \phi) &:= d\phi.
+\end{align*}
+Writing $\bit_R(x) := (\bit_R(x_0),\dots,\bit_R(x_{n-1})) \in R^n$, by Theorem~\ref{thm:spine-factorization}(a), whenever $p_0(\bit_R(x)) = \bit_R(b_\sigma(x))$, $d(\bit_R(x)) = \bit_R(\Delta_\sigma(x))$, and $\phi(\bit_R(x)) = \bit_R(\Phi_\sigma(x))$, we have
+\[
+  I_a(p_0, d, \phi)\bigl(\bit_R(x)\bigr)
+  = \mathbf{1}\bigl[a = \mathrm{code}_4(g_{\sigma,x}(0), g_{\sigma,x}(1))\bigr]
+  \qquad \text{in } R \text{ for all } a \in \{0,1,2,3\}.
+\]
+Moreover, if $\deg(p_0) \le W$, $\deg(d) \le W_\Delta$, and $\deg(\phi) \le W_\Phi$ with $W_\Delta + W_\Phi \le W$, then every $I_a(p_0, d, \phi)$ has total degree at most $W$. Because $w_{\mathrm{and}}(\sigma) + w_{\mathrm{xor}}(\sigma) = w(\sigma)$ by~\eqref{eq:disjoint-split}, for $\theta = 79/80$ concavity of $w \mapsto w^{79/80}$ yields
+\[
+  w_{\mathrm{and}}(\sigma)^{79/80} + w_{\mathrm{xor}}(\sigma)^{79/80}
+  \le 2^{1/80} \, w(\sigma)^{79/80}.
+\]
+Consequently, given any $c' > 0$ and $\varepsilon' \ge 0$, if independent probabilistic polynomials $(p_0, d, \phi)$ compute $(b_\sigma, \Delta_\sigma, \Phi_\sigma)$ with error at most $\varepsilon'$ and degrees satisfying $\deg(p_0) \le c' w(\sigma)^{79/80}$, $\deg(d) \le c' w_{\mathrm{and}}(\sigma)^{79/80}$, and $\deg(\phi) \le c' w_{\mathrm{xor}}(\sigma)^{79/80}$, then $(I_a(p_0, d, \phi))_{a=0}^3$ forms a $4$-letter random indicator of error at most $3\varepsilon'$ and degree at most $2^{1/80} c' w(\sigma)^{79/80}$.
+
+A standard bottom-up heavy-cut decomposition of any non-degenerate $\Btwo$-formula $F$ with $|F| \ge t > 1/2$ partitions $F$ into $N \le 3|F|/t$ parts (either subformulas or $1$-hole segments) of total leaf weight $\sum_{j=1}^N w_j = |F|$, each having $w_j < 2t$ and admitting the spine factorization above, such that the tuple of part values $(\mathrm{code}_4(g_{j,x}(0), g_{j,x}(1)))_{j=1}^N \in \{0,1,2,3\}^N$ uniquely determines $F(x)$.
+
+\subsection{Weighted Hamming-Ball Composition and the \texorpdfstring{$180$}{180}-Level Certificate}
+
+Given $N$ finite-alphabet random indicators (here over $A_j = \{0,1,2,3\}$) with degrees $d_j \le W_j$ and errors $\varepsilon_j$, the weighted Hamming-ball M\"obius interpolation engine (adapted from~\cite{Obuchi2026} into our shared core module) draws a uniform random center $c \in \prod_{j=1}^N A_j$ and constructs a polynomial of total degree at most $D$ that agrees exactly with $F(x)$ whenever every indicator succeeds and the weighted Hamming distance $\sum_{j : c_j \ne y_j(x)} W_j$ is at most $D$.
+
+Over the $4$-letter alphabet $\{0,1,2,3\}$, each coordinate mismatches $y_j(x)$ with probability $3/4$ (rather than $2/3$ as in the $3$-letter De Morgan setting). Setting $t = |F|/r$ for a cut parameter $r \ge 4$, each part has weight $W_j \le 2^{1/80} c' w_j^{79/80}$ with $\sum_j W_j \le (6r)^{1/80} c' |F|^{79/80}$ (by concavity of $x^{79/80}$ over $N \le 3r$ parts) and maximum weight $W_{\max} \le 2^{1/80} c' (2t)^{79/80}$. Choosing $a, b \ge 0$ with $6r \le a^{80}$ and $0.6932(e + 1) \le b^2 r$, the finite-product Hoeffding inequality~\cite{Hoeffding1963} bounds the ball-miss probability at radius $D := a(\tfrac{3}{4} + b) c' |F|^{79/80}$ by $2^{-(e+1)}$, while the union bound over the $N \le 3r$ parts (each contributing error $\le 3\varepsilon'$) adds at most $9r\varepsilon'$.
+
+\begin{lemma}[One four-letter contraction step]
+\label{lem:step-b2}
+Let $c' > 0$, $r \in \N$ with $r \ge 4$, $e \in \N$, $\varepsilon' \ge 0$, and $a, b \ge 0$ satisfy $6r \le a^{80}$ and $0.6932(e + 1) \le b^2 r$. Let $F$ be a non-degenerate $\Btwo$-formula of size $|F| \ge r$, and suppose every $\Btwo$-formula $G$ of size $|G| < |F|$ admits a probabilistic polynomial over $R$ computing $G$ with error at most $\varepsilon'$ and degree at most $c' |G|^{79/80}$. Then $F$ admits a probabilistic polynomial over $R$ computing $F$ with error at most $9r\varepsilon' + 2^{-(e+1)}$ and degree at most $a(\tfrac{3}{4} + b) c' |F|^{79/80}$.
+\end{lemma}
+
+\begin{proof}
+Set $t := |F|/r \ge 1 > 1/2$ and apply the heavy-cut decomposition of $F$ at threshold $t$ to obtain $N \le 3|F|/t = 3r$ parts with leaf weights $w_1,\dots,w_N < 2t \le |F|$ summing to $|F|$ (since $r \ge 4$ implies $2t = 2|F|/r \le |F|/2 < |F|$). For each part $j$, the induction hypothesis (plus degree-$0$ constants for external Boolean constants) yields independent error-$\varepsilon'$ probabilistic polynomials for $(b_j, \Delta_j, \Phi_j)$, which assemble into a four-letter random indicator on $\{0,1,2,3\}$ of error at most $3\varepsilon'$ and degree at most $W_j := 2^{1/80} c' w_j^{79/80}$.
+
+Let $X := a c' |F|^{79/80}$. By concavity of $w \mapsto w^{79/80}$ over $N \le 3r$ parts and $6r \le a^{80}$ (so $(6r)^{1/80} \le a$),
+\[
+  \sum_{j=1}^N W_j
+  = 2^{1/80} c' \sum_{j=1}^N w_j^{79/80}
+  \le 2^{1/80} c' N^{1/80} |F|^{79/80}
+  \le (6r)^{1/80} c' |F|^{79/80}
+  \le X.
+\]
+Moreover, since $w_j < 2t = 2|F|/r$ and $r^{1/80} \le (6r)^{1/80} \le a$, each individual weight satisfies
+\[
+  W_j \le 2^{1/80} c' (2|F|/r)^{79/80}
+  = \frac{2 r^{1/80}}{r} c' |F|^{79/80}
+  \le \frac{2X}{r},
+\]
+and hence $\sum_{j=1}^N W_j^2 \le \left(\max_j W_j\right) \sum_{j=1}^N W_j \le 2 X^2 / r$.
+
+Now apply weighted Hamming-ball M\"obius composition at radius $D := (\tfrac{3}{4} + b) X = a(\tfrac{3}{4} + b) c' |F|^{79/80}$. For a uniform random center $c \in \{0,1,2,3\}^N$, the weighted Hamming distance $\sum_{j=1}^N W_j \mathbf{1}[c_j \ne y_j(x)]$ has mean $\tfrac{3}{4} \sum_j W_j \le \tfrac{3}{4} X$. Applying the finite-product Hoeffding inequality~\cite{Hoeffding1963} with deviation $\tau := b X \ge 0$ and variance proxy $2 X^2 / r$ yields
+\begin{align*}
+  \Prob\left[\sum_{j=1}^N W_j \mathbf{1}[c_j \ne y_j(x)] > D\right]
+  &\le \exp\!\left(-\frac{2 (bX)^2}{2 X^2 / r}\right)
+  = \exp(-b^2 r) \\
+  &\le \exp\bigl(-0.6932(e+1)\bigr)
+  \le 2^{-(e+1)},
+\end{align*}
+since $\ln 2 < 0.6932$. Combining this with the union bound $\sum_{j=1}^N 3\varepsilon' \le 9r\varepsilon'$ over the $N \le 3r$ indicators completes the proof.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:unit-constant}]
+\emph{(a)} We prove by strong induction on $s = |F|$ that every $\Btwo$-formula $F$ of size $s$ satisfies the level-$0$ bound $D^R_{1/8}(F) \le 2^{1/8} |F|^{79/80}$. Fix a $k$-level schedule ($k = 180$) of natural numbers $(E_i, R_i, A_i, B_i, C_i)_{i=0}^{k}$ with rational scale $S = 10^6$ (setting $a_i = A_i/S$, $b_i = B_i/S$, $c_i = C_i/S > 0$) and odd-majority parameter $t = 4547$ satisfying:
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item For every level $0 \le i < k$ (8 conditions per level): $R_i \ge 4$, $c_i > 0$, $6 R_i \le a_i^{80}$, $0.6932(E_i + 1) \le b_i^2 R_i$, $R_i \le c_i^{80}$, $a_i(\tfrac{3}{4} + b_i) c_{i+1} \le c_i$, $E_i \le E_{i+1}$, and $18 R_i 2^{E_i} \le 2^{E_{i+1}}$.
+  \item Boundary conditions (7 conditions total): $k > 0$, $S > 0$, $c_k > 0$, $E_0 = 3$, $c_0 \le 2^{1/8}$, $(2t + 1) 2^{1/8} \le c_k$, and $2^{2t+1} 2^{E_k} \le 8^{t+1}$.
+\end{enumerate}
+For each level $i$, let $\mathcal{L}(i, G)$ assert that $G$ admits a probabilistic polynomial over $R$ of error at most $2^{-E_i}$ and degree at most $c_i |G|^{79/80}$. Given the strong induction hypothesis for all formulas $G$ with $|G| < s$:
+\begin{itemize}[nosep]
+  \item \emph{Bottom level $i = k$.} Applying $(2t+1)$-majority amplification (error bound $2^{2t+1}(1/8)^{t+1} \le 2^{-E_k}$, degree multiplier $2t+1$) to the strong induction hypothesis yields $\mathcal{L}(k, G)$ for all $|G| < s$.
+  \item \emph{Backward induction $i + 1 \to i$.} Assuming $\mathcal{L}(i + 1, G')$ for all $|G'| < |G|$, prune $G$ to a non-degenerate formula $G'$ with $|G'| \le |G|$. If $|G'| < R_i$, then $R_i \le c_i^{80}$ gives $|G'|^{1/80} \le c_i$, so the exact polynomial $\operatorname{poly}_R(G')$ has error $0$ and degree at most $|G'| \le c_i |G'|^{79/80} \le c_i |G|^{79/80}$. Otherwise $|G'| \ge R_i$, and Lemma~\ref{lem:step-b2} at $r = R_i$, $\varepsilon' = 2^{-E_{i+1}}$ produces a probabilistic polynomial of degree at most $a_i(\tfrac{3}{4} + b_i) c_{i+1} |G'|^{79/80} \le c_i |G|^{79/80}$ and error at most $9 R_i 2^{-E_{i+1}} + 2^{-(E_i+1)} \le 2^{-(E_i+1)} + 2^{-(E_i+1)} = 2^{-E_i}$ (using $18 R_i 2^{E_i} \le 2^{E_{i+1}}$).
+\end{itemize}
+Stepping back from $i = k$ to $i = 1$ establishes $\mathcal{L}(1, G)$ for all $|G| < s$, and one final step at $i = 0$ gives $\mathcal{L}(0, F)$, i.e.\ error $2^{-E_0} = 1/8$ and degree at most $c_0 |F|^{79/80} \le 2^{1/8} |F|^{79/80}$.
+
+Clearing denominators by $S = 10^6$ (and taking $8$-th powers for $2^{1/8}$), all $180 \times 8 = 1{,}440$ level conditions and $7$ boundary conditions (with $E_0 = 3$, $E_{180} = 4549$, $R_0 = 256, \dots, R_{179} = 4{,}631{,}552$, $C_0 = 1{,}071{,}774$, $C_{180} = 9{,}918{,}167{,}829$) reduce to exact natural-number inequalities verified directly inside the Lean~4 kernel (\texttt{decide +kernel}), establishing part~(a).
+
+\emph{(b)} For $s = |F| = 1$, the exact polynomial has degree $\le 1 = 1^{99/100}$ and error $0$. For $s \ge 2^{50}$, we have $2^{1/8} = (2^{50})^{1/400} \le s^{1/400}$, so part~(a) gives $D^R_{1/3}(F) \le D^R_{1/8}(F) \le 2^{1/8} s^{79/80} \le s^{99/100}$. For $2 \le s < 2^{50}$, apply weighted Hamming-ball composition directly to the $s$ individual leaves of $F$ (binary alphabet $\{0,1\}$, exact degree-$1$ leaf indicators, radius $D = s^{99/100}$):
+\begin{itemize}[nosep]
+  \item If $2 \le s \le 7$, then $s^{1/100} \le 1.15$, so $s - 1 \le s/1.15 \le D$; hence the only center $c \in \{0,1\}^s$ outside the Hamming ball of radius $D$ around $y(x)$ is the antipodal string $\neg y(x)$, giving error probability $2^{-s} \le 1/4 \le 1/3$.
+  \item If $8 \le s < 2^{50}$, then Hoeffding's inequality on the $s$ uniform binary coordinates with deviation $\tau = D - s/2$ bounds the ball-miss probability by $\exp(-2\tau^2 / s)$. Using $s^{1/100} \le 1.15$ for $8 \le s < 2^{20}$ and $s^{1/100} \le 1.45$ for $2^{20} \le s < 2^{50}$ gives $2\tau^2/s \ge 2\ln 2$, so the miss probability is at most $1/4 \le 1/3$. \qedhere
+\end{itemize}
+\end{proof}
+
+%======================================================================
+\section{Super-Quadratic Depth-3 Reductions and Walsh Correlation}
+\label{sec:depth3}
+%======================================================================
+
+We now prove Theorem~\ref{thm:depth3-corr}, converting Theorem~\ref{thm:unit-constant}(a) over $R = \Ftwo$ into deterministic depth-3 $\mathrm{SUM} \circ \mathrm{MOD}_2 \circ \mathrm{AND}$ uniform approximations and low-degree $\Ftwo$-polynomial Walsh correlation bounds.
+
+\subsection{Non-Asymptotic Cut-and-Walsh Reduction}
+
+\begin{lemma}[Unconditional functional cut]
+\label{lem:func-cut}
+For every $\Btwo$-formula $F$ on $n$ variables of leaf size $s \ge 1$ and every real threshold $t > 1/2$, there exist an integer $K$ with $1 \le K \le \max(1, 6s/t)$, $K$ bottom functions $h_0,\dots,h_{K-1}$ (each a $\Btwo$-formula of leaf size $< 2t$ or a Boolean constant), and an outer Boolean function $H : \{0,1\}^K \to \{0,1\}$ such that $F(x) = H(h_0(x),\dots,h_{K-1}(x))$ for all $x \in \{0,1\}^n$.
+\end{lemma}
+
+\begin{proof}
+Prune $F$ to a non-degenerate formula $F'$ with $|F'| \le s$ (Lemma~\ref{lem:prune}). If $|F'| < t$, take $K = 1$, $h_0 = F'$, and $H(y_0) = y_0$. Otherwise $|F'| \ge t$, and the heavy-cut decomposition of Section~\ref{sec:unit-constant} produces $N \le 3|F'|/t \le 3s/t$ parts $p_0,\dots,p_{N-1}$ of leaf weight $< 2t$ whose endpoint pairs $(g_{j,x}(0), g_{j,x}(1))$ determine $F'(x) = F(x)$. Taking $K = 2N \le 6s/t$ and listing both endpoint functions $g_{j,x}(0)$ and $g_{j,x}(1)$ (each a $\Btwo$-formula of leaf size $\le w_j < 2t$ or an external Boolean constant) for each part determines $F(x)$ as a function $H$ of $(h_0(x),\dots,h_{K-1}(x))$.
+\end{proof}
+
+For any $H : \{0,1\}^K \to \{0,1\}$, define the Walsh--Fourier characters $\chi_S(y) := \prod_{r \in S} (-1)^{y_r}$ and coefficients $\widehat{H}(S) := 2^{-K} \sum_{y \in \{0,1\}^K} (-1)^{H(y)} \chi_S(y)$ for $S \subseteq \{0,\dots,K-1\}$. Orthogonality of characters yields exact Walsh inversion,
+\[
+  (-1)^{H(y)} = \sum_{S \subseteq \{0,\dots,K-1\}} \widehat{H}(S) \, \chi_S(y),
+\]
+Parseval's identity $\sum_S \widehat{H}(S)^2 = 1$, and by Cauchy--Schwarz the spectral $\ell_1$ bound
+\begin{equation}
+  \sum_{S \subseteq \{0,\dots,K-1\}} |\widehat{H}(S)| \le 2^{K/2}.
+  \label{eq:walsh-l1}
+\end{equation}
+
+\begin{proof}[Proof of Theorem~\ref{thm:depth3-corr}(a)]
+Apply Lemma~\ref{lem:func-cut} to obtain $K \in [1, \max(1, 6s/t)]$, bottom functions $h_0,\dots,h_{K-1}$ of size $< 2t$, and $H : \{0,1\}^K \to \{0,1\}$. By Theorem~\ref{thm:unit-constant}(a) over $R = \Ftwo$ (or a constant polynomial for constant $h_r$), each $h_r$ has an $\Ftwo$-probabilistic polynomial $P^{(r)}$ of error $\le 1/8$ and degree $\le 2^{1/8}(2t)^{79/80}$.
+
+Let $u \in \N$ satisfy $12K \le 2^{u+2}$. Applying $(2u+1)$-majority amplification to each $P^{(r)}$ produces an $\Ftwo$-probabilistic polynomial $Q^{(r)}$ of degree at most $D_{\max} := (2u+1)2^{1/8}(2t)^{79/80}$ and error at most
+\[
+  2^{2u+1}\left(\frac{1}{8}\right)^{u+1} = \frac{1}{2^{u+2}} \le \frac{1}{12K}.
+\]
+Drawing $\omega = (\omega_0,\dots,\omega_{K-1})$ independently from the product space $\Omega_{\mathrm{joint}} := \prod_{r=0}^{K-1} \Omega_{Q^{(r)}}$ defines the vector $y(\omega, x) := (Q^{(r)}_{\omega_r}(x))_{r=0}^{K-1} \in \{0,1\}^K$. By the union bound over $r \in \{0,\dots,K-1\}$, for every $x \in \{0,1\}^n$ the probability that $H(y(\omega,x)) \ne F(x)$ is at most $K \cdot \frac{1}{12K} = \frac{1}{12}$.
+
+Now set $M_0 := 50(n+1)$ and draw $M_0$ independent samples $\omega^{(0)},\dots,\omega^{(M_0-1)} \in \Omega_{\mathrm{joint}}$. For each fixed $x \in \{0,1\}^n$, let $E_x$ be the event that at least $M_0/6$ samples err on $x$. Since the expected error fraction is at most $1/12$, the finite-product Hoeffding inequality~\cite{Hoeffding1963} with deviation $\tau = M_0/12$ gives
+\[
+  \Prob[E_x] \le \exp\!\left(-\frac{2 (M_0/12)^2}{M_0}\right)
+  = \exp\!\left(-\frac{50(n+1)}{72}\right)
+  < 2^{-(n+1)},
+\]
+since $50/72 > 0.694 > \ln 2$. By a union bound over all $2^n$ inputs $x \in \{0,1\}^n$, $\Prob[\bigcup_x E_x] < 2^n \cdot 2^{-(n+1)} = 1/2$, so there exists a deterministic tuple $(\omega^{(0)},\dots,\omega^{(M_0-1)})$ with strictly fewer than $M_0/6$ errors on every $x \in \{0,1\}^n$.
+
+Expanding each $(-1)^{H(y(\omega^{(\ell)},x))}$ by Walsh inversion and using the exact $\Ftwo$ identity
+\[
+  (-1)^{\sum_{r \in S} Q^{(r)}_{\omega^{(\ell)}_r}(x)}
+  = \prod_{r \in S} (-1)^{Q^{(r)}_{\omega^{(\ell)}_r}(x)},
+\]
+define the depth-3 representation $A$ indexed by $(\ell, S) \in \{0,\dots,M_0-1\} \times 2^{\{0,\dots,K-1\}}$ with $m = M_0 \cdot 2^K = 50(n+1)2^K$ terms, weights $w_{\ell,S} := \widehat{H}(S)/M_0$, and $\Ftwo$-polynomials $q_{\ell,S} := \sum_{r \in S} Q^{(r)}_{\omega^{(\ell)}_r}$. Then:
+\begin{itemize}[nosep]
+  \item For every $x \in \{0,1\}^n$, $A(x) = M_0^{-1} \sum_{\ell=0}^{M_0-1} (-1)^{H(y(\omega^{(\ell)},x))}$. Since each erring sample changes the sign by $2$ and fewer than $M_0/6$ samples err, $|A(x) - (-1)^{F(x)}| \le 2(M_0/6)/M_0 = 1/3$.
+  \item Every sum $q_{\ell,S}$ of $\Ftwo$-polynomials of degree $\le D_{\max}$ has total degree $\le D_{\max}$.
+  \item By~\eqref{eq:walsh-l1}, $\|A\|_1 = M_0^{-1} \sum_{\ell=0}^{M_0-1} \sum_S |\widehat{H}(S)| = \sum_S |\widehat{H}(S)| \le 2^{K/2}$.
+\end{itemize}
+Finally, for the Walsh correlation bound, uniform $(1/3)$-approximation implies $(-1)^{F(x)} A(x) \ge 1 - 1/3 = 2/3$ for every $x \in \{0,1\}^n$. Averaging over $x \in \{0,1\}^n$ and exchanging sums yields
+\[
+  \frac{2}{3}
+  \le \frac{1}{2^n} \sum_{x \in \{0,1\}^n} (-1)^{F(x)} A(x)
+  \le \sum_{k=0}^{m-1} |w_k|\,\corr(F, q_k)
+  \le \|A\|_1 \cdot \max_{0 \le k < m} \corr(F, q_k).
+\]
+Choosing $k^*$ maximizing $\corr(F, q_k)$ gives $\deg(q_{k^*}) \le D_{\max}$ and $\corr(F, q_{k^*}) \ge \frac{2}{3} \|A\|_1^{-1} \ge \frac{2}{3} 2^{-K/2}$.
+\end{proof}
+
+\subsection{Explicit Super-Quadratic Parameter Balancing}
+
+\begin{proof}[Proof of Theorem~\ref{thm:depth3-corr}(b)--(c)]
+Fix $0 \le \alpha < 1/79$, set $\gamma := \gamma(\alpha) = (1/79 - \alpha)/200 \in (0, 1/15800]$, $\beta := (\alpha + 1/79)/2$, $t := n^{1+\beta}$, $X := n^{1-\gamma}$, and let $n \ge N_0(\alpha)$. By definition of $N_0(\alpha)$, we have $n \ge 10^6$ and $n^{90\gamma} \ge 10000/\gamma \ge 10000$, whence $n^{99\gamma} \ge 10000$ and $X \ge n^{1/2} \ge 1000$. Since $t \ge n > 1/2$, Theorem~\ref{thm:depth3-corr}(a) provides $1 \le K \le \max(1, 6s/t)$. Because $s \le n^{2+\alpha}$ and $(2+\alpha) - (1+\beta) = (1 - \gamma) - 99\gamma$,
+\[
+  \frac{6s}{t} \le \frac{6X}{n^{99\gamma}} \le \frac{6X}{10000} \le \frac{X}{4},
+\]
+and hence $K \le X/4$ (as $1 \le 1000/4 \le X/4$). Set $u := \lfloor \log_2(12K) \rfloor$, so $12K < 2^{u+1} \le 2^{u+2}$ and $2^u \le 12K \le 3n \le n^2$. We verify the four bounds of part~(b):
+\begin{enumerate}[label=\textup{(\arabic*)},nosep]
+  \item \emph{Term count.} Since $X^2 = n \cdot n^{1-2\gamma} \ge 1000 n$ and $\ln 2 > 0.69$, letting $y = \tfrac{3}{4} X \ln 2$ gives $50(n+1) \le (y/2)^2 \le e^y = 2^{(3/4)X}$, while $2^K \le 2^{(1/4)X}$, so $50(n+1)2^K \le 2^X$.
+  \item \emph{Bottom $\Ftwo$-degree.} From $2^u \le n^2$ and $\ln n \ge 1$ we get $2u+1 \le 7\ln n \le \gamma^{-1} n^{7\gamma}$. Moreover, $2^{1/8} \cdot 2^{79/80} \le 4$ and $(1 + \beta)\cdot \tfrac{79}{80} = (1 - \gamma) - \tfrac{391}{4}\gamma$. Therefore
+  \[
+    (2u+1)\,2^{1/8}(2t)^{79/80}
+    \le \frac{4}{\gamma}\, n^{7\gamma} \cdot n^{(1-\gamma) - (391/4)\gamma}
+    = \frac{4/\gamma}{n^{(363/4)\gamma}} \, X \le X,
+  \]
+  because $4/\gamma \le 10000/\gamma \le n^{90\gamma} \le n^{(363/4)\gamma}$.
+  \item \emph{$\ell_1$-weight.} $2^{K/2} \le 2^{X/8} \le 2^X$.
+  \item \emph{Walsh correlation.} Since $K/2 + 1 \le X/8 + 1 \le X$ and $2^{-1} \le 2/3$, we have $\frac{2}{3} 2^{-K/2} \ge 2^{-1 - K/2} \ge 2^{-X}$.
+\end{enumerate}
+Part~(c) is the immediate contrapositive of the Walsh correlation bound in part~(b).
+\end{proof}
+
+%======================================================================
+\section{Lean 4 Formalization and Verification}
+\label{sec:formalization}
+%======================================================================
+
+The principal degree, approximation, and correlation bounds (Theorems~\ref{thm:fourteen-fifteenths}, \ref{thm:unit-constant}, and~\ref{thm:depth3-corr}) and their underlying formal lemmas in Sections~\ref{sec:spine}--\ref{sec:depth3} are formally verified in Lean~4 (toolchain \code{leanprover/lean4:v4.35.0}, Mathlib \code{v4.35.0}) across 10 Lean modules totaling 6,947 lines (8 package modules under \code{TruthMines/FullBasisFormulaDegree/}, 1 umbrella import module, and 1 shared core module listed in Table~\ref{tab:lean-map}) at the pinned snapshot
+\begin{center}
+  \small\url{https://github.com/tomato414941/truth-mines/tree/6896ccd8dc67f174084c5420b4ddb7fc72a92338/TruthMines/FullBasisFormulaDegree}\\[2pt]
+  {\footnotesize commit SHA \texttt{6896ccd8dc67f174084c5420b4ddb7fc72a92338}}\\
+  {\footnotesize package tree SHA \texttt{852b6960642d2cd28c0c207b72dd843fe19080b1}}\\
+  {\footnotesize umbrella module blob SHA \texttt{b3352aaddf1f31630530d5c0feb7f223f227708a}}\\
+  {\footnotesize core module blob SHA \texttt{a1c190581e9e2d546ed6ae8e6b2cb64b00f7ec83}}
+\end{center}
+
+\paragraph{Verification protocol and axiom audit.}
+All 10 modules were compiled from a clean detached worktree at the pinned snapshot and audited against compiled \texttt{.olean} artifacts via
+\begin{center}
+  {\footnotesize\texttt{lake build TruthMines.FullBasisFormulaDegree}}\\
+  {\footnotesize\texttt{python3 -E -B tools/verify\_lean.py -{}-compiled -{}-require-compiled \textbackslash}}\\
+  {\footnotesize\texttt{TruthMines/Core/Probability/ProbabilisticPolynomials.lean \textbackslash}}\\
+  {\footnotesize\texttt{TruthMines/FullBasisFormulaDegree.lean TruthMines/FullBasisFormulaDegree/*.lean}}
+\end{center}
+The verifier reported \texttt{[PASS]} for each of the 10 modules and zero \texttt{[FAIL]}, emitting 242 public theorem records (242 distinct fully qualified names, comprising 161 explicit public \texttt{theorem}/\texttt{lemma} declarations together with 81 Lean-generated equational, injectivity, and recursor theorem records), while the source additionally contains 34 \texttt{private} helper lemmas.
+Zero \texttt{sorry}, zero \texttt{axiom}, zero \texttt{native\_decide}, and zero external proof certificates occur anywhere across the 10 modules (in particular, both \texttt{Cert.check\_levels} and \texttt{Cert.check\_final} in \code{CertData.lean} are discharged directly by Lean's kernel via \texttt{decide +kernel}).
+Explicit \texttt{\#print axioms} checks on the 14 principal declarations
+\begin{center}
+  {\footnotesize\texttt{B2Formula.probDegree\_inv1024\_le\_pow\_14\_15, B2Formula.probDegree\_one\_eighth\_le,}}\\
+  {\footnotesize\texttt{B2Formula.probDegree\_one\_third\_le\_pow\_99, B2Formula.probDegree\_F2\_le\_pow\_99,}}\\
+  {\footnotesize\texttt{B2Formula.exists\_paritySumApprox\_of\_cut, B2Formula.exists\_f2PolyCorrelation\_of\_cut,}}\\
+  {\footnotesize\texttt{B2Formula.superquadratic\_paritySumApprox, B2Formula.superquadratic\_f2PolyCorrelation,}}\\
+  {\footnotesize\texttt{B2Formula.superquadratic\_size\_gt\_of\_low\_f2PolyCorrelation,}}\\
+  {\footnotesize\texttt{fullBasisFormulaFourteenFifteenthsProbabilisticDegree\_proved,}}\\
+  {\footnotesize\texttt{fullBasisFormulaSublinearProbabilisticDegree\_proved,}}\\
+  {\footnotesize\texttt{superQuadraticFullBasisFormulaDepth3AndCorrelation\_proved,}}\\
+  {\footnotesize\texttt{Cert.check\_levels, Cert.check\_final}}
+\end{center}
+confirm dependence solely on the standard Lean axioms (\texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound})---with \texttt{Cert.check\_levels} and \texttt{Cert.check\_final} depending on no axioms at all.
+
+\paragraph{Formal scope and fidelity notes.}
+We record five points in the correspondence between the mathematical text and the Lean~4 formalization:
+\begin{enumerate}[label=\textup{(\arabic*)},nosep]
+  \item \emph{MIT provenance and adapted architecture.} Under \code{TruthMines/Core/Probability/}, the shared core module \code{ProbabilisticPolynomials.lean} adapts the ring-universal probabilistic-polynomial, weighted Hamming-ball M\"obius interpolation, finite-product Hoeffding, multilinear threshold, and concave power-sum framework of Yuki Obuchi~\cite{Obuchi2026} (MIT license; commit \code{a461720da1}) to Lean~4.35.0 and targeted Mathlib imports, as recorded in \code{TruthMines/Core/NOTICE}. In addition, the heavy-cut recursion, contraction-chain induction, and small-size leaf-ball composition in \code{Defs.lean}, \code{SpineFactorization.lean}, and \code{ProbabilisticDegree.lean} adapt the De Morgan implementation architecture of~\cite{Obuchi2026} to $\Btwo$.
+  \item \emph{Existential formulations and composite statements.} Rather than defining a real-valued infimum $D^R_\varepsilon(F)$, Lean proves explicit existential degree bounds ($\exists P : \texttt{ProbPoly R n},\dots$). In Theorem~\ref{thm:fourteen-fifteenths}, \texttt{\footnotesize B2Formula.probDegree\_\allowbreak inv1024\_\allowbreak le\_\allowbreak pow\_\allowbreak 14\_\allowbreak 15} establishes the error-$1/1024$ bound directly over every commutative ring $R$, and the error-$1/3$ specialization follows immediately via \texttt{\footnotesize ProbPoly.Computes.mono}. In Theorem~\ref{thm:depth3-corr}(a), \texttt{\footnotesize B2Formula.exists\_\allowbreak paritySumApprox\_\allowbreak of\_\allowbreak cut} and \texttt{\footnotesize B2Formula.exists\_\allowbreak f2PolyCorrelation\_\allowbreak of\_\allowbreak cut} are proved as separate existential theorems (with the proof of the latter directly instantiating the former at the same $K$).
+  \item \emph{Intermediate prose lemmas vs.\ formal declarations.} For Proposition~\ref{prop:ten-gates}, Lean defines the two-branch classifier \code{toSpineStep} and proves evaluation correctness \code{eval_toSpineStep}, whereas the explicit count ($2$ XOR-type and $8$ AND-type gates, mutually exclusive) is elementary case enumeration on the $16$ binary truth tables. For Theorem~\ref{thm:spine-factorization}, Lean proves the Boolean factorization \code{segEval_factorization} in \code{SpineFactorization.lean} and proves the commutative-ring identity~\eqref{eq:ring-spine-id} inside \code{WPoly.eval_evalSum_smallSegW} in \code{TelescopingCert.lean}.
+  \item \emph{Depth-3 reduction exponent.} The module \texttt{\small SuperQuadraticDepthReduction.lean} imports \code{ProbabilisticDegree.lean} and builds on \texttt{\footnotesize B2Formula.probDegree\_\allowbreak one\_\allowbreak eighth\_\allowbreak le} ($79/80$), yielding the formally verified range $0 \le \alpha < 1/79$.
+  \item \emph{Expository remarks outside Lean.} Remark~\ref{rem:expository-1-14} (the observation that substituting the $14/15$ exponent into the depth-3 proof template would yield $0 \le \alpha < 1/14$), the numerical crossover $s < 2^{300/17} \approx 2.05 \times 10^5$ between $s^{99/100}$ and $2 s^{14/15}$, the saving-ratio comparisons $100/33$ and $10/3$, and the literature discussion in Section~\ref{sec:intro} are expository context outside the Lean formalization.
+\end{enumerate}
+
+Table~\ref{tab:lean-map} summarizes the correspondence across all 10 modules (namespaces \code{TruthMines.Core.ProbabilisticPolynomials} and \code{TruthMines.FullBasisFormulaDegree}).
+
+\begin{table}[p]
+\centering
+\caption{Correspondence between mathematical results and Lean~4 declarations across all 10 modules (1 shared core module plus 9 package modules).}
+\label{tab:lean-map}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.25\textwidth} >{\raggedright\arraybackslash}p{0.24\textwidth} >{\raggedright\arraybackslash}p{0.46\textwidth} @{}}
+\toprule
+Paper reference & Module & Lean~4 declaration \\
+\midrule
+Definition~\ref{def:probpoly}, Section~\ref{sec:unit-constant} (core engine, adapted from~\cite{Obuchi2026}) & \lean{Core/Probability/}\newline\lean{ProbabilisticPolynomials.lean} & \lean{ProbPoly}, \lean{ProbPoly.Computes}, \lean{ProbPoly.Computes.mono}, \lean{RInd}, \lean{ballPoly}, \lean{compose}, \lean{hoeffding_one}, \lean{hoeffding_count}, \lean{thr}, \lean{amplify}, \lean{sum_rpow_le} \\
+Definitions~\ref{def:probpoly}--\ref{def:depth3-corr}, eq.~\eqref{eq:gatepoly} & \lean{Defs.lean} & \lean{B2Formula}, \lean{B2Formula.eval}, \lean{B2Formula.size}, \lean{B2Formula.neg}, \lean{B2Formula.gatePoly}, \lean{B2Formula.poly}, \lean{B2Formula.exact_probPoly}, \lean{ParitySumApprox}, \lean{f2PolyCorrelation} \\
+Lemma~\ref{lem:prune}, Prop.~\ref{prop:ten-gates}, Thm.~\ref{thm:spine-factorization}(a), Lemma~\ref{lem:func-cut} & \lean{SpineFactorization.lean} & \lean{B2Formula.prune}, \lean{B2Formula.nonDegen_prune}, \lean{toSpineStep}, \lean{eval_toSpineStep}, \lean{Seg}, \lean{segDelta}, \lean{segPhi}, \lean{segAndLeaves_add_segXorLeaves}, \lean{segEval_factorization}, \lean{cutB2}, \lean{cutB2_functions}, \lean{code4}, \lean{rind4}, \lean{rind4_good} \\
+Theorem~\ref{thm:unit-constant}(a) ($180$-level kernel certificate) & \lean{CertData.lean} & \lean{Cert.k}, \lean{Cert.tt}, \lean{Cert.S}, \lean{Cert.okLvlB2}, \lean{Cert.checkAllB2_spec}, \lean{Cert.check_levels}, \lean{Cert.check_final} \\
+Lemma~\ref{lem:step-b2}, Theorem~\ref{thm:unit-constant} & \lean{ProbabilisticDegree.lean} & \lean{stepB2}, \lean{chain_main_b2}, \lean{B2Formula.probDegree_one_eighth_le}, \lean{B2Formula.probDegree_one_third_le_pow_99}, \lean{B2Formula.probDegree_F2_le_pow_99} \\
+Thm.~\ref{thm:spine-factorization}(b), Lemmas~\ref{lem:amplify-choose}, \ref{lem:intercept-absorb}, Prop.~\ref{prop:mgf-bounds} & \lean{TelescopingCert.lean} & \lean{amplify_choose}, \lean{WPoly}, \lean{WPoly.gateW}, \lean{WPoly.smallSegW}, \lean{WPoly.eval_evalSum_smallSegW}, \lean{WPoly.centeredLeaf}, \lean{WPoly.interceptLeaf}, \lean{WPoly.trunc}, \lean{one_eighth_rpow_14_15_le}, \lean{intercept_mgf_le}, \lean{nonterm_mgf_le}, \lean{terminal_mgf_le}, \lean{total_tail_exp_le} \\
+Lemma~\ref{lem:heavy-tree}, Theorem~\ref{thm:fourteen-fifteenths} & \lean{UniformDegreeError.lean} & \lean{HeavyTree}, \lean{buildHeavyTree}, \lean{HeavyTree.itemCount_le}, \lean{SubtreePkg}, \lean{B2Formula.probDegree_inv1024_le_pow_14_15} \\
+Theorem~\ref{thm:depth3-corr} & \texttt{\scriptsize SuperQuadratic}\newline\texttt{\scriptsize DepthReduction.lean} & \lean{walsh_inversion}, \lean{walsh_parseval}, \lean{walsh_l1_le}, \lean{cutB2_any}, \lean{B2Formula.exists_paritySumApprox_of_cut}, \lean{B2Formula.exists_f2PolyCorrelation_of_cut}, \lean{superquadSaving}, \lean{superquadThreshold}, \lean{B2Formula.superquadratic_paritySumApprox}, \lean{B2Formula.superquadratic_f2PolyCorrelation}, \lean{B2Formula.superquadratic_size_gt_of_low_f2PolyCorrelation} \\
+Packaged main theorems and open frontier questions & \lean{Questions.lean} & \texttt{\scriptsize fullBasisFormula\allowbreak FourteenFifteenths\allowbreak ProbabilisticDegree\_proved}, \texttt{\scriptsize fullBasisFormula\allowbreak Sublinear\allowbreak ProbabilisticDegree\_proved}, \texttt{\scriptsize superQuadraticFullBasis\allowbreak FormulaDepth3And\allowbreak Correlation\_proved} \\
+Umbrella import module & \lean{FullBasisFormulaDegree.lean} & Imports all package modules \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

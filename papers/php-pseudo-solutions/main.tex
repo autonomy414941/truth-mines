@@ -1,0 +1,814 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{upquote}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xurl}
+\usepackage[hidelinks,
+  pdftitle={Negative Resolution of Krajicek's Pigeonhole Pseudo-Solution Problem for Odd Primes and Adaptive Degree-2 Conflict Obstructions},
+  pdfauthor={},
+  pdfsubject={math.LO; cs.LO; cs.CC; MSC 03F20, 68Q15, 05A05, 68V20}
+]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\PHP}{\mathcal{PHP}}
+\newcommand{\Var}{\mathrm{Var}}
+\newcommand{\Res}{\mathsf{Res}}
+\newcommand{\Des}{\mathsf{Des}}
+\newcommand{\ProjDes}{\mathsf{ProjDes}}
+\newcommand{\GoodDes}{\mathsf{GoodDes}}
+\newcommand{\Prob}{\mathrm{Prob}}
+\newcommand{\dom}{\mathrm{dom}}
+\newcommand{\rng}{\mathrm{rng}}
+\newcommand{\code}[1]{{\small\nolinkurl{#1}}}
+\newcommand{\lean}[1]{{\scriptsize\nolinkurl{#1}}}
+
+\title{\bfseries Negative Resolution of Kraj\'{\i}\v{c}ek's Pigeonhole\\
+Pseudo-Solution Problem for Odd Primes and\\
+Adaptive Degree-$2$ Conflict Obstructions}
+
+\author{%
+  Human sponsor and submitter: Toru Tanaka\thanks{%
+    \textbf{Provenance, authorship, and verification disclosure.}
+    Human sponsor, project administrator, and submitter.
+    No human authorship of the mathematical proof, Lean~4 formalization, or exposition is claimed, and none of the technical content has been verified or understood by a human at submission time.
+    AI systems (OpenAI Codex, Google Gemini, and xAI Grok) were used across proof discovery, Lean~4 formalization, manuscript drafting, and independent cross-vendor pre-submission auditing.
+    The core algebraic constructions, finite-$n$ conflict-tree and threshold theorems, and integer-schedule asymptotic obstruction theorems are machine-checked in Lean~4 (\texttt{leanprover/lean4:v4.35.0}) against the pinned repository snapshot \nolinkurl{20012c3c9e946075998b258227cedd09469f9434} at \url{https://github.com/tomato414941/truth-mines/tree/20012c3c9e946075998b258227cedd09469f9434/TruthMines/PHPPseudoSolutions} using only the standard Lean axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), with zero external certificates, zero \texttt{native\_decide}, and zero \texttt{sorry}; Section~\ref{sec:formalization} specifies the exact formal scope alongside explicit proof witnesses and asymptotic corollaries.
+    This manuscript is released under CC~BY~4.0; the repository source code is released under the MIT license.}%
+  \\
+  \small ORCID: \nolinkurl{0009-0000-1892-9641}%
+}
+
+\date{\vspace{-0.6em}December 2026\vspace{-1.6em}}
+
+\begin{document}
+\maketitle
+\vspace{-1.2em}
+
+\begin{abstract}
+To attack size lower bounds for $\mathrm{AC}^0[p]$-Frege and Extended Nullstellensatz (ENS / UENS) refutations of the negated pigeonhole principle $\neg\PHP_n$ over $\F_p$, Kraj\'{\i}\v{c}ek (\emph{Proc.\ Amer.\ Math.\ Soc.}\ 152(11), 2024, pp.~4881--4892) introduced $(d_0, e, \gamma)$-pseudo-solutions and proposed a restriction-based candidate family $\Omega_{n,\epsilon}$ lifted from degree-$d$ designs ($2d \le m$) across partial injective restrictions leaving $m = \lfloor n^\epsilon \rfloor$ unassigned holes ($0 < \epsilon \le 1$). Problem~4.4 of that paper---reaffirmed as open in~\cite{Krajicek2026} (\texttt{arXiv:2609.35927v2})---asks whether $\Omega_{n,\epsilon}$ solves Problem~3.5 (giving $((\log_2 n)^r, r\log_2 n, n^{-r})$-pseudo-solutions for every constant $r \ge 1$ and $n \gg 1$) and whether $\Omega_{n,\epsilon}$ yields $(n^{\Omega(1)}, n^{\Omega(1)}, 2^{-n^{\Omega(1)}})$-pseudo-solutions.
+
+We negatively resolve Problem~4.4 (Question~1) for every odd prime $p \ge 3$, and establish exact finite-$n$ obstructions for every prime $p \ge 2$ (including $p = 2$). Using the degree-$2$ identity $g_{w,j}\delta_j = \sum_i w_i((x_{ij}^2 - x_{ij}) + \sum_{i'\neq i} x_{ij}x_{i'j})$ between weighted column probes $g_{w,j}$ and hole deficits $\delta_j = (\sum_i x_{ij}) - 1$, we build an adaptive conflict search tree of height at most $\lceil\log_2 n\rceil + t$ (querying polynomials of degree at most~$1$ and outputting degree-$2$ candidate pairs) achieving uniform failure probability at most $\frac{8}{3}(p^{-t} + p^{-m})$ on the distinct-map candidate set $\Omega(n,m,d_0,d)$ for all $2 \le d_0 \le d$ and $2d \le m \le n$. The proof combines: (i) a constructive $\Z$-octet decomposition of zero-marginal collision-free tensors yielding degree-$d$ $\neg\PHP$ designs with prescribed standard-basis columns over every commutative ring; (ii) finite-field rank duality on the zero-sum hyperplane $V_0(D^\rho)$ yielding a deterministic $t \times (n+1)$ probe matrix; and (iii) a column-identifiability transfer showing that at least $3/8$ of projected restricted-design pairs $(\rho, L|_{d_0})$ lift injectively to $\Omega(n,m,d_0,d)$. Consequently, for every odd prime $p \ge 3$, $\Omega_{n,\epsilon}$ fails to be a $(d_0, e, 1/S)$-pseudo-solution whenever $2\lceil\log_2 S\rceil + 10 \le 3m$ and $2\lceil\log_2 S\rceil + 3\lceil\log_2 n\rceil + 10 \le 3e$, refuting Problem~4.4 Question~1 for every $r \ge 200$ and Question~2 in the equal-or-smaller exponent regime $0 < \delta_3 \le \min(\delta_2, \epsilon)$. For all primes $p \ge 2$, the threshold $\lceil\log_2 S\rceil + 3 \le m$ and $\lceil\log_2 S\rceil + \lceil\log_2 n\rceil + 3 \le e$ rules out $\Omega_{n,\epsilon}$ for the $(d_0, (2p+1)\log_2 S, S^{-1})$ regime of Theorem~3.2 whenever $S(n) \ge n^2$ and $\lceil\log_2 S(n)\rceil + 3 \le m(n)$, and for Question~2 whenever $0 < \delta_3 < \min(\delta_2, \epsilon)$. The core constructions, finite-$n$ thresholds, and integer-schedule obstruction theorems are machine-verified in Lean~4 across 5 self-contained modules (5,632 lines).
+\end{abstract}
+
+\smallskip
+\noindent\textbf{Keywords:} proof complexity, Extended Nullstellensatz, $\mathrm{AC}^0[p]$-Frege, pseudo-solutions, pigeonhole principle, search trees, Lean~4 formal verification.\\
+\noindent\textbf{MSC 2020:} 03F20 (primary); 68Q15, 05A05, 68V20.
+
+%======================================================================
+\section{Introduction}
+\label{sec:intro}
+%======================================================================
+
+Establishing super-polynomial size lower bounds for constant-depth Frege systems with modular counting gates---$\mathrm{AC}^0[p]$-Frege---remains one of the central open problems of propositional proof complexity~\cite{Krajicek1995,Krajicek2019}. While exponential lower bounds are known for $\mathrm{AC}^0$-Frege refutations of the pigeonhole principle $\PHP_n$~\cite{PitassiBeameImpagliazzo1993} and linear degree lower bounds hold for algebraic systems such as Nullstellensatz~\cite{BeameImpagliazzoKrajicekPitassiPudlak1994} and Polynomial Calculus~\cite{CleggEdmondsImpagliazzo1996,BussImpagliazzoKrajicekPudlakRazborovSgall1996,Razborov1998,ImpagliazzoPudlakSgall1999}, extending lower bounds to $\mathrm{AC}^0[p]$-Frege has resisted every method developed over the past three decades.
+
+Building on the \emph{Extended Nullstellensatz} proof systems (ENS and UENS) over a fixed prime field $\F_p$ introduced by Buss et al.~\cite{BussImpagliazzoKrajicekPudlakRazborovSgall1996}, Kraj\'{\i}\v{c}ek~\cite{Krajicek2024} (see also the companion preprint~\cite{Krajicek2026}) introduced \emph{$(d_0, e, \gamma)$-pseudo-solutions} and reduced the task of proving size lower bounds for ENS (and thereby for $\mathrm{AC}^0[p]$-Frege via bounded-depth simulation) to constructing pseudo-solutions of an unsolvable polynomial system $\mathcal{F} \subseteq \F_p[x]$: nonempty finite sets $\Omega$ of degree-$d_0$ $\mathcal{F}$-designs $\omega \colon \F_p^{\le d_0}[x] \to \F_p$ on which every $p$-ary algebraic search tree $T$ of query degree at most $d_0$ and height at most $e$ fails to locate a multiplicative \emph{conflict pair} $(g, g')$ ($\deg(gg') \le d_0$, $\omega(g)\omega(g') \neq \omega(gg')$) with uniform probability at least $\gamma \in [0, 1]$~\cite[Definition~3.1]{Krajicek2024}. Specifically, \cite[Theorem~3.2]{Krajicek2024} shows that if $\mathcal{F}$ admits an ENS- or UENS-refutation $(h, E, L)$ of degree $d_0$, accuracy $h$, and $S \coloneqq |E|$ extension polynomials satisfying $\exp(h/p) \ge 2S^2$, then $\mathcal{F}$ has no $(d_0, h + \log_2 S, S^{-1})$-pseudo-solution (with base-$2$ logarithms $\log = \log_2$ fixed on p.~3 of~\cite{Krajicek2024}); in particular, for minimal accuracy $h$ (where $h = O(p \log_2 S)$), \cite[Theorem~3.2]{Krajicek2024} highlights the $(d_0, (2p+1)\log_2 S, S^{-1})$-pseudo-solution regime. Accordingly, \cite[Problem~3.5]{Krajicek2024} asks to construct unsolvable families $\mathcal{F}_n$ containing the Boolean axioms and satisfying the polynomial-size and bounded-degree conditions ($|\mathcal{F}_n| \le n^c$, $|\Var(\mathcal{F}_n)| \le n^c$, $\max_{f \in \mathcal{F}_n}\deg f \le c$ for a constant $c$) that admit $((\log_2 n)^r, r\log_2 n, n^{-r})$-pseudo-solutions for every constant $r \ge 1$ and $n \gg 1$.
+
+As the concrete combinatorial candidate, Kraj\'{\i}\v{c}ek~\cite[Definition~4.2]{Krajicek2024} defined the restriction-lifted design family $\Omega_{n,\epsilon}$ for the negated pigeonhole principle $\neg\PHP_n$ (on $n+1$ pigeons and $n$ holes): pick a partial injective restriction $\rho \colon \subseteq [n+1] \to [n]$ leaving $n_\rho = n^\epsilon$ unassigned holes (interpreted via the integer convention $m = \lfloor n^\epsilon \rfloor$, where necessarily $0 < \epsilon \le 1$ so that $m \le n$) and $m+1$ unassigned pigeons, pick a degree-$d$ design $L$ (with $\deg L = n_\rho / 2$, interpreted as $d = \lfloor m/2 \rfloor$) for the restricted system $(\neg\PHP_n)^\rho$, and lift $L$ by $\omega(g) \coloneqq L(g^\rho)$, restricting to query degree $d_0 \le d$. In~\cite[Problem~4.4]{Krajicek2024}, Kraj\'{\i}\v{c}ek posed two questions:
+\begin{quote}
+\emph{``Do families $\neg\PHP_n$ and sets $\Omega_{n,\epsilon}$ for some fixed $\epsilon > 0$ solve Problem~3.5? Are $\Omega_{n,\epsilon}$, in fact, $(n^{\Omega(1)}, n^{\Omega(1)}, 2^{-n^{\Omega(1)}})$ pseudo-solutions of $\neg\PHP_n$?''}
+\end{quote}
+(Note that any $\epsilon > 1$ yields $\lfloor n^\epsilon \rfloor > n$ for large $n$, leaving no partial injective restriction and trivially giving an empty candidate set.) In his 2026 follow-up~\cite[Section~4]{Krajicek2026}, Kraj\'{\i}\v{c}ek restated this family as $\Omega(n, d)$ (explicitly at $m = 2d$, Definition~4.3) and reiterated that ``\emph{candidate pseudo-solutions were defined already in [8, Sec.~4] but we left it there as an open [8, Problem~4.4] to show that they are indeed pseudo-solutions with the required properties}.''
+
+\subsection{Main Results}
+\label{sec:main-results}
+
+For arbitrary remaining-hole count $m$ (even or odd) with $2d \le m \le n$ and query degree $2 \le d_0 \le d$, let $\Omega(n, m, d_0, d)$ denote the distinct-map set of degree-$d_0$ restrictions $\omega|_{d_0}$ of all lifted designs $\omega(g) = L(g^\rho)$ with $\rho \in \Res(n, m)$ and $L \in \Des(n, d)^\rho$ (Section~\ref{sec:prelims}). This simultaneously captures Kraj\'{\i}\v{c}ek's $\Omega_{n,\epsilon}$ (under the integer convention $m = \lfloor n^\epsilon \rfloor$, $d = \lfloor m/2 \rfloor$ for $0 < \epsilon \le 1$) and $\Omega(n, d)$ (at $m = 2d$, $d_0 = d$).
+
+Our central technical theorem constructs an explicit adaptive conflict search tree (querying polynomials of degree at most~$1$ and outputting degree-$2$ candidate pairs) whose uniform failure probability decays exponentially in both the probe count $t$ and the remaining-hole count $m$, losing only the constant factor $8/3$ when passing from the projected pair distribution $(\rho, L|_{d_0})$ to the distinct-map set $\Omega(n, m, d_0, d)$.
+
+\begin{theorem}[Adaptive Degree-$2$ Conflict Tree on $\Omega(n, m, d_0, d)$]
+\label{thm:conflict-tree}
+Let $p$ be a prime and let $n, m, d_0, d, t \in \N$ satisfy $2 \le d_0 \le d$ and $2d \le m \le n$. Then:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item $\Omega(n, m, d_0, d)$ is nonempty and every $\omega \in \Omega(n, m, d_0, d)$ is a degree-$d_0$ $\neg\PHP_n$-design over $\F_p$.
+  \item There exists a $p$-ary algebraic search tree $T$ over $\F_p^{\le d_0}[\Var(\neg\PHP_n)]$ of height
+  \[
+    \mathrm{height}(T) \le \lceil\log_2 n\rceil + t,
+  \]
+  whose uniform failure probability on $\Omega(n, m, d_0, d)$ satisfies
+  \begin{equation}
+    \label{eq:main-fail-bound}
+    \Prob_{\omega \in \Omega(n,m,d_0,d)}\bigl[T(\omega)\text{ is not a conflict pair for }\omega\bigr]
+    \le \frac{8}{3}\left(\frac{1}{p^t} + \frac{1}{p^m}\right).
+  \end{equation}
+  Moreover, the explicit tree $T = T_A$ constructed in Section~\ref{sec:tree-construction} queries only polynomials of degree at most~$1$ and outputs candidate conflict pairs of product degree at most~$2$.
+\end{enumerate}
+\end{theorem}
+
+Choosing $t$ so that $\frac{8}{3}(p^{-t} + p^{-m}) < S^{-1}$ yields exact finite-$n$ obstructions for every prime $p \ge 2$, with a strictly stronger height-to-error ratio for every odd prime $p \ge 3$ because $p^2 \ge 9 > 8 = 2^3$ (allowing $t \approx \frac{2}{3}\log_2 S$ probes rather than $\log_2 S$).
+
+\begin{theorem}[Exact Finite-$n$ Obstructions for All Primes and Odd Primes]
+\label{thm:finite-thresholds}
+Let $p$ be a prime and let $n, m, d_0, d, e, S \in \N$ satisfy $2 \le d_0 \le d$, $2d \le m \le n$, and $1 \le S$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \textup{(All primes $p \ge 2$, including $p = 2$.)} If
+  \[
+    \lceil\log_2 S\rceil + 3 \le m
+    \qquad\text{and}\qquad
+    \lceil\log_2 S\rceil + \lceil\log_2 n\rceil + 3 \le e,
+  \]
+  then $\Omega(n, m, d_0, d)$ is nonempty, consists of degree-$d_0$ $\neg\PHP_n$-designs, and is \emph{not} a $(d_0, e, 1/S)$-pseudo-solution of $\neg\PHP_n$ over $\F_p$ (in the proof, the tree of Theorem~\ref{thm:conflict-tree} of height at most $e$ achieves failure probability at most $\frac{2}{3S} < \frac{1}{S}$).
+  \item \textup{(Odd primes $p \ge 3$.)} If $p \ge 3$ and
+  \[
+    2\lceil\log_2 S\rceil + 10 \le 3m
+    \qquad\text{and}\qquad
+    2\lceil\log_2 S\rceil + 3\lceil\log_2 n\rceil + 10 \le 3e,
+  \]
+  then $\Omega(n, m, d_0, d)$ is nonempty, consists of degree-$d_0$ $\neg\PHP_n$-designs, and is \emph{not} a $(d_0, e, 1/S)$-pseudo-solution of $\neg\PHP_n$ over $\F_p$ (in the proof, the tree of Theorem~\ref{thm:conflict-tree} of height at most $e$ achieves failure probability at most $\frac{16}{27S} < \frac{1}{S}$).
+\end{enumerate}
+\end{theorem}
+
+Theorem~\ref{thm:finite-thresholds} immediately yields three asymptotic consequences addressing Kraj\'{\i}\v{c}ek's Problem~4.4 (Questions~1 and~2) and the $(d_0, (2p+1)\log_2 S, S^{-1})$ regime of Theorem~3.2.
+
+\begin{theorem}[Negative Resolution of Problem~4.4 Question~1 for Odd Primes]
+\label{thm:refute-q1}
+Let $p \ge 3$ be an odd prime, and let $m, d \colon \N \to \N$ be any schedules satisfying $2d(n) \le m(n) \le n$ for all sufficiently large $n$ and $d(n) / \lceil\log_2 n\rceil \to \infty$ as $n \to \infty$ (in particular, $m(n) = \lfloor n^\epsilon \rfloor$ and $d(n) = \lfloor m(n)/2 \rfloor$ for any fixed $0 < \epsilon \le 1$). Then there exists a universal integer threshold $r_0 \ge 1$ (explicitly $r_0 = 200$ in the proof below) such that for every integer $r \ge r_0$, every query-degree schedule $d_0 \colon \N \to \N$ with $d_0(n) \le d(n)$ for all $n$ and $d_0(n) \ge 2$ eventually, and every tree-height schedule $e \colon \N \to \N$ satisfying
+\[
+  e(n) \ge \left\lfloor \frac{69\,r\,\lfloor\log_2 n\rfloor}{100} \right\rfloor
+\]
+eventually (which lies below both the published base-$2$ height $r\log_2 n$, rounded as $\lfloor r\log_2 n\rfloor$ or $r\lfloor\log_2 n\rfloor$, and the natural-logarithm height $\lfloor r\ln n\rfloor$ for large $n$, since $\ln 2 \approx 0.6931 > 69/100$), there exists $N_0 \in \N$ such that for every $n \ge N_0$, $\Omega(n, m(n), d_0(n), d(n))$ is nonempty, consists of degree-$d_0(n)$ $\neg\PHP_n$-designs, and is \emph{not} a $(d_0(n), e(n), n^{-r})$-pseudo-solution of $\neg\PHP_n$ over $\F_p$.
+\end{theorem}
+
+\begin{remark}
+Because Problem~3.5 asks for a $((\log_2 n)^r, r\log_2 n, n^{-r})$-pseudo-solution for \emph{every} constant $r \ge 1$ and $n \gg 1$, refuting all $r \ge 200$ settles the universal statement of Problem~4.4 Question~1 in the negative for every odd prime $p \ge 3$. (For a schedule such as $d_0(n) = \lceil(\log_2 n)^r\rceil$ that satisfies $d_0(n) \le d(n)$ only eventually, replacing $d_0(n)$ by $\min(d_0(n), d(n))$ satisfies the global hypothesis $d_0(n) \le d(n)$ and coincides with $d_0(n)$ for all sufficiently large $n$.) Notice also that $\frac{2}{3}r + 1 < r$ holds already for $r \ge 4$ in base~$2$, while $\frac{2}{3}r + 1 < r\ln 2$ holds once $r > (\ln 2 - 2/3)^{-1} \approx 37.76$ (i.e., $r \ge 38$); taking $r_0 = 200$ covers both logarithm conventions simultaneously with elementary integer arithmetic.
+\end{remark}
+
+\begin{theorem}[Equal-Exponent Question~2 Obstruction for Odd Primes]
+\label{thm:refute-q2-odd}
+Let $p \ge 3$ be an odd prime, and let $L, m, d_0, d, e \colon \N \to \N$ satisfy $d_0(n) \le d(n)$ for all $n$ together with $2 \le d_0(n)$, $2d(n) \le m(n) \le n$, $L(n) \le m(n)$, $L(n) \le e(n)$, and $3\lceil\log_2 n\rceil + 10 \le L(n)$ for all sufficiently large $n$. Then for all sufficiently large $n$, $\Omega(n, m(n), d_0(n), d(n))$ is nonempty, consists of degree-$d_0(n)$ $\neg\PHP_n$-designs, and is \emph{not} a $(d_0(n), e(n), 2^{-L(n)})$-pseudo-solution of $\neg\PHP_n$ over $\F_p$. In particular, for unit-constant power-law schedules $L(n) = \lfloor n^{\delta_3}\rfloor$, $e(n) = \lfloor n^{\delta_2}\rfloor$, and $m(n) = \lfloor n^\epsilon\rfloor$ ($0 < \epsilon \le 1$), Problem~4.4 Question~2 fails across the entire equal-or-smaller exponent regime $0 < \delta_3 \le \min(\delta_2, \epsilon)$.
+\end{theorem}
+
+\begin{theorem}[All-Primes Obstruction for Integer Schedules]
+\label{thm:refute-all-primes}
+Let $p \ge 2$ be any prime (including $p = 2$), and let $S, m, d_0, d, e \colon \N \to \N$ satisfy $d_0(n) \le d(n)$ for all $n$ together with $1 \le S(n)$, $2 \le d_0(n)$, $2d(n) \le m(n) \le n$, $\lceil\log_2 S(n)\rceil + 3 \le m(n)$, and $\lceil\log_2 S(n)\rceil + \lceil\log_2 n\rceil + 3 \le e(n)$ for all sufficiently large $n$. Then for all sufficiently large $n$, $\Omega(n, m(n), d_0(n), d(n))$ is nonempty, consists of degree-$d_0(n)$ $\neg\PHP_n$-designs, and is \emph{not} a $(d_0(n), e(n), S(n)^{-1})$-pseudo-solution of $\neg\PHP_n$ over $\F_p$.
+\end{theorem}
+
+\begin{corollary}
+\label{cor:ens-p2}
+Under the degree and restriction hypotheses of Theorem~\ref{thm:refute-all-primes} ($d_0(n) \le d(n)$ globally, with $2 \le d_0(n)$ and $2d(n) \le m(n) \le n$ eventually; in particular, $m(n) = \lfloor n^\epsilon\rfloor$ and $d(n) = \lfloor m(n)/2\rfloor$ for $0 < \epsilon \le 1$), for every prime $p \ge 2$ (including $p = 2$), $\Omega(n, m(n), d_0(n), d(n))$ cannot satisfy the $(d_0(n), \lfloor (2p+1)\log_2 S(n)\rfloor, S(n)^{-1})$-pseudo-solution parameter regime of~\cite[Theorem~3.2]{Krajicek2024} for any size schedule $S(n) \ge n^2$ obeying $\lceil\log_2 S(n)\rceil + 3 \le m(n) \le n$ (since $\lfloor(2p+1)\log_2 S(n)\rfloor \ge \lfloor 5\log_2 S(n)\rfloor \ge \lceil\log_2 S(n)\rceil + \lceil\log_2 n\rceil + 3$ for large $n$). Moreover, at every prime $p \ge 2$, $\Omega_{n,\epsilon}$ ($0 < \epsilon \le 1$) fails Problem~4.4 Question~2 across all strict-exponent triples $0 < \delta_3 < \min(\delta_2, \epsilon)$.
+\end{corollary}
+
+\subsection{Scope Boundaries, Open Regimes, and Relation to Prior Work}
+\label{sec:scope}
+
+To keep the boundary between proved and open statements completely sharp, we highlight three regimes left open by Theorems~\ref{thm:conflict-tree}--\ref{thm:refute-all-primes}:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{Problem~4.4 Question~1 at $p = 2$:} When $p = 2$, our all-primes height requirement $\lceil\log_2(n^r)\rceil + \lceil\log_2 n\rceil + 3$ exceeds the Problem~3.5 height budget $e = r\log_2 n$ by $\log_2 n + O(1)$ (reflecting the $\lceil\log_2 n\rceil$ cost of Phase~1 hole bisection together with the constant slack in the probe bound). Thus Problem~4.4 Question~1 at $p = 2$ remains open.
+  \item \emph{Independent-exponent regimes of Question~2:} Schedules outside the inequalities of Theorem~\ref{thm:finite-thresholds}---in particular, independent-exponent Question~2 choices $(n^{\delta_1}, n^{\delta_2}, 2^{-n^{\delta_3}})$ with $\delta_3 > \min(\delta_2, \epsilon)$, as well as the boundary $\delta_3 = \min(\delta_2, \epsilon)$ at $p = 2$---are not ruled out by our tree.
+  \item \emph{Non-restriction pseudo-solutions:} Our theorems obstruct only the restriction-lifted candidate family $\Omega_{n,\epsilon}$ (and $\Omega(n,m,d_0,d)$); whether $\mathrm{AC}^0[p]$-Frege or ENS lower bounds for $\PHP_n$ can be obtained from non-restriction pseudo-solution families remains open.
+\end{enumerate}
+
+\paragraph{Relation to prior obstructions.}
+Sonny~\cite{Sonny2026} recently reported a rank obstruction for general pseudo-solutions of low-degree unsolvable polynomial systems over $\F_p$, deriving a conditional large-prime obstruction for Problem~3.5 while leaving small primes unresolved. Our work directly analyzes the concrete restriction-lifted candidate family $\Omega_{n,\epsilon}$ of Problem~4.4 unconditionally, applies to \emph{every} odd prime $p \ge 3$ (including $p = 3$) for Problem~4.4 Question~1 and to every prime $p \ge 2$ (including $p = 2$) for the $(d_0, (2p+1)\log_2 S, S^{-1})$ regime of Theorem~3.2, and exploits the combinatorial restriction structure of $\Omega_{n,\epsilon}$ via degree-$2$ hole-deficit identities. Whereas probing a fixed hole non-adaptively misses the unassigned set $R^\rho$ with probability $1 - m/n \to 1$, our two-phase tree uses $\lceil\log_2 n\rceil$ adaptive hole-deficit bisection queries to lock onto an unassigned hole $j^* \in R^\rho$ with probability~$1$, followed by $t$ linear column probes that drive the failure probability down exponentially to $O(p^{-t} + p^{-m})$.
+
+\subsection{Proof Overview}
+\label{sec:overview}
+
+The argument rests on four ingredients, formalized without importing external Nullstellensatz degree lower bounds:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+  \item \emph{Degree-$2$ conflict from weighted column probes.} For any hole $j \in [n]$ and any weight vector $w \in \F_p^{n+1}$, the product of the weighted column probe $g_{w,j} = \sum_{i} w_i x_{ij}$ (of degree at most~$1$) and the degree-$1$ hole deficit $\delta_j = (\sum_i x_{ij}) - 1$ expands into an $\F_p$-linear combination of Boolean axioms $x_{ij}^2 - x_{ij}$ and pigeon-collision axioms $x_{ij}x_{i'j}$ ($i \neq i'$). Hence $\omega(g_{w,j}\delta_j) = 0$ for every degree-$d_0$ design ($d_0 \ge 2$). Consequently, finding \emph{any} hole $j^*$ with $\omega(\delta_{j^*}) \neq 0$ and \emph{any} weight vector $w$ with $\omega(g_{w,j^*}) \neq 0$ produces an immediate conflict pair $(g_{w,j^*}, \delta_{j^*})$ without needing a second $\lceil\log_2(n+1)\rceil$ bisection over pigeons.
+  \item \emph{Two-phase adaptive tree.} Since $\sum_j \omega(\delta_j) = 1$, binary search over interval sums of $\delta_j$ takes at most $\lceil\log_2 n\rceil$ queries and finds a hole $j^*$ with $s^* \coloneqq \omega(\delta_{j^*}) \neq 0$. For any lifted design $\omega = (\rho, L)$, assigned holes satisfy $\omega(\delta_j) = 0$, so $j^*$ is automatically unassigned ($j^* \in R^\rho$). If $1 + s^* \neq 0$, the all-ones probe already gives $\omega(g_{\mathbf{1}, j^*}) = 1 + s^* \neq 0$ with zero further queries. Only when $s^* = -1$ does the column vector $(\omega(x_{i, j^*}))_{i \in D^\rho}$ lie in the zero-sum hyperplane $V_0(D^\rho) \subset \F_p^{D^\rho}$, in which case Phase~2 queries $t$ deterministic linear probes from a matrix $A \in \F_p^{t \times (n+1)}$.
+  \item \emph{Constructive $\Z$-octet designs and subgroup invariance.} To analyze both Phase~2 failure and column identifiability, we construct explicit degree-$d$ $\neg\PHP$ designs with prescribed standard-basis columns whenever $2d \le |H|$ via an elementary $\Z$-span decomposition of collision-free zero-marginal tensors into disjoint cross-polytope octets (Section~\ref{sec:octet}). Differences of these designs generate two additive subgroups of homogeneous degree-$d$ restricted designs: a deficit-preserving subgroup $K_0$ whose column image on a fixed unassigned hole $j \in R^\rho$ surjects onto $V_0(D^\rho)$---ensuring that conditioned on Phase~1 terminating at $(j, -1)$, the column $(\omega(x_{i, j}))_{i \in D^\rho}$ is uniform over $V_0(D^\rho)$---and a larger subgroup $K_{\mathrm{full}}$ whose column image on any fixed unassigned hole $j \in R^\rho$ surjects onto all of $\F_p^{D^\rho}$, ensuring that unconditioned over $\ProjDes(\rho)$ every fixed unassigned column is uniform over $\F_p^{D^\rho}$.
+  \item \emph{Rank duality and column-identifiability transfer.} Finite-field rank duality relates $|\ker \Phi_{A, D^\rho}|$ to constant row combinations of $A$ on $D^\rho$, yielding a deterministic $A$ with average kernel fraction at most $p^{-t} + p^{-m}$ (Section~\ref{sec:probe-duality}). Finally, because two distinct projected restricted-design pairs $(\rho_1, L_1|_{d_0}) \neq (\rho_2, L_2|_{d_0})$ might in principle collapse to the same lifted map $\omega \in \Omega(n,m,d_0,d)$, we prove that at least $1 - m(m+1)/p^{m+1} \ge 3/8$ of projected restricted-design pairs have no standard-basis column on any unassigned hole $j \in R^\rho$. On this $3/8$-fraction, the assigned columns uniquely recover $\rho$ from $\omega$, so the lift map is injective and transferring from pair-distribution bounds to the distinct-map set $\Omega(n,m,d_0,d)$ costs at most the factor $8/3$ (Section~\ref{sec:conflict-tree}).
+\end{enumerate}
+
+%======================================================================
+\section{Preliminaries and Algebraic Setup}
+\label{sec:prelims}
+%======================================================================
+
+Throughout, $p$ denotes a prime and $\F_p = \Z/p\Z$ the $p$-element prime field. For a finite variable set $V$ and integer $d \in \N$, let $\F_p^{\le d}[V]$ denote the finite-dimensional $\F_p$-vector space of polynomials in $\F_p[V]$ of total degree at most $d$.
+
+\begin{definition}[Designs, Conflict Pairs, Search Trees, and Pseudo-Solutions~\cite{Krajicek2024,Krajicek2026}]
+\label{def:pseudo-solution}
+Let $\mathcal{F} \subseteq \F_p[V]$ be a polynomial system and $d, e \in \N$, $\gamma \in \Q \cap [0, 1]$ (in our Lean~4 formalization, the comparison predicate is stated for arbitrary $\gamma \in \Q$, and every threshold used in this paper lies in $(0, 1]$).
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item A map $\omega \colon \F_p^{\le d}[V] \to \F_p$ is a \emph{degree-$d$ $\mathcal{F}$-design} if:
+  \begin{enumerate}[label=\textup{(\alph*)}]
+    \item $\omega(a) = a$ for every constant $a \in \F_p$;
+    \item $\omega(g + h) = \omega(g) + \omega(h)$ for all $g, h \in \F_p^{\le d}[V]$;
+    \item $\omega(f g) = 0$ for every $f \in \mathcal{F}$ and $g \in \F_p^{\le d}[V]$ with $\deg(fg) \le d$.
+  \end{enumerate}
+  Note that over $\F_p = \Z/p\Z$, additivity automatically implies $\F_p$-linearity: $\omega(a \cdot g) = a\,\omega(g)$ for every $a \in \F_p$ and $g \in \F_p^{\le d}[V]$, by induction on the representative $a \in \{0, \dots, p-1\}$.
+  \item A pair $(g, g') \in (\F_p^{\le d}[V])^2$ is a \emph{conflict pair} for $\omega$ if $\deg(g g') \le d$ and $\omega(g)\omega(g') \neq \omega(g g')$.
+  \item A \emph{$p$-ary algebraic search tree} $T$ of query degree $d$ with leaf labels in a set $\alpha$ is a finite rooted tree in which each internal node is labeled by a query polynomial $q \in \F_p^{\le d}[V]$ with $p$ outgoing edges indexed by $a \in \F_p$, and each leaf carries a label in $\alpha$. Its \emph{height} $\mathrm{height}(T)$ is the maximum root-to-leaf edge count. Given $\omega \colon \F_p^{\le d}[V] \to \F_p$, its evaluation $T(\omega) \in \alpha$ follows the branch $a = \omega(q)$ at each internal node.
+  \item For a nonempty finite set $\Omega$ of maps $\F_p^{\le d}[V] \to \F_p$ and a tree $T$ outputting pairs in $(\F_p^{\le d}[V])^2$, define the uniform failure probability
+  \[
+    \mathrm{Fail}(\Omega, T) \coloneqq \frac{\bigl|\{\omega \in \Omega : T(\omega)\text{ is not a conflict pair for }\omega\}\bigr|}{|\Omega|} \in \Q.
+  \]
+  We call $\Omega$ a \emph{$(d, e, \gamma)$-pseudo-solution} of $\mathcal{F}$ if $\Omega \neq \emptyset$, every $\omega \in \Omega$ is a degree-$d$ $\mathcal{F}$-design, and $\mathrm{Fail}(\Omega, T) \ge \gamma$ for every search tree $T$ of query degree $d$ and height $\mathrm{height}(T) \le e$.
+\end{enumerate}
+\end{definition}
+
+For finite sets $P$ (pigeons) and $H$ (holes), the negated pigeonhole polynomial system $\neg\PHP_{P,H}$ over $\F_p[P \times H]$ consists of the four axiom families:
+\begin{align*}
+  x_{i_1, j}\, x_{i_2, j} &\quad (i_1 \neq i_2 \in P,\; j \in H), &
+  x_{i, j_1}\, x_{i, j_2} &\quad (i \in P,\; j_1 \neq j_2 \in H), \\
+  1 - \sum_{j \in H} x_{i, j} &\quad (i \in P), &
+  x_{i, j}^2 - x_{i, j} &\quad ((i, j) \in P \times H).
+\end{align*}
+We write $\neg\PHP_n \coloneqq \neg\PHP_{[n+1], [n]}$ with variable set $\Var(\neg\PHP_n) = [n+1] \times [n]$, where $[k] = \{0, \dots, k-1\}$.
+
+\begin{definition}[Partial Injective Restrictions and Candidate Family $\Omega(n, m, d_0, d)$]
+\label{def:omega}
+Let $n, m, d_0, d \in \N$ with $d_0 \le d$ and $m \le n$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item A \emph{partial injective restriction} $\rho \colon \subseteq [n+1] \to [n]$ assigns each $i \in [n+1]$ either $\rho(i) \in [n]$ or $\bot$ (unassigned), with $\rho(i_1) = \rho(i_2) = j \implies i_1 = i_2$. Its sets of unassigned pigeons and holes are
+  \[
+    D^\rho \coloneqq \{i \in [n+1] : \rho(i) = \bot\},
+    \qquad
+    R^\rho \coloneqq \{j \in [n] : \forall i,\, \rho(i) \neq j\},
+  \]
+  and $n_\rho \coloneqq |R^\rho|$. Since $\rho$ defines a bijection between $[n+1] \setminus D^\rho$ and $[n] \setminus R^\rho$, we have $|D^\rho| = n_\rho + 1$. Let $\Res(n, m) \coloneqq \{\rho : n_\rho = m\}$.
+  \item For each $\rho$, the $\F_p$-algebra homomorphism $g \mapsto g^\rho \colon \F_p[\Var(\neg\PHP_n)] \to \F_p[D^\rho \times R^\rho]$ substitutes
+  \[
+    x_{ij}^\rho \coloneqq
+    \begin{cases}
+      1 & \text{if }\rho(i) = j,\\
+      x_{ij} & \text{if }i \in D^\rho \text{ and } j \in R^\rho,\\
+      0 & \text{otherwise.}
+    \end{cases}
+  \]
+  Because every variable maps to a polynomial of degree at most $1$, $\deg(g^\rho) \le \deg(g)$, so $g \mapsto g^\rho$ restricts to an $\F_p$-linear map $\F_p^{\le d}[\Var(\neg\PHP_n)] \to \F_p^{\le d}[D^\rho \times R^\rho]$.
+  \item Let $(\neg\PHP_n)^\rho \coloneqq \neg\PHP_{D^\rho, R^\rho}$, and let $\Des(n, d)^\rho$ be the finite set of all degree-$d$ $(\neg\PHP_n)^\rho$-designs. Each pair $(\rho, L)$ with $\rho \in \Res(n, m)$ and $L \in \Des(n, d)^\rho$ lifts to a map $\mathrm{lift}_\rho(L)(g) \coloneqq L(g^\rho)$ on $\F_p^{\le d}[\Var(\neg\PHP_n)]$. We define the distinct-map candidate sets
+  \begin{align*}
+    \Omega(n, m, d) &\coloneqq \bigl\{\mathrm{lift}_\rho(L) : \rho \in \Res(n, m),\; L \in \Des(n, d)^\rho\bigr\}, \\
+    \Omega(n, m, d_0, d) &\coloneqq \bigl\{\omega|_{\F_p^{\le d_0}[\Var(\neg\PHP_n)]} : \omega \in \Omega(n, m, d)\bigr\}.
+  \end{align*}
+\end{enumerate}
+\end{definition}
+
+It is straightforward to verify that $\mathrm{lift}_\rho(L)$ is a degree-$d$ $\neg\PHP_n$-design whenever $L \in \Des(n, d)^\rho$: for every axiom $f \in \neg\PHP_n$, its image $f^\rho$ is either $0$ or an axiom in $(\neg\PHP_n)^\rho$, and $\deg(f^\rho g^\rho) \le \deg(fg) \le d$. Likewise, restricting any degree-$d$ design to degree $d_0 \le d$ preserves the design axioms.
+
+%======================================================================
+\section{Constructive \texorpdfstring{$\Z$}{Z}-Octet Designs for \texorpdfstring{$\neg\PHP$}{neg-PHP}}
+\label{sec:octet}
+%======================================================================
+
+Kraj\'{\i}\v{c}ek~\cite[Section~4]{Krajicek2024} invokes Nullstellensatz degree lower bounds~\cite{BeameImpagliazzoKrajicekPitassiPudlak1994,Razborov1998} to guarantee that $\Des(n, d)^\rho$ is nonempty when $2d \le n_\rho$. For our proof we need not only non-emptiness of $\Des(n, d)^\rho$, but also an explicit family of degree-$d$ designs realizing \emph{every} standard-basis vector on a chosen unassigned hole column while keeping all other column sums controlled. Rather than invoking external proof-complexity lower bounds, we construct these designs directly over $\Z$ (and hence over every commutative ring $R$) via an elementary combinatorial theorem on collision-free tensors.
+
+\subsection{Octet Decomposition of Zero-Marginal Collision-Free Tensors}
+\label{sec:octet-decomp}
+
+For $k, N \in \N$, a function $f \colon [N]^k \to \Z$ is \emph{collision-free} if $f(t) = 0$ whenever $t \colon [k] \to [N]$ is not injective. It is \emph{supported on} $U \subseteq [N]$ if $f(t) = 0$ whenever $t_r \notin U$ for some $r \in [k]$. For $k \ge 1$ and $r \in [k]$, let $\mathrm{ins}_r(h, u) \in [N]^k$ denote the tuple obtained by inserting $h \in [N]$ at slot $r$ into $u \in [N]^{k-1}$, and define the $r$-th marginal
+\[
+  (\Sigma_r f)(u) \coloneqq \sum_{h \in [N]} f\bigl(\mathrm{ins}_r(h, u)\bigr).
+\]
+For $a, b \in [N]$, define the signed atom $\alpha_{a,b}(h) \coloneqq \mathbf{1}_{h=a} - \mathbf{1}_{h=b}$. Given an injective map $g \colon [k] \times \{0, 1\} \to U$ (choosing $k$ pairwise disjoint pairs $\{a_r, b_r\} \subseteq U$, where $a_r = g(r,0)$ and $b_r = g(r,1)$), the associated \emph{disjoint cross-polytope $k$-octet} is
+\[
+  O_g(t) \coloneqq \prod_{r \in [k]} \alpha_{a_r, b_r}(t_r).
+\]
+Clearly $O_g$ is collision-free (since the pairs $\{a_r, b_r\}$ are pairwise disjoint), supported on $U$, and has $\Sigma_r O_g \equiv 0$ for every $r \in [k]$ (since $\sum_h \alpha_{a_r, b_r}(h) = 0$). Let $\mathcal{O}_k(U)$ denote the $\Z$-linear span of all valid $k$-octets supported on $U$.
+
+\begin{theorem}[Octet Decomposition Theorem]
+\label{thm:octet-decomp}
+Let $k \ge 1$, $N \in \N$, and $U \subseteq [N]$ satisfy $|U| \ge 2k$. Every collision-free function $f \colon [N]^k \to \Z$ supported on $U$ with $\Sigma_r f \equiv 0$ for all $r \in [k]$ belongs to $\mathcal{O}_k(U)$.
+\end{theorem}
+
+\begin{proof}
+We proceed by induction on $k \ge 1$.
+For $k = 1$, pick any pivot $p \in U$. Since $\sum_{x \in U} f(x) = (\Sigma_0 f)(\emptyset) = 0$, we have $f(p) = -\sum_{x \in U \setminus \{p\}} f(x)$, and hence
+\[
+  f(t) = \sum_{x \in U \setminus \{p\}} f(x)\,\alpha_{x, p}(t),
+\]
+a $\Z$-linear combination of valid $1$-octets supported on $U$.
+
+For the inductive step $k \to k + 1$ ($|U| \ge 2k + 2$), fix a pivot $p \in U$. We proceed in two stages:
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=*,itemsep=2pt]
+  \item \emph{Eliminating the pivot $p$.} Starting with $f^{(0)} \coloneqq f$, for each slot $r = 0, 1, \dots, k$ define the $k$-tuple slice $g_r(u) \coloneqq f^{(r)}(\mathrm{ins}_r(p, u))$. Because $f^{(r)}$ is collision-free and supported on $U$, each $g_r$ is collision-free, has all $k$ marginals zero by commutativity of tuple insertions, and is supported on $U \setminus \{p\}$ (which has size $|U| - 1 \ge 2k + 1 \ge 2k$). By the inductive hypothesis, $g_r \in \mathcal{O}_k(U \setminus \{p\})$. Each valid $k$-octet $O_h$ in $U \setminus \{p\}$ uses $2k$ elements of $U \setminus \{p\}$, leaving at least one unused element $q \in U \setminus (\{p\} \cup \mathrm{im}(h))$. Inserting the pair $(p, q)$ at slot $r$ yields a valid $(k+1)$-octet in $U$ whose $r$-slice at $p$ equals $O_h$ and whose $r'$-slice at $p$ vanishes for all $r' \neq r$ (since $p \notin \mathrm{im}(h)$). Subtracting the corresponding lift of $g_r$ from $f^{(r)}$ yields $f^{(r+1)} \equiv f^{(r)} \pmod{\mathcal{O}_{k+1}(U)}$ whose $r'$-slices at $p$ vanish for all $r' \le r$. After $r = k$, the remainder $f_1 \coloneqq f^{(k+1)}$ satisfies $f - f_1 \in \mathcal{O}_{k+1}(U)$ and $f_1(t) = 0$ whenever $p \in \mathrm{im}(t)$.
+  \item \emph{Eliminating slot~$0$ via $(y, p)$-lifts.} For each $y \in U \setminus \{p\}$, the slot-$0$ slice $u \mapsto f_1(\mathrm{ins}_0(y, u))$ is collision-free, zero-marginal, and supported on $U \setminus \{p, y\}$. Because $|U \setminus \{p, y\}| = |U| - 2 \ge 2k$, the inductive hypothesis places each such slice in $\mathcal{O}_k(U \setminus \{p, y\})$. For each $k$-octet $O_h$ supported on $U \setminus \{p, y\}$, inserting the pair $(y, p)$ at slot~$0$ yields a valid $(k+1)$-octet supported on $U$ (since $p, y \notin \mathrm{im}(h)$ and $p \neq y$). Summing these lifts over all $y \in U \setminus \{p\}$ yields $F \in \mathcal{O}_{k+1}(U)$ such that $F(\mathrm{ins}_0(y, u)) = f_1(\mathrm{ins}_0(y, u))$ for every $y \in U \setminus \{p\}$ and every $u \in [N]^k$ (each $(z, p)$-lift for $z \neq y$ vanishes at $t_0 = y$). Setting $f_2 \coloneqq f_1 - F$, we see that $f_2$ is supported on $U$, has $\Sigma_0 f_2 \equiv 0$, and vanishes whenever $t_0 \neq p$. Hence for every $u \in [N]^k$, $f_2(\mathrm{ins}_0(p, u)) = (\Sigma_0 f_2)(u) = 0$, so $f_2 \equiv 0$. Therefore $f_1 = F \in \mathcal{O}_{k+1}(U)$, and thus $f \in \mathcal{O}_{k+1}(U)$. \qedhere
+\end{enumerate}
+\end{proof}
+
+\subsection{Universal Hole Tensors and Constructive Designs over Any Ring}
+\label{sec:octet-designs}
+
+Theorem~\ref{thm:octet-decomp} yields an inductive level-extension construction of compatible integer hole tensors up to degree $d$ whenever $2d \le N + 1$.
+
+\begin{proposition}[Level Extension and Universal Hole Tensor]
+\label{prop:universal-tensor}
+Let $d \ge 1$, $N \in \N$ satisfy $2d \le N + 1$, and fix an initial hole $h_{\mathrm{init}} \in [N]$. There exists a family of integer functions $A_s \colon [N]^s \to \Z$ ($0 \le s \le d$) such that:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item $A_0(\emptyset) = 1$ and $A_1(h) = \mathbf{1}_{h = h_{\mathrm{init}}}$;
+  \item $A_s$ is collision-free for every $s \le d$;
+  \item $\Sigma_r A_{s+1} = A_s$ for every $s + 1 \le d$ and every slot $r \in [s+1]$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+The base $d = 1$ is immediate from (i). For the inductive step from $s = m + 1$ to $m + 2 \le d$, we have $2(m + 1) + 1 \le N$. Given a collision-free $A_{m+1}$ whose marginals satisfy $\Sigma_{q_1} A_{m+1} = \Sigma_{q_2} A_{m+1}$ for all $q_1, q_2 \in [m+1]$, we construct a collision-free $B \colon [N]^{m+2} \to \Z$ satisfying $\Sigma_r B = A_{m+1}$ for all $r < \ell$ by inner induction on $\ell \in \{0, \dots, m+2\}$:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item For $\ell = 0$, take $B \equiv 0$.
+  \item For $\ell = 1$, because $m + 1 < N$, each injective tuple $u \in [N]^{m+1}$ admits at least one unused hole $h(u) \in [N] \setminus \mathrm{im}(u)$; setting $B(\mathrm{ins}_0(h, u)) = A_{m+1}(u)$ if $u$ is injective and $h = h(u)$, and $0$ otherwise, gives a collision-free $B$ with $\Sigma_0 B = A_{m+1}$.
+  \item For $\ell \to \ell + 1$ with $1 \le \ell \le m + 1$, let $R(u) \coloneqq A_{m+1}(u) - (\Sigma_\ell B)(u)$. Then $R$ is collision-free, and for every $q < \ell$,
+  \[
+    \Sigma_q R = \Sigma_q A_{m+1} - \Sigma_q(\Sigma_\ell B) = \Sigma_q A_{m+1} - \Sigma_{\ell - 1}(\Sigma_q B) = \Sigma_q A_{m+1} - \Sigma_{\ell - 1} A_{m+1} = 0
+  \]
+  by the compatibility of $A_{m+1}$'s marginals and the induction hypothesis on $B$. Fixing any injective suffix $\mathrm{suf} \in [N]^{m + 1 - \ell}$ (the coordinates at indices $> \ell$), the prefix slice $\mathrm{pref} \mapsto R(\mathrm{pref}, \mathrm{suf})$ on $[N]^{\ell}$ is collision-free, has all $\ell$ marginals equal to $0$, and is supported on $U_{\mathrm{suf}} \coloneqq [N] \setminus \mathrm{im}(\mathrm{suf})$. Since
+  \[
+    |U_{\mathrm{suf}}| = N - (m + 1 - \ell) \ge (2m + 3) - (m + 1 - \ell) = m + \ell + 2 \ge 2\ell + 1,
+  \]
+  Theorem~\ref{thm:octet-decomp} decomposes this prefix slice into a $\Z$-linear combination of valid $\ell$-octets inside $U_{\mathrm{suf}}$. Because $|U_{\mathrm{suf}}| > 2\ell$, every $\ell$-octet $O_h$ inside $U_{\mathrm{suf}}$ leaves at least one free element $\mathrm{mid}(h) \in U_{\mathrm{suf}} \setminus \mathrm{im}(h)$. Placing the indicator $\mathbf{1}_{t_\ell = \mathrm{mid}(h)}$ in slot $\ell$ produces a collision-free correction $\Delta \colon [N]^{m+2} \to \Z$ such that $\Sigma_q \Delta = 0$ for all $q < \ell$ (inheriting zero marginals from $O_h$) and $\Sigma_\ell \Delta = R$ (summing over the single free element $\mathrm{mid}(h)$ recovers the octet sum $R$). Replacing $B$ by $B + \Delta$ extends the invariant to $\ell + 1$, and reaching $\ell = m + 2$ completes the construction. \qedhere
+\end{itemize}
+\end{proof}
+
+Evaluating each monomial on its support set turns the universal hole tensor into an $R$-linear design over every commutative ring $R$. Given $S \subseteq P \times H$, call $S$ a \emph{partial matching} if no two elements of $S$ share a pigeon or a hole. Ordering the pigeons of $S$ in increasing order (via a bijection $P \simeq [|P|]$) produces an injective hole tuple $h(S) \in H^{|S|}$. Define $\Phi_A(S) \coloneqq A_{|S|}(h(S)) \in \Z$ if $S$ is a partial matching with $|S| \le d$, and $\Phi_A(S) \coloneqq 0$ otherwise. Extending $R$-linearly to all monomials via $L(x^{\mathbf{e}}) \coloneqq (\Phi_A(\mathrm{supp}(\mathbf{e})) \text{ in } R)$ yields:
+
+\begin{theorem}[Constructive $\neg\PHP$ Designs Over Any Commutative Ring]
+\label{thm:octet-designs}
+Let $R$ be a commutative ring, let $P$ and $H$ be finite sets, and let $d \ge 1$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \textup{(Uniform-column design.)} If $2d \le |H| + 1$ and $h_{\mathrm{init}} \in H$, there exists an $R$-linear functional $L \colon R[P \times H] \to R$ such that $L(1) = 1$, $L(x_{i,j}) = \mathbf{1}_{j = h_{\mathrm{init}}}$ for all $(i,j) \in P \times H$, and $L(fg) = 0$ for every $\neg\PHP_{P,H}$-axiom $f$ and every $g \in R[P \times H]$ with $\deg(fg) \le d$ (and unconditionally for all $g$ when $f$ is a collision or Boolean axiom).
+  \item \textup{(Standard-basis column design.)} If $2d \le |H|$, $i_0 \in P$, and $j_0 \neq j_1 \in H$, there exists an $R$-linear functional $L \colon R[P \times H] \to R$ satisfying the same design properties together with
+  \[
+    L(x_{i,j}) =
+    \begin{cases}
+      \mathbf{1}_{i = i_0} & \text{if } j = j_0,\\
+      \mathbf{1}_{i \neq i_0} & \text{if } j = j_1,\\
+      0 & \text{if } j \notin \{j_0, j_1\}.
+    \end{cases}
+  \]
+\end{enumerate}
+In particular, specializing $R = \F_p$ gives explicit degree-$d$ designs in $\Des(P, H, d)$ under $2d \le |H| + 1$ (part~\textup{(i)}) and standard-basis column designs under $2d \le |H|$ (part~\textup{(ii)}).
+\end{theorem}
+
+\begin{proof}
+For (i), let $L$ be the support-based linear map defined from Proposition~\ref{prop:universal-tensor}. Because $L(x^{\mathbf{e}})$ depends only on $\mathrm{supp}(\mathbf{e})$, we have $L((x_v^2 - x_v) x^{\mathbf{e}}) = 0$ identically; because $\Phi_A(S) = 0$ whenever $S$ has a pigeon or hole collision, $L(x_{i_1,j}x_{i_2,j}g) = L(x_{i,j_1}x_{i,j_2}g) = 0$ for all $g$. For the totality axiom $f = 1 - \sum_{j \in H} x_{i,j}$ and any nonzero $g$ with $\deg(fg) \le d$, fix any $j_0 \in H$ (which exists since $2d \le |H| + 1$ and $d \ge 1$) and choose a monomial $x^{\mathbf{e}^*}$ of $g$ of maximum total degree $\deg(g)$ whose exponent on $x_{i, j_0}$ is maximal among all maximum-degree monomials of $g$. In the product $fg$, the monomial $x_{i, j_0} x^{\mathbf{e}^*}$ has degree $\deg(g) + 1$ and cannot be cancelled by any other term (even over a ring $R$ with zero divisors), so its coefficient is minus the nonzero coefficient of $x^{\mathbf{e}^*}$ in $g$; hence $\deg(fg) = \deg(g) + 1$ and every monomial $x^{\mathbf{e}}$ of $g$ satisfies $|\mathrm{supp}(\mathbf{e})| \le \deg(g) \le d - 1$. Put $S \coloneqq \mathrm{supp}(\mathbf{e})$. If $S$ is not a partial matching, then neither is $S \cup \{(i, j)\}$ for any $j \in H$, so both $\Phi_A(S)$ and every $\Phi_A(S \cup \{(i, j)\})$ vanish and $L(f x^{\mathbf{e}}) = 0$. Assume therefore that $S$ is a partial matching. If $i$ already occurs in $S$ paired with some $j_1$, then $S \cup \{(i, j)\}$ is collision-free only for $j = j_1$, giving $\sum_j \Phi_A(S \cup \{(i,j)\}) = \Phi_A(S)$; if $i$ does not occur in $S$, inserting $(i,j)$ inserts $j$ into a fixed slot $r$ of the ordered hole tuple, so $\sum_j \Phi_A(S \cup \{(i,j)\}) = (\Sigma_r A_{s+1})(h(S)) = A_s(h(S)) = \Phi_A(S)$ by Proposition~\ref{prop:universal-tensor}(iii). Hence $L(fg) = 0$.
+
+For (ii), set $P' = P \setminus \{i_0\}$ and $H' = H \setminus \{j_0\}$. Since $2d \le |H| = |H'| + 1$ and $j_1 \in H'$, part~(i) produces a design $L'$ on $R[P' \times H']$ with $L'(x_{i,j}) = \mathbf{1}_{j = j_1}$. Composing $L'$ with the degree-nonincreasing substitution $\varphi$ that sets $x_{i_0, j_0} \mapsto 1$, $x_{i_0, j} \mapsto 0$ ($j \neq j_0$), $x_{i, j_0} \mapsto 0$ ($i \neq i_0$), and $x_{i, j} \mapsto x_{i, j}$ on $P' \times H'$ yields the desired functional $L = L' \circ \varphi$.
+\end{proof}
+
+%======================================================================
+\section{Finite-Field Probe-Kernel Duality}
+\label{sec:probe-duality}
+%======================================================================
+
+To analyze Phase~2 of our conflict tree, we establish a general finite-field averaging lemma bounding the kernel size of linear probes on zero-sum hyperplanes.
+
+Let $\F_q$ be a finite field of cardinality $q$, and let $N, t, m \in \N$. For a subset $S \subseteq [N]$ with $|S| = m + 1$, define the zero-sum hyperplane
+\[
+  V_0(S) \coloneqq \left\{ x \in \F_q^S : \sum_{i \in S} x_i = 0 \right\},
+\]
+which satisfies $|V_0(S)| = q^m$ (fixing any $i_0 \in S$, the coordinates on $S \setminus \{i_0\}$ are arbitrary and determine $x_{i_0}$). Given a probe matrix $A \in \F_q^{t \times N}$, define the $\F_q$-linear evaluation map
+\[
+  \Phi_{A, S} \colon V_0(S) \to \F_q^t,
+  \qquad
+  (\Phi_{A, S}(x))_r \coloneqq \sum_{i \in S} A_{r, i}\, x_i \quad (r \in [t]).
+\]
+
+\begin{proposition}[Exact Finite-Field Rank Duality]
+\label{prop:rank-duality}
+For every $A \in \F_q^{t \times N}$ and every $S \subseteq [N]$ of cardinality $m + 1$,
+\[
+  |\ker(\Phi_{A, S})| \cdot q^t
+  = q^m \cdot \bigl|\bigl\{u \in \F_q^t : (u^\top A)|_S \text{ is constant on } S\bigr\}\bigr|.
+\]
+\end{proposition}
+
+\begin{proof}
+Let $W \coloneqq \mathrm{im}(\Phi_{A, S}) \subseteq \F_q^t$, and define the surjective $\F_q$-linear map $\Psi \colon \F_q^t \to W^*$ by $(\Psi(u))(y) \coloneqq \sum_{r \in [t]} u_r y_r$. For $x \in V_0(S)$ and $u \in \F_q^t$, setting $f_u(i) \coloneqq \sum_{r \in [t]} u_r A_{r, i}$ gives
+\[
+  (\Psi(u))(\Phi_{A, S}(x)) = \sum_{i \in S} f_u(i)\, x_i.
+\]
+Testing against the zero-sum vectors $e_{i_1} - e_{i_2} \in V_0(S)$ shows that $u \in \ker(\Psi)$ if and only if $f_u(i_1) = f_u(i_2)$ for all $i_1, i_2 \in S$, i.e., $(u^\top A)|_S$ is constant on $S$. By rank--nullity on $\Phi_{A, S}$ and $\Psi$ (using $\dim W^* = \dim W$),
+\[
+  \dim \ker(\Phi_{A, S}) + \dim W = \dim V_0(S) = m,
+  \qquad
+  \dim \ker(\Psi) + \dim W = t.
+\]
+Therefore $\dim \ker(\Phi_{A, S}) + t = m + \dim \ker(\Psi)$, and raising $q$ to both sides yields the stated identity.
+\end{proof}
+
+\begin{theorem}[Probabilistic-Method Probe Matrix Existence]
+\label{thm:probe-matrix}
+Let $I$ be a nonempty finite index set and let $(S_\iota)_{\iota \in I}$ be a family of subsets of $[N]$ with $|S_\iota| = m + 1$ for every $\iota \in I$. Then for every $t \in \N$, there exists a deterministic matrix $A \in \F_q^{t \times N}$ such that
+\begin{equation}
+  \label{eq:probe-matrix-bound}
+  \left(\sum_{\iota \in I} |\ker(\Phi_{A, S_\iota})|\right) q^t
+  \le |I|\,(q^m + q^t).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Fix a single subset $S \subseteq [N]$ with $|S| = m + 1$, and let $\mathcal{M} = \F_q^{t \times N}$. For each fixed $u \in \F_q^t$:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item If $u = 0$, then $(u^\top A)|_S = 0$ is constant for all $|\mathcal{M}|$ matrices $A \in \mathcal{M}$.
+  \item If $u \neq 0$, pick $r_0 \in [t]$ with $u_{r_0} \neq 0$. The additive homomorphism $A \mapsto (u^\top A)|_S \colon \mathcal{M} \to \F_q^S$ is surjective (setting row $r_0$ on $S$ to $u_{r_0}^{-1} w$ and all other entries to $0$ realizes any $w \in \F_q^S$). Since the constant vectors in $\F_q^S$ have cardinality $q$ out of $q^{m+1}$, surjectivity gives
+  \[
+    \bigl|\{A \in \mathcal{M} : (u^\top A)|_S \text{ is constant}\}\bigr| \cdot q^{m+1} = q \cdot |\mathcal{M}|,
+  \]
+  and cancelling $q > 0$ yields $|\{A : (u^\top A)|_S \text{ constant}\}| \cdot q^m = |\mathcal{M}|$.
+\end{itemize}
+Summing over all $u \in \F_q^t$ ($1$ zero vector and $q^t - 1 < q^t$ nonzero vectors) and swapping summation gives
+\[
+  \sum_{A \in \mathcal{M}} \bigl|\{u \in \F_q^t : (u^\top A)|_S \text{ is constant}\}\bigr| \cdot q^m
+  \le |\mathcal{M}| \cdot (q^m + q^t).
+\]
+By Proposition~\ref{prop:rank-duality}, summing $|\ker(\Phi_{A, S_\iota})| \cdot q^t$ over all $A \in \mathcal{M}$ and all $\iota \in I$ is bounded by $|\mathcal{M}| \cdot |I| \cdot (q^m + q^t)$. By averaging, at least one $A \in \mathcal{M}$ satisfies~\eqref{eq:probe-matrix-bound}.
+\end{proof}
+
+%======================================================================
+\section{Adaptive Degree-2 Conflict Tree and Column-Identifiability Transfer}
+\label{sec:conflict-tree}
+%======================================================================
+
+We now assemble the conflict search tree $T_A$ and prove Theorem~\ref{thm:conflict-tree}. Throughout this section, fix a prime $p$ and integers $n, m, d_0, d, t \in \N$ with $2 \le d_0 \le d$ and $2d \le m \le n$ (in particular $m \ge 4$ and $n \ge 4$).
+
+\subsection{Hole-Deficit Invariants and the Degree-2 Product Identity}
+\label{sec:hole-deficit}
+
+For each hole $j \in [n]$ and weight vector $w \in \F_p^{n+1}$, define the degree-$1$ polynomials in $\F_p^{\le d_0}[\Var(\neg\PHP_n)]$:
+\[
+  \delta_j \coloneqq \left(\sum_{i \in [n+1]} x_{ij}\right) - 1,
+  \qquad
+  g_{w, j} \coloneqq \sum_{i \in [n+1]} w_i x_{ij}.
+\]
+
+\begin{lemma}[Degree-$2$ Vanishing and Deficit Sum]
+\label{lem:deficit-identities}
+Let $\omega$ be any degree-$d_0$ $\neg\PHP_n$-design over $\F_p$ with $d_0 \ge 2$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item For every $j \in [n]$ and $w \in \F_p^{n+1}$, $\deg(g_{w,j}\delta_j) \le 2 \le d_0$ and $\omega(g_{w,j}\delta_j) = 0$. Consequently, whenever $\omega(\delta_j) \neq 0$ and $\omega(g_{w,j}) \neq 0$, the pair $(g_{w,j}, \delta_j)$ is a conflict pair for $\omega$.
+  \item $\omega\bigl(\sum_{j \in [n]} \delta_j\bigr) = 1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (i), direct expansion in $\F_p[\Var(\neg\PHP_n)]$ gives
+\[
+  g_{w,j}\,\delta_j
+  = \sum_{i \in [n+1]} w_i \left((x_{ij}^2 - x_{ij}) + \sum_{i' \in [n+1] \setminus \{i\}} x_{ij}\, x_{i'j}\right).
+\]
+The right-hand side is an $\F_p$-linear combination of degree-$2$ axioms of $\neg\PHP_n$, so $\omega$ annihilates it by $\F_p$-linearity and the design axiom. Since $\F_p$ is a field, $\omega(g_{w,j})\omega(\delta_j) \neq 0 = \omega(g_{w,j}\delta_j)$ whenever both factors are nonzero.
+
+For (ii), rearranging double sums yields the polynomial identity
+\[
+  \sum_{j \in [n]} \delta_j + \sum_{i \in [n+1]} \left(1 - \sum_{j \in [n]} x_{ij}\right) = (n + 1) - n = 1.
+\]
+Each term $1 - \sum_j x_{ij}$ is a degree-$1$ totality axiom of $\neg\PHP_n$, so $\omega$ maps the second sum to $0$ and maps $1$ to $1$.
+\end{proof}
+
+Observe next how lifted designs $\omega = \mathrm{lift}_\rho(L)$ behave on $\delta_j$ and $g_{w,j}$:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item If $j \notin R^\rho$, then $\rho(i_0) = j$ for a unique $i_0 \in [n+1]$, so $x_{i_0, j}^\rho = 1$ and $x_{i, j}^\rho = 0$ for all $i \neq i_0$. Thus $\delta_j^\rho = 0$ and hence $\omega(\delta_j) = 0$, while the column $(\omega(x_{i, j}))_{i \in [n+1]}$ is the exact standard basis vector $e_{i_0}$.
+  \item If $j \in R^\rho$, then $x_{i, j}^\rho = x_{i, j}$ for $i \in D^\rho$ and $0$ for $i \notin D^\rho$. Thus
+  \[
+    \omega(\delta_j) = \left(\sum_{i \in D^\rho} L(x_{i, j})\right) - 1,
+    \qquad
+    \omega(g_{w, j}) = \sum_{i \in D^\rho} w_i L(x_{i, j}).
+  \]
+\end{itemize}
+
+\subsection{Construction of the Two-Phase Adaptive Conflict Tree}
+\label{sec:tree-construction}
+
+Given any probe matrix $A \in \F_p^{t \times (n+1)}$ with rows $A_0, \dots, A_{t-1} \in \F_p^{n+1}$, we define the $p$-ary search tree $T_A$ of height at most $\lceil\log_2 n\rceil + t$ as follows:
+\begin{enumerate}[label=\textbf{Phase~\arabic*:},leftmargin=*,itemsep=3pt]
+  \item \emph{Hole-deficit binary search ($\le \lceil\log_2 n\rceil$ queries).} Maintain an interval $[\mathrm{lo}, \mathrm{hi}) \subseteq [0, n)$ initialized at $[0, n)$ with current invariant value $s = 1 = \omega(\sum_{j=0}^{n-1} \delta_j) \neq 0$. At each step with $\mathrm{hi} - \mathrm{lo} > 1$, set $\mathrm{mid} = \lfloor(\mathrm{lo} + \mathrm{hi})/2\rfloor$ and query the degree-$1$ interval sum $\sum_{\mathrm{lo} \le j < \mathrm{mid}} \delta_j$. If the answer $a \in \F_p$ is nonzero, recurse on $[\mathrm{lo}, \mathrm{mid})$ with $s \leftarrow a$; if $a = 0$, recurse on $[\mathrm{mid}, \mathrm{hi})$ with $s$ unchanged (since the right-half sum equals $s - 0 = s$). After at most $\lceil\log_2 n\rceil$ steps, the interval collapses to a single hole $j^* \in [n]$ with recorded value $s^* = \omega(\delta_{j^*}) \neq 0$. Notice that the outcome $(j^*, s^*)$ depends \emph{only} on the vector $(\omega(\delta_j))_{j \in [n]}$.
+  \item \emph{Zero-query short-circuit or $t$ linear column probes ($\le t$ queries).}
+  \begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+    \item If $1 + s^* \neq 0$, immediately output the leaf pair $(g_{\mathbf{1}, j^*}, \delta_{j^*})$ with zero additional queries. Since $\omega(g_{\mathbf{1}, j^*}) = \omega(\delta_{j^*} + 1) = 1 + s^* \neq 0$ and $\omega(\delta_{j^*}) = s^* \neq 0$, Lemma~\ref{lem:deficit-identities}(i) guarantees that this leaf is always a valid conflict pair.
+    \item If $1 + s^* = 0$ (i.e., $s^* = -1$), sequentially query the $t$ weighted column probes $g_{A_r, j^*}$ (each of degree at most~$1$) for $r = 0, \dots, t - 1$. On the first $r$ returning a nonzero answer, output the leaf $(g_{A_r, j^*}, \delta_{j^*})$ (which is a valid conflict pair by Lemma~\ref{lem:deficit-identities}(i)). If all $t$ probes return $0$, output a fallback leaf $(g_{\mathbf{1}, j^*}, \delta_{j^*})$.
+  \end{itemize}
+\end{enumerate}
+
+By construction, $\mathrm{height}(T_A) \le \lceil\log_2 n\rceil + t$. Moreover, if $T_A$ fails to output a conflict pair on a lifted design $\omega = \mathrm{lift}_\rho(L_0)$, then Phase~1 must terminate at an unassigned hole $j^* \in R^\rho$ with $s^* = \omega(\delta_{j^*}) = -1$, and all $t$ probes must vanish: $\sum_{i \in D^\rho} A_{r, i} L_0(x_{i, j^*}) = 0$ for all $r \in [t]$. Since $\omega(\delta_{j^*}) = -1$ means $\sum_{i \in D^\rho} L_0(x_{i, j^*}) = 0$, the column vector $x \coloneqq (L_0(x_{i, j^*}))_{i \in D^\rho}$ lies in $\ker(\Phi_{A, D^\rho}) \subseteq V_0(D^\rho)$.
+
+\subsection{Per-Restriction Failure Bound via Homogeneous-Design Subgroup Invariance}
+\label{sec:per-rho-bound}
+
+For each $\rho \in \Res(n, m)$, define the set of degree-$d_0$ projections of degree-$d$ restricted designs:
+\[
+  \ProjDes(\rho) \coloneqq \bigl\{L|_{\F_p^{\le d_0}[D^\rho \times R^\rho]} : L \in \Des(n, d)^\rho\bigr\}.
+\]
+Clearly $\Omega(n, m, d_0, d)$ is the image of $\mathsf{ProjPairs} \coloneqq \{(\rho, L_0) : \rho \in \Res(n, m),\, L_0 \in \ProjDes(\rho)\}$ under the lift map $(\rho, L_0) \mapsto \mathrm{lift}_\rho(L_0)$. A functional $\Delta \colon \F_p^{\le d}[D^\rho \times R^\rho] \to \F_p$ is a \emph{homogeneous degree-$d$ restricted design} if $\Delta(a) = 0$ for all $a \in \F_p$, $\Delta$ is additive, and $\Delta(fg) = 0$ for all $f \in (\neg\PHP_n)^\rho$ and $\deg(fg) \le d$. The difference $L_1 - L_2$ of any two designs in $\Des(n, d)^\rho$ is homogeneous, and $\ProjDes(\rho)$ is closed under adding $D_0 = \Delta|_{d_0}$ for any homogeneous degree-$d$ restricted design $\Delta$.
+
+We use the following elementary finite-group pushforward identity.
+
+\begin{lemma}[Subgroup-Invariant Pushforward Counting]
+\label{lem:subgroup-pushforward}
+Let $F$ be a finite subset of a finite abelian group $G$, let $K \le G$ be a subgroup such that $x + k \in F$ for all $x \in F$ and $k \in K$, let $\pi \colon G \to H$ be a homomorphism into a finite abelian group $H$, and let $W \le H$ be a subgroup such that $\pi(F) \subseteq W$ and $\pi(K) = W$. Then for every predicate $P$ on $H$,
+\[
+  |\{x \in F : P(\pi(x))\}| \cdot |W| = |\{w \in W : P(w)\}| \cdot |F|.
+\]
+\end{lemma}
+
+\begin{proof}
+Consider the double sum $\sum_{x \in F} \sum_{k \in K} \mathbf{1}_{P(\pi(x + k))}$. For each fixed $k \in K$, translation $x \mapsto x + k$ is a bijection of $F$, so summing over $x$ first yields $|K| \cdot |\{x \in F : P(\pi(x))\}|$. On the other hand, for each fixed $x \in F$, the map $k \mapsto \pi(x) + \pi(k)$ is a surjective map $K \to W$ whose fibers all have size $|\ker(\pi|_K)| = |K|/|W|$, so summing over $k$ first yields $(|K|/|W|) \cdot |\{w \in W : P(w)\}|$ per $x \in F$. Multiplying by $|W|$ and cancelling $|K| > 0$ gives the identity.
+\end{proof}
+
+\begin{proposition}[Per-$\rho$ Pair-Distribution Failure Bound]
+\label{prop:per-rho-fail}
+For every $\rho \in \Res(n, m)$ and every probe matrix $A \in \F_p^{t \times (n+1)}$,
+\[
+  \bigl|\bigl\{L_0 \in \ProjDes(\rho) : T_A(\mathrm{lift}_\rho(L_0))\text{ is not a conflict pair}\bigr\}\bigr| \cdot p^m
+  \le |\ker(\Phi_{A, D^\rho})| \cdot |\ProjDes(\rho)|.
+\]
+\end{proposition}
+
+\begin{proof}
+For each unassigned hole $j_0 \in R^\rho$, let $F_{j_0} \subseteq \ProjDes(\rho)$ be the subset of projected designs for which Phase~1 of $T_A$ terminates at $(j_0, -1)$, and let $E_{j_0} \subseteq F_{j_0}$ be those $L_0 \in F_{j_0}$ whose column vector $\pi_{j_0}(L_0) \coloneqq (L_0(x_{q, j_0}))_{q \in D^\rho}$ lies in $\ker(\Phi_{A, D^\rho})$. By the discussion in Section~\ref{sec:tree-construction}, every failing $L_0 \in \ProjDes(\rho)$ belongs to $\bigcup_{j_0 \in R^\rho} E_{j_0}$, while the sets $(F_{j_0})_{j_0 \in R^\rho}$ are pairwise disjoint subsets of $\ProjDes(\rho)$, so $\sum_{j_0 \in R^\rho} |F_{j_0}| \le |\ProjDes(\rho)|$.
+
+Fix $j_0 \in R^\rho$, and define the additive subgroup
+\[
+  K_0 \coloneqq \bigl\{\Delta|_{d_0} : \Delta \text{ homogeneous degree-$d$ on } (\neg\PHP_n)^\rho,\; \forall j \in [n],\; (\mathrm{lift}_\rho(\Delta|_{d_0}))(\delta_j) = 0\bigr\}.
+\]
+Because Phase~1 depends only on the hole deficits $(\omega(\delta_j))_{j \in [n]}$, the set $F_{j_0}$ is closed under translation by $K_0$, and $\pi_{j_0}(F_{j_0}) \subseteq V_0(D^\rho)$ (since $\omega(\delta_{j_0}) = -1$ means $\sum_{q \in D^\rho} L_0(x_{q, j_0}) = 0$) as well as $\pi_{j_0}(K_0) \subseteq V_0(D^\rho)$.
+
+We claim that $\pi_{j_0}(K_0) = V_0(D^\rho)$. Since $|R^\rho| = m \ge 4 \ge 2$, choose a second unassigned hole $j_1 \in R^\rho \setminus \{j_0\}$. Because $2d \le m = |R^\rho|$, Theorem~\ref{thm:octet-designs}(ii) supplies for each $q \in D^\rho$ a degree-$d$ design $L_q \in \Des(n, d)^\rho$ whose column-$j_0$ vector on $D^\rho$ is the standard basis vector $e_q$, whose column-$j_1$ vector is $\mathbf{1} - e_q$, and whose other columns vanish. Fixing a base pigeon $q_0 \in D^\rho$, for any $w \in V_0(D^\rho)$ set
+\[
+  \Delta \coloneqq \sum_{q \in D^\rho} w_q \cdot (L_q - L_{q_0}).
+\]
+Then $\Delta$ is a homogeneous degree-$d$ restricted design. For every $q \in D^\rho$, the column sums of $L_q$ and $L_{q_0}$ are identical on every hole $j \in R^\rho$ ($1$ on $j_0$, $|D^\rho| - 1$ on $j_1$, and $0$ elsewhere), and assigned holes satisfy $\delta_j^\rho = 0$; hence $(\mathrm{lift}_\rho(\Delta|_{d_0}))(\delta_j) = 0$ for all $j \in [n]$, so $\Delta|_{d_0} \in K_0$. Moreover, evaluating on $x_{q', j_0}$ gives
+\[
+  \pi_{j_0}(\Delta|_{d_0})_{q'}
+  = \sum_{q \in D^\rho} w_q (\mathbf{1}_{q'=q} - \mathbf{1}_{q'=q_0})
+  = w_{q'} - \mathbf{1}_{q'=q_0} \sum_{q \in D^\rho} w_q
+  = w_{q'}
+\]
+since $\sum_q w_q = 0$. Thus $\pi_{j_0}(K_0) = V_0(D^\rho)$.
+
+Applying Lemma~\ref{lem:subgroup-pushforward} with $F = F_{j_0}$, $K = K_0$, $W = V_0(D^\rho)$ ($|W| = p^m$), and $P(x) \equiv (x \in \ker(\Phi_{A, D^\rho}))$ yields $|E_{j_0}| \cdot p^m = |\ker(\Phi_{A, D^\rho})| \cdot |F_{j_0}|$. Summing over $j_0 \in R^\rho$ and using $\sum_{j_0} |F_{j_0}| \le |\ProjDes(\rho)|$ completes the proof.
+\end{proof}
+
+\subsection{Column-Identifiability Transfer and Proof of Theorem~\ref{thm:conflict-tree}}
+\label{sec:col-ident}
+
+To pass from the pair space $\mathsf{ProjPairs}$ to the distinct-map set $\Omega(n, m, d_0, d)$ without losing control of collisions $\mathrm{lift}_{\rho_1}(L_1) = \mathrm{lift}_{\rho_2}(L_2)$, we call a projected design $L_0 \in \ProjDes(\rho)$ \emph{column-identifiable} (or \emph{good}) if for every unassigned hole $j \in R^\rho$, the column vector $(L_0(x_{q, j}))_{q \in D^\rho}$ is \emph{not} a standard basis vector $e_{q^*}$ ($q^* \in D^\rho$). Let $\GoodDes(\rho) \subseteq \ProjDes(\rho)$ denote the subset of column-identifiable projected designs.
+
+\begin{proposition}[Column-Identifiability and $3/8$ Injective Fraction]
+\label{prop:col-ident}
+Let $2 \le d_0 \le d$ and $2d \le m \le n$ (so $m \ge 4$).
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \textup{(Uniform fiber size.)} $|\ProjDes(\rho_1)| = |\ProjDes(\rho_2)|$ for all $\rho_1, \rho_2 \in \Res(n, m)$.
+  \item \textup{(Good-fraction bound.)} For every $\rho \in \Res(n, m)$,
+  \[
+    3\,|\ProjDes(\rho)| \le 8\,|\GoodDes(\rho)|.
+  \]
+  \item \textup{(Injectivity on good pairs.)} The lift map $(\rho, L_0) \mapsto \mathrm{lift}_\rho(L_0)$ is injective on $\mathsf{GoodPairs} \coloneqq \{(\rho, L_0) : \rho \in \Res(n, m),\, L_0 \in \GoodDes(\rho)\}$. Consequently,
+  \[
+    3\,|\mathsf{ProjPairs}| \le 8\,|\Omega(n, m, d_0, d)|.
+  \]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For (i), any two restrictions $\rho_1, \rho_2 \in \Res(n, m)$ have $|D^{\rho_1}| = |D^{\rho_2}| = m + 1$ and $|R^{\rho_1}| = |R^{\rho_2}| = m$; variable renaming along any pair of bijections $D^{\rho_1} \simeq D^{\rho_2}$ and $R^{\rho_1} \simeq R^{\rho_2}$ induces a bijection $\ProjDes(\rho_2) \to \ProjDes(\rho_1)$.
+
+For (ii), fix $\rho \in \Res(n, m)$ and an unassigned hole $j_0 \in R^\rho$, and let $B_{j_0} \subseteq \ProjDes(\rho)$ be the set of $L_0$ whose column-$j_0$ vector on $D^\rho$ is a standard basis vector. Let $K_{\mathrm{full}} \coloneqq \{\Delta|_{d_0} : \Delta \text{ homogeneous degree-$d$ on } (\neg\PHP_n)^\rho\}$. Then $\ProjDes(\rho)$ is closed under $K_{\mathrm{full}}$, and we claim $\pi_{j_0}(K_{\mathrm{full}}) = \F_p^{D^\rho}$. Indeed, pick $j_1 \in R^\rho \setminus \{j_0\}$, let $L_{\mathrm{zero}} \in \Des(n, d)^\rho$ be the uniform-column design from Theorem~\ref{thm:octet-designs}(i) with $h_{\mathrm{init}} = j_1$ (so $L_{\mathrm{zero}}(x_{q, j_0}) = 0$ for all $q \in D^\rho$), and let $L_q \in \Des(n, d)^\rho$ be the standard-basis designs from Theorem~\ref{thm:octet-designs}(ii) for $j_0, j_1$. For any $w \in \F_p^{D^\rho}$,
+\[
+  \Delta \coloneqq \sum_{q \in D^\rho} w_q \cdot (L_q - L_{\mathrm{zero}})
+\]
+is homogeneous of degree $d$ and satisfies $\pi_{j_0}(\Delta|_{d_0}) = w$. Applying Lemma~\ref{lem:subgroup-pushforward} with $F = \ProjDes(\rho)$, $K = K_{\mathrm{full}}$, $W = \F_p^{D^\rho}$ ($|W| = p^{m+1}$), and the predicate ``is a standard basis vector'' (at most $m + 1$ vectors in $W$) gives
+\[
+  |B_{j_0}| \cdot p^{m+1} \le (m + 1)\,|\ProjDes(\rho)|.
+\]
+Summing over all $m$ unassigned holes $j_0 \in R^\rho$, the bad set $B_{\mathrm{all}} = \ProjDes(\rho) \setminus \GoodDes(\rho) \subseteq \bigcup_{j_0 \in R^\rho} B_{j_0}$ satisfies $|B_{\mathrm{all}}| \cdot p^{m+1} \le m(m+1)\,|\ProjDes(\rho)|$. For every $m \ge 4$ and $p \ge 2$, an immediate induction on $m \ge 4$ verifies
+\[
+  8m(m + 1) \le 5 \cdot 2^{m+1} \le 5\,p^{m+1}
+\]
+(base $m = 4$: $8 \cdot 4 \cdot 5 = 160 = 5 \cdot 2^5$; step $m \to m+1$: $8(m+1)(m+2) \le 8(m+1)\cdot 2m = 2 \cdot 8m(m+1)$ since $m + 2 \le 2m$ for $m \ge 2$). Hence $8|B_{\mathrm{all}}| \le 5|\ProjDes(\rho)|$, and therefore $3|\ProjDes(\rho)| \le 8|\GoodDes(\rho)|$.
+
+For (iii), let $(\rho, L_0) \in \mathsf{GoodPairs}$ and $\omega = \mathrm{lift}_\rho(L_0)$. For every $i \in [n+1]$ and $j \in [n]$, we claim that $\rho(i) = j$ holds if and only if the full column $(\omega(x_{i', j}))_{i' \in [n+1]}$ is a standard basis vector with $\omega(x_{i, j}) = 1$:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item If $\rho(i) = j$, then $\omega(x_{i', j}) = \mathbf{1}_{i' = i}$ for all $i' \in [n+1]$ as observed in Section~\ref{sec:hole-deficit}.
+  \item Conversely, suppose $\omega(x_{i', j}) = \mathbf{1}_{i' = i^*}$ for all $i'$ and $\omega(x_{i, j}) = 1$ (so $i^* = i$). If $j \in R^\rho$, then for every $i' \notin D^\rho$ we have $\omega(x_{i', j}) = 0$, so $i^* \in D^\rho$, and restricting to $D^\rho$ would make column $j$ of $L_0$ the standard basis vector $e_{i^*}$, contradicting $L_0 \in \GoodDes(\rho)$. Thus $j \notin R^\rho$, so $\rho(i_0) = j$ for some $i_0$, forcing $\omega(x_{i', j}) = \mathbf{1}_{i' = i_0}$ and hence $i = i_0$.
+\end{itemize}
+Thus $\omega$ uniquely determines $\rho$. Once $\rho$ is known, the natural inclusion $\iota \colon \F_p[D^\rho \times R^\rho] \hookrightarrow \F_p[\Var(\neg\PHP_n)]$ is a degree-nonincreasing right inverse to $g \mapsto g^\rho$, so $L_0(h) = \omega(\iota(h))$ is uniquely determined by $\omega$ as well. Hence $\mathrm{lift}$ is injective on $\mathsf{GoodPairs}$, giving $|\mathsf{GoodPairs}| \le |\Omega(n, m, d_0, d)|$. Summing part~(ii) over $\rho \in \Res(n, m)$ yields $3|\mathsf{ProjPairs}| \le 8|\mathsf{GoodPairs}| \le 8|\Omega(n, m, d_0, d)|$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:conflict-tree}]
+Part~(i) follows directly from Theorem~\ref{thm:octet-designs}(i): the canonical restriction $\rho_0 \in \Res(n, m)$ assigning $i \mapsto i$ for $i < n - m$ lies in $\Res(n, m)$, and since $2d \le m < m + 1 = |R^{\rho_0}| + 1$, $\Des(n, d)^{\rho_0}$ is nonempty; hence $\Omega(n, m, d_0, d)$ is nonempty and consists of degree-$d_0$ $\neg\PHP_n$-designs.
+
+For part~(ii), apply Theorem~\ref{thm:probe-matrix} over $\F_p$ with $N = n + 1$, index set $I = \Res(n, m)$ (nonempty since $\rho_0 \in I$), and $S_\rho = D^\rho$ ($|D^\rho| = m + 1$). This yields a deterministic matrix $A \in \F_p^{t \times (n+1)}$ satisfying
+\[
+  \left(\sum_{\rho \in \Res(n, m)} |\ker(\Phi_{A, D^\rho})|\right) p^t
+  \le |\Res(n, m)|\,(p^m + p^t).
+\]
+Let $T = T_A$ be the tree of Section~\ref{sec:tree-construction}, which has $\mathrm{height}(T) \le \lceil\log_2 n\rceil + t$, queries only polynomials of degree at most~$1$, and outputs candidate conflict pairs of product degree at most~$2$. Write $\Omega \coloneqq \Omega(n, m, d_0, d)$ and define the failure sets
+\[
+  B_\Omega(T) \coloneqq \{\omega \in \Omega : T(\omega)\text{ is not a conflict pair for }\omega\},
+\]
+\[
+  B_{\mathrm{pair}}(T) \coloneqq \{(\rho, L_0) \in \mathsf{ProjPairs} : T(\mathrm{lift}_\rho(L_0))\text{ is not a conflict pair for }\mathrm{lift}_\rho(L_0)\}.
+\]
+Because the lift map $\mathsf{ProjPairs} \to \Omega$ is surjective, every $\omega \in B_\Omega(T)$ lifts from at least one pair in $B_{\mathrm{pair}}(T)$, so $|B_\Omega(T)| \le |B_{\mathrm{pair}}(T)|$. Writing $C \coloneqq |\ProjDes(\rho_0)|$, Proposition~\ref{prop:col-ident}(i) gives $|\ProjDes(\rho)| = C$ for every $\rho \in \Res(n, m)$, so $|\mathsf{ProjPairs}| = |\Res(n, m)| \cdot C$. Summing Proposition~\ref{prop:per-rho-fail} over $\rho \in \Res(n, m)$ and multiplying by $p^t$ gives
+\begin{align*}
+  |B_{\mathrm{pair}}(T)| \cdot p^m p^t
+  &\le \left(\sum_{\rho \in \Res(n, m)} |\ker(\Phi_{A, D^\rho})|\right) p^t \cdot C \\
+  &\le |\Res(n, m)| \cdot C \cdot (p^m + p^t)
+  = |\mathsf{ProjPairs}| \cdot (p^m + p^t).
+\end{align*}
+Combining this with $|B_\Omega(T)| \le |B_{\mathrm{pair}}(T)|$ and Proposition~\ref{prop:col-ident}(iii) ($3|\mathsf{ProjPairs}| \le 8|\Omega|$) gives
+\[
+  3\,|B_\Omega(T)| \cdot p^t p^m \le 8\,|\Omega|\,(p^t + p^m),
+\]
+and dividing by $3\,|\Omega|\,p^t p^m > 0$ yields $\mathrm{Fail}(\Omega, T) = |B_\Omega(T)| / |\Omega| \le \frac{8}{3}(p^{-t} + p^{-m})$, establishing~\eqref{eq:main-fail-bound}.
+\end{proof}
+
+%======================================================================
+\section{Proof of the Finite-\texorpdfstring{$n$}{n} and Asymptotic Obstructions}
+\label{sec:obstructions}
+%======================================================================
+
+We now deduce Theorems~\ref{thm:finite-thresholds}--\ref{thm:refute-all-primes} from Theorem~\ref{thm:conflict-tree} by elementary integer arithmetic.
+
+\begin{proof}[Proof of Theorem~\ref{thm:finite-thresholds}]
+Non-emptiness and design validity of $\Omega = \Omega(n, m, d_0, d)$ hold by Theorem~\ref{thm:conflict-tree}(i).
+
+\emph{Part~\textup{(i)} (All primes $p \ge 2$).} Set $t \coloneqq \lceil\log_2 S\rceil + 3$. By hypothesis, $t \le m$ and $\lceil\log_2 n\rceil + t \le e$. Theorem~\ref{thm:conflict-tree}(ii) produces a tree $T$ of height at most $\lceil\log_2 n\rceil + t \le e$ with
+\[
+  \mathrm{Fail}(\Omega, T) \le \frac{8}{3}\left(\frac{1}{p^t} + \frac{1}{p^m}\right).
+\]
+Since $S \le 2^{\lceil\log_2 S\rceil}$ and $p \ge 2$, we have
+\[
+  8S \le 8 \cdot 2^{\lceil\log_2 S\rceil} = 2^t \le p^t \le p^m,
+\]
+whence $p^{-t} \le (8S)^{-1}$ and $p^{-m} \le (8S)^{-1}$. Therefore
+\[
+  \mathrm{Fail}(\Omega, T) \le \frac{8}{3}\left(\frac{1}{8S} + \frac{1}{8S}\right) = \frac{2}{3S} < \frac{1}{S},
+\]
+ruling out $\Omega$ as a $(d_0, e, 1/S)$-pseudo-solution.
+
+\emph{Part~\textup{(ii)} (Odd primes $p \ge 3$).} Set $k \coloneqq \lfloor(\lceil\log_2 S\rceil + 2)/3\rfloor$ and $t \coloneqq 2k + 2$. Then $\lceil\log_2 S\rceil \le 3k$ and $3t = 6k + 6 \le 2(\lceil\log_2 S\rceil + 2) + 6 = 2\lceil\log_2 S\rceil + 10$. By hypothesis, $3t \le 3m$ (so $t \le m$) and $3(\lceil\log_2 n\rceil + t) \le 3e$ (so $\lceil\log_2 n\rceil + t \le e$). Since $2^3 = 8 \le 9 = 3^2$ and $p \ge 3$,
+\[
+  9S \le 9 \cdot 2^{\lceil\log_2 S\rceil} \le 9 \cdot (2^3)^k \le 9 \cdot (3^2)^k = 3^{2k+2} = 3^t \le p^t \le p^m.
+\]
+Thus $p^{-t} \le (9S)^{-1}$ and $p^{-m} \le (9S)^{-1}$, and Theorem~\ref{thm:conflict-tree}(ii) yields a tree $T$ of height at most $e$ with
+\[
+  \mathrm{Fail}(\Omega, T) \le \frac{8}{3}\left(\frac{1}{9S} + \frac{1}{9S}\right) = \frac{16}{27S} < \frac{1}{S},
+\]
+ruling out $\Omega$ as a $(d_0, e, 1/S)$-pseudo-solution.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:refute-q1}]
+Fix $r \ge 200$ and choose $N_0 \ge 2^{40}$ large enough that for all $n \ge N_0$: $2d(n) \le m(n) \le n$, $(r+5)\lceil\log_2 n\rceil \le d(n)$, $2 \le d_0(n)$, and $\lfloor 69\,r\,\lfloor\log_2 n\rfloor / 100 \rfloor \le e(n)$. Write $b \coloneqq \lfloor\log_2 n\rfloor \ge 40$, so $\lceil\log_2 n\rceil \le b + 1$ and $\lceil\log_2(n^r)\rceil \le r\lceil\log_2 n\rceil \le r(b + 1)$.
+
+For the remaining-hole bound, $m(n) \ge 2d(n) \ge 2(r+5)\lceil\log_2 n\rceil$, so since $\lceil\log_2 n\rceil \ge 1$ we obtain
+\[
+  2\lceil\log_2(n^r)\rceil + 10 \le 2r\lceil\log_2 n\rceil + 10 \le 6(r + 5)\lceil\log_2 n\rceil \le 3m(n).
+\]
+For the height bound, since $100 \lfloor 69rb / 100 \rfloor \ge 69rb - 99$, it suffices to verify
+\[
+  100\bigl(2r(b + 1) + 3(b + 1) + 10\bigr) + 297 \le 3 \cdot 69\,r b = 207\,r b.
+\]
+The difference between the right-hand and left-hand sides satisfies, for all $r \ge 200$ and $b \ge 40$,
+\[
+  7rb - 200r - 300b - 1597
+  = (r - 200)(7b - 200) + 1100b - 41597
+  \ge 0 + 1100 \cdot 40 - 41597 = 2403 > 0
+\]
+since $7b - 200 \ge 80 > 0$. Thus $2\lceil\log_2(n^r)\rceil + 3\lceil\log_2 n\rceil + 10 \le 3e(n)$, and Theorem~\ref{thm:finite-thresholds}(ii) applies with $S = n^r$.
+\end{proof}
+
+\begin{proof}[Proof of Theorems~\ref{thm:refute-q2-odd} and~\ref{thm:refute-all-primes} and Corollary~\ref{cor:ens-p2}]
+For Theorem~\ref{thm:refute-q2-odd}, for all sufficiently large $n$ we have $S = 2^{L(n)}$, so $\lceil\log_2 S\rceil = L(n)$. From $L(n) \le m(n)$, $L(n) \le e(n)$, and $3\lceil\log_2 n\rceil + 10 \le L(n)$ we immediately get
+\[
+  2L(n) + 10 \le 3L(n) \le 3m(n),
+  \qquad
+  2L(n) + 3\lceil\log_2 n\rceil + 10 \le 3L(n) \le 3e(n),
+\]
+so Theorem~\ref{thm:finite-thresholds}(ii) applies. For the power-law specialization $L(n) = \lfloor n^{\delta_3}\rfloor$, $e(n) = \lfloor n^{\delta_2}\rfloor$, $m(n) = \lfloor n^\epsilon\rfloor$ with $0 < \delta_3 \le \min(\delta_2, \epsilon) \le 1$, monotonicity of $x \mapsto \lfloor x\rfloor$ gives $L(n) \le \min(m(n), e(n))$ for all $n \ge 1$, while $n^{\delta_3} / \log_2 n \to \infty$ gives $3\lceil\log_2 n\rceil + 10 \le L(n)$ eventually.
+
+Theorem~\ref{thm:refute-all-primes} is an immediate pointwise invocation of Theorem~\ref{thm:finite-thresholds}(i) for all sufficiently large $n$. For Corollary~\ref{cor:ens-p2}, when $p \ge 2$ and $S(n) \ge n^2$ (with $n \ge 2$), we have $2p + 1 \ge 5$ and $\log_2 S(n) \ge 2\log_2 n$, hence
+\begin{align*}
+  \lfloor(2p+1)\log_2 S(n)\rfloor
+  &\ge 5\log_2 S(n) - 1
+  = \log_2 S(n) + 4\log_2 S(n) - 1 \\
+  &\ge (\lceil\log_2 S(n)\rceil - 1) + 8\log_2 n - 1
+  \ge \lceil\log_2 S(n)\rceil + \lceil\log_2 n\rceil + 3
+\end{align*}
+once $7\log_2 n \ge 6$ (i.e., $n \ge 2$). Applying Theorem~\ref{thm:refute-all-primes} with $e(n) = \lfloor(2p+1)\log_2 S(n)\rfloor$ gives the first claim. For the strict-exponent Question~2 claim ($0 < \delta_3 < \min(\delta_2, \epsilon)$, $S(n) = 2^{\lfloor n^{\delta_3}\rfloor}$, $e(n) = \lfloor n^{\delta_2}\rfloor$, $m(n) = \lfloor n^\epsilon\rfloor$), since $n^{\delta_3} = o(\min(n^{\delta_2}, n^\epsilon))$ and $\lceil\log_2 n\rceil = o(n^{\delta_2})$, both $\lfloor n^{\delta_3}\rfloor + 3 \le \lfloor n^\epsilon\rfloor$ and $\lfloor n^{\delta_3}\rfloor + \lceil\log_2 n\rceil + 3 \le \lfloor n^{\delta_2}\rfloor$ hold for all sufficiently large $n$, so Theorem~\ref{thm:refute-all-primes} applies.
+\end{proof}
+
+%======================================================================
+\section{Formal Verification in Lean 4}
+\label{sec:formalization}
+%======================================================================
+
+The core algebraic constructions, finite-$n$ conflict-tree and threshold theorems, and integer-schedule asymptotic obstruction theorems in Sections~\ref{sec:intro}--\ref{sec:obstructions} are formally verified in Lean~4 (\code{leanprover/lean4:v4.35.0}) in the self-contained package \code{TruthMines/PHPPseudoSolutions} pinned at commit \code{20012c3c9e946075998b258227cedd09469f9434} (directory tree SHA \code{d7c67e39c679b107bf877400ceda872d233afd79}), available at
+\begin{center}
+  \small\url{https://github.com/tomato414941/truth-mines/tree/20012c3c9e946075998b258227cedd09469f9434/TruthMines/PHPPseudoSolutions}.
+\end{center}
+The package consists of 5 modules totaling 5,632 lines with zero internal repository dependencies outside \code{TruthMines.PHPPseudoSolutions} (importing only Mathlib externally):
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+  \item \code{Defs.lean} (397 lines): polynomial spaces, designs, conflict pairs, search trees, pseudo-solutions, restrictions, and candidate sets;
+  \item \code{OctetDesign.lean} (2,093 lines): $\Z$-octet decomposition, universal hole tensors, and constructive designs over arbitrary commutative rings;
+  \item \code{ProbeDuality.lean} (601 lines): subgroup pushforward counting, finite-field rank duality, and probe-matrix existence;
+  \item \code{ConflictAndRestrictedOmega.lean} (2,161 lines): hole-deficit identities, two-phase conflict tree, per-$\rho$ failure bound, and column-identifiability transfer;
+  \item \code{Main.lean} (380 lines): finite-$n$ thresholds and asymptotic obstructions for Problem~4.4 and integer schedules.
+\end{itemize}
+
+\subsection{Axiom Hygiene, Formal Scope, and Independent Reproduction}
+\label{sec:repro}
+
+The entire package builds cleanly in Lean~4 (\texttt{lake build}, 2,015 jobs) and passes the repository's compiled-environment verifier \code{tools/verify_lean.py} (with flags \texttt{{-}{-}compiled} and \texttt{{-}{-}require-compiled}) across all 5/5 files with zero \texttt{sorry}, zero \texttt{admit}, zero \texttt{native\_decide}, zero external proof certificates, and zero custom axioms. The compiled-environment verifier reports only standard Lean axioms for all checked declarations, and direct \texttt{\#print axioms} queries independently confirm strictly \code{propext}, \code{Classical.choice}, and \code{Quot.sound} on all 16 principal theorems.
+
+To keep the boundary between public Lean signatures and informal commentary exact, we note four scope distinctions:
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=1.8em,itemsep=1pt]
+  \item In Theorem~\ref{thm:conflict-tree}(ii), the public existential theorem \code{exists_conflict_tree_omegaRestrictedWithHoles_le} returns a \code{SearchTree} of query degree at most~$d_0$ meeting the height and $\frac{8}{3}(p^{-t}+p^{-m})$ failure bounds; the explicit witness tree \code{conflictHoleBisectTree} constructed inside its proof queries only polynomials of degree at most~$1$ and outputs degree-$2$ candidate pairs.
+  \item In Theorem~\ref{thm:finite-thresholds}, the public Lean theorems assert $\neg\mathrm{IsPseudoSolution}$; the sharper intermediate failure ratios $\frac{2}{3S}$ and $\frac{16}{27S}$ appear inside their proofs in \code{Main.lean}.
+  \item In Theorem~\ref{thm:refute-q1}, the public Lean theorem \code{refute_krajicek_2024_problem_4_4_odd_prime} is existentially quantified ($\exists r_0 \ge 1,\;\forall r \ge r_0,\;\dots$), and instantiates $r_0 = 200$ as the explicit proof witness in \code{Main.lean}.
+  \item Theorems~\ref{thm:refute-q2-odd} and~\ref{thm:refute-all-primes} are formalized for integer-valued schedules $m, d_0, d, e, L, S \colon \N \to \N$; their real-exponent instantiations (Corollary~\ref{cor:ens-p2} and the $m(n) = \lfloor n^\epsilon \rfloor$, $L(n) = \lfloor n^{\delta_3}\rfloor$ schedules) follow as elementary paper-level corollaries.
+\end{enumerate}
+
+To reproduce the verification from scratch at the pinned snapshot:
+\begin{verbatim}
+git clone https://github.com/tomato414941/truth-mines.git
+cd truth-mines
+git checkout 20012c3c9e946075998b258227cedd09469f9434
+lake build TruthMines.PHPPseudoSolutions.Main
+python3 tools/verify_lean.py --compiled --require-compiled \
+  TruthMines/PHPPseudoSolutions/*.lean
+\end{verbatim}
+
+\subsection{Mathematical-to-Lean Correspondence}
+\label{sec:lean-map}
+
+Table~\ref{tab:lean-map} maps each principal definition and theorem in this paper to its machine-checked declaration in \code{TruthMines.PHPPseudoSolutions} (marking internal private helper lemmas explicitly).
+
+\begin{center}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{longtable}{@{} >{\raggedright\arraybackslash}p{0.23\textwidth} >{\raggedright\arraybackslash}p{0.25\textwidth} >{\raggedright\arraybackslash}p{0.48\textwidth} @{}}
+\caption{Principal results and their machine-checked Lean~4 declarations in \code{TruthMines.PHPPseudoSolutions}.}
+\label{tab:lean-map}\\
+\toprule
+\textbf{Paper Result} & \textbf{Module} & \textbf{Lean~4 Declaration} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Paper Result} & \textbf{Module} & \textbf{Lean~4 Declaration} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{3}{r}{\emph{Continued on next page}} \\
+\endfoot
+\bottomrule
+\endlastfoot
+Designs, conflict pairs, search trees, pseudo-solutions (Def.~\ref{def:pseudo-solution}) & \lean{Defs} & \lean{IsDesign}, \lean{IsConflictPair}, \lean{SearchTree}, \lean{conflictFailProb}, \lean{IsPseudoSolution} \\
+\addlinespace[1pt]
+$\neg\PHP_n$, restrictions, $\Omega(n,m,d_0,d)$ (Def.~\ref{def:omega}) & \lean{Defs} & \lean{negPHPSystem}, \lean{PHPRestriction}, \lean{ResWithHoles}, \lean{OmegaWithHoles}, \lean{OmegaRestrictedWithHoles} \\
+\addlinespace[1pt]
+Octet Decomposition Theorem (Thm.~\ref{thm:octet-decomp}) & \lean{OctetDesign} & \lean{octet_decomposition} \\
+\addlinespace[1pt]
+Universal Hole Tensor (Prop.~\ref{prop:universal-tensor}) & \lean{OctetDesign} & \lean{exists_universal_hole_tensor} \\
+\addlinespace[1pt]
+Constructive $\neg\PHP$ designs over any ring (Thm.~\ref{thm:octet-designs}) & \lean{OctetDesign} & \lean{exists_octet_linearMap}, \lean{exists_octet_design}, \lean{exists_basis_octet_linearMap}, \lean{exists_basis_octet_design} \\
+\addlinespace[1pt]
+Exact finite-field rank duality (Prop.~\ref{prop:rank-duality}) & \lean{ProbeDuality} & \lean{card_zeroSumSubmodule}, \lean{card_ker_probeEvalMap_mul} \\
+\addlinespace[1pt]
+Probe matrix existence (Thm.~\ref{thm:probe-matrix}) & \lean{ProbeDuality} & \lean{exists_probe_matrix_zeroSum_ker_bound} \\
+\addlinespace[1pt]
+Subgroup pushforward counting (Lem.~\ref{lem:subgroup-pushforward}) & \lean{ProbeDuality} & \lean{card_filter_closed_under_surjective_subgroup} \\
+\addlinespace[1pt]
+Degree-$2$ vanishing and deficit sum (Lem.~\ref{lem:deficit-identities}) & \lean{ConflictAndRestrictedOmega} & \lean{design_eval_weighted_mul_holeDeficit_eq_zero}, \lean{isConflictPair_weighted_holeDeficit}, \lean{design_eval_sum_holeDeficitLowDeg} \\
+\addlinespace[1pt]
+Two-phase tree $T_A$ and height bound (\S\ref{sec:tree-construction}) & \lean{ConflictAndRestrictedOmega} & \lean{conflictProbeTree}, \lean{conflictHoleBisectTree}, \lean{height_conflictHoleBisectTree_le} \\
+\addlinespace[1pt]
+Per-$\rho$ failure bound (Prop.~\ref{prop:per-rho-fail}) & \lean{ConflictAndRestrictedOmega} & \lean{per_rho_proj_conflict_fail_mul_le} {\scriptsize(private)} \\
+\addlinespace[1pt]
+Non-emptiness and design validity (Thm.~\ref{thm:conflict-tree}(i)) & \lean{ConflictAndRestrictedOmega} & \lean{omegaWithHoles_nonempty_and_designs}, \lean{omegaRestrictedWithHoles_nonempty_and_designs} \\
+\addlinespace[1pt]
+Column-identifiability \& $8/3$ conflict bound (Prop.~\ref{prop:col-ident}, Thm.~\ref{thm:conflict-tree}(ii)) & \lean{ConflictAndRestrictedOmega} & \lean{card_projDesRhoSet_eq}, \lean{GoodProjDesRhoSet},\newline \lean{three_mul_projDesRhoSet_le_eight_mul_good} {\scriptsize(private)},\newline \lean{liftPair_injOn_goodPairSet} {\scriptsize(private)},\newline \lean{exists_conflict_tree_omegaRestrictedWithHoles_le} \\
+\addlinespace[1pt]
+Finite-$n$ all-primes obstruction (Thm.~\ref{thm:finite-thresholds}(i)) & \lean{Main} & \lean{not_isPseudoSolution_omegaRestrictedWithHoles_all_primes} \\
+\addlinespace[1pt]
+Finite-$n$ odd-prime obstruction (Thm.~\ref{thm:finite-thresholds}(ii)) & \lean{Main} & \lean{not_isPseudoSolution_omegaRestrictedWithHoles_odd_prime} \\
+\addlinespace[1pt]
+Refutation of Problem~4.4 Question~1 for odd primes (Thm.~\ref{thm:refute-q1}) & \lean{Main} & \lean{refute_krajicek_2024_problem_4_4_odd_prime} \\
+\addlinespace[1pt]
+Equal-exponent Question~2 obstruction for odd primes (Thm.~\ref{thm:refute-q2-odd}) & \lean{Main} & \lean{refute_krajicek_2024_question_2_equal_exponent_odd_prime} \\
+\addlinespace[1pt]
+All-primes integer-schedule obstruction (Thm.~\ref{thm:refute-all-primes}) & \lean{Main} & \lean{not_isPseudoSolution_ens_and_subexp_all_primes} \\
+\end{longtable}
+\end{center}
+
+{\small
+\bibliographystyle{plain}
+\bibliography{references}
+}
+
+\end{document}

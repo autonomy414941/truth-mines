@@ -432,10 +432,6 @@ theorem coe_spatialPhysicalWilsonTransfer (β : ℝ) (f : gaugeFixed (S := S) (N
       sliceToLp (gaussContinuous (wilsonTransferContinuous β (sliceWeight β) f)) :=
   gaussProjection_toLp _
 
-private theorem continuous_sun_trace_re : Continuous (fun a : SUN N => a.1.trace.re) := by
-  refine Complex.continuous_re.comp (continuous_finsetSum _ fun i _ => ?_)
-  exact (continuous_apply i).comp ((continuous_apply i).comp continuous_subtype_val)
-
 private theorem continuous_slab_right (β : ℝ) (U : SliceSpace S N) :
     Continuous (fun p : SliceGaugeGroup (S := S) (N := N) × SliceSpace S N =>
       slabWilsonWeight β U p.2 p.1) := by

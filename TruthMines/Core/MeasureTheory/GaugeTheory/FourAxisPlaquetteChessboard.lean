@@ -409,28 +409,6 @@ private theorem orientedPlaqExpProd_temporalSlab_axis3_pow_le
   rw [Equiv.symm_apply_apply, symm_update_zero_spacetimePermSiteEquiv σ x t]
   rfl
 
-private theorem prod_pow_le_of_le {ι : Type*} (s : Finset ι) {f g : ι → ℝ} (m : ℕ)
-    (hf : ∀ i ∈ s, 0 ≤ f i) (hle : ∀ i ∈ s, (f i) ^ m ≤ g i) :
-    (∏ i ∈ s, f i) ^ m ≤ ∏ i ∈ s, g i := by
-  rw [← Finset.prod_pow]
-  exact Finset.prod_le_prod₀ (fun i hi => pow_nonneg (hf i hi) m) hle
-
-private theorem card_site4D_eq_prod4 (L : Fin 4 → ℕ) [∀ α, NeZero (L α)] :
-    Fintype.card (Site4D L) = L 0 * L 1 * L 2 * L 3 := by
-  rw [Fintype.card_pi, Fin.prod_univ_four]
-  simp only [ZMod.card]
-
-private def site4DTupleEquiv (L : Fin 4 → ℕ) :
-    (((ZMod (L 0) × ZMod (L 1)) × ZMod (L 2)) × ZMod (L 3)) ≃ Site4D L where
-  toFun q := fun
-    | 0 => q.1.1.1
-    | 1 => q.1.1.2
-    | 2 => q.1.2
-    | 3 => q.2
-  invFun z := (((z 0, z 1), z 2), z 3)
-  left_inv q := by rcases q with ⟨⟨⟨a, b⟩, c⟩, d⟩; rfl
-  right_inv z := by ext α; fin_cases α <;> rfl
-
 private theorem orientedPlaqExpProd_23_fourAxis_pow_le
     {N : ℕ} (hN : 1 ≤ N) {L : Fin 4 → ℕ} [∀ α, NeZero (L α)]
     {M₀ M₁ M₂ M₃ : ℕ} [NeZero M₂] [NeZero M₃]
@@ -447,49 +425,17 @@ private theorem orientedPlaqExpProd_23_fourAxis_pow_le
   let E (w : Site4D L → Bool) : ℝ :=
     wilsonExpectation N L β (orientedPlaqExpProd β 2 3 h23 w)
   have hE_nn : ∀ w, 0 ≤ E w := wilsonExpectation_orientedPlaqExpProd_nonneg β 2 3 h23
-  let w₁ (t₀ : ZMod (L 0)) : Site4D L → Bool := fun x => w₀ (Function.update x 0 t₀)
-  let w₂ (t₀ : ZMod (L 0)) (t₁ : ZMod (L 1)) : Site4D L → Bool :=
-    fun x => w₁ t₀ (Function.update x 1 t₁)
-  let w₃ (t₀ : ZMod (L 0)) (t₁ : ZMod (L 1)) (t₂ : ZMod (L 2)) : Site4D L → Bool :=
-    fun x => w₂ t₀ t₁ (Function.update x 2 t₂)
-  let w₄ (t₀ : ZMod (L 0)) (t₁ : ZMod (L 1)) (t₂ : ZMod (L 2)) (t₃ : ZMod (L 3)) :
-      Site4D L → Bool :=
-    fun x => w₃ t₀ t₁ t₂ (Function.update x 3 t₃)
-  have hs0 : (E w₀) ^ (L 0) ≤ ∏ t₀ : ZMod (L 0), E (w₁ t₀) :=
-    orientedPlaqExpProd_spatialSlice_axis0_pow_le h0 hM₀ hβ w₀
-  have hs1 : (E w₀) ^ (L 0 * L 1) ≤
-      ∏ t₀ : ZMod (L 0), ∏ t₁ : ZMod (L 1), E (w₂ t₀ t₁) := by
-    rw [pow_mul]
-    exact (pow_le_pow_left₀ (pow_nonneg (hE_nn w₀) _) hs0 (L 1)).trans
-      (prod_pow_le_of_le Finset.univ (L 1) (fun t₀ _ => hE_nn _)
-        (fun t₀ _ => orientedPlaqExpProd_spatialSlice_axis1_pow_le h1 hM₁ hβ (w₁ t₀)))
-  have hs2 : (E w₀) ^ (L 0 * L 1 * L 2) ≤
-      ∏ t₀ : ZMod (L 0), ∏ t₁ : ZMod (L 1), ∏ t₂ : ZMod (L 2), E (w₃ t₀ t₁ t₂) := by
-    rw [pow_mul]
-    refine (pow_le_pow_left₀ (pow_nonneg (hE_nn w₀) _) hs1 (L 2)).trans ?_
-    refine prod_pow_le_of_le Finset.univ (L 2)
-      (fun t₀ _ => Finset.prod_nonneg fun t₁ _ => hE_nn _) fun t₀ _ => ?_
-    exact prod_pow_le_of_le Finset.univ (L 2) (fun t₁ _ => hE_nn _)
-      (fun t₁ _ => orientedPlaqExpProd_temporalSlab_axis2_pow_le h2 β (w₂ t₀ t₁))
-  have hs3 : (E w₀) ^ (L 0 * L 1 * L 2 * L 3) ≤
-      ∏ t₀ : ZMod (L 0), ∏ t₁ : ZMod (L 1), ∏ t₂ : ZMod (L 2), ∏ t₃ : ZMod (L 3),
-        E (w₄ t₀ t₁ t₂ t₃) := by
-    rw [pow_mul]
-    refine (pow_le_pow_left₀ (pow_nonneg (hE_nn w₀) _) hs2 (L 3)).trans ?_
-    refine prod_pow_le_of_le Finset.univ (L 3)
-      (fun t₀ _ => Finset.prod_nonneg fun t₁ _ => Finset.prod_nonneg fun t₂ _ => hE_nn _)
-      fun t₀ _ => ?_
-    refine prod_pow_le_of_le Finset.univ (L 3)
-      (fun t₁ _ => Finset.prod_nonneg fun t₂ _ => hE_nn _) fun t₁ _ => ?_
-    exact prod_pow_le_of_le Finset.univ (L 3) (fun t₂ _ => hE_nn _)
-      (fun t₂ _ => orientedPlaqExpProd_temporalSlab_axis3_pow_le h3 β (w₃ t₀ t₁ t₂))
-  rw [card_site4D_eq_prod4 L]
-  refine hs3.trans ?_
-  have hw₄_eq : ∀ (t₀ : ZMod (L 0)) (t₁ : ZMod (L 1)) (t₂ : ZMod (L 2)) (t₃ : ZMod (L 3)),
-      w₄ t₀ t₁ t₂ t₃ = fun _ => w₀ (site4DTupleEquiv L (((t₀, t₁), t₂), t₃)) := by
-    intro t₀ t₁ t₂ t₃; funext x
-    dsimp only [w₄, w₃, w₂, w₁]
-    apply congrArg w₀; ext α; fin_cases α <;> rfl
+  have hpow (i : Fin 4) (w : Site4D L → Bool) :
+      |E w| ^ (L i) ≤ ∏ t : ZMod (L i), E (fun x => w (Function.update x i t)) := by
+    rw [abs_of_nonneg (hE_nn w)]
+    fin_cases i
+    · exact orientedPlaqExpProd_spatialSlice_axis0_pow_le h0 hM₀ hβ w
+    · exact orientedPlaqExpProd_spatialSlice_axis1_pow_le h1 hM₁ hβ w
+    · exact orientedPlaqExpProd_temporalSlab_axis2_pow_le h2 β w
+    · exact orientedPlaqExpProd_temporalSlab_axis3_pow_le h3 β w
+  have htensor := chessboard_tensor4 (m := L) E hpow (fun i w t => hE_nn _) w₀
+  rw [abs_of_nonneg (hE_nn w₀)] at htensor
+  refine htensor.trans ?_
   have hhom_true : E (fun _ => true) ≤ (partitionFunction N L β)⁻¹ := by
     have hZ_pos : 0 < partitionFunction N L β := partitionFunction_pos N L β
     have hpt : ∀ U : GaugeConfig N L,
@@ -536,17 +482,6 @@ private theorem orientedPlaqExpProd_23_fourAxis_pow_le
     simp only [Bool.false_eq_true, ↓reduceIte, Finset.prod_const_one,
       ← integral_wilsonMeasure, integral_const, Measure.real, measure_univ,
       ENNReal.toReal_one, one_smul]
-  have hprod_flat :
-      (∏ t₀ : ZMod (L 0), ∏ t₁ : ZMod (L 1), ∏ t₂ : ZMod (L 2), ∏ t₃ : ZMod (L 3),
-        E (w₄ t₀ t₁ t₂ t₃)) =
-      ∏ z : Site4D L, E (fun _ => w₀ z) := by
-    simp_rw [hw₄_eq]
-    rw [← Fintype.prod_prod_type', ← Fintype.prod_prod_type', ← Fintype.prod_prod_type']
-    exact Fintype.prod_equiv (site4DTupleEquiv L)
-      (fun q => E (fun _ => w₀ (site4DTupleEquiv L (((q.1.1.1, q.1.1.2), q.1.2), q.2))))
-      (fun z => E (fun _ => w₀ z))
-      (fun ⟨⟨⟨_, _⟩, _⟩, _⟩ => rfl)
-  rw [hprod_flat]
   have hbound : (∏ z : Site4D L, E (fun _ => w₀ z)) ≤
       ∏ z : Site4D L, (if z ∈ S then (partitionFunction N L β)⁻¹ else 1) := by
     refine Finset.prod_le_prod₀ (fun z _ => hE_nn _) fun z _ => ?_

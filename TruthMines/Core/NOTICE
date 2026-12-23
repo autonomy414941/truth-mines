@@ -30,6 +30,13 @@ They include the local Galois action, algebraic height estimates, and
 the `scl` tactic. Where the source relied on the enclosing namespace,
 the port explicitly opens the relevant `Transcendence` names.
 
+## `TruthMines/Core/LinearAlgebra/CoordinateEchelon.lean` (Apache-2.0)
+
+The field-level coordinate echelon projection is extracted unchanged from
+`TruthMines/Core/NumberTheory/Transcendence/Curves/Taylor/Echelon.lean`,
+which was adapted from OpenAI, *Math*, commit 0a7d702b as above. Both
+modules retain the Apache-2.0 headers and the original declaration names.
+
 ## `TruthMines/Core/NumberTheory/ExplicitPrimeBounds/` (Apache-2.0)
 
 Adapted from [Google DeepMind, *Formal Papers* (`PaperLib`), commit 6fbdced1be](https://github.com/google-deepmind/formal-papers/tree/6fbdced1be1cb1154052f19f5ca64052e32dc819/PaperLib/NumberTheory/PrimeCounting)

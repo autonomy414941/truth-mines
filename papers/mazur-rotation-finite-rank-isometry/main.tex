@@ -1,0 +1,939 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{upquote}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xurl}
+\usepackage[hidelinks,
+  pdftitle={Convex-Transitive Norms with a Nontrivial Finite-Rank Isometry Are Hilbertian: Resolution of Cabello Sanchez's Problem},
+  pdfauthor={},
+  pdfsubject={math.FA; MSC 46B04, 46C15, 46B20, 68V20}
+]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\K}{\mathbb{K}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Acal}{\mathcal{A}}
+\newcommand{\Fcal}{\mathcal{F}}
+\newcommand{\Ccal}{\mathcal{C}}
+\newcommand{\Isom}{\operatorname{Isom}}
+\newcommand{\ran}{\operatorname{ran}}
+\newcommand{\co}{\operatorname{co}}
+\newcommand{\clco}{\overline{\operatorname{co}}}
+\newcommand{\End}{\operatorname{End}}
+\newcommand{\GL}{\operatorname{GL}}
+\newcommand{\code}[1]{{\small\nolinkurl{#1}}}
+\newcommand{\lean}[1]{{\scriptsize\nolinkurl{#1}}}
+
+\title{\bfseries Convex-Transitive Norms with a\\
+Nontrivial Finite-Rank Isometry Are Hilbertian:\\
+Resolution of Cabello S\'anchez's Problem}
+
+\author{%
+  Human sponsor and submitter: Toru Tanaka\thanks{%
+    \textbf{Provenance, authorship, and verification disclosure.}
+    Human sponsor, project administrator, and submitter.
+    No human authorship of the mathematical proof, Lean~4 formalization, or exposition is claimed, and none of the technical content has been verified or understood by a human at submission time.
+    AI systems (OpenAI Codex, Anthropic Claude, and Google Gemini) were used across proof discovery, Lean~4 formalization, manuscript drafting, and independent cross-vendor pre-submission auditing.
+    The principal theorems and supporting constructions are machine-checked in Lean~4 (\texttt{leanprover/lean4:v4.35.0}, Mathlib \texttt{v4.35.0}) against the pinned repository snapshot \nolinkurl{15c0d0238dc272e5d1854fbb5a30c2de2632d9ae} at \url{https://github.com/tomato414941/truth-mines/tree/15c0d0238dc272e5d1854fbb5a30c2de2632d9ae/TruthMines/MazurRotationFiniteRankIsometry} using only the standard Lean axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), with zero external certificates, zero \texttt{native\_decide}, and zero \texttt{sorry}; Section~\ref{sec:formalization} documents the exact formal scope and theorem correspondence.
+    This manuscript is released under CC~BY~4.0; the repository source code is released under the MIT license.}%
+  \\
+  \small ORCID: \nolinkurl{0009-0000-1892-9641}%
+}
+
+\date{\vspace{-0.6em}December 2026\vspace{-1.6em}}
+
+\begin{document}
+\maketitle
+\vspace{-1.2em}
+
+\begin{abstract}
+Let $X$ be a real or complex normed space admitting a surjective linear isometry $T \neq I$ such that $T - I$ has finite rank. We prove that if the norm of $X$ is convex-transitive---in particular, if it is almost transitive---then the norm satisfies the parallelogram law, so $X$ is an inner product space (and isometrically a Hilbert space when complete). Neither completeness nor separability is assumed. This resolves Cabello S\'anchez's problem on almost transitive spaces with a nontrivial finite-dimensional isometry (Problem~8.9 of Ferenczi--Rosendal, \emph{Duke Math.\ J.}\ 162, 2013; Problem~5.4 of Cabello S\'anchez--Ferenczi--Randrianantoanina, \emph{S\~ao Paulo J.\ Math.\ Sci.}\ 16, 2022), settles the convex-transitive isometric-reflection question noted by Talponen (\emph{Proc.\ Roy.\ Soc.\ Edinburgh Sect.\ A}\ 139, 2009), and removes the hypothesis that the strong-operator identity component $G_0$ of the isometry group is nontrivial from both the convex-transitive and maximal-norm reflection theorems of Becerra Guerrero and Rodr\'{\i}guez-Palacios (\emph{Rocky Mountain J.\ Math.}\ 30, 2000; \emph{Extracta Math.}\ 17, 2002).
+
+More generally, on any real normed space $E$ admitting a nontrivial finite-rank isometry and a radius $\delta > 0$ such that the closed convex hull of the isometry orbit of every unit vector contains the ball $\delta B_E$, we construct a continuous, symmetric, isometry-invariant bilinear form $B$ satisfying $\delta^2\|x\|^2 \le B(x,x) \le \delta^{-2}\|x\|^2$; if in addition the norm of $E$ is maximal, then $E$ is an inner product space. Consequently, a nonzero real normed space is an inner product space if and only if its norm is convex-transitive and it admits a nontrivial finite-rank isometry. The proof avoids Lie-group, infinite-dimensional spectral-decomposition, and Baire-category methods, combining a quantitative Hausdorff-measure Auerbach form on finite-dimensional subspaces, the adjoint-pair algebra generated by finite-rank isometries and a minimal self-adjoint idempotent $e$, a uniform compression bound yielding an isometry-adapted corner form on $\ran(e)$, and positive-idempotent extension of a graph-defined form to a global invariant inner product. The principal theorems and supporting constructions are formally verified in Lean~4 across five modules (1,776 lines), subject to the exact scope conventions in Section~\ref{sec:formalization}.
+\end{abstract}
+
+\smallskip
+\noindent\textbf{Keywords:} Banach--Mazur rotation problem, convex-transitive norm, almost transitive norm, maximal norm, finite-rank isometry, Hilbert space characterization, Lean~4 formal verification.\\
+\noindent\textbf{MSC 2020:} 46B04 (primary); 46C15, 46B20, 68V20.
+
+%======================================================================
+\section{Introduction}
+\label{sec:intro}
+%======================================================================
+
+A classical problem posed by Mazur and recorded in Banach's 1932 monograph~\cite[Remarks on Chapter~XI, \S5, p.~242]{Banach1932}---the \emph{Mazur rotation problem}---asks whether every separable infinite-dimensional Banach space whose surjective linear isometry group acts transitively on the unit sphere is isometrically a Hilbert space. Because this problem has proved remarkably resilient, a hierarchy of weaker symmetry conditions has been studied extensively~\cite{PelczynskiRolewicz1962,Wood1982,Rolewicz1984,CabelloSanchez1997,CabelloSanchez1998,BecerraRodriguez2002,FerencziRosendal2013,CabelloFerencziRandrianantoanina2022}: for a normed space $X$ over $\K \in \{\R, \C\}$ with closed unit ball $B_X$, unit sphere $S_X$, and surjective $\K$-linear isometry group $G = \Isom_\K(X)$,
+\begin{equation}
+  \label{eq:hierarchy}
+  \text{Hilbert}
+  \implies \text{transitive}
+  \implies \text{almost transitive}
+  \implies \text{convex-transitive}
+  \implies \text{maximal norm}.
+\end{equation}
+Here the norm of $X$ is \emph{almost transitive} if $G \cdot x$ is dense in $S_X$ for every $x \in S_X$; \emph{convex-transitive} if $\clco(G \cdot x) = B_X$ for every $x \in S_X$; and \emph{maximal} if no equivalent norm on $X$ has a strictly larger group of surjective linear isometries (equivalently, every equivalent $G$-invariant norm has isometry group contained in $G$).
+
+A major line of attack on the rotation problem asks which additional operator-theoretic symmetries force a highly symmetric space to be Hilbertian. In the rank-one setting, Kalton and Wood~\cite{KaltonWood1976} treated complex convex-transitive spaces admitting a rank-one Hermitian projection, while Skorik and Zaidenberg~\cite{SkorikZaidenberg1997}, Cabello S\'anchez~\cite{CabelloSanchez1997} (see also~\cite[Theorems~2.16 and~2.17]{BecerraRodriguez2002}), and Becerra Guerrero and Rodr\'{\i}guez-Palacios~\cite{BecerraRodriguez1999,BecerraRodriguez2000,BecerraRodriguez2002} established that an almost transitive Banach space admitting a nontrivial rank-one perturbation of the identity $T \in \Isom(X)$ ($\dim\ran(T - I) = 1$) must be a Hilbert space. In the higher finite-rank setting, Cabello S\'anchez~\cite{CabelloSanchez1999} (see also~\cite[Theorem~8.2]{FerencziRosendal2013}) proved that if the group of finite-rank isometries (together with unimodular scalar multiples of the identity) itself acts transitively on the unit sphere, then $X$ is a Hilbert space. Yet two fundamental open questions remained:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=1.8em,itemsep=2pt]
+  \item \emph{Single nontrivial finite-rank isometry.} Assuming only that $X$ admits a \emph{single} nontrivial \emph{finite-rank isometry} (a surjective linear isometry $T \neq I$ with $\dim\ran(T - I) < \infty$, called a \emph{finite-dimensional isometry} in~\cite{FerencziRosendal2013,CabelloFerencziRandrianantoanina2022}) while the \emph{full} isometry group acts (almost) transitively, does $X$ have to be Hilbertian? Ferenczi and Rosendal~\cite[Problem~8.9, p.~1825]{FerencziRosendal2013} posed this question attributed to Cabello S\'anchez, and it was restated in the survey of Cabello S\'anchez, Ferenczi, and Randrianantoanina~\cite[Problem~5.4]{CabelloFerencziRandrianantoanina2022}, whose wording reads:
+  \begin{quote}
+  \emph{``Let $X$ be a space with an (almost) transitive norm and which admits a non trivial finite-dimensional isometry. Must $X$ be hilbertian?''}
+  \end{quote}
+  \item \emph{Real convex-transitive and maximal norms without $G_0 \neq \{I\}$.} Even in the rank-one case of an isometric reflection ($T = I - 2 f \otimes u \in G$ with $f(u) = 1$), passing from almost transitivity to \emph{convex-transitivity} or \emph{maximal norms} in the real setting remained open without a connectedness assumption on $G$. Specifically, Becerra Guerrero and Rodr\'{\i}guez-Palacios~\cite[Theorem~3.4 and Corollaries~3.6--3.7]{BecerraRodriguez2000} (reviewed in~\cite[Section~3, Corollary~3.8, Theorem~3.10, and p.~30]{BecerraRodriguez2002}) proved that a real Banach space with an isometric reflection and nontrivial strong-operator identity component $G_0 \neq \{I\}$ is isometrically Hilbert if its norm is convex-transitive (\cite[Corollary~3.7]{BecerraRodriguez2000}, \cite[Corollary~3.8]{BecerraRodriguez2002}), or if its norm is maximal and there exists $\delta > 0$ such that $\delta B_X \subseteq \clco(G\cdot x)$ for all $x \in S_X$ (\cite[Corollary~3.6]{BecerraRodriguez2000}). They asked explicitly in~\cite[p.~30]{BecerraRodriguez2002} (where ``[9]'' refers to~\cite{BecerraRodriguez2000}):
+  \begin{quote}
+  \emph{``We do not know if the assumption in [9, Corollary 3.6] and Corollary 3.8 that $G_0$ is non trivial can be removed.''}
+  \end{quote}
+  Likewise, Talponen~\cite[Section~1]{Talponen2009} noted in his study of convex-transitive characterizations of Hilbert spaces:
+  \begin{quote}
+  \emph{``In fact, it is not even known if each real convex-transitive Banach space with an isometric reflection vector, as in (1.2), is isometrically a Hilbert space.''}
+  \end{quote}
+\end{enumerate}
+
+In this paper, we answer Problem~5.4 of~\cite{CabelloFerencziRandrianantoanina2022} (Problem~8.9 of~\cite{FerencziRosendal2013}) affirmatively and resolve the reflection questions recorded by Becerra Guerrero and Rodr\'{\i}guez-Palacios~\cite[p.~30]{BecerraRodriguez2002} and Talponen~\cite[Section~1]{Talponen2009}, using an argument combining operator-algebraic methods with finite-dimensional normed geometry that requires neither completeness, nor separability, nor any topological assumption on $G_0$.
+
+\subsection{Main Results}
+\label{sec:main-results}
+
+Throughout, a \emph{normed space} over $\K \in \{\R, \C\}$ is not assumed complete or separable. For a surjective $\K$-linear isometry $T \in \Isom_\K(X)$, we say that $T$ is a \emph{nontrivial finite-rank isometry} if $T \neq I$ and $\ran(T - I)$ is finite-dimensional over $\K$. We say that $X$ \emph{satisfies the parallelogram law} if $\|x + y\|^2 + \|x - y\|^2 = 2\|x\|^2 + 2\|y\|^2$ for all $x, y \in X$; by the Jordan--von Neumann theorem~\cite{JordanVonNeumann1935}, this is equivalent to the norm of $X$ being induced by an inner product (real when $\K = \R$, and Hermitian via complex polarization when $\K = \C$; see Section~\ref{sec:formalization}), so a complete normed space satisfying the parallelogram law is isometrically a Hilbert space.
+
+Our primary theorem settles Cabello S\'anchez's problem, Talponen's reflection question, and the convex-transitive $G_0$ question of Becerra Guerrero and Rodr\'{\i}guez-Palacios in one stroke.
+
+\begin{theorem}[Convex-Transitive Spaces with a Finite-Rank Isometry]
+\label{thm:convex-transitive}
+Let $\K \in \{\R, \C\}$, and let $X$ be a normed space over $\K$ whose norm is convex-transitive: for every $x \in X$ with $\|x\| = 1$,
+\[
+  \clco_{\R}\{S x : S \in \Isom_\K(X)\} = B_X \coloneqq \{z \in X : \|z\| \le 1\}.
+\]
+If $X$ admits a surjective $\K$-linear isometry $T \neq I$ such that $\ran(T - I)$ is finite-dimensional over $\K$, then the norm of $X$ satisfies the parallelogram law. In particular, if $X$ is a Banach space, then $X$ is isometrically a Hilbert space.
+\end{theorem}
+
+Since every almost transitive norm is convex-transitive (Lemma~\ref{lem:at-implies-ct}), Theorem~\ref{thm:convex-transitive} immediately gives an affirmative solution to Cabello S\'anchez's problem (Problem~8.9 of~\cite{FerencziRosendal2013}, Problem~5.4 of~\cite{CabelloFerencziRandrianantoanina2022}).
+
+\begin{corollary}[Resolution of Cabello S\'anchez's Problem]
+\label{cor:almost-transitive}
+Let $\K \in \{\R, \C\}$, and let $X$ be a normed space over $\K$ with an almost transitive norm: for all $x, y \in S_X$ and $\varepsilon > 0$, there exists $S \in \Isom_\K(X)$ with $\|S x - y\| < \varepsilon$. If $X$ admits a surjective $\K$-linear isometry $T \neq I$ such that $\ran(T - I)$ is finite-dimensional over $\K$, then the norm of $X$ satisfies the parallelogram law (and if $X$ is complete, $X$ is isometrically a Hilbert space).
+\end{corollary}
+
+In the real setting, Theorem~\ref{thm:convex-transitive} is a special case ($\delta = 1$) of a more general result for maximal norms whose unit-vector orbit hulls uniformly contain a ball of positive radius, together with a purely isomorphic Hilbertization theorem (generalizing~\cite[Theorem~3.4]{BecerraRodriguez2000} / \cite[Theorem~3.10]{BecerraRodriguez2002} by removing $G_0 \neq \{I\}$, replacing reflections by finite-rank isometries, and dropping completeness) that does not require maximality at all.
+
+\begin{theorem}[Equivalent Invariant Inner Product]
+\label{thm:invariant-form}
+Let $E$ be a real normed space and let $\delta > 0$. Assume that:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=1.8em,itemsep=1pt]
+  \item for every $x \in E$ with $\|x\| = 1$, the closed ball $\delta B_E = \{z \in E : \|z\| \le \delta\}$ is contained in $\clco\{S x : S \in \Isom_\R(E)\}$;
+  \item $E$ admits a surjective $\R$-linear isometry $T \neq I$ such that $\ran(T - I)$ is finite-dimensional.
+\end{enumerate}
+Then there exists a continuous, symmetric, $\Isom_\R(E)$-invariant bilinear form $B \colon E \times E \to \R$ such that for all $x \in E$,
+\begin{equation}
+  \label{eq:B-equiv}
+  \delta^2 \|x\|^2 \le B(x, x) \le \delta^{-2} \|x\|^2.
+\end{equation}
+\end{theorem}
+
+Under the hypotheses of Theorem~\ref{thm:invariant-form}, $N(x) \coloneqq \sqrt{B(x, x)}$ is an equivalent $\Isom_\R(E)$-invariant inner product norm on $E$ satisfying $\delta\|x\| \le N(x) \le \delta^{-1}\|x\|$. Moreover, passing to the limit from Lemma~\ref{lem:norm-comp}(ii) gives $\delta N(z) \le N(x)$ for all $x, z \in S_E$, whence $\sup_{z \in S_E} N(z) / \inf_{x \in S_E} N(x) \le \delta^{-1}$; thus the multiplicative Banach--Mazur distance between $E$ and the inner product space $(E, N)$ is at most $\delta^{-1}$. Without maximality, $E$ need not be \emph{isometrically} Hilbert when $\delta \le 1/\sqrt{2}$ (see~\cite[Corollary~3.5 and Proposition~3.10]{BecerraRodriguez2000}). Adding maximality forces the norm itself to be Euclidean.
+
+\begin{theorem}[Maximal Norms with Uniform Orbit-Hull Containment]
+\label{thm:maximal-norm}
+Let $E$ be a real normed space whose norm is maximal: whenever $N$ is an equivalent $\Isom_\R(E)$-invariant norm on $E$, every linear automorphism $g \in \GL_\R(E)$ preserving $N$ also preserves $\|\cdot\|$. Suppose that $E$ satisfies hypotheses~\textup{(i)} and~\textup{(ii)} of Theorem~\ref{thm:invariant-form} for some $\delta > 0$. Then the norm of $E$ satisfies the parallelogram law.
+\end{theorem}
+
+Together, Theorems~\ref{thm:convex-transitive} and~\ref{thm:maximal-norm} remove the $G_0 \neq \{I\}$ assumption from both Corollary~3.6 (maximal norms with uniform orbit-hull containment) and Corollary~3.7 (convex-transitive norms, \cite[Corollary~3.8]{BecerraRodriguez2002}) of Becerra Guerrero and Rodr\'{\i}guez-Palacios~\cite{BecerraRodriguez2000}, while allowing arbitrary nontrivial finite-rank isometries and dropping completeness. Note that the uniform orbit-hull hypothesis~\textup{(i)} in Theorem~\ref{thm:maximal-norm} cannot be omitted: both $c_0$ and $\ell_1$ have maximal norms~\cite[Corollary~2.40 and Proposition~2.41]{BecerraRodriguez2002} and rank-one isometric reflections (sign changes on a single coordinate), yet fail to be Hilbertian. Indeed, in $c_0$, every element $z \in \clco(G\cdot e_1)$ satisfies $\sum_{j=1}^n |z_j| \le 1$ for every $n \ge 1$, so for any $\delta > 0$ choosing $n > \delta^{-1}$ gives $\delta\sum_{j=1}^n e_j \in \delta B_{c_0} \setminus \clco(G\cdot e_1)$. In $\ell_1$, for the unit vector $x_n = n^{-1}\sum_{j=1}^n e_j$, every element $z \in \clco(G\cdot x_n)$ satisfies $\|z\|_\infty \le 1/n$, so for any $\delta > 0$ choosing $n > \delta^{-1}$ gives $\delta e_1 \in \delta B_{\ell_1} \setminus \clco(G\cdot x_n)$.
+
+Finally, combining Theorem~\ref{thm:convex-transitive} with hyperplane reflections yields an exact characterization of real inner product spaces.
+
+\begin{theorem}[Characterization of Real Inner Product Spaces]
+\label{thm:iff-char}
+Let $X$ be a nonzero real normed space. Then the norm of $X$ satisfies the parallelogram law if and only if the norm of $X$ is convex-transitive and $X$ admits a surjective $\R$-linear isometry $T \neq I$ with $\ran(T - I)$ finite-dimensional.
+\end{theorem}
+
+\begin{remark}[Scope boundaries and remaining open problems]
+Our theorems settle Cabello S\'anchez's Problem~5.4 of~\cite{CabelloFerencziRandrianantoanina2022} (Problem~8.9 of~\cite{FerencziRosendal2013}), remove $G_0 \neq \{I\}$ from~\cite[Corollaries~3.6 and~3.7]{BecerraRodriguez2000} (\cite[Corollary~3.8 and p.~30]{BecerraRodriguez2002}), and settle the isometric-reflection question noted in~\cite[Section~1]{Talponen2009}. The general Mazur rotation problem (without assuming a nontrivial finite-rank isometry) remains open. Likewise, the broader questions replacing finite-rank isometries by $1$-complemented subspaces of finite codimension remain open: specifically, Talponen's question $(Q_R)$~\cite[Section~1]{Talponen2009} on convex-transitive spaces with a $1$-complemented hyperplane, Cabello S\'anchez's Problem~5.5 of~\cite{CabelloFerencziRandrianantoanina2022} on (almost) transitive spaces with a $1$-complemented subspace of finite codimension greater than~$1$, and whether $G_0 \neq \{I\}$ can be removed under the weaker non-rare single-orbit hypotheses of~\cite[Theorem~3.7]{BecerraRodriguez2002}.
+\end{remark}
+
+\subsection{Proof Architecture}
+\label{sec:overview}
+
+The proof operates in the real setting; the complex case reduces immediately to the real case by restriction of scalars, since every $\C$-linear isometry is an $\R$-linear isometry and $\dim_\R \ran(T - I) = 2\dim_\C \ran(T - I) < \infty$. It proceeds in four stages, corresponding to the first four Lean~4 modules:
+
+\begin{enumerate}[label=\textbf{Stage \arabic*.},leftmargin=4.8em,itemsep=2pt]
+  \item \emph{Quantitative Auerbach forms on finite-dimensional subspaces} (Section~\ref{sec:auerbach}). On any $d$-dimensional real normed space $M$, averaging $f(x)f(y)$ over the closed dual unit ball $B_{M^*}$ with respect to $d$-dimensional Hausdorff measure yields an $\Isom_\R(M)$-invariant inner product $B$ satisfying $c(d)\|x\|^2 \le B(x,x) \le \|x\|^2$ with the explicit dimension-only constant $c(d) = 4^{-(d+2)}$ (Theorem~\ref{thm:auerbach}). Using Hausdorff measure on $M^*$ rather than Haar measure on $\Isom_\R(M)$ makes both invariance and the lower bound direct. Crucially, the lower bound depends \emph{only on $\dim M$}, not on the geometry of $M$.
+  \item \emph{The adjoint-pair algebra and a minimal self-adjoint idempotent} (Section~\ref{sec:adjoint-pairs}). Rather than assuming an ambient inner product in which to take adjoints, we work with the linear span $\Acal \subseteq \mathcal{B}(E) \times \mathcal{B}(E)$ of all pairs $(g - I, g^{-1} - I)$ where $g \in \Isom_\R(E)$ is a finite-rank isometry. Every finite subset of $\Acal$ lives in the subalgebra $\Acal_M$ supported on a single finite-dimensional subspace $M$, where Stage~1 supplies an invariant inner product making $b$ the genuine adjoint of $a$ on $M$. This imparts $C^*$-like properties to $\Acal$ ($ba = 0 \implies a = 0$, uniqueness of adjoints, real eigenvalues for self-adjoint elements) and yields, by minimizing $\dim\ran(a)$ over nonzero self-adjoint elements $(a, a) \in \Acal$, a \emph{minimal self-adjoint idempotent} $e$ whose self-adjoint corner elements ($d$ with $(d, d) \in \Acal$ and $ede = d$) are precisely the real scalar multiples of $e$ (Theorem~\ref{thm:minimal-idem}).
+  \item \emph{Uniform compression bounds and the corner form} (Section~\ref{sec:corner-form}). For every $S \in G$, the compression $(eSe, eS^{-1}e)$ is a \emph{corner pair} satisfying $(eS^{-1}e)(eSe) = \nu e = (eSe)(eS^{-1}e)$ with $\nu \ge 0$. A key technical hurdle is showing that all corner pairs $(r, r')$ obey a \emph{uniform} norm estimate $C\|ry\|^2 \le \nu\|y\|^2$ on $\ran(e)$ with $C > 0$ independent of $S$. We establish this in three steps: first, for $r = eSe$, applying Stage~1 to the subspace $M + S^{-1}(M)$ of dimension at most $2\dim M$ gives a constant $C_1 = c(2\dim M)$ independent of $S$ (Lemma~\ref{lem:bound-isom}); second, the space of corner pairs inside $\Acal$ is finite-dimensional, giving a constant $C_2$ (Lemma~\ref{lem:bound-corner}); third, composing any nonzero corner pair with a non-vanishing compression $R = egSe$ merges the two bounds into $C = C_2 C_1$ (Proposition~\ref{prop:uniform-bound}). The unit-normalized corner pairs therefore form a uniformly bounded group $\Gamma \subseteq \GL(\ran(e))$, so Stage~1 yields a $\Gamma$-invariant inner product on $\ran(e)$ that pulls back along $e$ to a \emph{corner form} $\beta$ satisfying $\beta(Sex, y) = \beta(x, S^{-1}ey)$ for every $S \in G$ (Theorem~\ref{thm:corner-form}).
+  \item \emph{Positive-idempotent extension, extension from a dense subspace, and maximality} (Section~\ref{sec:extension}). We define a linear relation $\Fcal \subseteq E \times E^*$ spanned by all pairs $(Sey, \beta(y)\circ S^{-1})$ for $S \in G$ and $y \in E$. Symmetry and $G$-invariance follow directly from the corner-form identity. Positivity ($\varphi(x) \ge 0$ for $(x, \varphi) \in \Fcal$) is established by a finite-step orthogonalization process inside $\Acal$: any positive self-adjoint idempotent $p \in \Acal$ extends to a positive idempotent $p'$ fixing the range of an additional translate $q = SeS^{-1}$, via $p' = p + c^{-1}(I - p)q(I - p)$ when $c > 0$ and leaving $p$ unchanged when $c = 0$ (Lemma~\ref{lem:pos-extend}). Positivity yields Cauchy--Schwarz on $\Fcal$, which combines with the uniform orbit-hull ball containment~\textup{(i)} to prove comparability and boundedness of $x \mapsto \varphi \in E^*$ (Lemma~\ref{lem:norm-comp}), while~\textup{(i)} independently gives density of the domain of $\Fcal$ in $E$. Because $E^*$ is automatically complete---even when $E$ is not---this map extends continuously (and, after a positive scalar normalization, with the bounds~\eqref{eq:B-equiv}) to a bounded symmetric $G$-invariant bilinear form $B \colon E \times E \to \R$ (Theorem~\ref{thm:invariant-form}). Finally, if the norm of $E$ is maximal, every reflection of the inner product $B$ preserves $N(x) = \sqrt{B(x,x)}$ and hence preserves $\|\cdot\|$, forcing $\|x\|^2$ to be a constant multiple of $B(x,x)$ (Theorem~\ref{thm:maximal-norm}).
+\end{enumerate}
+
+%======================================================================
+\section{Quantitative Auerbach Forms on Finite-Dimensional Subspaces}
+\label{sec:auerbach}
+%======================================================================
+
+Auerbach's classical theorem~\cite{Auerbach1933I,Auerbach1933II,Auerbach1934III} states that every bounded subgroup of $\GL_\R(M)$ on a finite-dimensional real vector space $M$ preserves an inner product. For our compression bound in Section~\ref{sec:corner-form}, we require a \emph{quantitative} version in which the comparability constant between the invariant inner product and the given norm depends only on $\dim M$, uniformly over all finite-dimensional subspaces of $E$.
+
+For $d \in \N$, define the explicit dimension constant
+\begin{equation}
+  \label{eq:auerbach-const}
+  c(d) \coloneqq \left(\frac{1}{4}\right)^2 \left(\frac{1}{4}\right)^d = 4^{-(d+2)} > 0.
+\end{equation}
+Clearly $c(d') \le c(d)$ whenever $d \le d'$.
+
+\begin{theorem}[Quantitative Auerbach Theorem]
+\label{thm:auerbach}
+Let $M$ be a finite-dimensional real normed space of dimension $d = \dim_\R M$. Then there exists a symmetric bilinear form $B \colon M \times M \to \R$ such that:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=1.8em,itemsep=1pt]
+  \item $c(d)\,\|x\|^2 \le B(x, x) \le \|x\|^2$ for every $x \in M$;
+  \item $B(gx, gy) = B(x, y)$ for every $g \in \Isom_\R(M)$ and all $x, y \in M$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Let $M^*$ be the dual space of $M$ equipped with its operator norm, and let $H = \mathcal{H}^d$ denote the $d$-dimensional Hausdorff measure on $M^*$ with respect to the dual norm metric. Since $\dim_\R M^* = d$, $H$ is a nonzero translation-invariant Borel measure on $M^*$ that is finite and strictly positive on compact sets with nonempty interior; in particular, $m \coloneqq H(B_{M^*}) \in (0, \infty)$, where $B_{M^*} = \{f \in M^* : \|f\| \le 1\}$. Define
+\[
+  B(x, y) \coloneqq \frac{1}{m} \int_{B_{M^*}} f(x)\,f(y)\,dH(f)
+  \qquad (x, y \in M).
+\]
+Continuity of $f \mapsto f(x)f(y)$ on the compact ball $B_{M^*}$ ensures integrability, and linearity of the integral shows that $B$ is a symmetric bilinear form on $M$.
+
+For the upper bound, every $f \in B_{M^*}$ satisfies $|f(x)| \le \|x\|$, so $f(x)^2 \le \|x\|^2$ and hence $B(x, x) \le \frac{1}{m}\cdot m\|x\|^2 = \|x\|^2$.
+
+For the lower bound, fix $x \in M \setminus \{0\}$ (the case $x = 0$ is trivial). By the Hahn--Banach theorem, choose $f_0 \in M^*$ with $\|f_0\| = 1$ and $f_0(x) = \|x\|$. Consider the closed ball
+\[
+  A \coloneqq \left\{f \in M^* : \left\|f - \tfrac{1}{2} f_0\right\| \le \frac{1}{4}\right\}.
+\]
+For every $f \in A$, the triangle inequality gives $\|f\| \le \frac{1}{2} + \frac{1}{4} < 1$, so $A \subseteq B_{M^*}$. Moreover,
+\[
+  \left|f(x) - \tfrac{1}{2}\|x\|\right|
+  = \left|\left(f - \tfrac{1}{2}f_0\right)(x)\right|
+  \le \frac{1}{4}\|x\|,
+\]
+whence $f(x) \ge \frac{1}{4}\|x\|$ and therefore $f(x)^2 \ge \left(\frac{1}{4}\right)^2\|x\|^2$. Because $H$ is an additive Haar measure on the $d$-dimensional space $M^*$, scaling by $1/4$ multiplies measure by $(1/4)^d$, so $H(A) = (1/4)^d\, m$. Since $f(x)^2 \ge 0$ on $B_{M^*}$,
+\[
+  B(x, x)
+  \ge \frac{1}{m} \int_A f(x)^2\,dH(f)
+  \ge \frac{1}{m}\left(\frac{1}{4}\right)^2 \|x\|^2 \cdot H(A)
+  = \left(\frac{1}{4}\right)^2 \left(\frac{1}{4}\right)^d \|x\|^2
+  = c(d)\,\|x\|^2.
+\]
+
+Finally, for any $g \in \Isom_\R(M)$, the dual map $g^* \colon M^* \to M^*$, $g^*(f) = f \circ g$, is a surjective isometry of $M^*$ mapping $B_{M^*}$ onto itself. Since Hausdorff measure depends only on the metric, $g^*$ preserves $H$ and its restriction to $B_{M^*}$. Changing variables $f' = g^*(f)$ yields
+\[
+  B(gx, gy)
+  = \frac{1}{m}\int_{B_{M^*}} (g^* f)(x)\,(g^* f)(y)\,dH(f)
+  = \frac{1}{m}\int_{B_{M^*}} f'(x)\,f'(y)\,dH(f')
+  = B(x, y). \qedhere
+\]
+\end{proof}
+
+We next derive two corollaries of Theorem~\ref{thm:auerbach}.
+
+\begin{corollary}[Invariant Form for a Bounded Group]
+\label{cor:bounded-group}
+Let $V$ be a finite-dimensional real normed space, and let $\Gamma \subseteq \GL_\R(V)$ be a subgroup satisfying $\|v(y)\| \le C\|y\|$ for all $v \in \Gamma$ and $y \in V$, for some constant $C \in \R$. Then there exists a symmetric, positive definite bilinear form $B \colon V \times V \to \R$ such that $B(vx, vy) = B(x, y)$ for all $v \in \Gamma$ and $x, y \in V$.
+\end{corollary}
+
+\begin{proof}
+Since $I \in \Gamma$, we have $\|x\| \le N(x) \coloneqq \sup_{v \in \Gamma}\|vx\| \le C\|x\|$ for every $x \in V$. The functional $N$ is a $\Gamma$-invariant norm on $V$ (subadditivity, absolute homogeneity, and nondegeneracy follow immediately from the pointwise properties of $x \mapsto \|vx\|$). Applying Theorem~\ref{thm:auerbach} to $(V, N)$ yields a symmetric positive definite bilinear form invariant under all $N$-isometries, hence under $\Gamma$.
+\end{proof}
+
+Next, let $E$ be an arbitrary real normed space and let $M \subseteq E$ be a finite-dimensional subspace. If $g \in \Isom_\R(E)$ satisfies $(g - I)(E) \subseteq M$, then for every $x \in E$,
+\begin{equation}
+  \label{eq:inv-in-M}
+  g^{-1}x - x = -(g(g^{-1}x) - g^{-1}x) \in M.
+\end{equation}
+In particular, $g(M) \subseteq M$ and $g^{-1}(M) \subseteq M$, so $g$ restricts to a surjective linear isometry $g|_M \in \Isom_\R(M)$. Choosing a linear projection $\pi \colon E \to M$ (which exists by extending a basis of $M$ to $E$, with no continuity of $\pi$ needed) and pulling back the form of Theorem~\ref{thm:auerbach} on $M$ along $\pi$ yields the following subspace formulation.
+
+\begin{corollary}[Quantitative Invariant Form on a Subspace]
+\label{cor:subspace-form}
+Let $E$ be a real normed space and let $M \subseteq E$ be a finite-dimensional subspace. There exists a symmetric bilinear form $B \colon E \times E \to \R$ such that:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=1.8em,itemsep=1pt]
+  \item $c(\dim_\R M)\,\|x\|^2 \le B(x, x) \le \|x\|^2$ for every $x \in M$;
+  \item $B(gx, gy) = B(x, y)$ for all $x, y \in M$ and every $g \in \Isom_\R(E)$ satisfying $(g - I)(E) \subseteq M$.
+\end{enumerate}
+\end{corollary}
+
+We also record the elementary finite-dimensional eigenvector fact needed in Section~\ref{sec:adjoint-pairs}.
+
+\begin{lemma}[Eigenvector of a Real Symmetric Operator]
+\label{lem:symm-eigenvector}
+Let $V$ be a nonzero finite-dimensional real vector space equipped with a symmetric, positive definite bilinear form $B$, and let $a \in \End_\R(V)$ satisfy $B(ax, y) = B(x, ay)$ for all $x, y \in V$. Then there exist $r \in \R$ and $v \in V \setminus \{0\}$ such that $av = rv$.
+\end{lemma}
+
+\begin{proof}
+Equip $V$ with the Euclidean norm $\|u\|_B \coloneqq \sqrt{B(u, u)}$. Since $V$ is nonzero and finite-dimensional, the continuous Rayleigh quotient $u \mapsto B(au, u) / B(u, u)$ attains its maximum on the compact unit sphere $\{u \in V : \|u\|_B = 1\}$ at some $v \neq 0$ with value $r \coloneqq B(av, v)$. For any $w \in V$, differentiating $t \mapsto B(a(v + tw), v + tw) / B(v + tw, v + tw)$ at $t = 0$ and using symmetry of $B$ and $a$ gives
+\[
+  0 = \left.\frac{d}{dt}\right|_{t=0} \frac{B(a(v + tw), v + tw)}{B(v + tw, v + tw)}
+    = 2\,B(av - rv, w).
+\]
+Setting $w = av - rv$ and using positive definiteness of $B$ yields $av = rv$.
+\end{proof}
+
+%======================================================================
+\section{The Adjoint Algebra of Finite-Rank Isometries and Minimal Idempotents}
+\label{sec:adjoint-pairs}
+%======================================================================
+
+Let $E$ be a real normed space, write $G = \Isom_\R(E)$, and view every $S \in G$ as an element of the unital algebra $\mathcal{B}(E)$ of bounded linear operators on $E$ (writing composition as multiplication). A surjective linear isometry $g \in G$ is a \emph{finite-rank isometry} if there exists a finite-dimensional subspace $M \subseteq E$ such that $(g - I)(E) \subseteq M$ (equivalently, $\dim_\R \ran(g - I) < \infty$).
+
+\begin{definition}[Adjoint-Pair Submodules]
+\label{def:adjoint-pairs}
+For any subspace $M \subseteq E$, let $\Acal_M \subseteq \mathcal{B}(E) \times \mathcal{B}(E)$ denote the real linear span of all pairs
+\[
+  (g - I,\; g^{-1} - I), \qquad g \in G,\quad (g - I)(E) \subseteq M.
+\]
+Let $\Acal \subseteq \mathcal{B}(E) \times \mathcal{B}(E)$ be the union
+\[
+  \Acal \coloneqq \bigcup_{\substack{M \subseteq E \\ \dim_\R M < \infty}} \Acal_M.
+\]
+\end{definition}
+
+Because $\Acal_{M_1} + \Acal_{M_2} \subseteq \Acal_{M_1 + M_2}$, the union $\Acal$ is a real linear subspace of $\mathcal{B}(E) \times \mathcal{B}(E)$, and every finitely generated subspace $D \subseteq \Acal$ is contained in $\Acal_M$ for a single finite-dimensional subspace $M \subseteq E$.
+
+\begin{proposition}[Algebraic Closure and Local Adjointness]
+\label{prop:adjoint-algebra}
+Let $M \subseteq E$ be a subspace.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=1.8em,itemsep=1pt]
+  \item \textup{(Range containment.)} If $(a, b) \in \Acal_M$, then $a(E) \subseteq M$ and $b(E) \subseteq M$. In particular, every $(a, b) \in \Acal$ has finite-dimensional range.
+  \item \textup{(Involution.)} If $(a, b) \in \Acal_M$, then $(b, a) \in \Acal_M$.
+  \item \textup{(Multiplication.)} If $(a, b), (a', b') \in \Acal_M$, then $(aa', b'b) \in \Acal_M$.
+  \item \textup{(Conjugation by $G$.)} If $(a, b) \in \Acal_M$ and $S \in G$, then $(SaS^{-1}, SbS^{-1}) \in \Acal_{S(M)}$.
+  \item \textup{(Adjointness on $M$.)} Suppose $B \colon E \times E \to \R$ is a bilinear form that is invariant on $M$ under every $g \in G$ with $(g - I)(E) \subseteq M$. Then for all $(a, b) \in \Acal_M$ and all $x, y \in M$,
+  \begin{equation}
+    \label{eq:local-adjoint}
+    B(ax, y) = B(x, by).
+  \end{equation}
+\end{enumerate}
+In particular, $\Acal$ is closed under swap $(a, b) \mapsto (b, a)$, multiplication $(a, b)(a', b') = (aa', b'b)$, and conjugation by every $S \in G$.
+\end{proposition}
+
+\begin{proof}
+By~\eqref{eq:inv-in-M}, $(g - I)(E) \subseteq M$ implies $(g^{-1} - I)(E) \subseteq M$, giving~(i) and~(ii) on generators and hence on $\Acal_M$. For~(iii), on two generators $g, h \in G$ with $(g - I)(E), (h - I)(E) \subseteq M$, we have $(gh - I)(x) = (g - I)(hx) + (h - I)(x) \in M$ and
+\begin{align*}
+  (g - I)(h - I) &= (gh - I) - (g - I) - (h - I), \\
+  (h^{-1} - I)(g^{-1} - I) &= ((gh)^{-1} - I) - (g^{-1} - I) - (h^{-1} - I),
+\end{align*}
+so $((g - I)(h - I), (h^{-1} - I)(g^{-1} - I)) \in \Acal_M$; bilinearity extends this to all of $\Acal_M$. For~(iv), $(SgS^{-1} - I)(x) = S((g - I)(S^{-1}x)) \in S(M)$, and $(SgS^{-1})^{-1} = Sg^{-1}S^{-1}$. For~(v), if $(g - I)(E) \subseteq M$ and $x, y \in M$, then $g^{-1}y \in M$ and invariance of $B$ on $M$ gives $B(gx, y) = B(gx, g(g^{-1}y)) = B(x, g^{-1}y)$, hence $B((g - I)x, y) = B(x, (g^{-1} - I)y)$; linearity extends~\eqref{eq:local-adjoint} to all $(a, b) \in \Acal_M$.
+\end{proof}
+
+Combining Corollary~\ref{cor:subspace-form} with Proposition~\ref{prop:adjoint-algebra}(v) transfers Euclidean positivity and dimension-controlled quadratic bounds for eigenvectors of $ba$ to $\Acal_M$.
+
+\begin{lemma}[Dimension-Dependent Spectral Bound]
+\label{lem:norm-sq-apply-le}
+Let $M \subseteq E$ be a finite-dimensional subspace, let $(a, b) \in \Acal_M$, and let $y \in M$ and $r \in \R$ satisfy $b(ay) = r y$. Then
+\[
+  c(\dim_\R M)\,\|ay\|^2 \le r\,\|y\|^2.
+\]
+\end{lemma}
+
+\begin{proof}
+Let $B$ be the form on $E$ provided by Corollary~\ref{cor:subspace-form} for $M$. Since $y \in M$ and $ay \in M$ by Proposition~\ref{prop:adjoint-algebra}(i), Proposition~\ref{prop:adjoint-algebra}(v) gives
+\[
+  B(ay, ay) = B(y, b(ay)) = B(y, ry) = r\,B(y, y).
+\]
+In particular, $r \ge 0$ when $y \neq 0$ (since $B(ay, ay) \ge 0$ and $B(y, y) > 0$). By Corollary~\ref{cor:subspace-form}(i), $c(\dim_\R M)\|ay\|^2 \le B(ay, ay)$ and $B(y, y) \le \|y\|^2$, so when $y \neq 0$ we obtain $c(\dim_\R M)\|ay\|^2 \le r\,B(y, y) \le r\|y\|^2$. If $y = 0$, both sides vanish.
+\end{proof}
+
+\begin{proposition}[Positivity, Cancellation, and Uniqueness of Adjoints in $\Acal$]
+\label{prop:cstar-props}
+Let $(a, b) \in \Acal$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=1.8em,itemsep=1pt]
+  \item If $y \in E \setminus \{0\}$ and $r \in \R$ satisfy $b(ay) = ry$, then $r \ge 0$; moreover, $r = 0$ implies $ay = 0$.
+  \item If $ba = 0$, then $a = 0$.
+  \item \textup{(Uniqueness of adjoints.)} If $(0, b) \in \Acal$, then $b = 0$.
+  \item If $(a, a) \in \Acal$ and $Y \subseteq E$ is a nonzero finite-dimensional $a$-invariant subspace, then $a|_Y$ has a real eigenvalue with an eigenvector in $Y \setminus \{0\}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Choose a finite-dimensional subspace $M \subseteq E$ with $(a, b) \in \Acal_M$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=1.8em,itemsep=1pt]
+  \item Enlarging $M$ to $M' \coloneqq M + \R y$, we have $(a, b) \in \Acal_{M'}$ and $y \in M'$. Lemma~\ref{lem:norm-sq-apply-le} gives $c(\dim_\R M')\|ay\|^2 \le r\|y\|^2$. Since $c(\dim_\R M') > 0$ and $\|y\|^2 > 0$, it follows that $r \ge 0$, and if $r = 0$ then $\|ay\| = 0$, i.e., $ay = 0$.
+  \item For any $y \in E \setminus \{0\}$, $b(ay) = 0 = 0\cdot y$, so~(i) yields $ay = 0$. Thus $a = 0$.
+  \item By Proposition~\ref{prop:adjoint-algebra}(ii), $(b, 0) \in \Acal$. Since $0 \cdot b = 0$, part~(ii) gives $b = 0$.
+  \item Set $M' \coloneqq M + Y$ (still finite-dimensional), and let $B$ be the form of Corollary~\ref{cor:subspace-form} for $M'$. Then $B$ restricts to a symmetric positive definite bilinear form on $Y$, and by Proposition~\ref{prop:adjoint-algebra}(v), $B(ax, y) = B(x, ay)$ for all $x, y \in Y$. Lemma~\ref{lem:symm-eigenvector} yields an eigenvalue $r \in \R$ and eigenvector $v \in Y \setminus \{0\}$. \qedhere
+\end{enumerate}
+\end{proof}
+
+We now construct the central algebraic object of the proof: a minimal self-adjoint idempotent in $\Acal$.
+
+\begin{definition}[Minimal Self-Adjoint Idempotent]
+\label{def:min-idem}
+An operator $e \in \mathcal{B}(E)$ is a \emph{minimal self-adjoint idempotent} if:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=1.8em,itemsep=1pt]
+  \item $(e, e) \in \Acal$, $e \neq 0$, and $e^2 = e$;
+  \item whenever $(d, d) \in \Acal$ satisfies $ede = d$, there exists $r \in \R$ such that $d = r e$.
+\end{enumerate}
+\end{definition}
+
+\begin{theorem}[Existence of a Minimal Self-Adjoint Idempotent]
+\label{thm:minimal-idem}
+Suppose $E$ admits a finite-rank isometry $T \neq I$. Then there exists a minimal self-adjoint idempotent $e \in \mathcal{B}(E)$.
+\end{theorem}
+
+\begin{proof}
+First we exhibit a nonzero self-adjoint element of $\Acal$. Since $T$ is a finite-rank isometry, $(T - I, T^{-1} - I) \in \Acal$, and Proposition~\ref{prop:adjoint-algebra}(ii)--(iii) yields
+\[
+  a_0 \coloneqq (T^{-1} - I)(T - I)
+  \quad\text{satisfying}\quad
+  (a_0, a_0) \in \Acal.
+\]
+If $a_0 = 0$, then Proposition~\ref{prop:cstar-props}(ii) would give $T - I = 0$, contradicting $T \neq I$. Hence $a_0 \neq 0$.
+
+For any operator $a$ with $(a, a) \in \Acal$, $\ran(a)$ is finite-dimensional by Proposition~\ref{prop:adjoint-algebra}(i). Among all nonzero self-adjoint elements $(a, a) \in \Acal$, choose one minimizing $k \coloneqq \dim_\R \ran(a) \ge 1$.
+
+Observe that if $(c, c) \in \Acal$ and $(d, d) \in \Acal$ satisfy $dv = 0$ for some nonzero $v \in \ran(c)$, then $\dim_\R \ran(dc) < \dim_\R \ran(c)$: indeed, $d$ maps $\ran(c)$ onto $\ran(dc)$ with nontrivial kernel containing $v$, so the rank--nullity theorem forces strict inequality.
+
+Applying Proposition~\ref{prop:cstar-props}(iv) to $a$ acting on the nonzero finite-dimensional $a$-invariant subspace $Y = \ran(a)$, pick $r \in \R$ and $v \in \ran(a) \setminus \{0\}$ with $av = rv$. Set $h \coloneqq a^2 - ra$. Then $(h, h) \in \Acal$ and $hv = a(rv) - r(rv) = 0$. Moreover, $(ha, ah) \in \Acal$ with $ha = ah$ (since $a$ commutes with $h$), so $(ha, ha) \in \Acal$ and $\dim_\R \ran(ha) < \dim_\R \ran(a)$ because $v \in \ran(a) \setminus \{0\}$ and $hv = 0$. By minimality of $\dim_\R \ran(a)$, we must have $ha = 0$. Then $(h, h) \in \Acal$ satisfies $h \cdot h = (a - rI)ha = 0$, so Proposition~\ref{prop:cstar-props}(ii) forces $h = 0$, i.e., $a^2 = ra$.
+
+If $r = 0$, then $a^2 = 0$, so Proposition~\ref{prop:cstar-props}(ii) would give $a = 0$, a contradiction. Thus $r \neq 0$, and $e \coloneqq r^{-1} a$ satisfies $(e, e) \in \Acal$, $e \neq 0$, $e^2 = e$, and $\dim_\R \ran(e) = \dim_\R \ran(a) = k$.
+
+To verify condition~(ii) of Definition~\ref{def:min-idem}, let $(d, d) \in \Acal$ satisfy $ede = d$. Since $ed = d$ and $de = d$, $d$ leaves $\ran(e)$ invariant. Applying Proposition~\ref{prop:cstar-props}(iv) to $d$ on the nonzero finite-dimensional subspace $\ran(e)$ produces $\lambda \in \R$ and $w \in \ran(e) \setminus \{0\}$ such that $dw = \lambda w$. Set $c \coloneqq d - \lambda e$. Then $(c, c) \in \Acal$, $cw = dw - \lambda ew = \lambda w - \lambda w = 0$, and $ce = de - \lambda e^2 = c$. Because $w \in \ran(e) \setminus \{0\}$ and $cw = 0$, we obtain $\dim_\R \ran(c) = \dim_\R \ran(ce) < \dim_\R \ran(e) = k$. By minimality of $k$, $c = 0$, hence $d = \lambda e$.
+\end{proof}
+
+%======================================================================
+\section{Uniform Compression Bounds and the Corner Form}
+\label{sec:corner-form}
+%======================================================================
+
+Fix a minimal self-adjoint idempotent $e \in \mathcal{B}(E)$ given by Theorem~\ref{thm:minimal-idem}. In this section we equip $\ran(e)$ with an inner product $\beta$ for which all compressions $eSe$ and $eS^{-1}e$ ($S \in G$) are mutually adjoint.
+
+\begin{definition}[Corner Pairs]
+\label{def:corner-pair}
+A pair $(r, r') \in \mathcal{B}(E) \times \mathcal{B}(E)$ is a \emph{corner pair} for $e$ if:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=1.8em,itemsep=1pt]
+  \item $er = re = r$ and $er' = r'e = r'$;
+  \item there exists $S \in G$ such that $(r S^{-1},\, S r') \in \Acal$.
+\end{enumerate}
+\end{definition}
+
+The definition does not require $(r, r')$ itself to belong to $\Acal$; rather, an ambient isometry $S \in G$ shifts $(r, r')$ into $\Acal$.
+
+\begin{lemma}[Closure Properties of Corner Pairs]
+\label{lem:corner-closure}
+Let $e$ be a minimal self-adjoint idempotent.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=1.8em,itemsep=1pt]
+  \item $(e, e)$ is a corner pair, and for every $S \in G$, $(eSe, eS^{-1}e)$ is a corner pair.
+  \item If $(r, r')$ is a corner pair, then $(r', r)$ and $(cr, cr')$ ($c \in \R$) are corner pairs.
+  \item If $(r, r')$ and $(s, s')$ are corner pairs, then $(rs, s'r')$ is a corner pair.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Condition~(i) of Definition~\ref{def:corner-pair} holds immediately in all three parts from $e^2 = e$ and associativity: for $(e, e)$ and $(eSe, eS^{-1}e)$ by $e^2 = e$; for $(r', r)$ and $(cr, cr')$ directly from the equations for $(r, r')$; and for $(rs, s'r')$ because $e(rs) = (er)s = rs$, $(rs)e = r(se) = rs$, and similarly $e(s'r') = (s'r')e = s'r'$.
+
+We verify condition~(ii) of Definition~\ref{def:corner-pair}. For~(i), $(e \cdot I^{-1}, I \cdot e) = (e, e) \in \Acal$; for any $S \in G$, conjugation (Proposition~\ref{prop:adjoint-algebra}(iv)) gives $(SeS^{-1}, SeS^{-1}) \in \Acal$, so multiplying on the left by $(e, e)$ gives $(eSeS^{-1}, SeS^{-1}e) \in \Acal$, witnessing $(eSe, eS^{-1}e)$ with $S$. For~(ii), scaling is immediate, and if $(rS^{-1}, Sr') \in \Acal$, then swapping and conjugating by $S^{-1}$ gives $(r'S, S^{-1}r) = (S^{-1}(Sr')S, S^{-1}(rS^{-1})S) \in \Acal$, witnessing $(r', r)$ with $S^{-1}$. For~(iii), if $(rS^{-1}, Sr') \in \Acal$ and $(sT^{-1}, Ts') \in \Acal$, conjugate the second pair by $S$ to get $(SsT^{-1}S^{-1}, STs'S^{-1}) \in \Acal$, then multiply on the left by $(rS^{-1}, Sr')$ to obtain
+\[
+  (rS^{-1}\cdot SsT^{-1}S^{-1},\; STs'S^{-1}\cdot Sr')
+  = \bigl(rs(ST)^{-1},\; (ST)s'r'\bigr) \in \Acal,
+\]
+witnessing $(rs, s'r')$ with $ST \in G$.
+\end{proof}
+
+\begin{lemma}[Scalar Identity for Corner Pairs]
+\label{lem:corner-scalar}
+If $(r, r')$ is a corner pair for $e$, then there exists a unique scalar $\nu \in \R$ such that
+\[
+  r'r = \nu e = rr'.
+\]
+Moreover, $\nu \ge 0$, and $\nu = 0$ if and only if $r = 0$.
+\end{lemma}
+
+\begin{proof}
+Choose $S \in G$ with $(rS^{-1}, Sr') \in \Acal$. Multiplying $(Sr', rS^{-1}) \in \Acal$ by $(rS^{-1}, Sr')$ gives $(Sr'rS^{-1}, Sr'rS^{-1}) \in \Acal$; conjugating by $S^{-1}$ shows $(r'r, r'r) \in \Acal$. Since $e(r'r)e = r'r$, minimality of $e$ (Definition~\ref{def:min-idem}(ii)) provides $\nu \in \R$ with $r'r = \nu e$ (unique since $e \neq 0$).
+
+Pick $y \in E \setminus \{0\}$ with $ey = y$ (possible since $e \neq 0$ and $e^2 = e$). Set $z \coloneqq Sy \neq 0$. Then $(Sr')(rS^{-1} z) = S(r'ry) = \nu S(ey) = \nu z$. By Proposition~\ref{prop:cstar-props}(i) applied to $(rS^{-1}, Sr') \in \Acal$, we have $\nu \ge 0$. If $\nu = 0$, then $(Sr')(rS^{-1}) = S(r'r)S^{-1} = 0$, so Proposition~\ref{prop:cstar-props}(ii) gives $rS^{-1} = 0$, hence $r = 0$. Conversely, $r = 0$ implies $\nu e = 0$, hence $\nu = 0$.
+
+For $rr' = \nu e$, applying the first part to the swapped corner pair $(r', r)$ gives $\nu' \in \R$ with $rr' = \nu' e$. Then
+\[
+  \nu r = r(\nu e) = r(r'r) = (rr')r = (\nu' e)r = \nu' r.
+\]
+If $r \neq 0$, then $\nu' = \nu$. If $r = 0$, then $\nu = 0$ and $rr' = 0 = 0\cdot e$, so $\nu' = 0 = \nu$ as well.
+\end{proof}
+
+We now prove the uniform norm bound for all corner pairs in three steps.
+
+\begin{lemma}[Uniform Bound for Isometry Compressions]
+\label{lem:bound-isom}
+There exists a constant $C_1 > 0$ such that for every $S \in G$, if $(eS^{-1}e)(eSe) = \mu e$, then
+\[
+  C_1\,\|eSe(y)\|^2 \le \mu\,\|y\|^2 \qquad\text{for all } y \in \ran(e).
+\]
+\end{lemma}
+
+\begin{proof}
+Choose a finite-dimensional subspace $M \subseteq E$ such that $(e, e) \in \Acal_M$, and let $C_1 \coloneqq c(2\dim_\R M) > 0$. Fix $S \in G$, put $w \coloneqq S^{-1} e S$, and set $N \coloneqq M + S^{-1}(M) \subseteq E$. Because $\dim_\R S^{-1}(M) \le \dim_\R M$, we have $\dim_\R N \le 2\dim_\R M$, hence $C_1 \le c(\dim_\R N)$.
+
+By Proposition~\ref{prop:adjoint-algebra}(iv) and monotonicity of $\Acal_{(\cdot)}$, both $(e, e)$ and $(w, w)$ belong to $\Acal_N$, so their product $(we, ew)$ lies in $\Acal_N$. Since $w^2 = w$ and $e^2 = e$, we have $we = S^{-1}(eSe)$ and
+\[
+  (ew)(we) = e w^2 e = (e S^{-1} e)(e S e) = \mu e.
+\]
+For any $y \in \ran(e)$, Proposition~\ref{prop:adjoint-algebra}(i) gives $y = ey \in M \subseteq N$, and $(ew)((we)y) = \mu ey = \mu y$. Applying Lemma~\ref{lem:norm-sq-apply-le} on $N$ to $(we, ew) \in \Acal_N$ at $y \in N$ and using that $S^{-1}$ is an isometry yields
+\[
+  C_1\,\|eSe(y)\|^2
+  \le c(\dim_\R N)\,\|S^{-1}(eSe(y))\|^2
+  = c(\dim_\R N)\,\|(we)(y)\|^2
+  \le \mu\,\|y\|^2. \qedhere
+\]
+\end{proof}
+
+\begin{lemma}[Uniform Bound on the Corner Subspace of $\Acal$]
+\label{lem:bound-corner}
+There exists a constant $C_2 > 0$ such that for every $(d, d') \in \Acal$ satisfying $ed = de = d$ and $d'd = \kappa e$,
+\[
+  C_2\,\|dy\|^2 \le \kappa\,\|y\|^2 \qquad\text{for all } y \in \ran(e).
+\]
+\end{lemma}
+
+\begin{proof}
+Consider the subspace $\Ccal_e \coloneqq \{(d, d') \in \Acal : ed = de = d\} \subseteq \Acal$. We claim that $\Ccal_e$ is finite-dimensional. Define the linear map $\Phi \colon \Ccal_e \to \End_\R(\ran(e))$ sending $(d, d')$ to the restriction $d|_{\ran(e)}$. If $\Phi(d, d') = 0$, then for every $x \in E$, $dx = d(ex) = 0$, so $d = 0$, and uniqueness of adjoints (Proposition~\ref{prop:cstar-props}(iii)) forces $d' = 0$. Thus $\Phi$ is injective. Because $\ran(e)$ is finite-dimensional (Proposition~\ref{prop:adjoint-algebra}(i)), $\End_\R(\ran(e))$ is finite-dimensional, and hence so is $\Ccal_e$.
+
+Since $\Ccal_e$ is finite-dimensional (hence finitely generated) and contained in $\Acal$, there exists a single finite-dimensional subspace $M' \subseteq E$ such that $\Ccal_e \subseteq \Acal_{M'}$. Set $C_2 \coloneqq c(\dim_\R M') > 0$. For every $y \in \ran(e)$, since $(e, e) \in \Ccal_e \subseteq \Acal_{M'}$, Proposition~\ref{prop:adjoint-algebra}(i) gives $y = ey \in M'$. For any $(d, d') \in \Ccal_e$ with $d'd = \kappa e$, we have $d'(dy) = \kappa ey = \kappa y$, so Lemma~\ref{lem:norm-sq-apply-le} yields $C_2\|dy\|^2 \le \kappa\|y\|^2$.
+\end{proof}
+
+\begin{proposition}[Uniform Bound for All Corner Pairs]
+\label{prop:uniform-bound}
+There exists a constant $C > 0$ such that for every corner pair $(r, r')$ for $e$ with $r'r = \nu e$,
+\[
+  C\,\|ry\|^2 \le \nu\,\|y\|^2 \qquad\text{for all } y \in \ran(e).
+\]
+\end{proposition}
+
+\begin{proof}
+Let $C_1, C_2 > 0$ be the constants of Lemmas~\ref{lem:bound-isom} and~\ref{lem:bound-corner}, and set $C \coloneqq C_2 C_1 > 0$. Fix a corner pair $(r, r')$ with $r'r = \nu e$ (where $\nu \ge 0$ by Lemma~\ref{lem:corner-scalar}), and fix $y \in \ran(e)$. If $r = 0$, the inequality is trivial. Assume $r \neq 0$, and pick $S \in G$ with $(rS^{-1}, Sr') \in \Acal$.
+
+\emph{Claim:} There exists $g \in G$ such that $(g^{-1}e, eg) \in \Acal$ and $e(gS)e \neq 0$.
+Indeed, suppose to the contrary that $e(gS)e = 0$ for every $g \in G$ with $(g^{-1}e, eg) \in \Acal$. In particular, taking $g = I$ (since $(e, e) \in \Acal$) gives $eSe = 0$. Now take any finite-rank isometry $g \in G$; since $(g^{-1} - I, g - I) \in \Acal$, multiplying by $(e, e)$ and adding $(e, e)$ shows
+\[
+  (g^{-1}e,\, eg) = \bigl((g^{-1} - I)e + e,\; e(g - I) + e\bigr) \in \Acal,
+\]
+so $egSe = 0$ by assumption, and therefore $e(g - I)Se = egSe - eSe = 0$. By linearity, $eaSe = 0$ for every $(a, b) \in \Acal$. Applying this to $(rS^{-1}, Sr') \in \Acal$ gives
+\[
+  r = ere = e(rS^{-1})Se = 0,
+\]
+contradicting $r \neq 0$. This establishes the claim.
+
+Fix such a $g \in G$, and set $R \coloneqq e(gS)e$ and $R' \coloneqq e(gS)^{-1}e$. By Lemma~\ref{lem:corner-closure}(i), $(R, R')$ is a corner pair, so Lemma~\ref{lem:corner-scalar} gives $\mu \ge 0$ with $R'R = \mu e = RR'$; since $R \neq 0$, we have $\mu > 0$.
+
+Now consider the pair $(rR', Rr')$. We verify that $(rR', Rr') \in \Acal$: since $(rS^{-1}, Sr') \in \Acal$, $(SeS^{-1}, SeS^{-1}) \in \Acal$ (conjugation), and $(g^{-1}e, eg) \in \Acal$, taking their product in $\Acal$ gives
+\begin{align*}
+  (rS^{-1})(SeS^{-1})(g^{-1}e) &= re S^{-1} g^{-1} e = r(e(gS)^{-1}e) = rR', \\
+  (eg)(SeS^{-1})(Sr') &= egSe r' = (e(gS)e)r' = Rr'.
+\end{align*}
+Hence $(rR', Rr') \in \Acal$, with $e(rR') = (rR')e = rR'$ and
+\[
+  (Rr')(rR') = R(r'r)R' = R(\nu e)R' = \nu(RR') = (\nu\mu)\,e.
+\]
+Since $Ry \in \ran(e)$, applying Lemma~\ref{lem:bound-corner} to $(rR', Rr')$ at $Ry$ yields
+\[
+  C_2\,\|(rR')(Ry)\|^2 \le \nu\mu\,\|Ry\|^2.
+\]
+Because $(rR')R = r(R'R) = r(\mu e) = \mu r$, we have $(rR')(Ry) = \mu\, ry$, so $C_2\,\mu^2 \|ry\|^2 \le \nu\mu\,\|Ry\|^2$. Multiplying by $C_1 > 0$ and applying Lemma~\ref{lem:bound-isom} to $gS$ (which gives $C_1\|Ry\|^2 \le \mu\|y\|^2$) yields
+\[
+  \mu^2 \cdot C_2 C_1\,\|ry\|^2
+  \le C_1 \nu\mu\,\|Ry\|^2
+  \le \nu\mu \cdot \mu\,\|y\|^2
+  = \mu^2 \cdot \nu\,\|y\|^2.
+\]
+Canceling $\mu^2 > 0$ completes the proof.
+\end{proof}
+
+\begin{definition}[Corner Form]
+\label{def:corner-form}
+A linear map $\beta \colon E \to E^*$ is a \emph{corner form} for $e$ if, writing $\beta(x, y) \coloneqq (\beta x)(y)$:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=1.8em,itemsep=1pt]
+  \item $\beta(x, y) = \beta(y, x)$ for all $x, y \in E$;
+  \item $\beta(x, x) \ge 0$ for all $x \in E$, and $\beta(x, x) > 0$ whenever $ex \neq 0$;
+  \item $\beta(Sex, y) = \beta(x, S^{-1}ey)$ for all $S \in G$ and $x, y \in E$.
+\end{enumerate}
+\end{definition}
+
+\begin{theorem}[Existence of a Corner Form]
+\label{thm:corner-form}
+For every minimal self-adjoint idempotent $e$, there exists a corner form $\beta \colon E \to E^*$ for $e$.
+\end{theorem}
+
+\begin{proof}
+Let $Y \coloneqq \ran(e)$, which is finite-dimensional by Proposition~\ref{prop:adjoint-algebra}(i), and let $C > 0$ be the constant of Proposition~\ref{prop:uniform-bound}. Every corner pair $(r, r')$ preserves $Y$ (since $er = r$), so it induces linear endomorphisms $r|_Y, r'|_Y \in \End_\R(Y)$. Define
+\[
+  \Gamma \coloneqq \bigl\{r|_Y \in \End_\R(Y) : \exists r',\ (r, r')\text{ is a corner pair for } e\text{ and } r'r = e\bigr\}.
+\]
+By Lemma~\ref{lem:corner-closure} and Lemma~\ref{lem:corner-scalar} (which ensures $r'r = e \implies rr' = e$, so $r'|_Y$ is a two-sided inverse of $r|_Y$ in $\Gamma$), $\Gamma$ is a subgroup of $\GL_\R(Y)$. Moreover, by Proposition~\ref{prop:uniform-bound} with $\nu = 1$, every $v = r|_Y \in \Gamma$ satisfies $C\|vy\|^2 \le \|y\|^2$, i.e., $\|vy\| \le C^{-1/2}\|y\|$ for all $y \in Y$.
+
+By Corollary~\ref{cor:bounded-group}, there exists a symmetric positive definite bilinear form $B \colon Y \times Y \to \R$ invariant under $\Gamma$. We claim that every corner pair $(r, r')$ satisfies
+\begin{equation}
+  \label{eq:B-corner-adj}
+  B(ry, z) = B(y, r'z) \qquad\text{for all } y, z \in Y.
+\end{equation}
+Indeed, let $r'r = \nu e = rr'$ with $\nu \ge 0$ by Lemma~\ref{lem:corner-scalar}. If $\nu = 0$, then $r = 0$ and (applying Lemma~\ref{lem:corner-scalar} to $(r', r)$) $r' = 0$, so both sides of~\eqref{eq:B-corner-adj} vanish. If $\nu > 0$, put $t \coloneqq \nu^{-1/2} > 0$. Then $(tr, tr')$ is a corner pair with $(tr')(tr) = e = (tr)(tr')$, so $t\cdot r|_Y \in \Gamma$. Invariance of $B$ gives
+\[
+  B(try,\; z) = B\bigl(try,\; (tr)(tr'z)\bigr) = B(y,\; tr'z),
+\]
+and dividing by $t > 0$ yields~\eqref{eq:B-corner-adj}.
+
+Finally, let $e_Y \colon E \to Y$ denote $e$ viewed as a bounded linear map into the finite-dimensional normed space $Y$, and define $\beta \colon E \to E^*$ by $\beta(x)(y) \coloneqq B(e_Y x, e_Y y)$. Since $Y$ is finite-dimensional, $z \mapsto B(e_Y x, z)$ is continuous on $Y$, so $\beta(x) \in E^*$. Symmetry, nonnegativity, and strict positivity when $ex \neq 0$ are immediate from the corresponding properties of $B$. For~(iii), fix $S \in G$ and apply~\eqref{eq:B-corner-adj} to the corner pair $(eSe, eS^{-1}e)$: for all $x, y \in E$,
+\[
+  \beta(Sex, y)
+  = B\bigl(e(Sex),\, ey\bigr)
+  = B\bigl((eSe)(ex),\, ey\bigr)
+  = B\bigl(ex,\, (eS^{-1}e)(ey)\bigr)
+  = \beta(x, S^{-1}ey). \qedhere
+\]
+\end{proof}
+
+%======================================================================
+\section{Global Extension, Maximality, and the Complex Case}
+\label{sec:extension}
+%======================================================================
+
+Fix a minimal self-adjoint idempotent $e$ and a corner form $\beta \colon E \to E^*$ for $e$ (Theorems~\ref{thm:minimal-idem} and~\ref{thm:corner-form}). To extend $\beta$ (up to a positive scalar normalization) from $\ran(e)$ to a $G$-invariant inner product on $E$ without first proving that the extension is well-defined as a function, we work directly with its linear graph inside $E \times E^*$.
+
+\begin{definition}[The Graph Submodule]
+\label{def:form-pairs}
+Let $\Fcal \subseteq E \times E^*$ be the real linear span of all pairs
+\[
+  \bigl(S(ey),\; \beta(y) \circ S^{-1}\bigr), \qquad S \in G,\quad y \in E.
+\]
+\end{definition}
+
+\begin{lemma}[Symmetry, Invariance, and Adjoint Compatibility]
+\label{lem:form-pairs-basic}
+For all $(x, \varphi), (z, \psi) \in \Fcal$, every $S \in G$, and every $(a, b) \in \Acal$:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=1.8em,itemsep=1pt]
+  \item \textup{(Symmetry.)} $\varphi(z) = \psi(x)$.
+  \item \textup{(Isometry invariance.)} $(Sx,\; \varphi \circ S^{-1}) \in \Fcal$.
+  \item \textup{(Adjoint compatibility.)} $(ax,\; \varphi \circ b) \in \Fcal$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(i), by bilinearity it suffices to check two generators, namely $(S(ey), \beta(y)\circ S^{-1})$ and $(T(ew), \beta(w)\circ T^{-1})$. Using Definition~\ref{def:corner-form}(iii) with $S^{-1}T \in G$ and symmetry of $\beta$,
+\begin{align*}
+  (\beta(y) \circ S^{-1})(T(ew))
+  &= \beta\bigl(y,\, (S^{-1}T)(ew)\bigr)
+   = \beta\bigl((S^{-1}T)(ew),\, y\bigr) \\
+  &= \beta\bigl(w,\, (T^{-1}S)(ey)\bigr)
+   = (\beta(w) \circ T^{-1})(S(ey)).
+\end{align*}
+For~(ii), on a generator $(T(ey), \beta(y)\circ T^{-1})$, applying $S$ yields $((ST)(ey), \beta(y)\circ (ST)^{-1}) \in \Fcal$; linearity extends this to $\Fcal$. For~(iii), on a generator $(g - I, g^{-1} - I)$ of $\Acal$ (with $g \in G$ a finite-rank isometry), $(g x - x,\; \varphi\circ g^{-1} - \varphi) = (gx, \varphi\circ g^{-1}) - (x, \varphi) \in \Fcal$ by~(ii); linearity extends this to all $(a, b) \in \Acal$.
+\end{proof}
+
+\subsection{Positivity via Positive Idempotents}
+\label{sec:positivity}
+
+The key step in proving $\varphi(x) \ge 0$ for all $(x, \varphi) \in \Fcal$ is to construct, for any finite sum of generators of $\Fcal$, a finite-rank self-adjoint idempotent $p \in \Acal$ that fixes the vector while remaining positive with respect to $\Fcal$.
+
+\begin{definition}[Positive Idempotent]
+\label{def:pos-idem}
+An operator $p \in \mathcal{B}(E)$ is a \emph{positive idempotent} (for $e, \beta$) if $(p, p) \in \Acal$, $p^2 = p$, and $\varphi(px) \ge 0$ for all $(x, \varphi) \in \Fcal$.
+\end{definition}
+
+\begin{lemma}[One-Translate Extension of a Positive Idempotent]
+\label{lem:pos-extend}
+Let $p$ be a positive idempotent and let $S \in G$. Then there exists a positive idempotent $p'$ such that $p'p = p$ and $p'(S(ey)) = S(ey)$ for every $y \in E$.
+\end{lemma}
+
+\begin{proof}
+Set $q \coloneqq SeS^{-1}$. By Proposition~\ref{prop:adjoint-algebra}(iv), $(q, q) \in \Acal$, $q^2 = q$, and $q(S(ey)) = S(ey)$ for all $y \in E$. Conjugating $(p, p)$ by $S^{-1}$ and multiplying on the left and right by $(e, e)$ gives $(eS^{-1}pSe, eS^{-1}pSe) \in \Acal$, so by minimality of $e$ there exists $r \in \R$ with $eS^{-1}pSe = re$, hence $qpq = rq$. Putting $c \coloneqq 1 - r$, we obtain
+\[
+  q(I - p)q = q^2 - qpq = c\, q.
+\]
+Set $a \coloneqq (I - p)q$ and $b \coloneqq q(I - p)$. Since $(p, p), (q, q) \in \Acal$, we have $(a, b) = (q - pq, q - qp) \in \Acal$, and since $(I - p)^2 = I - p$,
+\[
+  ba = q(I - p)^2 q = q(I - p)q = c\,q.
+\]
+Pick $y_0 \in E \setminus \{0\}$ with $ey_0 = y_0$. Then $Sy_0 \neq 0$, $q(Sy_0) = Sy_0$, and $b(a(Sy_0)) = c\,q(Sy_0) = c\,Sy_0$. By Proposition~\ref{prop:cstar-props}(i), $c \ge 0$.
+
+\emph{Case 1: $c = 0$.} Then $ba = 0$, so Proposition~\ref{prop:cstar-props}(ii) gives $(I - p)q = a = 0$, i.e., $pq = q$. Thus $p(S(ey)) = p(q(S(ey))) = q(S(ey)) = S(ey)$ for all $y \in E$, and we take $p' = p$.
+
+\emph{Case 2: $c > 0$.} Define
+\[
+  f \coloneqq (I - p)q(I - p) = ab, \qquad p' \coloneqq p + c^{-1} f.
+\]
+Since $(a, b), (b, a) \in \Acal$, we have $(f, f) = (ab, ab) \in \Acal$ (using $a \cdot b = (I - p)q^2(I - p) = f$ and Proposition~\ref{prop:adjoint-algebra}(iii)), hence $(p', p') \in \Acal$. Directly from $p^2 = p$ and $q(I - p)q = cq$, we compute:
+\[
+  pf = fp = 0, \qquad fq = (I - p)(q(I - p)q) = c(I - p)q, \qquad f^2 = fq(I - p) = c f.
+\]
+Consequently,
+\[
+  (p')^2 = p^2 + c^{-1}(pf + fp) + c^{-2} f^2 = p + c^{-1} f = p',
+  \qquad p'p = p^2 + c^{-1}fp = p,
+\]
+and $p'q = pq + c^{-1}fq = pq + (I - p)q = q$, which implies $p'(S(ey)) = p'(q(S(ey))) = S(ey)$ for all $y \in E$.
+
+It remains to check positivity of $p'$ on any $(x, \varphi) \in \Fcal$. By Lemma~\ref{lem:form-pairs-basic}(iii), $(px, \varphi\circ p) \in \Fcal$, so
+\[
+  \bigl(x - px,\; \varphi - \varphi\circ p\bigr) \in \Fcal.
+\]
+Set $y \coloneqq S^{-1}(x - px)$. Then $fx = (I - p)q(x - px) = (I - p)(S(ey)) = S(ey) - p(S(ey))$. Applying symmetry (Lemma~\ref{lem:form-pairs-basic}(i)) to $(x - px, \varphi - \varphi\circ p)$ and the generator $(S(ey), \beta(y)\circ S^{-1}) \in \Fcal$ yields
+\[
+  \varphi(fx)
+  = (\varphi - \varphi\circ p)(S(ey))
+  = (\beta(y)\circ S^{-1})(x - px)
+  = \beta(y, y) \ge 0.
+\]
+Therefore $\varphi(p'x) = \varphi(px) + c^{-1}\beta(y, y) \ge 0$, proving that $p'$ is a positive idempotent.
+\end{proof}
+
+\begin{proposition}[Positivity and Cauchy--Schwarz on $\Fcal$]
+\label{prop:form-pairs-cs}
+For all $(x, \varphi), (z, \psi) \in \Fcal$:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=1.8em,itemsep=1pt]
+  \item $\varphi(x) \ge 0$;
+  \item $\varphi(z)^2 \le \varphi(x)\,\psi(z)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(i), we prove by induction on the span defining $\Fcal$ that for every $(x, \varphi) \in \Fcal$ and every positive idempotent $p$, there exists a positive idempotent $p'$ such that $p'p = p$ and $p'x = x$. On a generator $(S(ey), \beta(y)\circ S^{-1})$, this is Lemma~\ref{lem:pos-extend}. For $0$, take $p' = p$. For a sum $(x_1 + x_2, \varphi_1 + \varphi_2)$, first extend $p$ to $p_1$ fixing $x_1$ with $p_1 p = p$, then extend $p_1$ to $p_2$ fixing $x_2$ with $p_2 p_1 = p_1$; then $p_2 p = p_2 p_1 p = p_1 p = p$ and $p_2 x_1 = p_2 p_1 x_1 = p_1 x_1 = x_1$, so $p_2(x_1 + x_2) = x_1 + x_2$. Scaling preserves the fixed-point condition. Starting from the trivial positive idempotent $p = 0$ yields a positive idempotent $p'$ with $p'x = x$, whence $\varphi(x) = \varphi(p'x) \ge 0$.
+
+For~(ii), the bilinear form $((x, \varphi), (z, \psi)) \mapsto \varphi(z)$ on the real vector space $\Fcal$ is symmetric (Lemma~\ref{lem:form-pairs-basic}(i)) and positive semidefinite by~(i), so the standard Cauchy--Schwarz inequality gives $\varphi(z)^2 \le \varphi(x)\psi(z)$.
+\end{proof}
+
+\subsection{Orbit-Hull Comparability and Proof of Theorem~\ref{thm:invariant-form}}
+\label{sec:proof-invariant}
+
+Now assume that $E$ satisfies the uniform orbit-hull ball containment hypothesis~\textup{(i)} of Theorem~\ref{thm:invariant-form} for some $\delta > 0$: for every $u \in S_E$, $\delta B_E \subseteq \clco(G\cdot u)$.
+
+\begin{lemma}[Orbit-Hull Functional Bound and Norm Comparability]
+\label{lem:norm-comp}
+\leavevmode
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=1.8em,itemsep=1pt]
+  \item Let $x \in E \setminus \{0\}$, $\psi \in E^*$, and $D \in \R$ satisfy $|\psi(Sx)| \le D$ for all $S \in G$. Then
+  \[
+    \delta\,\|x\|\,|\psi(z)| \le D\,\|z\| \qquad\text{for all } z \in E.
+  \]
+  \item For all $(x, \varphi), (z, \psi) \in \Fcal$,
+  \[
+    \delta^2\,\psi(z)\,\|x\|^2 \le \varphi(x)\,\|z\|^2.
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(i), the case $z = 0$ is immediate; assume $z \neq 0$. Setting $u \coloneqq \|x\|^{-1}x \in S_E$, every $S \in G$ satisfies $|\psi(Su)| \le \|x\|^{-1}D$. Since the preimage $\psi^{-1}([-\|x\|^{-1}D, \|x\|^{-1}D])$ is closed and convex, it contains $\clco(G\cdot u) \supseteq \delta B_E$. Evaluating at $\delta\|z\|^{-1}z \in \delta B_E$ gives $\delta\|z\|^{-1}|\psi(z)| \le \|x\|^{-1}D$, i.e., $\delta\|x\||\psi(z)| \le D\|z\|$.
+
+For~(ii), if $x = 0$ both sides vanish; assume $x \neq 0$. By Proposition~\ref{prop:form-pairs-cs}(i), $\varphi(x), \psi(z) \ge 0$. For every $S \in G$, $(Sx, \varphi\circ S^{-1}) \in \Fcal$ by Lemma~\ref{lem:form-pairs-basic}(ii), so Proposition~\ref{prop:form-pairs-cs}(ii) gives
+\[
+  \psi(Sx)^2 \le \psi(z)\cdot (\varphi\circ S^{-1})(Sx) = \psi(z)\,\varphi(x),
+\]
+whence $|\psi(Sx)| \le \sqrt{\psi(z)\varphi(x)}$. Applying~(i) with $D = \sqrt{\psi(z)\varphi(x)}$ yields the bound $\delta\|x\|\psi(z) \le \sqrt{\psi(z)\varphi(x)}\,\|z\|$, and squaring both sides gives $\delta^2\|x\|^2\psi(z)^2 \le \psi(z)\varphi(x)\|z\|^2$. If $\psi(z) = 0$ the desired inequality is immediate; if $\psi(z) > 0$, dividing by $\psi(z)$ yields $\delta^2\psi(z)\|x\|^2 \le \varphi(x)\|z\|^2$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:invariant-form}]
+Let $e$ be a minimal self-adjoint idempotent (Theorem~\ref{thm:minimal-idem}) and $\beta$ a corner form for $e$ (Theorem~\ref{thm:corner-form}). Choose $y_0 \in E \setminus \{0\}$ with $ey_0 = y_0$, so $(y_0, \beta(y_0)) \in \Fcal$ and $\kappa \coloneqq \beta(y_0, y_0) > 0$ by Definition~\ref{def:corner-form}(ii).
+
+Let $\iota \colon \Fcal \to E$ and $j \colon \Fcal \to E^*$ denote the first and second coordinate projections, and let $V \coloneqq \ran(\iota) \subseteq E$. For every $S \in G$, $(S(\|y_0\|^{-1}y_0), \beta(\|y_0\|^{-1}y_0)\circ S^{-1}) \in \Fcal$, so $G\cdot (\|y_0\|^{-1}y_0) \subseteq V$. Because the closure $\overline{V}$ is closed and convex, it contains $\clco(G\cdot (\|y_0\|^{-1}y_0)) \supseteq \delta B_E$. Since $\overline{V}$ is a linear subspace containing a ball of radius $\delta > 0$, we have $\overline{V} = E$; that is, $\iota(\Fcal)$ is dense in $E$.
+
+For every $p = (x, \varphi) \in \Fcal$, applying Lemma~\ref{lem:norm-comp}(ii) twice with $(y_0, \beta(y_0))$ gives
+\begin{equation}
+  \label{eq:phi-bounds}
+  \delta^2\,\kappa\,\|x\|^2 \le \varphi(x)\,\|y_0\|^2
+  \qquad\text{and}\qquad
+  \delta^2\,\varphi(x)\,\|y_0\|^2 \le \kappa\,\|x\|^2.
+\end{equation}
+Moreover, for every $S \in G$, Proposition~\ref{prop:form-pairs-cs}(ii) applied to $(x, \varphi)$ and $(Sy_0, \beta(y_0)\circ S^{-1})$ gives $\varphi(Sy_0)^2 \le \varphi(x)\kappa$, so Lemma~\ref{lem:norm-comp}(i) applied to $\varphi$ on the orbit of $y_0$ yields, for every $z \in E$,
+\[
+  \delta\|y_0\|\,|\varphi(z)|
+  \le \sqrt{\varphi(x)\kappa}\,\|z\|
+  \le \frac{\kappa}{\delta\|y_0\|}\|x\|\,\|z\|,
+\]
+where the second inequality uses the right-hand bound in~\eqref{eq:phi-bounds}. Hence
+\[
+  \|j(p)\|_{E^*} = \|\varphi\|_{E^*} \le \frac{\kappa}{(\delta\|y_0\|)^2}\,\|\iota(p)\|_E \qquad\text{for all } p \in \Fcal.
+\]
+In particular, $\iota(p) = 0 \implies j(p) = 0$, so $j$ descends to a bounded linear map from the dense subspace $V = \iota(\Fcal) \subseteq E$ into $E^*$. Because the dual space $E^*$ is complete (independently of whether $E$ is complete), this map extends uniquely to a bounded linear operator $J \colon E \to E^*$ satisfying $J(\iota(p)) = j(p)$ for every $p \in \Fcal$.
+
+Set $c \coloneqq \|y_0\|^2 / \kappa > 0$ and define the continuous bilinear form $B \colon E \times E \to \R$ by $B(x, y) \coloneqq c\,(Jx)(y)$. On the dense subset $V \times V$ (respectively $V$), we verify:
+\begin{itemize}[leftmargin=1.6em,itemsep=1pt]
+  \item \emph{Symmetry:} For $p, q \in \Fcal$, $B(\iota p, \iota q) = c\, (jp)(\iota q) = c\, (jq)(\iota p) = B(\iota q, \iota p)$ by Lemma~\ref{lem:form-pairs-basic}(i).
+  \item \emph{Comparability:} For $p = (x, \varphi) \in \Fcal$, multiplying~\eqref{eq:phi-bounds} by $c / \|y_0\|^2 = \kappa^{-1}$ gives $\delta^2\|x\|^2 \le c\,\varphi(x) = B(x, x)$ and $\delta^2 B(x, x) = \delta^2 c\,\varphi(x) \le \|x\|^2$.
+  \item \emph{$G$-invariance:} For $S \in G$ and $p, q \in \Fcal$, putting $p_S \coloneqq (S(\iota p), (jp)\circ S^{-1}) \in \Fcal$ (Lemma~\ref{lem:form-pairs-basic}(ii)), we have $B(S(\iota p), S(\iota q)) = c\,(j p_S)(S(\iota q)) = c\,(jp)(S^{-1}S(\iota q)) = B(\iota p, \iota q)$.
+\end{itemize}
+By continuity of $B$ and density of $V$ in $E$ (and of $V \times V$ in $E \times E$), all three properties hold on all of $E$.
+\end{proof}
+
+\subsection{Proofs of Theorems~\ref{thm:maximal-norm}, \ref{thm:convex-transitive}, \ref{thm:iff-char}, and Corollary~\ref{cor:almost-transitive}}
+\label{sec:proof-main}
+
+\begin{proof}[Proof of Theorem~\ref{thm:maximal-norm}]
+Let $B \colon E \times E \to \R$ be the continuous symmetric $G$-invariant bilinear form provided by Theorem~\ref{thm:invariant-form}. By~\eqref{eq:B-equiv}, $B$ is positive definite, and by the Cauchy--Schwarz inequality for $B$, $N(x) \coloneqq \sqrt{B(x, x)}$ defines a $G$-invariant norm on $E$ satisfying
+\[
+  \delta\,\|x\| \le N(x) \le \delta^{-1}\,\|x\| \qquad (x \in E).
+\]
+We claim that $B(x, x) = B(y, y)$ implies $\|x\| = \|y\|$. Indeed, if $x \neq y$, put $w \coloneqq x - y \neq 0$, so $B(w, w) > 0$, and consider the $B$-orthogonal reflection
+\[
+  R_w(v) \coloneqq v - \frac{2\,B(w, v)}{B(w, w)}\,w \qquad (v \in E).
+\]
+Direct expansion gives $R_w^2 = I$ (so $R_w \in \GL_\R(E)$) and $B(R_w v, R_w v) = B(v, v)$ for all $v \in E$, hence $N(R_w v) = N(v)$. Since $B(x, x) = B(y, y)$, we have $B(w, w) = B(x, x) - 2B(x, y) + B(y, y) = 2B(w, x)$, so $R_w(x) = x - w = y$. By maximality of $\|\cdot\|$, $R_w$ must also preserve $\|\cdot\|$, whence $\|y\| = \|R_w x\| = \|x\|$.
+
+Because $T \neq I$, $E$ is nonzero; pick $x_0 \in E \setminus \{0\}$, so $B(x_0, x_0) > 0$. For any $x \in E$, set $t \coloneqq \sqrt{B(x, x) / B(x_0, x_0)} \ge 0$. Then $B(t x_0, t x_0) = t^2 B(x_0, x_0) = B(x, x)$, so the claim yields $\|x\| = \|t x_0\| = t\|x_0\|$, i.e.,
+\[
+  \|x\|^2 = \frac{\|x_0\|^2}{B(x_0, x_0)}\,B(x, x) \qquad\text{for all } x \in E.
+\]
+Since $B$ is bilinear, $\|x + y\|^2 + \|x - y\|^2 = 2\|x\|^2 + 2\|y\|^2$ follows identically for all $x, y \in E$.
+\end{proof}
+
+\begin{lemma}[Convex-Transitivity Implies Maximality]
+\label{lem:ct-implies-max}
+Every convex-transitive norm on a real normed space $E$ is maximal.
+\end{lemma}
+
+\begin{proof}
+Let $N$ be a $G$-invariant norm on $E$ with $c\|x\| \le N(x) \le C\|x\|$ ($c > 0$), and let $g \in \GL_\R(E)$ preserve $N$. Since $N$ is bounded by $C\|\cdot\|$, $N$ is continuous on $E$. For any unit vectors $x, y \in S_E$, the sublevel set $\{z \in E : N(z) \le N(x)\}$ is closed, convex, and contains $G\cdot x$ (by $G$-invariance of $N$), so it contains $\clco(G\cdot x) = B_E$, giving $N(y) \le N(x)$. By symmetry, $N$ is constant on $S_E$. For any $x \in E \setminus \{0\}$, both $u = \|x\|^{-1}x$ and $v = \|gx\|^{-1}gx$ lie in $S_E$, so
+\[
+  \|x\|^{-1} N(x) = N(u) = N(v) = \|gx\|^{-1} N(gx) = \|gx\|^{-1} N(x).
+\]
+Since $N(x) \ge c\|x\| > 0$, we conclude $\|gx\| = \|x\|$. (The case $x = 0$ is trivial.)
+\end{proof}
+
+\begin{lemma}[Almost Transitivity Implies Convex-Transitivity]
+\label{lem:at-implies-ct}
+If a real normed space $E$ has an almost transitive norm, then its norm is convex-transitive.
+\end{lemma}
+
+\begin{proof}
+Fix $x \in S_E$. Since $G\cdot x \subseteq B_E$ and $B_E$ is closed and convex, $\clco(G\cdot x) \subseteq B_E$. Conversely, almost transitivity implies $S_E \subseteq \overline{G\cdot x} \subseteq \clco(G\cdot x)$. For any $z \in B_E$: if $z = 0$, then $0 = \frac{1}{2}x + \frac{1}{2}(-x) \in \clco(G\cdot x)$ (since $-x \in S_E$); if $z \neq 0$, write $u = \|z\|^{-1}z \in S_E$ and express
+\[
+  z = \frac{1 + \|z\|}{2}\,u + \frac{1 - \|z\|}{2}\,(-u)
+\]
+as a convex combination of $u, -u \in S_E \subseteq \clco(G\cdot x)$. Hence $B_E \subseteq \clco(G\cdot x)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:convex-transitive} and Corollary~\ref{cor:almost-transitive}]
+In Theorem~\ref{thm:convex-transitive}, view $X$ as a real normed space by restricting scalars from $\K \in \{\R, \C\}$ to $\R$. Every $S \in \Isom_\K(X)$ is an $\R$-linear surjective isometry of $X$, so $\{S x : S \in \Isom_\K(X)\} \subseteq \{S x : S \in \Isom_\R(X)\} \subseteq B_X$; hence $\clco_\R\{Sx : S \in \Isom_\R(X)\} = B_X$ for all $x \in S_X$, meaning the underlying real space is convex-transitive. Moreover, $T \neq I$ as an $\R$-linear isometry, and since $\dim_\R \K \le 2$, the $\K$-finite-dimensional subspace $\ran(T - I)$ is also $\R$-finite-dimensional. By Lemma~\ref{lem:ct-implies-max}, the real norm is maximal, and convex-transitivity supplies the orbit-hull condition with $\delta = 1$. Theorem~\ref{thm:maximal-norm} therefore yields the parallelogram law on $X$.
+
+For Corollary~\ref{cor:almost-transitive}, restricting scalars to $\R$ shows that the underlying real normed space is almost transitive, hence convex-transitive by Lemma~\ref{lem:at-implies-ct}, and Theorem~\ref{thm:convex-transitive} applies.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:iff-char}]
+The reverse implication is Theorem~\ref{thm:convex-transitive} for $\K = \R$. Conversely, suppose $X \neq \{0\}$ is a real normed space satisfying the parallelogram law. By the Jordan--von Neumann theorem, its norm arises from a real inner product $\langle\cdot, \cdot\rangle$. For any $x, y \in S_X$, we take $S = I$ if $x = y$, and otherwise the orthogonal reflection across $(\R(x - y))^\perp$; in either case $S \in \Isom_\R(X)$ maps $x$ to $y$ (since $\|x\| = \|y\|$), so the norm is transitive, hence almost transitive and therefore convex-transitive by Lemma~\ref{lem:at-implies-ct}. Finally, fixing any $v \in X \setminus \{0\}$ and setting $K = \R v$, the orthogonal reflection $T$ across $K^\perp$ is a surjective linear isometry satisfying $T(v) = -v \neq v$ (so $T \neq I$) and $(T - I)(x) = -2\,\mathrm{proj}_K(x) \in K$ for all $x \in X$ (so $\dim_\R \ran(T - I) \le 1 < \infty$).
+\end{proof}
+
+%======================================================================
+\section{Formal Verification in Lean 4}
+\label{sec:formalization}
+%======================================================================
+
+The principal mathematical results and supporting constructions in Sections~\ref{sec:intro}--\ref{sec:extension} are formally verified in Lean~4 (\code{leanprover/lean4:v4.35.0}, Mathlib \code{v4.35.0}, commit \code{56a005855ea17e0b0958f73ec801ae140b0a1679}) in the package \code{TruthMines/MazurRotationFiniteRankIsometry} pinned at commit \code{15c0d0238dc272e5d1854fbb5a30c2de2632d9ae} (directory tree SHA \code{40c9c2a6b16ad2f4554414402485cd0c130a3e44}), available at
+\begin{center}
+  \small\url{https://github.com/tomato414941/truth-mines/tree/15c0d0238dc272e5d1854fbb5a30c2de2632d9ae/TruthMines/MazurRotationFiniteRankIsometry}.
+\end{center}
+The package comprises 5 modules totaling 1,776 lines, independent of all other project modules (importing only Mathlib externally):
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+  \item \code{InvariantForm.lean} (254 lines): Hausdorff-measure quantitative Auerbach theorem (\code{auerbachConst}), bounded-group invariant form, subspace restriction, and symmetric-operator eigenvectors;
+  \item \code{AdjointPairs.lean} (389 lines): adjoint-pair submodules \code{pairsOn} and \code{adjointPairs}, dimension-dependent spectral bound, positivity, cancellation, uniqueness of adjoints, and minimal self-adjoint idempotents;
+  \item \code{CornerForm.lean} (409 lines): corner pairs, scalar identity, isometry-compression and corner-subspace bounds, uniform bound, and existence of the corner form \code{IsCornerForm};
+  \item \code{ConvexTransitive.lean} (544 lines): graph submodule \code{formPairs}, positive-idempotent extension, Cauchy--Schwarz, orbit-hull comparability, dense extension \code{exists_invariant_form}, maximal-norm reflection theorem, and real convex-transitive theorem;
+  \item \code{Main.lean} (180 lines): almost-transitive-to-convex-transitive reduction, complex-to-real restriction \code{toRealIsometry}, real/complex main theorems, maximal-norm theorem, and exact real inner product space characterization.
+\end{itemize}
+
+\subsection{Axiom Hygiene, Formal Scope, and Reproduction}
+\label{sec:repro}
+
+The package builds cleanly with \texttt{lake build} (2,911 jobs) and passes the repository's compiled-environment verifier \code{tools/verify_lean.py} (with flags \texttt{{-}{-}compiled} and \texttt{{-}{-}require-compiled}) across all 5/5 modules with zero \texttt{sorry}, zero \texttt{admit}, zero \texttt{native\_decide}, zero external proof certificates, and zero custom axioms. The compiled-environment verifier reports only the standard Lean axioms (\code{propext}, \code{Classical.choice}, \code{Quot.sound}) for every public theorem across all five modules, and direct \texttt{\#print axioms} queries independently confirm the same three axioms on 21 selected public theorems covering the entire proof chain.
+
+To maintain an exact boundary between the public Lean~4 signatures and the exposition, we record four scope conventions:
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=1.8em,itemsep=1pt]
+  \item The conclusions of Theorems~\ref{thm:convex-transitive}, \ref{thm:maximal-norm}, \ref{thm:iff-char}, and Corollary~\ref{cor:almost-transitive} are formalized using Mathlib's predicate \code{InnerProductSpaceable X}, which encodes the parallelogram identity $\|x + y\|^2 + \|x - y\|^2 = 2\|x\|^2 + 2\|y\|^2$. By the Jordan--von Neumann theorem (\code{InnerProductSpace.ofNorm} in Mathlib), this is equivalent to the norm arising from a real inner product---and, when $\K = \C$, from a Hermitian inner product via complex polarization (with Mathlib's convention of conjugate-linearity in the first variable, $\langle x, y\rangle_\C = \frac{1}{4}\sum_{k=0}^3 (-i)^k \|x + i^k y\|^2$). Completeness then makes $X$ isometrically a Hilbert space as an immediate standard consequence (not separately restated as a theorem in the 5 modules).
+  \item In Theorem~\ref{thm:maximal-norm}, maximality (\code{IsMaximalNorm}) is formalized in terms of any equivalent $\Isom_\R(E)$-invariant real seminorm $N$ (\code{Seminorm} over $\R$ on $E$, automatically a norm since $c\|x\| \le N(x)$ with $c > 0$).
+  \item The multiplicative Banach--Mazur distance bound $\delta^{-1}$ discussed after Theorem~\ref{thm:invariant-form} is an immediate paper-level consequence of the formalized comparability inequalities in \code{formPairs_mul_norm_sq_le} and \code{exists_invariant_form}; the distance itself is not separately formalized.
+  \item In Lemma~\ref{lem:corner-scalar}, the public Lean theorems \code{IsMinimalIdempotent.exists_scalar} and \code{IsMinimalIdempotent.mul_eq_smul_swap} state $\exists\nu,\, r'r = \nu e \wedge 0 \le \nu \wedge (\nu = 0 \to r = 0)$ and $rr' = \nu e$; uniqueness of $\nu$ and the trivial converse $r = 0 \implies \nu = 0$ follow immediately from $e \neq 0$ and are used inline inside \code{CornerForm.lean}.
+\end{enumerate}
+
+To reproduce the verification from scratch at the pinned snapshot:
+\begin{verbatim}
+git clone https://github.com/tomato414941/truth-mines.git
+cd truth-mines
+git checkout 15c0d0238dc272e5d1854fbb5a30c2de2632d9ae
+lake build TruthMines.MazurRotationFiniteRankIsometry.Main
+python3 tools/verify_lean.py --compiled --require-compiled \
+  TruthMines/MazurRotationFiniteRankIsometry/*.lean
+\end{verbatim}
+
+\subsection{Mathematical-to-Lean Correspondence}
+\label{sec:lean-map}
+
+Table~\ref{tab:lean-map} maps the principal definitions and theorems of this paper to their machine-checked Lean~4 declarations in \code{TruthMines.MazurRotationFiniteRankIsometry}.
+
+\begin{center}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{} >{\raggedright\arraybackslash}p{0.26\textwidth} >{\raggedright\arraybackslash}p{0.17\textwidth} >{\raggedright\arraybackslash}p{0.53\textwidth} @{}}
+\caption{Principal definitions and theorems and their machine-checked Lean~4 declarations in \code{TruthMines.MazurRotationFiniteRankIsometry}.}
+\label{tab:lean-map}\\
+\toprule
+\textbf{Paper Result} & \textbf{Module} & \textbf{Lean~4 Declaration} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Paper Result} & \textbf{Module} & \textbf{Lean~4 Declaration} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{3}{r}{\emph{Continued on next page}} \\
+\endfoot
+\bottomrule
+\endlastfoot
+Quantitative Auerbach theorem (Thm.~\ref{thm:auerbach}) & \lean{InvariantForm} & \lean{auerbachConst}, \lean{exists_isometryInvariant_form} \\
+\addlinespace[1pt]
+Bounded-group and subspace forms (Cor.~\ref{cor:bounded-group}, Cor.~\ref{cor:subspace-form}) & \lean{InvariantForm} & \lean{exists_form_of_norm}, \lean{exists_form_of_bounded_group}, \lean{exists_form_on_subspace} \\
+\addlinespace[1pt]
+Symmetric eigenvector (Lem.~\ref{lem:symm-eigenvector}) & \lean{InvariantForm} & \lean{exists_eigenvector_of_symm} \\
+\addlinespace[1pt]
+Finite-rank isometries and adjoint-pair algebra (Def.~\ref{def:adjoint-pairs}, Prop.~\ref{prop:adjoint-algebra}) & \lean{AdjointPairs} & \lean{IsFiniteRankIsometry}, \lean{pairsOn}, \lean{adjointPairs}, \lean{apply_mem_of_mem_pairsOn}, \lean{finiteDimensional_range}, \lean{pairsOn_swap}, \lean{pairsOn_mul}, \lean{pairsOn_conj}, \lean{adjointPairs_swap}, \lean{adjointPairs_mul}, \lean{adjointPairs_conj}, \lean{adjoint_of_mem_pairsOn} \\
+\addlinespace[1pt]
+Spectral bound, cancellation, adjoint uniqueness (Lem.~\ref{lem:norm-sq-apply-le}, Prop.~\ref{prop:cstar-props}) & \lean{AdjointPairs} & \lean{norm_sq_apply_le}, \lean{nonneg_of_apply_apply}, \lean{eq_zero_of_mul_eq_zero}, \lean{eq_zero_of_zero_left}, \lean{exists_eigenvector_mem} \\
+\addlinespace[1pt]
+Minimal self-adjoint idempotent (Def.~\ref{def:min-idem}, Thm.~\ref{thm:minimal-idem}) & \lean{AdjointPairs} & \lean{IsMinimalIdempotent}, \lean{exists_minimalIdempotent} \\
+\addlinespace[1pt]
+Corner pairs and scalar identity (Def.~\ref{def:corner-pair}, Lem.~\ref{lem:corner-closure}--\ref{lem:corner-scalar}) & \lean{CornerForm} & \lean{IsCornerPair}, \lean{IsCornerPair.swap}, \lean{IsCornerPair.mul}, \lean{IsCornerPair.smul}, \lean{IsMinimalIdempotent.isCornerPair_self}, \lean{IsMinimalIdempotent.isCornerPair_isometry}, \lean{IsMinimalIdempotent.exists_scalar}, \lean{IsMinimalIdempotent.mul_eq_smul_swap} \\
+\addlinespace[1pt]
+Compression and uniform corner bounds (Lem.~\ref{lem:bound-isom}--\ref{lem:bound-corner}, Prop.~\ref{prop:uniform-bound}) & \lean{CornerForm} & \lean{IsMinimalIdempotent.exists_bound_isometry}, \lean{IsMinimalIdempotent.exists_bound_corner}, \lean{IsMinimalIdempotent.exists_uniform_bound} \\
+\addlinespace[1pt]
+Corner form existence (Def.~\ref{def:corner-form}, Thm.~\ref{thm:corner-form}) & \lean{CornerForm} & \lean{IsCornerForm}, \lean{IsMinimalIdempotent.exists_isCornerForm} \\
+\addlinespace[1pt]
+Symmetry predicates and graph submodule (Def.~\ref{def:form-pairs}, Lem.~\ref{lem:form-pairs-basic}) & \lean{ConvexTransitive} & \lean{IsConvexTransitiveNorm}, \lean{OrbitHullsContainBall}, \lean{IsMaximalNorm}, \lean{formPairs}, \lean{formPairs_symm}, \lean{formPairs_isometry}, \lean{formPairs_adjoint} \\
+\addlinespace[1pt]
+Positive idempotents and Cauchy--Schwarz (Def.~\ref{def:pos-idem}, Lem.~\ref{lem:pos-extend}, Prop.~\ref{prop:form-pairs-cs}) & \lean{ConvexTransitive} & \lean{IsPositiveIdempotent}, \lean{IsPositiveIdempotent.exists_extend}, \lean{formPairs_nonneg}, \lean{formPairs_sq_le} \\
+\addlinespace[1pt]
+Orbit-hull comparability (Lem.~\ref{lem:norm-comp}) & \lean{ConvexTransitive} & \lean{OrbitHullsContainBall.mul_abs_le}, \lean{formPairs_mul_norm_sq_le} \\
+\addlinespace[1pt]
+Equivalent invariant inner product (Thm.~\ref{thm:invariant-form}) & \lean{ConvexTransitive} & \lean{exists_invariant_form} \\
+\addlinespace[1pt]
+Maximal and convex-transitive real theorems (Thm.~\ref{thm:maximal-norm}, Lem.~\ref{lem:ct-implies-max}) & \lean{ConvexTransitive} & \lean{IsConvexTransitiveNorm.isMaximalNorm}, \lean{innerProductSpaceable_of_maximalNorm}, \lean{innerProductSpaceable_of_convexTransitive} \\
+\addlinespace[1pt]
+Almost-transitive and real-restriction reductions (Lem.~\ref{lem:at-implies-ct}) & \lean{Main} & \lean{isConvexTransitiveNorm_of_almostTransitive}, \lean{toRealIsometry} \\
+\addlinespace[1pt]
+Real/complex convex-transitive theorem (Thm.~\ref{thm:convex-transitive}) & \lean{Main} & \lean{innerProductSpaceable_of_convexTransitive_}\newline\lean{of_finiteRank_isometry} \\
+\addlinespace[1pt]
+Cabello S\'anchez's problem (Cor.~\ref{cor:almost-transitive}) & \lean{Main} & \lean{innerProductSpaceable_of_almostTransitive_}\newline\lean{of_finiteRank_isometry} \\
+\addlinespace[1pt]
+Maximal-norm public theorem (Thm.~\ref{thm:maximal-norm}) & \lean{Main} & \lean{innerProductSpaceable_of_maximalNorm_}\newline\lean{of_finiteRank_isometry} \\
+\addlinespace[1pt]
+Real inner product characterization (Thm.~\ref{thm:iff-char}) & \lean{Main} & \lean{innerProductSpaceable_iff_convexTransitive_}\newline\lean{and_finiteRank_isometry} \\
+\end{longtable}
+\end{center}
+
+{\small
+\bibliographystyle{plain}
+\bibliography{references}
+}
+
+\end{document}

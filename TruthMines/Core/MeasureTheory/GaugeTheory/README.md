@@ -292,8 +292,19 @@ coordinate-permutation transport (`spacetimePermDim`, `pullSpacetimePerm`,
 [`LinkReflectionPositivity.lean`](LinkReflectionPositivity.lean)
 gives the original finite link-reflection positivity at even time extent
 `2*M` with `2 ≤ M` and nonnegative coupling, for continuous gauge-invariant
-observables supported on the link-positive half. The finite shifted-Hankel
-corollaries and the actual infinite Wilson limit remain downstream.
+observables supported on the link-positive half. It is a case of
+`wilsonExpectationC_linkReflect_sum_pos`, where the half observables may be
+matrix entries of open lines and only the paired observable is gauge invariant,
+and where the couplings of crossing plaquettes may be lowered separately to any
+nonnegative values. The finite shifted-Hankel corollaries and the actual
+infinite Wilson limit remain downstream.
+
+[`WilsonLoopReflection.lean`](WilsonLoopReflection.lean) applies both reflections
+to rectangular Wilson loops on the torus. In every coordinate plane the mean of
+`Re tr U` is nonnegative and log-convex in each side of even torus length, for
+loops short compared with the torus. The mean of a plaquette remains nonnegative
+when its own coupling is switched off. The infinite-volume static potential and
+string tension are downstream.
 
 [`WilsonTransferKernel.lean`](WilsonTransferKernel.lean) proves compactness
 and positivity of the actual Wilson link kernel on finite product Haar L².
@@ -304,6 +315,12 @@ against normalized Haar, and the operator is strictly positive at positive
 coupling for `N ≥ 1`. Public pointwise equations expose the actual spatial
 and temporal actions, the Haar-L² pullback, and the Gauss projection.
 A gauge-invariant continuous function represents a physical vector.
+
+[`LocalWilson/StrictTransfer.lean`](LocalWilson/StrictTransfer.lean) uses
+the one-link specialization of the same kernel to prove injectivity on
+completed spaces of gauge-invariant windows satisfying local Wilson
+resampling. The [infinite-volume application](../../../YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/Injectivity.md)
+derives the resampling identity from the original periodic laws.
 
 [`FiniteKernelTrace.lean`](FiniteKernelTrace.lean) turns the absolutely
 summable Wilson rank-one expansion into a closed-path Hilbert trace.
@@ -352,6 +369,79 @@ It uses the shared [continuous L² multiplier](../../OperatorTheory/OsterwalderS
 also used by the joint spectral construction. The normalized formula
 includes circumference one, where the product has a single step.
 
+## Finite-volume vacuum and thermal correlations
+
+[WilsonThermal/FixedBox](WilsonThermal/FixedBox.lean) proves vacuum
+selection on the physical Wilson space for each fixed finite spatial
+torus and each nonnegative coupling. Write $L$ for the number of spatial
+links and $b=\tanh(\beta L)$. There is a unit vector $\Omega$ of
+positive transfer eigenvalue $v$, and the spectrum on $\Omega^\perp$
+lies in $[0,bv]$. Thus the top eigenspace is one-dimensional. For every
+fixed spatial test $X$ of width $w$, the original periodic expectation
+converges as the time extent tends to infinity to
+$\langle\Omega,X\Omega\rangle/v^w$.
+
+This is a Wilson application of the classical
+[Hopf eigenvalue inequality](https://doi.org/10.1137/0608058) and
+[positive-kernel spectral separation](https://ow3.math.rutgers.edu/~nussbaum/Pubs/evesonnuss1995.pdf#page=12)
+(Eveson and Nussbaum, Theorem 2.3). The proof uses the actual Gauss-fixed
+space. If $W$ is the half-action multiplier, the temporal Boltzmann
+factor is between $r=\exp(-2\beta L)$ and 1. Integration against vertex
+Haar preserves these bounds. Subtracting $(1-b)W(U)W(V)$ from the
+resulting kernel $K$ leaves absolute value at most $b K$. The subtraction
+vanishes on the hyperplane $\int Wf=0$. The modulus of a gauge-invariant
+Haar-$L^2$ vector remains gauge-invariant and has the same norm.
+Thus $\|Tf\|\le b\|T|f|\|$ on that hyperplane. Every plane spanned by
+two transfer eigenvectors meets the hyperplane nontrivially.
+
+At fixed spatial extents put $\eta_p=Z(p)^2/Z(2p)-1$, where both terms
+use the same bare coupling. For $p\ge1$ and $n\ge0$,
+`torusDefect_decay` gives
+$\eta_{p+n}\le(2+\eta_p)b^n\eta_p$.
+This estimate deteriorates as the spatial volume increases.
+
+[WilsonThermal/Trace](WilsonThermal/Trace.lean) and
+[WilsonThermal/Test](WilsonThermal/Test.lean) identify the
+[thermal transfer formulas](../../OperatorTheory/OsterwalderSchrader/README.md#periodic-traces-and-the-zero-temperature-limit)
+with finite sums of `wilsonExpectationC` integrals. Each word contains
+$w+1$ gauge-invariant continuous spatial multipliers and $w$ transfers.
+Concatenation multiplies functions on a shared slice. In particular a
+word of width zero is a single multiplier and its reflected product at
+zero delay inserts the squared modulus on that same slice. For width one
+the reflected pair at zero delay has three multipliers and two transfers.
+
+[WilsonThermal/Gap](WilsonThermal/Gap.lean) treats a joint limit of the
+mesh, temporal period and spatial dimensions. It requires a physical
+purity rate along the chosen family, a weighted four-point bound and
+convergence of connected Wilson moments to those of a dense family
+of physical states. This last hypothesis includes the identification
+of the limiting states. No density assertion for spatial words or
+uniform weak-coupling estimate follows from the fixed-box theorem.
+
+## Dobrushin uniqueness and finite-range observables
+
+[`DobrushinComparison.lean`](DobrushinComparison.lean) proves a finite-range form
+of Dobrushin's comparison theorem, for two laws with the same single-site
+specification on a countable product of compact metrizable spaces, with finitely
+many neighbours per site. If a change
+of one neighbour moves the log-density by at most `2 b` and there are `k`
+neighbours with multiplicity, then `k tanh b < 1` gives uniqueness of the Gibbs
+law and decay of covariances at the rate `k tanh b` per step
+(Dobrushin, *Theory Probab. Appl.* 15 (1970) 458–486; Georgii, *Gibbs Measures
+and Phase Transitions*, Theorems 8.7 and 8.20). No gauge structure is used, so
+other lattice models can use the same file. The underlying estimate
+`FiniteRangeInteraction.exists_resampling` holds for Banach-valued functions and
+for averages inside a set of sites, uniformly in the coordinates outside it. The
+[strong-coupling area law](../../../YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/AreaLaw.md)
+applies it to one layer of parallel links at a time, with the rectangular loops on
+`ℤ⁴` of [`InfiniteWilsonLoop.lean`](InfiniteWilsonLoop.lean).
+
+[`LocalObservables.lean`](LocalObservables.lean) proves that continuous
+gauge-invariant observables of finitely many links are uniformly dense among
+those of a bounded time window, for any compact metrizable gauge group. The
+[strong-coupling Wilson gap](../../../YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/StrongCoupling.md)
+combines the two.
+
 ## Ranked-forest gauge fixing and periodic one-axis coarsening
 
 [`TreeGaugeFixing.lean`](TreeGaugeFixing.lean) reduces Banach-valued product-Haar
@@ -378,6 +468,42 @@ conjugation-equivariant balancing map. These are exact finite-volume
 change-of-variables identities rather than multiscale renormalization or
 UV-stability bounds.
 
+## Signed coordinate-permutation axial gauge and finite Wilson disintegration
+
+[`BlockAxialGauge.lean`](BlockAxialGauge.lean) implements real SU(N) averaging
+over all orders of the nonzero signed coordinate runs from a block center to
+its site. A negative run uses inverse links in reverse order. Swapping adjacent
+runs gives a transported rectangle, so at most six interchanges give a
+common trace-zero chart on the all-plaquette small-curvature set. There are
+site-dependent weights, including the uniform weights on exactly the active
+axes. `BlockContourData.ofCenters` uses the actual shortest signed periodic
+displacements (with the native tie choice) and `maximalCombContourData`
+provides the existing maximal axial comb as a concrete rooted instance.
+These convenience constructors use the global half-period bound. For fixed
+blocks, `BlockContourData.rectangle_area` allows a volume-independent
+threshold using the actual within-block run lengths.
+This is the real contour family and its mean in [Bałaban, CMP 109 (1987),
+pp. 252–254, (0.10)–(0.11)](https://projecteuclid.org/euclid.cmp/1104116842),
+not the complex analytic continuation or the regularized gauge-fixing
+kernel of (0.14)–(0.16).
+
+`permutationAxialGaugeHomeomorph` gives exact coordinates on the actual
+restricted Wilson space, with inverse `(g,v) ↦ g⁻¹ • v`.
+`forestSlice_law_eq_map_chordWilsonLaw` identifies the ordinary pinned-forest
+law as the pushforward of the normalized Wilson Boltzmann density on chord
+Haar, restricted to the same curvature condition, via the existing
+`forestChordEmbed`. The theorem `basedForestCoordinate_eq_one_iff` identifies
+the forest identity slice with literal unit holonomies on every forest edge.
+The forest and averaged slices are homeomorphic and
+their induced Wilson laws are transported exactly.
+`measurePreserving_permutationAxialGaugeHomeomorph` gives independent Haar on
+the non-root site factors times the explicit averaged image of that chord law.
+`measurePreserving_smallChordWilsonReconstruction` and
+`integral_smallFieldMeasure_permutationAxial` recover the restricted source
+law and its Banach-valued integrals, even for gauge-dependent observables.
+The restriction is not normalized a second time. These are finite-volume
+measure identities, not effective-action or continuum estimates.
+
 ## Periodic chessboard inequalities and multi-slab large-field bounds
 
 [`WilsonChessboard.lean`](WilsonChessboard.lean) proves the real-valued periodic
@@ -399,6 +525,26 @@ Peierls exponential-moment and `wilsonMeasure` large-field tail bounds in terms
 of `(partitionFunction N L β)⁻¹` and `exp (-β * δ)`. These are finite-volume
 periodic correlation and large-field inequalities rather than continuum or
 infinite-volume cluster bounds.
+
+[WilsonRectBlockChessboard.lean](WilsonRectBlockChessboard.lean) proves the
+classical site-reflection chessboard inequalities on closed rectangular
+blocks of the existing periodic Wilson torus. In axis i, the width is
+k_i > 0 and the lattice period is 2 M_i k_i; neighboring blocks share their
+boundary sites. The theorem permits signed continuous functions of the
+internal links and uses alternating reflected placements. It also bounds
+the simultaneous occurrence of Borel events measurable in the internal
+links of any prescribed set of blocks by the fully disseminated event.
+Both open and closed continuous thresholds are included. These are the
+continuous-function case of Eq. (5.34) and the measurable event estimate
+(5.35) in [Biskup, Theorem 5.8](https://arxiv.org/abs/math-ph/0610025) on
+native Wilson configurations.
+The proof uses the existing dihedral theorem and Osterwalder–Seiler site
+reflection. The earlier width-one site-slab entry point uses the same
+width-general proof and the microscopic plaquette theorem uses the shared
+four-axis product argument; the link-reflection and microscopic plaquette callers
+remain available. At width one the closed site blocks still share their
+transverse faces, so the distinct microscopic slice labels instead use the
+link-reflection route. No pressure asymptotic or continuum limit is needed.
 
 [`FourAxisPlaquetteChessboard.lean`](FourAxisPlaquetteChessboard.lean) iterates
 those one-axis site-hyperplane and link-hyperplane chessboard bounds across all
@@ -584,3 +730,41 @@ transfer-eigenvalue series or a continuum mass-gap assertion. It uses the
 canonical SU(2) Haar/Wilson data and the Weyl character polynomials; it
 does not identify those polynomials with traces in an abstract
 representation-theory API.
+
+### Wilson boundary Schwinger sampling
+
+[`BoundarySchwingerSample.lean`](BoundarySchwingerSample.lean) and
+[`BoundarySchwingerFamily.lean`](BoundarySchwingerFamily.lean) sample the existing
+time-zero field algebra with genuine Schwartz tests. They give an exact
+reflected integral and finite positive-time-window approximation; the
+[Wilson comparison](../../../YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/BoundarySchwingerScaling.md)
+uses the original thermodynamic Wilson law.
+
+### Wilson gradient flow
+
+[`WilsonGradient/`](WilsonGradient/README.md) constructs the genuine finite
+Wilson gradient of the existing action, its complete gauge-covariant link
+flow, and the weighted site-reflecting half flow on the even torus. The
+same Wilson expectation supplies reflection positivity of the resulting
+positive-half observables. The volume-independent weighted plaquette
+energy bound gives a Gaussian buffered transport estimate for this flow.
+
+### Straight Wilson blocking and projective gauge laws
+
+[`WilsonBlockSpin/`](WilsonBlockSpin/README.md) gives the explicit lattice
+Stokes formula, exact Haar transport, and the
+Ashtekar–Lewandowski projective probability theorem for the straight
+holonomy maps. Actual periodic Wilson laws at any sequence of couplings
+have gauge-invariant cluster laws on compatible lattice holonomies.
+The full Borel rectangular chessboard/contour inequality is preserved
+under straight blocking at every depth by exact aligned reflection and
+closed fine-block support.
+
+### Small-field logarithmic means and Wilson contours
+
+[`SmallField/LogMean/`](SmallField/LogMean/README.md) gives the
+intrinsic local Federbush mean on the actual SU(N) group, with an explicit
+trace-zero chart, cubic log-linear error, chart independence, and
+two-sided equivariance. The native Wilson rectangular Stokes word gives
+the small-curvature condition for its averaged contours and proves
+covariance under the existing site gauge transformation.
