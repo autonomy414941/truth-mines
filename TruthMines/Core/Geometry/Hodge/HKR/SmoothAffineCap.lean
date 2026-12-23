@@ -10,11 +10,11 @@ import Mathlib.LinearAlgebra.ExteriorPower.Basis
 /-!
 # Derived cap and contraction in smooth affine HKR
 
-For a smooth algebra over any commutative ground ring, diagonal self-Ext
-acts on genuine diagonal Tor by degree lowering. Apply scalar extension
-to the localized Yoneda morphism on the homotopy category and use the
-actual left-derived homology comparison. Neither defining this operation
-nor proving its right composition law uses the exterior coordinates.
+The cap on ordinary diagonal Ext/Tor is defined in RelativeDiagonalCap
+over the original enveloping algebra. For a smooth algebra, exact scalar
+extension carries this action to the localized projective resolution.
+The localized calculation uses neither exterior coordinates nor a new
+definition of cap.
 
 Evaluation in homological degree zero is ordinary evaluation on the
 reduced Koszul resolution. The native Yoneda product and degree-zero
@@ -23,7 +23,7 @@ in every degree, for the determinant pairing. This is the classical
 smooth affine contraction in the derived convention; no assertion about
 a separately signed bar convention or about global Todd corrections is
 made here. See Armenta, *On the cap product in Hochschild theory*,
-Theorem 4.2 and §5.2, and Calaque–Rossi–Van den Bergh, §3.1.1.
+Theorem 4.2 and Example 5.2, and Calaque–Rossi–Van den Bergh, §3.1.1.
 -/
 
 public section
@@ -133,7 +133,6 @@ universe u
 variable (R A : Type u) [CommRing R] [CommRing A] [Algebra R A] [Algebra.Smooth R A]
 
 private abbrev poly := Module.Dual A Ω[A⁄R]
-private abbrev ext := relativeCohomology R A (ModuleCat.of A A)
 
 def smoothH0Iso : relative R A 0 ≅ ModuleCat.of A A :=
   smoothAffineHKR R A 0 ≪≫ (exteriorPower.zeroEquiv A Ω[A⁄R]).toModuleIso
@@ -281,10 +280,11 @@ private theorem localCapToZero_component {n : ℕ}
     E, β, P, localScalarExt] using he
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem native_cap_evaluation (n : ℕ)
-    (x : relativeCohomology R A (D A) n) (w : relative R A n) :
+/-- Capping into degree zero is evaluation of the corresponding ordinary form. -/
+theorem smoothAffineCap_eval (n : ℕ)
+    (x : relativeCohomology R A (ModuleCat.of A A) n) (w : relative R A n) :
     (smoothH0Iso R A).hom (relativeCap R A x (add_zero n) w) =
-      smoothCohomologicalHKRHom R A (D A) n x ((smoothAffineHKR R A n).hom w) := by
+      smoothCohomologicalHKRHom R A (ModuleCat.of A A) n x ((smoothAffineHKR R A n).hom w) := by
   rw [relativeCap_eq_smoothAffineCap R A]
   let := HasDerivedCategory.standard (ModuleCat (smoothDiagonalEnvelope R A))
   obtain ⟨f, hf⟩ := exists_nativeCocycle (P R A) (smoothLocalExt R A n x)
@@ -321,7 +321,7 @@ theorem smoothAffineHKR_cap_pairing (i k : ℕ)
       exteriorPower.pairingDual A Ω[A⁄R] (i + k)
         (exteriorPower.wedge A (Module.Dual A Ω[A⁄R]) i k ((smoothAffineHKRClass R A i).symm x) y)
         ((smoothAffineHKR R A (i + k)).hom w) := by
-  let eval := native_cap_evaluation R A
+  let eval := smoothAffineCap_eval R A
   let y' := smoothAffineHKRClass R A k y
   let z := exteriorPower.wedge A (poly R A) i k ((smoothAffineHKRClass R A i).symm x) y
   have hc : x.comp y' (rfl : i + k = i + k) = smoothAffineHKRClass R A (i + k) z := by
@@ -381,7 +381,8 @@ theorem exteriorContraction_pairing (i k : ℕ) (x : ⋀[S]^i (Module.Dual S V))
   rw [LinearEquiv.symm_apply_apply]
   rfl
 
-private theorem exteriorPairing_separates (k : ℕ) {v w : ⋀[S]^k V}
+/-- Exterior forms are determined by their values on all determinant-pairing tests. -/
+theorem exteriorPairing_separates (k : ℕ) {v w : ⋀[S]^k V}
     (h : ∀ y, exteriorPower.pairingDual S V k y v = exteriorPower.pairingDual S V k y w) :
     v = w := by
   let : Module.Projective S (⋀[S]^k V) := exteriorPower_projective S V k
@@ -389,6 +390,24 @@ private theorem exteriorPairing_separates (k : ℕ) {v w : ⋀[S]^k V}
   ext f
   obtain ⟨y, rfl⟩ := (exteriorDualIso S V k).surjective f
   exact h y
+
+/-- Ordinary interior product as a bilinear operation in the polyvector
+and the form, using the existing exterior contraction in each fiber. -/
+def exteriorContractionLinear (i k : ℕ) :
+    (⋀[S]^i (Module.Dual S V)) →ₗ[S] (⋀[S]^(i + k) V) →ₗ[S] (⋀[S]^k V) where
+  toFun := exteriorContraction S V i k
+  map_add' x y := by
+    apply LinearMap.ext
+    intro w
+    apply exteriorPairing_separates S V k
+    intro z
+    simp only [LinearMap.add_apply, map_add, exteriorContraction_pairing]
+  map_smul' a x := by
+    apply LinearMap.ext
+    intro w
+    apply exteriorPairing_separates S V k
+    intro z
+    simp only [RingHom.id_apply, LinearMap.smul_apply, map_smul, exteriorContraction_pairing]
 
 end ExteriorContraction
 

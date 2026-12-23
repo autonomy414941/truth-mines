@@ -79,8 +79,10 @@ section Diagonal
 
 variable (R A : Type u) [CommRing R] [CommRing A] [Algebra R A]
 
-/-- The diagonal Ext/Tor cap over the original commutative enveloping
-algebra, defined before making any smoothness assumptions. -/
+/-- Cap on the ordinary diagonal Ext/Tor model over the original
+commutative enveloping algebra, without a smoothness assumption. The
+Tor side computes classical relative Hochschild homology when the
+algebra is flat over the ground ring. -/
 @[expose] def relativeCap {i n k : ℕ} (x : relativeCohomology R A (ModuleCat.of A A) i)
     (h : i + k = n) : relative R A n ⟶ relative R A k :=
   letI := HasDerivedCategory.standard (ModuleCat (Envelope R A))

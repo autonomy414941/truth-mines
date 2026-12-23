@@ -442,7 +442,8 @@ It uses the same chosen smooth diagonal data as the additive comparison.
 [HKR/RelativeDiagonalCap.lean](HKR/RelativeDiagonalCap.lean) defines
 `Hochschild.relativeCap` directly over the original enveloping algebra
 of any commutative algebra, using native diagonal Ext and genuine
-left-derived diagonal Tor. It applies scalar extension to the shifted
+left-derived diagonal Tor. The Tor model is classical relative Hochschild
+homology under the ground-flatness condition described above. It applies scalar extension to the shifted
 morphism on a projective resolution in the homotopy category. The
 operation is independent of the resolution, and the exact
 change-of-rings comparison intertwines it with the localized
@@ -453,15 +454,15 @@ as the identity. Its composition order is the order of `Ext.comp`.
 `Hochschild.smoothAffineHKR_cap`: in every degree, HKR carries this
 action to ordinary interior product on the exterior Kähler module.
 The operation `Hochschild.exteriorContraction` is defined using only
-exterior multiplication and the perfect determinant pairing; in
-degree one it is the existing Koszul contraction on `ExteriorAlgebra`.
+exterior multiplication and the perfect determinant pairing. Its bilinear form
+is `Hochschild.exteriorContractionLinear`; in degree one it is the existing Koszul contraction on `ExteriorAlgebra`.
 `Hochschild.smoothAffineHKR_cap_pairing` states the exact normalization:
 pairing the result of acting by `x` against `y` is evaluation of
 `x ∧ y` on the original form, with no degree sign or factorial.
 The calculation uses ordinary evaluation in degree zero on the reduced
 Koszul resolution together with the native Yoneda right-composition law.
 
-[Armenta, Theorem 4.2 and §5.2](https://arxiv.org/abs/1908.02255v2)
+[Armenta, Theorem 4.2 and Example 5.2](https://arxiv.org/abs/1908.02255v2)
 compares an unshifted projective-resolution lift with the ordinary bar
 cap, with the factor `(-1)^(i*k)` for a class of degree `i` acting from
 degree `i+k` to `k`, and computes ordinary contraction for polynomial
