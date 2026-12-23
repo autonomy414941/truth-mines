@@ -66,53 +66,40 @@ def sobolevEmbedConst (d : ℕ) (r : ℝ) : ℝ :=
 theorem sobolevEmbedConst_nonneg (d : ℕ) (r : ℝ) : 0 ≤ sobolevEmbedConst d r :=
   Real.sqrt_nonneg _
 
-/-- Cauchy–Schwarz bound for weighted Fourier coefficients: for `(d : ℝ) < 2 * r`, every finite
-sum satisfies `∑ k ∈ S, ⟨2π k⟩^{s - r} |û(k)| ≤ C_{d,r} ‖u‖_{H^s}`. -/
-private theorem sum_weight_mul_norm_coeff_le (hr : (d : ℝ) < 2 * r)
-    (f : PeriodicSobolev d s) (S : Finset (Fin d → ℤ)) :
-    ∑ k ∈ S, sobolevWeight (s - r) k * ‖f.coeff k‖ ≤ sobolevEmbedConst d r * ‖f‖ := by
-  have hcs :
-      (∑ k ∈ S, sobolevWeight (-r) k * ‖f.toWeighted k‖) ^ 2 ≤
-        (∑ k ∈ S, sobolevWeight (-r) k ^ 2) * ∑ k ∈ S, ‖f.toWeighted k‖ ^ 2 :=
-    Finset.sum_mul_sq_le_sq_mul_sq S (fun k => sobolevWeight (-r) k) (fun k => ‖f.toWeighted k‖)
-  have hw_le : ∑ k ∈ S, sobolevWeight (-r) k ^ 2 ≤
-      ∑' k : Fin d → ℤ, sobolevWeight (-r) k ^ 2 :=
-    (summable_sobolevWeight_neg_sq hr).sum_le_tsum S fun _ _ => sq_nonneg _
-  have hf_sum : Summable (fun k : Fin d → ℤ => ‖f.toWeighted k‖ ^ 2) :=
-    (f.summable_norm_sq).congr fun k => by rw [PeriodicSobolev.norm_toWeighted_eq, mul_pow, sobolevWeight_sq]
-  have hf_le : ∑ k ∈ S, ‖f.toWeighted k‖ ^ 2 ≤ ‖f‖ ^ 2 := by
-    refine (hf_sum.sum_le_tsum S fun _ _ => sq_nonneg _).trans_eq ?_
-    rw [PeriodicSobolev.norm_sq_eq_tsum]
-    refine tsum_congr fun k => by rw [PeriodicSobolev.norm_toWeighted_eq, mul_pow, sobolevWeight_sq]
-  have hsq :
-      (∑ k ∈ S, sobolevWeight (-r) k * ‖f.toWeighted k‖) ^ 2 ≤
-        (sobolevEmbedConst d r * ‖f‖) ^ 2 := by
-    calc (∑ k ∈ S, sobolevWeight (-r) k * ‖f.toWeighted k‖) ^ 2
-        ≤ (∑ k ∈ S, sobolevWeight (-r) k ^ 2) * ∑ k ∈ S, ‖f.toWeighted k‖ ^ 2 := hcs
-      _ ≤ (∑' k : Fin d → ℤ, sobolevWeight (-r) k ^ 2) * ‖f‖ ^ 2 :=
-          mul_le_mul hw_le hf_le (Finset.sum_nonneg fun _ _ => sq_nonneg _)
-            (tsum_nonneg fun _ => sq_nonneg _)
-      _ = (sobolevEmbedConst d r * ‖f‖) ^ 2 := by
-          rw [mul_pow, sobolevEmbedConst, Real.sq_sqrt (tsum_nonneg fun _ => sq_nonneg _)]
-  have hrew : ∑ k ∈ S, sobolevWeight (s - r) k * ‖f.coeff k‖ =
-      ∑ k ∈ S, sobolevWeight (-r) k * ‖f.toWeighted k‖ := by
-    refine Finset.sum_congr rfl fun k _ => ?_
-    rw [PeriodicSobolev.norm_toWeighted_eq, ← mul_assoc, ← sobolevWeight_add]
+/-- Cauchy–Schwarz bound for weighted Fourier coefficients via Mathlib's `lp.tsum_mul_le_mul_norm`. -/
+private theorem weight_mul_norm_coeff_holder (hr : (d : ℝ) < 2 * r) (f : PeriodicSobolev d s) :
+    Summable (fun k : Fin d → ℤ => sobolevWeight (s - r) k * ‖f.coeff k‖) ∧
+      ∑' k : Fin d → ℤ, sobolevWeight (s - r) k * ‖f.coeff k‖ ≤ sobolevEmbedConst d r * ‖f‖ := by
+  let w : FreqL2 d := ⟨fun k => (sobolevWeight (-r) k : ℂ), by
+    refine memℓp_gen ?_
+    simp only [ENNReal.toReal_ofNat, Real.rpow_two, Complex.norm_real,
+      Real.norm_of_nonneg (sobolevWeight_nonneg (-r) _)]
+    exact summable_sobolevWeight_neg_sq hr⟩
+  have hw_norm : ‖w‖ = sobolevEmbedConst d r := by
+    have hsq : ‖w‖ ^ 2 = ∑' k : Fin d → ℤ, sobolevWeight (-r) k ^ 2 := by
+      have h := lp.norm_rpow_eq_tsum (by rw [ENNReal.toReal_ofNat]; norm_num : (0 : ℝ) < (2 : ENNReal).toReal) w
+      simp only [ENNReal.toReal_ofNat, Real.rpow_two, w, Complex.norm_real,
+        Real.norm_of_nonneg (sobolevWeight_nonneg (-r) _)] at h
+      exact h
+    rw [sobolevEmbedConst, ← hsq, Real.sqrt_sq (norm_nonneg w)]
+  have hterm : (fun k : Fin d → ℤ => ‖w k‖ * ‖f.toWeighted k‖) =
+      fun k => sobolevWeight (s - r) k * ‖f.coeff k‖ := by
+    ext k
+    simp only [w, Complex.norm_real, Real.norm_of_nonneg (sobolevWeight_nonneg (-r) k),
+      PeriodicSobolev.norm_toWeighted_eq, ← mul_assoc, ← sobolevWeight_add]
     congr 2; ring
-  rw [hrew]
-  nlinarith [Finset.sum_nonneg fun k (_ : k ∈ S) =>
-    mul_nonneg (sobolevWeight_nonneg (-r) k) (norm_nonneg (f.toWeighted k)),
-    mul_nonneg (sobolevEmbedConst_nonneg d r) (norm_nonneg f)]
+  have h := lp.tsum_mul_le_mul_norm
+    (by rw [ENNReal.toReal_ofNat, Real.holderConjugate_iff]; norm_num) w f.toWeighted
+  rw [hterm, hw_norm] at h
+  exact h
 
 theorem summable_weight_mul_norm_coeff (hr : (d : ℝ) < 2 * r) (f : PeriodicSobolev d s) :
     Summable (fun k : Fin d → ℤ => sobolevWeight (s - r) k * ‖f.coeff k‖) :=
-  summable_of_sum_le
-    (fun k => mul_nonneg (sobolevWeight_nonneg (s - r) k) (norm_nonneg (f.coeff k)))
-    (sum_weight_mul_norm_coeff_le hr f)
+  (weight_mul_norm_coeff_holder hr f).1
 
 theorem tsum_weight_mul_norm_coeff_le (hr : (d : ℝ) < 2 * r) (f : PeriodicSobolev d s) :
     ∑' k : Fin d → ℤ, sobolevWeight (s - r) k * ‖f.coeff k‖ ≤ sobolevEmbedConst d r * ‖f‖ :=
-  (summable_weight_mul_norm_coeff hr f).tsum_le_of_sum_le (sum_weight_mul_norm_coeff_le hr f)
+  (weight_mul_norm_coeff_holder hr f).2
 
 theorem summable_norm_coeff (hs : (d : ℝ) < 2 * s) (f : PeriodicSobolev d s) :
     Summable (fun k : Fin d → ℤ => ‖f.coeff k‖) := by

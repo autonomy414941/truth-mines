@@ -199,55 +199,27 @@ theorem leraySymbol_inner_eq (k : Fin d → ℤ) (v w : Fin d → ℂ) :
 
 theorem sum_norm_sq_leraySymbol_le (k : Fin d → ℤ) (w : Fin d → ℂ) :
     ∑ i : Fin d, ‖leraySymbol k w i‖ ^ 2 ≤ ∑ i : Fin d, ‖w i‖ ^ 2 := by
-  have hpyth :
-      ∑ i : Fin d, ‖w i‖ ^ 2 =
-        ∑ i : Fin d, ‖leraySymbol k w i‖ ^ 2 +
-          ∑ i : Fin d, ‖Complex.I * (torusFreq k i : ℂ) * helmholtzPotentialSymbol k w‖ ^ 2 := by
-    have hinner :
-        ∑ i : Fin d, conj (w i) * w i =
-          ∑ i : Fin d, conj (leraySymbol k w i) * leraySymbol k w i +
-            ∑ i : Fin d,
-              conj (Complex.I * (torusFreq k i : ℂ) * helmholtzPotentialSymbol k w) *
-                (Complex.I * (torusFreq k i : ℂ) * helmholtzPotentialSymbol k w) := by
-      have horth :
-          ∑ i : Fin d, conj (leraySymbol k w i) *
-            (Complex.I * (torusFreq k i : ℂ) * helmholtzPotentialSymbol k w) = 0 := by
-        calc ∑ i : Fin d, conj (leraySymbol k w i) *
-                (Complex.I * (torusFreq k i : ℂ) * helmholtzPotentialSymbol k w)
-            = (Complex.I * helmholtzPotentialSymbol k w) *
-                conj (∑ i : Fin d, (torusFreq k i : ℂ) * leraySymbol k w i) := by
-                  rw [map_sum, Finset.mul_sum]
-                  refine Finset.sum_congr rfl fun i _ => by
-                    rw [map_mul, Complex.conj_ofReal]; ring
-          _ = 0 := by rw [sum_torusFreq_mul_leraySymbol, map_zero, mul_zero]
-      have horth' :
-          ∑ i : Fin d, conj (Complex.I * (torusFreq k i : ℂ) * helmholtzPotentialSymbol k w) *
-            leraySymbol k w i = 0 := by
-        have hconj := congr_arg conj horth
-        simp only [map_sum, map_mul, starRingEnd_self_apply, map_zero] at hconj
-        rw [← hconj]
-        exact Finset.sum_congr rfl fun i _ => by simp only [map_mul]; ring
-      calc ∑ i : Fin d, conj (w i) * w i
-          = ∑ i : Fin d,
-              conj (leraySymbol k w i + Complex.I * (torusFreq k i : ℂ) * helmholtzPotentialSymbol k w) *
-                (leraySymbol k w i + Complex.I * (torusFreq k i : ℂ) * helmholtzPotentialSymbol k w) := by
-                  refine Finset.sum_congr rfl fun i _ => by rw [← leraySymbol_decomp k w i]
-        _ = (∑ i : Fin d, conj (leraySymbol k w i) * leraySymbol k w i +
-              ∑ i : Fin d, conj (leraySymbol k w i) *
-                (Complex.I * (torusFreq k i : ℂ) * helmholtzPotentialSymbol k w)) +
-            (∑ i : Fin d, conj (Complex.I * (torusFreq k i : ℂ) * helmholtzPotentialSymbol k w) *
-                leraySymbol k w i +
-              ∑ i : Fin d,
-                conj (Complex.I * (torusFreq k i : ℂ) * helmholtzPotentialSymbol k w) *
-                  (Complex.I * (torusFreq k i : ℂ) * helmholtzPotentialSymbol k w)) := by
-              simp_rw [map_add, add_mul, mul_add, Finset.sum_add_distrib]
-        _ = _ := by rw [horth, horth', add_zero, zero_add]
-    have hre := congr_arg Complex.re hinner
-    have hnorm : ∀ z : ℂ, (conj z * z).re = ‖z‖ ^ 2 := fun z => by
-      rw [mul_comm, Complex.mul_conj', ← Complex.ofReal_pow, Complex.ofReal_re]
-    simpa only [Complex.re_sum, Complex.add_re, hnorm] using hre
-  linarith [Finset.sum_nonneg fun i (_ : i ∈ Finset.univ) =>
-    sq_nonneg ‖Complex.I * (torusFreq k i : ℂ) * helmholtzPotentialSymbol k w‖]
+  let a : EuclideanSpace ℂ (Fin d) := WithLp.toLp 2 (leraySymbol k w)
+  let b : EuclideanSpace ℂ (Fin d) :=
+    WithLp.toLp 2 fun i => Complex.I * (torusFreq k i : ℂ) * helmholtzPotentialSymbol k w
+  have hdecomp : WithLp.toLp 2 w = a + b := by
+    ext i
+    exact leraySymbol_decomp k w i
+  have horth : ⟪a, b⟫_ℂ = 0 := by
+    rw [PiLp.inner_apply]
+    calc ∑ i : Fin d, (Complex.I * (torusFreq k i : ℂ) * helmholtzPotentialSymbol k w) *
+            conj (leraySymbol k w i)
+        = (Complex.I * helmholtzPotentialSymbol k w) *
+            conj (∑ i : Fin d, (torusFreq k i : ℂ) * leraySymbol k w i) := by
+              rw [map_sum, Finset.mul_sum]
+              refine Finset.sum_congr rfl fun i _ => by
+                rw [map_mul, Complex.conj_ofReal]; ring
+      _ = 0 := by rw [sum_torusFreq_mul_leraySymbol, map_zero, mul_zero]
+  have hpyth := norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero a b horth
+  rw [← hdecomp, ← sq, ← sq, ← sq, PiLp.norm_sq_eq_of_L2, PiLp.norm_sq_eq_of_L2, PiLp.norm_sq_eq_of_L2] at hpyth
+  change ∑ i : Fin d, ‖leraySymbol k w i‖ ^ 2 ≤ ∑ i : Fin d, ‖w i‖ ^ 2
+  have hb_nn : 0 ≤ ∑ i : Fin d, ‖b i‖ ^ 2 := Finset.sum_nonneg fun i _ => sq_nonneg _
+  linarith
 
 theorem leraySymbol_neg_conj (k : Fin d → ℤ) (w : Fin d → ℂ) (i : Fin d) :
     leraySymbol (-k) (fun j => conj (w j)) i = conj (leraySymbol k w i) := by
