@@ -5,7 +5,8 @@ import Mathlib.Analysis.Calculus.Deriv.MeanValue
 /-!
 # `L²` stability of finite-energy Boussinesq solutions on the plane
 
-The bound involves the spatial gradients of only one of the two solutions.
+An approximate solution stays close to a regular solution, up to its residual. The bound involves
+the spatial gradients of the regular solution only.
 -/
 
 set_option autoImplicit false
@@ -15,7 +16,7 @@ open scoped Topology
 
 namespace TruthMines.BoussinesqPlaneBlowup
 
-variable {τ : ℝ} {u v : ℝ → Plane → Plane} {θ p φ q : ℝ → Plane → ℝ}
+variable {τ : ℝ} {u v f : ℝ → Plane → Plane} {θ p φ q g : ℝ → Plane → ℝ}
 
 /-- A linear differential inequality on the open interval, with continuity up to the ends. -/
 theorem le_exp_of_hasDerivAt_le {S S' : ℝ → ℝ} {K ε : ℝ} (hK : 0 < K)
@@ -48,21 +49,24 @@ theorem le_exp_of_hasDerivAt_le {S S' : ℝ → ℝ} {K ε : ℝ} (hK : 0 < K)
         rw [← mul_assoc, ← Real.exp_add]; simp
     _ ≤ _ := by gcongr
 
-/-- **`L²` stability.** The energy of the difference of two finite-energy solutions grows at most
-exponentially, at a rate depending only on the gradients of the second solution. -/
-theorem energy_stability (h₁ : IsRegularSolution τ u θ p) (h₂ : IsRegularSolution τ v φ q)
+/-- **`L²` stability.** The energy of the difference of an approximate and a regular solution grows
+at most exponentially, at a rate depending only on the gradients of the regular solution. -/
+theorem energy_stability (h₁ : IsApproximateSolution τ u θ p f g)
+    (h₂ : IsRegularSolution τ v φ q) {ρ : ℝ} (hρ : 0 ≤ ρ)
+    (hres : ∀ t ∈ Ioo 0 τ, Integrable (residualDensity f g t) ∧ ∫ x, residualDensity f g t x ≤ ρ)
     {L : ℝ} (hL : 0 ≤ L) (hLv : ∀ t ∈ Ioo 0 τ, ∀ x, ‖fderiv ℝ (v t) x‖ ≤ L)
     (hLφ : ∀ t ∈ Ioo 0 τ, ∀ x, ‖fderiv ℝ (φ t) x‖ ≤ L) {t : ℝ} (ht : t ∈ Icc 0 τ) :
     ∫ x, energyDensity u v θ φ t x ≤
-      Real.exp ((1 + 3 * L) * t) * ∫ x, energyDensity u v θ φ 0 x := by
+      Real.exp ((2 + 3 * L) * t) * ((∫ x, energyDensity u v θ φ 0 x) + ρ) := by
   obtain ⟨U, hU⟩ := h₁.bound_u
   obtain ⟨M, hM0, hM⟩ := exists_energy_bound h₁ h₂
   obtain ⟨P, hP0, hP⟩ := exists_pressure_bound h₁ h₂
   obtain ⟨C₀, hC₀, hcut⟩ := exists_norm_fderiv_cutoff_le
   have h0 : (0 : ℝ) ∈ Icc 0 τ := ⟨le_rfl, ht.1.trans ht.2⟩
   have hU0 : 0 ≤ U := (norm_nonneg _).trans (hU 0 h0 0)
-  set K := 1 + 3 * L with hK
+  set K := 2 + 3 * L with hK
   have hKpos : 0 < K := by positivity
+  have hK1 : 1 ≤ K := by rw [hK]; linarith
   set e : ℝ → Plane → ℝ := energyDensity u v θ φ with he
   set F : ℕ → ℝ → ℝ := fun k s => ∫ x, cutoff ((2 : ℝ) ^ k) x * e s x with hF
   have h2k : ∀ k : ℕ, (0 : ℝ) < 2 ^ k := fun k => by positivity
@@ -85,9 +89,9 @@ theorem energy_stability (h₁ : IsRegularSolution τ u θ p) (h₂ : IsRegularS
   -- the averaged inequality at a fixed Young parameter
   have hsum : ∀ l : ℝ, 0 < l → ∀ n : ℕ,
       (∑ k ∈ Finset.range n, F k t) ≤ Real.exp (K * t) * (n * ∫ x, e 0 x) +
-        Real.exp (K * t) / K * (n * (128 * C₀ * P * l) + (2 * C₀ * l⁻¹ * M + 2 * C₀ * U * M)) := by
+        Real.exp (K * t) / K * (n * (ρ + 128 * C₀ * P * l) + (2 * C₀ * l⁻¹ * M + 2 * C₀ * U * M)) := by
     intro l hl n
-    set ε := n * (128 * C₀ * P * l) + (2 * C₀ * l⁻¹ * M + 2 * C₀ * U * M) with hε
+    set ε := n * (ρ + 128 * C₀ * P * l) + (2 * C₀ * l⁻¹ * M + 2 * C₀ * U * M) with hε
     have hε0 : 0 ≤ ε := by positivity
     have hrate : ∀ s ∈ Ioo 0 τ,
         ∑ k ∈ Finset.range n, ∫ x, cutoff ((2 : ℝ) ^ k) x * deriv (fun s => e s x) s ≤
@@ -109,12 +113,13 @@ theorem energy_stability (h₁ : IsRegularSolution τ u θ p) (h₂ : IsRegularS
               rw [one_div, inv_pow]; ring
           _ ≤ C₀ * U * M * 2 := by gcongr; exact sum_geometric_two_le n
           _ = _ := by ring
-      calc _ ≤ ∑ k ∈ Finset.range n, (K * F k s + (2 * C₀ * (64 * l * P +
+      calc _ ≤ ∑ k ∈ Finset.range n, (K * F k s + ρ + (2 * C₀ * (64 * l * P +
               l⁻¹ * ∫ x in annulus ((2 : ℝ) ^ k), ‖u s x - v s x‖ ^ 2) +
                 C₀ * U / (2 : ℝ) ^ k * M)) :=
             Finset.sum_le_sum fun k _ => localized_rate_le h₁ h₂ hs hL (hLv s hs) (hLφ s hs)
               (hU s hsI) hC₀ hcut (h2k k) hl (hP s hs).1 (hP s hs).2 (hM s hsI).1 (hM s hsI).2
-        _ = K * (∑ k ∈ Finset.range n, F k s) + (n * (128 * C₀ * P * l) +
+              (hres s hs).1 (hres s hs).2
+        _ = K * (∑ k ∈ Finset.range n, F k s) + (n * (ρ + 128 * C₀ * P * l) +
               2 * C₀ * l⁻¹ * (∑ k ∈ Finset.range n,
                 ∫ x in annulus ((2 : ℝ) ^ k), ‖u s x - v s x‖ ^ 2) +
               ∑ k ∈ Finset.range n, C₀ * U / (2 : ℝ) ^ k * M) := by
@@ -151,12 +156,12 @@ theorem energy_stability (h₁ : IsRegularSolution τ u θ p) (h₂ : IsRegularS
       rw [cutoff_eq_one (h2k k) hk, one_mul]
   have hces := hlim.cesaro
   have hfix : ∀ l : ℝ, 0 < l → ∫ x, e t x ≤ Real.exp (K * t) * (∫ x, e 0 x) +
-      Real.exp (K * t) / K * (128 * C₀ * P * l) := by
+      Real.exp (K * t) / K * (ρ + 128 * C₀ * P * l) := by
     intro l hl
     have hR : Tendsto (fun n : ℕ => Real.exp (K * t) * (∫ x, e 0 x) +
-        Real.exp (K * t) / K * (128 * C₀ * P * l + (n : ℝ)⁻¹ * (2 * C₀ * l⁻¹ * M + 2 * C₀ * U * M)))
+        Real.exp (K * t) / K * (ρ + 128 * C₀ * P * l + (n : ℝ)⁻¹ * (2 * C₀ * l⁻¹ * M + 2 * C₀ * U * M)))
         atTop (𝓝 (Real.exp (K * t) * (∫ x, e 0 x) +
-          Real.exp (K * t) / K * (128 * C₀ * P * l + 0 * (2 * C₀ * l⁻¹ * M + 2 * C₀ * U * M)))) :=
+          Real.exp (K * t) / K * (ρ + 128 * C₀ * P * l + 0 * (2 * C₀ * l⁻¹ * M + 2 * C₀ * U * M)))) :=
       ((((tendsto_inv_atTop_nhds_zero_nat (𝕜 := ℝ)).mul_const _).const_add _).const_mul _).const_add _
     rw [zero_mul, add_zero] at hR
     refine le_of_tendsto_of_tendsto hces hR ?_
@@ -168,10 +173,13 @@ theorem energy_stability (h₁ : IsRegularSolution τ u θ p) (h₂ : IsRegularS
   set c := Real.exp (K * t) / K * (128 * C₀ * P) with hc
   have hc0 : 0 ≤ c := by positivity
   refine (hfix (ε / (c + 1)) (by positivity)).trans ?_
-  gcongr
-  calc Real.exp (K * t) / K * (128 * C₀ * P * (ε / (c + 1))) = c / (c + 1) * ε := by
-        rw [hc]; ring
-    _ ≤ 1 * ε := by gcongr; rw [div_le_one (by positivity)]; linarith
-    _ = ε := one_mul ε
+  have h1 : Real.exp (K * t) / K * ρ ≤ Real.exp (K * t) * ρ := by
+    gcongr; exact div_le_self (Real.exp_pos _).le hK1
+  have h2 : Real.exp (K * t) / K * (128 * C₀ * P * (ε / (c + 1))) ≤ ε := by
+    calc _ = c / (c + 1) * ε := by rw [hc]; ring
+      _ ≤ 1 * ε := by gcongr; rw [div_le_one (by positivity)]; linarith
+      _ = ε := one_mul ε
+  rw [mul_add, mul_add]
+  linarith
 
 end TruthMines.BoussinesqPlaneBlowup

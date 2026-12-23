@@ -79,23 +79,24 @@ noncomputable def energyDensity (u v : ℝ → Plane → Plane) (θ φ : ℝ →
 theorem inner_gradient (f : Plane → ℝ) (x w : Plane) : ⟪w, gradient f x⟫ = fderiv ℝ f x w := by
   rw [real_inner_comm]; exact InnerProductSpace.toDual_symm_apply
 
-variable {τ t : ℝ} {u v : ℝ → Plane → Plane} {θ p φ q : ℝ → Plane → ℝ}
+variable {τ t : ℝ} {u v f : ℝ → Plane → Plane} {θ p φ q g : ℝ → Plane → ℝ}
 
-theorem contDiffOn_energyDensity (h₁ : IsRegularSolution τ u θ p)
+theorem contDiffOn_energyDensity (h₁ : IsApproximateSolution τ u θ p f g)
     (h₂ : IsRegularSolution τ v φ q) :
     ContDiffOn ℝ 1 (Function.uncurry (energyDensity u v θ φ)) (Ioo 0 τ ×ˢ univ) :=
   ((h₁.contDiffOn_u.sub h₂.contDiffOn_u).norm_sq ℝ).add
     ((h₁.contDiffOn_θ.sub h₂.contDiffOn_θ).pow 2)
 
 /-- Material derivative of the energy density along the first velocity. -/
-theorem energy_pointwise (h₁ : IsRegularSolution τ u θ p) (h₂ : IsRegularSolution τ v φ q)
+theorem energy_pointwise (h₁ : IsApproximateSolution τ u θ p f g) (h₂ : IsRegularSolution τ v φ q)
     (ht : t ∈ Ioo 0 τ) (x : Plane) :
     deriv (fun s => energyDensity u v θ φ s x) t +
         fderiv ℝ (energyDensity u v θ φ t) x (u t x) =
       2 * (θ t x - φ t x) * (u t x - v t x) 1
         - 2 * ⟪u t x - v t x, fderiv ℝ (v t) x (u t x - v t x)⟫
         - 2 * (θ t x - φ t x) * fderiv ℝ (φ t) x (u t x - v t x)
-        - 2 * (fderiv ℝ (p t) x (u t x - v t x) - fderiv ℝ (q t) x (u t x - v t x)) := by
+        - 2 * (fderiv ℝ (p t) x (u t x - v t x) - fderiv ℝ (q t) x (u t x - v t x))
+        + 2 * (⟪u t x - v t x, f t x⟫ + (θ t x - φ t x) * g t x) := by
   have hu := (hasDerivAt_slice h₁.contDiffOn_u ht x).differentiableAt.hasDerivAt
   have hv := (hasDerivAt_slice h₂.contDiffOn_u ht x).differentiableAt.hasDerivAt
   have hθ := (hasDerivAt_slice h₁.contDiffOn_θ ht x).differentiableAt.hasDerivAt
@@ -124,10 +125,10 @@ theorem energy_pointwise (h₁ : IsRegularSolution τ u θ p) (h₂ : IsRegularS
   have s1 := h₁.transport t ht x
   have s2 := h₂.transport t ht x
   have a1 : deriv (fun s => u s x) t =
-      θ t x • e₂ - gradient (p t) x - fderiv ℝ (u t) x (u t x) := by rw [← m1]; abel
+      θ t x • e₂ + f t x - gradient (p t) x - fderiv ℝ (u t) x (u t x) := by rw [← m1]; abel
   have a2 : deriv (fun s => v s x) t =
       φ t x • e₂ - gradient (q t) x - fderiv ℝ (v t) x (v t x) := by rw [← m2]; abel
-  have b1 : deriv (fun s => θ s x) t = -fderiv ℝ (θ t) x (u t x) := by linarith
+  have b1 : deriv (fun s => θ s x) t = g t x - fderiv ℝ (θ t) x (u t x) := by linarith
   have b2 : deriv (fun s => φ s x) t = -fderiv ℝ (φ t) x (v t x) := by linarith
   have he : ⟪u t x - v t x, e₂⟫ = (u t x - v t x) 1 := by
     simp [e₂, EuclideanSpace.inner_single_right]

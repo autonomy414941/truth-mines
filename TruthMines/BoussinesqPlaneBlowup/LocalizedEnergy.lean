@@ -12,7 +12,7 @@ open scoped RealInnerProductSpace
 
 namespace TruthMines.BoussinesqPlaneBlowup
 
-variable {τ t : ℝ} {u v : ℝ → Plane → Plane} {θ p φ q : ℝ → Plane → ℝ}
+variable {τ t : ℝ} {u v f : ℝ → Plane → Plane} {θ p φ q g : ℝ → Plane → ℝ}
 
 theorem energyDensity_nonneg (t : ℝ) (x : Plane) : 0 ≤ energyDensity u v θ φ t x := by
   unfold energyDensity; positivity
@@ -21,7 +21,7 @@ theorem norm_sub_sq_le_energyDensity (t : ℝ) (x : Plane) :
     ‖u t x - v t x‖ ^ 2 ≤ energyDensity u v θ φ t x := by
   unfold energyDensity; nlinarith [sq_nonneg (θ t x - φ t x)]
 
-theorem continuous_energyDensity (h₁ : IsRegularSolution τ u θ p)
+theorem continuous_energyDensity (h₁ : IsApproximateSolution τ u θ p f g)
     (h₂ : IsRegularSolution τ v φ q) (ht : t ∈ Icc 0 τ) :
     Continuous (energyDensity u v θ φ t) := by
   have hs : ∀ {F : Type} [TopologicalSpace F] {f : ℝ → Plane → F},
@@ -31,7 +31,8 @@ theorem continuous_energyDensity (h₁ : IsRegularSolution τ u θ p)
     (((hs h₁.continuousOn_θ).sub (hs h₂.continuousOn_θ)).pow 2)
 
 /-- The energy of the difference is finite, uniformly in time. -/
-theorem exists_energy_bound (h₁ : IsRegularSolution τ u θ p) (h₂ : IsRegularSolution τ v φ q) :
+theorem exists_energy_bound (h₁ : IsApproximateSolution τ u θ p f g)
+    (h₂ : IsRegularSolution τ v φ q) :
     ∃ M : ℝ, 0 ≤ M ∧ ∀ t ∈ Icc 0 τ, Integrable (energyDensity u v θ φ t) ∧
       ∫ x, energyDensity u v θ φ t x ≤ M := by
   obtain ⟨C₁, hC₁⟩ := h₁.energy
@@ -64,7 +65,7 @@ theorem exists_energy_bound (h₁ : IsRegularSolution τ u θ p) (h₂ : IsRegul
   linarith
 
 /-- The pressure gradient of the difference is square integrable, uniformly in time. -/
-theorem exists_pressure_bound (h₁ : IsRegularSolution τ u θ p)
+theorem exists_pressure_bound (h₁ : IsApproximateSolution τ u θ p f g)
     (h₂ : IsRegularSolution τ v φ q) :
     ∃ P : ℝ, 0 ≤ P ∧ ∀ t ∈ Ioo 0 τ,
       Integrable (fun x => ‖fderiv ℝ (fun y => p t y - q t y) x‖ ^ 2) ∧
@@ -95,18 +96,20 @@ theorem exists_pressure_bound (h₁ : IsRegularSolution τ u θ p)
   simp only [integral_const_mul]
   linarith
 
-/-- The energy localized at scale `R` grows at rate at most `1 + 3 L`, up to fluxes through one
-annulus. -/
-theorem localized_rate_le (h₁ : IsRegularSolution τ u θ p) (h₂ : IsRegularSolution τ v φ q)
-    (ht : t ∈ Ioo 0 τ) {L U C₀ R l P M : ℝ} (hL : 0 ≤ L)
+/-- The energy localized at scale `R` grows at rate at most `2 + 3 L`, up to the residual and to
+fluxes through one annulus. -/
+theorem localized_rate_le (h₁ : IsApproximateSolution τ u θ p f g)
+    (h₂ : IsRegularSolution τ v φ q)
+    (ht : t ∈ Ioo 0 τ) {L U C₀ R l P M ρ : ℝ} (hL : 0 ≤ L)
     (hLv : ∀ x, ‖fderiv ℝ (v t) x‖ ≤ L) (hLφ : ∀ x, ‖fderiv ℝ (φ t) x‖ ≤ L)
     (hU : ∀ x, ‖u t x‖ ≤ U) (hC₀ : 0 < C₀)
     (hcut : ∀ R : ℝ, 0 < R → ∀ x, ‖fderiv ℝ (cutoff R) x‖ ≤ C₀ / R) (hR : 0 < R) (hl : 0 < l)
     (hPi : Integrable fun x => ‖fderiv ℝ (fun y => p t y - q t y) x‖ ^ 2)
     (hP : ∫ x, ‖fderiv ℝ (fun y => p t y - q t y) x‖ ^ 2 ≤ P)
-    (hei : Integrable (energyDensity u v θ φ t)) (hM : ∫ x, energyDensity u v θ φ t x ≤ M) :
+    (hei : Integrable (energyDensity u v θ φ t)) (hM : ∫ x, energyDensity u v θ φ t x ≤ M)
+    (hri : Integrable (residualDensity f g t)) (hr : ∫ x, residualDensity f g t x ≤ ρ) :
     ∫ x, cutoff R x * deriv (fun s => energyDensity u v θ φ s x) t ≤
-      (1 + 3 * L) * (∫ x, cutoff R x * energyDensity u v θ φ t x) +
+      (2 + 3 * L) * (∫ x, cutoff R x * energyDensity u v θ φ t x) + ρ +
         (2 * C₀ * (64 * l * P + l⁻¹ * ∫ x in annulus R, ‖u t x - v t x‖ ^ 2) + C₀ * U / R * M) := by
   have hU0 : 0 ≤ U := (norm_nonneg _).trans (hU 0)
   have hut := contDiff_slice h₁.contDiffOn_u ht
@@ -126,7 +129,7 @@ theorem localized_rate_le (h₁ : IsRegularSolution τ u θ p) (h₂ : IsRegular
   have he : ContDiff ℝ 1 (energyDensity u v θ φ t) :=
     contDiff_slice (contDiffOn_energyDensity h₁ h₂) ht
   have hpt : ∀ x, deriv (fun s => energyDensity u v θ φ s x) t ≤
-      (1 + 3 * L) * energyDensity u v θ φ t x
+      (2 + 3 * L) * energyDensity u v θ φ t x + residualDensity f g t x
         - 2 * fderiv ℝ (fun y => p t y - q t y) x (u t x - v t x)
         - fderiv ℝ (energyDensity u v θ φ t) x (u t x) := by
     intro x
@@ -154,7 +157,11 @@ theorem localized_rate_le (h₁ : IsRegularSolution τ u θ p) (h₂ : IsRegular
       nlinarith [sq_nonneg (|η| - ‖w‖), sq_abs η]
     have d' : L * (2 * (|η| * ‖w‖)) ≤ L * (η ^ 2 + ‖w‖ ^ 2) := by gcongr
     have b' := (abs_le.mp b).1
+    have r1 : 2 * ⟪w, f t x⟫ ≤ ‖w‖ ^ 2 + ‖f t x‖ ^ 2 := by
+      nlinarith [real_inner_le_norm w (f t x), sq_nonneg (‖w‖ - ‖f t x‖)]
+    have r2 : 2 * (η * g t x) ≤ η ^ 2 + g t x ^ 2 := by nlinarith [sq_nonneg (η - g t x)]
     rw [hDπ, hE]
+    unfold residualDensity
     nlinarith [mul_nonneg hL (sq_nonneg η), mul_nonneg hL (sq_nonneg ‖w‖)]
   have hχ := contDiff_cutoff R
   have hχs := hasCompactSupport_cutoff hR
@@ -165,24 +172,34 @@ theorem localized_rate_le (h₁ : IsRegularSolution τ u θ p) (h₂ : IsRegular
       cutoff R x * fderiv ℝ (fun y => p t y - q t y) x (u t x - v t x) :=
     (hχ.continuous.mul ((hπ.continuous_fderiv one_ne_zero).clm_apply
       hw.continuous)).integrable_of_hasCompactSupport hχs.mul_right
+  have ir : Integrable fun x => cutoff R x * residualDensity f g t x :=
+    hri.bdd_mul hχ.continuous.aestronglyMeasurable (c := 1) (Filter.Eventually.of_forall fun x => by
+      rw [Real.norm_of_nonneg (cutoff_nonneg R x)]; exact cutoff_le_one R x)
+  have irle : ∫ x, cutoff R x * residualDensity f g t x ≤ ρ := by
+    refine (integral_mono ir hri fun x => ?_).trans hr
+    exact mul_le_of_le_one_left (by unfold residualDensity; positivity) (cutoff_le_one R x)
   have i3 : Integrable fun x => cutoff R x * fderiv ℝ (energyDensity u v θ φ t) x (u t x) :=
     (hχ.continuous.mul ((he.continuous_fderiv one_ne_zero).clm_apply
       hut.continuous)).integrable_of_hasCompactSupport hχs.mul_right
   have hstep : ∫ x, cutoff R x * deriv (fun s => energyDensity u v θ φ s x) t ≤
-      ∫ x, ((1 + 3 * L) * (cutoff R x * energyDensity u v θ φ t x)
+      ∫ x, ((2 + 3 * L) * (cutoff R x * energyDensity u v θ φ t x)
+        + cutoff R x * residualDensity f g t x
         - 2 * (cutoff R x * fderiv ℝ (fun y => p t y - q t y) x (u t x - v t x))
         - cutoff R x * fderiv ℝ (energyDensity u v θ φ t) x (u t x)) := by
-    refine integral_mono i0 (((i1.const_mul _).sub (i2.const_mul 2)).sub i3) fun x => ?_
+    refine integral_mono i0 ((((i1.const_mul _).add ir).sub (i2.const_mul 2)).sub i3) fun x => ?_
     have := mul_le_mul_of_nonneg_left (hpt x) (cutoff_nonneg R x)
     dsimp only
     linarith
-  have j1 : Integrable fun x => (1 + 3 * L) * (cutoff R x * energyDensity u v θ φ t x) :=
+  have j0 : Integrable fun x => (2 + 3 * L) * (cutoff R x * energyDensity u v θ φ t x) :=
     i1.const_mul _
+  have j1 : Integrable fun x => (2 + 3 * L) * (cutoff R x * energyDensity u v θ φ t x)
+      + cutoff R x * residualDensity f g t x := j0.add ir
   have j2 : Integrable fun x =>
       2 * (cutoff R x * fderiv ℝ (fun y => p t y - q t y) x (u t x - v t x)) := i2.const_mul 2
-  have j3 : Integrable fun x => (1 + 3 * L) * (cutoff R x * energyDensity u v θ φ t x)
+  have j3 : Integrable fun x => (2 + 3 * L) * (cutoff R x * energyDensity u v θ φ t x)
+      + cutoff R x * residualDensity f g t x
       - 2 * (cutoff R x * fderiv ℝ (fun y => p t y - q t y) x (u t x - v t x)) := j1.sub j2
-  rw [integral_sub j3 i3, integral_sub j1 j2, integral_const_mul, integral_const_mul,
+  rw [integral_sub j3 i3, integral_sub j1 j2, integral_add j0 ir, integral_const_mul, integral_const_mul,
     integral_cutoff_mul_fderiv hχ hχs he hut (h₁.div_free t ht)] at hstep
   have f1 := pressure_flux_le hπ hPi hw hdiv hC₀ hcut hR hl
   have f2 := convective_flux_le hei (energyDensity_nonneg t) hU hC₀ hcut hR
