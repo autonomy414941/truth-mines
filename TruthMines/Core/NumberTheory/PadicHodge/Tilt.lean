@@ -52,6 +52,13 @@ theorem untiltRoot_succ_pow (n : ℕ) (x : PreTilt R p) :
   rw [untiltRoot_apply, untiltRoot_apply, Function.iterate_succ_apply', ← map_pow,
     frobeniusEquiv_symm_pow_p]
 
+/-- An element of the tilt is determined by the untilts of its roots. -/
+theorem ext_untiltRoot {x y : PreTilt R p}
+    (h : ∀ n, untiltRoot n x = untiltRoot n y) : x = y := by
+  refine Perfection.ext fun n => ?_
+  have := congrArg (Ideal.Quotient.mk (span {(p : R)})) (h n)
+  rwa [mk_untiltRoot, mk_untiltRoot] at this
+
 omit [IsAdicComplete (span {(p : R)}) R] in
 /-- A compatible sequence of `p`-power roots in `R` defines an element of the tilt. -/
 theorem exists_coeff_eq_of_roots (f : ℕ → R) (hf : ∀ n, f (n + 1) ^ p = f n) :
