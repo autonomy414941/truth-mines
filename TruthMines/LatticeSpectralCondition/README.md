@@ -30,7 +30,11 @@ must be positive semidefinite on every finite set and the time ray
 $f(n,0)$ must be bounded. The shift for a tilted plane corresponds to
 a site mirror at the adjacent integer value of $t+x_i$. The axial
 shift is the bond reflection. Pointwise sign, spatial permutation
-symmetry and a scaling limit are unnecessary.
+symmetry and a scaling limit are unnecessary. Sokal lists these three
+reflection geometries in item (l) of his model hypotheses, citing
+Fröhlich, Israel, Lieb and Simon (reference 55). The scalar theorem
+assumes the matrix tests. This package verifies the reflection inputs
+for the Wilson application below.
 
 The conclusion constructs a finite positive measure representing
 $G(n,a)$ by the moments $r^n\prod_i u_i^{a_i}$ for $n\ge 0$.
@@ -45,6 +49,9 @@ Thus, for $V=\sum_i v_i$, a momentum-only lower bound on $D(r)$
 is $V/(1+V/8)^d$ by distinguishing $D(r)\ge V$ and $D(r)<V$.
 This also bounds the infimum over a nonempty momentum fiber, without a
 hypothesis on the presence of a pole or even a conditional density.
+Take the maximum of this bound and the component bounds $v_i$. For
+example, at $V=12$ in three dimensions each $v_i$ equals 4, whereas
+$V/(1+V/8)^3$ is less than 1.
 
 [Observables](Observables.lean), `Reflection.spectral_condition`,
 works on the closed union of the supports for a family of local
@@ -62,6 +69,9 @@ $u_i=\exp(iak_i)$ and $M=am$. Along every convergent sequence of
 physical energies, momenta and mass parameters as $a\downarrow0$,
 the limits satisfy $m^2+\sum_i k_i^2\le E^2$. This is a statement
 about spectral points. It does not construct a limiting field.
+In the same file, `scaled_two_point_spectral_condition` goes directly
+from a sequence of reflected lattice kernels to measures representing
+them and $|k|\le E$ for every convergent scaling of support points.
 
 ## How the components add
 
@@ -124,7 +134,9 @@ Hilbert space.
 
 The temporal mass input here is the
 [existing strong-coupling theorem](../YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/StrongCoupling.lean).
-The dispersion estimate can be weak at large lattice energies.
+For instance, if $q\le 4/25$, the temporal estimate gives
+$D\ge M^2\ge 4.41$. Then $D((1+D/8)^3-1)\ge 12\ge\sum_i v_i$,
+so the summed inequality adds no restriction in this range.
 `Wilson.physical_dispersion` states the separate assumptions needed
 outside this regime. No positive lower bound at zero momentum in the
 weak-coupling limit or common diagonal reflection positivity of arbitrary

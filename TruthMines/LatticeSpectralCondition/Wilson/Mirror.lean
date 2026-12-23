@@ -28,11 +28,6 @@ theorem mirror_involutive : Function.Involutive (mirror i (G := G)) := by
   have he : (edge i e).2 = perm i e.2 := rfl
   by_cases h : reversed i e.2 <;> simp only [mirror, he, reversed_perm, h, edge_edge] <;> simp
 
-theorem mirror_boundary (u : LinkField G) {e : LinkZ4} (he : level i e = 0) :
-    mirror i u e = u e := by
-  obtain ⟨h1,h2⟩ := edge_fixed i he
-  simp [mirror, h1, h2]
-
 theorem continuous_mirror [TopologicalSpace G] [IsTopologicalGroup G] :
     Continuous (mirror i (G := G)) := by
   apply continuous_pi

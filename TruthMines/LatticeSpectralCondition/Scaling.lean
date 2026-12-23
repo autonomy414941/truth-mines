@@ -94,4 +94,42 @@ theorem scaling_bound {d : ℕ} {E m : ℕ → ℝ} {k : Fin d → ℕ → ℝ}
   have hn := div_le_div_of_nonneg_right (h n) (sq_nonneg (a n))
   rwa [add_div, Finset.sum_div, mul_pow, mul_div_cancel_left₀ _ (pow_ne_zero _ (hp n).ne')] at hn
 
+open MeasureTheory
+
+/-- Sokal's limiting spectral condition directly from the lattice matrices.
+For each lattice the measure is chosen once, for all sequences of points
+on its support. Neither convergence of measures nor a Fourier density is
+required. -/
+theorem scaled_two_point_spectral_condition {d : ℕ} (hd : d ≤ 3)
+    (G : ℕ → ℤ × (Fin d → ℤ) → ℂ)
+    (ht : ∀ j, Reflected (fun n b => G j (n,b)))
+    (hr : ∀ j (i : Fin d), Reflected (fun n b => G j (tilt i n b))) :
+    ∃ ν : ℕ → FiniteMeasure (Box d),
+      (∀ j n b, (∫ p, mode n b p ∂(ν j : Measure (Box d))) = G j (n,b)) ∧
+      ∀ (a E : ℕ → ℝ) (k : Fin d → ℕ → ℝ) (p : ℕ → Box d)
+        (energy : ℝ) (momentum : Fin d → ℝ),
+        Tendsto a atTop (𝓝 0) → (∀ j, 0 < a j) →
+        Tendsto E atTop (𝓝 energy) → (∀ i, Tendsto (k i) atTop (𝓝 (momentum i))) →
+        (∀ j, p j ∈ (ν j : Measure (Box d)).support) →
+        (∀ j, (p j).1.val = Real.exp (-(a j * E j))) →
+        (∀ j i, ((p j).2 i : ℂ) = Complex.exp ((a j * k i j : ℝ) * Complex.I)) →
+        Real.sqrt (∑ i, momentum i ^ 2) ≤ energy := by
+  choose ν hm hs using fun j => spectral_condition_le_three hd (G j) (ht j) (hr j)
+  refine ⟨ν, hm, ?_⟩
+  intro a E k p energy momentum ha hp he hk hsu hE hk'
+  have hpos : 0 ≤ energy := by
+    apply ge_of_tendsto' he
+    intro j
+    have hu := (p j).1.property.2
+    rw [hE, Real.exp_le_one_iff, neg_nonpos] at hu
+    exact nonneg_of_mul_nonneg_right hu (hp j)
+  apply Real.sqrt_le_iff.mpr
+  refine ⟨hpos, ?_⟩
+  suffices h : (0 : ℝ)^2 + ∑ i, momentum i ^ 2 ≤ energy^2 by simpa using h
+  refine scaling_bound (m := fun _ => 0) ha hp he tendsto_const_nhds hk (fun j => ?_)
+  have h0 : 0 < (p j).1.val := by rw [hE j]; exact Real.exp_pos _
+  have hn := (hs j _ (hsu j)).2 h0
+  simp only [hE j, hk' j] at hn
+  simpa using hn
+
 end TruthMines.LatticeSpectralCondition

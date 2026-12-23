@@ -82,11 +82,6 @@ theorem pairing_hermitian {M : Matrix (Slot ι) (Slot ι) ℂ}
   rw [h.apply]
   ring
 
-theorem pairing_add_right {M : Matrix (Slot ι) (Slot ι) ℂ} (h : M.IsHermitian)
-    (p q r : Tests ι) : pairing M p (q+r) = pairing M p q + pairing M p r := by
-  rw [← pairing_hermitian h, pairing_add_left, star_add, pairing_hermitian h,
-    pairing_hermitian h]
-
 variable {F : Correlation ι} (h : Positive F)
 
 /-- Use the ordinary OS completion of the reflected Gram matrix. -/

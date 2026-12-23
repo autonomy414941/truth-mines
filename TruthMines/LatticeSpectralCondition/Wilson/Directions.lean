@@ -34,10 +34,6 @@ theorem displacement_add (a b : Offset) :
   funext k
   exact Fin.cases rfl (fun j => by simp) k
 
-theorem displacement_sub (a b : Offset) :
-    displacement (a-b) = displacement a - displacement b := by
-  rw [eq_sub_iff_add_eq, ← displacement_add, sub_add_cancel]
-
 theorem displacement_translate {G : Type*} (n : ℤ) (a : Fin 3 → ℤ) (u : LinkField G) :
     latticeTranslate (displacement (n,a)) u =
       latticeTranslate (spatialOffset a) (translate n u) := by
