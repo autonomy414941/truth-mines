@@ -168,6 +168,27 @@ the regulator. The estimates do not require optimal extrema
 The enclosure is an exact-real statement, not an executable
 implementation or a bit-complexity bound.
 
+[Heights/LocalNeronHeightRealAGM.lean](Heights/LocalNeronHeightRealAGM.lean)
+proves real Bost–Mestre correctness and certified truncation, following
+[Müller–Stoll, §5](https://doi.org/10.1112/S1461157016000139) and
+[Bradshaw, §6.1](https://www.sagemath.org/files/thesis/bradshaw-thesis-2010.pdf#page=54).
+`IsBostMestreSeed` records actual roots, changes of Weierstrass coordinates,
+and the homogeneous isogeny and doubling equations for the supplied
+point. It never refers to the unknown height. A constant seed requires
+doubling to the identity; otherwise the nonnegative x-coordinate and
+both logarithmic scales come from those equations. Every real point has
+a seed and every such seed gives valid intervals.
+
+For the positive split chart, the finite upper endpoint has lower allowance
+`(4/3) * 2^N * (a_N / b_N - 1)`. If the initial ratio is at most
+`2^(2^m)`, the width at step `m+n` is bounded by an explicit multiple of
+`2^(m+n) * (1/8)^(2^n)`. This differs from the linear Tate-series
+truncation above and does not use the unrestricted initial-gap estimate
+displayed before (5.5) of the paper's arXiv v2. The normalized real-place
+entry certifies the existing number-field local Néron-height summand,
+with the width divided by two. No bit-complexity bound, certified
+floating-point implementation, or complex-place AGM is asserted.
+
 [Heights/LocalTateReconstruction.lean](Heights/LocalTateReconstruction.lean)
 formalizes exact finite-place reconstruction for a specified completion of
 a number field, following [Müller–Stoll, Algorithm 4.4 and Proposition 4.5](https://arxiv.org/pdf/1509.08748#page=6).
@@ -199,23 +220,6 @@ compactification, including at points with singular reduction.
 [LocalReduction/ProjectivePointChart.lean](LocalReduction/ProjectivePointChart.lean)
 identifies the infinity neighborhood filter with the usual projective
 coordinates $z=-x/y$, $w=-1/y$, on the chart containing the identity.
-[Heights/LocalNeronHeightRealAGM.lean](Heights/LocalNeronHeightRealAGM.lean)
-proves real Bost–Mestre correctness and certified truncation, with the
-normalization of [Müller–Stoll, §5](https://doi.org/10.1112/S1461157016000139)
-and [Bradshaw, §6.1](https://www.sagemath.org/files/thesis/bradshaw-thesis-2010.pdf#page=54).
-Native Weierstrass changes of variables and the genuine two-isogeny Kummer
-maps reduce every real equation and point, including the exceptional doubling
-case, to an exact value or the nonnegative split chart. The algorithm reuses
-Mathlib's AGM sequence and exact quartic duplication. For the split chart,
-a finite upper endpoint has lower allowance
-`(4/3) * 2^N * (a_N / b_N - 1)`. The ratio first contracts by a square root
-and contracts quadratically once it is at most two. The proof does not use
-the unrestricted initial-gap estimate displayed before (5.5).
-The same intervals, with the discriminant normalization, certify the existing
-local Néron-height summand at any real place of a number field. This is a
-correctness and truncation theorem, not a bit-complexity bound, certified
-floating-point implementation, or complex-place AGM.
-
 [Heights/LocalNeronFunction.lean](Heights/LocalNeronFunction.lean) proves the
 duplication characterization of
 [Silverman, C.18, Proposition 18.1(i)–(iii)](https://www.math.ens.psl.eu/~obenoist/refs/Silverman.pdf#page=465)

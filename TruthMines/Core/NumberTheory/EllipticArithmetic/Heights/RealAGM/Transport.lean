@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.NumberTheory.EllipticArithmetic.Heights.LocalNeronHeight
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.Heights.LocalTateOrbit
 import Mathlib.Topology.Order.Compact
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
@@ -23,48 +23,6 @@ open TateKummer
 
 noncomputable section
 
-private theorem iterDup_rep (W : WeierstrassCurve ℝ) (P : W.toAffine.Point) (n : ℕ) :
-    ∃ c : ℝ, c ≠ 0 ∧ (duplicationLift W)^[n] P.xRep = c • ((2 ^ n : ℕ) • P).xRep := by
-  induction n with
-  | zero => exact ⟨1,one_ne_zero,by simp⟩
-  | succ n ih =>
-    have hm : (2 ^ (n+1) : ℕ) • P = (2 : ℕ) • ((2 ^ n : ℕ) • P) := by
-      rw [pow_succ,mul_nsmul]
-    rw [hm,Function.iterate_succ_apply']
-    exact duplicationLift_eq_smul_of_rep W ih
-
-/-- The genuine homogeneous duplication lift is nonzero at every step of an actual point orbit. -/
-theorem iterDup_ne_zero (W : WeierstrassCurve ℝ) (P : W.toAffine.Point) (n : ℕ) :
-    (duplicationLift W)^[n] P.xRep ≠ 0 := by
-  obtain ⟨c,hc,h⟩ := iterDup_rep W P n
-  rw [h]
-  exact smul_ne_zero hc ((2 ^ n : ℕ) • P).xRep_ne_zero
-
-private theorem iterDup_log_eq (v : AbsoluteValue ℝ ℝ)
-    (W : WeierstrassCurve ℝ) (P : W.toAffine.Point) (n : ℕ) :
-    (1/4 : ℝ)^n * Real.log (radius v ((duplicationLift W)^[n] P.xRep)) =
-      Real.log (radius v P.xRep) + ∑ j ∈ Finset.range n, localTateSeriesTerm v W P j := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    have hlog := logDuplicationRatio_eq_of_scaled_representative v W ((2 ^ n : ℕ) • P)
-      (iterDup_rep W P n)
-    rw [Finset.sum_range_succ, ← add_assoc, ← ih, localTateSeriesTerm, hlog, Function.iterate_succ_apply',
-      pow_succ]
-    ring
-
-/-- The log-radius limit of repeated genuine Kummer duplication is the existing local Tate height in the full x-height convention. -/
-theorem iterDup_log_tendsto (v : AbsoluteValue ℝ ℝ)
-    (W : WeierstrassCurve ℝ) [W.IsElliptic] (P : W.toAffine.Point) :
-    Tendsto (fun n ↦ (1/4 : ℝ)^n * Real.log (radius v ((duplicationLift W)^[n] P.xRep)))
-      atTop (𝓝 (2 * localNumberFieldNeronTateHeight v W P)) := by
-  have htarget : 2 * localNumberFieldNeronTateHeight v W P =
-      Real.log (radius v P.xRep) + ∑' j, localTateSeriesTerm v W P j := by
-    unfold localNumberFieldNeronTateHeight radius
-    ring
-  simp_rw [iterDup_log_eq,htarget]
-  exact tendsto_const_nhds.add ((summable_localTateSeriesTerm v W P).hasSum.tendsto_sum_nat)
-
 private theorem iterDup_smul (W : WeierstrassCurve ℝ) (x : Fin 2 → ℝ) (c : ℝ) (n : ℕ) :
     (duplicationLift W)^[n] (c • x) =
       c^(4^n : ℕ) • (duplicationLift W)^[n] x := by
@@ -78,21 +36,13 @@ private theorem normalizedIterDup_log_smul (v : AbsoluteValue ℝ ℝ)
     (W : WeierstrassCurve ℝ) (P : W.toAffine.Point) (c : ℝ) (hc : c ≠ 0) (n : ℕ) :
     (1/4 : ℝ)^n * Real.log (radius v ((duplicationLift W)^[n] (c • P.xRep))) =
       Real.log (v c) + (1/4 : ℝ)^n * Real.log (radius v ((duplicationLift W)^[n] P.xRep)) := by
-  rw [iterDup_smul, logRadius_smul _ (pow_ne_zero _ hc) (iterDup_ne_zero W P n),
+  rw [iterDup_smul, logRadius_smul _ (pow_ne_zero _ hc) (iterate_duplicationLift_xRep_ne_zero W P n),
     v.map_pow,Real.log_pow]
   push_cast
   have h : (1/4 : ℝ)^n * (4:ℝ)^n = 1 := by
     rw [← mul_pow]
     norm_num
   linear_combination (Real.log (v c)) * h
-
-/-- A discrepancy bounded by a constant times the duplication-decay factor vanishes. -/
-theorem comparePowerLog (f g : ℕ → ℝ) (C : ℝ)
-    (h : ∀ n, ‖f n - g n‖ ≤ (1/4 : ℝ)^n * C) :
-    Tendsto (fun n ↦ f n - g n) atTop (𝓝 0) := by
-  have hd := (tendsto_pow_atTop_nhds_zero_of_lt_one
-    (by norm_num : (0:ℝ) ≤ 1/4) (by norm_num : (1/4:ℝ) < 1)).mul_const C
-  exact squeeze_zero_norm' (.of_forall h) (by simpa only [zero_mul] using hd)
 
 /-- A homogeneous semiconjugacy of the actual quartics transports local Tate heights with its representative scale. -/
 theorem tateHeight_semiconjugacy (v : AbsoluteValue ℝ ℝ)
@@ -113,18 +63,19 @@ theorem tateHeight_semiconjugacy (v : AbsoluteValue ℝ ℝ)
     | succ n ih => rw [Function.iterate_succ_apply',Function.iterate_succ_apply',ih,hΦ]
   have hF : Tendsto F atTop (𝓝 (Real.log (v c)+2*localNumberFieldNeronTateHeight v V Q)) := by
     simp_rw [F,hPQ,normalizedIterDup_log_smul v V Q c hc]
-    exact tendsto_const_nhds.add (iterDup_log_tendsto v V Q)
+    exact tendsto_const_nhds.add (orbitLog_tendsto v V Q)
   have hG : Tendsto G atTop (𝓝 (2*localNumberFieldNeronTateHeight v W P)) :=
-    iterDup_log_tendsto v W P
-  have hdiff := comparePowerLog F (fun n ↦ e * G n) C (fun n ↦ by
-    have heq : F n - e * G n = (1/4:ℝ)^n *
-        (Real.log (radius v (Φ ((duplicationLift W)^[n] P.xRep))) -
-          e * Real.log (radius v ((duplicationLift W)^[n] P.xRep))) := by
-      unfold F G
-      rw [hIter]
-      ring
-    rw [heq, norm_mul, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (by positivity : 0 ≤ (1/4:ℝ)^n)]
-    exact mul_le_mul_of_nonneg_left (hbound _ (iterDup_ne_zero W P n)) (by positivity))
+    orbitLog_tendsto v W P
+  have hE := scaled_error_tendsto_zero (g := fun n ↦
+    Real.log (radius v (Φ ((duplicationLift W)^[n] P.xRep))) -
+      e * Real.log (radius v ((duplicationLift W)^[n] P.xRep))) (C := C)
+    (fun n ↦ hbound _ (iterate_duplicationLift_xRep_ne_zero W P n))
+  have hdiff : Tendsto (fun n ↦ F n - e * G n) atTop (𝓝 0) := by
+    convert hE using 1
+    funext n
+    unfold F G orbitFactor
+    rw [hIter]
+    ring
   exact sub_eq_zero.mp (tendsto_nhds_unique (hF.sub (hG.const_mul e)) hdiff)
 
 private theorem realKummerRadius_eq_norm (X : Fin 2 → ℝ) :
@@ -191,19 +142,11 @@ theorem tateHeight_same_xRep (W : WeierstrassCurve ℝ) [W.IsElliptic]
     (P Q : W.toAffine.Point) (h : P.xRep = Q.xRep) :
     localNumberFieldNeronTateHeight (NormedField.toAbsoluteValue ℝ) W P =
       localNumberFieldNeronTateHeight (NormedField.toAbsoluteValue ℝ) W Q := by
-  have hP := iterDup_log_tendsto (NormedField.toAbsoluteValue ℝ) W P
+  have hP := orbitLog_tendsto (NormedField.toAbsoluteValue ℝ) W P
+  have hQ := orbitLog_tendsto (NormedField.toAbsoluteValue ℝ) W Q
+  unfold orbitLog at hP hQ
   rw [h] at hP
-  have hQ := iterDup_log_tendsto (NormedField.toAbsoluteValue ℝ) W Q
   linarith only [tendsto_nhds_unique hP hQ]
-
-/-- The unnormalized real local Tate summand at the identity is zero. -/
-theorem localTateReal_zero (W : WeierstrassCurve ℝ) :
-    localNumberFieldNeronTateHeight (NormedField.toAbsoluteValue ℝ) W 0 = 0 := by
-  change (1/2:ℝ)*(Real.log (radius (NormedField.toAbsoluteValue ℝ)
-      (0 : W.toAffine.Point).xRep) +
-        ∑' n, localTateSeriesTerm (NormedField.toAbsoluteValue ℝ) W 0 n) = 0
-  rw [radius_fin_two]
-  simp [localTateSeriesTerm, logDuplicationRatio_zero, Affine.Point.xRep]
 
 /-- The real local Tate summand in the full x-height convention of Müller–Stoll. -/
 abbrev rawHeight (W : WeierstrassCurve ℝ) (P : W.toAffine.Point) : ℝ :=

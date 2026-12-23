@@ -152,16 +152,21 @@ theorem stageModel_isElliptic (b a : ℝ≥0) (hb : 0 < b) (hba : b < a) (n : �
 def agmError (b a : ℝ≥0) (N : ℕ) : ℝ :=
   (4/3 : ℝ)*(2:ℝ)^N*(stageRatio b a N-1)
 
+/-- A bound on the input ratio certifies entry to the quadratic regime. -/
+theorem stageRatio_le_two_of_initial_bound (b a : ℝ≥0) (hb : 0 < b) (hba : b < a)
+    (m : ℕ) (h : stageRatio b a 0 ≤ (2:ℝ)^(2^m : ℕ)) :
+    stageRatio b a m ≤ 2 := by
+  by_contra! hg
+  have h1 : (2:ℝ)^(2^m : ℕ) < stageRatio b a m^(2^m : ℕ) :=
+    pow_lt_pow_left₀ hg (by norm_num) (pow_ne_zero _ (by decide))
+  exact (lt_irrefl _) (h1.trans_le ((agmRatio_power_le b a hb hba m).trans h))
+
 private theorem agmRatio_burnin_exists (b a : ℝ≥0) (hb : 0 < b) (hba : b < a) :
     ∃ m, stageRatio b a m ≤ 2 := by
   obtain ⟨m,h⟩ := pow_unbounded_of_one_lt (stageRatio b a 0) (by norm_num : (1:ℝ)<2)
-  refine ⟨m,?_⟩
-  by_contra! hg
   have h0 : (2:ℝ)^m ≤ (2:ℝ)^(2^m : ℕ) :=
     pow_le_pow_right₀ (by norm_num) m.lt_two_pow_self.le
-  have h1 : (2:ℝ)^(2^m : ℕ) < stageRatio b a m^(2^m : ℕ) :=
-    pow_lt_pow_left₀ hg (by norm_num) (pow_ne_zero _ (by decide))
-  exact (lt_irrefl _) (h.trans_le (h0.trans (h1.le.trans (agmRatio_power_le b a hb hba m))))
+  exact ⟨m, stageRatio_le_two_of_initial_bound b a hb hba m (h.le.trans h0)⟩
 
 /-- The local-height allowance is doubly exponentially small after the AGM ratio reaches two. -/
 theorem agmError_after_burnin (b a : ℝ≥0) (hb : 0 < b) (hba : b < a)

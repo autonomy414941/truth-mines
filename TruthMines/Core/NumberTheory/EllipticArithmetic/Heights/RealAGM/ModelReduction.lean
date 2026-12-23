@@ -30,19 +30,21 @@ noncomputable section
 
 private theorem unitChartTate (W V : WeierstrassCurve ℝ) [W.IsElliptic]
     (C : VariableChange ℝ) (hC : C.u = 1) (e : C • W = V) (P : W.toAffine.Point) :
-    ∃ Q : V.toAffine.Point, localNumberFieldNeronTateHeight (NormedField.toAbsoluteValue ℝ) W P =
-      localNumberFieldNeronTateHeight (NormedField.toAbsoluteValue ℝ) V Q := by
-  by_cases hP : P = 0
-  · exact ⟨0,by rw [hP,localTateReal_zero,localTateReal_zero]⟩
+    localNumberFieldNeronTateHeight (NormedField.toAbsoluteValue ℝ) W P =
+      localNumberFieldNeronTateHeight (NormedField.toAbsoluteValue ℝ) V
+        (affCast e ((variableChangePointEquiv C W).symm P)) := by
+  rw [localHeight_affCast]
   let E := variableChangePointEquiv C W
   let Q : (C • W).toAffine.Point := E.symm P
+  change _ = localNumberFieldNeronTateHeight (NormedField.toAbsoluteValue ℝ) _ Q
+  by_cases hP : P = 0
+  · have hQ : Q = 0 := by simp [Q,hP]
+    rw [hP,hQ,localNumberFieldNeronTateHeight_zero,localNumberFieldNeronTateHeight_zero]
   have hEQ : E Q = P := E.apply_symm_apply P
   have hQ : Q ≠ 0 := by
     intro hh
     rw [hh,E.map_zero] at hEQ
     exact hP hEQ.symm
-  refine ⟨affCast e Q,?_⟩
-  rw [localHeight_affCast]
   have H := localTateHeight_variableChange (NormedField.toAbsoluteValue ℝ) C W Q hQ
   change localNumberFieldNeronTateHeight (NormedField.toAbsoluteValue ℝ) W (E Q) = _ at H
   rw [hEQ,hC,Units.val_one,map_one,Real.log_one,add_zero] at H
@@ -84,22 +86,41 @@ private theorem realCubic_root (u v w : ℝ) : ∃ r : ℝ, r^3+u*r^2+v*r+w=0 :=
     (show 0 ∈ Set.Icc (f (-R)) (f R) from ⟨hLeft,hRight⟩)
   exact ⟨r,by dsimp [f] at hr'; linarith only [hr']⟩
 
-private theorem exists_real_root_chart (W : WeierstrassCurve ℝ) :
-    ∃ (C : VariableChange ℝ) (u v : ℝ), C.u=1 ∧ C • W = rootModel u v := by
-  let U := W.a₂ + W.a₁^2/4
-  let V := W.a₄ + W.a₁*W.a₃/2
-  let J := W.a₆ + W.a₃^2/4
-  obtain ⟨r,H⟩ := realCubic_root U V J
-  let C : VariableChange ℝ := ⟨1,r,-W.a₁/2,-(W.a₃+r*W.a₁)/2⟩
-  refine ⟨C,U+3*r,V+2*U*r+3*r^2,rfl,?_⟩
+/-- The completed-square cubic, whose real roots give real 2-torsion coordinates. -/
+def centeredCubic (W : WeierstrassCurve ℝ) (r : ℝ) : ℝ :=
+  r^3 + (W.a₂+W.a₁^2/4)*r^2 + (W.a₄+W.a₁*W.a₃/2)*r + (W.a₆+W.a₃^2/4)
+
+/-- Complete the square and translate the chosen root to the origin. -/
+def rootChartChange (W : WeierstrassCurve ℝ) (r : ℝ) : VariableChange ℝ :=
+  ⟨1,r,-W.a₁/2,-(W.a₃+r*W.a₁)/2⟩
+
+/-- The quadratic coefficient after translating the chosen root. -/
+def chartU (W : WeierstrassCurve ℝ) (r : ℝ) : ℝ := W.a₂ + W.a₁^2/4 + 3*r
+
+/-- The linear coefficient after translating the chosen root. -/
+def chartV (W : WeierstrassCurve ℝ) (r : ℝ) : ℝ :=
+  W.a₄ + W.a₁*W.a₃/2 + 2*(W.a₂ + W.a₁^2/4)*r + 3*r^2
+
+/-- The explicit unit-scale chart determined by an actual root. -/
+theorem rootChart_eq (W : WeierstrassCurve ℝ) (r : ℝ) (hr : centeredCubic W r = 0) :
+    rootChartChange W r • W = rootModel (chartU W r) (chartV W r) := by
   ext
-  · simp [C,rootModel,variableChange_a₁]; ring
-  · simp [C,rootModel,U,variableChange_a₂]; ring
-  · simp [C,rootModel,variableChange_a₃]; ring
-  · simp [C,rootModel,U,V,variableChange_a₄]; ring
-  · simp [C,rootModel,variableChange_a₆]
-    dsimp [U,V,J] at H
-    linear_combination H
+  · simp [rootChartChange,rootModel,variableChange_a₁]; ring
+  · simp [rootChartChange,rootModel,chartU,variableChange_a₂]; ring
+  · simp [rootChartChange,rootModel,variableChange_a₃]; ring
+  · simp [rootChartChange,rootModel,chartV,variableChange_a₄]; ring
+  · simp [rootChartChange,rootModel,variableChange_a₆]
+    unfold centeredCubic at hr
+    linear_combination hr
+
+/-- The native point obtained from the explicit root chart. -/
+def rootChartPoint (W : WeierstrassCurve ℝ) (P : W.toAffine.Point) (r : ℝ)
+    (hr : centeredCubic W r=0) : (rootModel (chartU W r) (chartV W r)).toAffine.Point :=
+  affCast (rootChart_eq W r hr) ((variableChangePointEquiv (rootChartChange W r) W).symm P)
+
+private theorem exists_centeredCubic_root (W : WeierstrassCurve ℝ) :
+    ∃ r, centeredCubic W r=0 :=
+  realCubic_root (W.a₂+W.a₁^2/4) (W.a₄+W.a₁*W.a₃/2) (W.a₆+W.a₃^2/4)
 
 private theorem rootModel_of_unitChart_elliptic (W : WeierstrassCurve ℝ) [W.IsElliptic]
     (C : VariableChange ℝ) (hC : C.u = 1) (u v : ℝ) (e : C • W = rootModel u v) :
@@ -107,10 +128,28 @@ private theorem rootModel_of_unitChart_elliptic (W : WeierstrassCurve ℝ) [W.Is
   rw [(rootModel u v).isElliptic_iff, ← e, variableChange_Δ,hC]
   simpa using (W.isElliptic_iff).mp (inferInstance : W.IsElliptic)
 
+/-- Translate a specified x-coordinate to zero, with no scaling. -/
+def splitChartChange (r : ℝ) : VariableChange ℝ := ⟨1,r,0,0⟩
+
+/-- The two positive AGM parameters are the square roots of differences of ordered real roots. -/
+structure SplitChart (u v : ℝ) (b a : ℝ≥0) where
+  lower : ℝ
+  middle : ℝ
+  upper : ℝ
+  lower_lt_middle : lower < middle
+  middle_lt_upper : middle < upper
+  a_sq : (a:ℝ)^2 = upper-lower
+  b_sq : (b:ℝ)^2 = upper-middle
+  model_eq : splitChartChange upper • rootModel u v = stageModel b a 0
+
+/-- The native point in a specified split chart. -/
+def SplitChart.point {u v : ℝ} {b a : ℝ≥0} (C : SplitChart u v b a)
+    (P : (rootModel u v).toAffine.Point) : (stageModel b a 0).toAffine.Point :=
+  affCast C.model_eq ((variableChangePointEquiv (splitChartChange C.upper) (rootModel u v)).symm P)
+
 private theorem sorted_roots_chart (u v l m r : ℝ) (hlm : l < m) (hmr : m < r)
     (hu : u = -(l+m+r)) (hv : v = l*m+l*r+m*r) (hz : l*m*r=0) :
-    ∃ (C : VariableChange ℝ) (b a : ℝ≥0),
-      0 < b ∧ b < a ∧ C.u=1 ∧ C • rootModel u v = stageModel b a 0 := by
+    ∃ b a : ℝ≥0, 0 < b ∧ b < a ∧ Nonempty (SplitChart u v b a) := by
   have hs : 0 < r-l := sub_pos.mpr (hlm.trans hmr)
   have ht : 0 < r-m := sub_pos.mpr hmr
   let a : ℝ≥0 := ⟨Real.sqrt (r-l),Real.sqrt_nonneg _⟩
@@ -119,21 +158,20 @@ private theorem sorted_roots_chart (u v l m r : ℝ) (hlm : l < m) (hmr : m < r)
   have hb2 : (b:ℝ)^2=r-m := Real.sq_sqrt ht.le
   have hB : 0 < b := Real.sqrt_pos.mpr ht
   have hBA : b < a := Real.sqrt_lt_sqrt ht.le (by linarith only [hlm])
-  let C : VariableChange ℝ := ⟨1,r,0,0⟩
-  refine ⟨C,b,a,hB,hBA,rfl,?_⟩
+  let C := splitChartChange r
+  refine ⟨b,a,hB,hBA,⟨⟨l,m,r,hlm,hmr,ha2,hb2,?_⟩⟩⟩
   change C • rootModel u v = rootModel ((a:ℝ)^2+(b:ℝ)^2) ((a:ℝ)^2*(b:ℝ)^2)
   rw [ha2,hb2]
   ext
-  · simp [C,rootModel,variableChange_a₁]
-  · simp [C,rootModel,variableChange_a₂,hu]; ring
-  · simp [C,rootModel,variableChange_a₃]
-  · simp [C,rootModel,variableChange_a₄,hu,hv]; ring
-  · simp [C,rootModel,variableChange_a₆,hu,hv]
+  · simp [C,splitChartChange,rootModel,variableChange_a₁]
+  · simp [C,splitChartChange,rootModel,variableChange_a₂,hu]; ring
+  · simp [C,splitChartChange,rootModel,variableChange_a₃]
+  · simp [C,splitChartChange,rootModel,variableChange_a₄,hu,hv]; ring
+  · simp [C,splitChartChange,rootModel,variableChange_a₆,hu,hv]
     linear_combination hz
 
 private theorem split_discr_chart (u v : ℝ) (hv : v ≠ 0) (hD : 0 < u^2-4*v) :
-    ∃ (C : VariableChange ℝ) (b a : ℝ≥0),
-      0 < b ∧ b < a ∧ C.u=1 ∧ C • rootModel u v = stageModel b a 0 := by
+    ∃ b a : ℝ≥0, 0 < b ∧ b < a ∧ Nonempty (SplitChart u v b a) := by
   let d := Real.sqrt (u^2-4*v)
   let L := (-u-d)/2
   let R := (-u+d)/2
@@ -211,56 +249,98 @@ private theorem rootModel_params (u v : ℝ) [hW : (rootModel u v).IsElliptic] :
   rw [rootModel_disc] at h
   exact ⟨fun hv ↦ h (by rw [hv]; ring), fun hD ↦ h (by rw [hD,mul_zero])⟩
 
-private theorem rawHeight_rootQuot (u v : ℝ) (hv : v ≠ 0) (hd : u^2-4*v ≠ 0)
-    [hW : (rootModel u v).IsElliptic] (P : (rootModel u v).toAffine.Point) :
-    ∃ (Q : (rootModel (-2*u) (u^2-4*v)).toAffine.Point) (c : ℝ),
-      c ≠ 0 ∧ rawHeight (rootModel u v) P =
+private theorem rawHeight_rootQuot (u v : ℝ) (hv : v ≠ 0)
+    [hW : (rootModel u v).IsElliptic] [hV : (rootModel (-2*u) (u^2-4*v)).IsElliptic]
+    (P : (rootModel u v).toAffine.Point) (Q : (rootModel (-2*u) (u^2-4*v)).toAffine.Point)
+    (c : ℝ) (hc : c ≠ 0) (hPQ : rootQuot u v P.xRep = c • Q.xRep) :
+    rawHeight (rootModel u v) P =
         (Real.log ‖c‖ + rawHeight (rootModel (-2*u) (u^2-4*v)) Q)/2 := by
-  let _ : (rootModel (-2*u) (u^2-4*v)).IsElliptic :=
-    rootModel_proper _ _ hd (by
-      rw [show (-2*u)^2-4*(u^2-4*v)=16*v by ring]
-      exact mul_ne_zero (by norm_num) hv)
-  obtain ⟨Q,c,hc,hPQ⟩ := rootQuot_point u v hv P
   obtain ⟨C,hC⟩ := rootQuot_log_distortion u v hv
   have hH := tateHeight_semiconjugacy (NormedField.toAbsoluteValue ℝ)
     (rootModel u v) (rootModel (-2*u) (u^2-4*v)) P Q (rootQuot u v) 2 C c hc hPQ
     (rootQuot_semiconjugate u v) hC
   change Real.log ‖c‖ + rawHeight _ Q = 2 * rawHeight _ P at hH
-  exact ⟨Q,c,hc,by linarith only [hH]⟩
+  linarith only [hH]
+
+/-- The coordinate-only reduction of a rooted real curve, including the precise
+isogeny scale when the real curve has only one real 2-torsion root. -/
+inductive RootedReduction (u v : ℝ) (P : (rootModel u v).toAffine.Point)
+    (b a : ℝ≥0) : (stageModel b a 0).toAffine.Point → ℝ → ℝ → Prop
+  | split (hD : 0 < u^2-4*v) (C : SplitChart u v b a) :
+      RootedReduction u v P b a (C.point P) 0 1
+  | nonsplit (hD : u^2-4*v < 0) (Q : (rootModel (-2*u) (u^2-4*v)).toAffine.Point)
+      (c : ℝ) (hc : c ≠ 0) (hq : rootQuot u v P.xRep = c • Q.xRep)
+      (C : SplitChart (-2*u) (u^2-4*v) b a) :
+      RootedReduction u v P b a (C.point Q) (Real.log ‖c‖/2) (1/2)
+
+private theorem rooted_reduction_sound {u v : ℝ} [hW : (rootModel u v).IsElliptic]
+    {P : (rootModel u v).toAffine.Point}
+    {b a : ℝ≥0} {Q : (stageModel b a 0).toAffine.Point} {δ k : ℝ}
+    (h : RootedReduction u v P b a Q δ k) :
+    0 < k ∧ k ≤ 1 ∧ rawHeight (rootModel u v) P = δ+k*rawHeight (stageModel b a 0) Q := by
+  cases h with
+  | split hD C =>
+    have he := unitChartTate _ _ (splitChartChange C.upper) rfl C.model_eq P
+    change _ = localNumberFieldNeronTateHeight (NormedField.toAbsoluteValue ℝ) _ (C.point P) at he
+    refine ⟨zero_lt_one,le_rfl,?_⟩
+    simp [rawHeight,he]
+  | nonsplit hD T c hc he C =>
+    have hvp : 0 < v := by nlinarith only [hD,sq_nonneg u]
+    have hd' : 0 < (-2*u)^2-4*(u^2-4*v) := by nlinarith only [hvp]
+    let _ : (rootModel (-2*u) (u^2-4*v)).IsElliptic := rootModel_proper _ _ hD.ne (ne_of_gt hd')
+    have hq := rawHeight_rootQuot u v hvp.ne' P T c hc he
+    have hh := unitChartTate _ _ (splitChartChange C.upper) rfl C.model_eq T
+    change _ = localNumberFieldNeronTateHeight (NormedField.toAbsoluteValue ℝ) _ (C.point T) at hh
+    refine ⟨by norm_num,by norm_num,?_⟩
+    rw [hq]
+    unfold rawHeight
+    rw [hh]
+    ring
 
 private theorem rooted_real_to_split (u v : ℝ) [hW : (rootModel u v).IsElliptic]
     (P : (rootModel u v).toAffine.Point) :
     ∃ (b a : ℝ≥0) (Q : (stageModel b a 0).toAffine.Point) (δ k : ℝ),
-      0 < b ∧ b < a ∧ 0 < k ∧ k ≤ 1 ∧
-      rawHeight (rootModel u v) P = δ+k*rawHeight (stageModel b a 0) Q := by
+      0 < b ∧ b < a ∧ RootedReduction u v P b a Q δ k := by
   obtain ⟨hv,hD⟩ := rootModel_params u v
   obtain hd | hd := lt_or_gt_of_ne hD
-  · obtain ⟨Q,c,hc,h⟩ := rawHeight_rootQuot u v hv hD P
-    have hvp : 0 < v := by nlinarith only [hd,sq_nonneg u]
+  · have hvp : 0 < v := by nlinarith only [hd,sq_nonneg u]
     have hd' : 0 < (-2*u)^2-4*(u^2-4*v) := by nlinarith only [hvp]
     let _ : (rootModel (-2*u) (u^2-4*v)).IsElliptic := rootModel_proper _ _ hD (ne_of_gt hd')
-    obtain ⟨C,b,a,hb,hba,hu,e⟩ := split_discr_chart _ _ hD hd'
-    obtain ⟨Q',hQ⟩ := unitChartTate _ _ C hu e Q
-    refine ⟨b,a,Q',Real.log ‖c‖/2,1/2,hb,hba,by norm_num,by norm_num,?_⟩
-    rw [h]
-    unfold rawHeight
-    rw [hQ]
-    ring
-  · obtain ⟨C,b,a,hb,hba,hu,e⟩ := split_discr_chart u v hv hd
-    obtain ⟨Q,hQ⟩ := unitChartTate _ _ C hu e P
-    refine ⟨b,a,Q,0,1,hb,hba,zero_lt_one,le_rfl,?_⟩
-    simp [rawHeight,hQ]
+    obtain ⟨T,c,hc,hq⟩ := rootQuot_point u v hv P
+    obtain ⟨b,a,hb,hba,⟨C⟩⟩ := split_discr_chart _ _ hD hd'
+    exact ⟨b,a,C.point T,Real.log ‖c‖/2,1/2,hb,hba,.nonsplit hd T c hc hq C⟩
+  · obtain ⟨b,a,hb,hba,⟨C⟩⟩ := split_discr_chart u v hv hd
+    exact ⟨b,a,C.point P,0,1,hb,hba,.split hd C⟩
 
-/-- Any real Weierstrass point has a local-height reduction to an actual split real model, using a two-isogeny only in the nonsplit case. -/
+/-- An input-tied reduction of a real point. It uses only equations,
+actual roots and Kummer representatives, and never mentions the height. -/
+def RealReduction (W : WeierstrassCurve ℝ) (P : W.toAffine.Point) (b a : ℝ≥0)
+    (Q : (stageModel b a 0).toAffine.Point) (δ k : ℝ) : Prop :=
+  ∃ (r : ℝ) (hr : centeredCubic W r=0),
+    RootedReduction (chartU W r) (chartV W r) (rootChartPoint W P r hr) b a Q δ k
+
+/-- Every real Weierstrass point admits an input-tied reduction to a split chart. -/
 theorem real_to_split (W : WeierstrassCurve ℝ) [hW : W.IsElliptic]
     (P : W.toAffine.Point) :
     ∃ (b a : ℝ≥0) (Q : (stageModel b a 0).toAffine.Point) (δ k : ℝ),
-      0 < b ∧ b < a ∧ 0 < k ∧ k ≤ 1 ∧ rawHeight W P = δ+k*rawHeight (stageModel b a 0) Q := by
-  obtain ⟨C,u,v,hu,e⟩ := exists_real_root_chart W
-  let _ : (rootModel u v).IsElliptic := rootModel_of_unitChart_elliptic W C hu u v e
-  obtain ⟨P',hP⟩ := unitChartTate W _ C hu e P
-  obtain ⟨b,a,Q,δ,k,hb,hba,hk,hk1,h⟩ := rooted_real_to_split u v P'
-  exact ⟨b,a,Q,δ,k,hb,hba,hk,hk1,(congrArg (fun z : ℝ ↦ 2*z) hP).trans h⟩
+      0 < b ∧ b < a ∧ RealReduction W P b a Q δ k := by
+  obtain ⟨r, hr⟩ := exists_centeredCubic_root W
+  let _ : (rootModel (chartU W r) (chartV W r)).IsElliptic :=
+    rootModel_of_unitChart_elliptic W (rootChartChange W r) rfl _ _ (rootChart_eq W r hr)
+  obtain ⟨b,a,Q,δ,k,hb,hba,h⟩ := rooted_real_to_split _ _ (rootChartPoint W P r hr)
+  exact ⟨b,a,Q,δ,k,hb,hba,r,hr,h⟩
+
+/-- A coordinate-only reduction gives the stated affine height transport. -/
+theorem real_reduction_sound {W : WeierstrassCurve ℝ} [W.IsElliptic] {P : W.toAffine.Point}
+    {b a : ℝ≥0} {Q : (stageModel b a 0).toAffine.Point} {δ k : ℝ}
+    (h : RealReduction W P b a Q δ k) :
+    0 < k ∧ k ≤ 1 ∧ rawHeight W P = δ+k*rawHeight (stageModel b a 0) Q := by
+  obtain ⟨r,hr,hR⟩ := h
+  let _ : (rootModel (chartU W r) (chartV W r)).IsElliptic :=
+    rootModel_of_unitChart_elliptic W (rootChartChange W r) rfl _ _ (rootChart_eq W r hr)
+  obtain ⟨hk,hk1,h⟩ := rooted_reduction_sound hR
+  have he := unitChartTate W _ (rootChartChange W r) rfl (rootChart_eq W r hr) P
+  exact ⟨hk,hk1,(congrArg (fun z : ℝ ↦ 2*z) he).trans h⟩
 
 private theorem splitDup_point_nonnegative (b a : ℝ≥0) (P : (stageModel b a 0).toAffine.Point) :
     0 ≤ duplicationLift (stageModel b a 0) P.xRep 0 ∧
@@ -283,16 +363,16 @@ private theorem splitDup_point_nonnegative (b a : ℝ≥0) (P : (stageModel b a 
     rw [mul_assoc,← hy]
     positivity
 
-/-- After doubling a native split real point, the result is the identity or has a nonnegative x-coordinate, and the local-height scale is exact. -/
+/-- The native doubled split point has its exact homogeneous scale and is
+the identity or has nonnegative x-coordinate. -/
 theorem splitDouble_real_point (b a : ℝ≥0) (hb : 0 < b) (hba : b < a)
     (P : (stageModel b a 0).toAffine.Point) :
     ∃ (c : ℝ), c ≠ 0 ∧
-      rawHeight (stageModel b a 0) P =
-        (rawHeight (stageModel b a 0) ((2:ℕ) • P)+Real.log ‖c‖)/4 ∧
+      duplicationLift (stageModel b a 0) P.xRep = c • ((2:ℕ) • P).xRep ∧
       (((2:ℕ) • P) = 0 ∨ ∃ x : ℝ, 0 ≤ x ∧ ((2:ℕ) • P).xRep = ![x,1]) := by
   let _ : (stageModel b a 0).IsElliptic := stageModel_isElliptic b a hb hba 0
   obtain ⟨c,hc,hcD⟩ := duplicationLift_eq_smul_xRep P
-  refine ⟨c,hc,rawHeight_double _ P hc hcD,?_⟩
+  refine ⟨c,hc,hcD,?_⟩
   by_cases h : (2:ℕ) • P = 0
   · exact Or.inl h
   have h1 := xRep_snd_of_ne_zero h

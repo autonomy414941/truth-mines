@@ -185,21 +185,25 @@ private theorem realSplit_localTateBounds (s t : ℝ) (ht : 0 < t) (hst : t ≤ 
   let F (n : ℕ) := (1/4 : ℝ)^n*Real.log (splitLinGauge s (R n))
   let G (n : ℕ) := (1/4 : ℝ)^n*Real.log (radius v (R n))
   have hG : Tendsto G atTop (𝓝 (2*localNumberFieldNeronTateHeight v W P)) :=
-    iterDup_log_tendsto v W P
+    orbitLog_tendsto v W P
   have hF0 : F 0 = Real.log (splitLinGauge s P.xRep) := by simp [F,R]
-  have hDiff := comparePowerLog F G (max (-Real.log (min 1 s)) (Real.log (1+s))) (fun n ↦ by
-    unfold F G
-    rw [← mul_sub,norm_mul,Real.norm_eq_abs,Real.norm_eq_abs,abs_of_nonneg (by positivity : 0 ≤ (1/4:ℝ)^n)]
-    exact mul_le_mul_of_nonneg_left
-      (splitGauge_log_radius s hs _ (hRcone n).1 (hRcone n).2 (iterDup_ne_zero W P n))
-      (by positivity))
+  have hE := scaled_error_tendsto_zero (g := fun n ↦
+    Real.log (splitLinGauge s (R n)) - Real.log (radius v (R n)))
+    (C := max (-Real.log (min 1 s)) (Real.log (1+s))) (fun n ↦
+      splitGauge_log_radius s hs _ (hRcone n).1 (hRcone n).2
+        (iterate_duplicationLift_xRep_ne_zero W P n))
+  have hDiff : Tendsto (fun n ↦ F n - G n) atTop (𝓝 0) := by
+    convert hE using 1
+    funext n
+    unfold F G orbitFactor
+    ring
   have hF : Tendsto F atTop (𝓝 (2*localNumberFieldNeronTateHeight v W P)) := by
     have h := hDiff.add hG
     change Tendsto (fun n ↦ (F n-G n)+G n) atTop (𝓝 (0+2*localNumberFieldNeronTateHeight v W P)) at h
     simpa only [sub_add_cancel,zero_add] using h
   have hStep (n : ℕ) :
       F n + 2*(1/4 : ℝ)^(n+1)*Real.log (t/s) ≤ F (n+1) ∧ F (n+1) ≤ F n := by
-    have hD := splitGauge_distortion s t ht hst _ (hRcone n).1 (hRcone n).2 (iterDup_ne_zero W P n)
+    have hD := splitGauge_distortion s t ht hst _ (hRcone n).1 (hRcone n).2 (iterate_duplicationLift_xRep_ne_zero W P n)
     unfold F
     rw [hR]
     have hq : (1/4 : ℝ)^n = 4*(1/4 : ℝ)^(n+1) := by rw [pow_succ]; ring
