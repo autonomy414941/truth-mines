@@ -32,8 +32,7 @@ import TruthMines.Core.NumberTheory.Arith.Thesis.Poisson
    mirabolic Whittaker periodization criterion `mirabolicWhittakerPeriod_isCuspidal_iff`
    together with one-directional cuspidal-to-Whittaker recovery
    `isGlobalRankTwoWhittakerFunction_of_cuspidal` (from the proof of Theorem 11.3
-   in Jacquet–Langlands, *Automorphic Forms on GL(2)*, LNM 114 (1970), §11,
-   pp. 183–184).
+   in Jacquet–Langlands, *Automorphic Forms on GL(2)*, LNM 114 (1970), §11).
 -/
 
 @[expose] public section
@@ -400,9 +399,9 @@ theorem isLeftRationalGLInvariant_iff_mirabolic_and_lastSwap {m : ℕ}
 /-- At rank `2`, left `GL_2(K)`-invariance is equivalent to left `P_2(K)`-invariance
 (under the mirabolic subgroup `mirabolicSubgroup 2 K` fixing `(0, 1)`, without
 requiring central-character invariance on the full upper-triangular Borel subgroup)
-plus left invariance under `weylElement2 K = ((0, 1), (-1, 0))` (strengthening the
-Borel-and-Weyl generation step in the proof of Theorem 11.3 in Jacquet–Langlands,
-*Automorphic Forms on GL(2)*, LNM 114 (1970), §11, p. 184). -/
+plus left invariance under `weylElement2 K = ((0, 1), (-1, 0))` (strengthening over
+number fields `K` the Borel-and-Weyl generation step in the proof of Theorem 11.3
+in Jacquet–Langlands, *Automorphic Forms on GL(2)*, LNM 114 (1970), §11). -/
 theorem isLeftRationalGLInvariant2_iff_mirabolic_and_weyl2
     (φ : AdelicGL 2 K → ℂ) :
     IsLeftRationalGLInvariant φ ↔
@@ -940,8 +939,8 @@ theorem rankTwo_cuspidal_fourierWhittaker_expansion
 /-- **Unconditional rank-2 global Whittaker injectivity**:
 a continuous cuspidal function `φ : AdelicGL 2 K → ℂ` vanishes identically if and only
 if its global Whittaker functional `globalWhittakerCoeff φ` vanishes identically
-(compare Jacquet–Langlands, *Automorphic Forms on GL(2)*, LNM 114 (1970), §11, p. 178
-in the 1970 typeset edition). -/
+(compare Jacquet–Langlands, *Automorphic Forms on GL(2)*, LNM 114 (1970), §11,
+Proposition 11.1.1). -/
 theorem rankTwo_cuspidal_eq_zero_iff_whittaker_eq_zero
     {φ : AdelicGL 2 K → ℂ} (hφ : IsCuspidalAutomorphicFunction φ) :
     φ = 0 ↔ globalWhittakerCoeff φ = 0 := by
@@ -1174,13 +1173,13 @@ theorem globalWhittakerCoeff_mirabolicWhittakerPeriod
 
 /-- **Jacquet–Langlands rank-two mirabolic Whittaker periodization criterion**
 (algebraic and Fourier periodization step in the proof of Theorem 11.3 of
-Jacquet–Langlands, *Automorphic Forms on GL(2)*, LNM 114 (1970), §11, pp. 183–184 in
-the 1970 typeset edition): for any `W : AdelicGL 2 K → ℂ` satisfying
-`IsGlobalRankTwoWhittakerFunction W` (including local normal `Kˣ`-summability via a
-neighborhood-uniform summable majorant along `diag(α, 1)`), its mirabolic Whittaker
-periodization `U_W(g) = ∑_{α ∈ Kˣ} W(diag(α, 1) g)` satisfies
-`IsCuspidalAutomorphicFunction U_W` if and only if `U_W(w₂ g) = U_W(g)` for all
-`g ∈ AdelicGL 2 K`, where `w₂ = weylElement2 K = ((0, 1), (-1, 0))`. -/
+Jacquet–Langlands, *Automorphic Forms on GL(2)*, LNM 114 (1970), §11): for any
+`W : AdelicGL 2 K → ℂ` satisfying `IsGlobalRankTwoWhittakerFunction W` (including
+local normal `Kˣ`-summability via a neighborhood-uniform summable majorant along
+`diag(α, 1)`), its mirabolic Whittaker periodization
+`U_W(g) = ∑_{α ∈ Kˣ} W(diag(α, 1) g)` satisfies `IsCuspidalAutomorphicFunction U_W`
+if and only if `U_W(w₂ g) = U_W(g)` for all `g ∈ AdelicGL 2 K`, where
+`w₂ = weylElement2 K = ((0, 1), (-1, 0))`. -/
 theorem mirabolicWhittakerPeriod_isCuspidal_iff
     {W : AdelicGL 2 K → ℂ} (hW : IsGlobalRankTwoWhittakerFunction W) :
     IsCuspidalAutomorphicFunction (mirabolicWhittakerPeriod W) ↔

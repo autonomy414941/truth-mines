@@ -271,16 +271,16 @@ Fourier theory:
   `rankTwo_cuspidal_eq_zero_iff_whittaker_eq_zero` (via the Fourier–Whittaker
   expansion on `K \ 𝔸_K` with trivial zero-term summability, requiring no analytic
   summability hypothesis; compare Jacquet–Langlands, *Automorphic Forms on GL(2)*,
-  LNM 114 (1970), §11, p. 178 in the 1970 typeset edition), Whittaker recovery
+  LNM 114 (1970), §11, Proposition 11.1.1), Whittaker recovery
   `globalWhittakerCoeff_mirabolicWhittakerPeriod` and the mirabolic Whittaker
   periodization criterion `mirabolicWhittakerPeriod_isCuspidal_iff` for generic
   Whittaker functions `IsGlobalRankTwoWhittakerFunction` satisfying local normal
   `Kˣ`-summability (`locally_normal_summable`: a neighborhood-uniform summable
-  majorant along `diag(α, 1)`; compare Jacquet–Langlands (1970), §11, proof of
-  Theorem 11.3, pp. 183–184 in the 1970 typeset edition), the one-directional
-  cuspidal-to-Whittaker recovery `isGlobalRankTwoWhittakerFunction_of_cuspidal`
-  under the same local normal summability hypothesis, and an explicit nonzero
-  satisfiability witness `exists_ne_zero_isGlobalRankTwoWhittakerFunction`.
+  majorant along `diag(α, 1)`; compare Jacquet–Langlands, LNM 114 (1970), §11,
+  proof of Theorem 11.3), the one-directional cuspidal-to-Whittaker recovery
+  `isGlobalRankTwoWhittakerFunction_of_cuspidal` under the same local normal
+  summability hypothesis, and an explicit nonzero satisfiability witness
+  `exists_ne_zero_isGlobalRankTwoWhittakerFunction`.
 
 Smooth/moderate-growth/$Z(\mathfrak{g})$-finite/$K$-finite automorphic-form
 conditions, topological continuity of the right-translation action, automatic
