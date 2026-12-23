@@ -1,7 +1,7 @@
 module
 
-public import TruthMines.Core.Analysis.FluidKinetic.CollisionOperator
-public import TruthMines.Core.Analysis.FluidKinetic.VelocityAveraging
+public import TruthMines.Core.Analysis.FluidKinetic.HTheorem
+public import TruthMines.Core.Analysis.FluidKinetic.LocalAveraging
 
 /-!
 # Velocity averaging for kinetic equations
@@ -11,13 +11,15 @@ half a derivative:
 
 * `memSobolev_half_velocityAverage_stationary`: for `v · ∇ₓ f = g`;
 * `memSobolev_half_velocityAverage`: for `∂ₜ f + v · ∇ₓ f = g`, in time and position jointly;
-* `IsWeakBoltzmannSolution.memSobolev_half`: for the Boltzmann equation
-  `∂ₜ F + v · ∇ₓ F = Q(F)` with the collision operator of
+* `IsWeakBoltzmannSolutionOn.memSobolev_half`: for weak solutions of the Boltzmann equation
+  `∂ₜ F + v · ∇ₓ F = Q(F)` on a set of times and positions, locally, with the collision operator of
   `TruthMines.Core.Analysis.FluidKinetic.CollisionOperator`.
 
-The Boltzmann statement assumes `F ∈ L²` and `Q(F) ∈ L²`. It is a regularity statement for solutions
-with these bounds. It says nothing about their existence, and the bound on `Q(F)` is not available for
-the renormalized solutions of DiPerna and Lions, where averaging is applied to `log (1 + F)` instead.
+The Boltzmann statement assumes that `F` and `Q(F)` are locally square integrable. It is a regularity
+statement for solutions with these bounds and says nothing about their existence. Constant Maxwellians
+are examples (`isWeakBoltzmannSolutionOn_maxwellian`). The bound on `Q(F)` is not available for the
+renormalized solutions of DiPerna and Lions, where averaging is applied to functions such as
+`log (1 + F)` instead.
 
 ## References
 
@@ -31,7 +33,7 @@ the renormalized solutions of DiPerna and Lions, where averaging is applied to `
 noncomputable section
 
 open MeasureTheory Metric Module Set Filter TemperedDistribution
-open scoped RealInnerProductSpace SchwartzMap ENNReal NNReal
+open scoped RealInnerProductSpace SchwartzMap ContDiff ENNReal NNReal
 
 namespace TruthMines.Core.Analysis.FluidKinetic
 
@@ -75,32 +77,66 @@ theorem memSobolev_half_velocityAverage {f g : WithLp 2 (ℝ × E) × E → ℂ}
   exact ⟨_, memSobolev_velocityAverage continuous_spacetimeVelocity hf hg h
     (memLp_two_of_bounded_of_support hψ hM hR) hC one_pos one_lt_two⟩
 
-/-- `F(t, x, v)` is a weak solution of the Boltzmann equation `∂ₜ F + v · ∇ₓ F = Q(F)` with
-collision kernel `K`. -/
-def IsWeakBoltzmannSolution (K : CollisionKernel) (F : WithLp 2 (ℝ × E) × E → ℝ) : Prop :=
-  IsWeakTransport volume spacetimeVelocity (fun p => (F p : ℂ))
+/-- `F(t, x, v)` is a weak solution of the Boltzmann equation `∂ₜ F + v · ∇ₓ F = Q(F)` with collision
+kernel `K` on the set `Ω` of times and positions: the collision integral converges absolutely at almost
+every point of `Ω × E`, and the equation holds in the sense of distributions on `Ω × E`. -/
+structure IsWeakBoltzmannSolutionOn (K : CollisionKernel) (Ω : Set (WithLp 2 (ℝ × E)))
+    (F : WithLp 2 (ℝ × E) × E → ℝ) : Prop where
+  integrable_netFlux : ∀ᵐ p ∂(volume.restrict Ω).prod (volume : Measure E),
+    Integrable (fun y : E × sphere (0 : E) 1 => K.netFlux (fun w => F (p.1, w)) ((p.2, y.1), y.2))
+      ((volume : Measure E).prod (volume : Measure E).toSphere)
+  isWeakTransportOn : IsWeakTransportOn volume spacetimeVelocity Ω (fun p => (F p : ℂ))
     fun p => (K.collisionOperator (fun w => F (p.1, w)) p.2 : ℂ)
 
-/-- **Averaging for the Boltzmann equation.** If `F` is a weak solution with `F ∈ L²` and `Q(F) ∈ L²`, then
-for every bounded measurable weight `ψ` that vanishes outside a ball the local mass of `F ψ` lies in
-`H^{1/2}` in time and position. -/
-theorem IsWeakBoltzmannSolution.memSobolev_half {K : CollisionKernel}
-    {F : WithLp 2 (ℝ × E) × E → ℝ} (h : IsWeakBoltzmannSolution K F) (hF : MemLp F 2)
-    (hQ : MemLp (fun p : WithLp 2 (ℝ × E) × E => K.collisionOperator (fun w => F (p.1, w)) p.2) 2)
+/-- Maxwellians that do not depend on time and position solve the Boltzmann equation. -/
+theorem isWeakBoltzmannSolutionOn_maxwellian (K : CollisionKernel) (ρ : ℝ) (u : E) (T : ℝ) :
+    IsWeakBoltzmannSolutionOn K univ fun p : WithLp 2 (ℝ × E) × E => maxwellian ρ u T p.2 where
+  integrable_netFlux := .of_forall fun p => by simp [K.netFlux_maxwellian]
+  isWeakTransportOn := by
+    have hM : ContDiff ℝ 1 (maxwellian ρ u T) := contDiff_const.mul
+      ((((contDiff_id.sub contDiff_const).norm_sq ℝ).neg.div_const _).exp)
+    have hs : ContDiff ℝ 1 fun v : E => (maxwellian ρ u T v : ℂ) :=
+      Complex.ofRealCLM.contDiff.comp hM
+    have hc : ContDiff ℝ 1 fun p : WithLp 2 (ℝ × E) × E => (maxwellian ρ u T p.2 : ℂ) :=
+      hs.comp contDiff_snd
+    have h := isWeakTransport_of_contDiff (μ := (volume : Measure E))
+      (continuous_spacetimeVelocity (E := E)) hc
+    have e : ∀ p : WithLp 2 (ℝ × E) × E,
+        fderiv ℝ (fun p : WithLp 2 (ℝ × E) × E => (maxwellian ρ u T p.2 : ℂ)) p
+          (spacetimeVelocity p.2, 0) = 0 := fun p => by
+      have h1 : HasFDerivAt (fun p : WithLp 2 (ℝ × E) × E => (maxwellian ρ u T p.2 : ℂ)) _ p :=
+        ((hs.differentiable one_ne_zero) p.2).hasFDerivAt.comp p hasFDerivAt_snd
+      rw [h1.fderiv]
+      simp
+    simp only [e] at h
+    simpa [IsWeakTransport, K.collisionOperator_maxwellian] using h
+
+/-- **Averaging for the Boltzmann equation.** Let `F` be a weak solution on `Ω` such that `F` and `Q(F)`
+are square integrable on compact subsets of `Ω × E`. Then for every bounded measurable weight `ψ` that
+vanishes outside a ball, the local mass of `F ψ` is locally in `H^{1/2}` in time and position: its product
+with any smooth `χ` with compact support in `Ω` lies in `H^{1/2}`. -/
+theorem IsWeakBoltzmannSolutionOn.memSobolev_half {K : CollisionKernel} {Ω : Set (WithLp 2 (ℝ × E))}
+    {F : WithLp 2 (ℝ × E) × E → ℝ} (h : IsWeakBoltzmannSolutionOn K Ω F)
+    (hF : ∀ S, IsCompact S → S ⊆ Ω ×ˢ univ → MemLp F 2 (volume.restrict S))
+    (hQ : ∀ S, IsCompact S → S ⊆ Ω ×ˢ univ →
+      MemLp (fun p => K.collisionOperator (fun w => F (p.1, w)) p.2) 2 (volume.restrict S))
     {ψ : E → ℝ} (hψ : AEStronglyMeasurable ψ volume) {M R : ℝ≥0} (hM : ∀ v, |ψ v| ≤ M)
-    (hR : ∀ v, (R : ℝ) < ‖v‖ → ψ v = 0) :
-    ∃ hρ : MemLp (fun z => (mass (fun v => F (z, v) * ψ v) : ℂ)) 2 volume,
+    (hR : ∀ v, (R : ℝ) < ‖v‖ → ψ v = 0) {χ : WithLp 2 (ℝ × E) → ℝ} (hχ : ContDiff ℝ ∞ χ)
+    (hχc : HasCompactSupport χ) (hχΩ : tsupport χ ⊆ Ω) :
+    ∃ hρ : MemLp (fun z => ((χ z * mass (fun v => F (z, v) * ψ v) : ℝ) : ℂ)) 2 volume,
       MemSobolev (1 / 2) 2 (hρ.toLp _ : 𝓢'(WithLp 2 (ℝ × E), ℂ)) := by
-  have hF' : MemLp (fun p => (F p : ℂ)) 2 := hF.ofReal
-  have hQ' : MemLp (fun p : WithLp 2 (ℝ × E) × E =>
-      (K.collisionOperator (fun w => F (p.1, w)) p.2 : ℂ)) 2 := hQ.ofReal
-  have key := memSobolev_half_velocityAverage (ψ := fun v => (ψ v : ℂ)) hF' hQ' h
-    (Complex.continuous_ofReal.comp_aestronglyMeasurable hψ) (M := M) (R := R)
-    (fun v => by simpa using hM v) (fun v hv => by simp [hR v hv])
-  have e : velocityAverage volume (fun p : WithLp 2 (ℝ × E) × E => (F p : ℂ)) (fun v => (ψ v : ℂ)) =
-      fun z => (mass (fun v => F (z, v) * ψ v) : ℂ) := by
+  have hM' : ∀ v, ‖(ψ v : ℂ)‖ ≤ M := fun v => by simpa using hM v
+  have hR' : ∀ v, (R : ℝ) < ‖v‖ → (ψ v : ℂ) = 0 := fun v hv => by simp [hR v hv]
+  obtain ⟨C, hC⟩ := exists_isNondegenerate_spacetimeVelocity hM' hR'
+  have key := h.isWeakTransportOn.memSobolev_velocityAverage continuous_spacetimeVelocity
+    (fun S hS hSΩ => (hF S hS hSΩ).ofReal) (fun S hS hSΩ => (hQ S hS hSΩ).ofReal)
+    (memLp_two_of_bounded_of_support (Complex.continuous_ofReal.comp_aestronglyMeasurable hψ) hM' hR')
+    hR' hC one_pos one_lt_two hχ hχc hχΩ
+  have e : (fun z => (χ z : ℂ) * velocityAverage volume
+      (fun p : WithLp 2 (ℝ × E) × E => (F p : ℂ)) (fun v => (ψ v : ℂ)) z) =
+      fun z => ((χ z * mass (fun v => F (z, v) * ψ v) : ℝ) : ℂ) := by
     funext z
-    rw [mass, velocityAverage, ← integral_complex_ofReal]
+    rw [mass, velocityAverage, Complex.ofReal_mul, ← integral_complex_ofReal]
     simp only [Complex.ofReal_mul]
   rwa [e] at key
 

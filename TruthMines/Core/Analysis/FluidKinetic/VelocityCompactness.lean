@@ -9,8 +9,9 @@ public import TruthMines.Core.Analysis.FluidKinetic.LocalCompactness
 If `a(v) · ∇ₓ fₙ = gₙ` with `fₙ` and `gₙ` bounded in `L²(X × V)`, then the averages
 `∫ fₙ(x, v) ψ(v) dμ(v)` have a subsequence that converges strongly in `L²(K)` for every set `K` of finite
 measure (`exists_subseq_tendsto_velocityAverage`). The densities `fₙ` themselves need only converge
-weakly. This is the form of the averaging lemma used in existence proofs for nonlinear kinetic
-equations; `exists_subseq_tendsto_velocityAverage_spacetime` states it for `∂ₜ + v · ∇ₓ`.
+weakly. Existence proofs for nonlinear kinetic equations use this strong convergence to pass to the
+limit in the collision terms. `exists_subseq_tendsto_velocityAverage_spacetime` states the result for
+`∂ₜ + v · ∇ₓ`.
 
 ## References
 

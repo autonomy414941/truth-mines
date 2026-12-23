@@ -1,13 +1,18 @@
-# Kinetic theory: the Boltzmann collision operator
+# Kinetic theory: the Boltzmann collision operator and velocity averaging
 
 Classical kinetic theory for the `fluid-kinetic-pde` track, on a finite-dimensional real inner product
 space `E` with Lebesgue measure, and on the unit sphere with Mathlib's surface measure
 `volume.toSphere`.
 
+The first part studies the collision operator at a fixed time. The second part proves the velocity averaging
+lemma for the transport equation, and applies it to solutions of the Boltzmann equation.
+
 A collision with apse direction `ω` sends `(v, w)` to `v' = v - ⟨v - w, ω⟩ ω`, `w' = w + ⟨v - w, ω⟩ ω`. The
 kernel is a nonnegative measurable function `B` of the relative speed `‖v - w‖` and of `|⟨v - w, ω⟩|`. The
 operator integrates over the full sphere of directions `ω`, which is twice the integral over a hemisphere used
 in some texts. The results that single out Maxwellians need more: see the hypotheses below the table.
+
+## The collision operator
 
 | Module | Main results |
 | --- | --- |
@@ -19,7 +24,7 @@ in some texts. The results that single out Maxwellians need more: see the hypoth
 | [CollisionSymmetry.lean](CollisionSymmetry.lean) | Galilean invariance and isotropy of `Q`; `Q` maps isotropic densities to isotropic functions, by transitivity of the Core `O(d)` action on spheres (`collisionOperator_isotropic`) |
 | [HTheorem.lean](HTheorem.lean) | The entropy dissipation `D(f) ∈ [0, ∞]`; Boltzmann's H-theorem `∫ Q(f) log f = -D(f)` (`h_theorem`), under the growth conditions below; for `dim E ≥ 2` and a kernel positive away from grazing collisions, `D(f) = 0` if and only if `f` is a Maxwellian (`entropyDissipation_eq_zero_iff`), and under all of these conditions `Q(f) = 0` if and only if `f` is a Maxwellian (`equilibrium_tfae`) |
 
-## Hypotheses
+### Hypotheses
 
 - The characterization of Maxwellians by detailed balance needs `dim E ≥ 2`, and `f` integrable and nonnegative
   with positive mass. Continuity, positivity and further moments of `f` are not assumed.
@@ -36,5 +41,38 @@ in some texts. The results that single out Maxwellians need more: see the hypoth
 - The description of the equilibria of `Q` needs all of the above: `dim E ≥ 2`, a positive kernel of at most
   linear growth, and `f` as in the previous item.
 
-These are statements about the operator at a fixed time. Not covered here: solutions of the Boltzmann
-equation, soft potentials, kernels without angular cutoff, and quantitative entropy dissipation bounds.
+These are statements about the operator at a fixed time.
+
+## Velocity averaging
+
+Let `X` be a finite-dimensional real inner product space (position, or time and position), `V` a
+finite-dimensional real normed space with a locally finite measure `μ`, and `a : V → X` continuous. If
+`a(v) · ∇ₓ f = g` in the sense of distributions with `f, g ∈ L²`, then `f` itself need not be regular in `x`, but
+the averages `∫ f(x, v) ψ(v) dμ(v)` are (Golse–Lions–Perthame–Sentis, J. Funct. Anal. 76 (1988)).
+
+| Module | Main results |
+| --- | --- |
+| [TransportEquation.lean](TransportEquation.lean) | Weak solutions on `Ω × V` (`IsWeakTransportOn`, `IsWeakTransport`); `C¹` functions are weak solutions with their classical derivative; for `f, g ∈ L²` the equation holds on `X` at almost every velocity (`IsWeakTransport.ae_slice`) |
+| [WeightedDuality.lean](WeightedDuality.lean) | Bounds for `∫ ‖ξ‖^α ‖r‖²` by duality with Schwartz functions (`lintegral_rpow_mul_le_of_dual`) |
+| [TransportResolvent.lean](TransportResolvent.lean) | The resolvent symbol `(δ + 2πi ξ · a)⁻¹` of a directional derivative and the resolvent identity in Fourier variables |
+| [VelocityNondegeneracy.lean](VelocityNondegeneracy.lean) | The nondegeneracy condition `∫_{‖e · a(v)‖ ≤ ε} ‖ψ‖² dμ ≤ C ε^α` (`IsNondegenerate`); it holds with `α = 1` for `v · ∇ₓ` and `∂ₜ + v · ∇ₓ` and bounded weights that vanish outside a ball |
+| [VelocityAverage.lean](VelocityAverage.lean) | Velocity averages (`velocityAverage`), their `L²` bound, and the dual estimate for weak solutions |
+| [VelocityAveraging.lean](VelocityAveraging.lean) | **Velocity averaging lemma**: for `0 < α < 2`, `∫ ‖ξ‖^α ‖ρ̂‖² ≤ C' ‖f‖^(2-α) ‖g‖^α` with an explicit `C'`, and `ρ ∈ H^(α/2)(X)` in the sense of Mathlib's `TemperedDistribution.MemSobolev` (`memSobolev_velocityAverage`) |
+| [LocalAveraging.lean](LocalAveraging.lean) | The averaging lemma for solutions on `Ω × V` that are square integrable on compact subsets (`IsWeakTransportOn.memSobolev_velocityAverage`) |
+| [KineticAveraging.lean](KineticAveraging.lean) | `H^(1/2)` regularity for `v · ∇ₓ f = g`, for `∂ₜ f + v · ∇ₓ f = g`, and locally for weak solutions of the Boltzmann equation with `F, Q(F) ∈ L²_loc` (`IsWeakBoltzmannSolutionOn.memSobolev_half`) |
+| [LocalCompactness.lean](LocalCompactness.lean) | Rellich–Kondrachov theorem for `H^(α/2)(X)`, `α > 0`: bounded sequences have subsequences converging in `L²(K)` for every `K` of finite measure |
+| [VelocityCompactness.lean](VelocityCompactness.lean) | Averages of bounded sequences of solutions are compact in `L²(K)` for every `K` of finite measure (`exists_subseq_tendsto_velocityAverage`) |
+
+### Hypotheses
+
+- The nondegeneracy condition cannot be dropped: if `a` is constant, the averages are only as regular in the
+  directions orthogonal to `a` as `f` is.
+- The weight `ψ` is in `L²(μ)`. The statements for kinetic equations take `ψ` bounded, measurable and zero
+  outside a ball.
+- The Boltzmann statement assumes that `F` and `Q(F)` are square integrable on compact subsets of `Ω × E`. It
+  does not construct such solutions, and it does not apply to renormalized solutions, for which `Q(F)` need not
+  be locally integrable.
+
+Not covered here: existence of solutions of the Boltzmann equation, averaging in `L^p` for `p ≠ 2` or with
+velocity derivatives on the right-hand side, soft potentials, kernels without angular cutoff, and quantitative
+entropy dissipation bounds.
