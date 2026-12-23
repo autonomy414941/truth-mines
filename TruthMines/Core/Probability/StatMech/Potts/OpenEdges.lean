@@ -204,10 +204,6 @@ theorem isDiag_map_congr {e : Sym2 V} {σ σ' : V → S} (h : ∀ x ∈ e, σ x 
   induction e with | _ x y
   simp only [Sym2.map_mk, Sym2.mk_isDiag_iff, h x (by simp), h y (by simp)]
 
-theorem IsConstantOn.congr {s : Finset (Sym2 V)} {σ' : V → S} (hσ : IsConstantOn σ s)
-    (h : ∀ e ∈ s, ∀ x ∈ e, σ x = σ' x) : IsConstantOn σ' s :=
-  fun e he ↦ (isDiag_map_congr (h e he)).1 (hσ e he)
-
 open Classical in
 /-- The Potts weight is a sum over sets of open edges, on which the configuration is constant. -/
 theorem pottsWeight_eq_sum [G.LocallyFinite] (β : ℝ) (σ : V → S) : pottsWeight G Λ β σ =

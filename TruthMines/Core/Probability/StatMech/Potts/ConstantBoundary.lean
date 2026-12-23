@@ -3,13 +3,16 @@ module
 public import TruthMines.Core.Probability.StatMech.Potts.BoundaryInfluence
 
 /-!
-# Means of characters for a constant boundary condition
+# Means of characters for the boundary condition `0`
 
 Let the spins form a finite abelian group. For the Potts model with the boundary condition `0`, the
 means of the characters are nonnegative, and they decrease as the volume increases
 (`constantMean_antitone`). So the probabilities of local events converge
 (`exists_tendsto_pottsMeasure_zero`). The proof considers the smaller volume `Λ` as the larger
 volume `Λ'` with the additional restriction that the spins vanish off `Λ`.
+
+The spin `0` is the identity of the group. For another constant boundary condition the monotonicity
+can fail, but every spin can be chosen as the identity of a group structure.
 
 Reference: H.-O. Georgii, O. Häggström and C. Maes, *The random geometry of equilibrium phases*,
 [arXiv:math/9905031](https://arxiv.org/abs/math/9905031), Proposition 6.9.
