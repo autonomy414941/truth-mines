@@ -49,7 +49,8 @@ def CompactFixedVectorExactness (H : Subgroup G) (f : ρ.IntertwiningMap σ)
 
 variable [TopologicalSpace G] [IsTopologicalGroup G]
 
-private theorem orbit_isLocallyConstant (H : Subgroup G) (hρ : IsSmooth ρ) (x : V) :
+/-- A smooth vector has locally constant orbit on any subgroup. -/
+theorem orbit_isLocallyConstant (H : Subgroup G) (hρ : IsSmooth ρ) (x : V) :
     IsLocallyConstant (fun h : H => ρ h.val x) := by
   apply (IsLocallyConstant.iff_isOpen_fiber_apply).2
   intro h

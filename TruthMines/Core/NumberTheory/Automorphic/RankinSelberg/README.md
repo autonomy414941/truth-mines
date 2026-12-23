@@ -115,3 +115,61 @@ evaluation of a local Euler integral. For the modulus convention, in rank two
 the stabilizer of diag(ϖ,1)K has upper-right entry in ϖO and mass 1/q,
 so the orbit weight is q, the residue cardinality, not the norm-step
 parameter of the local topology.
+
+## Equal-rank local zeta integrals (JPSS)
+
+[EqualRankUnit.lean](EqualRankUnit.lean) constructs one actual test triple
+with absolutely convergent unit integral at every complex exponent, for
+arbitrary positive rank and any pair of smooth representations admitting
+nonzero standard and inverse-standard Whittaker functionals. It uses the
+adopted normalized full quotient of [WeilQuotient.lean](WeilQuotient.lean)
+directly, by its hyperspecial restriction. The test is supported on that
+orbit. [EqualRankLaurent.lean](EqualRankLaurent.lean) proves actual
+simultaneous right translation of arbitrary convergent tests, giving all
+Laurent monomials by translating the unit test. Here the actual determinant
+factor is the Tate modulus `Place.moduleCharacter`, not the topology norm.
+The prior rank-two diagonal-unit construction in
+[LocalGelfand.lean](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/OAI/NumberTheory/Transcendence/Modularity/Aut/LocalGelfand.lean#L517-L528)
+does not establish these paired all-rank local integrals; no quantitative
+level bound from that theorem is claimed.
+
+The intended full result is the convergence and rationality theorem and
+fractional ideal in Jacquet–Piatetski-Shapiro–Shalika,
+[*Rankin–Selberg Convolutions*, §2.7(i)–(ii), pp. 390–393](https://www.math.columbia.edu/~hj/Rankin%20Selberg%20convolutions.pdf#page=28).
+`JacquetChamberFinite.lean` supplies a genuine positive Jacquet
+translation annihilator, independent of the vector, for actual smooth
+admissible finitely generated representations. The full simple-root
+and central coordinate recurrence follows in `WhittakerGrid.lean`;
+`WhittakerGridSupport.lean` gives the true lower support. The central
+row test has a uniform finite transition interval on compact families
+of nonzero rows. `ChamberRowTest.lean` constructs the integer coordinate
+equivalence and this row formula.
+
+`RecurrenceGridAnalytic.lean` gives the true absolutely convergent
+separated grid after arbitrary zero-constant polynomial substitution;
+`WhittakerPairSeries.lean` uses it on the actual paired Whittaker
+coefficients and Schwartz test. `CompactChamberData.lean` proves
+finiteness of the whole right-compact Schwartz profile together with
+both translated representation vectors. The Haar integral of any
+function of these data uses a single finite measurable partition.
+
+`ChamberWeights.lean` identifies the exact determinant exponent
+(sum_i (i+1)b_i) and inverse modular exponent
+(sum_i(i+1)(n-i)b_i) for integer simple-root/central coordinates.
+The arithmetic parameter is (q^{-s}), (q) the residue cardinality.
+`ChamberAveraging.lean` proves lower support, integrability on each
+actual compact orbit representative, absolute summability of the
+weighted Haar integrals of norms, and one uniform denominator with
+constant one for all such weighted compact-average series.
+
+`RationalGerm.lean` embeds the genuine rational function field in
+eventual germs on the positive real parameter axis.
+`ZetaRationalSpan.lean` defines the ordinary complex span of rational
+continuations of the actual local integrals. `LaurentIdeal.lean` proves
+the algebraic normalization of a cleared Laurent ideal containing the
+common denominator, using the ordinary polynomial PID and localization.
+
+The complete quotient integral additionally needs the shared countable
+Iwasawa orbit partition and its arithmetic mass identity; it is not in
+this checkpoint. This development does not assert a local functional
+equation, a Langlands factor comparison, or a global converse theorem.
