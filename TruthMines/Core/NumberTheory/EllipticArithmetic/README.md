@@ -78,15 +78,51 @@ classical complete `2`-descent followed by the height descent.
 - [MordellWeil/SplitModel.lean](MordellWeil/SplitModel.lean) shows that
   every descent value has even order at each finite place where the roots are
   integral with unit differences, so the descent values lie in `L⟮S, 2⟯`.
-  Hence `2 E(L)` has finite index for a split model over a number field `L`. Mathlib's naive height, approximate
-  parallelogram law and Northcott property then give finite generation
-  through `AddCommGroup.fg_of_descent'`.
+  Hence `2 E(L)` has finite index, at most `#L⟮S, 2⟯²`, for a split model
+  over a number field `L` (`IsSplitModel.index_two_nsmul_le`). Mathlib's naive
+  height, approximate parallelogram law and Northcott property then give
+  finite generation through `AddCommGroup.fg_of_descent'`.
 - `mordellWeil` completes the square over `K` and passes to the splitting
   field of the two-division cubic, whose roots are distinct because `Δ ≠ 0`.
   The injective Core map `baseChangePointHom` embeds `E(K)` into the finitely
   generated group over that field.
 
-No bound on the rank, computation of generators, or comparison with the Core
+### Rank, torsion and regulator
+
+[MordellWeil/Invariants.lean](MordellWeil/Invariants.lean) records the
+invariants of `W(K)` that enter the Birch–Swinnerton-Dyer formula, for every
+elliptic curve `W` over every number field `K` (Silverman VIII.6.7, VIII.9):
+
+- `PointsModTorsion W` is a free `ℤ`-module of finite rank
+  `r = Module.finrank ℤ W(K)`, and `nonempty_addEquiv_prod_torsion` gives
+  `W(K) ≃ ℤ^r × W(K)_tors`, where the torsion subgroup is finite by Mathlib's
+  `WeierstrassCurve.Affine.finite_torsion`. `index_two_nsmul_eq` is
+  `[W(K) : 2 W(K)] = 2^r · #W(K)[2]`.
+- `mordellWeilRegulator W` is the Gram determinant of the Core Néron–Tate
+  pairing on a basis of `W(K)` modulo torsion. It is positive
+  (`mordellWeilRegulator_pos`), so the pairing is nondegenerate modulo
+  torsion, and it does not depend on the basis or on the lifts to points
+  (`numberFieldBsdRegulator_eq_mordellWeilRegulator`). For any `r` independent
+  points `Q`, `numberFieldBsdRegulator_eq_index_sq_mul` gives
+  `det ⟨Qᵢ, Qⱼ⟩ = [W(K)/tors : ⟨Q⟩]² · Reg(W/K)`. The normalization is the
+  `K`-relative one of `Heights/CanonicalHeight.lean`.
+
+[MordellWeil/SelmerBound.lean](MordellWeil/SelmerBound.lean) bounds the order
+of Mathlib's Selmer group of a number field:
+`#K⟮S, n⟯ ≤ n^(#S + r_K + 1) · #Cl(K)[n]` (`card_selmerGroup_le`), where `r_K`
+is the unit rank. The factors come from the valuations at `S`, the units
+modulo `n`-th powers, and the classes of the ideals `𝔞` with `𝔞ⁿ = (x)`.
+
+[MordellWeil/RankBound.lean](MordellWeil/RankBound.lean) combines the three
+statements into the rank bound from complete 2-descent
+(`IsSplitModel.finrank_add_two_le`): for a split model over `L` and a finite
+set `S` of primes outside which the roots are integral with unit differences,
+`rank W(L) + 2 ≤ 2 · (#S + r_L + 1 + dim_{𝔽₂} Cl(L)[2])`
+(Silverman X.1.4 and Exercise 8.1 with `m = 2`; the infinite places account
+for `r_L + 1`).
+
+No computation of generators or of the torsion subgroup, no rank bound for
+curves without full rational two-torsion, and no comparison with the Core
 Selmer and Tate–Shafarevich groups is claimed.
 
 ## Néron–Tate heights and regulator lattices
