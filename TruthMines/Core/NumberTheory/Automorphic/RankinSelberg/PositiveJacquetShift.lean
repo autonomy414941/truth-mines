@@ -1,6 +1,6 @@
 module
 
-public import Mathlib.LinearAlgebra.Charpoly.Basic
+public import TruthMines.Core.LinearAlgebra.PolynomialIntertwining
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.CompactCoinvariants
 
 /-!
@@ -21,6 +21,7 @@ set_option autoImplicit false
 namespace TruthMines.Core.NumberTheory.Automorphic.RankinSelberg
 
 open Representation Whittaker
+open TruthMines.Core.LinearAlgebra
 
 variable {G V : Type*} [Group G] [AddCommGroup V] [Module ℂ V]
 
@@ -44,22 +45,6 @@ def jacquetShift (ρ : Representation ℂ G V) (U : Subgroup G) (t : G)
       Coinvariants.mk (ρ.comp U.subtype) (ρ t x) :=
   Coinvariants.lift_mk _ _ _ x
 
-
-private theorem map_aeval_apply_of_intertwines
-    {W : Type*} [AddCommGroup W] [Module ℂ W]
-    (A : Module.End ℂ V) (B : Module.End ℂ W) (f : V →ₗ[ℂ] W)
-    (h : ∀ x, f (A x) = B (f x)) (p : Polynomial ℂ) (x : V) :
-    f (Polynomial.aeval A p x) = Polynomial.aeval B p (f x) := by
-  have hpow (n : ℕ) : f ((A ^ n) x) = (B ^ n) (f x) := by
-    induction n with
-    | zero => simp
-    | succ n ih => rw [pow_succ', pow_succ', Module.End.mul_apply, Module.End.mul_apply, h, ih]
-  induction p using Polynomial.induction_on' with
-  | add p q hp hq => simp only [map_add, LinearMap.add_apply, hp, hq]
-  | monomial n c =>
-    rw [Polynomial.aeval_monomial, Polynomial.aeval_monomial]
-    simp only [Module.End.mul_apply, Algebra.algebraMap_eq_smul_one, LinearMap.smul_apply,
-      Module.End.one_apply, map_smul, hpow]
 
 /-- Evaluating an operator polynomial before the ordinary Jacquet projection
 agrees with evaluating the descended polynomial after projection. -/
