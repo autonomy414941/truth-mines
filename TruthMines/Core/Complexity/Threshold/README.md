@@ -51,6 +51,6 @@ With `N = 2 ^ (((k + 1) ^ (t + 1) - k ^ (t + 1)) * h₀)` leaves the size is `(t
 
 ## Scope
 
-The inclusion `TC⁰ ⊆ NC¹` and the completeness of formula evaluation for `NC¹` under projections are textbook facts (see for example Vollmer, *Introduction to Circuit Complexity*, Springer 1999, Chapters 1 and 4). The constants `16` and `36` are those of this construction and are not optimized.
+The inclusion `TC⁰ ⊆ NC¹` and the completeness of formula evaluation for `NC¹` under projections are textbook facts (see for example Vollmer, *Introduction to Circuit Complexity*, Springer 1999). The constants `16` and `36` are those of this construction and are not optimized.
 
 The classes are non-uniform. `TC⁰` is defined with unweighted threshold gates and polynomially many wires, which is the usual class: a weighted threshold gate with arbitrary integer weights is computed by a polynomial-size depth-two circuit of such gates (Goldmann, Håstad and Razborov, *Computational Complexity* 2 (1992), 277–300). That simulation is not formalized here.

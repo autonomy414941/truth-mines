@@ -9,8 +9,8 @@ public import Mathlib.Tactic.Ring
 # Boolean formulas and their fan-in two circuits
 
 `BForm n` is the type of Boolean formulas over the binary connectives `AND` and `OR`, negation and
-the two constants.  `BForm.depth` counts every connective on a longest branch, negations included, and a constant
-counts as one connective, since a constant is a gate of a circuit.
+the two constants.  `BForm.depth` counts every connective on a longest branch, negations included,
+and a constant counts as one connective, since a constant is a gate of a circuit.
 
 `Dag.plug d ρ e` places the gates of `e` after the gates of `d` and feeds wire `ρ i` of `d` into
 input variable `i` of `e`.  It is used here to lay a formula out as a circuit, and it is the
