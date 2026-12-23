@@ -105,6 +105,10 @@ multiset of terms of the formula equals the multiset of characters of the degene
      Bernstein straightening): `python3 corner.py 7` checks it for all triples of partitions of `n <= 7`
      and reports how often the sign-free part alone is exact.
 
+   - `mincorner.py` — the sign-free part of that recursion, minimised over the 24 symmetries of a triple
+     (`python3 mincorner.py 6`): equal to the Kronecker coefficient for 275 of 286 triples at `n = 6`,
+     first failures at `n = 5`.
+
 6. **Earlier dead ends** (`orders_scan.py`, `family_scan.py`, `cone.py`, `tri22*.py`, `trigen.py`,
    `analyze223.py`, `show223.py`, `conv.py`, `test1.py`): scans of full toric degenerations and of
    reading-word rules, kept only so the negative results can be reproduced.
