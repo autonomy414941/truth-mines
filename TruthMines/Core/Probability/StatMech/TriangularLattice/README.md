@@ -41,10 +41,11 @@ each face of a disc is the interface of a colouring of the sites. No embedded cu
 
 - The interface in the triangle is a uniformly random set of edges with two prescribed ends, because
   every such set comes from exactly one colouring. Adding a fixed path modulo `2` changes the ends.
-  This gives Smirnov's identity: the probability that a face is not separated from the side `i`,
-  but its neighbour in the direction `k` is, depends only on `k - i`. It is the probability of three
-  disjoint arms from the neighbours of the face to the corners in a given cyclic order. This is the
-  form of the argument due to Khristoforov and Smirnov.
+  This gives Smirnov's identity for a face whose three neighbours belong to the triangle: the
+  probability that the face is not separated from the side `i`, but its neighbour in the direction
+  `k` is, depends only on the face and on `k - i`. It is the probability of three disjoint arms from
+  the neighbours of the face to the corners in a given cyclic order. This is the form of the
+  argument due to Khristoforov and Smirnov.
 - The identity shows that discrete contour integrals of `h_0 + ω h_1 + ω² h_2` vanish, up to the
   probability of three arms at each face. The same argument gives `h_0 + h_1 + h_2 = 1`, up to this
   probability.
@@ -78,7 +79,8 @@ each face of a disc is the interface of a colouring of the sites. No embedded cu
   contours.
 - [`EquilateralTriangle.lean`](EquilateralTriangle.lean): Morera's theorem for parallelograms, and
   the characterization of the barycentric coordinates.
-- [`Observable.lean`](Observable.lean): the probabilities `h_i` and their discrete contour integrals.
+- [`Observable.lean`](Observable.lean): the probabilities `h_i` and their discrete contour
+  integrals.
 - [`Regularity.lean`](Regularity.lean): equicontinuity, decay of the three-arm probability, and
   boundary values.
 - [`TriangleCrossing.lean`](TriangleCrossing.lean): crossing probabilities as boundary values.

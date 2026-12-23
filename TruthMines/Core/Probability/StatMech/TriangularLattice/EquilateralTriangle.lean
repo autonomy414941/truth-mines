@@ -11,10 +11,12 @@ public import TruthMines.Core.Probability.StatMech.TriangularLattice.Faces
 Let `ω = exp (2 π i / 3)`. In the coordinates `(x, y)` of the point `x + y ω`, the set
 `0 ≤ y ≤ x ≤ 1` is an equilateral triangle with the corners `0`, `1` and `1 + ω`.
 
-* `differentiableOn_of_parallelogram`: a continuous function whose integrals along the boundaries of
-  parallelograms with sides in the directions `1` and `ω` vanish is holomorphic;
+* `differentiableOn_of_parallelogram`: let the integrals of a continuous function along the
+  boundaries of the parallelograms in the triangle with sides in the directions `1` and `ω` vanish.
+  Then the function is holomorphic in the interior of the triangle;
 * `eq_barycentric`: if three continuous functions with sum `1` vanish on one side each, and if their
-  combination with the weights `ω ^ i` is holomorphic, then they are the barycentric coordinates.
+  combination with the weights `ω ^ i` is holomorphic in the interior, then they are the barycentric
+  coordinates.
   This is the last step in Smirnov's proof of Cardy's formula.
 -/
 
@@ -119,7 +121,8 @@ def ParallelogramLaw (φ : ℝ → ℝ → ℂ) : Prop :=
     (∫ x in s..s', φ x t) - (∫ x in s..s', φ x t') +
       cubeRoot * ((∫ y in t..t', φ s' y) - ∫ y in t..t', φ s y) = 0
 
-/-- A continuous function which satisfies the parallelogram law is holomorphic. -/
+/-- A continuous function which satisfies the parallelogram law is holomorphic in the interior of
+the triangle. -/
 theorem differentiableOn_of_parallelogram (hφ : Continuous (Function.uncurry φ))
     (h : ParallelogramLaw φ) :
     DifferentiableOn ℂ (fun z ↦ φ (coordX z) (coordY z)) openTriangle := by
@@ -326,7 +329,7 @@ theorem sum_barycentric (x y : ℝ) : ∑ i, barycentric x y i = 1 := by
 
 /-- **The barycentric coordinates.** Three continuous functions with sum `1` on the triangle, each
 of which vanishes on one side, are the barycentric coordinates if their combination with the weights
-`cubeRoot ^ i` is holomorphic. -/
+`cubeRoot ^ i` is holomorphic in the interior. -/
 theorem eq_barycentric (hg : ∀ i, Continuous (Function.uncurry (g i)))
     (hsum : ∀ x y, 0 ≤ y → y ≤ x → x ≤ 1 → ∑ i, g i x y = 1)
     (h₀ : ∀ y, 0 ≤ y → y ≤ 1 → g 0 1 y = 0) (h₁ : ∀ x, 0 ≤ x → x ≤ 1 → g 1 x x = 0)

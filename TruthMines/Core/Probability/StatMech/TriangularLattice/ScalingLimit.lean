@@ -397,8 +397,9 @@ theorem limit_eq_barycentric (hp : (p : ℝ) = 1 / 2) (h𝒰 : (𝒰 : Filter �
 
 end Limit
 
-/-- **Smirnov's theorem.** For critical site percolation on the triangular lattice, the separation
-probabilities in the equilateral triangle converge to the barycentric coordinates. -/
+/-- **Smirnov's theorem.** For site percolation at `p = 1 / 2` on the triangular lattice, the
+separation probabilities in the equilateral triangle converge to the barycentric coordinates, if the
+rescaled faces converge to a point of the closed triangle. -/
 theorem tendsto_separation (hp : (p : ℝ) = 1 / 2) {f : ℕ → Face}
     (hf : ∀ᶠ N : ℕ in atTop, f N ∈ triangleFaces N)
     (hx : Tendsto (fun N : ℕ ↦ ((f N).a / N : ℝ)) atTop (𝓝 x))

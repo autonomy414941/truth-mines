@@ -11,12 +11,14 @@ has one strand `K` which joins the two ends of the arc `i`. The event `Separated
 the face `v` is joined to the gate `i` in the complement of `K`, so that a path of the colour `0`
 separates `v` from the arc `i`.
 
-* `card_separated_sdiff`: for the neighbour `u = v.nbr k` of `v`, the number of configurations in
+* `card_separated_sdiff`: let `v` be a face of the triangle whose three neighbours belong to the
+  triangle. For the neighbour `u = v.nbr k`, the number of configurations in
   `Separated N i u \ Separated N i v` depends only on `k - i` and `v`. It is the number of the
   contours with three arms from the neighbours of `v` to the gates in a cyclic order given by
   `k - i`;
 * `sum_card_separated_le` and `le_sum_card_separated`: the three events `Separated N i v` have total
-  probability at most `1`, and the defect is at most the probability of three arms.
+  probability at most `1`. For a face `v` as above, the defect is at most the number of the contours
+  with three arms, divided by the number of the configurations.
 
 References: S. Smirnov, *C. R. Acad. Sci. Paris* 333 (2001) 239–244; M. Khristoforov and S. Smirnov,
 *Percolation and O(1) loop model*, arXiv:2111.15612.
@@ -205,7 +207,8 @@ theorem sum_card_separated_le (hv : v ∈ triangleFaces N) :
   refine (Finset.card_le_card (Finset.biUnion_subset.2 fun i _ ↦ Finset.filter_subset _ _)).trans ?_
   rw [Nat.card_eq_card_finite_toFinset hfin]
 
-/-- A contour which is in none of the three events has three arms at `v`. -/
+/-- Let the neighbours of `v` belong to the triangle. A contour which is in none of the three events
+has three arms at `v`, after the addition of the three edges of `v`. -/
 theorem add_star_mem_threeArms (hN : 0 < N) (hv : v ∈ triangleFaces N)
     (hv' : ∀ j, v.nbr j ∈ triangleFaces N)
     (hη : η ∈ contours (triangleFaces N) (pointSource N v)) (h : ∀ i, ¬ Separated N i v η) :
@@ -287,7 +290,8 @@ theorem add_star_mem_threeArms (hN : 0 < N) (hv : v ∈ triangleFaces N)
   obtain ⟨c, hc⟩ := exists_eq_add_of_mem_strand hv' hmem h₀ hN hv hκ
   exact ⟨c, hmem, h₀, fun j ↦ hc j ▸ hκ j⟩
 
-/-- The defect in the sum of the three probabilities is at most the probability of three arms. -/
+/-- If the neighbours of `v` belong to the triangle, the defect in the sum over the three events is
+at most the number of the contours with three arms. -/
 theorem le_sum_card_separated (hN : 0 < N) (hv : v ∈ triangleFaces N)
     (hv' : ∀ j, v.nbr j ∈ triangleFaces N) :
     Nat.card (contours (triangleFaces N) (pointSource N v)) ≤
@@ -320,8 +324,9 @@ theorem le_sum_card_separated (hN : 0 < N) (hv : v ∈ triangleFaces N)
 
 /-! ### The identity -/
 
-/-- **Smirnov's identity.** The number of the configurations for which the neighbour `v.nbr k` is
-separated from the arc `i` but `v` lies on the strand depends only on `k - i`. -/
+/-- **Smirnov's identity.** Let the neighbours of `v` belong to the triangle. The number of the
+configurations for which the neighbour `v.nbr k` is separated from the arc `i` but `v` lies on the
+strand depends only on `k - i` and `v`. -/
 theorem card_separated_sdiff (hN : 0 < N) (hv : v ∈ triangleFaces N)
     (hv' : ∀ j, v.nbr j ∈ triangleFaces N) (i k : ZMod 3) :
     Nat.card {η // η ∈ contours (triangleFaces N) (arcSource N i) ∧ Separated N i (v.nbr k) η ∧

@@ -11,7 +11,8 @@ One of the two paths is an arm, and the one-arm estimate shows that this is unli
 
 * `exists_separation_sub_le`: the separation probabilities are equicontinuous, uniformly in the size
   of the triangle;
-* `exists_armProbability_le`: the probability of three arms tends to zero;
+* `exists_armProbability_le`: `armProbability N c f` tends to zero for `N → ∞`, uniformly over the
+  faces `f` whose neighbours belong to the triangle;
 * `separation_eq_zero`: the function `h i` vanishes on the arc `i`.
 -/
 
@@ -365,7 +366,8 @@ theorem exists_separation_sub_le {ε : ℝ} (hε : 0 < ε) : ∃ M : ℤ, 1 ≤ 
   · exact (abs_separation_sub_le_of_far hp (by omega) hr (by omega) hf hg ha hb (not_le.1 h₁)
       (not_le.1 h₂)).trans (harm p hp _ _ (by omega) (by rw [hs]; linarith))
 
-/-- The probability of three arms from a face to the gates tends to zero. -/
+/-- The numbers `armProbability N c f` tend to zero for `N → ∞`, uniformly over the faces `f` whose
+neighbours belong to the triangle. -/
 theorem exists_armProbability_le {ε : ℝ} (hε : 0 < ε) : ∃ M : ℤ, 1 ≤ M ∧ ∀ N : ℤ, M ≤ N →
     ∀ c, ∀ f ∈ triangleFaces N, (∀ j, f.nbr j ∈ triangleFaces N) → armProbability N c f ≤ ε := by
   obtain ⟨Λ, hΛ, harm⟩ := one_arm_triangular hε

@@ -11,8 +11,9 @@ in the long direction with a probability which is bounded from below.
 * `le_measureReal_attached`: a crossing of the rhombus `[0, n]²` is joined to the top of a tower
   over the rhombus and its mirror image, with a probability which is at least half the product of
   the two crossing probabilities. The crossing may be required to have low ends;
-* `sq_le_measureReal_climb`: hence a tower of height `2 M - m` is climbed with probability at least
-  `(q / 8) ^ 2` if a tower of height `M` is climbed with probability `q`;
+* `sq_le_measureReal_climb`: hence, for `M ≥ 2 m`, the tower of height `2 M - m` over the rhombus
+  `[0, 2 m]²` is climbed with probability at least `(q / 8) ^ 2` if the tower of height `M` is
+  climbed with probability `q`;
 * `russo_seymour_welsh_triangular`: the parallelograms `[0, 4 m] × [0, K m]` are crossed from the
   bottom to the top with a probability which is bounded from below in terms of `K`.
 
@@ -500,8 +501,9 @@ theorem quarter_le_lowCrossing {m : ℤ} (hm : 0 < m) (hp : (p : ℝ) = 1 / 2) :
   · exact ⟨_, _, .inr (by omega), h₁⟩
   · exact ⟨m / 2, 2 * m, .inl (by omega), by linarith⟩
 
-/-- If a tower of height `M` over the rhombus `[0, 2 m]²` is climbed with probability `q`, then the
-tower of height `2 M - m` is climbed with probability at least `(q / 8) ^ 2`. -/
+/-- Let `p = 1 / 2` and `M ≥ 2 m`. If the tower of height `M` over the rhombus `[0, 2 m]²` is
+climbed with probability `q`, then the tower of height `2 M - m` is climbed with probability at
+least `(q / 8) ^ 2`. -/
 theorem sq_le_measureReal_climb {m : ℤ} (hm : 0 < m) (hM : 2 * m ≤ M) (hp : (p : ℝ) = 1 / 2) :
     (setBer(Set.univ, p).real (climb (2 * m) M) / 8) ^ 2 ≤
       setBer(Set.univ, p).real (climb (2 * m) (2 * M - m)) := by

@@ -292,7 +292,9 @@ theorem joined_iff_triangleCrossing (hk : 0 ≤ k) :
     · refine (houter (mem_triangleSites.2 ?_) (by simp [mem_innerSites])).2 ?_ <;>
         simp only <;> omega
 
-/-- **Crossing probabilities are boundary values of the separation probability.** -/
+/-- **Crossing probabilities are boundary values of the separation probability.** Let `p = 1 / 2`
+and `0 ≤ k ≤ n`. The probability of the crossing is the separation probability of the face at
+`(k + 1, k + 1)` in the triangle of size `n + 3`. -/
 theorem measureReal_triangleCrossing (hp : (p : ℝ) = 1 / 2) (hk : 0 ≤ k) (hkn : k ≤ n) :
     setBer(Set.univ, p).real (triangleCrossing n k) =
       separation p (n + 3) 0 ⟨k + 1, k + 1, true⟩ := by

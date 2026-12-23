@@ -11,7 +11,7 @@ a function with values in `ZMod 2`. `contours D s` is the set of the contours wh
 and which have an odd number of edges exactly in the faces of `s`. These sets are finite, and they
 are permuted by the addition of contours modulo `2`.
 
-* `exists_mem_strand_ne`: every strand of a contour contains an even number of sources;
+* `exists_mem_strand_ne`: a strand of such a contour which contains a source contains another one;
 * `card_switch`: let `K` be the strand of the face `x`. The contours with the sources `s` for which
   the faces `a` and `v` are joined in the dual graph outside `K`, and which have a property that
   depends only on `K`, are as many as those with the two additional sources `a` and `v`. The
@@ -169,7 +169,7 @@ theorem strand_congr (hη : IsContour η) (hη' : IsContour η')
       hη'.nbr_mem_strand hf.2 ((h f hf.1 k).symm ▸ hk)⟩
   exact fun f hf ↦ (this hf).2
 
-/-- Every strand contains an even number of sources. -/
+/-- A strand which contains a source contains another one. -/
 theorem exists_mem_strand_ne (hη : η ∈ contours D s) (hx : s x ≠ 0) :
     ∃ y ≠ x, y ∈ strand η x ∧ s y ≠ 0 := by
   obtain ⟨y, hy, h, h'⟩ := hη.1.exists_source_ne hη.2.1.finite (x := x) (by rwa [hη.2.2])
@@ -227,7 +227,7 @@ theorem DualJoined.exists_contour {S : Set Face} (h : DualJoined D S a v) :
 
 /-- **The switching bijection.** Let `K` be the strand of `x`. The contours with the sources `s` for
 which `a` and `v` are joined in the dual graph outside `K`, and for which `K` has the property `Q`,
-are as many as those with the sources `s + a + v`. -/
+are as many as the contours with the sources `s + a + v` which satisfy the same two conditions. -/
 theorem card_switch (D : Finset Face) (s : Face → ZMod 2) (x a v : Face) (Q : Set Face → Prop) :
     Nat.card {η // η ∈ contours D s ∧ DualJoined D (strand η x)ᶜ a v ∧ Q (strand η x)} =
       Nat.card {η // η ∈ contours D (s + (Pi.single a 1 + Pi.single v 1)) ∧

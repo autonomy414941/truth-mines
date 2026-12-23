@@ -7,14 +7,16 @@ public import TruthMines.Core.Probability.StatMech.TriangularLattice.Equilateral
 # Smirnov's observable in the triangle
 
 Let `h i v` be the probability that a path of the colour `0` separates the face `v` from the arc `i`
-of the boundary of the triangle, for critical site percolation (`separation`).
+of the boundary of the triangle, for site percolation at `p = 1 / 2` (`separation`). In the formal
+definition the event is `Separated N i v` for the interface. In the last three items, `v` is a face
+whose three neighbours belong to the triangle.
 
-* `sum_separation_le_one` and `one_le_sum_separation`: the sum `h 0 v + h 1 v + h 2 v` is at most
-  `1`, and it is `1` up to the probability of three arms;
-* `edgeSeparation_eq`: the probability that one of two adjacent faces is separated from the arc `i`,
-  by Smirnov's identity;
+* `sum_separation_le_one`: the sum `h 0 v + h 1 v + h 2 v` is at most `1`;
+* `one_le_sum_separation`: this sum is at least `1 - ∑ c, armProbability N c v`;
+* `edgeSeparation_eq`: the probability that `v` or a given neighbour of `v` is separated from the
+  arc `i`, by Smirnov's identity;
 * `sum_edgeObservable_eq_zero`: the sum of these probabilities with the weights `ω ^ i`, where
-  `ω = exp (2 π i / 3)`, has discrete contour integral zero around every face.
+  `ω = exp (2 π i / 3)`, has discrete contour integral zero around `v`.
 -/
 
 @[expose] public section
@@ -101,7 +103,8 @@ theorem arcInterface_mem (hN : 0 < N) (i : ZMod 3) (ω : Set (ℤ × ℤ)) :
   rw [arcSource, ← source_interface_arcColour hN, ← source_interface_colouring (ω := ω)]
   exact interface_mem_contours _
 
-/-- The probability that the face `v` is separated from the arc `i` by a path of the colour `0`. -/
+/-- The probability of the event `Separated N i v` for the interface with the boundary colour `1` on
+the arc `i`: the face `v` is separated from this arc by a path of the colour `0`. -/
 noncomputable def separation (p : I) (N : ℤ) (i : ZMod 3) (v : Face) : ℝ :=
   setBer(Set.univ, p).real {ω | Separated N i v (arcInterface N i ω)}
 
@@ -116,8 +119,9 @@ noncomputable def configurationCount (N : ℤ) : ℝ := 2 ^ (finite_innerSites N
 theorem configurationCount_pos (N : ℤ) : 0 < configurationCount N := by
   unfold configurationCount; positivity
 
-/-- The probability of three arms from the neighbours of `v` to the gates in the cyclic order given
-by `c`. -/
+/-- The number of the contours with three arms from the neighbours of `v` to the gates in the cyclic
+order given by `c`, divided by the number of the configurations. For `p = 1 / 2` it is the
+probability in `measureReal_separated_sdiff`. -/
 noncomputable def armProbability (N : ℤ) (c : ZMod 3) (v : Face) : ℝ :=
   Nat.card (threeArms N c v) / configurationCount N
 
@@ -171,8 +175,8 @@ theorem sum_separation_le_one (hp : (p : ℝ) = 1 / 2) (hN : 0 < N) (hv : v ∈ 
   rw [← Finset.sum_div, div_le_one (configurationCount_pos N), ← card_pointSource hN hv]
   exact_mod_cast sum_card_separated_le hv
 
-/-- The defect in the sum of the separation probabilities is at most the probability of three
-arms. -/
+/-- If the neighbours of `v` belong to the triangle, the defect in the sum of the separation
+probabilities is at most the sum of the three numbers `armProbability N c v`. -/
 theorem one_le_sum_separation (hp : (p : ℝ) = 1 / 2) (hN : 0 < N) (hv : v ∈ triangleFaces N)
     (hv' : ∀ j, v.nbr j ∈ triangleFaces N) :
     1 ≤ ∑ i, separation p N i v + ∑ c, armProbability N c v := by
@@ -191,8 +195,8 @@ theorem separated_nbr_iff {η : ZMod 3 → Face → ZMod 2} (hv : v ∈ triangle
   refine h' (h.trans ?_)
   exact (DualJoined.of_nbr (.inl hv) hvK h.right_mem).symm
 
-/-- **Smirnov's identity.** The probability that `v.nbr k` is separated from the arc `i` and `v` is
-not depends only on `k - i`. -/
+/-- **Smirnov's identity.** Let the neighbours of `v` belong to the triangle. The probability that
+`v.nbr k` is separated from the arc `i` and `v` is not depends only on `k - i` and `v`. -/
 theorem measureReal_separated_sdiff (hp : (p : ℝ) = 1 / 2) (hN : 0 < N)
     (hv : v ∈ triangleFaces N) (hv' : ∀ j, v.nbr j ∈ triangleFaces N) (i k : ZMod 3) :
     setBer(Set.univ, p).real {ω | Separated N i (v.nbr k) (arcInterface N i ω) ∧
@@ -228,7 +232,8 @@ theorem edgeObservable_nbr (p : I) (N : ℤ) (k : ZMod 3) (v : Face) :
     edgeObservable p N k (v.nbr k) = edgeObservable p N k v := by
   simp only [edgeObservable, edgeSeparation_nbr]
 
-/-- The discrete contour integral of the observable around a face is zero. -/
+/-- The discrete contour integral of the observable around a face is zero, if the neighbours of the
+face belong to the triangle. -/
 theorem sum_edgeObservable_eq_zero (hp : (p : ℝ) = 1 / 2) (hN : 0 < N) (hv : v ∈ triangleFaces N)
     (hv' : ∀ j, v.nbr j ∈ triangleFaces N) :
     ∑ k, cubeRootPow k * edgeObservable p N k v = 0 := by
@@ -245,7 +250,8 @@ theorem sum_edgeObservable_eq_zero (hp : (p : ℝ) = 1 / 2) (hN : 0 < N) (hv : v
     cubeRoot ^ 2 * separation p N 2 v + (1 - cubeRoot + cubeRoot ^ 2) * armProbability N 0 v +
     cubeRoot * armProbability N 1 v + cubeRoot * armProbability N 2 v : ℂ) * one_add_cubeRoot
 
-/-- The discrete contour integral of the observable along a parallelogram is zero. -/
+/-- The discrete contour integral of the observable is zero along a parallelogram in the triangle
+which does not meet the sides `b = 0` and `a = N`. -/
 theorem sum_edgeObservable_parallelogram (hp : (p : ℝ) = 1 / 2) (hN : 0 < N) {a b : ℤ} {m l : ℕ}
     (hb : 0 < b) (hba : b + l ≤ a) (ha : a + m < N) :
     ∑ i ∈ Finset.range m, edgeObservable p N 0 ⟨a + i, b, true⟩ -

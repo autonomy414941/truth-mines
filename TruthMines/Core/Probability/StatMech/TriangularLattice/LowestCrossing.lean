@@ -113,7 +113,7 @@ theorem dependsOn_lowerCluster_eq (n : ℤ) (C : Set (ℤ × ℤ)) :
 
 /-! ## The front is connected -/
 
-/-- If the lower cluster `C` does not reach the top, then its front consists of open sites. -/
+/-- The front of the lower cluster consists of open sites of the rhombus. -/
 theorem mem_of_mem_lowerFront (hy : y ∈ lowerFront n (lowerCluster n ω)) :
     y ∈ Set.Icc (0, 0) (n, n) ∩ ω := by
   obtain ⟨hy, z, hz, hyz⟩ := hy

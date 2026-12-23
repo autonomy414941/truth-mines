@@ -8,8 +8,8 @@ public import TruthMines.Core.Probability.StatMech.TriangularLattice.Faces
 A contour `η` is a set of edges of the triangular lattice, or of the dual hexagonal lattice. Its
 strands are the connected components of the graph `strandGraph η` on the faces.
 
-* `exists_source_ne`: a strand which contains a face with an odd number of edges of `η` contains
-  another one;
+* `exists_source_ne`: if `η` has finitely many edges, a strand which contains a face with an odd
+  number of edges of `η` contains another one;
 * `eq_of_leaves`: a graph with at most two edges at each vertex has at most two end points in each
   component;
 * `IsDisc D S`: the set `D` of faces with the set `S` of vertices is a triangulated disc. The
