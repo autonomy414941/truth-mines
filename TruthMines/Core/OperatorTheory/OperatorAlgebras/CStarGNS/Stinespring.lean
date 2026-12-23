@@ -191,29 +191,13 @@ is positive semi-definite. -/
 private theorem cpMap_sandwich_re_nonneg (Φ : A →CP (H →L[ℂ] H))
     {d : A} (hd : 0 ≤ d) {k : ℕ} (a : Fin k → A) (v : Fin k → H) :
     0 ≤ (∑ i : Fin k, ∑ j : Fin k, ⟪v i, Φ (star (a i) * d * a j) (v j)⟫_ℂ).re := by
-  have hcl : d ∈ AddSubmonoid.closure (Set.range fun s : A => star s * s) :=
-    StarOrderedRing.nonneg_iff.mp hd
-  have hind : ∀ e : A, e ∈ AddSubmonoid.closure (Set.range fun s : A => star s * s) →
-      0 ≤ (∑ i : Fin k, ∑ j : Fin k, ⟪v i, Φ (star (a i) * e * a j) (v j)⟫_ℂ).re := by
-    intro e he
-    induction he using AddSubmonoid.closure_induction with
-    | mem _ hmem =>
-      obtain ⟨c, rfl⟩ := hmem
-      have hrew : ∀ i j : Fin k, star (a i) * (star c * c) * a j = star (c * a i) * (c * a j) := by
-        intro i j
-        rw [star_mul]
-        noncomm_ring
-      simp_rw [hrew]
-      exact cpMap_sum_inner_re_nonneg Φ k (fun i => c * a i) v
-    | zero => simp
-    | add x y _ _ hx hy =>
-      have hadd : ∑ i : Fin k, ∑ j : Fin k, ⟪v i, Φ (star (a i) * (x + y) * a j) (v j)⟫_ℂ =
-          (∑ i : Fin k, ∑ j : Fin k, ⟪v i, Φ (star (a i) * x * a j) (v j)⟫_ℂ) +
-          (∑ i : Fin k, ∑ j : Fin k, ⟪v i, Φ (star (a i) * y * a j) (v j)⟫_ℂ) := by
-        simp [mul_add, add_mul, map_add, Finset.sum_add_distrib]
-      rw [hadd, Complex.add_re]
-      exact add_nonneg hx hy
-  exact hind d hcl
+  obtain ⟨c, rfl⟩ := CStarAlgebra.nonneg_iff_eq_star_mul_self.mp hd
+  have hrew : ∀ i j : Fin k, star (a i) * (star c * c) * a j = star (c * a i) * (c * a j) := by
+    intro i j
+    rw [star_mul]
+    noncomm_ring
+  simp_rw [hrew]
+  exact cpMap_sum_inner_re_nonneg Φ k (fun i => c * a i) v
 
 /-- Left multiplication by `a : A` on the first tensor factor of `PreStinespring Φ`,
 via Mathlib's `Module.End.rTensorAlgHom` and `Algebra.lmul`. -/
@@ -450,9 +434,7 @@ theorem cpMap_norm_apply_le_norm_one_mul (Φ : A →CP (H →L[ℂ] H)) (a : A) 
 
 private theorem norm_map_one_le_one {Φ : A →CP (H →L[ℂ] H)} (h1 : Φ 1 = 1) : ‖Φ 1‖ ≤ 1 := by
   rw [h1]
-  rcases subsingleton_or_nontrivial H with _ | _
-  · rw [Subsingleton.elim (1 : H →L[ℂ] H) 0, norm_zero]; norm_num
-  · exact ContinuousLinearMap.norm_id_le
+  exact ContinuousLinearMap.norm_id_le
 
 /-- Every unital completely positive map is contractive: `‖Φ a‖ ≤ ‖a‖`. -/
 theorem cpMap_norm_apply_le_of_map_one {Φ : A →CP (H →L[ℂ] H)} (h1 : Φ 1 = 1) (a : A) :

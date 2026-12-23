@@ -23,7 +23,7 @@ Mathlib's `CStarAlgebra`, `PositiveLinearMap`, `PositiveContinuousLinearMap`, `G
   `ContinuousLinearMap.monotone_iff_opNorm_eq_map_one`, `PositiveLinearMap.PreGNS`,
   `PositiveLinearMap.GNS`, `PositiveLinearMap.leftMulMapPreGNS`,
   `PositiveLinearMap.gnsNonUnitalStarAlgHom`, `PositiveLinearMap.gnsStarAlgHom`, `CStarMatrix`,
-  `CompletelyPositiveMap`, `CStarAlgebra.norm_mem_spectrum_of_nonneg`, `WeakDual`,
+  `CompletelyPositiveMap`, `CStarAlgebra.norm_mem_spectrum_of_nonneg`, `CStarAlgebra.nonneg_iff_eq_star_mul_self`, `spectrum.add_mem_add_iff`, `spectrum.smul_eq_smul`, `LinearMap.liftOfSurjective`, `WeakDual`,
   `Set.extremePoints`, `map_star`, `map_nonneg`, `map_le_map_iff`, `map_continuous`,
   `NonUnitalStarAlgHom.norm_apply_le`, `ContinuousLinearMap.norm_adjoint_comp_self`,
   `norm_sq_eq_re_inner`, `lp.mapCLM`, `lp.norm_mapCLM_le`, `TensorProduct.exists_sum_tmul_eq`, `TensorProduct.mk`, `Module.End.rTensorAlgHom`, `Algebra.lmul`, `nullSubmodule`, `Submodule.ker_liftQ_eq_bot'`, `Submodule.range_liftQ`, `Set.star_mem_centralizer'`, `IsPositive.inner_nonneg_right`, `IsPositive.re_inner_nonneg_right`, `realPart`, `imaginaryPart`, and `realPart_add_I_smul_imaginaryPart`.

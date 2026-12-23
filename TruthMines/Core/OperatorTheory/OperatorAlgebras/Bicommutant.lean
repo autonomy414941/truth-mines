@@ -101,6 +101,7 @@ theorem amplify_apply (T : H →L[ℂ] H) (y : PiLp 2 (fun _ : ι => H)) (i : ι
 
 variable {H} {ι}
 
+/-- The `(i, j)` operator entry of a bounded operator on `PiLp 2 (fun _ : ι => H)`. -/
 def entry [DecidableEq ι]
     (R : PiLp 2 (fun _ : ι => H) →L[ℂ] PiLp 2 (fun _ : ι => H)) (i j : ι) : H →L[ℂ] H :=
   ((ContinuousLinearMap.proj i).comp

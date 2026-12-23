@@ -9,6 +9,7 @@ public import Mathlib.Analysis.InnerProductSpace.Positive
 public import Mathlib.Analysis.InnerProductSpace.StarOrder
 public import Mathlib.Analysis.Normed.Module.HahnBanach
 public import Mathlib.Analysis.Normed.Module.WeakDual
+public import Mathlib.LinearAlgebra.Isomorphisms
 
 /-!
 # Positive linear functionals and states on unital C*-algebras
@@ -260,104 +261,46 @@ theorem exists_state_map_eq_norm_of_nonneg [Nontrivial A] {h : A} (hh : 0 ≤ h)
   have hbound : ∀ z w : ℂ, ‖z + w * (‖h‖ : ℂ)‖ ≤ ‖z • (1 : A) + w • h‖ := by
     intro z w
     have hspec : z + w * (‖h‖ : ℂ) ∈ spectrum ℂ (z • (1 : A) + w • h) := by
-      rw [spectrum.mem_iff]
-      intro hu
-      have heq : algebraMap ℂ A (z + w * (‖h‖ : ℂ)) - (z • (1 : A) + w • h) =
-          w • (algebraMap ℂ A (‖h‖ : ℂ) - h) := by
-        simp only [Algebra.algebraMap_eq_smul_one, add_smul, mul_smul, smul_sub]
-        abel
-      rw [heq] at hu
-      have hw : w ≠ 0 := by
-        intro hw0
-        subst hw0
-        simp only [zero_smul] at hu
-        exact not_isUnit_zero hu
-      have hu' : IsUnit (algebraMap ℂ A (‖h‖ : ℂ) - h) := by
-        have hunit := hu.smul (Units.mk0 w⁻¹ (inv_ne_zero hw))
-        have hsmul : (Units.mk0 w⁻¹ (inv_ne_zero hw)) • (w • (algebraMap ℂ A (‖h‖ : ℂ) - h)) =
-            algebraMap ℂ A (‖h‖ : ℂ) - h := by
-          change w⁻¹ • (w • (algebraMap ℂ A (‖h‖ : ℂ) - h)) = _
-          rw [smul_smul, inv_mul_cancel₀ hw, one_smul]
-        exact hsmul ▸ hunit
-      exact (spectrum.mem_iff.mp hmem) hu'
+      rw [add_comm z, ← Algebra.algebraMap_eq_smul_one, spectrum.add_mem_add_iff,
+        spectrum.smul_eq_smul w h ⟨(‖h‖ : ℂ), hmem⟩]
+      exact ⟨(‖h‖ : ℂ), hmem, rfl⟩
     exact spectrum.norm_le_norm_of_mem hspec
-  let f₀_lin : p →ₗ[ℂ] ℂ :=
-    { toFun := fun x =>
-        let hz := Submodule.mem_span_pair.mp x.2
-        hz.choose + hz.choose_spec.choose * (‖h‖ : ℂ)
-      map_add' := fun x y => by
-        have hx := Submodule.mem_span_pair.mp x.2
-        have hy := Submodule.mem_span_pair.mp y.2
-        have hxy := Submodule.mem_span_pair.mp (x + y).2
-        have hzero : (hxy.choose - (hx.choose + hy.choose)) • (1 : A) +
-            (hxy.choose_spec.choose - (hx.choose_spec.choose + hy.choose_spec.choose)) • h = 0 := by
-          have e1 : hx.choose • (1 : A) + hx.choose_spec.choose • h = (x : A) :=
-            hx.choose_spec.choose_spec
-          have e2 : hy.choose • (1 : A) + hy.choose_spec.choose • h = (y : A) :=
-            hy.choose_spec.choose_spec
-          have e3 : hxy.choose • (1 : A) + hxy.choose_spec.choose • h = (x : A) + (y : A) :=
-            hxy.choose_spec.choose_spec
-          simp only [sub_smul, add_smul]
-          calc hxy.choose • (1 : A) - (hx.choose • 1 + hy.choose • 1) +
-                (hxy.choose_spec.choose • h - (hx.choose_spec.choose • h + hy.choose_spec.choose • h))
-              = (hxy.choose • 1 + hxy.choose_spec.choose • h) -
-                ((hx.choose • 1 + hx.choose_spec.choose • h) +
-                  (hy.choose • 1 + hy.choose_spec.choose • h)) := by abel
-            _ = 0 := by rw [e1, e2, e3, sub_self]
-        have hb := hbound (hxy.choose - (hx.choose + hy.choose))
-          (hxy.choose_spec.choose - (hx.choose_spec.choose + hy.choose_spec.choose))
-        rw [hzero, norm_zero, norm_le_zero_iff] at hb
-        linear_combination hb
-      map_smul' := fun c x => by
-        have hx := Submodule.mem_span_pair.mp x.2
-        have hcx := Submodule.mem_span_pair.mp (c • x).2
-        have hzero : (hcx.choose - c * hx.choose) • (1 : A) +
-            (hcx.choose_spec.choose - c * hx.choose_spec.choose) • h = 0 := by
-          have e1 : hx.choose • (1 : A) + hx.choose_spec.choose • h = (x : A) :=
-            hx.choose_spec.choose_spec
-          have e2 : hcx.choose • (1 : A) + hcx.choose_spec.choose • h = c • (x : A) :=
-            hcx.choose_spec.choose_spec
-          simp only [sub_smul, mul_smul]
-          calc hcx.choose • (1 : A) - c • (hx.choose • 1) +
-                (hcx.choose_spec.choose • h - c • (hx.choose_spec.choose • h))
-              = (hcx.choose • 1 + hcx.choose_spec.choose • h) -
-                c • (hx.choose • 1 + hx.choose_spec.choose • h) := by rw [smul_add]; abel
-            _ = 0 := by rw [e1, e2, sub_self]
-        have hb := hbound (hcx.choose - c * hx.choose)
-          (hcx.choose_spec.choose - c * hx.choose_spec.choose)
-        rw [hzero, norm_zero, norm_le_zero_iff] at hb
-        change hcx.choose + hcx.choose_spec.choose * (‖h‖ : ℂ) =
-          c * (hx.choose + hx.choose_spec.choose * (‖h‖ : ℂ))
-        linear_combination hb }
-  have hf₀_eval : ∀ z w : ℂ, ∀ hx : z • (1 : A) + w • h ∈ p,
-      f₀_lin ⟨z • 1 + w • h, hx⟩ = z + w * (‖h‖ : ℂ) := by
-    intro z w hx
-    have hsp := Submodule.mem_span_pair.mp hx
-    have hzero : (hsp.choose - z) • (1 : A) + (hsp.choose_spec.choose - w) • h = 0 := by
-      simp only [sub_smul]
-      calc hsp.choose • (1 : A) - z • 1 + (hsp.choose_spec.choose • h - w • h)
-          = (hsp.choose • 1 + hsp.choose_spec.choose • h) - (z • 1 + w • h) := by abel
-        _ = 0 := by rw [hsp.choose_spec.choose_spec, sub_self]
-    have hb := hbound (hsp.choose - z) (hsp.choose_spec.choose - w)
-    rw [hzero, norm_zero, norm_le_zero_iff] at hb
-    change hsp.choose + hsp.choose_spec.choose * (‖h‖ : ℂ) = z + w * (‖h‖ : ℂ)
-    linear_combination hb
+  let π : (ℂ × ℂ) →ₗ[ℂ] p :=
+    { toFun := fun q => ⟨q.1 • (1 : A) + q.2 • h,
+        Submodule.mem_span_pair.mpr ⟨q.1, q.2, rfl⟩⟩
+      map_add' := fun q₁ q₂ => Subtype.ext (by simp [add_smul]; abel)
+      map_smul' := fun c q => Subtype.ext (by simp [smul_add, mul_smul]) }
+  have hπ_surj : Function.Surjective π := fun x => by
+    obtain ⟨z, w, hzw⟩ := Submodule.mem_span_pair.mp x.2
+    exact ⟨(z, w), Subtype.ext hzw⟩
+  let g : (ℂ × ℂ) →ₗ[ℂ] ℂ :=
+    { toFun := fun q => q.1 + q.2 * (‖h‖ : ℂ)
+      map_add' := fun q₁ q₂ => by simp; ring
+      map_smul' := fun c q => by simp; ring }
+  have hker : LinearMap.ker π ≤ LinearMap.ker g := by
+    intro q hq
+    have h0 : q.1 • (1 : A) + q.2 • h = 0 := congr_arg Subtype.val hq
+    have hb := hbound q.1 q.2
+    rw [h0, norm_zero, norm_le_zero_iff] at hb
+    exact hb
+  let f₀_lin : p →ₗ[ℂ] ℂ := π.liftOfSurjective hπ_surj ⟨g, hker⟩
+  have hf₀_eval : ∀ q : ℂ × ℂ, f₀_lin (π q) = q.1 + q.2 * (‖h‖ : ℂ) :=
+    fun q => LinearMap.equivOfSurjective_apply hπ_surj hker
   let f₀ : StrongDual ℂ p := f₀_lin.mkContinuous 1 fun x => by
-    have hx := Submodule.mem_span_pair.mp x.2
-    have hval : f₀_lin x = hx.choose + hx.choose_spec.choose * (‖h‖ : ℂ) := rfl
-    rw [one_mul, hval]
-    calc ‖hx.choose + hx.choose_spec.choose * (‖h‖ : ℂ)‖
-        ≤ ‖hx.choose • (1 : A) + hx.choose_spec.choose • h‖ := hbound _ _
-      _ = ‖x‖ := by rw [hx.choose_spec.choose_spec]; rfl
+    obtain ⟨q, rfl⟩ := hπ_surj x
+    rw [one_mul, hf₀_eval q]
+    exact hbound q.1 q.2
   obtain ⟨φ, hφ_ext, hφ_norm⟩ := exists_extension_norm_eq p f₀
   have h1_mem : (1 : A) ∈ p := Submodule.subset_span (by simp)
   have hh_mem : h ∈ p := Submodule.subset_span (by simp)
   have hf01 : f₀ ⟨1, h1_mem⟩ = 1 := by
+    have : (⟨1, h1_mem⟩ : p) = π (1, 0) := Subtype.ext (by simp [π])
     change f₀_lin ⟨1, h1_mem⟩ = 1
-    simpa using hf₀_eval 1 0 (by simpa using h1_mem)
+    rw [this, hf₀_eval]; simp
   have hf0h : f₀ ⟨h, hh_mem⟩ = (‖h‖ : ℂ) := by
+    have : (⟨h, hh_mem⟩ : p) = π (0, 1) := Subtype.ext (by simp [π])
     change f₀_lin ⟨h, hh_mem⟩ = (‖h‖ : ℂ)
-    simpa using hf₀_eval 0 1 (by simpa using hh_mem)
+    rw [this, hf₀_eval]; simp
   have hφ1 : φ 1 = 1 := by rw [hφ_ext ⟨1, h1_mem⟩, hf01]
   have hφh : φ h = (‖h‖ : ℂ) := by rw [hφ_ext ⟨h, hh_mem⟩, hf0h]
   have hnorm_eq : ‖φ‖ = 1 := by

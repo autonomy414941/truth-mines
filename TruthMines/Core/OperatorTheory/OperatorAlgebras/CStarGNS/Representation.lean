@@ -230,19 +230,8 @@ private theorem mkCommutantState (f : A →ₚ[ℂ] ℂ)
     exact Complex.zero_le_real.mpr hPpos.2
   have hg_mono : ∀ a : A, 0 ≤ a → 0 ≤ g_lin a := by
     intro a ha
-    have hmap : ∀ z : A, z ∈ AddSubmonoid.closure (Set.range fun b : A => star b * b) →
-        0 ≤ ⟪ξ, P (π z ξ)⟫_ℂ := by
-      intro z hz
-      induction hz using AddSubmonoid.closure_induction with
-      | mem _ hw =>
-        obtain ⟨b, rfl⟩ := hw
-        exact hg_nonneg_sq b
-      | zero => simp
-      | add x y _ _ hx hy =>
-        rw [map_add, add_apply, map_add, inner_add_right]
-        exact add_nonneg hx hy
-    have hinner_nn := hmap a (StarOrderedRing.nonneg_iff.mp ha)
-    exact mul_nonneg (Complex.zero_le_real.mpr (inv_nonneg.mpr hPξ.le)) hinner_nn
+    obtain ⟨b, rfl⟩ := CStarAlgebra.nonneg_iff_eq_star_mul_self.mp ha
+    exact mul_nonneg (Complex.zero_le_real.mpr (inv_nonneg.mpr hPξ.le)) (hg_nonneg_sq b)
   let g_pos : A →ₚ[ℂ] ℂ :=
     { toLinearMap := g_lin
       monotone' := fun a b hab => by
