@@ -38,7 +38,10 @@ structure IsCurved (s : A →+* A) (d : A →+ A) (F : A) : Prop where
   even : s F = F
   bianchi : d F = 0
 
-/-- A closed even graded trace, with no multiplicativity assumption. -/
+/-- A closed even graded trace. Setting y = 1 in cyclicity forces it to
+kill odd inputs in a torsion-free target. For endomorphism-valued forms
+one uses the even projection of matrix trace followed by a functional
+killing exact forms, not the unprojected matrix trace. -/
 structure IsTrace (s : A →+* A) (d : A →+ A) (tr : A →+ B) : Prop where
   cyclic : ∀ x y, tr (x * y) = tr (y * s x)
   closed : ∀ x, tr (d x) = 0
@@ -120,12 +123,17 @@ def Periods : Prop :=
 /-- Specialization of the trace on the central fibre. -/
 def special (a : R) : S := constantCoeff (T.tr (C a))
 
-/-- The common zero locus of all positive obstruction-degree components
-of the trace powers, evaluated on surviving degree-two classes. -/
+/-- At index k < j this is the sum of the traces of all words of
+length j with k mixed-curvature factors and j-k error factors.
+In particular k = j-1 is linear and k = 0 is a pure error power. -/
+def Vanishing (z : R) : Prop :=
+  ∀ j k : ℕ, k < j →
+    T.special (((Polynomial.C z + Polynomial.X * Polynomial.C (constantCoeff L.b)) ^ j).coeff k) = 0
+
+/-- The common zero locus on surviving two-classes must consist of boundaries.
+This is a test on the given finite jets, without quantification over solutions. -/
 def Detects (r : ℕ) : Prop :=
-  ∀ z, L.Survives r z →
-    (∀ j : ℕ, T.special ((z + constantCoeff L.b) ^ j) =
-      T.special ((constantCoeff L.b) ^ j)) → L.Boundary r z
+  ∀ z, L.Survives r z → T.Vanishing z → L.Boundary r z
 
 end PeriodTrace
 
