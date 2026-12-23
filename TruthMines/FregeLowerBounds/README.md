@@ -46,6 +46,18 @@ $\Omega(n^2)$ symbols. No superlinear line bound and no superquadratic symbol bo
 - [Main.lean](Main.lean): over $\{\to, \neg\}$ the open problem for all Frege systems is
   equivalent to `¬ hilbert.PolynomiallyBounded`
   (`forall_not_polynomiallyBounded_iff_hilbert`).
+- [Game.lean](Game.lean), [GameBound.lean](GameBound.lean), [GameProof.lean](GameProof.lean): the
+  Prover–Adversary game of Pudlák and Buss (*How to lie without being (easily) convicted and the
+  lengths of proofs in propositional calculus*, CSL 1994). `Forces s d ρ` says the Prover can
+  force a simple contradiction from the record `ρ` within `d` queries of size at most `s`.
+  `FregeSystem.forces_of_proves`: a proof with $m$ lines gives a strategy with
+  $O(\log m)$ queries. `FregeSystem.not_polynomiallyBounded_of_adversary` and
+  `not_polynomiallyBounded_hilbert_of_adversary`: **adversary criterion** — if for every $k$ some
+  tautology $\tau$ has no Prover strategy with $k \lceil \log_2 |\tau| \rceil + k$ queries of
+  size at most $|\tau|^k + k$, the system is not polynomially bounded. The game is sound and
+  complete (`Forces.not_of_truthful`, `exists_forces_iff_tautology`). No Adversary strategy
+  beyond $O(\log n)$ rounds is known for any tautology family; constructing one is the open
+  problem.
 
 ## Modelling conventions
 
