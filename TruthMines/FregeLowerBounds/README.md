@@ -58,6 +58,12 @@ $\Omega(n^2)$ symbols. No superlinear line bound and no superquadratic symbol bo
   complete (`Forces.not_of_truthful`, `exists_forces_iff_tautology`). No Adversary strategy
   beyond $O(\log n)$ rounds is known for any tautology family; constructing one is the open
   problem.
+- [TowerAdversary.lean](TowerAdversary.lean): a worked Adversary. For the towers
+  $\neg^{2n} T$ the Prover needs at least $\log_2(2n)$ queries, whatever their size
+  (`not_forces_tower`): the Adversary hides a single truth-table violation among the $2n$
+  negations and each answer keeps half of the candidate positions. This is the game form of the
+  linear bound on proof lines and shows where the known technique stops — one hidden defect among
+  polynomially many positions is worth only $O(\log n)$ rounds.
 
 ## Modelling conventions
 
