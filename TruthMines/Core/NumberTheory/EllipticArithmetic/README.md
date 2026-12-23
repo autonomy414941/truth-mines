@@ -439,6 +439,30 @@ the real-group and invariant-differential descriptions in
 and [Conrad, §6](https://math.stanford.edu/~conrad/BSDseminar/Notes/L3.pdf#page=19);
 no analytic uniformization or global BSD identity is required.
 
+### Complex gauge measure and the complex period
+
+[Archimedean/ComplexGaugeHaar.lean](Archimedean/ComplexGaugeHaar.lean)
+gives the classical local Haar measure on the native complex Weierstrass
+point group, in its existing compactification topology and Borel space.
+The two square-root cuts cover the regular abscissas, with finite null
+exceptions at branched or vertical fibres. On each measurable piece the
+real Jacobian of the native holomorphic translation cancels the
+invariant-differential density. The common signed secant derivative
+is shared with the real measure in
+[InvariantDifferentialChord.lean](Archimedean/InvariantDifferentialChord.lean).
+
+The mass is positive and finite, and is exactly
+`4 * ∫ x : ℂ, ‖W.Ψ₂Sq.eval x‖⁻¹` in ordinary planar Lebesgue measure.
+The factor is two for the complex normalization and two for the actual
+affine sheets. Mathlib's `Complex.volume_preserving_equiv_real_prod`
+identifies the ambient measure with real planar Lebesgue measure.
+[Conrad, §6](https://math.stanford.edu/~conrad/BSDseminar/Notes/L3.pdf#page=19)
+specifies the complex-place differential normalization; the
+[Formal Conjectures scalar complex period](https://google-deepmind.github.io/formal-conjectures/src/FormalConjecturesForMathlib/AlgebraicGeometry/EllipticCurve/GlobalPeriod/)
+uses the same integral without constructing the point-group Haar
+measure. This is a local measure identity, not complex uniformization
+or a global BSD identity.
+
 ### Gauge measure on the smooth specialization locus
 
 [LocalReduction/InfinityChart.lean](LocalReduction/InfinityChart.lean) proves
