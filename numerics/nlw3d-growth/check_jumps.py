@@ -4,7 +4,7 @@ from exact_profiles import *
 from scipy.integrate import solve_ivp
 
 s, z, _ = load(sys.argv[1])
-kap, mu, C, cp = s.par(z[-2])
+kap, mu, C, cp, ex = s.par(z[-2])
 h, F, P, c, q, w = s.unpack(z)
 odd = s.k
 n = 8 * s.M + 14  # a different grid in tau
@@ -16,7 +16,7 @@ def rhs(y, v):
     x = np.exp(y)
     F, G = v[:s.M], v[s.M:]
     f = 2 * (E @ F).real
-    N = E.conj().T @ (C * (1 - x)**(-6 * mu) * f**7) / n + cp * (1 - x)**-2 * F
+    N = E.conj().T @ (C * (1 - x)**(-ex) * f**7) / n + cp * (1 - x)**-2 * F
     return np.concatenate([x * G, N - (kap + 1j * odd * w) * G])
 
 

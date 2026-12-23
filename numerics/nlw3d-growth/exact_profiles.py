@@ -5,6 +5,7 @@ With U = T-t-r, V = T-t+r, x = U/V (x = 0 light cone, x = 1 centre), tau = -ln V
 antiperiodic in tau with base frequency w: F = 2 Re sum_{n odd} F_n(x) e^{i n w tau}.
 Family "dim":   real dimension d;  kap = 4/3 - mu, C = 2^{6 mu}/4.     d = 3 gives kap = 1/3, C = 16, no potential.
 Family "kappa": mu = 1, C = 16 (the weight of d = 3) with kap as a free parameter; only kap = 1/3 is the wave equation in d = 3.
+Family "model": the model problem of Part 2, weight 1 and F(1,.) = 0, with kap as a free parameter.
 With P = x F_x and lam = 1 - kap - i n w: P' = lam P + x N, (F - P/lam)' = -x N/lam. The waves x^{-i n w}, which are not smooth at x = 0,
 are therefore treated exactly (ETDRK4); grids that do not resolve them for large n give spurious profiles.
 Unknowns: F_n(0), (F, P) at the nodes, H_n(1), the parameter q (d or kap) and w. Equations: all jumps vanish, plus a phase condition.
@@ -43,10 +44,13 @@ class Shooting:
         s.u[-s.b:] = np.random.default_rng(3).normal(size=s.b)
 
     def par(s, q):
+        """kap, mu, C, potential, weight exponent e (weight C (1-x)^{-e})"""
         if s.fam == "kappa":
-            return q, 1., 16., 0.
+            return q, 1., 16., 0., 6.
+        if s.fam == "model":
+            return q, 1., 1., 0., 0.
         mu = (q - 1) / 2
-        return 4 / 3 - mu, mu, 2**(6 * mu) / 4, mu * (mu - 1)
+        return 4 / 3 - mu, mu, 2**(6 * mu) / 4, mu * (mu - 1), 6 * mu
 
     # ---- packing
     def unpack(s, z):
@@ -66,9 +70,8 @@ class Shooting:
         F6[k] = (F4[:k + 1] * F2[k::-1]).sum(0)
 
     def cone(s, h, q, w, tang=False, raw=False):
-        kap, mu, C, cp = s.par(q)
+        kap, mu, C, cp, e = s.par(q)
         K, M = s.K, s.M
-        e = 6 * mu
         g = C * np.cumprod(np.concatenate([[1.], (np.arange(1, K + 1) + e - 1) / np.arange(1, K + 1)]))
         a, A = np.zeros((K + 1, M), complex), np.zeros((K + 1, s.NT))
         a[0], A[0] = h, 2 * (s.E @ h).real
@@ -95,8 +98,9 @@ class Shooting:
         return (p @ a, r @ a) + ((np.tensordot(p, d, 1), np.tensordot(r, d, 1)) if tang else (None, None))
 
     def centre(s, c, q, w, tang=False, raw=False):
-        kap, mu, C, cp = s.par(q)
+        kap, mu, C, cp, e = s.par(q)
         K, M = s.K, s.M
+        sh = int(round(6 * mu - e)) + 1  # the nonlinear term enters the recursion with this shift
         a, A = np.zeros((K + 1, M), complex), np.zeros((K + 1, s.NT))
         a[0], A[0] = c, 2 * (s.E @ c).real
         F2, F4, F6 = (np.zeros((K, s.NT)) for _ in range(3))
@@ -110,10 +114,11 @@ class Shooting:
             a[k + 1] = co * a[k] / den
             if tang:
                 d[k + 1] = co[:, None] * d[k] / den
-            if k:
-                a[k + 1] += C * (s.Ec @ (F6[k - 1::-1] * A[:k]).sum(0)) / den
+            j = k - sh
+            if j >= 0:
+                a[k + 1] += C * (s.Ec @ (F6[j::-1] * A[:j + 1]).sum(0)) / den
                 if tang:
-                    d[k + 1] += C * (s.Ec @ np.einsum("jt,jtc->tc", 7 * F6[k - 1::-1], D[:k])) / den
+                    d[k + 1] += C * (s.Ec @ np.einsum("jt,jtc->tc", 7 * F6[j::-1], D[:j + 1])) / den
             s._powers(A, k, F2, F4, F6)
             A[k + 1] = 2 * (s.E @ a[k + 1]).real
             if tang:
@@ -127,7 +132,7 @@ class Shooting:
 
     # ---- flow over all segments (compiled, see flow.cpp); states as real arrays (re, im)
     def flow(s, F, P, q, w, ns, tang=None, keep=None):
-        kap, mu, C, cp = s.par(q)
+        kap, mu, C, cp, e = s.par(q)
         M, n = s.M, s.S + 1
         r = lambda a: np.ascontiguousarray(np.concatenate([a.real, a.imag], 1), float)
         c = lambda a: a[..., :M] + 1j * a[..., M:]
@@ -140,7 +145,7 @@ class Shooting:
             nc = dF.shape[1]
         if keep is not None:
             kY, kF, kP = np.zeros((n, ns)), np.zeros((n, ns, 2 * M)), np.zeros((n, ns, 2 * M))
-        LIB.flow(M, n, ns, ptr(s.ya), ptr(s.yb), kap, w, mu, C, cp, ptr(F), ptr(P), nc, ptr(dF), ptr(dP), ptr(kY), ptr(kF), ptr(kP))
+        LIB.flow(M, n, ns, ptr(s.ya), ptr(s.yb), kap, w, e / 6, C, cp, ptr(F), ptr(P), nc, ptr(dF), ptr(dP), ptr(kY), ptr(kF), ptr(kP))
         if keep is not None:
             keep.append((kY.ravel(), c(kF.reshape(-1, 2 * M)), c(kP.reshape(-1, 2 * M))))
         if nc:
@@ -293,7 +298,7 @@ class Shooting:
         H = F / (-np.expm1(y)[:, None])**mu
         m = floor + np.sqrt((np.abs(np.gradient(H, y, axis=0))**2 * s.k**2).sum(1) / ((np.abs(H)**2).sum(1) + 1e-3 * (np.abs(H)**2).sum(1).max()))
         cum = np.concatenate([[0], np.cumsum((m[1:] + m[:-1]) / 2 * np.diff(y))])
-        S = S or max(6, min(60, int(np.ceil(cum[-1] / den))))
+        S = S or max(6, min(240, int(np.ceil(cum[-1] / den))))
         idx = np.unique(np.clip(np.searchsorted(y, np.interp(np.linspace(0, cum[-1], S + 2)[1:-1], cum, y)), 1, len(y) - 2))
         idx = idx[(y[idx] > np.log(1.5 * x0)) & (y[idx] < np.log1p(-1.5 * dc))]
         n = Shooting(s.fam, M, y[idx], s.ns, x0, dc, s.K)

@@ -3,7 +3,8 @@
 Research programs, uncertified double precision. They support the numerical section of the notes card
 `defocusing-supercritical-nlw-3d`. Nothing here is a proof, and the problem itself is not resolved.
 
-Part 1 (growth tests) starts here. Part 2 (search for self-similar profiles, flows with many phases) is further down.
+Part 1: growth tests. Part 2: search for self-similar profiles, flows with many phases. Part 3: exact profiles with an accurate solver. Part 4: exact profiles at higher frequency,
+and how far κ = 1/3 is from having one.
 
 ## Setting
 
@@ -24,6 +25,7 @@ For large amplitude near the backward cone the radial equation becomes `w_XY = -
 | `thin_shell_flow.hpp` | grid solver and adjoint for `w_XY = -w^p` |
 | `thin_shell_growth.cpp` | largest growth over all bounded data |
 | `thin_shell_smooth.cpp` | largest growth over data with a fixed number of Legendre modes |
+| `thin_shell_long.cpp` | one smooth random solution for very long times (N up to 10^33), on a grid adapted to the one-phase self-similar solution |
 | `radial_flow.hpp` | radial self-similar flow in dimension d (Legendre coefficients), tangents, Levenberg-Marquardt for antiperiodic orbits |
 | `radial_growth.cpp`, `radial_recheck.cpp` | largest L^12 ratio over time T; re-evaluation with more modes and a finer step |
 | `axisymmetric_flow.hpp`, `axisymmetric_test.cpp`, `axisymmetric_growth.cpp` | the same for axisymmetric data, with a test against an exact solution |
@@ -38,6 +40,7 @@ Examples (times are for one core):
     ./thin_shell_growth 1e4 500 .1 15 1                 # 2.918, on a finer grid 2.931
     PWR=5 ./thin_shell_growth 1e4 700 .1 45 2           # p = 5: 3.714
     ./thin_shell_smooth 8 500 .12 10 1 1e2 1e4 1e6      # 1.89, 1.89, about 1.7
+    ./thin_shell_long 25 16000 16000 6 1                # a few seconds; sup|w_X| on X > 1/2 falls
     ./radial_growth 3 3 2.6 44 10 40 1 best.txt         # d = 3, T = 3: about 0.635
     ./radial_recheck best.txt 20 .08 4                  # ratios divided by e^{-T/3}
     ./axisymmetric_test                                 # errors about 1e-9
@@ -49,11 +52,14 @@ Examples (times are for one core):
   Slope 0.045 from 10^5 on; blowup needs 1/15 = 0.067. The best data become rougher as N grows.
 - Smooth data, p = 7: growth levels off or falls. 8 modes: 1.89 at 10^2, 1.42 at 10^10. 16 modes: 2.27 and 2.08, with a maximum of 2.54 at 10^6.
   32 modes: 2.4 at 10^4, 3.2 at 10^8, 3.3 at 10^10. The slope from 10^6 to 10^10 is about -0.021 for 8 and 16 modes.
+- Very long times (`thin_shell_long 33 60000 60000 6 SEED`, seeds 1 and 2): no growth and no break-up into many phases. On X > 1/2, sup|w_X| falls from 0.29 and 0.35 (Y = 10^10) to 0.106 and 0.130 (10^33), with 466 and 551 zeros of w there
+  and θ = 0.997 (1 = one phase). The solutions approach the one-phase self-similar solution `w = a X Φ(a^6 X^7 Y)`, `7 s Φ'' + 8 Φ' + Φ^7 = 0`, for which w_X falls like Y^{-1/70}.
 - Radial flow, d = 3, 32 to 40 modes: largest L^12 ratios 1.16 (T = 2), 0.89 (T = 3), 0.60 (T = 4) at amplitude at most 6, and 0.43 (T = 5) at amplitude 5.5.
 - Axisymmetric flow: 0.80 (T = 3), 0.41 (T = 4).
 
 ## Limits
 
+- N = 10^10 is only about 5 oscillations of a solution of size 1. So the growth tests up to 10^10 say nothing about slow break-up. The long runs do, but only for two random smooth solutions.
 - The optimisers are local. A reported maximum is a lower bound for the true one. Values of `thin_shell_growth` for p = 5 at N = 10^8 and for p = 7 at N = 10^11 are not converged.
 - `radial_growth` can exploit time-step error at large amplitude. Always re-evaluate with `radial_recheck` (two runs fell from 2.23 to 1.82 and from 2.53 to 2.07).
 - Random polynomial data badly underestimate the growth for general bounded data (2.55 instead of about 4.4 at N = 3e6).
@@ -100,7 +106,7 @@ Results (2026-12-23):
 
 - Model problem: the ratio `<F^8>(1)/<F^8>(0)` contains 8th powers, so e^-29 means that the amplitude at the centre is 3% of that on the cone. Smallest values found: e^-29 (κ = -0.1), e^-19 (-0.05), e^-11 (0.02 to 0.08),
   e^-8.5 (0.09). For κ >= 0.1 no value below 1 was confirmed on the finer grid. These are upper bounds for the true minimum.
-- The branch of exact model profiles from κ = -0.3 folds back at κ = -0.1245 (ω = 5.1). The one-phase threshold for high frequency is κ = -0.1455 (Part 3), so at this finite ω the branch goes 0.02 beyond it.
+- The branch of exact model profiles from κ = -0.3 has its first maximum at κ = -0.1244 (ω = 5.3). It does not end there, see Part 4.
 - Weight `(1 - s x)^{-6}`: at κ = -2 the model profile continues to s = 1. The result, `profile_weight3d_kappa_m2.txt`, is an exact real profile for the 3D weight at κ = -2 (ω = 7.4436, residual 6·10^-7). It does not belong to d = 3,
   which needs κ = 1/3. `check_profile.py` integrates its cone data with a different method: F vanishes linearly at x = 1. The branch continues to larger κ, see Part 3.
 - Search with the 3D weight (`target_search`), near-profiles per number of random starts: κ = -2: 48 of 115 (3 harmonics), 17 of 142 (4), 26 of 66 (5), 25 of 100 (6); with 4 harmonics κ = -1.5: 10 of 76; -1: 8 of 206; -0.75: 7 of 314;
@@ -134,7 +140,7 @@ false profiles with κ up to -0.21. Those were never published here, but they we
 | `averages.py` | τ-averages of a profile, two exact identities, position of the sonic point |
 | `averaged_profiles.py`, `from_averaged.py` | smooth averaged one-phase flows, and starting guesses built from them |
 | `sonic_condition.py` | corrected, see below |
-| `profile_kappa_m2.txt`, `profile_kappa_m0.87.txt`, `profile_d6.txt` | converged profiles |
+| `profile_kappa_m2.txt`, `profile_kappa_m1.14.txt`, `profile_kappa_m0.87.txt`, `profile_d6.txt` | exact profiles, to be refined with `refine_steps.py` |
 | `near_kappa_m0.80.txt` | a near-profile: solves the equations with 120 steps per segment, but does not persist with 135 |
 | `branch_kappa.txt`, `branch_dimension.txt` | the traced branches |
 
@@ -153,11 +159,13 @@ Results (2026-12-23):
   The last two maxima are converged: κ = -0.8664, -0.8691, -0.8696, -0.8698 with 160, 240, 300, 400 steps at ω = 30.26.
 - Solutions with larger κ (for example -0.84 at ω = 23.87 and -0.80 at ω = 30) solve the discrete equations but move or disappear when the step is refined. They are near-profiles with a defect of about 10^-7, not confirmed profiles.
 - Dimension branch through (6,7): with up to 19 harmonics it has loops; near ω = 20 d moves between 5.96 and 6.03.
-- One-phase threshold. High-frequency flows with one phase can pass a sonic point only if κ < -0.1455, for every weight that is smooth at x = 0. With a constant number of phases the bound stays below 0. On the exact profile with κ = -0.8698
+- One-phase threshold. Smooth averaged flows with one phase (the limit ω → ∞) can pass a sonic point only if κ < -0.1455, for every weight that is smooth at x = 0. With a constant number of phases the bound stays below 0.
+  This is not a barrier for exact profiles at finite ω: with constant weight they pass it (Part 4). On the exact profile with κ = -0.8698
   the core becomes sonic at x = 0.0944; the averaged theory predicts 0.0953.
 - The sonic point is a node. Averaged flows exist for every κ below the threshold, but they are only C^N there, with N = 1.9 (κ = -1.5), 2.5 (-0.9), 4.7 (-0.5), 10 (-0.3), 28 (-0.2). Fully smooth ones exist for discrete values:
   κ = -0.925, -0.655, -0.525, -0.448, -0.397, -0.361, -0.334, ... This explains why near-profiles with tiny defects are so common, and why a small numerical error can pass for a solution.
-- For d = 3 this means: the exact profiles found so far stay below the one-phase threshold, while the equation needs κ = +1/3. A profile in d = 3 needs a flow in which the number of phases changes across the sonic sphere.
+- For d = 3: the exact profiles found with the 3D weight stay below the one-phase threshold, while the equation needs κ = +1/3. A profile in d = 3 needs either a flow in which the number of phases changes across the sonic sphere,
+  or a strong thin layer that is not described by the averaged equations (Part 4).
 
 Correction to Part 2: an earlier version of `sonic_condition.py` stated its condition for independent κ and weight exponent. It holds only when they are tied as in the wave equation. The values for d = 3 (0.418, 0.354, 0.333) and
 the threshold dimension 3.958 are not affected.
@@ -165,5 +173,67 @@ the threshold dimension 3.958 are not affected.
 Limits:
 
 - Everything here is numerical, without error bounds. The averaged statements hold in the limit ω → ∞.
-- Only one branch was followed far (up to ω = 33). Other exact branches may reach larger κ.
+- With the 3D weight only one branch was followed far (up to ω = 33). Other exact branches may reach larger κ.
+- `from_averaged.py` gives usable starting guesses for κ = -0.6547 and -0.4482. It fails (NaN) for -0.397 and -0.334.
 - The smallest singular values of the Jacobian are about 10^-6 to 10^-7. Check every new solution with finer steps before trusting it.
+
+## Part 4: constant weight at higher frequency, and the distance of κ = 1/3 from an exact profile
+
+The solver of Part 3 with the additional family `"model"`: weight 1, κ free. The profiles are single-phase, and κ rises and falls with ω. One such cycle adds about one wave between the light cone and the centre.
+
+**Relaxed profiles.** For κ = 1/3 no exact profile is known. To measure the distance, the first harmonic of `x F_x` may contain an ingoing wave `C x^{1-κ-iω}`, which is not smooth at the light cone (C is its coefficient at x = 1).
+`D = |C| / (ω |F(0,·)|)` is the relative size of this forbidden wave: D = 0 is an exact profile, and the linear solution, in which nothing is reflected by the nonlinearity, has D = 1.
+For fixed κ and ω these relaxed profiles form a curve, and the programs look for the smallest D on it.
+
+| File | Purpose |
+|---|---|
+| `cycles.py` | exact profiles from cycle to cycle (amplitude and phase extrapolated from the two previous cycles), and the way along a branch to its largest κ |
+| `compare_averaged.py` | a profile against the averaged one-phase flows from the light cone and from the centre |
+| `layer_balance.py` | energy and momentum balance across a thin layer between two one-phase states |
+| `relaxed.py` | raises κ at fixed ω from an exact profile and prints the smallest defect D for each κ |
+| `relaxed_scan.py` | follows the curve of relaxed profiles at fixed κ and ω and lists all local minima of D on it |
+| `model_w5.10.txt`, `model_w19.31.txt`, `model_w76.80.txt` | exact profiles for constant weight; the last two are at the largest κ of their cycle |
+| `model_cycle4.txt`, `model_cycle5.txt` | exact profiles at κ = -0.12 in cycles 4 and 5, starting data for `cycles.py` |
+| `branch_model.txt` | the traced branches |
+
+    python3 check_jumps.py model_w76.80.txt                                               # κ = -0.087592, jumps 2e-8 of the local size
+    python3 cycles.py march -0.12 cyc 6 7 40 model_cycle4.txt model_cycle5.txt            # ω = 41.685, 48.886
+    python3 compare_averaged.py model_w76.80.txt 24
+    python3 layer_balance.py
+    python3 relaxed.py model_w5.10.txt rel 100 -.05 0 .05 .1 .15 .2 .25 .3333333333       # D = 0.056 ... 0.481
+    python3 relaxed_scan.py rel_0.333.txt 60                                              # smallest D on this curve: 0.472
+
+Results (2026-12-23), constant weight:
+
+- **Exact profiles pass the threshold κ = -0.1455, and by more as ω grows.** Largest κ per cycle, as (ω,κ): (5.32,-0.1244), (12.49,-0.1214), (19.31,-0.11805), (26.18,-0.1142), (32.8,-0.1101), (39.35,-0.10585), (52.06,-0.09814),
+  (64.95,-0.09207), (76.80,-0.08759). The value at 19.31 and the last four were refined (up to 200 or 600 steps per segment) and checked with DOP853 (jumps below 4e-7 of the local size). The gain per cycle falls from 0.0043 to about 0.0023. The limit for ω → ∞ is not known.
+- The continuous branch follows this pattern up to ω = 41 and then leaves it (down to κ = -0.39 near ω = 63). The profiles of cycle 6 and higher are on separate branches. At κ = -0.12 exact profiles were found in cycles 1 to 13 (up to ω = 92.245); cycle 14 (ω near 99.5) was not found.
+- Mechanism: the profile is single-phase (correlation 0.9998) and follows the averaged flow from the light cone, then leaves it at S = 9.3 (x = 0.164) and joins the averaged flow from the centre at S = 7.5 (x = 0.19). In this layer, about a quarter of a wavelength wide, the averaged
+  equations do not hold. Elsewhere S agrees with the outer flow within 1% and with the core flow within 5%.
+- At κ = 1/3 the averaged flow from the centre stays below S = 5. A layer would have to come from S = 13.5 (equal energy flux) or from S >= 17.9 with at least 4.5% of the energy flux radiated outwards as higher harmonics. The balance laws alone do not forbid this. Such a strong layer was not found.
+- Smallest defect D found, starting from the exact profile at the given ω:
+
+| κ | -0.05 | 0 | 0.05 | 0.1 | 0.15 | 0.2 | 0.25 | 1/3 |
+|---|---|---|---|---|---|---|---|---|
+| ω = 5.10 | 0.056 | 0.100 | 0.151 | 0.206 | 0.264 | 0.323 | 0.381 | 0.481 |
+| ω = 12.68 | 0.058 | 0.107 | 0.158 | 0.211 | 0.267 | 0.323 | 0.381 | 0.470 |
+| ω = 19.31 | 0.054 | 0.100 | 0.156 | 0.226 | 0.277 | 0.336 | 0.397 | 0.469 |
+| ω = 76.80 | 0.017 | 0.066 | 0.120 | 0.172 | 0.223 | 0.279 | 0.331 | 0.414 |
+
+  So D is roughly κ minus the largest κ of exact profiles near this ω, and at κ = 1/3 there is no sign that it tends to 0.
+
+Results with the 3D weight, `16 (1-x)^{-6}`:
+
+| κ | -1.5 | -1 | -0.75 | -0.5 | -0.25 | 0 | 1/6 | 1/3 |
+|---|---|---|---|---|---|---|---|---|
+| ω = 7.44 (from `profile_kappa_m2.txt`) | 0.041 | 0.345 | 0.635 | 0.640 | 1.01 (*) | 1.61 | | |
+| ω = 14.68 (from `profile_kappa_m1.14.txt`) | | 0.029 | 0.238 | 0.703 | 1.106 | 1.223 | 1.197 | 1.143 |
+| ω = 30.27 (from `profile_kappa_m0.87.txt`) | | | 0.018 | 0.419 | | | | |
+
+  (*) not minimised; empty cells were not reached. At κ = 1/3 the defect is larger than for the linear solution (D = 1). So this search found nothing close to a profile for d = 3 on the families that start from the known exact profiles.
+
+Limits:
+
+- D is a local minimum on the family that contains the starting profile. It depends somewhat on the path: with larger steps in κ (-0.05, 0, 0.1, 1/3) the value at ω = 5.10, κ = 1/3 is 0.520 instead of 0.481. Families that are not connected to a known exact profile are not covered.
+- Only the first harmonic may contain an ingoing wave, so D is one possible measure of the distance, not a bound.
+- Marching with 30 steps per segment is too coarse beyond ω = 90 (cycle 13: ω = 92.222 instead of 92.245). Use at least 50.
