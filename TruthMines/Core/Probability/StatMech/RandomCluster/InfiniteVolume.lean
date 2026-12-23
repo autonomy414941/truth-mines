@@ -243,13 +243,15 @@ theorem infiniteRandomCluster_one (p : I) (hξ : ξ = ∅ ∨ ξ = G.edgeSet) :
 
 /-! ## Automorphisms -/
 
-/-- The action of an automorphism on pairs of vertices. -/
-private def pairMap (φ : G ≃g G) : Sym2 V ↪ Sym2 V := ⟨Sym2.map φ, Sym2.map.injective φ.injective⟩
+variable {G' : SimpleGraph V}
+
+/-- The action of an isomorphism on pairs of vertices. -/
+private def pairMap (φ : G ≃g G') : Sym2 V ↪ Sym2 V := ⟨Sym2.map φ, Sym2.map.injective φ.injective⟩
 
 omit [Countable V] in
-private theorem clusterCount_map (φ : G ≃g G) (Λ : Set V) (ω : Set (Sym2 V)) :
-    clusterCount G (φ '' Λ) ω = clusterCount G Λ (Sym2.map φ ⁻¹' ω) := by
-  have h (x : V) : cluster G ω (φ x) = φ '' cluster G (Sym2.map φ ⁻¹' ω) x := by
+private theorem clusterCount_map (φ : G ≃g G') (Λ : Set V) (ω : Set (Sym2 V)) :
+    clusterCount G' (φ '' Λ) ω = clusterCount G Λ (Sym2.map φ ⁻¹' ω) := by
+  have h (x : V) : cluster G' ω (φ x) = φ '' cluster G (Sym2.map φ ⁻¹' ω) x := by
     ext y
     obtain ⟨y, rfl⟩ := φ.surjective y
     rw [mem_cluster_map, φ.injective.mem_set_image]
@@ -257,13 +259,13 @@ private theorem clusterCount_map (φ : G ≃g G) (Λ : Set V) (ω : Set (Sym2 V)
     ← Set.image_image (fun C ↦ φ '' C), Set.ncard_image_of_injective _ φ.injective.image_injective]
 
 omit [Countable V] in
-/-- An automorphism maps random-cluster measures to random-cluster measures. -/
-theorem measureReal_randomCluster_map (hq : 0 < q) (φ : G ≃g G) (E : Finset (Sym2 V))
+/-- An isomorphism of graphs maps random-cluster measures to random-cluster measures. -/
+theorem measureReal_randomCluster_map (hq : 0 < q) (φ : G ≃g G') (E : Finset (Sym2 V))
     (hA : MeasurableSet A) :
-    (randomCluster G (E.map ⟨Sym2.map φ, Sym2.map.injective φ.injective⟩) p q ξ).real
+    (randomCluster G' (E.map ⟨Sym2.map φ, Sym2.map.injective φ.injective⟩) p q ξ).real
         {ω | Sym2.map φ ⁻¹' ω ∈ A} =
       (randomCluster G E p q (Sym2.map φ ⁻¹' ξ)).real A := by
-  change (randomCluster G (E.map (pairMap φ)) p q ξ).real _ = _
+  change (randomCluster G' (E.map (pairMap φ)) p q ξ).real _ = _
   have hT : Measurable fun ω : Set (Sym2 V) ↦ Sym2.map φ ⁻¹' ω :=
     measurable_set_iff.2 fun e ↦ measurable_set_mem _
   have hmem (e : Sym2 V) (s : Finset (Sym2 V)) : Sym2.map φ e ∈ s.map (pairMap φ) ↔ e ∈ s :=
@@ -281,7 +283,7 @@ theorem measureReal_randomCluster_map (hq : 0 < q) (φ : G ≃g G) (E : Finset (
       exact ⟨y, ⟨e, he', hy⟩, rfl⟩
     · rintro ⟨y, ⟨e, he, hy⟩, rfl⟩
       exact ⟨_, Finset.mem_map_of_mem _ he, Sym2.mem_map.2 ⟨y, hy, rfl⟩⟩
-  have hw (s : Finset (Sym2 V)) : clusterWeight G (E.map (pairMap φ)) p q ξ (s.map (pairMap φ)) =
+  have hw (s : Finset (Sym2 V)) : clusterWeight G' (E.map (pairMap φ)) p q ξ (s.map (pairMap φ)) =
       clusterWeight G E p q (Sym2.map φ ⁻¹' ξ) s := by
     rw [clusterWeight, clusterWeight, hend, clusterCount_map, hmerge, traceWeight, traceWeight,
       Finset.prod_map]

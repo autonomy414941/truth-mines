@@ -1,0 +1,720 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{upquote}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{cite}
+\PassOptionsToPackage{hyphens,obeyspaces}{url}
+\usepackage{url}
+\usepackage[hidelinks,
+  pdftitle={Universal Linear Bound f(k) <= 13k and Small-k Records for the Bermond-Thomassen Conjecture},
+  pdfauthor={},
+  pdfsubject={math.CO, cs.DM; MSC 05C20, 05C38, 05C35, 05C70, 68V20}
+]{hyperref}
+\expandafter\def\expandafter\UrlBreaks\expandafter{\UrlBreaks\do\_\do\.}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Bin}{\mathrm{Bin}}
+\newcommand{\Prb}{\mathbb{P}}
+\newcommand{\Exp}{\mathbb{E}}
+\newcommand{\code}[1]{{\small\texttt{#1}}}
+\newcommand{\lean}[1]{{\scriptsize\nolinkurl{#1}}}
+
+\title{\bfseries Universal Linear Bound $f(k) \le 13k$ and Small-$k$ Records\\
+for the Bermond--Thomassen Conjecture}
+
+\author{%
+  Human sponsor and submitter: Toru Tanaka\thanks{%
+    \textbf{Provenance, authorship, and verification disclosure.}
+    Human sponsor, project administrator, and submitter.
+    No human authorship of the mathematical proof, Lean~4 formalization, or exposition is claimed, and none of the technical content has been verified or understood by a human at submission time.
+    AI systems (Anthropic Claude, OpenAI Codex, and Google Gemini) were used across proof discovery, Lean~4 formalization, and manuscript drafting, with fresh-context cross-vendor pre-submission auditing by OpenAI Codex.
+    Theorems~\ref{thm:universal} and~\ref{thm:small-k}, Propositions~\ref{prop:order-uncond}--\ref{prop:base-values}, Theorem~\ref{thm:cycle-dist}, Proposition~\ref{prop:finite-spine}, Proposition~\ref{prop:symbolic-step}, and the $2^{128}$-scaled fixed-precision specialization of Proposition~\ref{prop:two-type-split} used across all $141$ DAG certificates are machine-checked in Lean~4 using only the standard Lean axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), with no unproven placeholders, custom axioms, unchecked native evaluation, or external proof certificates in the $9$-module package.
+    The general real-valued form of Proposition~\ref{prop:two-type-split} is proved mathematically in Section~\ref{sec:splitting} without a separate general real-valued Lean theorem (Lean verifies the strictly stronger $2^{128}$-scaled sufficient conditions and every concrete application in the DAG).
+    The historical literature summary and numerical evaluations of prior bounds in Section~\ref{sec:intro} (including Table~\ref{tab:comparison} and the evaluation of Buci\'c's Proposition~3.3) are manuscript-only context outside the Lean formalization.
+    Section~\ref{sec:formalization} gives the pinned commit, package tree SHA, module inventory, verification counts, and theorem-to-declaration correspondence.
+    This manuscript is released under CC~BY~4.0; the repository source code is released under the MIT license.}%
+  \\
+  \small ORCID: \nolinkurl{0009-0000-1892-9641}%
+}
+
+\date{\vspace{-0.6em}December 2026\vspace{-1.6em}}
+
+\begin{document}
+\maketitle
+\vspace{-1.2em}
+
+\begin{abstract}
+For each integer $k \ge 1$, let $f(k)$ denote the least integer $d$ such that every finite nonempty simple loopless directed graph $D$ with minimum out-degree $\delta^+(D) \ge d$ contains $k$ pairwise vertex-disjoint directed cycles. Bermond and Thomassen (1981) conjectured that $f(k) = 2k - 1$ for all $k \ge 1$. While exact values remain known only for $k \in \{1, 2, 3\}$ and for sufficiently large $k \ge 10^{9000}$ (Ai and Yi, Dec.\ 2026), and an asymptotic upper bound $2k + O(k^{3/4}\sqrt{\log k})$ is known for $k \ge 10^{12}$ (Bang-Jensen, Wang, and Wang, Oct.\ 2026), the standing explicit all-$k$ upper bound has been $f(k) \le 18k$ (Buci\'c, 2018), where Buci\'c noted that pure uniform iterative splitting is unlikely to push the universal linear constant substantially below $16$.
+
+We prove the unconditional universal linear bound $f(k) \le 13k$ for every integer $k \ge 1$, together with the improved explicit small-$k$ upper bounds $f(4) \le 16$ and $f(5) \le 22$. The proof bridges two complementary mechanisms at the exact crossover $k = 2^{19} = 524{,}288$:
+\begin{enumerate}[nosep,leftmargin=1.8em]
+  \item For $1 \le k \le 524{,}288$, we combine self-contained proofs of $f(1) = 1$, $f(2) = 3$, and $f(3) = 5$ with minimum-order counterexample bounds (both unconditional and oriented) and outward-rounded $2^{128}$-scaled two-type weighted random vertex splitting, certifying $f(4) \le 16$, $f(5) \le 22$, and a $141$-node splitting DAG with a $140$-node monotone spine ($139$ transitions) reaching $f(524{,}288) \le 6{,}533{,}318 \approx 12.461k$.
+  \item For all $k \ge 524{,}288$, we give a closed-form, logarithm-free $q$-th moment potential cycle-deletion argument using elementary rational-constant bounds, pairing a discrete sorted-endpoint interval-telescoping proof of the fractional feedback vertex set lower bound $\tau^*(D) \ge \delta^+(D)/2$ and geometric Hahn--Banach cycle-distribution duality with uniform $t$-coloring concentration to delete $\lfloor (2k + 2)/3 \rfloor$ disjoint cycles while preserving minimum out-degree above $13(k - \lfloor (2k + 2)/3 \rfloor)$.
+\end{enumerate}
+The entire main proof---including $f(2) = 3$, $f(3) = 5$, fractional cycle-packing duality, the $2^{128}$-scaled splitting verifier and pure-kernel $141$-node splitting DAG, and the symbolic $k \ge 2^{19}$ induction---is machine-checked in Lean~4 across $9$ modules ($9{,}400$ lines, $104$ compiled public theorem declarations) using only the standard Lean axioms.
+\end{abstract}
+
+\smallskip
+\noindent\textbf{Keywords:} Bermond--Thomassen conjecture, disjoint directed cycles, minimum out-degree, fractional cycle packing, weighted vertex splitting, potential method, Lean~4 formal verification.\\
+\noindent\textbf{MSC 2020:} 05C20 (primary); 05C38, 05C35, 05C70, 68V20.
+
+%======================================================================
+\section{Introduction and Main Results}
+\label{sec:intro}
+%======================================================================
+
+Throughout this paper, a \emph{digraph} $D = (V, A)$ is a finite simple loopless directed graph: $V$ is a finite vertex set and $A \subseteq V \times V$ contains no self-loops $(v, v)$ and no parallel arcs, while pairs of opposite arcs $(u, v), (v, u) \in A$ (called \emph{digons} or directed $2$-cycles) are permitted. A digraph with no digons is called \emph{oriented}. For $v \in V$, let $N_D^+(v) := \{w \in V : (v, w) \in A\}$ and $N_D^-(v) := \{u \in V : (u, v) \in A\}$ denote its out- and in-neighborhoods, with degrees $d_D^+(v) := |N_D^+(v)|$ and $d_D^-(v) := |N_D^-(v)|$. When $V$ is nonempty, $\delta^+(D) := \min_{v \in V} d_D^+(v)$ is the minimum out-degree of $D$. A \emph{directed cycle} in $D$ is a simple closed directed walk of length at least $2$, and $\nu(D)$ denotes the maximum number of pairwise vertex-disjoint directed cycles in $D$.
+
+\begin{definition}[Valid threshold and Bermond--Thomassen number]
+\label{def:bt}
+For integers $k, d \ge 0$, we say that $d$ is a \emph{valid out-degree threshold for $k$ disjoint cycles} if every finite nonempty simple loopless digraph $D$ with $\delta^+(D) \ge d$ satisfies $\nu(D) \ge k$. Whenever this set of thresholds is nonempty, the \emph{Bermond--Thomassen number} is
+\[
+  f(k) := \min \{ d \in \N : \text{every finite nonempty digraph } D \text{ with } \delta^+(D) \ge d \text{ has } \nu(D) \ge k \}.
+\]
+\end{definition}
+
+Because every directed cycle uses at least $2$ vertices, the complete symmetric digraph $K_{2k-1}^{\leftrightarrow}$ on $2k - 1$ vertices has $\delta^+(K_{2k-1}^{\leftrightarrow}) = 2k - 2$ and $\nu(K_{2k-1}^{\leftrightarrow}) \le k - 1$, forcing $f(k) \ge 2k - 1$ for every $k \ge 1$. Bermond and Thomassen~\cite{BermondThomassen1981} (featured among the unsolved problems of Bondy and Murty~\cite{BondyMurty2008}) conjectured that this lower bound is always sharp: $f(k) = 2k - 1$ for all $k \ge 1$. (Allowing self-loops as $1$-cycles leaves $f(k)$ unchanged: adding one vertex bidirectionally adjacent to every vertex of an extremal $(k - 1)$-counterexample shows $f(k) \ge f(k - 1) + 1$, so deleting a looped vertex removes one cycle while decreasing every remaining out-degree by at most $1$.)
+
+\paragraph{Prior work.}
+The base case $f(1) = 1$ is immediate. Thomassen~\cite{Thomassen1983} proved that $f(k)$ is finite for every $k \ge 1$ ($f(k) \le (k+1)!$) and established $f(2) = 3$. Lichiardopol, P\'or, and Sereni~\cite{LichiardopolPorSereni2009} proved $f(3) = 5$ (together with a two-defect strengthening of $f(2) = 3$), and Bai and Manoussakis~\cite{BaiManoussakis2018} later gave a shorter proof of $f(3) = 5$.
+
+For general $k$, Alon~\cite{Alon1996} introduced probabilistic vertex splitting to obtain the first linear upper bound $f(k) \le 64k$. Buci\'c~\cite{Bucic2018} incorporated $f(3) = 5$ into uniform random vertex splitting and proved the standing all-$k$ upper bound $f(k) \le 18k$ (Theorem~4.1 of~\cite{Bucic2018}), along with $f(k) \le 18k - 45k^{2/3}$ for $k \ge 2^{12}$ (Lemma~3.9 of the preprint version of~\cite{Bucic2018}), $f(k) \le 12k$ for $k \le 10$ (giving $f(4) \le 48$ and $f(5) \le 60$), and $f(k) \le 15k + 30$ for $k < 2^{13}$ (Proposition~3.6 of the preprint version of~\cite{Bucic2018}). Evaluating Buci\'c's exact uniform $t = 3$ inequality (Proposition~3.3 of~\cite{Bucic2018}, with $l = \lceil k / 3 \rceil = 2$ colors and order factor $k - 1$, which requires $f(k - 1) \le r - 2$ to force oriented critical counterexamples) yields $f(4) \le 25$ (using $f(3) = 5 \le 23$). For $k = 5$, the numerical inequality of Proposition~3.3 first drops below $1$ at $r = 26$ ($\approx 0.6946$), which would require $f(4) \le 24$; combining Proposition~3.3 with $f(4) \le 25$ instead requires $r \ge 27$ and yields $f(5) \le 27$ ($\approx 0.4369$). As Buci\'c remarked in Section~4 of~\cite{Bucic2018}, optimizing uniform iterative splitting without new ingredients appears unlikely to push the universal linear constant substantially below $16$.
+
+In 2026, substantial progress occurred in several directions. Bessy, Muis, Sereni, Steiner, and Wiederrecht~\cite{BessyMuisSereniSteinerWiederrecht2026} proved the sharp relaxation that $\delta^+(D) \ge 2k - 1$ guarantees $k$ vertex-disjoint cycles each of which is either directed or becomes directed after reversing one arc. Bang-Jensen, G.~Wang, and Y.~Wang~\cite{BangJensenWangWang2026} proved the fractional cycle-packing lower bound $\nu^*(D) \ge \delta^+(D)/2$ (Theorem~5.2) and deduced the asymptotic bound $f(k) \le 2k + 64\sqrt{2}\,k^{3/4}\sqrt{\log k}$ for all $k \ge 10^{12}$ (Theorem~1.2). Very recently, Ai and Yi~\cite{AiYi2026} strengthened the fractional packing bound to the optimal $\nu^*(D) \ge (\delta^+(D) + 1)/2$ for every digraph with $\delta^+(D) \ge 1$ (Theorem~1.3) and established the exact conjecture $f(k) = 2k - 1$ for all sufficiently large $k \ge 10^{9000}$ (Theorem~1.2). Neither asymptotic result applies to $4 \le k < 10^{12}$, where Buci\'c's explicit bounds remained the sharpest published estimates. An earlier short record of this same project~\cite{Tanaka2026iis} (18~December 2026) announced the Lean~4 formalization of $f(k) \le 13k$, $f(4) \le 16$, and $f(5) \le 22$ at an earlier repository commit; the present manuscript provides a detailed mathematical exposition (including proof outlines for the machine-checked classical base cases) for the pinned commit in Section~\ref{sec:formalization}, updated to situate the results against the subsequent 22~December 2026 preprint of Ai and Yi~\cite{AiYi2026}. Outside this project, no prior work provided a machine-checked universal linear bound on $f(k)$.
+
+\paragraph{Main results.}
+We establish an unconditional, machine-checked universal linear upper bound improving on $18k$ (and crossing below the $16k$ empirical threshold discussed by Buci\'c) for every $k \ge 1$, together with improved explicit small-$k$ upper bounds for $k = 4$ and $k = 5$.
+
+\begin{theorem}[Universal all-$k$ linear bound]
+\label{thm:universal}
+For every integer $k \ge 1$, every finite nonempty simple loopless digraph $D$ with $\delta^+(D) \ge 13k$ contains $k$ pairwise vertex-disjoint directed cycles. Consequently, $f(k)$ is well-defined and satisfies
+\[
+  2k - 1 \le f(k) \le 13k \qquad \text{for every integer } k \ge 1.
+\]
+\end{theorem}
+
+\begin{theorem}[Explicit small-$k$ bounds]
+\label{thm:small-k}
+Every finite nonempty simple loopless digraph $D$ with $\delta^+(D) \ge 16$ contains $4$ pairwise vertex-disjoint directed cycles, and every such digraph with $\delta^+(D) \ge 22$ contains $5$ pairwise vertex-disjoint directed cycles. In particular,
+\[
+  7 \le f(4) \le 16 \qquad \text{and} \qquad 9 \le f(5) \le 22.
+\]
+\end{theorem}
+
+Table~\ref{tab:comparison} summarizes how Theorems~\ref{thm:universal} and~\ref{thm:small-k} compare with prior explicit and asymptotic bounds across all regimes of $k$.
+
+\begin{table}[t]
+\centering
+\caption{Comparison with representative prior upper bounds on the Bermond--Thomassen number $f(k)$ across regimes of $k$.}
+\label{tab:comparison}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Regime & Representative prior bound & Source & This paper \\
+\midrule
+$k = 1, 2, 3$ & $1, 3, 5$ (exact) & \cite{Thomassen1983,LichiardopolPorSereni2009,BaiManoussakis2018} & $1, 3, 5$ (re-proved in Lean~4) \\
+$k = 4$ & $48$ (Prop.~3.6) / $25$ (Prop.~3.3) & \cite{Bucic2018} & $\mathbf{16}$ (Theorem~\ref{thm:small-k}) \\
+$k = 5$ & $60$ (Prop.~3.6) / $27$ (Prop.~3.3) & \cite{Bucic2018} & $\mathbf{22}$ (Theorem~\ref{thm:small-k}) \\
+$k \in [6, 10]$ & $12k$ & \cite{Bucic2018} & $\le 13k$ ($f(6) \le 26$; $\le 72$ via $k = 12$) \\
+$k \in [11, 2^{13})$ & $15k + 30$ & \cite{Bucic2018} & $\mathbf{13k}$ (Theorem~\ref{thm:universal}) \\
+$k \in [2^{13}, 10^{12})$ & $18k - 45k^{2/3}$ (Lemma~3.9) & \cite{Bucic2018} & $\mathbf{13k}$ (Theorem~\ref{thm:universal}) \\
+All $k \ge 1$ & $18k$ (Theorem~4.1) & \cite{Bucic2018} & $\mathbf{13k}$ (Theorem~\ref{thm:universal}) \\
+$k \ge 10^{12}$ & $2k + 64\sqrt{2}\,k^{3/4}\sqrt{\log k}$ & \cite{BangJensenWangWang2026} & $\le 13k$ (machine-checked) \\
+$k \ge 10^{9000}$ & $2k - 1$ (exact) & \cite{AiYi2026} & $\le 13k$ (machine-checked) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Proof architecture.}
+To cross below the $16k$ empirical threshold of pure uniform splitting while keeping every step elementary and machine-checkable, we bridge two engines at the exact crossover $k = 2^{19} = 524{,}288$:
+\begin{itemize}[nosep,leftmargin=1.5em]
+  \item \emph{Structural order bounds} (Section~\ref{sec:order}): any minimum-order $r$-out-regular counterexample to $k$ disjoint cycles satisfies $2r - 2k + 3 \le n \le (k - 1)(r + 1)^2$ unconditionally (Proposition~\ref{prop:order-uncond}), and when a prior bound $f(k - 1) \le d_{\mathrm{prev}}$ with $d_{\mathrm{prev}} + 2 \le r$ is available, it is oriented and satisfies $2r + 1 \le n \le (k - 1)(r^2 - r + 1)$ (Proposition~\ref{prop:order-oriented}).
+  \item \emph{Exact base values and fractional cycle-packing duality} (Sections~\ref{sec:small-exact}--\ref{sec:fractional}): we outline our machine-checked proofs of $f(1) = 1$, $f(2) = 3$, the Lichiardopol--P\'or--Sereni two-defect theorem, and Bai--Manoussakis's proof of $f(3) = 5$ via constructive Menger augmentation. We then prove $\tau^*(D) \ge \delta^+(D)/2$ using discrete sorted-endpoint interval telescoping (avoiding measure theory altogether) and deduce via geometric Hahn--Banach separation a cycle probability distribution with maximum vertex incidence at most $2 / \delta^+(D)$ (Theorem~\ref{thm:cycle-dist}).
+  \item \emph{Weighted two-type splitting for $1 \le k \le 2^{19}$} (Section~\ref{sec:splitting}): allowing unequal color weights unlocks asymmetric splits such as $(1, 3)$ with weights $(1 : 2)$ for $k = 4$ ($f(4) \le 16$) and $(2, 3)$ with weights $(5 : 7)$ for $k = 5$ ($f(5) \le 22$), and feeds a $141$-node outward-rounded $2^{128}$-scaled splitting DAG whose $140$-node monotone spine ($139$ transitions) certifies $f(k) \le 13k$ for every $1 \le k \le 524{,}288$ (Proposition~\ref{prop:finite-spine}).
+  \item \emph{Symbolic $q$-th moment potential cycle deletion for $k \ge 2^{19}$} (Section~\ref{sec:symbolic}): on a minimum-order $13k$-out-regular counterexample of order $n < 2^{3L+8}$ ($2^{L-1} \le k < 2^L$, $L \ge 20$), we track $\Phi(U, s) = \sum_{v \in U} (s / d_U^+(v))^q$ with $q = 2(3L + 8)$, $t = 10q$, and $B = 4L + 9$. Using elementary rational-constant MGF concentration bounds and $(1 - 1/M)^M \le 1/2$ (no logarithms or exponentials), each step deletes one directed cycle while lowering $s$ by $7$ and keeping $\Phi < 1$. After $m = \lfloor (2k + 2)/3 \rfloor$ deletions, every surviving vertex retains out-degree exceeding $9k - 7m \ge 13(k - m)$, closing the strong induction (Proposition~\ref{prop:symbolic-step}).
+\end{itemize}
+
+%======================================================================
+\section{Minimum-Order Counterexamples and Vertex-Order Bounds}
+\label{sec:order}
+%======================================================================
+
+Suppose that $r$ is not a valid out-degree threshold for $k$ disjoint cycles. Choosing a counterexample $D_0$ of minimum order $n = |V(D_0)|$ and pruning each vertex's out-neighborhood to an arbitrary subset of size $r$ yields a spanning $r$-out-regular counterexample $D$ of the same minimum order $n$: every digraph on $m$ vertices ($1 \le m < n$) with minimum out-degree at least $r$ contains $k$ disjoint cycles.
+
+\begin{lemma}[Arc contraction and positive in-degree]
+\label{lem:contraction}
+Let $D$ be a minimum-order $r$-out-regular counterexample ($r \ge 1$) to $k$ disjoint cycles. Then:
+\begin{enumerate}[nosep,label=(\roman*)]
+  \item $d_D^-(v) \ge 1$ for every $v \in V(D)$;
+  \item for every non-digon arc $(x, y) \in A(D)$ (i.e., $(y, x) \notin A(D)$), there exists a common in-neighbor $w \in N_D^-(x) \cap N_D^-(y)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Since $D$ is loopless and $r$-out-regular, $n \ge r + 1 \ge 2$.
+For (i), if $d_D^-(v) = 0$, then deleting $v$ leaves an $(n - 1)$-vertex induced subdigraph in which every remaining vertex still has out-degree $r$. By minimality of $n$, it contains $k$ disjoint cycles, which also lie in $D$, a contradiction.
+
+For (ii), suppose $(x, y) \in A(D)$ with $(y, x) \notin A(D)$ and $N_D^-(x) \cap N_D^-(y) = \emptyset$. Form the $(n - 1)$-vertex digraph $D' = D / (x \to y)$ on $V(D) \setminus \{x\}$ by redirecting every arc $(u, x)$ ($u \ne x, y$) to $(u, y)$ while keeping all arcs among $V(D) \setminus \{x\}$ unchanged. Because $(y, x) \notin A(D)$, $y$ loses no out-neighbor; for every $u \ne x, y$ with $(u, x) \in A(D)$, we have $(u, y) \notin A(D)$ by the absence of common in-neighbors, so replacing $(u, x)$ by $(u, y)$ preserves $d_{D'}^+(u) = d_D^+(u) = r$; all other vertices retain their exact out-neighborhoods. Thus $\delta^+(D') = r$, so minimality of $n$ gives $k$ pairwise disjoint cycles $C_1, \dots, C_k$ in $D'$. Any cycle $C_i$ not containing $y$ is already a cycle in $D$. At most one cycle $C_i$ contains $y$; if its unique predecessor $p$ on $C_i$ satisfies $(p, y) \in A(D)$ then $C_i$ is a cycle in $D$, and otherwise $(p, x) \in A(D)$ so inserting $x$ between $p$ and $y$ (using $(x, y) \in A(D)$) lifts $C_i$ to a simple cycle in $D$ whose vertex set is $V(C_i) \cup \{x\}$. Hence the lifted cycles remain pairwise disjoint in $D$, a contradiction.
+\end{proof}
+
+We also require the Caro--Wei / Tur\'an independence inequality in exact integer form.
+
+\begin{lemma}[Caro--Wei / Tur\'an bound]
+\label{lem:turan}
+Let $J = (W, E)$ be a finite simple undirected graph and $a \in \N$. If
+\[
+  a \Bigl(|W| + \sum_{u \in W} \deg_J(u)\Bigr) < |W|^2,
+\]
+then $J$ contains an independent set $I \subseteq W$ of cardinality $a + 1$.
+\end{lemma}
+
+\begin{proof}
+We induct on $a$. For $a = 0$, the hypothesis forces $|W| \ge 1$, so any singleton $\{u\} \subseteq W$ is an independent set of size $1$. For the step $a \mapsto a + 1$, pick $u_0 \in W$ minimizing $d_0 := 1 + \deg_J(u_0)$, set $B := \{u_0\} \cup N_J(u_0)$ (so $|B| = d_0$) and $W' := W \setminus B$ (so $|W'| = |W| - d_0$), and write $T := |W| + \sum_{u \in W} \deg_J(u)$ and $T' := |W'| + \sum_{u \in W'} \deg_{J[W']}(u)$. Counting closed-neighborhood incidences over $W = W' \sqcup B$ yields
+\[
+  T = \sum_{u \in W'} (1 + \deg_J(u)) + \sum_{u \in B} (1 + \deg_J(u)) \ge T' + |B| d_0 = T' + d_0^2.
+\]
+Also $T \ge |W| d_0$. When $a = 0$, $T < |W|^2$ gives $d_0 < |W|$, hence $|W'| > 0$ and $0 \cdot T' < |W'|^2$. When $a \ge 1$, using $(a + 1) T \le |W|^2 - 1$ and $T' \le T - d_0^2$, we have the algebraic identity
+\begin{align*}
+  (a + 1)|W'|^2 - (a + 1)(a T')
+  &\ge (a + 1)(|W| - d_0)^2 - a\bigl((|W|^2 - 1) - (a + 1) d_0^2\bigr) \\
+  &= \bigl(|W| - (a + 1) d_0\bigr)^2 + a > 0.
+\end{align*}
+Dividing by $a + 1$ gives $a T' < |W'|^2$, so the induction hypothesis yields an independent set $I' \subseteq W'$ of size $a + 1$; then $I := \{u_0\} \cup I'$ is an independent set in $J$ of size $a + 2$.
+\end{proof}
+
+Combining Lemma~\ref{lem:contraction} and Lemma~\ref{lem:turan} with a maximal digon packing gives two-sided order bounds without any inductive assumption on $f(k - 1)$, as well as sharper bounds when $D$ is forced to be oriented.
+
+\begin{proposition}[Unconditional minimum-counterexample order bounds]
+\label{prop:order-uncond}
+Let $k \ge 2$ and $r \ge 2k - 1$. If $r$ is not a valid out-degree threshold for $k$ disjoint cycles, then there exists an $r$-out-regular digraph $D$ on $n$ vertices with $\nu(D) < k$ and
+\[
+  2r - 2k + 3 \le n \le (k - 1)(r + 1)^2.
+\]
+\end{proposition}
+
+\begin{proof}
+Let $D$ be a minimum-order $r$-out-regular counterexample on $n$ vertices, and greedily extract a maximal family of $s$ pairwise disjoint digons in $D$ covering a vertex set $S$ of size $|S| = 2s$. Since $\nu(D) < k$, we have $s \le k - 1$, and $U := V(D) \setminus S$ induces an oriented subdigraph of order $|U| = n - 2s \ge r + 1 - 2s \ge 1$ (since $n \ge r + 1 \ge 2k \ge 2s + 2$). Every $u \in U$ has at least $r - 2s$ out-neighbors in $U$. Since $D[U]$ has no digons, $2|U|(r - 2s) \le 2|A(D[U])| \le |U|(|U| - 1)$, giving $2(r - 2s) \le n - 2s - 1$, and hence
+\[
+  n \ge 2r - 2s + 1 \ge 2r - 2(k - 1) + 1 = 2r - 2k + 3.
+\]
+
+For the upper bound, suppose for contradiction that $n \ge (k - 1)(r + 1)^2 + 1$. Set $B := S \cup \bigcup_{z \in S} N_D^+(z)$ and $W := V(D) \setminus B$. Because every vertex of $S$ belongs to a digon inside $S$, we have $S \subseteq \bigcup_{z \in S} N_D^+(z)$, so $|B| \le \sum_{z \in S} d_D^+(z) = 2sr$ and $|W| \ge n - 2sr$. Every $v \in W$ has $N_D^-(v) \subseteq U$ (by definition of $B$), so no arc into $v$ lies in a digon. By Lemma~\ref{lem:contraction}, $N_D^-(v)$ is nonempty and every $z \in N_D^-(v)$ has an in-neighbor inside $N_D^-(v)$; therefore $D[N_D^-(v)]$ has minimum in-degree at least $1$ and contains a directed cycle $C_v \subseteq N_D^-(v) \subseteq U$.
+
+Define an undirected conflict graph $J$ on $W$ by joining distinct $u, v \in W$ whenever $N_D^-(u) \cap N_D^-(v) \ne \emptyset$. Every common in-neighbor $w$ of $u, v \in W$ lies in $U$ and has $d_D^+(w) = r$, contributing at most $r(r - 1)$ ordered pairs $(u, v)$, so
+\[
+  \sum_{u \in W} \deg_J(u) \le |U|\,r(r - 1) = (n - 2s)r(r - 1).
+\]
+Set $a := k - 1 - s \ge 0$. If $a = 0$, then $|W| \ge n - 2sr \ge s(r^2 + 1) + 1 \ge 1$, so $a(|W| + \sum_{u \in W}\deg_J(u)) = 0 < |W|^2$. If $a \ge 1$, put $m_0 := n - 2sr$. Since $k - 1 = a + s$,
+\[
+  m_0 \ge (a + s)(r + 1)^2 + 1 - 2sr = a(r + 1)^2 + s(r^2 + 1) + 1.
+\]
+Because $|W| \ge m_0 \ge a$, the quadratic $x \mapsto x^2 - ax$ is nondecreasing for $x \ge m_0$, so $|W|^2 - a|W| \ge m_0^2 - a m_0$. Using $n - 2s = m_0 + 2s(r - 1)$, $m_0 - a(r^2 - r + 1) \ge 3ar + s(r^2 + 1) + 1 \ge 3ar + 1$, and $m_0 \ge s(r^2 + 1) + 1$, we obtain
+\begin{align*}
+  |W|^2 - a\bigl(|W| + (n - 2s)r(r - 1)\bigr)
+  &\ge m_0\bigl(m_0 - a(r^2 - r + 1)\bigr) - 2asr(r - 1)^2 \\
+  &\ge \bigl(s(r^2 + 1) + 1\bigr)(3ar + 1) - 2asr(r - 1)^2 \\
+  &= asr(r^2 + 4r + 1) + s(r^2 + 1) + 3ar + 1 > 0.
+\end{align*}
+Hence Lemma~\ref{lem:turan} yields a $J$-independent set $I \subseteq W$ of size $a + 1$. The cycles $\{C_v : v \in I\}$ lie inside pairwise disjoint sets $N_D^-(v) \subseteq U = V(D) \setminus S$, so together with the $s$ digons in $S$ they form $s + (a + 1) = k$ pairwise disjoint cycles in $D$, contradicting $\nu(D) < k$.
+\end{proof}
+
+\begin{proposition}[Oriented minimum-counterexample order bounds]
+\label{prop:order-oriented}
+Let $k \ge 2$, suppose $d_{\mathrm{prev}}$ is a valid out-degree threshold for $k - 1$ disjoint cycles, and let $r \ge d_{\mathrm{prev}} + 2$. If $r$ is not a valid out-degree threshold for $k$ disjoint cycles, then there exists an oriented $r$-out-regular digraph $D$ on $n$ vertices with $\nu(D) < k$ and
+\[
+  2r + 1 \le n \le (k - 1)(r^2 - r + 1).
+\]
+\end{proposition}
+
+\begin{proof}
+Let $D$ be a minimum-order $r$-out-regular counterexample on $n$ vertices. If $D$ contained a digon $\{u, v\}$, then deleting $\{u, v\}$ would leave a nonempty subdigraph (since $n \ge r + 1 \ge d_{\mathrm{prev}} + 3 \ge 3$) of minimum out-degree at least $r - 2 \ge d_{\mathrm{prev}}$, supplying $k - 1$ disjoint cycles that combine with $\{u, v\}$ into $k$ disjoint cycles in $D$. Hence $D$ is oriented.
+
+Since $D$ is oriented and $r$-out-regular, $2nr = 2|A(D)| \le n(n - 1)$, giving $n \ge 2r + 1$. For the upper bound, since $D$ has no digons, Lemma~\ref{lem:contraction} implies that $D[N_D^-(v)]$ contains a directed cycle $C_v$ for every $v \in V(D)$. On the full vertex set $V(D)$, the common-in-neighbor conflict graph $J$ satisfies $\sum_{u \in V(D)} \deg_J(u) \le n r(r - 1)$, so $n + \sum_{u \in V(D)} \deg_J(u) \le n(r^2 - r + 1)$. If $n > (k - 1)(r^2 - r + 1)$, then $(k - 1)\bigl(n + \sum_u \deg_J(u)\bigr) < n^2$, and Lemma~\ref{lem:turan} produces $k$ vertices with pairwise disjoint in-neighborhoods, hence $k$ pairwise disjoint cycles $C_v$, contradicting $\nu(D) < k$.
+\end{proof}
+
+%======================================================================
+\section{Self-Contained Exact Base Values \texorpdfstring{$f(1)=1$, $f(2)=3$, and $f(3)=5$}{f(1)=1, f(2)=3, and f(3)=5}}
+\label{sec:small-exact}
+%======================================================================
+
+The splitting DAG in Section~\ref{sec:splitting} builds directly on the exact values $f(1) = 1$, $f(2) = 3$, and $f(3) = 5$. To keep our formalization completely self-contained without external axioms, all three base thresholds are proved from scratch.
+
+\begin{proposition}[Base values and two-defect strengthening]
+\label{prop:base-values}
+We have $f(1) = 1$, $f(2) = 3$, and $f(3) = 5$. Moreover, every finite nonempty digraph $D$ with $\delta^+(D) \ge 2$ in which at most two vertices have out-degree $2$ satisfies $\nu(D) \ge 2$.
+\end{proposition}
+
+\begin{proof}[Proof outline]
+\emph{Case $k = 1$:} Following out-neighbors from an arbitrary vertex in a finite digraph with $\delta^+(D) \ge 1$ repeats a vertex within $|V(D)| + 1$ steps and yields a simple directed cycle, so $f(1) = 1$.
+
+\emph{Case $k = 2$ (Thomassen~\cite{Thomassen1983}):} Let $D$ be a minimum-order $3$-out-regular counterexample to $\nu(D) \ge 2$. By Proposition~\ref{prop:order-oriented} (with $d_{\mathrm{prev}} = 1$, $r = 3$), $D$ is oriented, so every directed cycle has length at least $3$. By Lemma~\ref{lem:contraction}, every vertex $v$ has a directed cycle inside $N_D^-(v)$, forcing $d_D^-(v) \ge 3$ for all $v$. Since $\sum_v d_D^-(v) = \sum_v d_D^+(v) = 3|V(D)|$, we obtain $d_D^-(v) = 3$ for every $v$. Applying the same in-neighborhood cycle argument to the reverse digraph $D^{\mathrm{rev}}$ (which is also an oriented $3$-out-regular minimum-order counterexample) yields a directed cycle $C_2 \subseteq N_{D^{\mathrm{rev}}}^-(v_0) = N_D^+(v_0)$ for a fixed vertex $v_0$, disjoint from a cycle $C_1 \subseteq N_D^-(v_0)$ because $D$ is oriented ($N_D^-(v_0) \cap N_D^+(v_0) = \emptyset$). This gives $\nu(D) \ge 2$, proving $f(2) = 3$.
+
+\emph{Two-defect theorem (Lichiardopol--P\'or--Sereni~\cite[Theorem~3]{LichiardopolPorSereni2009}):} Take a minimum-order counterexample $D$ pruned so every vertex has out-degree $2$ or $3$ with $Z := \{v : d_D^+(v) = 2\}$ of size $|Z| \le 2$. If $D$ has $\delta^-(D) \ge 3$, applying $f(2) = 3$ to $D^{\mathrm{rev}}$ yields two disjoint cycles. Otherwise some $w_0$ has $d_D^-(w_0) \le 2$; every digon $\{u, v\}$ forces $D - \{u, v\}$ to be acyclic and hence admits a sink $z \in Z$ with $N_D^+(z) = \{u, v\}$ (which in particular forbids symmetric triangles, as $|Z| \le 2$). Arc contraction and digon domination imply that every vertex $v$ has a cycle in $N_D^-(v)$, so $N_D^-(w_0)$ contains a digon $\{u, v\}$ dominated by some $z \in Z$. A cycle in $N_D^-(z)$ must hit $\{u, v\}$, creating a second digon (say $\{u, z\}$) dominated by $z' \in Z \setminus \{z\}$ (with $z' \ne v$, since $z' = v$ would make $\{u, v, z\}$ a symmetric triangle; thus $Z = \{z, z'\}$); finally a cycle in $N_D^-(z')$ must hit $\{u, z\}$, forcing either $(z, z') \in A(D)$ (impossible since $N_D^+(z) = \{u, v\}$) or a third digon $\{u, z'\}$ whose dominator in $Z = \{z, z'\}$ again yields a contradiction.
+
+\emph{Case $k = 3$ (Bai--Manoussakis~\cite{BaiManoussakis2018}):} For a minimum-order $5$-out-regular counterexample $D$, we formalize a constructive split-digraph residual-network proof of $k$-path Menger augmentation (for disjoint vertex sets $X, Y$ with $|X| = |Y| = k$ in a digraph $D$ such that $D - S$ is strongly connected for every $S \subseteq V(D)$ with $|S| < k$, there exist $k$ pairwise vertex-disjoint clean $X$--$Y$ paths) and show that any vertex subset containing a directed cycle contains a chordless shortest directed cycle. Using the two-defect theorem and $3$-connectivity, $D$ has no $2$-cycles or $3$-cycles (girth $\ge 4$) and every induced out-neighborhood $D[N_D^+(v)]$ is acyclic. Defining the spanning subdigraph $D' \subseteq D$ whose arcs $(u, v)$ are those for which $u$ lies on a shortest directed cycle inside $N_D^-(v)$ forces $d_{D'}^-(v) \ge 4$ and $d_{D'}^+(u) \le 4$ for all vertices, hence $D'$ is $4$-regular with every $N_{D'}^-(v)$ spanning a $4$-cycle in $D$ and $(u, v) \in A(D')$ whenever $(u, v) \in A(D)$ has an intermediate vertex $w \in N_D^+(u)$ with $(w, v) \in A(D')$. Applying the two-defect theorem to $D - V(C)$ shows that $D'$ contains no $4$-cycle: if $D - V(C)$ has at least three defect vertices of out-degree $2$, each hits three vertices of $C$, so pigeonhole yields a vertex $v_0 \in V(C)$ hit by all three (with no arcs from $C$ back to them, avoiding $2$- or $3$-cycles), and uniqueness of $D$-in-neighbors inside the $4$-cycles $N_{D'}^-(v_0)$ and $N_{D'}^-(b')$ (for the $D'$-successor $b'$ of $v_0$ on $C$) forces a contradiction. Finally, rotating any $4$-cycle $[x_1, x_2, x_3, x_4]$ in $D$ with $(x_4, x_1) \notin A(D')$ produces three pairwise disjoint $4$-cycles ($[x_1, x_2, x_3, x_4]$, $N_{D'}^-(x_1)$, and $N_{D'}^-(y_1)$ for a rotated head $y_1$ of $N_{D'}^-(x_1)$) unless some vertex of $\{x_1, x_2, x_3, x_4\}$ lies in $N_{D'}^-(y_1)$, which forces $(x_3, y_1), (y_1, x_1) \in A(D')$ and replaces $[x_1, x_2, x_3, x_4]$ by a $4$-cycle $[x_1, x_2, x_3, y_1]$ with two consecutive $D'$-arcs; a second pass yields a $4$-cycle entirely in $D'$, a contradiction. The summary above outlines the complete machine-checked proofs in the Lean~4 development documented in Section~\ref{sec:formalization}.
+\end{proof}
+
+%======================================================================
+\section{Fractional Feedback Vertex Sets and Cycle Distributions}
+\label{sec:fractional}
+%======================================================================
+
+The symbolic induction in Section~\ref{sec:symbolic} requires sampling a random directed cycle whose maximum vertex-incidence probability is at most $2/\delta^+(D)$. Following Bang-Jensen, G.~Wang, and Y.~Wang~\cite[Lemma~5.1 and Theorem~5.2]{BangJensenWangWang2026} (whose fractional packing lower bound was subsequently tightened to $(\delta^+(D) + 1)/2$ for digraphs with $\delta^+(D) \ge 1$ by Ai and Yi~\cite[Theorem~1.3]{AiYi2026}), we prove the dual fractional feedback vertex set lower bound via finite sorted-endpoint interval telescoping (requiring no integration or measure theory) and obtain the primal cycle distribution by geometric Hahn--Banach separation.
+
+\begin{definition}[Fractional feedback vertex set]
+A function $y : V(D) \to \R$ is a \emph{fractional feedback vertex set} of a digraph $D$ if $y(v) \ge 0$ for all $v \in V(D)$ and $\sum_{v \in V(C)} y(v) \ge 1$ for every directed cycle $C$ of $D$.
+\end{definition}
+
+\begin{lemma}[Discrete ball-boundary lemma]
+\label{lem:ball-boundary}
+Let $D$ be a strongly connected digraph on $|V(D)| \ge 2$ vertices, and let $y : V(D) \to (0, 1/2)$ be a fractional feedback vertex set of $D$. Then there exist disjoint vertex sets $U, S \subseteq V(D)$ with $1 \le |U| < |V(D)|$ such that every arc leaving $U$ enters $S$ (i.e., $N_D^+(u) \subseteq U \cup S$ for all $u \in U$) and
+\[
+  |S| \le 2 \sum_{v \in V(D) \setminus U} y(v).
+\]
+\end{lemma}
+
+\begin{proof}
+Assign each arc $(p, q) \in A(D)$ the weight $y(p) > 0$, so a directed walk $v_0 \to v_1 \to \dots \to v_\ell$ has weight $\sum_{j=0}^{\ell-1} y(v_j)$. By strong connectivity and finiteness, the minimum walk weight $\operatorname{dist}(a, v)$ from $a$ to $v$ is achieved by a simple walk, satisfies $\operatorname{dist}(a, a) = 0$, $\operatorname{dist}(a, v) \ge y(a)$ for $v \ne a$, and $\operatorname{dist}(a, w) \le \operatorname{dist}(a, v) + y(v)$ for every arc $(v, w) \in A(D)$.
+
+For each root $a \in V(D)$, set $B(a) := \{v \in V(D) : \operatorname{dist}(a, v) < 1/2\}$. Whenever $v \in B(a) \setminus \{a\}$, we must have $a \notin B(v)$: otherwise concatenating shortest walks $a \leadsto v$ and $v \leadsto a$ produces a nonempty closed walk of weight $\operatorname{dist}(a, v) + \operatorname{dist}(v, a) < 1$, whereas decomposing any nonempty closed walk into simple cycles shows its weight is at least $1$. Reversing the order of summation gives
+\begin{align*}
+  \sum_{a \in V} y(a) \sum_{v \in B(a) \setminus \{a\}} y(v)\bigl(1 - 2y(v)\bigr)
+  &= \sum_{v \in V} y(v)\bigl(1 - 2y(v)\bigr) \sum_{a : v \in B(a) \setminus \{a\}} y(a) \\
+  &\le \sum_{v \in V} y(v)\bigl(1 - 2y(v)\bigr) \sum_{a \in V \setminus B(v)} y(a),
+\end{align*}
+since $1 - 2y(v) > 0$. Because $y(a) > 0$ for every $a$, there exists a root $a \in V(D)$ satisfying
+\begin{equation}
+  \sum_{v \in B(a) \setminus \{a\}} y(v)\bigl(1 - 2y(v)\bigr)
+  \le \bigl(1 - 2y(a)\bigr) \sum_{v \in V \setminus B(a)} y(v).
+  \label{eq:root-choice}
+\end{equation}
+Since $|V| \ge 2$ and $D$ is strongly connected, $a$ has an out-neighbor $w_0 \ne a$ with $\operatorname{dist}(a, w_0) \le y(a) < 1/2$, so $w_0 \in B(a) \setminus \{a\}$; thus the left-hand side of~\eqref{eq:root-choice} is strictly positive, forcing $V \setminus B(a) \ne \emptyset$.
+
+For each $v \in B(a) \setminus \{a\}$, put $L_v := \operatorname{dist}(a, v)$ and $R_v := \min\bigl(\operatorname{dist}(a, v) + y(v), 1/2\bigr)$, so $y(a) \le L_v \le R_v \le 1/2$ and $R_v - L_v \le y(v)$. Let $y(a) = t_0 < t_1 < \dots < t_M = 1/2$ be the strictly increasing sorted list of distinct points in $\{y(a), 1/2\} \cup \{L_v, R_v : v \in B(a) \setminus \{a\}\}$, and let $m_i := (t_{i-1} + t_i)/2$ be the midpoint of each subinterval $(t_{i-1}, t_i)$ ($1 \le i \le M$). For any $t \in (y(a), 1/2)$, define the boundary shell
+\[
+  S(t) := \bigl\{v \in V : \operatorname{dist}(a, v) \le t < \operatorname{dist}(a, v) + y(v)\bigr\}
+  = \bigl\{v \in B(a) \setminus \{a\} : L_v \le t < R_v\bigr\},
+\]
+and set $g(t) := |S(t)| - 2\sum_{v \in S(t)} y(v) = \sum_{v \in B(a) \setminus \{a\}} \mathbf{1}_{[L_v, R_v)}(t)\bigl(1 - 2y(v)\bigr)$. Because $L_v$ and $R_v$ belong to the grid $\{t_0, \dots, t_M\}$, the indicator sum $\sum_{i=1}^M (t_i - t_{i-1})\,\mathbf{1}_{[L_v, R_v)}(m_i)$ telescopes exactly to $R_v - L_v \le y(v)$. Therefore, by~\eqref{eq:root-choice},
+\begin{align*}
+  \sum_{i=1}^M (t_i - t_{i-1})\,g(m_i)
+  &= \sum_{v \in B(a) \setminus \{a\}} (1 - 2y(v))(R_v - L_v)
+  \le \sum_{v \in B(a) \setminus \{a\}} y(v)(1 - 2y(v)) \\
+  &\le (1 - 2y(a)) \sum_{v \in V \setminus B(a)} y(v)
+  = \sum_{i=1}^M (t_i - t_{i-1}) \cdot \Bigl(2 \sum_{v \in V \setminus B(a)} y(v)\Bigr).
+\end{align*}
+Since $M \ge 1$ and $t_i - t_{i-1} > 0$, some midpoint $t^* := m_{i_0} \in (y(a), 1/2)$ satisfies $g(t^*) \le 2\sum_{v \in V \setminus B(a)} y(v)$. Set $U := \{v \in V : \operatorname{dist}(a, v) + y(v) \le t^*\}$ and $S := S(t^*)$. Then $a \in U$, every $z \in V \setminus B(a)$ lies outside $U \cup S$ (so $|U| < |V|$), $U \cap S = \emptyset$, and every arc $(u, w)$ with $u \in U$ satisfies $\operatorname{dist}(a, w) \le \operatorname{dist}(a, u) + y(u) \le t^*$, hence $w \in U \cup S$. Finally, since $V \setminus B(a) \subseteq V \setminus (U \cup S)$ and $V \setminus U = S \sqcup (V \setminus (U \cup S))$,
+\[
+  |S| = g(t^*) + 2\sum_{v \in S} y(v)
+  \le 2\sum_{v \in V \setminus B(a)} y(v) + 2\sum_{v \in S} y(v)
+  \le 2\sum_{v \in V \setminus U} y(v). \qedhere
+\]
+\end{proof}
+
+\begin{theorem}[Fractional feedback vertex set lower bound and cycle distribution]
+\label{thm:cycle-dist}
+Let $D$ be a finite nonempty digraph and let $\delta \in \N$ satisfy $\delta^+(D) \ge \delta$.
+\begin{enumerate}[nosep,label=(\roman*)]
+  \item Every fractional feedback vertex set $y : V(D) \to \R_{\ge 0}$ satisfies $\delta \le 2 \sum_{v \in V(D)} y(v)$.
+  \item Whenever $\delta \ge 1$, there exists a probability distribution $p$ supported on vertex sets $\mathcal{C}(D)$ of directed cycles of $D$ such that
+  \[
+    \sum_{C \in \mathcal{C}(D) : v \in C} p(C) \le \frac{2}{\delta}
+    \qquad \text{for every } v \in V(D).
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (i), by perturbing $y$ to $y_\varepsilon(v) := y(v) + \varepsilon$ with $\varepsilon > 0$ arbitrarily small, it suffices to prove the bound when $y(v) > 0$ for all $v$. We induct on $n = |V(D)|$. If $\delta = 0$, the bound is trivial; assume $\delta \ge 1$, so $n \ge 2$.
+\begin{itemize}[nosep,leftmargin=1.5em]
+  \item If some $v_0$ has $y(v_0) \ge 1/2$, deleting $v_0$ leaves a nonempty digraph of order $n - 1$ with minimum out-degree at least $\delta - 1$, and induction yields $\delta - 1 \le 2\sum_{v \ne v_0} y(v)$, hence $\delta \le 2y(v_0) + 2\sum_{v \ne v_0} y(v) = 2\sum_v y(v)$.
+  \item Otherwise $y(v) \in (0, 1/2)$ for all $v$. If $D$ is not strongly connected, choose $a_0, b_0$ with no directed walk from $a_0$ to $b_0$; the set $U$ of vertices reachable from $a_0$ satisfies $1 \le |U| < n$ and has no outgoing arcs, so $\delta^+(D[U]) \ge \delta$, and induction gives $\delta \le 2\sum_{v \in U} y(v) \le 2\sum_v y(v)$.
+  \item If $D$ is strongly connected, Lemma~\ref{lem:ball-boundary} yields disjoint $U, S$ with $1 \le |U| < n$, $\delta^+(D[U]) \ge \max(\delta - |S|, 0)$, and $|S| \le 2\sum_{v \in V \setminus U} y(v)$. By induction on $D[U]$,
+  \[
+    \delta - |S| \le \max(\delta - |S|, 0) \le 2\sum_{v \in U} y(v),
+  \]
+  and adding $|S| \le 2\sum_{v \in V \setminus U} y(v)$ gives $\delta \le 2\sum_{v \in V} y(v)$.
+\end{itemize}
+
+For (ii), let $\Delta \subseteq \R^{\mathcal{C}(D)}$ be the compact convex probability simplex on $\mathcal{C}(D)$, let $\Phi : \R^{\mathcal{C}(D)} \to \R^{V(D)}$ map $p$ to its vertex-incidence vector $(\Phi p)(v) = \sum_{C \ni v} p(C)$, and set $K := \Phi(\Delta)$ (compact and convex) and $B_{\mathrm{box}} := \{x \in \R^{V(D)} : \forall v,\; x(v) \le 2/\delta\}$ (closed and convex). If $K \cap B_{\mathrm{box}} \ne \emptyset$, we are done. Otherwise, geometric Hahn--Banach separation yields a linear functional $\ell : \R^{V(D)} \to \R$ and scalars $u < v_{\mathrm{sep}}$ such that $\ell(x) < u$ for all $x \in K$ and $v_{\mathrm{sep}} < \ell(b)$ for all $b \in B_{\mathrm{box}}$. Since $0 \in B_{\mathrm{box}}$, we have $v_{\mathrm{sep}} < 0$, so $u_0 := -u > 0$. Define $w(z) := -\ell(e_z)$ for each standard basis vector $e_z \in \R^{V(D)}$. Because $-M e_z \in B_{\mathrm{box}}$ for every $M \ge 0$, we must have $w(z) \ge 0$ (otherwise letting $M = (|v_{\mathrm{sep}}| + 1)/(-w(z))$ gives $\ell(-M e_z) = M w(z) = -|v_{\mathrm{sep}}| - 1 < v_{\mathrm{sep}}$). Evaluating $-\ell$ at the constant vector $(2/\delta)\mathbf{1} \in B_{\mathrm{box}}$ gives $(2/\delta)\sum_z w(z) < -v_{\mathrm{sep}} < u_0$, while evaluating $-\ell$ at the point mass $\Phi(\delta_C) = \sum_{z \in C} e_z \in K$ gives $\sum_{z \in C} w(z) > u_0$ for every cycle $C \in \mathcal{C}(D)$. Rescaling $y(z) := w(z) / u_0$ yields a fractional feedback vertex set with $2\sum_z y(z) < \delta$, contradicting part~(i).
+\end{proof}
+
+%======================================================================
+\section{Weighted Two-Type Vertex Splitting and the Finite Regime \texorpdfstring{$1 \le k \le 2^{19}$}{1 <= k <= 2\string^19}}
+\label{sec:splitting}
+%======================================================================
+
+Uniform random vertex splitting assigns every color the same probability $1/\ell$, which can leave slack when the target cycle count $k$ splits asymmetrically into subproblems of different sizes (such as $4 = 1 + 3$ or $5 = 2 + 3$, where $f(1) = 1$, $f(2) = 3$, and $f(3) = 5$ require sharply different out-degree thresholds). We therefore formulate a general two-type weighted splitting criterion with exact finite averaging over $[W]^n$.
+
+\begin{proposition}[Two-type weighted vertex-splitting criterion]
+\label{prop:two-type-split}
+Let $k \ge 2$ and $r \ge 2k - 1$. Let $c_1, k_1, d_1, w_1, c_2, k_2, d_2, w_2 \in \N$ satisfy
+\[
+  k \le c_1 k_1 + c_2 k_2, \qquad W := c_1 w_1 + c_2 w_2 > 0, \qquad (c_j > 0 \implies w_j > 0) \text{ for } j \in \{1, 2\},
+\]
+and suppose $d_j$ is a valid out-degree threshold for $k_j$ disjoint cycles whenever $c_j > 0$. Set $p_j := w_j / W$, and choose order bounds $(n_{\min}, n_{\max})$ as either
+\begin{enumerate}[nosep,label=(\alph*)]
+  \item $(2r - 2k + 3,\; (k - 1)(r + 1)^2)$ unconditionally, or
+  \item $(2r + 1,\; (k - 1)(r^2 - r + 1))$ when $d_{\mathrm{prev}}$ is a valid out-degree threshold for $k - 1$ disjoint cycles with $d_{\mathrm{prev}} + 2 \le r$.
+\end{enumerate}
+If
+\begin{equation}
+  n_{\max} \sum_{j=1}^2 \frac{c_j w_j}{W}\,\Prb\bigl(\Bin(r, p_j) < d_j\bigr)
+  + \sum_{j=1}^2 c_j (1 - p_j)^{n_{\min}} < 1
+  \label{eq:split-union}
+\end{equation}
+(with the $j$-th summand omitted when $c_j = 0$), then $r$ is a valid out-degree threshold for $k$ disjoint cycles.
+\end{proposition}
+
+\begin{proof}
+Suppose for contradiction that $r$ is not valid for $k$. By Propositions~\ref{prop:order-uncond} and~\ref{prop:order-oriented}, there exists an $r$-out-regular digraph $D$ on $n$ vertices with $n_{\min} \le n \le n_{\max}$ and $\nu(D) < k$. Partition $\{0, \dots, W - 1\}$ into $c_1 + c_2$ disjoint blocks $B_1, \dots, B_{c_1 + c_2}$ where the first $c_1$ blocks have size $w_1$ and the last $c_2$ blocks have size $w_2$. Draw $\chi : V(D) \to \{0, \dots, W - 1\}$ uniformly at random (all $W^n$ assignments equally likely), and define the color $\operatorname{col}(v) = i$ when $\chi(v) \in B_i$.
+
+If every color class $V_i := \operatorname{col}^{-1}(i)$ is nonempty and every vertex $v \in V_i$ has at least $d_1$ (for $i \le c_1$) or $d_2$ (for $i > c_1$) out-neighbors in $V_i$, then each $D[V_i]$ supplies $k_1$ or $k_2$ pairwise disjoint cycles, gluing across the disjoint classes $V_i$ into $c_1 k_1 + c_2 k_2 \ge k$ pairwise disjoint cycles in $D$, contradicting $\nu(D) < k$. Hence every assignment $\chi$ violates at least one condition.
+
+For each block $B_i$ of size $w_j$, the probability that $V_i = \emptyset$ is $(1 - p_j)^n \le (1 - p_j)^{n_{\min}}$. For each vertex $v \in V(D)$, because $v \notin N_D^+(v)$ and $|N_D^+(v)| = r$, conditioning on $\chi(v) \in B_i$ makes the $r$ out-neighbors' assignments independent of $\chi(v)$, so the number of out-neighbors of $v$ landing in $V_i$ follows $\Bin(r, p_j)$. Summing over all $c_1 + c_2$ blocks and all $n \le n_{\max}$ vertices yields a union-bound probability at most the left-hand side of~\eqref{eq:split-union}, which is strictly less than $1$. Thus a valid coloring exists, a contradiction.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:small-k}]
+We apply the oriented case~(b) of Proposition~\ref{prop:two-type-split} using the base values from Proposition~\ref{prop:base-values}:
+\begin{itemize}[nosep,leftmargin=1.5em]
+  \item \emph{Bound $f(4) \le 16$:} Take $k = 4$, $r = 16$, $d_{\mathrm{prev}} = 5$ ($f(3) = 5$, and $5 + 2 \le 16$), with $(c_1, k_1, d_1, w_1) = (1, 1, 1, 1)$ and $(c_2, k_2, d_2, w_2) = (1, 3, 5, 2)$, so $W = 3$, $p_1 = 1/3$, $p_2 = 2/3$, $n_{\min} = 33$, and $n_{\max} = 3(16^2 - 16 + 1) = 723$. Direct exact evaluation gives
+  \[
+    \Prb\bigl(\Bin(16, 1/3) < 1\bigr) = \Bigl(\frac{2}{3}\Bigr)^{16}, \qquad
+    \Prb\bigl(\Bin(16, 2/3) < 5\bigr) = \sum_{j=0}^{4} \binom{16}{j} \Bigl(\frac{2}{3}\Bigr)^j \Bigl(\frac{1}{3}\Bigr)^{16 - j},
+  \]
+  and the left-hand side of~\eqref{eq:split-union} equals
+  \[
+    723 \left(\frac{1}{3}\Bigl(\frac{2}{3}\Bigr)^{16} + \frac{2}{3}\sum_{j=0}^{4} \binom{16}{j}\frac{2^j}{3^{16}}\right) + \Bigl(\frac{2}{3}\Bigr)^{33} + \Bigl(\frac{1}{3}\Bigr)^{33} \approx 0.748877 < 1.
+  \]
+  Hence $f(4) \le 16$. (For $r = 15$, the same $(1 : 2)$ split evaluates to $\approx 1.2445 > 1$.)
+  \item \emph{Bound $f(5) \le 22$:} Take $k = 5$, $r = 22$, $d_{\mathrm{prev}} = 16$ (using $f(4) \le 16$ just proved, with $16 + 2 \le 22$), with $(c_1, k_1, d_1, w_1) = (1, 2, 3, 5)$ and $(c_2, k_2, d_2, w_2) = (1, 3, 5, 7)$, so $W = 12$, $p_1 = 5/12$, $p_2 = 7/12$, $n_{\min} = 45$, and $n_{\max} = 4(22^2 - 22 + 1) = 1{,}852$. Exact evaluation of the left-hand side of~\eqref{eq:split-union} gives $\approx 0.888535 < 1$, proving $f(5) \le 22$. (For $r = 21$, the same $(5 : 7)$ split evaluates to $\approx 1.3248 > 1$.)
+\end{itemize}
+Both inequalities are certified in exact outward-rounded $2^{128}$-scaled integer arithmetic inside Lean~4 without floating-point arithmetic.
+\end{proof}
+
+\paragraph{Outward-rounded $2^{128}$ fixed-point arithmetic and interleaved Chernoff MGF.}
+To verify~\eqref{eq:split-union} inside the Lean~4 kernel across large $r$ (up to $r \approx 6.5 \times 10^6$), we represent every upper bound in units of $S := 2^{128}$, using exact ceiling division $\lceil a / b \rceil = \lfloor (a + b - 1)/b \rfloor$, outward-rounded multiplication $\lceil ab / S \rceil$, and binary exponentiation. In the Lean~4 formalization, the splitting theorems take this $2^{128}$-scaled certificate predicate directly as their hypothesis (which is strictly stronger than~\eqref{eq:split-union} because every term is rounded outward, while Proposition~\ref{prop:two-type-split} records the underlying exact real-valued criterion). For small thresholds ($d \in \{1, 3, 5\}$), we evaluate the exact binomial tail $\sum_{j=0}^{d-1} \binom{r}{j} p^j (1 - p)^{r - j}$ directly. For large thresholds $d \ge 2$ with $0 < p < 1$ and $1 \le m := d - 1 < rp$, we apply the optimal tilted Chernoff bound with parameter
+\[
+  w := \frac{(r - m)p}{m(1 - p)} > 1, \qquad
+  b := p w^{-1} + (1 - p) = \frac{(1 - p)r}{r - m} \in (0, 1).
+\]
+For every $0 \le j \le m$, $1 \le w^{m - j} = w^m (w^{-1})^j$, so summing over $0 \le j \le r$ yields
+\begin{equation}
+  \Prb\bigl(\Bin(r, p) < m + 1\bigr) \le w^m (p w^{-1} + 1 - p)^r = w^m b^r = \bigl(w\, b^{\lfloor r / m \rfloor}\bigr)^m b^{r \bmod m}.
+  \label{eq:interleaved-mgf}
+\end{equation}
+The Euclidean-division interleaving in~\eqref{eq:interleaved-mgf} is essential for $2^{128}$-scaled fixed-point accuracy: although arbitrary-precision integers cannot overflow, evaluating $b^r$ separately underflows below $2^{-128}$ (rounding outward to $1/2^{128}$) while $w^m$ is astronomical, destroying precision. Grouping $w b^{\lfloor r / m \rfloor}$ keeps the base close to unity (in $13$ of the $120$ MGF certificates slightly above $1$, since $b^{\lfloor r / m \rfloor} \ge b^{r / m}$), and each certificate explicitly verifies in outward-rounded $2^{128}$-scaled arithmetic that the resulting final union bound is strictly less than $1$.
+
+\begin{proposition}[Finite-range linear bound for $1 \le k \le 524{,}288$]
+\label{prop:finite-spine}
+For every integer $k$ with $1 \le k \le 2^{19} = 524{,}288$, $13k$ is a valid out-degree threshold for $k$ disjoint cycles.
+\end{proposition}
+
+\begin{proof}
+Starting from the three exact base thresholds $(1, 1)$, $(2, 3)$, and $(3, 5)$, we construct a $141$-node directed acyclic graph of applications of Proposition~\ref{prop:two-type-split} certified via the $2^{128}$-scaled verifier: $2$ oriented applications of part~(b) (at $k = 4, 5$) and $139$ unconditional applications of part~(a) (from $k = 6$, $R(6) = 26$, up to $k = 524{,}288$, $R(524{,}288) = 6{,}533{,}318$). Across the $141$ nodes, $21$ use exact binomial sums (from $k = 4$ up to $k = 474$, $R(474) = 5{,}430$), $120$ use the interleaved MGF bound~\eqref{eq:interleaved-mgf} (from $k = 534$ up to $k = 524{,}288$), and $6$ employ genuine two-type asymmetric splits ($c_2 > 0$: at $k = 4, 5, 534, 600, 1{,}032, 1{,}137$).
+
+From the $3$ base values together with $137$ of the $141$ DAG nodes (the remaining $4$ nodes at $k \in \{42, 72, 96, 126\}$ serve purely as internal parents in the DAG), we extract a strictly increasing $140$-node spine $(k_0, R_0), \dots, (k_{139}, R_{139})$ ($139$ transitions) with $k_0 = 1$ and $k_{139} = 524{,}288$ satisfying
+\[
+  R_0 = 1 \le 13 \cdot 1 \qquad \text{and} \qquad R_{i+1} \le 13(k_i + 1) \quad \text{for every } 0 \le i \le 138.
+\]
+For any integer $k \in [1, 524{,}288]$, let $i$ be the unique index with $k \le k_i$ and (if $i \ge 1$) $k \ge k_{i-1} + 1$. Then $R_i \le 13k$ and $k \le k_i$, so monotonicity of valid out-degree thresholds yields that $13k$ is valid for $k$ disjoint cycles. Across all $140$ spine nodes, the maximum node ratio is $R(203{,}616)/203{,}616 = 2{,}547{,}473/203{,}616 \approx 12.5112$, and the tightest interval ratio $R_{i+1}/(k_i + 1)$ is $757{,}588 / 58{,}276 = 13$ exactly on $[58{,}276, 61{,}215]$. Table~\ref{tab:dag-milestones} displays representative checkpoints along the DAG.
+\end{proof}
+
+\begin{table}[t]
+\centering
+\caption{Representative checkpoints from the $141$-node $2^{128}$-certified splitting DAG.}
+\label{tab:dag-milestones}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}rrrllr@{}}
+\toprule
+$k$ & Certified $R(k)$ & $R(k)/k$ & Split $(c_1 \times k_1 + c_2 \times k_2)$ & Mode & Weights \\
+\midrule
+$4$ & $16$ & $4.0000$ & $1 \times 1 + 1 \times 3$ & oriented, exact & $1 : 2$ \\
+$5$ & $22$ & $4.4000$ & $1 \times 2 + 1 \times 3$ & oriented, exact & $5 : 7$ \\
+$6$ & $26$ & $4.3333$ & $2 \times 3$ & uncond., exact & uniform \\
+$12$ & $72$ & $6.0000$ & $4 \times 3$ & uncond., exact & uniform \\
+$72$ & $647$ & $8.9861$ & $24 \times 3$ & uncond., exact & uniform \\
+$474$ & $5{,}430$ & $11.4557$ & $158 \times 3$ & uncond., exact & uniform \\
+$534$ & $6{,}135$ & $11.4888$ & $2 \times 72 + 5 \times 78$ & uncond., MGF & $72 : 79$ \\
+$1{,}032$ & $12{,}119$ & $11.7432$ & $2 \times 96 + 8 \times 105$ & uncond., MGF & $451 : 500$ \\
+$9{,}048$ & $109{,}518$ & $12.1041$ & $116 \times 78$ & uncond., MGF & uniform \\
+$61{,}215$ & $757{,}588$ & $12.3759$ & $583 \times 105$ & uncond., MGF & uniform \\
+$203{,}616$ & $2{,}547{,}473$ & $12.5112$ & $35 \times 5{,}850$ & uncond., MGF & uniform \\
+$524{,}288$ & $6{,}533{,}318$ & $12.4613$ & $58 \times 9{,}048$ & uncond., MGF & uniform \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%======================================================================
+\section{Symbolic \texorpdfstring{$q$}{q}-th Moment Potential Cycle Deletion for \texorpdfstring{$k \ge 2^{19}$}{k >= 2\string^19}}
+\label{sec:symbolic}
+%======================================================================
+
+For all $k \ge 2^{19} = 524{,}288$, we replace finite vertex-splitting certificates with a closed-form strong-induction step powered by a self-normalizing $q$-th moment potential, adapting the potential cycle-deletion strategy of Bang-Jensen, G.~Wang, and Y.~Wang~\cite[Lemma~5.4]{BangJensenWangWang2026} into a logarithm-free, finite-threshold realization. While the cycle distributions and expectations are real-valued, every concentration and potential estimate below uses only elementary rational-constant algebra and Bernoulli's inequality $(1 + x)^m \ge 1 + mx$ ($x \ge 0$), with zero transcendental functions.
+
+\begin{lemma}[Elementary rational power bounds]
+\label{lem:elem-powers}
+\leavevmode
+\begin{enumerate}[nosep,label=(\roman*)]
+  \item For every integer $q \ge 1$ and real $\rho \ge 0$ with $q \rho < 1$, $(1 - \rho)^{-q} \le (1 - q\rho)^{-1}$.
+  \item For every integer $q \ge 1$ and real $x \ge 0$ with $5qx \le 1$, $(1 - x)^{-q} \le 1 + \frac{25}{16}\,qx$.
+  \item For every integer $M \ge 2$, $(1 - 1/M)^M \le 1/2$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (i), since $q \ge 1$ and $q\rho < 1$, we have $\rho < 1$, so $u := (1 - \rho)^{-1} \ge 1$ is well-defined and satisfies $u - 1 = \rho u$. Using the geometric sum identity $u^q - 1 = (u - 1)\sum_{j=0}^{q-1} u^j \le \rho u \cdot q u^{q-1} = q \rho u^q$, we obtain $u^q (1 - q\rho) \le 1$, hence $u^q \le (1 - q\rho)^{-1}$.
+
+For (ii), since $qx \le 1/5$ and $q \ge 1$, we have $x \le 1/5$, $1 - x \ge 4/5$, $u := (1 - x)^{-1} \ge 1$, $u - 1 = x/(1 - x) \le \frac{5}{4} x$, and by part~(i), $u^{q-1} \le u^q \le (1 - 1/5)^{-1} = 5/4$. Therefore
+\[
+  u^q - 1 = (u - 1)\sum_{j=0}^{q-1} u^j \le \Bigl(\frac{5}{4}x\Bigr)\Bigl(\frac{5}{4}q\Bigr) = \frac{25}{16}\,qx.
+\]
+
+For (iii), Bernoulli's inequality gives $\bigl(\frac{M}{M-1}\bigr)^M = \bigl(1 + \frac{1}{M-1}\bigr)^M \ge 1 + \frac{M}{M-1} \ge 2$, and taking reciprocals yields $(1 - 1/M)^M \le 1/2$.
+\end{proof}
+
+\begin{lemma}[Uniform $t$-coloring concentration]
+\label{lem:uniform-coloring}
+Let $H$ be a finite digraph on $m_v = |V(H)|$ vertices, let $q, B \ge 1$ be integers, and set $t := 10q$. Suppose that
+\[
+  d_H^+(u) \ge 15 t B \quad \text{for all } u \in V(H), \qquad \text{and} \qquad 2 m_v t < 2^B.
+\]
+Then there exists a $t$-coloring $\operatorname{col} : V(H) \to \{1, \dots, t\}$ such that for every $u \in V(H)$ and every color $i \in \{1, \dots, t\}$, the out-degree $X_{u, i} := |N_H^+(u) \cap \operatorname{col}^{-1}(i)|$ satisfies
+\begin{equation}
+  \frac{d_H^+(u)}{2t} \le X_{u, i} \le \frac{2\,d_H^+(u)}{t}.
+  \label{eq:col-conc}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Draw $\operatorname{col} : V(H) \to \{1, \dots, t\}$ uniformly at random. For any fixed $u \in V(H)$, $i \in \{1, \dots, t\}$, and $c \in \R$, the exact finite product-sum identity gives the moment generating function
+\[
+  \Exp\bigl[c^{X_{u, i}}\bigr] = \Bigl(1 - \frac{1}{t} + \frac{c}{t}\Bigr)^d, \qquad d := d_H^+(u) \ge 15tB.
+\]
+\emph{Lower tail:} Set $\alpha^{-1} := 1 + \frac{1}{3t} > 1$. Whenever $2t X_{u, i} < d$, we have $1 = \alpha^{-d}\alpha^d \le \alpha^{-d} (\alpha^{2t})^{X_{u, i}}$. By Bernoulli's inequality, $\alpha^{-2t} \ge 1 + \frac{2t}{3t} = \frac{5}{3}$, so $\alpha^{2t} \le \frac{3}{5}$. Taking expectations,
+\[
+  \Prb\bigl(2t X_{u, i} < d\bigr)
+  \le \Bigl(\alpha^{-1}\Bigl(1 - \frac{1}{t} + \frac{\alpha^{2t}}{t}\Bigr)\Bigr)^d
+  \le \Bigl(\Bigl(1 + \frac{1}{3t}\Bigr)\Bigl(1 - \frac{2}{5t}\Bigr)\Bigr)^d
+  \le \Bigl(1 - \frac{1}{15t}\Bigr)^d,
+\]
+since $(1 - \frac{1}{15t}) - (1 + \frac{1}{3t})(1 - \frac{2}{5t}) = \frac{2}{15t^2} > 0$. Because $d \ge 15tB$ and $15t \ge 150 \ge 2$, Lemma~\ref{lem:elem-powers}(iii) gives
+\[
+  \Prb\bigl(2t X_{u, i} < d\bigr) \le \Bigl(\Bigl(1 - \frac{1}{15t}\Bigr)^{15t}\Bigr)^B \le 2^{-B}.
+\]
+
+\emph{Upper tail:} Set $\beta := 1 + \frac{1}{2t} > 1$. Whenever $t X_{u, i} > 2d$, we have $1 \le \beta^{-2d} (\beta^t)^{X_{u, i}}$. Writing $\rho := \frac{1}{2t} = \frac{1}{20q}$, we have $\beta \le (1 - \rho)^{-1}$ (as $(1 + \rho)(1 - \rho) = 1 - \rho^2 \le 1$) and $(2q)\rho = \frac{1}{10}$. Lemma~\ref{lem:elem-powers}(i) gives $\beta^{2q} \le (1 - \frac{1}{10})^{-1} = \frac{10}{9}$, whence $\beta^t = (\beta^{2q})^5 \le (\frac{10}{9})^5 = \frac{100{,}000}{59{,}049} \le \frac{7}{4}$. Moreover $\beta^2 = 1 + \frac{1}{t} + \frac{1}{4t^2} \ge 1 + \frac{1}{t}$, so
+\[
+  \beta^{-2}\Bigl(1 - \frac{1}{t} + \frac{\beta^t}{t}\Bigr)
+  \le \Bigl(1 + \frac{1}{t}\Bigr)^{-1}\Bigl(1 + \frac{3}{4t}\Bigr)
+  \le 1 - \frac{1}{15t},
+\]
+because $(1 + \frac{1}{t})(1 - \frac{1}{15t}) - (1 + \frac{3}{4t}) = \frac{11t - 4}{60 t^2} > 0$ for $t \ge 10$. Hence $\Prb(t X_{u, i} > 2d) \le (1 - \frac{1}{15t})^d \le 2^{-B}$ by the same application of Lemma~\ref{lem:elem-powers}(iii).
+
+Summing both failure probabilities over all $m_v t$ pairs $(u, i)$ gives a total failure probability at most $2 m_v t \cdot 2^{-B} < 1$, so a coloring satisfying~\eqref{eq:col-conc} exists.
+\end{proof}
+
+For a digraph $D$ and a subset $U \subseteq V(D)$ satisfying $d_U^+(v) \ge 1$ for every $v \in U$, where $d_U^+(v) := |N_D^+(v) \cap U|$, define the $q$-th moment potential at scale $s \ge 1$ by
+\[
+  \Phi(U, s) := \sum_{v \in U} \left(\frac{s}{d_U^+(v)}\right)^q.
+\]
+
+\begin{lemma}[Single potential cycle-deletion step]
+\label{lem:potential-step}
+Let $D$ be a finite digraph, let $U \subseteq V(D)$ be nonempty, and let $q, B, s \in \N$ satisfy $q \ge 1$, $B \ge 1$, $s \ge 8$, $s \ge 15(10q)B$, and $2|U|(10q) < 2^B$. Suppose $d_U^+(v) \ge 1$ for all $v \in U$ and $\Phi(U, s) < 1$. Then there exists a directed cycle $C$ contained in $U$ such that $U' := U \setminus V(C)$ is nonempty, $d_{U'}^+(v) \ge 1$ for all $v \in U'$, and
+\[
+  \Phi(U', s - 7) \le \Phi(U, s).
+\]
+\end{lemma}
+
+\begin{proof}
+Because every term of $\Phi(U, s)$ is nonnegative and $\Phi(U, s) < 1$, every $v \in U$ satisfies $d_U^+(v) > s \ge 15tB$, where $t := 10q$. Apply Lemma~\ref{lem:uniform-coloring} to $H := D[U]$ to obtain a $t$-coloring partitioning $U = V_1 \sqcup \dots \sqcup V_t$ such that for all $v \in U$ and $i \in \{1, \dots, t\}$,
+\[
+  \frac{d_U^+(v)}{2t} \le d_{V_i}^+(v) \le \frac{2\,d_U^+(v)}{t}.
+\]
+In particular, since $s \ge 15tB \ge 2t$, every color class $V_i$ is nonempty (picking any $v_0 \in U$ gives $d_{V_i}^+(v_0) > 0$) and has minimum out-degree at least $\delta_{\mathrm{part}} := \lceil s / (2t) \rceil \ge 1$ (since $2t\,d_{V_i}^+(v) \ge d_U^+(v) > s$). By Theorem~\ref{thm:cycle-dist}(ii), each induced subdigraph $D[V_i]$ admits a probability distribution $p_i$ on its cycles $\mathcal{C}_i$ such that every vertex $w \in V_i$ has incidence at most $2/\delta_{\mathrm{part}}$ (and every $w \notin V_i$ has incidence $0$).
+
+Consider the uniform mixture over $i \in \{1, \dots, t\}$ of the distributions $p_i$, i.e., sample $I \in \{1, \dots, t\}$ uniformly and then $C \sim p_I$. For every vertex $w \in U$, only the unique class $V_i$ containing $w$ can hit $w$, so
+\begin{equation}
+  \Prb(w \in V(C)) \le \frac{1}{t} \cdot \frac{2}{\delta_{\mathrm{part}}} \le \frac{4}{s},
+  \label{eq:mix-incidence}
+\end{equation}
+using $2t \delta_{\mathrm{part}} \ge s$. Furthermore, for every $C \in \mathcal{C}_i$ and every $v \in U$, letting $x_v(C) := d_{V(C)}^+(v) / d_U^+(v)$, we have $d_{V(C)}^+(v) \le d_{V_i}^+(v) \le 2\,d_U^+(v)/t = d_U^+(v)/(5q)$, hence
+\[
+  5q\,x_v(C) \le 1 \qquad \text{and} \qquad d_{U \setminus V(C)}^+(v) = d_U^+(v)\bigl(1 - x_v(C)\bigr) > 0.
+\]
+(In particular, picking any $v_0 \in U$ shows $U \setminus V(C) \ne \emptyset$.) Applying Lemma~\ref{lem:elem-powers}(ii) to each vertex $v \in U$,
+\[
+  \Phi(U \setminus V(C), s - 7)
+  \le \sum_{v \in U} \left(\frac{s - 7}{d_{U \setminus V(C)}^+(v)}\right)^q
+  \le \sum_{v \in U} \left(\frac{s}{d_U^+(v)}\right)^q \left(\frac{s - 7}{s}\right)^q \left(1 + \frac{25}{16}\,q\,x_v(C)\right).
+\]
+By~\eqref{eq:mix-incidence} and linearity of expectation, for each $v \in U$,
+\[
+  \Exp\bigl[x_v(C)\bigr]
+  = \frac{1}{d_U^+(v)} \sum_{w \in N_D^+(v) \cap U} \Prb(w \in V(C))
+  \le \frac{4}{s}.
+\]
+Therefore the expected potential satisfies
+\[
+  \Exp\bigl[\Phi(U \setminus V(C), s - 7)\bigr]
+  \le \sum_{v \in U} \left(\frac{s}{d_U^+(v)}\right)^q \left(\frac{s - 7}{s}\right)^q \left(1 + \frac{25 q}{4 s}\right).
+\]
+Since $s \ge 8$ and $\frac{25}{4} < 7$, Bernoulli's inequality yields
+\[
+  1 + \frac{25 q}{4 s}
+  \le 1 + \frac{7 q}{s - 7}
+  \le \left(1 + \frac{7}{s - 7}\right)^q
+  = \left(\frac{s}{s - 7}\right)^q,
+\]
+so $\bigl(\frac{s - 7}{s}\bigr)^q \bigl(1 + \frac{25 q}{4 s}\bigr) \le 1$, giving $\Exp[\Phi(U \setminus V(C), s - 7)] \le \Phi(U, s)$. Thus at least one cycle $C$ in the support satisfies $\Phi(U \setminus V(C), s - 7) \le \Phi(U, s)$.
+\end{proof}
+
+\begin{proposition}[Symbolic strong-induction step for $k \ge 2^{19}$]
+\label{prop:symbolic-step}
+Let $k \ge 2^{19} = 524{,}288$. If $13k'$ is a valid out-degree threshold for $k'$ disjoint cycles for every integer $1 \le k' < k$, then $13k$ is a valid out-degree threshold for $k$ disjoint cycles.
+\end{proposition}
+
+\begin{proof}
+Suppose for contradiction that $13k$ is not valid for $k$. By Proposition~\ref{prop:order-uncond}, there exists a $13k$-out-regular digraph $D$ on $n$ vertices with $\nu(D) < k$ and $n \le (k - 1)(13k + 1)^2$. Let $L \ge 20$ be the unique integer with $2^{L - 1} \le k < 2^L$, and set
+\[
+  q := 2(3L + 8), \qquad t := 10q = 60L + 160, \qquad B := 4L + 9, \qquad m := \left\lfloor \frac{2k + 2}{3} \right\rfloor.
+\]
+First, $(13k + 1)^2 < 256 k^2$ (as $k \ge 1$), so
+\[
+  n \le (k - 1)(13k + 1)^2 < 256 k^3 < 2^8 \cdot (2^L)^3 = 2^{3L + 8}.
+\]
+Second, an elementary induction on $L \ge 20$ verifies the two inequalities
+\begin{equation}
+  60L + 160 < 2^L \qquad \text{and} \qquad 15(60L + 160)(4L + 9) \le 2^{L + 1}
+  \label{eq:L-ineq}
+\end{equation}
+(at $L = 20$: $1{,}360 < 1{,}048{,}576$ and $15 \cdot 1{,}360 \cdot 89 = 1{,}815{,}600 \le 2{,}097{,}152 = 2^{21}$; each step $L \mapsto L + 1$ doubles the right-hand side while increasing the left-hand side by less than a factor of $2$).
+
+Initially, on $U_0 := V(D)$ with scale $s_0 := 9k$, every vertex has $d_{U_0}^+(v) = 13k$. Because $(9/13)^2 = 81/169 < 1/2$,
+\[
+  \Phi(U_0, 9k) = n \left(\frac{9}{13}\right)^{2(3L + 8)} \le n \left(\frac{1}{2}\right)^{3L + 8} < 1.
+\]
+We construct pairwise disjoint cycles $C_1, \dots, C_m$ iteratively, setting $U_j := U_{j-1} \setminus V(C_j)$ and $s_j := 9k - 7j$. Since $3m \le 2k + 2$ and $k \ge 524{,}288$, for every $0 \le j \le m$ we have
+\[
+  s_j \ge 9k - 7m \ge 9k - \frac{7(2k + 2)}{3} = 4k + \frac{k - 14}{3} > 4k \ge 2^{L + 1} \ge 15 t B,
+\]
+using~\eqref{eq:L-ineq} and $2^{L - 1} \le k$. Also $s_j \ge 8$ and, for every $U_j \subseteq V(D)$,
+\[
+  2 |U_j| t \le 2 n t < 2 \cdot 2^{3L + 8} \cdot 2^L = 2^{4L + 9} = 2^B.
+\]
+Hence Lemma~\ref{lem:potential-step} applies at each step $j = 0, \dots, m - 1$, yielding $m$ pairwise disjoint cycles $C_1, \dots, C_m$ outside a nonempty vertex set $U_m$ with $d_{U_m}^+(v) \ge 1$ for all $v \in U_m$ and $\Phi(U_m, 9k - 7m) < 1$.
+
+Finally, put $k_{\mathrm{rem}} := k - m$. Since $2k \le 3m \le 2k + 2$ and $k \ge 524{,}288$, we have $1 \le k_{\mathrm{rem}} < k$ and
+\[
+  9k - 7m - 13(k - m) = 6m - 4k = 2(3m - 2k) \ge 0.
+\]
+Because $\Phi(U_m, 9k - 7m) < 1$, every vertex $v \in U_m$ satisfies $d_{U_m}^+(v) > 9k - 7m \ge 13 k_{\mathrm{rem}}$. By the strong-induction hypothesis at $k_{\mathrm{rem}} < k$, the induced subdigraph $D[U_m]$ contains $k_{\mathrm{rem}}$ pairwise disjoint cycles. Together with $C_1, \dots, C_m$, these form $m + k_{\mathrm{rem}} = k$ pairwise disjoint cycles in $D$, contradicting $\nu(D) < k$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:universal}]
+We prove by strong induction on $k \ge 1$ that $13k$ is a valid out-degree threshold for $k$ disjoint cycles. For $1 \le k \le 524{,}288$, this is Proposition~\ref{prop:finite-spine}; for $k > 524{,}288$, this is Proposition~\ref{prop:symbolic-step}. Since the set of valid thresholds for $k$ is therefore nonempty, its minimum $f(k)$ is itself a valid threshold satisfying $f(k) \le 13k$, while the complete symmetric digraph $K_{2k - 1}^{\leftrightarrow}$ gives $2k - 1 \le f(k)$.
+\end{proof}
+
+%======================================================================
+\section{Formalization and Verification}
+\label{sec:formalization}
+%======================================================================
+
+The main theorems and supporting formalizations in Sections~\ref{sec:intro}--\ref{sec:symbolic} (except the manuscript-only literature comparisons in Section~\ref{sec:intro} and the general exact real-valued statement of Proposition~\ref{prop:two-type-split}, whose strictly stronger $2^{128}$-scaled certificate criteria are formalized instead) are machine-checked in Lean~4 (toolchain {\small\nolinkurl{leanprover/lean4:v4.35.0}}) in the package \lean{TruthMines.BermondThomassenDisjointCycles} of the \code{truth-mines} repository:
+\begin{center}
+  \footnotesize\url{https://github.com/tomato414941/truth-mines/tree/54e502b4d63f425ca1321682d2b372852aa6ad21/TruthMines/BermondThomassenDisjointCycles}
+\end{center}
+at pinned commit SHA \code{54e502b4d63f425ca1321682d2b372852aa6ad21} and package tree SHA \code{bf1a15d99532d1ee0ac531e5f0ce5530c9d80ff3}.
+
+\paragraph{Verification summary and trust boundary.}
+In a clean detached checkout of commit \code{54e502b4d63f425ca1321682d2b372852aa6ad21}, all $9$ modules ($9{,}400$ lines total) build with exit code~$0$ under \code{lake build} (emitting $15$ upstream Mathlib module-system warnings and zero errors) and pass \code{tools/verify\_lean.py --compiled --require-compiled} across all $104$ compiled public theorem declarations ($95$ explicit source \code{theorem} declarations plus $9$ compiler-generated declarations). A scan of all $9$ modules in \nolinkurl{TruthMines/BermondThomassenDisjointCycles/} confirms zero occurrences in code of \code{sorry}, \code{admit}, \code{axiom}, \code{native\_decide}, \code{unsafe}, \code{implemented\_by}, or \code{@[extern]} (the sole textual match is a docstring remark mentioning \code{zero native\_decide} in \lean{FixedPointCert.lean}). Under compiled environment auditing, all $104$ public theorem declarations depend only on subsets of the standard Lean~4 axioms ($71$ on \code{[propext, Classical.choice, Quot.sound]}, $12$ on \code{[propext, Quot.sound]}, $8$ on \code{[propext]}, $13$ with no axioms, and $0$ non-standard axioms). In addition, $24$ headline and supporting declarations (including all $18$ non-fixed-point rows of Table~\ref{tab:correspondence}) were checked directly via \code{\#print axioms}, each reporting \code{[propext, Classical.choice, Quot.sound]}. All $141$ vertex-splitting certificates in \lean{FixedPointCert.lean} are evaluated by pure kernel \code{decide} with zero external solvers, zero external certificates, and zero \code{native\_decide} trust assumptions.
+
+The formalization represents digraphs via \code{Digraph V} (a loopless binary relation \code{Adj : V -> V -> Prop}), cycle packings via \code{HasDisjointCycles D k}, thresholds via \code{ValidOutDegreeThreshold k d} (proven equivalent to quantification over arbitrary finite nonempty types \code{V : Type} by \lean{validOutDegreeThreshold_iff_univ}), and the extremal function via \code{bermondThomassenNumber k := sInf \{d : Nat | ValidOutDegreeThreshold k d\}}.
+
+\begin{table}[t]
+\centering
+\caption{Module inventory of \code{TruthMines.BermondThomassenDisjointCycles} ($9$ files, $9{,}400$ lines).}
+\label{tab:modules}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}lr>{\raggedright\arraybackslash}p{8.2cm}@{}}
+\toprule
+Module & Lines & Contents \\
+\midrule
+\lean{Basic.lean} & $748$ & Digraphs, walks, cycles, gluing, $K_{2k-1}^{\leftrightarrow}$, $f(1) = 1$ \\
+\lean{MinCounterexampleOrder.lean} & $1{,}301$ & Out-regularization, arc contraction, Tur\'an, order bounds \\
+\lean{TwoDisjointCycles.lean} & $506$ & Thomassen's $f(2) = 3$ and two-defect theorem \\
+\lean{ThreeDisjointCycles.lean} & $2{,}171$ & Constructive Menger augmentation and $f(3) = 5$ \\
+\lean{FractionalCyclePacking.lean} & $1{,}174$ & Interval-telescoping $\tau^* \ge \delta^+/2$ and Hahn--Banach duality \\
+\lean{ProbabilisticSplittingAndDeletion.lean} & $2{,}381$ & $2^{128}$ splitting verifier and symbolic potential step ($k \ge 2^{19}$) \\
+\lean{FixedPointCert.lean} & $1{,}012$ & Pure-kernel \code{decide} DAG ($141$ nodes), $f(4) \le 16$, $f(5) \le 22$ \\
+\lean{UniversalLinearBound.lean} & $50$ & Strong induction proving $2k - 1 \le f(k) \le 13k$ for all $k \ge 1$ \\
+\lean{Questions.lean} & $57$ & Frontier declarations for settled bounds and open conjecture \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Theorem-to-declaration correspondence in the formalized package. Every listed declaration passes compiled environment auditing with axiom set \code{[propext, Classical.choice, Quot.sound]}; all rows except the two $2^{128}$ splitting criteria were additionally checked directly via \code{\#print axioms}.}
+\label{tab:correspondence}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{6.3cm}l@{}}
+\toprule
+Paper result & Lean declaration & Module \\
+\midrule
+Theorem~\ref{thm:universal} (threshold) & \lean{validOutDegreeThreshold_thirteen_mul} & \lean{UniversalLinearBound.lean} \\
+Theorem~\ref{thm:universal} ($f(k) \le 13k$) & \lean{bermondThomassenNumber_le_thirteen_mul} & \lean{UniversalLinearBound.lean} \\
+Theorem~\ref{thm:universal} (validity of $f$) & \lean{validOutDegreeThreshold_bermondThomassenNumber_all} & \lean{UniversalLinearBound.lean} \\
+Theorem~\ref{thm:universal} (two-sided) & \lean{bermondThomassenNumber_bounds} & \lean{UniversalLinearBound.lean} \\
+Theorem~\ref{thm:small-k} (threshold $k = 4$) & \lean{validOutDegreeThreshold_four_sixteen} & \lean{FixedPointCert.lean} \\
+Theorem~\ref{thm:small-k} ($f(4) \le 16$) & \lean{bermondThomassenNumber_four_le_sixteen} & \lean{FixedPointCert.lean} \\
+Theorem~\ref{thm:small-k} (threshold $k = 5$) & \lean{validOutDegreeThreshold_five_twentytwo} & \lean{FixedPointCert.lean} \\
+Theorem~\ref{thm:small-k} ($f(5) \le 22$) & \lean{bermondThomassenNumber_five_le_twentytwo} & \lean{FixedPointCert.lean} \\
+Proposition~\ref{prop:order-uncond} & \lean{exists_minCounterexample_bounds_unconditional} & \lean{MinCounterexampleOrder.lean} \\
+Proposition~\ref{prop:order-oriented} & \lean{exists_minCounterexample_bounds_oriented} & \lean{MinCounterexampleOrder.lean} \\
+Proposition~\ref{prop:base-values} ($f(1) = 1$) & \lean{bermondThomassenNumber_one} & \lean{Basic.lean} \\
+Proposition~\ref{prop:base-values} ($f(2) = 3$) & \lean{bermondThomassenNumber_two} & \lean{TwoDisjointCycles.lean} \\
+Proposition~\ref{prop:base-values} (2-defect) & \lean{hasDisjointCycles_two_of_two_defects} & \lean{TwoDisjointCycles.lean} \\
+Proposition~\ref{prop:base-values} ($f(3) = 5$) & \lean{bermondThomassenNumber_three} & \lean{ThreeDisjointCycles.lean} \\
+Theorem~\ref{thm:cycle-dist}(i) & \lean{two_mul_sum_ge_of_fractionalFVS} & \lean{FractionalCyclePacking.lean} \\
+Theorem~\ref{thm:cycle-dist}(ii) & \lean{exists_cycle_distribution_le_two_div} & \lean{FractionalCyclePacking.lean} \\
+Proposition~\ref{prop:two-type-split} ($2^{128}$ uncond.) & \lean{validOutDegreeThreshold_of_checkSplit128_uncond} & \lean{ProbabilisticSplittingAndDeletion.lean} \\
+Proposition~\ref{prop:two-type-split} ($2^{128}$ oriented) & \lean{validOutDegreeThreshold_of_checkSplit128_oriented} & \lean{ProbabilisticSplittingAndDeletion.lean} \\
+Proposition~\ref{prop:finite-spine} & \lean{validOutDegreeThreshold_thirteen_mul_of_le_524288} & \lean{FixedPointCert.lean} \\
+Proposition~\ref{prop:symbolic-step} & \lean{validOutDegreeThreshold_thirteen_mul_of_ge_two_pow_nineteen} & \lean{ProbabilisticSplittingAndDeletion.lean} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+\bibliographystyle{plain}
+{\raggedright\bibliography{references}}
+
+\end{document}

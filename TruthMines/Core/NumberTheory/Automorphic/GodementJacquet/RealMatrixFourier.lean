@@ -84,7 +84,7 @@ theorem realMatrixMeasure_singular (n : ℕ) :
 
 private theorem matrixGaussian_entries {n : ℕ} (A : RMat[n]) :
     matrixGaussian A = ∏ i : Fin n, ∏ j : Fin n, realGaussian (A i j) := by
-  rw [matrixGaussian, matrixEnergy, Finset.sum_comm]
+  rw [matrixGaussian, matrixEnergy_eq_sum_sq, Finset.sum_comm]
   simp only [Finset.mul_sum, Real.exp_sum, Complex.ofReal_prod, realGaussian, gaussian]
 
 private def scalarGaussianKernel (t x : ℝ) : ℂ := phase (-(x*t)) * realGaussian x
@@ -151,6 +151,6 @@ theorem matrixGaussian_traceFourier {n : ℕ} (Y : RMat[n]) :
 theorem matrixGaussian_integral (n : ℕ) :
     (∫ A : RMat[n], matrixGaussian A ∂realMatrixMeasure n) = 1 := by
   have h := (matrixGaussian_traceFourier (0 : RMat[n])).2
-  simpa [matrixGaussianTraceKernel, matrixGaussian, matrixEnergy] using h
+  simpa [matrixGaussianTraceKernel, matrixGaussian, matrixEnergy_eq_sum_sq] using h
 
 end TruthMines.Core.NumberTheory.Automorphic.GodementJacquet

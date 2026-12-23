@@ -26,9 +26,23 @@ open scoped BigOperators
 
 namespace TruthMines.Core.NumberTheory.Automorphic.Shintani
 
-variable {k L : Type*} [Field k] [Field L] [Algebra k L]
+/-- Scalar matrices commute with taking a matrix entrywise ring automorphism. -/
+theorem matrixScalar_aut_comp {S : Type*} [CommRing S] {n : ℕ} (σ : S ≃+* S) :
+    (algebraMap S (Matrix (Fin n) (Fin n) S)).comp σ.toRingHom =
+      σ.toRingHom.mapMatrix.comp (algebraMap S (Matrix (Fin n) (Fin n) S)) := by
+  apply RingHom.ext
+  intro c
+  ext i j
+  change (algebraMap S (Matrix (Fin n) (Fin n) S) (σ c)) i j =
+    ((algebraMap S (Matrix (Fin n) (Fin n) S) c).map σ.toRingHom) i j
+  simp only [Matrix.map_apply, Matrix.algebraMap_matrix_apply, Algebra.algebraMap_self]
+  split <;> simp
 
-/-- Apply a field automorphism to every entry of a genuine invertible matrix. -/
+section Coefficients
+
+variable {k L : Type*} [CommRing k] [CommRing L] [Algebra k L]
+
+/-- Apply a coefficient automorphism to every entry of a genuine invertible matrix. -/
 def glCoefficients (n : ℕ) : Gal(L/k) →* MulAut (GeneralLinearGroup (Fin n) L) where
   toFun σ := Units.mapEquiv (σ.toRingEquiv.mapMatrix.toMulEquiv)
   map_one' := by
@@ -50,6 +64,10 @@ def glCoefficients (n : ℕ) : Gal(L/k) →* MulAut (GeneralLinearGroup (Fin n) 
     (A : GeneralLinearGroup (Fin n) L) (i j : Fin n) :
     (glCoefficients n σ ^ m) A i j = (σ ^ m) (A i j) := by
   rw [← map_pow, glCoefficients_entry]
+
+end Coefficients
+
+variable {k L : Type*} [Field k] [Field L] [Algebra k L]
 
 private def semilinearMatrix (n : ℕ) (σ : Gal(L/k)) (A : GeneralLinearGroup (Fin n) L) :
     (Fin n → L) →+ (Fin n → L) :=
