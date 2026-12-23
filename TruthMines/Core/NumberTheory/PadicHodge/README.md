@@ -21,11 +21,14 @@ with `g x = χ(g)^n x` for all `g` in `Gal(ℚ̄_p/K)`.
 **Galois invariants of `B_dR`** (Fontaine). The inclusion `ℚ̄_p → ℂ_p` lifts uniquely to a homomorphism of `ℚ_p`-algebras
 `ℚ̄_p → B_dR⁺`. If `K` is finite over `ℚ_p`, the elements of `B_dR` fixed by `Gal(ℚ̄_p/K)` are those of `K`.
 
-**Admissible representations** (Fontaine). Let `B` be an `(E, G)`-regular ring, `F = B^G` (a field), and `V` a finite-dimensional representation
-of `G` over `E`. Put `D_B(V) = (B ⊗ V)^G`. Then `dim_F D_B(V) ≤ dim_E V`, with equality if and only if `B ⊗_F D_B(V) → B ⊗_E V` is
-bijective. In that case `V` is called `B`-admissible. Subrepresentations, quotients, tensor products and duals of admissible
-representations are admissible. For `B = B_dR`, `E = ℚ_p` and `G = Gal(ℚ̄_p/K)` with `K` finite over `ℚ_p`, this gives the functor
-`D_dR` to vector spaces over `K`, and the de Rham representations. The Tate twists `ℚ_p(n)` are de Rham.
+**Admissible representations** (Fontaine). Let `B` be a domain with an `E`-linear action of a group `G`, such that
+`(Frac B)^G = B^G` and every `b ≠ 0` with a `G`-stable line `E b` is a unit. By a criterion of Fontaine, `B` is then
+`(E, G)`-regular. (His definition is more general and also covers rings which are not domains; they are not treated here.)
+Let `F = B^G` (a field), and `V` a finite-dimensional representation of `G` over `E`. Put `D_B(V) = (B ⊗ V)^G`. Then
+`dim_F D_B(V) ≤ dim_E V`, with equality if and only if `B ⊗_F D_B(V) → B ⊗_E V` is bijective. In that case `V` is called
+`B`-admissible. Subrepresentations, quotients, tensor products and duals of admissible representations are admissible. For
+`B = B_dR`, `E = ℚ_p` and `G = Gal(ℚ̄_p/K)` with `K` finite over `ℚ_p`, this gives the vector space `D_dR(V)` over `K`, and
+the de Rham representations. The Tate twists `ℚ_p(n)` are de Rham.
 
 In the table, `R` is a commutative ring which is `p`-adically complete (and separated) and in which `p` is not a unit. These
 hypotheses hold in every statement about the tilt `R♭ = PreTilt R p`, about `θ` and about `B_dR⁺`, and the table lists only the
@@ -51,8 +54,8 @@ additional ones. `C` is an ultrametric normed field extension of `ℚ_p`, and `�
 | [TateInvariants.lean](TateInvariants.lean) | **Tate's theorem**: for `K` finite over `ℚ_p` and `n ≠ 0`, an element `x` of `ℂ_p` with `g x = χ(g)^n x` for all `g ∈ Gal(ℚ̄_p/K)` is `0` (`eq_zero_of_forall_mem_fixingSubgroup_smul_eq`) |
 | [AlgebraicSection.lean](AlgebraicSection.lean) | For a `k`-algebra complete for an ideal `I`, homomorphisms from a separable algebraic extension of `k` to `A/I` lift uniquely to `A` (`exists_algHom_comp_eq_of_isAdicComplete`, `algHom_ext_of_isAdicComplete`); the embedding `ℚ̄_p → B_dR⁺` (`algebraicSection`, `eq_algebraicSection`), which commutes with the Galois group (`smul_algebraicSection`) |
 | [DeRhamInvariants.lean](DeRhamInvariants.lean) | The field `B_dR` with the action of the Galois group; **`B_dR^{G_K} = K`** for `K` finite over `ℚ_p` (`forall_smul_eq_iff_mem_image_algebraicSection`) |
-| [RegularRing.lean](RegularRing.lean) | Fontaine's `(E, G)`-regular rings (`IsRegularRing`), for instance fields; `D_B(V)` (`periodModule`); the comparison map `B ⊗ D_B(V) → B ⊗ V` is injective (`periodComparison_injective`), and `dim D_B(V) ≤ dim V` (`finrank_periodModule_le`) |
-| [Admissible.lean](Admissible.lean) | **Fontaine's criterion**: `V` is `B`-admissible if and only if `dim D_B(V) = dim V` (`isAdmissible_iff_finrank_eq`); subrepresentations and quotients of an admissible representation are admissible, and `D_B` is exact on them (`IsAdmissible.of_exact`); tensor products and duals (`IsAdmissible.tprod`, `IsAdmissible.dual`) |
+| [RegularRing.lean](RegularRing.lean) | `(E, G)`-regular rings, for domains (`IsRegularRing`), for instance fields; `D_B(V)` (`periodModule`); the comparison map `B ⊗ D_B(V) → B ⊗ V` is injective (`periodComparison_injective`), and `dim D_B(V) ≤ dim V` (`finrank_periodModule_le`) |
+| [Admissible.lean](Admissible.lean) | **Fontaine's criterion**: `V` is `B`-admissible if and only if `dim D_B(V) = dim V` (`isAdmissible_iff_finrank_eq`); `D_B` is left exact (`periodModuleMap_injective`, `exact_periodModuleMap`); subrepresentations and quotients of an admissible representation are admissible, and `D_B` is exact on them (`IsAdmissible.of_exact`); tensor products and duals (`IsAdmissible.tprod`, `IsAdmissible.dual`) |
 | [DeRhamRepresentation.lean](DeRhamRepresentation.lean) | For `K` finite over `ℚ_p`: `D_dR(V)` (`deRhamModule`) and **`dim_K D_dR(V) ≤ dim V`** (`finrank_deRhamModule_le`); de Rham representations are the `B_dR`-admissible ones (`IsDeRham`), and are characterized by equality (`isDeRham_iff_finrank_eq`); the powers of the cyclotomic character are de Rham (`isDeRham_of_forall_apply_eq_cyc_zpow_smul`) |
 
 ## Generality

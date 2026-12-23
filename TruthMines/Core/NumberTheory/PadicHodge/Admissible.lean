@@ -7,7 +7,7 @@ public import TruthMines.Core.NumberTheory.PadicHodge.RegularRing
 /-!
 # Admissible representations
 
-Let `B` be an `(E, G)`-regular ring, `F` a field identified with `B^G`, and let `V` be a
+Let `B` be an `(E, G)`-regular domain, `F` a field identified with `B^G`, and let `V` be a
 representation of `G` over `E`. The representation is called `B`-admissible if the comparison map
 `B ⊗_F D_B(V) → B ⊗_E V` is bijective (`IsAdmissible`). For `V` finite-dimensional this file
 proves Fontaine's theorems:
@@ -15,14 +15,16 @@ proves Fontaine's theorems:
 * `V` is admissible if and only if `dim_F D_B(V) = dim_E V` (`isAdmissible_iff_finrank_eq`), and
   if and only if `B ⊗ V` has a `B`-basis of vectors fixed by `G`
   (`isAdmissible_iff_exists_basis`);
-* let `0 → V' → V → V'' → 0` be exact and `V` admissible; then `V'` and `V''` are admissible, and
+* `D_B` is left exact (`periodModuleMap_injective`, `exact_periodModuleMap`); if
+  `0 → V' → V → V'' → 0` is exact and `V` is admissible, then `V'` and `V''` are admissible, and
   `D_B(V) → D_B(V'')` is surjective (`IsAdmissible.of_exact`);
 * tensor products and duals of admissible representations are admissible (`IsAdmissible.tprod`,
   `IsAdmissible.dual`).
 
 ## Reference
 
-* J.-M. Fontaine, *Représentations p-adiques semi-stables*, Astérisque 223 (1994), 113–184.
+* J.-M. Fontaine, *Représentations p-adiques semi-stables*, Astérisque 223 (1994), 113–184,
+  §§1.4–1.5.
 -/
 
 @[expose] public section
@@ -103,9 +105,38 @@ noncomputable def periodModuleMap (f : V' →ₗ[E] V) (hf : ∀ g v, f (ρ' g v
   ((f.baseChange B).restrictScalars F).restrict fun x hx g ↦
     (periodAction_baseChange hf g x).trans (congrArg _ (hx g))
 
+section LeftExact
+
+omit [IsDomain B] [IsRegularRing E G B] [Algebra.IsInvariant F B G]
+
+variable {i : V' →ₗ[E] V} {q : V →ₗ[E] V''}
+
+/-- If `V' → V` is injective, then so is `D_B(V') → D_B(V)`. -/
+theorem periodModuleMap_injective (hi : Function.Injective i)
+    (hiρ : ∀ g v, i (ρ' g v) = ρ g (i v)) : Function.Injective (periodModuleMap F B i hiρ) :=
+  fun _ _ h ↦ Subtype.ext
+    (Module.Flat.lTensor_preserves_injective_linearMap (M := B) i hi (congrArg Subtype.val h))
+
+/-- If `0 → V' → V → V''` is exact, then `D_B(V') → D_B(V) → D_B(V'')` is exact at `D_B(V)`. -/
+theorem exact_periodModuleMap (hi : Function.Injective i) (hiq : Function.Exact i q)
+    (hiρ : ∀ g v, i (ρ' g v) = ρ g (i v)) (hqρ : ∀ g v, q (ρ g v) = ρ'' g (q v)) :
+    Function.Exact (periodModuleMap F B i hiρ) (periodModuleMap F B q hqρ) := by
+  refine fun x ↦ ⟨fun hx ↦ ?_, ?_⟩
+  · obtain ⟨y, hy⟩ := (Module.Flat.lTensor_exact B hiq (x : B ⊗[E] V)).1 (congrArg Subtype.val hx)
+    refine ⟨⟨y, fun g ↦ Module.Flat.lTensor_preserves_injective_linearMap (M := B) i hi ?_⟩,
+      Subtype.ext hy⟩
+    exact (periodAction_baseChange hiρ g y).symm.trans
+      ((congrArg _ hy).trans ((x.2 g).trans hy.symm))
+  · rintro ⟨y, rfl⟩
+    exact Subtype.ext ((Module.Flat.lTensor_exact B hiq _).2 ⟨y, rfl⟩)
+
+end LeftExact
+
 /-- **Subrepresentations and quotients of admissible representations are admissible.** Let
 `0 → V' → V → V'' → 0` be an exact sequence of representations, with `V` finite-dimensional and
-`B`-admissible. Then `V'` and `V''` are `B`-admissible, and `D_B(V) → D_B(V'')` is surjective. -/
+`B`-admissible. Then `V'` and `V''` are `B`-admissible, and `D_B(V) → D_B(V'')` is surjective. With
+`periodModuleMap_injective` and `exact_periodModuleMap`, this says that
+`0 → D_B(V') → D_B(V) → D_B(V'') → 0` is exact. -/
 theorem IsAdmissible.of_exact [FiniteDimensional E V] (h : IsAdmissible F B ρ)
     {i : V' →ₗ[E] V} {q : V →ₗ[E] V''} (hi : Function.Injective i) (hq : Function.Surjective q)
     (hiq : Function.Exact i q) (hiρ : ∀ g v, i (ρ' g v) = ρ g (i v))
@@ -116,19 +147,9 @@ theorem IsAdmissible.of_exact [FiniteDimensional E V] (h : IsAdmissible F B ρ)
   have := FiniteDimensional.of_surjective q hq
   set j := periodModuleMap F B i hiρ
   set r := periodModuleMap F B q hqρ
-  have hi' : Function.Injective (i.baseChange B) :=
-    Module.Flat.lTensor_preserves_injective_linearMap (M := B) i hi
-  have hj : Function.Injective j := fun x y hxy ↦
-    Subtype.ext (hi' (congrArg Subtype.val hxy))
-  have hker : LinearMap.ker r = LinearMap.range j := by
-    refine le_antisymm (fun x hx ↦ ?_) ?_
-    · obtain ⟨y, hy⟩ := (Module.Flat.lTensor_exact B hiq (x : B ⊗[E] V)).1
-        (congrArg Subtype.val hx)
-      refine ⟨⟨y, fun g ↦ hi' ?_⟩, Subtype.ext hy⟩
-      rw [← periodAction_baseChange hiρ]
-      exact (congrArg _ hy).trans ((x.2 g).trans hy.symm)
-    · rintro _ ⟨y, rfl⟩
-      exact Subtype.ext ((Module.Flat.lTensor_exact B hiq _).2 ⟨y, rfl⟩)
+  have hj : Function.Injective j := periodModuleMap_injective ρ hi hiρ
+  have hker : LinearMap.ker r = LinearMap.range j :=
+    (exact_periodModuleMap ρ hi hiq hiρ hqρ).linearMap_ker_eq
   have h1 := LinearMap.finrank_range_add_finrank_ker (V := periodModule F B ρ)
     (V₂ := periodModule F B ρ'') r
   rw [hker, LinearMap.finrank_range_of_inj hj, (isAdmissible_iff_finrank_eq ρ).1 h] at h1

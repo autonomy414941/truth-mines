@@ -10,13 +10,20 @@ public import Mathlib.RingTheory.TensorProduct.Finite
 public import Mathlib.RingTheory.TensorProduct.Free
 
 /-!
-# Regular rings and the functor `D_B`
+# Regular rings and `D_B(V)`
 
 Let `G` be a group and `B` a domain on which `G` acts by automorphisms linear over a field `E`.
-Fontaine calls `B` regular if `(Frac B)^G = B^G` and every `b ≠ 0` such that the line `E b` is
-stable under `G` is a unit of `B` (`IsRegularRing`). Then `F = B^G` is a field
-(`isField_fixedPoints`). In the statements `F` is any field with an embedding in `B` whose image is
-`B^G` (`Algebra.IsInvariant F B G`), so that for `B = B_dR` one can take `F = K`.
+Assume that `(Frac B)^G = B^G`, and that every `b ≠ 0` such that the line `E b` is stable under `G`
+is a unit of `B` (`IsRegularRing`). Then `F = B^G` is a field (`isField_fixedPoints`). In the
+statements `F` is any field with an embedding in `B` whose image is `B^G`
+(`Algebra.IsInvariant F B G`), so that for `B = B_dR` one can take `F = K`.
+
+**Relation to Fontaine's definition.** Fontaine (1.4.1) calls a ring `B ≠ 0` regular if it is
+reduced, if the comparison map `B ⊗_F D_B(V) → B ⊗_E V` below is injective for every
+finite-dimensional `V`, and if it satisfies the condition on stable lines. He does not assume that
+`B` is a domain: some products of fields are regular (1.6.3). This file treats only domains, and it
+takes as definition the criterion which Fontaine gives for them (1.6.6). The injectivity of the
+comparison map is then a theorem.
 
 For a representation `V` of `G` over `E`, let `G` act diagonally on `B ⊗ V` and put
 `D_B(V) = (B ⊗ V)^G` (`periodModule`), a vector space over `F`. This file proves, for `B` regular:
@@ -36,7 +43,8 @@ the statements hold for every representation.
 
 ## Reference
 
-* J.-M. Fontaine, *Représentations p-adiques semi-stables*, Astérisque 223 (1994), 113–184.
+* J.-M. Fontaine, *Représentations p-adiques semi-stables*, Astérisque 223 (1994), 113–184,
+  §§1.3–1.6.
 -/
 
 @[expose] public section
@@ -46,10 +54,11 @@ namespace TruthMines.Core.NumberTheory.PadicHodge
 open Module
 open scoped TensorProduct
 
-/-- Fontaine's `(E, G)`-regular rings. The first condition says that an element `b / c` of the field
-of fractions of `B` which is fixed by `G` is an element of `B^G`. The second says that `b ≠ 0` is a
-unit if the line `E b` is stable under `G`. Fontaine also requires `B` to be a domain, which is a
-separate hypothesis here. -/
+/-- `(E, G)`-regular rings, for domains `B`. The first condition says that an element `b / c` of the
+field of fractions of `B` which is fixed by `G` is an element of `B^G`. The second says that `b ≠ 0`
+is a unit if the line `E b` is stable under `G`. By Fontaine's 1.6.6, a domain with these two
+properties is regular in his sense. His definition also covers rings which are not domains. Here
+the class is used only together with the hypothesis `IsDomain B`. -/
 class IsRegularRing (E G B : Type*) [Field E] [Group G] [CommRing B] [Algebra E B]
     [MulSemiringAction G B] : Prop where
   exists_fixed_mul_eq : ∀ b c : B, c ≠ 0 → (∀ g : G, (g • b) * c = b * (g • c)) →
