@@ -78,4 +78,32 @@ theorem map_involutive (σ : R →+* R) (hσ : ∀ x, σ (σ x) = x) (p : R[X]) 
   | zero => simp
   | succ i => simp only [coeff_coeffMap, coeff_X_mul]
 
+/-- Evaluation at either endpoint of the polynomial path. -/
+def evalEndpoint (t : Bool) : R[X] →+* R :=
+  eval₂RingHom' (RingHom.id R) (if t then 1 else 0) (by
+    intro x
+    cases t <;> simp [Commute])
+
+theorem evalEndpoint_apply (t : Bool) (p : R[X]) :
+    evalEndpoint t p = p.eval (if t then 1 else 0) := rfl
+
+theorem evalEndpoint_coeffMap (δ : R →+ S) (t : Bool) (p : R[X]) :
+    evalEndpoint t (coeffMap δ p) = δ (evalEndpoint t p) := by
+  induction p using Polynomial.induction_on' with
+  | add p q hp hq => simp only [map_add, hp, hq]
+  | monomial k a =>
+      cases t with
+      | false =>
+          simp only [coeffMap_monomial, evalEndpoint_apply, Bool.false_eq_true,
+            ite_false, ← coeff_zero_eq_eval_zero, ← coeff_coeffMap δ (monomial k a) 0,
+            coeffMap_monomial]
+      | true => simp [evalEndpoint_apply, eval_monomial]
+
+
+theorem evalEndpoint_C (t : Bool) (x : R) : evalEndpoint t (C x) = x := by
+  rw [evalEndpoint_apply, eval_C]
+
+theorem evalEndpoint_X (t : Bool) : evalEndpoint t (X : R[X]) = if t then 1 else 0 := by
+  rw [evalEndpoint_apply, eval_X]
+
 end TruthMines.Core.Geometry.Hodge.PolynomialCylinder

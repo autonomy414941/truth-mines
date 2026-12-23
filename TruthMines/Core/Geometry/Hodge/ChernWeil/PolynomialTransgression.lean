@@ -341,26 +341,6 @@ theorem trace_transgression (σ : R →+* R) (δ : R →+ R)
   rw [cylinder.dtPart_diff, map_zero, sub_eq_zero, hbody] at hc
   exact hc
 
-private def evalEndpoint (t : Bool) : R[X] →+* R :=
-  eval₂RingHom' (RingHom.id R) (if t then 1 else 0) (by
-    intro x
-    cases t <;> simp [Commute])
-
-private theorem evalEndpoint_apply (t : Bool) (p : R[X]) :
-    evalEndpoint t p = p.eval (if t then 1 else 0) := rfl
-
-private theorem evalEndpoint_coeffMap (δ : R →+ R) (t : Bool) (p : R[X]) :
-    evalEndpoint t (coeffMap δ p) = δ (evalEndpoint t p) := by
-  induction p using Polynomial.induction_on' with
-  | add p q hp hq => simp only [map_add, hp, hq]
-  | monomial k a =>
-      cases t with
-      | false =>
-          simp only [coeffMap_monomial, evalEndpoint_apply, Bool.false_eq_true,
-            ite_false, ← coeff_zero_eq_eval_zero, ← coeff_coeffMap δ (monomial k a) 0,
-            coeffMap_monomial]
-      | true => simp [evalEndpoint_apply, eval_monomial]
-
 /-- Endpoint traces of an idempotent polynomial path differ by an exterior
 coboundary. The proof uses formal integration, so the parameter path needs
 no extra analytic integration assumptions. -/

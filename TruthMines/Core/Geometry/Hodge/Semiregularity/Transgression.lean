@@ -104,27 +104,6 @@ private theorem trace_derivative_aux {s' : Polynomial A →+* Polynomial A}
       ih, zero_add, mul_assoc, T.cyclic (p ^ m), map_pow, he,
       mul_assoc, ← pow_add, hd]
 
-theorem origin_X : constantCoeff (X : Polynomial A) = 0 := coeff_X_zero
-theorem origin_C (x : A) : constantCoeff (C x) = x := coeff_C_zero
-
-private def atOne (A : Type*) [Ring A] : Polynomial A →+* A :=
-  eval₂RingHom' (RingHom.id A) 1 (fun _ => Commute.one_right _)
-
-@[simp] private theorem atOne_C (x : A) : atOne A (C x) = x := by
-  rw [atOne, eval₂RingHom'_apply, eval₂_C]
-  rfl
-
-@[simp] private theorem atOne_X : atOne A X = 1 := by
-  rw [atOne, eval₂RingHom'_apply, eval₂_X]
-
-private theorem atOne_coeffMap (g : A →+ B) (p : Polynomial A) :
-    atOne B (coeffMap g p) = g (atOne A p) := by
-  induction p using Polynomial.induction_on' with
-  | add p q hp hq => rw [map_add, map_add, hp, hq, map_add, map_add]
-  | monomial i a =>
-    simp only [coeffMap_monomial, atOne, eval₂RingHom'_apply, eval₂_monomial,
-      one_pow, mul_one, RingHom.id_apply]
-
 /-- Invariance of every traced power under an arbitrary odd perturbation of
 a curved differential. There is no nilpotence or commutativity restriction
 on the perturbation. -/
@@ -149,14 +128,15 @@ theorem IsCurved.trace_twist_pow [HasUniqueDiv B] (h : IsCurved s d f)
     rw [← coeffMap_derivative]
     simpa only [pow_zero, mul_one] using
       trace_derivative_aux T.polynomial K (h.polynomial.twist_even hv) hcalc j 0
-  have he := congrArg (atOne B) (eq_C_of_derivative_eq_zero hz)
-  rw [atOne_coeffMap, atOne_C, coeff_coeffMap] at he
+  have he := congrArg (evalEndpoint (R := B) true) (eq_C_of_derivative_eq_zero hz)
+  rw [evalEndpoint_coeffMap, evalEndpoint_C, coeff_coeffMap] at he
   have h0 : (K ^ j).coeff 0 = f ^ j := by
-    change constantCoeff (K ^ j) = _
+    rw [coeff_zero_eq_eval_zero]
+    change evalEndpoint false (K ^ j) = _
     simp only [K, twist, v, coeffMap_X_mul, coeffMap_C, map_pow, map_add, map_mul,
-      origin_X, origin_C, zero_mul, add_zero]
+      evalEndpoint_X, evalEndpoint_C, Bool.false_eq_true, ite_false, zero_mul, add_zero]
   rw [h0, map_pow] at he
-  simpa only [K, twist, map_add, atOne_coeffMap, map_mul, atOne_C, v, atOne_X,
-    one_mul] using he
+  simpa only [K, twist, map_add, evalEndpoint_coeffMap, map_mul, evalEndpoint_C, v,
+    evalEndpoint_X, ite_true, one_mul] using he
 
 end TruthMines.Core.Geometry.Hodge.Semiregularity
