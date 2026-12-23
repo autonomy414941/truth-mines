@@ -68,16 +68,6 @@ theorem trailingBlock_mul_lift {R : Type*} [Semiring R] {n : ℕ}
   induction i using Fin.lastCases <;> induction j using Fin.lastCases <;>
     simp [Matrix.mul_apply, Fin.sum_univ_castSucc]
 
-/-- Adjoin the final identity coordinate to a square matrix. -/
-def trailingLiftHom (R : Type*) [Semiring R] (n : ℕ) :
-    Matrix (Fin n) (Fin n) R →* Matrix (Fin (n + 1)) (Fin (n + 1)) R where
-  toFun A := trailingBlock A 0 1
-  map_one' := by
-    ext i j
-    induction i using Fin.lastCases <;> induction j using Fin.lastCases <;>
-      simp [Matrix.one_apply, Fin.castSucc_ne_last, (Fin.castSucc_ne_last _).symm]
-  map_mul' A B := (trailingBlock_mul_lift A B 0 1).symm
-
 variable {K : Type*} [Field K] [NumberField K] {n : ℕ} (v : FinPlace K)
 
 local notation "Fv" => Place.Completion (Place.fin v)
@@ -138,28 +128,42 @@ theorem normalizedCharacter_trailingBorel (α : Fin (n + 1) → ℂˣ)
     Fin.prod_univ_castSucc, trailingBorelDiagonal_castSucc, trailingBorelDiagonal_last, _root_.zpow_add]
   exact mul_mul_mul_comm _ _ _ _
 
-/-- The resulting rank inclusion on actual invertible matrices. -/
-def trailingLiftGL (k : Gv n) : Gv (n + 1) :=
-  Units.map (trailingLiftHom Fv n) k
+/-- The shared mirabolic Levi is the unit-corner specialization of the
+trailing matrices used in the recursion. -/
+theorem mirabolicLevi_val_eq_trailingBlock (k : Gv n) :
+    ((Whittaker.mirabolicLevi n Fv) k).val.val = trailingBlock k.val 0 1 := by
+  change (Whittaker.mirabolicBlock k 0).val = trailingBlock k.val 0 1
+  ext i j
+  induction i using Fin.lastCases <;> induction j using Fin.lastCases <;> simp
 
-/-- The lower-rank hyperspecial subgroup acts on the first coordinates of
-the actual ambient matrix, fixing the last coordinate. -/
+/-- The shared mirabolic Levi inclusion takes hyperspecial elements
+to hyperspecial elements, fixing the last coordinate. -/
 def trailingIntegralLift (k : finitePlaceIntegralSubgroup n v) :
     finitePlaceIntegralSubgroup (n + 1) v := by
-  refine ⟨trailingLiftGL v k.val, ?_⟩
-  obtain ⟨j, hj⟩ := k.property
-  let f := (Place.fin v).subring.subtype
-  refine ⟨Units.map (trailingLiftHom (Place.fin v).subring n) j, ?_⟩
-  rw [← hj]
-  apply Units.ext
-  change (trailingBlock j.val 0 1).map f = trailingBlock (j.val.map f) 0 1
-  ext i j
-  induction i using Fin.lastCases <;> induction j using Fin.lastCases <;>
-    simp
+  let R := (Place.fin v).subring
+  have hk : k.val ∈ integralSubgroup n R := k.property
+  rw [integralSubgroup_eq_matrix_units] at hk
+  refine ⟨((Whittaker.mirabolicLevi n Fv) k.val).val, ?_⟩
+  change ((Whittaker.mirabolicLevi n Fv) k.val).val ∈ integralSubgroup (n + 1) R
+  rw [integralSubgroup_eq_matrix_units]
+  have hI (q : Gv n) (hq : ∀ i j, q.val i j ∈ R) :
+      ∀ i j, ((Whittaker.mirabolicLevi n Fv) q).val.val i j ∈ R := by
+    rw [mirabolicLevi_val_eq_trailingBlock v q]
+    intro i j
+    induction i using Fin.lastCases <;> induction j using Fin.lastCases <;> simp [hq]
+  refine ⟨hI k.val hk.1, ?_⟩
+  change ∀ i j, (((Whittaker.mirabolicLevi n Fv) k.val).val⁻¹).val i j ∈ R
+  have h := hI k.val⁻¹ hk.2
+  rw [map_inv] at h
+  exact h
 
 private theorem trailingBlockGL_mul_lift (A k : Gv n) (b : Fin n → Fv) (a : Fvˣ) :
-    trailingBlockGL v A b a * trailingLiftGL v k = trailingBlockGL v (A * k) b a := by
+    trailingBlockGL v A b a * ((Whittaker.mirabolicLevi n Fv) k).val =
+      trailingBlockGL v (A * k) b a := by
   apply Units.ext
+  change trailingBlock A.val b a * ((Whittaker.mirabolicLevi n Fv) k).val.val =
+    trailingBlock (A.val * k.val) b a
+  rw [mirabolicLevi_val_eq_trailingBlock v]
   exact trailingBlock_mul_lift A.val k.val b a
 
 private theorem upperBorel_det_eq_prod (B : Bv n) :
@@ -183,7 +187,7 @@ theorem normalizedSphericalVector_trailingBlock (α : Fin (n + 1) → ℂˣ)
   let k' : finitePlaceIntegralSubgroup n v := ⟨k, hk⟩
   have hL : trailingBlockGL v A b a = (trailingBorel v B' b a).val *
       (trailingIntegralLift v k').val := by
-    change trailingBlockGL v A b a = trailingBlockGL v B b a * trailingLiftGL v k
+    change trailingBlockGL v A b a = trailingBlockGL v B b a * ((Whittaker.mirabolicLevi n Fv) k).val
     rw [trailingBlockGL_mul_lift, ← hA]
   have hR : (normalizedSphericalVector v (fun i => α i.castSucc)).valueAt v
       (fun i => α i.castSucc) A =

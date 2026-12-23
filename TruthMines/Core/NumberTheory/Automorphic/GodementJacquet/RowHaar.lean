@@ -24,19 +24,8 @@ local notation "Fv" => Place.Completion (Place.fin v)
 local notation "Gv" => FinitePlaceGL n v
 
 /-- Actual right multiplication of a row by a local general-linear element. -/
-def rowRightEquiv (g : Gv) : (Fin n → Fv) ≃ₗ[Fv] Fin n → Fv where
-  toLinearMap := g.val.vecMulLinear
-  invFun := g⁻¹.val.vecMulLinear
-  left_inv r := by
-    change (r ᵥ* g.val) ᵥ* g⁻¹.val = r
-    rw [Matrix.vecMul_vecMul]
-    change r ᵥ* (g * g⁻¹).val = r
-    rw [mul_inv_cancel, show (1 : Gv).val = 1 from rfl, Matrix.vecMul_one]
-  right_inv r := by
-    change (r ᵥ* g⁻¹.val) ᵥ* g.val = r
-    rw [Matrix.vecMul_vecMul]
-    change r ᵥ* (g⁻¹ * g).val = r
-    rw [inv_mul_cancel, show (1 : Gv).val = 1 from rfl, Matrix.vecMul_one]
+def rowRightEquiv (g : Gv) : (Fin n → Fv) ≃ₗ[Fv] Fin n → Fv :=
+  Matrix.toLinearEquivRight'OfInv g.inv_mul g.mul_inv
 
 @[simp] theorem rowRightEquiv_apply (g : Gv) (r : Fin n → Fv) :
     rowRightEquiv v g r = r ᵥ* g.val := rfl
