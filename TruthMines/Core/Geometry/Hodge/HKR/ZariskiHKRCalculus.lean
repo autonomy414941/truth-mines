@@ -496,34 +496,6 @@ theorem siteCapHKRSquare (i k : ℕ) :
   rw [exteriorContractionSheaf_eq]
   simp [hkrContraction]
 
-section Exterior
-
-variable (A V : Type w) [CommRing A] [AddCommGroup V] [Module A V]
-
-/-- Multiplication in the actual exterior algebra restricted to two graded parts. -/
-def gradeWedge (i j : ℕ) :
-    (⋀[A]^i V) →ₗ[A] (⋀[A]^j V) →ₗ[A] (⋀[A]^(i + j) V) := by
-  let K : Submodule A (ExteriorAlgebra A V) := LinearMap.range (ExteriorAlgebra.ι A)
-  refine LinearMap.mk₂ A (fun x y => ⟨(x : ExteriorAlgebra A V) * (y : ExteriorAlgebra A V), ?_⟩)
-    ?_ ?_ ?_ ?_
-  · change (x : ExteriorAlgebra A V) * (y : ExteriorAlgebra A V) ∈ K ^ (i + j)
-    rw [pow_add]
-    exact Submodule.mul_mem_mul x.2 y.2
-  · intro x y z
-    apply Subtype.ext
-    exact add_mul _ _ _
-  · intro a x y
-    apply Subtype.ext
-    exact smul_mul_assoc a _ _
-  · intro x y z
-    apply Subtype.ext
-    exact mul_add _ _ _
-  · intro a x y
-    apply Subtype.ext
-    exact mul_smul_comm a _ _
-
-end Exterior
-
 set_option backward.isDefEq.respectTransparency false in
 /-- The exterior wedge on one chart, written using the perfect exterior pairing. -/
 def exteriorWedgeChart (U : X.AffineZariskiSite) (i j : ℕ) :
@@ -533,7 +505,7 @@ def exteriorWedgeChart (U : X.AffineZariskiSite) (i j : ℕ) :
   let A := affineSectionRing U
   let R₀ := baseGlobalSections S
   let D := exteriorDualIso A Ω[A⁄R₀]
-  let L := ((gradeWedge A (Module.Dual A Ω[A⁄R₀]) i j).comp (D i).symm.toLinearMap)
+  let L := ((exteriorPower.wedge A (Module.Dual A Ω[A⁄R₀]) i j).comp (D i).symm.toLinearMap)
     |>.compl₂ (D j).symm.toLinearMap
     |>.compr₂ (D (i + j)).toLinearMap
   exact ModuleCat.ofHom (X := (siteWedgeTensorSheaf f i j).val.obj (op U))
@@ -553,9 +525,10 @@ theorem exteriorWedgeChart_eq (U : X.AffineZariskiSite) (i j : ℕ) :
   apply Subtype.ext
   let D := exteriorDualIso A Ω[A⁄R₀]
   change (((D (i + j)).symm (D (i + j)
-    (gradeWedge A (Module.Dual A Ω[A⁄R₀]) i j ((D i).symm x) ((D j).symm y)))) :
+    (exteriorPower.wedge A (Module.Dual A Ω[A⁄R₀]) i j ((D i).symm x) ((D j).symm y)))) :
       ExteriorAlgebra A (Module.Dual A Ω[A⁄R₀])) = _
   rw [LinearEquiv.symm_apply_apply]
+  simp only [exteriorPower.wedge, DirectSum.gMulLHom_apply_apply, SetLike.coe_gMul]
   exact (hkrWedge_tmul f U i j x y).symm
 
 set_option backward.isDefEq.respectTransparency false in
