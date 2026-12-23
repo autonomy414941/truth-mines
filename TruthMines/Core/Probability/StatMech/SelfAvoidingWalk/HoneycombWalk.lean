@@ -9,7 +9,8 @@ A walk is given by its first vertex and the list of the labels of its edges, wit
 first. The symmetries of the lattice preserve the labels, so whether a walk is self-avoiding depends
 only on the list (`nodup_trail_iff`), and one can cut, join and reverse walks as lists.
 
-`winding` is the total turning of a walk in units of `π / 3`. The two consequences of the theorem of
+`winding` is the total turning of a walk in units of `π / 3`, read from its last edge to its first
+one. The two consequences of the theorem of
 turning tangents for walks are:
 
 * `winding_loop`: the winding of a loop at the end of a self-avoiding walk from a point which sees
@@ -228,7 +229,8 @@ theorem IsSelfAvoiding.isChain_ne {l : List (Fin 3)} (h : IsSelfAvoiding l) :
 
 /-! ### The winding of a walk -/
 
-/-- The total turning of a walk with labels `l`, in units of `π / 3`. -/
+/-- The total turning along the list `l` of labels, in units of `π / 3`. The last edge of a walk is
+the first one of its list, so this is the turning of the reversed walk. -/
 def winding : List (Fin 3) → ℤ
   | i :: j :: l => labelTurn i j + winding (j :: l)
   | _ => 0

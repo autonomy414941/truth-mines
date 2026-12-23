@@ -72,9 +72,6 @@ theorem StaysIn.box_of_strip {T L : ℕ} {l : List (Fin 3)} (h : StaysIn (strip 
   simp only [strip, box, Set.mem_ofPred_eq, walkOrigin, abs_le] at h₁ h₂ ⊢
   omega
 
-theorem StaysIn.mono {D E : Set HoneycombVertex} (hDE : D ⊆ E) {l : List (Fin 3)}
-    (h : StaysIn D l) : StaysIn E l := ⟨h.1, fun v hv ↦ hDE (h.2 v hv)⟩
-
 theorem box_subset_strip (T L : ℕ) : box T L ⊆ strip T := fun _ h ↦ ⟨h.1, h.2.1⟩
 
 /-- The winding of a walk that leaves a box is at most half a turn. -/

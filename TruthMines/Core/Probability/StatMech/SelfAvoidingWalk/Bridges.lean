@@ -195,9 +195,6 @@ theorem frame_of_sum_eq_one {v : HoneycombVertex} (hv : v.x + v.y + v.z = 1)
   simp only [frame, hv]
   omega
 
-theorem IsArch.mono {T : ℕ} {l : List (Fin 3)} (h : IsArch T l) : IsArch (T + 1) l :=
-  ⟨h.1.mono (E := strip (T + 1)) fun _ hv ↦ ⟨hv.1, hv.2.trans (by push_cast; omega)⟩, h.2⟩
-
 /-- An arch which reaches the column `T + 1` is made of two bridges. -/
 theorem IsArch.exists_bridges {T : ℕ} (hT : 1 ≤ T) {l : List (Fin 3)} (h : IsArch (T + 1) l)
     (h' : ¬ IsArch T l) :

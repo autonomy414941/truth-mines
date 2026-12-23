@@ -7,11 +7,18 @@ public import TruthMines.Core.Probability.StatMech.SelfAvoidingWalk.HoneycombWal
 /-!
 # Smirnov's parafermionic observable on the honeycomb lattice
 
-A walk with labels `l` starts at the middle of the edge from `walkSource` to `walkOrigin`, and its
-weight is `x ^ |l| * exp (i π W / 8)`, where `W` is its winding in units of `π / 3` and
-`x = 1 / √(2 + √2)` is the critical fugacity. In terms of the observable of Smirnov, this is the
-value of `(z - v) F(z)` for the last vertex `v` and the middle `z` of the next edge, with spin
-`σ = 5 / 8`.
+A walk `γ` with labels `l` starts at the middle of the edge from `walkSource` to `walkOrigin` and
+ends at the middle `z` of its last edge, which it enters from the vertex `v`. Its weight is
+`x ^ |l| * exp (i π W / 8)`, where `x = 1 / √(2 + √2)` is the critical fugacity and `W` is the
+winding of the list of labels in units of `π / 3`. The list has the last edge first, so `W` belongs
+to the reversed walk, and `γ` itself turns by `W_γ = -W π / 3`.
+
+The observable of Duminil-Copin and Smirnov is the sum `F(z) = ∑ exp (-i σ W_γ) x ^ |l|` over all
+walks `γ` from the source to `z`, with spin `σ = 5 / 8`. The edges have length `1` here, so
+`z - v = exp (i W_γ) / 2`, and the contribution of `γ` to `(z - v) F(z)` is
+`exp (3 i W_γ / 8) x ^ |l| / 2`. This is one half of the complex conjugate of the weight of `γ`. The
+relations below are therefore the conjugates of the relations in the paper, up to the factor `2`.
+They are stated for the individual walks, before the summation over `γ`.
 
 The weights satisfy two relations. The weights of the two walks that extend a walk by one edge add
 up to its weight (`sum_weight_cons`), because `2 x cos (π / 8) = 1`. The weights of two walks that

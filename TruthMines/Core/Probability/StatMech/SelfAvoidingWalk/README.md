@@ -30,8 +30,10 @@ distance of their projections to the plane is `1` (`honeycomb_adj_iff_dist`).
 
 ## Outline of the proof
 
-Let `x = 1 / √(2 + √2)`. The weight of a walk with `n` edges and total turning `W` (in units of
-`π / 3`) is `x ^ n exp (i π W / 8)`.
+Let `x = 1 / √(2 + √2)`. The weight of a walk with `n` edges is `x ^ n exp (i π W / 8)`, where `W` is
+the total turning of the reversed walk in units of `π / 3`. This is twice the complex conjugate of
+the contribution of the walk to `(z - v) F(z)` in the paper, where `F` is the observable, `z` is the
+middle of the last edge and `v` is the vertex before it.
 
 1. **The contour integral** (`sum_exitWeight_add_domainWeight`). The weights of the two walks that
    extend a walk by one edge add up to its weight, because `2 x cos (π / 8) = 1`. If the new edge
