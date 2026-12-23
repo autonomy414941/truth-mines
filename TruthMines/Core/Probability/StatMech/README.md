@@ -1,18 +1,20 @@
-# Bernoulli Percolation and the Random-Cluster Model
+# Bernoulli Percolation, the Random-Cluster Model and the Potts Model
 
 ## Scope and track alignment
 
-This directory covers part of Target 1 (*Percolation & correlation inequalities*) of the approved
-`lattice-statmech-critical` foundation track in [`FOUNDATIONS.md`](../../FOUNDATIONS.md), under the
-namespace `TruthMines.Core.Probability.StatMech`: Russo's formula, the sharpness of the phase
-transition for Bernoulli bond percolation, the Harris–FKG and van den Berg–Kesten inequalities, the
-uniqueness of the infinite cluster, planar duality on `ℤ²`, the bounds
-`1 / (2 d) ≤ p_c(ℤ^d) ≤ 1 / 2` for `d ≥ 2`, the Harris–Kesten theorem `p_c(ℤ²) = 1 / 2`, the
-continuity of the percolation probability away from `p_c`, and the Russo–Seymour–Welsh theorem on
-`ℤ²` with its consequences at `p = 1 / 2`. It also covers the random-cluster (Fortuin–Kasteleyn)
-measures: positive association and comparison inequalities, the free and the wired measure in
-infinite volume, their equality for all but countably many `p`, and the phase transition for
-`q ≥ 1`.
+This directory covers part of Target 1 (*Percolation & correlation inequalities*) and a first part
+of Target 2 (*DLR Gibbs measures & cluster expansions*) of the approved `lattice-statmech-critical`
+foundation track in [`FOUNDATIONS.md`](../../FOUNDATIONS.md), under the namespace
+`TruthMines.Core.Probability.StatMech`: Russo's formula, the sharpness of the phase transition for
+Bernoulli bond percolation, the Harris–FKG and van den Berg–Kesten inequalities, the uniqueness of
+the infinite cluster, planar duality on `ℤ²`, the bounds `1 / (2 d) ≤ p_c(ℤ^d) ≤ 1 / 2` for `d ≥ 2`,
+the Harris–Kesten theorem `p_c(ℤ²) = 1 / 2`, the continuity of the percolation probability away from
+`p_c`, and the Russo–Seymour–Welsh theorem on `ℤ²` with its consequences at `p = 1 / 2`. It also
+covers the random-cluster (Fortuin–Kasteleyn) measures: positive association and comparison
+inequalities, the free and the wired measure in infinite volume, their equality for all but
+countably many `p`, and the phase transition for `q ≥ 1`. For the Potts model, which includes the
+Ising model, it covers the random-cluster representation and the phase transition on `ℤ^d` for `d ≥
+2`.
 
 The percolation measure is Mathlib's `setBer(G.edgeSet, p)`, the law of a random set of edges in
 which each edge of `G` is open independently with probability `p`. The random-cluster measures are
@@ -95,6 +97,14 @@ only on `E`, because the edges off `E` are given by the boundary condition.
 - [`RandomCluster/ParameterUniqueness.lean`](RandomCluster/ParameterUniqueness.lean): **equality of
   the free and the wired measure** for all but countably many `p` on amenable, vertex-transitive
   graphs and on `ℤ^d`.
+- [`Potts/FortuinKasteleyn.lean`](Potts/FortuinKasteleyn.lean): Potts measures in finite volume, and
+  the law of a spin for a constant boundary condition as a connection probability in the
+  random-cluster model.
+- [`Potts/PhaseTransition.lean`](Potts/PhaseTransition.lean): the spontaneous magnetization, its
+  comparison with Bernoulli percolation, and the existence of a critical inverse temperature on
+  countable, locally finite graphs with `p_c < 1`.
+- [`Potts/Lattice.lean`](Potts/Lattice.lean): the **phase transition of the Potts model** on `ℤ^d`
+  for `d ≥ 2`.
 
 ## Sharpness
 
@@ -229,8 +239,39 @@ edges in a finite volume for the wired measure at `p₁` and the free measure at
 number exceeds the second one by at most a constant times the size of the boundary. So the mean
 numbers of open edges at a vertex agree wherever the one for the free measure is continuous in `p`.
 
-The value `√q / (1 + √q)` of the critical probability on `ℤ²` and the coupling with the Potts model
-are not treated here.
+The value `√q / (1 + √q)` of the critical probability on `ℤ²` is not treated here.
+
+## The Potts model
+
+Let `S` be a set of `q ≥ 2` spin values and `β ≥ 0`. For a finite set `Λ` of vertices, the measure
+`pottsMeasure G Λ β η` gives a configuration `σ : V → S` which agrees with `η` off `Λ` a probability
+proportional to `exp (β m(σ))`. Here `m(σ)` is the number of edges meeting `Λ` whose endpoints have
+the same spin. For `q = 2` this is the Ising model at inverse temperature `β / 2`. Let
+`p = 1 - exp (-β)`.
+
+1. On every locally finite graph, the probability of `σ x = i` for the constant boundary condition
+   `i` is `1 / q + (1 - 1 / q) φ`. Here `φ` is the probability that `x` is joined to the outside of
+   `Λ` in the random-cluster model with all vertices off `Λ` identified
+   (`measureReal_pottsMeasure_eq`).
+2. On every countable, locally finite graph, this probability converges to `1 / q + M(β)` as `Λ`
+   increases (`tendsto_pottsMeasure`). The spontaneous magnetization `M` does not depend on `i`
+   (`spontaneousMagnetization_eq`), and it is increasing in `β` (`spontaneousMagnetization_mono`).
+   For a boundary condition `j ≠ i` the limit is `1 / q - M(β) / (q - 1)`
+   (`tendsto_pottsMeasure_of_ne`), so if `M(β) > 0`, the two boundary conditions have different
+   limits.
+3. On the same graphs, `(1 - 1 / q) θ(p / (p + q (1 - p))) ≤ M(β) ≤ (1 - 1 / q) θ(p)`, where `θ` is
+   the probability of an infinite cluster for percolation (`le_spontaneousMagnetization`,
+   `spontaneousMagnetization_le`). So there is a critical inverse temperature if `p_c < 1`
+   (`exists_pottsCriticalPoint`).
+4. On `ℤ^d` with `d ≥ 2`, `M(β) = (1 - 1 / q) θ¹(p, q)`, where `θ¹` belongs to the wired
+   random-cluster measure (`integerLattice_spontaneousMagnetization_eq`). So
+   `β_c = -log (1 - p_c¹(q))` satisfies `0 < β_c < ∞`, `M(β) = 0` for `β < β_c`, and `M(β) > 0` for
+   `β > β_c` (`spontaneousMagnetization_eq_zero_of_lt`, `spontaneousMagnetization_pos_of_lt`).
+5. On `ℤ²`, `log 2 ≤ β_c ≤ log (q + 1)` (`pottsCriticalBeta_two_mem_Icc`). The exact value
+   `log (1 + √q)` is not treated here.
+
+Gibbs measures in infinite volume, the free boundary condition and the joint law of spins and edges
+(the Edwards–Sokal coupling) are not treated here.
 
 ## Related formalizations
 
@@ -301,6 +342,11 @@ different for `q > 4`. No code is taken from any of these.
   models*, Physica 57 (1972) 536–564.
 - C. M. Fortuin, *On the random-cluster model III. The simple random-cluster model*, Physica 59
   (1972) 545–570.
+- R. Peierls, *On Ising's model of ferromagnetism*, Proc. Cambridge Philos. Soc. 32 (1936) 477–481.
+- R. B. Potts, *Some generalized order-disorder transformations*, Proc. Cambridge Philos. Soc. 48
+  (1952) 106–109.
+- R. G. Edwards, A. D. Sokal, *Generalization of the Fortuin–Kasteleyn–Swendsen–Wang representation
+  and Monte Carlo algorithm*, Phys. Rev. D 38 (1988) 2009–2012.
 - R. Holley, *Remarks on the FKG inequalities*, Comm. Math. Phys. 36 (1974) 227–231.
 - M. Aizenman, J. T. Chayes, L. Chayes, C. M. Newman, *Discontinuity of the magnetization in
   one-dimensional 1/|x − y|² Ising and Potts models*, J. Stat. Phys. 50 (1988) 1–40.
