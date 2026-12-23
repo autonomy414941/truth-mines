@@ -64,25 +64,30 @@ theorem descends (A : Coordinates M.n →L[ℂ] Coordinates N.n)
   rw [map_zero, zero_add]
   rfl
 
-theorem realize_multiple (L : H →ₗ[ℚ] K)
+theorem realize_uniform (L : H →ₗ[ℚ] K)
     (h : ∀ z, L.baseChange ℝ (J z) = J' (L.baseChange ℝ z)) :
-    ∃ n : ℕ, n ≠ 0 ∧ ∃ f : M.Hom N, f.action = n • L := by
+    ∃ f : M.Hom N, f.action = multiplier M.basis N.basis L • L := by
   obtain ⟨A, ha⟩ := M.complex_lift N L h
-  obtain ⟨n, hn, hv⟩ := M.clear N L
+  let n := multiplier M.basis N.basis L
   have hl (x : Coordinates M.n) (hx : x ∈ M.lattice) : (n • A) x ∈ N.lattice := by
     unfold lattice at hx
     induction hx using Submodule.span_induction with
     | mem x hx =>
       obtain ⟨i, rfl⟩ := hx
       rw [M.basis_mark, smul_apply, ha]
-      exact hv i
+      exact M.clear N L i
     | zero => rw [map_zero]; exact N.lattice.zero_mem
     | add _ _ _ _ ix iy => rw [map_add]; exact N.lattice.add_mem ix iy
     | smul a _ _ ix => rw [map_zsmul]; exact N.lattice.smul_mem a ix
   obtain ⟨f, hf⟩ := M.descends N (n • A) hl
-  refine ⟨n, hn, f, LinearMap.ext fun v => N.mark_injective ?_⟩
+  refine ⟨f, LinearMap.ext fun v => N.mark_injective ?_⟩
   rw [f.action_mark, hf, smul_apply, ha,
     LinearMap.smul_apply, map_nsmul]
+
+theorem realize_multiple (L : H →ₗ[ℚ] K)
+    (h : ∀ z, L.baseChange ℝ (J z) = J' (L.baseChange ℝ z)) :
+    ∃ n : ℕ, n ≠ 0 ∧ ∃ f : M.Hom N, f.action = n • L :=
+  ⟨_, multiplier_ne _ _ _, M.realize_uniform N L h⟩
 
 end Model
 

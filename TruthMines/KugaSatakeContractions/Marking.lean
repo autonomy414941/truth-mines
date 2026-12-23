@@ -63,11 +63,25 @@ theorem lattice_rational {x : Coordinates M.n} (hx : x ∈ M.lattice) :
     obtain ⟨v, rfl⟩ := hx
     exact ⟨a • v, map_zsmul _ _ _⟩
 
-theorem denominator (v : H) : ∃ n : ℕ, n ≠ 0 ∧ n • M.mark v ∈ M.lattice := by
+/-- Clearing denominator relative to a rational basis. -/
+def denom (B : Module.Basis (Fin (Module.finrank ℚ H)) ℚ H) (v : H) : ℕ :=
+  ∏ i, (B.repr v i).den
+
+/-- Uniform across all periods with the same two marked lattices. -/
+def multiplier (B : Module.Basis (Fin (Module.finrank ℚ H)) ℚ H)
+    (C : Module.Basis (Fin (Module.finrank ℚ K)) ℚ K) (F : H →ₗ[ℚ] K) : ℕ :=
+  ∏ i, denom C (F (B i))
+
+theorem multiplier_ne (B : Module.Basis (Fin (Module.finrank ℚ H)) ℚ H)
+    (C : Module.Basis (Fin (Module.finrank ℚ K)) ℚ K) (F : H →ₗ[ℚ] K) :
+    multiplier B C F ≠ 0 :=
+  Finset.prod_ne_zero_iff.mpr fun _ _ =>
+    Finset.prod_ne_zero_iff.mpr fun _ _ => Rat.den_ne_zero _
+
+theorem denominator (v : H) : denom M.basis v • M.mark v ∈ M.lattice := by
   let a (i : Fin (Module.finrank ℚ H)) := (M.basis.repr v i).den
   let n := ∏ i, a i
-  have hn : n ≠ 0 := Finset.prod_ne_zero_iff.mpr (fun i _ => Rat.den_ne_zero _)
-  refine ⟨n, hn, ?_⟩
+  change n • M.mark v ∈ M.lattice
   have h (i : Fin (Module.finrank ℚ H)) :
       n • M.mark (M.basis.repr v i • M.basis i) ∈ M.lattice := by
     let t := M.basis.repr v i
@@ -82,14 +96,13 @@ theorem denominator (v : H) : ∃ n : ℕ, n ≠ 0 ∧ n • M.mark v ∈ M.latt
   have hu := M.lattice.sum_mem (t := Finset.univ) (fun i _ => h i)
   rwa [← Finset.smul_sum, ← map_sum, M.basis.sum_repr] at hu
 
-theorem clear (F : H →ₗ[ℚ] K) :
-    ∃ n : ℕ, n ≠ 0 ∧ ∀ i, n • N.mark (F (M.basis i)) ∈ N.lattice := by
-  choose a ha hv using fun i => N.denominator (F (M.basis i))
-  refine ⟨∏ i, a i, Finset.prod_ne_zero_iff.mpr (fun i _ => ha i), fun i => ?_⟩
+theorem clear (F : H →ₗ[ℚ] K) (i : Fin (Module.finrank ℚ H)) :
+    multiplier M.basis N.basis F • N.mark (F (M.basis i)) ∈ N.lattice := by
+  let a := fun j => denom N.basis (F (M.basis j))
   obtain ⟨m, hm⟩ := Finset.dvd_prod_of_mem a (Finset.mem_univ i)
-  rw [hm, mul_comm, mul_smul]
-  rw [← Nat.cast_smul_eq_nsmul ℤ m]
-  exact N.lattice.smul_mem _ (hv i)
+  change (∏ j, a j) • N.mark (F (M.basis i)) ∈ N.lattice
+  rw [hm, mul_comm, mul_smul, ← Nat.cast_smul_eq_nsmul ℤ m]
+  exact N.lattice.smul_mem _ (N.denominator _)
 
 end Model
 
