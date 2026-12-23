@@ -342,7 +342,13 @@ uniqueness proof. Our field-generic Laurent evaluation is the direct
 Mathlib evaluation; the field-generic denominator-clearing proof starts
 from the contraction of the Laurent ideal in the ordinary polynomial
 PID and its extension back under localization. The match is explicitly
-acknowledged; the external proof is not a dependency.
+acknowledged; the external proof is not a dependency. The pinned
+[Tau Ceti Laurent-to-rational map](https://github.com/TauCetiProject/TauCeti/blob/ab545a05a8f149e6a5c012f878b38163c490dc31/TauCeti/Algebra/Polynomial/Laurent/RatFunc.lean#L49)
+also gives the algebra map over an arbitrary integral domain, including
+injectivity and the fraction-field identification, a broader external
+algebra result than the field-specific ring homomorphism needed here.
+We use the pinned Mathlib APIs directly and neither copy nor import
+that Apache-2.0 source.
 This is a comparison of the exposed statements, not a claim that other
 external files have not established closure. We claim no external
 novelty and use no copied source or additional dependency.
