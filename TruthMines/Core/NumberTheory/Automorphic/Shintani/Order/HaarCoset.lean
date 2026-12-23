@@ -84,49 +84,24 @@ open scoped BigOperators
 
 namespace TruthMines.Core.NumberTheory.Automorphic.Shintani.Order
 
-def realCountingMean {U : Type*} [Finite U] (f : U → ℝ) : ℝ :=
-  letI := Fintype.ofFinite U
-  (∑ x : U, f x) / Nat.card U
-
-private theorem countingMean_cast {U : Type*} [Finite U] (f : U → ℚ) :
-    (countingMean f : ℝ) = realCountingMean (fun x => (f x : ℝ)) := by
-  unfold countingMean realCountingMean
-  push_cast
-  rfl
-
-private theorem realCountingMean_partition {U W : Type*} [Finite U] [Fintype W] [DecidableEq W] (p : U → W)
-    (f : W → ℝ) :
-    realCountingMean (fun x => f (p x)) =
-      ∑ w : W, realCountingMean (fun x => if p x = w then 1 else 0) * f w := by
-  classical
-  let := Fintype.ofFinite U
-  have h (x : U) : f (p x) = ∑ w : W, (if p x = w then 1 else 0) * f w := by
-    simp [ite_mul, eq_comm]
-  change (∑ x : U, f (p x)) / Nat.card U =
-    ∑ w : W, (((∑ x : U, if p x = w then (1 : ℝ) else 0) / Nat.card U) * f w)
-  have hh : (∑ x : U, f (p x)) = ∑ x : U, ∑ w : W, (if p x = w then 1 else 0) * f w :=
-    Finset.sum_congr rfl (fun x _ => h x)
-  rw [hh, Finset.sum_comm, Finset.sum_div]
-  apply Finset.sum_congr rfl
-  intro w _
-  rw [← Finset.sum_mul, mul_div_right_comm]
-
-/-- Equality for all rational-valued tests identifies the same
-finite distribution for every real-valued test. -/
-theorem realCountingMean_eq_of_rational {U V W : Type*} [Finite U] [Finite V] [Finite W]
+/-- Rational and real tests read the same finite fibre distribution. -/
+private theorem realCountingMean_eq_of_rational {U V W : Type*} [Finite U] [Finite V] [Finite W]
     (p : U → W) (q : V → W)
     (h : ∀ f : W → ℚ, countingMean (fun x => f (p x)) = countingMean (fun y => f (q y)))
     (f : W → ℝ) :
-    realCountingMean (fun x => f (p x)) = realCountingMean (fun y => f (q y)) := by
+    countingMean (fun x => f (p x)) = countingMean (fun y => f (q y)) := by
   classical
-  let := Fintype.ofFinite W
-  rw [realCountingMean_partition p f, realCountingMean_partition q f]
-  apply Finset.sum_congr rfl
-  intro w _
-  congr 1
-  have hh := congrArg (fun z : ℚ => (z : ℝ)) (h (fun v => if v = w then 1 else 0))
-  rw [countingMean_cast, countingMean_cast] at hh
-  simpa only [apply_ite (fun z : ℚ => (z : ℝ)), Rat.cast_one, Rat.cast_zero] using hh
+  let : Fintype W := Fintype.ofFinite W
+  change countingMean (f ∘ (Equiv.refl W) ∘ p) = countingMean (f ∘ q)
+  refine countingMean_of_matching_fibres p q (Equiv.refl W) ?_ f
+  intro w
+  have hw := h (fun c => if c = w then (1 : ℚ) else 0)
+  change countingMean (fun x => if p x = w then (1 : ℚ) else 0) =
+    countingMean (fun y => if q y = w then (1 : ℚ) else 0) at hw
+  rw [countingMean_indicator, countingMean_indicator] at hw
+  change (Nat.card {x // p x = w} : ℝ) / Nat.card U =
+    (Nat.card {y // q y = w} : ℝ) / Nat.card V
+  simpa only [Rat.cast_div, Rat.cast_natCast] using congrArg ((↑) : ℚ → ℝ) hw
 
 end TruthMines.Core.NumberTheory.Automorphic.Shintani.Order
 
@@ -181,7 +156,7 @@ theorem integral_coarseKernel_coset_eq_countingMean (g : G →* H) (r : H →* J
     (μ : Measure (r.comp g).ker) [IsProbabilityMeasure μ] [μ.IsMulLeftInvariant]
     (x : G) (f : H → ℝ) :
     (∫ k : (r.comp g).ker, f (g (x * k.val)) ∂μ) =
-      realCountingMean (fun z : {z // r z = r (g x)} => f z.val) := by
+      countingMean (fun z : {z // r z = r (g x)} => f z.val) := by
   classical
   let := Fintype.ofFinite r.ker
   let := Fintype.ofFinite {z // r z = r (g x)}
@@ -201,6 +176,7 @@ theorem integral_coarseKernel_coset_eq_countingMean (g : G →* H) (r : H →* J
   rw [h]
   have he : (∑ k : r.ker, f' k) = ∑ z : {z // r z = r (g x)}, f z.val :=
     Fintype.sum_equiv e _ _ (fun _ => rfl)
+  rw [countingMean_eq_sum_div]
   change (∑ k : r.ker, f' k) / Fintype.card r.ker =
     (∑ z : {z // r z = r (g x)}, f z.val) / Nat.card {z // r z = r (g x)}
   rw [he, Nat.card_eq_fintype_card, Fintype.card_congr e]
@@ -343,10 +319,10 @@ theorem finitePlaceCompactOrderNorm_kernelIntegral
         (∫ z : (r.comp p).ker, f (N (orderTwistClass Fq hFq (p (δ * z.val)))) ∂μ) := by
       apply integral_congr_ae
       exact Filter.Eventually.of_forall (fun z => congrArg f (hPull (δ * z.val)))
-    _ = realCountingMean (fun x => f (p' x)) :=
+    _ = countingMean (fun x => f (p' x)) :=
       integral_coarseKernel_coset_eq_countingMean p r hp hpm μ δ
         (fun x => f (N (orderTwistClass Fq hFq x)))
-    _ = realCountingMean (fun y => f (q' y)) := havg
+    _ = countingMean (fun y => f (q' y)) := havg
     _ = _ := (integral_coarseKernel_coset_eq_countingMean q s hq hqm ν γ
       (fun y => f (ConjClasses.mk y))).symm
 

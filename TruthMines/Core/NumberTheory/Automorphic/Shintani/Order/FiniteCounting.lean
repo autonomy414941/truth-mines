@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
+public import Mathlib.Algebra.BigOperators.Expect
 public import TruthMines.Core.NumberTheory.Automorphic.Shintani.Order.FiniteQuotient
 
 /-!
@@ -27,18 +28,26 @@ open TruthMines.Core.NumberTheory.Automorphic.Shintani.Congruence
 
 namespace TruthMines.Core.NumberTheory.Automorphic.Shintani.Order
 
-/-- The exact normalized counting average on a finite type. -/
-def countingMean {U : Type*} [Finite U] (f : U → ℚ) : ℚ :=
+/-- The finite-type form of Mathlib's uniform expectation. -/
+def countingMean {U E : Type*} [Finite U] [AddCommMonoid E] [Module ℚ≥0 E] (f : U → E) : E :=
   letI := Fintype.ofFinite U
-  (∑ x : U, f x) / Nat.card U
+  𝔼 x, f x
 
-private theorem countingMean_partitions {U C : Type*} [Finite U] [Fintype C] (q : U → C) (f : C → ℚ) :
-    countingMean (f ∘ q) = ∑ c : C, f c * ((Nat.card {x // q x = c} : ℚ) / Nat.card U) := by
+/-- Express the finite-type expectation by a sum in a characteristic-zero field. -/
+theorem countingMean_eq_sum_div {U E : Type*} [Finite U] [Field E] [CharZero E] (f : U → E) :
+    countingMean f = letI := Fintype.ofFinite U; (∑ x : U, f x) / Nat.card U := by
+  let : Fintype U := Fintype.ofFinite U
+  change (𝔼 x, f x) = _
+  rw [Fintype.expect_eq_sum_div_card, Nat.card_eq_fintype_card]
+
+private theorem countingMean_partitions {U C E : Type*} [Finite U] [Fintype C] [Field E] [CharZero E]
+    (q : U → C) (f : C → E) :
+    countingMean (f ∘ q) = ∑ c : C, f c * ((Nat.card {x // q x = c} : E) / Nat.card U) := by
   classical
   let := Fintype.ofFinite U
   let (c : C) : Fintype {x // q x = c} := Fintype.ofFinite _
   let e := Equiv.sigmaFiberEquiv q
-  have hf : (∑ x : U, f (q x)) = ∑ c : C, f c * (Nat.card {x // q x = c} : ℚ) := by
+  have hf : (∑ x : U, f (q x)) = ∑ c : C, f c * (Nat.card {x // q x = c} : E) := by
     calc
       (∑ x : U, f (q x)) = ∑ z : (Σ c : C, {x // q x = c}), f z.1 := by
         apply (Fintype.sum_equiv e _ _ ?_).symm
@@ -49,19 +58,29 @@ private theorem countingMean_partitions {U C : Type*} [Finite U] [Fintype C] (q 
         apply Finset.sum_congr rfl
         intro c _
         simp [Nat.card_eq_fintype_card, nsmul_eq_mul, mul_comm]
+  rw [countingMean_eq_sum_div]
   change (∑ x : U, f (q x)) / Nat.card U = _
   rw [hf, Finset.sum_div]
   apply Finset.sum_congr rfl
   intro c _
   rw [mul_div_assoc]
 
+/-- Evaluating an indicator gives the normalized cardinality of its fibre. -/
+theorem countingMean_indicator {U C E : Type*} [Finite U] [Fintype C] [DecidableEq C] [Field E] [CharZero E]
+    (q : U → C) (c : C) :
+    countingMean (fun x => if q x = c then (1 : E) else 0) =
+      (Nat.card {x // q x = c} : E) / Nat.card U := by
+  change countingMean ((fun z => if z = c then (1 : E) else 0) ∘ q) = _
+  rw [countingMean_partitions]
+  simp [ite_mul]
+
 /-- Equal normalized class masses identify all class-function
 averages, even when the underlying finite sets have different sizes. -/
-theorem countingMean_of_matching_fibres {U V C D : Type*} [Finite U] [Finite V] [Finite C] [Finite D]
-    (q : U → C) (r : V → D) (e : C ≃ D)
-    (hm : ∀ c, (Nat.card {x // q x = c} : ℚ) / Nat.card U =
-      (Nat.card {y // r y = e c} : ℚ) / Nat.card V)
-    (f : D → ℚ) :
+theorem countingMean_of_matching_fibres {U V C D E : Type*} [Finite U] [Finite V] [Finite C] [Finite D]
+    [Field E] [CharZero E] (q : U → C) (r : V → D) (e : C ≃ D)
+    (hm : ∀ c, (Nat.card {x // q x = c} : E) / Nat.card U =
+      (Nat.card {y // r y = e c} : E) / Nat.card V)
+    (f : D → E) :
     countingMean (f ∘ e ∘ q) = countingMean (f ∘ r) := by
   classical
   let := Fintype.ofFinite C
@@ -174,8 +193,8 @@ private theorem countingMean_equiv {U V : Type*} [Finite U] [Finite V] (e : U �
     countingMean f = countingMean g := by
   let := Fintype.ofFinite U
   let := Fintype.ofFinite V
-  change (∑ x : U, f x) / Nat.card U = (∑ y : V, g y) / Nat.card V
-  rw [Fintype.sum_equiv e f g he, Nat.card_congr e]
+  change (𝔼 x, f x) = 𝔼 y, g y
+  exact Finset.expect_equiv e (by simp) (fun x _ => he x)
 
 private theorem countingMean_product_const {C U : Type*} [Finite C] [Nonempty C] [Finite U] (f : U → ℚ) :
     countingMean (fun z : C × U => f z.2) = countingMean f := by
@@ -189,6 +208,7 @@ private theorem countingMean_product_const {C U : Type*} [Finite C] [Nonempty C]
   have hu : @Finset.univ (C × U) (Fintype.ofFinite (C × U)) = Finset.univ := by
     ext x
     exact iff_of_true (@Finset.mem_univ _ (Fintype.ofFinite _) x) (Finset.mem_univ x)
+  simp only [countingMean_eq_sum_div]
   change (∑ z ∈ @Finset.univ (C × U) (Fintype.ofFinite (C × U)), f z.2) /
     Nat.card (C × U) = (∑ x : U, f x) / Nat.card U
   rw [hu, hp, Nat.card_prod, Nat.cast_mul, mul_div_mul_left _ _ h]
@@ -250,6 +270,7 @@ theorem countingMean_conditioned_eq {U : Type*} [Finite U] [Nonempty U]
     rw [mask_sum s (fun _ => (1 : ℚ))]
     simp [B, Nat.card_eq_fintype_card]
   have hc : (C : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr Nat.card_pos.ne'
+  simp only [countingMean_eq_sum_div]
   change A / B = ((∑ x : U, if s x then f x else 0) / C) /
     ((∑ x : U, if s x then (1 : ℚ) else 0) / C)
   rw [mask_sum s f, hm, div_div_div_cancel_right₀ hc]
