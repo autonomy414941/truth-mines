@@ -107,10 +107,64 @@ theorem sum_subgroupWeight_vanishingOff (h : Λ ⊆ Λ') (β : ℝ) (ψ : AddCha
     split_ifs <;> simp
   · simp
 
+open Classical in
 variable (G) in
 /-- The mean of the character `ψ` for the boundary condition `0`. -/
 noncomputable def constantMean (Λ : Finset V) (β : ℝ) (ψ : AddChar (Δ → S) ℂ) : ℝ :=
-  (openSum Λ (Real.exp β - 1) (0 : V → S) (edgesMeeting G Λ).powerset (spinCharacter Δ ψ) /
-    openMass Λ (Real.exp β - 1) (0 : V → S) (edgesMeeting G Λ).powerset).re
+  (∑ s ∈ (edgesMeeting G Λ).powerset, if IsTrivialOn ψ (constantSpins (S := S) Λ s) then
+    subgroupWeight (Real.exp β - 1) (constantSpins (S := S) Λ) s else 0) /
+      ∑ s ∈ (edgesMeeting G Λ).powerset,
+        subgroupWeight (Real.exp β - 1) (constantSpins (S := S) Λ) s
+
+theorem openSum_div_openMass (Λ : Finset V) (β : ℝ) (ψ : AddChar (Δ → S) ℂ) :
+    openSum Λ (Real.exp β - 1) (0 : V → S) (edgesMeeting G Λ).powerset (spinCharacter Δ ψ) /
+      openMass Λ (Real.exp β - 1) (0 : V → S) (edgesMeeting G Λ).powerset =
+        constantMean G Λ β ψ := by
+  rw [← openSum_one_eq_openMass, openSum_one, openSum_spinCharacter, constantMean,
+    Complex.ofReal_div]
+
+/-- **The means of characters for the boundary condition `0` decrease** as the volume increases. -/
+theorem constantMean_antitone (hβ : 0 ≤ β) (ψ : AddChar (Δ → S) ℂ) :
+    Antitone fun Λ ↦ constantMean G Λ β ψ := fun Λ Λ' h ↦ by
+  classical
+  have ht : 0 ≤ Real.exp β - 1 := sub_nonneg.2 (Real.one_le_exp hβ)
+  have key := sum_subgroupWeight_mul_le (H := constantSpins (S := S) Λ') ht constantSpins_union
+    (vanishingOff Λ Λ') (subset_refl (edgesMeeting G Λ')) (P := IsTrivialOn ψ)
+    fun K K' hK hP τ hτ ↦ hP τ (hK hτ)
+  have h₁ := sum_subgroupWeight_vanishingOff (G := G) h β ψ
+  have h₂ := sum_subgroupWeight_vanishingOff (G := G) h β (1 : AddChar ((∅ : Finset V) → S) ℂ)
+  simp only [isTrivialOn_one, ite_true, spinCharacter_one] at h₂
+  rw [openSum_spinCharacter] at h₁
+  rw [openSum_one] at h₂
+  norm_cast at h₁ h₂
+  have hK : 0 < pottsWeight G Λ' β (0 : V → S) / pottsWeight G Λ β (0 : V → S) :=
+    div_pos (pottsWeight_pos _ _ _) (pottsWeight_pos _ _ _)
+  rw [h₁, h₂, mul_left_comm, mul_left_comm (∑ s ∈ _, subgroupWeight _ _ s)] at key
+  simp only [constantMean]
+  rw [div_le_div_iff₀ (sum_subgroupWeight_pos ht _) (sum_subgroupWeight_pos ht _)]
+  linarith [le_of_mul_le_mul_left key hK]
+
+theorem constantMean_nonneg (hβ : 0 ≤ β) (ψ : AddChar (Δ → S) ℂ) : 0 ≤ constantMean G Λ β ψ := by
+  classical
+  have ht : 0 ≤ Real.exp β - 1 := sub_nonneg.2 (Real.one_le_exp hβ)
+  refine div_nonneg (Finset.sum_nonneg fun s _ ↦ ?_) (sum_subgroupWeight_pos ht _).le
+  split_ifs
+  exacts [subgroupWeight_nonneg ht s, le_rfl]
+
+open MeasureTheory in
+/-- The probabilities of local events for the boundary condition `0` converge as the volume
+increases. -/
+theorem exists_tendsto_pottsMeasure_zero [MeasurableSpace S] [MeasurableSingletonClass S]
+    (hβ : 0 ≤ β) {F : Finset V} {A : Set (V → S)} (hA : DependsOn (· ∈ A) (F : Set V)) :
+    ∃ c, Tendsto (fun Λ ↦ (pottsMeasure G Λ β (0 : V → S)).real A) atTop (𝓝 c) := by
+  obtain ⟨b, hb⟩ := exists_pottsMeasure_real_eq_sum (G := G) (S := S) hA
+  have h (ψ : AddChar (F → S) ℂ) := tendsto_atTop_ciInf (constantMean_antitone (G := G) hβ ψ)
+    ⟨0, by rintro _ ⟨Λ, rfl⟩; exact constantMean_nonneg hβ ψ⟩
+  have h₁ := tendsto_finsetSum Finset.univ fun ψ _ ↦
+    ((Complex.continuous_ofReal.tendsto _).comp (h ψ)).const_mul (b ψ)
+  refine ⟨_, ((Complex.continuous_re.tendsto _).comp h₁).congr fun Λ ↦ ?_⟩
+  have h₂ := hb Λ β 0
+  simp only [openSum_div_openMass] at h₂
+  simp only [Function.comp_apply, ← h₂, Complex.ofReal_re]
 
 end TruthMines.Core.Probability.StatMech
