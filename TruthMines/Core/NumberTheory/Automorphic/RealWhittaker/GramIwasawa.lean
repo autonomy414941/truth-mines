@@ -14,9 +14,9 @@ public import Mathlib.Order.Interval.Finset.Fin
 /-! # The genuine real spherical inducing vector, via positive flag volumes
 
 Trailing row volumes of an invertible real matrix recover the positive
-diagonal in its Iwasawa decomposition. These formulas define a right
-orthogonal-invariant, upper-Borel equivariant section on the actual group,
-without selecting a discontinuous orthogonal factor. -/
+diagonal in its Iwasawa decomposition, without selecting a discontinuous
+orthogonal factor. The resulting positive coordinates are used to define
+the normalized spherical section in SphericalVector. -/
 @[expose] public section
 noncomputable section
 open Set Matrix BigOperators
