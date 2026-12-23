@@ -46,12 +46,6 @@ variable {A B : Type*} [Ring A] [Ring B]
   | zero => simp
   | succ i => simp only [coeff_onCoeffs, coeff_X_mul]
 
-theorem onCoeffs_X_pow_mul (g : A →+ B) (p : Polynomial A) (i : ℕ) :
-    onCoeffs g (X ^ i * p) = X ^ i * onCoeffs g p := by
-  induction i with
-  | zero => simp
-  | succ i hi => rw [pow_succ', mul_assoc, onCoeffs_X_mul, hi, ← mul_assoc, ← pow_succ']
-
 private theorem onCoeffs_derivative (g : A →+ B) (p : Polynomial A) :
     onCoeffs g (derivative p) = derivative (onCoeffs g p) := by
   ext i

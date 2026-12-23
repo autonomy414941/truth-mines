@@ -3,6 +3,7 @@ module
 public import TruthMines.HodgeChernLifting.Adic
 public import TruthMines.HodgeChernLifting.Periods
 public import Mathlib.Algebra.Polynomial.Div
+public import Mathlib.Algebra.Polynomial.AlgebraMap
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.NoncommRing
 
