@@ -79,14 +79,6 @@ def genDoubleNullMat4 (s₀ a f₁ f₂ : ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
      0, 0, f₁, 0;
      0, 0, 0, f₂]
 
-lemma genDoubleNullMat4_zero (a f₁ f₂ : ℝ) :
-    genDoubleNullMat4 0 a f₁ f₂ = diagDoubleNullMat4 a f₁ f₂ := rfl
-
-lemma genDoubleNullMat4_isSymm (s₀ a f₁ f₂ : ℝ) :
-    (genDoubleNullMat4 s₀ a f₁ f₂).IsSymm := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [genDoubleNullMat4]
-
 lemma matrixPair4_genDoubleNullMat4 (s₀ a f₁ f₂ : ℝ) (u v : Vec4) :
     matrixPair4 (genDoubleNullMat4 s₀ a f₁ f₂) u v =
       s₀ * (u 0 * v 0) - 2 * a * (u 0 * v 1 + u 1 * v 0) +
@@ -270,12 +262,6 @@ lemma contDiffOn_u {V_max : ℝ} (C : HorizonCoordChange4 V_max) {u : ℝ} (hu :
   C.hW_smooth.comp (contDiffOn_const.prodMk contDiffOn_id)
     (fun _ hv => ⟨hu, hv⟩)
 
-lemma contDiffOn_v {V_max : ℝ} (C : HorizonCoordChange4 V_max) {v : ℝ}
-    (hv : v ∈ Set.Ioo (-1 : ℝ) 0) :
-    ContDiffOn ℝ (⊤ : ℕ∞) (fun t => C.W_emb t v) (Set.Ioi (-1)) :=
-  C.hW_smooth.comp (contDiffOn_id.prodMk contDiffOn_const)
-    (fun _t ht => ⟨ht, hv⟩)
-
 lemma strictMonoOn_u {V_max : ℝ} (C : HorizonCoordChange4 V_max) {u : ℝ} (hu : -1 < u) :
     StrictMonoOn (C.W_emb u) (Set.Icc (-1) 0) := by
   refine strictMonoOn_of_deriv_pos (convex_Icc (-1 : ℝ) 0) (C.continuousOn_u hu) ?_
@@ -337,16 +323,6 @@ lemma V_inv_W_emb {V_max : ℝ} (C : HorizonCoordChange4 V_max)
     C.V_inv u (C.W_emb u v) = v := by
   have hw := C.mem_Icc_of_mem_Icc hu hv
   exact (C.strictMonoOn_u hu).injOn (C.V_inv_mem_Icc hu hw) hv (C.W_emb_V_inv hu hw)
-
-lemma V_inv_bot {V_max : ℝ} (C : HorizonCoordChange4 V_max) {u : ℝ} (hu : -1 < u) :
-    C.V_inv u (-V_max) = -1 := by
-  have := C.V_inv_W_emb hu (⟨le_rfl, by norm_num⟩ : (-1 : ℝ) ∈ Set.Icc (-1) 0)
-  rwa [C.hW_bot u hu] at this
-
-lemma V_inv_top {V_max : ℝ} (C : HorizonCoordChange4 V_max) {u : ℝ} (hu : -1 < u) :
-    C.V_inv u 0 = 0 := by
-  have := C.V_inv_W_emb hu (⟨by norm_num, le_rfl⟩ : (0 : ℝ) ∈ Set.Icc (-1) 0)
-  rwa [C.hW_top u hu] at this
 
 lemma V_inv_mem_Ioo {V_max : ℝ} (C : HorizonCoordChange4 V_max)
     {u w : ℝ} (hu : -1 < u) (hw : w ∈ Set.Ioo (-V_max) 0) :
@@ -547,56 +523,6 @@ lemma deriv_V_inv_w {V_max : ℝ} (C : HorizonCoordChange4 V_max)
   have hpos := C.hW_deriv_pos u hu (C.V_inv u w) hv
   rw [eq_div_iff hpos.ne', mul_comm]
   exact hid
-
-lemma deriv_V_inv_u {V_max : ℝ} (C : HorizonCoordChange4 V_max)
-    {u w : ℝ} (hu : -1 < u) (hw : w ∈ Set.Ioo (-V_max) 0) :
-    deriv (fun t => C.V_inv t w) u =
-      -deriv (fun t => C.W_emb t (C.V_inv u w)) u /
-        deriv (C.W_emb u) (C.V_inv u w) := by
-  let v₀ := C.V_inv u w
-  have hv₀ : v₀ ∈ Set.Ioo (-1 : ℝ) 0 := C.V_inv_mem_Ioo hu hw
-  have hW_diff : DifferentiableAt ℝ (fun p : ℝ × ℝ => C.W_emb p.1 p.2) (u, v₀) :=
-    (C.hW_smooth.contDiffAt
-      ((isOpen_Ioi.prod isOpen_Ioo).mem_nhds (show (u, v₀) ∈ _ from ⟨hu, hv₀⟩))).differentiableAt
-      (by simp)
-  have hVu_diff : DifferentiableAt ℝ (fun t => C.V_inv t w) u :=
-    ((C.contDiffOn_V_inv.comp (contDiffOn_id.prodMk contDiffOn_const)
-      (fun _t ht => ⟨ht, hw⟩)).contDiffAt (isOpen_Ioi.mem_nhds hu)).differentiableAt (by simp)
-  let L_W := fderiv ℝ (fun p : ℝ × ℝ => C.W_emb p.1 p.2) (u, v₀)
-  have ha_eq : deriv (fun t => C.W_emb t v₀) u = L_W (1, 0) := by
-    have h1 := hW_diff.hasFDerivAt.comp_hasDerivAt u
-      ((hasDerivAt_id u).prodMk (hasDerivAt_const u v₀))
-    change HasDerivAt (fun t => C.W_emb t v₀) (L_W (1, 0)) u at h1
-    exact h1.deriv
-  have hb_eq : deriv (C.W_emb u) v₀ = L_W (0, 1) := by
-    have h2 := hW_diff.hasFDerivAt.comp_hasDerivAt v₀
-      ((hasDerivAt_const v₀ u).prodMk (hasDerivAt_id v₀))
-    change HasDerivAt (C.W_emb u) (L_W (0, 1)) v₀ at h2
-    exact h2.deriv
-  have hcurve : HasDerivAt (fun t : ℝ => (t, C.V_inv t w))
-      (1, deriv (fun t => C.V_inv t w) u) u :=
-    (hasDerivAt_id u).prodMk hVu_diff.hasDerivAt
-  have hcomp : HasDerivAt (fun t => C.W_emb t (C.V_inv t w))
-      (L_W (1, deriv (fun t => C.V_inv t w) u)) u := by
-    have hc := hW_diff.hasFDerivAt.comp_hasDerivAt u hcurve
-    change HasDerivAt (fun t => C.W_emb t (C.V_inv t w))
-      (L_W (1, deriv (fun t => C.V_inv t w) u)) u at hc
-    exact hc
-  have hev : (fun t : ℝ => C.W_emb t (C.V_inv t w)) =ᶠ[𝓝 u] fun _ => w := by
-    filter_upwards [isOpen_Ioi.mem_nhds hu] with t ht
-    exact C.W_emb_V_inv ht ⟨hw.1.le, hw.2.le⟩
-  have h0 : deriv (fun t : ℝ => C.W_emb t (C.V_inv t w)) u = 0 := by
-    rw [hev.deriv_eq, deriv_const]
-  rw [hcomp.deriv] at h0
-  have hsplit : ((1 : ℝ), deriv (fun t => C.V_inv t w) u) =
-      (1 : ℝ) • ((1 : ℝ), (0 : ℝ)) + (deriv (fun t => C.V_inv t w) u) • ((0 : ℝ), (1 : ℝ)) := by
-    ext <;> simp
-  rw [hsplit, map_add, map_smul, map_smul] at h0
-  simp only [smul_eq_mul, one_mul] at h0
-  rw [← ha_eq, ← hb_eq] at h0
-  have hpos := C.hW_deriv_pos u hu v₀ hv₀
-  rw [eq_div_iff hpos.ne']
-  linarith
 
 /-- Smooth horizon coordinate embedding `ι : futureHorizonDomain4 → extHorizonDomain4 V_max`
 defined by `(u, v, x, y) ↦ (u, W_emb u v, x, y)`. -/

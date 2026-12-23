@@ -3350,7 +3350,7 @@ theorem exists_positive_measure_vertical_tube4
     fun y' hy' => (hray_all y' hy').1,
     fun y' hy' => (hray_all y' hy').2⟩
 
-/-! ## Section 4: Main Theorem I — Intrinsic Curvature Obstruction to `C⁰ ∩ W^{1,p}_{loc}` Extensions -/
+/-! ## Section 4: Main Theorem 2 — Intrinsic Curvature Obstruction to `C⁰ ∩ W^{1,p}_{loc}` Extensions -/
 
 /-- Rescaling `L^p(0, τ₁)` to `L^p(0, b_max * τ₁)`: if a nonnegative continuous function `J` on
 `(0, b_max * τ₁)` satisfies `MemLp (fun τ => J (b_max * τ)) (ofReal p) (volume.restrict (Ioo 0 τ₁))`

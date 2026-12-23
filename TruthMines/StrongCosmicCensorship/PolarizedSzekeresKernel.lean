@@ -7,22 +7,23 @@ public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 public import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 
 /-!
-# Euler–Poisson–Darboux Kernel Superpositions for Colliding Gravitational Waves
+# Euler–Poisson–Darboux Kernel Superpositions for Expanding Polarized `G₂`-Symmetric Vacuum Metrics
 
 Unified two-parameter Euler–Poisson–Darboux integral representation on
-`epdDomain2 = (-1, +∞)_u × (-3/2, 0)_v` (continuous up to `{v = 0}`) driving four-dimensional pure
-Einstein vacuum colliding-plane-wave spacetimes with prescribed open (`[1, p_*)`, `p_* > 2`) and
-closed (`[1, p_*]`, `p_* ≥ 2`, including critical `[1, 2]`) future continuous Sobolev extension
-spectra:
+`epdDomain2 = (-1, +∞)_u × (-3/2, 0)_v` (continuous up to `{v = 0}`) driving four-dimensional
+expanding polarized `G₂`-symmetric pure Einstein vacuum metrics in local Szekeres double-null form
+with prescribed half-open (`[1, p_*)`, `p_* > 2`) and closed (`[1, p_*]`, `p_* ≥ 2`, including
+`[1, 2]`) future continuous Sobolev extension spectra:
 
 * Spectral weights `epdWeight p_star α` and monotone power-logarithmic horizon envelopes
-  `epdEnv p_star α` with subcritical `L^p` bounds (`p < p_*`), critical `L^{p_*}` integrability at
+  `epdEnv p_star α` (`r^{-1/p_*}` for `α = 0` and `r^{-1/p_*} (4 - log(min r 1))^{-2/p_*}` for
+  `α = 2 / p_*`) with subcritical `L^p` bounds (`p < p_*`), critical `L^{p_*}` integrability at
   `α = 2 / p_*`, and non-`L^p` curvature tail blow-up (`not_memLp_integral_epdRlowClamped`).
 * Parametric Euler–Poisson–Darboux integral family `epdInt w a b u v`, joint `C^∞` smoothness,
   horizon continuity for `b = -1/2`, exact hyperbolic wave identity `epdInt_wave_eq`, and sharp
   upper/lower horizon asymptotics (`epdInt_half_le`, `epdInt_v1_le`, `epdInt_v2_ge`).
-* Colliding-wave shear `psiEpd` with global cubic-vs-linear curvature domination
-  (`psiEpd_cubic_le_half_d2v`) and Path-2 lapse exponent `etaEpd` with joint `C^∞` smoothness,
+* Polarized shear `psiEpd` with global cubic-vs-linear curvature domination
+  (`psiEpd_cubic_le_half_d2v`) and lapse exponent `etaEpd` with joint `C^∞` smoothness,
   continuity up to `{v = 0}`, and exact Einstein vacuum constraint derivatives.
 -/
 
@@ -165,7 +166,7 @@ lemma rpow_anti_of_nonpos {x y b : ℝ} (hx : 0 < x) (hxy : x ≤ y) (hb : b ≤
   exact inv_anti₀ (Real.rpow_pos_of_pos hx _)
     (Real.rpow_le_rpow hx.le hxy (by linarith))
 
-/-- Admissible `(p_*, α)` exponent pairs for the unified Euler–Poisson–Darboux colliding-wave
+/-- Admissible `(p_*, α)` exponent pairs for the unified Euler–Poisson–Darboux polarized Szekeres
 family:
 * `2 < p_* ∧ α = 0` realizes the half-open future Sobolev spectrum `[1, p_*)`;
 * `2 ≤ p_* ∧ α = 2 / p_*` realizes the closed future Sobolev spectrum `[1, p_*]` (including
@@ -293,12 +294,6 @@ lemma epdEnv_nonneg (p_star α r : ℝ) : 0 ≤ epdEnv p_star α r := by
   · exact mul_nonneg (Real.rpow_nonneg hr.le _)
       (Real.rpow_nonneg (by linarith [four_le_sub_log_min hr]) _)
   · exact le_rfl
-
-lemma epdEnv_pos (p_star α : ℝ) {r : ℝ} (hr : 0 < r) : 0 < epdEnv p_star α r := by
-  unfold epdEnv
-  simp only [hr, ↓reduceIte]
-  exact mul_pos (Real.rpow_pos_of_pos hr _)
-    (Real.rpow_pos_of_pos (by linarith [four_le_sub_log_min hr]) _)
 
 lemma epdEnv_le_rpow {p_star α : ℝ} (h : ValidEpdParams p_star α) {r : ℝ} (hr : 0 < r) :
     epdEnv p_star α r ≤ r ^ (-1 / p_star) := by
@@ -1445,30 +1440,10 @@ lemma epdInt_v2_ge {p_star α : ℝ} (h : ValidEpdParams p_star α)
   exact le_of_eq (by ring)
 
 
-/-! ## Section 3: Colliding-Wave Shear `psiEpd`, Lapse Exponent `etaEpd`, and Curvature Tail -/
+/-! ## Section 3: Polarized Shear `psiEpd`, Lapse Exponent `etaEpd`, and Curvature Tail -/
 
-/-- Horizon lower-bound density
-`R_low(V) = (-V)^{-1 - 1/p_*} (4 - log(-V / (V_max + 1)))^{-α}` on `V ∈ (-V_max, 0)`. -/
-def epdRlow (p_star α V_max V : ℝ) : ℝ :=
-  if V < 0 then
-    (-V) ^ (-1 - 1 / p_star) * (4 - Real.log (-V / (V_max + 1))) ^ (-α)
-  else 0
-
-lemma epdRlow_nonneg {p_star α V_max : ℝ} (hV_max : 0 < V_max) (V : ℝ)
-    (hV_gt : -V_max ≤ V ∨ 0 ≤ V) :
-    0 ≤ epdRlow p_star α V_max V := by
-  unfold epdRlow
-  split_ifs with hV
-  · rcases hV_gt with hgt | hge
-    · have hratio_pos : 0 < -V / (V_max + 1) := div_pos (by linarith) (by linarith)
-      have hratio_le : -V / (V_max + 1) ≤ 1 := by
-        rw [div_le_one (by linarith)]; linarith
-      have hlog : Real.log (-V / (V_max + 1)) ≤ 0 := Real.log_nonpos hratio_pos.le hratio_le
-      exact mul_nonneg (Real.rpow_nonneg (by linarith) _) (Real.rpow_nonneg (by linarith) _)
-    · linarith
-  · exact le_rfl
-
-/-- Version of `epdRlow` clamped to `(-V_max, 0)` so it is globally non-negative for all `V : ℝ`. -/
+/-- Nonnegative horizon tidal lower-bound density
+`R_low(V) = (-V)^{-1 - 1/p_*} (4 - log(-V / (V_max + 1)))^{-α}` clamped to `V ∈ (-V_max, 0)`. -/
 def epdRlowClamped (p_star α V_max V : ℝ) : ℝ :=
   if V ∈ Set.Ioo (-V_max) 0 then
     (-V) ^ (-1 - 1 / p_star) * (4 - Real.log (-V / (V_max + 1))) ^ (-α)
@@ -1823,12 +1798,6 @@ lemma continuousOn_dpsiEpd_u {p_star α : ℝ} (h : ValidEpdParams p_star α) :
       (Set.Ioi (-1) ×ˢ Set.Icc (-1) 0) :=
   continuousOn_const.mul
     (continuousOn_epdInt_half (measurable_epdWeight p_star α) (epdWeight_abs_le_one h) (-3 / 2))
-
-lemma continuousOn_d2psiEpd_uu {p_star α : ℝ} (h : ValidEpdParams p_star α) :
-    ContinuousOn (fun p : ℝ × ℝ => d2psiEpd_uu p_star α p.1 p.2)
-      (Set.Ioi (-1) ×ˢ Set.Icc (-1) 0) :=
-  continuousOn_const.mul
-    (continuousOn_epdInt_half (measurable_epdWeight p_star α) (epdWeight_abs_le_one h) (-5 / 2))
 
 lemma hasDerivAt_psiEpd_u {p_star α : ℝ} (h : ValidEpdParams p_star α)
     {u v : ℝ} (hu : -1 < u) (hv : v ∈ Set.Ioo (-3 / 2 : ℝ) 0) :

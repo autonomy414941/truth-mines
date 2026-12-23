@@ -4,21 +4,17 @@ public import TruthMines.StrongCosmicCensorship.DoubleNullCurvatureObstruction
 public import Mathlib.MeasureTheory.Function.Jacobian
 
 /-!
-# Diagonal Double-Null Horizon Domains, Causal Diamonds, Curvature Formulas, and Reflection Extensions
+# Diagonal Double-Null Horizon Domains, Causal Diamonds, and Curvature Formulas
 
 Shared geometric and analytical infrastructure on the four-dimensional future horizon domain
-`futureHorizonDomain4 = (-1, +∞)_u × (-1, 0)_v × ℝ²` for Main Theorems II and III:
+`futureHorizonDomain4 = (-1, +∞)_u × (-1, 0)_v × ℝ²` for Main Theorems 1A and 1B:
 
-1. Downward monotonicity of `HasWeakChartDerivativesInLpLoc4`, `IsFutureC0W1pLocExtendible4`, and
-   `futureSobolevSpectrum4` (`1 ≤ p₁ ≤ p₂`).
-2. Connected open horizon and two-sided reflection domains (`futureHorizonDomain4`,
+1. Connected open horizon and two-sided reflection domains (`futureHorizonDomain4`,
    `extHorizonDomain4 V_max`), diagonal double-null Lorentzian realization (`DiagDoubleNullData4`),
    and compact smooth causal diamonds (`DiagDoubleNullData4.hasCompactCausalDiamonds`).
-3. Exact coordinate Christoffel symbols, Riemann/Ricci tensors, lowered Riemann components, and a
-   general constructor for `IntrinsicDoubleNullTidalStructure4` on diagonal double-null spacetimes.
-4. General even-reflection `C⁰ ∩ W^{1,p}_{loc}` future extension theorem across `{w = 0}` onto
-   `extHorizonDomain4 V_max` across the entire maximal `C^∞` atlas via `C^∞` regularized reflection
-   `w ↦ -√(w² + ε²)` and monotone `L^p` envelope domination.
+2. Exact coordinate Christoffel symbols, Riemann/Ricci tensors, lowered Riemann components, and a
+   general constructor (`ExpDiagDoubleNullData4.mkTidalStructure`) for
+   `IntrinsicDoubleNullTidalStructure4` on diagonal double-null spacetimes.
 -/
 
 @[expose] public noncomputable section
@@ -41,47 +37,7 @@ open TruthMines.BlackHoleUniqueness.ManifoldKilling.OpenModel
 
 local notation "I₄" => 𝓘(ℝ, Vec4)
 
-/-! ## Section 1: Sobolev Spectrum Monotonicity and Open Horizon Domains -/
-
-/-- Distributional `W^{1,p}_{loc}` chart regularity is monotone decreasing in the integrability
-exponent `1 ≤ p₁ ≤ p₂` on compact sets. -/
-theorem hasWeakChartDerivativesInLpLoc4_mono
-    {M_ext : Type*} [TopologicalSpace M_ext] [ChartedSpace Vec4 M_ext] [IsManifold I₄ ∞ M_ext]
-    {g_ext : ContinuousLorentzianMetric4 M_ext} {p₁ p₂ : ℝ}
-    (_hp₁ : 1 ≤ p₁) (hpp : p₁ ≤ p₂)
-    (h : HasWeakChartDerivativesInLpLoc4 g_ext p₂) :
-    HasWeakChartDerivativesInLpLoc4 g_ext p₁ := by
-  intro c hc
-  obtain ⟨D, hLp, hweak⟩ := h c hc
-  refine ⟨D, fun K hK hKc σ μ ν => ?_, hweak⟩
-  let : IsFiniteMeasure (volume.restrict K) :=
-    ⟨(volume.restrict_apply_univ K).trans_lt hK.measure_lt_top⟩
-  exact (hLp K hK hKc σ μ ν).mono_exponent
-    (ENNReal.ofReal_le_ofReal hpp)
-
-/-- Future `C⁰ ∩ W^{1,p}_{loc}` extendibility is downward-monotone in `p`: if `(M, g, T)` is
-future `C⁰ ∩ W^{1,p₂}_{loc}`-extendible and `1 ≤ p₁ ≤ p₂`, then `(M, g, T)` is future
-`C⁰ ∩ W^{1,p₁}_{loc}`-extendible. -/
-theorem isFutureC0W1pLocExtendible4_mono
-    {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
-    {g : LorentzianMetric I₄ M} {T : TimeOrientation4 g} {p₁ p₂ : ℝ}
-    (hp₁ : 1 ≤ p₁) (hpp : p₁ ≤ p₂)
-    (h : IsFutureC0W1pLocExtendible4 g T p₂) :
-    IsFutureC0W1pLocExtendible4 g T p₁ := by
-  rcases h with ⟨M_ext, ts, hT2, cs, hMan, hConn, g_ext, ι, hw2, hfb⟩
-  let : TopologicalSpace M_ext := ts
-  let : ChartedSpace Vec4 M_ext := cs
-  exact ⟨M_ext, ts, hT2, cs, hMan, hConn, g_ext, ι,
-    ⟨hp₁, hw2.toC0, hasWeakChartDerivativesInLpLoc4_mono hp₁ hpp hw2.weak_w1p⟩, hfb⟩
-
-/-- `futureSobolevSpectrum4 g T` is downward-closed inside `[1, ∞)`. -/
-theorem futureSobolevSpectrum4_downward_closed
-    {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
-    {g : LorentzianMetric I₄ M} {T : TimeOrientation4 g} {p₁ p₂ : ℝ}
-    (hp₁ : 1 ≤ p₁) (hpp : p₁ ≤ p₂)
-    (hp₂_mem : p₂ ∈ futureSobolevSpectrum4 g T) :
-    p₁ ∈ futureSobolevSpectrum4 g T :=
-  ⟨hp₁, isFutureC0W1pLocExtendible4_mono hp₁ hpp hp₂_mem.2⟩
+/-! ## Section 1: Open Horizon Domains -/
 
 /-- Future outgoing-complete double-null open horizon domain
 `(-1, +∞)_u × (-1, 0)_v × ℝ² = {z ∈ ℝ⁴ | -1 < z₀ ∧ -1 < z₁ ∧ z₁ < 0}`. -/

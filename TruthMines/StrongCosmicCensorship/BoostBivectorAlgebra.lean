@@ -21,7 +21,7 @@ in any nearly-Minkowski extension chart (`|G_inv a b - η⁻¹_{ab}| ≤ 1 / 500
    `Ŵ_A = (ξ 0)⁻¹ • (-ξ ∧ e_A)` satisfy `39 / 10 ≤ bivectorFrobSq4 Ŵ_A ≤ 41 / 10`,
    `|⟨Ŵ₂, Ŵ₃⟩_F| ≤ 1 / 20`, and principal Weyl contraction coefficient `≥ 30` across arbitrary
    `SO⁺(1, 3)` boosts (with zero square roots or trigonometric functions).
-4. `coframe_time_monotone_and_boost_bounds4` and `boost_damped_curvature_contraction_lower4`:
+4. `coframe_time_monotone_and_boost_bounds4` and `boost_damped_orthonormal_curvature_lower4`:
    From the exact `(0, 0)` Gram identity `G 0 0 = 2 (w₀ 0)(ξ 0) + (e₂ 0)² + (e₃ 0)²`, we obtain
    strict monotonicity `-w₀ 0 > 0` whenever `G 0 0 < 0` and `ξ 0 > 0`, linear boost control
    `(e₂ 0)² + (e₃ 0)² ≤ -2 (w₀ 0)(ξ 0)`, and uniform `(1 + q)⁻⁴`-damped bounds on all
@@ -186,19 +186,6 @@ theorem null_covector_norm_bounds4 {G_inv : Matrix (Fin 4) (Fin 4) ℝ}
   rw [hmink] at hpert2
   have habs := abs_le.mp hpert2
   constructor <;> linarith
-
-theorem null_covector_zero_ne_zero4 {G_inv : Matrix (Fin 4) (Fin 4) ℝ}
-    (hclose : ∀ a b : Fin 4, |G_inv a b - minkowskiInvMat4 a b| ≤ (1 / 500 : ℝ))
-    {ξ : Fin 4 → ℝ} (hnull : covectorPair4 G_inv ξ ξ = 0) (hne : ∃ a : Fin 4, ξ a ≠ 0) :
-    ξ 0 ≠ 0 := by
-  intro h0
-  have hupp := (null_covector_norm_bounds4 hclose hnull).2
-  rw [h0] at hupp
-  rcases hne with ⟨a, ha⟩
-  have hpos : 0 < (ξ a) ^ 2 := sq_pos_of_ne_zero ha
-  have hle : (ξ a) ^ 2 ≤ ∑ b : Fin 4, (ξ b) ^ 2 :=
-    Finset.single_le_sum (fun b _ => sq_nonneg (ξ b)) (Finset.mem_univ a)
-  linarith
 
 /-- Uniform `SO⁺(1, 3)` boost-invariant Frobenius norm and near-orthogonality bounds for the two
 normalized incoming null bivectors `Ŵ₁ = (ξ 0)⁻¹ (-ξ ∧ e₁)` and `Ŵ₂ = (ξ 0)⁻¹ (-ξ ∧ e₂)`. -/

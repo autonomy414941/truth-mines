@@ -179,11 +179,6 @@ def graphShearEquiv4 (f : Vec3 → ℝ) (hf : Measurable f) : (ℝ × Vec3) ≃�
     graphShearEquiv4 f hf p = joinTimeSpatial4 (f p.2 - p.1) p.2 := by
   simp [graphShearEquiv4, shearProdEquiv]
 
-@[simp] lemma graphShearEquiv4_symm_apply (f : Vec3 → ℝ) (hf : Measurable f) (y : Vec4) :
-    (graphShearEquiv4 f hf).symm y = (f (spatialProj4 y) - y 0, spatialProj4 y) := by
-  apply (graphShearEquiv4 f hf).injective
-  simp [graphShearEquiv4_apply]
-
 lemma measurePreserving_graphShearEquiv4 (f : Vec3 → ℝ) (hf : Measurable f) :
     MeasurePreserving (graphShearEquiv4 f hf) volume volume :=
   (measurePreserving_shearProdEquiv f hf).trans measurePreserving_joinTimeSpatialEquiv4

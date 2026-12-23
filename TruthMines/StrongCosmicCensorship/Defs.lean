@@ -13,7 +13,7 @@ public import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 # Low-Regularity `C⁰ ∩ W^{1,p}_{loc}` Lorentzian Extensions and Non-PP-Wave Curvature Obstructions
 
 Core geometric definitions for four-dimensional low-regularity Sobolev inextendibility (`2 < p < ∞`)
-and non-special-holonomy pure-vacuum colliding-plane-wave Sobolev extension spectra:
+and non-special-holonomy expanding polarized `G₂`-symmetric pure-vacuum Sobolev extension spectra:
 
 * Intrinsic continuous index-one Lorentzian metrics (`ContinuousLorentzianMetric4`) on arbitrary
   smooth four-manifolds `M_ext`, chart component matrices (`cMetricInChart4`), and distributional
@@ -28,9 +28,12 @@ and non-special-holonomy pure-vacuum colliding-plane-wave Sobolev extension spec
   `4 × 4` bivectors (`bivectorFrobSq4`), and
   shifted Lipschitz-graph curvature integrals (`shiftedCurvatureIntegral4`, explicitly defined as a
   chart-coordinate Euclidean component sum).
-* Four-dimensional Szekeres colliding-plane-wave coordinate metrics (`collidingWaveMetric4`),
-  instantiated in `CollidingWaveVacuum.lean` for Euler–Poisson–Darboux kernel superpositions with
-  trivial lowered Riemann bivector kernel (`collidingVacuum_riemannBivector_ker_trivial`).
+* Four-dimensional expanding polarized `G₂`-symmetric coordinate metrics in local Szekeres
+  double-null form (`polarizedSzekeresMetric4`, with transverse area `3 + u + v` increasing
+  strictly to the future in both null directions rather than focusing to zero as in a plane-wave
+  collision interaction region), instantiated in `PolarizedSzekeresVacuum.lean` for
+  Euler–Poisson–Darboux kernel superpositions with trivial lowered Riemann bivector kernel
+  (`polarizedSzekeresVacuum_riemannBivector_ker_trivial`).
 -/
 
 @[expose] public noncomputable section
@@ -204,15 +207,21 @@ def shiftedCurvatureIntegral4
         T_test (joinTimeSpatial4 (f y' - s) y') a b c d *
           loweredRiemann4 g_chart (joinTimeSpatial4 (f y' - s) y') a b c d)
 
-/-- Four-dimensional Szekeres colliding-plane-wave coordinate metric
+/-- Four-dimensional expanding polarized `G₂`-symmetric coordinate metric in local Szekeres
+double-null form
 `g_{η,ψ} = -2 e^{2 η(u, v)} du dv + (3 + u + v)(e^{2 ψ(u, v)} dx² + e^{-2 ψ(u, v)} dy²)`
-in coordinates `(u, v, x, y) = (x₀, x₁, x₂, x₃)`. Whenever `ψ` solves the Euler–Poisson–Darboux
-wave equation `2(3 + u + v) ψ_{uv} + ψ_u + ψ_v = 0` and `η` satisfies
+in coordinates `(u, v, x, y) = (x₀, x₁, x₂, x₃)`. Because the transverse area factor `3 + u + v`
+increases strictly to the future along both null directions `∂_u` and `∂_v` on
+`(-1, +∞)_u × (-1, 0)_v × ℝ²`, this represents an expanding polarized `G₂`-symmetric vacuum
+region (Gowdy/Einstein–Rosen type) rather than a focusing colliding-plane-wave interaction region.
+Whenever `ψ` solves the Euler–Poisson–Darboux wave equation
+`2(3 + u + v) ψ_{uv} + ψ_u + ψ_v = 0` and `η` satisfies
 `η_u = -1/(4(3 + u + v)) + (3 + u + v) ψ_u²`, `η_v = -1/(4(3 + u + v)) + (3 + u + v) ψ_v²`,
-`collidingWaveMetric4 η ψ` satisfies the Einstein vacuum equations; for the Euler–Poisson–Darboux
-kernel family `collidingVacuumMetric4` in `CollidingWaveVacuum.lean`, its lowered Riemann bivector
-operator has trivial kernel (`collidingVacuum_riemannBivector_ker_trivial`). -/
-def collidingWaveMetric4 (η ψ : ℝ → ℝ → ℝ) : Sym2Field4 := fun x =>
+`polarizedSzekeresMetric4 η ψ` satisfies the Einstein vacuum equations; for the
+Euler–Poisson–Darboux kernel family `polarizedSzekeresVacuumMetric4` in
+`PolarizedSzekeresVacuum.lean`, its lowered Riemann bivector operator has trivial kernel
+(`polarizedSzekeresVacuum_riemannBivector_ker_trivial`). -/
+def polarizedSzekeresMetric4 (η ψ : ℝ → ℝ → ℝ) : Sym2Field4 := fun x =>
   let u := x 0
   let v := x 1
   let U := 3 + u + v
