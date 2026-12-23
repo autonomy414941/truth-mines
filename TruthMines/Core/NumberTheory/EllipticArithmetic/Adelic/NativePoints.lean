@@ -1,20 +1,20 @@
 module
 
-public import TruthMines.Core.NumberTheory.EllipticArithmetic.Archimedean.ComplexGaugeHaar
-public import TruthMines.Core.NumberTheory.EllipticArithmetic.Archimedean.RealPointHaar
-public import TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction.FinitePlacePointCharts
-public import TruthMines.Core.NumberTheory.EllipticArithmetic.Heights.LocalNeronHeightCertified
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.AffinePointBaseChange
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.Archimedean.PointAdditionTopology
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.Archimedean.PointCompactificationBorel
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction.LocalPointArcs
 public import TruthMines.Core.NumberTheory.Arith.Place.Approx
 
 /-!
 # Native local elliptic points at every place
 
 The point group is the existing affine Weierstrass point type over the
-completion. At finite places its ordinary compact topology is compared to
-the intrinsic metric on a minimal equation; at infinite places it is
-transported through the actual isometric completion equivalences. The
-resulting adelic group is the topological product of these native compact
-groups, with their ordinary Borel spaces.
+completion. Local arcs give the ordinary compact Hausdorff topological
+group at every place. The affine chart maps implement the field and
+equation changes subsequently used to transport the local measures. The
+adelic group is the product of the native compact groups with their
+ordinary Borel spaces.
 -/
 
 @[expose] public section
@@ -31,6 +31,7 @@ open scoped Classical
 
 namespace TruthMines.Core.NumberTheory.EllipticArithmetic.Adelic
 
+/-- Extend the homeomorphism of actual affine loci by their common point at infinity. -/
 def pointHomeomorphOfAffine {F L : Type*} [NormedField F] [NormedField L]
     (W : WeierstrassCurve F) [W.IsElliptic] (V : WeierstrassCurve L) [V.IsElliptic]
     (h : NativeAffineLocus W ≃ₜ NativeAffineLocus V) :
@@ -47,6 +48,7 @@ section Completion
 variable {A F L : Type*} [Field A] [NormedField F] [NormedField L]
     [Algebra A F] [Algebra A L]
 
+/-- The actual affine equation loci are carried across an isometric field equivalence. -/
 def baseChangeAffineHomeomorph (W : WeierstrassCurve A) (e : F ≃ₐ[A] L)
     (he : Isometry e) :
     NativeAffineLocus (W.baseChange F) ≃ₜ NativeAffineLocus (W.baseChange L) := by
@@ -70,6 +72,7 @@ def baseChangeAffineHomeomorph (W : WeierstrassCurve A) (e : F ≃ₐ[A] L)
   · exact ((hi.continuous.comp (continuous_fst.comp continuous_subtype_val)).prodMk
       (hi.continuous.comp (continuous_snd.comp continuous_subtype_val))).subtype_mk _
 
+/-- An isometric equivalence of extension fields identifies their topological point groups. -/
 def completionPointHomeomorph (W : WeierstrassCurve A) [W.IsElliptic] (e : F ≃ₐ[A] L)
     (he : Isometry e) :
     letI : TopologicalSpace (W.baseChange F).toAffine.Point :=
@@ -94,6 +97,7 @@ section FiniteOrArchimedean
 
 variable {F : Type*} [NormedField F]
 
+/-- An admissible coordinate change is a homeomorphism of the genuine affine loci. -/
 def changeAffineHomeomorph (C : VariableChange F) (W : WeierstrassCurve F) :
     NativeAffineLocus (C • W) ≃ₜ NativeAffineLocus W := by
   let f : NativeAffineLocus (C • W) → NativeAffineLocus W := fun x ↦
@@ -119,6 +123,7 @@ def changeAffineHomeomorph (C : VariableChange F) (W : WeierstrassCurve F) :
     unfold variableChangeXInv variableChangeYInv
     fun_prop
 
+/-- A change of Weierstrass variables preserves the usual point topology. -/
 def pointChangeHomeomorph (C : VariableChange F) (W : WeierstrassCurve F) [W.IsElliptic] :
     letI : TopologicalSpace (C • W).toAffine.Point :=
       nativePointAffineCompactificationTopology (C • W)
@@ -185,6 +190,7 @@ private theorem onePointProperSecondCountable (X : Type*) [MetricSpace X] [Prope
 
 variable {K : Type*} [Field K] [NumberField K]
 
+/-- The isometric real completion identification as an algebra equivalence over the number field. -/
 def archCompletionReal (v : InfinitePlace K) (h : v.IsReal) :
     letI : Algebra K ℝ := (InfinitePlace.embedding_of_isReal h).toAlgebra
     (Place.inf v).Completion ≃ₐ[K] ℝ := by
@@ -192,6 +198,7 @@ def archCompletionReal (v : InfinitePlace K) (h : v.IsReal) :
   exact { __ := (Place.Infinity.equivReal h).toRingEquiv
           commutes' := Place.Infinity.equivReal_algebraMap h }
 
+/-- The isometric complex completion identification as an algebra equivalence over the number field. -/
 def archCompletionComplex (v : InfinitePlace K) (h : v.IsComplex) :
     letI : Algebra K ℂ := v.embedding.toAlgebra
     (Place.inf v).Completion ≃ₐ[K] ℂ := by
@@ -199,14 +206,7 @@ def archCompletionComplex (v : InfinitePlace K) (h : v.IsComplex) :
   exact { __ := (Place.Infinity.equivComplex h).toRingEquiv
           commutes' := Place.Infinity.equivComplex_algebraMap h }
 
-private theorem topologicalGroupOfHomeomorphicAddEquiv {G H : Type*} [AddGroup G] [AddGroup H]
-    [TopologicalSpace G] [TopologicalSpace H] [IsTopologicalAddGroup H]
-    (e : G ≃+ H) (f : G ≃ₜ H) (hef : ∀ x, e x = f x) : IsTopologicalAddGroup G := by
-  have hi : Topology.IsInducing e := by
-    rw [show (e : G → H) = f from funext hef]
-    exact f.isInducing
-  exact hi.isTopologicalAddGroup e
-
+/-- The existing Weierstrass point group over the actual completion. -/
 abbrev NativeCompletionPoint (W : WeierstrassCurve K) (v : Place K) :=
   (W.baseChange v.Completion).toAffine.Point
 
@@ -214,7 +214,7 @@ scoped instance localPointTopology (W : WeierstrassCurve K) [W.IsElliptic] (v : 
     TopologicalSpace (NativeCompletionPoint W v) :=
   nativePointAffineCompactificationTopology (W.baseChange v.Completion)
 
-scoped instance localPointMeasure (W : WeierstrassCurve K) [W.IsElliptic] (v : Place K) :
+scoped instance localPointMeasurableSpace (W : WeierstrassCurve K) [W.IsElliptic] (v : Place K) :
     MeasurableSpace (NativeCompletionPoint W v) :=
   nativePointAmbientBorel (W.baseChange v.Completion)
 
@@ -240,65 +240,32 @@ scoped instance localPointSecondCountable (W : WeierstrassCurve K) [W.IsElliptic
     onePointProperSecondCountable _
   exact (nativePointAffineCompactificationHomeomorph V).secondCountableTopology
 
-private theorem localPointGroupArch (W : WeierstrassCurve K) [W.IsElliptic] (v : InfinitePlace K) :
-    IsTopologicalAddGroup (NativeCompletionPoint W (Place.inf v)) := by
-  rcases v.isReal_or_isComplex with hr | hc
-  · let : Algebra K ℝ := (InfinitePlace.embedding_of_isReal hr).toAlgebra
-    let : TopologicalSpace (W.baseChange ℝ).toAffine.Point :=
-      nativePointAffineCompactificationTopology (W.baseChange ℝ)
-    let : IsTopologicalAddGroup (W.baseChange ℝ).toAffine.Point :=
-      nativeRealPointTopologicalAddGroup (W.baseChange ℝ)
-    let e := archCompletionReal v hr
-    let f := completionPointHomeomorph W e (Place.Infinity.isometry_equivReal hr)
-    have heq : (f : NativeCompletionPoint W (Place.inf v) →
-        (W.baseChange ℝ).toAffine.Point) = Affine.Point.map (W' := W.toAffine) e.toAlgHom :=
-      funext (completionPointHomeomorph_apply W e (Place.Infinity.isometry_equivReal hr))
-    let eadd : NativeCompletionPoint W (Place.inf v) ≃+ (W.baseChange ℝ).toAffine.Point :=
-      AddEquiv.ofBijective (Affine.Point.map (W' := W.toAffine) e.toAlgHom) (heq ▸ f.bijective)
-    exact topologicalGroupOfHomeomorphicAddEquiv eadd f
-      (fun P ↦ (completionPointHomeomorph_apply W e (Place.Infinity.isometry_equivReal hr) P).symm)
-  · let : Algebra K ℂ := v.embedding.toAlgebra
-    let : TopologicalSpace (W.baseChange ℂ).toAffine.Point :=
-      nativePointAffineCompactificationTopology (W.baseChange ℂ)
-    let : IsTopologicalAddGroup (W.baseChange ℂ).toAffine.Point :=
-      complexPointTopologicalAddGroup (W.baseChange ℂ)
-    let e := archCompletionComplex v hc
-    let f := completionPointHomeomorph W e (Place.Infinity.isometry_equivComplex hc)
-    have heq : (f : NativeCompletionPoint W (Place.inf v) →
-        (W.baseChange ℂ).toAffine.Point) = Affine.Point.map (W' := W.toAffine) e.toAlgHom :=
-      funext (completionPointHomeomorph_apply W e (Place.Infinity.isometry_equivComplex hc))
-    let eadd : NativeCompletionPoint W (Place.inf v) ≃+ (W.baseChange ℂ).toAffine.Point :=
-      AddEquiv.ofBijective (Affine.Point.map (W' := W.toAffine) e.toAlgHom) (heq ▸ f.bijective)
-    exact topologicalGroupOfHomeomorphicAddEquiv eadd f
-      (fun P ↦ (completionPointHomeomorph_apply W e (Place.Infinity.isometry_equivComplex hc) P).symm)
-
-private theorem localPointGroupFin (W : WeierstrassCurve K) [W.IsElliptic] (v : FinPlace K) :
-    IsTopologicalAddGroup (NativeCompletionPoint W (Place.fin v)) := by
-  let : Fact v.resPrime.val.Prime := ⟨v.resPrime.property⟩
-  let w : PPlace K v.resPrime.val := ⟨v,rfl⟩
-  let V := W.baseChange w.place.Completion
-  let C : MinimalizingHeightChangeAtPPlace w W := chooseMinimalizingHeightChangeAtPPlace w W
-  let : (C.val • V).IsMinimal (Local.integers w.place.Completion) := C.property
-  let : TopologicalSpace (C.val • V).toAffine.Point :=
-    nativePointAffineCompactificationTopology (C.val • V)
-  let : IsTopologicalAddGroup (C.val • V).toAffine.Point := by
-    change @IsTopologicalAddGroup (C.val • V).toAffine.Point
-      (nativePointAffineCompactificationTopology (C.val • V)) _
-    rw [← finitePlacePointTopology_eq_affineCompactification w (C.val • V)]
-    exact finitePlacePointMetric_topologicalGroup w (C.val • V)
-  let f := pointChangeHomeomorph C.val V
-  let e := variableChangePointEquiv C.val V
-  refine topologicalGroupOfHomeomorphicAddEquiv e.symm f.symm ?_
-  intro P
-  apply f.injective
-  exact (pointChangeHomeomorph_apply C.val V (e.symm P)).trans
-    ((e.apply_symm_apply P).trans (f.apply_symm_apply P).symm)
-
+/-- At each completion the local arc theorem supplies affine points with
+two different abscissas. One lies outside the closed abscissa fiber of
+the other, since the identity is in that open complement. -/
 scoped instance localPointGroup (W : WeierstrassCurve K) [W.IsElliptic] (v : Place K) :
-    IsTopologicalAddGroup (NativeCompletionPoint W v) :=
-  match v with
-  | .inf z => localPointGroupArch W z
-  | .fin z => localPointGroupFin W z
+    IsTopologicalAddGroup (NativeCompletionPoint W v) := by
+  let V := W.baseChange v.Completion
+  let : V.IsElliptic := inferInstanceAs (W.baseChange v.Completion).IsElliptic
+  let G := NativeCompletionPoint W v
+  let S := {P : G | (2 : ℕ) • P ≠ 0}
+  have hd : Dense S := nativePoint_nonTwoTorsion_dense V
+  obtain ⟨P, hP⟩ := hd.nonempty
+  cases P with
+  | zero => exact (hP (nsmul_zero _)).elim
+  | some x y hA =>
+    let U := (nativePointCompactifiedX V) ⁻¹' ({(x : OnePoint v.Completion)} : Set _)ᶜ
+    have hU : IsOpen U := isClosed_singleton.isOpen_compl.preimage
+      (nativePointCompactifiedX_continuous V)
+    have hU0 : (0 : G) ∈ U := by
+      change (OnePoint.infty : OnePoint v.Completion) ≠ (x : OnePoint v.Completion)
+      exact OnePoint.infty_ne_coe x
+    obtain ⟨Q, hQ, hUQ⟩ : (U ∩ S).Nonempty := hd.inter_open_nonempty U hU ⟨0,hU0⟩
+    cases Q with
+    | zero => exact (hUQ (nsmul_zero _)).elim
+    | some u w hB =>
+      have hn : x ≠ u := fun h ↦ hQ (by subst u; rfl)
+      exact nativePointTopologicalAddGroup_of_distinct_abscissas V hA hB hn
 
 /-- The topological product of the true local point groups. -/
 abbrev NativeAdelicPoint (W : WeierstrassCurve K) :=

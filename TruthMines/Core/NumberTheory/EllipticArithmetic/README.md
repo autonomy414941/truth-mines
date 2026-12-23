@@ -471,6 +471,42 @@ uses the same integral without constructing the point-group Haar
 measure. This is a local measure identity, not complex uniformization
 or a global BSD identity.
 
+### Adelic Tamagawa gauge and volume
+
+[Adelic/NativePoints.lean](Adelic/NativePoints.lean) uses the native
+Weierstrass point group over each actual number-field completion, with
+the ordinary compact topology, and takes their topological product.
+[Adelic/FiniteChoice.lean](Adelic/FiniteChoice.lean) proves that the
+finite chart normalization and the choice of minimal equation give the
+same corrected Haar measure. The identity formal disk has mass one
+divided by the residue cardinality before Euler correction.
+
+[Adelic/ProductGauge.lean](Adelic/ProductGauge.lean) gives the product
+of the Euler-corrected local gauges, including its Haar property and
+finite-coordinate box formula. The real and complex factors are the
+existing differential gauges transported to the completions. Almost
+all finite factors have mass one: the ordinary integral model has
+good reduction and unit discriminant there. At the remaining finite
+places the exact mass is the smooth-reduction index times the inverse
+local modulus of the minimalizing coefficient. The modulus uses the
+local degree, since the field norm extends the rational p-adic norm.
+
+The normalized volume is the archimedean product times the product
+of finite smooth-reduction indices and the product of local
+differential scales, divided by the square root of the absolute
+number-field discriminant. This is the minimal-Weierstrass form of
+[Conrad, §6, (6.1)–(6.3)](https://math.stanford.edu/~conrad/BSDseminar/Notes/L3.pdf#page=19):
+the discriminant factor is the classical normalization, not a new
+calculation of the additive adele quotient covolume.
+[Adelic/DifferentialScaling.lean](Adelic/DifferentialScaling.lean)
+proves that any nonzero global scalar multiple of the fixed invariant
+differential gives the same normalized measure by the product formula.
+[AdelicGaugeVolume.lean](../../../CyclicCubicTwoPartBsd/AdelicGaugeVolume.lean)
+identifies the archimedean factors with the existing BSD scalar
+periods. The theorem does not identify schematic Néron component
+groups, compare the functor of points over the adele ring, or assert
+the conjectural BSD formula.
+
 ### Gauge measure on the smooth specialization locus
 
 [LocalReduction/InfinityChart.lean](LocalReduction/InfinityChart.lean) proves

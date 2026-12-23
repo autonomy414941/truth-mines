@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Heights.LocalNeronFiniteFormula
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Heights.LocalTateModelBounds
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction.IntegralGoodModel
 
 /-!
 # Certified Tate–Silverman evaluation over number fields
@@ -40,32 +41,12 @@ variable {p : ℕ} [Fact p.Prime] (v : PPlace A p)
 local notation "K" => v.place.Completion
 local notation "O" => integers K
 
-private theorem valuation_eq_one_of_norm_one (x : K) (hx : ‖x‖ = 1) :
-    (IsDiscreteValuationRing.maximalIdeal O).valuation K x = 1 := by
-  let I := IsDiscreteValuationRing.maximalIdeal O
-  let X : O := ⟨x, mem_integers.mpr hx.le⟩
-  have hle : I.valuation K x ≤ 1 := valuation_le_one I X
-  refine le_antisymm hle (le_of_not_gt fun hlt ↦ ?_)
-  have hmem := (valuation_lt_one_iff_mem I X).mp hlt
-  exact hx.not_lt ((mem_maximalIdeal_iff_norm (x := X)).mp hmem)
-
-private theorem minimal_of_integral_unit_disc (W : WeierstrassCurve K) [W.IsIntegral O]
-    (hD : ‖W.Δ‖ = 1) : W.IsMinimal O := by
-  let I := IsDiscreteValuationRing.maximalIdeal O
-  have hD' : I.valuation K W.Δ = 1 := valuation_eq_one_of_norm_one v W.Δ hD
-  refine ⟨⟨by simpa only [one_smul] using (inferInstance : W.IsIntegral O), ?_⟩⟩
-  intro C hC _
-  change (valuation_Δ_aux O (C • W)).val ≤ (valuation_Δ_aux O ((1 : VariableChange K) • W)).val
-  rw [one_smul, valuation_Δ_aux_eq_of_isIntegral O (C • W),
-    valuation_Δ_aux_eq_of_isIntegral O W, hD', ← integralModel_Δ_eq O (C • W)]
-  exact valuation_le_one I _
-
 private theorem placeHeight_zero_of_unit_disc_and_integral_x
     (W : WeierstrassCurve K) [W.IsElliptic] [W.IsIntegral O] {x y : K}
     (hP : W.toAffine.Nonsingular x y) (hD : ‖W.Δ‖ = 1) (hx : ‖x‖ ≤ 1) :
     localNeronHeight (NormedField.toAbsoluteValue K) W ⟨Affine.Point.some x y hP, by simp⟩ = 0 := by
-  let : W.IsMinimal O := minimal_of_integral_unit_disc v W hD
-  have hG : W.HasGoodReduction O := { goodReduction := valuation_eq_one_of_norm_one v W.Δ hD }
+  have hG : W.HasGoodReduction O := completionGoodReduction_of_integral_norm_one v W hD
+  let : W.IsMinimal O := hG.toIsMinimal
   have hs := some_mem_placeNativeSmoothReductionSubgroup_of_goodReduction v W hG hP
   rw [finitePlace_localNeronHeight_eq_of_smooth v W hP hs, max_eq_left hx, hD, Real.log_one]
   norm_num
@@ -81,10 +62,8 @@ private theorem numberFieldHeight_zero_of_small_coeffs
   let V := W.baseChange K
   let f := algebraMap A K
   have hNorm (a : A) : ‖f a‖ = v.place.abv a := v.place.norm_algebraMap a
-  have lift (a : A) (ha : v.place.abv a ≤ 1) : ∃ z : O, algebraMap O K z = f a :=
-    ⟨⟨f a, mem_integers.mpr ((hNorm a).le.trans ha)⟩, rfl⟩
-  let : V.IsIntegral O := isIntegral_of_exists_lift O
-    (lift W.a₁ h₁) (lift W.a₂ h₂) (lift W.a₃ h₃) (lift W.a₄ h₄) (lift W.a₆ h₆)
+  let : V.HasGoodReduction O := completionGoodReduction_of_smallCoeffs v W
+    ⟨h₁,h₂,h₃,h₄,h₆,hD⟩
   have hVD : ‖V.Δ‖ = 1 := by
     change ‖(W.map f).Δ‖ = 1
     rw [W.map_Δ]
@@ -261,19 +240,6 @@ theorem localNeronHeight_trunc_model_bounds (v : AbsoluteValue B ℝ)
     (fun Q ↦ (logDuplicationRatio_model_bounds v W Q).2)
 
 end AnalyticTail
-
-/-- The actual local change and its minimality proof at a finite place with
-specified residue characteristic. -/
-abbrev MinimalizingHeightChangeAtPPlace (W : WeierstrassCurve A) :=
-  {C : VariableChange K // (C • W.baseChange K).IsMinimal O}
-
-/-- A minimalizing change selected by Mathlib's DVR minimal-model theorem. -/
-noncomputable def chooseMinimalizingHeightChangeAtPPlace (W : WeierstrassCurve A) :
-    MinimalizingHeightChangeAtPPlace v W := by
-  let E : WeierstrassCurve K := W.baseChange K
-  let T : {C : VariableChange K // (C • E).IsMinimal O} :=
-    ⟨(E.exists_isMinimal O).choose, (E.exists_isMinimal O).choose_spec⟩
-  exact T
 
 /-- Evaluate the exact coordinates on the supplied local equation. -/
 noncomputable def finiteHeightFromMinimalizingChangeAtPPlace (W : WeierstrassCurve A)
