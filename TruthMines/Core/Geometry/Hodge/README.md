@@ -559,6 +559,36 @@ constructed differential sheaf on arbitrary opens.
 
 This establishes the smooth Zariski homology-sheaf comparison in
 [Weibel–Geller, Corollary 0.4 and Section 4](https://www.e-periodica.ch/cntmng?pid=com-001%3A1991%3A66%3A%3A27#page=4)
-in the ordinary envelope model. No scheme hypercohomology
-decomposition, étale cohomology comparison, sheaf-level cap action
-or Todd correction is asserted.
+in the ordinary envelope model. This homology comparison alone does
+not address scheme hypercohomology, the étale cohomology comparison,
+sheaf cap, or a Todd correction.
+
+### Smooth Zariski self-Ext and the cap action
+
+[ZariskiHKRCalculus.lean](HKR/ZariskiHKRCalculus.lean) assembles true
+ordinary diagonal self-Ext in each degree on the same affine chart
+site. The affine scalar-extension maps are the native étale Ext
+maps, not maps defined by transporting the differential forms.
+These maps satisfy descent by the finite projective criterion.
+`ZariskiHKR.siteExtHKRSheafIso` identifies the resulting sheaf with
+the duals of the exterior Kähler modules by intrinsic cohomological
+HKR and the perfect exterior pairing. The dense-subsite equivalence
+carries the additive comparison to the usual Zariski site.
+
+The native Yoneda and Ext-on-Tor cap operations give presheaf maps on
+chartwise tensors. Sheafifying the tensor sources gives the morphisms
+`ZariskiHKR.siteYonedaSheaf` and `ZariskiHKR.siteCapSheaf`. Their
+`_affine_hkr` theorems identify the pullback along the sheafification
+unit with wedge and contraction in all degrees, without division
+or a degree-dependent sign in the native convention. These morphisms
+reuse the native homology sheaves and the established affine étale
+comparison.
+
+Compare [Yekutieli, Theorem 0.3 and Proposition 1.6](https://doi.org/10.4153/CJM-2002-051-8)
+for the sheaf-local diagonal description and
+[Calaque–Rossi–Van den Bergh, Proposition 5.5 and Theorem 7.3](https://annals.math.princeton.edu/wp-content/uploads/annals-v176-n2-p04-p.pdf)
+for precalculus compatibility. This is the local, graded statement
+for the ordinary affine Ext–Tor model over an arbitrary affine base.
+It does not compare the completed cochain complexes, identify signed
+bar cup, or prove the global derived, Dolbeault, or Todd-corrected
+formulas of those approaches.
