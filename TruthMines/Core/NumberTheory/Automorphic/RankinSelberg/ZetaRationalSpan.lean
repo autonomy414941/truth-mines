@@ -48,6 +48,31 @@ noncomputable def rationalEqualRankZetaSpan (v : FinPlace K) {n : ℕ}
     (τ : Representation ℂ (FinitePlaceGL (n+1) v) W) (m : W →ₗ[ℂ] ℂ) : Submodule ℂ (RatFunc ℂ) :=
   Submodule.span ℂ (rationalEqualRankZetaSet v ρ ell τ m)
 
+/-- Rational continuations on a genuine complex right half-plane.
+The numerator is Laurent, the denominator is an ordinary polynomial
+nonvanishing on that half-plane, and the actual integral is absolutely
+convergent there. The later rationality theorem identifies this set with
+the injective real-axis germ description. -/
+noncomputable def rationalEqualRankZetaComplexSet
+    (ρ : Representation ℂ G V) (ell : V →ₗ[ℂ] ℂ)
+    (τ : Representation ℂ G W) (m : W →ₗ[ℂ] ℂ) : Set (RatFunc ℂ) :=
+  {F | ∃ (w : V) (z : W) (Φ : (Fin (n+1) → Fv) → ℂ),
+    IsLocallyConstant Φ ∧ HasCompactSupport Φ ∧
+    ∃ (A : LaurentPolynomial ℂ) (D : Polynomial ℂ) (R : ℝ),
+      D.eval 0 = 1 ∧ F = laurentToRatFunc A / (D : RatFunc ℂ) ∧
+      ∀ s : ℂ, R < s.re →
+        D.eval (finitePlaceLaurentParameter v s : ℂ) ≠ 0 ∧
+        Integrable (equalRankZetaKernel v ρ ell τ m w z Φ s) μ ∧
+        equalRankZeta v ρ ell τ m μ w z Φ s =
+          finitePlaceLaurentEvaluate v A s / D.eval (finitePlaceLaurentParameter v s : ℂ)}
+
+/-- The ordinary complex span of rational continuations on the actual
+complex half-plane, rather than a module span over the Laurent ring. -/
+noncomputable def rationalEqualRankZetaComplexSpan
+    (ρ : Representation ℂ G V) (ell : V →ₗ[ℂ] ℂ)
+    (τ : Representation ℂ G W) (m : W →ₗ[ℂ] ℂ) : Submodule ℂ (RatFunc ℂ) :=
+  Submodule.span ℂ (rationalEqualRankZetaComplexSet v ρ ell τ m)
+
 /-- The eventual absolute convergence required for right translations. -/
 def EqualRankEventuallyIntegrable (v : FinPlace K) {n : ℕ}
     (ρ : Representation ℂ (FinitePlaceGL (n+1) v) V) (ell : V →ₗ[ℂ] ℂ)

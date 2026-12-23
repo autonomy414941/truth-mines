@@ -305,7 +305,10 @@ continuation on its full complex convergence half-plane; injectivity
 makes the rational continuation independent of the chosen numerator and
 denominator. [ZetaRationalSpan.lean](ZetaRationalSpan.lean) uses the
 ordinary complex span of actual rational continuations, not a
-Laurent-module span by definition. [ZetaFractionalIdeal.lean](ZetaFractionalIdeal.lean)
+Laurent-module span by definition. It also defines the full complex
+right-half-plane continuation set, including nonvanishing denominator
+and absolute integrability; the final theorem identifies this set with
+the real-germ description and states its result for the complex span. [ZetaFractionalIdeal.lean](ZetaFractionalIdeal.lean)
 proves Laurent stability from real right translations and contains one
 by the unit test. [LaurentIdeal.lean](LaurentIdeal.lean) clears the common
 ordinary denominator and uses the ordinary polynomial PID and Laurent
