@@ -9,10 +9,10 @@ public import TruthMines.Core.Probability.StatMech.SharpThreshold
 /-!
 # Sharpness of the phase transition for the random-cluster model
 
-Let `G` be a connected, locally finite, vertex-transitive graph with countably many vertices, and let
-`q ≥ 1`. Let `p_c(q)` be the critical probability of the wired random-cluster model, and `θ¹(p, q)`
-the probability that the cluster of the vertex `o` is infinite for the wired measure in infinite
-volume. Then
+Let `G` be a connected, locally finite, vertex-transitive graph with countably many vertices, and
+let `q ≥ 1`. Let `p_c(q)` be the critical probability of the wired random-cluster model, and
+`θ¹(p, q)` the probability that the cluster of the vertex `o` is infinite for the wired measure in
+infinite volume. Then
 
 * for `p < p_c(q)` there is `c > 0` such that for all `n ≥ 1`, for the wired measure on the ball of
   radius `n`, the open cluster of `o` reaches distance `n` with probability at most `exp (-c n)`
@@ -28,8 +28,8 @@ Both statements are first proved for every wiring of the outside (`IsWiring`), i
 vertices off the ball are identified (`exists_escape_le_exp`, `one_sub_exp_le_iInf_escape`).
 
 Proof. Let `θ n` be the probability that `o` is joined to distance `n` for the measure on the ball
-of radius `2 n`. For `k < n` a decision tree explores the clusters which meet the sphere of radius `k`
-around `o`. It reads an edge only if an endpoint `z` is joined to this sphere, hence to distance
+of radius `2 n`. For `k < n` a decision tree explores the clusters which meet the sphere of radius
+`k` around `o`. It reads an edge only if an endpoint `z` is joined to this sphere, hence to distance
 `|k - dist o z|` from `z`. By monotonicity in the volume and transitivity, the sum of these
 probabilities over `k < n` is at most `4 (θ 0 + … + θ (n - 1))`. So the OSSS inequality, summed over
 `k`, and the formula for the derivative in `p` give
@@ -40,8 +40,8 @@ probabilities over `k < n` is at most `4 (θ 0 + … + θ (n - 1))`. So the OSSS
 
 References: H. Duminil-Copin, A. Raoufi and V. Tassion, *Sharp phase transition for the
 random-cluster and Potts models via decision trees*, Ann. of Math. 189 (2019) 75–99, Theorem 1.2 and
-Section 3. There the lower bound is `c (p - p_c)` for `p` close to `p_c`, with a constant `c > 0`
-which is not specified.
+Section 3. There the edges can have weights, and the lower bound is `c (p - p_c)` for `p` close to
+`p_c`, with a constant `c > 0` which is not specified.
 -/
 
 @[expose] public section
@@ -146,8 +146,8 @@ open Classical in
 variable (G) in
 /-- The sum over the edges of the covariances with the event that `o` is joined to distance `n`, for
 the measure on the ball of radius `2 n`. -/
-private noncomputable def sumEdgeCov (H : Finset V → SimpleGraph V) (o : V) (n : ℕ) (p : I) (q : ℝ) :
-    ℝ :=
+private noncomputable def sumEdgeCov (H : Finset V → SimpleGraph V) (o : V) (n : ℕ) (p : I)
+    (q : ℝ) : ℝ :=
   ∑ e ∈ edgesMeeting G (graphBall G o (2 * n)), edgeCov (H (graphBall G o (2 * n)))
     (edgesMeeting G (graphBall G o (2 * n))) p q (H (graphBall G o (2 * n))).edgeSet
     {ω | Escapes G ω Set.univ (graphBall G o n) o} e
@@ -211,7 +211,8 @@ private theorem mul_ballEscape_le (hH : IsWiring G H) (hconn : G.Connected)
       have hle (k : ℕ) : r k s(a, b) ≤ (volumeMeasure G H Λ p q).real (B k a) +
           (volumeMeasure G H Λ p q).real (B k b) := by
         refine le_trans ?_ (measureReal_union_le (B k a) (B k b))
-        rw [volumeMeasure, measureReal_randomCluster_eq_weightedMean hq₀ ((hBm k a).union (hBm k b))]
+        rw [volumeMeasure,
+          measureReal_randomCluster_eq_weightedMean hq₀ ((hBm k a).union (hBm k b))]
         refine div_le_div_of_nonneg_right (Finset.sum_le_sum fun s _ ↦
           mul_le_mul_of_nonneg_left ?_ (hw s).le) (Finset.sum_nonneg fun s _ ↦ (hw s).le)
         change coordIndicator s(a, b) ((T k).queries s) ≤
@@ -311,9 +312,9 @@ private theorem isThresholdFamily_ballEscape (hH : IsWiring G H) (hconn : G.Conn
 
 /-! ## Sharpness for a general wiring of the outside -/
 
-/-- **Exponential decay.** If the probability of a connection from `o` to the outside of `Λ` tends to
-zero as `Λ` increases, for the parameter `p₂`, then at every `p₁ < p₂` it decays exponentially in the
-radius of a ball. -/
+/-- **Exponential decay.** If the probability of a connection from `o` to the outside of `Λ` tends
+to zero as `Λ` increases, for the parameter `p₂`, then at every `p₁ < p₂` it decays exponentially in
+the radius of a ball. -/
 theorem exists_escape_le_exp (hH : IsWiring G H) (hconn : G.Connected)
     (htrans : ∀ x y : V, ∃ φ : G ≃g G, φ x = y) (hq : 1 ≤ q) (o : V) (hp : p₁ < p₂)
     (h₀ : ⨅ Λ, (volumeMeasure G H Λ p₂ q).real {ω | Escapes G ω Set.univ Λ o} = 0) :
@@ -434,8 +435,8 @@ private theorem exists_lt_theta_eq_zero {ξ : Set (Sym2 V)}
   exact ⟨p', hlt, hp'⟩
 
 /-- **Exponential decay in the subcritical phase** of the random-cluster model with `q ≥ 1`
-(Duminil-Copin–Raoufi–Tassion). For `p < p_c(q)` the probability that the open cluster of `o` reaches
-distance `n`, for the wired measure on the ball of radius `n`, is at most `exp (-c n)`. -/
+(Duminil-Copin–Raoufi–Tassion). For `p < p_c(q)` the probability that the open cluster of `o`
+reaches distance `n`, for the wired measure on the ball of radius `n`, is at most `exp (-c n)`. -/
 theorem randomCluster_exp_decay_of_lt (hconn : G.Connected)
     (htrans : ∀ x y : V, ∃ φ : G ≃g G, φ x = y) (hq : 1 ≤ q) (o : V)
     (hp : (p : ℝ) < randomClusterCriticalProbability G G.edgeSet o q) :
@@ -483,5 +484,81 @@ theorem one_sub_exp_le_randomClusterTheta (hconn : G.Connected)
   have h := one_sub_exp_le_iInf_escape (p₁ := p') (p₂ := p) isWiring_const hconn htrans hq o hx.2
     (by rw [iInf_volumeMeasure_const_eq hq]; exact randomClusterTheta_pos_of_lt hx.1)
   rwa [iInf_volumeMeasure_const_eq hq] at h
+
+/-- On an amenable graph the lower bound also holds for the free random-cluster measure. -/
+theorem one_sub_exp_le_randomClusterTheta_free (hconn : G.Connected)
+    (htrans : ∀ x y : V, ∃ φ : G ≃g G, φ x = y)
+    (hG : ∀ ε : ℝ, 0 < ε → ∃ Λ : Finset V, Λ.Nonempty ∧ (outerBoundary G Λ).card ≤ ε * Λ.card)
+    (hq : 1 ≤ q) (o : V) (hp : randomClusterCriticalProbability G G.edgeSet o q < p) :
+    1 - Real.exp (-((p - randomClusterCriticalProbability G G.edgeSet o q) / 2)) ≤
+      randomClusterTheta G ∅ o p q := by
+  set pc := randomClusterCriticalProbability G G.edgeSet o q
+  have hpc : 0 ≤ pc := randomClusterCriticalProbability_nonneg _ o q
+  refine le_of_forall_lt fun a ha ↦ ?_
+  have hcont : Continuous fun x : ℝ ↦ 1 - Real.exp (-((x - pc) / 2)) := by fun_prop
+  obtain ⟨l, hl, hl'⟩ := exists_Ioc_subset_of_mem_nhds (hcont.continuousAt.eventually_const_lt ha)
+    ⟨pc, hp⟩
+  -- There is a parameter between `p_c` and `p` for which the free and the wired measure are equal.
+  have hdense := ((countable_free_ne_wired htrans hG hq).image ((↑) : I → ℝ)).dense_compl ℝ
+  obtain ⟨r, hr, hr₁, hr₂⟩ := hdense.exists_between (max_lt hl hp)
+  let p' : I := ⟨r, hpc.trans ((le_max_right _ _).trans hr₁.le), hr₂.le.trans p.2.2⟩
+  have heq : infiniteRandomCluster G p' q ∅ = infiniteRandomCluster G p' q G.edgeSet := by
+    by_contra hne
+    exact hr ⟨p', hne, rfl⟩
+  calc a < 1 - Real.exp (-((r - pc) / 2)) := hl' ⟨(le_max_left _ _).trans_lt hr₁, hr₂.le⟩
+    _ ≤ randomClusterTheta G G.edgeSet o p' q :=
+      one_sub_exp_le_randomClusterTheta (p := p') hconn htrans hq o
+        ((le_max_right _ _).trans_lt hr₁)
+    _ = randomClusterTheta G ∅ o p' q := by rw [randomClusterTheta, randomClusterTheta, heq]
+    _ ≤ _ := randomClusterTheta_mono hq (.inl rfl) o (Subtype.coe_le_coe.1 hr₂.le)
+
+/-! ## The integer lattice -/
+
+section Lattice
+
+variable {ι : Type*} [Fintype ι]
+
+/-- The ball of radius `n + 1` lies in the cube `[-n, n]^d`. -/
+theorem graphBall_subset_cube (n : ℕ) : graphBall (integerLattice ι) 0 (n + 1) ⊆ cube ι n :=
+  fun y hy ↦ mem_cube.2 fun i ↦ by
+    have h₁ := (mem_graphBall_iff_dist integerLattice_connected).1 hy
+    have h₂ := abs_sub_le_dist 0 y i
+    rw [Pi.zero_apply, sub_zero] at h₂
+    omega
+
+/-- **Sharpness of the phase transition for the random-cluster model on `ℤ^d`** with `q ≥ 1`
+(Duminil-Copin–Raoufi–Tassion, Theorem 1.2). For `p < p_c(q)` the probability that the origin is
+connected to a vertex with some coordinate of absolute value at least `n` is at most `exp (-c n)`,
+for the free and the wired measure in infinite volume. For `p > p_c(q)` the percolation probability
+of both measures is at least `1 - exp (-(p - p_c(q)) / 2)`. -/
+theorem integerLattice_randomCluster_sharpness (hq : 1 ≤ q) {ξ : Set (Sym2 (ι → ℤ))}
+    (hξ : ξ = ∅ ∨ ξ = (integerLattice ι).edgeSet) :
+    (∀ p : I, (p : ℝ) < randomClusterCriticalProbability (integerLattice ι) ξ 0 q →
+      ∃ c > 0, ∀ n : ℕ, 1 ≤ n → (infiniteRandomCluster (integerLattice ι) p q ξ).real
+        {ω | ∃ y ∈ cluster (integerLattice ι) ω 0, ∃ i, (n : ℤ) ≤ |y i|} ≤ Real.exp (-c * n)) ∧
+    (∀ p : I, randomClusterCriticalProbability (integerLattice ι) ξ 0 q < p →
+      1 - Real.exp (-((p - randomClusterCriticalProbability (integerLattice ι) ξ 0 q) / 2)) ≤
+        randomClusterTheta (integerLattice ι) ξ 0 p q) := by
+  have hc : randomClusterCriticalProbability (integerLattice ι) ξ 0 q =
+      randomClusterCriticalProbability (integerLattice ι) (integerLattice ι).edgeSet 0 q := by
+    rcases hξ with rfl | rfl
+    exacts [integerLattice_randomClusterCriticalProbability_free_eq_wired hq, rfl]
+  rw [hc]
+  refine ⟨fun p hp ↦ ?_, fun p hp ↦ ?_⟩
+  · obtain ⟨c, hc, h⟩ := infiniteRandomCluster_exp_decay_of_lt integerLattice_connected
+      integerLattice_transitive hq hξ 0 hp
+    have := (isInfiniteVolumeLimit (G := integerLattice ι) hq p hξ).isProbabilityMeasure
+    refine ⟨c, hc, fun n hn ↦ (measureReal_mono ?_).trans (h n hn)⟩
+    rintro ω ⟨y, hy, i, hi⟩
+    have := abs_sub_le_dist 0 y i
+    rw [Pi.zero_apply, sub_zero] at this
+    exact ⟨y, hy, by exact_mod_cast hi.trans this⟩
+  · rcases hξ with rfl | rfl
+    · exact one_sub_exp_le_randomClusterTheta_free integerLattice_connected
+        integerLattice_transitive (fun _ ↦ integerLattice_exists_outerBoundary_le) hq 0 hp
+    · exact one_sub_exp_le_randomClusterTheta integerLattice_connected integerLattice_transitive
+        hq 0 hp
+
+end Lattice
 
 end TruthMines.Core.Probability.StatMech

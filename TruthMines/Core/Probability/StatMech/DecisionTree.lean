@@ -153,11 +153,6 @@ private theorem condMean_congr (h : ∀ s ⊆ E, s ∩ S = a → f s = g s) :
     condMean E w S a f = condMean E w S a g := by
   rw [condMean, condMean, condSum_congr h]
 
-private theorem condSum_add (f g : Finset ι → ℝ) :
-    condSum E w S a (fun s ↦ f s + g s) = condSum E w S a f + condSum E w S a g := by
-  rw [condSum, condSum, condSum, ← Finset.sum_add_distrib]
-  exact Finset.sum_congr rfl fun s _ ↦ by split_ifs <;> ring
-
 private theorem condSum_const_mul (c : ℝ) (f : Finset ι → ℝ) :
     condSum E w S a (fun s ↦ c * f s) = c * condSum E w S a f := by
   rw [condSum, condSum, Finset.mul_sum]
@@ -737,7 +732,8 @@ theorem abs_cov_le_sum_queries (hw : ∀ s, 0 < w s)
   have hh' (s : Finset ι) : |h' s| ≤ 1 / 2 :=
     abs_le.2 ⟨by linarith [(hh s).1, show h' s = h s - 1 / 2 from rfl],
       by linarith [(hh s).2, show h' s = h s - 1 / 2 from rfl]⟩
-  have key := sum_abs_coupledMean_sub_le hw hfkg hg₀ hg hh' hT hTh' (Finset.empty_subset E) subset_rfl
+  have key := sum_abs_coupledMean_sub_le hw hfkg hg₀ hg hh' hT hTh' (Finset.empty_subset E)
+    subset_rfl
   have hcov : weightedMean E w (fun s ↦ h' s * g s) - weightedMean E w h' * weightedMean E w g =
       weightedCov E w h g := by
     have h₁ : ∑ s ∈ E.powerset, w s * (h' s * g s) =

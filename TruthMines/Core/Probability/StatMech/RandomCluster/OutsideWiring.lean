@@ -8,14 +8,14 @@ public import TruthMines.Core.Probability.StatMech.RandomCluster.InfiniteVolume
 
 Let `G` be a locally finite graph. There are two notions of the wired random-cluster measure on the
 edges which meet a finite set `Λ` of vertices. Either all edges of `G` off this set are open, or all
-vertices off `Λ` are identified, by means of the additional edges of `wiredGraph G Λ`. The two notions
-agree if the complement of `Λ` is connected, but not on a tree, for example.
+vertices off `Λ` are identified, by means of the additional edges of `wiredGraph G Λ`. The two
+notions agree if the complement of `Λ` is connected, but not on a tree, for example.
 
 This file treats both at once. A wiring (`IsWiring`) is a choice of a graph `H Λ` with the edges of
 `G` and possibly additional edges for every `Λ`, which decreases in `Λ` and is equivariant under the
-automorphisms of `G`. In the measure `volumeMeasure G H Λ p q` all edges of `H Λ` which are not edges
-of `G` meeting `Λ` are open. The examples are `H Λ = G` (`isWiring_const`) and `H Λ = wiredGraph G Λ`
-(`isWiring_wiredGraph`).
+automorphisms of `G`. In the measure `volumeMeasure G H Λ p q` all edges of `H Λ` which are not
+edges of `G` meeting `Λ` are open. The examples are `H Λ = G` (`isWiring_const`) and
+`H Λ = wiredGraph G Λ` (`isWiring_wiredGraph`).
 
 For `q ≥ 1` the measures decrease in `Λ` (`volumeMeasure_anti`). So the probability that the cluster
 of `x` leaves `Λ` has a limit as `Λ` increases, the infimum over `Λ`. The limit along balls is the
@@ -36,8 +36,8 @@ variable {V : Type*} {G : SimpleGraph V} {H : Finset V → SimpleGraph V} {Λ Λ
   {p p₁ p₂ : I} {q : ℝ} {x o : V} {A : Set (Set (Sym2 V))} {m n : ℕ}
 
 variable (G) in
-/-- A choice of a graph `H Λ ≥ G` for every finite set `Λ` of vertices, which decreases in `Λ` and is
-equivariant under automorphisms. -/
+/-- A choice of a graph `H Λ ≥ G` for every finite set `Λ` of vertices, which decreases in `Λ` and
+is equivariant under automorphisms. -/
 structure IsWiring (H : Finset V → SimpleGraph V) : Prop where
   le : ∀ Λ, G ≤ H Λ
   anti : Antitone H
@@ -158,7 +158,8 @@ private theorem volumeMeasure_map (hH : IsWiring G H) (hq : 0 < q) (φ : G ≃g 
     (measurableSet_escapes Λ₀ _ x), hξ, volumeMeasure]
 
 variable (G) in
-/-- The probability that `o` is joined to distance `n`, for the measure on the ball of radius `m`. -/
+/-- The probability that `o` is joined to distance `n`, for the measure on the ball of radius `m`.
+-/
 noncomputable def ballEscape (H : Finset V → SimpleGraph V) (o : V) (m n : ℕ) (p : I) (q : ℝ) : ℝ :=
   (volumeMeasure G H (graphBall G o m) p q).real {ω | Escapes G ω Set.univ (graphBall G o n) o}
 
@@ -201,8 +202,8 @@ theorem bddBelow_volumeMeasure_escapes (x : V) (p : I) : BddBelow
     (Set.range fun Λ ↦ (volumeMeasure G H Λ p q).real {ω | Escapes G ω Set.univ Λ x}) :=
   ⟨0, by rintro _ ⟨Λ, rfl⟩; exact measureReal_nonneg⟩
 
-/-- The probabilities for balls have the same limit as those for all finite sets of vertices, also if
-the ball in the event is smaller than the volume. -/
+/-- The probabilities for balls have the same limit as those for all finite sets of vertices, also
+if the ball in the event is smaller than the volume. -/
 theorem tendsto_ballEscape (hH : IsWiring G H) (hconn : G.Connected) (hq : 1 ≤ q) (o : V) (p : I) :
     Tendsto (fun n ↦ ballEscape G H o (2 * n) n p q) atTop
       (𝓝 (⨅ Λ, (volumeMeasure G H Λ p q).real {ω | Escapes G ω Set.univ Λ o})) := by

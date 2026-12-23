@@ -7,15 +7,15 @@ public import TruthMines.Core.Probability.StatMech.Percolation.Subcritical
 # Exploration of open clusters by a decision tree
 
 Let `F` be a finite set of edges of a graph `G`, and `X` a set of vertices. The decision tree
-`clusterTree G F X` finds the open clusters of the points of `X` in the configuration on `F`: as long
-as there is an edge in `F` which has not been read and has an endpoint joined to `X` by open edges
-found before, it reads such an edge.
+`clusterTree G F X` finds the open clusters of the points of `X` in the configuration on `F`: as
+long as there is an edge in `F` which has not been read and has an endpoint joined to `X` by open
+edges found before, it reads such an edge.
 
 * Every edge which the tree reads has an endpoint joined to `X` (`exists_mem_cluster_of_queries`).
 * The tree determines the clusters of the points of `X` (`cluster_eq_of_queries`).
 
-Let `X` be the sphere of radius `k ≤ n` around `o`. Then the tree determines whether `o` is joined to
-the outside of the ball of radius `n` (`escapes_iff_of_queries`), since the open path meets
+Let `X` be the sphere of radius `k ≤ n` around `o`. Then the tree determines whether `o` is joined
+to the outside of the ball of radius `n` (`escapes_iff_of_queries`), since the open path meets
 `X`. If the tree reads an edge, then an endpoint `z` of the edge is joined to `X`, hence to distance
 at least `|k - dist o z|` from `z` (`exists_escapes_of_queries`).
 
@@ -33,8 +33,8 @@ open DecisionTree
 
 variable (G) in
 open Classical in
-/-- The exploration of the clusters of `X` with at most `n` more steps, if the edges in `S` have been
-read and those in `O` were found to be open. -/
+/-- The exploration of the clusters of `X` with at most `n` more steps, if the edges in `S` have
+been read and those in `O` were found to be open. -/
 noncomputable def exploreClusters (F : Finset (Sym2 V)) (X : Set V) :
     ℕ → Finset (Sym2 V) → Finset (Sym2 V) → DecisionTree (Sym2 V)
   | 0, _, _ => leaf
@@ -171,8 +171,8 @@ theorem escapes_graphBall_iff (hconn : G.Connected) (hkn : k ≤ n) :
   · rintro ⟨x, -, hox, y, hy, hxy⟩
     exact ⟨y, hy, mem_cluster_iff.1 (mem_cluster_trans (mem_cluster_comm.1 hox) hxy)⟩
 
-/-- The exploration of the clusters of a sphere of radius `k ≤ n` determines whether `o` is joined to
-the outside of the ball of radius `n`. -/
+/-- The exploration of the clusters of a sphere of radius `k ≤ n` determines whether `o` is joined
+to the outside of the ball of radius `n`. -/
 theorem escapes_iff_of_queries (hconn : G.Connected) (hkn : k ≤ n) {s t : Finset (Sym2 V)}
     (hst : ∀ e ∈ (clusterTree G F {x | G.dist o x = k}).queries s, e ∈ s ↔ e ∈ t) :
     Escapes G ((s ∩ F : Finset (Sym2 V)) : Set (Sym2 V)) Set.univ (graphBall G o n) o ↔
@@ -180,8 +180,8 @@ theorem escapes_iff_of_queries (hconn : G.Connected) (hkn : k ≤ n) {s t : Fins
   rw [escapes_graphBall_iff hconn hkn, escapes_graphBall_iff hconn hkn]
   exact exists_congr fun x ↦ and_congr_right fun hx ↦ by rw [cluster_eq_of_queries hst hx]
 
-/-- If the exploration of the clusters of a sphere reads the edge `e`, then an endpoint `z` of `e` is
-joined to distance `|k - dist o z|` from `z`. -/
+/-- If the exploration of the clusters of a sphere reads the edge `e`, then an endpoint `z` of `e`
+is joined to distance `|k - dist o z|` from `z`. -/
 theorem exists_escapes_of_queries (hconn : G.Connected) {s : Finset (Sym2 V)} {e : Sym2 V}
     (he : e ∈ (clusterTree G F {x | G.dist o x = k}).queries s) (hsω : ↑(s ∩ F) ⊆ ω) :
     ∃ z ∈ e, Escapes G ω Set.univ (graphBall G z ((k : ℤ) - G.dist o z).natAbs) z := by

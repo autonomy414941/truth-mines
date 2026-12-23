@@ -13,11 +13,11 @@ and `q > 0` and any boundary condition. For every event `A`
 `d/dp φ_p(A) = (1 / (p (1 - p))) ∑ e ∈ E, Cov(1_A, 1[e is open])`
 
 (`hasDerivAt_measureReal_randomCluster`). The probabilities are written as weighted means over the
-subsets of `E` (`measureReal_randomCluster_eq_weightedMean`). For `q ≥ 1` the weights satisfy the FKG
-lattice condition. So the covariances are nonnegative for increasing `A` (`edgeCov_nonneg`), and the
-OSSS inequality holds: if a decision tree determines whether `A` occurs, then `φ_p(A) (1 - φ_p(A))`
-is at most the sum over `e` of the probability that the tree reads `e` times the covariance of `A`
-and `e` (`measureReal_mul_one_sub_le`).
+subsets of `E` (`measureReal_randomCluster_eq_weightedMean`). For `q ≥ 1` the weights satisfy the
+FKG lattice condition. So the covariances are nonnegative for increasing `A` (`edgeCov_nonneg`), and
+the OSSS inequality holds: if a decision tree determines whether `A` occurs, then
+`φ_p(A) (1 - φ_p(A))` is at most the sum over `e` of the probability that the tree reads `e` times
+the covariance of `A` and `e` (`measureReal_mul_one_sub_le`).
 
 References: G. Grimmett, *The Random-Cluster Model*, Springer, 2006, Theorem 3.12; H. Duminil-Copin,
 A. Raoufi and V. Tassion, *Ann. of Math.* 189 (2019) 75–99, Theorem 1.1.
@@ -103,7 +103,8 @@ variable {V : Type*} {G : SimpleGraph V} {E : Finset (Sym2 V)} {p : I} {q : ℝ}
 noncomputable def eventIndicator (E : Finset (Sym2 V)) (ξ : Set (Sym2 V)) (A : Set (Set (Sym2 V))) :
     Finset (Sym2 V) → ℝ := (boundaryEvent E ξ A).indicator 1
 
-theorem eventIndicator_mem_Icc (s : Finset (Sym2 V)) : eventIndicator E ξ A s ∈ Set.Icc (0 : ℝ) 1 := by
+theorem eventIndicator_mem_Icc (s : Finset (Sym2 V)) :
+    eventIndicator E ξ A s ∈ Set.Icc (0 : ℝ) 1 := by
   by_cases h : s ∈ boundaryEvent E ξ A <;> simp [eventIndicator, h]
 
 theorem monotone_eventIndicator (hA : IsUpperSet A) : Monotone (eventIndicator E ξ A) :=
@@ -168,7 +169,8 @@ theorem edgeCov_nonneg (hq : 1 ≤ q) (hp : (p : ℝ) ∈ Set.Ioo (0 : ℝ) 1) (
     (w₂ := fun s ↦ clusterWeight G E p q ξ s * coordIndicator e s) (f := eventIndicator E ξ A)
     (fun s ↦ (hw s).le) (fun s ↦ mul_nonneg (hw s).le (coordIndicator_nonneg e s))
     (fun s hs t _ ↦ ?_) (fun s ↦ (eventIndicator_mem_Icc s).1) (monotone_eventIndicator hA)
-  · rw [edgeCov, weightedCov, weightedMean, weightedMean, weightedMean, div_mul_div_comm, sub_nonneg,
+  · rw [edgeCov, weightedCov, weightedMean, weightedMean, weightedMean, div_mul_div_comm,
+      sub_nonneg,
       div_le_div_iff₀ (mul_pos hZ hZ) hZ]
     have h' := mul_le_mul_of_nonneg_right h hZ.le
     refine h'.trans_eq ?_

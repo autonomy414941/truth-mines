@@ -20,10 +20,10 @@ for all `n` (`IsThresholdFamily`). Then for every `a ∈ (0, 1)` one of the foll
 * for every `t ∈ (0, a)` there is `c > 0` such that `θ n t ≤ exp (-c n)` for all `n ≥ 1`;
 * for every `t ∈ (a, 1)` the limit of `θ n t` is at least `1 - exp (-(t - a) / 2)`.
 
-The first case holds if `S n a ≤ n ^ (1 - α)` for some `α > 0` and all large `n`. Then the inequality
-gives a stretched exponential bound for `θ n` slightly below `a`. So `S n` is bounded there, and the
-inequality gives an exponential bound at all smaller points. In the second case the inequality is
-summed over `n` with the weights `1 / n`.
+The first case holds if `S n a ≤ n ^ (1 - α)` for some `α > 0` and all large `n`. Then the
+inequality gives a stretched exponential bound for `θ n` slightly below `a`. So `S n` is bounded
+there, and the inequality gives an exponential bound at all smaller points. In the second case the
+inequality is summed over `n` with the weights `1 / n`.
 
 The paper of Duminil-Copin, Raoufi and Tassion assumes `(θ n)' ≥ n θ n / S n`. Here the factor
 `1 - θ n` is kept, and `-log (1 - θ n)` is used in the second case. This gives a bound without an
@@ -79,7 +79,8 @@ private theorem mono (h : IsThresholdFamily θ θ') (n : ℕ) (ha : a ∈ Ioo (0
   have hs := Icc_subset ha hb
   refine monotoneOn_of_deriv_nonneg (convex_Icc a b)
     (fun x hx ↦ (h.hasDerivAt n x (hs hx)).continuousAt.continuousWithinAt)
-    (fun x hx ↦ (h.hasDerivAt n x (hs (interior_subset hx))).differentiableAt.differentiableWithinAt)
+    (fun x hx ↦
+      (h.hasDerivAt n x (hs (interior_subset hx))).differentiableAt.differentiableWithinAt)
     (fun x hx ↦ ?_) (left_mem_Icc.2 hab) (right_mem_Icc.2 hab) hab
   rw [(h.hasDerivAt n x (hs (interior_subset hx))).deriv]
   exact h.deriv_nonneg hn (hs (interior_subset hx))
@@ -281,7 +282,8 @@ private theorem mul_log_sum_le (h : IsThresholdFamily θ θ') (ha : a ∈ Ioo (0
 `n ^ (1 - α)`. -/
 private theorem le_lim (h : IsThresholdFamily θ θ') (ha : a ∈ Ioo (0 : ℝ) 1)
     (ht : t ∈ Ioo (0 : ℝ) 1) (hat : a < t)
-    (hS : ∀ α : ℝ, 0 < α → ∃ᶠ n : ℕ in atTop, (n : ℝ) ^ (1 - α) < ∑ k ∈ Finset.range n, θ k a) {L : ℝ}
+    (hS : ∀ α : ℝ, 0 < α → ∃ᶠ n : ℕ in atTop, (n : ℝ) ^ (1 - α) < ∑ k ∈ Finset.range n, θ k a)
+    {L : ℝ}
     (hL : Tendsto (fun n ↦ θ n t) atTop (𝓝 L)) : 1 - Real.exp (-((t - a) / 2)) ≤ L := by
   set x := (t - a) / 2 with hx_def
   have hx : 0 < x := by linarith
@@ -346,8 +348,8 @@ private theorem le_lim (h : IsThresholdFamily θ θ') (ha : a ∈ Ioo (0 : ℝ) 
       (x - m) / 2 * Real.log (n + 1) := by rw [← hαx]; ring
   linarith
 
-/-- **The threshold.** For every `a ∈ (0, 1)`, either the functions decay exponentially below `a`, or
-their limit is at least `1 - exp (-(t - a) / 2)` at every `t > a`. -/
+/-- **The threshold.** For every `a ∈ (0, 1)`, either the functions decay exponentially below `a`,
+or their limit is at least `1 - exp (-(t - a) / 2)` at every `t > a`. -/
 theorem exp_decay_or_le_lim (h : IsThresholdFamily θ θ') (ha : a ∈ Ioo (0 : ℝ) 1) :
     (∀ t ∈ Ioo 0 a, ∃ c > 0, ∀ n : ℕ, 1 ≤ n → θ n t ≤ Real.exp (-c * n)) ∨
       ∀ t ∈ Ioo a 1, ∀ L, Tendsto (fun n ↦ θ n t) atTop (𝓝 L) →
