@@ -2400,7 +2400,7 @@ theorem exists_nonsingular_modelShellCollar
             (2 * (((1 / 2 : ℝ) • w_t) 0)) • basisVec4 1 +
             (2 * (((1 / 2 : ℝ) • w_t) 1)) • basisVec4 2 +
             (2 * (((1 / 2 : ℝ) • w_t) 2)) • basisVec4 3 := by
-          ext μ; fin_cases μ <;> (simp [mkShell4, mkVec4, basisVec4]; try ring)
+          ext μ; fin_cases μ <;> simp [mkShell4, mkVec4, basisVec4]
         rw [hfn, hw_eq]
         have hci : ∀ i : Fin 3,
             HasDerivAt (fun t => 2 * (radProjS2 (γ_q t) i)) (2 * (((1 / 2 : ℝ) • w_t) i)) 0 :=

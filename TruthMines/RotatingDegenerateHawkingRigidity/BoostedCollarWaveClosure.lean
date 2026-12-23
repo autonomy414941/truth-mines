@@ -8188,46 +8188,51 @@ lemma StationaryGaussianNullCollarWitness4.toStationaryGaussianNullCollar4
   ⟨⟨U, Z, L₀, ΦZ, r_aff, r_fn, Γ_DL, A_aux, Ψ₀, O_S2, Ω_rot, a₀, r₀, C_collar, hW.witness⟩⟩
 
 /-- Direct Killing extension `IsKillingField4 Z g (boostedSubcollar4 U r_fn r₁)` for the explicit
-axial vector field `Z` of a `StationaryGaussianNullCollarWitness4`. -/
-theorem subcollar_killing_of_stationary_gnc_collar_witness
+axial vector field `Z` of a `StationaryGaussianNullCollarWitness4` on any smooth pure-vacuum
+stationary domain `(Ω, g, T, ΦT)`. -/
+theorem subcollar_killing_of_vacuum_stationary_collar_witness
     {g : Sym2Field4} {T : VecField4} {ΦT : ℝ → Vec4 → Vec4}
-    {Ω H : Set Vec4} {f_H : Vec4 → ℝ} {ι : Vec3 → Vec4}
+    {Ω H : Set Vec4}
     {U : Set Vec4} {Z L₀ : VecField4} {ΦZ : ℝ → Vec4 → Vec4}
     {r_aff r_fn Γ_DL : Vec4 → ℝ} {A_aux : Sym2Field4}
     {Ψ₀ : ℝ → Vec3 → Vec4} {O_S2 : Set Vec3} {Ω_rot a₀ r₀ C_collar : ℝ}
-    (hData : RotatingMeanDegenerateHorizonData4 g T ΦT Ω H f_H ι)
+    (hVac : SatisfiesEinsteinVacuum4 g Ω)
+    (hT_sm_Ω : ContDiffOn ℝ (⊤ : ℕ∞) T Ω)
+    (hKillT_Ω : IsKillingField4 T g Ω)
+    (hΦT_sm_Ω : ContDiffOn ℝ (⊤ : ℕ∞) (Function.uncurry ΦT) ((Set.univ : Set ℝ) ×ˢ Ω))
+    (hΦT_zero_Ω : ∀ x ∈ Ω, ΦT 0 x = x)
+    (hΦT_add_Ω : ∀ s₁ s₂ : ℝ, ∀ x ∈ Ω, ΦT (s₁ + s₂) x = ΦT s₁ (ΦT s₂ x))
+    (hΦT_gen_Ω : ∀ x ∈ Ω, ∀ σ : Fin 4, HasDerivAt (fun s => ΦT s x σ) (T x σ) 0)
     (hWit : StationaryGaussianNullCollarWitness4 g T ΦT Ω H U Z L₀ ΦZ r_aff r_fn Γ_DL A_aux
       Ψ₀ O_S2 Ω_rot a₀ r₀ C_collar) :
     ∃ r₁ : ℝ, 0 < r₁ ∧ r₁ ≤ r₀ ∧
-      IsKillingField4 Z g (boostedSubcollar4 U r_fn r₁) ∧
-      IsEffectivePeriodicKillingFlow4 g T ΦT Z ΦZ (boostedSubcollar4 U r_fn r₁) H ∧
-      IsDegenerateKillingHorizon4 g (fun x => T x - Ω_rot • Z x) (boostedSubcollar4 U r_fn r₁) H := by
+      IsKillingField4 Z g (boostedSubcollar4 U r_fn r₁) := by
   rcases hWit.witness with
     ⟨hOpenU, hU_Ω, hH_U, hΩ_ne, ha₀, hr₀, hCcol, hΦT_U,
      hZ_sm, hL₀_sm, hra_sm, hrf_sm, hΓ_sm,
-     hH_rf, hH_ra, _hrf_lt, hrf_reg, hrf_null,
+     _hH_rf, hH_ra, _hrf_lt, _hrf_reg, _hrf_null,
      hΓ_bds, hrf_def, hra_ΦT, hra_ΦZ, hΓ_ΦT, hΓ_ΦZ, _hT_Γ, _hZ_Γ, hL₀_Γ, hboost_norm,
-     hΦZ_sm, hΦZ_U, hΦZ_H, hΦZ_zero, hΦZ_add, hΦZ_per, hΦZ_eff, hΦZ_gen, hTZ, hFlows,
+     hΦZ_sm, hΦZ_U, _hΦZ_H, hΦZ_zero, hΦZ_add, hΦZ_per, _hΦZ_eff, hΦZ_gen, _hTZ, hFlows,
      hL₀_calU, hKL₀_H, hL₀_null, hL₀_geod, hL₀_Z, hL₀_T, hL₀_gauge,
-     hK_ne, hK_null, hK_norm, hK_geod, hjets,
+     _hK_ne, hK_null, hK_norm, hK_geod, hjets,
      hOpen_S2, hS2_S2, hrot_S2, hΨ₀_sm, hΨ₀_U, hΨ₀_H, hΨ₀_rf, hΨ₀_deriv, hΨ₀_eq, hU_slice,
      hKL₀, hL₀_orth, hΓ_nhek, hNHEK, hMerid_deriv,
      hA_sm, hA_skew, hA_H, hA_ΦT, hA_ode⟩
   have hg_sm : ∀ μ ν : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun x => g x μ ν) U :=
-    fun μ ν => (hData.vacuum.smooth μ ν).mono hU_Ω
+    fun μ ν => (hVac.smooth μ ν).mono hU_Ω
   have hSymmU : ∀ x ∈ U, (g x).IsSymm :=
-    fun x hx => (hData.vacuum.lorentzian x (hU_Ω hx)).isSymm
+    fun x hx => (hVac.lorentzian x (hU_Ω hx)).isSymm
   have hdetU : ∀ x ∈ U, (g x).det ≠ 0 :=
-    fun x hx => (hData.vacuum.lorentzian x (hU_Ω hx)).det_neg.ne
-  have hT_sm : ContDiffOn ℝ (⊤ : ℕ∞) T U := hData.smooth_T.mono hU_Ω
-  have hKillT : IsKillingField4 T g U := fun x hx μ ν => hData.killing_T x (hU_Ω hx) μ ν
+    fun x hx => (hVac.lorentzian x (hU_Ω hx)).det_neg.ne
+  have hT_sm : ContDiffOn ℝ (⊤ : ℕ∞) T U := hT_sm_Ω.mono hU_Ω
+  have hKillT : IsKillingField4 T g U := fun x hx μ ν => hKillT_Ω x (hU_Ω hx) μ ν
   have hΦT_sm : ContDiffOn ℝ (⊤ : ℕ∞) (Function.uncurry ΦT) ((Set.univ : Set ℝ) ×ˢ U) :=
-    hData.smooth_flow_T.mono (Set.prod_mono Subset.rfl hU_Ω)
-  have hΦT_zero : ∀ x ∈ U, ΦT 0 x = x := fun x hx => hData.flow_zero x (hU_Ω hx)
+    hΦT_sm_Ω.mono (Set.prod_mono Subset.rfl hU_Ω)
+  have hΦT_zero : ∀ x ∈ U, ΦT 0 x = x := fun x hx => hΦT_zero_Ω x (hU_Ω hx)
   have hΦT_add : ∀ s₁ s₂ : ℝ, ∀ x ∈ U, ΦT (s₁ + s₂) x = ΦT s₁ (ΦT s₂ x) :=
-    fun s₁ s₂ x hx => hData.flow_add s₁ s₂ x (hU_Ω hx)
+    fun s₁ s₂ x hx => hΦT_add_Ω s₁ s₂ x (hU_Ω hx)
   have hΦT_gen : ∀ x ∈ U, ∀ σ : Fin 4, HasDerivAt (fun s => ΦT s x σ) (T x σ) 0 :=
-    fun x hx => hData.flow_generator x (hU_Ω hx)
+    fun x hx => hΦT_gen_Ω x (hU_Ω hx)
   have hL₀_calH : ∀ x ∈ H, ∑ μ : Fin 4, L₀ x μ * pderiv4 μ r_aff x = 1 :=
     fun x hx => hL₀_calU x (hH_U hx)
   have hrf_ΦT : ∀ s : ℝ, ∀ x ∈ U, r_fn (ΦT s x) = r_fn x := fun s x hx => by
@@ -8469,7 +8474,7 @@ theorem subcollar_killing_of_stationary_gnc_collar_witness
     exact hDW0 hr_ne hr_abs ψ hψ k σ_s z_base hzb e a b d α β hα hβ
   -- Apply one-sided unique continuation on both sides σ_side = +1 and σ_side = -1 of H
   rcases collarTransportProfiles_eq_zero_one_side (σ_side := (1 : ℝ))
-      hData.vacuum hOpenU hU_Ω hOpen_S2 hOpen_O hO_sub hS2_O hrot_S2 hrot_O
+      hVac hOpenU hU_Ω hOpen_S2 hOpen_O hO_sub hS2_O hrot_S2 hrot_O
       (by norm_num) hΩ_ne ha₀ hr₀ hCcol hr_reg hr_lt hrg_pos hrg_le27 hCc_ge1 hCg_ge1 hMDW_nn
       hH_ra hg_sm hSymmU hdetU hT_sm hZ_sm hL₀_sm hra_sm hrf_sm hΓ_sm
       hL₀_calH hL₀_null hL₀_geod hL₀_gauge hL₀_T hL₀_Γ hboost_norm hK_null hK_norm
@@ -8480,7 +8485,7 @@ theorem subcollar_killing_of_stationary_gnc_collar_witness
       hChart_wave hChart_tr hBg_wave hBg_tr hDW_bd with
     ⟨b_pos, _hb_pos0, hb_pos_rg, hFU_pos⟩
   rcases collarTransportProfiles_eq_zero_one_side (σ_side := (-1 : ℝ))
-      hData.vacuum hOpenU hU_Ω hOpen_S2 hOpen_O hO_sub hS2_O hrot_S2 hrot_O
+      hVac hOpenU hU_Ω hOpen_S2 hOpen_O hO_sub hS2_O hrot_S2 hrot_O
       (by norm_num) hΩ_ne ha₀ hr₀ hCcol hr_reg hr_lt hrg_pos hrg_le27 hCc_ge1 hCg_ge1 hMDW_nn
       hH_ra hg_sm hSymmU hdetU hT_sm hZ_sm hL₀_sm hra_sm hrf_sm hΓ_sm
       hL₀_calH hL₀_null hL₀_geod hL₀_gauge hL₀_T hL₀_Γ hboost_norm hK_null hK_norm
@@ -8499,8 +8504,6 @@ theorem subcollar_killing_of_stationary_gnc_collar_witness
   have hr₁_le_rg : r₁ ≤ r_geom :=
     le_trans hr₁_le_bpos (le_trans hb_pos_rg (by linarith))
   let U' : Set Vec4 := boostedSubcollar4 U r_fn r₁
-  have hSub := subcollar_open_and_equivariant_of_boosted_collar
-    hOpenU hr₁_pos hrf_sm.continuousOn hH_rf hΦT_U hΦZ_U hrf_ΦT hrf_ΦZ
   have hg_diffU : ∀ μ ν : Fin 4, DifferentiableOn ℝ (fun z => g z μ ν) U :=
     fun μ ν => (hg_sm μ ν).differentiableOn (by simp)
   have hrot0 : ∀ q : Vec3, rotZ3 0 q = q := fun q => by
@@ -8582,6 +8585,41 @@ theorem subcollar_killing_of_stationary_gnc_collar_witness
       hΦZ_sm hΦZ_U hΦZ_zero hΦZ_gen hFlows hx₀U hZ0 v
     rw [← hΦT_eq]
     exact hZv μ ν
+  exact ⟨r₁, hr₁_pos, hr₁_le_r0, hKillZ⟩
+
+/-- Direct Killing extension, periodic `S¹` flow package, and degenerate Killing horizon package
+for the explicit axial vector field `Z` of a `StationaryGaussianNullCollarWitness4`. -/
+theorem subcollar_killing_of_stationary_gnc_collar_witness
+    {g : Sym2Field4} {T : VecField4} {ΦT : ℝ → Vec4 → Vec4}
+    {Ω H : Set Vec4} {f_H : Vec4 → ℝ} {ι : Vec3 → Vec4}
+    {U : Set Vec4} {Z L₀ : VecField4} {ΦZ : ℝ → Vec4 → Vec4}
+    {r_aff r_fn Γ_DL : Vec4 → ℝ} {A_aux : Sym2Field4}
+    {Ψ₀ : ℝ → Vec3 → Vec4} {O_S2 : Set Vec3} {Ω_rot a₀ r₀ C_collar : ℝ}
+    (hData : RotatingMeanDegenerateHorizonData4 g T ΦT Ω H f_H ι)
+    (hWit : StationaryGaussianNullCollarWitness4 g T ΦT Ω H U Z L₀ ΦZ r_aff r_fn Γ_DL A_aux
+      Ψ₀ O_S2 Ω_rot a₀ r₀ C_collar) :
+    ∃ r₁ : ℝ, 0 < r₁ ∧ r₁ ≤ r₀ ∧
+      IsKillingField4 Z g (boostedSubcollar4 U r_fn r₁) ∧
+      IsEffectivePeriodicKillingFlow4 g T ΦT Z ΦZ (boostedSubcollar4 U r_fn r₁) H ∧
+      IsDegenerateKillingHorizon4 g (fun x => T x - Ω_rot • Z x) (boostedSubcollar4 U r_fn r₁) H := by
+  rcases subcollar_killing_of_vacuum_stationary_collar_witness
+      hData.vacuum hData.smooth_T hData.killing_T hData.smooth_flow_T
+      hData.flow_zero hData.flow_add hData.flow_generator hWit with
+    ⟨r₁, hr₁_pos, hr₁_le_r0, hKillZ⟩
+  rcases hWit.witness with
+    ⟨hOpenU, hU_Ω, _hH_U, _hΩ_ne, _ha₀, _hr₀, _hCcol, hΦT_U,
+     hZ_sm, _hL₀_sm, _hra_sm, hrf_sm, _hΓ_sm,
+     hH_rf, _hH_ra, _hrf_lt, hrf_reg, hrf_null,
+     _hΓ_bds, hrf_def, hra_ΦT, hra_ΦZ, hΓ_ΦT, hΓ_ΦZ, _hT_Γ, _hZ_Γ, _hL₀_Γ, _hboost_norm,
+     hΦZ_sm, hΦZ_U, hΦZ_H, hΦZ_zero, hΦZ_add, hΦZ_per, hΦZ_eff, hΦZ_gen, hTZ, hFlows,
+     _hL₀_calU, _hKL₀_H, _hL₀_null, _hL₀_geod, _hL₀_Z, _hL₀_T, _hL₀_gauge,
+     hK_ne, hK_null, hK_norm, hK_geod, _hjets, _⟩
+  have hrf_ΦT : ∀ s : ℝ, ∀ x ∈ U, r_fn (ΦT s x) = r_fn x := fun s x hx => by
+    rw [hrf_def (ΦT s x) (hΦT_U s hx), hra_ΦT s x hx, hΓ_ΦT s x hx, ← hrf_def x hx]
+  have hrf_ΦZ : ∀ θ : ℝ, ∀ x ∈ U, r_fn (ΦZ θ x) = r_fn x := fun θ x hx => by
+    rw [hrf_def (ΦZ θ x) (hΦZ_U θ hx), hra_ΦZ θ x hx, hΓ_ΦZ θ x hx, ← hrf_def x hx]
+  have hSub := subcollar_open_and_equivariant_of_boosted_collar
+    hOpenU hr₁_pos hrf_sm.continuousOn hH_rf hΦT_U hΦZ_U hrf_ΦT hrf_ΦZ
   have hAsm := periodicFlow_and_degenerateHorizon_of_subcollar_killing hData
     hSub.1 hSub.2.1 hU_Ω hSub.2.2.1 hSub.2.2.2.1 hSub.2.2.2.2
     hZ_sm hrf_sm hH_rf hrf_reg hrf_null
