@@ -64,19 +64,8 @@ end
 lemma mem_range_gn_map {R S : Type} [CommRing R] [CommRing S] (f : R →+* S)
     (hf : Function.Injective f) (g : Gn n S) :
     g ∈ (Gn.map f).range ↔
-      (∀ i j, g i j ∈ Set.range f) ∧ (∀ i j, g⁻¹ i j ∈ Set.range f) := by
-  constructor
-  · rintro ⟨g, rfl⟩
-    rw [← map_inv]
-    exact ⟨fun i j => ⟨_, rfl⟩, fun i j => ⟨_, rfl⟩⟩
-  · rintro ⟨h, h'⟩
-    choose x hx using h
-    choose y hy using h'
-    have X : (of x).map f = g.val := Matrix.ext hx
-    have Y : (of y).map f = g⁻¹.val := Matrix.ext hy
-    have XY : of x * of y = 1 := map_injective hf (by simp [X, Y])
-    have YX : of y * of x = 1 := map_injective hf (by simp [X, Y])
-    exact ⟨⟨_, _, XY, YX⟩, Units.ext X⟩
+      (∀ i j, g i j ∈ Set.range f) ∧ (∀ i j, g⁻¹ i j ∈ Set.range f) :=
+  Gn.mem_range_map f hf g
 
 variable {K : Type} [Field K]
 
@@ -87,48 +76,16 @@ lemma mem_glInt {O : ValuationSubring K} {g : Gn n K} :
     g ∈ glInt n O ↔ (∀ i j, g i j ∈ O) ∧ (∀ i j, g⁻¹ i j ∈ O) := by
   simpa [glInt] using mem_range_gn_map O.subtype Subtype.val_injective g
 
-lemma tinv_mem_glInt {O : ValuationSubring K} {g : Gn n K} (h : g ∈ glInt n O) :
-    Gn.tinv g ∈ glInt n O := by
-  rw [mem_glInt] at *
-  exact ⟨fun i j => h.2 j i, fun i j => h.1 j i⟩
-
 lemma perm_mem_glInt (O : ValuationSubring K) (p : Equiv.Perm (Fin n)) :
-    Gn.perm K p ∈ glInt n O := by
-  have a (q : Equiv.Perm (Fin n)) (i j) : Gn.perm K q i j ∈ O := by
-    rw [Gn.perm_apply]
-    split <;> simp
-  rw [mem_glInt, ← map_inv]
-  exact ⟨a _, a _⟩
+    Gn.perm K p ∈ glInt n O :=
+  Gn.perm_mem_range_map O.subtype p
 
 open Elimination
-
-private lemma left_mem_glInt (O : ValuationSubring K) {A : Mat n n K} {i j : Fin n}
-    (h0 : A i j ≠ 0)
-    (h : ∀ r, A r j ≠ 0 → O.valuation (A r j) ≤ O.valuation (A i j)) :
-    left A i j ∈ glInt n O := by
-  have h1 (a b : Fin n) : (1 : Mat n n K) a b ∈ O := by simp [one_apply]; split <;> simp
-  have h2 (a b) : op i (fun r => A r j / A i j) a b ∈ O := by
-    rw [op_apply]
-    split
-    · by_cases h' : A a j = 0
-      · simp [h']
-      rw [← O.valuation_le_one_iff, map_div₀,
-        div_le_one₀ (pos_iff_ne_zero.mpr ((map_ne_zero _).mpr h0))]
-      exact h _ h'
-    · simp
-  rw [mem_glInt, val_left, val_left_inv]
-  exact ⟨fun a b => O.sub_mem (h1 ..) (h2 ..), fun a b => add_mem (h1 ..) (h2 ..)⟩
-
-private lemma right_mem_glInt (O : ValuationSubring K) {A : Mat n n K} {i j : Fin n}
-    (h0 : A i j ≠ 0)
-    (h : ∀ c, A i c ≠ 0 → O.valuation (A i c) ≤ O.valuation (A i j)) :
-    right A i j ∈ glInt n O :=
-  tinv_mem_glInt ((glInt n O).inv_mem (left_mem_glInt O (A := Aᵀ) (i := j) (j := i) h0 h))
 
 lemma iwasawa (O : ValuationSubring K) (g : Gn n K) :
     ∃ x ∈ par K id, ∃ y ∈ glInt n O, g = x * y := by
   have piv : Pivotable (Gn.N n K) (glInt n O) :=
-    pivotable_N (fun A i j => O.valuation (A i j)) (fun _ _ _ => right_mem_glInt O)
+    pivotable_N (fun A i j => O.valuation (A i j)) (fun _ _ _ => right_mem_valuation O)
   obtain ⟨x, hx, y, hy, u, p, rfl⟩ := piv.decomp g
   exact ⟨_, (par K id).mul_mem (N_le_par monotone_id hx) (diag_mem_levi u).1,
     _, (glInt n O).mul_mem (perm_mem_glInt O p) hy, mul_assoc ..⟩
@@ -183,7 +140,7 @@ lemma cartan {w : Fin n → α} (O : ValuationSubring K)
     intro A hA bad
     obtain ⟨i, j, hij, hL, hR⟩ := exists_best (fun i j => O.valuation (A i j)) bad
     have l := elim_mem_levi hA hij.ne
-    exact ⟨i, j, hij, ⟨l.1, left_mem_glInt _ hij.ne hL⟩, ⟨l.2, right_mem_glInt _ hij.ne hR⟩⟩) h
+    exact ⟨i, j, hij, ⟨l.1, left_mem_valuation O hij.ne hL⟩, ⟨l.2, right_mem_valuation O hij.ne hR⟩⟩) h
   obtain ⟨u, p, e⟩ := r.monomial
   have hP : Gn.perm K p ∈ G := (G.mul_mem_cancel_left (diag_mem_levi u)).mp
     (e ▸ G.mul_mem (G.mul_mem hx.1 h) hy.1)
@@ -234,19 +191,9 @@ lemma flag_normal_form {w : Fin n → α} (hw : Monotone w) (g : Gn n K) :
     ∃ x ∈ Gn.N n K, ∃ p, ∃ y ∈ par K w,
       g = x * Gn.perm K p * y := by
   obtain ⟨x, hx, y, hy, u, p, rfl⟩ := Gn.bruhat g
-  let v : Fin n → Kˣ := u ∘ p
-  have e : Gn.diag u * Gn.perm K p = Gn.perm K p * Gn.diag v := by
-    apply Units.ext
-    ext i j
-    rw [Units.val_mul, Units.val_mul, Gn.val_diag, Gn.val_diag, diagonal_mul, mul_diagonal,
-      Gn.perm_apply]
-    split
-    · subst i
-      rw [mul_one, one_mul]
-      rfl
-    · rw [mul_zero, zero_mul]
-  refine ⟨x, hx, p, _, (par K w).mul_mem (diag_mem_levi v).1 (N_le_par hw hy), ?_⟩
-  rw [mul_assoc x _ (Gn.perm K p), e, ← mul_assoc x _ (Gn.diag v), mul_assoc]
+  refine ⟨x, hx, p, _, (par K w).mul_mem (diag_mem_levi (u ∘ p)).1 (N_le_par hw hy), ?_⟩
+  rw [mul_assoc x _ (Gn.perm K p), Gn.diag_mul_perm, ← mul_assoc x _ (Gn.diag (u ∘ p)),
+    mul_assoc]
 
 /-! ## Character on a Levi subgroup -/
 

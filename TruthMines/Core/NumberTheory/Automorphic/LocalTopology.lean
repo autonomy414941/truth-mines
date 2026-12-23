@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Topology.Algebra.Group.Matrix
 public import TruthMines.Core.NumberTheory.Automorphic.LocalGL
+import TruthMines.Core.LinearAlgebra.GeneralLinear.Basic
 
 public import Mathlib.Topology.Algebra.OpenSubgroup
 
@@ -22,19 +23,11 @@ variable {F : Type*} [Field F]
 theorem integralSubgroup_eq_matrix_units (n : ℕ) (R : Subring F) :
     integralSubgroup n R = (R.matrix (n := Fin n)).toSubmonoid.units := by
   ext g
-  constructor
-  · rintro ⟨a, rfl⟩
-    exact ⟨fun i j => (a i j).property, fun i j => ((a⁻¹) i j).property⟩
-  · rintro ⟨hg, hi⟩
-    let A : Matrix (Fin n) (Fin n) R := fun i j => ⟨g i j, hg i j⟩
-    let B : Matrix (Fin n) (Fin n) R := fun i j => ⟨(g⁻¹) i j, hi i j⟩
-    let φ : Matrix (Fin n) (Fin n) R →+* Matrix (Fin n) (Fin n) F := R.subtype.mapMatrix
-    have hinj : Function.Injective φ := Matrix.map_injective Subtype.val_injective
-    have hA : φ A = g.val := rfl
-    have hB : φ B = (g⁻¹).val := rfl
-    have hAB : A * B = 1 := hinj (by rw [map_mul, map_one, hA, hB]; exact g.mul_inv)
-    have hBA : B * A = 1 := hinj (by rw [map_mul, map_one, hA, hB]; exact g.inv_mul)
-    exact ⟨⟨A, B, hAB, hBA⟩, Units.ext hA⟩
+  rw [integralSubgroup,
+    TruthMines.Core.LinearAlgebra.GeneralLinear.Gn.mem_range_map R.subtype Subtype.val_injective,
+    Submonoid.mem_units_iff]
+  simp only [Subring.coe_subtype, Subtype.range_coe_subtype, Set.mem_ofPred_eq]
+  rfl
 
 variable {K : Type*} [Field K] [NumberField K]
 
