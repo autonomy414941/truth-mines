@@ -52,25 +52,10 @@ local notation "η₀[" n ", " v "]" => inversionUnipotentHaar v (Fin.revPerm (n
 private theorem inversionUnipotentHaar_longest_rightInvariant : IsMulRightInvariant η₀[n, v] := by
   constructor
   intro u
-  let e := MeasurableEquiv.mulRight u
-  let ν := (η₀[n, v]).map e
-  let _ : IsMulLeftInvariant ν := isMulLeftInvariant_map_mul_right (μ := η₀[n, v]) u
-  let _ : SigmaFinite ν := e.sigmaFinite_map
   obtain ⟨m, hm⟩ := (Exhaustion.eventually_mem_unipotentLevel v u).exists
-  let S := Exhaustion.unipotentLevel (n := n) v m
-  let C : PositiveCompacts (↥N₀[n, v]) :=
-    ⟨⟨S, Exhaustion.unipotentLevel_isCompact v m⟩,
-      by rw [S.isOpen.interior_eq]; exact ⟨1, S.one_mem⟩⟩
-  have hC : ν C = η₀[n, v] C := by
-    change (η₀[n, v]).map e (S : Set N₀[n, v]) = η₀[n, v] S
-    rw [Measure.map_apply e.measurable S.isOpen.measurableSet]
-    congr 1
-    ext w
-    change w * u ∈ S ↔ w ∈ S
-    exact ⟨fun hw => by simpa [mul_assoc] using S.mul_mem hw (S.inv_mem hm),
-      fun hw => S.mul_mem hw hm⟩
-  change ν = η₀[n, v]
-  rw [haarMeasure_unique ν C, hC, ← haarMeasure_unique η₀[n, v] C]
+  exact TruthMines.Core.HaarFactorization.map_compactSubgroup_mul_right η₀[n, v]
+    (Exhaustion.unipotentLevel (n := n) v m) (Exhaustion.unipotentLevel_isCompact v m)
+    (inversionUnipotentPositiveCompact v (Fin.revPerm (n := n))) ⟨u, hm⟩
 
 private theorem inversionUnipotentHaar_longest_invInvariant : IsInvInvariant η₀[n, v] := by
   let _ := inversionUnipotentHaar_longest_rightInvariant (n := n) v
@@ -245,6 +230,42 @@ theorem leftUnipotentQuotientMeasure_restrict_integralGroup :
   exact quotientMeasure_restrict_image _ _ (finitePlaceUnipotent_isClosed v)
     (finitePlaceIntegralSubgroup_isOpen n v) (finitePlaceIntegralSubgroup_isCompact n v)
     (finitePlaceUnipotentHaar_unitMass v)
+
+/-- Restriction of the actual unipotent quotient to an arbitrary
+hyperspecial orbit, with the stabilizer normalization. -/
+theorem leftUnipotentQuotientMeasure_restrict_hyperspecialOrbit (a : G[n, v]) :
+    let S := compactSlice K₀[n, v] a
+    let d := finitePlaceUnipotentHaar n v (compactStabilizer (N[n, v]) K₀[n, v] a)
+    (leftUnipotentQuotientMeasure n v).restrict (leftUnipotentProjection v '' S) =
+      d⁻¹ • ((finitePlaceSphericalHaar n v).restrict S).map (leftUnipotentProjection v) :=
+  quotientMeasure_restrict_compactSlice _ _ (finitePlaceUnipotent_isClosed v)
+    (finitePlaceIntegralSubgroup_isOpen n v) (finitePlaceIntegralSubgroup_isCompact n v) a
+
+/-- The actual compact averaging formula for non-right-fixed complex tests
+on a hyperspecial orbit. No spherical invariance of the integrand is used. -/
+theorem integral_leftUnipotentQuotient_hyperspecialOrbit (a : G[n, v])
+    {f : LeftUnipotentQuotient n v → ℂ} (hf : Measurable f) :
+    let d := finitePlaceUnipotentHaar n v (compactStabilizer (N[n, v]) K₀[n, v] a)
+    (∫ q in (leftUnipotentProjection v '' compactSlice K₀[n, v] a),
+      f q ∂leftUnipotentQuotientMeasure n v) =
+      (d⁻¹).toReal • ∫ k in K₀[n, v], f (leftUnipotentProjection v (a * k)) ∂finitePlaceSphericalHaar n v := by
+  dsimp only
+  rw [leftUnipotentQuotientMeasure_restrict_hyperspecialOrbit, integral_smul_measure,
+    integral_map (measurable_leftProjection (N[n, v])).aemeasurable
+      hf.stronglyMeasurable.aestronglyMeasurable]
+  congr 1
+  let μ := finitePlaceSphericalHaar n v
+  let l := MeasurableEquiv.mulLeft a
+  have hl : μ.map l = μ := (measurePreserving_mul_left μ a).map_eq
+  have hpre : l ⁻¹' (compactSlice K₀[n, v] a) = (K₀[n, v] : Set G[n, v]) := by
+    ext k
+    change a⁻¹ * (a * k) ∈ K₀[n, v] ↔ k ∈ K₀[n, v]
+    rw [inv_mul_cancel_left]
+  have he := setIntegral_map_equiv (μ := μ) l (f ∘ leftUnipotentProjection v)
+    (compactSlice K₀[n, v] a)
+  rw [hl, hpre] at he
+  exact he
+
 
 /-- The hyperspecial image has mass one in the actual quotient measure. -/
 theorem leftUnipotentQuotientMeasure_integralGroup :

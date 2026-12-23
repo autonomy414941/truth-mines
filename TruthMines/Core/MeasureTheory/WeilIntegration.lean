@@ -50,7 +50,7 @@ private theorem doubleCosetCountable (hK : IsOpen (K : Set G)) :
   exact Function.Surjective.countable (f := m) (fun i =>
     ⟨QuotientGroup.mk i.out, DoubleCoset.out_eq' i⟩)
 
-/-- The right coset of the distinguished compact-open subgroup. -/
+/-- The slice aK obtained by left translation of the compact-open subgroup. -/
 def compactSlice (K : Subgroup G) (a : G) : Set G :=
   (a⁻¹ * ·) ⁻¹' K
 
@@ -107,8 +107,7 @@ private theorem compactOpenCutoff_right (η : Measure H) (g : G) (k : K) :
   have hₘ : g * (k : G) ∈ compactSlice K i.out ↔ g ∈ compactSlice K i.out := by
     change i.out⁻¹ * (g * (k : G)) ∈ K ↔ i.out⁻¹ * g ∈ K
     rw [← mul_assoc]
-    exact ⟨fun h => by simpa [mul_assoc] using K.mul_mem h (K.inv_mem k.prop),
-      fun h => K.mul_mem h k.prop⟩
+    exact K.mul_mem_cancel_right k.prop
   by_cases h : g ∈ compactSlice K i.out
   · rw [Set.indicator_of_mem (hₘ.mpr h), Set.indicator_of_mem h]
   · rw [Set.indicator_of_notMem (mt hₘ.mp h), Set.indicator_of_notMem h]
@@ -436,40 +435,44 @@ theorem quotientMeasure_rightTranslation (μ : Measure G) (η : Measure H)
   exact (measurePreserving_mul_right μ a).lintegral_comp hf
 
 
-omit [SecondCountableTopology G] in
-private theorem measurableSet_image_compactOpen (hKo : IsOpen (K : Set G)) :
-    MeasurableSet (leftProjection H '' (K : Set G)) := by
-  change MeasurableSet ((QuotientGroup.mk : G → G ⧸ H) ⁻¹' (leftProjection H '' (K : Set G)))
-  have ho : IsOpen (leftProjection H '' (K : Set G)) := InverseCoset.isOpenMap_inverseCoset H (K : Set G) hKo
-  have hc : Continuous (QuotientGroup.mk : G → G ⧸ H) := (QuotientGroup.isOpenQuotientMap_mk (N := H)).continuous
-  exact (ho.preimage hc).measurableSet
+omit [MeasurableSpace G] [BorelSpace G] [SecondCountableTopology G] in
+theorem isOpen_compactSlice (a : G) (hK : IsOpen (K : Set G)) :
+    IsOpen (compactSlice K a) := hK.preimage (continuous_const.mul continuous_id)
 
-theorem leftAverage_on_compactOpen (η : Measure H) [IsMulRightInvariant η]
-    (hKo : IsOpen (K : Set G))
-    (hη : η (K.comap H.subtype : Set H) = 1) {f : G ⧸ H → ℝ≥0∞} (hf : Measurable f) :
-    leftAverage H η ((K : Set G).indicator (fun g => f (leftProjection H g))) =
-      (leftProjection H '' (K : Set G)).indicator f := by
-  let t := (K : Set G).indicator (fun g => f (leftProjection H g))
-  have ht : Measurable t := (hf.comp (measurable_leftProjection H)).indicator hKo.measurableSet
+omit [SecondCountableTopology G] in
+private theorem measurableSet_leftProjection_image_of_isOpen {S : Set G} (hS : IsOpen S) :
+    MeasurableSet (leftProjection H '' S) := by
+  change MeasurableSet ((QuotientGroup.mk : G → G ⧸ H) ⁻¹' (leftProjection H '' S))
+  exact ((InverseCoset.isOpenMap_inverseCoset H S hS).preimage
+    (QuotientGroup.continuous_mk (N := H))).measurableSet
+
+theorem leftAverage_on_compactSlice (η : Measure H) [IsMulRightInvariant η]
+    (a : G) (hKo : IsOpen (K : Set G))
+    {f : G ⧸ H → ℝ≥0∞} (hf : Measurable f) :
+    leftAverage H η ((compactSlice K a).indicator (fun g => f (leftProjection H g))) =
+      (leftProjection H '' compactSlice K a).indicator (fun q => f q * η (compactStabilizer H K a)) := by
+  let S := compactSlice K a
+  let t := S.indicator (fun g => f (leftProjection H g))
+  have ht : Measurable t := (hf.comp (measurable_leftProjection H)).indicator
+    (isOpen_compactSlice a hKo).measurableSet
   funext q
-  by_cases hq : q ∈ leftProjection H '' (K : Set G)
-  · obtain ⟨k,hk,rfl⟩ := hq
-    have hm : leftProjection H k ∈ leftProjection H '' (K : Set G) := ⟨k,hk,rfl⟩
-    rw [Set.indicator_of_mem hm, leftAverage_projection η ht]
-    have he (u : H) : t ((u : G) * k) =
-        (K.comap H.subtype : Set H).indicator (fun _ => f (leftProjection H k)) u := by
-      have hs : (u : G) * k ∈ K ↔ u ∈ K.comap H.subtype := by
-        change (u : G) * k ∈ K ↔ (u : G) ∈ K
-        exact ⟨fun h => by simpa [mul_assoc] using K.mul_mem h (K.inv_mem hk),
-          fun h => K.mul_mem h hk⟩
-      change (K : Set G).indicator (fun x => f (leftProjection H x)) ((u : G) * k) = _
-      by_cases h : u ∈ K.comap H.subtype
+  by_cases hq : q ∈ leftProjection H '' S
+  · obtain ⟨g,hg,rfl⟩ := hq
+    have hq' : leftProjection H g ∈ leftProjection H '' S := ⟨g,hg,rfl⟩
+    rw [Set.indicator_of_mem hq', leftAverage_projection η ht]
+    have he (u : H) : t ((u : G) * g) =
+        (compactStabilizer H K a).indicator (fun _ => f (leftProjection H g)) u := by
+      have hs : (u : G) * g ∈ S ↔ u ∈ compactStabilizer H K a := by
+        change a⁻¹ * ((u : G) * g) ∈ K ↔ a⁻¹ * (u : G) * a ∈ K
+        have hg' : a⁻¹ * g ∈ K := hg
+        rw [show a⁻¹ * ((u : G) * g) = (a⁻¹ * (u : G) * a) * (a⁻¹ * g) by group]
+        exact K.mul_mem_cancel_right hg'
+      change S.indicator (fun x => f (leftProjection H x)) ((u : G) * g) = _
+      by_cases h : u ∈ compactStabilizer H K a
       · rw [Set.indicator_of_mem (hs.mpr h), Set.indicator_of_mem h, leftProjection_mul_subgroup]
       · rw [Set.indicator_of_notMem (mt hs.mp h), Set.indicator_of_notMem h]
     simp_rw [he]
-    have hS : MeasurableSet (K.comap H.subtype : Set H) :=
-      hKo.measurableSet.preimage measurable_subtype_coe
-    rw [lintegral_indicator_const hS, hη, mul_one]
+    exact lintegral_indicator_const (isOpen_compactStabilizer (H := H) a hKo).measurableSet _
   · rw [Set.indicator_of_notMem hq]
     let g := q.out⁻¹
     have hg : leftProjection H g = q := InverseCoset.inverseCoset_out_inv H q
@@ -480,8 +483,53 @@ theorem leftAverage_on_compactOpen (η : Measure H) [IsMulRightInvariant η]
       exact hq ⟨(u : G) * g, hu, (leftProjection_mul_subgroup u g).trans hg⟩
     simp_rw [he, lintegral_zero]
 
-/-- The normalized measure of the compact-open orbit is exactly the
-pushforward of the compact-open restriction of group Haar. -/
+/-- On any hyperspecial orbit of a coset, not just the identity orbit,
+the Weil measure is the pushforward of group Haar on the corresponding
+slice divided by the mass of its unipotent stabilizer. -/
+theorem quotientMeasure_restrict_compactSlice (μ : Measure G) (η : Measure H)
+    [SigmaFinite μ] [IsMulLeftInvariant μ] [SigmaFinite η] [IsHaarMeasure η]
+    [IsMulRightInvariant η] [IsInvInvariant η]
+    (hH : IsClosed (H : Set G)) (hKo : IsOpen (K : Set G)) (hKc : IsCompact (K : Set G)) (a : G) :
+    (quotientMeasure H K μ η).restrict (leftProjection H '' compactSlice K a) =
+      (η (compactStabilizer H K a))⁻¹ • ((μ.restrict (compactSlice K a)).map (leftProjection H)) := by
+  refine Measure.ext (fun S hS => ?_)
+  let A := compactSlice K a
+  let Q := leftProjection H '' A
+  let d := η (compactStabilizer H K a)
+  have hA : IsOpen A := isOpen_compactSlice a hKo
+  have hQ : MeasurableSet Q := measurableSet_leftProjection_image_of_isOpen hA
+  have hd : d⁻¹ * d = 1 := ENNReal.inv_mul_cancel (stabilizerMass_ne_zero η a hKo)
+    (stabilizerMass_ne_top η a hH hKc)
+  let f : G ⧸ H → ℝ≥0∞ := S.indicator 1
+  have hf : Measurable f := measurable_const.indicator hS
+  let k := fun q => d⁻¹ * f q
+  have hk : Measurable k := measurable_const.mul hf
+  let t := A.indicator (fun g => k (leftProjection H g))
+  have ht : Measurable t := (hk.comp (measurable_leftProjection H)).indicator hA.measurableSet
+  calc
+    _ = ∫⁻ q, f q ∂(quotientMeasure H K μ η).restrict Q := (lintegral_indicator_one hS).symm
+    _ = ∫⁻ q, leftAverage H η t q ∂quotientMeasure H K μ η := by
+      rw [leftAverage_on_compactSlice η a hKo hk, lintegral_indicator hQ]
+      apply lintegral_congr
+      intro q
+      change f q = (d⁻¹ * f q) * d
+      calc
+        _ = f q * (d⁻¹ * d) := by rw [hd, mul_one]
+        _ = _ := by ac_rfl
+    _ = ∫⁻ g, t g ∂μ := lintegral_quotientMeasure_leftAverage μ η hH hKo hKc ht
+    _ = ∫⁻ g in A, d⁻¹ * f (leftProjection H g) ∂μ := lintegral_indicator hA.measurableSet _
+    _ = _ := by
+      change (∫⁻ g, d⁻¹ * (f ∘ leftProjection H) g ∂μ.restrict A) =
+        (d⁻¹ • ((μ.restrict A).map (leftProjection H))) S
+      calc
+        _ = d⁻¹ * ∫⁻ g, (f ∘ leftProjection H) g ∂μ.restrict A :=
+          lintegral_const_mul _ (hf.comp (measurable_leftProjection H))
+        _ = d⁻¹ * ∫⁻ q, f q ∂(μ.restrict A).map (leftProjection H) :=
+          congrArg (d⁻¹ * ·) (lintegral_map hf (measurable_leftProjection H)).symm
+        _ = _ := by rw [lintegral_indicator_one hS, Measure.smul_apply, smul_eq_mul]
+
+/-- The measure on the distinguished compact-open orbit when the original
+subgroup Haar is normalized on its stabilizer. -/
 theorem quotientMeasure_restrict_image (μ : Measure G) (η : Measure H)
     [SigmaFinite μ] [IsMulLeftInvariant μ] [SigmaFinite η] [IsHaarMeasure η]
     [IsMulRightInvariant η] [IsInvInvariant η]
@@ -489,22 +537,14 @@ theorem quotientMeasure_restrict_image (μ : Measure G) (η : Measure H)
     (hη : η (K.comap H.subtype : Set H) = 1) :
     (quotientMeasure H K μ η).restrict (leftProjection H '' (K : Set G)) =
       (μ.restrict (K : Set G)).map (leftProjection H) := by
-  refine Measure.ext (fun S hS => ?_)
-  let f : G ⧸ H → ℝ≥0∞ := S.indicator 1
-  have hf : Measurable f := measurable_const.indicator hS
-  let t := (K : Set G).indicator (fun g => f (leftProjection H g))
-  have ht : Measurable t := (hf.comp (measurable_leftProjection H)).indicator hKo.measurableSet
-  calc
-    _ = ∫⁻ q, f q ∂(quotientMeasure H K μ η).restrict (leftProjection H '' (K : Set G)) :=
-      (lintegral_indicator_one hS).symm
-    _ = ∫⁻ q, leftAverage H η t q ∂quotientMeasure H K μ η := by
-      rw [leftAverage_on_compactOpen η hKo hη hf, lintegral_indicator
-        (measurableSet_image_compactOpen (H := H) hKo)]
-    _ = ∫⁻ g, t g ∂μ := lintegral_quotientMeasure_leftAverage μ η hH hKo hKc ht
-    _ = ∫⁻ g in (K : Set G), f (leftProjection H g) ∂μ :=
-      lintegral_indicator hKo.measurableSet _
-    _ = _ := by
-      rw [← lintegral_map hf (measurable_leftProjection H), lintegral_indicator_one hS]
+  have hA : compactSlice K (1 : G) = K := by ext; simp [compactSlice]
+  have hB : compactStabilizer H K (1 : G) = (K.comap H.subtype : Set H) := by
+    ext u
+    change (1 : G)⁻¹ * (u : G) * 1 ∈ K ↔ (u : G) ∈ K
+    simp
+  simpa only [hA, hB, hη, inv_one, one_smul] using
+    quotientMeasure_restrict_compactSlice μ η hH hKo hKc 1
+
 
 
 end
