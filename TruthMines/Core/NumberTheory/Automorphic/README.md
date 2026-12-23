@@ -73,8 +73,51 @@ provides the unramified standard-intertwiner input to the registered
 Rankin–Selberg direction: for a block interchange, the inverted roots are the
 cross-block character pairs in the usual `GL(m+n)` construction. See
 [Shahidi (1981), §2.3, Example 1](https://www.math.purdue.edu/~fshahidi/articles/Shahidi%20%5B1981%2C%2059pp%5D---On%20certain%20L-functions.pdf#page=29)
-for the `GL(m) × GL(n)` (L)-factor setting. This package does not prove
-meromorphic continuation, ramified intertwining or a Rankin–Selberg functional equation.
+for the `GL(m) × GL(n)` (L)-factor setting. That spherical result concerns
+only the convergence chamber. The following section adds local unramified
+rational continuation; ramified and global continuation and the
+Rankin–Selberg functional equation remain separate.
+
+## Normalized smooth Weyl intertwiners
+
+[Intertwining/Smooth/Theorem.lean](Intertwining/Smooth/Theorem.lean) builds a
+Mathlib representation equivalence `normalizedWeylEquiv` between the existing
+smooth unramified principal series with parameters `α` and `α ∘ w⁻¹`, for
+every finite place, rank and Weyl element. This equivalence uses the uniform
+domain that excludes `α_i/α_j = q` for ordered distinct indices. Equal
+parameters are allowed. `normalizedWeylMap_mul` proves twisted composition on
+this uniform domain for arbitrary Weyl products, not just reduced ones.
+
+The individual `normalizedWeylMapOn` requires only the ratios of the inverted
+roots for its own Weyl element to avoid `q`, not the full uniform condition.
+`normalizedWeylMap_eq_integral` holds on the entire inverted-root convergence
+chamber, which implies those specific inequalities without an independent
+genericity hypothesis. It identifies the map on every vector with the genuine
+inversion-unipotent Haar integral divided by the existing Gindikin–Karpelevich
+product. `normalizedWeylMapOn_spherical` gives the normalized vector at the
+twisted parameter on the whole individual nonpole domain.
+
+[Intertwining/Smooth/JointRationality.lean](Intertwining/Smooth/JointRationality.lean)
+gives finite-level polynomial numerators in all `α_i` and their inverses,
+with the common nonzero denominator `∏_(inverted roots) (1 - q⁻¹ r)` on that
+domain. The finite quotient is the actual compact group modulo any open right
+level; the coefficient formula is not an Iwahori-only proxy.
+
+The proof uses the genuine Iwasawa compact picture and the spherical
+Gindikin–Karpelevich bound to obtain absolute convergence. For the
+length-additive Haar change of coordinates and analytic dependence on the
+regular locus, compare
+[Casselman, §6.4, Theorem 6.4.4 and Remark 6.4.5](https://personal.math.ubc.ca/~cass/courses/seminar/casselman.pdf#page=64).
+The absolute shell estimates and polynomial identity here do not require
+distinct inducing characters. For normalization and the
+full product law, compare the universal
+Iwahori-fixed module of
+[Haines–Kottwitz–Prasad, §2.2, (2.2.1)–(2.2.2)](https://www.math.umd.edu/~tjh/IHA.apr.09.pdf#page=9).
+The proof here uses the exact integral on the two rank-two Iwahori cosets,
+then the cyclicity of the actual flag vector to get the inverse on the whole
+rank-two smooth representation. Restriction along each embedded rank-two
+block gives the inverse in arbitrary rank. There is no claim about ramified
+or global intertwiners, irreducibility, or an automorphic functional equation.
 
 ## Minuscule spherical Hecke eigenvalues
 

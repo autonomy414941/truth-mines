@@ -36,14 +36,14 @@ local notation "Fv" => Place.Completion (Place.fin v)
 local notation "Gv" => FinitePlaceGL n v
 local notation "s" => Equiv.swap i j
 
-private theorem inversionRatio_step_inl (w : Equiv.Perm (Fin n)) (h : IsSimpleRoot i j)
+theorem inversionRatio_step_inl (w : Equiv.Perm (Fin n)) (h : IsSimpleRoot i j)
     (ha : w.symm i < w.symm j) (α : Fin n → ℂˣ) (p : WeylInversion w) :
     inversionRootRatio (s*w) α (simpleMulInversionEquiv w h ha (Sum.inl p)) =
       inversionRootRatio w α p := by
   change (α (w.symm (s (s p.val.2))) : ℂ) / (α (w.symm (s (s p.val.1))) : ℂ) = _
   simp only [Equiv.swap_apply_self, inversionRootRatio]
 
-private theorem inversionRatio_step_inr (w : Equiv.Perm (Fin n)) (h : IsSimpleRoot i j)
+theorem inversionRatio_step_inr (w : Equiv.Perm (Fin n)) (h : IsSimpleRoot i j)
     (ha : w.symm i < w.symm j) (α : Fin n → ℂˣ) (x : Unit) :
     inversionRootRatio (s*w) α (simpleMulInversionEquiv w h ha (Sum.inr x)) =
       (weylTwist w α i : ℂ) / (weylTwist w α j : ℂ) := by
@@ -51,19 +51,27 @@ private theorem inversionRatio_step_inr (w : Equiv.Perm (Fin n)) (h : IsSimpleRo
   change (α (w.symm (s j)) : ℂ) / (α (w.symm (s i)) : ℂ) = _
   simp only [Equiv.swap_apply_left, Equiv.swap_apply_right, weylTwist, Function.comp_apply]
 
+/-- A length-increasing simple reflection appends exactly one factor. -/
+theorem inversionRatio_product_step {R : Type*} [CommMonoid R]
+    (w : Equiv.Perm (Fin n)) (h : IsSimpleRoot i j)
+    (ha : w.symm i < w.symm j) (α : Fin n → ℂˣ) (f : ℂ → R) :
+    (∏ p : WeylInversion (s*w), f (inversionRootRatio (s*w) α p)) =
+      (∏ p : WeylInversion w, f (inversionRootRatio w α p)) *
+        f ((weylTwist w α i : ℂ) / (weylTwist w α j : ℂ)) := by
+  let e := simpleMulInversionEquiv w h ha
+  have he := Fintype.prod_equiv e
+    (fun (p : WeylInversion w ⊕ Unit) => f (inversionRootRatio (s*w) α (e p)))
+    (fun (p : WeylInversion (s*w)) => f (inversionRootRatio (s*w) α p))
+    (fun _ => rfl)
+  rw [← he,Fintype.prod_sum_type]
+  simp [e,inversionRatio_step_inl,inversionRatio_step_inr]
+
 private theorem factor_product_step (w : Equiv.Perm (Fin n)) (h : IsSimpleRoot i j)
     (ha : w.symm i < w.symm j) (α : Fin n → ℂˣ) :
     (∏ p : WeylInversion (s*w), gindikinKarpelevichFactor v (inversionRootRatio (s*w) α p)) =
       (∏ p : WeylInversion w, gindikinKarpelevichFactor v (inversionRootRatio w α p)) *
-        gindikinKarpelevichFactor v ((weylTwist w α i : ℂ) / (weylTwist w α j : ℂ)) := by
-  let e := simpleMulInversionEquiv w h ha
-  have he := Fintype.prod_equiv e
-    (fun (p : WeylInversion w ⊕ Unit) =>
-      gindikinKarpelevichFactor v (inversionRootRatio (s*w) α (e p)))
-    (fun (p : WeylInversion (s*w)) => gindikinKarpelevichFactor v (inversionRootRatio (s*w) α p))
-    (fun _ => rfl)
-  rw [← he,Fintype.prod_sum_type]
-  simp [e,inversionRatio_step_inl,inversionRatio_step_inr]
+        gindikinKarpelevichFactor v ((weylTwist w α i : ℂ) / (weylTwist w α j : ℂ)) :=
+  inversionRatio_product_step w h ha α (gindikinKarpelevichFactor v)
 
 private theorem weylTwist_mul (w₁ w₂ : Equiv.Perm (Fin n)) (α : Fin n → ℂˣ) :
     weylTwist (w₁*w₂) α = weylTwist w₁ (weylTwist w₂ α) :=
@@ -74,35 +82,42 @@ private theorem sphericalIntertwiningKernel_continuous (w : Equiv.Perm (Fin n)) 
   (UnramifiedSphericalSpace.continuous_valueAt v α (normalizedSphericalVector v α)).comp
     ((continuous_const.mul continuous_subtype_val).mul_const g)
 
-private theorem gindikinKarpelevich_one (α : Fin n → ℂˣ) :
-    GindikinKarpelevichStatement v 1 α := by
-  intro _ g
-  have : IsEmpty (WeylInversion (1 : Equiv.Perm (Fin n))) := by
-    refine ⟨fun p => ?_⟩
-    exact p.property.1.asymm p.property.2
+theorem inversionUnipotent_one_subsingleton (n : ℕ) :
+    Subsingleton (inversionUnipotent Fv (1 : Equiv.Perm (Fin n))) := by
   let H := inversionUnipotent Fv (1 : Equiv.Perm (Fin n))
-  have : Subsingleton H := by
-    refine ⟨fun u u' => ?_⟩
-    suffices hh : ∀ z : H, z.val = 1 by exact Subtype.ext ((hh u).trans (hh u').symm)
-    intro z
-    obtain ⟨hU,hD,hL⟩ := (mem_inversionUnipotent_iff (1 : Equiv.Perm (Fin n)) z.val).mp z.property
-    apply Units.ext
-    ext a b
-    change z.val.val a b = (1 : Matrix (Fin n) (Fin n) Fv) a b
-    by_cases hab : a = b
-    · subst b
-      rw [Matrix.one_apply_eq]
-      exact hD a
-    · rw [Matrix.one_apply_ne hab]
-      rcases lt_or_gt_of_ne hab with h | h
-      · exact hL a b h
-      · exact hU a b h
+  refine ⟨fun (u u' : H) => ?_⟩
+  suffices hh : ∀ z : H, z.val = 1 by exact Subtype.ext ((hh u).trans (hh u').symm)
+  intro z
+  obtain ⟨hU,hD,hL⟩ := (mem_inversionUnipotent_iff (1 : Equiv.Perm (Fin n)) z.val).mp z.property
+  apply Units.ext
+  ext a b
+  change z.val.val a b = (1 : Matrix (Fin n) (Fin n) Fv) a b
+  by_cases hab : a = b
+  · subst b
+    rw [Matrix.one_apply_eq]
+    exact hD a
+  · rw [Matrix.one_apply_ne hab]
+    rcases lt_or_gt_of_ne hab with h | h
+    · exact hL a b h
+    · exact hU a b h
+
+theorem inversionUnipotentHaar_one_isProbability (n : ℕ) :
+    IsProbabilityMeasure (inversionUnipotentHaar v (1 : Equiv.Perm (Fin n))) := by
+  let H := inversionUnipotent Fv (1 : Equiv.Perm (Fin n))
+  let _ := inversionUnipotent_one_subsingleton v n
   have hI : (inversionUnipotentIntegers v (1 : Equiv.Perm (Fin n)) : Set H) = Set.univ := by
     refine Set.eq_univ_of_forall fun z => ?_
     rw [show z = 1 from Subsingleton.elim _ _]
     exact (inversionUnipotentIntegers v (1 : Equiv.Perm (Fin n))).one_mem
-  have : IsProbabilityMeasure (inversionUnipotentHaar v (1 : Equiv.Perm (Fin n))) :=
-    ⟨by rw [← hI,inversionUnipotentHaar_integers]⟩
+  exact ⟨by rw [← hI,inversionUnipotentHaar_integers]⟩
+
+private theorem gindikinKarpelevich_one (α : Fin n → ℂˣ) :
+    GindikinKarpelevichStatement v 1 α := by
+  intro _ g
+  have := weylInversion_one_isEmpty n
+  let H := inversionUnipotent Fv (1 : Equiv.Perm (Fin n))
+  let _ := inversionUnipotent_one_subsingleton v n
+  let _ := inversionUnipotentHaar_one_isProbability v n
   have hk : sphericalIntertwiningKernel v (1 : Equiv.Perm (Fin n)) α g =
       (fun _ : H => (normalizedSphericalVector v α).valueAt v α g) := by
     funext u
@@ -136,6 +151,17 @@ private theorem sphericalKernel_simpleStep (w : Equiv.Perm (Fin n)) (h : IsSimpl
     _ = (Gn.perm Fv w)⁻¹ * u.val * (P⁻¹ * N * g) := by group
     _ = _ := by rw [hp]
 
+/-- The convergence chamber splits at a length-increasing simple reflection. -/
+theorem sphericalIntertwiningChamber_step (α : Fin n → ℂˣ) (w : Equiv.Perm (Fin n)) (h : IsSimpleRoot i j)
+    (ha : w.symm i < w.symm j) (hc : SphericalIntertwiningChamber (s*w) α) :
+    SphericalIntertwiningChamber w α ∧ ‖(weylTwist w α i : ℂ) / (weylTwist w α j : ℂ)‖ < 1 := by
+  constructor
+  · intro p
+    simpa only [inversionRatio_step_inl w h ha α p] using
+      hc (simpleMulInversionEquiv w h ha (Sum.inl p))
+  · simpa only [inversionRatio_step_inr w h ha α ()] using
+      hc (simpleMulInversionEquiv w h ha (Sum.inr ()))
+
 private theorem gindikinKarpelevich_step (w : Equiv.Perm (Fin n)) (h : IsSimpleRoot i j)
     (ha : w.symm i < w.symm j) (ih : ∀ β, GindikinKarpelevichStatement v w β)
     (α : Fin n → ℂˣ) : GindikinKarpelevichStatement v (s*w) α := by
@@ -146,21 +172,13 @@ private theorem gindikinKarpelevich_step (w : Equiv.Perm (Fin n)) (h : IsSimpleR
   let D (β : Fin n → ℂˣ) := ∏ p : WeylInversion w,
     gindikinKarpelevichFactor v (inversionRootRatio w β p)
   let β := absoluteParameters α
-  have chamber (γ : Fin n → ℂˣ) (hγ : SphericalIntertwiningChamber (s*w) γ) :
-      SphericalIntertwiningChamber w γ ∧ ‖(weylTwist w γ i : ℂ) / (weylTwist w γ j : ℂ)‖ < 1 := by
-    constructor
-    · intro p
-      simpa only [inversionRatio_step_inl w h ha γ] using hγ
-        (simpleMulInversionEquiv w h ha (Sum.inl p))
-    · simpa only [inversionRatio_step_inr w h ha γ] using hγ
-        (simpleMulInversionEquiv w h ha (Sum.inr ()))
   have hcβ : SphericalIntertwiningChamber (s*w) β := by
     intro p
     simpa only [β,inversionRootRatio_absolute_norm] using hc p
-  have hi x := ih α (chamber α hc).1 (simpleStepArgument v w h ha g x)
-  have hiβ x := ih β (chamber β hcβ).1 (simpleStepArgument v w h ha g x)
-  have hs := simpleIntertwiningKernel_integral_at v (weylTwist w α) h (chamber α hc).2 g
-  have hsβ := simpleIntertwiningKernel_integral_at v (weylTwist w β) h (chamber β hcβ).2 g
+  have hi x := ih α (sphericalIntertwiningChamber_step α w h ha hc).1 (simpleStepArgument v w h ha g x)
+  have hiβ x := ih β (sphericalIntertwiningChamber_step β w h ha hcβ).1 (simpleStepArgument v w h ha g x)
+  have hs := simpleIntertwiningKernel_integral_at v (weylTwist w α) h (sphericalIntertwiningChamber_step α w h ha hc).2 g
+  have hsβ := simpleIntertwiningKernel_integral_at v (weylTwist w β) h (sphericalIntertwiningChamber_step β w h ha hcβ).2 g
   let f := sphericalIntertwiningKernel v (s*w) α g
   have hstep (x : Fv) (u : inversionUnipotent Fv w) :
       f (e (x,u)) = sphericalIntertwiningKernel v w α (simpleStepArgument v w h ha g x) u :=
@@ -221,31 +239,10 @@ private theorem gindikinKarpelevich_step (w : Equiv.Perm (Fin n)) (h : IsSimpleR
 place, rank and Weyl permutation in the convergence chamber. -/
 theorem gindikinKarpelevich (w : Equiv.Perm (Fin n)) (α : Fin n → ℂˣ) :
     GindikinKarpelevichStatement v w α := by
-  have H (m : ℕ) (u : Equiv.Perm (Fin n)) (hm : Fintype.card (WeylInversion u) ≤ m) :
-      ∀ β, GindikinKarpelevichStatement v u β := by
-    induction m using Nat.strong_induction_on generalizing u with
-    | h m ih =>
-      intro β
-      by_cases hu : u = 1
-      · subst u
-        exact gindikinKarpelevich_one v β
-      · obtain ⟨i,j,hij,hd⟩ := exists_simple_descent u hu
-        let s₀ := Equiv.swap i j
-        let u₀ := s₀ * u
-        have hs₀ : s₀*s₀ = 1 := by
-          apply Equiv.ext
-          exact fun a => Equiv.swap_apply_self i j a
-        have hu₀ : s₀*u₀ = u := by rw [show u₀ = s₀*u by rfl,← mul_assoc,hs₀,one_mul]
-        have hinc : u₀.symm i < u₀.symm j := by
-          change u.symm (s₀ i) < u.symm (s₀ j)
-          simpa only [s₀,Equiv.swap_apply_left,Equiv.swap_apply_right] using hd
-        have hlen := simpleMul_inversionCard u₀ hij hinc
-        change Fintype.card (WeylInversion (s₀*u₀)) = _ at hlen
-        rw [hu₀] at hlen
-        have hlt : Fintype.card (WeylInversion u₀) < m := by omega
-        rw [← hu₀]
-        exact gindikinKarpelevich_step v u₀ hij hinc (ih _ hlt u₀ le_rfl) β
-  exact H _ w le_rfl α
+  obtain ⟨W⟩ := reducedSimpleWord_exists w
+  induction W generalizing α with
+  | one => exact gindikinKarpelevich_one v α
+  | @step w i j h ha P ih => exact gindikinKarpelevich_step v w h ha ih α
 
 end
 
