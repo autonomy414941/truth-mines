@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.InnerProductSpace.GramSchmidtOrtho
+public import Mathlib.Data.Matrix.Block
 public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
 public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 public import Mathlib.MeasureTheory.Integral.DominatedConvergence
@@ -581,11 +582,18 @@ private theorem ennreal_prod_ofReal {α : Type*} (s : Finset α) (f : α → ℝ
         ih (fun b hb => hf b (Finset.mem_insert_of_mem hb)),
         ← ENNReal.ofReal_mul (hf a (Finset.mem_insert_self a s))]
 
-/-- **Abstract Product-Haar-Chart to `stdNormalPi` Change-of-Variables Bridge**:
-Transfers product-Haar `lintegral`s on `∏_{e ∈ E} V_chart` directly to
-`stdNormalPi (Fin (Fintype.card E) × Fin (N² - 1))` with a single strictly positive scalar
-`C_tile > 0` (independent of the integrand `F`). -/
-theorem exists_tileHaar_gaussianBridge
+/-- Exact normalizing constant when the product-Haar chart is written in
+the standard Gaussian coordinates of a real linear parametrization. -/
+noncomputable def tileHaarGaussianConstant {E : Type*} [Fintype E]
+    (Ψ : (Fin (Fintype.card E) → ℝ) ≃ₗ[ℝ] (E → ℝ)) (s c : ℝ) (D : ℕ) : ℝ :=
+  let K := Fintype.card E
+  let A := (LinearMap.toMatrix' Ψ.toLinearMap).submatrix (Fintype.equivFin E).symm
+    (id : Fin K → Fin K)
+  c ^ K * (s ^ K * |A.det|) ^ D * (Real.sqrt (2 * Real.pi)) ^ (Fintype.card (Fin K × Fin D))
+
+/-- The product-Haar to standard-Gaussian bridge with its exact determinant
+normalization, independent of the chosen measurable integrand. -/
+theorem tileHaar_gaussianBridge_exact
     {N : ℕ} (hN : 2 ≤ N)
     {E : Type*} [Fintype E]
     (Ψ : (Fin (Fintype.card E) → ℝ) ≃ₗ[ℝ] (E → ℝ))
@@ -605,7 +613,8 @@ theorem exists_tileHaar_gaussianBridge
     let D := N ^ 2 - 1
     let L_map : (Fin K × Fin D → ℝ) → (E → Fin D → ℝ) :=
       fun z e a => s * Ψ (fun k => z (k, a)) e
-    ∃ C_tile : ℝ, 0 < C_tile ∧
+    let C_tile := tileHaarGaussianConstant Ψ s c_haar D
+    0 < C_tile ∧
       ∀ {F : (E → SUN N) → ℝ≥0∞}, Measurable F →
         (∫⁻ V in {V : E → SUN N | ∀ e : E, V e ∈ V_chart}, F V
             ∂(Measure.pi fun _ : E => sunHaar N)) =
@@ -617,7 +626,7 @@ theorem exists_tileHaar_gaussianBridge
                   Real.exp ((1 / 2 : ℝ) * ∑ i : Fin K × Fin D, (z i) ^ 2)) *
                 F (fun e => sunExpCoord hN1 (L_map z e))
               ∂(stdNormalPi (Fin K × Fin D)) := by
-  intro hN1 K D L_map
+  intro hN1 K D L_map C_tile
   have hs_ne : s ≠ 0 := ne_of_gt hs
   let σ : E ≃ Fin K := Fintype.equivFin E
   let L_flat : (Fin K × Fin D → ℝ) ≃ₗ[ℝ] (Fin K × Fin D → ℝ) :=
@@ -655,21 +664,51 @@ theorem exists_tileHaar_gaussianBridge
     L_flat.toContinuousLinearEquiv
   let μ_push : Measure (Fin K × Fin D → ℝ) :=
     Measure.map L_cle (volume : Measure (Fin K × Fin D → ℝ))
-  have _ : μ_push.IsAddHaarMeasure :=
-    L_cle.isAddHaarMeasure_map (volume : Measure (Fin K × Fin D → ℝ))
-  have hvol_eq : (volume : Measure (Fin K × Fin D → ℝ)) =
-      ((volume : Measure (Fin K × Fin D → ℝ)).addHaarScalarFactor μ_push) • μ_push :=
-    Measure.isAddLeftInvariant_eq_smul (volume : Measure (Fin K × Fin D → ℝ)) μ_push
-  let c_lin : ℝ := ((volume : Measure (Fin K × Fin D → ℝ)).addHaarScalarFactor μ_push : ℝ)
-  have hc_lin_pos : 0 < c_lin := by
-    exact_mod_cast Measure.addHaarScalarFactor_pos_of_isAddHaarMeasure
-      (volume : Measure (Fin K × Fin D → ℝ)) μ_push
-  let C_tile : ℝ :=
-    c_haar ^ K * c_lin * (Real.sqrt (2 * Real.pi)) ^ (Fintype.card (Fin K × Fin D))
+  let c_lin : ℝ := |LinearMap.det L_flat.toLinearMap|
+  have hdet_ne : LinearMap.det L_flat.toLinearMap ≠ 0 := (LinearEquiv.isUnit_det' L_flat).ne_zero
+  have hc_lin_pos : 0 < c_lin := abs_pos.mpr hdet_ne
+  have hmap : μ_push = ENNReal.ofReal c_lin⁻¹ • volume := by
+    change Measure.map L_flat.toLinearMap volume = _
+    rw [Real.map_linearMap_volume_pi_eq_smul_volume_pi hdet_ne, abs_inv]
+  have hvol_eq : (volume : Measure (Fin K × Fin D → ℝ)) = ENNReal.ofReal c_lin • μ_push := by
+    rw [hmap, smul_smul, ← ENNReal.ofReal_mul hc_lin_pos.le, mul_inv_cancel₀ hc_lin_pos.ne',
+      ENNReal.ofReal_one, one_smul]
+  let A := (LinearMap.toMatrix' Ψ.toLinearMap).submatrix σ.symm (id : Fin K → Fin K)
+  have hM : LinearMap.toMatrix' L_flat.toLinearMap =
+      Matrix.blockDiagonal (fun _ : Fin D => s • A) := by
+    classical
+    ext u v
+    obtain ⟨k, a⟩ := u
+    obtain ⟨j, b⟩ := v
+    rw [LinearMap.toMatrix'_apply]
+    change s * Ψ (fun i => (Pi.single (j, b) (1 : ℝ) : Fin K × Fin D → ℝ) (i, a)) (σ.symm k) = _
+    by_cases hab : a = b
+    · subst b
+      have hcol : (fun i => (Pi.single (j, a) (1 : ℝ) : Fin K × Fin D → ℝ) (i, a)) = Pi.single j 1 := by
+        funext i
+        simp [Pi.single_apply]
+      rw [hcol, Matrix.blockDiagonal_apply_eq, Matrix.smul_apply]
+      change s * Ψ (Pi.single j 1) (σ.symm k) =
+        s * LinearMap.toMatrix' Ψ.toLinearMap (σ.symm k) j
+      rw [LinearMap.toMatrix'_apply]
+      rfl
+    · have hcol : (fun i => (Pi.single (j, b) (1 : ℝ) : Fin K × Fin D → ℝ) (i, a)) = (0 : Fin K → ℝ) := by
+        funext i
+        simp [hab]
+      rw [hcol, map_zero, Pi.zero_apply, mul_zero, Matrix.blockDiagonal_apply_ne _ _ _ hab]
+  have hc_lin : c_lin = (s ^ K * |A.det|) ^ D := by
+    dsimp only [c_lin]
+    rw [← LinearMap.det_toMatrix', hM, Matrix.det_blockDiagonal]
+    simp [Finset.prod_const, abs_pow, abs_mul, abs_of_pos hs]
+  have hC_eq : C_tile =
+      c_haar ^ K * c_lin * (Real.sqrt (2 * Real.pi)) ^ (Fintype.card (Fin K × Fin D)) := by
+    rw [hc_lin]
+    rfl
   have hC_pos : 0 < C_tile := by
+    rw [hC_eq]
     have hpi : 0 < Real.sqrt (2 * Real.pi) := Real.sqrt_pos.mpr (by positivity)
     exact mul_pos (mul_pos (pow_pos hc_pos K) hc_lin_pos) (pow_pos hpi _)
-  refine ⟨C_tile, hC_pos, fun {F} hF => ?_⟩
+  refine ⟨hC_pos, fun {F} hF => ?_⟩
   let eG := MeasurableEquiv.piCongrLeft (fun _ : Fin K => SUN N) σ
   have hmpG : MeasurePreserving eG (Measure.pi fun _ : E => sunHaar N)
       (Measure.pi fun _ : Fin K => sunHaar N) :=
@@ -741,12 +780,7 @@ theorem exists_tileHaar_gaussianBridge
       measurable_pi_apply (k, a))
   change ENNReal.ofReal (c_haar ^ K) * (∫⁻ w, H_flat w ∂volume) = _
   rw [hvol_eq, lintegral_smul_measure]
-  have hsmul_val :
-      ((volume : Measure (Fin K × Fin D → ℝ)).addHaarScalarFactor μ_push) •
-        (∫⁻ w, H_flat w ∂μ_push) =
-      ENNReal.ofReal c_lin * (∫⁻ w, H_flat w ∂μ_push) := by
-    rw [ENNReal.smul_def, smul_eq_mul, ENNReal.ofReal_coe_nnreal]
-  rw [hsmul_val, lintegral_map hHflat_meas L_cle.continuous.measurable]
+  rw [lintegral_map hHflat_meas L_cle.continuous.measurable]
   change ENNReal.ofReal (c_haar ^ K) *
     (ENNReal.ofReal c_lin * ∫⁻ z, (H_flat ∘ L_cle) z ∂volume) = _
   rw [lintegral_volume_pi_eq_stdNormalPi (hHflat_meas.comp L_cle.continuous.measurable)]
@@ -754,7 +788,7 @@ theorem exists_tileHaar_gaussianBridge
   have hC_rew : ENNReal.ofReal (c_haar ^ K) * ENNReal.ofReal c_lin *
       ENNReal.ofReal ((Real.sqrt (2 * Real.pi)) ^ (Fintype.card (Fin K × Fin D))) =
       ENNReal.ofReal C_tile := by
-    rw [← ENNReal.ofReal_mul (pow_nonneg (le_of_lt hc_pos) K),
+    rw [hC_eq, ← ENNReal.ofReal_mul (pow_nonneg (le_of_lt hc_pos) K),
       ← ENNReal.ofReal_mul (mul_nonneg (pow_nonneg (le_of_lt hc_pos) K) (le_of_lt hc_lin_pos))]
   rw [hC_rew]
   congr 1
@@ -3959,12 +3993,10 @@ private theorem boxTileSurfPartFn_gauss_ge_Ctile
   have hto := ENNReal.toReal_mono hfin hsurf_lint
   rwa [ENNReal.toReal_ofReal (mul_nonneg (le_of_lt hCtile_pos) (le_of_lt (Real.exp_pos _)))] at hto
 
-/-- **Single-Tile Surface Partition Ratio and Bad-Tail Exponential Moment Bounds**:
-Cancels the Jacobian normalization factor `C_tile` between the Gaussian upper bound on `Z_{m, good}`
-and the surface-subspace Gaussian lower bound on `Z_{m, surf}`, proving both
-`Z_m ≤ exp((256 D + 6) n³ log β) * Z_{m, surf}` and
-`∫_{S_m > (A / 2) n⁴ log β} exp((1 / 2) S_m) dμ_{m, 0} ≤ 1`. -/
-theorem boxTile_partition_and_badTail_bounds
+/-- Joint tile bounds including the full upper partition estimate by the
+Gaussian normalization. The bad region uses at most half of the partition
+function, by the same coarse surface lower bound as the entropy argument. -/
+theorem boxTile_partition_gaussian_bounds
     {N : ℕ} (hN : 2 ≤ N)
     {m : Fin 4 → ℕ} {n : ℕ} (hm : ∀ ν, 1 ≤ m ν) (hm_le : ∀ ν, m ν ≤ 2 * n)
     (hn4 : 4 ≤ n)
@@ -4021,7 +4053,8 @@ theorem boxTile_partition_and_badTail_bounds
       Real.exp ((256 * (D : ℝ) + 3) * (n : ℝ) ^ 3 * Real.log β) ∧
     (∫ V in {V : BoxNonTreeLink m → SUN N |
         (tileGoodCoeff N / 2) * (n : ℝ) ^ 4 * Real.log β < boxTileAction β m V},
-        Real.exp ((1 / 2 : ℝ) * boxTileAction β m V) ∂(boxTileProbMeasure N m β)) ≤ 1 := by
+        Real.exp ((1 / 2 : ℝ) * boxTileAction β m V) ∂(boxTileProbMeasure N m β)) ≤ 1 ∧
+    boxTilePartFn N m β ≤ 2 * Real.exp 2 * C_tile := by
   intro D
   have hlog_gt1 : 1 < Real.log β := (Real.log_exp 1) ▸ Real.log_lt_log (Real.exp_pos 1) hβ_e
   have hDr_nn : (0 : ℝ) ≤ (D : ℝ) := Nat.cast_nonneg D
@@ -4050,25 +4083,25 @@ theorem boxTile_partition_and_badTail_bounds
     {V | (A / 2) * (n : ℝ) ^ 4 * Real.log β < boxTileAction β m V}
   have hbad_meas : MeasurableSet Ω_bad :=
     (isOpen_lt continuous_const hS_cont).measurableSet
+  have hZ_bad_exp : (∫ V in Ω_bad, Real.exp (-boxTileAction β m V) ∂(boxTileHaar N m)) ≤
+      Real.exp (-((A / 2) * (n : ℝ) ^ 4 * Real.log β)) := by
+    have hu : (∫ _V : BoxNonTreeLink m → SUN N,
+        Real.exp (-((A / 2) * (n : ℝ) ^ 4 * Real.log β)) ∂(boxTileHaar N m)) =
+        Real.exp (-((A / 2) * (n : ℝ) ^ 4 * Real.log β)) := by
+      rw [integral_const, Measure.real, measure_univ, ENNReal.toReal_one, one_smul]
+    rw [← hu, ← setIntegral_univ (μ := boxTileHaar N m)]
+    exact le_trans
+      (setIntegral_mono_on hexp_int.integrableOn (integrable_const _).integrableOn hbad_meas
+        fun V hV => Real.exp_le_exp.mpr (by
+          have hlt : (A / 2) * (n : ℝ) ^ 4 * Real.log β < boxTileAction β m V := hV
+          linarith))
+      (setIntegral_mono_set (integrable_const _).integrableOn
+        (Eventually.of_forall fun _ => le_of_lt (Real.exp_pos _))
+        (Eventually.of_forall fun _ _ => Set.mem_univ _))
   have hZ_bad_le_surf :
       (∫ V in Ω_bad, Real.exp (-boxTileAction β m V) ∂(boxTileHaar N m)) ≤
         boxTileSurfPartFn N m β := by
-    have h1 : (∫ V in Ω_bad, Real.exp (-boxTileAction β m V) ∂(boxTileHaar N m)) ≤
-        Real.exp (-((A / 2) * (n : ℝ) ^ 4 * Real.log β)) := by
-      have hu : (∫ _V : BoxNonTreeLink m → SUN N,
-          Real.exp (-((A / 2) * (n : ℝ) ^ 4 * Real.log β)) ∂(boxTileHaar N m)) =
-          Real.exp (-((A / 2) * (n : ℝ) ^ 4 * Real.log β)) := by
-        rw [integral_const, Measure.real, measure_univ, ENNReal.toReal_one, one_smul]
-      rw [← hu, ← setIntegral_univ (μ := boxTileHaar N m)]
-      exact le_trans
-        (setIntegral_mono_on hexp_int.integrableOn (integrable_const _).integrableOn hbad_meas
-          fun V hV => Real.exp_le_exp.mpr (by
-            have hlt : (A / 2) * (n : ℝ) ^ 4 * Real.log β < boxTileAction β m V := hV
-            linarith))
-        (setIntegral_mono_set (integrable_const _).integrableOn
-          (Eventually.of_forall fun _ => le_of_lt (Real.exp_pos _))
-          (Eventually.of_forall fun _ _ => Set.mem_univ _))
-    refine le_trans h1 (le_trans ?_ hsurf_coarse)
+    refine le_trans hZ_bad_exp (le_trans ?_ hsurf_coarse)
     apply Real.exp_le_exp.mpr
     have hA_def : A = 300 * (D : ℝ) + 300 := rfl
     have hn4log_nn : 0 ≤ (n : ℝ) ^ 4 * Real.log β := by positivity
@@ -4190,7 +4223,9 @@ theorem boxTile_partition_and_badTail_bounds
             Real.exp ((n : ℝ) ^ 3 * Real.log β) := by
         rw [← Real.exp_add]; congr 1; ring
       rw [hsplit_e]
-      nlinarith
+      have htwice := mul_le_mul_of_nonneg_left he1 (Real.exp_pos
+        ((256 * (D : ℝ) + 5) * (n : ℝ) ^ 3 * Real.log β)).le
+      linarith only [hpos_e, htwice]
     calc
       (∫ V in Ω_good, Real.exp (-boxTileAction β m V) ∂(boxTileHaar N m)) +
           (∫ V in Ω_bad, Real.exp (-boxTileAction β m V) ∂(boxTileHaar N m))
@@ -4208,7 +4243,30 @@ theorem boxTile_partition_and_badTail_bounds
     rw [div_le_iff₀ (boxTilePartFn_pos N m β)]
     exact le_trans hCtile_ratio_surf
       (mul_le_mul_of_nonneg_left hsurf_le_part (le_of_lt (Real.exp_pos _)))
-  exact ⟨hsurf_pos, hpart_le_surf, hCtile_div, hbad_expmom⟩
+  have hn_pos : (1 : ℝ) ≤ n := by exact_mod_cast (show 1 ≤ n by omega)
+  have hW : 1 ≤ (n : ℝ) ^ 4 * Real.log β := by
+    simpa only [one_mul] using
+      mul_le_mul (one_le_pow₀ hn_pos) hlog_gt1.le zero_le_one (by positivity)
+  have hW₀ : 0 ≤ (n : ℝ) ^ 4 * Real.log β := zero_le_one.trans hW
+  have hA_def : A = 300 * (D : ℝ) + 300 := rfl
+  have hgap : 1 - (A / 2) * (n : ℝ) ^ 4 * Real.log β ≤
+      -((64 * (D : ℝ) + 48) * (n : ℝ) ^ 4 * Real.log β) := by
+    rw [hA_def]
+    nlinarith only [hW, mul_nonneg hDr_nn hW₀]
+  have hZ_bad_half :
+      2 * (∫ V in Ω_bad, Real.exp (-boxTileAction β m V) ∂(boxTileHaar N m)) ≤
+        boxTilePartFn N m β := by
+    calc
+      _ ≤ 2 * Real.exp (-((A / 2) * (n : ℝ) ^ 4 * Real.log β)) :=
+        mul_le_mul_of_nonneg_left hZ_bad_exp (by norm_num)
+      _ ≤ Real.exp 1 * Real.exp (-((A / 2) * (n : ℝ) ^ 4 * Real.log β)) :=
+        mul_le_mul_of_nonneg_right (by linarith [Real.add_one_le_exp (1 : ℝ)]) (Real.exp_pos _).le
+      _ ≤ boxTilePartFn N m β := by
+        rw [← Real.exp_add]
+        exact (Real.exp_le_exp.mpr hgap).trans (hsurf_coarse.trans hsurf_le_part)
+  have hpart_le_gaussian : boxTilePartFn N m β ≤ 2 * Real.exp 2 * C_tile := by
+    linarith only [hZ_split, hZ_bad_half, hZ_good_le]
+  exact ⟨hsurf_pos, hpart_le_surf, hCtile_div, hbad_expmom, hpart_le_gaussian⟩
 
 private theorem boxLinearPlaqMat_sub {N : ℕ} {m : Fin 4 → ℕ} (hm : ∀ ν, 1 ≤ m ν)
     (p : BoxPlaquette m)
@@ -4956,8 +5014,8 @@ private theorem exists_boxTile_cutoff_gaussianDensity
   let μ₀ := boxTileProbMeasure N m β
   let γ := stdNormalPi (Fin K × Fin D)
   have _ : IsProbabilityMeasure γ := by unfold γ stdNormalPi; infer_instance
-  obtain ⟨_hsurf_pos, _hpart_surf, hCtile_div, hbad_exp⟩ :=
-    boxTile_partition_and_badTail_bounds hN hm hm_le hn4 hβ_e hr_pos hr_le1 hδ_pos hCjac_pos
+  obtain ⟨_hsurf_pos, _hpart_surf, hCtile_div, hbad_exp, _⟩ :=
+    boxTile_partition_gaussian_bounds hN hm hm_le hn4 hβ_e hr_pos hr_le1 hδ_pos hCjac_pos
       hCtile_pos hV_open hball_V hexp_inv hV_inv hj_bounds h_bridge h_tiny h_c4 h_c5 h_c6a h_c6b h_c7
   have hlog_nn : 0 ≤ Real.log β := le_of_lt (lt_trans zero_lt_one hlog_gt1)
   obtain ⟨hbad_Sr, hbad_mass⟩ :=
