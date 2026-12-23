@@ -626,17 +626,6 @@ theorem Pattern.measurePreserving_homeomorphCoords_symm (K : Type*) [Field K] [N
       (Measure.pi fun _ : r.Index => Adele.dx K) (r.adelicHaar K) :=
   ⟨(r.homeomorphCoords K).symm.continuous.measurable, rfl⟩
 
-theorem Pattern.measurePreserving_homeomorphCoords (K : Type*) [Field K] [NumberField K] :
-    MeasurePreserving (r.homeomorphCoords K)
-      (r.adelicHaar K) (Measure.pi fun _ : r.Index => Adele.dx K) := by
-  refine ⟨(r.homeomorphCoords K).continuous.measurable, ?_⟩
-  dsimp [Pattern.adelicHaar]
-  rw [Measure.map_map (r.homeomorphCoords K).continuous.measurable
-    (r.homeomorphCoords K).symm.continuous.measurable]
-  have hid : ((r.homeomorphCoords K : r.grp (Adele K) → _) ∘ (r.homeomorphCoords K).symm) = id :=
-    funext (r.homeomorphCoords K).apply_symm_apply
-  rw [hid, Measure.map_id]
-
 instance Pattern.sigmaFinite_adelicHaar (K : Type*) [Field K] [NumberField K] :
     SigmaFinite (r.adelicHaar K) :=
   (r.homeomorphCoords K).symm.toMeasurableEquiv.sigmaFinite_map
@@ -784,12 +773,6 @@ def Pattern.embedRational (K : Type*) [Field K] [NumberField K] :
   map_mul' γ₁ γ₂ := by
     apply Subtype.ext
     exact map_mul (rationalGL n K) γ₁.val γ₂.val
-
-theorem Pattern.embedRational_injective (K : Type*) [Field K] [NumberField K] :
-    Function.Injective (r.embedRational K) := by
-  intro γ₁ γ₂ h
-  apply Subtype.ext
-  exact rationalGL_injective n K (congrArg Subtype.val h)
 
 /-- The `K`-rational lattice subgroup `(r.embedRational K).range ≤ r.grp (Adele K)`. -/
 def Pattern.rationalSubgroup (K : Type*) [Field K] [NumberField K] :
@@ -1446,8 +1429,8 @@ theorem isCuspidalAutomorphicFunction_zero (n : ℕ) :
   parabolic_constantTerm_zero _ _ _ _ := by simp
 
 /-- At rank `1`, there are no proper parabolic subgroups, so every constant function
-`c : ℂ` on `AdelicGL 1 K` is a cuspidal automorphic function; in particular `c = 1`
-gives a nonzero witness. -/
+`c : ℂ` on `AdelicGL 1 K` satisfies `IsCuspidalAutomorphicFunction`. No nonzero
+witness for `n ≥ 2` is constructed in this module. -/
 theorem isCuspidalAutomorphicFunction_rankOne_const (c : ℂ) :
     IsCuspidalAutomorphicFunction (fun _ : AdelicGL 1 K => c) where
   continuous := continuous_const
@@ -1457,6 +1440,9 @@ theorem isCuspidalAutomorphicFunction_rankOne_const (c : ℂ) :
     rw [Subsingleton.elim i j] at hij
     exact (lt_irrefl _ hij).elim
 
+/-- Nonzero rank-one satisfiability witness for `IsCuspidalAutomorphicFunction`
+(at `n = 1`, where the proper-parabolic condition is empty; no nonzero witness for
+`n ≥ 2` is constructed here). -/
 theorem exists_ne_zero_isCuspidalAutomorphicFunction_rankOne :
     ∃ φ : AdelicGL 1 K → ℂ, φ ≠ 0 ∧ IsCuspidalAutomorphicFunction φ := by
   refine ⟨fun _ => 1, ?_, isCuspidalAutomorphicFunction_rankOne_const 1⟩
@@ -1516,15 +1502,6 @@ theorem IsCuspidalAutomorphicFunction.smul {n : ℕ} (c : ℂ)
       c * φ (rationalGL n K γ * u.val * (rationalGL n K γ)⁻¹ * g)
         ∂((Pattern.ofLT f).adelicHaar K)) = 0
     rw [integral_const_mul, hφ.parabolic_constantTerm_zero f hf γ g, mul_zero]
-
-theorem IsCuspidalAutomorphicFunction.neg {n : ℕ}
-    {φ : AdelicGL n K → ℂ} (hφ : IsCuspidalAutomorphicFunction φ) :
-    IsCuspidalAutomorphicFunction (-φ) := by
-  have heq : (-φ) = (-1 : ℂ) • φ := by
-    funext g
-    simp
-  rw [heq]
-  exact hφ.smul (-1)
 
 /-- `IsCuspidalAutomorphicFunction` is preserved by right translation under `AdelicGL n K`. -/
 theorem IsCuspidalAutomorphicFunction.mulRight {n : ℕ}

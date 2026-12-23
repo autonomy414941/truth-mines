@@ -635,12 +635,15 @@ theorem continuous_upperUnipotent2 :
     rationalGL 2 K (diagFirst2 α) * (upperUnipotent2 x).val =
       (upperUnipotent2 (algebraMap K (Adele K) α.val * x)).val *
         rationalGL 2 K (diagFirst2 α) := by
-  apply Units.ext
-  refine Matrix.ext fun i j => ?_
-  rw [Units.val_mul, Units.val_mul]
-  rcases fin2_eq_zero_or_one i with rfl | rfl <;>
-    rcases fin2_eq_zero_or_one j with rfl | rfl <;>
-    simp [diagFirst2, Gn.val_diag, Matrix.mul_apply, Fin.sum_univ_two]
+  let αA : (Adele K)ˣ := Units.map (algebraMap K (Adele K)).toMonoidHom α
+  have hdiag : rationalGL 2 K (diagFirst2 α) = diagFirst2 αA := by
+    apply Units.ext
+    refine Matrix.ext fun i j => ?_
+    rcases fin2_eq_zero_or_one i with rfl | rfl <;>
+      rcases fin2_eq_zero_or_one j with rfl | rfl <;>
+      simp [αA, diagFirst2, Gn.val_diag]
+  rw [hdiag]
+  exact diagFirst2_mul_upperUnipotent2 αA x
 
 @[simp] theorem globalGenericChar_upperUnipotent2 (x : Adele K) :
     (globalGenericChar 2 K (upperUnipotent2 x) : ℂ) = Adele.psi x := by
@@ -933,7 +936,8 @@ theorem rankTwo_cuspidal_fourierWhittaker_expansion
 /-- **Unconditional rank-2 global Whittaker injectivity**:
 a continuous cuspidal function `φ : AdelicGL 2 K → ℂ` vanishes identically if and only
 if its global Whittaker functional `globalWhittakerCoeff φ` vanishes identically
-(compare Jacquet–Langlands, *Automorphic Forms on GL(2)*, LNM 114 (1970), §11, p. 178). -/
+(compare Jacquet–Langlands, *Automorphic Forms on GL(2)*, LNM 114 (1970), §11, p. 178
+in the 1970 typeset edition). -/
 theorem rankTwo_cuspidal_eq_zero_iff_whittaker_eq_zero
     {φ : AdelicGL 2 K → ℂ} (hφ : IsCuspidalAutomorphicFunction φ) :
     φ = 0 ↔ globalWhittakerCoeff φ = 0 := by
@@ -949,8 +953,9 @@ theorem rankTwo_cuspidal_eq_zero_iff_whittaker_eq_zero
     rw [rankTwo_cuspidal_fourierWhittaker_expansion hφ g hsum]
     simp [hW]
 
-/-- A continuous global generic Whittaker function on `AdelicGL 2 K` with locally
-uniform `Kˣ`-summability along the mirabolic torus `diag(α, 1)`. -/
+/-- A continuous global generic Whittaker function on `AdelicGL 2 K` satisfying
+local normal `Kˣ`-summability (a neighborhood-uniform summable majorant `B : Kˣ → ℝ`)
+along the mirabolic torus `diag(α, 1)`. -/
 structure IsGlobalRankTwoWhittakerFunction (W : AdelicGL 2 K → ℂ) : Prop where
   continuous : Continuous W
   unipotent_mul :
@@ -959,14 +964,6 @@ structure IsGlobalRankTwoWhittakerFunction (W : AdelicGL 2 K → ℂ) : Prop whe
   locally_uniform_summable :
     ∀ g₀ : AdelicGL 2 K, ∃ V ∈ 𝓝 g₀, ∃ B : Kˣ → ℝ,
       Summable B ∧ ∀ α : Kˣ, ∀ g ∈ V, ‖W (rationalGL 2 K (diagFirst2 α) * g)‖ ≤ B α
-
-/-- Zero witness for `IsGlobalRankTwoWhittakerFunction` (see also the explicit
-nonzero witness `exists_ne_zero_isGlobalRankTwoWhittakerFunction` below). -/
-theorem isGlobalRankTwoWhittakerFunction_zero :
-    IsGlobalRankTwoWhittakerFunction (0 : AdelicGL 2 K → ℂ) where
-  continuous := continuous_const
-  unipotent_mul _ _ := by simp
-  locally_uniform_summable _ := ⟨Set.univ, Filter.univ_mem, 0, summable_zero, by simp⟩
 
 /-- The mirabolic Whittaker periodization `U_W(g) = ∑_{α ∈ Kˣ} W(diag(α, 1) g)`. -/
 def mirabolicWhittakerPeriod (W : AdelicGL 2 K → ℂ) (g : AdelicGL 2 K) : ℂ :=
@@ -1173,9 +1170,11 @@ theorem globalWhittakerCoeff_mirabolicWhittakerPeriod
 
 /-- **Jacquet–Langlands rank-two mirabolic Whittaker periodization criterion**
 (algebraic and Fourier periodization step in the proof of Theorem 11.3 of
-Jacquet–Langlands, *Automorphic Forms on GL(2)*, LNM 114 (1970), §11):
-for any `W : AdelicGL 2 K → ℂ` satisfying `IsGlobalRankTwoWhittakerFunction W`,
-its mirabolic Whittaker periodization `U_W(g) = ∑_{α ∈ Kˣ} W(diag(α, 1) g)` satisfies
+Jacquet–Langlands, *Automorphic Forms on GL(2)*, LNM 114 (1970), §11, pp. 183–184 in
+the 1970 typeset edition): for any `W : AdelicGL 2 K → ℂ` satisfying
+`IsGlobalRankTwoWhittakerFunction W` (including local normal `Kˣ`-summability via a
+neighborhood-uniform summable majorant along `diag(α, 1)`), its mirabolic Whittaker
+periodization `U_W(g) = ∑_{α ∈ Kˣ} W(diag(α, 1) g)` satisfies
 `IsCuspidalAutomorphicFunction U_W` if and only if `U_W(w₂ g) = U_W(g)` for all
 `g ∈ AdelicGL 2 K`, where `w₂ = weylElement2 K = ((0, 1), (-1, 0))`. -/
 theorem mirabolicWhittakerPeriod_isCuspidal_iff
@@ -1249,10 +1248,12 @@ private theorem continuous_setIntegral_of_compact_superset
     _ = ε / 2 := by rw [hvol_one, mul_one]
     _ < ε := half_lt_self hε
 
-/-- Bidirectional `GL_2` global Whittaker–cuspidal correspondence:
-every `IsCuspidalAutomorphicFunction φ` with locally uniform `Kˣ`-Whittaker
-summability produces a `IsGlobalRankTwoWhittakerFunction (globalWhittakerCoeff φ)`
-whose mirabolic periodization equals `φ` and satisfies the `w₂`-functional equation. -/
+/-- One-directional cuspidal-to-Whittaker recovery for `GL_2(𝔸_K)`:
+if `φ` satisfies `IsCuspidalAutomorphicFunction φ` and `globalWhittakerCoeff φ` admits a
+neighborhood-uniform summable majorant over `Kˣ` along `diag(α, 1)` (local normal
+summability), then `globalWhittakerCoeff φ` satisfies `IsGlobalRankTwoWhittakerFunction`
+and its mirabolic periodization `mirabolicWhittakerPeriod (globalWhittakerCoeff φ)`
+recovers `φ`. -/
 theorem isGlobalRankTwoWhittakerFunction_of_cuspidal
     {φ : AdelicGL 2 K → ℂ} (hφ : IsCuspidalAutomorphicFunction φ)
     (hloc : ∀ g₀ : AdelicGL 2 K, ∃ V ∈ 𝓝 g₀, ∃ B : Kˣ → ℝ,
