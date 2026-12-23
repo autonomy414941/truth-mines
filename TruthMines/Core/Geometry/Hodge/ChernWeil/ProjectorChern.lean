@@ -308,6 +308,12 @@ public theorem of_projectorCurvatureForm [Fintype ι] [DecidableEq ι]
 public def chernNormalization (n : ℕ) : ℂ :=
   ((n.factorial : ℂ) * (2 * (Real.pi : ℂ) * Complex.I) ^ n)⁻¹
 
+/-- The explicit value of Karoubi's normalization. -/
+public theorem chernNormalization_eq (n : ℕ) :
+    chernNormalization n = ((n.factorial : ℂ) * (2 * (Real.pi : ℂ) * Complex.I) ^ n)⁻¹ := by
+  unfold chernNormalization
+  rfl
+
 private theorem normalization_mul_choose (c : ℂ) (hc : c ≠ 0) (i j : ℕ) :
     (((i + j).factorial : ℂ) * c ^ (i + j))⁻¹ * ((i + j).choose i : ℂ) =
       ((i.factorial : ℂ) * c ^ i)⁻¹ * ((j.factorial : ℂ) * c ^ j)⁻¹ := by

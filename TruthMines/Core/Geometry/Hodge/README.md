@@ -252,6 +252,54 @@ Reference: Mumford, *Abelian Varieties*, Ch. I, §1(E), pp. 4–8 (the
 Fourier proof credited there to C. P. Ramanujam); see also
 [Schnell, *Lecture 3*, Lemma 3.2](https://www.math.stonybrook.edu/~cschnell/mat615/lectures/lecture3.pdf#page=2).
 
+## Torus forms in the Chern–Weil complex
+
+`ComplexTori/ChernWeilDeRham.lean` identifies the periodic smooth forms
+of `ComplexTori/DeRhamForms.lean` with the smooth forms of the shared
+Chern–Weil development on the same quotient atlas. The inverse charts are
+the covering projection, so the two exterior derivatives agree.
+`toChernWeilForm` is a bijection of complexes. Combined with
+`torusDeRhamEquiv`, it gives `torusSmoothDeRhamEquiv`: every class of
+`SmoothDeRhamCohomology` on a compact torus has exactly one constant
+representative. Chern–Weil characteristic classes of bundles on tori are
+therefore represented by constant forms.
+
+Reference: [Meinrenken, *Group Actions on Manifolds*, Proposition 4.8](https://www.math.utoronto.ca/mein/teaching/LectureNotes/action.pdf#page=41).
+
+## Appell–Humbert line bundles and Lefschetz (1,1)
+
+`ComplexTori/AppellHumbert.lean` takes a real alternating form `E` of
+Hodge type `(1,1)` that is integral on the lattice, together with an
+integral bilinear form `B` on the lattice with `B - Bᵀ = E`. From these
+data it glues the native
+holomorphic line bundle `L(H, α)` on `V ⧸ L`. The cocycle is the classical
+factor of automorphy `exp (π H(v, λ) + π/2 H(λ, λ) + π i B(λ, λ))`, where
+`H(u, v) = E(iu, v) + i E(u, v)`. A splitting always exists
+(`exists_splitting`).
+
+`ComplexTori/AppellHumbertChern.lean` computes the Chern–Weil first Chern
+character of this bundle: `appellHumbert_firstChern` says
+`ch₁ (L(H, α)) = [E]`. The left side is the existing
+`bundleChernCharacterComponent`, computed from an arbitrary weighted chart
+presentation. The proof compares its Gram function with the
+Appell–Humbert metric `exp (-π H(v, v))`. Their ratio is a positive
+function on the torus, and its logarithmic `(1,0)`-derivative is a
+global smooth one-form. The metric has constant curvature `2πi E`.
+
+Consequences, in the Chern–Weil de Rham quotient:
+
+- `lefschetz_oneOne`: a class in `H²` whose invariant representative is
+  real, of type `(1,1)`, and integral on the lattice is the first Chern
+  class of a holomorphic line bundle (Lefschetz `(1,1)` for tori,
+  existence part).
+- `exists_appellHumbert_firstChern_eq_nsmul`: if the representative is
+  only rational on the lattice, a positive integer multiple of the class
+  is such a first Chern class.
+
+Singular cohomology, the converse direction, and the Picard group are not
+addressed. Reference: Birkenhake–Lange, *Complex Abelian Varieties*,
+§2.1–2.2 (2nd ed.).
+
 ## Hard Lefschetz for flat Hermitian metrics
 
 [ComplexTori/Lefschetz.lean](ComplexTori/Lefschetz.lean) proves Hard Lefschetz on the same smooth complex
