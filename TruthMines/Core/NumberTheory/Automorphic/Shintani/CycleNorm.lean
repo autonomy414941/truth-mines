@@ -2,6 +2,8 @@ module
 
 public import TruthMines.Core.NumberTheory.Automorphic.Shintani.GroupLayer
 
+/-! # Concatenation and repetition of the ordered Frobenius norm -/
+
 @[expose] public section
 
 set_option autoImplicit false

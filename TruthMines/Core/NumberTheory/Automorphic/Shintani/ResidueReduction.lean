@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.NumberTheory.Automorphic.LocalGL
+public import TruthMines.Core.NumberTheory.Automorphic.Minuscule.LocalResidue
 public import TruthMines.Core.NumberTheory.Arith.Place.Residue
 import Mathlib.RingTheory.LocalRing.ResidueField.Basic
 
@@ -43,27 +43,10 @@ theorem residue_gl_surjective (R : Type*) [CommRing R] [IsLocalRing R] (n : ℕ)
 
 variable {K : Type*} [Field K] [NumberField K]
 
-/-- Identify the existing integral subgroup at a finite place with
-matrices over that very valuation ring. -/
-def finitePlaceIntegralMatrixEquiv (n : ℕ) (v : FinPlace K) :
-    GeneralLinearGroup (Fin n) (integers (Place.fin v).Completion) ≃*
-      finitePlaceIntegralSubgroup n v := by
-  let f : GeneralLinearGroup (Fin n) (integers (Place.fin v).Completion) →*
-      FinitePlaceGL n v := GeneralLinearGroup.map (Place.fin v).subring.subtype
-  have hf : Function.Injective f :=
-    Units.map_injective (Matrix.map_injective (Place.fin v).subring.subtype_injective)
-  exact MulEquiv.ofBijective f.rangeRestrict
-    ⟨MonoidHom.rangeRestrict_injective_iff.mpr hf, f.rangeRestrict_surjective⟩
-
-/-- Reduction on the native finite-place integral subgroup. -/
-def finitePlaceIntegralReduction (n : ℕ) (v : FinPlace K) :
-    finitePlaceIntegralSubgroup n v →*
-      GeneralLinearGroup (Fin n) (res (Place.fin v).Completion) :=
-  (GeneralLinearGroup.map (residue (integers (Place.fin v).Completion))).comp
-    (finitePlaceIntegralMatrixEquiv n v).symm.toMonoidHom
-
-theorem finitePlaceIntegralReduction_surjective (n : ℕ) (v : FinPlace K) :
-    Function.Surjective (finitePlaceIntegralReduction n v) :=
-  (residue_gl_surjective _ _).comp (finitePlaceIntegralMatrixEquiv n v).symm.surjective
+/-- The existing minuscule reduction map is surjective on the native
+finite-place integral subgroup. -/
+theorem reduceIntegralGroup_surjective (n : ℕ) (v : FinPlace K) :
+    Function.Surjective (Minuscule.reduceIntegralGroup n v) :=
+  (residue_gl_surjective _ _).comp (Minuscule.finitePlaceIntegralEquiv n v).symm.surjective
 
 end TruthMines.Core.NumberTheory.Automorphic.Shintani

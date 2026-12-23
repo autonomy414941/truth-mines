@@ -5,7 +5,7 @@ public import TruthMines.Core.NumberTheory.Automorphic.Shintani.ResidueReduction
 public import TruthMines.Core.NumberTheory.Arith.Local.Action
 
 /-!
-# Shintani descent on the actual local integral group
+# The Shintani norm of integral reductions
 
 At finite places carrying the compatible normed-algebra structure, the
 native integral subgroup maps onto every base residue conjugacy class.
@@ -36,14 +36,14 @@ def finitePlaceIntegralShintaniNorm (n : ℕ) :
       ConjClasses (GeneralLinearGroup (Fin n) (res (Place.fin v).Completion)) :=
   letI : Fintype (res (Place.fin v).Completion) := Fintype.ofFinite _
   fun X ↦ residueShintaniNorm (res (Place.fin v).Completion) (res (Place.fin w).Completion) n
-    (Quotient.mk _ (finitePlaceIntegralReduction n w X))
+    (Quotient.mk _ (Minuscule.reduceIntegralGroup n w X))
 
 /-- Every base residue class is the descent of an actual integral matrix. -/
 theorem finitePlaceIntegralShintaniNorm_surjective (n : ℕ) :
     Function.Surjective (finitePlaceIntegralShintaniNorm v w n) := by
   let : Fintype (res (Place.fin v).Completion) := Fintype.ofFinite _
   exact (residueShintaniNorm (res (Place.fin v).Completion) (res (Place.fin w).Completion) n).surjective.comp
-    (Quotient.mk_surjective.comp (finitePlaceIntegralReduction_surjective n w))
+    (Quotient.mk_surjective.comp (reduceIntegralGroup_surjective n w))
 
 /-- Integral inputs have the same norm class precisely when their
 reductions are twisted-conjugate by the reduction of an integral matrix. -/
@@ -52,13 +52,13 @@ theorem finitePlaceIntegralShintaniNorm_eq_iff (n : ℕ)
     letI : Fintype (res (Place.fin v).Completion) := Fintype.ofFinite _
     finitePlaceIntegralShintaniNorm v w n X = finitePlaceIntegralShintaniNorm v w n Y ↔
       ∃ U : finitePlaceIntegralSubgroup n w,
-        (finitePlaceIntegralReduction n w U)⁻¹ * finitePlaceIntegralReduction n w X *
+        (Minuscule.reduceIntegralGroup n w U)⁻¹ * Minuscule.reduceIntegralGroup n w X *
           glFrobenius (res (Place.fin v).Completion) (res (Place.fin w).Completion) n
-            (finitePlaceIntegralReduction n w U) = finitePlaceIntegralReduction n w Y := by
+            (Minuscule.reduceIntegralGroup n w U) = Minuscule.reduceIntegralGroup n w Y := by
   let : Fintype (res (Place.fin v).Completion) := Fintype.ofFinite _
   let k := res (Place.fin v).Completion
   let L := res (Place.fin w).Completion
-  let f := finitePlaceIntegralReduction n w
+  let f := Minuscule.reduceIntegralGroup n w
   have he := (residueShintaniNorm k L n).injective.eq_iff
     (a := Quotient.mk _ (f X)) (b := Quotient.mk _ (f Y))
   change residueShintaniNorm k L n (Quotient.mk _ (f X)) =
@@ -66,7 +66,7 @@ theorem finitePlaceIntegralShintaniNorm_eq_iff (n : ℕ)
   rw [he, Quotient.eq, residueTwistedSetoid_iff]
   constructor
   · rintro ⟨U, hU⟩
-    obtain ⟨U₀, rfl⟩ := finitePlaceIntegralReduction_surjective n w U
+    obtain ⟨U₀, rfl⟩ := reduceIntegralGroup_surjective n w U
     exact ⟨U₀, hU⟩
   · rintro ⟨U, hU⟩
     exact ⟨f U, hU⟩

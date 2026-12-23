@@ -65,10 +65,12 @@ variable {G H : Type*} [Group G] [Group H]
 
 /-- A multiplicative equivalence transports the standard conjugacy classes. -/
 def conjClassesEquiv (e : G ≃* H) : ConjClasses G ≃ ConjClasses H :=
-  Quotient.congr e.toEquiv (fun a b ↦
-    show IsConj a b ↔ IsConj (e a) (e b) from
-      ⟨e.toMonoidHom.map_isConj, fun h ↦ by
-        simpa using e.symm.toMonoidHom.map_isConj h⟩)
+  { toFun := ConjClasses.map e.toMonoidHom
+    invFun := ConjClasses.map e.symm.toMonoidHom
+    left_inv := fun x ↦ Quotient.inductionOn x
+      (fun a ↦ congrArg ConjClasses.mk (e.symm_apply_apply a))
+    right_inv := fun x ↦ Quotient.inductionOn x
+      (fun a ↦ congrArg ConjClasses.mk (e.apply_symm_apply a)) }
 
 /-- Shintani's actual norm bijection from twisted conjugacy in GL over
 the finite extension to ordinary conjugacy in GL over the base. -/

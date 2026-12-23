@@ -53,9 +53,6 @@ def finiteExtensionFixedEquiv (e : K →ₐ[k] E) :
     obtain ⟨x, hx⟩ := (mem_fixedField_of_finiteExtension e _).mp y.property
     exact ⟨x, Subtype.ext hx⟩
 
-@[simp] theorem finiteExtensionFixedEquiv_apply (e : K →ₐ[k] E) (x : K) :
-    (finiteExtensionFixedEquiv e x : E) = e x := rfl
-
 /-- The extension matrix group, embedded coefficientwise, is the true
 extension-Frobenius fixed subgroup of the geometric group. -/
 def finiteExtensionGLFixedEquiv (e : K →ₐ[k] E) (n : ℕ) :
