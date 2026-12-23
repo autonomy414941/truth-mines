@@ -96,9 +96,22 @@ The compact-open proof is in
 a single translated slice per double coset, weighted by the reciprocal
 stabilizer mass, has fiber integral one. Tonelli and Bochner Fubini give
 the integration identities; uniqueness shows independence from the
-auxiliary compact-open subgroup. The inverse-coset projection is shared
-with the existing compact homogeneous Peter–Weyl construction. See
-Folland, *A Course in Abstract Harmonic Analysis*, second edition,
-Lemma 2.49 and Theorem 2.51. This does not evaluate a local Euler integral
-or assume a Cartan decomposition, an Euler product, or the
-Casselman–Shalika formula.
+auxiliary compact-open subgroup. The common inverse-coset projection and descent are also the ones used by
+the existing compact homogeneous Peter–Weyl construction. For a left
+N-invariant local zeta integrand on the group, use
+`InverseCoset.descend` and `InverseCoset.measurable_descend`;
+`InverseCoset.descend_inverseCoset` identifies its values on the group.
+The Haar transport equation lets this integrand use the existing
+longest-Weyl Haar convention, while the matrix-density identity matches
+the group-Haar convention used by Godement–Jacquet.
+
+See Folland, *A Course in Abstract Harmonic Analysis*, second edition,
+Lemma 2.49 for the averaging map and Theorem 2.51 for the invariant-measure
+criterion and formula for G/H. Here inversion presents H\G, and the proof
+constructs the compact-open quotient measure. General right invariance is
+proved only for right-invariant group Haar, as is verified for finite-place
+GL. This does not claim the Iwasawa sum over all diagonal orbits, or the
+evaluation of a local Euler integral. For the modulus convention, in rank two
+the stabilizer of diag(ϖ,1)K has upper-right entry in ϖO and mass 1/q,
+so the orbit weight is q, the residue cardinality, not the norm-step
+parameter of the local topology.

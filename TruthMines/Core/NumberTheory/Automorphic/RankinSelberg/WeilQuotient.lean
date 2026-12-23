@@ -41,11 +41,7 @@ variable {n : ℕ} (v : FinPlace F)
 
 local notation "F[" v "]" => Place.Completion (Place.fin v)
 local notation "G[" n ", " v "]" => FinitePlaceGL n v
-/-- The canonical matrix unitriangular subgroup at a finite place. -/
-abbrev finitePlaceUpperUnipotent (n : ℕ) (v : FinPlace F) :
-    Subgroup (FinitePlaceGL n v) := Gn.N n F[v]
-
-local notation "N[" n ", " v "]" => finitePlaceUpperUnipotent n v
+local notation "N[" n ", " v "]" => Gn.N n F[v]
 local notation "N₀[" n ", " v "]" => inversionUnipotent F[v] (Fin.revPerm (n := n))
 local notation "K₀[" n ", " v "]" => finitePlaceIntegralSubgroup n v
 local notation "η₀[" n ", " v "]" => inversionUnipotentHaar v (Fin.revPerm (n := n))
@@ -58,30 +54,19 @@ private theorem inversionUnipotentHaar_longest_rightInvariant : IsMulRightInvari
     (Exhaustion.unipotentLevel (n := n) v m) (Exhaustion.unipotentLevel_isCompact v m)
     (inversionUnipotentPositiveCompact v (Fin.revPerm (n := n))) ⟨u, hm⟩
 
-private theorem inversionUnipotentHaar_longest_invInvariant : IsInvInvariant η₀[n, v] := by
-  let _ := inversionUnipotentHaar_longest_rightInvariant (n := n) v
-  let _ : SigmaFinite ((η₀[n, v]).inv) := (MeasurableEquiv.inv N₀[n, v]).sigmaFinite_map
-  let C := inversionUnipotentPositiveCompact v (Fin.revPerm (n := n))
-  constructor
-  rw [haarMeasure_unique (η₀[n, v]).inv C, inv_apply]
-  have he : (C : Set N₀[n, v])⁻¹ = C := by
-    ext u
-    exact (inversionUnipotentIntegers v (Fin.revPerm (n := n))).inv_mem_iff
-  rw [he, ← haarMeasure_unique η₀[n, v] C]
-
 /-- The measurable equivalence between equal matrix subgroups is
 the identity on the ambient matrices. -/
-def subgroupMeasurableEquiv {G : Type*} [Group G] [MeasurableSpace G]
+private def subgroupMeasurableEquiv {G : Type*} [Group G] [MeasurableSpace G]
     {A B : Subgroup G} (e : A = B) : A ≃ᵐ B := e ▸ MeasurableEquiv.refl A
 
-theorem subgroupMeasurableEquiv_apply {G : Type*} [Group G] [MeasurableSpace G]
+private theorem subgroupMeasurableEquiv_apply {G : Type*} [Group G] [MeasurableSpace G]
     {A B : Subgroup G} (e : A = B) (u : A) :
     subgroupMeasurableEquiv e u = Subgroup.inclusion e.le u := by
   subst B
   rfl
 
 /-- Transport a measure without changing the underlying matrices. -/
-def changeSubgroup {G : Type*} [Group G] [MeasurableSpace G]
+private def changeSubgroup {G : Type*} [Group G] [MeasurableSpace G]
     {A B : Subgroup G} (e : A = B) (μ : Measure A) : Measure B := μ.map (subgroupMeasurableEquiv e)
 
 private theorem changeSubgroup_rfl {G : Type*} [Group G] [MeasurableSpace G]
@@ -108,16 +93,15 @@ private theorem changeSubgroup_rightInvariant {G : Type*} [Group G] [MeasurableS
   subst B
   simpa only [changeSubgroup_rfl] using (inferInstance : IsMulRightInvariant μ)
 
-private theorem changeSubgroup_invInvariant {G : Type*} [Group G] [MeasurableSpace G]
-    {A B : Subgroup G} (e : A = B) (μ : Measure A) [IsInvInvariant μ] :
-    IsInvInvariant (changeSubgroup e μ) := by
-  subst B
-  simpa only [changeSubgroup_rfl] using (inferInstance : IsInvInvariant μ)
-
 /-- The existing intertwining measure for the longest Weyl element,
 transported to the canonical upper-unitriangular subgroup. -/
 def finitePlaceUnipotentHaar (n : ℕ) (v : FinPlace F) : Measure (Gn.N n F[v]) :=
-  changeSubgroup Exhaustion.longestInversion_eq_upperUnipotent η₀[n, v]
+  let e : N₀[n, v] = N[n, v] := Exhaustion.longestInversion_eq_upperUnipotent
+  η₀[n, v].map (e ▸ MeasurableEquiv.refl N₀[n, v] : N₀[n, v] ≃ᵐ N[n, v])
+
+private theorem finitePlaceUnipotentHaar_eq_transport :
+    finitePlaceUnipotentHaar n v =
+      changeSubgroup Exhaustion.longestInversion_eq_upperUnipotent η₀[n, v] := rfl
 
 /-- Transport integration to the same longest-inversion Haar measure
 used by the Jacquet and Whittaker constructions. -/
@@ -126,26 +110,23 @@ theorem integral_finitePlaceUnipotentHaar {E : Type*}
     (∫ u, f u ∂finitePlaceUnipotentHaar n v) =
       ∫ u : N₀[n, v], f (Subgroup.inclusion
         (Exhaustion.longestInversion_eq_upperUnipotent (F := F[v]) (n := n)).le u) ∂η₀[n, v] := by
-  rw [finitePlaceUnipotentHaar, changeSubgroup, integral_map_equiv]
+  rw [finitePlaceUnipotentHaar_eq_transport, changeSubgroup, integral_map_equiv]
   simp only [subgroupMeasurableEquiv_apply]
 
 instance finitePlaceUnipotentHaar_isHaar :
-    IsHaarMeasure (finitePlaceUnipotentHaar n v) :=
-  changeSubgroup_isHaar _ _
+    IsHaarMeasure (finitePlaceUnipotentHaar n v) := by
+  rw [finitePlaceUnipotentHaar_eq_transport]
+  exact changeSubgroup_isHaar _ _
 
 instance finitePlaceUnipotentHaar_rightInvariant :
     IsMulRightInvariant (finitePlaceUnipotentHaar n v) := by
   let _ := inversionUnipotentHaar_longest_rightInvariant (n := n) v
+  rw [finitePlaceUnipotentHaar_eq_transport]
   exact changeSubgroup_rightInvariant _ _
-
-instance finitePlaceUnipotentHaar_invInvariant :
-    IsInvInvariant (finitePlaceUnipotentHaar n v) := by
-  let _ := inversionUnipotentHaar_longest_invInvariant (n := n) v
-  exact changeSubgroup_invInvariant _ _
 
 theorem finitePlaceUnipotentHaar_unitMass :
     finitePlaceUnipotentHaar n v ((K₀[n, v]).comap (N[n, v]).subtype : Set N[n, v]) = 1 := by
-  rw [finitePlaceUnipotentHaar, changeSubgroup_matched]
+  rw [finitePlaceUnipotentHaar_eq_transport, changeSubgroup_matched]
   exact inversionUnipotentHaar_integers v (Fin.revPerm (n := n))
 
 theorem finitePlaceUnipotent_isClosed : IsClosed (N[n, v] : Set G[n, v]) := by
@@ -190,13 +171,13 @@ theorem finitePlaceSphericalHaar_unitMass : finitePlaceSphericalHaar n v K₀[n,
 
 instance finitePlaceSphericalHaar_rightInvariant :
     IsMulRightInvariant (finitePlaceSphericalHaar n v) :=
-  GodementJacquet.normalizedHaar_isMulRightInvariant v _ (finitePlaceSphericalHaar_unitMass v)
+  GodementJacquet.finitePlaceGL_haar_isMulRightInvariant v _
 
 abbrev LeftUnipotentQuotient (n : ℕ) (v : FinPlace F) := FinitePlaceGL n v ⧸ Gn.N n F[v]
 
 /-- The canonical quotient measurable structure is the Borel structure of the
 actual Hausdorff finite-place homogeneous space. -/
-theorem leftUnipotentQuotient_borelSpace : BorelSpace (LeftUnipotentQuotient n v) := by
+instance leftUnipotentQuotient_borelSpace : BorelSpace (LeftUnipotentQuotient n v) := by
   let f : G[n, v] → Matrix (Fin n) (Fin n) F[v] := fun g => g.val
   have he : IsOpenEmbedding f := GodementJacquet.matrixVal_isOpenEmbedding v n
   let _ : PolishSpace (Matrix (Fin n) (Fin n) F[v]) :=
@@ -210,7 +191,7 @@ theorem leftUnipotentQuotient_borelSpace : BorelSpace (LeftUnipotentQuotient n v
   exact CosetSpace.borelSpace
 
 /-- Left quotient projection to the actual space of unipotent cosets. -/
-abbrev leftUnipotentProjection : G[n, v] → LeftUnipotentQuotient n v := leftProjection N[n, v]
+abbrev leftUnipotentProjection : G[n, v] → LeftUnipotentQuotient n v := inverseCoset N[n, v]
 
 /-- Finite-place Whittaker quotient with the two standard Haar normalizations. -/
 def leftUnipotentQuotientMeasure (n : ℕ) (v : FinPlace F) : Measure (LeftUnipotentQuotient n v) :=
@@ -252,7 +233,7 @@ theorem integral_leftUnipotentQuotient_hyperspecialOrbit (a : G[n, v])
       (d⁻¹).toReal • ∫ k in K₀[n, v], f (leftUnipotentProjection v (a * k)) ∂finitePlaceSphericalHaar n v := by
   dsimp only
   rw [leftUnipotentQuotientMeasure_restrict_hyperspecialOrbit, integral_smul_measure,
-    integral_map (measurable_leftProjection (N[n, v])).aemeasurable
+    integral_map (measurable_inverseCoset (N[n, v])).aemeasurable
       hf.stronglyMeasurable.aestronglyMeasurable]
   congr 1
   let μ := finitePlaceSphericalHaar n v
@@ -274,7 +255,7 @@ theorem leftUnipotentQuotientMeasure_integralGroup :
   have h := congrArg (fun μ : Measure (LeftUnipotentQuotient n v) => μ Set.univ)
     (leftUnipotentQuotientMeasure_restrict_integralGroup (n := n) v)
   rwa [Measure.restrict_apply_univ,
-    Measure.map_apply (measurable_leftProjection (N[n, v])) MeasurableSet.univ,
+    Measure.map_apply (measurable_inverseCoset (N[n, v])) MeasurableSet.univ,
     Set.preimage_univ, Measure.restrict_apply_univ, finitePlaceSphericalHaar_unitMass] at h
 
 /-- Agreement with the determinant-density normalization used by
@@ -330,7 +311,7 @@ instance leftUnipotentQuotientMeasure_locallyFinite :
 
 /-- The normalized quotient measure on the concrete finite-place quotient
 is regular, not just a measure on the quotient sigma algebra. -/
-theorem leftUnipotentQuotientMeasure_regular :
+instance leftUnipotentQuotientMeasure_regular :
     (leftUnipotentQuotientMeasure n v).Regular := by
   let _ : BorelSpace (LeftUnipotentQuotient n v) := leftUnipotentQuotient_borelSpace v
   let _ : IsClosed (N[n, v] : Set G[n, v]) := finitePlaceUnipotent_isClosed v

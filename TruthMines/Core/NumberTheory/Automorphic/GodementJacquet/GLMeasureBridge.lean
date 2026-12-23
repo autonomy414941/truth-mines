@@ -66,24 +66,8 @@ private theorem map_invertibleMatrixMeasure_equiv (e : Gv ≃ᵐ Gv) (E : Mv ≃
     (h : ∀ g : Gv, (e g).val = E g.val) (c : ℝ≥0∞)
     (hE : (matrixMeasure v n).map E = c • matrixMeasure v n) :
     (invertibleMatrixMeasure v n).map e = c • invertibleMatrixMeasure v n := by
-  let f : Gv → Mv := fun g => g.val
-  have hf : MeasurableEmbedding f := (matrixVal_isOpenEmbedding v n).measurableEmbedding
-  ext S hS
-  have hpre : f '' (e ⁻¹' S) = E ⁻¹' (f '' S) := by
-    ext A
-    constructor
-    · rintro ⟨g, hg, rfl⟩
-      exact ⟨e g, hg, h g⟩
-    · rintro ⟨g, hg, he⟩
-      refine ⟨e.symm g, ?_, E.injective ?_⟩
-      · simpa only [Set.mem_preimage, MeasurableEquiv.apply_symm_apply] using hg
-      · rw [← h, MeasurableEquiv.apply_symm_apply]
-        exact he
-  change ((matrixMeasure v n).comap f).map e S =
-    (c • (matrixMeasure v n).comap f) S
-  rw [Measure.map_apply e.measurable hS, hf.comap_apply, hpre,
-    ← Measure.map_apply E.measurable (hf.measurableSet_image' hS), hE,
-    Measure.smul_apply, Measure.smul_apply, hf.comap_apply]
+  exact TruthMines.Core.MeasureTransport.map_comap_embedding_of_scale e E.measurable
+    E.injective (matrixVal_isOpenEmbedding v n).measurableEmbedding h (matrixMeasure v n) c hE
 
 /-- Native left multiplication on the additive restriction has the same
 multiplier as it does on the ambient matrix space. -/
@@ -118,11 +102,9 @@ private theorem determinantWeightedMatrixMeasure_map_eq_self
     (hdensity : (determinantDensity v ∘ e.symm) =
       determinantDensity v g⁻¹ • determinantDensity v) :
     (determinantWeightedMatrixMeasure v n).map e = determinantWeightedMatrixMeasure v n := by
-  unfold determinantWeightedMatrixMeasure
-  rw [TruthMines.Core.MeasureTransport.map_withDensity_equiv e _ (determinantDensity_measurable v),
-    hmap, withDensity_smul_measure,
-    hdensity, withDensity_smul _ (determinantDensity_measurable v), smul_smul,
-    ← determinantDensity_mul, mul_inv_cancel, determinantDensity_one, one_smul]
+  exact TruthMines.Core.MeasureTransport.map_withDensity_eq_self_of_reciprocal e _
+    (determinantDensity_measurable v) hmap hdensity
+    (by rw [← determinantDensity_mul, mul_inv_cancel, determinantDensity_one])
 
 instance determinantWeightedMatrixMeasure_isMulLeftInvariant (n : ℕ) :
     IsMulLeftInvariant (determinantWeightedMatrixMeasure v n) := by
