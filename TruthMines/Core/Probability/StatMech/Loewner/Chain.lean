@@ -20,7 +20,8 @@ hulls `K_t`.
    small `t`, uniformly for `s` in a bounded interval (`exists_loewnerHull_subset_ball`).
 6. **The driving function is the Loewner transform of the hulls**: `U_s` is the only point in the
    closure of `g_s (K_{s+t} \ K_s)` for all `t > 0` (`iInter_closure_image_loewnerHull`). So the
-   hulls determine the driving function (`eqOn_of_loewnerHull_eq`).
+   hulls determine the driving function (`eqOn_of_loewnerHull_eq`), and the hulls up to time `T`
+   determine it on `[0, T)` (`eqOn_Ico_of_loewnerHull_eq`).
 
 Properties 1 and 2 are the deterministic form of the domain Markov property and the scale invariance
 of Schramm–Loewner evolutions, for which `U` is a multiple of Brownian motion.
@@ -272,23 +273,40 @@ theorem iInter_closure_image_loewnerHull (hU : Continuous U) (hs : 0 ≤ s) :
     obtain ⟨w, hw⟩ := loewnerHull_nonempty hV hr0
     exact ⟨w, loewnerHull_mono hrt.le hw, Metric.mem_ball'.1 (hr hw)⟩
 
-/-- **The Loewner transform is injective**: two continuous driving functions with the same hulls are
-equal. -/
-theorem eqOn_of_loewnerHull_eq (hU : Continuous U) (hV : Continuous V)
-    (h : ∀ t, 0 ≤ t → loewnerHull U t = loewnerHull V t) : EqOn U V (Ici 0) := by
-  intro s hs
-  have hs : 0 ≤ s := hs
-  have h1 := iInter_closure_image_loewnerHull hU hs
-  have h2 : ∀ t > 0, loewnerMap U s '' (loewnerHull U (s + t) \ loewnerHull U s) =
+/-- **The Loewner transform is injective**, localized in time: two continuous driving functions with
+the same hulls up to time `T` are equal on `[0, T)`. -/
+theorem eqOn_Ico_of_loewnerHull_eq {T : ℝ} (hU : Continuous U) (hV : Continuous V)
+    (h : ∀ t ∈ Icc 0 T, loewnerHull U t = loewnerHull V t) : EqOn U V (Ico 0 T) := by
+  rintro s ⟨hs, hsT⟩
+  have hsub {W : ℝ → ℝ} {t t' : ℝ} (htt' : t ≤ t') :
+      loewnerMap W s '' (loewnerHull W (s + t) \ loewnerHull W s) ⊆
+        loewnerMap W s '' (loewnerHull W (s + t') \ loewnerHull W s) :=
+    image_mono (sdiff_subset_sdiff_left (loewnerHull_mono (by linarith)))
+  have h2 : ∀ t ∈ Ioc 0 (T - s), loewnerMap U s '' (loewnerHull U (s + t) \ loewnerHull U s) =
       loewnerMap V s '' (loewnerHull V (s + t) \ loewnerHull V s) := fun t ht ↦ by
     have hUs := isMappingOut_loewnerMap hU hs
     have hVs := isMappingOut_loewnerMap hV hs
-    rw [← h s hs] at hVs
-    rw [← h s hs, ← h (s + t) (by linarith [show 0 < t from ht])]
+    rw [← h s ⟨hs, hsT.le⟩] at hVs
+    rw [← h s ⟨hs, hsT.le⟩, ← h (s + t) ⟨by linarith [ht.1], by linarith [ht.2]⟩]
     refine image_congr fun z hz ↦ hUs.eqOn hVs (isBounded_loewnerHull hU hs)
       (isOpen_upperHalfPlaneSet_diff_loewnerHull hU hs) ⟨hz.1.1, hz.2⟩
-  rw [iInter₂_congr fun t ht ↦ congrArg closure (h2 t ht),
-    iInter_closure_image_loewnerHull hV hs, singleton_eq_singleton_iff] at h1
-  exact (Complex.ofReal_injective h1).symm
+  have h3 : (U s : ℂ) ∈
+      ⋂ t > 0, closure (loewnerMap V s '' (loewnerHull V (s + t) \ loewnerHull V s)) := by
+    refine mem_iInter₂.2 fun t ht ↦ ?_
+    have ht : 0 < t := ht
+    have hm : min t (T - s) ∈ Ioc 0 (T - s) := ⟨lt_min ht (by linarith), min_le_right _ _⟩
+    refine closure_mono (hsub (min_le_left t (T - s))) ?_
+    rw [← h2 _ hm]
+    have h4 : (U s : ℂ) ∈ ({(U s : ℂ)} : Set ℂ) := rfl
+    rw [← iInter_closure_image_loewnerHull hU hs] at h4
+    exact mem_iInter₂.1 h4 _ hm.1
+  rw [iInter_closure_image_loewnerHull hV hs] at h3
+  exact Complex.ofReal_injective h3
+
+/-- **The Loewner transform is injective**: two continuous driving functions with the same hulls are
+equal. -/
+theorem eqOn_of_loewnerHull_eq (hU : Continuous U) (hV : Continuous V)
+    (h : ∀ t, 0 ≤ t → loewnerHull U t = loewnerHull V t) : EqOn U V (Ici 0) := fun s hs ↦
+  eqOn_Ico_of_loewnerHull_eq hU hV (fun t ht ↦ h t ht.1) (T := s + 1) ⟨hs, by linarith⟩
 
 end TruthMines.Core.Probability.StatMech
