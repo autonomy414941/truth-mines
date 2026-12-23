@@ -33,7 +33,14 @@ parallel metric proxies or re-implemented partitions of unity:
   `ModelWithCorners.contDiffWithinAt_extendCoordChange`, `ContDiffOn.abs` /
   `ContDiffOn.sqrt`, `HasFDerivWithinAt.abs_of_neg` / `abs_of_pos`,
   `TangentBundle.symmL_trivializationAt` /
-  `continuousLinearMapAt_trivializationAt`, and the Jacobian
+  `continuousLinearMapAt_trivializationAt`,
+  `SmoothBumpFunction.nhds_basis_tsupport`, `ContMDiff.continuous_tangentMap`,
+  `extChartAt_target_subset_closure_interior`, `continuousAt_extChartAt_symm`,
+  `ModelWithCorners.isInteriorPoint_iff_of_mem_atlas`,
+  `DifferentiableAt.mem_interior_convex_of_surjective_fderiv`,
+  `OpenPartialHomeomorph.interior_extend_target_subset_interior_range`,
+  `fderivWithin_extChartAt_comp_extChartAt_symm_range`,
+  `modelWithCornersEuclideanHalfSpace_symm_apply_of_le`, and the Jacobian
   change-of-variables formula.
 
 ## Module layout

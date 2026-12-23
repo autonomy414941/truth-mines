@@ -4,7 +4,6 @@ public import TruthMines.Core.Geometry.Lorentzian.ManifoldDivergence.Measures
 public import TruthMines.Core.Geometry.Lorentzian.NullOptics.Expansion
 import TruthMines.Core.Geometry.Lorentzian.ConnectionCoefficients
 public import Mathlib.Geometry.Manifold.Instances.Real
-import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 import Mathlib.Geometry.Manifold.VectorField.LieBracket
 import Mathlib.LinearAlgebra.Matrix.Trace
 import Mathlib.Analysis.Convex.Measure
@@ -1116,11 +1115,6 @@ private lemma iccBilin_apply (σ : ℝ) (u v : Euc1) :
     iccBilin σ u v = σ * (u 0 * v 0) := by
   simp [iccBilin, smul_eq_mul]
 
-private lemma icc_halfSpace_symm_zero {y : Euc1} (hy0 : 0 ≤ y 0) :
-    (((I₁).symm y).val 0) = y 0 := by
-  change max (y 0) 0 = y 0
-  exact max_eq_left hy0
-
 /-- Transition derivative from `IccLeftChart 0 1` to `IccRightChart 0 1` is `-id`. -/
 private lemma icc_fderivWithin_left_to_right {q : Icc01}
     (hL : q ∈ (IccLeftChart 0 1).source) (hR : q ∈ (IccRightChart 0 1).source) :
@@ -1136,7 +1130,7 @@ private lemma icc_fderivWithin_left_to_right {q : Icc01}
         ⟨by simpa [IccLeftChart] using hlt, by simpa [IccLeftChart] using hgt⟩
     filter_upwards [nhdsWithin_le_nhds hnb] with y ⟨hy0, hy1⟩
     apply PiLp.ext; intro i; rw [Subsingleton.elim i 0]
-    have hsym : (((I₁).symm y).val 0) = y 0 := icc_halfSpace_symm_zero hy0.le
+    have hsym : (((I₁).symm y).val 0) = y 0 := congrArg (fun p => p.val 0) (modelWithCornersEuclideanHalfSpace_symm_apply_of_le hy0.le)
     change 1 - min (((I₁).symm y).val 0 + 0) 1 = 1 - y 0
     rw [hsym, add_zero, min_eq_left hy1.le]
   let c1 : Euc1 := WithLp.toLp 2 (fun _ : Fin (0 + 1) => (1 : ℝ))
@@ -1152,8 +1146,7 @@ private lemma icc_fderivWithin_left_to_right {q : Icc01}
       WithLp.toLp 2 (fun _ : Fin (0 + 1) => 1 - ((IccLeftChart 0 1).extend I₁ q) 0) := by
     apply PiLp.ext; intro i; rw [Subsingleton.elim i 0]
     have hsym : (((I₁).symm ((IccLeftChart 0 1).extend I₁ q)).val 0) = q.val := by
-      simpa [IccLeftChart] using icc_halfSpace_symm_zero (y := (IccLeftChart 0 1).extend I₁ q)
-        (by change 0 ≤ q.val - 0; linarith [q.2.1])
+      simpa [IccLeftChart] using congrArg (fun p => p.val 0) (modelWithCornersEuclideanHalfSpace_symm_apply_of_le (x := (IccLeftChart 0 1).extend I₁ q) (by change 0 ≤ q.val - 0; linarith [q.2.1]))
     change 1 - min (((I₁).symm ((IccLeftChart 0 1).extend I₁ q)).val 0 + 0) 1 = 1 - (q.val - 0)
     rw [hsym, add_zero, sub_zero, min_eq_left hgt.le]
   rw [heq.fderivWithin_eq hval,
@@ -1174,7 +1167,7 @@ private lemma icc_fderivWithin_right_to_left {q : Icc01}
         ⟨by change 0 < 1 - q.val; linarith, by change 1 - q.val < 1; linarith⟩
     filter_upwards [nhdsWithin_le_nhds hnb] with y ⟨hy0, hy1⟩
     apply PiLp.ext; intro i; rw [Subsingleton.elim i 0]
-    have hsym : (((I₁).symm y).val 0) = y 0 := icc_halfSpace_symm_zero hy0.le
+    have hsym : (((I₁).symm y).val 0) = y 0 := congrArg (fun p => p.val 0) (modelWithCornersEuclideanHalfSpace_symm_apply_of_le hy0.le)
     change max (1 - ((I₁).symm y).val 0) 0 - 0 = 1 - y 0
     rw [hsym, sub_zero, max_eq_left (by linarith)]
   let c1 : Euc1 := WithLp.toLp 2 (fun _ : Fin (0 + 1) => (1 : ℝ))
@@ -1190,8 +1183,7 @@ private lemma icc_fderivWithin_right_to_left {q : Icc01}
       WithLp.toLp 2 (fun _ : Fin (0 + 1) => 1 - ((IccRightChart 0 1).extend I₁ q) 0) := by
     apply PiLp.ext; intro i; rw [Subsingleton.elim i 0]
     have hsym : (((I₁).symm ((IccRightChart 0 1).extend I₁ q)).val 0) = 1 - q.val := by
-      simpa [IccRightChart] using icc_halfSpace_symm_zero (y := (IccRightChart 0 1).extend I₁ q)
-        (by change 0 ≤ 1 - q.val; linarith [q.2.2])
+      simpa [IccRightChart] using congrArg (fun p => p.val 0) (modelWithCornersEuclideanHalfSpace_symm_apply_of_le (x := (IccRightChart 0 1).extend I₁ q) (by change 0 ≤ 1 - q.val; linarith [q.2.2]))
     change max (1 - ((I₁).symm ((IccRightChart 0 1).extend I₁ q)).val 0) 0 - 0 = 1 - (1 - q.val)
     rw [hsym, sub_zero, max_eq_left (by linarith)]
   rw [heq.fderivWithin_eq hval,
@@ -1441,7 +1433,7 @@ private lemma iccMetric_div_eq_one (σ : ℝ) (hσ : σ ≠ 0) :
     have hcv : ∀ y ∈ ((IccLeftChart 0 1).extend I₁).target,
         chartVecCoord (IccLeftChart 0 1) iccVecField y 0 = y 0 := by
       intro y hy
-      have hsym : (((I₁).symm y).val 0) = y 0 := icc_halfSpace_symm_zero hy.1
+      have hsym : (((I₁).symm y).val 0) = y 0 := congrArg (fun p => p.val 0) (modelWithCornersEuclideanHalfSpace_symm_apply_of_le hy.1)
       have hy1 : y 0 < 1 := by
         have h2 : (((I₁).symm y).val 0) < 1 := by simpa [IccLeftChart] using hy.2
         linarith
@@ -1456,20 +1448,10 @@ private lemma iccMetric_div_eq_one (σ : ℝ) (hσ : σ ≠ 0) :
       unfold chartVecCoord
       rw [icc_mfderiv_extend_apply (IccLeftChart 0 1)
         (by rw [← hch]; exact IsManifold.chart_mem_maximalAtlas p) hq_src, hq_ch]
-      have hq_t : ((IccLeftChart 0 1).extend I₁ q) ∈ ((IccLeftChart 0 1).extend I₁).target :=
-        ((IccLeftChart 0 1).extend I₁).map_source
-          (((IccLeftChart 0 1).extend_source (I := I₁)).symm ▸ hq_src)
-      have hev_id : ((IccLeftChart 0 1).extend I₁ ∘ ((IccLeftChart 0 1).extend I₁).symm) =ᶠ[𝓝[range I₁]
-          ((IccLeftChart 0 1).extend I₁ q)] id := by
-        filter_upwards [extend_target_mem_nhdsWithin_range (IccLeftChart 0 1) hq_t] with z hz
-        exact ((IccLeftChart 0 1).extend I₁).right_inv hz
-      have hval_id : ((IccLeftChart 0 1).extend I₁ (((IccLeftChart 0 1).extend I₁).symm
-          ((IccLeftChart 0 1).extend I₁ q))) = ((IccLeftChart 0 1).extend I₁ q) :=
-        ((IccLeftChart 0 1).extend I₁).right_inv hq_t
-      have hfd_id : fderivWithin ℝ id (range I₁) ((IccLeftChart 0 1).extend I₁ q) =
-          ContinuousLinearMap.id ℝ Euc1 :=
-        fderivWithin_id ((modelWithCornersEuclideanHalfSpace (0 + 1)).uniqueDiffOn _ (mem_range_self _))
-      rw [hev_id.fderivWithin_eq hval_id, hfd_id]
+      rw [show fderivWithin ℝ ((IccLeftChart 0 1).extend I₁ ∘ ((IccLeftChart 0 1).extend I₁).symm)
+            (range I₁) ((IccLeftChart 0 1).extend I₁ q) = ContinuousLinearMap.id ℝ Euc1 by
+          rw [show (IccLeftChart 0 1).extend I₁ = extChartAt I₁ q by rw [extChartAt, hq_ch]]
+          exact fderivWithin_extChartAt_comp_extChartAt_symm_range]
       let vq : Euc1 := iccVecField q
       change vq 0 = y 0
       simp [vq, iccVecField, hq_val, hy1]
@@ -1500,7 +1482,7 @@ private lemma iccMetric_div_eq_one (σ : ℝ) (hσ : σ ≠ 0) :
     have hcv : ∀ y ∈ ((IccRightChart 0 1).extend I₁).target,
         chartVecCoord (IccRightChart 0 1) iccVecField y 0 = y 0 - 1 := by
       intro y hy
-      have hsym : (((I₁).symm y).val 0) = y 0 := icc_halfSpace_symm_zero hy.1
+      have hsym : (((I₁).symm y).val 0) = y 0 := congrArg (fun p => p.val 0) (modelWithCornersEuclideanHalfSpace_symm_apply_of_le hy.1)
       have hy1 : y 0 < 1 := by
         have h2 : (((I₁).symm y).val 0) < 1 := by simpa [IccRightChart] using hy.2
         linarith
@@ -1525,20 +1507,10 @@ private lemma iccMetric_div_eq_one (σ : ℝ) (hσ : σ ≠ 0) :
       · have hq_ch : chartAt (EuclideanHalfSpace (0 + 1)) q = IccRightChart 0 1 := by
           simp [chartAt, hq_lt]
         rw [hq_ch]
-        have hq_t : ((IccRightChart 0 1).extend I₁ q) ∈ ((IccRightChart 0 1).extend I₁).target :=
-          ((IccRightChart 0 1).extend I₁).map_source
-            (((IccRightChart 0 1).extend_source (I := I₁)).symm ▸ hq_src)
-        have hev_id : ((IccRightChart 0 1).extend I₁ ∘ ((IccRightChart 0 1).extend I₁).symm) =ᶠ[𝓝[range I₁]
-            ((IccRightChart 0 1).extend I₁ q)] id := by
-          filter_upwards [extend_target_mem_nhdsWithin_range (IccRightChart 0 1) hq_t] with z hz
-          exact ((IccRightChart 0 1).extend I₁).right_inv hz
-        have hval_id : ((IccRightChart 0 1).extend I₁ (((IccRightChart 0 1).extend I₁).symm
-            ((IccRightChart 0 1).extend I₁ q))) = ((IccRightChart 0 1).extend I₁ q) :=
-          ((IccRightChart 0 1).extend I₁).right_inv hq_t
-        have hfd_id : fderivWithin ℝ id (range I₁) ((IccRightChart 0 1).extend I₁ q) =
-            ContinuousLinearMap.id ℝ Euc1 :=
-          fderivWithin_id ((modelWithCornersEuclideanHalfSpace (0 + 1)).uniqueDiffOn _ (mem_range_self _))
-        rw [hev_id.fderivWithin_eq hval_id, hfd_id]
+        rw [show fderivWithin ℝ ((IccRightChart 0 1).extend I₁ ∘ ((IccRightChart 0 1).extend I₁).symm)
+              (range I₁) ((IccRightChart 0 1).extend I₁ q) = ContinuousLinearMap.id ℝ Euc1 by
+            rw [show (IccRightChart 0 1).extend I₁ = extChartAt I₁ q by rw [extChartAt, hq_ch]]
+            exact fderivWithin_extChartAt_comp_extChartAt_symm_range]
         let vq : Euc1 := iccVecField q
         change vq 0 = y 0 - 1
         simp only [vq, iccVecField, hq_lt]
@@ -1608,12 +1580,12 @@ private lemma iccMetric_integral_one (σ : ℝ) (hσ : σ ≠ 0) (habs : |σ| = 
           Set.mem_Ico, he1_apply, range_modelWithCornersEuclideanHalfSpace (0 + 1)]
         constructor
         · rintro ⟨hy2, hy0⟩
-          have hsym := icc_halfSpace_symm_zero hy0
+          have hsym := congrArg (fun p => p.val 0) (modelWithCornersEuclideanHalfSpace_symm_apply_of_le hy0)
           have hy1 : (((I₁).symm y).val 0) < 1 := by simpa [IccLeftChart] using hy2
           exact ⟨hy0, by linarith⟩
         · rintro ⟨hy0, hy1⟩
           refine ⟨?_, hy0⟩
-          have hsym := icc_halfSpace_symm_zero hy0
+          have hsym := congrArg (fun p => p.val 0) (modelWithCornersEuclideanHalfSpace_symm_apply_of_le hy0)
           change (((I₁).symm y).val 0) < 1 - 0
           linarith
       have hfn : ∀ y : Euc1, y ∈ ((IccLeftChart 0 1).extend I₁).target →
@@ -1622,7 +1594,7 @@ private lemma iccMetric_integral_one (σ : ℝ) (hσ : σ ≠ 0) (habs : |σ| = 
         congr 1
         apply Subtype.ext
         have hy0 : 0 ≤ y 0 := hy.1
-        have hsym : (((I₁).symm y).val 0) = y 0 := icc_halfSpace_symm_zero hy0
+        have hsym : (((I₁).symm y).val 0) = y 0 := congrArg (fun p => p.val 0) (modelWithCornersEuclideanHalfSpace_symm_apply_of_le hy0)
         have hy1 : y 0 < 1 := by
           have h2 : (((I₁).symm y).val 0) < 1 := by simpa [IccLeftChart] using hy.2
           linarith
@@ -1639,12 +1611,12 @@ private lemma iccMetric_integral_one (σ : ℝ) (hσ : σ ≠ 0) (habs : |σ| = 
           Set.mem_Ico, he1_apply, range_modelWithCornersEuclideanHalfSpace (0 + 1)]
         constructor
         · rintro ⟨hy2, hy0⟩
-          have hsym := icc_halfSpace_symm_zero hy0
+          have hsym := congrArg (fun p => p.val 0) (modelWithCornersEuclideanHalfSpace_symm_apply_of_le hy0)
           have hy1 : (((I₁).symm y).val 0) < 1 := by simpa [IccRightChart] using hy2
           exact ⟨hy0, by linarith⟩
         · rintro ⟨hy0, hy1⟩
           refine ⟨?_, hy0⟩
-          have hsym := icc_halfSpace_symm_zero hy0
+          have hsym := congrArg (fun p => p.val 0) (modelWithCornersEuclideanHalfSpace_symm_apply_of_le hy0)
           change (((I₁).symm y).val 0) < 1 - 0
           linarith
       have hfn : ∀ y : Euc1, y ∈ ((IccRightChart 0 1).extend I₁).target →
@@ -1653,7 +1625,7 @@ private lemma iccMetric_integral_one (σ : ℝ) (hσ : σ ≠ 0) (habs : |σ| = 
         congr 1
         apply Subtype.ext
         have hy0 : 0 ≤ y 0 := hy.1
-        have hsym : (((I₁).symm y).val 0) = y 0 := icc_halfSpace_symm_zero hy0
+        have hsym : (((I₁).symm y).val 0) = y 0 := congrArg (fun p => p.val 0) (modelWithCornersEuclideanHalfSpace_symm_apply_of_le hy0)
         have hy1 : y 0 < 1 := by
           have h2 : (((I₁).symm y).val 0) < 1 := by simpa [IccRightChart] using hy.2
           linarith

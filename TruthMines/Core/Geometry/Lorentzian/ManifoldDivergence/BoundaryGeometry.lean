@@ -179,28 +179,23 @@ theorem transition_zero_of_zero {e₁ e₂ : OpenPartialHomeomorph M H∂}
     exact (hcd1.contDiffAt hopen_z).differentiableAt one_ne_zero
   have hf_eq : fderivWithin ℝ (I∂.extendCoordChange e₂ e₁) (range I∂) z =
       fderiv ℝ (I∂.extendCoordChange e₂ e₁) z := fderivWithin_of_mem_nhds hnh
-  have hmin : IsLocalMin (fun w : Euc => I∂.extendCoordChange e₂ e₁ w 0) z := by
-    filter_upwards [hopen_z] with w hw
-    show I∂.extendCoordChange e₂ e₁ z 0 ≤ I∂.extendCoordChange e₂ e₁ w 0
-    rw [hinv_z, hy0]
-    have hr : I∂.extendCoordChange e₂ e₁ w ∈ { y | 0 ≤ y.ofLp 0 } :=
-      range_modelWithCornersEuclideanHalfSpace (m + 1) ▸
-        e₁.extend_target_subset_range (by rw [← I∂.extendCoordChange_symm]; exact (I∂.extendCoordChange e₂ e₁).map_source hw : I∂.extendCoordChange e₂ e₁ w ∈ (I∂.extendCoordChange e₁ e₂).source).1
-    exact hr
-  have hzero_deriv : fderiv ℝ (fun w : Euc => I∂.extendCoordChange e₂ e₁ w 0) z = 0 :=
-    hmin.fderiv_eq_zero
-  have hcomp : fderiv ℝ (fun w : Euc => I∂.extendCoordChange e₂ e₁ w 0) z =
-      (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin (m + 1))).comp (fderiv ℝ (I∂.extendCoordChange e₂ e₁) z) :=
-    ((EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin (m + 1))).hasFDerivAt.comp z hψ_diff.hasFDerivAt).fderiv
-  have hrow0 : ∀ j : Fin (m + 1), transitionJac I∂ e₂ e₁ z 0 j = 0 := by
-    intro j
-    rw [transitionJac_apply, hf_eq]
-    have := congrArg (fun L : Euc →L[ℝ] ℝ => L (EuclideanSpace.single j 1))
-      (hcomp.symm.trans hzero_deriv)
-    simpa using this
-  have hdet0 : (transitionJac I∂ e₂ e₁ z).det = 0 :=
-    Matrix.det_eq_zero_of_row_eq_zero 0 hrow0
-  exact (transitionJac_isUnit he₂ he₁ hz).ne_zero hdet0
+  have hmem_int : I∂.extendCoordChange e₂ e₁ z ∈ interior (range I∂) := by
+    refine hψ_diff.mem_interior_convex_of_surjective_fderiv hopen_z I∂.convex_range
+      I∂.isClosed_range
+      ⟨z, by rw [interior_range_modelWithCornersEuclideanHalfSpace (m + 1)]; exact hpos⟩ ?_ ?_
+    · intro w hw
+      exact e₁.extend_target_subset_range
+        (by
+          rw [← I∂.extendCoordChange_symm]
+          exact (I∂.extendCoordChange e₂ e₁).map_source hw :
+            I∂.extendCoordChange e₂ e₁ w ∈ (I∂.extendCoordChange e₁ e₂).source).1
+    · rw [← hf_eq,
+        ← fderivWithin_congr_set (extendCoordChange_source_eventuallyEq_range (I := I∂) e₂ e₁ hz)]
+      obtain ⟨L, hL⟩ :=
+        I∂.isInvertible_fderivWithin_extendCoordChange (by simp : (∞ : ℕ∞ω) ≠ 0) he₂ he₁ hz
+      exact hL ▸ L.surjective
+  rw [hinv_z, interior_range_modelWithCornersEuclideanHalfSpace (m + 1)] at hmem_int
+  exact hmem_int.ne' hy0
 
 omit [IsManifold I∂ ∞ M] in
 /-- Transition maps preserve the zero-th coordinate vanishing condition on overlaps. -/
