@@ -1,4 +1,6 @@
--- SPDX-License-Identifier: MIT
+-- SPDX-License-Identifier: Apache-2.0
+-- Adapted in part from Arith.Thesis.Measure and Arith.Thesis.Poisson
+-- (openai/math commit 0a7d702b).
 module
 
 public import TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.AdelicPoisson.RestrictedProduct
@@ -201,8 +203,8 @@ def vecFourier (F : (ι → Adele K) → ℂ) (Y : ι → Adele K) : ℂ :=
 
 /-- Fourier coefficients of the actual periodization on the compact
 adelic vector quotient. Integrability, continuous periodization and
-summability of the Fourier coefficients are the usual analytic
-conditions, to be verified for the matrix Schwartz–Bruhat tests. -/
+summability of the Fourier coefficients are the analytic conditions
+proved for Schwartz–Bruhat tests in `Growth.lean` and `Poisson.lean`. -/
 theorem vecTraceSum_hat {s : Set (ι → Adele K)}
     (hs : IsAddFundamentalDomain (principalVec ι K) s (dxVec ι K))
     (hvol : dxVec ι K s ≠ ⊤) {F : (ι → Adele K) → ℂ}

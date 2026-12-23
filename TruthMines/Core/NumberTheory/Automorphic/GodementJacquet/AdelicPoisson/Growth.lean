@@ -2,7 +2,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.AdelicPoisson.SchwartzBruhat
-import Mathlib.Analysis.Normed.Ring.InfiniteSum
+import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Activation.Arch.Summable
 
 /-! # Absolute lattice sums and continuous periodization
 
@@ -83,20 +83,6 @@ private lemma arch_weight_bound (f : 𝓢(ArchVector I K, ℂ)) :
     rw [max_eq_right (le_of_not_ge hx)]
     exact (h₁ x).trans ((le_max_right ..).trans (le_max_right ..))
 
-private lemma swap_finprod {A : Type*} (f : I → A → ℝ)
-    (hf : ∀ i, Function.HasFiniteMulSupport (f i)) :
-    (∏ i, ∏ᶠ v, f i v) = ∏ᶠ v, ∏ i, f i v := by
-  have h : ∀ᶠ v : A in cofinite, ∀ i, f i v = 1 := eventually_all.mpr hf
-  obtain ⟨s, hs⟩ := Thesis.outside_finset h
-  have hi (i : I) : (∏ᶠ v, f i v) = ∏ v ∈ s, f i v :=
-    finprod_eq_prod_of_mulSupport_subset _ fun v hv =>
-      by_contra fun hn => hv (hs _ hn i)
-  have hj : (∏ᶠ v, ∏ i, f i v) = ∏ v ∈ s, ∏ i, f i v :=
-    finprod_eq_prod_of_mulSupport_subset _ fun v hv =>
-      by_contra fun hn => hv (Finset.prod_eq_one fun i _ => hs _ hn i)
-  simp_rw [hi, hj]
-  exact Finset.prod_comm
-
 private def heightPow (x : I → Adele K) : ℝ := ∏ i, (x i).height ^ 3
 
 private lemma joint_height (x : I → Adele K) :
@@ -111,7 +97,7 @@ private lemma joint_height (x : I → Adele K) :
   have hx (i : I) : (x i).height ^ 3 = ∏ᶠ v, a i v := by
     rw [Adele.height, finprod_pow (Adele.finite_height (x i))]
   simp only [heightPow, hx]
-  rw [swap_finprod a ha, Place.finprod_split hb]
+  rw [prod_finprod_comm Finset.univ a (fun i _ => ha i), Place.finprod_split hb]
   rfl
 
 private def vectorDecay (x : I → Adele K) : ℝ := ∏ i, (x i).decay
@@ -167,44 +153,15 @@ private theorem RestrictedTest.decay (T : RestrictedTest I K) :
 
 section LatticeSum
 
-private lemma summable_prod_fin {A : Type*} (n : ℕ) (f : Fin n → A → ℝ)
-    (h : ∀ i, Summable (f i)) (hn : ∀ i a, 0 ≤ f i a) :
-    Summable fun x : Fin n → A => ∏ i, f i (x i) := by
-  induction n with
-  | zero => exact (hasSum_fintype _).summable
-  | succ n ih =>
-    let E := (Fin.consEquiv (fun _ : Fin (n+1) => A)).symm
-    let G (x : Fin n → A) := ∏ i, f i.succ (x i)
-    let H (x : A × (Fin n → A)) := f 0 x.1 * G x.2
-    have hg : Summable G := ih (fun i => f i.succ) (fun i => h i.succ) (fun i => hn i.succ)
-    have hg₀ (x : Fin n → A) : 0 ≤ G x := Finset.prod_nonneg fun i _ => hn i.succ _
-    have hF : Summable (fun a => ‖f 0 a‖) := by simpa [Real.norm_of_nonneg (hn 0 _)] using h 0
-    have hG : Summable (fun x => ‖G x‖) := by simpa [Real.norm_of_nonneg (hg₀ _)] using hg
-    have hH : Summable H := (hF.mul_norm hG).of_norm
-    have he (x : Fin (n+1) → A) : (∏ i, f i (x i)) = H (E x) := by
-      rw [Fin.prod_univ_succ]
-      rfl
-    have ht : Summable (H ∘ E) :=
-      (Equiv.summable_iff (f := H) E).mpr hH
-    exact (funext he).symm ▸ ht
-
-private lemma summable_prod_vector {A : Type*} (f : I → A → ℝ)
-    (h : ∀ i, Summable (f i)) (hn : ∀ i a, 0 ≤ f i a) :
-    Summable fun x : I → A => ∏ i, f i (x i) := by
-  let e := Fintype.equivFin I
-  let E : (I → A) ≃ (Fin (Fintype.card I) → A) := Equiv.arrowCongr e (Equiv.refl A)
-  let G (x : Fin (Fintype.card I) → A) := ∏ j, f (e.symm j) (x j)
-  have hm (x : I → A) : (∏ i, f i (x i)) = (G ∘ E) x :=
-    Fintype.prod_equiv e _ (fun j => f (e.symm j) (x (e.symm j))) (fun i => by simp)
-  have hG : Summable G := summable_prod_fin _ (fun j => f (e.symm j))
-    (fun j => h (e.symm j)) (fun j => hn (e.symm j))
-  have ht : Summable (G ∘ E) := (Equiv.summable_iff (f := G) E).mpr hG
-  exact (funext hm).symm ▸ ht
-
 private theorem summable_vectorDecay :
-    Summable (fun x : I → K => vectorDecay (diagVec I K x)) :=
-  summable_prod_vector (fun _ a => Adele.decay (algebraMap K (Adele K) a))
-    (fun _ => Adele.summable_decay K) (fun _ _ => Adele.decay_nonneg _)
+    Summable (fun x : I → K => vectorDecay (diagVec I K x)) := by
+  let f : I → K → ℝ := fun _ a => Adele.decay (algebraMap K (Adele K) a)
+  have hf₀ (i : I) (a : K) : 0 ≤ f i a := Adele.decay_nonneg _
+  change Summable fun x : I → K => ∏ i, f i (x i)
+  exact summable_of_sum_le
+    (fun x => Finset.prod_nonneg fun i _ => hf₀ i (x i))
+    (ExtendedRiemannHypothesis.Activation.Arch.sum_pi_le f hf₀
+      (fun _ => Adele.summable_decay K) (e := id) Function.injective_id)
 
 private theorem schwartzBruhat_growth {f : (I → Adele K) → ℂ} (hf : f ∈ SchwartzBruhat I K) :
     Continuous f ∧ ∃ C ≥ 0, ∀ x : I → Adele K, ‖f x‖ ≤ C * vectorDecay x := by

@@ -23,14 +23,9 @@ noncomputable section
 
 variable {K : Type*} [Field K] [NumberField K] {n : ℕ}
 
-private def uncurryEntries (F : Type*) [Field F] :
-    (Fin n × Fin n → F) ≃ₗ[F] Matrix (Fin n) (Fin n) F where
-  toFun x i j := x (i,j)
-  invFun x p := x p.1 p.2
-  left_inv _ := rfl
-  right_inv _ := rfl
-  map_add' _ _ := rfl
-  map_smul' _ _ := rfl
+private abbrev uncurryEntries (F : Type*) [Field F] :
+    (Fin n × Fin n → F) ≃ₗ[F] Matrix (Fin n) (Fin n) F :=
+  (LinearEquiv.curry F F (Fin n) (Fin n)).trans (Matrix.ofLinearEquiv F)
 
 private def localTranslate (v : Place K) (g h : PlaceGL n v) :
     (Fin n × Fin n → v.Completion) ≃L[v.Completion]

@@ -125,7 +125,7 @@ abbrev MatrixAdeles := Matrix (Fin n) (Fin n) (Adele K)
 
 def matrixEntries :
     MatrixAdeles n K ≃ᵐ (Fin n × Fin n → Adele K) :=
-  flatten (I := Fin n) (J := Fin n) (β := fun _ _ => Adele K)
+  (MeasurableEquiv.curry (Fin n) (Fin n) (Adele K)).symm
 
 /-- The arithmetic additive Haar measure on matrices, in row/column coordinates. -/
 def matrixMeasure : Measure (MatrixAdeles n K) :=
@@ -169,7 +169,7 @@ private lemma matrixFourier_entries (Φ : MatrixAdeles n K → ℂ) (Y : MatrixA
 /-- The entries of a local matrix in the same ordering as the global matrix. -/
 abbrev placeMatrixEntries (v : Place K) :
     Matrix (Fin n) (Fin n) v.Completion ≃ᵐ (Fin n × Fin n → v.Completion) :=
-  flatten (I := Fin n) (J := Fin n) (β := fun _ _ => v.Completion)
+  (MeasurableEquiv.curry (Fin n) (Fin n) v.Completion).symm
 
 /-- The finite vector operator is exactly the existing local matrix trace
 operator, after identifying the entries and transposing the dual vector. -/
@@ -219,10 +219,8 @@ theorem matrix_poisson (Φ : MatrixAdeles n K → ℂ) (hΦ : MatrixSchwartzBruh
       ‖matrixFourier n K Φ (X.map (algebraMap K (Adele K)))‖) ∧
     (∑' X : Matrix (Fin n) (Fin n) K, Φ (X.map (algebraMap K (Adele K)))) =
     ∑' X : Matrix (Fin n) (Fin n) K, matrixFourier n K Φ (X.map (algebraMap K (Adele K))) := by
-  let e : Matrix (Fin n) (Fin n) K ≃ (Fin n × Fin n → K) :=
-    ⟨fun X p => X p.1 p.2, fun x i j => x (i,j), fun _ => rfl, fun _ => rfl⟩
-  let t : Matrix (Fin n) (Fin n) K ≃ Matrix (Fin n) (Fin n) K :=
-    ⟨Matrix.transpose, Matrix.transpose, Matrix.transpose_transpose, Matrix.transpose_transpose⟩
+  let e := (Equiv.curry (Fin n) (Fin n) K).symm
+  let t := (Matrix.transposeLinearEquiv (Fin n) (Fin n) K K).toEquiv
   let f := fun z => Φ ((matrixEntries n K).symm z)
   have h := vector_poisson (I := Fin n × Fin n) (K := K) (f := f) hΦ
   have h₁ (X : Matrix (Fin n) (Fin n) K) :

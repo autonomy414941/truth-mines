@@ -71,7 +71,7 @@ theorem sigmaFlatten_preserving :
     MeasurePreserving (fun u : ((a : A) → (b : B a) → X a b) => Sigma.uncurry u)
       (Measure.pi fun a => Measure.pi (μ a)) (Measure.pi fun p : Sigma B => μ p.1 p.2) := by
   have hf : Measurable (fun u : ((a : A) → (b : B a) → X a b) => Sigma.uncurry u) :=
-    measurable_pi_iff.mpr fun p => (measurable_pi_apply p.2).comp (measurable_pi_apply p.1)
+    (MeasurableEquiv.piCurry X).symm.measurable
   refine ⟨hf, (Measure.pi_eq fun s hs => ?_).symm⟩
   rw [Measure.map_apply hf (MeasurableSet.univ_pi hs)]
   have he : (fun u : ((a : A) → (b : B a) → X a b) => Sigma.uncurry u) ⁻¹'
@@ -93,15 +93,9 @@ variable {I J : Type*} [Fintype I] [Fintype J]
 
 variable {β : I → J → Type*} [∀ i j, MeasurableSpace (β i j)]
 
-def flatten : ((i : I) → (j : J) → β i j) ≃ᵐ ((p : I × J) → β p.1 p.2) where
-  toFun x p := x p.1 p.2
-  invFun x i j := x (i,j)
-  left_inv x := rfl
-  right_inv x := by funext p; cases p; rfl
-  measurable_toFun := measurable_pi_iff.mpr fun p =>
-    (measurable_pi_apply p.2).comp (measurable_pi_apply p.1)
-  measurable_invFun := measurable_pi_iff.mpr fun i =>
-    measurable_pi_iff.mpr fun j => measurable_pi_apply (i,j)
+def flatten : ((i : I) → (j : J) → β i j) ≃ᵐ ((p : I × J) → β p.1 p.2) :=
+  (MeasurableEquiv.piCurry β).symm.trans
+    (MeasurableEquiv.piCongrLeft (fun p : I × J => β p.1 p.2) (Equiv.sigmaEquivProd I J))
 
 theorem flatten_measurePreserving (ν : ∀ i j, Measure (β i j)) [∀ i j, SigmaFinite (ν i j)] :
     MeasurePreserving (flatten : ((i : I) → (j : J) → β i j) ≃ᵐ _)

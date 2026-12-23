@@ -3,6 +3,7 @@ module
 
 public import TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.AdelicPoisson.RestrictedProduct
 import Mathlib.MeasureTheory.Integral.Pi
+import Mathlib.Topology.MetricSpace.Ultra.Pi
 
 /-! # Fourier inversion for arbitrary compact locally constant vectors
 
@@ -100,10 +101,6 @@ variable (w : FinPlace K)
 
 local notation "F" => Place.Completion (Place.fin w)
 
-private lemma cube_isOpen (x : I → F) {r : ℝ} (hr : 0 < r) : IsOpen (closedBall x r) := by
-  rw [closedBall_pi _ hr.le]
-  exact isOpen_set_pi (Set.finite_univ) fun i _ => (IsUltrametricDist.isClopen_closedBall (x i) hr.ne').isOpen
-
 private lemma finiteVec_induction {p : ((I → F) → ℂ) → Prop} {f : (I → F) → ℂ}
     (hf : CompactLocallyConstant (Place.fin w) f) (zero : p 0)
     (add : ∀ g h, p g → p h → p (g+h))
@@ -118,7 +115,7 @@ private lemma finiteVec_induction {p : ((I → F) → ℂ) → Prop} {f : (I →
   let U : J → Set (I → F) := Subtype.val
   have op (j : J) : IsOpen (U j) := by
     obtain ⟨_,x,z,rfl,-⟩ := j
-    exact cube_isOpen w x hr
+    exact IsUltrametricDist.isOpen_closedBall x hr.ne'
   have cover : tsupport f ⊆ ⋃ j, U j := by
     intro x hx
     obtain ⟨z,hz⟩ := h x hx
@@ -127,20 +124,9 @@ private lemma finiteVec_induction {p : ((I → F) → ℂ) → Prop} {f : (I →
   obtain ⟨t,ht⟩ := hf.2.elim_finite_subcover U op cover
   have disj : Pairwise (fun i j => Disjoint (U i) (U j)) := by
     rintro ⟨_,x,z,rfl,_⟩ ⟨_,y,z',rfl,_⟩ ne
-    apply Set.disjoint_left.2
-    intro a hx hy
-    apply ne
-    apply Subtype.ext
-    change closedBall x r = closedBall y r
-    change a ∈ closedBall x r at hx
-    change a ∈ closedBall y r at hy
-    rw [closedBall_pi x hr.le] at hx
-    rw [closedBall_pi y hr.le] at hy
-    rw [closedBall_pi x hr.le, closedBall_pi y hr.le]
-    apply congrArg (Set.pi (Set.univ : Set I))
-    funext i
-    rw [IsUltrametricDist.closedBall_eq_of_mem (hx i (Set.mem_univ _)),
-      IsUltrametricDist.closedBall_eq_of_mem (hy i (Set.mem_univ _))]
+    rcases IsUltrametricDist.closedBall_eq_or_disjoint x y r with h | h
+    · exact (ne (Subtype.ext h)).elim
+    · exact h
   have expansion : f = ∑ j ∈ t, (U j).indicator f := by
     ext x
     simp only [Finset.sum_apply]
