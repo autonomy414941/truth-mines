@@ -151,6 +151,28 @@ by the existing fixed-line theorem. The package does not use or claim
 the whole Satake isomorphism, arbitrary spherical irreducibles, or a
 global multiplicity-one theorem.
 
+## Spherical Godement–Jacquet integral
+
+[GodementJacquet/SphericalIntegral.lean](GodementJacquet/SphericalIntegral.lean)
+proves the classical unramified standard local factor on the native
+finite-place general linear group, at arbitrary rank. Write `q` for the
+residue cardinality and `αᵢ` for the inducing parameters. The genuine
+spherical coefficient against the characteristic function of integral
+matrices, with determinant exponent `s + (n - 1)/2` and hyperspecial volume
+one, is absolutely integrable whenever `|αᵢ q^(-s)| < 1` for every i. Its
+integral is the reciprocal of the existing Satake Euler denominator
+(`GodementJacquet.sphericalZeta_eq_inv_eulerDen`).
+
+The proof identifies multiplicative Haar with the determinant density on
+the actual additive matrix space, computes its hyperspecial mass, and
+evaluates the integral by successive last-row shells. Each pivot is chosen
+only after passing to a fixed Tonelli fibre. The zero extension at singular
+matrices and the unaveraged-vector-to-coefficient Fubini step are explicit.
+See [Godement–Jacquet, Lemma 6.10](https://doi.org/10.1007/BFb0070263) and
+[Humphries, Eq. (1.1) and its spherical discussion](https://arxiv.org/pdf/1903.02031#page=1).
+No ramified formula, completed global integral, or converse theorem is
+claimed here.
+
 ## Unramified Hecke automorphic induction and its Galois-orbit fiber
 
 [HeckeInduction.lean](HeckeInduction.lean) extends
