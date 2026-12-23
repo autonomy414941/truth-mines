@@ -37,8 +37,12 @@ directly in Mathlib's `WeierstrassCurve.LSeries`, `WeierstrassCurve.IsMinimal`,
   `∏' v, c_v(W/K)`.
 * `realWeierstrassPeriod`, `complexWeierstrassPeriod`, `infinitePlacePeriod`, and
   `globalMinimalArchimedeanPeriod`: multi-place archimedean BSD period
-  `(∏_{w ∣ ∞} Ω_w(W_min)) / √|discr K|` (matching Dokchitser–Dokchitser, *Ann. of Math.* 172 (2010),
-  §2.1, Conjecture 2.1, where `complexWeierstrassPeriod` integrates `|ω_E ∧ ω̄_E| = 2 |ω_E|_A`).
+  `(∏_{w ∣ ∞} Ω_w(W_min)) / √|discr K|`, where `complexWeierstrassPeriod` integrates
+  `|ω_E ∧ ω̄_E| = 2 covol(Λ_E)` at complex places (note that T. Dokchitser & V. Dokchitser,
+  *Ann. of Math.* **172** (2010), Conjecture 2.1, and *Doc. Math.* **18** (2013), Definition 7.2,
+  print an additional factor of `2` per complex place, `2 ∫_{E(ℂ)} |ω_E ∧ ω̄_E| =
+  2 * complexWeierstrassPeriod E`, shifting the `2`-adic valuation by `1` per complex place;
+  `r₂(K) = 0` for `ℚ` and all totally real fields `CyclicCubicField p`).
 * `NumberFieldPlace`, `numberFieldCompletion`, `numberFieldEllipticTopRep`,
   `numberFieldTateShafarevich`, `numberFieldShaPrimary`, and `numberFieldShaPrimaryCard`:
   Mathlib's `ContinuousCohomology.tateShafarevich` across all infinite completions `w.Completion`
@@ -160,7 +164,9 @@ section HeightsRegulatorsAndPeriods
 
 /-- Canonical `K`-relative Néron–Tate height
 `ĥ_{W/K}(P) = (1/2) · lim_{n → ∞} 4⁻ⁿ h_{K, naive}(2ⁿ P)` on `W.toAffine.Point` for an elliptic
-curve `W : WeierstrassCurve K` over a number field `K`. -/
+curve `W : WeierstrassCurve K` over a number field `K` (Mathlib's `Point.naiveHeight` is the
+`K`-relative logarithmic height `Height.logHeight₁ P.xRep`, differing from the degree-normalized
+absolute height convention by `([K : ℚ] : ℝ)⁻¹`). -/
 def numberFieldNeronTateHeight {K : Type} [Field K] [NumberField K]
     (W : WeierstrassCurve K) [W.IsElliptic] (P : W.toAffine.Point) : ℝ :=
   (1 / 2 : ℝ) * QuadraticLimit.limit Point.naiveHeight P
@@ -197,10 +203,14 @@ def weierstrassFourCubic {R : Type*} [CommRing R] (W : WeierstrassCurve R) (x : 
 def realWeierstrassPeriod (E : WeierstrassCurve ℝ) : ℝ :=
   ∫ x in {x : ℝ | 0 < weierstrassFourCubic E x}, 2 / Real.sqrt (weierstrassFourCubic E x)
 
-/-- Complex-place 2-dimensional BSD period `Ω_ℂ(E) = ∫_{E(ℂ)} |ω_E ∧ ω̄_E| = 2 covol(Λ_E)` for a
-complex Weierstrass curve `E : WeierstrassCurve ℂ` (summing `|dz ∧ dz̄| / |2 y + a₁ z + a₃|² =
-(2 / ‖weierstrassFourCubic E z‖) du dv` across both sheets over `ℂ`, matching the
-Dokchitser–Dokchitser normalization `2 ∫_{E(ℂ)} |ω_E|_A`). -/
+/-- Complex-place 2-dimensional covolume period `Ω_ℂ(E) = ∫_{E(ℂ)} |ω_E ∧ ω̄_E| = 2 covol(Λ_E)`
+for a complex Weierstrass curve `E : WeierstrassCurve ℂ`, expressed via the 2-to-1 `x`-coordinate
+projection onto `ℂ` with `|dx ∧ dx̄| = 2 d(Re x) d(Im x)`. Note on normalization: T. Dokchitser &
+V. Dokchitser (*Ann. of Math.* **172** (2010), Conjecture 2.1; *Doc. Math.* **18** (2013),
+Definition 7.2) print an additional factor of `2` at each complex place (defining the local
+complex-place period as `2 ∫_{E(ℂ)} |ω_E ∧ ω̄_E| = 2 * complexWeierstrassPeriod E`), giving a
+`2 ^ r₂(K)` conversion factor (`+r₂(K)` in `2`-adic valuation) across the `r₂(K)` complex places
+of `K` (`r₂(K) = 0` for totally real fields such as `ℚ` and `CyclicCubicField p`). -/
 def complexWeierstrassPeriod (E : WeierstrassCurve ℂ) : ℝ :=
   ∫ z : ℂ, 4 / ‖weierstrassFourCubic E z‖
 
