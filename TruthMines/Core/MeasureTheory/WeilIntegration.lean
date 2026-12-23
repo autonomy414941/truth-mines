@@ -285,37 +285,39 @@ theorem measurable_leftBochnerAverage (η : Measure H) [SigmaFinite η] [IsMulRi
   simpa only [Function.comp_apply, inverseCoset, inv_inv] using
     leftBochnerAverage_projection η f g⁻¹
 
-/-- Multiplication pushes the product of cutoff-weighted Haar and fiber Haar
-to the original group Haar. This is precisely the nonnegative Weil formula
-at indicator functions. -/
-private theorem measurePreserving_mul_weightedProduct (μ : Measure G) (η : Measure H)
-    [SigmaFinite μ] [IsMulLeftInvariant μ] [SigmaFinite η] [IsHaarMeasure η]
-    [IsMulRightInvariant η]
-    (hH : IsClosed (H : Set G)) (hKo : IsOpen (K : Set G)) (hKc : IsCompact (K : Set G)) :
-    MeasurePreserving (fun p : G × H => (p.2 : G) * p.1)
-      ((μ.withDensity (compactOpenCutoff H K η)).prod η) μ := by
-  let ω := μ.withDensity (compactOpenCutoff H K η)
-  let π : G × H → G := fun p => (p.2 : G) * p.1
-  have hπ : Measurable π := (measurable_subtype_coe.comp measurable_snd).mul measurable_fst
-  refine ⟨hπ, Measure.ext (fun S hS => ?_)⟩
-  rw [Measure.map_apply hπ hS]
-  let f : G → ℝ≥0∞ := S.indicator 1
-  have hf : Measurable f := measurable_const.indicator hS
-  change (ω.prod η) (π ⁻¹' S) = μ S
+/-- A nonnegative Weil formula for a measurable family of representatives gives
+Bochner disintegration for integrable tests. The parameter measure may come from
+a cutoff on the whole group or from a genuine Iwasawa section. -/
+theorem integral_leftBochnerAverage_of_weil {S : Type*} [MeasurableSpace S]
+    (μ : Measure G) (η : Measure H) [SigmaFinite η] [IsMulRightInvariant η]
+    (ω : Measure S) [SFinite ω] (σ : S → G) (hσ : Measurable σ)
+    (hweil : ∀ {t : G → ℝ≥0∞}, Measurable t →
+      (∫⁻ q, leftAverage H η t q ∂ω.map (fun x => inverseCoset H (σ x))) = ∫⁻ g, t g ∂μ)
+    {f : G → E} (hf : Measurable f) (hfi : Integrable f μ) :
+    (∫ q, leftBochnerAverage H η f q ∂ω.map (fun x => inverseCoset H (σ x))) = ∫ g, f g ∂μ := by
+  let π : S × H → G := fun p => (p.2 : G) * σ p.1
+  have hπ : Measurable π := (measurable_subtype_coe.comp measurable_snd).mul (hσ.comp measurable_fst)
+  have hq : Measurable (fun x => inverseCoset H (σ x)) := (measurable_inverseCoset H).comp hσ
+  have hp : MeasurePreserving π (ω.prod η) μ := by
+    refine ⟨hπ, ?_⟩
+    apply Measure.ext_of_lintegral
+    intro t ht
+    calc
+      _ = ∫⁻ p, t (π p) ∂ω.prod η := lintegral_map ht hπ
+      _ = ∫⁻ x, ∫⁻ u : H, t ((u : G) * σ x) ∂η ∂ω := lintegral_prod _ (ht.comp hπ).aemeasurable
+      _ = ∫⁻ q, leftAverage H η t q ∂ω.map (fun x => inverseCoset H (σ x)) := by
+        rw [lintegral_map (measurable_leftAverage η ht) hq]
+        exact lintegral_congr (fun x => (leftAverage_projection η ht (σ x)).symm)
+      _ = _ := hweil ht
+  rw [integral_map hq.aemeasurable (measurable_leftBochnerAverage η hf).stronglyMeasurable.aestronglyMeasurable]
+  simp_rw [leftBochnerAverage_projection η f]
+  change (∫ x, ∫ u : H, (f ∘ π) (x,u) ∂η ∂ω) = _
+  have hi : Integrable (f ∘ π) (ω.prod η) := (hp.integrable_comp hfi.aestronglyMeasurable).2 hfi
+  rw [← integral_prod (f ∘ π) hi]
   calc
-    _ = ∫⁻ p, f (π p) ∂ω.prod η := by
-      rw [← lintegral_indicator_one (hπ hS)]
-      apply lintegral_congr
-      intro p
-      rfl
-    _ = ∫⁻ g, ∫⁻ u : H, f ((u : G) * g) ∂η ∂ω :=
-      lintegral_prod _ (hf.comp hπ).aemeasurable
-    _ = ∫⁻ q, leftAverage H η f q ∂quotientMeasure H K μ η := by
-      rw [quotientMeasure, lintegral_map (measurable_leftAverage η hf) (measurable_inverseCoset H)]
-      simp_rw [leftAverage_projection η hf]
-      rfl
-    _ = ∫⁻ g, f g ∂μ := lintegral_quotientMeasure_leftAverage μ η hH hKo hKc hf
-    _ = μ S := lintegral_indicator_one hS
+    _ = ∫ g, f g ∂(ω.prod η).map π :=
+      (integral_map_of_stronglyMeasurable hp.measurable hf.stronglyMeasurable).symm
+    _ = _ := by rw [hp.map_eq]
 
 /-- The same genuine Weil measure integrates Bochner integrable tests, including
 the complex-valued integrands in local zeta integrals. -/
@@ -324,43 +326,50 @@ theorem integral_quotientMeasure_leftBochnerAverage (μ : Measure G) (η : Measu
     [IsMulRightInvariant η]
     (hH : IsClosed (H : Set G)) (hKo : IsOpen (K : Set G)) (hKc : IsCompact (K : Set G))
     {f : G → E} (hf : Measurable f) (hfi : Integrable f μ) :
-    (∫ q, leftBochnerAverage H η f q ∂quotientMeasure H K μ η) = ∫ g, f g ∂μ := by
-  let ω := μ.withDensity (compactOpenCutoff H K η)
-  let π : G × H → G := fun p => (p.2 : G) * p.1
-  let hp : MeasurePreserving π (ω.prod η) μ :=
-    measurePreserving_mul_weightedProduct μ η hH hKo hKc
-  rw [quotientMeasure, integral_map (measurable_inverseCoset H).aemeasurable
-    (measurable_leftBochnerAverage η hf).stronglyMeasurable.aestronglyMeasurable]
-  simp_rw [leftBochnerAverage_projection η f]
-  change (∫ g, ∫ u : H, (f ∘ π) (g, u) ∂η ∂ω) = _
-  have hi : Integrable (f ∘ π) (ω.prod η) :=
-    (hp.integrable_comp hfi.aestronglyMeasurable).2 hfi
-  rw [← integral_prod (f ∘ π) hi]
-  calc
-    _ = ∫ g, f g ∂(ω.prod η).map π :=
-      (integral_map_of_stronglyMeasurable hp.measurable hf.stronglyMeasurable).symm
-    _ = _ := by rw [hp.map_eq]
+    (∫ q, leftBochnerAverage H η f q ∂quotientMeasure H K μ η) = ∫ g, f g ∂μ :=
+  integral_leftBochnerAverage_of_weil μ η (μ.withDensity (compactOpenCutoff H K η)) id measurable_id
+    (fun ht => lintegral_quotientMeasure_leftAverage μ η hH hKo hKc ht) hf hfi
 
 end Bochner
 
+
+/-- A measurable cutoff with fiber mass one realizes any measurable quotient
+test as a fiber average. No compact-open subgroup is required. -/
+theorem leftAverage_mul_pullback_of_cutoff (η : Measure H) [IsMulRightInvariant η]
+    {c : G → ℝ≥0∞} (hc : Measurable c) (hc₁ : ∀ g, (∫⁻ u : H, c ((u : G) * g) ∂η) = 1)
+    {f : G ⧸ H → ℝ≥0∞} (hf : Measurable f) :
+    leftAverage H η (fun g => c g * f (inverseCoset H g)) = f := by
+  funext q
+  obtain ⟨g, rfl⟩ := inverseCoset_surj H q
+  have ht : Measurable (fun g => c g * f (inverseCoset H g)) :=
+    hc.mul (hf.comp (measurable_inverseCoset H))
+  rw [leftAverage_projection η ht]
+  simp_rw [inverseCoset_subgroup_mul H]
+  have hu : Measurable (fun u : H => c ((u : G) * g)) :=
+    hc.comp (measurable_subtype_coe.mul measurable_const)
+  rw [lintegral_mul_const _ hu, hc₁ g, one_mul]
 
 theorem leftAverage_cutoff_mul_pullback (η : Measure H)
     [IsHaarMeasure η] [IsMulRightInvariant η]
     (hH : IsClosed (H : Set G)) (hKo : IsOpen (K : Set G)) (hKc : IsCompact (K : Set G))
     {f : G ⧸ H → ℝ≥0∞} (hf : Measurable f) :
-    leftAverage H η (fun g => compactOpenCutoff H K η g * f (inverseCoset H g)) = f := by
-  funext q
-  let g := q.out⁻¹
-  have hq : inverseCoset H g = q := InverseCoset.inverseCoset_out_inv H q
-  have hc := measurable_compactOpenCutoff η hKo
-  conv_lhs => rw [← hq]
-  have ht : Measurable (fun g => compactOpenCutoff H K η g * f (inverseCoset H g)) :=
-    hc.mul (hf.comp (measurable_inverseCoset H))
-  rw [leftAverage_projection η ht]
-  simp_rw [inverseCoset_subgroup_mul H]
-  have ht : Measurable (fun u : H => compactOpenCutoff H K η ((u : G) * g)) :=
-    hc.comp (measurable_subtype_coe.mul measurable_const)
-  rw [lintegral_mul_const _ ht, lintegral_compactOpenCutoff η hH hKo hKc, one_mul, hq]
+    leftAverage H η (fun g => compactOpenCutoff H K η g * f (inverseCoset H g)) = f :=
+  leftAverage_mul_pullback_of_cutoff η (measurable_compactOpenCutoff η hKo)
+    (lintegral_compactOpenCutoff η hH hKo hKc) hf
+
+omit [TopologicalSpace G] [IsTopologicalGroup G] [BorelSpace G] [SecondCountableTopology G] in
+/-- Two Weil disintegrations with the same group and subgroup measures
+agree whenever measurable quotient tests can be realized as fiber averages. -/
+theorem eq_of_weil_leftAverage (μ : Measure G) (η : Measure H) {ν ξ : Measure (G ⧸ H)}
+    (hsurj : ∀ f : G ⧸ H → ℝ≥0∞, Measurable f →
+      ∃ t : G → ℝ≥0∞, Measurable t ∧ leftAverage H η t = f)
+    (hν : ∀ {t : G → ℝ≥0∞}, Measurable t → (∫⁻ q, leftAverage H η t q ∂ν) = ∫⁻ g, t g ∂μ)
+    (hξ : ∀ {t : G → ℝ≥0∞}, Measurable t → (∫⁻ q, leftAverage H η t q ∂ξ) = ∫⁻ g, t g ∂μ) :
+    ν = ξ := by
+  apply Measure.ext_of_lintegral
+  intro f hf
+  obtain ⟨t, ht, rfl⟩ := hsurj f hf
+  exact (hν ht).trans (hξ ht).symm
 
 /-- A measure satisfying the Weil formula for all nonnegative measurable
 test functions must be this normalized quotient measure. -/
@@ -372,19 +381,10 @@ theorem quotientMeasure_unique (μ : Measure G) (η : Measure H)
     (hν : ∀ {f : G → ℝ≥0∞}, Measurable f →
       (∫⁻ q, leftAverage H η f q ∂ν) = ∫⁻ g, f g ∂μ) :
     ν = quotientMeasure H K μ η := by
-  refine Measure.ext (fun S hS => ?_)
-  let f : G ⧸ H → ℝ≥0∞ := S.indicator 1
-  have hf : Measurable f := measurable_const.indicator hS
-  let t : G → ℝ≥0∞ := fun g => compactOpenCutoff H K η g * f (inverseCoset H g)
-  have ht : Measurable t :=
-    (measurable_compactOpenCutoff η hKo).mul (hf.comp (measurable_inverseCoset H))
-  have he : leftAverage H η t = f := leftAverage_cutoff_mul_pullback η hH hKo hKc hf
-  calc
-    ν S = ∫⁻ q, leftAverage H η t q ∂ν := by rw [he]; exact (lintegral_indicator_one hS).symm
-    _ = ∫⁻ g, t g ∂μ := hν ht
-    _ = ∫⁻ q, leftAverage H η t q ∂quotientMeasure H K μ η :=
-      (lintegral_quotientMeasure_leftAverage μ η hH hKo hKc ht).symm
-    _ = quotientMeasure H K μ η S := by rw [he]; exact lintegral_indicator_one hS
+  apply eq_of_weil_leftAverage μ η _ hν (fun hf => lintegral_quotientMeasure_leftAverage μ η hH hKo hKc hf)
+  intro f hf
+  exact ⟨_, (measurable_compactOpenCutoff η hKo).mul (hf.comp (measurable_inverseCoset H)),
+    leftAverage_cutoff_mul_pullback η hH hKo hKc hf⟩
 
 /-- The compact-open subgroup used to normalize the auxiliary cutoff
 does not enter the quotient measure. -/
@@ -398,14 +398,16 @@ theorem quotientMeasure_eq_of_compactOpen (μ : Measure G) (η : Measure H) {L :
   quotientMeasure_unique μ η hH hLo hLc _ (fun hf =>
     lintegral_quotientMeasure_leftAverage μ η hH hKo hKc hf)
 
-/-- Right multiplication on the left quotient is the reciprocal of
-ordinary left multiplication on its right-coset presentation. -/
-theorem quotientMeasure_rightTranslation (μ : Measure G) (η : Measure H)
-    [SigmaFinite μ] [IsMulLeftInvariant μ] [IsMulRightInvariant μ]
-    [SigmaFinite η] [IsHaarMeasure η] [IsMulRightInvariant η]
-    (hH : IsClosed (H : Set G)) (hKo : IsOpen (K : Set G)) (hKc : IsCompact (K : Set G)) (a : G) :
-    Measure.map (a⁻¹ • ·) (quotientMeasure H K μ η) = quotientMeasure H K μ η := by
-  refine quotientMeasure_unique μ η hH hKo hKc _ ?_
+/-- Right invariance passes to any left-quotient Weil disintegration which
+is unique on nonnegative measurable tests. -/
+theorem rightTranslation_of_weil_leftAverage (μ : Measure G) [IsMulRightInvariant μ]
+    (η : Measure H) [SigmaFinite η] [IsMulRightInvariant η] (ν : Measure (G ⧸ H))
+    (hweil : ∀ {f : G → ℝ≥0∞}, Measurable f →
+      (∫⁻ q, leftAverage H η f q ∂ν) = ∫⁻ g, f g ∂μ)
+    (hunique : ∀ ξ : Measure (G ⧸ H), (∀ {f : G → ℝ≥0∞}, Measurable f →
+      (∫⁻ q, leftAverage H η f q ∂ξ) = ∫⁻ g, f g ∂μ) → ξ = ν) (a : G) :
+    Measure.map (a⁻¹ • ·) ν = ν := by
+  apply hunique
   intro f hf
   let t : G → ℝ≥0∞ := fun g => f (g * a)
   have ht : Measurable t := hf.comp (measurable_mul_const a)
@@ -423,9 +425,18 @@ theorem quotientMeasure_rightTranslation (μ : Measure G) (η : Measure H)
       change Measurable (fun g : G => (QuotientGroup.mk (a⁻¹ * g) : G ⧸ H))
       exact QuotientGroup.measurable_coe.comp (measurable_const_mul _))
   rw [lintegral_map (measurable_leftAverage η hf) hm, hA,
-    lintegral_quotientMeasure_leftAverage μ η hH hKo hKc ht]
+    hweil ht]
   exact (measurePreserving_mul_right μ a).lintegral_comp hf
 
+/-- Right multiplication on the left quotient is the reciprocal of
+ordinary left multiplication on its right-coset presentation. -/
+theorem quotientMeasure_rightTranslation (μ : Measure G) (η : Measure H)
+    [SigmaFinite μ] [IsMulLeftInvariant μ] [IsMulRightInvariant μ]
+    [SigmaFinite η] [IsHaarMeasure η] [IsMulRightInvariant η]
+    (hH : IsClosed (H : Set G)) (hKo : IsOpen (K : Set G)) (hKc : IsCompact (K : Set G)) (a : G) :
+    Measure.map (a⁻¹ • ·) (quotientMeasure H K μ η) = quotientMeasure H K μ η :=
+  rightTranslation_of_weil_leftAverage μ η _ (fun hf => lintegral_quotientMeasure_leftAverage μ η hH hKo hKc hf)
+    (quotientMeasure_unique μ η hH hKo hKc) a
 
 omit [MeasurableSpace G] [BorelSpace G] [SecondCountableTopology G] in
 theorem isOpen_compactSlice (a : G) (hK : IsOpen (K : Set G)) :
