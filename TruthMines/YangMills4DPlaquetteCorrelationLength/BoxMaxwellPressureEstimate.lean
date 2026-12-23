@@ -277,42 +277,4 @@ theorem boxNativeAxialMaxwell_pressure_estimate {m : Fin 4 → ℕ} {n : ℕ} (h
   have hv₀ : 0 ≤ Real.log V / V := div_nonneg hlogV hV.le
   exact ⟨by linarith only [hs₁, ht₂, hv₀, he], by linarith only [hs₂, ht₁, hV', he]⟩
 
-/-- The four-dimensional bulk axial Maxwell constant of Chatterjee's
-Eq. (2.3) and Brennecke's Theorem 2, Eq. (14). For cubes, reversing the
-axis enumeration takes the present tree to the tree in Brennecke Eq. (3). -/
-theorem tendsto_openBox_axialMaxwell_bulk4D :
-    Tendsto (fun n : ℕ =>
-      -Real.log (boxNativeAxialMaxwellMatrix (fun _ : Fin 4 => n)).det / (2 * (n : ℝ) ^ 4))
-      atTop (𝓝 (-maxwellDispersionIntegral4D)) := by
-  have hlog : Tendsto (fun x : ℝ => Real.log x / x) atTop (𝓝 0) := by
-    simpa only [Real.rpow_one] using
-      (isLittleO_log_rpow_atTop (r := 1) zero_lt_one).tendsto_div_nhds_zero
-  have hsum : Tendsto (fun x : ℝ => (1 + Real.log x) / x) atTop (𝓝 0) := by
-    simpa only [add_div, one_div, zero_add] using (tendsto_inv_atTop_zero.add hlog)
-  have hreal : Tendsto (fun x : ℝ => 32 * (1 + Real.log x) / x) atTop (𝓝 0) := by
-    simpa only [mul_zero, mul_div_assoc] using
-      ((tendsto_const_nhds : Tendsto (fun _ : ℝ => (32 : ℝ)) atTop (𝓝 32)).mul hsum)
-  have hnat := hreal.comp (tendsto_natCast_atTop_atTop (R := ℝ))
-  apply Metric.tendsto_atTop.mpr
-  intro ε hε
-  obtain ⟨k, hk⟩ := eventually_atTop.mp (hnat.eventually (Iio_mem_nhds hε))
-  refine ⟨max k 1, fun n hn => ?_⟩
-  have hn1 : 0 < n := (lt_of_lt_of_le zero_lt_one (le_max_right k 1)).trans_le hn
-  let q := Real.log (boxNativeAxialMaxwellMatrix (fun _ : Fin 4 => n)).det
-  have hV : (Fintype.card (BoxSite (fun _ : Fin 4 => n)) : ℝ) = (n : ℝ) ^ 4 := by
-    rw [boxSite_card]
-    simp
-  have h := boxNativeAxialMaxwell_pressure_estimate (m := fun _ : Fin 4 => n) hn1
-    (fun _ => le_rfl) (fun _ => by omega)
-  rw [hV] at h
-  rw [Real.dist_eq]
-  change |-q / (2 * (n : ℝ) ^ 4) - -maxwellDispersionIntegral4D| < ε
-  rw [show -q / (2 * (n : ℝ) ^ 4) - -maxwellDispersionIntegral4D =
-      -(q / (n : ℝ) ^ 4 - 2 * maxwellDispersionIntegral4D) / 2 by ring,
-    abs_div, abs_neg, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
-  exact (div_le_div_of_nonneg_right h (by norm_num : (0 : ℝ) ≤ 2)).trans_lt (by
-    have ht := hk n ((le_max_left k 1).trans hn)
-    change 32 * (1 + Real.log n) / (n : ℝ) < ε at ht
-    convert ht using 1; ring)
-
 end TruthMines.YangMills4DPlaquetteCorrelationLength

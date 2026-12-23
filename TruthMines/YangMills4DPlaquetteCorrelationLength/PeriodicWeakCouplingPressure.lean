@@ -2,12 +2,7 @@ module
 
 public import TruthMines.YangMills4DPlaquetteCorrelationLength.SUNLieChartAndHaar
 
-/-!
-# Normalizations for periodic Wilson weak-coupling pressure
-
-The local Haar density and the Maxwell dispersion integral used in
-`periodic_wilson_weakCoupling_pressure`.
--/
+/-! # Local Haar density and Maxwell dispersion for the Wilson pressure -/
 
 @[expose] public section
 
@@ -24,10 +19,6 @@ open-box Fourier coordinates. -/
 noncomputable def maxwellDispersionIntegral4D : ℝ :=
   ∫ x in Set.Icc (0 : Fin 4 → ℝ) (1 : Fin 4 → ℝ),
     Real.log (4 * ∑ i : Fin 4, Real.sin (Real.pi * x i / 2) ^ 2)
-
-/-- The mesoscopic side length at weak coupling. -/
-noncomputable def wilsonPressureBoxScale (β : ℝ) : ℕ :=
-  ⌊β ^ ((1 : ℝ) / 24)⌋₊
 
 /-- The normalized one-link Haar density at the identity in the existing
 orthonormal exponential coordinates. -/
