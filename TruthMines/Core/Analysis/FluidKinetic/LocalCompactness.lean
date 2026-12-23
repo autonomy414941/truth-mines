@@ -61,19 +61,9 @@ variable {X : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X] [FiniteDim
 
 /-- The inverse Fourier integral of an integrable function is continuous. -/
 lemma continuous_fourierInv_of_integrable {q : X → ℂ} (h1 : Integrable q) :
-    Continuous (𝓕⁻ q) := by
-  have h : 𝓕⁻ q = fun x => ∫ ξ, Real.fourierChar ⟪ξ, x⟫ • q ξ := by
-    funext x
-    exact Real.fourierInv_eq q x
-  rw [h]
-  refine continuous_of_dominated (bound := fun ξ => ‖q ξ‖) (fun x => ?_)
-    (fun x => .of_forall fun ξ => ?_) h1.norm (.of_forall fun ξ => ?_)
-  · exact ((Real.continuous_fourierChar.comp
-      (by fun_prop : Continuous fun ξ : X => ⟪ξ, x⟫)).aestronglyMeasurable).smul
-        h1.aestronglyMeasurable
-  · rw [Circle.norm_smul]
-  · exact (Real.continuous_fourierChar.comp
-      (by fun_prop : Continuous fun x : X => ⟪ξ, x⟫)).smul continuous_const
+    Continuous (𝓕⁻ q) :=
+  VectorFourier.fourierIntegral_continuous (L := -innerₗ X) Real.continuous_fourierChar
+    (by change Continuous fun p : X × X => -⟪p.1, p.2⟫; fun_prop) h1
 
 /-- On integrable functions the inverse `L²` Fourier transform is the inverse Fourier integral. -/
 theorem fourierInv_toLp_ae_eq {q : X → ℂ} (h1 : Integrable q) (h2 : MemLp q 2) :

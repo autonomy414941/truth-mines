@@ -47,7 +47,7 @@ variable {X V : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X] [FiniteD
 /-- `f` solves the transport equation `a(v) · ∇ₓ f = g` on `Ω × V` in the sense of distributions: `f`
 and `g` are integrable on compact subsets of `Ω × V`, and `∫ f a(v) · ∇ₓ Φ = -∫ g Φ` for every smooth
 `Φ` with compact support in `Ω × V`. Integrability is part of the definition because Lean assigns the
-value `0` to integrals that do not converge. -/
+value `0` to integrals that do not converge. In applications `Ω` is open. -/
 structure IsWeakTransportOn (μ : Measure V) (a : V → X) (Ω : Set X) (f g : X × V → ℂ) : Prop where
   integrableOn_density : ∀ S, IsCompact S → S ⊆ Ω ×ˢ univ → IntegrableOn f S (volume.prod μ)
   integrableOn_source : ∀ S, IsCompact S → S ⊆ Ω ×ˢ univ → IntegrableOn g S (volume.prod μ)

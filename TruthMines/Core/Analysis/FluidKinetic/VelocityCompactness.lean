@@ -13,8 +13,9 @@ measure (`exists_subseq_tendsto_velocityAverage`). Nondegeneracy cannot be dropp
 and `fₙ(x, v) = uₙ(x) φ(v)` the averages are multiples of the arbitrary bounded sequence `uₙ`.
 
 The densities `fₙ` themselves need only converge weakly. Existence proofs for nonlinear kinetic equations
-use this strong convergence to pass to the limit in the collision terms. `exists_subseq_tendsto_velocityAverage_spacetime` states the result for
-`∂ₜ + v · ∇ₓ` and bounded measurable weights that vanish outside a ball, which are nondegenerate.
+use this strong convergence to pass to the limit in the collision terms.
+`exists_subseq_tendsto_velocityAverage_spacetime` states the result for `∂ₜ + v · ∇ₓ` and bounded
+measurable weights that vanish outside a ball, which are nondegenerate.
 
 ## References
 
