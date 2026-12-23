@@ -320,19 +320,22 @@ theorem weight_add_weight_reverse (hD : IsRightDomain D) {i j : Fin 3} {q p : Li
 
 /-! ### The contour integral -/
 
-/-- The walk with labels `m` leaves `D` with its last step. -/
+/-- The walk with labels `m` leaves `D` with its last step. No step of the walk goes back along the
+edge before it, where the edge from `walkSource` to `walkOrigin` comes before the first step. -/
 def Leaves (D : Set HoneycombVertex) (m : List (Fin 3)) : Prop :=
   StaysIn D m.tail ∧ (m ++ [0]).IsChain (· ≠ ·) ∧ walkEnd walkOrigin m ∉ D
 
-/-- The walk with labels `m` stays in `D`, and its last step closes a loop. -/
+/-- The walk with labels `m` has at least one step and stays in `D`, and its last step closes a
+loop. As in `Leaves`, no step goes back along the edge before it. -/
 def Closes (D : Set HoneycombVertex) (m : List (Fin 3)) : Prop :=
   StaysIn D m.tail ∧ (m ++ [0]).IsChain (· ≠ ·) ∧
-    walkEnd walkOrigin m ∈ trail walkOrigin m.tail
+    walkEnd walkOrigin m ∈ trail walkOrigin m.tail ∧ m ≠ []
 
-/-- The last step of the walk closes a loop with `k + 1` edges. -/
+/-- The walk with labels `m` has at least `k + 1` steps and stays in `D`, and its last `k + 1` steps
+are a loop. As in `Leaves`, no step goes back along the edge before it. -/
 def ClosesAt (D : Set HoneycombVertex) (k : ℕ) (m : List (Fin 3)) : Prop :=
   StaysIn D m.tail ∧ (m ++ [0]).IsChain (· ≠ ·) ∧
-    walkEnd walkOrigin m = walkEnd walkOrigin (m.drop (k + 1))
+    walkEnd walkOrigin m = walkEnd walkOrigin (m.drop (k + 1)) ∧ k < m.length
 
 variable (D) in
 open Classical in
@@ -344,43 +347,44 @@ open Classical in
 /-- The weight of the walks with `n + 1` edges which leave `D` with the last edge. -/
 noncomputable def exitWeight (n : ℕ) : ℂ := ∑ m ∈ words (n + 1) with Leaves D m, weight m
 
-theorem ClosesAt.exists_eq {k n : ℕ} {m : List (Fin 3)} (h : ClosesAt D k m)
-    (hm : m.length = n + 1) (hk : k ≤ n) :
+theorem ClosesAt.exists_eq {k : ℕ} {m : List (Fin 3)} (h : ClosesAt D k m) :
     ∃ i q j p, m = i :: (q ++ [j] ++ p) ∧ q.length + 1 = k := by
+  have hk := h.2.2.2
   cases m with
-  | nil => simp at hm
+  | nil => simp at hk
   | cons i l =>
     have h₁ : l = l.take k ++ l.drop k := (List.take_append_drop k l).symm
     rcases List.eq_nil_or_concat' (l.take k) with h₂ | ⟨q, j, h₂⟩
-    · have h₃ := h.2.2
+    · have h₃ := h.2.2.1
       rw [h₂, List.nil_append] at h₁
       rw [List.drop_succ_cons, ← h₁, walkEnd] at h₃
       exact absurd h₃ (step_ne _ _)
     · refine ⟨i, q, j, l.drop k, by rw [← h₂, ← h₁], ?_⟩
       have := congrArg List.length h₂
-      simp at this hm
+      simp at this hk
       omega
 
-theorem closes_iff {n : ℕ} {m : List (Fin 3)} (hm : m.length = n + 1) :
-    Closes D m ↔ ∃ k ∈ range (n + 1), ClosesAt D k m := by
-  have hl : m.tail.length = n := by simp [hm]
+theorem closes_iff {m : List (Fin 3)} : Closes D m ↔ ∃ k, ClosesAt D k m := by
   constructor
-  · rintro ⟨h₁, h₂, h₃⟩
+  · rintro ⟨h₁, h₂, h₃, hm⟩
     obtain ⟨l₁, l₂, h₄, h₅⟩ := mem_trail_iff.1 h₃
-    refine ⟨l₁.length, ?_, h₁, h₂, ?_⟩
-    · rw [h₄, List.length_append] at hl
-      exact mem_range.2 (by omega)
+    refine ⟨l₁.length, h₁, h₂, ?_, ?_⟩
     · rw [← List.drop_tail, h₄, List.drop_left, h₅]
-  · rintro ⟨k, -, h₁, h₂, h₃⟩
-    refine ⟨h₁, h₂, ?_⟩
+    · have hl := congrArg List.length h₄
+      have := List.length_pos_iff.2 hm
+      rw [List.length_tail, List.length_append] at hl
+      omega
+  · rintro ⟨k, h₁, h₂, h₃, hk⟩
+    refine ⟨h₁, h₂, ?_, List.length_pos_iff.1 (by omega)⟩
     rw [h₃, ← List.drop_tail]
     exact mem_trail_iff.2 ⟨m.tail.take k, m.tail.drop k, (List.take_append_drop _ _).symm, rfl⟩
 
-theorem ClosesAt.unique {k k' n : ℕ} {m : List (Fin 3)} (hm : m.length = n + 1) (hk : k ≤ n)
-    (hk' : k' ≤ n) (h : ClosesAt D k m) (h' : ClosesAt D k' m) : k = k' := by
+theorem ClosesAt.unique {k k' : ℕ} {m : List (Fin 3)} (h : ClosesAt D k m)
+    (h' : ClosesAt D k' m) : k = k' := by
   wlog hkk : k ≤ k' generalizing k k'
-  · exact (this hk' hk h' h (by omega)).symm
-  have h₁ := h.2.2.symm.trans h'.2.2
+  · exact (this h' h (by omega)).symm
+  have hk' := h'.2.2.2
+  have h₁ := h.2.2.1.symm.trans h'.2.2.1
   rw [← List.drop_tail, ← List.drop_tail] at h₁
   obtain ⟨c, hc⟩ : ∃ c, c = (m.tail.drop k).take (k' - k) := ⟨_, rfl⟩
   have h₂ : m.tail.drop k = c ++ m.tail.drop k' := by
@@ -394,7 +398,7 @@ theorem ClosesAt.unique {k k' n : ℕ} {m : List (Fin 3)} (hm : m.length = n + 1
   rw [h₂, walkEnd_append] at h₁
   have h₄ := eq_nil_of_walkEnd_eq ((nodup_trail_iff _).2 h₃.1.of_append.1) h₁
   have h₅ := congrArg List.length hc
-  simp [h₄, hm] at h₅
+  rw [h₄, List.length_nil, List.length_take, List.length_drop, List.length_tail] at h₅
   omega
 
 theorem reverse_take_append_drop (i j : Fin 3) (q p : List (Fin 3)) {k : ℕ}
@@ -406,7 +410,7 @@ theorem reverse_take_append_drop (i j : Fin 3) (q p : List (Fin 3)) {k : ℕ}
   simp
 
 open Classical in
-theorem sum_closesAt (hD : IsRightDomain D) {n k : ℕ} (hk : k ≤ n) :
+theorem sum_closesAt (hD : IsRightDomain D) (n k : ℕ) :
     ∑ m ∈ words (n + 1) with ClosesAt D k m, weight m = 0 := by
   have key : ∀ m ∈ (words (n + 1)).filter (ClosesAt D k), ∃ i q j p,
       m = i :: (q ++ [j] ++ p) ∧ q.length + 1 = k ∧
@@ -415,15 +419,15 @@ theorem sum_closesAt (hD : IsRightDomain D) {n k : ℕ} (hk : k ≤ n) :
       weight m + weight (j :: (q.reverse ++ [i] ++ p)) = 0 := by
     intro m hm
     rw [mem_filter, mem_words] at hm
-    obtain ⟨i, q, j, p, rfl, hq⟩ := hm.2.exists_eq hm.1 hk
+    obtain ⟨i, q, j, p, rfl, hq⟩ := hm.2.exists_eq
     have h₁ : (i :: (q ++ [j] ++ p)).drop (k + 1) = p := by
       rw [List.drop_succ_cons, List.drop_left' (by simpa using hq)]
     have h₂ : (j :: (q.reverse ++ [i] ++ p)).drop (k + 1) = p := by
       rw [List.drop_succ_cons, List.drop_left' (by simpa using hq)]
     obtain ⟨h₃, h₄, h₅, h₆, h₇⟩ := weight_add_weight_reverse hD hm.2.1 hm.2.2.1
-      (by rw [hm.2.2.2, h₁])
+      (by rw [hm.2.2.2.1, h₁])
     exact ⟨i, q, j, p, rfl, hq, reverse_take_append_drop i j q p hq, h₃,
-      ⟨h₄, h₅, by rw [h₆, h₂]⟩, h₇⟩
+      ⟨h₄, h₅, by rw [h₆, h₂], by simp; omega⟩, h₇⟩
   refine sum_involution (fun m _ ↦ (m.take (k + 1)).reverse ++ m.drop (k + 1)) ?_ ?_ ?_ ?_
   · intro m hm
     obtain ⟨i, q, j, p, -, -, h₁, -, -, h₂⟩ := key m hm
@@ -453,17 +457,14 @@ theorem sum_closes (hD : IsRightDomain D) (n : ℕ) :
     intro m hm
     rw [mem_words] at hm
     split_ifs with h₁
-    · obtain ⟨k, hk, h₂⟩ := (closes_iff hm).1 h₁
-      rw [sum_eq_single_of_mem k hk, ite_eq_left h₂]
-      intro k' hk' hne
-      exact ite_eq_right fun h₃ ↦ hne (h₃.unique hm (by simpa [Nat.lt_succ_iff] using hk')
-        (by simpa [Nat.lt_succ_iff] using hk) h₂)
-    · refine (sum_eq_zero fun k hk ↦ ite_eq_right fun h₂ ↦ h₁ ?_).symm
-      exact (closes_iff hm).2 ⟨k, hk, h₂⟩
+    · obtain ⟨k, h₂⟩ := closes_iff.1 h₁
+      rw [sum_eq_single_of_mem k (mem_range.2 (hm ▸ h₂.2.2.2)), ite_eq_left h₂]
+      exact fun k' _ hne ↦ ite_eq_right fun h₃ ↦ hne (h₃.unique h₂)
+    · exact (sum_eq_zero fun k _ ↦ ite_eq_right fun h₂ ↦ h₁ (closes_iff.2 ⟨k, h₂⟩)).symm
   rw [sum_filter, sum_congr rfl h, sum_comm]
-  refine sum_eq_zero fun k hk ↦ ?_
+  refine sum_eq_zero fun k _ ↦ ?_
   rw [← sum_filter]
-  exact sum_closesAt hD (by simpa [Nat.lt_succ_iff] using hk)
+  exact sum_closesAt hD n k
 
 theorem domainWeight_eq (hD : IsRightDomain D) (n : ℕ) :
     domainWeight D n = exitWeight D n + domainWeight D (n + 1) := by
@@ -480,11 +481,12 @@ theorem domainWeight_eq (hD : IsRightDomain D) (n : ℕ) :
       · by_cases h₃ : walkEnd walkOrigin (i :: l) ∈ D
         · by_cases h₄ : walkEnd walkOrigin (i :: l) ∈ trail walkOrigin l <;>
             simp only [Leaves, Closes, staysIn_cons, List.tail_cons, h₁, h₂, h₃, h₄,
-              not_true_eq_false, not_false_eq_true, and_true, and_false, ite_true, ite_false,
-              add_zero, zero_add]
+              ne_eq, reduceCtorEq, not_true_eq_false, not_false_eq_true, and_true, and_false,
+              ite_true, ite_false, add_zero, zero_add]
         · have h₄ : walkEnd walkOrigin (i :: l) ∉ trail walkOrigin l := fun h ↦ h₃ (h₁.2 _ h)
           simp only [Leaves, Closes, staysIn_cons, List.tail_cons, h₁, h₂, h₃, h₄,
-            not_false_eq_true, and_true, and_false, ite_true, ite_false, add_zero]
+            ne_eq, reduceCtorEq, not_false_eq_true, and_true, and_false, ite_true, ite_false,
+            add_zero]
       · have h₃ : ¬ StaysIn D (i :: l) := fun h ↦ h₂ (h.isChain hD)
         simp only [Leaves, Closes, h₂, h₃, false_and, and_false, ite_false, add_zero]
     · simp [Leaves, Closes, staysIn_cons, h₁]

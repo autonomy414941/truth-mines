@@ -56,7 +56,8 @@ theorem finite_walks_length [G.LocallyFinite] (n : ℕ) :
     | @cons _ u _ h p =>
       exact Set.mem_iUnion.2 ⟨⟨u, h⟩, ⟨w, p⟩, by simpa using hp, rfl⟩
 
-/-- An infinite open cluster contains an open self-avoiding walk with `n` steps. -/
+/-- On a locally finite graph, an infinite open cluster contains an open self-avoiding walk with `n`
+steps from each of its vertices. -/
 theorem exists_isPath_of_infinite_cluster [G.LocallyFinite] {ω : Set (Sym2 V)} {v : V}
     (h : (cluster G ω v).Infinite) (n : ℕ) :
     ∃ p : (w : V) × G.Walk v w, (p.2.IsPath ∧ p.2.length = n) ∧ ∀ e ∈ p.2.edges, e ∈ ω := by

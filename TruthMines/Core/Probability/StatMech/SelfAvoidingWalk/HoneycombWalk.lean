@@ -6,8 +6,9 @@ public import TruthMines.Core.Probability.StatMech.SelfAvoidingWalk.Honeycomb
 # Walks on the honeycomb lattice as lists of labels
 
 A walk is given by its first vertex and the list of the labels of its edges, with the last edge
-first. The symmetries of the lattice preserve the labels, so whether a walk is self-avoiding depends
-only on the list (`nodup_trail_iff`), and one can cut, join and reverse walks as lists.
+first. The translations and the point reflections of the lattice preserve the labels, so whether a
+walk is self-avoiding depends only on the list (`nodup_trail_iff`), and one can cut, join and
+reverse walks as lists.
 
 `winding` is the total turning of a walk in units of `π / 3`, read from its last edge to its first
 one. The two consequences of the theorem of turning tangents for walks are:

@@ -97,8 +97,8 @@ theorem walkSum_eq_tsum : walkSum P x = ∑' n, wordCount P n * x ^ n := by
   rw [← e.tsum_eq]
   rfl
 
-/-- The sum over finitely many lists of bounded length is bounded by the sums over classes that
-contain them. -/
+/-- If the lists in `P` with length at most `n` belong to `Q n` for every `n`, and if the sums over
+the classes `Q n` are at most `C`, then the sum over `P` is at most `C`. -/
 theorem walkSum_le_of_forall_length {C : ℝ≥0∞} {Q : ℕ → List (Fin 3) → Prop}
     (h : ∀ n l, P l → l.length ≤ n → Q n l) (hQ : ∀ n, walkSum (Q n) x ≤ C) :
     walkSum P x ≤ C := by

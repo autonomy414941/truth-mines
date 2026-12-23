@@ -15,7 +15,8 @@ gives, for the generating functions `A T` of arches and `B T` of bridges in the 
   is finite (`arch_add_bridge_eq_one`).
 
 The factor `x` belongs to the step with which the walk leaves the strip: `x * B T` is the sum over
-the walks that leave the strip on the right side, and it is the quantity `B_T` of the paper.
+the walks that leave the strip on the right side, like the quantity `B_T` of the paper. Here the
+strip of width `T` has `T` columns of vertices, which are zigzag lines.
 
 An arch in the strip of width `T + 1` which reaches the last column consists of two bridges. So, if
 the generating function of all self-avoiding walks is finite, the second relation gives a lower

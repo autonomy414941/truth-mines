@@ -54,9 +54,12 @@ middle of the last edge and `v` is the vertex before it.
    all self-avoiding walks is finite at `x` (`arch_add_bridge_eq_one`).
 4. **Divergence at `x`** (`walkSum_isSelfAvoiding_eq_top`). By the second relation, `B_T` would be
    at least `c / T`, and the sum of the `B_T` is infinite.
-5. **Convergence below `x`** (`walkSum_isSelfAvoiding_ne_top`). A self-avoiding walk is cut into
-   bridges of different widths, as in the work of Hammersley and Welsh, and `B_T ≤ 1` gives
-   exponential decay in `T`.
+5. **Convergence below `x`** (`walkSum_isSelfAvoiding_ne_top`). As in the work of Hammersley and
+   Welsh, a self-avoiding walk is cut into two walks in half-planes, and each of these is cut into
+   bridges of decreasing widths. Up to two edges between the pieces are left over. A width can occur
+   once in each half, so the generating function of the walks is bounded by the square of a product
+   over the widths, up to a constant. Below `x`, `B_T ≤ 1` gives exponential decay in `T`, and the
+   product converges.
 
 The proof differs from the paper in step 3. The paper takes limits of finite trapezoids and has a
 third term `E_T` for their upper and lower sides. Here the walks are ordered by their number of

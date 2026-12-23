@@ -10,10 +10,11 @@ through the points, and `view p` is the total angle by which the path moves as s
 discrete form of Hopf's argument for the theorem of turning tangents gives, for a simple path from
 `a` to `z`, that its turning is the sum of its views from `a` and from `z` (`turning_eq_view`).
 
-For a simple closed path which is the end of a simple path from a point `s` that sees the whole
-closed path in a half-plane, this gives the exact value of the turning (`turning_loop`). If each
-end point of a simple path sees the path in the half-plane which is symmetric around the edge at
-this end point, the turning is at most `π` in absolute value (`abs_turning_le_pi`).
+Consider a simple closed path `v, c, …, z, v` and a path from a point `s` to `v`. If `s` sees the
+closed path in a half-plane, and if the path from `s` to `v` meets neither the path `c, …, z` nor
+the segment `[c, z]`, this gives the exact value of the turning (`turning_loop`). If each end point
+of a simple path sees the path in the half-plane which is symmetric around the edge at this end
+point, the turning is at most `π` in absolute value (`abs_turning_le_pi`).
 
 "Simple" is used in the form of a separation property: two disjoint segments `[a, b]` and `[c, d]`
 satisfy `Separated a b c d`, which says that the differences between points of the first and points
@@ -239,8 +240,9 @@ theorem turning_closed {v c d z : ℂ} {l : List ℂ} (hz : (c :: d :: l).getLas
   linarith
 
 /-- **The turning of a closed path at the end of a simple path.** The path goes from `s`, the last
-point of `v :: P`, to `v`, and then around the closed path `v, c, d, …, z, v`. If `s` sees the
-closed path in a half-plane, the closed path does not turn around the direction from `v` to the path
+point of `v :: P`, to `v`, and then around the closed path `v, c, d, …, z, v`. Suppose that
+`s` sees the closed path in a half-plane, and that `v :: P` meets neither the path `c, d, …, z` nor
+the segment `[c, z]`. Then the closed path does not turn around the direction from `v` to the path
 `v :: P`, so its turning, without the angle at `v`, is given by the directions of `c` and `z` from
 `v`. -/
 theorem turning_loop {u v c d z : ℂ} {l P : List ℂ}
