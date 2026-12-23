@@ -91,7 +91,7 @@ theorem even_ordPlace_descentValue (h : IsSplitModel W e₁ e₂ e₃) (v : Fini
   omega
 
 omit [DecidableEq L] in
-/-- The finite set of primes outside of which the roots are integral with unit differences. -/
+/-- The finite set of primes outside of which the roots and their differences are units. -/
 lemma finite_badPrimes (e₁ e₂ e₃ : L) :
     {v : HeightOneSpectrum (𝓞 L) | ¬(ordPlace (FinitePlace.mk v) e₁ = 0 ∧
       ordPlace (FinitePlace.mk v) e₂ = 0 ∧ ordPlace (FinitePlace.mk v) e₃ = 0 ∧
