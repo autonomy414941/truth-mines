@@ -24,18 +24,19 @@ variable {X : Type*} [TopologicalSpace X] [CompactSpace X] [T2Space X]
 
 open Real
 
-private theorem gap_small {t s : ℝ} (ht : 1 ≤ t) (hs : 1 ≤ s) :
-    exp (-(200 * t * s)) ≤ 1 / 2 := by
+private theorem gap_small {t s a : ℝ} (ha : 0 ≤ a) (ht : 1 ≤ t) (hs : 1 ≤ s) :
+    exp (-((200*t + 2*a) * s)) ≤ 1 / 2 := by
   rw [exp_neg, ← one_div]
   exact one_div_le_one_div_of_le (by norm_num) (by
     have h : 1 ≤ t*s := one_le_mul_of_one_le_of_one_le ht hs
-    linarith only [h, add_one_le_exp (200*t*s)])
+    have hs' : 0 ≤ s := by linarith
+    linarith only [h, mul_nonneg ha hs', add_one_le_exp ((200*t+2*a)*s)])
 
-private theorem gap_budget {t s b : ℝ} {p : ℕ}
+private theorem gap_budget {t s a b : ℝ} {p : ℕ}
     (ht : 1 ≤ t) (hs : 1 ≤ s) (hp : (p : ℝ) ≤ 8*s) (hb : exp (-(t*s)) ≤ b) :
     let n := (p+1)+(p+1)
-    (n : ℝ) * exp (-(200*t*s)) * (b * exp t)^n ≤
-      b * (exp (-t) * (b * exp (-t))^p)^2 * (b * exp (-t) / 4)^3 := by
+    (n : ℝ) * exp (-((200*t+2*a)*s)) * (b * exp t)^n ≤
+      b * (exp (-(a*s)) * exp (-t) * (b * exp (-t))^p)^2 * (b * exp (-t) / 4)^3 := by
   let n := (p+1)+(p+1)
   have hb' : 0 < b := (exp_pos _).trans_le hb
   have hts := one_le_mul_of_one_le_of_one_le ht hs
@@ -47,24 +48,25 @@ private theorem gap_budget {t s b : ℝ} {p : ℕ}
   have htn := mul_le_mul_of_nonneg_right hn ht'
   have hst := mul_le_mul_of_nonneg_left hs ht'
   have hts' := mul_le_mul_of_nonneg_right ht (by linarith : 0 ≤ s)
-  have he : 64 * n * exp (-(200*t*s)) * (exp t)^n ≤
-      b^2 * (exp (-t))^n * (exp (-t))^3 := by
+  have he : 64 * n * exp (-((200*t+2*a)*s)) * (exp t)^n ≤
+      b^2 * exp (-(a*s))^2 * (exp (-t))^n * (exp (-t))^3 := by
     calc
-      _ ≤ exp 64 * exp n * exp (-(200*t*s)) * (exp t)^n := by
+      _ ≤ exp 64 * exp n * exp (-((200*t+2*a)*s)) * (exp t)^n := by
         have he₁ : (64 : ℝ) ≤ exp 64 := by linarith [add_one_le_exp 64]
         have he₂ : (n : ℝ) ≤ exp n := by linarith [add_one_le_exp n]
         exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
           (mul_le_mul he₁ he₂ (by positivity) (exp_pos _).le) (exp_pos _).le) (by positivity)
-      _ ≤ exp (-(t*s))^2 * (exp (-t))^n * (exp (-t))^3 := by
+      _ ≤ exp (-(t*s))^2 * exp (-(a*s))^2 * (exp (-t))^n * (exp (-t))^3 := by
         simp only [← exp_nat_mul, ← exp_add, exp_le_exp]
         push_cast
         linarith only [hts, hts', hn, htn, hst]
       _ ≤ _ := by
         exact mul_le_mul_of_nonneg_right
-          (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (exp_pos _).le hb 2)
+          (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
+            (pow_le_pow_left₀ (exp_pos _).le hb 2) (by positivity))
             (by positivity)) (by positivity)
   calc
-    _ = (64 * n * exp (-(200*t*s)) * (exp t)^n) * (b^n / 64) := by
+    _ = (64 * n * exp (-((200*t+2*a)*s)) * (exp t)^n) * (b^n / 64) := by
       dsimp only [n]
       rw [mul_pow]; ring
     _ ≤ _ := mul_le_mul_of_nonneg_right he (by positivity : 0 ≤ b^n / 64)
@@ -79,7 +81,7 @@ namespace Weight
 The exponent absorbs the box volume only twice, independent of the path length. -/
 theorem gap_from_boxes
     [μ.IsOpenPosMeasure] [IsProbabilityMeasure μ]
-    {Ω f : C(X, ℝ)} {v r b s t : ℝ} {p : ℕ}
+    {Ω f : C(X, ℝ)} {v r b s t a : ℝ} {p : ℕ} (hcost : 0 ≤ a)
     (hΩ : ∀ x, 0 < Ω x) (he : W.step μ Ω = v • Ω)
     (hf : W.step μ f = r • f) (hn : ∃ x, f x ≠ 0) (hlt : r < v)
     (ht : 1 ≤ t) (hs : 1 ≤ s) (hp : (p : ℝ) ≤ 8*s) (hb : exp (-(t*s)) ≤ b)
@@ -88,10 +90,10 @@ theorem gap_from_boxes
     (hk : ∀ y ∈ D o, ∀ z ∈ D o, exp (-t) ≤ W.K y z)
     (hj : ∀ x, W.step μ 1 x ≤ b * exp t)
     (hpath : ∀ x, b * exp (-t) / 4 < W.step μ 1 x →
-      ∃ u : ℕ → X, u 0 = x ∧ u p = o ∧
-        (∀ y ∈ D (u 0), exp (-t) ≤ W.K (u 0) y) ∧
+      ∃ u : ℕ → X, u p = o ∧
+        (∀ y ∈ D (u 0), exp (-(a*s)) * exp (-t) ≤ W.K x y) ∧
         (∀ i < p, ∀ y ∈ D (u i), ∀ z ∈ D (u (i+1)), exp (-t) ≤ W.K z y)) :
-    r ≤ (1 - exp (-(200*t*s))) * v := by
+    r ≤ (1 - exp (-((200*t+2*a)*s))) * v := by
   let B := b * exp (-t) / 4
   let A : C(X, ℝ) := ⟨fun x => max (W.step μ 1 x - B) 0,
     ((W.step μ 1).continuous.sub continuous_const).max continuous_const⟩
@@ -117,8 +119,9 @@ theorem gap_from_boxes
     unfold B
     linarith only [W.eigen_ge_box μ hΩ he ho hne (hvol o) (exp_pos _).le hk]
   exact W.relative_gap μ hΩ he hf hn hlt hrow (by positivity) ha
-    (W.lower_via_paths μ D b (exp (-t)) hm hvol hb'.le (exp_pos _).le p o A ha hu hpath')
-    hB hv hJ (by omega) (exp_pos _) (gap_small ht hs) (gap_budget ht hs hp hb)
+    (W.lower_via_paths μ D b (exp (-t)) (exp (-(a*s)) * exp (-t)) hm hvol hb'.le
+      (exp_pos _).le (by positivity) p o A ha hu hpath')
+    hB hv hJ (by omega) (exp_pos _) (gap_small hcost ht hs) (gap_budget ht hs hp hb)
 
 end Weight
 

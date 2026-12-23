@@ -46,26 +46,26 @@ private theorem iterate_sym (p : ℕ) (x y : X) :
   | succ p =>
     rw [W.iterate_apply μ, W.iterate_apply μ, ← W.paired_pow μ, mul_comm]
 
-variable (D : X → Set X) (b k : ℝ)
+variable (D : X → Set X) (b k k₀ : ℝ)
 
 private theorem lower_along
     (hD : ∀ x, MeasurableSet (D x)) (hb : ∀ x, b ≤ μ.real (D x))
-    (hb' : 0 ≤ b) (hk : 0 ≤ k) (p : ℕ) (u : ℕ → X)
-    (h0 : ∀ y ∈ D (u 0), k ≤ W.K (u 0) y)
+    (hb' : 0 ≤ b) (hk : 0 ≤ k) (hk₀ : 0 ≤ k₀) (p : ℕ) (x₀ : X) (u : ℕ → X)
+    (h0 : ∀ y ∈ D (u 0), k₀ ≤ W.K x₀ y)
     (hu : ∀ i < p, ∀ y ∈ D (u i), ∀ z ∈ D (u (i+1)), k ≤ W.K z y)
     (z : X) (hz : z ∈ D (u p)) :
-    k * (b*k)^p ≤ (W.step μ ^ p) (W.row (u 0)) z := by
+    k₀ * (b*k)^p ≤ (W.step μ ^ p) (W.row x₀) z := by
   induction p generalizing z with
   | zero =>
     rw [pow_zero, pow_zero, mul_one]
     exact h0 z hz
   | succ p ih =>
     rw [pow_succ' (W.step μ), Module.End.mul_apply]
-    let f := (W.step μ ^ p) (W.row (u 0))
-    have hf y : 0 ≤ f y := W.step_pow_nonneg μ (f := W.row (u 0))
-      (fun x => (W.pos (u 0) x).le) p y
+    let f := (W.step μ ^ p) (W.row x₀)
+    have hf y : 0 ≤ f y := W.step_pow_nonneg μ (f := W.row x₀)
+      (fun x => (W.pos x₀ x).le) p y
     calc
-      _ = b * (k * (k * (b*k)^p)) := by rw [pow_succ]; ring
+      _ = b * (k * (k₀ * (b*k)^p)) := by rw [pow_succ]; ring
       _ ≤ mass μ (W.row z * f) := by
         refine mass_on μ (fun x => mul_nonneg (W.pos z x).le (hf x)) (hD (u p))
           (hb (u p)) (by positivity) ?_
@@ -79,25 +79,24 @@ may depend arbitrarily on the starting point, with no measurability
 assumption on the choice of paths. -/
 theorem lower_via_paths
     (hD : ∀ x, MeasurableSet (D x)) (hb : ∀ x, b ≤ μ.real (D x))
-    (hb' : 0 ≤ b) (hk : 0 ≤ k) (p : ℕ) (o : X)
+    (hb' : 0 ≤ b) (hk : 0 ≤ k) (hk₀ : 0 ≤ k₀) (p : ℕ) (o : X)
     (A : C(X, ℝ)) (ha : ∀ x, 0 ≤ A x) (hm : ∀ x, A x ≤ 1)
-    (hpath : ∀ x, 0 < A x → ∃ u : ℕ → X, u 0 = x ∧ u p = o ∧
-      (∀ y ∈ D (u 0), k ≤ W.K (u 0) y) ∧
+    (hpath : ∀ x, 0 < A x → ∃ u : ℕ → X, u p = o ∧
+      (∀ y ∈ D (u 0), k₀ ≤ W.K x y) ∧
       (∀ i < p, ∀ y ∈ D (u i), ∀ z ∈ D (u (i+1)), k ≤ W.K z y))
     (g : C(X, ℝ)) (hg : ∀ x, 0 ≤ g x) (x : X) :
-    (b * (k * (b*k)^p)^2) * A x * mass μ (A * g) ≤
+    (b * (k₀ * (b*k)^p)^2) * A x * mass μ (A * g) ≤
       (W.step μ ^ ((p+1)+(p+1))) g x := by
-  let a := k * (b*k)^p
+  let a := k₀ * (b*k)^p
   have ha' : 0 ≤ a := by unfold a; positivity
   have hl (y : X) (z : X) (hz : z ∈ D o) :
       a * A y ≤ (W.step μ ^ p) (W.row y) z := by
     rcases (ha y).eq_or_lt with h|h
     · rw [← h, mul_zero]
       exact W.step_pow_nonneg μ (f := W.row y) (fun t => (W.pos y t).le) p z
-    · obtain ⟨u, h0, ho, hstart, hu⟩ := hpath y h
-      rw [← h0]
+    · obtain ⟨u, ho, hstart, hu⟩ := hpath y h
       exact (mul_le_of_le_one_right ha' (hm _)).trans
-        (W.lower_along μ D b k hD hb hb' hk p u hstart hu z (ho.symm ▸ hz))
+        (W.lower_along μ D b k k₀ hD hb hb' hk hk₀ p y u hstart hu z (ho.symm ▸ hz))
   have hi (z : X) (hz : z ∈ D o) :
       a * mass μ (A * g) ≤ (W.step μ ^ (p+1)) g z := by
     rw [W.iterate_apply μ, ← smul_eq_mul a, ← map_smul]
