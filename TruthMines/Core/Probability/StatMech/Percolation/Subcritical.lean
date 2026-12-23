@@ -232,32 +232,20 @@ private theorem dist_map (φ : G ≃g G) {x y : V} (h : G.Reachable x y) :
 /-- The probability of reaching distance `n` is the same from `x` and from `φ x`. -/
 theorem measureReal_far_map (φ : G ≃g G) (x : V) (n : ℕ) (p : I) :
     setBer(G.edgeSet, p).real (far G (φ x) n) = setBer(G.edgeSet, p).real (far G x n) := by
-  let e : Sym2 V ≃ Sym2 V :=
-    { toFun := Sym2.map φ
-      invFun := Sym2.map φ.symm
-      left_inv := fun z ↦ by induction z; simp
-      right_inv := fun z ↦ by induction z; simp }
-  have he (z : Sym2 V) : e z ∈ G.edgeSet ↔ z ∈ G.edgeSet := by
-    induction z; simp [e, φ.map_adj_iff]
-  have h : far G (φ x) n = {ω | e ⁻¹' ω ∈ far G x n} := by
+  have h : far G (φ x) n = {ω | Sym2.map φ ⁻¹' ω ∈ far G x n} := by
     ext ω
-    let ψ : openGraph G (e ⁻¹' ω) ≃g openGraph G ω :=
-      { toEquiv := φ.toEquiv
-        map_rel_iff' := by intro a b; simp [e, φ.map_adj_iff] }
-    have hψ (y : V) : ψ y = φ y := rfl
-    have hc (y : V) : φ y ∈ cluster G ω (φ x) ↔ y ∈ cluster G (e ⁻¹' ω) x := by
-      simp only [cluster, Set.mem_ofPred_eq, ← hψ]
-      exact ψ.reachable_iff
-    have hd {y : V} (hy : y ∈ cluster G (e ⁻¹' ω) x) : G.dist (φ x) (φ y) = G.dist x y :=
+    have hd {y : V} (hy : y ∈ cluster G (Sym2.map φ ⁻¹' ω) x) :
+        G.dist (φ x) (φ y) = G.dist x y :=
       dist_map φ (SimpleGraph.Reachable.mono inf_le_left hy)
     constructor
     · rintro ⟨y, hy, hn⟩
       obtain ⟨y, rfl⟩ := φ.surjective y
-      exact ⟨y, (hc y).1 hy, hd ((hc y).1 hy) ▸ hn⟩
+      have hy := (mem_cluster_map φ).1 hy
+      exact ⟨y, hy, hd hy ▸ hn⟩
     · rintro ⟨y, hy, hn⟩
-      exact ⟨φ y, (hc y).2 hy, (hd hy).symm ▸ hn⟩
-  rw [measureReal_def, measureReal_def, h,
-    setBernoulli_preimage_equiv e he (measurableSet_of_dependsOn (dependsOn_far x n))]
+      exact ⟨φ y, (mem_cluster_map φ).2 hy, (hd hy).symm ▸ hn⟩
+  rw [measureReal_def, measureReal_def, h, setBernoulli_preimage_automorphism φ
+    (measurableSet_of_dependsOn (dependsOn_far x n))]
 
 /-! ## Exponential decay -/
 

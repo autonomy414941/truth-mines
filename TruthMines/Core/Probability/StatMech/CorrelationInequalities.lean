@@ -1,7 +1,6 @@
 module
 
-public import Mathlib.MeasureTheory.Measure.MeasuredSets
-public import TruthMines.Core.Probability.StatMech.BernoulliEvents
+public import TruthMines.Core.Probability.StatMech.Resampling
 
 /-!
 # The Harris–FKG and van den Berg–Kesten inequalities
@@ -9,6 +8,7 @@ public import TruthMines.Core.Probability.StatMech.BernoulliEvents
 Let `A` and `B` be increasing events of the Bernoulli random set `setBer(u, p)`.
 
 * `harris_fkg`: `P(A) P(B) ≤ P(A ∩ B)` if `A` and `B` are measurable;
+* `prod_measureReal_compl_le`: the square-root trick;
 * `disjointOccurrence A B`: the event `A □ B` that `A` and `B` are witnessed by disjoint finite sets
   of coordinates;
 * `bk_inequality`: `P(A □ B) ≤ P(A) P(B)` if there are countably many coordinates;
@@ -135,80 +135,6 @@ theorem harris_of_dependsOn {F : Finset ι} (hA : DependsOn (coordEvent A) F)
 
 /-! ## Approximation by local events -/
 
-/-- The configuration which agrees with `ω` on `F` and with `ω'` off `F`. -/
-private def merge (F : Finset ι) (ω ω' : Set ι) : Set ι := {i | (i ∈ F ∧ i ∈ ω) ∨ (i ∉ F ∧ i ∈ ω')}
-
-/-- Resampling the coordinates off `F` preserves the law of a Bernoulli random set. -/
-private theorem measurePreserving_merge (F : Finset ι) (p : I) :
-    MeasurePreserving (fun x : Set ι × Set ι ↦ merge F x.1 x.2)
-      (setBer(u, p).prod setBer(u, p)) setBer(u, p) := by
-  classical
-  let P := infinitePi fun i : ι ↦ Ber(i ∈ u, False, p)
-  let S : (ι → Prop) → Set ι := fun g ↦ {i | g i}
-  let m : (ι → Prop) × (ι → Prop) → ι → Prop := fun x i ↦ if i ∈ F then x.1 i else x.2 i
-  have hS : Measurable S := MeasurableEquiv.setOfPred.measurable
-  have hm : Measurable m := measurable_pi_iff.2 fun i ↦ by
-    by_cases hi : i ∈ F <;> simp only [m, hi, ite_true, ite_false] <;> fun_prop
-  have hP : (P.prod P).map m = P := by
-    refine eq_infinitePi _ fun s t ht ↦ ?_
-    have h : m ⁻¹' Set.pi s t =
-        Set.pi (s.filter (· ∈ F) : Finset ι) t ×ˢ Set.pi (s.filter (· ∉ F) : Finset ι) t := by
-      ext x
-      simp only [Set.mem_preimage, Set.mem_pi, Finset.mem_coe, Set.mem_prod, Finset.mem_filter, m]
-      constructor
-      · exact fun h ↦ ⟨fun i hi ↦ by simpa [hi.2] using h i hi.1,
-          fun i hi ↦ by simpa [hi.2] using h i hi.1⟩
-      · intro h i hi
-        by_cases hF : i ∈ F
-        · simpa [hF] using h.1 i ⟨hi, hF⟩
-        · simpa [hF] using h.2 i ⟨hi, hF⟩
-    rw [map_apply hm (.pi s.countable_toSet fun i _ ↦ ht i), h, prod_prod,
-      infinitePi_pi _ (fun i _ ↦ ht i), infinitePi_pi _ (fun i _ ↦ ht i),
-      Finset.prod_filter_mul_prod_filter_not]
-  have hmerge : Measurable fun x : Set ι × Set ι ↦ merge F x.1 x.2 := by
-    refine measurable_set_iff.2 fun i ↦ ?_
-    by_cases hi : i ∈ F
-    · simp only [merge, hi, Set.mem_ofPred_eq, true_and, not_true_eq_false, false_and, or_false]
-      exact (measurable_set_mem i).comp measurable_fst
-    · simp only [merge, hi, Set.mem_ofPred_eq, false_and, not_false_eq_true, true_and, false_or]
-      exact (measurable_set_mem i).comp measurable_snd
-  refine ⟨hmerge, ?_⟩
-  have hc : (fun x : Set ι × Set ι ↦ merge F x.1 x.2) ∘ Prod.map S S = S ∘ m := by
-    funext x
-    ext i
-    by_cases hi : i ∈ F <;> simp [merge, S, m, hi]
-  rw [setBernoulli_eq_map]
-  change ((P.map S).prod (P.map S)).map _ = P.map S
-  rw [map_prod_map _ _ hS hS, map_map hmerge (hS.prodMap hS), hc, ← map_map hS hm, hP]
-
-/-- Every measurable event is approximated by local events. -/
-private theorem exists_local_symmDiff_lt (hA : MeasurableSet A) (p : I) {ε : ENNReal}
-    (hε : 0 < ε) : ∃ (F : Finset ι) (H : Set (Set ι)), DependsOn (coordEvent H) F ∧
-      setBer(u, p) (symmDiff H A) < ε := by
-  classical
-  let C : Set (Set (Set ι)) := {H | ∃ F : Finset ι, DependsOn (coordEvent H) F}
-  have hC : IsSetRing C := by
-    have hu {E F : Finset ι} {H : Set (Set ι)} (h : DependsOn (coordEvent H) E) (hEF : E ⊆ F) :
-        DependsOn (coordEvent H) F := h.mono (Finset.coe_subset.2 hEF)
-    refine ⟨⟨∅, fun _ _ _ ↦ rfl⟩, ?_, ?_⟩ <;>
-    · rintro H H' ⟨E, hE⟩ ⟨F, hF⟩
-      refine ⟨E ∪ F, dependsOn_coordEvent_iff.2 fun ω ω' h ↦ ?_⟩
-      have h₁ := dependsOn_coordEvent_iff.1 (hu hE Finset.subset_union_left) h
-      have h₂ := dependsOn_coordEvent_iff.1 (hu hF Finset.subset_union_right) h
-      simp only [Set.mem_union, Set.mem_sdiff, h₁, h₂]
-  have hgen : (Set.instMeasurableSpace : MeasurableSpace (Set ι)) = .generateFrom C := by
-    refine le_antisymm ?_ (MeasurableSpace.generateFrom_le fun H ⟨F, hF⟩ ↦
-      measurableSet_of_dependsOn hF)
-    have : @Measurable _ _ (.generateFrom C) _ (id : Set ι → Set ι) := by
-      refine @measurable_set_iff _ _ (.generateFrom C) _ |>.2 fun i ↦ ?_
-      exact @measurableSet_setOfPred _ (.generateFrom C) _ |>.1
-        (MeasurableSpace.measurableSet_generateFrom ⟨{i}, dependsOn_mem i⟩)
-    exact fun s hs ↦ by simpa using this hs
-  obtain ⟨H, ⟨F, hF⟩, hH⟩ := exists_measure_symmDiff_lt_of_generateFrom_isSetRing
-    (μ := setBer(u, p)) hC ⟨{Set.univ}, Set.countable_singleton _,
-      Set.singleton_subset_iff.2 ⟨∅, fun _ _ _ ↦ rfl⟩, by simp⟩ hgen hA hε
-  exact ⟨F, H, hF, hH⟩
-
 /-- Every measurable increasing event is approximated by increasing local events. -/
 theorem exists_isUpperSet_local_symmDiff_le (hA : MeasurableSet A) (hA' : IsUpperSet A) (p : I)
     {ε : ENNReal} (hε : 0 < ε) : ∃ (F : Finset ι) (A' : Set (Set ι)),
@@ -309,6 +235,28 @@ theorem harris_fkg (hAm : MeasurableSet A) (hBm : MeasurableSet B) (hA : IsUpper
   have e₁ : P.real A * P.real B ≤ P.real A * P.real B' + ε / 4 := by nlinarith
   have e₂ : P.real A * P.real B' ≤ P.real A' * P.real B' + ε / 4 := by nlinarith
   linarith
+
+/-- **Square-root trick.** Finitely many increasing events fail simultaneously with probability at
+least the product of the probabilities that each of them fails. So if a union of `n` increasing
+events with equal probabilities is likely, then each of them is likely. -/
+theorem prod_measureReal_compl_le {κ : Type*} (s : Finset κ) {A : κ → Set (Set ι)}
+    (hAm : ∀ k, MeasurableSet (A k)) (hA : ∀ k, IsUpperSet (A k)) (p : I) :
+    ∏ k ∈ s, setBer(u, p).real (A k)ᶜ ≤ setBer(u, p).real (⋃ k ∈ s, A k)ᶜ := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp
+  | insert k s hk ih =>
+    have hBm : MeasurableSet (⋃ k ∈ s, A k) := s.measurableSet_biUnion fun k _ ↦ hAm k
+    have hB : IsUpperSet (⋃ k ∈ s, A k) := isUpperSet_iUnion₂ fun k _ ↦ hA k
+    have h₁ := harris_fkg (u := u) (hAm k) hBm (hA k) hB p
+    have h₂ := measureReal_union_add_inter (μ := setBer(u, p)) (s := A k) hBm
+      (measure_ne_top _ _) (measure_ne_top _ _)
+    have h₃ : (0 : ℝ) ≤ setBer(u, p).real (A k)ᶜ := measureReal_nonneg
+    rw [Finset.prod_insert hk, Finset.set_biUnion_insert]
+    refine (mul_le_mul_of_nonneg_left ih h₃).trans ?_
+    rw [probReal_compl_eq_one_sub (hAm k), probReal_compl_eq_one_sub hBm,
+      probReal_compl_eq_one_sub ((hAm k).union hBm)]
+    linarith
 
 /-! ## Disjoint occurrence -/
 

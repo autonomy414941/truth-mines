@@ -9,8 +9,9 @@ public import Mathlib.Topology.Instances.Matrix
 /-!
 # Operators concentrated near a coordinate hyperplane
 
-For a coordinate `i` the operators in the uniform Roe algebra of `ℕ^ι` that are concentrated near
-`{x | x i = 0}` form a closed ideal. The intersection of these ideals consists of operators that are
+For a function `ρ : Γ → ℕ` that changes slowly the operators in the uniform Roe algebra of `Γ` that
+are concentrated near `{x | ρ x = 0}` form a closed ideal, for example `ρ x = x i` for a coordinate
+`i` of `ℕ^ι`. The intersection of the ideals of all coordinates consists of operators that are
 approximated by finite matrices. A determinant argument shows that a certain loop in this
 intersection is not null-homotopic.
 -/
@@ -102,57 +103,61 @@ theorem proj_apply_of_notMem {S : Set Γ} {x : Γ} (hx : x ∉ S) (v : Hil Γ) :
   rw [← inner_bas, ← ContinuousLinearMap.adjoint_inner_left,
     ← ContinuousLinearMap.star_eq_adjoint, star_proj, proj_bas, ite_eq_right hx, inner_zero_left]
 
-theorem proj_mem (S : Set (ι → ℕ)) (s : Setoid (ι → ℕ)) : proj S ∈ roeAlg s := by
+theorem proj_mem [Coarse Γ] (S : Set Γ) (s : Setoid Γ) : proj S ∈ roeAlg s := by
   classical
   exact diag_mem (coef_proj S) s
 
 /-! ### The ideals -/
 
-/-- The points with `x i ≤ R`. -/
-def strip (i : ι) (R : ℕ) : Set (ι → ℕ) := {x | x i ≤ R}
+/-- A function that changes by at most `n` between points at distance `n`. -/
+def NatLip [Coarse Γ] (ρ : Γ → ℕ) : Prop := ∀ ⦃n : ℕ⦄ ⦃x y : Γ⦄, Near n x y → ρ x ≤ ρ y + n
 
-theorem strip_mono (i : ι) {R R' : ℕ} (h : R ≤ R') : strip i R ⊆ strip i R' :=
+/-- The points with `ρ x ≤ R`. -/
+def strip (ρ : Γ → ℕ) (R : ℕ) : Set Γ := {x | ρ x ≤ R}
+
+theorem strip_mono (ρ : Γ → ℕ) {R R' : ℕ} (h : R ≤ R') : strip ρ R ⊆ strip ρ R' :=
   fun _ hx => le_trans hx h
 
 /-- `x` is approximated by operators that live on strips. -/
-def NearFace (i : ι) (x : Op (ι → ℕ)) : Prop :=
-  ∀ ε > 0, ∃ (R : ℕ) (y : Op (ι → ℕ)), proj (strip i R) * y = y ∧ y * proj (strip i R) = y ∧
+def NearFace (ρ : Γ → ℕ) (x : Op Γ) : Prop :=
+  ∀ ε > 0, ∃ (R : ℕ) (y : Op Γ), proj (strip ρ R) * y = y ∧ y * proj (strip ρ R) = y ∧
     ‖x - y‖ < ε
 
-theorem strip_absorb {i : ι} {R R' : ℕ} (h : R ≤ R') {y : Op (ι → ℕ)}
-    (h1 : proj (strip i R) * y = y) (h2 : y * proj (strip i R) = y) :
-    proj (strip i R') * y = y ∧ y * proj (strip i R') = y := by
-  obtain ⟨h3, h4⟩ := proj_mul_of_subset (strip_mono i h)
+theorem strip_absorb {ρ : Γ → ℕ} {R R' : ℕ} (h : R ≤ R') {y : Op Γ}
+    (h1 : proj (strip ρ R) * y = y) (h2 : y * proj (strip ρ R) = y) :
+    proj (strip ρ R') * y = y ∧ y * proj (strip ρ R') = y := by
+  obtain ⟨h3, h4⟩ := proj_mul_of_subset (strip_mono ρ h)
   constructor
   · rw [← h1, ← mul_assoc, h3]
   · rw [← h2, mul_assoc, h4]
 
-theorem strip_shift {i : ι} {n R : ℕ} {s : Setoid (ι → ℕ)} {b : Op (ι → ℕ)} (hb : Prop' s n b) :
-    proj (strip i (R + n)) * (b * proj (strip i R)) = b * proj (strip i R) := by
+theorem strip_shift [Coarse Γ] {ρ : Γ → ℕ} (hρ : NatLip ρ) {n R : ℕ} {s : Setoid Γ} {b : Op Γ}
+    (hb : Prop' s n b) :
+    proj (strip ρ (R + n)) * (b * proj (strip ρ R)) = b * proj (strip ρ R) := by
   classical
   refine op_ext fun x y => ?_
-  have h1 : ∀ x y, coef (proj (strip i (R + n))) x y =
-      if x = y then (if x ∈ strip i (R + n) then (1 : ℂ) else 0) else 0 := coef_proj _
-  have h2 : ∀ x y, coef (proj (strip i R)) x y =
-      if x = y then (if x ∈ strip i R then (1 : ℂ) else 0) else 0 := coef_proj _
+  have h1 : ∀ x y, coef (proj (strip ρ (R + n))) x y =
+      if x = y then (if x ∈ strip ρ (R + n) then (1 : ℂ) else 0) else 0 := coef_proj _
+  have h2 : ∀ x y, coef (proj (strip ρ R)) x y =
+      if x = y then (if x ∈ strip ρ R then (1 : ℂ) else 0) else 0 := coef_proj _
   rw [coef_diag_mul h1, coef_mul_diag h2]
-  by_cases hy : y ∈ strip i R
+  by_cases hy : y ∈ strip ρ R
   · by_cases h0 : coef b x y = 0
     · rw [h0]; simp
-    · have hx : x ∈ strip i (R + n) :=
-        ((hb x y h0).2 i).1.trans (Nat.add_le_add_right hy n)
+    · have hx : x ∈ strip ρ (R + n) :=
+        (hρ (hb x y h0).2).trans (Nat.add_le_add_right hy n)
       simp [hx]
   · simp [hy]
 
-theorem NearFace.mul_left {i : ι} {s : Setoid (ι → ℕ)} {a x : Op (ι → ℕ)} (ha : a ∈ roe s)
-    (hx : NearFace i x) : NearFace i (a * x) := by
+theorem NearFace.mul_left [Coarse Γ] {ρ : Γ → ℕ} (hρ : NatLip ρ) {s : Setoid Γ} {a x : Op Γ}
+    (ha : a ∈ roe s) (hx : NearFace ρ x) : NearFace ρ (a * x) := by
   intro ε hε
   obtain ⟨b, ⟨n, hb⟩, hab⟩ := exists_approx ha (show 0 < ε / (2 * (‖x‖ + 1)) by positivity)
   obtain ⟨R, y, h1, h2, h3⟩ := hx (ε / (2 * (‖b‖ + 1))) (by positivity)
   refine ⟨R + n, b * y, ?_, ?_, ?_⟩
-  · calc _ = proj (strip i (R + n)) * (b * proj (strip i R)) * y := by
+  · calc _ = proj (strip ρ (R + n)) * (b * proj (strip ρ R)) * y := by
           nth_rewrite 1 [← h1]; simp only [mul_assoc]
-      _ = b * (proj (strip i R) * y) := by rw [strip_shift hb, mul_assoc]
+      _ = b * (proj (strip ρ R) * y) := by rw [strip_shift hρ hb, mul_assoc]
       _ = b * y := by rw [h1]
   · rw [mul_assoc, (strip_absorb (Nat.le_add_right R n) h1 h2).2]
   · have e : a * x - b * y = (a - b) * x + b * (x - y) := by rw [sub_mul, mul_sub]; abel
@@ -166,8 +171,8 @@ theorem NearFace.mul_left {i : ι} {s : Setoid (ι → ℕ)} {a x : Op (ι → �
           gcongr <;> linarith
       _ = ε := by rw [h4, h5]; ring
 
-theorem NearFace.add {i : ι} {x x' : Op (ι → ℕ)} (hx : NearFace i x) (hx' : NearFace i x') :
-    NearFace i (x + x') := by
+theorem NearFace.add {ρ : Γ → ℕ} {x x' : Op Γ} (hx : NearFace ρ x) (hx' : NearFace ρ x') :
+    NearFace ρ (x + x') := by
   intro ε hε
   obtain ⟨R, y, h1, h2, h3⟩ := hx (ε / 2) (half_pos hε)
   obtain ⟨R', y', h1', h2', h3'⟩ := hx' (ε / 2) (half_pos hε)
@@ -177,7 +182,7 @@ theorem NearFace.add {i : ι} {x x' : Op (ι → ℕ)} (hx : NearFace i x) (hx' 
   rw [add_sub_add_comm]
   exact (norm_add_le _ _).trans_lt (by linarith)
 
-theorem NearFace.star {i : ι} {x : Op (ι → ℕ)} (hx : NearFace i x) : NearFace i (star x) := by
+theorem NearFace.star {ρ : Γ → ℕ} {x : Op Γ} (hx : NearFace ρ x) : NearFace ρ (star x) := by
   intro ε hε
   obtain ⟨R, y, h1, h2, h3⟩ := hx ε hε
   refine ⟨R, Star.star y, ?_, ?_, ?_⟩
@@ -187,8 +192,8 @@ theorem NearFace.star {i : ι} {x : Op (ι → ℕ)} (hx : NearFace i x) : NearF
       (congrArg norm (star_sub x y)).symm.trans (norm_star _)
     rwa [this]
 
-theorem NearFace.of_near {i : ι} {x : Op (ι → ℕ)}
-    (h : ∀ ε > 0, ∃ x', NearFace i x' ∧ ‖x - x'‖ < ε) : NearFace i x := by
+theorem NearFace.of_near {ρ : Γ → ℕ} {x : Op Γ}
+    (h : ∀ ε > 0, ∃ x', NearFace ρ x' ∧ ‖x - x'‖ < ε) : NearFace ρ x := by
   intro ε hε
   obtain ⟨x', hx', h1⟩ := h (ε / 2) (half_pos hε)
   obtain ⟨R, y, h2, h3, h4⟩ := hx' (ε / 2) (half_pos hε)
@@ -197,54 +202,62 @@ theorem NearFace.of_near {i : ι} {x : Op (ι → ℕ)}
   rw [e]
   exact (norm_add_le _ _).trans_lt (by linarith)
 
-theorem nearFace_zero (i : ι) : NearFace i 0 := fun ε hε => ⟨0, 0, by simp, by simp, by simpa⟩
+theorem nearFace_zero (ρ : Γ → ℕ) : NearFace ρ 0 := fun ε hε => ⟨0, 0, by simp, by simp, by simpa⟩
 
-/-- The ideal of operators concentrated near the face `x i = 0`. -/
-noncomputable def faceIdeal (i : ι) : NonUnitalStarSubalgebra ℂ ↥(roe (⊤ : Setoid (ι → ℕ))) where
-  carrier := {x | NearFace i (x : Op (ι → ℕ))}
+/-- The ideal of operators concentrated near the set `ρ x = 0`. -/
+noncomputable def nearIdeal [Coarse Γ] (ρ : Γ → ℕ) (hρ : NatLip ρ) :
+    NonUnitalStarSubalgebra ℂ ↥(roe (⊤ : Setoid Γ)) where
+  carrier := {x | NearFace ρ (x : Op Γ)}
   add_mem' hx hy := NearFace.add hx hy
-  zero_mem' := nearFace_zero i
-  mul_mem' {x _} _ hy := NearFace.mul_left x.2 hy
+  zero_mem' := nearFace_zero ρ
+  mul_mem' {x _} _ hy := NearFace.mul_left hρ x.2 hy
   smul_mem' c x hx := by
-    have h := NearFace.mul_left (algebraMap ℂ ↥(roe (⊤ : Setoid (ι → ℕ))) c).2 hx
-    have e : ((algebraMap ℂ ↥(roe (⊤ : Setoid (ι → ℕ))) c * x : ↥(roe (⊤ : Setoid (ι → ℕ)))) :
-        Op (ι → ℕ)) = ((c • x : ↥(roe (⊤ : Setoid (ι → ℕ)))) : Op (ι → ℕ)) := by
+    have h := NearFace.mul_left hρ (algebraMap ℂ ↥(roe (⊤ : Setoid Γ)) c).2 hx
+    have e : ((algebraMap ℂ ↥(roe (⊤ : Setoid Γ)) c * x : ↥(roe (⊤ : Setoid Γ))) :
+        Op Γ) = ((c • x : ↥(roe (⊤ : Setoid Γ))) : Op Γ) := by
       rw [← Algebra.smul_def]
-    change NearFace i ((c • x : ↥(roe (⊤ : Setoid (ι → ℕ)))) : Op (ι → ℕ))
+    change NearFace ρ ((c • x : ↥(roe (⊤ : Setoid Γ))) : Op Γ)
     rw [← e]
     exact h
   star_mem' hx := NearFace.star hx
 
-theorem mem_faceIdeal {i : ι} {x : ↥(roe (⊤ : Setoid (ι → ℕ)))} :
-    x ∈ faceIdeal i ↔ NearFace i (x : Op (ι → ℕ)) := Iff.rfl
+theorem mem_nearIdeal [Coarse Γ] {ρ : Γ → ℕ} {hρ : NatLip ρ} {x : ↥(roe (⊤ : Setoid Γ))} :
+    x ∈ nearIdeal ρ hρ ↔ NearFace ρ (x : Op Γ) := Iff.rfl
 
-theorem nearFace_sub_one {i : ι} {x : ↥(roe (⊤ : Setoid (ι → ℕ)))} (h : x - 1 ∈ faceIdeal i) :
-    NearFace i ((x : Op (ι → ℕ)) - 1) := by
-  have h' := mem_faceIdeal.1 h
+theorem nearFace_sub_one [Coarse Γ] {ρ : Γ → ℕ} {hρ : NatLip ρ} {x : ↥(roe (⊤ : Setoid Γ))}
+    (h : x - 1 ∈ nearIdeal ρ hρ) :
+    NearFace ρ ((x : Op Γ) - 1) := by
+  have h' := mem_nearIdeal.1 h
   rwa [AddSubgroupClass.coe_sub, OneMemClass.coe_one] at h'
 
-theorem isCIdeal_faceIdeal (i : ι) : IsCIdeal (faceIdeal i) where
+theorem isCIdeal_nearIdeal [Coarse Γ] (ρ : Γ → ℕ) (hρ : NatLip ρ) : IsCIdeal (nearIdeal ρ hρ) where
   isClosed := by
     refine isClosed_of_closure_subset fun x hx => NearFace.of_near fun ε hε => ?_
     obtain ⟨x', hx', h⟩ := Metric.mem_closure_iff.1 hx ε hε
     exact ⟨x', hx', by rw [dist_eq_norm] at h; exact h⟩
-  mul_left a _ hx := NearFace.mul_left a.2 hx
+  mul_left a _ hx := NearFace.mul_left hρ a.2 hx
+
+/-- The ideal of operators concentrated near the face `x i = 0`. -/
+noncomputable abbrev faceIdeal (i : ι) : NonUnitalStarSubalgebra ℂ ↥(roe (⊤ : Setoid (ι → ℕ))) :=
+  nearIdeal (fun x => x i) fun _ _ _ h => (near_iff.1 h i).1
+
+theorem isCIdeal_faceIdeal (i : ι) : IsCIdeal (faceIdeal i) := isCIdeal_nearIdeal _ _
 
 /-! ### Finite boxes -/
 
-/-- The points with `x i ≤ R` for all `i ∈ F`. -/
-def boxSet (F : Finset ι) (R : ℕ) : Set (ι → ℕ) := {x | ∀ i ∈ F, x i ≤ R}
+/-- The points with `ρ i x ≤ R` for all `i ∈ F`. -/
+def boxSet (ρ : ι → Γ → ℕ) (F : Finset ι) (R : ℕ) : Set Γ := {x | ∀ i ∈ F, ρ i x ≤ R}
 
-theorem near_box (F : Finset ι) {x : Op (ι → ℕ)} (hx : ∀ i ∈ F, NearFace i x) :
-    ∀ η > 0, ∃ R₀ : ℕ, ∀ R ≥ R₀, ‖x - proj (boxSet F R) * x‖ < η := by
+theorem near_box (ρ : ι → Γ → ℕ) (F : Finset ι) {x : Op Γ} (hx : ∀ i ∈ F, NearFace (ρ i) x) :
+    ∀ η > 0, ∃ R₀ : ℕ, ∀ R ≥ R₀, ‖x - proj (boxSet ρ F R) * x‖ < η := by
   classical
   induction F using Finset.induction_on with
   | empty =>
     intro η hη
     refine ⟨0, fun R _ => ?_⟩
-    have h1 : proj (boxSet (∅ : Finset ι) R) = 1 := by
+    have h1 : proj (boxSet ρ (∅ : Finset ι) R) = 1 := by
       refine op_ext_bas fun y => ?_
-      rw [proj_bas, ite_eq_left (show y ∈ boxSet (∅ : Finset ι) R by simp [boxSet])]
+      rw [proj_bas, ite_eq_left (show y ∈ boxSet ρ (∅ : Finset ι) R by simp [boxSet])]
       rfl
     rw [h1, one_mul, sub_self, norm_zero]; exact hη
   | insert i F hi ih =>
@@ -254,34 +267,35 @@ theorem near_box (F : Finset ι) {x : Op (ι → ℕ)} (hx : ∀ i ∈ F, NearFa
     refine ⟨max R₁ R₂, fun R hR => ?_⟩
     have h5 := h1 R (le_trans (le_max_left _ _) hR)
     have h6 := (strip_absorb (le_trans (le_max_right _ _) hR) h2 h3).1
-    have h7 : proj (boxSet (insert i F) R) = proj (boxSet F R) * proj (strip i R) := by
+    have h7 : proj (boxSet ρ (insert i F) R) = proj (boxSet ρ F R) * proj (strip (ρ i) R) := by
       rw [proj_mul]
       congr 1
       ext z
       simp only [boxSet, strip, Finset.mem_insert, forall_eq_or_imp, Set.mem_ofPred_eq,
         Set.mem_inter_iff]
       exact and_comm
-    have h8 : ‖x - proj (strip i R) * x‖ ≤ ‖x - y‖ := by
-      have e : x - proj (strip i R) * x = (1 - proj (strip i R)) * (x - y) := by
-        have : (1 - proj (strip i R)) * (x - y) =
-            x - proj (strip i R) * x - (y - proj (strip i R) * y) := by
+    have h8 : ‖x - proj (strip (ρ i) R) * x‖ ≤ ‖x - y‖ := by
+      have e : x - proj (strip (ρ i) R) * x = (1 - proj (strip (ρ i) R)) * (x - y) := by
+        have : (1 - proj (strip (ρ i) R)) * (x - y) =
+            x - proj (strip (ρ i) R) * x - (y - proj (strip (ρ i) R) * y) := by
           rw [sub_mul, one_mul, mul_sub]; abel
         rw [this, h6, sub_self, sub_zero]
       rw [e]
       exact (norm_mul_le _ _).trans (mul_le_of_le_one_left (norm_nonneg _) (norm_one_sub_proj_le _))
-    have e : x - proj (boxSet (insert i F) R) * x = (x - proj (boxSet F R) * x) +
-        proj (boxSet F R) * (x - proj (strip i R) * x) := by
+    have e : x - proj (boxSet ρ (insert i F) R) * x = (x - proj (boxSet ρ F R) * x) +
+        proj (boxSet ρ F R) * (x - proj (strip (ρ i) R) * x) := by
       rw [h7, mul_sub, mul_assoc]; abel
     rw [e]
-    calc _ ≤ ‖x - proj (boxSet F R) * x‖ + ‖proj (boxSet F R)‖ * ‖x - proj (strip i R) * x‖ :=
+    calc _ ≤ ‖x - proj (boxSet ρ F R) * x‖ +
+          ‖proj (boxSet ρ F R)‖ * ‖x - proj (strip (ρ i) R) * x‖ :=
           (norm_add_le _ _).trans (by gcongr; exact norm_mul_le _ _)
-      _ ≤ ‖x - proj (boxSet F R) * x‖ + 1 * ‖x - y‖ := by gcongr; exact norm_proj_le _
+      _ ≤ ‖x - proj (boxSet ρ F R) * x‖ + 1 * ‖x - y‖ := by gcongr; exact norm_proj_le _
       _ < η := by linarith
 
 theorem near_box_uniform {Z : Type*} [TopologicalSpace Z] [CompactSpace Z] (F : Finset ι)
-    (X : C(Z, Op (ι → ℕ))) (hX : ∀ z, ∀ i ∈ F, NearFace i (X z)) {η : ℝ} (hη : 0 < η) :
-    ∃ R : ℕ, ∀ z, ‖X z - proj (boxSet F R) * X z‖ < η := by
-  choose R₀ hR₀ using fun z => near_box F (hX z) (η / 2) (half_pos hη)
+    (X : C(Z, Op (ι → ℕ))) (hX : ∀ z, ∀ i ∈ F, NearFace (fun x => x i) (X z)) {η : ℝ} (hη : 0 < η) :
+    ∃ R : ℕ, ∀ z, ‖X z - proj (boxSet (fun i (x : ι → ℕ) => x i) F R) * X z‖ < η := by
+  choose R₀ hR₀ using fun z => near_box (fun i (x : ι → ℕ) => x i) F (hX z) (η / 2) (half_pos hη)
   obtain ⟨t, ht⟩ := CompactSpace.elim_nhds_subcover (fun z => {z' | ‖X z' - X z‖ < η / 2})
     fun z => by
       have h1 : Continuous fun z' => ‖X z' - X z‖ := by fun_prop
@@ -290,15 +304,15 @@ theorem near_box_uniform {Z : Type*} [TopologicalSpace Z] [CompactSpace Z] (F : 
   have hz' : z' ∈ ⋃ z ∈ t, {z' | ‖X z' - X z‖ < η / 2} := by rw [ht]; trivial
   obtain ⟨z, hz, h1⟩ := Set.mem_iUnion₂.1 hz'
   have h2 := hR₀ z (t.sup R₀) (Finset.le_sup hz)
-  have e : X z' - proj (boxSet F (t.sup R₀)) * X z' =
-      (1 - proj (boxSet F (t.sup R₀))) * (X z' - X z) +
-        (X z - proj (boxSet F (t.sup R₀)) * X z) := by
+  have e : X z' - proj (boxSet (fun i (x : ι → ℕ) => x i) F (t.sup R₀)) * X z' =
+      (1 - proj (boxSet (fun i (x : ι → ℕ) => x i) F (t.sup R₀))) * (X z' - X z) +
+        (X z - proj (boxSet (fun i (x : ι → ℕ) => x i) F (t.sup R₀)) * X z) := by
     rw [sub_mul, one_mul, mul_sub]; abel
   rw [e]
-  calc _ ≤ ‖1 - proj (boxSet F (t.sup R₀))‖ * ‖X z' - X z‖ +
-        ‖X z - proj (boxSet F (t.sup R₀)) * X z‖ :=
+  calc _ ≤ ‖1 - proj (boxSet (fun i (x : ι → ℕ) => x i) F (t.sup R₀))‖ * ‖X z' - X z‖ +
+        ‖X z - proj (boxSet (fun i (x : ι → ℕ) => x i) F (t.sup R₀)) * X z‖ :=
         (norm_add_le _ _).trans (by gcongr; exact norm_mul_le _ _)
-    _ ≤ 1 * ‖X z' - X z‖ + ‖X z - proj (boxSet F (t.sup R₀)) * X z‖ := by
+    _ ≤ 1 * ‖X z' - X z‖ + ‖X z - proj (boxSet (fun i (x : ι → ℕ) => x i) F (t.sup R₀)) * X z‖ := by
         gcongr; exact norm_one_sub_proj_le _
     _ < 1 * (η / 2) + η / 2 := by gcongr; exact h1
     _ = η := by ring
@@ -387,13 +401,13 @@ theorem blockDet_one [DecidableEq Γ] (b : Finset Γ) : blockDet b (1 : Op Γ) =
   rw [blockDet_of_isDiag b (g := fun _ => 1) coef_one, Finset.prod_const_one]
 
 theorem exists_box [Finite ι] {Z : Type*} [TopologicalSpace Z] [CompactSpace Z]
-    (X : C(Z, Op (ι → ℕ))) (hX : ∀ z i, NearFace i (X z)) {η : ℝ} (hη : 0 < η) :
+    (X : C(Z, Op (ι → ℕ))) (hX : ∀ z i, NearFace (fun x => x i) (X z)) {η : ℝ} (hη : 0 < η) :
     ∃ b : Finset (ι → ℕ), 0 ∈ b ∧ ∀ z, ‖X z - proj (b : Set (ι → ℕ)) * X z‖ < η := by
   classical
   have := Fintype.ofFinite ι
   obtain ⟨R, hR⟩ := near_box_uniform (Finset.univ : Finset ι) X (fun z i _ => hX z i) hη
   let b : Finset (ι → ℕ) := Fintype.piFinset fun _ => Finset.range (R + 1)
-  have hbox : boxSet (Finset.univ : Finset ι) R = (b : Set (ι → ℕ)) := by
+  have hbox : boxSet (fun i (x : ι → ℕ) => x i) (Finset.univ : Finset ι) R = (b : Set (ι → ℕ)) := by
     ext x; simp [boxSet, b]
   rw [hbox] at hR
   exact ⟨b, by simp [b], hR⟩
@@ -419,7 +433,7 @@ theorem false_of_box [DecidableEq Γ] (b : Finset Γ) {o : Γ} (ho : o ∈ b) (W
 /-- **The winding number obstruction.** -/
 theorem false_of_null_loop [Finite ι] (W : C(I × I, Op (ι → ℕ))) (hu : ∀ p, IsUnit (W p))
     (h0 : ∀ s, W (0, s) = 1) (ha : ∀ t, W (t, 0) = 1) (hb : ∀ t, W (t, 1) = 1)
-    (hK : ∀ p i, NearFace i (W p - 1))
+    (hK : ∀ p i, NearFace (fun x => x i) (W p - 1))
     {g : I → (ι → ℕ) → ℂ} (h1 : ∀ s, IsDiag (W (1, s)) (g s))
     (hg0 : ∀ s, g s 0 = Complex.exp (2 * Real.pi * (s : ℝ) * Complex.I))
     (hg : ∀ s x, x ≠ 0 → g s x = 1) : False := by

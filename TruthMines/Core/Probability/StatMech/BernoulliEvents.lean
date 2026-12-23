@@ -21,6 +21,7 @@ coordinates.
 * `setBernoulli_preimage_of_injective`: the trace of `setBer(u, p)` along an injective map is again a
   Bernoulli random set, and `setBernoulli_univ_compl`: its complement has parameter `1 - p`;
 * `measureReal_eq_localPoly`: the probability of a local event is a polynomial in `p`;
+* `hasDerivAt_localMean`: Russo's formula for the mean of a function of finitely many coordinates;
 * `russo_formula`: for an increasing local event `A` and `0 < p < 1`, the derivative in `p` of its
   probability is the expected number of pivotal coordinates;
 * `measureReal_mono_parameter`: the probability of an increasing local event is monotone in `p`.
@@ -115,11 +116,6 @@ theorem setBernoulli_preimage_of_injective {κ : Type*} {v : Set κ} {f : κ →
   simp only [hu] at key
   rw [setBernoulli_apply', setBernoulli_apply', ← key, map_apply (by fun_prop) hA']
   rfl
-
-/-- The law `setBer(u, p)` is invariant under permutations of the index set which preserve `u`. -/
-theorem setBernoulli_preimage_equiv (e : ι ≃ ι) (he : ∀ i, e i ∈ u ↔ i ∈ u)
-    (hA : MeasurableSet A) (p : I) : setBer(u, p) {ω | e ⁻¹' ω ∈ A} = setBer(u, p) A :=
-  setBernoulli_preimage_of_injective e.injective he hA p
 
 /-- The complement of a Bernoulli random set with parameter `p` has parameter `1 - p`. -/
 theorem setBernoulli_univ_compl (hA : MeasurableSet A) (p : I) :
@@ -228,15 +224,25 @@ theorem measureReal_pivotal_eq {F : Finset ι} (hA : DependsOn (coordEvent A) F)
     setBer(u, p).real (pivotal A e) = localPoly (F.erase e) (pivotal A e) p :=
   measureReal_eq_localPoly (dependsOn_pivotal hA e) (fun _ hi ↦ hF (Finset.mem_of_mem_erase hi)) p
 
-private theorem localPoly_eq_sum_ite (F : Finset ι) (A : Set (Set ι)) [DecidablePred (· ∈ A)]
-    (t : ℝ) : localPoly F A t = ∑ s ∈ F.powerset, if (s : Set ι) ∈ A then traceWeight F s t else 0 := by
-  rw [localPoly, Finset.sum_filter]
-  exact Finset.sum_congr rfl fun s _ ↦ by congr
+/-- The mean of a function of the trace on `F`, as a polynomial. -/
+noncomputable def localMean (F : Finset ι) (f : Set ι → ℝ) (t : ℝ) : ℝ :=
+  ∑ s ∈ F.powerset, traceWeight F s t * f s
 
-open Classical in
-theorem hasDerivAt_localPoly {F : Finset ι} (hA : IsUpperSet A) (t : ℝ) :
-    HasDerivAt (localPoly F A)
-      (∑ e ∈ F, localPoly (F.erase e) (pivotal A e) t) t := by
+theorem localPoly_eq_localMean (F : Finset ι) (A : Set (Set ι)) (t : ℝ) :
+    localPoly F A t = localMean F (A.indicator 1) t := by
+  classical
+  rw [localPoly, localMean, Finset.sum_filter]
+  exact Finset.sum_congr rfl fun s _ ↦ by by_cases h : (s : Set ι) ∈ A <;> simp [h]
+
+theorem localMean_mono (F : Finset ι) {f g : Set ι → ℝ} (h : ∀ ω, f ω ≤ g ω) {t : ℝ}
+    (ht : t ∈ Set.Icc (0 : ℝ) 1) : localMean F f t ≤ localMean F g t :=
+  Finset.sum_le_sum fun s _ ↦ mul_le_mul_of_nonneg_left (h s) (traceWeight_nonneg F s ht)
+
+/-- **Russo's formula for functions.** The derivative of the mean of `f` is the sum over the
+coordinates `e` of the mean increment of `f` when `e` is added. -/
+theorem hasDerivAt_localMean [DecidableEq ι] (F : Finset ι) (f : Set ι → ℝ) (t : ℝ) :
+    HasDerivAt (localMean F f)
+      (∑ e ∈ F, localMean (F.erase e) (fun ω ↦ f (insert e ω) - f (ω \ {e})) t) t := by
   have h₀ (s : Finset ι) : HasDerivAt (traceWeight F s)
       (∑ e ∈ F, (∏ i ∈ F.erase e, if i ∈ s then t else 1 - t) * if e ∈ s then 1 else -1) t := by
     have := HasDerivAt.fun_finsetProd (u := F) (x := t)
@@ -248,29 +254,44 @@ theorem hasDerivAt_localPoly {F : Finset ι} (hA : IsUpperSet A) (t : ℝ) :
         · simp only [hi, ite_false]
           exact (hasDerivAt_id' t).const_sub 1
     simp only [smul_eq_mul] at this
-    exact this
-  have h₁ : HasDerivAt (localPoly F A) (∑ s ∈ F.powerset.filter fun s : Finset ι ↦ (s : Set ι) ∈ A,
-      ∑ e ∈ F, (∏ i ∈ F.erase e, if i ∈ s then t else 1 - t) * if e ∈ s then 1 else -1) t :=
-    HasDerivAt.fun_sum fun s _ ↦ h₀ s
+    convert this using 1
+    funext x
+    exact Finset.prod_congr rfl fun i _ ↦ by congr
+  have h₁ : HasDerivAt (localMean F f) (∑ s ∈ F.powerset,
+      (∑ e ∈ F, (∏ i ∈ F.erase e, if i ∈ s then t else 1 - t) * if e ∈ s then 1 else -1) * f s) t :=
+    HasDerivAt.fun_sum fun s _ ↦ (h₀ s).mul_const (f s)
   convert h₁ using 1
+  simp only [Finset.sum_mul]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun e he ↦ ?_
   have hne : e ∉ F.erase e := Finset.notMem_erase e F
-  rw [Finset.sum_filter, ← Finset.insert_erase he, Finset.sum_powerset_insert hne,
-    Finset.erase_insert hne, localPoly_eq_sum_ite, ← Finset.sum_add_distrib]
+  rw [← Finset.insert_erase he, Finset.sum_powerset_insert hne, Finset.erase_insert hne, localMean,
+    ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun s hs ↦ ?_
   have hes : e ∉ s := fun h ↦ hne (Finset.mem_powerset.1 hs h)
   have hprod : (∏ i ∈ F.erase e, if i ∈ insert e s then t else 1 - t) =
       ∏ i ∈ F.erase e, if i ∈ s then t else 1 - t :=
     Finset.prod_congr rfl fun i hi ↦ by simp [Finset.ne_of_mem_erase hi]
-  have hpiv : ((s : Set ι) ∈ pivotal A e) ↔ (insert e (s : Set ι) ∈ A ∧ (s : Set ι) ∉ A) := by
-    simp [pivotal, hes]
-  have hup : (s : Set ι) ∈ A → insert e (s : Set ι) ∈ A := hA (Set.subset_insert _ _)
-  rw [hprod, Finset.coe_insert]
-  simp only [hpiv, hes, traceWeight, Finset.mem_insert_self, ite_true, ite_false]
-  by_cases h1 : (s : Set ι) ∈ A
-  · simp [h1, hup h1]
-  · by_cases h2 : insert e (s : Set ι) ∈ A <;> simp [h1, h2]
+  have hw : traceWeight (F.erase e) s t = ∏ i ∈ F.erase e, if i ∈ s then t else 1 - t :=
+    Finset.prod_congr rfl fun i _ ↦ by congr
+  rw [hprod, hw, Finset.coe_insert, Set.sdiff_singleton_eq_self (by simpa using hes)]
+  simp only [hes, Finset.mem_insert_self, ite_true, ite_false]
+  ring
+
+open Classical in
+theorem hasDerivAt_localPoly {F : Finset ι} (hA : IsUpperSet A) (t : ℝ) :
+    HasDerivAt (localPoly F A)
+      (∑ e ∈ F, localPoly (F.erase e) (pivotal A e) t) t := by
+  have h := hasDerivAt_localMean F (A.indicator 1) t
+  rw [funext (localPoly_eq_localMean F A)]
+  convert h using 1
+  refine Finset.sum_congr rfl fun e _ ↦ ?_
+  rw [localPoly_eq_localMean]
+  congr 1
+  funext ω
+  have hup : ω \ {e} ∈ A → insert e ω ∈ A := hA (Set.sdiff_subset.trans (Set.subset_insert _ _))
+  by_cases h₁ : insert e ω ∈ A <;> by_cases h₂ : ω \ {e} ∈ A <;>
+    simp_all [pivotal, Set.indicator]
 
 /-- **Russo's formula.** For an increasing event `A` depending on the finite set `F` and
 `0 < p < 1`, the derivative of its probability at `p` is the sum over `e ∈ F` of the probability
