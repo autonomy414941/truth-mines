@@ -5,6 +5,25 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
 # The Siegel–Walfisz and Bombieri–Vinogradov theorems
+
+Write `ψ(x; q, a) = ∑_{n ≤ x, n ≡ a (q)} Λ(n)` for `a` coprime to `q`.
+
+* `siegel_walfisz`: `ψ(x; q, a) = x / φ(q) + O(x exp (-c √(log x)))` uniformly for `q ≤ (log x)ᴬ`,
+  for any `A` and `c`.
+* `bombieri_vinogradov`: the errors `|ψ(y; q, a) - y / φ(q)|`, each taken at the worst `y ≤ x` and
+  the worst class `a`, add up to `O(x / (log x)ᴬ)` over the moduli `q ≤ √x / (log x) ^ (A + 4)`.
+
+Both follow from `abs_sum_residueClass_sub_le`, the square-root error term for a single modulus,
+which rests on Core's critical-line theorem. So this is not the classical argument: Siegel's theorem
+on exceptional zeros, the large sieve and Vaughan's identity are not used. The constants are
+explicit in the proofs, whereas the classical proofs give ineffective ones.
+
+## References
+
+* A. Walfisz, *Zur additiven Zahlentheorie II*, Math. Z. 40 (1936).
+* E. Bombieri, *On the large sieve*, Mathematika 12 (1965).
+* A. I. Vinogradov, *The density hypothesis for Dirichlet L-series*, Izv. Akad. Nauk SSSR 29 (1965).
+* H. Davenport, *Multiplicative Number Theory*, §§20, 22, 28.
 -/
 
 @[expose] public section
@@ -13,7 +32,7 @@ namespace TruthMines.Core.NumberTheory.Analytic
 
 open Finset ArithmeticFunction
 
-/-- `|log L| ≤ L` for `L = log x`, `x ≥ 2`. -/
+/-- For `x ≥ 2`, `L = log x` satisfies `L ≥ 1 / 2` and `|log L| ≤ L`. -/
 private theorem abs_log_log_le {x : ℝ} (hx : 2 ≤ x) :
     1 / 2 ≤ Real.log x ∧ |Real.log (Real.log x)| ≤ Real.log x := by
   have h2 := Real.log_two_gt_d9

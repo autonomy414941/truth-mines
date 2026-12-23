@@ -8,6 +8,21 @@ import TruthMines.Core.NumberTheory.Analytic.PrimeProgressions.SmoothedPerron
 
 /-!
 # Primes in arithmetic progressions with a square-root error term
+
+For a Dirichlet character `χ` modulo `N` and `x ≥ 1`, the sum of `χ(n) Λ(n)` over `n ≤ x` is `x` for
+trivial `χ` and `0` otherwise, up to `130000 √x (1 + log (N x))⁴`
+(`norm_sum_character_mul_vonMangoldt_sub_le`). Averaging over `χ` gives the same bound for primes in
+a residue class coprime to `N` (`abs_sum_residueClass_sub_le`). Both bounds are uniform in `N`.
+
+The proof applies the smoothed Perron estimate to `-L' / L` on the line
+`Re s = 1 / 2 + 1 / (2 (1 + log (N x)))`, and then removes the smoothing, which acts on an interval
+of length `√x`. The input is that Dirichlet `L`-functions have no zeros with `Re s > 1 / 2`, which
+comes from Core's critical-line theorem. The explicit formula would give the exponent `2` in place
+of `4`; the applications here do not need it.
+
+## References
+
+* H. Davenport, *Multiplicative Number Theory*, §§19, 20.
 -/
 
 @[expose] public section
@@ -43,7 +58,8 @@ private theorem lseries_twist_eq {N : ℕ} [NeZero N] (χ : DirichletCharacter �
 
 /-- Removing the smoothing weights: `n ↦ (x + h - n)₊ - (x - n)₊` equals `h` for `n ≤ x`, lies in
 `[0, h]` for `x < n ≤ x + h` and vanishes afterwards. -/
-private theorem norm_tsum_step_sub_le {a : ℕ → ℂ} (ha0 : a 0 = 0) {x h : ℝ} (hx : 1 ≤ x) (hh : 0 < h)
+private theorem norm_tsum_step_sub_le {a : ℕ → ℂ} (ha0 : a 0 = 0) {x h : ℝ} (hx : 1 ≤ x)
+    (hh : 0 < h)
     (ha : ∀ n : ℕ, (n : ℝ) ≤ x + h → ‖a n‖ ≤ Real.log (x + h)) :
     ‖∑' n : ℕ, a n * ((max (x + h - n) 0 - max (x - n) 0 : ℝ) : ℂ) -
         h * ∑ n ∈ Ioc 0 ⌊x⌋₊, a n‖ ≤ h * ((h + 1) * Real.log (x + h)) := by
@@ -113,7 +129,8 @@ theorem norm_sum_character_mul_vonMangoldt_sub_le {N : ℕ} [NeZero N] (χ : Dir
   have hε : ‖ε‖ ≤ 1 := by simp only [ε]; split_ifs <;> simp
   have ha0 : a 0 = 0 := by simp [a]
   have hsum : LSeriesSummable a 2 := LSeriesSummable_twist_vonMangoldt χ (by norm_num)
-  have hdiff : DifferentiableOn ℂ (fun s => -logDeriv (poleFreeLFunction χ) s) {s | 1 / 2 < s.re} := by
+  have hdiff :
+      DifferentiableOn ℂ (fun s => -logDeriv (poleFreeLFunction χ) s) {s | 1 / 2 < s.re} := by
     have h1 := (differentiable_poleFreeLFunction χ).differentiableOn (s := {s | 1 / 2 < s.re})
     exact ((h1.deriv (isOpen_lt continuous_const continuous_re)).div h1
       fun s hs => poleFreeLFunction_ne_zero χ hs).neg

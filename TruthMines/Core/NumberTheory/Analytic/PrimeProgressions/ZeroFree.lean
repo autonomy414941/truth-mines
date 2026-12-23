@@ -14,17 +14,17 @@ import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Primes.Zeta
 /-!
 # Dirichlet `L`-functions have no zeros with real part greater than `1 / 2`
 
-Core's critical-line theorem `dedekindZeta_criticalLine` concerns Dedekind zeta functions. We apply it
-to the cyclotomic field `ℚ(ζ_N)` and deduce that `L(s, χ) ≠ 0` for `Re s > 1 / 2`, for every Dirichlet
-character `χ` modulo `N` (`LFunction_ne_zero_of_half_lt_re`). The point `s = 1` is excluded when `χ`
-is trivial.
+Core's critical-line theorem `dedekindZeta_criticalLine` concerns Dedekind zeta functions. We apply
+it to the cyclotomic field `ℚ(ζ_N)` and deduce that `L(s, χ) ≠ 0` for `Re s > 1 / 2`, for every
+Dirichlet character `χ` modulo `N` (`LFunction_ne_zero_of_half_lt_re`). The point `s = 1` is
+excluded when `χ` is trivial.
 
 The proof does not factor the Dedekind zeta function. Let `P` be the product of the pole-free
 functions `poleFreeLFunction χ` over all `χ` modulo `N`. For `Re s > 1`, `-P' / P` is
-`φ(N) ∑_{n ≡ 1 (N)} Λ(n) n⁻ˢ - 1 / (s - 1)`. The series over degree-one primes of `ℚ(ζ_N)` continues to
-`Re s > 1 / 2` with its only pole at `s = 1`, and the two series differ by a series that converges
-absolutely for `Re s > 1 / 2`. So `P' = G P` with `G` holomorphic on that half-plane, and `P` has no
-zero there.
+`φ(N) ∑_{n ≡ 1 (N)} Λ(n) n⁻ˢ - 1 / (s - 1)`. The series over degree-one primes of `ℚ(ζ_N)`
+continues to `Re s > 1 / 2` with its only pole at `s = 1`, and the two series differ by a series
+that converges absolutely for `Re s > 1 / 2`. So `P' = G P` with `G` holomorphic on that half-plane,
+and `P` has no zero there.
 -/
 
 @[expose] public section
@@ -34,8 +34,8 @@ namespace TruthMines.Core.NumberTheory.Analytic
 open Complex Filter Topology DirichletCharacter
 open scoped Classical
 
-/-- The entire function attached to a Dirichlet character `χ` modulo `N`: it is `L(s, χ)` when `χ` is
-nontrivial, and `(s - 1) L(s, χ)` with the removable singularity at `s = 1` filled in when `χ` is
+/-- The entire function attached to a Dirichlet character `χ` modulo `N`: it is `L(s, χ)` when `χ`
+is nontrivial, and `(s - 1) L(s, χ)` with the removable singularity at `s = 1` filled in when `χ` is
 trivial. -/
 noncomputable def poleFreeLFunction {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N) : ℂ → ℂ :=
   if χ = 1 then LFunctionTrivChar₁ N else LFunction χ
@@ -123,6 +123,7 @@ private noncomputable def degreeOneCoeff (n : ℕ) : ℂ :=
     ((Prime.PIT.ones (CyclotomicField N ℚ) ⟨n, h⟩).card : ℂ) * ((1 - (n : ℂ)⁻¹) * Real.log n)
   else 0
 
+omit [NeZero N] in
 /-- The degree-one prime series of `ℚ(ζ_N)` minus `1 / (s - 1)` continues analytically to the
 half-plane `Re s > 1 / 2`. This is where the critical-line theorem enters. -/
 private theorem exists_continuation_degreeOne :
@@ -157,7 +158,8 @@ private theorem exists_continuation_degreeOne :
       exact h.sub (analyticAt_const.div (by fun_prop) (sub_ne_zero.mpr h1))
   · have h := (hFs s hs).2
     rw [sub_add_cancel, LSeriesHasSum]
-    refine ((Subtype.val_injective : Function.Injective (Subtype.val : Nat.Primes → ℕ)).hasSum_iff (f := LSeries.term (degreeOneCoeff N) s) ?_).mp ?_
+    have hinj : Function.Injective (Subtype.val : Nat.Primes → ℕ) := Subtype.val_injective
+    refine (hinj.hasSum_iff (f := LSeries.term (degreeOneCoeff N) s) ?_).mp ?_
     · intro n hn
       have : ¬n.Prime := fun hp => hn ⟨⟨n, hp⟩, rfl⟩
       rcases eq_or_ne n 0 with rfl | h0
@@ -230,8 +232,8 @@ private theorem lseriesSummable_remainderCoeff {s : ℂ} (hs : 1 / 2 < s.re) :
       have hn' : (n : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hn0
       have hc : remainderCoeff N n = if (n : ZMod N) = 1 then
           (N.totient : ℂ) * (ArithmeticFunction.vonMangoldt n * (n : ℂ)⁻¹) else 0 := by
-        rw [remainderCoeff, degreeOneCoeff, dite_eq_left hp, card_ones_cyclotomic N ⟨n, hp⟩ hdvd, hrc,
-          ArithmeticFunction.vonMangoldt_apply_prime hp]
+        rw [remainderCoeff, degreeOneCoeff, dite_eq_left hp, card_ones_cyclotomic N ⟨n, hp⟩ hdvd,
+          hrc, ArithmeticFunction.vonMangoldt_apply_prime hp]
         split_ifs
         · ring
         · simp
@@ -292,7 +294,8 @@ theorem poleFreeLFunction_ne_zero {N : ℕ} [NeZero N] (χ : DirichletCharacter 
   let G : ℂ → ℂ := fun z => -(F z + LSeries (remainderCoeff N) z)
   have hU : IsOpen U := isOpen_lt continuous_const continuous_re
   have hUc : IsPreconnected U := (convex_halfSpace_re_gt _).isPreconnected
-  have hPd : Differentiable ℂ P := Differentiable.fun_finsetProd fun χ _ => differentiable_poleFreeLFunction χ
+  have hPd : Differentiable ℂ P :=
+    Differentiable.fun_finsetProd fun χ _ => differentiable_poleFreeLFunction χ
   have hP : AnalyticOnNhd ℂ P U := fun z _ => hPd.analyticAt z
   have hE : AnalyticOnNhd ℂ (LSeries (remainderCoeff N)) U := by
     refine (LSeries_analyticOnNhd _).mono fun z hz => ?_
@@ -325,9 +328,9 @@ theorem poleFreeLFunction_ne_zero {N : ℕ} [NeZero N] (χ : DirichletCharacter 
   have := ne_zero_of_deriv_eq_mul hU hUc hP hG hode h2 (hPne 2 (by norm_num)) (z := s) hs
   exact Finset.prod_ne_zero_iff.mp this χ (Finset.mem_univ χ)
 
-/-- **Dirichlet `L`-functions have no zeros with real part greater than `1 / 2`.** For every Dirichlet
-character `χ` modulo `N`, primitive or not, `L(s, χ) ≠ 0` whenever `Re s > 1 / 2`, except that `s = 1`
-is excluded when `χ` is trivial, since `L(s, χ)` then has a pole there. -/
+/-- **Dirichlet `L`-functions have no zeros with real part greater than `1 / 2`.** For every
+Dirichlet character `χ` modulo `N`, primitive or not, `L(s, χ) ≠ 0` whenever `Re s > 1 / 2`, except
+that `s = 1` is excluded when `χ` is trivial, since `L(s, χ)` then has a pole there. -/
 theorem LFunction_ne_zero_of_half_lt_re {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N) {s : ℂ}
     (hs : 1 / 2 < s.re) (h : χ ≠ 1 ∨ s ≠ 1) : LFunction χ s ≠ 0 := by
   have hne := poleFreeLFunction_ne_zero χ hs

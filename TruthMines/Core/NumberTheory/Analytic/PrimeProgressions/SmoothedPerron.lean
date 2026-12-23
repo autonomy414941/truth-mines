@@ -11,6 +11,20 @@ import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
 
 /-!
 # A smoothed Perron formula with the contour moved to the left
+
+For coefficients `a n` whose Dirichlet series is `D s + ε / (s - 1)`, the difference
+`∑ a n ((x + h - n)₊ - (x - n)₊)` of two Riesz means is an absolutely convergent integral over
+`Re s = 2`. If `D` is holomorphic for `Re s > 1 / 2` and grows at most logarithmically in `|Im s|`,
+the line of integration moves to `Re s = 1 / 2 + δ`, and `norm_tsum_smoothed_sub_le` bounds the
+result explicitly.
+
+Nothing here is specific to `L`-functions. The kernel identity comes from Mathlib's Mellin inversion
+theorem and Beta integral, and the change of contour from Cauchy's theorem on rectangles.
+
+## References
+
+* H. Davenport, *Multiplicative Number Theory*, §17.
+* H. L. Montgomery, R. C. Vaughan, *Multiplicative Number Theory I*, §5.1.
 -/
 
 @[expose] public section
@@ -39,14 +53,15 @@ private theorem integrable_inv_norm_sq {c : ℝ} (hc : 0 < c) :
     sub_zero, add_im, mul_im, zero_add, add_zero]
   nlinarith [min_le_left (c ^ 2) 1, min_le_right (c ^ 2) 1, sq_nonneg t]
 
-/-- The Mellin transform of `(1 - u)₊ᵏ` is `k! / (s (s + 1) ⋯ (s + k))`, and Mellin inversion. -/
+/-- Mellin inversion for `(1 - u)₊ᵏ`, whose Mellin transform is `k! / (s (s + 1) ⋯ (s + k))`. -/
 private theorem integral_kernel {k : ℕ} (hk : 1 ≤ k) {c y : ℝ} (hc : 0 < c) (hy : 0 < y) :
     1 / (2 * π) * ∫ t : ℝ, (y : ℂ) ^ (-(c + t * I)) *
       (k ! / ∏ j ∈ Finset.range (k + 1), (c + t * I + j)) = ((max (1 - y) 0) ^ k : ℝ) := by
   let kern : ℝ → ℂ := fun u => ((max (1 - u) 0) ^ k : ℝ)
   have hkern : Continuous kern := by fun_prop
   have hind (s : ℂ) : (fun t : ℝ => (t : ℂ) ^ (s - 1) • kern t) =
-      fun t => (Iic (1 : ℝ)).indicator (fun t => (t : ℂ) ^ (s - 1) * (1 - (t : ℂ)) ^ ((k + 1 : ℂ) - 1)) t := by
+      fun t => (Iic (1 : ℝ)).indicator
+        (fun t => (t : ℂ) ^ (s - 1) * (1 - (t : ℂ)) ^ ((k + 1 : ℂ) - 1)) t := by
     funext t
     by_cases ht : t ≤ 1
     · rw [indicator_of_mem (mem_Iic.mpr ht)]
@@ -99,8 +114,8 @@ private theorem integral_kernel {k : ℕ} (hk : 1 ≤ k) {c y : ℝ} (hc : 0 < c
 
 /-! ## Moving the line of integration -/
 
-/-- Integrals over two vertical lines agree when the integrand is holomorphic on the closed strip and
-decays like `|Im s| ^ (-3 / 2)` there. -/
+/-- Integrals over two vertical lines agree when the integrand is holomorphic on the closed strip
+and decays like `|Im s| ^ (-3 / 2)` there. -/
 private theorem integral_line_eq {G : ℂ → ℂ} {σ τ L : ℝ} (hστ : σ ≤ τ)
     (hG : DifferentiableOn ℂ G {s | σ ≤ s.re ∧ s.re ≤ τ})
     (hb : ∀ s : ℂ, σ ≤ s.re → s.re ≤ τ → ‖G s‖ ≤ L * (1 + |s.im|) ^ (-(3 / 2) : ℝ)) :
@@ -155,8 +170,8 @@ private theorem lineTwo_re (t : ℝ) : (lineTwo t).re = 2 := by simp [lineTwo]
 private theorem cpow_div_neg {n X : ℝ} (hn : 0 < n) (hX : 0 < X) (s : ℂ) :
     ((n / X : ℝ) : ℂ) ^ (-s) = (n : ℂ) ^ (-s) * (X : ℂ) ^ s := by
   rw [div_eq_mul_inv, ofReal_mul, mul_cpow_ofReal_nonneg hn.le (inv_nonneg.mpr hX.le), ofReal_inv,
-    inv_cpow _ _ (by rw [arg_ofReal_of_nonneg hX.le]; exact Real.pi_ne_zero.symm), cpow_neg, cpow_neg,
-    inv_inv]
+    inv_cpow _ _ (by rw [arg_ofReal_of_nonneg hX.le]; exact Real.pi_ne_zero.symm), cpow_neg,
+    cpow_neg, inv_inv]
 
 /-- The kernel `X ^ (s + 1) / (s (s + 1))`. -/
 private noncomputable def rieszKernel (X : ℝ) (s : ℂ) : ℂ := (X : ℂ) ^ (s + 1) / (s * (s + 1))
@@ -464,7 +479,8 @@ theorem norm_tsum_smoothed_sub_le {a : ℕ → ℂ} {D : ℂ → ℂ} {ε : ℂ}
     exact ((hX _ (by linarith)).sub (hX _ hx0)).differentiableWithinAt
   have hGb (s : ℂ) (h1 : 1 / 2 + δ ≤ s.re) (h2 : s.re ≤ 2) {η α : ℝ} (hη : 0 ≤ η) (hη1 : η ≤ 1)
       (hα : 0 < α) (hα1 : α ≤ 1) : ‖G s‖ ≤
-        9 * h * (2 * x) ^ s.re * (4 * x) ^ η * (A * (B + 3 / α)) * (1 + |s.im|) ^ (α - (1 + η)) := by
+        9 * h * (2 * x) ^ s.re * (4 * x) ^ η * (A * (B + 3 / α)) *
+          (1 + |s.im|) ^ (α - (1 + η)) := by
     have h3 := norm_stepKernel_le hx hh hhx hη hη1 (s := s) (by linarith)
     have h4 := (hb s h1 h2).trans (mul_le_mul_of_nonneg_left
       (add_log_add_two_le (t := s.im) hα hα1 hB) hA)
@@ -496,7 +512,8 @@ theorem norm_tsum_smoothed_sub_le {a : ℕ → ℂ} {D : ℂ → ℂ} {ε : ℂ}
     rw [show (1 / (2 * π) : ℂ) = ((1 / (2 * π) : ℝ) : ℂ) by push_cast; rfl, norm_real,
       Real.norm_of_nonneg (by positivity)]
     exact one_div_le_one_div_of_le (by norm_num) (by linarith [Real.pi_gt_three])
-  calc _ ≤ 1 / 6 * (9 * h * (2 * x) ^ (1 / 2 + δ) * (4 * x) ^ (2 * δ) * (A * (B + 3 / δ)) * (2 / δ)) := by
+  calc _ ≤ 1 / 6 * (9 * h * (2 * x) ^ (1 / 2 + δ) * (4 * x) ^ (2 * δ) * (A * (B + 3 / δ)) *
+          (2 / δ)) := by
         gcongr
     _ = _ := by field_simp; ring
 

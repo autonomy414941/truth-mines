@@ -12,6 +12,20 @@ import Mathlib.NumberTheory.LSeries.HurwitzZetaValues
 
 /-!
 # The logarithmic derivative of a Dirichlet `L`-function near the critical line
+
+For `1 / 2 + δ ≤ Re s ≤ 2` the logarithmic derivative of `poleFreeLFunction χ` is at most
+`60 (1 + log N + log (|Im s| + 2)) / δ²` (`norm_logDeriv_poleFreeLFunction_le`), uniformly in the
+Dirichlet character `χ` modulo `N`.
+
+The proof bounds `poleFreeLFunction χ` polynomially in `N` and `|s|` by partial summation, bounds it
+from below on `Re s = 2`, and applies the Borel–Carathéodory theorem to its logarithm on a disc of
+radius `3 / 2` centred on that line. The logarithm exists because there are no zeros with
+`Re s > 1 / 2` (`poleFreeLFunction_ne_zero`).
+
+## References
+
+* H. Davenport, *Multiplicative Number Theory*, §§19, 20.
+* E. C. Titchmarsh, *The Theory of the Riemann Zeta-Function*, §§3.9, 14.2.
 -/
 
 @[expose] public section
@@ -27,8 +41,9 @@ private theorem norm_sum_sub_mean_le {N : ℕ} [NeZero N] (f : ZMod N → ℂ) (
     (m : ℕ) : ‖∑ k ∈ Finset.Icc 1 m, f k - (∑ a, f a) / N * m‖ ≤ 2 * N := by
   have hN : (N : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne N)
   have hrange : ∑ k ∈ Finset.range N, f k = ∑ a, f a := by
-    refine Finset.sum_bij' (fun k _ => (k : ZMod N)) (fun a _ => a.val) (fun _ _ => Finset.mem_univ _)
-      (fun a _ => Finset.mem_range.mpr a.val_lt) (fun k hk => ?_) (fun a _ => ?_) (fun _ _ => rfl)
+    refine Finset.sum_bij' (fun k _ => (k : ZMod N)) (fun a _ => a.val)
+      (fun _ _ => Finset.mem_univ _) (fun a _ => Finset.mem_range.mpr a.val_lt)
+      (fun k hk => ?_) (fun a _ => ?_) (fun _ _ => rfl)
     · exact ZMod.val_cast_of_lt (Finset.mem_range.mp hk)
     · exact ZMod.natCast_zmod_val a
   let S : ℕ → ℂ := fun m => ∑ k ∈ Finset.range (m + 1), f k
@@ -84,8 +99,8 @@ private theorem norm_sum_sub_mean_le {N : ℕ} [NeZero N] (f : ZMod N → ℂ) (
     _ ≤ 2 * N := by linarith
 
 /-- **Continuation by partial summation.** If `∑_{k ≤ m} f k = c m + O(B)`, then `(s - 1) L(f, s)`
-continues to a function on `Re s > 0` that is explicitly bounded there. The function `H` below is the
-Mellin transform of the remainder in the partial sums. -/
+continues to a function on `Re s > 0` that is explicitly bounded there. The function `H` below is
+the Mellin transform of the remainder in the partial sums. -/
 private theorem exists_continuation_of_partialSums (f : ℕ → ℂ) (c : ℂ) (B : ℝ) (hB : 0 ≤ B)
     (hf : ∀ m : ℕ, ‖∑ k ∈ Finset.Icc 1 m, f k - c * m‖ ≤ B) (hc : ‖c‖ ≤ 1)
     (hsum : ∀ s : ℂ, 1 < s.re → LSeriesSummable f s) :
@@ -156,7 +171,8 @@ private theorem exists_continuation_of_partialSums (f : ℕ → ℂ) (c : ℂ) (
     gcongr
   · have hs0 : 0 < s.re := by linarith
     have hs1 : s - 1 ≠ 0 := sub_ne_zero.mpr (by rintro rfl; simp at hs)
-    have hO : (fun n : ℕ => ∑ k ∈ Finset.Icc 1 n, f k) =O[atTop] fun n : ℕ => (n : ℝ) ^ (1 : ℝ) := by
+    have hO :
+        (fun n : ℕ => ∑ k ∈ Finset.Icc 1 n, f k) =O[atTop] fun n : ℕ => (n : ℝ) ^ (1 : ℝ) := by
       refine IsBigO.of_bound (B + 1) ?_
       filter_upwards [eventually_ge_atTop 1] with n hn
       have hn' : (1 : ℝ) ≤ n := by exact_mod_cast hn
@@ -258,7 +274,8 @@ private theorem half_le_norm_poleFreeLFunction {N : ℕ} [NeZero N] (χ : Dirich
   have hs1 : 1 < s.re := by linarith
   have hL : 1 / 2 ≤ ‖LFunction χ s‖ := by
     have hmul := LSeries.mul_mu_eq_one χ hs1
-    have hmu : ‖LSeries ((fun n : ℕ => χ n) * fun n => (ArithmeticFunction.moebius n : ℂ)) s‖ ≤ 2 := by
+    have hmu :
+        ‖LSeries ((fun n : ℕ => χ n) * fun n => (ArithmeticFunction.moebius n : ℂ)) s‖ ≤ 2 := by
       have hterm (n : ℕ) : ‖LSeries.term ((fun n : ℕ => χ n) *
           fun n => (ArithmeticFunction.moebius n : ℂ)) s n‖ ≤ 1 / (n : ℝ) ^ 2 := by
         rcases eq_or_ne n 0 with rfl | hn
@@ -347,8 +364,8 @@ private theorem norm_logDeriv_le_of_norm_le {f : ℂ → ℂ} {c z : ℂ} {R M �
     linarith [norm_sub_le_norm_sub_add_norm_sub w z c]
 
 /-- **The logarithmic derivative near the critical line.** For every Dirichlet character `χ` modulo
-`N` and `1 / 2 + δ ≤ Re s ≤ 2`, the logarithmic derivative of the pole-free `L`-function of `χ` is at
-most `60 (1 + log N + log (|Im s| + 2)) / δ²`. The proof uses that there are no zeros with
+`N` and `1 / 2 + δ ≤ Re s ≤ 2`, the logarithmic derivative of the pole-free `L`-function of `χ` is
+at most `60 (1 + log N + log (|Im s| + 2)) / δ²`. The proof uses that there are no zeros with
 `Re s > 1 / 2`. -/
 theorem norm_logDeriv_poleFreeLFunction_le {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N) {δ : ℝ}
     (hδ : 0 < δ) {s : ℂ} (hs : 1 / 2 + δ ≤ s.re) (hs2 : s.re ≤ 2) :
