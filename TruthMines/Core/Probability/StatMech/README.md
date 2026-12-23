@@ -158,6 +158,8 @@ only on `E`, because the edges off `E` are given by the boundary condition.
   the outside bounds the influence of every boundary condition.
 - [`Potts/GibbsMeasures.lean`](Potts/GibbsMeasures.lean): **the Gibbs measure is unique if and only
   if the spontaneous magnetization vanishes**, and the Gibbs measures on `ℤ^d` for `d ≥ 2`.
+- [`Potts/PlanarCriticalPoint.lean`](Potts/PlanarCriticalPoint.lean): the critical inverse
+  temperature `log (1 + √q)` **of the Potts model on `ℤ²`**.
 
 ## Sharpness
 
@@ -432,6 +434,8 @@ The Potts measures on a locally finite graph form a specification
    `q` for `β > β_c` (`existsUnique_isGibbsMeasure_of_lt`, `exists_injective_isGibbsMeasure_of_lt`).
    At `β_c`, the Gibbs measure is unique if and only if the spontaneous magnetization at the origin
    is `0` (`integerLattice_existsUnique_isGibbsMeasure_iff`).
+5. On `ℤ²`, there is exactly one Gibbs measure for `0 ≤ β < log (1 + √q)`, and there are at least `q`
+   for `β > log (1 + √q)` (`integerLattice_two_potts_phaseTransition`).
 
 Item 2 is due to Aizenman, Chayes, Chayes and Newman (1987). The proof is by the random-cluster
 expansion, for any boundary condition. Given the set of the vertices which are joined to the outside
