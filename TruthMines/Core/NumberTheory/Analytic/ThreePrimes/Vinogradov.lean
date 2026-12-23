@@ -64,7 +64,7 @@ private theorem eventually_mul_sqrt_lt (K : ℝ) : ∀ᶠ N : ℕ in atTop, K * 
     _ = N := Real.mul_self_sqrt (Nat.cast_nonneg N)
 
 /-- The error term for primes in progressions, uniformly for `q ≤ N` and `M ≤ N`. -/
-private theorem abs_sum_residueClass_sub_le' {N q b M : ℕ} (hq : 0 < q) (hqN : q ≤ N)
+theorem abs_sum_residueClass_sub_le_of_le {N q b M : ℕ} (hq : 0 < q) (hqN : q ≤ N)
     (hb : b.Coprime q) (hM : M ≤ N) :
     |∑ n ∈ Ioc 0 M, vonMangoldt.residueClass (b : ZMod q) n - M / q.totient| ≤
       2080000 * √N * (1 + Real.log N) ^ 4 := by
@@ -214,7 +214,7 @@ private theorem exists_eventually_abs_ternary_sub_le (A : ℕ) : ∃ C : ℝ, �
     linarith
   have hser' := hser N _ (Nat.floor_pos.2 hP)
   have e2 := (norm_integral_majorArcs_sub_ternary_le hN hP hPN fun q b hq hqP hb M hM ↦
-    abs_sum_residueClass_sub_le' hq (by exact_mod_cast hqP.trans hPN') hb hM).trans
+    abs_sum_residueClass_sub_le_of_le hq (by exact_mod_cast hqP.trans hPN') hb hM).trans
       (majorArcs_error_le hNr hℓ (hpow₂ N hN))
   have e3 := (norm_integral_linearExpSum_cube_sub_le hN (by positivity) hδ).trans
     (singularIntegral_error_le hN1 hℓ hK₂.le (hpow₂ N hN))
@@ -249,7 +249,7 @@ theorem ternary_vonMangoldt_asymptotic (A : ℕ) :
 /-! ### Removing the proper prime powers -/
 
 /-- The sum of `Λ` over the proper prime powers up to `N`. -/
-private theorem sum_vonMangoldt_not_prime_le {N : ℕ} (hN : 0 < N) :
+theorem sum_vonMangoldt_not_prime_le {N : ℕ} (hN : 0 < N) :
     ∑ n ∈ range (N + 1), (if n.Prime then 0 else Λ n) ≤ 2 * √N * Real.log N := by
   have h1 := Chebyshev.psi_sub_theta_le (show (1 : ℝ) ≤ N by exact_mod_cast hN)
   rw [Chebyshev.psi_sub_theta_eq_sum_not_prime, Nat.floor_natCast, sum_filter] at h1

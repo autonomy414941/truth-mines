@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Data.Nat.Totient
 public import Mathlib.Topology.Algebra.InfiniteSum.Defs
 public import TruthMines.Core.NumberTheory.Analytic.ThreePrimes.RamanujanSum
@@ -66,7 +67,8 @@ private theorem isMultiplicative_ternaryCoeff (N : ℕ) : (ternaryCoeff N).IsMul
 
 /-! ### Lower bound for Euler's function -/
 
-private theorem one_div_card_le_prod (s : Finset ℕ) (hs : ∀ p ∈ s, 2 ≤ p) :
+/-- For a finite set `s` of integers at least `2`, `∏_{p ∈ s} (1 - 1 / p) ≥ 1 / (|s| + 1)`. -/
+theorem one_div_card_le_prod (s : Finset ℕ) (hs : ∀ p ∈ s, 2 ≤ p) :
     1 / ((#s : ℝ) + 1) ≤ ∏ p ∈ s, (1 - (p : ℝ)⁻¹) := by
   induction s using Finset.induction_on_max with
   | empty => simp
@@ -93,7 +95,17 @@ private theorem one_div_card_le_prod (s : Finset ℕ) (hs : ∀ p ∈ s, 2 ≤ p
       _ ≤ _ := mul_le_mul h5 (ih fun p hp ↦ hs p (mem_insert_of_mem hp)) (by positivity)
           (le_trans (by positivity) h5)
 
-private theorem rpow_le_totient {q : ℕ} (hq : 0 < q) :
+/-- An integer `q ≥ 1` has at most `log q / log 2` prime factors. -/
+theorem card_primeFactors_mul_log_two_le {q : ℕ} (hq : 0 < q) :
+    #q.primeFactors * Real.log 2 ≤ Real.log q := by
+  have h3 : 2 ^ #q.primeFactors ≤ q :=
+    (pow_card_le_prod _ _ _ fun p hp ↦ (Nat.prime_of_mem_primeFactors hp).two_le).trans
+      (Nat.le_of_dvd hq (Nat.prod_primeFactors_dvd q))
+  rw [← Real.log_pow]
+  exact Real.log_le_log (by positivity) (by exact_mod_cast h3)
+
+/-- `φ(q) ≥ q^{7/8} / 13`. -/
+theorem rpow_le_totient {q : ℕ} (hq : 0 < q) :
     (q : ℝ) ^ (7 / 8 : ℝ) ≤ 13 * q.totient := by
   have hqr : (0 : ℝ) < q := by exact_mod_cast hq
   have hq1 : (1 : ℝ) ≤ q := by exact_mod_cast hq
@@ -104,12 +116,7 @@ private theorem rpow_le_totient {q : ℕ} (hq : 0 < q) :
     exact h'
   have h2 := one_div_card_le_prod q.primeFactors fun p hp ↦
     (Nat.prime_of_mem_primeFactors hp).two_le
-  have h3 : 2 ^ #q.primeFactors ≤ q :=
-    (pow_card_le_prod _ _ _ fun p hp ↦ (Nat.prime_of_mem_primeFactors hp).two_le).trans
-      (Nat.le_of_dvd hq (Nat.prod_primeFactors_dvd q))
-  have h4 : #q.primeFactors * Real.log 2 ≤ Real.log q := by
-    rw [← Real.log_pow]
-    exact Real.log_le_log (by positivity) (by exact_mod_cast h3)
+  have h4 := card_primeFactors_mul_log_two_le hq
   have h5 : Real.log q ≤ 8 * (q : ℝ) ^ (1 / 8 : ℝ) := by
     have h := Real.log_le_rpow_div hqr.le (by norm_num : (0 : ℝ) < 1 / 8)
     linarith
@@ -267,13 +274,14 @@ private theorem half_le_prod_Icc (m : ℕ) (hm : 2 ≤ m) :
   rw [h, div_le_div_iff₀ (by norm_num) (by linarith)]
   linarith
 
-/-- **The singular series is at least `1` for odd `N`.** -/
-theorem one_le_ternarySingularSeries {N : ℕ} (hN : Odd N) : 1 ≤ ternarySingularSeries N := by
-  rw [ternarySingularSeries_eq_tsum]
+/-- An infinite product over the primes is at least `1` if its factor at `2` is `2` and its factor at
+every odd prime `p` is at least `1 - (p - 1)⁻²`. -/
+theorem one_le_of_hasProd_primes {f : ℕ → ℝ} {a : ℝ}
+    (hf : HasProd (fun p : Nat.Primes ↦ f p) a) (h2 : f 2 = 2)
+    (h3 : ∀ p : ℕ, 3 ≤ p → 1 - 1 / ((p : ℝ) - 1) ^ 2 ≤ f p) : 1 ≤ a := by
   let two : Nat.Primes := ⟨2, Nat.prime_two⟩
-  refine ge_of_tendsto (hasProd_ternaryLocalFactor N)
-    ((Filter.eventually_ge_atTop {two}).mono fun s hs ↦ ?_)
-  have h2 : two ∈ s := hs (mem_singleton_self two)
+  refine ge_of_tendsto hf ((Filter.eventually_ge_atTop {two}).mono fun s hs ↦ ?_)
+  have hmem : two ∈ s := hs (mem_singleton_self two)
   have hge : ∀ p ∈ s.erase two, 3 ≤ (p : ℕ) := fun p hp ↦ by
     have h3 := p.2.two_le
     have h4 : (p : ℕ) ≠ 2 := fun h ↦ (mem_erase.1 hp).1 (Subtype.ext h)
@@ -286,7 +294,7 @@ theorem one_le_ternarySingularSeries {N : ℕ} (hN : Odd N) : 1 ≤ ternarySingu
       nlinarith
     have h4 : 0 ≤ 1 / ((p : ℝ) - 1) ^ 2 := by positivity
     constructor <;> linarith
-  have hlow : (1 : ℝ) / 2 ≤ ∏ p ∈ s.erase two, ternaryLocalFactor N p := by
+  have hlow : (1 : ℝ) / 2 ≤ ∏ p ∈ s.erase two, f p := by
     calc (1 : ℝ) / 2 ≤ ∏ p ∈ Icc 3 (2 + ∑ p ∈ s, (p : ℕ)), (1 - 1 / (((p : ℕ) : ℝ) - 1) ^ 2) :=
           half_le_prod_Icc _ (by omega)
       _ ≤ ∏ p ∈ (s.erase two).map ⟨fun p : Nat.Primes ↦ (p : ℕ), Subtype.val_injective⟩,
@@ -302,25 +310,29 @@ theorem one_le_ternarySingularSeries {N : ℕ} (hN : Odd N) : 1 ≤ ternarySingu
           · exact (hfac p (mem_Icc.1 hp).1).1
           · exact (hfac p (mem_Icc.1 hp).1).2
       _ = ∏ p ∈ s.erase two, (1 - 1 / (((p : ℕ) : ℝ) - 1) ^ 2) := by rw [prod_map]; rfl
-      _ ≤ _ := by
-          refine prod_le_prod₀ (fun p hp ↦ (hfac _ (hge p hp)).1) fun p hp ↦ ?_
-          have hpr : (3 : ℝ) ≤ (p : ℕ) := by exact_mod_cast hge p hp
-          rw [ternaryLocalFactor]
-          split_ifs
-          · exact le_rfl
-          · have h3 : 0 ≤ 1 / (((p : ℕ) : ℝ) - 1) ^ 2 := by positivity
-            have h4 : 0 ≤ 1 / (((p : ℕ) : ℝ) - 1) ^ 3 := by
-              have : (0 : ℝ) ≤ (p : ℕ) - 1 := by linarith
-              positivity
-            linarith
-  have h2N : ¬ 2 ∣ N := by
-    rw [← even_iff_two_dvd]
-    exact Nat.not_even_iff_odd.2 hN
-  have htwo : ternaryLocalFactor N (two : ℕ) = 2 := by
-    change ternaryLocalFactor N 2 = 2
+      _ ≤ _ := prod_le_prod₀ (fun p hp ↦ (hfac _ (hge p hp)).1) fun p hp ↦ h3 p (hge p hp)
+  have htwo : f (two : ℕ) = 2 := h2
+  rw [← mul_prod_erase s _ hmem, htwo]
+  linarith
+
+/-- **The singular series is at least `1` for odd `N`.** -/
+theorem one_le_ternarySingularSeries {N : ℕ} (hN : Odd N) : 1 ≤ ternarySingularSeries N := by
+  rw [ternarySingularSeries_eq_tsum]
+  refine one_le_of_hasProd_primes (f := ternaryLocalFactor N) (hasProd_ternaryLocalFactor N) ?_
+    fun p hp ↦ ?_
+  · have h2N : ¬ 2 ∣ N := by
+      rw [← even_iff_two_dvd]
+      exact Nat.not_even_iff_odd.2 hN
     rw [ternaryLocalFactor, ite_eq_right h2N]
     norm_num
-  rw [← mul_prod_erase s _ h2, htwo]
-  linarith
+  · have hpr : (3 : ℝ) ≤ p := by exact_mod_cast hp
+    rw [ternaryLocalFactor]
+    split_ifs
+    · exact le_rfl
+    · have h3 : 0 ≤ 1 / ((p : ℝ) - 1) ^ 2 := by positivity
+      have h4 : 0 ≤ 1 / ((p : ℝ) - 1) ^ 3 := by
+        have : (0 : ℝ) ≤ p - 1 := by linarith
+        positivity
+      linarith
 
 end TruthMines.Core.NumberTheory.Analytic
