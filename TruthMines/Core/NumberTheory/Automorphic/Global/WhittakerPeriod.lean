@@ -259,6 +259,30 @@ def finitePlaceInversionEmbed (n : ℕ) (v : FinPlace K) :
     (Subgroup.inclusion (Whittaker.Exhaustion.longestInversion_eq_upperUnipotent
       (F := (Place.fin v).Completion) (n := n)).le)
 
+/-- The simple-root coordinate sum commutes with the standard local
+unipotent inclusion at every actual place, including the infinite places. -/
+theorem globalSimpleRootSum_placeUnipotentEmbed (n : ℕ) (v : Place K)
+    (u : Gn.N n v.Completion) :
+    globalSimpleRootSum (placeUnipotentEmbed n v u) = Adele.single v (globalSimpleRootSum u) := by
+  dsimp [globalSimpleRootSum, placeUnipotentEmbed]
+  rw [map_sum]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  have hne : (⟨i.val, by omega⟩ : Fin n) ≠ ⟨i.val + 1, by omega⟩ := by
+    intro h
+    have hv := congrArg Fin.val h
+    dsimp at hv
+    omega
+  exact placeGLEmbed_apply_entry_eq_single n v u.val _ _ hne
+
+/-- The scalar restriction is the actual local additive character of
+the simple-root coordinate sum. In particular the infinite components use
+the real or complex trace normalization of `Place.psi`. -/
+theorem globalGenericChar_placeUnipotentEmbed (n : ℕ) (v : Place K)
+    (u : Gn.N n v.Completion) :
+    (globalGenericChar n K (placeUnipotentEmbed n v u) : ℂ) =
+      v.psi (globalSimpleRootSum u) := by
+  rw [globalGenericChar_val, globalSimpleRootSum_placeUnipotentEmbed, Adele.psi_single]
+
 /-- Local–global compatibility: restricting `globalGenericChar n K` to any finite place
 `v : FinPlace K` recovers `Whittaker.StandardCharacter.standardGenericCharacter v`. -/
 theorem globalGenericChar_comp_finitePlaceInversionEmbed (n : ℕ) (v : FinPlace K) :
@@ -266,23 +290,14 @@ theorem globalGenericChar_comp_finitePlaceInversionEmbed (n : ℕ) (v : FinPlace
       Whittaker.StandardCharacter.standardGenericCharacter (n := n) v := by
   ext u
   rw [MonoidHom.comp_apply, globalGenericChar_val]
-  change Adele.psi (globalSimpleRootSum (finitePlaceInversionEmbed n v u)) =
+  let w : Gn.N n (Place.fin v).Completion :=
+    ⟨u.val, Whittaker.Exhaustion.longestInversion_eq_upperUnipotent
+      (F := (Place.fin v).Completion) (n := n) ▸ u.property⟩
+  change Adele.psi (globalSimpleRootSum (placeUnipotentEmbed n (Place.fin v) w)) =
     (Place.fin v).psi (Whittaker.StandardCharacter.simpleRootSum u)
-  have hsum : globalSimpleRootSum (finitePlaceInversionEmbed n v u) =
-      Adele.single (Place.fin v)
-        (globalSimpleRootSum
-          ⟨u.val, Whittaker.Exhaustion.longestInversion_eq_upperUnipotent
-            (F := (Place.fin v).Completion) (n := n) ▸ u.property⟩) := by
-    dsimp [globalSimpleRootSum, finitePlaceInversionEmbed, placeUnipotentEmbed]
-    rw [map_sum]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    have hne : (⟨i.val, by omega⟩ : Fin n) ≠ ⟨i.val + 1, by omega⟩ := by
-      intro h
-      have hv := congrArg Fin.val h
-      dsimp at hv
-      omega
-    exact placeGLEmbed_apply_entry_eq_single n (Place.fin v) u.val _ _ hne
-  rw [hsum, Adele.psi_single, globalSimpleRootSum_eq_simpleRootSum]
+  rw [globalSimpleRootSum_placeUnipotentEmbed, Adele.psi_single]
+  dsimp only [w]
+  rw [globalSimpleRootSum_eq_simpleRootSum]
 
 /-- The local restriction of the global generic character is the canonical
 finite-place character on the actual upper unipotent group. -/
