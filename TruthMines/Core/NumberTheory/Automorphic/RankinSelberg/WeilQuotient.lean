@@ -7,6 +7,7 @@ public import TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.GLMeasure
 public import Mathlib.MeasureTheory.Constructions.Polish.Basic
 public import Mathlib.Topology.Algebra.ProperAction.Basic
 public import Mathlib.Topology.Metrizable.Urysohn
+import TruthMines.Core.MeasureTheory.FactorizationHaar
 
 /-!
 # Normalized Weil integration on finite-place Whittaker quotients
