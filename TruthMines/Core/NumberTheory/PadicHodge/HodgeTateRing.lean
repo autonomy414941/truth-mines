@@ -116,8 +116,6 @@ noncomputable def monomial (n : ℤ) (a : ℂ_[p]) : BHodgeTate p := AddMonoidAl
 theorem ext {x y : BHodgeTate p} (h : ∀ n, x.coeff n = y.coeff n) : x = y :=
   LaurentPolynomial.ext h
 
-@[simp] theorem coeff_zero (n : ℤ) : (0 : BHodgeTate p).coeff n = 0 := rfl
-
 @[simp] theorem coeff_sub (x y : BHodgeTate p) (n : ℤ) :
     (x - y).coeff n = x.coeff n - y.coeff n := rfl
 

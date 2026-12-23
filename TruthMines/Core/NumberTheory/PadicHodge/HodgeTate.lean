@@ -165,6 +165,47 @@ theorem exact_mulLeft_thetaLinear :
   rw [h1, ker_thetaDeRhamAlgHom, irreducible_periodT.maximalIdeal_eq, Ideal.mem_span_singleton]
   exact ⟨fun ⟨w, hw⟩ ↦ ⟨w, hw.symm⟩, fun ⟨w, hw⟩ ↦ ⟨w, hw.symm⟩⟩
 
+/-- The map `Fil^i B_dR → B_HT`, `t^i y ↦ θ(y) t^i`, where `Fil^i B_dR = t^i B_dR⁺`. -/
+noncomputable def symbolBDeRham (i : ℤ) : LinearMap.range (mulPeriodPow K i) →ₗ[K] BHodgeTate p :=
+  ((monomialLinear K i).comp (thetaLinear K)).comp
+    (LinearEquiv.ofInjective _ (mulPeriodPow_injective K i)).symm.toLinearMap
+
+theorem symbolBDeRham_rangeRestrict (i : ℤ) (y : B⁺) :
+    symbolBDeRham K i ((mulPeriodPow K i).rangeRestrict y) =
+      BHodgeTate.monomial i (thetaLinear K y) :=
+  congrArg (fun z ↦ BHodgeTate.monomial i (thetaLinear K z))
+    ((LinearEquiv.ofInjective _ (mulPeriodPow_injective K i)).symm_apply_apply y)
+
+/-- The kernel of `Fil^i B_dR → B_HT` is `Fil^(i+1) B_dR`. -/
+theorem symbolBDeRham_eq_zero_iff (i : ℤ) (x : LinearMap.range (mulPeriodPow K i)) :
+    symbolBDeRham K i x = 0 ↔ (x : B) ∈ LinearMap.range (mulPeriodPow K (i + 1)) := by
+  obtain ⟨y, rfl⟩ := (mulPeriodPow K i).surjective_rangeRestrict x
+  have h : BHodgeTate.monomial i (thetaLinear K y) = 0 ↔ thetaLinear K y = 0 := by
+    refine ⟨fun h ↦ ?_, fun h ↦ h ▸ map_zero (monomialLinear K i)⟩
+    have h1 := (BHodgeTate.coeff_monomial i i (thetaLinear K y)).symm.trans
+      (congrArg (BHodgeTate.coeff · i) h)
+    rwa [ite_eq_left rfl] at h1
+  rw [symbolBDeRham_rangeRestrict, h, exact_mulLeft_thetaLinear K y, mulPeriodPow_succ]
+  exact ⟨fun ⟨w, hw⟩ ↦ ⟨w, congrArg (mulPeriodPow K i) hw⟩,
+    fun ⟨w, hw⟩ ↦ ⟨w, mulPeriodPow_injective K i hw⟩⟩
+
+/-- The images of the maps `Fil^i B_dR → B_HT` are independent. -/
+theorem iSupIndep_range_symbolBDeRham :
+    iSupIndep fun i ↦ LinearMap.range (symbolBDeRham K i) := by
+  intro i
+  have h : (⨆ (j) (_ : j ≠ i), LinearMap.range (symbolBDeRham K j)) ≤
+      LinearMap.ker (coeffLinear K i) := by
+    refine iSup₂_le fun j hj ↦ ?_
+    rintro _ ⟨x, rfl⟩
+    exact (BHodgeTate.coeff_monomial j i _).trans (ite_eq_right hj)
+  refine Submodule.disjoint_def.2 fun x ⟨y, hy⟩ hx ↦ ?_
+  have h1 := h hx
+  rw [LinearMap.mem_ker, ← hy] at h1
+  have h2 := (BHodgeTate.coeff_monomial i i _).symm.trans h1
+  rw [ite_eq_left rfl] at h2
+  rw [← hy]
+  exact (congrArg (BHodgeTate.monomial i) h2).trans (map_zero (monomialLinear K i))
+
 variable [FiniteDimensional ℚ_[p] K] {V : Type*} [AddCommGroup V] [Module ℚ_[p] V]
   [FiniteDimensional ℚ_[p] V] (ρ : Representation ℚ_[p] K.fixingSubgroup V)
 
@@ -178,16 +219,18 @@ abbrev IsHodgeTate : Prop := IsAdmissible K (BHodgeTate p) ρ
 /-- `dim_K D_dR(V) ≤ dim_K D_HT(V)`. -/
 theorem finrank_deRhamModule_le_finrank_hodgeTateModule :
     finrank K (deRhamModule K ρ) ≤ finrank K (hodgeTateModule K ρ) := by
-  refine finrank_periodModule_le_of_filtration (mulPeriodPow_succ K) (mulPeriodPow_injective K)
-    (exists_mem_range_mulPeriodPow K) (fun b ↦ eq_zero_of_forall_mem_range_mulPeriodPow K)
-    (θ := thetaLinear K) (thetaDeRhamAlgHom_surjective p) (exact_mulLeft_thetaLinear K)
-    (monomialLinear K) (coeffLinear K) (fun i ↦ LinearMap.ext fun x ↦ ?_)
-    (fun i j hij ↦ LinearMap.ext fun x ↦ ?_) (fun i g y ↦ ?_) ρ
-  · exact (BHodgeTate.coeff_monomial i i x).trans (ite_eq_left rfl)
-  · exact (BHodgeTate.coeff_monomial j i x).trans (ite_eq_right hij.symm)
-  · exact ⟨_, smul_mulPeriodPow K i g y, smul_monomial_theta K i g y⟩
+  refine finrank_periodModule_le_of_filtration (Fil := fun i ↦ LinearMap.range (mulPeriodPow K i))
+    (antitone_int_of_succ_le fun i ↦ ?_) (exists_mem_range_mulPeriodPow K)
+    (fun b ↦ eq_zero_of_forall_mem_range_mulPeriodPow K) (symbolBDeRham K)
+    (symbolBDeRham_eq_zero_iff K) (iSupIndep_range_symbolBDeRham K) (fun i g x ↦ ?_) ρ
+  · rw [mulPeriodPow_succ]
+    exact LinearMap.range_comp_le_range _ _
+  · obtain ⟨y, rfl⟩ := (mulPeriodPow K i).surjective_rangeRestrict x
+    refine ⟨(mulPeriodPow K i).rangeRestrict _, (smul_mulPeriodPow K i g y).symm, ?_⟩
+    rw [symbolBDeRham_rangeRestrict, symbolBDeRham_rangeRestrict]
+    exact (smul_monomial_theta K i g y).symm
 
-/-- **De Rham representations are Hodge–Tate** (Fontaine, 3.8). -/
+/-- **De Rham representations are Hodge–Tate** (Fontaine, 3.8 i), first assertion). -/
 theorem IsDeRham.isHodgeTate (h : IsDeRham K ρ) : IsHodgeTate K ρ :=
   (isAdmissible_iff_finrank_eq ρ).2 (le_antisymm (finrank_periodModule_le ρ)
     (((isDeRham_iff_finrank_eq K ρ).1 h).symm.trans_le

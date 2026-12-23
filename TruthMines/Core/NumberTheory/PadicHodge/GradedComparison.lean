@@ -6,19 +6,19 @@ public import TruthMines.Core.NumberTheory.PadicHodge.RegularRing
 /-!
 # Comparison of `D_B` for a filtered ring and its graded ring
 
-Let `B` be a ring with an action of a group `G` and a separated, exhaustive, decreasing filtration
-`Fil^i B`, `i ∈ ℤ`, stable under `G`, and let `B'` be a graded ring whose component of degree `i`
-is `Fil^i B / Fil^(i+1) B`. For a representation `V` of `G` such that `D_B(V)` and `D_B'(V)` are
-finite-dimensional, `dim D_B(V) ≤ dim D_B'(V)` (`finrank_periodModule_le_of_filtration`). This is
-used for `B = B_dR` and `B' = B_HT`.
+Let `B` be a ring with an action of a group `G`, and let `Fil^i B`, `i ∈ ℤ`, be a separated,
+exhaustive, decreasing filtration of `B` by subspaces stable under `G`. Let `B'` be a second ring
+with an action of `G`, which contains the quotients `Fil^i B / Fil^(i+1) B`, equivariantly, as
+independent subspaces; for instance, the graded ring of `B`. For a representation `V` of `G` such
+that `D_B(V)` and `D_B'(V)` are finite-dimensional, `dim D_B(V) ≤ dim D_B'(V)`
+(`finrank_periodModule_le_of_filtration`). This is used for `B = B_dR` and `B' = B_HT`.
 
-The filtration is given in the form which occurs for `B_dR`. All the `Fil^i B` are images of one
-module `A` under injective maps `m i` with `m (i + 1) = m i ∘ τ`, and all the quotients are
-`C = A / τ A`. The ring `B'` contains `C` in every degree, through the maps `s i`.
+The embeddings of the quotients are given as linear maps `σ i : Fil^i B → B'` with kernel
+`Fil^(i+1) B`. The multiplication of `B` need not respect the filtration.
 
-For the proof, put `Fil^i D_B(V) = D_B(V) ∩ (Fil^i B ⊗ V)`. The projection to degree `i` maps
-`Fil^i D_B(V)` to the elements of degree `i` of `D_B'(V)`, with kernel `Fil^(i+1) D_B(V)`. The
-dimensions are then added over `i`.
+For the proof, put `Fil^i D_B(V) = D_B(V) ∩ (Fil^i B ⊗ V)`. The map `σ i` sends `Fil^i D_B(V)` to
+the elements of degree `i` of `D_B'(V)`, with kernel `Fil^(i+1) D_B(V)`. The dimensions are then
+added over `i`.
 -/
 
 @[expose] public section
@@ -58,78 +58,80 @@ theorem finrank_add_finrank_le_of_chain {K X Y : Type*} [Field K] [AddCommGroup 
 
 section Filtration
 
-variable {E G F B B' A C : Type*} [Field E] [Group G] [Field F] [Algebra E F]
+variable {E G F B B' : Type*} [Field E] [Group G] [Field F] [Algebra E F]
   [CommRing B] [Algebra E B] [Algebra F B] [IsScalarTower E F B]
   [MulSemiringAction G B] [SMulCommClass G E B] [SMulCommClass G F B]
   [CommRing B'] [Algebra E B'] [Algebra F B'] [IsScalarTower E F B']
   [MulSemiringAction G B'] [SMulCommClass G E B'] [SMulCommClass G F B']
-  [AddCommGroup A] [Module F A] [Module E A] [IsScalarTower E F A]
-  {V : Type*} [AddCommGroup V] [Module E V]
-  {m : ℤ → A →ₗ[F] B} {τ : A →ₗ[F] A}
+  {V : Type*} [AddCommGroup V] [Module E V] {Fil : ℤ → Submodule F B}
 
-variable (E V m) in
-/-- The subspace `Fil^i B ⊗ V` of `B ⊗ V`, where `Fil^i B` is the image of `m i`. -/
-noncomputable def filTensor (i : ℤ) : Submodule F (B ⊗[E] V) := LinearMap.range (rTensor E V (m i))
+variable (E V) in
+/-- For a subspace `N` of `B`, the subspace `N ⊗ V` of `B ⊗ V`. -/
+noncomputable def subspaceTensor (N : Submodule F B) : Submodule F (B ⊗[E] V) :=
+  LinearMap.range (rTensor E V N.subtype)
 
-/-- The filtration `Fil^i B ⊗ V` is decreasing. -/
-theorem filTensor_antitone (hτ : ∀ i, m (i + 1) = (m i).comp τ) : Antitone (filTensor E V m) := by
-  refine antitone_int_of_succ_le fun i ↦ ?_
-  rintro _ ⟨y, rfl⟩
-  exact ⟨rTensor E V τ y, by rw [hτ, rTensor_comp]; rfl⟩
+theorem subspaceTensor_mono : Monotone (subspaceTensor E V : Submodule F B → _) := by
+  rintro N N' h _ ⟨y, rfl⟩
+  refine ⟨rTensor E V (Submodule.inclusion h) y, ?_⟩
+  rw [← LinearMap.comp_apply, ← rTensor_comp, Submodule.subtype_comp_inclusion]
 
 /-- If the filtration of `B` is exhaustive, then so is the one of `B ⊗ V`. -/
-theorem exists_mem_filTensor (hτ : ∀ i, m (i + 1) = (m i).comp τ)
-    (hm : ∀ b, ∃ i, b ∈ LinearMap.range (m i)) (x : B ⊗[E] V) : ∃ i, x ∈ filTensor E V m i := by
+theorem exists_mem_subspaceTensor (hFil : Antitone Fil) (hsup : ∀ b, ∃ i, b ∈ Fil i)
+    (x : B ⊗[E] V) : ∃ i, x ∈ subspaceTensor E V (Fil i) := by
   induction x with
   | tmul b v =>
-    obtain ⟨i, a, rfl⟩ := hm b
-    exact ⟨i, a ⊗ₜ v, rfl⟩
+    obtain ⟨i, hi⟩ := hsup b
+    exact ⟨i, (⟨b, hi⟩ : Fil i) ⊗ₜ v, rfl⟩
   | add x y hx hy =>
     obtain ⟨i, hi⟩ := hx
     obtain ⟨j, hj⟩ := hy
-    exact ⟨min i j, add_mem (filTensor_antitone hτ (min_le_left i j) hi)
-      (filTensor_antitone hτ (min_le_right i j) hj)⟩
+    exact ⟨min i j, add_mem (subspaceTensor_mono (hFil (min_le_left i j)) hi)
+      (subspaceTensor_mono (hFil (min_le_right i j)) hj)⟩
 
 /-- If the filtration of `B` is separated, then so is the one of `B ⊗ V`. -/
-theorem eq_zero_of_forall_mem_filTensor
-    (hm : ∀ b, (∀ i, b ∈ LinearMap.range (m i)) → b = 0) {x : B ⊗[E] V}
-    (hx : ∀ i, x ∈ filTensor E V m i) : x = 0 := by
+theorem eq_zero_of_forall_mem_subspaceTensor (hinf : ∀ b, (∀ i, b ∈ Fil i) → b = 0)
+    {x : B ⊗[E] V} (hx : ∀ i, x ∈ subspaceTensor E V (Fil i)) : x = 0 := by
   have e := Module.Free.chooseBasis E V
   refine (Algebra.TensorProduct.basis B e).repr.injective (Finsupp.ext fun j ↦ ?_)
   rw [map_zero, Finsupp.zero_apply]
-  refine hm _ fun i ↦ ?_
+  refine hinf _ fun i ↦ ?_
   obtain ⟨y, rfl⟩ := hx i
   clear hx
   induction y with
   | tmul a v =>
-    refine ⟨e.repr v j • a, ?_⟩
-    rw [LinearMap.map_smul_of_tower, rTensor_tmul, Algebra.TensorProduct.basis_repr_tmul]
-    simp [Algebra.smul_def, mul_comm]
+    rw [rTensor_tmul, Algebra.TensorProduct.basis_repr_tmul]
+    have h : ((e.repr v j • a : Fil i) : B) ∈ Fil i := (e.repr v j • a : Fil i).2
+    simpa [Algebra.smul_def, mul_comm] using h
   | add x y hx hy =>
     rw [map_add, map_add, Finsupp.add_apply]
     exact add_mem hx hy
 
-/-- Let `B` have the separated and exhaustive filtration `Fil^i B = m i (A)`, with
-`m (i + 1) = m i ∘ τ`, and let `θ : A → C` be surjective with kernel `τ A`, so that `C` is every
-quotient of the filtration. Let `B'` contain `C` in every degree `i`, through `s i`, with
-projections `c i`. If the maps `m i y ↦ s i (θ y)` are equivariant, then
-`dim D_B(V) ≤ dim D_B'(V)`. -/
-theorem finrank_periodModule_le_of_filtration (hτ : ∀ i, m (i + 1) = (m i).comp τ)
-    (hinj : ∀ i, Function.Injective (m i))
-    (hm : ∀ b, ∃ i, b ∈ LinearMap.range (m i))
-    (hm' : ∀ b, (∀ i, b ∈ LinearMap.range (m i)) → b = 0)
-    [AddCommGroup C] [Module F C] [Module E C] [IsScalarTower E F C]
-    {θ : A →ₗ[F] C} (hθ : Function.Surjective θ) (hex : Function.Exact τ θ)
-    (s : ℤ → C →ₗ[F] B') (c : ℤ → B' →ₗ[F] C) (hc : ∀ i, (c i).comp (s i) = LinearMap.id)
-    (hc' : ∀ i j, i ≠ j → (c i).comp (s j) = 0)
-    (hG : ∀ i (g : G) y, ∃ y', g • m i y = m i y' ∧ g • s i (θ y) = s i (θ y'))
+/-- Let `Fil` be a decreasing, exhaustive and separated filtration of `B` by subspaces. For every
+`i`, let `σ i : Fil i → B'` be a linear map with kernel `Fil (i + 1)`, and suppose that the images
+of the `σ i` are independent. Suppose that the group `G` stabilizes the filtration, and that the
+maps `σ i` are equivariant. Then `dim D_B(V) ≤ dim D_B'(V)`, if both are finite-dimensional. -/
+theorem finrank_periodModule_le_of_filtration (hFil : Antitone Fil)
+    (hsup : ∀ b, ∃ i, b ∈ Fil i) (hinf : ∀ b, (∀ i, b ∈ Fil i) → b = 0)
+    (σ : ∀ i, Fil i →ₗ[F] B') (hker : ∀ i (x : Fil i), σ i x = 0 ↔ (x : B) ∈ Fil (i + 1))
+    (hind : iSupIndep fun i ↦ LinearMap.range (σ i))
+    (hG : ∀ i (g : G) (x : Fil i), ∃ y : Fil i, (y : B) = g • (x : B) ∧ σ i y = g • σ i x)
     (ρ : Representation E G V) [FiniteDimensional F (periodModule F B ρ)]
     [FiniteDimensional F (periodModule F B' ρ)] :
     finrank F (periodModule F B ρ) ≤ finrank F (periodModule F B' ρ) := by
   -- the filtration of `D_B(V)`
   let W (i : ℤ) : Submodule F (periodModule F B ρ) :=
-    (filTensor E V m i).comap (Submodule.subtype _)
-  have hW : Antitone W := fun i j hij x hx ↦ filTensor_antitone hτ hij hx
+    (subspaceTensor E V (Fil i)).comap (Submodule.subtype _)
+  have hW : Antitone W := fun i j hij x hx ↦ subspaceTensor_mono (hFil hij) hx
+  -- `c i` is a projection from `B'` to the image of `σ i`
+  have hc (i : ℤ) : ∃ c : B' →ₗ[F] LinearMap.range (σ i),
+      c.comp (σ i) = (σ i).rangeRestrict ∧ ∀ j ≠ i, c.comp (σ j) = 0 := by
+    obtain ⟨Q, hQ, hQ'⟩ := (hind i).symm.exists_isCompl
+    refine ⟨Submodule.projectionOnto _ Q hQ'.symm, LinearMap.ext fun x ↦ ?_,
+      fun j hj ↦ LinearMap.ext fun x ↦ ?_⟩
+    · exact Submodule.projectionOnto_apply_left hQ'.symm ((σ i).rangeRestrict x)
+    · exact Submodule.projectionOnto_apply_of_mem_right hQ'.symm
+        (hQ (Submodule.mem_iSup_of_mem j (Submodule.mem_iSup_of_mem hj ⟨x, rfl⟩)))
+  choose c hc hc' using hc
   -- the elements of `D_B'(V)` of degree less than `i`
   let S (i : ℤ) : Submodule F (B' ⊗[E] V) :=
     periodModule F B' ρ ⊓ ⨅ n : {n // i ≤ n}, LinearMap.ker (rTensor E V (c n))
@@ -137,42 +139,45 @@ theorem finrank_periodModule_le_of_filtration (hτ : ∀ i, m (i + 1) = (m i).co
   have (i : ℤ) : FiniteDimensional F (S i) := Submodule.finiteDimensional_of_le (hSD i)
   have step (i : ℤ) : finrank F (W i) + finrank F (S i) ≤
       finrank F (W (i + 1)) + finrank F (S (i + 1)) := by
-    -- `r` is a retraction of `m i`
-    obtain ⟨r, hr⟩ := (m i).exists_leftInverse_of_injective (LinearMap.ker_eq_bot.2 (hinj i))
-    let φ : B ⊗[E] V →ₗ[F] B' ⊗[E] V := rTensor E V (((s i).comp θ).comp r)
-    have hφ (y : A ⊗[E] V) : φ (rTensor E V (m i) y) = rTensor E V ((s i).comp θ) y := by
-      rw [← LinearMap.comp_apply, ← rTensor_comp, LinearMap.comp_assoc, hr, LinearMap.comp_id]
-    have hφG (g : G) (y : A ⊗[E] V) : φ (periodAction B ρ g (rTensor E V (m i) y)) =
-        periodAction B' ρ g (φ (rTensor E V (m i) y)) := by
+    -- `σ'` extends `σ i` to `B`
+    obtain ⟨σ', hσ'⟩ := (σ i).exists_extend
+    let φ : B ⊗[E] V →ₗ[F] B' ⊗[E] V := rTensor E V σ'
+    have hφ (y : Fil i ⊗[E] V) : φ (rTensor E V (Fil i).subtype y) = rTensor E V (σ i) y := by
+      rw [← LinearMap.comp_apply, ← rTensor_comp, hσ']
+    have hφG (g : G) (y : Fil i ⊗[E] V) :
+        φ (periodAction B ρ g (rTensor E V (Fil i).subtype y)) =
+          periodAction B' ρ g (φ (rTensor E V (Fil i).subtype y)) := by
       induction y with
       | tmul a v =>
         obtain ⟨y', h1, h2⟩ := hG i g a
-        rw [hφ, rTensor_tmul, rTensor_tmul, periodAction_tmul, periodAction_tmul, h1]
-        refine (hφ (y' ⊗ₜ ρ g v)).trans ?_
-        rw [rTensor_tmul, LinearMap.comp_apply, LinearMap.comp_apply, h2]
+        rw [hφ, rTensor_tmul, rTensor_tmul, periodAction_tmul, periodAction_tmul, ← h2,
+          Submodule.subtype_apply, ← h1]
+        exact hφ (y' ⊗ₜ ρ g v)
       | add x y hx hy => simp only [map_add, hx, hy]
     let Φ : periodModule F B ρ →ₗ[F] B' ⊗[E] V := φ.comp (Submodule.subtype _)
     have hS : S i ≤ S (i + 1) := inf_le_inf_left _
       (le_iInf fun n ↦ iInf_le_of_le ⟨n, (lt_add_one i).le.trans n.2⟩ le_rfl)
     have h₁ : ∀ x ∈ W i, Φ x ∈ S (i + 1) := by
       rintro x ⟨y, hy⟩
-      have hx : Φ x = φ (rTensor E V (m i) y) := congrArg φ hy.symm
+      have hx : Φ x = φ (rTensor E V (Fil i).subtype y) := congrArg φ hy.symm
       refine ⟨fun g ↦ ?_, (Submodule.mem_iInf _).2 fun n ↦ ?_⟩
       · rw [hx, ← hφG, hy]
         exact congrArg φ (x.2 g)
       · rw [LinearMap.mem_ker, hx, hφ, ← LinearMap.comp_apply, ← rTensor_comp,
-          ← LinearMap.comp_assoc, hc' n i (Int.lt_iff_add_one_le.2 n.2).ne', LinearMap.zero_comp,
-          map_zero, LinearMap.zero_apply]
+          hc' n i (Int.lt_iff_add_one_le.2 n.2).ne, map_zero, LinearMap.zero_apply]
     have h₂ : ∀ x ∈ W i, Φ x ∈ S i → x ∈ W (i + 1) := by
       rintro x ⟨y, hy⟩ hxS
       have h := (Submodule.mem_iInf _).1 hxS.2 ⟨i, le_rfl⟩
-      have hx : Φ x = φ (rTensor E V (m i) y) := congrArg φ hy.symm
-      rw [LinearMap.mem_ker, hx, hφ, ← LinearMap.comp_apply, ← rTensor_comp, ← LinearMap.comp_assoc,
-        hc, LinearMap.id_comp] at h
-      obtain ⟨z, hz⟩ := (rTensor_exact V (f := τ.restrictScalars E) (g := θ.restrictScalars E)
-        hex hθ y).1 h
+      have hx : Φ x = φ (rTensor E V (Fil i).subtype y) := congrArg φ hy.symm
+      rw [LinearMap.mem_ker, hx, hφ, ← LinearMap.comp_apply, ← rTensor_comp, hc] at h
+      have hle : Fil (i + 1) ≤ Fil i := hFil (lt_add_one i).le
+      have hex : Function.Exact (Submodule.inclusion hle) (σ i).rangeRestrict := fun z ↦ by
+        rw [← Subtype.coe_inj, LinearMap.codRestrict_apply, ZeroMemClass.coe_zero, hker]
+        exact ⟨fun hz ↦ ⟨⟨z, hz⟩, rfl⟩, by rintro ⟨w, rfl⟩; exact w.2⟩
+      obtain ⟨z, hz⟩ := (rTensor_exact V (f := (Submodule.inclusion hle).restrictScalars E)
+        (g := (σ i).rangeRestrict.restrictScalars E) hex (σ i).surjective_rangeRestrict y).1 h
       refine ⟨z, ?_⟩
-      rw [hτ, rTensor_comp]
+      rw [← Submodule.subtype_comp_inclusion _ _ hle, rTensor_comp]
       exact (congrArg _ hz).trans hy
     exact finrank_add_finrank_le_of_chain (X := periodModule F B ρ) (Y := B' ⊗[E] V) hS Φ h₁ h₂
   have hNoeth : IsNoetherian F (periodModule F B ρ) :=
@@ -183,14 +188,15 @@ theorem finrank_periodModule_le_of_filtration (hτ : ∀ i, m (i + 1) = (m i).co
     obtain ⟨N, hN⟩ := monotone_stabilizes_iff_noetherian.2 hNoeth
       (⟨fun n : ℕ ↦ W (-n), fun i j hij ↦ hW (by lia)⟩ : ℕ →o Submodule F (periodModule F B ρ))
     refine ⟨-N, eq_top_iff.2 fun x _ ↦ ?_⟩
-    obtain ⟨i, hi⟩ := exists_mem_filTensor hτ hm (x : B ⊗[E] V)
+    obtain ⟨i, hi⟩ := exists_mem_subspaceTensor hFil hsup (x : B ⊗[E] V)
     have h : W (-N) = W (-(max N i.natAbs : ℕ)) := hN _ (le_max_left _ _)
     rw [h]
     exact hW (by lia) hi
   obtain ⟨b, hb⟩ : ∃ b, W b = ⊥ := by
     obtain ⟨N, hN⟩ := IsArtinian.monotone_stabilizes (⟨fun n : ℕ ↦ W n, fun i j hij ↦
       hW (by lia)⟩ : ℕ →o (Submodule F (periodModule F B ρ))ᵒᵈ)
-    refine ⟨N, eq_bot_iff.2 fun x hx ↦ Subtype.ext (eq_zero_of_forall_mem_filTensor hm' fun i ↦ ?_)⟩
+    refine ⟨N, eq_bot_iff.2 fun x hx ↦
+      Subtype.ext (eq_zero_of_forall_mem_subspaceTensor hinf fun i ↦ ?_)⟩
     have h : W N = W (max N i.natAbs : ℕ) := hN _ (le_max_left _ _)
     rw [h] at hx
     exact hW (by lia) hx
