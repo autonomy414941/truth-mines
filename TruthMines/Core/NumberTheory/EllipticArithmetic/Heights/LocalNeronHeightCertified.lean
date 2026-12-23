@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Heights.LocalNeronFiniteFormula
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.Heights.LocalTateInvariantBounds
 
 /-!
 # Certified Tate–Silverman evaluation over number fields
@@ -8,15 +9,18 @@ public import TruthMines.Core.NumberTheory.EllipticArithmetic.Heights.LocalNeron
 The exact finite-place coordinate formula and a signed geometric
 archimedean error bound enclose the existing degree-normalized global
 Néron–Tate height. The three pieces are an explicit finite support,
-a partial sum of the genuine homogeneous Tate correction, and an
-explicit bound in terms of its homogeneous reconstruction coefficients.
+a partial sum of the genuine homogeneous Tate correction, and a signed
+envelope in the Weierstrass invariants.
 
-The height and weights are those of the all-place decomposition in
-Müller–Stoll, §3 and Remark 3.1, with Silverman's discriminant normalization.
-The error estimate uses Tate's series as in Silverman, *Computing Heights
-on Elliptic Curves*, and the signed bound of Cremona–Prickett–Siksek,
-Proposition 7. We use coefficient-sum envelopes, not optimal extrema.
-This is an exact-real error guarantee, not a claim about bit complexity.
+The place weights are those in Müller–Stoll, §3 and Remark 3.1.
+The result uses their canonical x-height divided by two, and uses
+Silverman's discriminant-normalized local summands. The tail uses
+the signed geometric estimate in Tate's series; compare
+Cremona–Prickett–Siksek, Proposition 7, for the untruncated correction
+and optimal extrema. Here the constants are closed invariant bounds,
+not those optimal extrema. The caller can supply the finite support
+cover and its minimalizing changes. This is an exact-real enclosure,
+not an executable evaluator or a complexity bound.
 -/
 
 @[expose] public section
@@ -31,7 +35,8 @@ open scoped Classical
 
 set_option autoImplicit false
 
-variable {A : Type*} [Field A] [NumberField A] {p : ℕ} [Fact p.Prime] (v : PPlace A p)
+variable {A : Type*} [Field A] [NumberField A]
+variable {p : ℕ} [Fact p.Prime] (v : PPlace A p)
 local notation "K" => v.place.Completion
 local notation "O" => integers K
 
@@ -64,6 +69,8 @@ private theorem placeHeight_zero_of_unit_disc_and_integral_x
   have hs := some_mem_placeNativeSmoothReductionSubgroup_of_goodReduction v W hG hP
   rw [finitePlace_localNeronHeight_eq_of_smooth v W hP hs, max_eq_left hx, hD, Real.log_one]
   norm_num
+
+variable [DecidableEq A]
 
 private theorem numberFieldHeight_zero_of_small_coeffs
     (W : WeierstrassCurve A) [W.IsElliptic] {x y : A} (hP : W.toAffine.Nonsingular x y)
@@ -104,7 +111,9 @@ noncomputable def heightCertificationPlaces (W : WeierstrassCurve A) (x : A) :
   (Finset.univ.image Place.inf) ∪ (heightCertificationScalars W x).biUnion
     (fun a ↦ (Place.hasFiniteSupport_log a).toFinset)
 
-private theorem localNeronHeight_eq_zero_off_relevant_places
+/-- Outside the displayed support, the curve has good reduction and the
+affine point has integral x-coordinate. Its normalized local height is zero. -/
+theorem localNeronHeight_eq_zero_off_heightCertificationPlaces
     (W : WeierstrassCurve A) [W.IsElliptic] {x y : A} (hP : W.toAffine.Nonsingular x y)
     (u : Place A) (hu : u ∉ heightCertificationPlaces W x) :
     localNeronHeight u.abv W ⟨Affine.Point.some x y hP, by simp⟩ = 0 := by
@@ -137,7 +146,6 @@ private theorem localNeronHeight_eq_zero_off_relevant_places
       (hle W.a₃ (by simp [heightCertificationScalars])) (hle W.a₄ (by simp [heightCertificationScalars]))
       (hle W.a₆ (by simp [heightCertificationScalars])) hD (hle x (by simp [heightCertificationScalars]))
 
-
 open NumberField
 open scoped BigOperators
 
@@ -161,8 +169,7 @@ private theorem geometric_quarter_tail_summable (q : ℝ) (N : ℕ) :
 
 variable {B : Type*} [Field B] [DecidableEq B]
 
-/-- Candidate signed tail bound with the actual duplication-ratio bounds;
-next prove the two input bounds from the existing homogeneous certificate. -/
+-- Apply both signed duplication bounds termwise to the shifted Tate series.
 private theorem localTateSeries_tail_interval (v : AbsoluteValue B ℝ)
     (W : WeierstrassCurve B) [W.IsElliptic] (P : W.toAffine.Point)
     (N : ℕ) (L U : ℝ)
@@ -191,8 +198,7 @@ noncomputable def truncatedLocalNeronHeight (v : AbsoluteValue B ℝ)
   (1 / 2 : ℝ) * (Real.log (⨆ j, v (P.val.xRep j)) +
     ∑ n ∈ Finset.range N, localTateSeriesTerm v W P.val n) - Real.log (v W.Δ) / 12
 
-/-- The signed geometric tail for the actual discriminant-normalized local
-height, before installing the explicit homogeneous coefficient constants. -/
+-- The factor 1/2 in the local height changes the geometric factor 1/3 to 1/6.
 private theorem localNeronHeight_trunc_interval (v : AbsoluteValue B ℝ)
     (W : WeierstrassCurve B) [W.IsElliptic] (P : {P : W.toAffine.Point // P ≠ 0})
     (N : ℕ) (L U : ℝ)
@@ -210,129 +216,179 @@ private theorem localNeronHeight_trunc_interval (v : AbsoluteValue B ℝ)
   obtain ⟨hl, hu⟩ := localTateSeries_tail_interval v W P.val N L U hL hU
   exact ⟨by linarith [hl], by linarith [hu]⟩
 
+/-- Truncate the actual orbit at any length, with a signed error bound
+that is independent of the point and uses only curve invariants. -/
+theorem localNeronHeight_trunc_invariant_bounds (v : AbsoluteValue B ℝ)
+    (W : WeierstrassCurve B) [W.IsElliptic] (P : {P : W.toAffine.Point // P ≠ 0}) (N : ℕ) :
+    let e := localNeronHeight v W P - truncatedLocalNeronHeight v W P N
+    (1 / 4 : ℝ) ^ N * tateDuplicationLowerBound v W / 6 ≤ e ∧
+      e ≤ (1 / 4 : ℝ) ^ N * tateDuplicationUpperBound v W / 6 :=
+  localNeronHeight_trunc_interval v W P N _ _
+    (fun Q ↦ (logDuplicationRatio_invariant_bounds v W Q).1)
+    (fun Q ↦ (logDuplicationRatio_invariant_bounds v W Q).2)
 
 end AnalyticTail
 
-/-- Evaluate on a minimal local equation selected by the DVR minimal-model
-existence theorem, using the actual transported point. -/
-noncomputable def minCoordinatesAtPlace (W : WeierstrassCurve A) [W.IsElliptic]
-    (P : {P : W.toAffine.Point // P ≠ 0}) : ℝ := by
+/-- The actual local change and its minimality proof at a finite place with
+specified residue characteristic. -/
+abbrev MinimalizingHeightChangeAtPPlace (W : WeierstrassCurve A) :=
+  {C : VariableChange K // (C • W.baseChange K).IsMinimal O}
+
+/-- A minimalizing change selected by Mathlib's DVR minimal-model theorem. -/
+noncomputable def chooseMinimalizingHeightChangeAtPPlace (W : WeierstrassCurve A) :
+    MinimalizingHeightChangeAtPPlace v W := by
   let E : WeierstrassCurve K := W.baseChange K
   let T : {C : VariableChange K // (C • E).IsMinimal O} :=
     ⟨(E.exists_isMinimal O).choose, (E.exists_isMinimal O).choose_spec⟩
+  exact T
+
+/-- Evaluate the exact coordinates on the supplied local equation. -/
+noncomputable def finiteHeightFromMinimalizingChangeAtPPlace (W : WeierstrassCurve A)
+    [W.IsElliptic] (P : {P : W.toAffine.Point // P ≠ 0}) (C : MinimalizingHeightChangeAtPPlace v W) : ℝ := by
+  let E : WeierstrassCurve K := W.baseChange K
+  let T : {D : VariableChange K // (D • E).IsMinimal O} := C
   let : (T.val • E).IsMinimal O := T.property
   exact finitePlaceHeightCoordinateFormula v (T.val • E)
     ((variableChangePointEquiv T.val E).symm (baseChangePointHom K W P.val))
 
-private theorem minCoordinatesAtPlace_eq (W : WeierstrassCurve A) [W.IsElliptic]
-    (P : {P : W.toAffine.Point // P ≠ 0}) :
-    minCoordinatesAtPlace v W P = localNeronHeight v.place.abv W P := by
+/-- Silverman's finite-place formula identifies the exact coordinate value
+for any admissible choice of minimal equation. -/
+theorem finiteHeightFromMinimalizingChangeAtPPlace_eq (W : WeierstrassCurve A) [W.IsElliptic]
+    (P : {P : W.toAffine.Point // P ≠ 0}) (C : MinimalizingHeightChangeAtPPlace v W) :
+    finiteHeightFromMinimalizingChangeAtPPlace v W P C = localNeronHeight v.place.abv W P := by
   let E : WeierstrassCurve K := W.baseChange K
-  let T : {C : VariableChange K // (C • E).IsMinimal O} :=
-    ⟨(E.exists_isMinimal O).choose, (E.exists_isMinimal O).choose_spec⟩
+  let T : {D : VariableChange K // (D • E).IsMinimal O} := C
   let : (T.val • E).IsMinimal O := T.property
-  exact (numberField_localNeronHeight_finitePlace_eq_coordinates v W T.val P.2).symm
+  calc
+    finiteHeightFromMinimalizingChangeAtPPlace v W P C =
+        @localNeronHeight A _ v.place.abv W _ (fun a b ↦ Classical.propDecidable (a = b)) P :=
+      (numberField_localNeronHeight_finitePlace_eq_coordinates v W T.val P.2).symm
+    _ = _ := congrArg (fun d ↦ @localNeronHeight A _ v.place.abv W _ d P) (Subsingleton.elim _ _)
 
-/-- Exact finite coordinate evaluation and truncated archimedean evaluation. -/
-noncomputable def certifiedHeightPlaceApprox (u : Place A) (W : WeierstrassCurve A)
-    [W.IsElliptic] (P : {P : W.toAffine.Point // P ≠ 0}) (N : ℕ) : ℝ :=
+/-- The change at a finite place with the residue characteristic inferred. -/
+abbrev MinimalizingHeightChange (W : WeierstrassCurve A) (z : FinPlace A) :=
+  letI : Fact z.resPrime.val.Prime := ⟨z.resPrime.property⟩
+  MinimalizingHeightChangeAtPPlace (⟨z,rfl⟩ : PPlace A z.resPrime.val) W
+
+/-- The canonical support cover can always be paired with minimal local models. -/
+noncomputable def chooseMinimalizingHeightChange (W : WeierstrassCurve A) (z : FinPlace A) :
+    MinimalizingHeightChange W z :=
+  letI : Fact z.resPrime.val.Prime := ⟨z.resPrime.property⟩
+  chooseMinimalizingHeightChangeAtPPlace (⟨z,rfl⟩ : PPlace A z.resPrime.val) W
+
+/-- The exact coordinate term on a supplied minimal model. -/
+noncomputable def finiteHeightFromMinimalizingChange (W : WeierstrassCurve A) [W.IsElliptic]
+    (P : {P : W.toAffine.Point // P ≠ 0}) (z : FinPlace A) (C : MinimalizingHeightChange W z) : ℝ :=
+  letI : Fact z.resPrime.val.Prime := ⟨z.resPrime.property⟩
+  finiteHeightFromMinimalizingChangeAtPPlace (⟨z,rfl⟩ : PPlace A z.resPrime.val) W P C
+
+/-- The intrinsic finite term is unaffected by the supplied choice of model. -/
+theorem finiteHeightFromMinimalizingChange_eq (W : WeierstrassCurve A) [W.IsElliptic]
+    (P : {P : W.toAffine.Point // P ≠ 0}) (z : FinPlace A) (C : MinimalizingHeightChange W z) :
+    finiteHeightFromMinimalizingChange W P z C = localNeronHeight (Place.fin z).abv W P :=
+  letI : Fact z.resPrime.val.Prime := ⟨z.resPrime.property⟩
+  finiteHeightFromMinimalizingChangeAtPPlace_eq (⟨z,rfl⟩ : PPlace A z.resPrime.val) W P C
+
+/-- The exact finite term on the specified cover and a separately truncated
+Tate series at each real or complex place. -/
+noncomputable def certifiedHeightPlaceApprox (W : WeierstrassCurve A) [W.IsElliptic]
+    (P : {P : W.toAffine.Point // P ≠ 0}) (S : Finset (Place A))
+    (C : ∀ z, Place.fin z ∈ S → MinimalizingHeightChange W z)
+    (N : InfinitePlace A → ℕ) (u : Place A) : ℝ :=
   match u with
-  | .inf z => truncatedLocalNeronHeight (Place.inf z).abv W P N
+  | .inf z => truncatedLocalNeronHeight (Place.inf z).abv W P (N z)
   | .fin z =>
-    letI : Fact z.resPrime.val.Prime := ⟨z.resPrime.property⟩
-    minCoordinatesAtPlace (⟨z,rfl⟩ : PPlace A z.resPrime.val) W P
+    if h : Place.fin z ∈ S then finiteHeightFromMinimalizingChange W P z (C z h) else 0
 
-private noncomputable def weightedArchError (u : Place A) (N : ℕ)
-    (B : InfinitePlace A → ℝ) : ℝ :=
+private noncomputable def weightedArchError (u : Place A) (B : InfinitePlace A → ℝ) : ℝ :=
   match u with
-  | .inf z => (Place.inf z).weight * ((1 / 4 : ℝ) ^ N * B z / 6)
+  | .inf z => (Place.inf z).weight * B z
   | .fin _ => 0
 
-private theorem globalNeronHeight_trunc_interval
-    (W : WeierstrassCurve A) [W.IsElliptic] {x y : A} (hP : W.toAffine.Nonsingular x y)
-    (N : ℕ) (L U : InfinitePlace A → ℝ)
-    (hL : ∀ z : InfinitePlace A, ∀ P : W.toAffine.Point,
-      L z ≤ logDuplicationRatio (Place.inf z).abv W P)
-    (hU : ∀ z : InfinitePlace A, ∀ P : W.toAffine.Point,
-      logDuplicationRatio (Place.inf z).abv W P ≤ U z) :
-    let P : {P : W.toAffine.Point // P ≠ 0} := ⟨Affine.Point.some x y hP, by simp⟩
-    let S := heightCertificationPlaces W x
-    let e := numberFieldNeronTateHeight W P.val / (Module.finrank ℚ A : ℝ) -
-      ∑ u ∈ S, u.weight * certifiedHeightPlaceApprox u W P N
-    (∑ u ∈ S, weightedArchError u N L) ≤ e ∧ e ≤ ∑ u ∈ S, weightedArchError u N U := by
-  dsimp only
-  let P : {P : W.toAffine.Point // P ≠ 0} := ⟨Affine.Point.some x y hP, by simp⟩
-  let S := heightCertificationPlaces W x
-  have he :
-      numberFieldNeronTateHeight W P.val / (Module.finrank ℚ A : ℝ) =
-        ∑ u ∈ S, u.weight * localNeronHeight u.abv W P := by
-    rw [numberFieldNeronTateHeight_eq_sum_localNeronHeight W P]
-    exact finsum_eq_sum_of_support_subset _ fun u hu ↦ by
-      by_contra hn
-      exact hu (by simp [P, localNeronHeight_eq_zero_off_relevant_places W hP u hn])
-  change _ ≤ numberFieldNeronTateHeight W P.val / (Module.finrank ℚ A : ℝ) -
-      ∑ u ∈ S, u.weight * certifiedHeightPlaceApprox u W P N ∧
-    numberFieldNeronTateHeight W P.val / (Module.finrank ℚ A : ℝ) -
-      ∑ u ∈ S, u.weight * certifiedHeightPlaceApprox u W P N ≤ _
-  rw [he, ← Finset.sum_sub_distrib]
-  constructor
-  · apply Finset.sum_le_sum
-    intro u _
-    cases u with
-    | inf z =>
-      have hh := (localNeronHeight_trunc_interval (Place.inf z).abv W P N
-        (L z) (U z) (hL z) (hU z)).1
-      simpa only [weightedArchError, certifiedHeightPlaceApprox, mul_sub] using
-        mul_le_mul_of_nonneg_left hh (Place.inf z).weight_pos.le
-    | fin z => simp [weightedArchError, certifiedHeightPlaceApprox, minCoordinatesAtPlace_eq]
-  · apply Finset.sum_le_sum
-    intro u _
-    cases u with
-    | inf z =>
-      have hh := (localNeronHeight_trunc_interval (Place.inf z).abv W P N
-        (L z) (U z) (hL z) (hU z)).2
-      simpa only [weightedArchError, certifiedHeightPlaceApprox, mul_sub] using
-        mul_le_mul_of_nonneg_left hh (Place.inf z).weight_pos.le
-    | fin z => simp [weightedArchError, certifiedHeightPlaceApprox, minCoordinatesAtPlace_eq]
-
-private theorem weightedArchError_sum (W : WeierstrassCurve A) (x : A) (N : ℕ)
-    (B : InfinitePlace A → ℝ) :
-    (∑ u ∈ heightCertificationPlaces W x, weightedArchError u N B) =
-      ∑ z : InfinitePlace A, (Place.inf z).weight * ((1 / 4 : ℝ) ^ N * B z / 6) := by
+private theorem weightedArchError_sum (W : WeierstrassCurve A) (x : A) (S : Finset (Place A))
+    (hS : heightCertificationPlaces W x ⊆ S) (B : InfinitePlace A → ℝ) :
+    (∑ u ∈ S, weightedArchError u B) =
+      ∑ z : InfinitePlace A, (Place.inf z).weight * B z := by
   let I := Finset.univ.image (Place.inf : InfinitePlace A → Place A)
-  have hIS : I ⊆ heightCertificationPlaces W x := Finset.subset_union_left
-  have hz u (_ : u ∈ heightCertificationPlaces W x) (hu : u ∉ I) :
-      weightedArchError u N B = 0 := by
+  have hIS : I ⊆ S := Finset.subset_union_left.trans hS
+  have hz u (_ : u ∈ S) (hu : u ∉ I) : weightedArchError u B = 0 := by
     cases u with
     | fin z => rfl
     | inf z => exact (hu (Finset.mem_image.mpr ⟨z,Finset.mem_univ _,rfl⟩)).elim
   rw [← Finset.sum_subset hIS hz]
   change (∑ u ∈ Finset.univ.image (Place.inf : InfinitePlace A → Place A),
-    weightedArchError u N B) = _
+    weightedArchError u B) = _
   rw [Finset.sum_image (fun a _ b _ h ↦ Place.inf.inj h)]
   rfl
 
-/-- Certified all-place evaluation of the degree-normalized Néron–Tate
-height. The finite terms are exact Silverman coordinates on Mathlib's
-minimal local equations, and the remaining point-independent error
-envelope uses only real and complex coefficient bounds. -/
-theorem numberFieldNeronTateHeight_certified_coordinate_enclosure
+/-- The degree-normalized canonical height is enclosed by the all-place
+coordinate approximation with any finite support cover and any choice of
+minimalizing changes on it. Separate archimedean truncation lengths are
+allowed. The finite terms and the original model are not approximated. -/
+theorem numberFieldNeronTateHeight_certified_coordinate_enclosure_of_models
     (W : WeierstrassCurve A) [W.IsElliptic] {x y : A} (hP : W.toAffine.Nonsingular x y)
-    (N : ℕ) :
+    (S : Finset (Place A)) (hS : heightCertificationPlaces W x ⊆ S)
+    (C : ∀ z, Place.fin z ∈ S → MinimalizingHeightChange W z)
+    (N : InfinitePlace A → ℕ) :
+    let P : {P : W.toAffine.Point // P ≠ 0} := ⟨Affine.Point.some x y hP, by simp⟩
+    let L := fun z : InfinitePlace A ↦
+      (1 / 4 : ℝ) ^ (N z) * tateDuplicationLowerBound (Place.inf z).abv W / 6
+    let U := fun z : InfinitePlace A ↦
+      (1 / 4 : ℝ) ^ (N z) * tateDuplicationUpperBound (Place.inf z).abv W / 6
+    let e := numberFieldNeronTateHeight W P.val / (Module.finrank ℚ A : ℝ) -
+      ∑ u ∈ S, u.weight * certifiedHeightPlaceApprox W P S C N u
+    (∑ z, (Place.inf z).weight * L z) ≤ e ∧ e ≤ ∑ z, (Place.inf z).weight * U z := by
+  dsimp only
+  let P : {P : W.toAffine.Point // P ≠ 0} := ⟨Affine.Point.some x y hP, by simp⟩
+  let L := fun z : InfinitePlace A ↦
+    (1 / 4 : ℝ) ^ (N z) * tateDuplicationLowerBound (Place.inf z).abv W / 6
+  let U := fun z : InfinitePlace A ↦
+    (1 / 4 : ℝ) ^ (N z) * tateDuplicationUpperBound (Place.inf z).abv W / 6
+  have he : numberFieldNeronTateHeight W P.val / (Module.finrank ℚ A : ℝ) =
+      ∑ u ∈ S, u.weight * localNeronHeight u.abv W P := by
+    rw [numberFieldNeronTateHeight_eq_sum_localNeronHeight W P]
+    exact finsum_eq_sum_of_support_subset _ fun u hu ↦ by
+      by_contra hn
+      exact hu (by simp [P, localNeronHeight_eq_zero_off_heightCertificationPlaces W hP u
+        (fun h ↦ hn (hS h))])
+  change (∑ z, (Place.inf z).weight * L z) ≤ numberFieldNeronTateHeight W P.val /
+        (Module.finrank ℚ A : ℝ) - ∑ u ∈ S, u.weight * certifiedHeightPlaceApprox W P S C N u ∧
+    numberFieldNeronTateHeight W P.val / (Module.finrank ℚ A : ℝ) -
+        ∑ u ∈ S, u.weight * certifiedHeightPlaceApprox W P S C N u ≤ ∑ z, (Place.inf z).weight * U z
+  have hb (u : Place A) (hu : u ∈ S) :
+      let ε := u.weight * localNeronHeight u.abv W P -
+        u.weight * certifiedHeightPlaceApprox W P S C N u
+      weightedArchError u L ≤ ε ∧ ε ≤ weightedArchError u U := by
+    cases u with
+    | inf z =>
+      obtain ⟨hl, hr⟩ := localNeronHeight_trunc_invariant_bounds (Place.inf z).abv W P (N z)
+      exact ⟨by
+        simpa only [L, weightedArchError, certifiedHeightPlaceApprox, mul_sub] using
+          mul_le_mul_of_nonneg_left hl (Place.inf z).weight_pos.le, by
+        simpa only [U, weightedArchError, certifiedHeightPlaceApprox, mul_sub] using
+          mul_le_mul_of_nonneg_left hr (Place.inf z).weight_pos.le⟩
+    | fin z =>
+      simp [certifiedHeightPlaceApprox, hu, finiteHeightFromMinimalizingChange_eq, weightedArchError]
+  rw [he, ← Finset.sum_sub_distrib, ← weightedArchError_sum W x S hS L,
+    ← weightedArchError_sum W x S hS U]
+  exact ⟨Finset.sum_le_sum (fun u hu ↦ (hb u hu).1),
+    Finset.sum_le_sum (fun u hu ↦ (hb u hu).2)⟩
+
+/-- The enclosure without supplied local models: use the canonical finite
+support cover and any fixed truncation length at every archimedean place. -/
+theorem numberFieldNeronTateHeight_certified_coordinate_enclosure
+    (W : WeierstrassCurve A) [W.IsElliptic] {x y : A} (hP : W.toAffine.Nonsingular x y) (N : ℕ) :
     let P : {P : W.toAffine.Point // P ≠ 0} := ⟨Affine.Point.some x y hP, by simp⟩
     let S := heightCertificationPlaces W x
-    let L := fun z : InfinitePlace A ↦ -Real.log (3 * addSubInverseCeiling (Place.inf z).abv W)
-    let U := fun z : InfinitePlace A ↦ Real.log (4 * addSubUpperCeiling (Place.inf z).abv W)
+    let C := fun (z : FinPlace A) (_ : Place.fin z ∈ S) ↦ chooseMinimalizingHeightChange W z
+    let L := fun z : InfinitePlace A ↦
+      (1 / 4 : ℝ) ^ N * tateDuplicationLowerBound (Place.inf z).abv W / 6
+    let U := fun z : InfinitePlace A ↦
+      (1 / 4 : ℝ) ^ N * tateDuplicationUpperBound (Place.inf z).abv W / 6
     let e := numberFieldNeronTateHeight W P.val / (Module.finrank ℚ A : ℝ) -
-      ∑ u ∈ S, u.weight * certifiedHeightPlaceApprox u W P N
-    (∑ z : InfinitePlace A, (Place.inf z).weight * ((1 / 4 : ℝ) ^ N * L z / 6)) ≤ e ∧
-      e ≤ ∑ z : InfinitePlace A, (Place.inf z).weight * ((1 / 4 : ℝ) ^ N * U z / 6) := by
-  dsimp only
-  simpa only [weightedArchError_sum] using
-    (globalNeronHeight_trunc_interval W hP N
-      (fun z ↦ -Real.log (3 * addSubInverseCeiling (Place.inf z).abv W))
-      (fun z ↦ Real.log (4 * addSubUpperCeiling (Place.inf z).abv W))
-      (fun z Q ↦ (logDuplicationRatio_explicit_bounds (Place.inf z).abv W Q).1)
-      (fun z Q ↦ (logDuplicationRatio_explicit_bounds (Place.inf z).abv W Q).2))
+      ∑ u ∈ S, u.weight * certifiedHeightPlaceApprox W P S C (fun _ ↦ N) u
+    (∑ z, (Place.inf z).weight * L z) ≤ e ∧ e ≤ ∑ z, (Place.inf z).weight * U z :=
+  numberFieldNeronTateHeight_certified_coordinate_enclosure_of_models W hP _
+    (Finset.Subset.refl _) (fun z _ ↦ chooseMinimalizingHeightChange W z) (fun _ ↦ N)
 
 end TruthMines.Core.NumberTheory.EllipticArithmetic

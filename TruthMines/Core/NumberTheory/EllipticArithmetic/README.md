@@ -138,20 +138,31 @@ admissible minimalizing change. Such a change exists by Mathlib's
 `WeierstrassCurve.exists_isMinimal` over the completion's DVR.
 
 [Heights/LocalNeronHeightCertified.lean](Heights/LocalNeronHeightCertified.lean)
-gives a two-sided enclosure for the degree-normalized global height at
-every nonidentity point over a number field. It evaluates the finite
-terms on actual minimal equations and retains the first $N$ terms of the
-existing homogeneous Tate series at every real and complex place.
-The finite support is explicit: outside the logarithmic support of
-the Weierstrass coefficients, discriminant, and point's $x$ coordinate,
-the finite equation is integral with unit discriminant and the local
-height is zero. At an archimedean place the signed tail is bounded by
-$4^{-N}(-\log(3B))/6$ and $4^{-N}\log(4A)/6$, where $A$ and $B$
-are the maximum absolute row coefficient sums (floored at one) of the
-addition–subtraction map and its homogeneous inverse certificate.
-The theorem sums these bounds with the existing place weights. It is
-an exact-real error estimate for the Tate–Silverman evaluation, not
-a complexity claim.
+gives the two-sided Tate–Silverman enclosure for the degree-normalized
+canonical height at any nonidentity point over a number field. The height
+is half the canonical x-height of [Müller–Stoll, §3](https://arxiv.org/pdf/1509.08748#page=4).
+The finite terms are exact on minimal equations, and the existing
+homogeneous Tate series is truncated separately at each real or complex
+place. The finite support is explicit: outside the logarithmic support
+of the Weierstrass coefficients, discriminant and point's x-coordinate,
+the equation is integral with unit discriminant and the local height is
+zero. A caller may supply any finite cover of this support and its
+minimalizing changes; the result does not depend on the choices of
+minimal model.
+
+For a place with absolute value $v$, let
+$M=1+v(b_2)+v(b_4)+v(b_6)+v(b_8)$ and
+$B=\max(1,192M^3/v(\Delta))$.
+[Heights/LocalTateInvariantBounds.lean](Heights/LocalTateInvariantBounds.lean)
+bounds the genuine duplication ratio by the existing homogeneous
+certificate. The signed tail after $N$ terms lies between
+$-4^{-N}\log(3B)/6$ and $4^{-N}\log(20M)/6$.
+The theorem sums these bounds with the existing place weights, so
+multiplying by $[K:\mathbf Q]$ gives the convention used by the relative
+Néron–Tate pairing. The estimates do not require optimal extrema
+(compare [Cremona–Prickett–Siksek, Proposition 7](https://johncremona.github.io/papers/CPS.pdf#page=14)).
+The enclosure is an exact-real statement, not an executable
+implementation or a bit-complexity bound.
 
 [LocalReduction/AffinePointCoordinates.lean](LocalReduction/AffinePointCoordinates.lean)
 defines the topology from the affine equation locus with the identity
