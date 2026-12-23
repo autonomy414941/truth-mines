@@ -31,7 +31,7 @@ open TruthMines.Core.NumberTheory.Arith
 open TruthMines.Core.NumberTheory.Automorphic.Intertwining
 open TruthMines.Core.NumberTheory.Automorphic.Whittaker
 open TruthMines.Core.LinearAlgebra.GeneralLinear
-open TruthMines.Core.MeasureTheory.CompactOpenWeil
+open TruthMines.Core.MeasureTheory.CompactOpenWeil TruthMines.Core.MeasureTheory.InverseCoset
 
 noncomputable section
 
@@ -287,13 +287,13 @@ instance leftUnipotentQuotientMeasure_locallyFinite :
   let _ : BorelSpace (LeftUnipotentQuotient n v) := leftUnipotentQuotient_borelSpace v
   let S := leftUnipotentProjection v '' (K₀[n, v] : Set G[n, v])
   let μ := leftUnipotentQuotientMeasure n v
-  have hS : IsOpen S := InverseCoset.isOpenMap_inverseCoset (N[n, v]) _
+  have hS : IsOpen S := isOpenMap_inverseCoset (N[n, v]) _
     (finitePlaceIntegralSubgroup_isOpen n v)
   constructor
   intro q
-  obtain ⟨g, rfl⟩ := InverseCoset.inverseCoset_surj (N[n, v]) q
+  obtain ⟨g, rfl⟩ := inverseCoset_surj (N[n, v]) q
   have hg : g • leftUnipotentProjection v g = leftUnipotentProjection v 1 := by
-    simpa using (InverseCoset.inverseCoset_mul (N[n, v]) g g⁻¹).symm
+    simpa using (inverseCoset_mul (N[n, v]) g g⁻¹).symm
   let T : LeftUnipotentQuotient n v → LeftUnipotentQuotient n v := (g • ·)
   have hT : Continuous T := continuous_const_smul g
   have hm : μ.map T = μ := by
