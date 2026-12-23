@@ -194,4 +194,4 @@ theorem whittakerFunctional_eventually_partialIntegral (ψ : U →* ℂˣ)
     hLambda.trans hq
   exact hstable.mono fun _ hm => hm.trans he
 
-end
+end StableJacquet

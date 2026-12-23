@@ -228,4 +228,4 @@ theorem sphericalValue_trivial_eq_one_of_zero_orders (g : Gv)
   have horders (i : Fin n) : v.ord (upperBorelDiagonal n z.val.1 i) = 0 := congrFun hg i
   simp [normalizedUnramifiedCharacter,unramifiedBorelCharacter,borelHalfModulus,horders]
 
-end
+end Spherical

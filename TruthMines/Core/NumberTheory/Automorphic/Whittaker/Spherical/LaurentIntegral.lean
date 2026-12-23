@@ -151,4 +151,4 @@ theorem exists_sphericalWhittaker_laurent (ψ : Nv →* ℂˣ) (hψ : IsConducto
         (fun u hu => hf.mem_toFinset.mpr ⟨u,hu,rfl⟩) (fun e => ((IsLocallyConstant.iff_isOpen_fiber.mp hE) e).measurableSet)
         W hWI (fun e => monomialValue e (fun i => (α i : ℂ)))
 
-end
+end Spherical

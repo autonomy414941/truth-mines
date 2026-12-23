@@ -109,4 +109,4 @@ theorem integral_simpleRootCell_character (χ : Multiplicative (Place.Completion
   · rw [integral_rootCutoff_positive v χ ha hχ m (by omega)]
     simp [h]
 
-end
+end Spherical

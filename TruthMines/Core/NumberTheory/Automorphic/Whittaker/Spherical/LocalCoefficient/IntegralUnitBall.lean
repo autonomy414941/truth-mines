@@ -122,4 +122,4 @@ theorem integral_radialWeight_integers (h : IsSimpleRoot i j) (hr : ‖r‖<1)
   rw [sub_mul,div_mul_cancel₀ _ hden]
   ring
 
-end
+end Spherical

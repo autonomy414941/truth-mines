@@ -145,4 +145,4 @@ decreasing_by
   · exact rank_peel_lt shape.val h0
   · exact rank_addStrip_peel_lt shape.val shape.property I.val I.property hI.1
 
-end
+end Spherical

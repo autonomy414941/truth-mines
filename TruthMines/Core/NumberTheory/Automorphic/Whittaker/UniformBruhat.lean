@@ -106,4 +106,4 @@ theorem uniform_higher_support (ψ : Nv →* ℂˣ) (hψ : SmoothGeneric ψ)
     exact higher_support_of_fixed_span v (a i) ψ r M hsub hCover (f i) (z i)
       (fun q hq => mem_iUnion.mpr ⟨i,hq⟩) (hspan i) (hfix i)
 
-end
+end UniformJacquet

@@ -178,4 +178,4 @@ theorem quotient_invariant_of_simple (c : ℂ) (hc : ‖c‖ < 1) (F : (Fin n �
       exact hH (Submonoid.mem_top w)
   exact hall a ha
 
-end
+end CasselmanAlgebra

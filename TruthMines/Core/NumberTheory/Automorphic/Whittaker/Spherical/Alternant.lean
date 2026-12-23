@@ -115,4 +115,4 @@ theorem centeredAlternant_add_eq_zero_of_ascent (m : Fin n → ℤ) (hm : Antito
     (α x : ℂ)^(((m+stepTuple J)+staircase (n := n)) j)
   rw [he]
 
-end
+end Spherical

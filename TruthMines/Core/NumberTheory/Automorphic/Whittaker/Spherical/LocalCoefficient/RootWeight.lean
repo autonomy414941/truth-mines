@@ -72,4 +72,4 @@ theorem integral_radialWeight_shell (r : ℂ) (χ : Multiplicative Fv →* ℂˣ
   · subst m; simp
   · simp [h]
 
-end
+end Spherical

@@ -147,4 +147,4 @@ theorem eq_zero_of_unit_circle [Fintype ι] {f : (ι → ℂ) → ℂ} (hf : Has
       simpa only [Function.update_eq_self] using ht
   exact aux Finset.univ a ha (by simp)
 
-end
+end CasselmanAlgebra

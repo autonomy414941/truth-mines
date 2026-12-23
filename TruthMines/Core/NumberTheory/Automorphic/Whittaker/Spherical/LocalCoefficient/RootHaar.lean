@@ -85,4 +85,4 @@ theorem additiveHaar_character_integral_eq_zero (χ : Multiplicative Fv →* ℂ
   rw [← integral_indicator hS]
   exact hz
 
-end
+end Spherical

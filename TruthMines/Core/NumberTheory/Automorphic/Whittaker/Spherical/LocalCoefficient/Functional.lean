@@ -89,4 +89,4 @@ theorem simpleFunctional_comparison (h : IsSimpleRoot i j) (hr : ‖r‖<1)
   rw [c_eq]
   exact hval
 
-end
+end Spherical

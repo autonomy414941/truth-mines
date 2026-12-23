@@ -106,4 +106,4 @@ theorem normalizedTorusValue_uniform_shift (α : Fin n → ℂˣ) (ψ : Nv →* 
     rw [center_acts,LinearMap.map_smul,LinearMap.map_smul,smul_eq_mul]
   rw [hW,mul_div_assoc]
 
-end
+end Spherical

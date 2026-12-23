@@ -109,4 +109,4 @@ theorem exists_conductorZero_character : ∃ ψ : Nv →* ℂˣ, IsConductorZero
     apply Units.ext
     exact hk _ (simpleRootSum_integral v u hu)
 
-end
+end Spherical

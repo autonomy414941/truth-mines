@@ -97,4 +97,4 @@ theorem fullSimpleKernel_longest_chart {i j : Fin n} (h : IsSimpleRoot i j)
     _ = w₀*(N x.val⁻¹*N t)*z := by rw [hT,mul_assoc w₀]
     _ = _ := by rw [upperUnipotentRoot_val_mul]
 
-end
+end Spherical

@@ -144,4 +144,4 @@ theorem simpleRawWeight_cutoff_integrable {n : ℕ} {i j : Fin n} (α : Fin n �
     · rw [ite_eq_right hwin,norm_zero]
       exact add_nonneg hnon (norm_nonneg _)
 
-end
+end Spherical

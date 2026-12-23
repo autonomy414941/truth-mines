@@ -104,4 +104,4 @@ theorem longSplit_level_iff_of_integral_base {i j : Fin n} (h : IsSimpleRoot i j
     simpa only [inv_mul_cancel_left] using hh
   · exact J.mul_mem hU'
 
-end
+end Spherical

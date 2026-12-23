@@ -91,4 +91,4 @@ theorem equality_of_reciprocal_relation (A B P Q : ℂ[X]) (D : ℕ)
   rw [hR,hb,eval_mul,eval_C,hA,one_mul] at hP
   rw [hR,hb,hP,C_1,mul_one]
 
-end
+end CasselmanAlgebra

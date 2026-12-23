@@ -138,4 +138,4 @@ theorem integral_radial_cutoff (h : IsSimpleRoot i j) (hr : ‖r‖<1)
     · rw [ite_eq_right hm,ite_eq_right hm] at hs
       linear_combination -hs
 
-end
+end Spherical

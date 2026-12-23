@@ -212,4 +212,4 @@ theorem laurentValue_eq_denominator (c : ℂ) (hc₀ : c ≠ 0) (hc : ‖c‖ < 
   exact sub_eq_zero.mp (eq_zero_of_unit_circle (lines_sub hF (denominator_lines c))
     (fun a ha => sub_eq_zero.mpr (hu a ha)) a ha)
 
-end
+end CasselmanAlgebra

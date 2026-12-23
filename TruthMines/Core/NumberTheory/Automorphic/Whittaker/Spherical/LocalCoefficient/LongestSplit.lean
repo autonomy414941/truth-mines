@@ -155,4 +155,4 @@ theorem simpleKernel_seed_longSplit {i j : Fin n} (h : IsSimpleRoot i j)
   · rw [Set.indicator_of_mem (hm.mpr hz),ite_eq_left hz]
   · rw [Set.indicator_of_notMem (fun h => hz (hm.mp h)),ite_eq_right hz]
 
-end
+end Spherical

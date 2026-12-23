@@ -95,4 +95,4 @@ theorem simpleWeyl_exact_functional_relation (h : IsSimpleRoot i j) (hr : ‖r�
     _ = (D*B)*(1-r) := by rw [he]
     _ = _ := by rw [← hD]; ring
 
-end
+end Spherical

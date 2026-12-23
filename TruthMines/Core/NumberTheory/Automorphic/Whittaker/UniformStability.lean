@@ -111,4 +111,4 @@ theorem uniform_stabilization (ψ : Nv →* ℂˣ) (hψ : SmoothGeneric ψ)
     (whittakerFunctional_eventually_partialIntegral v (a i) ψ hψ.1 hψ (f i))).exists
   exact (hC m hm).trans ((hC p hp).symm.trans hp')
 
-end
+end UniformJacquet

@@ -110,4 +110,4 @@ theorem flagSupport_union_isCompact_of_common_level (H : OpenSubgroup Kv)
   exact (compactFamilySupport_isClosed v a f H hH).isCompact.image
     (leftFlag_isOpenQuotientMap.continuous.comp continuous_subtype_val)
 
-end
+end UniformJacquet

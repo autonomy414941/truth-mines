@@ -119,4 +119,4 @@ theorem sphericalWhittaker_torus_eq_zero_of_adjacent_ascent (ψ : Nv →* ℂˣ)
   have hp' : (ψ u : ℂ) = 1 := mul_right_cancel₀ hz (hp.symm.trans (one_mul _).symm)
   exact hne (Units.ext hp')
 
-end
+end Spherical

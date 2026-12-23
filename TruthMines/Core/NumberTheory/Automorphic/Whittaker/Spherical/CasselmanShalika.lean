@@ -133,4 +133,4 @@ theorem casselmanShalika (α : Fin n → ℂˣ) (ψ : Nv →* ℂˣ) (hψ : IsCo
   · rw [dite_eq_right hm,hW, normalizedTorusValue_non_dominant v α ψ hψ m hm,mul_zero]
 
 end PositiveRank
-end
+end Spherical

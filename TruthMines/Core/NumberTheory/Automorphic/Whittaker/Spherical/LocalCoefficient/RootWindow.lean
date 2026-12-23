@@ -147,4 +147,4 @@ theorem character_window_fubini (χ : Multiplicative Fv →* ℂˣ)
       simp only [hpoint,integral_const_mul,integral_indicator (rootCutoff_measurable v m)]
       rw [character_integral_window v χ hO]
 
-end
+end Spherical

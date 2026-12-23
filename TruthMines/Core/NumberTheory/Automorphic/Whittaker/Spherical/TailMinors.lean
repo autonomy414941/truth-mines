@@ -266,4 +266,4 @@ theorem zeroIwasawa_exponents_iff_integral (u : Nv) (b : Bv) (k : Kv)
       exact hb'
     exact diagonalOrder_eq_zero_of_integral v b hb i
 
-end
+end Spherical

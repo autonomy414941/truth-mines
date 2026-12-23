@@ -166,4 +166,4 @@ theorem simpleSeed_cutoff_integral (h : IsSimpleRoot i j) (hr : ‖r‖<1)
     _ = _ := character_window_fubini v χ hc hO m R Inv.inv
       (simpleRawWeight_measurable v r) measurable_inv (simpleRawWeight_cutoff_integrable v α h hr m)
 
-end
+end Spherical

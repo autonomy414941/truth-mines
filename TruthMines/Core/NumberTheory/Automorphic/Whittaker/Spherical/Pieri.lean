@@ -146,4 +146,4 @@ theorem minusculeWhittaker_pieri (ψ : Nv →* ℂˣ) (hψ : IsConductorZero v �
       ring
     _ = _ := (Finset.mul_sum _ _ _).symm
 
-end
+end Spherical

@@ -160,4 +160,4 @@ theorem eval_zero_rayPolynomial (S : Finset (Exponent n)) (c : Exponent n â†’ â„
       omega
     rw [zero_pow hp.ne',mul_zero]
 
-end
+end CasselmanAlgebra

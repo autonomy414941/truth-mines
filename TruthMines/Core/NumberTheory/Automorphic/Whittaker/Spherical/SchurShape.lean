@@ -113,4 +113,4 @@ theorem normalizedTorusValue_schur_shape (ψ : Nv →* ℂˣ) (hψ : IsConductor
     congrArg (normalizedTorusValue v α ψ hψ.smoothGeneric) castShape_zero] at hh
   exact hh
 
-end
+end Spherical
