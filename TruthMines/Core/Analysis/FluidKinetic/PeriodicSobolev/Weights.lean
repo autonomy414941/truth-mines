@@ -373,18 +373,11 @@ theorem summable_one_add_norm_torusFreq_sq_rpow_neg {d : ℕ} {s : ℝ} (hs : (d
     refine Summable.of_nonneg_of_le (fun _ => by positivity) (fun k => ?_) hdom
     have hprod_le :
         ∏ i : Fin d, (1 + (2 * Real.pi * (k i : ℝ)) ^ 2) ≤ (1 + ‖torusFreq k‖ ^ 2) ^ d := by
-      have hterm : ∀ i : Fin d, 1 + (2 * Real.pi * (k i : ℝ)) ^ 2 ≤ 1 + ‖torusFreq k‖ ^ 2 :=
-        fun i => by linarith [four_pi_sq_mul_sq_le_norm_torusFreq_sq k i]
-      have hfin : ∀ S : Finset (Fin d),
-          ∏ i ∈ S, (1 + (2 * Real.pi * (k i : ℝ)) ^ 2) ≤ ∏ _i ∈ S, (1 + ‖torusFreq k‖ ^ 2) := by
-        intro S
-        induction S using Finset.induction_on with
-        | empty => simp
-        | insert a S ha ih =>
-            rw [Finset.prod_insert ha, Finset.prod_insert ha]
-            exact mul_le_mul (hterm a) ih (Finset.prod_nonneg fun _ _ => by positivity)
-              (by positivity)
-      exact (hfin Finset.univ).trans_eq (by simp)
+      calc ∏ i : Fin d, (1 + (2 * Real.pi * (k i : ℝ)) ^ 2)
+          ≤ ∏ _i : Fin d, (1 + ‖torusFreq k‖ ^ 2) :=
+            Finset.prod_le_prod₀ (fun i _ => by positivity)
+              (fun i _ => by linarith [four_pi_sq_mul_sq_le_norm_torusFreq_sq k i])
+        _ = (1 + ‖torusFreq k‖ ^ 2) ^ d := by simp
     have hpow :
         ((1 + ‖torusFreq k‖ ^ 2) ^ d) ^ (-p / 2) ≤
           (∏ i : Fin d, (1 + (2 * Real.pi * (k i : ℝ)) ^ 2)) ^ (-p / 2) :=

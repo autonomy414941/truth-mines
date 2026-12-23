@@ -4,6 +4,7 @@ public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import TruthMines.Core.Analysis.FluidKinetic.PeriodicSobolev.Differential
 
 import Mathlib.Analysis.Calculus.SmoothSeries
+import Mathlib.Analysis.MeanInequalities
 import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 import TruthMines.Core.Geometry.Hodge.ComplexTori.FourierAnalysis
 import TruthMines.Core.Geometry.Hodge.ComplexTori.FourierSynthesis
@@ -447,106 +448,66 @@ theorem hasDerivAt_liftReal (hs : (d : ℝ) < 2 * s) (hs1 : (d : ℝ) + 2 < 2 * 
 /-! ## Discrete Young Convolution Inequality, Wiener-Tame Bound, and Banach Algebra -/
 
 /-- Discrete Young convolution inequality `ℓ¹ * ℓ² → ℓ²` on `Fin d → ℤ`, proved via
-Cauchy–Schwarz and Tonelli in `ℝ≥0∞`. -/
+Cauchy–Schwarz (`Real.summable_and_inner_le_Lp_mul_Lq_tsum_of_nonneg`) and `Summable.tsum_comm`. -/
+private def shearEquiv (d : ℕ) :
+    (Fin d → ℤ) × (Fin d → ℤ) ≃ (Fin d → ℤ) × (Fin d → ℤ) where
+  toFun p := (p.1 + p.2, p.1)
+  invFun q := (q.2, q.1 - q.2)
+  left_inv := fun ⟨_, _⟩ => by simp
+  right_inv := fun ⟨_, _⟩ => by simp
+
 private theorem young_l1_l2 {a b : (Fin d → ℤ) → ℝ}
     (ha_nn : ∀ k, 0 ≤ a k) (hb_nn : ∀ k, 0 ≤ b k)
     (ha : Summable a) (hb : Summable (fun k => b k ^ 2)) :
     (∀ k, Summable (fun m => a m * b (k - m))) ∧
       Summable (fun k => (∑' m, a m * b (k - m)) ^ 2) ∧
       ∑' k, (∑' m, a m * b (k - m)) ^ 2 ≤ (∑' m, a m) ^ 2 * ∑' n, b n ^ 2 := by
+  have hgrid : Summable (fun q : (Fin d → ℤ) × (Fin d → ℤ) => a q.2 * b (q.1 - q.2) ^ 2) :=
+    (shearEquiv d).symm.summable_iff.mpr (ha.mul_of_nonneg hb ha_nn fun _ => sq_nonneg _)
   have hpoint : ∀ k : Fin d → ℤ,
       Summable (fun m => a m * b (k - m)) ∧
         (∑' m, a m * b (k - m)) ^ 2 ≤ (∑' m, a m) * ∑' m, a m * b (k - m) ^ 2 := by
     intro k
-    have hab_sq : Summable (fun m => a m * b (k - m) ^ 2) := by
-      have hB : ∀ n, b n ^ 2 ≤ ∑' j, b j ^ 2 := fun n => hb.le_tsum n fun _ _ => sq_nonneg _
-      refine Summable.of_nonneg_of_le (fun m => mul_nonneg (ha_nn m) (sq_nonneg _))
-        (fun m => mul_le_mul_of_nonneg_left (hB (k - m)) (ha_nn m)) (ha.mul_right _)
-    have hfin : ∀ S : Finset (Fin d → ℤ),
-        ∑ m ∈ S, a m * b (k - m) ≤ √((∑' m, a m) * ∑' m, a m * b (k - m) ^ 2) := by
-      intro S
-      have hcs := Finset.sum_mul_sq_le_sq_mul_sq S (fun m => √(a m)) (fun m => √(a m) * b (k - m))
-      have hl : ∑ m ∈ S, √(a m) * (√(a m) * b (k - m)) = ∑ m ∈ S, a m * b (k - m) :=
-        Finset.sum_congr rfl fun m _ => by
-          rw [← mul_assoc, Real.mul_self_sqrt (ha_nn m)]
-      have hr1 : ∑ m ∈ S, √(a m) ^ 2 ≤ ∑' m, a m := by
-        simpa only [Real.sq_sqrt (ha_nn _)] using ha.sum_le_tsum S fun _ _ => ha_nn _
-      have hr2 : ∑ m ∈ S, (√(a m) * b (k - m)) ^ 2 ≤ ∑' m, a m * b (k - m) ^ 2 := by
-        have hrew : ∑ m ∈ S, (√(a m) * b (k - m)) ^ 2 = ∑ m ∈ S, a m * b (k - m) ^ 2 :=
-          Finset.sum_congr rfl fun m _ => by rw [mul_pow, Real.sq_sqrt (ha_nn m)]
-        rw [hrew]
-        exact hab_sq.sum_le_tsum S fun m _ => mul_nonneg (ha_nn m) (sq_nonneg _)
-      rw [hl] at hcs
-      apply Real.le_sqrt_of_sq_le
-      exact hcs.trans (mul_le_mul hr1 hr2
-        (Finset.sum_nonneg fun _ _ => sq_nonneg _) (tsum_nonneg ha_nn))
-    have hsum := summable_of_sum_le (fun m => mul_nonneg (ha_nn m) (hb_nn (k - m))) hfin
-    refine ⟨hsum, ?_⟩
-    have hle := hsum.tsum_le_of_sum_le hfin
-    calc (∑' m, a m * b (k - m)) ^ 2
-        ≤ (√((∑' m, a m) * ∑' m, a m * b (k - m) ^ 2)) ^ 2 :=
-          pow_le_pow_left₀ (tsum_nonneg fun m => mul_nonneg (ha_nn m) (hb_nn (k - m))) hle 2
-      _ = (∑' m, a m) * ∑' m, a m * b (k - m) ^ 2 :=
-          Real.sq_sqrt (mul_nonneg (tsum_nonneg ha_nn)
-            (tsum_nonneg fun m => mul_nonneg (ha_nn m) (sq_nonneg _)))
-  have htonelli_enn :
-      (∑' k : Fin d → ℤ, ∑' m : Fin d → ℤ, ENNReal.ofReal (a m * b (k - m) ^ 2)) =
-        ENNReal.ofReal ((∑' m, a m) * ∑' n, b n ^ 2) := by
-    rw [ENNReal.tsum_comm]
-    have hinner : ∀ m : Fin d → ℤ,
-        (∑' k : Fin d → ℤ, ENNReal.ofReal (a m * b (k - m) ^ 2)) =
-          ENNReal.ofReal (a m) * ENNReal.ofReal (∑' n, b n ^ 2) := by
-      intro m
-      simp_rw [ENNReal.ofReal_mul (ha_nn m), ENNReal.tsum_mul_left]
-      congr 1
-      have hre : (∑' k : Fin d → ℤ, ENNReal.ofReal (b (k - m) ^ 2)) =
-          ∑' n : Fin d → ℤ, ENNReal.ofReal (b n ^ 2) :=
-        (Equiv.subRight m).tsum_eq (fun n => ENNReal.ofReal (b n ^ 2))
-      rw [hre, ← ENNReal.ofReal_tsum_of_nonneg (fun _ => sq_nonneg _) hb]
-    simp_rw [hinner, ENNReal.tsum_mul_right,
-      ← ENNReal.ofReal_tsum_of_nonneg ha_nn ha,
-      ← ENNReal.ofReal_mul (tsum_nonneg ha_nn)]
-  have hdom_sum' :
-      Summable (fun k : Fin d → ℤ => ∑' m : Fin d → ℤ, a m * b (k - m) ^ 2) ∧
-        (∑' k : Fin d → ℤ, ∑' m : Fin d → ℤ, a m * b (k - m) ^ 2) =
-          (∑' m, a m) * ∑' n, b n ^ 2 := by
-    have hfin_eq : ∀ k : Fin d → ℤ,
-        ENNReal.ofReal (∑' m : Fin d → ℤ, a m * b (k - m) ^ 2) =
-          ∑' m : Fin d → ℤ, ENNReal.ofReal (a m * b (k - m) ^ 2) := by
-      intro k
-      have hab_sq : Summable (fun m => a m * b (k - m) ^ 2) := by
-        have hB : ∀ n, b n ^ 2 ≤ ∑' j, b j ^ 2 := fun n => hb.le_tsum n fun _ _ => sq_nonneg _
-        refine Summable.of_nonneg_of_le (fun m => mul_nonneg (ha_nn m) (sq_nonneg _))
-          (fun m => mul_le_mul_of_nonneg_left (hB (k - m)) (ha_nn m)) (ha.mul_right _)
-      exact ENNReal.ofReal_tsum_of_nonneg (fun m => mul_nonneg (ha_nn m) (sq_nonneg _)) hab_sq
-    have hnn_sum :
-        (∑' k : Fin d → ℤ, ENNReal.ofReal (∑' m : Fin d → ℤ, a m * b (k - m) ^ 2)) =
-          ENNReal.ofReal ((∑' m, a m) * ∑' n, b n ^ 2) := by
-      simp_rw [hfin_eq]; exact htonelli_enn
-    have hs : Summable (fun k : Fin d → ℤ => ∑' m : Fin d → ℤ, a m * b (k - m) ^ 2) := by
-      refine summable_of_sum_le (c := (∑' m, a m) * ∑' n, b n ^ 2)
-        (fun k => tsum_nonneg fun m => mul_nonneg (ha_nn m) (sq_nonneg _))
-        (fun S => ?_)
-      have h1 : ENNReal.ofReal (∑ k ∈ S, ∑' m, a m * b (k - m) ^ 2) ≤
-          ENNReal.ofReal ((∑' m, a m) * ∑' n, b n ^ 2) := by
-        rw [ENNReal.ofReal_sum_of_nonneg fun k _ => tsum_nonneg fun m => mul_nonneg (ha_nn m) (sq_nonneg _)]
-        exact (ENNReal.sum_le_tsum S).trans_eq hnn_sum
-      exact (ENNReal.ofReal_le_ofReal_iff (mul_nonneg (tsum_nonneg ha_nn) (tsum_nonneg fun _ => sq_nonneg _))).mp h1
-    refine ⟨hs, ?_⟩
-    have := ENNReal.ofReal_tsum_of_nonneg (fun k => tsum_nonneg fun m => mul_nonneg (ha_nn m) (sq_nonneg _)) hs
-    rw [hnn_sum] at this
-    exact (ENNReal.ofReal_eq_ofReal_iff
-      (tsum_nonneg fun k => tsum_nonneg fun m => mul_nonneg (ha_nn m) (sq_nonneg _))
-      (mul_nonneg (tsum_nonneg ha_nn) (tsum_nonneg fun _ => sq_nonneg _))).mp this
+    have hab_sq : Summable (fun m => a m * b (k - m) ^ 2) :=
+      hgrid.comp_injective fun _ _ h => (Prod.mk.inj h).2
+    have hcs := Real.summable_and_inner_le_Lp_mul_Lq_tsum_of_nonneg
+      (Real.holderConjugate_iff.mpr (by norm_num) : (2 : ℝ).HolderConjugate 2)
+      (fun m => Real.sqrt_nonneg (a m))
+      (fun m => mul_nonneg (Real.sqrt_nonneg (a m)) (hb_nn (k - m)))
+      (ha.congr fun m => by rw [Real.rpow_two, Real.sq_sqrt (ha_nn m)])
+      (hab_sq.congr fun m => by rw [Real.rpow_two, mul_pow, Real.sq_sqrt (ha_nn m)])
+    have hprod_eq : (fun m => √(a m) * (√(a m) * b (k - m))) = fun m => a m * b (k - m) := by
+      ext m; rw [← mul_assoc, Real.mul_self_sqrt (ha_nn m)]
+    rw [hprod_eq] at hcs
+    refine ⟨hcs.1, ?_⟩
+    have hsq := pow_le_pow_left₀ (tsum_nonneg fun m => mul_nonneg (ha_nn m) (hb_nn (k - m))) hcs.2 2
+    have hrhs : ((∑' m, √(a m) ^ (2 : ℝ)) ^ (1 / (2 : ℝ)) *
+        (∑' m, (√(a m) * b (k - m)) ^ (2 : ℝ)) ^ (1 / (2 : ℝ))) ^ 2 =
+        (∑' m, a m) * ∑' m, a m * b (k - m) ^ 2 := by
+      simp_rw [Real.rpow_two, Real.sq_sqrt (ha_nn _), mul_pow, Real.sq_sqrt (ha_nn _),
+        ← Real.sqrt_eq_rpow]
+      rw [Real.sq_sqrt (tsum_nonneg ha_nn),
+        Real.sq_sqrt (tsum_nonneg fun m => mul_nonneg (ha_nn m) (sq_nonneg _))]
+    rwa [hrhs] at hsq
+  have hdom_sum : Summable (fun k : Fin d → ℤ => ∑' m : Fin d → ℤ, a m * b (k - m) ^ 2) :=
+    hgrid.prod
+  have hdom_eq :
+      (∑' k : Fin d → ℤ, ∑' m : Fin d → ℤ, a m * b (k - m) ^ 2) =
+        (∑' m, a m) * ∑' n, b n ^ 2 := by
+    rw [← Summable.tsum_comm (f := fun k m => a m * b (k - m) ^ 2) hgrid]
+    simp_rw [tsum_mul_left,
+      show ∀ m : Fin d → ℤ, ∑' k : Fin d → ℤ, b (k - m) ^ 2 = ∑' n, b n ^ 2 from
+        fun m => (Equiv.subRight m).tsum_eq (fun n => b n ^ 2),
+      tsum_mul_right]
   have hsq_sum : Summable (fun k : Fin d → ℤ => (∑' m, a m * b (k - m)) ^ 2) :=
     Summable.of_nonneg_of_le (fun _ => sq_nonneg _) (fun k => (hpoint k).2)
-      (hdom_sum'.1.mul_left (∑' m, a m))
+      (hdom_sum.mul_left (∑' m, a m))
   refine ⟨fun k => (hpoint k).1, hsq_sum, ?_⟩
   calc ∑' k, (∑' m, a m * b (k - m)) ^ 2
       ≤ ∑' k, (∑' m, a m) * ∑' m, a m * b (k - m) ^ 2 :=
-        Summable.tsum_le_tsum (fun k => (hpoint k).2) hsq_sum (hdom_sum'.1.mul_left _)
+        Summable.tsum_le_tsum (fun k => (hpoint k).2) hsq_sum (hdom_sum.mul_left _)
     _ = (∑' m, a m) * ∑' k, ∑' m, a m * b (k - m) ^ 2 := tsum_mul_left
-    _ = (∑' m, a m) * ((∑' m, a m) * ∑' n, b n ^ 2) := by rw [hdom_sum'.2]
+    _ = (∑' m, a m) * ((∑' m, a m) * ∑' n, b n ^ 2) := by rw [hdom_eq]
     _ = (∑' m, a m) ^ 2 * ∑' n, b n ^ 2 := by ring
 
 /-- Explicit Banach-algebra constant `2 * sobolevSubaddConst s * sobolevEmbedConst d s` for
@@ -754,11 +715,7 @@ theorem toContinuousMapCLM_mul (hs : (d : ℝ) < 2 * s) (f g : PeriodicSobolev d
     refine Summable.of_norm ?_
     exact hnorm.congr fun p => by
       simp [UnitAddTorus.mFourier, fourier_apply, norm_prod]
-  let e : (Fin d → ℤ) × (Fin d → ℤ) ≃ (Fin d → ℤ) × (Fin d → ℤ) :=
-    { toFun := fun p => (p.1 + p.2, p.1)
-      invFun := fun q => (q.2, q.1 - q.2)
-      left_inv := fun ⟨a, b⟩ => by simp
-      right_inv := fun ⟨k, m⟩ => by simp }
+  let e := shearEquiv d
   have hprod_re := e.symm.summable_iff.mpr hprod_sum
   calc toContinuousMapCLM hs (FluidKinetic.mul hs f g) x
       = ∑' k : Fin d → ℤ, (∑' m : Fin d → ℤ, f.coeff m * g.coeff (k - m)) *

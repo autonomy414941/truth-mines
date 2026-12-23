@@ -187,10 +187,10 @@ theorem norm_toWeighted_eq (f : PeriodicSobolev d s) (k : Fin d → ℤ) :
 @[simp] theorem coeff_sum {ι : Type*} (S : Finset ι) (f : ι → PeriodicSobolev d s)
     (k : Fin d → ℤ) :
     (∑ i ∈ S, f i).coeff k = ∑ i ∈ S, (f i).coeff k := by
-  classical
-  induction S using Finset.induction_on with
-  | empty => simp
-  | insert a S ha ih => simp [Finset.sum_insert ha, ih]
+  have h : (∑ i ∈ S, f i).toWeighted k = ∑ i ∈ S, (f i).toWeighted k := by
+    change (toWeightedEquiv d s (∑ i ∈ S, f i)) k = _
+    rw [map_sum, lp.coeFn_sum, Finset.sum_apply]; rfl
+  simp only [coeff, h, Finset.mul_sum]
 
 theorem ext_coeff {f g : PeriodicSobolev d s} (h : ∀ k, f.coeff k = g.coeff k) : f = g := by
   ext k

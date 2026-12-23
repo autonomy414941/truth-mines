@@ -82,6 +82,8 @@ private theorem sum_torusFreq_sq_complex (k : Fin d → ℤ) :
   push_cast
   refine Finset.sum_congr rfl fun i _ => by simp [torusFreq_apply, sq]
 
+/-- Mean-preserving convention at frequency `k = 0`: `ℙ` acts as the identity on spatial means
+so that the Helmholtz decomposition `u = ℙ u + ∇ p` holds without a zero-mean hypothesis. -/
 theorem leraySymbol_zero_mode (w : Fin d → ℂ) : leraySymbol (0 : Fin d → ℤ) w = w := by
   simp [leraySymbol]
 
