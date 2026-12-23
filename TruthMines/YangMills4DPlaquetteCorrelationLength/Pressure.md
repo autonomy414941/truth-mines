@@ -13,8 +13,9 @@ and [whole-tile comparison](WilsonPressureAssembly.lean) use local Haar,
 Maxwell Gaussians, forest gauge, and explicit large-field bounds.
 
 - [Faria da Veiga–O'Carroll](https://doi.org/10.1016/S0034-4877(25)00035-7)
-  establish scaled periodic $SU(N)$ stability in Eqs. (22)–(23). This proves a unique
-  weak-coupling limit with explicit constant in the stated joint regime.
+  give scaled periodic $SU(N)$ stability in Eqs. (22)–(23). In the joint
+  weak-coupling regime above, the limit is unique and given in terms
+  of $c_N$. This is not their fixed-coupling continuum step.
 - [Chatterjee, Thm. 2.1](https://arxiv.org/pdf/1602.01222#page=3) treats
   $U(N)$ open cubes with boundary counterterms, allowing independent
   sizes and coupling. [Brennecke, Thm. 2](https://link.springer.com/article/10.1007/s10955-026-03649-4)
