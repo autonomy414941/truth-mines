@@ -12,7 +12,8 @@ For a collision kernel `B` depending on the relative speed `‖v - w‖` and on 
 `Q(f)(v) = ∫∫ B (f(v') f(w') - f(v) f(w)) dω dw`,
 
 an integral over the velocity `w` of the collision partner and over the apse direction `ω` in the
-unit sphere with its surface measure. Hard spheres have `B = |⟨v - w, ω⟩|`.
+unit sphere with its surface measure. Hard spheres have `B = |⟨v - w, ω⟩|`. The directions `ω` and `-ω`
+describe the same collision, so this is twice the integral over a hemisphere used in some texts.
 
 The two symmetries of a collision, exchange of the particles and reversal, give the weak form
 

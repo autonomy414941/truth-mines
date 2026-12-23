@@ -9,15 +9,19 @@ The entropy dissipation of a velocity density `f` is
 
 `D(f) = ¼ ∫∫∫ B (f(v') f(w') - f(v) f(w)) (log (f(v') f(w')) - log (f(v) f(w))) dω dw dv ∈ [0, ∞]`.
 
-* `entropyDissipation_eq_zero_iff`: for an integrable nonnegative density of positive mass, `D(f)`
-  vanishes if and only if `f` is the Maxwellian with its own mass, mean velocity and temperature.
-* `h_theorem`: `∫ Q(f) log f = -D(f)` with `D(f)` finite, so the collision operator decreases
-  Boltzmann's functional `∫ f log f`. The equality case and the equilibria `Q(f) = 0` are exactly the
-  Maxwellians.
+* `h_theorem`: `∫ Q(f) log f = -D(f)` with `D(f)` finite, so `∫ Q(f) log f ≤ 0`. This holds in every
+  dimension, for kernels of at most linear growth and admissible densities: positive, with three
+  moments, and with a logarithm of at most quadratic growth. Every measurable density between two
+  centred Gaussians is admissible (`isAdmissible_of_gaussian_bounds`).
+* `entropyDissipation_eq_zero_iff`: suppose that `dim E ≥ 2` and that the kernel is positive away from
+  grazing collisions. For an integrable nonnegative density `f` of positive mass, `D(f)` vanishes if and
+  only if `f` is the Maxwellian with its own mass, mean velocity and temperature.
+* `equilibrium_tfae`: under all of these hypotheses together, `∫ Q(f) log f = 0`, `Q(f) = 0` almost
+  everywhere, and `f` Maxwellian are equivalent.
 
-The second result needs integrability. It is proved for kernels of at most linear growth and for
-densities with three moments whose logarithm grows at most quadratically. Every measurable density
-between two centred Gaussians is in this class (`isAdmissible_of_gaussian_bounds`).
+The two extra hypotheses in the equality case cannot be dropped. In dimension one a collision only
+exchanges the velocities, so `Q(f) = 0` and `D(f) = 0` for every `f`, and the same holds in every
+dimension for the kernel `B = 0`.
 
 ## References
 

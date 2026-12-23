@@ -11,9 +11,11 @@ public import TruthMines.Core.Analysis.FluidKinetic.CollisionInvariant
 # Maxwellian densities
 
 `maxwellian ρ u T` is the Gaussian velocity density with mass `ρ`, mean velocity `u` and temperature
-`T`. The main theorem says that an integrable nonnegative density `f` of positive mass that satisfies
-the detailed balance relation `f(v') f(w') = f(v) f(w)` for almost every collision is almost
-everywhere equal to a Maxwellian. No continuity, positivity or moment assumption is made on `f`.
+`T`. The main theorem says that, in dimension at least two, an integrable nonnegative density `f` of
+positive mass that satisfies the detailed balance relation `f(v') f(w') = f(v) f(w)` for almost every
+collision is almost everywhere equal to a Maxwellian. No continuity, positivity or moment assumption is
+made on `f`. In dimension one collisions only exchange velocities, and every density satisfies the
+relation.
 
 The proof convolves `f` with a Gaussian. The product of two equal centred Gaussians in `(v, w)` is
 invariant under collisions, so the convolution satisfies detailed balance everywhere. It is continuous

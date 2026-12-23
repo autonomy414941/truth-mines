@@ -8,8 +8,9 @@ public import TruthMines.Core.Analysis.FluidKinetic.Maxwellian
 
 The hydrodynamic fields of a velocity density, and their values on Maxwellians. With them the
 characterization of Maxwellians by detailed balance becomes an equivalence with no free parameters:
-a density is in detailed balance if and only if it equals the Maxwellian with its own mass, mean
-velocity and temperature.
+in dimension at least two, an integrable nonnegative density of positive mass is in detailed balance if
+and only if it equals almost everywhere the Maxwellian with its own mass, mean velocity and
+temperature.
 
 ## References
 

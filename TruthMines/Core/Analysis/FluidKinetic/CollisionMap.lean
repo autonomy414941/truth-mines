@@ -227,7 +227,8 @@ theorem measurePreserving_scatter :
 /-- Exchanging the particles preserves the measure on the space of collisions. -/
 theorem measurePreserving_exchange :
     MeasurePreserving exchange (collisionMeasure E) (collisionMeasure E) :=
-  (Measure.measurePreserving_swap (μ := (volume : Measure E)) (ν := (volume : Measure E))).prod (MeasurePreserving.id _)
+  (Measure.measurePreserving_swap (μ := (volume : Measure E)) (ν := (volume : Measure E))).prod
+    (MeasurePreserving.id _)
 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [BorelSpace E] in
 theorem measurable_exchange : Measurable (exchange (E := E)) :=
