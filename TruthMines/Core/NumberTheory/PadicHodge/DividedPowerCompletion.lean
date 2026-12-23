@@ -300,6 +300,24 @@ theorem mem_span_pow_of_forall_exists_mem {k : ℕ} {x : B}
   refine (congrArg (· ∈ _) ?_).mp h2
   ring
 
+/-- If a series of elements of the completion converges `p`-adically in the completion and
+`ξ`-adically in `B`, then the two sums are equal. -/
+theorem HasAdicSum.eq_of_divPowCompletion [IsHausdorff (span {algebraMap A B ξ}) B]
+    {b : ℕ → divPowCompletion p B ξ} {x : divPowCompletion p B ξ} {y : B}
+    (hx : HasAdicSum (span {(p : divPowCompletion p B ξ)}) b x)
+    (hy : HasAdicSum (span {algebraMap A B ξ}) (fun n ↦ (b n : B)) y) : (x : B) = y := by
+  refine sub_eq_zero.1 (IsHausdorff.haus (I := span {algebraMap A B ξ}) inferInstance _ fun k ↦ ?_)
+  rw [SModEq.sub_mem, smul_eq_mul, Ideal.mul_top, sub_zero]
+  refine mem_span_pow_of_forall_exists_mem (p := p) fun m ↦ ?_
+  obtain ⟨n, h1, h2⟩ := ((hx m).and (hy k)).exists
+  obtain ⟨z, hz⟩ := mem_span_singleton_pow.1 h1
+  refine ⟨z, z.2, ?_⟩
+  have h3 := congrArg Subtype.val hz
+  push_cast at h3
+  rw [← h3]
+  refine (congrArg (· ∈ _) ?_).mp (neg_mem h2)
+  ring
+
 /-- The ring `divPowCompletion p B ξ` is separated for the `p`-adic topology. -/
 theorem isHausdorff_divPowCompletion [IsHausdorff (span {algebraMap A B ξ}) B] :
     IsHausdorff (span {(p : divPowCompletion p B ξ)}) (divPowCompletion p B ξ) := by
