@@ -563,32 +563,42 @@ in the ordinary envelope model. This homology comparison alone does
 not address scheme hypercohomology, the étale cohomology comparison,
 sheaf cap, or a Todd correction.
 
-### Smooth Zariski self-Ext and the cap action
+### Smooth Zariski self-Ext and the HKR pairing squares
 
-[ZariskiHKRCalculus.lean](HKR/ZariskiHKRCalculus.lean) assembles true
-ordinary diagonal self-Ext in each degree on the same affine chart
-site. The affine scalar-extension maps are the native étale Ext
-maps, not maps defined by transporting the differential forms.
-These maps satisfy descent by the finite projective criterion.
-`ZariskiHKR.siteExtHKRSheafIso` identifies the resulting sheaf with
-the duals of the exterior Kähler modules by intrinsic cohomological
-HKR and the perfect exterior pairing. The dense-subsite equivalence
-carries the additive comparison to the usual Zariski site.
+[ZariskiHKRCohomology.lean](HKR/ZariskiHKRCohomology.lean) assembles
+ordinary diagonal self-Ext in each degree on the same small affine
+Zariski site. The restrictions are the native étale Ext maps, not maps
+defined using the forms. Finite projective descent gives the module
+sheaf; `ZariskiHKR.siteExtHKRSheafIso` identifies it with the duals of
+the exterior Kähler modules. Each such dual is identified with the
+exterior power of the relative tangent module on its chart.
 
-The native Yoneda and Ext-on-Tor cap operations give presheaf maps on
-chartwise tensors. Sheafifying the tensor sources gives the morphisms
-`ZariskiHKR.siteYonedaSheaf` and `ZariskiHKR.siteCapSheaf`. Their
-`_affine_hkr` theorems identify the pullback along the sheafification
-unit with wedge and contraction in all degrees, without division
-or a degree-dependent sign in the native convention. These morphisms
-reuse the native homology sheaves and the established affine étale
-comparison.
+[ZariskiHKRCalculus.lean](HKR/ZariskiHKRCalculus.lean) shows that the
+chart tensors in both pairings are already sheaves, using the strong
+monoidal scalar-extension comparison and finite projective descent.
+Their affine-chart sections are therefore the ordinary tensor modules.
+`ZariskiHKR.siteCapSheaf` and `ZariskiHKR.siteYonedaSheaf` use the
+native cap and Yoneda maps. The exterior counterparts are constructed
+from the chartwise exterior algebra operations. The commuting squares
+`ZariskiHKR.siteCapHKRSquare` and `ZariskiHKR.siteYonedaHKRSquare`
+identify these binary pairings under HKR in all degrees, with no
+extra sign or factorial in the native formulas.
 
-Compare [Yekutieli, Theorem 0.3 and Proposition 1.6](https://doi.org/10.4153/CJM-2002-051-8)
-for the sheaf-local diagonal description and
-[Calaque–Rossi–Van den Bergh, Proposition 5.5 and Theorem 7.3](https://annals.math.princeton.edu/wp-content/uploads/annals-v176-n2-p04-p.pdf)
-for precalculus compatibility. This is the local, graded statement
-for the ordinary affine Ext–Tor model over an arbitrary affine base.
-It does not compare the completed cochain complexes, identify signed
-bar cup, or prove the global derived, Dolbeault, or Todd-corrected
-formulas of those approaches.
+This is the graded chartwise Ext/Tor comparison, with its module-sheaf
+descent and compatibility, over an arbitrary affine base. Only the
+additive HKR isomorphism is carried to ordinary opens here. The
+chart-built sheaf is not yet compared with the intrinsic Ext sheaf on
+the scheme fiber product. No full graded module laws, signed bar cup,
+global derived or Dolbeault hypercohomology, or Todd correction are
+asserted.
+
+For the affine normalization see [Hochschild–Kostant–Rosenberg,
+Theorem 5.2](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/HKR62.pdf).
+In the passage after Corollary 4.6 on p. 1334 of
+[Yekutieli](https://doi.org/10.4153/CJM-2002-051-8), the identification
+induced from his different derived comparison is stated to differ
+from HKR by a factor of `q!`. For related functoriality and contraction,
+see [Calaque–Rossi–Van den Bergh, Proposition 5.5 and Theorem 7.3,
+p. 912](https://annals.math.princeton.edu/wp-content/uploads/annals-v176-n2-p04-p.pdf#page=48).
+Their characteristic-zero homotopy and Todd-corrected comparison is
+not the assertion proved here.

@@ -1,375 +1,102 @@
 module
 
+public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Adjunction
 public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Monoidal
-public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Sheafification
-public import TruthMines.Core.Geometry.Hodge.HKR.ZariskiHKRSheaf
+public import TruthMines.Core.Geometry.Hodge.HKR.ZariskiHKRCohomology
 
 /-!
-# The smooth Zariski Hochschild cohomology sheaf and cap action
+# The intrinsic HKR cap and Yoneda squares of Zariski module sheaves
 
-On the small affine Zariski site of a smooth scheme over an affine base,
-ordinary diagonal self-Ext, with its native étale restrictions, is a
-sheaf of modules. Intrinsic HKR identifies it with the duals of the
-exterior Kähler sheaves, or equivalently with exterior powers of the
-relative tangent module on each chart.
+The chart tensors of the native cohomology and homology sheaves are
+already sheaves, by monoidal scalar extension and the finite projective
+descent criterion. They therefore have the expected actual chart
+sections, without requiring a sheafification comparison on generators.
 
-The true Yoneda product and diagonal Ext action on Tor are assembled as
-presheaf morphisms before sheafifying their tensor sources. On affine
-charts the resulting morphisms are wedge and interior product under
-intrinsic HKR. The native formulas use no change of sign and no factorial.
-
-These are local, graded, underived sheaf statements, including in
-positive characteristic. They do not identify global derived
-Hochschild hypercohomology, signed bar cup, or a Todd-twisted calculus.
+The cap and Yoneda pairings are independently defined from the native
+diagonal Ext and Tor. Exterior wedge and contraction are independently
+defined on their usual exterior algebra chart modules. The intrinsic
+HKR comparisons give commuting squares of module sheaves. This is a
+comparison of binary pairings on the small affine Zariski site, not a
+formalization of all graded module laws or a global derived calculation.
 -/
 
 @[expose] public noncomputable section
 
-open CategoryTheory Opposite
+open CategoryTheory Opposite AlgebraicGeometry CategoryTheory.Abelian
+open Functor.OplaxMonoidal
 open scoped ModuleCat.Algebra TensorProduct ChangeOfRings TruthMines.Core.Geometry.Hodge.Hochschild
+open PresheafOfModulesOfCommRing.Monoidal
 open TruthMines.Core.Geometry.Hodge.Hochschild
 open TruthMines.Core.Geometry.Hodge.Hochschild.EtaleHKR
 
 namespace TruthMines.Core.Geometry.Hodge.Hochschild.ZariskiHKR
-universe u v w
+universe u w
 
-variable {C : Type u} [Category.{v} C] {R : Cᵒᵖ ⥤ CommRingCat.{w}}
-variable (M : PresheafOfModulesOfCommRing.{w} R)
+section TensorDescent
 
-/-- Extend a functional across the canonical scalar-extension comparison. -/
-def dualMove {U V : Cᵒᵖ} (e : U ⟶ V) [IsIso (comparison M e)]
-    (x : Module.Dual (R.obj U) (M.obj U)) : Module.Dual (R.obj V) (M.obj V) :=
-  (extensionAt M (PresheafOfModulesOfCommRing.unit R) e (ModuleCat.ofHom x)).hom
+variable {C : Type w} [Category.{w} C] {R : Cᵒᵖ ⥤ CommRingCat.{w}}
+variable (M N : PresheafOfModulesOfCommRing.{w} R)
 
 set_option backward.isDefEq.respectTransparency false in
-theorem dualMove_on_image {U V : Cᵒᵖ} (e : U ⟶ V) [IsIso (comparison M e)]
-    (x : Module.Dual (R.obj U) (M.obj U)) (m : M.obj U) :
-    dualMove M e x (M.map e m) = R.map e (x m) :=
-  extensionAt_restrict M (PresheafOfModulesOfCommRing.unit R) e (ModuleCat.ofHom x) m
+set_option backward.isDefEq.respectTransparency.instanceSearchTypes false in
+/-- Base change of a chart tensor is the tensor of the two canonical comparisons. -/
+theorem comparison_tensor {U V : Cᵒᵖ} (e : U ⟶ V) :
+    comparison (tensorObj M N) e =
+      δ (extensionFunctor (R := R) e) (M.obj U) (N.obj U) ≫
+        MonoidalCategory.tensorHom (comparison M e) (comparison N e) := by
+  let P := tensorObj M N
+  let g := (R.map e).hom
+  let a := (ModuleCat.extendRestrictScalarsAdj g).homEquiv (P.obj U) (P.obj V)
+  apply a.injective
+  change a (a.symm (P.map e)) = _
+  rw [a.apply_symm_apply]
+  apply ModuleCat.MonoidalCategory.tensor_ext
+  intro m n
+  change P.map e (m ⊗ₜ[R.obj U] n) =
+    (MonoidalCategory.tensorHom (comparison M e) (comparison N e))
+      (((1 : R.obj V) ⊗ₜ[R.obj U,g] m) ⊗ₜ[R.obj V]
+        ((1 : R.obj V) ⊗ₜ[R.obj U,g] n))
+  exact (tensorObj_map_tmul (M₁ := M) (M₂ := N) e m n).trans
+    (congrArg₂ (fun x y => x ⊗ₜ[R.obj V] y)
+      (comparison_one M e m).symm (comparison_one N e n).symm)
 
 set_option backward.isDefEq.respectTransparency false in
-theorem dual_eq_of_image {U V : Cᵒᵖ} (e : U ⟶ V) [IsIso (comparison M e)]
-    (x y : Module.Dual (R.obj V) (M.obj V))
-    (h : ∀ m : M.obj U, x (M.map e m) = y (M.map e m)) : x = y := by
-  let X : M.obj V ⟶ ModuleCat.of (R.obj V) (R.obj V) :=
-    ModuleCat.ofHom (R := R.obj V) (X := M.obj V) (Y := ModuleCat.of (R.obj V) (R.obj V)) x
-  let Y : M.obj V ⟶ ModuleCat.of (R.obj V) (R.obj V) :=
-    ModuleCat.ofHom (R := R.obj V) (X := M.obj V) (Y := ModuleCat.of (R.obj V) (R.obj V)) y
-  have hXY : X = Y := by
-    apply (cancel_epi (comparison M e)).mp
-    apply ModuleCat.ExtendScalars.hom_ext
-    intro m
-    change X (comparison M e ((1 : R.obj V) ⊗ₜ[R.obj U,(R.map e).hom] m)) =
-      Y (comparison M e ((1 : R.obj V) ⊗ₜ[R.obj U,(R.map e).hom] m))
-    rw [comparison_one]
-    exact h m
-  simpa only [X, Y, ModuleCat.hom_ofHom] using congrArg ModuleCat.Hom.hom hXY
+theorem tensorComparisonIso {U V : Cᵒᵖ} (e : U ⟶ V)
+    [IsIso (comparison M e)] [IsIso (comparison N e)] :
+    IsIso (comparison (tensorObj M N) e) := by
+  rw [comparison_tensor]
+  infer_instance
 
 set_option backward.isDefEq.respectTransparency false in
-theorem dualMove_comp {U V W : Cᵒᵖ} (e : U ⟶ V) (g : V ⟶ W)
-    [IsIso (comparison M e)] [IsIso (comparison M g)] [IsIso (comparison M (e ≫ g))]
-    (x : Module.Dual (R.obj U) (M.obj U)) : dualMove M (e ≫ g) x =
-      dualMove M g (dualMove M e x) := by
-  apply dual_eq_of_image M (e ≫ g)
-  intro m
-  calc
-    _ = R.map (e ≫ g) (x m) := dualMove_on_image M (e ≫ g) x m
-    _ = R.map g (R.map e (x m)) := by simp only [R.map_comp, CommRingCat.comp_apply]
-    _ = R.map g (dualMove M e x (M.map e m)) :=
-      congrArg (fun y : R.obj V => R.map g y) (dualMove_on_image M e x m).symm
-    _ = dualMove M g (dualMove M e x) (M.map g (M.map e m)) :=
-      (dualMove_on_image M g (dualMove M e x) (M.map e m)).symm
-    _ = _ := congrArg (fun z : M.obj W => dualMove M g (dualMove M e x) z)
-      (M.map_comp_apply e g m).symm
-
-set_option backward.isDefEq.respectTransparency false in
-theorem dualMove_id (U : Cᵒᵖ) [IsIso (comparison M (𝟙 U))]
-    (x : Module.Dual (R.obj U) (M.obj U)) :
-    dualMove M (𝟙 U) x = x := by
-  apply dual_eq_of_image M (𝟙 U)
-  intro m
-  calc
-    _ = R.map (𝟙 U) (x m) := dualMove_on_image M (𝟙 U) x m
-    _ = x m := by simp only [R.map_id, CommRingCat.id_apply]
-    _ = _ := congrArg (fun z : M.obj U => x z) (presheafMap_id_apply M U m).symm
-
-abbrev dualObj (U : Cᵒᵖ) : ModuleCat.{w} (R.obj U) :=
-  ModuleCat.of (R.obj U) (Module.Dual (R.obj U) (M.obj U))
-
-set_option backward.isDefEq.respectTransparency false in
-def dualRes {U V : Cᵒᵖ} (e : U ⟶ V) [IsIso (comparison M e)] :
-    dualObj M U ⟶ (restrictionFunctor e).obj (dualObj M V) :=
-  ModuleCat.ofHom (X := dualObj M U) (Y := (restrictionFunctor e).obj (dualObj M V)) {
-    toFun := dualMove M e
-    map_add' := fun x y => by
-      apply dual_eq_of_image M e
-      intro m
-      change dualMove M e (x + y) (M.map e m) =
-        dualMove M e x (M.map e m) + dualMove M e y (M.map e m)
-      simp only [dualMove_on_image, LinearMap.add_apply, map_add]
-    map_smul' := fun r x => by
-      change dualMove M e (r • x) = R.map e r • dualMove M e x
-      apply dual_eq_of_image M e
-      intro m
-      simp only [dualMove_on_image, LinearMap.smul_apply, smul_eq_mul, map_mul] }
-
-set_option backward.isDefEq.respectTransparency false in
-/-- The chartwise dual with restrictions defined by scalar-extension adjunction. -/
-def dualPresheaf (h : ∀ ⦃U V : Cᵒᵖ⦄ (e : U ⟶ V), IsIso (comparison M e)) :
-    PresheafOfModulesOfCommRing.{w} R := by
-  letI (U V : Cᵒᵖ) (e : U ⟶ V) : IsIso (comparison M e) := h e
-  refine PresheafOfModulesOfCommRing.mk (dualObj M) (fun e => dualRes M e) ?_ ?_
+/-- The chart tensor of two finite projective base-change presheaves is already a module sheaf. -/
+theorem moduleTensorIsSheaf (J : GrothendieckTopology C)
+    (hR : Presheaf.IsSheaf J R)
+    (hM : ∀ ⦃U V : Cᵒᵖ⦄ (e : U ⟶ V), IsIso (comparison M e))
+    (hN : ∀ ⦃U V : Cᵒᵖ⦄ (e : U ⟶ V), IsIso (comparison N e))
+    (fM : ∀ U, Module.Finite (R.obj U) (M.obj U))
+    (fN : ∀ U, Module.Finite (R.obj U) (N.obj U))
+    (pM : ∀ U, Module.Projective (R.obj U) (M.obj U))
+    (pN : ∀ U, Module.Projective (R.obj U) (N.obj U)) :
+    Presheaf.IsSheaf J (tensorObj M N).presheaf := by
+  apply module_isSheaf_of_projective J hR (tensorObj M N)
+  · intro U V e
+    let := hM e
+    let := hN e
+    exact tensorComparisonIso M N e
   · intro U
-    apply ModuleCat.hom_ext
-    apply LinearMap.ext
-    intro x
-    exact dualMove_id M U x
-  · intro U V W e g
-    apply ModuleCat.hom_ext
-    apply LinearMap.ext
-    intro x
-    exact dualMove_comp M e g x
+    let := fM U
+    let := fN U
+    change Module.Finite (R.obj U) ((M.obj U) ⊗[R.obj U] (N.obj U))
+    infer_instance
+  · intro U
+    let := pM U
+    let := pN U
+    change Module.Projective (R.obj U) ((M.obj U) ⊗[R.obj U] (N.obj U))
+    infer_instance
 
-open AlgebraicGeometry
+end TensorDescent
 
 variable {X S : Scheme.{w}} (f : X ⟶ S)
-
-set_option backward.isDefEq.respectTransparency false in
-theorem formsCompareIso (n : ℕ) {U V : X.AffineZariskiSiteᵒᵖ} (e : U ⟶ V) :
-    IsIso (comparison (siteFormsPresheaf f n) e) := by
-  let := siteGroundAlgebra f U.unop
-  let := siteGroundAlgebra f V.unop
-  let := siteResAlgebra e.unop
-  let := siteResTower f e.unop
-  let := siteResEtale e.unop
-  let d := etaleFormsBaseChangeIso (baseGlobalSections S) (affineSectionRing U.unop)
-    (affineSectionRing V.unop) n
-  let a := (ModuleCat.extendRestrictScalarsAdj (siteRes e.unop).hom).homEquiv
-    (siteForms f n U.unop) (siteForms f n V.unop)
-  have h : comparison (siteFormsPresheaf f n) e = d.hom := a.symm_apply_apply d.hom
-  rw [h]
-  infer_instance
-
-/-- Duals of the exterior form modules with their canonical Zariski restriction. -/
-abbrev sitePolyDual (n : ℕ) : PresheafOfModulesOfCommRing (siteRings X) :=
-  dualPresheaf (siteFormsPresheaf f n) (by
-    intro U V e
-    exact formsCompareIso f n e)
-
-/-- Ordinary diagonal self-Ext over the relative enveloping algebra of an affine chart. -/
-def extSections (U : X.AffineZariskiSite) (n : ℕ) : ModuleCat (affineSectionRing U) :=
-  letI := siteGroundAlgebra f U
-  ModuleCat.of _ (relativeCohomology (baseGlobalSections S) (affineSectionRing U)
-    (ModuleCat.of (affineSectionRing U) (affineSectionRing U)) n)
-
-set_option backward.isDefEq.respectTransparency false in
-/-- Pullback of the true Ext class along an affine Zariski restriction. -/
-def extRes {U V : X.AffineZariskiSite} (e : V ⟶ U) (n : ℕ) :
-    extSections f U n ⟶ (ModuleCat.restrictScalars (siteRes e).hom).obj (extSections f V n) := by
-  letI := siteGroundAlgebra f U
-  letI := siteGroundAlgebra f V
-  letI := siteResAlgebra e
-  letI := siteResTower f e
-  letI := siteResEtale e
-  let a := (ModuleCat.extendRestrictScalarsAdj (siteRes e).hom).homEquiv
-    (extSections f U n) (extSections f V n)
-  let s := extendScalarsTensorIso (B := affineSectionRing V) (extSections f U n)
-  exact a (s.hom ≫ ModuleCat.ofHom
-    (etaleHHBaseChange (baseGlobalSections S) (affineSectionRing U) (affineSectionRing V) n))
-
-set_option backward.isDefEq.respectTransparency false in
-/-- The chart restriction is the actual derived étale pullback. -/
-theorem extRes_value {U V : X.AffineZariskiSite} (e : V ⟶ U) (n : ℕ) (x : extSections f U n) :
-    letI := siteGroundAlgebra f U
-    letI := siteGroundAlgebra f V
-    letI := siteResAlgebra e
-    letI := siteResTower f e
-    letI := siteResEtale e
-    extRes f e n x =
-      etaleCohomologyPullback (baseGlobalSections S) (affineSectionRing U) (affineSectionRing V) x := by
-  let := siteGroundAlgebra f U
-  let := siteGroundAlgebra f V
-  let := siteResAlgebra e
-  let := siteResTower f e
-  let := siteResEtale e
-  change etaleHHBaseChange (baseGlobalSections S) (affineSectionRing U) (affineSectionRing V) n
-    ((extendScalarsTensorIso (B := affineSectionRing V) (extSections f U n)).hom
-      ((1 : affineSectionRing V) ⊗ₜ[affineSectionRing U,(siteRes e).hom] x)) = _
-  rw [extendScalarsTensorIso_tmul, etaleHHBaseChange_tmul, one_smul]
-
-/-- Intrinsic cohomological HKR followed by the perfect exterior pairing. -/
-def extToPolyDual [IsAffine S] [Smooth f] (U : X.AffineZariskiSite) (n : ℕ) :
-    extSections f U n ≅ (sitePolyDual f n).obj (op U) := by
-  letI := siteGroundAlgebra f U
-  letI := siteGroundSmooth f U
-  exact ((intrinsicSmoothAffineHKRClass (baseGlobalSections S) (affineSectionRing U) n).symm.trans
-    (exteriorDualIso (affineSectionRing U) Ω[affineSectionRing U⁄baseGlobalSections S] n)).toModuleIso
-
-set_option backward.isDefEq.respectTransparency false in
-theorem extToPolyDual_natural [IsAffine S] [Smooth f] {U V : X.AffineZariskiSite}
-    (e : V ⟶ U) (n : ℕ) :
-    extRes f e n ≫ (ModuleCat.restrictScalars (siteRes e).hom).map (extToPolyDual f V n).hom =
-      (extToPolyDual f U n).hom ≫ (sitePolyDual f n).map e.op := by
-  let R₀ := baseGlobalSections S
-  let A := affineSectionRing U
-  let B := affineSectionRing V
-  let := siteGroundAlgebra f U
-  let := siteGroundAlgebra f V
-  let := siteResAlgebra e
-  let := siteResTower f e
-  let := siteResEtale e
-  let := siteGroundSmooth f U
-  let := siteGroundSmooth f V
-  let : IsIso (comparison (siteFormsPresheaf f n) e.op) := formsCompareIso f n e.op
-  apply ModuleCat.hom_ext
-  apply LinearMap.ext
-  intro x
-  change (extToPolyDual f V n).hom (extRes f e n x) =
-    dualMove (siteFormsPresheaf f n) e.op ((extToPolyDual f U n).hom x)
-  apply dual_eq_of_image (siteFormsPresheaf f n) e.op
-  intro w
-  rw [dualMove_on_image]
-  let z := (intrinsicSmoothAffineHKRClass R₀ A n).symm x
-  let b := etalePolyvectorsBaseChange R₀ A B n ((1 : B) ⊗ₜ[A] z)
-  have hx := etaleCohomologyPullback_exterior R₀ A B n z
-  have hx' : etaleCohomologyPullback R₀ A B x =
-      intrinsicSmoothAffineHKRClass R₀ B n b := by
-    simpa only [z, b, LinearEquiv.apply_symm_apply] using hx
-  have hw : siteFormRes f e n w = etaleFormsBaseChange R₀ A B n ((1 : B) ⊗ₜ[A] w) :=
-    etaleFormsBaseChangeIso_one R₀ A B n w
-  change exteriorDualIso B Ω[B⁄R₀] n ((intrinsicSmoothAffineHKRClass R₀ B n).symm (extRes f e n x))
-      (siteFormRes f e n w) = algebraMap A B (exteriorDualIso A Ω[A⁄R₀] n z w)
-  rw [extRes_value, hx', LinearEquiv.symm_apply_apply, hw]
-  change exteriorPower.pairingDual B Ω[B⁄R₀] n b
-     (etaleFormsBaseChange R₀ A B n ((1 : B) ⊗ₜ[A] w)) =
-      algebraMap A B (exteriorPower.pairingDual A Ω[A⁄R₀] n z w)
-  exact etalePairing_one_tmul R₀ A B n z w
-
-set_option backward.isDefEq.respectTransparency false in
-theorem extToPolyDual_restrict [IsAffine S] [Smooth f] {U V : X.AffineZariskiSite}
-    (e : V ⟶ U) (n : ℕ) (x : extSections f U n) :
-    (extToPolyDual f V n).hom (extRes f e n x) =
-      (sitePolyDual f n).map e.op ((extToPolyDual f U n).hom x) :=
-  congrArg (fun k : extSections f U n ⟶
-    (ModuleCat.restrictScalars (siteRes e).hom).obj ((sitePolyDual f n).obj (op V)) => k x)
-    (extToPolyDual_natural f e n)
-
-set_option backward.isDefEq.respectTransparency false in
-/-- The genuine diagonal self-Ext presheaf with its native restrictions. -/
-def siteExtPresheaf [IsAffine S] [Smooth f] (n : ℕ) :
-    PresheafOfModulesOfCommRing.{w} (siteRings X) := by
-  refine PresheafOfModulesOfCommRing.mk (fun U => extSections f U.unop n)
-    (fun e => extRes f e.unop n) ?_ ?_
-  · intro U
-    apply ModuleCat.hom_ext
-    apply LinearMap.ext
-    intro w
-    change extRes f (𝟙 U).unop n w = w
-    apply (ModuleCat.mono_iff_injective (extToPolyDual f U.unop n).hom).mp inferInstance
-    rw [extToPolyDual_restrict]
-    exact presheafMap_id_apply (sitePolyDual f n) U ((extToPolyDual f U.unop n).hom w)
-  · intro U V W e g
-    apply ModuleCat.hom_ext
-    apply LinearMap.ext
-    intro w
-    change extRes f (e ≫ g).unop n w = extRes f g.unop n (extRes f e.unop n w)
-    apply (ModuleCat.mono_iff_injective (extToPolyDual f W.unop n).hom).mp inferInstance
-    rw [extToPolyDual_restrict, extToPolyDual_restrict, extToPolyDual_restrict]
-    exact (sitePolyDual f n).map_comp_apply e g ((extToPolyDual f U.unop n).hom w)
-
-/-- The natural isomorphism from diagonal self-Ext to dual exterior forms. -/
-def siteExtHKRIso [IsAffine S] [Smooth f] (n : ℕ) :
-    siteExtPresheaf f n ≅ sitePolyDual f n :=
-  PresheafOfModulesOfCommRing.isoMk (fun U => extToPolyDual f U.unop n) (by
-    intro U V e
-    exact extToPolyDual_natural f e.unop n)
-
-set_option backward.isDefEq.respectTransparency false in
-/-- The scalar-extension adjoint of native Ext restriction is an isomorphism. -/
-theorem siteExtComparisonIso [IsAffine S] [Smooth f] (n : ℕ) {U V : X.AffineZariskiSiteᵒᵖ}
-    (e : U ⟶ V) : IsIso (comparison (siteExtPresheaf f n) e) := by
-  let R₀ := baseGlobalSections S
-  let A := affineSectionRing U.unop
-  let B := affineSectionRing V.unop
-  let := siteGroundAlgebra f U.unop
-  let := siteGroundAlgebra f V.unop
-  let := siteResAlgebra e.unop
-  let := siteResTower f e.unop
-  let := siteResEtale e.unop
-  let := siteGroundSmooth f U.unop
-  let := siteGroundSmooth f V.unop
-  let a := (ModuleCat.extendRestrictScalarsAdj (siteRes e.unop).hom).homEquiv
-    (extSections f U.unop n) (extSections f V.unop n)
-  let E := extendScalarsTensorIso (B := B) (extSections f U.unop n)
-  let H := (etaleHochschildCohomologyIso R₀ A B n).toModuleIso
-  have h : comparison (siteExtPresheaf f n) e = (E ≪≫ H).hom := by
-    change a.symm (a (E.hom ≫ ModuleCat.ofHom (etaleHHBaseChange R₀ A B n))) = _
-    rw [a.symm_apply_apply, Iso.trans_hom]
-    congr 1
-    apply ModuleCat.hom_ext
-    exact (etaleHochschildCohomologyIso_toLinearMap R₀ A B n).symm
-  rw [h]
-  infer_instance
-
-set_option backward.isDefEq.respectTransparency false in
-/-- Native diagonal self-Ext satisfies descent on the small affine Zariski site. -/
-theorem siteExtIsSheaf [IsAffine S] [Smooth f] (n : ℕ) :
-    Presheaf.IsSheaf (Scheme.AffineZariskiSite.grothendieckTopology X)
-      (siteExtPresheaf f n).presheaf := by
-  apply module_isSheaf_of_projective _ (siteCommRingSheaf X).property (siteExtPresheaf f n)
-  · intro U V e
-    exact siteExtComparisonIso f n e
-  · intro U
-    let := siteGroundAlgebra f U.unop
-    let := siteGroundSmooth f U.unop
-    let : Module.Projective (affineSectionRing U.unop) (siteForms f n U.unop) :=
-      exteriorPower_projective (affineSectionRing U.unop)
-        Ω[affineSectionRing U.unop⁄baseGlobalSections S] n
-    have : Module.Finite (affineSectionRing U.unop) (siteForms f n U.unop) := inferInstance
-    let : Module.Finite (affineSectionRing U.unop) ((sitePolyDual f n).obj U) := by
-      change Module.Finite (affineSectionRing U.unop)
-        (Module.Dual (affineSectionRing U.unop) (siteForms f n U.unop))
-      infer_instance
-    change Module.Finite (affineSectionRing U.unop) (extSections f U.unop n)
-    exact Module.Finite.equiv (R := affineSectionRing U.unop)
-      (extToPolyDual f U.unop n).toLinearEquiv.symm
-  · intro U
-    let := siteGroundAlgebra f U.unop
-    let := siteGroundSmooth f U.unop
-    let : Module.Projective (affineSectionRing U.unop) (siteForms f n U.unop) :=
-      exteriorPower_projective (affineSectionRing U.unop)
-        Ω[affineSectionRing U.unop⁄baseGlobalSections S] n
-    let : Module.Projective (affineSectionRing U.unop) ((sitePolyDual f n).obj U) := by
-      change Module.Projective (affineSectionRing U.unop)
-        (Module.Dual (affineSectionRing U.unop) (siteForms f n U.unop))
-      infer_instance
-    change Module.Projective (affineSectionRing U.unop) (extSections f U.unop n)
-    exact Module.Projective.of_equiv' (R := affineSectionRing U.unop)
-      (extToPolyDual f U.unop n).toLinearEquiv.symm
-
-/-- The Zariski module sheaf of ordinary diagonal self-Ext. -/
-def siteExtSheaf [IsAffine S] [Smooth f] (n : ℕ) : SheafOfModules (siteRingSheaf X) :=
-  ⟨siteExtPresheaf f n, siteExtIsSheaf f n⟩
-
-/-- The module sheaf of dual exterior forms on the small affine Zariski site. -/
-def sitePolyDualSheaf [IsAffine S] [Smooth f] (n : ℕ) : SheafOfModules (siteRingSheaf X) :=
-  ⟨sitePolyDual f n,
-    (Presheaf.isSheaf_of_iso_iff ((PresheafOfModules.toPresheaf _).mapIso (siteExtHKRIso f n))).mp
-      (siteExtIsSheaf f n)⟩
-
-/-- Intrinsic cohomological HKR as an isomorphism of module sheaves. -/
-def siteExtHKRSheafIso [IsAffine S] [Smooth f] (n : ℕ) :
-    siteExtSheaf f n ≅ sitePolyDualSheaf f n :=
-  (SheafOfModules.fullyFaithfulForget _).preimageIso (siteExtHKRIso f n)
-
-/-- Cohomological HKR on ordinary Zariski opens via the dense affine subsite. -/
-def schemeExtHKRAdditiveSheafIso [IsAffine S] [Smooth f] (n : ℕ) :
-    let extensionFunctor := (Scheme.AffineZariskiSite.sheafEquiv (X := X) (A := AddCommGrpCat)).functor
-    let F := SheafOfModules.toSheaf (siteRingSheaf X)
-    extensionFunctor.obj (F.obj (siteExtSheaf f n)) ≅ extensionFunctor.obj (F.obj (sitePolyDualSheaf f n)) :=
-  (SheafOfModules.toSheaf (siteRingSheaf X) ⋙
-    (Scheme.AffineZariskiSite.sheafEquiv (X := X) (A := AddCommGrpCat)).functor).mapIso
-      (siteExtHKRSheafIso f n)
 
 section CapLinear
 
@@ -420,8 +147,6 @@ theorem siteCapResNatural {U V : X.AffineZariskiSite} (e : V ⟶ U) (i k : ℕ)
     (etaleHochschildCapNaturality R₀ A B x (rfl : i + k = i + k))
   exact h
 
-open PresheafOfModulesOfCommRing.Monoidal
-
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency.instanceSearchTypes false in
 /-- Native cap as a morphism out of the presheaf tensor product. -/
@@ -445,71 +170,6 @@ def siteCapPresheaf [IsAffine S] [Smooth f] (i k : ℕ) :
     have ht := tensorObj_map_tmul
       (M₁ := siteExtPresheaf f i) (M₂ := siteNativePresheaf f (i + k)) e x w
     exact (congrArg (fun t => L t) ht).trans (siteCapResNatural f e.unop i k x w).symm
-
-/-- The sheaf tensor product of native cohomology and homology in the acting degrees. -/
-abbrev siteCapTensorSheaf [IsAffine S] [Smooth f] (i k : ℕ) :
-    SheafOfModules (siteRingSheaf X) :=
-  (PresheafOfModules.sheafification (𝟙 (siteRingSheaf X).obj)).obj
-    (tensorObj (siteExtPresheaf f i) (siteNativePresheaf f (i + k)))
-
-/-- The genuine diagonal Ext-on-Tor action as a morphism of module sheaves. -/
-def siteCapSheaf [IsAffine S] [Smooth f] (i k : ℕ) :
-    siteCapTensorSheaf f i k ⟶ nativeZariskiSheaf f k :=
-  ((PresheafOfModules.sheafificationAdjunction (𝟙 (siteRingSheaf X).obj)).homEquiv
-    (tensorObj (siteExtPresheaf f i) (siteNativePresheaf f (i + k))) (nativeZariskiSheaf f k)).symm
-      (siteCapPresheaf f i k)
-
-set_option backward.isDefEq.respectTransparency false in
-private theorem siteCapPresheaf_tmul [IsAffine S] [Smooth f] (U : X.AffineZariskiSite)
-    (i k : ℕ) (x : extSections f U i) (w : nativeSections f (i + k) U) :
-    letI := siteGroundAlgebra f U
-    ((siteCapPresheaf f i k).app' (op U))
-        (x ⊗ₜ[(siteRings X).obj (op U)] w) =
-      relativeCap (baseGlobalSections S) (affineSectionRing U) x
-        (rfl : i + k = i + k) w := rfl
-
-set_option backward.isDefEq.respectTransparency false in
-/-- Precomposing sheaf cap with the sheafification unit recovers native chart cap. -/
-theorem siteCapSheaf_toPresheaf [IsAffine S] [Smooth f] (i k : ℕ) :
-    ((PresheafOfModules.sheafificationAdjunction (𝟙 (siteRingSheaf X).obj)).homEquiv
-      (tensorObj (siteExtPresheaf f i) (siteNativePresheaf f (i + k))) (nativeZariskiSheaf f k))
-      (siteCapSheaf f i k) = siteCapPresheaf f i k :=
-  Equiv.apply_symm_apply _ _
-
-set_option backward.isDefEq.respectTransparency false in
-/-- Under intrinsic HKR, sheaf cap on pure chart tensors is ordinary contraction. -/
-theorem siteCapSheaf_affine_hkr [IsAffine S] [Smooth f] (U : X.AffineZariskiSite)
-    (i k : ℕ) (x : extSections f U i) (w : nativeSections f (i + k) U) :
-    letI := siteGroundAlgebra f U
-    letI := siteGroundSmooth f U
-    let a := PresheafOfModules.sheafificationAdjunction (𝟙 (siteRingSheaf X).obj)
-    let P := tensorObj (siteExtPresheaf f i) (siteNativePresheaf f (i + k))
-    (siteIntrinsicHKR f U k).hom ((a.homEquiv P (nativeZariskiSheaf f k)
-      (siteCapSheaf f i k)).app' (op U) (x ⊗ₜ[(siteRings X).obj (op U)] w)) =
-      exteriorContraction (affineSectionRing U)
-        Ω[affineSectionRing U⁄baseGlobalSections S] i k
-        ((exteriorDualIso (affineSectionRing U) Ω[affineSectionRing U⁄baseGlobalSections S] i).symm
-          ((extToPolyDual f U i).hom x)) ((siteIntrinsicHKR f U (i + k)).hom w) := by
-  dsimp only
-  rw [siteCapSheaf_toPresheaf]
-  let := siteGroundAlgebra f U
-  let := siteGroundSmooth f U
-  refine (congrArg (fun z : nativeSections f k U => (siteIntrinsicHKR f U k).hom z)
-    (siteCapPresheaf_tmul f U i k x w)).trans ?_
-  let A := affineSectionRing U
-  let R₀ := baseGlobalSections S
-  change (intrinsicSmoothAffineHKR R₀ A k).hom (relativeCap R₀ A x (rfl : i + k = i + k) w) =
-    exteriorContraction A Ω[A⁄R₀] i k
-      ((exteriorDualIso A Ω[A⁄R₀] i).symm
-        ((exteriorDualIso A Ω[A⁄R₀] i) ((intrinsicSmoothAffineHKRClass R₀ A i).symm x)))
-      ((intrinsicSmoothAffineHKR R₀ A (i + k)).hom w)
-  rw [LinearEquiv.symm_apply_apply, intrinsicSmoothAffineHKRClass_eq,
-    intrinsicSmoothAffineHKR_eq, intrinsicSmoothAffineHKR_eq]
-  exact smoothAffineHKR_cap R₀ A i k x w
-
-section Yoneda
-
-open CategoryTheory.Abelian
 
 set_option backward.isDefEq.respectTransparency false in
 theorem siteYonedaResNatural {U V : X.AffineZariskiSite} (e : V ⟶ U) (i j : ℕ)
@@ -550,37 +210,148 @@ def siteYonedaPresheaf [IsAffine S] [Smooth f] (i j : ℕ) :
     (M₁ := siteExtPresheaf f i) (M₂ := siteExtPresheaf f j) e x y
   exact (congrArg (fun t => L V t) ht).trans (siteYonedaResNatural f e.unop i j x y).symm
 
-/-- The sheaf tensor product of ordinary diagonal self-Ext in the multiplying degrees. -/
-abbrev siteYonedaTensorSheaf [IsAffine S] [Smooth f] (i j : ℕ) :
-    SheafOfModules (siteRingSheaf X) :=
-  (PresheafOfModules.sheafification (𝟙 (siteRingSheaf X).obj)).obj
-    (tensorObj (siteExtPresheaf f i) (siteExtPresheaf f j))
-
-/-- The native graded Yoneda product as a morphism of module sheaves. -/
-def siteYonedaSheaf [IsAffine S] [Smooth f] (i j : ℕ) :
-    siteYonedaTensorSheaf f i j ⟶ siteExtSheaf f (i + j) :=
-  ((PresheafOfModules.sheafificationAdjunction (𝟙 (siteRingSheaf X).obj)).homEquiv
-    (tensorObj (siteExtPresheaf f i) (siteExtPresheaf f j)) (siteExtSheaf f (i + j))).symm
-      (siteYonedaPresheaf f i j)
+variable [IsAffine S] [Smooth f]
 
 set_option backward.isDefEq.respectTransparency false in
-/-- Precomposing sheaf Yoneda with the unit recovers native chart composition. -/
-theorem siteYonedaSheaf_toPresheaf [IsAffine S] [Smooth f] (i j : ℕ) :
-    ((PresheafOfModules.sheafificationAdjunction (𝟙 (siteRingSheaf X).obj)).homEquiv
-      (tensorObj (siteExtPresheaf f i) (siteExtPresheaf f j)) (siteExtSheaf f (i + j)))
-      (siteYonedaSheaf f i j) = siteYonedaPresheaf f i j :=
-  Equiv.apply_symm_apply _ _
+/-- Native diagonal Tor fibers are finite projective by intrinsic HKR. -/
+theorem siteNativeFiniteProjective (U : X.AffineZariskiSite) (n : ℕ) :
+    Module.Finite (affineSectionRing U) (nativeSections f n U) ∧
+    Module.Projective (affineSectionRing U) (nativeSections f n U) := by
+  let := (siteFormsFiniteProjective f U n).1
+  let := (siteFormsFiniteProjective f U n).2
+  exact ⟨Module.Finite.equiv (R := affineSectionRing U) (siteIntrinsicHKR f U n).toLinearEquiv.symm,
+    Module.Projective.of_equiv' (R := affineSectionRing U) (siteIntrinsicHKR f U n).toLinearEquiv.symm⟩
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem siteYonedaPresheaf_tmul [IsAffine S] [Smooth f] (U : X.AffineZariskiSite)
+/-- The actual chartwise tensor of the native Ext and Tor component sheaves. -/
+def siteCapTensorSheaf (i k : ℕ) : SheafOfModules (siteRingSheaf X) :=
+  ⟨tensorObj (siteExtPresheaf f i) (siteNativePresheaf f (i + k)), by
+    apply moduleTensorIsSheaf _ _
+      (Scheme.AffineZariskiSite.grothendieckTopology X) (siteCommRingSheaf X).property
+    · intro U V e
+      exact siteExtComparisonIso f i e
+    · intro U V e
+      exact siteNativeComparisonIso f (i + k) e
+    · intro U
+      exact (siteExtFiniteProjective f U.unop i).1
+    · intro U
+      exact (siteNativeFiniteProjective f U.unop (i + k)).1
+    · intro U
+      exact (siteExtFiniteProjective f U.unop i).2
+    · intro U
+      exact (siteNativeFiniteProjective f U.unop (i + k)).2⟩
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The actual chartwise tensor of the native self-Ext component sheaves. -/
+def siteYonedaTensorSheaf (i j : ℕ) : SheafOfModules (siteRingSheaf X) :=
+  ⟨tensorObj (siteExtPresheaf f i) (siteExtPresheaf f j), by
+    apply moduleTensorIsSheaf _ _
+      (Scheme.AffineZariskiSite.grothendieckTopology X) (siteCommRingSheaf X).property
+    · intro U V e
+      exact siteExtComparisonIso f i e
+    · intro U V e
+      exact siteExtComparisonIso f j e
+    · intro U
+      exact (siteExtFiniteProjective f U.unop i).1
+    · intro U
+      exact (siteExtFiniteProjective f U.unop j).1
+    · intro U
+      exact (siteExtFiniteProjective f U.unop i).2
+    · intro U
+      exact (siteExtFiniteProjective f U.unop j).2⟩
+
+/-- The tensor of the presheaf HKR identifications for the cap source. -/
+def capTensorHKR (i k : ℕ) :
+    (siteCapTensorSheaf f i k).val ≅ tensorObj (sitePolyDual f i) (siteFormsPresheaf f (i + k)) :=
+  MonoidalCategory.tensorIso (siteExtHKRIso f i) (siteHKRIso f (i + k))
+
+/-- The tensor of the cohomological presheaf HKR identifications. -/
+def yonedaTensorHKR (i j : ℕ) :
+    (siteYonedaTensorSheaf f i j).val ≅ tensorObj (sitePolyDual f i) (sitePolyDual f j) :=
+  MonoidalCategory.tensorIso (siteExtHKRIso f i) (siteExtHKRIso f j)
+
+/-- The chart tensor of dual exterior forms and exterior forms. -/
+def siteContractionTensorSheaf (i k : ℕ) : SheafOfModules (siteRingSheaf X) :=
+  ⟨_, (Presheaf.isSheaf_of_iso_iff
+    ((PresheafOfModules.toPresheaf _).mapIso (capTensorHKR f i k))).mp
+      (siteCapTensorSheaf f i k).isSheaf⟩
+
+/-- The chart tensor of two dual exterior form sheaves. -/
+def siteWedgeTensorSheaf (i j : ℕ) : SheafOfModules (siteRingSheaf X) :=
+  ⟨_, (Presheaf.isSheaf_of_iso_iff
+    ((PresheafOfModules.toPresheaf _).mapIso (yonedaTensorHKR f i j))).mp
+      (siteYonedaTensorSheaf f i j).isSheaf⟩
+
+/-- HKR between the actual native and exterior tensor sheaves for cap. -/
+def capSheafTensorHKR (i k : ℕ) : siteCapTensorSheaf f i k ≅ siteContractionTensorSheaf f i k :=
+  (SheafOfModules.fullyFaithfulForget (siteRingSheaf X)).preimageIso (capTensorHKR f i k)
+
+/-- HKR between the actual native and exterior tensor sheaves for Yoneda. -/
+def yonedaSheafTensorHKR (i j : ℕ) : siteYonedaTensorSheaf f i j ≅ siteWedgeTensorSheaf f i j :=
+  (SheafOfModules.fullyFaithfulForget (siteRingSheaf X)).preimageIso (yonedaTensorHKR f i j)
+
+/-- The native Ext-on-Tor cap pairing of module sheaves. -/
+def siteCapSheaf (i k : ℕ) : siteCapTensorSheaf f i k ⟶ nativeZariskiSheaf f k :=
+  ⟨siteCapPresheaf f i k⟩
+
+/-- The native Yoneda product map of module sheaves. -/
+def siteYonedaSheaf (i j : ℕ) : siteYonedaTensorSheaf f i j ⟶ siteExtSheaf f (i + j) :=
+  ⟨siteYonedaPresheaf f i j⟩
+
+/-- The native cap pairing written in exterior coordinates, used to prove naturality. -/
+def hkrContraction (i k : ℕ) : siteContractionTensorSheaf f i k ⟶ formsZariskiSheaf f k :=
+  (capSheafTensorHKR f i k).inv ≫ siteCapSheaf f i k ≫ (zariskiHKRSheafIso f k).hom
+
+/-- The native Yoneda map written in exterior coordinates, used to prove naturality. -/
+def hkrWedge (i j : ℕ) : siteWedgeTensorSheaf f i j ⟶ sitePolyDualSheaf f (i + j) :=
+  (yonedaSheafTensorHKR f i j).inv ≫ siteYonedaSheaf f i j ≫ (siteExtHKRSheafIso f (i + j)).hom
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem siteCapPresheaf_tmul (U : X.AffineZariskiSite)
+    (i k : ℕ) (x : extSections f U i) (w : nativeSections f (i + k) U) :
+    letI := siteGroundAlgebra f U
+    ((siteCapPresheaf f i k).app' (op U))
+        (x ⊗ₜ[(siteRings X).obj (op U)] w) =
+      relativeCap (baseGlobalSections S) (affineSectionRing U) x
+        (rfl : i + k = i + k) w := rfl
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem siteYonedaPresheaf_tmul (U : X.AffineZariskiSite)
     (i j : ℕ) (x : extSections f U i) (y : extSections f U j) :
     letI := siteGroundAlgebra f U
     ((siteYonedaPresheaf f i j).app' (op U))
       (x ⊗ₜ[(siteRings X).obj (op U)] y) = x.comp y (rfl : i + j = i + j) := rfl
 
 set_option backward.isDefEq.respectTransparency false in
+/-- Under intrinsic HKR, sheaf cap on pure chart tensors is ordinary contraction. -/
+theorem siteCapSheaf_affine_hkr (U : X.AffineZariskiSite)
+    (i k : ℕ) (x : extSections f U i) (w : nativeSections f (i + k) U) :
+    letI := siteGroundAlgebra f U
+    letI := siteGroundSmooth f U
+    (siteIntrinsicHKR f U k).hom ((siteCapSheaf f i k).val.app' (op U) (x ⊗ₜ[(siteRings X).obj (op U)] w)) =
+      exteriorContraction (affineSectionRing U)
+        Ω[affineSectionRing U⁄baseGlobalSections S] i k
+        ((exteriorDualIso (affineSectionRing U) Ω[affineSectionRing U⁄baseGlobalSections S] i).symm
+          ((extToPolyDual f U i).hom x)) ((siteIntrinsicHKR f U (i + k)).hom w) := by
+  dsimp only
+  let := siteGroundAlgebra f U
+  let := siteGroundSmooth f U
+  refine (congrArg (fun z : nativeSections f k U => (siteIntrinsicHKR f U k).hom z)
+    (siteCapPresheaf_tmul f U i k x w)).trans ?_
+  let A := affineSectionRing U
+  let R₀ := baseGlobalSections S
+  change (intrinsicSmoothAffineHKR R₀ A k).hom (relativeCap R₀ A x (rfl : i + k = i + k) w) =
+    exteriorContraction A Ω[A⁄R₀] i k
+      ((exteriorDualIso A Ω[A⁄R₀] i).symm
+        ((exteriorDualIso A Ω[A⁄R₀] i) ((intrinsicSmoothAffineHKRClass R₀ A i).symm x)))
+      ((intrinsicSmoothAffineHKR R₀ A (i + k)).hom w)
+  rw [LinearEquiv.symm_apply_apply, intrinsicSmoothAffineHKRClass_eq,
+    intrinsicSmoothAffineHKR_eq, intrinsicSmoothAffineHKR_eq]
+  exact smoothAffineHKR_cap R₀ A i k x w
+
+set_option backward.isDefEq.respectTransparency false in
 /-- Under intrinsic HKR, sheaf Yoneda on pure chart tensors is wedge in diagrammatic order. -/
-theorem siteYonedaSheaf_affine_hkr [IsAffine S] [Smooth f] (U : X.AffineZariskiSite)
+theorem siteYonedaSheaf_affine_hkr (U : X.AffineZariskiSite)
     (i j : ℕ) (x : extSections f U i) (y : extSections f U j) :
     letI := siteGroundAlgebra f U
     letI := siteGroundSmooth f U
@@ -590,12 +361,9 @@ theorem siteYonedaSheaf_affine_hkr [IsAffine S] [Smooth f] (U : X.AffineZariskiS
     let K (n : ℕ) (u : extSections f U n) : AExt :=
       ((exteriorDualIso A Ω[A⁄R₀] n).symm ((extToPolyDual f U n).hom u) :
         ⋀[A]^n (Module.Dual A Ω[A⁄R₀]))
-    let a := PresheafOfModules.sheafificationAdjunction (𝟙 (siteRingSheaf X).obj)
-    let P := tensorObj (siteExtPresheaf f i) (siteExtPresheaf f j)
-    K (i + j) ((a.homEquiv P (siteExtSheaf f (i + j)) (siteYonedaSheaf f i j)).app' (op U)
+    K (i + j) ((siteYonedaSheaf f i j).val.app' (op U)
       (x ⊗ₜ[(siteRings X).obj (op U)] y)) = K i x * K j y := by
   dsimp only
-  rw [siteYonedaSheaf_toPresheaf]
   let := siteGroundAlgebra f U
   let := siteGroundSmooth f U
   let A := affineSectionRing U
@@ -617,6 +385,198 @@ theorem siteYonedaSheaf_affine_hkr [IsAffine S] [Smooth f] (U : X.AffineZariskiS
   simpa only [LinearEquiv.symm_apply_apply, intrinsicSmoothAffineHKRClass_eq] using
     (smoothAffineHKR_yoneda R₀ A x y (rfl : i + j = i + j))
 
-end Yoneda
+set_option backward.isDefEq.respectTransparency false in
+set_option maxRecDepth 2048 in
+theorem hkrContraction_tmul (U : X.AffineZariskiSite) (i k : ℕ)
+    (x : (sitePolyDual f i).obj (op U)) (w : siteForms f (i + k) U) :
+    letI := siteGroundAlgebra f U
+    letI := siteGroundSmooth f U
+    (hkrContraction f i k).val.app' (op U) (x ⊗ₜ[(siteRings X).obj (op U)] w) =
+      exteriorContraction (affineSectionRing U) Ω[affineSectionRing U⁄baseGlobalSections S] i k
+        ((exteriorDualIso (affineSectionRing U) Ω[affineSectionRing U⁄baseGlobalSections S] i).symm x) w := by
+  let := siteGroundAlgebra f U
+  let := siteGroundSmooth f U
+  let P := tensorObj (siteExtPresheaf f i) (siteNativePresheaf f (i + k))
+  let x₀ : extSections f U i := (extToPolyDual f U i).inv x
+  let w₀ : nativeSections f (i + k) U := (siteIntrinsicHKR f U (i + k)).inv w
+  let t : P.obj (op U) := x₀ ⊗ₜ[(siteRings X).obj (op U)] w₀
+  have hx : (extToPolyDual f U i).hom x₀ = x :=
+    (extToPolyDual f U i).toLinearEquiv.apply_symm_apply x
+  have hw : (siteIntrinsicHKR f U (i + k)).hom w₀ = w :=
+    (siteIntrinsicHKR f U (i + k)).toLinearEquiv.apply_symm_apply w
+  have h := siteCapSheaf_affine_hkr f U i k x₀ w₀
+  dsimp only at h
+  let K (p : P ⟶ siteNativePresheaf f k) := (siteIntrinsicHKR f U k).hom (p.app' (op U) t)
+  change K (siteCapPresheaf f i k) = _
+  refine h.trans ?_
+  let A := affineSectionRing U
+  let R₀ := baseGlobalSections S
+  exact congrArg₂ (fun x w => exteriorContraction A Ω[A⁄R₀] i k
+    ((exteriorDualIso A Ω[A⁄R₀] i).symm x) w) hx hw
+
+set_option backward.isDefEq.respectTransparency false in
+theorem hkrWedge_tmul (U : X.AffineZariskiSite) (i j : ℕ)
+    (x : (sitePolyDual f i).obj (op U)) (y : (sitePolyDual f j).obj (op U)) :
+    letI := siteGroundAlgebra f U
+    letI := siteGroundSmooth f U
+    let A := affineSectionRing U
+    let R₀ := baseGlobalSections S
+    let E := ExteriorAlgebra A (Module.Dual A Ω[A⁄R₀])
+    let K (n : ℕ) (z : (sitePolyDual f n).obj (op U)) : E :=
+      ((exteriorDualIso A Ω[A⁄R₀] n).symm z : ⋀[A]^n (Module.Dual A Ω[A⁄R₀]))
+    K (i + j) ((hkrWedge f i j).val.app' (op U) (x ⊗ₜ[(siteRings X).obj (op U)] y)) =
+      K i x * K j y := by
+  let := siteGroundAlgebra f U
+  let := siteGroundSmooth f U
+  let A := affineSectionRing U
+  let R₀ := baseGlobalSections S
+  let K (n : ℕ) (z : (sitePolyDual f n).obj (op U)) :
+      ExteriorAlgebra A (Module.Dual A Ω[A⁄R₀]) :=
+      ((exteriorDualIso A Ω[A⁄R₀] n).symm z : ⋀[A]^n (Module.Dual A Ω[A⁄R₀]))
+  let P := tensorObj (siteExtPresheaf f i) (siteExtPresheaf f j)
+  let x₀ : extSections f U i := (extToPolyDual f U i).inv x
+  let y₀ : extSections f U j := (extToPolyDual f U j).inv y
+  let t : P.obj (op U) := x₀ ⊗ₜ[(siteRings X).obj (op U)] y₀
+  have hx : (extToPolyDual f U i).hom x₀ = x :=
+    (extToPolyDual f U i).toLinearEquiv.apply_symm_apply x
+  have hy : (extToPolyDual f U j).hom y₀ = y :=
+    (extToPolyDual f U j).toLinearEquiv.apply_symm_apply y
+  let L (p : P ⟶ siteExtPresheaf f (i + j)) :=
+    K (i + j) ((extToPolyDual f U (i + j)).hom (p.app' (op U) t))
+  have h := siteYonedaSheaf_affine_hkr f U i j x₀ y₀
+  dsimp only at h
+  change L (siteYonedaPresheaf f i j) = _
+  refine h.trans ?_
+  exact congrArg₂ (fun x y => K i x * K j y) hx hy
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Ordinary interior product on actual exterior modules of one chart. -/
+def exteriorContractionChart (U : X.AffineZariskiSite) (i k : ℕ) :
+    (siteContractionTensorSheaf f i k).val.obj (op U) ⟶ (formsZariskiSheaf f k).val.obj (op U) := by
+  letI := siteGroundAlgebra f U
+  letI := siteGroundSmooth f U
+  let A := affineSectionRing U
+  let R₀ := baseGlobalSections S
+  exact ModuleCat.ofHom (X := (siteContractionTensorSheaf f i k).val.obj (op U))
+    (Y := (formsZariskiSheaf f k).val.obj (op U)) (TensorProduct.lift
+      ((exteriorContractionLinear A Ω[A⁄R₀] i k).comp (exteriorDualIso A Ω[A⁄R₀] i).symm.toLinearMap))
+
+set_option backward.isDefEq.respectTransparency false in
+theorem exteriorContractionChart_eq (U : X.AffineZariskiSite) (i k : ℕ) :
+    exteriorContractionChart f U i k = (hkrContraction f i k).val.app' (op U) := by
+  apply ModuleCat.MonoidalCategory.tensor_ext
+  intro x w
+  let := siteGroundAlgebra f U
+  let := siteGroundSmooth f U
+  let A := affineSectionRing U
+  let R₀ := baseGlobalSections S
+  let ξ := (exteriorDualIso A Ω[A⁄R₀] i).symm x
+  change exteriorContractionLinear A Ω[A⁄R₀] i k ξ w = _
+  exact (exteriorContractionLinear_apply A Ω[A⁄R₀] i k ξ w).trans
+    (hkrContraction_tmul f U i k x w).symm
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The ordinary exterior contraction pairing on the affine Zariski site. -/
+def exteriorContractionSheaf (i k : ℕ) : siteContractionTensorSheaf f i k ⟶ formsZariskiSheaf f k :=
+  ⟨PresheafOfModulesOfCommRing.homMk (fun U => exteriorContractionChart f U.unop i k) (by
+    intro U V e
+    rw [exteriorContractionChart_eq, exteriorContractionChart_eq]
+    exact (hkrContraction f i k).val.naturality e)⟩
+
+theorem exteriorContractionSheaf_eq (i k : ℕ) :
+    exteriorContractionSheaf f i k = hkrContraction f i k := by
+  apply SheafOfModules.Hom.ext
+  ext1 U
+  exact exteriorContractionChart_eq f U.unop i k
+
+/-- Native sheaf cap commutes with genuine exterior contraction under HKR. -/
+theorem siteCapHKRSquare (i k : ℕ) :
+    (capSheafTensorHKR f i k).hom ≫ exteriorContractionSheaf f i k =
+      siteCapSheaf f i k ≫ (zariskiHKRSheafIso f k).hom := by
+  rw [exteriorContractionSheaf_eq]
+  simp [hkrContraction]
+
+section Exterior
+
+variable (A V : Type w) [CommRing A] [AddCommGroup V] [Module A V]
+
+/-- Multiplication in the actual exterior algebra restricted to two graded parts. -/
+def gradeWedge (i j : ℕ) :
+    (⋀[A]^i V) →ₗ[A] (⋀[A]^j V) →ₗ[A] (⋀[A]^(i + j) V) := by
+  let K : Submodule A (ExteriorAlgebra A V) := LinearMap.range (ExteriorAlgebra.ι A)
+  refine LinearMap.mk₂ A (fun x y => ⟨(x : ExteriorAlgebra A V) * (y : ExteriorAlgebra A V), ?_⟩)
+    ?_ ?_ ?_ ?_
+  · change (x : ExteriorAlgebra A V) * (y : ExteriorAlgebra A V) ∈ K ^ (i + j)
+    rw [pow_add]
+    exact Submodule.mul_mem_mul x.2 y.2
+  · intro x y z
+    apply Subtype.ext
+    exact add_mul _ _ _
+  · intro a x y
+    apply Subtype.ext
+    exact smul_mul_assoc a _ _
+  · intro x y z
+    apply Subtype.ext
+    exact mul_add _ _ _
+  · intro a x y
+    apply Subtype.ext
+    exact mul_smul_comm a _ _
+
+end Exterior
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The exterior wedge on one chart, written using the perfect exterior pairing. -/
+def exteriorWedgeChart (U : X.AffineZariskiSite) (i j : ℕ) :
+    (siteWedgeTensorSheaf f i j).val.obj (op U) ⟶ (sitePolyDualSheaf f (i + j)).val.obj (op U) := by
+  letI := siteGroundAlgebra f U
+  letI := siteGroundSmooth f U
+  let A := affineSectionRing U
+  let R₀ := baseGlobalSections S
+  let D := exteriorDualIso A Ω[A⁄R₀]
+  let L := ((gradeWedge A (Module.Dual A Ω[A⁄R₀]) i j).comp (D i).symm.toLinearMap)
+    |>.compl₂ (D j).symm.toLinearMap
+    |>.compr₂ (D (i + j)).toLinearMap
+  exact ModuleCat.ofHom (X := (siteWedgeTensorSheaf f i j).val.obj (op U))
+    (Y := (sitePolyDualSheaf f (i + j)).val.obj (op U)) (TensorProduct.lift L)
+
+set_option backward.isDefEq.respectTransparency false in
+set_option maxRecDepth 2048 in
+theorem exteriorWedgeChart_eq (U : X.AffineZariskiSite) (i j : ℕ) :
+    exteriorWedgeChart f U i j = (hkrWedge f i j).val.app' (op U) := by
+  apply ModuleCat.MonoidalCategory.tensor_ext
+  intro x y
+  let := siteGroundAlgebra f U
+  let := siteGroundSmooth f U
+  let A := affineSectionRing U
+  let R₀ := baseGlobalSections S
+  apply (exteriorDualIso A Ω[A⁄R₀] (i + j)).symm.injective
+  apply Subtype.ext
+  let D := exteriorDualIso A Ω[A⁄R₀]
+  change (((D (i + j)).symm (D (i + j)
+    (gradeWedge A (Module.Dual A Ω[A⁄R₀]) i j ((D i).symm x) ((D j).symm y)))) :
+      ExteriorAlgebra A (Module.Dual A Ω[A⁄R₀])) = _
+  rw [LinearEquiv.symm_apply_apply]
+  exact (hkrWedge_tmul f U i j x y).symm
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The genuine exterior wedge pairing on the affine Zariski site. -/
+def exteriorWedgeSheaf (i j : ℕ) : siteWedgeTensorSheaf f i j ⟶ sitePolyDualSheaf f (i + j) :=
+  ⟨PresheafOfModulesOfCommRing.homMk (fun U => exteriorWedgeChart f U.unop i j) (by
+    intro U V e
+    rw [exteriorWedgeChart_eq, exteriorWedgeChart_eq]
+    exact (hkrWedge f i j).val.naturality e)⟩
+
+theorem exteriorWedgeSheaf_eq (i j : ℕ) :
+    exteriorWedgeSheaf f i j = hkrWedge f i j := by
+  apply SheafOfModules.Hom.ext
+  ext1 U
+  exact exteriorWedgeChart_eq f U.unop i j
+
+/-- Native sheaf Yoneda commutes with genuine exterior wedge under HKR. -/
+theorem siteYonedaHKRSquare (i j : ℕ) :
+    (yonedaSheafTensorHKR f i j).hom ≫ exteriorWedgeSheaf f i j =
+      siteYonedaSheaf f i j ≫ (siteExtHKRSheafIso f (i + j)).hom := by
+  rw [exteriorWedgeSheaf_eq]
+  simp [hkrWedge]
 
 end TruthMines.Core.Geometry.Hodge.Hochschild.ZariskiHKR
