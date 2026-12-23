@@ -26,9 +26,11 @@ open scoped BigOperators
 
 namespace TruthMines.Core.NumberTheory.Automorphic.Shintani
 
-variable {k L : Type*} [Field k] [Field L] [Algebra k L]
+section Coefficients
 
-/-- Apply a field automorphism to every entry of a genuine invertible matrix. -/
+variable {k L : Type*} [CommRing k] [CommRing L] [Algebra k L]
+
+/-- Apply a coefficient automorphism to every entry of a genuine invertible matrix. -/
 def glCoefficients (n : ℕ) : Gal(L/k) →* MulAut (GeneralLinearGroup (Fin n) L) where
   toFun σ := Units.mapEquiv (σ.toRingEquiv.mapMatrix.toMulEquiv)
   map_one' := by
@@ -50,6 +52,10 @@ def glCoefficients (n : ℕ) : Gal(L/k) →* MulAut (GeneralLinearGroup (Fin n) 
     (A : GeneralLinearGroup (Fin n) L) (i j : Fin n) :
     (glCoefficients n σ ^ m) A i j = (σ ^ m) (A i j) := by
   rw [← map_pow, glCoefficients_entry]
+
+end Coefficients
+
+variable {k L : Type*} [Field k] [Field L] [Algebra k L]
 
 private def semilinearMatrix (n : ℕ) (σ : Gal(L/k)) (A : GeneralLinearGroup (Fin n) L) :
     (Fin n → L) →+ (Fin n → L) :=
