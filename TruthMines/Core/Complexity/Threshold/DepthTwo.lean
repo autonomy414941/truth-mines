@@ -40,6 +40,10 @@ System Sci.* 46 (1993), 129–154) with Lindsey's lemma for the inner product mo
   `2 * q` pairs of variables, `L = 2 ^ (3 * q)` works, against `2 ^ (4 * q)` inputs.
 * The inner product on `2 ^ r` pairs has a formula of depth `3 * r + 1` (`ipForm`), hence is a
   substitution instance of the `NAND` tree of height `6 * r + 2` (`ipTree`, `eval_ipTree`).
+* For depth three only the first step is available (`Lvl.exists_wcorr`,
+  `TreeCkt.exists_depth_two_wcorr`): for every weighting of the inputs, a circuit of depth three
+  for the tree yields a function of depth two that correlates with the tree.  A lower bound would
+  need a weighting under which no small function of depth two does; none is known.
 -/
 
 @[expose] public section
@@ -783,5 +787,200 @@ theorem nandTreeLang_not_depth_two :
     exact Nat.pow_le_pow_right (by norm_num) (by nlinarith)
   have h2 : 1 ≤ 2 ^ ((c + 1) * H) := Nat.one_le_two_pow
   nlinarith
+
+/-! ### Depth three: the discriminator lemma with weights
+
+The first open instance of the criterion is depth three.  One level of the argument above works at
+every depth and for every weighting `μ` of the inputs: below the top gate of a circuit of depth
+`d + 1` for `g` there is a function of depth `d` whose `μ`-correlation with `g` is at least a
+`1 / (4 * s + 3)` fraction of the total weight (`Lvl.exists_wcorr`).  So a polynomial lower bound
+for depth three follows from a weighting under which every small function of depth two has
+correlation below that fraction with the `NAND` tree (`TreeCkt.exists_depth_two_wcorr`).  No such
+weighting is known. -/
+
+section Discriminator
+
+variable {ι : Type} [Fintype ι] [DecidableEq ι]
+
+/-- The weighted sum of the signs `(-1) ^ g z` over the inputs `z` accepted by `f`. -/
+def wcorr (μ : (ι → Bool) → ℤ) (g f : (ι → Bool) → Bool) : ℤ :=
+  ∑ z, if f z then (if g z then -μ z else μ z) else 0
+
+lemma sum_eq_wcorr (μ : (ι → Bool) → ℤ) (g : (ι → Bool) → Bool) :
+    ∑ z, μ z = wcorr μ g (fun _ => true) - 2 * wcorr μ g g := by
+  unfold wcorr
+  rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
+  refine Finset.sum_congr rfl fun z _ => ?_
+  by_cases h : g z = true <;> simp [h]
+  ring
+
+lemma sum_eq_wcorr_not (μ : (ι → Bool) → ℤ) (g : (ι → Bool) → Bool) :
+    ∑ z, μ z = 2 * wcorr μ g (fun z => !g z) - wcorr μ g fun _ => true := by
+  unfold wcorr
+  rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
+  refine Finset.sum_congr rfl fun z _ => ?_
+  by_cases h : g z = true <;> simp [h]
+  ring
+
+/-- **Discriminator lemma.**  If a function of depth `d + 1` with fan-in at most `s` equals `g` or
+its negation, then for every weighting `μ ≥ 0` of the inputs some function of depth `d` has
+`μ`-correlation with `g` at least a `1 / (4 * s + 3)` fraction of the total weight. -/
+theorem Lvl.exists_wcorr (μ : (ι → Bool) → ℤ) (hμ : ∀ z, 0 ≤ μ z) {s e d : ℕ}
+    {f g : (ι → Bool) → Bool} (h : Lvl s e f) (he : e = d + 1)
+    (hfg : f = g ∨ f = fun z => !g z) :
+    ∃ h' : (ι → Bool) → Bool, Lvl s d h' ∧ ∑ z, μ z ≤ (4 * s + 3) * |wcorr μ g h'| := by
+  have hs : (0 : ℤ) ≤ s := Int.natCast_nonneg s
+  have hsum : 0 ≤ ∑ z, μ z := Finset.sum_nonneg fun z _ => hμ z
+  have htrue : Lvl s d (fun _ : ι → Bool => true) := (Lvl.const true).mono_depth (Nat.zero_le d)
+  induction h with
+  | const b => omega
+  | var i => omega
+  | @not d' f _ ih =>
+    refine ih he ?_
+    rcases hfg with h | h
+    · refine .inr (funext fun z => ?_)
+      rw [← congrFun h z, Bool.not_not]
+    · exact .inl (funext fun z => Bool.not_inj (congrFun h z))
+  | @up d' f hf _ =>
+    obtain rfl : d' = d := by omega
+    by_contra hcon
+    push Not at hcon
+    have h1 := hcon _ htrue
+    have h2 := hcon _ hf
+    have h3 : ∑ z, μ z ≤ |wcorr μ g fun _ => true| + 2 * |wcorr μ g f| := by
+      rcases hfg with rfl | rfl
+      · rw [sum_eq_wcorr μ f]
+        have a1 := le_abs_self (wcorr μ f fun _ => true)
+        have a2 := neg_abs_le (wcorr μ f f)
+        linarith
+      · rw [sum_eq_wcorr_not μ g]
+        have a1 := neg_abs_le (wcorr μ g fun _ => true)
+        have a2 := le_abs_self (wcorr μ g fun z => !g z)
+        linarith
+    nlinarith [abs_nonneg (wcorr μ g fun _ => true), abs_nonneg (wcorr μ g f)]
+  | @thr d' t k hk gs hgs _ =>
+    obtain rfl : d' = d := by omega
+    by_contra hcon
+    push Not at hcon
+    have hE := hcon _ htrue
+    have hS : ∀ j, (4 * (s : ℤ) + 3) * |wcorr μ g (gs j)| ≤ ∑ z, μ z := fun j =>
+      (hcon _ (hgs j)).le
+    have hk' : (k : ℤ) ≤ s := by exact_mod_cast hk
+    have hkn : (0 : ℤ) ≤ k := Int.natCast_nonneg k
+    set c : (ι → Bool) → ℕ := fun z => (Finset.univ.filter fun j => gs j z = true).card with hc
+    have hck : ∀ z, c z ≤ k := fun z => (Finset.card_le_univ _).trans (by simp)
+    by_cases htk : t ≤ k
+    · have hW : ∑ z, (if g z = true then -μ z else μ z) * (2 * (c z : ℤ) - 2 * t + 1) =
+          2 * ∑ j, wcorr μ g (gs j) - (2 * t - 1) * wcorr μ g (fun _ => true) := by
+        unfold wcorr
+        rw [Finset.sum_comm, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_sub_distrib]
+        refine Finset.sum_congr rfl fun z _ => ?_
+        have hcz : (c z : ℤ) = ∑ j, if gs j z = true then (1 : ℤ) else 0 := by
+          rw [hc]
+          simp only [Finset.card_filter]
+          push_cast
+          rfl
+        rw [hcz]
+        simp only [↓reduceIte]
+        have h2 : ∑ j, (if gs j z = true then (if g z = true then -μ z else μ z) else 0) =
+            (if g z = true then -μ z else μ z) * ∑ j, if gs j z = true then (1 : ℤ) else 0 := by
+          rw [Finset.mul_sum]
+          exact Finset.sum_congr rfl fun j _ => by split_ifs <;> simp
+        rw [h2]
+        ring
+      have hmain : ∑ z, μ z ≤
+          |∑ z, (if g z = true then -μ z else μ z) * (2 * (c z : ℤ) - 2 * t + 1)| := by
+        rcases hfg with h | h
+        · have hz : ∀ z, (if g z = true then -μ z else μ z) * (2 * (c z : ℤ) - 2 * t + 1) ≤
+              -μ z := by
+            intro z
+            have hgz : g z = decide (t ≤ c z) := (congrFun h z).symm
+            have hμz := hμ z
+            by_cases hcz : t ≤ c z
+            · have : (t : ℤ) ≤ c z := by exact_mod_cast hcz
+              have hg1 : g z = true := by simp [hgz, hcz]
+              rw [ite_eq_left hg1]
+              nlinarith
+            · have : (c z : ℤ) + 1 ≤ t := by exact_mod_cast Nat.lt_of_not_le hcz
+              have hg0 : ¬g z = true := by simp [hgz, hcz]
+              rw [ite_eq_right hg0]
+              nlinarith
+          have h1 := Finset.sum_le_sum fun z (_ : z ∈ Finset.univ) => hz z
+          rw [Finset.sum_neg_distrib] at h1
+          exact (by linarith : ∑ z, μ z ≤
+            -∑ z, (if g z = true then -μ z else μ z) * (2 * (c z : ℤ) - 2 * t + 1)).trans
+            (neg_le_abs _)
+        · have hz : ∀ z, μ z ≤
+              (if g z = true then -μ z else μ z) * (2 * (c z : ℤ) - 2 * t + 1) := by
+            intro z
+            have hgz : (!g z) = decide (t ≤ c z) := (congrFun h z).symm
+            have hμz := hμ z
+            by_cases hcz : t ≤ c z
+            · have : (t : ℤ) ≤ c z := by exact_mod_cast hcz
+              have hg0 : ¬g z = true := by
+                have : g z = false := by simpa [hcz] using hgz
+                simp [this]
+              rw [ite_eq_right hg0]
+              nlinarith
+            · have : (c z : ℤ) + 1 ≤ t := by exact_mod_cast Nat.lt_of_not_le hcz
+              have hg1 : g z = true := by simpa [hcz] using hgz
+              rw [ite_eq_left hg1]
+              nlinarith
+          exact (Finset.sum_le_sum fun z (_ : z ∈ Finset.univ) => hz z).trans (le_abs_self _)
+      rw [hW] at hmain
+      have h1 : ∑ j, (4 * (s : ℤ) + 3) * |wcorr μ g (gs j)| ≤ k * ∑ z, μ z :=
+        (Finset.sum_le_sum fun j _ => hS j).trans (by simp)
+      have h2 : |∑ j, wcorr μ g (gs j)| ≤ ∑ j, |wcorr μ g (gs j)| :=
+        Finset.abs_sum_le_sum_abs _ _
+      have ht1 : |(2 * (t : ℤ) - 1)| ≤ 2 * k + 1 := by
+        have : (t : ℤ) ≤ k := by exact_mod_cast htk
+        have h0 : (0 : ℤ) ≤ t := Int.natCast_nonneg t
+        rw [abs_le]
+        constructor <;> linarith
+      have h3 : |(2 * (t : ℤ) - 1) * wcorr μ g (fun _ => true)| ≤
+          (2 * k + 1) * |wcorr μ g fun _ => true| := by
+        rw [abs_mul]
+        exact mul_le_mul_of_nonneg_right ht1 (abs_nonneg _)
+      have h4 := abs_sub (2 * ∑ j, wcorr μ g (gs j))
+        ((2 * (t : ℤ) - 1) * wcorr μ g (fun _ => true))
+      have h5 : |2 * ∑ j, wcorr μ g (gs j)| = 2 * |∑ j, wcorr μ g (gs j)| := by
+        rw [abs_mul]; norm_num
+      rw [← Finset.mul_sum] at h1
+      have hE0 := abs_nonneg (wcorr μ g fun _ => true)
+      nlinarith [mul_le_mul_of_nonneg_left h2 (by linarith : (0 : ℤ) ≤ 4 * s + 3),
+        mul_nonneg hkn hsum, mul_nonneg hkn hE0, mul_nonneg hs hE0,
+        mul_le_mul_of_nonneg_right hk' hsum]
+    · have hf : ∀ z, decide (t ≤ c z) = false := fun z =>
+        decide_eq_false (by have := hck z; omega)
+      have hcard : ∑ z, μ z ≤ |wcorr μ g fun _ => true| := by
+        unfold wcorr
+        simp only [↓reduceIte]
+        rcases hfg with h | h
+        · have hz : ∀ z, (if g z = true then -μ z else μ z) = μ z := fun z => by
+            have : g z = false := by rw [← congrFun h z]; exact hf z
+            simp [this]
+          rw [Finset.sum_congr rfl fun z _ => hz z]
+          exact le_abs_self _
+        · have hz : ∀ z, (if g z = true then -μ z else μ z) = -μ z := fun z => by
+            have : (!g z) = false := (congrFun h z).symm.trans (hf z)
+            have hg1 : g z = true := by simpa using this
+            simp [hg1]
+          rw [Finset.sum_congr rfl fun z _ => hz z, Finset.sum_neg_distrib]
+          exact (le_abs_self _).trans (abs_neg _).ge
+      nlinarith [abs_nonneg (wcorr μ g fun _ => true)]
+
+end Discriminator
+
+/-- The depth-three instance as a correlation statement: a threshold circuit of depth three with
+`s` gates and wires for the complete `NAND` tree of height `H` yields, for every weighting `μ ≥ 0`
+of the inputs, a function of depth two with fan-in at most `s` whose `μ`-correlation with the tree
+is at least a `1 / (4 * s + 3)` fraction of the total weight. -/
+theorem TreeCkt.exists_depth_two_wcorr {H s : ℕ} (h : TreeCkt H 3 s)
+    (μ : (Fin (2 ^ H) → Bool) → ℤ) (hμ : ∀ z, 0 ≤ μ z) :
+    ∃ h' : (Fin (2 ^ H) → Bool) → Bool, Lvl s 2 h' ∧
+      ∑ z, μ z ≤ (4 * s + 3) * |wcorr μ (fun x => nandTree (leaves x) H 0) h'| := by
+  obtain ⟨C, hd, hs, hC⟩ := h
+  exact Lvl.exists_wcorr μ hμ ((C.lvl.mono_size (by omega)).mono_depth hd) rfl
+    (.inl (funext hC))
 
 end TruthMines.Core.Complexity.Threshold

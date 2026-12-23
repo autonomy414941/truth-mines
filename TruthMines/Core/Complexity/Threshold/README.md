@@ -38,6 +38,8 @@ and, with `import TruthMines.Core.Complexity.Threshold.DepthTwo`,
 #check @TreeCkt.two_pow_le             -- TreeCkt (6 * r + 2) 2 s → 2 ^ 2 ^ (r - 1) ≤ 2 * (s + 2) ^ 2
 #check no_small_treeCkt_of_le_two      -- the criterion's lower bounds for d ≤ 2
 #check nandTreeLang_not_depth_two      -- NandTreeLang has no polynomial-size depth-two circuits
+#check @Lvl.exists_wcorr               -- weighted discriminator lemma, one level at any depth
+#check @TreeCkt.exists_depth_two_wcorr -- depth three yields a depth-two correlate for every weighting
 ```
 
 `Circuit.exists_fanIn_two`: a threshold circuit of depth `d` whose gates have fan-in at most `k` is equivalent to a circuit of fan-in at most two and depth at most `(16 * Nat.size k + 4) * d + 1`.
@@ -62,7 +64,7 @@ With `N = 2 ^ (((k + 1) ^ (t + 1) - k ^ (t + 1)) * h₀)` leaves the size is `(t
 
 ## Depth two
 
-`no_small_treeCkt_of_le_two`: for `d ≤ 2` and all `A`, `k` the lower bound of the criterion holds, already with `t = 0`. The inner product modulo two on `2 ^ r` pairs of variables is a substitution instance of the tree of height `6 * r + 2` (`ipTree`), a threshold gate on literals is a sum of rectangles, and the sign of the inner product sums to at most `2 ^ (3 m / 2)` over a rectangle on `m + m` variables (`corr_ip_rect_sq_le`), so no gate below the top gate of a small depth-two circuit correlates with it (`Lvl.card_le`). The same argument does not reach depth three: the inner product itself has small threshold circuits of depth three, and for any other target the gates below the top gate are depth-two circuits, for which no correlation bound of this kind is known. `d = 3` is the first open instance of the criterion.
+`no_small_treeCkt_of_le_two`: for `d ≤ 2` and all `A`, `k` the lower bound of the criterion holds, already with `t = 0`. The inner product modulo two on `2 ^ r` pairs of variables is a substitution instance of the tree of height `6 * r + 2` (`ipTree`), a threshold gate on literals is a sum of rectangles, and the sign of the inner product sums to at most `2 ^ (3 m / 2)` over a rectangle on `m + m` variables (`corr_ip_rect_sq_le`), so no gate below the top gate of a small depth-two circuit correlates with it (`Lvl.card_le`). The same argument does not reach depth three: the inner product itself has small threshold circuits of depth three, and for any other target the gates below the top gate are depth-two circuits, for which no correlation bound of this kind is known. `d = 3` is the first open instance of the criterion. For it only the first step is formalized: by `TreeCkt.exists_depth_two_wcorr`, a depth-three circuit with `s` gates and wires for the tree of height `H` yields, for every weighting `μ ≥ 0` of the inputs, a function of depth two with fan-in at most `s` whose `μ`-correlation with the tree is at least a `1 / (4 * s + 3)` fraction of the total weight (`Lvl.exists_wcorr` is the same statement at every depth). A polynomial lower bound for depth three would follow from weightings under which no small function of depth two correlates with the tree; no such weighting is known.
 
 ## Scope
 
