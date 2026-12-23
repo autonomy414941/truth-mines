@@ -39,6 +39,11 @@ Conjugacy descends along the finite free scalar change by the existing
 polynomial-module cancellation argument. Matching normalized class
 weights exhausts the twisted classes.
 
+[Examples.lean](Examples.lean) checks a quadratic principal-unit norm
+modulo four: the norm of $1+2t$ is $-1$ in
+$(\mathbb Z/4)[t]/(t^2+t+1)$, including this case where the residue
+characteristic divides the extension degree.
+
 The [depth-one Shintani result](../FinitePlaceNorm.lean) already works on
 the genuine residue groups. External Lean results include
 [finite-algebra Hilbert 90](https://andrewodesky.com/rh/lean/UpperTheory.ConvolutionTheory.D.h90/)
