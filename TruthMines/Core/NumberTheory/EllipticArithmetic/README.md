@@ -199,6 +199,23 @@ compactification, including at points with singular reduction.
 [LocalReduction/ProjectivePointChart.lean](LocalReduction/ProjectivePointChart.lean)
 identifies the infinity neighborhood filter with the usual projective
 coordinates $z=-x/y$, $w=-1/y$, on the chart containing the identity.
+[Heights/LocalNeronHeightRealAGM.lean](Heights/LocalNeronHeightRealAGM.lean)
+proves real Bost–Mestre correctness and certified truncation, with the
+normalization of [Müller–Stoll, §5](https://doi.org/10.1112/S1461157016000139)
+and [Bradshaw, §6.1](https://www.sagemath.org/files/thesis/bradshaw-thesis-2010.pdf#page=54).
+Native Weierstrass changes of variables and the genuine two-isogeny Kummer
+maps reduce every real equation and point, including the exceptional doubling
+case, to an exact value or the nonnegative split chart. The algorithm reuses
+Mathlib's AGM sequence and exact quartic duplication. For the split chart,
+a finite upper endpoint has lower allowance
+`(4/3) * 2^N * (a_N / b_N - 1)`. The ratio first contracts by a square root
+and contracts quadratically once it is at most two. The proof does not use
+the unrestricted initial-gap estimate displayed before (5.5).
+The same intervals, with the discriminant normalization, certify the existing
+local Néron-height summand at any real place of a number field. This is a
+correctness and truncation theorem, not a bit-complexity bound, certified
+floating-point implementation, or complex-place AGM.
+
 [Heights/LocalNeronFunction.lean](Heights/LocalNeronFunction.lean) proves the
 duplication characterization of
 [Silverman, C.18, Proposition 18.1(i)–(iii)](https://www.math.ens.psl.eu/~obenoist/refs/Silverman.pdf#page=465)
