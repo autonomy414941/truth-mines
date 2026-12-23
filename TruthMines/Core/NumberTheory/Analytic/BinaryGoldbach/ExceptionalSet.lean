@@ -25,11 +25,14 @@ theorem of Montgomery and Vaughan. Their proof handles possible exceptional zero
 `L`-functions. The proof here does not: it uses the square-root error term for primes in arithmetic
 progressions (`abs_sum_residueClass_sub_le`), which rests on Core's critical-line theorem, and so
 the major arcs can be taken up to a power of `N`. The estimate
-`exists_sum_sq_binary_sub_le` behind it accepts any error term. The exponent `1 / 200` is not
-optimized.
+`exists_sum_sq_binary_sub_le` behind it accepts any error term. With the same kind of input, Hardy
+and Littlewood proved the much stronger bound `O(N^{1/2 + ε})` in 1924, under the generalized
+Riemann hypothesis; the exponent `1 - 1 / 200` here is far from that.
 
 ## References
 
+* G. H. Hardy, J. E. Littlewood, *Some problems of "Partitio Numerorum"; V: A further contribution
+  to the study of Goldbach's problem*, Proc. London Math. Soc. 22 (1924).
 * H. L. Montgomery, R. C. Vaughan, *The exceptional set in Goldbach's problem*, Acta Arith. 27
   (1975).
 * R. C. Vaughan, *The Hardy–Littlewood Method*, §3.2.

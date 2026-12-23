@@ -27,6 +27,9 @@ error term for primes in arithmetic progressions (`abs_sum_residueClass_sub_le`)
 Core's critical-line theorem. The estimates for the major arcs in
 `norm_integral_majorArcs_sub_le` accept any error term.
 
+Two lemmas are shared with the binary problem: `exists_one_add_log_pow_le_rpow` and
+`abs_sum_residueClass_sub_le_of_le`, the error term uniformly for `q ≤ N` and `M ≤ N`.
+
 ## References
 
 * I. M. Vinogradov, *Representation of an odd number as a sum of three primes*, Dokl. Akad. Nauk

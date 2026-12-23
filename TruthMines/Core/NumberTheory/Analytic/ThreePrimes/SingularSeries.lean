@@ -21,6 +21,9 @@ The singular series is the Euler product
   uniformly in `N`.
 * `one_le_ternarySingularSeries`: `𝔖(N) ≥ 1` for odd `N`.
 
+Three lemmas are shared with the binary problem: `one_le_of_hasProd_primes` (a lower bound for an
+Euler product), `card_primeFactors_mul_log_two_le` and `rpow_le_totient`.
+
 ## References
 
 * H. Davenport, *Multiplicative Number Theory*, §26.
