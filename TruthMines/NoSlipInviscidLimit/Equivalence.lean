@@ -193,6 +193,72 @@ theorem IsEulerFlow.exists_flux_of_gap (hE : IsEulerFlow Ω T u₀ ψ p) (hT : 0
   rw [add_assoc, mul_add, h2] at h1
   linarith
 
+/-- The energy of the velocity difference is at most twice the correlation defect, because the
+Navier-Stokes flow has no more energy than the Euler flow. -/
+theorem gap_le_correlation_defect (hE : IsEulerFlow Ω T u₀ ψ p) {ν : ℝ} (hν : 0 < ν)
+    {U : ℝ → Plane → Plane} {A : ℝ → Plane → Plane →L[ℝ] Plane}
+    (hN : IsNoSlipNavierStokes Ω T ν u₀ U A) {t : ℝ} (ht : t ∈ Icc 0 T) :
+    ∫ x in Ω.carrier, ‖U t x - rotGrad (ψ t) x‖ ^ 2 ≤
+      2 * ((∫ x in Ω.carrier, ‖u₀ x‖ ^ 2) - ∫ x in Ω.carrier, ⟪U t x, rotGrad (ψ t) x⟫) := by
+  have hU := hN.memLp_slice t ht
+  have he : MemLp (rotGrad (ψ t)) 2 (volume.restrict Ω.carrier) :=
+    memLp_carrier_of_continuous Ω (contDiff_rotGrad (contDiff_slice hE.smooth_stream t)).continuous
+  have i1 := integrable_norm_sq hU
+  have i2 := (integrable_inner hU he).const_mul 2
+  have h1 : ∫ x in Ω.carrier, ‖U t x - rotGrad (ψ t) x‖ ^ 2 =
+      (∫ x in Ω.carrier, ‖U t x‖ ^ 2) - 2 * (∫ x in Ω.carrier, ⟪U t x, rotGrad (ψ t) x⟫) +
+        ∫ x in Ω.carrier, ‖u₀ x‖ ^ 2 := by
+    rw [← hE.energy_eq ht, ← integral_const_mul]
+    refine Eq.trans ?_ ((integral_add (i1.sub i2) (integrable_norm_sq he)).trans ?_)
+    · exact integral_congr_ae (Eventually.of_forall fun x => norm_sub_sq_real _ _)
+    · congr 1
+      exact integral_sub i1 i2
+  linarith [hN.norm_sq_le hν ht]
+
+/-- **A scalar criterion.** Convergence is equivalent to convergence of the correlation of the
+Navier-Stokes velocity with the Euler velocity to the initial energy, uniformly in time. -/
+theorem convergesToEuler_iff_correlation (hE : IsEulerFlow Ω T u₀ ψ p)
+    (hN : ∀ ν > 0, IsNoSlipNavierStokes Ω T ν u₀ (u ν) (G ν)) :
+    (ConvergesToEuler Ω T u fun t => rotGrad (ψ t)) ↔
+      ∀ ε > 0, ∀ᶠ ν in 𝓝[>] (0 : ℝ), ∀ t ∈ Icc 0 T,
+        (∫ x in Ω.carrier, ‖u₀ x‖ ^ 2) - ∫ x in Ω.carrier, ⟪u ν t x, rotGrad (ψ t) x⟫ ≤ ε := by
+  rw [convergesToEuler_iff_forall]
+  constructor
+  · intro h ε hε
+    let E : ℝ := ∫ x in Ω.carrier, ‖u₀ x‖ ^ 2
+    have hE0 : 0 ≤ E := integral_nonneg fun _ => by positivity
+    let r : ℝ := ε / (E + 1)
+    have hr : 0 < r := by positivity
+    filter_upwards [h (r ^ 2) (by positivity), self_mem_nhdsWithin] with ν h1 hν t ht
+    have hU := (hN ν hν).memLp_slice t ht
+    have he : MemLp (rotGrad (ψ t)) 2 (volume.restrict Ω.carrier) :=
+      memLp_carrier_of_continuous Ω
+        (contDiff_rotGrad (contDiff_slice hE.smooth_stream t)).continuous
+    have h2 := abs_integral_inner_le (hU.sub he) he (inv_pos.mpr hr)
+    rw [inv_inv, hE.energy_eq ht] at h2
+    have h3 : ∫ x in Ω.carrier, ⟪(u ν t - rotGrad (ψ t)) x, rotGrad (ψ t) x⟫ =
+        (∫ x in Ω.carrier, ⟪u ν t x, rotGrad (ψ t) x⟫) - E := by
+      simp only [Pi.sub_apply, inner_sub_left, E]
+      rw [← hE.energy_eq ht]
+      simp_rw [← real_inner_self_eq_norm_sq]
+      exact integral_sub (integrable_inner hU he) (integrable_inner he he)
+    have h4 : r⁻¹ * (∫ x in Ω.carrier, ‖(u ν t - rotGrad (ψ t)) x‖ ^ 2) ≤ r := by
+      calc r⁻¹ * (∫ x in Ω.carrier, ‖(u ν t - rotGrad (ψ t)) x‖ ^ 2) ≤ r⁻¹ * r ^ 2 := by
+            gcongr
+            exact h1 t ht
+        _ = r := by field_simp
+    have h5 : r * E + r = ε := by
+      simp only [r]
+      field_simp
+    have h6 := neg_abs_le (∫ x in Ω.carrier, ⟪(u ν t - rotGrad (ψ t)) x, rotGrad (ψ t) x⟫)
+    rw [h3] at h2 h6
+    change E - _ ≤ ε
+    change _ ≤ _ + r * E at h2
+    linarith
+  · intro h ε hε
+    filter_upwards [h (ε / 2) (by positivity), self_mem_nhdsWithin] with ν h1 hν t ht
+    linarith [gap_le_correlation_defect hE hν (hN ν hν) ht, h1 t ht]
+
 /-- The wall flux formulation of the problem: for every admissible flow, the positive part of the
 time-integrated momentum flux through the layer of thickness `√ν` tends to zero. -/
 def WallFluxProblem : Prop :=

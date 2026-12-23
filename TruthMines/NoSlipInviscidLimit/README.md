@@ -31,6 +31,8 @@ It involves only products of two velocity components, with no derivative of `u^�
 * `convergesToEuler_iff_flux_macroscopic`: the same with `ν → 0` first and `h → 0` afterwards.
 * `IsEulerFlow.exists_flux_of_gap`: if convergence fails, the time-integrated flux is bounded below
   at every thickness `h` between a large multiple of `ν` and a small constant.
+* `convergesToEuler_iff_correlation`: convergence is equivalent to `∫_Ω u^ν(t) · e(t) dx → ‖u₀‖²`
+  uniformly in `t`.
 * `inviscidLimitProblem_iff_wallFluxProblem`: the open problem is equivalent to `WallFluxProblem`.
 
 The constants depend only on `Ω`, `T` and the Euler flow, not on `ν`, `h` or the solution.
