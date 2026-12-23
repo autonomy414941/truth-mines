@@ -1,3 +1,4 @@
+import CasselsPointedNativeTowerBridgeScratch
 import CasselsTateScalarChoiceInvarianceScratch
 
 set_option autoImplicit false
@@ -87,7 +88,7 @@ section Actual
 variable {K L : IntermediateField ℚ ℂ} [NumberField K] [NumberField L]
 variable (hKL : K ≤ L) [(GKrel K L).Normal] (lift : ArchLift hKL)
 
-private structure NativePlaceKit (K L : Type) [Field K] [Field L] [NumberField K]
+structure NativePlaceKit (K L : Type) [Field K] [Field L] [NumberField K]
     [NumberField L] [Algebra K L] [IsGalois K L] where
   w : Place L
   N : placeScalarSource (K := K) (w := w) →+ rationalModIntegers
@@ -95,16 +96,12 @@ private structure NativePlaceKit (K L : Type) [Field K] [Field L] [NumberField K
 def pointedNormalizer {p : ℕ} [Fact p.Prime] (ι : qbar →+* Qpbar p) :
     letI := incAlg hKL
     letI := galoisRel hKL
-    placeScalarSource (K := K) (w := Place.fin (finPlace L ι)) →+ rationalModIntegers := by
+    placeScalarSource (K := K) (w := Place.fin (finPlace L ι)) →+ rationalModIntegers :=
   letI := incAlg hKL
   letI := galoisRel hKL
-  let w := (Place.fin (finPlace L ι))
-  let v := (Place.fin (finPlace K ι))
-  let h : w.comap (algebraMap K L) = v := completionsOver ι hKL
-  let A := placeScalarSource (K := K) (w := w)
-  let C := completionRelativeSource ι hKL
-  have E : A ≅ C := completionScalarTransport h
-  exact pullNormalizer E.hom (pointedCompletionInvariant ι hKL)
+  CasselsPointedNativeTowerBridgeScratch.pullInvariant
+    (completionScalarTransport (completionsOver ι hKL)).hom
+    (pointedCompletionInvariant ι hKL)
 
 def infiniteNormalizer (v : NumberField.InfinitePlace K) :
     letI := incAlg hKL
@@ -116,7 +113,7 @@ def infiniteNormalizer (v : NumberField.InfinitePlace K) :
   letI := Place.mapAlgebra (inc hKL) h
   exact pullNormalizer (completionScalarTransport h).hom (archRelativeInvariant h).toAdditive
 
-private def nativePlaceKit :
+def nativePlaceKit :
     letI := incAlg hKL
     letI := galoisRel hKL
     Place K → NativePlaceKit K L :=

@@ -144,6 +144,54 @@ theorem ptNativeInvariantTransport :
   have hs' : pullInvariant b N = pullInvariant (a ≫ I) N := congrArg (fun f : A ⟶ D => pullInvariant f N) hs
   exact hs'.trans (congrArg (fun m : B →+ rationalModIntegers => pullInvariant a m) hi)
 
+set_option maxHeartbeats 310000 in
+/-- Transport any two additive normalizers factoring through the true
+lower and upper completion invariants. -/
+theorem ptNativeInvariant_ofFactor :
+    letI := incAlg j
+    letI := incAlg k
+    letI := incAlg l
+    letI := tower_inc j k
+    letI := galoisRel j
+    letI := galoisRel l
+    letI : IsGalois C T := IsGalois.tower_top_of_isGalois K C T
+    let h₁ : Place.comap (algebraMap K C) W = V := completionsOver ι j
+    let h₂ : Place.comap (algebraMap C T) U = W := completionsOver ι k
+    let h₃ : Place.comap (algebraMap K T) U = V := completionsOver ι l
+    let A := placeScalarSource (K := K) (w := W)
+    let X := placeScalarSource (K := K) (w := U)
+    let B := ptH2 ι j
+    let D := ptH2 ι l
+    let q : A ⟶ X := nativeTowerInflationAt (K := K) h₂
+    let a : A ⟶ B := (completionScalarTransport h₁).hom
+    let b : X ⟶ D := (completionScalarTransport h₃).hom
+    let N : D →+ rationalModIntegers := pointedCompletionInvariant ι l
+    let M : B →+ rationalModIntegers := pointedCompletionInvariant ι j
+    ∀ (low : A →+ rationalModIntegers) (up : X →+ rationalModIntegers),
+      low = pullInvariant a M → up = pullInvariant b N → pullInvariant q up = low := by
+  letI := incAlg j
+  letI := incAlg k
+  letI := incAlg l
+  letI := tower_inc j k
+  letI := galoisRel j
+  letI := galoisRel l
+  letI : IsGalois C T := IsGalois.tower_top_of_isGalois K C T
+  intro h₁ h₂ h₃ A X B D q a b N M low up hlo hup
+  let I : B ⟶ D := ptInflation ι j l k
+  let Q : A ⟶ D := q ≫ b
+  have hq : Q = a ≫ I := ptNativeTransport (K := K) (C := C) (T := T) j k ι
+  have hi : pullInvariant I N = M :=
+    AddMonoidHom.ext fun z => pointed_invariant_inflation ι j l k z
+  have e₁ : pullInvariant q up = pullInvariant Q N :=
+    congrArg (fun n : X →+ rationalModIntegers => pullInvariant q n) hup
+  have e₂ : pullInvariant Q N = pullInvariant (a ≫ I) N :=
+    congrArg (fun f : A ⟶ D => pullInvariant f N) hq
+  have e₃ : pullInvariant (a ≫ I) N = pullInvariant a M :=
+    congrArg (fun n : B →+ rationalModIntegers => pullInvariant a n) hi
+  exact e₁.trans (e₂.trans (e₃.trans hlo.symm))
+
+#print axioms ptNativeInvariant_ofFactor
+
 #print axioms ptNativeInvariantTransport
 
 #print axioms ptNativeTransport_apply
