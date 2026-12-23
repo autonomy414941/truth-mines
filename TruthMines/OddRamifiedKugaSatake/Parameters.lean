@@ -94,10 +94,10 @@ private theorem pole_five (hp : Inert p) (h₅ : p % 8 = 5) {x z : ℕ}
 /-- One rational parameter, with the exact required norm at every prime in P. -/
 theorem prescribed (P : Finset ℕ) (hP : ∀ p ∈ P, Inert p) :
     ∃ x z : ℕ, ∀ p ∈ P, ∀ [Fact p.Prime],
-      ‖(parameter (x : ℚ) z : ℚ_[p])‖ = (p : ℝ) := by
+      ‖((parameter (x : ℚ) z : ℚ) : ℚ_[p])‖ = (p : ℝ) := by
   obtain ⟨x, z, h⟩ := simultaneous P hP
   refine ⟨x, z, fun p hp inst => ?_⟩
-  have cast : (parameter (x : ℚ) z : ℚ_[p]) = parameter (x : ℚ_[p]) z := by
+  have cast : ((parameter (x : ℚ) z : ℚ) : ℚ_[p]) = parameter (x : ℚ_[p]) z := by
     unfold parameter
     push_cast
     rfl

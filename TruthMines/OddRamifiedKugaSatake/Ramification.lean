@@ -31,15 +31,11 @@ abbrev source (u : K) := six (2 * (1 + u)) (-2 * disc u / (1 + u))
 
 variable {p : ℕ} [Fact p.Prime]
 
-/-- At a simple pole of u the two central characters separate over
-the local field, and both corresponding simple algebras have a
-division quaternion coefficient algebra. -/
-theorem ramification (hp : ¬IsSquare (2 : ZMod p)) {u : ℚ_[p]} (hu : ‖u‖ = (p : ℝ)) :
-    Nonempty (CliffordAlgebra.even (source u) ≃ₐ[ℚ_[p]]
-      Block (2 * (1 + u)) × Block (2 * (1 + u))) ∧
-    (∀ x : D (2 * (1 + u)), x ≠ 0 → IsUnit x) := by
+theorem splitting_parameter (hp : ¬IsSquare (2 : ZMod p)) {u : ℚ_[p]}
+    (hu : ‖u‖ = (p : ℝ)) :
+    (2 * (1 + u) ≠ 0) ∧ ∃ t : ℚ_[p], t ≠ 0 ∧
+      2 * (2 * (1 + u)) * t ^ 2 = -2 * disc u / (1 + u) := by
   have hb := Local.norm_parameter hp hu
-  refine ⟨?_, Local.quaternion_division hp hb⟩
   have hpos := Local.p_gt_one p
   have h₁ : 1 < ‖u‖ := by rwa [hu]
   have hb' : 2 * (1 + u) ≠ 0 := ne_zero_of_norm_ne_zero
@@ -60,6 +56,17 @@ theorem ramification (hp : ¬IsSquare (2 : ZMod p)) {u : ℚ_[p]} (hu : ‖u‖ 
     unfold t disc
     rw [div_pow, hy]
     field_simp
+  exact ⟨hb', t, ht, eq⟩
+
+/-- At a simple pole of u the two central characters separate over
+the local field, and both corresponding simple algebras have a
+division quaternion coefficient algebra. -/
+theorem ramification (hp : ¬IsSquare (2 : ZMod p)) {u : ℚ_[p]} (hu : ‖u‖ = (p : ℝ)) :
+    Nonempty (CliffordAlgebra.even (source u) ≃ₐ[ℚ_[p]]
+      Block (2 * (1 + u)) × Block (2 * (1 + u))) ∧
+    (∀ x : D (2 * (1 + u)), x ≠ 0 → IsUnit x) := by
+  obtain ⟨hb', t, ht, eq⟩ := splitting_parameter hp hu
+  refine ⟨?_, Local.quaternion_division hp (Local.norm_parameter hp hu)⟩
   exact ⟨splitCentre eq hb' ht⟩
 
 theorem ramification_rat (hp : ¬IsSquare (2 : ZMod p)) {u : ℚ}

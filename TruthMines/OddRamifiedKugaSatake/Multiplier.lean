@@ -1,8 +1,7 @@
 module
 
 public import TruthMines.OddRamifiedKugaSatake.Affine
-public import Mathlib.Data.Rat.Lemmas
-public import Mathlib.Data.Nat.Sqrt
+public import TruthMines.OddRamifiedKugaSatake.RealField
 
 /-!
 # A genuine quadratic multiplier
@@ -19,16 +18,6 @@ noncomputable section
 namespace TruthMines.OddRamifiedKugaSatake
 
 variable {K : Type*} [Field K] [CharZero K] {s : K}
-
-private theorem two_not_square (r : ℚ) : r ^ 2 ≠ 2 := by
-  intro h
-  have hq : IsSquare ((2 : ℕ) : ℚ) := ⟨r, by simpa [sq] using h.symm⟩
-  obtain ⟨n, hn⟩ := Rat.isSquare_natCast_iff.mp hq
-  rcases le_or_gt n 1 with h₁ | h₁
-  · have h₂ := Nat.mul_le_mul h₁ h₁
-    omega
-  · have h₂ : 2 * 2 ≤ n * n := Nat.mul_le_mul h₁ h₁
-    omega
 
 theorem root_irrational (hs : s ^ 2 = 2) (r : ℚ) : s ≠ (r : K) := by
   intro h
