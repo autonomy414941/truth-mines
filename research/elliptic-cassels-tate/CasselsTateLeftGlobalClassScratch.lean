@@ -152,6 +152,50 @@ theorem leftAddition_global_scalar
     (z-(z₀+z₁)) p hh
   exact ⟨H2π S sc,scalar_class_of_cochain i sc _ p hsc⟩
 
+def LeftClassScalar (a c : PointCocycle W σ)
+    (f : cocycles₂ (twistUnitRep W σ (addPointCocycle W σ a c)))
+    (f₀ : cocycles₂ (twistUnitRep W σ a)) (f₁ : cocycles₂ (twistUnitRep W σ c))
+    (x : H2 (scalarUnitRep σ)) : Prop :=
+  let z := H2π (twistUnitRep W σ (addPointCocycle W σ a c)) f
+  let z₀ := H2π (twistUnitRep W σ a) f₀
+  let z₁ := H2π (twistUnitRep W σ c) f₁
+  groupCohomology.map (MonoidHom.id G) (productScalarCoeff W σ a c) 2 x =
+    groupCohomology.map (MonoidHom.id G) (addProductCoeff W σ a c) 2 z -
+      (groupCohomology.map (MonoidHom.id G) (firstProductCoeff W σ a c) 2 z₀ +
+        groupCohomology.map (MonoidHom.id G) (secondProductCoeff W σ a c) 2 z₁)
+
+theorem leftAddition_global_H2
+    (a b c : PointCocycle W σ) :
+    let B := productUnitRep W σ a c
+    let a' := addPointCocycle W σ a c
+    let m := Units.map (algebraMap F L).toMonoidHom
+    ∀ (f : cocycles₂ (twistUnitRep W σ a'))
+      (f₀ : cocycles₂ (twistUnitRep W σ a)) (f₁ : cocycles₂ (twistUnitRep W σ c))
+      (t t₀ t₁ : G → G → Fˣ),
+      (∀ g h, f (g,h) = Additive.ofMul (lineCochain W σ a' b g h / m (t g h))) →
+      (∀ g h, f₀ (g,h) = Additive.ofMul (lineCochain W σ a b g h / m (t₀ g h))) →
+      (∀ g h, f₁ (g,h) = Additive.ofMul (lineCochain W σ c b g h / m (t₁ g h))) →
+      ∃ x : H2 (scalarUnitRep σ), LeftClassScalar W σ a c f f₀ f₁ x := by
+  intro B a' m f f₀ f₁ t t₀ t₁ hf hf₀ hf₁
+  obtain ⟨x,hx⟩ := leftAddition_global_scalar W σ a b c f f₀ f₁ t t₀ t₁ hf hf₀ hf₁
+  let P := H2π B
+  let A := addProductCoeff W σ a c
+  let A₀ := firstProductCoeff W σ a c
+  let A₁ := secondProductCoeff W σ a c
+  let p : cocycles₂ B := mapCocycles₂ (MonoidHom.id G) A f
+  let p₀ : cocycles₂ B := mapCocycles₂ (MonoidHom.id G) A₀ f₀
+  let p₁ : cocycles₂ B := mapCocycles₂ (MonoidHom.id G) A₁ f₁
+  have h₀ : P (p-(p₀+p₁)) = P p-P (p₀+p₁) := P.hom.map_sub _ _
+  have h₁ : P p-P (p₀+p₁) = P p-(P p₀+P p₁) :=
+    congrArg (fun x : H2 B => P p-x) (P.hom.map_add _ _)
+  have hA := (H2π_comp_map_apply (MonoidHom.id G) A f).symm
+  have hB := (H2π_comp_map_apply (MonoidHom.id G) A₀ f₀).symm
+  have hC := (H2π_comp_map_apply (MonoidHom.id G) A₁ f₁).symm
+  have h₂ := congrArg₂ (fun x y : H2 B => x-y) hA (congrArg₂ (fun x y : H2 B => x+y) hB hC)
+  exact ⟨x,hx.trans (h₀.trans (h₁.trans h₂))⟩
+
+#print axioms leftAddition_global_H2
+
 #print axioms leftAddition_global_scalar
 
 end CasselsTateLeftGlobalClassScratch

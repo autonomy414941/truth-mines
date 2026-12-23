@@ -58,16 +58,25 @@ theorem pointAdd_push : PointCocycle.push W σ τ q ν hν b = b' := by
   congr 1
   exact funext e
 
+def twistCocycleTransport {r t : PointCocycle W τ} (e : r = t) :
+    twistUnitRep W τ r ⟶ twistUnitRep W τ t := by
+  subst t
+  exact 𝟙 _
+
+theorem twistCocycleTransport_apply {r t : PointCocycle W τ} (e : r = t)
+    (z : Additive L'ˣ) :
+    (show Additive L'ˣ from (twistCocycleTransport W τ e).hom z) = z := by
+  subst t
+  rfl
+
 def sumCoverCoeff : res q (twistUnitRep W σ b) ⟶ twistUnitRep W τ b' :=
-  Rep.ofHom ⟨(Units.map (functionFieldMap W ν).toMonoidHom).toAdditive.toIntLinearMap,
-    fun g => by
-      apply LinearMap.ext
-      intro z
-      apply congrArg Additive.ofMul
-      apply Units.ext
-      have e := twistMap_push W σ τ q ν hν b g (show Additive Lˣ from z).toMul.val
-      rw [pointAdd_push W σ τ q ν hν a c] at e
-      exact e⟩
+  rationalCoverCoeff W σ τ q ν hν b ≫ twistCocycleTransport W τ (pointAdd_push W σ τ q ν hν a c)
+
+theorem sumCoverCoeff_apply (z : Additive Lˣ) :
+    (show Additive L'ˣ from (sumCoverCoeff W σ τ q ν hν a c).hom z) =
+      Additive.ofMul (Units.map (functionFieldMap W ν).toMonoidHom z.toMul) :=
+  twistCocycleTransport_apply W τ (pointAdd_push W σ τ q ν hν a c)
+    ((rationalCoverCoeff W σ τ q ν hν b).hom z)
 
 theorem first_square :
     ScalarSquare q (firstProductCoeff W σ a c) (firstProductCoeff W τ a' c')
@@ -97,7 +106,15 @@ theorem add_square :
   apply groupCohomology.map_congr rfl
   apply LinearMap.ext
   intro z
-  exact congrArg Additive.ofMul (Units.ext (productBase_add W ν (show Additive Lˣ from z).toMul.val))
+  let z' : Additive Lˣ := z
+  have h := sumCoverCoeff_apply W σ τ q ν hν a c z'
+  let y : Additive L'ˣ := Additive.ofMul (Units.map (functionFieldMap W ν).toMonoidHom z'.toMul)
+  have e :
+      (productCoverCoeff W σ τ q ν hν a c).hom ((addProductCoeff W σ a c).hom z') =
+        (addProductCoeff W τ a' c').hom y :=
+    congrArg Additive.ofMul (Units.ext (productBase_add W ν z'.toMul.val))
+  have h' := congrArg (fun y : Additive L'ˣ => (addProductCoeff W τ a' c').hom y) h
+  exact e.trans h'.symm
 
 theorem scalar_square :
     ScalarSquare q (productScalarCoeff W σ a c) (productScalarCoeff W τ a' c')
