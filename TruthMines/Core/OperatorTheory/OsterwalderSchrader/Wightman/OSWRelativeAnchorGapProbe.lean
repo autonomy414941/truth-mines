@@ -1,9 +1,13 @@
-import Mathlib.Analysis.Normed.Operator.Basic
-import Mathlib.Topology.Algebra.Module.Equiv.Prod
-import Mathlib.MeasureTheory.Group.Prod
-import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
-import Mathlib.MeasureTheory.Measure.Prod
-import Mathlib.MeasureTheory.Constructions.Pi
+module
+
+public import Mathlib.Analysis.Normed.Operator.Basic
+public import Mathlib.Topology.Algebra.Module.Equiv.Prod
+public import Mathlib.MeasureTheory.Group.Prod
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
+public import Mathlib.MeasureTheory.Measure.Prod
+public import Mathlib.MeasureTheory.Constructions.Pi
+
+@[expose] public section
 
 noncomputable section
 open MeasureTheory
@@ -99,6 +103,4 @@ theorem anchorGap_preserving [SecondCountableTopology E] [SigmaFinite (volume : 
     have h₃ := (MeasurePreserving.id v).prod hS
     exact h₃.comp (hA.comp (h₂.comp ((hA.symm A).comp (h₁.comp (preserve_split0 (E:=E) (k+1))))))
 
-#print axioms anchorGap_apply
-#print axioms anchorGap_preserving
 end OSWRelativeAnchorGap

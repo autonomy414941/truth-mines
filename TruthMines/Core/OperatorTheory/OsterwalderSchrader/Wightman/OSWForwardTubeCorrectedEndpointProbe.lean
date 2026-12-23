@@ -1,4 +1,8 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeTemporalMatchingProbe
+module
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeTemporalMatchingProbe
+
+@[expose] public section
 
 noncomputable section
 open Set Filter MeasureTheory Complex
@@ -85,6 +89,4 @@ theorem corrected_OSII_existsUnique_forwardChronological {F : ScalarFamily}
   · exact fun _ _ hy q=>flatRay_kernel_boundary hB hInv hy q
   · exact fun k f hf=>canonicalFullKernel_chronological_testing hB hInv k f hf
 
-#print axioms canonicalFullKernel_chronological_testing
-#print axioms corrected_OSII_existsUnique_forwardChronological
 end OSWForwardTubeCorrectedEndpoint

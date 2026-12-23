@@ -1,5 +1,9 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeTotalSpectrumProbe
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeSupportCovarianceProbe
+module
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeTotalSpectrumProbe
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeSupportCovarianceProbe
+
+@[expose] public section
 
 noncomputable section
 open Set Complex Filter MeasureTheory
@@ -95,5 +99,4 @@ theorem joint_suffix_forward_spectrum {F W : ScalarFamily} {K : TemperedSchwinge
     rw [suffix_axis_inner_eq, suffixMomentum_blockLift] at hEb
     exact (not_lt_of_ge hEb) (mul_neg_of_pos_of_neg hDen hneg)
 
-#print axioms joint_suffix_forward_spectrum
 end OSWForwardTubeJointMomentum

@@ -1,7 +1,11 @@
+module
 
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerOSII
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerIntrinsicWick
-import Mathlib.Tactic
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerOSII
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerIntrinsicWick
+public import Mathlib.Tactic
+
+@[expose] public section
 
 noncomputable section
 open Set Filter UniformSpace
@@ -168,8 +172,6 @@ theorem intrinsicSpatial_commutes_time {L : Type*} {F : Family L} (h : Reflected
           spatialWord_commutes_advance a ha s]
     exact e q
 
-#print axioms intrinsicSpatial_norm
-#print axioms intrinsicSpatial_commutes_time
 
 
 
@@ -404,6 +406,5 @@ theorem intrinsicSpatial_E4_weak {F : ScalarFamily} (h : CorrectedScalarOSAxioms
       have hC' : ‖C'‖≤ε/6 := hb T hT
       linarith
 
-#print axioms intrinsicSpatial_E4_weak
 
 end OSWIntrinsicSpatial

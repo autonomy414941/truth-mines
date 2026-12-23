@@ -1,47 +1,51 @@
-import Mathlib.MeasureTheory.Group.Integral
+module
 
-import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
-import Mathlib.Analysis.Analytic.Linear
-import Mathlib.Analysis.Analytic.Constructions
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerTestFunctions
-import Mathlib.Analysis.Distribution.SchwartzSpace.Deriv
-import Mathlib.Analysis.Calculus.FDeriv.Symmetric
-import Mathlib.Analysis.Calculus.Deriv.Slope
-import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
-import Mathlib.Analysis.Complex.RealDeriv
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerCutCauchy
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerOSII
-import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Algebra.Algebra.Bilinear
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
-import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
-import Mathlib.MeasureTheory.Measure.OpenPos
-import Mathlib.Analysis.Calculus.TaylorIntegral
-import Mathlib.Analysis.Analytic.Basic
-import Mathlib.Analysis.SpecificLimits.Normed
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
-import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerCutFourier
+public import Mathlib.MeasureTheory.Group.Integral
 
-import Mathlib.Analysis.Calculus.ContDiff.Bounds
+public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
+public import Mathlib.Analysis.Analytic.Linear
+public import Mathlib.Analysis.Analytic.Constructions
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerTestFunctions
+public import Mathlib.Analysis.Distribution.SchwartzSpace.Deriv
+public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+public import Mathlib.Analysis.Calculus.Deriv.Slope
+public import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
+public import Mathlib.Analysis.Complex.RealDeriv
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerCutCauchy
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerOSII
+public import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.Algebra.Algebra.Bilinear
+public import Mathlib.MeasureTheory.Integral.DominatedConvergence
+public import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
+public import Mathlib.MeasureTheory.Measure.OpenPos
+public import Mathlib.Analysis.Calculus.TaylorIntegral
+public import Mathlib.Analysis.Analytic.Basic
+public import Mathlib.Analysis.SpecificLimits.Normed
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
+public import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerCutFourier
 
-import Mathlib.Analysis.Calculus.BumpFunction.Normed
-import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
-import Mathlib.MeasureTheory.Integral.Prod
+public import Mathlib.Analysis.Calculus.ContDiff.Bounds
 
-import Mathlib.Analysis.Normed.Ring.InfiniteSum
-import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+public import Mathlib.Analysis.Calculus.BumpFunction.Normed
+public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+public import Mathlib.MeasureTheory.Integral.Prod
 
-import Mathlib.Analysis.Normed.Lp.PiLp
-import Mathlib.Tactic
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Analysis.Real.Pi.Bounds
-import Mathlib.Data.Nat.Choose.Bounds
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerPhysicalCut
-import Mathlib.MeasureTheory.Constructions.Pi
+public import Mathlib.Analysis.Normed.Ring.InfiniteSum
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+
+public import Mathlib.Analysis.Normed.Lp.PiLp
+public import Mathlib.Tactic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Analysis.Real.Pi.Bounds
+public import Mathlib.Data.Nat.Choose.Bounds
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerPhysicalCut
+public import Mathlib.MeasureTheory.Constructions.Pi
+
+@[expose] public section
 
 noncomputable section
 
@@ -231,8 +235,6 @@ theorem ehrenpreis_cutoff (N : ℕ) :
       exact seed.le_one) N k hk x
     simpa [δ, one_div, inv_pow] using h
 
-#print axioms avgIter_deriv_norm
-#print axioms ehrenpreis_cutoff
 
 end OSWEhrenpreis
 
@@ -380,7 +382,6 @@ theorem exists_cell_cutoff (d N : ℕ) :
     convert product_jet_envelope (cellFactor f) (10*((N:ℝ)+1)) (by positivity) N
       (cellFactor_smooth hf) (cellFactor_jet hf hD) Finset.univ k hk x using 1
     rw [Finset.card_univ,Fintype.card_fin]; ring
-#print axioms exists_cell_cutoff
 end OSWCellCutoff
 
 namespace OSWCellCutoff
@@ -432,7 +433,6 @@ theorem norm_direction_power_jet {E : Type*} [NormedAddCommGroup E] [NormedSpace
   rw [norm_prod_snocRepeated]
   ring
 
-#print axioms norm_direction_power_jet
 end OSWCellCutoff
 
 namespace OSWCellCutoff
@@ -485,7 +485,6 @@ theorem masked_direction_seminorm {d N : ℕ} (a : 𝓢(Eucl d,ℂ))
         mul_pow,pow_add]
       ring
 
-#print axioms masked_direction_seminorm
 
 end OSWCellCutoff
 open MeasureTheory VectorFourier
@@ -581,8 +580,6 @@ theorem compact_cutoff_series_smooth (c : KVec d → ℂ) (r : ℕ)
   have hj := (hs k hk).of_nonneg_of_le (fun j => norm_nonneg _) (fun j => hb k j x)
   exact (norm_tsum_le_tsum_norm hj).trans (hj.tsum_le_tsum (fun j => hb k j x) (hs k hk))
 
-#print axioms compact_cutoff_series_representation
-#print axioms compact_cutoff_series_smooth
 
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger.Cut
 open MeasureTheory Set Filter
@@ -620,7 +617,6 @@ theorem continuous_representatives_eqOn {d : ℕ} {U : Set (Eucl d)} (hU : IsOpe
   filter_upwards [hae] with x hx hxu
   exact sub_eq_zero.mp (hx hxu)
 
-#print axioms continuous_representatives_eqOn
 
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger.Cut
 open Set Filter MeasureTheory
@@ -738,7 +734,6 @@ theorem analyticOnNhd_of_local_jet_bound {f : E → G} {U : Set E}
   rw [← tendsto_nhds_unique hS₁ hS₂]
   exact habs.of_norm.hasSum
 
-#print axioms analyticOnNhd_of_local_jet_bound
 end OSWAnalyticRepresentative
 namespace OSWActualAnalyticSeed
 open Set Filter MeasureTheory
@@ -804,7 +799,6 @@ theorem analytic_seed_of_moment_bounds {d : ℕ} (T : 𝓢(Eucl d,ℂ) →L[ℂ]
   exact ⟨G 0,hCt 0,OSWAnalyticRepresentative.analyticOnNhd_of_local_jet_bound
     (innerCube_open d) hCd hC hA hJet,hJet,hRepr 0⟩
 
-#print axioms analytic_seed_of_moment_bounds
 end OSWActualAnalyticSeed
 namespace OSWLeibnizCommutator
 
@@ -849,7 +843,6 @@ theorem eigen_commutator_power (D M : A) (a : R) (h : D*M - M*D = a • M) (n : 
     LinearMap.mulRight_apply]
   rw [← Nat.cast_smul_eq_nsmul R, smul_smul, mul_comm]
 
-#print axioms eigen_commutator_power
 
 end OSWLeibnizCommutator
 
@@ -918,8 +911,6 @@ theorem maskedPhase_frequency_pow (a : 𝓢(Eucl d,ℂ)) (w v : Eucl d) (n : ℕ
     M, maskedPhase, ContinuousLinearMap.coe_coe] using
     congrArg (fun L : Module.End ℂ 𝓢(Eucl d,ℂ) => L a) he
 
-#print axioms maskedPhase_directional_commutator
-#print axioms maskedPhase_frequency_pow
 
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger.Cut
 namespace OSWCellCutoff
@@ -1012,7 +1003,6 @@ theorem localized_character_power {d N : ℕ} (T : 𝓢(Eucl d,ℂ) →L[ℂ] �
     change _ = (M*H)*_
     ring)
 
-#print axioms localized_character_power
 
 end OSWCellCutoff
 open Set
@@ -1130,9 +1120,6 @@ theorem shifted_factorial_envelope (q t s : ℕ) (L : ℝ) (hL : 0 ≤ L) :
       rw [hr t,hr s,pow_add (2:ℝ) s t,mul_pow ((2:ℝ)^s) ((2:ℝ)^t)]
       ring
 
-#print axioms exists_dominant_lattice_coordinate
-#print axioms inverse_norm_power_le_grid_weight
-#print axioms shifted_factorial_envelope
 
 end OSWGridEstimate
 namespace OSWQuantitativeSeed
@@ -1178,7 +1165,6 @@ theorem cauchy_cutoff_leibniz_bound {A B : ℝ} (hA : 0 < A) (hB : 0 ≤ B) (N s
       rw [h, Real.exp_add, Real.exp_nat_mul, mul_pow]
       ring
 
-#print axioms cauchy_cutoff_leibniz_bound
 
 end OSWQuantitativeSeed
 namespace OSWActualAnalyticSeed
@@ -1325,7 +1311,6 @@ theorem cauchy_cell_moment_pointwise {d : ℕ} (T : 𝓢(Eucl d,ℂ) →L[ℂ] �
       rw [mul_pow]
       ring
 
-#print axioms cauchy_cell_moment_pointwise
 
 end OSWActualAnalyticSeed
 
@@ -1463,7 +1448,6 @@ theorem analytic_cell_from_directional_bounds {d : ℕ} (T : 𝓢(Eucl d,ℂ) �
     (show 0 ≤ C'*Z by positivity) hA' hMom
   exact ⟨g,hg,ha,hRepr⟩
 
-#print axioms analytic_cell_from_directional_bounds
 end OSWActualAnalyticSeed
 open Filter Set LineDeriv
 open scoped SchwartzMap ContDiff Topology BigOperators
@@ -1823,16 +1807,6 @@ theorem absolute_slot_suffix_decompose {k : ℕ} {V : Type*} [AddCommGroup V]
     simp only [Finset.sum_ite_eq', Finset.mem_univ, ite_true, ← add_assoc, ← ih]
     exact (add_sub_cancel _ _).symm
 
-#print axioms schwartz_directional_comm
-#print axioms jet_directional_eq
-#print axioms translation_seminorm_quadratic_remainder
-#print axioms tested_translation_hasDerivAt_zero
-#print axioms tested_translation_hasDerivAt
-#print axioms tested_translation_iteratedDeriv
-#print axioms complex_cut_derivative_eq_tested
-#print axioms physical_cut_tested_directional_bound
-#print axioms corrected_tested_global_direction_zero
-#print axioms absolute_slot_suffix_decompose
 
 end OSWTestedDirectionTranslation
 
@@ -1992,8 +1966,6 @@ theorem physicalChart_compact_neighborhood {m n : ℕ} (R : Euclidean4 ≃ₗᵢ
   exact ⟨a,t,K,ht,isCompact_closedBall _ _,hXK,fun x hx => (hK hx).1,
     fun x hx => (hK hx).2⟩
 
-#print axioms physicalChart_center
-#print axioms physicalChart_compact_neighborhood
 
 end OSWRotatedCut
 
@@ -2156,8 +2128,6 @@ theorem corrected_rotated_suffix_cauchy {F : ScalarFamily} (h : ScalarOSAnalytic
   rw [chartTest_direction_powers, chartTest_advances_to_centered] at hb
   exact hb
 
-#print axioms chartTest_tsupport_subset
-#print axioms corrected_rotated_suffix_cauchy
 
 end OSWRotatedCut
 open scoped RealInnerProductSpace
@@ -2220,8 +2190,6 @@ theorem time_rotation_from_positive_direction (v : Euclidean4) (hv : 0 < v 0) :
     _ = inner ℝ u x := by rw [← heq, R.inner_map_map]
     _ = _ := by simp [u, real_inner_smul_left]
 
-#print axioms exists_proper_isometry
-#print axioms time_rotation_from_positive_direction
 
 end OSWProperRotation
 namespace OSWForwardAtlas
@@ -2345,7 +2313,6 @@ theorem exists_common_proper_charts {n : ℕ} (X : Tuples n) (hX : strictChronol
     rw [he]
     exact (tilt_independent hδ.ne').units_smul u
 
-#print axioms exists_common_proper_charts
 end OSWForwardAtlas
 namespace OSWForwardAtlas
 
@@ -2411,9 +2378,6 @@ theorem suffixColumns_eq_actual_shift {m n : ℕ} (R : Fin 4 → (Euclidean4 ≃
       omega
     simp [suffixColumns,hk,slotRotation_apply,shiftSecondBlock,Fin.append_right]
 
-#print axioms suffixColumns_independent
-#print axioms suffixBasis_apply
-#print axioms suffixColumns_eq_actual_shift
 
 end OSWForwardAtlas
 namespace OSWForwardAtlas
@@ -2543,7 +2507,6 @@ theorem corrected_all_suffix_Cauchy {F : ScalarFamily} (h : ScalarOSAnalyticInpu
       (pow_nonneg (inv_nonneg.mpr (hr i).le) q)
       (mul_nonneg (by positivity) (apply_nonneg Q φ))
 
-#print axioms corrected_all_suffix_Cauchy
 end OSWForwardAtlas
 namespace OSWForwardAtlas
 open Set Filter LineDeriv Module
@@ -2682,7 +2645,6 @@ theorem suffix_cell_inside {n : ℕ} (X : Tuples n) (b : Basis (Fin n × Fin 4) 
     dsimp only [a]
     abel
 
-#print axioms suffix_cell_inside
 end OSWForwardAtlas
 namespace OSWForwardAtlas
 open Set Filter MeasureTheory LineDeriv Module
@@ -2773,7 +2735,6 @@ theorem corrected_OS_analytic_absolute_germ {F : ScalarFamily} (h : ScalarOSAnal
     ∫ y, g y * coordinatePull E a φ y at hcalc
   simpa only [coordinatePull_inverse,coordinatePull_apply] using hcalc
 
-#print axioms corrected_OS_analytic_absolute_germ
 end OSWForwardAtlas
 open Set Filter MeasureTheory
 open scoped Topology BigOperators SchwartzMap ContDiff
@@ -2841,7 +2802,6 @@ theorem affine_density_exact {d : ℕ} (L : Eucl d ≃L[ℝ] Eucl d) (a : Eucl d
     change c • (g (P x)*f x) = (c • g (P x))*f x
     exact (smul_mul_assoc c _ _).symm
 
-#print axioms affine_density_exact
 
 end OSWAbsoluteNormalization
 namespace OSWAbsoluteNormalization
@@ -2896,7 +2856,6 @@ theorem canonical_OS_analytic_germ {F : ScalarFamily} (h : ScalarOSAnalyticInput
     _ = ∫ y, g y * f (J y) := by simp only [coordinatePull_apply,add_zero,hJ]
     _ = _ := hInt f f.continuous
 
-#print axioms canonical_OS_analytic_germ
 end OSWAbsoluteNormalization
 namespace OSWAbsoluteNormalization
 open Set Filter MeasureTheory
@@ -2956,7 +2915,6 @@ theorem canonical_OS_analytic_chamber {F : ScalarFamily} (h : ScalarOSAnalyticIn
     · have h0 : f y = 0 := image_eq_zero_of_notMem_tsupport (fun h => hy (hf h))
       simp only [h0,mul_zero]
 
-#print axioms canonical_OS_analytic_chamber
 end OSWAbsoluteNormalization
 namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger.Cut
 
@@ -3106,7 +3064,6 @@ theorem reflected_pair_growth_envelope {m n k : ℕ} (a : Test m) (b : Test n) (
     (reflected_pair_radial_support a b (by positivity) hsa hsb)
     (reflected_pair_jet_envelope a b B D (by positivity) (by positivity) ha hb)
 
-#print axioms reflected_pair_growth_envelope
 
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger.Cut
 noncomputable section
@@ -3143,7 +3100,6 @@ theorem ScalarOSAnalyticInput.quantized_word_linear_growth {F : ScalarFamily}
     abs_of_nonneg (norm_nonneg _)] at hw
   exact hw
 
-#print axioms ScalarOSAnalyticInput.quantized_word_linear_growth
 
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger
 namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger.Cut
@@ -3245,7 +3201,6 @@ theorem corrected_quantized_mode_explicit {F : ScalarFamily} (h : ScalarOSAnalyt
     show (p.degree*s)*2 = (p.degree+p.degree)*s by ring]
   exact (hq p).trans (mul_le_mul_of_nonneg_left hOS (by positivity))
 
-#print axioms corrected_quantized_mode_explicit
 
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger.Cut
 namespace OSWAbsoluteNormalization
@@ -3370,7 +3325,6 @@ theorem exists_quantitative_positive_mask {n : ℕ} (X : Tuples n) {τ : ℝ} (h
     congr 1
     field_simp
 
-#print axioms exists_quantitative_positive_mask
 end OSWAbsoluteNormalization
 namespace OSWAbsoluteNormalization
 open Set Filter LineDeriv
@@ -3495,7 +3449,6 @@ theorem calibrated_physical_cut_geometry {m n : ℕ} (Y : Tuples (m+n)) {τ : �
       convert hi using 1 <;> ring
     exact ⟨by linarith [(abs_le.1 hb').1],by linarith [(abs_le.1 hb').2]⟩
 
-#print axioms calibrated_physical_cut_geometry
 end OSWAbsoluteNormalization
 
 namespace OSWRotatedCut
@@ -3607,8 +3560,6 @@ theorem calibrated_rotated_cut_center {m n : ℕ}
     have hh := hGap _ _ ((Fin.natAdd_lt_natAdd_iff (m+1)).2 hij)
     linarith
 
-#print axioms chartPoint_dist_preserved
-#print axioms calibrated_rotated_cut_center
 end OSWRotatedCut
 
 noncomputable section
@@ -3903,7 +3854,6 @@ theorem compact_physical_gap_explicit {F : Family PUnit} (h : ReflectedOSTimeDat
 
 
 
-#print axioms compact_physical_gap_explicit
 
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger.Cut
 
@@ -3956,7 +3906,6 @@ theorem quantitative_mode_envelope_from_E0 {F : ScalarFamily} (h : ScalarOSAnaly
     simp only [hh,mul_pow,mul_assoc]
     exact le_refl (_ : ℝ)
 
-#print axioms quantitative_mode_envelope_from_E0
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger.Cut
 
 namespace OSWRotatedCut
@@ -4117,7 +4066,6 @@ theorem corrected_E0_rotated_suffix_calibrated {F : ScalarFamily} (h : ScalarOSA
       h.translations _ _ (rotateTest _ Q.symm φj) (collisionFlat_rotate Q.symm φj hf) (-a)]
     exact hbs
 
-#print axioms corrected_E0_rotated_suffix_calibrated
 end OSWRotatedCut
 
 
@@ -4199,9 +4147,6 @@ theorem boundary_gram_nonnegative {B : Type*} (v : B → I → H) (K : B → B �
   change 0 ≤ RCLike.re (inner ℂ U U)
   exact inner_self_nonneg
 
-#print axioms has_norm_limit_of_double_gram
-#print axioms realize_boundary_gram
-#print axioms boundary_gram_nonnegative
 end OSWBoundaryGramProbe
 
 namespace OSWPointGramGeometry
@@ -4516,12 +4461,7 @@ theorem reflected_kernel_integral_tendsto {m n : ℕ} (X : Tuples m) (Y : Tuples
   · exact Eventually.of_forall (fun i => ((hC i).smul hg).integrable_of_hasCompactSupport
       (hSupp i).smul_right)
 
-#print axioms gluedPoint_chronological
-#print axioms reflected_kernel_integral_tendsto
 
-#print axioms reflected_cut_mass_factorizes
-#print axioms normalized_positive_word_masks
-#print axioms shrinking_kernel_evaluation
 
 /-- A positive insertion configuration, retaining the actual time chamber
 and its degree. The zero-degree vacuum is available separately. -/
@@ -4627,7 +4567,6 @@ theorem realize_original_positive_point_gram {F : Family PUnit} (h : ReflectedOS
   rw [hf, Complex.real_smul]
   exact mul_comm _ _
 
-#print axioms realize_original_positive_point_gram
 
 
 end OSWPointGramGeometry
@@ -4705,7 +4644,6 @@ theorem corrected_OS_real_point_states {F : ScalarFamily} (h : ScalarOSAnalyticI
   obtain ⟨V,hV⟩ := realize_original_positive_point_gram h.reflectedTimeData K hGerm
   exact ⟨K,V,hV,fun w v => ⟨U w v,g w v,hU w v,hX w v,hG w v,hAnal w v,rfl,hEval w v⟩⟩
 
-#print axioms corrected_OS_real_point_states
 end OSWPointGramGeometry
 
 
@@ -4837,9 +4775,6 @@ theorem determinant_le_factorial_norm {d : ℕ} (S : Eucl d →L[ℝ] Eucl d) :
           (fun _ _ => norm_nonneg _) (fun i _ => hA (σ i) i)
     _ = _ := by simp [Fintype.card_perm,nsmul_eq_mul]
 
-#print axioms unitCell_direction_integral_bound
-#print axioms grid_weight_factorizes
-#print axioms determinant_le_factorial_norm
 end OSWQuantifiedCellMeasures
 
 noncomputable section
@@ -5006,12 +4941,7 @@ theorem calibrated_basis_cell {G : Type*} [NormedAddCommGroup G] [NormedSpace �
     · dsimp only [a]
       abel
 
-#print axioms calibrated_basis_cell
 
-#print axioms flat_symm_norm_le
-#print axioms euclidean_inverse_from_coordinate_bounds
-#print axioms affine_jet_le
-#print axioms opNorm_le_basis_columns
 end OSWNormBudget
 
 
@@ -5085,7 +5015,6 @@ theorem calibrated_budget_le {m n p : ℕ} {A b R τ : ℝ} (hτ : 0 < τ) (hR :
         (by dsimp [M₁,physicalModeBudget,cutMaskJet,D]; positivity)
     _ = _ := by rw [Nat.add_mul,pow_add]; ring
 
-#print axioms calibrated_budget_le
 end OSWRotatedCut
 
 
@@ -5167,7 +5096,6 @@ theorem actual_cut_normalization_jet {m n : ℕ} (Q : Euclidean4 ≃ₗᵢ[ℝ] 
       ContinuousLinearEquiv.coe_coe]
     abel
 
-#print axioms actual_cut_normalization_jet
 end OSWRotatedCut
 
 
@@ -5263,7 +5191,6 @@ theorem weightedTorusCost_from_coordinate_integrals {d : ℕ} (hd : 0 < d)
     _ ≤ (2:ℝ)^k*(M+M*C^k) := mul_le_mul_of_nonneg_left (add_le_add h0' hk') (by positivity)
     _ = _ := by ring
 
-#print axioms weightedTorusCost_from_coordinate_integrals
 
 end OSWExplicitCost
 
@@ -5299,7 +5226,6 @@ theorem weightedTorusCost_affine_from_unitJet {E : Type*} [NormedAddCommGroup E]
   exact unitCell_direction_integral_bound g (EuclideanSpace.single i (1:ℝ)) _
     (by simp [EuclideanSpace.single,PiLp.norm_single]) hg _ hm (he _ le_rfl)
 
-#print axioms weightedTorusCost_affine_from_unitJet
 end OSWNormBudget
 
 
@@ -5389,7 +5315,6 @@ theorem corrected_E0_rotated_affine_cauchy {F : ScalarFamily} (h : ScalarOSAnaly
       (pow_le_pow_left₀ (by positivity) (show τ/8 ≤ s/2 by linarith) j)
       (by have hL0 : 0 ≤ L := zero_le_one.trans hL; unfold P packedJetCoefficient; positivity)
 
-#print axioms corrected_E0_rotated_affine_cauchy
 end OSWRotatedCut
 
 
@@ -5483,7 +5408,6 @@ theorem normalized_tilt_inverse {δ : ℝ} (hδ : 0 < δ) (hδ' : δ ≤ 1)
         (norm_nonneg _) (by positivity)
     _ = _ := by ring
 
-#print axioms normalized_tilt_inverse
 end OSWForwardAtlas
 namespace OSWForwardAtlas
 open Set Filter LineDeriv Module
@@ -5536,7 +5460,6 @@ theorem suffix_coefficients_inverse {n : ℕ} (u : Fin 4 → Euclidean4) {C : �
     _ ≤ C*(2*‖x‖) := mul_le_mul_of_nonneg_left (hdiff i.1) hC
     _ = _ := by ring
 
-#print axioms suffix_coefficients_inverse
 end OSWForwardAtlas
 namespace OSWForwardAtlas
 open Set Filter LineDeriv Module
@@ -5600,7 +5523,6 @@ theorem quantitative_common_OS_charts {n : ℕ} (X : Tuples n) (τ R : ℝ)
     rw [← he']
     exact normalized_tilt_inverse hδ hδ' c a
 
-#print axioms quantitative_common_OS_charts
 end OSWForwardAtlas
 
 namespace OSWForwardAtlas
@@ -5671,8 +5593,6 @@ theorem common_source_cell_chronological {n : ℕ} (X : Tuples n) {τ : ℝ} (h�
     ((PiLp.norm_apply_le ((y-X) i) 0).trans (norm_le_pi_norm (y-X) i)).trans hn
   linarith [(abs_le.mp (hδ i)).2,(abs_le.mp (hδ j)).1,hGap i j hij]
 
-#print axioms quantitative_common_source_cell
-#print axioms common_source_cell_chronological
 end OSWForwardAtlas
 
 
@@ -5824,7 +5744,6 @@ theorem corrected_OS_common_source_Cauchy {F : ScalarFamily} (h : ScalarOSAnalyt
       _ = (r^q*((q.factorial:ℝ)*C*M))/(τ/32)^q := (mul_div_assoc _ _ _).symm
       _ ≤ _ := (div_le_iff₀ hτp).2 ((mul_le_mul_of_nonneg_right hp hJ).trans_eq (mul_comm _ _))
 
-#print axioms corrected_OS_common_source_Cauchy
 end OSWForwardAtlas
 
 
@@ -5932,7 +5851,6 @@ theorem quantitative_density_from_directional_bounds {d : ℕ} (T : 𝓢(Eucl d,
   simpa only [norm_iteratedFDeriv_zero,pow_zero,Nat.factorial_zero,Nat.cast_one,mul_one] using hJ 0 x hx
 
 
-#print axioms quantitative_density_from_directional_bounds
 end OSWActualAnalyticSeed
 
 namespace OSWAbsoluteNormalization
@@ -6091,7 +6009,6 @@ theorem corrected_OS_canonical_quantitative_density {F : ScalarFamily} (h : Scal
     change (∫ y, g y * f (J y)) = ∫ y, u y * f y
     exact hInt f f.continuous
 
-#print axioms corrected_OS_canonical_quantitative_density
 end OSWAbsoluteNormalization
 
 
@@ -6196,7 +6113,6 @@ theorem canonical_density_translation {F : ScalarFamily} (h : ScalarOSAnalyticIn
       _ = _ := hS
   exact hE ⟨⟨hX,hY⟩,hx⟩
 
-#print axioms canonical_density_translation
 end OSWAbsoluteNormalization
 
 
@@ -6259,8 +6175,6 @@ theorem canonicalPointValue_first_origin {F : ScalarFamily} (h : ScalarOSAnalyti
   subst_vars
   exact ht
 
-#print axioms canonicalPointValue_translate
-#print axioms canonicalPointValue_first_origin
 end OSWAbsoluteNormalization
 
 
@@ -6418,8 +6332,6 @@ theorem relative_actual_packet_geometry {k : ℕ} (t : Fin k → ℝ) (x : Fin k
     simpa only [← mul_assoc,Nat.cast_add,Nat.cast_one,add_assoc] using
       mul_le_mul_of_nonneg_right h1 hI'.le
 
-#print axioms accumulate_original_gaps
-#print axioms relative_actual_packet_geometry
 end OSWRealRelativePacket
 
 
@@ -6502,7 +6414,6 @@ theorem absorb_real_density_degree_factors {C b : ℝ} (hC : 0 ≤ C) (D n : ℕ
   simp only [mul_pow,← pow_mul,pow_add]
   ring
 
-#print axioms absorb_real_density_degree_factors
 end OSWRealFactorialBudget
 
 
@@ -6722,7 +6633,6 @@ theorem budget_geometry (N p : ℕ) {A b R τ S G : ℝ} (hτ : 0<τ) (ht : τ�
   rw [← hpow]
   ring
 
-#print axioms budget_geometry
 def Q (N : ℕ) : ℝ := (N:ℝ)+1
 
 private theorem one_le_Q (N : ℕ) : 1 ≤ Q N := by unfold Q; exact le_add_of_nonneg_left (Nat.cast_nonneg N)
@@ -6883,7 +6793,6 @@ private theorem ceil_at_one_poly (N p : ℕ) {A b S c : ℝ} (hA : 0 ≤ A) (hb 
       mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (zero_le_one.trans hq) hQX 2) (by positivity)
     _ = _ := by rw [pow_add]; ring
 
-#print axioms ceil_at_one_poly
 private theorem const_upper {p : ℕ} {c : ℝ}
     (hC : (10^9:ℝ)*((p:ℝ)+1)*(1+Real.exp 1) ≤ c) : (10^9:ℝ) ≤ c := by
   have hp := one_le_Q p
@@ -7057,7 +6966,6 @@ private theorem seedFactor_poly (N p : ℕ) {c S : ℝ} (hS : 0≤S) (hSc : S �
       dsimp [d,s,t]
       ring
 
-#print axioms seedFactor_poly
 
 private theorem checked_raw_relative_bound (N p : ℕ) (hN : 1≤N) {A b R τ S c H : ℝ}
     (hA : 0≤A) (hAc : A≤c) (hb : 0≤b) (hS : 0≤S) (hSc : S≤c)
@@ -7160,7 +7068,6 @@ theorem raw_budget_factorial_relative (p : ℕ) {A b S : ℝ} (hA : 0≤A) (hb :
     (OSWRealFactorialBudget.absorb_real_density_degree_factors (C := c^d) (b := b)
       (by positivity) d N hN) (pow_nonneg (zero_le_one.trans hH) _)
 
-#print axioms raw_budget_factorial_relative
 
 end OSWRealGeometryArithmetic
 
@@ -7203,7 +7110,6 @@ theorem flat_preserves_actual_volume (n : ℕ) : MeasurePreserving (flat n) := b
     simp only [hSi,Fintype.prod_prod_type]
   exact (PiLp.volume_preserving_toLp (Fin n × Fin 4)).comp hC
 
-#print axioms flat_preserves_actual_volume
 end OSWPhysicalFlatVolume
 
 noncomputable section
@@ -7352,6 +7258,4 @@ theorem corrected_OS_relative_real_growth {F : ScalarFamily} (h : ScalarOSAnalyt
       gcongr
       exact le_max_left _ _))
 
-#print axioms native_real_density_budget_eq_checked
-#print axioms corrected_OS_relative_real_growth
 end OSWAbsoluteNormalization

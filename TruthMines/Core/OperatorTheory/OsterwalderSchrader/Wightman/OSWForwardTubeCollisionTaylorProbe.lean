@@ -1,5 +1,9 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeEuclideanDirectionsProbe
-import Mathlib.Analysis.Calculus.TaylorIntegral
+module
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeEuclideanDirectionsProbe
+public import Mathlib.Analysis.Calculus.TaylorIntegral
+
+@[expose] public section
 
 noncomputable section
 open Set Filter MeasureTheory Complex
@@ -88,7 +92,6 @@ theorem weighted_flat_Taylor (f : 𝓢(E,G)) (p r : ℕ) :
       exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hint (by positivity)) (by positivity)
     _ = _ := by dsimp [Q,C,d]; field_simp [hDen]
 
-#print axioms weighted_flat_Taylor
 end OSWForwardTubeCollisionTaylor
 
 namespace OSWForwardTubeCollisionTaylor
@@ -122,5 +125,4 @@ theorem weighted_flat_Taylor_jet (j : ℕ) :
     rw [←hnorm]
     exact H X Y hXY hnew
 
-#print axioms weighted_flat_Taylor_jet
 end OSWForwardTubeCollisionTaylor

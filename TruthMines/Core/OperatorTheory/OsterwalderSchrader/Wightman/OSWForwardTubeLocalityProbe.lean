@@ -1,5 +1,9 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeBoundarySupportProbe
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWActualNativeVacuum
+module
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeBoundarySupportProbe
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWActualNativeVacuum
+
+@[expose] public section
 
 noncomputable section
 open Set MeasureTheory
@@ -48,6 +52,4 @@ theorem tempered_congr_near_support (T : 𝓢(E,ℂ)→L[ℂ]ℂ) {U : Set E}
   have hz := tempered_vanishes_off_support T (f-g) (hs.trans (compl_subset_compl.mpr hS))
   exact sub_eq_zero.mp (by simpa only [map_sub] using hz)
 
-#print axioms tempered_vanishes_off_support
-#print axioms tempered_congr_near_support
 end OSWForwardTubeLocality

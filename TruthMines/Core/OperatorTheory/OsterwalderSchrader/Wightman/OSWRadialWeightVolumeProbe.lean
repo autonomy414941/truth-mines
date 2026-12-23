@@ -1,6 +1,10 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerScaleLimit
-import Mathlib.MeasureTheory.Constructions.HaarToSphere
-import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+module
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerScaleLimit
+public import Mathlib.MeasureTheory.Constructions.HaarToSphere
+public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+
+@[expose] public section
 
 noncomputable section
 open Set Filter MeasureTheory Metric
@@ -86,7 +90,6 @@ theorem radial_integral_le_two {d : ℕ} (hd : 1 ≤ d) :
   rw [h22] at h₂
   linarith
 
-#print axioms radial_integral_le_two
 end OSWRadialWeightVolume
 
 namespace OSWRadialWeightVolume
@@ -129,5 +132,4 @@ theorem absolute_radial_weight_bound (n : ℕ) (hn : 0 < n) :
     push_cast
     ring
 
-#print axioms absolute_radial_weight_bound
 end OSWRadialWeightVolume

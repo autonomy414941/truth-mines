@@ -1,5 +1,9 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeCoreSpecProbe
-import TruthMines.YangMills4DPlaquetteCorrelationLength.InfiniteTransfer.ContinuumSchwingerBridge
+module
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeCoreSpecProbe
+public import TruthMines.YangMills4DPlaquetteCorrelationLength.InfiniteTransfer.ContinuumSchwingerBridge
+
+@[expose] public section
 
 noncomputable section
 open Set Filter MeasureTheory Complex
@@ -48,5 +52,4 @@ theorem wilson_lattice_scaling_to_scalar_Wightman_and_same_physical_energy
     simpa [T,Ω,d] using hGap.physical_gap 1
   exact ⟨h,hComparison,corrected_OSII_scalar_Wightman_of_timeOne_bound h.correctedAxioms hm.le hNorm⟩
 
-#print axioms wilson_lattice_scaling_to_scalar_Wightman_and_same_physical_energy
 end TruthMines.YangMills4DPlaquetteCorrelationLength.InfiniteTransfer

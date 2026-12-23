@@ -1,4 +1,8 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeCollisionSupportProbe
+module
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeCollisionSupportProbe
+
+@[expose] public section
 
 noncomputable section
 open Set Filter MeasureTheory Complex
@@ -91,5 +95,4 @@ theorem removePair_tendsto {n : ℕ} (a : 𝓢(Euclidean4,ℂ))
     Tendsto (fun s : ℝ=>removePair a i j s f) atTop (𝓝 f) := by
   simpa only [removePair,sub_zero] using tendsto_const_nhds.sub (maskedPart_tendsto a ha hij f hf)
 
-#print axioms removePair_tendsto
 end OSWForwardTubeCollisionConvergence

@@ -1,6 +1,10 @@
+module
 
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWActualNativeVacuum
-import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWActualNativeVacuum
+public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+
+@[expose] public section
 
 noncomputable section
 open Set Filter MeasureTheory Complex
@@ -152,6 +156,4 @@ theorem chartDensity_represents_original {F : ScalarFamily} (h : CorrectedScalar
     _ = ∫ X,chartDensity h (Nat.succ_pos k) R σ X*f X := by
       simp only [hEl,Function.comp_apply,ContinuousLinearEquiv.symm_apply_apply,chartDensity,D,P]
 
-#print axioms chartDensity_analytic
-#print axioms chartDensity_represents_original
 end OSWLocalEuclideanDensity

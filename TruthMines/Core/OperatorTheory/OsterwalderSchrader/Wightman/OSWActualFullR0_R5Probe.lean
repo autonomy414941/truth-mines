@@ -1,7 +1,11 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWWickCovariantSuffixProbe
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWMacroLocalSupportProbe
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWCompactZeroLocalizationProbe
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWActualEqualTimeSymmetryProbe
+module
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWWickCovariantSuffixProbe
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWMacroLocalSupportProbe
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWCompactZeroLocalizationProbe
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWActualEqualTimeSymmetryProbe
+
+@[expose] public section
 
 noncomputable section
 open Set Filter MeasureTheory Complex
@@ -165,7 +169,4 @@ theorem corrected_OSII_actual_Wightman {F : ScalarFamily} (h : CorrectedScalarOS
   exact ⟨K,W,hPos,hInv,hTrace,hW,actual_Wick_boundary_local h K hTrace hW hInv G hTime,
     actual_spacelike_cluster_of_spatial hInv hClu,actual_Wick_forwardSpectrum_of_covariance G hPos hInv⟩
 
-#print axioms actual_Wick_boundary_local
-#print axioms actual_spacelike_cluster_of_spatial
-#print axioms corrected_OSII_actual_Wightman
 end BorchersSchwartzProbe

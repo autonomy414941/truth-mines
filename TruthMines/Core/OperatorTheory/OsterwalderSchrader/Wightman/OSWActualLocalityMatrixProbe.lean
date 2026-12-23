@@ -1,7 +1,11 @@
+module
 
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWActualGradedEnergyProbe
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWPositiveFrequencyUniquenessProbe
-import Mathlib.Tactic
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWActualGradedEnergyProbe
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWPositiveFrequencyUniquenessProbe
+public import Mathlib.Tactic
+
+@[expose] public section
 
 noncomputable section
 open Set Filter Complex MeasureTheory
@@ -89,6 +93,4 @@ theorem actual_Wick_suffix_time_line_unique {F W : ScalarFamily} (h : CorrectedS
   simp only [hU,hU'] at ht ⊢
   exact intrinsicPhysicalTime_matrix_unique h.reflectedTimeData _ _ _ _ ht
 
-#print axioms intrinsicPhysicalTime_matrix_unique
-#print axioms actual_Wick_suffix_time_line_unique
 end OSWActualLocalityMatrix

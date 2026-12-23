@@ -1,5 +1,9 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeActualKernelProbe
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeMaskedTaylorProbe
+module
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeActualKernelProbe
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeMaskedTaylorProbe
+
+@[expose] public section
 
 noncomputable section
 open Filter Set Complex Asymptotics
@@ -138,6 +142,4 @@ theorem actual_os_forwardTube_holomorphic {F W : ScalarFamily} {K : TemperedSchw
       (forwardTube k) :=
   forwardLaplace_differentiableOn _ (joint_suffix_forward_spectrum hW hInv k)
 
-#print axioms forwardLaplace_differentiableOn
-#print axioms actual_os_forwardTube_holomorphic
 end OSWForwardTubeAnalyticPairing

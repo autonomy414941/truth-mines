@@ -1,10 +1,14 @@
+module
 
-import Mathlib.Analysis.Calculus.ParametricIntegral
-import Mathlib.Analysis.Calculus.ContDiff.Basic
-import Mathlib.Analysis.Calculus.ContDiff.Operations
-import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.Tactic
+
+public import Mathlib.Analysis.Calculus.ParametricIntegral
+public import Mathlib.Analysis.Calculus.ContDiff.Basic
+public import Mathlib.Analysis.Calculus.ContDiff.Operations
+public import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import Mathlib.Tactic
+
+@[expose] public section
 
 noncomputable section
 open Set Filter MeasureTheory
@@ -124,5 +128,4 @@ theorem smooth_compact_parameter_integral
   · simpa only [intervalIntegral.integral_of_le hAB,uIoc_of_le hAB] using h
   · simpa only [intervalIntegral.integral_of_ge hBA,uIoc_of_ge hBA,Pi.neg_apply] using h.neg
 
-#print axioms smooth_compact_parameter_integral
 end OSWCompactWard

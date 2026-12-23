@@ -1,5 +1,9 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeMaskedTaylorProbe
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeAnalyticPairingProbe
+module
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeMaskedTaylorProbe
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeAnalyticPairingProbe
+
+@[expose] public section
 
 noncomputable section
 open Set Filter Complex Asymptotics
@@ -111,5 +115,4 @@ theorem compactExp_continuousAt (q : 𝓢(E,ℂ)) (hq : HasCompactSupport (q:E�
   have hconst : Tendsto (fun _ : ℝ=>f) (𝓝 t) (𝓝 f) := tendsto_const_nhds
   simpa only [ContinuousAt,Function.comp_def,show ∀ s : ℝ,t+(s-t)=s from fun s=>by ring, f,
     sub_add_cancel,zero_add] using (H.comp hsub).add hconst
-#print axioms compactExp_difference_quotient
 end OSWForwardTubeCompactTransportTest

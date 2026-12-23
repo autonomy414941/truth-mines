@@ -1,5 +1,9 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWActualNativeVacuum
-import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+module
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWActualNativeVacuum
+public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+
+@[expose] public section
 
 noncomputable section
 open Set Filter Complex MeasureTheory
@@ -136,5 +140,4 @@ theorem actual_canonical_density_rotation {F : ScalarFamily} (h : CorrectedScala
   change E₂.choose_spec.choose (L y)=E₁.choose_spec.choose y at e
   rwa [hzL] at e
 
-#print axioms actual_canonical_density_rotation
 end OSWActualRealRotation

@@ -1,5 +1,9 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeCorrectedEndpointProbe
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeEuclideanDirectionsProbe
+module
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeCorrectedEndpointProbe
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeEuclideanDirectionsProbe
+
+@[expose] public section
 
 noncomputable section
 open Set Filter MeasureTheory Complex Function
@@ -150,6 +154,4 @@ theorem chartKernel_testing {F W : ScalarFamily} {K : TemperedSchwingerTimeTube 
   exact ((c.measurePreserving.integral_comp c.map.toHomeomorph.toMeasurableEquiv.measurableEmbedding L).symm).trans
     (integral_congr_ae (Eventually.of_forall hL))
 
-#print axioms OrderedEuclideanChart.domain_open
-#print axioms chartKernel_testing
 end OSWForwardTubeEuclideanChart

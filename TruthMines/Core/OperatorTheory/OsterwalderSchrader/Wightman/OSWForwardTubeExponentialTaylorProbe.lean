@@ -1,4 +1,8 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeMaskedExponentialProbe
+module
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeMaskedExponentialProbe
+
+@[expose] public section
 
 noncomputable section
 open Filter Set Complex
@@ -182,7 +186,4 @@ theorem exponentialRemainder_jet_bound (v : E→L[ℝ]ℂ) (n : ℕ) :
       mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hpoly (by positivity)) hR
     _ = _ := by ring
 
-#print axioms exponentialRemainder_jet_bound
-#print axioms iteratedFDeriv_linear_mul_exp_apply
-#print axioms linearProd_bounds
 end OSWForwardTubeExponentialTaylor

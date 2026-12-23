@@ -1,4 +1,8 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWCorrectedScalarRprimeBundleProbe
+module
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWCorrectedScalarRprimeBundleProbe
+
+@[expose] public section
 
 noncomputable section
 open Set Complex MeasureTheory
@@ -67,7 +71,4 @@ theorem suffixTime_change_timeGaps {k : ℕ} (i : Fin k) (t : ℝ) (X : Tuples (
       have h₁ : ¬ i.val < j.succ.val := by simp only [Fin.val_castSucc, Fin.val_succ]; omega
       simp only [h₀,h₁,if_false,mul_zero,add_zero]
 
-#print axioms suffixTime_nonzero
-#print axioms suffixTime_change_spaceGaps
-#print axioms suffixTime_change_timeGaps
 end OSWForwardTubeSuffixDirection

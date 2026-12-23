@@ -1,5 +1,9 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeEuclideanIntegrableProbe
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeCollisionConvergenceProbe
+module
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeEuclideanIntegrableProbe
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeCollisionConvergenceProbe
+
+@[expose] public section
 
 noncomputable section
 open Set Filter MeasureTheory Complex
@@ -125,5 +129,4 @@ theorem wickEuclideanDensity_flat_testing {F W : ScalarFamily} {K : TemperedSchw
       simpa only [he,zero_smul,ha₀,one_mul] using (H.tendsto' 0 _ rfl).mono_left nhdsWithin_le_nhds
   exact tendsto_nhds_unique H1 (H2.congr' (hVp.mono fun _ h=>h.symm))
 
-#print axioms wickEuclideanDensity_flat_testing
 end OSWForwardTubeEuclideanGlobal

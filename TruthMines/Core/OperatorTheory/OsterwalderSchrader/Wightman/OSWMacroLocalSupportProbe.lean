@@ -1,6 +1,10 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWNonseparatedSuffixProbe
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWMacroDirectionsProbe
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWMacroZeroPropagationProbe
+module
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWNonseparatedSuffixProbe
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWMacroDirectionsProbe
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWMacroZeroPropagationProbe
+
+@[expose] public section
 
 noncomputable section
 open Set Filter
@@ -143,5 +147,4 @@ theorem local_zero_from_macro_seed (i j : Fin (n+2)) (hj : j.val=i.val+1)
       exact (norm_add_le _ _).trans_lt (by linarith)
   simpa only [Φ,map_zero,shiftTest_zero] using hΦ 0
 
-#print axioms local_zero_from_macro_seed
 end OSWMacroLocalSupport

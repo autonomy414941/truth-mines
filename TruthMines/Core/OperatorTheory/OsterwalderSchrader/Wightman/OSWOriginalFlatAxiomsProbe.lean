@@ -1,4 +1,8 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWOriginalFlatInputExtensionProbe
+module
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWOriginalFlatInputExtensionProbe
+
+@[expose] public section
 
 noncomputable section
 open Filter Module
@@ -245,6 +249,4 @@ theorem originalScalarOSAxioms_iff_of_ambient (S : OriginalScalarFamily) (F : Sc
   exact ⟨CorrectedScalarOSAxioms_congr he,
     CorrectedScalarOSAxioms_congr (fun n w f hf => (he n w f hf).symm)⟩
 
-#print axioms intrinsic_equiv_of_sameOnFlat
-#print axioms originalScalarOSAxioms_iff_of_ambient
 end OSWOriginalFlatInput

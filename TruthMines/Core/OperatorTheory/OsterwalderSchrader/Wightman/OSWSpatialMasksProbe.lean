@@ -1,6 +1,10 @@
+module
 
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWActualNativeVacuum
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWIntrinsicSpatialClusterProbe
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWActualNativeVacuum
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWIntrinsicSpatialClusterProbe
+
+@[expose] public section
 
 noncomputable section
 open Set Filter MeasureTheory Complex
@@ -99,5 +103,4 @@ theorem real_point_states_spatial_covariant {F : ScalarFamily} (h : ReflectedOST
       hh C B hC hB,hVK,sub_self]
   exact sub_eq_zero.mp (inner_self_eq_zero.mp hz)
 
-#print axioms real_point_states_spatial_covariant
 end OSWSpatialMasks

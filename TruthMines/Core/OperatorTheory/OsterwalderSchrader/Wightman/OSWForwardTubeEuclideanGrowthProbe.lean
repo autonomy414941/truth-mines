@@ -1,5 +1,9 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeEuclideanDensityProbe
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeCollisionTaylorProbe
+module
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeEuclideanDensityProbe
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeCollisionTaylorProbe
+
+@[expose] public section
 
 noncomputable section
 open Set Filter MeasureTheory Complex
@@ -141,5 +145,4 @@ theorem wickEuclideanDensity_growth {F W : ScalarFamily} {K : TemperedSchwingerT
   simp only [mul_pow,pow_mul]
   ring
 
-#print axioms wickEuclideanDensity_growth
 end OSWForwardTubeEuclideanGrowth

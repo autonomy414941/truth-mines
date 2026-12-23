@@ -1,27 +1,31 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWNativeSpatialBridgeProbe
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWIntrinsicSpatialRealTimeProbe
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWActualWickRigidCovarianceProbe
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWFiniteBoostProbe
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWProperLorentzGenerationProbe
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWActualGradedEnergyProbe
+module
 
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerTestFunctions
-import Mathlib.LinearAlgebra.Determinant
-import Mathlib.Analysis.Distribution.Support
-import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Algebra.DirectSum.Algebra
-import Mathlib.LinearAlgebra.AffineSpace.AffineEquiv
-import Mathlib.Analysis.Normed.Module.FiniteDimension
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Completion
-import Mathlib.LinearAlgebra.Isomorphisms
-import Mathlib.Algebra.Algebra.Subalgebra.Basic
-import Mathlib.Tactic.NoncommRing
-import Mathlib.Analysis.Distribution.TemperedDistribution
-import Mathlib.Analysis.InnerProductSpace.ProdL2
-import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
-import Mathlib.MeasureTheory.Integral.Prod
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWNativeSpatialBridgeProbe
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWIntrinsicSpatialRealTimeProbe
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWActualWickRigidCovarianceProbe
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWFiniteBoostProbe
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWProperLorentzGenerationProbe
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWActualGradedEnergyProbe
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerTestFunctions
+public import Mathlib.LinearAlgebra.Determinant
+public import Mathlib.Analysis.Distribution.Support
+public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Algebra.DirectSum.Algebra
+public import Mathlib.LinearAlgebra.AffineSpace.AffineEquiv
+public import Mathlib.Analysis.Normed.Module.FiniteDimension
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Completion
+public import Mathlib.LinearAlgebra.Isomorphisms
+public import Mathlib.Algebra.Algebra.Subalgebra.Basic
+public import Mathlib.Tactic.NoncommRing
+public import Mathlib.Analysis.Distribution.TemperedDistribution
+public import Mathlib.Analysis.InnerProductSpace.ProdL2
+public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+public import Mathlib.MeasureTheory.Integral.Prod
+
+@[expose] public section
 
 open scoped BigOperators InnerProductSpace
 open TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger
@@ -224,12 +228,6 @@ theorem symmetry_covariance_Q (e : A ≃ₐ[ℂ] A)
   change symmetry ω e hstar hω (ω.Q (a*b)) = ω.Q (e a*e b)
   rw [symmetry_Q, map_mul]
 
-#print axioms radical_mul_left
-#print axioms fieldRepresentation
-#print axioms fieldAct_adjoint_identity
-#print axioms vacuum_recovers
-#print axioms vac_orbit_dense
-#print axioms compare
 
 end PositiveFunctional
 
@@ -509,9 +507,6 @@ def vacuumFunctional (W : Family PUnit) : BU →ₗ[ℂ] ℂ :=
     vacuumFunctional W (homogeneous n f) = W n (fun _ => PUnit.unit) f :=
   DirectSum.toModule_lof ℂ _ _
 
-#print axioms of_product
-#print axioms star_homogeneous
-#print axioms vacuumFunctional_homogeneous
 
 open WightmanInvariantDomainProbe
 
@@ -596,10 +591,6 @@ theorem dense_BU_orbit {W : Family PUnit} (h : PositiveWightman W) :
     DenseRange (fun x => ((makeState h).fieldRepresentation x (Omega h) : H h)) :=
   (makeState h).vac_orbit_dense
 
-#print axioms vacuum_eval_homogeneous
-#print axioms vacuum_eval_fields
-#print axioms field_adjoint_core
-#print axioms dense_BU_orbit
 
 abbrev Affine4 := Euclidean4 ≃ᵃ[ℝ] Euclidean4
 
@@ -805,10 +796,6 @@ theorem poincareU_mul {W : Family PUnit} (h : PositiveWightman W)
   simp only [poincareU_apply, affineMap_comp_arg]
   rfl
 
-#print axioms ProperPoincare
-#print axioms poincare_field_covariance
-#print axioms poincare_vacuum
-#print axioms poincareU_mul
 
 /-- The genuine distributional local commutativity axiom \(R3\). The support
 restriction is on an arbitrary full \(n\)-argument Schwartz test. -/
@@ -977,7 +964,6 @@ theorem fields_local {W : Family PUnit} (h : PositiveWightman W) (hW : WLocal W)
   rw [he]
   exact hzero
 
-#print axioms fields_local
 
 /-- All four continuous physical translations in the actual Poincare subgroup. -/
 def realTranslation (a : Euclidean4) : ProperPoincare :=
@@ -1108,7 +1094,6 @@ theorem realTranslations_stronglyContinuous {W : Family PUnit} (h : PositiveWigh
     Continuous (fun t : Euclidean4 => poincareU h hW (realTranslation t) x) :=
   poincareU_cont_of_coeff h hW realTranslation (matrix_coeff_translation_cont (W := W)) x
 
-#print axioms realTranslations_stronglyContinuous
 
 theorem poincareU_one {W : Family PUnit} (h : PositiveWightman W)
     (hW : WInvariant W) (x : H h) : poincareU h hW 1 x = x := by
@@ -1125,7 +1110,6 @@ def poincareRepresentation {W : Family PUnit} (h : PositiveWightman W)
     ext x
     exact poincareU_mul h hW g k x
 
-#print axioms poincareRepresentation
 
 open scoped InnerProductSpace SchwartzMap FourierTransform ENNReal
 open MeasureTheory
@@ -1196,7 +1180,6 @@ theorem physical_forwardSpectrum {W : Family PUnit} (h : PositiveWightman W) (hW
   rw [he]
   exact hE _ _
 
-#print axioms physical_forwardSpectrum
 
 open OSWPointJetsComplex
 
@@ -1320,7 +1303,6 @@ theorem positiveWightman_of_grade_gram {H : Type*} [NormedAddCommGroup H] [Inner
   change 0 ≤ RCLike.re (inner ℂ (Q x) (Q x))
   exact inner_self_nonneg
 
-#print axioms positiveWightman_of_grade_gram
 
 end BorchersSchwartzProbe
 
@@ -1525,7 +1507,6 @@ theorem halfSpace_from_timeSlices {f : Box E → ℂ} (hf : Continuous f) (C : �
         exact hs x g hg
       simp [hzero]
 
-#print axioms halfSpace_from_timeSlices
 
 end WightmanTemporalSliceProbe
 
@@ -1650,7 +1631,6 @@ theorem physical_forwardSpectrum_of_temporal {W : Family PUnit}
     timeSpace.toHomeomorph.toMeasurableEquiv.measurableEmbedding g
   exact he.symm.trans hz
 
-#print axioms physical_forwardSpectrum_of_temporal
 
 open OSWPointJetsComplex
 
@@ -1682,7 +1662,6 @@ theorem actual_Wick_forwardSpectrum_of_covariance {OSHilbert : Type*} [NormedAdd
   simp_rw [hf]
   exact G.positive_time_energy (J a) (J b) g hg
 
-#print axioms actual_Wick_forwardSpectrum_of_covariance
 
 end BorchersSchwartzProbe
 
@@ -1734,7 +1713,6 @@ theorem WInvariant_of_actual_rigid_and_boost {W : Family PUnit}
   change W n (fun _=>PUnit.unit) (linearPull n L (translationTest n (g.val.symm 0) f))=_
   rw [hRB,linearPull_trans,linearPull_spatial,hR R hRdet hRt,hB u hu s,hT]
 
-#print axioms WInvariant_of_actual_rigid_and_boost
 end BorchersSchwartzProbe
 
 
@@ -1770,7 +1748,6 @@ theorem corrected_OSII_actual_R0_R1_R2_R5 {F : ScalarFamily} (h : CorrectedScala
     exact OSWFiniteBoost.actual_Wick_boundary_finite_boost h K hTrace hW u hu s f
   exact ⟨K,W,hPos,hInv,hW,actual_Wick_forwardSpectrum_of_covariance G hPos hInv⟩
 
-#print axioms corrected_OSII_actual_R0_R1_R2_R5
 end BorchersSchwartzProbe
 
 
@@ -1831,7 +1808,6 @@ theorem actual_Wick_continuum_spatial_cluster {F : ScalarFamily} (h : CorrectedS
   intro a ha hne x y
   exact intrinsicSpatial_E4_weak h a ha hne x y
 
-#print axioms actual_Wick_continuum_spatial_cluster
 end OSWNativeWickCluster
 
 
@@ -1859,5 +1835,4 @@ theorem corrected_OSII_actual_R0_R1_R2_R4_R5 {F : ScalarFamily} (h : CorrectedSc
     exact OSWFiniteBoost.actual_Wick_boundary_finite_boost h K hTrace hW u hu s f
   exact ⟨K,W,hPos,hInv,hW,hClu,actual_Wick_forwardSpectrum_of_covariance G hPos hInv⟩
 
-#print axioms corrected_OSII_actual_R0_R1_R2_R4_R5
 end BorchersSchwartzProbe

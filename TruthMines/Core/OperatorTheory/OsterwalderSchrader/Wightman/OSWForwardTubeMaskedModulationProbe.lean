@@ -1,4 +1,8 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubePlaneModulationProbe
+module
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubePlaneModulationProbe
+
+@[expose] public section
 
 noncomputable section
 open Set Filter MeasureTheory Complex Asymptotics
@@ -153,6 +157,4 @@ theorem maskedModulation_integrable_jets {χ : E→ℂ} (hχ : χ.HasTemperateGr
 
 end Integrability
 
-#print axioms continuous_weightedJet_maskedModulation
-#print axioms maskedModulation_integrable_jets
 end OSWForwardTubeMaskedModulation

@@ -1,6 +1,10 @@
+module
 
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWIntrinsicSpatialClusterProbe
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWActualNativeVacuum
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWIntrinsicSpatialClusterProbe
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWActualNativeVacuum
+
+@[expose] public section
 
 noncomputable section
 open Set Filter Complex MeasureTheory
@@ -74,5 +78,4 @@ theorem intrinsicSpatial_commutes_physical {F : ScalarFamily} (h : ReflectedOSTi
     simpa [q,Complex.mul_re] using hs
   exact sub_eq_zero.mp (tendsto_nhds_unique hLast (tendsto_const_nhds.congr' hZero.symm))
 
-#print axioms intrinsicSpatial_commutes_physical
 end OSWIntrinsicSpatialRealTime

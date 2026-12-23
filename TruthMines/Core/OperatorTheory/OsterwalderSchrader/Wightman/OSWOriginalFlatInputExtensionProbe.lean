@@ -1,5 +1,9 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerOSII
-import Mathlib.Analysis.LocallyConvex.HahnBanach
+module
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerOSII
+public import Mathlib.Analysis.LocallyConvex.HahnBanach
+
+@[expose] public section
 
 noncomputable section
 open Module
@@ -50,5 +54,4 @@ theorem exists_ambient_scalarFamily
   choose T hT using H
   exact ⟨fun n _=>T n,fun n _ f=>hT n f⟩
 
-#print axioms exists_ambient_scalarFamily
 end OSWOriginalFlatInput

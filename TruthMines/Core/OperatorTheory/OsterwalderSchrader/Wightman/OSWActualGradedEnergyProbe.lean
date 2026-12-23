@@ -1,8 +1,12 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWActualNativeVacuum
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWActualAbsoluteBoundaryLegacy
-import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
-import Mathlib.MeasureTheory.Group.Prod
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.WickEnergySpectrum
+module
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWActualNativeVacuum
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWActualAbsoluteBoundaryLegacy
+public import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
+public import Mathlib.MeasureTheory.Group.Prod
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.WickEnergySpectrum
+
+@[expose] public section
 noncomputable section
 open Set Filter Complex MeasureTheory
 open scoped Topology InnerProductSpace BigOperators NNReal
@@ -129,7 +133,6 @@ theorem actual_spacetime_packet_Gram {F : ScalarFamily} (h : CorrectedScalarOSAx
   exact (actual_mixed_native_packets_physical_Gram h.analyticInput K W hTrace (packetPhysicalAnchor X) (packetPhysicalAnchor Y)
     (packetPhysicalTimes_mem ha X) (packetPhysicalTimes_mem hb Y) ha hb (X 0 0) (Y 0 0)).symm
 
-#print axioms actual_spacetime_packet_Gram
 end OSWPointJetsComplex
 noncomputable section
 open Set Filter Complex MeasureTheory
@@ -321,7 +324,6 @@ theorem actual_physical_packet_smeared_integrable {F : ScalarFamily} (h : Correc
   rw [one_pow]
   ring
 
-#print axioms actual_physical_packet_smeared_integrable
 end OSWPointJetsComplex
 noncomputable section
 open Set Filter Complex MeasureTheory
@@ -453,7 +455,6 @@ theorem actual_smeared_packet_cross_Gram {F : ScalarFamily} (h : CorrectedScalar
     change star (f X)*(g Y*c)=c*(star (f X)*g Y)
     ring
 
-#print axioms actual_smeared_packet_cross_Gram
 end OSWPointJetsComplex
 noncomputable section
 open Set Filter Complex MeasureTheory
@@ -512,7 +513,6 @@ theorem actual_positive_degree_boundary_vectors {F : ScalarFamily} (h : Correcte
     tendsto_nhds_unique (((hq' f).comp tendsto_fst).inner ((hq' g).comp tendsto_snd)) (hG f g)
   exact ⟨fun m f => q' ⟨m,f⟩, fun m f => hq' ⟨m,f⟩, fun f g => hCross ⟨_,f⟩ ⟨_,g⟩⟩
 
-#print axioms actual_positive_degree_boundary_vectors
 end OSWPointJetsComplex
 noncomputable section
 open Set Filter Complex MeasureTheory
@@ -591,8 +591,6 @@ theorem actual_boundary_packet_vacuum {F : ScalarFamily} (h : CorrectedScalarOSA
   simpa only [regulatedSmearedPacket,Function.comp_apply,Real.coe_toNNReal _ (le_of_lt ha)]
     using (actual_smeared_packet_vacuum h V hTrace hPos f).symm
 
-#print axioms intrinsicPhysicalTime_vacuum
-#print axioms actual_boundary_packet_vacuum
 end OSWPointJetsComplex
 noncomputable section
 open Set Filter Complex MeasureTheory
@@ -708,7 +706,6 @@ theorem actual_time_tube_hermitian_nonempty_gaps {F : ScalarFamily} (h : Correct
   rw [er,e]
   exact (inner_conj_symm _ _).symm
 
-#print axioms actual_time_tube_hermitian_nonempty_gaps
 end OSWPointJetsComplex
 noncomputable section
 open Set Filter Complex MeasureTheory
@@ -850,8 +847,6 @@ theorem actual_time_tube_hermitian {F : ScalarFamily} (h : CorrectedScalarOSAxio
     exact actual_one_point_tube_real h K hTrace
   | succ k => exact actual_time_tube_hermitian_nonempty_gaps h K W hTrace z x hz
 
-#print axioms actual_one_point_tube_real
-#print axioms actual_time_tube_hermitian
 end OSWPointJetsComplex
 noncomputable section
 open Set Filter Complex MeasureTheory
@@ -976,7 +971,6 @@ theorem actual_absolute_Wick_hermitian {F : ScalarFamily} (h : CorrectedScalarOS
   filter_upwards [(self_mem_nhdsWithin : Ioi (0:ℝ) ∈ 𝓝[>] 0)] with a ha
   exact (expect_physicalEqualCutoff_adjoint h V hTrace ha f).symm
 
-#print axioms actual_absolute_Wick_hermitian
 end OSWPointJetsComplex
 noncomputable section
 open Set Filter Complex MeasureTheory
@@ -1074,7 +1068,6 @@ private theorem zeroRightAbsolutePair {n : ℕ} (f : Test n) (g : Test 0) :
   rw [e,mul_comm]
   congr 1
 
-#print axioms strongPacketLinear
 end OSWPointJetsComplex
 noncomputable section
 open Set Filter Complex MeasureTheory
@@ -1181,7 +1174,6 @@ theorem actual_boundary_packet_time_intertwines {F : ScalarFamily} (h : Correcte
   filter_upwards [(self_mem_nhdsWithin : Ioi (0:ℝ) ∈ 𝓝[>] 0)] with a ha
   exact (actual_regulated_smeared_packet_time_intertwines h V hTrace s f ha).symm
 
-#print axioms actual_boundary_packet_time_intertwines
 end OSWPointJetsComplex
 noncomputable section
 open Set Filter Complex MeasureTheory
@@ -1289,7 +1281,6 @@ theorem intrinsicPhysicalTime_positive_energy {F : ScalarFamily} (d : ReflectedO
     _ = ∫ z,J z := E.measurePreserving.integral_comp E.toHomeomorph.measurableEmbedding J
     _ = 0 := hzero
 
-#print axioms intrinsicPhysicalTime_positive_energy
 end OSWPointJetsComplex
 noncomputable section
 open Set Filter Complex MeasureTheory
@@ -1464,7 +1455,6 @@ theorem actual_Wick_borchers_gram_with_intrinsic_time {F : ScalarFamily} (h : Co
   obtain ⟨W,hW,G,hTime,_,_⟩ := actual_Wick_borchers_gram_with_transport h V hTrace
   exact ⟨W,hW,G,hTime⟩
 
-#print axioms actual_Wick_borchers_gram_with_transport
 
 theorem actual_Wick_borchers_gram {F : ScalarFamily} (h : CorrectedScalarOSAxioms F)
     {K : TemperedSchwingerTimeTube F} (V : NativeWholeTimeStates h.analyticInput K)
@@ -1473,7 +1463,6 @@ theorem actual_Wick_borchers_gram {F : ScalarFamily} (h : CorrectedScalarOSAxiom
   obtain ⟨W,hW,G,_⟩ := actual_Wick_borchers_gram_with_intrinsic_time h V hTrace
   exact ⟨W,hW,⟨G⟩⟩
 
-#print axioms actual_Wick_borchers_gram_with_intrinsic_time
 
 theorem corrected_OSII_genuine_Wick_normalized_gram {F : ScalarFamily} (h : CorrectedScalarOSAxioms F) :
     ∃ K : TemperedSchwingerTimeTube F, ∃ W : ScalarFamily,
@@ -1482,7 +1471,6 @@ theorem corrected_OSII_genuine_Wick_normalized_gram {F : ScalarFamily} (h : Corr
   obtain ⟨V⟩ := actual_native_whole_time_states h.analyticInput K hHol hTrace
   exact ⟨K,actual_Wick_borchers_gram h V hTrace⟩
 
-#print axioms corrected_OSII_genuine_Wick_normalized_gram
 
 
 /-- Changing only the spatial anchor and interchanging the already
@@ -1557,7 +1545,5 @@ theorem actual_Wick_spatial_cluster_from_gram {F W : ScalarFamily} (h : Correcte
   rw [hvLeft,hvRight] at ht
   exact ht.congr (fun r=>(e r).symm)
 
-#print axioms physicalSpacetimePacket_spatial_shift
-#print axioms actual_Wick_spatial_cluster_from_gram
 
 end OSWPointJetsComplex

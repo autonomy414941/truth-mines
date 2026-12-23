@@ -1,21 +1,25 @@
+module
 
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerTestFunctions
-import Mathlib.LinearAlgebra.Determinant
-import Mathlib.Analysis.Distribution.Support
-import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Algebra.DirectSum.Algebra
-import Mathlib.LinearAlgebra.AffineSpace.AffineEquiv
-import Mathlib.Analysis.Normed.Module.FiniteDimension
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Completion
-import Mathlib.LinearAlgebra.Isomorphisms
-import Mathlib.Algebra.Algebra.Subalgebra.Basic
-import Mathlib.Tactic.NoncommRing
-import Mathlib.Analysis.Distribution.TemperedDistribution
-import Mathlib.Analysis.InnerProductSpace.ProdL2
-import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
-import Mathlib.MeasureTheory.Integral.Prod
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerTestFunctions
+public import Mathlib.LinearAlgebra.Determinant
+public import Mathlib.Analysis.Distribution.Support
+public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Algebra.DirectSum.Algebra
+public import Mathlib.LinearAlgebra.AffineSpace.AffineEquiv
+public import Mathlib.Analysis.Normed.Module.FiniteDimension
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Completion
+public import Mathlib.LinearAlgebra.Isomorphisms
+public import Mathlib.Algebra.Algebra.Subalgebra.Basic
+public import Mathlib.Tactic.NoncommRing
+public import Mathlib.Analysis.Distribution.TemperedDistribution
+public import Mathlib.Analysis.InnerProductSpace.ProdL2
+public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+public import Mathlib.MeasureTheory.Integral.Prod
+
+@[expose] public section
 
 open scoped BigOperators InnerProductSpace
 open TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger
@@ -246,10 +250,6 @@ theorem boost_future_iff (u : Spatial) (hu : dot u u = 1) (r : ℝ) (hr : 0 < r)
     split_boost, boost_interval]
   simp only [mul_nonneg_iff_of_pos_left hr, mul_nonneg_iff_of_pos_left (inv_pos.mpr hr)]
 
-#print axioms boost_det
-#print axioms boost_interval
-#print axioms boost_symmetric
-#print axioms boost_future_iff
 
 private theorem normalize_direction {z : Spatial} {ρ : ℝ} (hρ : 0 < ρ)
     (hs : ρ^2 = ∑ i : Fin 3, z i^2) :
@@ -321,7 +321,6 @@ theorem boost_separator {p : M} (ht : 0 ≤ p 0) (hp : p ∉ forwardCone) :
         ring
   exact lt_of_mul_lt_mul_left (by rw [haux, mul_zero]; exact div_neg_of_neg_of_pos hr₀ hL) hr.le
 
-#print axioms boost_separator
 
 open MeasureTheory FourierTransform
 open scoped SchwartzMap FourierTransform ENNReal
@@ -430,6 +429,5 @@ theorem forwardCone_of_energy_in_frames (f : M → ℂ) (hf : MemLp f ∞ volume
   have ss := support_subset_of_testSupply f hf (halfSpace_closed E.continuous) hF hp
   exact (not_lt_of_ge ss) hneg
 
-#print axioms forwardCone_of_energy_in_frames
 
 end WightmanLightConeProbe

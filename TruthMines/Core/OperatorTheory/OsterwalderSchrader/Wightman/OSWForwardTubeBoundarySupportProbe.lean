@@ -1,5 +1,9 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWCorrectedScalarRprimeBundleProbe
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWSmoothCutoffForCovarianceProbe
+module
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWCorrectedScalarRprimeBundleProbe
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWSmoothCutoffForCovarianceProbe
+
+@[expose] public section
 
 noncomputable section
 open Filter Set MeasureTheory Complex
@@ -91,7 +95,4 @@ theorem flat_Wick_fourier_support {F W : ScalarFamily} {K : TemperedSchwingerTim
     tendsto_const_nhds.congr' (hInside.mono (fun e he => (hz q hqC hq e he).symm))
   exact tendsto_nhds_unique (flat_boundary_tendsto hW k (𝓕 q)) hzero
 
-#print axioms support_from_compact_vanishing
-#print axioms flat_boundary_tendsto
-#print axioms flat_Wick_fourier_support
 end OSWForwardTubeBoundarySupport

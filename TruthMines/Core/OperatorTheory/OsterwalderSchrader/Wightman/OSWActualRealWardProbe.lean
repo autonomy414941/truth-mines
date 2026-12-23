@@ -1,7 +1,11 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWActualRealRotationProbe
-import Mathlib.Analysis.Calculus.Deriv.Prod
-import Mathlib.Analysis.Calculus.Deriv.Comp
-import Mathlib.Analysis.InnerProductSpace.Projection.Reflection
+module
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWActualRealRotationProbe
+public import Mathlib.Analysis.Calculus.Deriv.Prod
+public import Mathlib.Analysis.Calculus.Deriv.Comp
+public import Mathlib.Analysis.InnerProductSpace.Projection.Reflection
+
+@[expose] public section
 
 noncomputable section
 open Set Filter Complex MeasureTheory Module Submodule
@@ -133,8 +137,6 @@ theorem euclideanPlaneTilt_hasDerivAt (b : Fin 3) (x : Euclidean4) :
     abel).congr_of_eventuallyEq
   exact Filter.Eventually.of_forall fun s => euclideanPlaneTilt_formula b s x
 
-#print axioms euclideanPlaneTilt_det
-#print axioms euclideanPlaneTilt_hasDerivAt
 end OSWActualRealRotation
 noncomputable section
 open Set Filter Complex MeasureTheory
@@ -183,5 +185,4 @@ theorem actual_original_scalar_Euclidean_Ward {F : ScalarFamily} (h : CorrectedS
     (hasDerivAt_const (0:ℝ) (D X)).congr_of_eventuallyEq hEnv
   exact (hD.comp_hasDerivAt (0:ℝ) hPath).unique hConst
 
-#print axioms actual_original_scalar_Euclidean_Ward
 end OSWActualRealRotation

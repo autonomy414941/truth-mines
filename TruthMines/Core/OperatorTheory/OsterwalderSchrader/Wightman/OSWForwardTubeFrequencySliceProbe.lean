@@ -1,5 +1,9 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWActualFullR0R1R2R4R5Probe
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeHalfPlaneProbe
+module
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWActualFullR0R1R2R4R5Probe
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeHalfPlaneProbe
+
+@[expose] public section
 
 noncomputable section
 open Set Function Filter Complex MeasureTheory FourierTransform
@@ -158,8 +162,4 @@ theorem compact_axis_frequency_vanish (e : M) (he : ‖e‖=1) {C : Set ℝ}
 
 end Axis
 
-#print axioms actual_timeSlice_support
-#print axioms compact_frequency_timeSlice_vanish
-#print axioms fourier_timeAxis_pull
-#print axioms compact_axis_frequency_vanish
 end OSWForwardTubeFrequencySlice

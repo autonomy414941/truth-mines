@@ -1,7 +1,11 @@
+module
 
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWActualRealWardProbe
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWCompactWardProbe
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWCompactHolProbe
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWActualRealWardProbe
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWCompactWardProbe
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWCompactHolProbe
+
+@[expose] public section
 
 noncomputable section
 open Set Filter MeasureTheory Complex LineDeriv
@@ -278,7 +282,6 @@ private theorem real_compact_ward_integral
     · rw [kineticTest_off b e r f X hX]
       simp
 
-#print axioms real_compact_ward_integral
 
 
 private theorem complexGaps_joint_continuous {k : ℕ} (e : ℝ) :
@@ -484,7 +487,6 @@ theorem actual_Wick_boundary_compact_boost_ward {F : ScalarFamily} (h : Correcte
     simpa only [zero_mul,add_zero] using (hRD B).add (htE.mul (hRD A))
   exact tendsto_nhds_unique hz (tendsto_const_nhds.congr' hZero.symm)
 
-#print axioms actual_Wick_boundary_compact_boost_ward
 
 
 def axisBoostDirection {n : ℕ} (b : Fin 3) (X : Tuples n) : Tuples n :=

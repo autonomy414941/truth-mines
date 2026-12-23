@@ -1,9 +1,13 @@
+module
 
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWLocalEuclideanGermAgreementProbe
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWDistinctEuclideanChartProbe
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWLocalWickLineProbe
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWActualAbsoluteBoundaryLegacy
-import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWLocalEuclideanGermAgreementProbe
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWDistinctEuclideanChartProbe
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWLocalWickLineProbe
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWActualAbsoluteBoundaryLegacy
+public import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
+
+@[expose] public section
 
 noncomputable section
 open Set Filter MeasureTheory Complex
@@ -299,5 +303,4 @@ theorem actual_equal_time_local_symmetry {F : ScalarFamily} (h : CorrectedScalar
   have he : permutationTest (k+1) (Equiv.refl _) f=f := by ext X; simp
   simpa only [he] using (hCommon (Equiv.refl _)).symm
 
-#print axioms actual_equal_time_local_symmetry
 end OSWActualEqualTimeSymmetry

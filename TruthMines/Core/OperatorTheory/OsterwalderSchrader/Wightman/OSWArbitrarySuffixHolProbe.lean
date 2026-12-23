@@ -1,6 +1,10 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWActualLocalityMatrixProbe
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerCutFourier
-import Mathlib.Analysis.Complex.LocallyUniformLimit
+module
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWActualLocalityMatrixProbe
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerCutFourier
+public import Mathlib.Analysis.Complex.LocallyUniformLimit
+
+@[expose] public section
 
 noncomputable section
 open Set Filter MeasureTheory Complex
@@ -39,5 +43,4 @@ theorem intrinsic_matrixHol_summation {F : ScalarFamily} (h : ReflectedOSTimeDat
       (fun i=>(differentiable_const (c i)).differentiableOn.mul (matrixHol_hol h (u i) (v i)))
       (isOpen_lt continuous_const Complex.continuous_im) (fun i z hz=>hB i z hz.le)
 
-#print axioms intrinsic_matrixHol_summation
 end OSWActualLocalityMatrix

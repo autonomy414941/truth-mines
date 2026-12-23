@@ -1,5 +1,9 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeCoreSpecProbe
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWOriginalFlatInputExtensionProbe
+module
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeCoreSpecProbe
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWOriginalFlatInputExtensionProbe
+
+@[expose] public section
 
 noncomputable section
 open Set Filter MeasureTheory Complex Module
@@ -40,5 +44,4 @@ theorem original_scalar_Wightman_independent_of_ambient_choice
     (hF n ⟨f,hf⟩).trans (hG n ⟨f,hf⟩).symm
   exact rawFullWickPair_unique hW ((rawFullWickPair_congr_flat_representatives e V).mpr hV)
 
-#print axioms original_scalar_Wightman_independent_of_ambient_choice
 end OSWOriginalWickRepresentative

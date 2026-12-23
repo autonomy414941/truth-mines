@@ -1,4 +1,8 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWActualWightmanLinearOrderProbe
+module
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWActualWightmanLinearOrderProbe
+
+@[expose] public section
 
 noncomputable section
 open Filter Set MeasureTheory
@@ -36,5 +40,4 @@ theorem corrected_OSII_existsUnique_scalar_Wightman {F : ScalarFamily} (h : Corr
   exact actual_Wick_boundary_unique hL hW hV hPos
     (actual_Wick_real_trace_tube_unique h L K L.time_hol K.time_hol hLtrace hTrace)
 
-#print axioms corrected_OSII_existsUnique_scalar_Wightman
 end BorchersSchwartzProbe

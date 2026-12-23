@@ -1,5 +1,9 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeFrequencySliceProbe
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeActualSuffixSliceProbe
+module
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeFrequencySliceProbe
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeActualSuffixSliceProbe
+
+@[expose] public section
 
 noncomputable section
 open Set Complex MeasureTheory Filter
@@ -98,6 +102,4 @@ theorem suffix_temporal_halfspace_support {F W : ScalarFamily} {K : TemperedSchw
   exact polynomial_right_halfplane_negative_pairing J hJ (mul_pos hr (he j)) hA hδ s hP g hg
     (hgs.trans hδC)
 
-#print axioms suffixAxis_norm
-#print axioms suffix_temporal_halfspace_support
 end OSWForwardTubeSuffixSpectrum

@@ -1,6 +1,10 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeWavePacketProbe
-import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+module
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeWavePacketProbe
+public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+
+@[expose] public section
 
 noncomputable section
 open Set Filter Complex MeasureTheory
@@ -155,5 +159,4 @@ theorem polynomial_right_halfplane_negative_pairing
     rw [wave_real_fourier,mul_comm]
   simpa only [J,he] using h0
 
-#print axioms polynomial_right_halfplane_negative_pairing
 end OSWForwardTubeWavePacket

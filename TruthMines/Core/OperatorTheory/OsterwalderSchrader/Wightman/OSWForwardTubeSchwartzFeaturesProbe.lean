@@ -1,6 +1,10 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeInterchangeProbe
-import Mathlib.Analysis.Distribution.SchwartzSpace.Basic
-import Mathlib.Topology.ContinuousMap.Bounded.Normed
+module
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeInterchangeProbe
+public import Mathlib.Analysis.Distribution.SchwartzSpace.Basic
+public import Mathlib.Topology.ContinuousMap.Bounded.Normed
+
+@[expose] public section
 
 noncomputable section
 open Set Filter MeasureTheory
@@ -112,6 +116,4 @@ theorem distribution_bound_features (T : 𝓢(E,ℂ)→L[ℂ]ℂ) :
   rw [e] at hf
   exact (hf.trans (mul_le_mul_of_nonneg_left hsum (by positivity))).trans_eq (by ring)
 
-#print axioms features
-#print axioms distribution_bound_features
 end OSWForwardTubeSchwartzFeatures

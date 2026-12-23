@@ -1,5 +1,9 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeFourierTransportProbe
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeFullRayProbe
+module
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeFourierTransportProbe
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeFullRayProbe
+
+@[expose] public section
 
 noncomputable section
 open Set Filter MeasureTheory Complex
@@ -141,6 +145,4 @@ theorem forwardLaplace_temporal_compact_frequency {F W : ScalarFamily} {K : Temp
     ring
   rw [hre,cutTest_pairing T hS]
 
-#print axioms flatRay_dampedMomentum_pair
-#print axioms forwardLaplace_temporal_compact_frequency
 end OSWForwardTubeActualTemporalTransport

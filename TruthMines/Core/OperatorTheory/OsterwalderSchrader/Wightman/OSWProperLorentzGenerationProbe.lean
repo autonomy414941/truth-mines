@@ -1,6 +1,10 @@
+module
 
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWLightConePreCovarianceProbe
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWLightConePreCovarianceProbe
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+
+@[expose] public section
 
 noncomputable section
 open Set Filter WightmanLightConeProbe
@@ -167,7 +171,6 @@ theorem decompose_proper_lorentz (L : M≃ₗ[ℝ]M)
     rwa [LinearMap.det_comp,hB,one_mul,hdet] at e
   exact ⟨u,hu,s,R,by rw [hRS,hS],hRt,by rw [hRS,hSB]⟩
 
-#print axioms decompose_proper_lorentz
 end OSWProperLorentzGeneration
 
 
@@ -249,6 +252,4 @@ theorem future_timelike_as_boosted_time (p : M) (ht : 0<p 0) (hq : 0 < intervalS
   refine ⟨u,hu,s,a,ha,?_⟩
   rw [show point 1 0=rest from rfl,hs,show a • v = p by dsimp [v]; rw [smul_smul,mul_inv_cancel₀ ha.ne',one_smul]]
 
-#print axioms boost_sends_spacelike_to_spatial
-#print axioms future_timelike_as_boosted_time
 end OSWProperLorentzGeneration

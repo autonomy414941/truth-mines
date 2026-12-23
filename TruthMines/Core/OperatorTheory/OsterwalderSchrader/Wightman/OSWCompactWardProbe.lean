@@ -1,8 +1,12 @@
+module
 
-import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
-import Mathlib.Analysis.Calculus.ContDiff.FTaylorSeries
-import Mathlib.MeasureTheory.Measure.Haar.Unique
-import Mathlib.Tactic
+
+public import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
+public import Mathlib.Analysis.Calculus.ContDiff.FTaylorSeries
+public import Mathlib.MeasureTheory.Measure.Haar.Unique
+public import Mathlib.Tactic
+
+@[expose] public section
 
 noncomputable section
 open Set Filter MeasureTheory Complex
@@ -121,5 +125,4 @@ theorem compact_test_ward
           simp [g,hfx]
       simp only [hZ,integral_zero,neg_zero]
 
-#print axioms compact_test_ward
 end OSWCompactWard

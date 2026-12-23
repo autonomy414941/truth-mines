@@ -1,4 +1,8 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerScaleLimit
+module
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerScaleLimit
+
+@[expose] public section
 
 noncomputable section
 open Set Filter MeasureTheory
@@ -103,5 +107,4 @@ theorem Schwartz_seminorm_from_os_growth {n s a b : ℕ} (ha : a ≤ s) (hb : b 
   exact (mul_le_mul_of_nonneg_right (norm_pow_le_osWeight ha x) (norm_nonneg _)).trans
     (derivative_norm_osWeight_bound f hb x)
 
-#print axioms Schwartz_seminorm_from_os_growth
 end OSWGrowthCoordinateComparison

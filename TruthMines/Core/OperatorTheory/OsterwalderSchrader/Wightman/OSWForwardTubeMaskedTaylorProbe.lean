@@ -1,4 +1,8 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeExponentialTaylorProbe
+module
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeExponentialTaylorProbe
+
+@[expose] public section
 
 noncomputable section
 open Filter Set Complex Function
@@ -72,5 +76,4 @@ theorem maskedRemainder_bound {χ : E→ℂ} (hχ : χ.HasTemperateGrowth) (v : 
     simp [iteratedFDeriv_fun_zero]
     exact mul_nonneg hC (sq_nonneg _)
 
-#print axioms maskedRemainder_bound
 end OSWForwardTubeMaskedTaylor

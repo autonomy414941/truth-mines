@@ -1,5 +1,9 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeMaskedExponentialProbe
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeLocalityProbe
+module
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeMaskedExponentialProbe
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeLocalityProbe
+
+@[expose] public section
 
 noncomputable section
 open Complex Set Filter MeasureTheory
@@ -138,8 +142,4 @@ theorem forwardLaplace_eq {k : ℕ} {z : ComplexFlat (k+1)}
   rw [forwardLaplace,dite_eq_left hz]
   exact compare_admissibleMask D hD _ _
 
-#print axioms phaseLinear_re
-#print axioms exists_locally_uniform_tube_mask
-#print axioms compare_admissibleMask
-#print axioms forwardLaplace_eq
 end OSWForwardTubeActualKernel

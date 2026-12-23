@@ -1,4 +1,8 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeSuffixSpectrumProbe
+module
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeSuffixSpectrumProbe
+
+@[expose] public section
 
 noncomputable section
 open Set Complex MeasureTheory Filter FourierTransform
@@ -98,5 +102,4 @@ theorem diagonal_zero_frequency_support {F W : ScalarFamily} {K : TemperedSchwin
     fun t=>diagonal_axis_regulator_const K k e i x t]
   rw [integral_mul_const,integral_fourier_real_at_zero,h0,zero_mul]
 
-#print axioms diagonal_zero_frequency_support
 end OSWForwardTubeTotalSpectrum

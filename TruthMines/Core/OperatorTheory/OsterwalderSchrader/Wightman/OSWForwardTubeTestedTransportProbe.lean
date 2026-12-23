@@ -1,6 +1,10 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeCompactTransportTestProbe
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeFullRayProbe
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWActualAbsoluteBoundaryLegacy
+module
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeCompactTransportTestProbe
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeFullRayProbe
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWActualAbsoluteBoundaryLegacy
+
+@[expose] public section
 
 noncomputable section
 open Set Filter Complex MeasureTheory
@@ -129,7 +133,4 @@ theorem rayTestedLinear_locally_bounded {F : ScalarFamily} (K : TemperedSchwinge
 
 end Ambient
 
-#print axioms moving_pair_hasDerivAt
-#print axioms rayTestedLinear_hasDerivAt
-#print axioms rayTestedLinear_locally_bounded
 end OSWForwardTubeTestedTransport

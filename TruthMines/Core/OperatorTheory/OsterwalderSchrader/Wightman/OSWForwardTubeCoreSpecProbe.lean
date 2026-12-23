@@ -1,5 +1,9 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWConstructedWickPairProbe
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWCoreGapProofProbe
+module
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWConstructedWickPairProbe
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWCoreGapProofProbe
+
+@[expose] public section
 
 noncomputable section
 open Set Filter MeasureTheory Complex
@@ -75,6 +79,4 @@ theorem corrected_OSII_scalar_Wightman_of_timeOne_bound {F : ScalarFamily}
   exact ⟨W,hWaxioms,hPW,hUnique,⟨hPos,hInv,fun u v g hg=>
     wick_GNS_nonvacuum_energy_of_timeOne_bound h.reflectedTimeData hm hNorm hPos hInv G hTime hVac u v g hg⟩⟩
 
-#print axioms corrected_OSII_scalar_Wightman_public_spec
-#print axioms corrected_OSII_scalar_Wightman_of_timeOne_bound
 end OSWForwardTubeCoreSpec

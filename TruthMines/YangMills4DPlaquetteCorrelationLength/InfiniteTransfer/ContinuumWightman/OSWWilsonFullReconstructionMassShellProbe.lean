@@ -1,5 +1,9 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeNativeMassShellProbe
-import TruthMines.YangMills4DPlaquetteCorrelationLength.InfiniteTransfer.ContinuumWightman.OSWWilsonFullReconstructionFromLatticeProbe
+module
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeNativeMassShellProbe
+public import TruthMines.YangMills4DPlaquetteCorrelationLength.InfiniteTransfer.ContinuumWightman.OSWWilsonFullReconstructionFromLatticeProbe
+
+@[expose] public section
 
 noncomputable section
 open Set Filter MeasureTheory Complex
@@ -42,5 +46,4 @@ theorem wilson_lattice_scaling_to_scalar_Wightman_and_same_massRegion
       hlim hSchwinger β μ law a ha ha0 s hVac hSample hMoment m hm hDecay
   exact ⟨h,hCompare,W,hR,hPair,hU,nativeMassRegionBound_of_energy hR hm hGap⟩
 
-#print axioms wilson_lattice_scaling_to_scalar_Wightman_and_same_massRegion
 end TruthMines.YangMills4DPlaquetteCorrelationLength.InfiniteTransfer

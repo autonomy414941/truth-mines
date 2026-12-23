@@ -1,5 +1,9 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeRaySchwartzProbe
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeRayGeometryProbe
+module
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeRaySchwartzProbe
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeRayGeometryProbe
+
+@[expose] public section
 
 noncomputable section
 open Complex Set Filter MeasureTheory Function
@@ -82,5 +86,4 @@ theorem flatRay_momentum_boundary {F W : ScalarFamily} {K : TemperedSchwingerTim
   simpa only [ContinuousLinearMap.comp_apply,SchwartzMap.fourierTransformCLM_apply,
     FourierTransform.fourier_fourierInv_eq] using h
 
-#print axioms flatRay_momentum_boundary
 end OSWForwardTubeRayBoundary

@@ -1,6 +1,10 @@
+module
 
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWSpatialMasksProbe
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWActualGradedEnergyProbe
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWSpatialMasksProbe
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWActualGradedEnergyProbe
+
+@[expose] public section
 
 noncomputable section
 open Set Filter MeasureTheory Complex
@@ -138,6 +142,4 @@ theorem actual_native_spatial_covariance {F : ScalarFamily} (h : CorrectedScalar
   rw [eA] at eR
   exact eR ⟨hz,hz⟩
 
-#print axioms actual_real_point_spatial
-#print axioms actual_native_spatial_covariance
 end OSWNativeSpatial

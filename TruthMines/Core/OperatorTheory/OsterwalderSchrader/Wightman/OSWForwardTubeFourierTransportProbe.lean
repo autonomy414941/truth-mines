@@ -1,5 +1,9 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeTestedTransportProbe
-import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
+module
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeTestedTransportProbe
+public import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
+
+@[expose] public section
 
 noncomputable section
 open Set Filter MeasureTheory Complex
@@ -80,6 +84,4 @@ theorem rayTestedLinear_fourierTransport {F : ScalarFamily} (K : TemperedSchwing
     (fun r hr=>(hD r hr).differentiableAt.differentiableWithinAt)
     (fun r hr=>by simpa using (hD r hr).deriv) hs ht
 
-#print axioms ambientGradient_fourier_transport
-#print axioms rayTestedLinear_fourierTransport
 end OSWForwardTubeFourierTransport

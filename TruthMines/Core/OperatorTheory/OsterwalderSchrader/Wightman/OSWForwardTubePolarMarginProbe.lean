@@ -1,4 +1,8 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeJointMomentumProbe
+module
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeJointMomentumProbe
+
+@[expose] public section
 
 noncomputable section
 open Set Complex MeasureTheory Filter
@@ -207,7 +211,4 @@ theorem absoluteSpectrum_uniform_margin {k : ℕ} {y : Flat (k+1)} (hy : Forward
     rw [real_inner_smul_left,mul_comm,←div_eq_mul_inv] at h
     exact (le_div_iff₀ hl).mp h
 
-#print axioms polar_pairing_eq
-#print axioms positive_polar_on_absoluteSpectrum
-#print axioms absoluteSpectrum_uniform_margin
 end OSWForwardTubePolarMargin

@@ -1,7 +1,11 @@
+module
 
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWLightConePreCovarianceProbe
-import Mathlib.LinearAlgebra.Span.Basic
-import Mathlib.Tactic
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWLightConePreCovarianceProbe
+public import Mathlib.LinearAlgebra.Span.Basic
+public import Mathlib.Tactic
+
+@[expose] public section
 
 noncomputable section
 open Set Submodule WightmanLightConeProbe
@@ -102,5 +106,4 @@ theorem future_suffix_directions_span (n : ℕ) : span ℝ (futureSuffixDirectio
   rw [e]
   exact (span ℝ (futureSuffixDirections n)).sum_mem (fun i _=>single_mem_span_future_suffix i (X i))
 
-#print axioms future_suffix_directions_span
 end OSWMacroDirections

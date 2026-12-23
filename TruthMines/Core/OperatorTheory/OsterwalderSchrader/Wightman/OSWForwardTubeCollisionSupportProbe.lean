@@ -1,5 +1,9 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeCollisionTaylorProbe
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWSmoothCutoffForCovarianceProbe
+module
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeCollisionTaylorProbe
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWSmoothCutoffForCovarianceProbe
+
+@[expose] public section
 
 noncomputable section
 open Set Filter MeasureTheory Complex
@@ -143,6 +147,4 @@ theorem gapMask_eventually_zero {n : ℕ} (a : 𝓢(Euclidean4,ℂ))
   exact (not_lt_of_ge (by simpa only [Metric.mem_closedBall,dist_zero_right,norm_smul,
     Real.norm_eq_abs,abs_of_pos hp] using H)) hM
 
-#print axioms removePair_collisionFlat
-#print axioms gapMask_iterated_bound
 end OSWForwardTubeCollisionSupport

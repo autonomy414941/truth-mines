@@ -1,4 +1,8 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeCoreSpecProbe
+module
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeCoreSpecProbe
+
+@[expose] public section
 
 noncomputable section
 open Set Filter MeasureTheory Complex
@@ -146,6 +150,4 @@ theorem forwardMassRegion_of_energy_in_frames {μ : ℝ} (hμ : 0<μ)
   change μ≤boost u hu r hr.ne' p 0 at hB
   exact (not_lt_of_ge hB) hSep
 
-#print axioms boost_separates_mass_threshold
-#print axioms forwardMassRegion_of_energy_in_frames
 end OSWForwardTubeMassRegion

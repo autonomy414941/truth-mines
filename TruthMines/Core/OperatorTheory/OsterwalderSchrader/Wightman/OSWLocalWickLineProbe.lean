@@ -1,7 +1,11 @@
+module
 
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWTestedLocalTaylorProbe
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWActualNativeVacuum
-import Mathlib.Analysis.Analytic.IsolatedZeros
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWTestedLocalTaylorProbe
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWActualNativeVacuum
+public import Mathlib.Analysis.Analytic.IsolatedZeros
+
+@[expose] public section
 
 noncomputable section
 open Set Filter MeasureTheory Complex
@@ -113,5 +117,4 @@ theorem polarized_line_matches_regulated_value
   rw [heI] at hh'
   exact sub_eq_zero.mp hh'
 
-#print axioms polarized_line_matches_regulated_value
 end OSWLocalWickLine

@@ -1,101 +1,105 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWActualRealGrowthCompleteProbe
-import Mathlib.MeasureTheory.Group.Integral
-import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
-import Mathlib.Analysis.Analytic.Linear
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerTestFunctions
-import Mathlib.Analysis.Distribution.SchwartzSpace.Deriv
-import Mathlib.Analysis.Calculus.FDeriv.Symmetric
-import Mathlib.Analysis.Complex.RealDeriv
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerCutCauchy
-import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
-import Mathlib.Algebra.Algebra.Bilinear
-import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
-import Mathlib.MeasureTheory.Measure.OpenPos
-import Mathlib.Analysis.Calculus.TaylorIntegral
-import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerCutFourier
-import Mathlib.Analysis.Calculus.ContDiff.Bounds
-import Mathlib.Analysis.Calculus.BumpFunction.Normed
-import Mathlib.Analysis.Normed.Ring.InfiniteSum
-import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
-import Mathlib.Analysis.Normed.Lp.PiLp
-import Mathlib.Data.Nat.Choose.Bounds
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerPhysicalCut
-import Mathlib.MeasureTheory.Constructions.Pi
-import Mathlib.Analysis.Calculus.Taylor
-import Mathlib.Analysis.Calculus.ContDiff.Operations
-import Mathlib.Analysis.Distribution.SchwartzSpace.Basic
-import Mathlib.LinearAlgebra.FiniteDimensional.Defs
-import Mathlib.MeasureTheory.Integral.Bochner.Basic
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Topology.Algebra.ConstMulAction
-import Mathlib.Algebra.Order.Ring.Abs
-import Mathlib.Data.Real.Basic
-import Mathlib.Analysis.Analytic.Basic
-import Mathlib.Analysis.SpecialFunctions.Exponential
-import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
-import Mathlib.Analysis.Fourier.Inversion
-import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.Distribution.TemperateGrowth
-import Mathlib.Analysis.Complex.Exponential
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Analysis.Calculus.ParametricIntegral
-import Mathlib.MeasureTheory.Integral.IntegralEqImproper
-import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
-import Mathlib.Analysis.Normed.Module.Span
-import Mathlib.MeasureTheory.Integral.Prod
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerOSII
-import Mathlib.Analysis.Calculus.SmoothSeries
-import Mathlib.Analysis.Calculus.FDeriv.Pow
-import Mathlib.Analysis.InnerProductSpace.LinearMap
-import Mathlib.Analysis.SpecificLimits.Normed
-import Mathlib.Data.List.OfFn
-import Mathlib.Logic.Equiv.Fin.Basic
-import Mathlib.Analysis.Complex.TaylorSeries
-import Mathlib.Topology.Algebra.InfiniteSum.Real
-import Mathlib.Analysis.InnerProductSpace.Continuous
-import Mathlib.Analysis.Calculus.Deriv.Slope
-import Mathlib.Analysis.Calculus.Deriv.Mul
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.Topology.MetricSpace.Cauchy
-import Mathlib.Analysis.Analytic.ChangeOrigin
-import Mathlib.Analysis.Calculus.ContDiff.Comp
-import Mathlib.Analysis.Calculus.Deriv.Linear
-import Mathlib.Analysis.Calculus.FDeriv.Analytic
-import Mathlib.Analysis.InnerProductSpace.Calculus
-import Mathlib.Analysis.Complex.Liouville
-import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
-import Mathlib.Analysis.Analytic.IsolatedZeros
-import Mathlib.Analysis.Analytic.Constructions
-import Mathlib.Analysis.Complex.CauchyIntegral
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.Topology.Connected.LocallyConnected
-import Mathlib.Tactic
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Analysis.SpecialFunctions.Complex.Arg
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
-import Mathlib.Analysis.Calculus.FDeriv.CompCLM
-import Mathlib.Analysis.Calculus.FDeriv.RestrictScalars
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerIntrinsicWick
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.WickOperatorHolomorphy
-import Mathlib.Analysis.Convex.Hull
-import Mathlib.Analysis.Convex.Topology
-import Mathlib.Analysis.Normed.Group.Constructions
-import Mathlib.Analysis.Normed.Module.Basic
-import Mathlib.Topology.MetricSpace.Basic
-import Mathlib.Analysis.InnerProductSpace.Basic
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
-import Mathlib.Analysis.Real.Pi.Bounds
-import Mathlib.Analysis.MeanInequalities
-import Mathlib.Data.Nat.Choose.Sum
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Linarith
+module
 
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWSmoothCutoffForCovarianceProbe
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWActualRealGrowthCompleteProbe
+public import Mathlib.MeasureTheory.Group.Integral
+public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
+public import Mathlib.Analysis.Analytic.Linear
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerTestFunctions
+public import Mathlib.Analysis.Distribution.SchwartzSpace.Deriv
+public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+public import Mathlib.Analysis.Complex.RealDeriv
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerCutCauchy
+public import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
+public import Mathlib.Algebra.Algebra.Bilinear
+public import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
+public import Mathlib.MeasureTheory.Measure.OpenPos
+public import Mathlib.Analysis.Calculus.TaylorIntegral
+public import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerCutFourier
+public import Mathlib.Analysis.Calculus.ContDiff.Bounds
+public import Mathlib.Analysis.Calculus.BumpFunction.Normed
+public import Mathlib.Analysis.Normed.Ring.InfiniteSum
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+public import Mathlib.Analysis.Normed.Lp.PiLp
+public import Mathlib.Data.Nat.Choose.Bounds
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerPhysicalCut
+public import Mathlib.MeasureTheory.Constructions.Pi
+public import Mathlib.Analysis.Calculus.Taylor
+public import Mathlib.Analysis.Calculus.ContDiff.Operations
+public import Mathlib.Analysis.Distribution.SchwartzSpace.Basic
+public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.Topology.Algebra.ConstMulAction
+public import Mathlib.Algebra.Order.Ring.Abs
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Analysis.Analytic.Basic
+public import Mathlib.Analysis.SpecialFunctions.Exponential
+public import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
+public import Mathlib.MeasureTheory.Integral.DominatedConvergence
+public import Mathlib.Analysis.Fourier.Inversion
+public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.Distribution.TemperateGrowth
+public import Mathlib.Analysis.Complex.Exponential
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.Analysis.Calculus.ParametricIntegral
+public import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+public import Mathlib.Analysis.Normed.Module.Span
+public import Mathlib.MeasureTheory.Integral.Prod
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerOSII
+public import Mathlib.Analysis.Calculus.SmoothSeries
+public import Mathlib.Analysis.Calculus.FDeriv.Pow
+public import Mathlib.Analysis.InnerProductSpace.LinearMap
+public import Mathlib.Analysis.SpecificLimits.Normed
+public import Mathlib.Data.List.OfFn
+public import Mathlib.Logic.Equiv.Fin.Basic
+public import Mathlib.Analysis.Complex.TaylorSeries
+public import Mathlib.Topology.Algebra.InfiniteSum.Real
+public import Mathlib.Analysis.InnerProductSpace.Continuous
+public import Mathlib.Analysis.Calculus.Deriv.Slope
+public import Mathlib.Analysis.Calculus.Deriv.Mul
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import Mathlib.Topology.MetricSpace.Cauchy
+public import Mathlib.Analysis.Analytic.ChangeOrigin
+public import Mathlib.Analysis.Calculus.ContDiff.Comp
+public import Mathlib.Analysis.Calculus.Deriv.Linear
+public import Mathlib.Analysis.Calculus.FDeriv.Analytic
+public import Mathlib.Analysis.InnerProductSpace.Calculus
+public import Mathlib.Analysis.Complex.Liouville
+public import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
+public import Mathlib.Analysis.Analytic.IsolatedZeros
+public import Mathlib.Analysis.Analytic.Constructions
+public import Mathlib.Analysis.Complex.CauchyIntegral
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.Topology.Connected.LocallyConnected
+public import Mathlib.Tactic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
+public import Mathlib.Analysis.Calculus.FDeriv.CompCLM
+public import Mathlib.Analysis.Calculus.FDeriv.RestrictScalars
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerIntrinsicWick
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.WickOperatorHolomorphy
+public import Mathlib.Analysis.Convex.Hull
+public import Mathlib.Analysis.Convex.Topology
+public import Mathlib.Analysis.Normed.Group.Constructions
+public import Mathlib.Analysis.Normed.Module.Basic
+public import Mathlib.Topology.MetricSpace.Basic
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+public import Mathlib.Analysis.Real.Pi.Bounds
+public import Mathlib.Analysis.MeanInequalities
+public import Mathlib.Data.Nat.Choose.Sum
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Linarith
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWSmoothCutoffForCovarianceProbe
+
+@[expose] public section
 
 namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger
 
@@ -294,8 +298,6 @@ theorem hasDerivAt_of_C2_gram {H : Type*} [NormedAddCommGroup H] [InnerProductSp
   refine ⟨V,hasDerivAt_iff_tendsto_slope_zero.mpr (by simpa [w] using hV),?_⟩
   exact tendsto_nhds_unique ((hV.comp tendsto_fst).inner (hV.comp tendsto_snd)) hCross
 
-#print axioms mixed_difference_limit
-#print axioms hasDerivAt_of_C2_gram
 end OSWStrongPointTaylor
 
 
@@ -345,7 +347,6 @@ theorem hasDerivAt_of_analytic_gram {H : Type*} [NormedAddCommGroup H] [InnerPro
   exact (hasDerivAt_of_C2_gram v D₁ D₁₂ hr h₁.continuousOn h₂.continuousOn hD₁ hD₂).imp
     (fun _ h => h.1)
 
-#print axioms hasDerivAt_of_analytic_gram
 end OSWStrongPointTaylor
 
 
@@ -529,9 +530,6 @@ theorem stateGram_jet_eq {U : Set E} (hU : IsOpen U) {u v : E → H}
     exact (stateGram_left e (hA p hp) (hasDerivAt_stateDir (hB _ ⟨hp.1,hp.1⟩) e)).trans
       (kernelDir_eqOn hope ih (e,0) hp)
 
-#print axioms hasDerivAt_stateDir
-#print axioms analytic_stateGram_jet
-#print axioms stateGram_jet_eq
 end OSWPointJets
 
 
@@ -605,7 +603,6 @@ theorem realJet_affine_eq_complexJet (I : E →L[ℝ] W) (c : W)
       congrArg (fun A : E →L[ℝ] ℂ => A e) he.fderiv_eq
     exact heq.trans (affinePartial I c e (complexJet_analytic hK _ _ hx))
 
-#print axioms realJet_affine_eq_complexJet
 end OSWPointJetsComplex
 
 
@@ -675,7 +672,6 @@ theorem complexLine_jet_cauchy {K : W → ℂ} {U : Set W} (hU : IsOpen U)
     by simpa only [f,Function.comp_apply,hCenter] using hEq.symm]
   exact h
 
-#print axioms complexLine_jet_cauchy
 end OSWPointJetsComplex
 
 
@@ -748,7 +744,6 @@ theorem poly_mixed_jet_cauchy {d : ℕ} {U : Set (Fin d → ℂ)} (hU : IsOpen U
     simp only [Q,List.map_cons,List.prod_cons]
     ring
 
-#print axioms poly_mixed_jet_cauchy
 end OSWPointJetsComplex
 
 private theorem summable_coordinate_geometric {d : ℕ} (r : Fin d → ℝ)
@@ -1031,7 +1026,6 @@ theorem unit_polydisc_hasSum {m d : ℕ} {U : Set (Fin d → ℂ)} (hU : IsOpen 
       exact hP.hasSum
     exact (Equiv.hasSum_iff (f := unitScalarTerm K e c x) E).1 hA
 
-#print axioms unit_polydisc_hasSum
 end OSWPointJetsComplex
 
 
@@ -1173,7 +1167,6 @@ theorem unit_polydisc_cut_hasSum {m n : ℕ} {U : Set (Fin (m+n) → ℂ)} (hU :
     exact unitScalarTerm_cut K c x e y ab.1 ab.2
   rwa [he] at h
 
-#print axioms unit_polydisc_cut_hasSum
 end OSWPointJetsComplex
 
 
@@ -1373,9 +1366,6 @@ theorem inner_jetSum {d e : ℕ} (c : MultiIndex d → H) (f : MultiIndex e → 
   simp only [innerSL_apply_apply,inner_smul_left,inner_smul_right,starRingEnd_apply]
   ring
 
-#print axioms jetSum_summable
-#print axioms jetSum_holomorphic
-#print axioms inner_jetSum
 end OSWPointTaylorSeries
 
 noncomputable section
@@ -1518,8 +1508,6 @@ theorem actual_cut_vector_series_gram {m n : ℕ} {U : Set (Fin (m+n) → ℂ)}
     _ = _ := hSum.tsum_eq
 
 end ActualDoubleSum
-#print axioms actual_cut_complexJet_eq_stateGram
-#print axioms actual_cut_vector_series_gram
 end OSWPointJetsComplex
 
 
@@ -1768,7 +1756,6 @@ theorem actual_real_state_polydisc_continuation {d : ℕ} (v : (Fin d → ℝ) �
     rw [Complex.norm_real,Real.norm_of_nonneg (norm_nonneg _)] at hh
     exact (Real.le_sqrt (norm_nonneg _) hM).2 hh
 
-#print axioms actual_real_state_polydisc_continuation
 end OSWPointJetsComplex
 
 
@@ -1903,8 +1890,6 @@ theorem realCenteredDisc_unique {d : ℕ} {H : Type*} [NormedAddCommGroup H]
     (hF.mono inter_subset_left) (hG.mono inter_subset_right) hEq
     (fun t ht => ⟨realCenteredDisc_vertical hz.1 ht,realCenteredDisc_vertical hz.2 ht⟩)
 
-#print axioms eq_of_real_along_physical_vertical
-#print axioms realCenteredDisc_unique
 end OSWPhysicalChartGlue
 
 
@@ -2072,7 +2057,6 @@ theorem same_OS_state_on_physical_polydisc {d : ℕ} (v : (Fin d → ℝ) → H)
   · intro z hz
     exact hN _ ((unscale_norm_iff c r hr z).2 hz)
 
-#print axioms same_OS_state_on_physical_polydisc
 end OSWPointJetsComplex
 
 
@@ -2150,7 +2134,6 @@ theorem real_centered_closed_disk_in_sector {z : ℂ} {T : ℝ}
   have hE : |w.im| < T*w.re := by dsimp [Y,X] at hY; linarith only [hY]
   exact ⟨pos_of_mul_pos_right ((abs_nonneg _).trans_lt hE) hT.le,hE⟩
 
-#print axioms real_centered_closed_disk_in_sector
 end OSWPointSector
 
 
@@ -2250,8 +2233,6 @@ theorem glue_actual_real_state_charts {d : ℕ} {I H : Type*} [NormedAddCommGrou
     obtain ⟨i,hi⟩ := mem_iUnion.mp hx
     exact (hEq i hi).trans (hWR i x hi)
 
-#print axioms solid_double_chart_real_discs
-#print axioms glue_actual_real_state_charts
 end OSWPhysicalChartGlue
 
 
@@ -2362,7 +2343,6 @@ theorem same_OS_state_on_solid_physical_cut {d : ℕ} (v : (Fin d → ℝ) → H
   rw [hWj]
   exact (hLocal j).choose_spec.2.2 z hj
 
-#print axioms same_OS_state_on_solid_physical_cut
 end OSWPointJetsComplex
 
 
@@ -2574,7 +2554,6 @@ theorem same_OS_state_on_actual_packet_angle_cut {d : ℕ} (v : (Fin d → ℝ) 
   exact same_OS_state_on_solid_physical_cut v (physicalSlopeCutBase_open hA) (slopeCut_solid hSolid)
     hU hKa hR hGram
 
-#print axioms same_OS_state_on_actual_packet_angle_cut
 end OSWPointJetsComplex
 
 
@@ -2690,8 +2669,6 @@ theorem actual_mixed_cut_overlap {k : ℕ} {A B : Set (Fin k → ℝ)}
     (hF.mono inter_subset_left) (hG.mono inter_subset_right) hReal
     (fun t ht => ⟨rightArgumentDomain_vertical hAS hz.1 ht,rightArgumentDomain_vertical hBS hz.2 ht⟩)
 
-#print axioms actual_packet_state_advance
-#print axioms actual_mixed_cut_overlap
 end OSWPointJetsComplex
 
 noncomputable section
@@ -2740,7 +2717,6 @@ theorem reflected_inner_differentiableAt (C : W →L⋆[ℂ] W) (CR : W →L[ℝ
     DifferentiableAt ℂ (fun w => inner ℂ (F (C w)) (G w)) z :=
   (reflected_inner_hasFDerivAt C CR hCR hF.hasFDerivAt hG.hasFDerivAt).differentiableAt
 
-#print axioms reflected_inner_differentiableAt
 end OSWReflectedHolomorphy
 
 noncomputable section
@@ -2816,7 +2792,6 @@ theorem actual_mixed_state_gram_from_real {m n : ℕ}
   intro z hz
   exact eq_of_real_along_physical_vertical hD hK hG hReal' (hVertical z hz)
 
-#print axioms actual_mixed_state_gram_from_real
 end OSWPointJetsComplex
 
 noncomputable section
@@ -2923,8 +2898,6 @@ theorem fullGap_holomorphic (h : ReflectedOSTimeData F) (u v : ℝ≥0 → Hilb 
   filter_upwards [(isOpen_lt continuous_const continuous_re).mem_nhds hza] with w hw
   exact fullGap_eq_of_anchor h u v hu hv ha (lt_of_le_of_lt (by positivity : 0 ≤ 2*(a:ℝ)) hw) hw
 
-#print axioms anchoredGap_eq_of_le
-#print axioms fullGap_holomorphic
 end OSWFullFirstGap
 noncomputable section
 open Set Filter
@@ -2951,7 +2924,6 @@ theorem fullGap_eq_closed_anchor {F : Family (PUnit : Type)} (h : ReflectedOSTim
   · exact anchoredGap_eq_of_le h u v hu hv (chosenAnchor_pos hz) hc hza
   · exact (anchoredGap_eq_of_le h u v hu hv ha hc (chosenAnchor_valid hz).le).symm
 
-#print axioms fullGap_eq_closed_anchor
 end OSWFullFirstGap
 
 namespace OSWPointJetsComplex
@@ -3060,8 +3032,6 @@ theorem actual_mixed_center_bound_at_half {F : Family (PUnit : Type)} (h : Refle
   exact ((intrinsicHol h (M z-2*realComplex a)).le_opNorm _).trans
     (mul_le_of_le_one_left (norm_nonneg _) (intrinsicHol_contract h hj))
 
-#print axioms actual_mixed_center_holomorphic
-#print axioms actual_mixed_center_bound_at_half
 /-- Joint continuity in the actual spatial parameters and in all
 complex times, on the very same mixed cut. A fixed earlier time
 anchor is chosen only on the local neighborhood. -/
@@ -3121,7 +3091,6 @@ theorem actual_mixed_center_joint_continuous {F : Family (PUnit : Type)} (h : Re
   exact (fullGap_eq_of_anchor h (fun b' => A b' w.1 (L (C w.2))) (fun b' => B b' w.1 (R w.2))
     (hAd w.1 _ hw.2.1.1) (hBd w.1 _ hw.2.1.2) ha hw.2.2 hwC).symm
 
-#print axioms actual_mixed_center_joint_continuous
 
 end OSWPointJetsComplex
 
@@ -3243,7 +3212,6 @@ theorem coordinateSolid_closed_convex_interior {n : ℕ} {A : Set (Fin n→ℝ)}
     (hA : CoordinateSolid A) : CoordinateSolid (interior (closure (convexHull ℝ A))) :=
   coordinateSolid_interior (coordinateSolid_closure (coordinateSolid_convexHull hA))
 
-#print axioms coordinateSolid_closed_convex_interior
 end OSWActualAngleSolid
 
 
@@ -3394,8 +3362,6 @@ theorem actualClosedAngleStage_convex (θ : ℝ) (N k : ℕ) :
     · rw [actualClosedAngleStage,if_neg hk]
       exact (convex_convexHull ℝ _).closure
 
-#print axioms actualClosedAngleStage_solid
-#print axioms closed_angle_contains_each_reflected_cut
 theorem TimeCut.paste_zero {k} (s : TimeCut k) : s.paste 0 0 0=0 := by
   have hl : s.leftPart (0:Fin k→ℝ)=0 := by funext j; change -(0:ℝ)=0; simp
   have hm : s.middlePart (0:Fin k→ℝ)=0 := rfl
@@ -3526,8 +3492,6 @@ theorem linear_preimage_interior_from_origin {E G : Type*}
     rw [←he]
     exact hC.add_smul_sub_mem_interior' (subset_closure hxD) h0 hs
 
-#print axioms actualClosedAngleStage_origin_interior
-#print axioms linear_preimage_interior_from_origin
 
 end OSWActualAngleSolid
 
@@ -3602,9 +3566,6 @@ theorem linearSymmetry_preserves_cut_hull_interior {S : Set E} (L : E ≃L[ℝ] 
   intro x hx
   exact interior_maximal hImage hO ⟨x,hx,rfl⟩
 
-#print axioms convex_closed_scale_mem_open
-#print axioms open_cut_hull_interior_eq
-#print axioms linearSymmetry_preserves_cut_hull_interior
 end OSWAngleHullInterior
 
 
@@ -3645,7 +3606,6 @@ theorem genuine_cut_union_interior_eq {I : Type*} {L R : I → Type*}
         (by simpa using mul_lt_mul_of_pos_right ht.2 hθ)
     exact mem_iUnion.mpr ⟨i,t • p,⟨hl,abs_lt.mp htM,hr⟩,(cut i).map_smul t p⟩
 
-#print axioms genuine_cut_union_interior_eq
 end OSWAngleHullInterior
 
 noncomputable section
@@ -3770,8 +3730,6 @@ theorem actual_open_cut_hull_eq_stage {θ : ℝ} (hθ : 0<θ) {N k : ℕ}
         (by simpa using mul_lt_mul_of_pos_right ha.2 hθ))
     exact ⟨s,_,_,_,hL,hT,hR,(s.paste_smul a l t r).symm⟩
 
-#print axioms actual_open_cut_hull_eq_stage
-#print axioms actualStateAngle_open_preimage
 end OSWActualAngleSolid
 
 
@@ -3916,8 +3874,6 @@ theorem mixed_center_domain_eq_actual_open_angles {k : ℕ} (N : ℕ) (s : TimeC
     rw [left_gap_arg_eq_leftAngle s hz.1]
     exact hh.1.1
 
-#print axioms trueOpenCutSeed_eq_union
-#print axioms mixed_center_domain_eq_actual_open_angles
 private theorem angle_of_complex_conjugate_of_re_pos {z : ℂ} (hz : 0<z.re) :
     (star z).arg = -z.arg := by
   have hc : 0<(starRingEnd ℂ z).re := by simpa only [Complex.conj_re] using hz
@@ -3970,7 +3926,6 @@ theorem actual_packet_state_domain_eq_open_family {N : ℕ} (hN : 0<N) (m : ℕ)
       exact (show (fun i => (z i).arg)∈ actualDoubleAngle m ⁻¹'
         interior (actualClosedAngleStage (Real.pi/2) N (m+(m+1))) from he.symm ▸ hz.2)
 
-#print axioms actual_packet_state_domain_eq_open_family
 
 end OSWActualAngleSolid
 noncomputable section
@@ -4080,7 +4035,6 @@ theorem same_OS_native_stage_states_with_advance {N : ℕ} (hN : 0<N) (m : ℕ)
     intro z hz
     exact hRes ((hEq _ ha).symm ▸ hz)
 
-#print axioms same_OS_native_stage_states_with_advance
 end OSWPointJetsComplex
 
 
@@ -4217,7 +4171,6 @@ theorem actual_common_regulator_gluing {d : ℕ} {P : Type*} [TopologicalSpace P
     filter_upwards [hzn] with x hx
     exact (hEq ε hε x.1 hx.2).symm
 
-#print axioms actual_common_regulator_gluing
 end OSWPointJetsComplex
 
 noncomputable section
@@ -4358,10 +4311,6 @@ theorem reflected_cut_spatial_diagonal_norms {m n : ℕ}
   · exact independentCutSpace_bound (norm_nonneg x) hL (by simpa using norm_nonneg x) hL
   · exact independentCutSpace_bound (norm_nonneg x) hR (by simpa using norm_nonneg x) hR
 
-#print axioms stateDiagonalTimeMass_norm
-#print axioms cut_reflected_diagonal_masses_exact
-#print axioms stateDiagonalTime_common_regularized
-#print axioms reflected_cut_spatial_diagonal_norms
 end OSWPointJetsComplex
 
 open scoped BigOperators
@@ -4417,7 +4366,6 @@ theorem angularTail_uniform (N k : ℕ) :
   rw [mul_assoc, hpow, mul_one] at hb
   simpa only [mul_comm] using hb
 
-#print axioms angularTail_uniform
 
 
 
@@ -4525,8 +4473,6 @@ theorem angular_growth_factor (k B : ℕ) {D : ℝ} (hD : 1 ≤ D) :
     apply pow_le_pow_right₀ (by linarith)
     exact (Nat.mul_le_mul_right _ (Nat.sub_le _ _)).trans_eq (Nat.mul_comm _ _)
 
-#print axioms block_AMGM
-#print axioms angular_growth_factor
 
 
 
@@ -4613,7 +4559,6 @@ theorem find_rightHalf_regulator {n : ℕ} (hn : n ≠ 0)
       _ ≤ (1+∑ i, ‖z i‖)*(2*(1+S)) := mul_le_mul hs₁ hs₂ (by positivity) (by positivity)
       _ = _ := by ring
 
-#print axioms find_rightHalf_regulator
 
 end OSWRegulatorGrowthProbe
 
@@ -4677,7 +4622,6 @@ theorem normalized_tube_bound_to_OSII_polynomial {k B t : ℕ} (hk : k ≠ 0)
         mul_pow (2*Real.sqrt 2), mul_pow (6:ℝ), mul_pow (2:ℝ), add_mul, pow_add]
       ring
 
-#print axioms normalized_tube_bound_to_OSII_polynomial
 end OSWRegulatorGrowthProbe
 
 namespace OSWRegulatorGrowthProbe
@@ -4754,8 +4698,6 @@ theorem angular_box_bound_to_OSII_polynomial {k B t : ℕ} (hk : k ≠ 0)
     (fun N e he w hw h => hstep N e he w hw
       (fun i => angular_inclusion_from_time_weight w hw h i (Nat.succ_le_of_lt i.isLt))) z hz
 
-#print axioms angular_inclusion_from_time_weight
-#print axioms angular_box_bound_to_OSII_polynomial
 end OSWRegulatorGrowthProbe
 
 
@@ -4839,8 +4781,6 @@ theorem stage_geometric_mean {A : ℝ} (hA : 0 ≤ A) (B N : ℕ)
       rw [Nat.mul_comm k 2, Nat.mul_comm (B*k) 2]
       ring
 
-#print axioms packet_normalization
-#print axioms stage_geometric_mean
 end OSWActualStageProbe
 
 namespace OSWActualStageProbe
@@ -4892,7 +4832,6 @@ theorem reflected_cut_stage {H : Type*} [NormedAddCommGroup H] [InnerProductSpac
       apply mul_le_mul (stage_geometric_mean hA B N hk) h₂ (by positivity) (by positivity)
     _ = _ := (mul_pow (stageEnvelope A B k (N+1)) (D^(k*t)) 2).symm
 
-#print axioms reflected_cut_stage
 end OSWActualStageProbe
 
 noncomputable section
@@ -5034,7 +4973,6 @@ theorem actual_native_cut_step_bound {F : ScalarFamily} (h : ReflectedOSTimeData
   exact reflected_cut_stage T hT _ _ hp hq hpq hC hP hQ he (by positivity : 0≤1+‖X‖)
     B N M (1+∑ i,Z i) hS h₁ h₂
 
-#print axioms actual_native_cut_step_bound
 end OSWPointJetsComplex
 
 noncomputable section
@@ -5249,7 +5187,6 @@ theorem actual_joint_native_stage_states {N : ℕ} (hN : 0<N) (m : ℕ)
   rw [←tendsto_nhds_unique hp hq]
   exact hy
 
-#print axioms actual_joint_native_stage_states
 end OSWPointJetsComplex
 
 noncomputable section
@@ -5514,10 +5451,6 @@ theorem actual_construct_next_stage_cuts {F : ScalarFamily} (h : ReflectedOSTime
     dsimp only at hBound
     rwa [hTimeEq,hSpaceEq] at hBound
 
-#print axioms physical_time_cut_assemble
-#print axioms physical_space_cut_assemble
-#print axioms fullGap_real_exact
-#print axioms actual_construct_next_stage_cuts
 end OSWPointJetsComplex
 
 noncomputable section
@@ -5625,7 +5558,6 @@ theorem strict_first_axis_envelope_geometry {θ : ℝ} (hθ : 0<θ) {k : ℕ} (h
     · funext j
       by_cases e : j=i <;> simp [angularAxis,e]
 
-#print axioms strict_first_axis_envelope_geometry
 end OSWActualAngleSolid
 
 noncomputable section
@@ -5716,8 +5648,6 @@ theorem gaussian_horizontal_contour_shift (f : ℂ → ℂ) {y ε B : ℝ}
     simp [M,Function.comp_apply]
   exact horizontal_contour_shift f hy hf h0 (hI y ⟨hy,le_rfl⟩) M h hpos hneg
 
-#print axioms horizontal_contour_shift
-#print axioms gaussian_horizontal_contour_shift
 end OSWGaussianTube
 
 
@@ -5781,8 +5711,6 @@ theorem multidimensional_gaussian_shift (F : E → E → ℂ) (u : E) (hu : ‖u
     Complex.mul_re,Complex.mul_im,Complex.I_re,Complex.I_im,mul_zero,mul_one,sub_zero,add_zero,zero_add,zero_smul]
     using h
 
-#print axioms integral_orthogonal_unit_slices
-#print axioms multidimensional_gaussian_shift
 end OSWGaussianFubini
 
 
@@ -5869,8 +5797,6 @@ theorem gaussianFourierCarrier_bound (F : E → E → ℂ) (ε : ℝ) (a q : E)
       mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr (by linarith)) hM
     _ = _ := by rw [Real.exp_add,← mul_assoc]
 
-#print axioms gaussianFourierCarrier_hol_line
-#print axioms gaussianFourierCarrier_bound
 end OSWGaussianTube
 
 noncomputable section
@@ -5984,9 +5910,7 @@ theorem tube_inverse_holomorphic_at {H : Type*} [NormedAddCommGroup H] [NormedSp
     rw [he] at hDiff
     simpa only [F,F',smul_eq_mul,smul_smul] using hDiff
 
-#print axioms tube_inverse_holomorphic_at
 
-#print axioms integrable_norm_pow_exp_neg_mul_norm
 end OSWGaussianTube
 
 
@@ -6046,8 +5970,6 @@ theorem frequency_decay_in_convex_tube {B : Set E} {y : E} {δ M : ℝ}
     _ = M*Real.exp ((inner ℝ q v)-(inner ℝ q y)) := by rw [mul_assoc,← Real.exp_add,sub_eq_add_neg]
     _ ≤ _ := mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr hq) hM
 
-#print axioms select_decay_slice
-#print axioms frequency_decay_in_convex_tube
 end OSWGaussianTube
 
 
@@ -6129,7 +6051,6 @@ theorem log_tube_inverse_is_holomorphic {d : ℕ} (B : Set (RealLog d))
   rw [norm_mul,Complex.norm_exp,fourierPhase_re]
   simpa only [neg_mul] using frequency_decay_in_convex_tube (show 0 < r/2 by positivity) hM hR' f hB q
 
-#print axioms log_tube_inverse_is_holomorphic
 end OSWGaussianTube
 
 
@@ -6310,7 +6231,6 @@ theorem bounded_real_seed_fourier_decay (B : Set E) (F : E → E → ℂ)
     normalized_seed_explicit_fourier_decay B F hM hRad hCont hF hHol⟩
 
 end RealSeed
-#print axioms bounded_real_seed_fourier_decay
 end OSWGaussianTube
 
 
@@ -6598,8 +6518,6 @@ theorem scaled_inverse_analytic_at {d : ℕ} (B : Set (RealLog d))
   rw [norm_mul,Complex.norm_exp,scaledFourierPhase_re]
   exact hδB q
 
-#print axioms tube_inverse_analytic_at
-#print axioms scaled_inverse_analytic_at
 end OSWGaussianTube
 
 
@@ -6672,7 +6590,6 @@ theorem bounded_log_seed_analytic_extension {d : ℕ} (B : Set (RealLog d))
     rw [mul_assoc,← Complex.exp_add,← Complex.ofReal_add,neg_add_cancel,Complex.ofReal_zero,
       Complex.exp_zero,mul_one]
 
-#print axioms bounded_log_seed_analytic_extension
 end OSWGaussianTube
 
 
@@ -6830,8 +6747,6 @@ theorem bounded_log_seed_analytic_extension_with_exact_bound {d : ℕ} (B : Set 
   have h := he hz
   simp [A] at h
 
-#print axioms logTube_eqOn_of_real
-#print axioms bounded_log_seed_analytic_extension_with_exact_bound
 end OSWGaussianTube
 
 
@@ -6907,7 +6822,6 @@ theorem bounded_physical_gap_analytic_extension {d : ℕ} (B : Set (RealLog d))
   · intro z hz
     exact hN (physicalLog z) hz.2
 
-#print axioms bounded_physical_gap_analytic_extension
 end OSWGaussianTube
 
 
@@ -7087,7 +7001,6 @@ theorem actual_parametric_log_lift_continuous_at {d : ℕ} {P : Type*}
     hGaussian.comp continuous_snd.continuousAt
   exact hh.mul hGaussProd
 
-#print axioms actual_parametric_log_lift_continuous_at
 end OSWGaussianTube
 
 
@@ -7162,7 +7075,6 @@ theorem actual_parametric_bounded_log_extension {d : ℕ} {P : Type*}
   rw [he]
   exact hGn z hz
 
-#print axioms actual_parametric_bounded_log_extension
 end OSWGaussianTube
 
 
@@ -7354,7 +7266,6 @@ theorem actual_regulated_cut_envelope_differentiable {d : ℕ} {J P : Type*}
   · intro x
     rw [hE p x,hFR p x,hReal j p x]
 
-#print axioms actual_regulated_cut_envelope_differentiable
 end OSWGaussianTube
 
 noncomputable section
@@ -7510,7 +7421,6 @@ theorem actual_first_center_envelope {d : ℕ} (hd : 0<d) {P : Type*}
   obtain ⟨hG',hTrace,hNorm,hJoint⟩ := actual_parametric_bounded_log_extension S hO F hM hR hRad hSCont hSn hAn hPC
   exact ⟨actualParametricLogLift F,hG',fun p x => (hTrace p x).trans (hF0 p x),hNorm,hJoint⟩
 
-#print axioms actual_first_center_envelope
 end OSWGaussianTube
 noncomputable section
 namespace OSWGaussianTube
@@ -7618,9 +7528,6 @@ theorem exact_individual_physical_cut {N d : ℕ} (s : TimeCut d) :
   rw [physical_chart_exact_reindex,(actualOpenCutAnglesOf_convex _ _ _).convexHull_eq,
     (actualOpenCutAnglesOf_open _ _ _).interior_eq]
 
-#print axioms exact_first_physical_envelope
-#print axioms exact_next_physical_envelope
-#print axioms exact_individual_physical_cut
 end OSWGaussianTube
 
 noncomputable section
@@ -7739,8 +7646,6 @@ theorem actual_physical_cut_regulated_envelope {d : ℕ} {J P : Type*}
     exact hz.2
   exact (hHE j p hz').trans (congrArg (F j p) (physicalExp_log hz.1))
 
-#print axioms physical_time_envelope_transport
-#print axioms actual_physical_cut_regulated_envelope
 end OSWGaussianTube
 
 noncomputable section
@@ -7837,7 +7742,6 @@ theorem actual_stage_from_normalized_envelopes {k : ℕ} {P : Type*} [Topologica
     have hp : 0≤s p := hs p
     exact mul_le_mul_of_nonneg_left (hBound ε hε p z hz) (by positivity)
 
-#print axioms actual_stage_from_normalized_envelopes
 end OSWPointJetsComplex
 
 
@@ -7959,9 +7863,6 @@ theorem actual_open_cut_origin {θ : ℝ} (hθ : 0<θ) {N k : ℕ} (hN : 0<N) (s
   exact ⟨⟨actualClosedStateAngle_origin_interior hθ hN _,⟨by linarith,hθ⟩⟩,
     actualClosedStateAngle_origin_interior hθ hN _⟩
 
-#print axioms actualClosedAngleStage_hardBox
-#print axioms actual_open_cut_strict_coordinate_angles
-#print axioms actual_open_cut_origin
 end OSWActualAngleSolid
 
 noncomputable section
@@ -8155,7 +8056,6 @@ theorem actual_positive_next_stage_envelope {N k : ℕ} (hN : 0<N) (hk : 0<k) {P
     rw [hG₁ e he]
     exact hWb _
 
-#print axioms actual_positive_next_stage_envelope
 end OSWPointJetsComplex
 noncomputable section
 open Set Filter Complex
@@ -8252,7 +8152,6 @@ theorem first_OS_stage_from_normalized_axes {k : ℕ} (hk : 0<k) {P : Type*}
     rw [hG₁ e he]
     exact hWb _
 
-#print axioms first_OS_stage_from_normalized_axes
 end OSWPointJetsComplex
 
 noncomputable section
@@ -8369,7 +8268,6 @@ theorem actual_first_axis_budget_from_real {F : ScalarFamily} (h : ReflectedOSTi
   rw [two_stage_prefactor_to_first] at hh
   simpa only [U,V,addCommonRealGap,realPoint,Complex.add_re,Complex.ofReal_re] using hh
 
-#print axioms actual_first_axis_budget_from_real
 end OSWPointJetsComplex
 
 noncomputable section
@@ -8497,9 +8395,6 @@ private theorem nativeAxisRaw_real {F : ScalarFamily} (h : ReflectedOSTimeData F
     (fun a s ha => hAdvance n a s ha _ _ hr) ha,hG m n a ha _ _ l r hl hr]
   rw [htEq,sub_zero,physical_space_cut_assemble p]
 
-#print axioms pure_fullGap_joint
-#print axioms centerAxisTime_assemble
-#print axioms nativeAxisRaw_real
 end OSWPointJetsComplex
 
 noncomputable section
@@ -8746,7 +8641,6 @@ theorem actual_OS_first_stage_from_real {F : ScalarFamily} (h : ReflectedOSTimeD
   · intro p e he z hz
     simpa only [stageAngles,C',s,regulator,mul_assoc] using hJb e he p z hz
 
-#print axioms actual_OS_first_stage_from_real
 end OSWPointJetsComplex
 
 noncomputable section
@@ -8923,7 +8817,6 @@ theorem cuts_grow_all_padded_corners (a : ℝ) (ha : 0 ≤ a)
       rw [padded_cut_midpoint] at h
       exact hdiag (N+1) _ h
 
-#print axioms cuts_grow_all_padded_corners
 end OSWAngularCuts
 
 
@@ -8982,8 +8875,6 @@ theorem cuts_grow_scalar_corners (a : ℝ) (ha : 0 ≤ a)
   have hprofile : D N (angularProfile a N k) := by simpa using hP k 0
   exact hcut N [] _ a hnil hprofile ⟨by linarith,le_rfl⟩
 
-#print axioms angularHeight_binomial
-#print axioms cuts_grow_scalar_corners
 end OSWAngularCuts
 
 noncomputable section
@@ -9093,9 +8984,6 @@ theorem stage_budget_doubling {A : ℝ} (hA : 0 ≤ A)
       simp only [mul_pow,pow_mul,pow_add]
       ring
 
-#print axioms deficit_exponential
-#print axioms exists_common_stage
-#print axioms stage_budget_doubling
 end OSWAngularGrowth
 
 
@@ -9241,8 +9129,6 @@ theorem actual_open_angle_box {θ : ℝ} (hθ : 0≤θ) (N k : ℕ)
     exact (mem_iInter.mp hv i).le
   exact (interior_maximal hsub hU) (mem_iInter.mpr hw)
 
-#print axioms actual_closed_angle_has_OSII_corner
-#print axioms actual_open_angle_box
 /-- The exact closed stage domains are increasing simultaneously in
 every arity. -/
 theorem actualClosedAngleStage_monotone_step {θ : ℝ} (hθ : 0≤θ) (N k : ℕ) :
@@ -9309,9 +9195,6 @@ theorem actual_angle_box_from_binomial_tail {θ : ℝ} (hθ : 0≤θ) (N k : ℕ
   rw [Finset.sum_range_succ]
   exact le_add_of_nonneg_right (Nat.cast_nonneg _)
 
-#print axioms actualClosedAngleStage_monotone_step
-#print axioms actual_angle_stage_covers_every_right_angle
-#print axioms actual_angle_box_from_binomial_tail
 
 end OSWActualAngleSolid
 
@@ -9397,8 +9280,6 @@ theorem glue_actual_OS_time_stages {k : ℕ} (hk : 0<k) {P : Type*} [Topological
     obtain ⟨N,hn⟩ := actualStagePhysicalDomain_cover hk ht
     exact (hEq N p hn).trans (hR N p x hx)
 
-#print axioms actualStagePhysicalDomain_cover
-#print axioms glue_actual_OS_time_stages
 end OSWPointJetsComplex
 
 
@@ -9602,7 +9483,6 @@ theorem full_tempered_OS_time_tube_with_native_trace {F : ScalarFamily}
     · rw [hOp k hk]
       exact hWR ⟨k,hk⟩ x t ht
 
-#print axioms full_tempered_OS_time_tube_with_native_trace
 end OSWPointJetsComplex
 
 noncomputable section
@@ -9722,7 +9602,6 @@ theorem actual_controlled_OS_time_stages {F : ScalarFamily} (h : ReflectedOSTime
   exact ⟨⟨fun N => (T N).val,fun N => (T N).hol,fun N => (T N).cont,
     fun N k _ => (T N).real k,fun N => (T N).bound⟩⟩
 
-#print axioms actual_controlled_OS_time_stages
 end OSWPointJetsComplex
 
 
@@ -9808,10 +9687,6 @@ theorem spaceGaps_ramp {k : ℕ} (x : Fin (k+1) → Euclidean4) (e : ℝ) :
   ext i j
   simp [spaceGaps,timeRamp,timeVector,EuclideanSpace.single,Fin.succ_ne_zero]
 
-#print axioms pushTest_tendsto
-#print axioms pushTest_support_gap
-#print axioms timeGaps_ramp
-#print axioms spaceGaps_ramp
 end OSWChronologicalExhaustion
 
 
@@ -9875,7 +9750,6 @@ theorem recover_original_by_chronological_ramp {k : ℕ} (f : Test (k+1)) (hf : 
     exact (hId e he).symm
   exact tendsto_nhds_unique hPT (hInt.congr' hEvt)
 
-#print axioms recover_original_by_chronological_ramp
 end OSWChronologicalExhaustion
 
 noncomputable section
@@ -9999,7 +9873,6 @@ theorem weighted_flat_ray (f : 𝓢(E,ℂ)) (p q : ℕ) (c v : E) (hv : ‖v‖ 
   refine hh.trans_eq ?_
   field_simp [hN.ne']
 
-#print axioms weighted_flat_ray
 end OSWChronologicalFlatTaylor
 
 noncomputable section
@@ -10070,7 +9943,6 @@ theorem chronological_flat_weighted_gap {k : ℕ} (f : Test (k+1)) (hf : Chronol
     rw [hBack] at h₁
     exact h₁.trans (mul_le_mul_of_nonneg_right (le_add_of_nonneg_right hM₀) (pow_nonneg ht.le _))
 
-#print axioms chronological_flat_weighted_gap
 end OSWChronologicalFlatTaylor
 
 noncomputable section
@@ -10138,7 +10010,6 @@ theorem chronological_flat_reciprocal_growth {k : ℕ} (f : Test (k+1))
         apply mul_le_mul_of_nonneg_left _ (by positivity)
         exact (mul_le_of_le_one_right hM hd1).trans (le_add_of_nonneg_right hM₀)
 
-#print axioms chronological_flat_reciprocal_growth
 end OSWChronologicalFlatTaylor
 
 noncomputable section
@@ -10256,7 +10127,6 @@ theorem real_density_uniform_ramp_dominator {k q : ℕ} (f : Test (k+1)) (hf : C
     rw [h0,mul_zero,norm_zero]
     exact mul_nonneg (mul_nonneg hA₀ hC) (Real.rpow_nonneg (by positivity) _)
 
-#print axioms real_density_uniform_ramp_dominator
 end OSWChronologicalExhaustion
 
 noncomputable section
@@ -10302,7 +10172,6 @@ theorem exact_chronological_testing_of_real_density {k q : ℕ} (f : Test (k+1))
   filter_upwards [] with x
   simp only [pushTest,SchwartzMap.compSubConstCLM_apply,add_sub_cancel_right]
 
-#print axioms exact_chronological_testing_of_real_density
 end OSWChronologicalExhaustion
 
 
@@ -10382,7 +10251,6 @@ theorem finite_localization {μ : Measure E} {T : 𝓢(E,ℂ) →L[ℂ] ℂ} {K 
     conv_lhs => rw [← hsum,map_add,hgEq,hrEq]
     rw [hPoint,integral_add hgInt hrInt]
 
-#print axioms finite_localization
 end OSWChronologicalLocalization
 
 noncomputable section
@@ -10438,7 +10306,6 @@ theorem tested_density_on_compact_support {μ : Measure E} {T : 𝓢(E,ℂ) →L
   obtain ⟨i,hi,hsmall⟩ := mem_iUnion₂.mp (hs hx)
   exact ⟨Q i,List.mem_map.mpr ⟨i,Finset.mem_toList.mpr hi,rfl⟩,hsmall⟩
 
-#print axioms tested_density_on_compact_support
 end OSWChronologicalLocalization
 
 noncomputable section
@@ -10520,7 +10387,6 @@ theorem recover_localized_density_on_integrable_test {μ : Measure E}
     hFMeas hDom hInt.norm hLim
   exact tendsto_nhds_unique (hT.congr' hEq) hIntLim
 
-#print axioms recover_localized_density_on_integrable_test
 end OSWChronologicalLocalization
 
 noncomputable section
@@ -10570,7 +10436,6 @@ theorem exact_chronological_testing_from_local_representatives {k q : ℕ}
   intro g₁ hg₁ hg₁U
   exact (OSWChronologicalLocalization.tested_density_on_compact_support g₁ hg₁ hg₁U hLoc).2
 
-#print axioms exact_chronological_testing_from_local_representatives
 end OSWChronologicalExhaustion
 
 noncomputable section
@@ -10781,9 +10646,6 @@ theorem corrected_OS_exact_ordered_distribution {F : ScalarFamily} (h : ScalarOS
   · intro X hX
     exact correctedPhysicalDensity_local_integral h _ X hX
 
-#print axioms canonical_absolute_volume
-#print axioms physicalDensity_eq_real_schwinger
-#print axioms corrected_OS_exact_ordered_distribution
 /-- The actual original real Schwinger slice with exact nonseparated
 chronological testing and all-degree factorial growth. This is the
 combined real input to the complex angular induction. -/
@@ -10803,7 +10665,6 @@ theorem corrected_OS_real_slice {F : ScalarFamily} (h : ScalarOSAnalyticInput F)
   rw [actualRealSchwinger,dif_pos ht]
   exact hG k t x ht
 
-#print axioms corrected_OS_real_slice
 
 end OSWAbsoluteNormalization
 
@@ -11012,8 +10873,6 @@ theorem realize_advance_covariant_point_states {F : Family PUnit} (h : Reflected
       hlim B (A w') hB (hV w'),hlim (A w') B (hV w') hB,hG w' w',sub_self]
   exact sub_eq_zero.mp (inner_self_eq_zero.mp hh)
 
-#print axioms actual_mask_pair_tendsto
-#print axioms realize_advance_covariant_point_states
 end OSWPointGramGeometry
 
 namespace OSWPointGramGeometry
@@ -11083,7 +10942,6 @@ theorem corrected_OS_advance_covariant_real_point_states {F : ScalarFamily} (h :
   exact ⟨K,V,hV,hCov,hMask,fun w v => ⟨U w v,g w v,hU w v,hX w v,hG w v,hAnal w v,rfl,hEval w v⟩⟩
 
 
-#print axioms corrected_OS_advance_covariant_real_point_states
 end OSWPointGramGeometry
 
 noncomputable section
@@ -11136,7 +10994,6 @@ theorem corrected_OS_same_Hilbert_real_gram_auto {F : ScalarFamily} (h : ScalarO
       (correctedPhysicalDensity_reindex_arity h (by dsimp [n,k]; omega) (Nat.succ_pos k) hn X).symm
     _ = _ := physicalDensity_eq_real_schwinger _ _
 
-#print axioms corrected_OS_same_Hilbert_real_gram_auto
 end OSWAbsoluteNormalization
 
 
@@ -11277,7 +11134,6 @@ theorem real_normalized_cut_time_space {m n : ℕ} (a b : ℝ) (p q : SpatialGap
       · simpa [spaceGaps,Fin.append_right,Fin.cons_succ,spacetimeIncrement] using
           congrArg (fun v : Euclidean4 => v s.succ) (congrFun h (Fin.natAdd m i.succ))
 
-#print axioms real_normalized_cut_time_space
 def positiveRelativePointWord {k : ℕ} (a : ℝ) (p : SpatialGap)
     (t : Fin k→ℝ) (x : Fin k→SpatialGap) (ha : 0<a) (ht : ∀ i,0<t i) : PointWord :=
   ⟨k,⟨OSWRealRelativePacket.accumulate (spacetimeIncrement a p) t x,
@@ -11346,7 +11202,6 @@ theorem corrected_OS_native_advance_and_relative_gram {F : ScalarFamily} (h : Sc
     rw [hV w v,he]
     exact congrArg₂ (actualRealSchwinger h) ht hx
 
-#print axioms corrected_OS_native_advance_and_relative_gram
 end OSWAbsoluteNormalization
 
 noncomputable section
@@ -11504,8 +11359,6 @@ theorem realSharpPacket_joint_continuous {F : ScalarFamily} (h : ScalarOSAnalyti
   rw [←tendsto_nhds_unique hY hX]
   exact hy
 
-#print axioms corrected_OS_continuous_relative_seed
-#print axioms realSharpPacket_joint_continuous
 end OSWAbsoluteNormalization
 noncomputable section
 open Set Filter Complex MeasureTheory
@@ -11676,8 +11529,6 @@ private theorem actual_mask_vacuum_tendsto {F : ScalarFamily} (h : ScalarOSAnaly
   change A.test j ((flat n).symm (E.symm (E (flat n y))))=A.test j y
   rw [LinearIsometryEquiv.symm_apply_apply,ContinuousLinearEquiv.symm_apply_apply]
 
-#print axioms intrinsicVacuum_maskVector
-#print axioms actual_mask_vacuum_tendsto
 end OSWPointGramGeometry
 noncomputable section
 open Set Filter Complex MeasureTheory
@@ -11715,7 +11566,6 @@ theorem actual_realSharpPacket_vacuum {F : ScalarFamily} (h : ScalarOSAnalyticIn
   rw [hv,hw,hTime,hs']
   rfl
 
-#print axioms actual_realSharpPacket_vacuum
 end OSWPointGramGeometry
 
 noncomputable section
@@ -11797,7 +11647,6 @@ theorem corrected_OS_real_stage_zero {F : ScalarFamily} (h : ScalarOSAnalyticInp
       rw [←he,pow_add]
       ring
 
-#print axioms corrected_OS_real_stage_zero
 end OSWAbsoluteNormalization
 
 
@@ -11866,10 +11715,7 @@ theorem corrected_OSII_tempered_time_tube_analytic {F : ScalarFamily}
 theorem corrected_OSII_tempered_time_tube : corrected_OSII_tempered_time_tube_statement :=
   fun _ h => corrected_OSII_tempered_time_tube_analytic h.analyticInput
 
-#print axioms corrected_OSII_tempered_time_tube_analytic
 
-#print axioms corrected_OSII_tempered_time_tube_with_real_trace
-#print axioms corrected_OSII_tempered_time_tube
 end OSWPointJetsComplex
 
 noncomputable section
@@ -11976,7 +11822,6 @@ private theorem same_OS_native_chart_states_with_advance (m : ℕ)
     intro z hz
     exact hRes ((hEq _ ha).symm ▸ hz)
 
-#print axioms same_OS_native_chart_states_with_advance
 end OSWPointJetsComplex
 
 
@@ -12142,7 +11987,6 @@ private theorem actual_joint_native_chart_states (m : ℕ)
   rw [←tendsto_nhds_unique hp hq]
   exact hy
 
-#print axioms actual_joint_native_chart_states
 end OSWPointJetsComplex
 
 noncomputable section
@@ -12306,8 +12150,6 @@ theorem actual_native_whole_time_states {F : ScalarFamily} (h : ScalarOSAnalytic
   obtain ⟨U,_,_,_⟩ := actual_native_whole_time_states_with_mask_trace h K hAnalytic hTrace
   exact ⟨U⟩
 
-#print axioms actual_native_whole_time_states_with_mask_trace
-#print axioms actual_native_whole_time_states
 end OSWPointJetsComplex
 
 noncomputable section
@@ -12450,8 +12292,6 @@ theorem actual_fullGap_bi_anchor {F : ScalarFamily} (h : ReflectedOSTimeData F)
         ((intrinsicT_isPositive h t).isSymmetric (u b) (intrinsicHol h w (v b))).symm
       _ = _ := by rw [←hU b t hb,ht]
 
-#print axioms actual_whole_tube_mixed_cut
-#print axioms actual_fullGap_bi_anchor
 end OSWPointJetsComplex
 
 noncomputable section
@@ -12539,8 +12379,6 @@ theorem intrinsicPhysicalTime_joint_continuous {F : ScalarFamily} (h : Reflected
   apply squeeze_zero (fun _ => norm_nonneg _) hB
   simpa using (hF.continuousAt (x:=p)).tendsto
 
-#print axioms intrinsicPhysicalTime_joint_continuous
-#print axioms intrinsicPhysicalTime_inner_sub
 end OSWPointJetsComplex
 noncomputable section
 open Set Filter Complex MeasureTheory
@@ -12631,6 +12469,4 @@ theorem actual_mixed_native_packets_physical_Gram {F : ScalarFamily} (h : Scalar
   unfold intrinsicPhysicalTime
   rw [show c-realComplex a-realComplex b= -I*((t-s:ℝ):ℂ) by dsimp [c]; ring]
 
-#print axioms actual_mixed_native_packets_formula
-#print axioms actual_mixed_native_packets_physical_Gram
 end OSWPointJetsComplex

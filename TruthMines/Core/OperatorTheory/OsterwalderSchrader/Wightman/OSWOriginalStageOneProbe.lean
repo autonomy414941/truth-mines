@@ -1,5 +1,9 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWActualNativeVacuum
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWRealHolomorphicExtensionProbe
+module
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWActualNativeVacuum
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWRealHolomorphicExtensionProbe
+
+@[expose] public section
 
 /-! The original scalar OS II Theorem 4.1 in genuine relative coordinates.
 The real correction retains all nonseparated chronological-flat tests.
@@ -107,5 +111,4 @@ theorem corrected_OSII_theorem_4_1 {F : ScalarFamily} (h : ScalarOSAnalyticInput
     rw [(hGe k a ha).2]
     exact hGrowth k (timeCoordinates a) (spaceCoordinates a) ha
 
-#print axioms corrected_OSII_theorem_4_1
 end OSWOriginalStageOne

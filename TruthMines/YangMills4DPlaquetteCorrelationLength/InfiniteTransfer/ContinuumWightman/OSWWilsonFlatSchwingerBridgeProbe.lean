@@ -1,7 +1,11 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeNativeMassShellProbe
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWOriginalFlatAxiomsProbe
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWOriginalWickRepresentativeProbe
-import TruthMines.YangMills4DPlaquetteCorrelationLength.InfiniteTransfer.ContinuumSchwingerBridge
+module
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeNativeMassShellProbe
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWOriginalFlatAxiomsProbe
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWOriginalWickRepresentativeProbe
+public import TruthMines.YangMills4DPlaquetteCorrelationLength.InfiniteTransfer.ContinuumSchwingerBridge
+
+@[expose] public section
 
 noncomputable section
 open Set Filter MeasureTheory
@@ -144,5 +148,4 @@ theorem wilson_flat_scaling_to_scalar_Wightman_and_same_massRegion
     (hExt n _ ⟨f,hf⟩).trans (ambientFamily_restrict S₀ n _ ⟨f,hf⟩).symm
   exact hU V ((rawFullWickPair_congr_flat_representatives hh V).mp hV)
 
-#print axioms wilson_flat_scaling_to_scalar_Wightman_and_same_massRegion
 end TruthMines.YangMills4DPlaquetteCorrelationLength.InfiniteTransfer

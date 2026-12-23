@@ -1,5 +1,9 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWActualFullR0R1R2R4R5Probe
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.VacuumSpectrum
+module
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWActualFullR0R1R2R4R5Probe
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.VacuumSpectrum
+
+@[expose] public section
 
 noncomputable section
 open Set Complex MeasureTheory Filter
@@ -279,6 +283,4 @@ theorem wick_GNS_nonvacuum_energy_of_timeOne_bound {F : ScalarFamily}
   simp_rw [e]
   exact physical_time_nonvacuum_energy_of_timeOne_bound d hm hNorm (j u) (j v) g hg
 
-#print axioms physical_time_nonvacuum_energy_of_timeOne_bound
-#print axioms wick_GNS_nonvacuum_energy_of_timeOne_bound
 end OSWActualWightmanGap

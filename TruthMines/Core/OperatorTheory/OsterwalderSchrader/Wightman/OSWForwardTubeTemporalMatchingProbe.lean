@@ -1,5 +1,9 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeActualTemporalTransportProbe
-import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
+module
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeActualTemporalTransportProbe
+public import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
+
+@[expose] public section
 
 noncomputable section
 open Set Filter MeasureTheory Complex
@@ -137,6 +141,4 @@ theorem forwardLaplace_temporal_match {F W : ScalarFamily} {K : TemperedSchwinge
   exact congrFun (continuous_eq_of_compact_testing hg hh
     (fun f _=>forwardLaplace_temporal_testing hW hInv v hv f ht)) x
 
-#print axioms forwardLaplace_temporal_testing
-#print axioms forwardLaplace_temporal_match
 end OSWForwardTubeTemporalMatching

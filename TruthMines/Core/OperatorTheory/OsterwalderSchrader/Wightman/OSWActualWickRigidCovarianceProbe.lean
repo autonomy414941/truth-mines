@@ -1,6 +1,10 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWActualGradedEnergyProbe
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWActualRealRotationProbe
-import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+module
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWActualGradedEnergyProbe
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWActualRealRotationProbe
+public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+
+@[expose] public section
 
 noncomputable section
 open Set Filter Complex MeasureTheory
@@ -160,8 +164,6 @@ theorem actual_time_tube_spatialRotation {F : ScalarFamily} (h : CorrectedScalar
   rw [he] at hEq
   exact hEq ⟨hz,hz⟩
 
-#print axioms actual_absolute_Wick_translationInvariant
-#print axioms actual_time_tube_spatialRotation
 
 
 private theorem rigidSpaceApply_gaps (R : Euclidean4≃ₗᵢ[ℝ]Euclidean4)
@@ -229,6 +231,5 @@ theorem actual_absolute_Wick_spatialRotation {F : ScalarFamily} (h : CorrectedSc
       (((hW k (rotateTest (k+1) R f)).comp (rigid_constantCutoff_tendsto k)).congr' he)
       ((hW k f).comp (rigid_constantCutoff_tendsto k))
 
-#print axioms actual_absolute_Wick_spatialRotation
 
 end OSWActualRealRotation

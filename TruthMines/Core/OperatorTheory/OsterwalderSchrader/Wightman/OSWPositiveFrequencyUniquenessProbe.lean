@@ -1,8 +1,12 @@
+module
 
-import Mathlib.Analysis.Complex.HasPrimitives
-import Mathlib.Analysis.Analytic.IsolatedZeros
-import Mathlib.Topology.Piecewise
-import Mathlib.Tactic
+
+public import Mathlib.Analysis.Complex.HasPrimitives
+public import Mathlib.Analysis.Analytic.IsolatedZeros
+public import Mathlib.Topology.Piecewise
+public import Mathlib.Tactic
+
+@[expose] public section
 
 noncomputable section
 open Set Filter Complex MeasureTheory
@@ -207,5 +211,4 @@ theorem continuous_upper_boundary_zero_on_interval {F : ℂ→ℂ} {a b : ℝ} (
     exact hZero (by simpa [A,upper,Complex.add_im,Complex.mul_im] using hs)
   exact tendsto_nhds_unique hF0 (tendsto_const_nhds.congr' hC.symm)
 
-#print axioms continuous_upper_boundary_zero_on_interval
 end OSWPositiveFrequencyUniqueness

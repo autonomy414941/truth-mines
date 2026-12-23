@@ -1,4 +1,8 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWActualFullR0_R5Probe
+module
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWActualFullR0_R5Probe
+
+@[expose] public section
 
 noncomputable section
 open Set Filter Complex MeasureTheory
@@ -57,6 +61,4 @@ theorem actual_Wick_boundary_unique {F W V : ScalarFamily} {K L : TemperedSchwin
     change L.eval k z (spaceGaps x)*f x=K.eval k z (spaceGaps x)*f x
     rw [hEq k z hz]
 
-#print axioms actual_Wick_real_trace_tube_unique
-#print axioms actual_Wick_boundary_unique
 end BorchersSchwartzProbe

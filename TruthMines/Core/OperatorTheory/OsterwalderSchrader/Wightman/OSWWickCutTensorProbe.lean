@@ -1,5 +1,9 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWActualGradedEnergyProbe
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerPhysicalCut
+module
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWActualGradedEnergyProbe
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerPhysicalCut
+
+@[expose] public section
 
 noncomputable section
 open MeasureTheory Set Filter Complex
@@ -353,5 +357,4 @@ theorem exists_compact_projective_Wick_cut {H : Type*} [NormedAddCommGroup H] [I
       mul_le_mul_of_nonneg_left (mul_le_mul (hp' j) (hq' j) (norm_nonneg _) (by positivity)) (norm_nonneg _)
     _ = (Cp*Cq)*(‖c j‖*(R j)^(p+q)) := by rw [pow_add]; ring
 
-#print axioms exists_compact_projective_Wick_cut
 end OSWWickCutTensor

@@ -1,6 +1,10 @@
-import Mathlib.Analysis.Normed.Module.HahnBanach
-import Mathlib.LinearAlgebra.Isomorphisms
-import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
+module
+
+public import Mathlib.Analysis.Normed.Module.HahnBanach
+public import Mathlib.LinearAlgebra.Isomorphisms
+public import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
+
+@[expose] public section
 
 noncomputable section
 open Module MeasureTheory Filter
@@ -56,5 +60,4 @@ theorem integral_factor_through_features (U : S→ₗ[ℂ]B) (D : S→ₗ[ℂ]�
     (∫ i,D (w i) ∂μ)=D s :=
   (integrable_integral_factor_through_features U D C hD w s hI hU).2
 
-#print axioms integrable_integral_factor_through_features
 end OSWForwardTubeInterchange

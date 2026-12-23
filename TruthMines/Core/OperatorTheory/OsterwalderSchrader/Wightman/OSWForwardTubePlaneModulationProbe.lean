@@ -1,5 +1,9 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeAnalyticPairingProbe
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeSchwartzFeaturesProbe
+module
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeAnalyticPairingProbe
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeSchwartzFeaturesProbe
+
+@[expose] public section
 
 noncomputable section
 open Set Filter MeasureTheory Complex
@@ -85,5 +89,4 @@ theorem planeModulate_weightedJet_bound (f : 𝓢(E,ℂ)) (k n : ℕ) :
       mul_le_mul (mul_le_mul_of_nonneg_left hA' (by positivity)) him' (norm_nonneg _) (by have := hA i; positivity)
     _ = _ := by dsimp [B]; ring
 
-#print axioms planeModulate_weightedJet_bound
 end OSWForwardTubePlaneModulation

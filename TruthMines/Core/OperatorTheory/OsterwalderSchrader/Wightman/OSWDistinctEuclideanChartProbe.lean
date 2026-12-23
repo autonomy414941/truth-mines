@@ -1,9 +1,13 @@
+module
 
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerOSII
-import Mathlib.Analysis.InnerProductSpace.Projection.Reflection
-import Mathlib.Algebra.Polynomial.Roots
-import Mathlib.Data.Finset.Sort
-import Mathlib.Tactic
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerOSII
+public import Mathlib.Analysis.InnerProductSpace.Projection.Reflection
+public import Mathlib.Algebra.Polynomial.Roots
+public import Mathlib.Data.Finset.Sort
+public import Mathlib.Tactic
+
+@[expose] public section
 
 noncomputable section
 open Set Filter Module Submodule Polynomial
@@ -159,5 +163,4 @@ theorem exists_ordered_proper_chart {n : ℕ} (X : Fin n→Euclidean4) (hX : Fun
   rw [e,e]
   exact order.strictMono hij
 
-#print axioms exists_ordered_proper_chart
 end OSWDistinctEuclideanChart

@@ -1,5 +1,9 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeSuffixDirectionProbe
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeBoundarySupportProbe
+module
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeSuffixDirectionProbe
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeBoundarySupportProbe
+
+@[expose] public section
 
 noncomputable section
 open Set Complex MeasureTheory Filter
@@ -115,5 +119,4 @@ theorem suffixTime_has_halfplane {F : ScalarFamily} (K : TemperedSchwingerTimeTu
       ring
     · simp [Q,Function.update_of_ne hi,a]
 
-#print axioms suffixTime_has_halfplane
 end OSWForwardTubeActualSuffixSlice

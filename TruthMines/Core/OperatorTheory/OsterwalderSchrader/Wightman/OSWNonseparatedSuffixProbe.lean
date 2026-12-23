@@ -1,5 +1,9 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWArbitrarySuffixHolProbe
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWWickCutTensorProbe
+module
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWArbitrarySuffixHolProbe
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWWickCutTensorProbe
+
+@[expose] public section
 
 noncomputable section
 open Set Filter MeasureTheory Complex
@@ -126,6 +130,4 @@ theorem actual_Wick_joint_suffix_line_unique {F W : ScalarFamily} (h : Corrected
   rw [←hF,←hG]
   exact sub_eq_zero.mp (H t)
 
-#print axioms actual_Wick_joint_suffix_upper
-#print axioms actual_Wick_joint_suffix_line_unique
 end OSWNonseparatedSuffix

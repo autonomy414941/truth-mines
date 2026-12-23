@@ -1,6 +1,10 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeRayBoundaryProbe
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeMaskedModulationProbe
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeSchwartzFubiniProbe
+module
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeRayBoundaryProbe
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeMaskedModulationProbe
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeSchwartzFubiniProbe
+
+@[expose] public section
 
 noncomputable section
 open Set Filter MeasureTheory Complex
@@ -117,6 +121,4 @@ theorem flatRay_kernel_boundary {F W : ScalarFamily} {K : TemperedSchwingerTimeT
   filter_upwards [self_mem_nhdsWithin (s:=Ioi (0:ℝ))] with t ht
   exact (forwardLaplace_ray_testing T (joint_suffix_forward_spectrum hW hInv k) M hy ha hM q ht).symm
 
-#print axioms forwardLaplace_ray_testing
-#print axioms flatRay_kernel_boundary
 end OSWForwardTubeFullRay

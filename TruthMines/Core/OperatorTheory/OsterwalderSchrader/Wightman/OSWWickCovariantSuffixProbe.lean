@@ -1,6 +1,10 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWActualFullR0R1R2R4R5Probe
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWNonseparatedSuffixProbe
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWMacroDirectionsProbe
+module
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWActualFullR0R1R2R4R5Probe
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWNonseparatedSuffixProbe
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWMacroDirectionsProbe
+
+@[expose] public section
 
 noncomputable section
 open Set Filter Complex
@@ -165,5 +169,4 @@ theorem actual_Wick_joint_timelike_suffix_line_unique {F W : ScalarFamily}
   rw [hC,hC,mul_div_cancel_right₀ _ ha.ne'] at hp
   exact hp
 
-#print axioms actual_Wick_joint_timelike_suffix_line_unique
 end OSWWickCovariantSuffix

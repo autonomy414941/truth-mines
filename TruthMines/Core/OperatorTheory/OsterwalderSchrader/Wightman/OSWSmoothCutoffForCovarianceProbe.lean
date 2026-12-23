@@ -1,7 +1,11 @@
-import Mathlib.Analysis.Distribution.SchwartzSpace.Basic
-import Mathlib.Analysis.Calculus.ContDiff.Bounds
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Topology.Algebra.ConstMulAction
+module
+
+public import Mathlib.Analysis.Distribution.SchwartzSpace.Basic
+public import Mathlib.Analysis.Calculus.ContDiff.Bounds
+public import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.Topology.Algebra.ConstMulAction
+
+@[expose] public section
 
 open Filter Set
 open scoped SchwartzMap Topology ContDiff
@@ -135,6 +139,5 @@ theorem dilationSchwartzCutoff_tendsto (g : E → ℂ) (hg : HasCompactSupport g
   filter_upwards [hB, hlim.eventually (Iio_mem_nhds hε)] with t ht hm
   exact (hM ht).trans_lt hm
 
-#print axioms dilationSchwartzCutoff_tendsto
 
 end OSWCompactCutoff

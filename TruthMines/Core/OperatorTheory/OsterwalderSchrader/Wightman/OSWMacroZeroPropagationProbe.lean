@@ -1,8 +1,12 @@
-import Mathlib.Basic.Complex.Basic
+module
 
-import Mathlib.Analysis.Normed.Module.Basic
-import Mathlib.LinearAlgebra.Span.Basic
-import Mathlib.Tactic
+public import Mathlib.Basic.Complex.Basic
+
+public import Mathlib.Analysis.Normed.Module.Basic
+public import Mathlib.LinearAlgebra.Span.Basic
+public import Mathlib.Tactic
+
+@[expose] public section
 
 noncomputable section
 open Set Filter Submodule
@@ -61,5 +65,4 @@ theorem eq_zero_of_spanning_line_uniqueness
   have hx : x∈U := by simpa [add_comm x₀] using hAny (x-x₀) hz x₀ hxU
   exact (show x∈Z from interior_subset hx)
 
-#print axioms eq_zero_of_spanning_line_uniqueness
 end OSWMacroZeroPropagation

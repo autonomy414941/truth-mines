@@ -1,5 +1,9 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeFullEndpointProbe
-import Mathlib.Analysis.Complex.CauchyIntegral
+module
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeFullEndpointProbe
+public import Mathlib.Analysis.Complex.CauchyIntegral
+
+@[expose] public section
 
 noncomputable section
 open Set Filter MeasureTheory Complex
@@ -180,8 +184,6 @@ theorem wickPairs_agree_temporalRay {F : ScalarFamily} {W V : ScalarTestAssignme
   change A k (p 1)=B k (p 1) at he
   rwa [hp1] at he
 
-#print axioms wickPairs_agree_ordered
-#print axioms wickPairs_agree_temporalRay
 end OSWForwardTubeWickUniqueness
 
 namespace OSWForwardTubeWickUniqueness
@@ -272,8 +274,4 @@ theorem corrected_OSII_full_Wightman_arbitrary_assignment_unique {F : ScalarFami
   obtain ⟨W,hW,hP,_⟩ := corrected_OSII_full_Wightman_arbitrary_pair_unique h
   exact ⟨W,hW,hP,fun _ hV=>rawFullWickPair_unique hP hV⟩
 
-#print axioms rawFullWickPair_unique
-#print axioms corrected_OSII_full_Wightman_arbitrary_assignment_unique
-#print axioms fullWickPair_unique
-#print axioms corrected_OSII_full_Wightman_arbitrary_pair_unique
 end OSWForwardTubeWickUniqueness

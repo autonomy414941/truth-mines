@@ -1,4 +1,8 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeActualKernelProbe
+module
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeActualKernelProbe
+
+@[expose] public section
 
 noncomputable section
 open Complex Set Filter
@@ -78,7 +82,4 @@ theorem exists_uniform_rayMask {k : ℕ} {y : Flat (k+1)} (hy : ForwardImaginary
   refine (show Real.pi*δ*‖p‖-2*Real.pi = (2*Real.pi)*(δ/2*‖p‖-1) by ring).le.trans ?_
   exact mul_le_mul_of_nonneg_left (hdec p hp) (by positivity)
 
-#print axioms forwardImaginary_smul
-#print axioms phaseLinear_rayPoint
-#print axioms exists_uniform_rayMask
 end OSWForwardTubeRayGeometry

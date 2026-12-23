@@ -1,5 +1,9 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeWickUniquenessProbe
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeFullRayProbe
+module
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeWickUniquenessProbe
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeFullRayProbe
+
+@[expose] public section
 
 noncomputable section
 open Set Filter MeasureTheory
@@ -67,5 +71,4 @@ theorem constructedWickPair_of_corrected_full {F W : ScalarFamily} {h : Correcte
       canonicalFullKernel_rawWick hB hInv _ hOrd]
     rfl
 
-#print axioms constructedWickPair_of_corrected_full
 end OSWConstructedWickPair

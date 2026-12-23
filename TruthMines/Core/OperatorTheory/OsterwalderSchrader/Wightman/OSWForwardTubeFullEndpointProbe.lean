@@ -1,5 +1,9 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeEuclideanGlobalProbe
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeEuclideanRawClockProbe
+module
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeEuclideanGlobalProbe
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeEuclideanRawClockProbe
+
+@[expose] public section
 
 noncomputable section
 open Set Filter MeasureTheory Complex
@@ -123,6 +127,4 @@ theorem corrected_OSII_existsUnique_full_scalar_Wightman {F : ScalarFamily}
   exact ⟨W,⟨hprev,singleWickKernel_fullWickRelation h hB hInv,
     fun k f hf=>(singleWickKernel_original_euclid h hB hInv k f hf).1⟩,fun V hV=>hUnique V hV.rprime⟩
 
-#print axioms singleWickKernel_fullWickRelation
-#print axioms corrected_OSII_existsUnique_full_scalar_Wightman
 end OSWForwardTubeFullEndpoint

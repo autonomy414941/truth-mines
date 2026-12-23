@@ -1,6 +1,10 @@
+module
 
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWActualAbsoluteBoundaryLegacy
-import Mathlib.Analysis.Analytic.IsolatedZeros
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWActualAbsoluteBoundaryLegacy
+public import Mathlib.Analysis.Analytic.IsolatedZeros
+
+@[expose] public section
 
 noncomputable section
 open Set Filter MeasureTheory Complex
@@ -56,5 +60,4 @@ theorem compact_holomorphic_parameter_integral {A : Set ℂ} (hA : IsOpen A)
   simp only [G,hInt] at hd
   exact hd.differentiableWithinAt
 
-#print axioms compact_holomorphic_parameter_integral
 end OSWCompactWard

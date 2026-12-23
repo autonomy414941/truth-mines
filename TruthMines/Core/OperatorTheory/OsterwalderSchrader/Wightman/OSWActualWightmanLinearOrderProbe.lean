@@ -1,6 +1,10 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWActualWightmanUniquenessProbe
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWRadialWeightVolumeProbe
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWGrowthCoordinateComparisonProbe
+module
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWActualWightmanUniquenessProbe
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWRadialWeightVolumeProbe
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWGrowthCoordinateComparisonProbe
+
+@[expose] public section
 
 noncomputable section
 open Set Filter Complex MeasureTheory Metric
@@ -232,7 +236,4 @@ theorem Wightman_R0prime_of_absolute_boundary {F W : ScalarFamily}
       (osGrowthNorm_nonneg ((k+1)*(2*M+5)) f)
     exact (le_of_eq (by ring)).trans hN
 
-#print axioms absolute_iterated_weighted_L1
-#print axioms soften_linear_growth_coefficient
-#print axioms Wightman_R0prime_of_absolute_boundary
 end OSWActualWightmanLinearOrder

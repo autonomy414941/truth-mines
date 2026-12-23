@@ -1,4 +1,8 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeExponentialJetsProbe
+module
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeExponentialJetsProbe
+
+@[expose] public section
 
 noncomputable section
 open Filter Set Complex Function
@@ -86,6 +90,4 @@ def maskedExponential {χ : E→ℂ} (hχ : χ.HasTemperateGrowth) (v : E→L[�
     {a : ℝ} (ha : 0<a) (b : ℝ) (hdec : ∀ p∈tsupport χ, (v p).re≤ b-a*‖p‖) (p : E) :
     maskedExponential hχ v ha b hdec p=χ p*Complex.exp (v p) := rfl
 
-#print axioms maskedExponential_uniform_bound
-#print axioms maskedExponential
 end OSWForwardTubeMaskedExponential

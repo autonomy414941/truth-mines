@@ -1,5 +1,9 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWOriginalFlatAxiomsProbe
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWOriginalWickRepresentativeProbe
+module
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWOriginalFlatAxiomsProbe
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWOriginalWickRepresentativeProbe
+
+@[expose] public section
 
 noncomputable section
 open scoped Topology ContDiff SchwartzMap
@@ -26,5 +30,4 @@ theorem original_scalar_OSII_reconstruction (S : OriginalScalarFamily)
     (hG n _ ⟨f,hf⟩).trans (ambientFamily_restrict S n _ ⟨f,hf⟩).symm
   exact hU V ((rawFullWickPair_congr_flat_representatives he V).mp hV)
 
-#print axioms original_scalar_OSII_reconstruction
 end OSWOriginalFlatInput

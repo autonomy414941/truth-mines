@@ -1,7 +1,11 @@
+module
 
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWLocalEuclideanDensityProbe
-import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
-import Mathlib.Tactic
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWLocalEuclideanDensityProbe
+public import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
+public import Mathlib.Tactic
+
+@[expose] public section
 
 noncomputable section
 open Set Filter MeasureTheory Complex
@@ -114,5 +118,4 @@ theorem chartDensities_eqOn {F : ScalarFamily} (h : CorrectedScalarOSAxioms F)
     rwa [ContinuousLinearEquiv.symm_apply_apply]
   simpa only [C₁,C₂,Function.comp_apply,ContinuousLinearEquiv.symm_apply_apply] using he HH
 
-#print axioms chartDensities_eqOn
 end OSWLocalEuclideanGermAgreement

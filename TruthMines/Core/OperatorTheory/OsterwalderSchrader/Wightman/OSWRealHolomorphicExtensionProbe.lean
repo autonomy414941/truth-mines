@@ -1,10 +1,14 @@
-import Mathlib.Analysis.Analytic.IsolatedZeros
-import Mathlib.Analysis.Analytic.Constructions
-import Mathlib.Analysis.Analytic.Linear
-import Mathlib.Analysis.Analytic.ChangeOrigin
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.Analysis.Normed.Module.Convex
-import Mathlib.Analysis.SpecificLimits.Basic
+module
+
+public import Mathlib.Analysis.Analytic.IsolatedZeros
+public import Mathlib.Analysis.Analytic.Constructions
+public import Mathlib.Analysis.Analytic.Linear
+public import Mathlib.Analysis.Analytic.ChangeOrigin
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Analysis.Normed.Module.Convex
+public import Mathlib.Analysis.SpecificLimits.Basic
+
+@[expose] public section
 
 noncomputable section
 open Set Filter Metric
@@ -153,7 +157,6 @@ theorem germ {f : (ι → ℝ) → ℂ} {x : ι → ℝ} (h : AnalyticAt ℝ f x
       exact coordinateComplexification_real (p n) _
     simpa only [terms] using hseries
 
-#print axioms germ
 
 private theorem reSlice_mem {z : ι → ℂ} {x : ι → ℝ} {r : ℝ}
     (hz : z ∈ ball (realIn x) r) :
@@ -278,6 +281,5 @@ theorem complex_neighborhood {f : (ι → ℝ) → ℂ} {O : Set (ι → ℝ)}
     have hz : realIn x ∈ V y := mem_ball_self hy
     exact ⟨hSub hz, (hG y hz).trans (he y x (mem_ball_self hy))⟩
 
-#print axioms complex_neighborhood
 
 end OSWLocalHolomorphicExtension

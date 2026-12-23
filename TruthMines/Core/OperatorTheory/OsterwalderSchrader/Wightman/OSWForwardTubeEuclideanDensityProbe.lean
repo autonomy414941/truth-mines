@@ -1,6 +1,10 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeEuclideanChartProbe
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWActualNativeVacuum
-import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
+module
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeEuclideanChartProbe
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWActualNativeVacuum
+public import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
+
+@[expose] public section
 
 noncomputable section
 open Set Filter MeasureTheory Complex Function
@@ -156,6 +160,4 @@ theorem wickEuclideanDensity_compact_testing {F W : ScalarFamily} {K : TemperedS
   rw [e]
   exact chartKernel_testing h hW hInv c r hr
 
-#print axioms chartKernels_agree
-#print axioms wickEuclideanDensity_compact_testing
 end OSWForwardTubeEuclideanDensity

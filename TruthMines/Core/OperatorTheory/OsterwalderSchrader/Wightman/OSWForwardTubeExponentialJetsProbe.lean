@@ -1,6 +1,10 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeConeMaskProbe
-import Mathlib.Analysis.Calculus.ContDiff.Bounds
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+module
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeConeMaskProbe
+public import Mathlib.Analysis.Calculus.ContDiff.Bounds
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+
+@[expose] public section
 
 noncomputable section
 open Filter Set Complex Function
@@ -60,7 +64,4 @@ theorem shifted_power_exp_decay {a : ℝ} (ha : 0<a) (m : ℕ) {r : ℝ} (hr : 0
       have heq : a*(1+r)+(-a*r)=a := by ring
       rw [mul_comm _ (m.factorial:ℝ),mul_assoc,←Real.exp_add,heq,mul_comm]
 
-#print axioms iteratedFDeriv_linear_exp_apply
-#print axioms iteratedFDeriv_linear_exp_norm
-#print axioms shifted_power_exp_decay
 end OSWForwardTubeExponentialJets

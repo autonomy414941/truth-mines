@@ -1,5 +1,9 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeCorrectedEndpointProbe
-import Mathlib.Analysis.Complex.CauchyIntegral
+module
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeCorrectedEndpointProbe
+public import Mathlib.Analysis.Complex.CauchyIntegral
+
+@[expose] public section
 
 noncomputable section
 open Set Filter Complex
@@ -104,5 +108,4 @@ theorem canonicalFullKernel_complexClock {F W : ScalarFamily} {K : TemperedSchwi
     hA.eq_of_frequently_eq analyticOnNhd_const (mem_closure_ne_iff_frequently_within.mp hCl)
   exact congrFun hEq w
 
-#print axioms canonicalFullKernel_complexClock
 end OSWForwardTubeEuclideanClock

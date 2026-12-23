@@ -1,4 +1,8 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeBoundarySupportProbe
+module
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeBoundarySupportProbe
+
+@[expose] public section
 
 noncomputable section
 open Set Function Complex MeasureTheory Filter
@@ -118,6 +122,4 @@ theorem flat_fourier_support_boost {W : ScalarFamily} (hW : WInvariant W) (k : �
   rw [he]
   exact hW g⁻¹ (k+1) f
 
-#print axioms fourier_support_covariant
-#print axioms flat_fourier_support_boost
 end OSWForwardTubeSupportCovariance

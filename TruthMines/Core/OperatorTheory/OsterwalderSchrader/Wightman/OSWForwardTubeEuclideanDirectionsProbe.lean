@@ -1,7 +1,11 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeTemporalMatchingProbe
-import Mathlib.Topology.Baire.Lemmas
-import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
-import Mathlib.Data.Fin.Tuple.Sort
+module
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeTemporalMatchingProbe
+public import Mathlib.Topology.Baire.Lemmas
+public import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
+public import Mathlib.Data.Fin.Tuple.Sort
+
+@[expose] public section
 
 noncomputable section
 open Set Filter Complex
@@ -179,8 +183,4 @@ theorem exists_uniform_ordered_rotation (n : ℕ) :
   have hpos : 0<T (p j)-T (p i) := sub_pos.mpr (hp hlt)
   exact (abs_of_pos hpos) ▸ hsep (p i) (p j) (p.injective.ne hlt.ne)
 
-#print axioms exists_rotation_to_clock
-#print axioms exists_uniform_ordered_rotation
-#print axioms exists_unit_projection_separating
-#print axioms exists_uniform_projection_separation
 end OSWForwardTubeEuclideanDirections

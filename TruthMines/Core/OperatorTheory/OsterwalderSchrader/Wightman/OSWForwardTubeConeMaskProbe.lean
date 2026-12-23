@@ -1,5 +1,9 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubePolarMarginProbe
-import Mathlib.Analysis.SpecialFunctions.SmoothTransition
+module
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubePolarMarginProbe
+public import Mathlib.Analysis.SpecialFunctions.SmoothTransition
+
+@[expose] public section
 
 noncomputable section
 open Filter Set Function Complex
@@ -124,6 +128,4 @@ theorem exists_cone_mask (y : E) {S : Set E} {δ : ℝ} (hδ : 0<δ)
     change c*‖p‖-1≤ℓ p
     linarith
 
-#print axioms smoothTransition_hasTemperateGrowth
-#print axioms exists_cone_mask
 end OSWForwardTubeConeMask

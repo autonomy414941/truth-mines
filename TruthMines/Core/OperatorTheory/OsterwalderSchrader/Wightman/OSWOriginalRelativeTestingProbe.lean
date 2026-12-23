@@ -1,8 +1,12 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWRelativeAnchorGapProbe
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWOriginalStageOneProbe
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWSchwartzTensorOperationProbe
-import Mathlib.Analysis.Calculus.BumpFunction.Normed
-import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
+module
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWRelativeAnchorGapProbe
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWOriginalStageOneProbe
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWSchwartzTensorOperationProbe
+public import Mathlib.Analysis.Calculus.BumpFunction.Normed
+public import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
+
+@[expose] public section
 
 noncomputable section
 open Set Filter MeasureTheory
@@ -180,7 +184,4 @@ theorem original_relative_OSII_theorem_4_1 {F : ScalarFamily} (h : ScalarOSAnaly
     rw [(hGe k a ha).2]
     exact hGrowth k (timeCoordinates a) (spaceCoordinates a) ha
 
-#print axioms relativeOS_anchor_independent
-#print axioms original_relative_OSII_equation4_4
-#print axioms original_relative_OSII_theorem_4_1
 end OSWOriginalRelativeTesting

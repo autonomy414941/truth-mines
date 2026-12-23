@@ -1,5 +1,9 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerTestFunctions
-import Mathlib.Analysis.Calculus.ContDiff.Bounds
+module
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerTestFunctions
+public import Mathlib.Analysis.Calculus.ContDiff.Bounds
+
+@[expose] public section
 
 noncomputable section
 open Set Filter
@@ -97,6 +101,4 @@ def outerLeftCLM (g : 𝓢(F,ℂ)) : 𝓢(E,ℂ) →L[ℂ] 𝓢(E×F,ℂ) :=
     ContinuousLinearEquiv.prodComm_apply]
   exact mul_comm _ _
 
-#print axioms outerRightCLM
-#print axioms outerLeftCLM_apply
 end OSWSchwartzTensorOperation

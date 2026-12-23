@@ -1,10 +1,14 @@
+module
 
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWActualWickBoostProbe
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWLightConePreCovarianceProbe
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWCompactSmoothParameterProbe
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWSmoothCutoffForCovarianceProbe
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWActualWickBoostProbe
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWLightConePreCovarianceProbe
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWCompactSmoothParameterProbe
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWSmoothCutoffForCovarianceProbe
+
+@[expose] public section
 
 open Set Filter MeasureTheory Complex
 open scoped Topology SchwartzMap ContDiff BigOperators Interval
@@ -248,7 +252,6 @@ theorem boost_difference_generator {n : ℕ} (u : Spatial) (hu : dot u u=1) (s :
   rw [directionTest_apply,hgD,ContinuousLinearMap.intervalIntegral_apply hI,H]
   rfl
 
-#print axioms boost_difference_generator
 
 
 
@@ -320,6 +323,5 @@ theorem actual_Wick_boundary_finite_boost {F : ScalarFamily}
     exact hac (a t) (OSWCompactCutoff.compactSupport_dilationSchwartzCutoff g hg hG f ht)
   exact tendsto_nhds_unique (hP.congr' hEq) hQ
 
-#print axioms actual_Wick_boundary_finite_boost
 
 end OSWFiniteBoost

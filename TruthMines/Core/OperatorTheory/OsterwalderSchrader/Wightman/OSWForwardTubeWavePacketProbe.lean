@@ -1,7 +1,11 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWActualNativeVacuum
-import Mathlib.Analysis.Calculus.ParametricIntegral
-import Mathlib.Analysis.Complex.RealDeriv
-import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+module
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWActualNativeVacuum
+public import Mathlib.Analysis.Calculus.ParametricIntegral
+public import Mathlib.Analysis.Complex.RealDeriv
+public import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+
+@[expose] public section
 
 noncomputable section
 open Set Function MeasureTheory Filter Complex Metric
@@ -186,9 +190,4 @@ theorem wave_negative_support_rapid (g : 𝓢(ℝ,ℂ)) (hg : HasCompactSupport 
       _ ≤ (2:ℝ)^n*(Sₙ*Real.exp (-δ*z.re)) := mul_le_mul_of_nonneg_left hmul (by positivity)
       _ ≤ _ := by dsimp [C]; rw [←mul_assoc]; gcongr; exact le_add_of_nonneg_left hS₀
 
-#print axioms wave_entire
-#print axioms deriv_wave_integration_by_parts
-#print axioms wave_negative_support_bound
-#print axioms wave_real_fourier
-#print axioms wave_negative_support_rapid
 end OSWForwardTubeWavePacket

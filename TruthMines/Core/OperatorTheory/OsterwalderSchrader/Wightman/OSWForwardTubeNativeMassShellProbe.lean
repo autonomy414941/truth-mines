@@ -1,4 +1,8 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeMassShellGeometryProbe
+module
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeMassShellGeometryProbe
+
+@[expose] public section
 
 noncomputable section
 open Set Filter MeasureTheory Complex FourierTransform
@@ -201,6 +205,4 @@ theorem corrected_OSII_scalar_Wightman_inherits_OS_massRegion {F : ScalarFamily}
   obtain ⟨W,hR,hP,hU,hE⟩ := corrected_OSII_scalar_Wightman_of_timeOne_bound h hm.le hNorm
   exact ⟨W,hR,hP,hU,nativeMassRegionBound_of_energy hR hm hE⟩
 
-#print axioms native_nonvacuum_massRegion_of_energy
-#print axioms corrected_OSII_scalar_Wightman_inherits_OS_massRegion
 end OSWForwardTubeMassRegion

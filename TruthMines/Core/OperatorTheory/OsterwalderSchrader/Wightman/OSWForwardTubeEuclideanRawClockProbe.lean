@@ -1,4 +1,8 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeEuclideanClockProbe
+module
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeEuclideanClockProbe
+
+@[expose] public section
 
 noncomputable section
 open Set Filter Complex
@@ -86,6 +90,4 @@ theorem canonicalFullKernel_rawWick {F W : ScalarFamily} {K : TemperedSchwingerT
   exact canonicalFullKernel_complexClock hW hInv _ _ (fun i=>sub_pos.mpr (hX ((show i.castSucc < i.succ from Fin.castSucc_lt_succ))))
     one_pos _
 
-#print axioms canonicalFullKernel_rawWick
-#print axioms rawWickPoint_forward_iff
 end OSWForwardTubeEuclideanRawClock

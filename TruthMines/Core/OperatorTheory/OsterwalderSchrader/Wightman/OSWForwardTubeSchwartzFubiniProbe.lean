@@ -1,6 +1,10 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeSchwartzFeaturesProbe
-import Mathlib.Analysis.Calculus.ParametricIntegral
-import Mathlib.MeasureTheory.SpecificCodomains.Pi
+module
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeSchwartzFeaturesProbe
+public import Mathlib.Analysis.Calculus.ParametricIntegral
+public import Mathlib.MeasureTheory.SpecificCodomains.Pi
+
+@[expose] public section
 
 noncomputable section
 open Filter Set MeasureTheory
@@ -131,7 +135,4 @@ theorem distribution_integral_of_integrable_jets (T : 𝓢(E,ℂ)→L[ℂ]ℂ) (
     (∫ x,T (w x) ∂μ)=T f :=
   (distribution_integrable_integral_of_jets T w hInt f hRep).2
 
-#print axioms distribution_integrable_integral_of_jets
-#print axioms integral_iteratedFDeriv_of_integrable_jets
-#print axioms distribution_integral_of_integrable_jets
 end OSWForwardTubeSchwartzFubini

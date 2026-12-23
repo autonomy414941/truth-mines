@@ -1,8 +1,12 @@
+module
 
-import Mathlib.Analysis.Analytic.ConvergenceRadius
-import Mathlib.Analysis.Complex.LocallyUniformLimit
-import Mathlib.Analysis.Normed.Group.FunctionSeries
-import Mathlib.Tactic
+
+public import Mathlib.Analysis.Analytic.ConvergenceRadius
+public import Mathlib.Analysis.Complex.LocallyUniformLimit
+public import Mathlib.Analysis.Normed.Group.FunctionSeries
+public import Mathlib.Tactic
+
+@[expose] public section
 
 noncomputable section
 open Set Filter Complex
@@ -132,8 +136,6 @@ theorem lineExtension_eq_real_of_powerSeries {f : E→ℂ} {p : FormalMultilinea
   simp_rw [lineCoeff_real]
   exact hh.tsum_eq
 
-#print axioms lineExtension_cont_hol
-#print axioms lineExtension_eq_real_of_powerSeries
 
 
 theorem lineExtension_norm_le (p : FormalMultilinearSeries ℝ E ℂ) (d : ℝ≥0)

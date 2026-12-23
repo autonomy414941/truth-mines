@@ -1,18 +1,22 @@
-import Mathlib.Analysis.Distribution.SchwartzSpace.Deriv
-import Mathlib.Analysis.Calculus.ParametricIntegral
-import Mathlib.Analysis.Complex.RealDeriv
-import Mathlib.Analysis.Complex.HasPrimitives
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
-import Mathlib.MeasureTheory.Integral.Prod
-import Mathlib.Tactic
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerOSII
-import Mathlib.Analysis.Distribution.SchwartzSpace.Basic
-import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
-import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
-import Mathlib.MeasureTheory.Group.Prod
-import Mathlib.Algebra.Order.Ring.Basic
-import Mathlib.Analysis.Calculus.TaylorIntegral
-import Mathlib.Topology.Hom.ContinuousEval
+module
+
+public import Mathlib.Analysis.Distribution.SchwartzSpace.Deriv
+public import Mathlib.Analysis.Calculus.ParametricIntegral
+public import Mathlib.Analysis.Complex.RealDeriv
+public import Mathlib.Analysis.Complex.HasPrimitives
+public import Mathlib.MeasureTheory.Integral.DominatedConvergence
+public import Mathlib.MeasureTheory.Integral.Prod
+public import Mathlib.Tactic
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerOSII
+public import Mathlib.Analysis.Distribution.SchwartzSpace.Basic
+public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
+public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+public import Mathlib.MeasureTheory.Group.Prod
+public import Mathlib.Algebra.Order.Ring.Basic
+public import Mathlib.Analysis.Calculus.TaylorIntegral
+public import Mathlib.Topology.Hom.ContinuousEval
+
+@[expose] public section
 
 noncomputable section
 open Set Filter MeasureTheory Complex
@@ -124,7 +128,6 @@ theorem holomorphic_integrated_family_of_local_uniform_bound {A : Set ℂ} (hA :
       exact (hJ.comp hp.continuousOn (fun w hw => ⟨hw,mem_univ _⟩) z hz).tendsto
     exact tendsto_integral_filter_of_dominated_convergence G hM hB' hG hT
 
-#print axioms holomorphic_integrated_family_of_local_uniform_bound
 end OSWIntegratedWickFamily
 
 noncomputable section
@@ -267,8 +270,6 @@ theorem actualSchwinger_regulator_Schwartz_pairing_integrable {F : ScalarFamily}
   rw [norm_mul,←mul_assoc]
   exact mul_le_mul_of_nonneg_right (hG k e he w) (norm_nonneg _)
 
-#print axioms actualSchwinger_diagonalRegulator_growth
-#print axioms actualSchwinger_regulator_Schwartz_pairing_integrable
 end OSWActualTemporalBoundary
 noncomputable section
 open Set Filter MeasureTheory Complex
@@ -415,7 +416,6 @@ theorem WickTestedPairing_hol {F : ScalarFamily} (K : TemperedSchwingerTimeTube 
   have hZ := (hW q hq').differentiableAt (Metric.isOpen_ball.mem_nhds hq')
   exact hZ.differentiableWithinAt
 
-#print axioms WickTestedPairing_hol
 end OSWActualTemporalBoundary
 noncomputable section
 open Set Filter MeasureTheory Complex
@@ -461,7 +461,6 @@ theorem WickTestedPairing_imag_advance {F : ScalarFamily}
   rw [h]
   exact integral_add_right_eq_self B v
 
-#print axioms WickTestedPairing_imag_advance
 end OSWActualTemporalBoundary
 
 noncomputable section
@@ -624,8 +623,6 @@ theorem WickTestedPairing_real_derivative {F : ScalarFamily}
       _ = _ := by rw [h]; unfold g; ring
   exact hE ▸ hD.comp_ofReal
 
-#print axioms WickTestedPairing_imag_derivative
-#print axioms WickTestedPairing_real_derivative
 end OSWActualTemporalBoundary
 
 noncomputable section
@@ -762,7 +759,6 @@ theorem polynomial_ray_taylor_boundary (f : ℝ→H) (p : ℕ)
   filter_upwards [hε] with e he
   exact (rayTaylor_at hF he.1).symm
 
-#print axioms polynomial_ray_taylor_boundary
 /-- The same limit is bounded by finitely many derivative data at
 one fixed interior time plus the controlled remainder coefficient.
 This is the estimate used for continuity of the boundary functional. -/
@@ -801,7 +797,6 @@ theorem polynomial_ray_taylor_boundary_continuity_bound (f : ℝ→H) (p : ℕ)
   rw [norm_smul,Real.norm_eq_abs,abs_of_nonneg (by positivity : 0≤(p.factorial:ℝ)⁻¹)]
   exact mul_le_mul_of_nonneg_left hI (by positivity)
 
-#print axioms polynomial_ray_taylor_boundary_continuity_bound
 end OSWPolynomialBoundary
 noncomputable section
 open Set Filter MeasureTheory Complex
@@ -923,7 +918,6 @@ theorem actual_Wick_common_cutoff_test_boundary {F : ScalarFamily}
     change WickTestedPairing K f ((2*s/2:ℝ):ℂ) = _
     rw [show 2*s/2=s by ring]
 
-#print axioms actual_Wick_common_cutoff_test_boundary
 end OSWActualTemporalBoundary
 noncomputable section
 open Set Filter Complex MeasureTheory
@@ -963,7 +957,6 @@ private theorem polynomial_ray_taylor_uniform_bound (f : ℝ→H) (p : ℕ)
   rw [norm_smul,Real.norm_eq_abs,abs_of_nonneg (by positivity : 0≤(p.factorial:ℝ)⁻¹)]
   exact mul_le_mul_of_nonneg_left hI (by positivity)
 
-#print axioms polynomial_ray_taylor_uniform_bound
 end OSWPolynomialBoundary
 
 namespace OSWActualTemporalBoundary
@@ -1006,7 +999,6 @@ private theorem weightedSchwartzL1_continuous_bound (k p : ℕ) :
         simp only [pow_zero,one_mul]
       _ ≤ b f := mul_le_mul_of_nonneg_left (add_le_add (hI 0 f) (hI p f)) (by positivity)
 
-#print axioms weightedSchwartzL1_continuous_bound
 end OSWActualTemporalBoundary
 
 noncomputable section
@@ -1077,7 +1069,6 @@ private theorem actual_Wick_common_cutoff_uniform {F : ScalarFamily}
   exact Finset.sum_le_sum fun j _ => mul_le_mul_of_nonneg_left (h' j)
     (inv_nonneg.mpr (Nat.cast_nonneg j.factorial))
 
-#print axioms actual_Wick_common_cutoff_uniform
 
 /-- The common-cutoff Minkowski boundary is a continuous linear
 functional on the true full relative Schwartz space. The proof also
@@ -1129,7 +1120,6 @@ theorem actual_Wick_common_cutoff_distribution {F : ScalarFamily}
     exact hLn
   exact ⟨⟨L,hLc⟩,hW⟩
 
-#print axioms actual_Wick_common_cutoff_distribution
 end OSWActualTemporalBoundary
 noncomputable section
 open Set Filter Complex MeasureTheory
@@ -1317,8 +1307,6 @@ theorem independent_Wick_pairing_hol {F : ScalarFamily} (K : TemperedSchwingerTi
   exact ((hW q (Metric.mem_ball_self hr)).differentiableAt
     (Metric.isOpen_ball.mem_nhds (Metric.mem_ball_self hr))).differentiableWithinAt
 
-#print axioms independentRegulated_uniform_poly_bound
-#print axioms independent_Wick_pairing_hol
 end OSWActualTemporalBoundary
 noncomputable section
 open Set Filter Complex MeasureTheory
@@ -1500,7 +1488,6 @@ theorem independent_Wick_real_derivative_at_zero {F : ScalarFamily} (K : Tempere
       _ = _ := by rw [hIm.unique hIm']; ring
   exact hEq ▸ hD.comp_ofReal
 
-#print axioms independent_Wick_real_derivative_at_zero
 end OSWActualTemporalBoundary
 noncomputable section
 open Set Filter Complex MeasureTheory
@@ -1594,8 +1581,6 @@ private theorem vectorCutoff_small_growth {F : ScalarFamily} (K : TemperedSchwin
   let C (k : ℕ) : ℝ := A*Real.exp (B*(k:ℝ)^2)*(D k)^(M*k)
   exact ⟨M,C,hM,(fun k => by dsimp [C,D]; positivity),vectorCutoff_growth_explicit K M A B hA hT⟩
 
-#print axioms independent_Wick_real_derivative
-#print axioms vectorCutoff_small_growth
 end OSWActualTemporalBoundary
 noncomputable section
 open Set Filter Complex MeasureTheory
@@ -1765,7 +1750,6 @@ private theorem actual_Wick_offset_cutoff_uniform {F : ScalarFamily}
     (inv_nonneg.mpr (Nat.cast_nonneg j.factorial))
 
 
-#print axioms actual_Wick_offset_cutoff_uniform
 end OSWActualTemporalBoundary
 noncomputable section
 open Set Filter Complex MeasureTheory
@@ -1935,9 +1919,6 @@ theorem actual_Wick_independent_cutoff_distribution {F : ScalarFamily}
   apply tendsto_iff_norm_sub_tendsto_zero.2
   exact squeeze_zero' (Eventually.of_forall fun _ => norm_nonneg _) (hSmall.mono hL) hMn
 
-#print axioms actual_Wick_vector_cutoff_uniform
-#print axioms independent_Wick_cube_comparison
-#print axioms actual_Wick_independent_cutoff_distribution
 end OSWActualTemporalBoundary
 noncomputable section
 open Set Filter Complex MeasureTheory
@@ -2001,7 +1982,6 @@ theorem actual_Wick_two_packet_cutoffs {F : ScalarFamily} (K : TemperedSchwinger
   choose W hW using fun k => actual_Wick_independent_cutoff_distribution K k
   exact ⟨W,fun m n f => (hW _ f).comp (pairCutoffR_tendsto m n)⟩
 
-#print axioms actual_Wick_two_packet_cutoffs
 end OSWActualTemporalBoundary
 noncomputable section
 open Set Filter Complex MeasureTheory
@@ -2127,8 +2107,6 @@ private theorem ambient_regulator_advance {F : ScalarFamily} (K : TemperedSchwin
   rw [e]
   exact integral_add_right_eq_self B d
 
-#print axioms ambient_pair_hol
-#print axioms ambient_regulator_advance
 end OSWActualTemporalBoundary
 noncomputable section
 open Set Filter Complex MeasureTheory
@@ -2301,8 +2279,6 @@ private theorem ambient_small_growth {F : ScalarFamily} (K : TemperedSchwingerTi
     ((mul_le_mul_of_nonneg_left (ambient_regulator_weight G w) h0).trans_eq ?_)
   ring
 
-#print axioms ambient_derivative
-#print axioms ambient_small_growth
 end OSWActualTemporalBoundary
 noncomputable section
 open Set Filter Complex MeasureTheory
@@ -2509,7 +2485,6 @@ private theorem actual_Wick_ambient_offset_uniform {F : ScalarFamily}
 
 
 
-#print axioms actual_Wick_ambient_offset_uniform
 end OSWActualTemporalBoundary
 noncomputable section
 open Set Filter Complex MeasureTheory
@@ -2712,7 +2687,6 @@ theorem actual_Wick_ambient_joint_cutoff {F : ScalarFamily} (K : TemperedSchwing
     exact hNorm
   exact ⟨⟨L,hC⟩,hW⟩
 
-#print axioms actual_Wick_ambient_joint_cutoff
 end OSWActualTemporalBoundary
 noncomputable section
 open Set Filter Complex MeasureTheory
@@ -2852,7 +2826,6 @@ theorem actual_absolute_Wick_boundary {F : ScalarFamily} (K : TemperedSchwingerT
       unfold ambientTestedPairing
       simp only [absoluteRegulatedValue_apply,realVectorCutoff]
 
-#print axioms actual_absolute_Wick_boundary
 end OSWActualTemporalBoundary
 
 namespace OSWActualTemporalBoundary
@@ -2923,7 +2896,6 @@ theorem quantitative_Wick_common_ray_bound {F : ScalarFamily}
   change ((p:ℝ)+1)*B+B=((p:ℝ)+2)*B
   ring
 
-#print axioms quantitative_Wick_common_ray_bound
 end OSWActualTemporalBoundary
 
 namespace OSWActualTemporalBoundary
@@ -3056,8 +3028,6 @@ theorem quantitative_absolute_Wick_common_test {F : ScalarFamily}
   simp only [absoluteRegulatedValue_apply,realVectorCutoff] at h
   exact h
 
-#print axioms absolute_Wick_regulator_growth_explicit
-#print axioms quantitative_absolute_Wick_common_test
 end OSWActualTemporalBoundary
 
 
@@ -3093,5 +3063,4 @@ theorem ambient_ray_local_weight_bound {F : ScalarFamily} (K : TemperedSchwinger
   exact (hB _ (hlo _ hs) (rayCutoff_norm_bound b v hr.le hs) (D.read x)).trans
     ((mul_le_mul_of_nonneg_left (ambient_regulator_weight D x) hC.le).trans_eq (by dsimp [A]; ring))
 
-#print axioms ambient_ray_local_weight_bound
 end OSWActualTemporalBoundary

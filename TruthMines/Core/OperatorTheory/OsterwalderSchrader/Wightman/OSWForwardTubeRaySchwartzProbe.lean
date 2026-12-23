@@ -1,4 +1,8 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeMaskedExponentialProbe
+module
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeMaskedExponentialProbe
+
+@[expose] public section
 
 noncomputable section
 open Complex Set Filter Function
@@ -169,6 +173,4 @@ theorem dampedSchwartz_tendsto (f : 𝓢(E,ℂ)) (l : E→L[ℝ]ℝ) {a b : ℝ}
   filter_upwards [hI,self_mem_nhdsWithin,hT.eventually (Iio_mem_nhds hε)] with t ht h0 he
   exact (hC (show 0<t from h0) ht).trans_lt he
 
-#print axioms dampedSchwartz_seminorm_bound
-#print axioms dampedSchwartz_tendsto
 end OSWForwardTubeRaySchwartz

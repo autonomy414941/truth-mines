@@ -1,5 +1,9 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeEuclideanGrowthProbe
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeCollisionSupportProbe
+module
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeEuclideanGrowthProbe
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWForwardTubeCollisionSupportProbe
+
+@[expose] public section
 
 noncomputable section
 open Set Filter MeasureTheory Complex
@@ -101,5 +105,4 @@ theorem wickEuclideanDensity_integrable {F W : ScalarFamily} {K : TemperedSchwin
         (norm_nonneg (g X))).trans (hB X)) hg
   exact (integrable_norm_iff hg).mp (by simpa only [pow_zero,one_mul] using H)
 
-#print axioms wickEuclideanDensity_integrable
 end OSWForwardTubeEuclideanIntegrable

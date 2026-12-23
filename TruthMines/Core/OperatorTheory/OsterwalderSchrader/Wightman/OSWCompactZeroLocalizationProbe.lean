@@ -1,6 +1,10 @@
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerPhysicalCut
-import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWSmoothCutoffForCovarianceProbe
-import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
+module
+
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerPhysicalCut
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.OSWSmoothCutoffForCovarianceProbe
+public import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
+
+@[expose] public section
 
 noncomputable section
 open Set Filter Complex
@@ -118,5 +122,4 @@ theorem zero_of_local_compact_tests (D : 𝓢(E,ℂ)→L[ℂ]ℂ) {U : Set E}
   exact tendsto_nhds_unique ((D.continuous.tendsto f).comp ha)
     (tendsto_const_nhds.congr' (hZ.mono (fun _ ht=>ht.symm)))
 
-#print axioms zero_of_local_compact_tests
 end OSWCompactZeroLocalization
