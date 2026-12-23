@@ -12,7 +12,8 @@ public import TruthMines.Core.Probability.StatMech.SharpThreshold
 Let `G` be a connected, locally finite, vertex-transitive graph with countably many vertices, and
 let `q ≥ 1`. Let `p_c(q)` be the critical probability of the wired random-cluster model, and
 `θ¹(p, q)` the probability that the cluster of the vertex `o` is infinite for the wired measure in
-infinite volume. Then
+infinite volume. Here and in the statements below, wired means that all edges off the finite volume
+are open. Then
 
 * for `p < p_c(q)` there is `c > 0` such that for all `n ≥ 1`, for the wired measure on the ball of
   radius `n`, the open cluster of `o` reaches distance `n` with probability at most `exp (-c n)`
@@ -25,7 +26,14 @@ second one also for the free measure (`integerLattice_randomCluster_sharpness`).
 the theorem of Menshikov and of Aizenman and Barsky.
 
 Both statements are first proved for every wiring of the outside (`IsWiring`), in particular if all
-vertices off the ball are identified (`exists_escape_le_exp`, `one_sub_exp_le_iInf_escape`).
+vertices off the ball are identified (`exists_escape_le_exp`, `one_sub_exp_le_iInf_escape`). There
+`p_c(q)` is not used. Let `θ_H(p)` be the limit, as the volume increases, of the probability that
+`o` is joined to the outside, for the measures with the wiring `H`. If `θ_H(p₂) = 0`, the decay is
+exponential for every `p₁ < p₂`, and if `θ_H(p₁) > 0`, then `θ_H(p₂) ≥ 1 - exp (-(p₂ - p₁) / 2)` for
+every `p₂ > p₁`. So the critical value belongs to the wiring. If all vertices off the volume are
+identified, it can be smaller than `p_c(q)`, for example on the 3-regular tree for large `q`. The
+two critical values agree if the volumes can be chosen with connected complements, as on `ℤ^d` for
+`d ≥ 2`.
 
 Proof. Let `θ n` be the probability that `o` is joined to distance `n` for the measure on the ball
 of radius `2 n`. For `k < n` a decision tree explores the clusters which meet the sphere of radius
