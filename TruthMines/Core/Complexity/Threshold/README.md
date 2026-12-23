@@ -62,7 +62,7 @@ With `N = 2 ^ (((k + 1) ^ (t + 1) - k ^ (t + 1)) * h₀)` leaves the size is `(t
 
 ## Depth two
 
-`no_small_treeCkt_of_le_two`: for `d ≤ 2` and all `A`, `k` the lower bound of the criterion holds, already with `t = 0`. The inner product modulo two on `2 ^ r` pairs of variables is a substitution instance of the tree of height `6 * r + 2` (`ipTree`), a threshold gate on literals is a sum of rectangles, and the sign of the inner product sums to at most `2 ^ (3 m / 2)` over a rectangle on `m + m` variables (`corr_ip_rect_sq_le`), so no gate below the top gate of a small depth-two circuit correlates with it (`Lvl.card_le`). The same argument does not reach depth three, where a gate below the top gate is itself a depth-two circuit and can have exponentially small but sufficient correlation; `d = 3` is the first open instance of the criterion.
+`no_small_treeCkt_of_le_two`: for `d ≤ 2` and all `A`, `k` the lower bound of the criterion holds, already with `t = 0`. The inner product modulo two on `2 ^ r` pairs of variables is a substitution instance of the tree of height `6 * r + 2` (`ipTree`), a threshold gate on literals is a sum of rectangles, and the sign of the inner product sums to at most `2 ^ (3 m / 2)` over a rectangle on `m + m` variables (`corr_ip_rect_sq_le`), so no gate below the top gate of a small depth-two circuit correlates with it (`Lvl.card_le`). The same argument does not reach depth three: the inner product itself has small threshold circuits of depth three, and for any other target the gates below the top gate are depth-two circuits, for which no correlation bound of this kind is known. `d = 3` is the first open instance of the criterion.
 
 ## Scope
 
