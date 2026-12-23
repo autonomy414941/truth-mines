@@ -617,11 +617,29 @@ identifies the actual native indices with the adic ones and proves the volume
 formula with their finite product. The comparison uses the normed and adic
 completion equivalence moved to Core from the cyclic-cubic development.
 
+[Archimedean/PeriodScaling.lean](Archimedean/PeriodScaling.lean)
+is the shared scaling proof for the real and complex completed-square
+integrals used by the gauge masses and the existing scalar period APIs.
+[Adelic/DifferentialIdeal.lean](Adelic/DifferentialIdeal.lean) realizes
+the product of the finite differential scales as the absolute norm of
+the fractional ideal of minimal invariant differentials, on the
+existing idèle and ideal types. Its primewise exponent is independent
+of the chosen local minimalizing change. Its principal-ideal transformation
+does not assume an integral or minimal global equation.
+[Adelic/ModelChange.lean](Adelic/ModelChange.lean) proves actual
+pushforward equality of the corrected local Haar measures up to the
+normalized differential modulus, and exact global equality of the
+adelic Tamagawa measures under the induced point-group equivalence.
+These are the elliptic model-independence assertions of Tate's
+coordinate change and Conrad's volume normalization, not an
+invariance claim under arbitrary isogenies.
+
 The downstream [AdelicTamagawaComparison.lean](../../../CyclicCubicTwoPartBsd/AdelicTamagawaComparison.lean)
 expresses those archimedean factors in the existing BSD period convention.
-The differential correction is a product of local scales, not a formal
-identification with a fractional ideal norm. It is absent when a globally
-minimal equation is given.
+The correction there is written as a product of local scales. The
+Core fractional-ideal formula above identifies that same product
+with the absolute norm of the minimal differential ideal; it equals
+one when a globally minimal equation is given.
 
 ### Gauge measure on the smooth specialization locus
 
