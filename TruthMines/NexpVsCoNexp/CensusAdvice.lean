@@ -4,6 +4,8 @@ public import Mathlib.Data.Fintype.Card
 public import Mathlib.Data.Fintype.EquivFin
 public import Mathlib.Data.Finset.Card
 public import Mathlib.Data.Finset.Image
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Data.Set.Function
 
 /-!
@@ -20,9 +22,13 @@ certificates, each a finite set of positions answered "yes" and a finite set ans
 task is to accept exactly the inputs whose block contains no oracle position.
 
 * `census_works`: `card X + 1` advice values suffice, with no "no" answers at all.
-* `exists_oracle_defeating_advice`: with at most `card X` advice values, any algorithm whose
-  certificates have at most `q` "no" answers is defeated by some finite oracle, as soon as every
-  block has more than `q * card Adv` positions.  The number of "yes" answers is unrestricted.
+* `exists_state_defeating_advice`: the adversary skeleton.  In any oracle model where one empty
+  block can be filled while keeping at most `card Adv` chosen acceptances true, `card X` advice
+  values are not enough.
+* `exists_oracle_defeating_advice`: the Boolean oracle model.  With at most `card X` advice
+  values, any algorithm whose certificates have at most `q` "no" answers is defeated by some
+  finite oracle, as soon as every block has more than `q * card Adv` positions.  The number of
+  "yes" answers is unrestricted.
 
 This is a relativization obstruction for one proof route.  It says nothing about `NEXP` versus
 `coNEXP` themselves.
@@ -119,6 +125,86 @@ theorem census_works [Fintype X] (blk : P → X) (A : Set P) :
     · intro r hr
       simp at hr
 
+/-- **Adversary skeleton of the census lower bound.**  Oracles are abstract states `ω`;
+`nonempty ω x` says that the block of `x` is nonempty and `acc ω α x` that advice `α` accepts `x`.
+Assume the adversary can always fill one empty block while keeping at most `card Adv` chosen
+acceptances true.  Then with at most `card X` advice values some state defeats every advice
+value.  The hypothesis `protect` is the only property of the oracle model that is used. -/
+theorem exists_state_defeating_advice {Ω : Type*} [Fintype X] [Fintype Adv]
+    (nonempty : Ω → X → Prop) (acc : Ω → Adv → X → Prop) (ω₀ : Ω)
+    (h₀ : ∀ x, ¬ nonempty ω₀ x)
+    (protect : ∀ (ω : Ω) (x₀ : X) (R : Finset (Adv × X)), ¬ nonempty ω x₀ →
+      R.card ≤ Fintype.card Adv → (∀ r ∈ R, acc ω r.1 r.2) →
+      ∃ ω', (∀ x, nonempty ω' x ↔ nonempty ω x ∨ x = x₀) ∧ ∀ r ∈ R, acc ω' r.1 r.2)
+    (hadv : Fintype.card Adv ≤ Fintype.card X) :
+    ∃ ω, ∀ α, ¬ ∀ x, acc ω α x ↔ ¬ nonempty ω x := by
+  classical
+  by_contra hcon
+  have hcon' : ∀ ω, ∃ α, ∀ x, acc ω α x ↔ ¬ nonempty ω x := by
+    intro ω
+    by_contra h
+    exact hcon ⟨ω, fun α hα => h ⟨α, hα⟩⟩
+  have key : ∀ j, j ≤ Fintype.card Adv →
+      ∃ (ω : Ω) (R : Finset (Adv × X)) (G : Finset Adv) (S : Finset X),
+        G.card = j ∧ S.card ≤ j ∧ (∀ x, nonempty ω x → x ∈ S) ∧ R.card ≤ j ∧
+        (∀ r ∈ R, acc ω r.1 r.2 ∧ nonempty ω r.2) ∧ ∀ α ∈ G, ∃ x, (α, x) ∈ R := by
+    intro j
+    induction j with
+    | zero =>
+      intro _
+      exact ⟨ω₀, ∅, ∅, ∅, by simp, by simp, fun x hx => (h₀ x hx).elim, by simp, by simp,
+        by simp⟩
+    | succ j ih =>
+      intro hj
+      obtain ⟨ω, R, G, S, hG, hS, hNS, hR, hRacc, hGR⟩ := ih (Nat.le_of_succ_le hj)
+      obtain ⟨α₀, hα₀⟩ := hcon' ω
+      have hα₀G : α₀ ∉ G := by
+        intro hmem
+        obtain ⟨x, hx⟩ := hGR α₀ hmem
+        exact (hα₀ x).mp (hRacc _ hx).1 (hRacc _ hx).2
+      have hSlt : S.card < Fintype.card X :=
+        lt_of_le_of_lt hS (lt_of_lt_of_le (Nat.lt_of_succ_le hj) hadv)
+      obtain ⟨x₀, hx₀⟩ : ∃ x₀, x₀ ∉ S := by
+        by_contra h
+        have hall : ∀ x, x ∈ S := fun x => by
+          by_contra hx
+          exact h ⟨x, hx⟩
+        rw [Finset.eq_univ_iff_forall.mpr hall, Finset.card_univ] at hSlt
+        exact lt_irrefl _ hSlt
+      have hempty : ¬ nonempty ω x₀ := fun h => hx₀ (hNS x₀ h)
+      have hacc₀ : acc ω α₀ x₀ := (hα₀ x₀).mpr hempty
+      have hR' : (insert (α₀, x₀) R).card ≤ j + 1 :=
+        le_trans (Finset.card_insert_le _ _) (Nat.succ_le_succ hR)
+      obtain ⟨ω', hne', hacc'⟩ := protect ω x₀ (insert (α₀, x₀) R) hempty (le_trans hR' hj)
+        (fun r hr => by
+          rcases Finset.mem_insert.mp hr with rfl | hr
+          · exact hacc₀
+          · exact (hRacc r hr).1)
+      refine ⟨ω', insert (α₀, x₀) R, insert α₀ G, insert x₀ S, ?_, ?_, ?_, hR', ?_, ?_⟩
+      · rw [Finset.card_insert_of_notMem hα₀G, hG]
+      · exact le_trans (Finset.card_insert_le _ _) (Nat.succ_le_succ hS)
+      · intro x hx
+        rcases (hne' x).mp hx with hx | rfl
+        · exact Finset.mem_insert_of_mem (hNS x hx)
+        · exact Finset.mem_insert_self _ _
+      · intro r hr
+        refine ⟨hacc' r hr, (hne' r.2).mpr ?_⟩
+        rcases Finset.mem_insert.mp hr with rfl | hr
+        · exact Or.inr rfl
+        · exact Or.inl (hRacc r hr).2
+      · intro α hα
+        rcases Finset.mem_insert.mp hα with rfl | hα
+        · exact ⟨x₀, Finset.mem_insert_self _ _⟩
+        · obtain ⟨x, hx⟩ := hGR α hα
+          exact ⟨x, Finset.mem_insert_of_mem hx⟩
+  obtain ⟨ω, R, G, S, hG, -, -, -, hRacc, hGR⟩ := key _ le_rfl
+  obtain ⟨α, hα⟩ := hcon' ω
+  have hGuniv : G = Finset.univ := Finset.eq_univ_of_card G hG
+  obtain ⟨x, hx⟩ := hGR α (hGuniv ▸ Finset.mem_univ α)
+  exact (hα x).mp (hRacc _ hx).1 (hRacc _ hx).2
+
+instance : Inhabited (Cert P) := ⟨⟨∅, ∅⟩⟩
+
 /-- **Census lower bound.**  Let every certificate have at most `q` "no" answers and let every
 block keep a position outside any set of `q * card Adv` positions.  If there are at most `card X`
 advice values, then some finite oracle makes every advice value fail. -/
@@ -129,80 +215,40 @@ theorem exists_oracle_defeating_advice [Fintype X] [Fintype Adv] [DecidableEq P]
     (hadv : Fintype.card Adv ≤ Fintype.card X) :
     ∃ A : Finset P, ∀ α, ¬ Works blk M α (A : Set P) := by
   classical
-  by_contra hcon
-  have hcon' : ∀ A : Finset P, ∃ α, Works blk M α (A : Set P) := by
-    intro A
-    by_contra h
-    exact hcon ⟨A, fun α hα => h ⟨α, hα⟩⟩
-  -- An advice value is dead on `(A, F)` when it accepts an input with nonempty block through a
-  -- certificate whose "no" answers all lie in the protected set `F`.
-  have dead : ∀ (A F : Finset P) (α : Adv), (∀ p ∈ F, p ∉ A) →
-      (∃ x, (∃ p ∈ A, blk p = x) ∧ ∃ c ∈ M α x, (∀ p ∈ c.yes, p ∈ A) ∧ ∀ p ∈ c.no, p ∈ F) →
-      ¬ Works blk M α (A : Set P) := by
-    rintro A F α hFA ⟨x, ⟨p, hpA, hpx⟩, c, hc, hyes, hno⟩ hW
-    have hacc : Accepts M α x (A : Set P) :=
-      ⟨c, hc, fun r hr => Finset.mem_coe.mpr (hyes r hr),
-        fun r hr hrA => hFA r (hno r hr) (Finset.mem_coe.mp hrA)⟩
-    exact (hW x).mp hacc p (Finset.mem_coe.mpr hpA) hpx
-  have key : ∀ j, j ≤ Fintype.card Adv → ∃ (A F : Finset P) (G : Finset Adv) (S : Finset X),
-      G.card = j ∧ S.card ≤ j ∧ (∀ p ∈ A, blk p ∈ S) ∧ F.card ≤ q * j ∧ (∀ p ∈ F, p ∉ A) ∧
-      ∀ α ∈ G, ∃ x, (∃ p ∈ A, blk p = x) ∧
-        ∃ c ∈ M α x, (∀ p ∈ c.yes, p ∈ A) ∧ ∀ p ∈ c.no, p ∈ F := by
-    intro j
-    induction j with
-    | zero =>
-      intro _
-      exact ⟨∅, ∅, ∅, ∅, by simp, by simp, by simp, by simp, by simp, by simp⟩
-    | succ j ih =>
-      intro hj
-      obtain ⟨A, F, G, S, hG, hS, hAS, hF, hFA, hK⟩ := ih (Nat.le_of_succ_le hj)
-      obtain ⟨α₀, hα₀⟩ := hcon' A
-      have hα₀G : α₀ ∉ G := fun hmem => dead A F α₀ hFA (hK α₀ hmem) hα₀
-      have hSlt : S.card < Fintype.card X :=
-        lt_of_le_of_lt hS (lt_of_lt_of_le (Nat.lt_of_succ_le hj) hadv)
-      obtain ⟨x₀, hx₀⟩ : ∃ x₀, x₀ ∉ S := by
-        by_contra h
-        have hall : ∀ x, x ∈ S := fun x => by
-          by_contra hx
-          exact h ⟨x, hx⟩
-        rw [Finset.eq_univ_iff_forall.mpr hall, Finset.card_univ] at hSlt
-        exact lt_irrefl _ hSlt
-      have hempty : EmptyBlock blk (A : Set P) x₀ := fun p hp hpx =>
-        hx₀ (hpx ▸ hAS p (Finset.mem_coe.mp hp))
-      obtain ⟨c, hc, hyes, hno⟩ := (hα₀ x₀).mpr hempty
-      have hF' : (F ∪ c.no).card ≤ q * (j + 1) := by
-        have h1 := Finset.card_union_le F c.no
-        have h2 := hq α₀ x₀ c hc
-        rw [Nat.mul_succ]
-        omega
-      obtain ⟨z, hzF, hzx⟩ := hbig x₀ (F ∪ c.no) (le_trans hF' (Nat.mul_le_mul_left q hj))
-      refine ⟨insert z A, F ∪ c.no, insert α₀ G, insert x₀ S, ?_, ?_, ?_, hF', ?_, ?_⟩
-      · rw [Finset.card_insert_of_notMem hα₀G, hG]
-      · exact le_trans (Finset.card_insert_le _ _) (Nat.succ_le_succ hS)
-      · intro p hp
+  have hmain := exists_state_defeating_advice (Ω := Finset P) (X := X) (Adv := Adv)
+    (fun A x => ∃ p ∈ A, blk p = x) (fun A α x => Accepts M α x (A : Set P)) ∅
+    (fun x h => by simp at h) ?_ hadv
+  · obtain ⟨A, hA⟩ := hmain
+    refine ⟨A, fun α hW => hA α fun x => (hW x).trans ?_⟩
+    constructor
+    · rintro hempty ⟨p, hp, hpx⟩
+      exact hempty p (Finset.mem_coe.mpr hp) hpx
+    · intro h p hp hpx
+      exact h ⟨p, Finset.mem_coe.mp hp, hpx⟩
+  · intro A x₀ R hx₀ hR hacc
+    choose! c hcM hcH using hacc
+    let F : Finset P := R.biUnion fun r => (c r).no
+    have hF : F.card ≤ q * Fintype.card Adv := by
+      calc F.card ≤ ∑ r ∈ R, (c r).no.card := Finset.card_biUnion_le
+        _ ≤ ∑ _r ∈ R, q := Finset.sum_le_sum fun r hr => hq _ _ _ (hcM r hr)
+        _ = R.card * q := by rw [Finset.sum_const, Nat.nsmul_eq_mul]
+        _ ≤ Fintype.card Adv * q := Nat.mul_le_mul_right q hR
+        _ = q * Fintype.card Adv := Nat.mul_comm _ _
+    obtain ⟨z, hzF, hzx⟩ := hbig x₀ F hF
+    refine ⟨insert z A, fun x => ?_, fun r hr => ?_⟩
+    · constructor
+      · rintro ⟨p, hp, hpx⟩
         rcases Finset.mem_insert.mp hp with rfl | hp
-        · rw [hzx]
-          exact Finset.mem_insert_self _ _
-        · exact Finset.mem_insert_of_mem (hAS p hp)
-      · intro p hp hpA
-        rcases Finset.mem_insert.mp hpA with rfl | hpA
-        · exact hzF hp
-        · rcases Finset.mem_union.mp hp with hp | hp
-          · exact hFA p hp hpA
-          · exact hno p hp (Finset.mem_coe.mpr hpA)
-      · intro α hα
-        rcases Finset.mem_insert.mp hα with rfl | hα
-        · exact ⟨x₀, ⟨z, Finset.mem_insert_self _ _, hzx⟩, c, hc,
-            fun p hp => Finset.mem_insert_of_mem (Finset.mem_coe.mp (hyes p hp)),
-            fun p hp => Finset.mem_union_right _ hp⟩
-        · obtain ⟨x, ⟨p, hpA, hpx⟩, c', hc', hyes', hno'⟩ := hK α hα
-          exact ⟨x, ⟨p, Finset.mem_insert_of_mem hpA, hpx⟩, c', hc',
-            fun r hr => Finset.mem_insert_of_mem (hyes' r hr),
-            fun r hr => Finset.mem_union_left _ (hno' r hr)⟩
-  obtain ⟨A, F, G, S, hG, -, -, -, hFA, hK⟩ := key _ le_rfl
-  obtain ⟨α, hα⟩ := hcon' A
-  have hGuniv : G = Finset.univ := Finset.eq_univ_of_card G hG
-  exact dead A F α hFA (hK α (hGuniv ▸ Finset.mem_univ α)) hα
+        · exact Or.inr (hpx.symm.trans hzx)
+        · exact Or.inl ⟨p, hp, hpx⟩
+      · rintro (⟨p, hp, hpx⟩ | rfl)
+        · exact ⟨p, Finset.mem_insert_of_mem hp, hpx⟩
+        · exact ⟨z, Finset.mem_insert_self _ _, hzx⟩
+    · refine ⟨c r, hcM r hr, fun p hp => ?_, fun p hp hpA => ?_⟩
+      · exact Finset.mem_coe.mpr (Finset.mem_insert_of_mem (Finset.mem_coe.mp ((hcH r hr).1 p hp)))
+      · rcases Finset.mem_insert.mp (Finset.mem_coe.mp hpA) with rfl | hpA'
+        · exact hzF (Finset.mem_biUnion.mpr ⟨r, hr, hp⟩)
+        · exact (hcH r hr).2 p hp (Finset.mem_coe.mpr hpA')
 
 /-- **Exact advice count** on blocks `{x} × ℕ`.  The census algorithm succeeds with `card X + 1`
 advice values and no "no" answers; with `card X` advice values or fewer, every algorithm with a
