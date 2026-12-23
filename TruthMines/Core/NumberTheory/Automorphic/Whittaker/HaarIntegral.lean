@@ -72,8 +72,8 @@ private theorem ψ_continuous (ψ : Nv →* ℂˣ) (hψ : IsOpen (ψ.ker : Set N
       exact hu.trans (map_one ψ).symm
   exact (tendsto_congr' h).mpr tendsto_const_nhds
 
-/-- The inverse-orbit coordinate uses left Haar measure. This is the same
-Jacquet integrand as the conventional right-orbit presentation after inversion. -/
+/-- The Jacquet integrand in the inverse orbit coordinate. The integral
+uses the existing normalized left Haar measure in that coordinate. -/
 def jacquetIntegrand (ψ : Nv →* ℂˣ) (f : ↥(openCellSpace v α)) (u : Nv) : ℂ :=
   (ψ u : ℂ) * value v α (w₀ * u.val⁻¹) f.val
 

@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Analysis.SpecificLimits.Normed
 public import TruthMines.Core.NumberTheory.Arith.Place.IntegerUniformizer
+public import TruthMines.Core.NumberTheory.Arith.Thesis.Psi
 public import TruthMines.Core.NumberTheory.Automorphic.Intertwining.InversionGroup
 public import TruthMines.Core.NumberTheory.Automorphic.Intertwining.RootMatrices
 public import TruthMines.Core.NumberTheory.Automorphic.Intertwining.Smooth.CompactPicture
@@ -339,6 +340,157 @@ theorem longest_stabilizer_trivial (u : U)
     simpa [Matrix.one_apply_ne (lt_of_not_ge hij).ne] using hh
 
 end Genericity
+
+end
+
+section
+
+open Matrix Set Topology
+open TruthMines.Core.LinearAlgebra.GeneralLinear
+open TruthMines.Core.NumberTheory.Arith
+open TruthMines.Core.NumberTheory.Arith.Thesis
+open TruthMines.Core.NumberTheory.Automorphic
+open TruthMines.Core.NumberTheory.Automorphic.Intertwining
+open Exhaustion Genericity
+
+
+namespace StandardCharacter
+
+section Algebra
+
+variable {F : Type*} [Field F] {n : ℕ}
+local notation "Nv" => inversionUnipotent F (Fin.revPerm (n := n))
+
+def simpleRootPairs (n : ℕ) : Finset (Fin n × Fin n) :=
+  Finset.univ.filter (fun a => IsSimpleRoot a.1 a.2)
+
+/-- The abelianized coordinate used for the standard generic character. -/
+def simpleRootSum (u : Nv) : F :=
+  ∑ a ∈ simpleRootPairs n, u.val.val a.1 a.2
+
+private theorem upperProduct_adjacent (u t : Gn.N n F) {i j : Fin n} (h : IsSimpleRoot i j) :
+    (u.val * t.val).val i j = u.val.val i j + t.val.val i j := by
+  classical
+  rw [Units.val_mul,Matrix.mul_apply]
+  have hi := h.lt
+  have hm : (∑ k : Fin n, u.val.val i k * t.val.val k j) =
+      ∑ k : Fin n, ((if k = i then t.val.val i j else 0) +
+        (if k = j then u.val.val i j else 0)) := by
+    apply Finset.sum_congr rfl
+    intro k _
+    by_cases hki : k = i
+    · subst k
+      rw [(Gn.mem_N u.val).mp u.prop le_rfl,Matrix.one_apply_eq]
+      simp [hi.ne]
+    · by_cases hkj : k = j
+      · subst k
+        rw [(Gn.mem_N t.val).mp t.prop le_rfl,Matrix.one_apply_eq]
+        simp [hki]
+      · simp only [hki,hkj,ite_false,zero_add]
+        by_cases hx : k < i
+        · rw [(Gn.mem_N u.val).mp u.prop hx.le,Matrix.one_apply_ne hx.ne',zero_mul]
+        · have hk : j < k := by
+            change j.val < k.val
+            have hne : k.val ≠ i.val := fun he => hki (Fin.ext he)
+            have hne' : k.val ≠ j.val := fun he => hkj (Fin.ext he)
+            change ¬ k.val < i.val at hx
+            change i.val + 1 = j.val at h
+            omega
+          rw [(Gn.mem_N t.val).mp t.prop hk.le,Matrix.one_apply_ne hk.ne',mul_zero]
+  rw [hm,Finset.sum_add_distrib]
+  simp [add_comm]
+
+theorem simpleRootSum_one : simpleRootSum (1 : Nv) = 0 := by
+  unfold simpleRootSum
+  apply Finset.sum_eq_zero
+  intro a ha
+  have h : IsSimpleRoot a.1 a.2 := (Finset.mem_filter.mp ha).2
+  exact Matrix.one_apply_ne h.lt.ne
+
+theorem simpleRootSum_mul (u t : Nv) : simpleRootSum (u*t) = simpleRootSum u + simpleRootSum t := by
+  have hu : u.val ∈ Gn.N n F := by rw [← longestInversion_eq_upperUnipotent]; exact u.prop
+  have ht : t.val ∈ Gn.N n F := by rw [← longestInversion_eq_upperUnipotent]; exact t.prop
+  unfold simpleRootSum
+  rw [← Finset.sum_add_distrib]
+  apply Finset.sum_congr rfl
+  intro a ha
+  exact upperProduct_adjacent (F := F) (n := n) ⟨u.val,hu⟩ ⟨t.val,ht⟩ (Finset.mem_filter.mp ha).2
+
+theorem simpleRootSum_root {i j : Fin n} (h : IsSimpleRoot i j) (x : F) :
+    simpleRootSum (upperUnipotentRoot h.lt x) = x := by
+  classical
+  have hi : (i,j) ∈ simpleRootPairs n := Finset.mem_filter.mpr ⟨Finset.mem_univ _,h⟩
+  unfold simpleRootSum
+  rw [Finset.sum_eq_single_of_mem (i,j) hi]
+  · change Matrix.transvection i j x i j = x
+    simp [Matrix.transvection,h.lt.ne]
+  · intro a ha hne
+    have hh : IsSimpleRoot a.1 a.2 := (Finset.mem_filter.mp ha).2
+    have he : ¬ (i = a.1 ∧ j = a.2) := by
+      rcases a with ⟨a,b⟩
+      rintro ⟨rfl,rfl⟩
+      exact hne rfl
+    change Matrix.transvection i j x a.1 a.2 = 0
+    simp [Matrix.transvection,hh.lt.ne,he]
+
+variable [TopologicalSpace F] [IsTopologicalRing F]
+
+theorem continuous_simpleRootSum : Continuous (simpleRootSum (F := F) (n := n)) := by
+  unfold simpleRootSum
+  apply continuous_finsetSum _ _
+  intro a _
+  have hval : Continuous (fun u : Nv => u.val.val) :=
+    Units.continuous_val.comp continuous_subtype_val
+  have hrow : Continuous (fun M : Matrix (Fin n) (Fin n) F => M a.1) := continuous_apply _
+  exact (continuous_apply a.2).comp (hrow.comp hval)
+
+end Algebra
+
+variable {K : Type*} [Field K] [NumberField K] {n : ℕ} (v : FinPlace K)
+local notation "Fv" => Place.Completion (Place.fin v)
+local notation "Nv" => inversionUnipotent Fv (Fin.revPerm (n := n))
+
+/-- The adopted local additive character cannot be trivial: its dual unit
+ball has a finite radius, whereas powers of an inverse uniformizer are unbounded. -/
+theorem finitePlace_psi_nontrivial : ∃ x : Fv, (Place.fin v).psi x ≠ 1 := by
+  by_contra! h
+  obtain ⟨m,hm⟩ := pow_unbounded_of_one_lt (ArchPart.denomBound v) v.one_lt_step
+  let x : Fv := ((v.uniformizer : Fv)⁻¹)^m
+  have hnorm : ‖(v.uniformizer : Fv)‖ = v.step⁻¹ := by
+    simpa only [v.ord_uniformizer,_root_.zpow_neg_one] using v.norm_eq v.uniformizer
+  have hx : ‖x‖ = v.step^m := by
+    rw [show x = ((v.uniformizer : Fv)⁻¹)^m from rfl,norm_pow,norm_inv,hnorm,inv_inv]
+  have hdu : x ∈ (Place.fin v).dualBall := fun y _ => h (x*y)
+  exact hm.not_ge (hx ▸ Place.norm_le_of_mem_dualBall v x hdu)
+
+/-- The standard smooth principal character built from the existing
+finite-place additive character, with no choice of a local model. -/
+def standardGenericCharacter : Nv →* ℂˣ where
+  toFun u := Units.mk0 ((Place.fin v).psi (simpleRootSum u)) ((Place.fin v).psi_ne_zero _)
+  map_one' := by
+    apply Units.ext
+    simp [simpleRootSum_one]
+  map_mul' u t := by
+    apply Units.ext
+    simp [simpleRootSum_mul,AddChar.map_add_eq_mul]
+
+theorem standardGenericCharacter_smoothGeneric : SmoothGeneric (standardGenericCharacter (n := n) v) := by
+  constructor
+  · have he : ((standardGenericCharacter (n := n) v).ker : Set Nv) =
+        simpleRootSum ⁻¹' {x | (Place.fin v).psi x = 1} := by
+      ext u
+      change standardGenericCharacter v u = 1 ↔ (Place.fin v).psi (simpleRootSum u) = 1
+      exact ⟨fun h => congrArg Units.val h,fun h => Units.ext h⟩
+    rw [he]
+    exact ((Place.locallyConstant_psi_fin v).isClopen_fiber 1).2.preimage continuous_simpleRootSum
+  · intro i j hij
+    obtain ⟨x,hx⟩ := finitePlace_psi_nontrivial v
+    refine ⟨x,fun h => hx ?_⟩
+    have hh := congrArg Units.val h
+    change (Place.fin v).psi (simpleRootSum (upperUnipotentRoot hij.lt x)) = 1 at hh
+    rwa [simpleRootSum_root hij x] at hh
+
+end StandardCharacter
 
 end
 

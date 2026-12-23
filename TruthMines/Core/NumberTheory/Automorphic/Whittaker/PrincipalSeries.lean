@@ -6,7 +6,7 @@ public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.SupportFiltrati
 /-!
 # Rodier uniqueness for the smooth normalized unramified principal series
 
-The theorem is the minimal-parabolic case of Rodier uniqueness used in Casselman–Shalika, *The unramified principal series of p-adic groups II*, Compositio Mathematica 41 (1980), §§1.1–1.7. The quotient is that of the actual locally constant normalized induced representation. The Haar formula is made only on open-cell supported vectors. No irreducibility of the inducing tuple is assumed.
+The theorem is the minimal-parabolic case of Rodier uniqueness used in Casselman–Shalika, *The unramified principal series of p-adic groups II*, Compositio Mathematica 41 (1980), especially Corollaries 1.7 and 1.8. The quotient is that of the actual locally constant normalized induced representation. The Haar formula is made only on open-cell supported vectors. No irreducibility of the inducing tuple is assumed.
 -/
 
 @[expose] public section
@@ -212,6 +212,81 @@ theorem whittakerCoinvariantsEquiv_openCell (ψ : Nv →* ℂˣ) (hψ : SmoothGe
     (openCellCoinvariantEquiv v α ψ hψ (Coinvariants.mk (openCellSeries v α ψ) f))) = _
   rw [LinearEquiv.symm_apply_apply]
   rfl
+
+theorem finrank_twistedCoinvariants (ψ : Nv →* ℂˣ) (hψ : SmoothGeneric ψ) :
+    Module.finrank ℂ (Coinvariants (G := Nv) (V := Vπ) (twistedSeries v α ψ)) = 1 :=
+  (whittakerCoinvariantsEquiv v α ψ hψ).finrank_eq.trans (Module.finrank_self ℂ)
+
+def principalCoinvariantMk (ψ : Nv →* ℂˣ) :
+    Vπ →ₗ[ℂ] Coinvariants (G := Nv) (V := Vπ) (twistedSeries v α ψ) :=
+  @Coinvariants.mk ℂ Nv Vπ inferInstance inferInstance inferInstance inferInstance
+    (twistedSeries v α ψ)
+
+/-- The normalized Whittaker functional on the actual smooth series. -/
+def whittakerFunctional (ψ : Nv →* ℂˣ) (hψ : SmoothGeneric ψ) : Vπ →ₗ[ℂ] ℂ :=
+  (whittakerCoinvariantsEquiv v α ψ hψ).toLinearMap.comp (principalCoinvariantMk v α ψ)
+
+theorem whittakerFunctional_openCell (ψ : Nv →* ℂˣ) (hψ : SmoothGeneric ψ)
+    (f : ↥(openCellSpace v α)) :
+    whittakerFunctional v α ψ hψ f.val = jacquetIntegral v α ψ hψ.1 f :=
+  whittakerCoinvariantsEquiv_openCell v α ψ hψ f
+
+theorem whittakerFunctional_covariant (ψ : Nv →* ℂˣ) (hψ : SmoothGeneric ψ)
+    (u : Nv) (f : Vπ) :
+    whittakerFunctional v α ψ hψ (unramifiedPrincipalSeries v α u.val f) =
+      (ψ u : ℂ) * whittakerFunctional v α ψ hψ f := by
+  let l := whittakerFunctional v α ψ hψ
+  have hq : principalCoinvariantMk v α ψ (twistedSeries v α ψ u f) =
+      principalCoinvariantMk v α ψ f :=
+    @Coinvariants.mk_self_apply ℂ Nv Vπ inferInstance inferInstance inferInstance inferInstance
+      (twistedSeries v α ψ) u f
+  have he := congrArg (whittakerCoinvariantsEquiv v α ψ hψ) hq
+  change l (twistedSeries v α ψ u f) = l f at he
+  rw [twistedSeries_apply,map_smul,smul_eq_mul] at he
+  change l _ = _
+  calc
+    _ = (ψ u : ℂ) * (((ψ u)⁻¹ : ℂˣ).val * l (unramifiedPrincipalSeries v α u.val f)) := by
+      rw [← mul_assoc,← Units.val_mul,mul_inv_cancel,Units.val_one,one_mul]
+    _ = _ := congrArg ((ψ u : ℂ) * ·) he
+
+/-- Corollary 1.8 in the functional form used by local applications. -/
+theorem whittakerFunctional_unique (ψ : Nv →* ℂˣ) (hψ : SmoothGeneric ψ)
+    (l : Vπ →ₗ[ℂ] ℂ)
+    (hl : ∀ (u : Nv) (f : Vπ), l (unramifiedPrincipalSeries v α u.val f) = (ψ u : ℂ) * l f) :
+    ∃! c : ℂ, l = c • whittakerFunctional v α ψ hψ := by
+  have invl (u : Nv) : l ∘ₗ twistedSeries v α ψ u = l := by
+    apply LinearMap.ext
+    intro f
+    change l (twistedSeries v α ψ u f) = l f
+    rw [twistedSeries_apply,map_smul,smul_eq_mul,hl,← mul_assoc,← Units.val_mul,
+      inv_mul_cancel,Units.val_one,one_mul]
+  let e := whittakerCoinvariantsEquiv v α ψ hψ
+  let g : Coinvariants (G := Nv) (V := Vπ) (twistedSeries v α ψ) →ₗ[ℂ] ℂ :=
+    @Coinvariants.lift ℂ Nv Vπ ℂ inferInstance inferInstance inferInstance inferInstance
+      inferInstance inferInstance (twistedSeries v α ψ) l invl
+  let M : ℂ →ₗ[ℂ] ℂ := g ∘ₗ e.symm.toLinearMap
+  let c := M (1 : ℂ)
+  have hc (x : ℂ) : M x = c*x := by
+    calc
+      M x = M (x • (1 : ℂ)) := by rw [smul_eq_mul,mul_one]
+      _ = c*x := by rw [map_smul,smul_eq_mul,mul_comm]
+  have hfun : l = c • whittakerFunctional v α ψ hψ := by
+    apply LinearMap.ext
+    intro f
+    let x := Coinvariants.mk (G := Nv) (V := Vπ) (twistedSeries v α ψ) f
+    have he : M (e x) = l f := by
+      change g (e.symm (e x)) = l f
+      rw [LinearEquiv.symm_apply_apply]
+      rfl
+    exact he.symm.trans (hc (e x))
+  refine ⟨c,hfun,?_⟩
+  intro a ha
+  let t := seedVector v α ψ hψ.1
+  have hne : whittakerFunctional v α ψ hψ t.val ≠ 0 := by
+    rw [whittakerFunctional_openCell]
+    exact seedVector_integral_ne_zero v α ψ hψ.1
+  have he := congrArg (fun M : Vπ →ₗ[ℂ] ℂ => M t.val) (ha.symm.trans hfun)
+  exact mul_right_cancel₀ hne he
 
 end
 

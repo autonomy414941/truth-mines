@@ -1,11 +1,10 @@
 module
 
-public import Mathlib.Algebra.Module.Projective
-public import Mathlib.LinearAlgebra.Basis.VectorSpace
 public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Mathlib.Topology.Algebra.Group.Matrix
 public import TruthMines.Core.LinearAlgebra.GeneralLinear.Bruhat
 public import TruthMines.Core.NumberTheory.Automorphic.LocalGL
+public import TruthMines.Core.NumberTheory.Transcendence.Shared.Rank
 
 /-!
 # Southwest rank invariants for the genuine general linear group
@@ -121,57 +120,24 @@ open Matrix Filter Topology
 namespace RankTopology
 
 variable {F m n : Type*} [Field F] [Fintype m] [Fintype n]
+variable [TopologicalSpace F] [IsTopologicalRing F] [T1Space F]
 
-private theorem rank_compression (A : Matrix m n F) :
-    ∃ L : Matrix (Fin A.rank) m F, ∃ R : Matrix n (Fin A.rank) F, L*A*R = 1 := by
-  classical
-  let f := Matrix.toLin' A
-  let U := LinearMap.range f
-  let E : U ≃ₗ[F] (Fin A.rank → F) := (Module.finBasis F U).equivFun
-  obtain ⟨P,hP⟩ := U.subtype.exists_leftInverse_of_injective
-    (LinearMap.ker_eq_bot.mpr Subtype.val_injective)
-  have hs : Function.Surjective f.rangeRestrict := by
-    intro u
-    obtain ⟨x,hx⟩ := u.property
-    exact ⟨x,Subtype.ext hx⟩
-  obtain ⟨J,hJ⟩ := f.rangeRestrict.exists_rightInverse_of_surjective
-    (LinearMap.range_eq_top.mpr hs)
-  let L := LinearMap.toMatrix' (E.toLinearMap.comp P)
-  let R := LinearMap.toMatrix' (J.comp E.symm.toLinearMap)
-  refine ⟨L,R,?_⟩
-  apply Matrix.toLin'.injective
-  rw [Matrix.toLin'_mul,Matrix.toLin'_mul,Matrix.toLin'_one]
-  simp only [L,R,Matrix.toLin'_toMatrix']
-  apply LinearMap.ext
-  intro x
-  have hJx := DFunLike.congr_fun hJ (E.symm x)
-  have hPx := DFunLike.congr_fun hP (E.symm x)
-  change f.rangeRestrict (J (E.symm x)) = E.symm x at hJx
-  change P (U.subtype (E.symm x)) = E.symm x at hPx
-  change E (P (U.subtype (f.rangeRestrict (J (E.symm x))))) = x
-  rw [hJx,hPx,E.apply_symm_apply]
-
-/-- Rank superlevel sets are open. Rather than requiring a minor-selection
-algorithm, fix a left/right compression at the matrix being considered. -/
-theorem isOpen_le_rank [TopologicalSpace F] [IsTopologicalRing F] [T1Space F] (r : ℕ) :
-    IsOpen {A : Matrix m n F | r ≤ A.rank} := by
-  classical
-  rw [isOpen_iff_mem_nhds]
-  intro A hA
-  obtain ⟨L,R,h⟩ := rank_compression A
-  have hf : Continuous (fun X : Matrix m n F => (L * X * R).det) := by fun_prop
-  let O := (fun X : Matrix m n F => (L * X * R).det) ⁻¹' ({0} : Set F)ᶜ
-  have hm : A ∈ O := by
-    change (L*A*R).det ≠ 0
-    rw [h,Matrix.det_one]
-    exact one_ne_zero
-  apply Filter.mem_of_superset ((isClosed_singleton.isOpen_compl.preimage hf).mem_nhds hm)
-  intro X hX
-  have hx : (L*X*R).det ≠ 0 := hX
-  have hr := Matrix.rank_of_det_ne_zero hx
-  rw [Fintype.card_fin] at hr
-  exact hA.trans (hr.symm.le.trans ((Matrix.rank_mul_le_left (L*X) R).trans
-    (Matrix.rank_mul_le_right L X)))
+/-- Rank superlevels are open, by the existing rank-by-minors theorem. -/
+theorem isOpen_le_rank (r : ℕ) : IsOpen {A : Matrix m n F | r ≤ A.rank} := by
+  have he : ({A : Matrix m n F | r ≤ A.rank} : Set (Matrix m n F)) =
+      ⋃ f : Fin r → m, ⋃ g : Fin r → n, {A | (A.submatrix f g).det ≠ 0} := by
+    ext A
+    simpa only [Set.mem_ofPred_eq,Set.mem_iUnion] using Matrix.le_rank_iff_minor A r
+  rw [he]
+  apply isOpen_iUnion
+  intro f
+  apply isOpen_iUnion
+  intro g
+  have hc : Continuous (fun A : Matrix m n F => A.submatrix f g) := by
+    apply continuous_matrix
+    intro i j
+    exact (continuous_apply (g j)).comp (continuous_apply (f i))
+  exact (isClosed_eq (continuous_id.matrix_det.comp hc) continuous_const).isOpen_compl
 
 end RankTopology
 

@@ -102,6 +102,10 @@ theorem twistedSeries_smooth (ψ : U →* ℂˣ) (hψ : IsOpen (ψ.ker : Set U))
   isSmooth_inverseCharacterTwist (G := U) (V := Vπ) ψ _ hψ
     (fun f => (unramifiedPrincipalSeries_isSmooth v α f).preimage continuous_subtype_val)
 
+theorem twistedSeries_apply (ψ : U →* ℂˣ) (u : U) (f : Vπ) :
+    twistedSeries v α ψ u f =
+      ((ψ u)⁻¹ : ℂˣ).val • unramifiedPrincipalSeries v α u.val f := rfl
+
 theorem twistedSeries_value (ψ : U →* ℂˣ) (u : U) (g : Gv) (f : Vπ) :
     value v α g (twistedSeries v α ψ u f) =
       (((ψ u)⁻¹ : ℂˣ) : ℂ) * value v α (g * u.val) f := rfl
