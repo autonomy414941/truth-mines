@@ -3,11 +3,13 @@ module
 
 public import TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.RealIwasawa
 public import TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.PositiveBorelHaar
-public import TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.FactorHaar
+public import TruthMines.Core.MeasureTheory.FactorizationHaar
 public import TruthMines.Core.MeasureTheory.OrthogonalHaar
 
 import Mathlib.Tactic.Group
 import Mathlib.MeasureTheory.Measure.WithDensity
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import TruthMines.Core.MeasureTheory.GaugeTheory.CompactHomogeneousHaar
 
 /-!
 # The normalized Iwasawa integration formula for real GL
@@ -27,6 +29,7 @@ set_option autoImplicit false
 
 open TruthMines.Core.NumberTheory.Automorphic TruthMines.Core.OrthogonalHaar
 open TruthMines.Core.LinearAlgebra TruthMines.Core.LinearAlgebra.GeneralLinear
+open TruthMines.Core.HaarFactorization
 open Matrix Set Topology MeasureTheory MeasureTheory.Measure TopologicalSpace
 open scoped Matrix ENNReal
 
@@ -36,10 +39,6 @@ def orthToGL (n : ℕ) : Orth n →* Gn n ℝ :=
   MonoidHom.toHomUnits (Matrix.orthogonalGroup (Fin n) ℝ).subtype
 
 @[simp] theorem orthToGL_val (n : ℕ) (k : Orth n) : (orthToGL n k).val = k.val := rfl
-
-theorem orthToGL_injective (n : ℕ) : Function.Injective (orthToGL n) := by
-  intro x y h
-  exact Subtype.ext (congrArg Units.val h)
 
 theorem orthToGL_continuous (n : ℕ) : Continuous (orthToGL n) := by
   apply (generalLinearGroup_val_isEmbedding (F := ℝ) n).isInducing.continuous_iff.mpr
@@ -341,6 +340,16 @@ def realGLHaar (n : ℕ) : Measure (Gn n ℝ) :=
 theorem realGLHaar_isHaar (n : ℕ) : IsHaarMeasure (realGLHaar n) :=
   realFactorMeasure_isHaar n (actualRealFactors_bijective n)
 
+/-- Every actual left Haar measure is a positive, finite rescaling of
+the normalized real Iwasawa measure. -/
+theorem isHaarMeasure_eq_smul_realGLHaar (n : ℕ) (μ : Measure (Gn n ℝ)) [IsHaarMeasure μ] :
+    ∃ c : NNReal, 0 < c ∧ μ = c • realGLHaar n := by
+  let : LocallyCompactSpace (Gn n ℝ) := realGL_locallyCompact n
+  let : SecondCountableTopology (Gn n ℝ) := generalLinearGroup_secondCountable n
+  let : IsHaarMeasure (realGLHaar n) := realGLHaar_isHaar n
+  exact ⟨haarScalarFactor μ (realGLHaar n), haarScalarFactor_pos_of_isHaarMeasure _ _,
+    isMulLeftInvariant_eq_smul _ _⟩
+
 def positiveDiagonal (n : ℕ) : Set (Fin n → ℝ) := {a | ∀ i, 0 < a i}
 
 theorem isOpen_positiveDiagonal (n : ℕ) : IsOpen (positiveDiagonal n) := by
@@ -430,7 +439,7 @@ theorem upperDensity_raw {n : ℕ} (a : positiveDiagonal n) (x : UpperCoordinate
       ENNReal.ofReal (∏ j : Fin n, ∏ i : Fin (j.val + 1), a.val (columnIndex j i))⁻¹
   simp only [h]
 
-theorem realPositiveBorel_raw_lintegral {n : ℕ}
+private theorem realPositiveBorel_raw_lintegral_columns {n : ℕ}
     (f : positiveBorel n → ℝ≥0∞) (hf : Measurable f) :
     (∫⁻ b, f b ∂realPositiveBorelHaar n) =
       ∫⁻ a, ENNReal.ofReal ((2 : ℝ)^n * (diagonalJacobian a.val)⁻¹) *
@@ -465,28 +474,32 @@ theorem realPositiveBorel_raw_lintegral {n : ℕ}
       exact lintegral_const_mul _ (hf.comp
         (e.symm.continuous.measurable.comp (measurable_const.prodMk measurable_id)))
 
+/-- The positive Borel Haar formula in ordinary upper matrix entries.
+This is the zero-based weight ∏ aᵢ⁻⁽ⁿ⁻ⁱ⁾, with signed-torus normalization. -/
+theorem realPositiveBorel_raw_lintegral {n : ℕ}
+    (f : positiveBorel n → ℝ≥0∞) (hf : Measurable f) :
+    (∫⁻ b, f b ∂realPositiveBorelHaar n) =
+      ∫⁻ a, ENNReal.ofReal ((2 : ℝ)^n * (∏ i : Fin n, a.val i ^ (n - i.val))⁻¹) *
+        (∫⁻ x, f ((rawBorelHomeomorph n).symm (a,x)) ∂volume) ∂positiveDiagonalLebesgue n := by
+  rw [realPositiveBorel_raw_lintegral_columns f hf]
+  apply lintegral_congr
+  intro a
+  let b := (rawBorelHomeomorph n).symm (a, 0)
+  have hb (i : Fin n) : b.val.val i i = a.val i := by
+    rw [← rawBorelHomeomorph_fst n b, show rawBorelHomeomorph n b = (a, 0) from
+      (rawBorelHomeomorph n).apply_symm_apply _]
+  have he : diagonalJacobian a.val = columnJacobian b.val := by
+    simp only [diagonalJacobian, columnJacobian, hb]
+  simp only [he, columnJacobian_eq_diagPowers, hb]
+
 theorem realCompactHaar_invInvariant (n : ℕ) : IsInvInvariant (realCompactHaar n) := by
-  let : SecondCountableTopology (Gn n ℝ) := generalLinearGroup_secondCountable n
   let K := orthInGL n
   let : CompactSpace K := isCompact_iff_compactSpace.mp (isCompact_orthInGL n)
-  let : SecondCountableTopology K :=
-    (isCompact_orthInGL n).isClosed.isClosedEmbedding_subtypeVal.isEmbedding.secondCountableTopology
   let : BorelSpace K := inferInstanceAs (BorelSpace {g : Gn n ℝ // g ∈ orthInGL n})
-  let : MeasurableMul₂ K := ⟨continuous_mul.measurable⟩
-  let : MeasurableInv K := ⟨continuous_inv.measurable⟩
-  let C : PositiveCompacts K := ⟨⟨univ, isCompact_univ⟩, by simp⟩
-  let μ : Measure K := realCompactHaar n
-  let : IsHaarMeasure μ := realCompactHaar_isHaar n
-  let : IsProbabilityMeasure μ := realCompactHaar_isProbability n
-  let : IsMulRightInvariant μ :=
-    ⟨fun k => map_compactSubgroup_mul_right μ ⊤
-      (by simpa only [Subgroup.coe_top] using (isCompact_univ : IsCompact (univ : Set K))) C
-      ⟨k, Subgroup.mem_top k⟩⟩
-  let : IsMulLeftInvariant μ.inv := inferInstance
-  have hμ : μ.inv (C : Set K) = μ (C : Set K) := by
-    change μ.inv univ = μ univ
-    simp
-  exact ⟨(haarMeasure_unique μ.inv C).trans (hμ ▸ (haarMeasure_unique μ C).symm)⟩
+  let : IsHaarMeasure (realCompactHaar n) := realCompactHaar_isHaar n
+  let : IsProbabilityMeasure (realCompactHaar n) := realCompactHaar_isProbability n
+  exact TruthMines.Core.MeasureTheory.GaugeTheory.CompactHarmonic.Homogeneous.compactHaarInvInvariant
+    (realCompactHaar n)
 
 /-- The native diagonal element for positive real torus coordinates. -/
 def positiveDiagonalGL {n : ℕ} (a : positiveDiagonal n) : Gn n ℝ :=
@@ -547,7 +560,7 @@ theorem realPositiveBorel_iwasawa_lintegral {n : ℕ}
     (∫⁻ b, f b ∂realPositiveBorelHaar n) =
       ∫⁻ a, realIwasawaDensity a * (∫⁻ u, f (realBorelOfNA a u) ∂volume)
         ∂positiveDiagonalLebesgue n := by
-  rw [realPositiveBorel_raw_lintegral f hf]
+  rw [realPositiveBorel_raw_lintegral_columns f hf]
   apply lintegral_congr
   intro a
   let F := fun x : UpperCoordinates n => f ((rawBorelHomeomorph n).symm (a,x))
@@ -653,5 +666,86 @@ theorem realIwasawaMap_measurePreserving (n : ℕ) :
   ext s hs
   simpa only [lintegral_indicator_fun_one hs] using h (measurable_const.indicator hs :
     Measurable (s.indicator fun _ : Gn n ℝ => (1 : ℝ≥0∞)))
+
+/-- The ordinary strict upper entries differ from the unitriangular entries by
+column multiplication by the positive diagonal. This makes the two coordinate
+systems homeomorphic. -/
+def realBorelNAHomeomorph (n : ℕ) : positiveDiagonal n × UpperCoordinates n ≃ₜ positiveBorel n := by
+  let scale : (positiveDiagonal n × UpperCoordinates n) ≃ₜ
+      (positiveDiagonal n × UpperCoordinates n) := {
+    toFun p := (p.1, strictScale p.1.val p.2)
+    invFun p := (p.1, fun r => (p.1.val r.val.2)⁻¹ * p.2 r)
+    left_inv p := by
+      apply Prod.ext
+      · rfl
+      · funext r
+        change (p.1.val r.val.2)⁻¹ * (p.1.val r.val.2 * p.2 r) = _
+        rw [← mul_assoc, inv_mul_cancel₀ (p.1.property r.val.2).ne', one_mul]
+    right_inv p := by
+      apply Prod.ext
+      · rfl
+      · funext r
+        change p.1.val r.val.2 * ((p.1.val r.val.2)⁻¹ * p.2 r) = _
+        rw [← mul_assoc, mul_inv_cancel₀ (p.1.property r.val.2).ne', one_mul]
+    continuous_toFun := continuous_fst.prodMk
+      (continuous_pi fun r => ((continuous_apply r.val.2).comp
+        (continuous_subtype_val.comp continuous_fst)).mul ((continuous_apply r).comp continuous_snd))
+    continuous_invFun := continuous_fst.prodMk (continuous_pi fun r => by
+      have hc : Continuous (fun p : positiveDiagonal n × UpperCoordinates n => p.1.val r.val.2) :=
+        (continuous_apply r.val.2).comp (continuous_subtype_val.comp continuous_fst)
+      exact (hc.inv₀ (fun p => (p.1.property r.val.2).ne')).mul
+        ((continuous_apply r).comp continuous_snd)) }
+  exact scale.trans (rawBorelHomeomorph n).symm
+
+theorem realBorelNAHomeomorph_apply {n : ℕ} (a : positiveDiagonal n) (u : UpperCoordinates n) :
+    realBorelNAHomeomorph n (a,u) = realBorelOfNA a u :=
+  (realBorelOfNA_eq_raw a u).symm
+
+/-- The native positive real Iwasawa factors, including uniqueness and
+continuous dependence of all coordinates on the matrix. -/
+def realIwasawaHomeomorph (n : ℕ) :
+    positiveDiagonal n × (UpperCoordinates n × orthInGL n) ≃ₜ Gn n ℝ := by
+  let A : positiveDiagonal n × (UpperCoordinates n × orthInGL n) ≃ₜ
+      (positiveDiagonal n × UpperCoordinates n) × orthInGL n :=
+    ⟨(Equiv.prodAssoc _ _ _).symm,
+      (continuous_fst.prodMk continuous_snd.fst).prodMk continuous_snd.snd,
+      continuous_fst.fst.prodMk (continuous_fst.snd.prodMk continuous_snd)⟩
+  let Ki : orthInGL n ≃ₜ orthInGL n :=
+    ⟨⟨Inv.inv, Inv.inv, inv_involutive, inv_involutive⟩,continuous_inv,continuous_inv⟩
+  exact A.trans (((realBorelNAHomeomorph n).prodCongr Ki).trans
+    (realFactorHomeomorph n (actualRealFactors_bijective n)))
+
+@[simp] theorem realIwasawaHomeomorph_apply (n : ℕ)
+    (p : positiveDiagonal n × (UpperCoordinates n × orthInGL n)) :
+    realIwasawaHomeomorph n p = realIwasawaMap n p := by
+  change (realBorelNAHomeomorph n (p.1,p.2.1)).val * (p.2.2.val⁻¹)⁻¹ = _
+  rw [realBorelNAHomeomorph_apply, inv_inv]
+  rfl
+
+/-- The factor coordinates are a measure-preserving homeomorphism, so the
+nonnegative formula also transports genuine integrability and Bochner integrals. -/
+theorem realIwasawaHomeomorph_measurePreserving (n : ℕ) :
+    MeasurePreserving (realIwasawaHomeomorph n) (realIwasawaProductMeasure n) (realGLHaar n) := by
+  have h : (realIwasawaHomeomorph n : _ → _) = realIwasawaMap n :=
+    funext (realIwasawaHomeomorph_apply n)
+  rw [h]
+  exact realIwasawaMap_measurePreserving n
+
+/-- Native integrability is equivalent to integrability in the exact
+weighted real Iwasawa coordinates. -/
+theorem realGLHaar_integrable_iff (n : ℕ) {E : Type*} [NormedAddCommGroup E] (f : Gn n ℝ → E) :
+    Integrable f (realGLHaar n) ↔
+      Integrable (f ∘ realIwasawaHomeomorph n) (realIwasawaProductMeasure n) :=
+  ((realIwasawaHomeomorph_measurePreserving n).integrable_comp_emb
+    (realIwasawaHomeomorph n).isOpenEmbedding.measurableEmbedding).symm
+
+/-- Bochner integration transports to the same product measure; in
+particular this is the complex-valued formula used by local zeta integrals. -/
+theorem realGLHaar_integral (n : ℕ) {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (f : Gn n ℝ → E) :
+    (∫ g, f g ∂realGLHaar n) =
+      ∫ p, f (realIwasawaHomeomorph n p) ∂realIwasawaProductMeasure n :=
+  ((realIwasawaHomeomorph_measurePreserving n).integral_comp
+    (realIwasawaHomeomorph n).isOpenEmbedding.measurableEmbedding f).symm
 
 end TruthMines.Core.NumberTheory.Automorphic.RealWhittaker

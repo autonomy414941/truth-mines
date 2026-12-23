@@ -176,7 +176,7 @@ claimed here.
 ## Real Iwasawa factorization and Haar integration
 
 [RealWhittaker/RealIwasawa.lean](RealWhittaker/RealIwasawa.lean) proves
-existence and uniqueness of the upper-unipotent, strictly positive diagonal,
+existence of the upper-unipotent, strictly positive diagonal,
 and orthogonal factors of every actual real invertible matrix. Its diagonal
 is recovered from the trailing row Gram volumes used by the real spherical
 inducing vector. The upper unipotent is the existing long-cell subgroup with
@@ -192,7 +192,22 @@ orthogonal factor; the second product is the inverse Borel modulus.
 `realIwasawaMap_measurePreserving` states the full pushforward equality and
 `realGLHaar_iwasawa_lintegral` gives the corresponding Tonelli formula. The
 same normalization is available in ordinary positive upper-triangular
-entries via `realPositiveBorel_raw_lintegral`.
+entries via `realPositiveBorel_raw_lintegral`, with weight
+`2ⁿ ∏ᵢ aᵢ^{−(n−i)}` (zero-based indices).
+`realIwasawaHomeomorph` gives uniqueness and continuous dependence of the
+three factors; `realGLHaar_integrable_iff` and `realGLHaar_integral`
+transport genuine Bochner integrability and integration.
+
+[RealWhittaker/RealGLHaarSymmetry.lean](RealWhittaker/RealGLHaarSymmetry.lean)
+proves right invariance, inversion invariance, and transpose invariance
+for the same Haar normalization. For a left orthogonal-invariant integrand,
+`realGLHaar_lower_lintegral` gives the transposed upper-entry formula.
+The absolute determinant of multiplication
+on the full matrix space is the same on both sides. The result uses the
+probability compact-factor convention, not unscaled determinant-weighted
+matrix Lebesgue measure. Transport to a real Core place uses
+`Infinity.equivReal`, consistently with `Thesis.Place.dx_real`;
+this place transport is not part of the package.
 
 This is the real case of
 [Humphries, *Archimedean Newform Theory for GL(n)*, §2.1.4](https://www.cambridge.org/core/journals/journal-of-the-institute-of-mathematics-of-jussieu/article/archimedean-newform-theory-for-operatorname-mathrm-gln/5B8EF22457D0AAB4E6282B6ABEAC5032).

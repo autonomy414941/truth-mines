@@ -20,7 +20,7 @@ set_option autoImplicit false
 open MeasureTheory MeasureTheory.Measure Set Topology TopologicalSpace
 open scoped Pointwise
 
-namespace TruthMines.Core.NumberTheory.Automorphic.RealWhittaker
+namespace TruthMines.Core.HaarFactorization
 
 variable {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
 
@@ -173,4 +173,4 @@ theorem factorization_pushforward_isHaar (H K : Subgroup G) [BorelSpace (H × K)
   rw [hProdMap]
   exact IsHaarMeasure.smul μ (ENNReal.inv_ne_zero.mpr hctop) (ENNReal.inv_ne_top.mpr hc)
 
-end TruthMines.Core.NumberTheory.Automorphic.RealWhittaker
+end TruthMines.Core.HaarFactorization

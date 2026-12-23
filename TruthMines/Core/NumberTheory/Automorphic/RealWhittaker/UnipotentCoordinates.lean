@@ -1,6 +1,9 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
+/- The shared real matrix algebra comes from Truth Mines commit
+   71d869b0502fca73dc63a928e20e9e1183920103 (real Whittaker work). -/
+
 public import TruthMines.Core.LinearAlgebra.Unitriangular.Basic
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.UnipotentLevels
 

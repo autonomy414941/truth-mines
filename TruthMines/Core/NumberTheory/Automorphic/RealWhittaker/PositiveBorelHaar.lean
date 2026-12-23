@@ -8,7 +8,7 @@ public import TruthMines.Core.NumberTheory.Automorphic.LocalMeasure
 public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 
 import Mathlib.LinearAlgebra.Matrix.Block
-import Mathlib.MeasureTheory.Measure.WithDensity
+import TruthMines.Core.MeasureTheory.WithDensityMap
 
 /-!
 # Haar measure in the ordinary entries of the real positive Borel
@@ -358,14 +358,6 @@ theorem upperDensity_one (n : ℕ) : upperDensity (1 : positiveBorel n) = 1 := b
 def upperWeightedMeasure (n : ℕ) : Measure (positiveBorel n) :=
   (upperAddMeasure n).withDensity upperDensity
 
-private theorem map_weighted_equiv {X : Type*} [MeasurableSpace X] (e : X ≃ᵐ X)
-    (μ : Measure X) {f : X → ℝ≥0∞} (hf : Measurable f) :
-    (μ.withDensity f).map e = (μ.map e).withDensity (f ∘ e.symm) := by
-  ext S hS
-  rw [Measure.map_apply e.measurable hS, withDensity_apply _ (e.measurable hS),
-    withDensity_apply _ hS, setLIntegral_map hS (hf.comp e.symm.measurable) e.measurable]
-  simp
-
 theorem upperWeightedMeasure_isMulLeftInvariant (n : ℕ) :
     IsMulLeftInvariant (upperWeightedMeasure n) := by
   constructor
@@ -373,7 +365,7 @@ theorem upperWeightedMeasure_isMulLeftInvariant (n : ℕ) :
   let e := MeasurableEquiv.mulLeft g
   change ((upperAddMeasure n).withDensity upperDensity).map e =
     (upperAddMeasure n).withDensity upperDensity
-  rw [map_weighted_equiv e _ (upperDensity_measurable n)]
+  rw [TruthMines.Core.MeasureTransport.map_withDensity_equiv e _ (upperDensity_measurable n)]
   change ((upperAddMeasure n).map (g * ·)).withDensity
     (fun h => upperDensity (g⁻¹ * h)) = _
   rw [map_upperAddMeasure_mul_left]

@@ -1,4 +1,8 @@
+/- SPDX-License-Identifier: MIT -/
 module
+
+/- The shared real matrix algebra comes from Truth Mines commit
+   71d869b0502fca73dc63a928e20e9e1183920103 (real Whittaker work). -/
 public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import Mathlib.LinearAlgebra.Matrix.Block
@@ -116,26 +120,5 @@ theorem diagonalCoordinate_upper (b g:GL)(upper:(b:Mat).IsUpperTriangular)(i:Ix)
   rw [flagVolume_left_upper _ weak _ _ upper,flagVolume_left_upper _ strict _ _ upper,prod,abs_mul]
   field_simp
 
-/-- Half the sum of the positive roots at coordinate i (indexed starting from zero). -/
-def rootShift (i:Ix):ℂ:=((n:ℂ)-1)/2-(i.val:ℂ)
-
-def sphericalVector (a:Ix→ℂ)(g:GL):ℂ:=
-  ∏i:Ix,(diagonalCoordinate g i:ℂ)^(a i+rootShift i)
-@[simp] theorem sphericalVector_one (a:Ix→ℂ):sphericalVector a (1:GL)=1:=by simp [sphericalVector]
-
-theorem sphericalVector_right_orthogonal (a:Ix→ℂ)(g k:GL)(hk:(k:Mat)∈Matrix.orthogonalGroup Ix ℝ):
-    sphericalVector a (g*k)=sphericalVector a g:=by
-  unfold sphericalVector diagonalCoordinate
-  simp only [flagVolume_right_orthogonal _ g k hk]
-
-theorem sphericalVector_left_upper (a:Ix→ℂ)(b g:GL)(upper:(b:Mat).IsUpperTriangular):
-    sphericalVector a (b*g)=(∏i:Ix,((|(b:Mat) i i|:ℝ):ℂ)^(a i+rootShift i))*sphericalVector a g:=by
-  unfold sphericalVector
-  rw [←Finset.prod_mul_distrib]
-  apply Finset.prod_congr rfl
-  intro i _
-  rw [diagonalCoordinate_upper _ _ upper]
-  rw [Complex.ofReal_mul]
-  exact Complex.mul_cpow_ofReal_nonneg (abs_nonneg _) (diagonalCoordinate_pos _ _).le _
 end TruthMines.Core.NumberTheory.Automorphic.RealWhittaker
 end
