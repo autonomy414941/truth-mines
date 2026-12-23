@@ -34,11 +34,14 @@ local notation "GLR[" n "]" => Gn n ℝ
 private instance (n : ℕ) : LocallyCompactSpace (Mat[n]) :=
   inferInstanceAs (LocallyCompactSpace (Fin n → Fin n → ℝ))
 
-private def realMatrixMeasure (n : ℕ) : Measure (Mat[n]) :=
-  addHaarMeasure (Classical.choice (inferInstance : Nonempty (PositiveCompacts (Mat[n]))))
+/-- Entrywise Lebesgue measure on real matrices, with the usual
+self-dual normalization in each real entry. -/
+abbrev realMatrixMeasure (n : ℕ) : Measure (Mat[n]) :=
+  (volume : Measure (Fin n → Fin n → ℝ))
 
 private instance (n : ℕ) : IsAddHaarMeasure (realMatrixMeasure n) := by
-  unfold realMatrixMeasure
+  let : IsAddHaarMeasure (volume : Measure (Fin n → ℝ)) := isAddHaarMeasure_volume_pi (Fin n)
+  change IsAddHaarMeasure (Measure.pi fun _ : Fin n => (volume : Measure (Fin n → ℝ)))
   infer_instance
 
 private theorem det_realMatrix_mulRight {n : ℕ} (g : GLR[n]) :
@@ -73,7 +76,9 @@ private theorem det_realMatrix_mulLeft {n : ℕ} (g : GLR[n]) :
   change _ = _
   simp [gt]
 
-private def realGLDensity {n : ℕ} (g : GLR[n]) : ℝ≥0∞ :=
+/-- The real determinant density, also the scaling factor for the
+pushforward of entry volume by either multiplication map. -/
+def realGLDensity {n : ℕ} (g : GLR[n]) : ℝ≥0∞ :=
   ENNReal.ofReal (|g.val.det|⁻¹ ^ n)
 
 private theorem realGLDensity_pos {n : ℕ} (g : GLR[n]) : 0 < realGLDensity g := by
@@ -105,7 +110,9 @@ private theorem map_realMatrix_linear {n : ℕ} (L : Mat[n] →ₗ[ℝ] Mat[n]) 
   let : IsAddHaarMeasure μ := inferInstanceAs (IsAddHaarMeasure (realMatrixMeasure n))
   exact map_linearMap_addHaar_eq_smul_addHaar μ (f := T) hL
 
-private theorem map_realMatrix_mulRight {n : ℕ} (g : GLR[n]) :
+/-- Right multiplication pushes entry volume forward with inverse
+determinant modulus to the power given by the number of rows. -/
+theorem map_realMatrix_mulRight {n : ℕ} (g : GLR[n]) :
     (realMatrixMeasure n).map (g.mulRightLinearEquiv ℝ) =
       realGLDensity g • (realMatrixMeasure n) := by
   have h : (g.mulRightLinearEquiv ℝ).toLinearMap.det ≠ 0 := by
@@ -116,7 +123,9 @@ private theorem map_realMatrix_mulRight {n : ℕ} (g : GLR[n]) :
   rw [hl, det_realMatrix_mulRight, abs_inv, abs_pow, ← inv_pow]
   rfl
 
-private theorem map_realMatrix_mulLeft {n : ℕ} (g : GLR[n]) :
+/-- Left multiplication pushes entry volume forward with inverse
+determinant modulus to the power given by the number of columns. -/
+theorem map_realMatrix_mulLeft {n : ℕ} (g : GLR[n]) :
     (realMatrixMeasure n).map (g.mulLeftLinearEquiv ℝ (Mat[n])) =
       realGLDensity g • (realMatrixMeasure n) := by
   have h : (g.mulLeftLinearEquiv ℝ (Mat[n])).toLinearMap.det ≠ 0 := by
@@ -131,7 +140,9 @@ private theorem map_realMatrix_mulLeft {n : ℕ} (g : GLR[n]) :
 theorem realGL_chart (n : ℕ) : IsOpenEmbedding (fun g : GLR[n] => g.val) :=
   Units.isOpenEmbedding_val
 
-private def realGLAddMeasure (n : ℕ) : Measure (GLR[n]) :=
+/-- Entry Lebesgue restricted along the open embedding of invertible
+matrices into all matrices. -/
+def realGLAddMeasure (n : ℕ) : Measure (GLR[n]) :=
   (realMatrixMeasure n).comap (fun g : GLR[n] => g.val)
 
 private theorem realGLAddMeasure_relative {n : ℕ}
@@ -161,7 +172,10 @@ private theorem realGLAddMeasure_relative {n : ℕ}
   change ((realMatrixMeasure n).map L) (j '' S) = _
   rw [hC, Measure.smul_apply, Measure.smul_apply, hj.comap_apply]
 
-private def realGLWeighted (n : ℕ) : Measure (GLR[n]) :=
+/-- Multiplicative Haar on the actual real general linear group from
+entrywise Lebesgue and the density |det|⁻ⁿ, before the compact
+Iwasawa normalization has been imposed. -/
+def realGLWeighted (n : ℕ) : Measure (GLR[n]) :=
   (realGLAddMeasure n).withDensity realGLDensity
 
 private theorem realGLWeighted_preserved {n : ℕ} (g : GLR[n]) (e : GLR[n] ≃ᵐ GLR[n])
@@ -212,25 +226,51 @@ private theorem realGLWeighted_isHaar (n : ℕ) : IsHaarMeasure (realGLWeighted 
     lt_top_of_isCompact := fun S hS => hS.measure_lt_top
     toIsOpenPosMeasure := hop }
 
-theorem realGLHaar_rightInvariant (n : ℕ) : IsMulRightInvariant (realGLHaar n) := by
+/-- The canonical compact-normalized Haar is a finite scalar multiple
+of the entrywise determinant-density Haar. -/
+theorem exists_realGLHaar_eq_smul_matrixDensity (n : ℕ) :
+    ∃ c : ℝ≥0∞, c ≠ ∞ ∧ realGLHaar n = c • realGLWeighted n := by
   let : LocallyCompactSpace (GLR[n]) := (realGL_chart n).locallyCompactSpace
   let : SecondCountableTopology (GLR[n]) := generalLinearGroup_secondCountable n
   let μ := realGLHaar n
   let ν := realGLWeighted n
   let : IsHaarMeasure μ := realGLHaar_isHaar n
   let : IsHaarMeasure ν := realGLWeighted_isHaar n
-  let : IsMulRightInvariant ν := realGLWeighted_right n
   let C : PositiveCompacts (GLR[n]) := Classical.choice inferInstance
   have hC : ν (C : Set _) ≠ 0 :=
     (measure_pos_of_nonempty_interior _ C.interior_nonempty).ne'
-  have hνTop : ν (C : Set _) ≠ ⊤ := C.isCompact.measure_lt_top.ne
-  have h : μ = (μ C / ν C) • ν := measure_eq_div_smul μ ν hC hνTop
-  change IsMulRightInvariant μ
-  rw [h]
+  have hνTop : ν (C : Set _) ≠ ∞ := C.isCompact.measure_lt_top.ne
+  have hμTop : μ (C : Set _) ≠ ∞ := C.isCompact.measure_lt_top.ne
+  refine ⟨μ C / ν C, ?_, measure_eq_div_smul μ ν hC hνTop⟩
+  rw [div_eq_mul_inv]
+  exact ENNReal.mul_ne_top hμTop (ENNReal.inv_ne_top.mpr hC)
+
+/-- Inserting exactly |det|ⁿ cancels the density in a Bochner integral. -/
+theorem realGLWeighted_integral_matrix {n : ℕ} (F : Mat[n] → ℂ) :
+    (∫ g : GLR[n], (|g.val.det| ^ n : ℝ) • F g.val ∂realGLWeighted n) =
+      ∫ A in Set.range (fun g : GLR[n] => g.val), F A ∂realMatrixMeasure n := by
+  let e := realGL_chart n
+  let f : GLR[n] → Mat[n] := fun g => g.val
+  have hmap : MeasurePreserving f (realGLAddMeasure n)
+      ((realMatrixMeasure n).restrict (Set.range f)) := by
+    refine ⟨e.continuous.measurable, ?_⟩
+    exact e.measurableEmbedding.map_comap (realMatrixMeasure n)
+  rw [realGLWeighted, integral_withDensity_eq_integral_toReal_smul
+    (realGLDensity_measurable n) (Filter.Eventually.of_forall fun _ => ENNReal.ofReal_lt_top)]
+  have hF : (fun g : GLR[n] => (realGLDensity g).toReal •
+      ((|g.val.det| ^ n : ℝ) • F g.val)) = F ∘ f := by
+    funext g
+    rw [realGLDensity, ENNReal.toReal_ofReal (by positivity), smul_smul, inv_pow,
+      inv_mul_cancel₀ (pow_ne_zero _ (abs_pos.mpr g.det_ne_zero).ne'), one_smul]
+    rfl
+  rw [hF]
+  exact hmap.integral_comp e.measurableEmbedding F
+
+theorem realGLHaar_rightInvariant (n : ℕ) : IsMulRightInvariant (realGLHaar n) := by
+  let : IsMulRightInvariant (realGLWeighted n) := realGLWeighted_right n
+  obtain ⟨c, -, hc⟩ := exists_realGLHaar_eq_smul_matrixDensity n
+  rw [hc]
   infer_instance
-
-
-
 
 /-- On a unimodular real matrix group, inversion preserves the Iwasawa normalization. -/
 theorem realGLHaar_invInvariant (n : ℕ) : IsInvInvariant (realGLHaar n) := by
