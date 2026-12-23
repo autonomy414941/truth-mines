@@ -291,16 +291,20 @@ theorem collisionOperator_congr {g : E → ℝ} (h : f =ᵐ[volume] g) :
   filter_upwards [h'] with v hv
   exact integral_congr_ae hv
 
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- Gain and loss balance in every collision between particles of a Maxwellian gas. -/
+theorem netFlux_maxwellian (ρ : ℝ) (u : E) (T : ℝ) (x : Collision E) :
+    K.netFlux (maxwellian ρ u T) x = 0 := by
+  rw [netFlux, flux_scatter, flux, ← mul_sub]
+  have := maxwellian_collide ρ u T (norm_apse x) x.1
+  change K.weight x * (maxwellian ρ u T (collide (x.2 : E) x.1).1 *
+    maxwellian ρ u T (collide (x.2 : E) x.1).2 - _) = 0
+  rw [this, sub_self, mul_zero]
+
 /-- The collision operator vanishes on Maxwellians. -/
 theorem collisionOperator_maxwellian (ρ : ℝ) (u : E) (T : ℝ) (v : E) :
     K.collisionOperator (maxwellian ρ u T) v = 0 := by
-  have e : ∀ x : Collision E, K.netFlux (maxwellian ρ u T) x = 0 := fun x => by
-    rw [netFlux, flux_scatter, flux, ← mul_sub]
-    have := maxwellian_collide ρ u T (norm_apse x) x.1
-    change K.weight x * (maxwellian ρ u T (collide (x.2 : E) x.1).1 *
-      maxwellian ρ u T (collide (x.2 : E) x.1).2 - _) = 0
-    rw [this, sub_self, mul_zero]
-  simp [collisionOperator, e]
+  simp [collisionOperator, K.netFlux_maxwellian]
 
 /-- **Equilibria of the Boltzmann equation.** For an admissible density in dimension at least two and
 a positive kernel of at most linear growth, the following are equivalent: the entropy production
