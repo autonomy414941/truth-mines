@@ -1,6 +1,6 @@
 module
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Deligne
-public import TruthMines.Core.NumberTheory.Transcendence.Shared.Wave
+public import TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.RealGaussian
 public import Mathlib.MeasureTheory.Function.JacobianOneDim
 public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 /-! # The real log-Gaussian Mellin transform in the Godement row integral -/
@@ -31,19 +31,9 @@ private theorem exp_substitution (s:ℂ)(t:ℝ):
     rw [←Complex.cpow_add _ _ nz];congr 1;ring
   rw [H,exp_cpow_real];rfl
 
-private theorem positiveGaussian_integrable {s:ℂ}(hs:0<s.re):
-    IntegrableOn (fun x:ℝ=>(x:ℂ)^(s-1)*(Real.exp (-Real.pi*x^2):ℂ)) (Ioi 0):=by
-  have h:=integrableOn_rpow_mul_exp_neg_mul_sq Real.pi_pos (s:=s.re-1) (by linarith)
-  have hm:AEStronglyMeasurable (fun x:ℝ=>(x:ℂ)^(s-1)*(Real.exp (-Real.pi*x^2):ℂ))
-      (volume.restrict (Ioi 0)):=by fun_prop
-  refine (integrable_norm_iff hm).mp (h.congr ?_)
-  filter_upwards [ae_restrict_mem measurableSet_Ioi] with x hx
-  rw [norm_mul,Complex.norm_cpow_eq_rpow_re_of_pos hx,Complex.norm_real,
-    Real.norm_eq_abs,abs_of_pos (Real.exp_pos _)]
-  simp
-
 theorem integrable_logGaussian {s:ℂ}(hs:0<s.re):Integrable (logGaussianDensity s):=by
-  have ee:=positiveGaussian_integrable hs
+  have ee : IntegrableOn (fun x:ℝ=>(x:ℂ)^(s-1)*(Real.exp (-Real.pi*x^2):ℂ)) (Ioi 0) :=
+    (integrable_indicator_iff measurableSet_Ioi).mp (GodementJacquet.realTateGaussian_integrable hs)
   have im:Real.exp '' (univ:Set ℝ)=Ioi 0:=by simp [Real.range_exp]
   rw [←im] at ee
   have h:=(integrableOn_image_iff_integrableOn_abs_deriv_smul MeasurableSet.univ

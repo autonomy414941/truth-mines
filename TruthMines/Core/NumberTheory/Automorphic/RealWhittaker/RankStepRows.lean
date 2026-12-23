@@ -58,9 +58,6 @@ theorem rankStep_diag_mul_upper (v:Fin n→ℝ):
   change (rankStepDiagonal v i:ℝ)*((rankStepDiagonal v i:ℝ)⁻¹*rankStepFactor v i j)=_
   rw [←mul_assoc,mul_inv_cancel₀ (rankStepDiagonal v i).ne_zero,one_mul]
 
-private theorem val_longestUnipotentEquiv (u:Unitriangular n ℝ):
-    ((longestUnipotentEquiv n ℝ) u).val.val=u.toMatrix:=rfl
-
 /-- Right multiplication of a unipotent matrix by a positive diagonal
 followed by left normalization rescales its individual strict upper entries. -/
 def rescaleEntries (d:Fin n→ℝˣ)(x:UpperCoordinates n):UpperCoordinates n:=
