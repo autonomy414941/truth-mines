@@ -401,6 +401,17 @@ private theorem finitePlaceGL_totallyDisconnected (n : ℕ) (v : FinPlace F) :
   exact (Units.isEmbedding_embedProduct (M := A)).isTotallyDisconnected_range.1
     (isTotallyDisconnected_of_totallyDisconnectedSpace _)
 
+/-- On the actual finite-place general linear group, the map comparison
+does not require any unrelated second intertwiner or exact pair. -/
+theorem finitePlace_smoothInduction_mapComparison (n : ℕ) (v : FinPlace F)
+    {P : Subgroup (FinitePlaceGL n v)} (hP : IsClosed (P : Set (FinitePlaceGL n v)))
+    {ρ : Representation ℂ P V} {σ : Representation ℂ P W}
+    (hρ : IsSmooth ρ) (hσ : IsSmooth σ) (f : ρ.IntertwiningMap σ) :
+    SmoothInductionMapComparison f := by
+  let : TotallyDisconnectedSpace (FinitePlaceGL n v) := finitePlaceGL_totallyDisconnected n v
+  exact smoothInduction_mapComparison hP _
+    (finitePlaceIntegralSubgroup_isCompact n v) (finitePlaceIntegralSubgroup_isOpen n v) hρ hσ f
+
 /-- The exactness and map comparison for every closed subgroup of the existing
 finite-place general linear group, with no extra choice of a compact open subgroup. -/
 theorem finitePlace_smoothInduction_exact (n : ℕ) (v : FinPlace F)
@@ -408,11 +419,9 @@ theorem finitePlace_smoothInduction_exact (n : ℕ) (v : FinPlace F)
     {ρ : Representation ℂ P V} {σ : Representation ℂ P W} {τ : Representation ℂ P U}
     (hρ : IsSmooth ρ) (hσ : IsSmooth σ) (f : ρ.IntertwiningMap σ) (g : σ.IntertwiningMap τ) :
     SmoothInductionExactness f g ∧ SmoothInductionMapComparison f := by
-  let : TotallyDisconnectedSpace (FinitePlaceGL n v) := finitePlaceGL_totallyDisconnected n v
-  have hc := finitePlaceIntegralSubgroup_isCompact n v
-  have ho := finitePlaceIntegralSubgroup_isOpen n v
-  exact ⟨smoothInduction_exact hP _ hc ho hρ f g,
-    smoothInduction_mapComparison hP _ hc ho hρ hσ f⟩
+  exact ⟨smoothInduction_exact hP _
+      (finitePlaceIntegralSubgroup_isCompact n v) (finitePlaceIntegralSubgroup_isOpen n v) hρ f g,
+    finitePlace_smoothInduction_mapComparison n v hP hρ hσ f⟩
 
 /-- On the existing unramified principal series, the smooth subspace is the whole
 locally constant space; the two induction models preserve exactly the same vectors. -/
