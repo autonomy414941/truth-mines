@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Adelic.FiniteGauge
+import TruthMines.Core.NumberTheory.EllipticArithmetic.Adelic.FiniteChoice
 
 /-!
 # Almost all finite Euler-corrected gauges have total mass one
@@ -50,6 +51,25 @@ def finiteGaugeIndexAt (W : WeierstrassCurve K) [W.IsElliptic] : ℕ :=
   let C := gaugeMinimalizingChangeAt v W
   let : (C.val • W.baseChange L).IsMinimal O := C.property
   (placeNativeSmoothReductionSubgroup v (C.val • W.baseChange L)).index
+
+/-- The smooth-reduction index computed by the native gauge is independent of
+the auxiliary minimalizing change. -/
+theorem finiteGaugeIndexAt_eq_index_of_minimalizing (W : WeierstrassCurve K) [W.IsElliptic]
+    (C : MinimalizingHeightChangeAtPPlace v W) :
+    letI : (C.val • W.baseChange L).IsMinimal O := C.property
+    finiteGaugeIndexAt v W =
+      (placeNativeSmoothReductionSubgroup v (C.val • W.baseChange L)).index := by
+  let : (C.val • W.baseChange L).IsMinimal O := C.property
+  let C₀ := gaugeMinimalizingChangeAt v W
+  have h₀ := finiteLocalGauge_univ v W C₀
+  have h₁ := finiteLocalGauge_univ v W C
+  have hm := congrArg (fun μ ↦ μ Set.univ) (finiteLocalGauge_independent v W C₀ C)
+  rw [h₀, h₁, finiteDifferentialScale_independent v W C₀ C] at hm
+  have h := congrArg ENNReal.toReal hm
+  simp only [ENNReal.toReal_mul, ENNReal.toReal_natCast] at h
+  have hs := finiteDifferentialScale_pos_finite v C.val
+  exact (Nat.cast_injective (R := ℝ))
+    (mul_right_cancel₀ (ENNReal.toReal_pos hs.1.ne' hs.2.ne).ne' h)
 
 /-- The finite local measure and its proven normalization on the original curve. -/
 structure FiniteGaugeData (W : WeierstrassCurve K) [W.IsElliptic] (z : FinPlace K) where
