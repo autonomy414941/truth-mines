@@ -93,12 +93,16 @@ theorem exists_mirabolicWhittaker_row_cut
   let _ : CompactSpace Ov := isCompact_iff_compactSpace.mp hc
   let _ : CompactSpace (Multiplicative (Fin (n + 1) → Ov)) :=
     inferInstanceAs (CompactSpace (Fin (n + 1) → Ov))
-  obtain ⟨z, hz⟩ := exists_compact_character_cut ρ hρ
+  obtain ⟨z, hz⟩ := exists_compact_character_cut (W := ℂ) ρ hρ
     (scaledMirabolicColumn v (n + 1) c) (continuous_scaledMirabolicColumn v (n + 1) c)
     (integerColumnCharacter v c y) (integerColumnCharacter_kernel_open v c y) w
   refine ⟨z, fun A => ?_⟩
   exact hz (integerColumnCharacter v c (lastMatrixRow A))
     (l ∘ₗ ρ (mirabolicLevi (n + 1) Fv A))
-    (fun b x => mirabolicWhittakerEvaluation_scaledColumn v ρ l hl c b x A)
+    (fun b x => by
+      change mirabolicWhittakerEvaluation v ρ l (ρ (scaledMirabolicColumn v (n + 1) c b) x) A =
+        (integerColumnCharacter v c (lastMatrixRow A) b).val • mirabolicWhittakerEvaluation v ρ l x A
+      rw [smul_eq_mul]
+      exact mirabolicWhittakerEvaluation_scaledColumn v ρ l hl c b x A)
 
 end TruthMines.Core.NumberTheory.Automorphic.Whittaker
