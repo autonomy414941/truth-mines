@@ -92,7 +92,7 @@ private structure NativePlaceKit (K L : Type) [Field K] [Field L] [NumberField K
   w : Place L
   N : placeScalarSource (K := K) (w := w) →+ rationalModIntegers
 
-private def pointedNormalizer {p : ℕ} [Fact p.Prime] (ι : qbar →+* Qpbar p) :
+def pointedNormalizer {p : ℕ} [Fact p.Prime] (ι : qbar →+* Qpbar p) :
     letI := incAlg hKL
     letI := galoisRel hKL
     placeScalarSource (K := K) (w := Place.fin (finPlace L ι)) →+ rationalModIntegers := by
@@ -106,7 +106,7 @@ private def pointedNormalizer {p : ℕ} [Fact p.Prime] (ι : qbar →+* Qpbar p)
   have E : A ≅ C := completionScalarTransport h
   exact pullNormalizer E.hom (pointedCompletionInvariant ι hKL)
 
-private def infiniteNormalizer (v : NumberField.InfinitePlace K) :
+def infiniteNormalizer (v : NumberField.InfinitePlace K) :
     letI := incAlg hKL
     letI := galoisRel hKL
     placeScalarSource (K := K) (w := Place.inf (lift v).val) →+ rationalModIntegers := by
