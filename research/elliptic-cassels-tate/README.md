@@ -463,3 +463,25 @@ Brauer class has already been proved to split there. The remaining
 arithmetic steps are compatibility with localization in a compositum,
 finite support, and the equality between local numerical invariants
 and the matched reciprocity values.
+
+### Relative localizations and the exceptional set for scalar Brauer classes
+
+The actual completion H² maps now commute with finite-stage inflation
+and restriction in number-field towers. The two maps transport to
+the genuine pointed p-adic fields using their completion isomorphisms.
+The normalized p-adic invariant uses arithmetic Frobenius and is
+independent of the chosen uniformizer and Frobenius lift. At a complex
+base completion native relative H² vanishes, and the real sign gives
+the half-integer convention for the archimedean evaluation.
+
+An arbitrary scalar class on a finite Galois stage localizes to zero
+at all but finitely many finite places: away from ramification and
+the nonunit places of its finite cocycle values, it comes from the
+valuation-zero representation, whose H² vanishes. The common
+residue-degree divisor for the cyclic auxiliary extension holds at
+every upper place over a prescribed finite set, and each genuine
+pointed completion degree divides the corresponding global degree.
+The final connection from chart containment to a cyclic presentation
+of every global scalar class is still under construction. This is
+not yet a proof of global reciprocity for all scalar classes or the
+alternating Cassels–Tate pairing.
