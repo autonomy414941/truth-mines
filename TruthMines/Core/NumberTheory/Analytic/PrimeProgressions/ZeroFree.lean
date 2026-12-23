@@ -1,6 +1,6 @@
 module
 
-public import Mathlib.NumberTheory.LSeries.DirichletContinuation
+public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.Growth
 public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Main
 import Mathlib.NumberTheory.Chebyshev
 import Mathlib.NumberTheory.LSeries.Linearity
@@ -33,19 +33,6 @@ namespace TruthMines.Core.NumberTheory.Analytic
 
 open Complex Filter Topology DirichletCharacter
 open scoped Classical
-
-/-- The entire function attached to a Dirichlet character `χ` modulo `N`: it is `L(s, χ)` when `χ`
-is nontrivial, and `(s - 1) L(s, χ)` with the removable singularity at `s = 1` filled in when `χ` is
-trivial. -/
-noncomputable def poleFreeLFunction {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N) : ℂ → ℂ :=
-  if χ = 1 then LFunctionTrivChar₁ N else LFunction χ
-
-theorem differentiable_poleFreeLFunction {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N) :
-    Differentiable ℂ (poleFreeLFunction χ) := by
-  unfold poleFreeLFunction
-  split_ifs with h
-  · exact differentiable_LFunctionTrivChar₁ N
-  · exact differentiable_LFunction h
 
 private theorem poleFreeLFunction_ne_zero_of_one_le_re {N : ℕ} [NeZero N]
     (χ : DirichletCharacter ℂ N) {s : ℂ} (hs : 1 ≤ s.re) : poleFreeLFunction χ s ≠ 0 := by
