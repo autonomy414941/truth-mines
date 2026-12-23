@@ -3,6 +3,8 @@ public import TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.StadeGroupF
 /-! # The equal-rank real spherical zeta integral on the actual group quotient -/
 @[expose] public noncomputable section
 open MeasureTheory Matrix
+open TruthMines.Core.MeasureTheory.InverseCoset
+open TruthMines.Core.NumberTheory.Automorphic.Whittaker
 open TruthMines.Core.LinearAlgebra.GeneralLinear
 open TruthMines.Core.NumberTheory.Automorphic.Intertwining
 open scoped BigOperators
@@ -18,8 +20,10 @@ theorem equalZetaField_measurable (a b:Fin (n+1)→ℂ)(s:ℂ):Measurable (equal
   ((((continuous_giventalWhittaker _ a).measurable.mul (continuous_oppositeWhittaker _ b).measurable).mul
     lastRowGaussian_measurable).mul (modulusPower_measurable s))
 
-theorem equalZetaField_unipotent (a b:Fin (n+1)→ℂ)(s:ℂ)(u:U)(g:Gn (n+1) ℝ):
-    equalZetaField a b s (u.val*g)=equalZetaField a b s g:=by
+theorem equalZetaField_unipotent (a b:Fin (n+1)→ℂ)(s:ℂ)(v:Gn.N (n+1) ℝ)(g:Gn (n+1) ℝ):
+    equalZetaField a b s (v.val*g)=equalZetaField a b s g:=by
+  let u:U:=(Subgroup.inclusion Exhaustion.longestInversion_eq_upperUnipotent.ge) v
+  change equalZetaField a b s (u.val*g)=equalZetaField a b s g
   simp only [equalZetaField,giventalWhittaker_unipotent,oppositeWhittaker_unipotent,
     lastRowGaussian_unipotent,modulusPower_unipotent]
   linear_combination (giventalWhittaker _ a g*oppositeWhittaker _ b g*lastRowGaussian g*modulusPower s g)*
@@ -33,7 +37,7 @@ theorem equalZetaField_compact (a b:Fin (n+1)→ℂ)(s:ℂ)(g:Gn (n+1) ℝ)(k:or
 
 /-- The Schwartz factor is evaluated at the genuine last row `eₙ g`. -/
 def equalZetaQuotient (a b:Fin (n+1)→ℂ)(s:ℂ):RealUnipotentQuotient (n+1)→ℂ:=
-  unipotentDescend (equalZetaField a b s) (equalZetaField_unipotent a b s)
+  descend (Gn.N (n+1) ℝ) (equalZetaField a b s) (equalZetaField_unipotent a b s)
 
 theorem equalRankGroupStade (a b:Fin (n+1)→ℂ)(s:ℂ)(hs:pairPositive a b s):
     Integrable (equalZetaQuotient a b s) (realUnipotentQuotientHaar (n+1)) ∧
@@ -44,8 +48,8 @@ theorem equalRankGroupStade (a b:Fin (n+1)→ℂ)(s:ℂ)(hs:pairPositive a b s):
   let R:=fun t:positiveDiagonal (n+1)=>equalZetaField a b s (positiveDiagonalGL t)
   have hR:Measurable R:=(equalZetaField_measurable a b s).comp (continuous_positiveDiagonalMatrix _).measurable
   have he (t:positiveDiagonal (n+1))(k:orthInGL (n+1)):
-      equalZetaQuotient a b s (unipotentClass (positiveDiagonalGL t*k.val))=R t:=
-    equalZetaField_compact a b s _ k
+      equalZetaQuotient a b s (inverseCoset (Gn.N _ ℝ) (positiveDiagonalGL t*k.val))=R t:=by
+    rw [equalZetaQuotient,descend_inverseCoset];exact equalZetaField_compact a b s _ k
   have eq (h:Fin (n+1)→ℝ):((logUpperModulus h:ℝ):ℂ)*R (expPositive h)=radialEqualIntegrand a b s h:=by
     simp only [R,equalZetaField,oppositeWhittaker_diagonal,giventalWhittaker_diagonal,lastRowGaussian_diagonal,
       modulusPower_diagonal,radialEqualIntegrand,equalTodaWeight,adjacentTodaWeight]
@@ -53,7 +57,7 @@ theorem equalRankGroupStade (a b:Fin (n+1)→ℂ)(s:ℂ)(hs:pairPositive a b s):
       radialGivental _ a h*radialGivental _ b h)*(quotient_modulus_pair h)
   obtain ⟨hi,ev⟩:=(givental_stade_evaluations n).1 a b s hs
   have H:=quotient_radial_integral (equalZetaQuotient a b s)
-    (unipotentDescend_measurable _ _ (equalZetaField_measurable a b s)) R hR he
+    (measurable_descend _ (equalZetaField_measurable a b s) _) R hR he
     (hi.congr (Filter.Eventually.of_forall (fun h=>(eq h).symm)))
   have HC:=equalStadeRootCoordinates a b s hi
   have equality:=H.2.trans (integral_congr_ae (Filter.Eventually.of_forall eq))

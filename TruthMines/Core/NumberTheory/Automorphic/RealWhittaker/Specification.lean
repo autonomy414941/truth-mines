@@ -11,7 +11,8 @@ is the quotient-Haar convention in Ishii--Stade, Proposition 2.1. The
 positive diagonal is shared by the two opposite Whittaker characters; in
 particular no complex conjugation of independent spectral parameters occurs.
 
-The integrated theorem in the terminal module proves the proposition here.
+The terminal group theorem in `GroupStade` identifies these coordinate
+integrals with the actual quotient integrals as well as the gamma product.
 -/
 @[expose] public section
 noncomputable section

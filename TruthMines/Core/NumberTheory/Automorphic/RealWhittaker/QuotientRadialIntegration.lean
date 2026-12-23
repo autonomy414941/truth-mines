@@ -3,6 +3,8 @@ public import TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.UnipotentQu
 /-! # Integration of compact-invariant fields on the unipotent quotient -/
 @[expose] public noncomputable section
 open MeasureTheory Matrix
+open TruthMines.Core.MeasureTheory.InverseCoset
+open TruthMines.Core.NumberTheory.Automorphic.Whittaker
 open TruthMines.Core.LinearAlgebra.GeneralLinear
 open TruthMines.Core.NumberTheory.Automorphic.Intertwining
 open scoped BigOperators
@@ -16,7 +18,7 @@ on the group. -/
 theorem quotient_radial_integral (F:RealUnipotentQuotient n→ℂ)(hF:Measurable F)
     (R:positiveDiagonal n→ℂ)(hR:Measurable R)
     (he:∀(a:positiveDiagonal n)(k:orthInGL n),
-      F (unipotentClass (positiveDiagonalGL a*k.val))=R a)
+      F (inverseCoset (Gn.N _ ℝ) (positiveDiagonalGL a*k.val))=R a)
     (hi:Integrable (fun h:Fin n→ℝ=>((logUpperModulus h:ℝ):ℂ)*R (expPositive h))):
     Integrable F (realUnipotentQuotientHaar n) ∧
       (∫q,F q ∂realUnipotentQuotientHaar n)=
@@ -24,12 +26,12 @@ theorem quotient_radial_integral (F:RealUnipotentQuotient n→ℂ)(hF:Measurable
   letI : IsProbabilityMeasure (realCompactHaar n):=realCompactHaar_isProbability n
   let A:=(positiveDiagonalLebesgue n).withDensity realIwasawaDensity
   let M:=A.prod (realCompactHaar n)
-  let C:=fun p:positiveDiagonal n×orthInGL n=>unipotentClass (quotientSection p)
-  have hC:Measurable C:=measurable_quotient_mk''.comp (continuous_quotientSection n).measurable
+  let C:=fun p:positiveDiagonal n×orthInGL n=>inverseCoset (Gn.N _ ℝ) (quotientSection p)
+  have hC:Measurable C:=(measurable_inverseCoset (Gn.N n ℝ)).comp (continuous_quotientSection n).measurable
   have pC:MeasurePreserving C M (realUnipotentQuotientHaar n):=⟨hC,rfl⟩
   have pf:MeasurePreserving Prod.fst M A:=measurePreserving_fst
   have E:F ∘ C=R ∘ Prod.fst:=by
-    funext p;change F (unipotentClass (quotientSection p))=R p.1
+    funext p;change F (inverseCoset (Gn.N _ ℝ) (quotientSection p))=R p.1
     rw [quotientSection_apply,he]
   let L:=positiveLogHomeomorph n
   have hL:=upper_log_measurePreserving n

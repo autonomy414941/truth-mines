@@ -10,6 +10,8 @@ Levi embedding `diag(g,1)`. Its character cancels the inverse character
 of the smaller Whittaker function. -/
 @[expose] public noncomputable section
 open MeasureTheory Matrix
+open TruthMines.Core.MeasureTheory.InverseCoset
+open TruthMines.Core.NumberTheory.Automorphic.Whittaker
 open TruthMines.Core.LinearAlgebra.GeneralLinear
 open TruthMines.Core.NumberTheory.Automorphic.Intertwining
 open TruthMines.Core.NumberTheory.Automorphic.Whittaker
@@ -58,8 +60,10 @@ theorem adjacentZetaField_measurable (a:Fin (n+1)→ℂ)(b:Fin n→ℂ)(s:ℂ):M
   ((((continuous_giventalWhittaker _ a).comp (continuous_subtype_val.comp continuous_mirabolicLevi)).measurable.mul
       (continuous_oppositeWhittaker _ b).measurable).mul (modulusPower_measurable _))
 
-theorem adjacentZetaField_unipotent (a:Fin (n+1)→ℂ)(b:Fin n→ℂ)(s:ℂ)(u:U)(g:Gn n ℝ):
-    adjacentZetaField a b s (u.val*g)=adjacentZetaField a b s g:=by
+theorem adjacentZetaField_unipotent (a:Fin (n+1)→ℂ)(b:Fin n→ℂ)(s:ℂ)(v:Gn.N n ℝ)(g:Gn n ℝ):
+    adjacentZetaField a b s (v.val*g)=adjacentZetaField a b s g:=by
+  let u:U:=(Subgroup.inclusion Exhaustion.longestInversion_eq_upperUnipotent.ge) v
+  change adjacentZetaField a b s (u.val*g)=adjacentZetaField a b s g
   have h:(mirabolicLevi n ℝ u.val).val=(leviUnipotent u).val:=rfl
   simp only [adjacentZetaField,map_mul,Subgroup.coe_mul,h,giventalWhittaker_unipotent,levi_character,
     oppositeWhittaker_unipotent,modulusPower_unipotent]
@@ -85,7 +89,7 @@ private theorem adjacent_modulus (s:ℂ)(h:Fin n→ℝ):
 /-- The original adjacent-rank group field descends to the genuine coset
 space; the large group is evaluated on the standard block embedding. -/
 def adjacentZetaQuotient (a:Fin (n+1)→ℂ)(b:Fin n→ℂ)(s:ℂ):RealUnipotentQuotient n→ℂ:=
-  unipotentDescend (adjacentZetaField a b s) (adjacentZetaField_unipotent a b s)
+  descend (Gn.N n ℝ) (adjacentZetaField a b s) (adjacentZetaField_unipotent a b s)
 
 theorem adjacentRankGroupStade (a:Fin (n+1)→ℂ)(b:Fin n→ℂ)(s:ℂ)(hs:pairPositive a b s):
     Integrable (adjacentZetaQuotient a b s) (realUnipotentQuotientHaar (n)) ∧
@@ -96,15 +100,15 @@ theorem adjacentRankGroupStade (a:Fin (n+1)→ℂ)(b:Fin n→ℂ)(s:ℂ)(hs:pair
   let R:=fun t:positiveDiagonal n=>adjacentZetaField a b s (positiveDiagonalGL t)
   have hR:Measurable R:=(adjacentZetaField_measurable a b s).comp (continuous_positiveDiagonalMatrix _).measurable
   have he (t:positiveDiagonal n)(k:orthInGL n):
-      adjacentZetaQuotient a b s (unipotentClass (positiveDiagonalGL t*k.val))=R t:=
-    adjacentZetaField_compact a b s _ k
+      adjacentZetaQuotient a b s (inverseCoset (Gn.N _ ℝ) (positiveDiagonalGL t*k.val))=R t:=by
+    rw [adjacentZetaQuotient,descend_inverseCoset];exact adjacentZetaField_compact a b s _ k
   have eq (h:Fin n→ℝ):((logUpperModulus h:ℝ):ℂ)*R (expPositive h)=radialAdjacentIntegrand a b s h:=by
     simp only [R,adjacentZetaField,levi_positive,oppositeWhittaker_diagonal,giventalWhittaker_diagonal,modulusPower_diagonal,
       radialAdjacentIntegrand]
     linear_combination (radialGivental _ a (padZero h)*radialGivental _ b h)*(adjacent_modulus s h)
   obtain ⟨hi,ev⟩:=(givental_stade_evaluations n).2 a b s hs
   have H:=quotient_radial_integral (adjacentZetaQuotient a b s)
-    (unipotentDescend_measurable _ _ (adjacentZetaField_measurable a b s)) R hR he
+    (measurable_descend _ (adjacentZetaField_measurable a b s) _) R hR he
     (hi.congr (Filter.Eventually.of_forall (fun h=>(eq h).symm)))
   have HC:=adjacentStadeRootCoordinates a b s hi
   have equality:=H.2.trans (integral_congr_ae (Filter.Eventually.of_forall eq))

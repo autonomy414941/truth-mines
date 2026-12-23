@@ -52,14 +52,21 @@ integral outside the indicated domain is asserted.
 * [UnipotentQuotientHaar](UnipotentQuotientHaar.lean) constructs the
   measure on the native left-unipotent coset setoid and proves the Weil
   integration formula against the existing GL Haar and upper-entry Lebesgue
-  measure. [QuotientRadialIntegration](QuotientRadialIntegration.lean)
-  transfers absolute integrability and the Bochner integral.
+  measure. It uses the same `inverseCoset`, `descend` and left-average API
+  as the finite places: the carrier is exactly `Gn n ℝ ⧸ Gn.N n ℝ`,
+  with `g ↦ [g⁻¹]`. The orthogonal Haar measure has mass one, and the
+  positive-diagonal convention includes the sign factor `2^n`.
+  [QuotientHaarUniqueness](QuotientHaarUniqueness.lean) uses a normalized
+  real Iwasawa cutoff to prove uniqueness and right-translation invariance.
+  [QuotientRadialIntegration](QuotientRadialIntegration.lean) transfers
+  absolute integrability and the Bochner integral.
 * [OppositeWhittaker](OppositeWhittaker.lean) proves covariance and actual
   Jacquet realization for the opposite generic character. Conjugating
   the spectral parameters as well as the value preserves the independent
   spectral variables in the radial product.
 * [EqualGroupStade](EqualGroupStade.lean) uses the real last row for
-  the Gaussian Schwartz test and `|det g|^s`. [AdjacentGroupStade](AdjacentGroupStade.lean)
+  the bundled Euclidean Schwartz Gaussian `rowSchwartzGaussian` and
+  `|det g|^s`. [AdjacentGroupStade](AdjacentGroupStade.lean)
   uses the existing mirabolic block embedding `diag(g,1)` and
   `|det g|^(s-1/2)`. The Givental/Baxter recursion proves absolute
   convergence and evaluates the integral; the gamma product is not an
@@ -67,3 +74,8 @@ integral outside the indicated domain is asserted.
 * These are class-one unramified real-place factors, not a nonspherical
   local converse theorem, a complex-place evaluation, or a global
   Rankin–Selberg functional equation.
+
+For global integration the remaining interface is transport to a real place
+via `Place.Infinity.equivReal`, with the matching Haar normalization;
+[the matrix completion module](../GodementJacquet/RealCompletion.lean)
+gives the analogous transport for the Godement–Jacquet test.

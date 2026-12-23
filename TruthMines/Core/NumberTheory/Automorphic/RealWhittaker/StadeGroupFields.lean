@@ -14,7 +14,7 @@ open MeasureTheory Matrix
 open TruthMines.Core.LinearAlgebra.GeneralLinear
 open TruthMines.Core.NumberTheory.Automorphic.Intertwining
 open TruthMines.Core.NumberTheory.Automorphic.Whittaker
-open scoped BigOperators ComplexConjugate Matrix
+open scoped BigOperators ComplexConjugate Matrix SchwartzMap
 namespace TruthMines.Core.NumberTheory.Automorphic.RealWhittaker
 set_option autoImplicit false
 variable {n:ℕ}
@@ -75,13 +75,23 @@ theorem quotient_modulus_pair (h:Fin n→ℝ):
 theorem character_times_opposite (u:U):(realGenericCharacter n u:ℂ)*(((realGenericCharacter n u)⁻¹:Circle):ℂ)=1:=by
   rw [←Circle.coe_mul,mul_inv_cancel,Circle.coe_one]
 
-def lastRowGaussian (g:Gn (n+1) ℝ):ℂ:=(standardRowGaussian (lastMatrixRow g):ℂ)
+/-- The actual archimedean row test as a bundled Schwartz function. -/
+def rowSchwartzGaussian (n:ℕ):𝓢(Fin n→ℝ,ℂ):=
+  SchwartzMap.compCLMOfContinuousLinearEquiv (𝕜:=ℂ) (F:=ℂ) (EuclideanSpace.equiv (Fin n) ℝ).symm
+    (TruthMines.Core.NumberTheory.Transcendence.Wave.schwartz (EuclideanSpace ℝ (Fin n)) Real.pi_pos)
+
+theorem rowSchwartzGaussian_apply (x:Fin n→ℝ):rowSchwartzGaussian n x=(standardRowGaussian x:ℂ):=by
+  rw [standardRowGaussian_eq]
+  change (Real.exp (-Real.pi*‖(EuclideanSpace.equiv (Fin n) ℝ).symm x‖^2):ℂ)=_
+  rw [←real_inner_self_eq_norm_sq,PiLp.inner_apply]
+  simp only [Real.inner_apply,pow_two];rfl
+
+def lastRowGaussian (g:Gn (n+1) ℝ):ℂ:=rowSchwartzGaussian (n+1) (lastMatrixRow g)
 
 theorem lastRowGaussian_measurable : Measurable (@lastRowGaussian n):=by
   have hv : Continuous (fun g:Gn (n+1) ℝ=>(g.val:Matrix (Fin (n+1)) (Fin (n+1)) ℝ)):=Units.continuous_val
   have hL : Continuous (lastMatrixRow (F:=ℝ) (n:=n)):=continuous_pi (fun j=>hv.matrix_elem (Fin.last n) j)
-  have hG:Continuous (@standardRowGaussian (n+1)):=by unfold standardRowGaussian;fun_prop
-  exact (Complex.continuous_ofReal.comp (hG.comp hL)).measurable
+  exact ((rowSchwartzGaussian _).continuous.comp hL).measurable
 
 theorem lastRowGaussian_unipotent (u:inversionUnipotent ℝ (Fin.revPerm (n:=n+1)))(g:Gn (n+1) ℝ):
     lastRowGaussian (u.val*g)=lastRowGaussian g:=by
@@ -94,12 +104,12 @@ theorem lastRowGaussian_compact (g:Gn (n+1) ℝ)(k:orthInGL (n+1)):
   have he:(g.val*k.val.val)*(g.val*k.val.val)ᵀ=g.val*g.valᵀ:=by
     rw [Matrix.transpose_mul,←mul_assoc,mul_assoc g.val k.val.val k.val.valᵀ,hk,mul_one]
   have row (A:Matrix (Fin (n+1)) (Fin (n+1)) ℝ):(∑i,(A (Fin.last n) i)^2)=(A*Aᵀ) (Fin.last n) (Fin.last n):=by simp only [Matrix.mul_apply,Matrix.transpose_apply,pow_two]
-  simp only [lastRowGaussian,standardRowGaussian_eq,lastMatrixRow,Units.val_mul,row,he]
+  simp only [lastRowGaussian,rowSchwartzGaussian_apply,standardRowGaussian_eq,lastMatrixRow,Units.val_mul,row,he]
 
 theorem lastRowGaussian_diagonal (h:Fin (n+1)→ℝ):
     lastRowGaussian (positiveDiagonalGL (expPositive h))=(terminalGaussian h:ℂ):=by
   unfold lastRowGaussian
-  rw [standardRowGaussian_eq]
+  rw [rowSchwartzGaussian_apply,standardRowGaussian_eq]
   change ((Real.exp (-Real.pi*(∑i:Fin (n+1),((Matrix.diagonal (fun j=>Real.exp (h j))) (Fin.last n) i)^2)):ℝ):ℂ)=_
   rw [Fin.sum_univ_castSucc]
   have hl (i:Fin n):Fin.last n≠i.castSucc:=(Fin.castSucc_lt_last i).ne'

@@ -1,4 +1,5 @@
 module
+public import TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.QuotientHaarUniqueness
 public import TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.EqualGroupStade
 public import TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.AdjacentGroupStade
 /-! # Stade's archimedean zeta integral on the real general linear groups
@@ -14,6 +15,9 @@ namespace TruthMines.Core.NumberTheory.Automorphic.RealWhittaker
 set_option autoImplicit false
 
 /-- The two actual quotient integrals in Theorem 2.2 of Ishii--Stade.
+The native Jacquet realizations are `realWhittaker_entire_continuation` and
+`oppositeWhittaker_chamber`; `realUnipotentQuotientHaar_unique` and
+`realUnipotentQuotientHaar_rightTranslation` establish the measure convention.
 The gamma product is meromorphic on the full Mellin plane; convergence
 of the original integrals is asserted in the pairwise positive range. -/
 theorem realGroupStade :
