@@ -147,7 +147,8 @@ theorem merge_insert [DecidableEq (Sym2 V)] {e : Sym2 V} (he : e ∈ E) (s : Fin
 
 open Classical in
 /-- The change of the weight of a configuration if a closed edge `e ∈ E` is opened. -/
-theorem mul_clusterWeight_eq_insert [DecidableEq (Sym2 V)] {e : Sym2 V} (he : e ∈ E) {s : Finset (Sym2 V)} (hes : e ∉ s) :
+theorem mul_clusterWeight_eq_insert [DecidableEq (Sym2 V)] {e : Sym2 V} (he : e ∈ E)
+    {s : Finset (Sym2 V)} (hes : e ∉ s) :
     p * clusterWeight G E p q ξ s =
       (1 - p) * q ^ (if JoinsClusters G (merge E s ξ) e then 1 else 0) *
         clusterWeight G E p q ξ (insert e s) := by

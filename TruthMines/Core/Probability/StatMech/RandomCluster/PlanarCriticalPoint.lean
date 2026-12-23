@@ -11,8 +11,8 @@ For `q ≥ 1` the critical probability of the random-cluster model on `ℤ²` is
 
 `p_c(q) = √q / (1 + √q)`
 
-(`integerLattice_two_randomClusterCriticalProbability`), for the free and for the wired measure. This
-is the theorem of Beffara and Duminil-Copin. For `q = 1` it is the Harris–Kesten theorem. Below
+(`integerLattice_two_randomClusterCriticalProbability`), for the free and for the wired measure.
+This is the theorem of Beffara and Duminil-Copin. For `q = 1` it is the Harris–Kesten theorem. Below
 `p_c(q)` the connection probabilities decay exponentially
 (`integerLattice_two_randomCluster_phaseTransition`), and at `p_c(q)` there is no infinite cluster
 for the free measure (`randomClusterTheta_free_two_eq_zero`).
@@ -30,8 +30,8 @@ for the free measure and at least `1 / 2` for the wired measure.
   the wired measure tend to `0`, and this contradicts the lower bound `1 / 2`.
 
 The original proof of the second part uses crossing estimates of Russo–Seymour–Welsh type at the
-self-dual point and sharp-threshold theorems instead. For the first part, the usual argument of Zhang
-considers infinite clusters of the configuration and of its dual at the same time.
+self-dual point and sharp-threshold theorems instead. For the first part, the usual argument of
+Zhang considers infinite clusters of the configuration and of its dual at the same time.
 
 References: V. Beffara and H. Duminil-Copin, *The self-dual point of the two-dimensional
 random-cluster model is critical for `q ≥ 1`*, Probab. Theory Related Fields 153 (2012) 511–542

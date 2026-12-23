@@ -18,14 +18,14 @@ infinite volume for `q ≥ 1` (`infiniteRandomCluster_dualConfig`). So the cross
 rectangle and its dual add up to `1` (`infiniteRandomCluster_crossing_add_dual`).
 
 The weights contain the number of clusters. Usually it is compared with that of the dual
-configuration by Euler's formula. Here a local form is used (`joinsClusters_iff_dual`): a closed edge
-joins two clusters of a finite configuration exactly if the dual edge, after it is closed, does not
-join two dual clusters. So the two weights change by the same factor if the edge is opened, and no
+configuration by Euler's formula. Here a local form is used (`joinsClusters_iff_dual`): a closed
+edge joins two clusters of a finite configuration exactly if the dual edge, after it is closed, does
+not join two dual clusters. So the two weights change by the same factor if the edge is opened, and no
 faces are counted. No planar topology is used:
 
-* if both pairs of endpoints were connected, then counting the signed crossings of the dual path with
-  the rows of `ℤ²` would give a function which is constant on the clusters and has different values
-  at the endpoints of the edge;
+* if both pairs of endpoints were connected, then counting the signed crossings of the dual path
+  with the rows of `ℤ²` would give a function which is constant on the clusters and has different
+  values at the endpoints of the edge;
 * if none were connected, then a summation by parts for the indicator functions of the two clusters
   would give a contradiction.
 
@@ -62,14 +62,16 @@ private theorem exists_crossing_function (h : y ∈ cluster 𝔾 (dualConfig ω)
   obtain ⟨a, b, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩ := integerLattice_adj_cases hadj
   · have hc : planarEdge (false, b, a) ∉ ω :=
       (planarEdge_mem_dualConfig (k := (false, a, b))).1 ho
-    refine ⟨fun i j ↦ g i j + if j = a ∧ b < i then 1 else 0, fun i j hij ↦ ?_, fun i j hij ↦ ?_⟩ <;>
+    refine ⟨fun i j ↦ g i j + if j = a ∧ b < i then 1 else 0, fun i j hij ↦ ?_,
+      fun i j hij ↦ ?_⟩ <;>
       simp only [Matrix.cons_val_zero, Matrix.cons_val_one] at gV ⊢
     · have hne : ¬ (i = b ∧ j = a) := by rintro ⟨rfl, rfl⟩; exact hc hij
       rw [gH i j hij]; split_ifs <;> omega
     · rw [gV i j hij]; split_ifs <;> omega
   · have hc : planarEdge (false, b, a) ∉ ω :=
       (planarEdge_mem_dualConfig (k := (false, a, b))).1 (by rwa [planarEdge, Sym2.eq_swap])
-    refine ⟨fun i j ↦ g i j - if j = a ∧ b < i then 1 else 0, fun i j hij ↦ ?_, fun i j hij ↦ ?_⟩ <;>
+    refine ⟨fun i j ↦ g i j - if j = a ∧ b < i then 1 else 0, fun i j hij ↦ ?_,
+      fun i j hij ↦ ?_⟩ <;>
       simp only [Matrix.cons_val_zero, Matrix.cons_val_one] at gV ⊢
     · have hne : ¬ (i = b ∧ j = a) := by rintro ⟨rfl, rfl⟩; exact hc hij
       rw [gH i j hij]; split_ifs <;> omega
@@ -152,9 +154,9 @@ private theorem not_connected_of_dual_connected {k : Bool × ℤ × ℤ} (hk : p
       rw [hV i' j' hij]
       split_ifs <;> omega
 
-/-- The increments of a function along the four edges around a vertex have sum `0`. Hence so does the
-sum over a finite set of vertices, in which every edge inside the set occurs twice with different
-signs. -/
+/-- The increments of a function along the four edges around a vertex have sum `0`. Hence so does
+the sum over a finite set of vertices, in which every edge inside the set occurs twice with
+different signs. -/
 private theorem finsum_boundary_eq_zero {α : ℤ → ℤ → ℤ} (hα : {v : ℤ × ℤ | α v.1 v.2 ≠ 0}.Finite)
     (κ : ℤ → ℤ → ℤ) :
     ∑ᶠ v : ℤ × ℤ, ((α v.1 v.2 - α (v.1 + 1) v.2) * (κ (v.2 + 1) v.1 - κ v.2 v.1) +
@@ -399,7 +401,8 @@ private theorem clusterWeight_dual [DecidableEq (Sym2 (Fin 2 → ℤ))] (hq : 0 
       refine finset_ext (crossedEdges_subset _) ?_ fun l ↦ ?_
       · rw [Finset.coe_insert, Set.insert_subset_iff]
         exact ⟨planarEdge_mem _, crossedEdges_subset _⟩
-      · have : planarEdge (dualIndex l) = planarEdge k ↔ planarEdge l = planarEdge (dualIndex k) := by
+      · have : planarEdge (dualIndex l) = planarEdge k ↔
+            planarEdge l = planarEdge (dualIndex k) := by
           rw [planarEdge_injective.eq_iff, planarEdge_injective.eq_iff,
             dualIndex_involutive.eq_iff]
         rw [Finset.mem_insert, planarEdge_mem_crossedEdges, planarEdge_mem_crossedEdges,
@@ -546,7 +549,8 @@ private theorem dualEquiv_apply (k : Bool × ℤ × ℤ) :
 private theorem edgePairs_map_dualEquiv (E : Finset (𝔾).edgeSet) :
     edgePairs (E.map dualEquiv.toEmbedding) = crossedEdges (edgePairs E) := by
   refine finset_ext (edgePairs_subset _) (crossedEdges_subset _) fun k ↦ ?_
-  rw [planarEdge_mem_crossedEdges, mem_edgePairs (planarEdge_mem _), mem_edgePairs (planarEdge_mem _)]
+  rw [planarEdge_mem_crossedEdges, mem_edgePairs (planarEdge_mem _),
+    mem_edgePairs (planarEdge_mem _)]
   have h := dualEquiv_apply (dualIndex k)
   simp only [dualIndex_involutive k] at h
   rw [← h]

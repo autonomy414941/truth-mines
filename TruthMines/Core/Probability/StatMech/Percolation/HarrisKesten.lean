@@ -11,8 +11,8 @@ and there is no percolation at the critical point (`theta_integerLattice_two_eq_
 
 The proof uses the uniqueness of the infinite cluster instead of the Russo–Seymour–Welsh theorem.
 Suppose that `θ(p) > 0`. Then the rectangles `[0, 2 n + 1] × [0, 2 n]` are crossed with probability
-tending to `1` (`tendsto_measureReal_crossing`). This part does not need independent edges, and it is
-also used for the random-cluster model (`tendsto_measureReal_crossing_of_invariant`):
+tending to `1` (`tendsto_measureReal_crossing`). This part does not need independent edges, and it
+is also used for the random-cluster model (`tendsto_measureReal_crossing_of_invariant`):
 
 * a large box around the center meets the infinite cluster with probability close to `1`, so it is
   connected to the boundary of a much larger square. By symmetry and the square-root trick, it is
@@ -98,8 +98,8 @@ theorem measureReal_faceEvent_le
   rw [latticeSignedPerm_apply, Equiv.swap_apply_right, hy, ← mul_assoc, ← Units.val_mul, mul_assoc,
     Int.units_mul_self, mul_one]
 
-/-- If there is an infinite cluster, then a large cube is likely to be connected to every face of all
-larger cubes. -/
+/-- If there is an infinite cluster, then a large cube is likely to be connected to every face of
+all larger cubes. -/
 theorem exists_forall_faceEvent [Nonempty ι]
     (hinv : ∀ (φ : integerLattice ι ≃g integerLattice ι) (A : Set (Set (Sym2 (ι → ℤ)))),
       MeasurableSet A → μ.real {ω | Sym2.map φ ⁻¹' ω ∈ A} = μ.real A)

@@ -27,8 +27,8 @@ at least three infinite clusters which meet a neighbourhood of `x`.
   least two infinite clusters is invariant. So it can be approximated by events which only depend on
   edges far away from the path. Hence it has probability `0`. No ergodicity is needed.
 
-References: R. M. Burton and M. Keane, *Comm. Math. Phys.* 121 (1989) 501–505; R. Lyons and Y. Peres,
-*Probability on Trees and Networks*, Cambridge University Press, 2016, Section 7.3.
+References: R. M. Burton and M. Keane, *Comm. Math. Phys.* 121 (1989) 501–505; R. Lyons and
+Y. Peres, *Probability on Trees and Networks*, Cambridge University Press, 2016, Section 7.3.
 -/
 
 @[expose] public section
@@ -203,7 +203,8 @@ theorem mem_cluster_edgesMeeting_graphBall {n : ℕ} (hy : y ∈ graphBall G x (
       refine mem_cluster_of_adj (cluster_mono (fun e he ↦ ?_) x (ih hz)) h.symm
         (mem_edgesMeeting.2 ⟨h.symm, z, hz, by simp⟩)
       obtain ⟨he, v, hv, hve⟩ := mem_edgesMeeting.1 he
-      exact mem_edgesMeeting.2 ⟨he, v, (by rw [mem_graphBall] at hv ⊢; exact hv.trans (by exact_mod_cast Nat.lt_succ_self n)), hve⟩
+      refine mem_edgesMeeting.2 ⟨he, v, mem_graphBall.2 ((mem_graphBall.1 hv).trans ?_), hve⟩
+      exact_mod_cast Nat.lt_succ_self n
 
 theorem mem_graphBall_succ_of_mem_edgesMeeting {n : ℕ} {e : Sym2 V} {v : V}
     (he : e ∈ edgesMeeting G (graphBall G x n)) (hv : v ∈ e) : v ∈ graphBall G x (n + 1) := by
