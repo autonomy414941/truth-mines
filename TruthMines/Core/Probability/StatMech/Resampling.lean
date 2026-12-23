@@ -9,12 +9,17 @@ public import TruthMines.Core.Probability.StatMech.BernoulliEvents
 If the coordinates off a finite set `F` are replaced by those of an independent copy, the law of a
 Bernoulli random set does not change (`measurePreserving_merge`). Consequences:
 
-* `exists_local_symmDiff_lt`: every measurable event is approximated by events which depend on
-  finitely many coordinates;
 * `measure_eq_zero_or_one_of_finite_symmDiff`: an event which is not affected by changing finitely
   many coordinates has probability `0` or `1` (Kolmogorov);
 * `measure_insert_mem_eq_zero`: insertion tolerance. For `p > 0`, adding a point of `u` to the
   random set maps no event of positive probability into a null event.
+
+Two statements hold for the law of any random set, or for any finite measure:
+
+* `exists_local_symmDiff_lt`: every measurable event is approximated by events which depend on
+  finitely many coordinates;
+* `measureReal_le_mul_of_local`: an inequality `ν ≤ C μ` for these local events holds for all
+  measurable events.
 
 Reference: R. Lyons and Y. Peres, *Probability on Trees and Networks*, Chapter 7.
 -/
@@ -74,9 +79,9 @@ theorem measurePreserving_merge (F : Finset ι) (p : I) :
   rw [map_prod_map _ _ hS hS, map_map hmerge (hS.prodMap hS), hc, ← map_map hS hm, hP]
 
 /-- Every measurable event is approximated by local events. -/
-theorem exists_local_symmDiff_lt (hA : MeasurableSet A) (p : I) {ε : ENNReal}
-    (hε : 0 < ε) : ∃ (F : Finset ι) (H : Set (Set ι)), DependsOn (coordEvent H) F ∧
-      setBer(u, p) (symmDiff H A) < ε := by
+theorem exists_local_symmDiff_lt (μ : Measure (Set ι)) [IsFiniteMeasure μ] (hA : MeasurableSet A)
+    {ε : ENNReal} (hε : 0 < ε) : ∃ (F : Finset ι) (H : Set (Set ι)), DependsOn (coordEvent H) F ∧
+      μ (symmDiff H A) < ε := by
   classical
   let C : Set (Set (Set ι)) := {H | ∃ F : Finset ι, DependsOn (coordEvent H) F}
   have hC : IsSetRing C := by
@@ -97,9 +102,31 @@ theorem exists_local_symmDiff_lt (hA : MeasurableSet A) (p : I) {ε : ENNReal}
         (MeasurableSpace.measurableSet_generateFrom ⟨{i}, dependsOn_mem i⟩)
     exact fun s hs ↦ by simpa using this hs
   obtain ⟨H, ⟨F, hF⟩, hH⟩ := exists_measure_symmDiff_lt_of_generateFrom_isSetRing
-    (μ := setBer(u, p)) hC ⟨{Set.univ}, Set.countable_singleton _,
+    (μ := μ) hC ⟨{Set.univ}, Set.countable_singleton _,
       Set.singleton_subset_iff.2 ⟨∅, fun _ _ _ ↦ rfl⟩, by simp⟩ hgen hA hε
   exact ⟨F, H, hF, hH⟩
+
+/-- An inequality between two finite measures which holds for local events holds for all measurable
+events. -/
+theorem measureReal_le_mul_of_local {μ ν : Measure (Set ι)} [IsFiniteMeasure μ] [IsFiniteMeasure ν]
+    {C : ℝ} (hC : 0 ≤ C) (h : ∀ (F : Finset ι) (H : Set (Set ι)), DependsOn (coordEvent H) F →
+      ν.real H ≤ C * μ.real H) (hA : MeasurableSet A) : ν.real A ≤ C * μ.real A := by
+  refine le_of_forall_pos_le_add fun ε hε ↦ ?_
+  obtain ⟨F, H, hF, hH⟩ := exists_local_symmDiff_lt (μ + ν) hA
+    (ε := ENNReal.ofReal (ε / (C + 1))) (by simp only [ENNReal.ofReal_pos]; positivity)
+  have hHm := measurableSet_of_dependsOn hF
+  have h₁ : μ.real (symmDiff H A) ≤ ε / (C + 1) := ENNReal.toReal_le_of_le_ofReal (by positivity)
+    ((Measure.le_add_right le_rfl _).trans hH.le)
+  have h₂ : ν.real (symmDiff H A) ≤ ε / (C + 1) := ENNReal.toReal_le_of_le_ofReal (by positivity)
+    ((Measure.le_add_left le_rfl _).trans hH.le)
+  have h₃ := (abs_le.1 (abs_measureReal_sub_le_measureReal_symmDiff (μ := μ)
+    hHm.nullMeasurableSet hA.nullMeasurableSet)).2
+  have h₄ := (abs_le.1 (abs_measureReal_sub_le_measureReal_symmDiff (μ := ν)
+    hHm.nullMeasurableSet hA.nullMeasurableSet)).1
+  calc ν.real A ≤ ν.real H + ε / (C + 1) := by linarith
+    _ ≤ C * μ.real H + ε / (C + 1) := by linarith [h F H hF]
+    _ ≤ C * (μ.real A + ε / (C + 1)) + ε / (C + 1) := by gcongr; linarith
+    _ = C * μ.real A + ε := by field_simp; ring
 
 /-- **Zero-one law.** An event which is not affected by finite changes has probability `0` or
 `1`. -/
@@ -130,7 +157,7 @@ theorem measure_eq_zero_or_one_of_finite_symmDiff (hA : MeasurableSet A)
   -- Approximate `A` by a local event.
   have hsq : setBer(u, p).real A = setBer(u, p).real A * setBer(u, p).real A := by
     refine eq_of_abs_sub_le_all fun ε hε ↦ ?_
-    obtain ⟨F, H, hH, hε'⟩ := exists_local_symmDiff_lt (u := u) hA p
+    obtain ⟨F, H, hH, hε'⟩ := exists_local_symmDiff_lt setBer(u, p) hA
       (ε := ENNReal.ofReal (ε / 2)) (by simpa using hε)
     have hd : setBer(u, p).real (symmDiff H A) ≤ ε / 2 :=
       ENNReal.toReal_le_of_le_ofReal (by positivity) hε'.le
