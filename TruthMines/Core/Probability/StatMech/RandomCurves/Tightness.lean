@@ -22,7 +22,8 @@ radii `r < R` about `x`.
 
 Reference: M. Aizenman, A. Burchard, *Hölder regularity and dimension bounds for random curves*,
 Duke Math. J. 99 (1999) 419–453, Theorem 1.2 and Section 4. The hypothesis for a single `k`
-is the one in Remark iii after Theorem 1.1.
+is the one in Remark iii after Theorem 1.1. The remark states Hölder continuity with some exponent;
+tightness follows from it by their Section 4.
 -/
 
 @[expose] public section

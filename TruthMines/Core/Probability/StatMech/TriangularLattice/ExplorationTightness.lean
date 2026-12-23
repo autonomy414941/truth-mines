@@ -4,6 +4,7 @@ public import Mathlib.MeasureTheory.Measure.LevyProkhorovMetric
 public import Mathlib.MeasureTheory.Measure.Prokhorov
 public import TruthMines.Core.Probability.StatMech.TriangularLattice.ExplorationPath
 public import TruthMines.Core.Probability.StatMech.TriangularLattice.MultiArm
+public import TruthMines.Core.Probability.StatMech.TriangularLattice.Regularity
 
 /-!
 # Tightness of the exploration path of critical percolation
@@ -120,71 +121,32 @@ theorem exists_dist_sitePoint_le (z : ℂ) : ∃ c, dist z (sitePoint c) ≤ 1 :
 
 /-! ## The boundary colours near a point -/
 
-/-- The corners of the triangle of size `N`. The corner `j` lies at the gate `j`. -/
-def cornerSite (N : ℤ) : ZMod 3 → ℤ × ℤ := ![(0, 0), (N, 0), (N, N)]
-
 /-- The corners of the rescaled triangle. -/
 noncomputable def cornerPoint : ZMod 3 → ℂ := ![0, 1, 1 + cubeRoot]
 
-theorem sitePoint_cornerSite (N : ℤ) (j : ZMod 3) :
-    sitePoint (cornerSite N j) = N * cornerPoint j := by
+theorem sitePoint_corner (N : ℤ) (j : ZMod 3) :
+    sitePoint (corner N j) = N * cornerPoint j := by
   obtain rfl | rfl | rfl := zmod_three_eq j <;>
-    simp [cornerSite, cornerPoint, sitePoint, mul_add]
-
-theorem exists_mem_arc (hN : 0 < N) (hx : x ∈ triangleSites N) (hx' : x ∉ innerSites N) :
-    ∃ j, x ∈ arc N j := by
-  rw [mem_triangleSites] at hx
-  rw [mem_innerSites] at hx'
-  by_cases h₀ : x.1 = N ∧ 1 ≤ x.2
-  · exact ⟨0, h₀⟩
-  by_cases h₁ : x.1 = x.2 ∧ x.1 < N
-  · exact ⟨1, h₁⟩
-  · exact ⟨2, mem_arc_two.2 (by omega)⟩
+    simp [cornerPoint, sitePoint, mul_add]
 
 /-- If boundary sites of both colours are close to `c`, then `c` is close to an end of the
 exploration path. -/
 theorem exists_corner {s : ℤ} (hN : 0 < N) (hx : x ∈ triangleSites N) (hx' : x ∉ innerSites N)
     (hy : y ∈ triangleSites N) (hy' : y ∉ innerSites N) (hxc : arcColour N i x = 1)
     (hyc : arcColour N i y = 0) (hxs : hexNorm (x - c) ≤ s) (hys : hexNorm (y - c) ≤ s) :
-    ∃ j, (j = i + 1 ∨ j = i + 2) ∧ hexNorm (c - cornerSite N j) ≤ 3 * s := by
+    ∃ j, (j = i + 1 ∨ j = i + 2) ∧ hexNorm (c - corner N j) ≤ 3 * s := by
   obtain ⟨a, ha⟩ := exists_mem_arc hN hx hx'
   obtain ⟨b, hb⟩ := exists_mem_arc hN hy hy'
   rw [arcColour_of_mem ha] at hxc
   rw [arcColour_of_mem hb] at hyc
-  have hai : a = i := by
+  obtain rfl : a = i := by
     by_contra h
     simp [h] at hxc
-  subst hai
-  have hba : b ≠ a := by
+  have hab : a ≠ b := by
     rintro rfl
     simp at hyc
-  rw [hexNorm_le_iff, Prod.fst_sub, Prod.snd_sub] at hxs hys
-  rw [mem_triangleSites] at hx hy
-  obtain ⟨x₁, x₂⟩ := x
-  obtain ⟨y₁, y₂⟩ := y
-  obtain ⟨c₁, c₂⟩ := c
-  simp only at hxs hys hx hy
-  have h₁ : (1 + 1 : ZMod 3) = 2 := rfl
-  have h₂ : (2 + 1 : ZMod 3) = 0 := rfl
-  have h₃ : (1 + 2 : ZMod 3) = 0 := rfl
-  have h₄ : (2 + 2 : ZMod 3) = 1 := rfl
-  obtain rfl | rfl | rfl := zmod_three_eq a <;> obtain rfl | rfl | rfl := zmod_three_eq b <;>
-    first
-    | exact absurd rfl hba
-    | (simp only [mem_arc_zero, mem_arc_one, mem_arc_two] at ha hb
-       first
-       | refine ⟨0, by decide, ?_⟩
-         rw [hexNorm_le_iff]
-         simp [cornerSite]
-         omega
-       | refine ⟨1, by decide, ?_⟩
-         rw [hexNorm_le_iff]
-         simp [cornerSite]
-         omega
-       | refine ⟨2, by decide, ?_⟩
-         rw [hexNorm_le_iff]
-         simp [cornerSite]
-         omega)
+  rcases hexNorm_sub_corner_le ha hx hb hy hab hxs hys with h | h
+  exacts [⟨_, Or.inl rfl, h⟩, ⟨_, Or.inr rfl, h⟩]
 
 /-! ## Crossings by the exploration path -/
 
@@ -311,11 +273,11 @@ theorem measureReal_crosses_explorationCurve_le (hp : (p : ℝ) = 1 / 2) (hN : 0
       (hyc : arcColour N i y = 0) (hxs : hexNorm (x - c) ≤ ⌊N * R / 3⌋)
       (hys : hexNorm (y - c) ≤ ⌊N * R / 3⌋) : False := by
     obtain ⟨l, hl, h⟩ := exists_corner hN hx hx' hy hy' hxc hyc hxs hys
-    have h₁ : (hexNorm (c - cornerSite N l) : ℝ) ≤ 3 * (N * R / 3) :=
-      (show (hexNorm (c - cornerSite N l) : ℝ) ≤ 3 * (⌊N * R / 3⌋ : ℤ) by exact_mod_cast h).trans
+    have h₁ : (hexNorm (c - corner N l) : ℝ) ≤ 3 * (N * R / 3) :=
+      (show (hexNorm (c - corner N l) : ℝ) ≤ 3 * (⌊N * R / 3⌋ : ℤ) by exact_mod_cast h).trans
         (mul_le_mul_of_nonneg_left (Int.floor_le _) (by norm_num))
-    have h₂ := norm_sitePoint_le (c - cornerSite N l)
-    rw [sitePoint_sub, sitePoint_cornerSite, ← dist_eq_norm] at h₂
+    have h₂ := norm_sitePoint_le (c - corner N l)
+    rw [sitePoint_sub, sitePoint_corner, ← dist_eq_norm] at h₂
     have h₃ := dist_triangle (N * z) (sitePoint c) (N * cornerPoint l)
     have h₄ : dist (N * z) (N * cornerPoint l) = N * dist z (cornerPoint l) := by
       rw [dist_eq_norm, ← mul_sub, norm_mul, Complex.norm_intCast, abs_of_pos hN', dist_eq_norm]

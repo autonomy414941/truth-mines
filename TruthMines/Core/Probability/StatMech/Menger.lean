@@ -22,7 +22,7 @@ References: K. Menger, *Zur allgemeinen Kurventheorie*, Fund. Math. 10 (1927) 96
 
 @[expose] public section
 
-namespace TruthMines.Core.Combinatorics.Menger
+namespace TruthMines.Core.Probability.StatMech.Menger
 
 open Relation
 
@@ -286,4 +286,4 @@ theorem menger {k : ℕ} (hE : ∀ v, (v, v) ∉ E) {A B : Finset V} :
     exact Set.disjoint_left.1 (hC hne) (hvC i) (hij ▸ hvC j)
   simpa using Finset.card_le_card_of_injOn (s := Finset.univ) v (fun i _ ↦ hv i) hinj.injOn
 
-end TruthMines.Core.Combinatorics.Menger
+end TruthMines.Core.Probability.StatMech.Menger

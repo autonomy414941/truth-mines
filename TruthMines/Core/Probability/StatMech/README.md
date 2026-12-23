@@ -60,6 +60,8 @@ only on `E`, because the edges off `E` are given by the boundary condition.
 - [`SharpThreshold.lean`](SharpThreshold.lean): sequences of functions with
   `n θ_n (1 - θ_n) ≤ 2 (θ_0 + … + θ_{n-1}) θ_n'` have a sharp threshold
   (`IsThresholdFamily.exp_decay_or_le_lim`).
+- [`Menger.lean`](Menger.lean): **Menger's theorem** for finite sets of directed edges, with paths
+  between two sets of vertices. It is used for disjoint arms in percolation.
 - [`Percolation/Basic.lean`](Percolation/Basic.lean): open paths (`ConnectedIn`, `Escapes`), open
   clusters, the percolation probability `theta`, the critical probability
   `criticalProbability = sup {p | θ(p) = 0}`, and the finite edge sets exploring these events.

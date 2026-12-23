@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.Combinatorics.Menger
+public import TruthMines.Core.Probability.StatMech.Menger
 public import TruthMines.Core.Probability.StatMech.TriangularLattice.OneArm
 
 /-!
@@ -108,7 +108,7 @@ def overlappingArms (c : ℤ × ℤ) (r R : ℤ) (k : ℕ) : Set (Set (ℤ × �
 
 private theorem reachesIn_of_joined {T : Set (ℤ × ℤ)} {E : Finset ((ℤ × ℤ) × (ℤ × ℤ))}
     (h : Joined T y z) (hE : ∀ u ∈ T, ∀ v ∈ T, triangular.Adj u v → (u, v) ∈ E) :
-    Combinatorics.Menger.ReachesIn E T y z := by
+    Menger.ReachesIn E T y z := by
   obtain ⟨hy, h'⟩ := connectedIn_iff.1 h
   clear h
   induction h' with
@@ -131,12 +131,12 @@ theorem overlappingArms_subset (c : ℤ × ℤ) (r R : ℤ) (j : ℕ) :
   have hE {u v : ℤ × ℤ} : (u, v) ∈ E ↔ (u ∈ W ∧ v ∈ W) ∧ triangular.Adj u v := by simp [E]
   let A := W.filter fun v ↦ hexNorm (v - c) ≤ r
   let B := W.filter fun v ↦ R ≤ hexNorm (v - c)
-  obtain ⟨C, hC, hC'⟩ := (Combinatorics.Menger.menger (E := E) (A := A) (B := B) (k := j)
+  obtain ⟨C, hC, hC'⟩ := (Menger.menger (E := E) (A := A) (B := B) (k := j)
     fun v hv ↦ (hE.1 hv).2.ne rfl).2 fun S hS ↦ by
       -- Each arm contains a point of `S`, and a point belongs to at most `6` arms.
       have key (i) : ∃ v ∈ S, v ∈ T i := by
         by_contra! hv
-        have hreach : Combinatorics.Menger.ReachesIn E (T i) (y i) (z i) :=
+        have hreach : Menger.ReachesIn E (T i) (y i) (z i) :=
           reachesIn_of_joined (hyz i) fun u hu v hv h ↦ hE.2 ⟨⟨hTW i hu, hTW i hv⟩, h⟩
         exact hS _ (Finset.mem_filter.2 ⟨hTW i (hyz i).left_mem, hy i⟩) _
           (Finset.mem_filter.2 ⟨hTW i (hyz i).right_mem, hz i⟩)
