@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.HodgeChernLifting.ScalarExtension
-public import TruthMines.HodgeChernLifting.ValuationSlice
+public import TruthMines.HodgeChernLifting.Dominance
 
 /-!
 # Horizontal components from the nonlinear Chern cone
@@ -72,16 +72,17 @@ theorem chern_radical {a : ι → A} {p : δ → ι → A} {τ : κ → R →ₗ
     rw [hy, map_mul] at h0
     exact (residue_eq_zero_iff _).mp ((mul_eq_zero.mp h0).resolve_left hr)
 
+variable {B : Type*} [CommRing B] [IsDomain B] [IsLocalRing B] [IsNoetherianRing B]
 variable [IsNoetherianRing A] [Fintype δ] [HasUniqueDiv A]
 
 /-- **Horizontal Chern criterion.** Over a local parameter ring, start
 with a curved pencil and a family of odd corrections. Suppose their
-curvature coefficients have isolated zero on the fibre t = 0 in the
+curvature coefficients have isolated zero on the closed fibre of the
 chosen slice. It suffices to count a projection separating the Chern
-cone. A prime away from t annihilates every curvature coefficient, hence
+cone. A prime over zero annihilates every curvature coefficient, hence
 also the corrected curvature in the corresponding scalar extension. -/
 theorem horizontalChernCriterion
-    {s : R →+* R} {d e : R →+ R} {f b c x : R} {t : A}
+    {s : R →+* R} {d e : R →+ R} {f b c x : R} (φ : B →+* A) [IsLocalHom φ]
     (hcurv : IsCurved (Polynomial.mapRingHom s) (pencil d e) (total f b c))
     (τ : κ → R →ₗ[A] A)
     (htr : ∀ l, IsTrace s d (τ l).toAddMonoidHom)
@@ -91,9 +92,9 @@ theorem horizontalChernCriterion
     (a : ι → A) (q : ι → R) (p : δ → ι → A)
     (heq : f + d x + x*x = ∑ i, a i • q i) (ha : ∀ i, a i ∈ maximalIdeal A)
     (hsep : SeparatesCone τ q (b + e x) p)
-    (hiso : (equations a ⊔ Ideal.span {t}).radical = maximalIdeal A)
-    (hdim : (Fintype.card δ : ℕ∞) < (maximalIdeal A).height) :
-    ∃ P : Ideal A, P.IsPrime ∧ t ∉ P ∧ (∀ i, a i ∈ P) ∧
+    (hiso : (equations a ⊔ (maximalIdeal B).map φ).radical = maximalIdeal A)
+    (hdim : (Fintype.card δ : ℕ∞) + (maximalIdeal B).height ≤ (maximalIdeal A).height) :
+    ∃ P : Ideal A, P.IsPrime ∧ P.comap φ = ⊥ ∧ (∀ i, a i ∈ P) ∧
       (1 : A ⧸ P) ⊗ₜ[A] (f + d x + x*x) = 0 := by
   have hcoeff (l : κ) : ChernEquations (τ l) (∑ i, a i • q i) (b + e x) c := by
     rw [← heq]
@@ -105,7 +106,7 @@ theorem horizontalChernCriterion
     rw [h]
     exact hper l j
   have hred := chern_radical ha hcoeff hsep
-  obtain ⟨P, hP, hp, ht⟩ := horizontal_prime_of_projection a t p hred hiso hdim
+  obtain ⟨P, hP, hp, ht⟩ := dominant_prime_of_projection φ a p hred hiso hdim
   have hmem := equations_le.mp hp
   refine ⟨P, hP, ht, hmem, ?_⟩
   rw [heq, TensorProduct.tmul_sum]

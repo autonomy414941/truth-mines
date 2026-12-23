@@ -43,21 +43,21 @@ variable {A R ι : Type*} [CommRing A] [IsLocalRing A] [Ring R] [Algebra A R] [F
 
 namespace Contraction
 
-variable (C : Contraction A R ι) {t : A} {d : R →ₗ[A] R} {f v : R}
+variable (C : Contraction A R ι) {J : Ideal A} {d : R →ₗ[A] R} {f v : R}
 
-private theorem small_change (ht : t ∈ maximalIdeal A)
-    (hδ : ∀ x, (d-C.D) x ∈ thick R (Ideal.span {t})) (x : R) :
+private theorem small_change (hJ : J ≤ maximalIdeal A)
+    (hδ : ∀ x, (d-C.D) x ∈ thick R J) (x : R) :
     (d-C.D) x ∈ thick R (maximalIdeal A) :=
-  thick_mono (Ideal.span_le.mpr (Set.singleton_subset_iff.mpr ht)) (hδ x)
+  thick_mono hJ (hδ x)
 
 /-- Part of the curvature left after subtracting the central differential. -/
 def remainder (d : R →ₗ[A] R) (f x : R) : R := f + (d-C.D) x + x*x
 
 theorem quadratic_bound {x : R}
-    (hf : f ∈ thick R (Ideal.span {t}))
-    (hδ : ∀ y, (d-C.D) y ∈ thick R (Ideal.span {t}))
+    (hf : f ∈ thick R J)
+    (hδ : ∀ y, (d-C.D) y ∈ thick R J)
     (hx : x ∈ thick R (maximalIdeal A)) :
-    C.remainder d f x ∈ thick R (Ideal.span {t} ⊔ maximalIdeal A ^ 2) := by
+    C.remainder d f x ∈ thick R (J ⊔ maximalIdeal A ^ 2) := by
   unfold remainder
   apply Submodule.add_mem
   · exact thick_mono le_sup_left ((thick R _).add_mem hf (hδ x))
@@ -76,17 +76,17 @@ private theorem square_difference {x y : R} {J I : Ideal A}
 variable [IsAdicComplete (maximalIdeal A) R]
 
 /-- The gauge-fixed equation is solved over the full local base.
-Its linear term on t = 0 is v. -/
-theorem solve (ht : t ∈ maximalIdeal A) (hf : f ∈ thick R (Ideal.span {t}))
-    (hδ : ∀ y, (d-C.D) y ∈ thick R (Ideal.span {t}))
+Its linear term on the closed fibre is v. -/
+theorem solve (hJ : J ≤ maximalIdeal A) (hf : f ∈ thick R J)
+    (hδ : ∀ y, (d-C.D) y ∈ thick R J)
     (hv : v ∈ C.one) (hm : v ∈ thick R (maximalIdeal A)) :
     ∃ x ∈ C.one, x ∈ thick R (maximalIdeal A) ∧
       x = v - C.H (C.remainder d f x) ∧
-      x - v ∈ thick R (Ideal.span {t} ⊔ maximalIdeal A ^ 2) := by
+      x - v ∈ thick R (J ⊔ maximalIdeal A ^ 2) := by
   let m := maximalIdeal A
   let F := fun y => v - C.H (C.remainder d f y)
-  have hbound : Ideal.span {t} ⊔ m^2 ≤ m :=
-    sup_le (Ideal.span_le.mpr (Set.singleton_subset_iff.mpr ht)) (Ideal.pow_le_self (by decide))
+  have hbound : J ⊔ m^2 ≤ m :=
+    sup_le hJ (Ideal.pow_le_self (by decide))
   have hs (y : R) (hy : y ∈ thick R m) : F y ∈ thick R m :=
     (thick R m).sub_mem hm (thick_mono hbound (thick_map C.H (C.quadratic_bound hf hδ hy)))
   obtain ⟨x, hx, hxe⟩ := adic_fixed_point (I := m) le_rfl F hs (by
@@ -98,7 +98,7 @@ theorem solve (ht : t ∈ maximalIdeal A) (hf : f ∈ thick R (Ideal.span {t}))
       pow_succ]
     have h := (thick R (m^n)).neg_mem hxy
     rw [neg_sub] at h
-    exact Submodule.add_mem _ (thick_gain _ (C.small_change ht hδ) h)
+    exact Submodule.add_mem _ (thick_gain _ (C.small_change hJ hδ) h)
       (square_difference hy hx h))
   have he : x = v - C.H (C.remainder d f x) := hxe.symm
   refine ⟨x, he.symm ▸ C.one.sub_mem hv (C.homotopy _), hx, he, ?_⟩
@@ -113,11 +113,11 @@ omit [IsAdicComplete (maximalIdeal A) R] in
 /-- Compute the quadratic initial equations of the gauge-fixed
 curvature, including the indeterminacy from the base parameter. -/
 theorem initial_equations {x : R}
-    (hf : f ∈ thick R (Ideal.span {t}))
-    (hδ : ∀ y, (d-C.D) y ∈ thick R (Ideal.span {t}))
+    (hf : f ∈ thick R J)
+    (hδ : ∀ y, (d-C.D) y ∈ thick R J)
     (hx : x ∈ thick R (maximalIdeal A)) (hv : v ∈ thick R (maximalIdeal A))
-    (hxv : x - v ∈ thick R (Ideal.span {t} ⊔ maximalIdeal A ^ 2)) (i : ι) :
-    C.π i (C.remainder d f x) - C.π i (v*v) ∈ Ideal.span {t} ⊔ maximalIdeal A ^ 3 := by
+    (hxv : x - v ∈ thick R (J ⊔ maximalIdeal A ^ 2)) (i : ι) :
+    C.π i (C.remainder d f x) - C.π i (v*v) ∈ J ⊔ maximalIdeal A ^ 3 := by
   rw [← map_sub]
   apply thick_coeff
   rw [remainder, add_sub_assoc]
@@ -132,15 +132,15 @@ private def feedback (d : R →ₗ[A] R) (x : R) : R →ₗ[A] R :=
   C.G.comp (LinearMap.mulRight A x - LinearMap.mulLeft A x - (d-C.D))
 
 omit [IsAdicComplete (maximalIdeal A) R] in
-private theorem feedback_small {x : R} (ht : t ∈ maximalIdeal A)
-    (hδ : ∀ y, (d-C.D) y ∈ thick R (Ideal.span {t}))
+private theorem feedback_small {x : R} (hJ : J ≤ maximalIdeal A)
+    (hδ : ∀ y, (d-C.D) y ∈ thick R J)
     (hx : x ∈ thick R (maximalIdeal A)) (z : R) :
     C.feedback d x z ∈ thick R (maximalIdeal A) := by
   refine thick_map C.G (x := z*x - x*z - (d-C.D) z) ?_
   exact Submodule.sub_mem _
     (Submodule.sub_mem _ (thick_map (LinearMap.mulLeft A z) hx)
       (thick_map (LinearMap.mulRight A z) hx))
-    (C.small_change ht hδ z)
+    (C.small_change hJ hδ z)
 
 omit [IsLocalRing A] [IsAdicComplete (maximalIdeal A) R] in
 private theorem error_identity {x : R} (hx : x ∈ C.one) (hv : C.D v = 0)
@@ -176,14 +176,14 @@ private theorem error_identity {x : R} (hx : x ∈ C.one) (hv : C.D v = 0)
 /-- The entire error on the fixed-point slice factors through the
 obstruction coordinates. The new representatives agree with Q after
 specialization. -/
-theorem factor {x : R} (ht : t ∈ maximalIdeal A)
-    (hδ : ∀ y, (d-C.D) y ∈ thick R (Ideal.span {t}))
+theorem factor {x : R} (hJ : J ≤ maximalIdeal A)
+    (hδ : ∀ y, (d-C.D) y ∈ thick R J)
     (hx : x ∈ C.one) (hxm : x ∈ thick R (maximalIdeal A)) (hv : C.D v = 0)
     (he : x = v - C.H (C.remainder d f x)) (hw : C.remainder d f x ∈ C.two)
     (hb : d (f + d x + x*x) = (f + d x + x*x)*x - x*(f + d x + x*x)) :
     ∃ q : ι → R, (∀ i, q i - C.Q i ∈ thick R (maximalIdeal A)) ∧
       f + d x + x*x = ∑ i, C.π i (C.remainder d f x) • q i := by
-  have hsmall := C.feedback_small ht hδ hxm
+  have hsmall := C.feedback_small hJ hδ hxm
   choose q hq hdiff using fun i => adic_linear_solve _ hsmall (C.Q i)
   refine ⟨q, hdiff, adic_linear_injective _ hsmall ?_⟩
   rw [C.error_identity hx hv he hw hb, map_sum]

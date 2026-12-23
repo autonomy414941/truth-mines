@@ -112,37 +112,4 @@ theorem radical_projection (p : δ → ι → A) (a : ι → A)
   rw [hunit, mem_maximalIdeal] at hk
   exact hk isUnit_one
 
-variable [Fintype δ] [IsNoetherianRing A]
-
-/-- A d-equation reduction cannot cut out just the closed point in
-dimension greater than d. Thus an isolated closed fibre on the slice
-forces a prime away from the parameter t. -/
-theorem horizontal_prime_of_projection (a : ι → A) (t : A) (p : δ → ι → A)
-    (hred : (equations a).radical = (equations (project p a)).radical)
-    (hiso : (equations a ⊔ Ideal.span {t}).radical = maximalIdeal A)
-    (hdim : (Fintype.card δ : ℕ∞) < (maximalIdeal A).height) :
-    ∃ P : Ideal A, P.IsPrime ∧ equations a ≤ P ∧ t ∉ P := by
-  classical
-  by_contra! hn
-  have ht : t ∈ (equations a).radical := by
-    rw [Ideal.radical_eq_sInf, Ideal.mem_sInf]
-    exact fun P hP => hn P hP.2 hP.1
-  have hle : maximalIdeal A ≤ (equations a).radical := by
-    have he : equations a ⊔ Ideal.span {t} ≤ (equations a).radical :=
-      sup_le Ideal.le_radical (Ideal.span_le.mpr (Set.singleton_subset_iff.mpr ht))
-    exact hiso.symm.le.trans ((Ideal.radical_mono he).trans_eq (Ideal.radical_idem _))
-  have hqa : equations a ≤ maximalIdeal A :=
-    le_sup_left.trans (Ideal.le_radical.trans_eq hiso)
-  let s := Finset.univ.image (project p a)
-  have he : Ideal.span (s : Set A) = equations (project p a) := by
-    simp [s, equations]
-  have hmin : maximalIdeal A ∈ (Ideal.span (s : Set A)).minimalPrimes := by
-    rw [he]
-    refine ⟨⟨inferInstance, (project_le p a).trans hqa⟩, ?_⟩
-    rintro P ⟨hP, hleP⟩ _
-    exact (hle.trans_eq hred).trans ((Ideal.radical_mono hleP).trans_eq hP.radical)
-  have hcard : s.card ≤ Fintype.card δ := Finset.card_image_le
-  exact hdim.not_ge ((Ideal.height_le_card_of_mem_minimalPrimes_span_finset hmin).trans
-    (by exact_mod_cast hcard))
-
 end TruthMines.HodgeChernLifting

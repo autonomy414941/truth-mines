@@ -3,12 +3,13 @@ module
 public import TruthMines.HodgeChernLifting.Cone
 public import TruthMines.HodgeChernLifting.Initial
 public import TruthMines.HodgeChernLifting.Kuranishi
+public import TruthMines.HodgeChernLifting.Finite
 
 /-!
 # Horizontal propagation from the closed-fibre product
 
-We construct a solution after passage to a horizontal integral
-quotient of the parameter slice. The two finite tests concern only
+We construct a solution over a module-finite integral extension of
+the entire deformation base, realized as a quotient of the slice. The two central tests concern only
 the mixed trace powers on the closed fibre and the quadratic
 obstruction map there. The hypothesis on the whole deformation is
 the Chern period condition on the original pencil.
@@ -47,17 +48,21 @@ theorem SeparatesCone.congr {τ : κ → R →ₗ[A] A} {q q' : ι → R}
   rw [heq, he 1 hb] at hm
   exact h K hz y hp hm
 
+variable (B : Type*) [CommRing B] [IsDomain B] [IsLocalRing B] [IsNoetherianRing B]
+variable [IsPrecomplete (maximalIdeal B) B] [Algebra B A] [IsLocalHom (algebraMap B A)]
+variable [Module.Finite B (A ⧸ maximalIdeal A)]
 variable [Fintype δ] [IsNoetherianRing A] [HasUniqueDiv A]
 variable [IsAdicComplete (maximalIdeal A) R]
 
 /-- **Nonlinear Chern–Kuranishi propagation.** In the local parameter
-ring A, t is the curve parameter and v is a linear slice in the
+ring A over the deformation base B, let v be a slice in the
 degree-one cycles of the central complex. Assume the reference pencil
 has Hodge periods. A projection separating the nonlinear obstruction
-cone needs fewer rows than the dimension of A. If the quadratic
+cone uses at most dim A − dim B rows. If the quadratic
 obstruction on the chosen slice passes the degree test, there is a
 degree-one correction, reducing to zero at the closed point, for
-which the curvature vanishes on an integral branch away from t = 0.
+which the curvature vanishes on an integral branch finite and dominant
+over the entire base.
 
 The conclusion does not assume a smooth or flat moduli space. The
 construction permits a ramified branch. -/
@@ -71,17 +76,17 @@ theorem chernKuranishiPropagation (C : Contraction A R ι)
     (htr : ∀ l, IsTrace s d.toAddMonoidHom (τ l).toAddMonoidHom)
     (he : ∀ l z, τ l (e z) = 0)
     (hper : ∀ l j, Polynomial.X ^ j ∣ onCoeffs (τ l).toAddMonoidHom (total f b c ^ j))
-    (t : A) (ht : t ∈ maximalIdeal A)
-    (hft : f ∈ thick R (Ideal.span {t}))
-    (hδ : ∀ x, (d-C.D) x ∈ thick R (Ideal.span {t}))
+    (hft : f ∈ thick R ((maximalIdeal B).map (algebraMap B A)))
+    (hδ : ∀ x, (d-C.D) x ∈ thick R ((maximalIdeal B).map (algebraMap B A)))
     (v : R) (hv : v ∈ C.one) (hm : v ∈ thick R (maximalIdeal A)) (hcycle : C.D v = 0)
     (p : δ → ι → A) (hsep : SeparatesCone τ C.Q b p)
-    (hdim : (Fintype.card δ : ℕ∞) < (maximalIdeal A).height)
-    (N : ℕ) (hquad : CoversDegree t (fun i => C.π i (v*v)) N) :
+    (hdim : (Fintype.card δ : ℕ∞) + (maximalIdeal B).height ≤ (maximalIdeal A).height)
+    (N : ℕ) (hquad : CoversDegree ((maximalIdeal B).map (algebraMap B A)) (fun i => C.π i (v*v)) N) :
     ∃ x ∈ C.one, x ∈ thick R (maximalIdeal A) ∧
-      x - v ∈ thick R (Ideal.span {t} ⊔ maximalIdeal A ^ 2) ∧
-      ∃ P : Ideal A, P.IsPrime ∧ t ∉ P ∧
+      x - v ∈ thick R ((maximalIdeal B).map (algebraMap B A) ⊔ maximalIdeal A ^ 2) ∧
+      ∃ P : Ideal A, P.IsPrime ∧ P.comap (algebraMap B A) = ⊥ ∧ Module.Finite B (A ⧸ P) ∧
         (1 : A ⧸ P) ⊗ₜ[A] (f + d x + x*x) = 0 := by
+  have ht := map_maximalIdeal_le (algebraMap B A)
   obtain ⟨x, hx, hxm, hxe, hxv⟩ := C.solve ht hft hδ hv hm
   have hw : C.remainder d f x ∈ C.two :=
     C.two.add_mem (C.two.add_mem hf (C.two.sub_mem (hd x hx) (C.differential x hx)))
@@ -97,13 +102,17 @@ theorem chernKuranishiPropagation (C : Contraction A R ι)
   let a : ι → A := fun i => C.π i (C.remainder d f x)
   have ha (i : ι) : a i ∈ maximalIdeal A :=
     thick_coeff (C.π i) (thick_mono
-      (sup_le (Ideal.span_le.mpr (Set.singleton_subset_iff.mpr ht))
+      (sup_le ht
         (Ideal.pow_le_self (by decide))) (C.quadratic_bound hft hδ hxm))
   have hs := hsep.congr (b' := b + e x) hq
     (by rw [add_sub_cancel_left]; exact thick_map e hxm)
   have hi := isolated_of_covers ht ha (C.initial_equations hft hδ hxm hm hxv) hquad
-  obtain ⟨P, hP, htP, _, h⟩ :=
-    horizontalChernCriterion hcurv τ htr he hper (hodd x hx) a q p herr ha hs hi hdim
-  exact ⟨x, hx, hxm, hxv, P, hP, htP, h⟩
+  obtain ⟨P, hP, htP, haP, h⟩ :=
+    horizontalChernCriterion (algebraMap B A) hcurv τ htr he hper (hodd x hx) a q p herr ha hs hi hdim
+  refine ⟨x, hx, hxm, hxv, P, hP, htP, finite_branch ?_, h⟩
+  have hmP := le_maximalIdeal hP.ne_top
+  refine le_antisymm ((Ideal.radical_mono (sup_le hmP ht)).trans_eq
+    (inferInstance : (maximalIdeal A).IsPrime).radical) ?_
+  exact hi.symm.le.trans (Ideal.radical_mono (sup_le_sup (equations_le.mpr haP) le_rfl))
 
 end TruthMines.HodgeChernLifting
