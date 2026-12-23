@@ -19,11 +19,11 @@ theorem logDiagonal_absDet (x:Fin n→ℝ):
   change |(Matrix.diagonal (fun i=>Real.exp (x i))).det|=_
   rw [Matrix.det_diagonal,←Real.exp_sum,abs_of_pos (Real.exp_pos _)]
 
-private def upperLinear (y:Fin n→ℝ):ℝ:=∑i:Fin n,y i*((2:ℝ)*i.val+1-n)
+def upperLinear (y:Fin n→ℝ):ℝ:=∑i:Fin n,y i*((2:ℝ)*i.val+1-n)
 private def fourierLinear (x:Fin (n+1)→ℝ)(y:Fin n→ℝ):ℝ:=
   (∑i:Fin n,((n-i.val:ℕ):ℝ)*y i)-(∑j:Fin (n+1),(j.val:ℝ)*x j)
 
-private theorem logUpperModulus_exp (y:Fin n→ℝ):
+theorem logUpperModulus_exp (y:Fin n→ℝ):
     (logUpperModulus y:ℝ)=(2:ℝ)^n*Real.exp (upperLinear y):=by
   change (2:ℝ)^n*rootJacobian (expUnits y)=_
   rw [rootJacobian_powers _ _ (fun i=>Real.exp_pos (y i))]
