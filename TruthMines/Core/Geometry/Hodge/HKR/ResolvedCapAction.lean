@@ -262,25 +262,31 @@ end Extend
 variable [EnoughProjectives C] {X : C} (P : ProjectiveResolution X)
 
 set_option backward.isDefEq.respectTransparency false in
-/-- The negative-degree homology after additive scalar extension of the
-cochain resolution is the ordinary native left-derived functor object. -/
+/-- The homology of the mapped cochain resolution, in degree `-n`, agrees
+with the native left-derived object computed on the chain resolution. -/
+@[expose] def cochainHomologyIsoLeftDerived (n : ℕ) :
+    ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj P.cochainComplex).homology (-(n : ℤ)) ≅
+      (F.leftDerived n).obj X :=
+  (HomologicalComplex.homologyFunctor D (ComplexShape.up ℤ) (-(n : ℤ))).mapIso
+      (mapExtendIso F ComplexShape.embeddingDownNat P.complex) ≪≫
+    ((F.mapHomologicalComplex (ComplexShape.down ℕ)).obj P.complex).extendHomologyIso
+      ComplexShape.embeddingDownNat (j := n) (j' := -(n : ℤ)) rfl ≪≫
+    (P.isoLeftDerivedObj F n).symm
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Negative-degree homology of the mapped resolution in the homotopy
+category is the ordinary native left-derived functor object. -/
 @[expose] def shiftedHomologyIsoLeftDerived (n : ℕ) :
     (HomotopyCategory.homologyFunctor D (ComplexShape.up ℤ) (-(n : ℤ))).obj
       ((F.mapHomotopyCategory (ComplexShape.up ℤ)).obj
         ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).obj P.cochainComplex)) ≅
-    (F.leftDerived n).obj X := by
-  let e := ComplexShape.embeddingDownNat
-  let Fch := F.mapHomologicalComplex (ComplexShape.down ℕ)
-  let Fco := F.mapHomologicalComplex (ComplexShape.up ℤ)
-  let K := P.complex
-  let qH := HomotopyCategory.homologyFunctor D (ComplexShape.up ℤ) (-(n : ℤ))
-  exact qH.mapIso ((F.mapHomotopyCategoryFactors (ComplexShape.up ℤ)).app P.cochainComplex) ≪≫
-    (HomotopyCategory.homologyFunctorFactors D (ComplexShape.up ℤ) (-(n : ℤ))).app
-      (Fco.obj P.cochainComplex) ≪≫
-    (HomologicalComplex.homologyFunctor D (ComplexShape.up ℤ) (-(n : ℤ))).mapIso
-      (mapExtendIso F e K) ≪≫
-    (Fch.obj K).extendHomologyIso e (j := n) (j' := -(n : ℤ)) rfl ≪≫
-    (P.isoLeftDerivedObj F n).symm
+    (F.leftDerived n).obj X :=
+  let c := ComplexShape.up ℤ
+  let H := HomotopyCategory.homologyFunctor D c (-(n : ℤ))
+  H.mapIso ((F.mapHomotopyCategoryFactors c).app P.cochainComplex) ≪≫
+    (HomotopyCategory.homologyFunctorFactors D c (-(n : ℤ))).app
+      ((F.mapHomologicalComplex c).obj P.cochainComplex) ≪≫
+    cochainHomologyIsoLeftDerived F P n
 
 end TruthMines.Core.Geometry.Hodge.Hochschild.ResolvedCap
 
@@ -424,7 +430,9 @@ private theorem mappedResolvedCocycle {i : ℕ} (x : Cocycle P.cochainComplex P.
   exact h.symm
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem shiftedHomology_ofCocycle {i : ℕ} (x : Cocycle P.cochainComplex P.cochainComplex i)
+/-- On a closed representative of a native class, shifted homology is computed
+on the mapped cochain resolution, with the usual quotient comparison. -/
+theorem shiftedHomology_ofCocycle {i : ℕ} (x : Cocycle P.cochainComplex P.cochainComplex i)
     (a b : ℤ) (h : (i : ℤ)+a=b) :
     shiftedHomologyAction P F (nativeClass P x) a b h =
       (HomotopyCategory.homologyFunctorFactors D (ComplexShape.up ℤ) a).hom.app
@@ -499,7 +507,7 @@ private theorem shiftedHomology_zeroCoords (hz : ∀ i j, (mappedChain P F).d i 
     shiftedHomologyIsoLeftDerived F P n ≪≫ leftDerivedZeroCoords P F hz n =
       homotopyHCoords P F hz n := by
   apply Iso.ext
-  simp only [shiftedHomologyIsoLeftDerived, leftDerivedZeroCoords, homotopyHCoords,
+  simp only [shiftedHomologyIsoLeftDerived, cochainHomologyIsoLeftDerived, leftDerivedZeroCoords, homotopyHCoords,
     Iso.trans_hom, Iso.symm_hom, Category.assoc, Iso.inv_hom_id_assoc]
   have hI : ((HomotopyCategory.homologyFunctor D (ComplexShape.up ℤ) (-(n : ℤ))).mapIso
       ((F.mapHomotopyCategoryFactors (ComplexShape.up ℤ)).app P.cochainComplex)).hom = 𝟙 _ := by

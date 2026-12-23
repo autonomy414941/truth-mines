@@ -504,6 +504,33 @@ Theorem 5.2](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/HK
 and the canonicity assertion following
 [Kaledin, Theorem 1.2](https://www.ms.u-tokyo.ac.jp/publication/docs/lecturenotes02-kaledin.pdf).
 The theorem is in the ordinary diagonal Ext–Tor model for smooth algebras
-over any commutative base. Neither comparison with signed bar cochains, nor
-naturality for a change of algebra, nor a global scheme-level version is
-asserted here.
+over any commutative base. Comparison with signed bar cochains and a
+global scheme-level version are not asserted here.
+
+### Étale naturality of affine HKR
+
+For a commutative ground ring $R$ and an étale $R$-algebra map $A \to B$,
+[EtaleHKRCohomology.lean](HKR/EtaleHKRCohomology.lean) constructs pullback
+on the actual diagonal self-Ext groups. It extends along the flat ground
+envelope map and projects onto the étale diagonal. The projection
+characterizes the pullback uniquely; it preserves the unit and the
+Yoneda product. When $A$ is smooth over $R$, the scalar-extended map is an
+isomorphism in all degrees and agrees with the usual exterior base
+change on Kähler covectors under intrinsic HKR.
+
+[EtaleHKRCap.lean](HKR/EtaleHKRCap.lean) shows that this pullback and the
+existing native Tor base-change map commute with cap in all degrees,
+without requiring smoothness. With smoothness, this square, the native
+degree-zero counit, and the determinant pairing identify the Tor map
+with exterior base change on Kähler forms. The proof uses exact
+postcomposition of the native derived action
+([ResolvedCapPostExact.lean](HKR/ResolvedCapPostExact.lean)).
+
+The underlying homology comparison is the ordinary-envelope version of
+[Weibel–Geller, Theorem 0.1 and Section 2](https://www.e-periodica.ch/cntmng?pid=com-001%3A1991%3A66%3A%3A27#page=7).
+Compare [Calaque–Rossi–Van den Bergh, Proposition 5.5 and Theorem 7.3](https://annals.math.princeton.edu/wp-content/uploads/annals-v176-n2-p04-p.pdf)
+for cap compatibility and HKR functoriality in the characteristic-zero
+Lie-algebroid precalculus. Here the ground ring is arbitrary and the
+comparison uses ordinary affine Ext and Tor. It does not identify
+Yoneda composition with signed bar cup, or address sheaf gluing,
+the Gerstenhaber bracket, the Connes operator, or Todd corrections.
