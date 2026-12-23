@@ -3,6 +3,7 @@ module
 
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.MirabolicStandardTest
 public import TruthMines.Core.NumberTheory.Automorphic.LocalIntegralDeterminant
+public import TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.TrailingBlock
 public import TruthMines.Core.NumberTheory.Automorphic.RankinSelberg.WeilQuotient
 public import Mathlib.Analysis.SpecialFunctions.Pow.Complex
 public import Mathlib.MeasureTheory.Integral.Bochner.Set
@@ -74,54 +75,6 @@ private noncomputable abbrev lastLevi (v : FinPlace K) (n : ℕ) :
     (mirabolicLevi n (Place.fin v).Completion)
 
 local notation "iL[" v "," n "]" => (lastLevi v n)
-
-
-private theorem levi_det (A : Gn n Fv) : (iL[v,n] A).val.det = A.val.det := by
-  change (Matrix.reindex finSumFinEquiv finSumFinEquiv
-    (Matrix.fromBlocks A.val (0 : Matrix (Fin n) (Fin 1) Fv) 0 1)).det = _
-  rw [Matrix.det_reindex_self, Matrix.det_fromBlocks_zero₂₁, Matrix.det_one, mul_one]
-
-private theorem integral_levi {A : Gn n Fv} (hA : A ∈ finitePlaceIntegralSubgroup n v) :
-    iL[v,n] A ∈ finitePlaceIntegralSubgroup (n + 1) v := by
-  let O := (Place.fin v).subring
-  obtain ⟨a, rfl⟩ := hA
-  let B : Matrix (Fin n ⊕ Fin 1) (Fin n ⊕ Fin 1) O :=
-    Matrix.fromBlocks a.val 0 0 1
-  let C : Matrix (Fin n ⊕ Fin 1) (Fin n ⊕ Fin 1) O :=
-    Matrix.fromBlocks a⁻¹.val 0 0 1
-  have hBC : B * C = 1 := by
-    dsimp only [B, C]
-    rw [Matrix.fromBlocks_multiply, ← Units.val_mul, mul_inv_cancel]
-    simp
-  have hCB : C * B = 1 := by
-    dsimp only [B, C]
-    rw [Matrix.fromBlocks_multiply, ← Units.val_mul, inv_mul_cancel]
-    simp
-  let J : GeneralLinearGroup (Fin (n + 1)) O :=
-    Units.map (Matrix.reindexRingEquiv O finSumFinEquiv).toMonoidHom
-      (⟨B, C, hBC, hCB⟩ : GeneralLinearGroup _ O)
-  refine ⟨J, ?_⟩
-  apply Units.ext
-  change (O.subtype.mapMatrix ((Matrix.reindex finSumFinEquiv finSumFinEquiv) B)) =
-    (mirabolicBlock (GeneralLinearGroup.map O.subtype a) 0).val
-  apply Matrix.ext
-  intro i j
-  revert j
-  refine Fin.lastCases ?_ (fun i' => ?_) i
-  · intro j
-    refine Fin.lastCases ?_ (fun j' => ?_) j
-    · rw [mirabolicBlock_entry₂₂]
-      simp [B, RingHom.mapMatrix_apply]
-    · rw [mirabolicBlock_entry₂₁]
-      simp [B, RingHom.mapMatrix_apply]
-  · intro j
-    refine Fin.lastCases ?_ (fun j' => ?_) j
-    · rw [mirabolicBlock_entry₁₂]
-      simp [B, RingHom.mapMatrix_apply]
-    · rw [mirabolicBlock_entry₁₁]
-      change O.subtype (B (finSumFinEquiv.symm i'.castSucc) (finSumFinEquiv.symm j'.castSucc)) =
-        O.subtype (a.val i' j')
-      simp [B]
 
 
 section TestVectors
@@ -291,7 +244,7 @@ private theorem exists_equalRank_unit_integrand
   have hSK : S ⊆ leftUnipotentProjection v '' (finitePlaceIntegralSubgroup (n + 1) v : Set G[v,n]) := by
     rintro _ ⟨_, ⟨⟨A, k⟩, ⟨hA, hk⟩, rfl⟩, rfl⟩
     exact ⟨iL[v,n] A * k, (finitePlaceIntegralSubgroup (n + 1) v).mul_mem
-      (integral_levi v (hMle hA)) hk.1, rfl⟩
+      (GodementJacquet.trailingIntegralLift v ⟨A, hMle hA⟩).property hk.1, rfl⟩
   refine ⟨w, z, D, S, hDc, ⟨hDc.isClosed, hDo⟩, hSo, hS1, hSK, ?_⟩
   intro g s
   change T g * D.indicator (fun _ => (1 : ℂ)) (lastMatrixRow g) *
@@ -304,10 +257,12 @@ private theorem exists_equalRank_unit_integrand
         (lastMatrixRow_mirabolic_mul (mirabolicLevi n Fv A).prop k) |>.symm⟩
     have hdu : u.val.val.det = 1 :=
       (show (Pattern.full (n + 1)).Fits u.val.val from u.prop).det
+    have hAk : iL[v,n] A * k ∈ finitePlaceIntegralSubgroup (n + 1) v :=
+      (finitePlaceIntegralSubgroup (n + 1) v).mul_mem
+        (GodementJacquet.trailingIntegralLift v ⟨A, hMle hA⟩).property hk.1
     have hd : ‖(u.val * (iL[v,n] A * k)).val.det‖ = 1 := by
-      rw [Units.val_mul, Units.val_mul, Matrix.det_mul, Matrix.det_mul,
-        hdu, one_mul, levi_det v A, norm_mul,
-        finitePlaceIntegralSubgroup_norm_det v (hMle hA), finitePlaceIntegralSubgroup_norm_det v hk.1, mul_one]
+      rw [Units.val_mul, Matrix.det_mul, hdu, one_mul]
+      exact finitePlaceIntegralSubgroup_norm_det v hAk
     have hModule : finitePlaceDetModule v (u.val * (iL[v,n] A * k)) = 1 := by
       rw [finitePlaceDetModule_eq_norm_pow_deg, hd, one_pow]
     have hAM : A ∈ {a : Gn n Fv | ∃ u : Gn.N n Fv, ∃ b ∈ M, a = u.val * b} :=

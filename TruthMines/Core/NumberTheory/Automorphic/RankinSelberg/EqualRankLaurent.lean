@@ -36,27 +36,6 @@ local notation "Fv" => Place.Completion (Place.fin v)
 local notation "G[" v "," n "]" => (FinitePlaceGL (n + 1) v)
 local notation "Q[" v "," n "]" => (LeftUnipotentQuotient (n+1) v)
 
-private theorem continuous_vecMul_fixed
-    (A : Matrix (Fin (n + 1)) (Fin (n + 1)) Fv) :
-    Continuous (fun x : Fin (n + 1) → Fv => x ᵥ* A) := by
-  apply continuous_pi
-  intro j
-  change Continuous (fun x : Fin (n + 1) → Fv => ∑ i, x i * A i j)
-  exact continuous_finsetSum _ fun i _ => (continuous_apply i).mul continuous_const
-
-private noncomputable def lastRowRightHomeomorph (a : G[v,n]) :
-    (Fin (n + 1) → Fv) ≃ₜ (Fin (n + 1) → Fv) where
-  toFun x := x ᵥ* a.val
-  invFun x := x ᵥ* a⁻¹.val
-  left_inv x := by
-    change (x ᵥ* a.val) ᵥ* a⁻¹.val = x
-    rw [Matrix.vecMul_vecMul, Units.mul_inv, Matrix.vecMul_one]
-  right_inv x := by
-    change (x ᵥ* a⁻¹.val) ᵥ* a.val = x
-    rw [Matrix.vecMul_vecMul, Units.inv_mul, Matrix.vecMul_one]
-  continuous_toFun := continuous_vecMul_fixed v a.val
-  continuous_invFun := continuous_vecMul_fixed v a⁻¹.val
-
 variable {V W : Type*} [AddCommGroup V] [Module ℂ V] [AddCommGroup W] [Module ℂ W]
 
 /-- Simultaneous right translation multiplies an arbitrary convergent
@@ -89,7 +68,7 @@ theorem exists_equalRank_JPSS_translate
     ext E hE
     rw [Measure.map_apply e.measurable hE]
     exact SMulInvariantMeasure.measure_preimage_smul a⁻¹ hE
-  let aRow := lastRowRightHomeomorph v a
+  let aRow := (GodementJacquet.rowRightEquiv v a).toContinuousLinearEquiv.toHomeomorph
   let c : ℂ → ℂ := fun s => ((finitePlaceDetModule v a : ℂ) ^ s)⁻¹
   let f' : ℂ → Q[v,n] → ℂ := fun s q => c s * f s (e q)
   refine ⟨ρ a w, τ a z, Φ ∘ aRow, f', hΦ.comp_continuous aRow.continuous,
