@@ -8,7 +8,7 @@ public import TruthMines.FullBasisFormulaDegree.SpineFactorization
 # Weighted Formal Polynomials and Exponential-Moment Certificates for the `14 / 15` Bound
 
 Supporting algebraic and analytic lemmas for the general-ring `2 · s^(14/15)` probabilistic degree
-bound and `min(s, 64 · s^(14/15) · L^(1/15))` uniform confidence–degree tradeoff:
+bound (`B2Formula.probDegree_inv1024_le_pow_14_15` in `UniformDegreeError.lean`):
 
 1. `amplify_choose`: exact binomial-coefficient odd-majority amplification over any commutative
    ring `R`, giving error `((2t + 1).choose (t + 1)) · ε^(t + 1)` (`3 p²` for `3`-majority and
