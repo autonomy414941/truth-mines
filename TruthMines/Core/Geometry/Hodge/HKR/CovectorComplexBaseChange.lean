@@ -43,6 +43,25 @@ def extendScalarsTensorIso (M : ModuleCat.{u} D) :
     (extendScalarsTensorIso (B := B) M).hom (b ⊗ₜ[D,algebraMap D B] m) = b ⊗ₜ[D] m :=
   rfl
 
+/-- Categorical scalar extension of the regular module identifies with the
+target ring via the right tensor unitor. -/
+def extendScalarsRegularIso :
+    (ModuleCat.extendScalars.{u,u,u} (algebraMap D B)).obj (ModuleCat.of D D) ≅
+      ModuleCat.of B B :=
+  extendScalarsTensorIso (B := B) (ModuleCat.of D D) ≪≫
+    (AlgebraTensorModule.rid D B B).toModuleIso
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The regular-module scalar-extension isomorphism acts by the algebra
+map on a unit tensor. -/
+theorem extendScalarsRegularIso_one (x : D) :
+    (extendScalarsRegularIso (D := D) (B := B)).hom
+      ((1 : B) ⊗ₜ[D,algebraMap D B] (show ModuleCat.of D D from x)) = algebraMap D B x := by
+  change (AlgebraTensorModule.rid D B B)
+    ((extendScalarsTensorIso (B := B) (ModuleCat.of D D)).hom
+      ((1 : B) ⊗ₜ[D,algebraMap D B] (show ModuleCat.of D D from x))) = _
+  rw [extendScalarsTensorIso_tmul, AlgebraTensorModule.rid_tmul, Algebra.smul_def, mul_one]
+
 set_option backward.isDefEq.respectTransparency false in
 /-- The extended covector gives the entire scalar-extended Koszul complex. -/
 def extendCovectorComplex (f : V →ₗ[D] D) :

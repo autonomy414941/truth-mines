@@ -168,6 +168,53 @@ the regulator. The estimates do not require optimal extrema
 The enclosure is an exact-real statement, not an executable
 implementation or a bit-complexity bound.
 
+[Heights/LocalNeronHeightRealAGM.lean](Heights/LocalNeronHeightRealAGM.lean)
+proves real Bost–Mestre correctness and certified truncation, following
+[Müller–Stoll, §5](https://doi.org/10.1112/S1461157016000139) and
+[Bradshaw, §6.1](https://www.sagemath.org/files/thesis/bradshaw-thesis-2010.pdf#page=54).
+`IsBostMestreSeed` records actual roots, changes of Weierstrass coordinates,
+and the homogeneous isogeny and doubling equations for the supplied
+point. It never refers to the unknown height. A constant seed requires
+doubling to the identity; otherwise the nonnegative x-coordinate and
+both logarithmic scales come from those equations. The formalization
+doubles every point, not only on the second connected component, using
+the exact native homogeneous scale (for an affine split point with
+nonidentity double, `4y²`); it does not use the logarithmic term printed
+in (5.2). Every real point has
+a seed and every such seed gives valid intervals.
+
+For the positive split chart, the finite upper endpoint has lower allowance
+`(4/3) * 2^N * (a_N / b_N - 1)`. If the initial ratio is at most
+`2^(2^m)`, the width at step `m+n` is bounded by an explicit multiple of
+`2^(m+n) * (1/8)^(2^n)`. This differs from the linear Tate-series
+truncation above and does not use the unrestricted initial-gap estimate
+displayed before (5.5) of the paper's arXiv v2. The normalized real-place
+entries certify the existing number-field local Néron-height summand
+from any admissible seed and guarantee that such a seed exists.
+Their width is divided by two. The rate depends on the initial ratio,
+not a proved bound on that ratio or on the step count in terms of the
+Weierstrass coefficients. No bit-complexity bound, certified
+floating-point implementation, or complex-place AGM is asserted.
+
+[Heights/LocalTateReconstruction.lean](Heights/LocalTateReconstruction.lean)
+formalizes exact finite-place reconstruction for a specified completion of
+a number field, following [Müller–Stoll, Algorithm 4.4 and Proposition 4.5](https://arxiv.org/pdf/1509.08748#page=6).
+On any integral Weierstrass equation, `finitePlaceTateCorrection_reconstruct_correct`
+recovers the rational Tate correction from the equation coefficients and
+the primitive Kummer vector modulo the `N*d+1` power of the maximal ideal,
+when `d` is the discriminant order and `d^3 < 3*4^N`. It uses the actual
+Kummer quartics and exact division in finite quotient rings. The loop
+drops surplus digits at each step and omits the optional early return
+when the duplication loss is zero. A finite search recovers the whole
+fraction; no runtime bound or executable local-field representation is
+asserted. The proof uses the shared Silverman formulas to bound
+denominators, including the shallow additive case at depth three, then
+transports the bound through an integral model change. The ordinary
+affine pole order is still needed for the normalized local Néron height.
+`numberField_localNeronHeight_eq_of_reconstructedFiniteTateCorrection`
+feeds this local result directly into the existing number-field height
+summand by base change, with no minimalizing change.
+
 [LocalReduction/AffinePointCoordinates.lean](LocalReduction/AffinePointCoordinates.lean)
 defines the topology from the affine equation locus with the identity
 adjoined as the point at infinity.
@@ -356,6 +403,73 @@ These coefficient results are unconditional and import no Sprung module.
 They do not provide analytic continuation or assume equality to the
 Fourier coefficients of a modular form; that hypothesis remains with
 signed interpolation.
+
+### Real gauge measure and the real period
+
+[Archimedean/RealGauge.lean](Archimedean/RealGauge.lean) constructs the measure
+of the absolute invariant differential on the native real point group,
+using the coordinate Borel space also used by the finite-place comparison.
+The two sign charts have density `1/√(Ψ₂Sq(x))` and together give exactly
+the usual real-period integral. The actual affine addition formulas
+give the signed Jacobian in each chart. The resulting Borel measure has
+no atoms and is invariant under every translation.
+
+[Archimedean/RealGaugeFinite.lean](Archimedean/RealGaugeFinite.lean) proves
+positive finite mass. The density is locally dominated by an inverse
+square root at simple real roots and by an inverse three-halves power
+at positive infinity. The existing rational real period
+`UniversalBsdRegulatorAndPeriods.realPeriod` agrees with the total mass
+after real base change in
+[RealGaugeComparison.lean](../../../UniversalBsdRegulatorAndPeriods/RealGaugeComparison.lean). The differential is attached to the chosen
+equation; the mass is the BSD real factor when it is a Néron differential,
+for example for a global minimal model over the rationals.
+
+[Archimedean/RealPointHaar.lean](Archimedean/RealPointHaar.lean)
+makes the original real Weierstrass point group a compact Hausdorff
+topological group in its affine one-point compactification, identifies
+its Borel structure with the existing coordinate Borel structure, and
+shows that the differential measure is Haar. Addition is continuous
+also at the identity and at inverse pairs, including the vertical
+tangents at two-torsion. The normalized measure is the unique
+translation-invariant probability. After rational real base change,
+`realGaugeMeasure_eq_realPeriod_smul_probability` identifies the original
+measure with that probability scaled by the real period. This follows
+the real-group and invariant-differential descriptions in
+[Husemöller, §7](https://people.math.rochester.edu/faculty/doug/otherpapers/Husemoller.pdf#page=42)
+and [Conrad, §6](https://math.stanford.edu/~conrad/BSDseminar/Notes/L3.pdf#page=19);
+no analytic uniformization or global BSD identity is required.
+
+### Complex gauge measure and the complex period
+
+[Archimedean/ComplexGaugeHaar.lean](Archimedean/ComplexGaugeHaar.lean)
+gives the classical local Haar measure on the native complex Weierstrass
+point group, in its existing compactification topology and Borel space.
+The two square-root cuts cover the regular abscissas, with finite null
+exceptions at branched or vertical fibres. On each measurable piece the
+real Jacobian of the native holomorphic translation cancels the
+invariant-differential density. The common signed secant derivative
+is shared with the real measure in
+[InvariantDifferentialChord.lean](Archimedean/InvariantDifferentialChord.lean).
+
+The mass is positive and finite, and is exactly
+`4 * ∫ x : ℂ, ‖W.Ψ₂Sq.eval x‖⁻¹` in ordinary planar Lebesgue measure.
+The factor is two for the complex normalization and two for the actual
+affine sheets. Mathlib's `Complex.volume_preserving_equiv_real_prod`
+identifies the ambient measure with real planar Lebesgue measure.
+The public `complexGaugeMeasure_apply` gives the value on every
+native Borel set by the two measurable sheet preimages.
+[Conrad, §6](https://math.stanford.edu/~conrad/BSDseminar/Notes/L3.pdf#page=19)
+specifies this `|ω ∧ ω̄|` normalization. Dokchitser--Dokchitser's convention
+has a further factor of two at each complex place; it is not used here.
+The scalar formulas in
+[NumberFieldBsdRegulatorAndPeriods](../../../NumberFieldBsdRegulatorAndPeriods/ComplexGaugeComparison.lean)
+and [CyclicCubicTwoPartBsd](../../../CyclicCubicTwoPartBsd/ArchimedeanGaugeComparison.lean)
+are identified with the actual measure's mass in their own packages.
+The
+[Formal Conjectures scalar complex period](https://google-deepmind.github.io/formal-conjectures/src/FormalConjecturesForMathlib/AlgebraicGeometry/EllipticCurve/GlobalPeriod/)
+uses the same integral without constructing the point-group Haar
+measure. This is a local measure identity, not complex uniformization
+or a global BSD identity.
 
 ### Gauge measure on the smooth specialization locus
 

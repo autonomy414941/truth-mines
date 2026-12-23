@@ -35,13 +35,17 @@ variable {A : Type*} [Field A] [NumberField A] {p : ℕ} [Fact p.Prime] (v : PPl
 local notation "K" => v.place.Completion
 local notation "O" => integers K
 
-private theorem localNeronHeight_singularMultiplicative (W : WeierstrassCurve K)
+/-- The singular multiplicative height formula, with its clipped radius
+realized as the norm of a local field element. -/
+theorem finitePlace_localNeronHeight_singularMultiplicative_with_norm (W : WeierstrassCurve K)
     [W.IsElliptic] [W.HasMultiplicativeReduction O] {x y : K} (h : W.toAffine.Nonsingular x y)
     (hSing : Affine.Point.some x y h ∉ placeNativeSmoothReductionSubgroup v W) :
     let M := -Real.log ‖W.Δ‖
-    let n := -Real.log (max ‖2*y+W.a₁*x+W.a₃‖ (Real.sqrt ‖W.Δ‖))
+    let R := max ‖2*y+W.a₁*x+W.a₃‖ (Real.sqrt ‖W.Δ‖)
+    let n := -Real.log R
     localNeronHeight (NormedField.toAbsoluteValue K) W ⟨Affine.Point.some x y h, by simp⟩ =
-      M / 12 - n * (M - n) / (2*M) := by
+      M / 12 - n * (M - n) / (2*M) ∧
+      ‖x‖ ≤ 1 ∧ ‖W.Δ‖ < 1 ∧ ∃ k : K, ‖k‖ = R := by
   obtain ⟨X,Y,hx,_,hEq,hSingR⟩ := exists_integral_singular_specialization v W h hSing
   let U := W.integralModel O
   let ρ := residue O
@@ -113,9 +117,21 @@ private theorem localNeronHeight_singularMultiplicative (W : WeierstrassCurve K)
       by rw [hP]; simp⟩ : {P : W.toAffine.Point // P ≠ 0}) =
         ⟨Affine.Point.some x y h,by simp⟩ := Subtype.ext hP
   rw [hQ] at hTr
-  refine hTr.trans ?_
-  simpa only [hvΔ,hB] using
-    localNeronHeight_eq_of_centeredMultiplicative V hv3 hv4 hb hsmall h' hx'
+  refine ⟨hTr.trans ?_, ?_, ?_, ?_⟩
+  · simpa only [hvΔ,hB] using
+      localNeronHeight_eq_of_centeredMultiplicative V hv3 hv4 hb hsmall h' hx'
+  · rw [← hx]
+    exact X.property
+  · rw [← hvΔ, norm_discriminant_centeredMultiplicative V hv3 hv4 hb hsmall]
+    exact hsmall
+  · have ha₁ : ‖V.a₁‖ ≤ 1 := by
+      rw [← hV,map_a₁]
+      exact (T • U).a₁.property
+    have ha₂ : ‖V.a₂‖ ≤ 1 := by
+      rw [← hV,map_a₂]
+      exact (T • U).a₂.property
+    simpa only [hvΔ,hB] using
+      exists_norm_eq_centeredMultiplicative_clipped_radius V hv3 hv4 hb hsmall ha₁ ha₂ h' hx'
 
 /-- The exact local height on a minimal equation of multiplicative
 reduction at a finite number-field completion. This combines the existing
@@ -134,7 +150,7 @@ theorem finitePlace_localNeronHeight_of_multiplicativeReduction (W : Weierstrass
   · rw [ite_eq_left hs]
     exact finitePlace_localNeronHeight_eq_of_smooth v W h hs
   · rw [ite_eq_right hs]
-    exact localNeronHeight_singularMultiplicative v W h hs
+    exact (finitePlace_localNeronHeight_singularMultiplicative_with_norm v W h hs).1
 
 end TruthMines.Core.NumberTheory.EllipticArithmetic
 

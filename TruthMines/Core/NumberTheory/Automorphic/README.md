@@ -48,6 +48,77 @@ right stabilizers for all vectors in the locally constant model
 (`unramifiedPrincipalSeries_isSmooth`). No Satake classification or
 Hecke-algebra isomorphism is assumed here.
 
+## Spherical standard intertwining integrals
+
+[Intertwining/GindikinKarpelevich.lean](Intertwining/GindikinKarpelevich.lean)
+proves `Intertwining.gindikinKarpelevich`: at every finite place, for every rank
+and Weyl element `w`, the standard integral
+`∫ f_α(w⁻¹ u g) du` on the existing normalized hyperspecial line converges
+absolutely and is the product of `(1 - q⁻¹ r)/(1 - r)` times
+`f_(α ∘ w⁻¹)(g)`. Each positive target root `(a,b)` with
+`w⁻¹ b < w⁻¹ a` contributes `r = α_(w⁻¹ b)/α_(w⁻¹ a)`; the convergence
+condition is `|r| < 1` for these roots. The integral is over the actual subgroup
+`U ∩ w U⁻ w⁻¹`, with its intersection with the hyperspecial group of mass
+one. This uses the standard complementary subgroup to the quotient in
+[Casselman (1980), Theorem 3.1 and Remark 3.3](https://www.numdam.org/article/CM_1980__40_3_387_0.pdf#page=15).
+The two-by-two corollary in [Intertwining/Calibration.lean](Intertwining/Calibration.lean)
+checks the root direction at the identity. Casselman's §3 assumes a regular
+inducing character; the directly convergent integral here needs only the
+stated inequalities for the inverted roots.
+
+The proof reuses `GeneralLinear.Gn.perm` and `Pattern.grp` over arbitrary
+coefficient universes. It splits the genuine normalized Haar at each adjacent
+Weyl step and applies Fubini only after proving absolute convergence. This
+provides the unramified standard-intertwiner input to the registered
+Rankin–Selberg direction: for a block interchange, the inverted roots are the
+cross-block character pairs in the usual `GL(m+n)` construction. See
+[Shahidi (1981), §2.3, Example 1](https://www.math.purdue.edu/~fshahidi/articles/Shahidi%20%5B1981%2C%2059pp%5D---On%20certain%20L-functions.pdf#page=29)
+for the `GL(m) × GL(n)` (L)-factor setting. That spherical result concerns
+only the convergence chamber. The following section adds local unramified
+rational continuation; ramified and global continuation and the
+Rankin–Selberg functional equation remain separate.
+
+## Normalized smooth Weyl intertwiners
+
+[Intertwining/Smooth/Theorem.lean](Intertwining/Smooth/Theorem.lean) builds a
+Mathlib representation equivalence `normalizedWeylEquiv` between the existing
+smooth unramified principal series with parameters `α` and `α ∘ w⁻¹`, for
+every finite place, rank and Weyl element. This equivalence uses the uniform
+domain that excludes `α_i/α_j = q` for ordered distinct indices. Equal
+parameters are allowed. `normalizedWeylMap_mul` proves twisted composition on
+this uniform domain for arbitrary Weyl products, not just reduced ones.
+
+The individual `normalizedWeylMapOn` requires only the ratios of the inverted
+roots for its own Weyl element to avoid `q`, not the full uniform condition.
+`normalizedWeylMap_eq_integral` holds on the entire inverted-root convergence
+chamber, which implies those specific inequalities without an independent
+genericity hypothesis. It identifies the map on every vector with the genuine
+inversion-unipotent Haar integral divided by the existing Gindikin–Karpelevich
+product. `normalizedWeylMapOn_spherical` gives the normalized vector at the
+twisted parameter on the whole individual nonpole domain.
+
+[Intertwining/Smooth/JointRationality.lean](Intertwining/Smooth/JointRationality.lean)
+gives finite-level polynomial numerators in all `α_i` and their inverses,
+with the common nonzero denominator `∏_(inverted roots) (1 - q⁻¹ r)` on that
+domain. The finite quotient is the actual compact group modulo any open right
+level; the coefficient formula is not an Iwahori-only proxy.
+
+The proof uses the genuine Iwasawa compact picture and the spherical
+Gindikin–Karpelevich bound to obtain absolute convergence. For the
+length-additive Haar change of coordinates and analytic dependence on the
+regular locus, compare
+[Casselman, §6.4, Theorem 6.4.4 and Remark 6.4.5](https://personal.math.ubc.ca/~cass/courses/seminar/casselman.pdf#page=64).
+The absolute shell estimates and polynomial identity here do not require
+distinct inducing characters. For normalization and the
+full product law, compare the universal
+Iwahori-fixed module of
+[Haines–Kottwitz–Prasad, §2.2, (2.2.1)–(2.2.2)](https://www.math.umd.edu/~tjh/IHA.apr.09.pdf#page=9).
+The proof here uses the exact integral on the two rank-two Iwahori cosets,
+then the cyclicity of the actual flag vector to get the inverse on the whole
+rank-two smooth representation. Restriction along each embedded rank-two
+block gives the inverse in arbitrary rank. There is no claim about ramified
+or global intertwiners, irreducibility, or an automorphic functional equation.
+
 ## Minuscule spherical Hecke eigenvalues
 
 [Minuscule/Theorem.lean](Minuscule/Theorem.lean) computes the actual

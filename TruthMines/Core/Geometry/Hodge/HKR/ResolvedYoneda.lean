@@ -26,6 +26,15 @@ universe u v w
 
 variable {C : Type u} [Category.{v} C]
 
+/-- Equal projective cocycles define the same native Ext class. -/
+theorem extMk_congr {C : Type*} [Category C] [Abelian C] [HasExt C]
+    {X Y : C} (Q : ProjectiveResolution X) {n : ℕ}
+    {x y : Q.complex.X n ⟶ Y} (hx : Q.complex.d (n + 1) n ≫ x = 0)
+    (hy : Q.complex.d (n + 1) n ≫ y = 0) (h : x = y) :
+    Q.extMk x (n + 1) rfl hx = Q.extMk y (n + 1) rfl hy := by
+  subst y
+  rfl
+
 section Shift
 
 variable [HasShift C ℤ]

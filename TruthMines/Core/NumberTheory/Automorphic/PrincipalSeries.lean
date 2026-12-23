@@ -88,21 +88,34 @@ def unramifiedBorelCharacter (v : FinPlace K) (α : Fin n → ℂˣ) :
   map_mul' b c := by
     simp only [map_mul, Pi.mul_apply, FinPlace.ord_mul, zpow_add, Finset.prod_mul_distrib]
 
+/-- Positive roots for the fixed upper Borel, indexed by their endpoints. -/
+def positiveRootPairs (n : ℕ) : Finset (Fin n × Fin n) :=
+  Finset.univ.filter fun p => p.1 < p.2
+
+/-- The exponent of the normalized Borel half modulus in the square root of
+the residue cardinality. -/
+def positiveRootOrderSum (ℓ : Fin n → ℤ) : ℤ :=
+  ∑ p ∈ positiveRootPairs n, (ℓ p.2 - ℓ p.1)
+
 private theorem finitePlace_residueCard_pos (v : FinPlace K) :
     0 < (v.asIdeal.absNorm : ℝ) := by
-  exact_mod_cast (show 0 < v.asIdeal.absNorm by
-    rw [v.absNorm_eq]; exact pow_pos v.resPrime.property.pos _)
+  exact_mod_cast (Nat.zero_lt_one.trans (NumberField.HeightOneSpectrum.one_lt_absNorm v))
 
 /-- The positive square root of the residue cardinality, as a complex unit. -/
 def residueCardSqrt (v : FinPlace K) : ℂˣ :=
   Units.mk0 (Real.sqrt (v.asIdeal.absNorm : ℝ) : ℂ)
     (by exact_mod_cast (Real.sqrt_pos.2 (finitePlace_residueCard_pos v)).ne')
 
+theorem residueCardSqrt_sq (v : FinPlace K) :
+    (residueCardSqrt v : ℂ)^2 = (v.asIdeal.absNorm : ℂ) := by
+  change (↑(Real.sqrt (v.asIdeal.absNorm : ℝ)) : ℂ)^2 = _
+  rw [← Complex.ofReal_pow,Real.sq_sqrt (by positivity),Complex.ofReal_natCast]
+
 /-- The positive square root of the standard upper-Borel modulus.
 Each positive root contributes `|b_ii / b_jj|_v^(1/2)`. -/
 def borelHalfModulus (v : FinPlace K) (n : ℕ) :
     upperBorel (F := (Place.fin v).Completion) n →* ℂˣ where
-  toFun b := ∏ p ∈ (Finset.univ : Finset (Fin n × Fin n)).filter (fun p => p.1 < p.2),
+  toFun b := ∏ p ∈ positiveRootPairs n,
     residueCardSqrt v ^ (v.ord (upperBorelDiagonal n b p.2) -
       v.ord (upperBorelDiagonal n b p.1))
   map_one' := by simp
@@ -114,6 +127,21 @@ def borelHalfModulus (v : FinPlace K) (n : ℕ) :
     rw [← zpow_add]
     congr 1
     abel
+
+/-- Write the Borel half modulus as one power, using the shared positive-root
+sum. This is the same normalization for minuscule eigenvalues and Weyl integrals. -/
+theorem borelHalfModulus_eq_zpow (v : FinPlace K)
+    (b : upperBorel (F := (Place.fin v).Completion) n) :
+    borelHalfModulus v n b = residueCardSqrt v ^ positiveRootOrderSum
+      (fun k => v.ord (upperBorelDiagonal n b k)) := by
+  change (∏ p ∈ positiveRootPairs n, residueCardSqrt v ^
+    (v.ord (upperBorelDiagonal n b p.2) - v.ord (upperBorelDiagonal n b p.1))) = _
+  rw [positiveRootOrderSum]
+  generalize positiveRootPairs n = S
+  induction S using Finset.induction_on with
+  | empty => simp
+  | insert p T hp hT =>
+    rw [Finset.prod_insert hp, Finset.sum_insert hp, hT, zpow_add]
 
 /-- The character `χ δ_B^(1/2)` in normalized induction. -/
 def normalizedUnramifiedCharacter (v : FinPlace K) (α : Fin n → ℂˣ) :
@@ -191,7 +219,8 @@ theorem normalizedUnramifiedCharacter_apply_integral (v : FinPlace K) (α : Fin 
 
 section SphericalLine
 
-private abbrev finitePlaceBorel (n : ℕ) (v : FinPlace K) :=
+/-- Upper Borel of the actual finite completion. -/
+abbrev finitePlaceBorel (n : ℕ) (v : FinPlace K) :=
   upperBorel (F := (Place.fin v).Completion) n
 
 variable {n : ℕ} (v : FinPlace K)
@@ -199,24 +228,33 @@ local notation "Gv" => FinitePlaceGL n v
 local notation "Bv" => finitePlaceBorel n v
 local notation "Kv" => finitePlaceIntegralSubgroup n v
 
-private def borelIntegralFactor (g : Gv) :
+/-- Choose a genuine Iwasawa factorization into the Borel and the integral subgroup. -/
+def borelIntegralFactor (g : Gv) :
     {bk : Bv × Kv // g = bk.1.val * bk.2.val} :=
   Classical.choice <| by
     obtain ⟨b, hb, k, hk, hg⟩ := finitePlace_iwasawa n v g
     exact ⟨⟨(⟨b, hb⟩, ⟨k, hk⟩), hg⟩⟩
 
+/-- The overlap of two Iwasawa factorizations is computed in the compact factor. -/
+theorem borelIntegralOverlap_val {b b' : Bv} {k k' : Kv}
+    (h : b.val * k.val = b'.val * k'.val) :
+    (b'⁻¹ * b).val = k'.val * k.val⁻¹ := calc
+  _ = b'.val⁻¹ * (b.val * k.val) * k.val⁻¹ := by simp [mul_assoc]
+  _ = _ := by rw [h]; simp
+
+theorem borelIntegralOverlap_mem {b b' : Bv} {k k' : Kv}
+    (h : b.val * k.val = b'.val * k'.val) : (b'⁻¹ * b).val ∈ Kv := by
+  rw [borelIntegralOverlap_val v h]
+  exact (finitePlaceIntegralSubgroup n v).mul_mem k'.property
+    ((finitePlaceIntegralSubgroup n v).inv_mem k.property)
+
 variable (α : Fin n → ℂˣ)
 local notation "χv" => normalizedUnramifiedCharacter v α
 
-private theorem character_eq_of_bk_eq {b b' : Bv} {k k' : Kv}
+/-- The Borel character is independent of the Iwasawa factorization. -/
+theorem character_eq_of_bk_eq {b b' : Bv} {k k' : Kv}
     (h : b.val * k.val = b'.val * k'.val) : χv b = χv b' := by
-  have hmem : (b'⁻¹ * b).val ∈ Kv := by
-    have he : (b'⁻¹ * b).val = k'.val * k.val⁻¹ := calc
-      _ = b'.val⁻¹ * (b.val * k.val) * k.val⁻¹ := by simp [mul_assoc]
-      _ = _ := by rw [h]; simp
-    rw [he]
-    exact (finitePlaceIntegralSubgroup n v).mul_mem k'.property
-      ((finitePlaceIntegralSubgroup n v).inv_mem k.property)
+  have hmem := borelIntegralOverlap_mem v h
   have hχ := normalizedUnramifiedCharacter_apply_integral v α (b'⁻¹ * b) hmem
   calc
     χv b = χv (b' * (b'⁻¹ * b)) := by simp
@@ -284,6 +322,21 @@ theorem sphericalValue_mul (f : UnramifiedSphericalSpace v α)
       (normalizedUnramifiedCharacter v α b : ℂ) * sphericalEvaluation v α f :=
   fixed_apply_bk v α f b k
 
+/-- Left Borel covariance and right integral invariance on an arbitrary argument. -/
+theorem sphericalValue_mul_left_right (f : UnramifiedSphericalSpace v α)
+    (b : upperBorel (F := (Place.fin v).Completion) n) (g : Gv)
+    (k : finitePlaceIntegralSubgroup n v) :
+    f.valueAt v α (b.val * g * k.val) =
+      (normalizedUnramifiedCharacter v α b : ℂ) * f.valueAt v α g := by
+  change f.val.val.val (b.val * g * k.val) = _ * f.val.val.val g
+  rw [fixed_right_translate]
+  exact f.val.val.property b g
+
+/-- Evaluation of a hyperspecial fixed vector is continuous on the full local group. -/
+theorem UnramifiedSphericalSpace.continuous_valueAt (f : UnramifiedSphericalSpace v α) :
+    Continuous (f.valueAt v α) :=
+  f.val.property.continuous
+
 /-- Casselman's hyperspecial fixed-line theorem, expressed as bijectivity of evaluation. -/
 theorem sphericalEvaluation_bijective : SphericalPrincipalSeriesStatement v α := by
   constructor
@@ -313,7 +366,8 @@ section Smoothness
 open Filter Topology
 open scoped Topology
 
-private def rightFunctionStabilizer {G V : Type*} [Group G] (f : G → V) : Subgroup G where
+/-- The right translations that fix a function on a group. -/
+def rightFunctionStabilizer {G V : Type*} [Group G] (f : G → V) : Subgroup G where
   carrier := {u | ∀ g, f (g * u) = f g}
   one_mem' g := by rw [mul_one]
   mul_mem' {u w} hu hw g := by
@@ -394,8 +448,7 @@ theorem normalizedSphericalVector_diag_uniformizer (v : FinPlace K) (α : Fin 2 
       (diagonalInBorel (fun i : Fin 2 => if i = 0 then v.uniformizer else 1)).val =
         (α 0 : ℂ) / (residueCardSqrt v : ℂ) := by
   let d := diagonalInBorel (fun i : Fin 2 => if i = 0 then v.uniformizer else 1)
-  have hp : ((Finset.univ : Finset (Fin 2 × Fin 2)).filter (fun p => p.1 < p.2)) =
-      {(0, 1)} := by decide
+  have hp : positiveRootPairs 2 = {(0, 1)} := by decide
   have hχ : normalizedUnramifiedCharacter v α d = α 0 * (residueCardSqrt v)⁻¹ := by
     simp [normalizedUnramifiedCharacter, unramifiedBorelCharacter, borelHalfModulus,
       d, hp, Fin.prod_univ_two]

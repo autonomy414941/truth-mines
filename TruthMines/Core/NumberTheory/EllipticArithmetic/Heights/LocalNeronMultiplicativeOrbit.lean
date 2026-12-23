@@ -404,7 +404,8 @@ private theorem tateSeries_eq_neg_centeredPotential (W : WeierstrassCurve K) [W.
   simp_rw [hTel] at hL
   exact tendsto_nhds_unique hL (by simpa only [zero_sub] using hR)
 
-private theorem norm_discriminant_centered (W : WeierstrassCurve K) [W.IsElliptic]
+/-- The discriminant and the constant have the same norm in the nodal chart. -/
+theorem norm_discriminant_centeredMultiplicative (W : WeierstrassCurve K) [W.IsElliptic]
     (h₃ : W.a₃ = 0) (h₄ : W.a₄ = 0) (hb : ‖W.b₂‖ = 1) (hq₁ : ‖W.a₆‖ < 1) :
     ‖W.Δ‖ = ‖W.a₆‖ := by
   obtain ⟨h4,h6,h8⟩ := nodalCoefficients W h₃ h₄
@@ -425,6 +426,87 @@ private theorem norm_discriminant_centered (W : WeierstrassCurve K) [W.IsEllipti
   have hc : ‖-(432 * W.a₆^2)‖ < ‖-(W.b₂^3 * W.a₆)‖ := by rwa [hmain]
   rw [hf, norm_add_eq_max_of_norm_ne_norm hc.ne.symm, max_eq_left hc.le,hmain]
 
+/-- Identify the clipped diameter in Silverman's actual nodal formula. -/
+theorem centeredMultiplicative_clipped_radius_eq (W : WeierstrassCurve K) [W.IsElliptic]
+    (h₃ : W.a₃ = 0) (h₄ : W.a₄ = 0) (hb : ‖W.b₂‖ = 1) (hq₁ : ‖W.a₆‖ < 1)
+    {x y : K} (h : W.toAffine.Nonsingular x y) (hx : ‖x‖ < 1) :
+    max ‖2*y+W.a₁*x+W.a₃‖ (Real.sqrt ‖W.Δ‖) = max ‖x‖ (Real.sqrt ‖W.a₆‖) := by
+  let q := ‖W.a₆‖
+  let r := ‖x‖
+  let z := ‖2*y+W.a₁*x+W.a₃‖
+  let s := Real.sqrt q
+  have hΔ := norm_discriminant_centeredMultiplicative W h₃ h₄ hb hq₁
+  have hq : 0 < q := by
+    change 0 < ‖W.a₆‖
+    rw [← hΔ]
+    exact norm_pos_iff.mpr W.isUnit_Δ.ne_zero
+  rw [hΔ]
+  change max z s = max r s
+  obtain ⟨h4,h6,_⟩ := nodalCoefficients W h₃ h₄
+  have hV := Affine.den_duplication_eq h.1
+  rw [h4,h6] at hV
+  simp only [mul_zero,zero_mul,add_zero] at hV
+  have hVz : ‖nodalDenom W.b₂ W.a₆ x‖ = z^2 := by
+    rw [show nodalDenom W.b₂ W.a₆ x = (2*y+W.a₁*x+W.a₃)^2 from hV,norm_pow]
+  obtain ⟨_,_,_,hV₀,hV₂⟩ := nodal_norms_small W.b₂ W.a₆ x hb hq hx
+  have hs₂ : s^2 = q := Real.sq_sqrt hq.le
+  have hs₀ : 0 ≤ s := Real.sqrt_nonneg q
+  by_cases hz : q < r^2
+  · have hzr : z^2 = r^2 := hVz.symm.trans (hV₂ hz)
+    have eq : z = r := le_antisymm ((sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).1 hzr.le)
+      ((sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).1 hzr.ge)
+    rw [eq]
+  · have hrq : r^2 ≤ q := not_lt.mp hz
+    have hzq : z^2 ≤ q := hVz.symm.le.trans (hV₀.trans_eq (max_eq_right hrq))
+    rw [max_eq_right ((sq_le_sq₀ (norm_nonneg _) hs₀).1 (by rwa [hs₂])),
+      max_eq_right ((sq_le_sq₀ (norm_nonneg _) hs₀).1 (by rwa [hs₂]))]
+
+/-- Although the clipped nodal diameter involves a square root, it is
+the norm of an actual coordinate of the centered point. -/
+theorem exists_norm_eq_centeredMultiplicative_clipped_radius (W : WeierstrassCurve K)
+    [W.IsElliptic] (h₃ : W.a₃ = 0) (h₄ : W.a₄ = 0) (hb : ‖W.b₂‖ = 1)
+    (hq₁ : ‖W.a₆‖ < 1) (ha₁ : ‖W.a₁‖ ≤ 1) (ha₂ : ‖W.a₂‖ ≤ 1)
+    {x y : K} (h : W.toAffine.Nonsingular x y) (hx : ‖x‖ < 1) :
+    ∃ k : K, ‖k‖ = max ‖2*y+W.a₁*x+W.a₃‖ (Real.sqrt ‖W.Δ‖) := by
+  rw [centeredMultiplicative_clipped_radius_eq W h₃ h₄ hb hq₁ h hx]
+  by_cases hs : Real.sqrt ‖W.a₆‖ ≤ ‖x‖
+  · exact ⟨x,(max_eq_left hs).symm⟩
+  have hxR := lt_of_not_ge hs
+  have hx2 : ‖x‖^2 < ‖W.a₆‖ := by
+    rw [← Real.sq_sqrt (norm_nonneg W.a₆)]
+    exact pow_lt_pow_left₀ hxR (norm_nonneg _) (by decide)
+  have hS : ‖x^3+W.a₂*x^2‖ < ‖W.a₆‖ := by
+    apply (IsUltrametricDist.norm_add_le_max _ _).trans_lt
+    apply max_lt
+    · rw [norm_pow, show (3 : ℕ) = 2+1 by decide, pow_succ]
+      exact (mul_le_of_le_one_right (sq_nonneg _) hx.le).trans_lt hx2
+    · rw [norm_mul, norm_pow]
+      exact (mul_le_of_le_one_left (sq_nonneg _) ha₂).trans_lt hx2
+  have hR : ‖x^3+W.a₂*x^2+W.a₆‖ = ‖W.a₆‖ := by
+    rw [norm_add_eq_max_of_norm_ne_norm hS.ne, max_eq_right hS.le]
+  have hEq : y^2+W.a₁*x*y = x^3+W.a₂*x^2+W.a₆ := by
+    simpa only [h₃,h₄,zero_mul,add_zero] using (Affine.equation_iff _ _).mp h.1
+  have hL : ‖y^2+W.a₁*x*y‖ = ‖W.a₆‖ := by rw [hEq,hR]
+  have hMix : ‖W.a₁*x*y‖ ≤ ‖x‖*‖y‖ := by
+    rw [norm_mul,norm_mul]
+    exact mul_le_mul_of_nonneg_right (mul_le_of_le_one_left (norm_nonneg _) ha₁) (norm_nonneg _)
+  have hyx : ‖x‖ < ‖y‖ := by
+    by_contra! hy
+    have hh : ‖y^2+W.a₁*x*y‖ ≤ ‖x‖^2 := by
+      apply (IsUltrametricDist.norm_add_le_max _ _).trans
+      rw [norm_pow]
+      refine max_le (pow_le_pow_left₀ (norm_nonneg _) hy 2) ?_
+      exact hMix.trans (by rw [sq]; exact mul_le_mul_of_nonneg_left hy (norm_nonneg _))
+    exact hx2.not_ge (hL ▸ hh)
+  have hDominates : ‖W.a₁*x*y‖ < ‖y^2‖ := by
+    rw [norm_pow,sq]
+    exact hMix.trans_lt (mul_lt_mul_of_pos_right hyx ((norm_nonneg _).trans_lt hyx))
+  rw [norm_add_eq_max_of_norm_ne_norm hDominates.ne.symm, max_eq_left hDominates.le,
+    norm_pow] at hL
+  have hy : ‖y‖ = Real.sqrt ‖W.a₆‖ := by
+    rw [← hL, Real.sqrt_sq_eq_abs, abs_of_nonneg (norm_nonneg _)]
+  exact ⟨y,hy.trans (max_eq_right hxR.le).symm⟩
+
 /-- The explicit normalized finite local height in critical-point
 coordinates of a multiplicative Weierstrass model. This is the core
 calculation for Silverman's coordinate formula, using the actual Tate
@@ -441,31 +523,18 @@ theorem localNeronHeight_eq_of_centeredMultiplicative (W : WeierstrassCurve K) [
   let r := ‖x‖
   let z := ‖2*y+W.a₁*x+W.a₃‖
   let s := Real.sqrt q
-  have hΔ := norm_discriminant_centered W h₃ h₄ hb hq₁
+  have hΔ := norm_discriminant_centeredMultiplicative W h₃ h₄ hb hq₁
   have hq : 0 < q := by
     change 0 < ‖W.a₆‖
     rw [← hΔ]
     exact norm_pos_iff.mpr W.isUnit_Δ.ne_zero
-  obtain ⟨h4,h6,_⟩ := nodalCoefficients W h₃ h₄
-  have hV := Affine.den_duplication_eq h.1
-  rw [h4,h6] at hV
-  simp only [mul_zero,zero_mul,add_zero] at hV
-  have hVz : ‖nodalDenom W.b₂ W.a₆ x‖ = z^2 := by
-    rw [show nodalDenom W.b₂ W.a₆ x = (2*y+W.a₁*x+W.a₃)^2 from hV,norm_pow]
-  obtain ⟨_,_,_,hV₀,hV₂⟩ := nodal_norms_small W.b₂ W.a₆ x hb hq hx
   have hs₂ : s^2 = q := Real.sq_sqrt hq.le
   have hs₀ : 0 ≤ s := Real.sqrt_nonneg q
   have hs₁ : s ≤ 1 := (sq_le_sq₀ hs₀ zero_le_one).mp (by simpa [hs₂] using hq₁.le)
   have hzs : max z s = max r s := by
-    by_cases hz : q < r^2
-    · have hzr : z^2 = r^2 := hVz.symm.trans (hV₂ hz)
-      have eq : z = r := le_antisymm ((sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).1 hzr.le)
-        ((sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).1 hzr.ge)
-      rw [eq]
-    · have hrq : r^2 ≤ q := not_lt.mp hz
-      have hzq : z^2 ≤ q := hVz.symm.le.trans (hV₀.trans_eq (max_eq_right hrq))
-      rw [max_eq_right ((sq_le_sq₀ (norm_nonneg _) hs₀).1 (by rwa [hs₂])),
-        max_eq_right ((sq_le_sq₀ (norm_nonneg _) hs₀).1 (by rwa [hs₂]))]
+    have ho := centeredMultiplicative_clipped_radius_eq W h₃ h₄ hb hq₁ h hx
+    rw [hΔ] at ho
+    exact ho
   have hn : centeredDepth W P = -Real.log (max z s) := by
     change -Real.log (clipRadius q r) = _
     rw [clipRadius, min_eq_right (max_le hx.le hs₁), hzs]

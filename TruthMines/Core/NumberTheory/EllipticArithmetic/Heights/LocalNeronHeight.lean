@@ -31,54 +31,56 @@ noncomputable section
 
 variable {K : Type*} [Field K]
 
-private def actionOnRep (C : VariableChange K) (X : Fin 2 → K) : Fin 2 → K :=
+/-- The homogeneous x-coordinate map induced by an admissible Weierstrass change. -/
+def variableChangeKummerRep (C : VariableChange K) (X : Fin 2 → K) : Fin 2 → K :=
   ![(C.u : K) ^ 2 * X 0 + C.r * X 1, X 1]
 
-private theorem delta_variableChange (C : VariableChange K) (W : WeierstrassCurve K) (X : Fin 2 → K) :
-    duplicationLift W (actionOnRep C X) = (C.u : K) ^ 6 • actionOnRep C (duplicationLift (C • W) X) := by
+/-- Native Kummer doubling is equivariant under coordinate change with scale `u^6`. -/
+theorem duplicationLift_variableChange (C : VariableChange K) (W : WeierstrassCurve K) (X : Fin 2 → K) :
+    duplicationLift W (variableChangeKummerRep C X) = (C.u : K) ^ 6 • variableChangeKummerRep C (duplicationLift (C • W) X) := by
   have hu : (C.u : K) ≠ 0 := Units.ne_zero C.u
   rw [duplicationLift_eq, duplicationLift_eq]
   ext i : 1
   fin_cases i <;>
-    simp [actionOnRep, variableChange_b₂, variableChange_b₄, variableChange_b₆,
+    simp [variableChangeKummerRep, variableChange_b₂, variableChange_b₄, variableChange_b₆,
       variableChange_b₈, Units.val_inv_eq_inv_val] <;> field_simp [hu] <;> ring
 
-private theorem actionOnRep_smul (C : VariableChange K) (a : K) (X : Fin 2 → K) :
-    actionOnRep C (a • X) = a • actionOnRep C X := by
+private theorem variableChangeKummerRep_smul (C : VariableChange K) (a : K) (X : Fin 2 → K) :
+    variableChangeKummerRep C (a • X) = a • variableChangeKummerRep C X := by
   ext i : 1
-  fin_cases i <;> simp [actionOnRep]
+  fin_cases i <;> simp [variableChangeKummerRep]
   ring
 
 private theorem pointChange_scalar (C : VariableChange K) (W : WeierstrassCurve K)
     [DecidableEq K] (P : (C • W).toAffine.Point) :
-    ∃ a : K, a ≠ 0 ∧ actionOnRep C P.xRep = a • (variableChangePointEquiv C W P).xRep := by
+    ∃ a : K, a ≠ 0 ∧ variableChangeKummerRep C P.xRep = a • (variableChangePointEquiv C W P).xRep := by
   match P with
   | 0 =>
     refine ⟨(C.u : K)^2, pow_ne_zero _ (Units.ne_zero _), ?_⟩
     ext i : 1
-    fin_cases i <;> simp [actionOnRep]
+    fin_cases i <;> simp [variableChangeKummerRep]
   | .some _ _ _ =>
     refine ⟨1, one_ne_zero, ?_⟩
     ext i : 1
-    fin_cases i <;> simp [actionOnRep, variableChangePointEquiv, variableChangePointFun, variableChangeX]
+    fin_cases i <;> simp [variableChangeKummerRep, variableChangePointEquiv, variableChangePointFun, variableChangeX]
 
-private theorem actionOnRep_ne_zero (C : VariableChange K) {X : Fin 2 → K} (hX : X ≠ 0) :
-    actionOnRep C X ≠ 0 := by
+private theorem variableChangeKummerRep_ne_zero (C : VariableChange K) {X : Fin 2 → K} (hX : X ≠ 0) :
+    variableChangeKummerRep C X ≠ 0 := by
   intro h
-  have h₁ : X 1 = 0 := by simpa [actionOnRep] using congrFun h (1 : Fin 2)
+  have h₁ : X 1 = 0 := by simpa [variableChangeKummerRep] using congrFun h (1 : Fin 2)
   have h₀ : X 0 = 0 := by
     have hz := congrFun h (0 : Fin 2)
-    simp [actionOnRep, h₁, Units.ne_zero C.u] at hz
+    simp [variableChangeKummerRep, h₁, Units.ne_zero C.u] at hz
     exact hz
   exact hX (funext (fun i ↦ by fin_cases i <;> assumption))
 
 private def changeLog (v : AbsoluteValue K ℝ) (C : VariableChange K) (X : Fin 2 → K) : ℝ :=
-  Real.log (radius v (actionOnRep C X)) - Real.log (radius v X)
+  Real.log (radius v (variableChangeKummerRep C X)) - Real.log (radius v X)
 
 private theorem changeLog_smul (v : AbsoluteValue K ℝ) (C : VariableChange K) {a : K} (ha : a ≠ 0)
     {X : Fin 2 → K} (hX : X ≠ 0) :
     changeLog v C (a • X) = changeLog v C X := by
-  rw [changeLog, actionOnRep_smul, logRadius_smul v ha (actionOnRep_ne_zero C hX),
+  rw [changeLog, variableChangeKummerRep_smul, logRadius_smul v ha (variableChangeKummerRep_ne_zero C hX),
     logRadius_smul v ha hX, changeLog]
   ring
 
@@ -106,11 +108,11 @@ theorem logDuplicationRatio_eq_of_scaled_representative (v : AbsoluteValue K ℝ
 
 private theorem deltaLog_variableChange (v : AbsoluteValue K ℝ) (C : VariableChange K)
     (W : WeierstrassCurve K) (X : Fin 2 → K) (hδ : duplicationLift (C • W) X ≠ 0) :
-    deltaLog v W (actionOnRep C X) =
+    deltaLog v W (variableChangeKummerRep C X) =
       6 * Real.log (v (C.u : K)) + deltaLog v (C • W) X +
         changeLog v C (duplicationLift (C • W) X) - 4 * changeLog v C X := by
-  rw [deltaLog, delta_variableChange,
-    logRadius_smul v (pow_ne_zero 6 (Units.ne_zero C.u)) (actionOnRep_ne_zero C hδ),
+  rw [deltaLog, duplicationLift_variableChange,
+    logRadius_smul v (pow_ne_zero 6 (Units.ne_zero C.u)) (variableChangeKummerRep_ne_zero C hδ),
     v.map_pow, Real.log_pow, deltaLog, changeLog, changeLog]
   push_cast
   ring
@@ -130,7 +132,7 @@ private theorem logDuplicationRatio_variableChange (v : AbsoluteValue K ℝ) (C 
   have hR := deltaLog_smul v W ha Q.xRep_ne_zero (duplicationLift_xRep_ne_zero Q)
   obtain ⟨b, hb, hP⟩ := duplicationLift_eq_smul_xRep P
   have hG := changeLog_smul v C hb ((2 : ℕ) • P).xRep_ne_zero
-  change actionOnRep C P.xRep = a • Q.xRep at hQ
+  change variableChangeKummerRep C P.xRep = a • Q.xRep at hQ
   rw [← deltaLog_eq_logDuplicationRatio, ← deltaLog_eq_logDuplicationRatio, ← hR, ← hQ,
     deltaLog_variableChange v C W P.xRep (duplicationLift_xRep_ne_zero P)]
   rw [hP, hG]
@@ -149,13 +151,13 @@ private theorem changeLog_bounded (v : AbsoluteValue K ℝ) (C : VariableChange 
   have hMpos : 0 < M := by linarith
   refine ⟨Real.log M, Real.log_nonneg hM, fun X hX ↦ ?_⟩
   let R := radius v X
-  let S := radius v (actionOnRep C X)
+  let S := radius v (variableChangeKummerRep C X)
   have hR : 0 < R := radius_pos v hX
-  have hS : 0 < S := radius_pos v (actionOnRep_ne_zero C hX)
+  have hS : 0 < S := radius_pos v (variableChangeKummerRep_ne_zero C hX)
   have hX₀ : v (X 0) ≤ R := by simp [R, radius_fin_two]
   have hX₁ : v (X 1) ≤ R := by simp [R, radius_fin_two]
-  have hY₁ : v (X 1) ≤ S := by simp [S, radius_fin_two, actionOnRep]
-  have hY₀ : v (actionOnRep C X 0) ≤ S := by simp [S, radius_fin_two]
+  have hY₁ : v (X 1) ≤ S := by simp [S, radius_fin_two, variableChangeKummerRep]
+  have hY₀ : v (variableChangeKummerRep C X 0) ≤ S := by simp [S, radius_fin_two]
   have hu : S ≤ U * R := by
     dsimp only [S]
     rw [radius_fin_two]
@@ -170,12 +172,12 @@ private theorem changeLog_bounded (v : AbsoluteValue K ℝ) (C : VariableChange 
       _ = (a + b) * R := by ring
       _ ≤ U * R := mul_le_mul_of_nonneg_right (le_max_right ..) hR.le
   have hl : R ≤ L * S := by
-    have he : (C.u : K)^2 * X 0 = actionOnRep C X 0 - C.r * X 1 := by simp [actionOnRep]
+    have he : (C.u : K)^2 * X 0 = variableChangeKummerRep C X 0 - C.r * X 1 := by simp [variableChangeKummerRep]
     have hback : a * v (X 0) ≤ (1 + b) * S := calc
       _ = v ((C.u : K)^2 * X 0) := by simp [a,v.map_mul]
-      _ ≤ v (actionOnRep C X 0) + b * v (X 1) := by
+      _ ≤ v (variableChangeKummerRep C X 0) + b * v (X 1) := by
         rw [he, sub_eq_add_neg]
-        simpa [b,v.map_mul] using v.add_le (actionOnRep C X 0) (-(C.r * X 1))
+        simpa [b,v.map_mul] using v.add_le (variableChangeKummerRep C X 0) (-(C.r * X 1))
       _ ≤ S + b * S := add_le_add hY₀ (mul_le_mul_of_nonneg_left hY₁ hb)
       _ = (1 + b) * S := by ring
     have hX₀' : v (X 0) ≤ ((1 + b) * S) / a :=
@@ -297,12 +299,12 @@ theorem localTateHeight_variableChange (v : AbsoluteValue K ℝ) (C : VariableCh
     (hP : P ≠ 0) :
     localNumberFieldNeronTateHeight v W (variableChangePointEquiv C W P) =
       localNumberFieldNeronTateHeight v (C • W) P + Real.log (v (C.u : K)) := by
-  have hX : actionOnRep C P.xRep = (variableChangePointEquiv C W P).xRep := by
+  have hX : variableChangeKummerRep C P.xRep = (variableChangePointEquiv C W P).xRep := by
     match P with
     | 0 => contradiction
     | .some _ _ _ =>
       ext i : 1
-      fin_cases i <;> simp [actionOnRep, variableChangePointEquiv, variableChangePointFun, variableChangeX]
+      fin_cases i <;> simp [variableChangeKummerRep, variableChangePointEquiv, variableChangePointFun, variableChangeX]
   rw [localHeight_eq_series, localHeight_eq_series, tateSeries_variableChange, changeLog, hX]
   ring
 

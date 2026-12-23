@@ -3,6 +3,7 @@ module
 
 public import TruthMines.Core.NumberTheory.Automorphic.Minuscule.Cosets
 public import TruthMines.Core.NumberTheory.Arith.Place.Residue
+public import TruthMines.Core.NumberTheory.Arith.Place.IntegerUniformizer
 
 /-!
 # The actual residue map of the finite-place integer matrix group
@@ -24,32 +25,6 @@ open TruthMines.Core.NumberTheory.Arith
 noncomputable section
 
 variable {K : Type*} [Field K] [NumberField K]
-
-/-- The normalized finite-place uniformizer as an element of the actual
-integer subring. -/
-def integerUniformizer (v : FinPlace K) : Local.integers (Place.fin v).Completion := by
-  refine ⟨v.uniformizer, ?_⟩
-  rw [Local.mem_integers, v.norm_eq, v.ord_uniformizer]
-  calc
-    _ ≤ v.step^(0 : ℤ) := (zpow_right_strictMono₀ v.one_lt_step).monotone (by norm_num)
-    _ = 1 := zpow_zero _
-
-/-- Reduction modulo the maximal ideal vanishes precisely on multiples of
-the chosen uniformizer. -/
-theorem residue_eq_zero_iff_dvd_integerUniformizer (v : FinPlace K) (x : Local.integers (Place.fin v).Completion) :
-    IsLocalRing.residue _ x = 0 ↔ integerUniformizer v ∣ x := by
-  rw [Local.residue_eq_zero_iff_norm, Local.dvd_iff_norm_le]
-  change ‖(x : (Place.fin v).Completion)‖ < 1 ↔ ‖(x : (Place.fin v).Completion)‖ ≤ ‖(v.uniformizer : (Place.fin v).Completion)‖
-  by_cases hx : (x : (Place.fin v).Completion) = 0
-  · simp [hx,norm_nonneg]
-  · let u : ((Place.fin v).Completion)ˣ := Units.mk0 (x : (Place.fin v).Completion) hx
-    have h := v.norm_eq u
-    change ‖(x : (Place.fin v).Completion)‖ = v.step^(- v.ord u) at h
-    have hp : ‖(v.uniformizer : (Place.fin v).Completion)‖ = v.step^(- (1 : ℤ)) := by rw [v.norm_eq,v.ord_uniformizer]
-    rw [h,hp,← zpow_zero v.step,
-      (zpow_right_strictMono₀ v.one_lt_step).lt_iff_lt,
-      (zpow_right_strictMono₀ v.one_lt_step).le_iff_le]
-    omega
 
 /-- Convenient entrywise form of the residue criterion for conjugation by
 a uniformizer diagonal. -/

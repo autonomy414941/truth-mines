@@ -362,9 +362,9 @@ factors, giving the displayed comparison in all degrees.
 This is the affine homological theorem in
 [Loday, *Cyclic Homology*, 2nd ed., §§3.4.4–3.4.9](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/loday-book.pdf#page=119).
 It reuses the existing polynomial diagonal resolution and the affine
-étale-diagonal localization. The comparison uses a choice of
-projective lift and denominator; we do not assert independence of
-these choices or naturality in the algebra here. No bar-chain
+étale-diagonal localization. The computation first uses a choice of
+projective lift and denominator; the intrinsic comparison below
+characterizes the resulting map without them. No bar-chain
 comparison, product comparison, scheme-level decomposition, or
 Hochschild contraction on Hodge cohomology is asserted.
 
@@ -436,6 +436,8 @@ of cup multiplication with this native composition is not included.
 The proof computes Yoneda action using genuine contraction on the localized
 Koszul resolution and transports it through the exact scalar adjunction.
 It uses the same chosen smooth diagonal data as the additive comparison.
+The intrinsic normalization below identifies its generators without
+any of that data.
 
 ### Cap product and smooth affine HKR
 
@@ -468,6 +470,181 @@ cap, with the factor `(-1)^(i*k)` for a class of degree `i` acting from
 degree `i+k` to `k`, and computes ordinary contraction for polynomial
 algebras. The comparison here is for actual shifted derived morphisms
 and uses the determinant normalization above. It does not formalize
-the signed bar-chain comparison, choice-independence of the HKR
-diagonal data, or the global Todd-corrected precalculus of
+the signed bar-chain comparison or the global Todd-corrected precalculus of
 [Calaque–Rossi–Van den Bergh](https://annals.math.princeton.edu/2012/176-2/p04).
+
+
+### Intrinsic normalization and independence of smooth diagonal data
+
+[HKR/CanonicalAffineHKR.lean](HKR/CanonicalAffineHKR.lean) characterizes the
+existing all-degree smooth affine isomorphisms on actual diagonal Ext and Tor.
+Start from the short exact sequence of the diagonal ideal of multiplication,
+and factor its degree-one coefficient morphisms through the actual Mathlib
+Kähler module (`Hochschild.conormalExtOne`). For the native Koszul
+cocycle orientation, the normalized degree-one class is the negative
+of this connecting class (`Hochschild.smoothAffineHKRClass_one_intrinsic`):
+Mathlib uses the negative first projection in the mapping-cone triangle.
+`Hochschild.intrinsicSmoothAffineHKRClass_on_wedge` computes every decomposable
+polyvector by taking the ordered Yoneda product of these degree-one classes.
+The resulting exterior map is an $A$-linear equivalence in all degrees.
+
+The scalar map in homological degree zero is independently the native
+left-derived degree-zero isomorphism followed by the scalar-extension
+counit. Using this map, `Hochschild.intrinsicHKRForm_eval` identifies evaluation
+against each polyvector with the native cap scalar.
+`Hochschild.intrinsicSmoothAffineHKR_unique` states that these evaluations
+determine the form uniquely. These formulas refer only to the original
+multiplication map, actual Ext and Tor, Kähler differentials, Yoneda
+composition, and cap. The comparison theorems identify both formulas
+with the earlier ones constructed using projective lifts and a principal
+neighbourhood of the diagonal.
+
+This is the intrinsic duality in [Hochschild–Kostant–Rosenberg, Section 4 and
+Theorem 5.2](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/HKR62.pdf)
+and the canonicity assertion following
+[Kaledin, Theorem 1.2](https://www.ms.u-tokyo.ac.jp/publication/docs/lecturenotes02-kaledin.pdf).
+The theorem is in the ordinary diagonal Ext–Tor model for smooth algebras
+over any commutative base. Comparison with signed bar cochains and a
+global scheme-level version are not asserted here.
+
+### Étale naturality of affine HKR
+
+For a commutative ground ring $R$ and an étale $R$-algebra map $A \to B$,
+[EtaleHKRCohomology.lean](HKR/EtaleHKRCohomology.lean) constructs pullback
+on the actual diagonal self-Ext groups. It extends along the flat ground
+envelope map and projects onto the étale diagonal. The projection
+characterizes the pullback uniquely; it preserves the unit and the
+Yoneda product. When $A$ is smooth over $R$, the scalar-extended map is an
+isomorphism in all degrees and agrees with the usual exterior base
+change on Kähler covectors under intrinsic HKR.
+
+[EtaleHKRCap.lean](HKR/EtaleHKRCap.lean) shows that this pullback and the
+existing native Tor base-change map commute with cap in all degrees,
+without requiring smoothness. With smoothness, this square, the native
+degree-zero counit, and the determinant pairing identify the Tor map
+with exterior base change on Kähler forms. The proof uses exact
+postcomposition of the native derived action
+([ResolvedCapPostExact.lean](HKR/ResolvedCapPostExact.lean)).
+
+The underlying homology comparison is the ordinary-envelope version of
+[Weibel–Geller, Theorem 0.1 and Section 2](https://www.e-periodica.ch/cntmng?pid=com-001%3A1991%3A66%3A%3A27#page=7).
+Compare [Calaque–Rossi–Van den Bergh, Proposition 5.5 and Theorem 7.3](https://annals.math.princeton.edu/wp-content/uploads/annals-v176-n2-p04-p.pdf)
+for cap compatibility and HKR functoriality in the characteristic-zero
+Lie-algebroid precalculus. Here the ground ring is arbitrary and the
+comparison uses ordinary affine Ext and Tor. It does not identify
+Yoneda composition with signed bar cup, or address sheaf gluing,
+the Gerstenhaber bracket, the Connes operator, or Todd corrections.
+
+### Smooth Zariski Hochschild homology sheaves
+
+For a smooth morphism of schemes to an affine base,
+[ZariskiHKRPresheaf.lean](HKR/ZariskiHKRPresheaf.lean) constructs the
+ordinary diagonal Tor presheaf on Mathlib's actual small affine
+Zariski site. The restriction maps are the native Tor base-change
+maps, defined independently of HKR. The intrinsic affine comparison
+is a presheaf isomorphism with exterior powers of the universal
+relative Kähler differentials.
+
+[ZariskiHKRSheaf.lean](HKR/ZariskiHKRSheaf.lean) proves the sheaf
+condition for native homology in every degree (`siteNativeIsSheaf`).
+On every basic-open arrow, the native map exhibits scalar extension.
+The proof extends finite free splittings of the affine finite
+projective modules, so the sheaf condition on a covering sieve reduces
+to gluing sections of the actual structure sheaf. The comparison
+`zariskiHKRSheafIso` is an isomorphism of module sheaves on the small
+affine site. The dense-subsite equivalence gives the corresponding
+isomorphism of additive sheaves on the ordinary Zariski opens. This
+compares the extensions from the affine site, not an independently
+constructed differential sheaf on arbitrary opens.
+
+This establishes the smooth Zariski homology-sheaf comparison in
+[Weibel–Geller, Corollary 0.4 and Section 4](https://www.e-periodica.ch/cntmng?pid=com-001%3A1991%3A66%3A%3A27#page=4)
+in the ordinary envelope model. This homology comparison alone does
+not address scheme hypercohomology, the étale cohomology comparison,
+sheaf cap, or a Todd correction.
+
+### Smooth Zariski self-Ext and the HKR pairing squares
+
+[ZariskiHKRCohomology.lean](HKR/ZariskiHKRCohomology.lean) assembles
+ordinary diagonal self-Ext in each degree on the same small affine
+Zariski site. The restrictions are the native étale Ext maps, not maps
+defined using the forms. Finite projective descent gives the module
+sheaf; `ZariskiHKR.siteExtHKRSheafIso` identifies it with the duals of
+the exterior Kähler modules. Each such dual is identified with the
+exterior power of the relative tangent module on its chart.
+
+[ZariskiHKRCalculus.lean](HKR/ZariskiHKRCalculus.lean) shows that the
+chart tensors in both pairings are already sheaves, using the strong
+monoidal scalar-extension comparison and finite projective descent.
+Their affine-chart sections are therefore the ordinary tensor modules.
+`ZariskiHKR.siteCapSheaf` and `ZariskiHKR.siteYonedaSheaf` use the
+native cap and Yoneda maps. The exterior counterparts are constructed
+from the chartwise exterior algebra operations. The commuting squares
+`ZariskiHKR.siteCapHKRSquare` and `ZariskiHKR.siteYonedaHKRSquare`
+identify these binary pairings under HKR in all degrees, with no
+extra sign or factorial in the native formulas.
+
+This is the graded chartwise Ext/Tor comparison, with its module-sheaf
+descent and compatibility, over an arbitrary affine base. These modules
+provide the additive comparison on ordinary opens; the structure-sheaf
+comparison and the corresponding operations are below. The chart-built
+sheaf is not compared with the intrinsic Ext sheaf on
+the scheme fiber product. No full graded module laws, signed bar cup,
+global derived or Dolbeault hypercohomology, or Todd correction are
+asserted.
+
+For the affine normalization see [Hochschild–Kostant–Rosenberg,
+Theorem 5.2](https://www.sas.rochester.edu/mth/sites/doug-ravenel/otherpapers/HKR62.pdf).
+In the passage after Corollary 4.6 on p. 1334 of
+[Yekutieli](https://doi.org/10.4153/CJM-2002-051-8), the identification
+induced from his different derived comparison is stated to differ
+from HKR by a factor of `q!`. For related functoriality and contraction,
+see [Calaque–Rossi–Van den Bergh, Proposition 5.5 and Theorem 7.3,
+p. 912](https://annals.math.princeton.edu/wp-content/uploads/annals-v176-n2-p04-p.pdf#page=48).
+Their characteristic-zero homotopy and Todd-corrected comparison is
+not the assertion proved here.
+
+### Ordinary Zariski module-sheaf HKR and the native tensor pairings
+
+[OrdinaryZariskiHKR.lean](HKR/OrdinaryZariskiHKR.lean) lifts the
+chartwise constructions to the actual category `X.Modules` for every
+smooth `X ⟶ S` with affine `S`. Restriction of the module sheaves to
+the genuine affine Zariski basis gives back the chart models by
+module isomorphisms over each affine section ring. The ordinary
+forms and duals here are extensions of the existing chartwise
+Kähler modules, not separately constructed sheaves on arbitrary
+opens. The vertical HKR isomorphisms are linear for the usual
+structure sheaf, not merely additive.
+
+The sources of the cap and Yoneda maps are the sheafifications of
+the actual presheaf tensors. Their comparison with the already
+sheafy basis tensors is induced by the sheafification unit and
+commutes with isomorphisms of both tensor factors, as needed for HKR.
+Thus `ZariskiHKR.ordinaryZariskiHKRCapSquare` and
+`ZariskiHKR.ordinaryZariskiHKRYonedaSquare` identify native cap and
+Yoneda with exterior contraction and wedge in the usual module
+category in every degree. Under the chart section isomorphisms,
+`ordinaryCap_on_affine` and `ordinaryYoneda_on_affine` compute
+the value of each pairing on the image of a pure tensor under the
+sheafification unit: it is the original diagonal cap value or
+Yoneda composite, respectively. No pointwise tensor formula on
+general open sets is assumed.
+
+For the comparison lemma, see [Stacks, Lemma 7.29.1, Tag
+03A0](https://stacks.math.columbia.edu/tag/03A0) and SGA 4, Exp. III,
+4.1. The opening discussion of [Stacks, §36.41, Tag
+0GZY](https://stacks.math.columbia.edu/tag/0GZY) identifies the
+affine and ordinary ringed Zariski topoi; [Stacks, Tag
+01CA](https://stacks.math.columbia.edu/tag/01CA) gives the
+ordinary module tensor by sheafification. General formal
+comparisons also exist in
+[StacksFrontier's module descent](https://github.com/AxiomMath/Stacks/blob/d759079eeb1f37f8ae49e7c725b6b6838ac64a9e/StacksFrontier/Algebra/Category/ModuleCat/Sheaf/DenseSubsiteModules.lean)
+and [tensor restriction](https://github.com/AxiomMath/Stacks/blob/d759079eeb1f37f8ae49e7c725b6b6838ac64a9e/StacksFrontier/Algebra/Category/ModuleCat/Sheaf/DenseSubsiteSheafTensor.lean).
+The auxiliary comparison here only uses the pinned Mathlib and is
+included to connect the existing chartwise diagonal algebra to
+these two ordinary Zariski squares. This supplies linear maps of
+the sheaves used as coefficients for derived global sections. A
+comparison with the induced operations on Dolbeault/Hodge
+cohomology remains separate. The result does not identify the
+chart-built objects with derived internal Ext on the fiber product
+or assert a global derived splitting or Todd-corrected comparison.
