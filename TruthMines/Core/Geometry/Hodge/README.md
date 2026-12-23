@@ -436,3 +436,33 @@ of cup multiplication with this native composition is not included.
 The proof computes Yoneda action using genuine contraction on the localized
 Koszul resolution and transports it through the exact scalar adjunction.
 It uses the same chosen smooth diagonal data as the additive comparison.
+
+### Cap product and smooth affine HKR
+
+[HKR/SmoothAffineCap.lean](HKR/SmoothAffineCap.lean) constructs
+`Hochschild.smoothAffineCap` from a native diagonal Ext class and an
+actual left-derived diagonal Tor group. It applies scalar extension to
+the shifted morphism on the projective resolution in the homotopy
+category. The operation is defined independently of the exterior
+coordinates. `Hochschild.smoothAffineCap_comp` gives the right-action
+law, in the same order as `Ext.comp` above.
+
+`Hochschild.smoothAffineHKR_cap` carries that action to ordinary
+interior product on the exterior powers of the Kähler module. The
+construction `Hochschild.exteriorContraction` uses only exterior
+multiplication and the perfect determinant pairing. In
+`Hochschild.smoothAffineHKR_cap_pairing`, applying `x` and then
+pairing against `y` is the same as evaluating `x ∧ y` against the
+original form. The order is important and no factorials are inverted.
+The proof identifies the degree-zero action with actual evaluation on
+the reduced Koszul resolution, then uses the Yoneda right-action law.
+
+[Armenta, Theorem 4.2 and §5](https://arxiv.org/abs/1908.02255v2)
+compares a projective-resolution action with the ordinary bar cap
+convention and computes contraction for polynomial algebras. The
+theorem here uses the diagrammatic derived convention and applies
+to every smooth affine commutative algebra over any commutative base.
+It does not assert the separate signed bar comparison, independence
+of the chosen HKR diagonal data, or the global Todd-corrected
+precalculus of
+[Calaque–Rossi–Van den Bergh](https://annals.math.princeton.edu/2012/176-2/p04).

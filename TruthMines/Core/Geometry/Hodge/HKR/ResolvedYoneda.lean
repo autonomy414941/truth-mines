@@ -31,11 +31,13 @@ section Shift
 variable [HasShift C ℤ]
 
 /-- Transport a shifted morphism along two ordinary isomorphisms. -/
-private def shiftedTransport {X Y X' Y' : C} (eX : X ≅ X') (eY : Y ≅ Y')
+@[expose] def shiftedTransport {X Y X' Y' : C} (eX : X ≅ X') (eY : Y ≅ Y')
     {n : ℤ} (f : ShiftedHom X Y n) : ShiftedHom X' Y' n :=
   eX.inv ≫ f ≫ eY.hom⟦n⟧'
 
-private theorem shiftedTransport_comp {X Y Z X' Y' Z' : C}
+/-- Transport along endpoint isomorphisms respects the graded composition
+of shifted morphisms in diagrammatic order. -/
+theorem shiftedTransport_comp {X Y Z X' Y' Z' : C}
     (eX : X ≅ X') (eY : Y ≅ Y') (eZ : Z ≅ Z') {a b c : ℤ}
     (f : ShiftedHom X Y a) (g : ShiftedHom Y Z b) (h : b + a = c) :
     (shiftedTransport eX eY f).comp (shiftedTransport eY eZ g) h =
@@ -52,7 +54,8 @@ section Components
 
 variable [Abelian C] {K L T : CochainComplex C ℤ}
 
-private theorem cocycleToShift_f {n : ℤ} (x : Cocycle K L n) (p : ℤ) :
+/-- The morphism represented by an endococycle has the indicated component. -/
+theorem cocycleToShift_f {n : ℤ} (x : Cocycle K L n) (p : ℤ) :
     (Cocycle.equivHomShift.symm x).f p = (x : Cochain K L n).v p (p + n) rfl := by
   change ((x : Cochain K L n).rightShift n 0 (zero_add n)).v p p (add_zero p) = _
   simp only [Cochain.rightShift_v _ _ _ _ _ _ (add_zero p) _ rfl,
@@ -95,7 +98,8 @@ via its genuine augmentation. -/
 def nativeClass {n : ℕ} (x : Cocycle P.cochainComplex P.cochainComplex n) : Ext X X n :=
   nativeCocycleClass P (x.postcomp P.π')
 
-private def resolutionIso [HasDerivedCategory C] :
+/-- The actual derived isomorphism induced by the augmentation. -/
+@[expose] def resolutionIso [HasDerivedCategory C] :
     Q.obj P.cochainComplex ≅ (DerivedCategory.singleFunctor C 0).obj X :=
   asIso (Q.map P.π') ≪≫ (DerivedCategory.singleFunctorIsoCompQ C 0).symm.app X
 
@@ -108,7 +112,9 @@ private theorem nativeCocycleClass_hom [HasDerivedCategory C] {Y : C} {n : ℕ}
   rw [ShiftedHom.mk₀_comp, ShiftedHom.comp_mk₀]
   rfl
 
-private theorem nativeClass_hom [HasDerivedCategory C] {n : ℕ}
+/-- A closed endomorphism represents its own shifted derived map
+transported through the augmentation isomorphism. -/
+theorem nativeClass_hom [HasDerivedCategory C] {n : ℕ}
     (x : Cocycle P.cochainComplex P.cochainComplex n) :
     (nativeClass P x).hom =
       shiftedTransport (resolutionIso P) (resolutionIso P)
@@ -248,7 +254,8 @@ variable {D : Type*} [Category D] [Abelian D] [HasExt D] {Z : D}
   [PreservesFiniteLimits F] [PreservesFiniteColimits F]
   [PreservesFiniteLimits G] [PreservesFiniteColimits G]
 
-private def adjForward (adj : F ⊣ G) (e : F.obj X ≅ Z) (u : X ≅ G.obj Z)
+/-- Transport a self-Ext class in the direction of the left adjoint. -/
+@[expose] def adjForward (adj : F ⊣ G) (e : F.obj X ≅ Z) (u : X ≅ G.obj Z)
     {n : ℕ} (x : Ext X X n) : Ext Z Z n :=
   (Ext.mk₀ e.inv).comp
     (adj.extEquiv.symm (x.comp (Ext.mk₀ u.hom) (add_zero n))) (zero_add n)
@@ -260,15 +267,31 @@ stated separately in `adjBack_comp`. -/
     {n : ℕ} (z : Ext Z Z n) : Ext X X n :=
   (adj.extEquiv ((Ext.mk₀ e.hom).comp z (zero_add n))).comp (Ext.mk₀ u.inv) (add_zero n)
 
-private theorem adjBack_forward (adj : F ⊣ G) (e : F.obj X ≅ Z) (u : X ≅ G.obj Z)
+/-- The backward comparison is a left inverse to the forward comparison. -/
+theorem adjBack_forward (adj : F ⊣ G) (e : F.obj X ≅ Z) (u : X ≅ G.obj Z)
     {n : ℕ} (x : Ext X X n) : adjBack adj e u (adjForward adj e u x) = x := by
   simp only [adjBack, adjForward, Ext.mk₀_comp_mk₀_assoc, Iso.hom_inv_id, Ext.mk₀_id_comp,
     AddEquiv.apply_symm_apply, Ext.comp_assoc_of_third_deg_zero, Ext.mk₀_comp_mk₀, Ext.comp_mk₀_id]
 
-private theorem adjForward_back (adj : F ⊣ G) (e : F.obj X ≅ Z) (u : X ≅ G.obj Z)
+/-- The forward comparison is a left inverse to the backward comparison. -/
+theorem adjForward_back (adj : F ⊣ G) (e : F.obj X ≅ Z) (u : X ≅ G.obj Z)
     {n : ℕ} (x : Ext Z Z n) : adjForward adj e u (adjBack adj e u x) = x := by
   simp only [adjForward, adjBack, Ext.comp_assoc_of_third_deg_zero, Ext.mk₀_comp_mk₀,
     Iso.inv_hom_id, Ext.comp_mk₀_id, AddEquiv.symm_apply_apply, Ext.mk₀_comp_mk₀_assoc, Ext.mk₀_id_comp]
+
+/-- The exact-adjunction comparison on the native self-Ext groups, in the
+direction of the left adjoint. -/
+@[expose] def adjSelfExtEquiv (adj : F ⊣ G) (e : F.obj X ≅ Z) (u : X ≅ G.obj Z) (n : ℕ) :
+    Ext X X n ≃ Ext Z Z n where
+  toFun := adjForward adj e u
+  invFun := adjBack adj e u
+  left_inv := adjBack_forward adj e u
+  right_inv := adjForward_back adj e u
+
+@[simp]
+theorem adjSelfExtEquiv_symm_apply (adj : F ⊣ G) (e : F.obj X ≅ Z) (u : X ≅ G.obj Z)
+    (n : ℕ) (x : Ext Z Z n) :
+    (adjSelfExtEquiv adj e u n).symm x = adjBack adj e u x := rfl
 
 private theorem adjForward_eq_map (adj : F ⊣ G) (e : F.obj X ≅ Z) (u : X ≅ G.obj Z)
     (hu : adj.homEquiv X Z e.hom = u.hom) {n : ℕ} (x : Ext X X n) :

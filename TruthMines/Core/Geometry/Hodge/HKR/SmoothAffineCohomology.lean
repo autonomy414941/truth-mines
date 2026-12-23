@@ -127,7 +127,8 @@ abbrev relativeCohomology (M : ModuleCat.{u} A) (n : ℕ) :=
   Ext (diagonal R A) ((ModuleCat.restrictScalars (multiplication R A)).obj M) n
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem smoothDiagonalHom_d_zero (M : ModuleCat.{u} A) (i j : ℕ)
+/-- Cochains into a symmetric module vanish on the localized Koszul differential. -/
+theorem smoothDiagonalHom_d_zero (M : ModuleCat.{u} A) (i j : ℕ)
     (f : (smoothDiagonalResolution R A).complex.X j ⟶
       (ModuleCat.restrictScalars (smoothDiagonalMultiplication R A)).obj M) :
     (smoothDiagonalResolution R A).complex.d i j ≫ f = 0 := by
@@ -322,7 +323,7 @@ private theorem pairingDual_natural (f : M →ₗ[B] N) (n : ℕ) :
 
 /-- The determinant pairing into the dual of the exterior degree is
 perfect for every finite projective module. -/
-private theorem bijective_pairingDual_of_projective [Module.Projective B M] [Module.Finite B M]
+theorem bijective_pairingDual_of_projective [Module.Projective B M] [Module.Finite B M]
     (n : ℕ) : Bijective (exteriorPower.pairingDual B M n) := by
   obtain ⟨k, p, hp⟩ := Module.Finite.exists_fin' B M
   let F := Fin k → B
