@@ -36,12 +36,14 @@ suffices for integrality of the element and its inverse. -/
 private theorem unipotent_mem_hyperspecial_iff (v : FinPlace F) (u : N[v]) :
     u.val ∈ K[v] ↔ ∀ j : Root[n], u.val j.val.1 j.val.2 ∈ I[v] := by
   have hd : u.val.det = 1 := Units.ext (Pattern.Fits.det u.property)
-  rw [GodementJacquet.mem_integralGroup_iff_cube_order, hd, v.ord_one, and_true,
-    GodementJacquet.mem_matrixUnitCube_iff]
   constructor
   · intro hu j
-    exact hu j.val.1 j.val.2
-  · intro hu i j
+    have hm := (GodementJacquet.mem_integralGroup_iff_cube_order v u.val).mp hu
+    exact (GodementJacquet.mem_matrixUnitCube_iff v u.val.val).mp hm.1 j.val.1 j.val.2
+  · intro hu
+    apply (GodementJacquet.mem_integralGroup_iff_cube_order v u.val).mpr
+    refine ⟨(GodementJacquet.mem_matrixUnitCube_iff v u.val.val).mpr ?_, by rw [hd, v.ord_one]⟩
+    intro i j
     by_cases h : (Pattern.full n).lt i j
     · exact hu ⟨(i, j), h⟩
     · rw [u.property h, Matrix.one_apply]
