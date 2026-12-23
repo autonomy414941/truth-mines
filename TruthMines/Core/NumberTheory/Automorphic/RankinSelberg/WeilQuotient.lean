@@ -288,6 +288,18 @@ theorem leftUnipotentQuotient_rightTranslation (g : G[n, v]) :
   exact quotientMeasure_rightTranslation _ _ (finitePlaceUnipotent_isClosed v)
     (finitePlaceIntegralSubgroup_isOpen n v) (finitePlaceIntegralSubgroup_isCompact n v) g
 
+/-- The actual right-invariant quotient measure, expressed using the
+native left action on inverse cosets. -/
+instance leftUnipotentQuotientMeasure_smulInvariant :
+    SMulInvariantMeasure G[n, v] (LeftUnipotentQuotient n v)
+      (leftUnipotentQuotientMeasure n v) := by
+  let _ : BorelSpace (LeftUnipotentQuotient n v) := leftUnipotentQuotient_borelSpace v
+  constructor
+  intro g S hS
+  rw [← Measure.map_apply (continuous_const_smul g).measurable hS]
+  simpa only [inv_inv] using congrArg (fun μ : Measure (LeftUnipotentQuotient n v) => μ S)
+    (leftUnipotentQuotient_rightTranslation v g⁻¹)
+
 /-- The same normalized Haar and quotient measure for the integrable,
 complex-valued local Rankin–Selberg test. -/
 theorem integral_unipotentWeil {f : G[n, v] → ℂ}
