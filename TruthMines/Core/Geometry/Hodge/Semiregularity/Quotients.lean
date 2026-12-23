@@ -35,15 +35,8 @@ private theorem proj_mem {z : R} {i : ℤ} (hz : z ∈ P.degree i) {U : Submodul
   · subst j; rwa [decompose_of_mem_same _ hz]
   · rw [decompose_of_mem_ne _ hz h]; exact U.zero_mem
 
-theorem sign_mem {z : R} (hz : z ∈ P.I) : P.s z ∈ P.I := by
-  classical
-  rw [← sum_support_decompose P.degree z, map_sum]
-  refine Submodule.sum_mem _ fun i _ => ?_
-  have h : (decompose P.degree z i : R) ∈ P.I := P.homogeneous i z hz
-  rw [P.parity i _ (decompose P.degree z i).property]
-  split
-  · exact h
-  · exact P.I.neg_mem h
+theorem sign_mem {z : R} (hz : z ∈ P.I) : P.s z ∈ P.I :=
+  P.sign_mem_of_homogeneous P.homogeneous hz
 
 /-- D descends to a differential on A/I. -/
 def lieQuotient : QuotientData P.degree P.D where

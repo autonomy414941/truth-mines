@@ -1,7 +1,6 @@
 module
 
-public import TruthMines.Core.Geometry.Hodge.Semiregularity.Basic
-public import Mathlib.RingTheory.GradedAlgebra.Basic
+public import TruthMines.Core.Geometry.Hodge.Semiregularity.Grading
 public import Mathlib.Algebra.Algebra.Operations
 public import Mathlib.LinearAlgebra.Quotient.Basic
 import Mathlib.Tactic.NormNum
@@ -27,34 +26,52 @@ of x with an arbitrary (possibly inhomogeneous) y. -/
 def bracket {R : Type*} [Ring R] (s : R →+* R) (n : ℤ) (x y : R) :=
   x * y - (if Even n then y else s y) * x
 
-/-- A curved DG-pair with the parity automorphism made explicit. -/
-structure Pair (K R : Type*) [Field K] [Ring R] [Algebra K R] where
+/-- A curved differential graded algebra. The sign in the Leibniz rule
+comes from the grading. -/
+structure CurvedAlgebra (K R : Type*) [Field K] [Ring R] [Algebra K R] where
   degree : ℤ → Submodule K R
   grading : GradedAlgebra degree
   D : R →ₗ[K] R
   F : R
-  s : R →ₐ[K] R
-  curved : IsCurved s.toRingHom D.toAddMonoidHom F
-  parity : ∀ n, ∀ x ∈ degree n, s x = if Even n then x else -x
+  leibniz : ∀ x y, D (x * y) = D x * y + gradedSign degree x * D y
+  square : ∀ x, D (D x) = F * x - x * F
+  curvature_closed : D F = 0
   raises : ∀ n, ∀ x ∈ degree n, D x ∈ degree (n+1)
   curvature : F ∈ degree 2
+
+attribute [instance] CurvedAlgebra.grading
+
+/-- A curved DG-pair, in which the graded Lie ideal contains the curvature. -/
+structure Pair (K R : Type*) [Field K] [Ring R] [Algebra K R] extends CurvedAlgebra K R where
   I : Submodule K R
   homogeneous : ∀ n, ∀ x ∈ I, GradedAlgebra.proj degree n x ∈ I
   stable : ∀ x ∈ I, D x ∈ I
-  lie : ∀ n, ∀ x ∈ degree n, ∀ y ∈ I, bracket s.toRingHom n x y ∈ I
+  lie : ∀ n, ∀ x ∈ degree n, ∀ y ∈ I, bracket (gradedSign degree).toRingHom n x y ∈ I
   contains : F ∈ I
 
-attribute [instance] Pair.grading
+namespace CurvedAlgebra
 
-namespace Pair
+variable {K R : Type*} [Field K] [Ring R] [Algebra K R] (P : CurvedAlgebra K R)
 
-variable {K R : Type*} [Field K] [Ring R] [Algebra K R] (P : Pair K R)
+/-- Parity on the underlying graded algebra. -/
+abbrev s : R →ₐ[K] R := gradedSign P.degree
+
+theorem parity (n : ℤ) (x : R) (hx : x ∈ P.degree n) :
+    P.s x = if Even n then x else -x := gradedSign_apply P.degree hx
 
 theorem sign_one {x : R} (hx : x ∈ P.degree 1) : P.s x = -x := by
   simpa using P.parity 1 x hx
 
 theorem sign_two {x : R} (hx : x ∈ P.degree 2) : P.s x = x := by
   simpa using P.parity 2 x hx
+
+theorem curved : IsCurved P.s.toRingHom P.D.toAddMonoidHom P.F where
+  involutive := gradedSign_involutive P.degree
+  odd := gradedSign_odd P.degree P.D P.raises
+  leibniz := P.leibniz
+  square := P.square
+  even := P.sign_two P.curvature
+  bianchi := P.curvature_closed
 
 theorem diff_mul (x y : R) : P.D (x*y) = P.D x * y + P.s x * P.D y :=
   P.curved.leibniz _ _
@@ -75,6 +92,23 @@ theorem diff_proj (x : R) (i : ℤ) :
         GradedAlgebra.proj_apply, decompose_of_mem_ne _ (P.raises _ _ x.property)
           (fun e => h (add_right_cancel e)), map_zero]
   | add x y hx hy => rw [map_add, map_add, map_add, map_add, hx, hy]
+
+theorem sign_mem_of_homogeneous {I : Submodule K R}
+    (hi : ∀ i, ∀ x ∈ I, GradedAlgebra.proj P.degree i x ∈ I) {z : R} (hz : z ∈ I) : P.s z ∈ I := by
+  classical
+  rw [← sum_support_decompose P.degree z, map_sum]
+  refine Submodule.sum_mem _ fun i _ => ?_
+  have h : (decompose P.degree z i : R) ∈ I := hi i z hz
+  rw [P.parity i _ (decompose P.degree z i).property]
+  split
+  · exact h
+  · exact I.neg_mem h
+
+end CurvedAlgebra
+
+namespace Pair
+
+variable {K R : Type*} [Field K] [Ring R] [Algebra K R] (P : Pair K R)
 
 /-- The span of graded commutators. -/
 def commutators : Submodule K R :=
