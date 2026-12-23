@@ -27,13 +27,16 @@ variable {F V G : Type*} [Group G] [TopologicalSpace G]
 /-- Opposite sides belong to two distinct strands at each face. -/
 abbrev strands (A : F → IrrepClass G) : F ⊕ F → IrrepClass G := Sum.elim A A
 
+/-- Four cyclic magnetic indices around an oriented face. -/
 abbrev corners (a : IrrepClass G) :=
   Fin a.dimension × Fin a.dimension × Fin a.dimension × Fin a.dimension
 
+/-- Row slots: positive matrices and conjugate negative matrices at each link origin. -/
 def rows (A : F → IrrepClass G) (i : ∀ f, corners (A f)) : GraphIndex (strands A)
   | .inl f => ((i f).2.2.2, (i f).1)
   | .inr f => ((i f).1, (i f).2.1)
 
+/-- Column slots at the link target; the inverse occurrences reverse the two indices. -/
 def cols (A : F → IrrepClass G) (i : ∀ f, corners (A f)) : GraphIndex (strands A)
   | .inl f => ((i f).2.2.1, (i f).2.1)
   | .inr f => ((i f).2.2.2, (i f).2.2.1)
@@ -60,9 +63,12 @@ private theorem trace_eq_sum (a : IrrepClass G) (x y z w : G) :
 variable [Fintype F] [DecidableEq F] [Fintype V] [DecidableEq V]
 variable (A : F → IrrepClass G) (b₀ b₁ b₂ b₃ : F → V)
 
+/-- Attach a strand source to the third or fourth side of its face. -/
 abbrev src := Sum.elim b₂ b₃
+/-- Attach a strand target to the first or second side of its face. -/
 abbrev tgt := Sum.elim b₀ b₁
 
+/-- Regroup the strand endpoints into magnetic indices on each incident link. -/
 abbrev slot (p : GraphIndex (strands A)) :=
   endpointSlotEquiv (strands A) (src b₂ b₃) (tgt b₀ b₁) p
 

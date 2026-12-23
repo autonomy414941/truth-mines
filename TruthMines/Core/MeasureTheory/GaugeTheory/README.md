@@ -751,9 +751,16 @@ These project onto the invariants of the oriented incident tensors;
 coincident links on a thin torus remain separate tensor factors. No
 plaquette-independence assumption, continuum limit or mass-gap claim is made.
 The underlying [contraction](WilsonSpinFoam/PlaquetteContraction.lean)
-works on arbitrary finite quadrangle data for compact groups with normalized
+works on arbitrary finite quadrangle data for second-countable compact groups with normalized
 two-sided Haar measure. The classical source is
-[Oeckl–Pfeiffer, Theorem 3.1](https://arxiv.org/abs/hep-th/0008095).
+[Oeckl–Pfeiffer, equation (3.8) in the proof of Theorem 3.1](https://arxiv.org/abs/hep-th/0008095).
+For the final site-factorized Theorem 3.1, equation (3.12), import
+[SiteLocal](WilsonSpinFoam/SiteLocal.lean) and use
+`WilsonSpinFoam.SiteLocal.wilson_site_duality`. Each link now carries one
+orthonormal intertwiner label. Each site factor contains only a finite sum
+over corners at that site. With the native action the unnormalized character
+coefficient has an extra factor exp(−β) per plaquette compared to a Wilson
+action without the additive constant.
 
 ### Wilson boundary Schwinger sampling
 

@@ -10,10 +10,12 @@ public import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
 # Exact spin-foam dual of the four-dimensional SU(2) Wilson partition function
 
 This is the pure-gauge partition-function duality of Oeckl and Pfeiffer,
-*Nuclear Physics B* **598** (2001), 400–426, §3
+*Nuclear Physics B* **598** (2001), 400–426, §3.1, equation (3.8)
 (https://arxiv.org/abs/hep-th/0008095), specialized to the periodic 4D
 Wilson action. We contract invariant projectors rather than choosing bases
-of intertwiners. Their four magnetic indices per face and genuine unitary
+of intertwiners. The subsequent site-factorized expression (3.12) is not
+asserted in this module; it is proved in `WilsonSpinFoam.SiteLocal`.
+The four magnetic indices per face and genuine unitary
 spin representatives are supplied by the preceding modules.
 
 There is no continuum limit or assertion of a physical mass gap.
@@ -84,7 +86,7 @@ def faceWeight (β : ℝ) (n : ℕ) : ℝ :=
 
 variable {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
 
-/-- An explicit number from the lattice incidence data, spin labels and finite
+/-- A basis-coordinate contraction from the lattice incidence data, spin labels and finite
 orthogonal projections. In particular there is no gauge-field integral here. -/
 def foamTerm (β : ℝ) (j : Plaquette4D L → ℕ) : ℂ :=
   ((∏ p, faceWeight β (j p) : ℝ) : ℂ) *
@@ -110,7 +112,7 @@ private theorem term_integral (β : ℝ) (hβ : 0 < β) (j : Plaquette4D L → �
     wilsonCharacterCoeff_eq_bessel _ hβ]
   rfl
 
-/-- Oeckl–Pfeiffer duality on the native periodic four-dimensional lattice
+/-- The full-projector form of Oeckl–Pfeiffer duality on the native periodic lattice
 for every positive coupling: every genuine spin appears, and all integrations
 have been evaluated as finite-dimensional link intertwiner projectors. The
 series is absolutely summable, without an admissibility truncation. -/
