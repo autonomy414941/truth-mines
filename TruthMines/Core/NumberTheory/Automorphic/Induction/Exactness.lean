@@ -8,6 +8,8 @@ public import Mathlib.Topology.Separation.Regular
 public import Mathlib.Topology.MetricSpace.Ultra.TotallySeparated
 public import TruthMines.Core.NumberTheory.Automorphic.CompactInvariants.Exactness
 public import TruthMines.Core.NumberTheory.Automorphic.PrincipalSeries
+public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.BruhatFlag
+public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.MirabolicCompactTests
 
 /-!
 # Exactness of smooth induction from a closed subgroup
@@ -101,7 +103,9 @@ private theorem stabilizer_smoothInduction_eq (x : smoothInductionV P ρ) :
   ext g
   exact ⟨fun h => congrArg Subtype.val h, fun h => Subtype.ext h⟩
 
-/-- The induced representation is smooth, with no compact quotient assumption. -/
+/-- Every native induced vector has an open stabilizer, with no compact
+quotient assumption. The concrete Borel comparison below also exposes
+Core's shared smoothness predicate on the locally constant model. -/
 theorem smoothInduction_isSmooth (x : smoothInductionV P ρ) :
     IsOpen {g : G | smoothInduction P ρ g x = x} := by
   change IsOpen (Representation.stabilizer (smoothInduction P ρ) x : Set G)
@@ -412,24 +416,110 @@ theorem finitePlace_smoothInduction_mapComparison (n : ℕ) (v : FinPlace F)
   exact smoothInduction_mapComparison hP _
     (finitePlaceIntegralSubgroup_isCompact n v) (finitePlaceIntegralSubgroup_isOpen n v) hρ hσ f
 
-/-- The exactness and map comparison for every closed subgroup of the existing
-finite-place general linear group, with no extra choice of a compact open subgroup. -/
+/-- Exactness for a closed subgroup of the actual finite-place general
+linear group, with no extra topology choice or target-smoothness datum. -/
 theorem finitePlace_smoothInduction_exact (n : ℕ) (v : FinPlace F)
     {P : Subgroup (FinitePlaceGL n v)} (hP : IsClosed (P : Set (FinitePlaceGL n v)))
     {ρ : Representation ℂ P V} {σ : Representation ℂ P W} {τ : Representation ℂ P U}
-    (hρ : IsSmooth ρ) (hσ : IsSmooth σ) (f : ρ.IntertwiningMap σ) (g : σ.IntertwiningMap τ) :
-    SmoothInductionExactness f g ∧ SmoothInductionMapComparison f := by
-  exact ⟨smoothInduction_exact hP _
-      (finitePlaceIntegralSubgroup_isCompact n v) (finitePlaceIntegralSubgroup_isOpen n v) hρ f g,
-    finitePlace_smoothInduction_mapComparison n v hP hρ hσ f⟩
+    (hρ : IsSmooth ρ) (f : ρ.IntertwiningMap σ) (g : σ.IntertwiningMap τ) :
+    SmoothInductionExactness f g :=
+  smoothInduction_exact hP _
+    (finitePlaceIntegralSubgroup_isCompact n v) (finitePlaceIntegralSubgroup_isOpen n v) hρ f g
 
-/-- On the existing unramified principal series, the smooth subspace is the whole
-locally constant space; the two induction models preserve exactly the same vectors. -/
-theorem smoothInductionV_unramified_eq_top (n : ℕ) (v : FinPlace F) (α : Fin n → ℂˣ) :
-    smoothInductionV (upperBorel n) (characterRepresentation (normalizedUnramifiedCharacter v α)) =
-      ⊤ := by
-  ext x
-  exact ⟨fun _ => Submodule.mem_top, fun _ => unramifiedPrincipalSeries_isSmooth v α x⟩
+/-- Iwasawa's compact integral representatives make every locally
+constant Borel-induced vector smooth, for arbitrary coefficients. -/
+theorem finitePlace_upperBorel_coind_isSmooth (n : ℕ) (v : FinPlace F)
+    (σ : Representation ℂ (upperBorel (F := (Place.fin v).Completion) n) V) :
+    IsSmooth (G := FinitePlaceGL n v) (V := locallyConstantCoindV (upperBorel n) σ)
+      (locallyConstantCoind (upperBorel n) σ) := by
+  intro x
+  let P := upperBorel (F := (Place.fin v).Completion) n
+  let K := finitePlaceIntegralSubgroup n v
+  have hcover (a : FinitePlaceGL n v) (_ : x.val.val a ≠ 0) :
+      ∃ b : P, ∃ k ∈ K, a = P.subtype b * k := by
+    obtain ⟨b, hb, k, hk, he⟩ := finitePlace_iwasawa n v a
+    exact ⟨⟨b, hb⟩, k, hk, he⟩
+  obtain ⟨O, hO, hO1, hRight⟩ :=
+    Whittaker.exists_covariant_compact_right_neighborhood P.subtype
+      (fun b y => σ b y) x.val.val x.prop x.val.prop
+      (finitePlaceIntegralSubgroup_isCompact n v) hcover
+  change IsOpen ((locallyConstantCoind P σ).stabilizer x : Set (FinitePlaceGL n v))
+  apply Subgroup.isOpen_of_mem_nhds (g := 1)
+  refine Filter.mem_of_superset (hO.mem_nhds hO1) (fun k hk => ?_)
+  change locallyConstantCoind P σ k x = x
+  apply Subtype.ext
+  apply Subtype.ext
+  funext p
+  exact hRight p k hk
+
+/-- The model comparison is a representation equivalence, not only an
+equality saying that the smooth submodule is the whole space. -/
+def finitePlace_upperBorel_smoothInductionEquiv (n : ℕ) (v : FinPlace F)
+    (σ : Representation ℂ (upperBorel (F := (Place.fin v).Completion) n) V) :
+    (smoothInduction (upperBorel n) σ).Equiv (locallyConstantCoind (upperBorel n) σ) := by
+  let j : (smoothInduction (upperBorel n) σ).IntertwiningMap
+      (locallyConstantCoind (upperBorel n) σ) :=
+    ⟨(smoothInductionV (upperBorel n) σ).subtype, fun _ => rfl⟩
+  refine j.ofBijective ⟨Subtype.val_injective, fun y => ?_⟩
+  exact ⟨⟨y, finitePlace_upperBorel_coind_isSmooth n v σ y⟩, rfl⟩
+
+@[simp] theorem finitePlace_upperBorel_smoothInductionEquiv_apply (n : ℕ) (v : FinPlace F)
+    (σ : Representation ℂ (upperBorel (F := (Place.fin v).Completion) n) V)
+    (x : smoothInductionV (upperBorel n) σ) :
+    finitePlace_upperBorel_smoothInductionEquiv n v σ x = x.val := rfl
+
+/-- Exactness on the actual Core Borel-induced representations, obtained
+by the compact Iwasawa comparison rather than by assuming an
+independent induction model or an exact coinduction functor. -/
+theorem finitePlace_upperBorel_locallyConstantCoind_exact (n : ℕ) (v : FinPlace F)
+    {ρ : Representation ℂ (upperBorel (F := (Place.fin v).Completion) n) V}
+    {σ : Representation ℂ (upperBorel (F := (Place.fin v).Completion) n) W}
+    {τ : Representation ℂ (upperBorel (F := (Place.fin v).Completion) n) U}
+    (hρ : IsSmooth ρ) (f : ρ.IntertwiningMap σ) (g : σ.IntertwiningMap τ)
+    (hfg : Function.Exact f g) :
+    Function.Exact (locallyConstantCoindMap f) (locallyConstantCoindMap g) := by
+  let B := upperBorel (F := (Place.fin v).Completion) n
+  let i := finitePlace_upperBorel_smoothInductionEquiv n v ρ
+  let j := finitePlace_upperBorel_smoothInductionEquiv n v σ
+  let k := finitePlace_upperBorel_smoothInductionEquiv n v τ
+  have hB : IsClosed (B : Set (FinitePlaceGL n v)) := Whittaker.FlagGeometry.upperBorel_isClosed
+  have he := finitePlace_smoothInduction_exact n v hB hρ f g hfg
+  intro y
+  constructor
+  · intro hy
+    have hz : smoothInductionMap g (j.symm y) = 0 := by
+      apply k.injective
+      change locallyConstantCoindMap g (j (j.symm y)) = k 0
+      rw [j.apply_symm_apply, hy, map_zero]
+    obtain ⟨x, hx⟩ := (he (j.symm y)).1 hz
+    refine ⟨i x, ?_⟩
+    change j (smoothInductionMap f x) = y
+    rw [hx, j.apply_symm_apply]
+  · rintro ⟨x, rfl⟩
+    let y := smoothInductionMap f (i.symm x)
+    have hz : smoothInductionMap g y = 0 := (he y).2 ⟨i.symm x, rfl⟩
+    have hv : j y = locallyConstantCoindMap f x := by
+      change locallyConstantCoindMap f (i (i.symm x)) = locallyConstantCoindMap f x
+      rw [i.apply_symm_apply]
+    change locallyConstantCoindMap g (locallyConstantCoindMap f x) = 0
+    rw [← hv]
+    change k (smoothInductionMap g y) = 0
+    rw [hz, map_zero]
+
+/-- The existing normalized unramified principal series is canonically
+the true smooth induction of its normalized Borel character. -/
+def smoothInduction_unramifiedEquiv (n : ℕ) (v : FinPlace F) (α : Fin n → ℂˣ) :
+    (smoothInduction (upperBorel n)
+      (characterRepresentation (normalizedUnramifiedCharacter v α))).Equiv
+      (unramifiedPrincipalSeries v α) :=
+  finitePlace_upperBorel_smoothInductionEquiv n v
+    (characterRepresentation (normalizedUnramifiedCharacter v α))
+
+@[simp] theorem smoothInduction_unramifiedEquiv_apply (n : ℕ) (v : FinPlace F)
+    (α : Fin n → ℂˣ)
+    (x : smoothInductionV (upperBorel n) (characterRepresentation (normalizedUnramifiedCharacter v α)))
+    (p : FinitePlaceGL n v) :
+    (smoothInduction_unramifiedEquiv n v α x).val.val p = x.val.val.val p := rfl
 
 end FinitePlace
 
