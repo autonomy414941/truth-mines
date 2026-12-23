@@ -151,12 +151,15 @@ theorem exists_isGibbsMeasure_potts_tendsto (G : SimpleGraph V) [G.LocallyFinite
   obtain ⟨c, hc⟩ := exists_tendsto_pottsMeasure_zero (G := G) hβ hA
   rwa [tendsto_nhds_unique (h F A hA) (hc.mono_left (Ultrafilter.of_le atTop))]
 
-/-- **Coexistence of phases.** If the spontaneous magnetization is positive at a vertex, then the
-Gibbs measures obtained from the constant boundary conditions are pairwise different. -/
+/-- **Coexistence of phases.** If the spontaneous magnetization does not vanish at every vertex,
+then the limits `μ i` for the constant boundary conditions are pairwise different Gibbs measures.
+The law of a spin under `μ i` is determined by the spontaneous magnetization. -/
 theorem exists_injective_isGibbsMeasure_potts [Nontrivial S] (hβ : 0 ≤ β)
     (hM : ∃ (i : S) (x : V), spontaneousMagnetization G β i x ≠ 0) :
     ∃ μ : S → Measure (V → S), Function.Injective μ ∧
       ∀ i, IsGibbsMeasure (fun Λ η ↦ pottsMeasure G Λ β η) (μ i) ∧
+        (∀ (F : Finset V) (A : Set (V → S)), DependsOn (· ∈ A) (F : Set V) →
+          Tendsto (fun Λ ↦ (pottsMeasure G Λ β fun _ ↦ i).real A) atTop (𝓝 ((μ i).real A))) ∧
         ∀ x, (μ i).real {σ | σ x = i} =
             1 / Fintype.card S + spontaneousMagnetization G β i x ∧
           ∀ j ≠ i, (μ i).real {σ | σ x = j} =
@@ -166,7 +169,8 @@ theorem exists_injective_isGibbsMeasure_potts [Nontrivial S] (hβ : 0 ≤ β)
     (tendsto_pottsMeasure hβ i x)
   have h₂ (i j : S) (hj : j ≠ i) (x : V) := tendsto_nhds_unique (h i _ _ (dependsOn_spin x j))
     (tendsto_pottsMeasure_of_ne hβ hj.symm x)
-  refine ⟨μ, fun i j hij ↦ ?_, fun i ↦ ⟨hμ i, fun x ↦ ⟨h₁ i x, fun j hj ↦ h₂ i j hj x⟩⟩⟩
+  refine ⟨μ, fun i j hij ↦ ?_, fun i ↦
+    ⟨hμ i, h i, fun x ↦ ⟨h₁ i x, fun j hj ↦ h₂ i j hj x⟩⟩⟩
   by_contra hne
   obtain ⟨k, x, hk⟩ := hM
   have h₃ := h₂ j i hne x
@@ -220,7 +224,7 @@ theorem exists_injective_isGibbsMeasure_of_lt (h : pottsCriticalBeta ι S < β) 
   obtain ⟨i₀⟩ : Nonempty S := inferInstance
   obtain ⟨μ, hinj, hμ⟩ := exists_injective_isGibbsMeasure_potts hβ ⟨i₀, 0, (hM i₀).ne'⟩
   refine ⟨μ, hinj, fun i ↦ ⟨(hμ i).1, fun x j hj ↦ ?_⟩⟩
-  rw [((hμ i).2 x).1, ((hμ i).2 x).2 j hj, integerLattice_spontaneousMagnetization_eq_origin hβ]
+  rw [((hμ i).2.2 x).1, ((hμ i).2.2 x).2 j hj, integerLattice_spontaneousMagnetization_eq_origin hβ]
   have hq : (1 : ℝ) < Fintype.card S := by exact_mod_cast Fintype.one_lt_card (α := S)
   linarith [hM i, div_pos (hM i) (sub_pos.2 hq)]
 
