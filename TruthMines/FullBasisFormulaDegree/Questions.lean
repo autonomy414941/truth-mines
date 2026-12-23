@@ -12,7 +12,9 @@ Registers our settled theorems on full-binary-basis (`B₂`, all `16` binary Boo
     (`fullBasisFormulaFourteenFifteenthsProbabilisticDegree_proved`): over **every** commutative
     ring `R`, every `B₂`-formula `F` of leaf size `s ≥ 1` has probabilistic degree
     `D^R_{1/1024}(F) ≤ 2 · s^(14/15)`, improving both Obuchi's 2026 commutative-ring De-Morgan-only
-    exponent `49 / 50` and this repository's earlier `B₂` exponent `79 / 80` toward the `O(√s)`
+    exponents `489 / 500` (`PROOF.md` Corollary 2, saving `11 / 500`, Python-verified, not in Lean)
+    and `49 / 50` (Lean-formalized `DMF.probDegree_le`, saving `1 / 50`) by about `3×` in exponent
+    saving, as well as this repository's earlier `B₂` exponent `79 / 80`, toward the `O(√s)`
     target conjectured in Golovnev, Kulikov, and Williams (*ITCS 2021*, `arXiv:1811.04828`,
     Open Problem 5.2, originally posed for De Morgan formulas over `𝔽₂`).
   - `FullBasisFormulaSublinearProbabilisticDegree` and
@@ -65,7 +67,12 @@ theorem fullBasisFormulaSublinearProbabilisticDegree_proved :
   fun R _ _ F => ⟨F.probDegree_one_eighth_le R, F.probDegree_one_third_le_pow_99 R⟩
 
 /-- **Unconditional Super-Quadratic `B₂`-Formula Depth-3 (`SUM ∘ MOD₂ ∘ AND`) Reduction and
-Low-Degree `𝔽₂`-Polynomial Walsh Correlation Theorem (`0 ≤ α < 1 / 79`)**. -/
+Low-Degree `𝔽₂`-Polynomial Walsh Correlation Theorem (`0 ≤ α < 1 / 79`)**:
+for every `0 ≤ α < 1 / 79`, setting `γ = superquadSaving α > 0`, every `n`-variable `B₂`-formula
+`F` (`n ≥ superquadThreshold α`) of leaf size `|F| ≤ n^(2 + α)` admits a deterministic depth-3
+`SUM ∘ MOD₂ ∘ AND` representation uniformly approximating `(-1)^(F(x))` within `±1/3` with at most
+`2^(n^(1 - γ))` terms, bottom `𝔽₂`-degree `≤ n^(1 - γ)`, and `ℓ₁`-weight `≤ 2^(n^(1 - γ))`, and has
+Walsh correlation `≥ 2^(-n^(1 - γ))` with some `𝔽₂`-polynomial of total degree `≤ n^(1 - γ)`. -/
 def SuperQuadraticFullBasisFormulaDepth3AndCorrelation : Prop :=
   ∀ (α : ℝ), 0 ≤ α → α < 1 / 79 →
     ∀ (n : ℕ), superquadThreshold α ≤ n →
