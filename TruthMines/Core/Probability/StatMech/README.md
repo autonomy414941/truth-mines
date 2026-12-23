@@ -12,10 +12,10 @@ the Harris–Kesten theorem `p_c(ℤ²) = 1 / 2`, the continuity of the percolat
 `p_c`, and the Russo–Seymour–Welsh theorem on `ℤ²` with its consequences at `p = 1 / 2`. It also
 covers the random-cluster (Fortuin–Kasteleyn) measures: positive association and comparison
 inequalities, the free and the wired measure in infinite volume, their equality for all but
-countably many `p`, and the phase transition for `q ≥ 1`. For the Potts model, which includes the
-Ising model, it covers the random-cluster representation and the phase transition on `ℤ^d` for
-`d ≥ 2`. The cluster expansion for abstract polymer systems and the hard-core lattice gas are in
-[`ClusterExpansion/`](ClusterExpansion/README.md).
+countably many `p`, and the phase transition for `q ≥ 1` with its sharpness. For the Potts model,
+which includes the Ising model, it covers the random-cluster representation, the phase transition on
+`ℤ^d` for `d ≥ 2`, and its sharpness. The cluster expansion for abstract polymer systems and the
+hard-core lattice gas are in [`ClusterExpansion/`](ClusterExpansion/README.md).
 
 The percolation measure is Mathlib's `setBer(G.edgeSet, p)`, the law of a random set of edges in
 which each edge of `G` is open independently with probability `p`. The random-cluster measures are
@@ -45,6 +45,12 @@ only on `E`, because the edges off `E` are given by the boundary condition.
   (`harris_fkg`), the square-root trick (`prod_measureReal_compl_le`), the disjoint
   occurrence `A □ B` (`disjointOccurrence`), the **van den Berg–Kesten inequality**
   (`bk_inequality`), and the approximation of increasing events by increasing local events.
+- [`DecisionTree.lean`](DecisionTree.lean): decision trees which read the coordinates of a finite
+  set one by one, and the **O'Donnell–Saks–Schramm–Servedio inequality** for weights which satisfy
+  the FKG lattice condition (`variance_le_sum_queries`).
+- [`SharpThreshold.lean`](SharpThreshold.lean): sequences of functions with
+  `n θ_n (1 - θ_n) ≤ 2 (θ_0 + … + θ_{n-1}) θ_n'` have a sharp threshold
+  (`IsThresholdFamily.exp_decay_or_le_lim`).
 - [`Percolation/Basic.lean`](Percolation/Basic.lean): open paths (`ConnectedIn`, `Escapes`), open
   clusters, the percolation probability `theta`, the critical probability
   `criticalProbability = sup {p | θ(p) = 0}`, and the finite edge sets exploring these events.
@@ -98,6 +104,16 @@ only on `E`, because the edges off `E` are given by the boundary condition.
 - [`RandomCluster/ParameterUniqueness.lean`](RandomCluster/ParameterUniqueness.lean): **equality of
   the free and the wired measure** for all but countably many `p` on amenable, vertex-transitive
   graphs and on `ℤ^d`.
+- [`RandomCluster/Derivative.lean`](RandomCluster/Derivative.lean): the derivative in `p` of the
+  probability of an event, as a sum of covariances over the edges, and the inequality of
+  `DecisionTree.lean` for random-cluster measures.
+- [`RandomCluster/ClusterExploration.lean`](RandomCluster/ClusterExploration.lean): a decision tree
+  which explores the open clusters meeting a given set of vertices.
+- [`RandomCluster/OutsideWiring.lean`](RandomCluster/OutsideWiring.lean): the two forms of the wired
+  boundary condition on a finite set of vertices, treated together, and the probability that a
+  vertex is joined to the outside.
+- [`RandomCluster/Sharpness.lean`](RandomCluster/Sharpness.lean): **sharpness of the phase
+  transition** for `q ≥ 1` on connected, locally finite, vertex-transitive graphs and on `ℤ^d`.
 - [`Potts/FortuinKasteleyn.lean`](Potts/FortuinKasteleyn.lean): Potts measures in finite volume, and
   the law of a spin for a constant boundary condition as a connection probability in the
   random-cluster model.
@@ -106,6 +122,8 @@ only on `E`, because the edges off `E` are given by the boundary condition.
   countable, locally finite graphs with `p_c < 1`.
 - [`Potts/Lattice.lean`](Potts/Lattice.lean): the **phase transition of the Potts model** on `ℤ^d`
   for `d ≥ 2`.
+- [`Potts/Sharpness.lean`](Potts/Sharpness.lean): **sharpness of the phase transition of the Potts
+  model** on vertex-transitive graphs and on `ℤ^d` for `d ≥ 2`.
 
 ## Sharpness
 
@@ -248,6 +266,31 @@ numbers of open edges at a vertex agree wherever the one for the free measure is
 
 The value `√q / (1 + √q)` of the critical probability on `ℤ²` is not treated here.
 
+## Sharpness for the random-cluster model
+
+Let `G` be a connected, locally finite, vertex-transitive graph with countably many vertices, let
+`q ≥ 1`, and write `p_c = p_c¹(q)`.
+
+1. If `p < p_c`, there is `c > 0` such that for all `n ≥ 1` the open cluster of `o` reaches distance
+   `n` with probability at most `exp (-c n)`. This holds for the wired measure on the ball of radius
+   `n` (`randomCluster_exp_decay_of_lt`), and for the free and the wired measure in infinite volume
+   (`infiniteRandomCluster_exp_decay_of_lt`).
+2. If `p > p_c`, then `θ¹(p, q) ≥ 1 - exp (-(p - p_c) / 2)` (`one_sub_exp_le_randomClusterTheta`).
+   If `G` is amenable, this also holds for the free measure
+   (`one_sub_exp_le_randomClusterTheta_free`).
+3. The same dichotomy holds if all vertices off the finite volume are identified
+   (`exists_escape_le_exp`, `one_sub_exp_le_iInf_escape`).
+
+`integerLattice_randomCluster_sharpness` states items 1 and 2 for `ℤ^d`, with the distance measured
+by the largest coordinate. This is the theorem of Duminil-Copin, Raoufi and Tassion, for graphs
+without weights on the edges. The proof follows theirs. The differences are:
+
+- The O'Donnell–Saks–Schramm–Servedio inequality is proved by induction on the decision tree, with a
+  monotone coupling of the two values of one edge, and not by an encoding with independent uniform
+  variables.
+- The lower bound in item 2 is explicit and holds for all `p > p_c`. In the paper it is
+  `c (p - p_c)` for `p` close to `p_c`, with a constant which is not specified.
+
 ## The Potts model
 
 Let `S` be a set of `q ≥ 2` spin values and `β ≥ 0`. For a finite set `Λ` of vertices, the measure
@@ -276,6 +319,13 @@ the same spin. For `q = 2` this is the Ising model at inverse temperature `β / 
    `β > β_c` (`spontaneousMagnetization_eq_zero_of_lt`, `spontaneousMagnetization_pos_of_lt`).
 5. On `ℤ²`, `log 2 ≤ β_c ≤ log (q + 1)` (`pottsCriticalBeta_two_mem_Icc`). The exact value
    `log (1 + √q)` is not treated here.
+6. Let `G` be a graph as in the section on sharpness, and suppose that `M(β') = 0`. Then for every
+   `0 ≤ β < β'` there is `c > 0` such that for all `n ≥ 1`, for the boundary condition `i` on the
+   ball of radius `n` around `o`, the probability of `σ o = i` lies between `1 / q` and
+   `1 / q + exp (-c n)` (`pottsMeasure_exp_decay`). On `ℤ^d` with `d ≥ 2` this holds for all
+   `β < β_c` and the cubes `[-n, n]^d`, and for `β > β_c` we have
+   `M(β) ≥ (1 - 1 / q) (1 - exp (-(exp (-β_c) - exp (-β)) / 2))`
+   (`integerLattice_potts_sharpness`).
 
 Gibbs measures in infinite volume, the free boundary condition and the joint law of spins and edges
 (the Edwards–Sokal coupling) are not treated here.
@@ -296,8 +346,9 @@ Edwards–Sokal coupling, and results on Potts models on `ℤ^d`.
 [`zijie123123/PottsDiscontinuity-lean`](https://github.com/zijie123123/PottsDiscontinuity-lean)
 (both Apache-2.0) go much further on `ℤ²`. The first one proves `p_c(q) = √q / (1 + √q)` for
 `q ≥ 1`, and that the phase transition of the random-cluster and Potts models is continuous for
-`q ≤ 4`. The second one proves that the free and the wired measure at `p = √q / (1 + √q)` are
-different for `q > 4`. No code is taken from any of these.
+`q ≤ 4`. According to its README, its proof of the value of `p_c(q)` also uses the method of
+Duminil-Copin, Raoufi and Tassion. The second one proves that the free and the wired measure at
+`p = √q / (1 + √q)` are different for `q > 4`. No code is taken from any of these.
 
 ## References
 
@@ -342,6 +393,14 @@ different for `q > 4`. No code is taken from any of these.
   Appl. Probab. 22 (1985) 556–569.
 - L. Russo, *On the critical percolation probabilities*, Z. Wahrsch. Verw. Gebiete 56 (1981)
   229–237.
+- H. Duminil-Copin, A. Raoufi, V. Tassion, *Sharp phase transition for the random-cluster and Potts
+  models via decision trees*, Ann. of Math. 189 (2019) 75–99
+  ([arXiv:1705.03104](https://arxiv.org/abs/1705.03104)), Theorems 1.1, 1.2 and 1.6.
+- R. O'Donnell, M. Saks, O. Schramm, R. A. Servedio, *Every decision tree has an influential
+  variable*, Proc. 46th IEEE Symposium on Foundations of Computer Science (2005) 31–39
+  ([arXiv:cs/0508071](https://arxiv.org/abs/cs/0508071)).
+- M. Aizenman, D. J. Barsky, R. Fernández, *The phase transition in a general class of Ising-type
+  models is sharp*, J. Stat. Phys. 47 (1987) 343–374.
 - G. Grimmett, *The Random-Cluster Model*, Grundlehren 333, Springer, 2006, Chapters 2–5.
 - G. Grimmett, *The stochastic random-cluster process and the uniqueness of random-cluster
   measures*, Ann. Probab. 23 (1995) 1461–1510.
