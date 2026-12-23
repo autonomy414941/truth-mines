@@ -90,6 +90,23 @@ def pullbackBilinear
   let L : E →L[ℝ] F := mfderiv I₀ J₀ f q
   A.bilinearComp L L
 
+omit [CompleteSpace E] [FiniteDimensional ℝ E] [IsManifold I₀ ∞ M] [IsManifold J₀ ∞ N] in
+/-- The chain rule for tensor pullbacks uses the native tangent maps, without
+a global trivialization or a chosen algebraic inverse. -/
+theorem pullbackBilinear_comp {D T : Type*} [NormedAddCommGroup D] [NormedSpace ℝ D]
+    [TopologicalSpace T] [ChartedSpace D T]
+    (K : (x : T) → TangentSpace 𝓘(ℝ,D) x →L[ℝ] TangentSpace 𝓘(ℝ,D) x →L[ℝ] ℝ)
+    {g : N → T} {f : M → N} {p : M} (dg : MDifferentiableAt J₀ 𝓘(ℝ,D) g (f p))
+    (df : MDifferentiableAt I₀ J₀ f p) :
+    pullbackBilinear (E := E) (F := F) (pullbackBilinear (E := F) (F := D) K g) f p =
+      pullbackBilinear (E := E) (F := D) K (g ∘ f) p := by
+  ext v w
+  change K (g (f p)) (mfderiv J₀ 𝓘(ℝ,D) g (f p) (mfderiv I₀ J₀ f p v))
+      (mfderiv J₀ 𝓘(ℝ,D) g (f p) (mfderiv I₀ J₀ f p w)) =
+    K (g (f p)) (mfderiv I₀ 𝓘(ℝ,D) (g ∘ f) p v) (mfderiv I₀ 𝓘(ℝ,D) (g ∘ f) p w)
+  rw [mfderiv_comp p dg df]
+  rfl
+
 theorem pullbackBilinear_smoothAt
     (K : (q : N) → TangentSpace J₀ q →L[ℝ] TangentSpace J₀ q →L[ℝ] ℝ)
     (f : M → N) (p : M)
