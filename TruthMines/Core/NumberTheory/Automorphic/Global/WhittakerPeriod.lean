@@ -26,10 +26,13 @@ import TruthMines.Core.NumberTheory.Arith.Thesis.Poisson
    coefficients), unconditional Whittaker injectivity on continuous cuspidal
    functions `rankTwo_cuspidal_eq_zero_iff_whittaker_eq_zero`, an explicit
    nonzero global Whittaker witness `sampleRankTwoWhittaker` (`W 1 = 1`), and
-   the Jacquet–Langlands rank-two mirabolic Whittaker periodization criterion
-   `mirabolicWhittakerPeriod_isCuspidal_iff` together with inverse cuspidal-to-Whittaker
-   recovery `isGlobalRankTwoWhittakerFunction_of_cuspidal` (from the proof of
-   Theorem 11.3 in Jacquet–Langlands, *Automorphic Forms on GL(2)*, LNM 114 (1970), §11).
+   under local normal `Kˣ`-summability (existence of a neighborhood-uniform
+   summable majorant along `diag(α, 1)`), the Jacquet–Langlands rank-two
+   mirabolic Whittaker periodization criterion `mirabolicWhittakerPeriod_isCuspidal_iff`
+   together with one-directional cuspidal-to-Whittaker recovery
+   `isGlobalRankTwoWhittakerFunction_of_cuspidal` (from the proof of Theorem 11.3
+   in Jacquet–Langlands, *Automorphic Forms on GL(2)*, LNM 114 (1970), §11,
+   pp. 183–184).
 -/
 
 @[expose] public section
@@ -89,7 +92,7 @@ def simpleRootUnipotent {n : ℕ} {R : Type*} [CommRing R] (i : Fin (n - 1)) (x 
     Gn.N n R :=
   let rIdx : Fin n := ⟨i.val, by omega⟩
   let cIdx : Fin n := ⟨i.val + 1, by omega⟩
-  (Pattern.full n).grpOfCoords fun ij => if ij.1 = (rIdx, cIdx) then x else 0
+  PatternUnipotent.grpOfCoords (Pattern.full n) fun ij => if ij.1 = (rIdx, cIdx) then x else 0
 
 @[simp] theorem globalSimpleRootSum_simpleRootUnipotent {n : ℕ} {R : Type*} [CommRing R]
     (i : Fin (n - 1)) (x : R) :
@@ -98,12 +101,12 @@ def simpleRootUnipotent {n : ℕ} {R : Type*} [CommRing R] (i : Fin (n - 1)) (x 
   rw [Finset.sum_eq_single i]
   · have hlt : (Pattern.full n).lt ⟨i.val, by omega⟩ ⟨i.val + 1, by omega⟩ :=
       Fin.lt_def.mpr (by dsimp; omega)
-    rw [(Pattern.full n).grpOfCoords_apply_of_lt _ hlt]
+    rw [PatternUnipotent.grpOfCoords_apply_of_lt (Pattern.full n) _ hlt]
     simp
   · intro j _ hji
     have hlt : (Pattern.full n).lt ⟨j.val, by omega⟩ ⟨j.val + 1, by omega⟩ :=
       Fin.lt_def.mpr (by dsimp; omega)
-    rw [(Pattern.full n).grpOfCoords_apply_of_lt _ hlt]
+    rw [PatternUnipotent.grpOfCoords_apply_of_lt (Pattern.full n) _ hlt]
     have hne : ((⟨j.val, by omega⟩ : Fin n), (⟨j.val + 1, by omega⟩ : Fin n)) ≠
         (⟨i.val, by omega⟩, ⟨i.val + 1, by omega⟩) := by
       intro h
@@ -162,17 +165,13 @@ theorem continuous_globalGenericChar (n : ℕ) (K : Type*) [Field K] [NumberFiel
   rw [hinv_eq]
   exact Adele.continuous_psi.comp hsum_cont.neg
 
-@[simp] theorem norm_globalGenericChar {n : ℕ} (u : Gn.N n (Adele K)) :
-    ‖(globalGenericChar n K u : ℂ)‖ = 1 :=
-  Adele.norm_psi _
-
 /-- `globalGenericChar n K` vanishes identically (takes multiplicative value `1`)
 on `N_n(K)`. -/
 @[simp] theorem globalGenericChar_embedRational {n : ℕ} (γ : Gn.N n K) :
-    globalGenericChar n K ((Pattern.full n).embedRational K γ) = 1 := by
+    globalGenericChar n K (PatternUnipotent.embedRational (Pattern.full n) K γ) = 1 := by
   apply Units.ext
   rw [globalGenericChar_val, Units.val_one]
-  have hsum : globalSimpleRootSum ((Pattern.full n).embedRational K γ) =
+  have hsum : globalSimpleRootSum (PatternUnipotent.embedRational (Pattern.full n) K γ) =
       algebraMap K (Adele K) (globalSimpleRootSum γ) := by
     dsimp [globalSimpleRootSum]
     rw [map_sum]
@@ -188,29 +187,29 @@ theorem exists_globalGenericChar_simpleRoot_ne_one {n : ℕ} (i : Fin (n - 1)) :
   rw [map_one, one_mul] at hx
   refine ⟨x, fun h => hx ?_⟩
   have hv := congrArg Units.val h
-  simpa [globalGenericChar_val] using hv
+  simpa [globalGenericChar_val, globalSimpleRootSum_simpleRootUnipotent] using hv
 
 /-- All-rank global Whittaker functional
 `W_φ(g) = ∫_{N_n(K) \ N_n(𝔸_K)} φ(u g) ψ_N(u)⁻¹ du` on `AdelicGL n K`. -/
 def globalWhittakerCoeff {n : ℕ} (φ : AdelicGL n K → ℂ) (g : AdelicGL n K) : ℂ :=
-  ∫ u in (Pattern.full n).fundamentalDomain K,
+  ∫ u in PatternUnipotent.fundamentalDomain (Pattern.full n) K,
     φ (u.val * g) * ((globalGenericChar n K u)⁻¹ : ℂˣ).val
-      ∂((Pattern.full n).adelicHaar K)
+      ∂(PatternUnipotent.adelicHaar (Pattern.full n) K)
 
 theorem globalWhittakerCoeff_eq_setIntegral {n : ℕ}
     {D : Set (Gn.N n (Adele K))}
-    (hD : IsFundamentalDomain ((Pattern.full n).rationalSubgroup K) D
-      ((Pattern.full n).adelicHaar K))
+    (hD : IsFundamentalDomain (PatternUnipotent.rationalSubgroup (Pattern.full n) K) D
+      (PatternUnipotent.adelicHaar (Pattern.full n) K))
     {φ : AdelicGL n K → ℂ}
     (hφ : ∀ (γ : Gn.N n K) (h : AdelicGL n K), φ (rationalGL n K γ.val * h) = φ h)
     (g : AdelicGL n K) :
     globalWhittakerCoeff φ g =
       ∫ u in D, φ (u.val * g) * ((globalGenericChar n K u)⁻¹ : ℂˣ).val
-        ∂((Pattern.full n).adelicHaar K) := by
-  refine ((Pattern.full n).isFundamentalDomain_fundamentalDomain K).setIntegral_eq hD ?_
+        ∂(PatternUnipotent.adelicHaar (Pattern.full n) K) := by
+  refine (PatternUnipotent.isFundamentalDomain_fundamentalDomain (Pattern.full n) K).setIntegral_eq hD ?_
   rintro ⟨_, ⟨γ, rfl⟩⟩ u
-  change φ ((((Pattern.full n).embedRational K γ).val * u.val) * g) *
-      ((globalGenericChar n K ((Pattern.full n).embedRational K γ * u))⁻¹ : ℂˣ).val = _
+  change φ (((PatternUnipotent.embedRational (Pattern.full n) K γ).val * u.val) * g) *
+      ((globalGenericChar n K (PatternUnipotent.embedRational (Pattern.full n) K γ * u))⁻¹ : ℂˣ).val = _
   rw [map_mul, _root_.mul_inv_rev, globalGenericChar_embedRational, inv_one, mul_one]
   change φ ((rationalGL n K γ.val * u.val) * g) * _ = _
   rw [mul_assoc, hφ γ (u.val * g)]
@@ -226,11 +225,11 @@ theorem globalWhittakerCoeff_unipotent_mul {n : ℕ}
       (globalGenericChar n K u₀ : ℂ) * globalWhittakerCoeff φ g := by
   let F : Gn.N n (Adele K) → ℂ :=
     fun u => φ (u.val * g) * ((globalGenericChar n K u)⁻¹ : ℂˣ).val
-  have hF_inv : ∀ (γ : (Pattern.full n).rationalSubgroup K) (u : Gn.N n (Adele K)),
+  have hF_inv : ∀ (γ : PatternUnipotent.rationalSubgroup (Pattern.full n) K) (u : Gn.N n (Adele K)),
       F (γ • u) = F u := by
     rintro ⟨_, ⟨γ, rfl⟩⟩ u
-    change φ ((((Pattern.full n).embedRational K γ).val * u.val) * g) *
-        ((globalGenericChar n K ((Pattern.full n).embedRational K γ * u))⁻¹ : ℂˣ).val =
+    change φ (((PatternUnipotent.embedRational (Pattern.full n) K γ).val * u.val) * g) *
+        ((globalGenericChar n K (PatternUnipotent.embedRational (Pattern.full n) K γ * u))⁻¹ : ℂˣ).val =
       φ (u.val * g) * ((globalGenericChar n K u)⁻¹ : ℂˣ).val
     rw [map_mul, _root_.mul_inv_rev, globalGenericChar_embedRational, inv_one, mul_one]
     change φ ((rationalGL n K γ.val * u.val) * g) * _ = _
@@ -252,7 +251,7 @@ theorem globalWhittakerCoeff_unipotent_mul {n : ℕ}
   dsimp only [globalWhittakerCoeff]
   simp_rw [hpt]
   rw [integral_const_mul,
-    (Pattern.full n).setIntegral_mul_right_fundamentalDomain F hF_inv u₀]
+    PatternUnipotent.setIntegral_mul_right_fundamentalDomain (Pattern.full n) F hF_inv u₀]
 
 /-- Right-translation equivariance of the global Whittaker functional:
 `W_{R(h)φ}(g) = W_φ(g * h)` for all `g, h : AdelicGL n K`. -/
@@ -436,7 +435,7 @@ theorem mirabolic_and_lastSwap_isCuspidal_iff {m : ℕ}
       (∀ g : AdelicGL (m + 2) K,
         U (rationalGL (m + 2) K (Gn.perm K (lastAdjacentSwap m)) * g) = U g) ∧
       (∀ (p : ℕ), 1 ≤ p → p < m + 2 → ∀ g : AdelicGL (m + 2) K,
-        (maximalParabolicPattern (m + 2) p).constantTerm U g = 0) := by
+        PatternUnipotent.constantTerm (maximalParabolicPattern (m + 2) p) U g = 0) := by
   constructor
   · intro hU
     refine ⟨fun g => hU.left_invariant _ g, ?_⟩
@@ -458,7 +457,7 @@ private theorem fin2_eq_zero_or_one (i : Fin 2) : i = 0 ∨ i = 1 := by
   · exact Or.inl rfl
   · exact Or.inr rfl
 
-instance uniquePatternFull2Index : Unique (Pattern.full 2).Index where
+instance uniquePatternFull2Index : Unique (PatternUnipotent.Index (Pattern.full 2)) where
   default := ⟨(0, 1), show (0 : Fin 2) < 1 by decide⟩
   uniq ij := by
     rcases ij with ⟨⟨i, j⟩, hij⟩
@@ -480,7 +479,7 @@ theorem maximalParabolicPattern_two_one :
 
 /-- Upper unipotent matrix `((1, x), (0, 1)) ∈ Gn.N 2 R`. -/
 def upperUnipotent2 {R : Type*} [CommRing R] (x : R) : Gn.N 2 R :=
-  (Pattern.full 2).grpOfCoords fun _ => x
+  PatternUnipotent.grpOfCoords (Pattern.full 2) fun _ => x
 
 @[simp] theorem upperUnipotent2_apply_zero_zero {R : Type*} [CommRing R] (x : R) :
     (upperUnipotent2 x).val 0 0 = 1 :=
@@ -488,7 +487,7 @@ def upperUnipotent2 {R : Type*} [CommRing R] (x : R) : Gn.N 2 R :=
 
 @[simp] theorem upperUnipotent2_apply_zero_one {R : Type*} [CommRing R] (x : R) :
     (upperUnipotent2 x).val 0 1 = x :=
-  (Pattern.full 2).grpOfCoords_apply_of_lt _ (show (0 : Fin 2) < 1 by decide)
+  PatternUnipotent.grpOfCoords_apply_of_lt (Pattern.full 2) _ (show (0 : Fin 2) < 1 by decide)
 
 @[simp] theorem upperUnipotent2_apply_one_zero {R : Type*} [CommRing R] (x : R) :
     (upperUnipotent2 x).val 1 0 = 0 := by
@@ -504,9 +503,9 @@ def upperUnipotent2 {R : Type*} [CommRing R] (x : R) : Gn.N 2 R :=
   apply Subtype.ext
   apply Units.ext
   exact (upperUnipotent2 (0 : R)).property.ext_mat (Pattern.full 2).fits_one fun i j hij => by
-    have heq : (⟨(i, j), hij⟩ : (Pattern.full 2).Index) = default := Subsingleton.elim _ _
-    have hi : i = 0 := congrArg (fun p : (Pattern.full 2).Index => p.1.1) heq
-    have hj : j = 1 := congrArg (fun p : (Pattern.full 2).Index => p.1.2) heq
+    have heq : (⟨(i, j), hij⟩ : (PatternUnipotent.Index (Pattern.full 2))) = default := Subsingleton.elim _ _
+    have hi : i = 0 := congrArg (fun p : (PatternUnipotent.Index (Pattern.full 2)) => p.1.1) heq
+    have hj : j = 1 := congrArg (fun p : (PatternUnipotent.Index (Pattern.full 2)) => p.1.2) heq
     subst hi hj
     change (upperUnipotent2 (0 : R)).val 0 1 = (1 : Matrix (Fin 2) (Fin 2) R) 0 1
     rw [upperUnipotent2_apply_zero_one, Matrix.one_apply_ne (by decide)]
@@ -517,9 +516,9 @@ theorem upperUnipotent2_add {R : Type*} [CommRing R] (x y : R) :
   apply Units.ext
   exact (upperUnipotent2 (x + y)).property.ext_mat
     ((upperUnipotent2 x * upperUnipotent2 y).property) fun i j hij => by
-      have heq : (⟨(i, j), hij⟩ : (Pattern.full 2).Index) = default := Subsingleton.elim _ _
-      have hi : i = 0 := congrArg (fun p : (Pattern.full 2).Index => p.1.1) heq
-      have hj : j = 1 := congrArg (fun p : (Pattern.full 2).Index => p.1.2) heq
+      have heq : (⟨(i, j), hij⟩ : (PatternUnipotent.Index (Pattern.full 2))) = default := Subsingleton.elim _ _
+      have hi : i = 0 := congrArg (fun p : (PatternUnipotent.Index (Pattern.full 2)) => p.1.1) heq
+      have hj : j = 1 := congrArg (fun p : (PatternUnipotent.Index (Pattern.full 2)) => p.1.2) heq
       subst hi hj
       change (upperUnipotent2 (x + y)).val 0 1 =
         ((upperUnipotent2 x).val.val * (upperUnipotent2 y).val.val) 0 1
@@ -578,7 +577,8 @@ theorem diagFirst2_mul_upperUnipotent2 {R : Type*} [CommRing R] (α : Rˣ) (x : 
     Matrix.mul_diagonal]
   rcases fin2_eq_zero_or_one i with rfl | rfl <;>
     rcases fin2_eq_zero_or_one j with rfl | rfl <;>
-    simp
+    simp [upperUnipotent2_apply_zero_zero, upperUnipotent2_apply_zero_one,
+      upperUnipotent2_apply_one_zero, upperUnipotent2_apply_one_one]
 
 /-- Every element `γ ∈ mirabolicSubgroup 2 F` over a field `F` factors as
 `((1, b), (0, 1)) * diag(β, 1)`. -/
@@ -618,9 +618,9 @@ attribute [local instance] countable_units_numberField
 
 theorem continuous_upperUnipotent2 :
     Continuous (fun x : Adele K => (upperUnipotent2 x : Gn.N 2 (Adele K))) := by
-  have hpi : Continuous (fun x : Adele K => (fun _ : (Pattern.full 2).Index => x)) :=
+  have hpi : Continuous (fun x : Adele K => (fun _ : (PatternUnipotent.Index (Pattern.full 2)) => x)) :=
     continuous_pi fun _ => continuous_id
-  exact ((Pattern.full 2).homeomorphCoords K).symm.continuous.comp hpi
+  exact (PatternUnipotent.homeomorphCoords (Pattern.full 2) K).symm.continuous.comp hpi
 
 @[simp] theorem rationalGL_upperUnipotent2 (b : K) :
     rationalGL 2 K (upperUnipotent2 b).val =
@@ -661,15 +661,15 @@ theorem constantTerm2_eq_adeleIntegral
     {φ : AdelicGL 2 K → ℂ}
     (hφ : ∀ (γ : Gn.N 2 K) (h : AdelicGL 2 K), φ (rationalGL 2 K γ.val * h) = φ h)
     (g : AdelicGL 2 K) :
-    (maximalParabolicPattern 2 1).constantTerm φ g =
+    PatternUnipotent.constantTerm (maximalParabolicPattern 2 1) φ g =
       ∫ x in s, φ ((upperUnipotent2 x).val * g) ∂(Adele.dx K) := by
   rw [maximalParabolicPattern_two_one,
-    (Pattern.full 2).constantTerm_eq_coordIntegral hs hu hφ g]
-  let e := (MeasurableEquiv.funUnique (Pattern.full 2).Index (Adele K)).symm
+    PatternUnipotent.constantTerm_eq_coordIntegral (Pattern.full 2) hs hu hφ g]
+  let e := (MeasurableEquiv.funUnique (PatternUnipotent.Index (Pattern.full 2)) (Adele K)).symm
   have hmp_e : MeasurePreserving e (Adele.dx K)
-      (Measure.pi fun _ : (Pattern.full 2).Index => Adele.dx K) := by
-    convert (measurePreserving_funUnique (Adele.dx K) (Pattern.full 2).Index).symm
-  have himg : e '' s = Set.pi Set.univ (fun _ : (Pattern.full 2).Index => s) := by
+      (Measure.pi fun _ : (PatternUnipotent.Index (Pattern.full 2)) => Adele.dx K) := by
+    convert (measurePreserving_funUnique (Adele.dx K) (PatternUnipotent.Index (Pattern.full 2))).symm
+  have himg : e '' s = Set.pi Set.univ (fun _ : (PatternUnipotent.Index (Pattern.full 2)) => s) := by
     ext f
     simp only [Set.mem_image, Set.mem_pi, Set.mem_univ, forall_true_left]
     constructor
@@ -683,7 +683,7 @@ theorem constantTerm2_eq_adeleIntegral
   have mp := hmp_e.restrict_image_emb e.measurableEmbedding s
   rw [← himg]
   exact (mp.integral_comp e.measurableEmbedding
-    fun f : (Pattern.full 2).Index → Adele K => φ (((Pattern.full 2).grpOfCoords f).val * g)).symm
+    fun f : (PatternUnipotent.Index (Pattern.full 2)) → Adele K => φ ((PatternUnipotent.grpOfCoords (Pattern.full 2) f).val * g)).symm
 
 /-- At rank `2`, `globalWhittakerCoeff φ g` coincides with the 1D adelic Fourier
 integral `∫_{x ∈ s} φ(u(x) g) ψ(-x) dx`. -/
@@ -695,38 +695,38 @@ theorem globalWhittakerCoeff2_eq_adeleIntegral
     (g : AdelicGL 2 K) :
     globalWhittakerCoeff φ g =
       ∫ x in s, φ ((upperUnipotent2 x).val * g) * Adele.psi (-x) ∂(Adele.dx K) := by
-  have hD : IsFundamentalDomain ((Pattern.full 2).rationalSubgroup K)
-      ((Pattern.full 2).domainOfSet s) ((Pattern.full 2).adelicHaar K) :=
-    (Pattern.full 2).isFundamentalDomain_domainOfSet hs hu
+  have hD : IsFundamentalDomain (PatternUnipotent.rationalSubgroup (Pattern.full 2) K)
+      (PatternUnipotent.domainOfSet (Pattern.full 2) s) (PatternUnipotent.adelicHaar (Pattern.full 2) K) :=
+    PatternUnipotent.isFundamentalDomain_domainOfSet (Pattern.full 2) hs hu
   rw [globalWhittakerCoeff_eq_setIntegral hD hφ g]
-  let e1 := ((Pattern.full 2).homeomorphCoords K).symm.toMeasurableEquiv
-  let e2 := (MeasurableEquiv.funUnique (Pattern.full 2).Index (Adele K)).symm
+  let e1 := (PatternUnipotent.homeomorphCoords (Pattern.full 2) K).symm.toMeasurableEquiv
+  let e2 := (MeasurableEquiv.funUnique (PatternUnipotent.Index (Pattern.full 2)) (Adele K)).symm
   let e := e2.trans e1
   have hmp2 : MeasurePreserving e2 (Adele.dx K)
-      (Measure.pi fun _ : (Pattern.full 2).Index => Adele.dx K) := by
-    convert (measurePreserving_funUnique (Adele.dx K) (Pattern.full 2).Index).symm
-  have hmp : MeasurePreserving e (Adele.dx K) ((Pattern.full 2).adelicHaar K) :=
-    ((Pattern.full 2).measurePreserving_homeomorphCoords_symm K).comp hmp2
-  have himg : e '' s = (Pattern.full 2).domainOfSet s := by
+      (Measure.pi fun _ : (PatternUnipotent.Index (Pattern.full 2)) => Adele.dx K) := by
+    convert (measurePreserving_funUnique (Adele.dx K) (PatternUnipotent.Index (Pattern.full 2))).symm
+  have hmp : MeasurePreserving e (Adele.dx K) (PatternUnipotent.adelicHaar (Pattern.full 2) K) :=
+    (PatternUnipotent.measurePreserving_homeomorphCoords_symm (Pattern.full 2) K).comp hmp2
+  have himg : e '' s = PatternUnipotent.domainOfSet (Pattern.full 2) s := by
     ext u
     simp only [Set.mem_image]
     constructor
     · rintro ⟨x, hx, rfl⟩
       intro ij _
-      change ((Pattern.full 2).homeomorphCoords K)
-        (((Pattern.full 2).homeomorphCoords K).symm (e2 x)) ij ∈ s
-      rw [((Pattern.full 2).homeomorphCoords K).apply_symm_apply]
+      change (PatternUnipotent.homeomorphCoords (Pattern.full 2) K)
+        ((PatternUnipotent.homeomorphCoords (Pattern.full 2) K).symm (e2 x)) ij ∈ s
+      rw [(PatternUnipotent.homeomorphCoords (Pattern.full 2) K).apply_symm_apply]
       exact hx
     · intro hu_mem
-      refine ⟨((Pattern.full 2).homeomorphCoords K u) default, hu_mem default (Set.mem_univ _), ?_⟩
-      change e1 (e2 (((Pattern.full 2).homeomorphCoords K u) default)) = u
-      have he2 : e2 (((Pattern.full 2).homeomorphCoords K u) default) =
-          (Pattern.full 2).homeomorphCoords K u := by
+      refine ⟨(PatternUnipotent.homeomorphCoords (Pattern.full 2) K u) default, hu_mem default (Set.mem_univ _), ?_⟩
+      change e1 (e2 ((PatternUnipotent.homeomorphCoords (Pattern.full 2) K u) default)) = u
+      have he2 : e2 ((PatternUnipotent.homeomorphCoords (Pattern.full 2) K u) default) =
+          PatternUnipotent.homeomorphCoords (Pattern.full 2) K u := by
         funext ij
         rw [Subsingleton.elim ij default]
         rfl
       rw [he2]
-      exact ((Pattern.full 2).homeomorphCoords K).symm_apply_apply u
+      exact (PatternUnipotent.homeomorphCoords (Pattern.full 2) K).symm_apply_apply u
   have mp := hmp.restrict_image_emb e.measurableEmbedding s
   rw [← himg, ← mp.integral_comp e.measurableEmbedding
     (fun u : Gn.N 2 (Adele K) => φ (u.val * g) * ((globalGenericChar 2 K u)⁻¹ : ℂˣ).val)]
@@ -797,13 +797,13 @@ theorem fourierCoeff2_eq_globalWhittakerCoeff
   have hN_inv : ∀ (γ : Gn.N 2 K) (h : AdelicGL 2 K), φ (rationalGL 2 K γ.val * h) = φ h :=
     fun γ h => hmir (N_le_mirabolicSubgroup 2 K γ.property) h
   rw [globalWhittakerCoeff2_eq_adeleIntegral hs hu hN_inv]
-  let m := Adele.mulRationalUnitEquiv α
+  let m := mulRationalUnitAdeleEquiv α
   have hmp_m : MeasurePreserving m (Adele.dx K) (Adele.dx K) :=
-    Adele.measurePreserving_mul_rationalUnit α
+    adele_measurePreserving_mul_rationalUnit α
   have hs_dom : IsAddFundamentalDomain (Adele.principal K) s (Adele.dx K) :=
     .mk' hs.nullMeasurableSet hu
   have hsm_dom : IsAddFundamentalDomain (Adele.principal K) (m '' s) (Adele.dx K) :=
-    Adele.isAddFundamentalDomain_image_mul_rationalUnit α hs hu
+    isAddFundamentalDomain_image_mul_rationalUnit α hs hu
   let G : Adele K → ℂ :=
     fun y => φ ((upperUnipotent2 y).val * (rationalGL 2 K (diagFirst2 α) * g)) * Adele.psi (-y)
   have hG_per : ∀ (h : Adele.principal K) (y : Adele K), G (h +ᵥ y) = G y := by
@@ -844,14 +844,14 @@ theorem rankTwo_fourierWhittaker_expansion
     (g : AdelicGL 2 K)
     (hsum : Summable (fun α : Kˣ =>
       globalWhittakerCoeff φ (rationalGL 2 K (diagFirst2 α) * g))) :
-    φ g = (maximalParabolicPattern 2 1).constantTerm φ g +
+    φ g = PatternUnipotent.constantTerm (maximalParabolicPattern 2 1) φ g +
       ∑' α : Kˣ, globalWhittakerCoeff φ (rationalGL 2 K (diagFirst2 α) * g) := by
   classical
-  obtain ⟨s, hs_meas, -, hu⟩ := Adele.exists_compact_exact_domain K
+  obtain ⟨s, hs_meas, -, hu⟩ := exists_compact_exact_adele_domain K
   have hs_dom : IsAddFundamentalDomain (Adele.principal K) s (Adele.dx K) :=
     .mk' hs_meas.nullMeasurableSet hu
   have hvol : Adele.dx K s ≠ ⊤ := by
-    rw [Adele.dx_domain_eq_one hs_dom]
+    rw [adele_dx_domain_eq_one hs_dom]
     exact ENNReal.one_ne_top
   have hN_inv : ∀ (γ : Gn.N 2 K) (h : AdelicGL 2 K), φ (rationalGL 2 K γ.val * h) = φ h :=
     fun γ h => hmir (N_le_mirabolicSubgroup 2 K γ.property) h
@@ -871,7 +871,7 @@ theorem rankTwo_fourierWhittaker_expansion
     change φ (((upperUnipotent2 (D b)).val * (upperUnipotent2 x).val) * g) = _
     rw [← rationalGL_upperUnipotent2 b, mul_assoc, hN_inv (upperUnipotent2 b)]
   let c : K → ℂ := fun a =>
-    if ha : a = 0 then (maximalParabolicPattern 2 1).constantTerm φ g
+    if ha : a = 0 then PatternUnipotent.constantTerm (maximalParabolicPattern 2 1) φ g
     else globalWhittakerCoeff φ (rationalGL 2 K (diagFirst2 (Units.mk0 a ha)) * g)
   have hc_units : (fun α : Kˣ => c α.val) =
       fun α : Kˣ => globalWhittakerCoeff φ (rationalGL 2 K (diagFirst2 α) * g) := by
@@ -895,14 +895,14 @@ theorem rankTwo_fourierWhittaker_expansion
     (fun x hx => Adele.psi_separates x fun a => by rw [mul_comm]; exact hx a)
     Thesis.psi_nondegenerate
     f hf_cont hf_per c hc_sum ?_
-  · rw [Adele.dx_domain_real_eq_one hs_dom, Complex.ofReal_one, one_mul] at hseries
+  · rw [adele_dx_domain_real_eq_one hs_dom, Complex.ofReal_one, one_mul] at hseries
     have hf0 : f 0 = φ g := by
       dsimp [f]
       rw [upperUnipotent2_zero]
       simp
     rw [hf0] at hseries
     rw [← hseries, hc_tsum]
-    have hc0 : c 0 = (maximalParabolicPattern 2 1).constantTerm φ g := by simp [c]
+    have hc0 : c 0 = PatternUnipotent.constantTerm (maximalParabolicPattern 2 1) φ g := by simp [c]
     rw [hc0, hc_units]
   · intro a
     by_cases ha : a = 0
@@ -961,7 +961,7 @@ structure IsGlobalRankTwoWhittakerFunction (W : AdelicGL 2 K → ℂ) : Prop whe
   unipotent_mul :
     ∀ (x : Adele K) (g : AdelicGL 2 K),
       W ((upperUnipotent2 x).val * g) = Adele.psi x * W g
-  locally_uniform_summable :
+  locally_normal_summable :
     ∀ g₀ : AdelicGL 2 K, ∃ V ∈ 𝓝 g₀, ∃ B : Kˣ → ℝ,
       Summable B ∧ ∀ α : Kˣ, ∀ g ∈ V, ‖W (rationalGL 2 K (diagFirst2 α) * g)‖ ≤ B α
 
@@ -977,7 +977,7 @@ private theorem exists_compact_uniform_bound
     ∃ B : Kˣ → ℝ, (∀ α : Kˣ, 0 ≤ B α) ∧ Summable B ∧
       ∀ α : Kˣ, ∀ g ∈ C, ‖W (rationalGL 2 K (diagFirst2 α) * g)‖ ≤ B α := by
   classical
-  choose V hV_nhds B hB_sum hB_bound using hW.locally_uniform_summable
+  choose V hV_nhds B hB_sum hB_bound using hW.locally_normal_summable
   have hopen : ∀ g₀ : AdelicGL 2 K, IsOpen (interior (V g₀)) := fun _ => isOpen_interior
   have hcov : C ⊆ ⋃ g₀ : AdelicGL 2 K, interior (V g₀) :=
     fun g₀ _ => Set.mem_iUnion.mpr ⟨g₀, mem_interior_iff_mem_nhds.mpr (hV_nhds g₀)⟩
@@ -997,7 +997,7 @@ theorem continuous_mirabolicWhittakerPeriod
     {W : AdelicGL 2 K → ℂ} (hW : IsGlobalRankTwoWhittakerFunction W) :
     Continuous (mirabolicWhittakerPeriod W) := by
   refine continuous_iff_continuousAt.mpr fun g₀ => ?_
-  obtain ⟨V, hV_nhds, B, hB_sum, hB_bound⟩ := hW.locally_uniform_summable g₀
+  obtain ⟨V, hV_nhds, B, hB_sum, hB_bound⟩ := hW.locally_normal_summable g₀
   refine (continuousOn_tsum
     (fun α => (hW.continuous.comp (continuous_const.mul continuous_id)).continuousOn)
     hB_sum fun α g hg => hB_bound α g hg).continuousAt hV_nhds
@@ -1027,8 +1027,8 @@ Cogdell–Piatetski-Shapiro, *Publ. Math. IHÉS* 79 (1994), p. 177). -/
 theorem constantTerm_mirabolicWhittakerPeriod_eq_zero
     {W : AdelicGL 2 K → ℂ} (hW : IsGlobalRankTwoWhittakerFunction W)
     (g : AdelicGL 2 K) :
-    (maximalParabolicPattern 2 1).constantTerm (mirabolicWhittakerPeriod W) g = 0 := by
-  obtain ⟨s, hs_meas, ⟨S_comp, hS_comp, hsS⟩, hu⟩ := Adele.exists_compact_exact_domain K
+    PatternUnipotent.constantTerm (maximalParabolicPattern 2 1) (mirabolicWhittakerPeriod W) g = 0 := by
+  obtain ⟨s, hs_meas, ⟨S_comp, hS_comp, hsS⟩, hu⟩ := exists_compact_exact_adele_domain K
   have hs_dom : IsAddFundamentalDomain (Adele.principal K) s (Adele.dx K) :=
     .mk' hs_meas.nullMeasurableSet hu
   have hmir := isLeftMirabolicInvariant_mirabolicWhittakerPeriod hW
@@ -1062,7 +1062,7 @@ theorem constantTerm_mirabolicWhittakerPeriod_eq_zero
         _ = ENNReal.ofReal (BK α) * ν Set.univ := by simp
         _ = ENNReal.ofReal (BK α) := by
           dsimp [ν]
-          rw [Measure.restrict_apply_univ, Adele.dx_domain_eq_one hs_dom, mul_one]
+          rw [Measure.restrict_apply_univ, adele_dx_domain_eq_one hs_dom, mul_one]
     have htsum_le : (∑' α : Kˣ, ∫⁻ x, ‖term α x‖ₑ ∂ν) ≤
         ENNReal.ofReal (∑' α : Kˣ, BK α) := by
       rw [ENNReal.ofReal_tsum_of_nonneg hBK_nonneg hBK_sum]
@@ -1090,7 +1090,7 @@ theorem globalWhittakerCoeff_mirabolicWhittakerPeriod
     (g : AdelicGL 2 K) :
     globalWhittakerCoeff (mirabolicWhittakerPeriod W) g = W g := by
   classical
-  obtain ⟨s, hs_meas, ⟨S_comp, hS_comp, hsS⟩, hu⟩ := Adele.exists_compact_exact_domain K
+  obtain ⟨s, hs_meas, ⟨S_comp, hS_comp, hsS⟩, hu⟩ := exists_compact_exact_adele_domain K
   have hs_dom : IsAddFundamentalDomain (Adele.principal K) s (Adele.dx K) :=
     .mk' hs_meas.nullMeasurableSet hu
   have hmir := isLeftMirabolicInvariant_mirabolicWhittakerPeriod hW
@@ -1134,7 +1134,7 @@ theorem globalWhittakerCoeff_mirabolicWhittakerPeriod
         _ = ENNReal.ofReal (BK α) * ν Set.univ := by simp
         _ = ENNReal.ofReal (BK α) := by
           dsimp [ν]
-          rw [Measure.restrict_apply_univ, Adele.dx_domain_eq_one hs_dom, mul_one]
+          rw [Measure.restrict_apply_univ, adele_dx_domain_eq_one hs_dom, mul_one]
     have htsum_le : (∑' α : Kˣ, ∫⁻ x, ‖term α x‖ₑ ∂ν) ≤
         ENNReal.ofReal (∑' α : Kˣ, BK α) := by
       rw [ENNReal.ofReal_tsum_of_nonneg hBK_nonneg hBK_sum]
@@ -1149,7 +1149,7 @@ theorem globalWhittakerCoeff_mirabolicWhittakerPeriod
         ← AddChar.map_add_eq_mul, add_neg_cancel, AddChar.map_zero_eq_one, one_mul]
     simp_rw [hpt1]
     dsimp [ν]
-    rw [setIntegral_const, Adele.dx_domain_real_eq_one hs_dom, one_smul]
+    rw [setIntegral_const, adele_dx_domain_real_eq_one hs_dom, one_smul]
   · intro α hα1
     have hpt : ∀ x : Adele K,
         term α x = W (rationalGL 2 K (diagFirst2 α) * g) *
@@ -1264,18 +1264,18 @@ theorem isGlobalRankTwoWhittakerFunction_of_cuspidal
   have hN_inv : ∀ (γ : Gn.N 2 K) (h : AdelicGL 2 K), φ (rationalGL 2 K γ.val * h) = φ h :=
     fun γ h => hφ.left_invariant γ.val h
   have hW_cont : Continuous (globalWhittakerCoeff φ) := by
-    obtain ⟨s, hs_meas, ⟨S_comp, hS_comp, hsS⟩, hu⟩ := Adele.exists_compact_exact_domain K
+    obtain ⟨s, hs_meas, ⟨S_comp, hS_comp, hsS⟩, hu⟩ := exists_compact_exact_adele_domain K
     have hs_dom : IsAddFundamentalDomain (Adele.principal K) s (Adele.dx K) :=
       .mk' hs_meas.nullMeasurableSet hu
     have hs_lt_top : (Adele.dx K) s < ⊤ := by
-      rw [Adele.dx_domain_eq_one hs_dom]
+      rw [adele_dx_domain_eq_one hs_dom]
       exact ENNReal.one_lt_top
     have heq : globalWhittakerCoeff φ =
         fun g => ∫ x in s, φ ((upperUnipotent2 x).val * g) * Adele.psi (-x) ∂(Adele.dx K) :=
       funext fun g => globalWhittakerCoeff2_eq_adeleIntegral hs_meas hu hN_inv g
     rw [heq]
     exact continuous_setIntegral_of_compact_superset hs_meas hs_lt_top
-      (Adele.dx_domain_real_eq_one hs_dom) hS_comp hsS
+      (adele_dx_domain_real_eq_one hs_dom) hS_comp hsS
       ((hφ.continuous.comp
         (((continuous_subtype_val.comp continuous_upperUnipotent2).comp continuous_fst).mul
           continuous_snd)).mul
@@ -1770,7 +1770,7 @@ private theorem isGlobalRankTwoWhittakerFunction_sampleRankTwoWhittaker :
     IsGlobalRankTwoWhittakerFunction (sampleRankTwoWhittaker (K := K)) where
   continuous := continuous_sampleRankTwoWhittaker
   unipotent_mul := sampleRankTwoWhittaker_unipotent_mul
-  locally_uniform_summable g₀ := by
+  locally_normal_summable g₀ := by
     classical
     let dInv : AdelicGL 2 K → Adele K := fun g => ((g⁻¹).val).det
     have hdInv_cont : Continuous dInv :=

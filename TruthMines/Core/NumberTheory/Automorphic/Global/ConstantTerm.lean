@@ -13,14 +13,15 @@ import Mathlib.LinearAlgebra.Matrix.Adjugate
 /-!
 # Adelic covolume one, unipotent Haar measures, and parabolic constant terms
 
-1. Proves `Adele.dx_domain_eq_one` (`Adele.dx K s = 1` for every additive
+1. Proves `adele_dx_domain_eq_one` (`Adele.dx K s = 1` for every additive
    fundamental domain `s` of `K` in `𝔸_K`) via Tate's standard Gaussian-indicator
    test tensor and adelic Poisson summation, and deduces unimodularity of
    multiplication by `α ∈ Kˣ` on `(𝔸_K, dx)`.
 2. Equips every root-pattern unipotent group `r.grp (Adele K) ≤ AdelicGL n K`
-   with its canonical left- and right-invariant Haar measure `r.adelicHaar K`
-   (via measure-preserving triangular coordinate shears) normalized to have
-   covolume `1` modulo its discrete `K`-rational lattice `r.rationalSubgroup K`.
+   with its canonical left- and right-invariant Haar measure
+   `PatternUnipotent.adelicHaar r K` (via measure-preserving triangular coordinate
+   shears) normalized to have covolume `1` modulo its discrete `K`-rational
+   unipotent lattice `PatternUnipotent.rationalSubgroup r K`.
 3. Defines parabolic constant terms and the continuous function-level cuspidality
    predicate `IsCuspidalAutomorphicFunction` (with its complex submodule
    `cuspidalFunctionSubmodule` and right-translation `AdelicGL n K`-representation
@@ -35,10 +36,13 @@ noncomputable section
 
 set_option autoImplicit false
 
-namespace TruthMines.Core.NumberTheory.Arith.Adele
+namespace TruthMines.Core.NumberTheory.Automorphic
+
+section AdelicHaarNormalization
 
 open Filter MeasureTheory Set NumberField Topology
 open TruthMines.Core.NumberTheory.Arith
+open TruthMines.Core.NumberTheory.Arith.Adele
 open TruthMines.Core.NumberTheory.Transcendence
 open scoped ENNReal
 
@@ -151,7 +155,7 @@ private theorem traceSum_standard_one_ne_zero :
   linarith
 
 /-- Every additive fundamental domain for `K` in `𝔸_K` has normalized Haar volume `1`. -/
-theorem dx_domain_eq_one {s : Set (Adele K)}
+theorem adele_dx_domain_eq_one {s : Set (Adele K)}
     (hs : IsAddFundamentalDomain (principal K) s (dx K)) :
     dx K s = 1 := by
   obtain ⟨s₀, hs₀, hvol₀⟩ := exists_domain K
@@ -168,13 +172,13 @@ theorem dx_domain_eq_one {s : Set (Adele K)}
   rw [hs.measure_eq hs₀, hs₀_one]
 
 /-- Real-valued Haar covolume `1` for every additive fundamental domain of `K` in `𝔸_K`. -/
-theorem dx_domain_real_eq_one {s : Set (Adele K)}
+theorem adele_dx_domain_real_eq_one {s : Set (Adele K)}
     (hs : IsAddFundamentalDomain (principal K) s (dx K)) :
     (dx K).real s = 1 := by
-  rw [Measure.real, dx_domain_eq_one hs, ENNReal.toReal_one]
+  rw [Measure.real, adele_dx_domain_eq_one hs, ENNReal.toReal_one]
 
 /-- Exact measurable fundamental domain for `K` in `𝔸_K` contained in a compact set. -/
-theorem exists_compact_exact_domain (K : Type*) [Field K] [NumberField K] :
+theorem exists_compact_exact_adele_domain (K : Type*) [Field K] [NumberField K] :
     ∃ s : Set (Adele K), MeasurableSet s ∧
       (∃ S : Set (Adele K), IsCompact S ∧ s ⊆ S) ∧
       ∀ x : Adele K, ∃! h : principal K, h +ᵥ x ∈ s := by
@@ -187,7 +191,7 @@ theorem exists_compact_exact_domain (K : Type*) [Field K] [NumberField K] :
   exact ⟨s, hm, ⟨S, hc, hsub⟩, hu⟩
 
 /-- Topological additive-group automorphism of `Adele K` given by multiplication by `α ∈ Kˣ`. -/
-def mulRationalUnitEquiv (α : Kˣ) : Adele K ≃ₜ+ Adele K where
+def mulRationalUnitAdeleEquiv (α : Kˣ) : Adele K ≃ₜ+ Adele K where
   toFun x := algebraMap K (Adele K) α.val * x
   invFun x := algebraMap K (Adele K) (α⁻¹ : Kˣ).val * x
   left_inv x := by
@@ -201,12 +205,12 @@ def mulRationalUnitEquiv (α : Kˣ) : Adele K ≃ₜ+ Adele K where
   continuous_invFun := continuous_const.mul continuous_id
 
 /-- Dilation by `α ∈ Kˣ` maps any exact measurable fundamental domain `s` of
-`Adele.principal K` in `Adele K` to an additive fundamental domain `(mulRationalUnitEquiv α) '' s`. -/
+`Adele.principal K` in `Adele K` to an additive fundamental domain `(mulRationalUnitAdeleEquiv α) '' s`. -/
 theorem isAddFundamentalDomain_image_mul_rationalUnit (α : Kˣ)
     {s : Set (Adele K)} (hs_meas : MeasurableSet s)
     (hu : ∀ a : Adele K, ∃! h : principal K, h +ᵥ a ∈ s) :
-    IsAddFundamentalDomain (principal K) (mulRationalUnitEquiv α '' s) (dx K) := by
-  let m := mulRationalUnitEquiv α
+    IsAddFundamentalDomain (principal K) (mulRationalUnitAdeleEquiv α '' s) (dx K) := by
+  let m := mulRationalUnitAdeleEquiv α
   have hs'_meas : MeasurableSet (m '' s) :=
     m.toHomeomorph.toMeasurableEquiv.measurableSet_image.mpr hs_meas
   refine .mk' hs'_meas.nullMeasurableSet fun x => ?_
@@ -238,9 +242,9 @@ theorem isAddFundamentalDomain_image_mul_rationalUnit (α : Kˣ)
 
 /-- Multiplication by any nonzero rational `α ∈ Kˣ` preserves `Adele.dx K`
 (the adelic product formula on additive Haar measure). -/
-theorem measurePreserving_mul_rationalUnit (α : Kˣ) :
+theorem adele_measurePreserving_mul_rationalUnit (α : Kˣ) :
     MeasurePreserving (fun x : Adele K => algebraMap K (Adele K) α.val * x) (dx K) (dx K) := by
-  let m := mulRationalUnitEquiv α
+  let m := mulRationalUnitAdeleEquiv α
   let f : Adele K → Adele K := m
   have hf_cont : Continuous f := m.continuous
   have hleft : Function.LeftInverse m.symm f := m.left_inv
@@ -270,7 +274,7 @@ theorem measurePreserving_mul_rationalUnit (α : Kˣ) :
                                        toIsAddLeftInvariant := hinv }
   have hsmul : ν = ν.addHaarScalarFactor (dx K) • dx K :=
     Measure.isAddLeftInvariant_eq_smul ν (dx K)
-  obtain ⟨s, hs_meas, -, hu⟩ := exists_compact_exact_domain K
+  obtain ⟨s, hs_meas, -, hu⟩ := exists_compact_exact_adele_domain K
   have hs_dom : IsAddFundamentalDomain (principal K) s (dx K) :=
     .mk' hs_meas.nullMeasurableSet hu
   let s' : Set (Adele K) := m '' s
@@ -286,10 +290,10 @@ theorem measurePreserving_mul_rationalUnit (α : Kˣ) :
       simp only [s', Set.mem_preimage, Set.mem_image]
       exact ⟨by rintro ⟨z, hz, hzx⟩; have hxz : z = x := hleft.injective hzx; rwa [← hxz],
         fun hx => ⟨x, hx, rfl⟩⟩
-    rw [hpre, dx_domain_eq_one hs_dom]
+    rw [hpre, adele_dx_domain_eq_one hs_dom]
   have hc_one : ν.addHaarScalarFactor (dx K) = 1 := by
     have heval := congrArg (fun μ : Measure (Adele K) => μ s') hsmul
-    rw [hν_s', Measure.smul_apply, dx_domain_eq_one hs'_dom] at heval
+    rw [hν_s', Measure.smul_apply, adele_dx_domain_eq_one hs'_dom] at heval
     change (1 : ℝ≥0∞) = (ν.addHaarScalarFactor (dx K) : ℝ≥0∞) * 1 at heval
     rw [mul_one] at heval
     exact ENNReal.coe_eq_one.mp heval.symm
@@ -297,9 +301,7 @@ theorem measurePreserving_mul_rationalUnit (α : Kˣ) :
     rw [hsmul, hc_one, one_smul]
   exact ⟨hf_cont.measurable, hν_eq⟩
 
-end TruthMines.Core.NumberTheory.Arith.Adele
-
-namespace TruthMines.Core.NumberTheory.Automorphic
+end AdelicHaarNormalization
 
 open Matrix Filter MeasureTheory Set NumberField Topology
 open TruthMines.Core.LinearAlgebra.GeneralLinear
@@ -520,13 +522,11 @@ private theorem measurePreserving_triangular_shear
 
 end TriangularShear
 
-end TruthMines.Core.NumberTheory.Automorphic
-
-namespace TruthMines.Core.LinearAlgebra.GeneralLinear
+namespace PatternUnipotent
 
 open Matrix Filter MeasureTheory Set NumberField Topology
+open TruthMines.Core.LinearAlgebra.GeneralLinear
 open TruthMines.Core.NumberTheory.Arith
-open TruthMines.Core.NumberTheory.Automorphic
 open scoped ENNReal
 
 section PatternUnipotentHaar
@@ -534,57 +534,57 @@ section PatternUnipotentHaar
 variable {n : ℕ} (r : Pattern n)
 
 /-- Strictly ordered root coordinates `(i, j)` of a unipotent pattern `r`. -/
-abbrev Pattern.Index : Type := {ij : Fin n × Fin n // r.lt ij.1 ij.2}
+abbrev Index : Type := {ij : Fin n × Fin n // r.lt ij.1 ij.2}
 
 open Classical in
-noncomputable instance : Fintype r.Index := Subtype.fintype _
+noncomputable instance : Fintype (Index r) := Subtype.fintype _
 
 open Classical in
 /-- Assemble a unitriangular matrix fitting `r` from its root coordinates. -/
-def Pattern.matrixOfCoords {R : Type*} [CommRing R] (x : r.Index → R) :
+def matrixOfCoords {R : Type*} [CommRing R] (x : Index r → R) :
     Matrix (Fin n) (Fin n) R :=
   fun i j => if h : r.lt i j then x ⟨(i, j), h⟩ else (1 : Matrix (Fin n) (Fin n) R) i j
 
-theorem Pattern.fits_matrixOfCoords {R : Type*} [CommRing R] (x : r.Index → R) :
-    r.Fits (r.matrixOfCoords x) := by
+theorem fits_matrixOfCoords {R : Type*} [CommRing R] (x : Index r → R) :
+    r.Fits (matrixOfCoords r x) := by
   intro i j hij
-  simp [Pattern.matrixOfCoords, hij]
+  simp [matrixOfCoords, hij]
 
 /-- Assemble an element of `r.grp R` from its root coordinates using `det = 1` and `adjugate`. -/
-def Pattern.grpOfCoords {R : Type*} [CommRing R] (x : r.Index → R) : r.grp R :=
-  let A := r.matrixOfCoords x
-  have ha : r.Fits A := r.fits_matrixOfCoords x
+def grpOfCoords {R : Type*} [CommRing R] (x : Index r → R) : r.grp R :=
+  let A := matrixOfCoords r x
+  have ha : r.Fits A := fits_matrixOfCoords r x
   ⟨⟨A, A.adjugate,
     by rw [Matrix.mul_adjugate, ha.det, one_smul],
     by rw [Matrix.adjugate_mul, ha.det, one_smul]⟩, ha⟩
 
-@[simp] theorem Pattern.grpOfCoords_apply_of_lt {R : Type*} [CommRing R]
-    (x : r.Index → R) {i j : Fin n} (hij : r.lt i j) :
-    (r.grpOfCoords x).val i j = x ⟨(i, j), hij⟩ := by
-  change r.matrixOfCoords x i j = _
-  simp [Pattern.matrixOfCoords, hij]
+@[simp] theorem grpOfCoords_apply_of_lt {R : Type*} [CommRing R]
+    (x : Index r → R) {i j : Fin n} (hij : r.lt i j) :
+    (grpOfCoords r x).val i j = x ⟨(i, j), hij⟩ := by
+  change matrixOfCoords r x i j = _
+  simp [matrixOfCoords, hij]
 
 /-- Extract root coordinates from an element of `r.grp R`. -/
-def Pattern.coordsOfGrp {R : Type*} [CommRing R] (u : r.grp R) (ij : r.Index) : R :=
+def coordsOfGrp {R : Type*} [CommRing R] (u : r.grp R) (ij : Index r) : R :=
   u.val ij.1.1 ij.1.2
 
-/-- Coordinate bijection between `r.grp R` and `r.Index → R`. -/
-def Pattern.equivCoords (R : Type*) [CommRing R] : r.grp R ≃ (r.Index → R) where
-  toFun := r.coordsOfGrp
-  invFun := r.grpOfCoords
+/-- Coordinate bijection between `r.grp R` and `Index r → R`. -/
+def equivCoords (R : Type*) [CommRing R] : r.grp R ≃ (Index r → R) where
+  toFun := coordsOfGrp r
+  invFun := grpOfCoords r
   left_inv u := by
     apply Subtype.ext
     apply Units.ext
-    exact (r.fits_matrixOfCoords (r.coordsOfGrp u)).ext_mat u.property fun i j hij => by
-      simp [Pattern.matrixOfCoords, hij, Pattern.coordsOfGrp]
+    exact (fits_matrixOfCoords r (coordsOfGrp r u)).ext_mat u.property fun i j hij => by
+      simp [matrixOfCoords, hij, coordsOfGrp]
   right_inv x := by
     funext ⟨⟨i, j⟩, hij⟩
-    simp [Pattern.coordsOfGrp, hij]
+    simp [coordsOfGrp, hij]
 
-/-- Homeomorphism between the adelic unipotent group `r.grp (Adele K)` and `r.Index → Adele K`. -/
-def Pattern.homeomorphCoords (K : Type*) [Field K] [NumberField K] :
-    r.grp (Adele K) ≃ₜ (r.Index → Adele K) where
-  toEquiv := r.equivCoords (Adele K)
+/-- Homeomorphism between the adelic unipotent group `r.grp (Adele K)` and `Index r → Adele K`. -/
+def homeomorphCoords (K : Type*) [Field K] [NumberField K] :
+    r.grp (Adele K) ≃ₜ (Index r → Adele K) where
+  toEquiv := equivCoords r (Adele K)
   continuous_toFun := by
     refine continuous_pi fun ij => ?_
     have hval : Continuous (fun u : r.grp (Adele K) => (u.val.val : Matrix (Fin n) (Fin n) (Adele K))) :=
@@ -592,20 +592,20 @@ def Pattern.homeomorphCoords (K : Type*) [Field K] [NumberField K] :
     exact (continuous_apply ij.1.2).comp ((continuous_apply ij.1.1).comp hval)
   continuous_invFun := by
     apply continuous_induced_rng.mpr
-    have hmat : Continuous (fun x : r.Index → Adele K => r.matrixOfCoords x) := by
+    have hmat : Continuous (fun x : Index r → Adele K => matrixOfCoords r x) := by
       refine continuous_matrix fun i j => ?_
       classical
       by_cases hij : r.lt i j
-      · have heq : (fun x : r.Index → Adele K => r.matrixOfCoords x i j) =
-            fun x => x (⟨(i, j), hij⟩ : r.Index) := by
+      · have heq : (fun x : Index r → Adele K => matrixOfCoords r x i j) =
+            fun x => x (⟨(i, j), hij⟩ : Index r) := by
           funext x
-          simp [Pattern.matrixOfCoords, hij]
+          simp [matrixOfCoords, hij]
         rw [heq]
-        exact continuous_apply (⟨(i, j), hij⟩ : r.Index)
-      · have heq : (fun x : r.Index → Adele K => r.matrixOfCoords x i j) =
+        exact continuous_apply (⟨(i, j), hij⟩ : Index r)
+      · have heq : (fun x : Index r → Adele K => matrixOfCoords r x i j) =
             fun _ => (1 : Matrix (Fin n) (Fin n) (Adele K)) i j := by
           funext x
-          simp [Pattern.matrixOfCoords, hij]
+          simp [matrixOfCoords, hij]
         rw [heq]
         exact continuous_const
     apply Units.continuous_iff.mpr
@@ -617,45 +617,45 @@ instance (K : Type*) [Field K] [NumberField K] : MeasurableSpace (r.grp (Adele K
 instance (K : Type*) [Field K] [NumberField K] : BorelSpace (r.grp (Adele K)) :=
   { measurable_eq := rfl }
 
-/-- Canonical normalized Haar measure on `r.grp (Adele K)` pushed forward from `(Adele.dx K)^(r.Index)`. -/
-def Pattern.adelicHaar (K : Type*) [Field K] [NumberField K] : Measure (r.grp (Adele K)) :=
-  Measure.map (r.homeomorphCoords K).symm (Measure.pi fun _ : r.Index => Adele.dx K)
+/-- Canonical normalized Haar measure on `r.grp (Adele K)` pushed forward from `(Adele.dx K)^(Index r)`. -/
+def adelicHaar (K : Type*) [Field K] [NumberField K] : Measure (r.grp (Adele K)) :=
+  Measure.map (homeomorphCoords r K).symm (Measure.pi fun _ : Index r => Adele.dx K)
 
-theorem Pattern.measurePreserving_homeomorphCoords_symm (K : Type*) [Field K] [NumberField K] :
-    MeasurePreserving (r.homeomorphCoords K).symm
-      (Measure.pi fun _ : r.Index => Adele.dx K) (r.adelicHaar K) :=
-  ⟨(r.homeomorphCoords K).symm.continuous.measurable, rfl⟩
+theorem measurePreserving_homeomorphCoords_symm (K : Type*) [Field K] [NumberField K] :
+    MeasurePreserving (homeomorphCoords r K).symm
+      (Measure.pi fun _ : Index r => Adele.dx K) (adelicHaar r K) :=
+  ⟨(homeomorphCoords r K).symm.continuous.measurable, rfl⟩
 
-instance Pattern.sigmaFinite_adelicHaar (K : Type*) [Field K] [NumberField K] :
-    SigmaFinite (r.adelicHaar K) :=
-  (r.homeomorphCoords K).symm.toMeasurableEquiv.sigmaFinite_map
+instance sigmaFinite_adelicHaar (K : Type*) [Field K] [NumberField K] :
+    SigmaFinite (adelicHaar r K) :=
+  (homeomorphCoords r K).symm.toMeasurableEquiv.sigmaFinite_map
 
-instance Pattern.isMulLeftInvariant_adelicHaar (K : Type*) [Field K] [NumberField K] :
-    (r.adelicHaar K).IsMulLeftInvariant := by
+instance isMulLeftInvariant_adelicHaar (K : Type*) [Field K] [NumberField K] :
+    (adelicHaar r K).IsMulLeftInvariant := by
   classical
   refine ⟨fun v => ?_⟩
-  let e := r.homeomorphCoords K
-  let πμ : Measure (r.Index → Adele K) := Measure.pi fun _ : r.Index => Adele.dx K
-  let δ (ij : r.Index) (x : r.Index → Adele K) : Adele K :=
+  let e := homeomorphCoords r K
+  let πμ : Measure (Index r → Adele K) := Measure.pi fun _ : Index r => Adele.dx K
+  let δ (ij : Index r) (x : Index r → Adele K) : Adele K :=
     v.val ij.1.1 ij.1.2 +
       ∑ k ∈ (r.between ij.1.1 ij.1.2).attach,
         v.val ij.1.1 k.1 * x ⟨(k.1, ij.1.2), ((r.mem_between ij.1.1 ij.1.2 k.1).mp k.2).2⟩
-  have hδ_meas : ∀ ij : r.Index, Measurable (δ ij) := by
+  have hδ_meas : ∀ ij : Index r, Measurable (δ ij) := by
     intro ij
     refine measurable_const.add ?_
     refine Finset.measurable_sum _ fun k _ => measurable_const.mul ?_
     exact (continuous_apply _).measurable
-  have hδ_strict : ∀ (ij : r.Index) (x y : r.Index → Adele K),
-      (∀ kl : r.Index, r.rank ij.1.1 < r.rank kl.1.1 → x kl = y kl) → δ ij x = δ ij y := by
+  have hδ_strict : ∀ (ij : Index r) (x y : Index r → Adele K),
+      (∀ kl : Index r, r.rank ij.1.1 < r.rank kl.1.1 → x kl = y kl) → δ ij x = δ ij y := by
     intro ij x y hxy
     dsimp [δ]
     congr 1
     refine Finset.sum_congr rfl fun k _ => ?_
     have hk := (r.mem_between ij.1.1 ij.1.2 k.1).mp k.2
     rw [hxy ⟨(k.1, ij.1.2), hk.2⟩ (r.rank_lt hk.1)]
-  have hmp_L := measurePreserving_triangular_shear (fun ij : r.Index => r.rank ij.1.1)
+  have hmp_L := measurePreserving_triangular_shear (fun ij : Index r => r.rank ij.1.1)
     δ hδ_meas hδ_strict
-  have hcomp : ((v * ·) ∘ e.symm) = (e.symm ∘ fun x : r.Index → Adele K => fun ij => x ij + δ ij x) := by
+  have hcomp : ((v * ·) ∘ e.symm) = (e.symm ∘ fun x : Index r → Adele K => fun ij => x ij + δ ij x) := by
     funext x
     dsimp only [Function.comp_apply]
     apply e.injective
@@ -681,17 +681,17 @@ instance Pattern.isMulLeftInvariant_adelicHaar (K : Type*) [Field K] [NumberFiel
   rw [Measure.map_map (measurable_const_mul v) e.symm.continuous.measurable, hcomp,
     ← Measure.map_map e.symm.continuous.measurable hmp_L.measurable, hmp_L.map_eq]
 
-instance Pattern.isMulRightInvariant_adelicHaar (K : Type*) [Field K] [NumberField K] :
-    (r.adelicHaar K).IsMulRightInvariant := by
+instance isMulRightInvariant_adelicHaar (K : Type*) [Field K] [NumberField K] :
+    (adelicHaar r K).IsMulRightInvariant := by
   classical
   refine ⟨fun v => ?_⟩
-  let e := r.homeomorphCoords K
-  let πμ : Measure (r.Index → Adele K) := Measure.pi fun _ : r.Index => Adele.dx K
-  let δ (ij : r.Index) (x : r.Index → Adele K) : Adele K :=
+  let e := homeomorphCoords r K
+  let πμ : Measure (Index r → Adele K) := Measure.pi fun _ : Index r => Adele.dx K
+  let δ (ij : Index r) (x : Index r → Adele K) : Adele K :=
     v.val ij.1.1 ij.1.2 +
       ∑ k ∈ (r.between ij.1.1 ij.1.2).attach,
         x ⟨(ij.1.1, k.1), ((r.mem_between ij.1.1 ij.1.2 k.1).mp k.2).1⟩ * v.val k.1 ij.1.2
-  have hδ_meas : ∀ ij : r.Index, Measurable (δ ij) := by
+  have hδ_meas : ∀ ij : Index r, Measurable (δ ij) := by
     intro ij
     refine measurable_const.add ?_
     refine Finset.measurable_sum _ fun k _ => ?_
@@ -700,8 +700,8 @@ instance Pattern.isMulRightInvariant_adelicHaar (K : Type*) [Field K] [NumberFie
     intro i
     dsimp [Pattern.rank]
     exact (Set.ncard_le_ncard (Set.subset_univ _)).trans_eq (by simp)
-  have hδ_strict : ∀ (ij : r.Index) (x y : r.Index → Adele K),
-      (∀ kl : r.Index, n - r.rank ij.1.2 < n - r.rank kl.1.2 → x kl = y kl) → δ ij x = δ ij y := by
+  have hδ_strict : ∀ (ij : Index r) (x y : Index r → Adele K),
+      (∀ kl : Index r, n - r.rank ij.1.2 < n - r.rank kl.1.2 → x kl = y kl) → δ ij x = δ ij y := by
     intro ij x y hxy
     dsimp [δ]
     congr 1
@@ -712,9 +712,9 @@ instance Pattern.isMulRightInvariant_adelicHaar (K : Type*) [Field K] [NumberFie
     have hle_k : r.rank k.1 ≤ n := hrank_le k.1
     have hsub_lt : n - r.rank ij.1.2 < n - r.rank k.1 := by omega
     exact congrArg (· * v.val k.1 ij.1.2) (hxy ⟨(ij.1.1, k.1), hk.1⟩ hsub_lt)
-  have hmp_R := measurePreserving_triangular_shear (fun ij : r.Index => n - r.rank ij.1.2)
+  have hmp_R := measurePreserving_triangular_shear (fun ij : Index r => n - r.rank ij.1.2)
     δ hδ_meas hδ_strict
-  have hcomp : ((· * v) ∘ e.symm) = (e.symm ∘ fun x : r.Index → Adele K => fun ij => x ij + δ ij x) := by
+  have hcomp : ((· * v) ∘ e.symm) = (e.symm ∘ fun x : Index r → Adele K => fun ij => x ij + δ ij x) := by
     funext x
     dsimp only [Function.comp_apply]
     apply e.injective
@@ -740,19 +740,19 @@ instance Pattern.isMulRightInvariant_adelicHaar (K : Type*) [Field K] [NumberFie
   rw [Measure.map_map (measurable_mul_const v) e.symm.continuous.measurable, hcomp,
     ← Measure.map_map e.symm.continuous.measurable hmp_R.measurable, hmp_R.map_eq]
 
-instance Pattern.isHaarMeasure_adelicHaar (K : Type*) [Field K] [NumberField K] :
-    (r.adelicHaar K).IsHaarMeasure := by
+instance isHaarMeasure_adelicHaar (K : Type*) [Field K] [NumberField K] :
+    (adelicHaar r K).IsHaarMeasure := by
   classical
-  let e := r.homeomorphCoords K
-  let πμ : Measure (r.Index → Adele K) := Measure.pi fun _ : r.Index => Adele.dx K
-  have hfin : IsFiniteMeasureOnCompacts (r.adelicHaar K) :=
+  let e := homeomorphCoords r K
+  let πμ : Measure (Index r → Adele K) := Measure.pi fun _ : Index r => Adele.dx K
+  have hfin : IsFiniteMeasureOnCompacts (adelicHaar r K) :=
     ⟨fun C hC => by
-      dsimp [Pattern.adelicHaar]
+      dsimp [adelicHaar]
       rw [Measure.map_apply e.symm.continuous.measurable hC.isClosed.measurableSet]
       exact (e.symm.isCompact_preimage.mpr hC).measure_lt_top⟩
-  have hopen : (r.adelicHaar K).IsOpenPosMeasure :=
+  have hopen : (adelicHaar r K).IsOpenPosMeasure :=
     ⟨fun U hU hn => by
-      dsimp [Pattern.adelicHaar]
+      dsimp [adelicHaar]
       rw [Measure.map_apply e.symm.continuous.measurable hU.measurableSet]
       exact (hU.preimage e.symm.continuous).measure_ne_zero πμ (hn.preimage e.symm.surjective)⟩
   exact { toIsFiniteMeasureOnCompacts := hfin,
@@ -760,7 +760,7 @@ instance Pattern.isHaarMeasure_adelicHaar (K : Type*) [Field K] [NumberField K] 
           toIsMulLeftInvariant := inferInstance }
 
 /-- Diagonal embedding of `r.grp K` into `r.grp (Adele K)`. -/
-def Pattern.embedRational (K : Type*) [Field K] [NumberField K] :
+def embedRational (K : Type*) [Field K] [NumberField K] :
     r.grp K →* r.grp (Adele K) where
   toFun γ := ⟨rationalGL n K γ.val, by
     intro i j hij
@@ -774,14 +774,14 @@ def Pattern.embedRational (K : Type*) [Field K] [NumberField K] :
     apply Subtype.ext
     exact map_mul (rationalGL n K) γ₁.val γ₂.val
 
-/-- The `K`-rational lattice subgroup `(r.embedRational K).range ≤ r.grp (Adele K)`. -/
-def Pattern.rationalSubgroup (K : Type*) [Field K] [NumberField K] :
+/-- The `K`-rational lattice subgroup `(embedRational r K).range ≤ r.grp (Adele K)`. -/
+def rationalSubgroup (K : Type*) [Field K] [NumberField K] :
     Subgroup (r.grp (Adele K)) :=
-  (r.embedRational K).range
+  (embedRational r K).range
 
-instance Pattern.discreteTopology_rationalSubgroup (K : Type*) [Field K] [NumberField K] :
-    DiscreteTopology (r.rationalSubgroup K) := by
-  let ι : r.rationalSubgroup K → (rationalGL n K).range :=
+instance discreteTopology_rationalSubgroup (K : Type*) [Field K] [NumberField K] :
+    DiscreteTopology (rationalSubgroup r K) := by
+  let ι : rationalSubgroup r K → (rationalGL n K).range :=
     fun g => ⟨g.val.val, by
       obtain ⟨γ, hγ⟩ := g.property
       exact ⟨γ.val, by rw [← hγ]; rfl⟩⟩
@@ -792,16 +792,16 @@ instance Pattern.discreteTopology_rationalSubgroup (K : Type*) [Field K] [Number
     have hval : (ι g₁).val = (ι g₂).val := congrArg Subtype.val h
     exact Subtype.ext (Subtype.ext hval)
   apply discreteTopology_of_isOpen_singleton_one
-  have he : ι ⁻¹' {ι 1} = ({1} : Set (r.rationalSubgroup K)) := by
+  have he : ι ⁻¹' {ι 1} = ({1} : Set (rationalSubgroup r K)) := by
     ext g
     simp only [Set.mem_preimage, Set.mem_singleton_iff]
     exact ⟨fun hg => hinj hg, fun hg => hg ▸ rfl⟩
   rw [← he]
   exact (isOpen_discrete {ι 1}).preimage hcont
 
-instance Pattern.countable_rationalSubgroup (K : Type*) [Field K] [NumberField K] :
-    Countable (r.rationalSubgroup K) := by
-  let φ : r.rationalSubgroup K → (Fin n → Fin n → Adele.principal K) :=
+instance countable_rationalSubgroup (K : Type*) [Field K] [NumberField K] :
+    Countable (rationalSubgroup r K) := by
+  let φ : rationalSubgroup r K → (Fin n → Fin n → Adele.principal K) :=
     fun g i j => ⟨g.val.val i j, by
       obtain ⟨γ, hγ⟩ := g.property
       exact ⟨γ.val i j, by rw [← hγ]; rfl⟩⟩
@@ -814,22 +814,22 @@ instance Pattern.countable_rationalSubgroup (K : Type*) [Field K] [NumberField K
   exact hinj.countable
 
 /-- Product coordinate domain in `r.grp (Adele K)` built from a subset `s ⊆ Adele K`. -/
-def Pattern.domainOfSet {K : Type*} [Field K] [NumberField K] (s : Set (Adele K)) :
+def domainOfSet {K : Type*} [Field K] [NumberField K] (s : Set (Adele K)) :
     Set (r.grp (Adele K)) :=
-  (r.homeomorphCoords K) ⁻¹' (Set.pi Set.univ fun _ : r.Index => s)
+  (homeomorphCoords r K) ⁻¹' (Set.pi Set.univ fun _ : Index r => s)
 
-theorem Pattern.measurableSet_domainOfSet {K : Type*} [Field K] [NumberField K]
+theorem measurableSet_domainOfSet {K : Type*} [Field K] [NumberField K]
     {s : Set (Adele K)} (hs : MeasurableSet s) :
-    MeasurableSet (r.domainOfSet s) := by
+    MeasurableSet (domainOfSet r s) := by
   classical
-  exact (MeasurableSet.univ_pi fun _ => hs).preimage (r.homeomorphCoords K).continuous.measurable
+  exact (MeasurableSet.univ_pi fun _ => hs).preimage (homeomorphCoords r K).continuous.measurable
 
-theorem Pattern.isFundamentalDomain_domainOfSet {K : Type*} [Field K] [NumberField K]
+theorem isFundamentalDomain_domainOfSet {K : Type*} [Field K] [NumberField K]
     {s : Set (Adele K)} (hs : MeasurableSet s)
     (hu : ∀ a : Adele K, ∃! h : Adele.principal K, h +ᵥ a ∈ s) :
-    IsFundamentalDomain (r.rationalSubgroup K) (r.domainOfSet s) (r.adelicHaar K) := by
+    IsFundamentalDomain (rationalSubgroup r K) (domainOfSet r s) (adelicHaar r K) := by
   classical
-  refine .mk' (r.measurableSet_domainOfSet hs).nullMeasurableSet fun u => ?_
+  refine .mk' (measurableSet_domainOfSet r hs).nullMeasurableSet fun u => ?_
   let stepFn (i j : Fin n) (rec : ∀ k, r.lt k j → r.lt i k → K) (hij : r.lt i j) : K :=
     let target : Adele K :=
       u.val i j +
@@ -864,29 +864,29 @@ theorem Pattern.isFundamentalDomain_domainOfSet {K : Type*} [Field K] [NumberFie
       have heq := (Adele.principalEquiv K).apply_symm_apply (Classical.choose (hu target))
       exact (congrArg Subtype.val heq).symm
     rwa [hval] at hspec
-  let γ₀ : r.grp K := r.grpOfCoords fun ij => chooseCoeff ij.1.1 ij.1.2 ij.2
-  have hγ₀_in : (r.embedRational K γ₀) * u ∈ r.domainOfSet s := by
+  let γ₀ : r.grp K := grpOfCoords r fun ij => chooseCoeff ij.1.1 ij.1.2 ij.2
+  have hγ₀_in : (embedRational r K γ₀) * u ∈ domainOfSet r s := by
     intro ⟨⟨i, j⟩, hij⟩ _
-    change ((r.embedRational K γ₀).val.val * u.val.val) i j ∈ s
-    rw [(r.embedRational K γ₀).property.mul_apply_of_lt u.property hij]
-    have hγij : (r.embedRational K γ₀).val i j = algebraMap K (Adele K) (chooseCoeff i j hij) := by
+    change ((embedRational r K γ₀).val.val * u.val.val) i j ∈ s
+    rw [(embedRational r K γ₀).property.mul_apply_of_lt u.property hij]
+    have hγij : (embedRational r K γ₀).val i j = algebraMap K (Adele K) (chooseCoeff i j hij) := by
       change algebraMap K (Adele K) (γ₀.val i j) = _
       simp [γ₀, hij]
     rw [hγij, ← Finset.sum_attach (r.between i j)]
-    have hsum : (∑ k ∈ (r.between i j).attach, (r.embedRational K γ₀).val i k.1 * u.val k.1 j) =
+    have hsum : (∑ k ∈ (r.between i j).attach, (embedRational r K γ₀).val i k.1 * u.val k.1 j) =
         ∑ k ∈ (r.between i j).attach,
           algebraMap K (Adele K)
             (chooseCoeff i k.1 ((r.mem_between i j k.1).mp k.2).1) * u.val k.1 j := by
       refine Finset.sum_congr rfl fun k _ => ?_
       have hk := (r.mem_between i j k.1).mp k.2
-      have hγik : (r.embedRational K γ₀).val i k.1 =
+      have hγik : (embedRational r K γ₀).val i k.1 =
           algebraMap K (Adele K) (chooseCoeff i k.1 hk.1) := by
         change algebraMap K (Adele K) (γ₀.val i k.1) = _
         simp [γ₀, hk.1]
       rw [hγik]
     rw [hsum, add_assoc]
     exact hchoose_mem i j hij
-  refine ⟨⟨r.embedRational K γ₀, ⟨γ₀, rfl⟩⟩, hγ₀_in, ?_⟩
+  refine ⟨⟨embedRational r K γ₀, ⟨γ₀, rfl⟩⟩, hγ₀_in, ?_⟩
   rintro ⟨_, ⟨γ₁, rfl⟩⟩ hγ₁_in
   apply Subtype.ext
   dsimp only
@@ -896,11 +896,11 @@ theorem Pattern.isFundamentalDomain_domainOfSet {K : Type*} [Field K] [NumberFie
     induction j using r.wellFounded.induction with
     | h j ih =>
       intro i hij
-      have hmem1 : ((r.embedRational K γ₁).val.val * u.val.val) i j ∈ s :=
+      have hmem1 : ((embedRational r K γ₁).val.val * u.val.val) i j ∈ s :=
         hγ₁_in ⟨(i, j), hij⟩ (Set.mem_univ _)
-      rw [(r.embedRational K γ₁).property.mul_apply_of_lt u.property hij,
+      rw [(embedRational r K γ₁).property.mul_apply_of_lt u.property hij,
         ← Finset.sum_attach (r.between i j)] at hmem1
-      have hsum_eq : (∑ k ∈ (r.between i j).attach, (r.embedRational K γ₁).val i k.1 * u.val k.1 j) =
+      have hsum_eq : (∑ k ∈ (r.between i j).attach, (embedRational r K γ₁).val i k.1 * u.val k.1 j) =
           ∑ k ∈ (r.between i j).attach,
             algebraMap K (Adele K)
               (chooseCoeff i k.1 ((r.mem_between i j k.1).mp k.2).1) * u.val k.1 j := by
@@ -928,133 +928,123 @@ theorem Pattern.isFundamentalDomain_domainOfSet {K : Type*} [Field K] [NumberFie
     rw [hγ₁_eq j i hij]
     simp [γ₀, hij]
 
-/-- Every fundamental domain of `r.rationalSubgroup K` in `r.grp (Adele K)` has Haar volume `1`. -/
-theorem Pattern.adelicHaar_fundamentalDomain_eq_one {K : Type*} [Field K] [NumberField K]
+/-- Every fundamental domain of `rationalSubgroup r K` in `r.grp (Adele K)` has Haar volume `1`. -/
+theorem adelicHaar_fundamentalDomain_eq_one {K : Type*} [Field K] [NumberField K]
     {D : Set (r.grp (Adele K))}
-    (hD : IsFundamentalDomain (r.rationalSubgroup K) D (r.adelicHaar K)) :
-    r.adelicHaar K D = 1 := by
+    (hD : IsFundamentalDomain (rationalSubgroup r K) D (adelicHaar r K)) :
+    adelicHaar r K D = 1 := by
   classical
-  obtain ⟨s, hs_meas, -, hu⟩ := Adele.exists_compact_exact_domain K
+  obtain ⟨s, hs_meas, -, hu⟩ := exists_compact_exact_adele_domain K
   have hs_dom : IsAddFundamentalDomain (Adele.principal K) s (Adele.dx K) :=
     .mk' hs_meas.nullMeasurableSet hu
-  have hD₀ : IsFundamentalDomain (r.rationalSubgroup K) (r.domainOfSet s) (r.adelicHaar K) :=
-    r.isFundamentalDomain_domainOfSet hs_meas hu
+  have hD₀ : IsFundamentalDomain (rationalSubgroup r K) (domainOfSet r s) (adelicHaar r K) :=
+    isFundamentalDomain_domainOfSet r hs_meas hu
   rw [hD.measure_eq hD₀]
-  let e := r.homeomorphCoords K
-  let he_symm_meas : Measurable (e.symm : (r.Index → Adele K) → r.grp (Adele K)) :=
+  let e := homeomorphCoords r K
+  let he_symm_meas : Measurable (e.symm : (Index r → Adele K) → r.grp (Adele K)) :=
     e.symm.continuous.measurable
-  change Measure.map (e.symm : (r.Index → Adele K) → r.grp (Adele K))
-    (Measure.pi fun _ : r.Index => Adele.dx K) (r.domainOfSet s) = 1
-  rw [Measure.map_apply he_symm_meas (r.measurableSet_domainOfSet hs_meas)]
-  have hpre : (e.symm : (r.Index → Adele K) → r.grp (Adele K)) ⁻¹' (r.domainOfSet s) =
-      (Set.pi Set.univ fun _ : r.Index => s) := by
+  change Measure.map (e.symm : (Index r → Adele K) → r.grp (Adele K))
+    (Measure.pi fun _ : Index r => Adele.dx K) (domainOfSet r s) = 1
+  rw [Measure.map_apply he_symm_meas (measurableSet_domainOfSet r hs_meas)]
+  have hpre : (e.symm : (Index r → Adele K) → r.grp (Adele K)) ⁻¹' (domainOfSet r s) =
+      (Set.pi Set.univ fun _ : Index r => s) := by
     ext x
-    change e (e.symm x) ∈ Set.pi Set.univ (fun _ : r.Index => s) ↔ _
+    change e (e.symm x) ∈ Set.pi Set.univ (fun _ : Index r => s) ↔ _
     rw [e.apply_symm_apply]
   rw [hpre, Measure.pi_pi]
-  simp [Adele.dx_domain_eq_one hs_dom]
+  simp [adele_dx_domain_eq_one hs_dom]
 
-/-- Chosen compact-bounded exact measurable fundamental domain for `r.rationalSubgroup K \ r.grp (Adele K)`. -/
-def Pattern.fundamentalDomain (K : Type*) [Field K] [NumberField K] : Set (r.grp (Adele K)) :=
-  r.domainOfSet (Adele.exists_compact_exact_domain K).choose
+/-- Chosen compact-bounded exact measurable fundamental domain for `rationalSubgroup r K \ r.grp (Adele K)`. -/
+def fundamentalDomain (K : Type*) [Field K] [NumberField K] : Set (r.grp (Adele K)) :=
+  domainOfSet r (exists_compact_exact_adele_domain K).choose
 
-theorem Pattern.measurableSet_fundamentalDomain (K : Type*) [Field K] [NumberField K] :
-    MeasurableSet (r.fundamentalDomain K) :=
-  r.measurableSet_domainOfSet (Adele.exists_compact_exact_domain K).choose_spec.1
+theorem measurableSet_fundamentalDomain (K : Type*) [Field K] [NumberField K] :
+    MeasurableSet (fundamentalDomain r K) :=
+  measurableSet_domainOfSet r (exists_compact_exact_adele_domain K).choose_spec.1
 
-theorem Pattern.isFundamentalDomain_fundamentalDomain (K : Type*) [Field K] [NumberField K] :
-    IsFundamentalDomain (r.rationalSubgroup K) (r.fundamentalDomain K) (r.adelicHaar K) :=
-  r.isFundamentalDomain_domainOfSet (Adele.exists_compact_exact_domain K).choose_spec.1
-    (Adele.exists_compact_exact_domain K).choose_spec.2.2
+theorem isFundamentalDomain_fundamentalDomain (K : Type*) [Field K] [NumberField K] :
+    IsFundamentalDomain (rationalSubgroup r K) (fundamentalDomain r K) (adelicHaar r K) :=
+  isFundamentalDomain_domainOfSet r (exists_compact_exact_adele_domain K).choose_spec.1
+    (exists_compact_exact_adele_domain K).choose_spec.2.2
 
 /-- Right translation of an exact fundamental domain on `r.grp (Adele K)` preserves
-the integral of any left-`r.rationalSubgroup K`-invariant function (using unimodularity
-`IsMulRightInvariant` of `r.adelicHaar K`, valid even when `r.grp` is non-abelian). -/
-theorem Pattern.setIntegral_mul_right_fundamentalDomain {K : Type*} [Field K] [NumberField K]
+the integral of any left-`rationalSubgroup r K`-invariant function (using unimodularity
+`IsMulRightInvariant` of `adelicHaar r K`, valid even when `r.grp` is non-abelian). -/
+theorem setIntegral_mul_right_fundamentalDomain {K : Type*} [Field K] [NumberField K]
     (F : r.grp (Adele K) → ℂ)
-    (hF_inv : ∀ (γ : r.rationalSubgroup K) (u : r.grp (Adele K)), F (γ • u) = F u)
+    (hF_inv : ∀ (γ : rationalSubgroup r K) (u : r.grp (Adele K)), F (γ • u) = F u)
     (u₀ : r.grp (Adele K)) :
-    (∫ u in r.fundamentalDomain K, F (u * u₀) ∂(r.adelicHaar K)) =
-      ∫ u in r.fundamentalDomain K, F u ∂(r.adelicHaar K) := by
-  let D := r.fundamentalDomain K
-  have hD := r.isFundamentalDomain_fundamentalDomain K
+    (∫ u in fundamentalDomain r K, F (u * u₀) ∂(adelicHaar r K)) =
+      ∫ u in fundamentalDomain r K, F u ∂(adelicHaar r K) := by
+  let D := fundamentalDomain r K
+  have hD := isFundamentalDomain_fundamentalDomain r K
   have emb : MeasurableEmbedding (· * u₀) := (MeasurableEquiv.mulRight u₀).measurableEmbedding
-  have mp := (measurePreserving_mul_right (r.adelicHaar K) u₀).restrict_image_emb emb D
-  have hD' : IsFundamentalDomain (r.rationalSubgroup K) ((· * u₀) '' D) (r.adelicHaar K) :=
+  have mp := (measurePreserving_mul_right (adelicHaar r K) u₀).restrict_image_emb emb D
+  have hD' : IsFundamentalDomain (rationalSubgroup r K) ((· * u₀) '' D) (adelicHaar r K) :=
     hD.image_of_equiv (Equiv.mulRight u₀)
-      (measurePreserving_mul_right (r.adelicHaar K) u₀⁻¹).quasiMeasurePreserving (Equiv.refl _)
+      (measurePreserving_mul_right (adelicHaar r K) u₀⁻¹).quasiMeasurePreserving (Equiv.refl _)
       fun γ u => mul_assoc γ.val u u₀
   exact (mp.integral_comp emb F).trans (hD'.setIntegral_eq hD hF_inv)
 
 end PatternUnipotentHaar
-
-end TruthMines.Core.LinearAlgebra.GeneralLinear
-
-namespace TruthMines.Core.LinearAlgebra.GeneralLinear
-
-open Matrix Filter MeasureTheory Set NumberField Topology
-open TruthMines.Core.NumberTheory.Arith
-open TruthMines.Core.NumberTheory.Automorphic
 
 section PatternConstantTerm
 
 variable {n : ℕ} (r : Pattern n) {K : Type*} [Field K] [NumberField K]
 
 /-- Normalized constant term of a function `φ : AdelicGL n K → ℂ` along the
-unipotent pattern subgroup `r.grp (Adele K)` modulo `r.rationalSubgroup K`. -/
-def Pattern.constantTerm (φ : AdelicGL n K → ℂ) (g : AdelicGL n K) : ℂ :=
-  ∫ u in r.fundamentalDomain K, φ (u.val * g) ∂(r.adelicHaar K)
+unipotent pattern subgroup `r.grp (Adele K)` modulo `rationalSubgroup r K`. -/
+def constantTerm (φ : AdelicGL n K → ℂ) (g : AdelicGL n K) : ℂ :=
+  ∫ u in fundamentalDomain r K, φ (u.val * g) ∂(adelicHaar r K)
 
-/-- For any left-`r.grp K`-invariant function `φ`, `r.constantTerm φ g` equals the
-integral over any fundamental domain `D` of `r.rationalSubgroup K` in `r.grp (Adele K)`. -/
-theorem Pattern.constantTerm_eq_setIntegral
+/-- For any left-`r.grp K`-invariant function `φ`, `constantTerm r φ g` equals the
+integral over any fundamental domain `D` of `rationalSubgroup r K` in `r.grp (Adele K)`. -/
+theorem constantTerm_eq_setIntegral
     {D : Set (r.grp (Adele K))}
-    (hD : IsFundamentalDomain (r.rationalSubgroup K) D (r.adelicHaar K))
+    (hD : IsFundamentalDomain (rationalSubgroup r K) D (adelicHaar r K))
     {φ : AdelicGL n K → ℂ}
     (hφ : ∀ (γ : r.grp K) (h : AdelicGL n K), φ (rationalGL n K γ.val * h) = φ h)
     (g : AdelicGL n K) :
-    r.constantTerm φ g = ∫ u in D, φ (u.val * g) ∂(r.adelicHaar K) := by
-  refine (r.isFundamentalDomain_fundamentalDomain K).setIntegral_eq hD ?_
+    constantTerm r φ g = ∫ u in D, φ (u.val * g) ∂(adelicHaar r K) := by
+  refine (isFundamentalDomain_fundamentalDomain r K).setIntegral_eq hD ?_
   rintro ⟨_, ⟨γ, rfl⟩⟩ u
   change φ ((rationalGL n K γ.val * u.val) * g) = φ (u.val * g)
   rw [mul_assoc, hφ γ (u.val * g)]
 
-/-- Coordinate-space formula for `r.constantTerm φ g` over any exact measurable
+/-- Coordinate-space formula for `constantTerm r φ g` over any exact measurable
 fundamental domain `s` of `K` in `𝔸_K`. -/
-theorem Pattern.constantTerm_eq_coordIntegral
+theorem constantTerm_eq_coordIntegral
     {s : Set (Adele K)} (hs : MeasurableSet s)
     (hu : ∀ a : Adele K, ∃! h : Adele.principal K, h +ᵥ a ∈ s)
     {φ : AdelicGL n K → ℂ}
     (hφ : ∀ (γ : r.grp K) (h : AdelicGL n K), φ (rationalGL n K γ.val * h) = φ h)
     (g : AdelicGL n K) :
-    r.constantTerm φ g =
-      ∫ x in Set.pi Set.univ (fun _ : r.Index => s),
-        φ ((r.grpOfCoords x).val * g) ∂(Measure.pi fun _ : r.Index => Adele.dx K) := by
+    constantTerm r φ g =
+      ∫ x in Set.pi Set.univ (fun _ : Index r => s),
+        φ ((grpOfCoords r x).val * g) ∂(Measure.pi fun _ : Index r => Adele.dx K) := by
   classical
-  have hD : IsFundamentalDomain (r.rationalSubgroup K) (r.domainOfSet s) (r.adelicHaar K) :=
-    r.isFundamentalDomain_domainOfSet hs hu
-  rw [r.constantTerm_eq_setIntegral hD hφ g]
-  let e := (r.homeomorphCoords K).symm.toMeasurableEquiv
-  let S₀ : Set (r.Index → Adele K) := Set.pi Set.univ fun _ : r.Index => s
-  have himg : e '' S₀ = r.domainOfSet s := by
+  have hD : IsFundamentalDomain (rationalSubgroup r K) (domainOfSet r s) (adelicHaar r K) :=
+    isFundamentalDomain_domainOfSet r hs hu
+  rw [constantTerm_eq_setIntegral r hD hφ g]
+  let e := (homeomorphCoords r K).symm.toMeasurableEquiv
+  let S₀ : Set (Index r → Adele K) := Set.pi Set.univ fun _ : Index r => s
+  have himg : e '' S₀ = domainOfSet r s := by
     ext u
     simp only [Set.mem_image]
     constructor
     · rintro ⟨x, hx, rfl⟩
-      change (r.homeomorphCoords K) ((r.homeomorphCoords K).symm x) ∈ S₀
-      rwa [(r.homeomorphCoords K).apply_symm_apply]
+      change (homeomorphCoords r K) ((homeomorphCoords r K).symm x) ∈ S₀
+      rwa [(homeomorphCoords r K).apply_symm_apply]
     · intro hu_mem
-      exact ⟨r.homeomorphCoords K u, hu_mem, (r.homeomorphCoords K).symm_apply_apply u⟩
-  have mp := (r.measurePreserving_homeomorphCoords_symm K).restrict_image_emb
+      exact ⟨homeomorphCoords r K u, hu_mem, (homeomorphCoords r K).symm_apply_apply u⟩
+  have mp := (measurePreserving_homeomorphCoords_symm r K).restrict_image_emb
     e.measurableEmbedding S₀
   rw [← himg]
   exact (mp.integral_comp e.measurableEmbedding fun u : r.grp (Adele K) => φ (u.val * g)).symm
 
 end PatternConstantTerm
 
-end TruthMines.Core.LinearAlgebra.GeneralLinear
-
-namespace TruthMines.Core.NumberTheory.Automorphic
+end PatternUnipotent
 
 open Matrix Filter MeasureTheory Set NumberField Topology
 open TruthMines.Core.LinearAlgebra.GeneralLinear
@@ -1103,7 +1093,7 @@ theorem isProperParabolicBlockFn_maximal {n p : ℕ} (hp1 : 1 ≤ p) (hpn : p < 
     have h0 : (0 : ℕ) < p := by omega
     simp [h0]
 
-/-- Left invariance under the diagonal rational lattice `GL_n(K) ≤ AdelicGL n K`. -/
+/-- Left invariance under the closed discrete rational subgroup `GL_n(K) ≤ AdelicGL n K`. -/
 def IsLeftRationalGLInvariant {n : ℕ} (φ : AdelicGL n K → ℂ) : Prop :=
   ∀ (γ : GeneralLinearGroup (Fin n) K) (g : AdelicGL n K),
     φ (rationalGL n K γ * g) = φ g
@@ -1124,21 +1114,21 @@ structure IsCuspidalAutomorphicFunction {n : ℕ} (φ : AdelicGL n K → ℂ) : 
   parabolic_constantTerm_zero :
     ∀ (f : Fin n → ℕ), IsProperParabolicBlockFn f →
       ∀ (γ : GeneralLinearGroup (Fin n) K) (g : AdelicGL n K),
-        (∫ u in (Pattern.ofLT f).fundamentalDomain K,
+        (∫ u in PatternUnipotent.fundamentalDomain (Pattern.ofLT f) K,
           φ (rationalGL n K γ * u.val * (rationalGL n K γ)⁻¹ * g)
-            ∂((Pattern.ofLT f).adelicHaar K)) = 0
+            ∂(PatternUnipotent.adelicHaar (Pattern.ofLT f) K)) = 0
 
 theorem IsCuspidalAutomorphicFunction.constantTerm_ofLT_eq_zero {n : ℕ}
     {φ : AdelicGL n K → ℂ} (hφ : IsCuspidalAutomorphicFunction φ)
     {f : Fin n → ℕ} (hf : IsProperParabolicBlockFn f) (g : AdelicGL n K) :
-    (Pattern.ofLT f).constantTerm φ g = 0 := by
+    PatternUnipotent.constantTerm (Pattern.ofLT f) φ g = 0 := by
   have h1 := hφ.parabolic_constantTerm_zero f hf 1 g
-  simpa [Pattern.constantTerm] using h1
+  simpa [PatternUnipotent.constantTerm] using h1
 
 theorem IsCuspidalAutomorphicFunction.maximalConstantTerm_eq_zero {n : ℕ}
     {φ : AdelicGL n K → ℂ} (hφ : IsCuspidalAutomorphicFunction φ)
     {p : ℕ} (hp1 : 1 ≤ p) (hpn : p < n) (g : AdelicGL n K) :
-    (maximalParabolicPattern n p).constantTerm φ g = 0 :=
+    PatternUnipotent.constantTerm (maximalParabolicPattern n p) φ g = 0 :=
   hφ.constantTerm_ofLT_eq_zero (isProperParabolicBlockFn_maximal hp1 hpn) g
 
 /-- **All-rank maximal-parabolic cuspidality reduction theorem**
@@ -1151,7 +1141,7 @@ theorem isCuspidalAutomorphicFunction_iff_maximalConstantTerms_eq_zero
     (hcont : Continuous φ) (hinv : IsLeftRationalGLInvariant φ) :
     IsCuspidalAutomorphicFunction φ ↔
       ∀ (p : ℕ), 1 ≤ p → p < n → ∀ g : AdelicGL n K,
-        (maximalParabolicPattern n p).constantTerm φ g = 0 := by
+        PatternUnipotent.constantTerm (maximalParabolicPattern n p) φ g = 0 := by
   constructor
   · intro hφ p hp1 hpn g
     exact hφ.maximalConstantTerm_eq_zero hp1 hpn g
@@ -1161,12 +1151,12 @@ theorem isCuspidalAutomorphicFunction_iff_maximalConstantTerms_eq_zero
     rcases hf with ⟨hf_mono, i₀, j₀, hij₀⟩
     let g' : AdelicGL n K := (rationalGL n K γ)⁻¹ * g
     have hconj_eq :
-        (∫ u in (Pattern.ofLT f).fundamentalDomain K,
+        (∫ u in PatternUnipotent.fundamentalDomain (Pattern.ofLT f) K,
           φ (rationalGL n K γ * u.val * (rationalGL n K γ)⁻¹ * g)
-            ∂((Pattern.ofLT f).adelicHaar K)) =
-        (Pattern.ofLT f).constantTerm φ g' := by
-      dsimp [Pattern.constantTerm]
-      refine setIntegral_congr_fun ((Pattern.ofLT f).measurableSet_fundamentalDomain K) fun u _ => ?_
+            ∂(PatternUnipotent.adelicHaar (Pattern.ofLT f) K)) =
+        PatternUnipotent.constantTerm (Pattern.ofLT f) φ g' := by
+      dsimp [PatternUnipotent.constantTerm]
+      refine setIntegral_congr_fun (PatternUnipotent.measurableSet_fundamentalDomain (Pattern.ofLT f) K) fun u _ => ?_
       have hassoc : rationalGL n K γ * u.val * (rationalGL n K γ)⁻¹ * g =
           rationalGL n K γ * (u.val * g') := by
         simp [g', mul_assoc]
@@ -1227,16 +1217,16 @@ theorem isCuspidalAutomorphicFunction_iff_maximalConstantTerms_eq_zero
         irrefl := fun i h => lt_irrefl _ h.1
         trans := fun h1 h2 => ⟨lt_trans h1.1 h2.1, h2.2⟩ }
     classical
-    obtain ⟨s, hs_meas, ⟨S_comp, hS_comp, hsS⟩, hu⟩ := Adele.exists_compact_exact_domain K
+    obtain ⟨s, hs_meas, ⟨S_comp, hS_comp, hsS⟩, hu⟩ := exists_compact_exact_adele_domain K
     have hr_inv : ∀ (γ₀ : r.grp K) (h : AdelicGL n K), φ (rationalGL n K γ₀.val * h) = φ h :=
       fun γ₀ h => hinv γ₀.val h
     have hrp_inv : ∀ (γ₀ : rp.grp K) (h : AdelicGL n K), φ (rationalGL n K γ₀.val * h) = φ h :=
       fun γ₀ h => hinv γ₀.val h
-    change r.constantTerm φ g' = 0
-    rw [r.constantTerm_eq_coordIntegral hs_meas hu hr_inv g']
-    let P_top : r.Index → Prop := fun ij => p ≤ ij.1.2.val
+    change PatternUnipotent.constantTerm r φ g' = 0
+    rw [PatternUnipotent.constantTerm_eq_coordIntegral r hs_meas hu hr_inv g']
+    let P_top : (PatternUnipotent.Index r) → Prop := fun ij => p ≤ ij.1.2.val
     let _ : Fintype (Subtype P_top) := Subtype.fintype P_top
-    let _ : Fintype {ij : r.Index // ¬ P_top ij} := Subtype.fintype fun ij => ¬ P_top ij
+    let _ : Fintype {ij : (PatternUnipotent.Index r) // ¬ P_top ij} := Subtype.fintype fun ij => ¬ P_top ij
     have htop_iff : ∀ i j : Fin n, (r.lt i j ∧ p ≤ j.val) ↔ rp.lt i j := by
       intro i j
       rw [maximalParabolicPattern_lt]
@@ -1254,45 +1244,45 @@ theorem isCuspidalAutomorphicFunction_iff_maximalConstantTerms_eq_zero
           exact le_antisymm (hle_cmax j) (Nat.le_of_not_lt hnot_lt)
         rw [hfj]
         exact ⟨(hlow_iff i).mpr hip, hjp⟩
-    let equivTop : Subtype P_top ≃ rp.Index :=
+    let equivTop : Subtype P_top ≃ (PatternUnipotent.Index rp) :=
       { toFun := fun x => ⟨x.1.1, (htop_iff x.1.1.1 x.1.1.2).mp ⟨x.1.2, x.2⟩⟩
         invFun := fun y => ⟨⟨y.1, ((htop_iff y.1.1 y.1.2).mpr y.2).1⟩,
           ((htop_iff y.1.1 y.1.2).mpr y.2).2⟩
         left_inv := fun _ => rfl
         right_inv := fun _ => rfl }
-    let equivBot : {ij : r.Index // ¬ P_top ij} ≃ rbot.Index :=
+    let equivBot : {ij : (PatternUnipotent.Index r) // ¬ P_top ij} ≃ (PatternUnipotent.Index rbot) :=
       { toFun := fun x => ⟨x.1.1, ⟨x.1.2, Nat.lt_of_not_le x.2⟩⟩
         invFun := fun y => ⟨⟨y.1, y.2.1⟩, Nat.not_le_of_lt y.2.2⟩
         left_inv := fun _ => rfl
         right_inv := fun _ => rfl }
-    let splitEquiv : (r.Index → Adele K) ≃ᵐ ((rp.Index → Adele K) × (rbot.Index → Adele K)) :=
-      (MeasurableEquiv.piEquivPiSubtypeProd (fun _ : r.Index => Adele K) P_top).trans
-        ((MeasurableEquiv.piCongrLeft (fun _ : rp.Index => Adele K) equivTop).prodCongr
-          (MeasurableEquiv.piCongrLeft (fun _ : rbot.Index => Adele K) equivBot))
+    let splitEquiv : ((PatternUnipotent.Index r) → Adele K) ≃ᵐ (((PatternUnipotent.Index rp) → Adele K) × ((PatternUnipotent.Index rbot) → Adele K)) :=
+      (MeasurableEquiv.piEquivPiSubtypeProd (fun _ : (PatternUnipotent.Index r) => Adele K) P_top).trans
+        ((MeasurableEquiv.piCongrLeft (fun _ : (PatternUnipotent.Index rp) => Adele K) equivTop).prodCongr
+          (MeasurableEquiv.piCongrLeft (fun _ : (PatternUnipotent.Index rbot) => Adele K) equivBot))
     have hsplit_symm_apply :
-        ∀ (xp : rp.Index → Adele K) (xbot : rbot.Index → Adele K) (ij : r.Index),
+        ∀ (xp : (PatternUnipotent.Index rp) → Adele K) (xbot : (PatternUnipotent.Index rbot) → Adele K) (ij : (PatternUnipotent.Index r)),
           splitEquiv.symm (xp, xbot) ij =
             if h : P_top ij then xp (equivTop ⟨ij, h⟩) else xbot (equivBot ⟨ij, h⟩) := by
       intro xp xbot ij
       change (if h : P_top ij then
-        ((Equiv.piCongrLeft (fun _ : rp.Index => Adele K) equivTop).symm xp) ⟨ij, h⟩
+        ((Equiv.piCongrLeft (fun _ : (PatternUnipotent.Index rp) => Adele K) equivTop).symm xp) ⟨ij, h⟩
       else
-        ((Equiv.piCongrLeft (fun _ : rbot.Index => Adele K) equivBot).symm xbot) ⟨ij, h⟩) = _
+        ((Equiv.piCongrLeft (fun _ : (PatternUnipotent.Index rbot) => Adele K) equivBot).symm xbot) ⟨ij, h⟩) = _
       by_cases h : P_top ij
       · rw [dite_eq_left_of_eq_true (eq_true h), dite_eq_left_of_eq_true (eq_true h),
           Equiv.piCongrLeft_symm_apply]
       · rw [dite_eq_right_of_eq_false (eq_false h), dite_eq_right_of_eq_false (eq_false h),
           Equiv.piCongrLeft_symm_apply]
     have hmp_split : MeasurePreserving splitEquiv
-        (Measure.pi fun _ : r.Index => Adele.dx K)
-        ((Measure.pi fun _ : rp.Index => Adele.dx K).prod
-          (Measure.pi fun _ : rbot.Index => Adele.dx K)) := by
-      refine ((measurePreserving_piCongrLeft (fun _ : rp.Index => Adele.dx K) equivTop).prod
-        (measurePreserving_piCongrLeft (fun _ : rbot.Index => Adele.dx K) equivBot)).comp ?_
-      exact measurePreserving_piEquivPiSubtypeProd (fun _ : r.Index => Adele.dx K) P_top
-    let Sp : Set (rp.Index → Adele K) := Set.pi Set.univ fun _ : rp.Index => s
-    let Sbot : Set (rbot.Index → Adele K) := Set.pi Set.univ fun _ : rbot.Index => s
-    let Sr : Set (r.Index → Adele K) := Set.pi Set.univ fun _ : r.Index => s
+        (Measure.pi fun _ : (PatternUnipotent.Index r) => Adele.dx K)
+        ((Measure.pi fun _ : (PatternUnipotent.Index rp) => Adele.dx K).prod
+          (Measure.pi fun _ : (PatternUnipotent.Index rbot) => Adele.dx K)) := by
+      refine ((measurePreserving_piCongrLeft (fun _ : (PatternUnipotent.Index rp) => Adele.dx K) equivTop).prod
+        (measurePreserving_piCongrLeft (fun _ : (PatternUnipotent.Index rbot) => Adele.dx K) equivBot)).comp ?_
+      exact measurePreserving_piEquivPiSubtypeProd (fun _ : (PatternUnipotent.Index r) => Adele.dx K) P_top
+    let Sp : Set ((PatternUnipotent.Index rp) → Adele K) := Set.pi Set.univ fun _ : (PatternUnipotent.Index rp) => s
+    let Sbot : Set ((PatternUnipotent.Index rbot) → Adele K) := Set.pi Set.univ fun _ : (PatternUnipotent.Index rbot) => s
+    let Sr : Set ((PatternUnipotent.Index r) → Adele K) := Set.pi Set.univ fun _ : (PatternUnipotent.Index r) => s
     have himg_split : splitEquiv.symm '' (Sp ×ˢ Sbot) = Sr := by
       ext x
       simp only [Set.mem_image]
@@ -1309,112 +1299,112 @@ theorem isCuspidalAutomorphicFunction_iff_maximalConstantTerms_eq_zero
         refine ⟨splitEquiv x, ⟨?_, ?_⟩, splitEquiv.symm_apply_apply x⟩
         · intro y _
           have heval : (splitEquiv x).1 y = x (equivTop.symm y).1 := by
-            change (Equiv.piCongrLeft (fun _ : rp.Index => Adele K) equivTop)
+            change (Equiv.piCongrLeft (fun _ : (PatternUnipotent.Index rp) => Adele K) equivTop)
               (fun z : Subtype P_top => x z.1) y = _
             rw [Equiv.piCongrLeft_apply]
           rw [heval]
           exact hx _ (Set.mem_univ _)
         · intro y _
           have heval : (splitEquiv x).2 y = x (equivBot.symm y).1 := by
-            change (Equiv.piCongrLeft (fun _ : rbot.Index => Adele K) equivBot)
-              (fun z : {ij : r.Index // ¬ P_top ij} => x z.1) y = _
+            change (Equiv.piCongrLeft (fun _ : (PatternUnipotent.Index rbot) => Adele K) equivBot)
+              (fun z : {ij : (PatternUnipotent.Index r) // ¬ P_top ij} => x z.1) y = _
             rw [Equiv.piCongrLeft_apply]
           rw [heval]
           exact hx _ (Set.mem_univ _)
-    have hmat_mul : ∀ (xp : rp.Index → Adele K) (xbot : rbot.Index → Adele K),
-        (r.grpOfCoords (splitEquiv.symm (xp, xbot))).val =
-          (rp.grpOfCoords xp).val * (rbot.grpOfCoords xbot).val := by
+    have hmat_mul : ∀ (xp : (PatternUnipotent.Index rp) → Adele K) (xbot : (PatternUnipotent.Index rbot) → Adele K),
+        (PatternUnipotent.grpOfCoords r (splitEquiv.symm (xp, xbot))).val =
+          (PatternUnipotent.grpOfCoords rp xp).val * (PatternUnipotent.grpOfCoords rbot xbot).val := by
       intro xp xbot
       apply Units.ext
       refine Matrix.ext fun i j => ?_
       rw [Units.val_mul, Matrix.mul_apply]
       by_cases hjp : p ≤ j.val
       · have hcol_bot : ∀ k : Fin n,
-            (rbot.grpOfCoords xbot).val k j = (1 : Matrix (Fin n) (Fin n) (Adele K)) k j := by
+            (PatternUnipotent.grpOfCoords rbot xbot).val k j = (1 : Matrix (Fin n) (Fin n) (Adele K)) k j := by
           intro k
           have hnot : ¬ rbot.lt k j := fun h => (Nat.not_le_of_lt h.2) hjp
-          exact (rbot.grpOfCoords xbot).property hnot
+          exact (PatternUnipotent.grpOfCoords rbot xbot).property hnot
         simp_rw [hcol_bot, ← Matrix.mul_apply, Matrix.mul_one]
         by_cases hrp_ij : rp.lt i j
         · have hr_ij : r.lt i j := ((htop_iff i j).mpr hrp_ij).1
-          rw [r.grpOfCoords_apply_of_lt _ hr_ij, rp.grpOfCoords_apply_of_lt _ hrp_ij,
+          rw [PatternUnipotent.grpOfCoords_apply_of_lt r _ hr_ij, PatternUnipotent.grpOfCoords_apply_of_lt rp _ hrp_ij,
             hsplit_symm_apply]
           have hP : P_top ⟨(i, j), hr_ij⟩ := hjp
           rw [dite_eq_left_of_eq_true (eq_true hP)]
           rfl
         · have hr_not : ¬ r.lt i j := fun h => hrp_ij ((htop_iff i j).mp ⟨h, hjp⟩)
-          rw [(r.grpOfCoords _).property hr_not, (rp.grpOfCoords _).property hrp_ij]
+          rw [(PatternUnipotent.grpOfCoords r _).property hr_not, (PatternUnipotent.grpOfCoords rp _).property hrp_ij]
       · have hlt_jp : j.val < p := Nat.lt_of_not_le hjp
         have hterm : ∀ k : Fin n,
-            (rp.grpOfCoords xp).val i k * (rbot.grpOfCoords xbot).val k j =
-              (1 : Matrix (Fin n) (Fin n) (Adele K)) i k * (rbot.grpOfCoords xbot).val k j := by
+            (PatternUnipotent.grpOfCoords rp xp).val i k * (PatternUnipotent.grpOfCoords rbot xbot).val k j =
+              (1 : Matrix (Fin n) (Fin n) (Adele K)) i k * (PatternUnipotent.grpOfCoords rbot xbot).val k j := by
           intro k
           by_cases hkp : k.val < p
           · have hnot_rp : ¬ rp.lt i k := by
               rw [maximalParabolicPattern_lt]
               omega
-            rw [(rp.grpOfCoords xp).property hnot_rp]
+            rw [(PatternUnipotent.grpOfCoords rp xp).property hnot_rp]
           · have hnot_rbot : ¬ rbot.lt k j := fun h =>
               hkp ((hlow_iff k).mp (lt_trans h.1 ((hlow_iff j).mpr hlt_jp)))
             have hk_ne_j : k ≠ j := fun h => hkp (h ▸ hlt_jp)
-            rw [(rbot.grpOfCoords xbot).property hnot_rbot, Matrix.one_apply_ne hk_ne_j,
+            rw [(PatternUnipotent.grpOfCoords rbot xbot).property hnot_rbot, Matrix.one_apply_ne hk_ne_j,
               mul_zero, mul_zero]
         simp_rw [hterm, ← Matrix.mul_apply, Matrix.one_mul]
         by_cases hrbot_ij : rbot.lt i j
         · have hr_ij : r.lt i j := hrbot_ij.1
-          rw [r.grpOfCoords_apply_of_lt _ hr_ij, rbot.grpOfCoords_apply_of_lt _ hrbot_ij,
+          rw [PatternUnipotent.grpOfCoords_apply_of_lt r _ hr_ij, PatternUnipotent.grpOfCoords_apply_of_lt rbot _ hrbot_ij,
             hsplit_symm_apply]
           have hP : ¬ P_top ⟨(i, j), hr_ij⟩ := hjp
           rw [dite_eq_right_of_eq_false (eq_false hP)]
           rfl
         · have hr_not : ¬ r.lt i j := fun h => hrbot_ij ⟨h, hlt_jp⟩
-          rw [(r.grpOfCoords _).property hr_not, (rbot.grpOfCoords _).property hrbot_ij]
+          rw [(PatternUnipotent.grpOfCoords r _).property hr_not, (PatternUnipotent.grpOfCoords rbot _).property hrbot_ij]
     have hmp_symm := hmp_split.symm.restrict_image_emb splitEquiv.symm.measurableEmbedding
       (Sp ×ˢ Sbot)
-    change (∫ x in Sr, φ ((r.grpOfCoords x).val * g') ∂(Measure.pi fun _ : r.Index => Adele.dx K)) = 0
+    change (∫ x in Sr, φ ((PatternUnipotent.grpOfCoords r x).val * g') ∂(Measure.pi fun _ : (PatternUnipotent.Index r) => Adele.dx K)) = 0
     rw [← himg_split,
       ← hmp_symm.integral_comp splitEquiv.symm.measurableEmbedding
-        (fun x : r.Index → Adele K => φ ((r.grpOfCoords x).val * g'))]
-    let F2 : (rp.Index → Adele K) × (rbot.Index → Adele K) → ℂ :=
-      fun q => φ ((rp.grpOfCoords q.1).val * ((rbot.grpOfCoords q.2).val * g'))
-    have hF2_eq : (fun q : (rp.Index → Adele K) × (rbot.Index → Adele K) =>
-        φ ((r.grpOfCoords (splitEquiv.symm q)).val * g')) = F2 := by
+        (fun x : (PatternUnipotent.Index r) → Adele K => φ ((PatternUnipotent.grpOfCoords r x).val * g'))]
+    let F2 : ((PatternUnipotent.Index rp) → Adele K) × ((PatternUnipotent.Index rbot) → Adele K) → ℂ :=
+      fun q => φ ((PatternUnipotent.grpOfCoords rp q.1).val * ((PatternUnipotent.grpOfCoords rbot q.2).val * g'))
+    have hF2_eq : (fun q : ((PatternUnipotent.Index rp) → Adele K) × ((PatternUnipotent.Index rbot) → Adele K) =>
+        φ ((PatternUnipotent.grpOfCoords r (splitEquiv.symm q)).val * g')) = F2 := by
       funext ⟨xp, xbot⟩
       dsimp [F2]
       rw [hmat_mul xp xbot, mul_assoc]
     rw [hF2_eq]
     have hF2_cont : Continuous F2 := by
-      have hp_cont : Continuous (fun xp : rp.Index → Adele K => (rp.grpOfCoords xp).val) :=
-        continuous_subtype_val.comp (rp.homeomorphCoords K).symm.continuous
-      have hbot_cont : Continuous (fun xbot : rbot.Index → Adele K => (rbot.grpOfCoords xbot).val) :=
-        continuous_subtype_val.comp (rbot.homeomorphCoords K).symm.continuous
+      have hp_cont : Continuous (fun xp : (PatternUnipotent.Index rp) → Adele K => (PatternUnipotent.grpOfCoords rp xp).val) :=
+        continuous_subtype_val.comp (PatternUnipotent.homeomorphCoords rp K).symm.continuous
+      have hbot_cont : Continuous (fun xbot : (PatternUnipotent.Index rbot) → Adele K => (PatternUnipotent.grpOfCoords rbot xbot).val) :=
+        continuous_subtype_val.comp (PatternUnipotent.homeomorphCoords rbot K).symm.continuous
       exact hcont.comp ((hp_cont.comp continuous_fst).mul
         ((hbot_cont.comp continuous_snd).mul continuous_const))
     have hF2_int : IntegrableOn F2 (Sp ×ˢ Sbot)
-        ((Measure.pi fun _ : rp.Index => Adele.dx K).prod
-          (Measure.pi fun _ : rbot.Index => Adele.dx K)) := by
-      let Cp : Set (rp.Index → Adele K) := Set.pi Set.univ fun _ : rp.Index => S_comp
-      let Cbot : Set (rbot.Index → Adele K) := Set.pi Set.univ fun _ : rbot.Index => S_comp
+        ((Measure.pi fun _ : (PatternUnipotent.Index rp) => Adele.dx K).prod
+          (Measure.pi fun _ : (PatternUnipotent.Index rbot) => Adele.dx K)) := by
+      let Cp : Set ((PatternUnipotent.Index rp) → Adele K) := Set.pi Set.univ fun _ : (PatternUnipotent.Index rp) => S_comp
+      let Cbot : Set ((PatternUnipotent.Index rbot) → Adele K) := Set.pi Set.univ fun _ : (PatternUnipotent.Index rbot) => S_comp
       have hcomp_prod : IsCompact (Cp ×ˢ Cbot) :=
         (isCompact_univ_pi fun _ => hS_comp).prod (isCompact_univ_pi fun _ => hS_comp)
       have hsub_prod : Sp ×ˢ Sbot ⊆ Cp ×ˢ Cbot :=
         Set.prod_mono (Set.pi_mono fun _ _ => hsS) (Set.pi_mono fun _ _ => hsS)
       exact (hF2_cont.continuousOn.integrableOn_compact hcomp_prod).mono_set hsub_prod
-    change (∫ q, F2 q ∂(((Measure.pi fun _ : rp.Index => Adele.dx K).prod
-      (Measure.pi fun _ : rbot.Index => Adele.dx K)).restrict (Sp ×ˢ Sbot))) = 0
+    change (∫ q, F2 q ∂(((Measure.pi fun _ : (PatternUnipotent.Index rp) => Adele.dx K).prod
+      (Measure.pi fun _ : (PatternUnipotent.Index rbot) => Adele.dx K)).restrict (Sp ×ˢ Sbot))) = 0
     rw [← Measure.prod_restrict]
     have hF2_int_prod : Integrable F2
-        (((Measure.pi fun _ : rp.Index => Adele.dx K).restrict Sp).prod
-          ((Measure.pi fun _ : rbot.Index => Adele.dx K).restrict Sbot)) := by
+        (((Measure.pi fun _ : (PatternUnipotent.Index rp) => Adele.dx K).restrict Sp).prod
+          ((Measure.pi fun _ : (PatternUnipotent.Index rbot) => Adele.dx K).restrict Sbot)) := by
       rw [Measure.prod_restrict]
       exact hF2_int
     rw [MeasureTheory.integral_prod_symm F2 hF2_int_prod]
-    have hinner_zero : ∀ xbot : rbot.Index → Adele K,
-        (∫ xp in Sp, F2 (xp, xbot) ∂(Measure.pi fun _ : rp.Index => Adele.dx K)) = 0 := by
+    have hinner_zero : ∀ xbot : (PatternUnipotent.Index rbot) → Adele K,
+        (∫ xp in Sp, F2 (xp, xbot) ∂(Measure.pi fun _ : (PatternUnipotent.Index rp) => Adele.dx K)) = 0 := by
       intro xbot
       dsimp [F2]
-      rw [← rp.constantTerm_eq_coordIntegral hs_meas hu hrp_inv ((rbot.grpOfCoords xbot).val * g')]
-      exact hmax p hp1 hpn ((rbot.grpOfCoords xbot).val * g')
+      rw [← PatternUnipotent.constantTerm_eq_coordIntegral rp hs_meas hu hrp_inv ((PatternUnipotent.grpOfCoords rbot xbot).val * g')]
+      exact hmax p hp1 hpn ((PatternUnipotent.grpOfCoords rbot xbot).val * g')
     simp_rw [hinner_zero, integral_zero]
 
 theorem isLeftRationalGLInvariant_const {n : ℕ} (c : ℂ) :
@@ -1456,15 +1446,15 @@ private theorem integrableOn_parabolicConjugate_of_continuous {n : ℕ}
     IntegrableOn
       (fun u : (Pattern.ofLT f).grp (Adele K) =>
         φ (rationalGL n K γ * u.val * (rationalGL n K γ)⁻¹ * g))
-      ((Pattern.ofLT f).fundamentalDomain K) ((Pattern.ofLT f).adelicHaar K) := by
+      (PatternUnipotent.fundamentalDomain (Pattern.ofLT f) K) (PatternUnipotent.adelicHaar (Pattern.ofLT f) K) := by
   classical
   let r := Pattern.ofLT f
-  obtain ⟨S, hS_comp, hsS⟩ := (Adele.exists_compact_exact_domain K).choose_spec.2.1
+  obtain ⟨S, hS_comp, hsS⟩ := (exists_compact_exact_adele_domain K).choose_spec.2.1
   let C : Set (r.grp (Adele K)) :=
-    (r.homeomorphCoords K) ⁻¹' (Set.pi Set.univ fun _ : r.Index => S)
+    (PatternUnipotent.homeomorphCoords r K) ⁻¹' (Set.pi Set.univ fun _ : (PatternUnipotent.Index r) => S)
   have hC_comp : IsCompact C :=
-    (r.homeomorphCoords K).isCompact_preimage.mpr (isCompact_univ_pi fun _ => hS_comp)
-  have hsub : r.fundamentalDomain K ⊆ C := fun u hu ij _ => hsS (hu ij (Set.mem_univ _))
+    (PatternUnipotent.homeomorphCoords r K).isCompact_preimage.mpr (isCompact_univ_pi fun _ => hS_comp)
+  have hsub : PatternUnipotent.fundamentalDomain r K ⊆ C := fun u hu ij _ => hsS (hu ij (Set.mem_univ _))
   have hF_cont : Continuous (fun u : r.grp (Adele K) =>
       φ (rationalGL n K γ * u.val * (rationalGL n K γ)⁻¹ * g)) :=
     hcont.comp (((continuous_const.mul continuous_subtype_val).mul continuous_const).mul
@@ -1480,10 +1470,10 @@ theorem IsCuspidalAutomorphicFunction.add {n : ℕ}
     change φ (rationalGL n K γ * g) + ψ (rationalGL n K γ * g) = φ g + ψ g
     rw [hφ.left_invariant γ g, hψ.left_invariant γ g]
   parabolic_constantTerm_zero f hf γ g := by
-    change (∫ u in (Pattern.ofLT f).fundamentalDomain K,
+    change (∫ u in PatternUnipotent.fundamentalDomain (Pattern.ofLT f) K,
       (φ (rationalGL n K γ * u.val * (rationalGL n K γ)⁻¹ * g) +
         ψ (rationalGL n K γ * u.val * (rationalGL n K γ)⁻¹ * g))
-          ∂((Pattern.ofLT f).adelicHaar K)) = 0
+          ∂(PatternUnipotent.adelicHaar (Pattern.ofLT f) K)) = 0
     rw [integral_add
       (integrableOn_parabolicConjugate_of_continuous hφ.continuous f γ g)
       (integrableOn_parabolicConjugate_of_continuous hψ.continuous f γ g),
@@ -1498,9 +1488,9 @@ theorem IsCuspidalAutomorphicFunction.smul {n : ℕ} (c : ℂ)
     change c * φ (rationalGL n K γ * g) = c * φ g
     rw [hφ.left_invariant γ g]
   parabolic_constantTerm_zero f hf γ g := by
-    change (∫ u in (Pattern.ofLT f).fundamentalDomain K,
+    change (∫ u in PatternUnipotent.fundamentalDomain (Pattern.ofLT f) K,
       c * φ (rationalGL n K γ * u.val * (rationalGL n K γ)⁻¹ * g)
-        ∂((Pattern.ofLT f).adelicHaar K)) = 0
+        ∂(PatternUnipotent.adelicHaar (Pattern.ofLT f) K)) = 0
     rw [integral_const_mul, hφ.parabolic_constantTerm_zero f hf γ g, mul_zero]
 
 /-- `IsCuspidalAutomorphicFunction` is preserved by right translation under `AdelicGL n K`. -/

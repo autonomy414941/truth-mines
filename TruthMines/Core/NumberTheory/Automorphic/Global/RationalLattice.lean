@@ -6,15 +6,16 @@ public import TruthMines.Core.NumberTheory.Automorphic.AdelicGroup.RestrictedPro
 public import TruthMines.Core.NumberTheory.Arith.Adele.Ideal
 
 /-!
-# The rational matrix lattice in `GL_n(𝔸_K)`, single-place embeddings, and mirabolic-Weyl generation
+# The closed discrete rational subgroup in `GL_n(𝔸_K)`, single-place embeddings, and mirabolic-Weyl generation
 
 Defines the diagonal embedding `rationalGL n K : GL_n(K) →* AdelicGL n K` and
 the continuous single-place inclusion `placeGLEmbed n v : PlaceGL n v →* AdelicGL n K`,
 proves injectivity, discreteness, closedness, and placewise evaluation
-compatibility of `rationalGL n K`, defines the mirabolic subgroup
-`mirabolicSubgroup n R` fixing the final standard basis covector, and proves
-via the Bruhat decomposition `Gn.bruhat` that `mirabolicSubgroup (m + 2) F` and
-the single last adjacent transposition generate `GL_{m+2}(F)` over any field `F`.
+compatibility of the closed discrete rational subgroup `rationalGL n K`,
+defines the mirabolic subgroup `mirabolicSubgroup n R` fixing the final
+standard basis covector, and proves via the Bruhat decomposition `Gn.bruhat`
+that `mirabolicSubgroup (m + 2) F` and the single last adjacent transposition
+generate `GL_{m+2}(F)` over any field `F`.
 -/
 
 @[expose] public section
@@ -41,18 +42,13 @@ def rationalGL (n : ℕ) (K : Type*) [Field K] [NumberField K] :
 @[simp] theorem rationalGL_apply {n : ℕ} (γ : GeneralLinearGroup (Fin n) K) (i j : Fin n) :
     rationalGL n K γ i j = algebraMap K (Adele K) (γ i j) := rfl
 
-@[simp] theorem rationalGL_inv_apply {n : ℕ} (γ : GeneralLinearGroup (Fin n) K) (i j : Fin n) :
-    ((rationalGL n K γ)⁻¹ : AdelicGL n K) i j = algebraMap K (Adele K) ((γ⁻¹) i j) := by
-  rw [← map_inv]
-  rfl
-
 theorem rationalGL_injective (n : ℕ) (K : Type*) [Field K] [NumberField K] :
     Function.Injective (rationalGL n K) := by
   intro γ₁ γ₂ h
   apply Units.ext
   ext i j
-  exact (algebraMap K (Adele K)).injective
-    (congrArg (fun g : AdelicGL n K => g i j) h)
+  apply (algebraMap K (Adele K)).injective
+  simpa only [rationalGL_apply] using congrArg (fun g : AdelicGL n K => g i j) h
 
 @[simp] theorem adelicGLEval_rationalGL (n : ℕ) (v : Place K)
     (γ : GeneralLinearGroup (Fin n) K) :
@@ -94,78 +90,36 @@ theorem isClosed_rationalGLRange (n : ℕ) (K : Type*) [Field K] [NumberField K]
     IsClosed ((rationalGL n K).range : Set (AdelicGL n K)) :=
   (rationalGL n K).range.isClosed_of_discreteTopology
 
-/-- Single-place inclusion `PlaceGL n v →* RestrictedAdelicGL n K` placing `g` at `v`
-and `1` at every place `w ≠ v`. -/
-def restrictedPlaceGLEmbed (n : ℕ) (v : Place K) :
-    PlaceGL n v →* RestrictedAdelicGL n K where
-  toFun g := by
-    classical
-    refine ⟨fun w => if h : w = v then h ▸ g else 1, ?_⟩
-    refine Filter.eventually_cofinite.mpr ?_
-    refine (Set.finite_singleton v).subset fun w hw => ?_
-    by_cases hwv : w = v
-    · exact Set.mem_singleton_iff.mpr hwv
-    · exfalso
-      apply hw
-      change (if h : w = v then h ▸ g else 1) ∈ placeGLSubgroup n w
-      simp [hwv, (placeGLSubgroup n w).one_mem]
-  map_one' := by
-    classical
-    apply Subtype.ext
-    funext w
-    change (if h : w = v then h ▸ (1 : PlaceGL n v) else 1) = 1
-    by_cases hwv : w = v
-    · subst hwv; simp
-    · simp [hwv]
-  map_mul' g₁ g₂ := by
-    classical
-    apply Subtype.ext
-    funext w
-    change (if h : w = v then h ▸ (g₁ * g₂) else 1) =
-      (if h : w = v then h ▸ g₁ else 1) * (if h : w = v then h ▸ g₂ else 1)
-    by_cases hwv : w = v
-    · subst hwv; simp
-    · simp [hwv]
+open Classical in
+/-- Canonical single-place inclusion `PlaceGL n v →* AdelicGL n K` sending `g_v`
+to the adelic matrix equal to `g_v` at `v` and `1` at all places `w ≠ v`, defined
+via `RestrictedProduct.mulSingleMonoidHom`. -/
+def placeGLEmbed (n : ℕ) (v : Place K) : PlaceGL n v →* AdelicGL n K :=
+  (adelicGLRestrictedProductEquiv n K).symm.toMonoidHom.comp
+    (RestrictedProduct.mulSingleMonoidHom (G := PlaceGL n) (placeGLSubgroup n) v)
 
-private theorem continuous_restrictedPlaceGLEmbed (n : ℕ) (v : Place K) :
-    Continuous (restrictedPlaceGLEmbed n v) := by
+theorem continuous_placeGLEmbed (n : ℕ) (v : Place K) :
+    Continuous (placeGLEmbed n v) := by
   classical
+  refine (adelicGLRestrictedProductEquiv n K).symm.continuous.comp ?_
   refine continuous_iff_continuousAt.mpr fun g₀ => ?_
   apply (RProd.tendsto_iff (fun w => by
     cases w with
     | inf u => rw [placeGLSubgroup_inf, Subgroup.coe_top]; exact isOpen_univ
     | fin u => simpa only [placeGLSubgroup_fin] using finitePlaceIntegralSubgroup_isOpen n u)).mpr
   refine ⟨fun w => ?_, {v}ᶜ, (Set.finite_singleton v).compl_mem_cofinite, ?_⟩
-  · by_cases hwv : w = v
-    · subst hwv
-      have heq : (fun g : PlaceGL n w => restrictedPlaceGLEmbed n w g w) = id := by
-        funext g
-        change (if h : w = w then h ▸ g else 1) = g
-        simp
-      have h0 : restrictedPlaceGLEmbed n w g₀ w = g₀ := congrFun heq g₀
-      rw [heq, h0]
+  · rcases eq_or_ne w v with rfl | hwv
+    · simp only [RestrictedProduct.mulSingleMonoidHom_apply,
+        RestrictedProduct.mulSingle_eq_same (G := PlaceGL n) (placeGLSubgroup n) w]
       exact tendsto_id
-    · have heq : (fun g : PlaceGL n v => restrictedPlaceGLEmbed n v g w) = fun _ => 1 := by
-        funext g
-        change (if h : w = v then h ▸ g else 1) = 1
-        simp [hwv]
-      have h0 : restrictedPlaceGLEmbed n v g₀ w = 1 := congrFun heq g₀
-      rw [heq, h0]
+    · simp only [RestrictedProduct.mulSingleMonoidHom_apply,
+        RestrictedProduct.mulSingle_eq_of_ne (G := PlaceGL n) (placeGLSubgroup n) _ hwv]
       exact tendsto_const_nhds
   · refine Filter.Eventually.of_forall fun g w hw => ?_
     have hwv : w ≠ v := by simpa using hw
-    change (if h : w = v then h ▸ g else 1) ∈ placeGLSubgroup n w
-    simp [hwv, (placeGLSubgroup n w).one_mem]
-
-/-- Canonical single-place inclusion `PlaceGL n v →* AdelicGL n K` sending `g_v`
-to the adelic matrix equal to `g_v` at `v` and `1` at all places `w ≠ v`. -/
-def placeGLEmbed (n : ℕ) (v : Place K) : PlaceGL n v →* AdelicGL n K :=
-  (adelicGLRestrictedProductEquiv n K).symm.toMonoidHom.comp (restrictedPlaceGLEmbed n v)
-
-theorem continuous_placeGLEmbed (n : ℕ) (v : Place K) :
-    Continuous (placeGLEmbed n v) :=
-  (adelicGLRestrictedProductEquiv n K).symm.continuous.comp
-    (continuous_restrictedPlaceGLEmbed n v)
+    simp [RestrictedProduct.mulSingleMonoidHom_apply,
+      RestrictedProduct.mulSingle_eq_of_ne (G := PlaceGL n) (placeGLSubgroup n) g hwv,
+      (placeGLSubgroup n w).one_mem]
 
 @[simp] theorem adelicGLEval_placeGLEmbed_same (n : ℕ) (v : Place K) (g : PlaceGL n v) :
     adelicGLEval n v (placeGLEmbed n v g) = g := by
@@ -174,10 +128,10 @@ theorem continuous_placeGLEmbed (n : ℕ) (v : Place K) :
       adelicGLRestrictedProductEquiv n K (placeGLEmbed n v g) v := rfl
   rw [heval, placeGLEmbed, MonoidHom.comp_apply]
   change (adelicGLRestrictedProductEquiv n K
-    ((adelicGLRestrictedProductEquiv n K).symm (restrictedPlaceGLEmbed n v g))) v = g
+    ((adelicGLRestrictedProductEquiv n K).symm
+      (RestrictedProduct.mulSingleMonoidHom (G := PlaceGL n) (placeGLSubgroup n) v g))) v = g
   rw [(adelicGLRestrictedProductEquiv n K).apply_symm_apply]
-  change (if h : v = v then h ▸ g else 1) = g
-  simp
+  exact RestrictedProduct.mulSingle_eq_same (G := PlaceGL n) (placeGLSubgroup n) v g
 
 @[simp] theorem adelicGLEval_placeGLEmbed_ne (n : ℕ) {v w : Place K} (hwv : w ≠ v)
     (g : PlaceGL n v) :
@@ -187,10 +141,10 @@ theorem continuous_placeGLEmbed (n : ℕ) (v : Place K) :
       adelicGLRestrictedProductEquiv n K (placeGLEmbed n v g) w := rfl
   rw [heval, placeGLEmbed, MonoidHom.comp_apply]
   change (adelicGLRestrictedProductEquiv n K
-    ((adelicGLRestrictedProductEquiv n K).symm (restrictedPlaceGLEmbed n v g))) w = 1
+    ((adelicGLRestrictedProductEquiv n K).symm
+      (RestrictedProduct.mulSingleMonoidHom (G := PlaceGL n) (placeGLSubgroup n) v g))) w = 1
   rw [(adelicGLRestrictedProductEquiv n K).apply_symm_apply]
-  change (if h : w = v then h ▸ g else 1) = 1
-  simp [hwv]
+  exact RestrictedProduct.mulSingle_eq_of_ne (G := PlaceGL n) (placeGLSubgroup n) g hwv
 
 @[simp] theorem placeGLEmbed_apply_entry_eq_single (n : ℕ) (v : Place K)
     (g : PlaceGL n v) (i j : Fin n) (hij : i ≠ j) :
@@ -303,10 +257,10 @@ abbrev lastAdjacentSwap (m : ℕ) : Equiv.Perm (Fin (m + 2)) :=
 /-- Over any field `F` and in every rank `m + 2 ≥ 2`, the mirabolic subgroup
 `mirabolicSubgroup (m + 2) F` together with the single adjacent Weyl swap
 `Gn.perm F (lastAdjacentSwap m)` generates all of `GL_{m+2}(F)` via the Bruhat
-decomposition `Gn.bruhat` (compare the rank-two `P_F` and `w` generation step in
-the proof of Theorem 11.3 of Jacquet–Langlands, *Automorphic Forms on GL(2)*,
-LNM 114 (1970), §11, and the mirabolic generation remarks in
-Cogdell–Piatetski-Shapiro, *Publ. Math. IHÉS* 79 (1994), pp. 181, 189). -/
+decomposition `Gn.bruhat` (generalizing the rank-two `P_F` and `w` generation step
+in the proof of Theorem 11.3 of Jacquet–Langlands, *Automorphic Forms on GL(2)*,
+LNM 114 (1970), §11; compare the opposite-mirabolic and parabolic generation
+remarks in Cogdell–Piatetski-Shapiro, *Publ. Math. IHÉS* 79 (1994), pp. 181, 189). -/
 theorem mirabolic_and_lastSwap_closure_eq_top (m : ℕ) (F : Type*) [Field F] :
     Subgroup.closure
       ((mirabolicSubgroup (m + 2) F : Set (GeneralLinearGroup (Fin (m + 2)) F)) ∪
@@ -402,22 +356,6 @@ theorem mirabolic_and_lastSwap_closure_eq_top (m : ℕ) (F : Type*) [Field F] :
 /-- The standard `SL_2`-Weyl element `w₂ = ((0, 1), (-1, 0))` in `GL_2(R)`. -/
 def weylElement2 (R : Type*) [CommRing R] : GeneralLinearGroup (Fin 2) R :=
   Gn.perm R (lastAdjacentSwap 0) * Gn.diag ![-1, 1]
-
-@[simp] theorem weylElement2_apply_zero_zero (R : Type*) [CommRing R] :
-    weylElement2 R 0 0 = 0 := by
-  simp [weylElement2, lastAdjacentSwap, Units.val_mul, Gn.val_diag, Gn.perm_apply]
-
-@[simp] theorem weylElement2_apply_zero_one (R : Type*) [CommRing R] :
-    weylElement2 R 0 1 = 1 := by
-  simp [weylElement2, lastAdjacentSwap, Units.val_mul, Gn.val_diag, Gn.perm_apply]
-
-@[simp] theorem weylElement2_apply_one_zero (R : Type*) [CommRing R] :
-    weylElement2 R 1 0 = -1 := by
-  simp [weylElement2, lastAdjacentSwap, Units.val_mul, Gn.val_diag, Gn.perm_apply]
-
-@[simp] theorem weylElement2_apply_one_one (R : Type*) [CommRing R] :
-    weylElement2 R 1 1 = 0 := by
-  simp [weylElement2, lastAdjacentSwap, Units.val_mul, Gn.val_diag, Gn.perm_apply]
 
 /-- Over any field `F`, `mirabolicSubgroup 2 F` together with `weylElement2 F`
 generates `GL_2(F)` (used in the proof of Theorem 11.3 of Jacquet–Langlands,
