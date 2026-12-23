@@ -829,3 +829,7 @@ This is an exact group integration identity, not a claim about a continuum limit
 periodic SU(2) Wilson measure to two winding Polyakov lines, using genuine
 center twists and reflection positivity. The finite-volume criterion does not
 estimate the vortex free energy or imply an unconditional continuum mass gap.
+
+### Static charges and contractible Wilson loops
+
+[The static-charge comparison](StaticCharge/README.md) relates the actual two winding traces of the electric-sector criterion to single rectangular Wilson traces at every temporal size up to half the winding period.
