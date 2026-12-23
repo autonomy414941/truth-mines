@@ -515,10 +515,14 @@ identifies the actual native indices with the adic ones and proves the volume
 formula with their finite product. The comparison uses the normed and adic
 completion equivalence moved to Core from the cyclic-cubic development.
 
+[Archimedean/PeriodScaling.lean](Archimedean/PeriodScaling.lean)
+is the shared scaling proof for the real and complex completed-square
+integrals used by the gauge masses and the existing scalar period APIs.
 [Adelic/DifferentialIdeal.lean](Adelic/DifferentialIdeal.lean) realizes
 the product of the finite differential scales as the absolute norm of
 the fractional ideal of minimal invariant differentials, on the
-existing idèle and ideal types. Its principal-ideal transformation
+existing idèle and ideal types. Its primewise exponent is independent
+of the chosen local minimalizing change. Its principal-ideal transformation
 does not assume an integral or minimal global equation.
 [Adelic/ModelChange.lean](Adelic/ModelChange.lean) proves actual
 pushforward equality of the corrected local Haar measures up to the

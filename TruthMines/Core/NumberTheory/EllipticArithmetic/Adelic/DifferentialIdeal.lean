@@ -7,14 +7,15 @@ public import TruthMines.Core.NumberTheory.Arith.Adele.Ideal
 /-!
 # Fractional differential ideals in the elliptic adelic volume
 
-The finite part in Conrad's Exercise 6.4 is the absolute norm of a
+The finite part in the elliptic form of Conrad's (6.3) is the absolute norm of a
 fractional ideal, not just an abstract product of positive numbers.
 At each place its exponent is the valuation of the factor expressing
 the minimal differential in terms of the differential of the given
 equation. No integral global equation or globally minimal equation
 is required. The construction uses the local invariant differential
 transformation in Tate, §§2–3, without adding a competing minimal
-discriminant design.
+discriminant design. The construction uses local minimal equations and
+smooth-reduction indices, not a schematic Néron model.
 -/
 
 @[expose] public section
@@ -32,7 +33,7 @@ open scoped Classical ENNReal BigOperators RestrictedProduct
 
 namespace TruthMines.Core.NumberTheory.EllipticArithmetic.Adelic
 
-variable {K : Type} [Field K] [NumberField K] (W : WeierstrassCurve K) [W.IsElliptic]
+variable {K : Type*} [Field K] [NumberField K] (W : WeierstrassCurve K) [W.IsElliptic]
 
 /-- The existing minimalizing choice with the residue-prime parameter inferred from the place. -/
 def gaugeMinimalizingChangeAtFinPlace (z : FinPlace K) : VariableChange (Place.fin z).Completion :=
@@ -63,16 +64,35 @@ its product with the supplied invariant differential is the lattice
 of minimal local differentials. -/
 def minimalDifferentialIdeal : (FracIdeal K)ˣ := Idele.ideal (differentialIdele W)
 
-private theorem minimalDifferentialIdeal_count (z : FinPlace K) :
+private theorem minimalDifferentialIdeal_count_chosen (z : FinPlace K) :
     FractionalIdeal.count K z (minimalDifferentialIdeal W).val =
       z.ord (gaugeMinimalizingChangeAtFinPlace W z).u := Idele.count_ideal _ z
+
+private theorem minimalizingChange_ord_eq {p : ℕ} [Fact p.Prime] (v : PPlace K p)
+    (C D : MinimalizingHeightChangeAtPPlace v W) : v.val.ord C.val.u = v.val.ord D.val.u := by
+  have h := congrArg ENNReal.toReal (finiteDifferentialScale_independent v W C D)
+  simp only [finiteDifferentialScale, ENNReal.toReal_inv, ENNReal.toReal_pow,
+    ENNReal.toReal_ofReal (norm_nonneg _)] at h
+  have hNorm : ‖C.val.u.val‖ = ‖D.val.u.val‖ :=
+    (pow_left_inj₀ (norm_nonneg _) (norm_nonneg _) v.val.deg_pos.ne').mp (inv_injective h)
+  exact (v.val.ord_eq_iff _ _).mpr (hNorm.trans (v.val.norm_eq D.val.u))
+
+/-- At every finite place the exponent of the differential ideal is the
+order of the scale of any minimalizing change, independent of all choices. -/
+theorem minimalDifferentialIdeal_count_of_minimalizingChange {p : ℕ} [Fact p.Prime]
+    (v : PPlace K p) (C : MinimalizingHeightChangeAtPPlace v W) :
+    FractionalIdeal.count K v.val (minimalDifferentialIdeal W).val = v.val.ord C.val.u := by
+  obtain ⟨z, hz⟩ := v
+  subst p
+  rw [minimalDifferentialIdeal_count_chosen]
+  exact minimalizingChange_ord_eq W ⟨z, rfl⟩ (gaugeMinimalizingChangeAt ⟨z, rfl⟩ W) C
 
 private theorem finiteScale_is_idealRadius (z : FinPlace K) :
     finiteGaugeScale W z =
       ENNReal.ofReal ((z.radius (minimalDifferentialIdeal W).val)⁻¹ ^ z.deg) := by
   have hR : z.radius (minimalDifferentialIdeal W).val = ‖(gaugeMinimalizingChangeAtFinPlace W z).u.val‖ := by
     rw [FinPlace.radius_eq _ (minimalDifferentialIdeal W).ne_zero, FinPlace.norm_eq,
-      minimalDifferentialIdeal_count]
+      minimalDifferentialIdeal_count_chosen]
   change (ENNReal.ofReal ‖(gaugeMinimalizingChangeAtFinPlace W z).u.val‖ ^ z.deg)⁻¹ = _
   rw [hR, ← ENNReal.ofReal_pow (norm_nonneg _) _, ← ENNReal.ofReal_inv_of_pos
     (pow_pos (norm_pos_iff.mpr (gaugeMinimalizingChangeAtFinPlace W z).u.ne_zero) _), inv_pow]
@@ -101,25 +121,25 @@ theorem finprod_finiteGaugeScale_eq_absNorm :
     ENNReal.ofReal_prod_of_nonneg (fun v _ ↦ pow_nonneg (inv_nonneg.mpr (v.radius_nonneg I)) _)]
   exact Finset.prod_congr rfl (fun v _ ↦ finiteScale_is_idealRadius W v)
 
-/-- Conrad's volume formula in fractional-ideal form for any global
-Weierstrass equation over any number field, with the actual adic
-Tamagawa factors at every finite place. -/
-theorem adelicTamagawaVolume_eq_differentialIdealNorm :
-    adelicTamagawaMeasure W univ =
-      adelicDiscriminantFactor K *
-        ((∏ v : InfinitePlace K, infiniteLocalGauge W v univ) *
-          ((numberFieldGlobalTamagawa W : ℝ≥0∞) *
-            ENNReal.ofReal (FractionalIdeal.absNorm (minimalDifferentialIdeal W).val : ℝ))) := by
+/-- The minimal-Weierstrass form of Conrad's (6.3): the actual adelic
+volume with smooth-reduction Tamagawa indices and the absolute norm
+of the fractional differential ideal, for any global equation. -/
+theorem adelicTamagawaVolume_eq_differentialIdealNorm {L : Type} [Field L] [NumberField L]
+    (V : WeierstrassCurve L) [V.IsElliptic] :
+    adelicTamagawaMeasure V univ =
+      adelicDiscriminantFactor L *
+        ((∏ v : InfinitePlace L, infiniteLocalGauge V v univ) *
+          ((numberFieldGlobalTamagawa V : ℝ≥0∞) *
+            ENNReal.ofReal (FractionalIdeal.absNorm (minimalDifferentialIdeal V).val : ℝ))) := by
   rw [adelicTamagawaVolume_eq_tamagawaProduct, finprod_finiteGaugeScale_eq_absNorm]
 
-private theorem differentialIdele_ord_change (A : VariableChange K) (z : FinPlace K) :
-    z.ord (gaugeMinimalizingChangeAtFinPlace (A • W) z).u +
+private theorem differentialIdeal_count_change (A : VariableChange K) (z : FinPlace K) :
+    FractionalIdeal.count K z (minimalDifferentialIdeal (A • W)).val +
         z.ord (Units.map (algebraMap K (Place.fin z).Completion) A.u) =
-      z.ord (gaugeMinimalizingChangeAtFinPlace W z).u := by
+      FractionalIdeal.count K z (minimalDifferentialIdeal W).val := by
   let : Fact z.resPrime.val.Prime := ⟨z.resPrime.property⟩
   let v : PPlace K z.resPrime.val := ⟨z, rfl⟩
   let F := v.place.Completion
-  let C := gaugeMinimalizingChangeAt v W
   let D := gaugeMinimalizingChangeAt v (A • W)
   let B : VariableChange v.place.Completion := A.map (algebraMap K F)
   have hV : B • W.baseChange F = (A • W).baseChange F :=
@@ -127,18 +147,9 @@ private theorem differentialIdele_ord_change (A : VariableChange K) (z : FinPlac
   have hEq : (D.val * B) • W.baseChange F = D.val • (A • W).baseChange F := by
     rw [mul_smul, hV]
   let E : MinimalizingHeightChangeAtPPlace v W := ⟨D.val * B, hEq.symm ▸ D.property⟩
-  have h := congrArg ENNReal.toReal (finiteDifferentialScale_independent v W E C)
-  simp only [finiteDifferentialScale, ENNReal.toReal_inv, ENNReal.toReal_pow,
-    ENNReal.toReal_ofReal (norm_nonneg _)] at h
-  have hNorm : ‖E.val.u.val‖ = ‖C.val.u.val‖ :=
-    (pow_left_inj₀ (norm_nonneg _) (norm_nonneg _) z.deg_pos.ne').mp (inv_injective h)
-  have hOrd : v.val.ord E.val.u = v.val.ord C.val.u :=
-    (v.val.ord_eq_iff _ _).mpr (hNorm.trans (v.val.norm_eq C.val.u))
-  let u : (Place.fin z).Completionˣ := D.val.u
-  let b : (Place.fin z).Completionˣ := B.u
-  let c : (Place.fin z).Completionˣ := C.val.u
-  have hu : z.ord (u * b) = z.ord c := hOrd
-  exact (z.ord_mul u b).symm.trans hu
+  rw [minimalDifferentialIdeal_count_of_minimalizingChange (A • W) v D,
+    minimalDifferentialIdeal_count_of_minimalizingChange W v E]
+  exact (z.ord_mul D.val.u B.u).symm
 
 /-- The ideal of minimal invariant differentials changes by the inverse
 principal factor when the supplied Weierstrass differential is changed. -/
@@ -149,9 +160,8 @@ theorem minimalDifferentialIdeal_mul_principal_variableChange (A : VariableChang
   intro z
   rw [Units.val_mul, FractionalIdeal.count_mul K z (minimalDifferentialIdeal (A • W)).ne_zero
     ((toPrincipalIdeal (𝓞 K) K) A.u).ne_zero,
-    minimalDifferentialIdeal_count, minimalDifferentialIdeal_count,
     ← Idele.ideal_diag, Idele.count_ideal]
-  exact differentialIdele_ord_change W A z
+  exact differentialIdeal_count_change W A z
 
 /-- The finite local scalar of a changed equation is the original scalar
 times the normalized local modulus of its scaling coefficient. This is

@@ -1,10 +1,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Adelic.DifferentialIdeal
-import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
-import Mathlib.MeasureTheory.Integral.Bochner.Basic
-import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
-import Mathlib.RingTheory.Complex
+import TruthMines.Core.NumberTheory.EllipticArithmetic.Archimedean.PeriodScaling
 
 /-!
 # Transport of the adelic Tamagawa measure under a change of equation
@@ -38,140 +35,32 @@ namespace TruthMines.Core.NumberTheory.EllipticArithmetic.Adelic
 open TruthMines.Core.NumberTheory.EllipticArithmetic.Archimedean
 open TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction
 
-private abbrev psiEval {F : Type*} [Field F] (V : WeierstrassCurve F) (x : F) : F :=
-  V.Ψ₂Sq.eval x
-
-private theorem fourCubic_change {F : Type*} [Field F]
-    (W : WeierstrassCurve F) (C : VariableChange F) (x : F) :
-    psiEval (C • W) x =
-      (C.u : F)⁻¹ ^ 6 * psiEval W ((C.u : F) ^ 2 * x + C.r) := by
-  simp [psiEval, WeierstrassCurve.Ψ₂Sq, variableChange_b₂, variableChange_b₄, variableChange_b₆,
-    Units.val_inv_eq_inv_val]
-  field_simp [C.u.ne_zero]
-  ring
-
-private theorem map_volume_realAffine (a b : ℝ) (ha : a ≠ 0) :
-    Measure.map (fun x : ℝ => a * x + b) volume =
-      ENNReal.ofReal |a⁻¹| • volume := by
-  change Measure.map ((· + b) ∘ (a * ·)) volume = _
-  rw [← Measure.map_map (measurable_add_const b) (measurable_const_mul a),
-    Real.map_volume_mul_left ha, Measure.map_smul,
-    (measurePreserving_add_right volume b).map_eq]
-  all_goals fun_prop
-
-private theorem integral_realAffine (g : ℝ → ℝ) (hg : Measurable g)
-    (a b : ℝ) (ha : a ≠ 0) :
-    (∫ x : ℝ, g (a * x + b)) = |a⁻¹| * ∫ x : ℝ, g x := by
-  have hMeas : Measurable (fun x : ℝ => a * x + b) := by fun_prop
-  calc
-    _ = ∫ x, g x ∂(Measure.map (fun x : ℝ => a * x + b) volume) :=
-      (integral_map hMeas.aemeasurable hg.aestronglyMeasurable).symm
-    _ = _ := by rw [map_volume_realAffine a b ha, integral_smul_measure,
-      ENNReal.toReal_ofReal (abs_nonneg _), smul_eq_mul]
-
 private theorem realMass_change (W : WeierstrassCurve ℝ) [W.IsElliptic] (C : VariableChange ℝ) :
     (realGaugeMeasure (C • W) univ).toReal = |(C.u : ℝ)| * (realGaugeMeasure W univ).toReal := by
-  let f (V : WeierstrassCurve ℝ) : ℝ → ℝ :=
-    {x | 0 < psiEval V x}.indicator (fun x => 2 / Real.sqrt (psiEval V x))
-  have hf (V : WeierstrassCurve ℝ) : Measurable (f V) := by
-    apply Measurable.indicator
-    · have h : Continuous (psiEval V) := V.Ψ₂Sq.continuous
-      exact (measurable_const.div (Real.continuous_sqrt.comp h).measurable)
-    · have h : Continuous (psiEval V) := V.Ψ₂Sq.continuous
-      exact measurableSet_lt measurable_const h.measurable
   have hInt (V : WeierstrassCurve ℝ) [V.IsElliptic] :
-      (realGaugeMeasure V univ).toReal = ∫ x, f V x := by
+      (realGaugeMeasure V univ).toReal =
+        ∫ x in {x : ℝ | 0 < V.Ψ₂Sq.eval x}, 2 / Real.sqrt (V.Ψ₂Sq.eval x) := by
     rw [realGaugeMeasure_univ, ENNReal.toReal_mul]
     norm_num only [ENNReal.toReal_ofNat]
-    unfold f
-    rw [integral_indicator (measurableSet_lt measurable_const V.Ψ₂Sq.continuous.measurable)]
     simp_rw [div_eq_mul_inv]
     rw [integral_const_mul]
     congr 1
     exact (integral_eq_lintegral_of_nonneg_ae
       (ae_of_all _ fun x ↦ inv_nonneg.mpr (Real.sqrt_nonneg (V.Ψ₂Sq.eval x)))
       V.Ψ₂Sq.continuous.sqrt.measurable.inv.aestronglyMeasurable).symm
-  let u : ℝ := C.u
-  have hu : u ≠ 0 := C.u.ne_zero
-  have habs : 0 < |u| := abs_pos.mpr hu
-  have hu6pos : 0 < u⁻¹ ^ 6 := by
-    rw [show u⁻¹ ^ 6 = (u⁻¹ ^ 3) ^ 2 by ring]
-    exact sq_pos_of_ne_zero (pow_ne_zero _ (inv_ne_zero hu))
-  have hsqrt : Real.sqrt (u⁻¹ ^ 6) = |u|⁻¹ ^ 3 := by
-    rw [show u⁻¹ ^ 6 = (u⁻¹ ^ 3) ^ 2 by ring, Real.sqrt_sq_eq_abs, abs_pow, abs_inv]
-  have hpt : f (C • W) = fun x => |u| ^ 3 * f W (u ^ 2 * x + C.r) := by
-    funext x
-    have hC : psiEval (C • W) x =
-        u⁻¹ ^ 6 * psiEval W (u ^ 2 * x + C.r) := fourCubic_change W C x
-    have hiff :
-        x ∈ {x | 0 < psiEval (C • W) x} ↔
-        u ^ 2 * x + C.r ∈ {x | 0 < psiEval W x} := by
-      simp only [Set.mem_ofPred_eq, hC, mul_pos_iff_of_pos_left hu6pos]
-    by_cases hx : u ^ 2 * x + C.r ∈ {x | 0 < psiEval W x}
-    · have hY : 0 < psiEval W (u ^ 2 * x + C.r) := hx
-      simp only [f, Set.indicator_of_mem hx,
-        Set.indicator_of_mem (hiff.mpr hx), hC, Real.sqrt_mul hu6pos.le, hsqrt]
-      field_simp [habs.ne', (Real.sqrt_pos_of_pos hY).ne']
-    · simp only [f, Set.indicator_of_notMem hx, Set.indicator_of_notMem (hiff.not.mpr hx),
-        mul_zero]
-  rw [hInt, hInt, hpt, integral_const_mul,
-    integral_realAffine (f W) (hf W) _ _ (pow_ne_zero _ hu), abs_inv, abs_pow]
-  field_simp [habs.ne']
-  ring
-
-
-private theorem map_volume_complexAffine (a b : ℂ) (ha : a ≠ 0) :
-    Measure.map (fun x : ℂ => a * x + b) volume =
-      ENNReal.ofReal ((‖a‖ ^ 2)⁻¹) • volume := by
-  have hD : LinearMap.det (Algebra.lmul ℝ ℂ a) = ‖a‖ ^ 2 := by
-    rw [← Algebra.norm_apply, Algebra.norm_complex_apply, Complex.normSq_eq_norm_sq]
-  have hDn : LinearMap.det (Algebra.lmul ℝ ℂ a) ≠ 0 := by
-    rw [hD]
-    exact pow_ne_zero _ (norm_ne_zero_iff.mpr ha)
-  have hm : Measure.map (a * ·) volume = ENNReal.ofReal ((‖a‖ ^ 2)⁻¹) • volume := by
-    change Measure.map (Algebra.lmul ℝ ℂ a) volume = _
-    rw [Measure.map_linearMap_addHaar_eq_smul_addHaar _ hDn, hD,
-      abs_of_nonneg (inv_nonneg.mpr (sq_nonneg _))]
-  change Measure.map ((· + b) ∘ (a * ·)) volume = _
-  rw [← Measure.map_map (measurable_add_const b) (measurable_const_mul a), hm, Measure.map_smul,
-    (measurePreserving_add_right volume b).map_eq]
-  all_goals fun_prop
-
-private theorem integral_complexAffine (g : ℂ → ℝ) (hg : Measurable g)
-    (a b : ℂ) (ha : a ≠ 0) :
-    (∫ x : ℂ, g (a * x + b)) = (‖a‖ ^ 2)⁻¹ * ∫ x : ℂ, g x := by
-  have hMeas : Measurable (fun x : ℂ => a * x + b) := by fun_prop
-  calc
-    _ = ∫ x, g x ∂(Measure.map (fun x : ℂ => a * x + b) volume) :=
-      (integral_map hMeas.aemeasurable hg.aestronglyMeasurable).symm
-    _ = _ := by rw [map_volume_complexAffine a b ha, integral_smul_measure,
-      ENNReal.toReal_ofReal (inv_nonneg.mpr (sq_nonneg _)), smul_eq_mul]
+  rw [hInt, hInt]
+  exact realCompletedSquareIntegral_variableChange W C
 
 private theorem complexMass_change (W : WeierstrassCurve ℂ) [W.IsElliptic] (C : VariableChange ℂ) :
     (complexGaugeMeasure (C • W) univ).toReal =
       ‖(C.u : ℂ)‖ ^ 2 * (complexGaugeMeasure W univ).toReal := by
-  let u : ℂ := C.u
-  have hu : u ≠ 0 := C.u.ne_zero
-  let f (V : WeierstrassCurve ℂ) (x : ℂ) := (4 : ℝ) / ‖psiEval V x‖
-  have hf : Measurable (f W) := by
-    have h : Continuous (psiEval W) := W.Ψ₂Sq.continuous
-    exact measurable_const.div h.norm.measurable
-  have hpt : f (C • W) = fun x => ‖u‖ ^ 6 * f W (u ^ 2 * x + C.r) := by
-    funext x
-    have hC : psiEval (C • W) x =
-        u⁻¹ ^ 6 * psiEval W (u ^ 2 * x + C.r) := fourCubic_change W C x
-    simp only [f, hC, norm_mul, norm_pow, norm_inv, div_eq_mul_inv, mul_inv_rev, inv_pow, inv_inv]
-    ring
   have hInt (V : WeierstrassCurve ℂ) [V.IsElliptic] :
-      (complexGaugeMeasure V univ).toReal = ∫ x, f V x := by
+      (complexGaugeMeasure V univ).toReal = ∫ x : ℂ, 4 / ‖V.Ψ₂Sq.eval x‖ := by
     rw [complexGaugeMeasure_univ_toReal]
-    simp_rw [f, psiEval, div_eq_mul_inv]
+    simp_rw [div_eq_mul_inv]
     rw [integral_const_mul]
   rw [hInt, hInt]
-  rw [hpt, integral_const_mul, integral_complexAffine (f W) hf _ _ (pow_ne_zero _ hu), norm_pow]
-  field_simp [(norm_pos_iff.mpr hu).ne']
-  ring
-
+  exact complexCompletedSquareIntegral_variableChange W C
 
 section ModelVolume
 
@@ -179,7 +68,7 @@ open NumberField
 open TruthMines.Core.NumberTheory.Arith
 open TruthMines.Core.NumberTheory.Arith.Local
 
-variable {K : Type} [Field K] [NumberField K] (W : WeierstrassCurve K) [W.IsElliptic]
+variable {K : Type*} [Field K] [NumberField K] (W : WeierstrassCurve K) [W.IsElliptic]
 
 private theorem infiniteMass_change (A : VariableChange K) (w : InfinitePlace K) :
     infiniteLocalGauge (A • W) w univ =
@@ -262,6 +151,17 @@ def pointCoordinateChange
               pointChangeHomeomorph A V P + pointChangeHomeomorph A V Q
             simp only [pointChangeHomeomorph_apply, map_add] }
 
+/-- In affine coordinates the continuous additive equivalence is precisely
+the usual Weierstrass variable substitution. -/
+theorem pointCoordinateChange_some
+    {F : Type*} [NormedField F] (V Z : WeierstrassCurve F) [V.IsElliptic] [Z.IsElliptic]
+    (A : VariableChange F) (h : A • V = Z) (x y : F) (hP : Z.toAffine.Nonsingular x y) :
+    ∃ hQ : V.toAffine.Nonsingular (variableChangeX A x) (variableChangeY A x y),
+      pointCoordinateChange V Z A h (.some x y hP) =
+        .some (variableChangeX A x) (variableChangeY A x y) hQ := by
+  subst Z
+  exact ⟨(variableChange_nonsingular_iff A V x y).1 hP, rfl⟩
+
 /-- The usual coordinate change on the actual point group at a completion. -/
 def localWeierstrassCoordinateChange (A : VariableChange K) (v : Place K) :
     NativeCompletionPoint (A • W) v ≃ₜ+ NativeCompletionPoint W v :=
@@ -275,6 +175,12 @@ def adelicWeierstrassCoordinateChange (A : VariableChange K) :
     (localWeierstrassCoordinateChange W A v).toHomeomorph, map_add' := fun P Q ↦ ?_ }
   funext v
   exact (localWeierstrassCoordinateChange W A v).map_add (P v) (Q v)
+
+/-- Componentwise description of the adelic coordinate change. -/
+@[simp] theorem adelicWeierstrassCoordinateChange_apply (A : VariableChange K)
+    (P : NativeAdelicPoint (A • W)) (v : Place K) :
+    adelicWeierstrassCoordinateChange W A P v = localWeierstrassCoordinateChange W A v (P v) :=
+  rfl
 
 private theorem localProbability_map_weierstrassCoordinateChange (A : VariableChange K) (v : Place K) :
     Measure.map (localWeierstrassCoordinateChange W A v) (adelicLocalProbability (A • W) v) =
