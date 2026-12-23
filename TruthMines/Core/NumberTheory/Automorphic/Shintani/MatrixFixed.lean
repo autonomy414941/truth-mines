@@ -21,6 +21,70 @@ open Matrix
 
 namespace TruthMines.Core.NumberTheory.Automorphic.Shintani
 
+section FixedMatrices
+
+variable {R S : Type*} [CommRing R] [CommRing S]
+
+/-- An injective coefficient map remains injective on genuine matrix units. -/
+theorem glMap_injective (i : R →+* S) (hi : Function.Injective i) (n : ℕ) :
+    Function.Injective (GeneralLinearGroup.map (n := Fin n) i) := by
+  intro X Y h
+  apply Units.ext
+  exact Matrix.map_injective hi (congrArg Units.val h)
+
+/-- Descent of fixed scalars gives descent of actual invertible matrices;
+apply it to the entries of both a matrix and its inverse. -/
+def matrixFixedGroupEquivOfScalar {n : ℕ}
+    (i : R →+* S) (hi : Function.Injective i)
+    (F : MulAut (GeneralLinearGroup (Fin n) S)) (σ : S ≃+* S)
+    (hentry : ∀ (X : GeneralLinearGroup (Fin n) S) (p q : Fin n), F X p q = σ (X p q))
+    (hσ : ∀ x : S, σ x = x ↔ ∃ a : R, i a = x) :
+    GeneralLinearGroup (Fin n) R ≃* fixedGroup F := by
+  classical
+  let f := GeneralLinearGroup.map (n := Fin n) i
+  have hf (A : GeneralLinearGroup (Fin n) R) : F (f A) = f A := by
+    apply Units.ext
+    apply Matrix.ext
+    intro p q
+    exact (hentry (f A) p q).trans ((hσ (i (A p q))).mpr ⟨A p q, rfl⟩)
+  let f' := f.codRestrict (fixedGroup F) hf
+  refine MulEquiv.ofBijective f' ⟨fun X Y h => glMap_injective i hi n (congrArg Subtype.val h), ?_⟩
+  intro X
+  let x : GeneralLinearGroup (Fin n) S := X
+  have hx : F x = x := X.property
+  have hxi : F x⁻¹ = x⁻¹ := by rw [map_inv, hx]
+  have hfix (A : GeneralLinearGroup (Fin n) S) (hA : F A = A) (p q : Fin n) :
+      ∃ a : R, i a = A p q := by
+    apply (hσ (A p q)).mp
+    rw [← hentry, hA]
+  choose a ha using hfix x hx
+  choose b hb using hfix x⁻¹ hxi
+  let A : Matrix (Fin n) (Fin n) R := a
+  let B : Matrix (Fin n) (Fin n) R := b
+  have hA : i.mapMatrix A = x.val := Matrix.ext ha
+  have hB : i.mapMatrix B = x.inv := Matrix.ext hb
+  have hAB : A * B = 1 := by
+    apply Matrix.map_injective (f := i) hi
+    change i.mapMatrix (A * B) = i.mapMatrix 1
+    rw [map_mul, hA, hB, map_one]
+    exact x.val_inv
+  have hBA : B * A = 1 := by
+    apply Matrix.map_injective (f := i) hi
+    change i.mapMatrix (B * A) = i.mapMatrix 1
+    rw [map_mul, hA, hB, map_one]
+    exact x.inv_val
+  exact ⟨⟨A,B,hAB,hBA⟩, Subtype.ext (Units.ext hA)⟩
+
+@[simp] theorem matrixFixedGroupEquivOfScalar_coe {n : ℕ}
+    (i : R →+* S) (hi : Function.Injective i)
+    (F : MulAut (GeneralLinearGroup (Fin n) S)) (σ : S ≃+* S)
+    (hentry : ∀ (X : GeneralLinearGroup (Fin n) S) (p q : Fin n), F X p q = σ (X p q))
+    (hσ : ∀ x : S, σ x = x ↔ ∃ a : R, i a = x) (A : GeneralLinearGroup (Fin n) R) :
+    (matrixFixedGroupEquivOfScalar i hi F σ hentry hσ A : GeneralLinearGroup (Fin n) S) =
+      GeneralLinearGroup.map i A := rfl
+
+end FixedMatrices
+
 variable (k E : Type*) [Field k] [Fintype k] [Field E] [Algebra k E]
 variable [Algebra.IsAlgebraic k E]
 
@@ -50,59 +114,12 @@ def matrixFixedGroupEquiv (n m : ℕ) :
     GeneralLinearGroup (Fin n) (frobFixedField k E m) ≃*
       fixedGroup ((glFrobenius k E n) ^ m) := by
   let S := frobFixedField k E m
-  let g := glFrobenius k E n
-  let f : GeneralLinearGroup (Fin n) S →* GeneralLinearGroup (Fin n) E :=
-    GeneralLinearGroup.map (algebraMap S E)
-  have hf (A : GeneralLinearGroup (Fin n) S) : (g ^ m) (f A) = f A := by
-    apply Units.ext
-    ext i j
-    change (glFrobenius k E n ^ m) (f A) i j = f A i j
-    rw [glCoefficients_pow_entry, GeneralLinearGroup.map_apply]
-    exact (mem_frobFixedField_iff k E m _).mp (A i j).property
-  let f' : GeneralLinearGroup (Fin n) S →* fixedGroup (g ^ m) := f.codRestrict _ hf
-  refine MulEquiv.ofBijective f' ⟨?_, ?_⟩
-  · intro A B he
-    have hAB := congrArg Subtype.val he
-    apply Units.ext
-    apply Matrix.ext
-    intro i j
-    have h := congrArg (fun C : GeneralLinearGroup (Fin n) E ↦ C i j) hAB
-    change f A i j = f B i j at h
-    rw [GeneralLinearGroup.map_apply, GeneralLinearGroup.map_apply] at h
-    exact (algebraMap S E).injective h
-  · intro A
-    let a : GeneralLinearGroup (Fin n) E := A
-    have ha : (g ^ m) a = a := A.property
-    have ha' : (g ^ m) a⁻¹ = a⁻¹ := by rw [map_inv, ha]
-    have entry (v : GeneralLinearGroup (Fin n) E) (hv : (g ^ m) v = v) (i j : Fin n) :
-        v i j ∈ S := by
-      change v i j ∈ frobFixedField k E m
-      rw [mem_frobFixedField_iff]
-      have he := congrArg (fun u : GeneralLinearGroup (Fin n) E ↦ u i j) hv
-      simpa only [g, glFrobenius, glCoefficients_pow_entry] using he
-    let b : Matrix (Fin n) (Fin n) S := fun i j ↦ ⟨a i j, entry a ha i j⟩
-    let bi : Matrix (Fin n) (Fin n) S := fun i j ↦ ⟨a⁻¹ i j, entry a⁻¹ ha' i j⟩
-    let ι : Matrix (Fin n) (Fin n) S →+* Matrix (Fin n) (Fin n) E :=
-      (algebraMap S E).mapMatrix
-    have hι : Function.Injective ι := by
-      intro U V h
-      apply Matrix.ext
-      intro i j
-      exact (algebraMap S E).injective (congrFun (congrFun h i) j)
-    have hb : ι b = (a : Matrix (Fin n) (Fin n) E) := rfl
-    have hbi : ι bi = ((a⁻¹ : GeneralLinearGroup (Fin n) E) : Matrix (Fin n) (Fin n) E) := rfl
-    have hri : b * bi = 1 := by
-      apply hι
-      rw [map_mul, hb, hbi, map_one]
-      exact a.val_inv
-    have hli : bi * b = 1 := by
-      apply hι
-      rw [map_mul, hb, hbi, map_one]
-      exact a.inv_val
-    let B : GeneralLinearGroup (Fin n) S := ⟨b, bi, hri, hli⟩
-    refine ⟨B, Subtype.ext ?_⟩
-    change f B = a
-    exact Units.ext hb
+  let φ := (FiniteField.frobeniusAlgEquivOfAlgebraic k E ^ m).toRingEquiv
+  refine matrixFixedGroupEquivOfScalar (algebraMap S E) (algebraMap S E).injective
+    (glFrobenius k E n ^ m) φ (glCoefficients_pow_entry n _ m) (fun x => ?_)
+  change ((FiniteField.frobeniusAlgEquivOfAlgebraic k E ^ m) x = x) ↔ _
+  rw [← mem_frobFixedField_iff]
+  exact ⟨fun hx => ⟨⟨x,hx⟩,rfl⟩, by rintro ⟨a,rfl⟩; exact a.property⟩
 
 /-- The fixed-group equivalence is the native coefficient embedding. -/
 theorem matrixFixedGroupEquiv_apply (n m : ℕ)

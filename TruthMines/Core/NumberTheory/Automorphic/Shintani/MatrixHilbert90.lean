@@ -26,6 +26,18 @@ open scoped BigOperators
 
 namespace TruthMines.Core.NumberTheory.Automorphic.Shintani
 
+/-- Scalar matrices commute with taking a matrix entrywise ring automorphism. -/
+theorem matrixScalar_aut_comp {S : Type*} [CommRing S] {n : ℕ} (σ : S ≃+* S) :
+    (algebraMap S (Matrix (Fin n) (Fin n) S)).comp σ.toRingHom =
+      σ.toRingHom.mapMatrix.comp (algebraMap S (Matrix (Fin n) (Fin n) S)) := by
+  apply RingHom.ext
+  intro c
+  ext i j
+  change (algebraMap S (Matrix (Fin n) (Fin n) S) (σ c)) i j =
+    ((algebraMap S (Matrix (Fin n) (Fin n) S) c).map σ.toRingHom) i j
+  simp only [Matrix.map_apply, Matrix.algebraMap_matrix_apply, Algebra.algebraMap_self]
+  split <;> simp
+
 section Coefficients
 
 variable {k L : Type*} [CommRing k] [CommRing L] [Algebra k L]

@@ -7,7 +7,7 @@ public import TruthMines.Core.NumberTheory.Automorphic.Shintani.FiniteWeights
 # The principal-congruence norm correspondence
 
 The proposition below specifies the principal-congruence case of
-Scholze, Proposition 2.1. It is a specification, not a proof.
+Scholze, Proposition 2.1. The proof and reduction maps are in `Norm`.
 -/
 
 @[expose] public section

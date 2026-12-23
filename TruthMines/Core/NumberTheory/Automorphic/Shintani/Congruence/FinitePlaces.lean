@@ -6,7 +6,7 @@ public import TruthMines.Core.NumberTheory.Arith.Place.Unramified
 public import TruthMines.Core.NumberTheory.Automorphic.Shintani.FinitePlaceCompatibility
 public import Mathlib.FieldTheory.Galois.NormalBasis
 public import Mathlib.FieldTheory.Finite.GaloisField
-import Mathlib.Topology.Algebra.OpenSubgroup
+import Mathlib.RingTheory.Ideal.Quotient.Index
 
 /-!
 # Unramified finite-place congruence rings
@@ -58,24 +58,10 @@ theorem actual_unramified_full_residue_degree
 
 theorem actual_finite_congruence_ring (v : FinPlace K) (m : ℕ) :
     Finite (integers v.place.Completion ⧸ maximalIdeal (integers v.place.Completion) ^ m) := by
-  let R := integers v.place.Completion
-  let I : Ideal R := maximalIdeal R ^ m
-  let π : R := integerUniformizer v
-  have hπ : π ∈ maximalIdeal R := by
-    apply mem_maximalIdeal_iff_norm.mpr
-    exact residue_eq_zero_iff_norm.mp ((residue_eq_zero_iff_dvd_integerUniformizer v π).mpr (dvd_refl π))
-  have hπ0 : π ≠ 0 := by
-    intro h0
-    have hh := norm_integerUniformizer_pow v 1
-    change ‖((π : R) : v.place.Completion) ^ (1 : ℕ)‖ = _ at hh
-    rw [h0] at hh
-    simp only [pow_one, ZeroMemClass.coe_zero, norm_zero] at hh
-    exact (zpow_pos v.step_pos _).ne' hh.symm
-  have hI : I ≠ ⊥ := by
-    intro hzero
-    have hp : π ^ m ∈ I := Ideal.pow_mem_pow hπ m
-    exact (pow_ne_zero m hπ0) ((Submodule.mem_bot R).mp (hzero ▸ hp))
-  exact AddSubgroup.quotient_finite_of_isOpen I.toAddSubgroup (isOpen_ideal hI)
+  let M := maximalIdeal (integers v.place.Completion)
+  let : Finite (integers v.place.Completion ⧸ M) :=
+    inferInstanceAs (Finite (res v.place.Completion))
+  exact Ideal.finite_quotient_pow (IsNoetherian.noetherian M) m
 
 end
 
@@ -193,6 +179,30 @@ def actualResidueFrobHom (hw : (Place.fin w).comap (algebraMap K L) = Place.fin 
       obtain ⟨z, rfl⟩ := residue_surjective x
       exact congrArg (residue _) (DFunLike.congr_fun ((actualIntegerFrobHom hw).map_mul g h) z) }
 
+/-- The given arithmetic Frobenius induces the finite-field q-power
+automorphism, on the actual completion's residue fields. -/
+theorem actualResidueFrobHom_arithmetic
+    (hw : (Place.fin w).comap (algebraMap K L) = Place.fin v)
+    {g : Gal(L/K)} (hg : IsArithFrobAt (𝓞 K) g w.asIdeal) :
+    letI := Place.mapAlgebra (algebraMap K L) hw
+    letI : Fintype (res v.place.Completion) := Fintype.ofFinite _
+    letI : Module.Finite (res v.place.Completion) (res w.place.Completion) := Module.Finite.of_finite
+    letI : Algebra.IsAlgebraic (res v.place.Completion) (res w.place.Completion) :=
+      Algebra.IsAlgebraic.of_finite _ _
+    actualResidueFrobHom hw ⟨g, FinPlace.mem_stabilizer_of_isArithFrobAt hg⟩ =
+      FiniteField.frobeniusAlgEquivOfAlgebraic (res v.place.Completion) (res w.place.Completion) := by
+  let := Place.mapAlgebra (algebraMap K L) hw
+  let : Fintype (res v.place.Completion) := Fintype.ofFinite _
+  let : Module.Finite (res v.place.Completion) (res w.place.Completion) := Module.Finite.of_finite
+  let : Algebra.IsAlgebraic (res v.place.Completion) (res w.place.Completion) :=
+    Algebra.IsAlgebraic.of_finite _ _
+  apply AlgEquiv.ext
+  intro x
+  obtain ⟨z, rfl⟩ := residue_surjective x
+  have h := actualIntegerFrob_residue hw hg z
+  rw [Nat.card_eq_fintype_card] at h
+  exact h
+
 variable [IsGalois K L]
 
 theorem actualResidueFrobHom_bijective
@@ -210,13 +220,8 @@ theorem actualResidueFrobHom_bijective
   let : IsGalois k l := inferInstance
   obtain ⟨g, hg⟩ := FinPlace.exists_isArithFrobAt K w
   let g₀ : stabilizer Gal(L/K) (Place.fin w) := ⟨g, FinPlace.mem_stabilizer_of_isArithFrobAt hg⟩
-  have hF : actualResidueFrobHom hw g₀ = FiniteField.frobeniusAlgEquivOfAlgebraic k l := by
-    apply AlgEquiv.ext
-    intro x
-    obtain ⟨z, rfl⟩ := residue_surjective x
-    have hh := actualIntegerFrob_residue hw hg z
-    rw [Nat.card_eq_fintype_card] at hh
-    exact hh
+  have hF : actualResidueFrobHom hw g₀ = FiniteField.frobeniusAlgEquivOfAlgebraic k l :=
+    actualResidueFrobHom_arithmetic hw hg
   have hs : Function.Surjective (actualResidueFrobHom hw) := by
     intro σ
     obtain ⟨t, ht⟩ := (FiniteField.bijective_frobeniusAlgEquivOfAlgebraic_pow k l).2 σ
