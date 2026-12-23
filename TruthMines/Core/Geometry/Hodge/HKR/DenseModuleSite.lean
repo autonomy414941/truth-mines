@@ -16,7 +16,9 @@ sheaves is Mathlib's dense-subsite comparison; scalar actions and linearity
 are reconstructed and checked on the basis. In the Zariski HKR comparison
 this permits transport over the structure sheaf, not just as abelian sheaves.
 
-See SGA 4 III, 4.1 and Stacks Project, Tag 0GZY for the Zariski instance.
+See SGA 4 III, 4.1 and Stacks Project, Lemma 7.29.1 (Tag 03A0), for the
+site comparison. The opening discussion of Stacks Project, §36.41
+(Tag 0GZY), identifies the affine and ordinary ringed Zariski topoi.
 -/
 
 @[expose] public noncomputable section

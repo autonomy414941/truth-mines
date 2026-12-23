@@ -19,12 +19,12 @@ global Todd-corrected operation, or global derived splitting is asserted.
 
 @[expose] public noncomputable section
 
-open CategoryTheory AlgebraicGeometry Opposite
-open scoped MonoidalCategory
+open CategoryTheory CategoryTheory.Abelian AlgebraicGeometry Opposite
+open scoped MonoidalCategory TensorProduct ModuleCat.Algebra
 
 namespace TruthMines.Core.Geometry.Hodge.Hochschild.ZariskiHKR
 
-open DenseModuleSite
+open DenseModuleSite TruthMines.Core.Geometry.Hodge.Hochschild
 
 universe u
 
@@ -36,19 +36,19 @@ def ordinaryModuleEquiv (X : Scheme.{u}) : SheafOfModules (siteRingSheaf X) ≌ 
 
 variable {X S : Scheme.{u}} (f : X ⟶ S) [IsAffine S] [Smooth f]
 
-/-- Diagonal Tor on ordinary Zariski opens. -/
+/-- The ordinary module sheaf extending the chartwise diagonal Tor modules. -/
 def ordinaryTor (n : ℕ) : X.Modules :=
   (ordinaryModuleEquiv X).functor.obj (nativeZariskiSheaf f n)
 
-/-- Exterior Kähler forms on ordinary Zariski opens. -/
+/-- The ordinary module sheaf extending the chartwise exterior Kähler modules. -/
 def ordinaryForms (n : ℕ) : X.Modules :=
   (ordinaryModuleEquiv X).functor.obj (formsZariskiSheaf f n)
 
-/-- Diagonal Ext on ordinary Zariski opens. -/
+/-- The ordinary module sheaf extending the chartwise diagonal Ext modules. -/
 def ordinaryExt (n : ℕ) : X.Modules :=
   (ordinaryModuleEquiv X).functor.obj (siteExtSheaf f n)
 
-/-- Dual exterior Kähler forms on ordinary Zariski opens. -/
+/-- The ordinary module sheaf extending the chartwise dual exterior Kähler modules. -/
 def ordinaryPolyDual (n : ℕ) : X.Modules :=
   (ordinaryModuleEquiv X).functor.obj (sitePolyDualSheaf f n)
 
@@ -64,6 +64,79 @@ def ordinaryExtHKRIso (n : ℕ) : ordinaryExt f n ≅ ordinaryPolyDual f n :=
 of the standard tensor presheaf. -/
 abbrev ordinaryTensor (X : Scheme.{u}) (M N : X.Modules) : X.Modules :=
   sheafTensor X.sheaf M N
+
+/-- Recover chart sections of an extended module, by an isomorphism over the
+actual section ring, not only by an additive comparison. -/
+def ordinarySectionsIso (X : Scheme.{u}) (M : SheafOfModules (siteRingSheaf X))
+    (U : X.AffineZariskiSite) :
+    ((ordinaryModuleEquiv X).functor.obj M).val.obj (op U.toOpens) ≅ M.val.obj (op U) :=
+  (PresheafOfModules.evaluation (siteRingSheaf X).obj (op U)).mapIso
+    ((SheafOfModules.forget (siteRingSheaf X)).mapIso ((ordinaryModuleEquiv X).unitIso.app M).symm)
+
+/-- Sections of the ordinary Tor extension on a genuine affine chart. -/
+abbrev ordinaryTorSectionsIso (n : ℕ) (U : X.AffineZariskiSite) :
+    (ordinaryTor f n).val.obj (op U.toOpens) ≅ nativeSections f n U :=
+  ordinarySectionsIso X (nativeZariskiSheaf f n) U
+
+/-- Sections of the ordinary Ext extension on a genuine affine chart. -/
+abbrev ordinaryExtSectionsIso (n : ℕ) (U : X.AffineZariskiSite) :
+    (ordinaryExt f n).val.obj (op U.toOpens) ≅ extSections f U n :=
+  ordinarySectionsIso X (siteExtSheaf f n) U
+
+/-- Sections of the extended exterior Kähler module on an affine chart. -/
+abbrev ordinaryFormsSectionsIso (n : ℕ) (U : X.AffineZariskiSite) :
+    (ordinaryForms f n).val.obj (op U.toOpens) ≅ (siteFormsPresheaf f n).obj (op U) :=
+  ordinarySectionsIso X (formsZariskiSheaf f n) U
+
+/-- Sections of the extended dual exterior Kähler module on an affine chart. -/
+abbrev ordinaryPolyDualSectionsIso (n : ℕ) (U : X.AffineZariskiSite) :
+    (ordinaryPolyDual f n).val.obj (op U.toOpens) ≅ (sitePolyDual f n).obj (op U) :=
+  ordinarySectionsIso X (sitePolyDualSheaf f n) U
+
+/-- Canonical isomorphism of ordinary sheaf tensors induced by two module isomorphisms. -/
+def ordinaryTensorIso (X : Scheme.{u}) {M N M' N' : X.Modules}
+    (e : M ≅ M') (g : N ≅ N') : ordinaryTensor X M N ≅ ordinaryTensor X M' N' :=
+  sheafTensorIso X.sheaf e g
+
+/-- The unit sends a tensor of sections into sections of the sheaf tensor.
+It is not asserted to be an isomorphism on arbitrary opens. -/
+def ordinaryTensorUnitAt (X : Scheme.{u}) (M N : X.Modules) (V : TopologicalSpace.Opens X) :
+    (sectionTensor X.sheaf M N).obj (op V) ⟶ (ordinaryTensor X M N).val.obj (op V) :=
+  ((moduleSheafifyAdj X.sheaf).unit.app (sectionTensor X.sheaf M N)).app (op V)
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Evaluating a transported pairing on a chart recovers the original
+pairing on the corresponding two chart sections. -/
+theorem ordinaryPairing_tmul (X : Scheme.{u}) (U : X.AffineZariskiSite)
+    {M N Q : SheafOfModules (siteRingSheaf X)}
+    (h : Presheaf.IsSheaf (Scheme.AffineZariskiSite.grothendieckTopology X)
+      (sectionTensor (siteCommRingSheaf X) M N).presheaf)
+    (p : pointwiseTensorSheaf (siteCommRingSheaf X) M N h ⟶ Q)
+    (x : M.val.obj (op U)) (y : N.val.obj (op U)) :
+    let E := ordinaryModuleEquiv X
+    let G := Scheme.AffineZariskiSite.toOpensFunctor X
+    (ordinarySectionsIso X Q U).hom
+      (((denseTensorPresentation G X.sheaf M N h).inv ≫ E.functor.map p).val.app (op U.toOpens)
+        (ordinaryTensorUnitAt X (E.functor.obj M) (E.functor.obj N) U.toOpens
+          ((ordinarySectionsIso X M U).inv x ⊗ₜ[affineSectionRing U] (ordinarySectionsIso X N U).inv y))) =
+      p.val.app (op U) (x ⊗ₜ[affineSectionRing U] y) := by
+  let E := ordinaryModuleEquiv X
+  let G := Scheme.AffineZariskiSite.toOpensFunctor X
+  let t := denseTensorAtBasis G X.sheaf M N h
+  let q := (denseTensorPresentation G X.sheaf M N h).inv ≫ E.functor.map p
+  let z := x ⊗ₜ[affineSectionRing U] y
+  have h₀ := denseTensorPresentation_pairing G X.sheaf M N Q h p
+  have he := congrArg (fun a : pointwiseTensorSheaf (siteCommRingSheaf X) M N h ⟶ Q =>
+    a.val.app (op U) z) h₀
+  have hd : t.hom.val.app (op U) z =
+      ordinaryTensorUnitAt X (E.functor.obj M) (E.functor.obj N) U.toOpens
+        ((ordinarySectionsIso X M U).inv x ⊗ₜ[affineSectionRing U] (ordinarySectionsIso X N U).inv y) :=
+    denseTensorAtBasis_tmul G X.sheaf M N h (op U) x y
+  change (ordinarySectionsIso X Q U).hom (q.val.app (op U.toOpens) (t.hom.val.app (op U) z)) =
+    p.val.app (op U) z at he
+  change (ordinarySectionsIso X Q U).hom (q.val.app (op U.toOpens) _) = p.val.app (op U) z
+  exact (congrArg (fun a => (ordinarySectionsIso X Q U).hom (q.val.app (op U.toOpens) a))
+    hd.symm).trans he
 
 set_option backward.isDefEq.respectTransparency false in
 /-- The ordinary tensor of the native cap inputs, identified with the
@@ -123,7 +196,7 @@ theorem ordinaryCapInput_natural (i k : ℕ) :
     (ordinaryModuleEquiv X).functor.map (capSheafTensorHKR f i k).hom ≫
       (ordinaryContractionInput f i k).hom =
     (ordinaryCapInput f i k).hom ≫
-      (sheafTensorIso X.sheaf (ordinaryExtHKRIso f i) (ordinaryHKRIso f (i + k))).hom :=
+      (ordinaryTensorIso X (ordinaryExtHKRIso f i) (ordinaryHKRIso f (i + k))).hom :=
   denseTensorPresentation_natural (Scheme.AffineZariskiSite.toOpensFunctor X) X.sheaf
     (siteExtHKRSheafIso f i) (zariskiHKRSheafIso f (i + k))
     (siteCapTensorSheaf f i k).isSheaf (siteContractionTensorSheaf f i k).isSheaf
@@ -133,7 +206,7 @@ theorem ordinaryYonedaInput_natural (i j : ℕ) :
     (ordinaryModuleEquiv X).functor.map (yonedaSheafTensorHKR f i j).hom ≫
       (ordinaryWedgeInput f i j).hom =
     (ordinaryYonedaInput f i j).hom ≫
-      (sheafTensorIso X.sheaf (ordinaryExtHKRIso f i) (ordinaryExtHKRIso f j)).hom :=
+      (ordinaryTensorIso X (ordinaryExtHKRIso f i) (ordinaryExtHKRIso f j)).hom :=
   denseTensorPresentation_natural (Scheme.AffineZariskiSite.toOpensFunctor X) X.sheaf
     (siteExtHKRSheafIso f i) (siteExtHKRSheafIso f j)
     (siteYonedaTensorSheaf f i j).isSheaf (siteWedgeTensorSheaf f i j).isSheaf
@@ -142,7 +215,7 @@ set_option backward.isDefEq.respectTransparency false in
 /-- The native cap versus exterior contraction square in the actual category
 of modules over the ordinary Zariski structure sheaf. -/
 theorem ordinaryZariskiHKRCapSquare (i k : ℕ) :
-    (sheafTensorIso X.sheaf (ordinaryExtHKRIso f i) (ordinaryHKRIso f (i + k))).hom ≫
+    (ordinaryTensorIso X (ordinaryExtHKRIso f i) (ordinaryHKRIso f (i + k))).hom ≫
       ordinaryContraction f i k =
     ordinaryCap f i k ≫ (ordinaryHKRIso f k).hom := by
   apply (cancel_epi (ordinaryCapInput f i k).hom).mp
@@ -154,12 +227,50 @@ set_option backward.isDefEq.respectTransparency false in
 /-- The native Yoneda versus exterior wedge square in the actual category of
 modules over the ordinary Zariski structure sheaf. -/
 theorem ordinaryZariskiHKRYonedaSquare (i j : ℕ) :
-    (sheafTensorIso X.sheaf (ordinaryExtHKRIso f i) (ordinaryExtHKRIso f j)).hom ≫ ordinaryWedge f i j =
+    (ordinaryTensorIso X (ordinaryExtHKRIso f i) (ordinaryExtHKRIso f j)).hom ≫ ordinaryWedge f i j =
     ordinaryYoneda f i j ≫ (ordinaryExtHKRIso f (i + j)).hom := by
   apply (cancel_epi (ordinaryYonedaInput f i j).hom).mp
   rw [← Category.assoc, ← ordinaryYonedaInput_natural f i j]
   simp only [ordinaryWedge, ordinaryYoneda, Category.assoc, Iso.hom_inv_id_assoc, ordinaryExtHKRIso,
     Functor.mapIso_hom, ← Functor.map_comp, siteYonedaHKRSquare]
 
+set_option maxHeartbeats 500000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- On affine sections, the ordinary action sends a genuine sheaf-tensor
+generator to the native diagonal-Tor cap value. -/
+theorem ordinaryCap_on_affine (U : X.AffineZariskiSite) (i k : ℕ)
+    (x : extSections f U i) (w : nativeSections f (i + k) U) :
+    letI := siteGroundAlgebra f U
+    (ordinaryTorSectionsIso f k U).hom
+      ((ordinaryCap f i k).val.app (op U.toOpens)
+        (ordinaryTensorUnitAt X (ordinaryExt f i) (ordinaryTor f (i + k)) U.toOpens
+          ((ordinaryExtSectionsIso f i U).inv x ⊗ₜ[affineSectionRing U]
+            (ordinaryTorSectionsIso f (i + k) U).inv w))) =
+    relativeCap (baseGlobalSections S) (affineSectionRing U) x
+      (rfl : i + k = i + k) w := by
+  let := siteGroundAlgebra f U
+  have h := ordinaryPairing_tmul X U (M := siteExtSheaf f i)
+    (N := nativeZariskiSheaf f (i + k)) (Q := nativeZariskiSheaf f k)
+    (siteCapTensorSheaf f i k).isSheaf (siteCapSheaf f i k) x w
+  exact h.trans (siteCapPresheaf_tmul f U i k x w)
+
+set_option maxHeartbeats 500000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- On affine sections, ordinary Yoneda multiplication evaluates a genuine
+sheaf-tensor generator to the native Yoneda composite. -/
+theorem ordinaryYoneda_on_affine (U : X.AffineZariskiSite) (i j : ℕ)
+    (x : extSections f U i) (y : extSections f U j) :
+    letI := siteGroundAlgebra f U
+    (ordinaryExtSectionsIso f (i + j) U).hom
+      ((ordinaryYoneda f i j).val.app (op U.toOpens)
+        (ordinaryTensorUnitAt X (ordinaryExt f i) (ordinaryExt f j) U.toOpens
+          ((ordinaryExtSectionsIso f i U).inv x ⊗ₜ[affineSectionRing U]
+            (ordinaryExtSectionsIso f j U).inv y))) =
+    x.comp y (rfl : i + j = i + j) := by
+  let := siteGroundAlgebra f U
+  have h := ordinaryPairing_tmul X U (M := siteExtSheaf f i)
+    (N := siteExtSheaf f j) (Q := siteExtSheaf f (i + j))
+    (siteYonedaTensorSheaf f i j).isSheaf (siteYonedaSheaf f i j) x y
+  exact h.trans (siteYonedaPresheaf_tmul f U i j x y)
 
 end TruthMines.Core.Geometry.Hodge.Hochschild.ZariskiHKR

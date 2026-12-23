@@ -585,9 +585,10 @@ identify these binary pairings under HKR in all degrees, with no
 extra sign or factorial in the native formulas.
 
 This is the graded chartwise Ext/Tor comparison, with its module-sheaf
-descent and compatibility, over an arbitrary affine base. Only the
-additive HKR isomorphism is carried to ordinary opens here. The
-chart-built sheaf is not yet compared with the intrinsic Ext sheaf on
+descent and compatibility, over an arbitrary affine base. These modules
+provide the additive comparison on ordinary opens; the structure-sheaf
+comparison and the corresponding operations are below. The chart-built
+sheaf is not compared with the intrinsic Ext sheaf on
 the scheme fiber product. No full graded module laws, signed bar cup,
 global derived or Dolbeault hypercohomology, or Todd correction are
 asserted.
@@ -608,9 +609,12 @@ not the assertion proved here.
 [OrdinaryZariskiHKR.lean](HKR/OrdinaryZariskiHKR.lean) lifts the
 chartwise constructions to the actual category `X.Modules` for every
 smooth `X ⟶ S` with affine `S`. Restriction of the module sheaves to
-the genuine affine Zariski basis gives back the chart models. The
-vertical HKR isomorphisms are linear for the ordinary structure
-sheaf, not merely additive.
+the genuine affine Zariski basis gives back the chart models by
+module isomorphisms over each affine section ring. The ordinary
+forms and duals here are extensions of the existing chartwise
+Kähler modules, not separately constructed sheaves on arbitrary
+opens. The vertical HKR isomorphisms are linear for the usual
+structure sheaf, not merely additive.
 
 The sources of the cap and Yoneda maps are the sheafifications of
 the actual presheaf tensors. Their comparison with the already
@@ -618,16 +622,28 @@ sheafy basis tensors is induced by the sheafification unit and is
 natural. Thus `ZariskiHKR.ordinaryZariskiHKRCapSquare` and
 `ZariskiHKR.ordinaryZariskiHKRYonedaSquare` identify native cap and
 Yoneda with exterior contraction and wedge in the usual module
-category in every degree. No pointwise tensor formula on general
-open sets is assumed.
+category in every degree. Under the chart section isomorphisms,
+`ordinaryCap_on_affine` and `ordinaryYoneda_on_affine` compute
+the value of each pairing on the image of a pure tensor under the
+sheafification unit: it is the original diagonal cap value or
+Yoneda composite, respectively. No pointwise tensor formula on
+general open sets is assumed.
 
-For the comparison of the ringed sites, see [Stacks, Tag
-0GZY](https://stacks.math.columbia.edu/tag/0GZY) and SGA 4, Exp. III,
-4.1. General formal comparisons also exist in
+For the comparison lemma, see [Stacks, Lemma 7.29.1, Tag
+03A0](https://stacks.math.columbia.edu/tag/03A0) and SGA 4, Exp. III,
+4.1. The opening discussion of [Stacks, §36.41, Tag
+0GZY](https://stacks.math.columbia.edu/tag/0GZY) identifies the
+affine and ordinary ringed Zariski topoi; [Stacks, Tag
+01CA](https://stacks.math.columbia.edu/tag/01CA) gives the
+ordinary module tensor by sheafification. General formal
+comparisons also exist in
 [StacksFrontier's module descent](https://github.com/AxiomMath/Stacks/blob/d759079eeb1f37f8ae49e7c725b6b6838ac64a9e/StacksFrontier/Algebra/Category/ModuleCat/Sheaf/DenseSubsiteModules.lean)
 and [tensor restriction](https://github.com/AxiomMath/Stacks/blob/d759079eeb1f37f8ae49e7c725b6b6838ac64a9e/StacksFrontier/Algebra/Category/ModuleCat/Sheaf/DenseSubsiteSheafTensor.lean).
 The auxiliary comparison here only uses the pinned Mathlib and is
 included to connect the existing chartwise diagonal algebra to
-these two ordinary Zariski squares. It does not identify the
+these two ordinary Zariski squares. This supplies linear maps of
+the sheaves used as coefficients for derived global sections. A
+comparison with the induced operations on Dolbeault/Hodge
+cohomology remains separate. The result does not identify the
 chart-built objects with derived internal Ext on the fiber product
 or assert a global derived splitting or Todd-corrected comparison.

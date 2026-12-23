@@ -19,7 +19,7 @@ cocontinuity from the sheafification unit on the large site.
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Functor Opposite
-open scoped MonoidalCategory
+open scoped MonoidalCategory TensorProduct
 
 namespace TruthMines.Core.Geometry.Hodge.Hochschild.ZariskiHKR.DenseModuleSite
 
@@ -349,6 +349,75 @@ theorem denseTensorPresentation_natural {M N M' N' : Mod₀} (e : M ≅ M') (g :
   rw [← Category.assoc, ← Functor.map_comp, denseTensorAtBasis_natural G R e g h h',
     Functor.map_comp, Category.assoc, hn, Category.assoc]
   rfl
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Restricting the comparison recovers the basis map via the equivalence unit. -/
+theorem denseTensorPresentation_unit (M N : Mod₀)
+    (h : Presheaf.IsSheaf J (sectionTensor S₀ M N).presheaf) :
+    (E₀).unit.app (pointwiseTensorSheaf S₀ M N h) ≫
+        (E₀).inverse.map (denseTensorPresentation G R M N h).hom =
+      (denseTensorAtBasis G R M N h).hom := by
+  let E := E₀
+  let T := pointwiseTensorSheaf S₀ M N h
+  let Y := sheafTensor R (E.functor.obj M) (E.functor.obj N)
+  let t := (denseTensorAtBasis G R M N h).hom
+  change E.unit.app T ≫ E.inverse.map (E.functor.map t ≫ E.counit.app Y) = t
+  rw [Functor.map_comp, ← Category.assoc, E.unit_naturality t, Category.assoc,
+    E.unit_inverse_comp Y, Category.comp_id]
+
+set_option backward.isDefEq.respectTransparency false in
+/-- After restriction, the transported pairing recovers the original pairing,
+under the canonical tensor comparison and the target comparison. -/
+theorem denseTensorPresentation_pairing (M N Q : Mod₀)
+    (h : Presheaf.IsSheaf J (sectionTensor S₀ M N).presheaf)
+    (p : pointwiseTensorSheaf S₀ M N h ⟶ Q) :
+    (denseTensorAtBasis G R M N h).hom ≫
+        (E₀).inverse.map ((denseTensorPresentation G R M N h).inv ≫ (E₀).functor.map p) ≫
+        (E₀).unitInv.app Q = p := by
+  let E := E₀
+  let T := pointwiseTensorSheaf S₀ M N h
+  let t := (denseTensorAtBasis G R M N h).hom
+  let c := denseTensorPresentation G R M N h
+  let p' := c.inv ≫ E.functor.map p
+  change t ≫ E.inverse.map p' ≫ E.unitInv.app Q = p
+  have hmap : E.inverse.map c.hom ≫ E.inverse.map p' = E.inverse.map (E.functor.map p) := by
+    rw [← Functor.map_comp, show c.hom ≫ p' = E.functor.map p from c.hom_inv_id_assoc _]
+  have ht : t = E.unit.app T ≫ E.inverse.map c.hom := (denseTensorPresentation_unit G R M N h).symm
+  rw [ht]
+  change (E.unit.app T ≫ E.inverse.map c.hom) ≫ E.inverse.map p' ≫ E.unitInv.app Q = p
+  rw [Category.assoc, ← Category.assoc (E.inverse.map c.hom), hmap,
+    ← Category.assoc, E.unit_naturality p, Category.assoc]
+  simp only [Equivalence.unit, Equivalence.unitInv, Iso.hom_inv_id_app]
+  change p ≫ 𝟙 Q = p
+  exact Category.comp_id p
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The basis comparison sends a pure tensor to the actual sheafification unit
+on the two lifted chart sections. -/
+theorem denseTensorAtBasis_tmul (M N : Mod₀)
+    (h : Presheaf.IsSheaf J (sectionTensor S₀ M N).presheaf)
+    (U : Cᵒᵖ) (x : M.val.obj U) (y : N.val.obj U) :
+    (denseTensorAtBasis G R M N h).hom.val.app U
+      (x ⊗ₜ[(smallCommRing (J := J) G R).obj.obj U] y) =
+    ((moduleSheafifyAdj R).unit.app
+      (sectionTensor R ((E₀).functor.obj M) ((E₀).functor.obj N))).app (G.op.obj U)
+        (((E₀).unit.app M).val.app U x ⊗ₜ[R.obj.obj (G.op.obj U)] ((E₀).unit.app N).val.app U y) := by
+  let E := E₀
+  let a := E.unitIso.app M
+  let b := E.unitIso.app N
+  let u := ((moduleSheafifyAdj R).unit.app (sectionTensor R (E.functor.obj M) (E.functor.obj N))).app
+    (G.op.obj U)
+  have ht : (sectionTensorIso S₀ a b).hom.app U
+        (x ⊗ₜ[(smallCommRing (J := J) G R).obj.obj U] y) =
+      (a.hom.val.app U x ⊗ₜ[R.obj.obj (G.op.obj U)] b.hom.val.app U y) := by
+    let A := (smallCommRing (J := J) G R).obj.obj U
+    change (MonoidalCategory.tensorHom (C := ModuleCat A) (a.hom.val.app U) (b.hom.val.app U))
+      (x ⊗ₜ[A] y) = _
+    exact ModuleCat.MonoidalCategory.tensorHom_tmul (R := A) (a.hom.val.app U) (b.hom.val.app U) x y
+  change u ((sectionTensorIso S₀ a b).hom.app U
+    (x ⊗ₜ[(smallCommRing (J := J) G R).obj.obj U] y)) = _
+  exact congrArg (fun z => u z) ht
+
 
 end Presentation
 

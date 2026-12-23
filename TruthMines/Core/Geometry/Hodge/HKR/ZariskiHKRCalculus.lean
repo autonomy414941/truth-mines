@@ -307,7 +307,8 @@ def hkrWedge (i j : ℕ) : siteWedgeTensorSheaf f i j ⟶ sitePolyDualSheaf f (i
   (yonedaSheafTensorHKR f i j).inv ≫ siteYonedaSheaf f i j ≫ (siteExtHKRSheafIso f (i + j)).hom
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem siteCapPresheaf_tmul (U : X.AffineZariskiSite)
+/-- The chart cap pairing on a pure tensor is the native diagonal-Tor cap. -/
+theorem siteCapPresheaf_tmul (U : X.AffineZariskiSite)
     (i k : ℕ) (x : extSections f U i) (w : nativeSections f (i + k) U) :
     letI := siteGroundAlgebra f U
     ((siteCapPresheaf f i k).app' (op U))
@@ -316,7 +317,8 @@ private theorem siteCapPresheaf_tmul (U : X.AffineZariskiSite)
         (rfl : i + k = i + k) w := rfl
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem siteYonedaPresheaf_tmul (U : X.AffineZariskiSite)
+/-- The chart Yoneda pairing on a pure tensor is the native Ext composite. -/
+theorem siteYonedaPresheaf_tmul (U : X.AffineZariskiSite)
     (i j : ℕ) (x : extSections f U i) (y : extSections f U j) :
     letI := siteGroundAlgebra f U
     ((siteYonedaPresheaf f i j).app' (op U))
