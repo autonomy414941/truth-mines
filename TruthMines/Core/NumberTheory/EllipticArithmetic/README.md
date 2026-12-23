@@ -98,7 +98,10 @@ elliptic curve `W` over every number field `K` (Silverman VIII.6.7, VIII.9):
   `r = Module.finrank ℤ W(K)`, and `nonempty_addEquiv_prod_torsion` gives
   `W(K) ≃ ℤ^r × W(K)_tors`, where the torsion subgroup is finite by Mathlib's
   `WeierstrassCurve.Affine.finite_torsion`. `index_two_nsmul_eq` is
-  `[W(K) : 2 W(K)] = 2^r · #W(K)[2]`.
+  `[W(K) : 2 W(K)] = 2^r · #W(K)[2]`, and `index_nsmul_eq` in
+  [MordellWeil/IndexFormula.lean](MordellWeil/IndexFormula.lean) is
+  `[W(K) : n W(K)] = n^r · #W(K)[n]` for every `n ≠ 0`, by the Core lemma
+  `Arith.nsmul_index_of_finite_coker`.
 - `mordellWeilRegulator W` is the Gram determinant of the Core Néron–Tate
   pairing on a basis of `W(K)` modulo torsion. It is positive
   (`mordellWeilRegulator_pos`), so the pairing is nondegenerate modulo
@@ -129,10 +132,29 @@ given equation. Its defining condition does not change under `x ↦ u² x + r`,
 but its comparison with the places of bad reduction and the places above `2`
 is not formalized.
 
+[Selmer/MordellWeilCount.lean](Selmer/MordellWeilCount.lean) combines the
+index formula with the Core exact sequence
+`0 → W(F)/n W(F) → Sel_n(W/F) → Ш(W/F)[n] → 0` of
+[Selmer/Finite.lean](Selmer/Finite.lean), for `n ≠ 0` and `r = rank W(F)`:
+
+- `card_pointSelmerN`: `#Sel_n(W/F) = n^r · #W(F)[n] · #Ш(W/F)[n]`;
+- `finite_pointSelmerN_iff`: `Sel_n(W/F)` is finite if and only if
+  `Ш(W/F)[n]` is finite;
+- `pow_finrank_mul_card_ker_le_card_pointSelmerN`: if `Sel_n(W/F)` is
+  finite, then `n^r · #W(F)[n] ≤ #Sel_n(W/F)`.
+
+Cardinalities are `Nat.card`, which is `0` for an infinite type. Finiteness
+of `Sel_n(W/F)` (Silverman X.4.2(b)) is not proved for the Core Selmer group,
+so the count reads `0 = 0` if both groups are infinite.
+[Tau Ceti](https://github.com/TauCetiProject/TauCeti) documents a proof of
+that finiteness for its own Selmer group; it is not a dependency and no
+comparison with it is made.
+
 No computation of generators or of the torsion subgroup, no rank bound for
 curves without full rational two-torsion, no rank bound in terms of the
-places of bad reduction, and no comparison with the Core Selmer and
-Tate–Shafarevich groups is claimed.
+places of bad reduction, no finiteness of the Core Selmer and
+Tate–Shafarevich groups, and no identification of the descent image of
+`MordellWeil/SplitModel.lean` with the Core 2-Selmer group is claimed.
 
 ## Néron–Tate heights and regulator lattices
 
