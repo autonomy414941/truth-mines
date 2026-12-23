@@ -16,29 +16,30 @@ public import Mathlib.Tactic.Ring
 # Depth-two threshold circuits do not evaluate balanced formulas
 
 The criterion `TC0_ne_NC1_iff_no_small_treeCkt` asks, for every depth `d`, for a lower bound on
-the size of depth-`(t + 1) * d` threshold circuits for complete `NAND` trees.  This file proves the
-instances `d ≤ 2`, which are classical: a threshold circuit of depth two for the tree of height
-`6 * r + 2` has more than `2 ^ (2 ^ (r - 1) / 2 - 2)` gates and wires
-(`TreeCkt.two_pow_le`), which exceeds every polynomial in the number `2 ^ (6 * r + 2)` of leaves
-(`not_treeCkt_two`, `no_small_treeCkt_of_le_two`).  Depth three is the first case that is open.
+the size of threshold circuits of depth `(t + 1) * d` for complete `NAND` trees.  This file proves
+the instances `d ≤ 2` (`no_small_treeCkt_of_le_two`), which are classical: a threshold circuit of
+depth two with `s` gates and wires for the tree of height `6 * r + 2` satisfies
+`2 ^ 2 ^ (r - 1) ≤ 2 * (s + 2) ^ 2` (`TreeCkt.two_pow_le`), so its size exceeds every polynomial
+in the number `2 ^ (6 * r + 2)` of leaves (`not_treeCkt_two`, `nandTreeLang_not_depth_two`).
+Depth three is the first instance that is open.
 
 The proof is the discriminator method of Hajnal, Maass, Pudlák, Szegedy and Turán (*J. Comput.
-System Sci.* 46 (1993), 129–154).
+System Sci.* 46 (1993), 129–154) with Lindsey's lemma for the inner product modulo two.
 
-* `Lvl s d f`: the Boolean function `f` is computed with threshold depth at most `d` by gates of
+* `Lvl s d f`: the Boolean function `f` is computed with at most `d` nested threshold gates of
   fan-in at most `s`, negations and constants being free.  Circuits give such functions
   (`Circuit.lvl`), and the class is closed under substituting literals and constants for the
   variables (`Lvl.subst`).
-* `corr g f`: the sum of the signs `(-1) ^ g z` over the inputs `z` accepted by `f`.  If this is at
-  most `L` in absolute value on all combinatorial rectangles (`RectBound g L`), then a function of
-  depth one has correlation at most `(s + 2) * L` (`lvl_one_corr_le`), because a threshold gate on
-  `k` literals is a sum of `k + 1` rectangles, and a function of depth two that equals `g` or its
-  negation forces `2 ^ (number of variables) ≤ 2 * (s + 2) ^ 2 * L` (`Lvl.card_le`), because some
-  gate below the top gate has correlation at least `1 / (2 * k + 1)` with `g`.
-* Lindsey's lemma (`rectBound_ip`): for the inner product modulo two on `2 * q + 2 * q` variables
-  `L = 2 ^ (3 * q)` works.
+* `corr g f`: the sum of the signs `(-1) ^ g z` over the inputs `z` accepted by `f`.  Suppose it
+  is at most `L` in absolute value on all combinatorial rectangles (`RectBound g L`).  A threshold
+  gate on `k` literals is a sum of `k + 1` rectangles, so a function of depth one has correlation
+  at most `(s + 2) * L` (`RectBound.lvl_one`).  If a function of depth two equals `g` or its
+  negation, some gate below its top gate has correlation at least `1 / (2 * k + 1)` with `g`, which
+  forces `2 ^ (number of variables) ≤ 2 * (s + 2) ^ 2 * L` (`Lvl.card_le`).
+* Lindsey's lemma (`corr_ip_rect_sq_le`, `rectBound_ip`): for the inner product modulo two on
+  `2 * q` pairs of variables, `L = 2 ^ (3 * q)` works, against `2 ^ (4 * q)` inputs.
 * The inner product on `2 ^ r` pairs has a formula of depth `3 * r + 1` (`ipForm`), hence is a
-  substitution instance of the `NAND` tree of height `6 * r + 2` (`embed`).
+  substitution instance of the `NAND` tree of height `6 * r + 2` (`ipTree`, `eval_ipTree`).
 -/
 
 @[expose] public section
@@ -445,5 +446,342 @@ theorem Lvl.card_le (hg : RectBound g L) {s d : ℕ} (h : Lvl s d f) (hd : d ≤
         nlinarith [mul_nonneg h0 hL])
 
 end Corr
+
+/-! ### Lindsey's lemma for the inner product modulo two -/
+
+section InnerProduct
+
+variable {κ : Type} [Fintype κ] [DecidableEq κ]
+
+/-- The sign `(-1) ^ ⟨x, y⟩` of the inner product modulo two. -/
+def ipSign (x y : κ → Bool) : ℤ :=
+  ∏ i, if (x i && y i) = true then -1 else 1
+
+/-- The inner product modulo two of the two halves of the input. -/
+def ip (z : κ ⊕ κ → Bool) : Bool :=
+  decide (ipSign (fun i => z (.inl i)) (fun i => z (.inr i)) = -1)
+
+omit [DecidableEq κ] in
+lemma ipSign_eq (x y : κ → Bool) : ipSign x y = 1 ∨ ipSign x y = -1 := by
+  unfold ipSign
+  refine Finset.prod_induction _ (fun a : ℤ => a = 1 ∨ a = -1) ?_ (.inl rfl) ?_
+  · rintro a b (rfl | rfl) (rfl | rfl) <;> simp
+  · intro i _
+    split_ifs <;> simp
+
+omit [DecidableEq κ] in
+lemma sgn_ip (z : κ ⊕ κ → Bool) :
+    sgn ip z = ipSign (fun i => z (.inl i)) fun i => z (.inr i) := by
+  unfold sgn ip
+  rcases ipSign_eq (fun i => z (.inl i)) fun i => z (.inr i) with h | h <;> simp [h]
+
+/-- The rows of the sign matrix of the inner product are orthogonal. -/
+lemma sum_ipSign_mul (x x' : κ → Bool) :
+    ∑ y : κ → Bool, ipSign x y * ipSign x' y = if x = x' then 2 ^ Fintype.card κ else 0 := by
+  unfold ipSign
+  simp only [← Finset.prod_mul_distrib]
+  have key := Finset.prod_univ_sum (fun _ : κ => (Finset.univ : Finset Bool))
+    fun i b => (if (x i && b) = true then (-1 : ℤ) else 1) * if (x' i && b) = true then -1 else 1
+  rw [Fintype.piFinset_univ] at key
+  rw [← key]
+  have h1 : ∀ i, ∑ b : Bool, ((if (x i && b) = true then (-1 : ℤ) else 1) *
+      if (x' i && b) = true then -1 else 1) = if x i = x' i then 2 else 0 := by
+    intro i
+    cases x i <;> cases x' i <;> simp
+  simp only [h1]
+  split_ifs with h
+  · subst h
+    simp
+  · obtain ⟨i, hi⟩ := Function.ne_iff.1 h
+    exact Finset.prod_eq_zero (Finset.mem_univ i) (by simp [hi])
+
+lemma sum_sumArrow (F : (κ ⊕ κ → Bool) → ℤ) :
+    ∑ z, F z = ∑ x : κ → Bool, ∑ y : κ → Bool, F (Sum.elim x y) := by
+  rw [← Fintype.sum_prod_type fun p : (κ → Bool) × (κ → Bool) => F (Sum.elim p.1 p.2)]
+  refine Fintype.sum_equiv (Equiv.sumArrowEquivProdArrow κ κ Bool) _ _ fun z => ?_
+  congr 1
+  funext i
+  cases i <;> rfl
+
+/-- **Lindsey's lemma.**  The sign of the inner product sums to at most `2 ^ (3 m / 2)` in
+absolute value over a rectangle, where `m` is the number of coordinates. -/
+theorem corr_ip_rect_sq_le (a b : (κ → Bool) → Bool) :
+    (corr ip fun z : κ ⊕ κ → Bool => a (fun i => z (.inl i)) && b (fun j => z (.inr j))) ^ 2 ≤
+      ((2 : ℤ) ^ Fintype.card κ) ^ 3 := by
+  have hcard : ∑ _x : κ → Bool, (1 : ℤ) = 2 ^ Fintype.card κ := by simp
+  have hS : (corr ip fun z : κ ⊕ κ → Bool => a (fun i => z (.inl i)) && b (fun j => z (.inr j))) =
+      ∑ y : κ → Bool, (if b y = true then (1 : ℤ) else 0) *
+        ∑ x : κ → Bool, if a x = true then ipSign x y else 0 := by
+    unfold corr
+    rw [sum_sumArrow, Finset.sum_comm]
+    refine Finset.sum_congr rfl fun y _ => ?_
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun x _ => ?_
+    rw [sgn_ip]
+    simp only [Sum.elim_inl, Sum.elim_inr]
+    by_cases ha : a x = true <;> by_cases hb : b y = true <;> simp [ha, hb]
+  have h1 : ∑ y : κ → Bool, (if b y = true then (1 : ℤ) else 0) ^ 2 ≤ 2 ^ Fintype.card κ := by
+    rw [← hcard]
+    exact Finset.sum_le_sum fun y _ => by split_ifs <;> simp
+  have h2 : ∑ y : κ → Bool, (∑ x : κ → Bool, if a x = true then ipSign x y else 0) ^ 2 ≤
+      2 ^ Fintype.card κ * 2 ^ Fintype.card κ := by
+    have h3 : ∑ y : κ → Bool, (∑ x : κ → Bool, if a x = true then ipSign x y else 0) ^ 2 =
+        ∑ x : κ → Bool, if a x = true then (2 : ℤ) ^ Fintype.card κ else 0 := by
+      simp only [sq, Finset.sum_mul_sum]
+      rw [Finset.sum_comm]
+      refine Finset.sum_congr rfl fun x _ => ?_
+      rw [Finset.sum_comm]
+      by_cases ha : a x = true
+      · rw [Finset.sum_eq_single x]
+        · simp only [ha, ↓reduceIte]
+          rw [sum_ipSign_mul]
+          simp
+        · intro x' _ hx'
+          by_cases ha' : a x' = true
+          · simp only [ha, ha', ↓reduceIte]
+            rw [sum_ipSign_mul]
+            simp [Ne.symm hx']
+          · simp [ha']
+        · simp
+      · simp [ha]
+    rw [h3, ← hcard, Finset.sum_mul]
+    exact Finset.sum_le_sum fun x _ => by split_ifs <;> simp [hcard]
+  rw [hS]
+  calc (∑ y : κ → Bool, (if b y = true then (1 : ℤ) else 0) *
+        ∑ x : κ → Bool, if a x = true then ipSign x y else 0) ^ 2
+      ≤ (∑ y : κ → Bool, (if b y = true then (1 : ℤ) else 0) ^ 2) *
+        ∑ y : κ → Bool, (∑ x : κ → Bool, if a x = true then ipSign x y else 0) ^ 2 :=
+        Finset.sum_mul_sq_le_sq_mul_sq _ _ _
+    _ ≤ 2 ^ Fintype.card κ * (2 ^ Fintype.card κ * 2 ^ Fintype.card κ) :=
+        mul_le_mul h1 h2 (Finset.sum_nonneg fun y _ => sq_nonneg _) (by positivity)
+    _ = ((2 : ℤ) ^ Fintype.card κ) ^ 3 := by ring
+
+/-- Lindsey's lemma as a rectangle bound, for an even number `2 * q` of coordinates. -/
+theorem rectBound_ip {q : ℕ} (hκ : Fintype.card κ = 2 * q) :
+    RectBound (ip : (κ ⊕ κ → Bool) → Bool) (2 ^ (3 * q)) := by
+  intro a b
+  have h := corr_ip_rect_sq_le a b
+  rw [hκ] at h
+  have h' : ((2 : ℤ) ^ (2 * q)) ^ 3 = (2 ^ (3 * q)) ^ 2 := by
+    rw [← pow_mul, ← pow_mul]
+    congr 1
+    ring
+  rw [h'] at h
+  exact abs_le.2 (abs_le_of_sq_le_sq' h (by positivity))
+
+/-- The inner product on `2 * q` pairs of variables is not computed in depth two with fan-in `s`
+unless `2 ^ q ≤ 2 * (s + 2) ^ 2`. -/
+theorem Lvl.two_pow_le_of_ip {q s d : ℕ} (hκ : Fintype.card κ = 2 * q)
+    {f : (κ ⊕ κ → Bool) → Bool} (h : Lvl s d f) (hd : d ≤ 2)
+    (hf : f = ip ∨ f = fun z => !ip z) : 2 ^ q ≤ 2 * (s + 2) ^ 2 := by
+  have h1 := Lvl.card_le (rectBound_ip hκ) h hd hf
+  have h2 : (Fintype.card (κ ⊕ κ → Bool) : ℤ) = 2 ^ q * 2 ^ (3 * q) := by
+    rw [Fintype.card_fun, Fintype.card_sum, Fintype.card_bool, hκ, ← pow_add]
+    push_cast
+    congr 1
+    ring
+  rw [h2] at h1
+  have h3 : ((2 : ℤ) ^ q) ≤ 2 * ((s : ℤ) + 2) ^ 2 :=
+    le_of_mul_le_mul_right h1 (by positivity)
+  exact_mod_cast h3
+
+end InnerProduct
+
+/-! ### The inner product as a balanced formula -/
+
+lemma BForm.eval_xor (f g : BForm n) (x : Fin n → Bool) :
+    (f.xor g).eval x = (f.eval x != g.eval x) := by
+  simp only [BForm.xor, BForm.eval]
+  cases f.eval x <;> cases g.eval x <;> rfl
+
+lemma BForm.depth_xor (f g : BForm n) : (f.xor g).depth = max f.depth g.depth + 3 := by
+  simp only [BForm.xor, BForm.depth]
+  omega
+
+/-- The inner product modulo two of `u` and `v` on the `2 ^ r` positions from `lo` on, as a
+balanced tree of exclusive ors. -/
+def ipN (u v : ℕ → Bool) : ℕ → ℕ → Bool
+  | 0, lo => u lo && v lo
+  | r + 1, lo => ipN u v r lo != ipN u v r (lo + 2 ^ r)
+
+lemma ipN_sign (u v : ℕ → Bool) (r lo : ℕ) :
+    (if ipN u v r lo = true then (-1 : ℤ) else 1) =
+      ∏ i ∈ Finset.range (2 ^ r), if (u (lo + i) && v (lo + i)) = true then -1 else 1 := by
+  induction r generalizing lo with
+  | zero => simp [ipN]
+  | succ r ih =>
+    rw [pow_succ, mul_two, Finset.prod_range_add, ← ih lo]
+    simp only [← add_assoc]
+    rw [← ih (lo + 2 ^ r), ipN]
+    cases ipN u v r lo <;> cases ipN u v r (lo + 2 ^ r) <;> simp
+
+/-- The formula of depth `3 * r + 1` for the inner product of the variables `vx lo, …` and
+`vy lo, …` on `2 ^ r` positions. -/
+def ipForm (vx vy : ℕ → Fin n) : ℕ → ℕ → BForm n
+  | 0, lo => .and (.var (vx lo)) (.var (vy lo))
+  | r + 1, lo => (ipForm vx vy r lo).xor (ipForm vx vy r (lo + 2 ^ r))
+
+lemma eval_ipForm (vx vy : ℕ → Fin n) (r lo : ℕ) (x : Fin n → Bool) :
+    (ipForm vx vy r lo).eval x = ipN (fun i => x (vx i)) (fun i => x (vy i)) r lo := by
+  induction r generalizing lo with
+  | zero => rfl
+  | succ r ih => rw [ipForm, BForm.eval_xor, ih, ih, ipN]
+
+lemma depth_ipForm (vx vy : ℕ → Fin n) (r lo : ℕ) : (ipForm vx vy r lo).depth = 3 * r + 1 := by
+  induction r generalizing lo with
+  | zero => simp [ipForm, BForm.depth]
+  | succ r ih =>
+    rw [ipForm, BForm.depth_xor, ih, ih]
+    omega
+
+/-- Variable `i mod m` of the left half of `m + m` variables. -/
+def ipVarL (m : ℕ) (hm : 0 < m) (i : ℕ) : Fin (m + m) :=
+  Fin.castAdd m ⟨i % m, Nat.mod_lt i hm⟩
+
+/-- Variable `i mod m` of the right half of `m + m` variables. -/
+def ipVarR (m : ℕ) (hm : 0 < m) (i : ℕ) : Fin (m + m) :=
+  Fin.natAdd m ⟨i % m, Nat.mod_lt i hm⟩
+
+lemma ipN_eq_ip (r : ℕ) (z : Fin (2 ^ r) ⊕ Fin (2 ^ r) → Bool) :
+    ipN (fun i => z (.inl ⟨i % 2 ^ r, Nat.mod_lt i (Nat.two_pow_pos r)⟩))
+      (fun i => z (.inr ⟨i % 2 ^ r, Nat.mod_lt i (Nat.two_pow_pos r)⟩)) r 0 = ip z := by
+  have h := ipN_sign (fun i => z (.inl ⟨i % 2 ^ r, Nat.mod_lt i (Nat.two_pow_pos r)⟩))
+    (fun i => z (.inr ⟨i % 2 ^ r, Nat.mod_lt i (Nat.two_pow_pos r)⟩)) r 0
+  simp only [zero_add] at h
+  have h2 : ipSign (fun i => z (.inl i)) (fun i => z (.inr i)) =
+      ∏ i ∈ Finset.range (2 ^ r),
+        if (z (.inl ⟨i % 2 ^ r, Nat.mod_lt i (Nat.two_pow_pos r)⟩) &&
+          z (.inr ⟨i % 2 ^ r, Nat.mod_lt i (Nat.two_pow_pos r)⟩)) = true then (-1 : ℤ) else 1 := by
+    rw [← Fin.prod_univ_eq_prod_range (fun i =>
+      if (z (.inl ⟨i % 2 ^ r, Nat.mod_lt i (Nat.two_pow_pos r)⟩) &&
+        z (.inr ⟨i % 2 ^ r, Nat.mod_lt i (Nat.two_pow_pos r)⟩)) = true then (-1 : ℤ) else 1)]
+    unfold ipSign
+    refine Finset.prod_congr rfl fun k _ => ?_
+    have hk : (⟨(k : ℕ) % 2 ^ r, Nat.mod_lt _ (Nat.two_pow_pos r)⟩ : Fin (2 ^ r)) = k :=
+      Fin.ext (Nat.mod_eq_of_lt k.isLt)
+    rw [hk]
+  unfold ip
+  rw [h2, ← h]
+  generalize ipN _ _ r 0 = bb
+  cases bb <;> simp
+
+/-- The complete `NAND` tree of height `6 * r + 2` whose leaves are labelled so that it computes
+the inner product on `2 ^ r` pairs of variables. -/
+def ipTree (r : ℕ) : PTree (2 ^ r + 2 ^ r) (6 * r + 2) :=
+  embed (ipForm (ipVarL (2 ^ r) (Nat.two_pow_pos r)) (ipVarR (2 ^ r) (Nat.two_pow_pos r)) r 0)
+    false (6 * r + 2)
+
+lemma eval_ipTree (r : ℕ) (z : Fin (2 ^ r) ⊕ Fin (2 ^ r) → Bool) :
+    (ipTree r).eval (fun i => z (finSumFinEquiv.symm i)) = ip z := by
+  rw [ipTree, eval_embed _ _ _ (by rw [depth_ipForm]; omega), eval_ipForm]
+  simp only [Bool.bne_false, ipVarL, ipVarR, finSumFinEquiv_symm_apply_castAdd,
+    finSumFinEquiv_symm_apply_natAdd]
+  exact ipN_eq_ip r z
+
+lemma Lit.lvl {m : ℕ} (s : ℕ) (l : Lit (m + m)) :
+    Lvl s 0 fun z : Fin m ⊕ Fin m → Bool => l.eval fun i => z (finSumFinEquiv.symm i) := by
+  cases l with
+  | pos i => exact .var (finSumFinEquiv.symm i)
+  | neg i => exact (Lvl.var (finSumFinEquiv.symm i)).not
+  | const b => exact .const b
+
+/-! ### Depth two -/
+
+lemma TreeCkt.mono {H d d' s s' : ℕ} (h : TreeCkt H d s) (hd : d ≤ d') (hs : s ≤ s') :
+    TreeCkt H d' s' := by
+  obtain ⟨C, h1, h2, h3⟩ := h
+  exact ⟨C, h1.trans hd, h2.trans hs, h3⟩
+
+/-- **Depth-two lower bound.**  A threshold circuit of depth two for the complete `NAND` tree of
+height `6 * r + 2` with `s` gates and wires satisfies `2 ^ 2 ^ (r - 1) ≤ 2 * (s + 2) ^ 2`: its size
+is exponential in a power of the number `2 ^ (6 * r + 2)` of leaves. -/
+theorem TreeCkt.two_pow_le {r s : ℕ} (hr : 1 ≤ r) (h : TreeCkt (6 * r + 2) 2 s) :
+    2 ^ 2 ^ (r - 1) ≤ 2 * (s + 2) ^ 2 := by
+  obtain ⟨C, hd, hs, hC⟩ := h
+  have h1 : Lvl s 2 fun z : Fin (2 ^ r) ⊕ Fin (2 ^ r) → Bool =>
+      C.eval fun j => ((ipTree r).label j).eval fun i => z (finSumFinEquiv.symm i) :=
+    Lvl.subst (fun j => Lit.lvl s ((ipTree r).label j))
+      ((C.lvl.mono_size (by omega)).mono_depth hd)
+  have h2 : (fun z : Fin (2 ^ r) ⊕ Fin (2 ^ r) → Bool =>
+      C.eval fun j => ((ipTree r).label j).eval fun i => z (finSumFinEquiv.symm i)) = ip := by
+    funext z
+    rw [hC, PTree.nandTree_eq_eval (ipTree r) (fun i => z (finSumFinEquiv.symm i)) _ 0
+      (fun i hi => by rw [zero_add, leaves, dite_eq_left hi]), eval_ipTree]
+  rw [h2] at h1
+  have hcard : Fintype.card (Fin (2 ^ r)) = 2 * 2 ^ (r - 1) := by
+    obtain ⟨r', rfl⟩ : ∃ r', r = r' + 1 := ⟨r - 1, by omega⟩
+    rw [Fintype.card_fin, Nat.add_sub_cancel, pow_succ, mul_comm]
+  exact Lvl.two_pow_le_of_ip hcard h1 le_rfl (.inl rfl)
+
+lemma exists_lin_lt_two_pow (b c : ℕ) : ∃ m, c + b * (m + 1) < 2 ^ m := by
+  refine ⟨2 * (3 * b + c + 1), ?_⟩
+  have h1 : 3 * b + c + 1 < 2 ^ (3 * b + c + 1) := Nat.lt_two_pow_self
+  have h2 : 2 ^ (2 * (3 * b + c + 1)) = 2 ^ (3 * b + c + 1) * 2 ^ (3 * b + c + 1) := by
+    rw [two_mul, pow_add]
+  have h3 : (3 * b + c + 2) * (3 * b + c + 2) ≤ 2 ^ (3 * b + c + 1) * 2 ^ (3 * b + c + 1) :=
+    Nat.mul_le_mul h1 h1
+  rw [h2]
+  nlinarith [Nat.zero_le (b * b), Nat.zero_le (b * c), Nat.zero_le (c * c)]
+
+/-- Complete `NAND` trees have no threshold circuits of depth two and polynomial size. -/
+theorem not_treeCkt_two (A k : ℕ) : ∃ H, ¬TreeCkt H 2 (A * 2 ^ ((k + 1) * H)) := by
+  obtain ⟨m, hm⟩ := exists_lin_lt_two_pow (12 * (k + 1)) (2 * (A + 2) + 4 * k + 5)
+  refine ⟨6 * (m + 1) + 2, fun h => ?_⟩
+  have h1 := TreeCkt.two_pow_le (r := m + 1) (by omega) h
+  rw [Nat.add_sub_cancel] at h1
+  generalize hK : (k + 1) * (6 * (m + 1) + 2) = K at h1
+  have h2 : A * 2 ^ K + 2 ≤ 2 ^ (A + 2 + K) := by
+    have hA : A + 2 ≤ 2 ^ (A + 2) := Nat.lt_two_pow_self.le
+    have hK1 : 1 ≤ 2 ^ K := Nat.one_le_two_pow
+    calc A * 2 ^ K + 2 ≤ (A + 2) * 2 ^ K := by nlinarith
+      _ ≤ 2 ^ (A + 2) * 2 ^ K := Nat.mul_le_mul_right _ hA
+      _ = 2 ^ (A + 2 + K) := (pow_add 2 (A + 2) K).symm
+  have h3 : 2 * (A * 2 ^ K + 2) ^ 2 ≤ 2 ^ (1 + 2 * (A + 2 + K)) := by
+    calc 2 * (A * 2 ^ K + 2) ^ 2 ≤ 2 * (2 ^ (A + 2 + K)) ^ 2 :=
+          Nat.mul_le_mul_left _ (Nat.pow_le_pow_left h2 2)
+      _ = 2 ^ (1 + 2 * (A + 2 + K)) := by
+          rw [← pow_mul, pow_add, pow_one, mul_comm (A + 2 + K) 2]
+  have h4 : 1 + 2 * (A + 2 + K) < 2 ^ m := by
+    calc 1 + 2 * (A + 2 + K)
+        = (2 * (A + 2) + 4 * k + 5) + 12 * (k + 1) * (m + 1) := by rw [← hK]; ring
+      _ < 2 ^ m := hm
+  have h5 : 2 ^ (1 + 2 * (A + 2 + K)) < 2 ^ 2 ^ m := Nat.pow_lt_pow_right (by norm_num) h4
+  exact absurd (h1.trans h3) (not_le.2 h5)
+
+/-- The instances `d ≤ 2` of the lower bounds asked for by `TC0_ne_NC1_iff_no_small_treeCkt`.
+The first open instance is `d = 3`. -/
+theorem no_small_treeCkt_of_le_two {d : ℕ} (hd : d ≤ 2) (A k : ℕ) :
+    ∃ t h₀, ¬TreeCkt (((k + 1) ^ (t + 1) - k ^ (t + 1)) * h₀) ((t + 1) * d)
+      ((t + 1) * A * 2 ^ ((k + 1) ^ (t + 1) * h₀)) := by
+  obtain ⟨H, hH⟩ := not_treeCkt_two A k
+  refine ⟨0, H, fun h => hH ?_⟩
+  have e1 : ((k + 1) ^ (0 + 1) - k ^ (0 + 1)) * H = H := by simp
+  rw [e1] at h
+  exact h.mono (by omega) (by simp)
+
+lemma treeCkt_of_decides {H : ℕ} (C : Circuit (2 ^ H)) (hdec : C.Decides NandTreeLang) :
+    TreeCkt H C.depth (C.size + C.wires) := by
+  refine ⟨C, le_rfl, le_rfl, fun x => ?_⟩
+  rw [Bool.eq_iff_iff, hdec x]
+  change nandTree (fun i => (List.ofFn x).getD i false) (Nat.log 2 (List.ofFn x).length) 0 =
+    true ↔ _
+  rw [List.length_ofFn, Nat.log_pow (by norm_num),
+    nandTree_congr _ (leaves x) H 0 0 fun j hj => by
+      rw [zero_add, getD_ofFn x j hj, leaves, dite_eq_left hj]]
+
+/-- Balanced formula evaluation has no threshold circuits of depth two and polynomial size:
+the depth-two level of `TC⁰` does not contain `NC¹`. -/
+theorem nandTreeLang_not_depth_two :
+    ¬∃ c : ℕ, ∀ m : ℕ, ∃ C : Circuit m,
+      C.depth ≤ 2 ∧ C.size + C.wires ≤ m ^ c + c ∧ C.Decides NandTreeLang := by
+  rintro ⟨c, hT⟩
+  obtain ⟨H, hH⟩ := not_treeCkt_two (c + 1) c
+  obtain ⟨C, hd, hs, hdec⟩ := hT (2 ^ H)
+  refine hH ((treeCkt_of_decides C hdec).mono hd (hs.trans ?_))
+  have h1 : (2 ^ H) ^ c ≤ 2 ^ ((c + 1) * H) := by
+    rw [← pow_mul]
+    exact Nat.pow_le_pow_right (by norm_num) (by nlinarith)
+  have h2 : 1 ≤ 2 ^ ((c + 1) * H) := Nat.one_le_two_pow
+  nlinarith
 
 end TruthMines.Core.Complexity.Threshold

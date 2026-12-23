@@ -1,8 +1,8 @@
 # Threshold circuits, `TC⁰` and `NC¹`
 
-Lean namespace `TruthMines.Core.Complexity.Threshold`. Import [SelfReduction](SelfReduction.lean) for everything, or [Circuit](Circuit.lean) alone for the model and the two classes.
+Lean namespace `TruthMines.Core.Complexity.Threshold`. Import [DepthTwo](DepthTwo.lean) for everything, [SelfReduction](SelfReduction.lean) for the criterion, or [Circuit](Circuit.lean) alone for the model and the two classes.
 
-Everything here is classical. Nothing in this directory decides whether `TC⁰ = NC¹`; that question is open. The directory states it in Lean, reduces it to one explicit language, and proves the known amplification of lower bounds for that language.
+Everything here is classical. Nothing in this directory decides whether `TC⁰ = NC¹`; that question is open. The directory states it in Lean, reduces it to one explicit language, proves the known amplification of lower bounds for that language, and proves the known lower bound for depth two.
 
 - [Circuit](Circuit.lean) defines the circuit model: a topologically ordered gate DAG on `n` Boolean inputs with `NOT` gates and unbounded fan-in threshold gates `Th_t`, which accept when at least `t` of their input wires are true. `AND`, `OR`, `MAJORITY` and the constants are instances. A wire may enter a gate several times, which acts as a positive integer weight, so `Circuit.wires` counts wires with multiplicity. Depth counts threshold gates on a longest input-to-output path; negations are free.
   - `TC0`: languages `L ⊆ {0,1}*` for which constants `d`, `c` exist such that every length `n` has a circuit of depth at most `d` with at most `n ^ c + c` gates and wires deciding the words of length `n`.
@@ -12,6 +12,7 @@ Everything here is classical. Nothing in this directory decides whether `TC⁰ =
 - [Inclusion](Inclusion.lean) unfolds a threshold circuit into a formula, replacing each gate by `thrForm`, and proves `TC0_subset_NC1`.
 - [FormulaEvaluation](FormulaEvaluation.lean) defines `NandTreeLang`, the words on which the complete binary `NAND` tree of height `⌊log₂ |w|⌋` accepts, and proves that it is complete for the question.
 - [SelfReduction](SelfReduction.lean) proves that circuits for `NAND` trees compose along the tree (`TreeCkt.comp`) and derives the size amplification `TreeCkt.amplify` and the resulting criterion for `TC⁰ ≠ NC¹`.
+- [DepthTwo](DepthTwo.lean) proves the instances `d ≤ 2` of that criterion: complete `NAND` trees have no threshold circuits of depth two and polynomial size. This is the discriminator method of Hajnal, Maass, Pudlák, Szegedy and Turán (*J. Comput. System Sci.* 46 (1993), 129–154) with Lindsey's lemma for the inner product modulo two.
 
 ## Main theorems
 
@@ -27,6 +28,16 @@ open TruthMines.Core.Complexity.Threshold
 #check @TreeCkt.comp
 #check @TreeCkt.amplify
 #check TC0_ne_NC1_iff_no_small_treeCkt
+```
+
+and, with `import TruthMines.Core.Complexity.Threshold.DepthTwo`,
+
+```lean
+#check @Lvl.card_le                    -- discriminator bound for depth two
+#check @corr_ip_rect_sq_le             -- Lindsey's lemma
+#check @TreeCkt.two_pow_le             -- TreeCkt (6 * r + 2) 2 s → 2 ^ 2 ^ (r - 1) ≤ 2 * (s + 2) ^ 2
+#check no_small_treeCkt_of_le_two      -- the criterion's lower bounds for d ≤ 2
+#check nandTreeLang_not_depth_two      -- NandTreeLang has no polynomial-size depth-two circuits
 ```
 
 `Circuit.exists_fanIn_two`: a threshold circuit of depth `d` whose gates have fan-in at most `k` is equivalent to a circuit of fan-in at most two and depth at most `(16 * Nat.size k + 4) * d + 1`.
@@ -48,6 +59,10 @@ TreeCkt (((k + 1) ^ (t + 1) - k ^ (t + 1)) * h₀) ((t + 1) * d) ((t + 1) * A * 
 With `N = 2 ^ (((k + 1) ^ (t + 1) - k ^ (t + 1)) * h₀)` leaves the size is `(t + 1) * A * N ^ (1 + ε)` for `ε = 1 / (((k + 1) / k) ^ (t + 1) - 1)`: the excess over linear size decays exponentially in the depth `(t + 1) * d`. Each step puts the given polynomial-size family, on trees of height `(k + 1) ^ (t + 1) * h₀`, over the family built so far.
 
 `TC0_ne_NC1_iff_no_small_treeCkt`: `TC⁰ ≠ NC¹` holds exactly when for all `d`, `A`, `k` there are `t` and `h₀` for which the conclusion of `TreeCkt.amplify` fails. For `t = 0` this is the polynomial lower bound; the content is that failure for any `t` suffices. This is the amplification of Allender and Koucký (*J. ACM* 57 (2010), Article 14) in the quantitative form of Chen and Tell (*STOC* 2019, 34–41), carried out for this language. A lower bound `N ^ (1 + ε_D)` at every depth `D`, with `ε_D` decaying slower than every exponential `c ^ (-D)`, `c > 1`, would give the separation. Chen and Tell report that bounds of this shape are known for some `NC¹`-complete functions only with a fixed `c ≈ 2.41`. No such bound is formalized here, and none is claimed for `NandTreeLang`.
+
+## Depth two
+
+`no_small_treeCkt_of_le_two`: for `d ≤ 2` and all `A`, `k` the lower bound of the criterion holds, already with `t = 0`. The inner product modulo two on `2 ^ r` pairs of variables is a substitution instance of the tree of height `6 * r + 2` (`ipTree`), a threshold gate on literals is a sum of rectangles, and the sign of the inner product sums to at most `2 ^ (3 m / 2)` over a rectangle on `m + m` variables (`corr_ip_rect_sq_le`), so no gate below the top gate of a small depth-two circuit correlates with it (`Lvl.card_le`). The same argument does not reach depth three, where a gate below the top gate is itself a depth-two circuit and can have exponentially small but sufficient correlation; `d = 3` is the first open instance of the criterion.
 
 ## Scope
 
