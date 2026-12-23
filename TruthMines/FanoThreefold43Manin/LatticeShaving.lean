@@ -30,13 +30,13 @@ def Z_cut (B : ℝ) : ℕ :=
 def X_cut (B : ℝ) : ℕ :=
   Nat.floor (32 * (Real.log B) ^ 100)
 
-/-- Near-diagonal `Y / X` shaving ratio `⌊(log B)²⁰⌋₊`. -/
+/-- Near-diagonal `Y / X` shaving ratio `⌊(log B)⁶⁰⌋₊`. -/
 def K_diag (B : ℝ) : ℕ :=
-  Nat.floor ((Real.log B) ^ 20)
+  Nat.floor ((Real.log B) ^ 60)
 
-/-- Small normalized `|F₁(x, y)| / e` cutoff `⌊(log B)²⁰⌋₊`. -/
+/-- Small normalized `|F₁(x, y)| / e` cutoff `⌊(log B)⁶⁰⌋₊`. -/
 def K_w (B : ℝ) : ℕ :=
-  Nat.floor ((Real.log B) ^ 20)
+  Nat.floor ((Real.log B) ^ 60)
 
 /-- Möbius `k = gcd(F₁, F₂) / e` truncation cutoff `⌊(log B)²⁰⌋₊`. -/
 def K_mob (B : ℝ) : ℕ :=

@@ -52,8 +52,13 @@ private lemma K_diag_ge_one {B : ℝ} (hB : Real.exp 32 ≤ B) : 1 ≤ K_diag B 
   have h1 : (1 : ℝ) ≤ Real.log B := by linarith
   exact one_le_pow₀ h1
 
-private lemma K_mob_ge_one {B : ℝ} (hB : Real.exp 32 ≤ B) : 1 ≤ K_mob B :=
-  K_diag_ge_one hB
+private lemma K_mob_ge_one {B : ℝ} (hB : Real.exp 32 ≤ B) : 1 ≤ K_mob B := by
+  unfold K_mob
+  refine Nat.floor_pos.mpr ?_
+  have hL : 32 ≤ Real.log B := by
+    rw [← Real.log_exp 32]
+    exact Real.log_le_log (Real.exp_pos 32) hB
+  exact one_le_pow₀ (by linarith : (1 : ℝ) ≤ Real.log B)
 
 private lemma abs_openTriples_sub_two_mainShaved_le :
     ∃ C : ℝ, 0 < C ∧ ∀ B : ℝ, Real.exp 32 ≤ B →

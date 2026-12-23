@@ -3896,7 +3896,7 @@ theorem card_near_diag_folded_le :
           Z_cut B < MaxNorm2 t.2.2 ∧
           MaxNorm2 t.2.1 ≤ K_diag B * MaxNorm2 t.1).card : ℝ) ≤
         C * B * (Real.log B) ^ 2 * (Real.log (Real.log B)) ^ 2 := by
-  refine ⟨1100 * foldedShellXYEConst, by have := foldedShellXYEConst_pos; positivity, ?_⟩
+  refine ⟨3100 * foldedShellXYEConst, by have := foldedShellXYEConst_pos; positivity, ?_⟩
   intro B hB_large
   let L := Real.log B
   let LL := Real.log L
@@ -3926,7 +3926,7 @@ theorem card_near_diag_folded_le :
   let MX := Finset.range (K_B + 1)
   let MY (mx : ℕ) := (Finset.range (K_B + 1)).filter
     (fun my => (((2 : ℝ) ^ mx) / 2) ≤ (2 : ℝ) ^ my ∧
-      (2 : ℝ) ^ my ≤ (((2 : ℝ) ^ mx) / 2) * L ^ 21)
+      (2 : ℝ) ^ my ≤ (((2 : ℝ) ^ mx) / 2) * L ^ 61)
   let ME := Finset.range (K_E + 1)
   let Idx := (MX.sigma MY) ×ˢ ME
   let S_target := (openTriplesFinset B).filter fun t =>
@@ -3951,28 +3951,28 @@ theorem card_near_diag_folded_le :
         have hc : (2 : ℝ) ^ my ≤ (K_diag B : ℝ) * (2 * (2 : ℝ) ^ mx) := by
           have : ((2 ^ my : ℕ) : ℝ) ≤ ((K_diag B * (2 * 2 ^ mx) : ℕ) : ℝ) := by exact_mod_cast hnat
           push_cast at this; exact this
-        have hk_le : (K_diag B : ℝ) ≤ L ^ 20 := Nat.floor_le (by positivity)
-        have h4L20 : 4 * L ^ 20 ≤ L ^ 21 := by
-          have : 4 * L ^ 20 ≤ L * L ^ 20 :=
-            mul_le_mul_of_nonneg_right (by linarith) (pow_nonneg hL_pos.le 20)
-          linarith [show L * L ^ 20 = L ^ 21 by ring]
+        have hk_le : (K_diag B : ℝ) ≤ L ^ 60 := Nat.floor_le (by positivity)
+        have h4L60 : 4 * L ^ 60 ≤ L ^ 61 := by
+          have : 4 * L ^ 60 ≤ L * L ^ 60 :=
+            mul_le_mul_of_nonneg_right (by linarith) (pow_nonneg hL_pos.le 60)
+          linarith [show L * L ^ 60 = L ^ 61 by ring]
         calc (2 : ℝ) ^ my
             ≤ (K_diag B : ℝ) * (2 * (2 : ℝ) ^ mx) := hc
-          _ ≤ L ^ 20 * (2 * (2 : ℝ) ^ mx) :=
+          _ ≤ L ^ 60 * (2 * (2 : ℝ) ^ mx) :=
               mul_le_mul_of_nonneg_right hk_le (by positivity)
-          _ = (((2 : ℝ) ^ mx) / 2) * (4 * L ^ 20) := by ring
-          _ ≤ (((2 : ℝ) ^ mx) / 2) * L ^ 21 :=
-              mul_le_mul_of_nonneg_left h4L20 (by positivity)
+          _ = (((2 : ℝ) ^ mx) / 2) * (4 * L ^ 60) := by ring
+          _ ≤ (((2 : ℝ) ^ mx) / 2) * L ^ 61 :=
+              mul_le_mul_of_nonneg_left h4L60 (by positivity)
     exact Finset.mem_biUnion.mpr ⟨(⟨mx, my⟩, me),
       Finset.mem_product.mpr ⟨Finset.mem_sigma.mpr ⟨hmx_r, hmy_MY⟩, hme_r⟩,
       Finset.mem_filter.mpr ⟨ht_op, hxy, hz_cut, hx_lo, hx_hi, hy_lo, hy_hi, he_lo, he_hi⟩⟩
-  have hMY_card : ∀ mx : ℕ, ((MY mx).card : ℝ) ≤ 44 * LL ^ 2 := by
+  have hMY_card : ∀ mx : ℕ, ((MY mx).card : ℝ) ≤ 124 * LL ^ 2 := by
     intro mx
     have h1 := card_dyadic_ratio_filter_le K_B (by positivity : 0 < ((2 : ℝ) ^ mx) / 2)
-      (one_le_pow₀ (by linarith : (1 : ℝ) ≤ L) (n := 21))
-    change ((MY mx).card : ℝ) ≤ 2 * Real.log (L ^ 21) + 1 at h1
+      (one_le_pow₀ (by linarith : (1 : ℝ) ≤ L) (n := 61))
+    change ((MY mx).card : ℝ) ≤ 2 * Real.log (L ^ 61) + 1 at h1
     rw [Real.log_pow] at h1
-    change ((MY mx).card : ℝ) ≤ 2 * (21 * LL) + 1 at h1
+    change ((MY mx).card : ℝ) ≤ 2 * (61 * LL) + 1 at h1
     nlinarith
   have hMX_card : (MX.card : ℝ) ≤ 5 * L := by
     dsimp [MX]; rw [Finset.card_range]
@@ -3980,20 +3980,20 @@ theorem card_near_diag_folded_le :
   have hME_card : (ME.card : ℝ) ≤ 5 * L := by
     dsimp [ME]; rw [Finset.card_range]
     exact nat_log2_succ_le_five_log hB_large (by omega) (by push_cast; linarith)
-  have hIdx_card : (Idx.card : ℝ) ≤ 1100 * L ^ 2 * LL ^ 2 := by
-    have hsig : ((MX.sigma MY).card : ℝ) ≤ 220 * L * LL ^ 2 := by
+  have hIdx_card : (Idx.card : ℝ) ≤ 3100 * L ^ 2 * LL ^ 2 := by
+    have hsig : ((MX.sigma MY).card : ℝ) ≤ 620 * L * LL ^ 2 := by
       rw [Finset.card_sigma, Nat.cast_sum]
       calc (∑ mx ∈ MX, ((MY mx).card : ℝ))
-          ≤ ∑ _mx ∈ MX, 44 * LL ^ 2 := Finset.sum_le_sum fun mx _ => hMY_card mx
-        _ = (MX.card : ℝ) * (44 * LL ^ 2) := by rw [Finset.sum_const, nsmul_eq_mul]
-        _ ≤ (5 * L) * (44 * LL ^ 2) :=
+          ≤ ∑ _mx ∈ MX, 124 * LL ^ 2 := Finset.sum_le_sum fun mx _ => hMY_card mx
+        _ = (MX.card : ℝ) * (124 * LL ^ 2) := by rw [Finset.sum_const, nsmul_eq_mul]
+        _ ≤ (5 * L) * (124 * LL ^ 2) :=
             mul_le_mul_of_nonneg_right hMX_card (by positivity)
-        _ = 220 * L * LL ^ 2 := by ring
+        _ = 620 * L * LL ^ 2 := by ring
     dsimp [Idx]; rw [Finset.card_product, Nat.cast_mul]
     calc ((MX.sigma MY).card : ℝ) * (ME.card : ℝ)
-        ≤ (220 * L * LL ^ 2) * (5 * L) :=
+        ≤ (620 * L * LL ^ 2) * (5 * L) :=
           mul_le_mul hsig hME_card (Nat.cast_nonneg _) (by positivity)
-      _ = 1100 * L ^ 2 * LL ^ 2 := by ring
+      _ = 3100 * L ^ 2 * LL ^ 2 := by ring
   have hpt : ∀ p ∈ Idx,
       ((foldedShellXYE B (2 ^ p.1.1) (2 ^ p.1.2) (2 ^ p.2)).card : ℝ) ≤
         foldedShellXYEConst * B := by
@@ -4017,10 +4017,10 @@ theorem card_near_diag_folded_le :
         exact_mod_cast hnat
     _ ≤ ∑ _p ∈ Idx, foldedShellXYEConst * B := Finset.sum_le_sum hpt
     _ = (Idx.card : ℝ) * (foldedShellXYEConst * B) := by rw [Finset.sum_const, nsmul_eq_mul]
-    _ ≤ (1100 * L ^ 2 * LL ^ 2) * (foldedShellXYEConst * B) :=
+    _ ≤ (3100 * L ^ 2 * LL ^ 2) * (foldedShellXYEConst * B) :=
         mul_le_mul_of_nonneg_right hIdx_card
           (mul_nonneg foldedShellXYEConst_pos.le hB_pos.le)
-    _ = (1100 * foldedShellXYEConst) * B * L ^ 2 * LL ^ 2 := by ring
+    _ = (3100 * foldedShellXYEConst) * B * L ^ 2 * LL ^ 2 := by ring
 
 /-- Low-`E₀` small-`F₁` shell bound: when `(K_w B : ℝ) * (E₀ : ℝ) ≤ 8 * X₀ * Y₀ / (log B)^7`,
     plugging `card_yFiberFoldedDiv_dyadic_smallF1_le` directly into `card_s5Triples_dyadic_le`
@@ -4397,7 +4397,7 @@ theorem card_small_f1_folded_le :
           (F1Int t.1 t.2.1).natAbs ≤
             K_w B * Int.gcd (F1Int t.1 t.2.1) (F2Int t.1 t.2.1 t.2.2)).card : ℝ) ≤
         C * B * (Real.log B) ^ 2 * (Real.log (Real.log B)) ^ 2 := by
-  let C_sm : ℝ := 1400 * foldedShellXYEConst + 125 * (8000 * s5DyadicConst + 15552000)
+  let C_sm : ℝ := 3400 * foldedShellXYEConst + 125 * (8000 * s5DyadicConst + 15552000)
   have hC_pos : 0 < C_sm := by
     dsimp [C_sm]; have := foldedShellXYEConst_pos; have := s5DyadicConst_pos; positivity
   refine ⟨C_sm, hC_pos, ?_⟩
@@ -4439,7 +4439,7 @@ theorem card_small_f1_folded_le :
   let A_cut (xy : ℕ × ℕ) : ℝ :=
     (8 * ((2 : ℝ) ^ xy.1) * ((2 : ℝ) ^ xy.2)) / ((K_w B : ℝ) * L ^ 7)
   let ME_hi (xy : ℕ × ℕ) := (Finset.range (K_E + 1)).filter
-    (fun me => A_cut xy ≤ (2 : ℝ) ^ me ∧ (2 : ℝ) ^ me ≤ A_cut xy * L ^ 27)
+    (fun me => A_cut xy ≤ (2 : ℝ) ^ me ∧ (2 : ℝ) ^ me ≤ A_cut xy * L ^ 67)
   let ME_lo (xy : ℕ × ℕ) := (Finset.range (K_E + 1)).filter
     (fun me => (2 : ℝ) ^ me ≤ A_cut xy)
   let Idx_hi := MXY.sigma ME_hi
@@ -4481,18 +4481,18 @@ theorem card_small_f1_folded_le :
     · refine Or.inl (Finset.mem_biUnion.mpr ⟨⟨(mx, my), me⟩,
         Finset.mem_sigma.mpr ⟨hmxy, Finset.mem_filter.mpr ⟨hme_r, le_of_not_ge hle, ?_⟩⟩,
         hsh_mem⟩)
-      have hKw_L20 : (K_w B : ℝ) ≤ L ^ 20 := Nat.floor_le (by positivity)
-      have hrat : 8 * ((2 : ℝ) ^ mx) * ((2 : ℝ) ^ my) ≤ A_cut (mx, my) * L ^ 27 := by
+      have hKw_L60 : (K_w B : ℝ) ≤ L ^ 60 := Nat.floor_le (by positivity)
+      have hrat : 8 * ((2 : ℝ) ^ mx) * ((2 : ℝ) ^ my) ≤ A_cut (mx, my) * L ^ 67 := by
         dsimp [A_cut]
         have hden_pos : 0 < (K_w B : ℝ) * L ^ 7 := by positivity
-        have h1 : (K_w B : ℝ) * L ^ 7 ≤ L ^ 27 := by
-          calc (K_w B : ℝ) * L ^ 7 ≤ L ^ 20 * L ^ 7 :=
-                mul_le_mul_of_nonneg_right hKw_L20 (by positivity)
-            _ = L ^ 27 := by ring
+        have h1 : (K_w B : ℝ) * L ^ 7 ≤ L ^ 67 := by
+          calc (K_w B : ℝ) * L ^ 7 ≤ L ^ 60 * L ^ 7 :=
+                mul_le_mul_of_nonneg_right hKw_L60 (by positivity)
+            _ = L ^ 67 := by ring
         calc 8 * ((2 : ℝ) ^ mx) * ((2 : ℝ) ^ my)
             = ((8 * ((2 : ℝ) ^ mx) * ((2 : ℝ) ^ my)) / ((K_w B : ℝ) * L ^ 7)) *
                 ((K_w B : ℝ) * L ^ 7) := (div_mul_cancel₀ _ hden_pos.ne').symm
-          _ ≤ ((8 * ((2 : ℝ) ^ mx) * ((2 : ℝ) ^ my)) / ((K_w B : ℝ) * L ^ 7)) * L ^ 27 :=
+          _ ≤ ((8 * ((2 : ℝ) ^ mx) * ((2 : ℝ) ^ my)) / ((K_w B : ℝ) * L ^ 7)) * L ^ 67 :=
               mul_le_mul_of_nonneg_left h1 (by positivity)
       exact he_8XY.trans hrat
   have hMXY_card : (MXY.card : ℝ) ≤ 25 * L ^ 2 := by
@@ -4502,23 +4502,23 @@ theorem card_small_f1_folded_le :
         ≤ (5 * L) * (5 * L) := mul_le_mul h1 h1 (Nat.cast_nonneg _) (by positivity)
       _ = 25 * L ^ 2 := by ring
   -- High-E₀ contribution
-  have hhi_card : (Idx_hi.card : ℝ) ≤ 1400 * L ^ 2 * LL ^ 2 := by
-    have hme_hi : ∀ xy : ℕ × ℕ, ((ME_hi xy).card : ℝ) ≤ 56 * LL ^ 2 := by
+  have hhi_card : (Idx_hi.card : ℝ) ≤ 3400 * L ^ 2 * LL ^ 2 := by
+    have hme_hi : ∀ xy : ℕ × ℕ, ((ME_hi xy).card : ℝ) ≤ 136 * LL ^ 2 := by
       intro xy
       have hA_pos : 0 < A_cut xy := by dsimp [A_cut]; positivity
       have h1 := card_dyadic_ratio_filter_le K_E hA_pos
-        (one_le_pow₀ hL1 (n := 27))
-      change ((ME_hi xy).card : ℝ) ≤ 2 * Real.log (L ^ 27) + 1 at h1
+        (one_le_pow₀ hL1 (n := 67))
+      change ((ME_hi xy).card : ℝ) ≤ 2 * Real.log (L ^ 67) + 1 at h1
       rw [Real.log_pow] at h1
-      change ((ME_hi xy).card : ℝ) ≤ 2 * (27 * LL) + 1 at h1
+      change ((ME_hi xy).card : ℝ) ≤ 2 * (67 * LL) + 1 at h1
       nlinarith
     dsimp [Idx_hi]; rw [Finset.card_sigma, Nat.cast_sum]
     calc (∑ xy ∈ MXY, ((ME_hi xy).card : ℝ))
-        ≤ ∑ _xy ∈ MXY, 56 * LL ^ 2 := Finset.sum_le_sum fun xy _ => hme_hi xy
-      _ = (MXY.card : ℝ) * (56 * LL ^ 2) := by rw [Finset.sum_const, nsmul_eq_mul]
-      _ ≤ (25 * L ^ 2) * (56 * LL ^ 2) :=
+        ≤ ∑ _xy ∈ MXY, 136 * LL ^ 2 := Finset.sum_le_sum fun xy _ => hme_hi xy
+      _ = (MXY.card : ℝ) * (136 * LL ^ 2) := by rw [Finset.sum_const, nsmul_eq_mul]
+      _ ≤ (25 * L ^ 2) * (136 * LL ^ 2) :=
           mul_le_mul_of_nonneg_right hMXY_card (by positivity)
-      _ = 1400 * L ^ 2 * LL ^ 2 := by ring
+      _ = 3400 * L ^ 2 * LL ^ 2 := by ring
   have hhi_pt : ∀ p ∈ Idx_hi,
       ((Sh_f1 (2 ^ p.1.1) (2 ^ p.1.2) (2 ^ p.2)).card : ℝ) ≤ foldedShellXYEConst * B := by
     intro p hp
@@ -4615,7 +4615,7 @@ theorem card_small_f1_folded_le :
     _ = (Idx_hi.card : ℝ) * (foldedShellXYEConst * B) +
         (Idx_lo.card : ℝ) * ((8000 * s5DyadicConst + 15552000) * B / L ^ 4) := by
         rw [Finset.sum_const, Finset.sum_const, nsmul_eq_mul, nsmul_eq_mul]
-    _ ≤ (1400 * L ^ 2 * LL ^ 2) * (foldedShellXYEConst * B) +
+    _ ≤ (3400 * L ^ 2 * LL ^ 2) * (foldedShellXYEConst * B) +
         (125 * (8000 * s5DyadicConst + 15552000)) * B * L ^ 2 * LL ^ 2 :=
         add_le_add
           (mul_le_mul_of_nonneg_right hhi_card (mul_nonneg hf_pos.le hB_pos.le))
