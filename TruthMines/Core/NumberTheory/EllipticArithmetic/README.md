@@ -97,8 +97,11 @@ elliptic curve `W` over every number field `K` (Silverman VIII.6.7, VIII.9):
 - `PointsModTorsion W` is a free `ℤ`-module of finite rank
   `r = Module.finrank ℤ W(K)`, and `nonempty_addEquiv_prod_torsion` gives
   `W(K) ≃ ℤ^r × W(K)_tors`, where the torsion subgroup is finite by Mathlib's
-  `WeierstrassCurve.Affine.finite_torsion`. `index_nsmul_eq` is
-  `[W(K) : n W(K)] = n^r · #W(K)[n]` for every `n ≠ 0`.
+  `WeierstrassCurve.Affine.finite_torsion`. `index_two_nsmul_eq` is
+  `[W(K) : 2 W(K)] = 2^r · #W(K)[2]`, and `index_nsmul_eq` in
+  [MordellWeil/IndexFormula.lean](MordellWeil/IndexFormula.lean) is
+  `[W(K) : n W(K)] = n^r · #W(K)[n]` for every `n ≠ 0`, by the Core lemma
+  `Arith.nsmul_index_of_finite_coker`.
 - `mordellWeilRegulator W` is the Gram determinant of the Core Néron–Tate
   pairing on a basis of `W(K)` modulo torsion. It is positive
   (`mordellWeilRegulator_pos`), so the pairing is nondegenerate modulo
@@ -137,8 +140,8 @@ index formula with the Core exact sequence
 - `card_pointSelmerN`: `#Sel_n(W/F) = n^r · #W(F)[n] · #Ш(W/F)[n]`;
 - `finite_pointSelmerN_iff`: `Sel_n(W/F)` is finite if and only if
   `Ш(W/F)[n]` is finite;
-- `pow_finrank_le_card_pointSelmerN`: if `Sel_n(W/F)` is finite, then
-  `n^r ≤ #Sel_n(W/F)`.
+- `pow_finrank_mul_card_ker_le_card_pointSelmerN`: if `Sel_n(W/F)` is
+  finite, then `n^r · #W(F)[n] ≤ #Sel_n(W/F)`.
 
 Cardinalities are `Nat.card`, which is `0` for an infinite type. Finiteness
 of `Sel_n(W/F)` (Silverman X.4.2(b)) is not proved for the Core Selmer group,

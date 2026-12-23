@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.NumberTheory.EllipticArithmetic.MordellWeil.Invariants
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.MordellWeil.IndexFormula
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Selmer.Finite
 
 /-!
@@ -14,17 +14,19 @@ exact sequence `0 → W(F)/n W(F) → Sel_n(W/F) → Ш(W/F)[n] → 0`, and the 
   `KummerQuotient W n`;
 * `card_pointSelmerN`: `#Sel_n(W/F) = n ^ r · #W(F)[n] · #Ш(W/F)[n]`;
 * `finite_pointSelmerN_iff`: `Sel_n(W/F)` is finite if and only if `Ш(W/F)[n]` is finite;
-* `pow_finrank_le_card_pointSelmerN`: if `Sel_n(W/F)` is finite, then `n ^ r ≤ #Sel_n(W/F)`.
+* `pow_finrank_mul_card_ker_le_card_pointSelmerN`: if `Sel_n(W/F)` is finite, then
+  `n ^ r · #W(F)[n] ≤ #Sel_n(W/F)`, the form in which `n`-descent bounds the rank.
 
 Cardinalities are `Nat.card`, which is `0` for an infinite type. Finiteness of `Sel_n(W/F)` is a
 theorem (Silverman X.4.2(b)) that is **not** proved here; until it is, `card_pointSelmerN` reads
-`0 = 0` in the case that both groups are infinite, and `pow_finrank_le_card_pointSelmerN` keeps
-finiteness as a hypothesis.
+`0 = 0` in the case that both groups are infinite, and the rank bound keeps finiteness as a
+hypothesis.
 
 ## References
 
 * J. H. Silverman, *The Arithmetic of Elliptic Curves*, 2nd ed., Theorem X.4.2(a) for the exact
-  sequence and Theorem VIII.6.7 for the Mordell–Weil theorem.
+  sequence and Theorem VIII.6.7 for the Mordell–Weil theorem. The counts in this file follow from
+  these two statements by counting along the exact sequence; no further source is used.
 -/
 
 @[expose] public section
@@ -80,10 +82,11 @@ theorem finite_pointSelmerN_iff (W : WeierstrassCurve F) [W.IsElliptic] {n : ℕ
   exact mul_ne_zero (mul_ne_zero (pow_ne_zero _ hn) hker) hsha
 
 /-- **The Selmer group bounds the rank.** If `Sel_n(W/F)` is finite, then
-`n ^ r ≤ #Sel_n(W/F)` with `r = rank W(F)`. -/
-theorem pow_finrank_le_card_pointSelmerN (W : WeierstrassCurve F) [W.IsElliptic] {n : ℕ}
-    (hn : n ≠ 0) [Finite (pointSelmerN F W n)] :
-    n ^ finrank ℤ (BasePoints W) ≤ Nat.card (pointSelmerN F W n) :=
-  Nat.le_of_dvd Nat.card_pos ⟨_, (card_pointSelmerN F W hn).trans (mul_assoc _ _ _)⟩
+`n ^ r · #W(F)[n] ≤ #Sel_n(W/F)` with `r = rank W(F)`. -/
+theorem pow_finrank_mul_card_ker_le_card_pointSelmerN (W : WeierstrassCurve F) [W.IsElliptic]
+    {n : ℕ} (hn : n ≠ 0) [Finite (pointSelmerN F W n)] :
+    n ^ finrank ℤ (BasePoints W) * Nat.card (nsmulAddMonoidHom (α := BasePoints W) n).ker ≤
+      Nat.card (pointSelmerN F W n) :=
+  Nat.le_of_dvd Nat.card_pos ⟨_, card_pointSelmerN F W hn⟩
 
 end TruthMines.Core.NumberTheory.EllipticArithmetic.Selmer
