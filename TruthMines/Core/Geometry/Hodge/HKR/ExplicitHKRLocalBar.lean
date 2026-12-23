@@ -218,26 +218,53 @@ theorem flatResolution_pi_zero (hf : f.Flat) :
   change F.map (P.π.f 0) ≫ F.map (𝟙 X) ≫ 𝟙 (F.obj X) = _
   simp [F]
 
-def flatExtensionUsing (hf : f.Flat) (n : ℕ) :
-    ((ExtS (g.comp f)).leftDerived n).obj X ≅
-      ((ExtS g).leftDerived n).obj ((ExtS f).obj X) :=
-  P.isoLeftDerivedObj (ExtS (g.comp f)) n ≪≫
-    homologyMapIso (extendScalarsCompOnComplex f g P.complex) n ≪≫
-      ((flatResolution f P hf).isoLeftDerivedObj (ExtS g) n).symm
+
+end FlatInput
+
+end Resolutions
+
+namespace LocalizedBar
+
+universe u
+open CategoryTheory CategoryTheory.Limits HomologicalComplex
+open Resolutions
+open TruthMines.Core.Geometry.Hodge.Hochschild
+open TruthMines.Core.Geometry.Hodge.Hochschild.SignedBar
+open scoped ChangeOfRings TruthMines.Core.Geometry.Hodge.Hochschild TensorProduct
+
+section General
+
+local notation "CH" => ComplexShape.down ℕ
+
+variable {S T U : Type u} [CommRing S] [CommRing T] [CommRing U]
+
+def extendScalarsCompComplexEq (f : S →+* T) (g : T →+* U) {p : S →+* U}
+    (hp : g.comp f = p) (K : ChainComplex (ModuleCat.{u} S) ℕ) :
+    ((extendS p).mapHomologicalComplex (ComplexShape.down ℕ)).obj K ≅
+      ((extendS g).mapHomologicalComplex (ComplexShape.down ℕ)).obj
+        (((extendS f).mapHomologicalComplex (ComplexShape.down ℕ)).obj K) := by
+  subst p
+  exact extendScalarsCompOnComplex f g K
 
 set_option backward.isDefEq.respectTransparency false in
-theorem flatExtensionUsing_independent (hf : f.Flat) (n : ℕ) :
-    flatExtensionUsing f g P hf n = flatExtensionComposition f g hf X n := by
-  let E := ExtS f
-  let G := ExtS g
-  let H := ExtS (g.comp f)
+theorem flatPresentation_compute (f : S →+* T) (g : T →+* U) {p : S →+* U}
+    (hp : g.comp f = p) (hf : f.Flat) {X : ModuleCat.{u} S}
+    (P : ProjectiveResolution X) (n : ℕ) :
+    (flatExtensionCompositionOfCompEq f g hf X hp n).hom ≫
+      ((flatResolution f P hf).isoLeftDerivedObj (extendS g) n).hom =
+      (P.isoLeftDerivedObj (extendS p) n).hom ≫
+        homologyMap (extendScalarsCompComplexEq f g hp P.complex).hom n := by
+  subst p
+  let E := extendS f
+  let G := extendS g
+  let H := extendS (g.comp f)
   let Q := ProjectiveResolution.of X
   let l := ProjectiveResolution.lift (𝟙 X) P Q
   have hl := ProjectiveResolution.lift_commutes_zero (𝟙 X) P Q
   let EP := E.mapHomologicalComplex CH
   let GP := G.mapHomologicalComplex CH
   let HP := H.mapHomologicalComplex CH
-  let HH := homologyFunctor (ModuleCat.{u} B) CH n
+  let HH := homologyFunctor (ModuleCat.{u} U) CH n
   let P' := flatResolution f P hf
   let Q' := flatResolution f Q hf
   let l' : P'.complex ⟶ Q'.complex := EP.map l
@@ -265,61 +292,25 @@ theorem flatExtensionUsing_independent (hf : f.Flat) (n : ℕ) :
     have hi := (G.leftDerived n).map_id (E.obj X)
     exact heq.symm.trans ((congrArg (fun m => m ≫ (Q'.isoLeftDerivedObj G n).hom) hi).trans
       (Category.id_comp _))
-  have hj : HP.map l ≫ jq.hom = jp.hom ≫ GP.map l' := by
-    ext i : 1
-    exact (ModuleCat.extendScalarsComp f g).hom.naturality (l.f i)
+  have hj : HP.map l ≫ jq.hom = jp.hom ≫ GP.map l' :=
+    extendScalarsCompOnComplex_naturality f g l
   have hj' : HH.map (HP.map l) ≫ HH.map jq.hom =
       HH.map jp.hom ≫ HH.map (GP.map l') := by
     rw [← HH.map_comp, ← HH.map_comp, hj]
-  apply Iso.ext
-  apply (cancel_mono (Q'.isoLeftDerivedObj G n).hom).mp
+  -- Compute the existing flat comparison on this presentation directly.
+  -- Compare to the reference presentation through the resolution map of the identity.
+  have hcompare : (P.isoLeftDerivedObj H n).hom ≫ HH.map jp.hom ≫ (P'.isoLeftDerivedObj G n).inv =
+      (flatExtensionComposition f g hf X n).hom := by
+    apply (cancel_mono (Q'.isoLeftDerivedObj G n).hom).mp
+    change ((P.isoLeftDerivedObj H n).hom ≫ HH.map jp.hom ≫ (P'.isoLeftDerivedObj G n).inv) ≫
+        (Q'.isoLeftDerivedObj G n).hom =
+      ((Q.isoLeftDerivedObj H n).hom ≫ HH.map jq.hom ≫ (Q'.isoLeftDerivedObj G n).inv) ≫
+        (Q'.isoLeftDerivedObj G n).hom
+    simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
+    rw [← hd', Iso.inv_hom_id_assoc, ← hd, Category.assoc, hj']
+  rw [flatExtensionCompositionOfCompEq_rfl, ← hcompare]
   change ((P.isoLeftDerivedObj H n).hom ≫ HH.map jp.hom ≫ (P'.isoLeftDerivedObj G n).inv) ≫
-      (Q'.isoLeftDerivedObj G n).hom =
-    ((Q.isoLeftDerivedObj H n).hom ≫ HH.map jq.hom ≫ (Q'.isoLeftDerivedObj G n).inv) ≫
-      (Q'.isoLeftDerivedObj G n).hom
-  simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
-  rw [← hd', Iso.inv_hom_id_assoc, ← hd, Category.assoc, hj']
-
-end FlatInput
-
-end Resolutions
-
-namespace LocalizedBar
-
-universe u
-open CategoryTheory CategoryTheory.Limits HomologicalComplex
-open Resolutions
-open TruthMines.Core.Geometry.Hodge.Hochschild
-open TruthMines.Core.Geometry.Hodge.Hochschild.SignedBar
-open scoped ChangeOfRings TruthMines.Core.Geometry.Hodge.Hochschild TensorProduct
-
-section General
-
-variable {S T U : Type u} [CommRing S] [CommRing T] [CommRing U]
-
-def extendScalarsCompComplexEq (f : S →+* T) (g : T →+* U) {p : S →+* U}
-    (hp : g.comp f = p) (K : ChainComplex (ModuleCat.{u} S) ℕ) :
-    ((extendS p).mapHomologicalComplex (ComplexShape.down ℕ)).obj K ≅
-      ((extendS g).mapHomologicalComplex (ComplexShape.down ℕ)).obj
-        (((extendS f).mapHomologicalComplex (ComplexShape.down ℕ)).obj K) := by
-  subst p
-  exact extendScalarsCompOnComplex f g K
-
-set_option backward.isDefEq.respectTransparency false in
-theorem flatPresentation_compute (f : S →+* T) (g : T →+* U) {p : S →+* U}
-    (hp : g.comp f = p) (hf : f.Flat) {X : ModuleCat.{u} S}
-    (P : ProjectiveResolution X) (n : ℕ) :
-    (flatExtensionCompositionOfCompEq f g hf X hp n).hom ≫
-      ((flatResolution f P hf).isoLeftDerivedObj (extendS g) n).hom =
-      (P.isoLeftDerivedObj (extendS p) n).hom ≫
-        homologyMap (extendScalarsCompComplexEq f g hp P.complex).hom n := by
-  subst p
-  rw [flatExtensionCompositionOfCompEq_rfl, ← flatExtensionUsing_independent f g P hf n]
-  let Q := flatResolution f P hf
-  change ((P.isoLeftDerivedObj (extendS (g.comp f)) n).hom ≫
-      homologyMap (extendScalarsCompOnComplex f g P.complex).hom n ≫
-        (Q.isoLeftDerivedObj (extendS g) n).inv) ≫
-          (Q.isoLeftDerivedObj (extendS g) n).hom = _
+    (P'.isoLeftDerivedObj G n).hom = _
   simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
   rfl
 

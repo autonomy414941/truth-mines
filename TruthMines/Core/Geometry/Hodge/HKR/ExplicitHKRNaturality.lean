@@ -128,9 +128,6 @@ theorem standardFaceWord_commutes (n : ℕ) (i : Fin (n + 2)) (a : Fin (n + 2) �
   · rw [standardFaceWord, standardFaceWord, Fin.lastCases_castSucc, Fin.lastCases_castSucc]
     exact (Fin.comp_contractNth (· * ·) (· * ·) (map_mul f.hom) j.castSucc a).symm
 
-local instance extendNextAdditive : (ModuleCat.extendScalars.{u,u,u} (rf f)).Additive :=
-  (ModuleCat.extendRestrictScalarsAdj (rf f)).left_adjoint_additive
-
 def classicalChangeSource : ChainComplex (ModuleCat.{u} B) ℕ :=
   ((ModuleCat.extendScalars (rf f)).mapHomologicalComplex (ComplexShape.down ℕ)).obj
     (classicalHochschildComplex A)
@@ -168,9 +165,6 @@ end Classical
 section Differential
 
 variable {K : Type u} [Field K] {A B : CommAlgCat.{u} K} (f : A ⟶ B)
-
-local instance extendFormsAdditive : (ModuleCat.extendScalars.{u,u,u} (rf f)).Additive :=
-  (ModuleCat.extendRestrictScalarsAdj (rf f)).left_adjoint_additive
 
 /-- Scalar extension of the genuine map of Kähler differentials. -/
 abbrev kahlerTensorChange :

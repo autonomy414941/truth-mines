@@ -50,8 +50,7 @@ theorem extendScalarsCompComplexEq_naturality (f : S →+* T) (g : T →+* U) {p
       (extendScalarsCompComplexEq f g hp C).hom ≫
         ((extendS g).mapHomologicalComplex CH).map (((extendS f).mapHomologicalComplex CH).map t) := by
   subst p
-  ext j : 1
-  exact (ModuleCat.extendScalarsComp f g).hom.naturality (t.f j)
+  exact extendScalarsCompOnComplex_naturality f g t
 
 theorem extendScalarsCompComplexEq_unit (f : S →+* T) (g : T →+* U) {p : S →+* U}
     (hp : g.comp f = p) (C : ChainComplex (ModuleCat.{u} S) ℕ) (n : ℕ) (x : C.X n) :
@@ -97,8 +96,7 @@ end General
 variable {K : Type u} [Field K] (A : CommAlgCat.{u} K)
 
 local notation "S" => envelopeAlg A
-abbrev smallMultiplication : S →+* A := multiplication K A
-local notation "μ" => smallMultiplication A
+local notation "μ" => envelopeMultiplication A
 local notation "T" => smoothDiagonalEnvelope K A
 local notation "V" => smoothDiagonalGenerators K A
 
@@ -158,10 +156,8 @@ local instance : Algebra S T := inferInstanceAs (Algebra (Envelope K A) T)
 
 abbrev α₀ : S →+* T := algebraMap S T
 
-theorem betaAlpha : (β A).comp (α₀ A) = μ := localizationDiagonalCompEq A
-
 def reducedSmallToSmooth {m : ℕ} (x : Fin m → A) : scalarSmall A x ⟶ smoothReducedComplex K A :=
-  (extendScalarsCompComplexEq (α₀ A) (β A) (betaAlpha A)
+  (extendScalarsCompComplexEq (α₀ A) (β A) (localizationDiagonalCompEq A)
     (covectorComplex (smallCovector A x))).hom ≫
     ((extendS (β A)).mapHomologicalComplex CH).map (localSmallToSmooth A x)
 
@@ -173,7 +169,7 @@ theorem reduceBarFromSmall_H {m : ℕ} (x : Fin m → A) (n : ℕ) :
   let W := (extendS (α₀ A)).mapHomologicalComplex CH
   let B := (extendS μ).mapHomologicalComplex CH
   let C := covectorComplex (smallCovector A x)
-  let J (D : ChainComplex (ModuleCat.{u} S) ℕ) := (extendScalarsCompComplexEq (α₀ A) (β A) (betaAlpha A) D).hom
+  let J (D : ChainComplex (ModuleCat.{u} S) ℕ) := (extendScalarsCompComplexEq (α₀ A) (β A) (localizationDiagonalCompEq A) D).hom
   let k := smallKoszulIntoBar A x
   let l := localBarToSmooth A
   let H := homologyFunctor (ModuleCat.{u} A) CH n
@@ -183,7 +179,7 @@ theorem reduceBarFromSmall_H {m : ℕ} (x : Fin m → A) (n : ℕ) :
     calc
       _ = (B.map k ≫ J (barComplex A)) ≫ L.map l := (Category.assoc _ _ _).symm
       _ = (J C ≫ L.map (W.map k)) ≫ L.map l :=
-        congrArg (· ≫ L.map l) (extendScalarsCompComplexEq_naturality (α₀ A) (β A) (betaAlpha A) k)
+        congrArg (· ≫ L.map l) (extendScalarsCompComplexEq_naturality (α₀ A) (β A) (localizationDiagonalCompEq A) k)
       _ = J C ≫ (L.map (W.map k) ≫ L.map l) := Category.assoc _ _ _
       _ = _ := congrArg (J C ≫ ·) (L.map_comp _ _).symm
   change H.map (barFromSmall A x) ≫ H.map (reduceBarToSmooth A) = H.map (reducedSmallToSmooth A x)
@@ -217,7 +213,7 @@ theorem reducedSmallToSmooth_word (n : ℕ) (x : Fin n → A) :
         (smoothReducedComplex K A).X n) := by
   let C := covectorComplex (smallCovector A x)
   change (extendS (β A)).map ((localSmallToSmooth A x).f n)
-    ((extendScalarsCompComplexEq (α₀ A) (β A) (betaAlpha A) C).hom.f n
+    ((extendScalarsCompComplexEq (α₀ A) (β A) (localizationDiagonalCompEq A) C).hom.f n
       ((1 : A) ⊗ₜ[S,μ] smallTopWedge A n x)) = _
   rw [extendScalarsCompComplexEq_unit, ModuleCat.ExtendScalars.map_tmul]
   exact congrArg (fun t : (smoothDiagonalResolution K A).complex.X n => (1 : A) ⊗ₜ[T,β A] t)
@@ -303,19 +299,12 @@ def rawFormsHom (n : ℕ) : (classicalHochschildComplex A).homology n ⟶
     (affineKahlerFormsComplex A).X n :=
   homologyMap (rawFormsChainMap A) n ≫ (affineKahlerFormsHomologyIso A n).hom
 
-private theorem collapse_padded (n : ℕ) (x : Fin n → A) :
-    collapseEndpoints A n (padded A n 1 1 x) = Fin.cons 1 x := by
-  funext j
-  refine Fin.cases ?_ (fun j => ?_) j
-  · simp only [collapseEndpoints, Fin.cons_zero, padded, Fin.snoc_apply_zero, Fin.snoc_last, one_mul]
-  · simp only [collapseEndpoints, Fin.cons_succ, padded, Fin.snoc_castSucc]
-
 set_option backward.isDefEq.respectTransparency false in
 private theorem smallToClassical_word (n : ℕ) (x : Fin n → A) :
     (smallToClassical A x).f n (smallTopElement A n x) =
       (-1 : ℤ) ^ n • signedAntisymWord A n 1 x := by
   let S := envelopeAlg A
-  let μ := smallMultiplication A
+  let μ := envelopeMultiplication A
   let v : (barComplex A).X n →+ (scalarBarComplex A).X n :=
     { toFun := fun t => (1 : A) ⊗ₜ[S,μ] t
       map_zero' := TensorProduct.tmul_zero _ _
@@ -337,7 +326,8 @@ private theorem smallToClassical_word (n : ℕ) (x : Fin n → A) :
   apply congrArg (signInt σ • ·)
   change (scalarBarLevelIso A n).hom
     ((1 : A) ⊗ₜ[S,μ] barWord A n (padded A n 1 1 (x ∘ σ))) = _
-  rw [scalarBarLevelIso_word, collapse_padded]
+  rw [scalarBarLevelIso_word]
+  exact congrArg (hochschildWord A n) (collapse_snoc A n (Fin.cons 1 (x ∘ σ)))
 
 private theorem formsD_span (n : ℕ) :
     Submodule.span A (Set.range (fun x : Fin n → A =>

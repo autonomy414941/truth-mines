@@ -84,8 +84,6 @@ theorem sum_by_first {G : Type*} [AddCommGroup G] {n : ℕ}
 
 variable {k : Type u} [CommRing k] (A : CommAlgCat.{u} k)
 
-abbrev E := Envelope k A
-
 abbrev padded (n : ℕ) (l r : A) (a : Fin n → A) : Fin (n + 2) → A :=
   Fin.snoc (Fin.cons l a) r
 
