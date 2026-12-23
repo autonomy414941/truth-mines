@@ -3444,18 +3444,13 @@ lemma AuxExhaustionData4.Ψ_exh_eq_finsetSum_of_mem {M : Type*} [TopologicalSpac
     rw [(aux.zero_on_K_exh_of_ge hge i hp).2]; simp
   exact h1.trans h2.symm
 
-/-- Nonnegativity of `aux.F_aux j i p 0` and `aux.Ψ_exh p`. -/
+/-- Nonnegativity of `aux.F_aux j i p 0`. -/
 lemma AuxExhaustionData4.F_aux_zero_nonneg {M : Type*} [TopologicalSpace M]
     {dev : VacuumDevelopment4 M} (aux : AuxExhaustionData4 dev)
     (j : ℕ) (i : Fin (aux.numBalls j)) (p : M) :
     0 ≤ aux.F_aux j i p 0 := by
   rw [aux.hF_zero_coord]
   exact mul_nonneg (by positivity) (aux.hχ_bounds j i p).1
-
-lemma AuxExhaustionData4.Ψ_exh_nonneg {M : Type*} [TopologicalSpace M]
-    {dev : VacuumDevelopment4 M} (aux : AuxExhaustionData4 dev) (p : M) :
-    0 ≤ aux.Ψ_exh p :=
-  Finset.sum_nonneg fun j _ => Finset.sum_nonneg fun i _ => aux.F_aux_zero_nonneg j i p
 
 /-- Continuity of `aux.Ψ_exh`. -/
 lemma AuxExhaustionData4.continuous_Ψ_exh {M : Type*} [TopologicalSpace M]

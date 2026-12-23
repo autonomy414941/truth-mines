@@ -1136,8 +1136,9 @@ private lemma isLorentzianMetric4_mono {g4 : Sym2Field4} {U V : Set SpacetimePt4
 A single-chart smooth 4D Einstein vacuum development `(SpacetimePt4, dev)` (`dev.atlas = singleChartAtlas4`)
 is geometrically maximal (`IsMaximalVacuumDevelopment4 dev`) whenever every smooth geodesic
 `q_M : (-δ₀, t_end) → SpacetimePt4` (`δ₀ > 0`, `t_end > 0`) with bounded Kretschmann scalar
-`kretschmann4 g₀ (q_M r) ≤ K_max` extends to a global smooth geodesic `L : ℝ → SpacetimePt4` on
-`(-1, t_end + 1)` agreeing with `q_M` on `[0, t_end / 2]`. -/
+`kretschmann4 g₀ (q_M r) ≤ K_max` extends to a globally smooth map `L : ℝ → SpacetimePt4` agreeing
+with `q_M` on `[0, t_end / 2]` and satisfying the geodesic equation on `(-δ_L, t_end + δ_L)` for
+some `δ_L > 0`. -/
 theorem isMaximalVacuumDevelopment4_of_singleChart_geodesic_kretschmann
     (dev : VacuumDevelopment4 SpacetimePt4)
     (hatlas : dev.atlas = singleChartAtlas4)

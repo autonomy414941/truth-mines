@@ -80,11 +80,13 @@ flow.
 4. **Stage IV — Thickened patch, parallel-triad Bianchi uniqueness, and two-chart Cauchy gluing
    into the original maximal development (`MaximalityTransfer.lean`)**:
    Thicken the subgraph across the tip to `P` (`s - L(y) < b e^{-K₂ s} χ(y)`), take the maximal
-   open past injective local isometry `ψ : U → M` extending the cone identification, rule out
-   paired boundary limits `(p_n → p ∈ P \ U, ψ(p_n) → p' ∈ M)` by compact causal hulls, normal
-   geodesic continuation, and parallel-triad Bianchi hyperbolic uniqueness, and form the Hausdorff
-   second-countable smooth Ricci-flat quotient `(M ⊔ P) / ~` keeping `Σ` Cauchy to force `U = P`
-   and `ψ(tip) ∈ M`.
+   open past-closed injective local isometry `ψ : U → M` extending the cone identification, rule
+   out paired boundary limits `(p_n → p ∈ P \ U, ψ(p_n) → p' ∈ M)` by compact causal hulls,
+   normal geodesic continuation, and parallel-triad Bianchi hyperbolic uniqueness, and on a
+   shrunk precompact connected open subpatch `Q ⊆ P` around the tip `0` form the two-chart
+   Hausdorff second-countable smooth Ricci-flat quotient `(M ⊔ Q) / ~` keeping `Σ` Cauchy if
+   `0 ∉ U`, contradicting maximality to prove `0 ∈ U` and uniform convergence of `Φ(t, x)` to
+   `ψ(0) ∈ M`.
 -/
 
 @[expose] public section

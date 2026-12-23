@@ -5527,39 +5527,6 @@ theorem exists_thickenedSyncPatchData4 {M : Type*} [TopologicalSpace M]
 
 /-! ## Section 3. Parallel-Tetrad Bianchi Hyperbolic Uniqueness for Synchronous Vacuum Metrics -/
 
-private lemma sec3_mkSpacetimePt4_norm_le_add (u : ℝ) (x : Vec3) :
-    ‖mkSpacetimePt4 u x‖ ≤ |u| + ‖x‖ := by
-  have hsq : ‖mkSpacetimePt4 u x‖ ^ 2 = u ^ 2 + ‖x‖ ^ 2 := by
-    rw [EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq,
-      Fin.sum_univ_four, Fin.sum_univ_three]
-    have h0 : (mkSpacetimePt4 u x) 0 = u := rfl
-    have h1 : (mkSpacetimePt4 u x) 1 = x 0 := rfl
-    have h2 : (mkSpacetimePt4 u x) 2 = x 1 := rfl
-    have h3 : (mkSpacetimePt4 u x) 3 = x 2 := rfl
-    rw [h0, h1, h2, h3]; simp only [Real.norm_eq_abs, sq_abs]; ring
-  have hnn : 0 ≤ |u| + ‖x‖ := by positivity
-  rw [← sq_le_sq₀ (norm_nonneg _) hnn, hsq]
-  nlinarith [abs_nonneg u, norm_nonneg x, sq_abs u]
-
-private lemma sec3_mkSpacetimePt4_sub_norm_le_add (t₁ t₂ : ℝ) (x₁ x₂ : Vec3) :
-    ‖mkSpacetimePt4 t₁ x₁ - mkSpacetimePt4 t₂ x₂‖ ≤ |t₁ - t₂| + ‖x₁ - x₂‖ := by
-  have hsq : ‖mkSpacetimePt4 t₁ x₁ - mkSpacetimePt4 t₂ x₂‖ ^ 2 =
-      (t₁ - t₂) ^ 2 + ‖x₁ - x₂‖ ^ 2 := by
-    rw [EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq,
-      Fin.sum_univ_four, Fin.sum_univ_three]
-    have h0 : (mkSpacetimePt4 t₁ x₁ - mkSpacetimePt4 t₂ x₂) 0 = t₁ - t₂ := rfl
-    have h1 : (mkSpacetimePt4 t₁ x₁ - mkSpacetimePt4 t₂ x₂) 1 = (x₁ - x₂) 0 := rfl
-    have h2 : (mkSpacetimePt4 t₁ x₁ - mkSpacetimePt4 t₂ x₂) 2 = (x₁ - x₂) 1 := rfl
-    have h3 : (mkSpacetimePt4 t₁ x₁ - mkSpacetimePt4 t₂ x₂) 3 = (x₁ - x₂) 2 := rfl
-    rw [h0, h1, h2, h3]; simp only [Real.norm_eq_abs, sq_abs]; ring
-  have hnn : 0 ≤ |t₁ - t₂| + ‖x₁ - x₂‖ := by positivity
-  rw [← sq_le_sq₀ (norm_nonneg _) hnn, hsq]
-  nlinarith [abs_nonneg (t₁ - t₂), norm_nonneg (x₁ - x₂), sq_abs (t₁ - t₂)]
-
-private lemma sec3_spatialPart4_sub_eq (p q : SpacetimePt4) :
-    spatialPart4 (p - q) = spatialPart4 p - spatialPart4 q := by
-  ext i; rfl
-
 /-- One-dimensional iterated `intervalIntegral` Fubini swap for any jointly continuous integrand
 `f : ℝ → ℝ → ℝ`, proved directly via parametric `HasDerivAt` and 1D FTC without product-measure
 boilerplate. -/
@@ -5710,7 +5677,7 @@ private lemma exists_vert_star_box_nhd {M : Type*} [TopologicalSpace M]
       refine ⟨2 * r, fun w hw => ?_⟩
       rw [Metric.mem_closedBall, dist_zero_right, ← mkSpacetimePt4_eta w]
       calc ‖mkSpacetimePt4 (w 0) (spatialPart4 w)‖
-          ≤ |w 0| + ‖spatialPart4 w‖ := sec3_mkSpacetimePt4_norm_le_add _ _
+          ≤ |w 0| + ‖spatialPart4 w‖ := mkSpacetimePt4_norm_le_add _ _
         _ ≤ 2 * r := by linarith [hw.1, hw.2]
     have hBr_comp : IsCompact B_r := Metric.isCompact_of_isClosed_isBounded hBr_closed hBr_bdd
     have himg : boxClosed r =
@@ -5720,12 +5687,12 @@ private lemma exists_vert_star_box_nhd {M : Type*} [TopologicalSpace M]
       · rintro ⟨q, hq, h1, h2⟩
         refine ⟨(q, z - q), ⟨hq, ?_, ?_⟩, add_sub_cancel q z⟩
         · simpa using h1
-        · simpa [sec3_spatialPart4_sub_eq] using h2
+        · simpa [spatialPart4_sub_eq] using h2
       · rintro ⟨⟨q, w⟩, ⟨hq, hw1, hw2⟩, rfl⟩
         refine ⟨q, hq, ?_, ?_⟩
         · simpa using hw1
         · have hsp : spatialPart4 (q + w) - spatialPart4 q = spatialPart4 w := by
-            rw [← sec3_spatialPart4_sub_eq, add_sub_cancel_left]
+            rw [← spatialPart4_sub_eq, add_sub_cancel_left]
           rwa [hsp]
     rw [himg]
     exact (hK0_comp.prod hBr_comp).image (continuous_fst.add continuous_snd)
@@ -5743,7 +5710,7 @@ private lemma exists_vert_star_box_nhd {M : Type*} [TopologicalSpace M]
     rw [Metric.mem_ball, dist_eq_norm, ← mkSpacetimePt4_eta z, ← mkSpacetimePt4_eta q]
     have hle : δ_W ≤ r_min / 4 := min_le_left _ _
     calc ‖mkSpacetimePt4 (z 0) (spatialPart4 z) - mkSpacetimePt4 (q 0) (spatialPart4 q)‖
-        ≤ |z 0 - q 0| + ‖spatialPart4 z - spatialPart4 q‖ := sec3_mkSpacetimePt4_sub_norm_le_add _ _ _ _
+        ≤ |z 0 - q 0| + ‖spatialPart4 z - spatialPart4 q‖ := mkSpacetimePt4_sub_norm_le_add _ _ _ _
       _ ≤ 2 * δ_W := by linarith
       _ < r_min := by linarith
   · rintro z ⟨q, hq, h1, h2⟩ w hw1 hw2
@@ -11494,7 +11461,7 @@ private lemma polygonal_backward_curve_approx_causal
           ≤ 1 * (2 * δ) :=
             mul_le_mul h01 (hstep_norm j (Nat.lt_succ_of_le hj)) (norm_nonneg _) zero_le_one
         _ = 2 * δ := one_mul _
-    have htot := sec3_mkSpacetimePt4_sub_norm_le_add u (u₂ - (j : ℝ) * δ) (γ u) (x j)
+    have htot := mkSpacetimePt4_sub_norm_le_add u (u₂ - (j : ℝ) * δ) (γ u) (x j)
     linarith
   have hmaps : ∀ u ∈ Icc u₁ u₂, mkSpacetimePt4 u (γ u) ∈ K_inner := by
     intro u hu
@@ -11547,7 +11514,7 @@ private lemma polygonal_backward_curve_approx_causal
             ≤ 1 * (2 * δ) :=
               mul_le_mul h01 (hstep_norm j hj_lt) (norm_nonneg _) zero_le_one
           _ = 2 * δ := one_mul _
-      have htot := sec3_mkSpacetimePt4_sub_norm_le_add u (u₂ - (j : ℝ) * δ) (γ u) (x j)
+      have htot := mkSpacetimePt4_sub_norm_le_add u (u₂ - (j : ℝ) * δ) (γ u) (x j)
       linarith
     have hw_abs : ∀ i : Fin 3, |w i| ≤ 2 := by
       intro i
@@ -11959,7 +11926,7 @@ private lemma zero_of_future_causal_linear_div_on_truncPast
     rw [dist_eq_norm] at hr2 ⊢
     dsimp only [Function.comp_apply] at hr1 hr2
     dsimp only [z_star]
-    have hle := sec3_mkSpacetimePt4_sub_norm_le_add
+    have hle := mkSpacetimePt4_sub_norm_le_add
       (u₁_seq (φ r)) u₁_star (γ_seq (φ r) (u₁_seq (φ r))) (γ_star u₁_star)
     linarith
   have hz_star_not_Umid : z_star ∉ U_mid := by
