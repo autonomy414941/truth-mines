@@ -17,6 +17,8 @@ A torus approximant of a Boolean function `f` at error `e` is a real polynomial 
   least-squares data, a sufficient conjecture.
 - `log3_lift_size.md`: every lift is quasi-polynomially large, what that explains, constant error, further
   routes closed.
+- `log4_addendum.md`: constraints on the least-squares conjecture, why the exponent `1/3` is rigid inside
+  the merged construction, and a toy problem at constant error.
 
 ## Scripts (Python 3 with numpy and scipy)
 
