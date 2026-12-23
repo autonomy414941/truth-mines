@@ -19,9 +19,15 @@ of the original integrals is asserted in the pairwise positive range. -/
 theorem realGroupStade :
     (∀{n:ℕ}(a b:Fin (n+1)→ℂ),Meromorphic (realRankinFactor a b) ∧
       ∀s:ℂ,pairPositive a b s→Integrable (equalZetaQuotient a b s) (realUnipotentQuotientHaar (n+1)) ∧
+        Integrable (equalRankKernel giventalWhittaker a b s) ∧
+        (∫q,equalZetaQuotient a b s q ∂realUnipotentQuotientHaar (n+1))=
+          2^(n+1)*(∫t,equalRankKernel giventalWhittaker a b s t) ∧
         (∫q,equalZetaQuotient a b s q ∂realUnipotentQuotientHaar (n+1))=realRankinFactor a b s) ∧
     (∀{n:ℕ}(a:Fin (n+1)→ℂ)(b:Fin n→ℂ),Meromorphic (realRankinFactor a b) ∧
       ∀s:ℂ,pairPositive a b s→Integrable (adjacentZetaQuotient a b s) (realUnipotentQuotientHaar n) ∧
+        Integrable (adjacentRankKernel giventalWhittaker a b s) ∧
+        (∫q,adjacentZetaQuotient a b s q ∂realUnipotentQuotientHaar (n))=
+          2^(n)*(∫t,adjacentRankKernel giventalWhittaker a b s t) ∧
         (∫q,adjacentZetaQuotient a b s q ∂realUnipotentQuotientHaar n)=realRankinFactor a b s):=
   ⟨fun a b=>⟨realRankinFactor_meromorphic a b,equalRankGroupStade a b⟩,
    fun a b=>⟨realRankinFactor_meromorphic a b,adjacentRankGroupStade a b⟩⟩

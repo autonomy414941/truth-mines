@@ -37,6 +37,9 @@ def equalZetaQuotient (a b:Fin (n+1)→ℂ)(s:ℂ):RealUnipotentQuotient (n+1)�
 
 theorem equalRankGroupStade (a b:Fin (n+1)→ℂ)(s:ℂ)(hs:pairPositive a b s):
     Integrable (equalZetaQuotient a b s) (realUnipotentQuotientHaar (n+1)) ∧
+      Integrable (equalRankKernel giventalWhittaker a b s) ∧
+      (∫q,equalZetaQuotient a b s q ∂realUnipotentQuotientHaar (n+1))=
+        2^(n+1)*(∫t,equalRankKernel giventalWhittaker a b s t) ∧
       (∫q,equalZetaQuotient a b s q ∂realUnipotentQuotientHaar (n+1))=realRankinFactor a b s:=by
   let R:=fun t:positiveDiagonal (n+1)=>equalZetaField a b s (positiveDiagonalGL t)
   have hR:Measurable R:=(equalZetaField_measurable a b s).comp (continuous_positiveDiagonalMatrix _).measurable
@@ -52,6 +55,8 @@ theorem equalRankGroupStade (a b:Fin (n+1)→ℂ)(s:ℂ)(hs:pairPositive a b s):
   have H:=quotient_radial_integral (equalZetaQuotient a b s)
     (unipotentDescend_measurable _ _ (equalZetaField_measurable a b s)) R hR he
     (hi.congr (Filter.Eventually.of_forall (fun h=>(eq h).symm)))
-  exact ⟨H.1,H.2.trans ((integral_congr_ae (Filter.Eventually.of_forall eq)).trans ev)⟩
+  have HC:=equalStadeRootCoordinates a b s hi
+  have equality:=H.2.trans (integral_congr_ae (Filter.Eventually.of_forall eq))
+  exact ⟨H.1,HC.1,equality.trans HC.2.symm,equality.trans ev⟩
 
 end TruthMines.Core.NumberTheory.Automorphic.RealWhittaker

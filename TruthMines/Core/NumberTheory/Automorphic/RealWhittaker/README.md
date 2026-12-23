@@ -24,9 +24,9 @@ group, not an abstract family satisfying a radial recurrence.
 At rank two and the identity the integral specializes, in the conventional
 Bessel notation, to 2 K_{(a₀−a₁)/2}(2π), in agreement with Ishii–Stade,
 Proposition 1.2. This is a normalization check, not a separately formalized
-Bessel identity. The diagonal API `giventalWhittaker_diagonal` is intended
-for the archimedean Rankin–Selberg Mellin integral; the present theorem's
-strip upper bound does not itself prove decay or evaluate that integral.
+Bessel identity. The diagonal API `giventalWhittaker_diagonal` supplies the
+Whittaker functions used in the Rankin–Selberg integral below; its strip
+upper bound alone does not evaluate that integral.
 `realGenericCharacter_root` identifies the character on each simple root.
 
 This is the real class-one case of the Gaussian recurrence in
@@ -36,3 +36,34 @@ with the spectral order reversed and the normalization of
 [Gerasimov–Lebedev–Oblezin, on the Givental representation](https://arxiv.org/abs/1101.4567).
 The scope is spherical Whittaker functions at the real place only, not a
 general archimedean Kirillov model or a completed global L-function.
+
+## The two real spherical Rankin–Selberg integrals
+
+[`realGroupStade`](GroupStade.lean) proves both parts of
+[Ishii–Stade, Theorem 2.2](https://arxiv.org/pdf/1102.2457#page=27).
+For ranks `n × n` and `(m+1) × m`, the actual quotient integral is
+absolutely convergent whenever every `Re(s+aᵢ+bⱼ)>0`, and equals
+`∏ᵢ ∏ⱼ Γℝ(s+aᵢ+bⱼ)`. It also equals the corresponding integral in
+the positive simple-root coordinates of the proof of Proposition 2.1,
+including the normalization factor `2^n` or `2^m`. The product
+continues meromorphically in `s`; no convergence of the original
+integral outside the indicated domain is asserted.
+
+* [UnipotentQuotientHaar](UnipotentQuotientHaar.lean) constructs the
+  measure on the native left-unipotent coset setoid and proves the Weil
+  integration formula against the existing GL Haar and upper-entry Lebesgue
+  measure. [QuotientRadialIntegration](QuotientRadialIntegration.lean)
+  transfers absolute integrability and the Bochner integral.
+* [OppositeWhittaker](OppositeWhittaker.lean) proves covariance and actual
+  Jacquet realization for the opposite generic character. Conjugating
+  the spectral parameters as well as the value preserves the independent
+  spectral variables in the radial product.
+* [EqualGroupStade](EqualGroupStade.lean) uses the real last row for
+  the Gaussian Schwartz test and `|det g|^s`. [AdjacentGroupStade](AdjacentGroupStade.lean)
+  uses the existing mirabolic block embedding `diag(g,1)` and
+  `|det g|^(s-1/2)`. The Givental/Baxter recursion proves absolute
+  convergence and evaluates the integral; the gamma product is not an
+  assumed property of the sections.
+* These are class-one unramified real-place factors, not a nonspherical
+  local converse theorem, a complex-place evaluation, or a global
+  Rankin–Selberg functional equation.

@@ -60,24 +60,18 @@ private theorem integral_transport (F f:(Fin n→ℝ)→ℂ)(c:ℂ)(hc:c≠0)(hF
       rw [mp.map_eq];exact hF.aestronglyMeasurable
     rw [←integral_map mp.measurable.aemeasurable hm,mp.map_eq]
 
-/-- Both archimedean spherical Stade integrals, in their original
-simple-root quotient-Haar coordinates, for all independent complex
-parameters in the pairwise absolute convergence range. -/
-theorem realSphericalStade:RealSphericalStade:=by
-  refine ⟨giventalWhittaker,realWhittaker_entire_continuation,?_,?_⟩
-  · intro r a b
-    refine ⟨realRankinFactor_meromorphic a b,?_⟩
-    intro s hs
-    obtain ⟨hF,e⟩:=(givental_stade_evaluations r).1 a b s hs
-    have h:=integral_transport _ _ _ (pow_ne_zero _ (by norm_num : (2:ℂ)≠0)) hF
-      (equal_kernel_transport a b s)
-    exact ⟨h.1,h.2.trans e⟩
-  · intro m _ a b
-    refine ⟨realRankinFactor_meromorphic a b,?_⟩
-    intro s hs
-    obtain ⟨hF,e⟩:=(givental_stade_evaluations m).2 a b s hs
-    have h:=integral_transport _ _ _ (pow_ne_zero _ (by norm_num : (2:ℂ)≠0)) hF
-      (adjacent_kernel_transport a b s)
-    exact ⟨h.1,h.2.trans e⟩
+/-- Passage from additive row coordinates to the original multiplicative
+simple-root coordinates of Ishii--Stade, proof of Proposition 2.1. -/
+theorem equalStadeRootCoordinates (a b:Fin (n+1)→ℂ)(s:ℂ)
+    (hi:Integrable (radialEqualIntegrand a b s)):
+    Integrable (equalRankKernel giventalWhittaker a b s) ∧
+      2^(n+1)*(∫t,equalRankKernel giventalWhittaker a b s t)=∫h,radialEqualIntegrand a b s h:=
+  integral_transport _ _ _ (pow_ne_zero _ (by norm_num : (2:ℂ)≠0)) hi (equal_kernel_transport a b s)
+
+theorem adjacentStadeRootCoordinates (a:Fin (n+1)→ℂ)(b:Fin n→ℂ)(s:ℂ)
+    (hi:Integrable (radialAdjacentIntegrand a b s)):
+    Integrable (adjacentRankKernel giventalWhittaker a b s) ∧
+      2^n*(∫t,adjacentRankKernel giventalWhittaker a b s t)=∫h,radialAdjacentIntegrand a b s h:=
+  integral_transport _ _ _ (pow_ne_zero _ (by norm_num : (2:ℂ)≠0)) hi (adjacent_kernel_transport a b s)
 
 end TruthMines.Core.NumberTheory.Automorphic.RealWhittaker

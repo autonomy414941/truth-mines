@@ -44,16 +44,5 @@ def adjacentRankKernel (W:RealSphericalFamily){m:ℕ}(a:Fin (m+1)→ℂ)(b:Fin m
     (s:ℂ)(t:Fin m→ℝ):ℂ :=
   W (m+1) a (logTorus (Fin.snoc t 0))*W m b (logTorus t)*rootHaarWeight (s-1/2) t
 
-/-- Both parts of Ishii--Stade Theorem 2.2, with integral convergence and
-the meromorphic extension in the Mellin variable explicitly separated. -/
-def RealSphericalStade:Prop :=
-  ∃W:RealSphericalFamily, ExtendsChamberJacquet W ∧
-  (∀{r:ℕ}(a b:Fin (r+1)→ℂ),Meromorphic (realRankinFactor a b) ∧
-    ∀s:ℂ,pairPositive a b s → Integrable (equalRankKernel W a b s) ∧
-      (2:ℂ)^(r+1)*(∫t:Fin (r+1)→ℝ,equalRankKernel W a b s t)=realRankinFactor a b s) ∧
-  (∀{m:ℕ},0<m → ∀(a:Fin (m+1)→ℂ)(b:Fin m→ℂ),Meromorphic (realRankinFactor a b) ∧
-    ∀s:ℂ,pairPositive a b s → Integrable (adjacentRankKernel W a b s) ∧
-      (2:ℂ)^m*(∫t:Fin m→ℝ,adjacentRankKernel W a b s t)=realRankinFactor a b s)
-
 end TruthMines.Core.NumberTheory.Automorphic.RealWhittaker
 end

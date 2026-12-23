@@ -88,8 +88,11 @@ def adjacentZetaQuotient (a:Fin (n+1)→ℂ)(b:Fin n→ℂ)(s:ℂ):RealUnipotent
   unipotentDescend (adjacentZetaField a b s) (adjacentZetaField_unipotent a b s)
 
 theorem adjacentRankGroupStade (a:Fin (n+1)→ℂ)(b:Fin n→ℂ)(s:ℂ)(hs:pairPositive a b s):
-    Integrable (adjacentZetaQuotient a b s) (realUnipotentQuotientHaar n) ∧
-      (∫q,adjacentZetaQuotient a b s q ∂realUnipotentQuotientHaar n)=realRankinFactor a b s:=by
+    Integrable (adjacentZetaQuotient a b s) (realUnipotentQuotientHaar (n)) ∧
+      Integrable (adjacentRankKernel giventalWhittaker a b s) ∧
+      (∫q,adjacentZetaQuotient a b s q ∂realUnipotentQuotientHaar (n))=
+        2^(n)*(∫t,adjacentRankKernel giventalWhittaker a b s t) ∧
+      (∫q,adjacentZetaQuotient a b s q ∂realUnipotentQuotientHaar (n))=realRankinFactor a b s:=by
   let R:=fun t:positiveDiagonal n=>adjacentZetaField a b s (positiveDiagonalGL t)
   have hR:Measurable R:=(adjacentZetaField_measurable a b s).comp (continuous_positiveDiagonalMatrix _).measurable
   have he (t:positiveDiagonal n)(k:orthInGL n):
@@ -103,6 +106,8 @@ theorem adjacentRankGroupStade (a:Fin (n+1)→ℂ)(b:Fin n→ℂ)(s:ℂ)(hs:pair
   have H:=quotient_radial_integral (adjacentZetaQuotient a b s)
     (unipotentDescend_measurable _ _ (adjacentZetaField_measurable a b s)) R hR he
     (hi.congr (Filter.Eventually.of_forall (fun h=>(eq h).symm)))
-  exact ⟨H.1,H.2.trans ((integral_congr_ae (Filter.Eventually.of_forall eq)).trans ev)⟩
+  have HC:=adjacentStadeRootCoordinates a b s hi
+  have equality:=H.2.trans (integral_congr_ae (Filter.Eventually.of_forall eq))
+  exact ⟨H.1,HC.1,equality.trans HC.2.symm,equality.trans ev⟩
 
 end TruthMines.Core.NumberTheory.Automorphic.RealWhittaker

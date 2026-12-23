@@ -228,6 +228,11 @@ Gaussian radial formula for the actual Jacquet integral, its absolute
 convergence on the strict chamber, and its joint entire continuation
 at every real invertible matrix.
 
+[`realGroupStade`](RealWhittaker/GroupStade.lean) evaluates the true
+equal- and adjacent-rank real spherical Rankin–Selberg integrals on
+the unipotent quotient, including their absolute convergence, the
+simple-root-coordinate formulas and the full product of real gamma factors.
+
 ## The real spherical Godement–Jacquet integral
 
 [GodementJacquet/RealSphericalIntegral.lean](GodementJacquet/RealSphericalIntegral.lean)
