@@ -28,16 +28,22 @@ quotients, on the relative side using the image of the tensored ideal.
   `finitePlaceCompactOrderNorm_eq_mk_iff` characterizes the integral norm
   class by conjugacy in the actual relative integral group.
   `finitePlaceCompactOrderNorm_allFiniteReductions` gives compatibility
-  with every finite-index two-sided ideal.
-  `iwahoriCompactOrderNorm_atAmbientDepth` specializes to the order of
-  matrices upper triangular modulo the maximal ideal and uses entrywise
-  ambient congruences, not just scalar multiples of the order.
+  with every finite-index two-sided ideal. The
+  `finitePlaceCompactOrderNorm_nativeQuotient` bridge uses the
+  original unit quotient with the scalar factor on the left.
+- [PrincipalBridge.lean](PrincipalBridge.lean) identifies the finite
+  matrix-algebra norm with the existing principal-congruence norm under a
+  canonical bijection of their twisted classes.
+- [Examples.lean](Examples.lean): `iwahoriCompactOrderNorm_atAmbientDepth`
+  specializes to matrices upper triangular modulo the maximal ideal and uses
+  entrywise ambient congruences, not just scalar multiples of the order.
 - [HaarCoset.lean](HaarCoset.lean):
   `finitePlaceCompactOrderNorm_kernelIntegral` identifies the Haar
   averages on matched coarse congruence cosets for any real class test
   factoring through a finer finite quotient, using probability Haar on
-  each kernel and the native Borel structures. This is the finite-quotient
-  case of [Scholze, Corollary 2.3](https://www.math.uni-bonn.de/people/scholze/GLn.pdf#page=6),
+  each kernel and the native Borel structures. The relative integrand uses
+  the compact norm itself, followed by the finer reduction. This is the
+  finite-quotient case of [Scholze, Corollary 2.3](https://www.math.uni-bonn.de/people/scholze/GLn.pdf#page=6),
   not the upgrade to all locally integrable class functions.
 
 The proof reuses the actual equivariant congruence normal basis and

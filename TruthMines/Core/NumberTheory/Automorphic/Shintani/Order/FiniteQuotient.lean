@@ -8,6 +8,7 @@ public import Mathlib.RingTheory.LocalRing.Quotient
 public import Mathlib.RingTheory.LocalRing.RingHom.Basic
 public import TruthMines.Core.NumberTheory.Automorphic.Shintani.Order.FiniteAlgebra
 public import TruthMines.Core.NumberTheory.Automorphic.Shintani.Order.FiniteClasses
+public import TruthMines.Core.NumberTheory.Automorphic.Shintani.Congruence.Norm
 
 /-!
 # FiniteQuotient
@@ -136,11 +137,6 @@ theorem finitePlaceOrderNormClasses {A : Type*} [Ring A] [Finite A]
   let : FiniteDimensional v.place.Completion w.place.Completion := Place.mapAlgebra_finite _ hw
   let R := integers v.place.Completion
   let S := integers w.place.Completion
-  let k := res v.place.Completion
-  let l := res w.place.Completion
-  let : Fintype k := Fintype.ofFinite _
-  let : Module.Finite k l := Module.Finite.of_finite
-  let : Algebra.IsAlgebraic k l := Algebra.IsAlgebraic.of_finite k l
   let D := stabilizer Gal(L/K) (Place.fin w)
   let : Fintype D := Fintype.ofFinite _
   let g₀ : D := ⟨g, FinPlace.mem_stabilizer_of_isArithFrobAt hg⟩
@@ -157,58 +153,9 @@ theorem finitePlaceOrderNormClasses {A : Type*} [Ring A] [Finite A]
     exists_positive_pow_scalar_ker
   obtain ⟨m,hm,hmA⟩ := hex
   let I := maximalIdeal R ^ m
-  let J := I.map (algebraMap R S)
-  let Q := S ⧸ J
-  let A₀ := R ⧸ I
-  let actQ : D →* (Q ≃ₐ[A₀] Q) := (quotientFrobHom I).comp act
-  let σ := actQ g₀
-  have hσd : σ ^ d = 1 := by change (actQ g₀) ^ d = _; rw [← map_pow, hgd, map_one]
-  have hσR : σ.toRingEquiv ^ d = 1 := by
-    apply RingEquiv.ext
-    intro z
-    have h := DFunLike.congr_fun hσd z
-    rw [RingAut.coe_pow]
-    rw [AlgEquiv.coe_pow] at h
-    exact h
-  have hbQ : ∃ b : Basis D A₀ Q, ∀ a c, actQ a (b c) = b (a * c) :=
-    exists_actual_congruence_normal_basis (K := K) (L := L) (v := v) (w := w) hw he m
-  have hdata := cyclic_normalBasis_trace_fixed (R := A₀) (S := Q) (G := D)
-    actQ hbQ.choose hbQ.choose_spec g₀ d henum
-  let t := hdata.2.1.choose
-  have ht := hdata.2.1.choose_spec
-  have hJ : J = maximalIdeal S ^ m :=
-    map_maximalIdeal_pow_of_full_residue_degree (actual_unramified_full_residue_degree hw he) m
-  let : Finite Q := by
-    change Finite (S ⧸ J)
-    rw [hJ]
-    exact actual_finite_congruence_ring w m
-  have hle : J ≤ maximalIdeal S := by rw [hJ]; exact Ideal.pow_le_self hm.ne'
-  let q : Q →+* l := Ideal.Quotient.factor hle
-  have hq : Function.Surjective q := by
-    intro y
-    obtain ⟨x,rfl⟩ := residue_surjective y
-    exact ⟨Ideal.Quotient.mk _ x, rfl⟩
-  have hqker (x : Q) (hx : q x = 0) : IsNilpotent x := by
-    obtain ⟨z,rfl⟩ := Ideal.Quotient.mk_surjective x
-    refine ⟨m,?_⟩
-    rw [← map_pow]
-    apply Ideal.Quotient.eq_zero_iff_mem.mpr
-    rw [hJ]
-    exact Ideal.pow_mem_pow (Ideal.Quotient.eq_zero_iff_mem.mp hx) m
-  have hqF (z : Q) : q (σ z) = FiniteField.frobeniusAlgEquivOfAlgebraic k l (q z) := by
-    obtain ⟨x,rfl⟩ := Ideal.Quotient.mk_surjective z
-    have hx := actualIntegerFrob_residue hw hg x
-    rw [Nat.card_eq_fintype_card] at hx
-    exact hx
-  have hd : Module.finrank k l = d := actual_residue_finrank hw
-  have hn : σ.toRingEquiv ^ Module.finrank k l = 1 := by rw [hd]; exact hσR
-  have htn : ∑ j ∈ Finset.range (Module.finrank k l), (σ.toRingEquiv ^ j) t = 1 := by
-    rw [hd]
-    exact ht
+  obtain ⟨_, _, _, _, _, hMonic⟩ := actualCongruenceArithmeticNormInputs hw he hg m hm
   exact orderNormClassesOfScalarQuotient (R := R) (A := A) (S := S) (G := D)
-    act bi hbin g₀ d henum hgd I hmA
-    (fun p hp hs u hu => hd ▸ monicNilpotentNorm_surjective (k := k) q hq hqker σ.toRingEquiv
-      hn hqF t htn p hp hs u hu)
+    act bi hbin g₀ d henum hgd I hmA hMonic
 
 end TruthMines.Core.NumberTheory.Automorphic.Shintani.Order
 
@@ -375,19 +322,6 @@ def transportOrderUnitInclusion (e : G ≃* G') (f : H ≃* H') (i : H' →* G')
     e (transportOrderUnitInclusion e f i u) = i (f u) :=
   e.apply_symm_apply _
 
-/-- An isomorphism respects ordinary conjugacy classes. -/
-private def orderOrdinaryClassCongr (f : H ≃* H') : ConjClasses H ≃ ConjClasses H' where
-  toFun := ConjClasses.map f.toMonoidHom
-  invFun := ConjClasses.map f.symm.toMonoidHom
-  left_inv x := by
-    obtain ⟨y,rfl⟩ := x.exists_rep
-    change ConjClasses.mk (f.symm (f y)) = ConjClasses.mk y
-    rw [f.symm_apply_apply]
-  right_inv x := by
-    obtain ⟨y,rfl⟩ := x.exists_rep
-    change ConjClasses.mk (f (f.symm y)) = ConjClasses.mk y
-    rw [f.apply_symm_apply]
-
 private theorem transported_inv_intertwine (e : G ≃* G') (F : MulAut G') (x : G') :
     e.symm (F x) = transportOrderMulAut e F (e.symm x) := by
   apply e.injective
@@ -469,7 +403,7 @@ theorem orderNorm_transport (e : G ≃* G') (f : H ≃* H') (F : MulAut G') (d :
           Nonempty (twistedCentralizer F₀ d x ≃* Subgroup.centralizer ({y} : Set H)) := by
   let F₀ := transportOrderMulAut e F
   let i₀ := transportOrderUnitInclusion e f i
-  let C := orderOrdinaryClassCongr f
+  let C := conjClassesEquiv f
   let T := orderTwistedClassCongr e F d
   refine ⟨T.trans (N.trans C.symm), ?_, ?_⟩
   · intro x y

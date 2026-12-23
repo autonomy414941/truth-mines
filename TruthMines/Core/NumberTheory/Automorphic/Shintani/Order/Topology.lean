@@ -2,6 +2,7 @@
 module
 
 public import Mathlib.RingTheory.AdicCompletion.Basic
+public import Mathlib.Topology.Algebra.Module.Compact
 public import Mathlib.Topology.Algebra.Module.ModuleTopology
 public import TruthMines.Core.NumberTheory.Arith.Local.Adic
 public import TruthMines.Core.NumberTheory.Automorphic.Shintani.Order.FiniteQuotient
@@ -99,21 +100,14 @@ private def orderBasisHomeomorph [Fintype ι] : A ≃ₜ (ι → R) := by
       continuous_toFun := IsModuleTopology.continuous_of_linearMap b.equivFun.toLinearMap
       continuous_invFun := IsModuleTopology.continuous_of_linearMap b.equivFun.symm.toLinearMap }
 
-theorem finiteFreeOrder_compact [Fintype ι] [CompactSpace R] : CompactSpace A := by
-  refine ⟨?_⟩
-  have he : ((orderBasisHomeomorph b).symm '' (Set.univ : Set (ι → R))) = Set.univ := by
-    rw [Set.image_univ, Set.range_eq_univ]
-    exact (orderBasisHomeomorph b).symm.surjective
-  rw [← he]
-  exact isCompact_univ.image (orderBasisHomeomorph b).continuous_invFun
-
 theorem finiteFreeOrder_t2 [Fintype ι] [T2Space R] : T2Space A :=
   (orderBasisHomeomorph b).isEmbedding.t2Space
 
 theorem compactFiniteFreeOrderUnits [Fintype ι] [CompactSpace R] [T2Space R] : CompactSpace Aˣ := by
-  let : CompactSpace A := finiteFreeOrder_compact b
-  let : T2Space A := finiteFreeOrder_t2 b
   let : Module.Finite R A := Module.Finite.of_basis b
+  let : ContinuousAdd A := IsModuleTopology.toContinuousAdd R A
+  let : CompactSpace A := Module.Finite.compactSpace R A
+  let : T2Space A := finiteFreeOrder_t2 b
   let : IsTopologicalRing A := IsModuleTopology.isTopologicalRing R A
   have h := Submonoid.units_isCompact (S := (⊤ : Submonoid A))
     (show IsCompact (Set.univ : Set A) from isCompact_univ)

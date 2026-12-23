@@ -211,8 +211,8 @@ end CompactKernelCosetArithmeticMeasure
 
 section ActualCompactKernelIntegral
 
-/-! The genuine locally constant finite-level Haar averaging
-identity for the arithmetic Shintani norm on integral orders. -/
+/-! The finite-quotient Haar averaging identity for the arithmetic
+Shintani norm on integral orders. -/
 
 
 open scoped TensorProduct
@@ -249,9 +249,7 @@ theorem finitePlaceCompactOrderNorm_kernelIntegral
     letI : MeasurableSpace V := borel V
     let σ := actualIntegerFrobHom hw ⟨g, FinPlace.mem_stabilizer_of_isArithFrobAt hg⟩
     let F := orderUnitFrob (A := M) σ
-    let Fq := orderUnitFrob (A := M ⧸ I) σ
     let hF := finitePlaceOrderUnitFrob_period (A := M) hw he hg
-    let hFq := finitePlaceOrderUnitFrob_period (A := M ⧸ I) hw he hg
     let p := rightOrderUnitReduction (R := R) (S := S) I
     let q := baseOrderUnitReduction (R := R) I
     let r := relativeOrderUnitFactor (R := R) (S := S) h
@@ -261,8 +259,9 @@ theorem finitePlaceCompactOrderNorm_kernelIntegral
         (δ : U) (γ : V),
         finitePlaceCompactOrderNorm hw he hg (orderTwistClass F hF δ) = ConjClasses.mk γ →
         ∀ (f : ConjClasses (M ⧸ I)ˣ → ℝ),
-          (∫ z : (r.comp p).ker, f (finitePlaceOrderNorm (A := M ⧸ I) hw he hg
-            (orderTwistClass Fq hFq (p (δ * z.val)))) ∂μ) =
+          (∫ z : (r.comp p).ker,
+            f (ConjClasses.map q (finitePlaceCompactOrderNorm hw he hg
+              (orderTwistClass F hF (δ * z.val)))) ∂μ) =
           (∫ z : (s.comp q).ker, f (ConjClasses.mk (q (γ * z.val))) ∂ν) := by
   let := Place.mapAlgebra (algebraMap K L) hw
   let R := integers v.place.Completion
@@ -333,7 +332,17 @@ theorem finitePlaceCompactOrderNorm_kernelIntegral
   let q' := fun y : {y : (M ⧸ I)ˣ // s y = s (q γ)} => ConjClasses.mk y.val
   have havg := realCountingMean_eq_of_rational p' q'
     (fun f₀ => finitePlaceOrderNorm_fibreMean h hw he hg (r (p δ)) (s (q γ)) hcoarse f₀) f
+  have hPull (z : U) :
+      ConjClasses.map q (finitePlaceCompactOrderNorm hw he hg (orderTwistClass F hF z)) =
+        N (orderTwistClass Fq hFq (p z)) := by
+    exact finitePlaceCompactOrderNorm_allFiniteReductions hw he hg I (orderTwistClass F hF z)
   calc
+    (∫ z : (r.comp p).ker,
+      f (ConjClasses.map q (finitePlaceCompactOrderNorm hw he hg
+        (orderTwistClass F hF (δ * z.val)))) ∂μ) =
+        (∫ z : (r.comp p).ker, f (N (orderTwistClass Fq hFq (p (δ * z.val)))) ∂μ) := by
+      apply integral_congr_ae
+      exact Filter.Eventually.of_forall (fun z => congrArg f (hPull (δ * z.val)))
     _ = realCountingMean (fun x => f (p' x)) :=
       integral_coarseKernel_coset_eq_countingMean p r hp hpm μ δ
         (fun x => f (N (orderTwistClass Fq hFq x)))

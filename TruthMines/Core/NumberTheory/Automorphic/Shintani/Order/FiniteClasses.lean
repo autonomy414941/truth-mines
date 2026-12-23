@@ -31,72 +31,6 @@ namespace TruthMines.Core.NumberTheory.Automorphic.Shintani.Order
 
 variable {A B : Type*} [Ring A] [Ring B]
 
-/-- The relative polynomial action on the right regular space. -/
-def RelativeRegularPolynomial (_i : A →+* B) (_a : A) := B
-
-instance (i : A →+* B) (a : A) : AddCommGroup (RelativeRegularPolynomial i a) :=
-  inferInstanceAs (AddCommGroup B)
-
-def ofRelative (i : A →+* B) (a : A) (x : B) : RelativeRegularPolynomial i a := x
-def toRelative {i : A →+* B} {a : A} (x : RelativeRegularPolynomial i a) : B := x
-
-def relativeRightRegular (i : A →+* B) (a : A) :
-    Aᵐᵒᵖ →+* AddMonoid.End (RelativeRegularPolynomial i a) where
-  toFun b :=
-    { toFun := fun x ↦ ofRelative i a (toRelative x * i b.unop)
-      map_zero' := by change (0 : B) * i b.unop = 0; exact zero_mul _
-      map_add' := fun x y ↦ by
-        change (toRelative x + toRelative y) * i b.unop =
-          toRelative x * i b.unop + toRelative y * i b.unop
-        exact add_mul _ _ _ }
-  map_one' := AddMonoidHom.ext fun x => by
-    change toRelative x * i 1 = toRelative x
-    rw [map_one, mul_one]
-  map_zero' := AddMonoidHom.ext fun x => by
-    change toRelative x * i 0 = 0
-    rw [map_zero, mul_zero]
-  map_add' b c := AddMonoidHom.ext fun x => by
-    change toRelative x * i (b.unop + c.unop) = toRelative x * i b.unop + toRelative x * i c.unop
-    rw [map_add, mul_add]
-  map_mul' b c := AddMonoidHom.ext fun x => by
-    change toRelative x * i (c.unop * b.unop) = (toRelative x * i c.unop) * i b.unop
-    rw [map_mul, mul_assoc]
-
-def relativeLeftRegular (i : A →+* B) (a : A) : AddMonoid.End (RelativeRegularPolynomial i a) where
-  toFun x := ofRelative i a (i a * toRelative x)
-  map_zero' := by change i a * (0 : B) = 0; exact mul_zero _
-  map_add' x y := by
-    change i a * (toRelative x + toRelative y) = i a * toRelative x + i a * toRelative y
-    exact mul_add _ _ _
-
-theorem relative_regular_commute (i : A →+* B) (a : A) (b : Aᵐᵒᵖ) :
-    Commute (relativeRightRegular i a b) (relativeLeftRegular i a) :=
-  AddMonoidHom.ext fun v => by
-    change (i a * toRelative v) * i b.unop = i a * (toRelative v * i b.unop)
-    exact mul_assoc _ _ _
-
-def relativePolynomialAction (i : A →+* B) (a : A) :
-    Aᵐᵒᵖ[X] →+* AddMonoid.End (RelativeRegularPolynomial i a) :=
-  Polynomial.eval₂RingHom' (relativeRightRegular i a) (relativeLeftRegular i a)
-    (relative_regular_commute i a)
-
-instance (i : A →+* B) (a : A) : Module Aᵐᵒᵖ[X] (RelativeRegularPolynomial i a) :=
-  Module.compHom (RelativeRegularPolynomial i a) (relativePolynomialAction i a)
-
-@[simp] theorem relative_C_smul (i : A →+* B) (a b : A) (x : B) :
-    (C (op b) : Aᵐᵒᵖ[X]) • ofRelative i a x = ofRelative i a (x * i b) := by
-  change Polynomial.eval₂ (relativeRightRegular i a) (relativeLeftRegular i a) (C (op b))
-    (ofRelative i a x) = _
-  rw [eval₂_C]
-  rfl
-
-@[simp] theorem relative_X_smul (i : A →+* B) (a : A) (x : B) :
-    (X : Aᵐᵒᵖ[X]) • ofRelative i a x = ofRelative i a (i a * x) := by
-  change Polynomial.eval₂ (relativeRightRegular i a) (relativeLeftRegular i a) X
-    (ofRelative i a x) = _
-  rw [eval₂_X]
-  rfl
-
 private theorem polynomial_linear_of_C_X {D E : Type*} [AddCommGroup D] [AddCommGroup E]
     [Module Aᵐᵒᵖ[X] D] [Module Aᵐᵒᵖ[X] E] (f : D →+ E)
     (hC : ∀ (b : Aᵐᵒᵖ) (x : D), f (C b • x) = C b • f x)
@@ -230,14 +164,8 @@ private theorem equivFun_normal_basis_action
     (act : G →* (S ≃ₐ[R] S)) (b : Basis G R S) (hb : ∀ g h, act g (b h) = b (g * h))
     (g h : G) (x : S) :
     b.equivFun (act g x) (g * h) = b.equivFun x h := by
-  classical
-  have hLin : (b.coord (g*h)).comp (act g).toLinearEquiv.toLinearMap = b.coord h := by
-    apply b.ext
-    intro y
-    change b.coord (g*h) (act g (b y)) = b.coord h (b y)
-    rw [hb g y]
-    simp [Finsupp.single_apply]
-  exact DFunLike.congr_fun hLin x
+  simpa only [Basis.equivFun_apply] using
+    TruthMines.Core.NumberTheory.Automorphic.Shintani.Congruence.normalBasis_repr_act act b hb g h x
 
 private theorem tensor_normal_basis_action
     (act : G →* (S ≃ₐ[R] S)) (b : Basis G R S) (hb : ∀ g h, act g (b h) = b (g * h))
@@ -322,26 +250,6 @@ namespace TruthMines.Core.NumberTheory.Automorphic.Shintani.Order
 
 variable {A B S : Type*} [Ring A] [Ring B] [CommRing S] [Algebra S B]
 
-private def orderEvalOfAnnihilator (Y : B) (p : S[X]) (hp : aeval Y p = 0) : AdjoinRoot p →+* B :=
-  let C := Algebra.adjoin S ({Y} : Set B)
-  letI : CommRing C := Algebra.instCommRingAdjoinSingleton Y
-  let r : C := ⟨Y, Algebra.subset_adjoin (Set.mem_singleton Y)⟩
-  C.val.toRingHom.comp (AdjoinRoot.lift (algebraMap S C) r (by
-    rw [← Polynomial.aeval_def]
-    apply Subtype.ext
-    change ((aeval r p : C) : B) = 0
-    rw [Polynomial.aeval_subalgebra_coe]
-    exact hp))
-
-@[simp] private theorem orderEvalOfAnnihilator_mk (Y : B) (p : S[X]) (hp : aeval Y p = 0) (q : S[X]) :
-    orderEvalOfAnnihilator Y p hp (AdjoinRoot.mk p q) = aeval Y q := by
-  rw [orderEvalOfAnnihilator, RingHom.comp_apply, AdjoinRoot.lift_mk, ← Polynomial.aeval_def]
-  exact Polynomial.aeval_subalgebra_coe q _ _
-
-@[simp] private theorem orderEvalOfAnnihilator_root (Y : B) (p : S[X]) (hp : aeval Y p = 0) :
-    orderEvalOfAnnihilator Y p hp (AdjoinRoot.root p) = Y := by
-  rw [AdjoinRoot.root, orderEvalOfAnnihilator_mk, Polynomial.aeval_X]
-
 /-- Solve the norm in the monic algebra of a base unit, keeping the
 whole ambient centralizer. Unlike the characteristic polynomial, a
 finite-order annihilator works even for a nonfree quotient order. -/
@@ -367,13 +275,13 @@ theorem central_order_norm_of_monicNorm [Finite A] (i : A →+* B) (σ : S ≃+*
     change aeval Y.val (X ^ N - 1) = 0
     rw [map_sub, map_pow, aeval_X, map_one, sub_eq_zero]
     exact congrArg Units.val hYpow
-  let eval := orderEvalOfAnnihilator Y.val p han
+  let eval := polynomialEvalOfAnnihilator Y.val p han
   let e := Units.map eval.toMonoidHom
   have he (u : (AdjoinRoot p)ˣ) : e (monicUnitAut σ p hσp u) = Units.mapEquiv ψ.toMulEquiv (e u) := by
     apply Units.ext
     change eval (monicCoefficientAut σ p hσp u.val) = ψ (eval u.val)
     obtain ⟨q, hq⟩ := AdjoinRoot.mk_surjective u.val
-    rw [← hq, monicCoefficientAut_mk, orderEvalOfAnnihilator_mk, orderEvalOfAnnihilator_mk]
+    rw [← hq, monicCoefficientAut_mk, polynomialEvalOfAnnihilator_mk, polynomialEvalOfAnnihilator_mk]
     change aeval Y.val (q.map σ.toRingHom) = ψ.toRingHom (aeval Y.val q)
     rw [Polynomial.map_aeval_eq_aeval_map hscalar]
     change aeval Y.val (q.map σ.toRingHom) = aeval (ψ (i x.val)) (q.map σ.toRingHom)
@@ -392,7 +300,7 @@ theorem central_order_norm_of_monicNorm [Finite A] (i : A →+* B) (σ : S ≃+*
     apply Units.ext
     change monicCoefficientAut σ p hσp (AdjoinRoot.mk p X) = AdjoinRoot.mk p X
     rw [monicCoefficientAut_mk, Polynomial.map_X]
-  have heU : e u = Y := Units.ext (orderEvalOfAnnihilator_root Y.val p han)
+  have heU : e u = Y := Units.ext (polynomialEvalOfAnnihilator_root Y.val p han)
   obtain ⟨b,hb⟩ := hN p hp hσp u hu
   refine ⟨e b, by rw [← twistedNorm_map_intertwining e _ _ he, hb, heU], ?_⟩
   intro z hz
@@ -400,7 +308,7 @@ theorem central_order_norm_of_monicNorm [Finite A] (i : A →+* B) (σ : S ≃+*
   obtain ⟨q,hq⟩ := AdjoinRoot.mk_surjective b.val
   apply Units.ext
   change eval b.val * z.val = z.val * eval b.val
-  rw [← hq, orderEvalOfAnnihilator_mk]
+  rw [← hq, polynomialEvalOfAnnihilator_mk]
   have hm : aeval Y.val q ∈ Algebra.adjoin S ({Y.val} : Set B) :=
     Polynomial.aeval_mem_adjoin_singleton S Y.val
   exact (Algebra.commute_of_mem_adjoin_singleton_of_commute hm hz'.symm).symm.eq
@@ -530,16 +438,13 @@ def OrderNormClassStatement (F : MulAut Bˣ) (d : ℕ) (i : A →+* B) : Prop :=
 
 /-- The coefficient automorphism of the genuine unit group of an
 arbitrary scalar-extended order quotient. -/
-def orderUnitFrob (σ : S ≃ₐ[R] S) : MulAut (A ⊗[R] S)ˣ :=
-  Units.mapEquiv (tensorRightAut (A := A) σ).toRingEquiv.toMulEquiv
+abbrev orderUnitFrob (σ : S ≃ₐ[R] S) : MulAut (A ⊗[R] S)ˣ :=
+  coeffUnitsAut (tensorRightAut (A := A) σ).toRingEquiv
 
 @[simp] theorem orderUnitFrob_pow_val (σ : S ≃ₐ[R] S) (m : ℕ) (x : (A ⊗[R] S)ˣ) :
     ((orderUnitFrob σ ^ m) x).val = (tensorRightAut (A := A) σ ^ m) x.val := by
-  induction m with
-  | zero => rfl
-  | succ m hm =>
-    rw [pow_succ', pow_succ', MulAut.mul_apply, AlgEquiv.mul_apply]
-    exact congrArg (tensorRightAut (A := A) σ) hm
+  simp only [orderUnitFrob, coeffUnitsAut_pow_val, RingAut.coe_pow, AlgEquiv.coe_pow]
+  rfl
 
 variable {G : Type*} [Group G] [Fintype G]
 

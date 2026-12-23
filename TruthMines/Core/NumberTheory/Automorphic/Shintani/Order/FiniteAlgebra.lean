@@ -125,6 +125,84 @@ end TruthMines.Core.NumberTheory.Automorphic.Shintani.Order
 
 end FiniteOrderLift
 
+section RelativeRegularPolynomialActions
+
+open Polynomial MulOpposite
+
+namespace TruthMines.Core.NumberTheory.Automorphic.Shintani.Order
+
+variable {A B : Type*} [Ring A] [Ring B]
+
+/-- The relative polynomial action on the right regular space. -/
+def RelativeRegularPolynomial (_i : A →+* B) (_a : A) := B
+
+instance (i : A →+* B) (a : A) : AddCommGroup (RelativeRegularPolynomial i a) :=
+  inferInstanceAs (AddCommGroup B)
+
+def ofRelative (i : A →+* B) (a : A) (x : B) : RelativeRegularPolynomial i a := x
+def toRelative {i : A →+* B} {a : A} (x : RelativeRegularPolynomial i a) : B := x
+
+def relativeRightRegular (i : A →+* B) (a : A) :
+    Aᵐᵒᵖ →+* AddMonoid.End (RelativeRegularPolynomial i a) where
+  toFun b :=
+    { toFun := fun x ↦ ofRelative i a (toRelative x * i b.unop)
+      map_zero' := by change (0 : B) * i b.unop = 0; exact zero_mul _
+      map_add' := fun x y ↦ by
+        change (toRelative x + toRelative y) * i b.unop =
+          toRelative x * i b.unop + toRelative y * i b.unop
+        exact add_mul _ _ _ }
+  map_one' := AddMonoidHom.ext fun x => by
+    change toRelative x * i 1 = toRelative x
+    rw [map_one, mul_one]
+  map_zero' := AddMonoidHom.ext fun x => by
+    change toRelative x * i 0 = 0
+    rw [map_zero, mul_zero]
+  map_add' b c := AddMonoidHom.ext fun x => by
+    change toRelative x * i (b.unop + c.unop) = toRelative x * i b.unop + toRelative x * i c.unop
+    rw [map_add, mul_add]
+  map_mul' b c := AddMonoidHom.ext fun x => by
+    change toRelative x * i (c.unop * b.unop) = (toRelative x * i c.unop) * i b.unop
+    rw [map_mul, mul_assoc]
+
+def relativeLeftRegular (i : A →+* B) (a : A) : AddMonoid.End (RelativeRegularPolynomial i a) where
+  toFun x := ofRelative i a (i a * toRelative x)
+  map_zero' := by change i a * (0 : B) = 0; exact mul_zero _
+  map_add' x y := by
+    change i a * (toRelative x + toRelative y) = i a * toRelative x + i a * toRelative y
+    exact mul_add _ _ _
+
+theorem relative_regular_commute (i : A →+* B) (a : A) (b : Aᵐᵒᵖ) :
+    Commute (relativeRightRegular i a b) (relativeLeftRegular i a) :=
+  AddMonoidHom.ext fun v => by
+    change (i a * toRelative v) * i b.unop = i a * (toRelative v * i b.unop)
+    exact mul_assoc _ _ _
+
+def relativePolynomialAction (i : A →+* B) (a : A) :
+    Aᵐᵒᵖ[X] →+* AddMonoid.End (RelativeRegularPolynomial i a) :=
+  Polynomial.eval₂RingHom' (relativeRightRegular i a) (relativeLeftRegular i a)
+    (relative_regular_commute i a)
+
+instance (i : A →+* B) (a : A) : Module Aᵐᵒᵖ[X] (RelativeRegularPolynomial i a) :=
+  Module.compHom (RelativeRegularPolynomial i a) (relativePolynomialAction i a)
+
+@[simp] theorem relative_C_smul (i : A →+* B) (a b : A) (x : B) :
+    (C (op b) : Aᵐᵒᵖ[X]) • ofRelative i a x = ofRelative i a (x * i b) := by
+  change Polynomial.eval₂ (relativeRightRegular i a) (relativeLeftRegular i a) (C (op b))
+    (ofRelative i a x) = _
+  rw [eval₂_C]
+  rfl
+
+@[simp] theorem relative_X_smul (i : A →+* B) (a : A) (x : B) :
+    (X : Aᵐᵒᵖ[X]) • ofRelative i a x = ofRelative i a (i a * x) := by
+  change Polynomial.eval₂ (relativeRightRegular i a) (relativeLeftRegular i a) X
+    (ofRelative i a x) = _
+  rw [eval₂_X]
+  rfl
+
+end TruthMines.Core.NumberTheory.Automorphic.Shintani.Order
+
+end RelativeRegularPolynomialActions
+
 section RegularPolynomialOrderModule
 
 /-! The right regular module remembers conjugacy in a possibly noncommutative order. -/
@@ -136,61 +214,20 @@ namespace TruthMines.Core.NumberTheory.Automorphic.Shintani.Order
 
 variable {A : Type*} [Ring A]
 
-/-- A separate instance of the right regular space, with the polynomial
-variable to act by a chosen left multiplication. -/
-def RegularPolynomial (_a : A) := A
+/-- The absolute regular polynomial module is the identity-scalar case. -/
+abbrev RegularPolynomial (a : A) := RelativeRegularPolynomial (RingHom.id A) a
 
-instance (a : A) : AddCommGroup (RegularPolynomial a) := inferInstanceAs (AddCommGroup A)
+abbrev ofOriginal (a x : A) : RegularPolynomial a := ofRelative (RingHom.id A) a x
 
-def ofOriginal (a x : A) : RegularPolynomial a := x
-
-def toOriginal {a : A} (x : RegularPolynomial a) : A := x
-
-def rightMultiply (a : A) : Aᵐᵒᵖ →+* AddMonoid.End (RegularPolynomial a) where
-  toFun b :=
-    { toFun := fun x ↦ ofOriginal a (toOriginal x * b.unop)
-      map_zero' := by change (0 : A) * b.unop = 0; exact zero_mul _
-      map_add' := fun x y ↦ by
-        change (toOriginal x + toOriginal y) * b.unop =
-          toOriginal x * b.unop + toOriginal y * b.unop
-        exact add_mul _ _ _ }
-  map_one' := AddMonoidHom.ext fun x ↦ mul_one (toOriginal x)
-  map_zero' := AddMonoidHom.ext fun x ↦ mul_zero (toOriginal x)
-  map_add' b c := AddMonoidHom.ext fun x ↦ mul_add (toOriginal x) b.unop c.unop
-  map_mul' b c := AddMonoidHom.ext fun x ↦ (mul_assoc (toOriginal x) c.unop b.unop).symm
-
-def leftVariable (a : A) : AddMonoid.End (RegularPolynomial a) where
-  toFun x := ofOriginal a (a * toOriginal x)
-  map_zero' := by change a * (0 : A) = 0; exact mul_zero _
-  map_add' x y := by
-    change a * (toOriginal x + toOriginal y) = a * toOriginal x + a * toOriginal y
-    exact mul_add _ _ _
-
-theorem commute_regularActions (a : A) (b : Aᵐᵒᵖ) :
-    Commute (rightMultiply a b) (leftVariable a) :=
-  AddMonoidHom.ext fun v => by
-    change (a * toOriginal v) * b.unop = a * (toOriginal v * b.unop)
-    exact mul_assoc _ _ _
-
-def polynomialRegularAction (a : A) : Aᵐᵒᵖ[X] →+* AddMonoid.End (RegularPolynomial a) :=
-  Polynomial.eval₂RingHom' (rightMultiply a) (leftVariable a) (commute_regularActions a)
-
-instance (a : A) : Module Aᵐᵒᵖ[X] (RegularPolynomial a) :=
-  Module.compHom (RegularPolynomial a) (polynomialRegularAction a)
+abbrev toOriginal {a : A} (x : RegularPolynomial a) : A := toRelative (i := RingHom.id A) (a := a) x
 
 @[simp] theorem regularPolynomial_C_smul (a b x : A) :
     (C (op b) : Aᵐᵒᵖ[X]) • ofOriginal a x = ofOriginal a (x * b) := by
-  change Polynomial.eval₂ (rightMultiply a) (leftVariable a) (C (op b)) (ofOriginal a x) =
-    ofOriginal a (x * b)
-  rw [eval₂_C]
-  rfl
+  simpa only [RingHom.id_apply] using relative_C_smul (RingHom.id A) a b x
 
 @[simp] theorem regularPolynomial_X_smul (a x : A) :
     (X : Aᵐᵒᵖ[X]) • ofOriginal a x = ofOriginal a (a * x) := by
-  change Polynomial.eval₂ (rightMultiply a) (leftVariable a) X (ofOriginal a x) =
-    ofOriginal a (a * x)
-  rw [eval₂_X]
-  rfl
+  simpa only [RingHom.id_apply] using relative_X_smul (RingHom.id A) a x
 
 private theorem polynomialLinear_apply_eq (a b : A)
     (f : RegularPolynomial a →ₗ[Aᵐᵒᵖ[X]] RegularPolynomial b) (x : A) :
