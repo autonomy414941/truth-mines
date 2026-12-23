@@ -30,6 +30,10 @@ Let `F = B^G` (a field), and `V` a finite-dimensional representation of `G` over
 `B = B_dR`, `E = ℚ_p` and `G = Gal(ℚ̄_p/K)` with `K` finite over `ℚ_p`, this gives the vector space `D_dR(V)` over `K`, and
 the de Rham representations. The Tate twists `ℚ_p(n)` are de Rham.
 
+**De Rham representations are Hodge–Tate** (Fontaine). Let `B_HT = ℂ_p[t, t⁻¹]`, with `g t = χ(g) t`, and let `K` be finite over
+`ℚ_p`. The elements of `B_HT` fixed by `Gal(ℚ̄_p/K)` are those of `K`, and `B_HT` is a regular ring. The `B_HT`-admissible
+representations are called Hodge–Tate. For every `V`, `dim_K D_dR(V) ≤ dim_K D_HT(V)`, so de Rham representations are Hodge–Tate.
+
 In the table, `R` is a commutative ring which is `p`-adically complete (and separated) and in which `p` is not a unit. These
 hypotheses hold in every statement about the tilt `R♭ = PreTilt R p`, about `θ` and about `B_dR⁺`, and the table lists only the
 additional ones. `C` is an ultrametric normed field extension of `ℚ_p`, and `𝒪 = integers C` is its ring of integers.
@@ -57,6 +61,9 @@ additional ones. `C` is an ultrametric normed field extension of `ℚ_p`, and `�
 | [RegularRing.lean](RegularRing.lean) | `(E, G)`-regular rings, for domains (`IsRegularRing`), for instance fields; `D_B(V)` (`periodModule`); the comparison map `B ⊗ D_B(V) → B ⊗ V` is injective (`periodComparison_injective`), and `dim D_B(V) ≤ dim V` (`finrank_periodModule_le`) |
 | [Admissible.lean](Admissible.lean) | **Fontaine's criterion**: `V` is `B`-admissible if and only if `dim D_B(V) = dim V` (`isAdmissible_iff_finrank_eq`); `D_B` is left exact (`periodModuleMap_injective`, `exact_periodModuleMap`); subrepresentations and quotients of an admissible representation are admissible, and `D_B` is exact on them (`IsAdmissible.of_exact`); tensor products and duals (`IsAdmissible.tprod`, `IsAdmissible.dual`) |
 | [DeRhamRepresentation.lean](DeRhamRepresentation.lean) | For `K` finite over `ℚ_p`: `D_dR(V)` (`deRhamModule`) and **`dim_K D_dR(V) ≤ dim V`** (`finrank_deRhamModule_le`); de Rham representations are the `B_dR`-admissible ones (`IsDeRham`), and are characterized by equality (`isDeRham_iff_finrank_eq`); the powers of the cyclotomic character are de Rham (`isDeRham_of_forall_apply_eq_cyc_zpow_smul`) |
+| [HodgeTateRing.lean](HodgeTateRing.lean) | The ring `B_HT` (`BHodgeTate`) with the action of the Galois group; for `K` finite over `ℚ_p`, **`B_HT^{G_K} = K`** (`BHodgeTate.forall_smul_eq_iff`), and `B_HT` is regular (`BHodgeTate.isRegularRing`) |
+| [GradedComparison.lean](GradedComparison.lean) | If `B'` is the graded ring of a separated, exhaustive filtration of `B` stable under `G`, then `dim D_B(V) ≤ dim D_B'(V)` (`finrank_periodModule_le_of_filtration`) |
+| [HodgeTate.lean](HodgeTate.lean) | For `K` finite over `ℚ_p`: `D_HT(V)` (`hodgeTateModule`), Hodge–Tate representations (`IsHodgeTate`), `dim_K D_dR(V) ≤ dim_K D_HT(V)` (`finrank_deRhamModule_le_finrank_hodgeTateModule`); **de Rham representations are Hodge–Tate** (`IsDeRham.isHodgeTate`) |
 
 ## Generality
 
@@ -66,11 +73,11 @@ is a field.
 
 The Galois action is stated for `integers ℂ_[p]`, on which `Arith/Local` defines the action of `GQp p`.
 
-The statements about `D_B` and `D_dR` hold for every representation. Continuity, which is part of the usual definition of a `p`-adic
+The statements about `D_B`, `D_dR` and `D_HT` hold for every representation. Continuity, which is part of the usual definition of a `p`-adic
 representation, is not assumed.
 
-Not covered here: the topology of `B_dR⁺`, continuity of the Galois action, the filtrations of `B_dR` and `D_dR(V)`,
-and the rings `B_HT`, `B_cris` and `B_st`.
+Not covered here: the topology of `B_dR⁺`, continuity of the Galois action, the filtration of `D_dR(V)`, Hodge–Tate
+weights, and the rings `B_cris` and `B_st`.
 
 ## References
 
