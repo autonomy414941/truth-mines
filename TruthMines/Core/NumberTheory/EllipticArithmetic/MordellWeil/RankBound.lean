@@ -8,21 +8,32 @@ public import Mathlib.GroupTheory.PGroup
 # The rank bound from complete 2-descent
 
 Let `W : y² = (x - e₁)(x - e₂)(x - e₃)` be a split model of an elliptic curve over a number
-field `L`, and let `S` be a finite set of primes of `𝓞 L` outside which the roots are integral
-with unit differences. The descent maps embed `W(L) / 2 W(L)` into `L⟮S, 2⟯ × L⟮S, 2⟯`
-(`IsSplitModel.index_two_nsmul_le`), `[W(L) : 2 W(L)] = 2^r · #W(L)[2]` with `#W(L)[2] ≥ 4`, and
+field `L`, and let `S` be a finite set of primes of `𝓞 L` such that at every prime outside `S`
+the three root differences `e₁ - e₂`, `e₁ - e₃`, `e₂ - e₃` have a common even order. The descent
+maps embed `W(L) / 2 W(L)` into `L⟮S, 2⟯ × L⟮S, 2⟯` (`IsSplitModel.index_two_nsmul_le`),
+`[W(L) : 2 W(L)] = 2^r · #W(L)[2]` with `#W(L)[2] ≥ 4`, and
 `#L⟮S, 2⟯ ≤ 2^(#S + r_L + 1) · #Cl(L)[2]` (`card_selmerGroup_le`). Together they bound the rank:
 
 `rank W(L) + 2 ≤ 2 · (#S + r_L + 1 + dim_{𝔽₂} Cl(L)[2])`,
 
 where `r_L + 1 = r₁ + r₂` is the number of infinite places of `L`
-(`IsSplitModel.finrank_add_two_le`). This is the case `m = 2` of the quantitative weak
-Mordell–Weil theorem `rank_{ℤ/m} E(K)/mE(K) ≤ 2 #S + 2 rank_{ℤ/m} Cl(K)[m]`, with the infinite
-places counted in `#S`.
+(`IsSplitModel.finrank_add_two_le`).
+
+## Relation to the literature
+
+This is a variant of Silverman's Exercise 8.1 for `m = 2`, which states
+`rank_{ℤ/m} E(K)/mE(K) ≤ 2 #S + 2 rank_{ℤ/m} Cl(K)[m]` when `E[m] ⊆ E(K)`. There `S` consists of
+the places of bad reduction, the places above `m` and the infinite places. Here the infinite
+places are counted by `r_L + 1`, and the finite part of `S` is described by the given equation:
+it must contain every prime at which the root differences do not have a common even order. This
+condition does not change under the changes of split model `x ↦ u² x + r`, which multiply all
+three differences by `u²`. Its comparison with the places of bad reduction and the places above
+`2` is not formalized here.
 
 ## References
 
-* J. H. Silverman, *The Arithmetic of Elliptic Curves*, 2nd ed., X.1.4 and Exercise 8.1.
+* J. H. Silverman, *The Arithmetic of Elliptic Curves*, 2nd ed., Proposition X.1.4 and
+  Exercise 8.1.
 -/
 
 @[expose] public section
@@ -85,13 +96,12 @@ lemma four_le_card_two_torsion [W.IsElliptic] (h : IsSplitModel W e₁ e₂ e₃
             hxy)
 
 /-- **Rank bound from complete 2-descent, multiplicative form.** For a split model of an
-elliptic curve over a number field `L` and a finite set `S` of primes outside which the roots
-are integral with unit differences, `2 ^ (rank + 2) ≤ (2 ^ (#S + r_L + 1) · #Cl(L)[2])²`. -/
+elliptic curve over a number field `L` and a finite set `S` of primes outside which the three
+root differences have a common even order, `2 ^ (rank + 2) ≤ (2 ^ (#S + r_L + 1) · #Cl(L)[2])²`. -/
 theorem two_pow_finrank_add_two_le [W.IsElliptic] (h : IsSplitModel W e₁ e₂ e₃)
     {S : Set (HeightOneSpectrum (𝓞 L))} (hSfin : S.Finite)
-    (hS : ∀ v ∉ S, 0 ≤ ordPlace (FinitePlace.mk v) e₁ ∧ 0 ≤ ordPlace (FinitePlace.mk v) e₂ ∧
-      0 ≤ ordPlace (FinitePlace.mk v) e₃ ∧ ordPlace (FinitePlace.mk v) (e₁ - e₂) = 0 ∧
-      ordPlace (FinitePlace.mk v) (e₁ - e₃) = 0 ∧ ordPlace (FinitePlace.mk v) (e₂ - e₃) = 0) :
+    (hS : ∀ v ∉ S, ∃ k : ℤ, ordPlace (FinitePlace.mk v) (e₁ - e₂) = 2 * k ∧
+      ordPlace (FinitePlace.mk v) (e₁ - e₃) = 2 * k ∧ ordPlace (FinitePlace.mk v) (e₂ - e₃) = 2 * k) :
     2 ^ (finrank ℤ W.toAffine.Point + 2) ≤
       (2 ^ (S.ncard + Units.rank L + 1) *
         Nat.card (powMonoidHom 2 : ClassGroup (𝓞 L) →* ClassGroup (𝓞 L)).ker) ^ 2 :=
@@ -108,15 +118,16 @@ theorem two_pow_finrank_add_two_le [W.IsElliptic] (h : IsSplitModel W e₁ e₂ 
         Nat.pow_le_pow_left (card_selmerGroup_le hSfin two_pos) 2
 
 /-- **Rank bound from complete 2-descent.** For a split model of an elliptic curve over a
-number field `L` and a finite set `S` of primes outside which the roots are integral with unit
-differences,
+number field `L` and a finite set `S` of primes outside which the three root differences have a
+common even order,
 `rank W(L) + 2 ≤ 2 · (#S + r_L + 1 + dim_{𝔽₂} Cl(L)[2])`,
-where `r_L` is the unit rank of `L` and `dim_{𝔽₂} Cl(L)[2] = log₂ #Cl(L)[2]`. -/
+where `r_L` is the unit rank of `L` and `dim_{𝔽₂} Cl(L)[2] = log₂ #Cl(L)[2]`. The set `S` depends
+on the equation and is in general not the set of places of bad reduction and places above `2`
+of Silverman's Exercise 8.1. -/
 theorem finrank_add_two_le [W.IsElliptic] (h : IsSplitModel W e₁ e₂ e₃)
     {S : Set (HeightOneSpectrum (𝓞 L))} (hSfin : S.Finite)
-    (hS : ∀ v ∉ S, 0 ≤ ordPlace (FinitePlace.mk v) e₁ ∧ 0 ≤ ordPlace (FinitePlace.mk v) e₂ ∧
-      0 ≤ ordPlace (FinitePlace.mk v) e₃ ∧ ordPlace (FinitePlace.mk v) (e₁ - e₂) = 0 ∧
-      ordPlace (FinitePlace.mk v) (e₁ - e₃) = 0 ∧ ordPlace (FinitePlace.mk v) (e₂ - e₃) = 0) :
+    (hS : ∀ v ∉ S, ∃ k : ℤ, ordPlace (FinitePlace.mk v) (e₁ - e₂) = 2 * k ∧
+      ordPlace (FinitePlace.mk v) (e₁ - e₃) = 2 * k ∧ ordPlace (FinitePlace.mk v) (e₂ - e₃) = 2 * k) :
     finrank ℤ W.toAffine.Point + 2 ≤ 2 * (S.ncard + Units.rank L + 1 +
       Nat.log 2 (Nat.card (powMonoidHom 2 : ClassGroup (𝓞 L) →* ClassGroup (𝓞 L)).ker)) := by
   have hp : IsPGroup 2 (powMonoidHom 2 : ClassGroup (𝓞 L) →* ClassGroup (𝓞 L)).ker := fun g =>

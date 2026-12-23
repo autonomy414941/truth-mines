@@ -76,10 +76,11 @@ classical complete `2`-descent followed by the height descent.
   the Core `ordPlace`, and the proof uses the finiteness of the class group and
   Dirichlet's unit theorem.
 - [MordellWeil/SplitModel.lean](MordellWeil/SplitModel.lean) shows that
-  every descent value has even order at each finite place where the roots are
-  integral with unit differences, so the descent values lie in `L⟮S, 2⟯`.
-  Hence `2 E(L)` has finite index, at most `#L⟮S, 2⟯²`, for a split model
-  over a number field `L` (`IsSplitModel.index_two_nsmul_le`). Mathlib's naive
+  every descent value has even order at each finite place where the three
+  root differences have a common even order, in particular where they are
+  units. So the descent values lie in `L⟮S, 2⟯` when `S` contains the other
+  primes. Hence `2 E(L)` has finite index, at most `#L⟮S, 2⟯²`, for a split
+  model over a number field `L` (`IsSplitModel.index_two_nsmul_le`). Mathlib's naive
   height, approximate parallelogram law and Northcott property then give
   finite generation through `AddCommGroup.fg_of_descent'`.
 - `mordellWeil` completes the square over `K` and passes to the splitting
@@ -115,15 +116,23 @@ modulo `n`-th powers, and the classes of the ideals `𝔞` with `𝔞ⁿ = (x)`.
 
 [MordellWeil/RankBound.lean](MordellWeil/RankBound.lean) combines the three
 statements into the rank bound from complete 2-descent
-(`IsSplitModel.finrank_add_two_le`): for a split model over `L` and a finite
-set `S` of primes outside which the roots are integral with unit differences,
-`rank W(L) + 2 ≤ 2 · (#S + r_L + 1 + dim_{𝔽₂} Cl(L)[2])`
-(Silverman X.1.4 and Exercise 8.1 with `m = 2`; the infinite places account
-for `r_L + 1`).
+(`IsSplitModel.finrank_add_two_le`): for a split model
+`y² = (x - e₁)(x - e₂)(x - e₃)` over `L` and a finite set `S` of primes such
+that at every prime outside `S` the three differences `eᵢ - eⱼ` have a common
+even order, `rank W(L) + 2 ≤ 2 · (#S + r_L + 1 + dim_{𝔽₂} Cl(L)[2])`. The
+infinite places account for `r_L + 1`.
+
+This is a variant of Silverman's Exercise 8.1 for `m = 2`, not that
+statement. Silverman's `S` consists of the places of bad reduction, the places
+above `2` and the infinite places. The `S` used here is read off from the
+given equation. Its defining condition does not change under `x ↦ u² x + r`,
+but its comparison with the places of bad reduction and the places above `2`
+is not formalized.
 
 No computation of generators or of the torsion subgroup, no rank bound for
-curves without full rational two-torsion, and no comparison with the Core
-Selmer and Tate–Shafarevich groups is claimed.
+curves without full rational two-torsion, no rank bound in terms of the
+places of bad reduction, and no comparison with the Core Selmer and
+Tate–Shafarevich groups is claimed.
 
 ## Néron–Tate heights and regulator lattices
 
