@@ -34,6 +34,37 @@ variable {K : Type*} [Field K] [NumberField K] {n : ℕ}
 
 local notation "ResidueAt" => (fun v : FinPlace K => Local.res (Place.Completion (Place.fin v)))
 
+/-- Reindex the actual minuscule coset sum by the Schubert cells. Its only
+condition on the summand is constancy on right hyperspecial cosets; in
+particular any linear observation of a spherical vector satisfies it by
+`sphericalAction_eq_of_coset_eq`. -/
+theorem minusculeCosetSum_eq_schubert {M : Type*} [AddCommMonoid M]
+    (v : FinPlace K) (I : Finset (Fin n)) [Fintype (ResidueAt v)]
+    (f : FinitePlaceGL n v → M)
+    (hf : ∀ x y, QuotientGroup.mk (s := finitePlaceIntegralSubgroup n v) x =
+      QuotientGroup.mk y → f x = f y) :
+    (∑ c ∈ (sphericalCosetSupport_finite v (minusculeDiagonal v I)).toFinset, f (Quotient.out c)) =
+      ∑ J : {J : Finset (Fin n) // J.card = I.card},
+        ∑ c : minusculeFreePositions J.val → ResidueAt v, f (schubertRepresentative v J.val c).val := by
+  classical
+  let S := sphericalCosetSupport v (minusculeDiagonal v I)
+  let hS := sphericalCosetSupport_finite v (minusculeDiagonal v I)
+  let : Fintype S := hS.fintype
+  let JType := {J : Finset (Fin n) // J.card = I.card}
+  let e : MinusculeCellData v I ≃ S := minusculeSchubertClassEquiv v I
+  calc
+    _ = ∑ c : S, f (Quotient.out c.val) := Finset.sum_subtype _ (by intro c; simp [S]) _
+    _ = ∑ t : MinusculeCellData v I, f (schubertRepresentative v t.1.val t.2).val := by
+      rw [← e.sum_comp (fun c : S => f (Quotient.out c.val))]
+      refine Finset.sum_congr rfl fun t _ => ?_
+      let b := schubertRepresentative v t.1.val t.2
+      have hq : QuotientGroup.mk (s := finitePlaceIntegralSubgroup n v) b.val = (e t).val := rfl
+      have ho : QuotientGroup.mk (s := finitePlaceIntegralSubgroup n v)
+          (Quotient.out (e t).val) = (e t).val := Quotient.out_eq _
+      exact hf _ _ (ho.trans hq.symm)
+    _ = _ := Fintype.sum_sigma' (ι := JType) (α := fun J => minusculeFreePositions J.val → ResidueAt v)
+      (fun J c => f (schubertRepresentative v J.val c).val)
+
 private theorem sphericalValueAt_sameCoset (v : FinPlace K) (α : Fin n → ℂˣ)
     (f : UnramifiedSphericalSpace v α) {x y : FinitePlaceGL n v}
     (h : QuotientGroup.mk (s := finitePlaceIntegralSubgroup n v) x = QuotientGroup.mk y) :
@@ -77,41 +108,24 @@ theorem minusculeSphericalEigenvalue_identity (v : FinPlace K) (α : Fin n → �
     sphericalDoubleCosetValue v (minusculeDiagonal v I) α (normalizedSphericalVector v α) 1 =
       (residueCardSqrt v : ℂ)^(I.card*(n-I.card)) * minusculeEulerCoefficient α I.card := by
   classical
-  let S := sphericalCosetSupport v (minusculeDiagonal v I)
-  let hS := sphericalCosetSupport_finite v (minusculeDiagonal v I)
-  let : Fintype S := hS.fintype
   let : Fintype (ResidueAt v) := Fintype.ofFinite _
   let JType := {J : Finset (Fin n) // J.card = I.card}
-  let CellData := Σ J : JType, minusculeFreePositions J.val → ResidueAt v
   let f := normalizedSphericalVector v α
-  let e : CellData ≃ S := minusculeSchubertClassEquiv v I
-  let value (t : CellData) : ℂ :=
-    normalizedUnramifiedCharacter v α (schubertRepresentative v t.1.val t.2)
   let C := (residueCardSqrt v : ℂ)
-  have he (t : CellData) :
-      f.valueAt v α (Quotient.out (e t).val) = value t := by
-    let b := schubertRepresentative v t.1.val t.2
-    have hq : QuotientGroup.mk (s := finitePlaceIntegralSubgroup n v) b.val = (e t).val := rfl
-    have ho : QuotientGroup.mk (s := finitePlaceIntegralSubgroup n v)
-        (Quotient.out (e t).val) = (e t).val := Quotient.out_eq _
-    calc
-      _ = f.valueAt v α b.val := sphericalValueAt_sameCoset v α f (ho.trans hq.symm)
-      _ = _ := by
-        simpa only [Subgroup.coe_one,mul_one] using
-          normalizedSphericalVector_apply v α b (1 : finitePlaceIntegralSubgroup n v)
+  let hS := sphericalCosetSupport_finite v (minusculeDiagonal v I)
   change (∑ c ∈ hS.toFinset, f.valueAt v α (1 * Quotient.out c)) = C^_ * _
   simp only [one_mul]
   calc
-    _ = ∑ c : S, f.valueAt v α (Quotient.out c.val) :=
-      Finset.sum_subtype _ (by intro c; simp [S]) _
-    _ = ∑ t : CellData, value t := by
-      rw [← e.sum_comp (fun c : S => f.valueAt v α (Quotient.out c.val))]
-      exact Finset.sum_congr rfl (fun t _ => he t)
     _ = ∑ J : JType, ∑ c : minusculeFreePositions J.val → ResidueAt v,
-        (normalizedUnramifiedCharacter v α (schubertRepresentative v J.val c) : ℂ) :=
-      Fintype.sum_sigma' (ι := JType)
-        (α := fun J => minusculeFreePositions J.val → ResidueAt v)
-        (fun J c => (normalizedUnramifiedCharacter v α (schubertRepresentative v J.val c) : ℂ))
+        f.valueAt v α (schubertRepresentative v J.val c).val :=
+      minusculeCosetSum_eq_schubert v I (f.valueAt v α)
+        (fun _ _ h => sphericalValueAt_sameCoset v α f h)
+    _ = ∑ J : JType, ∑ c : minusculeFreePositions J.val → ResidueAt v,
+        (normalizedUnramifiedCharacter v α (schubertRepresentative v J.val c) : ℂ) := by
+      refine Finset.sum_congr rfl fun J _ => Finset.sum_congr rfl fun c _ => ?_
+      simpa only [Subgroup.coe_one, mul_one] using
+        normalizedSphericalVector_apply v α (schubertRepresentative v J.val c)
+          (1 : finitePlaceIntegralSubgroup n v)
     _ = ∑ J : JType, C^(I.card*(n-I.card)) * ∏ i ∈ J.val, (α i : ℂ) := by
       apply Finset.sum_congr rfl
       intro J _

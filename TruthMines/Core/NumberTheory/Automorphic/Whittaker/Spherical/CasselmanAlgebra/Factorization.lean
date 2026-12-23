@@ -10,7 +10,7 @@ public import Mathlib.Algebra.Polynomial.BigOperators
 @[expose] public section
 
 open Polynomial Set
-open TruthMines.Core.NumberTheory.Automorphic.Intertwining.Smooth (descentExponents RationalOn)
+open TruthMines.Core.NumberTheory.Automorphic.Intertwining.Smooth (descentExponents descentExponents_strictAnti RationalOn parameterCurveComplex parameterCurveComplex_ratio_eq)
 open scoped BigOperators Polynomial
 
 set_option autoImplicit false
@@ -43,15 +43,14 @@ private theorem ratio_ray (a : Fin n → ℂ) (t : ℂ) (ht : t ≠ 0) (p : Fin 
     (hp : p ∈ positiveRootPairs n) :
     rayPoint a t p.1 / rayPoint a t p.2 =
       (a p.1 / a p.2) * t ^ width p := by
-  have hp' : p.1.val < p.2.val := mem_positiveRootPairs.mp hp
-  have h2 := p.2.isLt
-  have hr : descentExponents p.1 = width p + descentExponents p.2 := by
+  have hp' : p.1 < p.2 := mem_positiveRootPairs.mp hp
+  have he := (descentExponents_strictAnti hp').le
+  have hw : descentExponents p.1 - descentExponents p.2 = width p := by
+    have h2 := p.2.isLt
     unfold descentExponents width
     omega
-  simp only [rayPoint]
-  rw [hr,pow_add,← mul_assoc,mul_div_mul_right _ _ (pow_ne_zero _ ht)]
-  simp only [div_eq_mul_inv]
-  ring
+  rw [← hw]
+  exact parameterCurveComplex_ratio_eq a descentExponents ht he
 
 private theorem denom_scale (c : ℂ) (a : Fin n → ℂ) {t : ℂ} (ht : t ≠ 0) :
     denominator c (fun i => t * a i) = denominator c a := by
@@ -172,7 +171,7 @@ theorem laurentValue_eq_denominator (c : ℂ) (hc₀ : c ≠ 0) (hc : ‖c‖ < 
         change ‖t‖ = 1 at ht
         have ht₀ : t ≠ 0 := fun he => by simp [he] at ht
         let x := rayPoint a t
-        have hx (i : Fin n) : ‖x i‖ = 1 := by simp [x,rayPoint,ha,ht]
+        have hx (i : Fin n) : ‖x i‖ = 1 := by simp [x,rayPoint,parameterCurveComplex,ha,ht]
         have hrel := quotient_invariant_of_simple c hc (laurentValue S b) hF hs Fin.revPerm x hx
         have he := (div_eq_div_iff (denominator_ne_zero c hc _ (fun i => hx _))
           (denominator_ne_zero c hc x hx)).mp hrel
@@ -188,7 +187,7 @@ theorem laurentValue_eq_denominator (c : ℂ) (hc₀ : c ≠ 0) (hc : ‖c‖ < 
           (denominator c (rayPoint a' t⁻¹) * t^totalWidth n)*laurentValue S b x
         linear_combination t^totalWidth n * he)
     have he := congrArg (eval (1 : ℂ)) hE
-    have hr : rayPoint a 1 = a := by funext i; simp [rayPoint]
+    have hr : rayPoint a 1 = a := by funext i; simp [rayPoint,parameterCurveComplex]
     change (rayPolynomial S b a).eval 1 = (plusPoly c a).eval 1 at he
     simpa only [eval_rayPolynomial S b hS a one_ne_zero,eval_plus c a one_ne_zero,hr] using he
   have hL : HasLaurentLines (fun x => laurentValue S b x - denominator c x) := by

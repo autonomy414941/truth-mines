@@ -93,14 +93,7 @@ theorem whittaker_schubert_cell (ψ : Nv →* ℂˣ) (hψ : IsConductorZero v ψ
   change sphericalWhittaker v α ψ hψ.smoothGeneric (d * (schubertRepresentative v I c).val) = _
   rw [he,sphericalWhittaker_left,hu',Units.val_one,one_mul]
 
-private theorem sphericalWhittaker_sameCoset (ψ : Nv →* ℂˣ) (hψ : SmoothGeneric ψ)
-    (g : Gv) {x y : Gv}
-    (h : QuotientGroup.mk (s := Kv) x = QuotientGroup.mk y) :
-    sphericalWhittaker v α ψ hψ (g*x) = sphericalWhittaker v α ψ hψ (g*y) := by
-  let k : Kv := ⟨x⁻¹*y, QuotientGroup.eq.mp h⟩
-  have he : g*y = (g*x)*k.val := by change g*y = (g*x)*(x⁻¹*y); group
-  rw [he, sphericalWhittaker_right]
-
+set_option maxHeartbeats 400000 in
 theorem minusculeWhittaker_raw (ψ : Nv →* ℂˣ) (hψ : IsConductorZero v ψ)
     (m : Fin n → ℤ) (hm : Antitone m) (I : Finset (Fin n)) :
     ((residueCardSqrt v : ℂ)^(I.card*(n-I.card)) * minusculeEulerCoefficient α I.card) *
@@ -114,13 +107,9 @@ theorem minusculeWhittaker_raw (ψ : Nv →* ℂˣ) (hψ : IsConductorZero v ψ)
   let πG := unramifiedPrincipalSeries v α
   let w := normalizedSphericalVector v α
   let W := sphericalWhittaker v α ψ hψ.smoothGeneric
-  let S := sphericalCosetSupport v a
   let hS := sphericalCosetSupport_finite v a
-  let : Fintype S := hS.fintype
   let : Fintype (Local.res Fv) := Fintype.ofFinite _
   let JType := {J : Finset (Fin n) // J.card = I.card}
-  let CellData := Σ J : JType, minusculeFreePositions J.val → Local.res Fv
-  let e : CellData ≃ S := minusculeSchubertClassEquiv v I
   let l : UnramifiedPrincipalSeriesSpace v α →ₗ[ℂ] ℂ :=
     (whittakerFunctional v α ψ hψ.smoothGeneric).comp (πG d)
   let t : ℂ := (residueCardSqrt v : ℂ)^(I.card*(n-I.card))*minusculeEulerCoefficient α I.card
@@ -133,24 +122,20 @@ theorem minusculeWhittaker_raw (ψ : Nv →* ℂˣ) (hψ : IsConductorZero v ψ)
     rw [map_mul]
     rfl
   simp only [hL,smul_eq_mul] at hHecke
+  have hc (x y : Gv) (eq : QuotientGroup.mk (s := Kv) x = QuotientGroup.mk y) :
+      W (d*x) = W (d*y) := by
+    have ha : πG x w.val = πG y w.val :=
+      sphericalAction_eq_of_coset_eq (n := n) (V := UnramifiedPrincipalSeriesSpace v α)
+        v πG w (x := x) (y := y) eq
+    exact (hL x).symm.trans ((congrArg (fun z : UnramifiedPrincipalSeriesSpace v α => l z) ha).trans (hL y))
   have hq : Fintype.card (Local.res Fv) = v.asIdeal.absNorm := by
     exact Nat.card_eq_fintype_card.symm.trans v.card_res
   change t * W d = _
   calc
     _ = ∑ c ∈ hS.toFinset, W (d*Quotient.out c) := hHecke.symm
-    _ = ∑ c : S, W (d*Quotient.out c.val) :=
-      Finset.sum_subtype _ (by intro c; simp [S]) _
-    _ = ∑ y : CellData, W (d*(schubertRepresentative v y.1.val y.2).val) := by
-      rw [← e.sum_comp (fun c : S => W (d*Quotient.out c.val))]
-      apply Finset.sum_congr rfl
-      intro y _
-      apply sphericalWhittaker_sameCoset
-      exact Quotient.out_eq _
     _ = ∑ J : JType, ∑ c : minusculeFreePositions J.val → Local.res Fv,
-        W (d*(schubertRepresentative v J.val c).val)   :=
-      Fintype.sum_sigma' (ι := JType)
-        (α := fun J => minusculeFreePositions J.val → Local.res Fv)
-        (fun J c => W (d*(schubertRepresentative v J.val c).val))
+        W (d * (schubertRepresentative v J.val c).val) :=
+      minusculeCosetSum_eq_schubert (M := ℂ) v I (fun x => W (d*x)) hc
     _ = _ := by
       simp only [W,d,whittaker_schubert_cell v α ψ hψ m hm,Finset.sum_const,Finset.card_univ,
         nsmul_eq_mul,Fintype.card_fun,Fintype.card_coe,hq,Nat.cast_pow]

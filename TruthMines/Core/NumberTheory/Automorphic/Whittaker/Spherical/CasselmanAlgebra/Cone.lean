@@ -9,7 +9,7 @@ public import Mathlib.Order.Interval.Finset.Fin
 @[expose] public section
 
 open Polynomial
-open TruthMines.Core.NumberTheory.Automorphic.Intertwining.Smooth (descentExponents RationalOn)
+open TruthMines.Core.NumberTheory.Automorphic.Intertwining.Smooth (descentExponents RationalOn parameterCurveComplex)
 open scoped BigOperators Polynomial
 
 set_option autoImplicit false
@@ -119,13 +119,14 @@ theorem laurentValue_scale (S : Finset (Exponent n)) (c : Exponent n → ℂ)
   simp only [monomialValue,mul_zpow,Finset.prod_mul_distrib]
   rw [← zpow_sum_finset _ _ hz,(hS e he).1,zpow_zero,one_mul]
 
-def rayPoint (a : Fin n → ℂ) (t : ℂ) (i : Fin n) : ℂ := a i * t ^ descentExponents i
+abbrev rayPoint (a : Fin n → ℂ) (t : ℂ) : Fin n → ℂ :=
+  parameterCurveComplex a descentExponents t
 
 theorem rayPoint_rev (a : Fin n → ℂ) {t : ℂ} (ht : t ≠ 0) :
     rayPoint a t ∘ Fin.revPerm = fun i => t^(n-1) * rayPoint (a ∘ Fin.revPerm) t⁻¹ i := by
   funext i
   have he := ray_rev_add i
-  simp only [Function.comp_apply,Fin.revPerm_apply,rayPoint]
+  simp only [Function.comp_apply,Fin.revPerm_apply,rayPoint,parameterCurveComplex]
   rw [← he,pow_add,inv_pow]
   calc
     _ = a i.rev * (t^descentExponents i.rev) * (t^descentExponents i * (t^descentExponents i)⁻¹) := by
@@ -141,7 +142,7 @@ theorem eval_rayPolynomial (S : Finset (Exponent n)) (c : Exponent n → ℂ)
   simp only [rayPolynomial,laurentValue,eval_finsetSum]
   apply Finset.sum_congr rfl
   intro e he
-  simp only [eval_mul,eval_C,eval_pow,eval_X,monomialValue,rayPoint,mul_zpow,
+  simp only [eval_mul,eval_C,eval_pow,eval_X,monomialValue,rayPoint,parameterCurveComplex,mul_zpow,
     Finset.prod_mul_distrib,mul_assoc]
   congr 2
   simp only [← zpow_natCast,← zpow_mul,← zpow_sum_finset _ _ ht,height]
