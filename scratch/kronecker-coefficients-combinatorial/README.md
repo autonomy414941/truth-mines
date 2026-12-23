@@ -73,6 +73,25 @@ multiset of terms of the formula equals the multiset of characters of the degene
      Kronecker coefficients with at most three rows for `n <= 6`, but they are no longer free products
      (for `lambda = mu = (4,2)` the piece of `((3,1,0),(1,1,0))` has dimension 53).
 
-5. **Earlier dead ends** (`orders_scan.py`, `family_scan.py`, `cone.py`, `tri22*.py`, `trigen.py`,
+5. **Symmetric-group form of the degeneration, all third partitions at once.**
+   - `qm.py` — the leading-block filtration of `S^lambda (x) S^mu` inside `M^lambda (x) M^mu` (blocks are
+     contingency matrices `M`, ordered by a strictly supermodular weight); prints the `S_n`-character of
+     every piece `Q_M` and asserts that the multiplicities are non-negative integers and that their sum
+     over `M` is the Kronecker coefficient (`python3 qm.py 2 6 3`: all pairs with at most three rows,
+     `n <= 6`).
+   - `wcmp.py` — the same refinement for six weight families and two tie-breaking perturbations
+     (`python3 wcmp.py 6 3`). The refinement is **not** canonical once all third partitions are kept:
+     first differences at `(2,2,1) (x) (2,2,1)` and `(2,2,2) (x) (2,2,2)`, between blocks that are tied
+     under `i*j` and ordered differently by other weights.
+   - `claimD.py` — the diagonal piece for `lambda = mu`, i.e. the span of pointwise products of two
+     Specht functions on tabloids, compared with the functions invariant under permuting rows of equal
+     length (`python3 claimD.py 2 8 3000`): equal for every `lambda` of size at most 8 except
+     `(2,2,2,1,1)` (rank 406, 420 classes).
+   - `thmA.py`, `kostka_test.py` — for `lambda` with distinct parts the pointwise product of two explicit
+     polytabloids is a single tabloid indicator (`python3 thmA.py 11`), so `M^lambda` is a summand of
+     `S^lambda (x) S^lambda` and `g(lambda, lambda, nu) >= K_{nu, lambda}`; the inequality is also
+     checked against exact values (`python3 kostka_test.py 12`, no violation).
+
+6. **Earlier dead ends** (`orders_scan.py`, `family_scan.py`, `cone.py`, `tri22*.py`, `trigen.py`,
    `analyze223.py`, `show223.py`, `conv.py`, `test1.py`): scans of full toric degenerations and of
    reading-word rules, kept only so the negative results can be reproduced.
