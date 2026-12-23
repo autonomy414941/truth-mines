@@ -336,16 +336,6 @@ universe u v
 
 variable {C : Type u} [Category.{v} C] [Abelian C]
 
-set_option backward.isDefEq.respectTransparency false in
-@[reassoc]
-private theorem zeroTermIso_homologyπ {ι : Type*} {c : ComplexShape ι}
-    (K : HomologicalComplex C c) (hz : ∀ i j, K.d i j = 0) (a : ι) :
-    K.homologyπ a ≫ (zeroTermIso K hz a).hom = K.iCycles a := by
-  let h := ShortComplex.LeftHomologyData.ofZeros (K.sc a) (hz _ _) (hz _ _)
-  change (K.sc a).homologyπ ≫ h.homologyIso.hom = (K.sc a).iCycles
-  rw [ShortComplex.LeftHomologyData.homologyπ_comp_homologyIso_hom]
-  exact h.cyclesIso_hom_comp_i
-
 @[reassoc]
 private theorem zeroTerm_naturality {ι : Type*} {c : ComplexShape ι}
     (K L : HomologicalComplex C c) (hK : ∀ i j, K.d i j = 0) (hL : ∀ i j, L.d i j = 0)
