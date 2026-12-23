@@ -40,10 +40,11 @@ private theorem even_partial (p : FormalMultilinearSeries ℂ ℂ ℂ) (r : ℂ)
       ring
 
 /-- Approximate a radial contraction of an even analytic function by a polynomial in
-the square. An absolute error of one suffices for the exponential separation argument. -/
+the square, uniformly up to the circle. -/
 theorem exists_even_approx {f : ℂ → ℂ} (hf : DifferentiableOn ℂ f (Metric.ball 0 1))
-    (he : ∀ z : ℂ, ‖z‖ < 1 → f (-z) = f z) {r : ℝ} (hr : 0 < r) (hr' : r < 1) :
-    ∃ P : ℂ[X], ∀ z : ℂ, ‖z‖ ≤ 1 → ‖f (r * z) - P.eval (z^2)‖ ≤ 1 := by
+    (he : ∀ z : ℂ, ‖z‖ < 1 → f (-z) = f z) {r : ℝ} (hr : 0 < r) (hr' : r < 1)
+    {ε : ℝ} (hε : 0 < ε) :
+    ∃ P : ℂ[X], ∀ z : ℂ, ‖z‖ ≤ 1 → ‖f (r * z) - P.eval (z^2)‖ ≤ ε := by
   obtain ⟨s, hrs, hs⟩ := exists_between hr'
   obtain ⟨t, hst, ht⟩ := exists_between hs
   let S : ℝ≥0 := ⟨s, (hr.trans hrs).le⟩
@@ -53,14 +54,14 @@ theorem exists_even_approx {f : ℂ → ℂ} (hf : DifferentiableOn ℂ f (Metri
   have hp := hd.hasFPowerSeriesOnBall (show 0 < T from (hr.trans hrs).trans hst)
   have hu := hp.tendstoUniformlyOn' (show (S : ℝ≥0∞) < (T : ℝ≥0∞) from
     ENNReal.coe_lt_coe.mpr (show S < T from hst))
-  obtain ⟨m, hm⟩ := (Metric.tendstoUniformlyOn_iff.mp hu 1 one_pos).exists
+  obtain ⟨m, hm⟩ := (Metric.tendstoUniformlyOn_iff.mp hu ε hε).exists
   let p := cauchyPowerSeries f 0 (T : ℝ)
   obtain ⟨P, hP⟩ := even_partial p r m
   have small (z : ℂ) (hz : ‖z‖ ≤ 1) : ‖(r : ℂ) * z‖ < s := by
     rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg hr.le]
     exact (mul_le_of_le_one_right hr.le hz).trans_lt hrs
   have err (z : ℂ) (hz : ‖z‖ ≤ 1) :
-      ‖f (r * z) - p.partialSum m (r * z)‖ ≤ 1 := by
+      ‖f (r * z) - p.partialSum m (r * z)‖ ≤ ε := by
     have h := hm (r * z) (by rw [Metric.mem_ball, dist_zero_right]; exact small z hz)
     rw [sub_zero, dist_eq_norm] at h
     exact h.le

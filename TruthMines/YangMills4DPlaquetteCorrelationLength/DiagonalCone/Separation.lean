@@ -20,9 +20,9 @@ open scoped Real
 
 /-- A bound involving simultaneous control of a polynomial on the real
 spectral interval of a positive contraction and on the unit disk. -/
-def PolynomialTest (z : ℂ) : Prop :=
+def PolynomialTest (z : ℂ) (q : ℝ := 1) : Prop :=
   ∀ (P : ℂ[X]) (a b : ℝ), 0 < a → 0 < b →
-    (∀ x : ℝ, x ∈ Set.Icc 0 1 → ‖P.eval (x : ℂ)‖ ≤ a) →
+    (∀ x : ℝ, x ∈ Set.Icc 0 q → ‖P.eval (x : ℂ)‖ ≤ a) →
     (∀ w : ℂ, ‖w‖ ≤ 1 → ‖P.eval w‖ ≤ b) → ‖P.eval z‖ ^ 2 ≤ a * b
 
 theorem disk_root {w : ℂ} (hw : ‖w‖ ≤ 1) : ∃ v : ℂ, v^2 = w ∧ ‖v‖ ≤ 1 := by
@@ -40,7 +40,7 @@ private theorem small_mul {r : ℝ} (hr : 0 < r) (hr' : r < 1)
 private theorem radial_estimate {v : ℂ} (hv : ‖v‖ ≤ 1) (hh : PolynomialTest (v^2))
     {r t : ℝ} (hr : 0 < r) (hr' : r < 1) (ht : 0 ≤ t) :
     Real.exp (t * (2 * |(cayley (r * v)).arg| - π / 2)) ≤ 26 := by
-  obtain ⟨P, hP⟩ := exists_even_approx (wave_holomorphic t) (wave_even t) hr hr'
+  obtain ⟨P, hP⟩ := exists_even_approx (wave_holomorphic t) (wave_even t) hr hr' one_pos
   have he (z : ℂ) (hz : ‖z‖ ≤ 1) : ‖P.eval (z^2)‖ ≤ ‖wave t (r * z)‖ + 1 := by
     have h := norm_sub_norm_le (P.eval (z^2)) (wave t (r * z))
     rw [norm_sub_rev] at h
