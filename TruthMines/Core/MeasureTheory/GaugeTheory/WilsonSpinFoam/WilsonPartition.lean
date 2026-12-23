@@ -69,7 +69,7 @@ private theorem raw_kernel {β : ℝ} (hβ : 0 < β) (g : SUN 2) :
   unfold wilsonNormalizedCoeff
   field_simp
 
-private theorem genuine_spin_trace (n : ℕ) (g : SUN 2) :
+theorem genuine_spin_trace (n : ℕ) (g : SUN 2) :
     ((spinDualEquiv n).representative.matrices g).1.trace = (spinCharacter n g : ℂ) := by
   rw [← spinDualEquiv_character]
   change _ = LinearMap.trace ℂ _ ((spinDualEquiv n).representative.matrices g).1.toLin'
@@ -94,7 +94,7 @@ def foamTerm (β : ℝ) (j : Plaquette4D L → ℕ) : ℂ :=
       (fun p => plaquetteEdge p 0) (fun p => plaquetteEdge p 1)
       (fun p => plaquetteEdge p 2) (fun p => plaquetteEdge p 3)
 
-private def coloringValue (β : ℝ) (j : Plaquette4D L → ℕ) (U : GaugeConfig 2 L) : ℝ :=
+def coloringValue (β : ℝ) (j : Plaquette4D L → ℕ) (U : GaugeConfig 2 L) : ℝ :=
   ∏ p, wilsonCharacterCoeff (j p) β * spinCharacter (j p) (plaquetteHolonomy U p)
 
 private theorem term_integral (β : ℝ) (hβ : 0 < β) (j : Plaquette4D L → ℕ) :
@@ -112,13 +112,11 @@ private theorem term_integral (β : ℝ) (hβ : 0 < β) (j : Plaquette4D L → �
     wilsonCharacterCoeff_eq_bessel _ hβ]
   rfl
 
-/-- The full-projector form of Oeckl–Pfeiffer duality on the native periodic lattice
-for every positive coupling: every genuine spin appears, and all integrations
-have been evaluated as finite-dimensional link intertwiner projectors. The
-series is absolutely summable, without an admissibility truncation. -/
-theorem wilson_spin_foam_duality (β : ℝ) (hβ : 0 < β) :
-    HasSum (foamTerm (L := L) β) ((partitionFunction 2 L β : ℝ) : ℂ) ∧
-      Summable (fun j : Plaquette4D L → ℕ => ‖foamTerm β j‖) := by
+/-- The Wilson character series is dominated in the Haar integral of the absolute
+value. This common estimate also permits insertion of any bounded observable. -/
+theorem coloring_integrable_series (β : ℝ) (hβ : 0 < β) :
+    (∀ j : Plaquette4D L → ℕ, Integrable (coloringValue β j) (configHaar 2 L)) ∧
+    Summable (fun j : Plaquette4D L → ℕ => ∫ U, ‖coloringValue β j U‖ ∂configHaar 2 L) := by
   let M (n : ℕ) := wilsonCharacterCoeff n β * ((n+1 : ℕ) : ℝ)
   have hM : HasSum M (wilsonPlaquetteKernel β 1) := by
     simpa only [M, char_identity] using raw_kernel hβ 1
@@ -139,10 +137,24 @@ theorem wilson_spin_foam_duality (β : ℝ) (hβ : 0 < β) :
     Summable.of_nonneg_of_le (fun j => integral_nonneg (fun U => norm_nonneg _)) (fun j => by
       simpa using (integral_mono (hint j).norm (integrable_const (∏ p, M (j p)))
         (bound j))) hprod
+  exact ⟨hint, hb⟩
+
+/-- The untruncated Wilson expansion at each individual gauge configuration. -/
+theorem hasSum_coloringValue (β : ℝ) (hβ : 0 < β) (U : GaugeConfig 2 L) :
+    HasSum (fun j : Plaquette4D L → ℕ => coloringValue β j U) (boltzmannWeight β U) := by
+  rw [boltzmannWeight_eq_prod_wilsonPlaquetteKernel]
+  exact faceProduct_hasSum _ _ fun p : Plaquette4D L => raw_kernel hβ (plaquetteHolonomy U p)
+
+/-- The full-projector form of Oeckl–Pfeiffer duality on the native periodic lattice
+for every positive coupling: every genuine spin appears, and all integrations
+have been evaluated as finite-dimensional link intertwiner projectors. The
+series is absolutely summable, without an admissibility truncation. -/
+theorem wilson_spin_foam_duality (β : ℝ) (hβ : 0 < β) :
+    HasSum (foamTerm (L := L) β) ((partitionFunction 2 L β : ℝ) : ℂ) ∧
+      Summable (fun j : Plaquette4D L → ℕ => ‖foamTerm β j‖) := by
+  obtain ⟨hint, hb⟩ := coloring_integrable_series (L := L) β hβ
   have hsum := hasSum_integral_of_summable_integral_norm hint hb
-  have e (U : GaugeConfig 2 L) : (∑' j, coloringValue β j U) = boltzmannWeight β U := by
-    rw [boltzmannWeight_eq_prod_wilsonPlaquetteKernel]
-    exact (faceProduct_hasSum _ _ fun p : Plaquette4D L => raw_kernel hβ (plaquetteHolonomy U p)).tsum_eq
+  have e (U : GaugeConfig 2 L) := (hasSum_coloringValue β hβ U).tsum_eq
   simp_rw [e] at hsum
   have hc := Complex.ofRealCLM.hasSum hsum
   change HasSum (fun j => ((∫ U, coloringValue β j U ∂configHaar 2 L : ℝ) : ℂ)) _ at hc

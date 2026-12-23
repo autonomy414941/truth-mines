@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.MeasureTheory.GaugeTheory.CompactGraphVertexTensor
+public import TruthMines.Core.MeasureTheory.GaugeTheory.WilsonSpinFoam.TensorHaar
 
 /-!
 # Link intertwiners for the spin-foam expansion
@@ -28,23 +28,8 @@ variable {E V G : Type*} [Fintype E] [DecidableEq E] [DecidableEq V]
 
 /-- The invariant projector on the oriented tensor factors of one link. -/
 theorem starProjection_eq_vertexTensorAverage (x : EuclideanSpace ℂ (VertexSlot a s t v)) :
-    (vertexInvariantSpace a s t v).starProjection x = vertexTensorAverage a s t v μ x := by
-  apply (vertexInvariantSpace a s t v).eq_starProjection_of_mem_of_inner_eq_zero
-  · exact vertexTensorAverage_mem a s t v μ x
-  · intro w hw
-    rw [inner_eq_zero_symm, inner_sub_right, sub_eq_zero]
-    let ρ := vertexTensorRep a s t v
-    let R := euclideanMatrixRep ρ
-    let F := innerSL ℂ w
-    have hi : Integrable (fun g : G => R g⁻¹ x) μ :=
-      ((euclideanMatrixRep_continuousOrbits ρ (continuous_vertexTensorRep a s t v) x).comp
-        continuous_inv).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
-    change ⟪w, x⟫_ℂ = F (∫ g : G, R g⁻¹ x ∂μ)
-    rw [← F.integral_comp_comm hi]
-    exact (integral_eq_const (Filter.Eventually.of_forall (fun g : G => show F (R g⁻¹ x) = ⟪w, x⟫_ℂ from
-      calc
-        _ = ⟪R g⁻¹ w, R g⁻¹ x⟫_ℂ := by rw [(mem_vertexInvariantSpace a s t v).mp hw g⁻¹]; rfl
-        _ = _ := euclideanMatrixRep_preservesInner ρ g⁻¹ w x))).symm
+    (vertexInvariantSpace a s t v).starProjection x = vertexTensorAverage a s t v μ x :=
+  matrixRep_starProjection _ (continuous_vertexTensorRep a s t v) μ x
 
 /-- A coefficient of the orthogonal intertwiner projector. No integration
 is used in the definition. -/
