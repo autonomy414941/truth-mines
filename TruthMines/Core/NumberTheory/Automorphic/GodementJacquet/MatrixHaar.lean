@@ -78,27 +78,12 @@ private theorem matrixHaar_eq_smul (μ : Measure Mv) [IsAddHaarMeasure μ] :
   rw [hc, one_smul] at h'
   exact h.trans (congrArg (μ (matrixUnitCube v n) • ·) h'.symm)
 
-/-- Right multiplication by a general-linear element on all matrices,
-not merely on the invertible locus. -/
-def matrixRightEquiv (g : Gv) : Mv ≃ₗ[Fv] Mv where
-  toLinearMap := LinearMap.mulRight Fv g.val
-  invFun A := A * g⁻¹.val
-  left_inv A := by
-    change (A * g.val) * g⁻¹.val = A
-    rw [mul_assoc, ← Units.val_mul, mul_inv_cancel, Units.val_one, mul_one]
-  right_inv A := by
-    change (A * g⁻¹.val) * g.val = A
-    rw [mul_assoc, ← Units.val_mul, inv_mul_cancel, Units.val_one, mul_one]
-
-@[simp] theorem matrixRightEquiv_apply (g : Gv) (A : Mv) :
-    matrixRightEquiv v g A = A * g.val := rfl
-
 /-- Applying the row Jacobian to all independent rows gives the true
 power of the Tate determinant module on the full matrix space. -/
 theorem map_matrixMeasure_right (g : Gv) :
-    (matrixMeasure v n).map (matrixRightEquiv v g) =
+    (matrixMeasure v n).map (g.mulRightLinearEquiv Fv) =
       determinantInverseModule v g.val ^ n • matrixMeasure v n := by
-  let e := (matrixRightEquiv v g).toContinuousLinearEquiv
+  let e := (g.mulRightLinearEquiv Fv).toContinuousLinearEquiv
   let r := (rowRightEquiv v g).toContinuousLinearEquiv
   have : IsAddHaarMeasure ((matrixMeasure v n).map e) :=
     e.isAddHaarMeasure_map (matrixMeasure v n)
@@ -147,8 +132,8 @@ theorem map_matrixMeasure_left (g : Gv) :
   let t : Mv → Mv := fun A => Aᵀ
   have ht : Measurable t :=
     (Matrix.transposeLinearEquiv (Fin n) (Fin n) Fv Fv).toContinuousLinearEquiv.continuous.measurable
-  let r : Mv → Mv := matrixRightEquiv v gt
-  have hr : Measurable r := (matrixRightEquiv v gt).toContinuousLinearEquiv.continuous.measurable
+  let r : Mv → Mv := gt.mulRightLinearEquiv Fv
+  have hr : Measurable r := (gt.mulRightLinearEquiv Fv).toContinuousLinearEquiv.continuous.measurable
   have hrep : (fun A : Mv => g.val * A) = t ∘ (r ∘ t) := by
     funext A
     change g.val * A = (Aᵀ * g.valᵀ)ᵀ
@@ -156,7 +141,7 @@ theorem map_matrixMeasure_left (g : Gv) :
   rw [hrep, ← Measure.map_map ht (hr.comp ht), ← Measure.map_map hr ht]
   have hT : (matrixMeasure v n).map t = matrixMeasure v n := map_matrixMeasure_transpose v
   rw [hT]
-  change ((matrixMeasure v n).map (matrixRightEquiv v gt)).map t = _
+  change ((matrixMeasure v n).map (gt.mulRightLinearEquiv Fv)).map t = _
   rw [map_matrixMeasure_right v gt, Measure.map_smul _ ht.aemeasurable, hT]
   change determinantInverseModule v g.valᵀ ^ n • matrixMeasure v n = _
   simp [determinantInverseModule]

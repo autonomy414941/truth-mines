@@ -86,4 +86,15 @@ theorem rowShell_mass (n e : ℕ) :
   rw [rowBall_mass]
   exact ENNReal.pow_ne_top (ENNReal.inv_ne_top.mpr hq)
 
+theorem rowShell_measurable (n e : ℕ) : MeasurableSet (rowShell v n e) :=
+  (rowBall_measurable v n e).diff (rowBall_measurable v n (e + 1))
+
+theorem rowBall_subset_zero (n e : ℕ) : rowBall v n e ⊆ rowBall v n 0 := by
+  induction e with
+  | zero => exact Set.Subset.rfl
+  | succ e ih => exact (rowBall_next_subset v n e).trans ih
+
+theorem rowShell_subset_zero (n e : ℕ) : rowShell v n e ⊆ rowBall v n 0 :=
+  Set.sdiff_subset.trans (rowBall_subset_zero v n e)
+
 end TruthMines.Core.NumberTheory.Automorphic.GodementJacquet

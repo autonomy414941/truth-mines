@@ -4,6 +4,8 @@ module
 public import TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.MatrixHaar
 public import TruthMines.Core.NumberTheory.Automorphic.LocalMeasure
 
+import TruthMines.Core.NumberTheory.Transcendence.Shared.MatOp
+import Mathlib.Analysis.Normed.Ring.Units
 import Mathlib.MeasureTheory.Measure.Haar.Basic
 import Mathlib.MeasureTheory.Measure.WithDensity
 
@@ -24,16 +26,10 @@ local notation "Gv" => FinitePlaceGL n v
 local notation "Mv" => Matrix (Fin n) (Fin n) Fv
 local notation "Kset" => (finitePlaceIntegralSubgroup n v : Set Gv)
 
+open scoped Matrix.Norms.Operator in
 theorem matrixVal_isOpenEmbedding (n : ℕ) :
-    IsOpenEmbedding (fun g : FinitePlaceGL n v => g.val) := by
-  refine ⟨generalLinearGroup_val_isEmbedding n, ?_⟩
-  have h : Set.range (fun g : FinitePlaceGL n v => g.val) =
-      {A : Matrix (Fin n) (Fin n) Fv | A.det ≠ 0} := by
-    ext A
-    exact ⟨fun ⟨g, hg⟩ => hg ▸ g.det_ne_zero,
-      fun hA => ⟨Matrix.GeneralLinearGroup.mkOfDetNeZero A hA, rfl⟩⟩
-  rw [h]
-  exact isOpen_ne_fun (by fun_prop) continuous_const
+    IsOpenEmbedding (fun g : FinitePlaceGL n v => g.val) :=
+  Units.isOpenEmbedding_val (R := Matrix (Fin n) (Fin n) Fv)
 
 /-- Restrict the additive matrix measure to the actual open invertible locus,
 using the matrix entries of the native group. -/

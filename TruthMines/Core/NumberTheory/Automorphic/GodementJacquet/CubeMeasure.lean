@@ -103,14 +103,7 @@ theorem rowUnitProbability_shell_mass (n e : ℕ) :
     rowUnitProbability v n (rowShell v n e) =
       ((v.asIdeal.absNorm : ℝ≥0∞)⁻¹) ^ (e * n) -
         ((v.asIdeal.absNorm : ℝ≥0∞)⁻¹) ^ ((e + 1) * n) := by
-  have hsubset : ∀ j, rowBall v n j ⊆ rowBall v n 0 := by
-    intro j
-    induction j with
-    | zero => exact Set.Subset.rfl
-    | succ j ih => exact (rowBall_next_subset v n j).trans ih
-  have hmeas : MeasurableSet (rowShell v n e) :=
-    (rowBall_measurable v n e).diff (rowBall_measurable v n (e + 1))
-  have hs : rowShell v n e ⊆ rowBall v n 0 := Set.sdiff_subset.trans (hsubset e)
-  rw [rowUnitProbability, Measure.restrict_apply hmeas, inter_eq_self_of_subset_left hs, rowShell_mass]
+  rw [rowUnitProbability, Measure.restrict_apply (rowShell_measurable v n e),
+    inter_eq_self_of_subset_left (rowShell_subset_zero v n e), rowShell_mass]
 
 end TruthMines.Core.NumberTheory.Automorphic.GodementJacquet
