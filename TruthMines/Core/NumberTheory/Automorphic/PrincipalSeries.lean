@@ -4,6 +4,7 @@ public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.RepresentationTheory.Coinduced
 public import Mathlib.Topology.Algebra.Group.Matrix
 public import Mathlib.Topology.LocallyConstant.Basic
+public import TruthMines.Core.LinearAlgebra.GeneralLinear.Unitriangular
 public import TruthMines.Core.NumberTheory.Arith.Place.Relative
 public import TruthMines.Core.NumberTheory.Automorphic.Iwasawa
 public import TruthMines.Core.NumberTheory.Automorphic.LocalTopology
@@ -25,6 +26,7 @@ noncomputable section
 namespace TruthMines.Core.NumberTheory.Automorphic
 
 open Matrix NumberField
+open TruthMines.Core.LinearAlgebra.GeneralLinear
 open TruthMines.Core.NumberTheory.Arith
 
 variable {F : Type*} [Field F] {n : ℕ}
@@ -71,7 +73,7 @@ def diagonalInBorel (a : Fin n → Fˣ) : upperBorel (F := F) n :=
 
 /-- The ambient matrix of a Borel diagonal is the standard group diagonal. -/
 theorem diagonalInBorel_val (d : Fin n → Fˣ) :
-    (diagonalInBorel d).val = LinearAlgebra.GeneralLinear.Gn.diag d := by
+    (diagonalInBorel d).val = Gn.diag d := by
   apply Units.ext
   rfl
 
@@ -82,11 +84,11 @@ theorem diagonalInBorel_mul (a b : Fin n → Fˣ) :
   simp [diagonalInBorel, map_mul]
 
 /-- The actual upper unitriangular group lies in the upper Borel. -/
-theorem mem_upperBorel_of_mem_unipotent (g : LinearAlgebra.GeneralLinear.Gn n F)
-    (hg : g ∈ LinearAlgebra.GeneralLinear.Gn.N n F) : g ∈ upperBorel (F := F) n := by
+theorem mem_upperBorel_of_mem_unipotent (g : Gn n F)
+    (hg : g ∈ Gn.N n F) : g ∈ upperBorel (F := F) n := by
   apply mem_upperBorel_of_triangular
   intro i j hij
-  have he := (LinearAlgebra.GeneralLinear.Gn.mem_N g).mp hg hij.le
+  have he := (Gn.mem_N g).mp hg hij.le
   change g.val i j = 0
   simpa only [id_eq, Matrix.one_apply_ne hij.ne'] using he
 
