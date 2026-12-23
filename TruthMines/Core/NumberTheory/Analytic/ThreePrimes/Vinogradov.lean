@@ -90,136 +90,140 @@ private theorem abs_sum_residueClass_sub_le' {N q b M : ℕ} (hq : 0 < q) (hqN :
   calc _ ≤ 130000 * √N * (2 * (1 + Real.log N)) ^ 4 := by gcongr
     _ = _ := by ring
 
+/-- The major arcs for sums of three primes, with the coefficients of the ternary singular
+series. -/
+private theorem norm_integral_majorArcs_sub_ternary_le {N : ℕ} (hN : 0 < N) {P : ℝ} (hP : 1 ≤ P)
+    (hPN : 2 * P ^ 3 < N) {E : ℝ}
+    (hE : ∀ q b : ℕ, 0 < q → (q : ℝ) ≤ P → b.Coprime q → ∀ M ≤ N,
+      |∑ n ∈ Ioc 0 M, vonMangoldt.residueClass (b : ZMod q) n - M / q.totient| ≤ E) :
+    ‖(∫ α in Set.Ioc 0 1 ∩ majorArcs N P, primeExpSum N α ^ 3 * (𝐞 (-(α * N)) : ℂ)) -
+        ((∑ q ∈ Ioc 0 ⌊P⌋₊, ternaryCoeff N q : ℝ) : ℂ) *
+          ∫ β in (-(P / N))..(P / N), linearExpSum N β ^ 3 * (𝐞 (-(β * N)) : ℂ)‖ ≤
+      1800 * P ^ 5 * N * E := by
+  have hNr : (0 : ℝ) < N := by exact_mod_cast hN
+  have hE0 : 0 ≤ E :=
+    (abs_nonneg _).trans (hE 1 1 one_pos (by simpa using hP) (by simp) 0 (by simp))
+  have hcoef : ((∑ q ∈ Ioc 0 ⌊P⌋₊, ternaryCoeff N q : ℝ) : ℂ) =
+      ∑ q ∈ Ioc 0 ⌊P⌋₊,
+        (μ q : ℂ) ^ (2 + 1) * ramanujanSum q N / (q.totient : ℂ) ^ (2 + 1) := by
+    rw [Complex.ofReal_sum]
+    refine sum_congr rfl fun q _ ↦ ?_
+    have hμ : ((μ q : ℤ) : ℂ) ^ (2 + 1) = μ q := by
+      rcases moebius_eq_or q with h | h | h <;> rw [h] <;> norm_num
+    rw [ofReal_ternaryCoeff, hμ]
+  rw [hcoef]
+  refine (norm_integral_majorArcs_sub_le 2 N hN hP hPN hE).trans ?_
+  rw [div_le_iff₀ hNr]
+  have h : 0 ≤ P ^ 5 * (N : ℝ) ^ 2 * E := by positivity
+  calc 20 * (((2 : ℕ) : ℝ) + 1) * (5.4 * N) ^ 2 * P ^ 5 * E =
+        1749.6 * (P ^ 5 * (N : ℝ) ^ 2 * E) := by
+        push_cast
+        ring
+    _ ≤ 1800 * (P ^ 5 * (N : ℝ) ^ 2 * E) := by gcongr; norm_num
+    _ = _ := by ring
+
+/-- Adding up the errors of the minor arcs, the major arcs, the singular integral and the singular
+series. -/
+private theorem abs_sub_mul_le {R S T x a b c d C : ℝ} {I J : ℂ} (h1 : ‖(R : ℂ) - I‖ ≤ a)
+    (h2 : ‖I - (S : ℂ) * J‖ ≤ b) (h3 : ‖J - (x : ℂ)‖ ≤ c) (h4 : |T - S| ≤ d) (hS : |S| ≤ C)
+    (hx : 0 ≤ x) : |R - T * x| ≤ a + b + C * c + d * x := by
+  have h5 : ((R - T * x : ℝ) : ℂ) =
+      (R - I) + (I - S * J) + S * (J - x) + ((-(T - S) * x : ℝ) : ℂ) := by
+    push_cast
+    ring
+  rw [← Real.norm_eq_abs, ← Complex.norm_real, h5]
+  refine (norm_add_le _ _).trans (add_le_add ((norm_add_le _ _).trans (add_le_add
+    ((norm_add_le _ _).trans (add_le_add h1 h2)) ?_)) ?_)
+  · rw [norm_mul, Complex.norm_real, Real.norm_eq_abs]
+    exact mul_le_mul hS h3 (norm_nonneg _) ((abs_nonneg _).trans hS)
+  · rw [Complex.norm_real, Real.norm_eq_abs, abs_mul, abs_neg, abs_of_nonneg hx]
+    exact mul_le_mul_of_nonneg_right h4 hx
+
+private theorem majorArcs_error_le {N ℓ K : ℝ} {A : ℕ} (hN : 0 < N) (hℓ : 1 ≤ ℓ)
+    (hK : ℓ ^ (11 * A + 54) ≤ K * √N) :
+    1800 * (ℓ ^ (2 * A + 10)) ^ 5 * N * (2080000 * √N * ℓ ^ 4) ≤
+      1800 * 2080000 * K * (N ^ 2 / ℓ ^ A) := by
+  rw [← mul_div_assoc, le_div_iff₀ (by positivity)]
+  calc _ = 1800 * 2080000 * N * √N * ℓ ^ (11 * A + 54) := by ring
+    _ ≤ 1800 * 2080000 * N * √N * (K * √N) := by gcongr
+    _ = 1800 * 2080000 * K * N * (√N * √N) := by ring
+    _ = _ := by rw [Real.mul_self_sqrt hN.le]; ring
+
+private theorem singularIntegral_error_le {N ℓ K : ℝ} {A : ℕ} (hN : 1 ≤ N) (hℓ : 1 ≤ ℓ)
+    (hK0 : 0 ≤ K) (hK : ℓ ^ (11 * A + 54) ≤ K * √N) :
+    1 / (8 * (ℓ ^ (2 * A + 10) / N) ^ 2) + 3 * N / 2 ≤ (1 + 2 * K) * (N ^ 2 / ℓ ^ A) := by
+  have hN0 : 0 < N := by linarith
+  have h1 : 1 / (8 * (ℓ ^ (2 * A + 10) / N) ^ 2) ≤ N ^ 2 / ℓ ^ A := by
+    have h2 : ℓ ^ A ≤ 8 * (ℓ ^ (2 * A + 10)) ^ 2 := by
+      calc ℓ ^ A ≤ ℓ ^ ((2 * A + 10) * 2) := pow_le_pow_right₀ hℓ (by omega)
+        _ = 1 * (ℓ ^ (2 * A + 10)) ^ 2 := by rw [pow_mul, one_mul]
+        _ ≤ _ := by gcongr; norm_num
+    have h3 : 1 / (8 * (ℓ ^ (2 * A + 10) / N) ^ 2) = N ^ 2 / (8 * (ℓ ^ (2 * A + 10)) ^ 2) := by
+      field_simp
+    rw [h3]
+    exact div_le_div_of_nonneg_left (sq_nonneg N) (by positivity) h2
+  have h4 : ℓ ^ A ≤ K * N := by
+    calc ℓ ^ A ≤ ℓ ^ (11 * A + 54) := pow_le_pow_right₀ hℓ (by omega)
+      _ ≤ K * √N := hK
+      _ ≤ K * N := by
+          gcongr
+          exact Real.sqrt_le_iff.2 ⟨hN0.le, by nlinarith⟩
+  have h5 : 3 * N / 2 ≤ 2 * K * (N ^ 2 / ℓ ^ A) := by
+    rw [← mul_div_assoc, le_div_iff₀ (by positivity)]
+    calc 3 * N / 2 * ℓ ^ A ≤ 2 * N * (K * N) :=
+          mul_le_mul (by linarith) h4 (by positivity) (by positivity)
+      _ = _ := by ring
+  linarith
+
+private theorem singularSeries_error_le {ℓ C : ℝ} {A : ℕ} (hℓ : 1 ≤ ℓ) (hC : 0 ≤ C) :
+    C / √(⌊ℓ ^ (2 * A + 10)⌋₊ : ℝ) ≤ 2 * C / ℓ ^ A := by
+  have hP : 1 ≤ ℓ ^ (2 * A + 10) := one_le_pow₀ hℓ
+  have hQ : 0 < ⌊ℓ ^ (2 * A + 10)⌋₊ := Nat.floor_pos.2 hP
+  have hQr : (0 : ℝ) < √(⌊ℓ ^ (2 * A + 10)⌋₊ : ℝ) := Real.sqrt_pos.2 (by exact_mod_cast hQ)
+  have h1 : ℓ ^ A ≤ 2 * √(⌊ℓ ^ (2 * A + 10)⌋₊ : ℝ) := by
+    refine le_of_sq_le_sq ?_ (by positivity)
+    rw [mul_pow, Real.sq_sqrt (Nat.cast_nonneg _), ← pow_mul]
+    have h2 := Nat.lt_floor_add_one (ℓ ^ (2 * A + 10))
+    have h3 : (1 : ℝ) ≤ ⌊ℓ ^ (2 * A + 10)⌋₊ := by exact_mod_cast hQ
+    have h4 : ℓ ^ (A * 2) ≤ ℓ ^ (2 * A + 10) := pow_le_pow_right₀ hℓ (by omega)
+    linarith
+  rw [div_le_div_iff₀ hQr (by positivity)]
+  calc C * ℓ ^ A ≤ C * (2 * √(⌊ℓ ^ (2 * A + 10)⌋₊ : ℝ)) := mul_le_mul_of_nonneg_left h1 hC
+    _ = _ := by ring
+
 private theorem exists_eventually_abs_ternary_sub_le (A : ℕ) : ∃ C : ℝ, ∀ᶠ N : ℕ in atTop,
     |∑ x ∈ Finset.piAntidiag (univ : Finset (Fin 3)) N, ∏ i, Λ (x i) -
       ternarySingularSeries N * N ^ 2 / 2| ≤ C * N ^ 2 / (1 + Real.log N) ^ A := by
   obtain ⟨C₁, hC₁⟩ := exists_norm_ternary_sub_majorArcs_le A
   obtain ⟨C₂, hC₂, hser⟩ := exists_abs_ternarySingularSeries_sub_le
-  obtain ⟨K₁, hK₁, hpow₁⟩ := exists_one_add_log_pow_le (3 * (2 * A + 10))
+  obtain ⟨K₁, hK₁, hpow₁⟩ := exists_one_add_log_pow_le ((2 * A + 10) * 3)
   obtain ⟨K₂, hK₂, hpow₂⟩ := exists_one_add_log_pow_le (11 * A + 54)
   refine ⟨C₁ + 1800 * 2080000 * K₂ + C₂ * (1 + 2 * K₂) + C₂, ?_⟩
   filter_upwards [eventually_mul_sqrt_lt (2 * K₁), eventually_gt_atTop 0] with N hN₁ hN
   have hNr : (0 : ℝ) < N := by exact_mod_cast hN
   have hN1 : (1 : ℝ) ≤ N := by exact_mod_cast hN
-  set ℓ := 1 + Real.log N with hℓdef
-  have hℓ : 1 ≤ ℓ := by linarith [Real.log_nonneg hN1]
-  have hℓ0 : 0 < ℓ := by linarith
-  set P := ℓ ^ (2 * A + 10) with hPdef
-  have hP : 1 ≤ P := one_le_pow₀ hℓ
-  have hP0 : 0 < P := by linarith
-  have hPN : 2 * P ^ 3 < N := by
-    have h1 := hpow₁ N hN
-    rw [← hℓdef, mul_comm 3, pow_mul, ← hPdef] at h1
-    linarith
-  have hPP : P ≤ P ^ 3 := le_self_pow₀ hP (by norm_num)
-  have hPN' : P ≤ N := by linarith
-  have hδ : P / N ≤ 1 / 2 := by
+  have hℓ : 1 ≤ 1 + Real.log N := by linarith [Real.log_nonneg hN1]
+  have hP : 1 ≤ (1 + Real.log N) ^ (2 * A + 10) := one_le_pow₀ hℓ
+  have hPN : 2 * ((1 + Real.log N) ^ (2 * A + 10)) ^ 3 < N := by
+    rw [← pow_mul]
+    linarith [hpow₁ N hN]
+  have hPP := le_self_pow₀ hP (show 3 ≠ 0 by norm_num)
+  have hPN' : (1 + Real.log N) ^ (2 * A + 10) ≤ N := by linarith
+  have hδ : (1 + Real.log N) ^ (2 * A + 10) / N ≤ 1 / 2 := by
     rw [div_le_div_iff₀ hNr two_pos]
     linarith
-  have hsN : √N * √N = N := Real.mul_self_sqrt hNr.le
-  have hsN1 : √N ≤ N := by
-    have := Real.one_le_sqrt.2 hN1
-    nlinarith
-  have hℓA : 0 < ℓ ^ A := by positivity
-  set R := ∑ x ∈ Finset.piAntidiag (univ : Finset (Fin 3)) N, ∏ i, Λ (x i) with hR
-  set I := ∫ α in Set.Ioc 0 1 ∩ majorArcs N P, primeExpSum N α ^ 3 * (𝐞 (-(α * N)) : ℂ) with hI
-  set J := ∫ β in (-(P / N))..(P / N), linearExpSum N β ^ 3 * (𝐞 (-(β * N)) : ℂ) with hJ
-  set Q := ⌊P⌋₊ with hQdef
-  set S := ∑ q ∈ Ioc 0 Q, ternaryCoeff N q with hS
-  have hQ : 0 < Q := Nat.floor_pos.2 hP
-  obtain ⟨hser₁, hser₂⟩ := hser N Q hQ
-  -- the four error terms
-  have e1 : ‖(R : ℂ) - I‖ ≤ C₁ * N ^ 2 / ℓ ^ A := hC₁ N hN
-  have e2 : ‖I - (S : ℂ) * J‖ ≤ 1800 * 2080000 * K₂ * N ^ 2 / ℓ ^ A := by
-    have hcoef : (S : ℂ) =
-        ∑ q ∈ Ioc 0 Q, (μ q : ℂ) ^ (2 + 1) * ramanujanSum q N / (q.totient : ℂ) ^ (2 + 1) := by
-      rw [hS, Complex.ofReal_sum]
-      refine sum_congr rfl fun q _ ↦ ?_
-      have hμ : ((μ q : ℤ) : ℂ) ^ (2 + 1) = μ q := by
-        rcases moebius_eq_or q with h | h | h <;> rw [h] <;> norm_num
-      rw [ofReal_ternaryCoeff, hμ]
-    rw [hcoef]
-    refine (norm_integral_majorArcs_sub_le 2 N hN hP hPN fun q b hq hqP hb M hM ↦
-      abs_sum_residueClass_sub_le' hq (by exact_mod_cast hqP.trans hPN') hb hM).trans ?_
-    rw [← hℓdef]
-    have h0 : 20 * (((2 : ℕ) : ℝ) + 1) * (5.4 * N) ^ 2 * P ^ 5 * (2080000 * √N * ℓ ^ 4) / N ≤
-        1800 * P ^ 5 * N * (2080000 * √N * ℓ ^ 4) := by
-      rw [div_le_iff₀ hNr]
-      have : 0 ≤ P ^ 5 * (N : ℝ) ^ 2 * (2080000 * √N * ℓ ^ 4) := by positivity
-      push_cast
-      nlinarith
-    refine h0.trans ?_
-    rw [le_div_iff₀ hℓA]
-    have h1 := hpow₂ N hN
-    rw [← hℓdef] at h1
-    calc 1800 * P ^ 5 * N * (2080000 * √N * ℓ ^ 4) * ℓ ^ A =
-          1800 * 2080000 * N * √N * ℓ ^ (11 * A + 54) := by
-          rw [hPdef]
-          ring
-      _ ≤ 1800 * 2080000 * N * √N * (K₂ * √N) := by gcongr
-      _ = 1800 * 2080000 * K₂ * N * (√N * √N) := by ring
-      _ = _ := by rw [hsN]; ring
-  have e3 : ‖(S : ℂ) * J - S * ((N : ℂ) ^ 2 / 2)‖ ≤ C₂ * (1 + 2 * K₂) * N ^ 2 / ℓ ^ A := by
-    rw [← mul_sub, norm_mul, Complex.norm_real, Real.norm_eq_abs]
-    have h1 : 1 / (8 * (P / N) ^ 2) ≤ N ^ 2 / ℓ ^ A := by
-      have h2 : ℓ ^ A ≤ P ^ 2 := by
-        rw [hPdef, ← pow_mul]
-        exact pow_le_pow_right₀ hℓ (by omega)
-      have h3 : 1 / (8 * (P / N) ^ 2) = N ^ 2 / (8 * P ^ 2) := by
-        field_simp
-      rw [h3]
-      gcongr
-      nlinarith [sq_nonneg P]
-    have h4 : 3 * (N : ℝ) / 2 ≤ 2 * K₂ * N ^ 2 / ℓ ^ A := by
-      rw [le_div_iff₀ hℓA]
-      have h5 : ℓ ^ A ≤ K₂ * N := by
-        calc ℓ ^ A ≤ ℓ ^ (11 * A + 54) := pow_le_pow_right₀ hℓ (by omega)
-          _ ≤ K₂ * √N := hpow₂ N hN
-          _ ≤ K₂ * N := by gcongr
-      calc 3 * (N : ℝ) / 2 * ℓ ^ A ≤ 2 * N * (K₂ * N) := by gcongr; linarith
-        _ = _ := by ring
-    calc _ ≤ C₂ * (1 / (8 * (P / N) ^ 2) + 3 * N / 2) :=
-          mul_le_mul hser₂ (norm_integral_linearExpSum_cube_sub_le hN (by positivity) hδ)
-            (norm_nonneg _) hC₂.le
-      _ ≤ C₂ * (N ^ 2 / ℓ ^ A + 2 * K₂ * N ^ 2 / ℓ ^ A) := by gcongr
-      _ = _ := by ring
-  have e4 : ‖(S : ℂ) * ((N : ℂ) ^ 2 / 2) - ((ternarySingularSeries N * N ^ 2 / 2 : ℝ) : ℂ)‖ ≤
-      C₂ * N ^ 2 / ℓ ^ A := by
-    have h1 : (S : ℂ) * ((N : ℂ) ^ 2 / 2) - ((ternarySingularSeries N * N ^ 2 / 2 : ℝ) : ℂ) =
-        ((-(ternarySingularSeries N - S) * (N ^ 2 / 2) : ℝ) : ℂ) := by
-      push_cast
-      ring
-    have hQr : (0 : ℝ) < √Q := Real.sqrt_pos.2 (by exact_mod_cast hQ)
-    have h2 : ℓ ^ A ≤ 2 * √Q := by
-      have h3 : P ≤ 4 * Q := by
-        have h4 : P < Q + 1 := Nat.lt_floor_add_one P
-        have h5 : (1 : ℝ) ≤ Q := by exact_mod_cast hQ
-        linarith
-      have h6 : (ℓ ^ A) ^ 2 ≤ P := by
-        rw [← pow_mul, hPdef]
-        exact pow_le_pow_right₀ hℓ (by omega)
-      refine abs_le_of_sq_le_sq' ?_ (by positivity) |>.2
-      rw [mul_pow, Real.sq_sqrt (Nat.cast_nonneg Q)]
-      linarith
-    rw [h1, Complex.norm_real, Real.norm_eq_abs, abs_mul, abs_neg,
-      abs_of_nonneg (by positivity : (0 : ℝ) ≤ N ^ 2 / 2)]
-    calc _ ≤ C₂ / √Q * (N ^ 2 / 2) := by gcongr
-      _ = C₂ * N ^ 2 / (2 * √Q) := by
-          field_simp
-      _ ≤ _ := by gcongr
-  have h1 : |R - ternarySingularSeries N * N ^ 2 / 2| =
-      ‖((R : ℂ) - I) + (I - (S : ℂ) * J) + ((S : ℂ) * J - S * ((N : ℂ) ^ 2 / 2)) +
-        ((S : ℂ) * ((N : ℂ) ^ 2 / 2) - ((ternarySingularSeries N * N ^ 2 / 2 : ℝ) : ℂ))‖ := by
-    rw [← Real.norm_eq_abs, ← Complex.norm_real]
-    congr 1
-    push_cast
-    ring
-  rw [h1]
-  calc _ ≤ C₁ * N ^ 2 / ℓ ^ A + 1800 * 2080000 * K₂ * N ^ 2 / ℓ ^ A +
-        C₂ * (1 + 2 * K₂) * N ^ 2 / ℓ ^ A + C₂ * N ^ 2 / ℓ ^ A :=
-        (norm_add_le _ _).trans (add_le_add ((norm_add_le _ _).trans (add_le_add
-          ((norm_add_le _ _).trans (add_le_add e1 e2)) e3)) e4)
-    _ = _ := by ring
+  have hser' := hser N _ (Nat.floor_pos.2 hP)
+  have e2 := (norm_integral_majorArcs_sub_ternary_le hN hP hPN fun q b hq hqP hb M hM ↦
+    abs_sum_residueClass_sub_le' hq (by exact_mod_cast hqP.trans hPN') hb hM).trans
+      (majorArcs_error_le hNr hℓ (hpow₂ N hN))
+  have e3 := (norm_integral_linearExpSum_cube_sub_le hN (by positivity) hδ).trans
+    (singularIntegral_error_le hN1 hℓ hK₂.le (hpow₂ N hN))
+  rw [show (N : ℂ) ^ 2 / 2 = (((N : ℝ) ^ 2 / 2 : ℝ) : ℂ) by push_cast; rfl] at e3
+  have h := abs_sub_mul_le (hC₁ N hN) e2 e3
+    (hser'.1.trans (singularSeries_error_le hℓ hC₂.le)) hser'.2 (by positivity)
+  rw [mul_div_assoc]
+  refine h.trans (le_of_eq ?_)
+  ring
 
 private theorem isBigO_of_eventually {f : ℕ → ℝ} {A : ℕ}
     (h : ∃ C : ℝ, ∀ᶠ N : ℕ in atTop, |f N| ≤ C * N ^ 2 / (1 + Real.log N) ^ A) :
