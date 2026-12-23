@@ -634,6 +634,24 @@ These are the elliptic model-independence assertions of Tate's
 coordinate change and Conrad's volume normalization, not an
 invariance claim under arbitrary isogenies.
 
+[Adelic/HaarNormalization.lean](Adelic/HaarNormalization.lean) establishes
+Conrad's (6.2) for the actual elliptic point groups under arbitrary
+compatible local and ambient additive Haar choices. The corrected
+product gauge divided by the counting-compatible additive quotient mass
+always gives the existing Tamagawa measure, as equality of measures.
+The additive quotient and product choices use
+[Arith/Thesis/AdditiveCovolume.lean](../Arith/Thesis/AdditiveCovolume.lean)
+and [Arith/Thesis/AdditiveHaarChoice.lean](../Arith/Thesis/AdditiveHaarChoice.lean).
+The self-dual quotient has mass one; the finite-unit-normalized quotient
+has mass the square root of the absolute discriminant.
+[Adelic/ArchimedeanHaarCalibration.lean](Adelic/ArchimedeanHaarCalibration.lean)
+and [Adelic/FiniteHaarCalibration.lean](Adelic/FiniteHaarCalibration.lean)
+identify the arbitrarily normalized gauges in the genuine real, complex
+and finite-place charts. The local trace conductor and finite mass are
+computed from the codifferent in
+[Arith/Thesis/CodifferentHaar.lean](../Arith/Thesis/CodifferentHaar.lean).
+No general abelian-variety or Weil-restriction formula is asserted.
+
 The downstream [AdelicTamagawaComparison.lean](../../../CyclicCubicTwoPartBsd/AdelicTamagawaComparison.lean)
 expresses those archimedean factors in the existing BSD period convention.
 The correction there is written as a product of local scales. The
