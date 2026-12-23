@@ -49,6 +49,11 @@ theorem infinite_cluster_eq_iInter_far (o : V) :
     have := Finset.le_sup (f := G.dist o) (hfin.mem_toFinset.2 hy)
     omega
 
+theorem measurableSet_infinite_cluster (o : V) :
+    MeasurableSet {ω | (cluster G ω o).Infinite} := by
+  rw [infinite_cluster_eq_iInter_far]
+  exact .iInter fun n ↦ measurableSet_of_dependsOn (dependsOn_far o n)
+
 theorem theta_le_far (o : V) (p : I) (n : ℕ) :
     theta G o p ≤ setBer(G.edgeSet, p).real (far G o n) := by
   rw [theta, infinite_cluster_eq_iInter_far]

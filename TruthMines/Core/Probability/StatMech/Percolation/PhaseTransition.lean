@@ -12,8 +12,8 @@ public import TruthMines.Core.Probability.StatMech.Percolation.PlanarDuality
 * `latticeCriticalProbability_mem_Icc`: `1 / (2 d) ≤ p_c(ℤ^d) ≤ 1 / 2` for `d ≥ 2`;
 * `le_theta_of_half_lt`: `θ(p) ≥ (2 p - 1) / p` for `d ≥ 2` and `p > 1 / 2`.
 
-The upper bound is one half of the Harris–Kesten theorem `p_c(ℤ²) = 1 / 2`. The bound
-`p_c(ℤ²) ≥ 1 / 2` of Harris is not proved here.
+The upper bound is one of the two inequalities in the Harris–Kesten theorem `p_c(ℤ²) = 1 / 2`. The
+other one, `p_c(ℤ²) ≥ 1 / 2` (Harris), is not proved here.
 
 References: H. Duminil-Copin and V. Tassion, *Enseign. Math.* 62 (2016) 199–206, remarks after
 Theorem 1.1; H. Kesten, *Comm. Math. Phys.* 74 (1980) 41–59; S. R. Broadbent and J. M. Hammersley,
@@ -35,13 +35,11 @@ variable {V W : Type*} {G : SimpleGraph V} {H : SimpleGraph W}
 /-- The percolation probability increases along a graph embedding. -/
 theorem theta_le_of_embedding [G.LocallyFinite] (φ : G ↪g H) (x : V) (p : I) :
     theta G x p ≤ theta H (φ x) p := by
-  have hA : MeasurableSet {ω | (cluster G ω x).Infinite} := by
-    rw [infinite_cluster_eq_iInter_far]
-    exact .iInter fun n ↦ measurableSet_of_dependsOn (dependsOn_far x n)
   have hu (e : Sym2 V) : Sym2.map φ e ∈ H.edgeSet ↔ e ∈ G.edgeSet := by
     induction e; simp [φ.map_adj_iff]
   rw [theta, theta, measureReal_def, measureReal_def,
-    ← setBernoulli_preimage_of_injective (Sym2.map.injective φ.injective) hu hA p]
+    ← setBernoulli_preimage_of_injective (Sym2.map.injective φ.injective) hu
+      (measurableSet_infinite_cluster x) p]
   refine measureReal_mono (μ := setBer(H.edgeSet, p)) fun ω hω ↦ ?_
   let ψ : openGraph G (Sym2.map φ ⁻¹' ω) →g openGraph H ω :=
     { toFun := φ

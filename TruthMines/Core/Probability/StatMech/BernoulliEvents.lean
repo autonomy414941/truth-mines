@@ -18,6 +18,8 @@ coordinates.
   `ω ∩ F` is expressed by Mathlib's `DependsOn (coordEvent A) F`. For finite `F` this is Core's
   `ProbabilisticCombinatorics.DependsOnCoords` (`dependsOnCoords_iff_dependsOn`);
 * `measure_inter_of_dependsOn`: events depending on disjoint finite sets are independent;
+* `setBernoulli_preimage_of_injective`: the trace of `setBer(u, p)` along an injective map is again a
+  Bernoulli random set, and `setBernoulli_univ_compl`: its complement has parameter `1 - p`;
 * `measureReal_eq_localPoly`: the probability of a local event is a polynomial in `p`;
 * `russo_formula`: for an increasing local event `A` and `0 < p < 1`, the derivative in `p` of its
   probability is the expected number of pivotal coordinates;
@@ -60,6 +62,14 @@ theorem dependsOn_coordEvent_inter {E F : Set ι} (hA : DependsOn (coordEvent A)
   dependsOn_coordEvent_iff.2 fun _ _ H ↦ and_congr
     (dependsOn_coordEvent_iff.1 hA fun i hi ↦ H i (.inl hi))
     (dependsOn_coordEvent_iff.1 hB fun i hi ↦ H i (.inr hi))
+
+theorem dependsOn_mem (e : ι) :
+    DependsOn (coordEvent {ω : Set ι | e ∈ ω}) (({e} : Finset ι) : Set ι) :=
+  dependsOn_coordEvent_iff.2 fun _ _ H ↦ H e (by simp)
+
+theorem dependsOn_notMem (e : ι) :
+    DependsOn (coordEvent {ω : Set ι | e ∉ ω}) (({e} : Finset ι) : Set ι) :=
+  dependsOn_coordEvent_iff.2 fun _ _ H ↦ not_congr (H e (by simp))
 
 /-- A local event is the preimage of a set of finite configurations. -/
 private theorem preimage_eq_of_dependsOn {F : Set ι} (h : DependsOn (coordEvent A) F) :

@@ -45,14 +45,6 @@ theorem measureReal_mem_edge {e : Sym2 V} (he : e ∈ G.edgeSet) (p : I) :
   have h := measureReal_trace (u := G.edgeSet) (F := {e}) (by simpa using he) {e} p
   simpa [traceWeight] using h
 
-theorem dependsOn_mem (e : Sym2 V) :
-    DependsOn (coordEvent {ω : Set (Sym2 V) | e ∈ ω}) (({e} : Finset (Sym2 V)) : Set (Sym2 V)) :=
-  dependsOn_coordEvent_iff.2 fun _ _ H ↦ H e (by simp)
-
-theorem dependsOn_notMem (e : Sym2 V) :
-    DependsOn (coordEvent {ω : Set (Sym2 V) | e ∉ ω}) (({e} : Finset (Sym2 V)) : Set (Sym2 V)) :=
-  dependsOn_coordEvent_iff.2 fun _ _ H ↦ not_congr (H e (by simp))
-
 /-- **Decoupling at the boundary of `S`.** If every outer neighbour of `S` escapes `Λ` with
 probability at most `g`, then `o ∈ S` escapes `Λ` with probability at most `φ_p(S) g`. -/
 theorem measureReal_escapes_le {o : V} {S Λ : Finset V} (ho : o ∈ S) (hS : S ⊆ Λ) (p : I) {g : ℝ}
