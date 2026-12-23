@@ -4824,9 +4824,10 @@ theorem abs_zSublattice_sum_sub_integral_le {B H : ℝ}
     (hZ_cut : Z_cut B ≤ Z_lo) (hZ_le : Z_lo ≤ Z_hi) (hZ_hi : Z_hi ≤ 2 * Z_lo)
     {E₀ c_inv S_cut : ℝ} (hE₀_nn : 0 ≤ E₀) (hc_nn : 0 ≤ c_inv)
     (_hS_nn : 0 ≤ S_cut) (hE_ge1 : 1 ≤ E₀ + c_inv * S_cut)
-    {x u w : ℤ × ℤ} (hx_lo : X_lo < MaxNorm2 x) (hx_hi : MaxNorm2 x ≤ X_hi)
-    {m' ℓ : ℕ} (hm' : 1 ≤ m') (hℓ : 1 ≤ ℓ)
-    (hbas : IsSublatticeBasis (x.1 ^ 2, x.2 ^ 2) m' u w)
+    {ξ : ℝ × ℝ} {v u w s₀ : ℤ × ℤ}
+    (hξ_lo : (X_lo : ℝ) ≤ realNorm2 ξ) (hξ_hi_raw : realNorm2 ξ ≤ (X_hi : ℝ))
+    {m' ℓ : ℕ} (hm' : 1 ≤ m') (hℓ : 1 ≤ ℓ) (hs₀ : MaxNorm2 s₀ < ℓ)
+    (hbas : IsSublatticeBasis v m' u w)
     (hdet : F1Int u w = (m' : ℤ))
     (hu_pos : 1 ≤ MaxNorm2 u) (hu_le_2w : (MaxNorm2 u : ℝ) ≤ 2 * (MaxNorm2 w : ℝ))
     (hcoerc : ∀ a b : ℝ,
@@ -4835,14 +4836,14 @@ theorem abs_zSublattice_sum_sub_integral_le {B H : ℝ}
     (hwell : (1 / 2 : ℝ) * (ℓ : ℝ) * ((MaxNorm2 u : ℝ) + (MaxNorm2 w : ℝ)) ≤
       (Z_lo : ℝ) / (512 * (Real.log B) ^ 6)) :
     |(∑ z' ∈ (intBox2 Z_hi).filter (fun z' =>
-          ((ℓ : ℝ) • intCast2 z') ∈ contZSliceSet Z_lo Z_hi S_cut (intCast2 x) ∧
-            (m' : ℤ) ∣ F1Int (x.1 ^ 2, x.2 ^ 2) z'),
+          (intCast2 s₀ + (ℓ : ℝ) • intCast2 z') ∈ contZSliceSet Z_lo Z_hi S_cut ξ ∧
+            (m' : ℤ) ∣ F1Int v z'),
         normShavedYArea B H
-          (hypScaleE E₀ c_inv (intCast2 x) ((ℓ : ℝ) • intCast2 z'))
-          (intCast2 x) ((ℓ : ℝ) • intCast2 z')) -
+          (hypScaleE E₀ c_inv ξ (intCast2 s₀ + (ℓ : ℝ) • intCast2 z'))
+          ξ (intCast2 s₀ + (ℓ : ℝ) • intCast2 z')) -
       (1 / ((m' : ℝ) * ((ℓ : ℝ) ^ 2))) *
-        (∫ ζ in contZSliceSet Z_lo Z_hi S_cut (intCast2 x),
-          normShavedYArea B H (hypScaleE E₀ c_inv (intCast2 x) ζ) (intCast2 x) ζ)| ≤
+        (∫ ζ in contZSliceSet Z_lo Z_hi S_cut ξ,
+          normShavedYArea B H (hypScaleE E₀ c_inv ξ ζ) ξ ζ)| ≤
       (160000 * H) / ((m' : ℝ) * ((ℓ : ℝ) ^ 2) * ((X_lo : ℝ) ^ 2) * (Real.log B) ^ 2) := by
   have hL : 32 ≤ Real.log B := by
     rw [← Real.log_exp 32]; exact Real.log_le_log (Real.exp_pos 32) hB
@@ -4861,11 +4862,9 @@ theorem abs_zSublattice_sum_sub_integral_le {B H : ℝ}
   have hℓ_pos : (0 : ℝ) < (ℓ : ℝ) := by exact_mod_cast hℓ
   have hZhi_r : (Z_hi : ℝ) ≤ 2 * (Z_lo : ℝ) := by exact_mod_cast hZ_hi
   have hZle_r : (Z_lo : ℝ) ≤ (Z_hi : ℝ) := by exact_mod_cast hZ_le
-  have hξ_lo : (X_lo : ℝ) ≤ realNorm2 (intCast2 x) := by
-    rw [realNorm2_intCast2]; exact_mod_cast hx_lo.le
-  have hξ_hi : realNorm2 (intCast2 x) ≤ 2 * (X_lo : ℝ) := by
-    rw [realNorm2_intCast2]; exact_mod_cast (hx_hi.trans hX_hi)
-  have hξ_ge1 : 1 ≤ realNorm2 (intCast2 x) := le_trans (by exact_mod_cast hX_ge1) hξ_lo
+  have hXhi_r : (X_hi : ℝ) ≤ 2 * (X_lo : ℝ) := by exact_mod_cast hX_hi
+  have hξ_hi : realNorm2 ξ ≤ 2 * (X_lo : ℝ) := hξ_hi_raw.trans hXhi_r
+  have hξ_ge1 : 1 ≤ realNorm2 ξ := le_trans (by exact_mod_cast hX_ge1) hξ_lo
   let L := Real.log B
   let ε : ℝ := 1 / (L ^ 3)
   let δ : ℝ := (1 / 2 : ℝ) * (ℓ : ℝ) * ((MaxNorm2 u : ℝ) + (MaxNorm2 w : ℝ))
@@ -4898,54 +4897,54 @@ theorem abs_zSublattice_sum_sub_integral_le {B H : ℝ}
       field_simp [hL_pos.ne']; ring
     linarith only [h1, heq]
   have hsQuad_lip : ∀ ζ₁ ζ₂ : ℝ × ℝ, realNorm2 (ζ₁ - ζ₂) ≤ δ →
-      |sQuadReal ζ₁ (intCast2 x) - sQuadReal ζ₂ (intCast2 x)| ≤ Δ_S := by
+      |sQuadReal ζ₁ ξ - sQuadReal ζ₂ ξ| ≤ Δ_S := by
     intro ζ₁ ζ₂ hd
     have h1 : |ζ₁.1 - ζ₂.1| ≤ δ := (le_max_left _ _).trans hd
     have h2 : |ζ₁.2 - ζ₂.2| ≤ δ := (le_max_right _ _).trans hd
-    have hx1 : (intCast2 x).1 ^ 2 ≤ 4 * (X_lo : ℝ) ^ 2 := by
-      have := pow_le_pow_left₀ (abs_nonneg (intCast2 x).1) ((le_max_left _ _).trans hξ_hi) 2
+    have hx1 : ξ.1 ^ 2 ≤ 4 * (X_lo : ℝ) ^ 2 := by
+      have := pow_le_pow_left₀ (abs_nonneg ξ.1) ((le_max_left _ _).trans hξ_hi) 2
       rw [sq_abs] at this; linarith only [this]
-    have hx2 : (intCast2 x).2 ^ 2 ≤ 4 * (X_lo : ℝ) ^ 2 := by
-      have := pow_le_pow_left₀ (abs_nonneg (intCast2 x).2) ((le_max_right _ _).trans hξ_hi) 2
+    have hx2 : ξ.2 ^ 2 ≤ 4 * (X_lo : ℝ) ^ 2 := by
+      have := pow_le_pow_left₀ (abs_nonneg ξ.2) ((le_max_right _ _).trans hξ_hi) 2
       rw [sq_abs] at this; linarith only [this]
-    have heq : sQuadReal ζ₁ (intCast2 x) - sQuadReal ζ₂ (intCast2 x) =
-        (ζ₁.2 - ζ₂.2) * (intCast2 x).1 ^ 2 + (-(ζ₁.1 - ζ₂.1)) * (intCast2 x).2 ^ 2 := by
+    have heq : sQuadReal ζ₁ ξ - sQuadReal ζ₂ ξ =
+        (ζ₁.2 - ζ₂.2) * ξ.1 ^ 2 + (-(ζ₁.1 - ζ₂.1)) * ξ.2 ^ 2 := by
       unfold sQuadReal; ring
     rw [heq]
-    calc |(ζ₁.2 - ζ₂.2) * (intCast2 x).1 ^ 2 + (-(ζ₁.1 - ζ₂.1)) * (intCast2 x).2 ^ 2|
-        ≤ |(ζ₁.2 - ζ₂.2) * (intCast2 x).1 ^ 2| + |(-(ζ₁.1 - ζ₂.1)) * (intCast2 x).2 ^ 2| :=
+    calc |(ζ₁.2 - ζ₂.2) * ξ.1 ^ 2 + (-(ζ₁.1 - ζ₂.1)) * ξ.2 ^ 2|
+        ≤ |(ζ₁.2 - ζ₂.2) * ξ.1 ^ 2| + |(-(ζ₁.1 - ζ₂.1)) * ξ.2 ^ 2| :=
           abs_add_le _ _
-      _ = |ζ₁.2 - ζ₂.2| * (intCast2 x).1 ^ 2 + |ζ₁.1 - ζ₂.1| * (intCast2 x).2 ^ 2 := by
+      _ = |ζ₁.2 - ζ₂.2| * ξ.1 ^ 2 + |ζ₁.1 - ζ₂.1| * ξ.2 ^ 2 := by
           rw [abs_mul, abs_mul, abs_neg,
-            abs_of_nonneg (sq_nonneg (intCast2 x).1), abs_of_nonneg (sq_nonneg (intCast2 x).2)]
+            abs_of_nonneg (sq_nonneg ξ.1), abs_of_nonneg (sq_nonneg ξ.2)]
       _ ≤ δ * (4 * (X_lo : ℝ) ^ 2) + δ * (4 * (X_lo : ℝ) ^ 2) :=
           add_le_add (mul_le_mul h2 hx1 (sq_nonneg _) hδ_pos.le)
             (mul_le_mul h1 hx2 (sq_nonneg _) hδ_pos.le)
       _ = Δ_S := by dsimp [Δ_S]; ring
   let D_good : Set (ℝ × ℝ) :=
     { ζ | δ < ζ.2 ∧ (Z_lo : ℝ) + δ < realNorm2 ζ ∧ realNorm2 ζ ≤ (Z_hi : ℝ) - δ ∧
-      max S_min S_cut + Δ_S ≤ |sQuadReal ζ (intCast2 x)| }
+      max S_min S_cut + Δ_S ≤ |sQuadReal ζ ξ| }
   let M_sup : ℝ := (64 * H * L) / (((X_lo : ℝ) ^ 2) * ((Z_lo : ℝ) ^ 2))
   let M_err : ℝ := (8000 * H) / (((X_lo : ℝ) ^ 2) * ((Z_lo : ℝ) ^ 2) * (L ^ 2))
   obtain ⟨hDbad_meas, hDbad_fin, hvol_Dbad⟩ :=
     zSliceBadSet_props (S_cut := S_cut) hX_pos hZ_pos hL hZle_r hZhi_r hξ_lo hδ_pos hwell
   have hf_meas : Measurable (fun ζ : ℝ × ℝ =>
-      normShavedYArea B H (hypScaleE E₀ c_inv (intCast2 x) ζ) (intCast2 x) ζ) :=
+      normShavedYArea B H (hypScaleE E₀ c_inv ξ ζ) ξ ζ) :=
     (measurable_normShavedYArea B H).comp
       ((measurable_hypScaleE E₀ c_inv).comp (measurable_const.prodMk measurable_id) |>.prodMk
         (measurable_const.prodMk measurable_id))
-  have hf_nn : ∀ ζ ∈ contZSliceSet Z_lo Z_hi S_cut (intCast2 x),
-      0 ≤ normShavedYArea B H (hypScaleE E₀ c_inv (intCast2 x) ζ) (intCast2 x) ζ := by
+  have hf_nn : ∀ ζ ∈ contZSliceSet Z_lo Z_hi S_cut ξ,
+      0 ≤ normShavedYArea B H (hypScaleE E₀ c_inv ξ ζ) ξ ζ := by
     intro ζ _; unfold normShavedYArea
     split_ifs with hE
     · exact div_nonneg (contShavedYArea_nonneg _ _ _ _ _) hE.le
     · exact le_rfl
-  have hf_le : ∀ ζ ∈ contZSliceSet Z_lo Z_hi S_cut (intCast2 x),
-      normShavedYArea B H (hypScaleE E₀ c_inv (intCast2 x) ζ) (intCast2 x) ζ ≤ M_sup := by
+  have hf_le : ∀ ζ ∈ contZSliceSet Z_lo Z_hi S_cut ξ,
+      normShavedYArea B H (hypScaleE E₀ c_inv ξ ζ) ξ ζ ≤ M_sup := by
     intro ζ ⟨_, hlo, _, _⟩
     have hζ2 : 2 ≤ realNorm2 ζ := le_trans (by exact_mod_cast hZ_ge2) hlo.le
-    calc normShavedYArea B H (hypScaleE E₀ c_inv (intCast2 x) ζ) (intCast2 x) ζ
-        ≤ (64 * H * L) / ((realNorm2 (intCast2 x)) ^ 2 * (realNorm2 ζ) ^ 2) :=
+    calc normShavedYArea B H (hypScaleE E₀ c_inv ξ ζ) ξ ζ
+        ≤ (64 * H * L) / ((realNorm2 ξ) ^ 2 * (realNorm2 ζ) ^ 2) :=
           normShavedYArea_le_div hB hH_pos hH_hi _ hξ_ge1 hζ2
       _ ≤ M_sup := div_le_div_of_nonneg_left (by positivity) (by positivity)
           (mul_le_mul (pow_le_pow_left₀ hX_pos.le hξ_lo 2)
@@ -4959,39 +4958,44 @@ theorem abs_zSublattice_sum_sub_integral_le {B H : ℝ}
     have hc := realNorm2_sub_center_of_mem_sublatticeCell hp'
     dsimp [δ, latPt2] at hc ⊢
     nlinarith only [hc, hℓ_pos]
-  have hgood_cell : ∀ ab : ℤ × ℤ, ((ℓ : ℝ) • intCast2 (latPt2 u w ab)) ∈ D_good →
+  let T_sh : ℝ × ℝ → ℝ × ℝ := fun q => intCast2 s₀ + q
+  have hT_cont : Continuous T_sh := continuous_const.add continuous_id
+  have hgood_cell : ∀ ab : ℤ × ℤ, ((ℓ : ℝ) • intCast2 (latPt2 u w ab)) ∈ T_sh ⁻¹' D_good →
       (∀ p' ∈ sublatticeCell u w ab.1 ab.2,
-        ((ℓ : ℝ) • p') ∈ contZSliceSet Z_lo Z_hi S_cut (intCast2 x) ∧
-        |normShavedYArea B H (hypScaleE E₀ c_inv (intCast2 x) ((ℓ : ℝ) • p'))
-            (intCast2 x) ((ℓ : ℝ) • p') -
+        ((ℓ : ℝ) • p') ∈ T_sh ⁻¹' (contZSliceSet Z_lo Z_hi S_cut ξ) ∧
+        |normShavedYArea B H (hypScaleE E₀ c_inv ξ (T_sh ((ℓ : ℝ) • p')))
+            ξ (T_sh ((ℓ : ℝ) • p')) -
           normShavedYArea B H
-            (hypScaleE E₀ c_inv (intCast2 x) ((ℓ : ℝ) • intCast2 (latPt2 u w ab)))
-            (intCast2 x) ((ℓ : ℝ) • intCast2 (latPt2 u w ab))| ≤ M_err) := by
+            (hypScaleE E₀ c_inv ξ (T_sh ((ℓ : ℝ) • intCast2 (latPt2 u w ab))))
+            ξ (T_sh ((ℓ : ℝ) • intCast2 (latPt2 u w ab)))| ≤ M_err) := by
     intro ab ⟨hζ2_gt, hlo_gt, hhi_le, hs_ge⟩ p' hp'
-    set ζ := (ℓ : ℝ) • intCast2 (latPt2 u w ab)
-    set ζ' := (ℓ : ℝ) • p'
-    have hd : realNorm2 (ζ' - ζ) ≤ δ := hcell_dist ab p' hp'
+    set ζ := T_sh ((ℓ : ℝ) • intCast2 (latPt2 u w ab))
+    set ζ' := T_sh ((ℓ : ℝ) • p')
+    have hd : realNorm2 (ζ' - ζ) ≤ δ := by
+      have hsub : ζ' - ζ = (ℓ : ℝ) • p' - (ℓ : ℝ) • intCast2 (latPt2 u w ab) := by
+        dsimp [ζ', ζ, T_sh]; ext <;> dsimp <;> ring
+      rw [hsub]; exact hcell_dist ab p' hp'
     have hnorm_d : |realNorm2 ζ' - realNorm2 ζ| ≤ δ := (abs_realNorm2_sub_le ζ' ζ).trans hd
     have h2_d : |ζ'.2 - ζ.2| ≤ δ := (le_max_right _ _).trans hd
-    have hs_abs_d : |(|sQuadReal ζ' (intCast2 x)| - |sQuadReal ζ (intCast2 x)|)| ≤ Δ_S :=
+    have hs_abs_d : |(|sQuadReal ζ' ξ| - |sQuadReal ζ ξ|)| ≤ Δ_S :=
       (abs_abs_sub_abs_le_abs_sub _ _).trans (hsQuad_lip ζ' ζ hd)
-    have hmem_D : ζ' ∈ contZSliceSet Z_lo Z_hi S_cut (intCast2 x) := by
+    have hmem_D : ζ' ∈ contZSliceSet Z_lo Z_hi S_cut ξ := by
       refine ⟨by linarith [(abs_le.mp h2_d).1],
         by linarith [(abs_le.mp hnorm_d).1],
         by linarith [(abs_le.mp hnorm_d).2], ?_⟩
-      have h1 : max S_min S_cut ≤ |sQuadReal ζ' (intCast2 x)| := by
+      have h1 : max S_min S_cut ≤ |sQuadReal ζ' ξ| := by
         linarith [(abs_le.mp hs_abs_d).1, hs_ge]
       exact (le_max_right _ _).trans h1
     refine ⟨hmem_D, ?_⟩
     have hζ_lo : (Z_lo : ℝ) ≤ realNorm2 ζ := by linarith only [hlo_gt, hδ_pos]
     have hζ_ge2 : 2 ≤ realNorm2 ζ := le_trans (by exact_mod_cast hZ_ge2) hζ_lo
-    have hSmin_le : S_min ≤ |sQuadReal ζ (intCast2 x)| := by
+    have hSmin_le : S_min ≤ |sQuadReal ζ ξ| := by
       have : S_min ≤ max S_min S_cut := le_max_left _ _
       linarith only [this, hs_ge, show 0 ≤ Δ_S by dsimp [Δ_S]; positivity]
-    have hScut_le : S_cut ≤ |sQuadReal ζ (intCast2 x)| := by
+    have hScut_le : S_cut ≤ |sQuadReal ζ ξ| := by
       have : S_cut ≤ max S_min S_cut := le_max_right _ _
       linarith only [this, hs_ge, show 0 ≤ Δ_S by dsimp [Δ_S]; positivity]
-    have hE_ge : 1 ≤ hypScaleE E₀ c_inv (intCast2 x) ζ := by
+    have hE_ge : 1 ≤ hypScaleE E₀ c_inv ξ ζ := by
       unfold hypScaleE
       have := mul_le_mul_of_nonneg_left hScut_le hc_nn
       linarith only [hE_ge1, this]
@@ -5004,10 +5008,10 @@ theorem abs_zSublattice_sum_sub_integral_le {B H : ℝ}
         have h6_nn : 0 ≤ L ^ 6 := by positivity
         linarith
       exact hwell.trans (h1.trans (mul_le_mul_of_nonneg_left hζ_lo (by positivity)))
-    have hδ_S : ((realNorm2 (intCast2 x)) ^ 2 * δ) / S_min ≤ ε / 64 := by
-      have hξ_sq : (realNorm2 (intCast2 x)) ^ 2 ≤ 4 * (X_lo : ℝ) ^ 2 := by
+    have hδ_S : ((realNorm2 ξ) ^ 2 * δ) / S_min ≤ ε / 64 := by
+      have hξ_sq : (realNorm2 ξ) ^ 2 ≤ 4 * (X_lo : ℝ) ^ 2 := by
         have := pow_le_pow_left₀ (realNorm2_nonneg _) hξ_hi 2; linarith only [this]
-      calc ((realNorm2 (intCast2 x)) ^ 2 * δ) / S_min
+      calc ((realNorm2 ξ) ^ 2 * δ) / S_min
           ≤ (4 * (X_lo : ℝ) ^ 2 * δ) / S_min :=
             div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right hξ_sq hδ_pos.le) hSmin_pos.le
         _ ≤ Δ_S / S_min := div_le_div_of_nonneg_right
@@ -5016,51 +5020,58 @@ theorem abs_zSublattice_sum_sub_integral_le {B H : ℝ}
               have : 0 ≤ (X_lo : ℝ) ^ 2 * δ := by positivity
               linarith) hSmin_pos.le
         _ ≤ ε / 64 := (div_le_iff₀ hSmin_pos).mpr hΔ_le_epsS
-    have hE_diff : |hypScaleE E₀ c_inv (intCast2 x) ζ' - hypScaleE E₀ c_inv (intCast2 x) ζ| ≤
-        (ε / 4) * hypScaleE E₀ c_inv (intCast2 x) ζ := by
+    have hE_diff : |hypScaleE E₀ c_inv ξ ζ' - hypScaleE E₀ c_inv ξ ζ| ≤
+        (ε / 4) * hypScaleE E₀ c_inv ξ ζ := by
       unfold hypScaleE
-      have heq : (E₀ + c_inv * |sQuadReal ζ' (intCast2 x)|) -
-          (E₀ + c_inv * |sQuadReal ζ (intCast2 x)|) =
-          c_inv * (|sQuadReal ζ' (intCast2 x)| - |sQuadReal ζ (intCast2 x)|) := by ring
+      have heq : (E₀ + c_inv * |sQuadReal ζ' ξ|) -
+          (E₀ + c_inv * |sQuadReal ζ ξ|) =
+          c_inv * (|sQuadReal ζ' ξ| - |sQuadReal ζ ξ|) := by ring
       rw [heq, abs_mul, abs_of_nonneg hc_nn]
-      have h1 : Δ_S ≤ (ε / 4) * |sQuadReal ζ (intCast2 x)| := by
+      have h1 : Δ_S ≤ (ε / 4) * |sQuadReal ζ ξ| := by
         calc Δ_S ≤ (ε / 64) * S_min := hΔ_le_epsS
           _ ≤ (ε / 4) * S_min :=
               mul_le_mul_of_nonneg_right (by linarith only [hε_pos]) hSmin_pos.le
-          _ ≤ (ε / 4) * |sQuadReal ζ (intCast2 x)| :=
+          _ ≤ (ε / 4) * |sQuadReal ζ ξ| :=
               mul_le_mul_of_nonneg_left hSmin_le (by positivity)
       have h2 := mul_le_mul_of_nonneg_left (hs_abs_d.trans h1) hc_nn
       have h3 : 0 ≤ (ε / 4) * E₀ := mul_nonneg (by positivity) hE₀_nn
       linarith only [h2, h3]
     have hpert := abs_normShavedYArea_sub_of_zeta_perturb hB hH_pos hH_hi hE_ge hSmin_pos
       hξ_ge1 hζ_ge2 hSmin_le hδ_pos.le hd hε_pos hε_hi hδ_z hδ_S hE_diff
-    calc |normShavedYArea B H (hypScaleE E₀ c_inv (intCast2 x) ζ') (intCast2 x) ζ' -
-            normShavedYArea B H (hypScaleE E₀ c_inv (intCast2 x) ζ) (intCast2 x) ζ|
-        ≤ (8000 * ε * H * L) / ((realNorm2 (intCast2 x)) ^ 2 * (realNorm2 ζ) ^ 2) := hpert
+    calc |normShavedYArea B H (hypScaleE E₀ c_inv ξ ζ') ξ ζ' -
+            normShavedYArea B H (hypScaleE E₀ c_inv ξ ζ) ξ ζ|
+        ≤ (8000 * ε * H * L) / ((realNorm2 ξ) ^ 2 * (realNorm2 ζ) ^ 2) := hpert
       _ ≤ (8000 * ε * H * L) / (((X_lo : ℝ) ^ 2) * ((Z_lo : ℝ) ^ 2)) :=
           div_le_div_of_nonneg_left (by positivity) (by positivity)
             (mul_le_mul (pow_le_pow_left₀ hX_pos.le hξ_lo 2)
               (pow_le_pow_left₀ hZ_pos.le hζ_lo 2) (by positivity) (by positivity))
       _ = M_err := by dsimp [ε, M_err]; field_simp [hL_pos.ne']
-  have hbad_cell : ∀ ab : ℤ × ℤ, ((ℓ : ℝ) • intCast2 (latPt2 u w ab)) ∉ D_good →
+  have hbad_cell : ∀ ab : ℤ × ℤ, ((ℓ : ℝ) • intCast2 (latPt2 u w ab)) ∉ T_sh ⁻¹' D_good →
       (∃ p₀ ∈ sublatticeCell u w ab.1 ab.2,
-        ((ℓ : ℝ) • p₀) ∈ contZSliceSet Z_lo Z_hi S_cut (intCast2 x)) →
+        ((ℓ : ℝ) • p₀) ∈ T_sh ⁻¹' (contZSliceSet Z_lo Z_hi S_cut ξ)) →
       (∀ p' ∈ sublatticeCell u w ab.1 ab.2,
-        ((ℓ : ℝ) • p') ∈ zSliceBadSet Z_lo Z_hi S_cut (intCast2 x) δ S_min Δ_S R_bad) := by
+        ((ℓ : ℝ) • p') ∈ T_sh ⁻¹' (zSliceBadSet Z_lo Z_hi S_cut ξ δ S_min Δ_S R_bad)) := by
     intro ab hng ⟨p₀, hp₀_c, hζ₀_2, hζ₀_lo, hζ₀_hi, hζ₀_s⟩ p' hp'_c
+    change T_sh ((ℓ : ℝ) • p') ∈ zSliceBadSet Z_lo Z_hi S_cut ξ δ S_min Δ_S R_bad
     unfold zSliceBadSet
-    set ζ := (ℓ : ℝ) • intCast2 (latPt2 u w ab)
-    set ζ₀ := (ℓ : ℝ) • p₀
-    set ζ' := (ℓ : ℝ) • p'
-    have hd₀ : realNorm2 (ζ₀ - ζ) ≤ δ := hcell_dist ab p₀ hp₀_c
-    have hd' : realNorm2 (ζ' - ζ) ≤ δ := hcell_dist ab p' hp'_c
+    set ζ := T_sh ((ℓ : ℝ) • intCast2 (latPt2 u w ab))
+    set ζ₀ := T_sh ((ℓ : ℝ) • p₀)
+    set ζ' := T_sh ((ℓ : ℝ) • p')
+    have hd₀ : realNorm2 (ζ₀ - ζ) ≤ δ := by
+      have hsub : ζ₀ - ζ = (ℓ : ℝ) • p₀ - (ℓ : ℝ) • intCast2 (latPt2 u w ab) := by
+        dsimp [ζ₀, ζ, T_sh]; ext <;> dsimp <;> ring
+      rw [hsub]; exact hcell_dist ab p₀ hp₀_c
+    have hd' : realNorm2 (ζ' - ζ) ≤ δ := by
+      have hsub : ζ' - ζ = (ℓ : ℝ) • p' - (ℓ : ℝ) • intCast2 (latPt2 u w ab) := by
+        dsimp [ζ', ζ, T_sh]; ext <;> dsimp <;> ring
+      rw [hsub]; exact hcell_dist ab p' hp'_c
     have hn₀ := (abs_realNorm2_sub_le ζ₀ ζ).trans hd₀
     have hn' := (abs_realNorm2_sub_le ζ' ζ).trans hd'
     have h2₀ : |ζ₀.2 - ζ.2| ≤ δ := (le_max_right _ _).trans hd₀
     have h2' : |ζ'.2 - ζ.2| ≤ δ := (le_max_right _ _).trans hd'
-    have hs₀ : |(|sQuadReal ζ₀ (intCast2 x)| - |sQuadReal ζ (intCast2 x)|)| ≤ Δ_S :=
+    have hs₀ : |(|sQuadReal ζ₀ ξ| - |sQuadReal ζ ξ|)| ≤ Δ_S :=
       (abs_abs_sub_abs_le_abs_sub _ _).trans (hsQuad_lip ζ₀ ζ hd₀)
-    have hs' : |(|sQuadReal ζ' (intCast2 x)| - |sQuadReal ζ (intCast2 x)|)| ≤ Δ_S :=
+    have hs' : |(|sQuadReal ζ' ξ| - |sQuadReal ζ ξ|)| ≤ Δ_S :=
       (abs_abs_sub_abs_le_abs_sub _ _).trans (hsQuad_lip ζ' ζ hd')
     have hζ'_rb : realNorm2 ζ' ≤ R_bad := by
       dsimp [R_bad]
@@ -5068,7 +5079,7 @@ theorem abs_zSublattice_sum_sub_integral_le {B H : ℝ}
     by_cases hc1 : δ < ζ.2
     · by_cases hc2 : (Z_lo : ℝ) + δ < realNorm2 ζ
       · by_cases hc3 : realNorm2 ζ ≤ (Z_hi : ℝ) - δ
-        · have hc4 : |sQuadReal ζ (intCast2 x)| < max S_min S_cut + Δ_S := by
+        · have hc4 : |sQuadReal ζ ξ| < max S_min S_cut + Δ_S := by
             by_contra hge; exact hng ⟨hc1, hc2, hc3, not_lt.mp hge⟩
           rcases max_choice S_min S_cut with hmax | hmax
           · rw [hmax] at hc4
@@ -5076,11 +5087,11 @@ theorem abs_zSublattice_sum_sub_integral_le {B H : ℝ}
             rw [sub_zero]
             linarith [(abs_le.mp hs').2, hc4]
           · rw [hmax] at hc4
-            have hlo_s : S_cut - 2 * Δ_S ≤ |sQuadReal ζ' (intCast2 x)| := by
+            have hlo_s : S_cut - 2 * Δ_S ≤ |sQuadReal ζ' ξ| := by
               linarith [(abs_le.mp hs₀).2, (abs_le.mp hs').1, hζ₀_s]
-            have hhi_s : |sQuadReal ζ' (intCast2 x)| ≤ S_cut + 2 * Δ_S := by
+            have hhi_s : |sQuadReal ζ' ξ| ≤ S_cut + 2 * Δ_S := by
               linarith [(abs_le.mp hs').2, hc4]
-            by_cases hsign : 0 ≤ sQuadReal ζ' (intCast2 x)
+            by_cases hsign : 0 ≤ sQuadReal ζ' ξ
             · rw [abs_of_nonneg hsign] at hlo_s hhi_s
               exact Or.inr (Or.inl (Or.inr ⟨hζ'_rb, abs_le.mpr ⟨by linarith, by linarith⟩⟩))
             · rw [abs_of_neg (lt_of_not_ge hsign)] at hlo_s hhi_s
@@ -5095,22 +5106,106 @@ theorem abs_zSublattice_sum_sub_integral_le {B H : ℝ}
       refine Or.inl (Or.inl (Or.inl ⟨hζ'_rb, abs_le.mpr ⟨?_, ?_⟩⟩))
       · linarith [(abs_le.mp h2₀).2, (abs_le.mp h2').1, hζ₀_2]
       · linarith [(abs_le.mp h2').2, hc1]
-  have htiling := abs_sublattice_tiling_sub_integral_le hm' hℓ hZhi_ge1 hbas hdet hu_pos hu_le_2w
-    hcoerc (measurableSet_contZSliceSet Z_lo Z_hi S_cut (intCast2 x)) hDbad_meas
-    (fun ζ hζ => hζ.2.2.1) hDbad_fin
+  let D₀ := contZSliceSet Z_lo Z_hi S_cut ξ
+  let Dbad₀ := zSliceBadSet Z_lo Z_hi S_cut ξ δ S_min Δ_S R_bad
+  have hD₀_meas : MeasurableSet D₀ := measurableSet_contZSliceSet Z_lo Z_hi S_cut ξ
+  have hDsh_meas : MeasurableSet (T_sh ⁻¹' D₀) := hD₀_meas.preimage hT_cont.measurable
+  have hDbadsh_meas : MeasurableSet (T_sh ⁻¹' Dbad₀) := hDbad_meas.preimage hT_cont.measurable
+  have : (volume : Measure (ℝ × ℝ)).IsAddLeftInvariant := by
+    rw [Measure.volume_eq_prod]; infer_instance
+  have hvol_sh : ∀ S : Set (ℝ × ℝ), volume (T_sh ⁻¹' S) = volume S :=
+    fun S => MeasureTheory.measure_preimage_add (volume : Measure (ℝ × ℝ)) (intCast2 s₀) S
+  have hvol_r_sh : ∀ S : Set (ℝ × ℝ),
+      MeasureTheory.volume.real (T_sh ⁻¹' S) = MeasureTheory.volume.real S := by
+    intro S; simp only [MeasureTheory.measureReal_def, hvol_sh]
+  have hDbadsh_fin : volume (T_sh ⁻¹' Dbad₀) ≠ ⊤ := by rw [hvol_sh]; exact hDbad_fin
+  have hsub_Rsh : ∀ q ∈ T_sh ⁻¹' D₀, realNorm2 q ≤ ((Z_hi + ℓ : ℕ) : ℝ) := by
+    intro q hq
+    have h1 : realNorm2 (intCast2 s₀ + q) ≤ (Z_hi : ℝ) := hq.2.2.1
+    have h2 : realNorm2 (intCast2 s₀) ≤ (ℓ : ℝ) := by
+      rw [realNorm2_intCast2]; exact_mod_cast hs₀.le
+    have htri : realNorm2 q ≤ realNorm2 (intCast2 s₀ + q) + realNorm2 (intCast2 s₀) := by
+      have h3 : q = (intCast2 s₀ + q) - intCast2 s₀ := by ext <;> dsimp <;> ring
+      conv_lhs => rw [h3]
+      unfold realNorm2; dsimp
+      exact max_le
+        ((abs_sub _ _).trans (add_le_add (le_max_left _ _) (le_max_left _ _)))
+        ((abs_sub _ _).trans (add_le_add (le_max_right _ _) (le_max_right _ _)))
+    push_cast; linarith only [htri, h1, h2]
+  have hZhi_ℓ_ge1 : 1 ≤ Z_hi + ℓ := by omega
+  have htiling_raw := abs_sublattice_tiling_sub_integral_le hm' hℓ hZhi_ℓ_ge1 hbas hdet hu_pos hu_le_2w
+    hcoerc hDsh_meas hDbadsh_meas hsub_Rsh hDbadsh_fin
     (by dsimp [M_sup]; positivity) (by dsimp [M_err]; positivity)
-    hf_meas hf_nn hf_le hgood_cell hbad_cell
-  have hvol_D : MeasureTheory.volume.real (contZSliceSet Z_lo Z_hi S_cut (intCast2 x)) ≤
+    (hf_meas.comp hT_cont.measurable)
+    (fun q hq => hf_nn (T_sh q) hq) (fun q hq => hf_le (T_sh q) hq) hgood_cell hbad_cell
+  have hbox_eq :
+      (intBox2 (Z_hi + ℓ)).filter (fun z' =>
+        ((ℓ : ℝ) • intCast2 z') ∈ T_sh ⁻¹' D₀ ∧ (m' : ℤ) ∣ F1Int v z') =
+      (intBox2 Z_hi).filter (fun z' =>
+        (intCast2 s₀ + (ℓ : ℝ) • intCast2 z') ∈ D₀ ∧ (m' : ℤ) ∣ F1Int v z') := by
+    ext z'
+    simp only [Finset.mem_filter, mem_intBox2_iff, Set.mem_preimage, T_sh]
+    refine ⟨fun ⟨_, hmem, hdvd⟩ => ⟨?_, hmem, hdvd⟩,
+      fun ⟨hnorm, hmem, hdvd⟩ => ⟨hnorm.trans (Nat.le_add_right _ _), hmem, hdvd⟩⟩
+    have hnorm_sh : realNorm2 (intCast2 s₀ + (ℓ : ℝ) • intCast2 z') ≤ (Z_hi : ℝ) := hmem.2.2.1
+    have hcoord : ∀ (s zc : ℤ), s.natAbs < ℓ →
+        |(s : ℝ) + (ℓ : ℝ) * (zc : ℝ)| ≤ (Z_hi : ℝ) → zc.natAbs ≤ Z_hi := by
+      intro s zc hs_lt habs_r
+      have habs_z : |(s + (ℓ : ℤ) * zc)| ≤ (Z_hi : ℤ) := by
+        have : (|(s + (ℓ : ℤ) * zc : ℤ)| : ℝ) ≤ (Z_hi : ℝ) := by push_cast; exact habs_r
+        exact_mod_cast this
+      have hs_z : |s| ≤ (ℓ : ℤ) - 1 := by
+        have : s.natAbs ≤ ℓ - 1 := by omega
+        have h1 : (|s| : ℤ) = (s.natAbs : ℤ) := Int.abs_eq_natAbs s
+        rw [h1]; omega
+      have hprod_le : (ℓ : ℤ) * (zc.natAbs : ℤ) - ((ℓ : ℤ) - 1) ≤ (Z_hi : ℤ) := by
+        have h1 : |(ℓ : ℤ) * zc| - |s| ≤ |s + (ℓ : ℤ) * zc| := by
+          have := abs_sub_abs_le_abs_sub ((ℓ : ℤ) * zc) (-s)
+          simpa [sub_neg_eq_add, add_comm] using this
+        have h2 : |(ℓ : ℤ) * zc| = (ℓ : ℤ) * (zc.natAbs : ℤ) := by
+          rw [abs_mul, abs_of_nonneg (Nat.cast_nonneg ℓ), Int.abs_eq_natAbs]
+        linarith only [h1, h2, hs_z, habs_z]
+      rcases eq_zero_or_pos zc.natAbs with h0 | hpos
+      · omega
+      · have hk1 : (1 : ℤ) ≤ (zc.natAbs : ℤ) := by exact_mod_cast hpos
+        have hl1 : (1 : ℤ) ≤ (ℓ : ℤ) := by exact_mod_cast hℓ
+        have hge : (zc.natAbs : ℤ) ≤ (ℓ : ℤ) * (zc.natAbs : ℤ) - ((ℓ : ℤ) - 1) := by
+          nlinarith only [hk1, hl1]
+        have : (zc.natAbs : ℤ) ≤ (Z_hi : ℤ) := hge.trans hprod_le
+        exact_mod_cast this
+    have hs1 : s₀.1.natAbs < ℓ := lt_of_le_of_lt (le_max_left _ _) hs₀
+    have hs2 : s₀.2.natAbs < ℓ := lt_of_le_of_lt (le_max_right _ _) hs₀
+    exact max_le
+      (hcoord s₀.1 z'.1 hs1 ((le_max_left _ _).trans hnorm_sh))
+      (hcoord s₀.2 z'.2 hs2 ((le_max_right _ _).trans hnorm_sh))
+  have hint_eq :
+      (∫ q in T_sh ⁻¹' D₀,
+        normShavedYArea B H (hypScaleE E₀ c_inv ξ (T_sh q)) ξ (T_sh q)) =
+      ∫ ζ in D₀, normShavedYArea B H (hypScaleE E₀ c_inv ξ ζ) ξ ζ := by
+    let g₀ : ℝ × ℝ → ℝ := D₀.indicator
+      (fun ζ => normShavedYArea B H (hypScaleE E₀ c_inv ξ ζ) ξ ζ)
+    have hind : ((T_sh ⁻¹' D₀).indicator fun q =>
+        normShavedYArea B H (hypScaleE E₀ c_inv ξ (T_sh q)) ξ (T_sh q)) =
+        fun q => g₀ (intCast2 s₀ + q) := by
+      ext q
+      by_cases hq : T_sh q ∈ D₀ <;> simp [g₀, T_sh, hq]
+    rw [← MeasureTheory.integral_indicator hDsh_meas, hind,
+        MeasureTheory.integral_add_left_eq_self g₀ (intCast2 s₀),
+        MeasureTheory.integral_indicator hD₀_meas]
+  dsimp only [Function.comp] at htiling_raw
+  rw [hbox_eq, hint_eq, hvol_r_sh D₀, hvol_r_sh Dbad₀] at htiling_raw
+  have htiling := htiling_raw
+  have hvol_D : MeasureTheory.volume.real (contZSliceSet Z_lo Z_hi S_cut ξ) ≤
       16 * ((Z_lo : ℝ) ^ 2) := by
     have hv := (volume_of_norm_le_fin
-      (S := contZSliceSet Z_lo Z_hi S_cut (intCast2 x)) (by positivity : 0 ≤ 2 * (Z_lo : ℝ))
+      (S := contZSliceSet Z_lo Z_hi S_cut ξ) (by positivity : 0 ≤ 2 * (Z_lo : ℝ))
       (fun ζ hζ => hζ.2.2.1.trans hZhi_r)).2
     linarith only [hv]
   have hterm1 :
-      (MeasureTheory.volume.real (contZSliceSet Z_lo Z_hi S_cut (intCast2 x)) /
+      (MeasureTheory.volume.real (contZSliceSet Z_lo Z_hi S_cut ξ) /
           ((m' : ℝ) * ((ℓ : ℝ) ^ 2))) * M_err ≤
         (128000 * H) / ((m' : ℝ) * ((ℓ : ℝ) ^ 2) * ((X_lo : ℝ) ^ 2) * ((Real.log B) ^ 2)) := by
-    calc (MeasureTheory.volume.real (contZSliceSet Z_lo Z_hi S_cut (intCast2 x)) /
+    calc (MeasureTheory.volume.real (contZSliceSet Z_lo Z_hi S_cut ξ) /
             ((m' : ℝ) * ((ℓ : ℝ) ^ 2))) * M_err
         ≤ ((16 * ((Z_lo : ℝ) ^ 2)) / ((m' : ℝ) * ((ℓ : ℝ) ^ 2))) * M_err :=
           mul_le_mul_of_nonneg_right
@@ -5120,11 +5215,11 @@ theorem abs_zSublattice_sum_sub_integral_le {B H : ℝ}
           dsimp [M_err, L]; field_simp [hm'_pos.ne', hℓ_pos.ne', hX_pos.ne', hZ_pos.ne', hL_pos.ne']; ring
   have hterm2 :
       (MeasureTheory.volume.real
-          (zSliceBadSet Z_lo Z_hi S_cut (intCast2 x) δ S_min Δ_S R_bad) /
+          (zSliceBadSet Z_lo Z_hi S_cut ξ δ S_min Δ_S R_bad) /
           ((m' : ℝ) * ((ℓ : ℝ) ^ 2))) * M_sup ≤
         (32000 * H) / ((m' : ℝ) * ((ℓ : ℝ) ^ 2) * ((X_lo : ℝ) ^ 2) * ((Real.log B) ^ 2)) := by
     calc (MeasureTheory.volume.real
-            (zSliceBadSet Z_lo Z_hi S_cut (intCast2 x) δ S_min Δ_S R_bad) /
+            (zSliceBadSet Z_lo Z_hi S_cut ξ δ S_min Δ_S R_bad) /
             ((m' : ℝ) * ((ℓ : ℝ) ^ 2))) * M_sup
         ≤ ((51 * ((Z_lo : ℝ) ^ 2) / (L ^ 3)) / ((m' : ℝ) * ((ℓ : ℝ) ^ 2))) * M_sup :=
           mul_le_mul_of_nonneg_right
@@ -5365,7 +5460,7 @@ theorem abs_xSublattice_sum_sub_integral_le {B H : ℝ}
     (hZ_cut : Z_cut B ≤ Z_lo) (hZ_hi : Z_hi ≤ 2 * Z_lo)
     {E₀ c_inv S_cut : ℝ} (hE₀_nn : 0 ≤ E₀) (hc_nn : 0 ≤ c_inv)
     (_hS_nn : 0 ≤ S_cut) (hE_ge1 : 1 ≤ E₀ + c_inv * S_cut)
-    {z v u w : ℤ × ℤ} (hz_lo : Z_lo < MaxNorm2 z) (hz_hi : MaxNorm2 z ≤ Z_hi)
+    {ζ : ℝ × ℝ} {v u w : ℤ × ℤ} (hζ_lo : (Z_lo : ℝ) ≤ realNorm2 ζ) (hζ_hi_raw : realNorm2 ζ ≤ (Z_hi : ℝ))
     {m' ℓ : ℕ} (hm' : 1 ≤ m') (hℓ : 1 ≤ ℓ)
     (hbas : IsSublatticeBasis v m' u w)
     (hdet : F1Int u w = (m' : ℤ))
@@ -5376,14 +5471,14 @@ theorem abs_xSublattice_sum_sub_integral_le {B H : ℝ}
     (hwell : (1 / 2 : ℝ) * (ℓ : ℝ) * ((MaxNorm2 u : ℝ) + (MaxNorm2 w : ℝ)) ≤
       (X_lo : ℝ) / (512 * (Real.log B) ^ 11)) :
     |(∑ x' ∈ (intBox2 X_hi).filter (fun x' =>
-          ((ℓ : ℝ) • intCast2 x') ∈ contXSliceSet X_lo X_hi S_cut (intCast2 z) ∧
+          ((ℓ : ℝ) • intCast2 x') ∈ contXSliceSet X_lo X_hi S_cut ζ ∧
             (m' : ℤ) ∣ F1Int v x'),
         normShavedYArea B H
-          (hypScaleE E₀ c_inv ((ℓ : ℝ) • intCast2 x') (intCast2 z))
-          ((ℓ : ℝ) • intCast2 x') (intCast2 z)) -
+          (hypScaleE E₀ c_inv ((ℓ : ℝ) • intCast2 x') ζ)
+          ((ℓ : ℝ) • intCast2 x') ζ) -
       (1 / ((m' : ℝ) * ((ℓ : ℝ) ^ 2))) *
-        (∫ ξ in contXSliceSet X_lo X_hi S_cut (intCast2 z),
-          normShavedYArea B H (hypScaleE E₀ c_inv ξ (intCast2 z)) ξ (intCast2 z))| ≤
+        (∫ ξ in contXSliceSet X_lo X_hi S_cut ζ,
+          normShavedYArea B H (hypScaleE E₀ c_inv ξ ζ) ξ ζ)| ≤
       (160000 * H) / ((m' : ℝ) * ((ℓ : ℝ) ^ 2) * ((Z_lo : ℝ) ^ 2) * (Real.log B) ^ 2) := by
   have hL : 32 ≤ Real.log B := by
     rw [← Real.log_exp 32]; exact Real.log_le_log (Real.exp_pos 32) hB
@@ -5402,11 +5497,9 @@ theorem abs_xSublattice_sum_sub_integral_le {B H : ℝ}
   have hℓ_pos : (0 : ℝ) < (ℓ : ℝ) := by exact_mod_cast hℓ
   have hXhi_r : (X_hi : ℝ) ≤ 2 * (X_lo : ℝ) := by exact_mod_cast hX_hi
   have hXle_r : (X_lo : ℝ) ≤ (X_hi : ℝ) := by exact_mod_cast hX_le
-  have hζ_lo : (Z_lo : ℝ) ≤ realNorm2 (intCast2 z) := by
-    rw [realNorm2_intCast2]; exact_mod_cast hz_lo.le
-  have hζ_hi : realNorm2 (intCast2 z) ≤ 2 * (Z_lo : ℝ) := by
-    rw [realNorm2_intCast2]; exact_mod_cast (hz_hi.trans hZ_hi)
-  have hζ_ge2 : 2 ≤ realNorm2 (intCast2 z) := le_trans (by exact_mod_cast hZ_ge2) hζ_lo
+  have hZhi_r : (Z_hi : ℝ) ≤ 2 * (Z_lo : ℝ) := by exact_mod_cast hZ_hi
+  have hζ_hi : realNorm2 ζ ≤ 2 * (Z_lo : ℝ) := hζ_hi_raw.trans hZhi_r
+  have hζ_ge2 : 2 ≤ realNorm2 ζ := le_trans (by exact_mod_cast hZ_ge2) hζ_lo
   let L := Real.log B
   let ε : ℝ := 1 / (L ^ 3)
   let δ : ℝ := (1 / 2 : ℝ) * (ℓ : ℝ) * ((MaxNorm2 u : ℝ) + (MaxNorm2 w : ℝ))
@@ -5465,7 +5558,7 @@ theorem abs_xSublattice_sum_sub_integral_le {B H : ℝ}
     exact h1.trans h2
   have hsQuad_lip : ∀ ξ₁ ξ₂ : ℝ × ℝ,
       realNorm2 ξ₁ ≤ R_bad → realNorm2 ξ₂ ≤ R_bad → realNorm2 (ξ₁ - ξ₂) ≤ δ →
-      |sQuadReal (intCast2 z) ξ₁ - sQuadReal (intCast2 z) ξ₂| ≤ Δ_S := by
+      |sQuadReal ζ ξ₁ - sQuadReal ζ ξ₂| ≤ Δ_S := by
     intro ξ₁ ξ₂ h1_rb h2_rb hd
     have hd1 : |ξ₁.1 - ξ₂.1| ≤ δ := (le_max_left _ _).trans hd
     have hd2 : |ξ₁.2 - ξ₂.2| ≤ δ := (le_max_right _ _).trans hd
@@ -5477,18 +5570,18 @@ theorem abs_xSublattice_sum_sub_integral_le {B H : ℝ}
       calc |ξ₁.2 + ξ₂.2| ≤ |ξ₁.2| + |ξ₂.2| := abs_add_le _ _
         _ ≤ R_bad + R_bad := add_le_add ((le_max_right _ _).trans h1_rb) ((le_max_right _ _).trans h2_rb)
         _ = 6 * (X_lo : ℝ) := by dsimp [R_bad]; ring
-    have hz1 : |(intCast2 z).1| ≤ 2 * (Z_lo : ℝ) := (le_max_left _ _).trans hζ_hi
-    have hz2 : |(intCast2 z).2| ≤ 2 * (Z_lo : ℝ) := (le_max_right _ _).trans hζ_hi
-    have heq : sQuadReal (intCast2 z) ξ₁ - sQuadReal (intCast2 z) ξ₂ =
-        (intCast2 z).2 * ((ξ₁.1 - ξ₂.1) * (ξ₁.1 + ξ₂.1)) +
-          (-(intCast2 z).1) * ((ξ₁.2 - ξ₂.2) * (ξ₁.2 + ξ₂.2)) := by unfold sQuadReal; ring
+    have hz1 : |ζ.1| ≤ 2 * (Z_lo : ℝ) := (le_max_left _ _).trans hζ_hi
+    have hz2 : |ζ.2| ≤ 2 * (Z_lo : ℝ) := (le_max_right _ _).trans hζ_hi
+    have heq : sQuadReal ζ ξ₁ - sQuadReal ζ ξ₂ =
+        ζ.2 * ((ξ₁.1 - ξ₂.1) * (ξ₁.1 + ξ₂.1)) +
+          (-ζ.1) * ((ξ₁.2 - ξ₂.2) * (ξ₁.2 + ξ₂.2)) := by unfold sQuadReal; ring
     rw [heq]
-    calc |(intCast2 z).2 * ((ξ₁.1 - ξ₂.1) * (ξ₁.1 + ξ₂.1)) +
-            (-(intCast2 z).1) * ((ξ₁.2 - ξ₂.2) * (ξ₁.2 + ξ₂.2))|
-        ≤ |(intCast2 z).2 * ((ξ₁.1 - ξ₂.1) * (ξ₁.1 + ξ₂.1))| +
-            |(-(intCast2 z).1) * ((ξ₁.2 - ξ₂.2) * (ξ₁.2 + ξ₂.2))| := abs_add_le _ _
-      _ = |(intCast2 z).2| * (|ξ₁.1 - ξ₂.1| * |ξ₁.1 + ξ₂.1|) +
-            |(intCast2 z).1| * (|ξ₁.2 - ξ₂.2| * |ξ₁.2 + ξ₂.2|) := by
+    calc |ζ.2 * ((ξ₁.1 - ξ₂.1) * (ξ₁.1 + ξ₂.1)) +
+            (-ζ.1) * ((ξ₁.2 - ξ₂.2) * (ξ₁.2 + ξ₂.2))|
+        ≤ |ζ.2 * ((ξ₁.1 - ξ₂.1) * (ξ₁.1 + ξ₂.1))| +
+            |(-ζ.1) * ((ξ₁.2 - ξ₂.2) * (ξ₁.2 + ξ₂.2))| := abs_add_le _ _
+      _ = |ζ.2| * (|ξ₁.1 - ξ₂.1| * |ξ₁.1 + ξ₂.1|) +
+            |ζ.1| * (|ξ₁.2 - ξ₂.2| * |ξ₁.2 + ξ₂.2|) := by
           rw [abs_mul, abs_mul, abs_mul, abs_mul, abs_neg]
       _ ≤ (2 * (Z_lo : ℝ)) * (δ * (6 * (X_lo : ℝ))) +
             (2 * (Z_lo : ℝ)) * (δ * (6 * (X_lo : ℝ))) :=
@@ -5499,28 +5592,28 @@ theorem abs_xSublattice_sum_sub_integral_le {B H : ℝ}
   let D_good : Set (ℝ × ℝ) :=
     { ξ | 2 * X_min < |ξ.1| ∧ 2 * X_min < ξ.2 ∧
       (X_lo : ℝ) + δ < realNorm2 ξ ∧ realNorm2 ξ ≤ (X_hi : ℝ) - δ ∧
-      max S_min S_cut + Δ_S ≤ |sQuadReal (intCast2 z) ξ| }
+      max S_min S_cut + Δ_S ≤ |sQuadReal ζ ξ| }
   let M_sup : ℝ := (64 * H * L) / (((X_lo : ℝ) ^ 2) * ((Z_lo : ℝ) ^ 2))
   let M_err : ℝ := (9064 * H) / (((X_lo : ℝ) ^ 2) * ((Z_lo : ℝ) ^ 2) * (L ^ 2))
   obtain ⟨hDbad_meas, hDbad_fin, hvol_Dbad⟩ :=
     xSliceBadSet_props (S_cut := S_cut) hX_pos hZ_pos hL hXle_r hXhi_r hζ_lo hδ_pos hwell
   have hf_meas : Measurable (fun ξ : ℝ × ℝ =>
-      normShavedYArea B H (hypScaleE E₀ c_inv ξ (intCast2 z)) ξ (intCast2 z)) :=
+      normShavedYArea B H (hypScaleE E₀ c_inv ξ ζ) ξ ζ) :=
     (measurable_normShavedYArea B H).comp
       ((measurable_hypScaleE E₀ c_inv).comp (measurable_id.prodMk measurable_const) |>.prodMk
         (measurable_id.prodMk measurable_const))
-  have hf_nn : ∀ ξ ∈ contXSliceSet X_lo X_hi S_cut (intCast2 z),
-      0 ≤ normShavedYArea B H (hypScaleE E₀ c_inv ξ (intCast2 z)) ξ (intCast2 z) := by
+  have hf_nn : ∀ ξ ∈ contXSliceSet X_lo X_hi S_cut ζ,
+      0 ≤ normShavedYArea B H (hypScaleE E₀ c_inv ξ ζ) ξ ζ := by
     intro ξ _; unfold normShavedYArea
     split_ifs with hE
     · exact div_nonneg (contShavedYArea_nonneg _ _ _ _ _) hE.le
     · exact le_rfl
-  have hf_le : ∀ ξ ∈ contXSliceSet X_lo X_hi S_cut (intCast2 z),
-      normShavedYArea B H (hypScaleE E₀ c_inv ξ (intCast2 z)) ξ (intCast2 z) ≤ M_sup := by
+  have hf_le : ∀ ξ ∈ contXSliceSet X_lo X_hi S_cut ζ,
+      normShavedYArea B H (hypScaleE E₀ c_inv ξ ζ) ξ ζ ≤ M_sup := by
     intro ξ ⟨_, hlo, _, _⟩
     have hξ1 : 1 ≤ realNorm2 ξ := le_trans (by exact_mod_cast hX_ge1) hlo.le
-    calc normShavedYArea B H (hypScaleE E₀ c_inv ξ (intCast2 z)) ξ (intCast2 z)
-        ≤ (64 * H * L) / ((realNorm2 ξ) ^ 2 * (realNorm2 (intCast2 z)) ^ 2) :=
+    calc normShavedYArea B H (hypScaleE E₀ c_inv ξ ζ) ξ ζ
+        ≤ (64 * H * L) / ((realNorm2 ξ) ^ 2 * (realNorm2 ζ) ^ 2) :=
           normShavedYArea_le_div hB hH_pos hH_hi _ hξ1 hζ_ge2
       _ ≤ M_sup := div_le_div_of_nonneg_left (by positivity) (by positivity)
           (mul_le_mul (pow_le_pow_left₀ hX_pos.le hlo.le 2)
@@ -5536,12 +5629,12 @@ theorem abs_xSublattice_sum_sub_integral_le {B H : ℝ}
     nlinarith only [hc, hℓ_pos]
   have hgood_cell : ∀ ab : ℤ × ℤ, ((ℓ : ℝ) • intCast2 (latPt2 u w ab)) ∈ D_good →
       (∀ p' ∈ sublatticeCell u w ab.1 ab.2,
-        ((ℓ : ℝ) • p') ∈ contXSliceSet X_lo X_hi S_cut (intCast2 z) ∧
-        |normShavedYArea B H (hypScaleE E₀ c_inv ((ℓ : ℝ) • p') (intCast2 z))
-            ((ℓ : ℝ) • p') (intCast2 z) -
+        ((ℓ : ℝ) • p') ∈ contXSliceSet X_lo X_hi S_cut ζ ∧
+        |normShavedYArea B H (hypScaleE E₀ c_inv ((ℓ : ℝ) • p') ζ)
+            ((ℓ : ℝ) • p') ζ -
           normShavedYArea B H
-            (hypScaleE E₀ c_inv ((ℓ : ℝ) • intCast2 (latPt2 u w ab)) (intCast2 z))
-            ((ℓ : ℝ) • intCast2 (latPt2 u w ab)) (intCast2 z)| ≤ M_err) := by
+            (hypScaleE E₀ c_inv ((ℓ : ℝ) • intCast2 (latPt2 u w ab)) ζ)
+            ((ℓ : ℝ) • intCast2 (latPt2 u w ab)) ζ| ≤ M_err) := by
     intro ab ⟨hξ1_gt, hξ2_gt, hlo_gt, hhi_le, hs_ge⟩ p' hp'
     set ξ := (ℓ : ℝ) • intCast2 (latPt2 u w ab)
     set ξ' := (ℓ : ℝ) • p'
@@ -5551,13 +5644,13 @@ theorem abs_xSublattice_sum_sub_integral_le {B H : ℝ}
     have hξ_rb : realNorm2 ξ ≤ R_bad := by dsimp [R_bad]; linarith only [hhi_le, hXhi_r, hδ_pos, hX_pos]
     have hξ'_rb : realNorm2 ξ' ≤ R_bad := by
       dsimp [R_bad]; linarith [(abs_le.mp hnorm_d).2, hhi_le, hXhi_r, hX_pos]
-    have hs_abs_d : |(|sQuadReal (intCast2 z) ξ'| - |sQuadReal (intCast2 z) ξ|)| ≤ Δ_S :=
+    have hs_abs_d : |(|sQuadReal ζ ξ'| - |sQuadReal ζ ξ|)| ≤ Δ_S :=
       (abs_abs_sub_abs_le_abs_sub _ _).trans (hsQuad_lip ξ' ξ hξ'_rb hξ_rb hd)
-    have hmem_D : ξ' ∈ contXSliceSet X_lo X_hi S_cut (intCast2 z) := by
+    have hmem_D : ξ' ∈ contXSliceSet X_lo X_hi S_cut ζ := by
       refine ⟨by linarith [(abs_le.mp h2_d).1, h2δ_le_Xmin, hXmin_pos],
         by linarith [(abs_le.mp hnorm_d).1],
         by linarith [(abs_le.mp hnorm_d).2], ?_⟩
-      have h1 : max S_min S_cut ≤ |sQuadReal (intCast2 z) ξ'| := by
+      have h1 : max S_min S_cut ≤ |sQuadReal ζ ξ'| := by
         linarith [(abs_le.mp hs_abs_d).1, hs_ge]
       exact (le_max_right _ _).trans h1
     refine ⟨hmem_D, ?_⟩
@@ -5567,13 +5660,13 @@ theorem abs_xSublattice_sum_sub_integral_le {B H : ℝ}
     have hW_le : W ≤ realNorm2 ξ := by
       have : W ≤ (X_lo : ℝ) := div_le_self hX_pos.le (one_le_pow₀ (by linarith))
       exact this.trans hξ_lo
-    have hSmin_le : S_min ≤ |sQuadReal (intCast2 z) ξ| := by
+    have hSmin_le : S_min ≤ |sQuadReal ζ ξ| := by
       have : S_min ≤ max S_min S_cut := le_max_left _ _
       linarith only [this, hs_ge, show 0 ≤ Δ_S by dsimp [Δ_S]; positivity]
-    have hScut_le : S_cut ≤ |sQuadReal (intCast2 z) ξ| := by
+    have hScut_le : S_cut ≤ |sQuadReal ζ ξ| := by
       have : S_cut ≤ max S_min S_cut := le_max_right _ _
       linarith only [this, hs_ge, show 0 ≤ Δ_S by dsimp [Δ_S]; positivity]
-    have hE_ge : 1 ≤ hypScaleE E₀ c_inv ξ (intCast2 z) := by
+    have hE_ge : 1 ≤ hypScaleE E₀ c_inv ξ ζ := by
       unfold hypScaleE
       have := mul_le_mul_of_nonneg_left hScut_le hc_nn
       linarith only [hE_ge1, this]
@@ -5586,11 +5679,11 @@ theorem abs_xSublattice_sum_sub_integral_le {B H : ℝ}
         have : 0 ≤ L ^ 11 := by positivity
         linarith
       exact hwell.trans h1
-    have hδ_S : (realNorm2 ξ * realNorm2 (intCast2 z) * δ) / S_min ≤ ε / 64 := by
-      have hprod : realNorm2 ξ * realNorm2 (intCast2 z) ≤ 4 * (X_lo : ℝ) * (Z_lo : ℝ) := by
+    have hδ_S : (realNorm2 ξ * realNorm2 ζ * δ) / S_min ≤ ε / 64 := by
+      have hprod : realNorm2 ξ * realNorm2 ζ ≤ 4 * (X_lo : ℝ) * (Z_lo : ℝ) := by
         have := mul_le_mul hξ_hi hζ_hi (realNorm2_nonneg _) (by positivity)
         linarith only [this]
-      calc (realNorm2 ξ * realNorm2 (intCast2 z) * δ) / S_min
+      calc (realNorm2 ξ * realNorm2 ζ * δ) / S_min
           ≤ (4 * (X_lo : ℝ) * (Z_lo : ℝ) * δ) / S_min :=
             div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right hprod hδ_pos.le) hSmin_pos.le
         _ ≤ Δ_S / S_min := div_le_div_of_nonneg_right
@@ -5599,28 +5692,28 @@ theorem abs_xSublattice_sum_sub_integral_le {B H : ℝ}
               have hprod_nn : 0 ≤ (X_lo : ℝ) * (Z_lo : ℝ) * δ := by positivity
               linarith only [hprod_nn]) hSmin_pos.le
         _ ≤ ε / 64 := (div_le_iff₀ hSmin_pos).mpr hΔ_le_epsS
-    have hE_diff : |hypScaleE E₀ c_inv ξ' (intCast2 z) - hypScaleE E₀ c_inv ξ (intCast2 z)| ≤
-        (ε / 8) * hypScaleE E₀ c_inv ξ (intCast2 z) := by
+    have hE_diff : |hypScaleE E₀ c_inv ξ' ζ - hypScaleE E₀ c_inv ξ ζ| ≤
+        (ε / 8) * hypScaleE E₀ c_inv ξ ζ := by
       unfold hypScaleE
-      have heq : (E₀ + c_inv * |sQuadReal (intCast2 z) ξ'|) -
-          (E₀ + c_inv * |sQuadReal (intCast2 z) ξ|) =
-          c_inv * (|sQuadReal (intCast2 z) ξ'| - |sQuadReal (intCast2 z) ξ|) := by ring
+      have heq : (E₀ + c_inv * |sQuadReal ζ ξ'|) -
+          (E₀ + c_inv * |sQuadReal ζ ξ|) =
+          c_inv * (|sQuadReal ζ ξ'| - |sQuadReal ζ ξ|) := by ring
       rw [heq, abs_mul, abs_of_nonneg hc_nn]
-      have h1 : Δ_S ≤ (ε / 8) * |sQuadReal (intCast2 z) ξ| := by
+      have h1 : Δ_S ≤ (ε / 8) * |sQuadReal ζ ξ| := by
         calc Δ_S ≤ (ε / 64) * S_min := hΔ_le_epsS
           _ ≤ (ε / 8) * S_min :=
               mul_le_mul_of_nonneg_right (by linarith only [hε_pos]) hSmin_pos.le
-          _ ≤ (ε / 8) * |sQuadReal (intCast2 z) ξ| :=
+          _ ≤ (ε / 8) * |sQuadReal ζ ξ| :=
               mul_le_mul_of_nonneg_left hSmin_le (by positivity)
       have h2 := mul_le_mul_of_nonneg_left (hs_abs_d.trans h1) hc_nn
       have h3 : 0 ≤ (ε / 8) * E₀ := mul_nonneg (by positivity) hE₀_nn
       linarith only [h2, h3]
     have hpert := abs_normShavedYArea_sub_of_xi_perturb hB hH_pos hH_hi hE_ge hW_pos hSmin_pos
       hξ_ge1 hζ_ge2 hW_le hSmin_le hd hε_pos hε_hi hδ_W hδ_S hE_diff
-    calc |normShavedYArea B H (hypScaleE E₀ c_inv ξ' (intCast2 z)) ξ' (intCast2 z) -
-            normShavedYArea B H (hypScaleE E₀ c_inv ξ (intCast2 z)) ξ (intCast2 z)|
-        ≤ (9000 * ε * H * L) / ((realNorm2 ξ) ^ 2 * (realNorm2 (intCast2 z)) ^ 2) +
-            (64 * W * H) / (realNorm2 ξ * realNorm2 (intCast2 z) * S_min) := hpert
+    calc |normShavedYArea B H (hypScaleE E₀ c_inv ξ' ζ) ξ' ζ -
+            normShavedYArea B H (hypScaleE E₀ c_inv ξ ζ) ξ ζ|
+        ≤ (9000 * ε * H * L) / ((realNorm2 ξ) ^ 2 * (realNorm2 ζ) ^ 2) +
+            (64 * W * H) / (realNorm2 ξ * realNorm2 ζ * S_min) := hpert
       _ ≤ (9000 * ε * H * L) / (((X_lo : ℝ) ^ 2) * ((Z_lo : ℝ) ^ 2)) +
             (64 * W * H) / ((X_lo : ℝ) * (Z_lo : ℝ) * S_min) :=
           add_le_add
@@ -5635,9 +5728,9 @@ theorem abs_xSublattice_sum_sub_integral_le {B H : ℝ}
           field_simp [hX_pos.ne', hZ_pos.ne', hL_pos.ne']; ring
   have hbad_cell : ∀ ab : ℤ × ℤ, ((ℓ : ℝ) • intCast2 (latPt2 u w ab)) ∉ D_good →
       (∃ p₀ ∈ sublatticeCell u w ab.1 ab.2,
-        ((ℓ : ℝ) • p₀) ∈ contXSliceSet X_lo X_hi S_cut (intCast2 z)) →
+        ((ℓ : ℝ) • p₀) ∈ contXSliceSet X_lo X_hi S_cut ζ) →
       (∀ p' ∈ sublatticeCell u w ab.1 ab.2,
-        ((ℓ : ℝ) • p') ∈ xSliceBadSet X_lo X_hi S_cut (intCast2 z) δ X_min S_min Δ_S R_bad) := by
+        ((ℓ : ℝ) • p') ∈ xSliceBadSet X_lo X_hi S_cut ζ δ X_min S_min Δ_S R_bad) := by
     intro ab hng ⟨p₀, hp₀_c, hξ₀_2, hξ₀_lo, hξ₀_hi, hξ₀_s⟩ p' hp'_c
     unfold xSliceBadSet
     set ξ := (ℓ : ℝ) • intCast2 (latPt2 u w ab)
@@ -5655,15 +5748,15 @@ theorem abs_xSublattice_sum_sub_integral_le {B H : ℝ}
       dsimp [R_bad]; linarith [(abs_le.mp hn₀).1, hξ₀_hi, hXhi_r, h2δ_le_X]
     have hξ'_rb : realNorm2 ξ' ≤ R_bad := by
       dsimp [R_bad]; linarith [(abs_le.mp hn₀).1, (abs_le.mp hn').2, hξ₀_hi, hXhi_r, h2δ_le_X]
-    have hs₀ : |(|sQuadReal (intCast2 z) ξ₀| - |sQuadReal (intCast2 z) ξ|)| ≤ Δ_S :=
+    have hs₀ : |(|sQuadReal ζ ξ₀| - |sQuadReal ζ ξ|)| ≤ Δ_S :=
       (abs_abs_sub_abs_le_abs_sub _ _).trans (hsQuad_lip ξ₀ ξ hξ₀_rb hξ_rb hd₀)
-    have hs' : |(|sQuadReal (intCast2 z) ξ'| - |sQuadReal (intCast2 z) ξ|)| ≤ Δ_S :=
+    have hs' : |(|sQuadReal ζ ξ'| - |sQuadReal ζ ξ|)| ≤ Δ_S :=
       (abs_abs_sub_abs_le_abs_sub _ _).trans (hsQuad_lip ξ' ξ hξ'_rb hξ_rb hd')
     by_cases hc1 : 2 * X_min < |ξ.1|
     · by_cases hc2 : 2 * X_min < ξ.2
       · by_cases hc3 : (X_lo : ℝ) + δ < realNorm2 ξ
         · by_cases hc4 : realNorm2 ξ ≤ (X_hi : ℝ) - δ
-          · have hc5 : |sQuadReal (intCast2 z) ξ| < max S_min S_cut + Δ_S := by
+          · have hc5 : |sQuadReal ζ ξ| < max S_min S_cut + Δ_S := by
               by_contra hge; exact hng ⟨hc1, hc2, hc3, hc4, not_lt.mp hge⟩
             have hξ'1_ge : X_min ≤ |ξ'.1| := by
               have := abs_sub_abs_le_abs_sub ξ.1 ξ'.1
@@ -5679,11 +5772,11 @@ theorem abs_xSublattice_sum_sub_integral_le {B H : ℝ}
               rw [sub_zero]
               linarith [(abs_le.mp hs').2, hc5]
             · rw [hmax] at hc5
-              have hlo_s : S_cut - 2 * Δ_S ≤ |sQuadReal (intCast2 z) ξ'| := by
+              have hlo_s : S_cut - 2 * Δ_S ≤ |sQuadReal ζ ξ'| := by
                 linarith [(abs_le.mp hs₀).2, (abs_le.mp hs').1, hξ₀_s]
-              have hhi_s : |sQuadReal (intCast2 z) ξ'| ≤ S_cut + 2 * Δ_S := by
+              have hhi_s : |sQuadReal ζ ξ'| ≤ S_cut + 2 * Δ_S := by
                 linarith [(abs_le.mp hs').2, hc5]
-              by_cases hsign : 0 ≤ sQuadReal (intCast2 z) ξ'
+              by_cases hsign : 0 ≤ sQuadReal ζ ξ'
               · rw [abs_of_nonneg hsign] at hlo_s hhi_s
                 exact Or.inr (Or.inl (Or.inr
                   ⟨hξ'_rb, hξ'1_ge, hξ'2_ge, abs_le.mpr ⟨by linarith, by linarith⟩⟩))
@@ -5705,21 +5798,21 @@ theorem abs_xSublattice_sum_sub_integral_le {B H : ℝ}
       have := abs_sub_abs_le_abs_sub ξ'.1 ξ.1
       linarith only [this, h1', hc1, h2δ_le_Xmin, hδ_pos]
   have htiling := abs_sublattice_tiling_sub_integral_le hm' hℓ hXhi_ge1 hbas hdet hu_pos hu_le_2w
-    hcoerc (measurableSet_contXSliceSet X_lo X_hi S_cut (intCast2 z)) hDbad_meas
+    hcoerc (measurableSet_contXSliceSet X_lo X_hi S_cut ζ) hDbad_meas
     (fun ξ hξ => hξ.2.2.1) hDbad_fin
     (by dsimp [M_sup]; positivity) (by dsimp [M_err]; positivity)
     hf_meas hf_nn hf_le hgood_cell hbad_cell
-  have hvol_D : MeasureTheory.volume.real (contXSliceSet X_lo X_hi S_cut (intCast2 z)) ≤
+  have hvol_D : MeasureTheory.volume.real (contXSliceSet X_lo X_hi S_cut ζ) ≤
       16 * ((X_lo : ℝ) ^ 2) := by
     have hv := (volume_of_norm_le_fin
-      (S := contXSliceSet X_lo X_hi S_cut (intCast2 z)) (by positivity : 0 ≤ 2 * (X_lo : ℝ))
+      (S := contXSliceSet X_lo X_hi S_cut ζ) (by positivity : 0 ≤ 2 * (X_lo : ℝ))
       (fun ξ hξ => hξ.2.2.1.trans hXhi_r)).2
     linarith only [hv]
   have hterm1 :
-      (MeasureTheory.volume.real (contXSliceSet X_lo X_hi S_cut (intCast2 z)) /
+      (MeasureTheory.volume.real (contXSliceSet X_lo X_hi S_cut ζ) /
           ((m' : ℝ) * ((ℓ : ℝ) ^ 2))) * M_err ≤
         (146000 * H) / ((m' : ℝ) * ((ℓ : ℝ) ^ 2) * ((Z_lo : ℝ) ^ 2) * ((Real.log B) ^ 2)) := by
-    calc (MeasureTheory.volume.real (contXSliceSet X_lo X_hi S_cut (intCast2 z)) /
+    calc (MeasureTheory.volume.real (contXSliceSet X_lo X_hi S_cut ζ) /
             ((m' : ℝ) * ((ℓ : ℝ) ^ 2))) * M_err
         ≤ ((16 * ((X_lo : ℝ) ^ 2)) / ((m' : ℝ) * ((ℓ : ℝ) ^ 2))) * M_err :=
           mul_le_mul_of_nonneg_right
@@ -5731,11 +5824,11 @@ theorem abs_xSublattice_sum_sub_integral_le {B H : ℝ}
           div_le_div_of_nonneg_right (by linarith) (by positivity)
   have hterm2 :
       (MeasureTheory.volume.real
-          (xSliceBadSet X_lo X_hi S_cut (intCast2 z) δ X_min S_min Δ_S R_bad) /
+          (xSliceBadSet X_lo X_hi S_cut ζ δ X_min S_min Δ_S R_bad) /
           ((m' : ℝ) * ((ℓ : ℝ) ^ 2))) * M_sup ≤
         (14000 * H) / ((m' : ℝ) * ((ℓ : ℝ) ^ 2) * ((Z_lo : ℝ) ^ 2) * ((Real.log B) ^ 2)) := by
     calc (MeasureTheory.volume.real
-            (xSliceBadSet X_lo X_hi S_cut (intCast2 z) δ X_min S_min Δ_S R_bad) /
+            (xSliceBadSet X_lo X_hi S_cut ζ δ X_min S_min Δ_S R_bad) /
             ((m' : ℝ) * ((ℓ : ℝ) ^ 2))) * M_sup
         ≤ ((170 * ((X_lo : ℝ) ^ 2) / (L ^ 3)) / ((m' : ℝ) * ((ℓ : ℝ) ^ 2))) * M_sup :=
           mul_le_mul_of_nonneg_right
