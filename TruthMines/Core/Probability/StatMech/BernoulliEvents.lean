@@ -95,24 +95,39 @@ theorem measureReal_inter_of_dependsOn {E F : Finset ι} (hA : DependsOn (coordE
     setBer(u, p).real (A ∩ B) = setBer(u, p).real A * setBer(u, p).real B := by
   simp only [measureReal_def, measure_inter_of_dependsOn hA hB hEF, ENNReal.toReal_mul]
 
+/-- The trace of `setBer(u, p)` along an injective map is a Bernoulli random set. -/
+theorem setBernoulli_preimage_of_injective {κ : Type*} {v : Set κ} {f : κ → ι}
+    (hf : Function.Injective f) (hu : ∀ k, f k ∈ u ↔ k ∈ v) {A : Set (Set κ)}
+    (hA : MeasurableSet A) (p : I) : setBer(u, p) {ω | f ⁻¹' ω ∈ A} = setBer(v, p) A := by
+  have hA' : MeasurableSet ((fun g : κ → Prop ↦ {i | g i}) ⁻¹' A) :=
+    MeasurableEquiv.setOfPred.measurableSet_preimage.2 hA
+  have key := map_infinitePi_infinitePi_of_inj (P := fun i : ι ↦ Ber(i ∈ u, False, p)) hf
+  simp only [hu] at key
+  rw [setBernoulli_apply', setBernoulli_apply', ← key, map_apply (by fun_prop) hA']
+  rfl
+
 /-- The law `setBer(u, p)` is invariant under permutations of the index set which preserve `u`. -/
 theorem setBernoulli_preimage_equiv (e : ι ≃ ι) (he : ∀ i, e i ∈ u ↔ i ∈ u)
-    (hA : MeasurableSet A) (p : I) : setBer(u, p) {ω | e ⁻¹' ω ∈ A} = setBer(u, p) A := by
-  have key : (infinitePi fun i : ι ↦ Ber(i ∈ u, False, p)).map (fun g i ↦ g (e i)) =
-      infinitePi fun i : ι ↦ Ber(i ∈ u, False, p) := by
-    refine eq_infinitePi _ fun s t ht ↦ ?_
-    have h : (fun (g : ι → Prop) i ↦ g (e i)) ⁻¹' Set.pi s t =
-        Set.pi (s.map e.toEmbedding : Finset ι) fun i ↦ t (e.symm i) := by
-      ext g
-      simp only [Set.mem_preimage, Set.mem_pi, Finset.mem_coe, Finset.mem_map_equiv]
-      exact ⟨fun h i hi ↦ by simpa using h _ hi, fun h i hi ↦ by simpa using h (e i) (by simpa)⟩
-    rw [map_apply (by fun_prop) (.pi s.countable_toSet fun i _ ↦ ht i), h,
-      infinitePi_pi _ (fun i _ ↦ ht _), Finset.prod_map]
-    exact Finset.prod_congr rfl fun i _ ↦ by simp [he]
+    (hA : MeasurableSet A) (p : I) : setBer(u, p) {ω | e ⁻¹' ω ∈ A} = setBer(u, p) A :=
+  setBernoulli_preimage_of_injective e.injective he hA p
+
+/-- The complement of a Bernoulli random set with parameter `p` has parameter `1 - p`. -/
+theorem setBernoulli_univ_compl (hA : MeasurableSet A) (p : I) :
+    setBer(Set.univ, p) {ω | ωᶜ ∈ A} = setBer(Set.univ, σ p) A := by
   have hA' : MeasurableSet ((fun g : ι → Prop ↦ {i | g i}) ⁻¹' A) :=
     MeasurableEquiv.setOfPred.measurableSet_preimage.2 hA
+  have h : Ber(True, False, p).map Not = Ber(True, False, σ p) := by
+    rw [map_bernoulliMeasure' _ _ .of_discrete]
+    ext s hs
+    simp [bernoulliMeasure_def, add_comm]
+  have key := infinitePi_map_pi (μ := fun _ : ι ↦ Ber(True, False, p)) (f := fun _ ↦ Not)
+    fun _ ↦ .of_discrete
+  have hm : Measurable fun (x : ι → Prop) i ↦ ¬ x i := measurable_pi_iff.2 fun i ↦
+    (Measurable.of_discrete (f := Not)).comp (measurable_pi_apply i)
+  simp only [h] at key
   rw [setBernoulli_apply', setBernoulli_apply']
-  conv_rhs => rw [← key, map_apply (by fun_prop) hA']
+  simp only [Set.mem_univ]
+  rw [← key, map_apply hm hA']
   rfl
 
 /-! ## Finite configurations -/

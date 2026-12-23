@@ -1,11 +1,12 @@
-# Bernoulli Percolation and Sharpness of the Phase Transition
+# Bernoulli Percolation and its Phase Transition
 
 ## Scope and track alignment
 
 This directory covers part of Target 1 (*Percolation & correlation inequalities*) of the approved
 `lattice-statmech-critical` foundation track in [`FOUNDATIONS.md`](../../FOUNDATIONS.md), under the
-namespace `TruthMines.Core.Probability.StatMech`: Russo's formula and the sharpness of the phase
-transition for Bernoulli bond percolation.
+namespace `TruthMines.Core.Probability.StatMech`: Russo's formula, the sharpness of the phase
+transition for Bernoulli bond percolation, planar duality on `ℤ²`, and the bounds
+`1 / (2 d) ≤ p_c(ℤ^d) ≤ 1 / 2` for `d ≥ 2`.
 
 The percolation measure is Mathlib's `setBer(G.edgeSet, p)`, the law of a random set of edges in
 which each edge of `G` is open independently with probability `p`.
@@ -30,8 +31,13 @@ which each edge of `G` is open independently with probability `p`.
   finite, vertex-transitive graphs.
 - [`Percolation/Lattice.lean`](Percolation/Lattice.lean): the nearest-neighbour graph on `ℤ^d` and
   the theorem in its classical form.
+- [`Percolation/PlanarDuality.lean`](Percolation/PlanarDuality.lean): the dual configuration on
+  `ℤ²`, its law, the duality of rectangle crossings, and the crossing probability `1 / 2` of
+  `[0, n + 1] × [0, n]` at `p = 1 / 2`.
+- [`Percolation/PhaseTransition.lean`](Percolation/PhaseTransition.lean): monotonicity of `p_c`
+  under graph embeddings, and the nontrivial phase transition on `ℤ^d` for `d ≥ 2`.
 
-## Main theorem
+## Sharpness
 
 For a connected, locally finite, vertex-transitive graph `G` and a vertex `o`:
 
@@ -39,11 +45,21 @@ For a connected, locally finite, vertex-transitive graph `G` and a vertex `o`:
    distance `n` with probability at most `exp (-c n)` (`exp_decay_of_lt_criticalProbability`);
 2. if `p > p_c`, then `θ(p) ≥ (p - p_c) / (p (1 - p_c))` (`le_theta_of_criticalProbability_lt`);
 3. `p_c = sup {p | φ_p(S) < 1 for some finite S ∋ o}` (`criticalProbability_eq_sSup_phi`);
-4. `p_c ≥ 1 / deg(o)`, so the subcritical phase is not empty (`inv_degree_le_criticalProbability`).
+4. `p_c ≥ 1 / deg(o)`, so the subcritical phase is not empty if `deg(o) > 0`
+   (`inv_degree_le_criticalProbability`).
 
 `integerLattice_sharpness` states items 1 and 2 for `ℤ^d`, with the distance measured by the
-largest coordinate. The strict inequality `p_c < 1` for `d ≥ 2` (Peierls) is not proved here, and
-item 2 is vacuous when `p_c = 1`, as for `d = 1`.
+largest coordinate. Item 2 is vacuous when `p_c = 1`, as for `d = 1`.
+
+## The phase transition on `ℤ^d`
+
+1. The rectangle `[0, n + 1] × [0, n]` of `ℤ²` is crossed by an open path from left to right with
+   probability exactly `1 / 2` at `p = 1 / 2` (`measureReal_crossing_half`).
+2. `1 / (2 d) ≤ p_c(ℤ^d) ≤ 1 / 2` for every `d ≥ 2` (`latticeCriticalProbability_mem_Icc`).
+3. `θ(p) ≥ (2 p - 1) / p` for every `d ≥ 2` and `p > 1 / 2` (`le_theta_of_half_lt`).
+
+For `d = 2`, item 2 contains the upper bound in the Harris–Kesten theorem `p_c(ℤ²) = 1 / 2`. The
+lower bound (Harris) is not proved here.
 
 ## Related formalizations
 
@@ -59,6 +75,12 @@ it.
 - H. Duminil-Copin, V. Tassion, *A new proof of the sharpness of the phase transition for Bernoulli
   percolation on ℤ^d*, Enseign. Math. 62 (2016) 199–206
   ([arXiv:1502.03051](https://arxiv.org/abs/1502.03051)), Theorem 1.1.
+- H. Duminil-Copin, *Sixty years of percolation*, Proc. ICM 2018
+  ([arXiv:1712.04651](https://arxiv.org/abs/1712.04651)), Section 4.1.
+- H. Kesten, *The critical probability of bond percolation on the square lattice equals 1/2*, Comm.
+  Math. Phys. 74 (1980) 41–59.
+- S. R. Broadbent, J. M. Hammersley, *Percolation processes. I. Crystals and mazes*, Proc. Cambridge
+  Philos. Soc. 53 (1957) 629–641.
 - M. V. Menshikov, *Coincidence of critical points in percolation problems*, Dokl. Akad. Nauk SSSR
   288 (1986) 1308–1311.
 - M. Aizenman, D. J. Barsky, *Sharpness of the phase transition in percolation models*, Comm. Math.

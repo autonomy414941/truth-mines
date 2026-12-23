@@ -136,7 +136,7 @@ theorem criticalProbability_eq_sSup_phi (hconn : G.Connected)
       ⟨p, theta_eq_zero_of_phi_lt_one hconn htrans ho hS, rfl⟩
 
 /-- The critical probability is at least the inverse of the degree. In particular the subcritical
-phase is not empty. -/
+phase is not empty if the degree is positive. -/
 theorem inv_degree_le_criticalProbability (hconn : G.Connected)
     (htrans : ∀ x y : V, ∃ φ : G ≃g G, φ x = y) (o : V) :
     (G.degree o : ℝ)⁻¹ ≤ criticalProbability G o := by
