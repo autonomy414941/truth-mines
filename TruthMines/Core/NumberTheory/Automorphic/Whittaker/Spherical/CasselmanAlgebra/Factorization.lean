@@ -60,19 +60,15 @@ private theorem denom_scale (c : ℂ) (a : Fin n → ℂ) {t : ℂ} (ht : t ≠ 
   intro p hp
   simp only [rootFactor,mul_div_mul_left _ _ ht]
 
-private theorem eval_product {T : Type*} (s : Finset T) (f : T → ℂ[X]) (t : ℂ) :
-    (∏ p ∈ s, f p).eval t = ∏ p ∈ s, (f p).eval t :=
-  map_prod (evalRingHom t) f s
-
 theorem plus_zero (c : ℂ) (a : Fin n → ℂ) : (plusPoly c a).eval 0 = 1 := by
-  simp only [plusPoly,eval_product]
+  simp only [plusPoly,Polynomial.eval_prod]
   apply Finset.prod_eq_one
   intro p hp
   simp [plusFactor,zero_pow (width_pos hp).ne']
 
 theorem eval_plus (c : ℂ) (a : Fin n → ℂ) {t : ℂ} (ht : t ≠ 0) :
     (plusPoly c a).eval t = denominator c (rayPoint a t) := by
-  simp only [plusPoly,eval_product,denominator]
+  simp only [plusPoly,Polynomial.eval_prod,denominator]
   apply Finset.prod_congr rfl
   intro p hp
   simp only [plusFactor,eval_sub,eval_one,eval_mul,eval_C,eval_pow,eval_X,rootFactor,ratio_ray a t ht p hp,
@@ -80,7 +76,7 @@ theorem eval_plus (c : ℂ) (a : Fin n → ℂ) {t : ℂ} (ht : t ≠ 0) :
 
 theorem eval_minus (c : ℂ) (a : Fin n → ℂ) {t : ℂ} (ht : t ≠ 0) :
     (minusPoly c a).eval t = denominator c (rayPoint a t⁻¹) * t^totalWidth n := by
-  simp only [minusPoly,eval_product,denominator,totalWidth,← Finset.prod_pow_eq_pow_sum,← Finset.prod_mul_distrib]
+  simp only [minusPoly,Polynomial.eval_prod,denominator,totalWidth,← Finset.prod_pow_eq_pow_sum,← Finset.prod_mul_distrib]
   apply Finset.prod_congr rfl
   intro p hp
   simp only [minusFactor,eval_sub,eval_pow,eval_X,eval_C,rootFactor,
@@ -127,7 +123,7 @@ theorem minus_degree (c : ℂ) (a : Fin n → ℂ) : (minusPoly c a).natDegree =
 
 theorem plus_separated (c : ℂ) (hc : ‖c‖ < 1) (a : Fin n → ℂ)
     (ha : ∀ i, ‖a i‖ = 1) (t : ℂ) (ht : ‖t‖ ≤ 1) : (plusPoly c a).eval t ≠ 0 := by
-  simp only [plusPoly,eval_product,Finset.prod_ne_zero_iff]
+  simp only [plusPoly,Polynomial.eval_prod,Finset.prod_ne_zero_iff]
   intro p hp
   simp only [plusFactor,eval_sub,eval_one,eval_mul,eval_C,eval_pow,eval_X]
   apply sub_ne_zero.mpr
@@ -140,7 +136,7 @@ theorem plus_separated (c : ℂ) (hc : ‖c‖ < 1) (a : Fin n → ℂ)
 
 theorem minus_separated (c : ℂ) (hc : ‖c‖ < 1) (a : Fin n → ℂ)
     (ha : ∀ i, ‖a i‖ = 1) (t : ℂ) (ht : 1 ≤ ‖t‖) : (minusPoly c a).eval t ≠ 0 := by
-  simp only [minusPoly,eval_product,Finset.prod_ne_zero_iff]
+  simp only [minusPoly,Polynomial.eval_prod,Finset.prod_ne_zero_iff]
   intro p hp
   simp only [minusFactor,eval_sub,eval_C,eval_pow,eval_X]
   apply sub_ne_zero.mpr

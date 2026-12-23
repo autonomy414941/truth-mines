@@ -31,13 +31,7 @@ local notation "O" => Place.subring (Place.fin v)
 def removeSimple (i j : Fin n) : Equiv.Perm (Fin n) := Equiv.swap i j * L
 
 theorem removeSimple_mul (i j : Fin n) : Equiv.swap i j * removeSimple i j = L := by
-  let s := Equiv.swap i j
-  have hs : s*s = 1 := by
-    apply Equiv.ext
-    intro x
-    exact Equiv.swap_apply_self i j x
-  change s*(s*L) = L
-  rw [← mul_assoc,hs,one_mul]
+  rw [removeSimple, ← mul_assoc, Equiv.swap_mul_self, one_mul]
 
 theorem removeSimple_ascent {i j : Fin n} (h : IsSimpleRoot i j) :
     (removeSimple i j).symm i < (removeSimple i j).symm j := by

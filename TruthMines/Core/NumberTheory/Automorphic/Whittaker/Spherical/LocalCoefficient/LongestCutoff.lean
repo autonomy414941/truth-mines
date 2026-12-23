@@ -73,13 +73,7 @@ theorem longSplit_level_iff_of_integral_base {i j : Fin n} (h : IsSimpleRoot i j
     (longSplit_integral_iff v h 0 z).mpr ⟨(Place.fin v).subring.zero_mem,hz⟩
   have hZ : u₀ ∈ unipotentLevel v 0 := by
     change contraction v 0 u₀ ∈ Nint
-    suffices contraction v 0 u₀ = u₀ from this.symm ▸ hU₀
-    apply Subtype.ext
-    change (Gn.diag (diagonalPowers v 0)⁻¹) * u₀.val * (Gn.diag (diagonalPowers v 0)⁻¹)⁻¹ = _
-    have hd : diagonalPowers (n := n) v 0 = 1 := by
-      funext i
-      simp [diagonalPowers]
-    simp only [hd,inv_one,map_one,one_mul,mul_one]
+    simpa only [contraction_zero] using hU₀
   have hU : u₀ ∈ unipotentLevel v m := unipotentLevel_monotone v (Nat.zero_le m) hZ
   have hsplit : longSplit v h (t,z) = u₀*e := by
     apply Subtype.ext

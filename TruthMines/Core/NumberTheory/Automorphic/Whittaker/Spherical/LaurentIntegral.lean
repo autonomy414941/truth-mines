@@ -95,16 +95,8 @@ theorem exists_sphericalWhittaker_laurent (ψ : Nv →* ℂˣ) (hψ : IsConducto
   have hIntU : (IntU : Set Nv) ⊆ J := by
     intro u hu
     apply unipotentLevel_monotone v (Nat.zero_le M)
-    change contraction v 0 u ∈ IntU
-    have hd : diagonalPowers (n := n) v 0 = 1 := by
-      funext i
-      simp [diagonalPowers]
-    have hs : contraction v 0 u = u := by
-      apply Subtype.ext
-      change Gn.diag (diagonalPowers (n := n) v 0)⁻¹ * u.val *
-        (Gn.diag (diagonalPowers (n := n) v 0)⁻¹)⁻¹ = u.val
-      rw [hd,inv_one,map_one,inv_one,one_mul,mul_one]
-    rwa [hs]
+    change contraction v 0 u ∈ (IntU : Set Nv)
+    simpa only [contraction_zero] using hu
   have h0j : J ∩ E ⁻¹' {(0 : Exponent n)} = (IntU : Set Nv) := by
     ext u
     exact ⟨fun h => (hzero u).mp h.2,fun h => ⟨hIntU h,(hzero u).mpr h⟩⟩

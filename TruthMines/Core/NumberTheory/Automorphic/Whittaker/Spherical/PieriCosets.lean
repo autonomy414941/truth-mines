@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Core.NumberTheory.Automorphic.Minuscule.Theorem
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.Support
+import TruthMines.Core.NumberTheory.Arith.Place.RelativeLemmas
 
 /-! # Pieri Cosets -/
 
@@ -31,6 +32,11 @@ local notation "Nint" => inversionUnipotentIntegers v (Fin.revPerm (n := n))
 def stepTuple (I : Finset (Fin n)) (i : Fin n) : ℤ := if i ∈ I then 1 else 0
 
 def torusUnits (m : Fin n → ℤ) (i : Fin n) : Fvˣ := v.uniformizer ^ m i
+
+theorem borel_diag_orders (m : Fin n → ℤ) :
+    (fun i => v.ord (upperBorelDiagonal n (diagonalInBorel (torusUnits v m)) i)) = m := by
+  funext i
+  simp [torusUnits,v.ord_zpow,v.ord_uniformizer]
 
 private theorem minusculeDiagonal_eq_torus (I : Finset (Fin n)) :
     minusculeDiagonal v I = torusDiagonal v (stepTuple I) := by

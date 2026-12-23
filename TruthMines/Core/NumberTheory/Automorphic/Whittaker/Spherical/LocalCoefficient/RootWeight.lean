@@ -29,12 +29,10 @@ private theorem ord_eq_of_norm_shell {m : ℕ} {x : Fv} (hx : x ∈ simpleRootCe
     (hx0 : x ≠ 0) : v.ord (Units.mk0 x hx0) = -(m+1 : ℤ) := by
   have hm : ‖x‖ = v.step^(m+1) := by
     simpa only [simpleRootCell,Metric.mem_sphere,dist_zero_right] using hx
-  have he := v.norm_eq (Units.mk0 x hx0)
-  change ‖x‖ = v.step ^ (-v.ord (Units.mk0 x hx0)) at he
-  have he' : v.step^(-v.ord (Units.mk0 x hx0)) = v.step^(↑(m+1 : ℕ) : ℤ) := by
-    rw [← he,zpow_natCast,hm]
-  have hii := (zpow_right_strictMono₀ v.one_lt_step).injective he'
-  omega
+  apply (v.ord_eq_iff (Units.mk0 x hx0) _).mpr
+  change ‖x‖ = v.step ^ (↑(m+1 : ℕ) : ℤ)
+  rw [zpow_natCast]
+  exact hm
 
 private theorem radialWeight_shell (r : ℂ) (χ : Multiplicative Fv →* ℂˣ)
     (m : ℕ) {x : Fv} (hx : x ∈ simpleRootCell v (m+1)) :

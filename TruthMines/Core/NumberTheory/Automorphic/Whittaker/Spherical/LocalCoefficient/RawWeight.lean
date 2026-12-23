@@ -40,30 +40,14 @@ theorem simpleRawWeight_measurable (r : ℂ) : Measurable (simpleRawWeight v r) 
   exact (Place.fin v).measurableEmbedding_val.measurable_extend (h.comp v.continuous_ord.measurable)
     measurable_const
 
-private theorem densityDmul_integrable_iff (f : Fv → ℂ) :
-    Integrable (fun a : Fvˣ => f a.val) (Place.fin v).densityDmul ↔
-      Integrable (fun x : Fv => ((Place.fin v).moduleCharacter x)⁻¹ • f x) (Place.fin v).dx := by
-  let P := Place.fin v
-  let w : Fvˣ → ℝ≥0∞ := fun x => ENNReal.ofReal ((P.moduleCharacter x.val)⁻¹)
-  have hw : Measurable w := (ENNReal.continuous_ofReal.comp P.continuous_inv_moduleCharacter).measurable
-  have hfin : ∀ᵐ x ∂P.unitsDx, w x < ∞ := Filter.Eventually.of_forall (fun _ => ENNReal.ofReal_lt_top)
-  change Integrable (fun a : Fvˣ => f a.val) (P.unitsDx.withDensity w) ↔ _
-  rw [integrable_withDensity_iff_integrable_smul' hw hfin, ← P.map_unitsDx,
-    P.measurableEmbedding_val.integrable_map_iff]
-  apply integrable_congr
-  apply Filter.Eventually.of_forall
-  intro a
-  change (w a).toReal • f a.val = (P.moduleCharacter a.val)⁻¹ • f a.val
-  rw [show (w a).toReal = (P.moduleCharacter a.val)⁻¹ from
-    ENNReal.toReal_ofReal (inv_pos.mpr (P.moduleCharacter_pos a)).le]
-
 theorem additiveHaar_inv_weighted_integrable (f : Fv → ℂ) :
     Integrable (fun x : Fv => ((Place.fin v).moduleCharacter x)⁻¹ • f x⁻¹) μ ↔
       Integrable (fun x : Fv => ((Place.fin v).moduleCharacter x)⁻¹ • f x) μ := by
   simp only [unitAdditiveHaar,
     integrable_inv_smul_measure (finitePlace_dx_integers_ne_zero v)
       (finitePlace_dx_integers_ne_top v)]
-  rw [← densityDmul_integrable_iff v (fun x => f x⁻¹),← densityDmul_integrable_iff v f]
+  rw [← ((Place.fin v).densityDmul_transfer_comp (fun x => f x⁻¹)).1,
+    ← ((Place.fin v).densityDmul_transfer_comp f).1]
   simpa only [Function.comp_def,Units.val_inv_eq_inv_val] using
     (Measure.measurePreserving_inv (Place.fin v).densityDmul).integrable_comp_emb
       (Homeomorph.inv Fvˣ).measurableEmbedding (g := fun a : Fvˣ => f a.val)
@@ -108,14 +92,10 @@ theorem simpleRawWeight_cutoff_integrable {n : ℕ} {i j : Fin n} (α : Fin n �
       have hka : k x = q^v.ord a * r^(-v.ord a) := simpleRawWeight_unit v r a
       by_cases hO : x∈closedBall (0:Fv) 1
       · have hxnorm : ‖x‖ ≤ 1 := by simpa only [mem_closedBall,dist_zero_right] using hO
-        have hmod : ‖x‖ = v.step^(-v.ord a) := v.norm_eq a
         have hinv : ‖x⁻¹‖ = v.step^v.ord a := by
           change ‖(a : Fv)⁻¹‖ = _
           simpa only [Units.val_inv_eq_inv_val,v.ord_inv,neg_neg] using v.norm_eq a⁻¹
-        have hlow : 0 ≤ v.ord a := by
-          have hh : v.step^(-v.ord a) ≤ v.step^(0:ℤ) := by simpa only [← hmod,zpow_zero] using hxnorm
-          have hl := (zpow_right_strictMono₀ v.one_lt_step).le_iff_le.mp hh
-          omega
+        have hlow : 0 ≤ v.ord a := (v.ord_nonneg_iff a).mpr hxnorm
         have hhigh : v.ord a ≤ (m:ℤ) := by
           change ‖x⁻¹‖ ≤ v.step^m at hwin
           apply (zpow_right_strictMono₀ v.one_lt_step).le_iff_le.mp

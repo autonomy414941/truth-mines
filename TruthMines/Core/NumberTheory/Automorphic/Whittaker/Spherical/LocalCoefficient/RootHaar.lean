@@ -21,27 +21,12 @@ open Arith Arith.Thesis
 variable {K : Type*} [Field K] [NumberField K] (v : FinPlace K)
 local notation "Fv" => Place.Completion (Place.fin v)
 
-private theorem density_integral_eq (f : Fv → ℂ) :
-    (∫ x : Fvˣ, f x.val ∂(Place.fin v).densityDmul) =
-      ∫ x : Fv, ((Place.fin v).moduleCharacter x)⁻¹ • f x ∂(Place.fin v).dx := by
-  let w : Fvˣ → ℝ≥0∞ := fun x => ENNReal.ofReal (((Place.fin v).moduleCharacter x.val)⁻¹)
-  have hw : Measurable w := (ENNReal.continuous_ofReal.comp (Place.fin v).continuous_inv_moduleCharacter).measurable
-  have hfin : ∀ᵐ x ∂(Place.fin v).unitsDx, w x < ∞ := Filter.Eventually.of_forall (fun _ => ENNReal.ofReal_lt_top)
-  change (∫ x : Fvˣ, f x.val ∂(Place.fin v).unitsDx.withDensity w) = _
-  rw [integral_withDensity_eq_integral_toReal_smul hw hfin]
-  rw [← (Place.fin v).map_unitsDx,(Place.fin v).measurableEmbedding_val.integral_map]
-  apply integral_congr_ae
-  apply Filter.Eventually.of_forall
-  intro x
-  change (w x).toReal • f x.val = ((Place.fin v).moduleCharacter x.val)⁻¹ • f x.val
-  rw [show (w x).toReal = ((Place.fin v).moduleCharacter x.val)⁻¹ from
-    ENNReal.toReal_ofReal (inv_pos.mpr ((Place.fin v).moduleCharacter_pos x)).le]
-
 theorem additiveHaar_inv_module_inv (f : Fv → ℂ) :
     (∫ x : Fv, ((Place.fin v).moduleCharacter x)⁻¹ • f x⁻¹ ∂unitAdditiveHaar v) =
       ∫ x : Fv, ((Place.fin v).moduleCharacter x)⁻¹ • f x ∂unitAdditiveHaar v := by
-  rw [unitAdditiveHaar,integral_smul_measure,integral_smul_measure,← density_integral_eq v,
-    ← density_integral_eq v]
+  rw [unitAdditiveHaar,integral_smul_measure,integral_smul_measure,
+    ← ((Place.fin v).densityDmul_transfer_comp (fun x => f x⁻¹)).2,
+    ← ((Place.fin v).densityDmul_transfer_comp f).2]
   congr 1
   simpa only [Units.val_inv_eq_inv_val] using
     (integral_inv_eq_self (fun x : Fvˣ => f x.val) (Place.fin v).densityDmul)

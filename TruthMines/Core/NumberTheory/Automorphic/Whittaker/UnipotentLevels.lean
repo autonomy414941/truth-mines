@@ -133,6 +133,14 @@ theorem contraction_entry (m : ℕ) (g : U) {i j : Fin n} (h : i ≤ j) :
     rw [hm,pow_add,mul_div_cancel_right]
   rw [he,Units.val_pow_eq_pow_val]
 
+@[simp] theorem contraction_zero (g : U) : contraction v 0 g = g := by
+  have hd : diagonalPowers (n := n) v 0 = 1 := by
+    funext i
+    simp [diagonalPowers]
+  apply Subtype.ext
+  change (Gn.diag (diagonalPowers v 0)⁻¹) * g.val * (Gn.diag (diagonalPowers v 0)⁻¹)⁻¹ = _
+  simp only [hd,inv_one,map_one,one_mul,mul_one]
+
 theorem contraction_add (r s : ℕ) (g : U) :
     contraction v (r+s) g = contraction v r (contraction v s g) := by
   have he : diagonalPowers (n := n) v (r+s) =

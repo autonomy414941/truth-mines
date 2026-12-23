@@ -27,10 +27,7 @@ local notation "Nv" => inversionUnipotent Fv L
 local notation "w₀" => Gn.perm Fv L
 
 def tailRow (hr : r ≤ n) (i : Fin r) : Fin n :=
-  ⟨n-r+i.val, by have := i.isLt; omega⟩
-
-def headRow (hr : r ≤ n) (i : Fin r) : Fin n :=
-  ⟨i.val, i.isLt.trans_le hr⟩
+  Fin.cast (Nat.sub_add_cancel hr) (Fin.natAdd (n-r) i)
 
 private theorem tailRow_injective (hr : r ≤ n) : Function.Injective (tailRow hr) := by
   intro a b h
@@ -43,9 +40,9 @@ private theorem tailRow_lt (hr : r ≤ n) {a b : Fin r} (h : a < b) : tailRow hr
   exact Nat.add_lt_add_left h _
 
 private theorem tailRow_reverse (hr : r ≤ n) (i : Fin r) :
-    Fin.rev (tailRow hr (Fin.rev i)) = headRow hr i := by
+    Fin.rev (tailRow hr (Fin.rev i)) = Fin.castLE hr i := by
   apply Fin.ext
-  simp only [Fin.val_rev,tailRow,headRow]
+  simp only [Fin.val_rev,tailRow,Fin.val_castLE,Fin.val_cast,Fin.val_natAdd]
   have := i.isLt
   omega
 
@@ -95,7 +92,7 @@ private theorem tailSubmatrix_borel_mul_reverse (hr : r ≤ n) (b : Bv) (g : Gv)
     (fun k => b.val.val (tailRow hr (Fin.rev i)) (tailRow hr k) * g.val (tailRow hr k) (cols j))
     (by intro k _; exact Finset.mem_univ k)).symm)
 
-private theorem integral_det_minor (k : Kv) (a b : Fin r → Fin n) :
+theorem integral_det_minor (k : Kv) (a b : Fin r → Fin n) :
     (k.val.val.submatrix a b).det ∈ O := by
   classical
   have hk : ∀ i j, k.val.val i j ∈ O := by
@@ -128,7 +125,7 @@ private theorem determinant_borel_tail_reverse (hr : r ≤ n) (b : Bv) :
 
 theorem longest_reverse_tail_submatrix (hr : r ≤ n) (u : Nv) (cols : Fin r → Fin n) :
     (w₀*u.val).val.submatrix (tailRow hr ∘ Fin.rev) cols =
-      u.val.val.submatrix (headRow hr) cols := by
+      u.val.val.submatrix (Fin.castLE hr) cols := by
   ext i j
   simp only [Units.val_mul,Matrix.submatrix_apply,Function.comp_apply,Gn.perm_mul,
     Fin.revPerm_symm]
@@ -136,24 +133,24 @@ theorem longest_reverse_tail_submatrix (hr : r ≤ n) (u : Nv) (cols : Fin r →
   rw [tailRow_reverse]
 
 private theorem determinant_unipotent_head (hr : r ≤ n) (u : Nv) :
-    (u.val.val.submatrix (headRow hr) (headRow hr)).det = 1 := by
+    (u.val.val.submatrix (Fin.castLE hr) (Fin.castLE hr)).det = 1 := by
   have hu := (congrArg (fun H : Subgroup Gv => u.val ∈ H)
       (longestInversion_eq_upperUnipotent (F := Fv) (n := n))).mp u.property
-  have he : (u.val.val.submatrix (headRow hr) (headRow hr)).IsUpperTriangular := by
+  have he : (u.val.val.submatrix (Fin.castLE hr) (Fin.castLE hr)).IsUpperTriangular := by
     intro i j hij
-    have hj : headRow hr j < headRow hr i := hij
-    change u.val.val (headRow hr i) (headRow hr j) = 0
+    have hj : Fin.castLE hr j < Fin.castLE hr i := hij
+    change u.val.val (Fin.castLE hr i) (Fin.castLE hr j) = 0
     rw [(Gn.mem_N u.val).mp hu hj.le,Matrix.one_apply_ne hj.ne']
   rw [Matrix.det_of_isUpperTriangular he]
   have hd (i : Fin r) :
-      (u.val.val.submatrix (headRow hr) (headRow hr)) i i = 1 := by
+      (u.val.val.submatrix (Fin.castLE hr) (Fin.castLE hr)) i i = 1 := by
     rw [Matrix.submatrix_apply,(Gn.mem_N u.val).mp hu le_rfl,Matrix.one_apply_eq]
   simp only [hd,Finset.prod_const_one]
 
 /-- The pivot exponents lie in the positive-root cone. -/
 theorem tailOrder_nonpos_of_isLongestOrbit (hr : r ≤ n) (u : Nv) (b : Bv) (k : Kv)
     (h : w₀*u.val = b.val*k.val) : v.ord (tailDiagonalProduct v hr b) ≤ 0 := by
-  let cols := headRow hr
+  let cols := Fin.castLE hr
   have hm := congrArg (fun g : Gv => (g.val.submatrix (tailRow hr ∘ Fin.rev) cols).det) h
   change ((w₀*u.val).val.submatrix (tailRow hr ∘ Fin.rev) cols).det =
     ((b.val*k.val).val.submatrix (tailRow hr ∘ Fin.rev) cols).det at hm
@@ -174,7 +171,7 @@ theorem tailOrder_nonpos_of_isLongestOrbit (hr : r ≤ n) (u : Nv) (b : Bv) (k :
 private theorem longest_head_minor_integral_of_zero_orders (hr : r ≤ n) (u : Nv)
     (b : Bv) (k : Kv) (h : w₀*u.val = b.val*k.val)
     (hzero : ∀ i, v.ord (upperBorelDiagonal n b i) = 0) (cols : Fin r → Fin n) :
-    (u.val.val.submatrix (headRow hr) cols).det ∈ O := by
+    (u.val.val.submatrix (Fin.castLE hr) cols).det ∈ O := by
   rw [← longest_reverse_tail_submatrix v hr u cols,h,tailSubmatrix_borel_mul_reverse v hr,
     Matrix.det_mul,determinant_borel_tail_reverse v hr]
   apply (Place.fin v).subring.mul_mem _ (integral_det_minor v k (tailRow hr ∘ Fin.rev) cols)
@@ -188,47 +185,37 @@ private theorem longest_head_minor_integral_of_zero_orders (hr : r ≤ n) (u : N
 
 private theorem longest_head_minor_entry (u : Nv) (i j : Fin n) :
     ∃ (cols : Fin (i.val+1) → Fin n),
-      (u.val.val.submatrix (headRow (Nat.succ_le_of_lt i.isLt)) cols).det = u.val.val i j := by
+      (u.val.val.submatrix (Fin.castLE (Nat.succ_le_of_lt i.isLt)) cols).det = u.val.val i j := by
   classical
   let h : i.val+1 ≤ n := Nat.succ_le_of_lt i.isLt
   let t : Fin (i.val+1) := Fin.last i.val
-  let cols (a : Fin (i.val+1)) : Fin n := if a=t then j else headRow h a
+  let cols (a : Fin (i.val+1)) : Fin n := if a=t then j else Fin.castLE h a
   refine ⟨cols,?_⟩
   have hu := (congrArg (fun H : Subgroup Gv => u.val ∈ H)
       (longestInversion_eq_upperUnipotent (F := Fv) (n := n))).mp u.property
-  have he : (u.val.val.submatrix (headRow h) cols).IsUpperTriangular := by
+  have he : (u.val.val.submatrix (Fin.castLE h) cols).IsUpperTriangular := by
     intro a b hab
     have hb : b ≠ t := by
       intro hEq
       subst b
       exact (Fin.le_last a).not_gt hab
-    have hl : headRow h b < headRow h a := hab
-    change u.val.val (headRow h a) (cols b) = 0
-    rw [show cols b = headRow h b from ite_eq_right hb,(Gn.mem_N u.val).mp hu hl.le,
+    have hl : Fin.castLE h b < Fin.castLE h a := hab
+    change u.val.val (Fin.castLE h a) (cols b) = 0
+    rw [show cols b = Fin.castLE h b from ite_eq_right hb,(Gn.mem_N u.val).mp hu hl.le,
       Matrix.one_apply_ne hl.ne']
   rw [Matrix.det_of_isUpperTriangular he]
   rw [Finset.prod_eq_single_of_mem t (Finset.mem_univ t)]
-  · have ht : headRow h t = i := Fin.ext rfl
+  · have ht : Fin.castLE h t = i := Fin.ext rfl
     simp [cols,ht]
   · intro a _ ha
-    change u.val.val (headRow h a) (cols a) = 1
-    rw [show cols a = headRow h a from ite_eq_right ha,(Gn.mem_N u.val).mp hu le_rfl,
+    change u.val.val (Fin.castLE h a) (cols a) = 1
+    rw [show cols a = Fin.castLE h a from ite_eq_right ha,(Gn.mem_N u.val).mp hu le_rfl,
       Matrix.one_apply_eq]
 
 theorem longest_unipotent_det_one (u : Nv) : Matrix.GeneralLinearGroup.det u.val = 1 := by
-  have hN : u.val ∈ Gn.N n Fv := by
-    exact (congrArg (fun H : Subgroup Gv => u.val ∈ H)
-      (longestInversion_eq_upperUnipotent (F := Fv) (n := n))).mp u.property
   apply Units.ext
   change u.val.val.det = 1
-  have htri : u.val.val.IsUpperTriangular := by
-    intro i j h
-    change j < i at h
-    exact ((Gn.mem_N u.val).mp hN h.le).trans (Matrix.one_apply_ne h.ne')
-  rw [Matrix.det_of_isUpperTriangular htri]
-  have hd (i : Fin n) : u.val.val i i = 1 := by
-    rw [(Gn.mem_N u.val).mp hN le_rfl,Matrix.one_apply_eq]
-  simp [hd]
+  exact Pattern.Fits.det u.property
 
 private theorem longest_integral_of_integral_entries (u : Nv)
     (hc : ∀ i j, u.val.val i j ∈ O) : u ∈ inversionUnipotentIntegers v L := by

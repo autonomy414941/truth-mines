@@ -72,14 +72,11 @@ private theorem ord_prod {T : Type*} (s : Finset T) (f : T → Fvˣ) :
 
 private theorem det_norm_le_one (k : Kv) :
     ‖(Matrix.GeneralLinearGroup.det k.val : Fv)‖ ≤ 1 := by
-  have hk : k.val ∈ integralSubgroup n O := k.property
-  rw [integralSubgroup_eq_matrix_units,Submonoid.mem_units_iff] at hk
-  let A : Matrix (Fin n) (Fin n) O := fun i j => ⟨_,hk.1 i j⟩
-  have hm : (Place.fin v).subring.subtype.mapMatrix A = k.val.val := rfl
   change ‖k.val.val.det‖ ≤ 1
-  apply Local.mem_integers.mp
-  rw [← hm,← RingHom.map_det]
-  exact (A.det).property
+  have hi : k.val.val.det ∈ O := by
+    simpa only [Matrix.submatrix_id_id] using
+      (integral_det_minor v k (id : Fin n → Fin n) id)
+  exact Local.mem_integers.mp hi
 
 private theorem det_ord_integral (k : Kv) :
     v.ord (Matrix.GeneralLinearGroup.det k.val) = 0 := by
@@ -93,13 +90,14 @@ private theorem det_ord_integral (k : Kv) :
 
 private theorem borel_det_prod (b : Bv) :
     Matrix.GeneralLinearGroup.det b.val = ∏ i, upperBorelDiagonal n b i := by
-  classical
   apply Units.ext
-  change b.val.val.det = (Units.coeHom Fv) (∏ i, upperBorelDiagonal n b i)
-  rw [map_prod,Matrix.det_of_isUpperTriangular]
-  · rfl
-  · intro i j hij
-    exact b.property.1 hij
+  change b.val.val.det = (∏ i, upperBorelDiagonal n b i : Fvˣ).val
+  have ht : tailRow (n := n) (r := n) le_rfl = id := by
+    funext i
+    apply Fin.ext
+    simp [tailRow]
+  simpa only [tailDiagonalProduct,ht,Matrix.submatrix_id_id,id_eq] using
+    determinant_borel_tail v (le_rfl : n ≤ n) b
 
 private theorem bOrders_sum_zero (u : Nv) (b : Bv) (k : Kv)
     (h : w₀*u.val = b.val*k.val) : (∑ i, bOrders v b i) = 0 := by
@@ -121,7 +119,8 @@ private theorem tail_sum_eq_filter (e : Exponent n) (j : Fin n) :
   change (∑ t : Fin R,e (tailRow hR t)) = _
   apply Finset.sum_bij (fun t _ => tailRow hR t)
   · intro t ht
-    simp only [Finset.mem_filter,Finset.mem_univ,true_and,Fin.lt_def,tailRow]
+    simp only [Finset.mem_filter,Finset.mem_univ,true_and,Fin.lt_def,not_lt]
+    change j.val ≤ n-R+t.val
     dsimp only [R]
     omega
   · intro i hi k hk he

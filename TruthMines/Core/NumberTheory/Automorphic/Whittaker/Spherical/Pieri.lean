@@ -32,11 +32,7 @@ private theorem torusHalf_ne_zero (m : Fin n → ℤ) : torusHalf v m ≠ 0 :=
 private theorem torusHalf_eq (m : Fin n → ℤ) :
     torusHalf v m = (residueCardSqrt v : ℂ)^positiveRootOrderSum m := by
   unfold torusHalf
-  rw [borelHalfModulus_eq_zpow,upperBorelDiagonal_diagonalInBorel,Units.val_zpow_eq_zpow_val]
-  congr 1
-  apply congrArg positiveRootOrderSum
-  funext i
-  simp [torusUnits,v.ord_zpow,v.ord_uniformizer]
+  rw [borelHalfModulus_eq_zpow,borel_diag_orders,Units.val_zpow_eq_zpow_val]
 
 private theorem torusHalf_add (m k : Fin n → ℤ) :
     torusHalf v (m+k) = torusHalf v m * torusHalf v k := by

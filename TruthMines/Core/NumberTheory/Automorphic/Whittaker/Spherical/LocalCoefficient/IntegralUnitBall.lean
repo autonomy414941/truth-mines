@@ -50,12 +50,7 @@ private theorem weighted_test_inv_eq_kernel (h : IsSimpleRoot i j) (x : Fv) :
     by_cases hs : 1 < ‖x‖
     · exact (simpleIntertwiningKernel_nonintegral v α h a hs).symm
     · have h1 : ‖x‖ = 1 := he.antisymm' (le_of_not_gt hs)
-      have hv := v.norm_eq a
-      change ‖x‖ = v.step^(-v.ord a) at hv
-      rw [h1,← _root_.zpow_zero v.step] at hv
-      have h0 : v.ord a = 0 := by
-        have hh := (zpow_right_strictMono₀ v.one_lt_step).injective hv
-        omega
+      have h0 : v.ord a = 0 := (v.ord_eq_zero_iff a).mpr h1
       have hK : simpleIntertwiningKernel v α h 1 (a : Fv) = 1 :=
         simpleIntertwiningKernel_integral v α h x h1.le
       rw [hK,h0]

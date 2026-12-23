@@ -33,11 +33,6 @@ private theorem diagonalUniform_commute (z : ℤ) (g : Gv) :
   rw [Matrix.diagonal_mul,Matrix.mul_diagonal]
   exact mul_comm _ _
 
-private theorem borel_diag_orders (m : Fin n → ℤ) :
-    (fun i => v.ord (upperBorelDiagonal n (diagonalInBorel (torusUnits v m)) i)) = m := by
-  funext i
-  simp [torusUnits,v.ord_zpow,v.ord_uniformizer]
-
 private theorem positiveRootOrderSum_uniform (m : Fin n → ℤ) (z : ℤ) :
     positiveRootOrderSum (m + fun _ => z) = positiveRootOrderSum m := by
   unfold positiveRootOrderSum
