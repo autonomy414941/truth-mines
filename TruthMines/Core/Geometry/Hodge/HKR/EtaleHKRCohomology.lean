@@ -2,10 +2,8 @@ module
 
 public import TruthMines.Core.Geometry.Hodge.HKR.CanonicalAffineHKR
 public import TruthMines.Core.Geometry.Hodge.HKR.EtaleBaseChange
-import Mathlib.RingTheory.Etale.Kaehler
+public import Mathlib.RingTheory.Etale.Kaehler
 import Mathlib.LinearAlgebra.Dual.BaseChange
-import Mathlib.LinearAlgebra.Contraction
-import TruthMines.Core.Geometry.Hodge.HKR.CovectorComplexBaseChange
 
 /-!
 # Étale pullback on affine Hochschild cohomology
@@ -18,13 +16,13 @@ action with étale Kähler-dual base change. Taking ordered products then
 gives the cohomological HKR base-change isomorphism in every degree.
 
 Compare Weibel–Geller, Theorem 0.1, for the existing Tor comparison, and
-Calaque–Rossi–Van den Bergh, Proposition 5.5 and Sections 5.6 and 7.3, for
+Calaque–Rossi–Van den Bergh, Proposition 5.5 and Theorems 5.6 and 7.3, for
 the characteristic-zero calculus functoriality in their Lie-algebroid model.
 This module uses the ordinary affine Ext model over arbitrary commutative
 base, not the global or Todd-corrected statements.
 -/
 
-public section
+@[expose] public section
 
 noncomputable section
 
@@ -78,7 +76,6 @@ private theorem cutExt_unit (hi : i ≫ p = 𝟙 Y) :
   rw [cutExt, Ext.comp_mk₀_id, Ext.mk₀_comp_mk₀, hi]
 
 end ScalarProjector
-
 
 section RestrictedDiagonalSection
 
@@ -135,7 +132,6 @@ private theorem projection_section (t : S) (ht : q t = e) :
 
 end RestrictedDiagonalSection
 
-
 section ConnectingProjection
 
 variable {C : Type*} [Category C] [Abelian C] [HasExt C]
@@ -185,7 +181,6 @@ private theorem projectorAway :
 
 private theorem projectorMultiplication :
     multiplication A B (balance R A B (chooseProjector R A B)) = 1 := by
-  let e := balance R A B (chooseProjector R A B)
   have hu := liftedEtaleDiagonalUnit R A B _ (projectorAway R A B)
   rw [← multiplication_balance R A B] at hu
   apply (IsIdempotentElem.iff_eq_one_of_isUnit hu).mp
@@ -207,7 +202,6 @@ private theorem projectorKills (x : Envelope A B) (hx : multiplication A B x = 0
     change e ^ (n + 1) * x = 0 at hn
     rw [(projectorIdempotent R A B).pow_succ_eq n, mul_comm] at hn
     exact hn
-
 
 private def diagResIso :
     diagonal R B ≅ resRing ((multiplication A B).comp (balance R A B).toRingHom) := by
@@ -263,6 +257,11 @@ private theorem balancedMultiplication_split :
 def extendedDiagonalProjection : (etaleEnvelopeExtension R A B).obj (diagonal R A) ⟶ diagonal R B :=
   (extendDiagonalIso R A B).hom ≫ balancedMultiplication R A B
 
+omit [Algebra.Etale A B] in
+/-- The native projection uses the same balanced multiplication as the Tor base-change map. -/
+theorem extendedDiagonalProjection_eq :
+    extendedDiagonalProjection R A B = (extendDiagonalIso R A B).hom ≫ balancedMultiplication R A B := rfl
+
 private def extendedDiagonalSection : diagonal R B ⟶ (etaleEnvelopeExtension R A B).obj (diagonal R A) :=
   balancedSection R A B ≫ (extendDiagonalIso R A B).inv
 
@@ -279,7 +278,7 @@ local instance flatFirst : PreservesFiniteLimits (etaleEnvelopeExtension R A B) 
   ModuleCat.preservesFiniteLimits_extendScalars_of_flat (envelopeMap_flat R A B)
 
 /-- Pull back a native diagonal self-Ext class by flat extension and the étale cut. -/
-def etaleCohomologyPullback {n : ℕ} (x : relativeCohomology R A (ModuleCat.of A A) n) :
+@[no_expose] def etaleCohomologyPullback {n : ℕ} (x : relativeCohomology R A (ModuleCat.of A A) n) :
     relativeCohomology R B (ModuleCat.of B B) n :=
   cutExt (extendedDiagonalSection R A B) (extendedDiagonalProjection R A B) (x.mapExactFunctor (etaleEnvelopeExtension R A B))
 
@@ -290,13 +289,27 @@ theorem etaleCohomologyPullback_intertwines {n : ℕ} (x : relativeCohomology R 
       (x.mapExactFunctor (etaleEnvelopeExtension R A B)).comp (Ext.mk₀ (extendedDiagonalProjection R A B)) (add_zero n) :=
   cutExt_intertwines _ _ _ (chooseProjector R A B) (extendedDiagonalSection_extendedDiagonalProjection R A B) (extendedDiagonalProjection_extendedDiagonalSection R A B)
 
-private theorem etaleCohomologyPullback_mul {n m : ℕ}
+set_option backward.isDefEq.respectTransparency false in
+/-- Intertwining the canonical projection characterizes the étale pullback;
+it is independent of the chosen lift of the balanced idempotent. -/
+theorem etaleCohomologyPullback_unique {n : ℕ}
     (x : relativeCohomology R A (ModuleCat.of A A) n)
-    (y : relativeCohomology R A (ModuleCat.of A A) m) :
-    (etaleCohomologyPullback R A B x).comp (etaleCohomologyPullback R A B y) rfl =
-      etaleCohomologyPullback R A B (x.comp y rfl) := by
-  rw [etaleCohomologyPullback, etaleCohomologyPullback, etaleCohomologyPullback, Ext.mapExactFunctor_comp,
-    cutExt_multiplicative _ _ _ _ (chooseProjector R A B) (extendedDiagonalSection_extendedDiagonalProjection R A B) (extendedDiagonalProjection_extendedDiagonalSection R A B)]
+    (y : relativeCohomology R B (ModuleCat.of B B) n)
+    (hy : (Ext.mk₀ (extendedDiagonalProjection R A B)).comp y (zero_add n) =
+      (x.mapExactFunctor (etaleEnvelopeExtension R A B)).comp
+        (Ext.mk₀ (extendedDiagonalProjection R A B)) (add_zero n)) :
+    y = etaleCohomologyPullback R A B x := by
+  let p := extendedDiagonalProjection R A B
+  let i := extendedDiagonalSection R A B
+  have hi : i ≫ p = 𝟙 _ := extendedDiagonalSection_extendedDiagonalProjection R A B
+  have hyp : (Ext.mk₀ p).comp y (zero_add n) =
+      (Ext.mk₀ p).comp (etaleCohomologyPullback R A B x) (zero_add n) :=
+    hy.trans (etaleCohomologyPullback_intertwines R A B x).symm
+  have cancel (z : relativeCohomology R B (ModuleCat.of B B) n) :
+      (Ext.mk₀ i).comp ((Ext.mk₀ p).comp z (zero_add n)) (zero_add n) = z := by
+    rw [← Ext.comp_assoc_of_second_deg_zero, Ext.mk₀_comp_mk₀, hi, Ext.mk₀_id_comp]
+  exact (cancel y).symm.trans ((congrArg (fun z => (Ext.mk₀ i).comp z (zero_add n)) hyp).trans
+    (cancel (etaleCohomologyPullback R A B x)))
 
 /-- The native étale pullback preserves Yoneda composition in all degrees. -/
 theorem etaleCohomologyPullback_mul_degree {n m k : ℕ}
@@ -305,7 +318,8 @@ theorem etaleCohomologyPullback_mul_degree {n m k : ℕ}
     (etaleCohomologyPullback R A B x).comp (etaleCohomologyPullback R A B y) h =
       etaleCohomologyPullback R A B (x.comp y h) := by
   subst k
-  exact etaleCohomologyPullback_mul R A B x y
+  rw [etaleCohomologyPullback, etaleCohomologyPullback, etaleCohomologyPullback, Ext.mapExactFunctor_comp,
+    cutExt_multiplicative _ _ _ _ (chooseProjector R A B) (extendedDiagonalSection_extendedDiagonalProjection R A B) (extendedDiagonalProjection_extendedDiagonalSection R A B)]
 
 /-- The class of the identity on the diagonal is preserved by étale pullback. -/
 theorem etaleCohomologyPullback_unit :
@@ -334,15 +348,6 @@ private def qMiddle : (etaleEnvelopeExtension R A B).obj (diagonalSES R A).X₂ 
   ModuleCat.ExtendRestrictScalarsAdj.HomEquiv.fromExtendScalars (etaleEnvelopeMap R A B) (quotientHom (etaleEnvelopeMap R A B))
 
 omit [Algebra.Etale A B] in
-private theorem tensorHom_ext {X : ModuleCat.{u} (Envelope R A)} {Y : ModuleCat.{u} (Envelope R B)}
-    {g h : (etaleEnvelopeExtension R A B).obj X ⟶ Y}
-    (w : ∀ x : X, g ((1 : Envelope R B) ⊗ₜ[Envelope R A, (etaleEnvelopeMap R A B)] x) =
-      h ((1 : Envelope R B) ⊗ₜ[Envelope R A, (etaleEnvelopeMap R A B)] x)) : g = h := by
-  apply (ModuleCat.ExtendRestrictScalarsAdj.homEquiv (etaleEnvelopeMap R A B)).injective
-  ext x
-  exact w x
-
-omit [Algebra.Etale A B] in
 private theorem qIdeal_one (x : (diagonalSES R A).X₁) :
     qIdeal R A B ((1 : Envelope R B) ⊗ₜ[Envelope R A, (etaleEnvelopeMap R A B)] x) =
       idealRestrict R A B x := by
@@ -361,7 +366,8 @@ private theorem qMiddle_one (x : (diagonalSES R A).X₂) :
 
 set_option backward.isDefEq.respectTransparency false in
 omit [Algebra.Etale A B] in
-private theorem extendedDiagonalProjection_one (a : diagonal R A) :
+/-- On a unit pure tensor, the diagonal projection is the algebra homomorphism. -/
+theorem extendedDiagonalProjection_one (a : diagonal R A) :
     extendedDiagonalProjection R A B ((1 : Envelope R B) ⊗ₜ[Envelope R A, (etaleEnvelopeMap R A B)] a) =
       algebraMap A B (show A from a) := by
   change balancedMultiplication R A B ((extendDiagonalIso R A B).hom
@@ -375,14 +381,14 @@ private def qSES : (diagonalSES R A).map (etaleEnvelopeExtension R A B) ⟶ diag
   τ₂ := qMiddle R A B
   τ₃ := extendedDiagonalProjection R A B
   comm₁₂ := by
-    apply tensorHom_ext R A B
+    apply ModuleCat.ExtendScalars.hom_ext
     intro x
     change (diagonalSES R B).f (qIdeal R A B _) =
       qMiddle R A B ((1 : Envelope R B) ⊗ₜ[Envelope R A, (etaleEnvelopeMap R A B)] ((diagonalSES R A).f x))
     rw [qIdeal_one, qMiddle_one]
     rfl
   comm₂₃ := by
-    apply tensorHom_ext R A B
+    apply ModuleCat.ExtendScalars.hom_ext
     intro x
     change (diagonalSES R B).g (qMiddle R A B _) =
       extendedDiagonalProjection R A B ((1 : Envelope R B) ⊗ₜ[Envelope R A, (etaleEnvelopeMap R A B)] ((diagonalSES R A).g x))
@@ -393,8 +399,16 @@ private abbrev kaehlerBC :
     IsBaseChange B (KaehlerDifferential.map R R A B) :=
   KaehlerDifferential.isBaseChange_of_formallyEtale R A B
 
-private def dualPull : Module.Dual A Ω[A⁄R] →ₗ[A] Module.Dual B Ω[B⁄R] :=
+/-- Canonical pullback on Kähler covectors along an étale map. -/
+@[no_expose] def etaleKaehlerDualPullback : Module.Dual A Ω[A⁄R] →ₗ[A] Module.Dual B Ω[B⁄R] :=
   (kaehlerBC R A B).toDual
+
+/-- Evaluate a pulled-back Kähler covector on a form from the source. -/
+theorem etaleKaehlerDualPullback_on_map (l : Module.Dual A Ω[A⁄R]) (v : Ω[A⁄R]) :
+    etaleKaehlerDualPullback R A B l (KaehlerDifferential.map R R A B v) =
+      algebraMap A B (l v) := by
+  unfold etaleKaehlerDualPullback
+  exact (kaehlerBC R A B).toDual_comp_apply l v
 
 set_option backward.isDefEq.respectTransparency false in
 omit [Algebra.Etale A B] in
@@ -452,29 +466,28 @@ private theorem fromIdeal_comparison (x : KaehlerDifferential.ideal R A) :
 set_option backward.isDefEq.respectTransparency false in
 private theorem qSES_ideal_square (a : Module.Dual A Ω[A⁄R]) :
     (etaleEnvelopeExtension R A B).map (intoIdealHom R A (ModuleCat.of A A) a) ≫ (qSES R A B).τ₃ =
-      (qSES R A B).τ₁ ≫ intoIdealHom R B (ModuleCat.of B B) (dualPull R A B a) := by
-  apply tensorHom_ext R A B
+      (qSES R A B).τ₁ ≫ intoIdealHom R B (ModuleCat.of B B) (etaleKaehlerDualPullback R A B a) := by
+  apply ModuleCat.ExtendScalars.hom_ext
   intro x
   change extendedDiagonalProjection R A B ((1 : Envelope R B) ⊗ₜ[Envelope R A, (etaleEnvelopeMap R A B)]
       ((intoIdealHom R A (ModuleCat.of A A) a) x)) =
-    intoIdealHom R B (ModuleCat.of B B) (dualPull R A B a) (qIdeal R A B
+    intoIdealHom R B (ModuleCat.of B B) (etaleKaehlerDualPullback R A B a) (qIdeal R A B
       ((1 : Envelope R B) ⊗ₜ[Envelope R A, (etaleEnvelopeMap R A B)] x))
   rw [extendedDiagonalProjection_one, qIdeal_one]
   change algebraMap A B (a (KaehlerDifferential.fromIdeal R A x)) =
-    dualPull R A B a (KaehlerDifferential.fromIdeal R B (idealRestrict R A B x))
+    etaleKaehlerDualPullback R A B a (KaehlerDifferential.fromIdeal R B (idealRestrict R A B x))
   rw [fromIdeal_comparison R A B]
-  exact ((kaehlerBC R A B).toDual_comp_apply a _).symm
+  exact (etaleKaehlerDualPullback_on_map R A B a _).symm
 
 private theorem etaleCohomologyPullback_conormal (a : Module.Dual A Ω[A⁄R]) :
     etaleCohomologyPullback R A B (conormalExtOne R A (ModuleCat.of A A) a) =
-      conormalExtOne R B (ModuleCat.of B B) (dualPull R A B a) := by
+      conormalExtOne R B (ModuleCat.of B B) (etaleKaehlerDualPullback R A B a) := by
   change cutExt (extendedDiagonalSection R A B) (extendedDiagonalProjection R A B) (((diagonalSES_exact R A).extClass.comp
     (Ext.mk₀ (intoIdealHom R A (ModuleCat.of A A) a)) (add_zero 1)).mapExactFunctor (etaleEnvelopeExtension R A B)) = _
   rw [Ext.mapExactFunctor_comp, Ext.mapExactFunctor_extClass, Ext.mapExactFunctor_mk₀]
   exact cutExt_connecting ((diagonalSES_exact R A).map_of_exact (etaleEnvelopeExtension R A B))
     (diagonalSES_exact R B) (qSES R A B) (extendedDiagonalSection R A B) (extendedDiagonalSection_extendedDiagonalProjection R A B)
     _ _ (qSES_ideal_square R A B a)
-
 
 private def kaehlerDualBaseChange [Algebra.Smooth R A] :
     B ⊗[A] Module.Dual A Ω[A⁄R] ≃ₗ[B] Module.Dual B Ω[B⁄R] := by
@@ -488,7 +501,7 @@ private def kaehlerDualBaseChange [Algebra.Smooth R A] :
   let e₃ := (LinearEquiv.congrLeft B B h.equiv).restrictScalars A
   let e : B ⊗[A] Module.Dual A M ≃ₗ[A] Module.Dual B N :=
     e₀.trans (e₁.trans (e₂.trans e₃))
-  let g := (dualPull R A B).liftBaseChange B
+  let g := (etaleKaehlerDualPullback R A B).liftBaseChange B
   have hg : g.restrictScalars A = e.toLinearMap := by
     apply TensorProduct.ext'
     intro b l
@@ -499,8 +512,8 @@ private def kaehlerDualBaseChange [Algebra.Smooth R A] :
     change (g (b ⊗ₜ[A] l)) (j v) =
       ((LinearMap.liftBaseChangeEquiv B (R := A)) (dualTensorHomEquiv A M B (l ⊗ₜ[A] b))) (h.equiv.symm (j v))
     rw [he, LinearMap.liftBaseChange_one_tmul, dualTensorHomEquiv_tmul]
-    have hdual : dualPull R A B l (j v) = algebraMap A B (l v) :=
-      (kaehlerBC R A B).toDual_comp_apply l v
+    have hdual : etaleKaehlerDualPullback R A B l (j v) = algebraMap A B (l v) :=
+      etaleKaehlerDualPullback_on_map R A B l v
     simp [g, hdual, Algebra.smul_def, mul_comm]
   refine LinearEquiv.ofBijective g ?_
   change Function.Bijective (g.restrictScalars A)
@@ -509,25 +522,26 @@ private def kaehlerDualBaseChange [Algebra.Smooth R A] :
 
 private theorem kaehlerDualBaseChange_tmul [Algebra.Smooth R A]
     (b : B) (l : Module.Dual A Ω[A⁄R]) :
-    kaehlerDualBaseChange R A B (b ⊗ₜ[A] l) = b • dualPull R A B l :=
-  LinearMap.liftBaseChange_tmul B (dualPull R A B) b l
+    kaehlerDualBaseChange R A B (b ⊗ₜ[A] l) = b • etaleKaehlerDualPullback R A B l :=
+  LinearMap.liftBaseChange_tmul B (etaleKaehlerDualPullback R A B) b l
 
 /-- True exterior base change of the Kähler differentials for an étale map. -/
 def etaleFormsBaseChange (n : ℕ) :
     B ⊗[A] (⋀[A]^n Ω[A⁄R]) ≃ₗ[B] (⋀[B]^n Ω[B⁄R]) :=
   (exteriorBaseChange A B Ω[A⁄R] n).trans
-    (exteriorGeneratorEquiv (A := B) (kaehlerBC R A B).equiv n)
+    (exteriorGeneratorEquiv (A := B) (KaehlerDifferential.isBaseChange_of_formallyEtale R A B).equiv n)
 
 /-- True exterior base change of the finite projective Kähler dual. -/
-def etalePolyvectorsBaseChange [Algebra.Smooth R A] (n : ℕ) :
+@[no_expose] def etalePolyvectorsBaseChange [Algebra.Smooth R A] (n : ℕ) :
     B ⊗[A] (⋀[A]^n (Module.Dual A Ω[A⁄R])) ≃ₗ[B] (⋀[B]^n (Module.Dual B Ω[B⁄R])) :=
   (exteriorBaseChange A B (Module.Dual A Ω[A⁄R]) n).trans
     (exteriorGeneratorEquiv (A := B) (kaehlerDualBaseChange R A B) n)
 
-private theorem etalePolyvectorsBaseChange_tmul_wedge [Algebra.Smooth R A]
+/-- On a wedge of covectors, base change acts by the Kähler-dual pullback in each slot. -/
+theorem etalePolyvectorsBaseChange_tmul_wedge [Algebra.Smooth R A]
     (n : ℕ) (b : B) (v : Fin n → Module.Dual A Ω[A⁄R]) :
     etalePolyvectorsBaseChange R A B n (b ⊗ₜ[A] exteriorPower.ιMulti A n v) =
-      b • exteriorPower.ιMulti B n (fun i => dualPull R A B (v i)) := by
+      b • exteriorPower.ιMulti B n (fun i => etaleKaehlerDualPullback R A B (v i)) := by
   rw [etalePolyvectorsBaseChange, LinearEquiv.trans_apply, exteriorBaseChange_tmul_ιMulti, map_smul]
   apply congrArg (b • ·)
   change exteriorPower.map n (kaehlerDualBaseChange R A B).toLinearMap
@@ -537,7 +551,6 @@ private theorem etalePolyvectorsBaseChange_tmul_wedge [Algebra.Smooth R A]
   funext i
   change kaehlerDualBaseChange R A B ((1 : B) ⊗ₜ[A] v i) = _
   rw [kaehlerDualBaseChange_tmul, one_smul]
-
 
 private def etaleCohomologyPullbackAdd (n : ℕ) :
     relativeCohomology R A (ModuleCat.of A A) n →+ relativeCohomology R B (ModuleCat.of B B) n where
@@ -559,7 +572,7 @@ omit [Algebra.Etale A B] in
 private theorem extendedDiagonalProjection_scalar (a : A) :
     (etaleEnvelopeExtension R A B).map (a • 𝟙 (diagonal R A)) ≫ extendedDiagonalProjection R A B =
       extendedDiagonalProjection R A B ≫ ((algebraMap A B a) • 𝟙 (diagonal R B)) := by
-  apply tensorHom_ext R A B
+  apply ModuleCat.ExtendScalars.hom_ext
   intro x
   change extendedDiagonalProjection R A B ((1 : Envelope R B) ⊗ₜ[Envelope R A, (etaleEnvelopeMap R A B)]
       ((a • 𝟙 (diagonal R A)) x)) =
@@ -630,7 +643,7 @@ private def etaleCohomologyPullbackLinear (n : ℕ) :
 
 private theorem etaleCohomologyPullback_monomial (n : ℕ) (v : Fin n → Module.Dual A Ω[A⁄R]) :
     etaleCohomologyPullback R A B (intrinsicYonedaMonomial R A n v) =
-      intrinsicYonedaMonomial R B n (fun i => dualPull R A B (v i)) := by
+      intrinsicYonedaMonomial R B n (fun i => etaleKaehlerDualPullback R A B (v i)) := by
   induction n with
   | zero => exact etaleCohomologyPullback_unit R A B
   | succ n ih =>
@@ -641,18 +654,24 @@ private theorem etaleCohomologyPullback_monomial (n : ℕ) (v : Fin n → Module
     rw [hn, etaleCohomologyPullback_conormal, ih]
 
 /-- Scalar extension of native diagonal self-Ext pullback. -/
-def etaleHHBaseChange (n : ℕ) :
+@[no_expose] def etaleHHBaseChange (n : ℕ) :
     B ⊗[A] relativeCohomology R A (ModuleCat.of A A) n →ₗ[B]
     relativeCohomology R B (ModuleCat.of B B) n :=
   (etaleCohomologyPullbackLinear R A B n).liftBaseChange B
 
+/-- The base-change map is the scalar multiple of native pullback on pure tensors. -/
+@[simp] theorem etaleHHBaseChange_tmul (n : ℕ) (b : B)
+    (x : relativeCohomology R A (ModuleCat.of A A) n) :
+    etaleHHBaseChange R A B n (b ⊗ₜ[A] x) = b • etaleCohomologyPullback R A B x :=
+  LinearMap.liftBaseChange_tmul B (etaleCohomologyPullbackLinear R A B n) b x
 
 section SmoothEtale
 
 variable [Algebra.Smooth R A] [Algebra.Smooth R B]
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem etaleCohomologyPullback_exterior (n : ℕ) (z : ⋀[A]^n (Module.Dual A Ω[A⁄R])) :
+/-- Pulling back an intrinsic HKR class agrees with the exterior pullback on a unit tensor. -/
+theorem etaleCohomologyPullback_exterior (n : ℕ) (z : ⋀[A]^n (Module.Dual A Ω[A⁄R])) :
     etaleCohomologyPullback R A B (intrinsicSmoothAffineHKRClass R A n z) =
       intrinsicSmoothAffineHKRClass R B n
         (etalePolyvectorsBaseChange R A B n ((1 : B) ⊗ₜ[A] z)) := by
@@ -684,9 +703,7 @@ theorem etaleHHBaseChange_exterior (n : ℕ) :
   intro b z
   change etaleHHBaseChange R A B n (b ⊗ₜ[A] intrinsicSmoothAffineHKRClass R A n z) =
     intrinsicSmoothAffineHKRClass R B n (etalePolyvectorsBaseChange R A B n (b ⊗ₜ[A] z))
-  rw [etaleHHBaseChange, LinearMap.liftBaseChange_tmul]
-  change b • etaleCohomologyPullback R A B (intrinsicSmoothAffineHKRClass R A n z) =
-    intrinsicSmoothAffineHKRClass R B n (etalePolyvectorsBaseChange R A B n (b ⊗ₜ[A] z))
+  rw [etaleHHBaseChange_tmul]
   rw [etaleCohomologyPullback_exterior, show b ⊗ₜ[A] z = b • ((1 : B) ⊗ₜ[A] z) by simp [TensorProduct.smul_tmul'],
     map_smul, map_smul]
 
@@ -703,33 +720,35 @@ private theorem etaleHHBaseChange_bijective (n : ℕ) :
   exact (Function.Bijective.of_comp_iff (etaleHHBaseChange R A B n) e.bijective).mp H
 
 /-- Étale base change of ordinary smooth affine Hochschild cohomology. -/
-def etaleHochschildCohomologyIso (n : ℕ) :
+@[no_expose] def etaleHochschildCohomologyIso (n : ℕ) :
     B ⊗[A] relativeCohomology R A (ModuleCat.of A A) n ≃ₗ[B]
       relativeCohomology R B (ModuleCat.of B B) n :=
   LinearEquiv.ofBijective (etaleHHBaseChange R A B n) (etaleHHBaseChange_bijective R A B n)
 
-/-- Early-review target: naturality of cap on the actual étale Tor map. -/
-def capComparisonTarget : Prop :=
-  ∀ {i n k : ℕ} (x : relativeCohomology R A (ModuleCat.of A A) i) (h : i + k = n),
-    (ModuleCat.extendScalars (algebraMap A B)).map (relativeCap R A x h) ≫ baseChangeMap R A B k =
-      baseChangeMap R A B n ≫ relativeCap R B (etaleCohomologyPullback R A B x) h
-
-/-- Exterior Kähler base change in the category of modules. -/
-def etaleFormsBaseChangeIso (n : ℕ) :
-    (ModuleCat.extendScalars.{u,u,u} (algebraMap A B)).obj (ModuleCat.of A (⋀[A]^n Ω[A⁄R])) ≅
-      ModuleCat.of B (⋀[B]^n Ω[B⁄R]) := by
-  exact extendScalarsTensorIso (B := B) (ModuleCat.of A (⋀[A]^n Ω[A⁄R])) ≪≫
-    (etaleFormsBaseChange R A B n).toModuleIso
-
-/-- Early-review target: the genuine Tor map is the exterior map under intrinsic HKR. -/
-def homologyComparisonTarget : Prop :=
-  ∀ n : ℕ,
-    (ModuleCat.extendScalars (algebraMap A B)).map (intrinsicSmoothAffineHKR R A n).hom ≫
-        (etaleFormsBaseChangeIso R A B n).hom =
-      baseChangeMap R A B n ≫ (intrinsicSmoothAffineHKR R B n).hom
+/-- The cohomological isomorphism is the scalar extension of the native pullback. -/
+@[simp] theorem etaleHochschildCohomologyIso_toLinearMap (n : ℕ) :
+    (etaleHochschildCohomologyIso R A B n).toLinearMap = etaleHHBaseChange R A B n := by
+  apply LinearMap.ext
+  intro x
+  change etaleHochschildCohomologyIso R A B n x = _
+  rw [etaleHochschildCohomologyIso, LinearEquiv.ofBijective_apply]
 
 end SmoothEtale
 
+set_option backward.isDefEq.respectTransparency false in
+/-- On wedges of Kähler forms, base change applies the differential map in every slot. -/
+theorem etaleFormsBaseChange_tmul_wedge (n : ℕ) (b : B) (v : Fin n → Ω[A⁄R]) :
+    etaleFormsBaseChange R A B n (b ⊗ₜ[A] exteriorPower.ιMulti A n v) =
+      b • exteriorPower.ιMulti B n (fun i => KaehlerDifferential.map R R A B (v i)) := by
+  rw [etaleFormsBaseChange, LinearEquiv.trans_apply, exteriorBaseChange_tmul_ιMulti, map_smul]
+  apply congrArg (b • ·)
+  change exteriorPower.map n (kaehlerBC R A B).equiv.toLinearMap
+    (exteriorPower.ιMulti B n (fun i => (1 : B) ⊗ₜ[A] v i)) = _
+  rw [exteriorPower.map_apply_ιMulti]
+  apply congrArg (exteriorPower.ιMulti B n)
+  funext i
+  change (kaehlerBC R A B).equiv ((1 : B) ⊗ₜ[A] v i) = _
+  rw [IsBaseChange.equiv_tmul, one_smul]
 
 end ActualEtaleProjector
 

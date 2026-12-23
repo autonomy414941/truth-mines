@@ -198,18 +198,9 @@ private abbrev localSES := quotientSES (β R A)
 private theorem localSES_exact : (localSES R A).ShortExact :=
   quotientSES_exact _ (liftedMultiplication_surjective R A _ (smoothDiagonalDenominator_mem R A))
 
-private def regularExtensionIso :
+private abbrev regularExtensionIso :
     (L R A).obj (diagonalSES R A).X₂ ≅ (localSES R A).X₂ :=
-  extendScalarsTensorIso (B := U R A) (ModuleCat.of (D R A) (D R A)) ≪≫
-    (TensorProduct.AlgebraTensorModule.rid (D R A) (U R A) (U R A)).toModuleIso
-
-set_option backward.isDefEq.respectTransparency false in
-private theorem regularExtensionIso_one (x : (diagonalSES R A).X₂) :
-    (regularExtensionIso R A).hom ((1 : U R A) ⊗ₜ[D R A, α R A] x) = α R A x := by
-  change TensorProduct.AlgebraTensorModule.rid (D R A) (U R A) (U R A)
-    ((extendScalarsTensorIso (B := U R A) (ModuleCat.of (D R A) (D R A))).hom ((1 : U R A) ⊗ₜ[D R A, α R A] x))
-      = _
-  rw [extendScalarsTensorIso_tmul, TensorProduct.AlgebraTensorModule.rid_tmul, Algebra.smul_def, mul_one]
+  extendScalarsRegularIso (D := D R A) (B := U R A)
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem regularExtensionIso_comm :
@@ -220,7 +211,7 @@ private theorem regularExtensionIso_comm :
   change β R A ((regularExtensionIso R A).hom ((1 : U R A) ⊗ₜ[D R A, α R A] x)) =
     (smoothDiagonalExtensionIso R A).hom ((1 : U R A) ⊗ₜ[D R A, α R A]
       (show diagonal R A from multiplication R A x))
-  rw [regularExtensionIso_one, smoothDiagonalExtensionIso_unit]
+  rw [extendScalarsRegularIso_one, smoothDiagonalExtensionIso_unit]
   exact DFunLike.congr_fun (liftedMultiplication_comp R A (smoothDiagonalDenominator R A)
     (smoothDiagonalDenominator_mem R A)) x
 
@@ -327,7 +318,7 @@ private theorem localSESIso_one_ideal (x : (diagonalSES R A).X₁) :
   change ((E.hom.τ₁ x' : J R A)).1 =
     (regularExtensionIso R A).hom ((1 : U R A) ⊗ₜ[D R A, α R A]
        (show (diagonalSES R A).X₂ from ((show KaehlerDifferential.ideal R A from x) : D R A))) at h
-  exact h.trans (regularExtensionIso_one R A _)
+  exact h.trans (extendScalarsRegularIso_one (D := D R A) (B := U R A) _)
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem pOneToIdeal_on_generator (w : Ω[A⁄R]) :

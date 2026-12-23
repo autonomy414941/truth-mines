@@ -168,7 +168,7 @@ private theorem shiftedHomologyIsoLeftDerived_naturality {f : X ⟶ Y}
   have he : L.map v ≫ (Q.isoLeftDerivedObj F n).inv =
       (P.isoLeftDerivedObj F n).inv ≫ (F.leftDerived n).map f :=
     (ProjectiveResolution.isoLeftDerivedObj_inv_naturality f P Q φ.hom hf F n).symm
-  simp only [shiftedHomologyIsoLeftDerived, shiftedHomologyMap, resolvedMap, Iso.trans_hom,
+  simp only [shiftedHomologyIsoLeftDerived, cochainHomologyIsoLeftDerived, shiftedHomologyMap, resolvedMap, Iso.trans_hom,
     Functor.mapIso_hom, Iso.app_hom, Iso.symm_hom, Category.assoc]
   rw [reassoc_of% ha, reassoc_of% hb, reassoc_of% hc, reassoc_of% hd, he]
 
@@ -538,7 +538,9 @@ variable {C D E : Type*} [Category C] [Category D] [Category E] [Abelian C] [Abe
     (L : C ⥤ D) (F : D ⥤ E) (G : C ⥤ E) [L.Additive] [F.Additive] [G.Additive]
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem mapExtendIso_composite (e : L ⋙ F ≅ G)
+/-- The map comparing extension of complexes with additive functors is
+coherent with composing the functors. -/
+theorem mapExtendIso_composite (e : L ⋙ F ≅ G)
     {ι ι' : Type*} {c : ComplexShape ι} {c' : ComplexShape ι'}
     (j : c.Embedding c') (K : HomologicalComplex C c) :
     (Functor.mapHomologicalComplexCompIso e c').inv.app (K.extend j) ≫
@@ -656,7 +658,7 @@ private theorem exactCompositeHomology_frame (e : L ⋙ F ≅ G) (n : ℕ) :
       (H.map_id _)
     exact (congrArg (fun f => f ≫ t) ht).trans (Category.id_comp t)
 
-  simp only [shiftedHomologyIsoLeftDerived, exactCompositeLeftDerivedIso, Iso.trans_hom,
+  simp only [shiftedHomologyIsoLeftDerived, cochainHomologyIsoLeftDerived, exactCompositeLeftDerivedIso, Iso.trans_hom,
     Functor.mapIso_hom, Iso.app_hom, Iso.symm_hom, Category.assoc, Iso.inv_hom_id_assoc]
   change H.map ((G.mapHomotopyCategoryFactors c).hom.app P.cochainComplex) ≫
       η.hom.app (Gh.obj P.cochainComplex) ≫ Hc.map p.hom ≫ t.hom ≫ Hn.map w ≫

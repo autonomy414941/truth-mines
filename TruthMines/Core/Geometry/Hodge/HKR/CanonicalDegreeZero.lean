@@ -42,7 +42,8 @@ def counitOfSurjectiveIso (f : S →+* A) (hf : Function.Surjective f) (M : Modu
     exact ⟨(1 : A) ⊗ₜ[S,f] (show P from x), hc x⟩
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem counitOfSurjectiveIso_hom_one (f : S →+* A) (hf : Function.Surjective f)
+/-- The surjective extension/restriction counit evaluates unit pure tensors. -/
+theorem counitOfSurjectiveIso_hom_one (f : S →+* A) (hf : Function.Surjective f)
     (M : ModuleCat.{u} A) (x : (ModuleCat.restrictScalars f).obj M) :
     (counitOfSurjectiveIso f hf M).hom ((1 : A) ⊗ₜ[S,f] x) = (show M from x) :=
   ModuleCat.extendRestrictScalarsAdj_counit_app_apply_one_tmul f M x
@@ -85,13 +86,15 @@ private theorem flatExtensionComposition_hom_zero (f : S →+* A) (g : A →+* B
         (ModuleCat.extendScalarsComp f g).hom.app X
   rw [Iso.inv_hom_id_assoc, ha]
 
-private def underivedCompOfCompEq (f : S →+* A) (g : A →+* B) {h : S →+* B} (hh : g.comp f = h) :
+/-- The underived extension comparison for a specified composite ring map. -/
+def underivedCompOfCompEq (f : S →+* A) (g : A →+* B) {h : S →+* B} (hh : g.comp f = h) :
     ModuleCat.extendScalars.{u,u,u} h ≅ ModuleCat.extendScalars f ⋙ ModuleCat.extendScalars g := by
   subst h
   exact ModuleCat.extendScalarsComp f g
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem underivedCompOfCompEq_one (f : S →+* A) (g : A →+* B) {h : S →+* B}
+/-- The underived comparison sends a unit pure tensor to iterated unit tensors. -/
+theorem underivedCompOfCompEq_one (f : S →+* A) (g : A →+* B) {h : S →+* B}
     (hh : g.comp f = h) (X : ModuleCat.{u} S) (x : X) :
     (underivedCompOfCompEq f g hh).hom.app X ((1 : B) ⊗ₜ[S,h] x) =
       (1 : B) ⊗ₜ[A,g] ((1 : A) ⊗ₜ[S,f] x) := by
@@ -99,7 +102,8 @@ private theorem underivedCompOfCompEq_one (f : S →+* A) (g : A →+* B) {h : S
   exact ModuleCat.extendScalarsComp_hom_app_one_tmul f g X x
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem flatExtensionCompositionOfCompEq_hom_zero (f : S →+* A) (g : A →+* B) (hf : f.Flat)
+/-- The flat first-extension comparison is compatible with the degree-zero augmentation. -/
+theorem flatExtensionCompositionOfCompEq_hom_zero (f : S →+* A) (g : A →+* B) (hf : f.Flat)
     (X : ModuleCat.{u} S) {h : S →+* B} (hh : g.comp f = h) :
     (flatExtensionCompositionOfCompEq f g hf X hh 0).hom ≫
         (ModuleCat.extendScalars g).fromLeftDerivedZero.app ((ModuleCat.extendScalars f).obj X) =
