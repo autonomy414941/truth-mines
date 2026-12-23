@@ -2,7 +2,9 @@ module
 
 public import Mathlib.Algebra.Order.Antidiag.Pi
 public import Mathlib.Analysis.Asymptotics.Defs
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
+public import Mathlib.NumberTheory.LSeries.PrimesInAP
 public import TruthMines.Core.NumberTheory.Analytic.ThreePrimes.SingularSeries
 import Mathlib.NumberTheory.Chebyshev
 import TruthMines.Core.NumberTheory.Analytic.PrimeProgressions.CharacterSums
@@ -25,6 +27,9 @@ error term for primes in arithmetic progressions (`abs_sum_residueClass_sub_le`)
 Core's critical-line theorem. The estimates for the major arcs in
 `norm_integral_majorArcs_sub_le` accept any error term.
 
+Two lemmas are shared with the binary problem: `exists_one_add_log_pow_le_rpow` and
+`abs_sum_residueClass_sub_le_of_le`, the error term uniformly for `q ≤ N` and `M ≤ N`.
+
 ## References
 
 * I. M. Vinogradov, *Representation of an odd number as a sum of three primes*, Dokl. Akad. Nauk
@@ -40,19 +45,33 @@ open scoped FourierTransform ArithmeticFunction.Moebius
 
 namespace TruthMines.Core.NumberTheory.Analytic
 
+/-- Powers of `1 + log N` are `O(N^ε)`. -/
+theorem exists_one_add_log_pow_le_rpow (k : ℕ) {ε : ℝ} (hε : 0 < ε) :
+    ∃ K : ℝ, 0 < K ∧ ∀ N : ℕ, 0 < N → (1 + Real.log N) ^ k ≤ K * (N : ℝ) ^ ε := by
+  have hk : (0 : ℝ) < k + 1 := by positivity
+  refine ⟨(1 + (k + 1) / ε) ^ (k + 1), by positivity, fun N hN ↦ ?_⟩
+  have hN1 : (1 : ℝ) ≤ N := by exact_mod_cast hN
+  have hN0 : (0 : ℝ) ≤ N := by linarith
+  have hℓ : 1 ≤ 1 + Real.log N := by linarith [Real.log_nonneg hN1]
+  have h1 := Real.log_le_rpow_div hN0 (by positivity : (0 : ℝ) < ε / (k + 1))
+  have h2 : 1 ≤ (N : ℝ) ^ (ε / (k + 1)) := Real.one_le_rpow hN1 (by positivity)
+  have h3 : 1 + Real.log N ≤ (1 + (k + 1) / ε) * (N : ℝ) ^ (ε / (k + 1)) := by
+    rw [div_div_eq_mul_div, mul_div_assoc] at h1
+    linarith
+  calc (1 + Real.log N) ^ k ≤ (1 + Real.log N) ^ (k + 1) := pow_le_pow_right₀ hℓ (by omega)
+    _ ≤ ((1 + (k + 1) / ε) * (N : ℝ) ^ (ε / (k + 1))) ^ (k + 1) :=
+        pow_le_pow_left₀ (by linarith) h3 _
+    _ = _ := by
+        rw [mul_pow, ← Real.rpow_natCast ((N : ℝ) ^ (ε / (k + 1))), ← Real.rpow_mul hN0]
+        congr 2
+        push_cast
+        field_simp
+
 /-- Powers of `1 + log N` are `O(√N)`. -/
 private theorem exists_one_add_log_pow_le (k : ℕ) :
     ∃ K : ℝ, 0 < K ∧ ∀ N : ℕ, 0 < N → (1 + Real.log N) ^ k ≤ K * √N := by
-  refine ⟨(1 + 5 * (k + 1 : ℕ)) ^ (k + 1), by positivity, fun N hN ↦ ?_⟩
-  have hN1 : (1 : ℝ) ≤ N := by exact_mod_cast hN
-  have hℓ : 1 ≤ 1 + Real.log N := by linarith [Real.log_nonneg hN1]
-  calc (1 + Real.log N) ^ k ≤ (1 + Real.log N) ^ (k + 1) := pow_le_pow_right₀ hℓ (by omega)
-    _ ≤ (1 + 5 * (k + 1 : ℕ)) ^ (k + 1) * (N : ℝ) ^ (1 / 5 : ℝ) :=
-        one_add_log_pow_le (k + 1) (by omega) hN1
-    _ ≤ _ := by
-        rw [Real.sqrt_eq_rpow]
-        exact mul_le_mul_of_nonneg_left
-          (Real.rpow_le_rpow_of_exponent_le hN1 (by norm_num)) (by positivity)
+  simpa only [Real.sqrt_eq_rpow] using
+    exists_one_add_log_pow_le_rpow k (show (0 : ℝ) < 1 / 2 by norm_num)
 
 /-- `K √N < N` for large `N`. -/
 private theorem eventually_mul_sqrt_lt (K : ℝ) : ∀ᶠ N : ℕ in atTop, K * √N < N := by
@@ -64,7 +83,7 @@ private theorem eventually_mul_sqrt_lt (K : ℝ) : ∀ᶠ N : ℕ in atTop, K * 
     _ = N := Real.mul_self_sqrt (Nat.cast_nonneg N)
 
 /-- The error term for primes in progressions, uniformly for `q ≤ N` and `M ≤ N`. -/
-private theorem abs_sum_residueClass_sub_le' {N q b M : ℕ} (hq : 0 < q) (hqN : q ≤ N)
+theorem abs_sum_residueClass_sub_le_of_le {N q b M : ℕ} (hq : 0 < q) (hqN : q ≤ N)
     (hb : b.Coprime q) (hM : M ≤ N) :
     |∑ n ∈ Ioc 0 M, vonMangoldt.residueClass (b : ZMod q) n - M / q.totient| ≤
       2080000 * √N * (1 + Real.log N) ^ 4 := by
@@ -214,7 +233,7 @@ private theorem exists_eventually_abs_ternary_sub_le (A : ℕ) : ∃ C : ℝ, �
     linarith
   have hser' := hser N _ (Nat.floor_pos.2 hP)
   have e2 := (norm_integral_majorArcs_sub_ternary_le hN hP hPN fun q b hq hqP hb M hM ↦
-    abs_sum_residueClass_sub_le' hq (by exact_mod_cast hqP.trans hPN') hb hM).trans
+    abs_sum_residueClass_sub_le_of_le hq (by exact_mod_cast hqP.trans hPN') hb hM).trans
       (majorArcs_error_le hNr hℓ (hpow₂ N hN))
   have e3 := (norm_integral_linearExpSum_cube_sub_le hN (by positivity) hδ).trans
     (singularIntegral_error_le hN1 hℓ hK₂.le (hpow₂ N hN))
@@ -249,7 +268,7 @@ theorem ternary_vonMangoldt_asymptotic (A : ℕ) :
 /-! ### Removing the proper prime powers -/
 
 /-- The sum of `Λ` over the proper prime powers up to `N`. -/
-private theorem sum_vonMangoldt_not_prime_le {N : ℕ} (hN : 0 < N) :
+theorem sum_vonMangoldt_not_prime_le {N : ℕ} (hN : 0 < N) :
     ∑ n ∈ range (N + 1), (if n.Prime then 0 else Λ n) ≤ 2 * √N * Real.log N := by
   have h1 := Chebyshev.psi_sub_theta_le (show (1 : ℝ) ≤ N by exact_mod_cast hN)
   rw [Chebyshev.psi_sub_theta_eq_sum_not_prime, Nat.floor_natCast, sum_filter] at h1
