@@ -4,7 +4,12 @@ public import TruthMines.ThermalPressure.Gap
 public import TruthMines.YangMills4DPlaquetteCorrelationLength.Mesoscopic.Decay
 
 /-!
-# Slow pressure decay from the nonstationary plaquette spectrum
+# A thermal pressure lower bound with vanishing weak-coupling exponent
+
+The result `thermal_pressure` applies to the original four-dimensional
+isotropic SU(2) Wilson measure. This is an upper bound on the rate of
+decay of the pressure. Proving a positive lower bound in physical units
+remains open here.
 -/
 
 @[expose] public section
@@ -14,6 +19,12 @@ set_option autoImplicit false
 noncomputable section
 
 namespace TruthMines.ThermalPressure
+
+/-!
+## Slow pressure decay from the nonstationary plaquette spectrum
+-/
+
+section
 
 open TruthMines.Core TruthMines.Core.MeasureTheory.GaugeTheory
 open MeasureTheory WilsonTransfer SU2WilsonBessel WilsonWeakCoupling CompactHarmonic WilsonThermal
@@ -68,5 +79,48 @@ theorem weak_tail :
     (Mesoscopic.rate_positive h1) _
   exact ⟨by positivity, tail_of_rate hβ (by positivity) (by linarith [mul_pos hk hi] :
     K * Mesoscopic.inverseScale β < 2*K * Mesoscopic.inverseScale β) hb⟩
+
+end
+
+/-!
+## An extensive thermal pressure bound with vanishing rate
+-/
+
+section
+
+open TruthMines.YangMills4DPlaquetteCorrelationLength
+open Filter Topology
+
+/-- On all sufficiently large spatial cubes and at all sufficiently long
+periods, independently, the logarithm of the Wilson partition function
+ratio Z(t)²/Z(2t) is at least c L³ exp(-t E(β)). The exponent can be taken
+to vanish at weak coupling. The prefactor and the two size thresholds
+can depend on β. This bounds the bulk activation energy from above. -/
+theorem thermal_pressure :
+    ∃ E : ℝ → ℝ, Tendsto E atTop (𝓝 0) ∧
+      (∃ K : ℝ, 0 < K ∧ ∀ᶠ β : ℝ in atTop, E β = K * Mesoscopic.inverseScale β) ∧
+      ∀ β : ℝ, 0 < β → Extensive β (E β) := by
+  obtain ⟨K,hK,h⟩ := weak_tail
+  obtain ⟨B,hB⟩ := eventually_atTop.1 h
+  let E (β : ℝ) := if hβ : 0 < β then
+    if B ≤ β then 2*K * Mesoscopic.inverseScale β else (extensive_exists hβ).choose
+    else 1
+  have he : ∀ᶠ β : ℝ in atTop, E β = 2*K * Mesoscopic.inverseScale β := by
+    filter_upwards [eventually_gt_atTop 0, eventually_ge_atTop B] with β hβ h'
+    simp only [E,dite_eq_left hβ,ite_eq_left h']
+  refine ⟨E,?_,⟨2*K,by positivity,he⟩,?_⟩
+  · have ht := Mesoscopic.inverseScale_zero.const_mul (2*K)
+    rw [mul_zero] at ht
+    exact ht.congr' (EventuallyEq.symm he)
+  intro β hβ
+  simp only [E,dite_eq_left hβ]
+  split
+  next hb =>
+    obtain ⟨ha,hw⟩ := hB β hb hβ
+    rw [mul_assoc]
+    exact extensive_of_tail ha hw
+  exact (extensive_exists hβ).choose_spec
+
+end
 
 end TruthMines.ThermalPressure

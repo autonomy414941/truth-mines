@@ -1,10 +1,12 @@
 module
 
-public import TruthMines.ThermalPressure.Dense
-public import TruthMines.ThermalPressure.Central
+public import TruthMines.Core.MeasureTheory.GaugeTheory.CompactHaarConvolution
+public import TruthMines.WilsonWeakCoupling.Slice
+public import Mathlib.Analysis.InnerProductSpace.Projection.Basic
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
 
 /-!
-# The one-link Wilson operator has dense central range
+# One-link inversion on continuous class functions
 -/
 
 @[expose] public section
@@ -14,6 +16,128 @@ set_option autoImplicit false
 noncomputable section
 
 namespace TruthMines.ThermalPressure
+
+/-!
+## Central convolution on a Wilson link
+-/
+
+section
+
+open TruthMines.Core TruthMines.Core.MeasureTheory.GaugeTheory
+open MeasureTheory WilsonTransfer SU2WilsonBessel WilsonWeakCoupling CompactHarmonic
+open scoped ENNReal InnerProductSpace ComplexConjugate
+
+abbrev Spin := SUN 2
+abbrev linkHaar := sunHaar 2
+abbrev LinkFn := C(Spin, ℂ)
+
+/-- Conjugation invariance makes a single-link smoothing commute with
+gauge transformations at both endpoints. -/
+def Central (q : LinkFn) : Prop := ∀ g x, q (g * x * g⁻¹) = q x
+
+theorem integral_conjugate {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (g : Spin) (f : Spin → E) :
+    ∫ x, f (g * x * g⁻¹) ∂linkHaar = ∫ x, f x ∂linkHaar := by
+  rw [integral_mul_left_eq_self (fun x => f (x*g⁻¹)), integral_mul_right_eq_self]
+
+/-- One temporal factor in the original action. -/
+def stepK (β : ℝ) : LinkFn :=
+  ⟨fun h => (Real.exp (-β * (1 - halfTrace h)) : ℂ),
+    Complex.continuous_ofReal.comp (Real.continuous_exp.comp
+      (continuous_const.mul (continuous_const.sub continuous_halfTrace)))⟩
+
+theorem half_cycle (x y : Spin) : halfTrace (x*y) = halfTrace (y*x) := by
+  unfold halfTrace
+  change (x.1 * y.1).trace.re / _ = (y.1 * x.1).trace.re / _
+  rw [Matrix.trace_mul_comm]
+
+theorem stepK_central (β : ℝ) : Central (stepK β) := by
+  intro g x
+  simp only [stepK, ContinuousMap.coe_mk, half_cycle (g*x) g⁻¹, inv_mul_cancel_left]
+
+theorem half_inverse (x : Spin) : halfTrace x⁻¹ = halfTrace x := by
+  have h := chord_sq 1 x
+  rw [one_mul, chord_comm, chord_sq, inv_one, mul_one] at h
+  linarith
+
+theorem kinetic_right (β : ℝ) (x y : Spin) :
+    (Real.exp (-β * (1 - halfTrace (x*y⁻¹))) : ℂ) = stepK β (x⁻¹*y) := by
+  have h : halfTrace (x*y⁻¹) = halfTrace (x⁻¹*y) := by
+    rw [← half_inverse, mul_inv_rev, inv_inv, half_cycle]
+  rw [h]
+  rfl
+
+/-- Convolution with the single-link Wilson kernel. -/
+def smooth (β : ℝ) (q : LinkFn) : LinkFn where
+  toFun x := ∫ y, stepK β (x * y⁻¹) * q y ∂linkHaar
+  continuous_toFun := by
+    have h : Continuous (Function.uncurry (fun x y : Spin => stepK β (x * y⁻¹) * q y)) :=
+      ((stepK β).continuous.comp (continuous_fst.mul continuous_snd.inv)).mul
+        (q.continuous.comp continuous_snd)
+    simpa only [Measure.restrict_univ] using
+      continuous_parametric_integral_of_continuous (μ := linkHaar) h isCompact_univ
+
+theorem smooth_apply (β : ℝ) (q : LinkFn) (x : Spin) :
+    smooth β q x = ∫ y, stepK β (x*y⁻¹) * q y ∂linkHaar := rfl
+
+theorem Central.smooth {q : LinkFn} (hq : Central q) (β : ℝ) : Central (smooth β q) := by
+  intro g x
+  rw [smooth_apply, smooth_apply, ← integral_conjugate g (fun y =>
+    stepK β (g*x*g⁻¹*y⁻¹) * q y)]
+  refine integral_congr_ae (Filter.Eventually.of_forall fun y => ?_)
+  have h : g*x*g⁻¹*(g*y*g⁻¹)⁻¹ = g*(x*y⁻¹)*g⁻¹ := by group
+  dsimp only
+  rw [h, stepK_central β g (x*y⁻¹), hq g y]
+
+end
+
+/-!
+## Density of the image on invariant spaces of test functions
+-/
+
+section
+
+open scoped InnerProductSpace
+
+variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+
+/-- On an invariant subspace of test functions, strict positivity makes
+the image dense for the original Hilbert norm. No completeness of the
+test space or inverse norm bound is required. -/
+theorem approx_invariant (S : Submodule ℂ H) (K : H →L[ℂ] H)
+    (hp : ∀ v : H, v ≠ 0 → 0 < (⟪v, K v⟫_ℂ).re) (hs : ∀ v ∈ S, K v ∈ S)
+    {f : H} (hf : f ∈ S) {δ : ℝ} (hd : 0 < δ) :
+    ∃ v ∈ S, ‖f - K v‖ < δ := by
+  let A := S.map K.toLinearMap
+  let M := A.topologicalClosure
+  let : CompleteSpace M := A.isClosed_topologicalClosure.completeSpace_coe
+  have hA : A ≤ S := by
+    rintro _ ⟨v, hv, rfl⟩
+    exact hs v hv
+  have hM : M ≤ S.topologicalClosure := Submodule.topologicalClosure_mono hA
+  have hk : Set.MapsTo K S A := fun v hv => ⟨v, hv, rfl⟩
+  let g := M.starProjection f
+  have hg : g ∈ M := M.starProjection_apply_mem f
+  have hr : f - g ∈ Mᗮ := M.sub_starProjection_mem_orthogonal f
+  have hK : K (f-g) ∈ M := hk.closure K.continuous
+    (S.topologicalClosure.sub_mem (subset_closure (s := (S : Set H)) hf) (hM hg))
+  have he : f = g := by
+    by_contra h
+    have hu := hp (f-g) (sub_ne_zero.mpr h)
+    have hv : ⟪f-g, K (f-g)⟫_ℂ = 0 := (Submodule.mem_orthogonal' _ _).mp hr _ hK
+    rw [hv, Complex.zero_re] at hu
+    exact lt_irrefl _ hu
+  have hm : f ∈ closure (A : Set H) := he ▸ hg
+  obtain ⟨v, ⟨w, hw, rfl⟩, hv⟩ := Metric.mem_closure_iff.mp hm δ hd
+  exact ⟨w, hw, by rw [dist_eq_norm] at hv; exact hv⟩
+
+end
+
+/-!
+## The one-link Wilson operator has dense central range
+-/
+
+section
 
 open TruthMines.Core TruthMines.Core.MeasureTheory.GaugeTheory
 open MeasureTheory WilsonTransfer SU2WilsonBessel WilsonWeakCoupling CompactHarmonic
@@ -115,5 +239,7 @@ theorem smooth_dense {β : ℝ} (hβ : 0 < β) (f : LinkFn) (hf : Central f)
   have e : embedLink (f - smooth β q) = embedLink f - embedLink (smooth β q) :=
     map_sub (ContinuousMap.toLp 2 (sunProductHaar 2 Unit) ℂ) (liftLink f) (liftLink (smooth β q))
   rwa [e]
+
+end
 
 end TruthMines.ThermalPressure
