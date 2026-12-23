@@ -12,8 +12,6 @@ public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 public import Mathlib.MeasureTheory.Integral.Bochner.Set
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Complex
 public import TruthMines.Core.NumberTheory.SingleFold.QuadraticHeight
-public import TruthMines.Core.NumberTheory.EllipticArithmetic.Archimedean.ComplexGaugeHaar
-public import TruthMines.Core.NumberTheory.EllipticArithmetic.Archimedean.RealPointHaar
 
 /-!
 # Canonical Definitions for Weak and `p`-Part Strong BSD Over Number Fields and Cyclic Cubic Fields
@@ -164,8 +162,6 @@ end NumberFieldTamagawa
 
 section HeightsRegulatorsAndPeriods
 
-open TruthMines.Core.NumberTheory.EllipticArithmetic.Archimedean
-
 /-- Canonical `K`-relative Néron–Tate height
 `ĥ_{W/K}(P) = (1/2) · lim_{n → ∞} 4⁻ⁿ h_{K, naive}(2ⁿ P)` on `W.toAffine.Point` for an elliptic
 curve `W : WeierstrassCurve K` over a number field `K` (Mathlib's `Point.naiveHeight` is the
@@ -218,33 +214,6 @@ of `K` (`r₂(K) = 0` for totally real fields such as `ℚ` and `CyclicCubicFiel
 def complexWeierstrassPeriod (E : WeierstrassCurve ℂ) : ℝ :=
   ∫ z : ℂ, 4 / ‖weierstrassFourCubic E z‖
 
-/-- The existing real period is the actual native invariant-differential mass. -/
-theorem realWeierstrassPeriod_eq_realGaugeMeasure_univ_toReal
-    (E : WeierstrassCurve ℝ) [E.IsElliptic] :
-    realWeierstrassPeriod E = (realGaugeMeasure E Set.univ).toReal := by
-  have hc (x : ℝ) : E.Ψ₂Sq.eval x = weierstrassFourCubic E x := by
-    simp [WeierstrassCurve.Ψ₂Sq, weierstrassFourCubic]
-  have hC : Continuous (weierstrassFourCubic E) := by
-    simpa only [hc] using E.Ψ₂Sq.continuous
-  rw [realGaugeMeasure_univ, ENNReal.toReal_mul]
-  norm_num only [ENNReal.toReal_ofNat]
-  simp_rw [hc, realWeierstrassPeriod, div_eq_mul_inv]
-  rw [integral_const_mul]
-  congr 1
-  exact integral_eq_lintegral_of_nonneg_ae
-    (ae_of_all _ fun x ↦ inv_nonneg.mpr (Real.sqrt_nonneg (weierstrassFourCubic E x)))
-    (hC.sqrt.measurable.inv.aestronglyMeasurable)
-
-/-- The existing complex period is the actual native invariant-differential mass. -/
-theorem complexWeierstrassPeriod_eq_complexGaugeMeasure_univ_toReal
-    (E : WeierstrassCurve ℂ) [E.IsElliptic] :
-    complexWeierstrassPeriod E = (complexGaugeMeasure E Set.univ).toReal := by
-  have hc (z : ℂ) : E.Ψ₂Sq.eval z = weierstrassFourCubic E z := by
-    simp [WeierstrassCurve.Ψ₂Sq, weierstrassFourCubic]
-  rw [complexGaugeMeasure_univ_toReal, complexWeierstrassPeriod]
-  simp_rw [hc, div_eq_mul_inv]
-  rw [integral_const_mul]
-
 /-- Local archimedean BSD period `Ω_w(W)` of `W : WeierstrassCurve K` at an infinite place
 `w : InfinitePlace K`: `realWeierstrassPeriod (W.map (w.embedding_of_isReal hw))` if `w` is real,
 and `complexWeierstrassPeriod (W.map w.embedding)` if `w` is complex. -/
@@ -254,18 +223,6 @@ def infinitePlacePeriod {K : Type} [Field K] [NumberField K]
     realWeierstrassPeriod (W.map (w.embedding_of_isReal hw))
   else
     complexWeierstrassPeriod (W.map w.embedding)
-
-/-- At every infinite place, the existing local BSD period equals the
-absolute invariant-differential Haar mass on the actual point group. -/
-theorem infinitePlacePeriod_eq_pointGaugeMass {K : Type} [Field K] [NumberField K]
-    (W : WeierstrassCurve K) [W.IsElliptic] (w : InfinitePlace K) :
-    infinitePlacePeriod W w =
-      if hw : w.IsReal then
-        (realGaugeMeasure (W.map (w.embedding_of_isReal hw)) Set.univ).toReal
-      else (complexGaugeMeasure (W.map w.embedding) Set.univ).toReal := by
-  by_cases hw : w.IsReal
-  · simp [infinitePlacePeriod, hw, realWeierstrassPeriod_eq_realGaugeMeasure_univ_toReal]
-  · simp [infinitePlacePeriod, hw, complexWeierstrassPeriod_eq_complexGaugeMeasure_univ_toReal]
 
 /-- Global BSD archimedean period `(∏_{w : InfinitePlace K} Ω_w(W_min)) / √|discr K|` attached to a
 global minimal Weierstrass model `W_min : WeierstrassCurve K` over `𝓞 K`. -/

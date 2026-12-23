@@ -5,7 +5,6 @@ public import TruthMines.UniversalBsdRegulatorAndPeriods.RealPeriodAndTwist
 public import TruthMines.Core.NumberTheory.NumberFieldHeightsAndSUnits
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Heights.CanonicalHeight
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Heights.Transport
-public import TruthMines.Core.NumberTheory.EllipticArithmetic.Archimedean.ComplexGaugeHaar
 public import Mathlib.NumberTheory.NumberField.Discriminant.Basic
 public import Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
@@ -332,7 +331,6 @@ end TracePositivityDeterminantPolynomial
 section ComplexPlacePeriods
 
 open Classical
-open TruthMines.Core.NumberTheory.EllipticArithmetic.Archimedean
 
 /-- Completed-square Weierstrass polynomial `4 x³ + b₂ x² + 2 b₄ x + b₆ = (2 y + a₁ x + a₃)²`
 on a Weierstrass curve `W : WeierstrassCurve R`. -/
@@ -365,17 +363,6 @@ complex-place period as `2 ∫_{E(ℂ)} |ω_E ∧ ω̄_E| = 2 * complexWeierstra
 def complexWeierstrassPeriod (E : WeierstrassCurve ℂ) : ℝ :=
   ∫ z : ℂ, 4 / ‖weierstrassFourCubic E z‖
 
-/-- The existing number-field scalar complex period is the actual Haar mass
-of the absolute invariant differential. -/
-theorem complexWeierstrassPeriod_eq_complexGaugeMeasure_univ_toReal
-    (E : WeierstrassCurve ℂ) [E.IsElliptic] :
-    complexWeierstrassPeriod E = (complexGaugeMeasure E Set.univ).toReal := by
-  have hc (z : ℂ) : E.Ψ₂Sq.eval z = weierstrassFourCubic E z := by
-    simp [WeierstrassCurve.Ψ₂Sq, weierstrassFourCubic]
-  rw [complexGaugeMeasure_univ_toReal, complexWeierstrassPeriod]
-  simp_rw [hc, div_eq_mul_inv]
-  rw [integral_const_mul]
-
 /-- Complex 2-dimensional covolume period `Ω_ℂ(W) = ∫_{W(ℂ)} |ω_W ∧ ω̄_W|` of a rational
 Weierstrass curve `W : WeierstrassCurve ℚ` (`= (1 / 2)` times the Dokchitser–Dokchitser
 complex-place period convention). -/
@@ -384,8 +371,22 @@ def complexPeriod (W : WeierstrassCurve ℚ) : ℝ :=
 
 /-- Real-determinant formula `det_ℝ (w ↦ a * w) = ‖a‖ ^ 2` for complex multiplication on `ℂ`. -/
 theorem det_real_mulLeft_complex (a : ℂ) :
-    (ContinuousLinearMap.mulLeftRight ℝ ℂ a 1).det = ‖a‖ ^ 2 :=
-  realDet_complexMulLeft a
+    (ContinuousLinearMap.mulLeftRight ℝ ℂ a 1).det = ‖a‖ ^ 2 := by
+  change LinearMap.det (ContinuousLinearMap.mulLeftRight ℝ ℂ a 1 : ℂ →ₗ[ℝ] ℂ) = ‖a‖ ^ 2
+  rw [← LinearMap.det_toMatrix Complex.basisOneI, Matrix.det_fin_two]
+  have h0 : Complex.basisOneI (0 : Fin 2) = 1 := by simp [Complex.basisOneI]
+  have h1 : Complex.basisOneI (1 : Fin 2) = Complex.I := by simp [Complex.basisOneI]
+  have hrepr : ∀ z : ℂ,
+      (Complex.basisOneI.repr z) 0 = z.re ∧ (Complex.basisOneI.repr z) 1 = z.im := by
+    intro z
+    exact ⟨rfl, rfl⟩
+  simp only [LinearMap.toMatrix_apply, h0, h1, ContinuousLinearMap.coe_coe,
+    ContinuousLinearMap.mulLeftRight_apply, mul_one]
+  rw [(hrepr a).1, (hrepr a).2, (hrepr (a * Complex.I)).1, (hrepr (a * Complex.I)).2]
+  simp only [Complex.mul_re, Complex.mul_im, Complex.I_re, Complex.I_im, mul_zero, mul_one,
+    zero_sub, add_zero]
+  rw [← Complex.normSq_eq_norm_sq, Complex.normSq_apply]
+  ring
 
 /-- Scaling of `complexWeierstrassPeriod` under `C : VariableChange ℂ`:
 `Ω_ℂ(C • E) = ‖C.u‖ ^ 2 * Ω_ℂ(E)`. -/

@@ -462,8 +462,8 @@ native Borel set by the two measurable sheet preimages.
 specifies this `|ω ∧ ω̄|` normalization. Dokchitser--Dokchitser's convention
 has a further factor of two at each complex place; it is not used here.
 The scalar formulas in
-[NumberFieldBsdRegulatorAndPeriods](../../../NumberFieldBsdRegulatorAndPeriods/NumberFieldHeightsAndPeriods.lean)
-and [CyclicCubicTwoPartBsd](../../../CyclicCubicTwoPartBsd/Defs.lean)
+[NumberFieldBsdRegulatorAndPeriods](../../../NumberFieldBsdRegulatorAndPeriods/ComplexGaugeComparison.lean)
+and [CyclicCubicTwoPartBsd](../../../CyclicCubicTwoPartBsd/ArchimedeanGaugeComparison.lean)
 are identified with the actual measure's mass in their own packages.
 The
 [Formal Conjectures scalar complex period](https://google-deepmind.github.io/formal-conjectures/src/FormalConjecturesForMathlib/AlgebraicGeometry/EllipticCurve/GlobalPeriod/)

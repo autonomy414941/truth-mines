@@ -35,26 +35,17 @@ noncomputable section
 
 private abbrev den (W : WeierstrassCurve ℂ) (x y : ℂ) : ℂ := affineGradientY W x y
 
-/-- Determinant of left complex multiplication on the real plane. -/
-theorem realDet_complexMulLeft (a : ℂ) :
-    (ContinuousLinearMap.mulLeftRight ℝ ℂ a 1).det = ‖a‖ ^ 2 := by
-  change LinearMap.det (ContinuousLinearMap.mulLeftRight ℝ ℂ a 1 : ℂ →ₗ[ℝ] ℂ) = ‖a‖ ^ 2
-  have he : (ContinuousLinearMap.mulLeftRight ℝ ℂ a 1 : ℂ →ₗ[ℝ] ℂ) = Algebra.lmul ℝ ℂ a := by
-    ext z
-    simp
-  rw [he, ← Algebra.norm_apply, Algebra.norm_complex_apply, Complex.normSq_eq_norm_sq]
-
-/-- The real two-dimensional Jacobian of a complex derivative is its squared norm. -/
+/-- The real two-dimensional Jacobian of a complex derivative is its squared
+norm, by the existing real algebra norm of a complex scalar. -/
 private theorem complexJacobian {f : ℂ → ℂ} {d z : ℂ} (h : HasDerivAt f d z) :
     HasFDerivAt f (((1 : ℂ →L[ℂ] ℂ).smulRight d).restrictScalars ℝ) z ∧
       (↑(((1 : ℂ →L[ℂ] ℂ).smulRight d).restrictScalars ℝ) : ℂ →ₗ[ℝ] ℂ).det = ‖d‖ ^ 2 := by
   refine ⟨h.hasFDerivAt.restrictScalars ℝ, ?_⟩
   have he : (↑(((1 : ℂ →L[ℂ] ℂ).smulRight d).restrictScalars ℝ) : ℂ →ₗ[ℝ] ℂ) =
-      (ContinuousLinearMap.mulLeftRight ℝ ℂ d 1 : ℂ →ₗ[ℝ] ℂ) := by
+      Algebra.lmul ℝ ℂ d := by
     ext u
     simp [mul_comm]
-  rw [he]
-  exact realDet_complexMulLeft d
+  rw [he, ← Algebra.norm_apply, Algebra.norm_complex_apply, Complex.normSq_eq_norm_sq]
 
 private theorem complexGaugeDensity_measurable (W : WeierstrassCurve ℂ) :
     Measurable (complexGaugeDensity W) :=
