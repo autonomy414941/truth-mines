@@ -58,6 +58,19 @@ $\Omega(n^2)$ symbols. No superlinear line bound and no superquadratic symbol bo
   complete (`Forces.not_of_truthful`, `exists_forces_iff_tautology`). No Adversary strategy
   beyond $O(\log n)$ rounds is known for any tautology family; constructing one is the open
   problem.
+- [GameConverse.lean](GameConverse.lean): the converse (Pudlák–Buss; Krajíček, *Proof Complexity*,
+  CUP 2019, Lemma 2.2.3), so that the criterion is an **equivalence**. A Prover strategy with $d$
+  queries of size at most $s$ unfolds into a tree-like proof with at most $2^d (2d + 6) + 1$ lines
+  of size $O(|\tau| + d s)$ (`Forces.exists_proof`, in an auxiliary Frege system;
+  `exists_hilbert_proof_of_forces` for the Hilbert calculus). Hence a Frege system over
+  $\{\to, \neg\}$ is polynomially bounded iff for some $k$ the Prover wins on every tautology
+  $\tau$ within $k \lceil \log_2 |\tau| \rceil + k$ queries of size at most $|\tau|^k + k$
+  (`FregeSystem.polynomiallyBounded_iff_forces`), and the open problem over $\{\to, \neg\}$ is
+  equivalent to the existence, for every $k$, of a tautology on which the Adversary survives that
+  long (`forall_not_polynomiallyBounded_iff_adversary`). This restates the open problem; it does
+  not advance it. `not_forces_of_large_arg`: the size bound on the queries cannot go below the
+  size of the tautology — if an immediate subformula of $\tau$ is larger than the bound, the
+  Prover never wins.
 - [TowerAdversary.lean](TowerAdversary.lean): a worked Adversary. For the towers
   $\neg^{2n} T$ the Prover needs at least $\log_2(2n)$ queries, whatever their size
   (`not_forces_tower`): the Adversary hides a single truth-table violation among the $2n$
