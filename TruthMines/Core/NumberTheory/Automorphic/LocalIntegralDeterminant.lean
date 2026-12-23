@@ -3,6 +3,7 @@ module
 
 public import TruthMines.Core.NumberTheory.Automorphic.LocalGL
 public import TruthMines.Core.NumberTheory.Arith.Place.RelativeLemmas
+public import TruthMines.Core.NumberTheory.Arith.Thesis.LocalUnitHaar
 import TruthMines.Core.NumberTheory.Arith.Local.Basic
 
 /-! # The determinant of a finite-place integral matrix unit -/
@@ -64,5 +65,26 @@ theorem mem_finitePlaceIntegralSubgroup_of_norm_det_eq_one (g : FinitePlaceGL n 
   refine ⟨a, Units.ext ?_⟩
   change a.val.map O.subtype = _
   rwa [ha]
+
+
+/-- The determinant's Tate module, not the norm used to define the
+topology of the completed field. -/
+noncomputable abbrev finitePlaceDetModule (g : FinitePlaceGL n v) : ℝ :=
+  (Place.fin v).moduleCharacter g.val.det
+
+theorem finitePlaceDetModule_pos (g : FinitePlaceGL n v) : 0 < finitePlaceDetModule v g :=
+  (Place.fin v).moduleCharacter_pos (Matrix.GeneralLinearGroup.det g)
+
+theorem finitePlaceDetModule_mul (g h : FinitePlaceGL n v) :
+    finitePlaceDetModule v (g * h) = finitePlaceDetModule v g * finitePlaceDetModule v h := by
+  simp only [finitePlaceDetModule, Units.val_mul, Matrix.det_mul, map_mul]
+
+theorem finitePlaceDetModule_eq_norm_pow_deg (g : FinitePlaceGL n v) :
+    finitePlaceDetModule v g = ‖g.val.det‖ ^ v.deg := by
+  rw [finitePlaceDetModule, Place.moduleCharacter_def, Place.deg_fin]
+
+theorem finitePlaceDetModule_eq_one_of_integral {g : FinitePlaceGL n v}
+    (hg : g ∈ finitePlaceIntegralSubgroup n v) : finitePlaceDetModule v g = 1 := by
+  rw [finitePlaceDetModule_eq_norm_pow_deg, finitePlaceIntegralSubgroup_norm_det v hg, one_pow]
 
 end TruthMines.Core.NumberTheory.Automorphic

@@ -115,6 +115,15 @@ evaluations at \(q^{-s}\) of Laurent polynomials belong to the complex
 span of genuine, everywhere absolutely convergent test integrals
 (`finitePlaceLaurentEvaluate_mem_entireEqualRankZetaSpan_of_weil`).
 
+Here \(q=\#\mathcal O_v/\mathfrak m_v\). The exponent uses the Tate
+module \(q^{-\operatorname{ord}_v(\det g)}\), i.e. the multiplier on
+additive Haar, through the existing `Place.moduleCharacter`. The
+topology norm, whose uniformizer has norm `v.step⁻¹`, is used only for
+matrix and row neighborhoods. These two normalizations need not agree.
+The change-of-variables theorem `exists_equalRank_JPSS_translate`
+applies to any absolutely convergent test at the indicated exponent,
+not just the unit test.
+
 The group-side input is the unimodularity of the actual finite-place
 \(\mathrm{GL}_n\): the left and right matrix Jacobians cancel against the
 same determinant density, so every left Haar measure on this group is

@@ -371,7 +371,7 @@ private theorem exists_equalRank_unit_integrand
       S ⊆ finitePlaceLeftUnipotentProjection v '' (finitePlaceIntegralSubgroup (n + 1) v : Set G[v,n]) ∧
       ∀ (g : G[v,n]) (s : ℂ),
         l (ρ g w) * m (τ g z) * D.indicator (fun _ => (1 : ℂ)) (lastMatrixRow g) *
-          (‖g.val.det‖ : ℂ) ^ s = S.indicator (fun _ => (1 : ℂ)) (finitePlaceLeftUnipotentProjection v g) := by
+          (finitePlaceDetModule v g : ℂ) ^ s = S.indicator (fun _ => (1 : ℂ)) (finitePlaceLeftUnipotentProjection v g) := by
   obtain ⟨w, z, M, hMle, hM⟩ := exists_levi_unit_pair v ρ hρ l hl τ hτ m hm hcovl hcovm
   let H := finitePlaceIntegralSubgroup (n + 1) v ⊓ (ρ.stabilizer w ⊓ τ.stabilizer z)
   have hHo : IsOpen (H : Set G[v,n]) :=
@@ -435,7 +435,7 @@ private theorem exists_equalRank_unit_integrand
   refine ⟨w, z, D, S, hDc, ⟨hDc.isClosed, hDo⟩, hSo, hS1, hSK, ?_⟩
   intro g s
   change T g * D.indicator (fun _ => (1 : ℂ)) (lastMatrixRow g) *
-    (‖g.val.det‖ : ℂ) ^ s = _
+    (finitePlaceDetModule v g : ℂ) ^ s = _
   by_cases hgS : finitePlaceLeftUnipotentProjection v g ∈ S
   · obtain ⟨u, A, hA, k, hk, rfl⟩ := (hS g).1 hgS
     have hu := N_le_mirabolicSubgroup (n + 1) Fv u.prop
@@ -448,10 +448,12 @@ private theorem exists_equalRank_unit_integrand
       rw [Units.val_mul, Units.val_mul, Matrix.det_mul, Matrix.det_mul,
         hdu, one_mul, levi_det v A, norm_mul,
         finitePlaceIntegralSubgroup_norm_det v (hMle hA), finitePlaceIntegralSubgroup_norm_det v hk.1, mul_one]
+    have hModule : finitePlaceDetModule v (u.val * (iL[v,n] A * k)) = 1 := by
+      rw [finitePlaceDetModule_eq_norm_pow_deg, hd, one_pow]
     have hAM : A ∈ {a : Gn n Fv | ∃ u : Gn.N n Fv, ∃ b ∈ M, a = u.val * b} :=
       ⟨1, A, hA, by simp⟩
     rw [hTu, hTr _ _ hk, hMT, Set.indicator_of_mem hAM,
-      Set.indicator_of_mem hrow, hd, Complex.ofReal_one, Complex.one_cpow, mul_one,
+      Set.indicator_of_mem hrow, hModule, Complex.ofReal_one, Complex.one_cpow, mul_one,
       mul_one, Set.indicator_of_mem hgS]
   · rw [Set.indicator_of_notMem hgS]
     by_cases hgD : lastMatrixRow g ∈ D
@@ -500,7 +502,7 @@ private theorem exists_equalRank_JPSS_unit_of_mass
       IsLocallyConstant Φ ∧ HasCompactSupport Φ ∧
       Function.support f ⊆ finitePlaceLeftUnipotentProjection v '' (finitePlaceIntegralSubgroup (n + 1) v : Set G[v,n]) ∧
       (∀ (g : G[v,n]) (s : ℂ), f (finitePlaceLeftUnipotentProjection v g) =
-        l (ρ g w) * m (τ g z) * Φ (lastMatrixRow g) * (‖g.val.det‖ : ℂ) ^ s) ∧
+        l (ρ g w) * m (τ g z) * Φ (lastMatrixRow g) * (finitePlaceDetModule v g : ℂ) ^ s) ∧
       Integrable f μ ∧ (∫ x, f x ∂μ) = 1 := by
   obtain ⟨w, z, D, S, hDc, hD, hSo, hS1, hSK, h⟩ :=
     exists_equalRank_unit_integrand v ρ hρ l hl τ hτ m hm hcovl hcovm
@@ -560,7 +562,7 @@ theorem exists_equalRank_JPSS_unit
       IsLocallyConstant Φ ∧ HasCompactSupport Φ ∧
       Function.support f ⊆ finitePlaceLeftUnipotentProjection v '' (finitePlaceIntegralSubgroup (n + 1) v : Set G[v,n]) ∧
       (∀ (g : G[v,n]) (s : ℂ), f (finitePlaceLeftUnipotentProjection v g) =
-        l (ρ g w) * m (τ g z) * Φ (lastMatrixRow g) * (‖g.val.det‖ : ℂ) ^ s) ∧
+        l (ρ g w) * m (τ g z) * Φ (lastMatrixRow g) * (finitePlaceDetModule v g : ℂ) ^ s) ∧
       Integrable f (finitePlaceHyperspecialOrbitMeasure v n) ∧
       (∫ x, f x ∂finitePlaceHyperspecialOrbitMeasure v n) = 1 := by
   apply exists_equalRank_JPSS_unit_of_mass v ρ hρ l hl τ hτ m hm hcovl hcovm
@@ -594,7 +596,7 @@ theorem exists_equalRank_JPSS_unit_of_weil
       IsLocallyConstant Φ ∧ HasCompactSupport Φ ∧
       Function.support f ⊆ finitePlaceLeftUnipotentProjection v '' (finitePlaceIntegralSubgroup (n + 1) v : Set G[v,n]) ∧
       (∀ (g : G[v,n]) (s : ℂ), f (finitePlaceLeftUnipotentProjection v g) =
-        l (ρ g w) * m (τ g z) * Φ (lastMatrixRow g) * (‖g.val.det‖ : ℂ) ^ s) ∧
+        l (ρ g w) * m (τ g z) * Φ (lastMatrixRow g) * (finitePlaceDetModule v g : ℂ) ^ s) ∧
       Integrable f μ ∧ (∫ x, f x ∂μ) = 1 := by
   apply exists_equalRank_JPSS_unit_of_mass v ρ hρ l hl τ hτ m hm hcovl hcovm μ
   intro S hSo hS1 hSub
