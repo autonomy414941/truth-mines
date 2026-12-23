@@ -103,4 +103,35 @@ theorem integral_matrixEntry_eq_intertwiners [Measure.IsInvInvariant μ] {K : Ty
       exact ev.integral_comp_comm hi
     _ = _ := projectionEntry_eq_basis R.invariants B i j
 
+omit hρ
+
+section Inserted
+
+variable {E V H : Type*} [Fintype E] [DecidableEq E] [DecidableEq V] [Group H] [TopologicalSpace H]
+  (a : E → IrrepClass H) (s t : E → V) (v : V) (b : IrrepClass H)
+
+/-- Diagonal link action with the additional external representation. -/
+abbrev insertedRep :=
+  tensorUnitaryRep (vertexTensorRep a s t v) b.representative.matrices
+
+abbrev insertedInvariants := (euclideanMatrixRep (insertedRep a s t v b)).invariants
+abbrev insertedIndex := Fin (Module.finrank ℂ (insertedInvariants a s t v b))
+abbrev insertedBasis := stdOrthonormalBasis ℂ (insertedInvariants a s t v b)
+
+/-- The continuous, unintegrated matrix coefficient on a link with a source insertion. -/
+def insertedEntry (q r : VertexSlot a s t v) (i j : Fin b.dimension) : C(H, ℂ) :=
+  (finiteMatrixEntry (vertexTensorRep a s t v) (continuous_vertexTensorRep a s t v) q r) *
+    (finiteMatrixEntry b.representative.matrices b.representative.continuous_matrices i j)
+
+theorem integral_insertedEntry [IsTopologicalGroup H] [CompactSpace H] [MeasurableSpace H]
+    [BorelSpace H] (ν : Measure H) [IsProbabilityMeasure ν] [Measure.IsMulRightInvariant ν]
+    [Measure.IsInvInvariant ν] (q r : VertexSlot a s t v) (i j : Fin b.dimension) :
+    (∫ g : H, vertexTensorMatrix a s t v g q r * (b.representative.matrices g).1 i j ∂ν) =
+    ∑ k, (insertedBasis a s t v b k).1 (q,i) * star ((insertedBasis a s t v b k).1 (r,j)) :=
+  integral_matrixEntry_eq_intertwiners (insertedRep a s t v b)
+    (continuous_tensorUnitaryRep _ _ (continuous_vertexTensorRep a s t v)
+      b.representative.continuous_matrices) ν (insertedBasis a s t v b) (q,i) (r,j)
+
+end Inserted
+
 end TruthMines.Core.MeasureTheory.GaugeTheory.CompactGraph

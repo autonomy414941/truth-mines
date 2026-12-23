@@ -58,14 +58,10 @@ theorem observable_gauge_invariant (τ : LinkLabels L) (Q : SiteTensors τ) (U :
 
 abbrev Rows (m : Plaquette4D L → ℕ) := ∀ f, corners (spinAt m f)
 abbrev FaceSlot (m : Plaquette4D L → ℕ) (l : Link4D L) := VertexSlot (strands (spinAt m)) S T l
-abbrev joint (m : Plaquette4D L → ℕ) (τ : LinkLabels L) (l : Link4D L) :=
-  tensorUnitaryRep (vertexTensorRep (strands (spinAt m)) S T l) (τ l).representative.matrices
-abbrev invSpace (m : Plaquette4D L → ℕ) (τ : LinkLabels L) (l : Link4D L) :=
-  (euclideanMatrixRep (joint m τ l)).invariants
 abbrev Choice (m : Plaquette4D L → ℕ) (τ : LinkLabels L) :=
-  ∀ l : Link4D L, Fin (Module.finrank ℂ (invSpace m τ l))
+  ∀ l : Link4D L, insertedIndex (strands (spinAt m)) S T l (τ l)
 abbrev basis (m : Plaquette4D L → ℕ) (τ : LinkLabels L) (l : Link4D L) :=
-  stdOrthonormalBasis ℂ (invSpace m τ l)
+  insertedBasis (strands (spinAt m)) S T l (τ l)
 
 abbrev row (m : Plaquette4D L → ℕ) (i : Rows m) (l : Link4D L) : FaceSlot m l :=
   slot (spinAt m) (b 0) (b 1) (b 2) (b 3) (rows (spinAt m) i) l
@@ -77,9 +73,7 @@ abbrev Indices (m : Plaquette4D L → ℕ) (τ : LinkLabels L) := Rows m × Grap
 
 private def cm (m : Plaquette4D L → ℕ) (τ : LinkLabels L) (z : Indices m τ) (l : Link4D L) :
     C(SUN 2, ℂ) :=
-  finiteMatrixEntry (joint m τ l) (continuous_tensorUnitaryRep _ _
-    (continuous_vertexTensorRep _ _ _ _) (τ l).representative.continuous_matrices)
-    (row m z.1 l, (z.2 l).1) (col m z.1 l, (z.2 l).2)
+  insertedEntry (strands (spinAt m)) S T l (τ l) (row m z.1 l) (col m z.1 l) (z.2 l).1 (z.2 l).2
 
 abbrev val (m : Plaquette4D L → ℕ) (τ : LinkLabels L) (Q : SiteTensors τ)
     (k : Choice m τ) (z : Indices m τ) :=
@@ -118,12 +112,10 @@ theorem integral_with_insertion (m : Plaquette4D L → ℕ) (τ : LinkLabels L) 
     rw [integral_const_mul]
     change _ * (∫ U : Link4D L → SUN 2, ∏ l, cm m τ z l (U l) ∂Measure.pi (fun _ => sunHaar 2)) = _
     rw [integral_fintype_prod_eq_prod]
-    have hl (l : Link4D L) := integral_matrixEntry_eq_intertwiners (joint m τ l)
-      (continuous_tensorUnitaryRep _ _ (continuous_vertexTensorRep _ _ _ _)
-        (τ l).representative.continuous_matrices) (sunHaar 2) (basis m τ l)
-        (row m z.1 l,(z.2 l).1) (col m z.1 l,(z.2 l).2)
-    change _ * (∏ l : Link4D L, ∫ g, ((joint m τ l) g).1 (row m z.1 l,(z.2 l).1)
-      (col m z.1 l,(z.2 l).2) ∂sunHaar 2) = _
+    have hl (l : Link4D L) : (∫ g, cm m τ z l g ∂sunHaar 2) = ∑ k,
+        (basis m τ l k).1 (row m z.1 l,(z.2 l).1) * star ((basis m τ l k).1 (col m z.1 l,(z.2 l).2)) :=
+      integral_insertedEntry (strands (spinAt m)) S T l (τ l) (sunHaar 2)
+        (row m z.1 l) (col m z.1 l) (z.2 l).1 (z.2 l).2
     simp_rw [hl, Fintype.prod_sum, Finset.mul_sum]
   · intro z _
     exact (continuous_const.mul (continuous_finsetProd _ fun l _ =>

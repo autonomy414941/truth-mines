@@ -35,8 +35,8 @@ theorem weighted_coloring_expansion (β : ℝ) (hβ : 0 < β) (F : C(GaugeConfig
     simp only [M, norm_mul, Complex.norm_real]
     exact mul_le_mul_of_nonneg_left (F.norm_coe_le_norm U) (norm_nonneg _)
   have hI (j : Plaquette4D L → ℕ) : Integrable (M j) (configHaar 2 L) :=
-    ((hint j).norm.mul_const (‖F‖ : ℝ)).mono' ((Complex.ofRealCLM.continuous
-      .comp_aestronglyMeasurable (hint j).aestronglyMeasurable).mul F.continuous.aestronglyMeasurable)
+    ((hint j).norm.mul_const (‖F‖ : ℝ)).mono' ((Complex.ofRealCLM.continuous.comp_aestronglyMeasurable
+       (hint j).aestronglyMeasurable).mul F.continuous.aestronglyMeasurable)
       (Filter.Eventually.of_forall (hdom j))
   have hI' : Summable (fun j : Plaquette4D L → ℕ => ∫ U, ‖M j U‖ ∂configHaar 2 L) :=
     Summable.of_nonneg_of_le (fun j => integral_nonneg (fun U => norm_nonneg _)) (fun j => by

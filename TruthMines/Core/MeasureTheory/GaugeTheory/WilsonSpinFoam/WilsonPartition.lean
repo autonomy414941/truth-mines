@@ -143,7 +143,9 @@ theorem coloring_integrable_series (β : ℝ) (hβ : 0 < β) :
 theorem hasSum_coloringValue (β : ℝ) (hβ : 0 < β) (U : GaugeConfig 2 L) :
     HasSum (fun j : Plaquette4D L → ℕ => coloringValue β j U) (boltzmannWeight β U) := by
   rw [boltzmannWeight_eq_prod_wilsonPlaquetteKernel]
-  exact faceProduct_hasSum _ _ fun p : Plaquette4D L => raw_kernel hβ (plaquetteHolonomy U p)
+  unfold coloringValue
+  exact faceProduct_hasSum (fun p n => wilsonCharacterCoeff n β * spinCharacter n (plaquetteHolonomy U p))
+    (fun p => wilsonPlaquetteKernel β (plaquetteHolonomy U p)) (fun p => raw_kernel hβ (plaquetteHolonomy U p))
 
 /-- The full-projector form of Oeckl–Pfeiffer duality on the native periodic lattice
 for every positive coupling: every genuine spin appears, and all integrations

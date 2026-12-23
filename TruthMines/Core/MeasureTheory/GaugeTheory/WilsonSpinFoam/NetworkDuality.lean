@@ -111,7 +111,7 @@ theorem wilson_network_site_duality (β : ℝ) (hβ : 0 < β) (τ : LinkLabels L
   simp_rw [coloring_integral β hβ] at hs ha
   refine ⟨?_, ?_⟩
   · simpa only [wilsonExpectationC, div_eq_mul_inv] using hs.mul_right (partitionFunction 2 L β : ℂ)⁻¹
-  · simpa only [norm_div, div_eq_mul_inv] using ha.mul_right ‖(partitionFunction 2 L β : ℂ)‖⁻¹
+  · simpa only [div_eq_mul_inv, norm_mul, norm_inv] using ha.mul_right ‖(partitionFunction 2 L β : ℂ)‖⁻¹
 
 /-- Both numerator and denominator can be evaluated on the dual side, with a
 strictly nonzero denominator. This is the ratio of source equations (3.18) and (3.12). -/
