@@ -4,6 +4,7 @@ public import Mathlib.Algebra.Order.Antidiag.Pi
 public import Mathlib.Analysis.Asymptotics.Defs
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
+public import Mathlib.NumberTheory.LSeries.PrimesInAP
 public import TruthMines.Core.NumberTheory.Analytic.ThreePrimes.SingularSeries
 import Mathlib.NumberTheory.Chebyshev
 import TruthMines.Core.NumberTheory.Analytic.PrimeProgressions.CharacterSums

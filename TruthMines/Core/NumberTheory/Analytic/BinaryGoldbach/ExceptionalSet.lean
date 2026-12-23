@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.Analysis.Asymptotics.Defs
+public import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
 public import TruthMines.Core.NumberTheory.Analytic.BinaryGoldbach.SingularSeries
 import TruthMines.Core.NumberTheory.Analytic.BinaryGoldbach.MeanSquare
 import TruthMines.Core.NumberTheory.Analytic.ThreePrimes.Vinogradov
