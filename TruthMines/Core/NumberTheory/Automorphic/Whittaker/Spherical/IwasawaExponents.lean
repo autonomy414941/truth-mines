@@ -39,12 +39,7 @@ theorem iwasawaOrders_eq_of_factorization {g : Gv} {b : Bv} {k : Kv}
   funext i
   have hz := diagonalOrder_eq_zero_of_integral v (b⁻¹*z.val.1) hb i
   rw [map_mul,map_inv,Pi.mul_apply,Pi.inv_apply,v.ord_mul] at hz
-  have hx : v.ord ((upperBorelDiagonal n b i)⁻¹) =
-      -v.ord (upperBorelDiagonal n b i) := by
-    have h := v.ord_mul (upperBorelDiagonal n b i) ((upperBorelDiagonal n b i)⁻¹)
-    rw [mul_inv_cancel,v.ord_one] at h
-    omega
-  rw [hx] at hz
+  rw [v.ord_inv] at hz
   change v.ord (upperBorelDiagonal n z.val.1 i) = v.ord (upperBorelDiagonal n b i)
   omega
 
@@ -68,10 +63,12 @@ theorem iwasawaOrders_isLocallyConstant : IsLocallyConstant (iwasawaOrders (n :=
 
 private theorem ord_prod {T : Type*} (s : Finset T) (f : T → Fvˣ) :
     v.ord (∏ i ∈ s, f i) = ∑ i ∈ s, v.ord (f i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert i s hi hs => rw [Finset.prod_insert hi,Finset.sum_insert hi,v.ord_mul,hs]
+  calc
+    v.ord (∏ i ∈ s, f i) = (v.ordHom (∏ i ∈ s, f i)).toAdd := rfl
+    _ = (∏ i ∈ s, v.ordHom (f i)).toAdd :=
+      congrArg Multiplicative.toAdd (map_prod v.ordHom f s)
+    _ = ∑ i ∈ s, (v.ordHom (f i)).toAdd := toAdd_prod s _
+    _ = ∑ i ∈ s, v.ord (f i) := Finset.sum_congr rfl (fun _ _ => rfl)
 
 private theorem det_norm_le_one (k : Kv) :
     ‖(Matrix.GeneralLinearGroup.det k.val : Fv)‖ ≤ 1 := by

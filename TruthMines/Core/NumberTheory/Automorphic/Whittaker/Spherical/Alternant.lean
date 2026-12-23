@@ -1,10 +1,13 @@
 module
 
+public import TruthMines.Core.NumberTheory.Automorphic.Intertwining.Smooth.Parameters
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.SchurTriangular
 
 /-! # Alternant -/
 
 @[expose] public section
+
+open TruthMines.Core.NumberTheory.Automorphic.Intertwining.Smooth (descentExponents)
 
 open Matrix
 open scoped BigOperators
@@ -21,7 +24,12 @@ def alternantMatrix (m : Fin n → ℤ) : Matrix (Fin n) (Fin n) ℂ :=
 
 def alternant (m : Fin n → ℤ) : ℂ := (alternantMatrix α m).det
 
-def staircase (i : Fin n) : ℤ := ((n : ℤ)-1-i.val)
+def staircase (i : Fin n) : ℤ := (descentExponents i : ℤ)
+
+private theorem staircase_eq (i : Fin n) : staircase i = (n : ℤ) - 1 - i.val := by
+  have hi := i.isLt
+  simp only [staircase,descentExponents]
+  omega
 
 def centeredAlternant (m : Fin n → ℤ) : ℂ := alternant α (m+staircase)
 
@@ -101,7 +109,7 @@ theorem centeredAlternant_add_eq_zero_of_ascent (m : Fin n → ℤ) (hm : Antito
     by_cases hx : x ∈ J <;> simp [stepTuple,hx]
   change m i + stepTuple J i < m j + stepTuple J j at ha
   have he : ((m + stepTuple J)+staircase (n := n)) i = ((m+stepTuple J)+staircase (n := n)) j := by
-    change m i+stepTuple J i+((n:ℤ)-1-i.val) = m j+stepTuple J j+((n:ℤ)-1-j.val)
+    simp only [Pi.add_apply,staircase_eq]
     have hi' := hs i
     have hj' := hs j
     omega

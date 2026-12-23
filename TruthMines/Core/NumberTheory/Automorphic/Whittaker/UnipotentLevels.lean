@@ -175,7 +175,7 @@ private theorem contraction_preserves_entries (m : ℕ) (g : U)
     exact (Place.fin v).subring.mul_mem ((Place.fin v).subring.pow_mem hπ _) (hg i j)
   · exact below_entry_integral v _ (le_of_not_gt h)
 
-private theorem integral_longest_iff (g : U) :
+theorem integral_longest_iff (g : U) :
     g ∈ Kint ↔ (∀ i j : Fin n, g.val.val i j ∈ O) ∧ ∀ i j : Fin n, (g⁻¹).val.val i j ∈ O := by
   change g.val ∈ integralSubgroup n O ↔ _
   rw [integralSubgroup_eq_matrix_units,Submonoid.mem_units_iff]

@@ -91,10 +91,8 @@ theorem sphericalWhittaker_torus_eq_zero_of_adjacent_ascent (ψ : Nv →* ℂˣ)
   let d := torusDiagonal v m
   let u := upperUnipotentRoot hij.lt x
   have hn : ‖π ^ (m j-m i) * x‖ ≤ 1 := by
-    have hπ : ‖π‖ = v.step⁻¹ := by
-      simpa only [v.ord_uniformizer,_root_.zpow_neg_one] using v.norm_eq v.uniformizer
     have hstep : 0 < v.step := lt_trans zero_lt_one v.one_lt_step
-    rw [norm_mul,norm_zpow,hπ]
+    rw [norm_mul,norm_zpow,Whittaker.Exhaustion.uniformizer_norm v]
     have hp := zpow_le_zpow_right_of_le_one₀ (a := v.step⁻¹) (inv_pos.mpr hstep)
       (inv_le_one_of_one_le₀ v.one_lt_step.le) (show (1 : ℤ) ≤ m j - m i from by omega)
     rw [zpow_one] at hp

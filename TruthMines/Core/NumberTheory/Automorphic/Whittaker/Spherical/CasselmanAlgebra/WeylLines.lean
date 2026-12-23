@@ -4,6 +4,7 @@ public import TruthMines.Core.NumberTheory.Automorphic.PrincipalSeries
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.CasselmanAlgebra.LaurentLines
 public import Mathlib.GroupTheory.Perm.Sign
 public import Mathlib.Tactic.LinearCombination
+import TruthMines.Core.NumberTheory.Automorphic.Intertwining.SimpleRoots
 import TruthMines.Core.NumberTheory.Automorphic.Intertwining.Smooth.RootLevels
 
 /-! # Weyl Lines -/
@@ -53,36 +54,6 @@ theorem denominator_ne_zero (c : ℂ) (hc : ‖c‖ < 1)
     (a : Fin n → ℂ) (ha : ∀ i, ‖a i‖ = 1) : denominator c a ≠ 0 :=
   Finset.prod_ne_zero_iff.mpr (fun p _ => rootFactor_ne_zero c hc a ha p)
 
-private def pairPerm (w : Equiv.Perm (Fin n)) (p : Fin n × Fin n) : Fin n × Fin n :=
-  (w p.1,w p.2)
-
-private theorem pairPerm_swap_mem_erase {i j : Fin n} (hij : i.val+1 = j.val)
-    {p : Fin n × Fin n} (hp : p ∈ (positiveRootPairs n).erase (i,j)) :
-    pairPerm (Equiv.swap i j) p ∈ (positiveRootPairs n).erase (i,j) := by
-  obtain ⟨a,b⟩ := p
-  simp only [Finset.mem_erase,mem_positiveRootPairs,pairPerm] at hp ⊢
-  obtain ⟨hne,hab⟩ := hp
-  have hj : i < j := show i.val < j.val by omega
-  constructor
-  · intro he
-    have ha' : Equiv.swap i j a = i := congrArg Prod.fst he
-    have hb' : Equiv.swap i j b = j := congrArg Prod.snd he
-    have ha : a=j := by simpa using congrArg (Equiv.swap i j) ha'
-    have hb : b=i := by simpa using congrArg (Equiv.swap i j) hb'
-    exact (not_lt_of_ge hj.le) (ha ▸ hb ▸ hab)
-  · have hh : ¬(a.val=i.val ∧ b.val=j.val) := fun he =>
-      hne (Prod.ext (Fin.ext he.1) (Fin.ext he.2))
-    have hab' : a.val < b.val := hab
-    change (Equiv.swap i j a).val < (Equiv.swap i j b).val
-    by_cases h1 : a=i <;> by_cases h2 : a=j <;> by_cases h3 : b=i <;> by_cases h4 : b=j <;>
-      simp only [Equiv.swap_apply_def,h1,h2,h3,h4,hj.ne,hj.ne.symm,ite_true,ite_false] <;>
-      simp only [Fin.ext_iff] at h1 h2 h3 h4 <;> omega
-
-private theorem pairPerm_swap_involutive (i j : Fin n) :
-    Function.Involutive (pairPerm (Equiv.swap i j)) := by
-  rintro ⟨a,b⟩
-  simp [pairPerm]
-
 private theorem rootPart_eq_split (c : ℂ) (a : Fin n → ℂ) (i j : Fin n) (hij : i < j) :
     denominator c a = rootFactor c a (i,j) *
         ∏ p ∈ (positiveRootPairs n).erase (i,j), rootFactor c a p := by
@@ -92,17 +63,10 @@ private theorem swapped_remaining_roots (c : ℂ) (a : Fin n → ℂ) (i j : Fin
     (hij : i.val+1 = j.val) :
     (∏ p ∈ (positiveRootPairs n).erase (i,j), rootFactor c (a ∘ Equiv.swap i j) p) =
       ∏ p ∈ (positiveRootPairs n).erase (i,j), rootFactor c a p := by
-  classical
-  apply Finset.prod_bij (fun p _ => pairPerm (Equiv.swap i j) p)
-  · intro p hp
-    exact pairPerm_swap_mem_erase hij hp
-  · intro p hp q hq h
-    exact (pairPerm_swap_involutive i j).injective h
-  · intro p hp
-    exact ⟨pairPerm (Equiv.swap i j) p,pairPerm_swap_mem_erase hij hp,
-      pairPerm_swap_involutive i j p⟩
-  · intro p _
-    rfl
+  let t := Equiv.swap i j
+  let e := Equiv.prodCongr t t
+  exact Finset.prod_equiv e (fun p => (Intertwining.swapPair_mem_erase hij p).symm)
+    (fun _ _ => rfl)
 
 private theorem simple_relation_of_unit_circle (c : ℂ) (F : (Fin n → ℂ) → ℂ)
     (hF : HasLaurentLines F) (i j : Fin n) (hij : i ≠ j)

@@ -164,16 +164,10 @@ private theorem openCell_integral_mk_eq (ψ : U →* ℂˣ)
       whittakerCoinvariantsEquiv v α ψ hψ (principalCoinvariantMk v α ψ f.val) :=
   (whittakerFunctional_openCell v α ψ hψ f).symm
 
-private theorem subs_in_ker_of_eq_mk {V : Type*} [AddCommGroup V] [Module ℂ V]
-    (P : Submodule ℂ V) {f g : V} (h : P.mkQ f = P.mkQ g) : f-g ∈ P := by
-  apply (Submodule.Quotient.mk_eq_zero P).mp
-  change P.mkQ (f-g) = 0
-  rw [map_sub,h,sub_self]
-
 private theorem principal_sub_in_ker (ψ : U →* ℂˣ) (f g : Vπ)
     (h : principalCoinvariantMk v α ψ f = principalCoinvariantMk v α ψ g) :
     f-g ∈ Coinvariants.ker (G := U) (V := Vπ) (twistedSeries v α ψ) :=
-  subs_in_ker_of_eq_mk (Coinvariants.ker (G := U) (V := Vπ) (twistedSeries v α ψ)) h
+  (Submodule.Quotient.eq (Coinvariants.ker (G := U) (V := Vπ) (twistedSeries v α ψ))).mp h
 
 theorem whittakerFunctional_eventually_partialIntegral (ψ : U →* ℂˣ)
     (hopen : IsOpen (ψ.ker : Set U)) (hψ : SmoothGeneric ψ) (f : Vπ) :

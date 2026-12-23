@@ -92,10 +92,12 @@ theorem ray_rev_add (i : Fin n) : descentExponents i + descentExponents i.rev = 
 
 private theorem zpow_sum_finset {T : Type*} (S : Finset T) (e : T → ℤ)
     {t : ℂ} (ht : t ≠ 0) : t^(∑ i ∈ S, e i) = ∏ i ∈ S, t^e i := by
-  classical
-  induction S using Finset.induction_on with
-  | empty => simp
-  | insert i S hi ih => rw [Finset.sum_insert hi, Finset.prod_insert hi,zpow_add₀ ht,ih]
+  let u := Units.mk0 t ht
+  have he : (zpowersHom ℂˣ u) (Multiplicative.ofAdd (∑ i ∈ S, e i)) =
+      ∏ i ∈ S, (zpowersHom ℂˣ u) (Multiplicative.ofAdd (e i)) := by
+    rw [ofAdd_sum,map_prod]
+  simpa only [map_prod,zpowersHom_apply,toAdd_ofAdd,Units.coeHom_apply,Units.val_zpow_eq_zpow_val,
+    u,Units.val_mk0] using congrArg (Units.coeHom ℂ) he
 
 def monomialValue (e : Exponent n) (a : Fin n → ℂ) : ℂ := ∏ i, a i ^ e i
 

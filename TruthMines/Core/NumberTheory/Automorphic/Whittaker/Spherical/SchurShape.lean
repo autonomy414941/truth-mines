@@ -5,11 +5,13 @@ public import Mathlib.LinearAlgebra.Vandermonde
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.Alternant
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.CasselmanAlgebra.LaurentLines
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.SchurCharacter
+import Mathlib.Order.Fin.Basic
 
 /-! # Schur Shape -/
 
 @[expose] public section
 
+open TruthMines.Core.NumberTheory.Automorphic.Intertwining.Smooth (descentExponents)
 open scoped BigOperators
 
 set_option autoImplicit false
@@ -65,13 +67,16 @@ theorem schurTriangular_bialternant (s : SchurPartition n) :
         rw [← castShape_addStrip,castShape_antitone]
         exact hI
       by_contra hval
-      apply hn (antitone_if_no_adjacent_ascent _ ?_)
-      intro i j hij
-      by_contra hh
-      have ha : (castShape p + stepTuple I.val) i < (castShape p + stepTuple I.val) j :=
-        lt_of_not_ge hh
-      exact hval (centeredAlternant_add_eq_zero_of_ascent α (castShape p)
-        ((castShape_antitone _).mpr hp) I.val hij ha)
+      have hstep (i j : Fin n) (hij : IsSimpleRoot i j) :
+          (castShape p + stepTuple I.val) j ≤ (castShape p + stepTuple I.val) i := by
+        by_contra hh
+        exact hval (centeredAlternant_add_eq_zero_of_ascent α (castShape p)
+          ((castShape_antitone _).mpr hp) I.val hij (lt_of_not_ge hh))
+      apply hn
+      cases n with
+      | zero => exact fun i => Fin.elim0 i
+      | succ n =>
+        exact Fin.antitone_iff_succ_le.mpr (fun i => hstep i.castSucc i.succ rfl)
   have hh := eq_eval_schurTriangular_of_pieri (fun i => (α i : ℂ)) F hzero hP s
   have hs : F s.val = centeredAlternant α (castShape s.val) := ite_eq_left s.property
   have h0 : F 0 = centeredAlternant α 0 := by
@@ -82,7 +87,7 @@ theorem schurTriangular_bialternant (s : SchurPartition n) :
 
 /-- The usual alternant determinant before evaluation at a tuple. -/
 def polynomialAlternant (m : Fin n → ℕ) : MvPolynomial (Fin n) ℂ :=
-  (Matrix.of fun i j : Fin n => MvPolynomial.X i ^ (m j + (n-1-j.val))).det
+  (Matrix.of fun i j : Fin n => MvPolynomial.X i ^ (m j + descentExponents j)).det
 
 private theorem eval_polynomialAlternant (m : Fin n → ℕ) :
     ev (polynomialAlternant m) = centeredAlternant α (castShape m) := by
@@ -90,13 +95,10 @@ private theorem eval_polynomialAlternant (m : Fin n → ℕ) :
   rw [RingHom.map_det]
   congr 1
   ext i j
-  change ev (MvPolynomial.X i ^ (m j+(n-1-j.val))) =
+  change ev (MvPolynomial.X i ^ (m j + descentExponents j)) =
     (α i : ℂ)^(castShape m j + staircase j)
   rw [map_pow,MvPolynomial.eval_X,← zpow_natCast]
-  congr 1
-  change ((m j + (n-1-j.val) : ℕ) : ℤ) = (m j : ℤ)+((n:ℤ)-1-j.val)
-  have hj := j.isLt
-  omega
+  simp [castShape,staircase,Nat.cast_add]
 
 theorem schurTriangular_polynomial_bialternant (s : SchurPartition n) :
     polynomialAlternant s.val = polynomialAlternant 0 * schurTriangular s := by
@@ -115,10 +117,10 @@ theorem schurTriangular_polynomial_bialternant (s : SchurPartition n) :
 private theorem polynomialAlternant_zero_ne_zero :
     polynomialAlternant (0 : Fin n → ℕ) ≠ 0 := by
   let V := Matrix.vandermonde (MvPolynomial.X : Fin n → MvPolynomial (Fin n) ℂ)
-  have hM : Matrix.of (fun i j : Fin n => MvPolynomial.X i ^ ((0 : Fin n → ℕ) j + (n-1-j.val))) =
+  have hM : Matrix.of (fun i j : Fin n => MvPolynomial.X i ^ ((0 : Fin n → ℕ) j + descentExponents j)) =
       V.submatrix id Fin.revPerm := by
     ext i j : 1
-    simp [V,Matrix.vandermonde,Fin.val_rev,Nat.sub_sub,Nat.add_comm]
+    simp [V,Matrix.vandermonde,descentExponents,Fin.val_rev,Nat.sub_sub,Nat.add_comm]
   rw [polynomialAlternant,hM,Matrix.det_permute']
   have hV : V.det ≠ 0 := Matrix.det_vandermonde_ne_zero_iff.mpr MvPolynomial.X_injective
   exact mul_ne_zero (by exact_mod_cast (Equiv.Perm.sign (Fin.revPerm (n := n))).ne_zero) hV

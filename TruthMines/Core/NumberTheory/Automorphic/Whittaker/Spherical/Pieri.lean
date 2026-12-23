@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Core.NumberTheory.Arith.Place.RelativeLemmas
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.PieriCosets
+import Mathlib.Order.Fin.Basic
 
 /-! # Pieri -/
 
@@ -76,32 +77,18 @@ private theorem torus_value_eq (ψ : Nv →* ℂˣ) (hψ : SmoothGeneric ψ) (m 
   unfold normalizedTorusValue
   rw [mul_comm,div_mul_cancel₀ _ (torusHalf_ne_zero v m)]
 
-theorem antitone_if_no_adjacent_ascent (m : Fin n → ℤ)
-    (h : ∀ i j : Fin n, IsSimpleRoot i j → m j ≤ m i) : Antitone m := by
-  intro i j hij
-  have aux (k : ℕ) : ∀ (hk : k<n), i.val≤k → m ⟨k,hk⟩ ≤ m i := by
-    induction k with
-    | zero =>
-      intro hk hik
-      have hi : (⟨0,hk⟩ : Fin n) = i := Fin.ext (Nat.eq_zero_of_le_zero hik).symm
-      rw [hi]
-    | succ k ih =>
-      intro hk hik
-      by_cases hEq : i.val = k+1
-      · rw [show (⟨k+1,hk⟩ : Fin n) = i from Fin.ext hEq.symm]
-      · have hk' : k<n := Nat.lt_of_succ_lt hk
-        have hstep := h ⟨k,hk'⟩ ⟨k+1,hk⟩ rfl
-        exact hstep.trans (ih hk' (by omega))
-  exact aux j.val j.isLt hij
-
 theorem normalizedTorusValue_non_dominant (ψ : Nv →* ℂˣ) (hψ : IsConductorZero v ψ)
     (m : Fin n → ℤ) (hm : ¬ Antitone m) : normalizedTorusValue v α ψ hψ.smoothGeneric m = 0 := by
   by_contra h
-  apply hm (antitone_if_no_adjacent_ascent m ?_)
-  intro i j hij
-  by_contra hle
-  have hzero := sphericalWhittaker_torus_eq_zero_of_adjacent_ascent v α ψ hψ m hij (lt_of_not_ge hle)
-  exact h (by unfold normalizedTorusValue; rw [hzero,zero_div])
+  have hstep (i j : Fin n) (hij : IsSimpleRoot i j) : m j ≤ m i := by
+    by_contra hle
+    have hzero := sphericalWhittaker_torus_eq_zero_of_adjacent_ascent v α ψ hψ m hij (lt_of_not_ge hle)
+    exact h (by unfold normalizedTorusValue; rw [hzero,zero_div])
+  apply hm
+  cases n with
+  | zero => exact fun i => Fin.elim0 i
+  | succ n =>
+    exact Fin.antitone_iff_succ_le.mpr (fun i => hstep i.castSucc i.succ rfl)
 
 theorem minusculeWhittaker_pieri (ψ : Nv →* ℂˣ) (hψ : IsConductorZero v ψ)
     (m : Fin n → ℤ) (hm : Antitone m) (I : Finset (Fin n)) :

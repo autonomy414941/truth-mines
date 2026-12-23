@@ -47,9 +47,7 @@ theorem torusDiagonal_mul (m l : Fin n → ℤ) :
 
 private theorem integrality_of_unit_power_nonneg {δ : ℤ} (hδ : 0 ≤ δ) : π^δ ∈ O := by
   have hπ : π ∈ O := Local.mem_integers.mpr (by
-    have hn : ‖π‖ = v.step⁻¹ := by
-      simpa only [v.ord_uniformizer,_root_.zpow_neg_one] using v.norm_eq v.uniformizer
-    rw [hn]
+    rw [uniformizer_norm v]
     exact inv_le_one_of_one_le₀ v.one_lt_step.le)
   obtain ⟨k,rfl⟩ := Int.eq_ofNat_of_zero_le hδ
   rw [zpow_natCast]
@@ -76,13 +74,8 @@ private theorem conj_dominant_entries (m : Fin n → ℤ) (hm : Antitone m) (u :
 
 theorem conj_dominant_integral (m : Fin n → ℤ) (hm : Antitone m)
     (u : Nv) (hu : u ∈ Nint) : diagConjUpper v (torusUnits v m) u ∈ Nint := by
-  have int_iff (g : Nv) : g ∈ Nint ↔
-      (∀ i j : Fin n, g.val.val i j ∈ O) ∧ ∀ i j : Fin n, (g⁻¹).val.val i j ∈ O := by
-    change g.val ∈ integralSubgroup n O ↔ _
-    rw [integralSubgroup_eq_matrix_units,Submonoid.mem_units_iff]
-    rfl
-  obtain ⟨h,h'⟩ := (int_iff u).mp hu
-  apply (int_iff _).mpr
+  obtain ⟨h,h'⟩ := (integral_longest_iff v u).mp hu
+  apply (integral_longest_iff v _).mpr
   refine ⟨conj_dominant_entries v m hm u h,?_⟩
   rw [← map_inv]
   exact conj_dominant_entries v m hm u⁻¹ h'

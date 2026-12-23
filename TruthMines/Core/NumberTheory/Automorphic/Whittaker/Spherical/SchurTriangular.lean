@@ -129,7 +129,7 @@ abbrev StripSet (r : ℕ) := {I : Finset (Fin n) // I.card = r}
 
 /-- The triangular Pieri recurrence decreases weighted shape rank. -/
 noncomputable def schurTriangular (shape : SchurPartition n) : MvPolynomial (Fin n) ℂ :=
-  if h0 : shape.val = 0 then 1 else
+  if _h0 : shape.val = 0 then 1 else
   let p : SchurPartition n := ⟨peelShape shape.val,antitone_peel shape.property⟩
   let J := schurRows shape.val
   MvPolynomial.esymm (Fin n) ℂ J.card * schurTriangular p -
@@ -138,7 +138,7 @@ noncomputable def schurTriangular (shape : SchurPartition n) : MvPolynomial (Fin
       then schurTriangular ⟨addStrip p.val I.val,hI.2⟩ else 0
 termination_by shapeRank shape.val
 decreasing_by
-  · exact rank_peel_lt shape.val h0
+  · exact rank_peel_lt shape.val _h0
   · exact rank_addStrip_peel_lt shape.val shape.property I.val I.property hI.1
 
 end Spherical

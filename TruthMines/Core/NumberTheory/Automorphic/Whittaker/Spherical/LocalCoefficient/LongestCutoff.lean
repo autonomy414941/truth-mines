@@ -61,9 +61,7 @@ theorem upperUnipotentRoot_mem_level_iff {i j : Fin n} (h : IsSimpleRoot i j)
     upperUnipotentRoot h.lt t ∈ unipotentLevel v m ↔ t ∈ rootCutoff v m := by
   change contraction v m (upperUnipotentRoot h.lt t) ∈ Nint ↔ ‖t‖ ≤ v.step^m
   rw [contraction_simpleRoot v h t m,upperUnipotentRoot_mem_integral_iff,norm_mul,norm_pow]
-  have hπ : ‖π‖ = v.step⁻¹ := by
-    simpa only [v.ord_uniformizer,_root_.zpow_neg_one] using v.norm_eq v.uniformizer
-  rw [hπ,inv_pow,inv_mul_le_iff₀ (pow_pos v.step_pos _),mul_one]
+  rw [uniformizer_norm v,inv_pow,inv_mul_le_iff₀ (pow_pos v.step_pos _),mul_one]
 
 theorem longSplit_level_iff_of_integral_base {i j : Fin n} (h : IsSimpleRoot i j)
     (t : Fv) (z : inversionUnipotent Fv (removeSimple i j))
