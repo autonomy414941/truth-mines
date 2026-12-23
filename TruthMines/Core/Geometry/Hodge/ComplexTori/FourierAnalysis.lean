@@ -275,6 +275,8 @@ theorem coefficient_translate (m : d → ℤ) (f : UnitAddTorus d → F) (y : Un
       rw [smul_comm (mFourier (-m) x) (mFourier m y)]
     _ = _ := integral_smul _ _
 
+/-- Directional differentiation identity for Fourier coefficients on `UnitAddTorus d` along a
+translate curve `γ` with `γ 0 = 0` and character derivative `lam` at `0`. -/
 public theorem coefficient_derivative_of_translate (m : d → ℤ) {f f₁ : UnitAddTorus d → F}
     (hf : Continuous f) (hf₁ : Continuous f₁) {γ : ℝ → UnitAddTorus d}
     (hγ₀ : γ 0 = 0) {lam : ℂ}

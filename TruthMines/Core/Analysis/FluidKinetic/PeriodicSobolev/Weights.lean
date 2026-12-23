@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Core.Geometry.TorusSpectralDual
 
+import Mathlib.Analysis.MeanInequalitiesPow
 import Mathlib.Analysis.PSeries
 import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Activation.Arch.Summable
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
@@ -242,23 +243,12 @@ private theorem add_rpow_le_const {a b s : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (h
       _ = 1 * (a ^ s + b ^ s) := (one_mul _).symm
       _ ≤ sobolevSubaddConst s * (a ^ s + b ^ s) :=
           mul_le_mul_of_nonneg_right (one_le_sobolevSubaddConst s) (by positivity)
-  · have h1' : 1 ≤ s := le_of_not_ge h1
-    have hconv : ((a + b) / 2) ^ s ≤ (a ^ s + b ^ s) / 2 := by
-      have h := convexOn_rpow h1'
-      have hmem := h.2 (Set.mem_Ici.mpr ha) (Set.mem_Ici.mpr hb)
-        (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num)
-      simpa only [smul_eq_mul,
-        show (1 / 2 : ℝ) * a + 1 / 2 * b = (a + b) / 2 by ring,
-        show (1 / 2 : ℝ) * a ^ s + 1 / 2 * b ^ s = (a ^ s + b ^ s) / 2 by ring] using hmem
-    have h2pow : (2 : ℝ) ^ s = 2 * (2 : ℝ) ^ (s - 1) := by
-      conv_lhs => rw [show s = 1 + (s - 1) by ring]
-      rw [Real.rpow_add two_pos, Real.rpow_one]
+  · have hnn := NNReal.rpow_add_le_mul_rpow_add_rpow (⟨a, ha⟩ : NNReal) (⟨b, hb⟩ : NNReal)
+      (le_of_not_ge h1)
     have hmain : (a + b) ^ s ≤ (2 : ℝ) ^ (s - 1) * (a ^ s + b ^ s) := by
-      rw [Real.div_rpow (by linarith) zero_le_two] at hconv
-      have h2pos : (0 : ℝ) < (2 : ℝ) ^ s := Real.rpow_pos_of_pos two_pos s
-      have hmul := mul_le_mul_of_nonneg_left hconv h2pos.le
-      rw [mul_div_cancel₀ _ h2pos.ne', h2pow] at hmul
-      linarith
+      have hcoe := NNReal.coe_le_coe.mpr hnn
+      simp only [NNReal.coe_rpow, NNReal.coe_mul, NNReal.coe_add, NNReal.coe_ofNat] at hcoe
+      exact hcoe
     exact hmain.trans (mul_le_mul_of_nonneg_right (le_max_right _ _) (by positivity))
 
 /-- Subadditivity of `sobolevWeight` for nonnegative Sobolev index `0 ≤ s`:

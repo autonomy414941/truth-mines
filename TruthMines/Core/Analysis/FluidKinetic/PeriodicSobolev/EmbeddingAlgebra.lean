@@ -244,14 +244,9 @@ private theorem norm_freqLinear_le (k : Fin d → ℤ) :
 
 private theorem mFourier_torusProj_eq_exp (k : Fin d → ℤ) (x : Space d) :
     UnitAddTorus.mFourier k (torusProj x) = Complex.exp (freqLinear k x) := by
-  simp only [UnitAddTorus.mFourier, ContinuousMap.coe_mk, torusProj_apply,
-    fourier_coe_apply, Complex.ofReal_one, div_one, ← Complex.exp_sum, freqLinear_apply]
-  congr 1
-  simp only [PiLp.inner_apply, RCLike.inner_apply, conj_trivial, torusFreq_apply,
-    Complex.ofReal_sum, Finset.sum_mul]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  push_cast
-  ring
+  have h := TruthMines.Core.TorusSpectralDual.mFourier_torusProj_scaled (-1) k x
+  norm_num at h
+  simpa only [torusFreq, freqLinear_apply] using h
 
 private theorem contDiff_mFourier_torusProj (k : Fin d → ℤ) (N : WithTop ℕ∞) :
     ContDiff ℝ N (fun x : Space d => UnitAddTorus.mFourier k (torusProj x)) := by
@@ -323,6 +318,21 @@ private theorem norm_iteratedFDeriv_mFourier_torusProj_le (k : Fin d → ℤ) (j
         gcongr
         exact norm_freqLinear_le k
 
+private theorem norm_iteratedFDeriv_term_le {k q : ℕ} (c : ℂ) (m : Fin d → ℤ)
+    (y : Space d) (hq : q ≤ k) :
+    ‖iteratedFDeriv ℝ q (fun z => c • UnitAddTorus.mFourier m (torusProj z)) y‖ ≤
+      sobolevWeight (q : ℝ) m * ‖c‖ := by
+  have hq_wt : (q : WithTop ℕ∞) ≤ (k : WithTop ℕ∞) := by exact_mod_cast hq
+  change ‖iteratedFDeriv ℝ q (c • fun z => UnitAddTorus.mFourier m (torusProj z)) y‖ ≤ _
+  rw [iteratedFDeriv_const_smul_apply ((contDiff_mFourier_torusProj m k).of_le hq_wt).contDiffAt,
+    norm_smul]
+  calc ‖c‖ * ‖iteratedFDeriv ℝ q (fun z => UnitAddTorus.mFourier m (torusProj z)) y‖
+      ≤ ‖c‖ * ‖torusFreq m‖ ^ q := by
+        gcongr; exact norm_iteratedFDeriv_mFourier_torusProj_le m q y
+    _ ≤ ‖c‖ * sobolevWeight (q : ℝ) m := by
+        gcongr; exact norm_torusFreq_pow_le_sobolevWeight q m
+    _ = sobolevWeight (q : ℝ) m * ‖c‖ := mul_comm _ _
+
 /-- **Sobolev `C^k` Embedding Theorem**: if `(d : ℝ) + 2 * (k : ℝ) < 2 * s`, the periodic
 function `liftReal hs f : ℝ^d → ℂ` is `ContDiff ℝ k`. -/
 theorem contDiff_liftReal (hs : (d : ℝ) < 2 * s) {k : ℕ} (hk : (d : ℝ) + 2 * (k : ℝ) < 2 * s)
@@ -341,19 +351,7 @@ theorem contDiff_liftReal (hs : (d : ℝ) < 2 * s) {k : ℕ} (hk : (d : ℝ) + 2
     have hr : (d : ℝ) < 2 * (s - (j : ℝ)) := by linarith
     exact (summable_weight_mul_norm_coeff hr f).congr fun m => by
       congr 2; ring
-  · have hj_wt : (j : WithTop ℕ∞) ≤ (k : WithTop ℕ∞) := by
-      exact_mod_cast (ENat.natCast_le_natCast.mp hj)
-    change ‖iteratedFDeriv ℝ j (f.coeff m • fun y => UnitAddTorus.mFourier m (torusProj y)) x‖ ≤ _
-    rw [iteratedFDeriv_const_smul_apply ((contDiff_mFourier_torusProj m k).of_le hj_wt).contDiffAt,
-      norm_smul]
-    calc ‖f.coeff m‖ * ‖iteratedFDeriv ℝ j (fun y => UnitAddTorus.mFourier m (torusProj y)) x‖
-        ≤ ‖f.coeff m‖ * ‖torusFreq m‖ ^ j := by
-          gcongr
-          exact norm_iteratedFDeriv_mFourier_torusProj_le m j x
-      _ ≤ ‖f.coeff m‖ * sobolevWeight (j : ℝ) m := by
-          gcongr
-          exact norm_torusFreq_pow_le_sobolevWeight j m
-      _ = sobolevWeight (j : ℝ) m * ‖f.coeff m‖ := mul_comm _ _
+  · exact norm_iteratedFDeriv_term_le (f.coeff m) m x (by exact_mod_cast hj)
 
 /-- Explicit `C^j` derivative bound for `j ≤ k` under `(d : ℝ) + 2 * (k : ℝ) < 2 * s`. -/
 theorem norm_iteratedFDeriv_liftReal_le (hs : (d : ℝ) < 2 * s) {k j : ℕ}
@@ -368,19 +366,8 @@ theorem norm_iteratedFDeriv_liftReal_le (hs : (d : ℝ) < 2 * s) {k j : ℕ}
   have hr : (d : ℝ) < 2 * (s - (j : ℝ)) := by linarith
   have hbound : ∀ (q : ℕ) (m : Fin d → ℤ) (y : Space d), (q : ℕ∞) ≤ (k : ℕ∞) →
       ‖iteratedFDeriv ℝ q (fun z => f.coeff m • UnitAddTorus.mFourier m (torusProj z)) y‖ ≤
-        sobolevWeight (q : ℝ) m * ‖f.coeff m‖ := by
-    intro q m y hq
-    have hq_wt : (q : WithTop ℕ∞) ≤ (k : WithTop ℕ∞) := by
-      exact_mod_cast (ENat.natCast_le_natCast.mp hq)
-    change ‖iteratedFDeriv ℝ q (f.coeff m • fun z => UnitAddTorus.mFourier m (torusProj z)) y‖ ≤ _
-    rw [iteratedFDeriv_const_smul_apply ((contDiff_mFourier_torusProj m k).of_le hq_wt).contDiffAt,
-      norm_smul]
-    calc ‖f.coeff m‖ * ‖iteratedFDeriv ℝ q (fun z => UnitAddTorus.mFourier m (torusProj z)) y‖
-        ≤ ‖f.coeff m‖ * ‖torusFreq m‖ ^ q := by
-          gcongr; exact norm_iteratedFDeriv_mFourier_torusProj_le m q y
-      _ ≤ ‖f.coeff m‖ * sobolevWeight (q : ℝ) m := by
-          gcongr; exact norm_torusFreq_pow_le_sobolevWeight q m
-      _ = sobolevWeight (q : ℝ) m * ‖f.coeff m‖ := mul_comm _ _
+        sobolevWeight (q : ℝ) m * ‖f.coeff m‖ := fun q m y hq =>
+    norm_iteratedFDeriv_term_le (f.coeff m) m y (by exact_mod_cast hq)
   have hv_sum : ∀ q : ℕ, (q : ℕ∞) ≤ (k : ℕ∞) →
       Summable (fun m : Fin d → ℤ => sobolevWeight (q : ℝ) m * ‖f.coeff m‖) := fun q hq => by
     have hq_real : (q : ℝ) ≤ (k : ℝ) := by exact_mod_cast hq
