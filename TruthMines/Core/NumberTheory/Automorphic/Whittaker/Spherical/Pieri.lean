@@ -86,7 +86,7 @@ private theorem torus_value_eq (ψ : Nv →* ℂˣ) (hψ : SmoothGeneric ψ) (m 
   unfold normalizedTorusValue
   rw [mul_comm,div_mul_cancel₀ _ (torusHalf_ne_zero v m)]
 
-private theorem antitone_if_no_adjacent_ascent (m : Fin n → ℤ)
+theorem antitone_if_no_adjacent_ascent (m : Fin n → ℤ)
     (h : ∀ i j : Fin n, IsSimpleRoot i j → m j ≤ m i) : Antitone m := by
   intro i j hij
   have aux (k : ℕ) : ∀ (hk : k<n), i.val≤k → m ⟨k,hk⟩ ≤ m i := by
