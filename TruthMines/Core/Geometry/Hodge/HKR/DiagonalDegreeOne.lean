@@ -26,28 +26,31 @@ universe u
 namespace DiagonalDegreeOne
 variable (R A : Type u) [CommRing R] [CommRing A] [Algebra R A]
 
-/-- Diagonal multiplication as a morphism of modules over the envelope. -/
-def multiplicationHom :
-    ModuleCat.of (Envelope R A) (Envelope R A) ⟶ diagonal R A :=
-  ModuleCat.ofHom (X := ModuleCat.of (Envelope R A) (Envelope R A)) (Y := diagonal R A)
-    { toFun := multiplication R A
-      map_add' := map_add _
-      map_smul' := fun b x => map_mul (multiplication R A) b x }
+variable {D B : Type u} [CommRing D] [CommRing B]
 
-/-- The diagonal-ideal short complex with its actual enveloping scalar action. -/
-def diagonalSES : ShortComplex (ModuleCat.{u} (Envelope R A)) :=
-  ShortComplex.mk (ModuleCat.ofHom (KaehlerDifferential.ideal R A).subtype)
-    (multiplicationHom R A) (by
-      ext x
-      change multiplication R A x.1 = 0
-      exact x.2)
+/-- A ring map regarded as a morphism from the regular module to the
+target with its restricted scalar action. -/
+def quotientHom (f : D →+* B) :
+    ModuleCat.of D D ⟶ (ModuleCat.restrictScalars f).obj (ModuleCat.of B B) :=
+  ModuleCat.ofHom (X := ModuleCat.of D D) (Y := (ModuleCat.restrictScalars f).obj (ModuleCat.of B B))
+    { toFun := f, map_add' := map_add _, map_smul' := fun a x => map_mul f a x }
 
-set_option backward.isDefEq.respectTransparency false in
-/-- The diagonal-ideal sequence is short exact. -/
-theorem diagonalSES_exact : (diagonalSES R A).ShortExact where
-  exact := (ShortComplex.moduleCat_exact_iff _).2 (fun x hx => ⟨⟨x, hx⟩, rfl⟩)
-  mono_f := (ModuleCat.mono_iff_injective _).2 Subtype.val_injective
-  epi_g := (ModuleCat.epi_iff_surjective _).2 (multiplication_surjective R A)
+/-- Mathlib's kernel short complex for a ring map with restricted scalar action. -/
+abbrev quotientSES (f : D →+* B) : ShortComplex (ModuleCat.{u} D) :=
+  (quotientHom f).hom.shortComplexKer
+
+/-- A surjective ring map gives a short exact kernel sequence. -/
+theorem quotientSES_exact (f : D →+* B) (hf : Function.Surjective f) :
+    (quotientSES f).ShortExact :=
+  LinearMap.shortExact_shortComplexKer hf
+
+/-- The exact sequence of the diagonal ideal and the enveloping algebra. -/
+abbrev diagonalSES : ShortComplex (ModuleCat.{u} (Envelope R A)) :=
+  quotientSES (multiplication R A)
+
+/-- Exactness of the diagonal ideal sequence. -/
+theorem diagonalSES_exact : (diagonalSES R A).ShortExact :=
+  quotientSES_exact _ (multiplication_surjective R A)
 
 /-- A symmetric coefficient, restricted along diagonal multiplication. -/
 abbrev symmCoefficient (M : ModuleCat.{u} A) :=
@@ -171,11 +174,17 @@ open DiagonalDegreeOne
 
 variable (R A : Type u) [CommRing R] [CommRing A] [Algebra R A]
 
+/-- The canonical degree-one class attached to a functional on Kähler
+differentials, with the native short-exact-sequence connecting sign. -/
+def conormalExtOne (M : ModuleCat.{u} A) :
+    (Ω[A⁄R] →ₗ[A] M) ≃+ relativeCohomology R A M 1 :=
+  (conormalHomEquiv R A M).trans (diagonalConnecting R A M)
+
 /-- The canonical degree-one Hochschild class of a derivation, computed by
 the native connecting map for the diagonal exact sequence. -/
 def derivationExtOne (M : ModuleCat.{u} A) :
     Derivation R A M ≃+ relativeCohomology R A M 1 :=
   (KaehlerDifferential.linearMapEquivDerivation R A).symm.toAddEquiv.trans
-    ((conormalHomEquiv R A M).trans (diagonalConnecting R A M))
+    (conormalExtOne R A M)
 
 end TruthMines.Core.Geometry.Hodge.Hochschild

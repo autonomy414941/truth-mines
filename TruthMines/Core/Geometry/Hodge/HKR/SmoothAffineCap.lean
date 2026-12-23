@@ -134,7 +134,8 @@ variable (R A : Type u) [CommRing R] [CommRing A] [Algebra R A] [Algebra.Smooth 
 
 private abbrev poly := Module.Dual A Ω[A⁄R]
 
-def smoothH0Iso : relative R A 0 ≅ ModuleCat.of A A :=
+/-- The scalar-valued smooth HKR comparison in homological degree zero. -/
+@[expose] def smoothH0Iso : relative R A 0 ≅ ModuleCat.of A A :=
   smoothAffineHKR R A 0 ≪≫ (exteriorPower.zeroEquiv A Ω[A⁄R]).toModuleIso
 
 end TruthMines.Core.Geometry.Hodge.Hochschild
@@ -348,7 +349,8 @@ open TruthMines.Core.Geometry.Hodge.PolynomialHKR.Koszul
 variable (S V : Type u) [CommRing S] [AddCommGroup V] [Module S V]
     [Module.Finite S V] [Module.Projective S V]
 
-private def exteriorDualIso (k : ℕ) :
+/-- Perfect determinant duality on exterior powers of a finite projective module. -/
+@[expose] def exteriorDualIso (k : ℕ) :
     (⋀[S]^k (Module.Dual S V)) ≃ₗ[S] Module.Dual S (⋀[S]^k V) :=
   LinearEquiv.ofBijective (exteriorPower.pairingDual S V k)
     (bijective_pairingDual_of_projective (B := S) (M := V) k)
