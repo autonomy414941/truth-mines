@@ -213,6 +213,13 @@ theorem not_polynomiallyBounded_hilbert_of_adversary
     ¬ hilbert.PolynomiallyBounded :=
   hilbert.not_polynomiallyBounded_of_adversary hilbertConj h
 
+/-- The adversary criterion gives the open problem for every Frege system over `{→, ¬}`. -/
+theorem forall_not_polynomiallyBounded_of_adversary
+    (h : ∀ k : ℕ, ∃ τ : PF, τ.Tautology ∧
+      ¬ Forces (τ.size ^ k + k) (k * Nat.clog 2 τ.size + k) [(τ, false)]) :
+    ∀ F : FregeSystem inBasis, ¬ F.PolynomiallyBounded :=
+  fun F => F.not_polynomiallyBounded_of_adversary hilbertConj h
+
 /-! ## Sanity checks on the game -/
 
 /-- A truthful Adversary is never convicted: if all answers in the record agree with one
