@@ -31,6 +31,9 @@ to the current directory.
    of the characters with `(s_lambda * s_mu)(1, q)`. `refine.py` compares each `kappa`-piece with the
    rule of `rule33.py` (shell sums of `M` equal `kappa`).
    No mismatch: `N = 3, n <= 8`; `N = 4, n <= 8`; `N = 5, n <= 6`; `N = 6, n <= 5`.
+   `refine4.py` does the same comparison for four points against the computed `4 x 4` pieces
+   (`python3 piece_struct.py 4x4x2 1 6`, then `python3 refine4.py struct_4x4x2_1_6.pkl`): 878 triples
+   `(lambda, mu, kappa)` with `n <= 6`, no mismatch.
 
 3. **Three-factor weight-space model (all Kronecker coefficients).**
    `G_kappa(lambda, mu, nu)` is the space of stabiliser-invariant vectors of
