@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.NumberTheory.Automorphic.Shintani.FiniteRingFixedUnit
+public import TruthMines.Core.NumberTheory.Automorphic.Shintani.CyclicUnits
 public import TruthMines.Core.NumberTheory.Automorphic.Shintani.LangClosure
 public import Mathlib.RingTheory.Adjoin.Polynomial.Basic
 
@@ -42,18 +42,8 @@ private theorem finite_commuting_lang {n : ℕ} (Y : GeneralLinearGroup (Fin n) 
     apply Matrix.ext
     intro i j
     exact σ.commutes (Y i j)
-  have hμalg : (algebraMap L M).comp σ.toRingHom = μ.comp (algebraMap L M) := by
-    apply RingHom.ext
-    intro c
-    apply Matrix.ext
-    intro i j
-    change (algebraMap L (Matrix (Fin n) (Fin n) L) (σ c)) i j =
-      ((algebraMap L (Matrix (Fin n) (Fin n) L) c).map σ.toRingHom) i j
-    simp only [Matrix.map_apply, Matrix.algebraMap_matrix_apply, Algebra.algebraMap_self]
-    by_cases h : i = j
-    · simp only [h, ite_true]
-      rfl
-    · simp only [h, ite_false, map_zero]
+  have hμalg : (algebraMap L M).comp σ.toRingHom = μ.comp (algebraMap L M) :=
+    matrixScalar_aut_comp (n := n) σ.toRingEquiv
   let C := Algebra.adjoin L ({m} : Set M)
   let : CommRing C := Algebra.instCommRingAdjoinSingleton m
   let z : C := ⟨m, Algebra.subset_adjoin (Set.mem_singleton m)⟩
@@ -76,24 +66,6 @@ private theorem finite_commuting_lang {n : ℕ} (Y : GeneralLinearGroup (Fin n) 
   have hφz : φ z = z := Subtype.ext hμm
   have hφalg (c : L) : φ (algebraMap L C c) = algebraMap L C (σ c) :=
     Subtype.ext (congrFun (congrArg DFunLike.coe hμalg.symm) c)
-  let w := z ^ (d - 1)
-  have hwz : w * z = 1 := by
-    dsimp only [w]
-    rw [← pow_succ, Nat.sub_add_cancel hd, hz]
-  have hzw : z * w = 1 := by rw [mul_comm, hwz]
-  have hφw : φ w = w := by
-    dsimp only [w]
-    rw [map_pow, hφz]
-  have hwd : w ^ d = 1 := by
-    dsimp only [w]
-    rw [← pow_mul, Nat.mul_comm, pow_mul, hz, one_pow]
-  let T : C →+ C :=
-    { toFun := fun c ↦ w * φ c
-      map_zero' := by simp
-      map_add' := fun a b ↦ by rw [map_add, mul_add] }
-  have hTs (c : L) (a : C) : T (c • a) = σ c • T a := by
-    change w * φ (c • a) = σ c • (w * φ a)
-    rw [Algebra.smul_def, Algebra.smul_def, map_mul, hφalg, mul_left_comm]
   have hσ : σ ^ d = 1 := by
     change (FiniteField.frobeniusAlgEquivOfAlgebraic k L) ^ Module.finrank k L = 1
     rw [← FiniteField.orderOf_frobeniusAlgEquivOfAlgebraic k L]
@@ -112,31 +84,35 @@ private theorem finite_commuting_lang {n : ℕ} (Y : GeneralLinearGroup (Fin n) 
     intro i j
     rw [hφiter, hσ]
     rfl
-  have hTiter (r : ℕ) (a : C) :
-      (T : C → C)^[r] a = w ^ r * (φ : C → C)^[r] a := by
-    induction r with
-    | zero => simp
-    | succ r hr =>
-      simp only [Function.iterate_succ_apply', hr, pow_succ']
-      change w * φ (w ^ r * (φ : C → C)^[r] a) =
-        w * w ^ r * φ ((φ : C → C)^[r] a)
-      rw [map_mul, map_pow, hφw, mul_assoc]
-  have hTd (a : C) : (T : C → C)^[d] a = a := by
-    rw [hTiter, hwd, hφd, one_mul]
-  have hS : {a : C | T a = a} = {a | φ a = z * a} := by
-    ext a
-    change w * φ a = a ↔ φ a = z * a
-    constructor
-    · intro ha
-      calc
-        φ a = z * (w * φ a) := by rw [← mul_assoc, hzw, one_mul]
-        _ = z * a := congrArg (z * ·) ha
-    · intro ha
-      rw [ha, ← mul_assoc, hwz, one_mul]
-  have hs : Submodule.span L {a : C | φ a = z * a} = ⊤ := by
-    rw [← hS]
-    exact span_fixed_eq_top_of_finiteField_frobenius T hTs hTd
-  obtain ⟨u, hu⟩ := exists_unit_of_span_semilinear_solutions φ z d hd hz hs
+  have hleft : Function.LeftInverse ((φ : C → C)^[d - 1]) φ := by
+    intro a
+    calc
+      (φ : C → C)^[d - 1] (φ a) = (φ : C → C)^[d - 1 + 1] a := by
+        rw [Function.iterate_add_apply, Function.iterate_one]
+      _ = a := by rw [Nat.sub_add_cancel hd]; exact hφd a
+  have hright : Function.RightInverse ((φ : C → C)^[d - 1]) φ := by
+    intro a
+    calc
+      φ ((φ : C → C)^[d - 1] a) = (φ : C → C)^[1 + (d - 1)] a := by
+        rw [Function.iterate_add_apply, Function.iterate_one]
+      _ = a := by rw [Nat.add_comm 1, Nat.sub_add_cancel hd]; exact hφd a
+  let φ' := RingEquiv.ofBijective φ ⟨hleft.injective, hright.surjective⟩
+  have hφ'd : φ' ^ d = 1 := by
+    apply RingEquiv.ext
+    intro a
+    rw [RingAut.coe_pow]
+    exact hφd a
+  let v : Cˣ :=
+    ⟨z, z ^ (d - 1), by rw [← pow_succ', Nat.sub_add_cancel hd, hz],
+      by rw [← pow_succ, Nat.sub_add_cancel hd, hz]⟩
+  have hvF : coeffUnitsAut φ' v = v := Units.ext hφz
+  have hvN (j : ℕ) : twistedNorm (coeffUnitsAut φ') j v = v ^ j := by
+    induction j with
+    | zero => simp [twistedNorm]
+    | succ j ih => rw [twistedNorm, ih, apply_pow_of_fixed _ hvF, pow_succ]
+  have hv : twistedNorm (coeffUnitsAut φ') d v = 1 :=
+    (hvN d).trans (Units.ext hz)
+  obtain ⟨u, hu⟩ := finiteAlgebra_hilbert90 (k := k) (L := L) φ' v hφ'd hv hφalg
   let A : GeneralLinearGroup (Fin n) L := Units.map C.val.toMonoidHom u
   have he : glFrobenius k L n A = B * A := Units.ext (congrArg Subtype.val hu)
   have hAB : Commute A B := by
