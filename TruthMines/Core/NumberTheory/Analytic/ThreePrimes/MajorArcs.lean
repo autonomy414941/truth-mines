@@ -1,21 +1,20 @@
 module
 
 public import TruthMines.Core.NumberTheory.Analytic.ThreePrimes.MajorArcApproximation
-public import TruthMines.Core.NumberTheory.Analytic.ThreePrimes.SingularSeries
 import Mathlib.Analysis.Real.Pi.Bounds
 
 /-!
-# The major arcs of the ternary Goldbach problem
+# The major arcs of the Goldbach problem
 
 * `integral_majorArcs_eq_sum`: for a continuous function of period `1` and `2 P³ < N`, the integral
   over the major arcs in a period is the sum of the integrals over the arcs `|β| ≤ P / N` around the
   reduced fractions `a / q` with `0 ≤ a < q ≤ P`. These arcs are disjoint.
 * `norm_integral_majorArcs_sub_le`: if primes up to `N` are distributed over the reduced classes
-  modulo `q ≤ P` with error at most `E`, then the major arcs contribute
-  `(∑_{q ≤ P} μ(q) c_q(N) / φ(q)³) ∫_{|β| ≤ P / N} T(β)³ e(-β N) dβ + O(P⁵ N E)`.
+  modulo `q ≤ P` with error at most `E`, then for sums of `j ≥ 1` primes the major arcs contribute
+  `(∑_{q ≤ P} μ(q)^j c_q(n) / φ(q)^j) ∫_{|β| ≤ P / N} T(β)^j e(-β n) dβ + O(P⁵ N^{j - 2} E)`.
 
 The error term `E` is a hypothesis, so the estimate can be used with any form of the prime number
-theorem in arithmetic progressions.
+theorem in arithmetic progressions. The three primes theorem is the case `j = 3`, `n = N`.
 
 ## References
 
@@ -195,11 +194,11 @@ theorem integral_majorArcs_eq_sum {f : ℝ → ℂ} (hf : Continuous f) (hper : 
       abs_le.2 ⟨by linarith [hα.1, hα.2, hα'.1, hα'.2], by linarith [hα.1, hα.2, hα'.1, hα'.2]⟩
     linarith
 
-private theorem periodic_primeExpSum_pow (N : ℕ) :
-    Function.Periodic (fun α ↦ primeExpSum N α ^ 3 * (𝐞 (-(α * N)) : ℂ)) 1 := by
+private theorem periodic_primeExpSum_pow (N n k : ℕ) :
+    Function.Periodic (fun α ↦ primeExpSum N α ^ k * (𝐞 (-(α * n)) : ℂ)) 1 := by
   intro α
-  have h1 : (𝐞 (-((α + 1) * N)) : ℂ) = 𝐞 (-(α * N)) := by
-    rw [← fourierChar_add_intCast (-(α * N)) (-(N : ℤ))]
+  have h1 : (𝐞 (-((α + 1) * n)) : ℂ) = 𝐞 (-(α * n)) := by
+    rw [← fourierChar_add_intCast (-(α * n)) (-(n : ℤ))]
     congr 2
     push_cast
     ring
@@ -211,10 +210,10 @@ private theorem periodic_primeExpSum_pow (N : ℕ) :
     ring
   simp only [h1, h2]
 
-/-- `∑_a e(-a N / q)` over the reduced residues `a` modulo `q` is Ramanujan's sum. -/
-private theorem sum_coprime_fourierChar_neg {q : ℕ} (hq : 0 < q) (N : ℕ) :
-    ∑ a ∈ range q with a.Coprime q, (𝐞 (-(a / q * N)) : ℂ) = ramanujanSum q N := by
-  have h1 : ramanujanSum q N = (starRingEnd ℂ) (ramanujanSum q N) := by
+/-- `∑_a e(-a n / q)` over the reduced residues `a` modulo `q` is Ramanujan's sum. -/
+private theorem sum_coprime_fourierChar_neg {q : ℕ} (hq : 0 < q) (n : ℕ) :
+    ∑ a ∈ range q with a.Coprime q, (𝐞 (-(a / q * n)) : ℂ) = ramanujanSum q n := by
+  have h1 : ramanujanSum q n = (starRingEnd ℂ) (ramanujanSum q n) := by
     rw [ramanujanSum_eq_divisorCoeff_mul_moebius, Complex.conj_ofReal]
   rw [h1, ← sum_coprime_fourierChar_eq_ramanujanSum hq, map_sum]
   refine sum_congr rfl fun a _ ↦ ?_
@@ -222,31 +221,36 @@ private theorem sum_coprime_fourierChar_neg {q : ℕ} (hq : 0 < q) (N : ℕ) :
   congr 3
   ring
 
-private theorem norm_cube_sub_cube_le {x y : ℂ} {B : ℝ} (hx : ‖x‖ ≤ B) (hy : ‖y‖ ≤ B) :
-    ‖x ^ 3 - y ^ 3‖ ≤ ‖x - y‖ * (3 * B ^ 2) := by
+private theorem norm_pow_sub_pow_le {x y : ℂ} {B : ℝ} (hx : ‖x‖ ≤ B) (hy : ‖y‖ ≤ B) (k : ℕ) :
+    ‖x ^ (k + 1) - y ^ (k + 1)‖ ≤ ‖x - y‖ * ((k + 1) * B ^ k) := by
   have hB : 0 ≤ B := (norm_nonneg x).trans hx
-  have h1 : x ^ 3 - y ^ 3 = (x - y) * (x ^ 2 + x * y + y ^ 2) := by ring
-  rw [h1, norm_mul]
-  refine mul_le_mul_of_nonneg_left ?_ (norm_nonneg _)
-  calc _ ≤ ‖x‖ ^ 2 + ‖x‖ * ‖y‖ + ‖y‖ ^ 2 := by
-        refine (norm_add_le _ _).trans (add_le_add ((norm_add_le _ _).trans ?_) (norm_pow_le _ _))
-        rw [norm_mul]
-        exact add_le_add (norm_pow_le _ _) le_rfl
-    _ ≤ B ^ 2 + B * B + B ^ 2 := by gcongr
-    _ = _ := by ring
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    have h1 : x ^ (k + 1 + 1) - y ^ (k + 1 + 1) =
+        (x ^ (k + 1) - y ^ (k + 1)) * x + (x - y) * y ^ (k + 1) := by ring
+    rw [h1]
+    calc _ ≤ ‖x - y‖ * ((k + 1) * B ^ k) * B + ‖x - y‖ * B ^ (k + 1) := by
+          refine (norm_add_le _ _).trans ?_
+          rw [norm_mul, norm_mul, norm_pow]
+          gcongr
+      _ = _ := by
+          push_cast
+          ring
 
-/-- **The major arcs of the ternary Goldbach problem.** Suppose that `2 P³ < N` and that for every
-modulus `q ≤ P`, every reduced class and every `M ≤ N` the primes up to `M` in the class are counted
-by `M / φ(q)` with error at most `E`. Then the major arcs contribute the partial sum of the singular
-series times the truncated singular integral, up to `1800 P⁵ N E`. -/
-theorem norm_integral_majorArcs_sub_le {N : ℕ} (hN : 0 < N) {P : ℝ} (hP : 1 ≤ P)
+/-- **The major arcs of the Goldbach problem for sums of `k + 1` primes.** Suppose that `2 P³ < N`
+and that for every modulus `q ≤ P`, every reduced class and every `M ≤ N` the primes up to `M` in
+the class are counted by `M / φ(q)` with error at most `E`. Then the major arcs contribute the
+partial sum of the singular series times the truncated singular integral, up to
+`20 (k + 1) (5.4 N)^k P⁵ E / N`. -/
+theorem norm_integral_majorArcs_sub_le (k n : ℕ) {N : ℕ} (hN : 0 < N) {P : ℝ} (hP : 1 ≤ P)
     (hPN : 2 * P ^ 3 < N) {E : ℝ}
     (hE : ∀ q b : ℕ, 0 < q → (q : ℝ) ≤ P → b.Coprime q → ∀ M ≤ N,
       |∑ n ∈ Ioc 0 M, vonMangoldt.residueClass (b : ZMod q) n - M / q.totient| ≤ E) :
-    ‖(∫ α in Set.Ioc 0 1 ∩ majorArcs N P, primeExpSum N α ^ 3 * (𝐞 (-(α * N)) : ℂ)) -
-        ((∑ q ∈ Ioc 0 ⌊P⌋₊, ternaryCoeff N q : ℝ) : ℂ) *
-          ∫ β in (-(P / N))..(P / N), linearExpSum N β ^ 3 * (𝐞 (-(β * N)) : ℂ)‖ ≤
-      1800 * P ^ 5 * N * E := by
+    ‖(∫ α in Set.Ioc 0 1 ∩ majorArcs N P, primeExpSum N α ^ (k + 1) * (𝐞 (-(α * n)) : ℂ)) -
+        (∑ q ∈ Ioc 0 ⌊P⌋₊, (μ q : ℂ) ^ (k + 1) * ramanujanSum q n / (q.totient : ℂ) ^ (k + 1)) *
+          ∫ β in (-(P / N))..(P / N), linearExpSum N β ^ (k + 1) * (𝐞 (-(β * n)) : ℂ)‖ ≤
+      20 * (k + 1) * (5.4 * N) ^ k * P ^ 5 * E / N := by
   have hP0 : 0 < P := by linarith
   have hNr : (0 : ℝ) < N := by exact_mod_cast hN
   have hδ0 : 0 < P / N := by positivity
@@ -260,42 +264,40 @@ theorem norm_integral_majorArcs_sub_le {N : ℕ} (hN : 0 < N) {P : ℝ} (hP : 1 
     rwa [sum_congr rfl fun n _ ↦ h1 n, Nat.totient_one, Nat.cast_one, div_one] at h
   have hcS := continuous_primeExpSum N
   have hcT := continuous_linearExpSum N
-  set J := ∫ β in (-(P / N))..(P / N), linearExpSum N β ^ 3 * (𝐞 (-(β * N)) : ℂ) with hJ
-  rw [integral_majorArcs_eq_sum (by fun_prop) (periodic_primeExpSum_pow N) hN hP hPN]
+  set J := ∫ β in (-(P / N))..(P / N), linearExpSum N β ^ (k + 1) * (𝐞 (-(β * n)) : ℂ) with hJ
+  rw [integral_majorArcs_eq_sum (by fun_prop) (periodic_primeExpSum_pow N n (k + 1)) hN hP hPN]
   -- the main terms
-  have hmain : ((∑ q ∈ Ioc 0 ⌊P⌋₊, ternaryCoeff N q : ℝ) : ℂ) * J =
+  have hmain : (∑ q ∈ Ioc 0 ⌊P⌋₊,
+      (μ q : ℂ) ^ (k + 1) * ramanujanSum q n / (q.totient : ℂ) ^ (k + 1)) * J =
       ∑ q ∈ Ioc 0 ⌊P⌋₊, ∑ a ∈ range q with a.Coprime q, ∫ β in (-(P / N))..(P / N),
-        (μ q / q.totient * linearExpSum N β) ^ 3 * (𝐞 (-((a / q + β) * N)) : ℂ) := by
-    rw [Complex.ofReal_sum, sum_mul]
+        (μ q / q.totient * linearExpSum N β) ^ (k + 1) * (𝐞 (-((a / q + β) * n)) : ℂ) := by
+    rw [sum_mul]
     refine sum_congr rfl fun q hq ↦ ?_
     have hq0 := (mem_Ioc.1 hq).1
     have h1 : ∀ a : ℕ, ∫ β in (-(P / N))..(P / N),
-        (μ q / q.totient * linearExpSum N β) ^ 3 * (𝐞 (-((a / q + β) * N)) : ℂ) =
-          (μ q / q.totient) ^ 3 * (𝐞 (-(a / q * N)) : ℂ) * J := by
+        (μ q / q.totient * linearExpSum N β) ^ (k + 1) * (𝐞 (-((a / q + β) * n)) : ℂ) =
+          (μ q / q.totient) ^ (k + 1) * (𝐞 (-(a / q * n)) : ℂ) * J := by
       intro a
       rw [hJ, ← intervalIntegral.integral_const_mul]
       refine intervalIntegral.integral_congr fun β _ ↦ ?_
-      have h2 : (𝐞 (-((a / q + β) * N)) : ℂ) = 𝐞 (-(a / q * N)) * 𝐞 (-(β * N)) := by
+      have h2 : (𝐞 (-((a / q + β) * n)) : ℂ) = 𝐞 (-(a / q * n)) * 𝐞 (-(β * n)) := by
         rw [← Circle.coe_mul, ← AddChar.map_add_eq_mul]
         congr 3
         ring
       rw [h2]
       ring
-    have h3 : ((μ q : ℤ) : ℂ) ^ 3 = μ q := by
-      have h4 : (μ q) ^ 3 = μ q := by
-        rcases moebius_eq_or q with h | h | h <;> rw [h] <;> norm_num
-      exact_mod_cast h4
     rw [sum_congr rfl fun a _ ↦ h1 a, ← sum_mul, ← mul_sum, sum_coprime_fourierChar_neg hq0,
-      ofReal_ternaryCoeff, div_pow, h3]
+      div_pow]
     ring
   rw [hmain, ← sum_sub_distrib]
   simp only [← sum_sub_distrib]
   -- the error on one arc
   have harc : ∀ i ∈ reducedFractions ⌊P⌋₊,
-      ‖(∫ β in (-(P / N))..(P / N), primeExpSum N (i.2 / i.1 + β) ^ 3 *
-          (𝐞 (-((i.2 / i.1 + β) * N)) : ℂ)) -
-        ∫ β in (-(P / N))..(P / N), (μ i.1 / i.1.totient * linearExpSum N β) ^ 3 *
-          (𝐞 (-((i.2 / i.1 + β) * N)) : ℂ)‖ ≤ 1800 * P ^ 3 * N * E := by
+      ‖(∫ β in (-(P / N))..(P / N), primeExpSum N (i.2 / i.1 + β) ^ (k + 1) *
+          (𝐞 (-((i.2 / i.1 + β) * n)) : ℂ)) -
+        ∫ β in (-(P / N))..(P / N), (μ i.1 / i.1.totient * linearExpSum N β) ^ (k + 1) *
+          (𝐞 (-((i.2 / i.1 + β) * n)) : ℂ)‖ ≤
+        20 * (k + 1) * (5.4 * N) ^ k * P ^ 3 * E / N := by
     rintro ⟨q, a⟩ hi
     rw [mem_reducedFractions] at hi
     obtain ⟨⟨hq, hqP⟩, haq, ha⟩ := hi
@@ -306,9 +308,9 @@ theorem norm_integral_majorArcs_sub_le {N : ℕ} (hN : 0 < N) {P : ℝ} (hP : 1 
     rw [← intervalIntegral.integral_sub (Continuous.intervalIntegrable (by fun_prop) _ _)
       (Continuous.intervalIntegrable (by fun_prop) _ _)]
     have hbound : ∀ β ∈ Set.uIoc (-(P / N)) (P / N),
-        ‖primeExpSum N (a / q + β) ^ 3 * (𝐞 (-((a / q + β) * N)) : ℂ) -
-          (μ q / q.totient * linearExpSum N β) ^ 3 * (𝐞 (-((a / q + β) * N)) : ℂ)‖ ≤
-            900 * P ^ 2 * N ^ 2 * E := by
+        ‖primeExpSum N (a / q + β) ^ (k + 1) * (𝐞 (-((a / q + β) * n)) : ℂ) -
+          (μ q / q.totient * linearExpSum N β) ^ (k + 1) * (𝐞 (-((a / q + β) * n)) : ℂ)‖ ≤
+            10 * (k + 1) * (5.4 * N) ^ k * P ^ 2 * E := by
       intro β hβ
       rw [Set.uIoc_of_le (by linarith), Set.mem_Ioc] at hβ
       have hβ' : |β| * N ≤ P := by
@@ -333,27 +335,25 @@ theorem norm_integral_majorArcs_sub_le {N : ℕ} (hN : 0 < N) {P : ℝ} (hP : 1 
         calc _ ≤ 1 * (N : ℝ) := mul_le_mul h5 (norm_linearExpSum_le N β) (norm_nonneg _) zero_le_one
           _ ≤ _ := by linarith
       rw [← sub_mul, norm_mul, Circle.norm_coe, mul_one]
-      refine (norm_cube_sub_cube_le (norm_primeExpSum_le_trivial N _) h4).trans ?_
-      calc _ ≤ E * (10 * P ^ 2) * (3 * (5.4 * N) ^ 2) := by
+      refine (norm_pow_sub_pow_le (norm_primeExpSum_le_trivial N _) h4 k).trans ?_
+      calc _ ≤ E * (10 * P ^ 2) * ((k + 1) * (5.4 * N) ^ k) := by
             gcongr
             exact h1.trans h2
-        _ ≤ _ := by
-            have : 0 ≤ E * P ^ 2 * (N : ℝ) ^ 2 := by positivity
-            nlinarith
+        _ = _ := by ring
     refine (intervalIntegral.norm_integral_le_of_norm_le_const hbound).trans (le_of_eq ?_)
     rw [abs_of_pos (by linarith)]
     field_simp
     ring
   have hsum : ∑ q ∈ Ioc 0 ⌊P⌋₊, ∑ a ∈ range q with a.Coprime q,
-      ((∫ β in (-(P / N))..(P / N), primeExpSum N (a / q + β) ^ 3 *
-          (𝐞 (-((a / q + β) * N)) : ℂ)) -
-        ∫ β in (-(P / N))..(P / N), (μ q / q.totient * linearExpSum N β) ^ 3 *
-          (𝐞 (-((a / q + β) * N)) : ℂ)) =
+      ((∫ β in (-(P / N))..(P / N), primeExpSum N (a / q + β) ^ (k + 1) *
+          (𝐞 (-((a / q + β) * n)) : ℂ)) -
+        ∫ β in (-(P / N))..(P / N), (μ q / q.totient * linearExpSum N β) ^ (k + 1) *
+          (𝐞 (-((a / q + β) * n)) : ℂ)) =
       ∑ i ∈ reducedFractions ⌊P⌋₊,
-        ((∫ β in (-(P / N))..(P / N), primeExpSum N (i.2 / i.1 + β) ^ 3 *
-          (𝐞 (-((i.2 / i.1 + β) * N)) : ℂ)) -
-        ∫ β in (-(P / N))..(P / N), (μ i.1 / i.1.totient * linearExpSum N β) ^ 3 *
-          (𝐞 (-((i.2 / i.1 + β) * N)) : ℂ)) := by
+        ((∫ β in (-(P / N))..(P / N), primeExpSum N (i.2 / i.1 + β) ^ (k + 1) *
+          (𝐞 (-((i.2 / i.1 + β) * n)) : ℂ)) -
+        ∫ β in (-(P / N))..(P / N), (μ i.1 / i.1.totient * linearExpSum N β) ^ (k + 1) *
+          (𝐞 (-((i.2 / i.1 + β) * n)) : ℂ)) := by
     rw [reducedFractions, sum_sigma]
   rw [hsum]
   have hcard : (#(reducedFractions ⌊P⌋₊) : ℝ) ≤ P ^ 2 := by
@@ -362,10 +362,10 @@ theorem norm_integral_majorArcs_sub_le {N : ℕ} (hN : 0 < N) {P : ℝ} (hP : 1 
           exact_mod_cast card_reducedFractions_le ⌊P⌋₊
       _ ≤ P * P := by gcongr
       _ = _ := by ring
-  calc _ ≤ #(reducedFractions ⌊P⌋₊) * (1800 * P ^ 3 * N * E) := by
+  calc _ ≤ #(reducedFractions ⌊P⌋₊) * (20 * (k + 1) * (5.4 * N) ^ k * P ^ 3 * E / N) := by
         refine (norm_sum_le_of_le _ harc).trans (le_of_eq ?_)
         rw [sum_const, nsmul_eq_mul]
-    _ ≤ P ^ 2 * (1800 * P ^ 3 * N * E) := by gcongr
+    _ ≤ P ^ 2 * (20 * (k + 1) * (5.4 * N) ^ k * P ^ 3 * E / N) := by gcongr
     _ = _ := by ring
 
 end TruthMines.Core.NumberTheory.Analytic

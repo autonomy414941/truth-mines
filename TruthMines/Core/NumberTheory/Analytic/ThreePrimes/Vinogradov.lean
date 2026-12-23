@@ -36,7 +36,7 @@ Core's critical-line theorem. The estimates for the major arcs in
 @[expose] public section
 
 open Finset ArithmeticFunction MeasureTheory Filter
-open scoped FourierTransform
+open scoped FourierTransform ArithmeticFunction.Moebius
 
 namespace TruthMines.Core.NumberTheory.Analytic
 
@@ -131,9 +131,25 @@ private theorem exists_eventually_abs_ternary_sub_le (A : ℕ) : ∃ C : ℝ, �
   -- the four error terms
   have e1 : ‖(R : ℂ) - I‖ ≤ C₁ * N ^ 2 / ℓ ^ A := hC₁ N hN
   have e2 : ‖I - (S : ℂ) * J‖ ≤ 1800 * 2080000 * K₂ * N ^ 2 / ℓ ^ A := by
-    refine (norm_integral_majorArcs_sub_le hN hP hPN fun q b hq hqP hb M hM ↦
+    have hcoef : (S : ℂ) =
+        ∑ q ∈ Ioc 0 Q, (μ q : ℂ) ^ (2 + 1) * ramanujanSum q N / (q.totient : ℂ) ^ (2 + 1) := by
+      rw [hS, Complex.ofReal_sum]
+      refine sum_congr rfl fun q _ ↦ ?_
+      have hμ : ((μ q : ℤ) : ℂ) ^ (2 + 1) = μ q := by
+        rcases moebius_eq_or q with h | h | h <;> rw [h] <;> norm_num
+      rw [ofReal_ternaryCoeff, hμ]
+    rw [hcoef]
+    refine (norm_integral_majorArcs_sub_le 2 N hN hP hPN fun q b hq hqP hb M hM ↦
       abs_sum_residueClass_sub_le' hq (by exact_mod_cast hqP.trans hPN') hb hM).trans ?_
-    rw [← hℓdef, le_div_iff₀ hℓA]
+    rw [← hℓdef]
+    have h0 : 20 * (((2 : ℕ) : ℝ) + 1) * (5.4 * N) ^ 2 * P ^ 5 * (2080000 * √N * ℓ ^ 4) / N ≤
+        1800 * P ^ 5 * N * (2080000 * √N * ℓ ^ 4) := by
+      rw [div_le_iff₀ hNr]
+      have : 0 ≤ P ^ 5 * (N : ℝ) ^ 2 * (2080000 * √N * ℓ ^ 4) := by positivity
+      push_cast
+      nlinarith
+    refine h0.trans ?_
+    rw [le_div_iff₀ hℓA]
     have h1 := hpow₂ N hN
     rw [← hℓdef] at h1
     calc 1800 * P ^ 5 * N * (2080000 * √N * ℓ ^ 4) * ℓ ^ A =
