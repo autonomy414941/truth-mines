@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.MeasureTheory.GaugeTheory.FiniteWilsonTranslation
+public import TruthMines.Core.MeasureTheory.GaugeTheory.TimeShift
 public import TruthMines.Core.MeasureTheory.GaugeTheory.WilsonBlockSpin.Holonomy
 import TruthMines.Core.MeasureTheory.GaugeTheory.LinkReflectionPositivity
 import TruthMines.Core.MeasureTheory.GaugeTheory.OSReflectionPositivity
@@ -40,7 +41,7 @@ variable {N : ℕ} {L : Fin 4 → ℕ}
 
 /-! ## Reflected and translated lines -/
 
-private theorem straightHolonomy_timeShiftConfig (τ : ZMod (L 0)) (U : GaugeConfig N L)
+theorem straightHolonomy_timeShiftConfig (τ : ZMod (L 0)) (U : GaugeConfig N L)
     (μ : Fin 4) (n : ℕ) (x : Site4D L) :
     straightHolonomy (timeShiftConfig τ U) μ n x = straightHolonomy U μ n (timeShiftSite τ x) := by
   induction n generalizing x with
@@ -55,7 +56,7 @@ private theorem straightHolonomy_translateConfig (d : Site4D L) (U : GaugeConfig
   | zero => rfl
   | succ n ih => rw [straightHolonomy, straightHolonomy, ih, shiftSite_add]; rfl
 
-private theorem straightHolonomy_siteReflect_space (U : GaugeConfig N L) {ν : Fin 4} (hν : ν ≠ 0)
+theorem straightHolonomy_siteReflect_space (U : GaugeConfig N L) {ν : Fin 4} (hν : ν ≠ 0)
     (n : ℕ) (x : Site4D L) :
     straightHolonomy (siteReflectConfig U) ν n x = straightHolonomy U ν n (siteReflect x) := by
   induction n generalizing x with

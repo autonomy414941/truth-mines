@@ -822,3 +822,10 @@ a fixed boundary element multiplies its boundary matrix by `d^(-2g)`.
 `SurfaceHolonomy.frobenius_surface_integral` integrates any absolutely
 summable normalized-character expansion directly over all Haar handles.
 This is an exact group integration identity, not a claim about a continuum limit.
+
+## Twisted partition functions and static fundamental charges
+
+[CenterFlux](CenterFlux/README.md) relates the odd electric-flux sector of the
+periodic SU(2) Wilson measure to two winding Polyakov lines, using genuine
+center twists and reflection positivity. The finite-volume criterion does not
+estimate the vortex free energy or imply an unconditional continuum mass gap.
