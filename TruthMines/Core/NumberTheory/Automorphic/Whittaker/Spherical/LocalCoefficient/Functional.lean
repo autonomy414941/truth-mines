@@ -275,14 +275,14 @@ local notation "π" => (v.uniformizer : Fv)
 
 theorem upperUnipotentRoot_mem_integral_iff {i j : Fin n} (h : i < j) (x : Fv) :
     upperUnipotentRoot h x ∈ Nint ↔ ‖x‖ ≤ 1 := by
-  change GeneralLinearGroup.transvection i j h.ne x ∈ integralSubgroup n O ↔ _
-  refine ⟨?_,fun hx => transvection_mem_integralSubgroup O h.ne (Local.mem_integers.mpr hx)⟩
-  intro hx
-  rw [integralSubgroup_eq_matrix_units,Submonoid.mem_units_iff] at hx
-  have he := hx.1 i j
-  change Matrix.transvection i j x i j ∈ O at he
-  have hval : Matrix.transvection i j x i j = x := by simp [Matrix.transvection,h.ne]
-  exact Local.mem_integers.mp (hval ▸ he)
+  constructor
+  · intro hx
+    have he := ((integral_longest_iff v (upperUnipotentRoot h x)).mp hx).1 i j
+    change Matrix.transvection i j x i j ∈ O at he
+    have hval : Matrix.transvection i j x i j = x := by simp [Matrix.transvection,h.ne]
+    exact Local.mem_integers.mp (hval ▸ he)
+  · intro hx
+    exact transvection_mem_integralSubgroup O h.ne (Local.mem_integers.mpr hx)
 
 private theorem contraction_simpleRoot {i j : Fin n} (h : IsSimpleRoot i j) (x : Fv) (m : ℕ) :
     contraction v m (upperUnipotentRoot h.lt x) = upperUnipotentRoot h.lt (π^m*x) := by

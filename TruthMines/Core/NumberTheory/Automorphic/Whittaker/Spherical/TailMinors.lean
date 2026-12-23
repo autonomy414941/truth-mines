@@ -3,6 +3,7 @@ module
 public import Mathlib.LinearAlgebra.Matrix.Block
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.PrincipalSeries
 public import TruthMines.Core.NumberTheory.Automorphic.Minuscule.IntegralMatrix
+import TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.IntegralGroupVolume
 
 /-! # Tail Minors -/
 
@@ -95,12 +96,10 @@ private theorem tailSubmatrix_borel_mul_reverse (hr : r ≤ n) (b : Bv) (g : Gv)
 
 theorem integral_det_minor (k : Kv) (a b : Fin r → Fin n) :
     (k.val.val.submatrix a b).det ∈ O := by
-  classical
-  let A : Matrix (Fin r) (Fin r) O :=
-    (Minuscule.integerMatrix v k.val.val (Minuscule.hasIntegralEntries_of_integralGroup v k)).submatrix a b
-  have hA : ((Place.fin v).subring.subtype).mapMatrix A = k.val.val.submatrix a b := rfl
-  rw [← hA,← RingHom.map_det]
-  exact A.det.property
+  apply GodementJacquet.determinant_mem_subring_of_matrixUnitCube v
+  apply (GodementJacquet.mem_matrixUnitCube_iff v _).mpr
+  intro i j
+  exact Minuscule.hasIntegralEntries_of_integralGroup v k (a i) (b j)
 
 def tailDiagonalProduct (hr : r ≤ n) (b : Bv) : Fvˣ :=
   ∏ i : Fin r, upperBorelDiagonal n b (tailRow hr i)
@@ -217,18 +216,10 @@ theorem longest_unipotent_det_one (u : Nv) : Matrix.GeneralLinearGroup.det u.val
 
 private theorem longest_integral_of_integral_entries (u : Nv)
     (hc : ∀ i j, u.val.val i j ∈ O) : u ∈ inversionUnipotentIntegers v L := by
-  classical
-  have hdet : u.val.val.det = 1 := congrArg Units.val (longest_unipotent_det_one v u)
-  let A : Matrix (Fin n) (Fin n) O := Minuscule.integerMatrix v u.val.val hc
-  have hA : (Place.fin v).subring.subtype.mapMatrix A = u.val.val := rfl
-  have ha : A.det = 1 := by
-    apply Subtype.ext
-    change (Place.fin v).subring.subtype A.det = 1
-    rw [RingHom.map_det,hA,hdet]
-  let UO := Matrix.GeneralLinearGroup.mk'' A (by rw [ha]; exact isUnit_one)
-  change u.val ∈ integralSubgroup n O
-  refine ⟨UO,?_⟩
-  exact Units.ext hA
+  change u.val ∈ Kv
+  apply (GodementJacquet.mem_integralGroup_iff_cube_order v u.val).mpr
+  exact ⟨(GodementJacquet.mem_matrixUnitCube_iff v _).mpr hc, by
+    rw [longest_unipotent_det_one v u, v.ord_one]⟩
 
 /-- Zero pivot orders characterize the integral unipotents. -/
 theorem zeroIwasawa_exponents_iff_integral (u : Nv) (b : Bv) (k : Kv)

@@ -42,6 +42,8 @@ def conductorScaledCharacter (a : Fvˣ) : Nv →* ℂˣ :=
   genericCharacterOfAddChar v ((Place.fin v).psi.mulShift (a : Fv))
     (fun x => (Place.fin v).psi_ne_zero ((a : Fv)*x))
 
+/-- Conductor zero: the generic character is trivial on the integral
+unipotent and is nontrivial at the next level on each simple-root group. -/
 structure IsConductorZero (ψ : Nv →* ℂˣ) : Prop where
   smoothGeneric : SmoothGeneric ψ
   trivial_integral : ∀ u ∈ inversionUnipotentIntegers v L, ψ u = 1
@@ -50,12 +52,10 @@ structure IsConductorZero (ψ : Nv →* ℂˣ) : Prop where
 
 theorem simpleRootSum_integral (u : Nv) (hu : u ∈ inversionUnipotentIntegers v L) :
     ‖simpleRootSum u‖ ≤ 1 := by
-  change u.val ∈ integralSubgroup n (Place.subring (Place.fin v)) at hu
-  rw [integralSubgroup_eq_matrix_units,Submonoid.mem_units_iff] at hu
-  change (∀ i j, u.val.val i j ∈ Place.subring (Place.fin v)) ∧ _ at hu
+  have hentries := ((integral_longest_iff v u).mp hu).1
   apply Local.mem_integers.mp
   unfold simpleRootSum
-  exact (Place.fin v).subring.sum_mem (fun a _ => hu.1 a.1 a.2)
+  exact (Place.fin v).subring.sum_mem (fun a _ => hentries a.1 a.2)
 
 theorem conductorScaledCharacter_isConductorZero (a : Fvˣ)
     (ha : Place.dualBall (Place.fin v) = Metric.closedBall 0 ‖(a : Fv)‖) :
