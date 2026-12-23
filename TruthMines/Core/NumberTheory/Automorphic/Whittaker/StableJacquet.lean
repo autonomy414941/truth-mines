@@ -2,7 +2,11 @@ module
 
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.PrincipalSeries
 
-/-! # Stable Jacquet -/
+/-! # Stable Jacquet integration
+
+For a smooth generic character, compact unipotent cutoff integrals eventually equal the
+open-cell Haar-normalized Whittaker functional. This is not whole-group absolute integrability.
+-/
 
 @[expose] public section
 
