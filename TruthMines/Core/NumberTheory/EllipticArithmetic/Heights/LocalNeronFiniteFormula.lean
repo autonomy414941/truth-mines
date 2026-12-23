@@ -35,13 +35,17 @@ variable {A : Type*} [Field A] [NumberField A] {p : ℕ} [Fact p.Prime] (v : PPl
 local notation "K" => v.place.Completion
 local notation "O" => integers K
 
-private theorem localNeronHeight_singularAdditive (W : WeierstrassCurve K)
+/-- The integral cusp translation used in the singular additive formula,
+retaining the centered discriminant and two division-polynomial values. -/
+theorem finitePlace_localNeronHeight_singularAdditive_centered (W : WeierstrassCurve K)
     [W.IsElliptic] [W.HasAdditiveReduction O] {x y : K} (h : W.toAffine.Nonsingular x y)
     (hSing : Affine.Point.some x y h ∉ placeNativeSmoothReductionSubgroup v W) :
-    let b := ‖2*y+W.a₁*x+W.a₃‖
-    let c := ‖W.Ψ₃.eval x‖
-    localNeronHeight (NormedField.toAbsoluteValue K) W ⟨Affine.Point.some x y h, by simp⟩ =
-      -Real.log ‖W.Δ‖ / 12 + (if c ≤ b^3 then Real.log b / 3 else Real.log c / 8) := by
+    ∃ V : WeierstrassCurve K, V.a₆ = 0 ∧ ‖V.a₁‖ < 1 ∧ ‖V.a₂‖ < 1 ∧
+      ‖V.a₃‖ < 1 ∧ ‖V.a₄‖ < 1 ∧ V.Δ = W.Δ ∧
+      V.a₃ = 2*y+W.a₁*x+W.a₃ ∧ V.b₈ = W.Ψ₃.eval x ∧ ‖x‖ ≤ 1 ∧
+      localNeronHeight (NormedField.toAbsoluteValue K) W ⟨Affine.Point.some x y h, by simp⟩ =
+        -Real.log ‖V.Δ‖ / 12 +
+          (if ‖V.b₈‖ ≤ ‖V.a₃‖^3 then Real.log ‖V.a₃‖ / 3 else Real.log ‖V.b₈‖ / 8) := by
   obtain ⟨X,Y,hx,hy,hEq,hSingR⟩ := exists_integral_singular_specialization v W h hSing
   let U := W.integralModel O
   let ρ := residue O
@@ -100,9 +104,9 @@ private theorem localNeronHeight_singularAdditive (W : WeierstrassCurve K)
   have hQ : (⟨variableChangePointEquiv C W (Affine.Point.some 0 0 h'),by rw [hP]; simp⟩ :
       {P : W.toAffine.Point // P ≠ 0}) = ⟨Affine.Point.some x y h,by simp⟩ := Subtype.ext hP
   rw [hQ] at hTr
-  dsimp only
-  exact hTr.trans (by simpa only [hΔ,hB,hC] using
-    localNeronHeight_eq_of_centeredAdditive V hV₁ hV₂ hV₃ hV₄ hV₆ h')
+  have hx₁ : ‖x‖ ≤ 1 := hx ▸ X.property
+  exact ⟨V,hV₆,hV₁,hV₂,hV₃,hV₄,hΔ,hB,hC,hx₁,hTr.trans
+    (localNeronHeight_eq_of_centeredAdditive V hV₁ hV₂ hV₃ hV₄ hV₆ h')⟩
 
 /-- Silverman's additive local formula on the genuine minimal equation
 at every finite completion. The branch condition is the weak inequality
@@ -120,7 +124,9 @@ theorem finitePlace_localNeronHeight_of_additiveReduction (W : WeierstrassCurve 
   · rw [ite_eq_left hs]
     exact finitePlace_localNeronHeight_eq_of_smooth v W h hs
   · rw [ite_eq_right hs]
-    exact localNeronHeight_singularAdditive v W h hs
+    obtain ⟨V,_,_,_,_,_,hD,hB,hC,_,hExact⟩ :=
+      finitePlace_localNeronHeight_singularAdditive_centered v W h hs
+    simpa only [hD,hB,hC] using hExact
 
 /-- Silverman's coordinate expression for the normalized local height on a
 minimal finite-place model. Its value at the identity is an evaluation

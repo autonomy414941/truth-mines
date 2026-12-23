@@ -68,7 +68,8 @@ private theorem radius_sym2x_self_le (v : AbsoluteValue K ℝ)
     exact (v.add_le _ _).trans (by linarith [h 0 1, h 1 0])
   · simpa [Point.sym2x_eq] using hh 1 1
 
-private theorem radius_sym2x_self_eq_of_nonarch (v : AbsoluteValue K ℝ) (hv : IsNonarchimedean v)
+/-- The ultrametric radius of the diagonal symmetric square is exact. -/
+theorem radius_sym2x_self_eq_of_nonarch (v : AbsoluteValue K ℝ) (hv : IsNonarchimedean v)
     {W : WeierstrassCurve K} (P : W.toAffine.Point) :
     radius v (P.sym2x P) = radius v P.xRep ^ 2 := by
   refine le_antisymm ?_ (radius_sq_le_sym2x_self v P)
@@ -182,6 +183,19 @@ theorem radius_addSubEval_bounded (v : AbsoluteValue K ℝ) (W : WeierstrassCurv
   exact ⟨(div_le_div_of_nonneg_left (sq_nonneg _) (by linarith) (le_max_right _ _)).trans hlower,
     (hA' x).trans (mul_le_mul_of_nonneg_right (le_max_left _ _) (sq_nonneg _))⟩
 
+private theorem radius_addSubEval_lower_of_nonarch {v : AbsoluteValue K ℝ}
+    (hv : IsNonarchimedean v) (W : WeierstrassCurve K) [W.IsElliptic]
+    (x : Fin 3 → K) (hx : x ≠ 0) {B : ℝ} (hB : 0 < B)
+    (hBX : radius v (fun ij ↦ (inversePolynomials W ij).eval x) ≤ B * radius v x ^ 2) :
+    radius v x ^ 2 / B ≤ radius v (addSubEval W x) := by
+  have hlinear := hv.iSup_abv_linearMap_apply_le
+    (fun ij ↦ (inversePolynomials W ij).eval x) (addSubEval W x)
+  change radius v (fun i ↦ ∑ j, (inversePolynomials W (i, j)).eval x * addSubEval W x j) ≤
+    radius v (fun ij ↦ (inversePolynomials W ij).eval x) * radius v (addSubEval W x) at hlinear
+  rw [radius_reconstruction] at hlinear
+  exact lower_of_reconstruction (radius_pos v hx) hB
+    (hlinear.trans (mul_le_mul_of_nonneg_right hBX (radius_nonneg _ _)))
+
 private theorem radius_addSubEval_eq_of_unit_coeffs {v : AbsoluteValue K ℝ}
     (hv : IsNonarchimedean v) (W : WeierstrassCurve K) [W.IsElliptic]
     (hA : ∀ j s, v ((W.addSubMap j).coeff s) ≤ 1)
@@ -190,15 +204,30 @@ private theorem radius_addSubEval_eq_of_unit_coeffs {v : AbsoluteValue K ℝ}
     radius v (addSubEval W x) = radius v x ^ 2 := by
   refine le_antisymm (iSup_eval_le_of_nonarch hv (W.isHomogeneous_addSubMap) hA x) ?_
   have hb := iSup_eval_le_of_nonarch hv (isHomogeneous_inversePolynomials W) hB x
-  have hlinear := hv.iSup_abv_linearMap_apply_le
-    (fun ij ↦ (inversePolynomials W ij).eval x) (addSubEval W x)
-  change radius v (fun i ↦ ∑ j, (inversePolynomials W (i, j)).eval x * addSubEval W x j) ≤
-    radius v (fun ij ↦ (inversePolynomials W ij).eval x) * radius v (addSubEval W x) at hlinear
-  rw [radius_reconstruction] at hlinear
-  have hh := hlinear.trans (mul_le_mul_of_nonneg_right hb (radius_nonneg _ _))
-  have hl := lower_of_reconstruction (radius_pos v hx) (by norm_num : (0 : ℝ) < 1)
-    (by simpa only [one_mul] using hh)
-  simpa only [div_one] using hl
+  exact (div_one (radius v x ^ 2)).symm.trans_le
+    (radius_addSubEval_lower_of_nonarch hv W x hx zero_lt_one (by simpa only [one_mul] using hb))
+
+/-- Before dividing the integral inverse certificate by the discriminant,
+the two-sided ultrametric distortion costs no extra dimension factor. -/
+theorem radius_addSubEval_nonarch_bounds_of_unit_coeffs {v : AbsoluteValue K ℝ}
+    (hv : IsNonarchimedean v) (W : WeierstrassCurve K) [W.IsElliptic]
+    (hA : ∀ j s, v ((W.addSubMap j).coeff s) ≤ 1)
+    (hB : ∀ ij s, v ((W.addSubMapCoeff ij).coeff s) ≤ 1)
+    (x : Fin 3 → K) (hx : x ≠ 0) :
+    v W.Δ * radius v x ^ 2 ≤ radius v (addSubEval W x) ∧
+      radius v (addSubEval W x) ≤ radius v x ^ 2 := by
+  have hvΔ : 0 < v W.Δ := v.pos W.isUnit_Δ.ne_zero
+  have hb := iSup_eval_le_of_nonarch hv (W.isHomogeneous_addSubMapCoeff) hB x
+  have hBX : radius v (fun ij ↦ (inversePolynomials W ij).eval x) ≤
+      (v W.Δ)⁻¹ * radius v x ^ 2 := by
+    apply radius_le
+    intro ij
+    rw [inversePolynomials, eval_mul, eval_C, Units.val_inv_eq_inv_val, W.coe_Δ', v.map_mul, map_inv₀ v]
+    exact mul_le_mul_of_nonneg_left ((Finite.le_ciSup
+      (fun ij ↦ v ((W.addSubMapCoeff ij).eval x)) ij).trans hb) (inv_nonneg.mpr hvΔ.le)
+  have hlo := radius_addSubEval_lower_of_nonarch hv W x hx (inv_pos.mpr hvΔ) hBX
+  rw [div_inv_eq_mul, mul_comm] at hlo
+  exact ⟨hlo, iSup_eval_le_of_nonarch hv (W.isHomogeneous_addSubMap) hA x⟩
 
 /-- Logarithm of the ratio between the actual quartic duplication vector's radius
 and the fourth power of the input radius.  Both radii are positive. -/
