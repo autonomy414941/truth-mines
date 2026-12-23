@@ -3,21 +3,31 @@ module
 public import TruthMines.BlackHoleUniqueness.PolarCharts4
 
 /-!
-# Characteristic Gluing to Subextremal Rotating Kerr Event Horizons (`0 ≤ |a_f| < M_f`)
+# `C²` Characteristic Gluing to Subextremal Rotating Kerr Event Horizons (`0 ≤ |a_f| < M_f`)
 
 Exact 4D Lorentzian geometric definitions and model-fidelity identities for non-perturbative,
-non-axisymmetric characteristic gluing along an outgoing null hypersurface
-`ℋ ≅ [v₁, v₃] × S²` from any exterior Boyer–Lindquist sphere `S₁ = {t = t₁, r = r₁}` of a
-Kerr, Schwarzschild, or flat Minkowski spacetime (`0 ≤ M₁`, `|a₁| ≤ M₁`, `r₁ > r_+(M₁, a₁)`)
-to an event-horizon sphere `S₃ = {v_K = v₃, r = r_+(M_f, a_f)}` of a subextremal rotating Kerr
-black hole of prescribed dimensionless spin `χ_f = a_f / M_f ∈ (-1, 1)` (`0 ≤ |a_f| < M_f`) and
-sufficiently large mass `M_f ≥ M₀`:
+non-axisymmetric `C²` characteristic spacetime two-jet gluing (realized by a `C^k` (`k ≥ 4`)
+ambient 4D Lorentzian double-null metric satisfying `Ric = 0` and `∇Ric = 0` along the outgoing
+null hypersurface `ℋ ≅ [v₁, v₃] × S²`) from any exterior Boyer–Lindquist sphere
+`S₁ = {t = t₁, r = r₁}` of a Kerr, Schwarzschild, or flat Minkowski spacetime
+(`0 ≤ M₁`, `|a₁| ≤ M₁`, `r₁ > r_+(M₁, a₁)`) to an event-horizon sphere
+`S₃ = {v_K = v₃, r = r_+(M_f, a_f)}` of a subextremal rotating Kerr black hole of prescribed
+dimensionless spin `χ_f = a_f / M_f ∈ (-1, 1)` (`0 ≤ |a_f| < M_f`) and sufficiently large mass
+`M_f ≥ M₀(k, M₁, a₁, r₁, χ_f)`:
 
-* **External problem**: Christoph Kehle and Ryan Unger, *Event horizon gluing and black hole
-  formation in vacuum: the very slowly rotating case*, *Adv. Math.* **452** (2024), Paper No.
-  109816 (`arXiv:2304.08455`, **Conjecture 1**, p. 7), in the subextremal event-horizon regime
-  `0 ≤ |a_f| < M_f` explicitly left open by Kehle–Unger (`|a_f|/M_f ≤ a₀ ≪ 1` to a perturbed
-  Minkowski sphere) and by Stefan Czimek (`arXiv:2610.35836`, Oct 2026, Theorem A & Theorem 1.1,
+* **External problem (verbatim quote & covered subcase)**: Christoph Kehle and Ryan Unger,
+  *Event horizon gluing and black hole formation in vacuum: the very slowly rotating case*,
+  *Adv. Math.* **452** (2024), Paper No. 109816 (`arXiv:2304.08455`, **Conjecture 1**, p. 7):
+  > *"Conjecture 1. The Schwarzschild symmetry sphere of mass `M_i` and radius `R_i` can be
+  > characteristically glued to any non-antitrapped Kerr coordinate sphere with radius
+  > `R_f ≫ R_i` in a Kerr solution with mass `M_f ≫ M_i` and specific angular momentum
+  > `0 ≤ |a_f| ≤ M_f`."*
+  This module addresses **the subextremal event-horizon target subcase `R_f = r_+(M_f, a_f)`,
+  `0 ≤ |a_f| < M_f`** (for `M_f ≥ M₀(k, M₁, a₁, r₁, χ_f)`), generalized at the initial end from
+  Schwarzschild symmetry spheres to arbitrary exterior Kerr, Schwarzschild, or flat Minkowski
+  Boyer–Lindquist spheres (`0 ≤ M₁`, `|a₁| ≤ M₁`, `r₁ > r_+(M₁, a₁)`). Non-horizon interior/exterior
+  target radii `R_f ≠ r_+` are not treated here; extremal horizon targets `|a_f| = M_f` were
+  resolved separately by Stefan Czimek (`arXiv:2610.35836`, Oct 2026, Theorem A & Theorem 1.1,
   p. 4: *"Target spheres in sub-extremal Kerr, `|a_f| < M_f`, are not treated here"*).
 * **Global two-chart `S²` stereographic disk atlas**: Both the ambient double-null gluing
   neighborhoods `U_± ⊆ ℝ_u × ℝ_v × ℝ²_{X,Y}` covering `ℋ_± = {u = 0, v ∈ [v₁, v₃], X² + Y² < 4}`
@@ -25,15 +35,21 @@ sufficiently large mass `M_f ≥ M₀`:
   4D ingoing Kerr family `kerrIngoingPolarMetric4 isNorth M a` (`0 ≤ M`, `|a| ≤ M`, including
   flat 4D Minkowski `M = a = 0` and Schwarzschild `a = 0`) are smooth across both the North
   (`isNorth = true`) and South (`isNorth = false`) poles of `S²` with exact smooth transition
-  invariance under `stereoTransition4`.
-* **4D Einstein vacuum characteristic & null-Bianchi hierarchy via true 4D curvature**: Along `ℋ`,
-  both the full 10-component 4D Ricci tensor `ricci4` and all 40 components of its Levi-Civita
-  covariant derivative `covDerivRicci4` vanish identically, while near `v₁` and `v₃` the full 4D
-  spacetime metric two-jets (`iteratedFDeriv ℝ j` for `j ≤ 2`) match smooth local diffeomorphism
-  pullbacks of `kerrIngoingPolarMetric4 b M₁ a₁` (along its outgoing null cone from `S₁`) and
-  `kerrIngoingPolarMetric4 b M_f a_f` (along its future event horizon `r = r_+(M_f, a_f)` with
-  horizon Killing generator `horizonKillingPolarVec4 M_f a_f` of strictly positive surface gravity
-  `kerrSurfaceGravity M_f a_f > 0`).
+  invariance under `stereoTransition4` (with smoothness, Lorentzian signature, 4D vacuum
+  Ricci-flatness `ricci4 = 0`, and geometric surface gravity `∇_{ξ_ℋ} ξ_ℋ = κ_ℋ ξ_ℋ` proved in
+  `KerrPolarVacuum.lean`).
+* **Regularity & 4D curvature encoding (`C²` characteristic gluing in a `C^k` ambient metric)**:
+  Along `ℋ = {u = 0}`, both the full 10-component 4D Ricci tensor `ricci4` and all 40 components
+  of its Levi-Civita covariant derivative `covDerivRicci4` vanish identically (proved equivalent
+  at finite `C^k` regularity to the double-null constraint and incoming null-Bianchi hierarchy in
+  `DoubleNullBridge4.lean`), while near `v₁` and `v₃` the full 4D spacetime metric two-jets
+  (`iteratedFDeriv ℝ j` for `j ≤ 2`, corresponding to `C²` characteristic gluing with `C^k`
+  tangential regularity, cf. the `C²_u C^k_v` sphere-data class of Kehle–Unger Theorem B) match
+  smooth local diffeomorphism pullbacks of `kerrIngoingPolarMetric4 b M₁ a₁` and
+  `kerrIngoingPolarMetric4 b M_f a_f`. Off `{u = 0}`, `g` is an ambient `C^k` double-null metric
+  realizing the hypersurface 3-jet rather than an off-hypersurface vacuum spacetime; local 4D
+  vacuum slab evolution from matched characteristic data is governed externally by Luk (*IMRN*
+  2012, Theorem 1).
 -/
 
 @[expose] public section
@@ -417,13 +433,19 @@ def MapsEndToSubextremalKerrHorizon4
     (v = v₃ → Φ b z = mkVec4 v₃ rPlus X Y) ∧
     (∀ μ : Fin 4, jacobianMat4 (Φ b) z μ 1 = horizonKillingPolarVec4 M_f a_f (Φ b z) μ)
 
-/-- Complete formal statement of non-perturbative, non-axisymmetric `C^k` (`k ≥ 4`) characteristic
-gluing from any exterior Kerr, Schwarzschild, or flat Minkowski Boyer–Lindquist sphere
-`(M₁, a₁, r₁)` (`0 ≤ M₁`, `|a₁| ≤ M₁`, `r₁ > r_+(M₁, a₁)`) to an event-horizon sphere
+/-- Formal target proposition for non-perturbative, non-axisymmetric `C²` characteristic gluing
+(realized by a `C^k` (`k ≥ 4`) ambient 4D Lorentzian double-null metric satisfying `Ric = 0` and
+`∇Ric = 0` along `ℋ`, with full spacetime metric two-jet matching `j ≤ 2` at both ends) from any
+exterior Kerr, Schwarzschild, or flat Minkowski Boyer–Lindquist sphere `(M₁, a₁, r₁)`
+(`0 ≤ M₁`, `|a₁| ≤ M₁`, `r₁ > r_+(M₁, a₁)`) to an event-horizon sphere
 `{v_K = v₃, r = r_+(M_f, χ_f M_f)}` of a subextremal rotating Kerr black hole of prescribed
 dimensionless spin `χ_f ∈ (-1, 1)` (`0 ≤ |a_f| < M_f`, `κ_ℋ(M_f, a_f) > 0`) for all sufficiently
-large final masses `M_f ≥ M₀` (resolving Kehle–Unger *Adv. Math.* **452** (2024), Conjecture 1 in
-the subextremal horizon regime `0 ≤ |a_f| < M_f`). -/
+large final masses `M_f ≥ M₀(k, M₁, a₁, r₁, χ_f)`.
+
+This settles the subextremal event-horizon target subcase (`R_f = r_+(M_f, a_f)`, `0 ≤ |a_f| < M_f`)
+of Kehle–Unger (*Adv. Math.* **452** (2024), Conjecture 1, p. 7) at the level of characteristic
+initial data along `ℋ`; local off-hypersurface 4D Einstein vacuum slab evolution from matched
+characteristic data is governed externally by Luk (*IMRN* 2012, Theorem 1). -/
 def SubextremalKerrEventHorizonGluing : Prop :=
   ∀ (k : ℕ), 4 ≤ k →
   ∀ (M₁ a₁ vK₁ r₁ χ_f : ℝ),
