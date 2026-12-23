@@ -220,6 +220,13 @@ It supplies the measure normalization for subsequent archimedean
 Godement–Jacquet and Whittaker/Stade integrals; it does not evaluate those
 integrals or assert a global functional equation.
 
+## The real spherical Jacquet integral
+
+[Real spherical Whittaker functions](RealWhittaker/README.md) gives the
+Gaussian radial formula for the actual Jacquet integral, its absolute
+convergence on the strict chamber, and its joint entire continuation
+at every real invertible matrix.
+
 ## The real spherical Godement–Jacquet integral
 
 [GodementJacquet/RealSphericalIntegral.lean](GodementJacquet/RealSphericalIntegral.lean)
@@ -437,6 +444,15 @@ and its connection to the native integral subgroups. This is a
 finite residue input to Track 1.3, not Shintani's irreducible character
 lifting theorem, an identity of local-field orbital integrals, or
 Arthur–Clozel's automorphic base change theorem.
+
+## The principal-congruence Shintani norm
+
+[Shintani/Congruence](Shintani/Congruence/README.md) gives the cyclic norm
+bijection for every positive congruence depth at an actual unramified
+finite place of a Galois number-field extension. It identifies
+stabilizers and normalized class weights and commutes with reduction
+between levels. The quotient is the principal congruence quotient of the
+existing finite-place integral group.
 
 ## Closed discrete rational subgroup, parabolic constant terms, and rank-two Whittaker periodization
 
