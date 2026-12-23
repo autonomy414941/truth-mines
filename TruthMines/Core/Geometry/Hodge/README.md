@@ -602,3 +602,32 @@ see [Calaque–Rossi–Van den Bergh, Proposition 5.5 and Theorem 7.3,
 p. 912](https://annals.math.princeton.edu/wp-content/uploads/annals-v176-n2-p04-p.pdf#page=48).
 Their characteristic-zero homotopy and Todd-corrected comparison is
 not the assertion proved here.
+
+### Ordinary Zariski module-sheaf HKR and the native tensor pairings
+
+[OrdinaryZariskiHKR.lean](HKR/OrdinaryZariskiHKR.lean) lifts the
+chartwise constructions to the actual category `X.Modules` for every
+smooth `X ⟶ S` with affine `S`. Restriction of the module sheaves to
+the genuine affine Zariski basis gives back the chart models. The
+vertical HKR isomorphisms are linear for the ordinary structure
+sheaf, not merely additive.
+
+The sources of the cap and Yoneda maps are the sheafifications of
+the actual presheaf tensors. Their comparison with the already
+sheafy basis tensors is induced by the sheafification unit and is
+natural. Thus `ZariskiHKR.ordinaryZariskiHKRCapSquare` and
+`ZariskiHKR.ordinaryZariskiHKRYonedaSquare` identify native cap and
+Yoneda with exterior contraction and wedge in the usual module
+category in every degree. No pointwise tensor formula on general
+open sets is assumed.
+
+For the comparison of the ringed sites, see [Stacks, Tag
+0GZY](https://stacks.math.columbia.edu/tag/0GZY) and SGA 4, Exp. III,
+4.1. General formal comparisons also exist in
+[StacksFrontier's module descent](https://github.com/AxiomMath/Stacks/blob/d759079eeb1f37f8ae49e7c725b6b6838ac64a9e/StacksFrontier/Algebra/Category/ModuleCat/Sheaf/DenseSubsiteModules.lean)
+and [tensor restriction](https://github.com/AxiomMath/Stacks/blob/d759079eeb1f37f8ae49e7c725b6b6838ac64a9e/StacksFrontier/Algebra/Category/ModuleCat/Sheaf/DenseSubsiteSheafTensor.lean).
+The auxiliary comparison here only uses the pinned Mathlib and is
+included to connect the existing chartwise diagonal algebra to
+these two ordinary Zariski squares. It does not identify the
+chart-built objects with derived internal Ext on the fiber product
+or assert a global derived splitting or Todd-corrected comparison.
