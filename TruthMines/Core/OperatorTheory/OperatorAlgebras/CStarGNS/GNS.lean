@@ -1,6 +1,8 @@
 module
 
 public import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
+public import Mathlib.Analysis.Normed.Group.NullSubmodule
+public import Mathlib.LinearAlgebra.Quotient.Basic
 public import TruthMines.Core.OperatorTheory.OperatorAlgebras.CStarGNS.States
 public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.EuclideanDilation.Unitary
 
@@ -63,30 +65,16 @@ section UnitalGNS
 variable {A : Type*} [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
 
 /-- The **left kernel** (GNS null ideal) `{a : A | f (star a * a) = 0}` of a positive linear
-functional `f : A →ₚ[ℂ] ℂ`, bundled as a `ℂ`-submodule of `A`. -/
-def leftKernel (f : A →ₚ[ℂ] ℂ) : Submodule ℂ A where
-  carrier := {a : A | f (star a * a) = 0}
-  zero_mem' := by simp
-  add_mem' {a b} ha hb := by
-    have hcs := norm_map_star_mul_sq_le_re f a b
-    have hcs' := norm_map_star_mul_sq_le_re f b a
-    have ha' : f (star a * a) = 0 := ha
-    have hb' : f (star b * b) = 0 := hb
-    have ha0 : (f (star a * a)).re = 0 := by rw [ha']; rfl
-    have hb0 : (f (star b * b)).re = 0 := by rw [hb']; rfl
-    rw [ha0, zero_mul] at hcs
-    rw [hb0, zero_mul] at hcs'
-    have hab : f (star a * b) = 0 := norm_eq_zero.mp (by nlinarith [norm_nonneg (f (star a * b))])
-    have hba : f (star b * a) = 0 := norm_eq_zero.mp (by nlinarith [norm_nonneg (f (star b * a))])
-    change f (star (a + b) * (a + b)) = 0
-    simp [star_add, add_mul, mul_add, hab, hba, ha', hb']
-  smul_mem' c {a} ha := by
-    have ha' : f (star a * a) = 0 := ha
-    change f (star (c • a) * (c • a)) = 0
-    simp [star_smul, ha']
+functional `f : A →ₚ[ℂ] ℂ`, defined as the preimage of Mathlib's `nullSubmodule ℂ f.PreGNS`
+under `f.toPreGNS`. -/
+def leftKernel (f : A →ₚ[ℂ] ℂ) : Submodule ℂ A :=
+  (nullSubmodule ℂ f.PreGNS).comap f.toPreGNS.toLinearMap
 
 theorem mem_leftKernel_iff (f : A →ₚ[ℂ] ℂ) {a : A} :
-    a ∈ leftKernel f ↔ f (star a * a) = 0 := Iff.rfl
+    a ∈ leftKernel f ↔ f (star a * a) = 0 := by
+  change ‖f.toPreGNS a‖ = 0 ↔ f (star a * a) = 0
+  rw [← sq_eq_zero_iff, ← Complex.ofReal_eq_zero, Complex.ofReal_pow,
+    PositiveLinearMap.preGNS_norm_sq, PositiveLinearMap.ofPreGNS_toPreGNS]
 
 /-- Cauchy–Schwarz characterization of the left kernel. -/
 theorem mem_leftKernel_iff_forall_mul_eq_zero (f : A →ₚ[ℂ] ℂ) {x : A} :
@@ -98,7 +86,7 @@ theorem mem_leftKernel_iff_forall_mul_eq_zero (f : A →ₚ[ℂ] ℂ) {x : A} :
     rw [hx0, mul_zero] at hcs
     exact norm_eq_zero.mp (by nlinarith [norm_nonneg (f (star a * x))])
   · intro h
-    exact h x
+    exact (mem_leftKernel_iff f).mpr (h x)
 
 /-- The left kernel is a left ideal of `A`. -/
 theorem mul_mem_leftKernel (f : A →ₚ[ℂ] ℂ) (a : A) {x : A} (hx : x ∈ leftKernel f) :
@@ -110,9 +98,8 @@ theorem mul_mem_leftKernel (f : A →ₚ[ℂ] ℂ) (a : A) {x : A} (hx : x ∈ l
 
 /-- The `PreGNS` seminorm vanishes at `f.toPreGNS x` if and only if `x ∈ leftKernel f`. -/
 theorem norm_toPreGNS_eq_zero_iff (f : A →ₚ[ℂ] ℂ) (x : A) :
-    ‖f.toPreGNS x‖ = 0 ↔ x ∈ leftKernel f := by
-  rw [← sq_eq_zero_iff, ← Complex.ofReal_eq_zero, Complex.ofReal_pow,
-    PositiveLinearMap.preGNS_norm_sq, PositiveLinearMap.ofPreGNS_toPreGNS, mem_leftKernel_iff]
+    ‖f.toPreGNS x‖ = 0 ↔ x ∈ leftKernel f :=
+  Iff.rfl
 
 /-- The image of `x` in the GNS Hilbert space vanishes if and only if `x ∈ leftKernel f`. -/
 theorem coe_toPreGNS_eq_zero_iff (f : A →ₚ[ℂ] ℂ) (x : A) :
@@ -131,24 +118,22 @@ theorem gnsQuotientMap_mk (f : A →ₚ[ℂ] ℂ) (x : A) :
 
 /-- The quotient map `A ⧸ leftKernel f → f.GNS` is injective. -/
 theorem gnsQuotientMap_injective (f : A →ₚ[ℂ] ℂ) : Function.Injective (gnsQuotientMap f) := by
-  rw [injective_iff_map_eq_zero]
-  intro q hq
-  induction q using Submodule.Quotient.induction_on with
-  | H x =>
-    rw [gnsQuotientMap_mk, coe_toPreGNS_eq_zero_iff] at hq
-    exact (Submodule.Quotient.mk_eq_zero (leftKernel f)).mpr hq
+  rw [← LinearMap.ker_eq_bot]
+  refine Submodule.ker_liftQ_eq_bot' _ _ ?_
+  ext x
+  simp [LinearMap.mem_ker, coe_toPreGNS_eq_zero_iff]
 
 /-- The quotient map `A ⧸ leftKernel f → f.GNS` has dense range. -/
 theorem denseRange_gnsQuotientMap (f : A →ₚ[ℂ] ℂ) : DenseRange (gnsQuotientMap f) := by
-  have heq : Set.range (gnsQuotientMap f) = Set.range ((↑) : f.PreGNS → f.GNS) := by
-    ext z
-    constructor
-    · rintro ⟨q, rfl⟩
-      induction q using Submodule.Quotient.induction_on with
-      | H x => exact ⟨f.toPreGNS x, rfl⟩
-    · rintro ⟨y, rfl⟩
-      exact ⟨Submodule.Quotient.mk (f.ofPreGNS y), by simp⟩
-  rw [DenseRange, heq]
+  have h := congr_arg (SetLike.coe : Submodule ℂ f.GNS → Set f.GNS)
+    (Submodule.range_liftQ (leftKernel f)
+      ((Completion.toComplL : f.PreGNS →L[ℂ] f.GNS).toLinearMap.comp f.toPreGNS.toLinearMap)
+      (fun x hx => (coe_toPreGNS_eq_zero_iff f x).mpr hx))
+  change Set.range (gnsQuotientMap f) =
+    Set.range (((Completion.toComplL : f.PreGNS →L[ℂ] f.GNS).toLinearMap.comp
+      f.toPreGNS.toLinearMap)) at h
+  rw [DenseRange, h, LinearMap.coe_comp, Set.range_comp,
+    LinearEquiv.coe_toLinearMap, f.toPreGNS.surjective.range_eq, Set.image_univ]
   exact Completion.denseRange_coe
 
 /-- The quotient pre-Hilbert inner product on `A ⧸ leftKernel f` induced by `f`. -/

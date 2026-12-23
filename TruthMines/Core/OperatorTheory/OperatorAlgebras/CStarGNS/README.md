@@ -26,7 +26,7 @@ Mathlib's `CStarAlgebra`, `PositiveLinearMap`, `PositiveContinuousLinearMap`, `G
   `CompletelyPositiveMap`, `CStarAlgebra.norm_mem_spectrum_of_nonneg`, `WeakDual`,
   `Set.extremePoints`, `map_star`, `map_nonneg`, `map_le_map_iff`, `map_continuous`,
   `NonUnitalStarAlgHom.norm_apply_le`, `ContinuousLinearMap.norm_adjoint_comp_self`,
-  `norm_sq_eq_re_inner`, `lp.mapCLM`, `lp.norm_mapCLM_le`, `TensorProduct.exists_sum_tmul_eq`, `Set.star_mem_centralizer'`, `IsPositive.inner_nonneg_right`, `IsPositive.re_inner_nonneg_right`, `realPart`, `imaginaryPart`, and `realPart_add_I_smul_imaginaryPart`.
+  `norm_sq_eq_re_inner`, `lp.mapCLM`, `lp.norm_mapCLM_le`, `TensorProduct.exists_sum_tmul_eq`, `TensorProduct.mk`, `Module.End.rTensorAlgHom`, `Algebra.lmul`, `nullSubmodule`, `Submodule.ker_liftQ_eq_bot'`, `Submodule.range_liftQ`, `Set.star_mem_centralizer'`, `IsPositive.inner_nonneg_right`, `IsPositive.re_inner_nonneg_right`, `realPart`, `imaginaryPart`, and `realPart_add_I_smul_imaginaryPart`.
 - **Core reuse and track integration:**
   - [CompletePositivity.lean](CompletePositivity.lean) reuses `entry`, `entry_apply`, and
     `apply_eq_sum_entry` from [Bicommutant.lean](../Bicommutant.lean).

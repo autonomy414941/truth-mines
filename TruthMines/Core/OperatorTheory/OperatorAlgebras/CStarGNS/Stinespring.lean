@@ -2,7 +2,9 @@ module
 
 public import Mathlib.Analysis.InnerProductSpace.Adjoint
 public import Mathlib.LinearAlgebra.TensorProduct.Basic
+public import Mathlib.Algebra.Algebra.Bilinear
 public import Mathlib.LinearAlgebra.TensorProduct.Finiteness
+public import Mathlib.RingTheory.TensorProduct.Maps
 public import TruthMines.Core.OperatorTheory.OperatorAlgebras.CStarGNS.CompletePositivity
 public import TruthMines.Core.OperatorTheory.OperatorAlgebras.CStarGNS.GNS
 public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Completion
@@ -213,10 +215,12 @@ private theorem cpMap_sandwich_re_nonneg (Φ : A →CP (H →L[ℂ] H))
       exact add_nonneg hx hy
   exact hind d hcl
 
-/-- Left multiplication by `a : A` on the first tensor factor of `PreStinespring Φ`. -/
+/-- Left multiplication by `a : A` on the first tensor factor of `PreStinespring Φ`,
+via Mathlib's `Module.End.rTensorAlgHom` and `Algebra.lmul`. -/
 def leftMulPreStinespring (Φ : A →CP (H →L[ℂ] H)) (a : A) :
     PreStinespring Φ →L[ℂ] PreStinespring Φ :=
-  let L : A ⊗[ℂ] H →ₗ[ℂ] A ⊗[ℂ] H := TensorProduct.map (LinearMap.mulLeft ℂ a) LinearMap.id
+  let L : A ⊗[ℂ] H →ₗ[ℂ] A ⊗[ℂ] H :=
+    ((Module.End.rTensorAlgHom (R := ℂ) (M := A) (N := H)).comp (Algebra.lmul ℂ A)) a
   let L' : PreStinespring Φ →ₗ[ℂ] PreStinespring Φ := L
   L'.mkContinuous ‖a‖ fun x => by
     let u : A ⊗[ℂ] H := x
@@ -229,7 +233,7 @@ def leftMulPreStinespring (Φ : A →CP (H →L[ℂ] H)) (a : A) :
       rw [hu]; simp [map_sum]; exact Finset.sum_comm
     have hax_eq : L u = ∑ i : Fin k, (a * b i) ⊗ₜ[ℂ] v i := by
       rw [hu, map_sum]
-      refine Finset.sum_congr rfl fun i _ => rfl
+      refine Finset.sum_congr rfl fun i _ => by simp [L]; rfl
     have hax_inner : ‖L' x‖ ^ 2 =
         (∑ i : Fin k, ∑ j : Fin k, ⟪v i, Φ (star (a * b i) * (a * b j)) (v j)⟫_ℂ).re := by
       rw [norm_sq_eq_re_inner (𝕜 := ℂ) (L' x)]
@@ -269,13 +273,9 @@ def stinespringRep (Φ : A →CP (H →L[ℂ] H)) :
     | hp => apply isClosed_eq <;> fun_prop
     | ih x =>
       rw [ContinuousLinearMap.completion_apply_coe, one_apply_eq_self]
-      have hpre : ∀ u : A ⊗[ℂ] H,
-          TensorProduct.map (LinearMap.mulLeft ℂ (1 : A)) LinearMap.id u = u := by
-        intro u
-        induction u using TensorProduct.inductionOn with
-        | tmul b v => simp
-        | add u₁ u₂ h1 h2 => rw [map_add, h1, h2]
-      exact congr_arg (FormDomain.quantize (stinespringCore Φ)) (hpre x)
+      let L := (Module.End.rTensorAlgHom (R := ℂ) (M := A) (N := H)).comp (Algebra.lmul ℂ A)
+      exact congr_arg (FormDomain.quantize (stinespringCore Φ))
+        (show L 1 x = x by rw [map_one]; rfl)
   map_mul' a₁ a₂ := by
     ext x
     induction x using Completion.induction_on with
@@ -285,28 +285,18 @@ def stinespringRep (Φ : A →CP (H →L[ℂ] H)) :
         (leftMulPreStinespring Φ a₁).completion
           ((leftMulPreStinespring Φ a₂).completion (x : StinespringSpace Φ))
       simp only [ContinuousLinearMap.completion_apply_coe]
-      have hpre : ∀ u : A ⊗[ℂ] H,
-          TensorProduct.map (LinearMap.mulLeft ℂ (a₁ * a₂)) LinearMap.id u =
-            TensorProduct.map (LinearMap.mulLeft ℂ a₁) LinearMap.id
-              (TensorProduct.map (LinearMap.mulLeft ℂ a₂) LinearMap.id u) := by
-        intro u
-        induction u using TensorProduct.inductionOn with
-        | tmul b v => simp
-        | add u₁ u₂ h1 h2 => rw [map_add, map_add, map_add, h1, h2]
-      exact congr_arg (FormDomain.quantize (stinespringCore Φ)) (hpre x)
+      let L := (Module.End.rTensorAlgHom (R := ℂ) (M := A) (N := H)).comp (Algebra.lmul ℂ A)
+      exact congr_arg (FormDomain.quantize (stinespringCore Φ))
+        (show L (a₁ * a₂) x = L a₁ (L a₂ x) by rw [map_mul]; rfl)
   map_zero' := by
     ext x
     induction x using Completion.induction_on with
     | hp => apply isClosed_eq <;> fun_prop
     | ih x =>
       rw [ContinuousLinearMap.completion_apply_coe, zero_apply]
-      have hpre : ∀ u : A ⊗[ℂ] H,
-          TensorProduct.map (LinearMap.mulLeft ℂ (0 : A)) LinearMap.id u = 0 := by
-        intro u
-        induction u using TensorProduct.inductionOn with
-        | tmul b v => simp
-        | add u₁ u₂ _ _ => simp [map_add]
-      exact (congr_arg (FormDomain.quantize (stinespringCore Φ)) (hpre x)).trans (map_zero _)
+      let L := (Module.End.rTensorAlgHom (R := ℂ) (M := A) (N := H)).comp (Algebra.lmul ℂ A)
+      exact (congr_arg (FormDomain.quantize (stinespringCore Φ))
+        (show L 0 x = 0 by rw [map_zero]; rfl)).trans (map_zero _)
   map_add' a₁ a₂ := by
     ext x
     induction x using Completion.induction_on with
@@ -317,15 +307,9 @@ def stinespringRep (Φ : A →CP (H →L[ℂ] H)) :
         (leftMulPreStinespring Φ a₂).completion (x : StinespringSpace Φ)
       simp only [ContinuousLinearMap.completion_apply_coe]
       rw [← Completion.coe_add]
-      have hpre : ∀ u : A ⊗[ℂ] H,
-          TensorProduct.map (LinearMap.mulLeft ℂ (a₁ + a₂)) LinearMap.id u =
-            TensorProduct.map (LinearMap.mulLeft ℂ a₁) LinearMap.id u +
-            TensorProduct.map (LinearMap.mulLeft ℂ a₂) LinearMap.id u := by
-        intro u
-        induction u using TensorProduct.inductionOn with
-        | tmul b v => simp [add_mul, TensorProduct.add_tmul]
-        | add u₁ u₂ h1 h2 => simp [map_add, h1, h2]; abel
-      exact congr_arg (FormDomain.quantize (stinespringCore Φ)) (hpre x)
+      let L := (Module.End.rTensorAlgHom (R := ℂ) (M := A) (N := H)).comp (Algebra.lmul ℂ A)
+      exact congr_arg (FormDomain.quantize (stinespringCore Φ))
+        (show L (a₁ + a₂) x = L a₁ x + L a₂ x by rw [map_add]; rfl)
   commutes' c := by
     ext x
     induction x using Completion.induction_on with
@@ -334,15 +318,10 @@ def stinespringRep (Φ : A →CP (H →L[ℂ] H)) :
       rw [Algebra.algebraMap_eq_smul_one, Algebra.algebraMap_eq_smul_one,
         smul_apply, one_apply_eq_self, ContinuousLinearMap.completion_apply_coe,
         ← Completion.coe_smul]
-      have hpre : ∀ u : A ⊗[ℂ] H,
-          TensorProduct.map (LinearMap.mulLeft ℂ (c • (1 : A))) LinearMap.id u = c • u := by
-        intro u
-        induction u using TensorProduct.inductionOn with
-        | tmul b v =>
-          change ((c • (1 : A)) * b) ⊗ₜ[ℂ] v = c • (b ⊗ₜ[ℂ] v)
-          rw [smul_mul_assoc, one_mul, TensorProduct.smul_tmul']
-        | add u₁ u₂ h1 h2 => simp [map_add, h1, h2, smul_add]
-      exact congr_arg (FormDomain.quantize (stinespringCore Φ)) (hpre x)
+      let L := (Module.End.rTensorAlgHom (R := ℂ) (M := A) (N := H)).comp (Algebra.lmul ℂ A)
+      exact congr_arg (FormDomain.quantize (stinespringCore Φ))
+        (show L (c • (1 : A)) x = c • x by
+          rw [← Algebra.algebraMap_eq_smul_one, AlgHom.commutes]; rfl)
   map_star' a := by
     refine (ContinuousLinearMap.eq_adjoint_iff
       (leftMulPreStinespring Φ (star a)).completion
@@ -351,15 +330,11 @@ def stinespringRep (Φ : A →CP (H →L[ℂ] H)) :
     | hp => apply isClosed_eq <;> fun_prop
     | ih x y =>
       simp only [ContinuousLinearMap.completion_apply_coe, Completion.inner_coe]
-      change stinespringInnerBilin Φ
-          (TensorProduct.map (LinearMap.mulLeft ℂ (star a)) LinearMap.id x) y =
-        stinespringInnerBilin Φ x
-          (TensorProduct.map (LinearMap.mulLeft ℂ a) LinearMap.id y)
+      let L := (Module.End.rTensorAlgHom (R := ℂ) (M := A) (N := H)).comp (Algebra.lmul ℂ A)
+      change stinespringInnerBilin Φ (L (star a) x) y = stinespringInnerBilin Φ x (L a y)
       have hpre : ∀ u₁ u₂ : A ⊗[ℂ] H,
-          stinespringInnerBilin Φ
-            (TensorProduct.map (LinearMap.mulLeft ℂ (star a)) LinearMap.id u₁) u₂ =
-          stinespringInnerBilin Φ u₁
-            (TensorProduct.map (LinearMap.mulLeft ℂ a) LinearMap.id u₂) := by
+          stinespringInnerBilin Φ (L (star a) u₁) u₂ =
+          stinespringInnerBilin Φ u₁ (L a u₂) := by
         intro u₁
         induction u₁ using TensorProduct.inductionOn with
         | tmul b v =>
@@ -378,8 +353,9 @@ def stinespringRep (Φ : A →CP (H →L[ℂ] H)) :
 theorem stinespringRep_apply_tmul (Φ : A →CP (H →L[ℂ] H)) (a b : A) (v : H) :
     stinespringRep Φ a (FormDomain.quantize (stinespringCore Φ) (b ⊗ₜ[ℂ] v)) =
       FormDomain.quantize (stinespringCore Φ) ((a * b) ⊗ₜ[ℂ] v) := by
-  change (leftMulPreStinespring Φ a).completion _ = _
-  exact ContinuousLinearMap.completion_apply_coe (leftMulPreStinespring Φ a) _
+  exact (ContinuousLinearMap.completion_apply_coe (leftMulPreStinespring Φ a)
+    (show PreStinespring Φ from b ⊗ₜ[ℂ] v)).trans <|
+    congr_arg (FormDomain.quantize (stinespringCore Φ)) (by simp [leftMulPreStinespring]; rfl)
 
 /-- Contractivity of the Stinespring representation: `‖stinespringRep Φ a‖ ≤ ‖a‖`. -/
 theorem norm_stinespringRep_le (Φ : A →CP (H →L[ℂ] H)) (a : A) :
