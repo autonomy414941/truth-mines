@@ -3,6 +3,7 @@ module
 
 public import TruthMines.Core.NumberTheory.Automorphic.RankinSelberg.EqualRankUnit
 public import Mathlib.MeasureTheory.Group.Action
+public import Mathlib.MeasureTheory.Group.MeasurableEquiv
 public import TruthMines.Core.NumberTheory.Automorphic.RankinSelberg.LocalZetaKernel
 public import TruthMines.Core.NumberTheory.Automorphic.RankinSelberg.IwasawaOrbitGeometry
 public import Mathlib.Algebra.Polynomial.Laurent
@@ -56,18 +57,8 @@ theorem exists_equalRank_JPSS_translate
           l (ρ g w') * m (τ g z') * Φ' (lastMatrixRow g) * (finitePlaceDetModule v g : ℂ) ^ s) ∧
       ∀ s, Integrable (f s) μ → Integrable (f' s) μ ∧
         (∫ q, f' s q ∂μ) = ((finitePlaceDetModule v a : ℂ) ^ s)⁻¹ * (∫ q, f s q ∂μ) := by
-  let e : Q[v,n] ≃ᵐ Q[v,n] :=
-    { toFun := (a⁻¹ • ·)
-      invFun := (a • ·)
-      left_inv := smul_inv_smul a
-      right_inv := inv_smul_smul a
-      measurable_toFun := (continuous_const_smul a⁻¹).measurable
-      measurable_invFun := (continuous_const_smul a).measurable }
-  have he : MeasurePreserving e μ μ := by
-    refine ⟨e.measurable, ?_⟩
-    ext E hE
-    rw [Measure.map_apply e.measurable hE]
-    exact SMulInvariantMeasure.measure_preimage_smul a⁻¹ hE
+  let e : Q[v,n] ≃ᵐ Q[v,n] := MeasurableEquiv.smul a⁻¹
+  have he : MeasurePreserving e μ μ := measurePreserving_smul a⁻¹ μ
   let aRow := (GodementJacquet.rowRightEquiv v a).toContinuousLinearEquiv.toHomeomorph
   let c : ℂ → ℂ := fun s => ((finitePlaceDetModule v a : ℂ) ^ s)⁻¹
   let f' : ℂ → Q[v,n] → ℂ := fun s q => c s * f s (e q)

@@ -260,11 +260,9 @@ private theorem exists_equalRank_unit_integrand
     have hAk : iL[v,n] A * k ∈ finitePlaceIntegralSubgroup (n + 1) v :=
       (finitePlaceIntegralSubgroup (n + 1) v).mul_mem
         (GodementJacquet.trailingIntegralLift v ⟨A, hMle hA⟩).property hk.1
-    have hd : ‖(u.val * (iL[v,n] A * k)).val.det‖ = 1 := by
-      rw [Units.val_mul, Matrix.det_mul, hdu, one_mul]
-      exact finitePlaceIntegralSubgroup_norm_det v hAk
     have hModule : finitePlaceDetModule v (u.val * (iL[v,n] A * k)) = 1 := by
-      rw [finitePlaceDetModule_eq_norm_pow_deg, hd, one_pow]
+      rw [finitePlaceDetModule_mul, finitePlaceDetModule_eq_one_of_integral v hAk]
+      simp [finitePlaceDetModule, hdu]
     have hAM : A ∈ {a : Gn n Fv | ∃ u : Gn.N n Fv, ∃ b ∈ M, a = u.val * b} :=
       ⟨1, A, hA, by simp⟩
     rw [hTu, hTr _ _ hk, hMT, Set.indicator_of_mem hAM,

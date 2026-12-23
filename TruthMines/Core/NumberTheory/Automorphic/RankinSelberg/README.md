@@ -297,7 +297,7 @@ $L$-factors.
 using the native mirabolic compact realization, the last-row cut, and
 the true normalized quotient Haar's restriction to the hyperspecial image.
 It reuses the existing Godement–Jacquet integral trailing Levi inclusion and
-shared determinant norm on hyperspecial elements.
+shared determinant module on hyperspecial elements.
 A single pair of Whittaker vectors and one locally constant compactly
 supported Schwartz function give the integral one, absolutely
 integrable for every complex parameter. [EqualRankLaurent.lean](EqualRankLaurent.lean)
@@ -305,7 +305,9 @@ gives the genuine simultaneous right translations of these three data,
 realizing each Laurent monomial via determinant valuation of the existing
 Iwasawa diagonal section and the shared general-linear determinant lemma.
 The Schwartz data are translated using the existing Godement–Jacquet row
-right equivalence and its continuous-linear homeomorphism.
+right equivalence and its continuous-linear homeomorphism; the quotient
+change of variables directly uses Mathlib's `MeasurableEquiv.smul` and
+`measurePreserving_smul` on the canonical invariant quotient measure.
 
 [RationalGerm.lean](RationalGerm.lean) embeds the actual rational
 function field into eventual germs along the positive real parameter
