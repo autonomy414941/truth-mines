@@ -159,4 +159,49 @@ theorem integral_fderiv_rotGrad {f q : Plane → ℝ} (hf : ContDiff ℝ ∞ f)
   simp_rw [this]
   ring
 
+/-- Time and space derivatives of a smooth time-dependent function commute. -/
+theorem hasDerivAt_fderiv_param {f : ℝ → Plane → ℝ}
+    (hf : ContDiff ℝ ∞ fun z : ℝ × Plane => f z.1 z.2) (t : ℝ) (x : Plane) :
+    HasDerivAt (fun s => fderiv ℝ (f s) x) (fderiv ℝ (fun y => deriv (fun s => f s y) t) x) t := by
+  let Φ : ℝ × Plane → ℝ := fun z => f z.1 z.2
+  have hΦ : ContDiff ℝ ∞ Φ := hf
+  have hΦD : ContDiff ℝ ∞ (fderiv ℝ Φ) := hΦ.fderiv_right (by simp)
+  have hD : ∀ z, HasFDerivAt (fderiv ℝ Φ) (fderiv ℝ (fderiv ℝ Φ) z) z := fun z =>
+    ((hΦD.differentiable (by simp)) z).hasFDerivAt
+  have h1 : ∀ s, fderiv ℝ (f s) x =
+      (fderiv ℝ Φ (s, x)).comp (ContinuousLinearMap.inr ℝ ℝ Plane) := by
+    intro s
+    exact (((hΦ.differentiable (by simp)) (s, x)).hasFDerivAt.comp x
+      (hasFDerivAt_prodMk_right s x)).fderiv
+  have h2 : ∀ y, deriv (fun s => f s y) t = fderiv ℝ Φ (t, y) (1, 0) := by
+    intro y
+    have h := ((hΦ.differentiable (by simp)) (t, y)).hasFDerivAt.comp_hasDerivAt t
+      ((hasDerivAt_id t).prodMk (hasDerivAt_const t y))
+    exact h.deriv
+  have h3 : HasDerivAt (fun s => fderiv ℝ Φ (s, x)) (fderiv ℝ (fderiv ℝ Φ) (t, x) (1, 0)) t :=
+    (hD (t, x)).comp_hasDerivAt t ((hasDerivAt_id t).prodMk (hasDerivAt_const t x))
+  have h4 : HasFDerivAt (fun y => fderiv ℝ Φ (t, y) (1, 0))
+      ((ContinuousLinearMap.apply ℝ ℝ ((1 : ℝ), (0 : Plane))).comp
+        ((fderiv ℝ (fderiv ℝ Φ) (t, x)).comp (ContinuousLinearMap.inr ℝ ℝ Plane))) x :=
+    (ContinuousLinearMap.apply ℝ ℝ ((1 : ℝ), (0 : Plane))).hasFDerivAt.comp x
+      ((hD (t, x)).comp x (hasFDerivAt_prodMk_right t x))
+  have hsymm : IsSymmSndFDerivAt ℝ Φ (t, x) := hΦ.contDiffAt.isSymmSndFDerivAt (by simp)
+  have h5 : fderiv ℝ (fun y => deriv (fun s => f s y) t) x =
+      (fderiv ℝ (fderiv ℝ Φ) (t, x) (1, 0)).comp (ContinuousLinearMap.inr ℝ ℝ Plane) := by
+    simp_rw [h2]
+    rw [h4.fderiv]
+    ext v
+    simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.apply_apply]
+    exact hsymm.eq _ _
+  rw [h5]
+  simp_rw [h1]
+  exact ((ContinuousLinearMap.compL ℝ Plane (ℝ × Plane) ℝ).flip
+    (ContinuousLinearMap.inr ℝ ℝ Plane)).hasFDerivAt.comp_hasDerivAt t h3
+
+theorem hasDerivAt_rotGrad_param {f : ℝ → Plane → ℝ}
+    (hf : ContDiff ℝ ∞ fun z : ℝ × Plane => f z.1 z.2) (t : ℝ) (x : Plane) :
+    HasDerivAt (fun s => rotGrad (f s) x) (rotGrad (fun y => deriv (fun s => f s y) t) x) t := by
+  simp only [rotGrad_eq]
+  exact rot.hasFDerivAt.comp_hasDerivAt t (hasDerivAt_fderiv_param hf t x)
+
 end TruthMines.NoSlipInviscidLimit
