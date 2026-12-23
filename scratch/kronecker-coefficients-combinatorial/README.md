@@ -109,6 +109,10 @@ multiset of terms of the formula equals the multiset of characters of the degene
      (`python3 mincorner.py 6`): equal to the Kronecker coefficient for 275 of 286 triples at `n = 6`,
      first failures at `n = 5`.
 
+   - `levels.py` — level-by-level comparison of the alternating corner terms with the pieces computed
+     directly (`python3 levels.py 6 3`): differences from `n = 4` on, so the spectral sequence has
+     differentials beyond the first.
+
 6. **Earlier dead ends** (`orders_scan.py`, `family_scan.py`, `cone.py`, `tri22*.py`, `trigen.py`,
    `analyze223.py`, `show223.py`, `conv.py`, `test1.py`): scans of full toric degenerations and of
    reading-word rules, kept only so the negative results can be reproduced.
