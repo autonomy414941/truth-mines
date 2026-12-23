@@ -18,6 +18,9 @@ group of `ℚ_p` acts on `B_dR⁺`, and `g t = χ(g) t`, where `χ` is the cyclo
 `Gal(ℚ̄_p/K)` are those of the completion of `K`. If `K` is finite over `ℚ_p` and `n ≠ 0`, then `x = 0` is the only element of `ℂ_p`
 with `g x = χ(g)^n x` for all `g` in `Gal(ℚ̄_p/K)`.
 
+**Galois invariants of `B_dR`** (Fontaine). The inclusion `ℚ̄_p → ℂ_p` lifts uniquely to a homomorphism of `ℚ_p`-algebras
+`ℚ̄_p → B_dR⁺`. If `K` is finite over `ℚ_p`, the elements of `B_dR` fixed by `Gal(ℚ̄_p/K)` are those of `K`.
+
 In the table, `R` is a commutative ring which is `p`-adically complete (and separated) and in which `p` is not a unit. These
 hypotheses hold in every statement about the tilt `R♭ = PreTilt R p`, about `θ` and about `B_dR⁺`, and the table lists only the
 additional ones. `C` is an ultrametric normed field extension of `ℚ_p`, and `𝒪 = integers C` is its ring of integers.
@@ -40,6 +43,8 @@ additional ones. `C` is an ultrametric normed field extension of `ℚ_p`, and `�
 | [AxSenTate.lean](AxSenTate.lean) | **The Ax–Sen–Tate theorem**: for `K` complete, of characteristic `0` and residue characteristic `p`, the elements of the completed algebraic closure fixed by the Galois group are those of `K` (`forall_smul_eq_iff_mem_range_algebraMap`); in `ℂ_p`, the elements fixed by `Gal(ℚ̄_p/K)` are those of the completion of `K`, for every intermediate field `K` (`mem_completed_iff`, `mem_completed_fixedField_iff`), and those of `K` if `K` is finite over `ℚ_p` (`mem_range_algebraMap_iff`) |
 | [CyclotomicTrace.lean](CyclotomicTrace.lean) | The normalized trace to `ℚ_p` satisfies `\|tr y\| ≤ p \|y\|` on `ℚ_p(ζ)`, for `ζ` of any order `p^(n+1)` (`norm_normalizedTrace_le`) |
 | [TateInvariants.lean](TateInvariants.lean) | **Tate's theorem**: for `K` finite over `ℚ_p` and `n ≠ 0`, an element `x` of `ℂ_p` with `g x = χ(g)^n x` for all `g ∈ Gal(ℚ̄_p/K)` is `0` (`eq_zero_of_forall_mem_fixingSubgroup_smul_eq`) |
+| [AlgebraicSection.lean](AlgebraicSection.lean) | For a `k`-algebra complete for an ideal `I`, homomorphisms from a separable algebraic extension of `k` to `A/I` lift uniquely to `A` (`exists_algHom_comp_eq_of_isAdicComplete`, `algHom_ext_of_isAdicComplete`); the embedding `ℚ̄_p → B_dR⁺` (`algebraicSection`, `eq_algebraicSection`), which commutes with the Galois group (`smul_algebraicSection`) |
+| [DeRhamInvariants.lean](DeRhamInvariants.lean) | The field `B_dR` with the action of the Galois group; **`B_dR^{G_K} = K`** for `K` finite over `ℚ_p` (`forall_smul_eq_iff_mem_image_algebraicSection`) |
 
 ## Generality
 
@@ -49,7 +54,7 @@ is a field.
 
 The Galois action is stated for `integers ℂ_[p]`, on which `Arith/Local` defines the action of `GQp p`.
 
-Not covered here: the topology of `B_dR⁺`, continuity of the Galois action, the action on the field `B_dR` and its invariants,
+Not covered here: the topology of `B_dR⁺`, continuity of the Galois action, the filtration of `B_dR`,
 and the rings `B_HT`, `B_cris` and `B_st`.
 
 ## References
