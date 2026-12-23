@@ -160,7 +160,140 @@ private theorem affine_add_coordinates_of_infinity_unit (W : WeierstrassCurve K)
   dsimp only [R]
   linear_combination hD
 
+/-- The coefficient of `z^3` in the ordinary infinity coordinate
+`w = -1/y`, equal to `y²/x³` away from the two coordinate axes. -/
+def nativeSecantInfinityUnit (W : WeierstrassCurve K) : W.toAffine.Point → K
+  | .zero => 1
+  | .some x y _ => y ^ 2 / x ^ 3
+
+/-- Evaluate native translation once the infinity-coordinate algebraic
+normalization has been established; the calculation is field-generic. -/
+private theorem native_add_affine_of_infinity_unit (W : WeierstrassCurve K)
+    [W.IsElliptic] [DecidableEq K] {x y z v t u : K}
+    (hP : W.toAffine.Nonsingular x y) (hV : W.toAffine.Nonsingular z v)
+    (ht' : t ≠ 0) (hu : u ≠ 0) (ha : secantDen x t u ≠ 0)
+    (hU : u - 1 = t * secantNormRho W t u)
+    (hz : z = t / (t ^ 3 * u)) (hveq : v = -(1 : K) / (t ^ 3 * u)) :
+    ∃ hR : W.toAffine.Nonsingular
+        (x + t * translatedXStep W x y t u) (y + t * translatedYStep W x y t u),
+      Affine.Point.some x y hP + Affine.Point.some z v hV =
+        Affine.Point.some (x + t * translatedXStep W x y t u)
+          (y + t * translatedYStep W x y t u) hR := by
+  have hne : x ≠ z := by
+    intro he
+    rw [hz] at he
+    apply ha
+    unfold secantDen
+    rw [he]
+    field_simp [ht', hu]; ring
+  let m := W.toAffine.slope x z y v
+  have hm : m = (-(1 : K) / (t ^ 3 * u) - y) / (t / (t ^ 3 * u) - x) := by
+    change W.toAffine.slope x z y v = _
+    rw [Affine.slope, ite_eq_right hne, ← hz, ← hveq]
+    rw [show v - y = -(y - v) by abel, show z - x = -(x - z) by abel, neg_div_neg_eq]
+  obtain ⟨hX, hY⟩ := affine_add_coordinates_of_infinity_unit W x y t u ht' hu ha hU
+  rw [← hm, ← hz] at hX hY
+  have hne' : ¬(x = z ∧ y = W.toAffine.negY z v) := fun h => hne h.1
+  have hNS := Affine.nonsingular_add hP hV hne'
+  change ∃ hR : W.toAffine.Nonsingular
+      (x + t * translatedXStep W x y t u) (y + t * translatedYStep W x y t u),
+    Affine.Point.some x y hP + Affine.Point.some z v hV =
+      Affine.Point.some (x + t * translatedXStep W x y t u) (y + t * translatedYStep W x y t u) hR
+  let hR := show W.toAffine.Nonsingular
+      (x + t * translatedXStep W x y t u) (y + t * translatedYStep W x y t u) by
+    rw [← hX, ← hY]
+    exact hNS
+  refine ⟨hR, ?_⟩
+  rw [Affine.Point.add_some hne']
+  simp only [Affine.Point.some.injEq]
+  exact ⟨hX, hY⟩
+
 end Algebra
+
+section NormedInfinity
+
+open Filter Set WeierstrassCurve
+open scoped Topology
+
+variable {K : Type*} [NontriviallyNormedField K]
+
+/-- The normalized secant formula extends translation through the ordinary
+point at infinity, with no valuation hypothesis. The two input limits
+refer to the actual native point coordinates. -/
+theorem nativeAffineTranslate_tendsto_of_infinity_unit (W : WeierstrassCurve K)
+    [W.IsElliptic] [DecidableEq K] {x y : K} (hP : W.toAffine.Nonsingular x y)
+    {α : Type*} {l : Filter α} {Q : α → W.toAffine.Point}
+    (hX : ∀ᶠ a in l, (Q a).xRep 0 ≠ 0)
+    (hZ : Tendsto (fun a ↦ nativeZ W (Q a)) l (𝓝 0))
+    (hU : Tendsto (fun a ↦ nativeSecantInfinityUnit W (Q a)) l (𝓝 1)) :
+    Tendsto (fun a ↦ nativeAffineCoordinates W (Affine.Point.some x y hP + Q a)) l
+      (𝓝 (x, y)) ∧ (∀ᶠ a in l, Affine.Point.some x y hP + Q a ≠ 0) := by
+  let G := W.toAffine.Point
+  let t (a : α) := nativeZ W (Q a)
+  let u (a : α) := nativeSecantInfinityUnit W (Q a)
+  let F (p : K × K) : K × K :=
+    (x + p.1 * translatedXStep W x y p.1 p.2, y + p.1 * translatedYStep W x y p.1 p.2)
+  have huN : ∀ᶠ a in l, u a ≠ 0 :=
+    hU.eventually (isOpen_compl_singleton.mem_nhds (by simp))
+  have hD : Tendsto (fun a ↦ secantDen x (t a) (u a)) l (𝓝 1) := by
+    simpa [secantDen, t, u] using tendsto_const_nhds.sub (((hZ.pow 2).const_mul x).mul hU)
+  have hdN : ∀ᶠ a in l, secantDen x (t a) (u a) ≠ 0 :=
+    hD.eventually (isOpen_compl_singleton.mem_nhds (by simp))
+  have hF : ContinuousAt F ((0 : K), 1) := by
+    unfold F translatedYStep translatedXStep secantC₁ secantC secantB secantNormRho₁ secantNormRho
+      secantDen
+    fun_prop (disch := simp)
+  have hLim : Tendsto (fun a ↦ F (t a, u a)) l (𝓝 (x, y)) := by
+    have hf0 : F (0, 1) = (x, y) := by simp [F]
+    rw [← hf0]
+    exact hF.tendsto.comp (hZ.prodMk_nhds hU)
+  have hExact : ∀ᶠ a in l, ∃ hR : W.toAffine.Nonsingular (F (t a, u a)).1 (F (t a, u a)).2,
+      Affine.Point.some x y hP + Q a =
+        Affine.Point.some (F (t a, u a)).1 (F (t a, u a)).2 hR := by
+    filter_upwards [hX, huN, hdN] with a hxa hua hda
+    cases hQ : Q a with
+    | zero =>
+      have ht0 : t a = 0 := by simp [t, hQ, nativeZ]
+      simp only [F, ht0, zero_mul, add_zero]
+      exact ⟨hP, by change Affine.Point.some x y hP + (0 : G) = _; exact add_zero _⟩
+    | some z v hV =>
+      have hzn : z ≠ 0 := by
+        rw [hQ] at hxa
+        exact hxa
+      have huval : u a = v ^ 2 / z ^ 3 := by simp [u, hQ, nativeSecantInfinityUnit]
+      have hvn : v ≠ 0 := by
+        intro hv
+        apply hua
+        simp [huval, hv]
+      have htval : t a = -(z / v) := by simp [t, hQ, nativeZ]
+      have htn : t a ≠ 0 := by simp [htval, hzn, hvn]
+      have hz : z = t a / ((t a)^3 * u a) := by
+        rw [htval, huval]
+        field_simp [hzn, hvn]
+      have hv : v = -(1 : K) / ((t a)^3 * u a) := by
+        rw [htval, huval]
+        field_simp [hzn, hvn]
+      have hw : (t a)^3 * u a ≠ 0 := mul_ne_zero (pow_ne_zero 3 htn) hua
+      have hfw : fw W (t a) ((t a)^3 * u a) = (t a)^3 * u a := by
+        apply (nativeEquation_chart_iff W hw).mp
+        rw [← hz, show -(((t a)^3 * u a)⁻¹) = v by simpa [one_div, neg_div] using hv.symm]
+        exact hV.1
+      have hrel : (t a)^3 * (u a - 1 - t a * secantNormRho W (t a) (u a)) = 0 := by
+        unfold fw fwLin fwQuad at hfw
+        unfold secantNormRho
+        linear_combination -hfw
+      have hnorm := sub_eq_zero.mp ((mul_eq_zero.mp hrel).resolve_left (pow_ne_zero 3 htn))
+      simpa only [F, hQ] using native_add_affine_of_infinity_unit W hP hV htn hua hda hnorm hz hv
+  refine ⟨hLim.congr' ?_, ?_⟩
+  · filter_upwards [hExact] with a ⟨hR, ha⟩
+    rw [ha]
+    rfl
+  · filter_upwards [hExact] with a ⟨hR, ha⟩
+    rw [ha]
+    intro hz
+    cases hz
+
+end NormedInfinity
 
 section Metric
 
@@ -546,39 +679,12 @@ private theorem native_add_formal_unit_coordinates_of_small (W : WeierstrassCurv
       simpa only [norm_mul, norm_pow, hnorm, mul_one] using hnear
     have ha : secantDen x t u ≠ 0 :=
       norm_pos_iff.mp (by rw [secantDen_norm_one_of_small hds]; exact zero_lt_one)
-    have hne : x ≠ z := by
-      intro he
-      rw [hz] at he
-      apply ha
-      unfold secantDen
-      rw [he]
-      field_simp [ht', hu]; ring
     have hU : u - 1 = t * secantNormRho W t u := by
       have hfixed : normFixed W t u = u := (formalDiscUnit_spec W hW ht).2
       unfold normFixed fwLin fwQuad at hfixed
       unfold secantNormRho
       linear_combination -hfixed
-    let m := W.toAffine.slope x z y v
-    have hm : m = (-(1 : K) / (t ^ 3 * u) - y) / (t / (t ^ 3 * u) - x) := by
-      change W.toAffine.slope x z y v = _
-      rw [Affine.slope, ite_eq_right hne, ← hz, ← hveq]
-      rw [show v - y = -(y - v) by abel, show z - x = -(x - z) by abel, neg_div_neg_eq]
-    obtain ⟨hX, hY⟩ := affine_add_coordinates_of_infinity_unit W x y t u ht' hu ha hU
-    rw [← hm, ← hz] at hX hY
-    have hne' : ¬(x = z ∧ y = W.toAffine.negY z v) := fun h => hne h.1
-    have hNS := Affine.nonsingular_add hP hV hne'
-    change ∃ hR : W.toAffine.Nonsingular
-        (x + t * translatedXStep W x y t u) (y + t * translatedYStep W x y t u),
-      Affine.Point.some x y hP + Affine.Point.some z v hV =
-        Affine.Point.some (x + t * translatedXStep W x y t u) (y + t * translatedYStep W x y t u) hR
-    let hR := show W.toAffine.Nonsingular
-        (x + t * translatedXStep W x y t u) (y + t * translatedYStep W x y t u) by
-      rw [← hX, ← hY]
-      exact hNS
-    refine ⟨hR, ?_⟩
-    rw [Affine.Point.add_some hne']
-    simp only [Affine.Point.some.injEq]
-    exact ⟨hX, hY⟩
+    exact native_add_affine_of_infinity_unit W hP hV ht' hu ha hU hz hveq
 
 /-- Integral affine points satisfy the smallness condition on the entire formal disc. -/
 private theorem native_add_formal_unit_coordinates (W : WeierstrassCurve K) [W.IsElliptic]
