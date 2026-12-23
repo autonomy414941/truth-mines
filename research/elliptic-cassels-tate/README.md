@@ -485,3 +485,22 @@ The final connection from chart containment to a cyclic presentation
 of every global scalar class is still under construction. This is
 not yet a proof of global reciprocity for all scalar classes or the
 alternating Cassels–Tate pairing.
+
+The direct p-adic cochain localization is checked to be exactly the
+native completed-field localization followed by the existing pointed
+completion isomorphism. A model-stage class vanishes after restriction
+when the intervening base contains its canonical unramified chart.
+The necessary change-of-stage identities at completed fields and the
+global inflation/restriction localization composite have independent
+checks; the final assembly with the simultaneous cyclic auxiliary is
+not yet complete.
+
+At infinity, the native relative invariant takes its value in the
+two-element real sign group and is injective; the sign-one convention
+gives zero, and the negative sign gives the class of one half. In the
+geometric branch, the actual affine integral Weierstrass coordinate
+ring localized at its special-fibre generic point is a discrete
+valuation ring. Its uniformizer is the image of the same coefficient
+uniformizer, not an auxiliary point evaluation. Preservation of the
+vertical valuation under the twisted curve action, hence the finite
+support of the geometric residual, still needs verification.
