@@ -225,7 +225,8 @@ private theorem dist_map_le (φ : G ≃g G) {x y : V} (h : G.Reachable x y) :
   exact SimpleGraph.dist_le _
 
 omit [G.LocallyFinite] in
-private theorem dist_map (φ : G ≃g G) {x y : V} (h : G.Reachable x y) :
+/-- Automorphisms preserve the graph distance. -/
+theorem dist_map (φ : G ≃g G) {x y : V} (h : G.Reachable x y) :
     G.dist (φ x) (φ y) = G.dist x y := by
   refine (dist_map_le φ h).antisymm ?_
   simpa using dist_map_le φ.symm (φ.reachable_iff.2 h)
