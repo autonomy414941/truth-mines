@@ -112,22 +112,25 @@ private theorem sampled_schwinger_pair_tendsto
   exact tendsto_finsetSum _ fun x _ => tendsto_finsetSum _ fun y _ =>
     tendsto_const_nhds.mul (hK x y)
 
-/-- Hermitian reflection positivity follows for every polynomial made of
-classical flat-boundary ordered tests. The cutoff samples are actual
-finite-time-window gauge-invariant observables; a noncompact test is
-not silently identified with a lattice cylinder. -/
-theorem wilson_reflection_positive_schwinger_limit
-    {I L : Type*} {l : Filter I} [l.NeBot] {S : I → Family L} {F : Family L}
-    (hlim : PointwiseScaleConvergence S l F) (hPerm : ScalePermutationInvariant l S)
+
+/-- Convergence of the genuine reflected Wilson Gram coefficients,
+tested only against the positive-time polynomial core. -/
+def WilsonReflectedGramConvergence {I L : Type*} (l : Filter I) {F : Family L}
     {N : ℕ} (β : I → ℝ) (μ : I → ProbabilityMeasure (InfiniteGaugeConfig N))
     (law : ∀ i, IsEvenTimePeriodicLimit N (β i) (μ i))
+    (s : I → PositiveWord L → futureObservables (SUN N)) : Prop :=
+  ∀ p r : TestPolynomial L,
+    Tendsto (fun i => inner ℂ (localQ (law i) (realizePolynomial (s i) p))
+      (localQ (law i) (realizePolynomial (s i) r))) l (𝓝 (schwingerPair F p r))
+
+theorem reflection_positive_of_Wilson_reflected_gram
+    {I L : Type*} {l : Filter I} [l.NeBot] {F : Family L} {N : ℕ}
+    (β : I → ℝ) (μ : I → ProbabilityMeasure (InfiniteGaugeConfig N))
+    (law : ∀ i, IsEvenTimePeriodicLimit N (β i) (μ i))
     (s : I → PositiveWord L → futureObservables (SUN N))
-    (hSample : WilsonReflectedApproximation l S μ s) :
+    (hP : WilsonReflectedGramConvergence (F := F) l β μ law s) :
     ReflectionPositiveSchwinger F := by
   let q (i : I) (f : TestPolynomial L) := localQ (law i) (realizePolynomial (s i) f)
-  have hP (p r : TestPolynomial L) :
-      Tendsto (fun i => inner ℂ (q i p) (q i r)) l (𝓝 (schwingerPair F p r)) :=
-    sampled_schwinger_pair_tendsto hlim hPerm β μ law s hSample p r
   refine ⟨?_, ?_⟩
   · intro p r
     have hC := (continuous_star.tendsto (schwingerPair F r p)).comp (hP r p)
@@ -141,6 +144,21 @@ theorem wilson_reflection_positive_schwinger_limit
     exact le_of_tendsto_of_tendsto tendsto_const_nhds
       ((Complex.continuous_re.tendsto _).comp (hP p p))
       (Eventually.of_forall fun i => inner_self_nonneg (𝕜 := ℂ) (x := q i p))
+
+/-- Hermitian reflection positivity follows for every polynomial made of
+classical flat-boundary ordered tests. The cutoff samples are actual
+finite-time-window gauge-invariant observables; a noncompact test is
+not silently identified with a lattice cylinder. -/
+theorem wilson_reflection_positive_schwinger_limit
+    {I L : Type*} {l : Filter I} [l.NeBot] {S : I → Family L} {F : Family L}
+    (hlim : PointwiseScaleConvergence S l F) (hPerm : ScalePermutationInvariant l S)
+    {N : ℕ} (β : I → ℝ) (μ : I → ProbabilityMeasure (InfiniteGaugeConfig N))
+    (law : ∀ i, IsEvenTimePeriodicLimit N (β i) (μ i))
+    (s : I → PositiveWord L → futureObservables (SUN N))
+    (hSample : WilsonReflectedApproximation l S μ s) :
+    ReflectionPositiveSchwinger F :=
+  reflection_positive_of_Wilson_reflected_gram β μ law s
+    (sampled_schwinger_pair_tendsto hlim hPerm β μ law s hSample)
 
 /-- The two moving Wilson moments required at a physical delay. The
 unshifted norm moment of the advanced test is supplied by the reflected
@@ -165,42 +183,45 @@ structure WilsonAdvancingMomentLimits {I L : Type*} (l : Filter I) (F : Family L
 /-- Measured Wilson comparison on the intrinsic OS state space; the
 vectors are compared by scalar coefficients and norms, not subtracted
 between distinct Hilbert spaces. -/
-structure WilsonIntrinsicComparison {I L : Type*} (l : Filter I) {F : Family L}
-    (h : ScalarOsterwalderSchrader F) {N : ℕ} (β : I → ℝ)
+structure WilsonReflectedComparison {I L : Type*} (l : Filter I) {F : Family L}
+    (d : ReflectedOSTimeData F) {N : ℕ} (β : I → ℝ)
     (μ : I → ProbabilityMeasure (InfiniteGaugeConfig N))
     (law : ∀ i, IsEvenTimePeriodicLimit N (β i) (μ i)) (a : I → ℝ)
     (s : I → PositiveWord L → futureObservables (SUN N)) : Prop where
   coefficients : ∀ (p r : TestPolynomial L) (t : ℝ≥0),
-    let q := FormDomain.quantize (schwingerForm F h.reflectedTimeData.reflected)
-    let Ω := intrinsicVacuum h.reflectedTimeData
+    let q := FormDomain.quantize (schwingerForm F d.reflected)
+    let Ω := intrinsicVacuum d
     Tendsto (fun i => connectedCorrelation (μ i) ⌊(t : ℝ) / a i⌋₊
       (realizePolynomial (s i) p) (realizePolynomial (s i) r)) l
-      (𝓝 (inner ℂ (q p) (intrinsicT h.reflectedTimeData t (q r)) - star (inner ℂ Ω (q p)) * inner ℂ Ω (q r)))
+      (𝓝 (inner ℂ (q p) (intrinsicT d t (q r)) - star (inner ℂ Ω (q p)) * inner ℂ Ω (q r)))
   centered_norms : ∀ (p : TestPolynomial L),
-    let q := FormDomain.quantize (schwingerForm F h.reflectedTimeData.reflected) p
-    let vac := intrinsicVacuum h.reflectedTimeData
+    let q := FormDomain.quantize (schwingerForm F d.reflected) p
+    let vac := intrinsicVacuum d
     Tendsto (fun i =>
       let x := localQ (law i) (realizePolynomial (s i) p)
       let Ω := localQ (law i) (vacuumObservable (SUN N))
       ‖x - inner ℂ Ω x • Ω‖) l (𝓝 ‖q - inner ℂ vac q • vac‖)
 
-private theorem wilson_intrinsic_comparison
-    {I L : Type*} {l : Filter I} {S : I → Family L} {F : Family L}
-    (h : ScalarOsterwalderSchrader F) (hlim : PointwiseScaleConvergence S l F)
-    (hPerm : ScalePermutationInvariant l S)
+abbrev WilsonIntrinsicComparison {I L : Type*} (l : Filter I) {F : Family L}
+    (h : ScalarOsterwalderSchrader F) {N : ℕ} (β : I → ℝ)
+    (μ : I → ProbabilityMeasure (InfiniteGaugeConfig N))
+    (law : ∀ i, IsEvenTimePeriodicLimit N (β i) (μ i)) (a : I → ℝ)
+    (s : I → PositiveWord L → futureObservables (SUN N)) : Prop :=
+  WilsonReflectedComparison l h.reflectedTimeData β μ law a s
+
+theorem wilson_reflected_comparison_of_gram
+    {I L : Type*} {l : Filter I} {F : Family L}
+    (d : ReflectedOSTimeData F)
     {N : ℕ} (β : I → ℝ) (μ : I → ProbabilityMeasure (InfiniteGaugeConfig N))
     (law : ∀ i, IsEvenTimePeriodicLimit N (β i) (μ i)) (a : I → ℝ)
     (s : I → PositiveWord L → futureObservables (SUN N))
     (hVac : ∀ i, s i (vacuumWord L) = vacuumObservable (SUN N))
-    (hSample : WilsonReflectedApproximation l S μ s)
+    (hP : WilsonReflectedGramConvergence (F := F) l β μ law s)
     (hMoment : WilsonAdvancingMomentLimits l F μ a s) :
-    WilsonIntrinsicComparison l h β μ law a s := by
+    WilsonReflectedComparison l d β μ law a s := by
   let Q (i : I) (f : TestPolynomial L) := localQ (law i) (realizePolynomial (s i) f)
-  let q := FormDomain.quantize (schwingerForm F h.reflectedTimeData.reflected)
+  let q := FormDomain.quantize (schwingerForm F d.reflected)
   let Ω : TestPolynomial L := Finsupp.single (vacuumWord L) 1
-  have hP (p r : TestPolynomial L) :
-      Tendsto (fun i => inner ℂ (Q i p) (Q i r)) l (𝓝 (schwingerPair F p r)) :=
-    sampled_schwinger_pair_tendsto hlim hPerm β μ law s hSample p r
   have hG (p r : TestPolynomial L) :
       Tendsto (fun i => inner ℂ (Q i p) (Q i r)) l (𝓝 (inner ℂ (q p) (q r))) := by
     have hInner : inner ℂ (q p) (q r) = schwingerPair F p r := by
@@ -220,7 +241,7 @@ private theorem wilson_intrinsic_comparison
     have hr : (c : ℂ) = schwingerPair F w w := by
       apply Complex.ext
       · exact Complex.ofReal_re _
-      · rw [Complex.ofReal_im, h.reflected.real_diagonal w]
+      · rw [Complex.ofReal_im, d.reflected.real_diagonal w]
     apply wilson_norm_transport_of_reflected_triple β μ law (fun i => ⌊(t : ℝ) / a i⌋₊)
       (fun i => realizePolynomial (s i) f) (fun i => realizePolynomial (s i) w) c
     · simpa only [hr, w] using hMoment.doubled f t
@@ -239,7 +260,7 @@ private theorem wilson_intrinsic_comparison
       rw [hVac' i]
       exact localQ_connectedCoefficient (law i) (realizePolynomial (s i) f)
         (realizePolynomial (s i) g) ⌊(t : ℝ) / a i⌋₊
-    have hTime : q (advancePolynomial t g) = intrinsicT h.reflectedTimeData t (q g) := (intrinsicT_q h.reflectedTimeData t g).symm
+    have hTime : q (advancePolynomial t g) = intrinsicT d t (q g) := (intrinsicT_q d t g).symm
     rw [hLeft, hTime] at hc
     exact hc
   · intro f
@@ -248,22 +269,62 @@ private theorem wilson_intrinsic_comparison
 
 /-- The intrinsic limit has the same physical rate, with the genuine
 strongly continuous quantum time semigroup built from the Schwinger data. -/
-structure WilsonIntrinsicOSResult {L : Type*} {F : Family L} (h : ScalarOsterwalderSchrader F)
+structure WilsonReflectedOSResult {L : Type*} {F : Family L} (d : ReflectedOSTimeData F)
     (m : ℝ) : Prop where
-  strongly_continuous : ∀ x, Continuous (fun t : ℝ≥0 => intrinsicT h.reflectedTimeData t x)
+  strongly_continuous : ∀ x, Continuous (fun t : ℝ≥0 => intrinsicT d t x)
   physical_gap : ∀ t : ℝ≥0,
-    spectrum ℝ (vacuumRestriction (intrinsicT h.reflectedTimeData t) (intrinsicVacuum h.reflectedTimeData)) ⊆
+    spectrum ℝ (vacuumRestriction (intrinsicT d t) (intrinsicVacuum d)) ⊆
       Set.Icc 0 (Real.exp (-m * (t : ℝ)))
   strict_transfer_bound : ∀ t : ℝ≥0, 0 < t →
-    ‖vacuumRestriction (intrinsicT h.reflectedTimeData t) (intrinsicVacuum h.reflectedTimeData)‖ < 1
-  no_zero_eigenvalue : ∀ t, Function.Injective (intrinsicT h.reflectedTimeData t)
+    ‖vacuumRestriction (intrinsicT d t) (intrinsicVacuum d)‖ < 1
+  no_zero_eigenvalue : ∀ t, Function.Injective (intrinsicT d t)
 
-/-- Scalar OS and the same positive physical gap under genuine all-order
-tempered convergence, actual reflected approximations, the two moving
-Wilson moment limits, and the stated scaled decay. No limiting measured
-realization or geometric Koopman time action is assumed. The separate
-continuum symmetry, growth, clustering and nontriviality questions are
-not inferred from the temporal decay estimate. -/
+abbrev WilsonIntrinsicOSResult {L : Type*} {F : Family L} (h : ScalarOsterwalderSchrader F)
+    (m : ℝ) : Prop := WilsonReflectedOSResult h.reflectedTimeData m
+
+/-- The same physical gap under genuine reflected Gram convergence,
+the two moving Wilson moment limits, and the stated scaled decay.
+No full-test convergence, limiting measured realization, or geometric
+Koopman time action is needed here. The other continuum axioms and
+nontriviality are not inferred from the temporal decay estimate. -/
+theorem wilson_reflected_gap_of_gram
+    {I L : Type*} {l : Filter I} [l.NeBot]
+    {F : Family L} (d : ReflectedOSTimeData F)
+    {N : ℕ} (β : I → ℝ) (μ : I → ProbabilityMeasure (InfiniteGaugeConfig N))
+    (law : ∀ i, IsEvenTimePeriodicLimit N (β i) (μ i))
+    (a : I → ℝ) (ha : ∀ i, 0 < a i) (ha0 : Tendsto a l (𝓝 0))
+    (s : I → PositiveWord L → futureObservables (SUN N))
+    (hVac : ∀ i, s i (vacuumWord L) = vacuumObservable (SUN N))
+    (hP : WilsonReflectedGramConvergence (F := F) l β μ law s)
+    (hMoment : WilsonAdvancingMomentLimits l F μ a s)
+    (m : ℝ) (hm : 0 < m)
+    (hDecay : ∀ f : TestPolynomial L, ∃ C : ℝ, ∀ᶠ i in l, ∀ n,
+      ‖connectedCorrelation (μ i) n (realizePolynomial (s i) f) (realizePolynomial (s i) f)‖ ≤
+        C * Real.exp (-m * (a i * n))) :
+    WilsonReflectedOSResult d m ∧ WilsonReflectedComparison l d β μ law a s := by
+  have hCompare := wilson_reflected_comparison_of_gram d β μ law a s hVac hP hMoment
+  obtain ⟨h₀, hAdd, hPos, hCont, hΩunit, hΩ⟩ := intrinsic_time_semigroup_quantization d
+  have hGap (t : ℝ≥0) :
+      spectrum ℝ (vacuumRestriction (intrinsicT d t) (intrinsicVacuum d)) ⊆
+        Set.Icc 0 (Real.exp (-m * (t : ℝ))) :=
+    PhysicalScaleLimit.physical_gap_of_uniform_samples (intrinsicT d) h₀ hAdd
+      (fun t => (hPos t).1) (intrinsicVacuum d) hΩunit hΩ
+      (FormDomain.quantize (schwingerForm F d.reflected))
+      (FormDomain.denseRange_quantize (schwingerForm F d.reflected)) a ha ha0
+      (fun i f n => connectedCorrelation (μ i) n (realizePolynomial (s i) f) (realizePolynomial (s i) f))
+      m (fun f t => hCompare.coefficients f f t) hDecay t
+  refine ⟨⟨hCont, hGap, ?_, PhysicalScaleLimit.positive_time_semigroup_injective
+    (intrinsicT d) h₀ hAdd (fun t => (hPos t).1) hCont⟩, hCompare⟩
+  intro t ht
+  let Ω := intrinsicVacuum d
+  have hb := (real_spectrum_subset_iff_norm_le (vacuumRestriction (intrinsicT d t) Ω)
+    ((hPos t).1.orthogonalProjectionOnto_comp (vacuumOrthogonal Ω))
+    (Real.exp_pos _).le).mp (hGap t)
+  have hneg : -m * (t : ℝ) < 0 := mul_neg_of_neg_of_pos (neg_neg_of_pos hm) ht
+  exact hb.trans_lt (Real.exp_lt_one_iff.mpr hneg)
+
+/-- The original all-order scaling API, now factored through the
+reflected Gram comparison shared with the collision-flat interface. -/
 theorem wilson_lattice_scaling_to_OS_and_same_physical_gap
     {I L : Type*} {l : Filter I} [l.NeBot]
     {S : I → Family L} {F : Family L} (hlim : PointwiseScaleConvergence S l F)
@@ -283,26 +344,10 @@ theorem wilson_lattice_scaling_to_OS_and_same_physical_gap
       WilsonIntrinsicOSResult h m ∧ WilsonIntrinsicComparison l h β μ law a s := by
   let h : ScalarOsterwalderSchrader F := scalar_OS_of_scale_estimates hlim hSchwinger
     (wilson_reflection_positive_schwinger_limit hlim hSchwinger.permutations β μ law s hSample)
-  have hCompare := wilson_intrinsic_comparison h hlim hSchwinger.permutations β μ law a s hVac hSample hMoment
-  obtain ⟨h₀, hAdd, hPos, hCont, hΩunit, hΩ⟩ := intrinsic_time_semigroup_quantization h.reflectedTimeData
-  have hGap (t : ℝ≥0) :
-      spectrum ℝ (vacuumRestriction (intrinsicT h.reflectedTimeData t) (intrinsicVacuum h.reflectedTimeData)) ⊆
-        Set.Icc 0 (Real.exp (-m * (t : ℝ))) :=
-    PhysicalScaleLimit.physical_gap_of_uniform_samples (intrinsicT h.reflectedTimeData) h₀ hAdd
-      (fun t => (hPos t).1) (intrinsicVacuum h.reflectedTimeData) hΩunit hΩ
-      (FormDomain.quantize (schwingerForm F h.reflectedTimeData.reflected))
-      (FormDomain.denseRange_quantize (schwingerForm F h.reflectedTimeData.reflected)) a ha ha0
-      (fun i f n => connectedCorrelation (μ i) n (realizePolynomial (s i) f) (realizePolynomial (s i) f))
-      m (fun f t => hCompare.coefficients f f t) hDecay t
-  refine ⟨h, ⟨hCont, hGap, ?_, PhysicalScaleLimit.positive_time_semigroup_injective
-    (intrinsicT h.reflectedTimeData) h₀ hAdd (fun t => (hPos t).1) hCont⟩, hCompare⟩
-  intro t ht
-  let Ω := intrinsicVacuum h.reflectedTimeData
-  have hb := (real_spectrum_subset_iff_norm_le (vacuumRestriction (intrinsicT h.reflectedTimeData t) Ω)
-    ((hPos t).1.orthogonalProjectionOnto_comp (vacuumOrthogonal Ω))
-    (Real.exp_pos _).le).mp (hGap t)
-  have hneg : -m * (t : ℝ) < 0 := mul_neg_of_neg_of_pos (neg_neg_of_pos hm) ht
-  exact hb.trans_lt (Real.exp_lt_one_iff.mpr hneg)
+  have hP : WilsonReflectedGramConvergence (F := F) l β μ law s :=
+    sampled_schwinger_pair_tendsto hlim hSchwinger.permutations β μ law s hSample
+  exact ⟨h, wilson_reflected_gap_of_gram h.reflectedTimeData β μ law a ha ha0 s hVac
+    hP hMoment m hm hDecay⟩
 
 /-- Generator form of the inherited lower bound on the intrinsic vacuum
 complement, with the derivative in the full physical Hilbert norm. -/
