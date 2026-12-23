@@ -23,7 +23,6 @@ namespace TruthMines.Core.NumberTheory.Automorphic.Intertwining
 
 open Matrix MeasureTheory Topology
 open TruthMines.Core.LinearAlgebra.GeneralLinear
-open TruthMines.Core.LinearAlgebra.GeneralLinear
 open TruthMines.Core.NumberTheory.Arith
 
 noncomputable section

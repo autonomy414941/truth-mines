@@ -29,24 +29,16 @@ variable {K : Type*} [Field K] [NumberField K] (v : FinPlace K)
 local notation "Fv" => Place.Completion (Place.fin v)
 local notation "q" => v.asIdeal.absNorm
 
-theorem residueCard_pos : 0 < q := by
-  rw [v.absNorm_eq]
-  exact pow_pos v.resPrime.property.pos _
-
-theorem finitePlace_integers_eq_closedBall :
-    ((Place.fin v).subring : Set Fv) = closedBall 0 1 := by
-  ext x
-  rw [mem_closedBall, dist_zero_right]
-  exact Local.mem_integers
-
 @[simp] theorem unitAdditiveHaar_closedBall_one :
     unitAdditiveHaar v (closedBall 0 1) = 1 := by
-  rw [← finitePlace_integers_eq_closedBall, unitAdditiveHaar_integers]
+  have h := unitAdditiveHaar_integers v
+  change unitAdditiveHaar v (Local.integers Fv : Set Fv) = 1 at h
+  simpa only [Local.coe_integers] using h
 
 theorem unitAdditiveHaar_openBall_one :
     unitAdditiveHaar v (ball 0 1) = (q : ℝ≥0∞)⁻¹ := by
   have hq : (q : ℝ≥0∞) ≠ 0 := by
-    exact_mod_cast (residueCard_pos v).ne'
+    exact_mod_cast (Nat.zero_lt_one.trans (NumberField.HeightOneSpectrum.one_lt_absNorm v)).ne'
   have he : unitAdditiveHaar v (closedBall 0 1) =
       (q : ℝ≥0∞) * unitAdditiveHaar v (ball 0 1) := by
     simp only [unitAdditiveHaar, Measure.smul_apply, smul_eq_mul]
@@ -65,7 +57,7 @@ theorem unitAdditiveHaar_sphere_one :
     exact ⟨fun he => ⟨he.le,he.ge⟩, fun h => h.1.antisymm h.2⟩
   have hf : unitAdditiveHaar v (ball 0 1) ≠ ∞ := by
     rw [unitAdditiveHaar_openBall_one]
-    exact ENNReal.inv_ne_top.mpr (by exact_mod_cast (residueCard_pos v).ne')
+    exact ENNReal.inv_ne_top.mpr (by exact_mod_cast (Nat.zero_lt_one.trans (NumberField.HeightOneSpectrum.one_lt_absNorm v)).ne')
   rw [he, measure_sdiff ball_subset_closedBall measurableSet_ball.nullMeasurableSet hf,
     unitAdditiveHaar_closedBall_one, unitAdditiveHaar_openBall_one]
 

@@ -38,9 +38,6 @@ def WeylInversion (w : Equiv.Perm (Fin n)) :=
 instance (w : Equiv.Perm (Fin n)) : Fintype (WeylInversion w) :=
   inferInstanceAs (Fintype { p : Fin n × Fin n // p.1 < p.2 ∧ w.symm p.2 < w.symm p.1 })
 
-theorem swap_swap_apply (a : Fin n) : Equiv.swap i j (Equiv.swap i j a) = a := by
-  simpa only [Equiv.symm_swap] using (Equiv.swap i j).symm_apply_apply a
-
 theorem simpleMul_inversion_iff {w : Equiv.Perm (Fin n)} (h : IsSimpleRoot i j)
     (ha : w.symm i < w.symm j) (a b : Fin n) :
     (a < b ∧ (Equiv.swap i j * w).symm b < (Equiv.swap i j * w).symm a) ↔
@@ -79,14 +76,14 @@ def simpleMulInversionEquiv (w : Equiv.Perm (Fin n)) (h : IsSimpleRoot i j)
     match p with
     | .inl p =>
       ⟨(s p.val.1,s p.val.2), (simpleMul_inversion_iff h ha _ _).mpr (Or.inr (by
-        simp only [s, swap_swap_apply]
+        simp only [s, Equiv.swap_apply_self]
         exact p.property))⟩
     | .inr _ => ⟨(i,j), (simpleMul_inversion_iff h ha _ _).mpr (Or.inl rfl)⟩
   have hnot (p : WeylInversion w) : (s p.val.1,s p.val.2) ≠ (i,j) := by
     intro he
     have h₁ := congrArg (s ∘ Prod.fst) he
     have h₂ := congrArg (s ∘ Prod.snd) he
-    simp only [Function.comp_apply, s, swap_swap_apply, Equiv.swap_apply_left,
+    simp only [Function.comp_apply, s, Equiv.swap_apply_self, Equiv.swap_apply_left,
       Equiv.swap_apply_right] at h₁ h₂
     have hp := p.property.1
     rw [h₁,h₂] at hp
@@ -108,7 +105,7 @@ def simpleMulInversionEquiv (w : Equiv.Perm (Fin n)) (h : IsSimpleRoot i j)
     · exact ⟨Sum.inr (), Subtype.ext he.symm⟩
     · exact ⟨Sum.inl ⟨(s a,s b),hu⟩, Subtype.ext (by
         change (s (s a),s (s b)) = (a,b)
-        simp only [s, swap_swap_apply])⟩
+        simp only [s, Equiv.swap_apply_self])⟩
 
 theorem simpleMul_inversionCard (w : Equiv.Perm (Fin n)) (h : IsSimpleRoot i j)
     (ha : w.symm i < w.symm j) :

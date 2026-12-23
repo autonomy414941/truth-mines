@@ -85,12 +85,9 @@ theorem swap_lt_iff (h : IsSimpleRoot i j) (a b : Fin n) :
         · rw [Equiv.swap_apply_of_ne_of_ne hai haj, Equiv.swap_apply_of_ne_of_ne hbi hbj]
           simp [Prod.mk.injEq, hai, haj]
 
-private def positivePairs (n : ℕ) : Finset (Fin n × Fin n) :=
-  Finset.univ.filter (fun p => p.1 < p.2)
-
 private theorem swapPair_mem_erase (h : IsSimpleRoot i j) (p : Fin n × Fin n) :
-    (Equiv.swap i j p.1, Equiv.swap i j p.2) ∈ (positivePairs n).erase (i,j) ↔
-      p ∈ (positivePairs n).erase (i,j) := by
+    (Equiv.swap i j p.1, Equiv.swap i j p.2) ∈ (positiveRootPairs n).erase (i,j) ↔
+      p ∈ (positiveRootPairs n).erase (i,j) := by
   rcases p with ⟨a,b⟩
   have he : (Equiv.swap i j a, Equiv.swap i j b) = (i,j) ↔ (a,b) = (j,i) := by
     constructor
@@ -103,7 +100,7 @@ private theorem swapPair_mem_erase (h : IsSimpleRoot i j) (p : Fin n × Fin n) :
     · intro hh
       rcases Prod.mk.inj hh with ⟨rfl,rfl⟩
       simp
-  simp only [positivePairs, Finset.mem_erase, Finset.mem_filter, Finset.mem_univ,
+  simp only [positiveRootPairs, Finset.mem_erase, Finset.mem_filter, Finset.mem_univ,
     true_and, swap_lt_iff h]
   simp only [ne_eq, he]
   have hn : a < b → (a,b) ≠ (j,i) := by
@@ -112,41 +109,26 @@ private theorem swapPair_mem_erase (h : IsSimpleRoot i j) (p : Fin n × Fin n) :
     exact h.lt.not_gt hab
   tauto
 
-private def rootOrderSum (ℓ : Fin n → ℤ) : ℤ :=
-  ∑ p ∈ positivePairs n, (ℓ p.2 - ℓ p.1)
-
 private theorem rootOrderSum_swap (h : IsSimpleRoot i j) (ℓ : Fin n → ℤ) :
-    rootOrderSum ℓ = rootOrderSum (ℓ ∘ Equiv.swap i j) + 2 * (ℓ j - ℓ i) := by
-  let S := positivePairs n
+    positiveRootOrderSum ℓ = positiveRootOrderSum (ℓ ∘ Equiv.swap i j) + 2 * (ℓ j - ℓ i) := by
+  let S := positiveRootPairs n
   let s := Equiv.swap i j
-  have hs : (i,j) ∈ S := by simpa [S, positivePairs] using h.lt
+  have hs : (i,j) ∈ S := by simpa [S, positiveRootPairs] using h.lt
   have hsum : ∑ p ∈ S.erase (i,j), (ℓ (s p.2) - ℓ (s p.1)) =
       ∑ p ∈ S.erase (i,j), (ℓ p.2 - ℓ p.1) := by
     let e : (Fin n × Fin n) ≃ Fin n × Fin n := Equiv.prodCongr s s
     exact Finset.sum_equiv e (fun p => (swapPair_mem_erase h p).symm) (fun _ _ => rfl)
   have h₁ := Finset.sum_erase_add (s := S) (f := fun p => ℓ p.2 - ℓ p.1) hs
   have h₂ := Finset.sum_erase_add (s := S) (f := fun p => ℓ (s p.2) - ℓ (s p.1)) hs
-  change (∑ p ∈ S.erase (i,j), (ℓ p.2 - ℓ p.1)) + (ℓ j - ℓ i) = rootOrderSum ℓ at h₁
+  change (∑ p ∈ S.erase (i,j), (ℓ p.2 - ℓ p.1)) + (ℓ j - ℓ i) = positiveRootOrderSum ℓ at h₁
   change (∑ p ∈ S.erase (i,j), (ℓ (s p.2) - ℓ (s p.1))) + (ℓ (s j) - ℓ (s i)) =
-    rootOrderSum (ℓ ∘ s) at h₂
+    positiveRootOrderSum (ℓ ∘ s) at h₂
   rw [hsum] at h₂
   simp only [s, Equiv.swap_apply_left, Equiv.swap_apply_right] at h₂
   omega
 
 variable {K : Type*} [Field K] [NumberField K] (v : FinPlace K)
 local notation "Fv" => Place.Completion (Place.fin v)
-
-private theorem borelHalfModulus_eq_zpow (b : upperBorel (F := Fv) n) :
-    borelHalfModulus v n b = residueCardSqrt v ^ rootOrderSum
-      (fun k => v.ord (upperBorelDiagonal n b k)) := by
-  change (∏ p ∈ positivePairs n, residueCardSqrt v ^
-    (v.ord (upperBorelDiagonal n b p.2) - v.ord (upperBorelDiagonal n b p.1))) = _
-  rw [rootOrderSum]
-  generalize positivePairs n = S
-  induction S using Finset.induction_on with
-  | empty => simp
-  | insert p T hp hT =>
-    rw [Finset.prod_insert hp, Finset.sum_insert hp, hT, zpow_add]
 
 theorem normalizedUnramifiedCharacter_eq_of_diagonal_eq (α : Fin n → ℂˣ)
     (b c : upperBorel (F := Fv) n) (he : upperBorelDiagonal n b = upperBorelDiagonal n c) :
@@ -202,18 +184,18 @@ theorem borelHalfModulus_rankOneDiagonal (h : IsSimpleRoot i j) (x : Fvˣ) :
       · rw [Equiv.swap_apply_of_ne_of_ne hk hk', show ℓ k = 0 by
           simp [ℓ, rankOneDiagonal_order, hk, hk']]
         simp
-  have hn : rootOrderSum (-ℓ) = -rootOrderSum ℓ := by
-    unfold rootOrderSum
+  have hn : positiveRootOrderSum (-ℓ) = -positiveRootOrderSum ℓ := by
+    unfold positiveRootOrderSum
     simp only [Pi.neg_apply, ← Finset.sum_neg_distrib]
     apply Finset.sum_congr rfl
     intro p _
     ring
   have hsum := rootOrderSum_swap h ℓ
   rw [hs, hn, hi, hj] at hsum
-  have he : rootOrderSum ℓ = 2 * v.ord x := by omega
+  have he : positiveRootOrderSum ℓ = 2 * v.ord x := by omega
   rw [borelHalfModulus_eq_zpow]
   simp only [upperBorelDiagonal_diagonalInBorel, Units.val_zpow_eq_zpow_val]
-  change (residueCardSqrt v : ℂ) ^ rootOrderSum ℓ = _
+  change (residueCardSqrt v : ℂ) ^ positiveRootOrderSum ℓ = _
   rw [he, zpow_mul, zpow_ofNat, residueCardSqrt_sq]
 
 theorem unramifiedBorelCharacter_rankOneDiagonal (h : i < j) (α : Fin n → ℂˣ) (x : Fvˣ) :

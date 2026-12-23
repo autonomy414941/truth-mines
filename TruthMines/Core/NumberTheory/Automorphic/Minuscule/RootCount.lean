@@ -22,10 +22,6 @@ open scoped BigOperators
 
 noncomputable section
 
-/-- Positive roots for the fixed upper Borel, indexed by their endpoints. -/
-def positiveRootPairs (n : ℕ) : Finset (Fin n × Fin n) :=
-  Finset.univ.filter fun p => p.1 < p.2
-
 /-- The free entries of the upper triangular minuscule representatives:
 row index with a uniformizer, higher column index without one. -/
 def minusculeFreePositions {n : ℕ} (I : Finset (Fin n)) : Finset (Fin n × Fin n) :=
@@ -66,13 +62,6 @@ private theorem minuscule_cross_card {n : ℕ} (I : Finset (Fin n)) :
   rw [Finset.card_image_of_injective _ Prod.swap_injective] at hTwo'
   rw [hOne,hTwo'] at hPart
   simpa [P, Finset.card_product, Finset.card_compl] using hPart
-
-private theorem prod_zpow_const {A : Type*} (s : Finset A) (c : ℂˣ) (f : A → ℤ) :
-    (∏ x ∈ s, c ^ f x) = c ^ (∑ x ∈ s, f x) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert a t ha ih => simp [ha, ih, zpow_add]
 
 private theorem minuscule_root_exponent {n : ℕ} (I : Finset (Fin n)) :
     (∑ p ∈ positiveRootPairs n, (((if p.2 ∈ I then 1 else 0) : ℤ) -
@@ -115,10 +104,8 @@ theorem minuscule_normalizedCharacter_compensation (v : Arith.FinPlace K)
       _ = _ := by simp
   have hδ : borelHalfModulus v n b =
       q ^ ((minusculeReversePositions I).card - (minusculeFreePositions I).card : ℤ) := by
-    change (∏ p ∈ positiveRootPairs n, q ^
-      (v.ord (upperBorelDiagonal n b p.2) - v.ord (upperBorelDiagonal n b p.1))) = _
-    rw [prod_zpow_const]
-    simp only [hb, minuscule_root_exponent]
+    rw [borelHalfModulus_eq_zpow, positiveRootOrderSum]
+    simp only [hb, minuscule_root_exponent, q]
   have hsum : ((2*(minusculeFreePositions I).card : ℕ) : ℤ) +
       ((minusculeReversePositions I).card - (minusculeFreePositions I).card : ℤ) =
       (I.card*(n-I.card) : ℕ) := by

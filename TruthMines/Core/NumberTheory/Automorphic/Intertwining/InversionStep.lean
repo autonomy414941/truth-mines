@@ -46,7 +46,7 @@ theorem simpleConjugation_entry (g : G) (a b : Fin n) :
 theorem simpleConjugation_involutive (g : G) : C (C g) = g := by
   apply Units.ext
   ext a b
-  rw [simpleConjugation_entry, simpleConjugation_entry, swap_swap_apply, swap_swap_apply]
+  rw [simpleConjugation_entry, simpleConjugation_entry, Equiv.swap_apply_self, Equiv.swap_apply_self]
 
 theorem mem_inversionUnipotent_iff_support (g : G) :
     g ∈ H₀ ↔ (∀ a : Fin n, g.val a a = 1) ∧
@@ -73,14 +73,14 @@ theorem simpleConjugation_mem_step_iff (g : G) :
   constructor
   · rintro ⟨⟨hd,hs⟩, hz⟩
     refine ⟨fun a => ?_,fun a b hab hn => ?_⟩
-    · simpa only [swap_swap_apply] using hd (s a)
-    · have hn' : g.val (s (s a)) (s (s b)) ≠ 0 := by simpa only [swap_swap_apply] using hn
+    · simpa only [Equiv.swap_apply_self] using hd (s a)
+    · have hn' : g.val (s (s a)) (s (s b)) ≠ 0 := by simpa only [Equiv.swap_apply_self] using hn
       have hs' := hs (s a) (s b) (fun he => hab ((Equiv.swap i j).injective he)) hn'
       rcases (simpleMul_inversion_iff h ha _ _).mp hs' with he | he
       · have ha₁ : s a = i := congrArg Prod.fst he
         have hb₁ : s b = j := congrArg Prod.snd he
         exact (hn' (by rw [ha₁,hb₁,Equiv.swap_apply_left,Equiv.swap_apply_right]; exact hz)).elim
-      · simpa only [swap_swap_apply] using he
+      · simpa only [Equiv.swap_apply_self] using he
   · rintro ⟨hd,hs⟩
     refine ⟨⟨fun a => hd (s a),fun a b hab hn => ?_⟩,?_⟩
     · exact (simpleMul_inversion_iff h ha _ _).mpr

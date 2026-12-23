@@ -41,7 +41,7 @@ private theorem inversionRatio_step_inl (w : Equiv.Perm (Fin n)) (h : IsSimpleRo
     inversionRootRatio (s*w) α (simpleMulInversionEquiv w h ha (Sum.inl p)) =
       inversionRootRatio w α p := by
   change (α (w.symm (s (s p.val.2))) : ℂ) / (α (w.symm (s (s p.val.1))) : ℂ) = _
-  simp only [swap_swap_apply, inversionRootRatio]
+  simp only [Equiv.swap_apply_self, inversionRootRatio]
 
 private theorem inversionRatio_step_inr (w : Equiv.Perm (Fin n)) (h : IsSimpleRoot i j)
     (ha : w.symm i < w.symm j) (α : Fin n → ℂˣ) (x : Unit) :
@@ -234,7 +234,7 @@ theorem gindikinKarpelevich (w : Equiv.Perm (Fin n)) (α : Fin n → ℂˣ) :
         let u₀ := s₀ * u
         have hs₀ : s₀*s₀ = 1 := by
           apply Equiv.ext
-          exact fun a => swap_swap_apply a
+          exact fun a => Equiv.swap_apply_self i j a
         have hu₀ : s₀*u₀ = u := by rw [show u₀ = s₀*u by rfl,← mul_assoc,hs₀,one_mul]
         have hinc : u₀.symm i < u₀.symm j := by
           change u.symm (s₀ i) < u.symm (s₀ j)

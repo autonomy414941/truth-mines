@@ -67,10 +67,12 @@ private theorem cellValue_eq (h : IsSimpleRoot i j) (k : ℕ) {x : Fv}
 private theorem simpleRootCell_real_succ (k : ℕ) :
     Measure.real μ (simpleRootCell v (k+1)) =
       (q : ℝ) ^ (k+1) * (1 - (q : ℝ)⁻¹) := by
-  have hq : (q : ℝ≥0∞) ≠ 0 := by exact_mod_cast (residueCard_pos v).ne'
+  have hq : (q : ℝ≥0∞) ≠ 0 := by
+    exact_mod_cast (Nat.zero_lt_one.trans (NumberField.HeightOneSpectrum.one_lt_absNorm v)).ne'
   rw [measureReal_def, simpleRootCell, unitAdditiveHaar_sphere_step_pow, ENNReal.toReal_mul,
     ENNReal.toReal_ofReal (by positivity), ENNReal.toReal_sub_of_le
-      (ENNReal.inv_le_one.mpr (by exact_mod_cast (residueCard_pos v)))
+    (ENNReal.inv_le_one.mpr (by
+      exact_mod_cast (NumberField.HeightOneSpectrum.one_lt_absNorm v).le))
       (by simp), ENNReal.toReal_one, ENNReal.toReal_inv, ENNReal.toReal_natCast]
 
 private theorem simpleIntertwiningKernel_norm_setIntegral_succ
@@ -82,7 +84,8 @@ private theorem simpleIntertwiningKernel_norm_setIntegral_succ
       (fun x hx => congrArg norm (cellValue_eq v α h _ hx)), setIntegral_const,
     simpleRootCell_real_succ, smul_eq_mul, cellValue, norm_mul, norm_zpow,
     Complex.norm_natCast, norm_pow, zpow_neg, zpow_natCast]
-  have hq : (q : ℝ) ≠ 0 := by exact_mod_cast (residueCard_pos v).ne'
+  have hq : (q : ℝ) ≠ 0 := by
+    exact_mod_cast (Nat.zero_lt_one.trans (NumberField.HeightOneSpectrum.one_lt_absNorm v)).ne'
   field_simp
 
 theorem simpleIntertwiningKernel_integrable_one (h : IsSimpleRoot i j) (hr : ‖r‖ < 1) :
@@ -109,7 +112,8 @@ private theorem simpleIntertwiningKernel_setIntegral_one (h : IsSimpleRoot i j) 
     rw [ite_eq_right (Nat.succ_ne_zero k), simpleRootCell_real_succ v, Complex.real_smul, cellValue,
       Complex.ofReal_mul, Complex.ofReal_pow, Complex.ofReal_sub, Complex.ofReal_one,
       Complex.ofReal_inv, Complex.ofReal_natCast, zpow_neg, zpow_natCast]
-    have hq : (q : ℂ) ≠ 0 := by exact_mod_cast (residueCard_pos v).ne'
+    have hq : (q : ℂ) ≠ 0 := by
+      exact_mod_cast (Nat.zero_lt_one.trans (NumberField.HeightOneSpectrum.one_lt_absNorm v)).ne'
     field_simp
 
 theorem simpleIntertwiningKernel_integral_one (h : IsSimpleRoot i j) (hr : ‖r‖ < 1) :
@@ -139,7 +143,8 @@ theorem simpleIntertwiningKernel_integral_one (h : IsSimpleRoot i j) (hr : ‖r�
       ring
     _ = _ := by
       rw [tsum_geometric_of_norm_lt_one hr, gindikinKarpelevichFactor]
-      have hq : (q : ℂ) ≠ 0 := by exact_mod_cast (residueCard_pos v).ne'
+      have hq : (q : ℂ) ≠ 0 := by
+        exact_mod_cast (Nat.zero_lt_one.trans (NumberField.HeightOneSpectrum.one_lt_absNorm v)).ne'
       generalize ((α i : ℂ) / (α j : ℂ)) = z at hne ⊢
       field_simp [hne,hq]
       ring
