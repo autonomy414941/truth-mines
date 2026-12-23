@@ -185,7 +185,9 @@ normalized local L-factor.
 
 [LocalZetaKernel.lean](LocalZetaKernel.lean) uses the adopted
 `LeftUnipotentQuotient` and proves continuity of the genuine descended
-kernel and the arithmetic parameter's half-plane convergence.
+kernel and the arithmetic parameter's half-plane convergence via the existing
+`GodementJacquet.spectralUnit` and shared
+[LocalSpectralParameter.lean](../LocalSpectralParameter.lean).
 [JacquetChamberFinite.lean](JacquetChamberFinite.lean) proves a uniform
 monic annihilator for each positive maximal-parabolic Jacquet
 translation; it uses the actual Iwasawa decomposition, admissibility,
@@ -206,9 +208,9 @@ and [WhittakerPairSeries.lean](WhittakerPairSeries.lean).
 [CompactChamberData.lean](CompactChamberData.lean) proves finiteness of
 the entire simultaneous compact-right data, with a single measurable
 partition for both complex and norm averages. [ChamberWeights.lean](ChamberWeights.lean)
-proves the determinant order (sum_i(i+1)b_i) and inverse modular
-exponent (sum_i(i+1)(n-i)b_i) in integer chamber coordinates.
-Here (q) is the actual residue cardinality, through the Tate modulus,
+proves the determinant order $\sum_i(i+1)b_i$ and inverse modular
+exponent $\sum_i(i+1)(n-i)b_i$ in integer chamber coordinates.
+Here $q$ is the actual residue cardinality, through the Tate modulus,
 not the norm-step parameter. [ChamberAveraging.lean](ChamberAveraging.lean)
 supplies the absolutely summable actual weighted Haar integrals of
 norms and the same common denominator for the complex compact averages.
@@ -232,7 +234,7 @@ rank-two intertwining caller. The maximal parabolic pattern moves from
 adelic constant terms to the common pattern module, preserving its
 definitions and existing callers. The existing compact coinvariant
 average uses the generalized linear-map version. Finite-product absolute
-Fubini is shared with the existing norm-torus height summability proof.
+Fubini is shared with both existing norm-torus height summability proofs.
 The repeated compact-open fixed-vector finiteness hypothesis is the
 transparent `IsAdmissible` abbreviation; `IsSmooth` remains independent.
 

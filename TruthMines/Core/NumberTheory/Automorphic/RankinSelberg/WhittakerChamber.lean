@@ -69,7 +69,7 @@ theorem finitePlace_character_diag_conj_radical {n : ℕ} (i : Fin n)
     globalSimpleRootSum_on_maximalParabolicRadical]
   simp only [conjugatedRadical, Gn.diag_conj]
 
-/-- Every fixed radical element is invisible to the contracted real
+/-- Every fixed radical element is invisible to the contracted finite-place
 Whittaker character in a sufficiently deep chamber, uniformly in all
 other diagonal ratios. -/
 theorem finitePlace_character_diag_conj_radical_eq_one {n : ℕ} (i : Fin n)

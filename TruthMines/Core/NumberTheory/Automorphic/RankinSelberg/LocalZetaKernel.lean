@@ -6,6 +6,7 @@ public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.MirabolicGeomet
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.SimpleRootCoordinates
 public import TruthMines.Core.NumberTheory.Automorphic.CompactInvariants.Exactness
 public import TruthMines.Core.NumberTheory.Automorphic.LocalIntegralDeterminant
+public import TruthMines.Core.NumberTheory.Automorphic.LocalSpectralParameter
 public import Mathlib.Algebra.Polynomial.Laurent
 import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 
@@ -119,39 +120,8 @@ noncomputable def equalRankZeta
     (μ : Measure Q[v,n]) (w : V) (z : W) (Φ : (Fin (n + 1) → Fv) → ℂ) (s : ℂ) : ℂ :=
   ∫ q, equalRankZetaKernel v ρ l τ m w z Φ s q ∂μ
 
-/-- The arithmetic residue cardinality is positive. -/
-theorem finitePlaceResidueCard_pos : 0 < (v.asIdeal.absNorm : ℝ) := by
-  exact_mod_cast Nat.zero_lt_one.trans (NumberField.HeightOneSpectrum.one_lt_absNorm v)
-
-/-- The usual local parameter q raised to the negative complex exponent, as a unit. -/
-noncomputable def finitePlaceLaurentParameter (s : ℂ) : ℂˣ :=
-  Units.mk0 ((v.asIdeal.absNorm : ℂ) ^ (-s)) <|
-    fun hzero => (by exact_mod_cast (finitePlaceResidueCard_pos v).ne' : (v.asIdeal.absNorm : ℂ) ≠ 0)
-      ((Complex.cpow_eq_zero_iff _ _).1 hzero).1
-
 /-- The usual evaluated Laurent polynomial at \(q^{-s}\). -/
 noncomputable def finitePlaceLaurentEvaluate (p : LaurentPolynomial ℂ) (s : ℂ) : ℂ :=
-  LaurentPolynomial.eval₂ (RingHom.id ℂ) (finitePlaceLaurentParameter v s) p
-
-local notation "q" => (v.asIdeal.absNorm : ℝ)
-
-theorem finitePlaceLaurentParameter_norm (s : ℂ) :
-    ‖(finitePlaceLaurentParameter v s : ℂ)‖ = q ^ (-s.re) := by
-  have hq : 0 < q := by
-    exact_mod_cast Nat.zero_lt_one.trans (NumberField.HeightOneSpectrum.one_lt_absNorm v)
-  change ‖(v.asIdeal.absNorm : ℂ) ^ (-s)‖ = _
-  rw [← Complex.ofReal_natCast, Complex.norm_cpow_eq_rpow_re_of_pos hq, Complex.neg_re]
-
-/-- Every positive convergence radius corresponds to an actual right
-half-plane in the complex local exponent. -/
-theorem exists_right_halfPlane_parameter_norm_lt (r : ℝ) (hr : 0 < r) :
-    ∃ R : ℝ, ∀ s : ℂ, R < s.re → ‖(finitePlaceLaurentParameter v s : ℂ)‖ < r := by
-  have hq : 1 < q := by exact_mod_cast NumberField.HeightOneSpectrum.one_lt_absNorm v
-  let R := -Real.log r / Real.log q
-  refine ⟨R, fun s hs => ?_⟩
-  rw [finitePlaceLaurentParameter_norm, Real.rpow_def_of_pos (zero_lt_one.trans hq),
-    ← Real.exp_log hr, Real.exp_lt_exp]
-  have h := (div_lt_iff₀ (Real.log_pos hq)).mp hs
-  linarith [mul_comm s.re (Real.log q)]
+  LaurentPolynomial.eval₂ (RingHom.id ℂ) (GodementJacquet.spectralUnit v s) p
 
 end TruthMines.Core.NumberTheory.Automorphic.RankinSelberg

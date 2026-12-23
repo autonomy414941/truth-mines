@@ -83,7 +83,7 @@ theorem exists_equalRank_rationality
     {J : Type*} [Finite J] (gτ : J → W)
     (hτgen : Submodule.span ℂ (Set.range (fun gi : G × J => τ gi.1 (gτ gi.2))) = ⊤) :
     ∃ (D : Polynomial ℂ) (R : ℝ), D.eval 0 = 1 ∧
-      (∀ s : ℂ, R < s.re → D.eval (finitePlaceLaurentParameter v s : ℂ) ≠ 0) ∧
+      (∀ s : ℂ, R < s.re → D.eval (GodementJacquet.spectralUnit v s : ℂ) ≠ 0) ∧
       ∀ (ell : V →ₗ[ℂ] ℂ) (m : W →ₗ[ℂ] ℂ),
       (∀ u w, ell (ρ u.val w) =
         (upperUnipotentWhittakerCharacter v (n+1) u).val * ell w) →
@@ -94,7 +94,7 @@ theorem exists_equalRank_rationality
       ∃ A : LaurentPolynomial ℂ, ∀ s : ℂ, R < s.re →
         Integrable (equalRankZetaKernel v ρ ell τ m w z Φ s) ν ∧
         equalRankZeta v ρ ell τ m ν w z Φ s =
-          finitePlaceLaurentEvaluate v A s / D.eval (finitePlaceLaurentParameter v s : ℂ) := by
+          finitePlaceLaurentEvaluate v A s / D.eval (GodementJacquet.spectralUnit v s : ℂ) := by
   classical
   have hNonnegative : ∀ f : Q → ℝ≥0∞, Measurable f →
       (∫⁻ x, f x ∂ν) = ∑' l : Fin (n+1) → ℤ,
@@ -119,7 +119,7 @@ theorem exists_equalRank_rationality
   obtain ⟨δ, hδ, hball⟩ := Metric.mem_nhds_iff.1 (hS.mem_nhds h0)
   obtain ⟨R, hR⟩ := exists_right_halfPlane_parameter_norm_lt v (min r δ) (lt_min hr hδ)
   have hDne (s : ℂ) (hs : R < s.re) :
-      D.eval (finitePlaceLaurentParameter v s : ℂ) ≠ 0 := by
+      D.eval (GodementJacquet.spectralUnit v s : ℂ) ≠ 0 := by
     have h := (hR s hs).trans_le (min_le_right r δ)
     exact hball (by simpa only [Metric.mem_ball, dist_zero_right] using h)
   refine ⟨D, R, hD, hDne, fun ell m hcovl hcovm w z Φ hΦ hΦc => ?_⟩

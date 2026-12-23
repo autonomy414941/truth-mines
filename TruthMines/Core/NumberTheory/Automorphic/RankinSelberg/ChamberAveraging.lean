@@ -95,18 +95,18 @@ theorem exists_compactChamber_common_denominator
       ∃ (L : Fin (n+1) → ℤ) (P : Polynomial ℂ),
         (∀ b : Fin (n+1) → ℤ, (∃ i, b i < L i) →
           ∀ k ∈ K₀, chamberPairAt v ρ ell τ m w z Φ b k = 0) ∧
-        ∀ s : ℂ, ‖(finitePlaceLaurentParameter v s : ℂ)‖ < r →
+        ∀ s : ℂ, ‖(GodementJacquet.spectralUnit v s : ℂ)‖ < r →
           (∀ b : Fin (n+1) → ℤ,
             IntegrableOn (fun k => chamberSpectralWeight v b s *
               chamberPairAt v ρ ell τ m w z Φ b k) (K₀ : Set G) μ) ∧
           Summable (fun a : Fin (n+1) → ℕ =>
             ∫ k in K₀, ‖chamberSpectralWeight v (fun i => L i + a i) s *
               chamberPairAt v ρ ell τ m w z Φ (fun i => L i + a i) k‖ ∂μ) ∧
-          D.eval (finitePlaceLaurentParameter v s : ℂ) *
+          D.eval (GodementJacquet.spectralUnit v s : ℂ) *
             (∑' a : Fin (n+1) → ℕ, ∫ k in K₀,
               chamberSpectralWeight v (fun i => L i + a i) s *
               chamberPairAt v ρ ell τ m w z Φ (fun i => L i + a i) k ∂μ) =
-            chamberSpectralWeight v L s * P.eval (finitePlaceLaurentParameter v s : ℂ) := by
+            chamberSpectralWeight v L s * P.eval (GodementJacquet.spectralUnit v s : ℂ) := by
   classical
   let T := chamberWeightPolynomial (n := n) v
   obtain ⟨D, r, hD, hr, hden⟩ := exists_pairedChamber_common_denominator v
@@ -168,7 +168,7 @@ theorem exists_compactChamber_common_denominator
       (lastMatrixRow (rep c).val) L
   let mass (c : CData) : ℝ := (finitePlaceSphericalHaar (n+1) v).real (Subtype.val '' (f ⁻¹' {c}))
   refine ⟨L, ∑ c ∈ F, Polynomial.C (mass c : ℂ) * Q c, hsupp, fun s hs => ?_⟩
-  let t : ℂ := finitePlaceLaurentParameter v s
+  let t : ℂ := GodementJacquet.spectralUnit v s
   let scale := chamberSpectralWeight v L s
   let g (b : Fin (n+1) → ℤ) (k : G) :=
     chamberSpectralWeight v b s * chamberPairAt v ρ ell τ m w z Φ b k

@@ -55,7 +55,10 @@ private theorem inv_sub_one_matrix (g : Gv) :
     g⁻¹.val - 1 = -(g⁻¹.val * (g.val - 1)) := by
   rw [mul_sub, mul_one, ← Units.val_mul, inv_mul_cancel, Units.val_one, neg_sub]
 
-/-- The principal congruence subgroup at a positive entrywise radius. -/
+/-- The principal congruence subgroup at a positive entrywise radius.
+The discrete-depth kernel `reduceIntegralGroupAtDepth` in
+Shintani/Congruence/Norm uses the integral subgroup and an integer depth;
+this version works in the ambient group with an arbitrary positive radius. -/
 def finitePlacePrincipalCongruence {r : ℝ} (hr : 0 < r) : OpenSubgroup Gv := by
   let H : Subgroup Gv :=
     { carrier := {g | g ∈ Kv ∧ ∀ i j, ‖(g.val - 1) i j‖ ≤ r}

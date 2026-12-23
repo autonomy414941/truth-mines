@@ -28,7 +28,9 @@ variable {G V : Type*} [Group G] [AddCommGroup V] [Module ℂ V]
 
 /-- Ordinary Jacquet translation for an element acting by conjugation on
 the unipotent subgroup. It uses Mathlib coinvariants without changing the
-normalization of the representation. -/
+normalization of the representation. Unlike the normalizing-group action
+`Whittaker.coinvariantAction`, this requires only one-sided conjugation
+containment for a single element. -/
 def jacquetShift (ρ : Representation ℂ G V) (U : Subgroup G) (t : G)
     (ht : ∀ u : U, t * u.val * t⁻¹ ∈ U) :
     Module.End ℂ (Coinvariants (ρ.comp U.subtype)) :=

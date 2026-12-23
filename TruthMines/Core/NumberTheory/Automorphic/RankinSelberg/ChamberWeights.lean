@@ -112,7 +112,7 @@ def chamberModulusOrder (b : Fin (n+1) → ℤ) : ℤ :=
 /-- Both factors here use the arithmetic residue cardinality. -/
 noncomputable def chamberSpectralWeight (b : Fin (n+1) → ℤ) (s : ℂ) : ℂ :=
   (v.asIdeal.absNorm : ℂ) ^ chamberModulusOrder b *
-    ((finitePlaceLaurentParameter v s : ℂ)) ^ chamberDetOrder b
+    ((GodementJacquet.spectralUnit v s : ℂ)) ^ chamberDetOrder b
 
 theorem chamberSpectralWeight_eq_det (b : Fin (n+1) → ℤ) (s : ℂ) :
     chamberSpectralWeight v b s =
@@ -148,11 +148,11 @@ contributes a single (possibly negative) Laurent monomial. -/
 theorem chamberSpectralWeight_shift (L : Fin (n+1) → ℤ) (a : Fin (n+1) → ℕ) (s : ℂ) :
     chamberSpectralWeight v (fun i => L i + a i) s =
       chamberSpectralWeight v L s *
-        ∏ i, ((chamberWeightPolynomial v i).eval (finitePlaceLaurentParameter v s : ℂ)) ^ (a i) := by
+        ∏ i, ((chamberWeightPolynomial v i).eval (GodementJacquet.spectralUnit v s : ℂ)) ^ (a i) := by
   have hq : (v.asIdeal.absNorm : ℂ) ≠ 0 := by
     exact_mod_cast (Nat.zero_lt_one.trans (NumberField.HeightOneSpectrum.one_lt_absNorm v)).ne'
   let Q : ℂˣ := Units.mk0 (v.asIdeal.absNorm : ℂ) hq
-  let t := finitePlaceLaurentParameter v s
+  let t := GodementJacquet.spectralUnit v s
   have hD : chamberDetOrder (fun i => L i + a i) =
       chamberDetOrder L + ∑ i, (i.val+1 : ℕ) * (a i : ℤ) := by
     simp [chamberDetOrder, mul_add, sum_add_distrib]
