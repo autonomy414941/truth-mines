@@ -3,6 +3,7 @@ module
 
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Heights.RealAGM.Transport
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Heights.RealAGM.Sequence
+public import Mathlib.AlgebraicGeometry.EllipticCurve.DivisionPolynomial.Basic
 import Mathlib.Topology.Order.IntermediateValue
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FunProp
@@ -32,8 +33,8 @@ private theorem unitChartTate (W V : WeierstrassCurve ℝ) [W.IsElliptic]
     (C : VariableChange ℝ) (hC : C.u = 1) (e : C • W = V) (P : W.toAffine.Point) :
     localNumberFieldNeronTateHeight (NormedField.toAbsoluteValue ℝ) W P =
       localNumberFieldNeronTateHeight (NormedField.toAbsoluteValue ℝ) V
-        (affCast e ((variableChangePointEquiv C W).symm P)) := by
-  rw [localHeight_affCast]
+        (affineCurveEqPointEquiv (congrArg WeierstrassCurve.toAffine e) ((variableChangePointEquiv C W).symm P)) := by
+  rw [localHeight_affineCurveEqPointEquiv _ e]
   let E := variableChangePointEquiv C W
   let Q : (C • W).toAffine.Point := E.symm P
   change _ = localNumberFieldNeronTateHeight (NormedField.toAbsoluteValue ℝ) _ Q
@@ -88,7 +89,14 @@ private theorem realCubic_root (u v w : ℝ) : ∃ r : ℝ, r^3+u*r^2+v*r+w=0 :=
 
 /-- The completed-square cubic, whose real roots give real 2-torsion coordinates. -/
 def centeredCubic (W : WeierstrassCurve ℝ) (r : ℝ) : ℝ :=
-  r^3 + (W.a₂+W.a₁^2/4)*r^2 + (W.a₄+W.a₁*W.a₃/2)*r + (W.a₆+W.a₃^2/4)
+  W.Ψ₂Sq.eval r / 4
+
+private theorem centeredCubic_eq (W : WeierstrassCurve ℝ) (r : ℝ) :
+    centeredCubic W r =
+      r^3 + (W.a₂+W.a₁^2/4)*r^2 + (W.a₄+W.a₁*W.a₃/2)*r + (W.a₆+W.a₃^2/4) := by
+  simp [centeredCubic,WeierstrassCurve.Ψ₂Sq,WeierstrassCurve.b₂,WeierstrassCurve.b₄,
+    WeierstrassCurve.b₆]
+  ring
 
 /-- Complete the square and translate the chosen root to the origin. -/
 def rootChartChange (W : WeierstrassCurve ℝ) (r : ℝ) : VariableChange ℝ :=
@@ -110,17 +118,19 @@ theorem rootChart_eq (W : WeierstrassCurve ℝ) (r : ℝ) (hr : centeredCubic W 
   · simp [rootChartChange,rootModel,variableChange_a₃]; ring
   · simp [rootChartChange,rootModel,chartV,variableChange_a₄]; ring
   · simp [rootChartChange,rootModel,variableChange_a₆]
-    unfold centeredCubic at hr
+    rw [centeredCubic_eq] at hr
     linear_combination hr
 
 /-- The native point obtained from the explicit root chart. -/
 def rootChartPoint (W : WeierstrassCurve ℝ) (P : W.toAffine.Point) (r : ℝ)
     (hr : centeredCubic W r=0) : (rootModel (chartU W r) (chartV W r)).toAffine.Point :=
-  affCast (rootChart_eq W r hr) ((variableChangePointEquiv (rootChartChange W r) W).symm P)
+  affineCurveEqPointEquiv (congrArg WeierstrassCurve.toAffine (rootChart_eq W r hr))
+    ((variableChangePointEquiv (rootChartChange W r) W).symm P)
 
 private theorem exists_centeredCubic_root (W : WeierstrassCurve ℝ) :
-    ∃ r, centeredCubic W r=0 :=
-  realCubic_root (W.a₂+W.a₁^2/4) (W.a₄+W.a₁*W.a₃/2) (W.a₆+W.a₃^2/4)
+    ∃ r, centeredCubic W r=0 := by
+  simpa only [centeredCubic_eq] using
+    realCubic_root (W.a₂+W.a₁^2/4) (W.a₄+W.a₁*W.a₃/2) (W.a₆+W.a₃^2/4)
 
 private theorem rootModel_of_unitChart_elliptic (W : WeierstrassCurve ℝ) [W.IsElliptic]
     (C : VariableChange ℝ) (hC : C.u = 1) (u v : ℝ) (e : C • W = rootModel u v) :
@@ -145,7 +155,8 @@ structure SplitChart (u v : ℝ) (b a : ℝ≥0) where
 /-- The native point in a specified split chart. -/
 def SplitChart.point {u v : ℝ} {b a : ℝ≥0} (C : SplitChart u v b a)
     (P : (rootModel u v).toAffine.Point) : (stageModel b a 0).toAffine.Point :=
-  affCast C.model_eq ((variableChangePointEquiv (splitChartChange C.upper) (rootModel u v)).symm P)
+  affineCurveEqPointEquiv (congrArg WeierstrassCurve.toAffine C.model_eq)
+    ((variableChangePointEquiv (splitChartChange C.upper) (rootModel u v)).symm P)
 
 private theorem sorted_roots_chart (u v l m r : ℝ) (hlm : l < m) (hmr : m < r)
     (hu : u = -(l+m+r)) (hv : v = l*m+l*r+m*r) (hz : l*m*r=0) :
@@ -342,6 +353,8 @@ theorem real_reduction_sound {W : WeierstrassCurve ℝ} [W.IsElliptic] {P : W.to
   have he := unitChartTate W _ (rootChartChange W r) rfl (rootChart_eq W r hr) P
   exact ⟨hk,hk1,(congrArg (fun z : ℝ ↦ 2*z) he).trans h⟩
 
+/-- For genuine points, the second quartic is nonnegative even on the
+oval where the first coordinate of the input pair is negative. -/
 private theorem splitDup_point_nonnegative (b a : ℝ≥0) (P : (stageModel b a 0).toAffine.Point) :
     0 ≤ duplicationLift (stageModel b a 0) P.xRep 0 ∧
     0 ≤ duplicationLift (stageModel b a 0) P.xRep 1 := by

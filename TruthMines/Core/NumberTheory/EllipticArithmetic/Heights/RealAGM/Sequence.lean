@@ -161,12 +161,13 @@ theorem stageRatio_le_two_of_initial_bound (b a : ℝ≥0) (hb : 0 < b) (hba : b
     pow_lt_pow_left₀ hg (by norm_num) (pow_ne_zero _ (by decide))
   exact (lt_irrefl _) (h1.trans_le ((agmRatio_power_le b a hb hba m).trans h))
 
-private theorem agmRatio_burnin_exists (b a : ℝ≥0) (hb : 0 < b) (hba : b < a) :
-    ∃ m, stageRatio b a m ≤ 2 := by
+/-- Every initial AGM ratio satisfies the explicit sufficient burn-in bound at some index. -/
+theorem stageRatio_initial_bound_exists (b a : ℝ≥0) :
+    ∃ m : ℕ, stageRatio b a 0 ≤ (2:ℝ)^(2^m : ℕ) := by
   obtain ⟨m,h⟩ := pow_unbounded_of_one_lt (stageRatio b a 0) (by norm_num : (1:ℝ)<2)
   have h0 : (2:ℝ)^m ≤ (2:ℝ)^(2^m : ℕ) :=
     pow_le_pow_right₀ (by norm_num) m.lt_two_pow_self.le
-  exact ⟨m, stageRatio_le_two_of_initial_bound b a hb hba m (h.le.trans h0)⟩
+  exact ⟨m, h.le.trans h0⟩
 
 /-- The local-height allowance is doubly exponentially small after the AGM ratio reaches two. -/
 theorem agmError_after_burnin (b a : ℝ≥0) (hb : 0 < b) (hba : b < a)
@@ -183,7 +184,8 @@ theorem agmError_after_burnin (b a : ℝ≥0) (hb : 0 < b) (hba : b < a)
 theorem agmError_small (b a : ℝ≥0) (hb : 0 < b) (hba : b < a)
     (ε : ℝ) (hε : 0 < ε) :
     ∃ N : ℕ, agmError b a N ≤ ε := by
-  obtain ⟨m,hm⟩ := agmRatio_burnin_exists b a hb hba
+  obtain ⟨m,hm₀⟩ := stageRatio_initial_bound_exists b a
+  have hm := stageRatio_le_two_of_initial_bound b a hb hba m hm₀
   have hl := (tendsto_pow_atTop_nhds_zero_of_lt_one
     (by norm_num : (0:ℝ) ≤ 1/4) (by norm_num : (1/4:ℝ) < 1)).const_mul
       ((32/3 : ℝ)*(2:ℝ)^m)

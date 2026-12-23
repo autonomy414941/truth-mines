@@ -123,19 +123,21 @@ theorem homMap_log_distortion
   exact ⟨by linarith only [hlo,le_max_left (-Real.log ‖Φ L‖) (Real.log ‖Φ U‖)],
     hhi.trans (le_max_right _ _)⟩
 
-/-- Transport a native affine point across equality of its Weierstrass equations. -/
-def affCast {W V : WeierstrassCurve ℝ} (e : W=V) (P : W.toAffine.Point) :
-    V.toAffine.Point := e ▸ P
+/-- The shared native affine coordinate equivalence preserves the homogeneous x-coordinate. -/
+theorem xRep_affineCurveEqPointEquiv {W V : WeierstrassCurve ℝ} (e : W=V)
+    (P : W.toAffine.Point) :
+    (affineCurveEqPointEquiv (congrArg WeierstrassCurve.toAffine e) P).xRep = P.xRep := by
+  cases e
+  cases P <;> rfl
 
-/-- Casting an affine point does not change its homogeneous x-coordinate. -/
-theorem xRep_affCast {W V : WeierstrassCurve ℝ} (e : W=V)
-    (P : W.toAffine.Point) : (affCast e P).xRep = P.xRep := by cases e; rfl
-
-/-- Casting an affine point does not change its local Tate height. -/
-theorem localHeight_affCast (v : AbsoluteValue ℝ ℝ) {W V : WeierstrassCurve ℝ}
+/-- The shared native affine coordinate equivalence preserves the local Tate height. -/
+theorem localHeight_affineCurveEqPointEquiv (v : AbsoluteValue ℝ ℝ) {W V : WeierstrassCurve ℝ}
     (e : W=V) (P : W.toAffine.Point) :
-    localNumberFieldNeronTateHeight v V (affCast e P) =
-      localNumberFieldNeronTateHeight v W P := by cases e; rfl
+    localNumberFieldNeronTateHeight v V
+        (affineCurveEqPointEquiv (congrArg WeierstrassCurve.toAffine e) P) =
+      localNumberFieldNeronTateHeight v W P := by
+  cases e
+  cases P <;> rfl
 
 /-- The local Tate height depends only on the homogeneous x-coordinate of the point. -/
 theorem tateHeight_same_xRep (W : WeierstrassCurve ℝ) [W.IsElliptic]

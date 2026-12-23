@@ -50,6 +50,8 @@ private theorem splitLinGauge_pos (s : ℝ) (hs : 0 < s) (X : Fin 2 → ℝ)
     exact mul_pos hs hP
   · exact add_pos_of_pos_of_nonneg (lt_of_le_of_ne h0 (Ne.symm H)) (mul_nonneg hs.le h1)
 
+/-- The entire nonnegative coordinate cone, not only representatives of
+curve points, is stable under the quartics. -/
 private theorem splitDup_nonnegative (s t : ℝ) (hs : 0 ≤ s) (ht : 0 ≤ t)
     (X : Fin 2 → ℝ) (h0 : 0 ≤ X 0) (h1 : 0 ≤ X 1) :
     0 ≤ (duplicationLift (rootModel (s+t) (s*t)) X) 0 ∧
@@ -386,23 +388,26 @@ private theorem stageHeight_succ (b a : ℝ≥0) (hb : 0 < b) (hba : b < a)
     unfold stageModel
     rw [aStage_succ,bStage_succ]
   let P := stagePoint b a hb hba x hx n
-  let Q := affCast hW (stagePoint b a hb hba x hx (n+1))
+  let Q := affineCurveEqPointEquiv (congrArg WeierstrassCurve.toAffine hW)
+    (stagePoint b a hb hba x hx (n+1))
   have hP : P.xRep = ![X,1] := stagePoint_rep b a hb hba x hx n
   have hQ : Q.xRep = ![agmPreimage A B X,1] := by
-    change (affCast hW _).xRep = _
-    rw [xRep_affCast,stagePoint_rep]
+    change (affineCurveEqPointEquiv (congrArg WeierstrassCurve.toAffine hW) _).xRep = _
+    rw [xRep_affineCurveEqPointEquiv hW,stagePoint_rep]
     rfl
   have h := bStage_pos_lt b a hb hba n
   have hE := agm_one_step_native A B X h.1 h.2
     (xStage_nonneg b a hb hba x hx n) P Q hP hQ
   change _ = 2*(2*localNumberFieldNeronTateHeight (NormedField.toAbsoluteValue ℝ) _
-    (affCast hW (stagePoint b a hb hba x hx (n+1)))) - _ at hE
-  rw [localHeight_affCast] at hE
+    (affineCurveEqPointEquiv (congrArg WeierstrassCurve.toAffine hW) (stagePoint b a hb hba x hx (n+1)))) - _ at hE
+  rw [localHeight_affineCurveEqPointEquiv _ hW] at hE
   unfold stageHeight stageLog
   rw [aStage_succ]
   exact hE
 
-/-- The finite Bost–Mestre logarithmic expression on the positive split chart. -/
+/-- The finite Bost–Mestre logarithmic expression on the positive split chart.
+For `N ≥ 1`, collecting the final summand gives
+`2^(N-1) * L_N - ∑_{j=1}^{N-1} 2^(j-1) * L_j`, with `L_j = stageLog … j`. -/
 def agmApprox (b a : ℝ≥0) (x : ℝ) (N : ℕ) : ℝ :=
   (2:ℝ)^N * stageLog b a x N -
     ∑ j ∈ Finset.range N, (2:ℝ)^j * stageLog b a x (j+1)
@@ -436,7 +441,12 @@ private theorem stageHeight_bounds (b a : ℝ≥0) (hb : 0 < b) (hba : b < a)
   have hLo := realSplit_localTateBounds (A^2) (B^2) (sq_pos_of_pos hB)
     (pow_le_pow_left₀ hB.le hBA.le 2) P h0 h1
   have hlg : splitLinGauge (A^2) P.xRep = xStage b a x n+A^2 := by simp [splitLinGauge,P,stagePoint_rep]
-  erw [hlg] at hLo
+  change
+    Real.log (splitLinGauge (A^2) P.xRep) + (2/3:ℝ)*Real.log (B^2/A^2) ≤
+      2*localNumberFieldNeronTateHeight (NormedField.toAbsoluteValue ℝ) (stageModel b a n) P ∧
+    2*localNumberFieldNeronTateHeight (NormedField.toAbsoluteValue ℝ) (stageModel b a n) P ≤
+      Real.log (splitLinGauge (A^2) P.xRep) at hLo
+  rw [hlg] at hLo
   have hL : Real.log (B^2/A^2) = -2*Real.log (A/B) := by
     rw [← div_pow,show B/A = (A/B)⁻¹ by simp,Real.log_pow,Real.log_inv]
     ring

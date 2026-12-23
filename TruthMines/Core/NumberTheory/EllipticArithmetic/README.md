@@ -176,7 +176,11 @@ proves real Bost–Mestre correctness and certified truncation, following
 and the homogeneous isogeny and doubling equations for the supplied
 point. It never refers to the unknown height. A constant seed requires
 doubling to the identity; otherwise the nonnegative x-coordinate and
-both logarithmic scales come from those equations. Every real point has
+both logarithmic scales come from those equations. The formalization
+doubles every point, not only on the second connected component, using
+the exact native homogeneous scale (for an affine split point with
+nonidentity double, `4y²`); it does not use the logarithmic term printed
+in (5.2). Every real point has
 a seed and every such seed gives valid intervals.
 
 For the positive split chart, the finite upper endpoint has lower allowance
@@ -185,8 +189,11 @@ For the positive split chart, the finite upper endpoint has lower allowance
 `2^(m+n) * (1/8)^(2^n)`. This differs from the linear Tate-series
 truncation above and does not use the unrestricted initial-gap estimate
 displayed before (5.5) of the paper's arXiv v2. The normalized real-place
-entry certifies the existing number-field local Néron-height summand,
-with the width divided by two. No bit-complexity bound, certified
+entries certify the existing number-field local Néron-height summand
+from any admissible seed and guarantee that such a seed exists.
+Their width is divided by two. The rate depends on the initial ratio,
+not a proved bound on that ratio or on the step count in terms of the
+Weierstrass coefficients. No bit-complexity bound, certified
 floating-point implementation, or complex-place AGM is asserted.
 
 [Heights/LocalTateReconstruction.lean](Heights/LocalTateReconstruction.lean)

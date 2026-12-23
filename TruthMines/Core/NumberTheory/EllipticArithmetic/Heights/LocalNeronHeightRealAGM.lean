@@ -12,8 +12,10 @@ import Mathlib.Tactic.Ring
 
 A seed is specified by actual Weierstrass coordinate changes, isogeny and
 duplication representatives, without any reference to the unknown local
-height. Every input admits such a seed; every admissible seed yields the
-classical Bost–Mestre interval and its explicit convergence bound.
+height. Every input admits such a seed; every admissible seed yields a
+Bost–Mestre interval with an explicit convergence bound. We double
+uniformly, using the actual homogeneous scale; doubling to the identity
+gives an exact branch.
 -/
 
 @[expose] public section
@@ -63,6 +65,12 @@ def realAGMInterval : RealAGMSeed → ℕ → ℝ × ℝ
 def AGMInitialCutoff : RealAGMSeed → ℕ → Prop
   | .constant _, _ => True
   | .iterate b a _ _ _, m => stageRatio b a 0 ≤ (2:ℝ)^(2^m : ℕ)
+
+/-- Every seed satisfies the explicit sufficient burn-in bound at some index. -/
+theorem realAGM_initialCutoff_exists (D : RealAGMSeed) : ∃ m, AGMInitialCutoff D m := by
+  cases D with
+  | constant _ => exact ⟨0,trivial⟩
+  | iterate b a _ _ _ => exact stageRatio_initial_bound_exists b a
 
 /-- The interval width bound at (m+n), with a doubly exponential factor in
 the number (n) of steps after the initial ratio has become at most two. -/
@@ -157,26 +165,25 @@ def IsRealPlaceBostMestreSeed {K : Type*} [Field K] [NumberField K] [DecidableEq
   letI : Algebra K ℝ := (InfinitePlace.embedding_of_isReal hw).toAlgebra
   IsBostMestreSeed (W.baseChange ℝ) (baseChangePointHom ℝ W P) D
 
-/-- An input-tied real AGM certificate for the native local Néron height at a
-real place of any number field, with the explicit width bound. -/
-theorem realAGM_at_real_place {K : Type*} [Field K] [NumberField K] [DecidableEq K]
+/-- Every input-tied seed at a real place encloses the native normalized
+local Néron height, with an explicit width bound and arbitrary precision. -/
+theorem realAGM_correct_at_real_place {K : Type*} [Field K] [NumberField K] [DecidableEq K]
     (w : InfinitePlace K) (hw : w.IsReal)
-    (W : WeierstrassCurve K) [W.IsElliptic] (P : {P : W.toAffine.Point // P ≠ 0}) :
-    ∃ D : RealAGMSeed, IsRealPlaceBostMestreSeed w hw W P.1 D ∧
-      let d := Real.log ((Place.inf w).abv W.Δ)/12
-      (∀ N, (normalizedRealAGM D d N).1 ≤ localNeronHeight ((Place.inf w).abv) W P ∧
-        localNeronHeight ((Place.inf w).abv) W P ≤ (normalizedRealAGM D d N).2) ∧
-      (∀ m n, AGMInitialCutoff D m →
-        (normalizedRealAGM D d (m+n)).2-(normalizedRealAGM D d (m+n)).1 ≤
-          agmWidthBound D m n / 2) ∧
-      (∀ ε > 0, ∃ N, (normalizedRealAGM D d N).2-(normalizedRealAGM D d N).1 ≤ ε) := by
+    (W : WeierstrassCurve K) [W.IsElliptic] (P : {P : W.toAffine.Point // P ≠ 0})
+    (D : RealAGMSeed) (hSeed : IsRealPlaceBostMestreSeed w hw W P.1 D) :
+    let d := Real.log ((Place.inf w).abv W.Δ)/12
+    (∀ N, (normalizedRealAGM D d N).1 ≤ localNeronHeight ((Place.inf w).abv) W P ∧
+      localNeronHeight ((Place.inf w).abv) W P ≤ (normalizedRealAGM D d N).2) ∧
+    (∀ m n, AGMInitialCutoff D m →
+      (normalizedRealAGM D d (m+n)).2-(normalizedRealAGM D d (m+n)).1 ≤
+        agmWidthBound D m n / 2) ∧
+    (∀ ε > 0, ∃ N, (normalizedRealAGM D d N).2-(normalizedRealAGM D d N).1 ≤ ε) := by
   let _ : Algebra K ℝ := (InfinitePlace.embedding_of_isReal hw).toAlgebra
   have hnorm (x : K) : NormedField.toAbsoluteValue ℝ (algebraMap K ℝ x) =
       (Place.inf w).abv x := InfinitePlace.norm_embedding_of_isReal hw x
   let Q := baseChangePointHom ℝ W P.1
-  obtain ⟨D,hSeed⟩ := realAGM_seed_exists (W.baseChange ℝ) Q
   obtain ⟨hD,hRate,hE⟩ := realAGM_correct (W.baseChange ℝ) Q D hSeed
-  refine ⟨D,hSeed,fun N ↦ ?_,fun m n hm ↦ ?_,fun ε hε ↦ ?_⟩
+  refine ⟨fun N ↦ ?_,fun m n hm ↦ ?_,fun ε hε ↦ ?_⟩
   · have hbase := localTateHeight_baseChange_eq (Place.inf w).abv
       (NormedField.toAbsoluteValue ℝ) hnorm W P.1
     have hRaw : rawHeight (W.baseChange ℝ) Q =
@@ -193,6 +200,22 @@ theorem realAGM_at_real_place {K : Type*} [Field K] [NumberField K] [DecidableEq
     use N
     unfold normalizedRealAGM
     linarith only [h,hε]
+
+/-- Every actual point at a real place has an input-tied AGM certificate. -/
+theorem realAGM_at_real_place {K : Type*} [Field K] [NumberField K] [DecidableEq K]
+    (w : InfinitePlace K) (hw : w.IsReal)
+    (W : WeierstrassCurve K) [W.IsElliptic] (P : {P : W.toAffine.Point // P ≠ 0}) :
+    ∃ D : RealAGMSeed, IsRealPlaceBostMestreSeed w hw W P.1 D ∧
+      let d := Real.log ((Place.inf w).abv W.Δ)/12
+      (∀ N, (normalizedRealAGM D d N).1 ≤ localNeronHeight ((Place.inf w).abv) W P ∧
+        localNeronHeight ((Place.inf w).abv) W P ≤ (normalizedRealAGM D d N).2) ∧
+      (∀ m n, AGMInitialCutoff D m →
+        (normalizedRealAGM D d (m+n)).2-(normalizedRealAGM D d (m+n)).1 ≤
+          agmWidthBound D m n / 2) ∧
+      (∀ ε > 0, ∃ N, (normalizedRealAGM D d N).2-(normalizedRealAGM D d N).1 ≤ ε) := by
+  let _ : Algebra K ℝ := (InfinitePlace.embedding_of_isReal hw).toAlgebra
+  obtain ⟨D,hSeed⟩ := realAGM_seed_exists (W.baseChange ℝ) (baseChangePointHom ℝ W P.1)
+  exact ⟨D,hSeed,realAGM_correct_at_real_place w hw W P D hSeed⟩
 
 end
 

@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.NumberTheory.EllipticArithmetic.Heights.KummerDuplication
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.Heights.LocalNeronHeight
 public import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Positivity
@@ -54,10 +54,13 @@ theorem split_translate_semiconjugate (s t : ℝ) (X : Fin 2 → ℝ) :
     let lin (U : Fin 2 → ℝ) : Fin 2 → ℝ := ![U 0+s*U 1,U 1]
     lin (duplicationLift (rootModel (s+t) (s*t)) X) =
       duplicationLift (rootModel (t-2*s) (s*(s-t))) (lin X) := by
-  dsimp only
-  rw [rootModel_duplication,rootModel_duplication]
-  funext i
-  fin_cases i <;> simp <;> ring
+  let C : VariableChange ℝ := ⟨1,s,0,0⟩
+  have hC : C • rootModel (t-2*s) (s*(s-t)) = rootModel (s+t) (s*t) := by
+    ext <;> simp [C,rootModel,variableChange_a₁,variableChange_a₂,variableChange_a₃,
+      variableChange_a₄,variableChange_a₆] <;> ring
+  have h := duplicationLift_variableChange C (rootModel (t-2*s) (s*(s-t))) X
+  rw [hC] at h
+  simpa [C,variableChangeKummerRep] using h.symm
 
 /-- The discriminant of the rooted Weierstrass equation. -/
 theorem rootModel_disc (u v : ℝ) :
