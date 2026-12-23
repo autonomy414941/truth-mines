@@ -507,6 +507,20 @@ periods. The theorem does not identify schematic Néron component
 groups, compare the functor of points over the adele ring, or assert
 the conjectural BSD formula.
 
+[LocalReduction/TamagawaIndex.lean](LocalReduction/TamagawaIndex.lean)
+contains the classical smooth-reduction subgroup and Tamagawa indices for
+Mathlib's adic completions. The cyclic-cubic BSD package re-exports these
+definitions. [Adelic/AdicTamagawaVolume.lean](Adelic/AdicTamagawaVolume.lean)
+identifies the actual native indices with the adic ones and proves the volume
+formula with their finite product. The comparison uses the normed and adic
+completion equivalence moved to Core from the cyclic-cubic development.
+
+The downstream [AdelicTamagawaComparison.lean](../../../CyclicCubicTwoPartBsd/AdelicTamagawaComparison.lean)
+expresses those archimedean factors in the existing BSD period convention.
+The differential correction is a product of local scales, not a formal
+identification with a fractional ideal norm. It is absent when a globally
+minimal equation is given.
+
 ### Gauge measure on the smooth specialization locus
 
 [LocalReduction/InfinityChart.lean](LocalReduction/InfinityChart.lean) proves
