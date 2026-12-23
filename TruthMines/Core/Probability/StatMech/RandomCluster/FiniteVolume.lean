@@ -49,11 +49,11 @@ variable {ι : Type*} [DecidableEq ι] {E : Finset ι} {w₁ w₂ : Finset ι �
 private theorem powerset_infs_self (E : Finset ι) :
     E.powerset ⊼ E.powerset = E.powerset := by simp
 
-/-- **Holley's inequality**, in the form without normalization. If the weights satisfy
-`w₁(s) w₂(t) ≤ w₁(s ∩ t) w₂(s ∪ t)`, then `w₂` gives a larger probability than `w₁` to `B` if `B`
-contains all sets `s ∪ t` with `s ∈ A`. Mathlib's `holley` is for functions on a finite lattice.
-Here the type can be infinite, the condition is only needed for subsets of `E`, and `A` and `B` can
-be different. -/
+/-- **Holley's inequality**, in the form without normalization. If the weights satisfy `w₁(s) w₂(t)
+≤ w₁(s ∩ t) w₂(s ∪ t)`, and if `B` contains all sets `s ∪ t` with `s ∈ A`, then the probability of
+`B` under `w₂` is at least that of `A` under `w₁`. Mathlib's `holley` is for functions on a finite
+lattice. Here the type can be infinite, the condition is only needed for subsets of `E`, and `A` and
+`B` can be different. -/
 theorem sum_mul_sum_le_of_holley (h₁ : ∀ s, 0 ≤ w₁ s) (h₂ : ∀ s, 0 ≤ w₂ s)
     (h : ∀ s ⊆ E, ∀ t ⊆ E, w₁ s * w₂ t ≤ w₁ (s ∩ t) * w₂ (s ∪ t)) {A B : Set (Finset ι)}
     (hAB : ∀ s ⊆ E, ∀ t ⊆ E, s ∈ A → s ∪ t ∈ B) :

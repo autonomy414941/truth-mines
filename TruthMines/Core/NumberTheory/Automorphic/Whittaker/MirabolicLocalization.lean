@@ -16,9 +16,9 @@ namespace TruthMines.Core.NumberTheory.Automorphic.Whittaker
 
 open Representation
 
-variable {G H V : Type*} [Group G] [TopologicalSpace G] [Group H]
+variable {G H V W : Type*} [Group G] [TopologicalSpace G] [Group H]
   [TopologicalSpace H] [IsTopologicalGroup H] [CompactSpace H]
-  [AddCommGroup V] [Module ℂ V]
+  [AddCommGroup V] [Module ℂ V] [AddCommGroup W] [Module ℂ W]
 
 /-- A compact-subgroup character cutoff. A covariant evaluation with
 character χ retains its original value; every other covariant evaluation
@@ -27,8 +27,8 @@ dimensional. -/
 theorem exists_compact_character_cut (ρ : Representation ℂ G V)
     (hρ : IsSmooth ρ) (ι : H →* G) (hι : Continuous ι)
     (χ : H →* ℂˣ) (hχ : IsOpen (χ.ker : Set H)) (v : V) :
-    ∃ w : V, ∀ (η : H →* ℂˣ) (f : V →ₗ[ℂ] ℂ),
-      (∀ u x, f (ρ (ι u) x) = (η u).val * f x) →
+    ∃ w : V, ∀ (η : H →* ℂˣ) (f : V →ₗ[ℂ] W),
+      (∀ u x, f (ρ (ι u) x) = (η u).val • f x) →
       (η = χ → f w = f v) ∧ (η ≠ χ → f w = 0) := by
   let τ := ρ.comp ι
   have hτ : IsSmooth τ := fun x => (hρ x).preimage hι
@@ -42,9 +42,9 @@ theorem exists_compact_character_cut (ρ : Representation ℂ G V)
   refine ⟨w, ?_⟩
   intro η f hF
   have heval (u : H) (x : V) :
-      f (σ u x) = ((χ u)⁻¹ : ℂˣ).val * ((η u).val * f x) := by
+      f (σ u x) = ((χ u)⁻¹ : ℂˣ).val • ((η u).val • f x) := by
     change f (((χ u)⁻¹ : ℂˣ).val • ρ (ι u) x) = _
-    simp only [map_smul, hF, smul_eq_mul]
+    simp only [map_smul, hF]
   constructor
   · intro he
     subst η
@@ -53,7 +53,7 @@ theorem exists_compact_character_cut (ρ : Representation ℂ G V)
       apply LinearMap.ext
       intro x
       change f (σ u x) = f x
-      rw [heval, ← mul_assoc, ← Units.val_mul, inv_mul_cancel, Units.val_one, one_mul]
+      rw [heval, smul_smul, ← Units.val_mul, inv_mul_cancel, Units.val_one, one_smul]
     simpa only [Coinvariants.lift_mk] using
       congrArg (Coinvariants.lift σ f hf) hQ
   · intro he
@@ -66,8 +66,9 @@ theorem exists_compact_character_cut (ρ : Representation ℂ G V)
     have hval := (heval u w).symm.trans (congrArg f hk)
     by_contra hn
     have hcomp : ((χ u)⁻¹ : ℂˣ).val * (η u).val = 1 := by
-      apply mul_right_cancel₀ hn
-      simpa only [mul_assoc, one_mul] using hval
+      have hz : (((χ u)⁻¹ : ℂˣ).val * (η u).val - 1) • f w = 0 := by
+        rw [sub_smul, one_smul, ← smul_smul, hval, sub_self]
+      exact sub_eq_zero.mp ((smul_eq_zero.mp hz).resolve_right hn)
     have hunit : (χ u)⁻¹ * η u = 1 := Units.ext hcomp
     apply hu
     calc
@@ -82,8 +83,8 @@ variable {X Y : Type*} [TopologicalSpace Y]
 /-- Patch exact row cuts over the compact projection of the support.
 Unrestricted overlaps are permitted: each next cut replaces the realized
 function on its own open set and leaves it unchanged elsewhere. -/
-theorem exists_from_compact_row_cuts (e : V →ₗ[ℂ] (X → ℂ))
-    (r : X → Y) (f : X → ℂ) (K : Set Y) (hK : IsCompact K)
+theorem exists_from_compact_row_cuts (e : V →ₗ[ℂ] (X → W))
+    (r : X → Y) (f : X → W) (K : Set Y) (hK : IsCompact K)
     (hzero : ∀ x, r x ∉ K → f x = 0)
     (hlocal : ∀ y ∈ K, ∃ (U : Set Y) (v : V),
       IsOpen U ∧ y ∈ U ∧ (∀ x, r x ∈ U → e v x = f x) ∧
