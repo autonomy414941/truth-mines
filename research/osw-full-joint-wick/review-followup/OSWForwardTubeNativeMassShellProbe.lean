@@ -156,11 +156,11 @@ theorem native_nonvacuum_massShell_of_energy {W : ScalarFamily} {m : ℝ} (hm : 
     ∃ (hPos : PositiveWightman W) (hInv : WInvariant W),
       ∀ u v : vacuumOrthogonal (Omega hPos : H hPos),
       Distribution.dsupport (fun q : ST=>(𝓕 (embeddedCoeff (translationCoeff hPos hInv u v)
-        (translationCoeff_memLp hPos hInv u v))) q)⊆forwardMassShell (m/(2*Real.pi)) := by
+        (translationCoeff_memLp hPos hInv u v))) q)⊆forwardMassRegion (m/(2*Real.pi)) := by
   obtain ⟨h,hW,hTime⟩ := hE
   refine ⟨h,hW,fun u v=>?_⟩
   have hμ : 0<m/(2*Real.pi) := by positivity
-  refine forwardMassShell_of_energy_in_frames hμ _ _ (nativeTemporal_to_jointEnergy h hW hTime u v) ?_
+  refine forwardMassRegion_of_energy_in_frames hμ _ _ (nativeTemporal_to_jointEnergy h hW hTime u v) ?_
   intro e he r hr
   let b := properBoost e he r hr
   let U := poincareU h hW b
@@ -176,19 +176,31 @@ theorem native_nonvacuum_massShell_of_energy {W : ScalarFamily} {m : ℝ} (hm : 
   rw [e₀]
   exact nativeTemporal_to_jointEnergy h hW hTime a d
 
-theorem corrected_OSII_scalar_Wightman_inherits_OS_massShell {F : ScalarFamily}
+open OSWConstructedWickPair
+
+/-- Support lies in the entire closed massive region, not on a
+one-particle hyperboloid or necessarily at a spectral edge. -/
+def NativeNonvacuumMassRegionBound {W : ScalarFamily} (hW : ScalarWightmanAxioms W) (m : ℝ) : Prop :=
+  ∀ u v : vacuumOrthogonal (Omega hW.positive : H hW.positive),
+    Distribution.dsupport (fun q : ST=>(𝓕 (embeddedCoeff (translationCoeff hW.positive hW.covariance u v)
+      (translationCoeff_memLp hW.positive hW.covariance u v))) q) ⊆ forwardMassRegion (m/(2*Real.pi))
+
+theorem nativeMassRegionBound_of_energy {W : ScalarFamily} (hW : ScalarWightmanAxioms W)
+    {m : ℝ} (hm : 0 < m) (hE : NativeNonvacuumEnergyLowerBound W m) :
+    NativeNonvacuumMassRegionBound hW m := by
+  obtain ⟨_,_,hMass⟩ := native_nonvacuum_massShell_of_energy hm hE
+  exact hMass
+
+theorem corrected_OSII_scalar_Wightman_inherits_OS_massRegion {F : ScalarFamily}
     (h : CorrectedScalarOSAxioms F) {m : ℝ} (hm : 0<m)
     (hNorm : ‖vacuumRestriction (intrinsicT h.reflectedTimeData 1)
       (intrinsicVacuum h.reflectedTimeData)‖≤Real.exp (-m)) :
-    ∃ W : ScalarFamily,ScalarWightmanAxioms W ∧ FullWickPair F W ∧
-      (∀ V : ScalarTestAssignment,RawFullWickPair F V→V=scalarTestValues W) ∧
-      ∃ (hPos : PositiveWightman W) (hInv : WInvariant W),
-      ∀ u v : vacuumOrthogonal (Omega hPos : H hPos),
-        Distribution.dsupport (fun q : ST=>(𝓕 (embeddedCoeff (translationCoeff hPos hInv u v)
-          (translationCoeff_memLp hPos hInv u v))) q)⊆forwardMassShell (m/(2*Real.pi)) := by
+    ∃ (W : ScalarFamily) (hW : ScalarWightmanAxioms W), ConstructedWickPair F W ∧
+      (∀ V : ScalarTestAssignment, RawFullWickPair F V → V=scalarTestValues W) ∧
+      NativeNonvacuumMassRegionBound hW m := by
   obtain ⟨W,hR,hP,hU,hE⟩ := corrected_OSII_scalar_Wightman_of_timeOne_bound h hm.le hNorm
-  exact ⟨W,hR,hP,hU,native_nonvacuum_massShell_of_energy hm hE⟩
+  exact ⟨W,hR,hP,hU,nativeMassRegionBound_of_energy hR hm hE⟩
 
 #print axioms native_nonvacuum_massShell_of_energy
-#print axioms corrected_OSII_scalar_Wightman_inherits_OS_massShell
+#print axioms corrected_OSII_scalar_Wightman_inherits_OS_massRegion
 end OSWForwardTubeMassShell

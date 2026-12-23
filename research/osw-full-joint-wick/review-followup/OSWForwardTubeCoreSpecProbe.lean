@@ -1,4 +1,4 @@
-import OSWForwardTubeWickUniquenessProbe
+import OSWConstructedWickPairProbe
 import OSWCoreGapProofProbe
 
 noncomputable section
@@ -10,7 +10,7 @@ open TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger.Cut
 open TruthMines.Core.OperatorTheory.OsterwalderSchrader.ComplexTime
 open TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wick
 open OSWPointJetsComplex OSWActualTemporalBoundary BorchersSchwartzProbe OSWActualWightmanLinearOrder
-open OSWForwardTubeFullEndpoint OSWForwardTubeWickUniqueness OSWActualWightmanGap
+open OSWForwardTubeFullEndpoint OSWForwardTubeWickUniqueness OSWActualWightmanGap OSWConstructedWickPair
 
 namespace OSWForwardTubeCoreSpec
 
@@ -38,10 +38,10 @@ values on other Euclidean orderings are recovered by the primitive
 Euclidean symmetries, not claimed holomorphic off that tube. -/
 theorem corrected_OSII_scalar_Wightman_public_spec {F : ScalarFamily}
     (h : CorrectedScalarOSAxioms F) :
-    ∃ W : ScalarFamily,ScalarWightmanAxioms W ∧ FullWickPair F W ∧
+    ∃ W : ScalarFamily,ScalarWightmanAxioms W ∧ ConstructedWickPair F W ∧
       ∀ V : ScalarTestAssignment,RawFullWickPair F V→V=scalarTestValues W := by
-  obtain ⟨W,hW,hP,hU⟩ := corrected_OSII_full_Wightman_arbitrary_assignment_unique h
-  exact ⟨W,scalarWightmanAxioms_of_rprime hW.rprime,hP,hU⟩
+  obtain ⟨W,hW,_,hU⟩ := corrected_OSII_full_Wightman_arbitrary_assignment_unique h
+  exact ⟨W,scalarWightmanAxioms_of_rprime hW.rprime,constructedWickPair_of_corrected_full hW,hU⟩
 
 def NativeNonvacuumEnergyLowerBound (W : ScalarFamily) (m : ℝ) : Prop :=
   ∃ (hPos : PositiveWightman W) (hInv : WInvariant W),
@@ -57,16 +57,17 @@ theorem corrected_OSII_scalar_Wightman_of_timeOne_bound {F : ScalarFamily}
     (h : CorrectedScalarOSAxioms F) {m : ℝ} (hm : 0≤m)
     (hNorm : ‖vacuumRestriction (intrinsicT h.reflectedTimeData 1)
       (intrinsicVacuum h.reflectedTimeData)‖≤Real.exp (-m)) :
-    ∃ W : ScalarFamily, ScalarWightmanAxioms W ∧ FullWickPair F W ∧
+    ∃ W : ScalarFamily, ScalarWightmanAxioms W ∧ ConstructedWickPair F W ∧
       (∀ V : ScalarTestAssignment,RawFullWickPair F V→V=scalarTestValues W) ∧
       NativeNonvacuumEnergyLowerBound W m := by
-  obtain ⟨W,hR,hPW,hUnique⟩ := corrected_OSII_full_Wightman_arbitrary_assignment_unique h
+  obtain ⟨W,hR,_,hUnique⟩ := corrected_OSII_full_Wightman_arbitrary_assignment_unique h
   obtain ⟨K,hHol,hTrace⟩ := corrected_OSII_tempered_time_tube_with_real_trace h
   obtain ⟨V,U,_,_⟩ := actual_native_whole_time_states_with_mask_trace h K hHol hTrace
   obtain ⟨W',hW',G,hTime,hVac,_⟩ := actual_Wick_borchers_gram_with_transport h V hTrace
   let hPos' : PositiveWightman W' :=
     positiveWightman_of_grade_gram W' G.q G.hermitian G.vacuum_values G.gram
   have hWaxioms := scalarWightmanAxioms_of_rprime hR.rprime
+  have hPW := constructedWickPair_of_corrected_full hR
   obtain ⟨K',hPos,hInv,hTrace',hW,_,_⟩ := hR.rprime
   have eW : W'=W := actual_Wick_boundary_unique hW' hW hPos' hPos
     (actual_Wick_real_trace_tube_unique h K K' K.time_hol K'.time_hol hTrace hTrace')

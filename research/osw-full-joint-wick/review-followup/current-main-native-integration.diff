@@ -1,0 +1,2349 @@
+diff --git a/TruthMines/Core/OperatorTheory/OsterwalderSchrader/EuclideanDilation/Schwinger.lean b/TruthMines/Core/OperatorTheory/OsterwalderSchrader/EuclideanDilation/Schwinger.lean
+index 81479ea4a..3bb8fdc4c 100644
+--- a/TruthMines/Core/OperatorTheory/OsterwalderSchrader/EuclideanDilation/Schwinger.lean
++++ b/TruthMines/Core/OperatorTheory/OsterwalderSchrader/EuclideanDilation/Schwinger.lean
+@@ -30 +30 @@ private theorem intrinsic_flow {L : Type u} {F : Family L} (h : ScalarOSTimeData
+-    HermitianFlow (intrinsicT h) where
++    HermitianFlow (intrinsicT h.reflectedTimeData) where
+@@ -33 +33 @@ private theorem intrinsic_flow {L : Type u} {F : Family L} (h : ScalarOSTimeData
+-  selfAdjoint := intrinsicT_isSelfAdjoint h
++  selfAdjoint := intrinsicT_isSelfAdjoint h.reflectedTimeData
+@@ -35,2 +35,2 @@ private theorem intrinsic_flow {L : Type u} {F : Family L} (h : ScalarOSTimeData
+-    simpa using (intrinsicT h t).le_of_opNorm_le (intrinsicT_norm h t) x
+-  continuous := intrinsicT_continuous h
++    simpa using (intrinsicT h.reflectedTimeData t).le_of_opNorm_le (intrinsicT_norm h.reflectedTimeData t) x
++  continuous := intrinsicT_continuous h.reflectedTimeData
+@@ -44 +44 @@ theorem schwinger_realization {L : Type u} {F : Family L} (h : ScalarOSTimeData
+-      (_ : CompleteSpace E) (D : Realization (intrinsicT h) E),
++      (_ : CompleteSpace E) (D : Realization (intrinsicT h.reflectedTimeData) E),
+@@ -49,2 +49,2 @@ theorem schwinger_realization {L : Type u} {F : Family L} (h : ScalarOSTimeData
+-      ‖D.slice (intrinsicVacuum h)‖ = 1 ∧
+-      ∀ t : ℝ, D.vector t (intrinsicVacuum h) = D.slice (intrinsicVacuum h) := by
++      ‖D.slice (intrinsicVacuum h.reflectedTimeData)‖ = 1 ∧
++      ∀ t : ℝ, D.vector t (intrinsicVacuum h.reflectedTimeData) = D.slice (intrinsicVacuum h.reflectedTimeData) := by
+diff --git a/TruthMines/Core/OperatorTheory/OsterwalderSchrader/SchwingerCutCauchy.lean b/TruthMines/Core/OperatorTheory/OsterwalderSchrader/SchwingerCutCauchy.lean
+new file mode 100644
+index 000000000..bba318aa7
+--- /dev/null
++++ b/TruthMines/Core/OperatorTheory/OsterwalderSchrader/SchwingerCutCauchy.lean
+@@ -0,0 +1,224 @@
++module
++
++public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerPhysicalCut
++public import Mathlib.Analysis.Analytic.IsolatedZeros
++public import Mathlib.Analysis.Complex.Liouville
++
++@[expose] public section
++
++/-! Uniqueness, weakly holomorphic distribution-valued charts, and Cauchy's
++estimate for the intrinsic Schwinger central gap. -/
++
++noncomputable section
++
++open Filter Set FourierTransform
++open TruthMines.Core.OperatorTheory.OsterwalderSchrader
++open TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger
++open TruthMines.Core.OperatorTheory.OsterwalderSchrader.ComplexTime
++open TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger.Cut.Wick
++open scoped FourierTransform SchwartzMap NNReal Topology
++
++namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger.Cut
++
++open TruthMines.Core.OperatorTheory.OsterwalderSchrader.ComplexTime
++
++/-- Independence of every auxiliary cut mask and periodization cell, and
++the scalar identity needed to glue the physical extension charts. -/
++theorem eqOn_openHalf_of_eq_positive {F G : ℂ → ℂ}
++    (hF : DifferentiableOn ℂ F openHalf) (hG : DifferentiableOn ℂ G openHalf)
++    (h : ∀ t : ℝ, 0 < t → F (t : ℂ) = G (t : ℂ)) :
++    EqOn F G openHalf := by
++  have hov : IsOpen openHalf := isOpen_lt continuous_const Complex.continuous_re
++  have hconv : Convex ℝ openHalf := (convex_Ioi (0:ℝ)).linear_preimage Complex.reCLM.toLinearMap
++  refine (hF.analyticOnNhd hov).eqOn_of_preconnected_of_mem_closure
++    (hG.analyticOnNhd hov) hconv.isPreconnected (z₀ := (1:ℂ)) (by simp [openHalf]) ?_
++  let s (n : ℕ) : ℝ := 1/(n+1)
++  have hS : Tendsto s atTop (𝓝 0) := tendsto_one_div_add_atTop_nhds_zero_nat
++  let r (n : ℕ) : ℂ := ((1+s n:ℝ):ℂ)
++  have hR : Tendsto r atTop (𝓝 1) := by
++    have hr : Tendsto (fun n => (1:ℝ)+s n) atTop (𝓝 (1+0)) := tendsto_const_nhds.add hS
++    have hc : Tendsto (Complex.ofReal ∘ fun n => (1:ℝ)+s n) atTop (𝓝 (1:ℂ)) := by
++      simpa only [add_zero, Complex.ofReal_one] using (Complex.continuous_ofReal.tendsto (1+0:ℝ)).comp hr
++    exact hc.congr' (Eventually.of_forall fun _ => rfl)
++  apply mem_closure_of_tendsto hR
++  apply Eventually.of_forall
++  intro n
++  have hs0 : 0 < s n := by dsimp [s]; positivity
++  refine ⟨h _ (by linarith), ?_⟩
++  intro hn
++  have hh : 1+s n = 1 := by
++    simpa only [Set.mem_singleton_iff,r,Complex.ofReal_re,Complex.one_re] using congrArg Complex.re (Set.mem_singleton_iff.mp hn)
++  linarith
++
++
++open TruthMines.Core.OperatorTheory.OsterwalderSchrader.ComplexTime
++
++private theorem openHalf_subset_closedHalf : openHalf ⊆ closedHalf := by
++  intro z hz
++  change 0 ≤ z.re
++  exact (show 0 < z.re from hz).le
++
++private theorem eqOn_closedHalf_of_eq_positive {F G : ℂ → ℂ}
++    (hF : DifferentiableOn ℂ F openHalf) (hG : DifferentiableOn ℂ G openHalf)
++    (hFc : ContinuousOn F closedHalf) (hGc : ContinuousOn G closedHalf)
++    (h : ∀ t : ℝ, 0 < t → F (t : ℂ) = G (t : ℂ)) :
++    EqOn F G closedHalf :=
++  (eqOn_openHalf_of_eq_positive hF hG h).of_subset_closure hFc hGc
++    openHalf_subset_closedHalf
++    (show closedHalf ⊆ closure openHalf by rw [show closure openHalf = closedHalf from
++      Complex.closure_setOfPred_lt_re 0])
++
++theorem cauchy_derivative_real_cut_center {H : ℂ → ℂ} (hH : DifferentiableOn ℂ H openHalf)
++    {r t M : ℝ} (hr : 0 < r) (hrt : r < t) (hM : ∀ z ∈ closedHalf, ‖H z‖ ≤ M)
++    (p : ℕ) :
++    ‖iteratedDeriv p H (t:ℂ)‖ ≤ p.factorial*M/r^p := by
++  have hc : Metric.closedBall (t:ℂ) r ⊆ openHalf := by
++    intro z hz
++    have hdist : ‖z-(t:ℂ)‖ ≤ r := by simpa only [Metric.mem_closedBall, dist_eq_norm] using hz
++    have hre := (abs_le.mp ((Complex.abs_re_le_norm (z-(t:ℂ))).trans hdist)).1
++    rw [Complex.sub_re,Complex.ofReal_re] at hre
++    change 0 < z.re
++    linarith
++  apply Complex.norm_iteratedDeriv_le_of_forall_mem_sphere_norm_le p hr (hH.diffContOnCl_ball hc)
++  intro z hz
++  apply hM z
++  change 0 ≤ z.re
++  exact (show 0 < z.re from hc (Metric.sphere_subset_closedBall hz)).le
++
++
++
++/-- The genuine closed fixed-support Schwartz subspace for a physical chart. -/
++def cutTests {m n : ℕ} (K : Set (Tuples (m+n))) (hK : IsClosed K) :
++    Submodule ℂ (Test (m+n)) where
++  carrier := {f | tsupport (f : Tuples (m+n) → ℂ) ⊆ K}
++  zero_mem' := by
++    apply closure_minimal ?_ hK
++    simp
++  add_mem' {a b} ha hb := by
++    apply closure_minimal ?_ hK
++    intro x hx
++    by_contra hk
++    have h₁ : a x = 0 := image_eq_zero_of_notMem_tsupport (fun h => hk (ha h))
++    have h₂ : b x = 0 := image_eq_zero_of_notMem_tsupport (fun h => hk (hb h))
++    exact hx (by change a x+b x=0; rw [h₁,h₂,add_zero])
++  smul_mem' c x hx := by
++    apply closure_minimal ?_ hK
++    intro t ht
++    by_contra hnot
++    have h0 : x t = 0 := image_eq_zero_of_notMem_tsupport (fun hb => hnot (hx hb))
++    exact ht (by change c • x t = 0; rw [h0,smul_zero])
++
++theorem cutCost_continuous {d : ℕ} (p : ℕ) :
++    Continuous (fun f : 𝓢(Eucl d,ℂ) => weightedTorusCost f p) := by
++  have hq (k : ℕ) :
++      Continuous (fun f : 𝓢(Eucl d,ℂ) => SchwartzMap.seminorm ℂ k 0 f) :=
++    (schwartz_withSeminorms ℂ (Eucl d) ℂ).continuous_seminorm (k,0)
++  have hFourier : Continuous (fun f : 𝓢(Eucl d,ℂ) => 𝓕 f) := continuous_fourier
++  unfold weightedTorusCost
++  exact continuous_const.mul (((hq 0).comp hFourier).add ((hq _).comp hFourier))
++
++theorem cutCost_zero {d : ℕ} (p : ℕ) : weightedTorusCost (0 : 𝓢(Eucl d,ℂ)) p = 0 := by
++  simp [weightedTorusCost]
++
++/-- A weakly holomorphic continuous-linear distribution family on a fixed
++physical cut, with the exact original real representative. Linearity is
++not assumed of arbitrary choices of scalar holomorphic continuations;
++it follows by uniqueness and the real cut identity. -/
++theorem continuous_linear_analytic_cut {F : Family PUnit} (h : ReflectedOSTimeData F)
++    {m n : ℕ} (K : Set (Tuples (m+n))) (hK : IsCompact K)
++    (hKU : ∀ x ∈ K, PositiveTimeChamber (cutL x) ∧ PositiveTimeChamber (cutR x)) :
++    ∃ (p : ℕ) (C : ℝ), 0 ≤ C ∧
++      ∃ A : Test (m+n) →L[ℂ] 𝓢(Eucl ((m+n)*4),ℂ),
++      ∃ B : (z : ℂ) → (cutTests (m := m) (n := n) K hK.isClosed →L[ℂ] ℂ),
++        (∀ φ, DifferentiableOn ℂ (fun z => B z φ) openHalf) ∧
++        (∀ φ, ContinuousOn (fun z => B z φ) closedHalf) ∧
++        (∀ (t : ℝ≥0) φ,
++          B (realComplex t) φ = F (m+n) (fun _ => PUnit.unit) (jointAdvance m n t φ.val)) ∧
++        (∀ z ∈ closedHalf, ∀ φ, ‖B z φ‖ ≤ C * weightedTorusCost (A φ.val) p) := by
++  classical
++  obtain ⟨p,C,hC,A,hA⟩ := compact_physical_gap_uniform h K hK hKU
++  let U : Submodule ℂ (Test (m+n)) := cutTests (m := m) (n := n) K hK.isClosed
++  choose H hHol hCont hReal hBound using fun φ : U => hA φ.val (show tsupport (φ.val : Tuples (m+n) → ℂ) ⊆ K from φ.property)
++  let T (t : ℝ≥0) : Test (m+n) →L[ℂ] ℂ :=
++    (F (m+n) (fun _ => PUnit.unit)).comp (jointAdvance m n t)
++  have h_add (φ ψ : U) (z : ℂ) (hz : z ∈ closedHalf) :
++      H (φ+ψ) z = H φ z + H ψ z := by
++    apply eqOn_closedHalf_of_eq_positive (hHol (φ+ψ)) ((hHol φ).add (hHol ψ))
++      (hCont (φ+ψ)) ((hCont φ).add (hCont ψ)) _ hz
++    intro t ht
++    let s : ℝ≥0 := ⟨t,ht.le⟩
++    change H (φ+ψ) (realComplex s) = H φ (realComplex s)+H ψ (realComplex s)
++    rw [hReal,hReal,hReal]
++    change T s (φ.val+ψ.val) = T s φ.val+T s ψ.val
++    exact map_add (T s) _ _
++  have h_smul (c : ℂ) (φ : U) (z : ℂ) (hz : z ∈ closedHalf) :
++      H (c • φ) z = c • H φ z := by
++    apply eqOn_closedHalf_of_eq_positive (hHol (c • φ)) ((hHol φ).const_smul c)
++      (hCont (c • φ)) ((hCont φ).const_smul c) _ hz
++    intro t ht
++    let s : ℝ≥0 := ⟨t,ht.le⟩
++    change H (c • φ) (realComplex s) = c • H φ (realComplex s)
++    rw [hReal,hReal]
++    change T s (c • φ.val) = c • T s φ.val
++    exact map_smul (T s) _ _
++  let L (z : ℂ) : U →ₗ[ℂ] ℂ :=
++    if hz : z ∈ closedHalf then
++      { toFun := fun φ => H φ z
++        map_add' := fun φ ψ => h_add φ ψ z hz
++        map_smul' := fun c φ => h_smul c φ z hz }
++    else 0
++  have L_eq (z : ℂ) (hz : z ∈ closedHalf) (φ : U) : L z φ = H φ z := by
++    simp [L,hz]
++  let Lc (z : ℂ) : U →L[ℂ] ℂ :=
++    ⟨L z, by
++      by_cases hz : z ∈ closedHalf
++      · apply continuous_of_tendsto_nhds_zero (L z).toAddMonoidHom
++        apply Metric.tendsto_nhds.2
++        intro ε hε
++        have hcost : Continuous (fun φ : U => C*weightedTorusCost (A φ.val) p) :=
++          continuous_const.mul ((cutCost_continuous p).comp (A.continuous.comp continuous_subtype_val))
++        have ht : Tendsto (fun φ : U => C*weightedTorusCost (A φ.val) p) (𝓝 (0 : U)) (𝓝 0) := by
++          simpa only [Submodule.coe_zero,map_zero,cutCost_zero,mul_zero] using hcost.tendsto (0:U)
++        filter_upwards [ht.eventually (Iio_mem_nhds hε)] with φ hφ
++        change dist (L z φ) 0 < ε
++        rw [dist_zero_right,L_eq z hz]
++        exact (hBound φ z hz).trans_lt hφ
++      · change Continuous (L z)
++        rw [show L z = 0 by simp [L,hz]]
++        exact continuous_const⟩
++  refine ⟨p,C,hC,A,Lc,?_,?_,?_,?_⟩
++  · intro φ
++    exact (hHol φ).congr (fun z hz => L_eq z (openHalf_subset_closedHalf hz) φ)
++  · intro φ
++    exact (hCont φ).congr (fun z hz => L_eq z hz φ)
++  · intro t φ
++    have hz : realComplex t ∈ closedHalf := t.property
++    change L (realComplex t) φ = _
++    rw [L_eq _ hz, hReal]
++  · intro z hz φ
++    change ‖L z φ‖ ≤ _
++    rw [L_eq z hz]
++    exact hBound φ z hz
++
++
++/-- Fixed positive real centers of the analytic central gap have the
++derivative bounds needed for the genuine distribution-valued analytic seed. -/
++theorem compact_physical_gap_cauchy {F : Family PUnit} (h : ReflectedOSTimeData F)
++    {m n : ℕ} (K : Set (Tuples (m+n))) (hK : IsCompact K)
++    (hKU : ∀ x ∈ K, PositiveTimeChamber (cutL x) ∧ PositiveTimeChamber (cutR x)) :
++    ∃ p : ℕ, ∃ C : ℝ, 0 ≤ C ∧
++      ∃ A : Test (m+n) →L[ℂ] 𝓢(Eucl ((m+n)*4),ℂ),
++      ∀ (φ : Test (m+n)), tsupport (φ : Tuples (m+n) → ℂ) ⊆ K →
++      ∃ H : ℂ → ℂ,
++        DifferentiableOn ℂ H openHalf ∧
++        (∀ t : ℝ≥0, H (realComplex t) = F (m+n) (fun _ => PUnit.unit) (jointAdvance m n t φ)) ∧
++        (∀ (t r : ℝ), 0 < r → r < t → ∀ j : ℕ,
++          ‖iteratedDeriv j H (t:ℂ)‖ ≤ j.factorial * (C * weightedTorusCost (A φ) p) / r^j) := by
++  obtain ⟨p,C,hC,A,B,hHol,_,hReal,hBound⟩ := continuous_linear_analytic_cut h K hK hKU
++  refine ⟨p,C,hC,A,fun φ hφ => ?_⟩
++  let ψ : cutTests (m := m) (n := n) K hK.isClosed := ⟨φ,hφ⟩
++  exact ⟨fun z => B z ψ,hHol ψ,fun t => hReal t ψ,
++    fun _ _ hp hlt j => cauchy_derivative_real_cut_center (hHol ψ) hp hlt
++      (fun z hz => hBound z hz ψ) j⟩
++
++end TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger.Cut
+diff --git a/TruthMines/Core/OperatorTheory/OsterwalderSchrader/SchwingerCutFourier.lean b/TruthMines/Core/OperatorTheory/OsterwalderSchrader/SchwingerCutFourier.lean
+new file mode 100644
+index 000000000..37b9bf80b
+--- /dev/null
++++ b/TruthMines/Core/OperatorTheory/OsterwalderSchrader/SchwingerCutFourier.lean
+@@ -0,0 +1,677 @@
++module
++
++public import Mathlib.Analysis.Calculus.ContDiff.Bounds
++public import Mathlib.Analysis.Calculus.SmoothSeries
++public import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
++public import Mathlib.Analysis.Distribution.TemperedDistribution
++public import Mathlib.Analysis.Fourier.AddCircleMulti
++public import Mathlib.Analysis.Fourier.FourierTransformDeriv
++public import Mathlib.Analysis.InnerProductSpace.Adjoint
++public import Mathlib.Analysis.InnerProductSpace.ProdL2
++public import Mathlib.Analysis.LocallyConvex.WithSeminorms
++public import Mathlib.Analysis.Normed.Group.InfiniteSum
++public import Mathlib.Analysis.PSeries
++public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
++public import Mathlib.Topology.Algebra.InfiniteSum.Real
++public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerTestFunctions
++
++@[expose] public section
++
++noncomputable section
++
++/-! Fourier periodization of compact Schwartz tests, with full derivative
++seminorm convergence. Used by the physical reflected cut theorem. -/
++
++open Filter MeasureTheory Set VectorFourier
++open scoped Topology ContDiff SchwartzMap BigOperators FourierTransform InnerProductSpace
++
++namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger.Cut
++
++variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
++variable [SecondCountableTopology E] [MeasurableSpace E] [BorelSpace E]
++
++/-- A real Fourier character presented as the Fourier integral of the constant
++one against a Dirac mass. This reuses the existing multivariate derivative
++theorem rather than introducing a different Fourier or derivative convention. -/
++def phase (w : E) : E → ℂ :=
++  fourierIntegral Real.fourierChar (Measure.dirac (-w)) (innerSL (E := E) ℝ).toLinearMap₁₂
++    (fun _ => 1)
++
++theorem phase_apply (w x : E) :
++    phase w x = Complex.exp (↑(2*Real.pi*inner ℝ w x)*Complex.I) := by
++  rw [phase, fourierIntegral, integral_dirac]
++  simp [Circle.smul_def, Real.fourierChar_apply]
++
++omit [InnerProductSpace ℝ E] in
++private theorem phase_integrableMoments (w : E) (n : ℕ) :
++    Integrable (fun v : E => ‖v‖^n * ‖(1:ℂ)‖) (Measure.dirac (-w)) :=
++  integrable_dirac (by simp)
++
++theorem phase_smooth (w : E) : ContDiff ℝ ∞ (phase w) :=
++  contDiff_fourierIntegral (innerSL ℝ) (fun n _ => phase_integrableMoments w n)
++
++theorem phase_derivative_le (w x : E) (n : ℕ) :
++    ‖iteratedFDeriv ℝ n (phase w) x‖ ≤ (2*Real.pi*‖w‖)^n := by
++  unfold phase
++  rw [iteratedFDeriv_fourierIntegral (N := ⊤) (innerSL ℝ)
++    (fun n _ => phase_integrableMoments w n) aestronglyMeasurable_dirac (by simp),
++    fourierIntegral, integral_dirac, Circle.norm_smul]
++  refine (norm_fourierPowSMulRight_le (innerSL ℝ) (fun _ => (1:ℂ)) (-w) n).trans ?_
++  simp only [norm_neg, norm_one, mul_one, ← mul_pow]
++  apply pow_le_pow_left₀ (by positivity)
++  have h : ‖innerSL (E := E) ℝ‖ ≤ 1 := norm_innerSL_le _
++  exact (mul_le_mul_of_nonneg_right
++    (mul_le_of_le_one_right (by positivity) h) (norm_nonneg _))
++
++theorem phase_temperate (w : E) : (phase w).HasTemperateGrowth :=
++  ⟨phase_smooth w, fun n => ⟨0, (2*Real.pi*‖w‖)^n, fun x => by
++    simpa using phase_derivative_le w x n⟩⟩
++
++/-- The original Schwartz cutoff times an oscillatory Fourier character. -/
++def maskedPhase (a : 𝓢(E,ℂ)) (w : E) : 𝓢(E,ℂ) := SchwartzMap.smulLeftCLM ℂ (phase w) a
++
++@[simp] theorem maskedPhase_apply (a : 𝓢(E,ℂ)) (w x : E) :
++    maskedPhase a w x = phase w x * a x := by
++  rw [maskedPhase, SchwartzMap.smulLeftCLM_apply (phase_temperate w)]
++  rfl
++
++theorem maskedPhase_seminorm_le (a : 𝓢(E,ℂ)) (w : E) (k n : ℕ) :
++    SchwartzMap.seminorm ℂ k n (maskedPhase a w) ≤
++      ((1+2*Real.pi)*(1+‖w‖))^n *
++        ∑ i ∈ Finset.range (n+1), (n.choose i : ℝ) * SchwartzMap.seminorm ℂ k (n-i) a := by
++  let B := (1+2*Real.pi)*(1+‖w‖)
++  have hB : 1 ≤ B := by dsimp [B]; nlinarith [Real.pi_pos, norm_nonneg w, mul_nonneg Real.pi_pos.le (norm_nonneg w)]
++  have hC : 2*Real.pi*‖w‖ ≤ B := by
++    dsimp [B]
++    nlinarith [Real.pi_pos, norm_nonneg w]
++  apply SchwartzMap.seminorm_le_bound ℂ k n _ (by positivity)
++  intro x
++  have he : ((maskedPhase a w : 𝓢(E,ℂ)) : E → ℂ) = fun x => phase w x • a x := by
++    funext x
++    rw [maskedPhase_apply, smul_eq_mul]
++  rw [he]
++  refine (mul_le_mul_of_nonneg_left
++    (norm_iteratedFDeriv_smul_le (g := (a : E → ℂ)) (phase_smooth w) a.smooth' x (by simp))
++    (pow_nonneg (norm_nonneg _) _)).trans ?_
++  change ‖x‖^k * _ ≤ B^n * _
++  rw [Finset.mul_sum, Finset.mul_sum]
++  apply Finset.sum_le_sum
++  intro i hi
++  have hin : i ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
++  have hd : ‖iteratedFDeriv ℝ i (phase w) x‖ ≤ B^n :=
++    (phase_derivative_le w x i).trans <|
++      (pow_le_pow_left₀ (by positivity) hC _).trans (pow_le_pow_right₀ hB hin)
++  have ha := SchwartzMap.le_seminorm ℂ k (n-i) a x
++  calc
++    _ = (n.choose i : ℝ) * (‖iteratedFDeriv ℝ i (phase w) x‖ *
++      (‖x‖^k * ‖iteratedFDeriv ℝ (n-i) (a : E → ℂ) x‖)) := by ring
++    _ ≤ (n.choose i : ℝ) * (B^n * SchwartzMap.seminorm ℂ k (n-i) a) :=
++      mul_le_mul_of_nonneg_left
++        (mul_le_mul hd ha (by positivity) (by positivity)) (Nat.cast_nonneg _)
++    _ = _ := by ring
++
++variable {G : Type*} [NormedAddCommGroup G] [InnerProductSpace ℝ G]
++  [SecondCountableTopology G] [MeasurableSpace G] [BorelSpace G]
++
++theorem phase_prod (ξ : E) (η : G) (x : E) (y : G) :
++    phase (WithLp.toLp 2 (ξ,η)) (WithLp.toLp 2 (x,y)) = phase ξ x * phase η y := by
++  simp only [phase_apply, WithLp.prod_inner_apply, ← Complex.exp_add]
++  congr 1
++  push_cast
++  ring
++
++
++
++
++variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
++  [SecondCountableTopology E] [MeasurableSpace E] [BorelSpace E]
++
++/-- A fixed genuine tempered functional grows only polynomially on Fourier
++characters multiplied by a fixed Schwartz mask. No localization order
++of the functional is taken as an external premise. -/
++theorem functional_maskedPhase_polynomial {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F]
++    (L : 𝓢(E,ℂ) →L[ℂ] F) (a : 𝓢(E,ℂ)) :
++    ∃ M : ℕ, ∃ A : ℝ, 0 ≤ A ∧ ∀ w : E, ‖L (maskedPhase a w)‖ ≤ A * (1+‖w‖)^M := by
++  classical
++  let Q := (normSeminorm ℂ F).comp L.toLinearMap
++  have hQ : Continuous Q := continuous_norm.comp L.continuous
++  obtain ⟨s,C,_,h⟩ := Seminorm.bound_sum_of_continuous (schwartz_withSeminorms ℂ E ℂ) Q hQ
++  let M := s.sup Prod.snd
++  let base (j : ℕ × ℕ) := (1+2*Real.pi)^j.2 *
++    ∑ i ∈ Finset.range (j.2+1), (j.2.choose i : ℝ) * SchwartzMap.seminorm ℂ j.1 (j.2-i) a
++  refine ⟨M, (C:ℝ) * ∑ j ∈ s, base j, by dsimp [base]; positivity, fun w => ?_⟩
++  let x := maskedPhase a w
++  have hx : ‖L x‖ ≤ (C:ℝ) * ∑ j ∈ s, SchwartzMap.seminorm ℂ j.1 j.2 x := by
++    have hx' := h x
++    change Q x ≤ (C:ℝ) * (∑ j ∈ s, schwartzSeminormFamily ℂ E ℂ j) x at hx'
++    have hEval : (∑ j ∈ s, schwartzSeminormFamily ℂ E ℂ j) x =
++        ∑ j ∈ s, SchwartzMap.seminorm ℂ j.1 j.2 x := by
++      clear hx' h
++      induction s using Finset.induction_on with
++      | empty => simp
++      | insert j s hj ih => simp [Finset.sum_insert, hj, schwartzSeminormFamily]
++    rw [hEval] at hx'
++    change ‖L x‖ ≤ _ at hx'
++    exact hx'
++  have hw (j : ℕ × ℕ) (hj : j ∈ s) :
++      SchwartzMap.seminorm ℂ j.1 j.2 x ≤ base j * (1+‖w‖)^M := by
++    refine (maskedPhase_seminorm_le a _ _ _).trans ?_
++    have hM : j.2 ≤ M := Finset.le_sup (f := Prod.snd) hj
++    dsimp [base]
++    rw [mul_pow]
++    have he := pow_le_pow_right₀ (le_add_of_nonneg_right (norm_nonneg w)) hM
++    calc
++      _ = ((1+2*Real.pi)^j.2 *
++        ∑ i ∈ Finset.range (j.2+1), (j.2.choose i : ℝ) * SchwartzMap.seminorm ℂ j.1 (j.2-i) a) *
++          (1+‖w‖)^j.2 := by ring
++      _ ≤ _ := mul_le_mul_of_nonneg_left he (by positivity)
++  calc
++    ‖L x‖ ≤ (C:ℝ) * ∑ j ∈ s, SchwartzMap.seminorm ℂ j.1 j.2 x := hx
++    _ ≤ (C:ℝ) * ∑ j ∈ s, base j * (1+‖w‖)^M :=
++      mul_le_mul_of_nonneg_left (Finset.sum_le_sum hw) C.property
++    _ = _ := by rw [← Finset.sum_mul, mul_assoc]
++
++variable {G : Type*} [NormedAddCommGroup G] [InnerProductSpace ℝ G]
++  [SecondCountableTopology G] [MeasurableSpace G] [BorelSpace G]
++  [CompleteSpace E] [CompleteSpace G]
++
++/-- Changing affine physical coordinates sends a phase to the adjoint
++frequency plus an explicitly constant phase. -/
++theorem phase_comp_affine (L : G →L[ℝ] E) (a ξ : E) (x : G) :
++    phase ξ (L x+a) = phase ξ a * phase (L.adjoint ξ) x := by
++  simp only [phase_apply, inner_add_right, ContinuousLinearMap.adjoint_inner_left,
++    ← Complex.exp_add]
++  congr 1
++  push_cast
++  ring
++
++omit [CompleteSpace E] in
++theorem phase_neg_conj (w x : E) : star (phase w x) = phase (-w) x := by
++  simp only [phase_apply, Complex.star_def, map_mul, Complex.conj_ofReal, Complex.conj_I,
++    ← Complex.exp_conj, inner_neg_left]
++  congr 1
++  push_cast
++  ring
++
++
++
++
++variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
++variable {ι : Type*}
++
++abbrev p (k n : ℕ) := SchwartzMap.seminorm ℂ (E := E) (F := ℂ) k n
++
++/-- Pointwise reconstruction of a Schwartz test upgrades to convergence in every
++weighted derivative seminorm if the actual Schwartz-seminorm envelopes are
++summable. This uses a prescribed Schwartz limit, not completeness of a
++new test topology or an implicit nuclearity theorem. -/
++theorem hasSum_weightedSchwartz (u : ι → 𝓢(E,ℂ)) (f : 𝓢(E,ℂ))
++    (hu : ∀ k n : ℕ, Summable (fun i => p (E := E) k n (u i)))
++    (hf : ∀ x, HasSum (fun i => u i x) (f x)) : HasSum u f := by
++  classical
++  have he : (fun x => ∑' i, u i x) = (f : E → ℂ) := funext fun x => (hf x).tsum_eq
++  have hD (n : ℕ) (x : E) :
++      iteratedFDeriv ℝ n (f : E → ℂ) x =
++        ∑' i, iteratedFDeriv ℝ n (u i : E → ℂ) x := by
++    rw [← he]
++    exact iteratedFDeriv_tsum_apply (N := ⊤) (v := fun j i => p 0 j (u i))
++      (fun i => (u i).smooth _) (fun j _ => hu 0 j)
++      (fun j i y _ => SchwartzMap.norm_iteratedFDeriv_le_seminorm ℂ (u i) j y)
++      (by simp) x
++  change Tendsto (fun s : Finset ι => ∑ i ∈ s, u i) atTop (𝓝 f)
++  apply ((schwartz_withSeminorms ℂ E ℂ).tendsto_nhds _ _).mpr
++  rintro ⟨k,n⟩ ε hε
++  let v := fun i => p k n (u i)
++  have hv : Summable v := hu k n
++  have ht : Tendsto (fun s : Finset ι => ∑' i : {i // i ∉ s}, v i) atTop (𝓝 0) := by
++    have hts (s : Finset ι) : (∑' i : {i // i ∉ s}, v i) = (∑' i, v i) - ∑ i ∈ s, v i :=
++      eq_sub_of_add_eq' (hv.sum_add_tsum_subtype_compl s)
++    simp_rw [hts]
++    have hparts := hv.hasSum
++    change Tendsto (fun s : Finset ι => ∑ i ∈ s, v i) atTop (𝓝 (∑' i, v i)) at hparts
++    simpa only [sub_self] using (tendsto_const_nhds (x := ∑' i, v i)).sub hparts
++  filter_upwards [(tendsto_order.mp ht).2 ε hε] with s hs
++  apply lt_of_le_of_lt _ hs
++  apply SchwartzMap.seminorm_le_bound ℂ k n _ (tsum_nonneg fun _ => apply_nonneg _ _)
++  intro x
++  let F := fun i => iteratedFDeriv ℝ n (u i : E → ℂ) x
++  have hFS : Summable F := (hu 0 n).of_norm_bounded
++    (fun i => SchwartzMap.norm_iteratedFDeriv_le_seminorm ℂ (u i) n x)
++  have hderiv :
++      iteratedFDeriv ℝ n (⇑((∑ i ∈ s, u i) - f)) x =
++        -(∑' i : {i // i ∉ s}, F i) := by
++    have hco : (⇑((∑ i ∈ s, u i) - f) : E → ℂ) =
++        (fun y => ∑ i ∈ s, u i y) - (f : E → ℂ) := by
++      funext y
++      change (∑ i ∈ s, u i) y - f y = (∑ i ∈ s, u i y) - f y
++      congr 1
++      clear hs
++      induction s using Finset.induction_on with
++      | empty => simp
++      | insert j q hj ih => simp [Finset.sum_insert, hj, ih]
++    have hsm : ContDiff ℝ n (fun y => ∑ i ∈ s, u i y) :=
++      ContDiff.sum fun i _ => (u i).smooth _
++    rw [hco, iteratedFDeriv_sub hsm (f.smooth _), Pi.sub_apply,
++      iteratedFDeriv_fun_sum_apply (fun i _ => ((u i).smooth n).contDiffAt), hD]
++    change (∑ i ∈ s, F i) - (∑' i, F i) = _
++    rw [← hFS.sum_add_tsum_subtype_compl s]
++    abel
++  rw [hderiv, norm_neg]
++  let FF := fun i : {i // i ∉ s} => (‖x‖ ^ k) • F i
++  have hFF (i : {i // i ∉ s}) : ‖FF i‖ ≤ v i := by
++    rw [show FF i = (‖x‖ ^ k) • F i from rfl, norm_smul,
++      Real.norm_of_nonneg (pow_nonneg (norm_nonneg _) _)]
++    exact SchwartzMap.le_seminorm ℂ k n (u i) x
++  have hvS : Summable (fun i : {i // i ∉ s} => v i) := hv.subtype _
++  have hfn : Summable (fun i => ‖FF i‖) := hvS.of_nonneg_of_le (fun _ => norm_nonneg _) hFF
++  calc
++    _ = ‖(‖x‖ ^ k) • (∑' i : {i // i ∉ s}, F i)‖ := by
++      rw [norm_smul, Real.norm_of_nonneg (pow_nonneg (norm_nonneg _) _)]
++    _ = ‖∑' i, FF i‖ := by
++      have hS : Summable (fun i : {i // i ∉ s} => F i) := hFS.subtype _
++      exact congrArg norm (hS.tsum_const_smul (‖x‖ ^ k)).symm
++    _ ≤ ∑' i, ‖FF i‖ := norm_tsum_le_tsum_norm hfn
++    _ ≤ _ := hfn.tsum_le_tsum hFF hvS
++
++
++
++
++abbrev Eucl (d : ℕ) := EuclideanSpace ℝ (Fin d)
++abbrev RVec (d : ℕ) := Fin d → ℝ
++abbrev Tor (d : ℕ) := UnitAddTorus (Fin d)
++abbrev KVec (d : ℕ) := Fin d → ℤ
++
++def realPoint {d : ℕ} (x : RVec d) : Eucl d := WithLp.toLp 2 x
++
++def latticePoint {d : ℕ} (n : KVec d) : Eucl d :=
++  realPoint (fun i => (n i : ℝ))
++
++def torusProjection {d : ℕ} (x : RVec d) : Tor d := fun i => (x i : UnitAddCircle)
++
++def torusRepresentative {d : ℕ} (u : Tor d) : RVec d :=
++  fun i => (AddCircle.equivIoc 1 0 (u i)).1
++
++private theorem repr_mem {d : ℕ} (u : Tor d) (i : Fin d) :
++    torusRepresentative u i ∈ Ioc (0:ℝ) (0+1) := (AddCircle.equivIoc 1 0 (u i)).2
++
++private theorem proj_repr {d : ℕ} (u : Tor d) : torusProjection (torusRepresentative u) = u :=
++  funext fun _ => AddCircle.coe_equivIoc
++
++private theorem repr_proj {d : ℕ} {x : RVec d} (hx : ∀ i, x i ∈ Ioc (0:ℝ) (0+1)) :
++    torusRepresentative (torusProjection x) = x := funext fun i => AddCircle.equivIoc_coe_of_mem (hx i)
++
++def closedCell (d : ℕ) : Set (RVec d) :=
++  Set.univ.pi fun _ => Icc (0 : ℝ) (0+1)
++
++def inOpen {d : ℕ} (x : RVec d) : Prop := ∀ i, x i ∈ Ioo (0 : ℝ) (0+1)
++
++def cellProj {d : ℕ} (x : closedCell d) : Tor d := torusProjection x
++
++private theorem cellProj_cont {d : ℕ} : Continuous (cellProj (d := d)) :=
++  continuous_pi fun i =>
++    (AddCircle.continuous_mk' (1:ℝ)).comp ((continuous_apply i).comp continuous_subtype_val)
++
++private theorem cellProj_surj {d : ℕ} : Function.Surjective (cellProj (d := d)) := by
++  intro u
++  refine ⟨⟨torusRepresentative u, fun i _ => ⟨(repr_mem u i).1.le, (repr_mem u i).2⟩⟩, proj_repr u⟩
++
++private theorem eq_from_proj_inside {d : ℕ} {x y : RVec d} (hx : inOpen x)
++    (hy : y ∈ closedCell d) (he : torusProjection x = torusProjection y) : x = y := by
++  funext i
++  have sol : (y i : ℝ) ≠ 0 := by
++    intro hz
++    have hi : (x i : UnitAddCircle) = ((1:ℝ) : UnitAddCircle) := by
++      have e := congr_fun he i
++      change (x i : UnitAddCircle) = (y i : UnitAddCircle) at e
++      rw [hz, AddCircle.coe_zero] at e
++      exact e.trans (AddCircle.coe_period (1:ℝ)).symm
++    have hx1 : x i = 1 := (AddCircle.coe_eq_coe_iff_of_mem_Ioc
++      (show x i ∈ Ioc (0:ℝ) (0+1) from ⟨(hx i).1,(hx i).2.le⟩)
++      (show (1:ℝ) ∈ Ioc (0:ℝ) (0+1) by norm_num)).mp hi
++    exact (ne_of_lt (hx i).2) (hx1.trans (zero_add (1:ℝ)).symm)
++  exact (AddCircle.coe_eq_coe_iff_of_mem_Ioc
++      (show x i ∈ Ioc (0:ℝ) (0+1) from ⟨(hx i).1,(hx i).2.le⟩)
++      (show y i ∈ Ioc (0:ℝ) (0+1) from ⟨lt_of_le_of_ne (hy i trivial).1 sol.symm,
++        (hy i trivial).2⟩)).mp (congr_fun he i)
++
++private theorem periodicEval_cell {d : ℕ} (f : 𝓢(Eucl d,ℂ))
++    (hf : ∀ x : RVec d, ¬inOpen x → f (realPoint x) = 0) (x : closedCell d) :
++    f (realPoint (torusRepresentative (cellProj x))) = f (realPoint x) := by
++  have hy : torusRepresentative (cellProj x) ∈ closedCell d :=
++    fun i _ => ⟨(repr_mem (cellProj x) i).1.le, (repr_mem (cellProj x) i).2⟩
++  have he : torusProjection (torusRepresentative (cellProj x)) = torusProjection x := proj_repr (cellProj x)
++  by_cases h₁ : inOpen (torusRepresentative (cellProj x))
++  · rw [eq_from_proj_inside h₁ x.property he]
++  by_cases h₂ : inOpen (x : RVec d)
++  · rw [eq_from_proj_inside h₂ hy he.symm]
++  rw [hf _ h₁, hf _ h₂]
++
++/-- The genuine unit-torus periodization of a smooth test vanishing outside
++the open period cell. The derivative and moment arguments can use the
++ordinary Euclidean Schwartz map, with no smooth atlas duplication. -/
++def periodized {d : ℕ} (f : 𝓢(Eucl d,ℂ))
++    (hf : ∀ x : RVec d, ¬inOpen x → f (realPoint x) = 0) : C(Tor d,ℂ) where
++  toFun u := f (realPoint (torusRepresentative u))
++  continuous_toFun := by
++    let : CompactSpace (closedCell d) :=
++      isCompact_iff_compactSpace.mp (isCompact_univ_pi (fun _ => isCompact_Icc))
++    have hQ := cellProj_cont.isClosedMap.isQuotientMap cellProj_cont (cellProj_surj (d := d))
++    apply hQ.continuous_iff.mpr
++    have he : (fun u : Tor d => f (realPoint (torusRepresentative u))) ∘ cellProj =
++        fun x : closedCell d => f (realPoint x) :=
++      funext (periodicEval_cell f hf)
++    rw [he]
++    exact f.continuous.comp ((PiLp.continuous_toLp 2 (fun _ : Fin d => ℝ)).comp continuous_subtype_val)
++
++theorem periodized_on_halfOpen {d : ℕ} (f : 𝓢(Eucl d,ℂ)) (hf)
++    (x : RVec d) (hx : ∀ i, x i ∈ Ioc (0:ℝ) (0+1)) :
++    periodized f hf (torusProjection x) = f (realPoint x) := by
++  change f (realPoint (torusRepresentative (torusProjection x))) = _
++  rw [repr_proj hx]
++
++private theorem torusChar_pull {d : ℕ} (n : KVec d) (x : RVec d) :
++    UnitAddTorus.mFourier n (torusProjection x) =
++      Complex.exp (↑(2*Real.pi*inner ℝ (realPoint x) (latticePoint n))*Complex.I) := by
++  simp only [UnitAddTorus.mFourier, ContinuousMap.coe_mk, torusProjection, fourier_coe_apply,
++    Complex.ofReal_one, div_one, ← Complex.exp_sum]
++  rw [PiLp.inner_apply]
++  congr 1
++  push_cast
++  rw [Finset.mul_sum, Finset.sum_mul]
++  refine Finset.sum_congr rfl fun i _ => ?_
++  simp only [RCLike.inner_apply, conj_trivial]
++  dsimp only [realPoint, latticePoint]
++  push_cast
++  ring
++
++private theorem torusChar_neg_pull {d : ℕ} (n : KVec d) (x : RVec d) :
++    UnitAddTorus.mFourier (-n) (torusProjection x) =
++      Complex.exp (↑(-2*Real.pi*inner ℝ (realPoint x) (latticePoint n))*Complex.I) := by
++  have hn : latticePoint (-n) = -latticePoint n := by
++    ext i
++    change (((-(n i)) : ℤ) : ℝ) = -(n i : ℝ)
++    exact Int.cast_neg _
++  rw [torusChar_pull, hn, inner_neg_right]
++  congr 1
++  push_cast
++  ring
++
++/-- The ordinary Euclidean Fourier samples are precisely the torus
++coefficients in a fundamental cell, with the standard (2π) convention. -/
++theorem periodized_coeff_eq_fourier_sample {d : ℕ} (f : 𝓢(Eucl d,ℂ))
++    (hf : ∀ x : RVec d, ¬inOpen x → f (realPoint x) = 0) (n : KVec d) :
++    UnitAddTorus.mFourierCoeff (periodized f hf : Tor d → ℂ) n =
++    (𝓕 f) (latticePoint n) := by
++  rw [UnitAddTorus.mFourierCoeff_eq_integral _ _ (fun _ => 0)]
++  let cell : Set (RVec d) := {x | ∀ i, x i ∈ Ioc (0:ℝ) (0+1)}
++  let K (w : Eucl d) := Complex.exp (↑(-2*Real.pi*inner ℝ w (latticePoint n))*Complex.I) • f w
++  have hc : MeasurableSet cell := MeasurableSet.univ_pi' (fun _ => measurableSet_Ioc)
++  have hx : EqOn (fun x : RVec d => UnitAddTorus.mFourier (-n) (torusProjection x) •
++      periodized f hf (torusProjection x)) (K ∘ realPoint) cell := by
++    intro x hxc
++    change UnitAddTorus.mFourier (-n) (torusProjection x) • periodized f hf (torusProjection x) = K (realPoint x)
++    rw [periodized_on_halfOpen f hf x hxc, torusChar_neg_pull]
++  change (∫ x in cell, UnitAddTorus.mFourier (-n) (torusProjection x) • periodized f hf (torusProjection x)) = _
++  rw [setIntegral_congr_fun hc hx]
++  have hout (x : RVec d) (hxc : x ∉ cell) : (K ∘ realPoint) x = 0 := by
++    change Complex.exp _ • f (realPoint x) = 0
++    rw [hf x (fun hi => hxc (fun i => ⟨(hi i).1, (hi i).2.le⟩)), smul_zero]
++  rw [setIntegral_eq_integral_of_forall_compl_eq_zero hout]
++  have he := (PiLp.volume_preserving_toLp (Fin d)).integral_comp
++    (MeasurableEquiv.toLp 2 (RVec d)).measurableEmbedding K
++  change (∫ x : RVec d, K (realPoint x)) = 𝓕 (f : Eucl d → ℂ) (latticePoint n)
++  exact he.trans (by rw [Real.fourier_eq'])
++
++def intWeight (n : ℤ) : ℝ := ((1+|(n:ℝ)|)^2)⁻¹
++
++private theorem intWeight_summable : Summable intWeight := by
++  have h := (Real.summable_one_div_int_add_rpow (1/2) 2).mpr (by norm_num)
++  refine h.of_nonneg_of_le (fun n => by unfold intWeight; positivity) fun n => ?_
++  rw [show (2:ℝ) = (2:ℕ) by norm_num, Real.rpow_natCast]
++  have hp : 0 < |(n:ℝ)+1/2| := by
++    apply abs_pos.mpr
++    intro hzero
++    have hi : (2*n : ℤ) = -1 := by exact_mod_cast (show 2*(n:ℝ) = -1 by linarith)
++    omega
++  rw [intWeight, ← one_div]
++  refine one_div_le_one_div_of_le (pow_pos hp _) (pow_le_pow_left₀ (abs_nonneg _) ?_ _)
++  linarith [abs_add_le (n:ℝ) (1/2:ℝ), show |(1/2:ℝ)|=1/2 by norm_num]
++
++private theorem gridWeight_summable (d : ℕ) :
++    Summable (fun n : KVec d => ∏ i, intWeight (n i)) := by
++  induction d with
++  | zero => exact (hasSum_fintype _).summable
++  | succ d ih =>
++    let e := Fin.consEquiv (fun _ : Fin (d+1) => ℤ)
++    let w : KVec d → ℝ := fun n => ∏ i, intWeight (n i)
++    apply e.summable_iff.mp
++    have he : (fun p : ℤ × KVec d => ∏ i, intWeight (e p i)) =
++        (fun p => intWeight p.1 * w p.2) := by
++      funext p
++      rw [Fin.prod_univ_succ]
++      rfl
++    change Summable (fun p : ℤ × KVec d => ∏ i, intWeight (e p i))
++    rw [he]
++    have hnn (p : ℤ × KVec d) : 0 ≤ intWeight p.1 * w p.2 := by
++      dsimp only [w, intWeight]
++      positivity
++    refine (summable_prod_of_nonneg hnn).mpr ⟨fun x => ih.mul_left (intWeight x), ?_⟩
++    have hh (x : ℤ) : (∑' y : KVec d, intWeight x * w y) = intWeight x * ∑' y : KVec d, w y :=
++      tsum_mul_left
++    simp_rw [hh]
++    exact intWeight_summable.mul_right _
++
++/-- The fixed derivatives of the Fourier transform controlling every
++quantized mode on a compact physical cut. -/
++def weightedTorusCost {d : ℕ} (f : 𝓢(Eucl d,ℂ)) (m : ℕ) : ℝ :=
++  (2:ℝ)^(m+2*d) * (SchwartzMap.seminorm ℂ 0 0 (𝓕 f) + SchwartzMap.seminorm ℂ (m+2*d) 0 (𝓕 f))
++
++private theorem fourier_sample_weight_pointwise {d : ℕ} (f : 𝓢(Eucl d,ℂ)) (m : ℕ)
++    (n : KVec d) :
++    ‖(𝓕 f) (latticePoint n)‖ * (1+‖latticePoint n‖)^m ≤
++      weightedTorusCost f m * ∏ i, intWeight (n i) := by
++  let L := m+2*d
++  let C := weightedTorusCost f m
++  let v := latticePoint n
++  let a := 1+‖v‖
++  have ha : 0 < a := by dsimp[a]; positivity
++  let D := ∏ i : Fin d, (1+|(n i:ℝ)|)^2
++  have hD : 0 < D := by dsimp[D]; positivity
++  have hDle : D ≤ a^(2*d) := by
++    have hprod : D ≤ ∏ _i : Fin d, a^2 := by
++      apply Finset.prod_le_prod₀ (fun _ _ => by positivity)
++      intro i _
++      apply pow_le_pow_left₀ (by positivity)
++      have hi : |(n i : ℝ)| ≤ ‖v‖ := PiLp.norm_apply_le v i
++      dsimp [a]
++      linarith
++    simpa only [Finset.prod_const, Finset.card_univ, Fintype.card_fin, ← pow_mul] using hprod
++  have hu (k : ℕ) : ‖v‖^k * ‖(𝓕 f) v‖ ≤ SchwartzMap.seminorm ℂ k 0 (𝓕 f) := by
++    simpa only [norm_iteratedFDeriv_zero] using SchwartzMap.le_seminorm ℂ k 0 (𝓕 f) v
++  have hh : ‖(𝓕 f) v‖ ≤ C * (a^L)⁻¹ := by
++    have he := pow_mul_le_of_le_of_pow_mul_le (k := 0) (l := L) (norm_nonneg v)
++      (norm_nonneg ((𝓕 f) v)) (SchwartzMap.norm_le_seminorm ℂ (𝓕 f) v)
++      (by simpa only [zero_add] using hu L)
++    simpa only [pow_zero, one_mul, Real.rpow_neg ha.le, Real.rpow_natCast, C, weightedTorusCost, a] using he
++  change ‖(𝓕 f) v‖ * a^m ≤ C * ∏ i : Fin d, intWeight (n i)
++  rw [show (∏ i : Fin d, intWeight (n i)) = D⁻¹ by simp [intWeight,D,Finset.prod_inv_distrib],
++    ← div_eq_mul_inv]
++  apply (le_div_iff₀ hD).2
++  calc
++    _ ≤ (‖(𝓕 f) v‖ * a^m) * a^(2*d) :=
++      mul_le_mul_of_nonneg_left hDle (by positivity)
++    _ = ‖(𝓕 f) v‖ * a^L := by dsimp only [L]; rw [pow_add]; ring
++    _ ≤ (C * (a^L)⁻¹) * a^L := mul_le_mul_of_nonneg_right hh (by positivity)
++    _ = C := by rw [mul_assoc, inv_mul_cancel₀ (pow_ne_zero _ ha.ne'), mul_one]
++
++/-- Euclidean samples of a Schwartz Fourier transform are summable on the
++complete integer lattice with any polynomial frequency weight. -/
++theorem fourier_sample_weight_summable {d : ℕ} (f : 𝓢(Eucl d,ℂ)) (m : ℕ) :
++    Summable (fun n : KVec d => ‖(𝓕 f) (latticePoint n)‖ * (1+‖latticePoint n‖)^m) :=
++  ((gridWeight_summable d).mul_left (weightedTorusCost f m)).of_nonneg_of_le
++    (fun _ => by positivity) (fourier_sample_weight_pointwise f m)
++
++private theorem char_of_phase {d : ℕ} (n : KVec d) (x : RVec d) :
++    UnitAddTorus.mFourier n (torusProjection x) = phase (latticePoint n) (realPoint x) := by
++  rw [torusChar_pull, phase_apply, real_inner_comm]
++
++/-- With a genuine mask the compact-cell Fourier expansion converges in the
++whole Schwartz topology, not just pointwise or in L². Polynomial Fourier
++weights are controlled by the same Euclidean Schwartz input. -/
++theorem hasSum_masked_fourier {d : ℕ} (f a : 𝓢(Eucl d,ℂ))
++    (hf : ∀ x : RVec d, ¬inOpen x → f (realPoint x) = 0)
++    (ha : ∀ x : RVec d, ¬(∀ i, x i ∈ Ioc (0:ℝ) (0+1)) → a (realPoint x) = 0)
++    (hm : ∀ x : Eucl d, f x * a x = f x) :
++    HasSum (fun n : KVec d => (𝓕 f) (latticePoint n) • maskedPhase a (latticePoint n)) f := by
++  let c := fun n : KVec d => (𝓕 f) (latticePoint n)
++  let u := fun n : KVec d => c n • maskedPhase a (latticePoint n)
++  have hC (m : ℕ) : Summable (fun n : KVec d => ‖c n‖ * (1+‖latticePoint n‖)^m) :=
++    fourier_sample_weight_summable f m
++  refine hasSum_weightedSchwartz u f (fun k j => ?_) (fun x => ?_)
++  · let C := (1+2*Real.pi)^j *
++      ∑ i ∈ Finset.range (j+1), (j.choose i : ℝ)*SchwartzMap.seminorm ℂ k (j-i) a
++    apply ((hC j).mul_right C).of_nonneg_of_le (fun _ => apply_nonneg _ _)
++    intro n
++    change SchwartzMap.seminorm ℂ k j (c n • maskedPhase a (latticePoint n)) ≤ _
++    rw [map_smul_eq_mul, mul_assoc]
++    apply mul_le_mul_of_nonneg_left _ (norm_nonneg _)
++    exact (maskedPhase_seminorm_le a _ k j).trans_eq (by dsimp [C]; rw [mul_pow]; ring)
++  · let y : RVec d := WithLp.ofLp x
++    have hxy : realPoint y = x := by rfl
++    by_cases hy : ∀ i, y i ∈ Ioc (0:ℝ) (0+1)
++    · have hsum : Summable (UnitAddTorus.mFourierCoeff (periodized f hf : Tor d → ℂ)) := by
++        apply Summable.of_norm_bounded (by simpa only [pow_zero, mul_one] using hC 0)
++        intro n
++        rw [periodized_coeff_eq_fourier_sample f hf]
++      have hs := UnitAddTorus.hasSum_mFourier_series_apply_of_summable
++        (f := periodized f hf) hsum (torusProjection y)
++      have hr : periodized f hf (torusProjection y) = f x := by rw [periodized_on_halfOpen f hf y hy, hxy]
++      rw [hr] at hs
++      have hp := hs.mul_right (a x)
++      rw [hm] at hp
++      apply hp.congr_fun
++      intro n
++      rw [periodized_coeff_eq_fourier_sample f hf, char_of_phase, hxy]
++      simp [u, c, smul_eq_mul, mul_assoc]
++    · have haz : a x = 0 := by simpa only [hxy] using ha y hy
++      have hfz : f x = 0 := by
++        apply (show f (realPoint y) = 0 from hf y (fun hy' => hy (fun i => ⟨(hy' i).1,(hy' i).2.le⟩))).trans
++        rfl
++      rw [hfz]
++      refine hasSum_zero.congr_fun (fun n => ?_)
++      change (c n • maskedPhase a (latticePoint n)) x = 0
++      simp [haz]
++
++
++
++
++/-- This quantitative version is the fixed finite Schwartz-topology
++estimate needed by the Cauchy step on each real cut chart. -/
++theorem fourier_sample_tsum_weight_bound {d : ℕ} (f : 𝓢(Eucl d,ℂ)) (m : ℕ) :
++    (∑' n : KVec d, ‖(𝓕 f) (latticePoint n)‖ * (1+‖latticePoint n‖)^m) ≤
++      weightedTorusCost f m * (∑' n : KVec d, ∏ i, intWeight (n i)) := by
++  have hQ := (gridWeight_summable d).mul_left (weightedTorusCost f m)
++  rw [← tsum_mul_left]
++  refine (fourier_sample_weight_summable f m).tsum_le_tsum (fourier_sample_weight_pointwise f m) hQ
++
++
++variable {E G : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
++  [SecondCountableTopology E] [MeasurableSpace E] [BorelSpace E] [CompleteSpace E]
++  [NormedAddCommGroup G] [InnerProductSpace ℝ G]
++  [SecondCountableTopology G] [MeasurableSpace G] [BorelSpace G] [CompleteSpace G]
++
++/-- The exact physical/fundamental-cell affine change of variables. -/
++def affinePull (L : G ≃L[ℝ] E) (a : E) : 𝓢(E,ℂ) →L[ℂ] 𝓢(G,ℂ) :=
++  (SchwartzMap.compCLMOfContinuousLinearEquiv ℂ L).comp
++    (SchwartzMap.compSubConstCLM ℂ (-a))
++
++omit [SecondCountableTopology E] [MeasurableSpace E] [BorelSpace E] [CompleteSpace E]
++  [SecondCountableTopology G] [MeasurableSpace G] [BorelSpace G] [CompleteSpace G] in
++@[simp] theorem affinePull_apply (L : G ≃L[ℝ] E) (a : E) (f : 𝓢(E,ℂ)) (x : G) :
++    affinePull L a f x = f (L x+a) := by
++  simp only [affinePull, ContinuousLinearMap.comp_apply, SchwartzMap.compCLMOfContinuousLinearEquiv_apply,
++    Function.comp_apply, SchwartzMap.compSubConstCLM_apply, sub_neg_eq_add]
++
++omit [SecondCountableTopology E] [MeasurableSpace E] [BorelSpace E] [CompleteSpace E]
++  [SecondCountableTopology G] [MeasurableSpace G] [BorelSpace G] [CompleteSpace G] in
++@[simp] theorem affinePull_inverse (L : G ≃L[ℝ] E) (a : E) (f : 𝓢(E,ℂ)) :
++    affinePull L.symm (-L.symm a) (affinePull L a f) = f := by
++  ext x
++  simp only [affinePull_apply, map_add, map_neg, ContinuousLinearEquiv.apply_symm_apply]
++  rw [neg_add_cancel_right]
++
++omit [SecondCountableTopology E] [MeasurableSpace E] [BorelSpace E] [CompleteSpace E]
++  [SecondCountableTopology G] [MeasurableSpace G] [BorelSpace G] [CompleteSpace G] in
++theorem affinePull_tsupport (L : G ≃L[ℝ] E) (a : E) (f : 𝓢(E,ℂ)) :
++    tsupport (affinePull L a f : G → ℂ) =
++      (fun x => L x+a) ⁻¹' tsupport (f : E → ℂ) := by
++  let e : G ≃ₜ E := L.toHomeomorph.trans (Homeomorph.addRight a)
++  change _ = e ⁻¹' tsupport (f : E → ℂ)
++  rw [tsupport, tsupport, e.preimage_closure]
++  congr 1
++  ext x
++  simp only [Function.mem_support, affinePull_apply, Set.mem_preimage]
++  rfl
++
++omit [CompleteSpace E] in
++theorem phase_norm (w x : E) : ‖phase w x‖ = 1 := by
++  simp only [phase_apply, Complex.norm_exp, Complex.mul_re, Complex.ofReal_re, Complex.I_re,
++    Complex.ofReal_im, Complex.I_im, mul_zero, zero_mul, sub_zero, Real.exp_zero]
++
++/-- No growth constant is lost to the translational part of the affine
++chart change: it supplies only a scalar Fourier character of modulus one. -/
++theorem affinePull_maskedPhase (L : G ≃L[ℝ] E) (a : E) (f : 𝓢(E,ℂ)) (w : E) :
++    affinePull L a (maskedPhase f w) =
++      phase w a • maskedPhase (affinePull L a f) (L.toContinuousLinearMap.adjoint w) := by
++  ext x
++  simp only [affinePull_apply, maskedPhase_apply, smul_apply, smul_eq_mul]
++  rw [show L x = L.toContinuousLinearMap x from rfl, phase_comp_affine]
++  ring
++
++/-- The whole mode expansion transports in the true Schwartz topology. -/
++theorem affinePull_hasSum {ι : Type*} (L : G ≃L[ℝ] E) (a : E) (f mask : 𝓢(E,ℂ))
++    (c : ι → ℂ) (w : ι → E) (h : HasSum (fun i => c i • maskedPhase mask (w i)) f) :
++    HasSum (fun i => (c i * phase (w i) a) •
++      maskedPhase (affinePull L a mask) (L.toContinuousLinearMap.adjoint (w i)))
++      (affinePull L a f) := by
++  simpa only [map_smul, affinePull_maskedPhase, smul_smul] using (affinePull L a).hasSum h
++
++
++open Set
++abbrev CubeSpace (d : ℕ) := EuclideanSpace ℝ (Fin d)
++
++/-- Any compact collection of fixed physical supports fits in one open
++fundamental cell after an exact invertible scalar affine change of chart. -/
++theorem compact_fits_open_cell {d : ℕ} {K : Set (CubeSpace d)} (hK : IsCompact K) :
++    ∃ (L : CubeSpace d ≃L[ℝ] CubeSpace d) (a : CubeSpace d),
++      {x | L x+a ∈ K} ⊆ {x | ∀ i, x i ∈ Ioo (0:ℝ) 1} := by
++  obtain ⟨b,hb⟩ := hK.isBounded.subset_closedBall (0 : CubeSpace d)
++  let M : ℝ := 2*(1+max b 0)
++  have hM : 0 < M := by dsimp [M]; linarith [le_max_right b 0]
++  have hmargin : b < M/2 := by dsimp [M]; linarith [le_max_left b 0]
++  let L : CubeSpace d ≃L[ℝ] CubeSpace d :=
++    (LinearEquiv.smulOfNeZero ℝ (CubeSpace d) M hM.ne').toContinuousLinearEquiv
++  let a : CubeSpace d := WithLp.toLp 2 (fun _ => -M/2)
++  refine ⟨L,a, ?_⟩
++  intro x hx
++  change L x+a ∈ K at hx
++  have ht : ‖L x+a‖ ≤ b := by
++    simpa only [Metric.mem_closedBall, dist_zero_right] using hb hx
++  intro i
++  have hh : |M*x i-M/2| ≤ b := by
++    have he := (PiLp.norm_apply_le (L x+a) i).trans ht
++    have hL : (L x+a) i = M*x i-M/2 := by
++      change M*x i+(-M/2) = _
++      ring
++    rw [hL, Real.norm_eq_abs] at he
++    exact he
++  have h := abs_le.mp hh
++  refine ⟨?_,?_⟩
++  · by_contra! hi
++    exact (not_lt_of_ge (mul_nonpos_of_nonneg_of_nonpos hM.le hi)) (by linarith [h.1])
++  · by_contra! hi
++    have he := mul_le_mul_of_nonneg_left hi hM.le
++    linarith [h.2]
++
++
++end TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger.Cut
+diff --git a/TruthMines/Core/OperatorTheory/OsterwalderSchrader/SchwingerIntrinsicWick.lean b/TruthMines/Core/OperatorTheory/OsterwalderSchrader/SchwingerIntrinsicWick.lean
+new file mode 100644
+index 000000000..b90973b11
+--- /dev/null
++++ b/TruthMines/Core/OperatorTheory/OsterwalderSchrader/SchwingerIntrinsicWick.lean
+@@ -0,0 +1,254 @@
++module
++
++public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerTimeSemigroup
++public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.WickSemigroup
++public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.PhysicalScaleLimit
++public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
++public import Mathlib.Analysis.Complex.LocallyUniformLimit
++
++@[expose] public section
++
++noncomputable section
++
++/-! Analytic continuation of the actual intrinsic OS Schwinger time semigroup,
++including its real reflected-test identity and convergent matrix coefficient sums. -/
++
++open Filter TruthMines.Core.OperatorTheory.OsterwalderSchrader
++open TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger
++open TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wick
++open TruthMines.Core.OperatorTheory.OsterwalderSchrader.ComplexTime
++open TruthMines.Core.OperatorTheory.OsterwalderSchrader.PhysicalScaleLimit
++open scoped NNReal Topology InnerProductSpace SchwartzMap
++
++namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger.Cut.Wick
++
++variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
++local notation "Op" => H →L[ℂ] H
++
++private theorem positive_eq_of_pos_pow {A B : Op}
++    (hA : A.IsPositive) (hB : B.IsPositive) {n : ℕ} (hn : n ≠ 0) (he : A^n = B^n) :
++    A = B := by
++  have one (C : Op) (hC : C.IsPositive) : (C^n)^((n:ℝ)⁻¹) = C := by
++    have hC' := ContinuousLinearMap.nonneg_iff_isPositive.mpr hC
++    have hn' : (n : ℝ) ≠ 0 := by exact_mod_cast hn
++    rw [← CFC.rpow_natCast C n hC', CFC.rpow_rpow_of_exponent_nonneg _ _ _
++      (Nat.cast_nonneg _) (inv_nonneg.mpr (Nat.cast_nonneg _)) hC',
++      mul_inv_cancel₀ hn', CFC.rpow_one C hC']
++  rw [← one A hA, he, one B hB]
++
++omit [CompleteSpace H] in
++private theorem natSemigroup (S : ℝ≥0 → Op) (hzero : S 0 = 1)
++    (ha : ∀ s t, S (s+t) = S s * S t) (r : ℝ≥0) (n : ℕ) :
++    S (n • r) = (S r)^n := by
++  induction n with
++  | zero => simpa using hzero
++  | succ n ih => rw [succ_nsmul, ha, ih, pow_succ]
++
++def realComplex (t : ℝ≥0) : ℂ := (t : ℝ)
++
++@[simp] private theorem realComplex_re (t : ℝ≥0) : (realComplex t).re = t := rfl
++
++private theorem rc_closed (t : ℝ≥0) : realComplex t ∈ closedHalf := t.property
++
++private theorem realWick_nonnegative (T : Op) (hT : T.IsPositive) (hn : ‖T‖ ≤ 1)
++    (t : ℝ≥0) : (evolution T hT hn (realComplex t)).IsPositive := by
++  apply ContinuousLinearMap.nonneg_iff_isPositive.mp
++  have h := evolution_add T hT hn (rc_closed (t/2)) (rc_closed (t/2))
++  have he : realComplex (t/2) + realComplex (t/2) = realComplex t := by
++    simp only [realComplex, NNReal.coe_div, NNReal.coe_ofNat, Complex.ofReal_div, Complex.ofReal_ofNat]
++    ring
++  rw [he] at h
++  have hs : star (evolution T hT hn (realComplex (t/2))) =
++      evolution T hT hn (realComplex (t/2)) := by
++    simpa [realComplex] using
++      evolution_star T hT hn (rc_closed (t/2))
++  rw [h]
++  simpa only [hs] using star_mul_self_nonneg (evolution T hT hn (realComplex (t/2)))
++
++private theorem hol_matches_real_semigroup (S : ℝ≥0 → Op) (h0 : S 0 = 1)
++    (hAdd : ∀ s t, S (s+t) = S s * S t) (hP : ∀ t, (S t).IsPositive)
++    (hN : ∀ t, ‖S t‖ ≤ 1) (hC : ∀ x, Continuous (fun t : ℝ≥0 => S t x))
++    (t : ℝ≥0) : evolution (S 1) (hP 1) (hN 1) (realComplex t) = S t := by
++  let E : ℂ → Op := evolution (S 1) (hP 1) (hN 1)
++  let R := fun r : ℝ≥0 => E (realComplex r)
++  have hOne : E 1 = S 1 := by
++    simpa [E] using evolution_sample (S 1) (hP 1) (hN 1) 0
++  have hZero : E 0 = 1 := by
++    ext x
++    apply positive_time_semigroup_injective S h0 hAdd hP hC 1
++    have he : E ((1 : ℂ)+0) = E 1 * E 0 :=
++      evolution_add (S 1) (hP 1) (hN 1) (by norm_num [closedHalf]) (by norm_num [closedHalf])
++    rw [add_zero, hOne] at he
++    exact (congrArg (fun A : Op => A x) he).symm
++  have rzero : R 0 = 1 := hZero
++  have radd (a b : ℝ≥0) : R (a+b) = R a * R b := by
++    have he : realComplex (a+b) = realComplex a+realComplex b := by simp [realComplex]
++    change E (realComplex (a+b)) = E (realComplex a) * E (realComplex b)
++    rw [he]
++    exact evolution_add (S 1) (hP 1) (hN 1) (rc_closed a) (rc_closed b)
++  have rnat (m : ℕ) : R (m : ℝ≥0) = S (m : ℝ≥0) := by
++    have hn₀ : (m:ℝ≥0) = m • (1 : ℝ≥0) := by simp
++    rw [hn₀, natSemigroup S h0 hAdd, natSemigroup R rzero radd]
++    congr 1
++  have hq (m n : ℕ) (hh : n ≠ 0) : R ((m : ℝ≥0)/n) = S ((m : ℝ≥0)/n) := by
++    apply positive_eq_of_pos_pow (realWick_nonnegative (S 1) (hP 1) (hN 1) _) (hP _) hh
++    rw [← natSemigroup R rzero radd, ← natSemigroup S h0 hAdd]
++    have hmul : n • ((m : ℝ≥0)/n) = (m : ℝ≥0) := by
++      have hn : (n:ℝ≥0) ≠ 0 := by exact_mod_cast hh
++      rw [nsmul_eq_mul, mul_div_left_comm, div_self hn, mul_one]
++    rw [hmul]
++    exact rnat m
++  have rcont (x : H) : Continuous (fun r : ℝ≥0 => R r x) := by
++    have hc : Continuous realComplex := Complex.continuous_ofReal.comp continuous_subtype_val
++    apply (evolution_strong (S 1) (hP 1) (hN 1) x).comp_continuous hc
++    exact rc_closed
++  let a (n : ℕ) : ℝ := 1/((n:ℝ)+1)
++  let b (n : ℕ) : ℝ≥0 := (⌊(t:ℝ)/a n⌋₊ : ℝ≥0)/(n+1:ℕ)
++  have ha0 : Tendsto a atTop (𝓝 0) := tendsto_one_div_add_atTop_nhds_zero_nat
++  have hlim := latticeElapsed_tendsto (a := a) (t := (t:ℝ)) (fun _ => by dsimp [a]; positivity) t.property ha0
++  have hb : Tendsto b atTop (𝓝 t) := by
++    apply NNReal.tendsto_coe.mp
++    change Tendsto (fun n : ℕ => (b n : ℝ)) atTop (𝓝 (t : ℝ))
++    convert hlim using 1
++    funext n
++    simp [b, a, latticeElapsed, div_eq_mul_inv, mul_comm]
++  ext x
++  have he : (fun n => R (b n) x) = fun n => S (b n) x := by
++    funext n
++    exact congrArg (fun A : Op => A x) (hq _ _ (Nat.succ_ne_zero n))
++  refine tendsto_nhds_unique (((rcont x).tendsto t).comp hb) ?_
++  change Tendsto (fun n => R (b n) x) atTop (𝓝 (S t x))
++  rw [he]
++  exact ((hC x).tendsto t).comp hb
++
++variable {L : Type*} {F : Family L}
++
++abbrev Hilb (h : ReflectedOSTimeData F) := FormDomain.PhysicalHilbert (schwingerForm F h.reflected)
++
++/-- The actual intrinsic Schwinger Hilbert semigroup, holomorphically
++continued on the whole right half-plane via the existing Wick calculus. -/
++def intrinsicHol (h : ReflectedOSTimeData F) (z : ℂ) : Hilb h →L[ℂ] Hilb h :=
++  evolution (intrinsicT h 1) (intrinsicT_isPositive h 1) (intrinsicT_norm h 1) z
++
++theorem intrinsicHol_real (h : ReflectedOSTimeData F) (t : ℝ≥0) :
++    intrinsicHol h (realComplex t) = intrinsicT h t :=
++  hol_matches_real_semigroup (intrinsicT h) (intrinsicT_zero h) (intrinsicT_add h)
++    (intrinsicT_isPositive h) (intrinsicT_norm h) (intrinsicT_continuous h) t
++
++theorem intrinsicHol_semigroup (h : ReflectedOSTimeData F) :
++    IsSupportedHolomorphicSemigroup (intrinsicHol h) :=
++  global_supported_evolution (intrinsicT h 1) (intrinsicT_isPositive h 1) (intrinsicT_norm h 1)
++
++def actualGapCoeff (h : ReflectedOSTimeData F) (p q : TestPolynomial L) (z : ℂ) : ℂ :=
++  let Q := FormDomain.quantize (schwingerForm F h.reflected)
++  inner ℂ (Q p) (intrinsicHol h z (Q q))
++
++theorem actualGapCoeff_real (h : ReflectedOSTimeData F) (p q : TestPolynomial L) (t : ℝ≥0) :
++    actualGapCoeff h p q (realComplex t) = schwingerPair F p (advancePolynomial t q) := by
++  rw [actualGapCoeff, intrinsicHol_real, intrinsicT_q, FormDomain.inner_quantize]
++  rfl
++
++theorem actualGapCoeff_hol (h : ReflectedOSTimeData F) (p q : TestPolynomial L) :
++    DifferentiableOn ℂ (actualGapCoeff h p q) openHalf := by
++  exact (innerSL ℂ _).differentiable.comp_differentiableOn
++    (evolution_orbit_hol (intrinsicT h 1) (intrinsicT_isPositive h 1) (intrinsicT_norm h 1) _)
++
++theorem actualGapCoeff_bound (h : ReflectedOSTimeData F) (p q : TestPolynomial L)
++    {z : ℂ} (hz : z ∈ closedHalf) :
++    let Q := FormDomain.quantize (schwingerForm F h.reflected)
++    ‖actualGapCoeff h p q z‖ ≤ ‖Q p‖ * ‖Q q‖ := by
++  let Q := FormDomain.quantize (schwingerForm F h.reflected)
++  change ‖inner ℂ (Q p) (intrinsicHol h z (Q q))‖ ≤ ‖Q p‖ * ‖Q q‖
++  apply (norm_inner_le_norm _ _).trans
++  apply mul_le_mul_of_nonneg_left _ (norm_nonneg _)
++  refine ((intrinsicHol h z).le_opNorm (Q q)).trans ?_
++  exact mul_le_of_le_one_left (norm_nonneg _) ((intrinsicHol_semigroup h).1 z hz)
++
++def wordPolynomial (x : PositiveWord L) : TestPolynomial L := Finsupp.single x 1
++
++def boundedGapSeries {ι : Type*} (h : ReflectedOSTimeData F) (p q : ι → TestPolynomial L)
++    (c : ι → ℂ) (z : ℂ) : ℂ := ∑' i, c i * actualGapCoeff h (p i) (q i) z
++
++/-- The actual OS analytic Gram accepts absolutely summable two-block
++Schwartz expansions, with a bound measured in the actual reflected norms.
++This does not assume that every joint test has such an expansion. -/
++theorem boundedGapSeries_hol {ι : Type*} (h : ReflectedOSTimeData F)
++    (p q : ι → TestPolynomial L) (c : ι → ℂ)
++    (hc : let Q := FormDomain.quantize (schwingerForm F h.reflected)
++      Summable (fun i => ‖c i‖ * (‖Q (p i)‖ * ‖Q (q i)‖))) :
++    DifferentiableOn ℂ (boundedGapSeries h p q c) openHalf := by
++  refine Complex.differentiableOn_tsum_of_summable_norm hc
++    (fun i => (actualGapCoeff_hol h (p i) (q i)).const_mul (c i)) ?_ ?_
++  · exact isOpen_lt continuous_const Complex.continuous_re
++  · intro i z hz
++    rw [norm_mul]
++    exact mul_le_mul_of_nonneg_left (actualGapCoeff_bound h (p i) (q i)
++      (show z ∈ closedHalf from le_of_lt (show 0 < z.re from hz))) (norm_nonneg _)
++
++/-- Absolute reflected-norm summability also gives the true continuous
++boundary values of the same central-gap extension. -/
++theorem boundedGapSeries_continuousOn {ι : Type*} (h : ReflectedOSTimeData F)
++    (p q : ι → TestPolynomial L) (c : ι → ℂ)
++    (hc : let Q := FormDomain.quantize (schwingerForm F h.reflected)
++      Summable (fun i => ‖c i‖ * (‖Q (p i)‖ * ‖Q (q i)‖))) :
++    ContinuousOn (boundedGapSeries h p q c) closedHalf := by
++  let Q := FormDomain.quantize (schwingerForm F h.reflected)
++  refine continuousOn_tsum (u := fun i => ‖c i‖ * (‖Q (p i)‖ * ‖Q (q i)‖)) ?_ hc ?_
++  · intro i
++    apply ContinuousOn.const_mul _ (c i)
++    exact (innerSL ℂ (Q (p i))).continuous.comp_continuousOn
++      ((intrinsicHol_semigroup h).2.2.2.2.1 (Q (q i)))
++  · intro i z hz
++    rw [norm_mul]
++    exact mul_le_mul_of_nonneg_left (actualGapCoeff_bound h (p i) (q i) hz) (norm_nonneg _)
++
++theorem boundedGapSeries_real {ι : Type*} (h : ReflectedOSTimeData F)
++    (p q : ι → TestPolynomial L) (c : ι → ℂ) (t : ℝ≥0) :
++    boundedGapSeries h p q c (realComplex t) =
++      ∑' i, c i * schwingerPair F (p i) (advancePolynomial t (q i)) := by
++  simp only [boundedGapSeries, actualGapCoeff_real]
++
++
++
++
++section JointKernel
++
++open scoped SchwartzMap
++
++def jointAdvance (m n : ℕ) (t : ℝ≥0) : Test (m+n) →L[ℂ] Test (m+n) :=
++  SchwartzMap.compSubConstCLM ℂ (shiftSecondBlock m n t)
++
++def makeWord {n : ℕ} (f : Test n) (hf : PositiveOrdered f) : PositiveWord PUnit :=
++  ⟨n, fun _ => PUnit.unit, f, hf⟩
++
++theorem jointAdvance_word {F : Family PUnit} {m n : ℕ}
++    (p : Test m) (q : Test n) (hp : PositiveOrdered p) (hq : PositiveOrdered q) (t : ℝ≥0) :
++    F (m+n) (fun _ => PUnit.unit) (jointAdvance m n t (reflectedTestPair timeFlip p q)) =
++    schwingerPair F (wordPolynomial (makeWord p hp))
++      (advancePolynomial t (wordPolynomial (makeWord q hq))) := by
++  rw [jointAdvance, ← reflectedTestPair_advance_second]
++  simp only [wordPolynomial, advancePolynomial, realizePolynomial_single, one_smul,
++    schwingerPair, star_star, schwingerKernel]
++  rfl
++
++end JointKernel
++
++
++/-- Uniform right-half-plane control for the actual reflected Gram series. -/
++theorem boundedGapSeries_norm_le {ι : Type*} {F : Family PUnit} (h : ReflectedOSTimeData F)
++    (p q : ι → TestPolynomial PUnit) (c : ι → ℂ)
++    (hB : let J := FormDomain.quantize (schwingerForm F h.reflected)
++      Summable (fun i => ‖c i‖ * (‖J (p i)‖ * ‖J (q i)‖)))
++    {z : ℂ} (hz : z ∈ closedHalf) :
++    let J := FormDomain.quantize (schwingerForm F h.reflected)
++    ‖boundedGapSeries h p q c z‖ ≤ ∑' i, ‖c i‖ * (‖J (p i)‖ * ‖J (q i)‖) := by
++  let J := FormDomain.quantize (schwingerForm F h.reflected)
++  have hpt (i) : ‖c i*actualGapCoeff h (p i) (q i) z‖ ≤ ‖c i‖ * (‖J (p i)‖ * ‖J (q i)‖) := by
++    rw [norm_mul]
++    exact mul_le_mul_of_nonneg_left (actualGapCoeff_bound h _ _ hz) (norm_nonneg _)
++  have hsum : Summable (fun i => ‖c i * actualGapCoeff h (p i) (q i) z‖) :=
++    hB.of_nonneg_of_le (fun _ => norm_nonneg _) hpt
++  exact (norm_tsum_le_tsum_norm hsum).trans (hsum.tsum_le_tsum hpt hB)
++
++
++end TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger.Cut.Wick
+diff --git a/TruthMines/Core/OperatorTheory/OsterwalderSchrader/SchwingerOSII.lean b/TruthMines/Core/OperatorTheory/OsterwalderSchrader/SchwingerOSII.lean
+new file mode 100644
+index 000000000..079721b98
+--- /dev/null
++++ b/TruthMines/Core/OperatorTheory/OsterwalderSchrader/SchwingerOSII.lean
+@@ -0,0 +1,374 @@
++
++module
++
++public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerTimeSemigroup
++import Mathlib.Analysis.LocallyConvex.WithSeminorms
++import Mathlib.Analysis.Calculus.ContDiff.Bounds
++
++public import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
++public import Mathlib.MeasureTheory.Integral.Bochner.Basic
++
++@[expose] public section
++
++noncomputable section
++
++open Filter MeasureTheory Set
++open scoped BigOperators ContDiff SchwartzMap Topology
++
++namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger
++
++abbrev ScalarFamily := Family (PUnit : Type)
++abbrev SpatialGap := EuclideanSpace ℝ (Fin 3)
++
++/-- OS II restricts the original Euclidean distributions to tests whose
++entire jet vanishes at every coincident pair of complete spacetime slots. -/
++def CollisionFlat {n : ℕ} (f : Test n) : Prop :=
++  ∀ x : Fin n → Euclidean4, (∃ i j : Fin n, i ≠ j ∧ x i = x j) →
++    f x = 0 ∧ ∀ r : ℕ, iteratedFDeriv ℝ r (f : (Fin n → Euclidean4) → ℂ) x = 0
++
++private abbrev Slots (n : ℕ) := Fin n → Euclidean4
++
++private noncomputable def reflectedSlots (m n : ℕ) : Slots (m+n) →L[ℝ] Slots m :=
++  ContinuousLinearMap.pi fun i =>
++    timeFlip.toContinuousLinearEquiv.toContinuousLinearMap.comp
++      (ContinuousLinearMap.proj (Fin.castAdd n i.rev))
++
++private def forwardSlots (m n : ℕ) : Slots (m+n) →L[ℝ] Slots n :=
++  ContinuousLinearMap.pi fun j => ContinuousLinearMap.proj (Fin.natAdd m j)
++
++private theorem reflectedSlots_apply {m n : ℕ} (x : Slots (m+n)) (i : Fin m) :
++    reflectedSlots m n x i = timeFlip (x (Fin.castAdd n i.rev)) := rfl
++
++private theorem forwardSlots_apply {m n : ℕ} (x : Slots (m+n)) (j : Fin n) :
++    forwardSlots m n x j = x (Fin.natAdd m j) := rfl
++
++private theorem cut_chambers_disjoint_at_collision {m n : ℕ} {x : Slots (m + n)}
++    (hcoll : ∃ i j : Fin (m+n), i ≠ j ∧ x i = x j) :
++    ¬ (PositiveTimeChamber (reflectedSlots m n x : Slots m) ∧
++      PositiveTimeChamber (forwardSlots m n x : Slots n)) := by
++  rintro ⟨hL, hR⟩
++  have cross (i : Fin m) (j : Fin n) (e : x (Fin.castAdd n i) = x (Fin.natAdd m j)) :
++      False := by
++    have hl : 0 < -(x (Fin.castAdd n i) 0) := by
++      simpa only [reflectedSlots_apply, Fin.rev_rev, timeFlip_apply, eq_self, ite_true] using hL.1 i.rev
++    have hr : 0 < x (Fin.natAdd m j) 0 := hR.1 j
++    rw [e] at hl
++    linarith
++  have h : ∀ i j : Fin (m+n), i ≠ j → x i = x j → False := by
++    intro i
++    refine Fin.addCases ?_ ?_ i
++    · intro i j
++      refine Fin.addCases ?_ ?_ j
++      · intro j hn he
++        have hij : i.rev = j.rev := hL.2.injective (by
++          simp only [reflectedSlots_apply, Fin.rev_rev, he])
++        have eh := congrArg Fin.rev hij
++        simp only [Fin.rev_rev] at eh
++        exact hn (congrArg (Fin.castAdd n) eh)
++      · intro j _ he
++        exact cross i j he
++    · intro i j
++      refine Fin.addCases ?_ ?_ j
++      · intro j _ he
++        exact cross j i he.symm
++      · intro j hn he
++        have e : i = j := hR.2.injective (congrArg (fun z : Euclidean4 => z 0) he)
++        exact hn (congrArg (Fin.natAdd m) e)
++  obtain ⟨i, j, hij, he⟩ := hcoll
++  exact h i j hij he
++
++/-- Approaching a collision from any side, the actual test entering the
++positive OS form vanishes with its whole jet, including across the reflection plane. -/
++theorem reflectedTestPair_collisionFlat {m n : ℕ} {f : Test m} {g : Test n}
++    (hf : PositiveOrdered f) (hg : PositiveOrdered g) :
++    CollisionFlat (reflectedTestPair timeFlip f g) := by
++  intro x hx
++  let u : Slots (m+n) → ℂ := (f : Slots m → ℂ) ∘ reflectedSlots m n
++  let a : Slots (m+n) → ℂ := Complex.conjCLE.toContinuousLinearMap ∘ u
++  let b : Slots (m+n) → ℂ := (g : Slots n → ℂ) ∘ forwardSlots m n
++  have hu : ContDiff ℝ (∞ : ℕ∞ω) u := f.smooth'.comp (reflectedSlots m n).contDiff
++  have ha : ContDiff ℝ (∞ : ℕ∞ω) a := Complex.conjCLE.toContinuousLinearMap.contDiff.comp hu
++  have hb : ContDiff ℝ (∞ : ℕ∞ω) b := g.smooth'.comp (forwardSlots m n).contDiff
++  have hfg : (reflectedTestPair timeFlip f g : Slots (m+n) → ℂ) =
++      fun y => a y • b y := by
++    funext y
++    rw [reflectedTestPair_apply]
++    change _ = star (f (reflectedSlots m n y)) * g (forwardSlots m n y)
++    rfl
++  have vanish :
++      (a x = 0 ∧ ∀ r, iteratedFDeriv ℝ r a x = 0) ∨
++      (b x = 0 ∧ ∀ r, iteratedFDeriv ℝ r b x = 0) := by
++    by_cases hl : PositiveTimeChamber (reflectedSlots m n x : Slots m)
++    · have hr : ¬ PositiveTimeChamber (forwardSlots m n x : Slots n) := fun hr =>
++        cut_chambers_disjoint_at_collision hx ⟨hl, hr⟩
++      obtain ⟨h0, hd⟩ := hg (forwardSlots m n x) hr
++      right
++      refine ⟨?_, fun r => ?_⟩
++      · exact h0
++      · dsimp only [b]
++        rw [(forwardSlots m n).iteratedFDeriv_comp_right
++          (f := (g : Slots n → ℂ)) g.smooth' x (i := r) (by simp), hd]
++        ext y
++        simp
++    · obtain ⟨h0, hd⟩ := hf (reflectedSlots m n x) hl
++      left
++      refine ⟨?_, fun r => ?_⟩
++      · change star (f (reflectedSlots m n x)) = 0
++        rw [h0, star_zero]
++      · dsimp only [a]
++        rw [Complex.conjCLE.toContinuousLinearMap.iteratedFDeriv_comp_left hu.contDiffAt
++          (by simp)]
++        dsimp only [u]
++        rw [(reflectedSlots m n).iteratedFDeriv_comp_right
++          (f := (f : Slots m → ℂ)) f.smooth' x (i := r) (by simp), hd]
++        ext y
++        simp
++  rw [hfg]
++  rcases vanish with ⟨h0, hd⟩ | ⟨h0, hd⟩
++  · refine ⟨by simp [h0], fun r => norm_eq_zero.mp ?_⟩
++    apply le_antisymm
++    · simpa only [hd, norm_zero, mul_zero, zero_mul, Finset.sum_const_zero] using
++        (norm_iteratedFDeriv_smul_le ha hb x (n := r) (by simp))
++    · positivity
++  · refine ⟨by simp [h0], fun r => norm_eq_zero.mp ?_⟩
++    apply le_antisymm
++    · simpa only [hd, norm_zero, mul_zero, zero_mul, Finset.sum_const_zero] using
++        (norm_iteratedFDeriv_smul_le ha hb x (n := r) (by simp))
++    · positivity
++
++
++/-- The assumptions needed before constructing the Euclidean
++real and complex time kernels, namely OS II E0-prime, E1 and E2.
++Permutation symmetry and clustering only enter the later Wightman step. -/
++structure ScalarOSAnalyticInput (F : ScalarFamily) : Prop where
++  normalized : ∀ (w : Fin 0 → PUnit) (f : Test 0), F 0 w f = f 0
++  linear_growth : ∃ (s : ℕ) (A b : ℝ), 0 < s ∧ 0 < A ∧ 0 ≤ b ∧
++    ∀ n (w : Fin n → PUnit) (f : Test n), CollisionFlat f →
++      ‖F n w f‖ ≤ A * (n.factorial : ℝ)^b * osGrowthNorm (n*s) f
++  translations : ∀ n (w : Fin n → PUnit) (f : Test n), CollisionFlat f →
++    ∀ a : Euclidean4, F n w f = F n w (translationTest n a f)
++  rotations : ∀ n (w : Fin n → PUnit) (f : Test n), CollisionFlat f →
++    ∀ R : Euclidean4 ≃ₗᵢ[ℝ] Euclidean4,
++      LinearMap.det R.toLinearEquiv.toLinearMap = 1 → F n w f = F n w (rotateTest n R f)
++  reflected : ReflectionPositiveSchwinger F
++
++/-- The standard corrected scalar OS assumptions on the collision-flat
++subspace, represented by a full Schwartz family. No result is asserted
++on particular contact terms and no analytic continuation is an axiom. -/
++structure CorrectedScalarOSAxioms (F : ScalarFamily) : Prop where
++  normalized : ∀ (w : Fin 0 → PUnit) (f : Test 0), F 0 w f = f 0
++  linear_growth : ∃ (s : ℕ) (A b : ℝ), 0 < s ∧ 0 < A ∧ 0 ≤ b ∧
++    ∀ n (w : Fin n → PUnit) (f : Test n), CollisionFlat f →
++      ‖F n w f‖ ≤ A * (n.factorial : ℝ)^b * osGrowthNorm (n*s) f
++  translations : ∀ n (w : Fin n → PUnit) (f : Test n), CollisionFlat f →
++    ∀ a : Euclidean4, F n w f = F n w (translationTest n a f)
++  rotations : ∀ n (w : Fin n → PUnit) (f : Test n), CollisionFlat f →
++    ∀ R : Euclidean4 ≃ₗᵢ[ℝ] Euclidean4,
++      LinearMap.det R.toLinearEquiv.toLinearMap = 1 → F n w f = F n w (rotateTest n R f)
++  reflected : ReflectionPositiveSchwinger F
++  permutations : ∀ n (w : Fin n → PUnit) (f : Test n), CollisionFlat f →
++    ∀ p : Equiv.Perm (Fin n), F n w f = F n (w ∘ p) (permutationTest n p f)
++  clustering : ∀ (x y : PositiveWord PUnit) (a : Euclidean4), a 0 = 0 → a ≠ 0 →
++    Tendsto (fun r : ℝ => reflectedSpatialClusterMoment F x y (r • a)) atTop (𝓝 0)
++
++/-- The already implemented common continuum OS input can be passed to the
++classical version without an additional full-test growth obligation. -/
++theorem ScalarOsterwalderSchrader.correctedAxioms {F : ScalarFamily}
++    (h : ScalarOsterwalderSchrader F) : CorrectedScalarOSAxioms F := by
++  refine ⟨h.normalized, ?_,fun n w f _ => h.translations n w f,
++    fun n w f _ => h.rotations n w f,h.reflected,fun n w f _ => h.permutations n w f,h.clustering⟩
++  obtain ⟨s,A,b,hs,hA,hb,hbound⟩ := h.linear_growth
++  exact ⟨s,A,b,hs,hA,hb,fun n w f _ => hbound n w f⟩
++
++private theorem coordinateAxis_eval {n : ℕ} (a : Fin n × Fin 4) (j : Fin n) (i : Fin 4) :
++    coordinateAxis a j i = if a = (j,i) then 1 else 0 := by
++  obtain ⟨l,k⟩ := a
++  by_cases h : l = j
++  · subst l
++    by_cases h' : k = i
++    · subst k; simp [coordinateAxis, EuclideanSpace.single]
++    · simp [coordinateAxis, EuclideanSpace.single, h', Ne.symm h']
++  · simp [coordinateAxis, Function.update_of_ne (Ne.symm h), h]
++
++private theorem coord_decompose {n : ℕ} (x : Slots n) :
++    (∑ a : Fin n × Fin 4, (x a.1 a.2) • coordinateAxis a) = x := by
++  classical
++  ext j i
++  let L : Euclidean4 →L[ℝ] ℝ := PiLp.proj 2 (fun _ : Fin 4 => ℝ) i
++  change L ((∑ a : Fin n × Fin 4, (x a.1 a.2) • coordinateAxis a) j) = L (x j)
++  rw [Finset.sum_apply, map_sum]
++  change (∑ a : Fin n × Fin 4, x a.1 a.2 * coordinateAxis a j i) = x j i
++  rw [Finset.sum_eq_single (j,i)]
++  · rw [coordinateAxis_eval, ite_eq_left rfl, mul_one]
++  · intro b _ hb; rw [coordinateAxis_eval, ite_eq_right hb, mul_zero]
++  · simp
++
++private theorem norm_pow_le_osWeight {n k R : ℕ} (hk : k ≤ R) (x : Slots n) :
++    ‖x‖^k ≤ osWeight R x := by
++  let t := 1+∑ j : Fin n, ‖x j‖^2
++  have ht : 0 ≤ t := by dsimp [t]; positivity
++  have hs : 1 ≤ Real.sqrt t := by
++    apply le_of_sq_le_sq _ (Real.sqrt_nonneg _)
++    rw [Real.sq_sqrt ht]
++    have hn : 0 ≤ ∑ j : Fin n, ‖x j‖^2 := Finset.sum_nonneg fun _ _ => by positivity
++    dsimp only [t]
++    nlinarith
++  have hx : ‖x‖ ≤ Real.sqrt t := by
++    rw [pi_norm_le_iff_of_nonneg (Real.sqrt_nonneg _)]
++    intro j
++    apply le_of_sq_le_sq _ (Real.sqrt_nonneg _)
++    rw [Real.sq_sqrt ht]
++    have hj : ‖x j‖^2 ≤ ∑ i : Fin n, ‖x i‖^2 :=
++      Finset.single_le_sum (f := fun i : Fin n => ‖x i‖^2) (fun i _ => sq_nonneg (‖x i‖))
++        (Finset.mem_univ j)
++    dsimp only [t]; linarith
++  exact (pow_le_pow_left₀ (norm_nonneg _) hx _).trans (pow_le_pow_right₀ hs hk)
++
++private theorem coord_abs_le {n : ℕ} (x : Slots n) (a : Fin n × Fin 4) :
++    |x a.1 a.2| ≤ ‖x‖ :=
++  (PiLp.norm_apply_le (x a.1) a.2).trans (norm_le_pi_norm x a.1)
++
++/-- The ordinary Schwartz seminorm is bounded by the genuine OS coordinate
++norm, by expanding each Fréchet derivative in the spacetime coordinates. -/
++private theorem schwartz_seminorm_le_osGrowth {n k j R : ℕ}
++    (hk : k ≤ R) (hj : j ≤ R) (f : Test n) :
++    SchwartzMap.seminorm ℂ k j f ≤ ((n*4:ℕ):ℝ)^j * osGrowthNorm R f := by
++  classical
++  apply SchwartzMap.seminorm_le_bound ℂ k j _ (by
++    exact mul_nonneg (by positivity) (osGrowthNorm_nonneg _ _))
++  intro x
++  let M := iteratedFDeriv ℝ j (f : Slots n → ℂ) x
++  let T : ContinuousMultilinearMap ℝ (fun _ : Fin j => Slots n) ℂ := (‖x‖^k) • M
++  have hT : ‖T‖ = ‖x‖^k * ‖M‖ := by
++    rw [show T = (‖x‖^k) • M from rfl, norm_smul, Real.norm_of_nonneg (by positivity)]
++  change ‖x‖^k * ‖M‖ ≤ _
++  rw [← hT]
++  apply ContinuousMultilinearMap.opNorm_le_bound (by
++    exact mul_nonneg (by positivity) (osGrowthNorm_nonneg _ _))
++  intro z
++  have hsingle (a : Fin j → Fin n × Fin 4) :
++      ‖T (fun i => coordinateAxis (a i))‖ ≤ osGrowthNorm R f := by
++    change ‖(‖x‖^k) • M (fun i => coordinateAxis (a i))‖ ≤ _
++    rw [norm_smul, Real.norm_of_nonneg (by positivity)]
++    exact (mul_le_mul_of_nonneg_right (norm_pow_le_osWeight hk x) (norm_nonneg _)).trans
++      (osGrowthNorm_ge_weightedDerivative f hj x a)
++  have hsum : T z =
++      ∑ a : Fin j → Fin n × Fin 4, (∏ i, z i (a i).1 (a i).2) •
++        T (fun i => coordinateAxis (a i)) := by
++    have hz : z = fun i => ∑ a, (z i a.1 a.2) • coordinateAxis a :=
++      funext (fun i => (coord_decompose (z i)).symm)
++    conv_lhs => rw [hz]
++    rw [show T (fun i => ∑ a, (z i a.1 a.2) • coordinateAxis a) =
++        ∑ a : Fin j → Fin n × Fin 4, T (fun i => (z i (a i).1 (a i).2) • coordinateAxis (a i)) from
++          T.toMultilinearMap.map_sum _]
++    apply Finset.sum_congr rfl
++    intro a _
++    exact T.toMultilinearMap.map_smul_univ _ _
++  rw [hsum]
++  refine (norm_sum_le _ _).trans ?_
++  calc
++    _ ≤ ∑ _a : Fin j → Fin n × Fin 4, (∏ i, ‖z i‖) * osGrowthNorm R f := by
++      apply Finset.sum_le_sum
++      intro a _
++      rw [norm_smul, norm_prod]
++      refine mul_le_mul ?_ (hsingle a) (norm_nonneg _) (by positivity)
++      exact Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _) (fun i _ => coord_abs_le (z i) (a i))
++    _ = _ := by
++      simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fun, Fintype.card_prod,
++        Fintype.card_fin, nsmul_eq_mul, Nat.cast_pow]
++      ring
++
++/-- Any individual tempered Schwinger distribution satisfies the finite-order
++input of intrinsic OS time quantization. This does not extend the linear
++all-degree bound off the original collision-flat class. -/
++private theorem tempered_schwinger_order {L : Type*} (F : Family L) (n : ℕ) (w : Fin n → L) :
++    ∃ (k : ℕ) (C : ℝ), 0 ≤ C ∧ ∀ f : Test n, ‖F n w f‖ ≤ C * osGrowthNorm k f := by
++  classical
++  let T : Test n →L[ℂ] ℂ := F n w
++  let P := (normSeminorm ℂ ℂ).comp T.toLinearMap
++  obtain ⟨s,C,_,hs⟩ := Seminorm.bound_sum_of_continuous (schwartz_withSeminorms ℂ _ ℂ) P
++    (continuous_norm.comp T.continuous)
++  let R := max (s.sup Prod.fst) (s.sup Prod.snd)
++  refine ⟨R, (C:ℝ)*∑ j ∈ s, ((n*4:ℕ):ℝ)^j.2, by positivity, fun f => ?_⟩
++  have hv : ‖T f‖ ≤ (C:ℝ) * ∑ j ∈ s, SchwartzMap.seminorm ℂ j.1 j.2 f := by
++    have h' := hs f
++    change P f ≤ (C:ℝ) * (∑ j ∈ s, schwartzSeminormFamily ℂ (Slots n) ℂ j) f at h'
++    have hsum : (∑ j ∈ s, schwartzSeminormFamily ℂ (Slots n) ℂ j) f =
++        ∑ j ∈ s, SchwartzMap.seminorm ℂ j.1 j.2 f := by
++      clear hs h'
++      induction s using Finset.induction_on with
++      | empty => simp
++      | insert j s hj ih => simp [Finset.sum_insert,hj,schwartzSeminormFamily]
++    rw [hsum] at h'
++    exact h'
++  change ‖T f‖ ≤ _
++  calc
++    _ ≤ _ := hv
++    _ ≤ (C:ℝ) * ∑ j ∈ s, ((n*4:ℕ):ℝ)^j.2 * osGrowthNorm R f := by
++      apply mul_le_mul_of_nonneg_left _ C.property
++      apply Finset.sum_le_sum
++      intro j hj
++      apply schwartz_seminorm_le_osGrowth
++      · exact (Finset.le_sup (f := Prod.fst) hj).trans (le_max_left _ _)
++      · exact (Finset.le_sup (f := Prod.snd) hj).trans (le_max_right _ _)
++    _ = _ := by rw [← Finset.sum_mul,mul_assoc]
++
++/-- Corrected OS axioms construct the original time semigroup without
++assuming any covariance of a tempered representative on contact terms. -/
++theorem ScalarOSAnalyticInput.reflectedTimeData {F : ScalarFamily}
++    (h : ScalarOSAnalyticInput F) : ReflectedOSTimeData F where
++  normalized := h.normalized
++  order_bound := tempered_schwinger_order F
++  translations p q a := h.translations _ (reflectedLabels p q)
++    (reflectedTestPair timeFlip p.test q.test)
++    (reflectedTestPair_collisionFlat p.future q.future) a
++  reflected := h.reflected
++
++/-- Forget only the extra hypotheses used beyond the analytic OS construction. -/
++theorem CorrectedScalarOSAxioms.analyticInput {F : ScalarFamily}
++    (h : CorrectedScalarOSAxioms F) : ScalarOSAnalyticInput F :=
++  ⟨h.normalized,h.linear_growth,h.translations,h.rotations,h.reflected⟩
++
++/-- Corrected OS axioms construct the original time semigroup without
++assuming any covariance of a tempered representative on contact terms. -/
++theorem CorrectedScalarOSAxioms.reflectedTimeData {F : ScalarFamily}
++    (h : CorrectedScalarOSAxioms F) : ReflectedOSTimeData F :=
++  h.analyticInput.reflectedTimeData
++
++
++def ChronologicalFlat {n : ℕ} (f : Test n) : Prop :=
++  ∀ x : Fin n → Euclidean4, ¬ StrictMono (fun i => x i 0) →
++    f x = 0 ∧ ∀ r : ℕ, iteratedFDeriv ℝ r (f : (Fin n → Euclidean4) → ℂ) x = 0
++
++def timeGaps {k : ℕ} (x : Fin (k+1) → Euclidean4) : Fin k → ℂ :=
++  fun i => ((x i.succ 0-x i.castSucc 0:ℝ):ℂ)
++
++def spaceGaps {k : ℕ} (x : Fin (k+1) → Euclidean4) : Fin k → SpatialGap :=
++  fun i => WithLp.toLp 2 fun j : Fin 3 => x i.succ j.succ-x i.castSucc j.succ
++
++def positiveProductTube (k : ℕ) : Set (Fin k → ℂ) :=
++  {z | ∀ j, 0 < (z j).re}
++
++/-- Output of OS II Theorems 4.1–4.3, before taking Minkowski boundary
++values. The value must represent the original full nonseparated ordered
++Schwinger distribution, and its exponent is linear in the number of gaps. -/
++structure TemperedSchwingerTimeTube (F : ScalarFamily) where
++  eval : (k : ℕ) → (Fin k → ℂ) → (Fin k → SpatialGap) → ℂ
++  time_hol : ∀ k x, DifferentiableOn ℂ (fun z => eval k z x) (positiveProductTube k)
++  joint_cont : ∀ k, ContinuousOn (fun p : (Fin k → ℂ) × (Fin k → SpatialGap) =>
++    eval k p.1 p.2) (positiveProductTube k ×ˢ (univ : Set (Fin k → SpatialGap)))
++  original_distribution : ∀ k (f : Test (k+1)), ChronologicalFlat f →
++    Integrable (fun x : Fin (k+1) → Euclidean4 => eval k (timeGaps x) (spaceGaps x)*f x) ∧
++    F (k+1) (fun _ => PUnit.unit) f =
++      ∫ x : Fin (k+1) → Euclidean4, eval k (timeGaps x) (spaceGaps x) * f x
++  linear_tube_growth : ∃ (M : ℕ) (A B : ℝ), 0 < M ∧ 0 < A ∧ 0 < B ∧
++    ∀ k z, z ∈ positiveProductTube k → ∀ x,
++      ‖eval k z x‖ ≤ A * Real.exp (B*(k:ℝ)^2) *
++        (((1+‖x‖) * (1+∑ j, ‖z j‖) * (1+∑ j, (z j).re⁻¹))^(M*k))
++
++/-- Precise unproved target for the integrated first analytic stage of
++classical OS-to-Wightman reconstruction. -/
++def corrected_OSII_tempered_time_tube_statement : Prop :=
++  ∀ (F : ScalarFamily), CorrectedScalarOSAxioms F → Nonempty (TemperedSchwingerTimeTube F)
++
++end TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger
+diff --git a/TruthMines/Core/OperatorTheory/OsterwalderSchrader/SchwingerPhysicalCut.lean b/TruthMines/Core/OperatorTheory/OsterwalderSchrader/SchwingerPhysicalCut.lean
+new file mode 100644
+index 000000000..34fb919bc
+--- /dev/null
++++ b/TruthMines/Core/OperatorTheory/OsterwalderSchrader/SchwingerPhysicalCut.lean
+@@ -0,0 +1,529 @@
++module
++
++public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerCutFourier
++public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerIntrinsicWick
++public import Mathlib.Geometry.Manifold.PartitionOfUnity
++
++@[expose] public section
++
++noncomputable section
++
++/-! The genuinely nonseparated compact Schwartz cut of the OS analytic
++reconstruction. A single finite seminorm bound works uniformly on each
++physical reflected chart. -/
++
++open Filter Set MeasureTheory
++open TruthMines.Core.OperatorTheory.OsterwalderSchrader
++open TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger
++open TruthMines.Core.OperatorTheory.OsterwalderSchrader.ComplexTime
++open TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger.Cut.Wick
++open scoped BigOperators FourierTransform InnerProductSpace NNReal SchwartzMap Topology
++
++namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger.Cut
++
++open TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger
++
++/-- A genuine smooth compact mask for a compact set inside any open local
++test chart, retaining the support in that chart. -/
++theorem exists_schwartz_mask {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
++    [FiniteDimensional ℝ E] {K U : Set E} (hK : IsCompact K) (hU : IsOpen U) (hKU : K ⊆ U) :
++    ∃ a : 𝓢(E,ℂ), HasCompactSupport (a : E → ℂ) ∧
++      tsupport (a : E → ℂ) ⊆ U ∧ EqOn (a : E → ℂ) (fun _ => 1) K := by
++  obtain ⟨V,hV,hKV,hVU,hVc⟩ := exists_open_between_and_isCompact_closure hK hU hKU
++  obtain ⟨g,hg,_,hgS,hgK⟩ := exists_contDiff_support_eq_eq_one_iff (n := ⊤)
++    hV hK.isClosed hKV
++  let b : E → ℂ := Complex.ofReal ∘ g
++  have hbe : Function.support b = V := by
++    rw [← hgS]
++    ext x
++    simp [b, Function.mem_support]
++  have hb : HasCompactSupport b := by rw [HasCompactSupport, tsupport, hbe]; exact hVc
++  let a := hb.toSchwartzMap (Complex.ofRealCLM.contDiff.comp hg)
++  refine ⟨a,hb,?_,?_⟩
++  · change closure (Function.support b) ⊆ U
++    rwa [hbe]
++  · intro x hx
++    change (g x : ℂ) = 1
++    rw [(hgK x).mp hx, Complex.ofReal_one]
++
++abbrev Tuples (n : ℕ) := Fin n → Euclidean4
++
++def chamber (n : ℕ) : Set (Tuples n) := {x | PositiveTimeChamber x}
++
++theorem positiveChamber_open (n : ℕ) : IsOpen (chamber n) := by
++  have ct (i : Fin n) : Continuous (fun x : Tuples n => x i 0) :=
++    (PiLp.continuous_apply 2 (fun _ : Fin 4 => ℝ) 0).comp (continuous_apply i)
++  have he : chamber n =
++      (⋂ i : Fin n, {x : Tuples n | 0 < x i 0}) ∩
++      (⋂ i : Fin n, ⋂ j : Fin n, {x : Tuples n | i < j → x i 0 < x j 0}) := by
++    ext x
++    simp only [chamber, PositiveTimeChamber, StrictMono, Set.mem_ofPred_eq, Set.mem_inter_iff,
++      Set.mem_iInter]
++  rw [he]
++  refine (isOpen_iInter_of_finite fun i => isOpen_lt continuous_const (ct i)).inter
++    (isOpen_iInter_of_finite fun i => isOpen_iInter_of_finite fun j => ?_)
++  by_cases hij : i < j
++  · simpa only [hij, true_implies] using isOpen_lt (ct i) (ct j)
++  · simp [hij, isOpen_univ]
++
++theorem positiveOrdered_of_tsupport {n : ℕ} (a : Test n)
++    (ha : tsupport (a : Tuples n → ℂ) ⊆ chamber n) : PositiveOrdered a := by
++  intro x hx
++  have he : x ∉ tsupport (a : Tuples n → ℂ) := fun hy => hx (ha hy)
++  refine ⟨image_eq_zero_of_notMem_tsupport he, fun j => ?_⟩
++  apply image_eq_zero_of_notMem_tsupport
++  intro hb
++  exact he (tsupport_iteratedFDeriv_subset j hb)
++
++
++
++
++
++
++abbrev Flat (n : ℕ) := EuclideanSpace ℝ (Fin n × Fin 4)
++
++def flat (n : ℕ) : Tuples n ≃L[ℝ] Flat n :=
++  (show Tuples n ≃ₗ[ℝ] Flat n from
++    { toFun := fun x => WithLp.toLp 2 (fun ij => x ij.1 ij.2)
++      invFun := fun y i => WithLp.toLp 2 (fun j => y (i,j))
++      left_inv := by intro x; rfl
++      right_inv := by intro y; ext ⟨i,j⟩; rfl
++      map_add' := by intro x y; rfl
++      map_smul' := by intro r x; rfl }).toContinuousLinearEquiv
++
++private theorem timeFlip_twice (x : Euclidean4) : timeFlip (timeFlip x) = x := by
++  ext i
++  simp only [timeFlip_apply]
++  split <;> simp_all
++
++def cutL {m n : ℕ} (x : Tuples (m+n)) : Tuples m :=
++  fun i => timeFlip (x (Fin.castAdd n (Fin.rev i)))
++
++def cutR {m n : ℕ} (x : Tuples (m+n)) : Tuples n :=
++  fun i => x (Fin.natAdd m i)
++
++/-- The physical chart stores the actually reflected and reversed left
++block and the unchanged right block, with unequal block lengths allowed. -/
++def joined {m n : ℕ} : Tuples (m+n) ≃L[ℝ] WithLp 2 (Flat m × Flat n) :=
++  (show Tuples (m+n) ≃ₗ[ℝ] WithLp 2 (Flat m × Flat n) from
++    { toFun := fun x => WithLp.toLp 2 (flat m (cutL x), flat n (cutR x))
++      invFun := fun X => Fin.append
++        (fun i => timeFlip ((flat m).symm X.fst (Fin.rev i))) ((flat n).symm X.snd)
++      left_inv := by
++        intro x
++        funext j
++        refine Fin.addCases ?_ ?_ j
++        · intro i
++          simp only [WithLp.toLp_fst, ContinuousLinearEquiv.symm_apply_apply,
++            Fin.append_left, cutL, Fin.rev_rev, timeFlip_twice]
++        · intro i
++          simp only [WithLp.toLp_snd, ContinuousLinearEquiv.symm_apply_apply,
++            Fin.append_right, cutR]
++      right_inv := by
++        intro X
++        have e₁ :
++          cutL (Fin.append (fun i => timeFlip ((flat m).symm X.fst (Fin.rev i)))
++            ((flat n).symm X.snd)) = (flat m).symm X.fst := by
++          funext i
++          simp only [cutL, Fin.append_left, Fin.rev_rev, timeFlip_twice]
++        have e₂ :
++          cutR (Fin.append (fun i => timeFlip ((flat m).symm X.fst (Fin.rev i)))
++            ((flat n).symm X.snd)) = (flat n).symm X.snd := by
++          funext i
++          simp only [cutR, Fin.append_right]
++        simp only [e₁, e₂, ContinuousLinearEquiv.apply_symm_apply]
++        rfl
++      map_add' := by
++        intro x y
++        have e₁ : cutL (x+y) = cutL x+cutL y := by
++          funext i; simpa only [cutL, Pi.add_apply] using timeFlip.map_add (x _) (y _)
++        have e₂ : cutR (x+y) = cutR x+cutR y := rfl
++        rw [e₁, e₂, map_add, map_add]
++        rfl
++      map_smul' := by
++        intro r x
++        have e₁ : cutL (r • x) = r • cutL x := by
++          funext i; simpa only [cutL, Pi.smul_apply] using timeFlip.map_smul r (x _)
++        have e₂ : cutR (r • x) = r • cutR x := rfl
++        rw [e₁, e₂, map_smul, map_smul]
++        rfl }).toContinuousLinearEquiv
++
++private theorem joined_apply {m n : ℕ} (x : Tuples (m+n)) :
++    joined x = WithLp.toLp 2 (flat m (cutL x), flat n (cutR x)) := rfl
++
++def physicalMode {n : ℕ} (a : Test n) (w : Flat n) : Test n :=
++    SchwartzMap.compCLMOfContinuousLinearEquiv ℂ (flat n)
++      (maskedPhase (SchwartzMap.compCLMOfContinuousLinearEquiv ℂ (flat n).symm a) w)
++
++@[simp] private theorem physicalMode_apply {n : ℕ} (a : Test n) (w : Flat n) (x : Tuples n) :
++    physicalMode a w x = phase w (flat n x) * a x := by
++  simp only [physicalMode, SchwartzMap.compCLMOfContinuousLinearEquiv_apply, Function.comp_apply,
++    maskedPhase_apply, ContinuousLinearEquiv.symm_apply_apply]
++
++private theorem physicalMode_positive {n : ℕ} (a : Test n)
++    (ha : tsupport (a : Tuples n → ℂ) ⊆ {x | PositiveTimeChamber x}) (w : Flat n) :
++    PositiveOrdered (physicalMode a w) := by
++  apply positiveOrdered_of_tsupport
++  have hE : ((physicalMode a w : Test n) : Tuples n → ℂ) = (phase w ∘ flat n) * a := by
++    funext x
++    exact physicalMode_apply a w x
++  rw [hE]
++  exact tsupport_mul_subset_right.trans ha
++
++def gramMask {n : ℕ} (a : Test n) :
++    𝓢(WithLp 2 (Flat n × Flat n),ℂ) :=
++  SchwartzMap.compCLMOfContinuousLinearEquiv ℂ joined.symm (reflectedTestPair timeFlip a a)
++
++private theorem gramMode_eq {n : ℕ} (a : Test n) (w : Flat n) :
++    reflectedTestPair timeFlip (physicalMode a w) (physicalMode a w) =
++      SchwartzMap.compCLMOfContinuousLinearEquiv ℂ joined
++        (maskedPhase (gramMask a) (WithLp.toLp 2 (-w,w))) := by
++  ext x
++  simp only [SchwartzMap.compCLMOfContinuousLinearEquiv_apply, Function.comp_apply,
++    maskedPhase_apply, gramMask, ContinuousLinearEquiv.symm_apply_apply]
++  rw [joined_apply, phase_prod]
++  simp only [reflectedTestPair_apply, physicalMode_apply, star_mul, phase_neg_conj]
++  unfold cutL cutR
++  ring
++
++private theorem norm_doubledFreq {n : ℕ} (w : Flat n) :
++    ‖WithLp.toLp 2 (-w,w)‖ ≤ 2*‖w‖ := by
++  apply (sq_le_sq₀ (norm_nonneg _) (by positivity)).mp
++  rw [WithLp.prod_norm_sq_eq_of_L2]
++  simp only [WithLp.toLp_fst, WithLp.toLp_snd, norm_neg]
++  nlinarith [sq_nonneg ‖w‖]
++
++private def modeWord {n : ℕ} (a : Test n)
++    (ha : tsupport (a : Tuples n → ℂ) ⊆ {x | PositiveTimeChamber x}) (w : Flat n) :
++    PositiveWord PUnit := ⟨n, fun _ => PUnit.unit, physicalMode a w, physicalMode_positive a ha w⟩
++
++/-- A fixed positive-chart mask gives genuine Fourier-mode OS vectors of
++polynomial norm. The estimate follows from the original Schwinger
++distribution on the reflected diagonal, not a separate norm hypothesis. -/
++private theorem physical_mode_hilbert_norm {F : Family PUnit} (h : ReflectedOSTimeData F)
++    {n : ℕ} (a : Test n) (ha : tsupport (a : Tuples n → ℂ) ⊆ {x | PositiveTimeChamber x}) :
++    ∃ M : ℕ, ∃ A : ℝ, 0 ≤ A ∧ ∀ w : Flat n,
++      ‖FormDomain.quantize (schwingerForm F h.reflected) (wordPolynomial (modeWord a ha w))‖
++        ≤ A*(1+‖w‖)^M := by
++  let T : Test (n+n) →L[ℂ] ℂ := F (n+n) (fun _ => PUnit.unit)
++  let L := T.comp (SchwartzMap.compCLMOfContinuousLinearEquiv ℂ (joined (m := n) (n := n)))
++  obtain ⟨M,A,hA,hpoly⟩ := functional_maskedPhase_polynomial L (gramMask a)
++  refine ⟨M, 1+A*2^M, by positivity, fun w => ?_⟩
++  let Q := FormDomain.quantize (schwingerForm F h.reflected)
++  let v := wordPolynomial (modeWord a ha w)
++  have hnorm : ‖Q v‖^2 = ‖T (reflectedTestPair timeFlip (physicalMode a w) (physicalMode a w))‖ := by
++    have hinner : inner ℂ (Q v) (Q v) =
++        T (reflectedTestPair timeFlip (physicalMode a w) (physicalMode a w)) := by
++      rw [FormDomain.inner_quantize]
++      change schwingerPair F v v = _
++      simp only [v, wordPolynomial, schwingerPair, realizePolynomial_single, one_smul, star_star]
++      rfl
++    rw [← hinner, inner_self_eq_norm_sq_to_K, norm_pow, RCLike.norm_ofReal,
++      abs_of_nonneg (norm_nonneg _)]
++  have hp := hpoly (WithLp.toLp 2 (-w,w))
++  change ‖T (SchwartzMap.compCLMOfContinuousLinearEquiv ℂ joined
++    (maskedPhase (gramMask a) (WithLp.toLp 2 (-w,w))))‖ ≤ _ at hp
++  rw [← gramMode_eq] at hp
++  have he : 1+‖WithLp.toLp 2 (-w,w)‖ ≤ 2 * (1+‖w‖) := by linarith [norm_doubledFreq w]
++  have hpow := pow_le_pow_left₀ (show 0 ≤ 1+‖WithLp.toLp 2 (-w,w)‖ by positivity) he M
++  rw [mul_pow] at hpow
++  have hq := hp.trans (mul_le_mul_of_nonneg_left hpow hA)
++  rw [← hnorm, ← mul_assoc] at hq
++  have hbase : 1 ≤ (1+‖w‖)^M := one_le_pow₀ (le_add_of_nonneg_right (norm_nonneg w))
++  change ‖Q v‖ ≤ _
++  nlinarith [sq_nonneg (‖Q v‖-1)]
++
++
++
++def joinFreq {m n : ℕ} (w : Flat (m+n)) : WithLp 2 (Flat m × Flat n) :=
++  ((joined (m := m) (n := n)).symm.trans (flat (m+n))).toContinuousLinearMap.adjoint w
++
++private theorem joined_phase {m n : ℕ} (w : Flat (m+n)) (x : Tuples (m+n)) :
++    phase w (flat (m+n) x) =
++      phase (joinFreq w).fst (flat m (cutL x)) *
++        phase (joinFreq w).snd (flat n (cutR x)) := by
++  have h (v) :
++      ((joined (m := m) (n := n)).symm.trans (flat (m+n))).toContinuousLinearMap v =
++        flat (m+n) ((joined (m := m) (n := n)).symm v) := rfl
++  have h0 : phase w (0 : Flat (m+n)) = 1 := by
++    simp only [phase_apply, inner_zero_right, Complex.ofReal_zero,
++      mul_zero, zero_mul, Complex.exp_zero]
++  have z := phase_comp_affine
++    ((joined (m := m) (n := n)).symm.trans (flat (m+n))).toContinuousLinearMap
++    (0 : Flat (m+n)) w (joined x)
++  rw [add_zero, h, ContinuousLinearEquiv.symm_apply_apply, h0, one_mul] at z
++  rw [z]
++  change phase (joinFreq w) (WithLp.toLp 2 (flat m (cutL x), flat n (cutR x))) = _
++  simpa only [show WithLp.toLp 2 ((joinFreq w).fst, (joinFreq w).snd) = joinFreq w by rfl] using
++    phase_prod (joinFreq w).fst (joinFreq w).snd (flat m (cutL x)) (flat n (cutR x))
++
++/-- A whole-configuration Fourier mode on a fixed reflected cut splits
++into the permitted true OS words; the adjoint left sign is essential. -/
++private theorem whole_mode_split {m n : ℕ} (a : Test m) (b : Test n) (w : Flat (m+n)) :
++    physicalMode (reflectedTestPair timeFlip a b) w =
++      reflectedTestPair timeFlip (physicalMode a (-(joinFreq w).fst)) (physicalMode b (joinFreq w).snd) := by
++  ext x
++  rw [physicalMode_apply, joined_phase]
++  simp only [reflectedTestPair_apply, physicalMode_apply, star_mul, phase_neg_conj, neg_neg]
++  unfold cutL cutR
++  ring
++
++private theorem joined_left_freq_le {m n : ℕ} (w : Flat (m+n)) :
++    ‖-(joinFreq (m := m) (n := n) w).fst‖ ≤
++      ‖((joined (m := m) (n := n)).symm.trans (flat (m+n))).toContinuousLinearMap.adjoint‖*‖w‖ := by
++  rw [norm_neg]
++  exact (WithLp.norm_fst_le (Flat m) (joinFreq w)).trans (ContinuousLinearMap.le_opNorm _ w)
++
++private theorem joined_right_freq_le {m n : ℕ} (w : Flat (m+n)) :
++    ‖(joinFreq (m := m) (n := n) w).snd‖ ≤
++      ‖((joined (m := m) (n := n)).symm.trans (flat (m+n))).toContinuousLinearMap.adjoint‖*‖w‖ := by
++  exact (WithLp.norm_snd_le (Flat m) (joinFreq w)).trans (ContinuousLinearMap.le_opNorm _ w)
++
++
++
++
++
++private theorem cutL_cont {m n : ℕ} : Continuous (cutL (m := m) (n := n)) :=
++  continuous_pi fun i => timeFlip.continuous.comp (continuous_apply (Fin.castAdd n (Fin.rev i)))
++
++private theorem cutR_cont {m n : ℕ} : Continuous (cutR (m := m) (n := n)) :=
++  continuous_pi fun i => continuous_apply (Fin.natAdd m i)
++
++private theorem reflected_pair_compact {m n : ℕ} {a : Test m} {b : Test n}
++    (ha : HasCompactSupport (a : Tuples m → ℂ)) (hb : HasCompactSupport (b : Tuples n → ℂ)) :
++    HasCompactSupport (reflectedTestPair timeFlip a b : Tuples (m+n) → ℂ) := by
++  let J : (Tuples m × Tuples n) → Tuples (m+n) :=
++    fun p => joined.symm (WithLp.toLp 2 (flat m p.1, flat n p.2))
++  have hJ : Continuous J := (joined (m := m) (n := n)).symm.continuous.comp
++    ((WithLp.prod_continuous_toLp 2 (Flat m) (Flat n)).comp
++      (((flat m).continuous.comp continuous_fst).prodMk ((flat n).continuous.comp continuous_snd)))
++  let K := J '' ((tsupport (a : Tuples m → ℂ)) ×ˢ (tsupport (b : Tuples n → ℂ)))
++  have hK : IsCompact K := (ha.prod hb).image hJ
++  unfold HasCompactSupport
++  apply hK.of_isClosed_subset (isClosed_tsupport _)
++  apply closure_minimal ?_ hK.isClosed
++  intro x hx
++  have hx' : star (a (cutL x)) * b (cutR x) ≠ 0 := by
++    change reflectedTestPair timeFlip a b x ≠ 0 at hx
++    rw [reflectedTestPair_apply] at hx
++    unfold cutL cutR
++    exact hx
++  refine ⟨(cutL x,cutR x), ⟨subset_closure ?_, subset_closure (right_ne_zero_of_mul hx')⟩, ?_⟩
++  · intro ha0
++    exact hx' (by rw [ha0,star_zero,zero_mul])
++  · change joined.symm (joined x) = x
++    exact joined.symm_apply_apply x
++
++
++
++
++open TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger.Cut.Wick
++
++/-- Uniform in the test coefficients: physical cut masks determine a fixed
++polynomial order and constant bounding every analytic matrix coefficient. -/
++private theorem physical_modes_uniform_analytic {F : Family PUnit} (h : ReflectedOSTimeData F)
++    {ι : Type*} {m n : ℕ} (a : Test m) (b : Test n)
++    (ha : tsupport (a : Tuples m → ℂ) ⊆ {x | PositiveTimeChamber x})
++    (hb : tsupport (b : Tuples n → ℂ) ⊆ {x | PositiveTimeChamber x})
++    (u : ι → Flat m) (v : ι → Flat n) (R : ι → ℝ)
++    (hR : ∀ i, 0 ≤ R i) {A₁ A₂ : ℝ} (hA₁ : 0 ≤ A₁) (hA₂ : 0 ≤ A₂)
++    (hu : ∀ i, ‖u i‖ ≤ A₁*(1+R i)) (hv : ∀ i, ‖v i‖ ≤ A₂*(1+R i)) :
++    ∃ p : ℕ, ∃ C : ℝ, 0 ≤ C ∧ ∀ (φ : Test (m+n)) (c : ι → ℂ),
++      (∀ q : ℕ, Summable (fun i => ‖c i‖*(1+R i)^q)) →
++      HasSum (fun i => c i • reflectedTestPair timeFlip (physicalMode a (u i)) (physicalMode b (v i))) φ →
++      ∃ H : ℂ → ℂ,
++        DifferentiableOn ℂ H openHalf ∧ ContinuousOn H closedHalf ∧
++        (∀ t : ℝ≥0, H (realComplex t) = F (m+n) (fun _ => PUnit.unit) (jointAdvance m n t φ)) ∧
++        (∀ z ∈ closedHalf, ‖H z‖ ≤ C * ∑' i, ‖c i‖ * (1+R i)^p) := by
++  obtain ⟨p,B₁,hB₁,hpol₁⟩ := physical_mode_hilbert_norm h a ha
++  obtain ⟨q,B₂,hB₂,hpol₂⟩ := physical_mode_hilbert_norm h b hb
++  let C₁ := B₁*(1+A₁)^p
++  let C₂ := B₂*(1+A₂)^q
++  have hC₁ : 0 ≤ C₁ := by dsimp [C₁]; positivity
++  have hC₂ : 0 ≤ C₂ := by dsimp [C₂]; positivity
++  let J := FormDomain.quantize (schwingerForm F h.reflected)
++  let P := fun i => wordPolynomial (modeWord a ha (u i))
++  let Q := fun i => wordPolynomial (modeWord b hb (v i))
++  have h₁ (i) : ‖J (P i)‖ ≤ C₁*(1+R i)^p := by
++    refine (hpol₁ _).trans ?_
++    have hm : 1+‖u i‖ ≤ (1+A₁)*(1+R i) := by linarith [hu i, hR i, mul_add A₁ 1 (R i)]
++    have he := pow_le_pow_left₀ (show 0 ≤ 1+‖u i‖ by positivity) hm p
++    rw [mul_pow] at he
++    exact (mul_le_mul_of_nonneg_left he hB₁).trans_eq (by simp [C₁,mul_assoc])
++  have h₂ (i) : ‖J (Q i)‖ ≤ C₂*(1+R i)^q := by
++    refine (hpol₂ _).trans ?_
++    have hm : 1+‖v i‖ ≤ (1+A₂)*(1+R i) := by linarith [hv i, hR i, mul_add A₂ 1 (R i)]
++    have he := pow_le_pow_left₀ (show 0 ≤ 1+‖v i‖ by positivity) hm q
++    rw [mul_pow] at he
++    exact (mul_le_mul_of_nonneg_left he hB₂).trans_eq (by simp [C₂,mul_assoc])
++  refine ⟨p+q,C₁*C₂,mul_nonneg hC₁ hC₂,fun φ c hc hx => ?_⟩
++  have hpt (i) : ‖c i‖ * (‖J (P i)‖ * ‖J (Q i)‖) ≤
++      (C₁*C₂)*(‖c i‖*(1+R i)^(p+q)) := by
++    calc
++      _ ≤ ‖c i‖*((C₁*(1+R i)^p)*(C₂*(1+R i)^q)) :=
++        mul_le_mul_of_nonneg_left (mul_le_mul (h₁ i) (h₂ i) (norm_nonneg _)
++          (mul_nonneg hC₁ (pow_nonneg (add_nonneg zero_le_one (hR i)) p))) (norm_nonneg _)
++      _ = _ := by rw [pow_add]; ring
++  have hm := (hc (p+q)).mul_left (C₁*C₂)
++  have hB := hm.of_nonneg_of_le (fun _ => mul_nonneg (norm_nonneg _) (mul_nonneg (norm_nonneg _) (norm_nonneg _))) hpt
++  refine ⟨boundedGapSeries h P Q c, boundedGapSeries_hol h P Q c hB,
++    boundedGapSeries_continuousOn h P Q c hB, ?_, ?_⟩
++  · intro t
++    rw [boundedGapSeries_real]
++    let T : Test (m+n) →L[ℂ] ℂ := F (m+n) (fun _ => PUnit.unit)
++    let A := T.comp (jointAdvance m n t)
++    have hsum : HasSum (fun i => c i * schwingerPair F (P i) (advancePolynomial t (Q i)))
++        (F (m+n) (fun _ => PUnit.unit) (jointAdvance m n t φ)) := by
++      apply (A.hasSum hx).congr_fun
++      intro i
++      rw [map_smul, smul_eq_mul]
++      congr 1
++      exact (jointAdvance_word (physicalMode a (u i)) (physicalMode b (v i))
++        (physicalMode_positive a ha (u i)) (physicalMode_positive b hb (v i)) t).symm
++    exact hsum.tsum_eq
++  · intro z hz
++    refine (boundedGapSeries_norm_le h P Q c hB hz).trans ?_
++    rw [← tsum_mul_left]
++    exact hB.tsum_le_tsum hpt hm
++
++
++
++
++private theorem fixed_physical_cut_masks {m n : ℕ} (K : Set (Tuples (m+n)))
++    (hK : IsCompact K) (hKU : ∀ x ∈ K, PositiveTimeChamber (cutL x) ∧ PositiveTimeChamber (cutR x)) :
++    ∃ (a : Test m) (b : Test n),
++      (tsupport (a : Tuples m → ℂ) ⊆ {x | PositiveTimeChamber x}) ∧
++      (tsupport (b : Tuples n → ℂ) ⊆ {x | PositiveTimeChamber x}) ∧
++      HasCompactSupport (reflectedTestPair timeFlip a b : Tuples (m+n) → ℂ) ∧
++      (∀ x ∈ K, reflectedTestPair timeFlip a b x = 1) := by
++  have hL := hK.image (cutL_cont (m := m) (n := n))
++  have hR := hK.image (cutR_cont (m := m) (n := n))
++  obtain ⟨a,ha,haU,ha1⟩ := exists_schwartz_mask hL (positiveChamber_open m)
++    (by rintro _ ⟨x,hx,rfl⟩; exact (hKU x hx).1)
++  obtain ⟨b,hb,hbU,hb1⟩ := exists_schwartz_mask hR (positiveChamber_open n)
++    (by rintro _ ⟨x,hx,rfl⟩; exact (hKU x hx).2)
++  refine ⟨a,b,haU,hbU,reflected_pair_compact ha hb,fun x hx => ?_⟩
++  rw [reflectedTestPair_apply]
++  change star (a (cutL x))*b (cutR x) = 1
++  rw [ha1 ⟨x,hx,rfl⟩,hb1 ⟨x,hx,rfl⟩,star_one,mul_one]
++
++/-- A single fixed finite Schwartz seminorm bound for analytic central-gap
++continuation on any compact physical cut chart. All auxiliary chart
++choices and the derivative order precede the test quantifier. -/
++theorem compact_physical_gap_uniform {F : Family PUnit} (h : ReflectedOSTimeData F)
++    {m n : ℕ} (K₀ : Set (Tuples (m+n)))
++    (hK₀ : IsCompact K₀)
++    (hK₀U : ∀ x ∈ K₀, PositiveTimeChamber (cutL x) ∧ PositiveTimeChamber (cutR x)) :
++    ∃ p : ℕ, ∃ C : ℝ, 0 ≤ C ∧
++      ∃ A : Test (m+n) →L[ℂ] 𝓢(Eucl ((m+n)*4),ℂ),
++      ∀ (φ : Test (m+n)), tsupport (φ : Tuples (m+n) → ℂ) ⊆ K₀ →
++      ∃ H : ℂ → ℂ,
++        DifferentiableOn ℂ H openHalf ∧ ContinuousOn H closedHalf ∧
++        (∀ t : ℝ≥0, H (realComplex t) = F (m+n) (fun _ => PUnit.unit) (jointAdvance m n t φ)) ∧
++        (∀ z ∈ closedHalf, ‖H z‖ ≤ C * weightedTorusCost (A φ) p) := by
++  obtain ⟨a,b,ha,hb,hγc,hm₀⟩ := fixed_physical_cut_masks K₀ hK₀ hK₀U
++  let γ := reflectedTestPair timeFlip a b
++  let d := (m+n)*4
++  let e : Flat (m+n) ≃L[ℝ] Eucl d :=
++    (LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ finProdFinEquiv).toContinuousLinearEquiv
++  let Q := (flat (m+n)).trans e
++  let K := Q '' (K₀ ∪ tsupport (γ : Tuples (m+n) → ℂ))
++  have hK : IsCompact K := (hK₀.union hγc).image Q.continuous
++  obtain ⟨L, α, hcell⟩ := compact_fits_open_cell hK
++  let P := L.trans e.symm
++  let β := e.symm α
++  let D : Test (m+n) →L[ℂ] 𝓢(Flat (m+n),ℂ) := SchwartzMap.compCLMOfContinuousLinearEquiv ℂ (flat (m+n)).symm
++  let C : 𝓢(Flat (m+n),ℂ) →L[ℂ] Test (m+n) := SchwartzMap.compCLMOfContinuousLinearEquiv ℂ (flat (m+n))
++
++  let NCLM := (affinePull P β).comp D
++  let η : Eucl d := -P.symm β
++  let w (j : KVec d) := P.symm.toContinuousLinearMap.adjoint (latticePoint j)
++  let A := ‖((joined (m := m) (n := n)).symm.trans (flat (m+n))).toContinuousLinearMap.adjoint‖
++  let B := ‖P.symm.toContinuousLinearMap.adjoint‖
++  have hA : 0 ≤ A := norm_nonneg _
++  have hB : 0 ≤ B := norm_nonneg _
++  have hw (j : KVec d) : ‖w j‖ ≤ B*‖latticePoint j‖ := ContinuousLinearMap.le_opNorm _ _
++  have hwl (j : KVec d) : ‖-(joinFreq (m := m) (n := n) (w j)).fst‖ ≤ A*B*(1+‖latticePoint j‖) :=
++    (joined_left_freq_le (w j)).trans ((mul_le_mul_of_nonneg_left (hw j) hA).trans
++      (by rw [← mul_assoc]; gcongr; exact le_add_of_nonneg_left zero_le_one))
++  have hwr (j : KVec d) : ‖(joinFreq (m := m) (n := n) (w j)).snd‖ ≤ A*B*(1+‖latticePoint j‖) :=
++    (joined_right_freq_le (w j)).trans ((mul_le_mul_of_nonneg_left (hw j) hA).trans
++      (by rw [← mul_assoc]; gcongr; exact le_add_of_nonneg_left zero_le_one))
++
++  obtain ⟨k,C₀,hC₀,hext⟩ := physical_modes_uniform_analytic h a b ha hb
++    (fun j => -(joinFreq (m := m) (n := n) (w j)).fst)
++    (fun j => (joinFreq (m := m) (n := n) (w j)).snd) (fun j => ‖latticePoint j‖)
++    (fun _ => norm_nonneg _) (mul_nonneg hA hB) (mul_nonneg hA hB) hwl hwr
++  let G := ∑' j : KVec d, ∏ i, intWeight (j i)
++  have hG : 0 ≤ G := tsum_nonneg fun j => by dsimp [intWeight]; positivity
++  refine ⟨k,C₀*G,mul_nonneg hC₀ hG,NCLM,fun φ hφ => ?_⟩
++  have hm (x : Tuples (m+n)) : φ x * γ x = φ x := by
++    by_cases hx : x ∈ tsupport (φ : Tuples (m+n) → ℂ)
++    · have hh : γ x = 1 := hm₀ x (hφ hx)
++      rw [hh,mul_one]
++    · rw [image_eq_zero_of_notMem_tsupport hx,zero_mul]
++  let f₀ := NCLM φ
++  let g₀ := affinePull P β (D γ)
++  have hf_eval (p : Eucl d) :
++      f₀ p = φ (Q.symm (L p+α)) := by
++    simp only [f₀, NCLM, ContinuousLinearMap.comp_apply, D, Q, P, β, affinePull_apply, ContinuousLinearEquiv.trans_apply,
++      SchwartzMap.compCLMOfContinuousLinearEquiv_apply, Function.comp_apply, map_add]
++    rfl
++  have hg_eval (p : Eucl d) :
++      g₀ p = γ (Q.symm (L p+α)) := by
++    simp only [g₀, D, Q, P, β, affinePull_apply, ContinuousLinearEquiv.trans_apply,
++      SchwartzMap.compCLMOfContinuousLinearEquiv_apply, Function.comp_apply, map_add]
++    rfl
++  have hf_cell (x : RVec d) (hx : ¬inOpen x) : f₀ (realPoint x) = 0 := by
++    by_contra hne
++    have hx' : L (realPoint x)+α ∈ K := by
++      refine ⟨Q.symm (L (realPoint x)+α), Or.inl (hφ (subset_closure ?_)), Q.apply_symm_apply _⟩
++      change φ (Q.symm _) ≠ 0
++      rwa [← hf_eval]
++    have hh := hcell (show realPoint x ∈ {p | L p+α ∈ K} from hx')
++    exact hx (by simpa [inOpen, realPoint] using hh)
++  have hg_cell (x : RVec d) (hx : ¬(∀ i, x i ∈ Ioc (0:ℝ) (0+1))) :
++      g₀ (realPoint x) = 0 := by
++    by_contra hne
++    have hx' : L (realPoint x)+α ∈ K := by
++      refine ⟨Q.symm (L (realPoint x)+α), Or.inr (subset_closure ?_), Q.apply_symm_apply _⟩
++      change γ (Q.symm _) ≠ 0
++      rwa [← hg_eval]
++    have hh := hcell (show realPoint x ∈ {p | L p+α ∈ K} from hx')
++    exact hx fun i => ⟨(hh i).1, (hh i).2.le.trans (by norm_num)⟩
++  have hfg (p : Eucl d) : f₀ p * g₀ p = f₀ p := by
++    rw [hf_eval,hg_eval]
++    exact hm _
++  let c₀ : KVec d → ℂ := fun j => (𝓕 f₀) (latticePoint j)
++  let c (j : KVec d) : ℂ := c₀ j * phase (latticePoint j) η
++  have hs₀ := hasSum_masked_fourier f₀ g₀ hf_cell hg_cell hfg
++  have hs₁ := affinePull_hasSum P.symm η f₀ g₀ c₀ latticePoint hs₀
++  have hf' : affinePull P.symm η f₀ = D φ := affinePull_inverse P β _
++  have hg' : affinePull P.symm η g₀ = D γ := affinePull_inverse P β _
++  rw [hf',hg'] at hs₁
++  change HasSum (fun j => c j • maskedPhase (D γ) (w j)) (D φ) at hs₁
++  have hs₂ : HasSum (fun j => c j • physicalMode γ (w j)) φ := by
++    have hC : C (D φ) = φ := by
++      ext x
++      simp only [C,D,SchwartzMap.compCLMOfContinuousLinearEquiv_apply, Function.comp_apply,
++        ContinuousLinearEquiv.symm_apply_apply]
++    have ht : HasSum (fun j => c j • C (maskedPhase (D γ) (w j))) (C (D φ)) := by
++      simpa only [map_smul] using C.hasSum hs₁
++    rw [hC] at ht
++    apply ht.congr_fun
++    intro j
++    congr 1
++  simp_rw [show γ = reflectedTestPair timeFlip a b by rfl, whole_mode_split] at hs₂
++  have hc (p : ℕ) : Summable (fun j : KVec d => ‖c j‖*(1+‖latticePoint j‖)^p) := by
++    simpa only [c,c₀,norm_mul,phase_norm,mul_one] using fourier_sample_weight_summable f₀ p
++
++  obtain ⟨H,Hhol,Hcont,Hreal,Hbound⟩ := hext φ c hc hs₂
++  refine ⟨H,Hhol,Hcont,Hreal,fun z hz => (Hbound z hz).trans ?_⟩
++  have hsum :=
++    (fourier_sample_tsum_weight_bound f₀ k)
++  have hsum' : (∑' j : KVec d, ‖c j‖*(1+‖latticePoint j‖)^k) ≤ weightedTorusCost f₀ k * G := by
++    simpa only [c,c₀,norm_mul,phase_norm,mul_one,G] using hsum
++  exact (mul_le_mul_of_nonneg_left hsum' hC₀).trans_eq (by ring)
++
++
++end TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger.Cut
+diff --git a/TruthMines/Core/OperatorTheory/OsterwalderSchrader/SchwingerTimeSemigroup.lean b/TruthMines/Core/OperatorTheory/OsterwalderSchrader/SchwingerTimeSemigroup.lean
+index 97d07c0f8..a3b4d445e 100644
+--- a/TruthMines/Core/OperatorTheory/OsterwalderSchrader/SchwingerTimeSemigroup.lean
++++ b/TruthMines/Core/OperatorTheory/OsterwalderSchrader/SchwingerTimeSemigroup.lean
+@@ -27,0 +28,28 @@ namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger
++/-- The intrinsic positive-time Hilbert construction uses translation
++covariance only on the actual pairs entering its form. The fixed-order
++bounds are individual tempered bounds, not a uniform all-degree estimate. -/
++structure ReflectedOSTimeData {L : Type*} (F : Family L) : Prop where
++  normalized : ∀ (w : Fin 0 → L) (f : Test 0), F 0 w f = f 0
++  order_bound : ∀ n (w : Fin n → L), ∃ (k : ℕ) (C : ℝ), 0 ≤ C ∧
++    ∀ f : Test n, ‖F n w f‖ ≤ C * osGrowthNorm k f
++  translations : ∀ (p q : PositiveWord L) (a : Euclidean4),
++    let f := reflectedTestPair timeFlip p.test q.test
++    F (p.degree + q.degree) (reflectedLabels p q) f =
++      F (p.degree + q.degree) (reflectedLabels p q) (translationTest _ a f)
++  reflected : ReflectionPositiveSchwinger F
++
++/-- The full-test covariance used by the continuum scaling input restricts
++to the same intrinsic time construction. -/
++theorem ScalarOSTimeData.reflectedTimeData {L : Type*} {F : Family L}
++    (h : ScalarOSTimeData F) : ReflectedOSTimeData F where
++  normalized := h.normalized
++  order_bound := h.order_bound
++  translations p q a := h.translations _ (reflectedLabels p q)
++    (reflectedTestPair timeFlip p.test q.test) a
++  reflected := h.reflected
++
++/-- Reuse the same reflected form for Schwinger scaling limits. -/
++theorem ScalarOsterwalderSchrader.reflectedTimeData {L : Type*} {F : Family L}
++    (h : ScalarOsterwalderSchrader F) : ReflectedOSTimeData F :=
++  h.timeData.reflectedTimeData
++
+@@ -37 +65 @@ theorem schwingerKernel_advance_symmetric {L : Type*} (F : Family L)
+-    (h : ScalarOSTimeData F) (t : ℝ≥0) (p q : PositiveWord L) :
++    (h : ReflectedOSTimeData F) (t : ℝ≥0) (p q : PositiveWord L) :
+@@ -51 +79 @@ theorem schwingerKernel_advance_symmetric {L : Type*} (F : Family L)
+-  exact (h.translations _ _ _ _).symm
++  exact (h.translations p (advanceWord t q) (timeVector t)).symm
+@@ -79 +107 @@ theorem schwingerPair_advance_symmetric {L : Type*} (F : Family L)
+-    (h : ScalarOSTimeData F) (t : ℝ≥0) (p q : TestPolynomial L) :
++    (h : ReflectedOSTimeData F) (t : ℝ≥0) (p q : TestPolynomial L) :
+@@ -99,0 +128,12 @@ theorem timeVector_norm (t : ℝ) : ‖timeVector t‖ = |t| := by
++/-- Advance all slots on the positive side of the cut together. -/
++noncomputable def shiftSecondBlock (n k : ℕ) (t : ℝ) : Fin (n + k) → Euclidean4 :=
++  Fin.append (fun _ : Fin n => 0) (fun _ : Fin k => timeVector t)
++
++/-- Shifting the second physical block is exactly advance of the second
++test in the original reflected pair. -/
++theorem reflectedTestPair_advance_second {n k : ℕ} (f : Test n) (g : Test k) (t : ℝ) :
++    reflectedTestPair timeFlip f (translationTest k (-timeVector t) g) =
++      (reflectedTestPair timeFlip f g).compSubConstCLM ℂ (shiftSecondBlock n k t) := by
++  ext x
++  simp [reflectedTestPair_apply, translationTest_apply, shiftSecondBlock, sub_eq_add_neg]
++
+@@ -101 +141 @@ private theorem word_advance_polynomial_bound {L : Type*} {F : Family L}
+-    (h : ScalarOSTimeData F) (t : ℝ≥0) (p q : PositiveWord L) :
++    (h : ReflectedOSTimeData F) (t : ℝ≥0) (p q : PositiveWord L) :
+@@ -111,2 +151 @@ private theorem word_advance_polynomial_bound {L : Type*} {F : Family L}
+-  let a : Fin d → Euclidean4 := Fin.append (0 : Fin p.degree → Euclidean4)
+-    (fun _ : Fin q.degree => u)
++  let a : Fin d → Euclidean4 := shiftSecondBlock p.degree q.degree ((n • t : ℝ≥0) : ℝ)
+@@ -114,20 +153,2 @@ private theorem word_advance_polynomial_bound {L : Type*} {F : Family L}
+-      f.compSubConstCLM ℂ a := by
+-    ext z
+-    rw [reflectedTestPair_apply]
+-    change star (p.test (fun i => timeFlip (z (Fin.castAdd q.degree (Fin.rev i))))) *
+-      translationTest q.degree (-u) q.test (fun j => z (Fin.natAdd p.degree j)) = f (z - a)
+-    rw [translationTest_apply]
+-    dsimp only [f]
+-    rw [reflectedTestPair_apply]
+-    have e₁ : (fun i => timeFlip ((z - a) (Fin.castAdd q.degree (Fin.rev i)))) =
+-        (fun i => timeFlip (z (Fin.castAdd q.degree (Fin.rev i)))) := by
+-      funext i
+-      apply congrArg timeFlip
+-      change z (Fin.castAdd q.degree (Fin.rev i)) - a (Fin.castAdd q.degree (Fin.rev i)) = _
+-      simp [a, Fin.append_left]
+-    have e₂ : (fun j => (z-a) (Fin.natAdd p.degree j)) =
+-        (fun j => z (Fin.natAdd p.degree j) + -u) := by
+-      funext j
+-      change z (Fin.natAdd p.degree j) - a (Fin.natAdd p.degree j) = _
+-      simp [a, Fin.append_right, sub_eq_add_neg]
+-    rw [e₁, e₂]
++      f.compSubConstCLM ℂ a :=
++    reflectedTestPair_advance_second p.test q.test ((n • t : ℝ≥0) : ℝ)
+@@ -142 +163 @@ private theorem word_advance_polynomial_bound {L : Type*} {F : Family L}
+-      simpa only [a, Fin.append_left, Pi.zero_apply, norm_zero] using
++      simpa only [a, shiftSecondBlock, Fin.append_left, norm_zero] using
+@@ -145 +166 @@ private theorem word_advance_polynomial_bound {L : Type*} {F : Family L}
+-      simpa only [a, Fin.append_right, hu] using (show (n : ℝ) * (t : ℝ) ≤ _ from le_rfl)
++      simpa only [a, shiftSecondBlock, Fin.append_right, u, hu] using (show (n : ℝ) * (t : ℝ) ≤ _ from le_rfl)
+@@ -163 +184 @@ private theorem damped_word_tendsto {L : Type*} {F : Family L}
+-    (h : ScalarOSTimeData F) (t : ℝ≥0) (p q : PositiveWord L)
++    (h : ReflectedOSTimeData F) (t : ℝ≥0) (p q : PositiveWord L)
+@@ -202 +223 @@ theorem schwingerPair_advance_sum {L : Type*} (F : Family L)
+-private theorem damped_polynomial_pair_tendsto {L : Type*} {F : Family L} (h : ScalarOSTimeData F)
++private theorem damped_polynomial_pair_tendsto {L : Type*} {F : Family L} (h : ReflectedOSTimeData F)
+@@ -261 +282 @@ open TruthMines.Core.OperatorTheory.OsterwalderSchrader
+-noncomputable def intrinsicShift {L : Type*} {F : Family L} (h : ScalarOSTimeData F)
++noncomputable def intrinsicShift {L : Type*} {F : Family L} (h : ReflectedOSTimeData F)
+@@ -265 +286 @@ noncomputable def intrinsicShift {L : Type*} {F : Family L} (h : ScalarOSTimeDat
+-theorem intrinsicShift_contracts {L : Type*} {F : Family L} (h : ScalarOSTimeData F)
++theorem intrinsicShift_contracts {L : Type*} {F : Family L} (h : ReflectedOSTimeData F)
+@@ -340 +361 @@ open UniformSpace
+-noncomputable def intrinsicRestriction {L : Type*} {F : Family L} (h : ScalarOSTimeData F)
++noncomputable def intrinsicRestriction {L : Type*} {F : Family L} (h : ReflectedOSTimeData F)
+@@ -346 +367 @@ noncomputable def intrinsicRestriction {L : Type*} {F : Family L} (h : ScalarOST
+-noncomputable def intrinsicT {L : Type*} {F : Family L} (h : ScalarOSTimeData F)
++noncomputable def intrinsicT {L : Type*} {F : Family L} (h : ReflectedOSTimeData F)
+@@ -351 +372 @@ noncomputable def intrinsicT {L : Type*} {F : Family L} (h : ScalarOSTimeData F)
+-theorem intrinsicT_q {L : Type*} {F : Family L} (h : ScalarOSTimeData F)
++theorem intrinsicT_q {L : Type*} {F : Family L} (h : ReflectedOSTimeData F)
+@@ -358 +379 @@ theorem intrinsicT_q {L : Type*} {F : Family L} (h : ScalarOSTimeData F)
+-theorem intrinsicT_zero {L : Type*} {F : Family L} (h : ScalarOSTimeData F) :
++theorem intrinsicT_zero {L : Type*} {F : Family L} (h : ReflectedOSTimeData F) :
+@@ -369 +390 @@ theorem intrinsicT_zero {L : Type*} {F : Family L} (h : ScalarOSTimeData F) :
+-theorem intrinsicT_add {L : Type*} {F : Family L} (h : ScalarOSTimeData F) (s t : ℝ≥0) :
++theorem intrinsicT_add {L : Type*} {F : Family L} (h : ReflectedOSTimeData F) (s t : ℝ≥0) :
+@@ -382 +403 @@ theorem intrinsicT_isSelfAdjoint {L : Type*} {F : Family L}
+-    (h : ScalarOSTimeData F) (t : ℝ≥0) : IsSelfAdjoint (intrinsicT h t) := by
++    (h : ReflectedOSTimeData F) (t : ℝ≥0) : IsSelfAdjoint (intrinsicT h t) := by
+@@ -398 +419 @@ theorem intrinsicT_norm {L : Type*} {F : Family L}
+-    (h : ScalarOSTimeData F) (t : ℝ≥0) : ‖intrinsicT h t‖ ≤ 1 := by
++    (h : ReflectedOSTimeData F) (t : ℝ≥0) : ‖intrinsicT h t‖ ≤ 1 := by
+@@ -418 +439 @@ theorem intrinsicT_isPositive {L : Type*} {F : Family L}
+-    (h : ScalarOSTimeData F) (t : ℝ≥0) : (intrinsicT h t).IsPositive := by
++    (h : ReflectedOSTimeData F) (t : ℝ≥0) : (intrinsicT h t).IsPositive := by
+@@ -443,3 +463,0 @@ private theorem continuous_timeVector : Continuous timeVector := by
+-private noncomputable def shiftSecondBlock (n k : ℕ) (t : ℝ) : Fin (n + k) → Euclidean4 :=
+-  Fin.append (fun _ : Fin n => 0) (fun _ : Fin k => timeVector t)
+-
+@@ -456,6 +473,0 @@ private theorem continuous_shiftSecondBlock (n k : ℕ) : Continuous (shiftSecon
+-private theorem reflectedTestPair_advance_second {n k : ℕ} (f : Test n) (g : Test k) (t : ℝ) :
+-    reflectedTestPair timeFlip f (translationTest k (-timeVector t) g) =
+-      (reflectedTestPair timeFlip f g).compSubConstCLM ℂ (shiftSecondBlock n k t) := by
+-  ext x
+-  simp [reflectedTestPair_apply, translationTest_apply, shiftSecondBlock, sub_eq_add_neg]
+-
+@@ -492 +504 @@ open scoped NNReal Topology
+-theorem intrinsicT_cross_q {L : Type*} {F : Family L} (h : ScalarOSTimeData F)
++theorem intrinsicT_cross_q {L : Type*} {F : Family L} (h : ReflectedOSTimeData F)
+@@ -510 +522 @@ theorem intrinsicT_cross_q {L : Type*} {F : Family L} (h : ScalarOSTimeData F)
+-theorem intrinsicT_dist_sq_q {L : Type*} {F : Family L} (h : ScalarOSTimeData F)
++theorem intrinsicT_dist_sq_q {L : Type*} {F : Family L} (h : ReflectedOSTimeData F)
+@@ -525 +537 @@ theorem intrinsicT_dist_sq_q {L : Type*} {F : Family L} (h : ScalarOSTimeData F)
+-theorem intrinsicT_q_continuous {L : Type*} {F : Family L} (h : ScalarOSTimeData F)
++theorem intrinsicT_q_continuous {L : Type*} {F : Family L} (h : ReflectedOSTimeData F)
+@@ -555 +567 @@ theorem intrinsicT_q_continuous {L : Type*} {F : Family L} (h : ScalarOSTimeData
+-private theorem intrinsicT_dist_le {L : Type*} {F : Family L} (h : ScalarOSTimeData F)
++private theorem intrinsicT_dist_le {L : Type*} {F : Family L} (h : ReflectedOSTimeData F)
+@@ -562 +574 @@ private theorem intrinsicT_dist_le {L : Type*} {F : Family L} (h : ScalarOSTimeD
+-theorem intrinsicT_continuous {L : Type*} {F : Family L} (h : ScalarOSTimeData F)
++theorem intrinsicT_continuous {L : Type*} {F : Family L} (h : ReflectedOSTimeData F)
+@@ -590 +602 @@ open scoped NNReal
+-noncomputable def intrinsicVacuum {L : Type*} {F : Family L} (h : ScalarOSTimeData F) :
++noncomputable def intrinsicVacuum {L : Type*} {F : Family L} (h : ReflectedOSTimeData F) :
+@@ -594 +606 @@ noncomputable def intrinsicVacuum {L : Type*} {F : Family L} (h : ScalarOSTimeDa
+-theorem intrinsicT_vacuum {L : Type*} {F : Family L} (h : ScalarOSTimeData F)
++theorem intrinsicT_vacuum {L : Type*} {F : Family L} (h : ReflectedOSTimeData F)
+@@ -599 +611 @@ theorem intrinsicT_vacuum {L : Type*} {F : Family L} (h : ScalarOSTimeData F)
+-theorem intrinsicVacuum_norm {L : Type*} {F : Family L} (h : ScalarOSTimeData F) :
++theorem intrinsicVacuum_norm {L : Type*} {F : Family L} (h : ReflectedOSTimeData F) :
+@@ -614 +626 @@ Spatial E4 is not needed in this theorem. -/
+-theorem intrinsic_time_semigroup_quantization {L : Type*} {F : Family L} (h : ScalarOSTimeData F) :
++theorem intrinsic_time_semigroup_quantization {L : Type*} {F : Family L} (h : ReflectedOSTimeData F) :
+diff --git a/TruthMines/YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/ContinuumSchwingerBridge.lean b/TruthMines/YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/ContinuumSchwingerBridge.lean
+index efbf907f6..bad368e16 100644
+--- a/TruthMines/YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/ContinuumSchwingerBridge.lean
++++ b/TruthMines/YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/ContinuumSchwingerBridge.lean
+@@ -174,2 +174,2 @@ structure WilsonIntrinsicComparison {I L : Type*} (l : Filter I) {F : Family L}
+-    let q := FormDomain.quantize (schwingerForm F h.timeData.reflected)
+-    let Ω := intrinsicVacuum h.timeData
++    let q := FormDomain.quantize (schwingerForm F h.reflectedTimeData.reflected)
++    let Ω := intrinsicVacuum h.reflectedTimeData
+@@ -178 +178 @@ structure WilsonIntrinsicComparison {I L : Type*} (l : Filter I) {F : Family L}
+-      (𝓝 (inner ℂ (q p) (intrinsicT h.timeData t (q r)) - star (inner ℂ Ω (q p)) * inner ℂ Ω (q r)))
++      (𝓝 (inner ℂ (q p) (intrinsicT h.reflectedTimeData t (q r)) - star (inner ℂ Ω (q p)) * inner ℂ Ω (q r)))
+@@ -180,2 +180,2 @@ structure WilsonIntrinsicComparison {I L : Type*} (l : Filter I) {F : Family L}
+-    let q := FormDomain.quantize (schwingerForm F h.timeData.reflected) p
+-    let vac := intrinsicVacuum h.timeData
++    let q := FormDomain.quantize (schwingerForm F h.reflectedTimeData.reflected) p
++    let vac := intrinsicVacuum h.reflectedTimeData
+@@ -199 +199 @@ private theorem wilson_intrinsic_comparison
+-  let q := FormDomain.quantize (schwingerForm F h.timeData.reflected)
++  let q := FormDomain.quantize (schwingerForm F h.reflectedTimeData.reflected)
+@@ -242 +242 @@ private theorem wilson_intrinsic_comparison
+-    have hTime : q (advancePolynomial t g) = intrinsicT h.timeData t (q g) := (intrinsicT_q h.timeData t g).symm
++    have hTime : q (advancePolynomial t g) = intrinsicT h.reflectedTimeData t (q g) := (intrinsicT_q h.reflectedTimeData t g).symm
+@@ -253 +253 @@ structure WilsonIntrinsicOSResult {L : Type*} {F : Family L} (h : ScalarOsterwal
+-  strongly_continuous : ∀ x, Continuous (fun t : ℝ≥0 => intrinsicT h.timeData t x)
++  strongly_continuous : ∀ x, Continuous (fun t : ℝ≥0 => intrinsicT h.reflectedTimeData t x)
+@@ -255 +255 @@ structure WilsonIntrinsicOSResult {L : Type*} {F : Family L} (h : ScalarOsterwal
+-    spectrum ℝ (vacuumRestriction (intrinsicT h.timeData t) (intrinsicVacuum h.timeData)) ⊆
++    spectrum ℝ (vacuumRestriction (intrinsicT h.reflectedTimeData t) (intrinsicVacuum h.reflectedTimeData)) ⊆
+@@ -258,2 +258,2 @@ structure WilsonIntrinsicOSResult {L : Type*} {F : Family L} (h : ScalarOsterwal
+-    ‖vacuumRestriction (intrinsicT h.timeData t) (intrinsicVacuum h.timeData)‖ < 1
+-  no_zero_eigenvalue : ∀ t, Function.Injective (intrinsicT h.timeData t)
++    ‖vacuumRestriction (intrinsicT h.reflectedTimeData t) (intrinsicVacuum h.reflectedTimeData)‖ < 1
++  no_zero_eigenvalue : ∀ t, Function.Injective (intrinsicT h.reflectedTimeData t)
+@@ -287 +287 @@ theorem wilson_lattice_scaling_to_OS_and_same_physical_gap
+-  obtain ⟨h₀, hAdd, hPos, hCont, hΩunit, hΩ⟩ := intrinsic_time_semigroup_quantization h.timeData
++  obtain ⟨h₀, hAdd, hPos, hCont, hΩunit, hΩ⟩ := intrinsic_time_semigroup_quantization h.reflectedTimeData
+@@ -289 +289 @@ theorem wilson_lattice_scaling_to_OS_and_same_physical_gap
+-      spectrum ℝ (vacuumRestriction (intrinsicT h.timeData t) (intrinsicVacuum h.timeData)) ⊆
++      spectrum ℝ (vacuumRestriction (intrinsicT h.reflectedTimeData t) (intrinsicVacuum h.reflectedTimeData)) ⊆
+@@ -291,4 +291,4 @@ theorem wilson_lattice_scaling_to_OS_and_same_physical_gap
+-    PhysicalScaleLimit.physical_gap_of_uniform_samples (intrinsicT h.timeData) h₀ hAdd
+-      (fun t => (hPos t).1) (intrinsicVacuum h.timeData) hΩunit hΩ
+-      (FormDomain.quantize (schwingerForm F h.timeData.reflected))
+-      (FormDomain.denseRange_quantize (schwingerForm F h.timeData.reflected)) a ha ha0
++    PhysicalScaleLimit.physical_gap_of_uniform_samples (intrinsicT h.reflectedTimeData) h₀ hAdd
++      (fun t => (hPos t).1) (intrinsicVacuum h.reflectedTimeData) hΩunit hΩ
++      (FormDomain.quantize (schwingerForm F h.reflectedTimeData.reflected))
++      (FormDomain.denseRange_quantize (schwingerForm F h.reflectedTimeData.reflected)) a ha ha0
+@@ -298 +298 @@ theorem wilson_lattice_scaling_to_OS_and_same_physical_gap
+-    (intrinsicT h.timeData) h₀ hAdd (fun t => (hPos t).1) hCont⟩, hCompare⟩
++    (intrinsicT h.reflectedTimeData) h₀ hAdd (fun t => (hPos t).1) hCont⟩, hCompare⟩
+@@ -300,2 +300,2 @@ theorem wilson_lattice_scaling_to_OS_and_same_physical_gap
+-  let Ω := intrinsicVacuum h.timeData
+-  have hb := (real_spectrum_subset_iff_norm_le (vacuumRestriction (intrinsicT h.timeData t) Ω)
++  let Ω := intrinsicVacuum h.reflectedTimeData
++  have hb := (real_spectrum_subset_iff_norm_le (vacuumRestriction (intrinsicT h.reflectedTimeData t) Ω)
+@@ -312 +312 @@ theorem WilsonIntrinsicOSResult.energy_form_lower_bound
+-    (x : vacuumOrthogonal (intrinsicVacuum h.timeData)) (y : FormDomain.PhysicalHilbert (schwingerForm F h.timeData.reflected))
++    (x : vacuumOrthogonal (intrinsicVacuum h.reflectedTimeData)) (y : FormDomain.PhysicalHilbert (schwingerForm F h.reflectedTimeData.reflected))
+@@ -314,6 +314,6 @@ theorem WilsonIntrinsicOSResult.energy_form_lower_bound
+-      ((t⁻¹ : ℝ) : ℂ) • ((x : FormDomain.PhysicalHilbert (schwingerForm F h.timeData.reflected)) -
+-        intrinsicT h.timeData t.toNNReal x)) (𝓝[>] 0) (𝓝 y)) :
+-    m * ‖(x : FormDomain.PhysicalHilbert (schwingerForm F h.timeData.reflected))‖ ^ 2 ≤
+-      (inner ℂ (x : FormDomain.PhysicalHilbert (schwingerForm F h.timeData.reflected)) y).re :=
+-  PhysicalScaleLimit.energy_form_bound_of_all_time_spectrum (intrinsicT h.timeData) (intrinsicT_isPositive h.timeData)
+-    (intrinsicVacuum h.timeData) (intrinsicT_vacuum h.timeData) m hGap.physical_gap x y hd
++      ((t⁻¹ : ℝ) : ℂ) • ((x : FormDomain.PhysicalHilbert (schwingerForm F h.reflectedTimeData.reflected)) -
++        intrinsicT h.reflectedTimeData t.toNNReal x)) (𝓝[>] 0) (𝓝 y)) :
++    m * ‖(x : FormDomain.PhysicalHilbert (schwingerForm F h.reflectedTimeData.reflected))‖ ^ 2 ≤
++      (inner ℂ (x : FormDomain.PhysicalHilbert (schwingerForm F h.reflectedTimeData.reflected)) y).re :=
++  PhysicalScaleLimit.energy_form_bound_of_all_time_spectrum (intrinsicT h.reflectedTimeData) (intrinsicT_isPositive h.reflectedTimeData)
++    (intrinsicVacuum h.reflectedTimeData) (intrinsicT_vacuum h.reflectedTimeData) m hGap.physical_gap x y hd

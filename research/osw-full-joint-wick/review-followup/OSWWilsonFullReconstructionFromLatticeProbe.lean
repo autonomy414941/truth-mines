@@ -8,13 +8,14 @@ open TruthMines.Core.OperatorTheory.OsterwalderSchrader
 open TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger
 open TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger.Cut
 open TruthMines.Core.MeasureTheory.GaugeTheory
-open OSWForwardTubeFullEndpoint OSWForwardTubeWickUniqueness OSWForwardTubeCoreSpec
+open OSWForwardTubeFullEndpoint OSWForwardTubeWickUniqueness OSWForwardTubeCoreSpec OSWConstructedWickPair
 
 namespace TruthMines.YangMills4DPlaquetteCorrelationLength.InfiniteTransfer
 
 /-- A single conditional path from the original Wilson lattice laws through
 the existing geometric scale theorem to the unique scalar Wightman data
-and the same nonvacuum spectral lower bound. Scale convergence, all-order
+and the same nonvacuum spectral lower bound. The current scale estimates
+apply to all Schwartz tests, including contact terms. Scale convergence, all-order
 Euclidean estimates, two moving moment limits and the uniform physical
 decay estimate are explicit inputs. Nontriviality is not inferred. -/
 theorem wilson_lattice_scaling_to_scalar_Wightman_and_same_physical_energy
@@ -33,7 +34,7 @@ theorem wilson_lattice_scaling_to_scalar_Wightman_and_same_physical_energy
       ‖connectedCorrelation (μ i) n (realizePolynomial (s i) f) (realizePolynomial (s i) f)‖≤
         C*Real.exp (-m*(a i*n))) :
     ∃ h : ScalarOsterwalderSchrader F,WilsonIntrinsicComparison l h β μ law a s ∧
-      ∃ W : ScalarFamily,ScalarWightmanAxioms W ∧ FullWickPair F W ∧
+      ∃ W : ScalarFamily,ScalarWightmanAxioms W ∧ ConstructedWickPair F W ∧
         (∀ V : ScalarTestAssignment,RawFullWickPair F V→V=scalarTestValues W) ∧
         NativeNonvacuumEnergyLowerBound W m := by
   obtain ⟨h,hGap,hComparison⟩ := wilson_lattice_scaling_to_OS_and_same_physical_gap

@@ -11,14 +11,14 @@ namespace OSWForwardTubeMassShell
 energy threshold is 2π times μ. -/
 def energyHalfSpace (μ : ℝ) (A : M→M) : Set M := {p | μ≤A p 0}
 
-def forwardMassShell (μ : ℝ) : Set M := {p | μ≤p 0 ∧ μ^2 ≤ intervalSquare p}
+def forwardMassRegion (μ : ℝ) : Set M := {p | μ≤p 0 ∧ μ^2 ≤ intervalSquare p}
 
 theorem energyHalfSpace_closed (μ : ℝ) {A : M→M} (hA : Continuous A) :
     IsClosed (energyHalfSpace μ A) :=
   isClosed_le continuous_const ((PiLp.continuous_apply 2 _ 0).comp hA)
 
-theorem forwardMassShell_eq (μ : ℝ) (hμ : 0≤μ) :
-    forwardMassShell μ=forwardCone ∩ {p : M | μ^2 ≤ intervalSquare p} := by
+theorem forwardMassRegion_eq (μ : ℝ) (hμ : 0≤μ) :
+    forwardMassRegion μ=forwardCone ∩ {p : M | μ^2 ≤ intervalSquare p} := by
   ext p
   change (μ≤p 0 ∧ μ^2 ≤ intervalSquare p) ↔
     (0≤p 0 ∧ 0 ≤ intervalSquare p) ∧ μ^2 ≤ intervalSquare p
@@ -32,11 +32,11 @@ theorem forwardMassShell_eq (μ : ℝ) (hμ : 0≤μ) :
 
 /-- The geometric support target is independent of the proper
 orthochronous frame; spacetime translations do not change momentum. -/
-theorem forwardMassShell_properLorentz_iff (μ : ℝ) (hμ : 0≤μ)
+theorem forwardMassRegion_properLorentz_iff (μ : ℝ) (hμ : 0≤μ)
     (g : BorchersSchwartzProbe.ProperPoincare) (p : M) :
-    BorchersSchwartzProbe.affineLinear (g:BorchersSchwartzProbe.Affine4) p ∈ forwardMassShell μ ↔
-      p∈forwardMassShell μ := by
-  rw [forwardMassShell_eq μ hμ]
+    BorchersSchwartzProbe.affineLinear (g:BorchersSchwartzProbe.Affine4) p ∈ forwardMassRegion μ ↔
+      p∈forwardMassRegion μ := by
+  rw [forwardMassRegion_eq μ hμ]
   change (BorchersSchwartzProbe.affineLinear (g:BorchersSchwartzProbe.Affine4) p∈forwardCone ∧
       μ^2 ≤ intervalSquare (BorchersSchwartzProbe.affineLinear (g:BorchersSchwartzProbe.Affine4) p)) ↔
     p∈forwardCone ∧ μ^2 ≤ intervalSquare p
@@ -128,12 +128,12 @@ theorem support_above_reparam (μ : ℝ) (f : M→ℂ) (A : M≃L[ℝ]M)
     A.toHomeomorph.toMeasurableEquiv.measurableEmbedding (fun t=>(𝓕 q) t*f t)
   rwa [E,Mv] at hz
 
-theorem forwardMassShell_of_energy_in_frames {μ : ℝ} (hμ : 0<μ)
+theorem forwardMassRegion_of_energy_in_frames {μ : ℝ} (hμ : 0<μ)
     (f : M→ℂ) (hf : MemLp f ∞ volume)
     (hE : VanishesOutside f (energyHalfSpace μ id))
     (hFrames : ∀ (u : Spatial) (hu : dot u u=1) (r : ℝ) (hr : 0<r),
       VanishesOutside (f ∘ (boost u hu r hr.ne' : M→M)) (energyHalfSpace μ id)) :
-    Distribution.dsupport (fun q : ST=>(𝓕 (embeddedCoeff f hf)) q)⊆forwardMassShell μ := by
+    Distribution.dsupport (fun q : ST=>(𝓕 (embeddedCoeff f hf)) q)⊆forwardMassRegion μ := by
   intro p hp
   have h0 := support_subset_of_testSupply f hf (energyHalfSpace_closed μ continuous_id) hE hp
   change μ≤p 0 at h0
@@ -147,5 +147,5 @@ theorem forwardMassShell_of_energy_in_frames {μ : ℝ} (hμ : 0<μ)
   exact (not_lt_of_ge hB) hSep
 
 #print axioms boost_separates_mass_threshold
-#print axioms forwardMassShell_of_energy_in_frames
+#print axioms forwardMassRegion_of_energy_in_frames
 end OSWForwardTubeMassShell

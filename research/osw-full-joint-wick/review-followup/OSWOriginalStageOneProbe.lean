@@ -69,10 +69,6 @@ theorem analytic_realSlice {F : ScalarFamily} (h : CorrectedScalarOSAxioms F) (k
   have hc := correctedPhysicalDensity_analytic h (Nat.succ_pos k) (A a) hor
   exact (hc.comp (A.analyticAt a)).congr (Eventually.of_forall hEq)
 
-private def strictRealPart {k : ℕ} (G : ComplexGaps k → ℂ) (a : RealGaps k) : ℂ := by
-  classical
-  exact if a ∈ strictRealGaps k then G (realIn a) else 0
-
 /-- In every arity, a single holomorphic function on a neighborhood
 of the real chronological relative chamber represents the original OS
 distributions on all ordered tests and satisfies the joint real
@@ -85,28 +81,27 @@ theorem corrected_OSII_theorem_4_1 {F : ScalarFamily} (h : CorrectedScalarOSAxio
       (∀ k, IsOpen (U k) ∧ AnalyticOnNhd ℂ (G k) (U k) ∧
         ∀ a ∈ strictRealGaps k, realIn a ∈ U k) ∧
       (∀ k (f : Test (k+1)), ChronologicalFlat f →
-        Integrable (fun X => strictRealPart (G k) (relativeCoordinates X) * f X) ∧
+        Integrable (fun X => G k (realIn (relativeCoordinates X)) * f X) ∧
           F (k+1) (fun _ => PUnit.unit) f =
-            ∫ X, strictRealPart (G k) (relativeCoordinates X) * f X) ∧
+            ∫ X, G k (realIn (relativeCoordinates X)) * f X) ∧
       ∃ (M B : ℕ) (A C : ℝ), 0 < M ∧ 0 < A ∧ 0 < C ∧
         ∀ k (a : RealGaps k), a ∈ strictRealGaps k →
           ‖G k (realIn a)‖ ≤ A*C^k*(k.factorial:ℝ)^B*
             (relativeActualGrowthFactor (timeCoordinates a) (spaceCoordinates a))^(M*k) := by
   classical
   choose U G hU hGa hGe using fun k => complex_neighborhood (analytic_realSlice h k)
-  have strictPartEq {k : ℕ} (a : RealGaps k) : strictRealPart (G k) a = realSlice h a := by
-    by_cases ha : a ∈ strictRealGaps k
-    · simpa only [strictRealPart, ite_eq_left ha] using (hGe k a ha).2
-    · have ht : ¬ (∀ i, 0 < timeCoordinates a i) := ha
-      simp [strictRealPart, realSlice, actualRealSchwinger, ha, ht]
   obtain ⟨hTest,M,B,A,C,hM,hA,hC,hGrowth⟩ := corrected_OS_real_slice h
   refine ⟨U,G,fun k => ⟨hU k,hGa k,fun a ha => (hGe k a ha).1⟩,?_,?_⟩
   · intro k f hf
-    have hEq : (fun X => strictRealPart (G k) (relativeCoordinates X) * f X) =
+    have hEq : (fun X => G k (realIn (relativeCoordinates X)) * f X) =
         fun X => actualRealSchwinger h (relativeTimes X) (spaceGaps X) * f X := by
       funext X
-      rw [strictPartEq]
-      rfl
+      by_cases hX : StrictMono (fun i => X i 0)
+      · have ht : relativeCoordinates X ∈ strictRealGaps k :=
+          (chronological_iff_positive_relativeTimes X).1 hX
+        rw [(hGe k (relativeCoordinates X) ht).2]
+        rfl
+      · rw [(hf X hX).1, mul_zero, mul_zero]
     simpa only [hEq] using hTest k f hf
   · refine ⟨M,B,A,C,hM,hA,hC,fun k a ha => ?_⟩
     rw [(hGe k a ha).2]
