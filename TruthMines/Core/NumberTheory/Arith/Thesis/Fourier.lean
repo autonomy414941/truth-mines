@@ -6,6 +6,7 @@ module
 public import TruthMines.Core.NumberTheory.Arith.Thesis.LocalHaar
 public import TruthMines.Core.NumberTheory.Arith.Thesis.Psi
 public import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
+import TruthMines.Core.Analysis.UltrametricCompactSupport
 
 /-! # Local Fourier inversion
 
@@ -42,40 +43,11 @@ lemma finite_induction {p : (F → ℂ) → Prop} {f} (hf : (fin w).Test f)
     (ballCase : ∀ (x : F) (a : Fˣ) (z : ℂ),
       p ((closedBall x ‖a.val‖).indicator (fun _ => z))) :
     p f := by
-  have hc : IsCompact (tsupport f) := hf.2
-  obtain ⟨δ,hδ,h⟩ := lebesgue_number_lemma_of_metric hc hf.1.isOpen_fiber
-    (fun x _ => mem_iUnion.mpr ⟨f x,rfl⟩)
-  obtain ⟨a,ha,ha'⟩ := NormedField.exists_norm_lt F hδ
-  let I := {s : Set F // ∃ x z, s = closedBall x ‖a‖ ∧ ∀ y ∈ s, f y = z}
-  let U : I → Set F := Subtype.val
-  have op (i : I) : IsOpen (U i) := by
-    obtain ⟨_,x,z,rfl,-⟩ := i
-    exact (IsUltrametricDist.isClopen_closedBall x ha.ne').isOpen
-  have cover : tsupport f ⊆ ⋃ i, U i := by
-    intro x hx
-    obtain ⟨z,hz⟩ := h x hx
-    exact mem_iUnion.mpr ⟨⟨_, x, z, rfl, fun y hy => hz (closedBall_subset_ball ha' hy)⟩,
-      mem_closedBall_self ha.le⟩
-  obtain ⟨t,ht⟩ := hc.elim_finite_subcover U op cover
-  have disj : Pairwise (fun i j => Disjoint (U i) (U j)) := by
-    rintro ⟨_,x,z,rfl,_⟩ ⟨_,y,z',rfl,_⟩ ne
-    exact (IsUltrametricDist.closedBall_eq_or_disjoint x y ‖a‖).resolve_left
-      (fun he => ne (Subtype.ext he))
-  have he : ∑ i ∈ t, (U i).indicator f = f := by
-    funext y
-    rw [Finset.sum_apply]
-    by_cases hy : f y = 0
-    · simp [indicator,hy]
-    obtain ⟨i,hi,hiy⟩ := mem_iUnion₂.mp (ht (subset_tsupport f hy))
-    rw [Finset.sum_eq_single_of_mem i hi, indicator_of_mem hiy]
-    intro j _ hji
-    exact indicator_of_notMem (fun hj => disjoint_left.mp (disj hji) hj hiy) _
-  rw [← he]
-  apply Finset.sum_induction _ p add zero
-  rintro ⟨_,x,z,rfl,hz⟩ _
-  change p ((closedBall x ‖a‖).indicator f)
-  rw [indicator_congr hz]
-  exact ballCase x (Units.mk0 a (norm_pos_iff.mp ha)) z
+  refine TruthMines.Core.Analysis.ultrametric_compactSupport_induction
+    (fun a : Fˣ => ‖a.val‖) hf.1 hf.2 ?_ zero add ballCase
+  intro δ hδ
+  obtain ⟨a, ha, ha'⟩ := NormedField.exists_norm_lt F hδ
+  exact ⟨Units.mk0 a (norm_pos_iff.mp ha), ha, ha'⟩
 
 end Finite
 

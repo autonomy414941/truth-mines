@@ -92,9 +92,10 @@ theorem koszul (he : e ∈ IsManifold.maximalAtlas I₀ ∞ M) (g : PseudoRieman
     g.koszul cov hc ht p _ _ _ (field_mdifferentiable e he u hp)
       (field_mdifferentiable e he v hp) (field_mdifferentiable e he w hp)
 
-/-- A geometric scalar derivative equals the Fréchet derivative in this chart. -/
+/-- A geometric vector-valued derivative equals the Fréchet derivative in this chart. -/
 theorem rate (he : e ∈ IsManifold.maximalAtlas I₀ ∞ M) {p : M} (hp : p ∈ e.source)
-    (f : M → ℝ) (u : E) : mfderiv I₀ 𝓘(ℝ,ℝ) f p (field e u p) =
+    {Z : Type*} [NormedAddCommGroup Z] [NormedSpace ℝ Z]
+    (f : M → Z) (u : E) : mfderiv I₀ 𝓘(ℝ,Z) f p (field e u p) =
       fderiv ℝ (fun y => f (e.symm y)) (e p) u := by
   let F := fun y => f (e.symm y)
   have hE : MDifferentiableAt I₀ I₀ e p :=
@@ -105,22 +106,22 @@ theorem rate (he : e ∈ IsManifold.maximalAtlas I₀ ∞ M) {p : M} (hp : p ∈
     filter_upwards [e.open_source.mem_nhds hp] with q hq
     exact congrArg f (e.left_inv hq)
   by_cases dF : DifferentiableAt ℝ F (e p)
-  · have md : MDifferentiableAt I₀ 𝓘(ℝ,ℝ) F (e p) := dF.mdifferentiableAt
+  · have md : MDifferentiableAt I₀ 𝓘(ℝ,Z) F (e p) := dF.mdifferentiableAt
     have hEq : (mvfderiv I₀ (F ∘ e) p) (field e u p) =
         (mvfderiv I₀ f p) (field e u p) := by
       unfold mvfderiv
-      rw [eq.mfderiv_eq (I := I₀) (I' := 𝓘(ℝ,ℝ))]
+      rw [eq.mfderiv_eq (I := I₀) (I' := 𝓘(ℝ,Z))]
       rfl
     change (mvfderiv I₀ f p) (field e u p) = fderiv ℝ F (e p) u
     rw [←hEq,mvfderiv_comp p md hE,ContinuousLinearMap.comp_apply]
     change (mvfderiv I₀ F (e p)) (mfderiv I₀ I₀ e p (field e u p)) = _
     rw [push_field e he _ hp,mvfderiv_eq_fderiv]
     rfl
-  · have nd : ¬ MDifferentiableAt I₀ 𝓘(ℝ,ℝ) f p := by
+  · have nd : ¬ MDifferentiableAt I₀ 𝓘(ℝ,Z) f p := by
       intro df
-      have df' : MDifferentiableAt I₀ 𝓘(ℝ,ℝ) f (e.symm (e p)) := (e.left_inv hp).symm ▸ df
+      have df' : MDifferentiableAt I₀ 𝓘(ℝ,Z) f (e.symm (e p)) := (e.left_inv hp).symm ▸ df
       exact dF (df'.comp (e p) hInv).differentiableAt
-    change mfderiv I₀ 𝓘(ℝ,ℝ) f p (field e u p) = fderiv ℝ F (e p) u
+    change mfderiv I₀ 𝓘(ℝ,Z) f p (field e u p) = fderiv ℝ F (e p) u
     rw [mfderiv_zero_of_not_mdifferentiableAt nd,fderiv_zero_of_not_differentiableAt dF]
     rfl
 
