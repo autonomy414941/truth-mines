@@ -26,7 +26,8 @@ variable {V : Type*} [AddCommGroup V] [Module ℚ V]
 
 namespace Descent
 
-variable {q r : QuadraticForm ℚ V}
+variable {W : Type*} [AddCommGroup W] [Module ℚ W]
+  {q : QuadraticForm ℚ V} {r : QuadraticForm ℚ W}
   {P : Frame (realForm q)} {T : Frame (realForm r)}
 
 /-- Real scalar extension in the two even Clifford models. -/

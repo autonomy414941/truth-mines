@@ -23,7 +23,8 @@ open scoped TensorProduct
 
 variable {V : Type*} [AddCommGroup V] [Module ℚ V]
 
-variable {q r : QuadraticForm ℚ V} {P : Frame (realForm q)} {T : Frame (realForm r)}
+variable {W : Type*} [AddCommGroup W] [Module ℚ W]
+  {q : QuadraticForm ℚ V} {r : QuadraticForm ℚ W} {P : Frame (realForm q)} {T : Frame (realForm r)}
 
 /-- Complex structure directly on the scalar extension of the rational space. -/
 def complexStructure (P : Frame (realForm q)) : Module.End ℝ (ℝ ⊗[ℚ] even q) :=

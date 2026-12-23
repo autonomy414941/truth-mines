@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.OddRamifiedKugaSatake.ExactEnd
+public import TruthMines.OddRamifiedKugaSatake.Turn
 public import TruthMines.OddRamifiedKugaSatake.Signature
 public import TruthMines.OddRamifiedKugaSatake.SingleTensor
 public import TruthMines.OddRamifiedKugaSatake.ComplexStructure
@@ -36,20 +37,6 @@ theorem original_v₁ (u : ℚ) : original (ternary u) v₁ = -2 := by
   rw [original_ternary, transfer_apply]
   norm_num [v₁]
 
-theorem negative_push {U : Type*} [AddCommGroup U] [Module ℝ U]
-    {q r : QuadraticForm ℝ U} {P : Frame q} (h : P.NegativeComplement)
-    (g : q.IsometryEquiv r) : (P.push g).NegativeComplement := by
-  intro z hz hx hy
-  have aux (x : U) : QuadraticMap.polar q x (g.symm z) = QuadraticMap.polar r (g x) z := by
-    rw [QuadraticMap.polar, QuadraticMap.polar, ← g.map_app (x + g.symm z), map_add,
-      g.apply_symm_apply, g.map_app, ← g.map_app (g.symm z), g.apply_symm_apply]
-  have hn : g.symm z ≠ 0 := by
-    intro he
-    apply hz
-    rw [← g.apply_symm_apply z, he, map_zero]
-  rw [← g.apply_symm_apply z, g.map_app]
-  exact h _ hn ((aux P.x).trans hx) ((aux P.y).trans hy)
-
 /-- A single rational family with the prescribed odd local factors,
 no rational Kummer embedding, exact real multiplication periods, and
 rational transport of the standard tensor from the changed form. -/
@@ -77,7 +64,7 @@ theorem odd_periods (P : Finset ℕ) (hne : P.Nonempty)
   refine ⟨u, hd, hi, hn, ht, hl, ⟨periodAt u t ha, no_extra ha hs, exact_endomorphisms ha hs⟩,
     Spin.kappa_injective h₁, Spin.kappa_injective h₀, fun D => ?_⟩
   have hx := period_index hp D.toFrame
-  exact ⟨hx, negative_push hx (normalize (ternary u) Weights.principal), D.generated_by_one h₀⟩
+  exact ⟨hx, Frame.push_index hx (normalize (ternary u) Weights.principal), D.generated_by_one h₀⟩
 
 end KS
 
