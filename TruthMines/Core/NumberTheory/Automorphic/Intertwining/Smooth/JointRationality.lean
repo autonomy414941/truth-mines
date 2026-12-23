@@ -46,20 +46,9 @@ private theorem normalizedWeylDenominator_step (w : Equiv.Perm (Fin n))
   inversionRatio_product_step w h ha α (fun z => 1 - (q : ℂ)⁻¹ * z)
 
 theorem normalizedWeylDenominator_ne_zero (w : Equiv.Perm (Fin n))
-    (α : Fin n → ℂˣ) (hα : GenericParameter v α) : normalizedWeylDenominator v w α ≠ 0 := by
+    (α : Fin n → ℂˣ) (hα : WeylPoleFree v w α) : normalizedWeylDenominator v w α ≠ 0 := by
   unfold normalizedWeylDenominator
-  apply Finset.prod_ne_zero_iff.mpr
-  intro p _
-  have hq : (q : ℂ) ≠ 0 := by
-    exact_mod_cast (Nat.zero_lt_one.trans (NumberField.HeightOneSpectrum.one_lt_absNorm v)).ne'
-  intro h
-  have he : 1 = (q : ℂ)⁻¹ * inversionRootRatio w α p := sub_eq_zero.mp h
-  apply hα (w.symm p.val.2) (w.symm p.val.1) p.property.2.ne
-  change inversionRootRatio w α p = (q : ℂ)
-  calc
-    inversionRootRatio w α p = (q : ℂ) * ((q : ℂ)⁻¹ * inversionRootRatio w α p) := by
-      rw [← mul_assoc, mul_inv_cancel₀ hq, one_mul]
-    _ = q := by rw [← he,mul_one]
+  exact Finset.prod_ne_zero_iff.mpr (fun p _ => simplePoleDen_ne_zero v _ (hα p))
 
 private def substituteRatio (p : ℂ[X]) (a b : Fin n) : MvPolynomial Variable ℂ :=
   p.eval₂ MvPolynomial.C (MvPolynomial.X (Sum.inl a) * MvPolynomial.X (Sum.inr b))
@@ -120,13 +109,14 @@ The output is the restriction of the genuine normalized intertwiner. -/
 theorem normalizedWeylCompact_jointRational (U : OpenSubgroup Kv)
     (w : Equiv.Perm (Fin n)) (ψ : rightLevel v U) :
     ∃ P : (Kv ⧸ U.toSubgroup) → MvPolynomial Variable ℂ,
-      ∀ (α : Fin n → ℂˣ) (hα : GenericParameter v α),
-        ∃ f : rightLevel v U, f.val = normalizedWeylCompact v α hα w ψ.val ∧
+      ∀ (α : Fin n → ℂˣ) (hα : WeylPoleFree v w α),
+        normalizedWeylDenominator v w α ≠ 0 ∧
+        ∃ f : rightLevel v U, f.val = normalizedWeylCompactOn v α w hα ψ.val ∧
           ∀ c, rightLevelEval v U f c =
             MvPolynomial.eval (torusCoordinates α) (P c) / normalizedWeylDenominator v w α := by
   obtain ⟨P,hP⟩ := wordAtLevel_jointRational v U (chosenReducedWord w) ψ
-  exact ⟨P,fun α hα => ⟨wordAtLevel v U α (chosenReducedWord w) ψ,
-    (normalizedWeylCompact_at_level v U α hα w ψ).symm,hP α⟩⟩
+  exact ⟨P,fun α hα => ⟨normalizedWeylDenominator_ne_zero v w α hα,
+    wordAtLevel v U α (chosenReducedWord w) ψ, (normalizedWeylCompact_at_level v U α w hα ψ).symm,hP α⟩⟩
 
 end
 

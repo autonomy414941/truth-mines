@@ -34,18 +34,29 @@ theorem genericParameter_weylTwist {α : Fin n → ℂˣ} (hα : GenericParamete
   intro i j hij
   exact hα (w.symm i) (w.symm j) (w.symm.injective.ne hij)
 
-theorem rootDenominator_generic {α : Fin n → ℂˣ} (hα : GenericParameter v α)
-    (h : IsSimpleRoot i j) :
-    1-(q : ℂ)⁻¹*((α i : ℂ)/α j) ≠ 0 := by
-  have hq : (q : ℂ) ≠ 0 := by
-    exact_mod_cast (Nat.zero_lt_one.trans (NumberField.HeightOneSpectrum.one_lt_absNorm v)).ne'
-  intro hz
-  apply hα i j h.lt.ne
-  have hh := sub_eq_zero.mp hz
-  calc
-    (α i : ℂ)/α j = (q : ℂ)*((q : ℂ)⁻¹*((α i : ℂ)/α j)) := by
-      rw [← mul_assoc,mul_inv_cancel₀ hq,one_mul]
-    _ = q := by rw [←hh,mul_one]
+/-- The precise split-pole condition for an individual normalized Weyl map.
+Unrelated root hyperplanes do not impose conditions on this map. -/
+def WeylPoleFree (w : Equiv.Perm (Fin n)) (α : Fin n → ℂˣ) : Prop :=
+  ∀ p : WeylInversion w, inversionRootRatio w α p ≠ (q : ℂ)
+
+theorem GenericParameter.weylPoleFree {α : Fin n → ℂˣ} (hα : GenericParameter v α)
+    (w : Equiv.Perm (Fin n)) : WeylPoleFree v w α := by
+  intro p
+  exact hα (w.symm p.val.2) (w.symm p.val.1) p.property.2.ne
+
+theorem WeylPoleFree.of_chamber {w : Equiv.Perm (Fin n)} {α : Fin n → ℂˣ}
+    (hc : SphericalIntertwiningChamber w α) : WeylPoleFree v w α :=
+  fun p => rootRatio_ne_q_of_norm_lt v _ (hc p)
+
+theorem weylPoleFree_step (w : Equiv.Perm (Fin n)) (h : IsSimpleRoot i j)
+    (ha : w.symm i < w.symm j) (α : Fin n → ℂˣ) (hp : WeylPoleFree v (s*w) α) :
+    WeylPoleFree v w α ∧ (weylTwist w α i : ℂ)/weylTwist w α j ≠ (q : ℂ) := by
+  constructor
+  · intro p
+    simpa only [inversionRatio_step_inl w h ha α p] using
+      hp (simpleMulInversionEquiv w h ha (Sum.inl p))
+  · simpa only [inversionRatio_step_inr w h ha α ()] using
+      hp (simpleMulInversionEquiv w h ha (Sum.inr ()))
 
 def wordAtLevel (U : OpenSubgroup Kv) (α : Fin n → ℂˣ) {w : Equiv.Perm (Fin n)}
     (W : ReducedSimpleWord w) (ψ : rightLevel v U) : rightLevel v U :=
@@ -57,8 +68,8 @@ def wordAtLevel (U : OpenSubgroup Kv) (α : Fin n → ℂˣ) {w : Equiv.Perm (Fi
 
 theorem wordAtLevel_rational (U : OpenSubgroup Kv) (S : Set ℂ) (hS : ∀ t ∈ S, t ≠ 0)
     (α : Fin n → ℂˣ) (e : Fin n → ℕ)
-    (hgen : ∀ t ∈ S, GenericParameter v (parameterCurve α e t))
-    {w : Equiv.Perm (Fin n)} (W : ReducedSimpleWord w) (ψ : rightLevel v U)
+    {w : Equiv.Perm (Fin n)} (W : ReducedSimpleWord w)
+    (hgen : ∀ t ∈ S, WeylPoleFree v w (parameterCurve α e t)) (ψ : rightLevel v U)
     (c : Kv ⧸ U.toSubgroup) :
     RationalOn S (fun t => rightLevelEval v U (wordAtLevel v U (parameterCurve α e t) W ψ) c) := by
   induction W generalizing c with
@@ -70,10 +81,10 @@ theorem wordAtLevel_rational (U : OpenSubgroup Kv) (S : Set ℂ) (hS : ∀ t ∈
       weylTwist w (parameterCurve α e t) j
     have hz : RationalOn S z := parameterCurve_ratio S hS α e (w.symm i) (w.symm j)
     have hpole (t : ℂ) (ht : t ∈ S) : 1-(q : ℂ)⁻¹*z t ≠ 0 :=
-      rootDenominator_generic v (genericParameter_weylTwist v (hgen t ht) w) h
+      simplePoleDen_ne_zero v (z t) (weylPoleFree_step v w h ha _ (hgen t ht)).2
     exact normalizedRootAtLevel_rational v h U (rootCutoffLevel v h U)
       (rootCutoffLevel_spec v h U) S (fun t => wordAtLevel v U (parameterCurve α e t) P ψ)
-      ih z hz hpole c
+      (ih (fun t ht => (weylPoleFree_step v w h ha _ (hgen t ht)).1)) z hz hpole c
 
 def sphericalRootProduct (w : Equiv.Perm (Fin n)) (α : Fin n → ℂˣ) : ℂ :=
   ∏ p : WeylInversion w, gindikinKarpelevichFactor v (inversionRootRatio w α p)
@@ -99,7 +110,7 @@ theorem wordAtLevel_agrees_haarintegral (U : OpenSubgroup Kv) (α : Fin n → �
     change ψ.val = compactPictureEquiv v α ((compactPictureEquiv v α).symm ψ.val)
     simp
   | @step w i j h ha P ih =>
-    let hp := fullChamber_step α w h ha hc
+    let hp := sphericalIntertwiningChamber_step α w h ha hc
     let β := weylTwist w α
     let r : ℂ := (β i : ℂ)/β j
     let wψ := wordAtLevel v U α P ψ
@@ -120,15 +131,15 @@ theorem wordAtLevel_agrees_haarintegral (U : OpenSubgroup Kv) (α : Fin n → �
 /-- Every reduced word is the same rationally normalized map on each compact
 level, by equality with one actual Haar integral in a common chamber. -/
 theorem wordAtLevel_independent (U : OpenSubgroup Kv) (α : Fin n → ℂˣ)
-    (hα : GenericParameter v α) {w : Equiv.Perm (Fin n)} (W W' : ReducedSimpleWord w)
+    {w : Equiv.Perm (Fin n)} (hα : WeylPoleFree v w α) (W W' : ReducedSimpleWord w)
     (ψ : rightLevel v U) : wordAtLevel v U α W ψ = wordAtLevel v U α W' ψ := by
   let A := parameterCurve α descentExponents
-  let S : Set ℂ := {t | t ≠ 0 ∧ GenericParameter v (A t)}
+  let S : Set ℂ := {t | t ≠ 0 ∧ WeylPoleFree v w (A t)}
   have hS (t : ℂ) (ht : t ∈ S) : t ≠ 0 := ht.1
-  have hgen (t : ℂ) (ht : t ∈ S) : GenericParameter v (A t) := ht.2
+  have hgen (t : ℂ) (ht : t ∈ S) : WeylPoleFree v w (A t) := ht.2
   obtain ⟨ε,hε,hcut⟩ := exists_full_curve_chamber v α
   let D : Set ℂ := {t | t ≠ 0 ∧ ‖t‖ < ε}
-  have hDS : D ⊆ S := fun t ht => ⟨ht.1,(hcut t ht.1 ht.2).2⟩
+  have hDS : D ⊆ S := fun t ht => ⟨ht.1,((hcut t ht.1 ht.2).2).weylPoleFree v w⟩
   have h1 : (1 : ℂ) ∈ S := by
     refine ⟨one_ne_zero,?_⟩
     simpa only [A,parameterCurve_one] using hα
@@ -143,8 +154,8 @@ theorem wordAtLevel_independent (U : OpenSubgroup Kv) (α : Fin n → ℂˣ)
       wordAtLevel_agrees_haarintegral v U (A t) W' hc ψ]
   apply rightLevelEval_injective
   funext c
-  have hh := (wordAtLevel_rational v U S hS α descentExponents hgen W ψ c).unique_from
-    (wordAtLevel_rational v U S hS α descentExponents hgen W' ψ c)
+  have hh := (wordAtLevel_rational v U S hS α descentExponents W hgen ψ c).unique_from
+    (wordAtLevel_rational v U S hS α descentExponents W' hgen ψ c)
     (puncturedDisk_infinite ε hε) hDS
     (fun t ht => congrArg (fun f => rightLevelEval v U f c) (hD t ht)) 1 h1
   simpa only [parameterCurve_one] using hh
@@ -167,20 +178,20 @@ local notation "Kv" => finitePlaceIntegralSubgroup n v
 local notation "s" => Equiv.swap i j
 
 /-- Compose the actual normalized simple intertwining maps along a reduced word. -/
-def normalizedWordMap (α : Fin n → ℂˣ) (hα : GenericParameter v α)
+def normalizedWordMap (α : Fin n → ℂˣ)
     {w : Equiv.Perm (Fin n)} (W : ReducedSimpleWord w) :
-    (unramifiedPrincipalSeries v α).IntertwiningMap
+    WeylPoleFree v w α → (unramifiedPrincipalSeries v α).IntertwiningMap
       (unramifiedPrincipalSeries v (weylTwist w α)) :=
   match W with
-  | .one => Representation.IntertwiningMap.id (unramifiedPrincipalSeries v α)
-  | .step w h _ P =>
-    (genuineNormalizedSimple v h (weylTwist w α) (genericParameter_weylTwist v hα w)).comp
-      (normalizedWordMap α hα P)
+  | .one => fun _ => Representation.IntertwiningMap.id (unramifiedPrincipalSeries v α)
+  | .step w h ha P => fun hp =>
+    let hs := weylPoleFree_step v w h ha α hp
+    (genuineNormalizedSimple v h (weylTwist w α) hs.2).comp (normalizedWordMap α P hs.1)
 
 private theorem normalizedWordMap_compact (U : OpenSubgroup Kv) (α : Fin n → ℂˣ)
-    (hα : GenericParameter v α) {w : Equiv.Perm (Fin n)} (W : ReducedSimpleWord w)
+    {w : Equiv.Perm (Fin n)} (W : ReducedSimpleWord w) (hα : WeylPoleFree v w α)
     (ψ : rightLevel v U) :
-    compactPictureEquiv v (weylTwist w α) (normalizedWordMap v α hα W (compactExtend v α ψ.val)) =
+    compactPictureEquiv v (weylTwist w α) (normalizedWordMap v α W hα (compactExtend v α ψ.val)) =
       (wordAtLevel v U α W ψ).val := by
   induction W with
   | one =>
@@ -189,15 +200,15 @@ private theorem normalizedWordMap_compact (U : OpenSubgroup Kv) (α : Fin n → 
   | @step w i j h ha P ih =>
     let b := weylTwist w α
     let c := weylTwist (Equiv.swap i j) b
+    let hs := weylPoleFree_step v w h ha α hα
     change compactPictureEquiv v c
-      (genuineNormalizedSimple v h b (genericParameter_weylTwist v hα w)
-        (normalizedWordMap v α hα P (compactExtend v α ψ.val))) = _
-    rw [genuineNormalizedSimple_compact,ih]
+      (genuineNormalizedSimple v h b hs.2 (normalizedWordMap v α P hs.1 (compactExtend v α ψ.val))) = _
+    rw [genuineNormalizedSimple_compact,ih hs.1]
     exact rootCompactFn_from_level v h _ U _ _ (wordAtLevel v U α P ψ)
 
-theorem normalizedWordMap_independent (α : Fin n → ℂˣ) (hα : GenericParameter v α)
-    {w : Equiv.Perm (Fin n)} (W W' : ReducedSimpleWord w) :
-    normalizedWordMap v α hα W = normalizedWordMap v α hα W' := by
+theorem normalizedWordMap_independent (α : Fin n → ℂˣ)
+    {w : Equiv.Perm (Fin n)} (hα : WeylPoleFree v w α) (W W' : ReducedSimpleWord w) :
+    normalizedWordMap v α W hα = normalizedWordMap v α W' hα := by
   apply DFunLike.ext _ _
   intro f
   let E := compactPictureEquiv v α
@@ -209,61 +220,75 @@ theorem normalizedWordMap_independent (α : Fin n → ℂˣ) (hα : GenericParam
   calc
     _ = (wordAtLevel v U α W f').val :=
       (congrArg (fun f₀ => compactPictureEquiv v (weylTwist w α)
-        (normalizedWordMap v α hα W f₀)) hf.symm).trans (normalizedWordMap_compact v U α hα W f')
+        (normalizedWordMap v α W hα f₀)) hf.symm).trans (normalizedWordMap_compact v U α W hα f')
     _ = (wordAtLevel v U α W' f').val :=
       congrArg Subtype.val (wordAtLevel_independent v U α hα W W' f')
     _ = _ :=
-      (normalizedWordMap_compact v U α hα W' f').symm.trans
+      (normalizedWordMap_compact v U α W' hα f').symm.trans
         (congrArg (fun f₀ => compactPictureEquiv v (weylTwist w α)
-          (normalizedWordMap v α hα W' f₀)) hf)
+          (normalizedWordMap v α W' hα f₀)) hf)
 
 def chosenReducedWord (w : Equiv.Perm (Fin n)) : ReducedSimpleWord w :=
   Classical.choice (reducedSimpleWord_exists w)
 
-/-- The genuine normalized smooth Weyl intertwiner, independent of all word choices. -/
+/-- The genuine normalized smooth Weyl intertwiner on the nonpole domain
+for the particular Weyl element, independent of the reduced word. -/
+def normalizedWeylMapOn (α : Fin n → ℂˣ) (w : Equiv.Perm (Fin n))
+    (hα : WeylPoleFree v w α) : (unramifiedPrincipalSeries v α).IntertwiningMap
+      (unramifiedPrincipalSeries v (weylTwist w α)) :=
+  normalizedWordMap v α (chosenReducedWord w) hα
+
+/-- The same operator on the uniform parameter domain for the full Weyl action. -/
 def normalizedWeylMap (α : Fin n → ℂˣ) (hα : GenericParameter v α) (w : Equiv.Perm (Fin n)) :
     (unramifiedPrincipalSeries v α).IntertwiningMap
       (unramifiedPrincipalSeries v (weylTwist w α)) :=
-  normalizedWordMap v α hα (chosenReducedWord w)
+  normalizedWeylMapOn v α w (hα.weylPoleFree v w)
 
 theorem normalizedWeylMap_one (α : Fin n → ℂˣ) (hα : GenericParameter v α) :
     normalizedWeylMap v α hα (1 : Equiv.Perm (Fin n)) =
       Representation.IntertwiningMap.id (unramifiedPrincipalSeries v α) :=
-  normalizedWordMap_independent v α hα (chosenReducedWord 1) ReducedSimpleWord.one
+  normalizedWordMap_independent v α (hα.weylPoleFree v 1) (chosenReducedWord 1) ReducedSimpleWord.one
 
 theorem normalizedWeylMap_step (α : Fin n → ℂˣ) (hα : GenericParameter v α)
     (w : Equiv.Perm (Fin n)) (h : IsSimpleRoot i j) (ha : w.symm i < w.symm j) :
     normalizedWeylMap v α hα (s*w) =
-      (genuineNormalizedSimple v h (weylTwist w α) (genericParameter_weylTwist v hα w)).comp
+      (genuineNormalizedSimple v h (weylTwist w α) ((genericParameter_weylTwist v hα w) i j h.lt.ne)).comp
         (normalizedWeylMap v α hα w) :=
-  normalizedWordMap_independent v α hα (chosenReducedWord (s*w))
+  normalizedWordMap_independent v α (hα.weylPoleFree v (s*w)) (chosenReducedWord (s*w))
     (ReducedSimpleWord.step w h ha (chosenReducedWord w))
 
-theorem normalizedWeylMap_eq_integral (α : Fin n → ℂˣ) (hα : GenericParameter v α)
+/-- The actual Haar formula on the entire chamber for this Weyl element;
+noninverted roots are not subject to any genericity hypothesis. -/
+theorem normalizedWeylMap_eq_integral (α : Fin n → ℂˣ)
     (w : Equiv.Perm (Fin n)) (hc : SphericalIntertwiningChamber w α)
     (f : UnramifiedPrincipalSeriesSpace v α) :
-    normalizedWeylMap v α hα w f =
+    normalizedWeylMapOn v α w (WeylPoleFree.of_chamber v hc) f =
       (sphericalRootProduct v w α)⁻¹ • (fullStandardIntertwiningMap v α w hc f) := by
   let ψ := compactPictureEquiv v α f
   let U := compactStabilizer v ψ
   let f' := compactStabilizerElement v ψ
   let W := chosenReducedWord w
+  let hα := WeylPoleFree.of_chamber v hc
   have hf : compactExtend v α f'.val = f := (compactPictureEquiv v α).symm_apply_apply f
   apply (compactPictureEquiv v (weylTwist w α)).injective
-  change compactPictureEquiv v (weylTwist w α) (normalizedWordMap v α hα W f) = _
-  have hh : compactPictureEquiv v (weylTwist w α) (normalizedWordMap v α hα W f) =
+  change compactPictureEquiv v (weylTwist w α) (normalizedWordMap v α W hα f) = _
+  have hh : compactPictureEquiv v (weylTwist w α) (normalizedWordMap v α W hα f) =
       (wordAtLevel v U α W f').val :=
     (congrArg (fun f₀ => compactPictureEquiv v (weylTwist w α)
-      (normalizedWordMap v α hα W f₀)) hf.symm).trans (normalizedWordMap_compact v U α hα W f')
+      (normalizedWordMap v α W hα f₀)) hf.symm).trans (normalizedWordMap_compact v U α W hα f')
   rw [hh,wordAtLevel_agrees_haarintegral v U α W hc f',hf,map_smul]
+
+/-- The fixed compact coordinates of the individual nonpole operator. -/
+def normalizedWeylCompactOn (α : Fin n → ℂˣ) (w : Equiv.Perm (Fin n))
+    (hα : WeylPoleFree v w α) : compactPictureSpace (n := n) v →ₗ[ℂ] compactPictureSpace (n := n) v :=
+  ((compactPictureEquiv v (weylTwist w α)).toLinearMap.comp
+    (normalizedWeylMapOn v α w hα).toLinearMap).comp (compactPictureEquiv v α).symm.toLinearMap
 
 /-- Parameter-independent compact coordinates make full Weyl composition a
 literal equality of linear maps on one space. -/
 def normalizedWeylCompact (α : Fin n → ℂˣ) (hα : GenericParameter v α)
     (w : Equiv.Perm (Fin n)) : compactPictureSpace (n := n) v →ₗ[ℂ] compactPictureSpace (n := n) v :=
-  ((compactPictureEquiv v (weylTwist w α)).toLinearMap.comp
-    (normalizedWeylMap v α hα w).toLinearMap).comp
-      (compactPictureEquiv v α).symm.toLinearMap
+  normalizedWeylCompactOn v α w (hα.weylPoleFree v w)
 
 theorem normalizedWeylCompact_step (α : Fin n → ℂˣ) (hα : GenericParameter v α)
     (w : Equiv.Perm (Fin n)) (h : IsSimpleRoot i j) (ha : w.symm i < w.symm j) :
@@ -279,16 +304,16 @@ theorem normalizedWeylCompact_step (α : Fin n → ℂˣ) (hα : GenericParamete
           (normalizedWeylMap v α hα w ((compactPictureEquiv v α).symm f)))
   rw [normalizedWeylMap_step v α hα w h ha]
   exact genuineNormalizedSimple_compact v h (weylTwist w α)
-    (genericParameter_weylTwist v hα w) _
+    ((genericParameter_weylTwist v hα w) i j h.lt.ne) _
 
 /-- Its finite-level representative is the continued word on precisely that
 level, with no change to the fixed compact identification. -/
 theorem normalizedWeylCompact_at_level (U : OpenSubgroup Kv)
-    (α : Fin n → ℂˣ) (hα : GenericParameter v α) (w : Equiv.Perm (Fin n))
+    (α : Fin n → ℂˣ) (w : Equiv.Perm (Fin n)) (hα : WeylPoleFree v w α)
     (ψ : rightLevel v U) :
-    normalizedWeylCompact v α hα w ψ.val =
+    normalizedWeylCompactOn v α w hα ψ.val =
       (wordAtLevel v U α (chosenReducedWord w) ψ).val := by
-  exact normalizedWordMap_compact v U α hα (chosenReducedWord w) ψ
+  exact normalizedWordMap_compact v U α (chosenReducedWord w) hα ψ
 
 end
 

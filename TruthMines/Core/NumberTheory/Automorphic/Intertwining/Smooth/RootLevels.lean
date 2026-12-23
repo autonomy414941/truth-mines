@@ -34,38 +34,54 @@ local notation "Bv" => upperBorel (F := Fv) n
 local notation "q" => v.asIdeal.absNorm
 local notation "s" => Equiv.swap i j
 
-private theorem puncturedUnitDisk_infinite : ({z : ℂ | z ≠ 0 ∧ ‖z‖ < 1} : Set ℂ).Infinite := by
-  let f (k : ℕ) : ℂ := (((1/2 : ℝ)^(k+1) : ℝ) : ℂ)
+theorem puncturedDisk_infinite (ε : ℝ) (hε : 0 < ε) :
+    ({z : ℂ | z ≠ 0 ∧ ‖z‖ < ε} : Set ℂ).Infinite := by
+  let f (k : ℕ) : ℂ := ((ε*(1/2 : ℝ)^(k+1) : ℝ) : ℂ)
   have hd : StrictAnti (fun k : ℕ => (1/2 : ℝ)^k) :=
     pow_right_strictAnti₀ (by norm_num) (by norm_num)
   have hi : Function.Injective f := by
     intro a b hab
-    have he : (1/2 : ℝ)^(a+1) = (1/2 : ℝ)^(b+1) := Complex.ofReal_injective hab
-    exact Nat.add_right_cancel (hd.injective he)
+    have he : ε*(1/2 : ℝ)^(a+1) = ε*(1/2 : ℝ)^(b+1) := Complex.ofReal_injective hab
+    exact Nat.add_right_cancel (hd.injective (mul_left_cancel₀ hε.ne' he))
   apply (Set.infinite_range_of_injective hi).mono
   rintro _ ⟨k,rfl⟩
-  have hp : 0 < (1/2 : ℝ)^(k+1) := by positivity
+  have hp : 0 < ε*(1/2 : ℝ)^(k+1) := mul_pos hε (by positivity)
   constructor
-  · change ((((1/2:ℝ)^(k+1):ℝ):ℂ)) ≠ 0
+  · change (((ε*(1/2:ℝ)^(k+1):ℝ):ℂ)) ≠ 0
     exact_mod_cast hp.ne'
-  · change ‖(((1/2:ℝ)^(k+1):ℝ):ℂ)‖ < 1
+  · change ‖(((ε*(1/2:ℝ)^(k+1):ℝ):ℂ))‖ < ε
     rw [Complex.norm_real,Real.norm_of_nonneg hp.le]
+    apply mul_lt_of_lt_one_right hε
     simpa only [pow_zero] using hd (Nat.zero_lt_succ k)
 
-theorem simplePoleDen_ne_zero_of_norm_lt (z : ℂ) (hz : ‖z‖ < 1) :
-    1-(q : ℂ)⁻¹*z ≠ 0 := by
+theorem rootRatio_ne_q_of_norm_lt (z : ℂ) (hz : ‖z‖ < 1) : z ≠ (q : ℂ) := by
   intro h
-  have hx := congrArg norm (sub_eq_zero.mp h)
-  have hq : 1 ≤ (q : ℝ) := by exact_mod_cast (Nat.zero_lt_one.trans (NumberField.HeightOneSpectrum.one_lt_absNorm v))
-  rw [norm_one,norm_mul,norm_inv,Complex.norm_natCast] at hx
-  exact hz.not_ge (hx ▸ mul_le_of_le_one_left (norm_nonneg z) (inv_le_one_of_one_le₀ hq))
+  have hq : 1 ≤ (q : ℝ) := by
+    exact_mod_cast (Nat.zero_lt_one.trans (NumberField.HeightOneSpectrum.one_lt_absNorm v))
+  rw [h,Complex.norm_natCast] at hz
+  exact hz.not_ge hq
+
+/-- The split simple-root denominator is nonzero exactly off its stated pole. -/
+theorem simplePoleDen_ne_zero (z : ℂ) (hz : z ≠ (q : ℂ)) : 1-(q : ℂ)⁻¹*z ≠ 0 := by
+  have hq : (q : ℂ) ≠ 0 := by
+    exact_mod_cast (Nat.zero_lt_one.trans (NumberField.HeightOneSpectrum.one_lt_absNorm v)).ne'
+  intro h
+  apply hz
+  have he := sub_eq_zero.mp h
+  calc
+    z = (q : ℂ)*((q : ℂ)⁻¹*z) := by rw [← mul_assoc,mul_inv_cancel₀ hq,one_mul]
+    _ = _ := by rw [←he,mul_one]
+
+theorem simplePoleDen_ne_zero_of_norm_lt (z : ℂ) (hz : ‖z‖ < 1) :
+    1-(q : ℂ)⁻¹*z ≠ 0 :=
+  simplePoleDen_ne_zero v z (rootRatio_ne_q_of_norm_lt v z hz)
 
 theorem polyUnique_of_small_normalized (p p' : ℂ[X])
     (h : ∀ z : ℂ, z ≠ 0 → ‖z‖ < 1 →
       p.eval z/(1-(q : ℂ)⁻¹*z) = p'.eval z/(1-(q : ℂ)⁻¹*z)) :
     p = p' := by
   apply p.eq_of_infinite_eval_eq p'
-  apply puncturedUnitDisk_infinite.mono
+  apply (puncturedDisk_infinite 1 zero_lt_one).mono
   intro z hz
   have hd := simplePoleDen_ne_zero_of_norm_lt v z hz.2
   exact mul_right_cancel₀ hd ((div_eq_div_iff hd hd).1 (h z hz.1 hz.2))

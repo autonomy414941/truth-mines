@@ -74,33 +74,34 @@ private theorem rootCompactLinear_spherical (h : IsSimpleRoot i j) (z : ℂ)
   rw [rootNormalizedAt,hpoly,eval_sub,eval_mul,eval_C,eval_one,eval_X,div_self hd]
 
 private theorem genuineNormalizedSimple_spherical (h : IsSimpleRoot i j) (α : Fin n → ℂˣ)
-    (hα : GenericParameter v α) :
+    (hα : (α i : ℂ)/α j ≠ (q : ℂ)) :
     genuineNormalizedSimple v h α hα (normalizedSphericalVector v α).val =
       (normalizedSphericalVector v (weylTwist (Equiv.swap i j) α)).val := by
   apply (compactPictureEquiv v (weylTwist (Equiv.swap i j) α)).injective
   rw [genuineNormalizedSimple_compact,compactPictureEquiv_spherical,compactPictureEquiv_spherical]
-  exact rootCompactLinear_spherical v h _ (rootDenominator_generic v hα h)
+  exact rootCompactLinear_spherical v h _ (simplePoleDen_ne_zero v _ hα)
 
 private theorem normalizedWordMap_spherical (α : Fin n → ℂˣ)
-    (hα : GenericParameter v α) {w : Equiv.Perm (Fin n)} (W : ReducedSimpleWord w) :
-    normalizedWordMap v α hα W (normalizedSphericalVector v α).val =
+    {w : Equiv.Perm (Fin n)} (W : ReducedSimpleWord w) (hα : WeylPoleFree v w α) :
+    normalizedWordMap v α W hα (normalizedSphericalVector v α).val =
       (normalizedSphericalVector v (weylTwist w α)).val := by
   induction W with
   | one => rfl
   | @step w i j h ha P ih =>
-    change genuineNormalizedSimple v h (weylTwist w α) (genericParameter_weylTwist v hα w)
-      (normalizedWordMap v α hα P (normalizedSphericalVector v α).val) = _
-    rw [ih]
-    exact genuineNormalizedSimple_spherical v h (weylTwist w α) (genericParameter_weylTwist v hα w)
+    let hs := weylPoleFree_step v w h ha α hα
+    change genuineNormalizedSimple v h (weylTwist w α) hs.2
+      (normalizedWordMap v α P hs.1 (normalizedSphericalVector v α).val) = _
+    rw [ih hs.1]
+    exact genuineNormalizedSimple_spherical v h (weylTwist w α) hs.2
 
 /-- The normalized operator sends the actual unit-normalized hyperspecial
 vector to the corresponding vector for the twisted parameter, even outside
 its original convergence chamber. -/
-theorem normalizedWeylMap_spherical (α : Fin n → ℂˣ) (hα : GenericParameter v α)
-    (w : Equiv.Perm (Fin n)) :
-    normalizedWeylMap v α hα w (normalizedSphericalVector v α).val =
+theorem normalizedWeylMapOn_spherical (α : Fin n → ℂˣ) (w : Equiv.Perm (Fin n))
+    (hα : WeylPoleFree v w α) :
+    normalizedWeylMapOn v α w hα (normalizedSphericalVector v α).val =
       (normalizedSphericalVector v (weylTwist w α)).val :=
-  normalizedWordMap_spherical v α hα (chosenReducedWord w)
+  normalizedWordMap_spherical v α (chosenReducedWord w) hα
 
 end
 

@@ -228,12 +228,6 @@ def rankOneTwoValues (q r : ℂ) : Matrix (Fin 2) (Fin 2) ℂ := fun i j =>
   (if i = 0 then (if j = 0 then (q-1)*r else q*(1-r))
   else (if j = 0 then 1-r else q-1)) / (q-r)
 
-theorem rankOneTwoValues_at_one (q : ℂ) (hq₁ : q ≠ 1) :
-    rankOneTwoValues q 1 = 1 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [rankOneTwoValues,sub_ne_zero.mpr hq₁]
-
 theorem rankOneTwoValues_inverse (q r : ℂ) (hq : q ≠ 0) (hr : r ≠ 0)
     (hp : r ≠ q) (hz : r ≠ q⁻¹) :
     rankOneTwoValues q r * rankOneTwoValues q r⁻¹ = 1 := by
@@ -270,16 +264,6 @@ local notation "K₂" => finitePlaceIntegralSubgroup 2 v
 local notation "q" => v.asIdeal.absNorm
 local notation "H₁" => rankTwoOpenLevel v 1
 
-private theorem rankTwoPoleDen (z : ℂ) (hz : z ≠ (q : ℂ)) : 1-(q : ℂ)⁻¹*z ≠ 0 := by
-  have hq : (q : ℂ) ≠ 0 := by
-    exact_mod_cast (Nat.zero_lt_one.trans (NumberField.HeightOneSpectrum.one_lt_absNorm v)).ne'
-  intro h
-  apply hz
-  have he := sub_eq_zero.mp h
-  calc
-    z = (q : ℂ)*((q : ℂ)⁻¹*z) := by rw [← mul_assoc,mul_inv_cancel₀ hq,one_mul]
-    _ = _ := by rw [←he,mul_one]
-
 private theorem nonpole_small (z : ℂ) (hz : ‖z‖ < 1) :
     1-z ≠ 0 ∧ z ≠ (q : ℂ) := by
   constructor
@@ -308,7 +292,7 @@ theorem numerator_at_first (L : ℕ) (hL : StableCompactLevel v rankTwoSimple H�
   rw [hI.1,gindikinKarpelevichFactor]
   simp only [eval_add,eval_mul,eval_C,eval_X,eval_sub,eval_one]
   obtain ⟨hd,hq⟩ := nonpole_small v z hr
-  field_simp [hd,rankTwoPoleDen v z hq]
+  field_simp [hd,simplePoleDen_ne_zero v z hq]
   ring
 
 theorem numerator_at_second (L : ℕ) (hL : StableCompactLevel v rankTwoSimple H₁ L)
@@ -328,7 +312,7 @@ theorem numerator_at_second (L : ℕ) (hL : StableCompactLevel v rankTwoSimple H
   rw [hI.2,gindikinKarpelevichFactor]
   simp only [eval_add,eval_mul,eval_C,eval_X,eval_sub,eval_one]
   obtain ⟨hd,hq⟩ := nonpole_small v z hr
-  field_simp [hd,rankTwoPoleDen v z hq]
+  field_simp [hd,simplePoleDen_ne_zero v z hq]
   ring
 
 theorem normalizedRoot_flag_matrix (L : ℕ) (hL : StableCompactLevel v rankTwoSimple H₁ L)
@@ -337,7 +321,7 @@ theorem normalizedRoot_flag_matrix (L : ℕ) (hL : StableCompactLevel v rankTwoS
       rankOneTwoValues q z *ᵥ flagValues v ψ := by
   have hq : (q : ℂ) ≠ 0 := by
     exact_mod_cast (Nat.zero_lt_one.trans (NumberField.HeightOneSpectrum.one_lt_absNorm v)).ne'
-  have hd := rankTwoPoleDen v z hz
+  have hd := simplePoleDen_ne_zero v z hz
   have hqz : (q : ℂ)-z ≠ 0 := sub_ne_zero.mpr hz.symm
   have hds : 1-(q : ℂ)⁻¹*z = ((q : ℂ)-z)/(q : ℂ) := by field_simp [hq]
   funext k

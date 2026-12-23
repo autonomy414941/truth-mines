@@ -226,19 +226,6 @@ private theorem normalizedRoot_translation_small (h : IsSimpleRoot i j)
     (fullSimpleIntertwiningMap v α h hr (compactExtend v α (compactTranslation v α g ψ.val))) = _
   rw [compactExtend_compactTranslation,(fullSimpleIntertwiningMap v α h hr).isIntertwining]
 
-private theorem denominator_ne_of_generic (α : Fin n → ℂˣ) (hg : GenericParameter v α)
-    (h : IsSimpleRoot i j) :
-    1-(q : ℂ)⁻¹*((α i : ℂ)/α j) ≠ 0 := by
-  have hq : (q : ℂ) ≠ 0 := by
-    exact_mod_cast (Nat.zero_lt_one.trans (NumberField.HeightOneSpectrum.one_lt_absNorm v)).ne'
-  intro hz
-  apply hg i j h.lt.ne
-  have hh := sub_eq_zero.mp hz
-  calc
-    (α i : ℂ)/α j = (q : ℂ)*((q : ℂ)⁻¹*((α i : ℂ)/α j)) := by
-      rw [← mul_assoc,mul_inv_cancel₀ hq,one_mul]
-    _ = q := by rw [← hh,mul_one]
-
 private theorem parameterCurve_weylTwist (α : Fin n → ℂˣ) (e : Fin n → ℕ)
     (t : ℂ) (w : Equiv.Perm (Fin n)) :
     parameterCurve (weylTwist w α) (e ∘ w.symm) t = weylTwist w (parameterCurve α e t) := by
@@ -247,20 +234,20 @@ private theorem parameterCurve_weylTwist (α : Fin n → ℂˣ) (e : Fin n → �
 
 /-- Rational continuation of the true compact intertwining relation applies to
 every element of the local group, not only to the maximal compact subgroup. -/
-theorem normalizedRoot_translation_generic (h : IsSimpleRoot i j)
+theorem normalizedRoot_translation_nonpole (h : IsSimpleRoot i j)
     (U : OpenSubgroup Kv) (L : ℕ) (hL : StableCompactLevel v h U L)
     (g : Gv) (M : ℕ) (hM : StableCompactLevel v h (shiftedLevel v g U) M)
-    (ψ : rightLevel v U) (α : Fin n → ℂˣ) (hα : GenericParameter v α) :
+    (ψ : rightLevel v U) (α : Fin n → ℂˣ) (hα : (α i : ℂ)/α j ≠ (q : ℂ)) :
     let z := (α i : ℂ)/α j
     normalizedRootAtLevel v h (shiftedLevel v g U) M hM
       (compactTranslationAtLevel v α g U ψ) z =
       compactTranslationAtLevel v (weylTwist s α) g U (normalizedRootAtLevel v h U L hL ψ z) := by
   let A := parameterCurve α descentExponents
   let r (t : ℂ) : ℂ := (A t i : ℂ)/A t j
-  let S : Set ℂ := {t | t ≠ 0 ∧ GenericParameter v (A t)}
+  let S : Set ℂ := {t | t ≠ 0 ∧ r t ≠ (q : ℂ)}
   have hS (t : ℂ) (ht : t ∈ S) : t ≠ 0 := ht.1
   have hden (t : ℂ) (ht : t ∈ S) : 1-(q : ℂ)⁻¹*r t ≠ 0 :=
-    denominator_ne_of_generic v (A t) ht.2 h
+    simplePoleDen_ne_zero v (r t) ht.2
   have hr : RationalOn S r := parameterCurve_ratio S hS α descentExponents i j
   let f (t : ℂ) := normalizedRootAtLevel v h (shiftedLevel v g U) M hM
     (compactTranslationAtLevel v (A t) g U ψ) (r t)
@@ -281,10 +268,10 @@ theorem normalizedRoot_translation_generic (h : IsSimpleRoot i j)
     simpa only [f',A,parameterCurve_weylTwist] using hx
   obtain ⟨ε,hε,hcut⟩ := exists_full_curve_chamber v α
   let D : Set ℂ := {t | t ≠ 0 ∧ ‖t‖ < ε}
-  have hDS : D ⊆ S := fun t ht => ⟨ht.1,(hcut t ht.1 ht.2).2⟩
+  have hDS : D ⊆ S := fun t ht => ⟨ht.1,(hcut t ht.1 ht.2).2 i j h.lt.ne⟩
   have h1 : (1:ℂ) ∈ S := by
     refine ⟨one_ne_zero,?_⟩
-    simpa only [A,parameterCurve_one] using hα
+    simpa only [r,A,parameterCurve_one] using hα
   have he (t : ℂ) (ht : t ∈ D) : f t = f' t := by
     have hq : 1 < (q : ℝ) := by
       exact_mod_cast (NumberField.HeightOneSpectrum.one_lt_absNorm v)

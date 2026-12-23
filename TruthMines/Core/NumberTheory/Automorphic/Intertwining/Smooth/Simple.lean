@@ -111,7 +111,7 @@ def rootCompactLinear (h : IsSimpleRoot i j) (z : ℂ) :
     exact congrArg Subtype.val ((rootLinearAtLevel v h U L hL z).map_smul c f')
 
 theorem rootCompactLinear_translation (h : IsSimpleRoot i j) (α : Fin n → ℂˣ)
-    (hα : GenericParameter v α) (g : Gv) (ψ : compactPictureSpace (n := n) v) :
+    (hα : (α i : ℂ)/α j ≠ (q : ℂ)) (g : Gv) (ψ : compactPictureSpace (n := n) v) :
     let z := (α i : ℂ)/α j
     rootCompactLinear v h z (compactTranslation v α g ψ) =
       compactTranslation v (weylTwist s α) g (rootCompactLinear v h z ψ) := by
@@ -128,12 +128,12 @@ theorem rootCompactLinear_translation (h : IsSimpleRoot i j) (α : Fin n → ℂ
   change rootCompactFn v h z F.val =
     compactTranslation v (weylTwist s α) g (rootCompactFn v h z ψ'.val)
   rw [rootCompactFn_from_level v h z U' M hM F,rootCompactFn_from_level v h z U L hL ψ']
-  exact congrArg Subtype.val (normalizedRoot_translation_generic v h U L hL g M hM ψ' α hα)
+  exact congrArg Subtype.val (normalizedRoot_translation_nonpole v h U L hL g M hM ψ' α hα)
 
 /-- The rationally continued, spherically normalized simple standard intertwiner
 on all vectors of the original smooth normalized principal series. -/
 def genuineNormalizedSimple (h : IsSimpleRoot i j) (α : Fin n → ℂˣ)
-    (hα : GenericParameter v α) :
+    (hα : (α i : ℂ)/α j ≠ (q : ℂ)) :
     (unramifiedPrincipalSeries v α).IntertwiningMap
       (unramifiedPrincipalSeries v (weylTwist s α)) :=
   let E := compactPictureEquiv v α
@@ -152,7 +152,7 @@ def genuineNormalizedSimple (h : IsSimpleRoot i j) (α : Fin n → ℂˣ)
       simp [E',compactTranslation,LinearMap.comp_apply,z])
 
 theorem genuineNormalizedSimple_compact (h : IsSimpleRoot i j) (α : Fin n → ℂˣ)
-    (hα : GenericParameter v α) (f : UnramifiedPrincipalSeriesSpace v α) :
+    (hα : (α i : ℂ)/α j ≠ (q : ℂ)) (f : UnramifiedPrincipalSeriesSpace v α) :
     compactPictureEquiv v (weylTwist s α) (genuineNormalizedSimple v h α hα f) =
       rootCompactLinear v h ((α i : ℂ)/α j) (compactPictureEquiv v α f) := by
   change (compactPictureEquiv v (weylTwist s α)) ((compactPictureEquiv v (weylTwist s α)).symm
@@ -162,9 +162,8 @@ theorem genuineNormalizedSimple_compact (h : IsSimpleRoot i j) (α : Fin n → �
 /-- Agreement on the genuine unramified convergence domain, over the whole
 representation and at every argument, with the originally integrated map. -/
 theorem genuineNormalizedSimple_eq_integral (h : IsSimpleRoot i j) (α : Fin n → ℂˣ)
-    (hα : GenericParameter v α) (hr : ‖(α i : ℂ)/α j‖ < 1)
-    (f : UnramifiedPrincipalSeriesSpace v α) :
-    genuineNormalizedSimple v h α hα f =
+    (hr : ‖(α i : ℂ)/α j‖ < 1) (f : UnramifiedPrincipalSeriesSpace v α) :
+    genuineNormalizedSimple v h α (rootRatio_ne_q_of_norm_lt v _ hr) f =
       (gindikinKarpelevichFactor v ((α i : ℂ)/α j))⁻¹ • fullSimpleIntertwiningMap v α h hr f := by
   apply (compactPictureEquiv v (weylTwist s α)).injective
   rw [genuineNormalizedSimple_compact,map_smul]

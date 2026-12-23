@@ -67,10 +67,10 @@ theorem rankTwoRoot_inverse (α : Fin 2 → ℂˣ) (hα : GenericParameter v α)
   have hC (g : G₂) (φ : compactPictureSpace (n := 2) v) :
       C (compactTranslation v α g φ) = compactTranslation v α g (C φ) := by
     change H'' (H' (compactTranslation v α g φ)) = compactTranslation v α g (H'' (H' φ))
-    have hstep := rootCompactLinear_translation v rankTwoSimple α hα g φ
+    have hstep := rootCompactLinear_translation v rankTwoSimple α (hα 0 1 (by decide)) g φ
     change H' (compactTranslation v α g φ) = compactTranslation v β g (H' φ) at hstep
     rw [hstep]
-    have hstep' := rootCompactLinear_translation v rankTwoSimple β hβ g (H' φ)
+    have hstep' := rootCompactLinear_translation v rankTwoSimple β (hβ 0 1 (by decide)) g (H' φ)
     rw [hβz,hββ] at hstep'
     exact hstep'
   have hT (g : G₂) (f : UnramifiedPrincipalSeriesSpace v α) :

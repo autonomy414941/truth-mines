@@ -275,26 +275,6 @@ private theorem parameterCurve_ratio_eq (α : Fin n → ℂˣ) (e : Fin n → �
       _ = _ := mul_div_cancel_right₀ _ (pow_ne_zero _ ht)
   rw [hcc]
 
-theorem puncturedDisk_infinite (ε : ℝ) (hε : 0 < ε) :
-    ({z : ℂ | z ≠ 0 ∧ ‖z‖ < ε} : Set ℂ).Infinite := by
-  let f (k : ℕ) : ℂ := ((ε*(1/2 : ℝ)^(k+1) : ℝ) : ℂ)
-  have hd : StrictAnti (fun k : ℕ => (1/2 : ℝ)^k) :=
-    pow_right_strictAnti₀ (by norm_num) (by norm_num)
-  have hi : Function.Injective f := by
-    intro a b hab
-    have he : ε*(1/2 : ℝ)^(a+1) = ε*(1/2 : ℝ)^(b+1) := Complex.ofReal_injective hab
-    exact Nat.add_right_cancel (hd.injective (mul_left_cancel₀ hε.ne' he))
-  apply (Set.infinite_range_of_injective hi).mono
-  rintro _ ⟨k,rfl⟩
-  have hp : 0 < ε*(1/2 : ℝ)^(k+1) := mul_pos hε (by positivity)
-  constructor
-  · change (((ε*(1/2:ℝ)^(k+1):ℝ):ℂ)) ≠ 0
-    exact_mod_cast hp.ne'
-  · change ‖(((ε*(1/2:ℝ)^(k+1):ℝ):ℂ))‖ < ε
-    rw [Complex.norm_real,Real.norm_of_nonneg hp.le]
-    apply mul_lt_of_lt_one_right hε
-    simpa only [pow_zero] using hd (Nat.zero_lt_succ k)
-
 /-- The same punctured disc enters every increasing-root chamber and avoids both
 split pole hyperplanes on every ordered pair. -/
 theorem exists_full_curve_chamber (α : Fin n → ℂˣ) :

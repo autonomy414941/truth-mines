@@ -86,17 +86,8 @@ theorem fullSimpleKernel_integrable (h : IsSimpleRoot i j)
   obtain ⟨C,_,hC⟩ := compactBoundByGenuineSpherical v α f
   have hS := (simpleIntertwiningKernel_integral_at v α h hr g).1.norm.const_mul C
   apply hS.mono'
-  · have hT0 : Continuous (fun x : Fv => Matrix.transvection i j x) := by
-      apply continuous_matrix
-      intro a b
-      simp only [Matrix.transvection, Matrix.add_apply, Matrix.single_apply]
-      by_cases he : i = a ∧ j = b
-      · simp only [he]
-        exact continuous_const.add continuous_id
-      · simp only [he, ite_false, add_zero]
-        exact continuous_const
-    have hT : Continuous (fun x : Fv => (upperTransvection h.lt x).val) :=
-      Units.continuous_iff.mpr ⟨hT0, hT0.comp continuous_neg⟩
+  · have hT : Continuous (fun x : Fv => (upperTransvection h.lt x).val) :=
+      transvection_continuous h.lt.ne
     exact (f.property.continuous.comp ((continuous_const.mul hT).mul_const g)).aestronglyMeasurable
   · exact ae_of_all _ fun x => hC (Gn.perm Fv s * (upperTransvection h.lt x).val * g)
 
@@ -287,16 +278,6 @@ private theorem identityKernel_integral (f : UnramifiedPrincipalSeriesSpace v α
 private theorem fullStandardStatement_one : FullStandardStatement v α (1 : Equiv.Perm (Fin n)) :=
   ⟨Representation.IntertwiningMap.id (unramifiedPrincipalSeries v α),identityKernel_integral v α⟩
 
-theorem fullChamber_step (w : Equiv.Perm (Fin n)) (h : IsSimpleRoot i j)
-    (ha : w.symm i < w.symm j) (hc : SphericalIntertwiningChamber (s*w) α) :
-    SphericalIntertwiningChamber w α ∧ ‖(weylTwist w α i : ℂ) / (weylTwist w α j : ℂ)‖ < 1 := by
-  constructor
-  · intro p
-    simpa only [inversionRatio_step_inl w h ha α p] using
-      hc (simpleMulInversionEquiv w h ha (Sum.inl p))
-  · simpa only [inversionRatio_step_inr w h ha α ()] using
-      hc (simpleMulInversionEquiv w h ha (Sum.inr ()))
-
 theorem fullStandardStatement_of_chamber (w : Equiv.Perm (Fin n))
     (hw : SphericalIntertwiningChamber w α) :
     FullStandardStatement v α w := by
@@ -304,7 +285,7 @@ theorem fullStandardStatement_of_chamber (w : Equiv.Perm (Fin n))
   induction W with
   | one => exact fullStandardStatement_one v α
   | @step w i j h ha P ih =>
-    obtain ⟨hch,hr⟩ := fullChamber_step α w h ha hw
+    obtain ⟨hch,hr⟩ := sphericalIntertwiningChamber_step α w h ha hw
     exact fullStandardStatement_step v α w h ha hw hr (ih hch)
 
 /-- The genuine standard intertwining map on the entire smooth induced space. -/
@@ -335,11 +316,11 @@ theorem fullStandardIntertwiningMap_at_one
 theorem fullStandardIntertwiningMap_comp_step (w : Equiv.Perm (Fin n))
     (h : IsSimpleRoot i j) (ha : w.symm i < w.symm j)
     (hc : SphericalIntertwiningChamber (s*w) α) (f : UnramifiedPrincipalSeriesSpace v α) :
-    let hp := fullChamber_step α w h ha hc
+    let hp := sphericalIntertwiningChamber_step α w h ha hc
     fullStandardIntertwiningMap v α (s*w) hc f =
       fullSimpleIntertwiningMap v (weylTwist w α) h hp.2
         (fullStandardIntertwiningMap v α w hp.1 f) := by
-  let hp := fullChamber_step α w h ha hc
+  let hp := sphericalIntertwiningChamber_step α w h ha hc
   apply Subtype.ext
   apply Subtype.ext
   funext g

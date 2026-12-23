@@ -29,7 +29,8 @@ theorem normalizedWeylCompact_one (α : Fin n → ℂˣ) (hα : GenericParameter
     normalizedWeylCompact v α hα (1 : Equiv.Perm (Fin n)) = LinearMap.id := by
   apply LinearMap.ext
   intro f
-  unfold normalizedWeylCompact
+  change compactPictureEquiv v α
+    (normalizedWeylMap v α hα 1 ((compactPictureEquiv v α).symm f)) = f
   rw [normalizedWeylMap_one]
   change compactPictureEquiv v α ((compactPictureEquiv v α).symm f) = f
   simp
@@ -108,7 +109,7 @@ theorem normalizedWeylMap_mul (α : Fin n → ℂˣ) (hα : GenericParameter v �
     compactPictureEquiv v (weylTwist u (weylTwist w α))
       (normalizedWeylMap v (weylTwist w α) (genericParameter_weylTwist v hα w) u
         (normalizedWeylMap v α hα w f))
-  simpa only [normalizedWeylCompact,LinearMap.comp_apply,LinearEquiv.coe_coe,
+  simpa only [normalizedWeylCompact,normalizedWeylCompactOn,normalizedWeylMap,LinearMap.comp_apply,LinearEquiv.coe_coe,
     LinearEquiv.symm_apply_apply,Representation.IntertwiningMap.toLinearMap_apply,
     Representation.IntertwiningMap.comp_apply] using he
 
@@ -147,7 +148,7 @@ def normalizedWeylEquiv (α : Fin n → ℂˣ) (hα : GenericParameter v α)
       e f = normalizedWeylMap v α hα w f := by
     change (compactPictureEquiv v (weylTwist w α)).symm
       (normalizedWeylCompact v α hα w (compactPictureEquiv v α f)) = _
-    simp only [normalizedWeylCompact,LinearMap.comp_apply,LinearEquiv.coe_coe,
+    simp only [normalizedWeylCompact,normalizedWeylCompactOn,normalizedWeylMap,LinearMap.comp_apply,LinearEquiv.coe_coe,
       LinearEquiv.symm_apply_apply,Representation.IntertwiningMap.toLinearMap_apply]
   refine Representation.Equiv.mk e ?_
   intro g
@@ -163,7 +164,7 @@ def normalizedWeylEquiv (α : Fin n → ℂˣ) (hα : GenericParameter v α)
     normalizedWeylEquiv v α hα w f = normalizedWeylMap v α hα w f := by
   change (compactPictureEquiv v (weylTwist w α)).symm
     (normalizedWeylCompact v α hα w (compactPictureEquiv v α f)) = _
-  simp only [normalizedWeylCompact,LinearMap.comp_apply,LinearEquiv.coe_coe,
+  simp only [normalizedWeylCompact,normalizedWeylCompactOn,normalizedWeylMap,LinearMap.comp_apply,LinearEquiv.coe_coe,
     LinearEquiv.symm_apply_apply,Representation.IntertwiningMap.toLinearMap_apply]
 
 end

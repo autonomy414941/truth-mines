@@ -39,19 +39,6 @@ local notation "Kv" => finitePlaceIntegralSubgroup n v
 local notation "s" => Equiv.swap i j
 local notation "Bv" => upperBorel (F := Fv) n
 
-private theorem transvectionContinuous {a b : Fin n} (hab : a ≠ b) :
-    Continuous (fun x : Fv => GeneralLinearGroup.transvection a b hab x) := by
-  have h₁ : Continuous (fun x : Fv => Matrix.transvection a b x) := by
-    apply continuous_matrix
-    intro i₀ j₀
-    simp only [Matrix.transvection, Matrix.add_apply, Matrix.single_apply]
-    by_cases he : a = i₀ ∧ b = j₀
-    · simp only [he]
-      exact continuous_const.add continuous_id
-    · simp only [he, ite_false, add_zero]
-      exact continuous_const
-  exact Units.continuous_iff.mpr ⟨h₁, h₁.comp continuous_neg⟩
-
 def lowerIntegral (h : IsSimpleRoot i j)
     (x : Place.subring (Place.fin v)) : Kv :=
   ⟨GeneralLinearGroup.transvection j i h.lt.ne' x.val,
@@ -60,7 +47,7 @@ def lowerIntegral (h : IsSimpleRoot i j)
 theorem lowerIntegral_continuous (h : IsSimpleRoot i j) :
     Continuous (lowerIntegral v h) := by
   apply Continuous.subtype_mk
-  exact (transvectionContinuous v h.lt.ne').comp continuous_subtype_val
+  exact (transvection_continuous h.lt.ne').comp continuous_subtype_val
 
 /-- The exact scalar on the nonintegral root cell for an arbitrary induced vector. -/
 theorem fullSimpleKernel_nonintegral_factor (h : IsSimpleRoot i j)

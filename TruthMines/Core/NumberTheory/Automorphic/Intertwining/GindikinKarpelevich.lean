@@ -151,6 +151,17 @@ private theorem sphericalKernel_simpleStep (w : Equiv.Perm (Fin n)) (h : IsSimpl
     _ = (Gn.perm Fv w)⁻¹ * u.val * (P⁻¹ * N * g) := by group
     _ = _ := by rw [hp]
 
+/-- The convergence chamber splits at a length-increasing simple reflection. -/
+theorem sphericalIntertwiningChamber_step (α : Fin n → ℂˣ) (w : Equiv.Perm (Fin n)) (h : IsSimpleRoot i j)
+    (ha : w.symm i < w.symm j) (hc : SphericalIntertwiningChamber (s*w) α) :
+    SphericalIntertwiningChamber w α ∧ ‖(weylTwist w α i : ℂ) / (weylTwist w α j : ℂ)‖ < 1 := by
+  constructor
+  · intro p
+    simpa only [inversionRatio_step_inl w h ha α p] using
+      hc (simpleMulInversionEquiv w h ha (Sum.inl p))
+  · simpa only [inversionRatio_step_inr w h ha α ()] using
+      hc (simpleMulInversionEquiv w h ha (Sum.inr ()))
+
 private theorem gindikinKarpelevich_step (w : Equiv.Perm (Fin n)) (h : IsSimpleRoot i j)
     (ha : w.symm i < w.symm j) (ih : ∀ β, GindikinKarpelevichStatement v w β)
     (α : Fin n → ℂˣ) : GindikinKarpelevichStatement v (s*w) α := by
@@ -161,21 +172,13 @@ private theorem gindikinKarpelevich_step (w : Equiv.Perm (Fin n)) (h : IsSimpleR
   let D (β : Fin n → ℂˣ) := ∏ p : WeylInversion w,
     gindikinKarpelevichFactor v (inversionRootRatio w β p)
   let β := absoluteParameters α
-  have chamber (γ : Fin n → ℂˣ) (hγ : SphericalIntertwiningChamber (s*w) γ) :
-      SphericalIntertwiningChamber w γ ∧ ‖(weylTwist w γ i : ℂ) / (weylTwist w γ j : ℂ)‖ < 1 := by
-    constructor
-    · intro p
-      simpa only [inversionRatio_step_inl w h ha γ] using hγ
-        (simpleMulInversionEquiv w h ha (Sum.inl p))
-    · simpa only [inversionRatio_step_inr w h ha γ] using hγ
-        (simpleMulInversionEquiv w h ha (Sum.inr ()))
   have hcβ : SphericalIntertwiningChamber (s*w) β := by
     intro p
     simpa only [β,inversionRootRatio_absolute_norm] using hc p
-  have hi x := ih α (chamber α hc).1 (simpleStepArgument v w h ha g x)
-  have hiβ x := ih β (chamber β hcβ).1 (simpleStepArgument v w h ha g x)
-  have hs := simpleIntertwiningKernel_integral_at v (weylTwist w α) h (chamber α hc).2 g
-  have hsβ := simpleIntertwiningKernel_integral_at v (weylTwist w β) h (chamber β hcβ).2 g
+  have hi x := ih α (sphericalIntertwiningChamber_step α w h ha hc).1 (simpleStepArgument v w h ha g x)
+  have hiβ x := ih β (sphericalIntertwiningChamber_step β w h ha hcβ).1 (simpleStepArgument v w h ha g x)
+  have hs := simpleIntertwiningKernel_integral_at v (weylTwist w α) h (sphericalIntertwiningChamber_step α w h ha hc).2 g
+  have hsβ := simpleIntertwiningKernel_integral_at v (weylTwist w β) h (sphericalIntertwiningChamber_step β w h ha hcβ).2 g
   let f := sphericalIntertwiningKernel v (s*w) α g
   have hstep (x : Fv) (u : inversionUnipotent Fv w) :
       f (e (x,u)) = sphericalIntertwiningKernel v w α (simpleStepArgument v w h ha g x) u :=
