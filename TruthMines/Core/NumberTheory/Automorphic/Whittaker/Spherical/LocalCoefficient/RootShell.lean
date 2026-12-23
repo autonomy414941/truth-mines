@@ -4,9 +4,7 @@ public import TruthMines.Core.NumberTheory.Arith.Place.Approx
 public import TruthMines.Core.NumberTheory.Automorphic.Intertwining.ShellVolumes
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.LocalCoefficient.RootHaar
 
-/-!
-# Conductor-zero integrals on local root shells
--/
+/-! # Root Shell -/
 
 @[expose] public section
 
@@ -28,11 +26,19 @@ def rootCutoff (m : ℕ) : AddSubgroup Fv where
   neg_mem' := fun {x} hx => by simpa only [Set.mem_ofPred_eq,norm_neg] using hx
   add_mem' := fun {x y} hx hy => (IsUltrametricDist.norm_add_le_max x y).trans (max_le hx hy)
 
-private theorem rootCutoff_eq_ball (m : ℕ) :
+theorem rootCutoff_eq_ball (m : ℕ) :
     (rootCutoff v m : Set Fv) = closedBall 0 (v.step^m) := by
   ext x
   simp only [mem_closedBall,dist_zero_right]
   rfl
+
+theorem rootCutoff_measurable (m : ℕ) : MeasurableSet (rootCutoff v m : Set Fv) := by
+  rw [rootCutoff_eq_ball]
+  exact measurableSet_closedBall
+
+theorem rootCutoff_compact (m : ℕ) : IsCompact (rootCutoff v m : Set Fv) := by
+  rw [rootCutoff_eq_ball]
+  exact isCompact_closedBall _ _
 
 private theorem rootCutoff_mono : Monotone (rootCutoff v) := by
   intro i j hij x hx
@@ -86,8 +92,7 @@ private theorem integral_rootCutoff_positive (χ : Multiplicative (Place.Complet
   rw [rootCutoff_eq_ball]
   exact measurableSet_closedBall
 
-/-- The exact oscillating mass in every standard nonintegral root shell
-for a character of conductor the integer ring. -/
+/-- Conductor-zero character mass on the nonintegral shells. -/
 theorem integral_simpleRootCell_character (χ : Multiplicative (Place.Completion (Place.fin v)) →* ℂˣ) (hc : Continuous (charVal v χ))
     (hO : ∀ x : Fv, ‖x‖ ≤ 1 → χ (Multiplicative.ofAdd x) = 1)
     {a : Fv} (ha : ‖a‖ ≤ v.step) (hχ : χ (Multiplicative.ofAdd a) ≠ 1) (m : ℕ) :

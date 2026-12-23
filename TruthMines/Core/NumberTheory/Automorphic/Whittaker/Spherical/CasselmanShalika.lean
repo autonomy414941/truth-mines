@@ -5,9 +5,7 @@ public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.Casse
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.CentralShift
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.LocalCoefficient.Exact
 
-/-!
-# The unramified Casselman--Shalika formula
--/
+/-! # Casselman Shalika -/
 
 @[expose] public section
 
@@ -58,6 +56,15 @@ theorem sphericalWhittaker_at_one (α : Fin n → ℂˣ) (ψ : Nv →* ℂˣ)
   exact laurentValue_eq_denominator q⁻¹ (inv_ne_zero hq₀) hq₁ S b hS hzero hb hW
     (fun i => (α i : ℂ)) (fun i => (α i).ne_zero)
 
+/-- Rank-two calibration of the root and Haar conventions. -/
+theorem sphericalWhittaker_at_one_GL2 (α : Fin 2 → ℂˣ)
+    (ψ : inversionUnipotent Fv (Fin.revPerm (n := 2)) →* ℂˣ) (hψ : IsConductorZero v ψ) :
+    sphericalWhittaker v α ψ hψ.smoothGeneric 1 = 1-q⁻¹*((α 0 : ℂ)/(α 1 : ℂ)) := by
+  rw [sphericalWhittaker_at_one v α ψ hψ,casselmanShalikaEuler,denominator]
+  have h : positiveRootPairs 2 = {(0,1)} := by decide
+  rw [h,Finset.prod_singleton]
+  rfl
+
 section PositiveRank
 
 variable [NeZero n]
@@ -72,7 +79,7 @@ private theorem centralShift_le (m : Fin n → ℤ) (hm : Antitone m) (i : Fin n
   have hi := i.isLt
   omega
 
-def shiftedPartition (m : Fin n → ℤ) (hm : Antitone m) : Partition n :=
+def shiftedPartition (m : Fin n → ℤ) (hm : Antitone m) : SchurPartition n :=
   ⟨fun i => (m i - centralShift m).toNat,
     fun _i _j hij => Int.toNat_le_toNat (sub_le_sub_right (hm hij) _)⟩
 
@@ -86,8 +93,9 @@ theorem castShape_shiftedPartition_add (m : Fin n → ℤ) (hm : Antitone m) :
 /-- The Laurent Schur character of an integral dominant highest weight. -/
 def integralSchur (α : Fin n → ℂˣ) (m : Fin n → ℤ) (hm : Antitone m) : ℂ :=
   centralMonomial α (centralShift m) *
-    MvPolynomial.eval (fun i => (α i : ℂ)) (schurTriangular (shiftedPartition m hm))
+    MvPolynomial.eval (fun i => (α i : ℂ)) (schurPolynomial (shiftedPartition m hm))
 
+omit [NeZero n] in
 private theorem normalizedTorusValue_zero (α : Fin n → ℂˣ) (ψ : Nv →* ℂˣ)
     (hψ : SmoothGeneric ψ) :
     normalizedTorusValue v α ψ hψ 0 = sphericalWhittaker v α ψ hψ 1 := by
@@ -103,10 +111,7 @@ private theorem normalizedTorusValue_zero (α : Fin n → ℂˣ) (ψ : Nv →* �
     simp [borelHalfModulus,torusUnits]
   rw [normalizedTorusValue,hT,hδ,div_one]
 
-/-- The full unramified Casselman–Shalika formula for the actual spherical
-vector and conductor-zero Whittaker functional. No genericity condition is
-placed on the inducing tuple, and the formula includes all integral
-dominant coweights and exact vanishing off the dominant chamber. -/
+/-- The full Haar-normalized formula, including repeated parameters and off-chamber vanishing. -/
 theorem casselmanShalika (α : Fin n → ℂˣ) (ψ : Nv →* ℂˣ) (hψ : IsConductorZero v ψ)
     (m : Fin n → ℤ) :
     sphericalWhittaker v α ψ hψ.smoothGeneric (torusDiagonal v m) =
@@ -129,6 +134,7 @@ theorem casselmanShalika (α : Fin n → ℂˣ) (ψ : Nv →* ℂˣ) (hψ : IsCo
       sphericalWhittaker_at_one v α ψ hψ] at hshift
     rw [hshift]
     unfold integralSchur
+    rw [schurPolynomial_eq_triangular]
     ring
   · rw [dite_eq_right hm,hW, normalizedTorusValue_non_dominant v α ψ hψ m hm,mul_zero]
 

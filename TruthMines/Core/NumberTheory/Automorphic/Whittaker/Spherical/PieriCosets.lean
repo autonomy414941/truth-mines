@@ -3,12 +3,7 @@ module
 public import TruthMines.Core.NumberTheory.Automorphic.Minuscule.Theorem
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.Support
 
-/-!
-# The true minuscule double-coset action on spherical Whittaker values
-
-The existing Schubert representatives give the Pieri multiplicities,
-with the integral unipotent factor removed by conductor-zero covariance.
--/
+/-! # Pieri Cosets -/
 
 @[expose] public section
 

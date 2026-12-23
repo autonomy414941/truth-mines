@@ -4,9 +4,7 @@ public import TruthMines.Core.NumberTheory.Automorphic.Intertwining.InversionHaa
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.Conductor
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.LocalCoefficient.SimpleCell
 
-/-!
-# The normalized Haar split for the longest-cell seed
--/
+/-! # Longest Split -/
 
 @[expose] public section
 

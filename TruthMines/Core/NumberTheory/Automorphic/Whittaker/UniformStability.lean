@@ -3,9 +3,7 @@ module
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.UniformBruhat
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.StableJacquet
 
-/-!
-# Uniform stabilization of genuine Jacquet integrals
--/
+/-! # Uniform Stability -/
 
 @[expose] public section
 
@@ -30,8 +28,6 @@ local notation "Cv" => flagCell (F := Fv) L
 local notation "μ" => inversionUnipotentHaar v L
 local notation "w₀" => Gn.perm Fv L
 
-/-- The inverse image in the open-orbit parameter subgroup is compact,
-provided the entire compact subset of the flag lies in that orbit. -/
 private theorem longest_compact_preimage {S : Set Xv} (hS : IsCompact S) (hSC : S ⊆ Cv) :
     IsCompact {u : Nv | leftFlag (w₀ * u.val⁻¹) ∈ S} := by
   let e := longestOrbitHomeomorph (n := n) v
@@ -51,9 +47,7 @@ private theorem longest_compact_preimage {S : Set Xv} (hS : IsCompact S) (hSC : 
 
 variable {I : Type*} (a : I → (Fin n → ℂˣ))
 
-/-- A family of genuine smooth principal-series vectors with one common open
-right level has a single stabilizing Jacquet cutoff. No bound on the
-inducing parameters is required. -/
+/-- A common open right level gives a uniform Jacquet cutoff. -/
 theorem uniform_stabilization (ψ : Nv →* ℂˣ) (hψ : SmoothGeneric ψ)
     (f : ∀ i, UnramifiedPrincipalSeriesSpace v (a i)) (hf : UniformRightFixed v a f) :
     ∃ M : ℕ, ∀ m ≥ M, ∀ i,

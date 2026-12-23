@@ -2,9 +2,7 @@ module
 
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.SchurShape
 
-/-!
-# Central shifts of genuine spherical Whittaker functions
--/
+/-! # Central Shift -/
 
 @[expose] public section
 

@@ -3,9 +3,7 @@ module
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.CasselmanAlgebra.LaurentLines
 public import Mathlib.Order.Interval.Finset.Fin
 
-/-!
-# Positive-root Laurent support and one-parameter specialization
--/
+/-! # Cone -/
 
 @[expose] public section
 

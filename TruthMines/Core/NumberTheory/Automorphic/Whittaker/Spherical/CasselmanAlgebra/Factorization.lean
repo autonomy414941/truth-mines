@@ -5,9 +5,7 @@ public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.Casse
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.CasselmanAlgebra.WeylLines
 public import Mathlib.Algebra.Polynomial.BigOperators
 
-/-!
-# The spherical Euler product from cone support and Weyl equations
--/
+/-! # Factorization -/
 
 @[expose] public section
 
@@ -158,9 +156,7 @@ theorem minus_separated (c : ℂ) (hc : ‖c‖ < 1) (a : Fin n → ℂ)
   have hb : 1 ≤ ‖t‖^width p := one_le_pow₀ ht
   linarith
 
-/-- The adjacent Weyl equations, a positive-root-cone Laurent support and
-the unit constant coefficient together determine the full spherical
-Whittaker normalizing product. -/
+/-- Cone support and the Weyl equations force the Euler product. -/
 theorem laurentValue_eq_denominator (c : ℂ) (hc₀ : c ≠ 0) (hc : ‖c‖ < 1)
     (S : Finset (Exponent n)) (b : Exponent n → ℂ)
     (hS : ∀ e ∈ S, PositiveCone e) (hzero : (0 : Exponent n) ∈ S) (hb : b 0 = 1)

@@ -2,9 +2,7 @@ module
 
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.UniformSupport
 
-/-!
-# A simultaneous compact Bruhat projection
--/
+/-! # Uniform Bruhat -/
 
 @[expose] public section
 
@@ -67,9 +65,7 @@ private theorem fixed_span_of_conjugate_level
   · intro c y _ hy
     rw [LinearMap.map_smul,hy]
 
-/-- All parameter members can be projected through the same compact level at
-each step of the Bruhat filtration. We retain equality against the
-space of linear evaluations invariant under the chosen level. -/
+/-- Uniform Bruhat averaging preserves the evaluations fixed by its level. -/
 theorem uniform_higher_support (ψ : Nv →* ℂˣ) (hψ : SmoothGeneric ψ)
     (r : ℕ) (hr : r < reverseScore n)
     (f : ∀ i, UnramifiedPrincipalSeriesSpace v (a i))

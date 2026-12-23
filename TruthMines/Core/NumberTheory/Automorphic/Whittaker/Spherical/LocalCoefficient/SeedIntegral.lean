@@ -3,9 +3,7 @@ module
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.LocalCoefficient.RawWeight
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.LocalCoefficient.LongestCutoff
 
-/-!
-# The finite Jacquet-cutoff integral of the actual transformed seed
--/
+/-! # Seed Integral -/
 
 @[expose] public section
 
@@ -34,9 +32,6 @@ def simpleRootToLongest {a b : Fin n} (h : IsSimpleRoot a b) : Multiplicative Fv
   (Subgroup.inclusion (show inversionUnipotent Fv (Equiv.swap a b * Spherical.removeSimple a b) ≤
       Nv by rw [Spherical.removeSimple_mul])).comp
     (inversionSimpleSection h _ (Spherical.removeSimple_ascent h))
-
-theorem simpleRootToLongest_apply {a b : Fin n} (h : IsSimpleRoot a b) (t : Fv) :
-    simpleRootToLongest v h (Multiplicative.ofAdd t) = upperUnipotentRoot h.lt t := rfl
 
 def lowerRootCharacter (ψ : Nv →* ℂˣ) (h : IsSimpleRoot i j) : Multiplicative Fv →* ℂˣ :=
   ψ.comp (simpleRootToLongest v (rev_simple_root h))
@@ -77,7 +72,7 @@ theorem simpleSeed_cutoff_integral (h : IsSimpleRoot i j) (hr : ‖r‖<1)
     hψ.trivial_integral _ ((upperUnipotentRoot_mem_integral_iff v h'.lt x).mpr hx)
 
   have hvalue (t : Fv) (z : Z) : M.val.val (w₀*(e (t,z)).val⁻¹) =
-      if z ∈ OOld then ∫ x, R x * window v x⁻¹ t ∂μ else 0 := by
+      if z ∈ OOld then ∫ x, R x * rootWindow v x⁻¹ t ∂μ else 0 := by
     change (∫ x, fullSimpleKernel v α h f (w₀*(e (t,z)).val⁻¹) x ∂μ) = _
     by_cases hz : z ∈ OOld
     · rw [ite_eq_left hz]
@@ -94,8 +89,8 @@ theorem simpleSeed_cutoff_integral (h : IsSimpleRoot i j) (hr : ‖r‖<1)
         rw [pow_zero]
         exact Local.mem_integers
       by_cases hh : t-x⁻¹ ∈ O
-      · rw [ite_eq_left ⟨hh,hz⟩,window,Set.indicator_of_mem (he.mp hh)]
-      · rw [ite_eq_right (fun h => hh h.1),window,Set.indicator_of_notMem (fun h => hh (he.mpr h))]
+      · rw [ite_eq_left ⟨hh,hz⟩,rootWindow,Set.indicator_of_mem (he.mp hh)]
+      · rw [ite_eq_right (fun h => hh h.1),rootWindow,Set.indicator_of_notMem (fun h => hh (he.mpr h))]
     · rw [ite_eq_right hz,← integral_zero _ _]
       apply integral_congr_ae
       filter_upwards [ae_nonzero_unitAdditive v] with x hx
@@ -107,7 +102,7 @@ theorem simpleSeed_cutoff_integral (h : IsSimpleRoot i j) (hr : ‖r‖<1)
       rw [hk,ite_eq_right (fun h => hz h.2),mul_zero]
 
   let H : Nv → ℂ := J.indicator (fun u => (ψ u : ℂ) * M.val.val (w₀*u.val⁻¹))
-  let Ht : Fv → ℂ := B.indicator (fun t => charVal v χ t * ∫ x, R x * window v x⁻¹ t ∂μ)
+  let Ht : Fv → ℂ := B.indicator (fun t => charVal v χ t * ∫ x, R x * rootWindow v x⁻¹ t ∂μ)
   let Hz : Z → ℂ := OOld.indicator (fun _ => 1)
 
   have hProd (t : Fv) (z : Z) : H (e (t,z)) = Ht t * Hz z := by
@@ -158,8 +153,8 @@ theorem simpleSeed_cutoff_integral (h : IsSimpleRoot i j) (hr : ‖r‖<1)
     _ = ∫ p : Fv × Z, Ht p.1 * Hz p.2 ∂Measure.prod μ ν :=
       integral_congr_ae (Filter.Eventually.of_forall fun p => hProd p.1 p.2)
     _ = ∫ t, Ht t ∂μ := by rw [integral_prod_mul,hHz,mul_one]
-    _ = ∫ t in B, charVal v χ t * (∫ x, R x * window v x⁻¹ t ∂μ) ∂μ := by
-      change (∫ t, B.indicator (fun t => charVal v χ t * (∫ x, R x * window v x⁻¹ t ∂μ)) t ∂μ) = _
+    _ = ∫ t in B, charVal v χ t * (∫ x, R x * rootWindow v x⁻¹ t ∂μ) ∂μ := by
+      change (∫ t, B.indicator (fun t => charVal v χ t * (∫ x, R x * rootWindow v x⁻¹ t ∂μ)) t ∂μ) = _
       apply integral_indicator
       change MeasurableSet {t : Fv | ‖t‖≤v.step^m}
       exact (isClosed_le continuous_norm continuous_const).measurableSet

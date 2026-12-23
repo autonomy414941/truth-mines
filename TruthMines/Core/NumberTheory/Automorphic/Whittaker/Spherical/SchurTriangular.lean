@@ -1,11 +1,9 @@
 module
 
-public import Mathlib.Algebra.MvPolynomial.Variables
+public import Mathlib.RingTheory.MvPolynomial.Symmetric.Defs
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.Pieri
 
-/-!
-# The triangular Schur polynomial without specialized denominators
--/
+/-! # Schur Triangular -/
 
 @[expose] public section
 
@@ -17,10 +15,10 @@ namespace TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical
 
 variable {n : ℕ}
 
-def rows (shape : Fin n → ℕ) : Finset (Fin n) :=
+def schurRows (shape : Fin n → ℕ) : Finset (Fin n) :=
   Finset.univ.filter fun i => 0 < shape i
 
-def peel (shape : Fin n → ℕ) (i : Fin n) : ℕ := shape i - 1
+def peelShape (shape : Fin n → ℕ) (i : Fin n) : ℕ := shape i - 1
 
 def addStrip (shape : Fin n → ℕ) (J : Finset (Fin n)) (i : Fin n) : ℕ :=
   shape i + if i ∈ J then 1 else 0
@@ -29,12 +27,12 @@ def cellRank (i : Fin n) : ℕ := n - i.val
 
 def shapeRank (shape : Fin n → ℕ) : ℕ := ∑ i, cellRank i * shape i
 
-theorem addStrip_peel_self (shape : Fin n → ℕ) : addStrip (peel shape) (rows shape) = shape := by
+theorem addStrip_peel_self (shape : Fin n → ℕ) : addStrip (peelShape shape) (schurRows shape) = shape := by
   funext i
   by_cases h : 0 < shape i
-  · simp [addStrip,peel,rows,h,Nat.sub_add_cancel (show 1 ≤ shape i from h)]
+  · simp [addStrip,peelShape,schurRows,h,Nat.sub_add_cancel (show 1 ≤ shape i from h)]
   · have h0 : shape i = 0 := by omega
-    simp [addStrip,peel,rows,h0]
+    simp [addStrip,peelShape,schurRows,h0]
 
 private theorem cellRank_lt_of_lt {i j : Fin n} (h : i < j) : cellRank j < cellRank i := by
   change i.val < j.val at h
@@ -43,7 +41,7 @@ private theorem cellRank_lt_of_lt {i j : Fin n} (h : i < j) : cellRank j < cellR
   omega
 
 private theorem rows_prefix (shape : Fin n → ℕ) (hshape : Antitone shape) {i j : Fin n}
-    (hi : i ∈ rows shape) (hj : j ∉ rows shape) : i < j := by
+    (hi : i ∈ schurRows shape) (hj : j ∉ schurRows shape) : i < j := by
   by_contra h
   have hi0 : 0 < shape i := (Finset.mem_filter.mp hi).2
   exact hj (Finset.mem_filter.mpr ⟨Finset.mem_univ _,hi0.trans_le (hshape (le_of_not_gt h))⟩)
@@ -58,9 +56,9 @@ private theorem rank_addStrip (shape : Fin n → ℕ) (I : Finset (Fin n)) :
   simp
 
 private theorem prefix_rank_max (shape : Fin n → ℕ) (hshape : Antitone shape)
-    (I : Finset (Fin n)) (hI : I.card = (rows shape).card) (hne : I ≠ rows shape) :
-    (∑ i ∈ I, cellRank i) < ∑ i ∈ rows shape, cellRank i := by
-  let J := rows shape
+    (I : Finset (Fin n)) (hI : I.card = (schurRows shape).card) (hne : I ≠ schurRows shape) :
+    (∑ i ∈ I, cellRank i) < ∑ i ∈ schurRows shape, cellRank i := by
+  let J := schurRows shape
   change I.card = J.card at hI
   change I ≠ J at hne
   have hN : (I\J).Nonempty := by
@@ -102,12 +100,12 @@ private theorem prefix_rank_max (shape : Fin n → ℕ) (hshape : Antitone shape
   omega
 
 theorem rank_addStrip_peel_lt (shape : Fin n → ℕ) (hshape : Antitone shape)
-    (I : Finset (Fin n)) (hI : I.card = (rows shape).card) (hne : I ≠ rows shape) :
-    shapeRank (addStrip (peel shape) I) < shapeRank shape := by
+    (I : Finset (Fin n)) (hI : I.card = (schurRows shape).card) (hne : I ≠ schurRows shape) :
+    shapeRank (addStrip (peelShape shape) I) < shapeRank shape := by
   rw [← addStrip_peel_self shape,rank_addStrip,rank_addStrip,addStrip_peel_self shape]
   exact Nat.add_lt_add_left (prefix_rank_max shape hshape I hI hne) _
 
-theorem rank_peel_lt (shape : Fin n → ℕ) (hshape : shape ≠ 0) : shapeRank (peel shape) < shapeRank shape := by
+theorem rank_peel_lt (shape : Fin n → ℕ) (hshape : shape ≠ 0) : shapeRank (peelShape shape) < shapeRank shape := by
   classical
   have hx : ∃ i, shape i ≠ 0 := by
     by_contra h
@@ -122,22 +120,20 @@ theorem rank_peel_lt (shape : Fin n → ℕ) (hshape : shape ≠ 0) : shapeRank 
   have hw : 0 < cellRank i := Nat.sub_pos_of_lt i.isLt
   exact Nat.mul_lt_mul_of_pos_left (show shape i - 1 < shape i by omega) hw
 
-theorem antitone_peel {shape : Fin n → ℕ} (hshape : Antitone shape) : Antitone (peel shape) :=
+theorem antitone_peel {shape : Fin n → ℕ} (hshape : Antitone shape) : Antitone (peelShape shape) :=
   fun _ _ h => Nat.sub_le_sub_right (hshape h) _
 
-abbrev Partition (n : ℕ) := {shape : Fin n → ℕ // Antitone shape}
+abbrev SchurPartition (n : ℕ) := {shape : Fin n → ℕ // Antitone shape}
 
-def elemPoly (r : ℕ) : MvPolynomial (Fin n) ℂ :=
-  ∑ I : {I : Finset (Fin n) // I.card = r}, ∏ i ∈ I.val, MvPolynomial.X i
+abbrev StripSet (r : ℕ) := {I : Finset (Fin n) // I.card = r}
 
-/-- Construct the Schur polynomial without dividing by a specialized
-Vandermonde. The triangular Pieri equation decreases the weighted shape rank. -/
-noncomputable def schurTriangular (shape : Partition n) : MvPolynomial (Fin n) ℂ :=
+/-- The triangular Pieri recurrence decreases weighted shape rank. -/
+noncomputable def schurTriangular (shape : SchurPartition n) : MvPolynomial (Fin n) ℂ :=
   if h0 : shape.val = 0 then 1 else
-  let p : Partition n := ⟨peel shape.val,antitone_peel shape.property⟩
-  let J := rows shape.val
-  elemPoly J.card * schurTriangular p -
-    ∑ I : {I : Finset (Fin n) // I.card = J.card},
+  let p : SchurPartition n := ⟨peelShape shape.val,antitone_peel shape.property⟩
+  let J := schurRows shape.val
+  MvPolynomial.esymm (Fin n) ℂ J.card * schurTriangular p -
+    ∑ I : StripSet (n := n) J.card,
       if hI : I.val ≠ J ∧ Antitone (addStrip p.val I.val)
       then schurTriangular ⟨addStrip p.val I.val,hI.2⟩ else 0
 termination_by shapeRank shape.val

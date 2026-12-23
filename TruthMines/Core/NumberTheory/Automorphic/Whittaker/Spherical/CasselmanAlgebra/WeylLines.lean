@@ -5,9 +5,7 @@ public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.Casse
 public import Mathlib.GroupTheory.Perm.Sign
 public import Mathlib.Tactic.LinearCombination
 
-/-!
-# Adjacent Weyl relations and spherical Euler factors
--/
+/-! # Weyl Lines -/
 
 @[expose] public section
 

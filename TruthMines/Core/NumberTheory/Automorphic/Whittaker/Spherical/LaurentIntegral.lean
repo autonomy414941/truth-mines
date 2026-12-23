@@ -4,9 +4,7 @@ public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.UniformStabilit
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.IwasawaExponents
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.Support
 
-/-!
-# The actual spherical Jacquet integral as a positive-root Laurent polynomial
--/
+/-! # Laurent Integral -/
 
 @[expose] public section
 
@@ -70,8 +68,7 @@ private theorem spherical_family_common_level :
   refine ⟨⟨Kv,finitePlaceIntegralSubgroup_isOpen n v⟩,fun α g hg => ?_⟩
   exact (normalizedSphericalVector v α).property ⟨g,hg⟩
 
-/-- A finite positive-root-cone Laurent expression for the actual Haar
-spherical Whittaker specialization. Its coefficient at zero is exactly one. -/
+/-- The spherical identity value has cone support and constant term one. -/
 theorem exists_sphericalWhittaker_laurent (ψ : Nv →* ℂˣ) (hψ : IsConductorZero v ψ) :
     ∃ S : Finset (Exponent n), ∃ b : Exponent n → ℂ,
       (∀ e ∈ S, PositiveCone e) ∧ (0 : Exponent n) ∈ S ∧ b 0 = 1 ∧

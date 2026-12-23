@@ -5,9 +5,7 @@ public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.Local
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.LocalCoefficient.Functional
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.StableJacquet
 
-/-!
-# The exact adjacent Weyl relation for the Haar-normalized Whittaker functional
--/
+/-! # Exact -/
 
 @[expose] public section
 
@@ -32,12 +30,7 @@ local notation "s" => Equiv.swap i j
 
 private theorem lowerChar_continuous (ψ : Nv →* ℂˣ) (hopen : IsOpen (ψ.ker : Set Nv))
     (h : IsSimpleRoot i j) : Continuous (charVal v (lowerRootCharacter v ψ h)) := by
-  have ch : Continuous ψ := by
-    apply continuous_of_continuousAt_one ψ
-    have hv : ∀ᶠ u : Nv in 𝓝 1, ψ u = ψ 1 := by
-      filter_upwards [hopen.mem_nhds ψ.ker.one_mem] with t ht
-      exact ht.trans (map_one ψ).symm
-    exact (tendsto_congr' hv).mpr tendsto_const_nhds
+  have ch := Whittaker.HaarIntegral.continuous_character_of_open_ker v ψ hopen
   have hn : Continuous (fun t : Fv => upperUnipotentRoot (rev_simple_root h).lt t) := by
     apply continuous_induced_rng.mpr
     exact transvection_continuous (rev_simple_root h).lt.ne
@@ -72,8 +65,7 @@ theorem simpleSeed_exact_whittakerFunctional (h : IsSimpleRoot i j) (hr : ‖r�
   obtain ⟨m,hm,hmge⟩ := (hstable.and (eventually_ge_atTop 1)).exists
   exact hm.symm.trans (simpleSeed_exact_partialIntegral v α h hr ψ hopen hψ m hmge)
 
-/-- The Casselman–Shalika adjacent-root identity on the actual Jacquet-normalized
-spherical Whittaker values in the convergence chamber. -/
+/-- The adjacent Weyl relation in the convergence chamber. -/
 theorem simpleWeyl_exact_functional_relation (h : IsSimpleRoot i j) (hr : ‖r‖<1)
     (ψ : Nv →* ℂˣ) (hopen : IsOpen (ψ.ker : Set Nv)) (hψ : Spherical.IsConductorZero v ψ) :
     (1-q⁻¹*r) * Spherical.sphericalWhittaker v (weylTwist s α) ψ hψ.smoothGeneric 1 =

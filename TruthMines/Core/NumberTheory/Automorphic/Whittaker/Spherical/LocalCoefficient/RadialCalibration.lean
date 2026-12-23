@@ -2,9 +2,7 @@ module
 
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.LocalCoefficient.RawWeight
 
-/-!
-# Exact weighted radial Haar integral with the conductor-zero character
--/
+/-! # Radial Calibration -/
 
 @[expose] public section
 
@@ -24,11 +22,6 @@ local notation "μ" => unitAdditiveHaar v
 local notation "q" => (v.asIdeal.absNorm : ℂ)
 local notation "r" => ((α i : ℂ)/(α j : ℂ))
 local notation "B" => (fun m : ℕ => (rootCutoff v m : Set Fv))
-
-private theorem cutoff_set (m : ℕ) : B m = closedBall 0 (v.step^m) := by
-  ext x
-  simp only [mem_closedBall,dist_zero_right]
-  rfl
 
 def radialCutoffTest (r₀ : ℂ) (χ : Multiplicative Fv →* ℂˣ) (m : ℕ) : Fv → ℂ :=
   (B m).indicator (fun y =>
@@ -73,7 +66,7 @@ theorem integral_invCutoff_eq_radial (r₀ : ℂ) (χ : Multiplicative Fv →* �
 theorem integrable_radial_cutoff (h : IsSimpleRoot i j) (hr : ‖r‖<1)
     (χ : Multiplicative Fv →* ℂˣ) (hc : Continuous (charVal v χ)) (m : ℕ) :
     IntegrableOn (radialWeight v r χ) (B m) μ := by
-  have hCmp : IsCompact (B m) := (cutoff_set v m).symm ▸ isCompact_closedBall _ _
+  have hCmp : IsCompact (B m) := rootCutoff_compact v m
   have hMeas := hCmp.measurableSet
   have htMeas := (hc.measurable.indicator hMeas).comp measurable_inv
   let k := simpleRawWeight v r
@@ -121,12 +114,14 @@ theorem integral_radial_cutoff (h : IsSimpleRoot i j) (hr : ‖r‖<1)
       _ = _ := by rw [inv_mul_cancel₀ (show z ≠ 0 from hr₀),mul_one]; ring
   induction m with
   | zero =>
-    rw [cutoff_set v 0,pow_zero,ite_eq_left rfl]
+    change (∫ y in (rootCutoff v 0 : Set Fv), radialWeight v r χ y ∂μ) = _
+    rw [rootCutoff_eq_ball,pow_zero,ite_eq_left rfl]
     exact integral_radialWeight_integers v α h hr χ hO
   | succ m ih =>
-    have hM : MeasurableSet (B m) := (cutoff_set v m).symm ▸ measurableSet_closedBall
+    have hM : MeasurableSet (B m) := rootCutoff_measurable v m
     have hSub : B m ⊆ B (m+1) := by
-      rw [cutoff_set v m,cutoff_set v (m+1)]
+      change (rootCutoff v m : Set Fv) ⊆ (rootCutoff v (m+1) : Set Fv)
+      rw [rootCutoff_eq_ball v m,rootCutoff_eq_ball v (m+1)]
       exact closedBall_subset_closedBall ((pow_right_strictMono₀ v.one_lt_step).monotone (Nat.le_succ m))
     have hs := setIntegral_sdiff hM (integrable_radial_cutoff v α h hr χ hc (m+1)) hSub
     rw [rootCutoff_sdiff_eq_cell v m,integral_radialWeight_shell v r χ hc hO ha hχ,ih] at hs

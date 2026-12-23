@@ -4,9 +4,7 @@ public import TruthMines.Core.NumberTheory.Automorphic.Intertwining.Smooth.RootE
 public import TruthMines.Core.NumberTheory.Automorphic.Intertwining.Smooth.Standard
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.UnipotentLevels
 
-/-!
-# A simple-root shift of the actual longest Bruhat cell
--/
+/-! # Simple Cell -/
 
 @[expose] public section
 
@@ -77,8 +75,7 @@ local notation "Gv" => FinitePlaceGL n v
 local notation "Vπ" => UnramifiedPrincipalSeriesSpace v α
 local notation "w₀" => Gn.perm Fv (Fin.revPerm (n := n))
 
-/-- The root shift on the genuine longest-cell chart, with the complementary
-simple root obtained by reversing the indices. Uses the native rank-one factor. -/
+/-- The simple-root shift in longest-cell coordinates. -/
 theorem fullSimpleKernel_longest_chart {i j : Fin n} (h : IsSimpleRoot i j)
     (f : Vπ) (z : Gv) (t : Fv) (x : Fvˣ) :
     fullSimpleKernel v α h f (w₀*(upperUnipotentRoot (rev_simple_root h).lt t).val*z) x =

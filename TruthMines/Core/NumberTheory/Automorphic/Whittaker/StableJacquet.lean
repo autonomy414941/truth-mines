@@ -2,9 +2,7 @@ module
 
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.PrincipalSeries
 
-/-!
-# Stable Jacquet integrals on the actual upper unipotent
--/
+/-! # Stable Jacquet -/
 
 @[expose] public section
 
@@ -30,17 +28,13 @@ local notation "μ" => inversionUnipotentHaar v L
 def integrand (ψ : U →* ℂˣ) (f : Vπ) (u : U) : ℂ :=
   (ψ u : ℂ) * value v α (w₀ * u.val⁻¹) f
 
-private theorem character_continuous (ψ : U →* ℂˣ) (hψ : IsOpen (ψ.ker : Set U)) :
-    Continuous ψ := by
-  apply continuous_of_continuousAt_one ψ
-  apply (tendsto_congr' ?_).mpr tendsto_const_nhds
-  filter_upwards [hψ.mem_nhds ψ.ker.one_mem] with x hx
-  exact hx.trans (map_one ψ).symm
+theorem integrand_eq_openCell (ψ : U →* ℂˣ) (f : openCellSpace v α) :
+    integrand v α ψ f.val = jacquetIntegrand v α ψ f := rfl
 
 theorem integrand_integrableOn (ψ : U →* ℂˣ) (hψ : IsOpen (ψ.ker : Set U))
     (f : Vπ) (m : ℕ) :
     IntegrableOn (integrand v α ψ f) ((unipotentLevel v m : OpenSubgroup U) : Set U) μ := by
-  have h₁ := Units.continuous_val.comp (character_continuous v ψ hψ)
+  have h₁ := Units.continuous_val.comp (continuous_character_of_open_ker v ψ hψ)
   have h₂ : Continuous (fun u : U => w₀*u.val⁻¹) :=
     continuous_const.mul (continuous_inv.comp continuous_subtype_val)
   exact (h₁.mul (f.property.continuous.comp h₂)).continuousOn.integrableOn_compact
@@ -132,8 +126,9 @@ private theorem partialIntegral_eventually_openCell (ψ : U →* ℂˣ)
     ∀ᶠ m in atTop, partialIntegral v α ψ hψ m z.val = jacquetIntegral v α ψ hψ z := by
   obtain ⟨m₀,hm₀⟩ := exists_unipotentLevel_of_compact v (openCell_support_eq_compact_preimage v α z)
   filter_upwards [eventually_ge_atTop m₀] with m hm
-  change (∫ u in ((unipotentLevel v m : OpenSubgroup U) : Set U), jacquetIntegrand v α ψ z u ∂μ) =
+  change (∫ u in ((unipotentLevel v m : OpenSubgroup U) : Set U), integrand v α ψ z.val u ∂μ) =
      ∫ u, jacquetIntegrand v α ψ z u ∂μ
+  rw [integrand_eq_openCell]
   apply setIntegral_eq_integral_of_forall_compl_eq_zero
   intro u hu
   have hv : value v α (w₀*u.val⁻¹) z.val = 0 := by

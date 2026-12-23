@@ -1,11 +1,12 @@
 module
 
+public import Mathlib.Algebra.MvPolynomial.Funext
+public import Mathlib.LinearAlgebra.Vandermonde
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.Alternant
+public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.CasselmanAlgebra.LaurentLines
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.SchurCharacter
 
-/-!
-# Schur shape of the actual spherical Whittaker function
--/
+/-! # Schur Shape -/
 
 @[expose] public section
 
@@ -15,7 +16,7 @@ set_option autoImplicit false
 noncomputable section
 namespace TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical
 
-open Arith Intertwining Whittaker.Genericity
+open Arith Intertwining Whittaker.Genericity Matrix CasselmanAlgebra
 
 variable {n : ℕ} (α : Fin n → ℂˣ)
 local notation "ev" => MvPolynomial.eval (fun i => (α i : ℂ))
@@ -39,20 +40,18 @@ private theorem castShape_antitone (s : Fin n → ℕ) : Antitone (castShape s) 
     exact Int.ofNat_le.mpr (h hij)
 
 private theorem eval_elem_eq_Euler (r : ℕ) :
-    ev (elemPoly r) = minusculeEulerCoefficient α r := by
-  rw [eval_elemPoly, minusculeEulerCoefficient_eq_sum]
-  exact (Finset.sum_subtype _ (by intro J; simp [Finset.mem_powersetCard])
-      (fun J => ∏ i ∈ J, (α i : ℂ))).symm
+    ev (MvPolynomial.esymm (Fin n) ℂ r) = minusculeEulerCoefficient α r := by
+  rw [minusculeEulerCoefficient_eq_sum]
+  simp only [MvPolynomial.esymm, map_sum, map_prod, MvPolynomial.eval_X]
 
-/-- The recurrence polynomial is the actual Schur character, by the
-standard bialternant identity without specializing a denominator. -/
-theorem schurTriangular_bialternant (s : Partition n) :
+/-- The numerical bialternant identity before division. -/
+theorem schurTriangular_bialternant (s : SchurPartition n) :
     centeredAlternant α (castShape s.val) = centeredAlternant α 0 * ev (schurTriangular s) := by
   classical
   let F (p : Fin n → ℕ) := if Antitone p then centeredAlternant α (castShape p) else 0
   have hzero (p : Fin n → ℕ) (hp : ¬ Antitone p) : F p = 0 := ite_eq_right hp
   have hP (p : Fin n → ℕ) (hp : Antitone p) (J : Finset (Fin n)) :
-      ev (elemPoly J.card) * F p =
+      ev (MvPolynomial.esymm (Fin n) ℂ J.card) * F p =
         ∑ I : StripSet (n := n) J.card, F (addStrip p I.val) := by
     rw [eval_elem_eq_Euler,show F p = centeredAlternant α (castShape p) from ite_eq_left hp,
       centeredAlternant_pieri]
@@ -81,16 +80,72 @@ theorem schurTriangular_bialternant (s : Partition n) :
   rw [hs,h0] at hh
   exact hh
 
+/-- The usual alternant determinant before evaluation at a tuple. -/
+def polynomialAlternant (m : Fin n → ℕ) : MvPolynomial (Fin n) ℂ :=
+  (Matrix.of fun i j : Fin n => MvPolynomial.X i ^ (m j + (n-1-j.val))).det
+
+private theorem eval_polynomialAlternant (m : Fin n → ℕ) :
+    ev (polynomialAlternant m) = centeredAlternant α (castShape m) := by
+  unfold polynomialAlternant centeredAlternant alternant
+  rw [RingHom.map_det]
+  congr 1
+  ext i j
+  change ev (MvPolynomial.X i ^ (m j+(n-1-j.val))) =
+    (α i : ℂ)^(castShape m j + staircase j)
+  rw [map_pow,MvPolynomial.eval_X,← zpow_natCast]
+  congr 1
+  change ((m j + (n-1-j.val) : ℕ) : ℤ) = (m j : ℤ)+((n:ℤ)-1-j.val)
+  have hj := j.isLt
+  omega
+
+theorem schurTriangular_polynomial_bialternant (s : SchurPartition n) :
+    polynomialAlternant s.val = polynomialAlternant 0 * schurTriangular s := by
+  apply MvPolynomial.funext_set (fun _ : Fin n => {x : ℂ | ‖x‖=1})
+    (fun _ => infinite_unit_circle)
+  intro x hx
+  let a (i : Fin n) : ℂˣ := Units.mk0 (x i) (by
+    have hi : ‖x i‖ = 1 := hx i (Set.mem_univ _)
+    intro h
+    simp [h] at hi)
+  change MvPolynomial.eval (fun i => (a i : ℂ)) (polynomialAlternant s.val) =
+    MvPolynomial.eval (fun i => (a i : ℂ)) (polynomialAlternant 0*schurTriangular s)
+  rw [map_mul,eval_polynomialAlternant,eval_polynomialAlternant,castShape_zero]
+  exact schurTriangular_bialternant a s
+
+private theorem polynomialAlternant_zero_ne_zero :
+    polynomialAlternant (0 : Fin n → ℕ) ≠ 0 := by
+  let V := Matrix.vandermonde (MvPolynomial.X : Fin n → MvPolynomial (Fin n) ℂ)
+  have hM : Matrix.of (fun i j : Fin n => MvPolynomial.X i ^ ((0 : Fin n → ℕ) j + (n-1-j.val))) =
+      V.submatrix id Fin.revPerm := by
+    ext i j : 1
+    simp [V,Matrix.vandermonde,Fin.val_rev,Nat.sub_sub,Nat.add_comm]
+  rw [polynomialAlternant,hM,Matrix.det_permute']
+  have hV : V.det ≠ 0 := Matrix.det_vandermonde_ne_zero_iff.mpr MvPolynomial.X_injective
+  exact mul_ne_zero (by exact_mod_cast (Equiv.Perm.sign (Fin.revPerm (n := n))).ne_zero) hV
+
+/-- The standard Schur polynomial: the unique polynomial quotient of
+the alternant of the partition by the staircase alternant. -/
+def schurPolynomial (s : SchurPartition n) : MvPolynomial (Fin n) ℂ :=
+  Classical.choose (show ∃ p, polynomialAlternant s.val = polynomialAlternant 0 * p from
+    ⟨schurTriangular s,schurTriangular_polynomial_bialternant s⟩)
+
+theorem schurPolynomial_bialternant (s : SchurPartition n) :
+    polynomialAlternant s.val = polynomialAlternant 0 * schurPolynomial s :=
+  Classical.choose_spec (show ∃ p, polynomialAlternant s.val = polynomialAlternant 0 * p from
+    ⟨schurTriangular s,schurTriangular_polynomial_bialternant s⟩)
+
+theorem schurPolynomial_eq_triangular (s : SchurPartition n) :
+    schurPolynomial s = schurTriangular s :=
+  mul_left_cancel₀ polynomialAlternant_zero_ne_zero
+    ((schurPolynomial_bialternant s).symm.trans (schurTriangular_polynomial_bialternant s))
+
 variable {K : Type*} [Field K] [NumberField K] (v : FinPlace K)
 local notation "Fv" => Place.Completion (Place.fin v)
 local notation "Nv" => inversionUnipotent Fv (Fin.revPerm (n := n))
 
-/-- The normalized value of the actual spherical Whittaker function on
-every nonnegative dominant tuple has the Schur shape, including repeated
-complex inducing values. Its independent Haar value at the identity is
-the remaining absolute scalar. -/
+/-- The actual normalized dominant value satisfies the Schur formula. -/
 theorem normalizedTorusValue_schur_shape (ψ : Nv →* ℂˣ) (hψ : IsConductorZero v ψ)
-    (s : Partition n) :
+    (s : SchurPartition n) :
     normalizedTorusValue v α ψ hψ.smoothGeneric (castShape s.val) =
       normalizedTorusValue v α ψ hψ.smoothGeneric 0 * ev (schurTriangular s) := by
   classical
@@ -98,7 +153,7 @@ theorem normalizedTorusValue_schur_shape (ψ : Nv →* ℂˣ) (hψ : IsConductor
   have hzero (p : Fin n → ℕ) (hp : ¬ Antitone p) : F p = 0 :=
     normalizedTorusValue_non_dominant v α ψ hψ _ (hp ∘ (castShape_antitone p).mp)
   have hP (p : Fin n → ℕ) (hp : Antitone p) (J : Finset (Fin n)) :
-      ev (elemPoly J.card) * F p =
+      ev (MvPolynomial.esymm (Fin n) ℂ J.card) * F p =
         ∑ I : StripSet (n := n) J.card, F (addStrip p I.val) := by
     rw [eval_elem_eq_Euler]
     change _ * normalizedTorusValue v α ψ hψ.smoothGeneric (castShape p) = _

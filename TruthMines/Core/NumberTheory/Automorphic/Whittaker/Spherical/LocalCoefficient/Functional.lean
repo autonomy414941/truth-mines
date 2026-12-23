@@ -3,9 +3,7 @@ module
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.LocalCoefficient.LongestSplit
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.Support
 
-/-!
-# Comparison of actual Whittaker functionals via the simple root integral
--/
+/-! # Functional -/
 
 @[expose] public section
 

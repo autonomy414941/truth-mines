@@ -3,9 +3,7 @@ module
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.LocalCoefficient.IntegralUnitBall
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.LocalCoefficient.RootWindow
 
-/-!
-# Raw rank-one kernel integrability on the true root cutoffs
--/
+/-! # Raw Weight -/
 
 @[expose] public section
 

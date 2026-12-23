@@ -2,9 +2,7 @@ module
 
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.SchurTriangular
 
-/-!
-# Uniqueness of the Schur shape from the triangular recurrence
--/
+/-! # Schur Character -/
 
 @[expose] public section
 
@@ -16,30 +14,22 @@ namespace TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical
 
 variable {n : ℕ} (x : Fin n → ℂ)
 
-abbrev StripSet (r : ℕ) := {I : Finset (Fin n) // I.card = r}
-
-theorem eval_elemPoly (r : ℕ) :
-    MvPolynomial.eval x (elemPoly (n := n) r) =
-      ∑ I : StripSet (n := n) r, ∏ i ∈ I.val, x i := by
-  simp [elemPoly]
-
-/-- Triangular vertical-strip identities recover the genuine recursively
-evaluated Schur polynomial without dividing pointwise. -/
+/-- Uniqueness of the vertical-strip recurrence. -/
 theorem eq_eval_schurTriangular_of_pieri (F : (Fin n → ℕ) → ℂ)
     (hzero : ∀ s, ¬ Antitone s → F s = 0)
     (hP : ∀ s, Antitone s → ∀ J : Finset (Fin n),
-      MvPolynomial.eval x (elemPoly J.card) * F s =
+      MvPolynomial.eval x (MvPolynomial.esymm (Fin n) ℂ J.card) * F s =
         ∑ I : StripSet (n := n) J.card, F (addStrip s I.val))
-    (s : Partition n) :
+    (s : SchurPartition n) :
     F s.val = F 0 * MvPolynomial.eval x (schurTriangular s) := by
   classical
-  refine (measure (fun p : Partition n => shapeRank p.val)).wf.induction
+  refine (measure (fun p : SchurPartition n => shapeRank p.val)).wf.induction
     (C := fun t => F t.val = F 0 * MvPolynomial.eval x (schurTriangular t)) s ?_
   intro s ih
   by_cases h0 : s.val = 0
   · rw [schurTriangular,dite_eq_left h0,h0,map_one,mul_one]
-  let p : Partition n := ⟨peel s.val,antitone_peel s.property⟩
-  let J := rows s.val
+  let p : SchurPartition n := ⟨peelShape s.val,antitone_peel s.property⟩
+  let J := schurRows s.val
   let T := StripSet (n := n) J.card
   let I₀ : T := ⟨J,rfl⟩
   let altTerm (I : T) : ℂ :=
@@ -72,7 +62,7 @@ theorem eq_eval_schurTriangular_of_pieri (F : (Fin n → ℕ) → ℂ)
     apply Finset.sum_congr rfl
     intro I _
     by_cases hI : I.val ≠ J ∧ Antitone (addStrip p.val I.val)
-    · let s' : Partition n := ⟨addStrip p.val I.val,hI.2⟩
+    · let s' : SchurPartition n := ⟨addStrip p.val I.val,hI.2⟩
       have hrank : shapeRank s'.val < shapeRank s.val :=
         rank_addStrip_peel_lt s.val s.property I.val I.property hI.1
       simpa only [altP,altTerm,dite_eq_left hI,ite_eq_left hI] using (ih s' hrank)
@@ -80,10 +70,10 @@ theorem eq_eval_schurTriangular_of_pieri (F : (Fin n → ℕ) → ℂ)
   have hPp := hP p.val p.property J
   rw [hsum] at hPp
   calc
-    F s.val = MvPolynomial.eval x (elemPoly J.card) * F p.val - ∑ I : T, altTerm I := by
+    F s.val = MvPolynomial.eval x (MvPolynomial.esymm (Fin n) ℂ J.card) * F p.val - ∑ I : T, altTerm I := by
       linear_combination -hPp
     _ = _ := by
-      have hdef : schurTriangular s = elemPoly J.card*schurTriangular p - ∑ I : T, altP I := by
+      have hdef : schurTriangular s = MvPolynomial.esymm (Fin n) ℂ J.card*schurTriangular p - ∑ I : T, altP I := by
         rw [schurTriangular,dite_eq_right h0]
       rw [hp,hAE,hdef]
       rw [map_sub,map_mul]

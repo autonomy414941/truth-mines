@@ -3,9 +3,7 @@ module
 public import TruthMines.Core.NumberTheory.Arith.Place.RelativeLemmas
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.LocalCoefficient.RootWeight
 
-/-!
-# The oscillatory radial integral on the integer ball
--/
+/-! # Integral Unit Ball -/
 
 @[expose] public section
 

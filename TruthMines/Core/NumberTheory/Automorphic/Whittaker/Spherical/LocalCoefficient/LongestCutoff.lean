@@ -4,9 +4,7 @@ public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.Local
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.LocalCoefficient.RootShell
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.Support
 
-/-!
-# The cutoff on the actual split longest cell
--/
+/-! # Longest Cutoff -/
 
 @[expose] public section
 

@@ -3,12 +3,7 @@ module
 public import TruthMines.Core.NumberTheory.Arith.Place.RelativeLemmas
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.PieriCosets
 
-/-!
-# The normalized Whittaker Pieri identity
-
-Removing the existing Borel half modulus cancels the Schubert-cell
-multiplicity and gives the vertical-strip recurrence.
--/
+/-! # Pieri -/
 
 @[expose] public section
 

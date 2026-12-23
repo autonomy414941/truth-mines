@@ -3,9 +3,7 @@ module
 public import Mathlib.Analysis.Complex.Polynomial.Basic
 public import Mathlib.Algebra.Polynomial.Reverse
 
-/-!
-# Reciprocal polynomial identities with separated roots
--/
+/-! # Root Separation -/
 
 @[expose] public section
 
@@ -27,9 +25,7 @@ private theorem eval_reflect_eq (N : ℕ) (Q : ℂ[X]) (hN : Q.natDegree ≤ N)
     _ = (Q.reflect N).eval t * ((t⁻¹)^N * t^N) := by rw [inv_pow,inv_mul_cancel₀ (pow_ne_zero N ht),mul_one]
     _ = _ := by rw [← mul_assoc,h]
 
-/-- A positive polynomial is uniquely determined by a reflected functional
-identity when the two Euler factors have their roots on opposite sides of the
-unit circle. -/
+/-- Reciprocal factors with separated roots force polynomial uniqueness. -/
 theorem equality_of_reciprocal_relation (A B P Q : ℂ[X]) (D : ℕ)
     (hA : A.eval 0 = 1) (hP : P.eval 0 = 1) (hQ : Q.eval 0 = 1)
     (hdegA : A.natDegree = D) (hdegB : B.natDegree = D)

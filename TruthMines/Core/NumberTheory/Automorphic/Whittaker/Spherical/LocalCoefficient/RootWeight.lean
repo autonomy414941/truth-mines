@@ -3,9 +3,7 @@ module
 public import TruthMines.Core.NumberTheory.Automorphic.Intertwining.SimpleIntegral
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.LocalCoefficient.RootShell
 
-/-!
-# The radial weights on nonintegral root shells
--/
+/-! # Root Weight -/
 
 @[expose] public section
 

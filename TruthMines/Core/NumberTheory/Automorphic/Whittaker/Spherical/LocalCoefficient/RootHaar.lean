@@ -4,9 +4,7 @@ public import Mathlib.MeasureTheory.Group.Integral
 public import TruthMines.Core.NumberTheory.Arith.Thesis.LocalHaar
 public import TruthMines.Core.NumberTheory.Arith.Thesis.LocalUnitHaar
 
-/-!
-# Module-weighted inversion and oscillatory compact character integration
--/
+/-! # Root Haar -/
 
 @[expose] public section
 

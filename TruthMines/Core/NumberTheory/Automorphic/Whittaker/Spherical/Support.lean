@@ -2,12 +2,7 @@ module
 
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.Conductor
 
-/-!
-# Support of the genuine spherical Whittaker function
-
-Left Whittaker covariance and right hyperspecial invariance force
-vanishing on non-dominant diagonal powers.
--/
+/-! # Support -/
 
 @[expose] public section
 

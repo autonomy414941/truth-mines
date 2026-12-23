@@ -3,9 +3,7 @@ module
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.CasselmanAlgebra.Cone
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.TailMinors
 
-/-!
-# Iwasawa exponents and Laurent monomials on the actual open orbit
--/
+/-! # Iwasawa Exponents -/
 
 @[expose] public section
 
@@ -96,21 +94,6 @@ private theorem det_ord_integral (k : Kv) :
   rw [v.ord_eq_iff,neg_zero,zpow_zero]
   exact le_antisymm h₁ h₂
 
-private theorem unipotent_det_one (u : Nv) : Matrix.GeneralLinearGroup.det u.val = 1 := by
-  have hN : u.val ∈ Gn.N n Fv := by
-    exact (congrArg (fun H : Subgroup Gv => u.val ∈ H)
-      (longestInversion_eq_upperUnipotent (F := Fv) (n := n))).mp u.property
-  apply Units.ext
-  change u.val.val.det = 1
-  have htri : u.val.val.IsUpperTriangular := by
-    intro i j h
-    change j < i at h
-    exact ((Gn.mem_N u.val).mp hN h.le).trans (Matrix.one_apply_ne h.ne')
-  rw [Matrix.det_of_isUpperTriangular htri]
-  have hd (i : Fin n) : u.val.val i i = 1 := by
-    rw [(Gn.mem_N u.val).mp hN le_rfl,Matrix.one_apply_eq]
-  simp [hd]
-
 private theorem borel_det_prod (b : Bv) :
     Matrix.GeneralLinearGroup.det b.val = ∏ i, upperBorelDiagonal n b i := by
   classical
@@ -127,7 +110,7 @@ private theorem bOrders_sum_zero (u : Nv) (b : Bv) (k : Kv)
   have he := congrArg (fun g : Gv => v.ord (Matrix.GeneralLinearGroup.det g)) h
   change v.ord (Matrix.GeneralLinearGroup.det (w₀*u.val)) =
     v.ord (Matrix.GeneralLinearGroup.det (b.val*k.val)) at he
-  rw [map_mul,map_mul,v.ord_mul,v.ord_mul,unipotent_det_one v u,
+  rw [map_mul,map_mul,v.ord_mul,v.ord_mul,longest_unipotent_det_one v u,
     v.ord_one,det_ord_integral v ⟨w₀,hK⟩,det_ord_integral v k,borel_det_prod v b,ord_prod v] at he
   simpa [bOrders] using he.symm
 
@@ -187,8 +170,7 @@ theorem iwasawaOrders_eq_zero_iff (u : Nv) :
   rw [iwasawaOrders_eq_of_factorization v h,← zeroIwasawa_exponents_iff_integral v u b k h]
   exact ⟨fun he i => congrFun he i,funext⟩
 
-/-- The inducing parameter enters a spherical value by one Laurent monomial:
-the actual Iwasawa exponent of the argument. -/
+/-- The inducing parameter contributes one Laurent monomial. -/
 theorem sphericalValue_laurent_factor (α : Fin n → ℂˣ) (g : Gv) :
     value v α g (normalizedSphericalVector v α).val =
       value v (fun _ : Fin n => 1) g (normalizedSphericalVector v (fun _ : Fin n => 1)).val *

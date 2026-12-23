@@ -64,7 +64,7 @@ theorem openCellSeries_isSmooth (ψ : Nv →* ℂˣ) (hψ : IsOpen (ψ.ker : Set
   rw [he]
   exact twistedSeries_smooth v α ψ hψ f.val
 
-private theorem ψ_continuous (ψ : Nv →* ℂˣ) (hψ : IsOpen (ψ.ker : Set Nv)) : Continuous ψ := by
+theorem continuous_character_of_open_ker (ψ : Nv →* ℂˣ) (hψ : IsOpen (ψ.ker : Set Nv)) : Continuous ψ := by
   apply continuous_of_continuousAt_one ψ
   have h : ∀ᶠ u : Nv in 𝓝 1, ψ u = ψ 1 :=
     by
@@ -80,7 +80,7 @@ def jacquetIntegrand (ψ : Nv →* ℂˣ) (f : ↥(openCellSpace v α)) (u : Nv)
 theorem jacquetIntegrand_continuous (ψ : Nv →* ℂˣ) (hψ : IsOpen (ψ.ker : Set Nv)) (f : ↥(openCellSpace v α)) :
     Continuous (jacquetIntegrand v α ψ f) := by
   have h₁ : Continuous (fun u : Nv => (ψ u : ℂ)) :=
-    Units.continuous_val.comp (ψ_continuous v ψ hψ)
+    Units.continuous_val.comp (continuous_character_of_open_ker v ψ hψ)
   have harg : Continuous (fun u : Nv => w₀ * u.val⁻¹) :=
     continuous_const.mul (continuous_inv.comp continuous_subtype_val)
   exact h₁.mul (f.val.property.continuous.comp harg)

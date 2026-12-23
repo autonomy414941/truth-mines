@@ -2,9 +2,7 @@ module
 
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.PrincipalSeries
 
-/-!
-# Compact flag support for uniformly smooth parameter families
--/
+/-! # Uniform Support -/
 
 @[expose] public section
 
@@ -21,8 +19,7 @@ section CompactConjugation
 
 variable {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
 
-/-- A compact family of translates of a fixed level has a common open
-right level, without requiring a finite parameter set. -/
+/-- Compact conjugations preserve a common open level. -/
 theorem exists_openSubgroup_conjugate_inside (H : OpenSubgroup G) (C : Set G) (hC : IsCompact C) :
     ∃ J : OpenSubgroup G, ∀ x ∈ J, ∀ y ∈ C, y⁻¹*x*y ∈ H := by
   let S : Subgroup G := ⨅ y : C, H.toSubgroup.comap (MulAut.conj y.val⁻¹).toMonoidHom

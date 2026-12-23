@@ -4,9 +4,7 @@ public import Mathlib.Algebra.Polynomial.Roots
 public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
-/-!
-# Laurent interpolation on coordinate lines
--/
+/-! # Laurent Lines -/
 
 @[expose] public section
 
@@ -20,8 +18,7 @@ namespace TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.Casselman
 
 variable {ι : Type*} [DecidableEq ι]
 
-/-- A function admits a polynomial on each coordinate line after clearing
-the pole at the removed coordinate hyperplane. -/
+/-- A coordinate line is polynomial after clearing its pole at zero. -/
 def HasLaurentLines (f : (ι → ℂ) → ℂ) : Prop :=
   ∀ a i, ∃ m : ℕ, ∃ p : ℂ[X], ∀ t : ℂ, t ≠ 0 →
     p.eval t = t^m * f (Function.update a i t)
@@ -96,8 +93,7 @@ theorem lines_perm {f : (ι → ℂ) → ℂ} (hf : HasLaurentLines f) (w : Equi
   · rw [Function.update_of_ne h,Function.update_of_ne (fun e => h (w.eq_symm_apply.mpr e))]
     rfl
 
-/-- Vanishing determines a Laurent line from any infinite set of parameters
-that avoid its possible pole. -/
+/-- An infinite set determines a Laurent line. -/
 theorem lines_zero_at {f : (ι → ℂ) → ℂ} (hf : HasLaurentLines f)
     (a : ι → ℂ) (i : ι) {s : Set ℂ} (hs : s.Infinite)
     (hzero : ∀ t ∈ s, t ≠ 0 ∧ f (Function.update a i t) = 0)

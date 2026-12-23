@@ -1,10 +1,8 @@
 module
 
-public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.Pieri
+public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.SchurTriangular
 
-/-!
-# The alternant form of the vertical-strip Pieri equation
--/
+/-! # Alternant -/
 
 @[expose] public section
 
@@ -27,8 +25,6 @@ def staircase (i : Fin n) : ℤ := ((n : ℤ)-1-i.val)
 
 def centeredAlternant (m : Fin n → ℤ) : ℂ := alternant α (m+staircase)
 
-abbrev SizedSubsets (r : ℕ) := {J : Finset (Fin n) // J.card = r}
-
 private theorem coeff_invariant (σ : Equiv.Perm (Fin n)) (r : ℕ) :
     minusculeEulerCoefficient (α ∘ σ) r = minusculeEulerCoefficient α r := by
   unfold minusculeEulerCoefficient
@@ -42,7 +38,7 @@ private theorem coeff_invariant (σ : Equiv.Perm (Fin n)) (r : ℕ) :
   rw [hp]
 
 private theorem coeff_subset_after_perm (σ : Equiv.Perm (Fin n)) (r : ℕ) :
-    (∑ J : SizedSubsets (n := n) r, ∏ i ∈ J.val, (α (σ i) : ℂ)) = minusculeEulerCoefficient α r := by
+    (∑ J : StripSet (n := n) r, ∏ i ∈ J.val, (α (σ i) : ℂ)) = minusculeEulerCoefficient α r := by
   rw [← coeff_invariant α σ, minusculeEulerCoefficient_eq_sum]
   exact (Finset.sum_subtype _ (by intro J; simp [Finset.mem_powersetCard])
     (fun J => ∏ i ∈ J, (α (σ i) : ℂ))).symm
@@ -60,7 +56,7 @@ private theorem product_add_step (σ : Equiv.Perm (Fin n)) (m : Fin n → ℤ)
 
 theorem alternant_pieri (m : Fin n → ℤ) (r : ℕ) :
     minusculeEulerCoefficient α r * alternant α m =
-    ∑ J : SizedSubsets (n := n) r, alternant α (m+stepTuple J.val) := by
+    ∑ J : StripSet (n := n) r, alternant α (m+stepTuple J.val) := by
   classical
   let E := minusculeEulerCoefficient α r
   let c (σ : Equiv.Perm (Fin n)) : ℂ := ((Equiv.Perm.sign σ : ℤ) : ℂ)
@@ -71,10 +67,10 @@ theorem alternant_pieri (m : Fin n → ℤ) (r : ℕ) :
   change E * alternant α m = _
   calc
     _ = ∑ σ, E * term σ m := by rw [hd,Finset.mul_sum]
-    _ = ∑ σ, ∑ J : SizedSubsets (n := n) r, term σ (m+stepTuple J.val) := by
+    _ = ∑ σ, ∑ J : StripSet (n := n) r, term σ (m+stepTuple J.val) := by
       apply Finset.sum_congr rfl
       intro σ _
-      have hterm (J : SizedSubsets (n := n) r) : term σ (m+stepTuple J.val) =
+      have hterm (J : StripSet (n := n) r) : term σ (m+stepTuple J.val) =
           term σ m * (∏ i ∈ J.val, (α (σ i) : ℂ)) := by
         unfold term
         rw [mul_assoc]
@@ -82,12 +78,12 @@ theorem alternant_pieri (m : Fin n → ℤ) (r : ℕ) :
       simp only [hterm]
       rw [← Finset.mul_sum,coeff_subset_after_perm α σ r]
       exact mul_comm _ _
-    _ = ∑ J : SizedSubsets (n := n) r, ∑ σ, term σ (m+stepTuple J.val) := Finset.sum_comm
+    _ = ∑ J : StripSet (n := n) r, ∑ σ, term σ (m+stepTuple J.val) := Finset.sum_comm
     _ = _ := by simp only [hd]
 
 theorem centeredAlternant_pieri (m : Fin n → ℤ) (r : ℕ) :
     minusculeEulerCoefficient α r * centeredAlternant α m =
-    ∑ J : SizedSubsets (n := n) r, centeredAlternant α (m+stepTuple J.val) := by
+    ∑ J : StripSet (n := n) r, centeredAlternant α (m+stepTuple J.val) := by
   unfold centeredAlternant
   rw [alternant_pieri]
   apply Finset.sum_congr rfl

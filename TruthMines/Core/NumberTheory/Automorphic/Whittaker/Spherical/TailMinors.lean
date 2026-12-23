@@ -3,9 +3,7 @@ module
 public import Mathlib.LinearAlgebra.Matrix.Block
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.PrincipalSeries
 
-/-!
-# Trailing Iwasawa minors on the longest unipotent orbit
--/
+/-! # Tail Minors -/
 
 @[expose] public section
 
@@ -152,8 +150,7 @@ private theorem determinant_unipotent_head (hr : r ≤ n) (u : Nv) :
     rw [Matrix.submatrix_apply,(Gn.mem_N u.val).mp hu le_rfl,Matrix.one_apply_eq]
   simp only [hd,Finset.prod_const_one]
 
-/-- The actual Iwasawa pivot orders of the longest unipotent orbit lie in
-the positive-root cone (all trailing sums are nonpositive). -/
+/-- The pivot exponents lie in the positive-root cone. -/
 theorem tailOrder_nonpos_of_isLongestOrbit (hr : r ≤ n) (u : Nv) (b : Bv) (k : Kv)
     (h : w₀*u.val = b.val*k.val) : v.ord (tailDiagonalProduct v hr b) ≤ 0 := by
   let cols := headRow hr
@@ -174,7 +171,6 @@ theorem tailOrder_nonpos_of_isLongestOrbit (hr : r ≤ n) (u : Nv) (b : Bv) (k :
   have hp := (zpow_right_strictMono₀ v.one_lt_step).le_iff_le.mp hD
   omega
 
-/-- Every trailing minor is integral when all the Borel pivot orders vanish. -/
 private theorem longest_head_minor_integral_of_zero_orders (hr : r ≤ n) (u : Nv)
     (b : Bv) (k : Kv) (h : w₀*u.val = b.val*k.val)
     (hzero : ∀ i, v.ord (upperBorelDiagonal n b i) = 0) (cols : Fin r → Fin n) :
@@ -219,20 +215,25 @@ private theorem longest_head_minor_entry (u : Nv) (i j : Fin n) :
     rw [show cols a = headRow h a from ite_eq_right ha,(Gn.mem_N u.val).mp hu le_rfl,
       Matrix.one_apply_eq]
 
+theorem longest_unipotent_det_one (u : Nv) : Matrix.GeneralLinearGroup.det u.val = 1 := by
+  have hN : u.val ∈ Gn.N n Fv := by
+    exact (congrArg (fun H : Subgroup Gv => u.val ∈ H)
+      (longestInversion_eq_upperUnipotent (F := Fv) (n := n))).mp u.property
+  apply Units.ext
+  change u.val.val.det = 1
+  have htri : u.val.val.IsUpperTriangular := by
+    intro i j h
+    change j < i at h
+    exact ((Gn.mem_N u.val).mp hN h.le).trans (Matrix.one_apply_ne h.ne')
+  rw [Matrix.det_of_isUpperTriangular htri]
+  have hd (i : Fin n) : u.val.val i i = 1 := by
+    rw [(Gn.mem_N u.val).mp hN le_rfl,Matrix.one_apply_eq]
+  simp [hd]
+
 private theorem longest_integral_of_integral_entries (u : Nv)
     (hc : ∀ i j, u.val.val i j ∈ O) : u ∈ inversionUnipotentIntegers v L := by
   classical
-  have hu := (congrArg (fun H : Subgroup Gv => u.val ∈ H)
-      (longestInversion_eq_upperUnipotent (F := Fv) (n := n))).mp u.property
-  have hdet : u.val.val.det = 1 := by
-    have htri : u.val.val.IsUpperTriangular := by
-      intro i j h
-      change j < i at h
-      exact ((Gn.mem_N u.val).mp hu h.le).trans (Matrix.one_apply_ne h.ne')
-    rw [Matrix.det_of_isUpperTriangular htri]
-    have hd (i : Fin n) : u.val.val i i = 1 := by
-      rw [(Gn.mem_N u.val).mp hu le_rfl,Matrix.one_apply_eq]
-    simp [hd]
+  have hdet : u.val.val.det = 1 := congrArg Units.val (longest_unipotent_det_one v u)
   let A : Matrix (Fin n) (Fin n) O := fun i j => ⟨_,hc i j⟩
   have hA : (Place.fin v).subring.subtype.mapMatrix A = u.val.val := rfl
   have ha : A.det = 1 := by
@@ -244,8 +245,7 @@ private theorem longest_integral_of_integral_entries (u : Nv)
   refine ⟨UO,?_⟩
   exact Units.ext hA
 
-/-- Zero Iwasawa exponent on the actual open orbit corresponds exactly to
-the integer unipotents. This identifies the constant Laurent coefficient. -/
+/-- Zero pivot orders characterize the integral unipotents. -/
 theorem zeroIwasawa_exponents_iff_integral (u : Nv) (b : Bv) (k : Kv)
     (h : w₀*u.val = b.val*k.val) :
     (∀ i, v.ord (upperBorelDiagonal n b i) = 0) ↔ u ∈ inversionUnipotentIntegers v L := by
