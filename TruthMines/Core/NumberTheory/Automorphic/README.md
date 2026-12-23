@@ -179,6 +179,37 @@ See [Godement–Jacquet, Lemma 6.10](https://doi.org/10.1007/BFb0070263) and
 No ramified formula, completed global integral, or converse theorem is
 claimed here.
 
+## Finite-place Iwasawa integration on the unipotent quotient
+
+For every finite place and matrix rank,
+[IwasawaOrbitGeometry.lean](RankinSelberg/IwasawaOrbitGeometry.lean)
+partitions the existing $N(F_v)\backslash GL_n(F_v)$ into disjoint open
+hyperspecial orbits indexed by $\ell : \mathrm{Fin}\,n\to\mathbb{Z}$.
+The representative is `iwasawaDiagonal v ell`, with diagonal entries
+$\varpi_v^{\ell_i}$. The uniqueness proof uses the diagonal
+valuation of the adopted Borel–hyperspecial overlap.
+
+[IwasawaStabilizerMass.lean](RankinSelberg/IwasawaStabilizerMass.lean)
+uses the same root-entry product Haar as
+[Global/ConstantTerm.lean](Global/ConstantTerm.lean) to evaluate the
+actual stabilizer. The inverse mass, hence the orbit weight, is
+$q_v^{-\mathrm{positiveRootOrderSum}(\ell)}$, with
+$q_v=\#(\mathcal O_v/\mathfrak m_v)$, not the step of the topological
+norm. Both normalized Haar measures are the ones already used by
+[WeilQuotient.lean](RankinSelberg/WeilQuotient.lean).
+
+[IwasawaQuotientIntegral.lean](RankinSelberg/IwasawaQuotientIntegral.lean)
+sums the compact Haar averages over these orbits, with this exact weight.
+It gives the nonnegative formula for measurable functions
+(`lintegral_leftUnipotentQuotient_iwasawa_arithmetic`) and the complex
+formula for measurable integrable functions
+(`hasSum_integral_leftUnipotentQuotient_iwasawa_arithmetic`), neither
+requiring right-hyperspecial invariance. This is the normalized discrete
+torus form of the Iwasawa integral in
+[Kurinczuk–Matringe, Corollary 2.6](https://doi.org/10.1007/s00029-016-0258-6).
+No evaluation or analytic continuation of a Rankin–Selberg integral is
+claimed here.
+
 ## Real Iwasawa factorization and Haar integration
 
 [RealWhittaker/RealIwasawa.lean](RealWhittaker/RealIwasawa.lean) proves
