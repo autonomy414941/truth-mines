@@ -96,14 +96,21 @@ private theorem radius_pow {ι : Type*} [Fintype ι] [Nonempty ι]
     rw [hi, ← v.map_pow]
     exact Finite.le_ciSup (fun i ↦ v (x i ^ n)) i
 
-private theorem iSup_eval_bound {ι ι' : Type*} [Finite ι] [Finite ι'] [Nonempty ι']
+/-- The maximum absolute coefficient sum of a polynomial family, floored at one. -/
+def polynomialFamilyAbsCoeffCeiling {ι ι' : Type*} (v : AbsoluteValue K ℝ)
+    (p : ι' → MvPolynomial ι K) : ℝ :=
+  max 1 (⨆ j, (AddMonoidAlgebra.coeff (p j)).sum (fun _ c ↦ v c))
+
+private theorem one_le_polynomialFamilyAbsCoeffCeiling {ι ι' : Type*} (v : AbsoluteValue K ℝ)
+    (p : ι' → MvPolynomial ι K) : 1 ≤ polynomialFamilyAbsCoeffCeiling v p :=
+  le_max_left _ _
+
+private theorem radius_eval_le_polynomialFamilyAbsCoeffCeiling {ι ι' : Type*}
+    [Finite ι] [Finite ι'] [Nonempty ι']
     (v : AbsoluteValue K ℝ) {p : ι' → MvPolynomial ι K} {d : ℕ}
-    (hp : ∀ j, (p j).IsHomogeneous d) :
-    ∃ C : ℝ, 1 ≤ C ∧ ∀ x : ι → K,
-      radius v (fun j ↦ (p j).eval x) ≤ C * radius v x ^ d := by
+    (hp : ∀ j, (p j).IsHomogeneous d) (x : ι → K) :
+    radius v (fun j ↦ (p j).eval x) ≤ polynomialFamilyAbsCoeffCeiling v p * radius v x ^ d := by
   let S : ι' → ℝ := fun j ↦ (AddMonoidAlgebra.coeff (p j)).sum (fun _ c ↦ v c)
-  refine ⟨max 1 (⨆ j, S j), le_max_left _ _, ?_⟩
-  intro x
   apply radius_le
   intro j
   exact (v.eval_mvPolynomial_le (hp j) x).trans
@@ -125,18 +132,19 @@ private theorem iSup_eval_le_of_nonarch {ι ι' : Type*} [Finite ι] [Finite ι'
   exact (hv.eval_mvPolynomial_le (hp j) x).trans
     (mul_le_of_le_one_left (pow_nonneg (radius_nonneg _ _) _) (ciSup_le fun s ↦ hunit j s))
 
-private def inversePolynomials (W : WeierstrassCurve K) [W.IsElliptic] :
+/-- The homogeneous family reconstructing fourth powers from the addition–subtraction map. -/
+def addSubInversePolynomials (W : WeierstrassCurve K) [W.IsElliptic] :
     Fin 3 × Fin 3 → MvPolynomial (Fin 3) K :=
   fun ij ↦ C (↑W.Δ'⁻¹ : K) * W.addSubMapCoeff ij
 
-private theorem isHomogeneous_inversePolynomials (W : WeierstrassCurve K) [W.IsElliptic]
-    (ij : Fin 3 × Fin 3) : (inversePolynomials W ij).IsHomogeneous 2 :=
+private theorem isHomogeneous_addSubInversePolynomials (W : WeierstrassCurve K) [W.IsElliptic]
+    (ij : Fin 3 × Fin 3) : (addSubInversePolynomials W ij).IsHomogeneous 2 :=
   (W.isHomogeneous_addSubMapCoeff ij).C_mul _
 
 -- Apply the existing homogeneous inverse certificate before taking any place-dependent limits.
 private theorem radius_reconstruction (v : AbsoluteValue K ℝ) (W : WeierstrassCurve K)
     [W.IsElliptic] (x : Fin 3 → K) :
-    radius v (fun i ↦ ∑ j, (inversePolynomials W (i, j)).eval x * addSubEval W x j)
+    radius v (fun i ↦ ∑ j, (addSubInversePolynomials W (i, j)).eval x * addSubEval W x j)
       = radius v x ^ 4 := by
   exact (congrArg (radius v) (funext (W.addSubMapCoeff_condition x))).trans (radius_pow v x 4)
 
@@ -149,47 +157,67 @@ private theorem lower_of_reconstruction {r s C : ℝ} (hr : 0 < r) (hC : 0 < C)
     _ ≤ C * r ^ 2 * s := h
     _ = s * C * r ^ 2 := by ring
 
-/-- Uniform two-sided radius distortion of the addition–subtraction map, using its homogeneous inverse certificate. -/
+/-- Maximum absolute coefficient sum of an addition–subtraction row, floored at one. -/
+def addSubUpperCeiling (v : AbsoluteValue K ℝ) (W : WeierstrassCurve K) : ℝ :=
+  polynomialFamilyAbsCoeffCeiling v W.addSubMap
+
+/-- Maximum absolute coefficient sum in the homogeneous inverse certificate, floored at one. -/
+def addSubInverseCeiling (v : AbsoluteValue K ℝ) (W : WeierstrassCurve K)
+    [W.IsElliptic] : ℝ :=
+  polynomialFamilyAbsCoeffCeiling v (addSubInversePolynomials W)
+
+private theorem radius_addSubEval_explicit (v : AbsoluteValue K ℝ) (W : WeierstrassCurve K)
+    [W.IsElliptic] (x : Fin 3 → K) (hx : x ≠ 0) :
+    radius v x ^ 2 / (3 * addSubInverseCeiling v W) ≤ radius v (addSubEval W x) ∧
+      radius v (addSubEval W x) ≤ addSubUpperCeiling v W * radius v x ^ 2 := by
+  let B := addSubInverseCeiling v W
+  have hB : 1 ≤ B := one_le_polynomialFamilyAbsCoeffCeiling v _
+  have hBX : radius v (fun ij ↦ (addSubInversePolynomials W ij).eval x) ≤ B * radius v x ^ 2 :=
+    radius_eval_le_polynomialFamilyAbsCoeffCeiling v (isHomogeneous_addSubInversePolynomials W) x
+  have hlinear := v.iSup_abv_linearMap_apply_le
+    (fun ij ↦ (addSubInversePolynomials W ij).eval x) (addSubEval W x)
+  change radius v (fun i ↦ ∑ j, (addSubInversePolynomials W (i, j)).eval x * addSubEval W x j) ≤
+    (Nat.card (Fin 3) : ℝ) * radius v (fun ij ↦ (addSubInversePolynomials W ij).eval x) *
+      radius v (addSubEval W x) at hlinear
+  rw [radius_reconstruction, Nat.card_fin] at hlinear
+  refine ⟨?_, radius_eval_le_polynomialFamilyAbsCoeffCeiling v (W.isHomogeneous_addSubMap) x⟩
+  change radius v x ^ 2 / (3 * B) ≤ radius v (addSubEval W x)
+  apply lower_of_reconstruction (radius_pos v hx) (by linarith)
+  calc
+    radius v x ^ 4 ≤ (3 : ℝ) * radius v (fun ij ↦ (addSubInversePolynomials W ij).eval x) *
+        radius v (addSubEval W x) := hlinear
+    _ ≤ 3 * (B * radius v x ^ 2) * radius v (addSubEval W x) := by
+      gcongr
+      exact radius_nonneg _ _
+    _ = 3 * B * radius v x ^ 2 * radius v (addSubEval W x) := by ring
+
+/-- Uniform two-sided radius distortion from the explicit coefficient bounds. -/
 theorem radius_addSubEval_bounded (v : AbsoluteValue K ℝ) (W : WeierstrassCurve K)
     [W.IsElliptic] :
     ∃ C : ℝ, 1 ≤ C ∧ ∀ x : Fin 3 → K, x ≠ 0 →
       radius v x ^ 2 / C ≤ radius v (addSubEval W x) ∧
       radius v (addSubEval W x) ≤ C * radius v x ^ 2 := by
-  obtain ⟨A, hA, hA'⟩ := iSup_eval_bound v (W.isHomogeneous_addSubMap)
-  obtain ⟨B, hB, hB'⟩ := iSup_eval_bound v (isHomogeneous_inversePolynomials W)
-  refine ⟨max A (3 * B), hA.trans (le_max_left _ _), ?_⟩
-  intro x hx
-  have hBX := hB' x
-  have hlinear := v.iSup_abv_linearMap_apply_le
-    (fun ij ↦ (inversePolynomials W ij).eval x) (addSubEval W x)
-  change radius v (fun i ↦ ∑ j, (inversePolynomials W (i, j)).eval x * addSubEval W x j) ≤
-    (Nat.card (Fin 3) : ℝ) * radius v (fun ij ↦ (inversePolynomials W ij).eval x) *
-      radius v (addSubEval W x) at hlinear
-  rw [radius_reconstruction, Nat.card_fin] at hlinear
-  have hlower : radius v x ^ 2 / (3 * B) ≤ radius v (addSubEval W x) := by
-    apply lower_of_reconstruction (radius_pos v hx) (by linarith)
-    calc
-      radius v x ^ 4 ≤ (3 : ℝ) * radius v (fun ij ↦ (inversePolynomials W ij).eval x) *
-          radius v (addSubEval W x) := hlinear
-      _ ≤ 3 * (B * radius v x ^ 2) * radius v (addSubEval W x) := by
-        gcongr
-        exact radius_nonneg _ _
-      _ = 3 * B * radius v x ^ 2 * radius v (addSubEval W x) := by ring
-  exact ⟨(div_le_div_of_nonneg_left (sq_nonneg _) (by linarith) (le_max_right _ _)).trans hlower,
-    (hA' x).trans (mul_le_mul_of_nonneg_right (le_max_left _ _) (sq_nonneg _))⟩
+  let A := addSubUpperCeiling v W
+  let B := addSubInverseCeiling v W
+  have hA : 1 ≤ A := one_le_polynomialFamilyAbsCoeffCeiling v _
+  have hB : 1 ≤ B := one_le_polynomialFamilyAbsCoeffCeiling v _
+  refine ⟨max A (3 * B), hA.trans (le_max_left _ _), fun x hx ↦ ?_⟩
+  obtain ⟨hlo, hhi⟩ := radius_addSubEval_explicit v W x hx
+  exact ⟨(div_le_div_of_nonneg_left (sq_nonneg _) (by linarith) (le_max_right A (3 * B))).trans hlo,
+    hhi.trans (mul_le_mul_of_nonneg_right (le_max_left A (3 * B)) (sq_nonneg _))⟩
 
 private theorem radius_addSubEval_eq_of_unit_coeffs {v : AbsoluteValue K ℝ}
     (hv : IsNonarchimedean v) (W : WeierstrassCurve K) [W.IsElliptic]
     (hA : ∀ j s, v ((W.addSubMap j).coeff s) ≤ 1)
-    (hB : ∀ i s, v ((inversePolynomials W i).coeff s) ≤ 1)
+    (hB : ∀ i s, v ((addSubInversePolynomials W i).coeff s) ≤ 1)
     (x : Fin 3 → K) (hx : x ≠ 0) :
     radius v (addSubEval W x) = radius v x ^ 2 := by
   refine le_antisymm (iSup_eval_le_of_nonarch hv (W.isHomogeneous_addSubMap) hA x) ?_
-  have hb := iSup_eval_le_of_nonarch hv (isHomogeneous_inversePolynomials W) hB x
+  have hb := iSup_eval_le_of_nonarch hv (isHomogeneous_addSubInversePolynomials W) hB x
   have hlinear := hv.iSup_abv_linearMap_apply_le
-    (fun ij ↦ (inversePolynomials W ij).eval x) (addSubEval W x)
-  change radius v (fun i ↦ ∑ j, (inversePolynomials W (i, j)).eval x * addSubEval W x j) ≤
-    radius v (fun ij ↦ (inversePolynomials W ij).eval x) * radius v (addSubEval W x) at hlinear
+    (fun ij ↦ (addSubInversePolynomials W ij).eval x) (addSubEval W x)
+  change radius v (fun i ↦ ∑ j, (addSubInversePolynomials W (i, j)).eval x * addSubEval W x j) ≤
+    radius v (fun ij ↦ (addSubInversePolynomials W ij).eval x) * radius v (addSubEval W x) at hlinear
   rw [radius_reconstruction] at hlinear
   have hh := hlinear.trans (mul_le_mul_of_nonneg_right hb (radius_nonneg _ _))
   have hl := lower_of_reconstruction (radius_pos v hx) (by norm_num : (0 : ℝ) < 1)
@@ -220,45 +248,59 @@ theorem logDuplicationRatio_eq_log_radius_duplicationLift (v : AbsoluteValue K �
 
 /-- A single finite bound controls the local logarithmic duplication ratio
 on the entire point group, including the identity and two-torsion. -/
-theorem logDuplicationRatio_bounded (v : AbsoluteValue K ℝ) (W : WeierstrassCurve K)
-    [W.IsElliptic] :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ P : W.toAffine.Point, |logDuplicationRatio v W P| ≤ C := by
-  obtain ⟨C, hC, hC'⟩ := radius_addSubEval_bounded v W
-  have hCpos : 0 < C := by positivity
-  have hC4 : 1 ≤ 4 * C := by linarith
-  refine ⟨Real.log (4 * C), Real.log_nonneg hC4, fun P ↦ ?_⟩
+theorem logDuplicationRatio_explicit_bounds (v : AbsoluteValue K ℝ) (W : WeierstrassCurve K)
+    [W.IsElliptic] (P : W.toAffine.Point) :
+    -Real.log (3 * addSubInverseCeiling v W) ≤ logDuplicationRatio v W P ∧
+      logDuplicationRatio v W P ≤ Real.log (4 * addSubUpperCeiling v W) := by
+  let A := addSubUpperCeiling v W
+  let B := addSubInverseCeiling v W
+  have hA : 1 ≤ A := one_le_polynomialFamilyAbsCoeffCeiling v _
+  have hB : 1 ≤ B := one_le_polynomialFamilyAbsCoeffCeiling v _
+  have hAp : 0 < A := by linarith
+  have hBp : 0 < 3 * B := by linarith
   let r := radius v P.xRep
   let s := radius v (P.sym2x P)
   let t := radius v (addSubEval W (P.sym2x P))
   have hr : 0 < r := radius_pos _ P.xRep_ne_zero
   have hs : 0 ≤ s := radius_nonneg ..
-  have hp := hC' (P.sym2x P) (P.sym2x_ne_zero P)
-  have hlow : r ^ 4 / C ≤ t := calc
-    r ^ 4 / C = (r ^ 2) ^ 2 / C := by ring
-    _ ≤ s ^ 2 / C :=
+  obtain ⟨hp₁, hp₂⟩ := radius_addSubEval_explicit v W (P.sym2x P) (P.sym2x_ne_zero P)
+  have hlow : r ^ 4 / (3 * B) ≤ t := calc
+    r ^ 4 / (3 * B) = (r ^ 2) ^ 2 / (3 * B) := by ring
+    _ ≤ s ^ 2 / (3 * B) :=
       div_le_div_of_nonneg_right (pow_le_pow_left₀ (sq_nonneg _) (radius_sq_le_sym2x_self v P) 2)
-        hCpos.le
-    _ ≤ t := hp.1
-  have hupp : t ≤ (4 * C) * r ^ 4 := calc
-    t ≤ C * s ^ 2 := hp.2
-    _ ≤ C * (2 * r ^ 2)^2 :=
-      mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hs (radius_sym2x_self_le v P) 2) hCpos.le
-    _ = (4 * C) * r ^ 4 := by ring
-  have ht : 0 < t := (by positivity : 0 < r ^ 4 / C).trans_le hlow
-  have hll := Real.log_le_log (by positivity : 0 < r ^ 4 / C) hlow
+        hBp.le
+    _ ≤ t := hp₁
+  have hupp : t ≤ (4 * A) * r ^ 4 := calc
+    t ≤ A * s ^ 2 := hp₂
+    _ ≤ A * (2 * r ^ 2)^2 :=
+      mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hs (radius_sym2x_self_le v P) 2) hAp.le
+    _ = (4 * A) * r ^ 4 := by ring
+  have ht : 0 < t := (by positivity : 0 < r ^ 4 / (3 * B)).trans_le hlow
+  have hll := Real.log_le_log (by positivity : 0 < r ^ 4 / (3 * B)) hlow
   have hlu := Real.log_le_log ht hupp
-  have hlg := Real.log_le_log hCpos (show C ≤ 4 * C by linarith)
-  rw [Real.log_div (by positivity : r ^ 4 ≠ 0) hCpos.ne', Real.log_pow] at hll
-  rw [Real.log_mul (by positivity : 4 * C ≠ 0) (by positivity : r ^ 4 ≠ 0), Real.log_pow] at hlu
-  change |Real.log t - 4 * Real.log r| ≤ Real.log (4 * C)
-  apply abs_le.mpr
+  rw [Real.log_div (by positivity : r ^ 4 ≠ 0) hBp.ne', Real.log_pow] at hll
+  rw [Real.log_mul (by positivity : 4 * A ≠ 0) (by positivity : r ^ 4 ≠ 0), Real.log_pow] at hlu
+  change -Real.log (3 * B) ≤ Real.log t - 4 * Real.log r ∧
+      Real.log t - 4 * Real.log r ≤ Real.log (4 * A)
   norm_num at hll hlu
-  constructor <;> linarith only [hll, hlu, hlg]
+  exact ⟨by linarith [hll], by linarith [hlu]⟩
+
+/-- The explicit lower and upper ceilings give a uniform absolute bound. -/
+theorem logDuplicationRatio_bounded (v : AbsoluteValue K ℝ) (W : WeierstrassCurve K)
+    [W.IsElliptic] :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ P : W.toAffine.Point, |logDuplicationRatio v W P| ≤ C := by
+  let L := Real.log (3 * addSubInverseCeiling v W)
+  let U := Real.log (4 * addSubUpperCeiling v W)
+  have hB : 1 ≤ addSubInverseCeiling v W := one_le_polynomialFamilyAbsCoeffCeiling v _
+  have hL : 0 ≤ L := Real.log_nonneg (by linarith)
+  refine ⟨max L U, hL.trans (le_max_left L U), fun P ↦ ?_⟩
+  obtain ⟨hlo, hhi⟩ := logDuplicationRatio_explicit_bounds v W P
+  exact abs_le.mpr ⟨(neg_le_neg (le_max_left L U)).trans hlo, hhi.trans (le_max_right L U)⟩
 
 private theorem logDuplicationRatio_eq_zero_of_unit_coeffs
     {v : AbsoluteValue K ℝ} (hv : IsNonarchimedean v) (W : WeierstrassCurve K) [W.IsElliptic]
     (hA : ∀ j s, v ((W.addSubMap j).coeff s) ≤ 1)
-    (hB : ∀ i s, v ((inversePolynomials W i).coeff s) ≤ 1)
+    (hB : ∀ i s, v ((addSubInversePolynomials W i).coeff s) ≤ 1)
     (P : W.toAffine.Point) : logDuplicationRatio v W P = 0 := by
   rw [logDuplicationRatio_eq,
     radius_addSubEval_eq_of_unit_coeffs hv W hA hB _ (P.sym2x_ne_zero P),
@@ -318,7 +360,7 @@ theorem logDuplicationRatio_finiteException (W : WeierstrassCurve K) [W.IsEllipt
       ∀ v ∉ S, ∀ P : W.toAffine.Point, logDuplicationRatio v.val W P = 0 := by
   classical
   obtain ⟨A, hA⟩ := coefficientBoundsOutsideFinitePlaces W.addSubMap
-  obtain ⟨B, hB⟩ := coefficientBoundsOutsideFinitePlaces (inversePolynomials W)
+  obtain ⟨B, hB⟩ := coefficientBoundsOutsideFinitePlaces (addSubInversePolynomials W)
   refine ⟨A ∪ B, fun v hv P ↦ ?_⟩
   have hno : v ∉ A ∧ v ∉ B := by simpa only [Finset.mem_union, not_or] using hv
   exact logDuplicationRatio_eq_zero_of_unit_coeffs v.add_le W (hA v hno.1) (hB v hno.2) P

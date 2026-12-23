@@ -145,25 +145,11 @@ private theorem additiveReduction_of_not_smooth_not_multiplicative (W : Weierstr
     [W.IsElliptic] [W.IsMinimal O] {x y : K} (h : W.toAffine.Nonsingular x y)
     (hSing : Affine.Point.some x y h ∉ placeNativeSmoothReductionSubgroup v W)
     (hm : ¬ W.HasMultiplicativeReduction O) : W.HasAdditiveReduction O := by
-  let I := IsDiscreteValuationRing.maximalIdeal O
-  let vD := I.valuation K
-  have hg : ¬ W.HasGoodReduction O := by
-    intro hGood
-    obtain ⟨X,Y,_,_,hEq,hSingR⟩ := exists_integral_singular_specialization v W h hSing
-    let : (W.reduction O).IsElliptic := (WeierstrassCurve.hasGoodReduction_iff_isElliptic_reduction O).mp hGood
-    have hr : (W.reduction O).toAffine.Equation (residue O X) (residue O Y) :=
-      hEq.map (residue O)
-    exact hSingR ((W.reduction O).toAffine.equation_iff_nonsingular.mp hr)
-  have hΔle : vD W.Δ ≤ 1 := by
-    rw [← integralModel_Δ_eq O W]
-    exact valuation_le_one I _
-  have hC₄le : vD W.c₄ ≤ 1 := by
-    rw [← integralModel_c₄_eq O W]
-    exact valuation_le_one I _
-  have hΔ : vD W.Δ < 1 := lt_of_le_of_ne hΔle (fun he ↦ hg { goodReduction := he })
-  exact { badReduction := hΔ
-          additiveReduction := lt_of_le_of_ne hC₄le
-            (fun he ↦ hm { badReduction := hΔ, multiplicativeReduction := he }) }
+  rcases hasGoodReduction_or_hasMultiplicativeReduction_or_hasAdditiveReduction (R := O) (W := W) with
+    hGood | hMult | hAdd
+  · exact (hSing (some_mem_placeNativeSmoothReductionSubgroup_of_goodReduction v W hGood h)).elim
+  · exact (hm hMult).elim
+  · exact hAdd
 
 /-- The complete finite-place coordinate formula for the genuine
 local Néron height, including all reduction types and all residue

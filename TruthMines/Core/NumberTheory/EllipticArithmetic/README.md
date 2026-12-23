@@ -137,6 +137,22 @@ and evaluates the actual local term of a global elliptic point after any
 admissible minimalizing change. Such a change exists by Mathlib's
 `WeierstrassCurve.exists_isMinimal` over the completion's DVR.
 
+[Heights/LocalNeronHeightCertified.lean](Heights/LocalNeronHeightCertified.lean)
+gives a two-sided enclosure for the degree-normalized global height at
+every nonidentity point over a number field. It evaluates the finite
+terms on actual minimal equations and retains the first $N$ terms of the
+existing homogeneous Tate series at every real and complex place.
+The finite support is explicit: outside the logarithmic support of
+the Weierstrass coefficients, discriminant, and point's $x$ coordinate,
+the finite equation is integral with unit discriminant and the local
+height is zero. At an archimedean place the signed tail is bounded by
+$4^{-N}(-\log(3B))/6$ and $4^{-N}\log(4A)/6$, where $A$ and $B$
+are the maximum absolute row coefficient sums (floored at one) of the
+addition–subtraction map and its homogeneous inverse certificate.
+The theorem sums these bounds with the existing place weights. It is
+an exact-real error estimate for the Tate–Silverman evaluation, not
+a complexity claim.
+
 [LocalReduction/AffinePointCoordinates.lean](LocalReduction/AffinePointCoordinates.lean)
 defines the topology from the affine equation locus with the identity
 adjoined as the point at infinity.
