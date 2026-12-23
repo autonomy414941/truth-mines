@@ -21,6 +21,8 @@ noncomputable section
 
 namespace TruthMines.HodgeChernLifting
 
+open TruthMines.Core.Geometry.Hodge.PolynomialCylinder
+
 open Polynomial
 
 variable {A R : Type*} [CommRing A] [Ring R] [Algebra A R] {I : Ideal A}
@@ -116,7 +118,7 @@ theorem first_chern (l : R →ₗ[A] A) {s : R →+* R}
     have h₀ := htr.polynomial.cyclic q z
     rw [show mapRingHom s q = q from he] at h₀
     have e := congrArg (fun r : A[X] => r.coeff j) h₀
-    simp only [coeff_onCoeffs] at e
+    simp only [coeff_coeffMap] at e
     exact e
   have hz : (q^(j+1)).coeff j = 0 := by
     unfold q

@@ -17,45 +17,16 @@ noncomputable section
 
 namespace TruthMines.HodgeChernLifting
 
+open TruthMines.Core.Geometry.Hodge.PolynomialCylinder
+
 open Polynomial
 
 variable {A B : Type*} [Ring A] [Ring B]
 
-@[simp] theorem onCoeffs_monomial (g : A →+ B) (i : ℕ) (a : A) :
-    onCoeffs g (monomial i a) = monomial i (g a) := by
-  show (monomial i a).sum (fun n b => monomial n (g b)) = _
-  exact sum_monomial_index a _ (by simp)
-
-@[simp] theorem coeff_onCoeffs (g : A →+ B) (p : Polynomial A) (i : ℕ) :
-    (onCoeffs g p).coeff i = g (p.coeff i) := by
-  induction p using Polynomial.induction_on' with
-  | add p q hp hq => simp only [map_add, coeff_add, hp, hq]
-  | monomial n a =>
-    by_cases e : i = n
-    · subst n; simp
-    · simp [coeff_monomial, Ne.symm e]
-
-@[simp] theorem onCoeffs_C (g : A →+ B) (a : A) :
-    onCoeffs g (C a) = C (g a) :=
-  onCoeffs_monomial g 0 a
-
-@[simp] theorem onCoeffs_X_mul (g : A →+ B) (p : Polynomial A) :
-    onCoeffs g (X * p) = X * onCoeffs g p := by
-  ext i
-  cases i with
-  | zero => simp
-  | succ i => simp only [coeff_onCoeffs, coeff_X_mul]
-
-private theorem onCoeffs_derivative (g : A →+ B) (p : Polynomial A) :
-    onCoeffs g (derivative p) = derivative (onCoeffs g p) := by
-  ext i
-  rw [coeff_onCoeffs, coeff_derivative, coeff_derivative, coeff_onCoeffs]
-  simpa only [nsmul_eq_mul', Nat.cast_succ] using g.map_nsmul (i+1) (p.coeff (i+1))
-
 variable {s : A →+* A} {d : A →+ A} {f : A} {tr : A →+ B}
 
 theorem IsTrace.polynomial (h : IsTrace s d tr) :
-    IsTrace (mapRingHom s) (onCoeffs d) (onCoeffs tr) where
+    IsTrace (mapRingHom s) (coeffMap d) (coeffMap tr) where
   cyclic p q := by
     induction p using Polynomial.induction_on' with
     | add p w hp hw => simp only [add_mul, map_add, hp, hw, mul_add]
@@ -63,33 +34,23 @@ theorem IsTrace.polynomial (h : IsTrace s d tr) :
       induction q using Polynomial.induction_on' with
       | add q w hq hw => simp only [mul_add, map_add, hq, hw, add_mul]
       | monomial j b =>
-        change _ = onCoeffs tr (monomial j b * (monomial i a).map s)
-        rw [map_monomial, monomial_mul_monomial, monomial_mul_monomial, onCoeffs_monomial,
-          onCoeffs_monomial, h.cyclic, Nat.add_comm i j]
+        change _ = coeffMap tr (monomial j b * (monomial i a).map s)
+        rw [map_monomial, monomial_mul_monomial, monomial_mul_monomial, coeffMap_monomial,
+          coeffMap_monomial, h.cyclic, Nat.add_comm i j]
   closed p := by
     ext i
-    rw [coeff_onCoeffs, coeff_onCoeffs, h.closed, coeff_zero]
+    rw [coeff_coeffMap, coeff_coeffMap, h.closed, coeff_zero]
 
 private theorem IsCurved.polynomial (h : IsCurved s d f) :
-    IsCurved (mapRingHom s) (onCoeffs d) (C f) where
-  involutive p := by
-    ext i
-    simp only [coe_mapRingHom, coeff_map, h.involutive]
-  odd p := by
-    ext i
-    simp only [coe_mapRingHom, coeff_onCoeffs, coeff_map, coeff_neg, h.odd]
-  leibniz p q := by
-    ext i
-    rw [coeff_onCoeffs, coeff_mul, map_sum, coeff_add, coeff_mul, coeff_mul,
-      ← Finset.sum_add_distrib]
-    apply Finset.sum_congr rfl
-    intro k _
-    simp only [coe_mapRingHom, coeff_onCoeffs, coeff_map, h.leibniz]
+    IsCurved (mapRingHom s) (coeffMap d) (C f) where
+  involutive := map_involutive s h.involutive
+  odd := coeffMap_map_anti s d h.odd
+  leibniz := coeffMap_mul s d h.leibniz
   square p := by
     ext i
-    simp only [coeff_onCoeffs, coeff_sub, coeff_C_mul, coeff_mul_C, h.square]
+    simp only [coeff_coeffMap, coeff_sub, coeff_C_mul, coeff_mul_C, h.square]
   even := by simp [h.even]
-  bianchi := by rw [onCoeffs_C, h.bianchi, map_zero]
+  bianchi := by rw [coeffMap_C, h.bianchi, map_zero]
 
 /-- Curvature of an odd perturbation. -/
 def twist (d : A →+ A) (f a : A) : A := f + d a + a * a
@@ -156,12 +117,12 @@ private def atOne (A : Type*) [Ring A] : Polynomial A →+* A :=
 @[simp] private theorem atOne_X : atOne A X = 1 := by
   rw [atOne, eval₂RingHom'_apply, eval₂_X]
 
-private theorem atOne_onCoeffs (g : A →+ B) (p : Polynomial A) :
-    atOne B (onCoeffs g p) = g (atOne A p) := by
+private theorem atOne_coeffMap (g : A →+ B) (p : Polynomial A) :
+    atOne B (coeffMap g p) = g (atOne A p) := by
   induction p using Polynomial.induction_on' with
   | add p q hp hq => rw [map_add, map_add, hp, hq, map_add, map_add]
   | monomial i a =>
-    simp only [onCoeffs_monomial, atOne, eval₂RingHom'_apply, eval₂_monomial,
+    simp only [coeffMap_monomial, atOne, eval₂RingHom'_apply, eval₂_monomial,
       one_pow, mul_one, RingHom.id_apply]
 
 /-- Invariance of every traced power under an arbitrary odd perturbation of
@@ -171,31 +132,31 @@ theorem IsCurved.trace_twist_pow [HasUniqueDiv B] (h : IsCurved s d f)
     (T : IsTrace s d tr) {a : A} (ha : s a = -a) (j : ℕ) :
     tr (twist d f a ^ j) = tr (f ^ j) := by
   let v : Polynomial A := X * C a
-  let K := twist (onCoeffs d) (C f) v
+  let K := twist (coeffMap d) (C f) v
   have hv : mapRingHom s v = -v := by
     simp [v, ha, coe_mapRingHom]
   have hc : mapRingHom s (C a) = -C a := by
     simp [ha, coe_mapRingHom]
   have hdv : derivative v = C a := by simp [v, derivative_mul]
-  have hdK : derivative K = onCoeffs d (C a) + C a * v + v * C a := by
+  have hdK : derivative K = coeffMap d (C a) + C a * v + v * C a := by
     dsimp only [K, twist]
-    rw [map_add, map_add, derivative_C, zero_add, ← onCoeffs_derivative, hdv, derivative_mul, hdv,
+    rw [map_add, map_add, derivative_C, zero_add, ← coeffMap_derivative, hdv, derivative_mul, hdv,
       add_assoc]
-  have hcalc (n : ℕ) : onCoeffs tr (derivative K * K ^ n) = 0 := by
+  have hcalc (n : ℕ) : coeffMap tr (derivative K * K ^ n) = 0 := by
     rw [hdK]
     exact variation h.polynomial T.polynomial hv hc n
-  have hz : derivative (onCoeffs tr (K ^ j)) = 0 := by
-    rw [← onCoeffs_derivative]
+  have hz : derivative (coeffMap tr (K ^ j)) = 0 := by
+    rw [← coeffMap_derivative]
     simpa only [pow_zero, mul_one] using
       trace_derivative_aux T.polynomial K (h.polynomial.twist_even hv) hcalc j 0
   have he := congrArg (atOne B) (eq_C_of_derivative_eq_zero hz)
-  rw [atOne_onCoeffs, atOne_C, coeff_onCoeffs] at he
+  rw [atOne_coeffMap, atOne_C, coeff_coeffMap] at he
   have h0 : (K ^ j).coeff 0 = f ^ j := by
     change constantCoeff (K ^ j) = _
-    simp only [K, twist, v, onCoeffs_X_mul, onCoeffs_C, map_pow, map_add, map_mul,
+    simp only [K, twist, v, coeffMap_X_mul, coeffMap_C, map_pow, map_add, map_mul,
       origin_X, origin_C, zero_mul, add_zero]
   rw [h0, map_pow] at he
-  simpa only [K, twist, map_add, atOne_onCoeffs, map_mul, atOne_C, v, atOne_X,
+  simpa only [K, twist, map_add, atOne_coeffMap, map_mul, atOne_C, v, atOne_X,
     one_mul] using he
 
 end TruthMines.HodgeChernLifting

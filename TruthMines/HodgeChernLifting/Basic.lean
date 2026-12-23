@@ -1,6 +1,6 @@
 module
 
-public import Mathlib.Algebra.Polynomial.Derivative
+public import TruthMines.Core.Geometry.Hodge.ChernWeil.PolynomialCoefficients
 
 /-!
 # Curved differentials and Chern periods
@@ -17,15 +17,9 @@ noncomputable section
 
 namespace TruthMines.HodgeChernLifting
 
-variable {A B : Type*} [Ring A] [Ring B]
+open TruthMines.Core.Geometry.Hodge.PolynomialCylinder
 
-/-- Apply an additive map to polynomial coefficients, allowing distinct source
-and target rings. In particular the map need not respect multiplication. -/
-def onCoeffs (f : A →+ B) : Polynomial A →+ Polynomial B where
-  toFun p := p.sum fun n a => Polynomial.monomial n (f a)
-  map_zero' := Polynomial.sum_zero_index _
-  map_add' p q := Polynomial.sum_add_index p q _ (by intro i; simp)
-    (by intro i a b; simp only [map_add])
+variable {A B : Type*} [Ring A] [Ring B]
 
 /-- The usual identities for a curved differential on a superalgebra.
 The inner derivation has the convention `d² = [F, -]`. -/
@@ -47,7 +41,7 @@ structure IsTrace (s : A →+* A) (d : A →+ A) (tr : A →+ B) : Prop where
 
 /-- Form the differential d + u ∂, where u denotes the polynomial variable. -/
 def pencil (d e : A →+ A) : Polynomial A →+ Polynomial A :=
-  onCoeffs d + (AddMonoidHom.mulLeft Polynomial.X).comp (onCoeffs e)
+  coeffMap d + (AddMonoidHom.mulLeft Polynomial.X).comp (coeffMap e)
 
 /-- The three curvature components F₀₂ + u F₁₁ + u² F₂₀. -/
 def total (f b c : A) : Polynomial A :=

@@ -17,6 +17,8 @@ noncomputable section
 
 namespace TruthMines.HodgeChernLifting
 
+open TruthMines.Core.Geometry.Hodge.PolynomialCylinder
+
 open Polynomial IsLocalRing
 
 variable {A R U W ι : Type*} [CommRing A] [Ring R] [Algebra A R]
@@ -43,10 +45,10 @@ def hodge (j : ℕ) : Prop :=
   τ ((total (P.two C.f) b L.c ^ (j+1)).coeff j) = 0
 
 theorem hodge_of_divides
-    (h : X ^ (j+1) ∣ onCoeffs τ.toAddMonoidHom (total (P.two C.f) b L.c ^ (j+1))) :
+    (h : X ^ (j+1) ∣ coeffMap τ.toAddMonoidHom (total (P.two C.f) b L.c ^ (j+1))) :
     L.hodge j := by
   have e := X_pow_dvd_iff.mp h j (Nat.lt_succ_self _)
-  rw [coeff_onCoeffs] at e
+  rw [coeff_coeffMap] at e
   exact e
 
 private theorem constant_odd (u : U) :
@@ -72,7 +74,7 @@ private theorem invariant [HasUniqueDiv A] (h : L.hodge j) (x : Option ι → U)
   have e := L.curved.pencil_invariant L.trace L.closed (constant_odd (P := P) (x none)) (j+1)
   rw [← P.object_eq] at e
   have e' := congrArg (fun v : A[X] => v.coeff j) e
-  simp only [coeff_onCoeffs] at e'
+  simp only [coeff_coeffMap] at e'
   exact e'.trans h
 
 private theorem differentiated (x : Option ι → U) (u : U) (j : ℕ) :
@@ -86,11 +88,11 @@ private theorem differentiated (x : Option ι → U) (u : U) (j : ℕ) :
         Polynomial.C (P.one (x none)) * Polynomial.C (P.one u) =
       Polynomial.C (P.two (C.d u + C.bracket (x none) u)) + X * Polynomial.C (L.e (P.one u)) := by
     simp only [Frame.bracket_apply, map_add, P.differential, P.multiply, pencil_apply,
-      onCoeffs_C, LinearMap.toAddMonoidHom_coe, map_mul]
+      coeffMap_C, LinearMap.toAddMonoidHom_coe, map_mul]
     abel
   rw [he] at e
   have e' := congrArg (fun v : A[X] => v.coeff j) e
-  simp only [coeff_onCoeffs, coeff_zero] at e'
+  simp only [coeff_coeffMap, coeff_zero] at e'
   exact e'
 
 variable [IsLocalRing A]

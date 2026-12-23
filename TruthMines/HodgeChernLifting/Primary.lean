@@ -19,6 +19,8 @@ noncomputable section
 
 namespace TruthMines.HodgeChernLifting
 
+open TruthMines.Core.Geometry.Hodge.PolynomialCylinder
+
 open Polynomial IsLocalRing
 
 variable {A R U W ι : Type*} [CommRing A] [Ring R] [Algebra A R]
@@ -37,7 +39,7 @@ include L
 
 theorem mixed_closed : P.D b + L.e (P.two C.f) = 0 := by
   have h := congrArg (fun p : R[X] => p.coeff 1) L.curved.bianchi
-  simpa only [pencil_apply, total, coeff_add, coeff_onCoeffs, coeff_X_mul, coeff_C,
+  simpa only [pencil_apply, total, coeff_add, coeff_coeffMap, coeff_X_mul, coeff_C,
     one_ne_zero, ↓reduceIte, zero_add, left_shift, add_zero, coeff_zero,
     LinearMap.toAddMonoidHom_coe] using h
 
@@ -49,7 +51,7 @@ theorem mixed_even : P.s b = b := by
 theorem mixed_commutator (v : R) :
     P.D (L.e v) + L.e (P.D v) = b*v - v*b := by
   have h := congrArg (fun p : R[X] => p.coeff 1) (L.curved.square (Polynomial.C v))
-  simpa only [pencil_apply, total, onCoeffs_C, coeff_add, coeff_onCoeffs, coeff_X_mul,
+  simpa only [pencil_apply, total, coeffMap_C, coeff_add, coeff_coeffMap, coeff_X_mul,
     coeff_C, one_ne_zero, ↓reduceIte, zero_add, left_shift, add_zero, coeff_sub,
     coeff_mul_C, coeff_C_mul, coeff_X, one_mul, zero_mul, LinearMap.toAddMonoidHom_coe] using h
 

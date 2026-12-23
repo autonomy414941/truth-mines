@@ -16,6 +16,8 @@ noncomputable section
 
 namespace TruthMines.HodgeChernLifting
 
+open TruthMines.Core.Geometry.Hodge.PolynomialCylinder
+
 variable {A B : Type*} [Ring A] [Ring B]
 
 section Polynomial
@@ -23,22 +25,22 @@ section Polynomial
 open Polynomial
 
 theorem pencil_apply (d e : A →+ A) (v : Polynomial A) :
-    pencil d e v = onCoeffs d v + X * onCoeffs e v := rfl
+    pencil d e v = coeffMap d v + X * coeffMap e v := rfl
 
 theorem pencil_trace {s : A →+* A} {d e : A →+ A} {tr : A →+ B}
     (h : IsTrace s d tr) (h' : ∀ x, tr (e x) = 0) :
-    IsTrace (mapRingHom s) (pencil d e) (onCoeffs tr) where
+    IsTrace (mapRingHom s) (pencil d e) (coeffMap tr) where
   cyclic := h.polynomial.cyclic
   closed p := by
-    have he : onCoeffs tr (onCoeffs e p) = 0 := by
+    have he : coeffMap tr (coeffMap e p) = 0 := by
       ext i
-      simp only [coeff_onCoeffs, h', coeff_zero]
-    rw [pencil_apply, map_add, h.polynomial.closed, onCoeffs_X_mul, he, mul_zero, add_zero]
+      simp only [coeff_coeffMap, h', coeff_zero]
+    rw [pencil_apply, map_add, h.polynomial.closed, coeffMap_X_mul, he, mul_zero, add_zero]
 
 theorem total_twist (d e : A →+ A) (f b c x : A) :
     twist (pencil d e) (total f b c) (C x) =
       total (twist d f x) (b + e x) c := by
-  simp only [twist, pencil_apply, total, onCoeffs_C, map_add, map_mul, mul_add]
+  simp only [twist, pencil_apply, total, coeffMap_C, map_add, map_mul, mul_add]
   abel
 
 private theorem unique_poly [HasUniqueDiv B] : HasUniqueDiv (Polynomial B) where
@@ -54,8 +56,8 @@ theorem IsCurved.pencil_invariant [HasUniqueDiv B] {s : A →+* A}
     (h : IsCurved (mapRingHom s) (pencil d e) (total f b c))
     (htr : IsTrace s d tr) (he : ∀ y, tr (e y) = 0)
     {x : A} (hx : mapRingHom s (C x) = -C x) (j : ℕ) :
-    onCoeffs tr (total (twist d f x) (b + e x) c ^ j) =
-      onCoeffs tr (total f b c ^ j) := by
+    coeffMap tr (total (twist d f x) (b + e x) c ^ j) =
+      coeffMap tr (total f b c ^ j) := by
   let _ := unique_poly (B := B)
   rw [← total_twist]
   exact h.trace_twist_pow (pencil_trace htr he) hx j
