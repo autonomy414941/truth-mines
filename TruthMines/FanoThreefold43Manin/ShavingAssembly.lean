@@ -1,8 +1,10 @@
-import TruthMines.FanoThreefold43Manin.LatticeShaving
+module
+
+public import TruthMines.FanoThreefold43Manin.LatticeShaving
 
 open scoped Classical
 
-noncomputable section
+@[expose] public noncomputable section
 
 namespace TruthMines.FanoThreefold43Manin
 
@@ -2760,17 +2762,17 @@ private lemma card_s5Triples_le_quad_x {B : ℝ} (hB_large : Real.exp 32 ≤ B)
     exact hstep1.trans (add_le_add hmain_term hbd_bound)
 
 /-- Explicit positive constant for the combined dyadic `(z, x, d)` count `card_s5Triples_dyadic_le`. -/
-def s5DyadicConst : ℝ :=
+private def s5DyadicConst : ℝ :=
   max s5QuadMainConst 13824
 
-lemma s5DyadicConst_pos : 0 < s5DyadicConst :=
+private lemma s5DyadicConst_pos : 0 < s5DyadicConst :=
   lt_of_lt_of_le s5QuadMainConst_pos (le_max_left _ _)
 
 /-- **Combined bilinear `(z, x, d)` dyadic hyperbola count**:
     switching at `Z₀ ≤ X₀` (`card_s5Triples_le_quad_x`) vs. `X₀ < Z₀`
     (`card_s5Triples_le_linear_z`) eliminates all spurious divisor-power factors on `z` and puts
     `((min X₀ Z₀ : ℕ) : ℝ) ^ 2` in the boundary term! -/
-theorem card_s5Triples_dyadic_le {B : ℝ} (hB_large : Real.exp 32 ≤ B)
+private theorem card_s5Triples_dyadic_le {B : ℝ} (hB_large : Real.exp 32 ≤ B)
     {X₀ Z₀ E₀ A₀ : ℕ} (hX₀ : 1 ≤ X₀) (hZ₀ : 1 ≤ Z₀) (hE₀ : 1 ≤ E₀) (hA₀ : 1 ≤ A₀)
     (hX_B : (X₀ : ℝ) ≤ 2 * B) (hZ_B : (Z₀ : ℝ) ≤ 2 * B)
     (hZ_large : 16 * (Real.log B) ^ 160 ≤ (Z₀ : ℝ)) :
@@ -3006,7 +3008,7 @@ private lemma card_dyadic_ratio_filter_le (K : ℕ) {A R : ℝ} (hA : 0 < A) (hR
     linarith
 
 /-- Folded large-`Z` open triples in a fixed dyadic `(X₀, Y₀, E₀)` shell. -/
-def foldedShellXYE (B : ℝ) (X₀ Y₀ E₀ : ℕ) : Finset ((ℤ × ℤ) × (ℤ × ℤ) × (ℤ × ℤ)) :=
+private def foldedShellXYE (B : ℝ) (X₀ Y₀ E₀ : ℕ) : Finset ((ℤ × ℤ) × (ℤ × ℤ) × (ℤ × ℤ)) :=
   (openTriplesFinset B).filter fun t =>
     MaxNorm2 t.1 ≤ MaxNorm2 t.2.1 ∧
     Z_cut B < MaxNorm2 t.2.2 ∧
@@ -3015,10 +3017,10 @@ def foldedShellXYE (B : ℝ) (X₀ Y₀ E₀ : ℕ) : Finset ((ℤ × ℤ) × (�
     E₀ ≤ Int.gcd (F1Int t.1 t.2.1) (F2Int t.1 t.2.1 t.2.2) ∧
     Int.gcd (F1Int t.1 t.2.1) (F2Int t.1 t.2.1 t.2.2) < 2 * E₀
 
-def foldedShellXYEConst : ℝ :=
+private def foldedShellXYEConst : ℝ :=
   142848 * s5DyadicConst + 15552000
 
-lemma foldedShellXYEConst_pos : 0 < foldedShellXYEConst := by
+private lemma foldedShellXYEConst_pos : 0 < foldedShellXYEConst := by
   unfold foldedShellXYEConst
   have := s5DyadicConst_pos
   positivity
@@ -3026,7 +3028,7 @@ lemma foldedShellXYEConst_pos : 0 < foldedShellXYEConst := by
 /-- **Exact 2-regime `(Z₀, A₀)` summation theorem**:
     every single `(X₀, Y₀, E₀)` dyadic shell of folded large-`Z` open triples has cardinality
     `O(B)` with **zero logarithmic loss**! -/
-theorem card_folded_shell_XYE_le {B : ℝ} (hB_large : Real.exp 32 ≤ B)
+private theorem card_folded_shell_XYE_le {B : ℝ} (hB_large : Real.exp 32 ≤ B)
     {X₀ Y₀ E₀ : ℕ} (hX₀ : 1 ≤ X₀) (hY₀ : 1 ≤ Y₀) (hE₀ : 1 ≤ E₀)
     (hX_B : (X₀ : ℝ) ≤ 2 * B) :
     ((foldedShellXYE B X₀ Y₀ E₀).card : ℝ) ≤ foldedShellXYEConst * B := by
