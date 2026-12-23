@@ -25,7 +25,7 @@ renormalized solutions of DiPerna and Lions, where averaging is applied to funct
 
 * F. Golse, P.-L. Lions, B. Perthame, R. Sentis, *Regularity of the moments of the solution of a
   transport equation*, J. Funct. Anal. 76 (1988), 110–125.
-* C. Cercignani, R. Illner, M. Pulvirenti, *The Mathematical Theory of Dilute Gases*, Section 5.3.
+* C. Cercignani, R. Illner, M. Pulvirenti, *The Mathematical Theory of Dilute Gases*.
 -/
 
 @[expose] public section
