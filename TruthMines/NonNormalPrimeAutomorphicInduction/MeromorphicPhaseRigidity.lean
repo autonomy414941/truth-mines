@@ -2648,6 +2648,333 @@ theorem meromorphic_nonneg_dirichlet_eulerFactor_rigidity
   exact meromorphic_nonneg_dirichlet_phase_rigidity hη hσ₁ hC₀ U hU_mero hU_ana
     a ha_zero ha_nonneg ha_bound S_bad ha_bad hU_exp c hc b hFE_phase
 
+/-- **Asymptotic-Archimedean Upgrade of `meromorphic_nonneg_dirichlet_eulerFactor_rigidity`**:
+Allows the archimedean phase factor `E_arch : ℝ → ℂ` in the critical-line functional equation to
+be **any** function converging to a unit-modulus constant `c₀` (`‖c₀‖ = 1`) as `t → +∞`
+(`Tendsto E_arch atTop (𝓝 c₀)`), rather than requiring `E_arch t = c₀` identically. -/
+theorem meromorphic_nonneg_dirichlet_archimedean_eulerFactor_rigidity
+    {η σ₁ C₀ : ℝ} (hη : 0 < η) (hσ₁ : 1 ≤ σ₁) (hC₀ : 0 ≤ C₀)
+    (U : ℂ → ℂ)
+    (hU_mero : MeromorphicNFOn U {s : ℂ | 1 / 2 - η < s.re})
+    (hU_ana : AnalyticOnNhd ℂ U {s : ℂ | 1 / 2 < s.re})
+    (a : Nat.Primes → ℕ → ℝ)
+    (ha_zero : ∀ p, a p 0 = 0)
+    (ha_nonneg : ∀ p k, 1 ≤ k → 0 ≤ a p k)
+    (ha_bound : ∀ p k, 1 ≤ k → a p k ≤ C₀ / (k : ℝ))
+    (S_bad : Finset Nat.Primes)
+    (ha_bad : ∀ p ∈ S_bad, ∀ k, a p k = 0)
+    (hU_exp : ∀ s : ℂ, σ₁ < s.re →
+      U s = Complex.exp (∑' pk : Nat.Primes × ℕ,
+        (a pk.1 pk.2 : ℂ) * Complex.exp (-(primePowLog pk : ℂ) * s)))
+    {L : ℕ} (q : Fin L → Nat.Primes) (hq : ∀ l, q l ∈ S_bad)
+    (f : Fin L → ℕ) (u : Fin L → ℂ)
+    (hae_nz : ∀ l : Fin L, ‖u l‖ = 1 →
+      ∀ᵐ (t : ℝ) ∂volume,
+        1 - u l * Complex.exp (↑((f l : ℝ) * Real.log (q l : ℝ) * t) * Complex.I) ≠ 0)
+    (E_arch : ℝ → ℂ) (c₀ : ℂ) (hc₀ : ‖c₀‖ = 1)
+    (hE_arch : Tendsto E_arch atTop (𝓝 c₀))
+    (b₀ : ℝ)
+    (hFE_arch : ∀ᵐ (t : ℝ) ∂volume,
+      (U ((1 / 2 : ℂ) + (t : ℂ) * Complex.I) /
+        starRingEnd ℂ (U ((1 / 2 : ℂ) + (t : ℂ) * Complex.I))) *
+        (∏ l : Fin L,
+          (1 - starRingEnd ℂ (u l) *
+              Complex.exp (↑(-(f l : ℝ) * Real.log (q l : ℝ) * t) * Complex.I)) /
+            (1 - u l *
+              Complex.exp (↑((f l : ℝ) * Real.log (q l : ℝ) * t) * Complex.I))) =
+        E_arch t * Complex.exp (↑(b₀ * t) * Complex.I)) :
+    (∀ p : Nat.Primes, ∀ k : ℕ, a p k = 0) ∧
+      (∀ s : ℂ, 1 / 2 - η < s.re → U s = 1) := by
+  have hsum_init : ∀ σ : ℝ, σ₁ < σ →
+      Summable (fun pk : Nat.Primes × ℕ => a pk.1 pk.2 * Real.exp (-primePowLog pk * σ)) :=
+    fun σ hσ => summable_dirichlet_log_of_inv_k_bound a ha_zero ha_nonneg hC₀ ha_bound
+      (lt_of_le_of_lt hσ₁ hσ)
+  have ha_all_nn : ∀ pk : Nat.Primes × ℕ, 0 ≤ a pk.1 pk.2 := by
+    intro ⟨p, k⟩
+    rcases eq_or_ne k 0 with rfl | hk
+    · simp [ha_zero p]
+    · exact ha_nonneg p k (Nat.pos_of_ne_zero hk)
+  obtain ⟨_, _, hU_half⟩ :=
+    landau_nonneg_exp_dirichlet_halfPlane
+      (fun pk : Nat.Primes × ℕ => a pk.1 pk.2) primePowLog
+      ha_all_nn primePowLog_nonneg (by linarith : (1 / 2 : ℝ) ≤ σ₁)
+      hsum_init U hU_ana hU_exp
+  have hU2_ne : U (2 : ℂ) ≠ 0 := by
+    rw [(hU_half (2 : ℂ) (by norm_num)).1]
+    exact Complex.exp_ne_zero _
+  let U_unit : Finset (Fin L) := Finset.univ.filter (fun l => ‖u l‖ = 1)
+  let U_non : Finset (Fin L) := Finset.univ.filter (fun l => ‖u l‖ ≠ 1)
+  let c : ℂ := c₀ * ∏ l ∈ U_unit, (-(u l))
+  have hc_norm : ‖c‖ = 1 := by
+    dsimp [c]
+    rw [norm_mul, hc₀, one_mul]
+    refine norm_finset_prod_eq_one U_unit (fun l => -(u l)) fun l hl => ?_
+    rw [norm_neg]
+    exact (Finset.mem_filter.mp hl).2
+  let b : ℝ := b₀ + ∑ l ∈ U_unit, (f l : ℝ) * Real.log (q l : ℝ)
+  refine meromorphic_nonneg_dirichlet_phase_rigidity hη hσ₁ hC₀ U hU_mero hU_ana
+    a ha_zero ha_nonneg ha_bound S_bad ha_bad hU_exp c hc_norm b ?_
+  intro ε_fe hε_fe
+  have hε2 : 0 < ε_fe / 2 := half_pos hε_fe
+  let factorF : Fin L → ℝ → ℂ := fun l y =>
+    (1 - starRingEnd ℂ (u l) * Complex.exp (↑(-2 * Real.pi * (f l : ℝ) * y) * Complex.I)) /
+      (1 - u l * Complex.exp (↑(2 * Real.pi * (f l : ℝ) * y) * Complex.I))
+  let G_bad : Nat.Primes → ℝ → ℂ := fun p y =>
+    ∏ l ∈ U_non.filter (fun l => q l = p), factorF l y
+  have hG_bad : ∀ p ∈ S_bad, PeriodicUnimodularC2 (G_bad p) := by
+    intro p _
+    refine PeriodicUnimodularC2.finsetProd _ factorF fun l hl => ?_
+    have hnu : ‖u l‖ ≠ 1 := (Finset.mem_filter.mp (Finset.mem_filter.mp hl).1).2
+    exact PeriodicUnimodularC2.ofBadPlaceLinearFactor (f l) hnu
+  obtain ⟨R_bad, m_bad, hdist_bad, d_bad, hd_bad, happ_bad⟩ :=
+    multiPrime_unimodular_product_approx S_bad G_bad hG_bad hε2
+  obtain ⟨T_arch, hT_arch⟩ := Filter.eventually_atTop.mp
+    ((Metric.tendsto_nhds.mp hE_arch) (ε_fe / 2) hε2)
+  let T0 : ℝ := max 1 T_arch
+  have hT0_ge1 : 1 ≤ T0 := le_max_left 1 T_arch
+  refine ⟨R_bad, m_bad, hdist_bad, d_bad, hd_bad, T0, hT0_ge1, fun T hT => ?_⟩
+  have hT_ge1 : 1 ≤ T := hT0_ge1.trans hT
+  have hT_pos : 0 < T := lt_of_lt_of_le zero_lt_one hT_ge1
+  have hT_ge_arch : T_arch ≤ T := (le_max_right 1 T_arch).trans hT
+  let μ : Measure ℝ := volume.restrict (Ioc T (2 * T))
+  have hae_all_nz : ∀ᵐ (t : ℝ) ∂volume, ∀ l ∈ U_unit,
+      1 - u l * Complex.exp (↑((f l : ℝ) * Real.log (q l : ℝ) * t) * Complex.I) ≠ 0 :=
+    ae_finset_ball U_unit _ (fun l hl => hae_nz l (Finset.mem_filter.mp hl).2)
+  have hae_U := meromorphicNFOn_ae_boundary_tendsto hη U hU_mero hU2_ne hT_pos
+  have hae_Ioc : ∀ᵐ (t : ℝ) ∂μ, t ∈ Ioc T (2 * T) := ae_restrict_mem measurableSet_Ioc
+  have hae_pt : ∀ᵐ (t : ℝ) ∂μ,
+      ‖c * Complex.exp (↑(b * t) * Complex.I) -
+        (U ((1 / 2 : ℂ) + (t : ℂ) * Complex.I) /
+          starRingEnd ℂ (U ((1 / 2 : ℂ) + (t : ℂ) * Complex.I))) *
+          (∑ r_idx ∈ R_bad, d_bad r_idx *
+            Complex.exp (↑((∑ p ∈ S_bad, (m_bad r_idx p : ℝ) * Real.log (p : ℝ)) * t) *
+              Complex.I))‖ ≤ ε_fe := by
+    filter_upwards [ae_restrict_of_ae hFE_arch, ae_restrict_of_ae hae_all_nz, hae_U, hae_Ioc]
+      with t hfe hnz ⟨_, hnorm1, _⟩ ht_mem
+    have ht_arch : T_arch ≤ t := hT_ge_arch.trans ht_mem.1.le
+    have hE_dist : ‖E_arch t - c₀‖ < ε_fe / 2 := by
+      simpa [dist_eq_norm] using hT_arch t ht_arch
+    have hsplit_L :
+        (∏ l : Fin L,
+          (1 - starRingEnd ℂ (u l) *
+              Complex.exp (↑(-(f l : ℝ) * Real.log (q l : ℝ) * t) * Complex.I)) /
+            (1 - u l *
+              Complex.exp (↑((f l : ℝ) * Real.log (q l : ℝ) * t) * Complex.I))) =
+        (∏ l ∈ U_unit, (-(starRingEnd ℂ (u l)) *
+            Complex.exp (↑(-(f l : ℝ) * Real.log (q l : ℝ) * t) * Complex.I))) *
+          (∏ p ∈ S_bad, G_bad p ((Real.log (p : ℝ) / (2 * Real.pi)) * t)) := by
+      have hpart := (Finset.prod_filter_mul_prod_filter_not Finset.univ (fun l : Fin L => ‖u l‖ = 1)
+        (fun l =>
+          (1 - starRingEnd ℂ (u l) *
+              Complex.exp (↑(-(f l : ℝ) * Real.log (q l : ℝ) * t) * Complex.I)) /
+            (1 - u l *
+              Complex.exp (↑((f l : ℝ) * Real.log (q l : ℝ) * t) * Complex.I)))).symm
+      rw [hpart]
+      congr 1
+      · refine Finset.prod_congr rfl fun l hl => ?_
+        have hu1 : ‖u l‖ = 1 := (Finset.mem_filter.mp hl).2
+        let z : ℂ := Complex.exp (↑((f l : ℝ) * Real.log (q l : ℝ) * t) * Complex.I)
+        have hz1 : ‖z‖ = 1 := Complex.norm_exp_ofReal_mul_I _
+        have hz_inv : Complex.exp (↑(-(f l : ℝ) * Real.log (q l : ℝ) * t) * Complex.I) = z⁻¹ := by
+          dsimp [z]; rw [← Complex.exp_neg]; congr 1; push_cast; ring
+        rw [hz_inv, badPlace_unit_circle_monomial hu1 hz1 (hnz l hl), neg_mul]
+      · dsimp [G_bad, U_non, factorF]
+        have hmaps : ∀ l ∈ Finset.univ.filter (fun l : Fin L => ¬‖u l‖ = 1), q l ∈ S_bad :=
+          fun l _ => hq l
+        rw [← Finset.prod_fiberwise_of_maps_to hmaps]
+        refine Finset.prod_congr rfl fun p _ => Finset.prod_congr rfl fun l hl => ?_
+        have hql : q l = p := (Finset.mem_filter.mp hl).2
+        have ha1 : -2 * Real.pi * (f l : ℝ) * ((Real.log (p : ℝ) / (2 * Real.pi)) * t) =
+            -(f l : ℝ) * Real.log (q l : ℝ) * t := by
+          rw [← hql]; field_simp [Real.pi_ne_zero]
+        have ha2 : 2 * Real.pi * (f l : ℝ) * ((Real.log (p : ℝ) / (2 * Real.pi)) * t) =
+            (f l : ℝ) * Real.log (q l : ℝ) * t := by
+          rw [← hql]; field_simp [Real.pi_ne_zero]
+        rw [ha1, ha2]
+    rw [hsplit_L, ← mul_assoc] at hfe
+    have hunit_inv :
+        (∏ l ∈ U_unit, (-(starRingEnd ℂ (u l)) *
+            Complex.exp (↑(-(f l : ℝ) * Real.log (q l : ℝ) * t) * Complex.I))) *
+          (∏ l ∈ U_unit, (-(u l) *
+            Complex.exp (↑((f l : ℝ) * Real.log (q l : ℝ) * t) * Complex.I))) = 1 := by
+      rw [← Finset.prod_mul_distrib]
+      refine Finset.prod_eq_one fun l hl => ?_
+      have hu1 : ‖u l‖ = 1 := (Finset.mem_filter.mp hl).2
+      have hconj_mul : starRingEnd ℂ (u l) * u l = 1 := by
+        rw [mul_comm, Complex.mul_conj, Complex.normSq_eq_norm_sq, hu1]; norm_num
+      have hexp_mul :
+          Complex.exp (↑(-(f l : ℝ) * Real.log (q l : ℝ) * t) * Complex.I) *
+            Complex.exp (↑((f l : ℝ) * Real.log (q l : ℝ) * t) * Complex.I) = 1 := by
+        rw [← Complex.exp_add]
+        have h0 : ↑(-(f l : ℝ) * Real.log (q l : ℝ) * t) * Complex.I +
+            ↑((f l : ℝ) * Real.log (q l : ℝ) * t) * Complex.I = 0 := by
+          push_cast; ring
+        rw [h0, Complex.exp_zero]
+      calc (-(starRingEnd ℂ (u l)) *
+              Complex.exp (↑(-(f l : ℝ) * Real.log (q l : ℝ) * t) * Complex.I)) *
+            (-(u l) * Complex.exp (↑((f l : ℝ) * Real.log (q l : ℝ) * t) * Complex.I))
+          = (starRingEnd ℂ (u l) * u l) *
+              (Complex.exp (↑(-(f l : ℝ) * Real.log (q l : ℝ) * t) * Complex.I) *
+                Complex.exp (↑((f l : ℝ) * Real.log (q l : ℝ) * t) * Complex.I)) := by ring
+        _ = 1 := by rw [hconj_mul, hexp_mul, mul_one]
+    have hmul := congrArg
+      (fun w => w * (∏ l ∈ U_unit, (-(u l) *
+        Complex.exp (↑((f l : ℝ) * Real.log (q l : ℝ) * t) * Complex.I)))) hfe
+    have hlhs_cancel :
+        (U ((1 / 2 : ℂ) + (t : ℂ) * Complex.I) /
+            starRingEnd ℂ (U ((1 / 2 : ℂ) + (t : ℂ) * Complex.I)) *
+          ∏ l ∈ U_unit, -starRingEnd ℂ (u l) *
+            Complex.exp (↑(-(f l : ℝ) * Real.log (q l : ℝ) * t) * Complex.I)) *
+          (∏ p ∈ S_bad, G_bad p ((Real.log (p : ℝ) / (2 * Real.pi)) * t)) *
+          (∏ l ∈ U_unit, -u l *
+            Complex.exp (↑((f l : ℝ) * Real.log (q l : ℝ) * t) * Complex.I)) =
+        (U ((1 / 2 : ℂ) + (t : ℂ) * Complex.I) /
+            starRingEnd ℂ (U ((1 / 2 : ℂ) + (t : ℂ) * Complex.I))) *
+          (∏ p ∈ S_bad, G_bad p ((Real.log (p : ℝ) / (2 * Real.pi)) * t)) *
+          ((∏ l ∈ U_unit, -starRingEnd ℂ (u l) *
+              Complex.exp (↑(-(f l : ℝ) * Real.log (q l : ℝ) * t) * Complex.I)) *
+            (∏ l ∈ U_unit, -u l *
+              Complex.exp (↑((f l : ℝ) * Real.log (q l : ℝ) * t) * Complex.I))) := by ring
+    have hrhs_arch :
+        (E_arch t * Complex.exp (↑(b₀ * t) * Complex.I)) *
+          (∏ l ∈ U_unit, (-(u l) *
+            Complex.exp (↑((f l : ℝ) * Real.log (q l : ℝ) * t) * Complex.I))) =
+        (E_arch t * ∏ l ∈ U_unit, -u l) * Complex.exp (↑(b * t) * Complex.I) := by
+      rw [Finset.prod_mul_distrib, ← Complex.exp_sum]
+      dsimp [b]
+      have hexp_eq :
+          Complex.exp (↑(b₀ * t) * Complex.I) *
+            Complex.exp (∑ l ∈ U_unit, ↑((f l : ℝ) * Real.log (q l : ℝ) * t) * Complex.I) =
+          Complex.exp (↑((b₀ + ∑ l ∈ U_unit, (f l : ℝ) * Real.log (q l : ℝ)) * t) * Complex.I) := by
+        rw [← Complex.exp_add]
+        congr 1; push_cast
+        rw [add_mul, add_mul, Finset.sum_mul, Finset.sum_mul]
+      calc (E_arch t * Complex.exp (↑(b₀ * t) * Complex.I)) *
+            ((∏ l ∈ U_unit, -u l) *
+              Complex.exp (∑ l ∈ U_unit, ↑((f l : ℝ) * Real.log (q l : ℝ) * t) * Complex.I))
+          = (E_arch t * ∏ l ∈ U_unit, -u l) *
+              (Complex.exp (↑(b₀ * t) * Complex.I) *
+                Complex.exp (∑ l ∈ U_unit, ↑((f l : ℝ) * Real.log (q l : ℝ) * t) * Complex.I)) := by ring
+        _ = (E_arch t * ∏ l ∈ U_unit, -u l) *
+              Complex.exp (↑((b₀ + ∑ l ∈ U_unit, (f l : ℝ) * Real.log (q l : ℝ)) * t) * Complex.I) := by
+              rw [hexp_eq]
+    rw [hlhs_cancel, hunit_inv, mul_one, hrhs_arch] at hmul
+    let EU_t : ℂ := U ((1 / 2 : ℂ) + (t : ℂ) * Complex.I) /
+      starRingEnd ℂ (U ((1 / 2 : ℂ) + (t : ℂ) * Complex.I))
+    let P_bad_t : ℂ := ∏ p ∈ S_bad, G_bad p ((Real.log (p : ℝ) / (2 * Real.pi)) * t)
+    let S_bad_t : ℂ := ∑ r_idx ∈ R_bad, d_bad r_idx *
+      Complex.exp (↑((∑ p ∈ S_bad, (m_bad r_idx p : ℝ) * Real.log (p : ℝ)) * t) * Complex.I)
+    change EU_t * P_bad_t = (E_arch t * ∏ l ∈ U_unit, -u l) * Complex.exp (↑(b * t) * Complex.I)
+      at hmul
+    have hnorm_prod_u : ‖∏ l ∈ U_unit, -u l‖ = 1 :=
+      norm_finset_prod_eq_one U_unit (fun l => -(u l)) fun l hl => by
+        rw [norm_neg]; exact (Finset.mem_filter.mp hl).2
+    have h1 : ‖c * Complex.exp (↑(b * t) * Complex.I) -
+        (E_arch t * ∏ l ∈ U_unit, -u l) * Complex.exp (↑(b * t) * Complex.I)‖ ≤ ε_fe / 2 := by
+      dsimp [c]
+      have hfac : (c₀ * ∏ l ∈ U_unit, -u l) * Complex.exp (↑(b * t) * Complex.I) -
+          (E_arch t * ∏ l ∈ U_unit, -u l) * Complex.exp (↑(b * t) * Complex.I) =
+          (c₀ - E_arch t) * (∏ l ∈ U_unit, -u l) * Complex.exp (↑(b * t) * Complex.I) := by ring
+      rw [hfac, norm_mul, norm_mul, hnorm_prod_u, Complex.norm_exp_ofReal_mul_I, mul_one, mul_one,
+        norm_sub_rev]
+      exact hE_dist.le
+    have h2 : ‖EU_t * P_bad_t - EU_t * S_bad_t‖ ≤ ε_fe / 2 := by
+      rw [← mul_sub, norm_mul, hnorm1, one_mul]
+      exact happ_bad t
+    calc ‖c * Complex.exp (↑(b * t) * Complex.I) - EU_t * S_bad_t‖
+        ≤ ‖c * Complex.exp (↑(b * t) * Complex.I) -
+            (E_arch t * ∏ l ∈ U_unit, -u l) * Complex.exp (↑(b * t) * Complex.I)‖ +
+          ‖EU_t * P_bad_t - EU_t * S_bad_t‖ := by
+            rw [hmul]
+            exact norm_sub_le_norm_sub_add_norm_sub _ _ _
+      _ ≤ ε_fe / 2 + ε_fe / 2 := add_le_add h1 h2
+      _ = ε_fe := add_halves ε_fe
+  let σSeq : ℕ → ℝ := fun m => 1 / ((m : ℝ) + 2)
+  have hEU_meas : AEStronglyMeasurable
+      (fun t : ℝ => U ((1 / 2 : ℂ) + (t : ℂ) * Complex.I) /
+        starRingEnd ℂ (U ((1 / 2 : ℂ) + (t : ℂ) * Complex.I))) μ := by
+    have hEm_cont : ∀ m : ℕ, Continuous (fun t : ℝ =>
+        U ((1 / 2 : ℂ) + (σSeq m : ℂ) + (t : ℂ) * Complex.I) /
+          starRingEnd ℂ (U ((1 / 2 : ℂ) + (σSeq m : ℂ) + (t : ℂ) * Complex.I))) := by
+      intro m
+      have hσm : 0 < σSeq m := by dsimp [σSeq]; positivity
+      have hlc : Continuous (fun t : ℝ =>
+          (1 / 2 : ℂ) + (σSeq m : ℂ) + (t : ℂ) * Complex.I) :=
+        continuous_const.add (Complex.continuous_ofReal.mul continuous_const)
+      have hUc : Continuous (fun t : ℝ =>
+          U ((1 / 2 : ℂ) + (σSeq m : ℂ) + (t : ℂ) * Complex.I)) := by
+        rw [continuous_iff_continuousAt]; intro t
+        have hh : 1 / 2 < ((1 / 2 : ℂ) + (σSeq m : ℂ) + (t : ℂ) * Complex.I).re := by
+          simp; linarith
+        exact ContinuousAt.comp (g := U)
+          (f := fun u : ℝ => (1 / 2 : ℂ) + (σSeq m : ℂ) + (u : ℂ) * Complex.I)
+          (hU_ana _ hh).continuousAt hlc.continuousAt
+      have hUnz : ∀ t : ℝ, U ((1 / 2 : ℂ) + (σSeq m : ℂ) + (t : ℂ) * Complex.I) ≠ 0 := by
+        intro t
+        have hh : 1 / 2 < ((1 / 2 : ℂ) + (σSeq m : ℂ) + (t : ℂ) * Complex.I).re := by
+          simp; linarith
+        rw [(hU_half _ hh).1]; exact Complex.exp_ne_zero _
+      exact hUc.div (Complex.continuous_conj.comp hUc)
+        (fun t => (map_ne_zero (starRingEnd ℂ)).mpr (hUnz t))
+    exact aestronglyMeasurable_of_tendsto_ae atTop
+      (fun m => (hEm_cont m).aestronglyMeasurable)
+      (hae_U.mono fun _ h => h.2.2)
+  have hdiff_meas : AEStronglyMeasurable
+      (fun t : ℝ =>
+        ‖c * Complex.exp (↑(b * t) * Complex.I) -
+          (U ((1 / 2 : ℂ) + (t : ℂ) * Complex.I) /
+            starRingEnd ℂ (U ((1 / 2 : ℂ) + (t : ℂ) * Complex.I))) *
+            (∑ r_idx ∈ R_bad, d_bad r_idx *
+              Complex.exp (↑((∑ p ∈ S_bad, (m_bad r_idx p : ℝ) * Real.log (p : ℝ)) * t) *
+                Complex.I))‖) μ := by
+    have hc_cont : Continuous (fun t : ℝ => c * Complex.exp (↑(b * t) * Complex.I)) :=
+      continuous_const.mul (Complex.continuous_exp.comp
+        ((Complex.continuous_ofReal.comp (continuous_const.mul continuous_id)).mul
+          continuous_const))
+    have hPb_cont : Continuous (fun t : ℝ =>
+        ∑ r_idx ∈ R_bad, d_bad r_idx *
+          Complex.exp (↑((∑ p ∈ S_bad, (m_bad r_idx p : ℝ) * Real.log (p : ℝ)) * t) *
+            Complex.I)) :=
+      continuous_finsetSum _ fun _ _ =>
+        continuous_const.mul (Complex.continuous_exp.comp
+          ((Complex.continuous_ofReal.comp (continuous_const.mul continuous_id)).mul
+            continuous_const))
+    exact (hc_cont.aestronglyMeasurable.sub (hEU_meas.mul hPb_cont.aestronglyMeasurable)).norm
+  have hdiff_int : Integrable
+      (fun t : ℝ =>
+        ‖c * Complex.exp (↑(b * t) * Complex.I) -
+          (U ((1 / 2 : ℂ) + (t : ℂ) * Complex.I) /
+            starRingEnd ℂ (U ((1 / 2 : ℂ) + (t : ℂ) * Complex.I))) *
+            (∑ r_idx ∈ R_bad, d_bad r_idx *
+              Complex.exp (↑((∑ p ∈ S_bad, (m_bad r_idx p : ℝ) * Real.log (p : ℝ)) * t) *
+                Complex.I))‖) μ :=
+    Integrable.mono' (integrable_const ε_fe) hdiff_meas
+      (hae_pt.mono fun t ht => by
+        rw [Real.norm_of_nonneg (norm_nonneg _)]
+        exact ht)
+  have hμ_len : μ.real Set.univ = T := by
+    simp only [μ, Measure.real, Measure.restrict_apply_univ, Real.volume_Ioc]
+    rw [ENNReal.toReal_ofReal (by linarith)]
+    ring
+  rw [intervalIntegral.integral_of_le (by linarith : T ≤ 2 * T)]
+  have hint_le :
+      (∫ t, ‖c * Complex.exp (↑(b * t) * Complex.I) -
+        (U ((1 / 2 : ℂ) + (t : ℂ) * Complex.I) /
+          starRingEnd ℂ (U ((1 / 2 : ℂ) + (t : ℂ) * Complex.I))) *
+          (∑ r_idx ∈ R_bad, d_bad r_idx *
+            Complex.exp (↑((∑ p ∈ S_bad, (m_bad r_idx p : ℝ) * Real.log (p : ℝ)) * t) *
+              Complex.I))‖ ∂μ) ≤ T * ε_fe := by
+    calc _ ≤ ∫ _t, ε_fe ∂μ := integral_mono_ae hdiff_int (integrable_const ε_fe) hae_pt
+      _ = T * ε_fe := by rw [integral_const, hμ_len, smul_eq_mul]
+  calc (1 / T) * ∫ t, ‖c * Complex.exp (↑(b * t) * Complex.I) -
+        (U ((1 / 2 : ℂ) + (t : ℂ) * Complex.I) /
+          starRingEnd ℂ (U ((1 / 2 : ℂ) + (t : ℂ) * Complex.I))) *
+          (∑ r_idx ∈ R_bad, d_bad r_idx *
+            Complex.exp (↑((∑ p ∈ S_bad, (m_bad r_idx p : ℝ) * Real.log (p : ℝ)) * t) *
+              Complex.I))‖ ∂μ
+      ≤ (1 / T) * (T * ε_fe) := mul_le_mul_of_nonneg_left hint_le (by positivity)
+    _ = ε_fe := by field_simp [hT_pos.ne']
+
 end TruthMines.NonNormalPrimeAutomorphicInduction
 
 end
