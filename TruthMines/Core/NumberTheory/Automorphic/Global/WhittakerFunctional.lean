@@ -2,7 +2,10 @@
 module
 
 public import TruthMines.Core.NumberTheory.Automorphic.Global.WhittakerInjectivity
+public import TruthMines.Core.NumberTheory.Automorphic.Global.MirabolicFiniteSupport
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.MirabolicStandardTest
+
+import TruthMines.Core.NumberTheory.Arith.Adele.Ray
 
 /-!
 # Genuine global Whittaker functionals on cuspidal realizations
@@ -20,7 +23,7 @@ noncomputable section
 
 namespace TruthMines.Core.NumberTheory.Automorphic.Global
 
-open MeasureTheory NumberField
+open MeasureTheory NumberField Filter
 open TruthMines.Core.LinearAlgebra.GeneralLinear
 open TruthMines.Core.NumberTheory.Arith
 
@@ -39,6 +42,23 @@ theorem integrableOn_globalWhittakerIntegrand {φ : AdelicGL n K → ℂ}
     (hφ.comp (continuous_subtype_val.mul continuous_const)).mul
       (Units.continuous_val.comp (continuous_globalGenericChar n K).inv)
   exact (hF.continuousOn.integrableOn_compact hC).mono_set hDC
+
+/-- The genuine Whittaker integral for a continuous adelic function is
+continuous in the adelic matrix, at every rank. -/
+theorem continuous_globalWhittakerCoeff {φ : AdelicGL n K → ℂ}
+    (hφ : Continuous φ) : Continuous (globalWhittakerCoeff φ) := by
+  let p := Pattern.full n
+  obtain ⟨C, hC, hDC⟩ := PatternSplit.exists_compact_fundamentalDomain_superset (K := K) p
+  have hV := PatternUnipotent.adelicHaar_fundamentalDomain_eq_one p
+    (PatternUnipotent.isFundamentalDomain_fundamentalDomain p K)
+  have hR : (PatternUnipotent.adelicHaar p K).real
+      (PatternUnipotent.fundamentalDomain p K) = 1 := by
+    rw [measureReal_def, hV, ENNReal.toReal_one]
+  exact continuous_setIntegral_of_compact_superset
+    (PatternUnipotent.measurableSet_fundamentalDomain p K)
+    (hV.trans_lt ENNReal.one_lt_top) hR hC hDC
+    ((hφ.comp ((continuous_subtype_val.comp continuous_fst).mul continuous_snd)).mul
+      ((Units.continuous_val.comp (continuous_globalGenericChar n K).inv).comp continuous_fst))
 
 /-- Evaluation at the identity of the genuine global Whittaker integral. -/
 def globalWhittakerLinear (n : ℕ) (K : Type*) [Field K] [NumberField K] :
@@ -68,6 +88,141 @@ theorem globalWhittakerLinear_covariant (φ : cuspidalFunctionSubmodule n K) (u 
   change globalWhittakerCoeff φ.val u.val = (globalGenericChar n K u : ℂ) * globalWhittakerCoeff φ.val 1
   simpa only [mul_one] using globalWhittakerCoeff_unipotent_mul
     (fun γ => φ.property.left_invariant γ.val) u 1
+
+/-- Comparison of true cuspidal realizations from a common Whittaker function
+on the adelic mirabolic and the same central transformation law. -/
+theorem cuspidalFunction_eq_of_mirabolic_whittaker_eq (m : ℕ)
+    (φ ξ : cuspidalFunctionSubmodule (m + 1) K) (ω : (Adele K)ˣ →* ℂˣ)
+    (hφ : ∀ (g : AdelicGL (m + 1) K) (z : (Adele K)ˣ),
+      φ.val (g * Gn.scalar (m + 1) z) = (ω z : ℂ) * φ.val g)
+    (hξ : ∀ (g : AdelicGL (m + 1) K) (z : (Adele K)ˣ),
+      ξ.val (g * Gn.scalar (m + 1) z) = (ω z : ℂ) * ξ.val g)
+    (hW : ∀ p ∈ mirabolicSubgroup (m + 1) (Adele K),
+      globalWhittakerCoeff φ.val p = globalWhittakerCoeff ξ.val p) : φ = ξ := by
+  let d : cuspidalFunctionSubmodule (m + 1) K := φ - ξ
+  have hω (g : AdelicGL (m + 1) K) (z : (Adele K)ˣ) :
+      d.val (g * Gn.scalar (m + 1) z) = (ω z : ℂ) * d.val g := by
+    change φ.val (g * Gn.scalar (m + 1) z) - ξ.val (g * Gn.scalar (m + 1) z) =
+      (ω z : ℂ) * (φ.val g - ξ.val g)
+    rw [hφ, hξ, mul_sub]
+  have hD (p : AdelicGL (m + 1) K) (hp : p ∈ mirabolicSubgroup (m + 1) (Adele K)) :
+      globalWhittakerCoeff d.val p = 0 := by
+    rw [← globalWhittakerLinear_translate (φ := d) p]
+    change (globalWhittakerLinear (m + 1) K) (cuspidalRightAction (m + 1) K p (φ - ξ)) = 0
+    rw [map_sub, map_sub, globalWhittakerLinear_translate, globalWhittakerLinear_translate, sub_eq_zero]
+    exact hW p hp
+  apply Subtype.ext
+  exact sub_eq_zero.mp (d.property.eq_zero_of_mirabolic_whittaker_zero m ω hω hD)
+
+/-- A nonzero rationally invariant cuspidal function has central character
+trivial on principal ideles. -/
+theorem centralCharacter_apply_principal (φ : cuspidalFunctionSubmodule n K) (hφ : φ ≠ 0)
+    (ω : (Adele K)ˣ →* ℂˣ)
+    (hω : ∀ (g : AdelicGL n K) z, φ.val (g * Gn.scalar n z) = (ω z : ℂ) * φ.val g)
+    (z : Kˣ) : ω (Idele.unitsEquiv (Idele.diag z)) = 1 := by
+  obtain ⟨g, hg⟩ : ∃ g, φ.val g ≠ 0 := by
+    by_contra! hz
+    exact hφ (Subtype.ext (funext hz))
+  let zA := Idele.unitsEquiv (Idele.diag z)
+  have he : rationalGL n K (Gn.scalar n z) = Gn.scalar n zA := by
+    change Gn.map (algebraMap K (Adele K)) (Gn.scalar n z) = Gn.scalar n zA
+    rw [Gn.map_scalar]
+    exact congrArg (Gn.scalar n)
+      ((Idele.unitsEquiv (K := K)).apply_symm_apply _).symm
+  have hφg : φ.val (g * Gn.scalar n zA) = φ.val g := by
+    rw [← Matrix.GeneralLinearGroup.scalar_commute zA g, ← he]
+    exact φ.property.left_invariant (Gn.scalar n z) g
+  apply Units.ext
+  change (ω zA : ℂ) = 1
+  apply mul_right_cancel₀ hg
+  rw [one_mul, ← hω g zA, hφg]
+
+/-- The cofinite unramified data (units and uniformizer) determines an
+arbitrary continuous central character, not just a finite-order one.
+Use the closed idelic kernel, rather than an open finite-order kernel. -/
+private theorem centralCharacter_eq_of_cofinite_finitePlaces
+    (ω ω' : (Adele K)ˣ →* ℂˣ) (hω : Continuous ω) (hω' : Continuous ω')
+    (hd : ∀ z : Kˣ, ω (Idele.unitsEquiv (Idele.diag z)) =
+      ω' (Idele.unitsEquiv (Idele.diag z)))
+    (hv : ∀ᶠ v : FinPlace K in cofinite,
+      (∀ u ∈ (Place.fin v).subgroup, ω (Idele.unitsEquiv (Idele.single (.fin v) u)) =
+          ω' (Idele.unitsEquiv (Idele.single (.fin v) u))) ∧
+      ω (Idele.unitsEquiv (Idele.single (.fin v) v.uniformizer)) =
+        ω' (Idele.unitsEquiv (Idele.single (.fin v) v.uniformizer))) :
+    ω = ω' := by
+  let f := ω.comp (Idele.unitsEquiv (K := K)).toMonoidHom
+  let f' := ω'.comp (Idele.unitsEquiv (K := K)).toMonoidHom
+  let r : Idele K →* ℂˣ := f / f'
+  have hc : Continuous r :=
+    (hω.comp Idele.continuous_unitsEquiv).div (hω'.comp Idele.continuous_unitsEquiv)
+  have hclosed : IsClosed (r.ker : Set (Idele K)) := isClosed_eq hc continuous_const
+  have hdker : (Idele.diag (K := K)).range ≤ r.ker := by
+    rintro _ ⟨z, rfl⟩
+    exact div_eq_one.mpr (hd z)
+  have hcof : ∀ᶠ v : Place K in cofinite, (Idele.single v).range ≤ r.ker := by
+    rw [Place.eventually_iff_fin]
+    filter_upwards [hv] with v h
+    have hunit : (Place.fin v).subgroup ≤ r.ker.comap (Idele.single (.fin v)) := by
+      intro u hu
+      exact div_eq_one.mpr (h.1 u hu)
+    exact Idele.single_range_le_of_ord hunit v.ord_uniformizer (div_eq_one.mpr h.2)
+  have ht := Idele.eq_top hclosed hdker hcof
+  ext z
+  have hmem : Idele.unitsEquiv.symm z ∈ r.ker := by
+    rw [ht]
+    exact Subgroup.mem_top _
+  have hq := div_eq_one.mp (show f (Idele.unitsEquiv.symm z) /
+    f' (Idele.unitsEquiv.symm z) = 1 from hmem)
+  change ω (Idele.unitsEquiv (Idele.unitsEquiv.symm z)) =
+    ω' (Idele.unitsEquiv (Idele.unitsEquiv.symm z)) at hq
+  rwa [MulEquiv.apply_symm_apply] at hq
+
+/-- Matching on the genuine finite-support adelic mirabolic elements suffices
+for matching on the full adelic mirabolic. -/
+theorem globalWhittakerCoeff_eq_on_mirabolic_of_finset {φ ξ : AdelicGL n K → ℂ}
+    (hφ : Continuous φ) (hξ : Continuous ξ)
+    (hfin : ∀ (p : AdelicGL n K), p ∈ mirabolicSubgroup n (Adele K) →
+      ∀ s : Finset (Place K), globalWhittakerCoeff φ (adelicGLOnFinset p s) =
+        globalWhittakerCoeff ξ (adelicGLOnFinset p s)) :
+    ∀ p ∈ mirabolicSubgroup n (Adele K), globalWhittakerCoeff φ p =
+      globalWhittakerCoeff ξ p := by
+  intro p hp
+  have hf := ((continuous_globalWhittakerCoeff hφ).tendsto p).comp (tendsto_adelicGLOnFinset p)
+  have hg := ((continuous_globalWhittakerCoeff hξ).tendsto p).comp (tendsto_adelicGLOnFinset p)
+  have he : ((globalWhittakerCoeff φ) ∘ adelicGLOnFinset p) =
+      ((globalWhittakerCoeff ξ) ∘ adelicGLOnFinset p) := funext (hfin p hp)
+  rw [he] at hf
+  exact tendsto_nhds_unique hf hg
+
+/-- Cofinite central agreement suffices in the true mirabolic comparison.
+No identification of the central characters at the exceptional places,
+including the archimedean places, is assumed. -/
+theorem cuspidalFunction_eq_of_finiteSupport_whittaker_eq_and_cofinite_center (m : ℕ)
+    (φ ξ : cuspidalFunctionSubmodule (m + 1) K) (hφ0 : φ ≠ 0) (hξ0 : ξ ≠ 0)
+    (ω ω' : (Adele K)ˣ →* ℂˣ) (hc : Continuous ω) (hc' : Continuous ω')
+    (hφ : ∀ (g : AdelicGL (m + 1) K) z,
+      φ.val (g * Gn.scalar (m + 1) z) = (ω z : ℂ) * φ.val g)
+    (hξ : ∀ (g : AdelicGL (m + 1) K) z,
+      ξ.val (g * Gn.scalar (m + 1) z) = (ω' z : ℂ) * ξ.val g)
+    (hv : ∀ᶠ v : FinPlace K in cofinite,
+      (∀ u ∈ (Place.fin v).subgroup, ω (Idele.unitsEquiv (Idele.single (.fin v) u)) =
+          ω' (Idele.unitsEquiv (Idele.single (.fin v) u))) ∧
+      ω (Idele.unitsEquiv (Idele.single (.fin v) v.uniformizer)) =
+        ω' (Idele.unitsEquiv (Idele.single (.fin v) v.uniformizer)))
+    (hfin : ∀ (p : AdelicGL (m + 1) K), p ∈ mirabolicSubgroup (m + 1) (Adele K) →
+      ∀ s : Finset (Place K), globalWhittakerCoeff φ.val (adelicGLOnFinset p s) =
+        globalWhittakerCoeff ξ.val (adelicGLOnFinset p s)) :
+    φ = ξ := by
+  have hd (z : Kˣ) : ω (Idele.unitsEquiv (Idele.diag z)) =
+      ω' (Idele.unitsEquiv (Idele.diag z)) :=
+    (centralCharacter_apply_principal φ hφ0 ω hφ z).trans
+      (centralCharacter_apply_principal ξ hξ0 ω' hξ z).symm
+  have he := centralCharacter_eq_of_cofinite_finitePlaces ω ω' hc hc' hd hv
+  subst ω'
+  exact cuspidalFunction_eq_of_mirabolic_whittaker_eq m φ ξ ω hφ hξ
+    (globalWhittakerCoeff_eq_on_mirabolic_of_finset φ.property.continuous
+      ξ.property.continuous hfin)
+
 
 variable {V : Type*} [AddCommGroup V] [Module ℂ V]
 

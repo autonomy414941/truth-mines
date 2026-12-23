@@ -104,10 +104,7 @@ theorem continuous_placeGLEmbed (n : ℕ) (v : Place K) :
   classical
   refine (adelicGLRestrictedProductEquiv n K).symm.continuous.comp ?_
   refine continuous_iff_continuousAt.mpr fun g₀ => ?_
-  apply (RProd.tendsto_iff (fun w => by
-    cases w with
-    | inf u => rw [placeGLSubgroup_inf, Subgroup.coe_top]; exact isOpen_univ
-    | fin u => simpa only [placeGLSubgroup_fin] using finitePlaceIntegralSubgroup_isOpen n u)).mpr
+  apply (RProd.tendsto_iff (placeGLSubgroup_isOpen n)).mpr
   refine ⟨fun w => ?_, {v}ᶜ, (Set.finite_singleton v).compl_mem_cofinite, ?_⟩
   · rcases eq_or_ne w v with rfl | hwv
     · simp only [RestrictedProduct.mulSingleMonoidHom_apply,

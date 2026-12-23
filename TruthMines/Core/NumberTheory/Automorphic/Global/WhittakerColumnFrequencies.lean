@@ -40,9 +40,13 @@ theorem continuous_columnSlice (hrn : r < n) {φ : AdelicGL n K → ℂ}
   have hphase : Continuous (fun u : p.grp (Adele K) =>
       ((afterColumnsPhase n (r + 1) K u)⁻¹ : ℂˣ).val) :=
     Units.continuous_val.comp (continuous_radicalGenericCharacter p _).inv
-  exact continuous_setIntegral_of_contained_compact hDC hC hD
-    ((hφ.comp (continuous_subtype_val.comp continuous_snd |>.mul (hcolumn.comp continuous_fst))).mul
-      (hphase.comp continuous_snd))
+  have hDmeas := PatternUnipotent.measurableSet_fundamentalDomain p K
+  have hDfin := hD.trans_lt ENNReal.one_lt_top
+  have hDreal : (PatternUnipotent.adelicHaar p K).real (PatternUnipotent.fundamentalDomain p K) = 1 := by
+    rw [measureReal_def, hD, ENNReal.toReal_one]
+  exact continuous_setIntegral_of_compact_superset hDmeas hDfin hDreal hC hDC
+    ((hφ.comp (continuous_subtype_val.comp continuous_fst |>.mul (hcolumn.comp continuous_snd))).mul
+      (hphase.comp continuous_fst))
 
 /-- Rational translation in the removed column is a special case of
 leading rational mirabolic invariance. -/

@@ -220,21 +220,4 @@ theorem setIntegral_semidirect_fubini
 
 end SemidirectNormalization
 
-/-- Continuity of an actual normalized period over the fixed measurable
-rational domain. Compactness is used for a containing set, and the
-measure restriction retains exactly the domain of integration. -/
-theorem continuous_setIntegral_of_contained_compact
-    {X Y : Type*} [TopologicalSpace X] [FirstCountableTopology X] [LocallyCompactSpace X]
-    [TopologicalSpace Y] [T2Space Y] [MeasurableSpace Y] [BorelSpace Y]
-    {μ : Measure Y} {D C : Set Y} (hDC : D ⊆ C) (hC : IsCompact C) (hD : μ D = 1)
-    {f : X → Y → ℂ} (hf : Continuous f.uncurry) :
-    Continuous (fun x => ∫ y in D, f x y ∂μ) := by
-  let : IsFiniteMeasure (μ.restrict D) := ⟨by rw [Measure.restrict_apply_univ,hD]; simp⟩
-  have he : (μ.restrict D).restrict C = μ.restrict D := by
-    rw [Measure.restrict_restrict hC.measurableSet, inter_eq_right.mpr hDC]
-  have hc := continuous_parametric_integral_of_continuous (μ := μ.restrict D) hf hC
-  change Continuous (fun x => ∫ y, f x y ∂((μ.restrict D).restrict C)) at hc
-  rwa [he] at hc
-
-
 end TruthMines.Core.NumberTheory.Automorphic.Global

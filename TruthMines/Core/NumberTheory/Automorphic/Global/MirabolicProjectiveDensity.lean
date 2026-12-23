@@ -47,26 +47,11 @@ theorem denseRange_rational_row (n : ℕ) :
 section IntegralRow
 variable {n : ℕ} {R : Type*} [CommRing R]
 
-/-- Completing a row around a primitive pivot uses only a normalized
-rank-one row replacement. This applies over the actual integer ring,
-including residue characteristic two. -/
-theorem det_updateRow_one_eq_pivot (j : Fin n) (row : Fin n → R) :
-    Matrix.det (Matrix.updateRow (1 : Matrix (Fin n) (Fin n) R) j row) = row j := by
-  let I : Matrix (Fin n) (Fin n) R := 1
-  have hrow : (∑ k, row k • I k) = row := by
-    funext i
-    simp [I,Matrix.one_apply,Pi.smul_apply,smul_eq_mul,Finset.sum_ite_eq']
-  calc
-    Matrix.det (Matrix.updateRow I j row) =
-      Matrix.det (Matrix.updateRow I j (∑ k, row k • I k)) := by rw [hrow]
-    _ = row j • Matrix.det I := Matrix.det_updateRow_sum I j row
-    _ = row j := by simp [I,smul_eq_mul]
-
 theorem integral_row_completion_of_unit_pivot (i j : Fin n) (row : Fin n → R)
     (hj : IsUnit (row j)) :
     ∃ g : GeneralLinearGroup (Fin n) R, ∀ k, g i k = row k := by
   let A := Matrix.updateRow (1 : Matrix (Fin n) (Fin n) R) j row
-  have hA : IsUnit A.det := by simpa [A,det_updateRow_one_eq_pivot] using hj
+  have hA : IsUnit A.det := by simpa [A,Whittaker.det_updateRow_one] using hj
   let a := GeneralLinearGroup.mk'' A hA
   refine ⟨Gn.perm R (Equiv.swap i j) * a,fun k => ?_⟩
   change (((Gn.perm R (Equiv.swap i j)).val)*A) i k = row k
