@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.Geometry.Hodge.Semiregularity.Tests
+public import TruthMines.Core.Geometry.Hodge.Semiregularity.TraceDetection
 public import TruthMines.Core.Geometry.Hodge.Semiregularity.Obstruction
 public import TruthMines.Core.Geometry.Hodge.Semiregularity.TraceDifference
 

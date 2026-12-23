@@ -91,7 +91,7 @@ theorem truncation_le (k : ℕ) : (scalarPair L hw).truncation k ≤ (filtration
       · exact fun _ _ => Submodule.add_mem _
 
 omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
-theorem wedge_invariant (a b : Alt 2 E) :
+theorem wedge_invariant {k l : ℕ} (a : Alt k E) (b : Alt l E) :
     (invariant L a).wedge (invariant L b) = invariant L (wedgeCovector a b) := by
   apply SmoothForm.ext
   funext x

@@ -8,7 +8,10 @@ public import TruthMines.Core.Geometry.Hodge.Semiregularity.TorusRepresentatives
 
 Constant representatives in the quotient by positive holomorphic
 degree and Hard Lefschetz give injectivity on the whole obstruction
-space. The cyclic target is the original one of the curved DG-pair.
+space. The scalar problem itself is unobstructed by graded
+commutativity. The matrix version uses the result to identify the
+kernel of the traced component on a genuinely obstructed pair.
+The cyclic target is the original one of the curved DG-pair.
 -/
 
 @[expose] public section

@@ -96,25 +96,35 @@ private theorem anti_coordinate (i : Fin n) :
     ContinuousAlternatingMap.smul_apply, leftWedge_unit]
   simp [coordinate_apply, TorusHodge.Slots.J_apply, weight, smul_eq_mul, mul_comm]
 
+private theorem pair_nonzero (i j : Fin n) (hij : i ≠ j) :
+    wedgeCovector (leftWedge (conjugateCoordinate B i) unitCov)
+      (leftWedge (conjugateCoordinate B j) unitCov) ≠ 0 := by
+  let ξ := conjugateCoordinate B i
+  let η := conjugateCoordinate B j
+  have heq : wedgeCovector (leftWedge ξ unitCov) (leftWedge η unitCov) =
+      leftWedge ξ (leftWedge η unitCov) :=
+    ContinuousAlternatingMap.ext (wedge_one ξ _)
+  change wedgeCovector (leftWedge ξ unitCov) (leftWedge η unitCov) ≠ 0
+  rw [heq]
+  intro h
+  have he := congrArg (fun a : Alt 2 E => a ![B i, B j]) h
+  change leftWedge ξ (leftWedge η unitCov) ![B i, B j] = 0 at he
+  rw [leftWedge_pair_unit] at he
+  simp [ξ, η, coordinate_apply, hij, Ne.symm hij] at he
+
+set_option maxHeartbeats 420000 in
 include B in
-theorem exists_nonzero_anti (hn : 2 ≤ n) :
-    ∃ z : Alt 2 E, K z = weight 2 0 • z ∧ z ≠ 0 := by
+theorem exists_anti_pair (hn : 2 ≤ n) :
+    ∃ a b : Alt 1 E, K (wedgeCovector a b) = weight 2 0 • wedgeCovector a b ∧
+      wedgeCovector a b ≠ 0 := by
   let i : Fin n := ⟨0, by omega⟩
   let j : Fin n := ⟨1, by omega⟩
   have hij : i ≠ j := fun h => Nat.zero_ne_one (congrArg Fin.val h)
   let ξ := conjugateCoordinate B i
   let η := conjugateCoordinate B j
-  refine ⟨leftWedge ξ (leftWedge η unitCov), ?_, ?_⟩
-  · have h : wedgeCovector (leftWedge ξ unitCov) (leftWedge η unitCov) =
-        leftWedge ξ (leftWedge η unitCov) :=
-      ContinuousAlternatingMap.ext (wedge_one ξ _)
-    rw [← h]
-    exact Filtered.wedge_eigen (anti_coordinate B i) (anti_coordinate B j)
-  · intro h
-    have he := congrArg (fun a : Alt 2 E => a ![B i, B j]) h
-    change leftWedge ξ (leftWedge η unitCov) ![B i, B j] = 0 at he
-    rw [leftWedge_pair_unit] at he
-    simp [ξ, η, coordinate_apply, hij, Ne.symm hij] at he
+  have he := Filtered.wedge_eigen (k := 1) (l := 1) (p := 0) (q := 0)
+    (anti_coordinate B i) (anti_coordinate B j)
+  exact ⟨leftWedge ξ unitCov,leftWedge η unitCov, he, pair_nonzero B i j hij⟩
 
 variable (L : Submodule ℤ E) [DiscreteTopology L] [IsZLattice ℝ L]
 
@@ -129,7 +139,8 @@ theorem detects_invariant (hn : 3 ≤ n) {z : Alt 2 E}
 are genuinely nonzero on these compact complex tori. -/
 theorem nonvanishing (hn : 3 ≤ n) :
     (scalarPair L (flatOmega_type11 B)).F ≠ 0 ∧ (scalarPair L (flatOmega_type11 B)).sigma 1 ≠ 0 := by
-  obtain ⟨z, hz, hne⟩ := exists_nonzero_anti B (by omega)
+  obtain ⟨a, b, hz, hne⟩ := exists_anti_pair B (by omega)
+  let z := wedgeCovector a b
   have h := detects_invariant B L hn hz hne
   constructor
   · intro hF
