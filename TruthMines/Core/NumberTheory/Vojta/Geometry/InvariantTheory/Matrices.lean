@@ -76,10 +76,6 @@ lemma mem_glInt {O : ValuationSubring K} {g : Gn n K} :
     g ∈ glInt n O ↔ (∀ i j, g i j ∈ O) ∧ (∀ i j, g⁻¹ i j ∈ O) := by
   simpa [glInt] using mem_range_gn_map O.subtype Subtype.val_injective g
 
-lemma tinv_mem_glInt {O : ValuationSubring K} {g : Gn n K} (h : g ∈ glInt n O) :
-    Gn.tinv g ∈ glInt n O :=
-  Gn.tinv_mem_range_map O.subtype h
-
 lemma perm_mem_glInt (O : ValuationSubring K) (p : Equiv.Perm (Fin n)) :
     Gn.perm K p ∈ glInt n O :=
   Gn.perm_mem_range_map O.subtype p
