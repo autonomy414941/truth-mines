@@ -319,14 +319,31 @@ private theorem fixed_span_of_conjugate_level
   · intro c y _ hy
     rw [LinearMap.map_smul,hy]
 
-/-- Evaluate an invariant functional through its coinvariant factorization. -/
-private theorem eval_eq_of_coinvariants_eq {T E : Type*}
-    [Monoid T] [AddCommGroup E] [Module ℂ E] (ρ : Representation ℂ T E)
-    (A : E →ₗ[ℂ] ℂ) (hA : ∀ g : T, A.comp (ρ g) = A) {x y : E}
-    (h : Coinvariants.mk ρ x = Coinvariants.mk ρ y) : A x = A y :=
-  congrArg (Coinvariants.lift ρ A hA) h
+/-- The compact average preserves every linear functional invariant under
+the chosen compact subgroup, even when it is not invariant under the
+whole group. -/
+private theorem simultaneous_compact_average {G V : Type*}
+    [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
+    [AddCommGroup V] [Module ℂ V] (ρ : Representation ℂ G V) (hρ : IsSmooth ρ)
+    (U : Subgroup G) (hU : IsCompact (U : Set G)) (v : V) :
+    ∃ z : V,
+      z ∈ Submodule.span ℂ (Set.range fun u : U => ρ u.val v) ∧
+      (∀ A : V →ₗ[ℂ] ℂ, (∀ u : U, ∀ x : V, A (ρ u.val x) = A x) → A z = A v) ∧
+      ∀ u : U, ρ u.val z = z := by
+  let _ : CompactSpace U := isCompact_iff_compactSpace.mp hU
+  let τ : Representation ℂ U V := ρ.comp U.subtype
+  have hτ : IsSmooth τ := fun z => (hρ z).preimage continuous_subtype_val
+  have htop : IsCompact ((⊤ : Subgroup U) : Set U) := by
+    simpa only [Subgroup.coe_top] using (isCompact_univ : IsCompact (Set.univ : Set U))
+  obtain ⟨z,hspan,hmk,hfix⟩ := exists_compact_average τ hτ ⊤ htop v
+  refine ⟨z,?_,?_,fun u => hfix ⟨u,trivial⟩⟩
+  · apply (Submodule.span_mono ?_) hspan
+    rintro _ ⟨u,rfl⟩
+    exact ⟨u.val,rfl⟩
+  · intro A hA
+    have hτA (u : U) : A.comp (τ u) = A := LinearMap.ext (hA u)
+    exact congrArg (Coinvariants.lift τ A hτA) hmk
 
-set_option maxHeartbeats 400000 in
 /-- Uniform Bruhat averaging preserves the evaluations fixed by its level. -/
 theorem uniform_higher_support (ψ : Nv →* ℂˣ) (hψ : SmoothGeneric ψ)
     (r : ℕ) (hr : r < reverseScore n)
@@ -349,35 +366,8 @@ theorem uniform_higher_support (ψ : Nv →* ℂˣ) (hψ : SmoothGeneric ψ)
   obtain ⟨M,hCover⟩ := exists_level_covering_compact_support v ψ hψ r hr hSc hsub
   let J : Subgroup Nv := (unipotentLevel v M).toSubgroup
   have hJ : IsCompact (J : Set Nv) := unipotentLevel_isCompact v M
-  let _ : CompactSpace J := isCompact_iff_compactSpace.mp hJ
-  have htop : IsCompact ((⊤ : Subgroup J) : Set J) := by
-    simpa only [Subgroup.coe_top] using (isCompact_univ : IsCompact (Set.univ : Set J))
-  -- The adopted compact average is applied to the restricted, not ambient,
-  -- representation. Its coinvariant relation preserves every J-fixed test.
-  have hAvg (i : I) :
-      ∃ z : UnramifiedPrincipalSeriesSpace v (a i),
-        z ∈ Submodule.span ℂ (Set.range fun u : J =>
-          twistedSeries v (a i) ψ u.val (f i)) ∧
-        (∀ A : UnramifiedPrincipalSeriesSpace v (a i) →ₗ[ℂ] ℂ,
-          (∀ (g : J) (w : UnramifiedPrincipalSeriesSpace v (a i)),
-            A (twistedSeries v (a i) ψ g.val w) = A w) → A z = A (f i)) ∧
-        ∀ g : J, twistedSeries v (a i) ψ g.val z = z := by
-    let τ := (twistedSeries v (a i) ψ).comp J.subtype
-    have hτ : IsSmooth (G := ↥J) (V := UnramifiedPrincipalSeriesSpace v (a i)) τ := by
-      intro w
-      change IsOpen ((Subtype.val : J → Nv) ⁻¹'
-        {g | twistedSeries v (a i) ψ g w = w})
-      exact (twistedSeries_smooth v (a i) ψ hψ.1 w).preimage continuous_subtype_val
-    obtain ⟨z,hspan,hq,hfix⟩ := exists_compact_average
-      (G := ↥J) (V := UnramifiedPrincipalSeriesSpace v (a i)) τ hτ ⊤ htop (f i)
-    refine ⟨z,?_,?_,fun g => hfix ⟨g,trivial⟩⟩
-    · refine Submodule.span_mono ?_ hspan
-      rintro _ ⟨g,rfl⟩
-      exact ⟨g.val,rfl⟩
-    · intro A hA
-      have hτA (g : J) : A.comp (τ g) = A := LinearMap.ext (hA g)
-      exact eval_eq_of_coinvariants_eq
-        (T := ↥J) (E := UnramifiedPrincipalSeriesSpace v (a i)) τ A hτA hq
+  have hAvg (i : I) := simultaneous_compact_average
+    (twistedSeries v (a i) ψ) (twistedSeries_smooth v (a i) ψ hψ.1) J hJ (f i)
   choose z hspan hq hfix using hAvg
   refine ⟨M,z,?_,?_,hq⟩
   · obtain ⟨H,hH⟩ := hf
