@@ -88,8 +88,8 @@ private lemma sum_e_eq (M : ℤ) (N : ℕ) (x : ℝ) (hx : Real.sin (Real.pi * x
   rw [div_div, eq_div_iff (mul_ne_zero (by simp) h), sum_e_mul]
 
 /-- Duality for the `ℓ²` norm of a finite matrix. -/
-private lemma dual_bound {ι κ : Type*} [Fintype ι] (S : Finset κ) (T : ι → κ → ℂ) {D : ℝ} (hD : 0 ≤ D)
-    (h : ∀ b : ι → ℂ, ∑ n ∈ S, ‖∑ r, b r * T r n‖ ^ 2 ≤ D * ∑ r, ‖b r‖ ^ 2) (a : κ → ℂ) :
+private lemma dual_bound {ι κ : Type*} [Fintype ι] (S : Finset κ) (T : ι → κ → ℂ) {D : ℝ}
+    (hD : 0 ≤ D) (h : ∀ b : ι → ℂ, ∑ n ∈ S, ‖∑ r, b r * T r n‖ ^ 2 ≤ D * ∑ r, ‖b r‖ ^ 2) (a : κ → ℂ) :
     ∑ r, ‖∑ n ∈ S, a n * T r n‖ ^ 2 ≤ D * ∑ n ∈ S, ‖a n‖ ^ 2 := by
   set F : ι → ℂ := fun r => ∑ n ∈ S, a n * T r n with hF
   set L := ∑ r, ‖F r‖ ^ 2 with hL
@@ -192,7 +192,8 @@ private lemma sum_norm_sq_le_add {ι : Type*} [Fintype ι] (x : ι → ℝ) {δ 
   linarith
 
 /-- A sum over the multiples of `K` in a dilated interval. -/
-private lemma sum_dilate {E : Type*} [AddCommMonoid E] {K : ℕ} (hK : 0 < K) (M : ℤ) (N : ℕ) (g : ℤ → E) :
+private lemma sum_dilate {E : Type*} [AddCommMonoid E] {K : ℕ} (hK : 0 < K) (M : ℤ) (N : ℕ)
+    (g : ℤ → E) :
     ∑ n ∈ Ioc (K * (M + 1) - 1) (K * (M + 1) - 1 + (K * N + 1 : ℕ)),
       (if (K : ℤ) ∣ n then g (n / K) else 0) = ∑ m ∈ Ioc M (M + (N + 1 : ℕ)), g m := by
   have hK' : (0 : ℤ) < K := by exact_mod_cast hK

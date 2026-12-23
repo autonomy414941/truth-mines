@@ -1,6 +1,5 @@
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Complex.CircleAddChar
 public import Mathlib.NumberTheory.DirichletCharacter.Bounds
 public import Mathlib.NumberTheory.DirichletCharacter.GaussSum
 public import Mathlib.NumberTheory.DirichletCharacter.Orthogonality
@@ -32,7 +31,8 @@ open Finset ComplexConjugate
 namespace TruthMines.Core.NumberTheory.Analytic.LargeSieve
 
 /-- A sum over residues of a function supported on units. -/
-private lemma sum_eq_sum_units {q : ℕ} [NeZero q] {G : ZMod q → ℂ} (hG : ∀ a, ¬ IsUnit a → G a = 0) :
+private lemma sum_eq_sum_units {q : ℕ} [NeZero q] {G : ZMod q → ℂ}
+    (hG : ∀ a, ¬ IsUnit a → G a = 0) :
     ∑ a, G a = ∑ a : (ZMod q)ˣ, G a := by
   symm
   refine sum_of_injOn (fun a : (ZMod q)ˣ => (a : ZMod q)) Units.val_injective.injOn
@@ -156,30 +156,6 @@ private lemma sum_primitive_le {q : ℕ} [NeZero q] (S : Finset ℤ) (c : ℤ �
     exact Fintype.sum_equiv (Equiv.inv _) _ _ fun χ => rfl
   rw [div_mul_eq_mul_div, div_le_iff₀ hpos]
   linarith
-
-/-- Exponential sums over the units modulo `q` are exponential sums over reduced fractions. -/
-private lemma sum_units_eq_sum_coprime {q : ℕ} [NeZero q] (S : Finset ℤ) (c : ℤ → ℂ) :
-    ∑ a : (ZMod q)ˣ, ‖∑ n ∈ S, c n * ZMod.stdAddChar ((n : ZMod q) * (a : ZMod q))‖ ^ 2 =
-      ∑ b ∈ range q with b.Coprime q,
-        ‖∑ n ∈ S, c n * fourier n ((b / q : ℝ) : UnitAddCircle)‖ ^ 2 := by
-  refine sum_nbij (fun a => (a : ZMod q).val) (fun a _ => ?_) (fun a _ b _ hab => ?_)
-    (fun b hb => ?_) fun a _ => ?_
-  · rw [mem_filter, mem_range]
-    exact ⟨ZMod.val_lt _, ZMod.val_coe_unit_coprime a⟩
-  · exact Units.ext (ZMod.val_injective q hab)
-  · rw [mem_coe, mem_filter, mem_range] at hb
-    exact ⟨ZMod.unitOfCoprime b hb.2, by simp, by
-      simp [ZMod.coe_unitOfCoprime, ZMod.val_cast_of_lt hb.1]⟩
-  · congr 2
-    refine sum_congr rfl fun n _ => ?_
-    congr 1
-    have h : (n : ZMod q) * (a : ZMod q) = ((n * (a : ZMod q).val : ℤ) : ZMod q) := by
-      push_cast
-      rw [ZMod.natCast_zmod_val]
-    rw [h, ZMod.stdAddChar_coe, fourier_coe_apply]
-    congr 1
-    push_cast
-    ring
 
 open Classical in
 /-- **The multiplicative large sieve inequality** over primitive Dirichlet characters of conductor
