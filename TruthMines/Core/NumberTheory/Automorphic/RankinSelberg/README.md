@@ -1,4 +1,6 @@
-# Unramified Rankin–Selberg coefficient positivity
+# Local Rankin–Selberg integrals and coefficients
+
+## Unramified coefficient positivity
 
 **Foundation track:** [gln-automorphic, stage 2](../../../FOUNDATIONS.md).
 This is classical infrastructure, not a new result on an open problem.
@@ -75,13 +77,14 @@ For every finite place of a Core number field and every positive rank,
 a pair of genuine smooth representations with nonzero Whittaker
 functionals for the standard character and its inverse admits a single
 choice of vectors and a Schwartz–Bruhat test on the last row. Their
-equal-rank integral is absolutely convergent and equals one for **every**
-complex exponent (`exists_equalRank_JPSS_unit`).
+equal-rank integral with the normalized Haar measure on the integral
+orbit is absolutely convergent and equals one for **every** complex exponent (`exists_equalRank_JPSS_unit`).
 
 The proof uses the actual mirabolic compact-test theorem, not a
 spherical or unramified assumption. The descended integrand is supported
 on the integral orbit in the Mathlib coset space for the genuine upper
-unipotent subgroup. Its probability measure is the pushforward of
+unipotent subgroup, represented by inversion as in the existing left
+flag convention. Its probability measure is the pushforward of
 normalized Haar restricted to the integral subgroup. The identity
 `restrict_weilMeasure_eq_map_integralSubgroup` identifies this local
 normalization (with the corresponding group Haar) with the restriction
@@ -91,3 +94,9 @@ of any true quotient measure satisfying Weil's formula and
 for such a full quotient measure. No global quotient measure
 construction, spherical Euler factor evaluation, or rationality of
 arbitrary zeta integrals is asserted here.
+
+The external [`LocalGelfand.lean` deplete theorem](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/OAI/NumberTheory/Transcendence/Modularity/Aut/LocalGelfand.lean#L517-L528)
+gives a level-controlled diagonal unit indicator in the rank-two
+Kirillov model over $\mathbb Q_p$. It does not give a paired equal-rank
+quotient integral. The present proof does not claim its quantitative
+level bound.

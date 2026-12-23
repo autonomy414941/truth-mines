@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.MirabolicRealization
+public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.MirabolicStandardTest
 public import Mathlib.Analysis.SpecialFunctions.Pow.Complex
 public import Mathlib.MeasureTheory.Integral.Bochner.Set
 public import Mathlib.MeasureTheory.Measure.OpenPos
@@ -140,17 +140,6 @@ private theorem integral_levi {A : Gn n Fv} (hA : A ∈ finitePlaceIntegralSubgr
         O.subtype (a.val i' j')
       simp [B]
 
-private theorem unipotent_det (u : Gn.N (n + 1) Fv) : u.val.val.det = 1 := by
-  have htri : u.val.val.IsUpperTriangular := by
-    intro i j h
-    change j < i at h
-    have he := (Gn.mem_N u.val).1 u.prop (show j ≤ i from h.le)
-    change u.val.val i j = _ at he
-    exact he.trans (Matrix.one_apply_ne h.ne')
-  rw [Matrix.det_of_isUpperTriangular htri]
-  have hdiag (i : Fin (n + 1)) : u.val.val i i = 1 :=
-    ((Gn.mem_N u.val).1 u.prop le_rfl).trans (Matrix.one_apply_eq i)
-  simp [hdiag]
 
 section TestVectors
 
@@ -164,8 +153,7 @@ private theorem exists_levi_unit_pair
     (hcovm : ∀ (u : Gn.N (n + 1) Fv) z,
       m (τ u.val z) = ((upperUnipotentWhittakerCharacter v (n + 1) u)⁻¹).val * m z) :
     ∃ (w : V) (z : W) (M : Subgroup (Gn n Fv)),
-      M ≤ finitePlaceIntegralSubgroup n v ∧ IsOpen (M : Set (Gn n Fv)) ∧
-      IsCompact (M : Set (Gn n Fv)) ∧
+      M ≤ finitePlaceIntegralSubgroup n v ∧
       ∀ A : Gn n Fv, l (ρ (iL[v,n] A) w) * m (τ (iL[v,n] A) z) =
         {a : Gn n Fv | ∃ u : Gn.N n Fv, ∃ b ∈ M, a = u.val * b}.indicator
           (fun _ => (1 : ℂ)) A := by
@@ -201,64 +189,29 @@ private theorem exists_levi_unit_pair
     change m (τ (mirabolicLeviUnipotent n Fv u).val (τ (iL[v,n] A) z)) = _
     rw [hcovm, hc]
   have hP1 : P 1 = 1 := by simp [P, hz]
-  let S : Set (Gn n Fv) := {A | ∃ u : Gn.N n Fv, ∃ b ∈ M, A = u.val * b}
-  let f : Gn n Fv → ℂ := fun A => if A ∈ S then (P A)⁻¹ else 0
-  have hS_r (A B : Gn n Fv) (hB : B ∈ M) : A * B ∈ S ↔ A ∈ S := by
-    constructor
-    · rintro ⟨u, b, hb, he⟩
-      refine ⟨u, b * B⁻¹, M.mul_mem hb (M.inv_mem hB), ?_⟩
-      rw [← mul_assoc, ← he, mul_inv_cancel_right]
-    · rintro ⟨u, b, hb, rfl⟩
-      exact ⟨u, b * B, M.mul_mem hb hB, mul_assoc _ _ _⟩
-  have hS_u (u : Gn.N n Fv) (A : Gn n Fv) : u.val * A ∈ S ↔ A ∈ S := by
-    constructor
-    · rintro ⟨u', b, hb, he⟩
-      refine ⟨u⁻¹ * u', b, hb, ?_⟩
-      change A = (u.val⁻¹ * u'.val) * b
-      rw [mul_assoc, ← he, inv_mul_cancel_left]
-    · rintro ⟨u', b, hb, rfl⟩
-      exact ⟨u * u', b, hb, (mul_assoc _ _ _).symm⟩
-  have hf_r (A B : Gn n Fv) (hB : B ∈ M) : f (A * B) = f A := by
-    by_cases hA : A ∈ S
-    · simp only [f, ite_eq_left hA, ite_eq_left ((hS_r A B hB).2 hA), hPr A B hB]
-    · simp only [f, ite_eq_right hA, ite_eq_right (fun h => hA ((hS_r A B hB).1 h))]
-  have hf_loc : IsLocallyConstant f := by
-    apply (IsLocallyConstant.iff_isOpen_fiber_apply).2
-    intro A
-    apply isOpen_iff_mem_nhds.2
-    intro B hB
-    have hN : {C | B⁻¹ * C ∈ M} ∈ 𝓝 B :=
-      (hMo.preimage (continuous_const.mul continuous_id)).mem_nhds (by simp)
-    refine Filter.mem_of_superset hN fun C hC => ?_
-    change f C = f A
-    change f B = f A at hB
-    have he := hf_r B (B⁻¹ * C) hC
-    rw [mul_inv_cancel_left] at he
-    exact he.trans hB
-  have hf_cov (u : Gn.N n Fv) (A : Gn n Fv) :
-      f (u.val * A) = (upperUnipotentWhittakerCharacter v n u).val * f A := by
-    by_cases hA : A ∈ S
-    · simp only [f, ite_eq_left hA, ite_eq_left ((hS_u u A).2 hA), hPu, mul_inv,
-        Units.val_inv_eq_inv_val, inv_inv]
-    · simp only [f, ite_eq_right hA, ite_eq_right (fun h => hA ((hS_u u A).1 h)), mul_zero]
-  have hf_cov_supp (A : Gn n Fv) (hA : f A ≠ 0) : A ∈ S := by
-    by_contra hn
-    exact hA (ite_eq_right hn)
-  have hf : IsMirabolicCompactTest v f := ⟨hf_loc, hf_cov, M, hMc, hf_cov_supp⟩
+
+  obtain ⟨f, hfloc, hfcov, hfsupp, hfM⟩ :=
+    exists_normalized_covariant_coset_function (Gn.N n Fv).subtype
+      (upperUnipotentWhittakerCharacter v n) M hMo
+      (fun u hu => upperUnipotentWhittakerCharacter_integral v u (hMle hu))
+  have hf : IsMirabolicCompactTest v f := ⟨hfloc, hfcov, M, hMc, hfsupp⟩
   obtain ⟨w, hw⟩ := exists_compact_whittaker_test v ρ hρ l hl hcovl f hf
-  refine ⟨w, z, M, hMle, hMo, hMc, fun A => ?_⟩
+  refine ⟨w, z, M, hMle, fun A => ?_⟩
   change l (ρ (mirabolicLevi n Fv A).val w) * P A = _
   rw [hw A]
+  let S : Set (Gn n Fv) := {a | ∃ u : Gn.N n Fv, ∃ b ∈ M, a = u.val * b}
   change f A * P A = S.indicator (fun _ => (1 : ℂ)) A
   by_cases hA : A ∈ S
-  · have hPnz : P A ≠ 0 := by
-      obtain ⟨u, b, hb, rfl⟩ := hA
-      rw [hPu]
-      have hb1 : P b = 1 := by simpa using (hPr 1 b hb).trans hP1
-      rw [hb1, mul_one]
-      exact Units.ne_zero _
-    rw [Set.indicator_of_mem hA, show f A = (P A)⁻¹ from ite_eq_left hA, inv_mul_cancel₀ hPnz]
-  · rw [Set.indicator_of_notMem hA, show f A = 0 from ite_eq_right hA, zero_mul]
+  · rw [Set.indicator_of_mem hA]
+    obtain ⟨u, b, hb, rfl⟩ := hA
+    have hfa := hfcov u b
+    change f (u.val * b) = (upperUnipotentWhittakerCharacter v n u).val * f b at hfa
+    have hb1 : P b = 1 := by simpa using (hPr 1 b hb).trans hP1
+    rw [hfa, hfM b hb, mul_one, hPu, hb1, mul_one, ← Units.val_mul, mul_inv_cancel, Units.val_one]
+  · have hz : f A = 0 := by
+      by_contra hn
+      exact hA (hfsupp A hn)
+    rw [Set.indicator_of_notMem hA, hz, zero_mul]
 
 end TestVectors
 
@@ -431,12 +384,12 @@ private theorem exists_equalRank_unit_integrand
     (hcovm : ∀ (u : Gn.N (n + 1) Fv) z,
       m (τ u.val z) = ((upperUnipotentWhittakerCharacter v (n + 1) u)⁻¹).val * m z) :
     ∃ (w : V) (z : W) (D : Set (Fin (n + 1) → Fv)) (S : Set (FinitePlaceLeftUnipotentCosets v n)),
-      IsCompact D ∧ IsClopen D ∧ IsCompact S ∧ IsOpen S ∧ finitePlaceLeftUnipotentProjection v (1 : G[v,n]) ∈ S ∧
+      IsCompact D ∧ IsClopen D ∧ IsOpen S ∧ finitePlaceLeftUnipotentProjection v (1 : G[v,n]) ∈ S ∧
       S ⊆ finitePlaceLeftUnipotentProjection v '' (finitePlaceIntegralSubgroup (n + 1) v : Set G[v,n]) ∧
       ∀ (g : G[v,n]) (s : ℂ),
         l (ρ g w) * m (τ g z) * D.indicator (fun _ => (1 : ℂ)) (lastMatrixRow g) *
           (‖g.val.det‖ : ℂ) ^ s = S.indicator (fun _ => (1 : ℂ)) (finitePlaceLeftUnipotentProjection v g) := by
-  obtain ⟨w, z, M, hMle, hMo, hMc, hM⟩ := exists_levi_unit_pair v ρ hρ l hl τ hτ m hm hcovl hcovm
+  obtain ⟨w, z, M, hMle, hM⟩ := exists_levi_unit_pair v ρ hρ l hl τ hτ m hm hcovl hcovm
   let H := finitePlaceIntegralSubgroup (n + 1) v ⊓ (ρ.stabilizer w ⊓ τ.stabilizer z)
   have hHo : IsOpen (H : Set G[v,n]) :=
     (finitePlaceIntegralSubgroup_isOpen (n + 1) v).inter ((hρ w).inter (hτ z))
@@ -461,8 +414,6 @@ private theorem exists_equalRank_unit_integrand
     (fun p : Gn n Fv × G[v,n] => iL[v,n] p.1 * p.2) ''
       ((M : Set (Gn n Fv)) ×ˢ (H : Set G[v,n]))
   let S : Set (FinitePlaceLeftUnipotentCosets v n) := finitePlaceLeftUnipotentProjection v '' C
-  have hCc : IsCompact C := (hMc.prod hHc).image
-    ((continuous_subtype_val.comp continuous_mirabolicLevi |>.comp continuous_fst).mul continuous_snd)
   have hCo : IsOpen C := by
     refine isOpen_iff_mem_nhds.2 ?_
     rintro _ ⟨⟨A, k⟩, ⟨hA, hk⟩, rfl⟩
@@ -479,7 +430,6 @@ private theorem exists_equalRank_unit_integrand
     refine ⟨1, ⟨(1, 1), ⟨M.one_mem, H.one_mem⟩, ?_⟩, rfl⟩
     change iL[v,n] 1 * 1 = 1
     simp
-  have hSc : IsCompact S := hCc.image (continuous_finitePlaceLeftUnipotentProjection v)
   have hSo : IsOpen S := openMap_finitePlaceLeftUnipotentProjection v _ hCo
   have hS (g : G[v,n]) : finitePlaceLeftUnipotentProjection v g ∈ S ↔
       ∃ (u : Gn.N (n + 1) Fv), ∃ A ∈ M, ∃ k ∈ H, g = u.val * (iL[v,n] A * k) := by
@@ -499,7 +449,7 @@ private theorem exists_equalRank_unit_integrand
     rintro _ ⟨_, ⟨⟨A, k⟩, ⟨hA, hk⟩, rfl⟩, rfl⟩
     exact ⟨iL[v,n] A * k, (finitePlaceIntegralSubgroup (n + 1) v).mul_mem
       (integral_levi v (hMle hA)) hk.1, rfl⟩
-  refine ⟨w, z, D, S, hDc, ⟨hDc.isClosed, hDo⟩, hSc, hSo, hS1, hSK, ?_⟩
+  refine ⟨w, z, D, S, hDc, ⟨hDc.isClosed, hDo⟩, hSo, hS1, hSK, ?_⟩
   intro g s
   change T g * D.indicator (fun _ => (1 : ℂ)) (lastMatrixRow g) *
     (‖g.val.det‖ : ℂ) ^ s = _
@@ -509,9 +459,11 @@ private theorem exists_equalRank_unit_integrand
     have hrow : lastMatrixRow (u.val * (iL[v,n] A * k)) ∈ D :=
       ⟨k, hk, (lastMatrixRow_mirabolic_mul hu _).trans
         (lastMatrixRow_mirabolic_mul (mirabolicLevi n Fv A).prop k) |>.symm⟩
+    have hdu : u.val.val.det = 1 :=
+      (show (Pattern.full (n + 1)).Fits u.val.val from u.prop).det
     have hd : ‖(u.val * (iL[v,n] A * k)).val.det‖ = 1 := by
       rw [Units.val_mul, Units.val_mul, Matrix.det_mul, Matrix.det_mul,
-        unipotent_det v u, one_mul, levi_det v A, norm_mul,
+        hdu, one_mul, levi_det v A, norm_mul,
         integral_det_norm_one v (hMle hA), integral_det_norm_one v hk.1, mul_one]
     have hAM : A ∈ {a : Gn n Fv | ∃ u : Gn.N n Fv, ∃ b ∈ M, a = u.val * b} :=
       ⟨1, A, hA, by simp⟩
@@ -546,9 +498,9 @@ private theorem exists_equalRank_unit_integrand
 
 /-- The unit test in the equal-rank case of JPSS, §2.7 (proof of (ii)).
 A single triple works for every complex parameter, and the integral is
-absolutely convergent. This statement allows any quotient Radon measure
-that gives positive mass to nonempty open sets, so its normalization can
-be specialized to the common Weil quotient measure. The coefficient
+absolutely convergent. The measure only needs strictly positive finite
+mass on the open subsets of the integral orbit containing the identity
+class. The coefficient
 functions are evaluations of the supplied genuine smooth representations. -/
 private theorem exists_equalRank_JPSS_unit_of_mass
     (ρ : Representation ℂ G[v,n] V) (hρ : IsSmooth ρ) (l : V →ₗ[ℂ] ℂ) (hl : l ≠ 0)
@@ -567,7 +519,7 @@ private theorem exists_equalRank_JPSS_unit_of_mass
       (∀ (g : G[v,n]) (s : ℂ), f (finitePlaceLeftUnipotentProjection v g) =
         l (ρ g w) * m (τ g z) * Φ (lastMatrixRow g) * (‖g.val.det‖ : ℂ) ^ s) ∧
       Integrable f μ ∧ (∫ x, f x ∂μ) = 1 := by
-  obtain ⟨w, z, D, S, hDc, hD, _, hSo, hS1, hSK, h⟩ :=
+  obtain ⟨w, z, D, S, hDc, hD, hSo, hS1, hSK, h⟩ :=
     exists_equalRank_unit_integrand v ρ hρ l hl τ hτ m hm hcovl hcovm
   have hSm : MeasurableSet S := by
     apply measurableSet_quotient.2
@@ -630,8 +582,12 @@ theorem exists_equalRank_JPSS_unit
       (∫ x, f x ∂finitePlaceHyperspecialOrbitMeasure v n) = 1 := by
   apply exists_equalRank_JPSS_unit_of_mass v ρ hρ l hl τ hτ m hm hcovl hcovm
   intro S hSo hS1 _
-  exact mass_map_restrict_integralSubgroup (n := n) v
-    (haarMeasure (finitePlaceIntegralPositiveCompact v n)) hSo hS1
+  refine ⟨(mass_map_restrict_integralSubgroup (n := n) v
+    (haarMeasure (finitePlaceIntegralPositiveCompact v n)) hSo hS1).1, ?_⟩
+  have hle : finitePlaceHyperspecialOrbitMeasure v n S ≤
+      finitePlaceHyperspecialOrbitMeasure v n Set.univ := measure_mono (Set.subset_univ S)
+  rw [finitePlaceHyperspecialOrbitMeasure_univ v] at hle
+  exact (hle.trans_lt ENNReal.one_lt_top).ne
 
 /-- The same unit test for a full quotient Haar measure satisfying the
 defining Weil formula with vol(N ∩ K)=1. No construction of the full
