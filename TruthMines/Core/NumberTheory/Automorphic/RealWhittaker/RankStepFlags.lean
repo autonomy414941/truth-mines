@@ -85,6 +85,11 @@ theorem longWeyl_diagonal (d:Fin n→ℝˣ):
   simpa only [Gn.w0,Function.comp_def,Fin.revPerm_apply,Fin.rev_rev] using
     (Gn.diag_mul_perm (fun i:Fin n=>d i.rev) Fin.revPerm).symm
 
+theorem rankStepDiagonal_pos (v:Fin n→ℝ)(i:Fin n):0<(rankStepDiagonal v i:ℝ):=by
+  change 0<rankStepFactor v i i
+  rw [rankStepFactor_diag]
+  exact div_pos (Real.sqrt_pos.mpr (tailSquare_pos _ _)) (Real.sqrt_pos.mpr (tailSquare_pos _ _))
+
 theorem diagonalCoordinate_rankStep (x:UpperCoordinates n)(v:Fin n→ℝ)(i:Fin n):
     let u:=Unitriangular.ofUpper x
     let big:=((longestUnipotentEquiv (n+1) ℝ) (u.snoc (u.actVec v))).val
@@ -109,16 +114,7 @@ theorem diagonalCoordinate_rankStep (x:UpperCoordinates n)(v:Fin n→ℝ)(i:Fin 
   rw [diagonalCoordinate_upper b _ tri]
   change |(Gn.diag (fun j=>d j.rev)).val i.rev i.rev| * _ = _
   rw [Gn.val_diag,Matrix.diagonal_apply_eq,Fin.rev_rev]
-  have hp:0<(d i:ℝ):=by
-    change 0<rankStepFactor v i i
-    rw [rankStepFactor_diag];exact div_pos (Real.sqrt_pos.mpr (tailSquare_pos _ _))
-      (Real.sqrt_pos.mpr (tailSquare_pos _ _))
-  rw [abs_of_pos hp]
-
-theorem rankStepDiagonal_pos (v:Fin n→ℝ)(i:Fin n):0<(rankStepDiagonal v i:ℝ):=by
-  change 0<rankStepFactor v i i
-  rw [rankStepFactor_diag]
-  exact div_pos (Real.sqrt_pos.mpr (tailSquare_pos _ _)) (Real.sqrt_pos.mpr (tailSquare_pos _ _))
+  rw [abs_of_pos (rankStepDiagonal_pos v i)]
 
 theorem prefixVolume_full (A:Matrix (Fin n) (Fin n) ℝ):prefixVolume A n le_rfl=|A.det|:=by
   change Real.sqrt (A*Aᵀ).det=_

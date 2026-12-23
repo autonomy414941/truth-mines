@@ -81,17 +81,16 @@ theorem rectangularGaussian_mul_left {n : ℕ} {κ : Type*} [Fintype κ]
   unfold rectangularGaussian
   rw [rectangularEnergy_mul_left K hK A]
 
-theorem matrixEnergy_eq_row {n : ℕ} (A : Mat[n]) :
-    matrixEnergy A = ∑ i : Fin n, (A * Aᵀ) i i := by
-  simp only [matrixEnergy_eq_sum_sq]
-  rw [Finset.sum_comm]
-  simp only [Matrix.mul_apply, Matrix.transpose_apply, pow_two]
-
 theorem matrixEnergy_transpose {n : ℕ} (A : Mat[n]) :
     matrixEnergy Aᵀ = matrixEnergy A := by
   simp only [matrixEnergy_eq_sum_sq]
   simp only [Matrix.transpose_apply]
   rw [Finset.sum_comm]
+
+theorem matrixEnergy_eq_row {n : ℕ} (A : Mat[n]) :
+    matrixEnergy A = ∑ i : Fin n, (A * Aᵀ) i i := by
+  rw [← matrixEnergy_transpose A, matrixEnergy_eq_sum_sq]
+  simp only [Matrix.mul_apply, Matrix.transpose_apply, pow_two]
 
 theorem matrixEnergy_mul_right_orthogonal {n : ℕ} (A K : Mat[n])
     (hK : K ∈ Matrix.orthogonalGroup (Fin n) ℝ) :
@@ -108,9 +107,6 @@ theorem matrixEnergy_mul_left_orthogonal {n : ℕ} (K A : Mat[n])
 
 def matrixGaussian {n : ℕ} (A : Mat[n]) : ℂ :=
   (Real.exp (-Real.pi * matrixEnergy A) : ℂ)
-
-theorem matrixGaussian_eq_rectangular {n : ℕ} (A : Mat[n]) :
-    matrixGaussian A = rectangularGaussian A := rfl
 
 theorem matrixGaussian_continuous (n : ℕ) : Continuous (matrixGaussian (n := n)) := by
   unfold matrixGaussian
@@ -130,8 +126,8 @@ theorem matrixGaussian_mul_right {n : ℕ} (A K : Mat[n])
 theorem matrixGaussian_mul_left {n : ℕ} (K A : Mat[n])
     (hK : K ∈ Matrix.orthogonalGroup (Fin n) ℝ) :
     matrixGaussian (K*A) = matrixGaussian A := by
-  rw [matrixGaussian_eq_rectangular, matrixGaussian_eq_rectangular]
-  exact rectangularGaussian_mul_left K hK A
+  rw [matrixGaussian, matrixEnergy_mul_left_orthogonal K A hK]
+  rfl
 
 theorem abs_det_of_realOrthogonal {n : ℕ} {K : Mat[n]}
     (hK : K ∈ Matrix.orthogonalGroup (Fin n) ℝ) : |K.det| = 1 := by
