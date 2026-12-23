@@ -213,7 +213,7 @@ double-null form
 in coordinates `(u, v, x, y) = (x₀, x₁, x₂, x₃)`. Because the transverse area factor `3 + u + v`
 increases strictly to the future along both null directions `∂_u` and `∂_v` on
 `(-1, +∞)_u × (-1, 0)_v × ℝ²`, this represents an expanding polarized `G₂`-symmetric vacuum
-region (Gowdy/Einstein–Rosen type) rather than a focusing colliding-plane-wave interaction region.
+region (polarized Gowdy-type, with timelike area gradient) rather than a focusing colliding-plane-wave interaction region.
 Whenever `ψ` solves the Euler–Poisson–Darboux wave equation
 `2(3 + u + v) ψ_{uv} + ψ_u + ψ_v = 0` and `η` satisfies
 `η_u = -1/(4(3 + u + v)) + (3 + u + v) ψ_u²`, `η_v = -1/(4(3 + u + v)) + (3 + u + v) ψ_v²`,

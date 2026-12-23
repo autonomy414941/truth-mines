@@ -32,11 +32,12 @@ connection bounds (`p / (p - 1) ∈ (1, 2)`).
    intrinsic Levi-Civita curvature operator at `szekeresRefPoint4` annihilates no nonzero tangent
    vector (so no nonzero parallel vector field or parallel 2-form exists near `szekeresRefPoint4`,
    excluding the parallel-null-vector Rosen plane-wave class `-2 du dV + γ_{ij}(V) dx^i dx^j` of
-   Y. Li, `hexagon:2612.02652v1`, Theorem 1.2), and whose future continuous Sobolev extension
+   Y. Li, `hexagon:2612.02652v1`, Theorem 1.2, p. 2), and whose future continuous Sobolev extension
    spectrum across the maximal `C^∞` atlas equals `Set.Ico 1 p_star` (respectively
    `Set.Icc 1 p_star`). With the future time orientation `∂_u + ∂_v`, the transverse area factor
-   `3 + u + v` increases strictly to the future in both null directions on `u ∈ (-1, +∞)`, so these
-   are expanding polarized `G₂`-symmetric vacuum regions (Gowdy/Einstein–Rosen type) with two
+   `3 + u + v` increases strictly to the future in both null directions on `u ∈ (-1, +∞)` (timelike
+   area gradient), so these are expanding polarized `G₂`-symmetric vacuum regions (polarized
+   Gowdy-type) with two
    commuting spatial Killing fields `∂_x, ∂_y`, not focusing colliding-plane-wave spacetimes.
    Along `v ↑ 0`, the `v`-derivatives of the spatial Killing-field metric coefficients obey
    `O((-v)^{-1/p_*})` in the half-open `α = 0` branch and

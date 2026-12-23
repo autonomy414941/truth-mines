@@ -1210,7 +1210,7 @@ lemma v_optSzek_bounds_spec {p_star α : ℝ} (h : ValidEpdParams p_star α)
     -v_optSzek p_star α v ≤ M0Szek p_star α h * (-v) :=
   (Classical.choose_spec (Classical.choose_spec (exists_v_optSzek_bounds h))).2.2 v hv
 
-/-- Elementary integral bound `∫_{t ∈ [a, b]} (2 + t)⁻¹² dt ≤ 1` for `-1 < a ≤ b`. -/
+/-- Elementary integral bound `∫_{t ∈ [a, b]} (2 + t)⁻² dt ≤ 1` for `-1 < a ≤ b`. -/
 private lemma integral_inv_two_add_sq_le_one {a b : ℝ} (ha : -1 < a) (hab : a ≤ b) :
     (∫ t in a..b, ((2 + t)⁻¹) ^ 2) ≤ 1 := by
   have hderiv : ∀ t ∈ Set.uIcc a b,

@@ -684,9 +684,9 @@ lemma hasDerivAt_ray_pderiv4 {F : Vec4 → ℝ} {y : Vec4} (hF : DifferentiableA
   exact hF'.comp_hasDerivAt 0 hray
 
 set_option maxHeartbeats 400000 in
-/-- Pointwise `(1 + q)⁻³`-damped bound on `pderiv4 e T_test(y)_{abcd}` on any open collar `U`,
-supported inside `{y ∈ U | b_min / 2 ≤ ξ y 0 ≤ 2 * b_max}`: the `(1 + q)⁻⁴` boost damping
-absorbs all `(1 + q)²` growth from both Christoffel contractions and intrinsic spin coefficients. -/
+/-- Pointwise `(1 + q)⁻²`-damped bound on `pderiv4 e (boostDampedTestArray4 ...)(y)_{abcd}` on any
+open collar `U`, supported inside `{y ∈ U | b_min / 2 ≤ ξ y 0 ≤ 2 * b_max}`, in terms of the sum of
+raw coordinate partial derivatives `|pderiv4 e ξ|`, `|pderiv4 e e₁|`, and `|pderiv4 e e₂|`. -/
 theorem abs_pderiv4_boostDampedTestArray4_le
     {G : Vec4 → Matrix (Fin 4) (Fin 4) ℝ}
     {w₀ ξ e₁ e₂ : Vec4 → Fin 4 → ℝ}

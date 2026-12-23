@@ -1674,11 +1674,12 @@ lemma shiftedDerivIntegral_memLp
 
 /-- **Main Analytical `L^p(0, τ₀)` Regularity Theorem (`2 ≤ p < ∞`):**
 Under `C⁰ ∩ W^{1,p}_{loc}` chart regularity of `g_chart` (`C^∞` on the open under-graph collar
-`U_col = underGraphCollar4 f r (2 * τ₀)` with bounded inverse `|(g_chart y)⁻¹| ≤ 2` and `L^p`
-distributional derivatives `D` on `K_col = closedUnderGraphCollar4 f r (2 * τ₀)`) and `C¹ ∩ L^∞`
-test tensor `T_test` with conjugate-exponent derivatives `pderiv4 e T_test ∈ L^q(U_col)`
-(`p.HolderConjugate q`), the shifted-graph Riemann curvature integral
-`τ ↦ shiftedCurvatureIntegral4 g_chart T_test f χ τ₀ τ` lies in `L^p(0, τ₀)`. -/
+`U_col = underGraphCollar4 f r (2 * τ₀)` with bounded metric components `|g_chart y μ ν| ≤ Cg`,
+bounded inverse `|(g_chart y)⁻¹ μ ν| ≤ 2`, nonvanishing determinant `(g_chart y).det ≠ 0`, and
+`L^p` distributional derivatives `D` on `K_col = closedUnderGraphCollar4 f r (2 * τ₀)`) and
+`C¹ ∩ L^∞` test tensor `T_test` with conjugate-exponent derivatives
+`pderiv4 e T_test ∈ L^q(U_col)` (`p.HolderConjugate q`), the shifted-graph Riemann curvature
+integral `τ ↦ shiftedCurvatureIntegral4 g_chart T_test f χ τ₀ τ` lies in `L^p(0, τ₀)`. -/
 theorem shiftedCurvatureIntegral4_memLp
     {g_chart : Sym2Field4}
     {D : Fin 4 → Fin 4 → Fin 4 → Vec4 → ℝ}

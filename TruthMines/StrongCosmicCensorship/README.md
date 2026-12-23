@@ -36,8 +36,8 @@ connection bounds ($p/(p-1) \in (1, 2)$).
    $\partial_u + \partial_v$, the transverse area factor $3 + u + v$ strictly increases to the
    future along both null directions $\partial_u$ and $\partial_v$ on $u \in (-1, \infty)$ (rather
    than decreasing from flat incoming-wave wavefronts to a focusing singularity $a(u) + b(v) = 0$).
-   It is an expanding polarized $G_2$-symmetric vacuum region (Gowdy/Einstein–Rosen type) with two
-   commuting spatial translation Killing fields $\partial_x, \partial_y$.
+   It is an expanding polarized $G_2$-symmetric vacuum region (polarized Gowdy-type, with timelike
+   area gradient) with two commuting spatial translation Killing fields $\partial_x, \partial_y$.
 
 2. **Main Theorem 2 — Polarized Double-Null Tidal Curvature Obstruction Across $2 < p < \infty$ Under Dual-Exponent $L^{p/(p-1)}$ Connection Bounds (`polarized_double_null_curvature_obstruction_W1p`, [`DoubleNullCurvatureObstruction.lean`](DoubleNullCurvatureObstruction.lean)):**
    Let $(M, g, T)$ be a smooth four-dimensional time-oriented Lorentzian manifold satisfying:
@@ -75,7 +75,7 @@ connection bounds ($p/(p-1) \in (1, 2)$).
 
 ## Scope and Comparison with Literature
 
-* **Yangcheng Li, [`hexagon:2612.02652v1`](https://hexagonmath.org/pdf/2612.02652v1) (Dec 15, 2026, Theorem 1.2 & Lemma 2.2, pp. 4–5):**
+* **Yangcheng Li, [`hexagon:2612.02652v1`](https://hexagonmath.org/pdf/2612.02652v1) (Dec 15, 2026; Theorem 1.2, p. 2, proved on p. 6; Lemma 2.2, pp. 4–5):**
   Realizes arbitrary downward-closed subsets of $[1, \infty]$ as future Sobolev extension spectra in
   4D vacuum using plane-wave metrics in Rosen form $-2\,du\,dV + \gamma_{ij}(V)\,dx^i\,dx^j$. In
   Li's Lemma 2.2 (pp. 4–5), on a future graph chart $U = \{(t, z) : z \in B, t_0 < t < f(z)\}$ with
@@ -198,8 +198,10 @@ connection bounds ($p/(p-1) \in (1, 2)$).
   $C^0 \cap W^{1,2}_{\mathrm{loc}}$-extendible (and future $C^0 \cap W^{1,p}_{\mathrm{loc}}$-inextendible
   for $p > p_*$, or $p \ge p_*$ when $\alpha = 0$).
 * **Other 2026 Results:**
-  - [Jonathan Luk & Jan Sbierski, `arXiv:2604.04877`](https://arxiv.org/abs/2604.04877) and
-    [Sebastian Gurriaran, `arXiv:2603.17911`](https://arxiv.org/abs/2603.17911) prove formation of
+  - [Jonathan Luk & Jan Sbierski, `arXiv:2604.04877`](https://arxiv.org/abs/2604.04877) (for
+    characteristic event-horizon data with suitable decay and $\ell = 2$ Teukolsky lower bounds) and
+    [Sebastian Gurriaran, `arXiv:2603.17911`](https://arxiv.org/abs/2603.17911) (near timelike
+    infinity $i_+$ under an interior nonlinear Price's-law assumption) prove formation of
     $C^0$-extendible, $C^{0,1}_{\mathrm{loc}}$ (Lipschitz)-inextendible weak null singularities in
     rotating black hole interiors.
   - [Peter Cameron & Jan Sbierski, `arXiv:2609.05167`](https://arxiv.org/abs/2609.05167) proves

@@ -24,8 +24,11 @@ in any nearly-Minkowski extension chart (`|G_inv a b - η⁻¹_{ab}| ≤ 1 / 500
 4. `coframe_time_monotone_and_boost_bounds4` and `boost_damped_orthonormal_curvature_lower4`:
    From the exact `(0, 0)` Gram identity `G 0 0 = 2 (w₀ 0)(ξ 0) + (e₂ 0)² + (e₃ 0)²`, we obtain
    strict monotonicity `-w₀ 0 > 0` whenever `G 0 0 < 0` and `ξ 0 > 0`, linear boost control
-   `(e₂ 0)² + (e₃ 0)² ≤ -2 (w₀ 0)(ξ 0)`, and uniform `(1 + q)⁻⁴`-damped bounds on all
-   non-principal orthonormal Riemann curvature blocks across `q ∈ [0, ∞)`.
+   `(e₂ 0)² + (e₃ 0)² ≤ -2 (w₀ 0)(ξ 0)`, and a `q`-uniform bound on the combined contribution of
+   the six remaining curvature blocks (`R₀₁₀₁, R₀₂₀₂, R₀₃₀₃, R₂₃₂₃, R₀₂₁₂, R₀₃₁₃`) to the
+   `(1 + q)⁻⁴`-damped contraction, bounded in magnitude by
+   `boostRemainderConst4 b_min b_max * (|R₀₁₀₁| + |R₀₂₀₂| + |R₀₃₀₃| + |R₂₃₂₃| + |R₀₂₁₂| + |R₀₃₁₃|)`
+   across `q ∈ [0, ∞)`.
 -/
 
 @[expose] public noncomputable section
