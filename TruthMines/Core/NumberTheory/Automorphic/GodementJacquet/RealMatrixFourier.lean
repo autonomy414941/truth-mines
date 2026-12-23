@@ -6,7 +6,6 @@ public import TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.RealGLHaarS
 
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 import Mathlib.Algebra.Polynomial.Roots
-import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
 import Mathlib.MeasureTheory.Integral.Pi
 import TruthMines.Core.NumberTheory.Arith.Thesis.Psi
 
@@ -29,7 +28,6 @@ namespace TruthMines.Core.NumberTheory.Automorphic.GodementJacquet
 
 local notation "RMat[" n "]" => Matrix (Fin n) (Fin n) ℝ
 
-set_option maxHeartbeats 600000 in
 /-- The ordinary entry volume of the singular locus is zero. Translation
 along the identity reduces every line section to the roots of a monic
 characteristic polynomial. -/
@@ -89,15 +87,6 @@ private theorem matrixGaussian_entries {n : ℕ} (A : RMat[n]) :
   rw [matrixGaussian, matrixEnergy, Finset.sum_comm]
   simp only [Finset.mul_sum, Real.exp_sum, Complex.ofReal_prod, realGaussian, gaussian]
 
-theorem matrixGaussian_integral (n : ℕ) :
-    (∫ A : RMat[n], matrixGaussian A ∂realMatrixMeasure n) = 1 := by
-  change (∫ A : Fin n → Fin n → ℝ, matrixGaussian (Matrix.of A)) = 1
-  simp only [matrixGaussian_entries, Matrix.of_apply]
-  rw [integral_fintype_prod_volume_eq_pow (ι := Fin n)
-    (fun u : Fin n → ℝ => ∏ j, realGaussian (u j)),
-    integral_fintype_prod_volume_eq_pow (ι := Fin n) realGaussian, realGaussian_integral]
-  simp
-
 private def scalarGaussianKernel (t x : ℝ) : ℂ := phase (-(x*t)) * realGaussian x
 
 private theorem scalarGaussianKernel_integrable (t : ℝ) : Integrable (scalarGaussianKernel t) volume := by
@@ -108,21 +97,20 @@ private theorem scalarGaussianKernel_integrable (t : ℝ) : Integrable (scalarGa
 
 private theorem scalarGaussianKernel_integral (t : ℝ) :
     (∫ x : ℝ, scalarGaussianKernel t x) = realGaussian t := by
-  have h (x : ℝ) :
-      Complex.exp (-(Real.pi : ℂ) * (x : ℂ)^2) = realGaussian x := by
-    simp only [realGaussian, gaussian, Complex.ofReal_exp, Complex.ofReal_mul,
-      Complex.ofReal_neg, Complex.ofReal_pow]
-  have hg : (fun x : ℝ => Complex.exp (-(Real.pi : ℂ) * (1:ℂ) * (x : ℂ)^2)) =
-        realGaussian := by funext x; simpa only [mul_one] using h x
-  have ht := congrFun (fourier_gaussian_pi (b := (1 : ℂ)) (by norm_num)) t
-  rw [hg, Real.fourier_real_eq_integral_exp_smul] at ht
+  have hG (x : ℝ) : (G 0 0 x : ℂ) = realGaussian x := by
+    simp [G, H_zero, realGaussian, gaussian]
   have hp (x : ℝ) :
-      Complex.exp ((↑(-2 * Real.pi * x * t) : ℂ) * Complex.I) = phase (-(x*t)) := by
+      phase (-(x*t)) = Complex.exp (-2 * Real.pi * Complex.I * x * t) := by
     rw [phase_def]
-    congr 2
+    congr 1
     push_cast
     ring
-  simpa only [scalarGaussianKernel, smul_eq_mul, hp, Complex.one_cpow, div_one, one_mul, h] using ht
+  calc
+    _ = ∫ x : ℝ, (G 0 0 x : ℂ) * Complex.exp (-2 * Real.pi * Complex.I * x * t) := by
+      refine integral_congr_ae (Filter.Eventually.of_forall fun x => ?_)
+      dsimp only
+      rw [scalarGaussianKernel, hG, hp, mul_comm]
+    _ = _ := by simpa [gaussian, realGaussian] using G_fourier 0 0 t
 
 def matrixGaussianTraceKernel {n : ℕ} (Y X : RMat[n]) : ℂ :=
   phase (-(Matrix.trace (X * Y))) * matrixGaussian X
@@ -159,5 +147,10 @@ theorem matrixGaussian_traceFourier {n : ℕ} (Y : RMat[n]) :
       simp only [scalarGaussianKernel_integral]
     simp only [hG, matrixGaussian_entries]
     exact Finset.prod_comm
+
+theorem matrixGaussian_integral (n : ℕ) :
+    (∫ A : RMat[n], matrixGaussian A ∂realMatrixMeasure n) = 1 := by
+  have h := (matrixGaussian_traceFourier (0 : RMat[n])).2
+  simpa [matrixGaussianTraceKernel, matrixGaussian, matrixEnergy] using h
 
 end TruthMines.Core.NumberTheory.Automorphic.GodementJacquet

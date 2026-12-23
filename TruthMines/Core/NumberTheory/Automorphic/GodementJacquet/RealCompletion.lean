@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.RealPlaceHaar
+public import TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.RealHaarDensity
 public import TruthMines.Core.NumberTheory.Automorphic.AdelicGroup.RestrictedProduct
 
 import Mathlib.MeasureTheory.Measure.Haar.MulEquivHaarChar
@@ -68,14 +68,23 @@ def realPlaceGL (n : ℕ) (hw : w.IsReal) :
   rw [realPlaceMatrixEquiv_apply]
   rfl
 
-/-- The local matrix-entry measure from the same scalar measure used by
-arithmetic Fourier analysis. -/
-def infinitePlaceMatrixMeasure (n : ℕ) (w : InfinitePlace K) :
-    Measure (Matrix (Fin n) (Fin n) (Place.inf w).Completion) :=
-  Measure.pi fun _ : Fin n => Measure.pi fun _ : Fin n => (Place.inf w).dx
+/-- The self-dual arithmetic measure on matrix entries at any place.
+At a finite place this is not the measure normalized to give
+the integer matrix lattice volume one: the latter uses unit-normalized
+additive Haar in each entry. -/
+def placeMatrixSelfDualMeasure (n : ℕ) (v : Place K) :
+    Measure (Matrix (Fin n) (Fin n) v.Completion) :=
+  Measure.pi fun _ : Fin n => Measure.pi fun _ : Fin n => v.dx
+
+/-- The actual arithmetic matrix Fourier transform with the pairing
+Tr(XY) and the same negative-character convention as scalar Fourier. -/
+def placeMatrixTraceFourier (n : ℕ) (v : Place K)
+    (F : Matrix (Fin n) (Fin n) v.Completion → ℂ)
+    (Y : Matrix (Fin n) (Fin n) v.Completion) : ℂ :=
+  ∫ X, v.psi (-Matrix.trace (X * Y)) * F X ∂placeMatrixSelfDualMeasure n v
 
 theorem realPlaceMatrix_measurePreserving (n : ℕ) (hw : w.IsReal) :
-    MeasurePreserving (realPlaceMatrixEquiv n hw) (infinitePlaceMatrixMeasure n w)
+    MeasurePreserving (realPlaceMatrixEquiv n hw) (placeMatrixSelfDualMeasure n (Place.inf w))
       (realMatrixMeasure n) := by
   let e := (Place.Infinity.equivReal hw).toLinearEquiv.toContinuousLinearEquiv.toHomeomorph.toMeasurableEquiv
   have he : MeasurePreserving e.symm (volume : Measure ℝ) (Place.inf w).dx :=
@@ -109,13 +118,13 @@ theorem realPlace_determinant_module (n : ℕ) (hw : w.IsReal)
 
 private theorem realPlaceAddMeasure_transport (n : ℕ) (hw : w.IsReal) :
     (realGLAddMeasure n).map (realPlaceGL n hw).symm =
-      (infinitePlaceMatrixMeasure n w).comap (fun g : PlaceGL n (Place.inf w) => g.val) := by
+      (placeMatrixSelfDualMeasure n (Place.inf w)).comap (fun g : PlaceGL n (Place.inf w) => g.val) := by
   let e := (realPlaceGL n hw).toHomeomorph.toMeasurableEquiv
   let E := (realPlaceMatrixEquiv n hw).toLinearEquiv.toContinuousLinearEquiv.toHomeomorph.toMeasurableEquiv
   let fR : Gn n ℝ → Matrix (Fin n) (Fin n) ℝ := fun g => g.val
   let fW : PlaceGL n (Place.inf w) → Matrix (Fin n) (Fin n) (Place.inf w).Completion := fun g => g.val
   have hR : MeasurableEmbedding fR := (realGL_chart n).measurableEmbedding
-  have hE : MeasurePreserving E (infinitePlaceMatrixMeasure n w) (realMatrixMeasure n) :=
+  have hE : MeasurePreserving E (placeMatrixSelfDualMeasure n (Place.inf w)) (realMatrixMeasure n) :=
     realPlaceMatrix_measurePreserving n hw
   have hEq (g : PlaceGL n (Place.inf w)) : E (fW g) = fR (e g) :=
     (realPlaceGL_val n hw g).symm
@@ -129,7 +138,7 @@ private theorem realPlaceAddMeasure_transport (n : ℕ) (hw : w.IsReal) :
   have hsEq (g : Gn n ℝ) : fW (e.symm g) = E.symm (fR g) := by
     apply E.injective
     rw [hEq, e.apply_symm_apply, E.apply_symm_apply]
-  change ((realMatrixMeasure n).comap fR).map e.symm = (infinitePlaceMatrixMeasure n w).comap fW
+  change ((realMatrixMeasure n).comap fR).map e.symm = (placeMatrixSelfDualMeasure n (Place.inf w)).comap fW
   ext S hS
   rw [Measure.map_apply e.symm.measurable hS, hR.comap_apply, hW.comap_apply,
     ← hE.symm.map_eq, Measure.map_apply E.symm.measurable (hW.measurableSet_image' hS)]
@@ -150,7 +159,7 @@ matrix measure, with the explicit real gamma normalization. -/
 theorem realPlaceHaar_eq_entry_determinant_density (n : ℕ) (hw : w.IsReal) :
     realPlaceHaar n hw =
       ENNReal.ofReal ((∏ j : Fin n, Complex.Gammaℝ ((j.val : ℂ) + 1)).re) •
-        (((infinitePlaceMatrixMeasure n w).comap fun g : PlaceGL n (Place.inf w) => g.val).withDensity
+        (((placeMatrixSelfDualMeasure n (Place.inf w)).comap fun g : PlaceGL n (Place.inf w) => g.val).withDensity
           fun g => ENNReal.ofReal (((Place.inf w).moduleCharacter g.val.det)⁻¹ ^ n)) := by
   let e := (realPlaceGL n hw).toHomeomorph.toMeasurableEquiv
   rw [realPlaceHaar, realGLHaar_eq_entry_determinant_density]
@@ -186,8 +195,9 @@ theorem realPlaceSchwartzGaussian_traceFourier (n : ℕ) (hw : w.IsReal)
     (Y : Matrix (Fin n) (Fin n) (Place.inf w).Completion) :
     let F := fun X : Matrix (Fin n) (Fin n) (Place.inf w).Completion =>
       (Place.inf w).psi (-Matrix.trace (X * Y)) * realPlaceSchwartzGaussian n hw X
-    Integrable F (infinitePlaceMatrixMeasure n w) ∧
-      (∫ X, F X ∂infinitePlaceMatrixMeasure n w) = realPlaceSchwartzGaussian n hw Y := by
+    Integrable F (placeMatrixSelfDualMeasure n (Place.inf w)) ∧
+      placeMatrixTraceFourier n (Place.inf w) (realPlaceSchwartzGaussian n hw) Y =
+        realPlaceSchwartzGaussian n hw Y := by
   let e := (realPlaceMatrixEquiv n hw).toLinearEquiv.toContinuousLinearEquiv.toHomeomorph.toMeasurableEquiv
   have hTr (X : Matrix (Fin n) (Fin n) (Place.inf w).Completion) :
       Place.Infinity.equivReal hw (Matrix.trace (X * Y)) =
@@ -199,9 +209,10 @@ theorem realPlaceSchwartzGaussian_traceFourier (n : ℕ) (hw : w.IsReal)
         matrixGaussianTraceKernel (realPlaceMatrixEquiv n hw Y) (e X) := by
     rw [Place.psi_inf_real hw, map_neg, hTr, realPlaceSchwartzGaussian_apply]
     rfl
-  have hm : MeasurePreserving e (infinitePlaceMatrixMeasure n w) (realMatrixMeasure n) :=
+  have hm : MeasurePreserving e (placeMatrixSelfDualMeasure n (Place.inf w)) (realMatrixMeasure n) :=
     realPlaceMatrix_measurePreserving n hw
   have hg := matrixGaussian_traceFourier (realPlaceMatrixEquiv n hw Y)
+  unfold placeMatrixTraceFourier
   dsimp only
   rw [funext hF, realPlaceSchwartzGaussian_apply]
   exact ⟨hm.integrable_comp_of_integrable hg.1,

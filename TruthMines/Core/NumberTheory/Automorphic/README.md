@@ -211,9 +211,8 @@ for the same Haar normalization. For a left orthogonal-invariant integrand,
 The absolute determinant of multiplication
 on the full matrix space is the same on both sides. The result uses the
 probability compact-factor convention, not unscaled determinant-weighted
-matrix Lebesgue measure. Transport to a real Core place uses
-`Infinity.equivReal`, consistently with `Thesis.Place.dx_real`;
-this place transport is not part of the package.
+matrix Lebesgue measure. The [real completion interface below](#real-completions-matrix-fourier-transform-and-normalization)
+uses `Place.Infinity.equivReal` and `Place.dx_real`.
 
 This is the real case of
 [Humphries, *Archimedean Newform Theory for GL(n)*, §2.1.4](https://www.cambridge.org/core/journals/journal-of-the-institute-of-mathematics-of-jussieu/article/archimedean-newform-theory-for-operatorname-mathrm-gln/5B8EF22457D0AAB4E6282B6ABEAC5032).
@@ -262,7 +261,7 @@ slice is the zero set of a monic characteristic polynomial. The
 Fourier proof uses the existing scalar Gaussian transform in each entry
 and the exact matrix trace identity.
 
-[GodementJacquet/RealPlaceHaar.lean](GodementJacquet/RealPlaceHaar.lean)
+[GodementJacquet/RealHaarDensity.lean](GodementJacquet/RealHaarDensity.lean)
 identifies the real Iwasawa Haar with the determinant-density measure
 on the actual group, with explicit scale
 ∏_{j=1}ⁿ Γℝ(j). The density is |det X|⁻ⁿ relative to entrywise self-dual
@@ -270,8 +269,24 @@ additive Haar. To compute the scale, the trivial spherical coefficient
 and an exact Gaussian determinant moment cancel the density. This is
 compatible with the probability Haar on the compact factor, not a claim
 that the orthogonal subgroup has full-group Haar mass one.
-The matrix Fourier normalization is the real case of
-[Humphries, §§2.1.2–4](https://www.cambridge.org/core/journals/journal-of-the-institute-of-mathematics-and-jussieu/article/archimedean-newform-theory-for-operatorname-mathrm-gln/5B8EF22457D0AAB4E6282B6ABEAC5032).
+The Iwasawa Haar follows [Humphries, §§2.1.2–4](https://arxiv.org/abs/2008.12406).
+The matrix Fourier character in §2.4.4 there uses the entrywise pairing,
+equivalently the trace pairing with the second argument transposed.
+Our pairing is Tr(XY), and transposition fixes this Gaussian. The
+scalar in the matrix density formula is derived from Humphries,
+Theorem 4.23, at the trivial inducing section. The same scalar follows
+from the square QR Jacobian and the orthogonal-group volume in
+[Edelman, §3](https://math.mit.edu/~edelman/publications/eigenvalues_and_condition_numbers.pdf#page=32):
+the probability Haar factor compares the geometric frame volume
+2ⁿ/∏ Γℝ(j) with the positive-torus measure factor 2ⁿ.
+
+The self-dual entry measure uses the scalar arithmetic additive Haar in
+every coordinate. At a finite place the existing spherical zeta measure
+instead uses additive Haar with integer-ring mass one; the two entry
+measures need not agree at places dividing the different. The
+completion-level zeta theorem transports the already evaluated real
+spherical integral. A next use of the trace kernel is the matrix
+Poisson identity for translated adelic Schwartz–Bruhat tests.
 
 ## Unramified Hecke automorphic induction and its Galois-orbit fiber
 

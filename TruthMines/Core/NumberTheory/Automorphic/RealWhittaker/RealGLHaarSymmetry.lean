@@ -112,7 +112,7 @@ private theorem map_realMatrix_linear {n : ℕ} (L : Mat[n] →ₗ[ℝ] Mat[n]) 
 
 /-- Right multiplication pushes entry volume forward with inverse
 determinant modulus to the power given by the number of rows. -/
-theorem map_realMatrix_mulRight {n : ℕ} (g : GLR[n]) :
+private theorem map_realMatrix_mulRight {n : ℕ} (g : GLR[n]) :
     (realMatrixMeasure n).map (g.mulRightLinearEquiv ℝ) =
       realGLDensity g • (realMatrixMeasure n) := by
   have h : (g.mulRightLinearEquiv ℝ).toLinearMap.det ≠ 0 := by
@@ -125,7 +125,7 @@ theorem map_realMatrix_mulRight {n : ℕ} (g : GLR[n]) :
 
 /-- Left multiplication pushes entry volume forward with inverse
 determinant modulus to the power given by the number of columns. -/
-theorem map_realMatrix_mulLeft {n : ℕ} (g : GLR[n]) :
+private theorem map_realMatrix_mulLeft {n : ℕ} (g : GLR[n]) :
     (realMatrixMeasure n).map (g.mulLeftLinearEquiv ℝ (Mat[n])) =
       realGLDensity g • (realMatrixMeasure n) := by
   have h : (g.mulLeftLinearEquiv ℝ (Mat[n])).toLinearMap.det ≠ 0 := by
