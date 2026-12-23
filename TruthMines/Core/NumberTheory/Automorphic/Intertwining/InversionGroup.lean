@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.NumberTheory.Automorphic.Unipotent
+public import TruthMines.Core.NumberTheory.Automorphic.WeylGroup
 public import TruthMines.Core.NumberTheory.Automorphic.LocalMeasure
 public import TruthMines.Core.NumberTheory.Arith.Thesis.Local
 public import TruthMines.Core.NumberTheory.Automorphic.Intertwining.InversionRoots
@@ -22,33 +22,41 @@ set_option autoImplicit false
 namespace TruthMines.Core.NumberTheory.Automorphic.Intertwining
 
 open Matrix MeasureTheory Topology
+open TruthMines.Core.LinearAlgebra.GeneralLinear
+open TruthMines.Core.LinearAlgebra.GeneralLinear
 open TruthMines.Core.NumberTheory.Arith
 
 noncomputable section
 
 variable {F : Type*} [Field F] {n : ℕ}
 
-def inversionUnipotent (F : Type*) [Field F] (w : Equiv.Perm (Fin n)) :
-    Subgroup (GeneralLinearGroup (Fin n) F) :=
-  upperUnipotentSubgroup F n ⊓
-    (lowerUnipotentSubgroup F n).comap (MulAut.conj (weylRepresentative F w⁻¹)).toMonoidHom
+/-- The actual subgroup `U ∩ w U⁻ w⁻¹`, realized by the canonical root-pattern subgroup. -/
+abbrev inversionUnipotent (F : Type*) [Field F] (w : Equiv.Perm (Fin n)) :
+    Subgroup (GeneralLinearGroup (Fin n) F) := (inversionRootPattern w).grp F
 
 theorem mem_inversionUnipotent_iff (w : Equiv.Perm (Fin n))
     (g : GeneralLinearGroup (Fin n) F) :
     g ∈ inversionUnipotent F w ↔
       (∀ a b : Fin n, b < a → g.val a b = 0) ∧ (∀ a : Fin n, g.val a a = 1) ∧
         (∀ a b : Fin n, w.symm a < w.symm b → g.val a b = 0) := by
-  let P := weylRepresentative F w⁻¹
-  change (g ∈ upperUnipotentSubgroup F n ∧ P * g * P⁻¹ ∈ lowerUnipotentSubgroup F n) ↔ _
-  rw [mem_upperUnipotentSubgroup_iff, mem_lowerUnipotentSubgroup_iff]
-  simp only [P, weylRepresentative_conj_apply, Equiv.Perm.inv_def, Equiv.symm_symm]
+  rw [Pattern.mem_grp]
   constructor
-  · rintro ⟨⟨hg,hd⟩,hw,_⟩
-    refine ⟨hg,hd,fun a b hab => ?_⟩
-    simpa only [Equiv.apply_symm_apply] using hw (w.symm a) (w.symm b) hab
-  · rintro ⟨hg,hd,hw⟩
-    refine ⟨⟨hg,hd⟩,fun a b hab => hw (w a) (w b) ?_,fun a => hd (w a)⟩
-    simpa only [Equiv.symm_apply_apply] using hab
+  · intro hg
+    refine ⟨fun a b hab => ?_, hg.diag, fun a b hab => ?_⟩
+    · exact (hg (fun he => hab.asymm he.1)).trans (Matrix.one_apply_ne hab.ne')
+    · exact (hg (fun he => hab.asymm he.2)).trans
+        (Matrix.one_apply_ne (fun he => hab.ne (congrArg w.symm he)))
+  · rintro ⟨hu,hd,hw⟩ a b hn
+    by_cases hab : a = b
+    · subst b
+      rw [Matrix.one_apply_eq]
+      exact hd a
+    · rw [Matrix.one_apply_ne hab]
+      rcases lt_or_gt_of_ne hab with h | h
+      · apply hw
+        have h' : w.symm a ≠ w.symm b := fun he => hab (w.symm.injective he)
+        exact (lt_or_gt_of_ne h').resolve_right (fun he => hn ⟨h,he⟩)
+      · exact hu a b h
 
 variable {K : Type*} [Field K] [NumberField K] (v : FinPlace K)
 
@@ -108,6 +116,12 @@ instance inversionUnipotent_secondCountable (w : Equiv.Perm (Fin n)) :
     SecondCountableTopology (inversionUnipotent Fv w) := by
   let _ : SecondCountableTopology Gv := generalLinearGroup_secondCountable n
   exact (inversionUnipotent_subtype_isClosedEmbedding v w).isEmbedding.secondCountableTopology
+
+instance inversionUnipotent_locallyCompact (w : Equiv.Perm (Fin n)) :
+    LocallyCompactSpace (inversionUnipotent Fv w) := by
+  let _ : LocallyCompactSpace (Matrix (Fin n) (Fin n) Fv) :=
+    inferInstanceAs (LocallyCompactSpace (Fin n → Fin n → Fv))
+  exact (inversionUnipotent_subtype_isClosedEmbedding v w).locallyCompactSpace
 
 /-- The standard Haar measure used in the spherical intertwining integral. -/
 def inversionUnipotentHaar (w : Equiv.Perm (Fin n)) :

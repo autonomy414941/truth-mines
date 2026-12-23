@@ -2,6 +2,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.Arith.Thesis.LocalHaar
+import TruthMines.Core.NumberTheory.Arith.Place.RelativeLemmas
 
 /-!
 # Additive Haar measure of unit mass on the finite-place integer ring
@@ -52,29 +53,18 @@ instance unitAdditiveHaar_isAddHaar (v : FinPlace K) : IsAddHaarMeasure (unitAdd
   rw [unitAdditiveHaar, Measure.smul_apply, smul_eq_mul]
   exact ENNReal.inv_mul_cancel (finitePlace_dx_integers_ne_zero v) (finitePlace_dx_integers_ne_top v)
 
-/-- Scaling the integer ring multiplies its normalized measure by
-the actual Tate module. -/
-theorem unitAdditiveHaar_smul_integers (v : FinPlace K) (a : F[v]ˣ) :
-    unitAdditiveHaar v (a • O[v]) = ENNReal.ofReal ((Place.fin v).moduleCharacter a) := by
-  rw [unitAdditiveHaar, Measure.smul_apply, smul_eq_mul, Place.dx_smul, mul_left_comm,
-    ENNReal.inv_mul_cancel (finitePlace_dx_integers_ne_zero v) (finitePlace_dx_integers_ne_top v), mul_one]
-
-/-- The module used here is (q^{-z}), not the unrenormalized
-completion norm at a finite place. -/
-theorem moduleCharacter_uniformizer_zpow (v : FinPlace K) (z : ℤ) :
-    (Place.fin v).moduleCharacter (↑(v.uniformizer ^ z) : F[v]) =
-      (v.asIdeal.absNorm : ℝ) ^ (-z) := by
-  have hπ : (Place.fin v).moduleCharacter (v.uniformizer : F[v]) = (v.asIdeal.absNorm : ℝ)⁻¹ := by
-    rw [Place.moduleCharacter_def, v.norm_eq, v.ord_uniformizer, zpow_neg, zpow_one, inv_pow,
-      Place.deg_fin, v.step_pow_deg]
-  rw [Units.val_zpow_eq_zpow_val, map_zpow₀, hπ, inv_zpow, zpow_neg]
-
 /-- The multiplicative module of a unit in the completed field, expressed using normalized
 integer valuation and the residue cardinality. -/
 theorem finitePlace_moduleCharacter_eq_zpow (v : FinPlace K) (a : F[v]ˣ) :
     (Place.fin v).moduleCharacter a = (v.asIdeal.absNorm : ℝ) ^ (-v.ord a) := by
-  rw [Place.moduleCharacter_def, v.norm_eq, Place.deg_fin, ← zpow_natCast,
-    ← zpow_mul, mul_comm (-v.ord a), zpow_mul, zpow_natCast, v.step_pow_deg]
+  rw [Place.moduleCharacter_def, Place.deg_fin]
+  exact v.norm_pow_deg a
+
+/-- The Tate module on the integer powers of the existing uniformizer. -/
+theorem moduleCharacter_uniformizer_zpow (v : FinPlace K) (z : ℤ) :
+    (Place.fin v).moduleCharacter (↑(v.uniformizer ^ z) : F[v]) =
+      (v.asIdeal.absNorm : ℝ) ^ (-z) := by
+  rw [finitePlace_moduleCharacter_eq_zpow, v.ord_zpow, v.ord_uniformizer, mul_one]
 
 theorem unitAdditiveHaar_smul_set (v : FinPlace K) (a : F[v]ˣ) (S : Set F[v]) :
     unitAdditiveHaar v (a • S) =

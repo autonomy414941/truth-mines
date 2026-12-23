@@ -19,6 +19,7 @@ set_option autoImplicit false
 namespace TruthMines.Core.NumberTheory.Automorphic.Intertwining
 
 open Matrix
+open TruthMines.Core.LinearAlgebra.GeneralLinear
 
 variable {F : Type*} [Field F] {n : ℕ}
 
@@ -94,15 +95,15 @@ def upperTransvection {i j : Fin n} (hij : i < j) (x : F) : upperBorel (F := F) 
 def rankOneDiagonal (i j : Fin n) (x : Fˣ) (k : Fin n) : Fˣ :=
   if k = i then -x⁻¹ else if k = j then x else 1
 
-theorem weylRepresentative_mul_transvection {i j : Fin n} (hij : i < j) (x : Fˣ) :
-    weylRepresentative F (Equiv.swap i j) * (upperTransvection hij (x : F)).val =
+theorem Gn.perm_mul_transvection {i j : Fin n} (hij : i < j) (x : Fˣ) :
+    Gn.perm F (Equiv.swap i j) * (upperTransvection hij (x : F)).val =
       ((diagonalInBorel (rankOneDiagonal i j x) * upperTransvection hij (-(x : F))).val) *
         GeneralLinearGroup.transvection j i hij.ne' (x : F)⁻¹ := by
   apply Units.ext
-  change (weylRepresentative F (Equiv.swap i j)).val * Matrix.transvection i j (x : F) =
+  change (Gn.perm F (Equiv.swap i j)).val * Matrix.transvection i j (x : F) =
     (Matrix.diagonal (fun k => ((rankOneDiagonal i j x k : Fˣ) : F)) *
       Matrix.transvection i j (-(x : F))) * Matrix.transvection j i (x : F)⁻¹
-  rw [weylRepresentative_val, swap_inv, mul_assoc]
+  rw [Gn.val_perm, swap_inv, mul_assoc]
   convert rankOneWeylTransvection i j hij.ne x using 4 with k
   by_cases hki : k = i <;> by_cases hkj : k = j <;>
     simp [rankOneDiagonal, hki, hkj, hij.ne']

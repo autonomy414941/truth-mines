@@ -18,6 +18,7 @@ set_option autoImplicit false
 namespace TruthMines.Core.NumberTheory.Automorphic.Intertwining
 
 open Matrix MeasureTheory Metric
+open TruthMines.Core.LinearAlgebra.GeneralLinear
 open TruthMines.Core.NumberTheory.Arith
 
 noncomputable section
@@ -33,29 +34,13 @@ local notation "O" => Place.subring (Place.fin v)
 /-- The actual simple-root intertwining integrand at a group element. -/
 def simpleIntertwiningKernel (h : IsSimpleRoot i j) (g : Gv) (x : Fv) : ℂ :=
   (normalizedSphericalVector v α).valueAt v α
-    (weylRepresentative Fv (Equiv.swap i j) * (upperTransvection h.lt x).val * g)
-
-theorem simpleIntertwiningKernel_continuous (h : IsSimpleRoot i j) (g : Gv) :
-    Continuous (simpleIntertwiningKernel v α h g) := by
-  have hV : Continuous (fun x : Fv => Matrix.transvection i j x) := by
-    apply continuous_matrix
-    intro a b
-    simp only [Matrix.transvection, Matrix.add_apply, Matrix.single_apply]
-    by_cases he : i = a ∧ j = b
-    · simp only [he]
-      exact continuous_const.add continuous_id
-    · simp only [he, ite_false, add_zero]
-      exact continuous_const
-  have hT : Continuous (fun x : Fv => (upperTransvection h.lt x).val) :=
-    Units.continuous_iff.mpr ⟨hV, hV.comp continuous_neg⟩
-  exact (UnramifiedSphericalSpace.continuous_valueAt v α (normalizedSphericalVector v α)).comp
-    ((continuous_const.mul hT).mul_const g)
+    (Gn.perm Fv (Equiv.swap i j) * (upperTransvection h.lt x).val * g)
 
 theorem simpleIntertwiningKernel_integral (h : IsSimpleRoot i j) (x : Fv) (hx : ‖x‖ ≤ 1) :
     simpleIntertwiningKernel v α h 1 x = 1 := by
-  let P := weylRepresentative Fv (Equiv.swap i j)
+  let P := Gn.perm Fv (Equiv.swap i j)
   let k : Kv := ⟨P * (upperTransvection h.lt x).val,
-    (finitePlaceIntegralSubgroup n v).mul_mem (weylRepresentative_mem_finitePlaceIntegralSubgroup v _)
+    (finitePlaceIntegralSubgroup n v).mul_mem (perm_mem_finitePlaceIntegralSubgroup v _)
       (transvection_mem_integralSubgroup O h.lt.ne (Local.mem_integers.mpr hx))⟩
   simpa [simpleIntertwiningKernel, k, P] using
     normalizedSphericalVector_apply v α (1 : upperBorel (F := Fv) n) k
@@ -69,7 +54,7 @@ theorem simpleIntertwiningKernel_nonintegral (h : IsSimpleRoot i j) (x : Fvˣ)
     transvection_mem_integralSubgroup O h.lt.ne'
       (Local.mem_integers.mpr (by rw [norm_inv]; exact inv_le_one_of_one_le₀ hx.le))⟩
   simp only [simpleIntertwiningKernel, mul_one]
-  rw [weylRepresentative_mul_transvection h.lt x]
+  rw [Gn.perm_mul_transvection h.lt x]
   change (normalizedSphericalVector v α).valueAt v α (b.val * k.val) = _
   rw [normalizedSphericalVector_apply]
   have hb : upperBorelDiagonal n b = rankOneDiagonal i j x := by simp [b]

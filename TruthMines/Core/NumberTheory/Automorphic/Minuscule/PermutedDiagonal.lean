@@ -17,6 +17,7 @@ set_option autoImplicit false
 namespace TruthMines.Core.NumberTheory.Automorphic.Minuscule
 
 open Matrix
+open TruthMines.Core.LinearAlgebra.GeneralLinear
 open TruthMines.Core.NumberTheory.Arith
 
 noncomputable section
@@ -27,15 +28,15 @@ variable {K : Type*} [Field K] [NumberField K]
 
 private theorem minusculeDiagonal_conjugate (v : FinPlace K) (I J : Finset (Fin n))
     (σ : Equiv.Perm (Fin n)) (hσ : ∀ i, i ∈ I ↔ σ i ∈ J) :
-    minusculeDiagonal v J = weylRepresentative (Place.fin v).Completion σ *
-      minusculeDiagonal v I * (weylRepresentative (Place.fin v).Completion σ)⁻¹ := by
-  have hInv : ((weylRepresentative (Place.fin v).Completion σ)⁻¹).val =
+    minusculeDiagonal v J = Gn.perm (Place.fin v).Completion σ *
+      minusculeDiagonal v I * (Gn.perm (Place.fin v).Completion σ)⁻¹ := by
+  have hInv : ((Gn.perm (Place.fin v).Completion σ)⁻¹).val =
       σ.permMatrix (Place.fin v).Completion := by
-    rw [← map_inv,weylRepresentative_val,inv_inv]
+    rw [← map_inv,Gn.val_perm,inv_inv]
   apply Units.ext
-  change (minusculeDiagonal v J).val = (weylRepresentative _ σ).val *
-    (minusculeDiagonal v I).val * ((weylRepresentative _ σ)⁻¹).val
-  rw [weylRepresentative_val,hInv,minusculeDiagonal_matrix,minusculeDiagonal_matrix]
+  change (minusculeDiagonal v J).val = (Gn.perm _ σ).val *
+    (minusculeDiagonal v I).val * ((Gn.perm _ σ)⁻¹).val
+  rw [Gn.val_perm,hInv,minusculeDiagonal_matrix,minusculeDiagonal_matrix]
   apply Matrix.toLinAlgEquiv'.injective
   apply LinearMap.ext
   intro x
@@ -68,11 +69,11 @@ theorem minusculeDoubleCoset_eq_of_card_eq (v : FinPlace K) (I J : Finset (Fin n
       exact ⟨i,hi,rfl⟩
     · rintro ⟨j,hj,he⟩
       exact (σ.injective he : j = i) ▸ hj
-  have hP := weylRepresentative_mem_finitePlaceIntegralSubgroup v σ
+  have hP := perm_mem_finitePlaceIntegralSubgroup v σ
   symm
   apply DoubleCoset.doubleCoset_eq_of_mem
   exact DoubleCoset.mem_doubleCoset.mpr
-    ⟨weylRepresentative _ σ,hP,(weylRepresentative _ σ)⁻¹,(finitePlaceIntegralSubgroup n v).inv_mem hP,
+    ⟨Gn.perm _ σ,hP,(Gn.perm _ σ)⁻¹,(finitePlaceIntegralSubgroup n v).inv_mem hP,
       minusculeDiagonal_conjugate v I J σ hσ⟩
 
 end

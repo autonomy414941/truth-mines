@@ -18,6 +18,7 @@ set_option autoImplicit false
 namespace TruthMines.Core.NumberTheory.Automorphic.Intertwining
 
 open Matrix
+open TruthMines.Core.LinearAlgebra.GeneralLinear
 
 noncomputable section
 
@@ -39,11 +40,11 @@ def simpleCellOffset (b : upperBorel (F := F) n) (i j : Fin n) : F :=
 
 private theorem adjacent_conjugate_mem_borel (h : IsSimpleRoot i j)
     (b : upperBorel (F := F) n) (hb : b.val.val i j = 0) :
-    weylRepresentative F (Equiv.swap i j) * b.val *
-      (weylRepresentative F (Equiv.swap i j))⁻¹ ∈ upperBorel n := by
+    Gn.perm F (Equiv.swap i j) * b.val *
+      (Gn.perm F (Equiv.swap i j))⁻¹ ∈ upperBorel n := by
   apply mem_upperBorel_of_triangular
   intro a a' ha
-  rw [weylRepresentative_conj_apply]
+  rw [Gn.perm_mul_mul_inv]
   let s := Equiv.swap i j
   change b.val.val (s a) (s a') = 0
   have hne : s a ≠ s a' := fun he => ha.ne' (s.injective he)
@@ -71,7 +72,7 @@ private theorem upperTransvection_right_mul_entry (h : i < j)
 
 theorem weyl_simpleCell_covariance (h : IsSimpleRoot i j)
     (b : upperBorel (F := F) n) (x : F) :
-    let P := weylRepresentative F (Equiv.swap i j)
+    let P := Gn.perm F (Equiv.swap i j)
     let y := (simpleCellSlope b i j : F) * x + simpleCellOffset b i j
     ∃ c : upperBorel (F := F) n,
       upperBorelDiagonal n c = upperBorelDiagonal n b ∘ Equiv.swap i j ∧
@@ -80,7 +81,7 @@ theorem weyl_simpleCell_covariance (h : IsSimpleRoot i j)
   dsimp only
   let y := (simpleCellSlope b i j : F) * x + simpleCellOffset b i j
   let d := upperTransvection h.lt x * b * upperTransvection h.lt (-y)
-  let P := weylRepresentative F (Equiv.swap i j)
+  let P := Gn.perm F (Equiv.swap i j)
   have hd : d.val.val i j = 0 := by
     change (upperTransvection h.lt x * b * upperTransvection h.lt (-y)).val.val i j = 0
     rw [upperTransvection_right_mul_entry, upperTransvection_left_mul_entry]
@@ -103,7 +104,7 @@ theorem weyl_simpleCell_covariance (h : IsSimpleRoot i j)
     apply Units.ext
     simp only [upperBorelDiagonal_val, Function.comp_apply]
     change (P * d.val * P⁻¹).val k k = b.val.val ((Equiv.swap i j) k) ((Equiv.swap i j) k)
-    rw [weylRepresentative_conj_apply, Equiv.symm_swap, ← upperBorelDiagonal_val, hdiag,
+    rw [Gn.perm_mul_mul_inv, Equiv.symm_swap, ← upperBorelDiagonal_val, hdiag,
       upperBorelDiagonal_val]
   · change P * (upperTransvection h.lt x).val * b.val =
       P * ((upperTransvection h.lt x).val * b.val * (upperTransvection h.lt (-y)).val) *

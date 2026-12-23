@@ -19,6 +19,7 @@ set_option autoImplicit false
 namespace TruthMines.Core.NumberTheory.Automorphic.Intertwining
 
 open MeasureTheory
+open TruthMines.Core.LinearAlgebra.GeneralLinear
 open TruthMines.Core.NumberTheory.Arith
 
 noncomputable section
@@ -40,7 +41,7 @@ def SphericalIntertwiningChamber : Prop :=
 
 /-- The genuine standard intertwining integrand, restricted to the normalized spherical line. -/
 def sphericalIntertwiningKernel (g : Gv) (u : inversionUnipotent Fv w) : ℂ :=
-  (normalizedSphericalVector v α).valueAt v α ((weylRepresentative Fv w)⁻¹ * u.val * g)
+  (normalizedSphericalVector v α).valueAt v α ((Gn.perm Fv w)⁻¹ * u.val * g)
 
 /-- The split convergence-domain form of Casselman's classical formula, for all
 finite places, ranks and Weyl permutations on the actual hyperspecial fixed line. -/

@@ -18,13 +18,22 @@ set_option autoImplicit false
 
 namespace TruthMines.Core.NumberTheory.Automorphic.Intertwining
 
+open TruthMines.Core.LinearAlgebra.GeneralLinear
+
 noncomputable section
 
 variable {n : ℕ} {i j : Fin n}
 
+/-- The intersection of the strict upper order with the order reversed by the
+inverse Weyl permutation. The existing `Pattern.grp` realizes it as a matrix subgroup. -/
+def inversionRootPattern (w : Equiv.Perm (Fin n)) : Pattern n where
+  lt a b := a < b ∧ w.symm b < w.symm a
+  irrefl a ha := lt_irrefl a ha.1
+  trans ha hb := ⟨ha.1.trans hb.1,hb.2.trans ha.2⟩
+
 /-- The positive target roots which become negative under the inverse Weyl permutation. -/
 def WeylInversion (w : Equiv.Perm (Fin n)) :=
-  { p : Fin n × Fin n // p.1 < p.2 ∧ w.symm p.2 < w.symm p.1 }
+  { p : Fin n × Fin n // (inversionRootPattern w).lt p.1 p.2 }
 
 instance (w : Equiv.Perm (Fin n)) : Fintype (WeylInversion w) :=
   inferInstanceAs (Fintype { p : Fin n × Fin n // p.1 < p.2 ∧ w.symm p.2 < w.symm p.1 })
