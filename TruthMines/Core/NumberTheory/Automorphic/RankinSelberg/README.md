@@ -115,3 +115,64 @@ evaluation of a local Euler integral. For the modulus convention, in rank two
 the stabilizer of diag(ϖ,1)K has upper-right entry in ϖO and mass 1/q,
 so the orbit weight is q, the residue cardinality, not the norm-step
 parameter of the local topology.
+
+## Equal-rank JPSS rationality and absolute convergence
+
+This package targets Jacquet–Piatetski-Shapiro–Shalika,
+[*Rankin–Selberg Convolutions*, §2.7(i), pp. 390–393](https://www.math.columbia.edu/~hj/Rankin%20Selberg%20convolutions.pdf#page=28).
+At every finite place of a Core number field and every positive rank,
+for a pair of actual smooth admissible finitely generated
+representations with standard and inverse-standard Whittaker
+functionals, the local zeta integrals have one right half-plane of
+absolute convergence and one common ordinary polynomial denominator
+(D) in the local variable (q^{-s}), with (D(0)=1). The numerator is a
+Laurent polynomial depending on the Whittaker vectors and Schwartz test.
+
+[LocalZetaKernel.lean](LocalZetaKernel.lean) uses the adopted
+`LeftUnipotentQuotient` and proves continuity of the genuine descended
+kernel and the arithmetic parameter's half-plane convergence.
+[JacquetChamberFinite.lean](JacquetChamberFinite.lean) proves a uniform
+monic annihilator for each positive maximal-parabolic Jacquet
+translation; it uses the actual Iwasawa decomposition, admissibility,
+finite generation, and compact fixed vectors. The center is the final
+cut with trivial radical. [WhittakerGrid.lean](WhittakerGrid.lean) proves
+the true simple-root/central recurrences; [WhittakerGridSupport.lean](WhittakerGridSupport.lean)
+gives the true one-sided support by smoothness and the nontrivial
+additive character.
+
+[ChamberRowTest.lean](ChamberRowTest.lean) gives the integer torus
+reindexing and the actual last-row formula. The Schwartz row test has
+uniform central lower/upper cutoffs on every compact nonzero-row
+family. The separated recurrence grid and product of two actual
+Whittaker coefficients have one common denominator and genuine
+absolute convergence by [RecurrenceGridAnalytic.lean](RecurrenceGridAnalytic.lean)
+and [WhittakerPairSeries.lean](WhittakerPairSeries.lean).
+
+[CompactChamberData.lean](CompactChamberData.lean) proves finiteness of
+the entire simultaneous compact-right data, with a single measurable
+partition for both complex and norm averages. [ChamberWeights.lean](ChamberWeights.lean)
+proves the determinant order (sum_i(i+1)b_i) and inverse modular
+exponent (sum_i(i+1)(n-i)b_i) in integer chamber coordinates.
+Here (q) is the actual residue cardinality, through the Tate modulus,
+not the norm-step parameter. [ChamberAveraging.lean](ChamberAveraging.lean)
+supplies the absolutely summable actual weighted Haar integrals of
+norms and the same common denominator for the complex compact averages.
+
+[IwasawaConnection.lean](IwasawaConnection.lean) contains the final
+actual-quotient proof using exactly the shared nonnegative and
+Bochner Iwasawa orbit formulas. In this early-review checkpoint those
+two shared formulas are explicit inputs awaiting their adoption. They
+will be replaced by the direct imports of the shared actual proofs
+before the submission is Ready. The normalized principal fractional
+ideal of §2.7(ii) is a separate downstream package; no functional
+equation or unramified factor comparison is asserted here.
+
+Prior-art boundary: the classical result is not new. The same
+general class of Jacquet-module and Iwahori statements has related
+formalizations in
+[the external Riemann-hypothesis project](https://github.com/leanprover-community/riemann-hypothesis/tree/a172c464)
+(`GroundTheory/AutomorphicForms/IwahoriFactorization.lean`,
+`GroundTheory/AutomorphicForms/InductionJacquet.lean`).
+The present Proof uses the native Core finite-place matrices, Mathlib
+coinvariants, and the adopted canonical quotient Haar; no external
+source has been copied or imported.
