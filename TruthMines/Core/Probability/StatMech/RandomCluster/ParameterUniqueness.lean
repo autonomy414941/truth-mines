@@ -15,14 +15,14 @@ random-cluster measure in infinite volume are equal (`countable_free_ne_wired`).
 same critical probability (`randomClusterCriticalProbability_free_eq_wired`). The graph `ℤ^d` is an
 example.
 
-Proof. Let `p₁ < p₂`, and let `E` be the set of edges which meet `Λ`. The numbers of clusters for
-the free and the wired boundary condition on `E` differ by at most the number `K` of vertices in the
-outer boundary of `Λ`. By `1 + x ≤ exp x`, the mean number of open edges for the wired measure at
-`p₁` exceeds that for the free measure at `p₂` by at most `K log q / t`, where `exp t` is the ratio
-of the odds of `p₂` and `p₁` (`mul_sum_sub_sum_le`). So in infinite volume, the mean number of open
-edges at a vertex satisfies `H¹(p₁) ≤ H⁰(p₂)` (`openDegree_wired_le_free`). At every point where the
-increasing function `H⁰` is continuous, `H⁰ = H¹`. There every edge has the same probability for
-both measures. One of the measures dominates the other one, so they are equal.
+Proof. Let `0 < p₁ < p₂ < 1`, and let `E` be the set of edges which meet `Λ`. The numbers of
+clusters for the free and the wired boundary condition on `E` differ by at most the number `K` of
+vertices in the outer boundary of `Λ`. By `1 + x ≤ exp x`, the mean number of open edges for the
+wired measure at `p₁` exceeds that for the free measure at `p₂` by at most `K log q / t`, where `exp
+t` is the ratio of the odds of `p₂` and `p₁` (`mul_sum_sub_sum_le`). So in infinite volume, the mean
+number of open edges at a vertex satisfies `H¹(p₁) ≤ H⁰(p₂)` (`openDegree_wired_le_free`). At every
+point where the increasing function `H⁰` is continuous, `H⁰ = H¹`. There every edge has the same
+probability for both measures. One of the measures dominates the other one, so they are equal.
 
 The classical proof uses the differentiability of the convex pressure function at the same points.
 
