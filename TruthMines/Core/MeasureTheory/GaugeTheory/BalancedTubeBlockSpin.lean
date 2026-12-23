@@ -187,7 +187,8 @@ theorem su2_entries_conj (A : SUN 2) :
     Matrix.conjTranspose_apply] at h00 h10
   exact ⟨h00, by linear_combination -h10⟩
 
-private theorem su2_trace_eq_ofReal_re (A : SUN 2) :
+/-- The fundamental trace of a special unitary two-by-two matrix is real. -/
+theorem su2_trace_eq_ofReal_re (A : SUN 2) :
     A.1.trace = (A.1.trace.re : ℂ) := by
   rcases su2_entries_conj A with ⟨h11, _⟩
   have htr : A.1.trace = A.1 0 0 + star (A.1 0 0) := by

@@ -90,8 +90,7 @@ private theorem spin_fundamental :
   rw [Matrix.trace_toLin'_eq]
   change ((g.1.trace.re : ℝ) : ℂ) = (g⁻¹).1.trace
   rw [← re_trace_sun_inv g]
-  have hg := (su2_entries_conj g⁻¹).1
-  apply Complex.ext <;> simp [Matrix.trace, Fin.sum_univ_two, hg]
+  exact (su2_trace_eq_ofReal_re g⁻¹).symm
 
 private theorem spin_rec (m : ℕ) : spin (m+2) = spin 1 * spin (m+1) - spin m := by
   apply ContinuousMap.ext

@@ -33,8 +33,8 @@ The power form also covers vanishing weights and correlations and the
 trivial origin bound. No divisibility between the separation and the
 period is required. For `r > 0` the bound improves on the elementary
 unit bound only if `4F < 1`. Neither a uniform estimate for `F` nor
-a continuum gap is proved. Kanazawa's single contractible rectangle
-inequality (Theorem 1, [arXiv:0808.3442](https://arxiv.org/abs/0808.3442))
+a continuum gap is proved. The direct SU(2) rectangle–flux inequality of Tomboulis and Yaffe,
+recapitulated in [Kanazawa, Theorem 1](https://arxiv.org/abs/0808.3442),
 instead bounds a *single* normalized trace by twice an area power of `F`;
 it is not the two-Polyakov-trace theorem proved here.
 
