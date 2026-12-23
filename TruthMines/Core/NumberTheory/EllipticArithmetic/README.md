@@ -507,6 +507,15 @@ periods. The theorem does not identify schematic Néron component
 groups, compare the functor of points over the adele ring, or assert
 the conjectural BSD formula.
 
+[AdelicTamagawaComparison.lean](../../../CyclicCubicTwoPartBsd/AdelicTamagawaComparison.lean)
+identifies those finite indices with the existing BSD Tamagawa numbers at
+every finite place. It uses the actual comparison of the normed and adic
+completions, their valuation rings, and their smooth reduction subgroups.
+The final volume theorem uses the existing BSD period and finite product;
+it retains the finite differential correction on arbitrary equations and
+removes it on a globally minimal one. No global minimal model is assumed
+to exist over an arbitrary number field.
+
 ### Gauge measure on the smooth specialization locus
 
 [LocalReduction/InfinityChart.lean](LocalReduction/InfinityChart.lean) proves
