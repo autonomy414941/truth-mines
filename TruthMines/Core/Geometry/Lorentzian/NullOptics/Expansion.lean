@@ -51,7 +51,7 @@ theorem affine_expansion_rate (D : CovariantDerivative I E (TangentSpace I : M â
     change -(D K p (D K p (X p))) - firstEndomorphism D p K K hA (X p) = _
     rw [er]
     change _ = D (along D X K) p (K p) - D K p (along D K X p)
-    simpa only [hz, ContinuousLinearMap.zero_apply, zero_sub] using e.symm
+    simpa only [hz, zero_apply, zero_sub] using e.symm
   have smooth := (hs U hU).contMDiff (Ïƒ := K) hK
   have first := intrinsic_trace_rate D (K p) (fun q => D K q)
     ((smooth.contMDiffAt (hU.mem_nhds hp)).of_le (by simp)) L gL

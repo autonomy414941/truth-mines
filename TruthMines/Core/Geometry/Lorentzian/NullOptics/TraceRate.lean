@@ -17,6 +17,7 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpa
   [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
 local notation "Field" => PseudoRiemannianMetric.TangentField I M
 
+omit [CompleteSpace E] [FiniteDimensional ℝ E] in
 private theorem connection_sum {ι : Type*}
     (D : CovariantDerivative I E (TangentSpace I : M → Type _)) (p : M)
     (s : ι → Field) (t : Finset ι) (hs : ∀ i, MDiffAt (T% (s i)) p) :
@@ -32,6 +33,7 @@ private theorem connection_sum {ι : Type*}
     rw [e, D.isCovariantDerivativeOnUniv.add (hs i)
       (MDifferentiableAt.sum_section (s := t) (fun j _ => hs j)), ih, Finset.sum_insert hi]
 
+omit [CompleteSpace E] [FiniteDimensional ℝ E] in
 /-- Differentiate a section expressed in any moving differentiable frame;
 the two summands are its scalar rate and the contribution of the frame.
 Only the germ of the expansion is needed. -/

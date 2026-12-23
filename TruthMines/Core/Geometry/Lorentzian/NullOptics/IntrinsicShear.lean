@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.Geometry.Lorentzian.BelRobinsonObserver
+public import TruthMines.Core.Geometry.Lorentzian.NullOptics.AlignedFrame
 public import TruthMines.Core.Geometry.Lorentzian.NullOptics.Shear
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Abel

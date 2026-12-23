@@ -5,7 +5,6 @@ public import TruthMines.Core.Geometry.Lorentzian.NullOptics.IntrinsicShear
 public import TruthMines.Core.Geometry.Lorentzian.NullOptics.FocusingBound
 import Mathlib.Geometry.Manifold.MFDeriv.FDeriv
 import Mathlib.Tactic.Linarith
-import Mathlib.Topology.Algebra.Monoid
 
 /-! # The null Raychaudhuri equation and its affine focusing bound
 
@@ -47,6 +46,7 @@ def shearSquared (D : CovariantDerivative I E (TangentSpace I : M → Type _))
   LinearMap.trace ℝ (TangentSpace I p) ((D K p).toLinearMap * (D K p).toLinearMap) -
     (expansion D K p)^2 / 2
 
+omit [CompleteSpace E] [FiniteDimensional ℝ E] in
 /-- For a smooth null field the optical endomorphism maps into the
 null hyperplane. This follows from differentiating the null equation
 with the compatible connection, not from an assumed screen matrix. -/

@@ -40,7 +40,7 @@ theorem trace_square_shear_signed (g : LorentzianMetric I M) (b : Module.Basis (
     rw [gram]
     by_cases h : i = j
     · subst j; simp
-    · simp [h, Finsupp.single_apply]
+    · simp [h]
   have entries (i j : Fin 4) : g.form p (b i) (B (b j)) =
       (if i = 0 then -1 else 1 : ℝ) * A i j := by
     simpa only [A, LinearMap.toMatrix_apply, LinearMap.smul_apply, smul_eq_mul, Module.Basis.coord_apply, ContinuousLinearMap.coe_coe] using
@@ -60,6 +60,6 @@ theorem trace_square_shear_signed (g : LorentzianMetric I M) (b : Module.Basis (
     LinearMap.toMatrix_mul]
   change 2 * (A * A).trace - A.trace ^ 2 = _
   simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Fin.sum_univ_four, row, col, entries, sym]
-  norm_num <;> ring
+  norm_num; ring
 
 end TruthMines.Core.Geometry.Lorentzian.NullOptics
