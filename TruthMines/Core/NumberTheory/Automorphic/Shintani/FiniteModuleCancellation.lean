@@ -3,6 +3,7 @@ module
 public import Mathlib.LinearAlgebra.Quotient.Basic
 public import Mathlib.SetTheory.Cardinal.Finite
 import Mathlib.GroupTheory.Coset.Card
+import Mathlib.LinearAlgebra.Pi
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 /-!
@@ -118,14 +119,6 @@ private theorem card_homInj_eq_of_forall_card_linearMap_eq
     exact (Nat.card_congr botQuotHomInjEquiv).symm.trans
       (hbot.trans (Nat.card_congr botQuotHomInjEquiv))
 
-private def homPiEquiv (I : Type w) (P V : Type v)
-    [AddCommGroup P] [Module R P] [AddCommGroup V] [Module R V] :
-    (P →ₗ[R] (I → V)) ≃ (I → P →ₗ[R] V) where
-  toFun f i := (LinearMap.proj i).comp f
-  invFun f := LinearMap.pi f
-  left_inv f := by ext x i; rfl
-  right_inv f := by ext i x; rfl
-
 /-- A nonempty finite direct power cancels on finite modules. -/
 theorem finite_modules_cancel_pi (I : Type w) [Finite I] [Nonempty I]
     (e : (I → M) ≃ₗ[R] (I → N)) : Nonempty (M ≃ₗ[R] N) := by
@@ -136,12 +129,13 @@ theorem finite_modules_cancel_pi (I : Type w) [Finite I] [Nonempty I]
     exact Nat.pow_left_injective hd h
   have hHom (P : Type v) [AddCommGroup P] [Module R P] [Finite P] :
       Nat.card (P →ₗ[R] M) = Nat.card (P →ₗ[R] N) := by
+    let eM : (I → P →ₗ[R] M) ≃ₗ[ℕ] (P →ₗ[R] (I → M)) :=
+      LinearEquiv.linearMapPi ℕ
+    let eN : (I → P →ₗ[R] N) ≃ₗ[ℕ] (P →ₗ[R] (I → N)) :=
+      LinearEquiv.linearMapPi ℕ
     let E : (P →ₗ[R] (I → M)) ≃ (P →ₗ[R] (I → N)) :=
-      { toFun := fun f ↦ e.toLinearMap.comp f
-        invFun := fun f ↦ e.symm.toLinearMap.comp f
-        left_inv := fun f ↦ LinearMap.ext fun x ↦ e.symm_apply_apply (f x)
-        right_inv := fun f ↦ LinearMap.ext fun x ↦ e.apply_symm_apply (f x) }
-    have hEq := Nat.card_congr ((homPiEquiv I P M).symm.trans (E.trans (homPiEquiv I P N)))
+      (LinearEquiv.arrowCongrAddEquiv (LinearEquiv.refl R P) e).toEquiv
+    have hEq := Nat.card_congr (eM.toEquiv.trans (E.trans eN.toEquiv.symm))
     rw [Nat.card_fun, Nat.card_fun] at hEq
     exact Nat.pow_left_injective hd hEq
   have hInj := card_homInj_eq_of_forall_card_linearMap_eq hHom M
