@@ -16,6 +16,18 @@ finite-stage inflation stability input. The unconditional all-place
 bridge is not included in this checkpoint. The source archive has not
 had an independent cold replay. No Ready submission is implied.
 
+The actual finite-stage map and its two completion evaluation
+formulas are now also archived in
+`CasselsTateNativeNormalizerTowerScratch.lean`. These formulas use
+casts along equalities of places rather than an inferred equality of
+large cohomology presentations. Both finite and infinite normalization
+views, the genuine map, its exact finite and infinite pointwise
+descriptions, and the finite normalizer comparison pass the kernel
+with the standard three axioms. The arithmetic component of the
+all-place finite-sum preservation has also been author-checked.
+The full geometric-residue comparison and the unconditional terminal
+pairing are not part of this archive checkpoint.
+
 Kernel-checked milestone entry points are the finite-stage inflation maps, their exhaustiveness for absolute continuous degree-two cohomology, the bound for finite relative degree-two cohomology, the actual local ramification degree identity, the valuation description of the finite unramified invariant, and the true Frobenius restriction rule. The relevant top-level source files are listed below with their scope:
 
 - `CasselsAbsoluteFiniteH2InflationScratch.lean`: injection and exhaustiveness by actual finite Galois stages.
