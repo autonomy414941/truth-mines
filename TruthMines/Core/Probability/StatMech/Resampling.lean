@@ -101,6 +101,28 @@ theorem exists_local_symmDiff_lt (μ : Measure (Set ι)) [IsFiniteMeasure μ] (h
       Set.singleton_subset_iff.2 ⟨∅, fun _ _ _ ↦ rfl⟩, by simp⟩ hgen hA hε
   exact ⟨F, H, hF, hH⟩
 
+/-- An inequality between two finite measures which holds for local events holds for all measurable
+events. -/
+theorem measureReal_le_mul_of_local {μ ν : Measure (Set ι)} [IsFiniteMeasure μ] [IsFiniteMeasure ν]
+    {C : ℝ} (hC : 0 ≤ C) (h : ∀ (F : Finset ι) (H : Set (Set ι)), DependsOn (coordEvent H) F →
+      ν.real H ≤ C * μ.real H) (hA : MeasurableSet A) : ν.real A ≤ C * μ.real A := by
+  refine le_of_forall_pos_le_add fun ε hε ↦ ?_
+  obtain ⟨F, H, hF, hH⟩ := exists_local_symmDiff_lt (μ + ν) hA
+    (ε := ENNReal.ofReal (ε / (C + 1))) (by simp only [ENNReal.ofReal_pos]; positivity)
+  have hHm := measurableSet_of_dependsOn hF
+  have h₁ : μ.real (symmDiff H A) ≤ ε / (C + 1) := ENNReal.toReal_le_of_le_ofReal (by positivity)
+    ((Measure.le_add_right le_rfl _).trans hH.le)
+  have h₂ : ν.real (symmDiff H A) ≤ ε / (C + 1) := ENNReal.toReal_le_of_le_ofReal (by positivity)
+    ((Measure.le_add_left le_rfl _).trans hH.le)
+  have h₃ := (abs_le.1 (abs_measureReal_sub_le_measureReal_symmDiff (μ := μ)
+    hHm.nullMeasurableSet hA.nullMeasurableSet)).2
+  have h₄ := (abs_le.1 (abs_measureReal_sub_le_measureReal_symmDiff (μ := ν)
+    hHm.nullMeasurableSet hA.nullMeasurableSet)).1
+  calc ν.real A ≤ ν.real H + ε / (C + 1) := by linarith
+    _ ≤ C * μ.real H + ε / (C + 1) := by linarith [h F H hF]
+    _ ≤ C * (μ.real A + ε / (C + 1)) + ε / (C + 1) := by gcongr; linarith
+    _ = C * μ.real A + ε := by field_simp; ring
+
 /-- **Zero-one law.** An event which is not affected by finite changes has probability `0` or
 `1`. -/
 theorem measure_eq_zero_or_one_of_finite_symmDiff (hA : MeasurableSet A)

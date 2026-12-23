@@ -283,7 +283,7 @@ theorem ae_cluster_eq_of_infinite (hconn : G.Connected)
 
 omit [G.LocallyFinite] in
 /-- Opening finitely many edges does not create an infinite cluster if there was none. -/
-private theorem finite_cluster_union {ω D : Set (Sym2 V)} (hD : D.Finite)
+theorem finite_cluster_union {ω D : Set (Sym2 V)} (hD : D.Finite)
     (h : ∀ x, (cluster G ω x).Finite) : ∀ x, (cluster G (D ∪ ω) x).Finite := by
   induction D, hD using Set.Finite.induction_on with
   | empty => simpa using h
