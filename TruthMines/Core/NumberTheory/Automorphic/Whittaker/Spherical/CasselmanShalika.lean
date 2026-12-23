@@ -47,10 +47,13 @@ theorem casselmanShalikaEuler_eq_denominator (α : Fin n → ℂˣ) :
         simpa using h⟩
       left_inv p := by apply Subtype.ext; ext <;> simp
       right_inv p := by apply Subtype.ext; ext <;> simp }
-  rw [casselmanShalikaEuler, Intertwining.Smooth.normalizedWeylDenominator,
-    denominator, ← Finset.prod_attach]
-  exact Fintype.prod_equiv e _ _ (fun p => by
-    simp [e, rootFactor, Intertwining.inversionRootRatio, Fin.revPerm_symm])
+  rw [casselmanShalikaEuler, Intertwining.Smooth.normalizedWeylDenominator, denominator]
+  rw [Finset.prod_subtype (positiveRootPairs n) (fun _ => Iff.rfl)]
+  apply Fintype.prod_equiv e _ _
+  intro p
+  have he : (e p).val = (Fin.rev p.val.2, Fin.rev p.val.1) := rfl
+  rw [rootFactor, Intertwining.inversionRootRatio, Fin.revPerm_symm, he]
+  all_goals rfl
 
 theorem sphericalWhittaker_at_one (α : Fin n → ℂˣ) (ψ : Nv →* ℂˣ)
     (hψ : IsConductorZero v ψ) :

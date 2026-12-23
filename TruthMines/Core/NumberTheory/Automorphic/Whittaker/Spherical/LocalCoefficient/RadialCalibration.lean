@@ -246,7 +246,8 @@ private theorem cutoff_zero_eq_kernel (h : IsSimpleRoot i j)
     by_cases hs : 1 < ‖x‖
     · exact (simpleIntertwiningKernel_nonintegral v α h a hs).symm
     · have h1 : ‖x‖ = 1 := he.antisymm' (le_of_not_gt hs)
-      rw [simpleIntertwiningKernel_integral v α h x h1.le, (v.ord_eq_zero_iff a).mpr h1]
+      have ha : ‖(a : Fv)‖ = 1 := h1
+      rw [simpleIntertwiningKernel_integral v α h (a : Fv) ha.le, (v.ord_eq_zero_iff a).mpr ha]
       simp
   · rw [Set.indicator_of_notMem (fun hx => he (hO'.mp hx)),
       Set.indicator_of_notMem (fun hx => he (hb.mp hx)), mul_zero]
@@ -263,8 +264,12 @@ theorem integral_radialWeight_integers (h : IsSimpleRoot i j) (hr : ‖r‖<1)
   have hi : (∫ x in closedBall (0 : Fv) 1, radialWeight v r χ x ∂μ) =
       ∫ x in Bᶜ, f x ∂μ := by
     have H := integral_invCutoff_eq_radial v r χ 0
-    rw [rootCutoff_eq_ball, pow_zero] at H
-    rw [← H, ← integral_indicator hB.compl]
+    change (∫ x, simpleRawWeight v r x *
+        (rootCutoff v 0 : Set Fv).indicator (charVal v χ) x⁻¹ ∂μ) =
+      (∫ y in (rootCutoff v 0 : Set Fv), radialWeight v r χ y ∂μ) at H
+    have hC : (rootCutoff v 0 : Set Fv) = closedBall (0 : Fv) 1 := by
+      rw [rootCutoff_eq_ball, pow_zero]
+    rw [← hC, ← H, ← integral_indicator hB.compl]
     exact integral_congr_ae (Filter.Eventually.of_forall (cutoff_zero_eq_kernel v α h χ hO))
   have hk : (∫ x in B, f x ∂μ) = q⁻¹ := by
     calc
