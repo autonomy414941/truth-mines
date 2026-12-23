@@ -2,6 +2,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.Automorphic.Minuscule.LocalStabilizer
+public import TruthMines.Core.NumberTheory.Automorphic.LocalIntegralDeterminant
 
 /-!
 # Reduction of integral matrices before taking their column subspaces
@@ -55,8 +56,7 @@ theorem reduceIntegerMatrix_mul (v : FinPlace K) {A B : Matrix (Fin n) (Fin n) (
 theorem hasIntegralEntries_of_integralGroup (v : FinPlace K) (g : finitePlaceIntegralSubgroup n v) :
     g.val.val ∈ (Place.fin v).subring.matrix := by
   intro i j
-  rw [← finitePlaceIntegralEquiv_symm_apply_entry v g i j]
-  exact ((finitePlaceIntegralEquiv n v).symm g i j).property
+  exact Local.mem_integers.mpr (finitePlaceIntegralEntryNorm v g.prop i j)
 
 theorem reduceIntegerMatrix_integralGroup (v : FinPlace K) (g : finitePlaceIntegralSubgroup n v) :
     reduceIntegerMatrix v g.val.val (hasIntegralEntries_of_integralGroup v g) =

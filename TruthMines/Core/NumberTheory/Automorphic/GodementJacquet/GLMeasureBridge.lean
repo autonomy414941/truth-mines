@@ -3,6 +3,7 @@ module
 
 public import TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.MatrixHaar
 public import TruthMines.Core.NumberTheory.Automorphic.LocalMeasure
+public import TruthMines.Core.NumberTheory.Automorphic.LocalIntegralDeterminant
 
 import TruthMines.Core.NumberTheory.Transcendence.Shared.MatOp
 import Mathlib.Analysis.Normed.Ring.Units
@@ -129,23 +130,6 @@ instance determinantWeightedMatrixMeasure_isMulRightInvariant (n : ℕ) :
   change determinantDensity v (h * g⁻¹) = determinantDensity v g⁻¹ * determinantDensity v h
   rw [determinantDensity_mul, mul_comm]
 
-
-theorem determinant_order_eq_zero_of_integral (g : Gv)
-    (hg : g ∈ finitePlaceIntegralSubgroup n v) : v.ord (Matrix.GeneralLinearGroup.det g) = 0 := by
-  obtain ⟨k, rfl⟩ := hg
-  let f := (Place.fin v).subring.subtype
-  let a : Fvˣ := Units.map f.toMonoidHom (Matrix.GeneralLinearGroup.det k)
-  have hd : (Matrix.GeneralLinearGroup.map f k).val.det = (a : Fv) := by
-    change (k.val.map f).det = f k.val.det
-    exact (RingHom.map_det f k.val).symm
-  have h₁ : 0 ≤ v.ord a := (v.ord_nonneg_iff a).2
-    (Local.norm_coe_le_one (Matrix.GeneralLinearGroup.det k).val)
-  have h₂ : 0 ≤ v.ord a⁻¹ := (v.ord_nonneg_iff a⁻¹).2
-    (Local.norm_coe_le_one ((Matrix.GeneralLinearGroup.det k)⁻¹).val)
-  have hzero : v.ord a = 0 := by rw [v.ord_inv] at h₂; omega
-  have he : Matrix.GeneralLinearGroup.det (Matrix.GeneralLinearGroup.map f k) = a := Units.ext hd
-  change v.ord (Matrix.GeneralLinearGroup.det (Matrix.GeneralLinearGroup.map f k)) = 0
-  rw [he, hzero]
 
 theorem determinantDensity_eq_one_of_integral (g : Gv)
     (hg : g ∈ finitePlaceIntegralSubgroup n v) : determinantDensity v g = 1 := by
