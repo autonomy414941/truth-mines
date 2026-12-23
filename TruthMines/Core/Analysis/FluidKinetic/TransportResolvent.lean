@@ -1,7 +1,7 @@
 module
 
 public import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
-public import Mathlib.MeasureTheory.Function.L2Space
+public import TruthMines.Core.Analysis.FluidKinetic.WeightedDuality
 
 /-!
 # The resolvent of a directional derivative
@@ -140,14 +140,6 @@ theorem enorm_integral_mul_fourier_le {u w : X → ℂ} (hu : MemLp u 2) (hw : M
     rw [SchwartzMap.norm_toLp, SchwartzMap.norm_toLp] at this
     exact (ENNReal.toReal_eq_toReal_iff' (F.memLp 2 volume).ne (φ'.memLp 2 volume).ne).mp this
   rw [integral_mul_fourier_eq_resolvent hu hw h hδ φ, ← hval, ← hP]
-  calc ‖∫ x, (δ * u x + w x) * F x‖ₑ
-      ≤ ∫⁻ x, ‖(δ * u x + w x) * F x‖ₑ := enorm_integral_le_lintegral_enorm _
-    _ = eLpNorm (fun x => (δ * u x + w x) * F x) 1 volume := by
-        have hm : AEStronglyMeasurable (fun x => (δ * u x + w x) * F x) volume :=
-          hv.aestronglyMeasurable.mul F.continuous.aestronglyMeasurable
-        rw [eLpNorm_one_eq_lintegral_enorm hm]
-    _ ≤ eLpNorm (fun x => δ * u x + w x) 2 volume * eLpNorm F 2 volume :=
-        eLpNorm_smul_le_mul_eLpNorm (p := 2) (q := 2) (r := 1)
-          hv.aestronglyMeasurable F.continuous.aestronglyMeasurable
+  exact enorm_integral_mul_le hv.aestronglyMeasurable F.continuous.aestronglyMeasurable
 
 end TruthMines.Core.Analysis.FluidKinetic

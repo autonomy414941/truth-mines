@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
+public import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
 public import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
 public import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
 public import Mathlib.MeasureTheory.Function.Holder
@@ -32,6 +33,52 @@ variable {X V : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X] [FiniteD
 def IsWeakTransport (μ : Measure V) (a : V → X) (f g : X × V → ℂ) : Prop :=
   ∀ Φ : X × V → ℂ, ContDiff ℝ ∞ Φ → HasCompactSupport Φ →
     ∫ p, f p * fderiv ℝ Φ p (a p.2, 0) ∂(volume.prod μ) = -∫ p, g p * Φ p ∂(volume.prod μ)
+
+/-- A continuously differentiable `f` solves the transport equation with its classical derivative on
+the right-hand side. -/
+theorem isWeakTransport_of_contDiff {μ : Measure V} [IsLocallyFiniteMeasure μ] {a : V → X}
+    (ha : Continuous a) {f : X × V → ℂ} (hf : ContDiff ℝ 1 f) :
+    IsWeakTransport μ a f fun p => fderiv ℝ f p (a p.2, 0) := by
+  intro Φ hΦ hΦc
+  have hΦ1 : ContDiff ℝ 1 Φ := hΦ.of_le (by simp)
+  have hda : ∀ {F : X × V → ℂ}, ContDiff ℝ 1 F → Continuous fun p => fderiv ℝ F p (a p.2, 0) :=
+    fun hF => (hF.continuous_fderiv one_ne_zero).clm_apply (by fun_prop)
+  have hΦd : HasCompactSupport fun p => fderiv ℝ Φ p (a p.2, 0) :=
+    (hΦc.fderiv ℝ).mono fun p hp => by
+      contrapose! hp
+      simp only [Function.mem_support, not_not] at hp ⊢
+      simp [hp]
+  have i1 : Integrable (fun p => f p * fderiv ℝ Φ p (a p.2, 0)) (volume.prod μ) :=
+    (hf.continuous.mul (hda hΦ1)).integrable_of_hasCompactSupport hΦd.mul_left
+  have i2 : Integrable (fun p => fderiv ℝ f p (a p.2, 0) * Φ p) (volume.prod μ) :=
+    ((hda hf).mul hΦ.continuous).integrable_of_hasCompactSupport hΦc.mul_left
+  rw [integral_prod_symm _ i1, integral_prod_symm _ i2, ← integral_neg]
+  refine integral_congr_ae (.of_forall fun v => ?_)
+  -- integration by parts on the slice
+  have hsl : ∀ {F : X × V → ℂ}, ContDiff ℝ 1 F → ∀ x, HasFDerivAt (fun x => F (x, v))
+      ((fderiv ℝ F (x, v)).comp (ContinuousLinearMap.inl ℝ X V)) x := fun hF x =>
+    ((hF.differentiable one_ne_zero) (x, v)).hasFDerivAt.comp x (hasFDerivAt_prodMk_left x v)
+  have hslc : HasCompactSupport fun x => Φ (x, v) := by
+    refine HasCompactSupport.intro (hΦc.isCompact.image continuous_fst) fun x hx => ?_
+    exact image_eq_zero_of_notMem_tsupport fun h => hx ⟨(x, v), h, rfl⟩
+  have hdc : HasCompactSupport fun x => fderiv ℝ Φ (x, v) (a v, 0) := by
+    refine HasCompactSupport.intro (hΦd.isCompact.image continuous_fst) fun x hx => ?_
+    exact image_eq_zero_of_notMem_tsupport
+      (f := fun p : X × V => fderiv ℝ Φ p (a p.2, 0)) fun h => hx ⟨(x, v), h, rfl⟩
+  have hcx : Continuous fun x : X => (x, v) := by fun_prop
+  have key := integral_mul_fderiv_eq_neg_fderiv_mul_of_integrable (μ := (volume : Measure X))
+    (𝕜 := ℂ) (f := fun x => f (x, v)) (g := fun x => Φ (x, v)) (v := a v) ?_ ?_ ?_
+    (fun x _ => (hsl hf x).differentiableAt) (fun x _ => (hsl hΦ1 x).differentiableAt)
+  · simpa only [(hsl hf _).fderiv, (hsl hΦ1 _).fderiv, ContinuousLinearMap.comp_apply,
+      ContinuousLinearMap.inl_apply] using key
+  · simp only [(hsl hf _).fderiv, ContinuousLinearMap.comp_apply, ContinuousLinearMap.inl_apply]
+    exact (((hda hf).comp hcx).mul (hΦ.continuous.comp hcx)).integrable_of_hasCompactSupport
+      hslc.mul_left
+  · simp only [(hsl hΦ1 _).fderiv, ContinuousLinearMap.comp_apply, ContinuousLinearMap.inl_apply]
+    exact ((hf.continuous.comp hcx).mul ((hda hΦ1).comp hcx)).integrable_of_hasCompactSupport
+      hdc.mul_left
+  · exact ((hf.continuous.comp hcx).mul (hΦ.continuous.comp hcx)).integrable_of_hasCompactSupport
+      hslc.mul_left
 
 section Slices
 
