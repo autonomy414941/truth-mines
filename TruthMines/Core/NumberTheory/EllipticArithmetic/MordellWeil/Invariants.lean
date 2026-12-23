@@ -117,6 +117,18 @@ theorem nonempty_addEquiv_prod_torsion :
       · simp only [map_add, Prod.snd_add, AddSubgroup.coe_add]
         abel }⟩
 
+/-- The `n`-torsion subgroup `W(K)[n]` is finite for `n ≠ 0`. -/
+theorem finite_ker_nsmul {n : ℕ} (hn : n ≠ 0) :
+    Finite (nsmulAddMonoidHom (α := W.toAffine.Point) n).ker := by
+  have : Finite (AddCommGroup.torsion W.toAffine.Point) := WeierstrassCurve.Affine.finite_torsion
+  exact Finite.of_injective
+    (fun x : (nsmulAddMonoidHom (α := W.toAffine.Point) n).ker ↦
+      (⟨x.1, isOfFinAddOrder_iff_nsmul_eq_zero.mpr
+        ⟨n, Nat.pos_of_ne_zero hn, AddMonoidHom.mem_ker.mp x.2⟩⟩ :
+        AddCommGroup.torsion W.toAffine.Point))
+    fun _ _ h ↦ Subtype.ext
+      (congrArg (fun z : AddCommGroup.torsion W.toAffine.Point ↦ (z : W.toAffine.Point)) h)
+
 /-- `[W(K) : 2 W(K)] = 2 ^ r · #W(K)[2]`, with `r = rank W(K)`. -/
 theorem index_two_nsmul_eq :
     (nsmulAddMonoidHom (α := W.toAffine.Point) 2).range.index =

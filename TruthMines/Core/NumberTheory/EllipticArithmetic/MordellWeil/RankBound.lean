@@ -56,13 +56,8 @@ sum. -/
 lemma four_le_card_two_torsion [W.IsElliptic] (h : IsSplitModel W e₁ e₂ e₃) :
     4 ≤ Nat.card (nsmulAddMonoidHom (α := W.toAffine.Point) 2).ker := by
   classical
-  have : Finite (AddCommGroup.torsion W.toAffine.Point) := Affine.finite_torsion
   have : Finite (nsmulAddMonoidHom (α := W.toAffine.Point) 2).ker :=
-    Finite.of_injective (fun x => (⟨x.1, (AddCommGroup.mem_torsion _).mpr
-      (isOfFinAddOrder_iff_nsmul_eq_zero.mpr ⟨2, two_pos, x.2⟩)⟩ :
-        AddCommGroup.torsion W.toAffine.Point))
-      fun x y hxy => Subtype.ext
-        (congrArg (fun z : AddCommGroup.torsion W.toAffine.Point => (z : W.toAffine.Point)) hxy)
+    finite_ker_nsmul W two_ne_zero
   set T₁ := h.torsionPoint with hT₁
   set T₂ := h.swap₁₂.torsionPoint with hT₂
   have h₁ : T₁ + T₁ = 0 := h.torsionPoint_add_self
