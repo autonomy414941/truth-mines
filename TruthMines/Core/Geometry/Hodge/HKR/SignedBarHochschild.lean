@@ -535,4 +535,65 @@ theorem classicalPiLevelIso_word (n : ℕ) (a : Fin (n + 1) → B) :
   rw [w₁, ModuleCat.ExtendScalars.map_tmul, w₂]
   exact algebraTensorModuleIso_tmul B (interiorPiAlg B n) _ w'
 
+set_option backward.isDefEq.respectTransparency false in
+/-- The usual coefficient tensor pure words determine every map out of
+a classical Hochschild chain module. -/
+theorem classicalHochschild_word_ext (n : ℕ) {M : ModuleCat.{u} B}
+    {f g : (classicalHochschildComplex B).X n ⟶ M}
+    (h : ∀ a : Fin (n + 1) → B, f (hochschildWord B n a) = g (hochschildWord B n a)) : f = g := by
+  let P := interiorPiAlg B n
+  let T := ModuleCat.of k P
+  let j := classicalPiLevelIso B n
+  let e := (algebraTensorModuleIso B P)
+  let q : (ModuleCat.extendScalars (algebraMap k B)).obj T ≅ (classicalHochschildComplex B).X n :=
+    e.toModuleIso ≪≫ j.symm
+  have hword (a : Fin n → B) :
+      q.hom ((1 : B) ⊗ₜ[k,algebraMap k B] (show T from PiTensorProduct.tprod k a)) =
+        hochschildWord B n (Fin.cons 1 a) := by
+    change j.toLinearEquiv.symm (e ((1 : B) ⊗ₜ[k,algebraMap k B]
+      (show P from PiTensorProduct.tprod k a))) = _
+    refine j.toLinearEquiv.symm_apply_eq.mpr ?_
+    exact (algebraTensorModuleIso_tmul B P 1 (PiTensorProduct.tprod k a)).trans
+      (classicalPiLevelIso_word B n (Fin.cons 1 a)).symm
+  apply (cancel_epi q.hom).1
+  let adj := ModuleCat.extendRestrictScalarsAdj (algebraMap k B)
+  apply (adj.homEquiv T M).injective
+  apply ModuleCat.hom_ext
+  apply PiTensorProduct.ext
+  apply MultilinearMap.ext
+  intro a
+  change (adj.homEquiv T M (q.hom ≫ f)) (PiTensorProduct.tprod k a) =
+    (adj.homEquiv T M (q.hom ≫ g)) (PiTensorProduct.tprod k a)
+  rw [ModuleCat.extendRestrictScalarsAdj_homEquiv_apply,
+    ModuleCat.extendRestrictScalarsAdj_homEquiv_apply]
+  change f (q.hom ((1 : B) ⊗ₜ[k,algebraMap k B] (show T from PiTensorProduct.tprod k a))) =
+    g (q.hom ((1 : B) ⊗ₜ[k,algebraMap k B] (show T from PiTensorProduct.tprod k a)))
+  rw [hword]
+  exact h _
+
+set_option backward.isDefEq.respectTransparency false in
+/-- On literal tensors in the native finite tensor power the differential is
+the full alternating sum, with the last factor acting on the coefficient. -/
+theorem classicalHochschild_d_tprod (n : ℕ) (a : Fin (n + 2) → B) :
+    (classicalPiLevelIso B n).hom
+      ((classicalHochschildComplex B).d (n + 1) n ((classicalPiLevelIso B (n + 1)).inv
+        (a 0 ⊗ₜ[k] (show interiorPiAlg B (n + 1) from PiTensorProduct.tprod k (fun j => a j.succ))))) =
+      ∑ i : Fin (n + 2), (-1 : ℤ) ^ (i : ℕ) •
+        ((standardFaceWord B n i a) 0 ⊗ₜ[k]
+          (show interiorPiAlg B n from PiTensorProduct.tprod k (fun j => standardFaceWord B n i a j.succ))
+          : leftTensorModule B (interiorPiAlg B n)) := by
+  let e := classicalPiLevelIso B (n + 1)
+  have h : e.inv
+      (a 0 ⊗ₜ[k] (show interiorPiAlg B (n + 1) from PiTensorProduct.tprod k (fun j => a j.succ))) =
+        hochschildWord B (n + 1) a :=
+    e.toLinearEquiv.symm_apply_eq.mpr (classicalPiLevelIso_word B (n + 1) a).symm
+  change (classicalPiLevelIso B n).hom ((classicalHochschildComplex B).d (n + 1) n
+    (e.inv (a 0 ⊗ₜ[k] (show interiorPiAlg B (n + 1) from PiTensorProduct.tprod k (fun j => a j.succ))))) = _
+  rw [h, classicalHochschild_d_word]
+  change (classicalPiLevelIso B n).hom.hom (∑ i : Fin (n + 2),
+    (-1 : ℤ) ^ (i : ℕ) • hochschildWord B n (standardFaceWord B n i a)) = _
+  simp only [map_sum, map_zsmul]
+  exact Finset.sum_congr rfl fun i _ => congrArg ((-1 : ℤ) ^ (i : ℕ) • ·)
+    (classicalPiLevelIso_word B n (standardFaceWord B n i a))
+
 end TruthMines.Core.Geometry.Hodge.Hochschild.SignedBar

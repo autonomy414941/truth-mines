@@ -11,10 +11,12 @@ For a smooth commutative algebra over a field, the signed Hochschild
 complex is formal in the derived category of modules over that algebra.
 A chain realization of inverse intrinsic HKR lifts each inverse class
 to cycles by projectivity of the exterior Kähler module. This is an
-affine statement of the HKR comparison, in the actual complex, using
-Hochschild–Kostant–Rosenberg, Differential forms on regular affine
-algebras, Theorem 5.2, and the classical bar identification of Weibel
-§9.1. No strict naturality of the chosen representatives, multiplication
+affine statement using the smooth homology comparison of Weibel,
+An Introduction to Homological Algebra, Theorem 9.4.7, and Loday,
+Cyclic Homology, §§3.4.4–3.4.9. The original HKR Theorem 5.2 treats
+the regular affine case over a perfect field. Here the affine chain
+statement follows by applying projectivity to the native HKR theorem.
+No strict naturality of the chosen representatives, multiplication
 on chain complexes, or global sheaf decomposition is asserted.
 -/
 
@@ -51,18 +53,6 @@ theorem affineKahlerFormsComplex_d (i j : ℕ) : (affineKahlerFormsComplex A).d 
 def affineKahlerFormsHomologyIso (n : ℕ) :
     (affineKahlerFormsComplex A).homology n ≅ (affineKahlerFormsComplex A).X n :=
   zeroTermIso _ (affineKahlerFormsComplex_d A) n
-
-set_option backward.isDefEq.respectTransparency false in
-theorem affineKahlerForms_homologyπ (n : ℕ) :
-    (affineKahlerFormsComplex A).homologyπ n ≫ (affineKahlerFormsHomologyIso A n).hom =
-      (affineKahlerFormsComplex A).iCycles n := by
-  let Z := affineKahlerFormsComplex A
-  let z := ShortComplex.LeftHomologyData.ofZeros (Z.sc n)
-    (affineKahlerFormsComplex_d A _ _) (affineKahlerFormsComplex_d A _ _)
-  change (Z.sc n).homologyπ ≫ z.homologyIso.hom = (Z.sc n).iCycles
-  rw [z.homologyπ_comp_homologyIso_hom]
-  exact z.cyclesIso_hom_comp_i
-
 
 variable [Algebra.Smooth K A]
 
@@ -115,7 +105,7 @@ theorem affineHKRChainMap_homology (n : ℕ) :
   rw [← cancel_epi ((affineKahlerFormsComplex A).homologyπ n), homologyπ_naturality,
     affineHKRChainMap_cycles, Category.assoc, affineHKRCycleLift_comp]
   exact (congrArg (fun f => f ≫ (classicalAffineHKR A n).inv)
-    (affineKahlerForms_homologyπ A n).symm).trans (Category.assoc _ _ _)
+    (zeroTermIso_homologyπ _ (affineKahlerFormsComplex_d A) n).symm).trans (Category.assoc _ _ _)
 
 /-- For smooth affine algebras over any field, the classical signed Hochschild
 complex is formal as a complex of modules over the algebra. -/
@@ -220,6 +210,17 @@ def affineHKRChainMap_uniqueUpToHomotopy
       exact hl (n + 1)
   exact Homotopy.equivSubZero.symm (eq ▸ Homotopy.nullHomotopy h hz)
 
+
+
+/-- Any chain realization of the inverse intrinsic HKR homology map
+represents the same homotopy class as the chosen cycle lift. -/
+def affineHKRChainMap_homotopic
+    (f : affineKahlerFormsComplex A ⟶ classicalHochschildComplex A)
+    (hf : ∀ n, homologyMap f n =
+      (affineKahlerFormsHomologyIso A n).hom ≫ (classicalAffineHKR A n).inv) :
+    Homotopy f (affineHKRChainMap A) :=
+  affineHKRChainMap_uniqueUpToHomotopy A f (affineHKRChainMap A)
+    (fun n => (hf n).trans (affineHKRChainMap_homology A n).symm)
 
 end Smooth
 

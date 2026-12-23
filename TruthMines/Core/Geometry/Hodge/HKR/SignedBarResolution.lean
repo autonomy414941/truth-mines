@@ -205,55 +205,32 @@ abbrev leftTensorModule : ModuleCat.{u} C :=
 abbrev extendedModule : ModuleCat.{u} C :=
   (ModuleCat.extendScalars (algebraMap k C)).obj (ModuleCat.of k D)
 
-/-- The original ground action and its restriction along the structure
-map agree on the actual coefficient algebra. -/
-def groundActionIso :
-    ((ModuleCat.restrictScalars (algebraMap k C)).obj (ModuleCat.of C C)) ≃ₗ[k] C where
-  toFun x := x
-  invFun x := x
+set_option backward.isDefEq.respectTransparency false in
+/-- The remaining comparison is only the action: the module carried by
+the left-inclusion algebra has the same scalar action as the ordinary
+left tensor product. Both carriers are definitionally the tensor algebra. -/
+def leftTensorActionIso : ModuleCat.of C (C ⊗[k] D) ≃ₗ[C] leftTensorModule C D where
+  toFun v := v
+  invFun v := v
   left_inv _ := rfl
   right_inv _ := rfl
   map_add' _ _ := rfl
-  map_smul' r x := (Algebra.smul_def r (show C from x)).symm
-
-abbrev groundTensorIso :
-    TensorProduct k ((ModuleCat.restrictScalars (algebraMap k C)).obj (ModuleCat.of C C))
-      (ModuleCat.of k D) ≃ₗ[k] C ⊗[k] D :=
-  TensorProduct.congr (groundActionIso C) (LinearEquiv.refl k D)
-
-set_option backward.isDefEq.respectTransparency false in
-theorem groundTensorIso_tmul (c : C) (d : D) :
-    groundTensorIso C D (c ⊗ₜ[k,algebraMap k C] d) = c ⊗ₜ[k] d := by
-  rw [TensorProduct.congr_tmul]
-  rfl
-
-set_option backward.isDefEq.respectTransparency false in
-/-- The module of the tensor algebra via its left inclusion is genuine
-extension of scalars of the right factor. -/
-def algebraTensorModuleIso : extendedModule C D ≃ₗ[C] leftTensorModule C D where
-  toFun := groundTensorIso C D
-  invFun := (groundTensorIso C D).symm
-  left_inv := (groundTensorIso C D).left_inv
-  right_inv := (groundTensorIso C D).right_inv
-  map_add' := (groundTensorIso C D).map_add
-  map_smul' a t := by
-    induction t using TensorProduct.inductionOn with
+  map_smul' a v := by
+    induction v using TensorProduct.inductionOn with
     | tmul c d =>
-      let c' : C := c
-      change groundTensorIso C D ((a*c') ⊗ₜ[k,algebraMap k C] d) =
-        (a ⊗ₜ[k] (1 : D)) * groundTensorIso C D (c' ⊗ₜ[k,algebraMap k C] d)
-      calc
-        _ = (a * c') ⊗ₜ[k] (show D from d) := groundTensorIso_tmul C D _ _
-        _ = _ := by
-          rw [groundTensorIso_tmul C D c' (show D from d)]
-          exact (Algebra.TensorProduct.tmul_mul_tmul a c' (1 : D) (show D from d)).trans
-            (congrArg (fun x : D => (a * c') ⊗ₜ[k] x) (one_mul d)) |>.symm
-    | add x y hx hy => simp only [smul_add, map_add, hx, hy]
+      change (a * c) ⊗ₜ[k] d = (a ⊗ₜ[k] (1 : D)) * (c ⊗ₜ[k] d)
+      rw [Algebra.TensorProduct.tmul_mul_tmul, one_mul]
+    | add x y hx hy => simpa only [smul_add] using congrArg₂ (· + ·) hx hy
+
+/-- The algebra-under module is the native extension of the right factor,
+via the existing tensor-extension comparison. -/
+def algebraTensorModuleIso : extendedModule C D ≃ₗ[C] leftTensorModule C D :=
+  (extendScalarsTensorIso (B := C) (ModuleCat.of k D)).toLinearEquiv.trans (leftTensorActionIso C D)
 
 set_option backward.isDefEq.respectTransparency false in
 theorem algebraTensorModuleIso_tmul (c : C) (d : D) :
     (algebraTensorModuleIso C D) (c ⊗ₜ[k,algebraMap k C] d) = c ⊗ₜ[k] d :=
-  groundTensorIso_tmul C D c d
+  extendScalarsTensorIso_tmul (ModuleCat.of k D) c d
 
 end TensorModule
 
