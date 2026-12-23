@@ -56,9 +56,9 @@ set_option maxHeartbeats 160000 in
 /-- The actual invariant family agrees with the local principal-idèle
 values of a single matched global finite character, for every finite
 Galois representative and every choice of infinite lifts. -/
-theorem exists_principal_comparison (lift : ArchLift hKL)
+theorem exists_principal_comparison_all_lifts
     (x : letI := incAlg hKL; relativeH2 K L) :
-    ∃ (χ : GalChar K) (a : Kˣ), ∀ v : Place K,
+    ∃ (χ : GalChar K) (a : Kˣ), ∀ (lift : ArchLift hKL) (v : Place K),
       scalarInvariantFamily hKL lift x v = (rationalComponent χ.hecke v (Idele.diag a v)).toAdd := by
   let aKL := incAlg hKL
   let gKL := galoisRel hKL
@@ -88,7 +88,7 @@ theorem exists_principal_comparison (lift : ArchLift hKL)
   let IC := towerInflation K χ.H W
   have hEq : IC b = IL x := (congrArg IC ha).trans hC
   refine ⟨χ,a,?_⟩
-  intro v
+  intro lift v
   cases v with
   | fin v =>
     let ι := pointAt v
@@ -126,6 +126,19 @@ theorem exists_principal_comparison (lift : ArchLift hKL)
       _ = archScalarInvariantAt hTop (IC b) := congrArg (archScalarInvariantAt hTop) hEq.symm
       _ = archScalarInvariantAt hR b := archScalarInvariant_towerInflation_at hTop hUR hR b
       _ = _ := archScalarInvariant_on_principal χ hR a
+
+theorem exists_principal_comparison (lift : ArchLift hKL)
+    (x : letI := incAlg hKL; relativeH2 K L) :
+    ∃ (χ : GalChar K) (a : Kˣ), ∀ v : Place K,
+      scalarInvariantFamily hKL lift x v = (rationalComponent χ.hecke v (Idele.diag a v)).toAdd := by
+  obtain ⟨χ,a,h⟩ := exists_principal_comparison_all_lifts hKL x
+  exact ⟨χ,a,h lift⟩
+
+theorem scalarInvariantFamily_independent_lift (x : letI := incAlg hKL; relativeH2 K L)
+    (lift₁ lift₂ : ArchLift hKL) :
+    scalarInvariantFamily hKL lift₁ x = scalarInvariantFamily hKL lift₂ x := by
+  obtain ⟨χ,a,h⟩ := exists_principal_comparison_all_lifts hKL x
+  exact funext (fun v => (h lift₁ v).trans (h lift₂ v).symm)
 
 theorem scalarInvariantFamily_finite_support (lift : ArchLift hKL)
     (x : letI := incAlg hKL; relativeH2 K L) :
