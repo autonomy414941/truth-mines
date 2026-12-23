@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Core.Analysis.HyperbolicPDE.ShiftedWaveMaterial
 public import TruthMines.Core.Analysis.HyperbolicPDE.CauchyExistence
+public import TruthMines.Core.Analysis.ODE.Nemytskii
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
@@ -39,17 +40,10 @@ theorem exp_comparison {s t k : ℝ} (hst : s ≤ t) (hk : 0 ≤ k) {F : ℝ →
     intro r hr
     exact mul_le_mul_of_nonneg_right (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left hr.2 hk)) (nF r hr)
 
-def pathAction {D Y Z : Type*} [TopologicalSpace D] [NormedAddCommGroup Y] [NormedSpace ℝ Y]
-    [NormedAddCommGroup Z] [NormedSpace ℝ Z] (K : D → Y →L[ℝ] Z) (cK : Continuous K) :
-    C(D,Y) →ₗ[ℝ] C(D,Z) where
-  toFun g := ⟨fun r => K r (g r),cK.clm_apply g.continuous⟩
-  map_add' a b := by ext r; exact (K r).map_add _ _
-  map_smul' k a := by ext r; exact (K r).map_smul _ _
-
 def adjointProfile (R : X →L[ℝ] X) (B Q : ℝ → X →L[ℝ] X)
     (cB : Continuous B) (cQ : Continuous Q) (t : ℝ) : zeroPaths X t →ₗ[ℝ] C(ℝ,X) :=
-  pathValues t - (pathAction B cB).comp (pathVelocities R t) -
-    (pathAction Q cQ).comp (pivotValues R t)
+  pathValues t - (TruthMines.Core.Analysis.ODE.pathAction B cB).comp (pathVelocities R t) -
+    (TruthMines.Core.Analysis.ODE.pathAction Q cQ).comp (pivotValues R t)
 
 def residual (R : X →L[ℝ] X) (B Q : ℝ → X →L[ℝ] X) (cB : Continuous B)
     (cQ : Continuous Q) (s t : ℝ) : zeroPaths X t →ₗ[ℝ] TimeL2 X s t :=

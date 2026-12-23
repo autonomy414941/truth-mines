@@ -336,22 +336,28 @@ private theorem pOneToIdeal_on_generator (w : Ω[A⁄R]) :
   rw [extendCovector_tmul, diagonalLift_tmul, mul_one, mul_one]
 
 set_option backward.isDefEq.respectTransparency false in
+private theorem localIdealCocycle_on_extension (ell : Module.Dual A Ω[A⁄R])
+    (x : (diagonalSES R A).X₁) :
+    localIdealCocycle R A (intoIdealHom R A (ModuleCat.of A A) ell)
+        ((localSESIso R A).hom.τ₁ ((1 : U R A) ⊗ₜ[D R A, α R A] x)) =
+      ell (KaehlerDifferential.fromIdeal R A (show KaehlerDifferential.ideal R A from x)) := by
+  let E := localSESIso R A
+  let x' : (L R A).obj (diagonalSES R A).X₁ := (1 : U R A) ⊗ₜ[D R A, α R A] x
+  have h₁ : E.hom.τ₁ ≫ E.inv.τ₁ = 𝟙 _ := (ShortComplex.π₁.mapIso E).hom_inv_id
+  have hcancel : E.inv.τ₁ (E.hom.τ₁ x') = x' :=
+    congrArg (fun f : ((diagonalSES R A).map (L R A)).X₁ ⟶ ((diagonalSES R A).map (L R A)).X₁ =>
+      f x') h₁
+  change E.hom.τ₃ ((L R A).map (intoIdealHom R A (ModuleCat.of A A) ell)
+    (E.inv.τ₁ (E.hom.τ₁ x'))) = _
+  rw [hcancel]
+  exact smoothDiagonalExtensionIso_unit R A _
+
+set_option backward.isDefEq.respectTransparency false in
 private theorem localIdealCocycle_on_generator (ell : Module.Dual A Ω[A⁄R]) (w : Ω[A⁄R]) :
     localIdealCocycle R A (intoIdealHom R A (ModuleCat.of A A) ell)
         (pOneToIdeal R A (exteriorPower.ιMulti (U R A) 1 (fun _ =>
           (1 : U R A) ⊗ₜ[D R A] ((1 : D R A) ⊗ₜ[A] w)))) = ell w := by
-  let E := localSESIso R A
-  rw [pOneToIdeal_on_generator]
-  have h₁ : E.hom.τ₁ ≫ E.inv.τ₁ = 𝟙 _ := (ShortComplex.π₁.mapIso E).hom_inv_id
-  let x : (L R A).obj (diagonalSES R A).X₁ := (1 : U R A) ⊗ₜ[D R A, α R A] diagonalLiftSection R A w
-  have hcancel : E.inv.τ₁ (E.hom.τ₁ x) = x :=
-    congrArg (fun f : ((diagonalSES R A).map (L R A)).X₁ ⟶ ((diagonalSES R A).map (L R A)).X₁ => f x) h₁
-  change E.hom.τ₃ ((L R A).map (intoIdealHom R A (ModuleCat.of A A) ell)
-    (E.inv.τ₁ (E.hom.τ₁ x))) = ell w
-  rw [hcancel]
-  change (smoothDiagonalExtensionIso R A).hom ((1 : U R A) ⊗ₜ[D R A, α R A]
-    (show diagonal R A from ell (KaehlerDifferential.fromIdeal R A (diagonalLiftSection R A w)))) = _
-  rw [smoothDiagonalExtensionIso_unit, fromIdeal_diagonalLiftSection]
+  rw [pOneToIdeal_on_generator, localIdealCocycle_on_extension, fromIdeal_diagonalLiftSection]
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem smoothForm_on_generator (ell : Module.Dual A Ω[A⁄R]) (w : Ω[A⁄R]) :
@@ -410,6 +416,48 @@ private theorem localIdealCocycle_comp_pOne (ell : Module.Dual A Ω[A⁄R]) :
   rw [LinearEquiv.symm_apply_apply] at h
   change q (pOneToIdeal R A w) = φ w
   exact h
+
+set_option backward.isDefEq.respectTransparency false in
+/-- A preimage of a diagonal difference under the localized Koszul covector
+reduces to the corresponding universal differential. This does not require
+using the chosen section as the preimage. -/
+theorem smoothGeneratorReduction_of_covector_eq (v : smoothDiagonalGenerators R A) (a : A)
+    (hv : smoothDiagonalCovector R A v = algebraMap (Envelope R A) (smoothDiagonalEnvelope R A)
+      ((1 : A) ⊗ₜ[R] a - a ⊗ₜ[R] (1 : A))) :
+    letI : Algebra (smoothDiagonalEnvelope R A) A := (smoothDiagonalMultiplication R A).toAlgebra
+    smoothGeneratorReduction R A ((1 : A) ⊗ₜ[smoothDiagonalEnvelope R A] v) =
+      KaehlerDifferential.D R A a := by
+  let _ : Algebra (U R A) A := (β R A).toAlgebra
+  apply (Module.evalEquiv A Ω[A⁄R]).injective
+  apply LinearMap.ext
+  intro ell
+  let z := exteriorPower.ιMulti (U R A) 1 (fun _ => v)
+  let x : (diagonalSES R A).X₁ :=
+    ⟨(1 : A) ⊗ₜ[R] a - a ⊗ₜ[R] (1 : A),
+      KaehlerDifferential.one_smul_sub_smul_one_mem_ideal R a⟩
+  have hz : pOneToIdeal R A z = (localSESIso R A).hom.τ₁
+      ((1 : U R A) ⊗ₜ[D R A,α R A] x) := by
+    apply Subtype.ext
+    rw [localSESIso_one_ideal]
+    change smoothDiagonalCovector R A ((exteriorPower.oneEquiv (U R A) (V R A)) z) = _
+    rw [show (exteriorPower.oneEquiv (U R A) (V R A)) z = v from
+      exteriorPower.oneEquiv_ιMulti (fun _ : Fin 1 => v)]
+    exact hv
+  let f := smoothDiagonalFormCocycle R A (ModuleCat.of A A) 1
+    (ell.comp (exteriorPower.oneEquiv A Ω[A⁄R]).toLinearMap)
+  have hf : f z = ell (smoothGeneratorReduction R A ((1 : A) ⊗ₜ[U R A] v)) := by
+    dsimp only [f,z]
+    rw [localized_form_on_wedge]
+    change ell (exteriorPower.oneEquiv A Ω[A⁄R] (exteriorPower.ιMulti A 1
+      (fun _ => smoothGeneratorReduction R A ((1 : A) ⊗ₜ[U R A] v)))) = _
+    rw [exteriorPower.oneEquiv_ιMulti]
+  change ell (smoothGeneratorReduction R A ((1 : A) ⊗ₜ[U R A] v)) = _
+  rw [← hf]
+  have he := congrArg (fun q : (P R A).complex.X 1 ⟶ Qlocal R A => q z)
+    (localIdealCocycle_comp_pOne R A ell)
+  change localIdealCocycle R A (intoIdealHom R A (ModuleCat.of A A) ell) (pOneToIdeal R A z) = f z at he
+  rw [← he, hz, localIdealCocycle_on_extension]
+  rfl
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem localizedConnectingClass_neg (ell : Module.Dual A Ω[A⁄R]) :

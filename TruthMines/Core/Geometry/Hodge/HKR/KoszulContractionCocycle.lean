@@ -125,7 +125,7 @@ theorem wedge_head (n : ℕ) (v : Fin (n + 1) → V) :
 
 /-- In the exterior module itself, contraction is signed deletion on any
 ordered wedge, without any independence assumption on the entries. -/
-private theorem contract_wedge_multi (f : V →ₗ[A] A) (n : ℕ) (v : Fin (n + 1) → V) :
+theorem contract_wedge_multi (f : V →ₗ[A] A) (n : ℕ) (v : Fin (n + 1) → V) :
     contract f n (exteriorPower.ιMulti A (n + 1) v) =
       ∑ i : Fin (n + 1), (((-1 : A) ^ i.val) * f (v i)) •
         exteriorPower.ιMulti A n (fun j => v (i.succAbove j)) := by

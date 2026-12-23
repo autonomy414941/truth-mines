@@ -66,15 +66,27 @@ section Tensor
 variable (R : Sheaf K CommRingCat.{u})
 variable [HasWeakSheafify K AddCommGrpCat.{u}] [K.WEqualsLocallyBijective AddCommGrpCat.{u}]
 
+/-- The actual sheafification functor over a fixed ring sheaf. -/
+abbrev moduleSheafification :
+    PresheafOfModules.{u} (underlyingRing R).obj ⥤ SheafOfModules.{u} (underlyingRing R) :=
+  PresheafOfModules.sheafification (R := underlyingRing R) (𝟙 (underlyingRing R).obj)
+
 /-- The actual module sheafification adjunction over the given ring sheaf. -/
 abbrev moduleSheafifyAdj :=
   PresheafOfModules.sheafificationAdjunction (R := underlyingRing R) (𝟙 (underlyingRing R).obj)
 
+instance moduleSheafification_isLeftAdjoint : (moduleSheafification R).IsLeftAdjoint :=
+  (moduleSheafifyAdj R).isLeftAdjoint
+
+instance moduleSheafification_preservesFiniteLimits [HasSheafify K AddCommGrpCat.{u}] :
+    Limits.PreservesFiniteLimits (moduleSheafification R) :=
+  inferInstanceAs (Limits.PreservesFiniteLimits
+    (PresheafOfModules.sheafification (R := underlyingRing R) (𝟙 (underlyingRing R).obj)))
+
 /-- The sheaf tensor, sectionwise tensor followed by module sheafification. -/
 def sheafTensor (M N : SheafOfModules.{u} (underlyingRing R)) :
     SheafOfModules.{u} (underlyingRing R) :=
-  (PresheafOfModules.sheafification (𝟙 (underlyingRing R).obj)).obj
-    (sectionTensor R M N)
+  (moduleSheafification R).obj (sectionTensor R M N)
 
 /-- The tensor isomorphism obtained by sheafifying the actual presheaf tensor of
 module isomorphisms. -/

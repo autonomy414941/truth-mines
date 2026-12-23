@@ -26,6 +26,7 @@ public abbrev TorusTangent (L : Submodule ℤ V) [DiscreteTopology L] (q : Compl
   TangentSpace 𝓘(ℝ, V) q
 
 /-- The manifold pullback of a field of alternating forms along a smooth coordinate map. -/
+@[expose]
 public def torusFormPullback (L : Submodule ℤ V) [DiscreteTopology L] {k : ℕ}
     (a : (q : ComplexTorus L) → (TorusTangent L q) [⋀^Fin k]→L[ℝ] ℂ)
     (p : V → ComplexTorus L) : V → (V [⋀^Fin k]→L[ℝ] ℂ) :=
@@ -142,6 +143,7 @@ public abbrev TorusSmoothForm (L : Submodule ℤ V) [DiscreteTopology L] (k : �
 namespace TorusSmoothForm
 
 /-- The value of a smooth form on the native tangent space at the given point. -/
+@[expose]
 public def coeff (a : TorusSmoothForm L k) (q : ComplexTorus L) :
     (TorusTangent L q) [⋀^Fin k]→L[ℝ] ℂ := a.val q
 

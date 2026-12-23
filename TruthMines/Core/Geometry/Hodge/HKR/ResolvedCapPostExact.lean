@@ -82,7 +82,8 @@ private theorem postHomology_shift {K L : CochainComplex C ℤ} {i : ℤ}
   exact (Category.id_comp _).symm
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem mapHomologyIso_hom_π (S : ShortComplex C) :
+/-- The exact homology comparison intertwines the projection from cycles. -/
+theorem mapHomologyIso_hom_π (S : ShortComplex C) :
     (S.map G).homologyπ ≫ (S.mapHomologyIso G).hom =
       (S.mapCyclesIso G).hom ≫ G.map S.homologyπ := by
   let H := S.homologyData.left

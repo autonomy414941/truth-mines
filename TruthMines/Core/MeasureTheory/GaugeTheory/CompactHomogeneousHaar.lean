@@ -4,6 +4,8 @@ public import TruthMines.Core.MeasureTheory.GaugeTheory.CompactHaarConvolution
 public import TruthMines.Core.MeasureTheory.GaugeTheory.CompactHaarProbability
 public import Mathlib.Topology.Algebra.ProperAction.Basic
 
+public import TruthMines.Core.MeasureTheory.InverseCoset
+
 /-!
 # Haar probability on a compact homogeneous space
 
@@ -22,21 +24,11 @@ open scoped InnerProductSpace ENNReal Topology ComplexConjugate
 
 namespace TruthMines.Core.MeasureTheory.GaugeTheory.CompactHarmonic.Homogeneous
 
+open TruthMines.Core.MeasureTheory.InverseCoset
+
 variable {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
   [MeasurableSpace G] [BorelSpace G]
 variable (H : Subgroup G)
-
-abbrev inverseCoset (x : G) : G ⧸ H := QuotientGroup.mk x⁻¹
-
-omit [MeasurableSpace G] [BorelSpace G] in
-theorem continuous_inverseCoset : Continuous (inverseCoset H) :=
-  QuotientGroup.continuous_mk.comp continuous_inv
-
-omit [TopologicalSpace G] [IsTopologicalGroup G] [MeasurableSpace G] [BorelSpace G] in
-theorem inverseCoset_mul (x g : G) :
-    inverseCoset H (x * g) = g⁻¹ • inverseCoset H x := by
-  simp only [inverseCoset, mul_inv_rev]
-  rfl
 
 section Measure
 
@@ -86,14 +78,6 @@ theorem homogeneousPullback_commute [Measure.IsMulRightInvariant μ] (g : G)
   exact same _ _ _ _ (funext (fun x => (inverseCoset_mul H x g).symm))
 
 end Measure
-
-omit [TopologicalSpace G] [IsTopologicalGroup G] [MeasurableSpace G] [BorelSpace G] in
-theorem inverseCoset_surj : Function.Surjective (inverseCoset H) := by
-  intro z
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective z
-  refine ⟨x⁻¹, ?_⟩
-  change QuotientGroup.mk ((x⁻¹)⁻¹) = QuotientGroup.mk x
-  rw [inv_inv]
 
 section NormalizedHaar
 
