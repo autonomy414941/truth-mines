@@ -29,7 +29,8 @@ noncomputable def divergence (w : Plane → Plane) (x : Plane) : ℝ :=
 
 The fields are continuous on `[0, T] × ℝ²` and `C¹` on `(0, T) × ℝ²`. The velocity and the first
 spatial derivatives of `u` and `θ` are bounded, and `u`, `θ`, `∇p` are square integrable uniformly
-in time. Every solution that is smooth with values in `H^s` for all `s` belongs to this class. -/
+in time. The class is meant to contain every solution in `C([0, T]; H^s)` with `s > 2`; that
+inclusion is not proved here. -/
 structure IsRegularSolution (T : ℝ) (u : ℝ → Plane → Plane) (θ p : ℝ → Plane → ℝ) : Prop where
   continuousOn_u : ContinuousOn (Function.uncurry u) (Icc 0 T ×ˢ univ)
   continuousOn_θ : ContinuousOn (Function.uncurry θ) (Icc 0 T ×ˢ univ)
