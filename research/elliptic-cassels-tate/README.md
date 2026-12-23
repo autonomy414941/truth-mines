@@ -415,3 +415,26 @@ point primitives to a unique scalar cohomology class at each
 completion, then pass to the absolutely normalized invariants,
 prove finite support and global reciprocity, and show bilinearity and
 alternation. No Cassels–Tate pairing on Sha is yet claimed.
+
+## Actual scalar preimages at all completions
+
+When the second twist is locally trivial, its point-divisor lift
+differs from a divisor coboundary by the divisor of an explicit
+product of two actual geometric line units. The rational residual
+then has a scalar preimage over the original upper completion:
+scalar descent uses naturality of the angular coefficient and does
+not treat the completion as algebraic over the global field.
+
+`CasselsActualCompletionLineClassScratch.exists_unique_completion_line_class`
+proves existence and uniqueness of that scalar class using the
+actual decomposition cover and the actual finite completion.
+Angular evaluation at any fixed point of the first twist retrieves
+it. This includes the infinite completions at the level of the
+scalar class, without claiming their numerical invariants.
+`CasselsCompletionScalarInflationScratch.completionAbsoluteInflation`
+identifies the scalar representation with that on the field units of
+the completion extension, transports to the exact image in the
+selected local algebraic closure, and injects into ordinary absolute
+continuous H². The latest coherent author replay used only the three
+standard axioms. Finite support, normalized global reciprocity and
+the final pairing remain open; this is not a submission.

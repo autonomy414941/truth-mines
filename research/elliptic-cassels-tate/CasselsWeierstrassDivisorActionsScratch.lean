@@ -159,28 +159,33 @@ private theorem valuation_coefficient_point (g : G) (P : E) (f : L) :
     infinityValuation V (translationHom V P f)
   rw [← functionFieldMap_translation_apply,infinity_functionFieldMap]
 
-private theorem valuation_twist_point (a : PointCocycle (F := F) W) (g : G) (P : E) (f : L) :
-    valuationAtPoint V (twistPointPerm W a g P) (twistFunctionHom W a g f) =
+private theorem valuation_affine_point (g : G) (A P : E) (f : L) :
+    valuationAtPoint V (A + pointCoeff W g P)
+      (translationHom V (-A) (functionFieldMap W g.toAlgHom f)) =
       valuationAtPoint V P f := by
-  rw [twistPointPerm_apply]
-  change valuationAtPoint V (a.toFun g + pointCoeff W g P)
-    (translationHom V (-a.toFun g) (functionFieldMap W g.toAlgHom f)) = _
-  rw [pointValuation_translation,add_comm (a.toFun g) (pointCoeff W g P),add_assoc,add_neg_cancel,
+  rw [pointValuation_translation,add_comm A (pointCoeff W g P),add_assoc,add_neg_cancel,
     add_zero,valuation_coefficient_point]
+
+/-- The order formula for the semilinear affine action. It also
+applies to local decomposition and absolute restriction actions. -/
+theorem projectivePrincipal_affine (g : G) (A : E) (e : E ≃ E)
+    (he : ∀ P, e P = A + pointCoeff W g P) (f : Lˣ) :
+    projectivePrincipal V (Additive.ofMul
+      (Units.map ((translationHom V (-A)).toRingHom.comp (functionFieldMap W g.toAlgHom)) f)) =
+      pushDegreeZero e (projectivePrincipal V (Additive.ofMul f)) := by
+  apply Subtype.ext
+  ext P
+  rw [projectivePrincipal_apply_eq_neg_log,pushDegreeZero_apply,projectivePrincipal_apply_eq_neg_log]
+  have hV := valuation_affine_point W g A (e.symm P) (f : L)
+  rw [← he,e.apply_symm_apply] at hV
+  exact congrArg (fun x : ℤᵐ⁰ => -WithZero.log x) hV
 
 /-- Genuine principal divisors intertwine the function action and the
 twisted pushforward of geometric points. This includes the origin. -/
 theorem projectivePrincipal_twist (a : PointCocycle (F := F) W) (g : G) (f : Lˣ) :
     projectivePrincipal V (Additive.ofMul (Units.map (twistFunctionHom W a g) f)) =
-      pushDegreeZero (twistPointPerm W a g) (projectivePrincipal V (Additive.ofMul f)) := by
-  apply Subtype.ext
-  ext P
-  rw [projectivePrincipal_apply_eq_neg_log,pushDegreeZero_apply,projectivePrincipal_apply_eq_neg_log]
-  let e := twistPointPerm W a g
-  have hP : P = e (e.symm P) := (e.apply_symm_apply P).symm
-  have hV := valuation_twist_point W a g (e.symm P) (f : L)
-  rw [e.apply_symm_apply] at hV
-  exact congrArg (fun x : ℤᵐ⁰ => -WithZero.log x) hV
+      pushDegreeZero (twistPointPerm W a g) (projectivePrincipal V (Additive.ofMul f)) :=
+  projectivePrincipal_affine W g (a.toFun g) (twistPointPerm W a g) (twistPointPerm_apply W a g) f
 
 #print axioms projectiveSum_eq_divisorPointSum
 #print axioms projectiveSum_twist

@@ -73,6 +73,14 @@ private theorem completionAut_natural (w : Place L) (g : stabilizer G w) :
     Place.map (g.val : L →+* L) (Place.stabilizer_comap g) (algebraMap L w.Completion x)
   exact (Place.map_algebraMap (g.val : L →+* L) (Place.stabilizer_comap g) x).symm
 
+/-- Completion of actual coefficients intertwines the
+original stabilizer action and the completion automorphisms. -/
+theorem completionInclusion_equivariant (w : Place L) (g : stabilizer G w) :
+    letI := completionAlg (K := K) w
+    (completionInclusion w).comp g.val.toAlgHom =
+      (completionAutHom w g).toAlgHom.comp (completionInclusion w) :=
+  completionAut_natural w g
+
 variable (W : WeierstrassCurve.Affine K) [W.IsElliptic]
 
 local notation "V" => W.baseChange L
