@@ -237,3 +237,32 @@ Limits:
 - D is a local minimum on the family that contains the starting profile. It depends somewhat on the path: with larger steps in κ (-0.05, 0, 0.1, 1/3) the value at ω = 5.10, κ = 1/3 is 0.520 instead of 0.481. Families that are not connected to a known exact profile are not covered.
 - Only the first harmonic may contain an ingoing wave, so D is one possible measure of the distance, not a bound.
 - Marching with 30 steps per segment is too coarse beyond ω = 90 (cycle 13: ω = 92.222 instead of 92.245). Use at least 50.
+
+## Part 5: a flux potential, and why compression of a one-phase flow does not make w_X grow
+
+Both items concern the thin-shell model `w_xy = -w^7`, `w(0,y) = 0`, `|w_x(x,0)| <= ε`. Neither resolves the problem.
+
+| File | Purpose |
+|---|---|
+| `flux_potential.py` | the potential S below (symbolic) and the bound that follows from it (numerical, two grids) |
+| `riemann_invariants.py` | Riemann invariants of the averaged one-phase flow (symbolic), exponents for p = 5, 7, 9 |
+| `onephase_growth.cpp` | full equation, one-phase data with strongly varying amplitude: growth of the locally averaged w_x^2 |
+
+    python3 flux_potential.py                 # about 10 s
+    python3 riemann_invariants.py
+    g++ -O3 -march=native -o onephase_growth onephase_growth.cpp
+    ./onephase_growth 40 1 5 1                # growth 1.315, bound 1.515; under a minute
+
+Results (2026-12-23):
+
+- **Flux potential.** The two energy identities are the compatibility conditions of one function S with `S_xx = 4 w_x^2`, `S_xy = -w^8`, `S_yy = 4 w_y^2` and S = S_x = S_y = 0 at x = 0. S >= 0 is convex in y, so
+  `∫_0^x w^8(x',y) dx' <= 2 ε^2 x^2 / y` for each fixed y. In the tests at most 6% of the bound was used.
+- **One-phase flow.** With `P = <w^{p+1}>`, `<w_x^2> = P e^{2t}`, `k = 2/(p+1)` the invariants are `t ± sqrt(1-k^2)/2 ln P`. For p = 7 a value v = <w_x^2>^{1/2} is carried along one family of characteristics up to the factor
+  `(v1/v2)^{0.0164} (a2/a1)^{0.129}`, where 1 and 2 are the two starting points and a is the amplitude.
+- Full equation, 40 oscillations, growth of <w_x^2> against the bound: 1.200 / 1.328 (amplitude ratio 3), 1.176 / 1.328 (ratio 3, other shape, refined grid), 1.315 / 1.515 (ratio 5).
+
+Limits:
+
+- The bound from S is scale invariant. A discretely self-similar solution satisfies it, so it cannot exclude one.
+- The statement on one-phase flows holds for the averaged equations, as long as the characteristics do not cross. It does not cover coherent focusing (chirps) or flows with many phases.
+- For ε = 0.5, L = 7 a uniform grid in y with 1000 or 2000 steps does not converge and appears to violate the energy flux bound. Use the graded grid; the script stops if a step has not converged.
