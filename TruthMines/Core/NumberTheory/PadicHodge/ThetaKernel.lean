@@ -9,7 +9,7 @@ public import TruthMines.Core.NumberTheory.PadicHodge.Tilt
 
 Let `R` be a `p`-adically complete ring in which `p` is a nonzerodivisor and not a unit.
 If `ξ ∈ ker θ` and the reduction of `ξ` modulo `p` generates the kernel of `R♭ → R / p`, then `ξ`
-generates the kernel of `θ : W(R♭) → R` (Fontaine 1982, Proposition 2.4). When `R` is an integrally
+generates the kernel of `θ : W(R♭) → R` (Fontaine 1982). When `R` is an integrally
 closed domain it is enough that the untilt of the reduction of `ξ` is associated to `p`; for example
 `ξ = [p♭] - p`, where `p♭` has untilt `p`.
 -/
