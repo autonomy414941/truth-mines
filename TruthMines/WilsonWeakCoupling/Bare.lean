@@ -66,7 +66,8 @@ def bare (L : ℕ) [NeZero L] (s : ℝ) : Weight (Slice L) where
   bound U V := by
     rw [slab, Real.exp_le_one_iff, neg_nonpos]
     exact add_nonneg (add_nonneg (mul_nonneg (sq_nonneg _) (moving_pos _ _))
-      (div_nonneg (space_nonneg U (sq_nonneg s)) (by norm_num))) (div_nonneg (space_nonneg V (sq_nonneg s)) (by norm_num))
+      (div_nonneg (space_nonneg U (sq_nonneg s)) (by norm_num)))
+      (div_nonneg (space_nonneg V (sq_nonneg s)) (by norm_num))
 
 theorem bare_eq (s : ℝ) (U V : Slice L) :
     (bare L s).K U V = Real.exp (-(s^2 * moving U V +

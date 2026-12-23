@@ -40,13 +40,6 @@ theorem move_back : Function.RightInverse (back U Q i) (move U Q i) := by
   simp only [move, back, add_sub_cancel_right]
   group
 
-omit [NeZero L] in
-theorem back_move : Function.LeftInverse (back U Q i) (move U Q i) := by
-  intro F
-  funext x
-  simp only [move, back, sub_add_cancel]
-  group
-
 theorem move_motion : IsMotion (move U Q i) := by
   intro F G
   unfold delta
