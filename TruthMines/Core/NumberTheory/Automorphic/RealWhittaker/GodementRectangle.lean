@@ -108,4 +108,3 @@ theorem godement_rectangle_fourier (l:Fin n→ℝ)(r:Fin (n+1)→ℝ)(hl:∀i,0<
 
 end TruthMines.Core.NumberTheory.Automorphic.RealWhittaker
 end
-#print axioms TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.godement_rectangle_fourier

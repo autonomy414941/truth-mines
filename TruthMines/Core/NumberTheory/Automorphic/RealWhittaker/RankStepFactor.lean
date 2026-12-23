@@ -149,4 +149,3 @@ theorem rankStepFactor_det_pos (v:Fin n→ℝ):0<(rankStepFactor v).det:=by
 
 end TruthMines.Core.NumberTheory.Automorphic.RealWhittaker
 end
-#print axioms TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.rankStepFactor_gram

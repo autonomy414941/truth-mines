@@ -29,11 +29,8 @@ theorem jacquetIntegrand_measurable (a:Fin n→ℂ)(g:Gn n ℝ):Measurable (jacq
   have hb:Continuous (fun x=>(B x).val):=
     (continuous_const.matrix_mul (continuous_rootMatrix n)).matrix_mul continuous_const
   have hv:Measurable (fun x=>sphericalVector a (B x)):=by
-    unfold sphericalVector
-    apply Finset.measurable_fun_prod
-    intro i _
-    exact (Complex.continuous_ofReal.measurable.comp
-      (continuous_diagonalCoordinate B hb i).measurable).pow_const _
+    exact ((sphericalVector_continuous a).comp
+      ((generalLinearGroup_val_isEmbedding (F:=ℝ) n).isInducing.continuous_iff.mpr hb)).measurable
   have hu:Continuous (fun x:UpperCoordinates n=>StandardCharacter.simpleRootSum (rootChart n x)):=by
     unfold StandardCharacter.simpleRootSum
     exact continuous_finsetSum _ (fun p _=>(continuous_rootMatrix n).matrix_elem p.1 p.2)
@@ -72,4 +69,3 @@ theorem realJacquet_converges_at_one (a:Fin n→ℂ)(ha:StrictAnti (fun i=>(a i)
 
 end TruthMines.Core.NumberTheory.Automorphic.RealWhittaker
 end
-#print axioms TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.realJacquet_converges_at_one

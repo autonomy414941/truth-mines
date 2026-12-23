@@ -141,6 +141,3 @@ theorem map_rankStepCoordinates (v:Fin n→ℝ):
 
 end TruthMines.Core.NumberTheory.Automorphic.RealWhittaker
 end
-#print axioms TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.snoc_top_gram
-#print axioms TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.rankStep_matrix
-#print axioms TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.map_rankStepCoordinates

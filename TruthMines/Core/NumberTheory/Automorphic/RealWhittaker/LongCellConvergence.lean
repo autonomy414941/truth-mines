@@ -31,21 +31,13 @@ theorem continuous_rootMatrix (n:ℕ):
       continuous_apply (⟨(i,j),h⟩:Unitriangular.UpperIndex n) (A:=fun _=>ℝ)
   · simp only [Unitriangular.ofUpper,Matrix.of_apply,dite_eq_right h];exact continuous_const
 
-theorem continuous_diagonalCoordinate {X:Type*}[TopologicalSpace X](g:X→Gn n ℝ)
-    (hg:Continuous (fun x=>(g x).val))(i:Fin n):
-    Continuous fun x=>diagonalCoordinate (g x) i:=by
-  have hv (s:Finset (Fin n)):Continuous fun x=>flagVolume s (g x):=by
-    unfold flagVolume
-    exact Real.continuous_sqrt.comp (((hg.matrix_mul hg.matrix_transpose).matrix_submatrix
-      (fun j:s=>j.val) (fun j:s=>j.val)).matrix_det)
-  exact (hv _).div (hv _) (fun x=>(flagVolume_pos _ _).ne')
-
 theorem measurable_rowDensity (e:Fin n→ℝ):Measurable (rowDensity e):=by
   let g:=fun x:UpperCoordinates n=>Gn.w0 n ℝ*(rootChart n x).val
   have hg:Continuous (fun x=>(g x).val):=continuous_const.matrix_mul (continuous_rootMatrix n)
   unfold rowDensity rowEnvelope
   exact Finset.univ.measurable_fun_prod (fun i _=>
-    (continuous_diagonalCoordinate g hg i.rev).measurable.pow_const _)
+    ((continuous_diagonalCoordinate i.rev).comp
+      ((generalLinearGroup_val_isEmbedding (F:=ℝ) n).isInducing.continuous_iff.mpr hg)).measurable.pow_const _)
 
 def columnGap (e:Fin (n+1)→ℝ)(i:Fin n):ℝ:=e (Fin.last n)-e i.castSucc-((n:ℝ)-i.val)
 def columnAmplitude (e:Fin (n+1)→ℝ)(v:Fin n→ℝ):ℝ:=
@@ -142,4 +134,3 @@ theorem rowDensity_integrable_mass (n:ℕ)(e:Fin n→ℝ)(he:StrictMono fun i=>e
 
 end TruthMines.Core.NumberTheory.Automorphic.RealWhittaker
 end
-#print axioms TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.rowDensity_integrable_mass

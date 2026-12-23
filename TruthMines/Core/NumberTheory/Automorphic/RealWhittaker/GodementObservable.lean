@@ -48,9 +48,8 @@ theorem godementObservable_measurable (a:Fin (n+1)→ℂ)(r:Fin (n+1)→ℝ):
   let W:=fun B:Gn n ℝ=>Gn.w0 n ℝ*B⁻¹
   have hW:Continuous fun B=>(W B).val:=continuous_const.matrix_mul Units.continuous_coe_inv
   have hS:Measurable (fun B:Gn n ℝ=>sphericalVector (tailSpectral a) (W B)):=by
-    unfold sphericalVector;apply Finset.measurable_fun_prod;intro i _
-    exact (Complex.continuous_ofReal.measurable.comp
-      (continuous_diagonalCoordinate W hW i).measurable).pow_const _
+    exact ((sphericalVector_continuous (tailSpectral a)).comp
+      ((generalLinearGroup_val_isEmbedding (F:=ℝ) n).isInducing.continuous_iff.mpr hW)).measurable
   have hD:Continuous (fun B:Gn n ℝ=>|B.val.det|):=(Units.continuous_val.matrix_det).abs
   exact (((Complex.continuous_ofReal.measurable.comp hD.measurable).pow_const _).mul hS).mul (fourier_measurable r)
 
@@ -127,4 +126,3 @@ theorem godementObservable_iwasawa (a:Fin (n+1)→ℂ)(r:positiveDiagonal (n+1))
 
 end TruthMines.Core.NumberTheory.Automorphic.RealWhittaker
 end
-#print axioms TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.godementObservable_iwasawa

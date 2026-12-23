@@ -82,4 +82,3 @@ theorem godement_toda_weight (a:Fin (n+1)→ℂ)(x:Fin (n+1)→ℝ)(y:Fin n→�
 
 end TruthMines.Core.NumberTheory.Automorphic.RealWhittaker
 end
-#print axioms TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.godement_toda_weight

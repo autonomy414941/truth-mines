@@ -71,4 +71,3 @@ theorem rootRectValue_log (x:Fin (n+1)→ℝ)(y:Fin n→ℝ):
 
 end TruthMines.Core.NumberTheory.Automorphic.RealWhittaker
 end
-#print axioms TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.rootRectValue_log

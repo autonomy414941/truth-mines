@@ -93,4 +93,3 @@ theorem godement_group_upper (a:Fin (n+1)→ℂ)(ha:StrictAnti (fun i=>(a i).re)
 
 end TruthMines.Core.NumberTheory.Automorphic.RealWhittaker
 end
-#print axioms TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.godement_group_upper

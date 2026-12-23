@@ -1,5 +1,5 @@
 module
-public import TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.RankOne
+public import TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.LogGaussianMellin
 public import TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.RealIwasawa
 public import TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.Jacquet
 public import Mathlib.MeasureTheory.Integral.Pi
@@ -115,4 +115,3 @@ theorem godementRow_integral (A:Matrix (Fin k) (Fin k) ℝ)(hA:A.det≠0)(v:Fin 
 
 end TruthMines.Core.NumberTheory.Automorphic.RealWhittaker
 end
-#print axioms TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.godementRow_integral

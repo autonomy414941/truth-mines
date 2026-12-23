@@ -158,4 +158,3 @@ theorem diagonalCoordinate_rankStep_zero (x:UpperCoordinates n)(v:Fin n→ℝ):
 
 end TruthMines.Core.NumberTheory.Automorphic.RealWhittaker
 end
-#print axioms TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.diagonalCoordinate_rankStep

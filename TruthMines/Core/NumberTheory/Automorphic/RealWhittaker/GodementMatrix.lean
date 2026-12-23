@@ -88,4 +88,3 @@ theorem matrixGaussian_left_orthogonal {κ:Type*}[Fintype κ](K:Gn n ℝ)
 
 end TruthMines.Core.NumberTheory.Automorphic.RealWhittaker
 end
-#print axioms TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.godementSectionKernel_matrix

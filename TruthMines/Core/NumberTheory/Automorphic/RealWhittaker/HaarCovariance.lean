@@ -174,5 +174,3 @@ theorem sphericalWhittaker_left_unipotent (a:Fin n→ℂ)(u:U)(g:Gn n ℝ):
 
 end TruthMines.Core.NumberTheory.Automorphic.RealWhittaker
 end
-#print axioms TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.coordinateRight_preserves_volume
-#print axioms TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.sphericalWhittaker_left_unipotent

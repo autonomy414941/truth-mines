@@ -2,6 +2,7 @@ module
 public import TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.WhittakerExtension
 public import TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.GiventalPyramid
 public import TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.EntireLaplace
+public import TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.Continuation
 /-! # Entire joint spectral continuation of the native real spherical Whittaker family
 
 All exponential tilts of the triangular Givental measure are finite. Summing
@@ -100,4 +101,3 @@ theorem realWhittaker_entire_continuation:ExtendsChamberJacquet giventalWhittake
 
 end TruthMines.Core.NumberTheory.Automorphic.RealWhittaker
 end
-#print axioms TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.realWhittaker_entire_continuation

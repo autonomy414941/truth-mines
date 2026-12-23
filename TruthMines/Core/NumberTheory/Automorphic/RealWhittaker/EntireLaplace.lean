@@ -113,4 +113,3 @@ theorem analyticOnNhd_laplace {μ:Measure X}(w:X→ℂ)(L:X→(E →L[ℂ] ℂ))
 
 end TruthMines.Core.NumberTheory.Automorphic.RealWhittaker
 end
-#print axioms TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.analyticOnNhd_laplace

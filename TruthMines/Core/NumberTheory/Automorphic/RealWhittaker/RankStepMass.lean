@@ -118,5 +118,3 @@ theorem rowEnvelope_rankStep (e:Fin (n+1)→ℝ)(x:UpperCoordinates n)(v:Fin n�
 
 end TruthMines.Core.NumberTheory.Automorphic.RealWhittaker
 end
-#print axioms TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.columnDensity_eq_diagonal
-#print axioms TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.rowEnvelope_rankStep

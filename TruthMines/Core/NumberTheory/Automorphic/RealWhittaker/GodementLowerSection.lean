@@ -113,4 +113,3 @@ theorem godementWeight_eq_lowerSection (a:Fin (n+1)→ℂ)(p:GodementRows n):
 
 end TruthMines.Core.NumberTheory.Automorphic.RealWhittaker
 end
-#print axioms TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.godementWeight_eq_lowerSection

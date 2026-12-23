@@ -159,4 +159,3 @@ theorem godement_spherical_section (M:Gn (n+1) ℝ)(a:Fin (n+1)→ℂ)
   ring
 end TruthMines.Core.NumberTheory.Automorphic.RealWhittaker
 end
-#print axioms TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.godement_spherical_section

@@ -45,9 +45,13 @@ def jacquetIntegrand (a:Fin n→ℂ)(g:Gn n ℝ)(x:UpperCoordinates n):ℂ :=
 def sphericalJacquet (a:Fin n→ℂ)(g:Gn n ℝ):ℂ :=
   ∫x:UpperCoordinates n,jacquetIntegrand a g x
 
+/-- Real gamma factors attached to the positive roots. -/
+def jacquetGamma (a:Fin n→ℂ):ℂ:=
+  ∏q:Unitriangular.UpperIndex n,Complex.Gammaℝ (1+a q.val.1-a q.val.2)
+
 /-- Class-one Whittaker normalization of Ishii and Stade, equation (1.5). -/
 def sphericalWhittaker (a:Fin n→ℂ)(g:Gn n ℝ):ℂ :=
-  (∏p:Unitriangular.UpperIndex n,Complex.Gammaℝ (1+a p.val.1-a p.val.2))*sphericalJacquet a g
+  jacquetGamma a*sphericalJacquet a g
 
 theorem sphericalJacquet_right_orthogonal (a:Fin n→ℂ)(g k:Gn n ℝ)
     (hk:(k:Matrix (Fin n) (Fin n) ℝ)∈Matrix.orthogonalGroup (Fin n) ℝ):
@@ -67,6 +71,3 @@ theorem sphericalWhittaker_right_orthogonal (a:Fin n→ℂ)(g k:Gn n ℝ)
 
 end TruthMines.Core.NumberTheory.Automorphic.RealWhittaker
 end
-
-#print axioms TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.sphericalJacquet_right_orthogonal
-#print axioms TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.realGenericCharacter_root

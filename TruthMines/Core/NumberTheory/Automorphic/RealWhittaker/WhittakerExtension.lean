@@ -72,4 +72,3 @@ theorem giventalWhittaker_chamber (a:Fin n→ℂ)(ha:StrictAnti (fun i=>(a i).re
 
 end TruthMines.Core.NumberTheory.Automorphic.RealWhittaker
 end
-#print axioms TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.giventalWhittaker_chamber

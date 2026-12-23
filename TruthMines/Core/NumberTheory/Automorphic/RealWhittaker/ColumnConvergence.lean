@@ -120,4 +120,3 @@ theorem columnDensity_integrable_mass (n:ℕ)(c:Fin n→ℝ)(hc:∀i,0<c i):
 
 end TruthMines.Core.NumberTheory.Automorphic.RealWhittaker
 end
-#print axioms TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.columnDensity_integrable_mass

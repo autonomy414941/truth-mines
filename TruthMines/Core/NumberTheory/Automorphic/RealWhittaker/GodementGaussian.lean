@@ -145,4 +145,3 @@ theorem godement_scaled_unipotent (l r:Fin n→ℝ)(hl:∀i,0<l i)(hr:∀i,0<r i
 
 end TruthMines.Core.NumberTheory.Automorphic.RealWhittaker
 end
-#print axioms TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.godement_scaled_unipotent

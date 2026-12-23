@@ -112,4 +112,3 @@ theorem rankToda_uniform_bound (n:ℕ) {R K:ℝ}(hR:0≤R)(hK:0≤K):
 
 end TruthMines.Core.NumberTheory.Automorphic.RealWhittaker
 end
-#print axioms TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.rankToda_uniform_bound

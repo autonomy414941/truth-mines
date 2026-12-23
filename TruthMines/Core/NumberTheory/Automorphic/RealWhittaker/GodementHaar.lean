@@ -94,4 +94,3 @@ theorem godementHaar_lintegral (f:Gn n ℝ→ℝ≥0∞)(hf:Measurable f)
 
 end TruthMines.Core.NumberTheory.Automorphic.RealWhittaker
 end
-#print axioms TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.godementHaar_lintegral

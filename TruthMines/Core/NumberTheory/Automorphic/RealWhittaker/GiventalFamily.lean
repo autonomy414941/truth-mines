@@ -104,4 +104,3 @@ theorem radialGivental_rank_integrable (a:Fin (n+1)→ℂ)(x:Fin (n+1)→ℝ):
 
 end TruthMines.Core.NumberTheory.Automorphic.RealWhittaker
 end
-#print axioms TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.radialGivental_rank_integrable

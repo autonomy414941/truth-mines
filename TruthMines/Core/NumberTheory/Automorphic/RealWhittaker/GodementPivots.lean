@@ -191,4 +191,3 @@ theorem originalGodementRow_integral (M:Gn n ℝ)(i:Fin n){a:ℂ}(ha:0<a.re):
 
 end TruthMines.Core.NumberTheory.Automorphic.RealWhittaker
 end
-#print axioms TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.originalGodementRow_integral

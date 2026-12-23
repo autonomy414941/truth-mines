@@ -180,4 +180,3 @@ theorem gaussian_unfolds_jacquet (a:Fin (n+1)→ℂ)(ha:StrictAnti (fun i=>(a i)
   simp only [M,mul_assoc,gam]
 end TruthMines.Core.NumberTheory.Automorphic.RealWhittaker
 end
-#print axioms TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.gaussian_unfolds_jacquet

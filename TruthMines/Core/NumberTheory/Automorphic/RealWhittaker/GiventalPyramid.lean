@@ -170,4 +170,3 @@ theorem pathSection_integral (n:ℕ)(a:Fin n→ℂ)(x:Fin n→ℝ):
 
 end TruthMines.Core.NumberTheory.Automorphic.RealWhittaker
 end
-#print axioms TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.pathSection_integral

@@ -96,5 +96,3 @@ theorem godementRowSplit_volume (n:ℕ):MeasurePreserving (godementRowSplit (n:=
 
 end TruthMines.Core.NumberTheory.Automorphic.RealWhittaker
 end
-#print axioms TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.positiveDiagonal_log_lintegral
-#print axioms TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.godementRowSplit_volume

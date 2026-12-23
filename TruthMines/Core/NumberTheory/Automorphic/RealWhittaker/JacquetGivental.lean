@@ -15,9 +15,6 @@ namespace TruthMines.Core.NumberTheory.Automorphic.RealWhittaker
 set_option autoImplicit false
 variable {n:ℕ}
 
-def jacquetGamma (a:Fin n→ℂ):ℂ:=
-  ∏q:Unitriangular.UpperIndex n,Complex.Gammaℝ (1+a q.val.1-a q.val.2)
-
 private def gammaColumn (a:Fin n→ℂ)(j:Fin n)(i:Fin j.val):ℂ:=
   Complex.Gammaℝ (1+a ⟨i.val,i.isLt.trans j.isLt⟩-a j)
 
@@ -51,7 +48,7 @@ private theorem rankZero (a:Fin 0→ℂ)(x:Fin 0→ℝ):
   haveI : IsEmpty (Unitriangular.UpperIndex 0):=⟨fun q=>Fin.elim0 q.val.1⟩
   have u (q:UpperCoordinates 0):rootChart 0 q=1:=
     (rootChart 0).symm.injective (Subsingleton.elim _ _)
-  unfold sphericalWhittaker sphericalJacquet
+  unfold sphericalWhittaker jacquetGamma sphericalJacquet
   rw [Fintype.prod_empty,one_mul]
   simp only [jacquetIntegrand,u,Subgroup.coe_one,map_one,inv_one,Circle.coe_one,sphericalVector,
     Fintype.prod_empty,mul_one]
@@ -103,4 +100,3 @@ theorem sphericalWhittaker_givental (n:ℕ)(a:Fin n→ℂ)(ha:StrictAnti (fun i=
 
 end TruthMines.Core.NumberTheory.Automorphic.RealWhittaker
 end
-#print axioms TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.sphericalWhittaker_givental

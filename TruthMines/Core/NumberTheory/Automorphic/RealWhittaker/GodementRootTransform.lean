@@ -142,4 +142,3 @@ theorem root_rectangular_fourier_iwasawa (u:U)(d:Fin n→ℝˣ)(K:Gn n ℝ)
 
 end TruthMines.Core.NumberTheory.Automorphic.RealWhittaker
 end
-#print axioms TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.root_rectangular_fourier_iwasawa

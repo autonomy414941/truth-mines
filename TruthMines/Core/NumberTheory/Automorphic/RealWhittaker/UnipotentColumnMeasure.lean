@@ -125,5 +125,3 @@ theorem rootJacobian_powers (n:ℕ)(d:Fin n→ℝˣ)(hd:∀i,0<(d i:ℝ)):
 
 end TruthMines.Core.NumberTheory.Automorphic.RealWhittaker
 end
-#print axioms TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.measurePreserving_rankSnoc
-#print axioms TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.rootJacobian_powers

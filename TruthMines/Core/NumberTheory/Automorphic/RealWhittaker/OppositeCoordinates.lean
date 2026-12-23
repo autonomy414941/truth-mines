@@ -104,4 +104,3 @@ def coordinateLeftEquiv (u:U):Coord ≃ᵐ Coord where
 
 end TruthMines.Core.NumberTheory.Automorphic.RealWhittaker
 end
-#print axioms TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.coordinateLeft_preserves_volume

@@ -71,4 +71,3 @@ theorem godementHaar_bochner (f:Gn n ℝ→ℂ)(hf:Measurable f)
 
 end TruthMines.Core.NumberTheory.Automorphic.RealWhittaker
 end
-#print axioms TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.godementHaar_bochner

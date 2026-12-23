@@ -108,4 +108,3 @@ theorem realJacquet_converges (a:Fin n→ℂ)(ha:StrictAnti (fun i=>(a i).re))(g
 
 end TruthMines.Core.NumberTheory.Automorphic.RealWhittaker
 end
-#print axioms TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.realJacquet_converges
