@@ -135,4 +135,3 @@ theorem positiveUpper_orthogonal_eq_one (g:Gn n ℝ)(hb:g.val.IsUpperTriangular)
 
 end TruthMines.Core.NumberTheory.Automorphic.RealWhittaker
 end
-#print axioms TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.realIwasawa_exists

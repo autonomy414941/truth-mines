@@ -139,6 +139,3 @@ theorem sphericalVector_left_upper (a:Ix→ℂ)(b g:GL)(upper:(b:Mat).IsUpperTri
   exact Complex.mul_cpow_ofReal_nonneg (abs_nonneg _) (diagonalCoordinate_pos _ _).le _
 end TruthMines.Core.NumberTheory.Automorphic.RealWhittaker
 end
-#print axioms TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.flagVolume_pos
-#print axioms TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.sphericalVector_left_upper
-#print axioms TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.sphericalVector_right_orthogonal
