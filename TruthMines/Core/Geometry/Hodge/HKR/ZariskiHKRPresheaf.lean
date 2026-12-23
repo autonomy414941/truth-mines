@@ -29,16 +29,16 @@ universe u
 variable {X S : Scheme.{u}} (f : X ⟶ S)
 
 /-- The ring of sections of an affine open. -/
-abbrev G (U : X.AffineZariskiSite) : CommRingCat := Γ(X, U.toOpens)
+abbrev affineSectionRing (U : X.AffineZariskiSite) : CommRingCat := Γ(X, U.toOpens)
 /-- The ring of global sections of the ground scheme. -/
-abbrev K (S : Scheme.{u}) : CommRingCat := Γ(S, ⊤)
+abbrev baseGlobalSections (S : Scheme.{u}) : CommRingCat := Γ(S, ⊤)
 
 /-- The structure algebra on sections over an affine open. -/
-def groundMap (U : X.AffineZariskiSite) : K S ⟶ G U :=
+def groundMap (U : X.AffineZariskiSite) : baseGlobalSections S ⟶ affineSectionRing U :=
   f.appLE ⊤ U.toOpens (by simp)
 
 /-- The actual restriction homomorphism on sections. -/
-def siteRes {U V : X.AffineZariskiSite} (e : V ⟶ U) : G U ⟶ G V :=
+def siteRes {U V : X.AffineZariskiSite} (e : V ⟶ U) : affineSectionRing U ⟶ affineSectionRing V :=
   X.presheaf.map (Scheme.AffineZariskiSite.toOpensFunctor X |>.map e).op
 
 /-- The structure homomorphisms commute with restriction. -/
@@ -47,11 +47,11 @@ theorem groundMap_res {U V : X.AffineZariskiSite} (e : V ⟶ U) :
   f.appLE_map _ _
 
 /-- The ground algebra structure on each affine ring. -/
-abbrev siteGroundAlgebra (U : X.AffineZariskiSite) : Algebra (K S) (G U) :=
+abbrev siteGroundAlgebra (U : X.AffineZariskiSite) : Algebra (baseGlobalSections S) (affineSectionRing U) :=
   (groundMap f U).hom.toAlgebra
 
 /-- The algebra structure given by a basic-open restriction. -/
-abbrev siteResAlgebra {U V : X.AffineZariskiSite} (e : V ⟶ U) : Algebra (G U) (G V) :=
+abbrev siteResAlgebra {U V : X.AffineZariskiSite} (e : V ⟶ U) : Algebra (affineSectionRing U) (affineSectionRing V) :=
   (siteRes e).hom.toAlgebra
 
 /-- Restrictions form a tower of algebras with the ground sections. -/
@@ -59,7 +59,7 @@ theorem siteResTower {U V : X.AffineZariskiSite} (e : V ⟶ U) :
     letI := siteGroundAlgebra f U
     letI := siteGroundAlgebra f V
     letI := siteResAlgebra e
-    IsScalarTower (K S) (G U) (G V) := by
+    IsScalarTower (baseGlobalSections S) (affineSectionRing U) (affineSectionRing V) := by
   let := siteGroundAlgebra f U
   let := siteGroundAlgebra f V
   let := siteResAlgebra e
@@ -69,26 +69,26 @@ theorem siteResTower {U V : X.AffineZariskiSite} (e : V ⟶ U) :
 /-- Every arrow of the small affine site is a basic open restriction and is étale. -/
 theorem siteResEtale {U V : X.AffineZariskiSite} (e : V ⟶ U) :
     letI := siteResAlgebra e
-    Algebra.Etale (G U) (G V) := by
+    Algebra.Etale (affineSectionRing U) (affineSectionRing V) := by
   obtain ⟨s, hs⟩ := e.le
   have h : U.basicOpen s = V := Subtype.ext hs
   subst V
   have he : e = homOfLE (U.basicOpen_le s) := Subsingleton.elim _ _
   subst e
   let := siteResAlgebra (homOfLE (U.basicOpen_le s))
-  have : IsLocalization.Away s (G (U.basicOpen s)) := U.2.isLocalization_basicOpen s
+  have : IsLocalization.Away s (affineSectionRing (U.basicOpen s)) := U.2.isLocalization_basicOpen s
   exact Algebra.Etale.of_isLocalizationAway s
 
 /-- The affine section rings of a smooth morphism to an affine base are smooth. -/
 theorem siteGroundSmooth [IsAffine S] [Smooth f] (U : X.AffineZariskiSite) :
     letI := siteGroundAlgebra f U
-    Algebra.Smooth (K S) (G U) := by
+    Algebra.Smooth (baseGlobalSections S) (affineSectionRing U) := by
   exact f.smooth_appLE (isAffineOpen_top S) U.2 (by simp)
 
 /-- Ordinary diagonal Tor on each affine section ring. -/
-def nativeSections (n : ℕ) (U : X.AffineZariskiSite) : ModuleCat (G U) :=
+def nativeSections (n : ℕ) (U : X.AffineZariskiSite) : ModuleCat (affineSectionRing U) :=
   letI := siteGroundAlgebra f U
-  relative (K S) (G U) n
+  relative (baseGlobalSections S) (affineSectionRing U) n
 
 /-- The native Tor base-change map induces the restriction on a unit tensor. -/
 def nativeRes {U V : X.AffineZariskiSite} (e : V ⟶ U) (n : ℕ) :
@@ -99,7 +99,7 @@ def nativeRes {U V : X.AffineZariskiSite} (e : V ⟶ U) (n : ℕ) :
   letI := siteResTower f e
   letI := siteResEtale e
   exact (ModuleCat.extendRestrictScalarsAdj (siteRes e).hom).homEquiv _ _
-    (baseChangeMap (K S) (G U) (G V) n)
+    (baseChangeMap (baseGlobalSections S) (affineSectionRing U) (affineSectionRing V) n)
 
 set_option backward.isDefEq.respectTransparency false in
 /-- Evaluate the native restriction using the genuine Tor base-change map. -/
@@ -111,13 +111,15 @@ theorem nativeRes_on_one {U V : X.AffineZariskiSite} (e : V ⟶ U) (n : ℕ)
     letI := siteResTower f e
     letI := siteResEtale e
     (nativeRes f e n) x =
-      baseChangeMap (K S) (G U) (G V) n ((1 : G V) ⊗ₜ[G U,(siteRes e).hom] x) := by
+      baseChangeMap (baseGlobalSections S) (affineSectionRing U) (affineSectionRing V) n ((1 : affineSectionRing V) ⊗ₜ[affineSectionRing U,(siteRes e).hom] x) := by
   rfl
 
-/-- Exterior powers of Kähler differentials on the affine chart. -/
-abbrev siteForms (n : ℕ) (U : X.AffineZariskiSite) : ModuleCat (G U) :=
+/-- Exterior Kähler forms on an affine chart, relative to the constant
+ring of global ground sections. For an affine ground scheme this is
+the system of relative forms over that scheme. -/
+abbrev siteForms (n : ℕ) (U : X.AffineZariskiSite) : ModuleCat (affineSectionRing U) :=
   letI := siteGroundAlgebra f U
-  ModuleCat.of (G U) (⋀[G U]^n Ω[G U⁄K S])
+  ModuleCat.of (affineSectionRing U) (⋀[affineSectionRing U]^n Ω[affineSectionRing U⁄baseGlobalSections S])
 
 /-- Restriction of exterior Kähler forms by the actual base-change map. -/
 def siteFormRes {U V : X.AffineZariskiSite} (e : V ⟶ U) (n : ℕ) :
@@ -128,7 +130,7 @@ def siteFormRes {U V : X.AffineZariskiSite} (e : V ⟶ U) (n : ℕ) :
   letI := siteResTower f e
   letI := siteResEtale e
   exact (ModuleCat.extendRestrictScalarsAdj (siteRes e).hom).homEquiv _ _
-    (etaleFormsBaseChangeIso (K S) (G U) (G V) n).hom
+    (etaleFormsBaseChangeIso (baseGlobalSections S) (affineSectionRing U) (affineSectionRing V) n).hom
 
 set_option backward.isDefEq.respectTransparency false in
 /-- The restriction of exterior forms exhibits their actual algebra base change. -/
@@ -136,27 +138,27 @@ theorem siteFormsBaseChange {U V : X.AffineZariskiSite} (e : V ⟶ U) (n : ℕ) 
     letI := siteGroundAlgebra f U
     letI := siteGroundAlgebra f V
     letI := siteResAlgebra e
-    let j : (⋀[G U]^n Ω[G U⁄K S]) →ₗ[G U] (⋀[G V]^n Ω[G V⁄K S]) :=
+    let j : (⋀[affineSectionRing U]^n Ω[affineSectionRing U⁄baseGlobalSections S]) →ₗ[affineSectionRing U] (⋀[affineSectionRing V]^n Ω[affineSectionRing V⁄baseGlobalSections S]) :=
       (siteFormRes f e n).hom
-    IsBaseChange (G V) j := by
+    IsBaseChange (affineSectionRing V) j := by
   let := siteGroundAlgebra f U
   let := siteGroundAlgebra f V
   let := siteResAlgebra e
   let := siteResTower f e
   let := siteResEtale e
-  apply IsBaseChange.of_equiv (etaleFormsBaseChange (K S) (G U) (G V) n)
+  apply IsBaseChange.of_equiv (etaleFormsBaseChange (baseGlobalSections S) (affineSectionRing U) (affineSectionRing V) n)
   intro w
-  change etaleFormsBaseChange (K S) (G U) (G V) n ((1 : G V) ⊗ₜ[G U] w) =
-    (etaleFormsBaseChangeIso (K S) (G U) (G V) n).hom ((1 : G V) ⊗ₜ[G U,(siteRes e).hom]
+  change etaleFormsBaseChange (baseGlobalSections S) (affineSectionRing U) (affineSectionRing V) n ((1 : affineSectionRing V) ⊗ₜ[affineSectionRing U] w) =
+    (etaleFormsBaseChangeIso (baseGlobalSections S) (affineSectionRing U) (affineSectionRing V) n).hom ((1 : affineSectionRing V) ⊗ₜ[affineSectionRing U,(siteRes e).hom]
       (show siteForms f n U from w))
-  exact (etaleFormsBaseChangeIso_one (K S) (G U) (G V) n w).symm
+  exact (etaleFormsBaseChangeIso_one (baseGlobalSections S) (affineSectionRing U) (affineSectionRing V) n w).symm
 
 /-- The existing intrinsic smooth HKR equivalence on an affine chart. -/
 def siteIntrinsicHKR [IsAffine S] [Smooth f] (U : X.AffineZariskiSite) (n : ℕ) :
     nativeSections f n U ≅ siteForms f n U := by
   letI := siteGroundAlgebra f U
   letI := siteGroundSmooth f U
-  exact intrinsicSmoothAffineHKR (K S) (G U) n
+  exact intrinsicSmoothAffineHKR (baseGlobalSections S) (affineSectionRing U) n
 
 set_option backward.isDefEq.respectTransparency false in
 /-- The intrinsic HKR chart equivalence intertwines the native restriction maps. -/
@@ -176,8 +178,8 @@ theorem siteIntrinsicHKR_natural [IsAffine S] [Smooth f]
   apply LinearMap.ext
   intro w
   have h := congrArg (fun m : E.obj (nativeSections f n U) ⟶ siteForms f n V =>
-      m ((1 : G V) ⊗ₜ[G U,(siteRes e).hom] w))
-    (smoothAffineEtaleHKR (K S) (G U) (G V) n)
+      m ((1 : affineSectionRing V) ⊗ₜ[affineSectionRing U,(siteRes e).hom] w))
+    (smoothAffineEtaleHKR (baseGlobalSections S) (affineSectionRing U) (affineSectionRing V) n)
   exact h.symm
 
 /-- The structure presheaf restricted to the small affine Zariski site. -/
@@ -185,15 +187,16 @@ abbrev siteRings (X : Scheme.{u}) : X.AffineZariskiSiteᵒᵖ ⥤ CommRingCat.{u
   (Scheme.AffineZariskiSite.toOpensFunctor X).op ⋙ X.presheaf
 
 /-- The structural map from the constant ring of ground sections. -/
-def siteGroundNat : (Functor.const X.AffineZariskiSiteᵒᵖ).obj (K S) ⟶ siteRings X where
+def siteGroundNat : (Functor.const X.AffineZariskiSiteᵒᵖ).obj (baseGlobalSections S) ⟶ siteRings X where
   app U := groundMap f U.unop
   naturality U V e := by
-    change 𝟙 (K S) ≫ groundMap f V.unop = groundMap f U.unop ≫ siteRes e.unop
+    change 𝟙 (baseGlobalSections S) ≫ groundMap f V.unop = groundMap f U.unop ≫ siteRes e.unop
     rw [Category.id_comp, groundMap_res f e.unop]
 
 open PresheafOfModulesOfCommRing.DifferentialsConstruction
 
-/-- The universal relative differentials on the small affine Zariski site. -/
+/-- The universal differentials on the small affine Zariski site,
+relative to the constant ring of global ground sections. -/
 def siteDifferentials : PresheafOfModulesOfCommRing (siteRings X) :=
   relativeDifferentials' (siteGroundNat f)
 
@@ -202,9 +205,9 @@ set_option backward.isDefEq.respectTransparency false in
 theorem siteFormRes_wedge {U V : X.AffineZariskiSite} (e : V ⟶ U) (n : ℕ) :
     letI := siteGroundAlgebra f U
     letI := siteGroundAlgebra f V
-    ∀ v : Fin n → Ω[G U⁄K S],
+    ∀ v : Fin n → Ω[affineSectionRing U⁄baseGlobalSections S],
       siteFormRes f e n (exteriorPower.ιMulti _ n v) =
-        exteriorPower.ιMulti (G V) n (fun j => ((siteDifferentials f).map e.op) (v j)) := by
+        exteriorPower.ιMulti (affineSectionRing V) n (fun j => ((siteDifferentials f).map e.op) (v j)) := by
   let := siteGroundAlgebra f U
   let := siteGroundAlgebra f V
   let := siteResAlgebra e
@@ -215,20 +218,20 @@ theorem siteFormRes_wedge {U V : X.AffineZariskiSite} (e : V ⟶ U) (n : ℕ) :
   let D := CommRingCat.KaehlerDifferential (groundMap f V)
   let b : C ⟶ (ModuleCat.restrictScalars (siteRes e).hom).obj D :=
     ModuleCat.ofHom (X := C) (Y := (ModuleCat.restrictScalars (siteRes e).hom).obj D) {
-      toFun := fun x => KaehlerDifferential.map (K S) (K S) (G U) (G V) x
+      toFun := fun x => KaehlerDifferential.map (baseGlobalSections S) (baseGlobalSections S) (affineSectionRing U) (affineSectionRing V) x
       map_add' := by simp
       map_smul' := by simp }
   have h : b = (siteDifferentials f).map e.op := by
     apply CommRingCat.KaehlerDifferential.ext
     intro t
-    change KaehlerDifferential.map (K S) (K S) (G U) (G V) (KaehlerDifferential.D _ _ t) = _
+    change KaehlerDifferential.map (baseGlobalSections S) (baseGlobalSections S) (affineSectionRing U) (affineSectionRing V) (KaehlerDifferential.D _ _ t) = _
     rw [KaehlerDifferential.map_D]
     exact (relativeDifferentials'_map_d (siteGroundNat f) e.op t).symm
-  change (etaleFormsBaseChangeIso (K S) (G U) (G V) n).hom
-      ((1 : G V) ⊗ₜ[G U,(siteRes e).hom] (show siteForms f n U from exteriorPower.ιMulti _ n v)) = _
+  change (etaleFormsBaseChangeIso (baseGlobalSections S) (affineSectionRing U) (affineSectionRing V) n).hom
+      ((1 : affineSectionRing V) ⊗ₜ[affineSectionRing U,(siteRes e).hom] (show siteForms f n U from exteriorPower.ιMulti _ n v)) = _
   rw [etaleFormsBaseChangeIso_one, etaleFormsBaseChange_tmul_wedge, one_smul]
   have h' := congrArg (fun m : C ⟶ (ModuleCat.restrictScalars (siteRes e).hom).obj D =>
-    exteriorPower.ιMulti (G V) n (fun j => m (v j))) h
+    exteriorPower.ιMulti (affineSectionRing V) n (fun j => m (v j))) h
   exact h'
 
 /-- An identity restriction acts as the identity on sections, including the scalar transport. -/
@@ -238,7 +241,8 @@ theorem presheafMap_id_apply {D : Type*} [Category D]
   rw [M.map_id]; rfl
 
 set_option backward.isDefEq.respectTransparency false in
-/-- The exterior Kähler powers form a presheaf of modules. -/
+/-- The exterior Kähler powers relative to the constant ground ring
+form a presheaf of modules. -/
 def siteFormsPresheaf (n : ℕ) : PresheafOfModulesOfCommRing (siteRings X) := by
   refine PresheafOfModulesOfCommRing.mk (fun U => siteForms f n U.unop)
     (fun e => siteFormRes f e.unop n) ?_ ?_
@@ -267,15 +271,15 @@ def siteFormsPresheaf (n : ℕ) : PresheafOfModulesOfCommRing (siteRings X) := b
     change siteFormRes f (e ≫ g).unop n (exteriorPower.ιMulti _ n v) =
       siteFormRes f g.unop n (siteFormRes f e.unop n (exteriorPower.ιMulti _ n v))
     let D := siteDifferentials f
-    let v' : Fin n → Ω[G V.unop⁄K S] := fun i => D.map e (show D.obj U from v i)
+    let v' : Fin n → Ω[affineSectionRing V.unop⁄baseGlobalSections S] := fun i => D.map e (show D.obj U from v i)
     calc
-      _ = exteriorPower.ιMulti (G W.unop) n (fun i => D.map (e ≫ g) (show D.obj U from v i)) :=
+      _ = exteriorPower.ιMulti (affineSectionRing W.unop) n (fun i => D.map (e ≫ g) (show D.obj U from v i)) :=
         siteFormRes_wedge f (e ≫ g).unop n v
-      _ = exteriorPower.ιMulti (G W.unop) n (fun i => D.map g (show D.obj V from v' i)) := by
+      _ = exteriorPower.ιMulti (affineSectionRing W.unop) n (fun i => D.map g (show D.obj V from v' i)) := by
         congr 1
         funext i
         exact D.map_comp_apply e g (show D.obj U from v i)
-      _ = siteFormRes f g.unop n (exteriorPower.ιMulti (G V.unop) n v') :=
+      _ = siteFormRes f g.unop n (exteriorPower.ιMulti (affineSectionRing V.unop) n v') :=
         (siteFormRes_wedge f g.unop n v').symm
       _ = _ := congrArg (fun w : siteForms f n V.unop => siteFormRes f g.unop n w)
         (siteFormRes_wedge f e.unop n v).symm
