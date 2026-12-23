@@ -31,18 +31,14 @@ def HasPoissonHamiltonianMeasurements (hμ : IsEvenTimePeriodicLimit N β μ)
     (U : AddChar ℝ (((measureStep hμ).forward.transfer.kerᗮ) ≃ₗᵢ[ℂ]
       ((measureStep hμ).forward.transfer.kerᗮ))) : Prop :=
   let H := (measureData hμ).space.PhysicalHilbert
-  let T := (measureStep hμ).forward.transfer
-  let Ω := localQ hμ (vacuumObservable (SUN N))
   ∀ (n : ℕ) (f : Fin n → C(InfiniteGaugeConfig N,ℂ)),
     (∀ i, GaugeInvariant (f i)) →
     (∀ i, DependsOn (fun u => f i u) {e : LinkZ4 | e.2 ≠ 0 ∧ e.1 0 = 0}) →
     ∃ O : Fin n → H →L[ℂ] H,
-      (∀ i (v : futureObservables (SUN N)), ∃ w : futureObservables (SUN N),
-        w.val = f i * v.val ∧ O i (localQ hμ v) = localQ hμ w) ∧
+      RepresentsWilsonTimeZeroFields hμ f O ∧
       ∀ d : Fin n → ℕ,
         let law := Measure.pi fun i => cauchyMeasure 0 ((d i+1:ℕ):ℝ≥0)
-        let trace := fun t : Fin n → ℝ =>
-          inner ℂ Ω (wordVector (fun s x => (U s (T.kerᗮ.orthogonalProjectionOnto x):H)) Ω n O t)
+        let trace := supportedWilsonWordCoefficient hμ U O
         Integrable trace law ∧ (∫ t, trace t ∂law) = ordinaryGapSamples μ f d
 
 private theorem transfer_trace {n : ℕ} (c : (Fin n → ℕ) → ℂ) (G : (Fin n → ℂ) → ℂ)

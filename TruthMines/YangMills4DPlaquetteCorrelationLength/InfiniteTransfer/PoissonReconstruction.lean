@@ -105,8 +105,7 @@ private theorem consecutive_of_boundary {N : ℕ} {β γ : ℝ} {μ ν : Probabi
   have hm (i : Fin n) := (hA _).1 (f i).property
   have es := (wilson_samples_eq_iff_real_time_traces hμ hν hβ hγ n (fun i => (f i).val)
     (fun i => (hm i).1) (fun i => (hm i).2)).2 (he n f)
-  have clock (i : Fin n) : (∑ _j ∈ Finset.Iic i, (1 : ℤ)) = ((i.val+1 : ℕ):ℤ) := by simp [Fin.card_Iic]
-  simpa only [ordinaryGapSamples,Nat.zero_add,Nat.cast_one,clock] using congrFun es (fun _ => 0)
+  simpa only [ordinaryGapSamples_zero_eq_consecutive] using congrFun es (fun _ => 0)
 
 /-- Equality of the real-time measurements identifies the original observable sectors
 by a unique unitary preserving the vacuum, transfer, and orthogonal compressions

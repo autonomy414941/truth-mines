@@ -24,6 +24,17 @@ def ordinaryGapSamples {N n : ℕ} (μ : ProbabilityMeasure (InfiniteGaugeConfig
     (f : Fin n → C(InfiniteGaugeConfig N,ℂ)) (d : Fin n → ℕ) : ℂ :=
   ∫ u, ∏ i, f i (translate (∑ j ∈ Finset.Iic i, ((d j+1:ℕ):ℤ)) u) ∂(μ : Measure _)
 
+/-- The zero excess-gap input to the ordinary Wilson samples measures the
+unit consecutive times in the original probability law. -/
+theorem ordinaryGapSamples_zero_eq_consecutive {N n : ℕ}
+    (μ : ProbabilityMeasure (InfiniteGaugeConfig N))
+    (f : Fin n → C(InfiniteGaugeConfig N, ℂ)) :
+    ordinaryGapSamples μ f (fun _ => 0) =
+      ∫ u, ∏ i, f i (translate ((i.val + 1 : ℕ) : ℤ) u) ∂(μ : Measure _) := by
+  have clock (i : Fin n) : (∑ _j ∈ Finset.Iic i, (1 : ℤ)) = ((i.val + 1 : ℕ) : ℤ) := by
+    simp [Fin.card_Iic]
+  simp only [ordinaryGapSamples, Nat.zero_add, Nat.cast_one, clock]
+
 private theorem supported_word {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
     (T : H →L[ℂ] H) (hT : T.IsPositive) (hn : ‖T‖ ≤ 1) (B : ℂ → H →L[ℂ] H) (hB : IsSupportedHolomorphicSemigroup B)
     (hs : ∀ k : ℕ, B ((k+1:ℕ):ℂ) = T^(k+1)) (x : H) (n : ℕ) (O : Fin n → H →L[ℂ] H)

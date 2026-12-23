@@ -24,26 +24,43 @@ open scoped BigOperators
 
 variable {N : ℕ} {β : ℝ} {μ : ProbabilityMeasure (InfiniteGaugeConfig N)}
 
+/-- The fields implement multiplication on the original dense space of
+positive-time Wilson observables, inside the physical Hilbert completion. -/
+def RepresentsWilsonTimeZeroFields {n : ℕ} (hμ : IsEvenTimePeriodicLimit N β μ)
+    (f : Fin n → C(InfiniteGaugeConfig N, ℂ))
+    (O : Fin n → (measureData hμ).space.PhysicalHilbert →L[ℂ] (measureData hμ).space.PhysicalHilbert) :
+    Prop :=
+  ∀ i (v : futureObservables (SUN N)), ∃ w : futureObservables (SUN N),
+    w.val = f i * v.val ∧ O i (localQ hμ v) = localQ hμ w
+
+/-- The measured vacuum word of the actual Stone group on the transfer support.
+The support projection is inserted before each application of the group. -/
+def supportedWilsonWordCoefficient {n : ℕ} (hμ : IsEvenTimePeriodicLimit N β μ)
+    (U : AddChar ℝ (((measureStep hμ).forward.transfer.kerᗮ) ≃ₗᵢ[ℂ]
+      ((measureStep hμ).forward.transfer.kerᗮ)))
+    (O : Fin n → (measureData hμ).space.PhysicalHilbert →L[ℂ] (measureData hμ).space.PhysicalHilbert)
+    (t : Fin n → ℝ) : ℂ :=
+  let H := (measureData hμ).space.PhysicalHilbert
+  let T := (measureStep hμ).forward.transfer
+  let Ω := localQ hμ (vacuumObservable (SUN N))
+  inner ℂ Ω (wordVector (fun s x => (U s (T.kerᗮ.orthogonalProjectionOnto x) : H)) Ω n O t)
+
 /-- What it means for the actual positive-gap Wilson integrals of all orders to give
 the vacuum correlations of the specified group on the real-time boundary. -/
 def HasMeasuredHamiltonianTraces (hμ : IsEvenTimePeriodicLimit N β μ)
     (U : AddChar ℝ (((measureStep hμ).forward.transfer.kerᗮ) ≃ₗᵢ[ℂ]
       ((measureStep hμ).forward.transfer.kerᗮ))) : Prop :=
   let H := (measureData hμ).space.PhysicalHilbert
-  let T := (measureStep hμ).forward.transfer
-  let Ω := localQ hμ (vacuumObservable (SUN N))
   ∀ (n : ℕ) (f : Fin n → C(InfiniteGaugeConfig N,ℂ)),
     (∀ i, GaugeInvariant (f i)) →
     (∀ i, DependsOn (fun u => f i u) {e : LinkZ4 | e.2 ≠ 0 ∧ e.1 0 = 0}) →
     ∃ O : Fin n → H →L[ℂ] H,
-      (∀ i (v : futureObservables (SUN N)), ∃ w : futureObservables (SUN N),
-        w.val = f i * v.val ∧ O i (localQ hμ v) = localQ hμ w) ∧
+      RepresentsWilsonTimeZeroFields hμ f O ∧
       let c := fun d : Fin n → ℕ => ∫ u,
         ∏ i, f i (translate (∑ j ∈ Finset.Iic i, ((d j+1:ℕ):ℤ)) u) ∂(μ : Measure _)
       (∃ F, IsInterpolation c F ∧ ContinuousOn F (tube closedHalf n)) ∧
       ∀ G, IsInterpolation c G → ContinuousOn G (tube closedHalf n) → ∀ t : Fin n → ℝ,
-        G (fun i => (t i:ℂ)*Complex.I) =
-        inner ℂ Ω (wordVector (fun s x => (U s (T.kerᗮ.orthogonalProjectionOnto x):H)) Ω n O t)
+        G (fun i => (t i : ℂ) * Complex.I) = supportedWilsonWordCoefficient hμ U O t
 
 private theorem measured_traces (hμ : IsEvenTimePeriodicLimit N β μ) (hβ : 0 ≤ β)
     (U : AddChar ℝ (((measureStep hμ).forward.transfer.kerᗮ) ≃ₗᵢ[ℂ]

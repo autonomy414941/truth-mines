@@ -69,8 +69,6 @@ private theorem amplifier {f : ℂ → ℂ} {r k : ℝ} (hr : 0<r) (hk : 0≤k)
       linarith [mul_nonneg (mul_nonneg hk (norm_nonneg (f 0))) (norm_nonneg (f z))]
     · exact Real.log_le_log (norm_pos_iff.mpr hz) hn
 
-end TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wick.HarmonicMeasure
-namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wick.HarmonicMeasure
 
 private theorem log_one_add_submean {f : ℂ → ℂ} {r k : ℝ} (hr : 0<r) (hk : 0≤k)
     (hf : AnalyticOnNhd ℂ f (closedBall 0 |r|)) :

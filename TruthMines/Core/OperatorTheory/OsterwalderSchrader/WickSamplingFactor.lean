@@ -33,7 +33,7 @@ private theorem denom_ne {a : ℝ} (ha : 0 < a) {z : ℂ} (hz : z ∈ openHalf) 
   change 0 < z.re at hz
   linarith
 
-theorem one_sub_ne {w : ℂ} (hw : w ∈ ball (0:ℂ) 1) : 1-w ≠ 0 := by
+private theorem one_sub_ne {w : ℂ} (hw : w ∈ ball (0:ℂ) 1) : 1-w ≠ 0 := by
   intro he
   have : w=1 := (sub_eq_zero.mp he).symm
   simp [this] at hw
