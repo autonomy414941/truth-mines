@@ -147,7 +147,7 @@ local instance placeGL_secondCountable : SecondCountableTopology G[n, v] :=
 local instance placeGL_locallyCompact : LocallyCompactSpace G[n, v] :=
   (finitePlaceIntegralPositiveCompact n v).locallyCompactSpace_of_group
 
-private theorem finitePlaceUnipotent_subtypeClosedEmbedding :
+theorem finitePlaceUnipotent_subtypeClosedEmbedding :
     IsClosedEmbedding (fun u : N[n, v] => (u : G[n, v])) :=
   IsClosedEmbedding.subtypeVal (finitePlaceUnipotent_isClosed (n := n) v)
 

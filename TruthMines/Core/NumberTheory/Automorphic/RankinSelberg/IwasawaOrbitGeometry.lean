@@ -26,12 +26,16 @@ namespace TruthMines.Core.NumberTheory.Automorphic.RankinSelberg
 
 variable {F : Type*} [Field F] [NumberField F] {n : ℕ}
 
-local notation "F[" v "]" => (Place.fin v).Completion
+local notation "F[" v "]" => Place.Completion (Place.fin v)
 local notation "G[" v "]" => FinitePlaceGL n v
 local notation "B[" v "]" => finitePlaceBorel n v
 local notation "K[" v "]" => finitePlaceIntegralSubgroup n v
 local notation "N[" v "]" => Gn.N n F[v]
-local notation "a[" v ", " ell "]" => Gn.diag (fun i => v.uniformizer ^ ell i)
+/-- The diagonal section of the integer valuative torus coordinates. -/
+def iwasawaDiagonal (v : FinPlace F) (ell : Fin n → ℤ) : G[v] :=
+  Gn.diag (fun i => v.uniformizer ^ ell i)
+
+local notation "a[" v ", " ell "]" => iwasawaDiagonal v ell
 
 private theorem diagonalInBorel_integral (v : FinPlace F) (t : Fin n → F[v]ˣ)
     (ht : ∀ i, v.ord (t i) = 0) : (diagonalInBorel t).val ∈ K[v] := by
@@ -67,7 +71,8 @@ private theorem mem_upperUnipotent_of_diagonal_one (v : FinPlace F) (b : B[v])
   apply (Gn.mem_N b.val).mpr
   intro i j hij
   rcases lt_or_eq_of_le hij with hlt | heq
-  · simpa only [Matrix.one_apply_ne hlt.ne'] using b.property.1 hlt
+  · rw [Matrix.one_apply_ne hlt.ne']
+    exact b.property.1 hlt
   · subst j
     have h := congrArg (fun z : F[v]ˣ => (z : F[v])) (congrFun hb i)
     simpa only [upperBorelDiagonal_val, Pi.one_apply, Units.val_one, Matrix.one_apply_eq] using h
@@ -75,7 +80,10 @@ private theorem mem_upperUnipotent_of_diagonal_one (v : FinPlace F) (b : B[v])
 private theorem unipotent_mem_borel (v : FinPlace F) (u : N[v]) : u.val ∈ B[v] := by
   apply mem_upperBorel_of_triangular
   intro i j hij
-  simpa only [Matrix.one_apply_ne hij.ne'] using (Gn.mem_N u.val).mp u.property hij.le
+  have he := (Gn.mem_N u.val).mp u.property hij.le
+  change u.val i j = (1 : Matrix (Fin n) (Fin n) F[v]) i j at he
+  change j < i at hij
+  exact he.trans (Matrix.one_apply_ne hij.ne')
 
 private theorem unipotent_borel_diagonal_one (v : FinPlace F) (u : N[v]) :
     upperBorelDiagonal n (⟨u.val, unipotent_mem_borel v u⟩ : B[v]) = 1 := by
@@ -104,18 +112,18 @@ theorem exists_unipotent_diagonal_hyperspecial (v : FinPlace F) (g : G[v]) :
     congr 1
     funext i
     change v.uniformizer ^ ell i * (v.uniformizer ^ (-ell i) * a i) = a i
-    rw [← mul_assoc, ← zpow_add, add_neg_cancel, zpow_zero, one_mul]
+    rw [← mul_assoc, ← _root_.zpow_add, add_neg_cancel, zpow_zero, one_mul]
   let u : N[v] := ⟨uB.val, mem_upperUnipotent_of_diagonal_one v uB (by simp [uB, a])⟩
   let k : K[v] := ⟨(diagonalInBorel t).val * bk.val.2.val,
     (K[v]).mul_mem (diagonalInBorel_integral v t ht) bk.val.2.property⟩
   refine ⟨u, ell, k, ?_⟩
   change g = (b.val * (diagonalInBorel a).val⁻¹) * a[v, ell] *
     ((diagonalInBorel t).val * bk.val.2.val)
-  rw [← val_diagonalInBorel_eq_diag]
+  rw [iwasawaDiagonal, ← val_diagonalInBorel_eq_diag]
   calc
     g = b.val * bk.val.2.val := bk.property
     _ = (b.val * (diagonalInBorel a).val⁻¹) * (diagonalInBorel a).val * bk.val.2.val := by group
-    _ = _ := by rw [← hd]; simp only [Subgroup.coe_mul, mul_assoc]
+    _ = _ := by rw [← hd]; simp only [Subgroup.coe_mul, mul_assoc, aB]
 
 /-- The diagonal exponent recovered from the Borel coordinate is unchanged
 by any choice of the compact factor. -/
@@ -138,7 +146,7 @@ theorem iwasawa_exponent_unique (v : FinPlace F) (u u' : N[v])
   let ab : B[v] := diagonalInBorel (fun i => v.uniformizer ^ ell i)
   let ab' : B[v] := diagonalInBorel (fun i => v.uniformizer ^ ell' i)
   have hh : (ub * ab).val * k.val = (ub' * ab').val * k'.val := by
-    simpa only [Subgroup.coe_mul, ub, ub', ab, ab', val_diagonalInBorel_eq_diag] using h
+    simpa only [Subgroup.coe_mul, ub, ub', ab, ab', val_diagonalInBorel_eq_diag, iwasawaDiagonal] using h
   funext i
   simpa only [map_mul, ub, ub', ab, ab', unipotent_borel_diagonal_one,
     upperBorelDiagonal_diagonalInBorel, one_mul, v.ord_zpow, v.ord_uniformizer, mul_one] using
