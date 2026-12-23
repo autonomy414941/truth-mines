@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Complexity.FiniteStackTM2.Certificates
 public import TruthMines.PerfectCompletenessQPCP.PolyTimeUniformity
 
 /-!
@@ -35,6 +36,8 @@ set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
 namespace TruthMines.PerfectCompletenessQPCP
+
+open TruthMines.Core.Complexity.FiniteStackTM2
 
 open scoped BigOperators
 open Turing

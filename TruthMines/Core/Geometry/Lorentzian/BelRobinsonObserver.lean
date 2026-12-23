@@ -1,6 +1,7 @@
 module
 
-public import TruthMines.Core.Geometry.Lorentzian.BelRobinson
+public import TruthMines.Core.Geometry.Lorentzian.BelRobinsonMultilinear
+public import TruthMines.Core.Geometry.Lorentzian.CausalCone
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -35,35 +36,6 @@ variable [FiniteDimensional ℝ E] [TopologicalSpace H] {I : ModelWithCorners �
 variable [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
 variable (g : LorentzianMetric I M) {x : M}
 local notation "V" => TangentSpace I x
-
-omit [FiniteDimensional ℝ E] in
-/-- A nonzero vector perpendicular to a timelike direction is spacelike. -/
-theorem positive_perpendicular {t u : V} (ht : g.form x t t < 0)
-    (hu : u ≠ 0) (horth : g.form x t u = 0) :
-    0 < g.form x u u := by
-  obtain ⟨a, _, ha⟩ := g.index_one x
-  have ht0 : t ≠ 0 := by
-    intro hz
-    simp [hz] at ht
-  have hta : g.form x a t ≠ 0 := fun hz ↦ (not_lt_of_gt ht) (ha t hz ht0)
-  let c := g.form x a u / g.form x a t
-  have hc : c * g.form x a t = g.form x a u := div_mul_cancel₀ _ hta
-  let w : V := u - c • t
-  have haw : g.form x a w = 0 := by
-    simp [w, smul_eq_mul, hc]
-  have htw : g.form x t w = -(c * g.form x t t) := by simp [w, horth, smul_eq_mul]
-  have hw : w ≠ 0 := by
-    intro hw0
-    rw [hw0, map_zero, eq_comm, neg_eq_zero] at htw
-    have hc0 := (mul_eq_zero.mp htw).resolve_right ht.ne
-    exact hu (by simpa [w, hc0] using hw0)
-  have hww : g.form x w w = g.form x u u + c^2 * g.form x t t := by
-    simp [w, smul_eq_mul, horth, g.symmetric x u t]
-    ring
-  have hpos := ha w haw hw
-  rw [hww] at hpos
-  have hsmall := mul_nonpos_of_nonneg_of_nonpos (sq_nonneg c) ht.le
-  linarith
 
 omit [FiniteDimensional ℝ E] in
 private theorem observer_pos {t v : V} (ht : g.form x t t = -1) (hv : v ≠ 0) :
@@ -192,7 +164,7 @@ private theorem basis_eq_trace (b : Module.Basis ι ℝ V) (raise : Module.Dual 
   rw [LinearMap.trace_eq_matrix_trace ℝ b.dualBasis]
   simp [Matrix.trace, LinearMap.toMatrix_apply, Module.Basis.coe_dualBasis]
 
-private theorem trace_contraction_in_basis (b : Module.Basis ι ℝ V)
+theorem trace_contraction_in_basis (b : Module.Basis ι ℝ V)
     (raise : Module.Dual ℝ V →ₗ[ℝ] V) (B : V →ₗ[ℝ] V →ₗ[ℝ] ℝ) :
     traceContraction raise (fun a b ↦ B a b) = ∑ i, B (b i) (raise (b.coord i)) := by
   exact (basis_eq_trace (Module.finBasis ℝ V) raise B).trans (basis_eq_trace b raise B).symm
@@ -222,75 +194,35 @@ variable {V : Type*} [AddCommGroup V] [Module ℝ V] [FiniteDimensional ℝ V]
 variable {ι : Type*} [Fintype ι]
 variable (b : Module.Basis ι ℝ V) (raise : Module.Dual ℝ V →ₗ[ℝ] V) (W : CovariantFour V)
 
-private theorem slot0 (b₁ b₁' c c' d d' : V) :
+theorem slot0 (b₁ b₁' c c' d d' : V) :
     traceContraction raise (fun u v ↦ W.eval u b₁ c d * W.eval v b₁' c' d') =
       ∑ j, W.eval (b j) b₁ c d * W.eval (raise (b.coord j)) b₁' c' d' := by
   let L := W.toLinearMap ![0, b₁, c, d] 0
   let R := W.toLinearMap ![0, b₁', c', d'] 0
-  have hL (u : V) : L u = W.eval u b₁ c d := by
-    change W (Function.update ![0, b₁, c, d] 0 u) = W ![u, b₁, c, d]
-    congr 1
-    funext i
-    fin_cases i <;> simp
-  have hR (v : V) : R v = W.eval v b₁' c' d' := by
-    change W (Function.update ![0, b₁', c', d'] 0 v) = W ![v, b₁', c', d']
-    congr 1
-    funext i
-    fin_cases i <;> simp
-  simpa only [hL, hR] using trace_contraction_product b raise L R
+  simpa only [L,R,CovariantFour.eval_slot0] using trace_contraction_product b raise L R
 
-private theorem slot1 (a a' c c' d d' : V) :
+theorem slot1 (a a' c c' d d' : V) :
     traceContraction raise (fun u v ↦ W.eval a u c d * W.eval a' v c' d') =
       ∑ j, W.eval a (b j) c d * W.eval a' (raise (b.coord j)) c' d' := by
   let L := W.toLinearMap ![a, 0, c, d] 1
   let R := W.toLinearMap ![a', 0, c', d'] 1
-  have hL (u : V) : L u = W.eval a u c d := by
-    change W (Function.update ![a, 0, c, d] 1 u) = W ![a, u, c, d]
-    congr 1
-    funext i
-    fin_cases i <;> simp
-  have hR (v : V) : R v = W.eval a' v c' d' := by
-    change W (Function.update ![a', 0, c', d'] 1 v) = W ![a', v, c', d']
-    congr 1
-    funext i
-    fin_cases i <;> simp
-  simpa only [hL, hR] using trace_contraction_product b raise L R
+  simpa only [L,R,CovariantFour.eval_slot1] using trace_contraction_product b raise L R
 
-private theorem slot2 (a a' b₁ b₁' d d' : V) :
+theorem slot2 (a a' b₁ b₁' d d' : V) :
     traceContraction raise (fun u v ↦ W.eval a b₁ u d * W.eval a' b₁' v d') =
       ∑ j, W.eval a b₁ (b j) d * W.eval a' b₁' (raise (b.coord j)) d' := by
   let L := W.toLinearMap ![a, b₁, 0, d] 2
   let R := W.toLinearMap ![a', b₁', 0, d'] 2
-  have hL (u : V) : L u = W.eval a b₁ u d := by
-    change W (Function.update ![a, b₁, 0, d] 2 u) = W ![a, b₁, u, d]
-    congr 1
-    funext i
-    fin_cases i <;> simp
-  have hR (v : V) : R v = W.eval a' b₁' v d' := by
-    change W (Function.update ![a', b₁', 0, d'] 2 v) = W ![a', b₁', v, d']
-    congr 1
-    funext i
-    fin_cases i <;> simp
-  simpa only [hL, hR] using trace_contraction_product b raise L R
+  simpa only [L,R,CovariantFour.eval_slot2] using trace_contraction_product b raise L R
 
-private theorem slot3 (a a' b₁ b₁' c c' : V) :
+theorem slot3 (a a' b₁ b₁' c c' : V) :
     traceContraction raise (fun u v ↦ W.eval a b₁ c u * W.eval a' b₁' c' v) =
       ∑ j, W.eval a b₁ c (b j) * W.eval a' b₁' c' (raise (b.coord j)) := by
   let L := W.toLinearMap ![a, b₁, c, 0] 3
   let R := W.toLinearMap ![a', b₁', c', 0] 3
-  have hL (u : V) : L u = W.eval a b₁ c u := by
-    change W (Function.update ![a, b₁, c, 0] 3 u) = W ![a, b₁, c, u]
-    congr 1
-    funext i
-    fin_cases i <;> simp
-  have hR (v : V) : R v = W.eval a' b₁' c' v := by
-    change W (Function.update ![a', b₁', c', 0] 3 v) = W ![a', b₁', c', v]
-    congr 1
-    funext i
-    fin_cases i <;> simp
-  simpa only [hL, hR] using trace_contraction_product b raise L R
+  simpa only [L,R,CovariantFour.eval_slot3] using trace_contraction_product b raise L R
 
-private theorem square_in_basis :
+theorem square_in_basis :
     W.contractedSquare raise =
       ∑ l, ∑ k, ∑ j, ∑ i,
         W.eval (b i) (b j) (b k) (b l) *
@@ -300,7 +232,7 @@ private theorem square_in_basis :
     slot1 b raise W, trace_contraction_sum, slot0 b raise W]
 
 omit [FiniteDimensional ℝ V] in
-private theorem eval_smul (u v w z : V) (a b c d : ℝ) :
+theorem eval_smul (u v w z : V) (a b c d : ℝ) :
     W.eval (a • u) (b • v) (c • w) (d • z) = (a * b * c * d) * W.eval u v w z := by
   unfold CovariantFour.eval
   have hp : (![a • u, b • v, c • w, d • z] : Fin 4 → V) =

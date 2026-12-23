@@ -9,6 +9,7 @@ public import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
 public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import TruthMines.Core.MeasureTheory.GaugeTheory.Lattice4DWilson
+public import TruthMines.Core.MeasureTheory.GaugeTheory.SUNSchurWeingarten
 
 /-!
 # 4D `SU(3)` Wilson Lattice Yang–Mills Model, Bi-Invariant Haar Measure, and Simple Closed Loops
@@ -36,7 +37,8 @@ set_option autoImplicit false
 
 namespace TruthMines.YangMills4DSU3Griffiths
 
-open TruthMines.Core.MeasureTheory.GaugeTheory (SUN)
+open TruthMines.Core.MeasureTheory.GaugeTheory
+  (SUN centerPhase centerPhase_inv)
 
 open MeasureTheory Set Finset Matrix Filter Topology
 open scoped BigOperators Matrix
@@ -46,96 +48,31 @@ abbrev SU3 := SUN 3
 
 /-! ## Section 2: Algebraic `ℤ₃` Center Subgroup `Z(SU(3))` -/
 
-/-- Primitive cube root of unity `ω = -1/2 + (√3 / 2) i ∈ ℂ`. -/
-noncomputable def omega3 : ℂ :=
-  ⟨-1 / 2, Real.sqrt 3 / 2⟩
+/-- Center character `k ↦ exp(2πi k / 3)` on `ZMod 3`, aliasing Mathlib's `ZMod.stdAddChar`. -/
+noncomputable abbrev omega3Pow (k : ZMod 3) : ℂ :=
+  ZMod.stdAddChar k
 
-theorem omega3_conj_mul : star omega3 * omega3 = 1 := by
-  have hs : Real.sqrt 3 * Real.sqrt 3 = 3 := Real.mul_self_sqrt (by norm_num)
-  apply Complex.ext
-  · simp only [omega3, Complex.mul_re, Complex.star_def, Complex.conj_re, Complex.conj_im,
-      Complex.one_re]
-    nlinarith [hs]
-  · simp only [omega3, Complex.mul_im, Complex.star_def, Complex.conj_re, Complex.conj_im,
-      Complex.one_im]
-    ring
+theorem omega3Pow_zero : omega3Pow 0 = 1 :=
+  AddChar.map_zero_eq_one ZMod.stdAddChar
 
-theorem omega3_cubed : omega3 ^ 3 = 1 := by
-  have hs : Real.sqrt 3 * Real.sqrt 3 = 3 := Real.mul_self_sqrt (by norm_num)
-  apply Complex.ext
-  · simp only [omega3, pow_three, Complex.mul_re, Complex.mul_im, Complex.one_re]
-    nlinarith [hs]
-  · simp only [omega3, pow_three, Complex.mul_re, Complex.mul_im, Complex.one_im]
-    calc
-      -1 / 2 * (-1 / 2 * (Real.sqrt 3 / 2) + Real.sqrt 3 / 2 * (-1 / 2)) +
-          Real.sqrt 3 / 2 * (-1 / 2 * (-1 / 2) - Real.sqrt 3 / 2 * (Real.sqrt 3 / 2))
-        = (3 - Real.sqrt 3 * Real.sqrt 3) * (Real.sqrt 3 / 8) := by ring
-      _ = 0 := by rw [hs]; ring
-
-/-- Center character `k ↦ ω^(k.val)` on `ZMod 3`. -/
-noncomputable def omega3Pow (k : ZMod 3) : ℂ :=
-  omega3 ^ k.val
-
-theorem omega3Pow_zero : omega3Pow 0 = 1 := by
-  simp [omega3Pow]
-
-theorem omega3Pow_conj_mul (k : ZMod 3) : star (omega3Pow k) * omega3Pow k = 1 := by
-  unfold omega3Pow
-  change (starRingEnd ℂ) (omega3 ^ k.val) * omega3 ^ k.val = 1
-  rw [map_pow]
-  change star omega3 ^ k.val * omega3 ^ k.val = 1
-  rw [← mul_pow, omega3_conj_mul, one_pow]
-
-theorem omega3Pow_cubed (k : ZMod 3) : omega3Pow k ^ 3 = 1 := by
-  unfold omega3Pow
-  rw [← pow_mul, mul_comm, pow_mul, omega3_cubed, one_pow]
-
-theorem omega3Pow_add (a b : ZMod 3) : omega3Pow (a + b) = omega3Pow a * omega3Pow b := by
-  unfold omega3Pow
-  rw [← pow_add]
-  have hmod : (a + b).val + 3 * ((a.val + b.val) / 3) = a.val + b.val := by
-    rw [ZMod.val_add]
-    exact Nat.mod_add_div (a.val + b.val) 3
-  rw [← hmod, pow_add, pow_mul, omega3_cubed, one_pow, mul_one]
-
-private theorem omega3_sq_re : (omega3 ^ 2).re = -1 / 2 := by
-  have hs : Real.sqrt 3 * Real.sqrt 3 = 3 := Real.mul_self_sqrt (by norm_num)
-  simp only [omega3, pow_two, Complex.mul_re]
-  nlinarith [hs]
+theorem omega3Pow_add (a b : ZMod 3) : omega3Pow (a + b) = omega3Pow a * omega3Pow b :=
+  AddChar.map_add_eq_mul ZMod.stdAddChar a b
 
 theorem omega3Pow_eq_one_iff (k : ZMod 3) : omega3Pow k = 1 ↔ k = 0 := by
   constructor
   · intro hk
-    fin_cases k
-    · rfl
-    · exfalso
-      have hre : (omega3 ^ (1 : ℕ)).re = (1 : ℂ).re := congrArg Complex.re hk
-      simp [omega3] at hre
-      norm_num at hre
-    · exfalso
-      have hre : (omega3 ^ (2 : ℕ)).re = (1 : ℂ).re := congrArg Complex.re hk
-      rw [omega3_sq_re, Complex.one_re] at hre
-      norm_num at hre
+    apply ZMod.injective_stdAddChar
+    rw [AddChar.map_zero_eq_one]
+    exact hk
   · rintro rfl
     exact omega3Pow_zero
 
-/-- Center element `ω^k I₃ ∈ SU(3)` for `k : ZMod 3`. -/
-noncomputable def centerPhase3 (k : ZMod 3) : SU3 :=
-  ⟨omega3Pow k • (1 : Matrix (Fin 3) (Fin 3) ℂ), by
-    rw [Matrix.mem_specialUnitaryGroup_iff, Matrix.mem_unitaryGroup_iff']
-    refine ⟨?_, ?_⟩
-    · rw [star_eq_conjTranspose, Matrix.conjTranspose_smul, Matrix.conjTranspose_one,
-        Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul, smul_smul,
-        omega3Pow_conj_mul, one_smul]
-    · rw [Matrix.det_smul, Fintype.card_fin, Matrix.det_one, mul_one, omega3Pow_cubed]⟩
+/-- Center element `exp(2πi k / 3) I₃ ∈ SU(3)` for `k : ZMod 3`, specializing `centerPhase 3`. -/
+noncomputable abbrev centerPhase3 (k : ZMod 3) : SU3 :=
+  centerPhase 3 k
 
-theorem centerPhase3_inv (k : ZMod 3) : (centerPhase3 k)⁻¹ = centerPhase3 (-k) := by
-  apply inv_eq_of_mul_eq_one_right
-  apply Subtype.ext
-  change (omega3Pow k • (1 : Matrix (Fin 3) (Fin 3) ℂ)) *
-      (omega3Pow (-k) • (1 : Matrix (Fin 3) (Fin 3) ℂ)) = 1
-  rw [Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul, smul_smul,
-    ← omega3Pow_add, add_neg_cancel, omega3Pow_zero, one_smul]
+theorem centerPhase3_inv (k : ZMod 3) : (centerPhase3 k)⁻¹ = centerPhase3 (-k) :=
+  centerPhase_inv 3 k
 
 /-! ## Section 3: 4D Periodic Hypercubic `SU(3)` Wilson Lattice Gauge Theory -/
 

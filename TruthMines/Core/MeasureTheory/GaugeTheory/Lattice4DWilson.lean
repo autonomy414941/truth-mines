@@ -46,6 +46,13 @@ theorem shiftSite_comm {L : Fin 4 → ℕ} (x : Site4D L) (μ ν : Fin 4) :
     rw [Function.update_of_ne (Ne.symm h), Function.update_of_ne h]
     exact Function.update_comm h _ _ x
 
+theorem val_shiftSite_self_of_lt {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    {x : Site4D L} {μ : Fin 4} (hlt : (x μ).val + 1 < L μ) :
+    ((shiftSite x μ) μ).val = (x μ).val + 1 := by
+  have hcast : (shiftSite x μ) μ = (((x μ).val + 1 : ℕ) : ZMod (L μ)) := by
+    simp [shiftSite]
+  rw [hcast, ZMod.val_natCast_of_lt hlt]
+
 /-- Directed links `(x, μ)` of the 4D torus. -/
 abbrev Link4D (L : Fin 4 → ℕ) := Site4D L × Fin 4
 
@@ -178,48 +185,55 @@ theorem boltzmannWeight_pos {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)
     0 < boltzmannWeight β U :=
   Real.exp_pos _
 
+/-- Uniform pointwise bound on `|wilsonAction β U|` across all finite-lattice configurations. -/
+theorem abs_wilsonAction_le {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (β : ℝ) (U : GaugeConfig N L) :
+    |wilsonAction β U| ≤ |β| * (2 * (Fintype.card (Plaquette4D L) : ℝ)) := by
+  have hsum_bound : |∑ p : Plaquette4D L,
+      (1 - ((plaquetteHolonomy U p).1.trace.re) / (N : ℝ))| ≤
+      2 * (Fintype.card (Plaquette4D L) : ℝ) := by
+    calc
+      |∑ p : Plaquette4D L, (1 - ((plaquetteHolonomy U p).1.trace.re) / (N : ℝ))|
+          ≤ ∑ p : Plaquette4D L,
+              |1 - ((plaquetteHolonomy U p).1.trace.re) / (N : ℝ)| :=
+            Finset.abs_sum_le_sum_abs _ _
+      _ ≤ ∑ _p : Plaquette4D L, (2 : ℝ) := by
+            refine Finset.sum_le_sum fun p _ => ?_
+            by_cases hN0 : N = 0
+            · subst hN0; norm_num
+            · have hNr : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr (Nat.pos_of_ne_zero hN0)
+              have habs : |((plaquetteHolonomy U p).1.trace.re) / (N : ℝ)| ≤ 1 := by
+                rw [abs_div, abs_of_pos hNr, div_le_one hNr]
+                exact abs_re_trace_le_dim_of_mem_unitaryGroup
+                  ((Matrix.mem_specialUnitaryGroup_iff.mp (plaquetteHolonomy U p).2).1)
+              have htri := abs_sub (1 : ℝ) (((plaquetteHolonomy U p).1.trace.re) / (N : ℝ))
+              norm_num at htri
+              linarith
+      _ = 2 * (Fintype.card (Plaquette4D L) : ℝ) := by
+            simp [mul_comm (2 : ℝ)]
+  unfold wilsonAction
+  rw [abs_mul]
+  exact mul_le_mul_of_nonneg_left hsum_bound (abs_nonneg β)
+
+theorem exp_neg_le_boltzmannWeight {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (β : ℝ) (U : GaugeConfig N L) :
+    Real.exp (- (|β| * (2 * (Fintype.card (Plaquette4D L) : ℝ)))) ≤ boltzmannWeight β U := by
+  unfold boltzmannWeight
+  exact Real.exp_le_exp.mpr (neg_le_neg ((le_abs_self _).trans (abs_wilsonAction_le β U)))
+
+theorem boltzmannWeight_le_exp {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (β : ℝ) (U : GaugeConfig N L) :
+    boltzmannWeight β U ≤ Real.exp (|β| * (2 * (Fintype.card (Plaquette4D L) : ℝ))) := by
+  unfold boltzmannWeight
+  have h := (abs_le.mp (abs_wilsonAction_le β U)).1
+  exact Real.exp_le_exp.mpr (by linarith)
+
 /-- Partition function `Z_{N, L}(β) = ∫ exp(-S_W(β, U)) dμ_Haar(U)`. -/
 noncomputable def partitionFunction (N : ℕ) (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)] (β : ℝ) : ℝ :=
   ∫ U : GaugeConfig N L, boltzmannWeight β U ∂(configHaar N L)
 
 theorem partitionFunction_pos (N : ℕ) (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)] (β : ℝ) :
     0 < partitionFunction N L β := by
-  have hbound : ∀ U : GaugeConfig N L,
-      Real.exp (- (|β| * (2 * (Fintype.card (Plaquette4D L) : ℝ)))) ≤ boltzmannWeight β U := by
-    intro U
-    unfold boltzmannWeight
-    apply Real.exp_le_exp.mpr
-    rw [neg_le_neg_iff]
-    have hsum_bound : |∑ p : Plaquette4D L,
-        (1 - ((plaquetteHolonomy U p).1.trace.re) / (N : ℝ))| ≤
-        2 * (Fintype.card (Plaquette4D L) : ℝ) := by
-      calc
-        |∑ p : Plaquette4D L, (1 - ((plaquetteHolonomy U p).1.trace.re) / (N : ℝ))|
-            ≤ ∑ p : Plaquette4D L,
-                |1 - ((plaquetteHolonomy U p).1.trace.re) / (N : ℝ)| :=
-              Finset.abs_sum_le_sum_abs _ _
-        _ ≤ ∑ _p : Plaquette4D L, (2 : ℝ) := by
-              refine Finset.sum_le_sum fun p _ => ?_
-              by_cases hN0 : N = 0
-              · subst hN0; norm_num
-              · have hNr : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr (Nat.pos_of_ne_zero hN0)
-                have habs : |((plaquetteHolonomy U p).1.trace.re) / (N : ℝ)| ≤ 1 := by
-                  rw [abs_div, abs_of_pos hNr, div_le_one hNr]
-                  exact abs_re_trace_le_dim_of_mem_unitaryGroup
-                    ((Matrix.mem_specialUnitaryGroup_iff.mp (plaquetteHolonomy U p).2).1)
-                have htri := abs_sub (1 : ℝ) (((plaquetteHolonomy U p).1.trace.re) / (N : ℝ))
-                norm_num at htri
-                linarith
-        _ = 2 * (Fintype.card (Plaquette4D L) : ℝ) := by
-              simp [mul_comm (2 : ℝ)]
-    calc
-      wilsonAction β U ≤ |wilsonAction β U| := le_abs_self _
-      _ = |β| * |∑ p : Plaquette4D L,
-            (1 - ((plaquetteHolonomy U p).1.trace.re) / (N : ℝ))| := by
-            unfold wilsonAction
-            exact abs_mul _ _
-      _ ≤ |β| * (2 * (Fintype.card (Plaquette4D L) : ℝ)) :=
-            mul_le_mul_of_nonneg_left hsum_bound (abs_nonneg β)
   set c : ℝ := Real.exp (- (|β| * (2 * (Fintype.card (Plaquette4D L) : ℝ))))
   have hc_pos : 0 < c := Real.exp_pos _
   have hint : Integrable (fun U : GaugeConfig N L => boltzmannWeight β U) (configHaar N L) :=
@@ -230,7 +244,7 @@ theorem partitionFunction_pos (N : ℕ) (L : Fin 4 → ℕ) [∀ μ, NeZero (L �
       simp [Measure.real, measure_univ]
     rw [← hc_int]
     unfold partitionFunction
-    exact integral_mono (integrable_const c) hint hbound
+    exact integral_mono (integrable_const c) hint (exp_neg_le_boltzmannWeight β)
   exact lt_of_lt_of_le hc_pos hle
 
 /-- Real-valued 4D Wilson Gibbs expectation `⟨F⟩_{N, L, β}`. -/

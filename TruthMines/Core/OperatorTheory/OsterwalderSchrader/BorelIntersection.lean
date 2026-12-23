@@ -16,6 +16,8 @@ noncomputable section
 namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.BorelResolution
 
 open MeasureTheory SpacetimeSpectrum Filter
+open TruthMines.Core.OperatorTheory.OsterwalderSchrader (continuousL2Multiplier continuousL2Multiplier_ae
+  continuousL2Multiplier_toLp)
 open scoped Topology ENNReal
 
 variable {K H : Type*} [MetricSpace K] [CompactSpace K] [MeasurableSpace K] [BorelSpace K]
@@ -36,9 +38,9 @@ private theorem cut_ae (μ : Measure K) [IsFiniteMeasure μ] (b : Event K) (v : 
   exact hk.trans (congrArg (· * v k) he)
 
 private theorem cut_test (μ : Measure K) [IsFiniteMeasure μ] (c : Event K) (g : C(K,ℂ)) :
-    cut μ c (ContinuousMap.toLp 2 μ ℂ g) = multiplier μ g (indicatorVector μ c) := by
+    cut μ c (ContinuousMap.toLp 2 μ ℂ g) = continuousL2Multiplier μ g (indicatorVector μ c) := by
   apply Lp.ext
-  filter_upwards [cut_ae μ c (ContinuousMap.toLp 2 μ ℂ g),multiplier_ae μ g (indicatorVector μ c),
+  filter_upwards [cut_ae μ c (ContinuousMap.toLp 2 μ ℂ g),continuousL2Multiplier_ae μ g (indicatorVector μ c),
     ContinuousMap.coeFn_toLp (p:=2) μ (𝕜:=ℂ) g,indicatorVector_ae μ c] with k ha hb hf hi
   rw [ha,hb,hf,hi,mul_comm]
 
@@ -53,17 +55,17 @@ private theorem cut_indicator (μ : Measure K) [IsFiniteMeasure μ] (b c : Event
 
 private theorem stateEmbedding_multiply (Φ : Rep) (x : H) (g : C(K,ℂ))
     (z : Lp ℂ 2 (vectorMeasure Φ x)) :
-    stateEmbedding Φ x (multiplier (vectorMeasure Φ x) g z) = Φ g (stateEmbedding Φ x z) := by
+    stateEmbedding Φ x (continuousL2Multiplier (vectorMeasure Φ x) g z) = Φ g (stateEmbedding Φ x z) := by
   let μ := vectorMeasure Φ x
   let W := stateEmbedding Φ x
   have d : Dense (Set.range (ContinuousMap.toLp 2 μ ℂ : C(K,ℂ) →L[ℂ] Lp ℂ 2 μ)) :=
     ContinuousMap.toLp_denseRange ℂ μ ℂ (by norm_num)
-  refine d.induction (P := fun z => W (multiplier μ g z) = Φ g (W z)) ?_ ?_ z
+  refine d.induction (P := fun z => W (continuousL2Multiplier μ g z) = Φ g (W z)) ?_ ?_ z
   · rintro _ ⟨f,rfl⟩
-    rw [multiplier_toLp]
+    rw [continuousL2Multiplier_toLp]
     simp only [W,μ,stateEmbedding_test,map_mul]
     rfl
-  · exact isClosed_eq (W.continuous.comp (multiplier μ g).continuous) ((Φ g).continuous.comp W.continuous)
+  · exact isClosed_eq (W.continuous.comp (continuousL2Multiplier μ g).continuous) ((Φ g).continuous.comp W.continuous)
 
 /-- Multiplication of the global event operators corresponds to intersection for
 every observable simultaneously, not just diagonal matrix elements in one sector. -/

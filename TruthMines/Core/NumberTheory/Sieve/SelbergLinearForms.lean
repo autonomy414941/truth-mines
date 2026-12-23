@@ -168,7 +168,7 @@ private lemma sum_moebius_divisors_dvd_dvd {P l m : ℕ} (hP : Squarefree P) (hm
       · rfl
 
 /-- Truncated Selberg main-term denominator `S(z) := ∑_{l ∣ P, l ≤ z} g(l)`. -/
-def selbergSum (s : BoundingSieve) (z : ℕ) : ℝ :=
+@[expose] def selbergSum (s : BoundingSieve) (z : ℕ) : ℝ :=
   ∑ l ∈ s.prodPrimes.divisors.filter (fun l ↦ l ≤ z), s.selbergTerms l
 
 /-- Optimal cutoff-$z$ Selberg $\Lambda^2$-sieve weight $w_z(d)$. -/
@@ -398,7 +398,8 @@ theorem siftedSum_le_div_selbergSum_add (s : BoundingSieve) {z : ℕ} (hz : 1 �
 def linearFormSolutionCount (g : ℕ) (a b : Fin g → ℤ) (m : ℕ) : ℕ :=
   ((Finset.range m).filter fun n : ℕ ↦ (∏ i : Fin g, (a i * ↑n + b i)) % ↑m = 0).card
 
-private lemma linearFormSolutionCount_eq_card_zmod (g : ℕ) (a b : Fin g → ℤ) (m : ℕ) [NeZero m] :
+/-- `ρ(m)` counts the roots of `∏_i (a_i x + b_i)` in `ZMod m`. -/
+lemma linearFormSolutionCount_eq_card_zmod (g : ℕ) (a b : Fin g → ℤ) (m : ℕ) [NeZero m] :
     linearFormSolutionCount g a b m = (Finset.univ.filter
       fun x : ZMod m ↦ ∏ i : Fin g, ((a i : ZMod m) * x + (b i : ZMod m)) = 0).card := by
   rw [linearFormSolutionCount]
@@ -550,6 +551,21 @@ def linearFormsBoundingSieve (g : ℕ) (a b : Fin g → ℤ) (y : ℝ) (P : ℕ)
   nu_lt_one_of_prime p hp hpP := by
     simp only [linearFormNu, ArithmeticFunction.coe_mk, hp.ne_zero, ↓reduceIte]
     rw [div_lt_one (by exact_mod_cast hp.pos)]; exact_mod_cast hlt p hp hpP
+
+/-- The sifting primes of the linear-forms sieve are the prime factors of `P`. -/
+lemma linearFormsBoundingSieve_prodPrimes (g : ℕ) (a b : Fin g → ℤ) (y : ℝ) (P : ℕ)
+    (hP : Squarefree P) (hpos : ∀ p, p.Prime → p ∣ P → 0 < linearFormSolutionCount g a b p)
+    (hlt : ∀ p, p.Prime → p ∣ P → linearFormSolutionCount g a b p < p) :
+    (linearFormsBoundingSieve g a b y P hP hpos hlt).prodPrimes = P := by
+  rfl
+
+/-- The density of the linear-forms sieve at `d ≠ 0` is `ρ(d) / d`. -/
+lemma linearFormsBoundingSieve_nu_apply (g : ℕ) (a b : Fin g → ℤ) (y : ℝ) (P : ℕ)
+    (hP : Squarefree P) (hpos : ∀ p, p.Prime → p ∣ P → 0 < linearFormSolutionCount g a b p)
+    (hlt : ∀ p, p.Prime → p ∣ P → linearFormSolutionCount g a b p < p) {d : ℕ} (hd : d ≠ 0) :
+    (linearFormsBoundingSieve g a b y P hP hpos hlt).nu d =
+      (linearFormSolutionCount g a b d : ℝ) / d := by
+  simp [linearFormsBoundingSieve, linearFormNu, hd]
 
 private lemma sum_filter_image_card_eq (s : Finset ℕ) (F : ℕ → ℕ) (Q : ℕ → Prop)
     [DecidablePred Q] :
@@ -706,7 +722,8 @@ private lemma sum_inv_primeFactors_subset_le {S : Finset ℕ} (hS : ∀ p ∈ S,
     inv_eq_one_div (1 - (p : ℝ)⁻¹)]
   exact div_le_div_of_nonneg_right (sub_le_self 1 (by positivity)) (sub_nonneg.mpr hlt.le)
 
-private lemma linearFormSolutionCount_one_eq_one_of_coprime {q m : ℕ} (hm : 1 ≤ m)
+/-- A single form `q n + a` has exactly one root modulo `m` when `m` is coprime to `q`. -/
+lemma linearFormSolutionCount_one_eq_one_of_coprime {q m : ℕ} (hm : 1 ≤ m)
     (hcop : m.Coprime q) (a : ℤ) :
     linearFormSolutionCount 1 (fun _ ↦ (q : ℤ)) (fun _ ↦ a) m = 1 := by
   have : NeZero m := ⟨by omega⟩

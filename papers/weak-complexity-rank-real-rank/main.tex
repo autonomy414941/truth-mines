@@ -1,0 +1,853 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{upquote}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{cite}
+\usepackage{needspace}
+\usepackage{xurl}
+\usepackage[hidelinks,
+  pdftitle={Weak Complexity Rank One Does Not Imply Real Rank Zero: Resolution of a Question of Jaime and Willett},
+  pdfauthor={},
+  pdfsubject={math.OA; MSC 46L05, 46L35, 46L85, 68V20}
+]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Tcal}{\mathcal{T}}
+\newcommand{\Pcal}{\mathcal{P}}
+\newcommand{\Acal}{\mathcal{A}}
+\newcommand{\bd}{\operatorname{bd}}
+\newcommand{\ev}{\operatorname{ev}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\const}{\operatorname{const}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\code}[1]{{\small\nolinkurl{#1}}}
+\newcommand{\lean}[1]{{\scriptsize\nolinkurl{#1}}}
+
+\title{\bfseries Weak Complexity Rank One Does Not Imply\\
+Real Rank Zero: Resolution of a Question of\\
+Jaime and Willett}
+
+\author{%
+  Human sponsor and submitter: Toru Tanaka\thanks{%
+    \textbf{Provenance, authorship, and verification disclosure.}
+    Human sponsor, project administrator, and submitter.
+    No human authorship of the mathematical proof, Lean~4 formalization, or exposition is claimed, and none of the technical content has been verified or understood by a human at submission time.
+    AI systems (OpenAI Codex, Anthropic Claude, and Google Gemini) were used across proof discovery, Lean~4 formalization, manuscript drafting, and independent cross-vendor pre-submission auditing.
+    The main theorem and the supporting results required for its proof in Sections~\ref{sec:intervals}--\ref{sec:main-proof} are machine-checked in Lean~4 (\texttt{leanprover/lean4:v4.35.0}, Mathlib \texttt{v4.35.0}) against the pinned repository snapshot \nolinkurl{88875b2b997f7febbac8cdff872bd9d97123bb6b} at \url{https://github.com/tomato414941/truth-mines/tree/88875b2b997f7febbac8cdff872bd9d97123bb6b/TruthMines/WeakComplexityRankRealRank} using only the standard Lean axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), with zero external certificates, zero \texttt{native\_decide}, and zero \texttt{sorry}; Section~\ref{sec:formalization} documents the exact formal scope and theorem correspondence.
+    This manuscript is released under CC~BY~4.0; the repository source code is released under the MIT license.}%
+  \\
+  \small ORCID: \nolinkurl{0009-0000-1892-9641}%
+}
+
+\date{\vspace{-0.6em}December 2026\vspace{-1.6em}}
+
+\begin{document}
+\maketitle
+\vspace{-1.2em}
+
+\begin{abstract}
+We construct a separable unital $C^*$-algebra of weak complexity rank at most one that does not have real rank zero. This resolves in the negative the weak complexity rank half of Question~6.5 of Jaime and Willett (\emph{M\"unster J.\ Math.}\ 16, 2023), which remained open after An and Liu (\texttt{arXiv:2608.12089}) proved that complexity rank at most one implies real rank zero. In particular, simplicity cannot be omitted from Jaime and Willett's theorem that every simple separable unital $C^*$-algebra of weak complexity rank at most one has real rank zero, and real rank zero is not necessary for weak complexity rank at most one.
+
+The example is built as the norm closure of the $*$-algebra of eventually coherent sequences in a tower of matrix-valued interval algebras $A(W_n, P_n) \subseteq C([0,1], M_{K_n}(\C))$ whose endpoints are block diagonal for a decomposition $K_n = P_n \sqcup P_n^c$ and share a common block on $P_n^c$ after a coordinate permutation $W_n$. At stage $n$, the connecting homomorphism replicates a path into $v + 1$ forward and $v$ backward copies ($v = n + 1$), each subdivided into two halves, with endpoint matching designed so that the free end block determinant sign product is raised to the odd power $2v + 1$. Consequently, the coordinate path $t \mapsto 2t - 1$ in $A_0 = C[0,1]$ generates a self-adjoint limit element that cannot be approximated within distance $1/2$ by an invertible self-adjoint element, ruling out real rank zero. On the other hand, because each connecting map halves distances along $[0,1]$, coherent paths have vanishing oscillation, and a constant diagonal partition of unity with weights $i/v$ together with a product of two explicit unitary rotation paths approximates the stage-$(n+1)$ image by two finite-dimensional subalgebras of $A_{n+1}$, yielding weak complexity rank at most one. The complete proof of the main theorem is formally verified in Lean~4 across 6 modules (1,850 lines), depending solely on Mathlib.
+\end{abstract}
+
+\smallskip
+\noindent\textbf{Keywords:} $C^*$-algebra, weak complexity rank, complexity rank, real rank zero, interval algebra, Lean~4 formal verification.\\
+\noindent\textbf{MSC 2020:} 46L05 (primary); 46L35, 46L85, 68V20.
+
+%======================================================================
+\section{Introduction}
+\label{sec:intro}
+%======================================================================
+
+Motivated by the Universal Coefficient Theorem (UCT) problem for separable nuclear $C^*$-algebras, Willett and Yu~\cite{WillettYu2024} introduced the notion of \emph{decomposability} and \emph{finite complexity} for unital $C^*$-algebras. Roughly speaking, a unital $C^*$-algebra has complexity rank at most one if, locally and up to arbitrary tolerance, it can be cut by an approximately central positive contraction into two finite-dimensional unital $C^*$-subalgebras whose intersection is well behaved. Dropping the compatibility conditions on the intersection, Jaime and Willett~\cite{JaimeWillett2023} introduced \emph{weak complexity rank}, a property that may be viewed as two-colored local finite-dimensionality and that closely parallels Winter and Zacharias's nuclear dimension~\cite{WinterZacharias2010}.
+
+\begin{definition}[Weak complexity rank at most one {\cite[Definition~1.3]{JaimeWillett2023}}]
+\label{def:wcr}
+A unital $C^*$-algebra $A$ has \emph{weak complexity rank at most one} if for every finite subset $X \subseteq A$ and every $\varepsilon > 0$ there exist finite-dimensional unital $C^*$-subalgebras $C, D \subseteq A$ (each containing $1_A$) and a positive contraction $h \in A$ (that is, $h = k^* k$ for some $k \in A$ and $\|h\| \le 1$) such that for every $x \in X$:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em,itemsep=2pt]
+  \item $\|hx - xh\| < \varepsilon$;
+  \item there exists $c \in C$ with $\|hx - c\| < \varepsilon$;
+  \item there exists $d \in D$ with $\|(1_A - h)x - d\| < \varepsilon$.
+\end{enumerate}
+\end{definition}
+
+\begin{definition}[Real rank zero {\cite[Theorem~2.6]{BrownPedersen1991}; see also \cite[Definition~3.1]{JaimeWillett2023}}]
+\label{def:rrz}
+A unital $C^*$-algebra $A$ has \emph{real rank zero} if the self-adjoint elements of $A$ with finite spectrum are norm-dense in the set of all self-adjoint elements of $A$: for every self-adjoint $a \in A$ and every $\varepsilon > 0$, there exists a self-adjoint $b \in A$ such that $\sigma_A(b)$ is finite and $\|a - b\| < \varepsilon$.
+\end{definition}
+
+Jaime and Willett~\cite[Theorem~3.2]{JaimeWillett2023} proved that a separable unital $C^*$-algebra with real rank zero and nuclear dimension at most one has weak complexity rank at most one; conversely, every separable unital $C^*$-algebra of weak complexity rank at most one has nuclear dimension at most one, and if it is additionally \emph{simple}, then it has real rank zero~\cite[Theorem~3.2 and Proposition~3.11]{JaimeWillett2023} (numbered Proposition~3.9 in \texttt{arXiv:2205.04704}). Observing that it was unknown whether simplicity and separability could be dropped (see also~\cite[Remark~3.17]{JaimeWillett2023}, numbered Remark~3.15 in \texttt{arXiv:2205.04704}), Jaime and Willett posed the following open problem~\cite[Question~6.5]{JaimeWillett2023}:
+\begin{quote}
+  \emph{``Does (weak) complexity rank at most one imply real rank zero in general?''}
+\end{quote}
+This question has two halves. For \emph{complexity rank}, An and Liu~\cite[Theorem~4.1]{AnLiu2026} proved that every unital $C^*$-algebra of complexity rank at most one indeed has real rank zero (yielding, in particular, real rank zero for the uniform Roe algebra $C_u^*(|\mathbb{Z}|)$; see~\cite[Corollary~4.7]{AnLiu2026}). At the same time, they noted explicitly in~\cite[Remark~4.2]{AnLiu2026}: \emph{``Whether weak complexity rank one implies real rank zero remains open.''}
+
+In this paper we settle the remaining half of Question~6.5 in the negative.
+
+\begin{theorem}[Main Theorem]
+\label{thm:main}
+There exists a separable unital $C^*$-algebra $A$ of weak complexity rank at most one that does not have real rank zero.
+\end{theorem}
+
+\begin{remark}[Consequences and scope]
+\label{rem:consequences}
+Combining Theorem~\ref{thm:main} with the results of~\cite{JaimeWillett2023,AnLiu2026} yields several immediate structural consequences (these paper-level deductions rely on external literature and are not separately formalized in Lean~4; see Section~\ref{sec:formalization}):
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em,itemsep=2pt]
+  \item \emph{Simplicity is essential.} By~\cite[Theorem~3.2 and Proposition~3.11]{JaimeWillett2023}, simplicity cannot be removed from the implication ``weak complexity rank at most one implies real rank zero'' for separable unital $C^*$-algebras. In particular, the $C^*$-algebra $A$ constructed in Theorem~\ref{thm:main} is not simple (indeed, by construction it is an extension by the $c_0$-direct sum of the finite-dimensional endpoint algebras $E_n$).
+  \item \emph{Real rank zero is not necessary.} By~\cite[Theorem~3.2 and Remark~3.3]{JaimeWillett2023}, any separable unital $C^*$-algebra of weak complexity rank zero (equivalently, nuclear dimension zero or locally finite-dimensional) has real rank zero, and weak complexity rank at most one implies nuclear dimension at most one. Hence the algebra $A$ of Theorem~\ref{thm:main} has weak complexity rank \emph{exactly} one and nuclear dimension \emph{exactly} one, yet fails to have real rank zero; in particular, real rank zero is not a necessary condition for weak complexity rank at most one.
+  \item \emph{Separation from complexity rank one and relation to the UCT.} By~\cite[Theorem~4.1]{AnLiu2026}, any unital $C^*$-algebra of complexity rank at most one has real rank zero, so our algebra $A$ has weak complexity rank one without having complexity rank at most one. This provides a non-simple separation between weak complexity rank one and complexity rank one, distinct from the simple Kirchberg-algebra examples with torsion in $K_1$ of~\cite[Corollary~4.2]{JaimeWillett2023}. Because the UCT for all separable nuclear $C^*$-algebras is equivalent to equality of weak complexity rank and complexity rank on unital Kirchberg algebras with zero $K$-theory~\cite[Theorem~1.7]{WillettYu2024}, \cite[Theorem~1.4 and Corollary~3.9]{JaimeWillett2023}, the non-simple algebra constructed here does not decide any case of the UCT problem.
+\end{enumerate}
+\end{remark}
+
+\subsection{Overview of the Construction}
+\label{sec:overview}
+
+The algebra $A$ is built in five elementary steps, requiring no classification machinery, no $K$-theory, and no deep structure theorems.
+
+\begin{enumerate}[label=\textbf{Step \arabic*.},leftmargin=4.2em,itemsep=3pt]
+  \item \emph{Matched-end interval algebras and connecting maps} (Section~\ref{sec:intervals}). For a finite index set $K$, a permutation $W$ of $K$, and a subset $P \subseteq K$, we consider the $C^*$-subalgebra $A(W,P) \subseteq C([0,1], M_K(\C))$ of continuous matrix-valued paths $g$ such that $g(0)$ and the coordinate-permuted endpoint $\tau_W(g(1))$ are block diagonal with respect to $K = P \sqcup P^c$ and agree on the complement $P^c$, while remaining independent on $P$. For each integer multiplicity $v \ge 1$, a connecting unital $*$-homomorphism $\Phi_v : A(W,P) \to A(W',P')$ replaces a path $g$ by a block-diagonal path comprising $v + 1$ forward copies and $v$ backward copies of $g$, each subdivided into two half-length segments. Because every segment traverses $[0,1]$ at speed $1/2$, if $|s - t| \le \eta$ keeps $\|g(s) - g(t)\| \le \delta$, then $|s - t| \le 2\eta$ keeps $\|\Phi_v(g)(s) - \Phi_v(g)(t)\| \le \delta$.
+
+  \item \emph{Determinant sign obstruction} (Section~\ref{sec:sign}). For a self-adjoint path $g \in A(W,P)$ whose values $g(s)$ are invertible for all $s \in [0,1]$, continuity of the real-valued determinant forces $\det g(0)$ and $\det g(1)$ to have the same sign. Because the blocks of $g(0)$ and $\tau_W(g(1))$ on $P^c$ coincide, their determinants on the free block $P$ must also have the same sign. On the other hand, if a self-adjoint path $a \in A(W,P)$ has self-adjoint involutions on the $P$-blocks at both endpoints whose determinant product equals $-1$, then $\Phi_v$ preserves this property because $(v+1) + v = 2v + 1$ is odd. Consequently, no self-adjoint path of invertible matrices in $A(W_n, P_n)$ can lie strictly within distance $1$ of the $n$-th image of $a_0(t) = 2t - 1$ at both endpoints.
+
+  \item \emph{Two-color approximate decomposition of one connecting map} (Section~\ref{sec:decomposition}). Assign weight $i/v$ to the $i$-th forward copy ($0 \le i \le v$) and to the $i$-th backward copy ($1 \le i \le v$), forming a constant diagonal positive contraction $h_v \in A(W',P')$ that commutes exactly with $\Phi_v(g)$. When $g$ has oscillation at most $\delta$ on $[0,1]$:
+  \begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+    \item $h_v \Phi_v(g)$ lies within $\delta$ of a constant path in $A(W', P')$, since the $i$-th forward and backward copies have equal weights and the unmatched copy $i = 0$ has weight $0$;
+    \item $(1 - h_v)\Phi_v(g)$ lies within $2\delta + \|g(0)\|/v$ of $U_v c U_v^* \in A(W', P')$ for a constant matrix $c$ and a fixed unitary path $U_v$ independent of $g$, obtained as the product of two explicit trigonometric unitary paths, each joining the identity to $\mathrm{i}$ times a slot involution. Here the $r$-th backward copy is paired with forward copy $r - 1$ (whose weights differ by $1/v$), and the unmatched copy $i = v$ has coweight $0$.
+  \end{itemize}
+
+  \item \emph{Limit algebra of eventually coherent sequences} (Section~\ref{sec:limit}). Rather than taking the ordinary inductive limit directly, we embed the sequence of endpoint algebras $E_n = M_{K_n}(\C) \oplus M_{K_n}(\C)$ into the bounded product $\Pcal = \ell^\infty(\N, (E_n)_{n \ge 0})$ and define $\Acal \subseteq \Pcal$ as the norm closure of the $*$-subalgebra of sequences that eventually agree with $\ev_{W_n}(G_n)$ for all $n \ge N$, where $(G_m)_{m \ge N}$ is a sequence coherent from an arbitrary starting stage $N$ (satisfying $G_m \in A(W_m, P_m)$ and $G_{m+1} = \Phi_{m+1}(G_m)$ for all $m \ge N$). This ambient realization keeps all norm estimates and finite-dimensional tail subalgebras completely concrete: any unital $*$-subalgebra $C \subseteq A_N$ on which $\ev_{W_N}$ is injective lifts to a finite-dimensional unital $C^*$-subalgebra of $\Acal$.
+
+  \item \emph{Completion of the proof} (Section~\ref{sec:main-proof}). Starting from $A_0 = C([0,1], \C)$ with multiplicity $v = n + 1$ at stage $n$, uniform continuity on $[0,1]$ and the step-size doubling property drive the oscillation of every coherent path to $0$, while $1/v \to 0$. Hence the tower is decomposable, so $\Acal$ is separable and has weak complexity rank at most one. Conversely, if $\Acal$ had real rank zero, then the self-adjoint element generated by $t \mapsto 2t - 1$ could be approximated within $1/2$ by an invertible self-adjoint element $c \in \Acal$, and hence by a self-adjoint coherent tail $G'$ whose stage-$M$ path $g = G'_M$ has small enough oscillation that $g(s)$ is invertible for every $s \in [0,1]$ while still staying within distance $1$ of the image of $2t - 1$ at both endpoints, contradicting Step~2.
+\end{enumerate}
+
+%======================================================================
+\section{Interval Algebras with Matched End Blocks}
+\label{sec:intervals}
+%======================================================================
+
+Write $I = [0,1]$ for the closed unit interval. For any finite set $K$, let $M_K = M_K(\C)$ denote the unital $C^*$-algebra of complex $K \times K$ matrices equipped with the $\ell^2$-operator norm, and let $C(I, M_K)$ denote the unital $C^*$-algebra of continuous functions $I \to M_K$ equipped with the supremum norm $\|g\| = \sup_{s \in I} \|g(s)\|$.
+
+\subsection{Diagonal projections, coordinate twists, and block diagonalization}
+
+For a finite set $K$ and a subset $P \subseteq K$ (equivalently, its indicator function $P : K \to \{0,1\}$), let $p_P \in M_K$ be the diagonal projection
+\[
+  p_P = \diag(\mathbf{1}_P), \qquad (p_P)_{i,j} = \begin{cases} 1 & \text{if } i = j \in P,\\ 0 & \text{otherwise.} \end{cases}
+\]
+Clearly $p_P^2 = p_P = p_P^*$ and $\|p_P\| \le 1$, with $p_\emptyset = 0$.
+
+For a permutation $W \in \operatorname{Sym}(K)$, define the unital $*$-automorphism $\tau_W : M_K \to M_K$ by
+\[
+  \tau_W(M)_{i,j} = M_{W(i), W(j)} \qquad (i, j \in K).
+\]
+Then $\tau_{W^{-1}} \circ \tau_W = \id_{M_K}$, $\det(\tau_W(M)) = \det(M)$ for all $M \in M_K$, and
+\begin{equation}
+  \label{eq:tw-pr}
+  \tau_W(p_P) = p_{W^{-1}(P)},
+\end{equation}
+where $W^{-1}(P) = \{k \in K : W(k) \in P\}$ (whose indicator is $\mathbf{1}_P \circ W$). In particular, $\tau_{W^{-1}}(p_P) = p_{W(P)}$, where $W(P) = \{k \in K : W^{-1}(k) \in P\}$.
+
+For finite sets $K$ and $S$, define the unital $*$-homomorphism $\bd : \prod_{\sigma \in S} M_K \to M_{K \times S}$ sending a family $M = (M_\sigma)_{\sigma \in S}$ to the block-diagonal matrix
+\[
+  \bd(M)_{(i,\sigma),(j,\tau)} = \begin{cases} (M_\sigma)_{i,j} & \text{if } \sigma = \tau,\\ 0 & \text{if } \sigma \neq \tau. \end{cases}
+\]
+Because $\bd$ is a $*$-homomorphism between $C^*$-algebras, it is contractive (indeed isometric): if $\|M_\sigma\| \le r$ for all $\sigma \in S$ with $r \ge 0$, then $\|\bd(M)\| \le r$. Moreover, $\bd$ is a linear map between finite-dimensional spaces, hence continuous.
+
+\subsection{The end algebra and the interval algebra}
+
+\begin{definition}[End algebra and interval algebra]
+\label{def:interval-algebra}
+Let $K$ be a finite set, $W \in \operatorname{Sym}(K)$, and $P \subseteq K$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em,itemsep=2pt]
+  \item The \emph{end algebra} $E(P) \subseteq M_K \oplus M_K$ is the unital $*$-subalgebra
+  \[
+    E(P) = \bigl\{(M, N) \in M_K \oplus M_K : p_P M = M p_P,\; p_P N = N p_P,\; (1 - p_P)M = (1 - p_P)N\bigr\}.
+  \]
+  \item The \emph{endpoint evaluation} $\ev_W : C(I, M_K) \to M_K \oplus M_K$ is the unital $*$-homomorphism
+  \[
+    \ev_W(g) = \bigl(g(0),\, \tau_W(g(1))\bigr).
+  \]
+  \item The \emph{interval algebra} $A(W, P) \subseteq C(I, M_K)$ is the unital $*$-subalgebra
+  \[
+    A(W, P) = \ev_W^{-1}\bigl(E(P)\bigr) = \bigl\{g \in C(I, M_K) : (g(0), \tau_W(g(1))) \in E(P)\bigr\}.
+  \]
+\end{enumerate}
+\end{definition}
+
+Geometrically, $g \in A(W, P)$ means that $g(0)$ and $\tau_W(g(1))$ are both block diagonal for the partition $K = P \sqcup P^c$ and share the same block on $P^c$, while their blocks on $P$ are unconstrained. Note that $E(\emptyset) = \{(M, M) : M \in M_K\}$ is the diagonal subalgebra.
+
+\begin{lemma}[Endpoint swap]
+\label{lem:swap-end}
+Let $W \in \operatorname{Sym}(K)$, $P \subseteq K$, and $M, N \in M_K$. If $(M, \tau_W(N)) \in E(P)$, then $(N, \tau_{W^{-1}}(M)) \in E(W(P))$.
+\end{lemma}
+
+\begin{proof}
+By assumption, $p_P M = M p_P$, $p_P \tau_W(N) = \tau_W(N) p_P$, and $(1 - p_P)M = (1 - p_P)\tau_W(N)$. Applying the $*$-automorphism $\tau_{W^{-1}}$ and using $\tau_{W^{-1}}(p_P) = p_{W(P)}$ from~\eqref{eq:tw-pr} together with $\tau_{W^{-1}} \circ \tau_W = \id_{M_K}$ yields $p_{W(P)} N = N p_{W(P)}$, $p_{W(P)} \tau_{W^{-1}}(M) = \tau_{W^{-1}}(M) p_{W(P)}$, and $(1 - p_{W(P)}) \tau_{W^{-1}}(M) = (1 - p_{W(P)}) N$.
+\end{proof}
+
+\subsection{The connecting map of multiplicity \texorpdfstring{$v$}{v}}
+
+Fix an integer $v \in \N$. Define the finite \emph{slot set} $\Sigma_v$ of cardinality $4v + 2$ to consist of $v + 1$ forward copies and $v$ backward copies, each split into a first half ($\epsilon = 0$) and a second half ($\epsilon = 1$):
+\[
+  \Sigma_v = \bigl\{(F_i, \epsilon) : 0 \le i \le v,\; \epsilon \in \{0,1\}\bigr\} \;\sqcup\; \bigl\{(B_r, \epsilon) : 1 \le r \le v,\; \epsilon \in \{0,1\}\bigr\}.
+\]
+We associate to each slot $\sigma \in \Sigma_v$ a continuous half-length reparametrization $\gamma_\sigma : I \to I$ defined by
+\begin{align*}
+  \gamma_{(F_i, 0)}(s) &= \frac{s}{2}, & \gamma_{(F_i, 1)}(s) &= \frac{1 + s}{2} \qquad (0 \le i \le v),\\
+  \gamma_{(B_r, 0)}(s) &= \frac{1 - s}{2}, & \gamma_{(B_r, 1)}(s) &= 1 - \frac{s}{2} \qquad (1 \le r \le v).
+\end{align*}
+Every $\gamma_\sigma$ contracts distances by an exact factor of $2$:
+\begin{equation}
+  \label{eq:dist-slot}
+  2\,|\gamma_\sigma(s) - \gamma_\sigma(t)| = |s - t| \qquad (\sigma \in \Sigma_v,\; s, t \in I).
+\end{equation}
+The endpoint values of $\gamma_\sigma$ are
+\begin{align*}
+  \gamma_{(F_i, 0)}(0) &= 0, & \gamma_{(F_i, 0)}(1) &= \tfrac{1}{2}, &
+  \gamma_{(F_i, 1)}(0) &= \tfrac{1}{2}, & \gamma_{(F_i, 1)}(1) &= 1,\\
+  \gamma_{(B_r, 0)}(0) &= \tfrac{1}{2}, & \gamma_{(B_r, 0)}(1) &= 0, &
+  \gamma_{(B_r, 1)}(0) &= 1, & \gamma_{(B_r, 1)}(1) &= \tfrac{1}{2}.
+\end{align*}
+
+Define the \emph{connecting homomorphism} $\Phi_v : C(I, M_K) \to C(I, M_{K \times \Sigma_v})$ by
+\[
+  \Phi_v(g)(s) = \bd\bigl(g(\gamma_\sigma(s))\bigr)_{\sigma \in \Sigma_v} \qquad (g \in C(I, M_K),\; s \in I).
+\]
+Because $\bd$ is a continuous unital $*$-homomorphism and each $\gamma_\sigma$ is continuous, $\Phi_v$ is a unital $*$-homomorphism (hence contractive).
+
+To specify the next interval algebra $A(W', P')$ on the product index set $K \times \Sigma_v$, define a permutation $\pi_v \in \operatorname{Sym}(\Sigma_v)$ by
+\begin{align*}
+  \pi_v(F_0, 0) &= (F_0, 1), & \pi_v(F_0, 1) &= (F_0, 0),\\
+  \pi_v(F_r, 0) &= (F_r, 1), & \pi_v(F_r, 1) &= (B_r, 1),\\
+  \pi_v(B_r, 1) &= (B_r, 0), & \pi_v(B_r, 0) &= (F_r, 0) \qquad (1 \le r \le v).
+\end{align*}
+Thus $\pi_v$ decomposes into the $2$-cycle $\bigl((F_0,0),(F_0,1)\bigr)$ and, for each $1 \le r \le v$, the $4$-cycle $\bigl((F_r,0),\allowbreak (F_r,1),\allowbreak (B_r,1),\allowbreak (B_r,0)\bigr)$. Define the slot twists $W_\sigma \in \operatorname{Sym}(K)$ and slot subsets $P_\sigma \subseteq K$ by
+\begin{align*}
+  W_{(F_i, 0)} &= W, & W_{(B_r, 1)} &= W^{-1}, & W_{(F_i, 1)} &= W_{(B_r, 0)} = \id_K,\\
+  P_{(F_i, 0)} &= P, & P_{(B_r, 1)} &= W(P), & P_{(F_i, 1)} &= P_{(B_r, 0)} = \emptyset,
+\end{align*}
+for all $0 \le i \le v$ and $1 \le r \le v$. Finally, set
+\[
+  W'(k, \sigma) = \bigl(W_\sigma(k),\, \pi_v(\sigma)\bigr) \in K \times \Sigma_v, \qquad
+  P' = \bigl\{(k, \sigma) \in K \times \Sigma_v : k \in P_\sigma\bigr\}.
+\]
+Clearly $W' \in \operatorname{Sym}(K \times \Sigma_v)$ with inverse $(W')^{-1}(k, \tau) = (W_{\pi_v^{-1}(\tau)}^{-1}(k), \pi_v^{-1}(\tau))$. Direct evaluation on entries shows that for every block family $M = (M_\sigma)_{\sigma \in \Sigma_v} \in \prod_{\sigma \in \Sigma_v} M_K$,
+\begin{equation}
+  \label{eq:tw-bd-and-pr}
+  \tau_{W'}\bigl(\bd(M)\bigr) = \bd\bigl(\tau_{W_\sigma}(M_{\pi_v(\sigma)})\bigr)_{\sigma \in \Sigma_v}, \qquad
+  p_{P'} = \bd\bigl(p_{P_\sigma}\bigr)_{\sigma \in \Sigma_v}.
+\end{equation}
+
+\begin{lemma}[Block criterion for the next interval algebra]
+\label{lem:block-criterion}
+Let $g \in C(I, M_{K \times \Sigma_v})$ satisfy $g(0) = \bd(M)$ and $g(1) = \bd(N)$ for families $M, N : \Sigma_v \to M_K$. Suppose that:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em,itemsep=2pt]
+  \item $(M_{(F_i,0)}, \tau_W(N_{(F_i,1)})) \in E(P)$ for all $0 \le i \le v$;
+  \item $(N_{(B_r,0)}, \tau_W(M_{(B_r,1)})) \in E(P)$ for all $1 \le r \le v$;
+  \item $M_{(F_0,1)} = N_{(F_0,0)}$;
+  \item $M_{(F_r,1)} = N_{(B_r,1)}$ and $M_{(B_r,0)} = N_{(F_r,0)}$ for all $1 \le r \le v$.
+\end{enumerate}
+Then $g \in A(W', P')$.
+\end{lemma}
+
+\begin{proof}
+By~\eqref{eq:tw-bd-and-pr}, $\tau_{W'}(g(1)) = \bd(\tau_{W_\sigma}(N_{\pi_v(\sigma)}))_{\sigma \in \Sigma_v}$ and $p_{P'} = \bd(p_{P_\sigma})_{\sigma \in \Sigma_v}$. Because $\bd$ is a unital $*$-homomorphism, $(g(0), \tau_{W'}(g(1))) \in E(P')$ holds as soon as $(M_\sigma, \tau_{W_\sigma}(N_{\pi_v(\sigma)})) \in E(P_\sigma)$ for every $\sigma \in \Sigma_v$. Checking each slot type:
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+  \item $\sigma = (F_i, 0)$: $\pi_v(\sigma) = (F_i, 1)$, $W_\sigma = W$, $P_\sigma = P$, which is condition~(i).
+  \item $\sigma = (F_0, 1)$: $\pi_v(\sigma) = (F_0, 0)$, $W_\sigma = \id_K$, $P_\sigma = \emptyset$; condition~(iii) gives $M_{(F_0,1)} = N_{(F_0,0)}$, so the pair lies in $E(\emptyset)$.
+  \item $\sigma = (F_r, 1)$ ($1 \le r \le v$): $\pi_v(\sigma) = (B_r, 1)$, $W_\sigma = \id_K$, $P_\sigma = \emptyset$; condition~(iv) gives $M_{(F_r,1)} = N_{(B_r,1)}$, so the pair lies in $E(\emptyset)$.
+  \item $\sigma = (B_r, 0)$ ($1 \le r \le v$): $\pi_v(\sigma) = (F_r, 0)$, $W_\sigma = \id_K$, $P_\sigma = \emptyset$; condition~(iv) gives $M_{(B_r,0)} = N_{(F_r,0)}$, so the pair lies in $E(\emptyset)$.
+  \item $\sigma = (B_r, 1)$ ($1 \le r \le v$): $\pi_v(\sigma) = (B_r, 0)$, $W_\sigma = W^{-1}$, $P_\sigma = W(P)$; applying Lemma~\ref{lem:swap-end} to condition~(ii) gives $(M_{(B_r,1)}, \tau_{W^{-1}}(N_{(B_r,0)})) \in E(W(P))$. \qedhere
+\end{itemize}
+\end{proof}
+
+\needspace{6\baselineskip}
+\begin{proposition}[Connecting map invariance and oscillation]
+\label{prop:connect}
+For any $W \in \operatorname{Sym}(K)$, $P \subseteq K$, and $v \in \N$:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em,itemsep=2pt]
+  \item If $g \in A(W, P)$, then $\Phi_v(g) \in A(W', P')$.
+  \item If $g \in C(I, M_K)$ and $\eta, \delta \ge 0$ satisfy $\|g(s) - g(t)\| \le \delta$ whenever $|s - t| \le \eta$, then $\|\Phi_v(g)(s) - \Phi_v(g)(t)\| \le \delta$ whenever $|s - t| \le 2\eta$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(i), let $M_\sigma = g(\gamma_\sigma(0))$ and $N_\sigma = g(\gamma_\sigma(1))$, so $\Phi_v(g)(0) = \bd(M)$ and $\Phi_v(g)(1) = \bd(N)$. Using the endpoint values of $\gamma_\sigma$: $(M_{(F_i,0)}, \tau_W(N_{(F_i,1)})) = (g(0), \tau_W(g(1))) \in E(P)$; $(N_{(B_r,0)}, \tau_W(M_{(B_r,1)})) = (g(0), \tau_W(g(1))) \in E(P)$; and $M_{(F_0,1)} = N_{(F_0,0)} = M_{(F_r,1)} = N_{(B_r,1)} = M_{(B_r,0)} = N_{(F_r,0)} = g(1/2)$. Lemma~\ref{lem:block-criterion} therefore yields $\Phi_v(g) \in A(W', P')$.
+
+For~(ii), let $s, t \in I$ satisfy $|s - t| \le 2\eta$. By~\eqref{eq:dist-slot}, $|\gamma_\sigma(s) - \gamma_\sigma(t)| = |s - t|/2 \le \eta$ for every $\sigma \in \Sigma_v$, hence $\|g(\gamma_\sigma(s)) - g(\gamma_\sigma(t))\| \le \delta$. Since $\Phi_v(g)(s) - \Phi_v(g)(t) = \bd(g(\gamma_\sigma(s)) - g(\gamma_\sigma(t)))_{\sigma \in \Sigma_v}$, contractivity of $\bd$ gives $\|\Phi_v(g)(s) - \Phi_v(g)(t)\| \le \delta$.
+\end{proof}
+
+%======================================================================
+\section{The Determinant Sign Obstruction}
+\label{sec:sign}
+%======================================================================
+
+In this section we establish the topological obstruction that prevents the limit algebra from having real rank zero.
+
+For a finite set $K$, a subset $P \subseteq K$, and a matrix $M \in M_K$, define the $P$-block determinant
+\[
+  \chi_P(M) = \det\bigl(p_P M + (1 - p_P)\bigr) \in \C.
+\]
+Whenever $p_P M = M p_P$, the identities $p_P^2 = p_P$ and $p_P(1 - p_P) = 0$ give the algebraic factorization
+\[
+  \bigl(p_P M + (1 - p_P)\bigr)\bigl((1 - p_P)M + p_P\bigr) = M,
+\]
+and therefore
+\begin{equation}
+  \label{eq:det-chi}
+  \det(M) = \chi_P(M)\,\det\bigl((1 - p_P)M + p_P\bigr).
+\end{equation}
+Moreover, if $M$ is self-adjoint and commutes with $p_P$, then both $p_P M + (1 - p_P)$ and $(1 - p_P)M + p_P$ are self-adjoint, and the determinant of any self-adjoint matrix is real because $\overline{\det(X)} = \det(X^*) = \det(X)$.
+
+\begin{lemma}[Sign invariance along invertible self-adjoint paths]
+\label{lem:det-path}
+Let $H : I \to M_K$ be a continuous path such that $H(s)$ is self-adjoint and invertible for every $s \in I$. Then $\det(H(0))\,\det(H(1)) \in (0, \infty)$.
+\end{lemma}
+
+\begin{proof}
+The function $f(s) = \operatorname{Re}\det(H(s))$ is continuous on $I$. Since each $H(s)$ is self-adjoint and invertible, $\det(H(s)) = f(s) \neq 0$ for all $s \in I$. If $f(0)f(1) \le 0$, the intermediate value theorem produces $s \in I$ with $f(s) = 0$, a contradiction. Thus $\det(H(0))\det(H(1)) = f(0)f(1) > 0$.
+\end{proof}
+
+\begin{lemma}[Stability of the $P$-block determinant sign]
+\label{lem:chi-pos}
+Let $M, A \in M_K$ be self-adjoint matrices commuting with $p_P$. Suppose that $p_P A^2 = p_P$ and $\|M - A\| < 1$. Then $\chi_P(M)\,\chi_P(A) \in (0, \infty)$.
+\end{lemma}
+
+\begin{proof}
+Set $p = p_P$ and $U = pA + (1 - p)$. Because $p^2 = p$, $pA = Ap$, and $pA^2 = p$, direct expansion gives $U^2 = 1$; since $A$ and $p$ are self-adjoint, $U$ is also self-adjoint, so $\|U\|^2 = \|U^* U\| = \|1\| \le 1$, hence $\|U\| \le 1$. Consider the continuous linear homotopy
+\[
+  H(s) = p\bigl((1 - s)M + sA\bigr) + (1 - p) \qquad (s \in I).
+\]
+Every $H(s)$ is self-adjoint, with $H(0) = pM + (1 - p)$ and $H(1) = U$. For every $s \in I$,
+\[
+  H(s) - U = (1 - s)\,p(M - A),
+\]
+so $\|H(s) - U\| \le (1 - s)\|p\|\|M - A\| \le \|M - A\| < 1$, and therefore $\|(H(s) - U)U\| \le \|H(s) - U\|\|U\| < 1$. Since $H(s) = \bigl(1 + (H(s) - U)U\bigr)U$ and both factors are invertible (the first by the Neumann series criterion, the second because $U^2 = 1$), every $H(s)$ is invertible. Applying Lemma~\ref{lem:det-path} to $H$ gives $\chi_P(M)\chi_P(A) = \det(H(0))\det(H(1)) > 0$.
+\end{proof}
+
+We record three elementary transformation rules for $\chi_P$:
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2em,itemsep=2pt]
+  \item $\chi_\emptyset(M) = \det(1) = 1$;
+  \item $\chi_{W^{-1}(P)}(\tau_W(M)) = \chi_P(M)$ for every $W \in \operatorname{Sym}(K)$ and $M \in M_K$ (using~\eqref{eq:tw-pr} and $\det(\tau_W(X)) = \det(X)$);
+  \item $\chi_{P'}(\bd(M)) = \prod_{\sigma \in \Sigma_v} \chi_{P_\sigma}(M_\sigma)$ for every $M : \Sigma_v \to M_K$ (using~\eqref{eq:tw-bd-and-pr} and multiplicativity of $\det$ on block-diagonal matrices).
+\end{enumerate}
+
+\begin{definition}[Opposite-sign end symmetries]
+\label{def:opposite-ends}
+Let $W \in \operatorname{Sym}(K)$ and $P \subseteq K$. A path $a \in C(I, M_K)$ satisfies the \emph{opposite-ends condition} for $(W, P)$ if
+\[
+  p_P a(0)^2 = p_P, \qquad p_P \tau_W(a(1))^2 = p_P, \qquad \chi_P(a(0))\,\chi_P(\tau_W(a(1))) = -1.
+\]
+\end{definition}
+
+\begin{proposition}[Persistence under connecting maps]
+\label{prop:opposite-connect}
+If $a \in C(I, M_K)$ satisfies the opposite-ends condition for $(W, P)$, then for every $v \in \N$, the image $\Phi_v(a)$ satisfies the opposite-ends condition for $(W', P')$.
+\end{proposition}
+
+\begin{proof}
+Applying $\tau_{W^{-1}}$ to $p_P \tau_W(a(1))^2 = p_P$ and $p_P a(0)^2 = p_P$, and using~\eqref{eq:tw-pr}, we obtain
+\[
+  p_{W(P)} a(1)^2 = p_{W(P)}, \qquad p_{W(P)} \tau_{W^{-1}}(a(0))^2 = p_{W(P)}.
+\]
+Similarly, by rule~(b) above, $\chi_{W(P)}(a(1)) = \chi_P(\tau_W(a(1)))$ and $\chi_{W(P)}(\tau_{W^{-1}}(a(0))) = \chi_P(a(0))$, so
+\[
+  \chi_{W(P)}(a(1))\,\chi_{W(P)}(\tau_{W^{-1}}(a(0))) = \chi_P(a(0))\,\chi_P(\tau_W(a(1))) = -1.
+\]
+Now evaluate $\Phi_v(a)$ at $0$ and $1$:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item At $s = 0$, the block of $p_{P'} \Phi_v(a)(0)^2$ on slot $\sigma$ is $p_{P_\sigma} a(\gamma_\sigma(0))^2$, which equals $p_P a(0)^2 = p_P$ on $(F_i, 0)$, equals $p_{W(P)} a(1)^2 = p_{W(P)}$ on $(B_r, 1)$, and vanishes on $(F_i, 1)$ and $(B_r, 0)$ (where $p_\emptyset = 0$). Hence $p_{P'} \Phi_v(a)(0)^2 = p_{P'}$.
+  \item At $s = 1$, by~\eqref{eq:tw-bd-and-pr}, the block of $p_{P'} \tau_{W'}(\Phi_v(a)(1))^2$ on slot $\sigma$ is $p_{P_\sigma} \tau_{W_\sigma}(a(\gamma_{\pi_v(\sigma)}(1)))^2$, which equals $p_P \tau_W(a(1))^2 = p_P$ on $(F_i, 0)$, equals $p_{W(P)} \tau_{W^{-1}}(a(0))^2 = p_{W(P)}$ on $(B_r, 1)$, and vanishes on $(F_i, 1)$ and $(B_r, 0)$. Hence $p_{P'} \tau_{W'}(\Phi_v(a)(1))^2 = p_{P'}$.
+  \item By rule~(c) and rule~(a), the product of $P'$-block determinants is
+  \begin{align*}
+    \chi_{P'}\bigl(\Phi_v(a)(0)\bigr)\,\chi_{P'}\bigl(\tau_{W'}(\Phi_v(a)(1))\bigr)
+    &= \prod_{\sigma \in \Sigma_v} \chi_{P_\sigma}\bigl(a(\gamma_\sigma(0))\bigr)\,\chi_{P_\sigma}\bigl(\tau_{W_\sigma}(a(\gamma_{\pi_v(\sigma)}(1)))\bigr) \\
+    &= \biggl(\prod_{i=0}^{v} \chi_P(a(0))\,\chi_P(\tau_W(a(1)))\biggr) \\
+    &\quad \cdot \biggl(\prod_{r=1}^{v} \chi_{W(P)}(a(1))\,\chi_{W(P)}(\tau_{W^{-1}}(a(0)))\biggr) \\
+    &= (-1)^{v+1} (-1)^v = (-1)^{2v+1} = -1. \qedhere
+  \end{align*}
+\end{itemize}
+\end{proof}
+
+\begin{theorem}[Determinant sign obstruction]
+\label{thm:obstruction}
+Let $a, g \in A(W, P)$ be self-adjoint paths such that $a$ satisfies the opposite-ends condition for $(W, P)$ and $g(s)$ is invertible for every $s \in I$. Then it is impossible that both $\|g(0) - a(0)\| < 1$ and $\|\tau_W(g(1)) - \tau_W(a(1))\| < 1$.
+\end{theorem}
+
+\begin{proof}
+Suppose toward a contradiction that both inequalities hold. Because $a, g \in A(W, P)$ are self-adjoint, the matrices $g(0)$, $a(0)$, $\tau_W(g(1))$, and $\tau_W(a(1))$ are self-adjoint and commute with $p_P$, and $(1 - p_P)g(0) = (1 - p_P)\tau_W(g(1))$. Applying Lemma~\ref{lem:chi-pos} at each endpoint gives
+\[
+  \chi_P(g(0))\,\chi_P(a(0)) > 0 \qquad \text{and} \qquad \chi_P(\tau_W(g(1)))\,\chi_P(\tau_W(a(1))) > 0.
+\]
+On the other hand, Lemma~\ref{lem:det-path} applied to $g$ gives $\det(g(0))\det(g(1)) > 0$. Set $\delta = \det((1 - p_P)g(0) + p_P)$. By~\eqref{eq:det-chi}, together with $(1 - p_P)g(0) = (1 - p_P)\tau_W(g(1))$ and $\det(\tau_W(g(1))) = \det(g(1))$,
+\[
+  \det(g(0)) = \chi_P(g(0))\,\delta, \qquad \det(g(1)) = \chi_P(\tau_W(g(1)))\,\delta.
+\]
+Since $\det(g(0))\det(g(1)) > 0$, we have $\delta \neq 0$, and because $(1 - p_P)g(0) + p_P$ is self-adjoint, $\delta \in \R \setminus \{0\}$, so $\delta^2 > 0$. Multiplying the three positive real numbers yields
+\[
+  0 < \bigl(\chi_P(g(0))\chi_P(a(0))\bigr)\bigl(\chi_P(\tau_W(g(1)))\chi_P(\tau_W(a(1)))\bigr)\delta^2.
+\]
+Using $\chi_P(a(0))\chi_P(\tau_W(a(1))) = -1$, the right-hand side equals
+\[
+  -\bigl(\chi_P(g(0))\delta\bigr)\bigl(\chi_P(\tau_W(g(1)))\delta\bigr) = -\det(g(0))\det(g(1)) < 0,
+\]
+a contradiction.
+\end{proof}
+
+%======================================================================
+\section{Approximate Decomposition of One Connecting Map}
+\label{sec:decomposition}
+%======================================================================
+
+Fix a finite set $K$, a permutation $W \in \operatorname{Sym}(K)$, a subset $P \subseteq K$, and an integer multiplicity $v \ge 1$. We show that on paths $g \in A(W, P)$ of small oscillation, $\Phi_v(g)$ admits a two-color approximation inside $A(W', P')$ using a single positive contraction $h_v$ and two fixed finite-dimensional subalgebras: the constant paths belonging to $A(W', P')$, and the paths in $A(W', P')$ of the form $U_v\,\const(c)\,U_v^*$ for a constant matrix $c \in M_{K \times \Sigma_v}$, where $U_v$ is an explicit unitary path independent of $g$.
+
+\subsection{Unitary rotation paths from slot involutions}
+
+For any finite set $S$ and any involution $\rho : S \to S$ ($\rho \circ \rho = \id_S$), define the permutation matrix $S_\rho \in M_{K \times S}$ by
+\[
+  (S_\rho)_{(i,\sigma),(j,\tau)} = \begin{cases} 1 & \text{if } i = j \text{ and } \rho(\sigma) = \tau,\\ 0 & \text{otherwise.} \end{cases}
+\]
+Because $\rho$ is an involution, $S_\rho^* = S_\rho$, $S_\rho^2 = 1$, and for every $M : S \to M_K$,
+\begin{equation}
+  \label{eq:slot-matrix-bd}
+  S_\rho\,\bd(M) = \bd(M \circ \rho)\,S_\rho.
+\end{equation}
+Define the continuous path $R_\rho \in C(I, M_{K \times S})$ by
+\[
+  R_\rho(s) = \cos\!\left(\frac{\pi s}{2}\right) 1 + \mathrm{i} \sin\!\left(\frac{\pi s}{2}\right) S_\rho \qquad (s \in I).
+\]
+
+\begin{lemma}[Properties of the rotation path]
+\label{lem:rot}
+Let $\rho : S \to S$ be an involution. For every $s \in I$:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em,itemsep=2pt]
+  \item $R_\rho(s)$ is unitary: $R_\rho(s)^* R_\rho(s) = R_\rho(s) R_\rho(s)^* = 1$, and $\|R_\rho(s)\| \le 1$;
+  \item $R_\rho(0) = 1$ and $R_\rho(1) = \mathrm{i} S_\rho$;
+  \item if $M : S \to M_K$ satisfies $M \circ \rho = M$, then $R_\rho(s)\,\bd(M)\,R_\rho(s)^* = \bd(M)$ for all $s \in I$;
+  \item for every $M : S \to M_K$, $R_\rho(1)\,\bd(M)\,R_\rho(1)^* = \bd(M \circ \rho)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Since $S_\rho^* = S_\rho$ and $S_\rho^2 = 1$, we have $R_\rho(s)^* = \cos(\frac{\pi s}{2}) 1 - \mathrm{i}\sin(\frac{\pi s}{2}) S_\rho$, so
+\[
+  R_\rho(s) R_\rho(s)^* = \bigl(\cos^2(\tfrac{\pi s}{2}) + \sin^2(\tfrac{\pi s}{2})\bigr) 1 = 1 = R_\rho(s)^* R_\rho(s),
+\]
+and $\|R_\rho(s)\|^2 = \|R_\rho(s)^* R_\rho(s)\| = \|1\| \le 1$, proving~(i). Part~(ii) is immediate from $\cos 0 = 1$, $\sin 0 = 0$, $\cos(\pi/2) = 0$, $\sin(\pi/2) = 1$. If $M \circ \rho = M$, then $S_\rho \bd(M) = \bd(M) S_\rho$ by~\eqref{eq:slot-matrix-bd}, so $R_\rho(s)$ commutes with $\bd(M)$ and~(iii) follows from~(i). Finally,~(ii), \eqref{eq:slot-matrix-bd}, and $S_\rho^2 = 1$ give
+\[
+  R_\rho(1)\,\bd(M)\,R_\rho(1)^* = (\mathrm{i} S_\rho)\,\bd(M)\,(-\mathrm{i} S_\rho) = \bd(M \circ \rho)\,S_\rho^2 = \bd(M \circ \rho). \qedhere
+\]
+\end{proof}
+
+\subsection{Weights, coweights, and the two involutions}
+
+Define two involutions $\rho_1, \rho_2 : \Sigma_v \to \Sigma_v$ that fix every $(F_i, 1)$ ($0 \le i \le v$) and every $(B_r, 0)$ ($1 \le r \le v$), and act on the remaining slots by:
+\begin{align*}
+  \rho_1(F_0, 0) &= (F_0, 0), & \rho_1(F_r, 0) &= (B_r, 1), & \rho_1(B_r, 1) &= (F_r, 0) \qquad (1 \le r \le v),\\
+  \rho_2(F_v, 0) &= (F_v, 0), & \rho_2(F_{r-1}, 0) &= (B_r, 1), & \rho_2(B_r, 1) &= (F_{r-1}, 0) \qquad (1 \le r \le v).
+\end{align*}
+Thus $\rho_1$ pairs backward copy $r$ with forward copy $r$ (leaving $F_0$ fixed), while $\rho_2$ pairs backward copy $r$ with the preceding forward copy $r - 1$ (leaving $F_v$ fixed).
+
+Define the \emph{weight} $w_v : \Sigma_v \to [0,1]$ and \emph{coweight} $\tilde w_v : \Sigma_v \to [0,1]$ by
+\begin{align*}
+  w_v(F_i, \epsilon) &= \frac{i}{v}, & w_v(B_r, \epsilon) &= \frac{r}{v},\\
+  \tilde w_v(F_i, \epsilon) &= 1 - \frac{i}{v}, & \tilde w_v(B_r, \epsilon) &= 1 - \frac{r - 1}{v},
+\end{align*}
+for all $0 \le i \le v$, $1 \le r \le v$, and $\epsilon \in \{0,1\}$. Direct inspection gives:
+\begin{equation}
+  \label{eq:weights}
+  w_v \circ \rho_1 = w_v, \qquad
+  \tilde w_v \circ \rho_2 = \tilde w_v, \qquad
+  0 \le w_v(\sigma), \tilde w_v(\sigma) \le 1, \qquad
+  \bigl|\tilde w_v(\sigma) - (1 - w_v(\sigma))\bigr| \le \frac{1}{v}
+\end{equation}
+for all $\sigma \in \Sigma_v$ (specifically, $\tilde w_v - (1 - w_v)$ equals $0$ on forward slots and $1/v$ on backward slots).
+
+For any real-valued function $w : \Sigma_v \to \R$, denote by $\operatorname{sc}(w) \in C(I, M_{K \times \Sigma_v})$ the constant diagonal path
+\[
+  \operatorname{sc}(w)(s) = \bd\bigl(w(\sigma)\, 1_K\bigr)_{\sigma \in \Sigma_v} \qquad (s \in I),
+\]
+where $1_K$ denotes the identity matrix in $M_K$. Then $\operatorname{sc}(w)^* = \operatorname{sc}(w)$, $\operatorname{sc}(w)\operatorname{sc}(w') = \operatorname{sc}(ww')$, and $\operatorname{sc}(w)$ commutes with $\Phi_v(g)$ for every $g \in C(I, M_K)$, with
+\[
+  \bigl(\operatorname{sc}(w)\,\Phi_v(g)\bigr)(s) = \bigl(\Phi_v(g)\,\operatorname{sc}(w)\bigr)(s) = \bd\bigl(w(\sigma)\,g(\gamma_\sigma(s))\bigr)_{\sigma \in \Sigma_v}.
+\]
+Furthermore, if $0 \le w(\sigma) \le 1$ for all $\sigma$, then $\|\operatorname{sc}(w)\| \le 1$.
+
+\begin{lemma}[Membership of weight-dependent scalar paths]
+\label{lem:scalar-mem}
+For every function $f : \R \to \R$, the constant path $\operatorname{sc}(f \circ w_v)$ belongs to $A(W', P')$. In particular, $k_v = \operatorname{sc}(\sqrt{w_v})$ and $h_v = k_v^* k_v = \operatorname{sc}(w_v)$ belong to $A(W', P')$, with $\|k_v\| \le 1$ and $\|h_v\| \le 1$.
+\end{lemma}
+
+\begin{proof}
+Because $(1_K, \tau_W(1_K)) = (1_K, 1_K) \in E(P)$ and $E(P)$ is a $\C$-subspace, scaling gives $(c\, 1_K, \tau_W(c\, 1_K)) \in E(P)$ for every $c \in \C$. Moreover, $w_v(F_0,1) = w_v(F_0,0) = 0$ and $w_v(F_r,1) = w_v(B_r,1) = w_v(B_r,0) = w_v(F_r,0) = r/v$ for every $1 \le r \le v$. Hence Lemma~\ref{lem:block-criterion} applies to $\operatorname{sc}(f \circ w_v)$ with $M_\sigma = N_\sigma = f(w_v(\sigma))\, 1_K$.
+\end{proof}
+
+\subsection{The unitary conjugation path and approximating constants}
+
+Define the unitary path $U_v \in C(I, M_{K \times \Sigma_v})$ by
+\[
+  U_v(s) = R_{\rho_1}(s)\,R_{\rho_2}(s) \qquad (s \in I).
+\]
+By Lemma~\ref{lem:rot}, $U_v(0) = 1$ and $U_v^* U_v = U_v U_v^* = 1$.
+
+For any $g \in C(I, M_K)$, write $\epsilon(\sigma) \in \{0,1\}$ for the half-index of $\sigma \in \Sigma_v$ (so $\epsilon(F_i, 0) = \epsilon(B_r, 0) = 0$ and $\epsilon(F_i, 1) = \epsilon(B_r, 1) = 1$), and define two constant matrices $c_1(g), c_2(g) \in M_{K \times \Sigma_v}$ by
+\[
+  c_1(g) = \bd\bigl(w_v(\sigma)\,g(\epsilon(\sigma))\bigr)_{\sigma \in \Sigma_v}, \qquad
+  c_2(g) = \bd\bigl(\tilde w_v(\sigma)\,g(\epsilon(\sigma))\bigr)_{\sigma \in \Sigma_v}.
+\]
+
+\begin{lemma}[Membership of the approximating elements]
+\label{lem:approx-mem}
+Let $v \ge 1$ and $g \in A(W, P)$. Then both $\const(c_1(g))$ and $U_v\,\const(c_2(g))\,U_v^*$ belong to $A(W', P')$.
+\end{lemma}
+
+\begin{proof}
+For $\const(c_1(g))$, we apply Lemma~\ref{lem:block-criterion} with $M_\sigma = N_\sigma = w_v(\sigma) g(\epsilon(\sigma))$. Because $(g(0), \tau_W(g(1))) \in E(P)$ and $E(P)$ is closed under scalar multiplication, conditions~(i) and~(ii) hold since $w_v(F_i, 0) = w_v(F_i, 1) = i/v$ and $w_v(B_r, 0) = w_v(B_r, 1) = r/v$. Condition~(iii) holds because $w_v(F_0, 1) = w_v(F_0, 0) = 0$, so both sides vanish. Condition~(iv) holds because $w_v(F_r, 1) = w_v(B_r, 1) = r/v$ with $\epsilon(F_r, 1) = \epsilon(B_r, 1) = 1$, and $w_v(B_r, 0) = w_v(F_r, 0) = r/v$ with $\epsilon(B_r, 0) = \epsilon(F_r, 0) = 0$.
+
+For $y = U_v\,\const(c_2(g))\,U_v^*$, Lemma~\ref{lem:rot}(ii) and~(iv) yield $y(0) = \bd(M)$ and $y(1) = \bd(N)$, where
+\[
+  M_\sigma = \tilde w_v(\sigma)\,g(\epsilon(\sigma)), \qquad
+  N_\sigma = M_{(\rho_2 \circ \rho_1)(\sigma)} \qquad (\sigma \in \Sigma_v).
+\]
+We verify the four conditions of Lemma~\ref{lem:block-criterion}. Since both $\rho_1$ and $\rho_2$ fix every $(F_i, 1)$ and every $(B_r, 0)$, we have $N_{(F_i, 1)} = M_{(F_i, 1)} = \tilde w_v(F_i, 1) g(1)$ and $N_{(B_r, 0)} = M_{(B_r, 0)} = \tilde w_v(B_r, 0) g(0)$. Because $\tilde w_v(F_i, 0) = \tilde w_v(F_i, 1)$ and $\tilde w_v(B_r, 0) = \tilde w_v(B_r, 1)$, scaling $(g(0), \tau_W(g(1))) \in E(P)$ establishes~(i) and~(ii). For~(iii), $\rho_2(\rho_1(F_0, 0)) = \rho_2(F_0, 0) = (B_1, 1)$, so
+\[
+  N_{(F_0, 0)} = M_{(B_1, 1)} = \tilde w_v(B_1, 1)\,g(1) = 1 \cdot g(1) = \tilde w_v(F_0, 1)\,g(1) = M_{(F_0, 1)}.
+\]
+For the first half of~(iv), fix $1 \le r \le v$. We have $\rho_1(B_r, 1) = (F_r, 0)$. If $r = v$, then $\rho_2(F_v, 0) = (F_v, 0)$, so $N_{(B_v, 1)} = \tilde w_v(F_v, 0) g(0) = (1 - v/v) g(0) = 0 = (1 - v/v) g(1) = M_{(F_v, 1)}$. If $1 \le r < v$, then $\rho_2(F_r, 0) = (B_{r+1}, 1)$, so
+\[
+  N_{(B_r, 1)} = M_{(B_{r+1}, 1)} = \left(1 - \frac{r}{v}\right) g(1) = \tilde w_v(F_r, 1)\,g(1) = M_{(F_r, 1)}.
+\]
+For the second half of~(iv), $\rho_2(\rho_1(F_r, 0)) = \rho_2(B_r, 1) = (F_{r-1}, 0)$ for every $1 \le r \le v$, whence
+\[
+  N_{(F_r, 0)} = M_{(F_{r-1}, 0)} = \left(1 - \frac{r - 1}{v}\right) g(0) = \tilde w_v(B_r, 0)\,g(0) = M_{(B_r, 0)}.
+\]
+By Lemma~\ref{lem:block-criterion}, $y \in A(W', P')$.
+\end{proof}
+
+\begin{theorem}[One-step approximate decomposition]
+\label{thm:one-step}
+Let $v \ge 1$, $g \in C(I, M_K)$, $\delta \ge 0$, and $R \ge 0$. Suppose that $\|g(0)\| \le R$ and $\|g(s) - g(t)\| \le \delta$ for all $s, t \in I$. Then:
+\begin{align}
+  \label{eq:first-approx}
+  \bigl\|h_v\,\Phi_v(g) - \const(c_1(g))\bigr\| &\le \delta,\\
+  \label{eq:second-approx}
+  \bigl\|(1 - h_v)\,\Phi_v(g) - U_v\,\const(c_2(g))\,U_v^*\bigr\| &\le 2\delta + \frac{R}{v}.
+\end{align}
+\end{theorem}
+
+\begin{proof}
+For~\eqref{eq:first-approx}, evaluate at an arbitrary $s \in I$:
+\[
+  \bigl(h_v\,\Phi_v(g) - \const(c_1(g))\bigr)(s) = \bd\Bigl(w_v(\sigma)\bigl(g(\gamma_\sigma(s)) - g(\epsilon(\sigma))\bigr)\Bigr)_{\sigma \in \Sigma_v}.
+\]
+Because $0 \le w_v(\sigma) \le 1$ and $\|g(\gamma_\sigma(s)) - g(\epsilon(\sigma))\| \le \delta$, contractivity of $\bd$ yields $\|h_v \Phi_v(g)(s) - c_1(g)\| \le \delta$ for every $s \in I$.
+
+For~\eqref{eq:second-approx}, fix $s \in I$ and abbreviate $r_1 = R_{\rho_1}(s)$ and $r_2 = R_{\rho_2}(s)$, which are unitary matrices by Lemma~\ref{lem:rot}(i), so conjugation by $r_1$ or $r_2$ is contractive. Introduce the constant block-diagonal matrices
+\[
+  A = \bd\bigl(\tilde w_v(\sigma)\,g(0)\bigr)_{\sigma \in \Sigma_v}, \qquad
+  T = \bd\bigl((1 - w_v(\sigma))\,g(0)\bigr)_{\sigma \in \Sigma_v}.
+\]
+Because $\tilde w_v \circ \rho_2 = \tilde w_v$ and $w_v \circ \rho_1 = w_v$ by~\eqref{eq:weights}, Lemma~\ref{lem:rot}(iii) gives
+\[
+  r_2 A r_2^* = A \qquad \text{and} \qquad r_1 T r_1^* = T.
+\]
+Using these two invariance identities, we expand the error at $s$ into three telescoping terms:
+\begin{align*}
+  \bigl((1 - h_v)\Phi_v(g)\bigr)(s) - r_1 r_2\, c_2(g)\, r_2^* r_1^*
+  &= \Bigl(\bigl((1 - h_v)\Phi_v(g)\bigr)(s) - T\Bigr) - r_1(A - T)r_1^* \\
+  &\quad - r_1\bigl(r_2(c_2(g) - A)r_2^*\bigr)r_1^*.
+\end{align*}
+We bound each term in operator norm via contractivity of $\bd$ and unitary conjugation:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2em,itemsep=2pt]
+  \item $\bigl((1 - h_v)\Phi_v(g)\bigr)(s) - T = \bd\bigl((1 - w_v(\sigma))(g(\gamma_\sigma(s)) - g(0))\bigr)_{\sigma \in \Sigma_v}$, whose norm is at most $\delta$ since $0 \le 1 - w_v(\sigma) \le 1$.
+  \item $A - T = \bd\bigl((\tilde w_v(\sigma) - (1 - w_v(\sigma)))g(0)\bigr)_{\sigma \in \Sigma_v}$, whose norm is at most $R/v$ by~\eqref{eq:weights} and $\|g(0)\| \le R$. Hence $\|r_1(A - T)r_1^*\| \le R/v$.
+  \item $c_2(g) - A = \bd\bigl(\tilde w_v(\sigma)(g(\epsilon(\sigma)) - g(0))\bigr)_{\sigma \in \Sigma_v}$, whose norm is at most $\delta$ since $0 \le \tilde w_v(\sigma) \le 1$. Hence $\|r_1 r_2(c_2(g) - A)r_2^* r_1^*\| \le \delta$.
+\end{enumerate}
+Summing the three bounds gives~\eqref{eq:second-approx}.
+\end{proof}
+
+%======================================================================
+\section{Towers of Eventually Coherent Sequences}
+\label{sec:limit}
+%======================================================================
+
+We package the inductive construction into an abstract $C^*$-algebraic tower so that separability and weak complexity rank at most one follow transparently from one-step decomposability.
+
+\begin{definition}[Tower and limit algebra]
+\label{def:tower}
+A \emph{tower} $\Tcal = (B_n, E_n, A_n, \varphi_n, \ev_n)_{n \ge 0}$ consists of:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item unital $C^*$-algebras $B_n$ and nontrivial finite-dimensional unital $C^*$-algebras $E_n$;
+  \item unital $*$-subalgebras $A_n \subseteq B_n$;
+  \item unital $*$-homomorphisms $\varphi_n : B_n \to B_{n+1}$ satisfying $\varphi_n(A_n) \subseteq A_{n+1}$;
+  \item unital $*$-homomorphisms $\ev_n : B_n \to E_n$.
+\end{itemize}
+Let $\Pcal = \ell^\infty(\N, (E_n)_{n \ge 0})$ be the bounded product $C^*$-algebra of sequences $x = (x_n)_{n \ge 0}$ with $x_n \in E_n$ and $\|x\| = \sup_{n \ge 0} \|x_n\| < \infty$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em,itemsep=2pt]
+  \item A sequence $G = (G_m)_{m \ge 0}$ with $G_m \in B_m$ is \emph{coherent from stage $N$} if $G_m \in A_m$ and $G_{m+1} = \varphi_m(G_m)$ for all $m \ge N$.
+  \item Let $\Acal_0 \subseteq \Pcal$ be the unital $*$-subalgebra of \emph{eventually coherent sequences}: those $x \in \Pcal$ for which there exist $N \in \N$ and a sequence $G$ coherent from $N$ such that $x_m = \ev_m(G_m)$ for all $m \ge N$.
+  \item The \emph{limit algebra} of $\Tcal$ is the norm closure $\Acal = \overline{\Acal_0} \subseteq \Pcal$, which is a unital $C^*$-subalgebra of $\Pcal$.
+\end{enumerate}
+\end{definition}
+
+Note that if $G$ is coherent from stage $N$, then contractivity of the $*$-homomorphisms $\varphi_m$ yields $\|G_m\| \le \|G_N\|$ for all $m \ge N$, and hence $\|\ev_m(G_m)\| \le \|G_N\|$ for all $m \ge N$. Consequently:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item (\emph{Norm bound}) If $z \in \Pcal$ agrees with $\ev_m(G_m)$ for all $m \ge N$, $\|G_N\| \le \delta$, and $\|z_m\| \le \delta$ for all $m < N$ ($\delta \ge 0$), then $\|z\| \le \delta$.
+  \item (\emph{Lifting with prescribed prefix}) Given any $N \in \N$, any $y \in A_N$, and any $f \in \prod_{m \ge 0} E_m$, defining $G_m = (\varphi_{m-1} \circ \dots \circ \varphi_N)(y)$ for $m \ge N$ (and $G_m = 0$ for $m < N$) and $x_m = \ev_m(G_m)$ for $m \ge N$ (and $x_m = f_m$ for $m < N$) produces a bounded sequence $x \in \Acal_0 \subseteq \Acal$ with $G$ coherent from $N$, $G_N = y$, $x_m = f_m$ for $m < N$, and $x_m = \ev_m(G_m)$ for $m \ge N$.
+\end{itemize}
+
+For $N \in \N$ and a unital $*$-subalgebra $C \subseteq B_N$, define the \emph{tail subalgebra}
+\[
+  \Acal(N, C) = \bigl\{x \in \Pcal : \exists\, G \text{ coherent from } N \text{ with } G_N \in C \text{ and } x_m = \ev_m(G_m)\;\forall m \ge N\bigr\}.
+\]
+Clearly $\Acal(N, C)$ is a unital $*$-subalgebra of $\Acal_0 \subseteq \Acal$.
+
+\begin{lemma}[Finite-dimensionality of tail subalgebras]
+\label{lem:fd-tail}
+If $\ev_N|_C$ is injective (that is, $c \in C$ and $\ev_N(c) = 0$ imply $c = 0$), then $\Acal(N, C)$ is a finite-dimensional unital $C^*$-subalgebra of $\Acal$.
+\end{lemma}
+
+\begin{proof}
+Consider the $\C$-linear map $L : \Acal(N, C) \to \prod_{m=0}^{N} E_m$ given by $L(x) = (x_0, \dots, x_N)$. The codomain is finite-dimensional because each $E_m$ is finite-dimensional. If $L(x) = 0$ and $G$ is a witnessing sequence coherent from $N$ with $G_N \in C$, then $\ev_N(G_N) = x_N = 0$, so $G_N = 0$ by injectivity of $\ev_N|_C$. Since also $x_m = 0$ for all $m < N$, the norm bound gives $\|x\| \le 0$, so $x = 0$. Thus $L$ is injective, whence $\Acal(N, C)$ is finite-dimensional (and hence automatically closed in $\Acal$).
+\end{proof}
+
+\begin{proposition}[Separability of the limit]
+\label{prop:separable}
+If each ambient $C^*$-algebra $B_n$ is second-countable, then the limit $C^*$-algebra $\Acal$ is separable.
+\end{proposition}
+
+\begin{proof}
+For each $N \in \N$, endow the product $Q_N = \bigl(\prod_{m < N} E_m\bigr) \times A_N$ with the maximum metric. Choosing the canonical lift $\Lambda_N : Q_N \to \Pcal$ sending $((f_0,\dots,f_{N-1}), y)$ to the element $x \in \Acal_0$ with prefix $(f_0,\dots,f_{N-1})$ and coherent tail starting at $G_N = y$, the norm bound shows that $\|\Lambda_N(p) - \Lambda_N(q)\| \le d(p, q)$ for all $p, q \in Q_N$, so $\Lambda_N$ is $1$-Lipschitz and hence continuous. Each $E_m$ is finite-dimensional and hence second-countable, and $A_N \subseteq B_N$ is second-countable, so $Q_N$ is separable. Because every $x \in \Acal_0$ belongs to $\Lambda_N(Q_N)$ for some $N$, we have $\Acal_0 \subseteq \bigcup_{N=0}^{\infty} \Lambda_N(Q_N)$, a countable union of separable sets. Hence $\Acal_0$ and its closure $\Acal$ are separable.
+\end{proof}
+
+\begin{definition}[Decomposable tower]
+\label{def:decomposable}
+A tower $\Tcal$ is \emph{decomposable} if for every $N_0 \in \N$, every finite family $(G^{(i)})_{i \in \iota}$ of sequences coherent from stage $N_0$, and every $\varepsilon > 0$, there exist $N \ge N_0$, an element $k \in A_N$ with $\|k\| \le 1$, and unital $*$-subalgebras $C, D \subseteq A_N$ on which $\ev_N$ is injective such that, writing $H_N = k^* k \in A_N$, every $i \in \iota$ satisfies:
+\[
+  H_N G_N^{(i)} = G_N^{(i)} H_N, \qquad
+  \exists\, c \in C,\; \|H_N G_N^{(i)} - c\| \le \varepsilon, \qquad
+  \exists\, d \in D,\; \|(1 - H_N) G_N^{(i)} - d\| \le \varepsilon.
+\]
+\end{definition}
+
+\begin{theorem}[Weak complexity rank of a decomposable tower]
+\label{thm:tower-wcr}
+If a tower $\Tcal$ is decomposable, then its limit algebra $\Acal$ has weak complexity rank at most one.
+\end{theorem}
+
+\begin{proof}
+Let $X \subseteq \Acal$ be a finite subset and let $\varepsilon > 0$. By density of $\Acal_0$ in $\Acal$, for each $x \in X$ choose $y_x \in \Acal_0$, an integer $n_x \in \N$, and a sequence $G^{(x)}$ coherent from $n_x$ such that $(y_x)_m = \ev_m(G_m^{(x)})$ for all $m \ge n_x$ and $\|x - y_x\| < \varepsilon/4$. Set $N_0 = \max_{x \in X} n_x$ (or $N_0 = 0$ if $X = \emptyset$); then every $G^{(x)}$ is coherent from $N_0$.
+
+Apply Definition~\ref{def:decomposable} to $(G^{(x)})_{x \in X}$ at stage $N_0$ with tolerance $\varepsilon/4$ to obtain $N \ge N_0$, $k \in A_N$ with $\|k\| \le 1$, and unital $*$-subalgebras $C, D \subseteq A_N$ on which $\ev_N$ is injective. Lift $k$ with zero prefix to obtain $\kappa \in \Acal_0 \subseteq \Acal$ and a sequence $G^\kappa$ coherent from $N$ with $G_N^\kappa = k$, $\kappa_m = 0$ for $m < N$, and $\kappa_m = \ev_m(G_m^\kappa)$ for $m \ge N$. By the norm bound, $\|\kappa\| \le \|k\| \le 1$. Set $h = \kappa^* \kappa \in \Acal$; then $h$ is a positive contraction ($\|h\| = \|\kappa\|^2 \le 1$) with $h_m = 0$ for $m < N$ and $h_m = \ev_m((G^\kappa)_m^* G_m^\kappa)$ for $m \ge N$.
+
+By Lemma~\ref{lem:fd-tail}, the tail subalgebras $\Acal(N, C)$ and $\Acal(N, D)$ are finite-dimensional unital $C^*$-subalgebras of $\Acal$. Fix $x \in X$; by Definition~\ref{def:decomposable}, $H_N = k^* k \in A_N$ commutes with $G_N^{(x)}$, and there exist $c \in C$ and $d \in D$ with $\|H_N G_N^{(x)} - c\| \le \varepsilon/4$ and $\|(1 - H_N) G_N^{(x)} - d\| \le \varepsilon/4$. We verify the three estimates of Definition~\ref{def:wcr}:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2em,itemsep=2pt]
+  \item \emph{Commutator.} For $m < N$, $h_m = 0$ so $(h y_x - y_x h)_m = 0$. For $m \ge N$, $h y_x - y_x h$ has coherent tail $(G^\kappa)^* G^\kappa G^{(x)} - G^{(x)} (G^\kappa)^* G^\kappa$, which vanishes at stage $N$ because $H_N G_N^{(x)} = G_N^{(x)} H_N$. By the norm bound, $h y_x = y_x h$. Therefore
+  \[
+    \|hx - xh\| = \|h(x - y_x) - (x - y_x)h\| \le 2\|h\|\|x - y_x\| < 2 \cdot \frac{\varepsilon}{4} < \varepsilon.
+  \]
+  \item \emph{Approximation in $\Acal(N, C)$.} Lift $c \in C \subseteq A_N$ with zero prefix to obtain $z_1 \in \Acal(N, C)$ with $(z_1)_m = 0$ for $m < N$ and coherent tail $G^{(1)}$ starting at $G_N^{(1)} = c$. For $m < N$, $(h y_x - z_1)_m = 0$; at stage $N$, $\|H_N G_N^{(x)} - c\| \le \varepsilon/4$. Hence $\|h y_x - z_1\| \le \varepsilon/4$ by the norm bound, and thus
+  \[
+    \|hx - z_1\| \le \|h(x - y_x)\| + \|h y_x - z_1\| < \frac{\varepsilon}{4} + \frac{\varepsilon}{4} < \varepsilon.
+  \]
+  \item \emph{Approximation in $\Acal(N, D)$.} Lift $d \in D \subseteq A_N$ with prefix agreeing with $y_x$ on all $m < N$ to obtain $z_2 \in \Acal(N, D)$ with $(z_2)_m = (y_x)_m$ for $m < N$ and coherent tail $G^{(2)}$ starting at $G_N^{(2)} = d$. For $m < N$, $((1 - h)y_x - z_2)_m = (1 - 0)(y_x)_m - (y_x)_m = 0$; at stage $N$, $\|(1 - H_N) G_N^{(x)} - d\| \le \varepsilon/4$. Hence $\|(1 - h)y_x - z_2\| \le \varepsilon/4$ by the norm bound, and therefore
+  \begin{align*}
+    \|(1 - h)x - z_2\|
+    &\le \|(x - y_x) - h(x - y_x)\| + \|(1 - h)y_x - z_2\| \\
+    &\le 2\|x - y_x\| + \frac{\varepsilon}{4} < \frac{3\varepsilon}{4} < \varepsilon. \qedhere
+  \end{align*}
+\end{enumerate}
+\end{proof}
+
+%======================================================================
+\section{Proof of the Main Theorem}
+\label{sec:main-proof}
+%======================================================================
+
+We now instantiate the tower of Section~\ref{sec:limit} with the matched-end interval algebras of Section~\ref{sec:intervals}. Define a sequence of finite sets $K_n$ (all nonempty), permutations $W_n \in \operatorname{Sym}(K_n)$, and subsets $P_n \subseteq K_n$ recursively by
+\[
+  (K_0, W_0, P_0) = (\{*\},\, \id_{\{*\}},\, \{*\}), \qquad
+  (K_{n+1}, W_{n+1}, P_{n+1}) = (K_n \times \Sigma_{n+1},\, W_n',\, P_n'),
+\]
+where $(W_n', P_n')$ is the next-stage permutation and end block of Section~\ref{sec:intervals} with multiplicity $v = n + 1$. Define the tower $\Tcal$ by
+\[
+  B_n = C(I, M_{K_n}), \quad
+  E_n = M_{K_n} \oplus M_{K_n}, \quad
+  A_n = A(W_n, P_n), \quad
+  \varphi_n = \Phi_{n+1}, \quad
+  \ev_n = \ev_{W_n}.
+\]
+By Proposition~\ref{prop:connect}(i), $\varphi_n(A_n) \subseteq A_{n+1}$, and because $K_n$ is finite and nonempty, each $E_n$ is nontrivial and finite-dimensional. Let $\Acal = \overline{\Acal_0} \subseteq \Pcal = \ell^\infty(\N, (E_n)_n)$ be the limit $C^*$-algebra of $\Tcal$.
+
+\begin{lemma}[Vanishing oscillation of coherent sequences]
+\label{lem:osc-vanish}
+Let $G$ be a sequence coherent from stage $N$ in $\Tcal$, and let $\delta > 0$. Then there exists $M \ge N$ such that $\|G_m(s) - G_m(t)\| \le \delta$ for all $m \ge M$ and all $s, t \in I$.
+\end{lemma}
+
+\begin{proof}
+Since $I = [0,1]$ is compact, $G_N \in C(I, M_{K_N})$ is uniformly continuous: there exists $\eta > 0$ such that $\|G_N(s) - G_N(t)\| < \delta$ whenever $|s - t| < \eta$, and in particular $\|G_N(s) - G_N(t)\| \le \delta$ whenever $|s - t| \le \eta/2$. By induction on $j \ge 0$ using $G_{N+j+1} = \Phi_{N+j+1}(G_{N+j})$ and Proposition~\ref{prop:connect}(ii), we obtain
+\[
+  \|G_{N+j}(s) - G_{N+j}(t)\| \le \delta \qquad \text{whenever } |s - t| \le 2^j \cdot \frac{\eta}{2}.
+\]
+Choose $j \in \N$ with $2^j > 2/\eta$ and set $M = N + j$. For every $m = N + i \ge M$ and every $s, t \in I$, we have $|s - t| \le 1 < 2^j(\eta/2) \le 2^i(\eta/2)$, whence $\|G_m(s) - G_m(t)\| \le \delta$.
+\end{proof}
+
+To supply the subalgebras $C$ and $D$ in Definition~\ref{def:decomposable}, note that for any unitary path $U \in C(I, M_K)$ ($U^* U = U U^* = 1$) and any unital $*$-subalgebra $A \subseteq C(I, M_K)$, the set
+\[
+  \mathcal{C}(A, U) = \bigl\{y \in A : \exists\, c \in M_K,\; y = U\,\const(c)\,U^*\bigr\}
+\]
+is a unital $*$-subalgebra of $A$. Moreover, if $U(0) = 1_K$, then $\ev_W|_{\mathcal{C}(A, U)}$ is injective: if $y = U\,\const(c)\,U^*$ satisfies $\ev_W(y) = (0, 0)$, then $c = U(0) c U(0)^* = y(0) = 0$, hence $y = 0$.
+
+\begin{proposition}[Decomposability of the interval tower]
+\label{prop:tower-decomp}
+The tower $\Tcal$ is decomposable.
+\end{proposition}
+
+\begin{proof}
+Let $N_0 \in \N$, let $(G^{(i)})_{i \in \iota}$ be a finite family of sequences coherent from stage $N_0$, and let $\varepsilon > 0$. By Lemma~\ref{lem:osc-vanish}, for each $i \in \iota$ choose $M_i \ge N_0$ such that $\|G_m^{(i)}(s) - G_m^{(i)}(t)\| \le \varepsilon/4$ for all $m \ge M_i$ and $s, t \in I$. Since $\iota$ is finite, choose $M_0 \in \N$ with $M_i \le M_0$ for all $i \in \iota$, choose $R \in \R$ with $\|G_{N_0}^{(i)}\| \le R$ for all $i \in \iota$, and choose $j \in \N$ with $j > 2R/\varepsilon$. Set $m = \max(N_0, M_0, j)$ and $N = m + 1 \ge N_0$, so the connecting map from stage $m$ to stage $N$ has multiplicity $v = m + 1 \ge 1$.
+
+If $\iota$ is nonempty, then $R \ge 0$ and $m + 1 > j > 2R/\varepsilon$, whence $|R|/(m + 1) \le \varepsilon/2$. Set $k = \operatorname{sc}(\sqrt{w_{m+1}}) \in A_{m+1}$ (Lemma~\ref{lem:scalar-mem}), so $\|k\| \le 1$ and $H_N = k^* k = \operatorname{sc}(w_{m+1}) = h_{m+1}$, and take the unital $*$-subalgebras
+\[
+  C = \mathcal{C}(A_{m+1}, 1) \subseteq A_{m+1}, \qquad
+  D = \mathcal{C}(A_{m+1}, U_{m+1}) \subseteq A_{m+1},
+\]
+where $1$ denotes the constant identity path in $B_{m+1}$. Because both the constant identity path $1$ and the unitary path $U_{m+1}$ evaluate to the identity matrix at $0$, the evaluation $\ev_{W_{m+1}}$ is injective on both $C$ and $D$. For each $i \in \iota$, we have $g_i := G_m^{(i)} \in A_m$, $G_{m+1}^{(i)} = \Phi_{m+1}(g_i)$, $\|g_i(0)\| \le \|g_i\| \le \|G_{N_0}^{(i)}\| \le |R|$, and $\|g_i(s) - g_i(t)\| \le \varepsilon/4$ for all $s, t \in I$. Thus:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item $H_N G_N^{(i)} = h_{m+1}\Phi_{m+1}(g_i) = \Phi_{m+1}(g_i) h_{m+1} = G_N^{(i)} H_N$;
+  \item $\const(c_1(g_i)) \in C$ by Lemma~\ref{lem:approx-mem}, and $\|H_N G_N^{(i)} - \const(c_1(g_i))\| \le \varepsilon/4 \le \varepsilon$ by Theorem~\ref{thm:one-step};
+  \item $U_{m+1}\,\const(c_2(g_i))\,U_{m+1}^* \in D$ by Lemma~\ref{lem:approx-mem}, and
+  \[
+    \bigl\|(1 - H_N) G_N^{(i)} - U_{m+1}\,\const(c_2(g_i))\,U_{m+1}^*\bigr\| \le 2 \cdot \frac{\varepsilon}{4} + \frac{|R|}{m + 1} \le \frac{\varepsilon}{2} + \frac{\varepsilon}{2} = \varepsilon
+  \]
+  by Theorem~\ref{thm:one-step}.
+\end{itemize}
+Hence $\Tcal$ is decomposable.
+\end{proof}
+
+\begin{theorem}[Failure of real rank zero]
+\label{thm:not-rrz}
+The limit $C^*$-algebra $\Acal$ does not have real rank zero.
+\end{theorem}
+
+\begin{proof}
+Consider the coordinate path $a_0 \in B_0 = C(I, M_{\{*\}})$ defined by $a_0(t) = (2t - 1)\, 1_{K_0}$. Since $P_0 = \{*\}$, we have $p_{P_0} = 1_{K_0}$, so $a_0 \in A_0$ is self-adjoint with $a_0(0) = -1_{K_0}$, $a_0(1) = 1_{K_0}$, and $\chi_{P_0}(a_0(0))\chi_{P_0}(\tau_{W_0}(a_0(1))) = (-1)(1) = -1$; thus $a_0$ satisfies the opposite-ends condition (Definition~\ref{def:opposite-ends}) for $(W_0, P_0)$.
+
+Lift $a_0$ from stage $0$ to obtain an element $a \in \Acal_0 \subseteq \Acal$ and a sequence $G^a$ coherent from stage $0$ with $G_0^a = a_0$ and $a_m = \ev_{W_m}(G_m^a)$ for all $m \ge 0$. By induction on $m$ using Proposition~\ref{prop:opposite-connect} and the fact that $\Phi_{m+1}$ is a $*$-homomorphism, every $G_m^a$ is self-adjoint and satisfies the opposite-ends condition for $(W_m, P_m)$. In particular, $a$ is self-adjoint in $\Acal$.
+
+Suppose toward a contradiction that $\Acal$ has real rank zero. Applying Definition~\ref{def:rrz} to $a$ with tolerance $1/4$ yields a self-adjoint element $b \in \Acal$ with finite spectrum $\sigma_\Acal(b)$ such that $\|a - b\| < 1/4$. Because the open interval $(0, 1/4)$ is infinite and $\sigma_\Acal(b)$ is finite, there exists $r \in (0, 1/4)$ with $r \notin \sigma_\Acal(b)$. Set $c = b - r 1_\Acal \in \Acal$. Then $c$ is self-adjoint, $c$ is invertible in $\Acal$ with inverse $u \in \Acal$ ($uc = 1_\Acal$), and
+\[
+  \|a - c\| = \|(a - b) + r 1_\Acal\| \le \|a - b\| + r < \frac{1}{4} + \frac{1}{4} = \frac{1}{2}.
+\]
+Set $\delta = \bigl(4(\|u\| + 1)\bigr)^{-1}$. Then $0 < \delta \le 1/4$ and $2\|u\|\delta < 1$. By density of $\Acal_0$ in $\Acal$, choose $y \in \Acal_0$, an integer $N \in \N$, and a sequence $G$ coherent from $N$ such that $y_m = \ev_{W_m}(G_m)$ for all $m \ge N$ and $\|c - y\| < \delta$. Symmetrize by setting
+\[
+  y' = \frac{1}{2}(y + y^*), \qquad G'_m = \frac{1}{2}(G_m + G_m^*).
+\]
+Then $G'$ is coherent from $N$, $y'_m = \ev_{W_m}(G'_m)$ for all $m \ge N$, each $G'_m$ is self-adjoint, and since $c^* = c$,
+\[
+  \|c - y'\| = \frac{1}{2}\bigl\|(c - y) + (c - y)^*\bigr\| \le \|c - y\| < \delta.
+\]
+By Lemma~\ref{lem:osc-vanish}, choose $M \ge N$ such that the path $g := G'_M \in A_M$ satisfies $\|g(s) - g(t)\| \le \delta$ for all $s, t \in I$. Write $a_M^{\mathrm{path}} := G_M^a \in A_M$.
+
+First, we check endpoint proximity. Because $\|y' - a\| \le \|y' - c\| + \|c - a\| < \delta + 1/2 \le 3/4 < 1$, projecting onto the $M$-th coordinate $E_M = M_{K_M} \oplus M_{K_M}$ gives
+\[
+  \max\bigl(\|g(0) - a_M^{\mathrm{path}}(0)\|,\, \|\tau_{W_M}(g(1)) - \tau_{W_M}(a_M^{\mathrm{path}}(1))\|\bigr) = \|y'_M - a_M\| \le \|y' - a\| < 1.
+\]
+Second, we show that $g(s)$ is invertible for every $s \in I$. Write $u_M, c_M \in M_{K_M}$ for the first components of $u_M^{\mathrm{end}}, c_M^{\mathrm{end}} \in E_M = M_{K_M} \oplus M_{K_M}$ (the $M$-th coordinates of $u, c \in \Acal \subseteq \Pcal$). Since $uc = 1_\Acal$, we have $u_M c_M = 1_{K_M}$ and $\|u_M\| \le \|u\|$. Moreover, $\|c_M - g(0)\| \le \|c_M^{\mathrm{end}} - y'_M\| \le \|c - y'\| < \delta$, and $\|g(0) - g(s)\| \le \delta$ for all $s \in I$, so $\|c_M - g(s)\| \le 2\delta$. Consequently,
+\[
+  \|u_M(c_M - g(s))\| \le \|u_M\|\|c_M - g(s)\| \le 2\|u\|\delta < 1.
+\]
+Therefore $u_M g(s) = 1_{K_M} - u_M(c_M - g(s))$ is invertible in $M_{K_M}$, whence $\det(u_M)\det(g(s)) = \det(u_M g(s)) \neq 0$, so $g(s)$ is invertible for every $s \in I$.
+
+Applying Theorem~\ref{thm:obstruction} to the self-adjoint paths $a_M^{\mathrm{path}}, g \in A(W_M, P_M)$ yields a contradiction.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Because each $M_{K_n}$ is finite-dimensional (hence second-countable) and $I = [0,1]$ is compact metrizable, every ambient algebra $B_n = C(I, M_{K_n})$ is second-countable. Thus $\Acal$ is a separable unital $C^*$-algebra by Proposition~\ref{prop:separable}. By Proposition~\ref{prop:tower-decomp} and Theorem~\ref{thm:tower-wcr}, $\Acal$ has weak complexity rank at most one. By Theorem~\ref{thm:not-rrz}, $\Acal$ does not have real rank zero.
+\end{proof}
+
+%======================================================================
+\section{Formal Verification in Lean~4}
+\label{sec:formalization}
+%======================================================================
+
+The main theorem (Theorem~\ref{thm:main}) and every numbered definition, lemma, proposition, and theorem in Sections~\ref{sec:intervals}--\ref{sec:main-proof} required for its proof are machine-checked in Lean~4 (\code{leanprover/lean4:v4.35.0}) against Mathlib \texttt{v4.35.0}. The formalization resides in the self-contained package \code{TruthMines/WeakComplexityRankRealRank} (6 modules, 1,850 lines total) at the pinned repository snapshot
+\begin{center}
+  \small\url{https://github.com/tomato414941/truth-mines/tree/88875b2b997f7febbac8cdff872bd9d97123bb6b/TruthMines/WeakComplexityRankRealRank}
+\end{center}
+with the following pinned identifiers:
+\begin{itemize}[leftmargin=2em,itemsep=1pt]
+  \item Repository commit SHA: \code{88875b2b997f7febbac8cdff872bd9d97123bb6b}
+  \item Directory tree SHA: \code{0a4562ff148e7375d1957d5f9d9cbab7e1f3954b}
+  \item Mathlib \texttt{v4.35.0} revision: \code{56a005855ea17e0b0958f73ec801ae140b0a1679}
+\end{itemize}
+
+\paragraph{Dependencies and exact formal scope.}
+The package \code{TruthMines/WeakComplexityRankRealRank} has no internal dependencies on other packages in the repository; it depends solely on Mathlib. Its main exported theorem \lean{exists_weakComplexityRankLEOne_not_realRankZero} directly formalizes Theorem~\ref{thm:main} as the existence of a type \texttt{A : Type} equipped with a Mathlib \texttt{CStarAlgebra A} instance (which is unital over $\C$), a \texttt{TopologicalSpace.SeparableSpace A} instance, \lean{WeakComplexityRankLEOne}~\texttt{A}, and $\neg$\,\lean{RealRankZero}~\texttt{A}. Note two minor index conventions in the Lean formalization: backward slots are indexed by \texttt{Fin v} (with $j \in \{0, \dots, v-1\}$ corresponding to $r = j + 1 \in \{1, \dots, v\}$ in the text), and $P \subseteq K$ is represented by its Boolean indicator \texttt{P : K $\to$ Bool}. Expository observations in the prose (such as the isometry parenthetical for $\bd$, the slot count $4v+2$, and the cycle decomposition of $\pi_v$) and the literature-dependent consequences in Remark~\ref{rem:consequences} (non-simplicity, nuclear dimension equal to one, weak complexity rank strictly equal to one, and failure of complexity rank at most one) lie outside this formalization.
+
+\paragraph{Axiom and kernel audit.}
+All 6 modules compile cleanly with \texttt{lake build} \code{TruthMines.WeakComplexityRankRealRank.Main} and pass the repository's compiled-artifact verifier (\texttt{python3} \code{tools/verify_lean.py} \texttt{-\/-compiled -\/-require-compiled} on all 6 module files) with zero \code{sorry}, zero \code{admit}, zero custom axioms, zero \code{native_decide}, and zero external proof certificates. Running \texttt{\#print axioms} on \lean{exists_weakComplexityRankLEOne_not_realRankZero} and all principal intermediate theorems confirms that the formalization depends solely on Lean's three standard axioms: \code{propext}, \code{Classical.choice}, and \code{Quot.sound}.
+
+\paragraph{Reproducing the verification.}
+Starting from a checkout of commit \nolinkurl{88875b2b997f7febbac8cdff872bd9d97123bb6b} with Lean \texttt{v4.35.0} installed, run:
+\begin{verbatim}
+lake build TruthMines.WeakComplexityRankRealRank.Main
+python3 tools/verify_lean.py --compiled --require-compiled \
+  TruthMines/WeakComplexityRankRealRank/*.lean
+\end{verbatim}
+
+Table~\ref{tab:correspondence} records the correspondence between the definitions and results in this paper and the principal machine-checked declarations across all 6 Lean modules (all under the namespace \code{TruthMines.WeakComplexityRankRealRank}).
+
+\begin{center}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.21\textwidth} >{\raggedright\arraybackslash}p{0.22\textwidth} >{\raggedright\arraybackslash}p{0.51\textwidth}}
+\caption{Correspondence between paper results and principal verified Lean~4 declarations (6 modules, 1,850 lines).}
+\label{tab:correspondence}\\
+\toprule
+\textbf{Paper result} & \textbf{Module (lines)} & \textbf{Principal Lean~4 declarations} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Paper result} & \textbf{Module (lines)} & \textbf{Principal Lean~4 declarations} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{3}{r}{\emph{Continued on next page}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+Def.~\ref{def:wcr}, Def.~\ref{def:rrz} & \lean{Basic.lean} (35) & \lean{WeakComplexityRankLEOne}, \lean{RealRankZero} \\
+Def.~\ref{def:interval-algebra}, Lem.~\ref{lem:swap-end}, Lem.~\ref{lem:block-criterion}, Prop.~\ref{prop:connect} & \lean{Interval.lean} (372) & \lean{pr}, \lean{tw}, \lean{bd}, \lean{endAlgebra}, \lean{ends}, \lean{intervalAlgebra}, \lean{Slot}, \lean{slotPerm}, \lean{slotTwist}, \lean{slotSet}, \lean{nextPerm}, \lean{nextSet}, \lean{slotPath}, \lean{connect}, \lean{swap_mem_endAlgebra}, \lean{mem_intervalAlgebra_next}, \lean{connect_mem}, \lean{connect_osc} \\
+Lem.~\ref{lem:det-path}, Lem.~\ref{lem:chi-pos}, Def.~\ref{def:opposite-ends}, Prop.~\ref{prop:opposite-connect}, Thm.~\ref{thm:obstruction} & \lean{Sign.lean} (213) & \lean{chi}, \lean{det_eq_chi_mul}, \lean{det_mul_det_pos}, \lean{chi_mul_chi_pos}, \lean{OppositeEnds}, \lean{OppositeEnds.connect}, \lean{OppositeEnds.not_close} \\
+Lem.~\ref{lem:rot}, Lem.~\ref{lem:scalar-mem}, Lem.~\ref{lem:approx-mem}, Thm.~\ref{thm:one-step} & \lean{Decomposition.lean} (460) & \lean{slotMatrix}, \lean{rot}, \lean{rot_mul_star}, \lean{rot_mul_bd}, \lean{rot_one_conj}, \lean{swapSucc}, \lean{swapCast}, \lean{weight}, \lean{coweight}, \lean{scalarPath}, \lean{scalarPath_mem}, \lean{conjPath}, \lean{firstConst}, \lean{secondConst}, \lean{firstConst_mem}, \lean{secondConst_mem}, \lean{norm_sub_firstConst_le}, \lean{norm_sub_secondConst_le} \\
+Def.~\ref{def:tower}, Lem.~\ref{lem:fd-tail}, Prop.~\ref{prop:separable}, Def.~\ref{def:decomposable}, Thm.~\ref{thm:tower-wcr} & \lean{Limit.lean} (389) & \lean{Tower}, \lean{Tower.Prod}, \lean{Tower.Coherent}, \lean{Tower.exists_lift}, \lean{Tower.tailAlgebra}, \lean{Tower.eventual}, \lean{Tower.limit}, \lean{Tower.finiteDimensional_tail}, \lean{Tower.Decomposable}, \lean{Tower.weakComplexityRankLEOne}, \lean{Tower.separableSpace_limit} \\
+Lem.~\ref{lem:osc-vanish}, Prop.~\ref{prop:tower-decomp}, Thm.~\ref{thm:not-rrz}, Thm.~\ref{thm:main} & \lean{Main.lean} (381) & \lean{Stage}, \lean{stage}, \lean{tower}, \lean{exists_osc_le}, \lean{conjAlgebra}, \lean{eq_zero_of_ends_eq_zero}, \lean{decomposable_tower}, \lean{coordinate}, \lean{not_realRankZero_limit}, \lean{exists_weakComplexityRankLEOne_not_realRankZero} \\
+\end{longtable}
+\end{center}
+
+\clearpage
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

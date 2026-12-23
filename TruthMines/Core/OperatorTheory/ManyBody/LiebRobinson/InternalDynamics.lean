@@ -48,16 +48,6 @@ theorem Interaction.isHermitian_internal (Φ : Interaction d a b) (X : Finset ι
   rw [star_sum]
   exact Finset.sum_congr rfl fun Z _ => Φ.isHermitian_term Z t ht
 
-private theorem supportedOn_sum {γ : Type*} (X : Finset ι) (s : Finset γ) (A : γ → SpinOp d)
-    (hA : ∀ i ∈ s, SupportedOn X (A i)) : SupportedOn X (∑ i ∈ s, A i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simpa using (supportedOn_zero (d := d) X)
-  | insert i s hi ih =>
-    rw [Finset.sum_insert hi]
-    exact supportedOn_add (hA i (Finset.mem_insert_self i s))
-      (ih (fun j hj => hA j (Finset.mem_insert_of_mem hj)))
-
 theorem Interaction.supportedOn_internal (Φ : Interaction d a b) (X : Finset ι)
     (t : ℝ) (ht : t ∈ Icc a b) : SupportedOn X (Φ.internal X t) :=
   supportedOn_sum X X.powerset (fun Z => Φ.term Z t) fun Z hZ =>

@@ -284,3 +284,54 @@ The spatial graph and the mixed pairings identify all these statements on the
 whole Euclidean space; none of the cited sources is asserted to state this exact
 combination verbatim. This is a concrete linear principal-part theorem, not a
 new analytic result or a quasilinear or nonlinear Einstein theorem.
+
+## Mixed spacetime coefficients
+
+[The mixed Cauchy theorem](EuclideanShiftedCauchy.lean),
+`Shifted.shiftedEuclideanWaveCauchy_holds`, solves
+`∂ₜ(ρ uₜ + σ·∇u) − div(A∇u − σ uₜ) = f` on each finite time slab in any
+finite-dimensional Euclidean space. It constructs a bounded linear map on
+**all** native Bessel H¹ × spatial L² initial data and Bochner time-L² loads.
+Both components have strong closed-slab traces; the true L² velocity is the
+one-sided derivative of the pivot displacement at either endpoint. Every
+[original weak solution](EuclideanShiftedWave.lean), tested against all
+terminal-zero C¹ energy-space fields, agrees almost everywhere with this trajectory.
+
+The coefficients are L∞ in space and C¹ as coefficient paths in time.
+Density has a uniform positive lower bound and the symmetric spatial energy
+block is uniformly elliptic. No spatial derivative or smallness of the shift
+is used. The bounded spatial shifts may vary with both time and space.
+For ADM data, positivity of this spatial block is a **timelike-coordinate**
+condition; it does not give positive coordinate energy for every ADM shift.
+The nonvacuity witness `Medium.unit_blocks_realize_shift` constructs a genuine
+medium with identity spatial blocks and any prescribed slab-local C¹ shift.
+
+The energy is ½∫(ρ|uₜ|²+A(∇u,∇u)). Between any two times, in either order,
+its change is the integral of forcing work plus ½∫(A′(∇u,∇u)−ρ′|uₜ|²)
+and the additional **negative** mixed work −∫Re⟨σ′·∇u,uₜ⟩.
+The [triangular phase law](ShiftedWavePhysicalMaterial.lean) keeps the original
+momentum ρuₜ+σ·∇u and the original divergence flux. The artificial pivot
+square used for coercivity is removed in the [physical work proof](ShiftedWavePhysicalWork.lean).
+[Moving tests](ShiftedWavePhysicalWeak.lean) are equivalent to two genuine
+Bochner primitives; [phase transport](ShiftedWavePhaseTransport.lean) and the
+[decoded solver](ShiftedWavePhysicalCauchy.lean) identify all weak solutions,
+not just those assumed in advance to be continuous.
+
+The underlying [material evolution](ShiftedWaveMaterialCauchy.lean) uses Hilbert
+transposition, the [L² commutator of actual time means](ShiftedWaveSteklov.lean),
+[uniform difference control](ShiftedWaveDifferenceEnergy.lean), and
+[closed-slab endpoint gluing](ShiftedWaveStrongTrace.lean).
+[Picard et al., Theorem 2.13](https://arxiv.org/abs/1302.1304) is the
+weighted whole-line material-law comparison.
+[Sanchez Sanchez and Vickers, Theorem 2](https://doi.org/10.1063/1.4975216)
+proves finite-energy mixed wave well-posedness for Lipschitz spacetime metrics.
+The theorem here uses Euclidean divergence-form coefficients with no spatial
+smoothness and norm-C¹ time dependence; it is not a formalization of their
+general metric theorem. This is a **frozen linear** solver, not quasilinear
+local existence, propagation of the Einstein constraints, or maximal development.
+
+## Nonlinear Friedrichs approximation and the local vacuum Cauchy construction
+
+The [quasilinear package](Quasilinear/README.md) constructs real physical approximations on ℝ³ with one H⁵ lifespan and uniform bounds at every fixed higher order. Its [local Cauchy theorem](Quasilinear/LocalTransportData.lean) constructs the unsmoothed first-order solution, proves uniqueness against arbitrary smooth germs, and gives common-domain continuous dependence of every spacetime derivative.
+
+The [second-order wave theorem](Quasilinear/WaveWellPosed.lean) handles mixed time–space terms, a common state-dependent symmetric principal symbol and full first-jet forcing. Its [local vacuum application](../../../VacuumTrappedSurfaces/LocalVacuumDevelopment.lean) constructs an intrinsic smooth Ricci-flat Lorentzian metric from the actual three-dimensional constrained data, without assuming a spacetime gauge constraint. It does not claim the maximal development.

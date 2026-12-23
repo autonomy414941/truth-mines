@@ -640,6 +640,46 @@ theorem maninCusp_inversion : (maninCuspAt projectiveModularS).val = ((0 : ℝ) 
   rw [psl_smul, smul_infty_eq_ite]
   simp [coe_S]
 
+/-- The rational projective line in Mathlib's actual real cusp model. -/
+@[no_expose] def rationalCuspEquiv : OnePoint ℚ ≃ ManinCusps :=
+  Equiv.ofBijective
+    (fun q ↦ ⟨OnePoint.map (Rat.cast : ℚ → ℝ) q, isCusp_SL2Z_iff.mpr ⟨q, rfl⟩⟩)
+    (by
+      constructor
+      · intro x y h
+        have h' := congrArg Subtype.val h
+        change OnePoint.map (Rat.cast : ℚ → ℝ) x = OnePoint.map (Rat.cast : ℚ → ℝ) y at h'
+        induction x using OnePoint.rec <;> induction y using OnePoint.rec
+        · rfl
+        · simp at h'
+        · simp at h'
+        · simp only [OnePoint.map_some, OnePoint.coe_eq_coe] at h'
+          norm_cast at h'
+          exact congrArg (fun r : ℚ ↦ (r : OnePoint ℚ)) h'
+      · intro x
+        obtain ⟨q, hq⟩ := isCusp_SL2Z_iff.mp x.property
+        exact ⟨q, Subtype.ext hq⟩)
+
+@[simp] theorem rationalCuspEquiv_val (q : OnePoint ℚ) :
+    (rationalCuspEquiv q).val = OnePoint.map (Rat.cast : ℚ → ℝ) q := by
+  unfold rationalCuspEquiv
+  rfl
+
+@[simp] theorem rationalCuspEquiv_infty :
+    rationalCuspEquiv OnePoint.infty = maninCuspAt 1 := by
+  apply Subtype.ext
+  rw [rationalCuspEquiv_val, OnePoint.map_infty, ← map_one projectiveModularQuotient,
+    maninCuspAt_integral_val]
+  simp
+
+/-- Embed a finite rational coordinate into the actual modular cusps. -/
+def rationalManinCusp (r : ℚ) : ManinCusps := rationalCuspEquiv (r : OnePoint ℚ)
+
+@[simp] theorem rationalManinCusp_val (r : ℚ) :
+    (rationalManinCusp r).val = ((r : ℝ) : OnePoint ℝ) := by
+  rw [rationalManinCusp, rationalCuspEquiv_val, OnePoint.map_some]
+
+
 end
 
 end TruthMines.Core.NumberTheory.EllipticArithmetic

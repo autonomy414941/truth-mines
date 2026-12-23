@@ -201,7 +201,8 @@ variable {R : RiemannForm L} (B : PrincipalMarking R ι)
 
 omit [IsScalarTower ℝ ℂ V] [FiniteDimensional ℝ V] [FiniteDimensional ℂ V]
   [DiscreteTopology L] [IsZLattice ℝ L] in
-private theorem RiemannForm.bilin_smul_I_left (R : RiemannForm L) (x y : V) :
+/-- Moving the complex structure across the Riemann form reverses the sign. -/
+public theorem RiemannForm.bilin_smul_I_left (R : RiemannForm L) (x y : V) :
     R.bilin (I • x) y = -R.bilin x (I • y) := by
   have h := R.compatible x (I • y)
   rw [smul_smul, I_mul_I, neg_one_smul, map_neg] at h

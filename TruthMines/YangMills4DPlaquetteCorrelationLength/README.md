@@ -5,6 +5,12 @@ elementary-plaquette connected correlations in four-dimensional compact `SU(N)` 
 lattice gauge theory, providing partial progress on
 [Sourav Chatterjee, *Yang–Mills for probabilists*, Problem 5.1(ii), p. 9](https://arxiv.org/abs/1803.01950).
 
+The [positive-band theorem and proof guide](Mesoscopic/README.md) also give a
+two-sided $r^{-8}$ asymptotic on growing weak-coupling scales. For all
+sufficiently large $\beta$, after subtracting $\lim_{n\to\infty} C_\mu(n)$,
+the strictly positive remainder has an exponential decay rate bounded above
+by $O_N(\beta^{-1/360}(\log\beta)^{2/15})$ in lattice units.
+
 For `N ≥ 2`, inverse coupling `β > 0` in the normalized action
 $$S_W(\beta, U) = \beta \sum_{p} \Bigl(1 - \frac{1}{N}\operatorname{Re}\operatorname{Tr} U_p\Bigr)$$
 (so $\beta = N \beta_{\mathrm{Ch}}$ for $SU(N)$ relative to Chatterjee's unnormalized trace action, specializing to $\beta = 2 \beta_{\mathrm{Ch}}$ for $SU(2)$), and any
@@ -115,7 +121,7 @@ periodic, real-trace, coordinate-axis `SU(N)` ($N \ge 2$) variant of Problem 5.1
   $\frac{N^2 - 1}{2} g(r)^2 \ge c_N r^{-8}$ for all $N \ge 2$, $r \ge 1$.
 - [PlaquetteLinearization.lean](PlaquetteLinearization.lean) and
   [SUNLieChartAndHaar.lean](SUNLieChartAndHaar.lean):
-  orthonormal real $\mathfrak{su}(N)$ basis, determinant-$1$ exponential chart around $1 \in SU(N)$,
+  orthonormal real $\mathfrak{su}(N)$ basis, determinant-$1$ exponential chart around $1 \in SU(N)$ (`sunExp` in [SUNSchurWeingarten.lean](../Core/MeasureTheory/GaugeTheory/SUNSchurWeingarten.lean)),
   continuous local Haar Lebesgue density factor $j(x)$ satisfying evenness $j(-x) = j(x)$ and
   $|j(x) - 1| \le C_{\mathrm{jac}} \|x\|_2^2$, metric small-ball Haar lower bounds, and
   non-asymptotic four-exponential plaquette linearization bounds.

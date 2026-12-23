@@ -111,13 +111,16 @@ Every declaration in this package lies in the transitive dependency closure of
   specialized to `sunHaar 3`; provides $\mathbb{Z}_3$ center phases, 4D periodic torus $(\mathbb{Z}/M\mathbb{Z})^4$, Wilson
   action `wilsonAction3`, Gibbs expectation `wilsonExpectation3`, fluctuation–dissipation identity
   `hasDerivAt_wilsonExpectation3`, and simple closed loops `IsSimpleClosedLoop`.
-- [`HaarSU3.lean`](HaarSU3.lean) — Elementary representation-theory-free proofs of the $SU(3)$ Haar
-  identities $\int U_{ij}\overline{U_{kl}} = \frac{1}{3}\delta_{ik}\delta_{jl}$,
-  $\int \operatorname{Tr}(Ag)\operatorname{Tr}(g^{-1}B) = \frac{1}{3}\operatorname{Tr}(AB)$,
-  $\int \operatorname{Tr}(AgBg^{-1}) = \frac{1}{3}\operatorname{Tr}(A)\operatorname{Tr}(B)$, and
-  $\int \operatorname{Tr}(g)\operatorname{Tr}(g^2) = -1$ (via diagonal $SU(3)$ conjugation and
-  coordinate swap), together with $\mathbb{Z}_3$ center link-twist vanishing and multi-trace
-  merge/split/seam rules.
+- [`HaarSU3.lean`](HaarSU3.lean) — Specializes the shared fundamental $SU(N)$ Haar trace-sewing
+  and trace-splitting identities
+  $\int \operatorname{Tr}(Ag)\operatorname{Tr}(g^{-1}B) = \frac{1}{3}\operatorname{Tr}(AB)$ and
+  $\int \operatorname{Tr}(AgBg^{-1}) = \frac{1}{3}\operatorname{Tr}(A)\operatorname{Tr}(B)$
+  from
+  [`SUNSchurWeingarten.lean`](../Core/MeasureTheory/GaugeTheory/SUNSchurWeingarten.lean) and
+  proves the cubic $SU(3)$ identity $\int \operatorname{Tr}(g)\operatorname{Tr}(g^2) = -1$ (via
+  diagonal $SU(3)$ reflections/phases including `diagI3`, signed pair-swaps `signedSwap*Mat`, and
+  3-cycle permutations), together with $\mathbb{Z}_3$ center
+  link-twist vanishing and multi-trace merge/split/seam rules.
 - [`MinimalSurfaceCert.lean`](MinimalSurfaceCert.lean) — Kernel-reduced (`:= rfl`, zero
   `native_decide`) certificate tables in $B_{4,4}$: 176 sparse $\mathbb{Z}_3$ dual packing
   1-cochains with natural weights summing to $672 = 56 \times 12$ and plaquette capacities $\le 12$

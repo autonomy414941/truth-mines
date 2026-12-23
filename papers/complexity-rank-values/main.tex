@@ -1,0 +1,932 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{upquote}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{cite}
+\usepackage{needspace}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage{xurl}
+\usepackage[hidelinks,
+  pdftitle={Every Natural Number Is a Complexity Rank: Resolution of the Finite-Ordinal Case of a Question of Jaime and Willett},
+  pdfauthor={},
+  pdfsubject={math.OA; MSC 46L05, 46L80, 46L85, 51F30, 68V20}
+]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\I}{[0,1]}
+\newcommand{\Ccal}{\mathcal{C}}
+\newcommand{\Dcal}{\mathcal{D}}
+\newcommand{\Ball}{\operatorname{Ball}}
+\newcommand{\crank}{\operatorname{cr}}
+\newcommand{\cut}{\operatorname{cut}}
+\newcommand{\Ghost}{\mathsf{Ghost}}
+\newcommand{\LoopGhost}{\mathsf{LoopGhost}}
+\newcommand{\Null}{\mathsf{Null}}
+\newcommand{\IsField}{\mathsf{Field}}
+\newcommand{\cubeField}{\mathsf{cube}}
+\newcommand{\loopField}{\mathsf{loop}}
+\newcommand{\corner}{\operatorname{corner}}
+\newcommand{\Idx}{\operatorname{Idx}}
+\newcommand{\AsIn}{\mathsf{AsIn}}
+\newcommand{\Small}{\mathsf{Small}}
+\newcommand{\Bdd}{\mathsf{Bdd}}
+\newcommand{\Abs}{\mathsf{Abs}}
+\newcommand{\Asym}{\mathsf{Asym}}
+\newcommand{\roe}{\operatorname{roe}}
+\newcommand{\slab}{\operatorname{slab}}
+\newcommand{\spec}{\operatorname{sp}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\code}[1]{{\small\nolinkurl{#1}}}
+\newcommand{\lean}[1]{{\scriptsize\nolinkurl{#1}}}
+
+\title{\bfseries Every Natural Number Is a Complexity Rank:\\
+Resolution of the Finite-Ordinal Case of a Question of\\
+Jaime and Willett}
+
+\author{%
+  Human sponsor and submitter: Toru Tanaka\thanks{%
+    \textbf{Provenance, authorship, and verification disclosure.}
+    Human sponsor, project administrator, and submitter.
+    No human authorship of the mathematical proof, Lean~4 formalization, or exposition is claimed, and none of the technical content has been verified or understood by a human at submission time.
+    AI systems (Anthropic Claude, OpenAI Codex, and Google Gemini) were used across proof discovery, Lean~4 formalization, manuscript drafting, and pre-submission auditing in fresh contexts by models from several vendors.
+    The proofs of Theorems~\ref{thm:main}, \ref{thm:roe-bounds}, \ref{thm:vanishing}, and~\ref{thm:not-ghost-roe} (formulated via the recursive finite types $\Idx(n)$) and their supporting lemmas in Sections~\ref{sec:intro}--\ref{sec:roe-lower} are machine-checked in Lean~4 using only the standard Lean axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), with zero \texttt{sorry}, zero \texttt{native\_decide}, and zero external certificates; the cardinality count $|\Idx(n)| = 2^{n+1} - 1$ and resulting numerical bounds after Theorem~\ref{thm:roe-bounds}(b) are immediate on paper. Section~\ref{sec:formalization} gives the pinned commit, module inventory, and theorem correspondence.
+    This manuscript is released under CC~BY~4.0; the repository source code is released under the MIT license.}%
+  \\
+  \small ORCID: \nolinkurl{0009-0000-1892-9641}%
+}
+
+\date{\vspace{-0.6em}December 2026\vspace{-1.6em}}
+
+\begin{document}
+\maketitle
+\vspace{-1.2em}
+
+\begin{abstract}
+We prove that for every natural number $n \in \N$, there exists a unital $C^*$-algebra of complexity rank $n$. This resolves the finite-ordinal case of Question~6.4 of Jaime and Willett (\emph{M\"unster J.\ Math.}\ 16, 2023), who asked which ordinal numbers can arise as the complexity rank of a $C^*$-algebra and noted that only the values $0$, $1$, and $2$ were known.
+
+The proof is elementary, self-contained, and uses no $K$-theory. First, a short no-gaps induction shows that it suffices to exhibit unital $C^*$-algebras of arbitrarily large finite complexity rank. Second, we introduce a higher-cube homotopy vanishing property $\Ghost(\iota, A)$ indexed by a finite set $\iota$, expressing that for any locally non-shrinking field of closed ideals $L$ over a compact Hausdorff parameter space $Y$ (Definition~\ref{def:field-null}) and any family of closed ideals $(J_i)_{i \in \iota}$, every continuous invertible section $z \colon \I^\iota \times Y \to A$ satisfying $z - 1 \in L(y)$, $z = 1$ on all $0$-faces, and $z - 1 \in J_i$ on the $1$-face $t_i = 1$ has a corner section $z(\mathbf{1}, \cdot)$ that is null-homotopic in $1 + (L \cap \bigcap_{i \in \iota} J_i)$. Locally finite-dimensional algebras satisfy $\Ghost(\{*\}, A)$; passing through a decomposition doubles the cube dimension to $\iota \sqcup \iota$ for loops via an asymptotic product calculus, polar-decomposition uniform homotopy bounds, and a Mayer--Vietoris gluing argument; and lifting null-homotopies across quotients turns a loop property for $\iota$ into $\Ghost(\iota \sqcup \{*\}, A)$. By induction, every unital $C^*$-algebra of complexity rank at most $n$ satisfies $\Ghost(\Idx(n), A)$ for an index set of size $2^{n+1} - 1$. Finally, we show directly that the uniform Roe algebra $C^*_u(\N^\iota)$ has complexity rank at most $|\iota|$, while an iterated commutator construction built from commuting coordinate-shift switches produces a cube section whose corner is the rank-one winding loop $1 + (e^{2\pi\mathrm{i} s} - 1)P_{\{0\}}$ in the intersection of the coordinate-face ideals; a finite-box determinant argument shows this loop is not null-homotopic, whence $C^*_u(\N^\iota)$ fails $\Ghost(\iota, -)$ and $\crank(C^*_u(\N^{2^{n+1}-1})) > n$. The proofs of the main theorem and all supporting bounds (formulated via $\Idx(n)$) are formally verified in Lean~4 across 27 modules (5,890 lines), depending solely on Mathlib.
+\end{abstract}
+
+\smallskip
+\noindent\textbf{Keywords:} $C^*$-algebra, complexity rank, uniform Roe algebra, Mayer--Vietoris homotopy obstruction, polar decomposition, Lean~4 formal verification.\\
+\noindent\textbf{MSC 2020:} 46L05 (primary); 46L80, 46L85, 51F30, 68V20.
+
+%======================================================================
+\section{Introduction}
+\label{sec:intro}
+%======================================================================
+
+Motivated by the Universal Coefficient Theorem (UCT) problem for separable nuclear $C^*$-algebras, Willett and Yu~\cite{WillettYu2024} introduced decomposability, finite complexity, and the ordinal-valued \emph{complexity rank} for unital $C^*$-algebras, inspired by the geometric decomposition complexity of Guentner, Tessera, and Yu~\cite{GuentnerTesseraYu2012}. Jaime and Willett~\cite{JaimeWillett2023} carried out a systematic study of complexity rank and its structural invariants, posing several open problems in Section~6 of~\cite{JaimeWillett2023}. In particular, Question~6.4 of~\cite{JaimeWillett2023} asks:
+\begin{quote}
+\emph{Which ordinal numbers can be the complexity rank of a $C^*$-algebra?}
+\end{quote}
+Jaime and Willett remarked that the only values known to be attained were $0$, $1$, and $2$. Indeed, an algebra with nontrivial $K_1$ has complexity rank at least $1$; Jaime and Willett~\cite[Theorem~1.5]{JaimeWillett2023} proved that $K_1(A)$ is torsion-free whenever $A$ has complexity rank at most $1$; and An and Liu~\cite[Theorem~4.1 and Remark~4.10]{AnLiu2026} recently proved that complexity rank at most $1$ implies real rank zero, deducing in particular that $C^*_u(\Z^2)$ has complexity rank exactly $2$. To our knowledge, no $C^*$-algebra of complexity rank greater than $2$ had been established previously.
+
+Throughout this paper, all $C^*$-algebras are complex and unital (the zero $C^*$-algebra is permitted, with unit $0$). For an element $a$ of a normed space, a subset $S$, and $\varepsilon > 0$, we write $a \in_\varepsilon S$ if there exists $s \in S$ with $\|a - s\| < \varepsilon$; we write $\Ball(S) = \{s \in S : \|s\| \le 1\}$. Following~\cite[Definitions~2.1--2.3]{JaimeWillett2023}, we recall the definition of complexity rank.
+
+\begin{definition}[Locally finite-dimensional unital $C^*$-algebra]
+\label{def:lfd}
+A unital $C^*$-algebra $A$ is \emph{locally finite-dimensional} if for every finite subset $X \subseteq A$ and every $\varepsilon > 0$, there exists a finite-dimensional $*$-subalgebra $F \subseteq A$ (not required to contain $1_A$) such that $x \in_\varepsilon F$ for all $x \in X$.
+\end{definition}
+
+Every finite-dimensional $*$-subalgebra $F \subseteq A$ is automatically norm-closed and possesses a multiplicative identity (a self-adjoint projection; Lemma~\ref{lem:fd-unit}), so Definition~\ref{def:lfd} agrees with~\cite[Definitions~2.1 and~2.3(i)]{JaimeWillett2023}.
+
+\begin{definition}[Decomposability over a class]
+\label{def:decomp}
+Let $\Ccal$ be a class of unital $C^*$-algebras. A unital $C^*$-algebra $A$ \emph{decomposes over $\Ccal$} if for every finite subset $X \subseteq A$ and every $\varepsilon > 0$, there exist unital $C^*$-algebras $C, D, E \in \Ccal$, injective (not necessarily unital) $*$-homomorphisms $i \colon C \to A$, $j \colon D \to A$, $k \colon E \to A$, and a positive contraction $h \in A$ (meaning $h = b^* b$ for some $b \in A$ and $\|h\| \le 1$) such that:
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item $\|[h, x]\| < \varepsilon$ for all $x \in X$;
+  \item $hx \in_\varepsilon i(C)$, $(1 - h)x \in_\varepsilon j(D)$, and $h(1 - h)x \in_\varepsilon k(E)$ for all $x \in X$;
+  \item for every $e \in \Ball(E)$, there exist $c \in \Ball(C)$ and $d \in \Ball(D)$ with $\|k(e) - i(c)\| < \varepsilon$ and $\|k(e) - j(d)\| < \varepsilon$;
+  \item for every $e \in \Ball(E)$, there exists $e' \in E$ with $\|h k(e) - k(e')\| < \varepsilon$.
+\end{enumerate}
+\end{definition}
+
+Since every injective $*$-homomorphism between $C^*$-algebras is isometric, for any class $\Ccal$ closed under $*$-isomorphism the embedding formulation agrees with~\cite[Definition~2.2]{JaimeWillett2023}. For the classes occurring in the complexity-rank hierarchy below---which contain $\C$ and are closed under $*$-isomorphism and finite direct sums by~\cite[Lemma~2.5]{JaimeWillett2023}---Corollary~2.14 of~\cite{JaimeWillett2023} (Corollary~2.13 in \nolinkurl{arXiv:2205.04704v2}) shows that the stronger formulation requiring $1_A \in C, D, E$ and $h \in E$ yields the same complexity ranks.
+
+\begin{definition}[Complexity rank]
+\label{def:rank}
+For each ordinal $\alpha$, define a class $\Dcal_\alpha$ of unital $C^*$-algebras by transfinite recursion: $\Dcal_0$ is the class of locally finite-dimensional unital $C^*$-algebras, and for $\alpha > 0$, $\Dcal_\alpha$ is the class of unital $C^*$-algebras that decompose over $\bigcup_{\beta < \alpha} \Dcal_\beta$. A unital $C^*$-algebra $A$ has \emph{complexity rank} $\alpha$, written $\crank(A) = \alpha$, if $A \in \Dcal_\alpha$ and $A \notin \Dcal_\beta$ for all $\beta < \alpha$.
+\end{definition}
+
+Taking $C = D = E = A$, $i = j = k = \id_A$, and $h = 0$ shows that every $A \in \Ccal$ decomposes over $\Ccal$. Consequently, for natural numbers $n$, the classes $\Dcal_n$ are nested ($\Dcal_m \subseteq \Dcal_n$ for $m \le n$) and satisfy the ordinary recursion $\Dcal_{n+1} = \{A : A \text{ decomposes over } \Dcal_n\}$.
+
+Our main result answers Question~6.4 of~\cite{JaimeWillett2023} completely for finite ordinals.
+
+\begin{theorem}[Every natural number is a complexity rank]
+\label{thm:main}
+For every $n \in \N$, there exists a unital $C^*$-algebra $A$ with $\crank(A) = n$.
+\end{theorem}
+
+The examples realizing arbitrarily large finite complexity rank are the uniform Roe algebras $C^*_u(\N^\iota)$ of the discrete orthants $\N^\iota$ (equipped with the $\ell^\infty$ metric) for finite index sets $\iota$. Define recursively a sequence of finite index sets $\Idx(n)$ by
+\[
+  \Idx(0) = \{*\}, \qquad \Idx(n + 1) = \bigl(\Idx(n) \sqcup \Idx(n)\bigr) \sqcup \{*\},
+\]
+so that $|\Idx(n)| = 2^{n+1} - 1$.
+
+\begin{theorem}[Complexity rank bounds for $C^*_u(\N^\iota)$]
+\label{thm:roe-bounds}
+\leavevmode
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+  \item For every finite set $\iota$, $C^*_u(\N^\iota) \in \Dcal_{|\iota|}$, i.e., $\crank(C^*_u(\N^\iota)) \le |\iota|$.
+  \item For every $n \in \N$, $C^*_u(\N^{\Idx(n)}) \notin \Dcal_n$.
+\end{enumerate}
+In particular, $n + 1 \le \crank(C^*_u(\N^{2^{n+1}-1})) \le 2^{n+1} - 1$ for every $n \in \N$ (and $\crank(C^*_u(\N)) = 1$).
+\end{theorem}
+
+Note that part~(a) is also an instance of the general upper bound of Willett and Yu~\cite[Appendix~A.2, Proposition~A.8(ii) and Example~A.9]{WillettYu2024} relating the complexity rank of a uniform Roe algebra to the geometric complexity rank of Guentner, Tessera, and Yu~\cite{GuentnerTesseraYu2013}; here we give a completely direct operator-theoretic proof tailored to $\N^\iota$. Part~(b) is the core new lower bound.
+
+Theorem~\ref{thm:main} follows immediately from Theorem~\ref{thm:roe-bounds} via the following elementary no-gaps observation.
+
+\begin{lemma}[No gaps in finite complexity ranks]
+\label{lem:no-gaps}
+Let $n, N \in \N$. If there exists a unital $C^*$-algebra $A$ with $A \in \Dcal_N$ and $A \notin \Dcal_n$, then there exists a unital $C^*$-algebra $B$ with $B \in \Dcal_{n+1}$ and $B \notin \Dcal_n$ (hence $\crank(B) = n + 1$).
+\end{lemma}
+
+\begin{proof}
+Suppose for contradiction that $\Dcal_{n+1} \subseteq \Dcal_n$. We prove by induction on $m \ge n$ that $\Dcal_m \subseteq \Dcal_n$. The base $m = n$ is trivial. If $\Dcal_m \subseteq \Dcal_n$, then any $B \in \Dcal_{m+1}$ decomposes over $\Dcal_m$, hence over $\Dcal_n$, so $B \in \Dcal_{n+1} \subseteq \Dcal_n$. Setting $m = \max(n, N)$ gives $A \in \Dcal_N \subseteq \Dcal_m \subseteq \Dcal_n$, contradicting $A \notin \Dcal_n$. Since every ordinal $\beta < n + 1$ is a natural number $k \le n$ and $\Dcal_k \subseteq \Dcal_n$, the resulting algebra $B \in \Dcal_{n+1} \setminus \Dcal_n$ satisfies $\crank(B) = n + 1$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main} assuming Theorem~\ref{thm:roe-bounds}]
+For $n = 0$, the algebra $\C$ is finite-dimensional, hence locally finite-dimensional, so $\crank(\C) = 0$. For $n + 1$, take $A = C^*_u(\N^{\Idx(n)})$ and $N = |\Idx(n)| = 2^{n+1} - 1$. Theorem~\ref{thm:roe-bounds} gives $A \in \Dcal_N$ and $A \notin \Dcal_n$, so Lemma~\ref{lem:no-gaps} yields a unital $C^*$-algebra $B$ with $\crank(B) = n + 1$.
+\end{proof}
+
+\begin{remark}[Scope and open questions]
+Theorem~\ref{thm:main} resolves Question~6.4 of~\cite{JaimeWillett2023} for all finite ordinals, while saying nothing about infinite ordinals. Nor does our proof determine the exact complexity rank of $C^*_u(\N^m)$ for $m \ge 2$ (as remarked after Question~6.4 of~\cite{JaimeWillett2023}, it remains open whether $\crank(C^*_u(X))$ coincides with the geometric complexity rank of $X$~\cite{GuentnerTesseraYu2013}). Because the proof of Lemma~\ref{lem:no-gaps} is by contradiction on the hierarchy $\Dcal_n$, it establishes the existence of a unital $C^*$-algebra of rank $n + 1$ without identifying an explicit concrete representative for $n \ge 2$.
+\end{remark}
+
+\paragraph{Organization of the proof.}
+Section~\ref{sec:prelim} develops the elementary $C^*$-algebraic toolkit used throughout: a single functional-calculus cutoff $\cut(a, \delta)$ yielding quotient $C^*$-algebras, distance estimates to $C \cap I$, closedness of images, and norm-preserving ideal-intersection lifts; invertible sections and null-homotopies for locally non-shrinking fields of closed ideals; partition-of-unity approximate selection; and polar-decomposition uniform homotopy bounds. Section~\ref{sec:vanishing-base} defines the higher-cube vanishing properties $\Ghost(\iota, A)$ and $\LoopGhost(\iota, A)$ and establishes the rank-zero base case $\Ghost(\{*\}, A)$ for locally finite-dimensional algebras. Section~\ref{sec:propagation} proves the two inductive propagation theorems: an asymptotic Mayer--Vietoris gluing theorem ($\Ghost(\iota, -)$ over a decomposition implies $\LoopGhost(\iota \sqcup \iota, A)$) and a quotient-lifting theorem ($\LoopGhost(\iota, B)$ for all quotients $B$ of $A$ implies $\Ghost(\iota \sqcup \{*\}, A)$), together with stability of $\Dcal_n$ under quotients, yielding $\Ghost(\Idx(n), A)$ for all $A \in \Dcal_n$. Section~\ref{sec:roe-upper} proves the direct upper bound $C^*_u(\N^\iota) \in \Dcal_{|\iota|}$ via block uniform Roe algebras, periodic trapezoidal cutoffs, and coefficient discretization. Section~\ref{sec:roe-lower} constructs commuting coordinate switches in $C^*_u(\N^\iota)$, iterates their commutators to produce a cube section whose corner is $1 + (e^{2\pi\mathrm{i} s} - 1)P_{\{0\}}$, and uses a finite-box determinant and elementary winding number argument to prove $\neg\Ghost(\iota, C^*_u(\N^\iota))$, completing the proof of Theorem~\ref{thm:roe-bounds}. Section~\ref{sec:formalization} documents the Lean~4 formalization, verification, and theorem correspondence.
+
+%======================================================================
+\section{Ideals, Functional Calculus Cutoffs, and Invertible Sections}
+\label{sec:prelim}
+%======================================================================
+
+In this section we collect the self-contained analytic and topological tools on which the vanishing theorem relies. Throughout, a \emph{closed ideal} of a unital $C^*$-algebra $A$ means a norm-closed two-sided $*$-ideal $I \subseteq A$. (In particular, $\{0\}$ and $A$ are closed ideals, and arbitrary intersections of closed ideals are closed ideals.)
+
+\subsection{A functional calculus cutoff and its consequences}
+
+For $\delta > 0$, define the continuous function $g_\delta \colon \R \to \R$ by
+\[
+  g_\delta(t) = \frac{\max(t - \delta^2, 0)}{\max(t, \delta^2)}.
+\]
+For $a \in A$, set $\cut(a, \delta) = g_\delta(a^* a) \in A$ via the continuous functional calculus for the positive self-adjoint element $a^* a$.
+
+\begin{lemma}[Properties of the cutoff]
+\label{lem:cut}
+Let $A$ be a unital $C^*$-algebra, $a \in A$, and $\delta > 0$.
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item $\cut(a, \delta)$ is self-adjoint, $\|1 - \cut(a, \delta)\| \le 1$, and $\|a - a\,\cut(a, \delta)\| \le \delta$.
+  \item If $S \subseteq A$ is a norm-closed (not necessarily unital) $*$-subalgebra with $a \in S$, then $\cut(a, \delta) \in S$.
+  \item If $\varphi \colon A \to B$ is a unital $*$-homomorphism between unital $C^*$-algebras and $\|\varphi(a)\| \le \delta$, then $\varphi(\cut(a, \delta)) = 0$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For every $t \in \spec_\R(a^* a) \subseteq [0, \|a\|^2]$, we have $0 \le g_\delta(t) \le 1$, so $\|1 - \cut(a, \delta)\| \le 1$. Moreover,
+\[
+  t\,(1 - g_\delta(t))^2 =
+  \begin{cases}
+    t \le \delta^2 & \text{if } 0 \le t \le \delta^2, \\
+    t\,(\delta^2/t)^2 = \delta^4/t \le \delta^2 & \text{if } t > \delta^2.
+  \end{cases}
+\]
+By the $C^*$-identity, $\|a - a\,\cut(a, \delta)\|^2 = \|(1 - \cut(a, \delta)) a^* a (1 - \cut(a, \delta))\| = \sup_{t \in \spec_\R(a^*a)} t(1 - g_\delta(t))^2 \le \delta^2$ (taking the supremum over an empty spectrum in the zero algebra to be $0$), proving~(i). Since $g_\delta(0) = 0$, the non-unital continuous functional calculus applies to $a^*a \in S$, yielding~(ii). For~(iii), $\varphi$ is contractive and continuous, commutes with the continuous functional calculus for $g_\delta$, and $\spec_\R(\varphi(a)^* \varphi(a)) \subseteq [0, \|\varphi(a)\|^2] \subseteq [0, \delta^2]$, where $g_\delta$ vanishes identically.
+\end{proof}
+
+The cutoff $\cut(a, \delta)$ yields four standard $C^*$-algebra facts with completely uniform, elementary proofs (avoiding approximate units).
+
+\begin{lemma}[Quotient $C^*$-algebras]
+\label{lem:quotient}
+If $I \subseteq A$ is a closed ideal, then the Banach $*$-algebra $A/I$ with the quotient norm $\|a + I\| = \inf_{x \in I} \|a + x\|$ is a unital $C^*$-algebra, and the quotient map $\pi \colon A \to A/I$ is a surjective unital $*$-homomorphism with $\ker \pi = I$.
+\end{lemma}
+
+\begin{proof}
+Completeness, submultiplicativity, and the isometric involution on $A/I$ follow directly from the definition of the quotient norm. For the $C^*$-inequality, let $q = \pi(a)$ and $\varepsilon > 0$. Choose $m \in A$ with $\pi(m) = q^* q$ and $\|m\| < \|q^* q\| + \varepsilon/2$, and set $x = a^* a - m \in I$ and $e = \cut(x, \varepsilon/2) \in I$ (by Lemma~\ref{lem:cut}(ii)). Then $\pi(a(1 - e)) = \pi(a) = q$, $\|1 - e\| \le 1$, and $\|x - xe\| \le \varepsilon/2$. Using the identity
+\[
+  (a(1 - e))^* (a(1 - e)) = (1 - e) m (1 - e) + (1 - e)(x - xe)
+\]
+and the $C^*$-identity in $A$, we obtain
+\[
+  \|q\|^2 \le \|a(1 - e)\|^2 \le \|1 - e\|^2 \|m\| + \|1 - e\|\,\|x - xe\| \le \|m\| + \varepsilon/2 < \|q^* q\| + \varepsilon.
+\]
+Letting $\varepsilon \to 0^+$ yields $\|q\|^2 \le \|q^* q\|$.
+\end{proof}
+
+\begin{lemma}[Distance to the intersection with an ideal]
+\label{lem:dist-ideal}
+Let $I \subseteq A$ be a closed ideal, let $i \colon C \to A$ be a (not necessarily unital) $*$-homomorphism of unital $C^*$-algebras, and suppose $x \in I$, $c \in C$, and $\delta > 0$ satisfy $\|x - i(c)\| \le \delta$. Then $c' = c\,\cut(c, \delta) \in C$ satisfies $i(c') \in I$ and $\|c - c'\| \le \delta$.
+\end{lemma}
+
+\begin{proof}
+Let $\pi \colon A \to A/I$ be the quotient map and $\varphi = \pi \circ i \colon C \to A/I$, a (not necessarily unital) $*$-homomorphism. Since $\pi(x) = 0$, $\|\varphi(c)\| = \|\pi(x - i(c))\| \le \|x - i(c)\| \le \delta$. Because $g_\delta(0) = 0$, $\cut(c, \delta) = g_\delta(c^* c)$ coincides with the non-unital continuous functional calculus of $c^* c$, which commutes with $\varphi$. Every element of the quasispectrum of $\varphi(c)^* \varphi(c)$ in $A/I$ lies in $[0, \|\varphi(c)\|^2] \subseteq [0, \delta^2]$, where $g_\delta$ vanishes identically; hence $\pi(i(\cut(c, \delta))) = \varphi(\cut(c, \delta)) = 0$, so $i(\cut(c, \delta)) \in I$ and $i(c') = i(c)\,i(\cut(c, \delta)) \in I$. Lemma~\ref{lem:cut}(i) gives $\|c - c'\| \le \delta$.
+\end{proof}
+
+\begin{lemma}[Small lifts, closed images, and images of intersections]
+\label{lem:img}
+Let $\pi \colon A \to B$ be a unital $*$-homomorphism of unital $C^*$-algebras.
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item If $S \subseteq A$ is a closed $*$-subalgebra, $a \in S$, and $\delta > 0$ satisfies $\|\pi(a)\| \le \delta$, then $a' = a - a\,\cut(a, \delta) \in S$ satisfies $\pi(a') = \pi(a)$ and $\|a'\| \le \delta$.
+  \item For every closed $*$-subalgebra $S \subseteq A$, $\pi(S)$ is norm-closed in $B$. If $\pi$ is surjective and $J \subseteq A$ is a closed ideal, then $\pi(J)$ is a closed ideal of $B$.
+  \item If $L, M \subseteq A$ are closed ideals, then $\pi(L) \cap \pi(M) = \pi(L \cap M)$. Consequently, for any finite family of closed ideals $J_1, \dots, J_r$ and any closed ideal $L$,
+  \[
+    \pi(L) \cap \bigcap_{j=1}^r \pi(J_j) = \pi\!\left(L \cap \bigcap_{j=1}^r J_j\right).
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Part~(i) is immediate from Lemma~\ref{lem:cut}. Part~(ii) follows from~(i) by a standard open-mapping / controlled-closure argument: for any $b \in \pi(S)$ with $b \ne 0$, taking $\delta = \|b\|$ gives $a' \in S$ with $\pi(a') = b$ and $\|a'\| \le \|b\|$, so completeness of $S$ implies $\pi(S)$ is closed in $B$. For~(iii), the inclusion $\pi(L \cap M) \subseteq \pi(L) \cap \pi(M)$ is trivial. Conversely, let $b \in \pi(L) \cap \pi(M)$ and $\varepsilon > 0$. By~(ii), $\pi(M)$ is closed, so $\cut(b, \varepsilon/2) \in \pi(M)$. Picking $x \in L$ with $\pi(x) = b$ and $m \in M$ with $\pi(m) = \cut(b, \varepsilon/2)$, we have $xm \in L \cap M$ and $\pi(xm) = b\,\cut(b, \varepsilon/2)$, which lies within $\varepsilon/2$ of $b$. Since $\pi(L \cap M)$ is closed by~(ii), $b \in \pi(L \cap M)$. The finite intersection follows by induction.
+\end{proof}
+
+\subsection{Fields of ideals, invertible sections, and approximate selection}
+
+Let $Y$ be a topological space.
+
+\begin{definition}[Locally non-shrinking field of ideals and null-homotopies]
+\label{def:field-null}
+\leavevmode
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item A map $L$ assigning to each $y \in Y$ a closed ideal $L(y) \subseteq A$ is a \emph{locally non-shrinking} (or \emph{lower semicontinuous}) \emph{field of ideals} (written $\IsField(L)$) if for every $y_0 \in Y$ there is a neighborhood $U$ of $y_0$ such that $L(y_0) \subseteq L(y)$ for all $y \in U$.
+  \item A continuous function $u \in C(Y, A)$ is an \emph{invertible $L$-section} if $u(y)$ is invertible in $A$ and $u(y) - 1 \in L(y)$ for all $y \in Y$.
+  \item An invertible $L$-section $u \in C(Y, A)$ is \emph{null-homotopic in $L$}, written $\Null(L, u)$, if there exists $W \in C(\I \times Y, A)$ such that $W$ is an invertible section for $(t, y) \mapsto L(y)$, $W(0, y) = 1$, and $W(1, y) = u(y)$ for all $y \in Y$.
+\end{enumerate}
+\end{definition}
+
+For invertible elements $a, b \in A$ with $a - 1, b - 1 \in J$ (a closed ideal), the identities $ab - 1 = (a - 1)b + (b - 1)$ and $a^{-1} - 1 = -a^{-1}(a - 1)$ show that invertible $L$-sections form a group under pointwise multiplication and inversion; the same holds for $\Null(L, \cdot)$. Moreover:
+\begin{itemize}[nosep]
+  \item \emph{Homotopy invariance:} If $H \in C(\I \times Y, A)$ is an invertible section for $(t, y) \mapsto L(y)$ joining $v = H(0, \cdot)$ to $u = H(1, \cdot)$ and $\Null(L, v)$ holds via $W$, then $\widetilde{W}(t, y) = W(t, y) H(0, y)^{-1} H(t, y)$ witnesses $\Null(L, u)$.
+  \item \emph{Proximity:} If $u, v$ are invertible $L$-sections with $\Null(L, v)$ and $\|v(y) - u(y)\|\,\|u(y)^{-1}\| < 1$ for all $y \in Y$, then the linear homotopy $H(t, y) = u(y) + (1 - t)(v(y) - u(y))$ remains invertible (since $\|H(t, y) - u(y)\|\,\|u(y)^{-1}\| < 1$) and stays in $1 + L(y)$, so $\Null(L, u)$ holds.
+\end{itemize}
+
+\begin{lemma}[Factorization into small steps]
+\label{lem:factorization}
+Let $Y$ be a compact space, let $W \in C(\I \times Y, A)$ be invertible everywhere with $W(0, y) = 1$ for all $y \in Y$, and let $\eta > 0$. Then there exist finitely many functions $v_1, \dots, v_m \in C(\I \times Y, A)$ such that:
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item $\|v_k(t, y)\| < \eta$ for all $k, t, y$, and $v_k(0, y) = 0$ for all $k, y$;
+  \item for any $y \in Y$ and any closed ideal $J \subseteq A$, if $W(t, y) - 1 \in J$ for all $t \in \I$, then $v_k(t, y) \in J$ for all $k, t$;
+  \item $\prod_{k=1}^m (1 + v_k(t, y)) = W(t, y)$ for all $(t, y) \in \I \times Y$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Consider $F((t_1, t_2), y) = W(t_1, y) W(t_2, y)^{-1} - 1 \in C(\I^2 \times Y, A)$, which vanishes when $t_1 = t_2$. By compactness, $F$ is uniformly continuous in $(t_1, t_2)$ uniformly in $y$: there exists $N \ge 1$ such that $|t_1 - t_2| \le 1/N$ implies $\|F((t_1, t_2), y)\| < \eta$ for all $y \in Y$. Put $g_j = j/N$ for $0 \le j \le N$ and define $v_j(t, y) = F((\min(t, g_{N+1-j}), \min(t, g_{N-j})), y)$ for $1 \le j \le N$. Then $|\min(t, g_{N+1-j}) - \min(t, g_{N-j})| \le 1/N$ for each $1 \le j \le N$, $v_j(0, y) = F((0, 0), y) = 0$, $v_j(t, y) \in J$ whenever $W(\cdot, y) - 1 \in J$, and the product telescopes to $W(t, y) W(0, y)^{-1} = W(t, y)$.
+\end{proof}
+
+The local non-shrinking condition in Definition~\ref{def:field-null}(i) makes continuous approximate selection completely elementary via a partition of unity.
+
+\begin{lemma}[Approximate continuous selection]
+\label{lem:selection}
+Let $Y$ be a compact Hausdorff space, let $i \colon C \to A$ be a continuous $\R$-linear map between normed $\R$-spaces, let $S(y) \subseteq C$ be a family of $\R$-linear subspaces such that every $y_0 \in Y$ has a neighborhood on which $S(y_0) \subseteq S(y)$, and let $f \in C(Y, A)$ and $\delta > 0$. If for every $y \in Y$ there exists $c \in S(y)$ with $\|f(y) - i(c)\| < \delta$, then there exists $g \in C(Y, C)$ such that $g(y) \in S(y)$ and $\|f(y) - i(g(y))\| < \delta$ for all $y \in Y$.
+\end{lemma}
+
+\begin{proof}
+For each $y_0 \in Y$, pick $c_{y_0} \in S(y_0)$ with $\|f(y_0) - i(c_{y_0})\| < \delta$. By continuity of $f$ and the hypothesis on $S$, there is an open neighborhood $U_{y_0}$ of $y_0$ such that $c_{y_0} \in S(y)$ and $\|f(y) - i(c_{y_0})\| < \delta$ for all $y \in U_{y_0}$. Extract a finite subcover $U_{y_1}, \dots, U_{y_r}$ and choose a continuous partition of unity $(\psi_j)_{j=1}^r$ subordinate to it. Then $g(y) = \sum_{j=1}^r \psi_j(y) c_{y_j}$ is continuous and, since the sets $\{c \in S(y) : \|f(y) - i(c)\| < \delta\}$ are convex, satisfies both conclusions.
+\end{proof}
+
+For a (not necessarily unital) $*$-homomorphism $i \colon C \to A$, define the pushforward of a section $u \in C(Y, C)$ by
+\[
+  (\operatorname{push}_i u)(y) = 1_A + i(u(y) - 1_C),
+\]
+and the pullback of an ideal $J \subseteq A$ by $i^{-1}(J) \subseteq C$. Since $(1 + i(a - 1))(1 + i(b - 1)) = 1 + i(ab - 1)$, $\operatorname{push}_i$ sends invertible $i^{-1}(L)$-sections (and null-homotopies) in $C$ to invertible $L$-sections (and null-homotopies) in $A$.
+
+\begin{lemma}[Approximation by invertible sections in a subalgebra]
+\label{lem:unit-approx}
+Let $Y$ be compact Hausdorff, $i \colon C \to A$ an injective $*$-homomorphism, $\IsField(L)$, and $f, f' \in C(Y, A)$ pointwise inverses with $\|f(y)\|, \|f'(y)\| \le R$. Suppose $\delta > 0$ satisfies $\delta(2R + \delta) < 1$ and for every $y \in Y$ there exist $c, c' \in C$ with $i(c), i(c') \in L(y)$, $\|f(y) - 1 - i(c)\| < \delta$, and $\|f'(y) - 1 - i(c')\| < \delta$. Then there exists an invertible $i^{-1}(L)$-section $u \in C(Y, C)$ such that $\|f(y) - \operatorname{push}_i u(y)\| < \delta$ for all $y \in Y$.
+\end{lemma}
+
+\begin{proof}
+Apply Lemma~\ref{lem:selection} to $f - 1$ and $f' - 1$ with the subspaces $i^{-1}(L(y))$ to obtain $x, x' \in C(Y, C)$ with $i(x(y)), i(x'(y)) \in L(y)$, $\|f(y) - (1 + i(x(y)))\| < \delta$, and $\|f'(y) - (1 + i(x'(y)))\| < \delta$. Putting $p = 1 + i(x(y))$ and $q = 1 + i(x'(y))$, we have $\|q\| \le R + \delta$ and
+\[
+  \|pq - 1\| = \|-(f(y) - p)q - f(y)(f'(y) - q)\| \le \delta(R + \delta) + R\delta = \delta(2R + \delta) < 1,
+\]
+and similarly $\|qp - 1\| < 1$. Because $i$ is isometric and $(1 + i(x))(1 + i(x')) - 1 = i(x + x' + xx')$, we obtain $\|(1 + x(y))(1 + x'(y)) - 1_C\| < 1$ and $\|(1 + x'(y))(1 + x(y)) - 1_C\| < 1$, so $u(y) = 1_C + x(y)$ is both left and right invertible in $C$, with $u(y) - 1_C = x(y) \in i^{-1}(L(y))$ and $\operatorname{push}_i u(y) = 1_A + i(x(y))$.
+\end{proof}
+
+\subsection{Bounded null-homotopies via polar decomposition}
+
+A decisive difficulty in propagating a homotopy vanishing property across a decomposition is that an arbitrary null-homotopy produced in an intersection subalgebra $E$ could have arbitrarily large norm depending on the decomposition index. Polar decomposition removes this dependence completely.
+
+\begin{proposition}[Uniformly bounded null-homotopies]
+\label{prop:polar}
+Let $Y$ be a compact space, let $L(y) \subseteq A$ ($y \in Y$) be closed ideals, and let $u \in C(Y, A)$ satisfy $\Null(L, u)$. Suppose $R \ge 1$ and $\|u(y)\| \le R$, $\|u(y)^{-1}\| \le R$ for all $y \in Y$. Then there exists $g \in C(\I \times Y, A)$ witnessing $\Null(L, u)$ such that for all $(t, y) \in \I \times Y$,
+\[
+  \|g(t, y)\| \le 2R \qquad\text{and}\qquad \|g(t, y)^{-1}\| \le R.
+\]
+\end{proposition}
+
+\begin{proof}
+Let $W \in C(\I \times Y, A)$ witness $\Null(L, u)$. For any invertible $a \in A$ and any $M > 0$ with $\|a^{-1}\| \le M$, every $x \in \spec_\R(a^* a)$ satisfies $x \ge 1/M^2$: indeed, if $0 \le x < 1/M^2$, then $\|x (a^{-1})^* a^{-1}\| = x\|a^{-1}\|^2 < 1$, so $x \cdot 1 - a^* a = -a^*(1 - x(a^{-1})^* a^{-1})a$ is invertible. Thus $\spec_\R(W^* W)$ in the unital $C^*$-algebra $C(\I \times Y, A)$ is strictly positive, so $|W|^{-1} = (W^* W)^{-1/2} \in C(\I \times Y, A)$ and $|u| = (u^* u)^{1/2} \in C(Y, A)$ are well-defined continuous functions, with evaluation commuting with the continuous functional calculus.
+
+Set $U = W |W|^{-1} \in C(\I \times Y, A)$ and $P(t, y) = (1 - t)\cdot 1 + t\,|u(y)| \in C(\I \times Y, A)$, and define
+\[
+  g(t, y) = U(t, y)\,P(t, y).
+\]
+Then $U(t, y)^* U(t, y) = |W(t, y)|^{-1} (W(t, y)^* W(t, y) |W(t, y)|^{-1}) = 1$ and $U(t, y)$ is invertible, hence unitary with $\|U(t, y)\| \le 1$. For each $y \in Y$, every $x \in \spec_\R(u(y)^* u(y))$ satisfies $x \ge 1/R^2$, hence $\sqrt{x} \ge 1/R$, and since $1 \ge 1/R$ we have $(1 - t) + t\sqrt{x} \ge 1/R > 0$. By continuous functional calculus, $P(t, y)$ is invertible with $\|P(t, y)^{-1}\| \le R$, and since $\||u(y)|\| \le \|u(y)\| \le R$ we have $\|P(t, y)\| \le 1 + R \le 2R$. Consequently $g(t, y)$ is invertible with
+\[
+  \|g(t, y)\| \le \|U(t, y)\|\,\|P(t, y)\| \le 2R,
+  \qquad
+  \|g(t, y)^{-1}\| = \|P(t, y)^{-1} U(t, y)^*\| \le R.
+\]
+At $t = 0$, $W(0, y) = 1$ gives $U(0, y) = 1$ and $P(0, y) = 1$, so $g(0, y) = 1$; at $t = 1$, $W(1, y) = u(y)$ gives $g(1, y) = u(y) |u(y)|^{-1} |u(y)| = u(y)$. Finally, for any $(t, y)$ let $\pi \colon A \to A/L(y)$ be the quotient map. Since $\pi(W(t, y)) = 1$ and $\pi(u(y)) = 1$, functional calculus naturality yields $\pi(|W(t, y)|^{-1}) = 1$ and $\pi(|u(y)|) = 1$, hence $\pi(g(t, y)) = 1$, i.e., $g(t, y) - 1 \in L(y)$.
+\end{proof}
+
+%======================================================================
+\section{The Higher-Cube Vanishing Property and Rank Zero}
+\label{sec:vanishing-base}
+%======================================================================
+
+Let $\iota$ be a finite set, $Y$ a topological space, $L$ a family of closed ideals of $A$ indexed by $Y$, and $J = (J_i)_{i \in \iota}$ a family of closed ideals of $A$. Define the \emph{cube field} $\cubeField(J, L)$ on $\I^\iota \times Y$ and the \emph{loop field} $\loopField(L)$ on $\I \times Y$ by
+\begin{align*}
+  \cubeField(J, L)(t, y) &=
+  \begin{cases}
+    \{0\} & \text{if } t_i = 0 \text{ for some } i \in \iota, \\
+    L(y) \cap \bigcap_{\substack{i \in \iota \\ t_i = 1}} J_i & \text{otherwise},
+  \end{cases}
+  \\
+  \loopField(L)(s, y) &=
+  \begin{cases}
+    \{0\} & \text{if } s \in \{0, 1\}, \\
+    L(y) & \text{if } s \in (0, 1).
+  \end{cases}
+\end{align*}
+If $\IsField(L)$ holds and each $J_i$ is a closed ideal, then both $\cubeField(J, L)$ and $\loopField(L)$ are again locally non-shrinking fields of closed ideals: around a point $(t^0, y_0)$ with $t^0_i \ne 0$ for all $i$, finitely many coordinate neighborhoods enforce $t_i \ne 0$ for all $i$ and $t_i = 1 \implies t^0_i = 1$, while if some $t^0_i = 0$ the fiber is $\{0\} \subseteq \cubeField(J, L)(t, y)$ everywhere.
+
+For $z \in C(\I^\iota \times Y, A)$, write $\corner(z) \in C(Y, A)$ for its evaluation at the top corner $\mathbf{1} = (1, \dots, 1) \in \I^\iota$: $\corner(z)(y) = z(\mathbf{1}, y)$.
+
+\begin{definition}[Higher-cube vanishing properties]
+\label{def:ghost}
+Let $\iota$ be a finite set and $A$ a unital $C^*$-algebra.
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item $A$ satisfies $\Ghost(\iota, A)$ if for every compact Hausdorff space $Y$, every $\IsField(L)$ on $Y$, every family of closed ideals $J = (J_i)_{i \in \iota}$, and every invertible $\cubeField(J, L)$-section $z \in C(\I^\iota \times Y, A)$, the corner satisfies $\Null\!\bigl(y \mapsto L(y) \cap \bigcap_{i \in \iota} J_i,\ \corner(z)\bigr)$.
+  \item $A$ satisfies $\LoopGhost(\iota, A)$ if for every compact Hausdorff space $Y$, every $\IsField(L)$ on $Y$, every family of closed ideals $J = (J_i)_{i \in \iota}$, and every invertible $\cubeField(J, \loopField(L))$-section $z \in C(\I^\iota \times (\I \times Y), A)$, the corner satisfies $\Null\!\bigl((s, y) \mapsto \loopField(L)(s, y) \cap \bigcap_{i \in \iota} J_i,\ \corner(z)\bigr)$.
+\end{enumerate}
+\end{definition}
+
+Conceptually, a cube section $z$ encodes an element whose iterated boundary maps along the ideal extensions $J_i$ land at the corner $\corner(z)$ in $1 + \bigcap_{i \in \iota} J_i$; $\Ghost(\iota, A)$ asserts that this iterated boundary vanishes up to homotopy, uniformly in compact Hausdorff parameter families with prescribed ideal fibers $L(y)$. No $K$-theory is needed to establish or obstruct this property.
+
+We begin with the rank-zero base case.
+
+\begin{lemma}[Unit of a finite-dimensional $*$-subalgebra]
+\label{lem:fd-unit}
+Every finite-dimensional $*$-subalgebra $F \subseteq A$ contains a self-adjoint projection $e \in F$ satisfying $ea = ae = a$ for all $a \in F$.
+\end{lemma}
+
+\begin{proof}
+Let $(b_1, \dots, b_r)$ be a $\C$-basis of $F$, and put $h = \sum_{k=1}^r b_k^* b_k \in F$. If $a \in F$ satisfies $ha = 0$, then $\sum_{k=1}^r (b_k a)^* (b_k a) = a^* h a = 0$; since each term is positive in the $C^*$-algebra $A$, every $b_k a = 0$, hence $ca = 0$ for all $c \in F$, and taking $c = a^*$ gives $a^* a = 0$, so $a = 0$. Thus left multiplication by $h$ is an injective, hence surjective, linear endomorphism of the finite-dimensional space $F$. Pick $e \in F$ with $he = h$. Then $h(ea - a) = (he - h)a = 0$ forces $ea = a$ for all $a \in F$. Taking adjoints gives $ae^* = a$ for all $a \in F$, so $e^* = ee^* = e$, and $e^2 = e$.
+\end{proof}
+
+\begin{proposition}[Rank zero satisfies $\Ghost(\{*\}, -)$]
+\label{prop:base}
+Every locally finite-dimensional unital $C^*$-algebra $A$ satisfies $\Ghost(\{*\}, A)$.
+\end{proposition}
+
+\begin{proof}
+Let $Y$ be compact Hausdorff, $\IsField(L)$, $J$ a closed ideal of $A$, and $z \in C(\I \times Y, A)$ an invertible $\cubeField(J, L)$-section (identifying $\I^{\{*\}}$ with $\I$). Put $z' = z^{-1} \in C(\I \times Y, A)$,
+\[
+  R = \|z - 1\|_\infty + \|z' - 1\|_\infty + \|z'\|_\infty + 1 \ge 1, \qquad \delta = \frac{1}{16 R}.
+\]
+By compactness, choose finite $\delta$-nets $X, X' \subseteq A$ for the ranges of $z - 1$ and $z' - 1$. Since $A$ is locally finite-dimensional, there is a finite-dimensional $*$-subalgebra $F \subseteq A$ such that every element of $X \cup X'$ is within $\delta$ of $F$, hence for every $p \in \I \times Y$ there exist $f, f' \in F$ with $\|z(p) - 1 - f\| \le 2\delta$ and $\|z'(p) - 1 - f'\| \le 2\delta$.
+
+The intersection $F \cap J$ is a finite-dimensional $*$-subalgebra of $A$; by Lemma~\ref{lem:fd-unit} it has a self-adjoint projection unit $e \in F \cap J$. Then $\|e\| \le 1$ and $\|1 - e\| \le 1$. For every $f \in F$ we have $ef \in F \cap J$, so $ef = efe$, i.e., $ef(1 - e) = 0$. Consequently, for every $x \in A$ within $2\delta$ of some $f \in F$,
+\[
+  \|e x (1 - e)\| = \|e (x - f) (1 - e)\| \le 2\delta.
+\]
+We claim that $W(t, y) = 1 + e(z(t, y) - 1)e$ is invertible for all $(t, y) \in \I \times Y$. Setting $x = z(t, y) - 1$ and $x' = z'(t, y) - 1$, we have $x + x' + xx' = 0$ and therefore
+\[
+  (1 + exe)(1 + ex'e) - 1 = e(x + x' + xx')e - ex(1 - e^2)x'e = -ex(1 - e)x'e,
+\]
+whose norm is at most $\|ex(1-e)\|\,\|x'\|\,\|e\| \le 2\delta R = 1/8 < 1$. The symmetric bound holds for $(1 + ex'e)(1 + exe) - 1$, so $W(t, y)$ is both left and right invertible.
+
+Moreover, $W(0, y) = 1$ (since $z(0, y) = 1$) and $W(t, y) - 1 = e(z(t, y) - 1)e \in L(y) \cap J$ (since $z(t, y) - 1 \in L(y)$ and $e \in J$). Thus $W$ witnesses $\Null(L \cap J, W(1, \cdot))$. Finally, fix $y \in Y$ and set $p = (1, y)$. We have $z(p) - 1 \in J$ and $\|z(p) - 1 - f\| \le 2\delta$ for some $f \in F$. Set $\tilde{f} = f\,\cut(f, 2\delta)$. Since $F$ is closed, $\tilde{f} \in F$, and by Lemma~\ref{lem:dist-ideal} (with $i = \id_A$), $\tilde{f} \in J$ and $\|f - \tilde{f}\| \le 2\delta$, whence $\tilde{f} \in F \cap J$ and $\|z(p) - 1 - \tilde{f}\| \le 4\delta$. Because $e\tilde{f}e = \tilde{f}$,
+\[
+  W(1, y) - z(p) = e(z(p) - 1 - \tilde{f})e - (z(p) - 1 - \tilde{f}),
+\]
+so $\|W(1, y) - z(p)\| \le 8\delta$ and $\|W(1, y) - z(p)\|\,\|z'(p)\| \le 8\delta R = 1/2 < 1$. By the proximity property of null-homotopies, $\Null(L \cap J, \corner(z))$ holds.
+\end{proof}
+
+%======================================================================
+\section{Propagation Through Decompositions and Quotients}
+\label{sec:propagation}
+%======================================================================
+
+We now prove that the vanishing property propagates across decompositions (at the cost of doubling $\iota$ to $\iota \sqcup \iota$ for loops) and across quotients (adding one coordinate to pass from $\LoopGhost(\iota, -)$ to $\Ghost(\iota \sqcup \{*\}, -)$).
+
+\subsection{Asymptotic calculus for decompositions and substituted products}
+
+Let $A$ decompose over a class $\Ccal$. Index decompositions by the directed set $\mathcal{I} = \operatorname{Finset}(A) \times \N$ with the product order and its cofinal filter $\mathcal{F}$ (meaning eventually $a \in X$ for every fixed $a \in A$ and $1/(k+1) < \delta$ for every fixed $\delta > 0$). For each $\alpha = (X, k) \in \mathcal{I}$, Definition~\ref{def:decomp} with tolerance $\varepsilon_\alpha = 1/(k+1)$ chooses unital $C^*$-algebras $C_\alpha, D_\alpha, E_\alpha \in \Ccal$, injective embeddings with ranges $S_\alpha, T_\alpha, U_\alpha \subseteq A$, and a contraction $h_\alpha \in A$ ($\|h_\alpha\| \le 1$) satisfying the decomposition conditions for $(X, \varepsilon_\alpha)$. (Positivity of $h_\alpha$ is not even needed in what follows; only $\|h_\alpha\| \le 1$ is used.)
+
+For a compact space $Z$, a family of $*$-subalgebras $(V_\alpha)_{\alpha \in \mathcal{I}}$, and a family of functions $F_\alpha \colon Z \to A$, we write:
+\begin{itemize}[nosep]
+  \item $\Bdd(F)$ if there exists $M \ge 0$ such that $\|F_\alpha(z)\| \le M$ for all $\alpha \in \mathcal{I}$ and $z \in Z$;
+  \item $\Small(F)$ if for every $\delta > 0$, eventually in $\alpha$ we have $\|F_\alpha(z)\| < \delta$ for all $z \in Z$;
+  \item $\AsIn(V, F)$ if for every $\delta > 0$, eventually in $\alpha$ every $z \in Z$ admits $c \in V_\alpha$ with $\|F_\alpha(z) - c\| < \delta$;
+  \item $\Abs(V, F)$ if $\Bdd(F)$ and $\AsIn(V, x F)$ holds for every $x \in C(Z, A)$.
+\end{itemize}
+Note that $\Abs(V, F)$ implies $\AsIn(V, F)$ (take $x = 1$), is closed under addition, negation, left multiplication by $y \in C(Z, A)$, and perturbations $G$ with $\Bdd(G)$ and $\Small(G - F)$.
+
+Let $(V_\alpha, g_\alpha)$ stand for any of the three pairs $(S_\alpha, h_\alpha)$, $(T_\alpha, 1 - h_\alpha)$, or $(U_\alpha, h_\alpha(1 - h_\alpha))$. Using compactness of $Z$ (finite nets), rescaling of the ball conditions on $U_\alpha$ (for $K > 0$, any $e \in U_\alpha$ with $\|e\| \le K$ satisfies $e \in_{K\varepsilon_\alpha} S_\alpha, T_\alpha$ and $h_\alpha e \in_{K\varepsilon_\alpha} U_\alpha$), and asymptotic commutation $\Small(h_\alpha x - x h_\alpha)$, one checks directly that:
+\begin{enumerate}[label=\textup{(A\arabic*)},nosep]
+  \item for every $y \in C(Z, A)$, $\Abs(V, g_\alpha y)$;
+  \item if $\Abs(V, F)$, then $\Abs(V, h_\alpha F)$ (for $S_\alpha$ via $h_\alpha \in_{\mathrm{asym}} S_\alpha$; for $T_\alpha$ via $h_\alpha F = F - (1 - h_\alpha)F$; for $U_\alpha$ via the rescaled ball condition $h_\alpha U_\alpha \subseteq_{\mathrm{asym}} U_\alpha$);
+  \item if $\Abs(V, F)$ and $y \in C(Z, A)$ satisfies $\|y(z)\| \le 1/2$ for all $z \in Z$, then $\Abs(V, (1 + h_\alpha y)^{-1} F)$.
+\end{enumerate}
+Property~(A3) follows from the Neumann series: put $P_0 = F$ and $P_{n+1} = F - h_\alpha y P_n$. By~(A2) and induction, $\Abs(V, P_n)$ for all $n$. Since $\|h_\alpha y(z)\| \le 1/2$, we have $\|(1 + h_\alpha y(z))^{-1}\| \le 2$ and
+\[
+  \|(1 + h_\alpha y(z))^{-1} F_\alpha(z) - P_{n,\alpha}(z)\| \le 3 M \cdot 2^{-n},
+\]
+where $M \ge 0$ is any uniform bound on $\|F_\alpha(z)\|$. Since $\AsIn(V, \cdot)$ is closed under uniform approximation, $\Abs(V, (1 + h_\alpha y)^{-1} F)$ follows.
+
+For a finite list $b = (v_1, \dots, v_m)$ of functions in $C(Z, A)$ and $h \in A$, define
+\[
+  \Pi(b)(z) = \prod_{k=1}^m (1 + v_k(z)), \qquad \Pi_h(b)(z) = \prod_{k=1}^m (1 + h\, v_k(z)).
+\]
+When $\|v_k(z)\| \le 1/2$ for all $k, z$ and $\|h\| \le 1$, each factor $1 + v_k(z)$ and $1 + h v_k(z)$ has norm at most $3/2 \le 2$ and inverse norm at most $2$, so $\|\Pi(b)\|, \|\Pi(b)^{-1}\|, \|\Pi_h(b)\|, \|\Pi_h(b)^{-1}\| \le 2^m$.
+
+\begin{lemma}[Asymptotic membership of substituted products]
+\label{lem:prod-asym}
+For any list $b = (v_1, \dots, v_m)$ in $C(Z, A)$:
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item $\Abs(S, \Pi_{h_\alpha}(b) - 1)$;
+  \item $\Abs(T, \Pi(b) - \Pi_{h_\alpha}(b))$;
+  \item $\Abs(U, \Pi_{h_\alpha}(b) - 1 - h_\alpha (\Pi(b) - 1))$.
+\end{enumerate}
+Moreover, if $\|v_k\|_\infty \le 1/2$ for all $k$ and $\Abs(V, F)$, then $\Abs(V, \Pi_{h_\alpha}(b)^{-1} F)$.
+\end{lemma}
+
+\begin{proof}
+The last assertion follows by induction on $m$ from~(A3). Parts~(i)--(iii) follow by induction on $m$ using~(A1), (A2), and the three algebraic recurrences for $b = (v, b')$:
+\begin{align*}
+  (1 + hv)\Pi_h(b') - 1 &= (1 + hv)(\Pi_h(b') - 1) + hv, \\
+  (1 + v)\Pi(b') - (1 + hv)\Pi_h(b') &= (1 + hv)(\Pi(b') - \Pi_h(b')) + (1 - h)v\Pi(b'), \\
+  (1 + hv)\Pi_h(b') - 1 - h\bigl((1 + v)\Pi(b') - 1\bigr)
+  &= (1 + hv)\bigl(\Pi_h(b') - 1 - h(\Pi(b') - 1)\bigr) \\
+  &\quad - h v (1 - h)(\Pi(b') - 1),
+\end{align*}
+where in the last line $h v (1 - h)(\Pi(b') - 1)$ differs from $h(1 - h) v (\Pi(b') - 1)$ by $h[h, v](\Pi(b') - 1)$, which is $\Small$ and hence preserves $\Abs(U, \cdot)$.
+\end{proof}
+
+\subsection{The Mayer--Vietoris gluing theorem}
+
+We first record two transfer lemmas applying $\Ghost(\iota, C)$ for a realized subalgebra $i \colon C \to A$.
+
+\begin{lemma}[Bounded null-homotopy and near-null corner from a subalgebra]
+\label{lem:steps}
+Let $\iota$ be finite, $Y$ compact Hausdorff, $i \colon C \to A$ an injective $*$-homomorphism with $\Ghost(\iota, C)$, $\IsField(L)$, and $J = (J_a)_{a \in \iota}$ closed ideals of $A$.
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item Suppose $P, P' \in C(\I^\iota \times Y, A)$ are pointwise inverses bounded by $R \ge 1$, $\delta > 0$ satisfies $\delta(2R + \delta) < 1$, and for every $p \in \I^\iota \times Y$ we have $P(p) - 1, P'(p) - 1 \in_\delta i(C) \cap \cubeField(J, L)(p)$. Then there exist pointwise inverses $G, G' \in C(\I \times Y, A)$ such that:
+  $G(t, y) - 1, G'(t, y) - 1 \in i(C) \cap L(y) \cap \bigcap_{a \in \iota} J_a$;
+  $G(0, y) = 1$;
+  $\|\corner(P)(y) - G(1, y)\| < \delta$; and
+  $\|G(t, y) - 1\| \le 4R + 7$, $\|G'(t, y) - 1\| \le 4R + 7$ for all $(t, y)$.
+  \item Suppose $f, f' \in C(\I \times (\I^\iota \times Y), A)$ are pointwise inverses bounded by $R$, $\delta > 0$ satisfies $\delta(2R + \delta) < 1$, and for every $p$ we have $f(p) - 1, f'(p) - 1 \in_\delta i(C) \cap \loopField(\cubeField(J, L))(p)$. Then there exists $w \in C(\I \times Y, A)$ satisfying $\Null\bigl((s, y) \mapsto \loopField(L)(s, y) \cap \bigcap_{a \in \iota} J_a,\ w\bigr)$ and $\|f(s, (\mathbf{1}, y)) - w(s, y)\| < \delta$ for all $(s, y)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(i), Lemma~\ref{lem:unit-approx} yields an invertible section $u \in C(\I^\iota \times Y, C)$ for $\cubeField(i^{-1}(J), i^{-1}(L))$ with $\|P(p) - (1 + i(u(p) - 1))\| < \delta$. Since $R\delta \le 1/2$ and $\delta \le 1$, we have $\|1 + i(u(p) - 1)\| \le R + 1$ and, by the standard perturbation estimate for inverses, $\|1 + i(u(p)^{-1} - 1)\| \le 2R$. As $i$ is isometric, $\|u(p)\| \le 2R + 3$ and $\|u(p)^{-1}\| \le 2R + 3$. Applying $\Ghost(\iota, C)$ gives $\Null(i^{-1}(L) \cap \bigcap_a i^{-1}(J_a), \corner(u))$, and Proposition~\ref{prop:polar} upgrades this to a null-homotopy $g \in C(\I \times Y, C)$ with $\|g(t, y)\| \le 2(2R + 3)$ and $\|g(t, y)^{-1}\| \le 2R + 3$. Setting $G = \operatorname{push}_i g$ and $G' = \operatorname{push}_i(g^{-1})$ gives $\|G(t, y) - 1\| = \|g(t, y) - 1_C\| \le 2(2R + 3) + 1 = 4R + 7$ and the same bound for $G' - 1$.
+
+For~(ii), Lemma~\ref{lem:unit-approx} produces an invertible section $u \in C(\I \times (\I^\iota \times Y), C)$ approximating $f$ within $\delta$. Swapping the first two coordinates gives an invertible $\cubeField(i^{-1}(J), \loopField(i^{-1}(L)))$-section $u'$; applying $\Ghost(\iota, C)$ over the compact Hausdorff space $\I \times Y$ and pushing forward via $\operatorname{push}_i$ yields $w = \operatorname{push}_i(\corner(u'))$ with the desired properties.
+\end{proof}
+
+\begin{theorem}[Decomposition step]
+\label{thm:decomp-step}
+Let $\iota$ be a finite set and let $\Ccal$ be a class of unital $C^*$-algebras such that every $C \in \Ccal$ satisfies $\Ghost(\iota, C)$. If a unital $C^*$-algebra $A$ decomposes over $\Ccal$, then $A$ satisfies $\LoopGhost(\iota \sqcup \iota, A)$.
+\end{theorem}
+
+\begin{proof}
+Let $Y$ be compact Hausdorff, $\IsField(L)$, $(J_a)_{a \in \iota \sqcup \iota}$ closed ideals of $A$, and $z \in C(\I^{\iota \sqcup \iota} \times (\I \times Y), A)$ an invertible $\cubeField(J, \loopField(L))$-section. Split the ideal family into $J_1, J_2 \colon \iota \to \text{Ideals}(A)$ along the two summands of $\iota \sqcup \iota$, and set $M = \cubeField(J_1, \cubeField(J_2, L))$ on $Q = \I^\iota \times (\I^\iota \times Y)$. Reordering coordinates turns $z$ into $Z \in C(\I \times Q, A)$ with $Z(s, q) - 1 \in M(q)$ and $Z(0, q) = Z(1, q) = 1$.
+
+\emph{Step 1: Factorization and linear ramp.}
+By Lemma~\ref{lem:factorization} with $\eta = 1/2$, write $Z(s, q) = \prod_{k=1}^m (1 + v_k(s, q))$ with $\|v_k\|_\infty \le 1/2$, $v_k(0, q) = 0$, and $v_k(s, q) \in M(q)$. Set $a_k(q) = v_k(1, q)$ and define the linear ramp $b_k(s, q) = s\,a_k(q)$, with $w = \Pi(b) \in C(\I \times Q, A)$. Note that $\Pi(a)(q) = w(1, q) = Z(1, q) = 1$ and $w(0, q) = 1$. Moreover, the straight-line homotopy
+\[
+  \widetilde{v}_k(r, s, q) = (1 - r)\,s\,a_k(q) + r\,v_k(s, q)
+\]
+satisfies $\|\widetilde{v}_k\|_\infty \le 1/2$, $\widetilde{v}_k(r, 0, q) = 0$, and $\widetilde{v}_k(r, 1, q) = a_k(q)$, so $\Pi(\widetilde{v})(r, 1, q) = \Pi(a)(q) = 1$. Restricting to the corner $q_0(y) = (\mathbf{1}, (\mathbf{1}, y))$ shows that $\corner(z)$ is homotopic in $\loopField(L \cap \bigcap_{a \in \iota \sqcup \iota} J_a)$ to $w(\cdot, \mathbf{1}, (\mathbf{1}, \cdot))$. Thus it suffices to prove that $w(\cdot, \mathbf{1}, (\mathbf{1}, \cdot))$ is null-homotopic in $\loopField(L \cap \bigcap J_1) \cap \bigcap J_2$.
+
+\emph{Step 2: Selecting a single fine decomposition.}
+Put $R = 2^m \ge 1$, $R_2 = (4R + 8)R^2 \ge 1$, $\delta_2 = 1/(8 R_2^2)$, and $\delta = \delta_2 / (2 R_2 + 2) > 0$. Then
+\[
+  2\delta_2(2R_2 + 2\delta_2)R_2 = 4\delta_2 R_2^2 + 4\delta_2(\delta_2 R_2) \le \frac{1}{2} + 4 \cdot \frac{1}{8} \cdot \frac{1}{8} = \frac{9}{16} < 1.
+\]
+Using the directed net of decompositions $(S_\alpha, T_\alpha, U_\alpha, h_\alpha)$ of $A$ over $\Ccal$, set $c_\alpha = \Pi_{h_\alpha}(b)$ and note that $c_\alpha(1, q) = \Pi_{h_\alpha}(a)(q)$. Because $\Pi(a) = 1$, Lemma~\ref{lem:prod-asym} implies that:
+\begin{itemize}[nosep]
+  \item $c_\alpha(1, \cdot) - 1$ and $c_\alpha(1, \cdot)^{-1} - 1 = -c_\alpha(1, \cdot)^{-1}(c_\alpha(1, \cdot) - 1)$ lie in $\Abs(U, \cdot)$;
+  \item $c_\alpha - 1$ and $c_\alpha^{-1} - 1$ lie in $\Abs(S, \cdot)$;
+  \item $c_\alpha^{-1} w - 1 = c_\alpha^{-1}(w - c_\alpha)$ and $w^{-1} c_\alpha - 1 = -w^{-1}(w - c_\alpha)$ lie in $\Abs(T, \cdot)$.
+\end{itemize}
+Since all six $\AsIn$ conditions and the rescaled ball condition for $M_0 = 4R + 7$ hold eventually along the filter $\mathcal{F}$, we may fix a single index $\alpha$---writing $S = S_\alpha$, $T = T_\alpha$, $U = U_\alpha$, $c = c_\alpha$---such that every one of those six quantities satisfies $\in_\delta U$, $\in_\delta S$, or $\in_\delta T$ uniformly, and every $e \in U$ with $\|e\| \le 4R + 7$ satisfies $e \in_\delta S$ and $e \in_\delta T$. Moreover, $\|c\|, \|c^{-1}\|, \|w\|, \|w^{-1}\| \le R$, $c(0, q) = 1$, and $c(s, q) - 1 \in M(q)$ (since $M(q)$ is a left ideal).
+
+\emph{Step 3: Gluing via $E$, $C$, and $D$.}
+For any $x$ in a closed ideal $I$ with $x \in_\delta V$ for a realized subalgebra $V$, Lemma~\ref{lem:dist-ideal} yields $x \in_{2\delta} V \cap I$. Applying this to $P(q) = c(1, q)$ and $P'(q) = c(1, q)^{-1}$ with $V = U$ (which realizes an algebra $E \in \Ccal$, hence satisfies $\Ghost(\iota, E)$), Lemma~\ref{lem:steps}(i) with tolerance $2\delta$ (noting $2\delta(2R + 2\delta) < 1$) produces pointwise inverses $G, G' \in C(\I \times (\I^\iota \times Y), A)$ such that:
+\begin{itemize}[nosep]
+  \item $G(s, q_2) - 1, G'(s, q_2) - 1 \in U \cap \cubeField(J_2, L)(q_2) \cap \bigcap_{a \in \iota} J_1(a)$;
+  \item $G(0, q_2) = 1$ and $\|c(1, (\mathbf{1}, q_2)) - G(1, q_2)\| < 2\delta$;
+  \item $\|G(s, q_2) - 1\| \le 4R + 7$ and $\|G'(s, q_2) - 1\| \le 4R + 7$, so $\|G\|, \|G'\| \le 4R + 8$, and both $G - 1$ and $G' - 1$ satisfy $\in_\delta S$ and $\in_\delta T$ uniformly.
+\end{itemize}
+Now restrict $c$ and $w$ to the top corner of the first cube via $r(s, q_2) = (s, (\mathbf{1}, q_2))$ and factor $w \circ r = f_1 f_2$ by setting
+\[
+  f_1 = (c \circ r) G', \qquad f_2 = G (c^{-1} \circ r)(w \circ r).
+\]
+Then $\|f_1\|, \|f_1^{-1}\|, \|f_2\|, \|f_2^{-1}\| \le (4R + 8)R^2 = R_2$, and all four satisfy $f - 1 \in \mathcal{K}(q_2)$ where $\mathcal{K} = \cubeField(J_2, L \cap \bigcap J_1)$. Whenever $\|x\|, \|y\| \le R_2$, $0 < \delta \le 1$, and $x - 1, y - 1 \in_\delta V$ for a subalgebra $V$ (witnessed by $d_1, d_2 \in V$), we have $\|1 + d_2\| \le \|y\| + \|y - 1 - d_2\| < R_2 + 1$, so the identity $xy - 1 - (d_1 + d_2 + d_1 d_2) = x(y - 1 - d_2) + (x - 1 - d_1)(1 + d_2)$ gives $xy - 1 \in_{\delta_2} V$ (since $\delta(2R_2 + 1) < \delta(2R_2 + 2) = \delta_2$). Noting $\delta \le \delta_2 \le 1/8 \le 1$, it follows that $f_1 - 1, f_1^{-1} - 1 \in_{\delta_2} S$ and $f_2 - 1, f_2^{-1} - 1 \in_{\delta_2} T$ uniformly. Furthermore, at $s = 0$ all four equal $1$, while at $s = 1$ (since $w(1, \cdot) = 1$)
+\[
+  \|f_1(1, q_2) - 1\| = \|(c(1, (\mathbf{1}, q_2)) - G(1, q_2)) G'(1, q_2)\| \le 2\delta(4R + 8) < 2\delta_2,
+\]
+and the same estimate bounds $\|f_1^{-1}(1, q_2) - 1\|$, $\|f_2(1, q_2) - 1\|$, and $\|f_2^{-1}(1, q_2) - 1\|$ strictly below $2\delta_2$. By Lemma~\ref{lem:dist-ideal} (using $0$ at $s \in \{0, 1\}$), $f_1 - 1, f_1^{-1} - 1 \in_{2\delta_2} S \cap \loopField(\mathcal{K})$ and $f_2 - 1, f_2^{-1} - 1 \in_{2\delta_2} T \cap \loopField(\mathcal{K})$.
+
+Applying Lemma~\ref{lem:steps}(ii) with tolerance $2\delta_2$ (since $2\delta_2(2R_2 + 2\delta_2) < 1$) to $f_1$ using $S$ and to $f_2$ using $T$ yields $g_1, g_2 \in C(\I \times Y, A)$, both null-homotopic in $\loopField(L \cap \bigcap J_1) \cap \bigcap J_2$, with $\|f_j(s, (\mathbf{1}, y)) - g_j(s, y)\| < 2\delta_2$ for $j = 1, 2$. Then $g_1 g_2$ is also null-homotopic, $\|g_2\|_\infty \le R_2 + 2\delta_2$, and since $f_1(s, (\mathbf{1}, y)) f_2(s, (\mathbf{1}, y)) = w(s, q_0(y))$,
+\[
+  \|g_1(s, y) g_2(s, y) - w(s, q_0(y))\|\,\|w(s, q_0(y))^{-1}\|
+  \le 2\delta_2(2R_2 + 2\delta_2) R_2 < 1.
+\]
+By the proximity property, $w(\cdot, q_0(\cdot))$ is null-homotopic, completing the proof.
+\end{proof}
+
+\subsection{Lifting through quotients and the vanishing theorem}
+
+Next we convert $\LoopGhost(\iota, -)$ for all quotients of $A$ into $\Ghost(\iota \sqcup \{*\}, A)$.
+
+\begin{lemma}[Lifting sections and paths across a quotient]
+\label{lem:lift-path}
+Let $\pi \colon A \to B$ be a surjective unital $*$-homomorphism, let $Z, Y$ be compact Hausdorff spaces, and let $\IsField(M)$ on $Z$ (resp.\ on $Y$).
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item If $w \in C(Z, B)$ satisfies $w(z) \in \pi(M(z))$ and $\|w(z)\| \le \delta$ ($\delta > 0$) for all $z \in Z$, then there exists $v \in C(Z, A)$ with $v(z) \in M(z)$, $\pi(v(z)) = w(z)$, and $\|v(z)\| \le \delta$ for all $z \in Z$.
+  \item If $W \in C(\I \times Y, B)$ is invertible everywhere with $W(0, y) = 1$ and $W(t, y) - 1 \in \pi(M(y))$ for all $(t, y)$, then there exists an invertible section $V \in C(\I \times Y, A)$ for $(t, y) \mapsto M(y)$ such that $V(0, y) = 1$ and $\pi(V(t, y)) = W(t, y)$ for all $(t, y)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(i), let $\mathcal{S} = \{f \in C(Z, A) : f(z) \in M(z)\ \forall z\}$, a closed $*$-subalgebra of $C(Z, A)$, and let $\pi_* \colon C(Z, A) \to C(Z, B)$ be post-composition with $\pi$. By Lemma~\ref{lem:img}(ii), $\pi_*(\mathcal{S})$ is closed in $C(Z, B)$. For every $\varepsilon > 0$, Lemma~\ref{lem:selection} applied to $\pi \colon A \to B$ and the subspaces $M(z)$ gives $g \in \mathcal{S}$ with $\|w - \pi_*(g)\|_\infty < \varepsilon$, so $w \in \pi_*(\mathcal{S})$. Applying Lemma~\ref{lem:img}(i) to $\pi_*$ and $\mathcal{S}$ yields $v \in \mathcal{S}$ with $\pi_*(v) = w$ and $\|v\|_\infty \le \delta$.
+
+For~(ii), apply Lemma~\ref{lem:factorization} with $\eta = 1/4$ to write $W(t, y) = \prod_{k=1}^m (1 + v_k(t, y))$ with $\|v_k\|_\infty \le 1/4$, $v_k(0, y) = 0$, and $v_k(t, y) \in \pi(M(y))$ (which is a closed ideal by Lemma~\ref{lem:img}(ii)). For each $k$, part~(i) lifts $v_k$ to $a_k \in C(\I \times Y, A)$ with $a_k(t, y) \in M(y)$ and $\|a_k\|_\infty \le 1/4$. Put $U_k(t, y) = 1 + a_k(t, y) - a_k(0, y)$. Since $\|a_k(t, y) - a_k(0, y)\| \le 1/2 < 1$, $U_k$ is invertible, $U_k(0, y) = 1$, $U_k(t, y) - 1 \in M(y)$, and $\pi(U_k(t, y)) = 1 + v_k(t, y) - v_k(0, y) = 1 + v_k(t, y)$. The product $V = U_1 \cdots U_m$ satisfies all requirements.
+\end{proof}
+
+\begin{theorem}[Lifting step]
+\label{thm:lift-step}
+Let $\iota$ be a finite set and $A$ a unital $C^*$-algebra. If every unital quotient $B$ of $A$ (by a surjective unital $*$-homomorphism $\pi \colon A \to B$) satisfies $\LoopGhost(\iota, B)$, then $A$ satisfies $\Ghost(\iota \sqcup \{*\}, A)$.
+\end{theorem}
+
+\begin{proof}
+Let $Y$ be compact Hausdorff, $\IsField(L)$, $(J_a)_{a \in \iota \sqcup \{*\}}$ a family of closed ideals of $A$, and $z \in C(\I^{\iota \sqcup \{*\}} \times Y, A)$ an invertible $\cubeField(J, L)$-section. Write $J_*$ for the ideal at the distinguished index $*$, and let $\pi \colon A \to B = A/J_*$ be the quotient map (Lemma~\ref{lem:quotient}). Put $L'(y) = L(y) \cap \bigcap_{i \in \iota} J_i$, which satisfies $\IsField(L')$.
+
+Viewing the $*$-coordinate $s \in \I$ as a loop parameter, define $z_q(t, (s, y)) = \pi(z((t, s), y)) \in C(\I^\iota \times (\I \times Y), B)$. When $s = 0$ we have $z((t, 0), y) = 1$, and when $s = 1$ we have $z((t, 1), y) - 1 \in J_* = \ker \pi$, so $z_q(t, (1, y)) = 1$. Hence $z_q$ is an invertible $\cubeField(\pi(J), \loopField(\pi(L)))$-section in $B$. Applying $\LoopGhost(\iota, B)$ yields a null-homotopy $W \in C(\I \times (\I \times Y), B)$ such that $W(0, (s, y)) = 1$, $W(1, (s, y)) = z_q(\mathbf{1}, (s, y))$, $W(r, (0, y)) = W(r, (1, y)) = 1$, and
+\[
+  W(r, (s, y)) - 1 \in \pi(L(y)) \cap \bigcap_{i \in \iota} \pi(J_i) = \pi(L'(y)),
+\]
+where the equality is Lemma~\ref{lem:img}(iii).
+
+Reversing the roles of $r$ and $s$, set $W'(s, (r, y)) = W(r, (s, y))$; then $W'(0, (r, y)) = 1$. By Lemma~\ref{lem:lift-path}(ii) applied on $\I \times (\I \times Y)$ with field $(r, y) \mapsto L'(y)$, lift $W'$ to an invertible $L'$-section $V \in C(\I \times (\I \times Y), A)$ satisfying $V(0, (r, y)) = 1$ and $\pi(V(s, (r, y))) = W(r, (s, y))$. Let $k(s, y) = z((\mathbf{1}, s), y)$ be the last edge of the cube; then $k$ is an invertible $L'$-section with $k(0, y) = 1$, $k(1, y) = \corner(z)(y)$, and $\pi(V(s, (1, y))) = W(1, (s, y)) = \pi(k(s, y))$. Define $N \in C(\I \times Y, A)$ by
+\[
+  N(s, y) = V(1, (s, y))\, V(1 - s, (0, y))^{-1}\, \bigl(V(s, (1, y))^{-1} k(s, y)\bigr).
+\]
+Then $N$ is an invertible $L'$-section. Let us check its image under $\pi$ and its endpoints:
+\begin{itemize}[nosep]
+  \item For all $(s, y)$, $\pi(V(1, (s, y))) = W(s, (1, y)) = 1$, $\pi(V(1 - s, (0, y))) = W(0, (1 - s, y)) = 1$, and $\pi(V(s, (1, y))^{-1} k(s, y)) = 1$, so $\pi(N(s, y)) = 1$, i.e., $N(s, y) - 1 \in L'(y) \cap \ker \pi = L(y) \cap \bigcap_{a \in \iota \sqcup \{*\}} J_a$.
+  \item At $s = 0$, $V(0, (1, y)) = 1$ and $k(0, y) = 1$, so $N(0, y) = V(1, (0, y)) V(1, (0, y))^{-1} = 1$.
+  \item At $s = 1$, $V(0, (0, y)) = 1$, so $N(1, y) = V(1, (1, y)) V(1, (1, y))^{-1} k(1, y) = k(1, y) = \corner(z)(y)$.
+\end{itemize}
+Thus $N$ witnesses $\Null(L \cap \bigcap_{a \in \iota \sqcup \{*\}} J_a, \corner(z))$.
+\end{proof}
+
+Finally, taking quotients does not increase complexity rank (cf.~\cite[Lemma~2.6]{JaimeWillett2023}).
+
+\begin{proposition}[Quotients do not increase complexity rank]
+\label{prop:quotient-rank}
+Let $\pi \colon A \to B$ be a surjective unital $*$-homomorphism of unital $C^*$-algebras. For every $n \in \N$, if $A \in \Dcal_n$ then $B \in \Dcal_n$.
+\end{proposition}
+
+\begin{proof}
+We proceed by induction on $n$. For $n = 0$, given a finite $X \subseteq B$ and $\varepsilon > 0$, lift each $x \in X$ to $\tilde{x} \in A$ and approximate $\{\tilde{x}\}$ within $\varepsilon$ by a finite-dimensional $*$-subalgebra $F \subseteq A$; then $\pi(F) \subseteq B$ is finite-dimensional and approximates $X$ within $\varepsilon$ since $\pi$ is contractive.
+
+For the inductive step $n \to n + 1$, suppose $A$ decomposes over $\Dcal_n$. Given a finite $X \subseteq B$ and $\varepsilon > 0$, choose preimages $\tilde{X} \subseteq A$ and a decomposition $(C, D, E, i, j, k, h)$ of $A$ for $(\tilde{X}, \varepsilon)$ with $C, D, E \in \Dcal_n$. For $C$, let $C' = C / \ker(\pi \circ i)$ with quotient map $q_C \colon C \to C'$ (Lemma~\ref{lem:quotient}); then $\pi \circ i$ descends to an injective $*$-homomorphism $i' \colon C' \to B$ with $i' \circ q_C = \pi \circ i$, and $C' \in \Dcal_n$ by the inductive hypothesis. Define $(D', q_D, j')$ and $(E', q_E, k')$ similarly, and set $h' = \pi(h)$. Since $\pi$ is a contractive unital $*$-homomorphism, $h'$ is a positive contraction satisfying~(i) and~(ii) for $(X, \varepsilon)$. For~(iii) and~(iv), given $e' \in \Ball(E')$, Lemma~\ref{lem:img}(i) with $S = E$ and $\delta = 1$ lifts $e'$ to $e \in \Ball(E)$ with $q_E(e) = e'$; applying~(iii) and~(iv) in $A$ to $e$ and pushing forward via $q_C, q_D, q_E$, and $\pi$ yields~(iii) and~(iv) in $B$.
+\end{proof}
+
+Combining Proposition~\ref{prop:base}, Theorem~\ref{thm:decomp-step}, Theorem~\ref{thm:lift-step}, and Proposition~\ref{prop:quotient-rank} by induction on $n$ immediately yields the vanishing theorem.
+
+\begin{theorem}[Vanishing theorem for finite complexity rank]
+\label{thm:vanishing}
+For every $n \in \N$ and every unital $C^*$-algebra $A \in \Dcal_n$, $A$ satisfies $\Ghost(\Idx(n), A)$, where $|\Idx(n)| = 2^{n+1} - 1$.
+\end{theorem}
+
+\begin{proof}
+For $n = 0$, $\Idx(0) = \{*\}$ and Proposition~\ref{prop:base} gives $\Ghost(\{*\}, A)$. Assuming the statement for $n$, let $A \in \Dcal_{n+1}$. Every unital quotient $B$ of $A$ lies in $\Dcal_{n+1}$ by Proposition~\ref{prop:quotient-rank}, hence decomposes over $\Dcal_n$, and therefore satisfies $\LoopGhost(\Idx(n) \sqcup \Idx(n), B)$ by Theorem~\ref{thm:decomp-step} and the inductive hypothesis. Applying Theorem~\ref{thm:lift-step} yields $\Ghost((\Idx(n) \sqcup \Idx(n)) \sqcup \{*\}, A) = \Ghost(\Idx(n + 1), A)$.
+\end{proof}
+
+%======================================================================
+\section{Upper Complexity Bound for Uniform Roe Algebras \texorpdfstring{$C^*_u(\N^\iota)$}{C*\_u(N\textasciicircum{}iota)}}
+\label{sec:roe-upper}
+%======================================================================
+
+Let $\Gamma$ be a discrete set and let $B(\ell^2(\Gamma))$ be the unital $C^*$-algebra of bounded linear operators on $\ell^2(\Gamma)$, with standard orthonormal basis $(\delta_x)_{x \in \Gamma}$ and matrix coefficients $a_{x, y} = \langle \delta_x, a \delta_y \rangle$. Recall the elementary Schur test: if $N \in \N$, a relation $R \subseteq \Gamma \times \Gamma$ has at most $N$ entries in every row and every column, $M \ge 0$, and a kernel $K \colon \Gamma \times \Gamma \to \C$ satisfies $|K(x, y)| \le M$ everywhere and $K(x, y) = 0$ outside $R$, then $K$ defines a unique bounded operator $T \in B(\ell^2(\Gamma))$ with $T_{x, y} = K(x, y)$ and $\|T\| \le NM$. (Indeed, for any $v \in \ell^2(\Gamma)$ and finite $F \subseteq \Gamma$, Cauchy--Schwarz gives $\sum_{x \in F} |\sum_{y : R(x,y)} K(x, y) v_y|^2 \le N M^2 \sum_{x \in F} \sum_{y : R(x, y)} |v_y|^2 \le N^2 M^2 \|v\|_2^2$.)
+
+Now fix a finite set $\iota$ and equip $\N^\iota$ with the $\ell^\infty$ metric $d(x, y) = \max_{i \in \iota} |x_i - y_i|$ (taking $d(x, y) = 0$ when $\iota = \emptyset$). For $n \in \N$, each closed $n$-ball in $\N^\iota$ has cardinality at most $B_\iota(n) = (2n + 1)^{|\iota|}$, so the relation $d(x, y) \le n$ has at most $B_\iota(n)$ entries per row and column.
+
+For an equivalence relation $s$ on $\N^\iota$, let $\roe_{\mathrm{alg}}(s) \subseteq B(\ell^2(\N^\iota))$ be the unital $*$-subalgebra of operators $a$ that have finite propagation (some $n \in \N$ with $a_{x, y} = 0$ whenever $d(x, y) > n$) and are block-diagonal with respect to $s$ ($a_{x, y} = 0$ whenever $(x, y) \notin s$). Let $\roe(s) = \overline{\roe_{\mathrm{alg}}(s)}$ be its norm closure. For the indiscrete equivalence relation $\top$ (all pairs equivalent), $\roe(\top) = C^*_u(\N^\iota)$ is the uniform Roe algebra of $\N^\iota$. Clearly $t \le s$ (refinement of equivalence relations) implies $\roe(t) \subseteq \roe(s)$, and every bounded diagonal operator belongs to $\roe_{\mathrm{alg}}(s)$.
+
+Say that a coordinate $i \in \iota$ is \emph{bounded on $s$} if there exists $N \in \N$ such that $|x_i - y_i| \le N$ whenever $(x, y) \in s$. For a positive integer $P \ge 1$ and $c \in \N$, define the \emph{slab refinement} $\slab(s, i, P, c)$ by
+\[
+  (x, y) \in \slab(s, i, P, c) \iff (x, y) \in s \ \text{ and }\ \lfloor (x_i + c)/P \rfloor = \lfloor (y_i + c)/P \rfloor.
+\]
+Clearly $\slab(s, i, P, c) \le s$ and coordinate $i$ is bounded on $\slab(s, i, P, c)$ (with bound $P$).
+
+\begin{proposition}[Decomposing $\roe(s)$ along one coordinate]
+\label{prop:roe-decomp}
+Let $\iota$ be finite, $s$ an equivalence relation on $\N^\iota$, $i \in \iota$, and $\Ccal$ a class of unital $C^*$-algebras such that $\roe(t) \in \Ccal$ for every refinement $t \le s$ on which coordinate $i$ is bounded. Then $\roe(s)$ decomposes over $\Ccal$.
+\end{proposition}
+
+\begin{proof}
+For a positive integer $L \ge 1$ and $m \in \N$, let $\operatorname{distMul}(6L, m) = \min(m \bmod 6L,\ 6L - (m \bmod 6L))$ be the distance from $m$ to $6L\Z$, and define the $6L$-periodic trapezoidal cutoff
+\begin{align*}
+  \operatorname{cutoff}_L(m) &= \min\!\bigl(\max(\operatorname{distMul}(6L, m) - L,\ 0),\ L\bigr) \in \{0, \dots, L\}, \\
+  w_{L, i}(x) &= \frac{\operatorname{cutoff}_L(x_i)}{L} \in [0, 1].
+\end{align*}
+Observe three properties for any $n \le L$ and $x, y \in \N^\iota$ with $|x_i - y_i| \le n$:
+\begin{enumerate}[label=\textup{(\arabic*)},nosep]
+  \item $|w_{L, i}(x) - w_{L, i}(y)| \le n/L$ (since $\operatorname{cutoff}_L$ is $1$-Lipschitz).
+  \item If $w_{L, i}(x) \ne 0$, then $L < x_i \bmod 6L < 5L$, so $y_i$ cannot cross a multiple of $6L$, giving $\lfloor x_i / (6L) \rfloor = \lfloor y_i / (6L) \rfloor$.
+  \item If $w_{L, i}(x) \ne 1$, then $x_i \bmod 6L < 2L$ or $x_i \bmod 6L > 4L$, so $(x_i + 3L) \bmod 6L$ stays strictly between $L$ and $5L$ (at distance $> L$ from multiples of $6L$), giving $\lfloor (x_i + 3L) / (6L) \rfloor = \lfloor (y_i + 3L) / (6L) \rfloor$.
+\end{enumerate}
+
+Now let $X \subseteq \roe(s)$ be finite and $\varepsilon > 0$. For each $a \in X$, choose $b_a \in \roe_{\mathrm{alg}}(s)$ with $\|a - b_a\| < \varepsilon/8$. Let $n$ be a common propagation bound for $\{b_a : a \in X\}$ and put $M = \sum_{a \in X} \|b_a\|$. Choose $L \ge \max(n, 1)$ large enough that $B_\iota(n)\,(n/L)\,M < \varepsilon/4$. Let $H$ and $Q$ be the diagonal operators with entries $w_{L, i}(x)$ and $\sqrt{w_{L, i}(x)}$ respectively; then $H = Q^* Q$, $\|H\| \le 1$, $\|1 - H\| \le 2$, $\|H(1 - H)\| \le 2$, and $H, Q \in \roe(t)$ for every $t$.
+
+Set $t_1 = \slab(s, i, 6L, 0)$, $t_2 = \slab(s, i, 6L, 3L)$, and $t_0 = t_1 \cap t_2$, and take the subalgebras $C = \roe(t_1)$, $D = \roe(t_2)$, and $E = \roe(t_0)$ with their canonical inclusions into $\roe(s)$. Then $C, D, E \in \Ccal$, $E \subseteq C \cap D$, and $H \in E$, so conditions~(iii) and~(iv) of Definition~\ref{def:decomp} hold exactly (with error $0$). For each $a \in X$, the operator $[H, b_a]$ has propagation at most $n$ and entries $(w_{L, i}(x) - w_{L, i}(y))(b_a)_{x, y}$ bounded in modulus by $(n/L)M$ by~(1), so the Schur test yields $\|[H, b_a]\| \le B_\iota(n)(n/L)M < \varepsilon/4$, hence
+\[
+  \|[H, a]\| \le 2\|H\|\,\|a - b_a\| + \|[H, b_a]\| < \frac{\varepsilon}{4} + \frac{\varepsilon}{4} < \varepsilon.
+\]
+By~(2) and~(3), $H b_a \in \roe_{\mathrm{alg}}(t_1) \subseteq C$, $(1 - H) b_a \in \roe_{\mathrm{alg}}(t_2) \subseteq D$, and $H(1 - H) b_a \in \roe_{\mathrm{alg}}(t_0) \subseteq E$; since $\|H\|, \|1 - H\|, \|H(1 - H)\| \le 2$, these lie within $2(\varepsilon/8) < \varepsilon$ of $Ha$, $(1 - H)a$, and $H(1 - H)a$ respectively.
+\end{proof}
+
+\begin{proposition}[Uniformly finite blocks are locally finite-dimensional]
+\label{prop:roe-local}
+If every coordinate $i \in \iota$ is bounded on $s$, then $\roe(s)$ is locally finite-dimensional.
+\end{proposition}
+
+\begin{proof}
+Pick a common bound $N \in \N$ so that $|x_i - y_i| \le N$ for all $(x, y) \in s$ and all $i \in \iota$. Choose a representative $\operatorname{base}(x)$ in each $s$-equivalence class, and encode the relative position of $x$ inside its class by
+\[
+  \operatorname{lab}(x) \in \{0, \dots, 2N\}^\iota, \qquad \operatorname{lab}(x)_i = x_i + N - \operatorname{base}(x)_i.
+\]
+For each $x \in \N^\iota$, let $\operatorname{pos}(x) = \{\operatorname{lab}(z) : (x, z) \in s\} \subseteq \{0, \dots, 2N\}^\iota$ be the shape of the block containing $x$, and define $\operatorname{pt}(b, \ell) \in \N^\iota$ for $b \in \N^\iota$ and $\ell \in \{0, \dots, 2N\}^\iota$ by $\operatorname{pt}(b, \ell)_i = \max(b_i + \ell_i - N,\, 0)$. Then $z \mapsto \operatorname{lab}(z)$ is a bijection from the $s$-class of $x$ onto $\operatorname{pos}(x)$ with inverse $\ell \mapsto \operatorname{pt}(\operatorname{base}(x), \ell)$ (since $\operatorname{base}(x)_i + \operatorname{lab}(z)_i - N = z_i \ge 0$).
+
+Let $X \subseteq \roe(s)$ be finite and $\varepsilon > 0$. Put $M = \sum_{a \in X} \|a\|$ and $\eta = \varepsilon / (2(B_\iota(N) + 1))$, so $B_\iota(N)\eta < \varepsilon$. Cover the closed disk $\{z \in \C : |z| \le M\}$ by a finite $\eta$-net $T \subseteq \C$ (containing $0$) and choose a discretization map $\rho \colon \C \to T$ with $|z - \rho(z)| < \eta$ whenever $|z| \le M$. Classify each $s$-block by the finite type
+\[
+  \kappa(x) = \Bigl(\bigl(\rho(a_{\operatorname{pt}(\operatorname{base}(x), \ell),\, \operatorname{pt}(\operatorname{base}(x), \ell')})\bigr)_{a \in X,\ \ell, \ell' \in \{0, \dots, 2N\}^\iota},\ \operatorname{pos}(x)\Bigr) \in \Theta,
+\]
+where $\Theta$ is finite. Let $F \subseteq \roe(s)$ consist of all operators $b \in \roe(s)$ whose matrix coefficients $b_{x, y}$ (for $(x, y) \in s$) depend only on $(\kappa(x), \operatorname{lab}(x), \operatorname{lab}(y))$. Because products in $\roe(s)$ are computed blockwise by finite sums over $\operatorname{pos}(x)$, and $\kappa(x) = \kappa(x')$ implies $\operatorname{pos}(x) = \operatorname{pos}(x')$, $F$ is a $*$-subalgebra of $\roe(s)$. Evaluating $b \in F$ on one chosen representative pair for each realized triple in $\Theta \times \{0, \dots, 2N\}^\iota \times \{0, \dots, 2N\}^\iota$ injects $F$ linearly into a finite-dimensional coordinate space, so $F$ is finite-dimensional.
+
+Finally, for each $a \in X$, define the discretized kernel $K(x, y) = \rho(a_{x, y})$ if $(x, y) \in s$ and $0$ otherwise. Since $s$-related points satisfy $d(x, y) \le N$ and $|K(x, y)| \le M + \eta$, the Schur test produces $b \in \roe_{\mathrm{alg}}(s) \subseteq \roe(s)$ with $b_{x, y} = K(x, y)$. By construction of $\kappa$, $b \in F$, and since $|a_{x, y} - b_{x, y}| \le \eta$ on $s$ and $0$ outside $s$, the Schur test gives $\|a - b\| \le B_\iota(N)\eta < \varepsilon$.
+\end{proof}
+
+\begin{corollary}[Upper complexity bound for $C^*_u(\N^\iota)$]
+\label{cor:roe-upper}
+For every finite set $\iota$ and every subset $F \subseteq \iota$, if every coordinate $i \notin F$ is bounded on $s$, then $\roe(s) \in \Dcal_{|F|}$. In particular, taking $F = \iota$ and $s = \top$, $C^*_u(\N^\iota) \in \Dcal_{|\iota|}$.
+\end{corollary}
+
+\begin{proof}
+Induction on $|F|$: when $F = \emptyset$, Proposition~\ref{prop:roe-local} gives $\roe(s) \in \Dcal_0$. For $F = \{i\} \cup F'$ with $i \notin F'$, Proposition~\ref{prop:roe-decomp} decomposes $\roe(s)$ over $\{\roe(t) : t \le s,\ i \text{ bounded on } t\}$, and every such $\roe(t)$ lies in $\Dcal_{|F'|}$ by the inductive hypothesis.
+\end{proof}
+
+%======================================================================
+\section{Iterated Commutators, Determinant Winding, and Failure of Vanishing}
+\label{sec:roe-lower}
+%======================================================================
+
+We now prove Theorem~\ref{thm:roe-bounds}(b) by showing that $C^*_u(\N^\iota)$ fails $\Ghost(\iota, -)$ for every finite set $\iota$.
+
+\subsection{Switches and iterated commutators}
+
+For an idempotent $q$ in a unital $C^*$-algebra $A$ and $c \in \C$, put $\operatorname{twist}(q, c) = 1 + (c - 1)q$. Then $\operatorname{twist}(q, 1) = 1$ and $\operatorname{twist}(q, c)\,\operatorname{twist}(q, d) = \operatorname{twist}(q, cd)$.
+
+\begin{definition}[Switch]
+\label{def:switch}
+A \emph{switch} $S = (p, q_1, q_2, e)$ in $A$ consists of idempotents $p, q_1, q_2 \in A$ and an element $e \in A$ such that $pe = ep = e$ and, writing $V = \operatorname{twist}(q_1, -1)\operatorname{twist}(q_2, -1)$,
+\[
+  Vp = (p - e)V.
+\]
+\end{definition}
+
+For a switch $S$, define for $c \in \C^\times$ and invertible $y \in A$ commuting with $p, q_1, q_2, e$:
+\[
+  U_S(c) = \operatorname{twist}(q_1, c)\operatorname{twist}(q_2, c), \qquad
+  \operatorname{amp}_S(y) = 1 + p(y - 1),
+\]
+\[
+  T_S(c, y) = \operatorname{amp}_S(y)\, U_S(c)\, \operatorname{amp}_S(y^{-1})\, U_S(c)^{-1}.
+\]
+Note that $U_S(c)^{-1} = \operatorname{twist}(q_2, c^{-1})\operatorname{twist}(q_1, c^{-1})$ and $\operatorname{amp}_S(y)^{-1} = \operatorname{amp}_S(y^{-1})$. Direct algebraic verification yields four key identities:
+\begin{enumerate}[label=\textup{(S\arabic*)},nosep]
+  \item $T_S(1, y) = 1$ and $T_S(c, 1) = 1$;
+  \item $T_S(-1, y) = 1 + e(y - 1)$ (since $U_S(-1) = V$ satisfies $V\operatorname{amp}_S(y^{-1})V^{-1} = 1 + (p - e)(y^{-1} - 1)$, and $(1 + p(y - 1))(1 + (p - e)(y^{-1} - 1)) = 1 + e(y - 1)$ using $p^2 = p$, $pe = e$, and $(y - 1)(y^{-1} - 1) = -(y - 1) - (y^{-1} - 1)$);
+  \item if $y - 1 \in J$ for a closed ideal $J$, then $T_S(c, y) - 1 \in J$ (writing $T_S(c, y) - 1 = (\operatorname{amp}_S(y) - 1) U_S(c)\operatorname{amp}_S(y^{-1})U_S(c)^{-1} + U_S(c)(\operatorname{amp}_S(y^{-1}) - 1)U_S(c)^{-1}$);
+  \item any $x \in A$ commuting with $p, q_1, q_2, e, y, y^{-1}$ also commutes with $T_S(c, y)$ and $T_S(c, y)^{-1}$.
+\end{enumerate}
+
+\begin{proposition}[Cube section from commuting switches]
+\label{prop:switch-cube}
+Let $\iota$ be a finite set, let $(S_i)_{i \in \iota}$ be a family of switches in $A$ such that for all $i \ne j$ every element of $\{p_i, q_{1,i}, q_{2,i}, e_i\}$ commutes with every element of $\{p_j, q_{1,j}, q_{2,j}, e_j\}$, and let $(J_i)_{i \in \iota}$ be closed ideals with $e_i \in J_i$. Enumerate $\iota = \{i_1, \dots, i_m\}$. If $\Ghost(\iota, A)$ holds, then there exists a continuous invertible-valued map $V \in C(\I \times \I, A)$ such that:
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item $V(0, s) = V(t, 0) = V(t, 1) = 1$ for all $t, s \in \I$;
+  \item $V(t, s) - 1 \in \bigcap_{i \in \iota} J_i$ for all $(t, s) \in \I \times \I$;
+  \item $V(1, s) = 1 + \bigl(\prod_{k=1}^m e_{i_k}\bigr)(e^{2\pi\mathrm{i} s} - 1)$ for all $s \in \I$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Define $z \in C(\I^\iota \times (\I \times \{*\}), A)$ by iterating $T_{S_i}$ over $i_1, \dots, i_m$: starting from the central scalar loop $y_0(s) = e^{2\pi\mathrm{i} s} \cdot 1$, set recursively $y_k(t, s) = T_{S_{i_k}}(e^{\mathrm{i}\pi t_{i_k}}, y_{k-1}(t, s))$ and put $z(t, (s, *)) = y_m(t, s)$. By~(S4), each step commutes with all remaining switches and is invertible. At $s \in \{0, 1\}$, $y_0(s) = 1$, so~(S1) gives $z = 1$. If $t_{i_k} = 0$, then $e^{\mathrm{i}\pi t_{i_k}} = 1$, so $y_k = 1$ by~(S1) and all subsequent steps stay $1$. If $t_{i_k} = 1$, then $e^{\mathrm{i}\pi t_{i_k}} = -1$, so $y_k - 1 = e_{i_k}(y_{k-1} - 1) \in J_{i_k}$ by~(S2), and~(S3) preserves membership in $J_{i_k}$ through all later steps. Thus $z$ is an invertible $\cubeField(J, \loopField(\top))$-section. At the corner $t = \mathbf{1}$, induction using~(S2) gives $z(\mathbf{1}, (s, *)) = 1 + (\prod_{k=1}^m e_{i_k})(e^{2\pi\mathrm{i} s} - 1)$. Applying $\Ghost(\iota, A)$ with $Y = \I \times \{*\}$ and $L = \loopField(\top)$ produces the desired null-homotopy $V$. (Note that by Definition~\ref{def:switch}, $p_i - e_i = V_i p_i V_i^{-1}$ is idempotent and $p_i e_i = e_i p_i = e_i$, whence $e_i^2 = e_i$; since the $e_i$ also commute pairwise, the product $\prod_{k=1}^m e_{i_k}$ is independent of the chosen enumeration or repeated factors.)
+\end{proof}
+
+\subsection{Face ideals and the determinant winding obstruction}
+
+Return to $C^*_u(\N^\iota) \subseteq B(\ell^2(\N^\iota))$. For any subset $E \subseteq \N^\iota$, let $P_E \in C^*_u(\N^\iota)$ denote the orthogonal projection onto $\ell^2(E)$. For $i \in \iota$ and $R \in \N$, define the strip $\Sigma_i(R) = \{x \in \N^\iota : x_i \le R\}$, and let
+\[
+  J_i = \bigl\{x \in C^*_u(\N^\iota) : \forall \varepsilon > 0,\ \exists R \in \N,\ \exists y \in B(\ell^2(\N^\iota)),\ P_{\Sigma_i(R)} y = y = y P_{\Sigma_i(R)} \text{ and } \|x - y\| < \varepsilon\bigr\}.
+\]
+
+\begin{lemma}[Coordinate face ideals and uniform finite-box approximation]
+\label{lem:face-ideals}
+For each $i \in \iota$, $J_i$ is a closed ideal of $C^*_u(\N^\iota)$. Moreover, if $Z$ is compact and $X \in C(Z, B(\ell^2(\N^\iota)))$ satisfies $X(z) \in J_i$ for all $z \in Z$ and $i \in \iota$, then for every $\eta > 0$ there exists a finite box $Q = \{0, \dots, R\}^\iota \ni 0$ such that $\|X(z) - P_Q X(z)\| < \eta$ for all $z \in Z$.
+\end{lemma}
+
+\begin{proof}
+Closure under addition, adjoints, scalar multiplication, and limits is immediate. For left multiplication by $a \in C^*_u(\N^\iota)$, approximate $a$ by a finite-propagation operator $b$ of propagation $n$: since $b$ maps $\ell^2(\Sigma_i(R))$ into $\ell^2(\Sigma_i(R + n))$, we have $P_{\Sigma_i(R + n)} b P_{\Sigma_i(R)} = b P_{\Sigma_i(R)}$, so $b y$ lives on $\Sigma_i(R + n)$ whenever $y$ lives on $\Sigma_i(R)$. Hence $J_i$ is a closed ideal.
+
+For a single $x \in \bigcap_{i \in \iota} J_i$, induction on finite subsets $F \subseteq \iota$ shows that for every $\eta > 0$ there exists $R_0$ such that $\|x - P_{\{x_i \le R\ \forall i \in F\}} x\| < \eta$ for all $R \ge R_0$: at the inductive step $F \cup \{i\}$, if $P_{\Sigma_i(R_2)} y = y$ with $\|x - y\| < \eta/2$, then for $R \ge R_2$ we have $x - P_{\Sigma_i(R)} x = (1 - P_{\Sigma_i(R)})(x - y)$, which has norm at most $\|x - y\| < \eta/2$, and $P_{F \cup \{i\}, R} = P_{F, R} P_{\Sigma_i(R)}$. Passing from pointwise to uniform $R$ over compact $Z$ follows from a finite subcover by $\eta/2$-balls in the range of $X$, using $\|1 - P_Q\| \le 1$.
+\end{proof}
+
+We next recall the elementary winding-number obstruction, proved without algebraic topology using Lemma~\ref{lem:factorization}.
+
+\begin{lemma}[Non-null-homotopy of $s \mapsto e^{2\pi\mathrm{i} s}$ in $\C^\times$]
+\label{lem:no-winding}
+There is no continuous nonvanishing function $f \in C(\I \times \I, \C^\times)$ satisfying $f(0, s) = f(t, 0) = f(t, 1) = 1$ and $f(1, s) = e^{2\pi\mathrm{i} s}$ for all $t, s \in \I$.
+\end{lemma}
+
+\begin{proof}
+Suppose such an $f$ exists. Apply Lemma~\ref{lem:factorization} (with $A = \C$ and $\eta = 1$) to write $f(t, s) = \prod_{k=1}^m (1 + v_k(t, s))$ with $|v_k| < 1$ everywhere and, taking $J = \{0\}$ in Lemma~\ref{lem:factorization}(ii), $v_k(1, 0) = v_k(1, 1) = 0$. Since $1 + v_k(1, s)$ lies in the open disk of radius $1$ centered at $1$, the principal complex logarithm $\log(1 + v_k(1, s))$ is continuous on $\I$, so $G(s) = \sum_{k=1}^m \log(1 + v_k(1, s))$ is continuous on $\I$ with $G(0) = G(1) = 0$ and $\exp(G(s)) = f(1, s) = e^{2\pi\mathrm{i} s}$. Thus $k(s) = \operatorname{Im}(G(s))/(2\pi) - s$ is continuous and integer-valued on $\I$ with $k(0) = 0$ and $k(1) = -1$, contradicting the intermediate value theorem at $-1/2$.
+\end{proof}
+
+\begin{proposition}[Finite-box determinant obstruction]
+\label{prop:box-det}
+Let $\iota$ be finite. There is no continuous invertible-valued map $W \in C(\I \times \I, B(\ell^2(\N^\iota)))$ satisfying $W(0, s) = W(t, 0) = W(t, 1) = 1$, $W(t, s) - 1 \in \bigcap_{i \in \iota} J_i$ for all $(t, s)$, and $W(1, s) = 1 + (e^{2\pi\mathrm{i} s} - 1) P_{\{0\}}$ for all $s \in \I$.
+\end{proposition}
+
+\begin{proof}
+Suppose such a $W$ exists, and set $M = \|W^{-1}\|_\infty + 1$ and $\eta = 1/(2M)$, so $M\eta = 1/2 < 1$. By Lemma~\ref{lem:face-ideals}, there exists a finite box $Q \ni 0$ such that $\|(W(p) - 1) - P_Q(W(p) - 1)\| \le \eta$ for all $p \in \I \times \I$. Define the continuous function $f(p) = \det((W(p)_{x, y})_{x, y \in Q})$.
+
+We claim $f(p) \ne 0$ for all $p \in \I \times \I$. Indeed, if the finite matrix $(W(p)_{x, y})_{x, y \in Q}$ had a nonzero kernel vector $v \in \C^Q$, then $u = \sum_{y \in Q} v_y \delta_y \in \ell^2(\N^\iota)$ would be nonzero and satisfy $P_Q u = u$ and $P_Q W(p) u = 0$, hence
+\[
+  W(p) u = \bigl((W(p) - 1) - P_Q(W(p) - 1)\bigr) u,
+\]
+giving $\|u\| = \|W(p)^{-1} W(p) u\| \le M \eta \|u\| = \frac{1}{2}\|u\|$, a contradiction.
+
+Clearly $f(0, s) = f(t, 0) = f(t, 1) = \det(I_Q) = 1$. Since $W(1, s)$ is diagonal with entry $e^{2\pi\mathrm{i} s}$ at $0 \in Q$ and $1$ at every $x \in Q \setminus \{0\}$, we have $f(1, s) = e^{2\pi\mathrm{i} s}$. This contradicts Lemma~\ref{lem:no-winding}.
+\end{proof}
+
+\subsection{Realization in \texorpdfstring{$C^*_u(\N^\iota)$}{C*\_u(N\textasciicircum{}iota)} and completion of the proof}
+
+Define two involutions $\sigma_{\mathrm{even}}, \sigma_{\mathrm{odd}} \colon \N \to \N$ by
+\begin{align*}
+  \sigma_{\mathrm{even}}(2k) &= 2k + 1, & \sigma_{\mathrm{even}}(2k + 1) &= 2k, \\
+  \sigma_{\mathrm{odd}}(0) &= 0, & \sigma_{\mathrm{odd}}(2k + 1) &= 2k + 2, & \sigma_{\mathrm{odd}}(2k + 2) &= 2k + 1.
+\end{align*}
+Both involutions move every $m \in \N$ by at most $1$. Their composition $\tau = \sigma_{\mathrm{odd}} \circ \sigma_{\mathrm{even}}$ satisfies $\tau(2k) = 2k + 2$ for all $k \ge 0$, $\tau(1) = 0$, and $\tau(2k + 3) = 2k + 1$; in particular, $\tau$ maps the even integers bijectively onto the positive even integers $\{2, 4, 6, \dots\}$ and sends $1$ to $0$.
+
+For each coordinate $i \in \iota$, let $W_{1,i}, W_{2,i} \in C^*_u(\N^\iota)$ be the permutation operators acting by $\sigma_{\mathrm{odd}}$ and $\sigma_{\mathrm{even}}$, respectively, on coordinate $i$ and trivially on all other coordinates. Both have propagation at most $1$, hence lie in $C^*_u(\N^\iota)$, and satisfy $W_{1,i}^2 = W_{2,i}^2 = 1$. Define
+\[
+  p_i = P_{\{x : x_i \text{ even}\}}, \qquad
+  q_{1, i} = \frac{1 - W_{1, i}}{2}, \qquad
+  q_{2, i} = \frac{1 - W_{2, i}}{2}, \qquad
+  e_i = P_{\{x : x_i = 0\}}.
+\]
+Then $p_i, q_{1,i}, q_{2,i}$ are idempotents in $C^*_u(\N^\iota)$, $p_i e_i = e_i p_i = e_i$, and $\operatorname{twist}(q_{r,i}, -1) = W_{r,i}$ ($r = 1, 2$). Setting $V_i = W_{1,i} W_{2,i}$ (which acts by $\tau$ on coordinate $i$), evaluating on each basis vector $\delta_y$ shows:
+\begin{itemize}[nosep]
+  \item if $y_i$ is even, then $\tau(y_i) \ge 2$ is even, so $V_i p_i \delta_y = V_i \delta_y = (p_i - e_i) V_i \delta_y$;
+  \item if $y_i$ is odd, then $V_i p_i \delta_y = 0$, while $\tau(y_i)$ is even if and only if $\tau(y_i) = 0$ (namely $y_i = 1$), so $(p_i - e_i) V_i \delta_y = 0$ as well.
+\end{itemize}
+Hence $V_i p_i = (p_i - e_i) V_i$, so $S_i = (p_i, q_{1,i}, q_{2,i}, e_i)$ is a switch in $C^*_u(\N^\iota)$. Switches for distinct coordinates $i \ne j$ act on disjoint coordinates and therefore commute with one another; moreover, $e_i = P_{\{x_i = 0\}}$ is supported on the strip $\Sigma_i(0)$, so $e_i \in J_i$. Finally, $\prod_{i \in \iota} e_i = P_{\{x : x_i = 0\ \forall i \in \iota\}} = P_{\{0\}}$.
+
+\begin{theorem}[Failure of the vanishing property for $C^*_u(\N^\iota)$]
+\label{thm:not-ghost-roe}
+For every finite set $\iota$, $C^*_u(\N^\iota)$ does not satisfy $\Ghost(\iota, C^*_u(\N^\iota))$.
+\end{theorem}
+
+\begin{proof}
+Assume for contradiction that $\Ghost(\iota, C^*_u(\N^\iota))$ holds. Applying Proposition~\ref{prop:switch-cube} to the commuting switches $(S_i)_{i \in \iota}$ and face ideals $(J_i)_{i \in \iota}$ yields $V \in C(\I \times \I, C^*_u(\N^\iota))$ satisfying conditions~(i)--(iii) of Proposition~\ref{prop:switch-cube} with $\prod_{i \in \iota} e_i = P_{\{0\}}$. Viewing $V$ inside $B(\ell^2(\N^\iota))$ directly contradicts Proposition~\ref{prop:box-det}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:roe-bounds}]
+Part~(a) is Corollary~\ref{cor:roe-upper}. For part~(b), if $C^*_u(\N^{\Idx(n)}) \in \Dcal_n$, then Theorem~\ref{thm:vanishing} implies $\Ghost(\Idx(n), C^*_u(\N^{\Idx(n)}))$, contradicting Theorem~\ref{thm:not-ghost-roe}.
+\end{proof}
+
+%======================================================================
+\section{Lean 4 Formalization and Verification}
+\label{sec:formalization}
+%======================================================================
+
+The proofs of Theorems~\ref{thm:main}, \ref{thm:roe-bounds}, \ref{thm:vanishing}, and~\ref{thm:not-ghost-roe}---formulated using the recursively defined finite types $\Idx(n)$---together with all supporting definitions, lemmas, and propositions in Sections~\ref{sec:intro}--\ref{sec:roe-lower}, are formally verified in Lean~4 (\texttt{leanprover/lean4:v4.35.0} with Mathlib \texttt{v4.35.0}) in the self-contained package \code{TruthMines/ComplexityRankValues} (27 Lean modules, 5,890 lines total, no imports outside this package and Mathlib) at the pinned repository snapshot
+\begin{center}
+  \url{https://github.com/tomato414941/truth-mines/tree/e521808c029acb4c43193cf6e4f716e8ee8f94a4/TruthMines/ComplexityRankValues}
+\end{center}
+(commit SHA \code{e521808c029acb4c43193cf6e4f716e8ee8f94a4}, package tree SHA \code{72db8efb51bd62ea0bd6b178b196bbcbd43508c0}). The elementary cardinality count $|\Idx(n)| = 2^{n+1} - 1$ and the resulting numerical bounds stated after Theorem~\ref{thm:roe-bounds}(b) (including $\crank(C^*_u(\N)) = 1$) are immediate on paper and are not restated as separate Lean theorems.
+
+\paragraph{Verification protocol and axiom audit.}
+All 27 modules in the transitive local import closure of \texttt{TruthMines.\allowbreak ComplexityRankValues.\allowbreak Main} were compiled from the pinned snapshot and audited against compiled \texttt{.olean} artifacts with
+\begin{center}
+  {\footnotesize\texttt{lake build TruthMines.ComplexityRankValues.Main}}\\
+  {\footnotesize\texttt{python3 tools/verify\_lean.py -{}-compiled -{}-require-compiled \textbackslash}}\\
+  {\footnotesize\texttt{TruthMines/ComplexityRankValues/*.lean}}
+\end{center}
+The verifier reported \texttt{[PASS]} for each of the 27 modules and zero \texttt{[FAIL]}, recording 403 public theorem records (358 explicit \texttt{theorem} declarations together with automatically generated equation lemmas and structure projections), with zero \texttt{sorry}, zero \texttt{axiom}, zero \texttt{native\_decide}, and zero external proof certificates. Explicit \texttt{\#print axioms} checks on the ten principal declarations
+\begin{center}
+  {\footnotesize\texttt{exists\_hasComplexityRank, rankLE\_roeN, not\_rankLE\_roeN, RankLE.ghost, LocallyFD.ghost,}}\\
+  {\footnotesize\texttt{RankLE.quotient, exists\_rank\_succ, complexityRankLE\_natCast, not\_ghost\_roe, rankLE\_roe\_top}}
+\end{center}
+confirm dependence solely on the standard Lean axioms (\texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}).
+
+\paragraph{Formal scope and fidelity notes.}
+We record four minor technical points in the correspondence between the mathematical text and the Lean~4 formalization:
+\begin{enumerate}[label=\textup{(\arabic*)},nosep]
+  \item \emph{Universe levels.} \code{ComplexityRankLE} and \code{HasComplexityRank} are parameterized by an ordinal $\alpha : \texttt{Ordinal.\{0\}}$ and unital $C^*$-algebras in a fixed universe $u$; the main theorem \code{exists_hasComplexityRank} exhibits $A : \texttt{Type}$ (universe~$0$) for each $n : \N$, and \code{Ghost} quantifies over compact Hausdorff parameter spaces $Y : \texttt{Type}$.
+  \item \emph{Locally finite-dimensional subalgebras.} \code{LocallyFD} asks for a \texttt{NonUnitalStarSubalgebra} $F \subseteq A$ with \texttt{FiniteDimensional} $\C\ F$; existence of a two-sided unit of $F$ is proved unconditionally in \code{exists_unit_of_finiteDimensional} (Lemma~\ref{lem:fd-unit}), self-adjointness of this unit is derived inside \code{LocallyFD.ghost}, and finite-dimensional subspaces of normed spaces are automatically closed.
+  \item \emph{Positivity in decompositions.} \code{DecomposesOver} enforces positivity of $h$ via $\exists b : A,\ h = b^* b$ (Definition~\ref{def:decomp}), whereas the internal filter structure \code{Cover} used in the vanishing proof only retains $\|h\| \le 1$, since positivity is not needed for the Mayer--Vietoris gluing argument.
+  \item \emph{Zero $C^*$-algebra.} Mathlib's \texttt{CStarAlgebra} class does not require nontriviality; all statements and proofs in \code{ComplexityRankValues} handle the zero algebra uniformly without case exclusions (for instance, \code{norm_one_le} proves $\|1\| \le 1$ rather than assuming $\|1\| = 1$).
+\end{enumerate}
+
+Table~\ref{tab:lean-map} summarizes the correspondence across all 27 modules of the package \texttt{TruthMines/\allowbreak ComplexityRankValues/} (namespace \texttt{TruthMines.\allowbreak ComplexityRankValues}).
+
+\begin{table}[p]
+\centering
+\caption{Correspondence between mathematical results and Lean~4 declarations across all 27 modules of \code{TruthMines/ComplexityRankValues/} (namespace \code{TruthMines.ComplexityRankValues}).}
+\label{tab:lean-map}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.22\textwidth} >{\raggedright\arraybackslash}p{0.21\textwidth} >{\raggedright\arraybackslash}p{0.52\textwidth} @{}}
+\toprule
+Paper reference & Module & Lean~4 declaration \\
+\midrule
+Definitions~\ref{def:lfd}--\ref{def:rank} & \lean{Definition.lean} & \lean{LocallyFD}, \lean{DecomposesOver}, \lean{ComplexityRankLE}, \lean{HasComplexityRank} \\
+Lemma~\ref{lem:no-gaps} & \lean{Definition.lean} & \lean{exists_rank_succ}, \lean{complexityRankLE_natCast} \\
+Theorem~\ref{thm:main} & \lean{Main.lean} & \lean{exists_hasComplexityRank} \\
+Theorem~\ref{thm:roe-bounds} & \lean{Main.lean} & \lean{rankLE_roeN}, \lean{not_rankLE_roeN} \\
+Lemma~\ref{lem:cut} & \lean{Ideal.lean} & \lean{cut}, \lean{isSelfAdjoint_cut}, \lean{norm_one_sub_cut_le}, \lean{norm_sub_mul_cut_le}, \lean{cut_mem}, \lean{map_cut_eq_zero} \\
+Lemma~\ref{lem:quotient} & \lean{Quotient.lean} & \lean{exists_quotient} \\
+Lemma~\ref{lem:dist-ideal} & \lean{Distance.lean} & \lean{cut_mem_of_near}, \lean{exists_mem_near} \\
+Lemma~\ref{lem:img} & \lean{Lift.lean} & \lean{exists_small_lift}, \lean{isClosed_img}, \lean{IsCIdeal.img}, \lean{img_iInf} \\
+Definition~\ref{def:field-null} & \lean{Homotopy.lean} & \lean{IsField}, \lean{IsUnitSection}, \lean{Null} \\
+Lemma~\ref{lem:factorization} & \lean{Homotopy.lean} & \lean{exists_factorization} \\
+Lemma~\ref{lem:selection} & \lean{Selection.lean} & \lean{exists_section} \\
+Lemma~\ref{lem:unit-approx} & \lean{Transfer.lean} & \lean{exists_unit_approx} \\
+Proposition~\ref{prop:polar} & \lean{Polar.lean} & \lean{exists_bounded_null} \\
+Definition~\ref{def:ghost} & \lean{Ghost.lean} & \lean{cubeField}, \lean{loopField}, \lean{Ghost}, \lean{LoopGhost} \\
+Lemma~\ref{lem:fd-unit} & \lean{Ghost.lean} & \lean{exists_unit_of_finiteDimensional} \\
+Proposition~\ref{prop:base} & \lean{Base.lean} & \lean{LocallyFD.ghost} \\
+Section~\ref{sec:propagation} (filter) & \lean{Cover.lean} & \lean{Realized}, \lean{Cover}, \lean{DecomposesOver.exists_family} \\
+Section~\ref{sec:propagation} (A1)--(A3) & \lean{Asymptotic.lean} & \lean{AsIn}, \lean{Small}, \lean{Bdd}, \lean{Abs}, \lean{Asym.abs_gen}, \lean{Asym.h_mul}, \lean{Asym.inverse_mul} \\
+Lemma~\ref{lem:prod-asym} & \lean{Products.lean} & \lean{abs_cutSec_sub_one}, \lean{abs_prodSec_sub_cutSec}, \lean{abs_cutSec_sub}, \lean{Asym.inverse_cutSec_mul} \\
+Lemma~\ref{lem:steps} & \lean{Steps.lean} & \lean{exists_bounded_homotopy}, \lean{exists_null_near} \\
+Theorem~\ref{thm:decomp-step} & \lean{Glue.lean}, \lean{MayerVietoris.lean} & \lean{null_of_cover}, \lean{loopGhost_of_decomposes} \\
+Lemma~\ref{lem:lift-path} & \lean{Lift.lean} & \lean{exists_lift_section}, \lean{exists_lift_path} \\
+Theorem~\ref{thm:lift-step} & \lean{Lift.lean} & \lean{null_of_lift}, \lean{ghost_of_loopGhost} \\
+Proposition~\ref{prop:quotient-rank} & \lean{Vanishing.lean} & \lean{RankLE.quotient} \\
+Theorem~\ref{thm:vanishing} & \lean{Vanishing.lean} & \lean{Idx}, \lean{RankLE.ghost} \\
+Section~\ref{sec:roe-upper} (Schur) & \lean{Kernel.lean} & \lean{Sparse}, \lean{exists_op} \\
+Section~\ref{sec:roe-upper} (Roe) & \lean{Roe.lean} & \lean{Near}, \lean{ballCard}, \lean{sparse_near}, \lean{roeAlg}, \lean{roe_mono} \\
+Proposition~\ref{prop:roe-decomp} & \lean{RoeDecomposition.lean} & \lean{decomposesOver_roe} \\
+Proposition~\ref{prop:roe-local} & \lean{RoeLocal.lean} & \lean{locallyFD_roe} \\
+Corollary~\ref{cor:roe-upper} & \lean{RoeLocal.lean} & \lean{rankLE_roe_of_bounded}, \lean{rankLE_roe_top} \\
+Definition~\ref{def:switch} & \lean{Switch.lean} & \lean{Switch} \\
+Proposition~\ref{prop:switch-cube} & \lean{Switch.lean} & \lean{exists_cube}, \lean{Ghost.exists_loop_homotopy} \\
+Lemma~\ref{lem:face-ideals} & \lean{BoxIdeal.lean} & \lean{faceIdeal}, \lean{isCIdeal_faceIdeal}, \lean{exists_box} \\
+Lemma~\ref{lem:no-winding} & \lean{Winding.lean} & \lean{no_winding} \\
+Proposition~\ref{prop:box-det} & \lean{BoxIdeal.lean} & \lean{det_ne_zero}, \lean{false_of_null_loop} \\
+Theorem~\ref{thm:not-ghost-roe} & \lean{RoeGhost.lean} & \lean{sw}, \lean{disjointed_sw}, \lean{not_ghost_roe} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

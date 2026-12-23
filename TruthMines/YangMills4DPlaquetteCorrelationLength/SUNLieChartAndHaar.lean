@@ -1048,7 +1048,7 @@ theorem exists_suProj_injOn_sunBall {N : ℕ} (hN : 1 ≤ N) :
     have hhalf_sq : ‖((2 : ℂ)⁻¹)‖ ^ 2 = (1 / 4 : ℝ) := by norm_num
     rw [hhalf_sq]
     have hsum_le := hsNormSq_add_le_two_mul (-(Δᴴ * A)) (-(Bᴴ * Δ))
-    rw [hsNormSq_neg, hsNormSq_neg] at hsum_le
+    rw [TruthMines.Core.hsNormSq_neg, TruthMines.Core.hsNormSq_neg] at hsum_le
     have hm1 : TruthMines.Core.hsNormSq (Δᴴ * A) ≤ (1 / 16 : ℝ) * TruthMines.Core.hsNormSq Δ := by
       calc
         TruthMines.Core.hsNormSq (Δᴴ * A)

@@ -8,8 +8,13 @@ import TruthMines.Core.LinearAlgebra.Unitary
 /-!
 # Osterwalder–Seiler link reflection positivity
 
-The existing finite 4D Wilson positivity proof under its original support, coupling,
-and gauge-invariance conditions.
+Two forms of positivity for the finite periodic 4D Wilson law at `0 ≤ β`:
+
+* `wilsonExpectationC_linkReflect_pos`, for a gauge-invariant observable of one half torus;
+* `wilsonExpectationC_linkReflect_sum_pos`, for finitely many observables of one half torus which
+  need not be gauge invariant, such as the matrix entries of an open Wilson line. Only the paired
+  observable, for instance a Wilson loop across the reflection plane, has to be gauge invariant.
+  The couplings of the crossing plaquettes may be lowered, separately, to any nonnegative values.
 -/
 
 @[expose] public section
@@ -132,27 +137,28 @@ private theorem linkReflect_integral_eq_pairIntegral {N : ℕ}
 
 private theorem linkReflect_partial_integral_eq {N : ℕ}
     {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M : ℕ} (heven : L 0 = 2 * M) (hM2 : 2 ≤ M)
-    (β : ℝ) {F : GaugeConfig N L → ℂ} (hF_cont : Continuous F) (K : ℕ) :
+    (β : ℝ) (c : CrossEntryIdx N M L → ℝ) {F : GaugeConfig N L → ℂ} (hF_cont : Continuous F)
+    (K : ℕ) :
     (∫ q : (LinkPosSub M L → SUN N) × (LinkPosSub M L → SUN N),
-      ((∑ n ∈ Finset.range K, (linkCrossSum heven hM2 β q.1 q.2) ^ n / (n.factorial : ℝ) : ℝ) : ℂ) *
+      ((∑ n ∈ Finset.range K, (linkCrossSum heven hM2 β c q.1 q.2) ^ n / (n.factorial : ℝ) : ℝ) : ℂ) *
         (star (linkBaseWt heven hM2 β F q.2) * linkBaseWt heven hM2 β F q.1)
       ∂((Measure.pi fun _ : LinkPosSub M L => sunHaar N).prod
         (Measure.pi fun _ : LinkPosSub M L => sunHaar N))) =
       ∑ n ∈ Finset.range K,
         ((((β / (N : ℝ)) ^ n / (n.factorial : ℝ)) : ℝ) : ℂ) *
           ∑ f : (Fin n → CrossEntryIdx N M L),
-            ((‖linkModeInt heven hM2 β F f‖ ^ 2 : ℝ) : ℂ) := by
-  have hX_cont := continuous_linkCrossSum (N := N) heven hM2 β
+            (((∏ m, c (f m)) * ‖linkModeInt heven hM2 β F f‖ ^ 2 : ℝ) : ℂ) := by
+  have hX_cont := continuous_linkCrossSum (N := N) heven hM2 β c
   have hbaseWt_cont := continuous_linkBaseWt heven hM2 β hF_cont
   have hFpos_cont : Continuous (fun uP : LinkPosSub M L → SUN N =>
       F (pairLinkCfg heven hM2 uP (fun _ => 1))) :=
     Continuous.comp (g := F) hF_cont (continuous_pairLinkCfg_one (N := N) heven hM2)
   let term : ℕ → (LinkPosSub M L → SUN N) × (LinkPosSub M L → SUN N) → ℂ := fun n q =>
-    ((((linkCrossSum heven hM2 β q.1 q.2) ^ n / (n.factorial : ℝ)) : ℝ) : ℂ) *
+    ((((linkCrossSum heven hM2 β c q.1 q.2) ^ n / (n.factorial : ℝ)) : ℝ) : ℂ) *
       (star (linkBaseWt heven hM2 β F q.2) * linkBaseWt heven hM2 β F q.1)
   have hSK_sum :
       (fun q : (LinkPosSub M L → SUN N) × (LinkPosSub M L → SUN N) =>
-        ((∑ n ∈ Finset.range K, (linkCrossSum heven hM2 β q.1 q.2) ^ n / (n.factorial : ℝ) : ℝ) : ℂ) *
+        ((∑ n ∈ Finset.range K, (linkCrossSum heven hM2 β c q.1 q.2) ^ n / (n.factorial : ℝ) : ℝ) : ℂ) *
           (star (linkBaseWt heven hM2 β F q.2) * linkBaseWt heven hM2 β F q.1)) =
       fun q => ∑ n ∈ Finset.range K, term n q := by
     funext q; dsimp only [term]; push_cast; rw [Finset.sum_mul]
@@ -170,7 +176,7 @@ private theorem linkReflect_partial_integral_eq {N : ℕ}
       F (pairLinkCfg heven hM2 uP (fun _ => 1))
   let modeTerm : (Fin n → CrossEntryIdx N M L) →
       (LinkPosSub M L → SUN N) × (LinkPosSub M L → SUN N) → ℂ := fun f q =>
-    ψ f q.1 * star (ψ f q.2)
+    ((∏ m, c (f m) : ℝ) : ℂ) * (ψ f q.1 * star (ψ f q.2))
   have hterm_eq : ∀ q, term n q =
       ((((β / (N : ℝ)) ^ n / (n.factorial : ℝ)) : ℝ) : ℂ) *
         ∑ f : (Fin n → CrossEntryIdx N M L), modeTerm f q := by
@@ -178,14 +184,15 @@ private theorem linkReflect_partial_integral_eq {N : ℕ}
     dsimp only [term, linkCrossSum, modeTerm, ψ, linkBaseWt]
     have hreal :
         (((β / (N : ℝ)) * ∑ α : CrossEntryIdx N M L,
-            crossEntryFn heven hM2 α uP * crossEntryFn heven hM2 α vP) ^ n /
+            c α * (crossEntryFn heven hM2 α uP * crossEntryFn heven hM2 α vP)) ^ n /
           (n.factorial : ℝ)) =
         ((β / (N : ℝ)) ^ n / (n.factorial : ℝ)) *
           ∑ f : (Fin n → CrossEntryIdx N M L),
-            (∏ m : Fin n, crossEntryFn heven hM2 (f m) uP) *
-              (∏ m : Fin n, crossEntryFn heven hM2 (f m) vP) := by
+            (∏ m : Fin n, c (f m)) * ((∏ m : Fin n, crossEntryFn heven hM2 (f m) uP) *
+              (∏ m : Fin n, crossEntryFn heven hM2 (f m) vP)) := by
       rw [mul_pow, Fintype.sum_pow, mul_div_right_comm]
-      refine congrArg (_ * ·) (Finset.sum_congr rfl fun f _ => Finset.prod_mul_distrib)
+      refine congrArg (_ * ·) (Finset.sum_congr rfl fun f _ => ?_)
+      rw [Finset.prod_mul_distrib, Finset.prod_mul_distrib]
     rw [hreal, Complex.ofReal_mul, Complex.ofReal_sum, mul_assoc, Finset.sum_mul]
     refine congrArg ((((β / (N : ℝ)) ^ n / (n.factorial : ℝ) : ℝ) : ℂ) * ·)
       (Finset.sum_congr rfl fun f _ => ?_)
@@ -201,11 +208,13 @@ private theorem linkReflect_partial_integral_eq {N : ℕ}
       · exact Real.continuous_exp.comp (continuous_actionLinkPos (N := N) heven hM2 β).neg
       · exact continuous_finsetProd _ fun m _ =>
           continuous_crossEntryFn (N := N) heven hM2 (f m)
-    have hc : Continuous (modeTerm f) :=
-      (hψ_cont.comp continuous_fst).mul (continuous_star.comp (hψ_cont.comp continuous_snd))
+    have hc : Continuous (modeTerm f) := continuous_const.mul
+      ((hψ_cont.comp continuous_fst).mul (continuous_star.comp (hψ_cont.comp continuous_snd)))
     exact hc.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))]
   refine Finset.sum_congr rfl fun f _ => ?_
   dsimp only [modeTerm]
+  rw [integral_const_mul, Complex.ofReal_mul]
+  refine congrArg (_ * ·) ?_
   rw [integral_prod_mul
     (μ := Measure.pi fun _ : LinkPosSub M L => sunHaar N)
     (ν := Measure.pi fun _ : LinkPosSub M L => sunHaar N)
@@ -217,81 +226,97 @@ private theorem linkReflect_partial_integral_eq {N : ℕ}
   rw [hstar_int, mul_comm]
   exact TruthMines.Core.complex_star_mul_eq_norm_sq (linkModeInt heven hM2 β F f)
 
-/-- Master series representation of the 4D `SU(N)` link-reflection inner product. -/
+/-- The factor which lowers the coupling of each crossing plaquette `p` from `β` to
+`β (1 - t p)`. -/
+private noncomputable def decouplingWeight {N M : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] (β : ℝ)
+    (t : CrossingPlaqSub M L → ℝ) (U : GaugeConfig N L) : ℝ :=
+  Real.exp (-(β / (N : ℝ) * ∑ p, t p * (plaquetteHolonomy U p.1).1.trace.re))
+
+private theorem continuous_decouplingWeight {N M : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] (β : ℝ)
+    (t : CrossingPlaqSub M L → ℝ) : Continuous (decouplingWeight (N := N) β t) := by
+  refine Real.continuous_exp.comp (continuous_const.mul (continuous_finsetSum _ fun p _ =>
+    continuous_const.mul (Complex.continuous_re.comp ?_))).neg
+  exact (continuous_subtype_val.comp (continuous_plaquetteHolonomy p.1)).matrix_trace
+
+private theorem decouplingWeight_pairLinkCfg {N : ℕ}
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M : ℕ} (heven : L 0 = 2 * M) (hM2 : 2 ≤ M)
+    (β : ℝ) (t : CrossingPlaqSub M L → ℝ) (uP vP : LinkPosSub M L → SUN N) :
+    decouplingWeight β t (pairLinkCfg heven hM2 uP vP) =
+      Real.exp (-(β / (N : ℝ) * ∑ α : CrossEntryIdx N M L,
+        t α.1 * (crossEntryFn heven hM2 α uP * crossEntryFn heven hM2 α vP))) := by
+  unfold decouplingWeight
+  congr 3
+  change _ = ∑ α : CrossingPlaqSub M L × Fin N × Fin N × Fin 2,
+    t α.1 * (crossEntryFn heven hM2 α uP * crossEntryFn heven hM2 α vP)
+  simp only [Fintype.sum_prod_type, crossingPlaquette_trace_pairLinkCfg,
+    re_trace_mul_inv_eq_sum_cPart, Finset.mul_sum]
+  rfl
+
+/-- Master series representation of the 4D `SU(N)` link-reflection inner product, in the gauge
+where the crossing links are the identity. -/
 private theorem linkReflect_series_tendsto {N : ℕ}
     {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M : ℕ} (heven : L 0 = 2 * M) (hM2 : 2 ≤ M)
-    (β : ℝ) {F : GaugeConfig N L → ℂ} (hF_cont : Continuous F)
-    (hF_gauge : ∀ (g : Site4D L → SUN N) (U : GaugeConfig N L), F (gaugeTransform g U) = F U)
+    (β : ℝ) (t : CrossingPlaqSub M L → ℝ) {F : GaugeConfig N L → ℂ} (hF_cont : Continuous F)
     (hF_supp : ∀ U₁ U₂ : GaugeConfig N L,
       (∀ e : Link4D L, IsLinkPosHalf M e → U₁ e = U₂ e) → F U₁ = F U₂) :
-    Tendsto (fun K : ℕ => (linkSeriesPartial heven hM2 β F K : ℂ))
+    Tendsto (fun K : ℕ => (linkSeriesPartial heven hM2 β (fun α => 1 - t α.1) F K : ℂ))
       atTop
-      (nhds (∫ U : GaugeConfig N L,
-        (boltzmannWeight β U : ℂ) * (star (F (linkReflectConfig U)) * F U) ∂(configHaar N L))) := by
+      (nhds (∫ q : (LinkPosSub M L → SUN N) × (LinkPosSub M L → SUN N),
+        (boltzmannWeight β (pairLinkCfg heven hM2 q.1 q.2) : ℂ) *
+          (decouplingWeight β t (pairLinkCfg heven hM2 q.1 q.2) *
+            (star (F (linkReflectConfig (pairLinkCfg heven hM2 q.1 q.2))) *
+              F (pairLinkCfg heven hM2 q.1 q.2)))
+        ∂((Measure.pi fun _ : LinkPosSub M L => sunHaar N).prod
+          (Measure.pi fun _ : LinkPosSub M L => sunHaar N)))) := by
   let μP : Measure (LinkPosSub M L → SUN N) := Measure.pi fun _ => sunHaar N
+  let c : CrossEntryIdx N M L → ℝ := fun α => 1 - t α.1
   let G : GaugeConfig N L → ℂ := fun U =>
-    (boltzmannWeight β U : ℂ) * (star (F (linkReflectConfig U)) * F U)
-  have hG_cont : Continuous G :=
-    (Complex.continuous_ofReal.comp (continuous_boltzmannWeight β)).mul
-      ((continuous_star.comp (hF_cont.comp continuous_linkReflectConfig)).mul hF_cont)
-  have hG_gauge : ∀ (g : Site4D L → SUN N) (U : GaugeConfig N L),
-      G (gaugeTransform g U) = G U := by
-    intro g U
-    dsimp only [G]
-    unfold boltzmannWeight
-    rw [wilsonAction_gaugeTransform, hF_gauge, linkReflectConfig_gaugeTransform, hF_gauge]
-  rw [linkReflect_integral_eq_pairIntegral heven hM2 hG_cont hG_gauge]
+    (boltzmannWeight β U : ℂ) * (decouplingWeight β t U * (star (F (linkReflectConfig U)) * F U))
+  change Tendsto _ _ (nhds (∫ q, G (pairLinkCfg heven hM2 q.1 q.2) ∂(μP.prod μP)))
   have hF_pos : ∀ uP vP : LinkPosSub M L → SUN N,
       F (pairLinkCfg heven hM2 uP vP) = F (pairLinkCfg heven hM2 uP (fun _ => 1)) := by
     intro uP vP
     refine hF_supp _ _ fun e he => ?_
     rw [pairLinkCfg_pos heven hM2 uP vP he, pairLinkCfg_pos heven hM2 uP (fun _ => 1) he]
-  have hX_cont := continuous_linkCrossSum (N := N) heven hM2 β
+  have hX_cont := continuous_linkCrossSum (N := N) heven hM2 β c
   have hbaseWt_cont := continuous_linkBaseWt heven hM2 β hF_cont
   let c0 : ℝ := Real.exp (-(β * (Fintype.card (CrossingPlaqSub M L) : ℝ)))
   have hG_pair : ∀ q : (LinkPosSub M L → SUN N) × (LinkPosSub M L → SUN N),
       G (pairLinkCfg heven hM2 q.1 q.2) =
-        (c0 : ℂ) * ((Real.exp (linkCrossSum heven hM2 β q.1 q.2) : ℂ) *
+        (c0 : ℂ) * ((Real.exp (linkCrossSum heven hM2 β c q.1 q.2) : ℂ) *
           (star (linkBaseWt heven hM2 β F q.2) * linkBaseWt heven hM2 β F q.1)) := by
     intro ⟨uP, vP⟩
-    dsimp only [G, c0, linkBaseWt, linkCrossSum]
-    rw [linkReflectConfig_pairLinkCfg, hF_pos uP vP, hF_pos vP uP]
-    unfold boltzmannWeight
-    rw [wilsonAction_pairLinkCfg_split]
-    have hexp :
-        Real.exp (-(actionLinkPos heven hM2 β uP + actionLinkPos heven hM2 β vP +
-            β * (Fintype.card (CrossingPlaqSub M L) : ℝ) -
-            (β / (N : ℝ)) * ∑ α : CrossEntryIdx N M L,
-              crossEntryFn heven hM2 α uP * crossEntryFn heven hM2 α vP)) =
-          Real.exp (-(β * (Fintype.card (CrossingPlaqSub M L) : ℝ))) *
-            Real.exp ((β / (N : ℝ)) * ∑ α : CrossEntryIdx N M L,
-              crossEntryFn heven hM2 α uP * crossEntryFn heven hM2 α vP) *
+    dsimp only [G]
+    rw [linkReflectConfig_pairLinkCfg, hF_pos uP vP, hF_pos vP uP, decouplingWeight_pairLinkCfg]
+    have hexp : boltzmannWeight β (pairLinkCfg heven hM2 uP vP) *
+          Real.exp (-(β / (N : ℝ) * ∑ α : CrossEntryIdx N M L,
+            t α.1 * (crossEntryFn heven hM2 α uP * crossEntryFn heven hM2 α vP))) =
+          c0 * Real.exp (linkCrossSum heven hM2 β c uP vP) *
             Real.exp (-actionLinkPos heven hM2 β vP) *
             Real.exp (-actionLinkPos heven hM2 β uP) := by
-      rw [← Real.exp_add, ← Real.exp_add, ← Real.exp_add]
+      unfold boltzmannWeight
+      rw [wilsonAction_pairLinkCfg_split]
+      dsimp only [c0, linkCrossSum, c]
+      simp only [sub_mul, one_mul, Finset.sum_sub_distrib]
+      rw [← Real.exp_add, ← Real.exp_add, ← Real.exp_add, ← Real.exp_add]
       congr 1; ring
-    change (Real.exp (-(actionLinkPos heven hM2 β uP + actionLinkPos heven hM2 β vP +
-        β * (Fintype.card (CrossingPlaqSub M L) : ℝ) -
-        (β / (N : ℝ)) * ∑ α : CrossEntryIdx N M L,
-          crossEntryFn heven hM2 α uP * crossEntryFn heven hM2 α vP)) : ℂ) *
-      (star (F (pairLinkCfg heven hM2 vP (fun _ => 1))) *
-        F (pairLinkCfg heven hM2 uP (fun _ => 1))) = _
-    rw [hexp]
-    simp only [star_mul', Complex.star_def, Complex.conj_ofReal]
+    rw [← mul_assoc, ← Complex.ofReal_mul, hexp]
+    simp only [linkBaseWt, star_mul', Complex.star_def, Complex.conj_ofReal]
     push_cast
     ring
-  have hcast_partial : (fun K : ℕ => (linkSeriesPartial heven hM2 β F K : ℂ)) =
+  have hcast_partial : (fun K : ℕ => (linkSeriesPartial heven hM2 β c F K : ℂ)) =
       fun K : ℕ => (c0 : ℂ) *
         ∑ n ∈ Finset.range K,
           ((((β / (N : ℝ)) ^ n / (n.factorial : ℝ)) : ℝ) : ℂ) *
             ∑ f : (Fin n → CrossEntryIdx N M L),
-              ((‖linkModeInt heven hM2 β F f‖ ^ 2 : ℝ) : ℂ) := by
+              (((∏ m, c (f m)) * ‖linkModeInt heven hM2 β F f‖ ^ 2 : ℝ) : ℂ) := by
     funext K; unfold linkSeriesPartial; dsimp only [c0]; push_cast; rfl
+  change Tendsto (fun K : ℕ => (linkSeriesPartial heven hM2 β c F K : ℂ)) _ _
   rw [hcast_partial]
   simp_rw [hG_pair, integral_const_mul]
   refine Tendsto.const_mul (c0 : ℂ) ?_
   let S : ℕ → (LinkPosSub M L → SUN N) × (LinkPosSub M L → SUN N) → ℂ := fun K q =>
-    ((∑ n ∈ Finset.range K, (linkCrossSum heven hM2 β q.1 q.2) ^ n / (n.factorial : ℝ) : ℝ) : ℂ) *
+    ((∑ n ∈ Finset.range K, (linkCrossSum heven hM2 β c q.1 q.2) ^ n / (n.factorial : ℝ) : ℝ) : ℂ) *
       (star (linkBaseWt heven hM2 β F q.2) * linkBaseWt heven hM2 β F q.1)
   have hS_cont : ∀ K : ℕ, Continuous (S K) := by
     intro K
@@ -304,27 +329,19 @@ private theorem linkReflect_series_tendsto {N : ℕ}
     IsCompact.exists_bound_of_continuousOn isCompact_univ hbaseWt_cont.continuousOn
       |> fun ⟨C, hC⟩ => ⟨max C 0, fun uP => le_trans (hC uP (Set.mem_univ _)) (le_max_left _ _)⟩
   have hMF_nn : 0 ≤ M_F := le_trans (norm_nonneg (linkBaseWt heven hM2 β F (fun _ => 1))) (hMF _)
-  let M_X : ℝ := (|β| / (N : ℝ)) * (Fintype.card (CrossEntryIdx N M L) : ℝ)
+  let M_X : ℝ := (|β| / (N : ℝ)) * ∑ α : CrossEntryIdx N M L, |c α|
   have hX_le : ∀ q : (LinkPosSub M L → SUN N) × (LinkPosSub M L → SUN N),
-      |linkCrossSum heven hM2 β q.1 q.2| ≤ M_X := by
+      |linkCrossSum heven hM2 β c q.1 q.2| ≤ M_X := by
     intro ⟨uP, vP⟩
     dsimp only [linkCrossSum, M_X]
     have habsN : |(N : ℝ)| = (N : ℝ) := abs_of_nonneg (Nat.cast_nonneg N)
     rw [abs_mul, abs_div, habsN]
     refine mul_le_mul_of_nonneg_left ?_ (div_nonneg (abs_nonneg β) (Nat.cast_nonneg N))
-    calc
-      |∑ α : CrossEntryIdx N M L, crossEntryFn heven hM2 α uP * crossEntryFn heven hM2 α vP|
-          ≤ ∑ α : CrossEntryIdx N M L,
-              |crossEntryFn heven hM2 α uP * crossEntryFn heven hM2 α vP| :=
-            Finset.abs_sum_le_sum_abs _ _
-      _ ≤ ∑ _α : CrossEntryIdx N M L, (1 : ℝ) := by
-            refine Finset.sum_le_sum fun α _ => ?_
-            rw [abs_mul]
-            have h1 := abs_crossEntryFn_le_one heven hM2 α uP
-            have h2 := abs_crossEntryFn_le_one heven hM2 α vP
-            nlinarith [abs_nonneg (crossEntryFn heven hM2 α uP),
-              abs_nonneg (crossEntryFn heven hM2 α vP)]
-      _ = (Fintype.card (CrossEntryIdx N M L) : ℝ) := by simp
+    refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun α _ => ?_)
+    rw [abs_mul, abs_mul]
+    exact mul_le_of_le_one_right (abs_nonneg _)
+      ((mul_le_mul (abs_crossEntryFn_le_one heven hM2 α uP)
+        (abs_crossEntryFn_le_one heven hM2 α vP) (abs_nonneg _) zero_le_one).trans_eq (one_mul 1))
   let bound : (LinkPosSub M L → SUN N) × (LinkPosSub M L → SUN N) → ℝ :=
     fun _ => Real.exp M_X * (M_F * M_F)
   have hS_bound : ∀ K : ℕ, ∀ᵐ q ∂(μP.prod μP), ‖S K q‖ ≤ bound q := by
@@ -333,12 +350,12 @@ private theorem linkReflect_series_tendsto {N : ℕ}
     dsimp only [S, bound]
     rw [norm_mul, norm_mul, Complex.norm_real, Real.norm_eq_abs, norm_star]
     have hsum_le :
-        |∑ n ∈ Finset.range K, (linkCrossSum heven hM2 β q.1 q.2) ^ n / (n.factorial : ℝ)| ≤
+        |∑ n ∈ Finset.range K, (linkCrossSum heven hM2 β c q.1 q.2) ^ n / (n.factorial : ℝ)| ≤
           Real.exp M_X := by
       calc
-        |∑ n ∈ Finset.range K, (linkCrossSum heven hM2 β q.1 q.2) ^ n / (n.factorial : ℝ)|
+        |∑ n ∈ Finset.range K, (linkCrossSum heven hM2 β c q.1 q.2) ^ n / (n.factorial : ℝ)|
             ≤ ∑ n ∈ Finset.range K,
-                |(linkCrossSum heven hM2 β q.1 q.2) ^ n / (n.factorial : ℝ)| :=
+                |(linkCrossSum heven hM2 β c q.1 q.2) ^ n / (n.factorial : ℝ)| :=
               Finset.abs_sum_le_sum_abs _ _
         _ ≤ ∑ n ∈ Finset.range K, M_X ^ n / (n.factorial : ℝ) := by
               refine Finset.sum_le_sum fun n _ => ?_
@@ -360,19 +377,100 @@ private theorem linkReflect_series_tendsto {N : ℕ}
       (le_of_lt (Real.exp_pos M_X))
   have hS_lim : ∀ᵐ q ∂(μP.prod μP),
       Tendsto (fun K => S K q) atTop
-        (nhds ((Real.exp (linkCrossSum heven hM2 β q.1 q.2) : ℂ) *
+        (nhds ((Real.exp (linkCrossSum heven hM2 β c q.1 q.2) : ℂ) *
           (star (linkBaseWt heven hM2 β F q.2) * linkBaseWt heven hM2 β F q.1))) := by
     refine Filter.Eventually.of_forall fun q => ?_
     have hexp_hasSum :
-        HasSum (fun n : ℕ => (linkCrossSum heven hM2 β q.1 q.2) ^ n / (n.factorial : ℝ))
-          (Real.exp (linkCrossSum heven hM2 β q.1 q.2)) := by
+        HasSum (fun n : ℕ => (linkCrossSum heven hM2 β c q.1 q.2) ^ n / (n.factorial : ℝ))
+          (Real.exp (linkCrossSum heven hM2 β c q.1 q.2)) := by
       rw [Real.exp_eq_exp_ℝ]
-      exact NormedSpace.expSeries_div_hasSum_exp (linkCrossSum heven hM2 β q.1 q.2)
+      exact NormedSpace.expSeries_div_hasSum_exp (linkCrossSum heven hM2 β c q.1 q.2)
     exact (Complex.continuous_ofReal.tendsto _).comp hexp_hasSum.tendsto_sum_nat |>.mul_const _
   have hdom := tendsto_integral_of_dominated_convergence bound
     (fun K => (hS_cont K).aestronglyMeasurable)
     (integrable_const _) hS_bound hS_lim
-  simpa only [S, μP, linkReflect_partial_integral_eq heven hM2 β hF_cont] using hdom
+  simpa only [S, μP, linkReflect_partial_integral_eq heven hM2 β c hF_cont] using hdom
+
+/-- Reflection positivity on the crossing-link gauge slice, without gauge invariance. -/
+private theorem linkReflect_pairIntegral_nonneg {N : ℕ}
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M : ℕ} (heven : L 0 = 2 * M) (hM2 : 2 ≤ M)
+    {β : ℝ} (hβ : 0 ≤ β) {t : CrossingPlaqSub M L → ℝ} (ht : ∀ p, t p ≤ 1)
+    {F : GaugeConfig N L → ℂ} (hF_cont : Continuous F)
+    (hF_supp : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, IsLinkPosHalf M e → U₁ e = U₂ e) → F U₁ = F U₂) :
+    ∃ r : ℝ, 0 ≤ r ∧ (∫ q : (LinkPosSub M L → SUN N) × (LinkPosSub M L → SUN N),
+      (boltzmannWeight β (pairLinkCfg heven hM2 q.1 q.2) : ℂ) *
+        (decouplingWeight β t (pairLinkCfg heven hM2 q.1 q.2) *
+          (star (F (linkReflectConfig (pairLinkCfg heven hM2 q.1 q.2))) *
+            F (pairLinkCfg heven hM2 q.1 q.2)))
+      ∂((Measure.pi fun _ : LinkPosSub M L => sunHaar N).prod
+        (Measure.pi fun _ : LinkPosSub M L => sunHaar N))) = r := by
+  have hlim := linkReflect_series_tendsto heven hM2 β t hF_cont hF_supp
+  have hre := (Complex.continuous_re.tendsto _).comp hlim
+  have him := (Complex.continuous_im.tendsto _).comp hlim
+  simp only [Function.comp_def, Complex.ofReal_re, Complex.ofReal_im] at hre him
+  refine ⟨_, ge_of_tendsto' hre fun K => ?_,
+    Complex.ext rfl (tendsto_nhds_unique him tendsto_const_nhds)⟩
+  unfold linkSeriesPartial
+  refine mul_nonneg (le_of_lt (Real.exp_pos _)) (Finset.sum_nonneg fun n _ => ?_)
+  refine mul_nonneg ?_ (Finset.sum_nonneg fun f _ => mul_nonneg
+    (Finset.prod_nonneg fun m _ => sub_nonneg.mpr (ht _)) (sq_nonneg _))
+  exact div_nonneg (pow_nonneg (div_nonneg hβ (Nat.cast_nonneg N)) n) (Nat.cast_nonneg _)
+
+/-- **Link reflection positivity for open lines.** On a torus with `L 0 = 2 * M` and `2 ≤ M`, let
+`0 ≤ β`, and let `F i` be finitely many continuous observables supported on `IsLinkPosHalf M`. They
+need not be gauge invariant. If a continuous gauge-invariant `G` agrees with
+`∑ i, star (F i ∘ linkReflectConfig) * F i` whenever all crossing links are the identity, then the
+Wilson expectation of `G` is real and nonnegative. This applies to Wilson loops which cross the
+reflection plane, with the matrix entries of the open half as `F i`.
+
+The coupling of each crossing plaquette `p` may be lowered to any `β (1 - t p)` with `t p ≤ 1`, by
+the corresponding exponential factor in `G`. The plain statement is the case `t = 0`. -/
+theorem wilsonExpectationC_linkReflect_sum_pos {N : ℕ}
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M : ℕ} (heven : L 0 = 2 * M) (hM2 : 2 ≤ M)
+    {β : ℝ} (hβ : 0 ≤ β) {t : CrossingPlaqSub M L → ℝ} (ht : ∀ p, t p ≤ 1)
+    {ι : Type*} [Fintype ι] {F : ι → GaugeConfig N L → ℂ}
+    (hF_cont : ∀ i, Continuous (F i))
+    (hF_supp : ∀ i (U₁ U₂ : GaugeConfig N L),
+      (∀ e : Link4D L, IsLinkPosHalf M e → U₁ e = U₂ e) → F i U₁ = F i U₂)
+    {G : GaugeConfig N L → ℂ} (hG_cont : Continuous G)
+    (hG_gauge : ∀ (g : Site4D L → SUN N) (U : GaugeConfig N L), G (gaugeTransform g U) = G U)
+    (hG : ∀ U : GaugeConfig N L, (∀ e : Link4D L, IsCrossingLink M e → U e = 1) →
+      G U = Real.exp (-(β / (N : ℝ) * ∑ p, t p * (plaquetteHolonomy U p.1).1.trace.re)) *
+        ∑ i, star (F i (linkReflectConfig U)) * F i U) :
+    (wilsonExpectationC N L β G).im = 0 ∧ 0 ≤ (wilsonExpectationC N L β G).re := by
+  have hW : Continuous fun U : GaugeConfig N L => (boltzmannWeight β U : ℂ) :=
+    Complex.continuous_ofReal.comp (continuous_boltzmannWeight β)
+  have hpair := continuous_pairLinkCfg (N := N) heven hM2
+  choose r hr0 hr using fun i =>
+    linkReflect_pairIntegral_nonneg heven hM2 hβ ht (hF_cont i) (hF_supp i)
+  have hI : (∫ U : GaugeConfig N L, (boltzmannWeight β U : ℂ) * G U ∂(configHaar N L)) =
+      ((∑ i, r i : ℝ) : ℂ) := by
+    rw [linkReflect_integral_eq_pairIntegral heven hM2
+      (G := fun U => (boltzmannWeight β U : ℂ) * G U) (hW.mul hG_cont) fun g U => by
+        unfold boltzmannWeight; rw [wilsonAction_gaugeTransform, hG_gauge], Complex.ofReal_sum]
+    simp_rw [← hr]
+    have hint (i : ι) : Integrable (fun q : (LinkPosSub M L → SUN N) × (LinkPosSub M L → SUN N) =>
+        (boltzmannWeight β (pairLinkCfg heven hM2 q.1 q.2) : ℂ) *
+          (decouplingWeight β t (pairLinkCfg heven hM2 q.1 q.2) *
+            (star (F i (linkReflectConfig (pairLinkCfg heven hM2 q.1 q.2))) *
+              F i (pairLinkCfg heven hM2 q.1 q.2))))
+        ((Measure.pi fun _ : LinkPosSub M L => sunHaar N).prod
+          (Measure.pi fun _ : LinkPosSub M L => sunHaar N)) :=
+      ((hW.mul ((Complex.continuous_ofReal.comp (continuous_decouplingWeight β t)).mul
+        ((continuous_star.comp ((hF_cont i).comp continuous_linkReflectConfig)).mul
+          (hF_cont i)))).comp hpair).integrable_of_hasCompactSupport
+            (HasCompactSupport.of_compactSpace _)
+    rw [← integral_finsetSum _ fun i _ => hint i]
+    refine integral_congr_ae (Filter.Eventually.of_forall fun q => ?_)
+    dsimp only
+    rw [hG _ fun e he => pairLinkCfg_crossing heven hM2 q.1 q.2 he, Finset.mul_sum, Finset.mul_sum]
+    rfl
+  unfold wilsonExpectationC
+  rw [hI, ← Complex.ofReal_div]
+  exact ⟨Complex.ofReal_im _, by
+    rw [Complex.ofReal_re]
+    exact div_nonneg (Finset.sum_nonneg fun i _ => hr0 i) (partitionFunction_pos N L β).le⟩
 
 /-- **Exact 4D Non-Abelian `SU(N)` Osterwalder–Seiler Link-Hyperplane (Mid-Plane) Reflection Positivity**:
 On any 4D periodic torus `L` with even temporal extent `L 0 = 2 * M` (`2 ≤ M`) and ferromagnetic
@@ -388,34 +486,9 @@ theorem wilsonExpectationC_linkReflect_pos {N : ℕ}
       (∀ e : Link4D L, IsLinkPosHalf M e → U₁ e = U₂ e) → F U₁ = F U₂) :
     (wilsonExpectationC N L β (fun U => star (F (linkReflectConfig U)) * F U)).im = 0 ∧
       0 ≤ (wilsonExpectationC N L β (fun U => star (F (linkReflectConfig U)) * F U)).re := by
-  have hZ_pos : 0 < partitionFunction N L β := partitionFunction_pos N L β
-  have hlim := linkReflect_series_tendsto heven hM2 β hF_cont hF_gauge hF_supp
-  have him_lim : Tendsto (fun _ : ℕ => (0 : ℝ)) atTop
-      (nhds (∫ U : GaugeConfig N L,
-        (boltzmannWeight β U : ℂ) * (star (F (linkReflectConfig U)) * F U) ∂(configHaar N L)).im) := by
-    have h := (Complex.continuous_im.tendsto _).comp hlim
-    simpa only [Function.comp_def, Complex.ofReal_im] using h
-  have hre_lim : Tendsto (linkSeriesPartial heven hM2 β F) atTop
-      (nhds (∫ U : GaugeConfig N L,
-        (boltzmannWeight β U : ℂ) * (star (F (linkReflectConfig U)) * F U) ∂(configHaar N L)).re) := by
-    have h := (Complex.continuous_re.tendsto _).comp hlim
-    simpa only [Function.comp_def, Complex.ofReal_re] using h
-  have him_zero : (∫ U : GaugeConfig N L,
-      (boltzmannWeight β U : ℂ) * (star (F (linkReflectConfig U)) * F U) ∂(configHaar N L)).im = 0 :=
-    (tendsto_nhds_unique him_lim tendsto_const_nhds)
-  have hre_nn : 0 ≤ (∫ U : GaugeConfig N L,
-      (boltzmannWeight β U : ℂ) * (star (F (linkReflectConfig U)) * F U) ∂(configHaar N L)).re := by
-    refine ge_of_tendsto' hre_lim fun K => ?_
-    unfold linkSeriesPartial
-    refine mul_nonneg (le_of_lt (Real.exp_pos _)) (Finset.sum_nonneg fun n _ => ?_)
-    refine mul_nonneg ?_ (Finset.sum_nonneg fun f _ => sq_nonneg _)
-    exact div_nonneg (pow_nonneg (div_nonneg hβ (Nat.cast_nonneg N)) n) (Nat.cast_nonneg _)
-  unfold wilsonExpectationC
-  dsimp only
-  set I := ∫ U : GaugeConfig N L,
-    (boltzmannWeight β U : ℂ) * (star (F (linkReflectConfig U)) * F U) ∂(configHaar N L)
-  have hI_eq : I = (I.re : ℂ) := Complex.ext rfl (by simp [him_zero])
-  rw [hI_eq, ← Complex.ofReal_div, Complex.ofReal_im, Complex.ofReal_re]
-  exact ⟨rfl, div_nonneg hre_nn (le_of_lt hZ_pos)⟩
+  exact wilsonExpectationC_linkReflect_sum_pos (ι := Unit) heven hM2 hβ
+    (t := 0) (fun _ => zero_le_one) (fun _ => hF_cont) (fun _ => hF_supp)
+    ((continuous_star.comp (hF_cont.comp continuous_linkReflectConfig)).mul hF_cont)
+    (fun g U => by simp only [linkReflectConfig_gaugeTransform, hF_gauge]) fun U _ => by simp
 
 end TruthMines.Core.MeasureTheory.GaugeTheory

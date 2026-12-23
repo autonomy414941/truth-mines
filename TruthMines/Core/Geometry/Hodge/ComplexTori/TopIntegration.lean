@@ -117,13 +117,6 @@ private theorem formCoeff_mean_sub {k : ℕ} (a c : TorusSmoothForm L k) :
     (hc d).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
   rw [formCoeff_mean, formCoeff_mean, formCoeff_mean, ← integral_sub (hint a) (hint c)]
   congr 1
-  funext x
-  obtain ⟨y,hy⟩ := QuotientAddGroup.mk_surjective (s := L.toAddSubgroup) (e.symm x)
-  change (smoothCoverCoeff L (a-c)).toFun (e.symm x) =
-    (smoothCoverCoeff L a).toFun (e.symm x) - (smoothCoverCoeff L c).toFun (e.symm x)
-  rw [← hy]
-  simpa only [smoothCoverCoeff, TorusSmoothForm.lift_apply, Pi.sub_apply] using
-    congrFun (TorusSmoothForm.lift_sub a c) y
 
 private theorem mean_mkQ_eq_invariant {k : ℕ} (a : torusClosedForms L k) :
     formCoeff L b a.val (0 : ι → ℤ) = (torusDeRhamEquiv L k).symm ((torusExactForms L k).mkQ a) := by

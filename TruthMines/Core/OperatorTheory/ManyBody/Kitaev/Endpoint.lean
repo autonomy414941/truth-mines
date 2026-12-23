@@ -37,9 +37,20 @@ def clockPenalty (n : ℕ) (j : Fin (T - 1)) : Op (Basis T n) := by
   classical
   exact Matrix.diagonal fun x => if Violation j x.1 then 1 else 0
 
+/-- Penalize the specified values of one physical clock and one data qubit. -/
+def endpointBitPenalty (i : Fin T) (j : Fin n) (a b : Fin 2) : Op (Basis T n) :=
+  Matrix.diagonal fun x => if x.1 i = a ∧ x.2 j = b then 1 else 0
+
+theorem endpointBitPenalty_posSemidef (i : Fin T) (j : Fin n) (a b : Fin 2) :
+    (endpointBitPenalty i j a b).PosSemidef := by
+  unfold endpointBitPenalty
+  apply Matrix.PosSemidef.diagonal
+  intro x
+  by_cases h : x.1 i = a ∧ x.2 j = b <;> simp [h]
+
 /-- Penalize data bit j equal to one when the first unary clock bit is zero. -/
 def inputPenalty (hT : 0 < T) (j : Fin n) : Op (Basis T n) :=
-  Matrix.diagonal fun x => if x.1 ⟨0, hT⟩ = 0 ∧ x.2 j = 1 then 1 else 0
+  endpointBitPenalty ⟨0, hT⟩ j 0 1
 
 /-- Keep only the lower clock patterns of a guarded transition. -/
 def lowerProjector (k : Fin T) : Op (Clock T) := by
@@ -80,9 +91,7 @@ theorem endpointTerm_posSemidef (hT : 0 < T) (G : Circuit T n)
   · apply Matrix.PosSemidef.diagonal
     intro x
     by_cases h : Violation j x.1 <;> simp [h]
-  · apply Matrix.PosSemidef.diagonal
-    intro x
-    by_cases h : x.1 ⟨0, hT⟩ = 0 ∧ x.2 j = 1 <;> simp [h]
+  · exact endpointBitPenalty_posSemidef ⟨0, hT⟩ j 0 1
   · apply (Matrix.posSemidef_conjTranspose_mul_self (propagationDifference G k)).smul
     simpa only [Complex.ofReal_div, Complex.ofReal_one, Complex.ofReal_ofNat] using
       Complex.zero_le_real.mpr (by norm_num : (0 : ℝ) ≤ 1 / 2)
@@ -125,11 +134,15 @@ theorem prefix_unitary (G : Circuit T n) (t : Fin (T + 1)) :
 def inputZero (n : ℕ) : Data n → ℂ :=
   fun x => if x = (fun _ => 0) then 1 else 0
 
-/-- The standard normalized history amplitude on the entire clock-and-data
-basis. Illegal clock words have zero amplitude. -/
-def history (G : Circuit T n) (p : Basis T n) : ℂ :=
+/-- The standard history amplitude starting from an arbitrary data state.
+This extends by zero to the illegal physical clock words. -/
+def historyOf (G : Circuit T n) (w : Data n → ℂ) (p : Basis T n) : ℂ :=
   ((√((T : ℝ) + 1))⁻¹ : ℝ) •
-    ∑ t : Fin (T + 1), if p.1 = unary t then (circuitPrefix G t *ᵥ inputZero n) p.2 else 0
+    ∑ t : Fin (T + 1), if p.1 = unary t then (circuitPrefix G t *ᵥ w) p.2 else 0
+
+/-- The standard initialized history from the all-zero data state. -/
+def history (G : Circuit T n) : Basis T n → ℂ :=
+  historyOf G (inputZero n)
 
 /-- Coordinate squared norm in the orthonormal computational basis. -/
 def vectorNormSq {ι : Type*} [Fintype ι] (ψ : ι → ℂ) : ℝ :=
