@@ -1,8 +1,8 @@
 # The no-slip inviscid limit in two dimensions
 
 **Status: open. Nothing in this package proves or refutes the problem.** The package contains a
-formal statement of the problem, a proved reformulation of it, and a criterion for convergence in
-terms of the time derivative of the velocity near the wall.
+formal statement of the problem, a proved reformulation of it, and criteria for convergence in terms
+of the time derivative of the velocity near the wall.
 
 ## The problem
 
@@ -63,6 +63,40 @@ limit. The proof tests the momentum equation at a fixed time with a truncated st
 (`Truncation`), absorbs the errors by hole filling over many scales (`exists_hole_filling`), and bounds
 the wall flux by the vorticity in the layer (`abs_wallFlux_le`).
 
+## One frozen shell is enough
+
+`FrozenShell` strengthens this criterion in two ways: smallness is needed in a single shell only, and
+the observer may move along the wall. It assumes `IsSmoothNoSlipFlow`, that is, a stream function and
+a pressure that are smooth in space and time for `0 < t < T`, up to the boundary.
+
+Let `c` be a real number. For an observer who moves with the velocity `c e` the velocity `u` changes at
+the rate `∂ₜ u + c (e · ∇) u`. Let `frameUnsteadiness Ω T h k (c e) u` be the integral of the modulus of
+this rate over `0 < t < T` and the shell `2h < -ρ ≤ 2k`. The constants `A`, `N`, `s₀`, `h₀`, `η` below do
+not depend on `ν`, on the shell or on the solution. The speed is assumed bounded by `M` below the top of
+the shell.
+
+* `IsEulerFlow.exists_frozen_shell_law`: let `s ≥ s₀` and `(A s)^N ν ≤ h₀`. If the unsteadiness of the
+  shell between the heights `s ν` and `(A s)^N ν` is at most `η`, then the dissipation in the layer
+  equals `c` times the momentum flux through it, up to a prescribed error. This holds for every `c`.
+* `IsEulerFlow.exists_frozen_shell_criterion`: if in addition `c ≤ 0` or `1 ≤ c`, then the flow stays
+  `ε`-close to the Euler flow. Nothing is assumed about the time derivative below the shell.
+* `convergesToEuler_of_bounded_unsteadiness`: for such `c`, it is enough that the unsteadiness of the
+  layers of thickness `K ν` has a bound that does not depend on `K`. The bound need not be small.
+* `exists_unsteady_shells_of_not_convergesToEuler`: if convergence fails, then along a sequence
+  `ν → 0` every shell as above has unsteadiness larger than a fixed positive constant.
+* `exists_unbounded_unsteadiness_of_not_convergesToEuler`: if convergence fails, then the unsteadiness
+  of the layers of thickness `K ν` is unbounded.
+
+The case `0 < c < 1` is not covered. There the law allows, for example, a layer that moves with the
+velocity `c e`, takes up momentum at some rate `Φ` and dissipates energy at the rate `c Φ`. Whether
+such layers exist is not known here.
+
+The proof rewrites the momentum equation in the moving frame (`Frame`), tests it with a truncated
+stream function that equals the velocity itself below the shell, so that the time derivative there is
+the exact derivative of a small kinetic energy, and picks one of many disjoint shells by the
+pigeonhole principle. For `1 ≤ c` it uses that only the flux in excess of the dissipation matters
+(`IsEulerFlow.exists_excess_gap_criterion`).
+
 ## Relation to the literature
 
 The argument is the relative energy method of Kato (1984), applied with a test field cut off at an
@@ -75,4 +109,5 @@ wall.
 
 `Basic` (definitions and statement), `Calculus`, `Domain`, `Cutoff`, `Layer`, `LayerBounds`,
 `Euler`, `Integrability`, `Gronwall`, `FluxBalance`, `Estimates`, `TwoSided`, `Equivalence`. For the
-time-derivative criterion: `Vorticity`, `Truncation`, `TraceGradient`, `HoleFilling`, `Unsteady`.
+time-derivative criterion: `Vorticity`, `Truncation`, `TraceGradient`, `HoleFilling`, `Unsteady`. For
+the frozen shell: `Tangency`, `Frame`, `Dissipative`, `SmoothFlow`, `ShellTime`, `FrozenShell`.
