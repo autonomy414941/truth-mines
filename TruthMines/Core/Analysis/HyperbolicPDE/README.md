@@ -136,3 +136,202 @@ so no singular distance function at a cone vertex is claimed.
 C. Bär, N. Ginoux and F. Pfäffle, [*Wave equations on Lorentzian manifolds and quantization*](https://arxiv.org/abs/0806.1036),
 Theorem 3.2.11, give the broader existence, uniqueness and causal-support theorem.
 For the flat Euclidean result in Lean, compare [PDEAtlas, §7.2](https://lean-dojo.github.io/PDEAtlas/Hyperbolic-Equations/Transport-and-Classical-Waves/).
+
+### Varying-inertia variational Cauchy problem
+
+[`CauchyWellPosedness.lean`](CauchyWellPosedness.lean) proves
+`variationalWaveCauchyWellPosed_holds`: on every finite slab and every dense
+injective Hilbert pair `J : V →L[ℝ] H`, one bounded linear map takes **all**
+finite-energy data and Bochner L² forcing to the unique distributional energy
+solution. Both incoming traces are encoded in the integrated equations in
+[`VariationalCauchy.lean`](VariationalCauchy.lean). The inertia acts on H and
+may vary in time; the spatial form on V may have a kernel. The coefficient
+hypotheses are explicit (operator-norm C¹, symmetry, positive inertia,
+Gårding control and relative variation). No solvability, estimate on solutions,
+Galerkin limit or separability of the ambient Hilbert spaces is postulated.
+The target retains a dense embedding for the standard Gelfand triple; the
+uniqueness argument itself needs only injectivity. Relative variation is more
+restrictive than the signed Gårding bound alone: a nonnegative scalar
+stiffness `(r−r₀)²` has unbounded relative derivative near its interior zero.
+
+The forward primitive supplies the integrated graph estimate
+([`CauchyPrimitive`](CauchyPrimitive.lean), [`CauchyCoercivity`](CauchyCoercivity.lean),
+[`CauchyTrajectory`](CauchyTrajectory.lean), [`CauchyObservability`](CauchyObservability.lean)).
+Hahn–Banach on the observed test image and a nonzero-displacement endpoint lift
+give existence ([`CauchyRepresentation`](CauchyRepresentation.lean),
+[`CauchyExistence`](CauchyExistence.lean)).
+The pivot displacement and dual momentum have honest Bochner primitives
+([`CauchyMomentum`](CauchyMomentum.lean)). Their absolutely continuous product
+permits the backwards uniqueness test without assuming that a rough field is a
+smooth test ([`CauchyUniqueness`](CauchyUniqueness.lean)). The closed graph of the
+actual weak equations gives continuous dependence.
+
+[`CauchySpacetime.lean`](CauchySpacetime.lean) proves the separated interior test
+identity on the full time line and specializes it to the existing manifold
+`IsSpacetimeWeakWaveOn` predicate. The comparison uses the two **spatial**
+coefficient pairings on all vectors, L² representatives of the spatial test core,
+and agreement, a.e. in time and space, of the weak gradient with the spatial
+differential of the chosen field `U`. This comparison uses only that differential:
+neither smoothness of `U` nor equality of `U` with the pivot displacement is a
+hypothesis. No wave equation on the geometric fields is assumed. Pointwise
+positivity alone does not supply the Hilbert-space uniform estimates. This result
+does not claim strong-time endpoint regularity or nonlinear Einstein existence.
+
+For a concrete whole-space realization, [`CauchyEuclidean`](CauchyEuclidean.lean)
+takes the closed graph of genuine distributional directional derivatives in
+Lebesgue L². Displacement and gradient are the graph projections.
+[`CauchySobolevPivot`](CauchySobolevPivot.lean) recovers the **physical**
+order-zero field and each weak derivative of Mathlib's order-one Bessel
+potential space; its Schwartz core proves density of the displacement range.
+The order-one Bessel multiplier is not used as the physical value.
+[`CauchyGradientForms`](CauchyGradientForms.lean) derives the graph's
+Gårding and relative-growth bounds from coefficient bounds on their actual
+fibers. For any positive time-C¹ spatially homogeneous weights ρ, κ, only
+pointwise positivity on the **compact time interval** is supplied; the
+uniform bounds are proved. With a full orthonormal basis this realizes
+∂ₜ(ρ∂ₜu) − κΔu = f, for arbitrary finite-energy data and L² forcing,
+on a finite-dimensional Euclidean space. Complex fields are two real
+components. No boundary-value or strong-endpoint theorem is asserted here.
+
+Compare Lions–Magenes, *Non-Homogeneous Boundary Value Problems and Applications*,
+I, Ch. III, §8 (fixed inertia), and Gerken–Grützner,
+[*Dynamic Inverse Wave Problems*, Part I](https://arxiv.org/abs/1808.00804), §2, Lemma 2.1
+(varying inertia on a separable energy space). The result here is a formalization
+of classical linear hyperbolic theory, not a claim of a new PDE theorem.
+
+## Strong energy traces and exact energy balance
+
+[`variationalWaveStrongEnergy_holds`](CauchyStrongWellPosedness.lean) proves
+the [closed-slab specification](CauchyStrongTraces.lean) for the same weak Cauchy
+problem. For all finite-energy data and Bochner L² forcing, the displacement is
+continuous into V and the velocity into H, with their prescribed initial values.
+There is one bounded linear solution operator into these **uniform** trajectory
+norms, and its L² representatives are exactly all original variational solutions.
+
+For **every** pair of times a,b, with either order, the difference of the actual
+quadratic energies `E=(m(W,W)+a(U,U))/2` is the oriented integral of the physical
+power `⟨f,W⟩ + (a′(U,U) − m′(W,W))/2`. The negative inertia-derivative sign is
+for the original equation `(J* M W)′ = J* f − A U`. No separability, fixed inertia,
+common strong operator domain, or assumed strong-solution approximation is added.
+This is a linear wave theorem; it does not assert nonlinear Einstein evolution.
+
+**Proof map.** [Centered differences](CauchyStrongDifferences.lean) and
+[mixed Bochner integration by parts](CauchyStrongDuality.lean) give the interior
+[distributional energy law](CauchyStrongEnergyLaw.lean) via
+[compact time cutoffs](CauchyStrongCutoffs.lean). [Scalar energy estimates](CauchyStrongScalar.lean)
+and [weak recovery](CauchyStrongWeakTrace.lean) give bounded actual weakly continuous
+phases on the closed interval. That alone need not identify the norm at exceptional
+times. The [endpoint-held primitives](CauchyStrongEndpointPrimitives.lean) and
+[four finite edge strips](CauchyStrongEndpointStrips.lean) retain one fixed endpoint
+factor in each edge average. Their [limits](CauchyStrongEndpointBalance.lean) identify
+the physical energies at arbitrary times. The [closed-slab argument](CauchyStrongClosedSlab.lean)
+then uses coercivity. The [uniform-norm solution operator](CauchyStrongWellPosedness.lean)
+and the [physical Sobolev jet](CauchySobolevPivot.lean) both use the same
+[scalar-generic Banach lift](CauchyClosedGraph.lean) into a Hausdorff weak target.
+
+Compare Lions and Magenes, [*Non-Homogeneous Boundary Value Problems and Applications* I](https://doi.org/10.1007/978-3-642-65161-8),
+Ch. III §8.4, Theorem 8.2 and Lemma 8.3 (fixed inertia). [Gerken and Grützner, Lemma 2.1](https://arxiv.org/abs/1808.00804)
+give weak existence and uniqueness in a varying-inertia framework. This formalizes classical theory; it is not a claim of a new analytic result.
+
+## Spatially rough Euclidean waves
+
+[The physical Cauchy theorem](EuclideanRoughCauchy.lean),
+`EuclideanWave.Rough.roughEuclideanWaveCauchy_holds`, treats
+∂ₜ(ρ ∂ₜu) − div(A∇u) = f on the whole of any finite-dimensional real Euclidean
+space, in an arbitrary orthonormal frame. The fields are complex-valued, with
+the real energy pairing. Both the positive density ρ and the symmetric,
+uniformly elliptic real matrix A may be merely measurable in space. Their entries
+are C¹ on the whole time line ℝ with values in spatial L∞; only on the chosen
+closed slab are symmetry, positive density and uniform ellipticity required.
+For data specified only on that slab, `Medium.exists_of_contDiffOn` constructs
+an admissible medium preserving all coefficient values and their within-slab
+time derivatives, including at both endpoints. Its Banach-valued extension
+clamps the derivative and integrates it, rather than clamping the coefficient.
+Mixed spatial entries are not discarded.
+There is no spatial derivative or pointwise time derivative assumption on either
+coefficient. A′ and ρ′ below are time derivatives in L∞.
+
+For all initial data in Mathlib’s native Bessel H¹ × physical L² and every
+Bochner L²-in-time, L²-in-space force, the bounded linear solution operator
+takes values in the uniform norms of C(H¹) × C(L²). It classifies every original
+variational weak solution, attains both actual initial values, and recovers the
+velocity as the actual L² derivative of displacement (one-sided at the endpoints).
+Writing E = ½∫(ρ |uₜ|² + A∇u · ∇u), its oriented change between **any** two
+slab times equals the time integral of ∫[Re(f · conj(uₜ)) +
+½(A′∇u · ∇u − ρ′ |uₜ|²)], using the real inner product for all gradient factors.
+
+The [Bessel graph equivalence](EuclideanSobolevGraph.lean) identifies the
+actual weak-gradient graph from the earlier Euclidean construction in both
+directions, not just on a smooth core. The coordinate map `besselEnergyGraph b`
+depends only on the basis, not on the medium or the time slab. [Rough forms](EuclideanRoughForms.lean)
+use L∞ × L² multiplication and derive operator ellipticity from the pointwise
+real-matrix inequality. The mixed density and stiffness pairing lemmas feed
+`Medium.weak_momentum`, the same weak PDE with actual spatial integrals and
+separated space/time tests. [Coordinate transport](CauchyCoordinates.lean)
+uses the accepted strong Hilbert-pair Cauchy theorem and the original weak
+kinematic equation rather than assuming differentiability of the solution.
+
+Compare [Gerken–Grützner, Lemma 2.1 and Example 2.4](https://arxiv.org/html/1808.00804v3)
+for weak existence/uniqueness with varying inertia and the scalar bounded-Dirichlet
+example, respectively. [Lions–Magenes I, Ch. III §8.4](https://doi.org/10.1007/978-3-642-65161-8),
+Theorem 8.2 and Lemma 8.3 supply the classical fixed-inertia strong energy
+benchmark. [Gerken, *Dynamic Inverse Problems for Wave Phenomena*, Ch. 3](https://media.suub.uni-bremen.de/bitstream/elib/1689/1/00107730-1.pdf#page=35)
+also explicitly discusses strong continuity in the varying-operator setting.
+Here the previously proved strong Hilbert-pair theorem supplies
+closed-slab regularity, bounded dependence, and the two-coefficient work identity.
+The original weak kinematic equation yields the endpoint velocity statement.
+The spatial graph and the mixed pairings identify all these statements on the
+whole Euclidean space; none of the cited sources is asserted to state this exact
+combination verbatim. This is a concrete linear principal-part theorem, not a
+new analytic result or a quasilinear or nonlinear Einstein theorem.
+
+## Mixed spacetime coefficients
+
+[The mixed Cauchy theorem](EuclideanShiftedCauchy.lean),
+`Shifted.shiftedEuclideanWaveCauchy_holds`, solves
+`∂ₜ(ρ uₜ + σ·∇u) − div(A∇u − σ uₜ) = f` on each finite time slab in any
+finite-dimensional Euclidean space. It constructs a bounded linear map on
+**all** native Bessel H¹ × spatial L² initial data and Bochner time-L² loads.
+Both components have strong closed-slab traces; the true L² velocity is the
+one-sided derivative of the pivot displacement at either endpoint. Every
+[original weak solution](EuclideanShiftedWave.lean), tested against all
+terminal-zero C¹ energy-space fields, agrees almost everywhere with this trajectory.
+
+The coefficients are L∞ in space and C¹ as coefficient paths in time.
+Density has a uniform positive lower bound and the symmetric spatial energy
+block is uniformly elliptic. No spatial derivative or smallness of the shift
+is used. The bounded spatial shifts may vary with both time and space.
+For ADM data, positivity of this spatial block is a **timelike-coordinate**
+condition; it does not give positive coordinate energy for every ADM shift.
+The nonvacuity witness `Medium.unit_blocks_realize_shift` constructs a genuine
+medium with identity spatial blocks and any prescribed slab-local C¹ shift.
+
+The energy is ½∫(ρ|uₜ|²+A(∇u,∇u)). Between any two times, in either order,
+its change is the integral of forcing work plus ½∫(A′(∇u,∇u)−ρ′|uₜ|²)
+and the additional **negative** mixed work −∫Re⟨σ′·∇u,uₜ⟩.
+The [triangular phase law](ShiftedWavePhysicalMaterial.lean) keeps the original
+momentum ρuₜ+σ·∇u and the original divergence flux. The artificial pivot
+square used for coercivity is removed in the [physical work proof](ShiftedWavePhysicalWork.lean).
+[Moving tests](ShiftedWavePhysicalWeak.lean) are equivalent to two genuine
+Bochner primitives; [phase transport](ShiftedWavePhaseTransport.lean) and the
+[decoded solver](ShiftedWavePhysicalCauchy.lean) identify all weak solutions,
+not just those assumed in advance to be continuous.
+
+The underlying [material evolution](ShiftedWaveMaterialCauchy.lean) uses Hilbert
+transposition, the [L² commutator of actual time means](ShiftedWaveSteklov.lean),
+[uniform difference control](ShiftedWaveDifferenceEnergy.lean), and
+[closed-slab endpoint gluing](ShiftedWaveStrongTrace.lean).
+[Picard et al., Theorem 2.13](https://arxiv.org/abs/1302.1304) is the
+weighted whole-line material-law comparison.
+[Sanchez Sanchez and Vickers, Theorem 2](https://doi.org/10.1063/1.4975216)
+proves finite-energy mixed wave well-posedness for Lipschitz spacetime metrics.
+The theorem here uses Euclidean divergence-form coefficients with no spatial
+smoothness and norm-C¹ time dependence; it is not a formalization of their
+general metric theorem. This is a **frozen linear** solver, not quasilinear
+local existence, propagation of the Einstein constraints, or maximal development.
+
+## Nonlinear Friedrichs approximation and the local vacuum Cauchy construction
+
+The [quasilinear package](Quasilinear/README.md) constructs real physical approximations on ℝ³ with one H⁵ lifespan and uniform bounds at every fixed higher order. Its [local Cauchy theorem](Quasilinear/LocalTransportData.lean) constructs the unsmoothed first-order solution, proves uniqueness against arbitrary smooth germs, and gives common-domain continuous dependence of every spacetime derivative.
+
+The [second-order wave theorem](Quasilinear/WaveWellPosed.lean) handles mixed time–space terms, a common state-dependent symmetric principal symbol and full first-jet forcing. Its [local vacuum application](../../../VacuumTrappedSurfaces/LocalVacuumDevelopment.lean) constructs an intrinsic smooth Ricci-flat Lorentzian metric from the actual three-dimensional constrained data, without assuming a spacetime gauge constraint. It does not claim the maximal development.

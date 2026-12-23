@@ -281,15 +281,17 @@ private noncomputable def hnfIndexPerm (N n : ℕ) (hn : 0 < n) (hcop : Nat.Copr
   right_inv x := by simpa only [inv_inv] using hnfIndex_inv N n hn hcop a⁻¹ x
 
 
-private theorem hnfAt_det_ne_zero (n : ℕ) (hn : 0 < n) (i : UnramifiedHeckeIndex n) :
+/-- Every representative at a positive determinant is nonsingular. -/
+theorem unramifiedHeckeRepresentative_det_ne_zero (n : ℕ) (hn : 0 < n) (i : UnramifiedHeckeIndex n) :
     (unramifiedHeckeRepresentative n i).det ≠ 0 := by rw [hnfAt_det]; exact_mod_cast hn.ne'
 
-private def hnfMatAct (n : ℕ) (hn : 0 < n) (i : UnramifiedHeckeIndex n) :
+/-- A normalized Hecke representative acts on degree-zero cusp divisors. -/
+def unramifiedHeckeRepresentativeAct (n : ℕ) (hn : 0 < n) (i : UnramifiedHeckeIndex n) :
     Module.End ℤ CuspDegreeZero :=
-  matrixAct (unramifiedHeckeRepresentative n i) (hnfAt_det_ne_zero n hn i)
+  matrixAct (unramifiedHeckeRepresentative n i) (unramifiedHeckeRepresentative_det_ne_zero n hn i)
 
 private def fullHeckeTrace (n : ℕ) (hn : 0 < n) : Module.End ℤ CuspDegreeZero :=
-  ∑ i, hnfMatAct n hn i
+  ∑ i, unramifiedHeckeRepresentativeAct n hn i
 
 private theorem fullTrace_comp_integral (N n : ℕ) (hn : 0 < n)
     (hcop : Nat.Coprime N n) (a : Gamma0Projective N) :
@@ -299,28 +301,28 @@ private theorem fullTrace_comp_integral (N n : ℕ) (hn : 0 < n)
   let zΓ : Gamma0 N := ⟨z, hzΓ⟩
   let σ := hnfIndexPerm N n hn hcop zΓ
   have h (i : UnramifiedHeckeIndex n) (x : CuspDegreeZero) :
-      cuspQ N (hnfMatAct n hn i (cuspDegreeZeroRep (Gamma0Projective N) a x)) =
-        cuspQ N (hnfMatAct n hn (σ i) x) := by
+      cuspQ N (unramifiedHeckeRepresentativeAct n hn i (cuspDegreeZeroRep (Gamma0Projective N) a x)) =
+        cuspQ N (unramifiedHeckeRepresentativeAct n hn (σ i) x) := by
     obtain ⟨g, hgΓ, hfact⟩ := (hnfAt_refactor N n hn hcop zΓ i).choose_spec
     let a' : Gamma0Projective N := ⟨projectiveModularQuotient g, ⟨g, hgΓ, rfl⟩⟩
     have hf : (g : Mat2) * unramifiedHeckeRepresentative n (σ i) = unramifiedHeckeRepresentative n i * (z : Mat2) := hfact
-    have hlin : hnfMatAct n hn i * cuspDegreeZeroRep (Gamma0Projective N) a =
-        cuspDegreeZeroRep (Gamma0Projective N) a' * hnfMatAct n hn (σ i) := by
-      unfold hnfMatAct
+    have hlin : unramifiedHeckeRepresentativeAct n hn i * cuspDegreeZeroRep (Gamma0Projective N) a =
+        cuspDegreeZeroRep (Gamma0Projective N) a' * unramifiedHeckeRepresentativeAct n hn (σ i) := by
+      unfold unramifiedHeckeRepresentativeAct
       rw [← matrixAct_integral _ a z hz, ← matrixAct_integral _ a' g rfl,
         ← matrixAct_mul, ← matrixAct_mul]
       exact matrixAct_eq _ _ hf.symm
     have hx := LinearMap.congr_fun hlin x
-    change hnfMatAct n hn i (cuspDegreeZeroRep (Gamma0Projective N) a x) =
-      cuspDegreeZeroRep (Gamma0Projective N) a' (hnfMatAct n hn (σ i) x) at hx
+    change unramifiedHeckeRepresentativeAct n hn i (cuspDegreeZeroRep (Gamma0Projective N) a x) =
+      cuspDegreeZeroRep (Gamma0Projective N) a' (unramifiedHeckeRepresentativeAct n hn (σ i) x) at hx
     rw [hx]
     exact Representation.Coinvariants.mk_self_apply _ _ _
   apply LinearMap.ext
   intro x
   simp only [LinearMap.comp_apply, fullHeckeTrace, LinearMap.sum_apply, map_sum]
   calc
-    _ = ∑ i, cuspQ N (hnfMatAct n hn (σ i) x) := Finset.sum_congr rfl fun i _ => h i x
-    _ = _ := Equiv.sum_comp σ (fun i => cuspQ N (hnfMatAct n hn i x))
+    _ = ∑ i, cuspQ N (unramifiedHeckeRepresentativeAct n hn (σ i) x) := Finset.sum_congr rfl fun i _ => h i x
+    _ = _ := Equiv.sum_comp σ (fun i => cuspQ N (unramifiedHeckeRepresentativeAct n hn i x))
 
 /-- Classical determinant-n Hecke operator on actual integral weight-two
 symbols, for every positive n prime to the level. -/
@@ -333,9 +335,39 @@ private theorem weightTwoHecke_mk (N n : ℕ) (hn : 0 < n) (hcop : Nat.Coprime N
     (x : CuspDegreeZero) :
     weightTwoHecke N n hn hcop (cuspQ N x) = cuspQ N (fullHeckeTrace n hn x) := rfl
 
+/-- On the class of a cusp divisor the Hecke action is the full matrix
+sum projected to coinvariants. -/
+theorem weightTwoHecke_apply_mk (N n : ℕ) (hn : 0 < n) (hcop : Nat.Coprime N n)
+    (x : CuspDegreeZero) :
+    weightTwoHecke N n hn hcop (cuspQ N x) =
+      ∑ i, cuspQ N (unramifiedHeckeRepresentativeAct n hn i x) := by
+  rw [weightTwoHecke_mk, fullHeckeTrace]
+  simp only [LinearMap.sum_apply, map_sum]
+
 /-- Action of a normalized determinant-n representative on actual cusps. -/
 @[no_expose] def unramifiedHeckeCusp (n : ℕ) (hn : 0 < n) (i : UnramifiedHeckeIndex n) (x : ManinCusps) :
-    ManinCusps := rationalCuspTranslate (ratGL (unramifiedHeckeRepresentative n i) (hnfAt_det_ne_zero n hn i)) x
+    ManinCusps := rationalCuspTranslate (ratGL (unramifiedHeckeRepresentative n i) (unramifiedHeckeRepresentative_det_ne_zero n hn i)) x
+
+/-- On individual cusp points the existing right level action permutes the
+Hecke representatives, with a left level change at each representative. -/
+theorem unramifiedHeckeCusp_translate_perm (N n : ℕ) (hn : 0 < n)
+    (hcop : Nat.Coprime N n) (a : Gamma0Projective N) :
+    ∃ σ : Equiv.Perm (UnramifiedHeckeIndex n), ∀ i, ∃ z : Gamma0Projective N, ∀ x,
+      unramifiedHeckeCusp n hn i (maninCuspTranslate a.val x) =
+        maninCuspTranslate z.val (unramifiedHeckeCusp n hn (σ i) x) := by
+  obtain ⟨g, hgΓ, hg⟩ := Subgroup.mem_map.mp a.property
+  let gΓ : Gamma0 N := ⟨g, hgΓ⟩
+  let σ := hnfIndexPerm N n hn hcop gΓ
+  refine ⟨σ, fun i => ?_⟩
+  obtain ⟨z, hzΓ, h⟩ := (hnfAt_refactor N n hn hcop gΓ i).choose_spec
+  let zΓ : Gamma0Projective N := ⟨projectiveModularQuotient z, ⟨z, hzΓ, rfl⟩⟩
+  refine ⟨zΓ, fun x => ?_⟩
+  have he : (z : Mat2) * unramifiedHeckeRepresentative n (σ i) =
+      unramifiedHeckeRepresentative n i * (g : Mat2) := h
+  rw [← hg]
+  exact rationalCuspTranslate_refactor _ _
+    (unramifiedHeckeRepresentative_det_ne_zero n hn i)
+    (unramifiedHeckeRepresentative_det_ne_zero n hn (σ i)) g z he.symm x
 
 /-- The normalized determinant-n representative acts affinely on actual
 cusp values, and fixes infinity. -/
@@ -347,7 +379,7 @@ theorem unramifiedHeckeCusp_val (n : ℕ) (hn : 0 < n) (i : UnramifiedHeckeIndex
   have hdz : (i.1.val : ℤ) ≠ 0 := by exact_mod_cast hdn
   simpa only [unramifiedHeckeCusp, unramifiedHeckeRepresentative, upperInt, Int.cast_natCast] using
     upperCusp_val (n / i.1.val : ℕ) i.2.val i.1.val hdz
-      (hnfAt_det_ne_zero n hn i) x
+      (unramifiedHeckeRepresentative_det_ne_zero n hn i) x
 
 /-- The determinant-n Hecke operator acts by the usual normalized
 representative sum on any cusp edge. -/
@@ -359,7 +391,7 @@ theorem weightTwoHecke_edge (N n : ℕ) (hn : 0 < n) (hcop : Nat.Coprime N n) (x
   simp only [fullHeckeTrace, LinearMap.sum_apply, map_sum]
   apply Finset.sum_congr rfl
   intro i _
-  change cuspQ N (rationalDegreeZeroRep (ratGL (unramifiedHeckeRepresentative n i) (hnfAt_det_ne_zero n hn i))
+  change cuspQ N (rationalDegreeZeroRep (ratGL (unramifiedHeckeRepresentative n i) (unramifiedHeckeRepresentative_det_ne_zero n hn i))
     (cuspDivisorFromInfty y - cuspDivisorFromInfty x)) = _
   rw [rationalDegreeZeroRep_edge]
   rfl
@@ -405,7 +437,7 @@ private def powerTrace (p r : ℕ) [Fact p.Prime] : Module.End ℤ CuspDegreeZer
 private theorem fullTrace_power (p r : ℕ) [Fact p.Prime] :
     fullHeckeTrace (p^r) (pow_pos (Fact.out : Nat.Prime p).pos _) = powerTrace p r := by
   rw [fullHeckeTrace, powerTrace, ← Fintype.sum_sigma']
-  rw [← Equiv.sum_comp (powerHeckeIndexEquiv p r) (hnfMatAct (p^r) _)]
+  rw [← Equiv.sum_comp (powerHeckeIndexEquiv p r) (unramifiedHeckeRepresentativeAct (p^r) _)]
   apply Finset.sum_congr rfl
   rintro ⟨j,b⟩ _
   exact matrixAct_eq _ _ (hnfAt_power p r j b)

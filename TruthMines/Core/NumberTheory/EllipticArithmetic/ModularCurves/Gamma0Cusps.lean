@@ -507,16 +507,18 @@ private theorem matrixLabel_normalized (N : ℕ) [NeZero N] (g : SL(2, ℤ))
   refine ⟨ZMod.unitOfIsCoprime _ hx, ?_, rfl⟩
   exact (assembleLabel_eq_iff N (d := matrixDivisor N g) (e := d) hD).2 (by rw [hnum])
 
-private theorem matrixLabel_surjective (N : ℕ) [NeZero N] :
-    Function.Surjective (matrixLabel N) := by
-  rintro ⟨d, u⟩
+private theorem matrixLabel_exists_normalized (N : ℕ) [NeZero N] (d : Gamma0CuspDivisor N)
+    (u : (ZMod (gamma0CuspLabelModulus N d.val))ˣ) :
+    ∃ a : ℕ, a < d.val ∧ Nat.Coprime a d.val ∧
+      (u : ZMod (gamma0CuspLabelModulus N d.val)) = (a : ℕ) ∧ ∃ g : SL(2, ℤ),
+      g 0 0 = (a : ℤ) ∧ g 1 0 = (d.val : ℤ) ∧ matrixLabel N g = ⟨d, u⟩ := by
   have hdN := (Nat.mem_divisors.mp d.property).1
   let _ : NeZero d.val := ⟨(Nat.pos_of_dvd_of_pos hdN (NeZero.pos N)).ne'⟩
   have hdiv : gamma0CuspLabelModulus N d.val ∣ d.val := Nat.gcd_dvd_left _ _
   obtain ⟨w, hw⟩ := ZMod.unitsMap_surjective hdiv u
-  let a : ℤ := (w : ZMod d.val).val
-  have ha : IsCoprime a (d.val : ℤ) := (ZMod.val_coe_unit_coprime w).isCoprime
-  obtain ⟨g, hg0, hg1⟩ := ha.exists_SL2_col 0
+  let a : ℕ := (w : ZMod d.val).val
+  have ha : Nat.Coprime a d.val := ZMod.val_coe_unit_coprime w
+  obtain ⟨g, hg0, hg1⟩ := ha.isCoprime.exists_SL2_col 0
   obtain ⟨v, hv, hv0⟩ := matrixLabel_normalized N g d hg1
   have hwm := congrArg
     (fun q : (ZMod (gamma0CuspLabelModulus N d.val))ˣ => (q : ZMod (gamma0CuspLabelModulus N d.val))) hw
@@ -527,7 +529,14 @@ private theorem matrixLabel_surjective (N : ℕ) [NeZero N] :
   have hvu : v = u := Units.ext (by
     rw [hv0, hg0]
     simpa [a] using hwm')
-  exact ⟨g, hv.trans (by rw [hvu])⟩
+  exact ⟨a, ZMod.val_lt _, ha, by simpa [a] using hwm'.symm, g, hg0, hg1,
+    hv.trans (by rw [hvu])⟩
+
+private theorem matrixLabel_surjective (N : ℕ) [NeZero N] :
+    Function.Surjective (matrixLabel N) := by
+  rintro ⟨d, u⟩
+  obtain ⟨_, _, _, _, g, _, _, hg⟩ := matrixLabel_exists_normalized N d u
+  exact ⟨g, hg⟩
 
 theorem gamma0Cusp_surjective (N : ℕ) [NeZero N] :
     Function.Surjective (gamma0Cusp N) := by
@@ -593,6 +602,23 @@ theorem gamma0CuspEquiv_label (N : ℕ) [NeZero N] (g : SL(2, ℤ)) :
   let u := ZMod.unitOfIsCoprime _ (numeratorLabel_coprime N g)
   refine ⟨d, u, rfl, ?_, rfl⟩
   exact gamma0CuspLabel_matrix N g
+
+/-- Every cusp label has a primitive representative with the prescribed
+denominator and a numerator in its least nonnegative range. -/
+theorem gamma0CuspEquiv_exists_normalized (N : ℕ) [NeZero N] (d : Gamma0CuspDivisor N)
+    (u : (ZMod (gamma0CuspLabelModulus N d.val))ˣ) :
+    ∃ a : ℕ, a < d.val ∧ Nat.Coprime a d.val ∧
+      (u : ZMod (gamma0CuspLabelModulus N d.val)) = (a : ℕ) ∧ ∃ g : SL(2, ℤ),
+      g 0 0 = (a : ℤ) ∧ g 1 0 = (d.val : ℤ) ∧
+        gamma0Cusp N g = (gamma0CuspEquiv N).symm ⟨d, u⟩ := by
+  obtain ⟨a, ha, hcop, hu, g, hg0, hg1, hlabel⟩ := matrixLabel_exists_normalized N d u
+  refine ⟨a, ha, hcop, hu, g, hg0, hg1, (gamma0CuspEquiv N).injective ?_⟩
+  have h1 : gamma0CuspEquiv N (gamma0Cusp N g) = (⟨d, u⟩ : Gamma0CuspLabels N) :=
+    (gamma0CuspLabel_matrix N g).trans hlabel
+  have h2 : gamma0CuspEquiv N ((gamma0CuspEquiv N).symm ⟨d, u⟩) =
+      (⟨d, u⟩ : Gamma0CuspLabels N) :=
+    (gamma0CuspEquiv N).apply_symm_apply (⟨d, u⟩ : Gamma0CuspLabels N)
+  exact h1.trans h2.symm
 
 /-- The classical arithmetic count of the actual Γ₀(N) cusp orbits. -/
 theorem gamma0Cusp_card (N : ℕ) [NeZero N] :
@@ -680,13 +706,5 @@ theorem gamma0Cusp_widthInfty_eq_orbitWidth (N : ℕ) [NeZero N] (g : SL(2, ℤ)
     (gamma0CuspCoordinate N g).widthInfty = (gamma0OrbitWidth N (gamma0Cusp N g) : ℝ) := by
   rw [gamma0Cusp_widthInfty]
   exact_mod_cast (gamma0OrbitWidth_matrix N g).symm
-
-#print axioms gamma0CuspOrbitOfPoint_smul
-#print axioms gamma0Cusp_widthInfty_eq_orbitWidth
-#print axioms gamma0CuspClassification
-#print axioms gamma0CuspEquiv_label
-#print axioms gamma0Cusp_card
-#print axioms gamma0Cusp_widthInfty
-#print axioms gamma0Cusp_widthInfty_eq_of_cusp_eq
 
 end TruthMines.Core.NumberTheory.EllipticArithmetic

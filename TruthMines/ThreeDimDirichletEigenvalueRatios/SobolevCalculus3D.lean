@@ -1,3 +1,4 @@
+import TruthMines.Core.Analysis.CompactTests
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.Calculus.FDeriv.Prod
 import Mathlib.Analysis.Calculus.MeanValue
@@ -22,8 +23,8 @@ our unconditional and Payne–Pólya–Weinberger three-dimensional Dirichlet ei
 * `euclidDot3`, `euclidCross3`, `IsOrthonormalTriple`, 3D Parseval identity, and constructive
   existence of both **transverse orthonormal triples** (`eY1, eY2 ⊥ v`) and **QR-flag orthonormal
   triples** (`eZ ⊥ vZ2, vZ3`, `eY ⊥ eZ, vY2`),
-* 3D Fubini + 1D Fundamental Theorem of Calculus proving `∫ p : Space3, fderiv ℝ φ p v = 0` for
-  every $C^1_c(\Omega)$ test function `φ` and direction `v : Space3`,
+* The shared Core directional integration-by-parts theorem on product Haar volume, including
+  `∫ p : Space3, fderiv ℝ φ p v = 0` for every compactly supported `C¹` test and direction `v`,
 * Agreement of `spatialLaplacian` with Mathlib's `Laplacian.laplacian` on
   `EuclideanSpace ℝ (Fin 3)` and Green's first identity `∫ ∇u · ∇φ = ∫ (-Δu) φ`,
 * Concrete Sobolev closures `MemW11Zero3 Ω F dF` ($W^{1,1}_0(\Omega)$) and
@@ -379,7 +380,7 @@ lemma fderiv_eq_euclidDot3_spaceGrad (φ : Space3 → ℝ) (p v : Space3) :
 
 /-- Membership in $C^1_c(\Omega)$ for `Ω ⊆ ℝ³`. -/
 def IsTestFunction3 (Ω : Set Space3) (φ : Space3 → ℝ) : Prop :=
-  ContDiff ℝ 1 φ ∧ HasCompactSupport φ ∧ tsupport φ ⊆ Ω
+  TruthMines.Core.Analysis.IsC1TestOn Ω φ
 
 lemma IsTestFunction3.zero_outside {Ω : Set Space3} {φ : Space3 → ℝ} (hφ : IsTestFunction3 Ω φ)
     {p : Space3} (hp : p ∉ Ω) :
@@ -394,138 +395,39 @@ lemma IsTestFunction3.zero_outside {Ω : Set Space3} {φ : Space3 → ℝ} (hφ 
 
 lemma IsTestFunction3.hasCompactSupport_fderiv {Ω : Set Space3} {φ : Space3 → ℝ}
     (hφ : IsTestFunction3 Ω φ) (v : Space3) :
-    HasCompactSupport (fun p => fderiv ℝ φ p v) := by
-  refine HasCompactSupport.of_support_subset_isCompact hφ.2.1 (fun p hp => ?_)
-  rw [Function.mem_support] at hp
-  by_contra hnot
-  have hev : φ =ᶠ[𝓝 p] 0 := by
-    filter_upwards [(isClosed_tsupport φ).isOpen_compl.mem_nhds hnot] with q hq
-    exact image_eq_zero_of_notMem_tsupport hq
-  have hfd : fderiv ℝ φ p = 0 := by rw [hev.fderiv_eq]; simp
-  exact hp (by simp [hfd])
+    HasCompactSupport (fun p => fderiv ℝ φ p v) :=
+  hφ.2.1.fderiv_apply ℝ v
 
 lemma IsTestFunction3.continuous_fderiv_apply {Ω : Set Space3} {φ : Space3 → ℝ}
     (hφ : IsTestFunction3 Ω φ) (v : Space3) :
     Continuous (fun p => fderiv ℝ φ p v) :=
-  (hφ.1.continuous_fderiv one_ne_zero).clm_apply continuous_const
+  TruthMines.Core.Analysis.IsC1TestOn.continuous_fderiv_apply hφ v
 
 lemma IsTestFunction3.integrable {Ω : Set Space3} {φ : Space3 → ℝ} (hφ : IsTestFunction3 Ω φ) :
     Integrable φ :=
-  hφ.1.continuous.integrable_of_hasCompactSupport hφ.2.1
+  TruthMines.Core.Analysis.IsC1TestOn.integrable hφ
 
 lemma IsTestFunction3.integrable_fderiv {Ω : Set Space3} {φ : Space3 → ℝ}
     (hφ : IsTestFunction3 Ω φ) (v : Space3) :
     Integrable (fun p => fderiv ℝ φ p v) :=
-  (hφ.continuous_fderiv_apply v).integrable_of_hasCompactSupport (hφ.hasCompactSupport_fderiv v)
+  TruthMines.Core.Analysis.IsC1TestOn.integrable_fderiv hφ v
 
 lemma IsTestFunction3.integrable_sq {Ω : Set Space3} {φ : Space3 → ℝ} (hφ : IsTestFunction3 Ω φ) :
-    Integrable (fun p => (φ p) ^ 2) := by
-  refine (hφ.1.continuous.pow 2).integrable_of_hasCompactSupport ?_
-  refine HasCompactSupport.of_support_subset_isCompact hφ.2.1 (fun p hp => subset_tsupport φ ?_)
-  rw [Function.mem_support] at hp ⊢
-  exact fun h0 => hp (by simp [h0])
+    Integrable (fun p => (φ p) ^ 2) :=
+  TruthMines.Core.Analysis.IsC1TestOn.integrable_sq hφ
 
 lemma IsTestFunction3.integrable_fderiv_sq {Ω : Set Space3} {φ : Space3 → ℝ}
     (hφ : IsTestFunction3 Ω φ) (v : Space3) :
-    Integrable (fun p => (fderiv ℝ φ p v) ^ 2) := by
-  refine ((hφ.continuous_fderiv_apply v).pow 2).integrable_of_hasCompactSupport ?_
-  refine HasCompactSupport.of_support_subset_isCompact (hφ.hasCompactSupport_fderiv v)
-    (fun p hp => subset_tsupport _ ?_)
-  rw [Function.mem_support] at hp ⊢
-  exact fun h0 => hp (by simp [h0])
+    Integrable (fun p => (fderiv ℝ φ p v) ^ 2) :=
+  TruthMines.Core.Analysis.IsC1TestOn.integrable_fderiv_sq hφ v
 
-/-- 3D Fubini + 1D/2D Fundamental Theorem of Calculus on `Space3 = ℝ × Plane`:
+/-- Directional cancellation on `Space3 = ℝ × Plane`:
 for every $C^1_c(\Omega)$ test function `φ` and direction `v ∈ ℝ³`,
 `∫ p : Space3, fderiv ℝ φ p v = 0`. -/
 theorem IsTestFunction3.integral_fderiv_eq_zero {Ω : Set Space3} {φ : Space3 → ℝ}
     (hφ : IsTestFunction3 Ω φ) (v : Space3) :
-    ∫ p : Space3, fderiv ℝ φ p v = 0 := by
-  obtain ⟨R, hR⟩ := Metric.isBounded_iff_subset_closedBall (zero3 : Space3) |>.mp hφ.2.1.isBounded
-  have hsub_fd (w : Space3) : tsupport (fun p => fderiv ℝ φ p w) ⊆ Metric.closedBall zero3 R := by
-    refine (closure_minimal (fun p hp => ?_) (isClosed_tsupport φ)).trans hR
-    rw [Function.mem_support] at hp
-    by_contra hnot
-    have hev : φ =ᶠ[𝓝 p] 0 := by
-      filter_upwards [(isClosed_tsupport φ).isOpen_compl.mem_nhds hnot] with q hq
-      exact image_eq_zero_of_notMem_tsupport hq
-    have hfd : fderiv ℝ φ p = 0 := by rw [hev.fderiv_eq]; simp
-    exact hp (by simp [hfd])
-  have hx0 : ∫ p : Space3, fderiv ℝ φ p (1, 0, 0) = 0 := by
-    change (∫ p : ℝ × Plane, fderiv ℝ φ p (1, 0, 0) ∂(volume.prod volume)) = 0
-    rw [MeasureTheory.integral_prod_symm _ (hφ.integrable_fderiv (1, 0, 0))]
-    have slice_cs {ψ : Space3 → ℝ} (hsub : tsupport ψ ⊆ Metric.closedBall zero3 R) (q : Plane) :
-        HasCompactSupport (fun x : ℝ => ψ (x, q)) := by
-      refine HasCompactSupport.of_support_subset_isCompact (isCompact_Icc (a := -R) (b := R))
-        (fun x hx => ?_)
-      have hmem : (x, q) ∈ Metric.closedBall (zero3 : Space3) R :=
-        hsub (subset_tsupport ψ (by simpa [Function.mem_support] using hx))
-      rw [Metric.mem_closedBall, Prod.dist_eq, dist_zero_right, Real.norm_eq_abs] at hmem
-      exact abs_le.mp ((le_max_left _ _).trans hmem)
-    have slice_zero (q : Plane) : ∫ x : ℝ, fderiv ℝ φ (x, q) (1, 0, 0) = 0 := by
-      have hcont_g : Continuous (fun x : ℝ => φ (x, q)) :=
-        hφ.1.continuous.comp (Continuous.prodMk_left q)
-      have hcont_dg : Continuous (fun x : ℝ => fderiv ℝ φ (x, q) (1, 0, 0)) :=
-        (hφ.continuous_fderiv_apply (1, 0, 0)).comp (Continuous.prodMk_left q)
-      have hderiv : ∀ x : ℝ, HasDerivAt (fun t : ℝ => φ (t, q)) (fderiv ℝ φ (x, q) (1, 0, 0)) x := by
-        intro x
-        have hfd : HasFDerivAt φ (fderiv ℝ φ (x, q)) (x, q) :=
-          (hφ.1.differentiable one_ne_zero (x, q)).hasFDerivAt
-        have hmk : HasDerivAt (fun t : ℝ => (t, q)) (1, (0 : Plane)) x :=
-          (hasDerivAt_id x).prodMk (hasDerivAt_const x q)
-        exact hfd.comp_hasDerivAt x hmk
-      exact integral_eq_zero_of_hasDerivAt_of_integrable hderiv
-        (hcont_dg.integrable_of_hasCompactSupport (slice_cs hR q |> fun _ => slice_cs (hsub_fd (1, 0, 0)) q))
-        (hcont_g.integrable_of_hasCompactSupport (slice_cs hR q))
-    simp [slice_zero]
-  have hyz (w : Plane) : ∫ p : Space3, fderiv ℝ φ p (0, w) = 0 := by
-    change (∫ p : ℝ × Plane, fderiv ℝ φ p (0, w) ∂(volume.prod volume)) = 0
-    rw [MeasureTheory.integral_prod _ (hφ.integrable_fderiv (0, w))]
-    have slice_zero (x : ℝ) : ∫ q : Plane, fderiv ℝ φ (x, q) (0, w) = 0 := by
-      let ψ : Plane → ℝ := fun q => φ (x, q)
-      have hψ_c1 : ContDiff ℝ 1 ψ := hφ.1.comp (contDiff_const.prodMk contDiff_id)
-      have hψ_cs : HasCompactSupport ψ := by
-        refine HasCompactSupport.of_support_subset_isCompact
-          ((isCompact_Icc (a := -R) (b := R)).prod (isCompact_Icc (a := -R) (b := R)))
-          (fun q hq => ?_)
-        have hmem : (x, q) ∈ Metric.closedBall (zero3 : Space3) R :=
-          hR (subset_tsupport φ (by simpa [ψ, Function.mem_support] using hq))
-        simp only [Metric.mem_closedBall, Prod.dist_eq, dist_zero_right, Real.norm_eq_abs,
-          zero3] at hmem
-        have hq_le : max |q.1| |q.2| ≤ R := (le_max_right |x| _).trans hmem
-        exact ⟨abs_le.mp ((le_max_left _ _).trans hq_le),
-          abs_le.mp ((le_max_right _ _).trans hq_le)⟩
-      have hψ_test : IsTestFunction (univ : Set Plane) ψ := ⟨hψ_c1, hψ_cs, subset_univ _⟩
-      have hfd_eq (q : Plane) : fderiv ℝ φ (x, q) (0, w) = fderiv ℝ ψ q w := by
-        have hfd_φ : HasFDerivAt φ (fderiv ℝ φ (x, q)) (x, q) :=
-          (hφ.1.differentiable one_ne_zero (x, q)).hasFDerivAt
-        have hfd_mk : HasFDerivAt (fun r : Plane => (x, r))
-            ((0 : Plane →L[ℝ] ℝ).prod (ContinuousLinearMap.id ℝ Plane)) q :=
-          (hasFDerivAt_const x q).prodMk (hasFDerivAt_id q)
-        have hcomp : HasFDerivAt ψ
-            ((fderiv ℝ φ (x, q)).comp
-              ((0 : Plane →L[ℝ] ℝ).prod (ContinuousLinearMap.id ℝ Plane))) q :=
-          hfd_φ.comp q hfd_mk
-        rw [hcomp.fderiv]
-        rfl
-      simp_rw [hfd_eq]
-      exact hψ_test.integral_fderiv_eq_zero w
-    simp [slice_zero]
-  have hy0 : ∫ p : Space3, fderiv ℝ φ p (0, 1, 0) = 0 := hyz (1, 0)
-  have hz0 : ∫ p : Space3, fderiv ℝ φ p (0, 0, 1) = 0 := hyz (0, 1)
-  have hdecomp :
-      (fun p : Space3 => fderiv ℝ φ p v) =
-        fun p : Space3 =>
-          (v.1 * fderiv ℝ φ p (1, 0, 0) + v.2.1 * fderiv ℝ φ p (0, 1, 0)) +
-            v.2.2 * fderiv ℝ φ p (0, 0, 1) := by
-    ext p
-    rw [fderiv_eq_euclidDot3_spaceGrad]
-    rfl
-  have hi1 := (hφ.integrable_fderiv (1, 0, 0)).const_mul v.1
-  have hi2 := (hφ.integrable_fderiv (0, 1, 0)).const_mul v.2.1
-  have hi3 := (hφ.integrable_fderiv (0, 0, 1)).const_mul v.2.2
-  rw [hdecomp, integral3_add₃ hi1 hi2 hi3,
-    integral_const_mul, integral_const_mul, integral_const_mul, hx0, hy0, hz0]
-  ring
+    ∫ p : Space3, fderiv ℝ φ p v = 0 :=
+  TruthMines.Core.Analysis.IsC1TestOn.integral_fderiv_eq_zero (μ := ((volume : Measure ℝ).prod ((volume : Measure ℝ).prod (volume : Measure ℝ)))) hφ v
 
 /-- Three-dimensional Laplacian `∂_x² u + ∂_y² u + ∂_z² u` on `Space3`. -/
 def spatialLaplacian (u : Space3 → ℝ) (p : Space3) : ℝ :=
@@ -641,22 +543,9 @@ theorem greens_first_identity_testFunction3 {Ω : Set Space3} {u φ : Space3 →
         (∫ p : Space3, fderiv ℝ (fun q => fderiv ℝ u q v) p v * φ p) = 0 := by
     let g : Space3 → ℝ := fun q => fderiv ℝ u q v
     have hg : ContDiff ℝ 1 g := (ContinuousLinearMap.apply ℝ ℝ v).contDiff.comp hfd_c1
-    have htest : IsTestFunction3 Ω (fun p => g p * φ p) :=
-      ⟨hg.mul hφ.1, hφ.2.1.mul_left, tsupport_mul_subset_right.trans hφ.2.2⟩
-    have hzero := htest.integral_fderiv_eq_zero v
-    have hprod (p : Space3) :
-        fderiv ℝ (fun q => g q * φ q) p v = g p * fderiv ℝ φ p v + fderiv ℝ g p v * φ p := by
-      change fderiv ℝ (g * φ) p v = _
-      rw [fderiv_mul (hg.differentiable one_ne_zero p) (hφ.1.differentiable one_ne_zero p)]
-      simp [smul_eq_mul]; ring
-    have hig : Integrable (fun p => g p * fderiv ℝ φ p v) :=
-      (hg.continuous.mul (hφ.continuous_fderiv_apply v)).integrable_of_hasCompactSupport
-        ((hφ.hasCompactSupport_fderiv v).mul_left)
-    have hil : Integrable (fun p => fderiv ℝ g p v * φ p) :=
-      (((hg.continuous_fderiv one_ne_zero).clm_apply continuous_const).mul
-        hφ.1.continuous).integrable_of_hasCompactSupport (hφ.2.1.mul_left)
-    simp_rw [hprod] at hzero
-    rwa [integral_add hig hil] at hzero
+    exact eq_neg_iff_add_eq_zero.mp
+      (TruthMines.Core.Analysis.IsC1TestOn.integral_mul_fderiv
+        (μ := ((volume : Measure ℝ).prod ((volume : Measure ℝ).prod (volume : Measure ℝ)))) hφ hg v)
   have hx := axis_ibp (1, 0, 0)
   have hy := axis_ibp (0, 1, 0)
   have hz := axis_ibp (0, 0, 1)
@@ -934,28 +823,13 @@ theorem MemW11Zero3.integral_affine_mul_dirDeriv {Ω : Set Space3} (hbdd : Borno
   have hstep (n : ℕ) :
       ∫ p : Space3, ℓ p * euclidDot3 v (spaceGrad (ψ n) p) =
         -euclidDot3 e v * ∫ p : Space3, ψ n p := by
-    have htest : IsTestFunction3 Ω (fun p => ℓ p * ψ n p) :=
-      ⟨hcont_ℓ.mul (hψ n).1, (hψ n).2.1.mul_left, tsupport_mul_subset_right.trans (hψ n).2.2⟩
-    have h0 := htest.integral_fderiv_eq_zero v
-    have hprod (p : Space3) :
-        fderiv ℝ (fun q => ℓ q * ψ n q) p v =
-          euclidDot3 e v * ψ n p + ℓ p * euclidDot3 v (spaceGrad (ψ n) p) := by
-      change fderiv ℝ (ℓ * ψ n) p v = _
-      rw [fderiv_mul (hcont_ℓ.differentiable one_ne_zero p) ((hψ n).1.differentiable one_ne_zero p)]
-      simp only [add_apply, smul_apply, smul_eq_mul]
-      rw [show fderiv ℝ ℓ p v = euclidDot3 e v from affine3_fderiv e c₀ p v,
-        fderiv_eq_euclidDot3_spaceGrad (ψ n) p v]
-      ring
-    have hint1 : Integrable (fun p => euclidDot3 e v * ψ n p) :=
-      (hψ n).integrable.const_mul (euclidDot3 e v)
-    have hint2 : Integrable (fun p => ℓ p * euclidDot3 v (spaceGrad (ψ n) p)) := by
-      have hraw : Integrable (fun p => ℓ p * fderiv ℝ (ψ n) p v) :=
-        (hcont_ℓ.continuous.mul ((hψ n).continuous_fderiv_apply v)).integrable_of_hasCompactSupport
-          (((hψ n).hasCompactSupport_fderiv v).mul_left)
-      exact hraw.congr (ae_of_all _ (fun p => by dsimp only; rw [fderiv_eq_euclidDot3_spaceGrad]))
-    simp_rw [hprod] at h0
-    rw [integral_add hint1 hint2, integral_const_mul] at h0
-    linarith
+    have hfd_ℓ (p : Space3) : fderiv ℝ ℓ p v = euclidDot3 e v := affine3_fderiv e c₀ p v
+    have h := TruthMines.Core.Analysis.IsC1TestOn.integral_mul_fderiv
+      (μ := ((volume : Measure ℝ).prod ((volume : Measure ℝ).prod (volume : Measure ℝ)))) (hψ n) hcont_ℓ v
+    change (∫ p : Space3, ℓ p * fderiv ℝ (ψ n) p v) =
+      -(∫ p : Space3, fderiv ℝ ℓ p v * ψ n p) at h
+    simp_rw [hfd_ℓ] at h
+    simpa only [fderiv_eq_euclidDot3_spaceGrad, integral_const_mul, neg_mul] using h
   have hlim_rhs :
       Tendsto (fun n => -euclidDot3 e v * ∫ p : Space3, ψ n p) atTop
         (𝓝 (-euclidDot3 e v * ∫ p : Space3, F p)) := by

@@ -5,6 +5,7 @@ public import Mathlib.Analysis.InnerProductSpace.Projection.Basic
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.MeasureTheory.Integral.Prod
+public import TruthMines.Core.LinearAlgebra.Unitary
 public import TruthMines.YangMills4DPlaquetteCorrelationLength.FreeMaxwellPlaquetteCovariance
 
 /-!
@@ -38,6 +39,8 @@ the coordinate-ordered spanning tree `isBoxTreeLink`, the finite-tile orthogonal
 set_option autoImplicit false
 
 namespace TruthMines.YangMills4DPlaquetteCorrelationLength
+
+open TruthMines.Core.MeasureTheory.GaugeTheory
 
 open MeasureTheory Filter Topology Set Finset Matrix
 open scoped BigOperators Matrix ENNReal

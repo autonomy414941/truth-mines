@@ -139,4 +139,94 @@ Abelian Varieties*, §2.4.1](https://wstein.org/papers/thesis/stein-thesis.pdf#p
 for the classical recurrence. The latter reference formulates its
 module using a torsion-free quotient; the matrix proof here establishes
 the identity before taking such a quotient. This section does not
-assert ramified relations or the coprime-product relation.
+assert ramified relations.
+
+### Coprime products
+
+[UnramifiedHeckeProducts.lean](UnramifiedHeckeProducts.lean) proves
+$T_mT_n=T_{mn}$ when $m,n$ are positive, prime to the level, and
+relatively prime to each other. Each lower diagonal of the product
+has a unique pair of divisor factors. In a fixed pair, the upper
+entries $b,c$ map bijectively to the residue of
+$(m/d)c+be$ modulo $de$. Reducing modulo $e$ first determines $c$;
+the remaining congruence modulo $d$ gives $b$. A left integral
+translation subtracts the excess multiple of $de$, so it does not
+change the term in the coinvariants. Thus each determinant-$mn$
+representative contributes once on the actual integral module.
+
+See [Stein, §2.4.1](https://wstein.org/papers/thesis/stein-thesis.pdf#page=34).
+
+### Full unramified multiplication
+
+[UnramifiedHeckeAlgebra.lean](UnramifiedHeckeAlgebra.lean) proves
+the product law on the integral weight-two symbols for all positive
+indices prime to the level:
+$$
+T_mT_n=\sum_{d\mid \gcd(m,n)}d\,T_{mn/d^2}.
+$$
+In particular, these endomorphisms commute, without inverting any
+integer or removing torsion. The same-prime calculation is an induction
+using the established prime-power recurrence. The general calculation
+decomposes $mn$ into coprime prime-power blocks and factors the divisor
+sum across those blocks using the established coprime product law.
+
+The modular-form version is [Voight, *Quaternion Algebras*,
+Proposition 40.5.10](https://link.springer.com/chapter/10.1007/978-3-030-56694-4_40);
+the relevant modular-symbol operators and local relations are in
+[Stein, §§2.4.1–2.4.2](https://wstein.org/papers/thesis/stein-thesis.pdf#page=34).
+Stein states those relations on a torsion-free quotient. The established
+Core matrix proofs hold before removing torsion, which is why the full
+relation here holds on the integral coinvariants themselves.
+This does not assert ramified relations, a newform theorem, or modularity.
+
+For example, at any level coprime to $6$ the common divisors of $12$ and
+$18$ are $1,2,3,6$, and the formula gives
+$T_{12}T_{18}=T_{216}+2T_{54}+3T_{24}+6T_6$.
+
+## Cuspidal boundary and cusp-orbit Hecke action
+
+[CuspidalBoundary.lean](CuspidalBoundary.lean) uses the actual
+Gamma0 cusp-orbit quotient to define the integral boundary of an
+oriented edge as its terminal cusp minus its initial cusp.
+The boundary is onto the degree-zero cusp-orbit divisors, and its
+kernel defines the cuspidal symbol module. It is equivariant for
+every unramified Hecke operator, so the operators restrict to
+cuspidal symbols. The symbol modules retain their integral torsion.
+For a bare use of the shared degree map with no ambient type, specify
+its domain of support explicitly, for example with
+`cuspDegree (α := ManinCusps)`.
+
+On the full cusp-orbit divisors, a cusp labelled by a divisor $d$ of
+$N$ and a unit $u$ modulo $t=\gcd(d,N/d)$ satisfies
+$$
+T_n[d,u]=\sum_{r\mid n}r[d,r^2n^{-1}u]
+\qquad (n>0,\ \gcd(n,N)=1).
+$$
+In a normalized upper-triangular matrix with lower diagonal $e$,
+reduce the transformed fraction by its content $g$.
+The denominator layer remains $d$. The numerator label is multiplied
+by $n/g^2$, interpreted using units modulo $t$. For fixed $e$ and
+$g\mid e$, the upper entries producing this content occur
+$\varphi(e/g)$ times. Summing these multiplicities over $e\mid n$
+gives $n/g=r$. This includes the case $t=1$.
+
+For example, at $N=25$ the layer $d=5$ has labels in $(\mathbb Z/5)^\times$.
+On $[5,1]$, the prime index $2$ gives $2[5,2]+[5,3]$.
+The composite index $4$ gives $5[5,4]+2[5,1]$, with the summands for
+$r=1$ and $r=4$ combining at the same label.
+
+For the weight-two boundary and its cuspidal kernel, see
+[Stein, *Modular Forms: A Computational Approach*, “Computing the
+Boundary Map”](https://wstein.org/books/modform/modform/weight_two.html#computing-the-boundary-map).
+Stein takes the torsion-free quotient of the ambient symbol module.
+Our boundary target is torsion-free, so every ambient torsion class
+lies in the displayed kernel. Consequently, the induced boundary after
+quotienting the ambient torsion has kernel equal to this kernel modulo
+that torsion, which explains the difference in convention. The Lean
+statements here are for the integral coinvariants before that quotient.
+For the prime cusp action, including the order of the coefficient and
+inverse-label term, see [Orton, Lemma 7.1](https://doi.org/10.4153/CJM-2004-018-4).
+The full determinant formula follows by using the existing normalized
+representatives instead of restricting to prime determinants.
+No assertion here concerns ramified operators, analytic continuation,
+or comparison to singular homology after removing torsion.

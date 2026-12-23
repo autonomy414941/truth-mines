@@ -21,7 +21,8 @@ private theorem conductor_half {D : ℝ} (hD : 0 < D) (k : ℕ) :
   have h' := congrArg Complex.ofReal h
   simpa [Complex.ofReal_cpow hD.le] using h'
 
-private theorem fricke_axis (D : ℕ) [NeZero D] {y : ℝ} (hy : 0 < y) :
+/-- The normalized Fricke action on the positive imaginary axis. -/
+theorem fricke_axis (D : ℕ) [NeZero D] {y : ℝ} (hy : 0 < y) :
     (fricke D).toGL • imaginaryPoint y hy =
       imaginaryPoint (y⁻¹ / D)
         (div_pos (inv_pos.mpr hy) (Nat.cast_pos.mpr (Nat.pos_of_ne_zero (NeZero.ne D)))) := by

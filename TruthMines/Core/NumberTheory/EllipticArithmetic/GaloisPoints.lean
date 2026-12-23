@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.AffinePointBaseChange
 public import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Point
 public import Mathlib.RepresentationTheory.Invariants
 public import Mathlib.Topology.LocallyConstant.Basic
@@ -97,12 +98,7 @@ private theorem exists_basePoint_of_fixed (P : GeometricPoints W)
       let b : K := ⟨y, (forall_GK_apply_eq_iff K).1 (fun g hg => (hxy ⟨g,hg⟩).2)⟩
       have ha : Algebra.ofId K qbar a = x := Subtype.ext rfl
       have hb : Algebra.ofId K qbar b = y := Subtype.ext rfl
-      have hn : (W.toAffine⁄K).Nonsingular a b := by
-        apply (W.toAffine.baseChange_nonsingular (Algebra.ofId K qbar).injective a b).1
-        simpa only [ha,hb] using h
-      refine ⟨Point.some a b hn, ?_⟩
-      simp only [basePointMap, Point.baseChange, Point.map_some, Point.some.injEq]
-      exact ⟨ha,hb⟩
+      exact exists_baseChangePoint_some_of_coordinate_range W.toAffine h ⟨a, ha⟩ ⟨b, hb⟩
 
 /-- Galois descent for nonsingular points of a Weierstrass curve over a number field. -/
 def basePointsEquivInvariants : BasePoints W ≃+ (pointRep W).ρ.invariants :=

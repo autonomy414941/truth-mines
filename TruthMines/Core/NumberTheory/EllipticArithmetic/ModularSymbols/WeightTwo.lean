@@ -25,9 +25,16 @@ local notation "P" => PSL(2, ℤ)
 /-- Integral divisors supported on the cusps. -/
 abbrev CuspDivisors := ManinCusps →₀ ℤ
 
-/-- The sum of the coefficients of a cusp divisor. -/
-def cuspDegree : CuspDivisors →ₗ[ℤ] ℤ :=
+/-- The sum of the coefficients of a cusp divisor, on either points or orbits. -/
+def cuspDegree {α : Type*} : (α →₀ ℤ) →ₗ[ℤ] ℤ :=
   Finsupp.linearCombination ℤ (fun _ => 1)
+
+/-- Passing a divisor along a map on its support preserves its total degree. -/
+theorem cuspDegree_lmapDomain {α β : Type*} (f : α → β) :
+    (cuspDegree (α := β)).comp (Finsupp.lmapDomain ℤ ℤ f) = cuspDegree := by
+  apply Finsupp.lhom_ext
+  intro a n
+  simp [cuspDegree, Finsupp.linearCombination_single]
 
 /-- Degree-zero divisors supported on the actual modular cusps. -/
 def CuspDegreeZero : Submodule ℤ CuspDivisors := cuspDegree.ker
@@ -234,30 +241,48 @@ private theorem integralPotential_spec (Γ : Subgroup P) :
         integralPotential Γ (maninCuspAt g)) :=
   ((maninRelations_subgroup_iff Γ (maninEdge Γ)).1 (maninEdge_conditions Γ)).exists.choose_spec
 
-private def cuspDivisorFunctional (Γ : Subgroup P) : CuspDegreeZero →ₗ[ℤ] ManinPresentation Γ :=
-  (Finsupp.linearCombination ℤ (integralPotential Γ)).comp CuspDegreeZero.subtype
+private def normalizedCuspPotentialFunctional {W : Type*} [AddCommGroup W]
+    (v : ManinCusps → W) : CuspDegreeZero →ₗ[ℤ] W :=
+  (Finsupp.linearCombination ℤ v).comp CuspDegreeZero.subtype
 
-private theorem cuspDivisorFunctional_norm (Γ : Subgroup P) (x : ManinCusps) :
-    cuspDivisorFunctional Γ (cuspDivisorFromInfty x) = integralPotential Γ x := by
-  simp [cuspDivisorFunctional, cuspDivisorFromInfty, Finsupp.linearCombination_single,
-    (integralPotential_spec Γ).1]
+private theorem normalizedCuspPotentialFunctional_apply {W : Type*} [AddCommGroup W]
+    (v : ManinCusps → W) (h0 : v (maninCuspAt 1) = 0) (x : ManinCusps) :
+    normalizedCuspPotentialFunctional v (cuspDivisorFromInfty x) = v x := by
+  simp [normalizedCuspPotentialFunctional, cuspDivisorFromInfty, Finsupp.linearCombination_single, h0]
 
-private theorem cuspDivisorFunctional_invariant (Γ : Subgroup P) (a : Γ) :
-    (cuspDivisorFunctional Γ).comp (cuspDegreeZeroRep Γ a) = cuspDivisorFunctional Γ := by
-  apply normalizedDiv_ext
-  intro x
-  obtain ⟨g, rfl⟩ := maninCuspAt_surjective x
-  rw [LinearMap.comp_apply, normalizedDiv_translate, maninCuspTranslate_at, map_sub,
-    cuspDivisorFunctional_norm, cuspDivisorFunctional_norm, cuspDivisorFunctional_norm]
-  exact (integralPotential_spec Γ).2.2 a g
+/-- A normalized potential whose translation error is constant induces a
+linear functional on integral weight-two modular symbols. -/
+@[no_expose] def weightTwoSymbolFromPotential (Γ : Subgroup P) {W : Type*} [AddCommGroup W]
+    (v : ManinCusps → W) (h0 : v (maninCuspAt 1) = 0)
+    (hv : ∀ a : Γ, ∀ g : P,
+      v (maninCuspAt (a.val * g)) - v (maninCuspAt a.val) = v (maninCuspAt g)) :
+    WeightTwoSymbols Γ →ₗ[ℤ] W :=
+  Representation.Coinvariants.lift (cuspDegreeZeroRep Γ) (normalizedCuspPotentialFunctional v)
+    (by
+      intro a
+      apply normalizedDiv_ext
+      intro x
+      obtain ⟨g, rfl⟩ := maninCuspAt_surjective x
+      rw [LinearMap.comp_apply, normalizedDiv_translate, maninCuspTranslate_at, map_sub,
+        normalizedCuspPotentialFunctional_apply v h0, normalizedCuspPotentialFunctional_apply v h0,
+        normalizedCuspPotentialFunctional_apply v h0]
+      exact hv a g)
+
+@[simp] theorem weightTwoSymbolFromPotential_mk (Γ : Subgroup P) {W : Type*} [AddCommGroup W]
+    (v : ManinCusps → W) (h0 : v (maninCuspAt 1) = 0)
+    (hv : ∀ a : Γ, ∀ g : P,
+      v (maninCuspAt (a.val * g)) - v (maninCuspAt a.val) = v (maninCuspAt g)) (x : ManinCusps) :
+    weightTwoSymbolFromPotential Γ v h0 hv
+        (Representation.Coinvariants.mk (cuspDegreeZeroRep Γ) (cuspDivisorFromInfty x)) = v x := by
+  exact normalizedCuspPotentialFunctional_apply v h0 x
 
 private def coinvToManin (Γ : Subgroup P) : WeightTwoSymbols Γ →ₗ[ℤ] ManinPresentation Γ :=
-  Representation.Coinvariants.lift (cuspDegreeZeroRep Γ) (cuspDivisorFunctional Γ)
-    (cuspDivisorFunctional_invariant Γ)
+  weightTwoSymbolFromPotential Γ (integralPotential Γ) (integralPotential_spec Γ).1
+    (integralPotential_spec Γ).2.2
 
 private theorem coinvToManin_potential (Γ : Subgroup P) (x : ManinCusps) :
     coinvToManin Γ (coinvPotential Γ x) = integralPotential Γ x := by
-  exact cuspDivisorFunctional_norm Γ x
+  exact weightTwoSymbolFromPotential_mk _ _ _ _ _
 
 private theorem edgeDiv_ext {W : Type*} [AddCommGroup W] [Module ℤ W]
     {f g : ManinEdgeDivisors →ₗ[ℤ] W} (h : ∀ x, f (edgeDiv x) = g (edgeDiv x)) : f = g := by
@@ -326,14 +351,28 @@ theorem weightTwoCuspEdge_eq_mk (N : ℕ) (x y : ManinCusps) :
     weightTwoCuspEdge N x y = Representation.Coinvariants.mk (cuspDegreeZeroRep (Gamma0Projective N))
       (cuspDivisorFromInfty y - cuspDivisorFromInfty x) := rfl
 
+/-- A linear map out of integral symbols is determined by the oriented cusp edges. -/
+theorem weightTwoCuspEdges_ext (N : ℕ) {V : Type*} [AddCommGroup V] [Module ℤ V]
+    {f g : WeightTwoSymbols (Gamma0Projective N) →ₗ[ℤ] V}
+    (h : ∀ x y, f (weightTwoCuspEdge N x y) = g (weightTwoCuspEdge N x y)) : f = g := by
+  apply LinearMap.ext
+  intro y
+  let q := Representation.Coinvariants.mk (cuspDegreeZeroRep (Gamma0Projective N))
+  obtain ⟨d,rfl⟩ := Representation.Coinvariants.mk_surjective (cuspDegreeZeroRep (Gamma0Projective N)) y
+  have he : f.comp q = g.comp q := by
+    apply normalizedDiv_ext
+    intro x
+    change f (q (cuspDivisorFromInfty x)) = g (q (cuspDivisorFromInfty x))
+    simpa only [q, weightTwoCuspEdge, normalizedDiv_base, sub_zero]
+      using h (maninCuspAt 1) x
+  exact LinearMap.congr_fun he d
+
 /-- A Manin generator maps to the cusp edge used by the Hecke formulas. -/
 theorem weightTwoGamma0ManinEquiv_edge (N : ℕ) (g : P) :
     weightTwoGamma0ManinEquiv N (maninEdge (Gamma0Projective N) g) =
       weightTwoCuspEdge N (maninCuspAt g) (maninCuspAt (g * projectiveModularS)) := by
   simpa only [weightTwoGamma0ManinEquiv, weightTwoCuspEdge_eq_mk] using
     weightTwoManinEquiv_edge (Gamma0Projective N) g
-
-#print axioms weightTwoManinEquiv
 
 end
 

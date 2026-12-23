@@ -2,9 +2,11 @@ module
 
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.InnerProductSpace.GramSchmidtOrtho
+public import Mathlib.Data.Matrix.Block
 public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
 public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 public import Mathlib.MeasureTheory.Integral.DominatedConvergence
+public import TruthMines.Core.LinearAlgebra.Unitary
 public import TruthMines.YangMills4DPlaquetteCorrelationLength.GaussianMomentsAndWick
 public import TruthMines.YangMills4DPlaquetteCorrelationLength.GaussianTransportation
 public import TruthMines.YangMills4DPlaquetteCorrelationLength.SUNLieChartAndHaar
@@ -19,6 +21,8 @@ public import TruthMines.YangMills4DPlaquetteCorrelationLength.TileMaxwellCompar
 set_option autoImplicit false
 
 namespace TruthMines.YangMills4DPlaquetteCorrelationLength
+
+open TruthMines.Core.MeasureTheory.GaugeTheory
 
 open MeasureTheory ProbabilityTheory Filter Topology Set Finset Matrix
 open scoped BigOperators Matrix ENNReal
@@ -578,11 +582,18 @@ private theorem ennreal_prod_ofReal {α : Type*} (s : Finset α) (f : α → ℝ
         ih (fun b hb => hf b (Finset.mem_insert_of_mem hb)),
         ← ENNReal.ofReal_mul (hf a (Finset.mem_insert_self a s))]
 
-/-- **Abstract Product-Haar-Chart to `stdNormalPi` Change-of-Variables Bridge**:
-Transfers product-Haar `lintegral`s on `∏_{e ∈ E} V_chart` directly to
-`stdNormalPi (Fin (Fintype.card E) × Fin (N² - 1))` with a single strictly positive scalar
-`C_tile > 0` (independent of the integrand `F`). -/
-theorem exists_tileHaar_gaussianBridge
+/-- Exact normalizing constant when the product-Haar chart is written in
+the standard Gaussian coordinates of a real linear parametrization. -/
+noncomputable def tileHaarGaussianConstant {E : Type*} [Fintype E]
+    (Ψ : (Fin (Fintype.card E) → ℝ) ≃ₗ[ℝ] (E → ℝ)) (s c : ℝ) (D : ℕ) : ℝ :=
+  let K := Fintype.card E
+  let A := (LinearMap.toMatrix' Ψ.toLinearMap).submatrix (Fintype.equivFin E).symm
+    (id : Fin K → Fin K)
+  c ^ K * (s ^ K * |A.det|) ^ D * (Real.sqrt (2 * Real.pi)) ^ (Fintype.card (Fin K × Fin D))
+
+/-- The product-Haar to standard-Gaussian bridge with its exact determinant
+normalization, independent of the chosen measurable integrand. -/
+theorem tileHaar_gaussianBridge_exact
     {N : ℕ} (hN : 2 ≤ N)
     {E : Type*} [Fintype E]
     (Ψ : (Fin (Fintype.card E) → ℝ) ≃ₗ[ℝ] (E → ℝ))
@@ -602,7 +613,8 @@ theorem exists_tileHaar_gaussianBridge
     let D := N ^ 2 - 1
     let L_map : (Fin K × Fin D → ℝ) → (E → Fin D → ℝ) :=
       fun z e a => s * Ψ (fun k => z (k, a)) e
-    ∃ C_tile : ℝ, 0 < C_tile ∧
+    let C_tile := tileHaarGaussianConstant Ψ s c_haar D
+    0 < C_tile ∧
       ∀ {F : (E → SUN N) → ℝ≥0∞}, Measurable F →
         (∫⁻ V in {V : E → SUN N | ∀ e : E, V e ∈ V_chart}, F V
             ∂(Measure.pi fun _ : E => sunHaar N)) =
@@ -614,7 +626,7 @@ theorem exists_tileHaar_gaussianBridge
                   Real.exp ((1 / 2 : ℝ) * ∑ i : Fin K × Fin D, (z i) ^ 2)) *
                 F (fun e => sunExpCoord hN1 (L_map z e))
               ∂(stdNormalPi (Fin K × Fin D)) := by
-  intro hN1 K D L_map
+  intro hN1 K D L_map C_tile
   have hs_ne : s ≠ 0 := ne_of_gt hs
   let σ : E ≃ Fin K := Fintype.equivFin E
   let L_flat : (Fin K × Fin D → ℝ) ≃ₗ[ℝ] (Fin K × Fin D → ℝ) :=
@@ -652,21 +664,51 @@ theorem exists_tileHaar_gaussianBridge
     L_flat.toContinuousLinearEquiv
   let μ_push : Measure (Fin K × Fin D → ℝ) :=
     Measure.map L_cle (volume : Measure (Fin K × Fin D → ℝ))
-  have _ : μ_push.IsAddHaarMeasure :=
-    L_cle.isAddHaarMeasure_map (volume : Measure (Fin K × Fin D → ℝ))
-  have hvol_eq : (volume : Measure (Fin K × Fin D → ℝ)) =
-      ((volume : Measure (Fin K × Fin D → ℝ)).addHaarScalarFactor μ_push) • μ_push :=
-    Measure.isAddLeftInvariant_eq_smul (volume : Measure (Fin K × Fin D → ℝ)) μ_push
-  let c_lin : ℝ := ((volume : Measure (Fin K × Fin D → ℝ)).addHaarScalarFactor μ_push : ℝ)
-  have hc_lin_pos : 0 < c_lin := by
-    exact_mod_cast Measure.addHaarScalarFactor_pos_of_isAddHaarMeasure
-      (volume : Measure (Fin K × Fin D → ℝ)) μ_push
-  let C_tile : ℝ :=
-    c_haar ^ K * c_lin * (Real.sqrt (2 * Real.pi)) ^ (Fintype.card (Fin K × Fin D))
+  let c_lin : ℝ := |LinearMap.det L_flat.toLinearMap|
+  have hdet_ne : LinearMap.det L_flat.toLinearMap ≠ 0 := (LinearEquiv.isUnit_det' L_flat).ne_zero
+  have hc_lin_pos : 0 < c_lin := abs_pos.mpr hdet_ne
+  have hmap : μ_push = ENNReal.ofReal c_lin⁻¹ • volume := by
+    change Measure.map L_flat.toLinearMap volume = _
+    rw [Real.map_linearMap_volume_pi_eq_smul_volume_pi hdet_ne, abs_inv]
+  have hvol_eq : (volume : Measure (Fin K × Fin D → ℝ)) = ENNReal.ofReal c_lin • μ_push := by
+    rw [hmap, smul_smul, ← ENNReal.ofReal_mul hc_lin_pos.le, mul_inv_cancel₀ hc_lin_pos.ne',
+      ENNReal.ofReal_one, one_smul]
+  let A := (LinearMap.toMatrix' Ψ.toLinearMap).submatrix σ.symm (id : Fin K → Fin K)
+  have hM : LinearMap.toMatrix' L_flat.toLinearMap =
+      Matrix.blockDiagonal (fun _ : Fin D => s • A) := by
+    classical
+    ext u v
+    obtain ⟨k, a⟩ := u
+    obtain ⟨j, b⟩ := v
+    rw [LinearMap.toMatrix'_apply]
+    change s * Ψ (fun i => (Pi.single (j, b) (1 : ℝ) : Fin K × Fin D → ℝ) (i, a)) (σ.symm k) = _
+    by_cases hab : a = b
+    · subst b
+      have hcol : (fun i => (Pi.single (j, a) (1 : ℝ) : Fin K × Fin D → ℝ) (i, a)) = Pi.single j 1 := by
+        funext i
+        simp [Pi.single_apply]
+      rw [hcol, Matrix.blockDiagonal_apply_eq, Matrix.smul_apply]
+      change s * Ψ (Pi.single j 1) (σ.symm k) =
+        s * LinearMap.toMatrix' Ψ.toLinearMap (σ.symm k) j
+      rw [LinearMap.toMatrix'_apply]
+      rfl
+    · have hcol : (fun i => (Pi.single (j, b) (1 : ℝ) : Fin K × Fin D → ℝ) (i, a)) = (0 : Fin K → ℝ) := by
+        funext i
+        simp [hab]
+      rw [hcol, map_zero, Pi.zero_apply, mul_zero, Matrix.blockDiagonal_apply_ne _ _ _ hab]
+  have hc_lin : c_lin = (s ^ K * |A.det|) ^ D := by
+    dsimp only [c_lin]
+    rw [← LinearMap.det_toMatrix', hM, Matrix.det_blockDiagonal]
+    simp [Finset.prod_const, abs_pow, abs_mul, abs_of_pos hs]
+  have hC_eq : C_tile =
+      c_haar ^ K * c_lin * (Real.sqrt (2 * Real.pi)) ^ (Fintype.card (Fin K × Fin D)) := by
+    rw [hc_lin]
+    rfl
   have hC_pos : 0 < C_tile := by
+    rw [hC_eq]
     have hpi : 0 < Real.sqrt (2 * Real.pi) := Real.sqrt_pos.mpr (by positivity)
     exact mul_pos (mul_pos (pow_pos hc_pos K) hc_lin_pos) (pow_pos hpi _)
-  refine ⟨C_tile, hC_pos, fun {F} hF => ?_⟩
+  refine ⟨hC_pos, fun {F} hF => ?_⟩
   let eG := MeasurableEquiv.piCongrLeft (fun _ : Fin K => SUN N) σ
   have hmpG : MeasurePreserving eG (Measure.pi fun _ : E => sunHaar N)
       (Measure.pi fun _ : Fin K => sunHaar N) :=
@@ -738,12 +780,7 @@ theorem exists_tileHaar_gaussianBridge
       measurable_pi_apply (k, a))
   change ENNReal.ofReal (c_haar ^ K) * (∫⁻ w, H_flat w ∂volume) = _
   rw [hvol_eq, lintegral_smul_measure]
-  have hsmul_val :
-      ((volume : Measure (Fin K × Fin D → ℝ)).addHaarScalarFactor μ_push) •
-        (∫⁻ w, H_flat w ∂μ_push) =
-      ENNReal.ofReal c_lin * (∫⁻ w, H_flat w ∂μ_push) := by
-    rw [ENNReal.smul_def, smul_eq_mul, ENNReal.ofReal_coe_nnreal]
-  rw [hsmul_val, lintegral_map hHflat_meas L_cle.continuous.measurable]
+  rw [lintegral_map hHflat_meas L_cle.continuous.measurable]
   change ENNReal.ofReal (c_haar ^ K) *
     (ENNReal.ofReal c_lin * ∫⁻ z, (H_flat ∘ L_cle) z ∂volume) = _
   rw [lintegral_volume_pi_eq_stdNormalPi (hHflat_meas.comp L_cle.continuous.measurable)]
@@ -751,7 +788,7 @@ theorem exists_tileHaar_gaussianBridge
   have hC_rew : ENNReal.ofReal (c_haar ^ K) * ENNReal.ofReal c_lin *
       ENNReal.ofReal ((Real.sqrt (2 * Real.pi)) ^ (Fintype.card (Fin K × Fin D))) =
       ENNReal.ofReal C_tile := by
-    rw [← ENNReal.ofReal_mul (pow_nonneg (le_of_lt hc_pos) K),
+    rw [hC_eq, ← ENNReal.ofReal_mul (pow_nonneg (le_of_lt hc_pos) K),
       ← ENNReal.ofReal_mul (mul_nonneg (pow_nonneg (le_of_lt hc_pos) K) (le_of_lt hc_lin_pos))]
   rw [hC_rew]
   congr 1
@@ -1490,117 +1527,6 @@ theorem stdNormalPi_surfaceSubspace_ball_ge
 
 /-! ## Section 2: Single-Tile Linearization, Surface Partition Ratio, and Bad-Tail Control -/
 
-/-- For every unitary matrix `W ∈ U(N)`, `hsNormSq (W - 1) = 2 * ((N : ℝ) - W.trace.re)`. -/
-theorem unitary_hsNormSq_sub_one_eq_two_mul_defect {N : ℕ}
-    {W : Matrix (Fin N) (Fin N) ℂ} (hW : W ∈ Matrix.unitaryGroup (Fin N) ℂ) :
-    TruthMines.Core.hsNormSq (W - (1 : Matrix (Fin N) (Fin N) ℂ)) =
-      2 * ((N : ℝ) - W.trace.re) := by
-  have hWW : Wᴴ * W = 1 := Matrix.mem_unitaryGroup_iff'.mp hW
-  have hre : TruthMines.Core.hsNormSq (W - 1) = (TruthMines.Core.hsInner (W - 1) (W - 1)).re :=
-    (congrArg Complex.re (TruthMines.Core.hsInner_self_eq_hsNormSq (W - 1))).symm
-  rw [hre]; unfold TruthMines.Core.hsInner
-  have hexp : (W - (1 : Matrix (Fin N) (Fin N) ℂ))ᴴ * (W - 1) =
-      (1 : Matrix (Fin N) (Fin N) ℂ) - W - Wᴴ + 1 := by
-    rw [Matrix.conjTranspose_sub, Matrix.conjTranspose_one, Matrix.sub_mul,
-      Matrix.mul_sub, Matrix.mul_sub, Matrix.one_mul, Matrix.mul_one, Matrix.one_mul, hWW]
-    abel
-  rw [hexp, Matrix.trace_add, Matrix.trace_sub, Matrix.trace_sub,
-    Matrix.trace_one, Fintype.card_fin, Matrix.trace_conjTranspose]
-  simp [Complex.add_re, Complex.sub_re, Complex.conj_re]
-  ring
-
-/-- Unitary list-product defect Cauchy–Schwarz bound:
-`hsNormSq (1 - W.prod) ≤ W.length * (W.map fun M => hsNormSq (1 - M)).sum`. -/
-theorem unitary_hsNormSq_one_sub_listProd_le {N : ℕ} :
-    ∀ (W : List (Matrix (Fin N) (Fin N) ℂ)),
-      (∀ M ∈ W, M ∈ Matrix.unitaryGroup (Fin N) ℂ) →
-      TruthMines.Core.hsNormSq ((1 : Matrix (Fin N) (Fin N) ℂ) - W.prod) ≤
-        (W.length : ℝ) * (W.map fun M =>
-          TruthMines.Core.hsNormSq ((1 : Matrix (Fin N) (Fin N) ℂ) - M)).sum
-  | [], _ => by simp [TruthMines.Core.hsNormSq]
-  | M :: rest, hU => by
-      have hrest : ∀ K ∈ rest, K ∈ Matrix.unitaryGroup (Fin N) ℂ :=
-        fun K hK => hU K (List.mem_cons_of_mem M hK)
-      have hrest_prod : rest.prod ∈ Matrix.unitaryGroup (Fin N) ℂ := by
-        clear hU
-        induction rest with
-        | nil => simp
-        | cons K tl ih =>
-            rw [List.prod_cons]
-            exact Submonoid.mul_mem _ (hrest K List.mem_cons_self)
-              (ih fun J hJ => hrest J (List.mem_cons_of_mem K hJ))
-      by_cases hlen0 : rest.length = 0
-      · have hnil : rest = [] := List.eq_nil_of_length_eq_zero hlen0
-        subst hnil; simp
-      · have hlen_pos : (0 : ℝ) < (rest.length : ℝ) :=
-          Nat.cast_pos.mpr (Nat.pos_of_ne_zero hlen0)
-        have ih := unitary_hsNormSq_one_sub_listProd_le rest hrest
-        rw [List.prod_cons, List.length_cons, List.map_cons, List.sum_cons]
-        let A : Matrix (Fin N) (Fin N) ℂ := (1 - M) * rest.prod
-        let B : Matrix (Fin N) (Fin N) ℂ := 1 - rest.prod
-        have hsplit : (1 : Matrix (Fin N) (Fin N) ℂ) - M * rest.prod = A + B := by
-          dsimp only [A, B]; rw [Matrix.sub_mul, Matrix.one_mul]; abel
-        have hA_norm : TruthMines.Core.hsNormSq A = TruthMines.Core.hsNormSq (1 - M) :=
-          hsNormSq_mul_right_unitary (1 - M) hrest_prod
-        have hw : TruthMines.Core.hsNormSq (A + B) ≤
-            (1 + (rest.length : ℝ)) * TruthMines.Core.hsNormSq A +
-              (1 + ((rest.length : ℝ))⁻¹) * TruthMines.Core.hsNormSq B := by
-          let c : ℝ := (rest.length : ℝ)
-          have hc_pos : 0 < c := hlen_pos
-          have hsc : 0 < Real.sqrt c := Real.sqrt_pos.mpr hc_pos
-          have hsc_ne : Real.sqrt c ≠ 0 := ne_of_gt hsc
-          have hsc_sq : (Real.sqrt c) ^ 2 = c := Real.sq_sqrt (le_of_lt hc_pos)
-          have hdiff_nn : 0 ≤ TruthMines.Core.hsNormSq
-              (((Real.sqrt c : ℝ) : ℂ) • A - (((Real.sqrt c)⁻¹ : ℝ) : ℂ) • B) :=
-            TruthMines.Core.hsNormSq_nonneg _
-          have hre : ∀ X : Matrix (Fin N) (Fin N) ℂ,
-              TruthMines.Core.hsNormSq X = (TruthMines.Core.hsInner X X).re := fun X =>
-            (congrArg Complex.re (TruthMines.Core.hsInner_self_eq_hsNormSq X)).symm
-          rw [hre] at hdiff_nn
-          rw [hre (A + B), hre A, hre B]
-          unfold TruthMines.Core.hsInner at hdiff_nn ⊢
-          rw [Matrix.conjTranspose_add, Matrix.add_mul, Matrix.mul_add, Matrix.mul_add,
-            Matrix.trace_add, Matrix.trace_add, Matrix.trace_add]
-          rw [Matrix.conjTranspose_sub, Matrix.conjTranspose_smul, Matrix.conjTranspose_smul,
-            Complex.star_def, Complex.conj_ofReal, Complex.conj_ofReal,
-            Matrix.sub_mul, Matrix.mul_sub, Matrix.mul_sub,
-            Matrix.smul_mul, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_smul,
-            Matrix.smul_mul, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_smul,
-            smul_smul, smul_smul, smul_smul, smul_smul,
-            Matrix.trace_sub, Matrix.trace_sub, Matrix.trace_sub,
-            Matrix.trace_smul, Matrix.trace_smul, Matrix.trace_smul, Matrix.trace_smul] at hdiff_nn
-          simp only [← Complex.ofReal_mul, Complex.add_re, Complex.sub_re, smul_eq_mul,
-            Complex.re_ofReal_mul] at hdiff_nn ⊢
-          have hp1 : Real.sqrt c * Real.sqrt c = c := by nlinarith
-          have hp2 : Real.sqrt c * (Real.sqrt c)⁻¹ = 1 := mul_inv_cancel₀ hsc_ne
-          have hp3 : (Real.sqrt c)⁻¹ * Real.sqrt c = 1 := inv_mul_cancel₀ hsc_ne
-          have hp4 : (Real.sqrt c)⁻¹ * (Real.sqrt c)⁻¹ = c⁻¹ := by
-            rw [← mul_inv, hp1]
-          rw [hp1, hp2, hp3, hp4] at hdiff_nn
-          dsimp only [c] at hdiff_nn
-          linarith
-        rw [← hsplit, hA_norm] at hw
-        have hcoeff : (1 + ((rest.length : ℝ))⁻¹) * (rest.length : ℝ) =
-            (rest.length : ℝ) + 1 := by
-          field_simp [ne_of_gt hlen_pos]
-        have h1 : (1 + ((rest.length : ℝ))⁻¹) * TruthMines.Core.hsNormSq B ≤
-            ((rest.length : ℝ) + 1) *
-              (rest.map fun K => TruthMines.Core.hsNormSq (1 - K)).sum := by
-          calc
-            (1 + ((rest.length : ℝ))⁻¹) * TruthMines.Core.hsNormSq B
-                ≤ (1 + ((rest.length : ℝ))⁻¹) *
-                    ((rest.length : ℝ) *
-                      (rest.map fun K => TruthMines.Core.hsNormSq (1 - K)).sum) :=
-                  mul_le_mul_of_nonneg_left ih (by positivity)
-            _ = ((1 + ((rest.length : ℝ))⁻¹) * (rest.length : ℝ)) *
-                  (rest.map fun K => TruthMines.Core.hsNormSq (1 - K)).sum := by ring
-            _ = ((rest.length : ℝ) + 1) *
-                  (rest.map fun K => TruthMines.Core.hsNormSq (1 - K)).sum := by rw [hcoeff]
-        dsimp only [B] at h1 hw
-        have hcast : (((rest.length + 1 : ℕ) : ℝ)) = (rest.length : ℝ) + 1 := by push_cast; ring
-        rw [hcast]
-        linarith
-
 /-- Inverse local exponential coordinate norm bound: for every `x : Fin (N² - 1) → ℝ` in the unit
 Euclidean ball `∑ a, (x a)² ≤ 1`, `∑ a, (x a)² ≤ 12 * hsNormSq (sunExpCoord hN1 x - 1)`. -/
 theorem normSq_le_twelve_mul_hsNormSq_sunExpCoord_sub_one {N : ℕ} (hN1 : 1 ≤ N)
@@ -1623,7 +1549,7 @@ theorem normSq_le_twelve_mul_hsNormSq_sunExpCoord_sub_one {N : ℕ} (hN1 : 1 ≤
   let R : Matrix (Fin N) (Fin N) ℂ := U1 - Complex.I • F
   have hsplit : Complex.I • F = U1 + (-R) := by dsimp only [R]; abel
   have h2 := hsNormSq_add_le_two_mul U1 (-R)
-  rw [← hsplit, hsNormSq_neg, TruthMines.Core.hsNormSq_smul, Complex.norm_I, one_pow, one_mul,
+  rw [← hsplit, TruthMines.Core.hsNormSq_neg, TruthMines.Core.hsNormSq_smul, Complex.norm_I, one_pow, one_mul,
     hF_norm] at h2
   have hF_sq_le : (TruthMines.Core.hsNormSq F) ^ 2 ≤ ∑ a : Fin (N ^ 2 - 1), (x a) ^ 2 := by
     rw [hF_norm]
@@ -1680,7 +1606,7 @@ theorem boxPlaqDefect_eq_hsNormSq {N : ℕ} (hN1 : 1 ≤ N) {β : ℝ} (hβ : 0 
   unfold boxPlaqScaledMat boxPlaqDefect
   rw [TruthMines.Core.hsNormSq_smul, Complex.norm_real,
     Real.norm_of_nonneg (Real.sqrt_nonneg β), Real.sq_sqrt hβ,
-    unitary_hsNormSq_sub_one_eq_two_mul_defect W.2.1]
+    TruthMines.Core.unitary_hsNormSq_sub_one_eq_two_mul_defect W.2.1]
   dsimp only [W]
   field_simp [hNr]
 
@@ -3034,14 +2960,14 @@ theorem boxTile_goodSet_in_chart_and_norm_le
         6 * A * (N : ℝ) * (n : ℝ) ^ 5 * Real.log β / β := by
     intro e
     have htree := boxNonTree_unitary_hsNormSq_le hm hm_le
-      (hs_list_le := unitary_hsNormSq_one_sub_listProd_le)
+      (hs_list_le := TruthMines.Core.unitary_hsNormSq_one_sub_listProd_le)
       (extendTreeOne m V) (fun e' he' => extendTreeOne_tree m V he') e.1
     rw [extendTreeOne_nonTree m V e] at htree
     have hneg_eq : TruthMines.Core.hsNormSq (((V e : SUN N) : Matrix (Fin N) (Fin N) ℂ) - 1) =
         TruthMines.Core.hsNormSq ((1 : Matrix (Fin N) (Fin N) ℂ) - (V e : Matrix (Fin N) (Fin N) ℂ)) := by
       have : ((V e : SUN N) : Matrix (Fin N) (Fin N) ℂ) - 1 =
           -((1 : Matrix (Fin N) (Fin N) ℂ) - (V e : Matrix (Fin N) (Fin N) ℂ)) := by abel
-      rw [this, hsNormSq_neg]
+      rw [this, TruthMines.Core.hsNormSq_neg]
     rw [hneg_eq]
     have hsum_plaq : (∑ p : BoxPlaquette m,
         TruthMines.Core.hsNormSq ((1 : Matrix (Fin N) (Fin N) ℂ) -
@@ -3059,8 +2985,8 @@ theorem boxTile_goodSet_in_chart_and_norm_le
             (boxPlaquetteHolonomy m (extendTreeOne m V) p : Matrix (Fin N) (Fin N) ℂ) =
             -(((boxPlaquetteHolonomy m (extendTreeOne m V) p : SUN N) :
               Matrix (Fin N) (Fin N) ℂ) - 1) := by abel
-        rw [this, hsNormSq_neg]
-      rw [h1, unitary_hsNormSq_sub_one_eq_two_mul_defect
+        rw [this, TruthMines.Core.hsNormSq_neg]
+      rw [h1, TruthMines.Core.unitary_hsNormSq_sub_one_eq_two_mul_defect
         (boxPlaquetteHolonomy m (extendTreeOne m V) p).2.1]
       unfold boxPlaqDefect
       field_simp [ne_of_gt hβ_pos, ne_of_gt hNr_pos]
@@ -3218,7 +3144,7 @@ theorem boxTile_goodSet_in_chart_and_norm_le
       let g_p := boxLinearPlaqMat hm p z_V
       have hsplit : g_p = u_p + (-(u_p - g_p)) := by dsimp only [u_p, g_p]; abel
       have h2 := hsNormSq_add_le_two_mul u_p (-(u_p - g_p))
-      rw [← hsplit, hsNormSq_neg] at h2
+      rw [← hsplit, TruthMines.Core.hsNormSq_neg] at h2
       have hdef := boxPlaqDefect_eq_hsNormSq hN1 (le_of_lt hβ_pos) m V p
       have hmul := mul_le_mul_of_nonneg_left h2 (by positivity : (0 : ℝ) ≤ 1 / (N : ℝ))
       have herr := mul_le_mul_of_nonneg_left (hplaq_zV p) (by positivity : (0 : ℝ) ≤ 2 * (1 / (N : ℝ)))
@@ -3440,82 +3366,6 @@ private theorem stdNormalPi_integral_sum_sq (ι : Type*) [Fintype ι] [Decidable
   simp_rw [(hint_each _).2]
   simp
 
-private theorem hsNormSq_mul_unitary_local {N : ℕ} (A : Matrix (Fin N) (Fin N) ℂ)
-    {U : Matrix (Fin N) (Fin N) ℂ} (hU : U ∈ Matrix.unitaryGroup (Fin N) ℂ) :
-    TruthMines.Core.hsNormSq (A * U) = TruthMines.Core.hsNormSq A := by
-  have hUU : U * Uᴴ = 1 := Matrix.mem_unitaryGroup_iff.mp hU
-  have hre : ∀ M : Matrix (Fin N) (Fin N) ℂ,
-      TruthMines.Core.hsNormSq M = (TruthMines.Core.hsInner M M).re := fun M => by
-    have h := congrArg Complex.re (TruthMines.Core.hsInner_self_eq_hsNormSq M)
-    simpa using h.symm
-  rw [hre (A * U), hre A]
-  unfold TruthMines.Core.hsInner
-  rw [Matrix.conjTranspose_mul]
-  have hcyc : ((Uᴴ * Aᴴ) * (A * U)).trace = (Aᴴ * A * (U * Uᴴ)).trace := by
-    simp only [Matrix.mul_assoc]
-    rw [Matrix.trace_mul_comm Uᴴ]
-    simp [Matrix.mul_assoc]
-  rw [hcyc, hUU, Matrix.mul_one]
-
-/-- Four-link unitary holonomy defect bound when each of the 4 constituent `SU(N)` links lies
-within Hilbert–Schmidt squared distance `ρ_sq` of `1`:
-`hsNormSq (U₁ * U₂ * U₃⁻¹ * U₄⁻¹ - 1) ≤ 16 * ρ_sq`. -/
-theorem hsNormSq_fourLink_holonomy_sub_one_le {N : ℕ}
-    {U₁ U₂ U₃ U₄ : SUN N} {ρ_sq : ℝ}
-    (h1 : TruthMines.Core.hsNormSq (((U₁ : SUN N) : Matrix (Fin N) (Fin N) ℂ) - 1) ≤ ρ_sq)
-    (h2 : TruthMines.Core.hsNormSq (((U₂ : SUN N) : Matrix (Fin N) (Fin N) ℂ) - 1) ≤ ρ_sq)
-    (h3 : TruthMines.Core.hsNormSq (((U₃ : SUN N) : Matrix (Fin N) (Fin N) ℂ) - 1) ≤ ρ_sq)
-    (h4 : TruthMines.Core.hsNormSq (((U₄ : SUN N) : Matrix (Fin N) (Fin N) ℂ) - 1) ≤ ρ_sq) :
-    TruthMines.Core.hsNormSq
-      ((((U₁ * U₂ * U₃⁻¹ * U₄⁻¹ : SUN N) : Matrix (Fin N) (Fin N) ℂ)) - 1) ≤ 16 * ρ_sq := by
-  have hU_mem : ∀ U : SUN N, ((U : SUN N) : Matrix (Fin N) (Fin N) ℂ) ∈
-      Matrix.unitaryGroup (Fin N) ℂ :=
-    fun U => (Matrix.mem_specialUnitaryGroup_iff.mp U.2).1
-  have h_inv_dist : ∀ U : SUN N,
-      TruthMines.Core.hsNormSq ((1 : Matrix (Fin N) (Fin N) ℂ) -
-        (((U⁻¹ : SUN N) : Matrix (Fin N) (Fin N) ℂ))) =
-        TruthMines.Core.hsNormSq (((U : SUN N) : Matrix (Fin N) (Fin N) ℂ) - 1) := by
-    intro U
-    have hmul : (1 : Matrix (Fin N) (Fin N) ℂ) - (((U⁻¹ : SUN N) : Matrix (Fin N) (Fin N) ℂ)) =
-        (((U : SUN N) : Matrix (Fin N) (Fin N) ℂ) - 1) *
-          (((U⁻¹ : SUN N) : Matrix (Fin N) (Fin N) ℂ)) := by
-      rw [Matrix.sub_mul, Matrix.one_mul]
-      have hUU : ((U : SUN N) : Matrix (Fin N) (Fin N) ℂ) *
-          (((U⁻¹ : SUN N) : Matrix (Fin N) (Fin N) ℂ)) = 1 :=
-        congrArg Subtype.val (mul_inv_cancel U)
-      rw [hUU]
-    rw [hmul]
-    exact hsNormSq_mul_unitary_local _ (hU_mem U⁻¹)
-  have h_rev : ∀ A : Matrix (Fin N) (Fin N) ℂ,
-      TruthMines.Core.hsNormSq (1 - A) = TruthMines.Core.hsNormSq (A - 1) := fun A => by
-    have : (1 : Matrix (Fin N) (Fin N) ℂ) - A = -(A - 1) := by abel
-    rw [this, hsNormSq_neg]
-  let L : List (Matrix (Fin N) (Fin N) ℂ) :=
-    [((U₁ : SUN N) : Matrix (Fin N) (Fin N) ℂ),
-     ((U₂ : SUN N) : Matrix (Fin N) (Fin N) ℂ),
-     (((U₃⁻¹ : SUN N) : Matrix (Fin N) (Fin N) ℂ)),
-     (((U₄⁻¹ : SUN N) : Matrix (Fin N) (Fin N) ℂ))]
-  have hL_U : ∀ M ∈ L, M ∈ Matrix.unitaryGroup (Fin N) ℂ := by
-    intro M hM
-    simp only [L, List.mem_cons, List.not_mem_nil, or_false] at hM
-    rcases hM with rfl | rfl | rfl | rfl
-    · exact hU_mem U₁
-    · exact hU_mem U₂
-    · exact hU_mem U₃⁻¹
-    · exact hU_mem U₄⁻¹
-  have hprod_eq : L.prod = (((U₁ * U₂ * U₃⁻¹ * U₄⁻¹ : SUN N) : Matrix (Fin N) (Fin N) ℂ)) := by
-    simp only [L, List.prod_cons, List.prod_nil, mul_one]
-    push_cast
-    simp [mul_assoc]
-  have hlist := unitary_hsNormSq_one_sub_listProd_le L hL_U
-  rw [hprod_eq, h_rev] at hlist
-  simp only [L, List.length_cons, List.length_nil, Nat.reduceAdd, Nat.cast_ofNat,
-    List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero] at hlist
-  rw [h_rev ((U₁ : SUN N) : Matrix (Fin N) (Fin N) ℂ),
-      h_rev ((U₂ : SUN N) : Matrix (Fin N) (Fin N) ℂ),
-      h_inv_dist U₃, h_inv_dist U₄] at hlist
-  linarith
-
 private theorem boxTileSurfPartFn_coarse_ge
     {N : ℕ} (hN : 2 ≤ N)
     {m : Fin 4 → ℕ} {n : ℕ} (hm_le : ∀ ν, m ν ≤ 2 * n)
@@ -3572,7 +3422,7 @@ private theorem boxTileSurfPartFn_coarse_ge
       have hhol : TruthMines.Core.hsNormSq
           (((boxPlaquetteHolonomy m (extendTreeOne m V) p : SUN N) :
             Matrix (Fin N) (Fin N) ℂ) - 1) ≤ 16 * (1 / (16 * β)) :=
-        hsNormSq_fourLink_holonomy_sub_one_le
+        TruthMines.Core.hsNormSq_fourLink_holonomy_sub_one_le
           (hlink_le (boxPlaquetteLink1 p)) (hlink_le (boxPlaquetteLink2 p))
           (hlink_le (boxPlaquetteLink3 p)) (hlink_le (boxPlaquetteLink4 p))
       have hdef := boxPlaqDefect_eq_hsNormSq hN1 (le_of_lt hβ_pos) m V p
@@ -4143,12 +3993,10 @@ private theorem boxTileSurfPartFn_gauss_ge_Ctile
   have hto := ENNReal.toReal_mono hfin hsurf_lint
   rwa [ENNReal.toReal_ofReal (mul_nonneg (le_of_lt hCtile_pos) (le_of_lt (Real.exp_pos _)))] at hto
 
-/-- **Single-Tile Surface Partition Ratio and Bad-Tail Exponential Moment Bounds**:
-Cancels the Jacobian normalization factor `C_tile` between the Gaussian upper bound on `Z_{m, good}`
-and the surface-subspace Gaussian lower bound on `Z_{m, surf}`, proving both
-`Z_m ≤ exp((256 D + 6) n³ log β) * Z_{m, surf}` and
-`∫_{S_m > (A / 2) n⁴ log β} exp((1 / 2) S_m) dμ_{m, 0} ≤ 1`. -/
-theorem boxTile_partition_and_badTail_bounds
+/-- Joint tile bounds including the full upper partition estimate by the
+Gaussian normalization. The bad region uses at most half of the partition
+function, by the same coarse surface lower bound as the entropy argument. -/
+theorem boxTile_partition_gaussian_bounds
     {N : ℕ} (hN : 2 ≤ N)
     {m : Fin 4 → ℕ} {n : ℕ} (hm : ∀ ν, 1 ≤ m ν) (hm_le : ∀ ν, m ν ≤ 2 * n)
     (hn4 : 4 ≤ n)
@@ -4205,7 +4053,8 @@ theorem boxTile_partition_and_badTail_bounds
       Real.exp ((256 * (D : ℝ) + 3) * (n : ℝ) ^ 3 * Real.log β) ∧
     (∫ V in {V : BoxNonTreeLink m → SUN N |
         (tileGoodCoeff N / 2) * (n : ℝ) ^ 4 * Real.log β < boxTileAction β m V},
-        Real.exp ((1 / 2 : ℝ) * boxTileAction β m V) ∂(boxTileProbMeasure N m β)) ≤ 1 := by
+        Real.exp ((1 / 2 : ℝ) * boxTileAction β m V) ∂(boxTileProbMeasure N m β)) ≤ 1 ∧
+    boxTilePartFn N m β ≤ 2 * Real.exp 2 * C_tile := by
   intro D
   have hlog_gt1 : 1 < Real.log β := (Real.log_exp 1) ▸ Real.log_lt_log (Real.exp_pos 1) hβ_e
   have hDr_nn : (0 : ℝ) ≤ (D : ℝ) := Nat.cast_nonneg D
@@ -4234,25 +4083,25 @@ theorem boxTile_partition_and_badTail_bounds
     {V | (A / 2) * (n : ℝ) ^ 4 * Real.log β < boxTileAction β m V}
   have hbad_meas : MeasurableSet Ω_bad :=
     (isOpen_lt continuous_const hS_cont).measurableSet
+  have hZ_bad_exp : (∫ V in Ω_bad, Real.exp (-boxTileAction β m V) ∂(boxTileHaar N m)) ≤
+      Real.exp (-((A / 2) * (n : ℝ) ^ 4 * Real.log β)) := by
+    have hu : (∫ _V : BoxNonTreeLink m → SUN N,
+        Real.exp (-((A / 2) * (n : ℝ) ^ 4 * Real.log β)) ∂(boxTileHaar N m)) =
+        Real.exp (-((A / 2) * (n : ℝ) ^ 4 * Real.log β)) := by
+      rw [integral_const, Measure.real, measure_univ, ENNReal.toReal_one, one_smul]
+    rw [← hu, ← setIntegral_univ (μ := boxTileHaar N m)]
+    exact le_trans
+      (setIntegral_mono_on hexp_int.integrableOn (integrable_const _).integrableOn hbad_meas
+        fun V hV => Real.exp_le_exp.mpr (by
+          have hlt : (A / 2) * (n : ℝ) ^ 4 * Real.log β < boxTileAction β m V := hV
+          linarith))
+      (setIntegral_mono_set (integrable_const _).integrableOn
+        (Eventually.of_forall fun _ => le_of_lt (Real.exp_pos _))
+        (Eventually.of_forall fun _ _ => Set.mem_univ _))
   have hZ_bad_le_surf :
       (∫ V in Ω_bad, Real.exp (-boxTileAction β m V) ∂(boxTileHaar N m)) ≤
         boxTileSurfPartFn N m β := by
-    have h1 : (∫ V in Ω_bad, Real.exp (-boxTileAction β m V) ∂(boxTileHaar N m)) ≤
-        Real.exp (-((A / 2) * (n : ℝ) ^ 4 * Real.log β)) := by
-      have hu : (∫ _V : BoxNonTreeLink m → SUN N,
-          Real.exp (-((A / 2) * (n : ℝ) ^ 4 * Real.log β)) ∂(boxTileHaar N m)) =
-          Real.exp (-((A / 2) * (n : ℝ) ^ 4 * Real.log β)) := by
-        rw [integral_const, Measure.real, measure_univ, ENNReal.toReal_one, one_smul]
-      rw [← hu, ← setIntegral_univ (μ := boxTileHaar N m)]
-      exact le_trans
-        (setIntegral_mono_on hexp_int.integrableOn (integrable_const _).integrableOn hbad_meas
-          fun V hV => Real.exp_le_exp.mpr (by
-            have hlt : (A / 2) * (n : ℝ) ^ 4 * Real.log β < boxTileAction β m V := hV
-            linarith))
-        (setIntegral_mono_set (integrable_const _).integrableOn
-          (Eventually.of_forall fun _ => le_of_lt (Real.exp_pos _))
-          (Eventually.of_forall fun _ _ => Set.mem_univ _))
-    refine le_trans h1 (le_trans ?_ hsurf_coarse)
+    refine le_trans hZ_bad_exp (le_trans ?_ hsurf_coarse)
     apply Real.exp_le_exp.mpr
     have hA_def : A = 300 * (D : ℝ) + 300 := rfl
     have hn4log_nn : 0 ≤ (n : ℝ) ^ 4 * Real.log β := by positivity
@@ -4374,7 +4223,9 @@ theorem boxTile_partition_and_badTail_bounds
             Real.exp ((n : ℝ) ^ 3 * Real.log β) := by
         rw [← Real.exp_add]; congr 1; ring
       rw [hsplit_e]
-      nlinarith
+      have htwice := mul_le_mul_of_nonneg_left he1 (Real.exp_pos
+        ((256 * (D : ℝ) + 5) * (n : ℝ) ^ 3 * Real.log β)).le
+      linarith only [hpos_e, htwice]
     calc
       (∫ V in Ω_good, Real.exp (-boxTileAction β m V) ∂(boxTileHaar N m)) +
           (∫ V in Ω_bad, Real.exp (-boxTileAction β m V) ∂(boxTileHaar N m))
@@ -4392,7 +4243,30 @@ theorem boxTile_partition_and_badTail_bounds
     rw [div_le_iff₀ (boxTilePartFn_pos N m β)]
     exact le_trans hCtile_ratio_surf
       (mul_le_mul_of_nonneg_left hsurf_le_part (le_of_lt (Real.exp_pos _)))
-  exact ⟨hsurf_pos, hpart_le_surf, hCtile_div, hbad_expmom⟩
+  have hn_pos : (1 : ℝ) ≤ n := by exact_mod_cast (show 1 ≤ n by omega)
+  have hW : 1 ≤ (n : ℝ) ^ 4 * Real.log β := by
+    simpa only [one_mul] using
+      mul_le_mul (one_le_pow₀ hn_pos) hlog_gt1.le zero_le_one (by positivity)
+  have hW₀ : 0 ≤ (n : ℝ) ^ 4 * Real.log β := zero_le_one.trans hW
+  have hA_def : A = 300 * (D : ℝ) + 300 := rfl
+  have hgap : 1 - (A / 2) * (n : ℝ) ^ 4 * Real.log β ≤
+      -((64 * (D : ℝ) + 48) * (n : ℝ) ^ 4 * Real.log β) := by
+    rw [hA_def]
+    nlinarith only [hW, mul_nonneg hDr_nn hW₀]
+  have hZ_bad_half :
+      2 * (∫ V in Ω_bad, Real.exp (-boxTileAction β m V) ∂(boxTileHaar N m)) ≤
+        boxTilePartFn N m β := by
+    calc
+      _ ≤ 2 * Real.exp (-((A / 2) * (n : ℝ) ^ 4 * Real.log β)) :=
+        mul_le_mul_of_nonneg_left hZ_bad_exp (by norm_num)
+      _ ≤ Real.exp 1 * Real.exp (-((A / 2) * (n : ℝ) ^ 4 * Real.log β)) :=
+        mul_le_mul_of_nonneg_right (by linarith [Real.add_one_le_exp (1 : ℝ)]) (Real.exp_pos _).le
+      _ ≤ boxTilePartFn N m β := by
+        rw [← Real.exp_add]
+        exact (Real.exp_le_exp.mpr hgap).trans (hsurf_coarse.trans hsurf_le_part)
+  have hpart_le_gaussian : boxTilePartFn N m β ≤ 2 * Real.exp 2 * C_tile := by
+    linarith only [hZ_split, hZ_bad_half, hZ_good_le]
+  exact ⟨hsurf_pos, hpart_le_surf, hCtile_div, hbad_expmom, hpart_le_gaussian⟩
 
 private theorem boxLinearPlaqMat_sub {N : ℕ} {m : Fin 4 → ℕ} (hm : ∀ ν, 1 ≤ m ν)
     (p : BoxPlaquette m)
@@ -5140,8 +5014,8 @@ private theorem exists_boxTile_cutoff_gaussianDensity
   let μ₀ := boxTileProbMeasure N m β
   let γ := stdNormalPi (Fin K × Fin D)
   have _ : IsProbabilityMeasure γ := by unfold γ stdNormalPi; infer_instance
-  obtain ⟨_hsurf_pos, _hpart_surf, hCtile_div, hbad_exp⟩ :=
-    boxTile_partition_and_badTail_bounds hN hm hm_le hn4 hβ_e hr_pos hr_le1 hδ_pos hCjac_pos
+  obtain ⟨_hsurf_pos, _hpart_surf, hCtile_div, hbad_exp, _⟩ :=
+    boxTile_partition_gaussian_bounds hN hm hm_le hn4 hβ_e hr_pos hr_le1 hδ_pos hCjac_pos
       hCtile_pos hV_open hball_V hexp_inv hV_inv hj_bounds h_bridge h_tiny h_c4 h_c5 h_c6a h_c6b h_c7
   have hlog_nn : 0 ≤ Real.log β := le_of_lt (lt_trans zero_lt_one hlog_gt1)
   obtain ⟨hbad_Sr, hbad_mass⟩ :=
@@ -5771,7 +5645,7 @@ private theorem boxTilePlaqL2Loss_le_action_add_normSq {N : ℕ} (hN1 : 1 ≤ N)
     have hsplit : boxPlaqScaledMat β m V p - boxLinearPlaqMat hm p z =
         boxPlaqScaledMat β m V p + (-boxLinearPlaqMat hm p z) := sub_eq_add_neg _ _
     have h2 := hsNormSq_add_le_two_mul (boxPlaqScaledMat β m V p) (-boxLinearPlaqMat hm p z)
-    rw [← hsplit, hsNormSq_neg] at h2
+    rw [← hsplit, TruthMines.Core.hsNormSq_neg] at h2
     have hmul := mul_le_mul_of_nonneg_left h2 (by positivity : (0 : ℝ) ≤ 1 / (N : ℝ))
     have hdef := boxPlaqDefect_eq_hsNormSq hN1 hβ m V p
     have halg : (1 / (N : ℝ)) * (2 * (TruthMines.Core.hsNormSq (boxPlaqScaledMat β m V p) +

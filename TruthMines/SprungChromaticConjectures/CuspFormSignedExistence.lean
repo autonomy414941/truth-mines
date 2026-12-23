@@ -11,6 +11,8 @@ public import Mathlib.RingTheory.Polynomial.Cyclotomic.Basic
 public import TruthMines.SprungChromaticConjectures.CuspFormNonvanishing
 public import TruthMines.SprungChromaticConjectures.SprungLogarithmAndInterpolation
 
+import TruthMines.Core.NumberTheory.EllipticArithmetic.LFunction.WeightTwoPrimitiveTransport
+
 /-!
 # Period-Free Signed Interpolation on Mathlib `CuspForm (Gamma0 N) 2` and Two-Way (`↔`)
   Rigid-Analytic `Log_{α,β}` Equivalence
@@ -380,6 +382,8 @@ open Finset ZMod SplitSymbol FrickeInterpolation FrickeForms HeckeTrace
 open Real UpperHalfPlane CongruenceSubgroup
 open scoped UpperHalfPlane MatrixGroups
 namespace SymbolPeriods
+open TruthMines.Core.NumberTheory.EllipticArithmetic.WeightTwoPrimitiveTransport
+open scoped ModularForm
 variable {p n N c g m : ℕ} [NeZero N] {a : ℕ → ℂ} {C κ : ℝ} {w e : ℂ}
 
 def tau : ℂ := 2 * π * Complex.I
@@ -453,10 +457,8 @@ def origin : ℍ := ⟨Complex.I, by simp⟩
 
 lemma constant (F : ℂ → ℂ) (hd : ∀ z : ℍ, HasDerivAt F 0 (z : ℂ))
     (z : ℍ) : F z = F origin := by
-  have hc : Convex ℝ upperHalfPlaneSet := convex_halfSpace_gt Complex.imCLM.toLinearMap.isLinear 0
-  exact isOpen_upperHalfPlaneSet.is_const_of_deriv_eq_zero hc.isPreconnected
-    (fun x hx => (hd ⟨x,hx⟩).differentiableAt.differentiableWithinAt)
-    (fun x hx => (hd ⟨x,hx⟩).deriv) z.im_pos origin.im_pos
+  obtain ⟨c,hc⟩ := upperHalfPlane_exists_const_of_hasDerivAt_zero F hd
+  exact (hc z).trans (hc origin).symm
 
 lemma fricke_const {f : S2 N} (hf : Fricke f w) (ha : Coeff (coeffs f) C) (z : ℍ) :
     primitive (coeffs f) (W N z) + w * primitive (coeffs f) z =
@@ -487,31 +489,16 @@ def period (f : S2 N) (γ : Gamma0 N) :=
 lemma constant_period (f : S2 N) (ha : Coeff (coeffs f) C) (γ : Gamma0 N) (z : ℍ) :
     primitive (coeffs f) (γ.val • z : ℍ) - primitive (coeffs f) z = period f γ := by
   let M : GL (Fin 2) ℝ := Matrix.SpecialLinearGroup.mapGL ℝ γ.val
-  let g (x : ℂ) := ((M • ofComplex x : ℍ) : ℂ)
-  have hg (u : ℍ) : g u = (γ.val • u : ℍ) := by
-    unfold g
-    rw [ofComplex_apply]
-    rfl
-  have hdet : M.val.det = 1 := congrArg Units.val (Matrix.SpecialLinearGroup.det_mapGL γ.val)
-  have hd (u : ℍ) : HasDerivAt (fun x => primitive (coeffs f) (g x) -
-      primitive (coeffs f) x) 0 (u : ℂ) := by
-    have d0 : HasDerivAt g ((M.val.det : ℂ)/denom M u^2) (u : ℂ) :=
-      (hasStrictDerivAt_smul (g := M) (by rw [hdet]; norm_num) u).hasDerivAt
-    have d1 : HasDerivAt (primitive (coeffs f)) (tau * f (γ.val • u)) (g u) := by
-      rw [hg]
-      exact primitive_deriv _ ha _
-    have d2 := (d1.comp _ d0).sub (primitive_deriv f ha u)
-    have h := SlashInvariantForm.slash_action_eqn_SL'' f γ.property u
-    have he : f (γ.val • u) = denom M u ^ 2 * f u := by
-      rw [h]
-      exact congrArg (fun t : ℂ => t * f u) (zpow_ofNat (denom M u) 2)
-    rw [hdet, Complex.ofReal_one, he] at d2
-    have hu := denom_ne_zero M u
-    convert d2 using 1
-    · rfl
-    field_simp
-    ring
-  simpa only [hg, period] using constant _ hd z
+  let U : ℂ → ℂ := primitive (coeffs f)
+  have hdet : M.det.val = 1 := congrArg Units.val (Matrix.SpecialLinearGroup.det_mapGL γ.val)
+  have hM : M ∈ (Gamma0 N : Subgroup (GL (Fin 2) ℝ)) := ⟨γ.val,γ.property,rfl⟩
+  have hslash : (f : ℍ → ℂ) ∣[(2 : ℤ)] M = f := SlashInvariantFormClass.slash_action_eq f _ hM
+  obtain ⟨c,hc⟩ := primitive_transport_constant M (hdet ▸ zero_lt_one) f U U tau
+    (primitive_deriv f ha) (by simpa only [hslash] using primitive_deriv f ha)
+  unfold period
+  change U (M • z : ℍ) - U z = U (M • origin : ℍ) - U origin
+  rw [hc z,hc origin]
+  abel
 
 lemma period_mul (f : S2 N) (ha : Coeff (coeffs f) C) (γ δ : Gamma0 N) :
     period f (γ * δ) = period f γ + period f δ := by

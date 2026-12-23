@@ -35,6 +35,8 @@ Transpose?"*, *Quantum Inf. Comput.* **15**(7&8) (2015), 0694–0720 (`arXiv:140
 
 set_option autoImplicit false
 
+open TruthMines.Core.InformationTheory.Quantum
+
 namespace TruthMines.AbsolutePPTSeparability
 
 /-- Explicit non-vacuity witness at the lower APPT boundary `α = -1 / (n - 1)` strictly outside the
@@ -63,8 +65,8 @@ theorem wernerState_lowerBoundary_satisfies_covarianceMatrixCriterion
     let ρ := wernerState n (-1 / ((n : ℝ) - 1))
     IsAbsolutelyPPT ρ ∧
       (nuclearNorm (crossCovarianceMatrix ρ A B)) ^ 2 ≤
-        (1 - (partialTraceB ρ * partialTraceB ρ).trace.re) *
-          (1 - (partialTraceA ρ * partialTraceA ρ).trace.re) := by
+        (1 - (partialTraceRight ρ * partialTraceRight ρ).trace.re) *
+          (1 - (partialTraceLeft ρ * partialTraceLeft ρ).trace.re) := by
   intro ρ
   have hW := (wernerState_lowerBoundary_isAbsolutelyPPT hn).1
   have hn2 : 2 ≤ n := by omega

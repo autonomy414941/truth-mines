@@ -1,5 +1,8 @@
 module
 
+public import TruthMines.Core.LinearAlgebra.Unitary
+public import TruthMines.Core.MeasureTheory.GaugeTheory.FiniteWilsonTranslation
+public import TruthMines.Core.MeasureTheory.GaugeTheory.TreeGaugeFixing
 public import TruthMines.YangMills4DPlaquetteCorrelationLength.FreeMaxwellPlaquetteCovariance
 public import TruthMines.YangMills4DPlaquetteCorrelationLength.PeriodicInfiniteVolumeLimit
 public import TruthMines.YangMills4DPlaquetteCorrelationLength.TileTreeGaugeAndEntropy
@@ -18,14 +21,16 @@ periodic tori `∏_{ν=0}^3 (ℤ / L_ν ℤ)` (`L_ν ≥ 8 * ⌊β ^ (1 / 24)⌋
    `≤ 32 n³ K_tiles` cross-tile links, and all torus plaquettes into tile-interior plaquettes and
    `≤ 256 n³ K_tiles` cross-tile plaquettes whose links lie exclusively in tile spanning trees,
    tile surface non-tree sets `BoxSurfaceNonTreeLink`, or `CrossTileLink`.
-2. **Coordinate-Ordered Spanning-Forest Gauge Fixing** (`boxTreeGauge`, `forestGauge`,
-   `integral_configHaar_of_gaugeInvariant`):
-   Simultaneously gauges every tile's coordinate-ordered spanning tree identically to `1 ∈ SU(N)`,
-   reducing `partitionFunction N L β` and `wilsonExpectation N L β` of every gauge-invariant
-   observable to the forest-gauged integral over `(∀ α, BoxNonTreeLink m_α → SU(N)) × CrossCfg`.
+2. **Coordinate-Ordered Spanning-Forest Gauge Fixing** (`tileSpanningForest`,
+   `isRankedForest_tileSpanningForest`, `integral_configHaar_of_gaugeInvariant`):
+   Instantiates `TruthMines.Core.MeasureTheory.GaugeTheory.IsRankedForest` on the disjoint union of
+   all tiles' coordinate-ordered spanning trees and applies
+   `TruthMines.Core.MeasureTheory.GaugeTheory.integral_configHaar_eq_chordHaar` to reduce
+   `partitionFunction N L β` and `wilsonExpectation N L β` of every gauge-invariant observable to
+   the forest-gauged integral over `(∀ α, BoxNonTreeLink m_α → SU(N)) × CrossCfg`.
 3. **Cross-Tile Partition Ratio & Multi-Tile Relative-Entropy Subadditivity**
    (`torusPartRatio_le`, `exists_goodTile_marginal_kl_le`):
-   Combines `boxTile_partition_and_badTail_bounds` on each tile with small-ball integration on
+   Combines `boxTile_partition_gaussian_bounds` on each tile with small-ball integration on
    cross-tile links to bound `(∏_α Z_{m_α}) / Z_{N, L}(β) ≤ exp((288 D + 1030) n³ (log β) K_tiles)`,
    and applies product-measure relative-entropy subadditivity to select a tile `α_*` whose exact
    torus marginal density `r_{α_*}` satisfies
@@ -42,6 +47,8 @@ periodic tori `∏_{ν=0}^3 (ℤ / L_ν ℤ)` (`L_ν ≥ 8 * ⌊β ^ (1 / 24)⌋
 set_option autoImplicit false
 
 namespace TruthMines.YangMills4DPlaquetteCorrelationLength
+
+open TruthMines.Core.MeasureTheory.GaugeTheory
 
 open MeasureTheory Filter Topology Set Finset Matrix
 open scoped BigOperators Matrix ENNReal NNReal
@@ -557,7 +564,7 @@ theorem plaquetteHolonomy_inTilePlaquetteEquiv {N : ℕ} {L : Fin 4 → ℕ} [�
 /-! ## Section 2: Coordinate-Ordered Spanning-Forest Gauge Fixing and Cross-Tile Action Bounds -/
 
 /-- Sum of local natural-number coordinates `(y 0 : ℕ) + (y 1 : ℕ) + (y 2 : ℕ) + (y 3 : ℕ)` on
-`BoxSite m`, strictly decreasing along `(boxTreeEndpointEquiv hm).symm`. -/
+`BoxSite m`, strictly increasing along every local box link. -/
 def boxCoordSum {m : Fin 4 → ℕ} (y : BoxSite m) : ℕ :=
   (y 0 : ℕ) + (y 1 : ℕ) + (y 2 : ℕ) + (y 3 : ℕ)
 
@@ -571,45 +578,77 @@ theorem boxCoordSum_boxShift {m : Fin 4 → ℕ} (x : BoxSite m) (μ : Fin 4)
   · simp [boxShift_apply_eq, boxShift_apply_ne]; omega
   · simp [boxShift_apply_eq, boxShift_apply_ne]; omega
 
-theorem boxCoordSum_treeSymm_lt {m : Fin 4 → ℕ} (hm : ∀ ν, 1 ≤ m ν)
-    (y : BoxSite m) (hy : y ≠ boxRoot m hm) :
-    boxCoordSum (((boxTreeEndpointEquiv hm).symm ⟨y, hy⟩).1.1.1) < boxCoordSum y := by
-  let e := (boxTreeEndpointEquiv hm).symm ⟨y, hy⟩
-  have happ : (boxTreeEndpointEquiv hm e).1 = y :=
-    congrArg Subtype.val ((boxTreeEndpointEquiv hm).apply_symm_apply ⟨y, hy⟩)
-  have hshift : (boxTreeEndpointEquiv hm e).1 = boxShift e.1.1.1 e.1.1.2 e.1.2 := rfl
-  change boxCoordSum e.1.1.1 < boxCoordSum y
-  rw [← happ, hshift, boxCoordSum_boxShift]
-  omega
+/-- Predicate selecting torus links that belong to the coordinate-ordered spanning tree of their
+enclosing mesoscopic tile. -/
+def isTileForestLink {L : Fin 4 → ℕ} [∀ ν, NeZero (L ν)] {n : ℕ}
+    (hn : 1 ≤ n) (hL : ∀ ν, 2 * n ≤ L ν) (e : Link4D L) : Prop :=
+  ∃ hc : ¬ isCrossTileLink hn hL e, isBoxTreeLink ((inTileLinkEquiv hn hL).symm ⟨e, hc⟩).2
 
-/-- Local spanning-tree gauge transformation `g_B : BoxSite m → SUN N` rooted at `boxRoot m hm`
-(`g_B(0) = 1`) satisfying `g_B(x) * W(e) * g_B(x + e_μ)⁻¹ = 1` on every `e : BoxTreeLink m`. -/
-def boxTreeGauge {N : ℕ} {m : Fin 4 → ℕ} (hm : ∀ ν, 1 ≤ m ν)
-    (W : BoxTreeLink m → SUN N) (y : BoxSite m) : SUN N :=
-  if hy : y = boxRoot m hm then 1
-  else
-    let e := (boxTreeEndpointEquiv hm).symm ⟨y, hy⟩
-    boxTreeGauge hm W e.1.1.1 * W e
-termination_by boxCoordSum y
-decreasing_by exact boxCoordSum_treeSymm_lt hm y hy
+instance instDecidableIsTileForestLink {L : Fin 4 → ℕ} [∀ ν, NeZero (L ν)] {n : ℕ}
+    (hn : 1 ≤ n) (hL : ∀ ν, 2 * n ≤ L ν) (e : Link4D L) :
+    Decidable (isTileForestLink hn hL e) := by
+  unfold isTileForestLink
+  by_cases hc : isCrossTileLink hn hL e
+  · exact isFalse fun ⟨hnc, _⟩ => hnc hc
+  · by_cases ht : isBoxTreeLink ((inTileLinkEquiv hn hL).symm ⟨e, hc⟩).2
+    · exact isTrue ⟨hc, ht⟩
+    · exact isFalse fun ⟨_, ht'⟩ => ht ht'
 
-theorem boxTreeGauge_boxShift {N : ℕ} {m : Fin 4 → ℕ} (hm : ∀ ν, 1 ≤ m ν)
-    (W : BoxTreeLink m → SUN N) (e : BoxTreeLink m) :
-    boxTreeGauge hm W (boxShift e.1.1.1 e.1.1.2 e.1.2) =
-      boxTreeGauge hm W e.1.1.1 * W e := by
-  let y' : { y : BoxSite m // y ≠ boxRoot m hm } := boxTreeEndpointEquiv hm e
-  have hy'_val : y'.1 = boxShift e.1.1.1 e.1.1.2 e.1.2 := rfl
-  rw [← hy'_val, boxTreeGauge]
-  simp only [y'.2, ↓reduceDIte]
-  have hsym : (boxTreeEndpointEquiv hm).symm ⟨y'.1, y'.2⟩ = e :=
-    (boxTreeEndpointEquiv hm).left_inv e
-  rw [hsym]
+/-- Disjoint union of all tiles' coordinate-ordered spanning trees on `Link4D L`. -/
+def tileSpanningForest {L : Fin 4 → ℕ} [∀ ν, NeZero (L ν)] {n : ℕ}
+    (hn : 1 ≤ n) (hL : ∀ ν, 2 * n ≤ L ν) : Finset (Link4D L) :=
+  Finset.univ.filter (isTileForestLink hn hL)
 
-theorem boxTreeGauge_mul_tree {N : ℕ} {m : Fin 4 → ℕ} (hm : ∀ ν, 1 ≤ m ν)
-    (W : BoxTreeLink m → SUN N) (e : BoxTreeLink m) :
-    boxTreeGauge hm W e.1.1.1 * W e *
-      (boxTreeGauge hm W (boxShift e.1.1.1 e.1.1.2 e.1.2))⁻¹ = 1 := by
-  rw [boxTreeGauge_boxShift hm W e, mul_inv_cancel]
+/-- Local intra-tile coordinate rank on `Site4D L` certifying `IsRankedForest` for
+`tileSpanningForest`. -/
+def tileSiteRank {L : Fin 4 → ℕ} [∀ ν, NeZero (L ν)] {n : ℕ}
+    (hn : 1 ≤ n) (hL : ∀ ν, 2 * n ≤ L ν) (x : Site4D L) : ℕ :=
+  boxCoordSum ((tileSiteEquiv hn hL).symm x).2
+
+private theorem tileSiteRank_tileSiteEquiv {L : Fin 4 → ℕ} [∀ ν, NeZero (L ν)] {n : ℕ}
+    (hn : 1 ≤ n) (hL : ∀ ν, 2 * n ≤ L ν)
+    (α : TileIdx L n) (y : BoxSite (tileSide L n α)) :
+    tileSiteRank hn hL (tileSiteEquiv hn hL ⟨α, y⟩) = boxCoordSum y := by
+  unfold tileSiteRank
+  rw [(tileSiteEquiv hn hL).symm_apply_apply ⟨α, y⟩]
+
+private theorem eq_inTileLinkEquiv_of_mem_tileSpanningForest
+    {L : Fin 4 → ℕ} [∀ ν, NeZero (L ν)] {n : ℕ}
+    (hn : 1 ≤ n) (hL : ∀ ν, 2 * n ≤ L ν)
+    {e : Link4D L} (he : e ∈ tileSpanningForest hn hL) :
+    ∃ (α : TileIdx L n) (e_t : BoxTreeLink (tileSide L n α)),
+      e = (inTileLinkEquiv hn hL ⟨α, e_t.1⟩).1 := by
+  obtain ⟨hc, ht⟩ := (Finset.mem_filter.mp he).2
+  let q := (inTileLinkEquiv hn hL).symm ⟨e, hc⟩
+  refine ⟨q.1, ⟨q.2, ht⟩, ?_⟩
+  have happ : inTileLinkEquiv hn hL ⟨q.1, q.2⟩ = ⟨e, hc⟩ :=
+    (inTileLinkEquiv hn hL).apply_symm_apply ⟨e, hc⟩
+  exact (congrArg Subtype.val happ).symm
+
+/-- `tileSpanningForest` satisfies the Core `IsRankedForest` gauge-fixing axioms. -/
+theorem isRankedForest_tileSpanningForest {L : Fin 4 → ℕ} [∀ ν, NeZero (L ν)] {n : ℕ}
+    (hn : 1 ≤ n) (hL : ∀ ν, 2 * n ≤ L ν) :
+    IsRankedForest (tileSpanningForest hn hL) (tileSiteRank hn hL) where
+  rank_lt e he := by
+    obtain ⟨α, e_t, rfl⟩ := eq_inTileLinkEquiv_of_mem_tileSpanningForest hn hL he
+    rw [inTileLinkEquiv_coe, embedTileSite_boxShift hn hL α e_t.1.1.1 e_t.1.1.2 e_t.1.2,
+      tileSiteRank_tileSiteEquiv, tileSiteRank_tileSiteEquiv, boxCoordSum_boxShift]
+    omega
+  target_inj e₁ he₁ e₂ he₂ hsh := by
+    obtain ⟨α₁, e₁_t, rfl⟩ := eq_inTileLinkEquiv_of_mem_tileSpanningForest hn hL he₁
+    obtain ⟨α₂, e₂_t, rfl⟩ := eq_inTileLinkEquiv_of_mem_tileSpanningForest hn hL he₂
+    rw [inTileLinkEquiv_coe, inTileLinkEquiv_coe,
+      embedTileSite_boxShift hn hL α₁ e₁_t.1.1.1 e₁_t.1.1.2 e₁_t.1.2,
+      embedTileSite_boxShift hn hL α₂ e₂_t.1.1.1 e₂_t.1.1.2 e₂_t.1.2] at hsh
+    have hpair := (tileSiteEquiv hn hL).injective hsh
+    have hα : α₁ = α₂ := congrArg Sigma.fst hpair
+    subst hα
+    have hbox : boxShift e₁_t.1.1.1 e₁_t.1.1.2 e₁_t.1.2 =
+        boxShift e₂_t.1.1.1 e₂_t.1.1.2 e₂_t.1.2 :=
+      eq_of_heq (Sigma.mk.inj_iff.mp hpair).2
+    have het : e₁_t = e₂_t :=
+      (boxTreeEndpointEquiv (tileSide_pos hn hL α₁)).injective (Subtype.ext hbox)
+    rw [het]
 
 /-- Tree-link configuration tuple across all tiles `α : TileIdx L n`. -/
 abbrev TileTreeCfg (N : ℕ) (L : Fin 4 → ℕ) (n : ℕ) :=
@@ -624,11 +663,6 @@ abbrev CrossCfg (N : ℕ) {L : Fin 4 → ℕ} [∀ ν, NeZero (L ν)] {n : ℕ}
     (hn : 1 ≤ n) (hL : ∀ ν, 2 * n ≤ L ν) :=
   CrossTileLink hn hL → SUN N
 
-/-- Product Haar probability measure on `TileTreeCfg N L n`. -/
-noncomputable def tileTreeHaar (N : ℕ) (L : Fin 4 → ℕ) (n : ℕ) :
-    Measure (TileTreeCfg N L n) :=
-  Measure.pi fun α => Measure.pi fun _ : BoxTreeLink (tileSide L n α) => sunHaar N
-
 /-- Product Haar probability measure on `TileNonTreeCfg N L n`. -/
 noncomputable def tileNonTreeHaar (N : ℕ) (L : Fin 4 → ℕ) (n : ℕ) :
     Measure (TileNonTreeCfg N L n) :=
@@ -640,35 +674,13 @@ noncomputable def crossTileHaar (N : ℕ) {L : Fin 4 → ℕ} [∀ ν, NeZero (L
     Measure (CrossCfg N hn hL) :=
   Measure.pi fun _ : CrossTileLink hn hL => sunHaar N
 
-instance instIsProbabilityMeasureTileTreeHaar (N : ℕ) (L : Fin 4 → ℕ) (n : ℕ) :
-    IsProbabilityMeasure (tileTreeHaar N L n) := by
-  unfold tileTreeHaar; infer_instance
-
 instance instIsProbabilityMeasureTileNonTreeHaar (N : ℕ) (L : Fin 4 → ℕ) (n : ℕ) :
     IsProbabilityMeasure (tileNonTreeHaar N L n) := by
-  unfold tileNonTreeHaar boxTileHaar; infer_instance
-
-instance instIsMulLeftInvariantTileNonTreeHaar (N : ℕ) (L : Fin 4 → ℕ) (n : ℕ) :
-    Measure.IsMulLeftInvariant (tileNonTreeHaar N L n) := by
-  unfold tileNonTreeHaar boxTileHaar; infer_instance
-
-instance instIsMulRightInvariantTileNonTreeHaar (N : ℕ) (L : Fin 4 → ℕ) (n : ℕ) :
-    Measure.IsMulRightInvariant (tileNonTreeHaar N L n) := by
   unfold tileNonTreeHaar boxTileHaar; infer_instance
 
 instance instIsProbabilityMeasureCrossTileHaar (N : ℕ) {L : Fin 4 → ℕ} [∀ ν, NeZero (L ν)]
     {n : ℕ} (hn : 1 ≤ n) (hL : ∀ ν, 2 * n ≤ L ν) :
     IsProbabilityMeasure (crossTileHaar N hn hL) := by
-  unfold crossTileHaar; infer_instance
-
-instance instIsMulLeftInvariantCrossTileHaar (N : ℕ) {L : Fin 4 → ℕ} [∀ ν, NeZero (L ν)]
-    {n : ℕ} (hn : 1 ≤ n) (hL : ∀ ν, 2 * n ≤ L ν) :
-    Measure.IsMulLeftInvariant (crossTileHaar N hn hL) := by
-  unfold crossTileHaar; infer_instance
-
-instance instIsMulRightInvariantCrossTileHaar (N : ℕ) {L : Fin 4 → ℕ} [∀ ν, NeZero (L ν)]
-    {n : ℕ} (hn : 1 ≤ n) (hL : ∀ ν, 2 * n ≤ L ν) :
-    Measure.IsMulRightInvariant (crossTileHaar N hn hL) := by
   unfold crossTileHaar; infer_instance
 
 /-- Reassembles a 4D torus gauge configuration `GaugeConfig N L` from tile tree links `W`,
@@ -761,155 +773,152 @@ theorem assembleConfig_one_inTile {N : ℕ} {L : Fin 4 → ℕ} [∀ ν, NeZero 
     have he : e = e_nt.1 := rfl
     rw [he, assembleConfig_inTile_nonTree, extendTreeOne_nonTree (tileSide L n α) (V α) e_nt]
 
-/-- `assembleConfig` pushes forward `(tileTreeHaar N L n).prod ((tileNonTreeHaar N L n).prod (crossTileHaar N hn hL))`
-to `configHaar N L`. -/
-theorem measurePreserving_assembleConfig {N : ℕ} {L : Fin 4 → ℕ} [∀ ν, NeZero (L ν)] {n : ℕ}
+private def assembleTileChordCfg {N : ℕ} {L : Fin 4 → ℕ} [∀ ν, NeZero (L ν)] {n : ℕ}
+    (hn : 1 ≤ n) (hL : ∀ ν, 2 * n ≤ L ν)
+    (q : TileNonTreeCfg N L n × CrossCfg N hn hL) :
+    ChordLinkSub (tileSpanningForest hn hL) → SUN N :=
+  fun ec => assembleConfig hn hL 1 q.1 q.2 ec.1
+
+private theorem continuous_assembleTileChordCfg {N : ℕ} {L : Fin 4 → ℕ} [∀ ν, NeZero (L ν)]
+    {n : ℕ} (hn : 1 ≤ n) (hL : ∀ ν, 2 * n ≤ L ν) :
+    Continuous (assembleTileChordCfg (N := N) hn hL) :=
+  continuous_pi fun ec =>
+    ((continuous_apply ec.1).comp (continuous_assembleConfig hn hL)).comp
+      (continuous_const.prodMk continuous_id)
+
+private theorem forestChordEmbed_assembleTileChordCfg {N : ℕ} {L : Fin 4 → ℕ}
+    [∀ ν, NeZero (L ν)] {n : ℕ} (hn : 1 ≤ n) (hL : ∀ ν, 2 * n ≤ L ν)
+    (q : TileNonTreeCfg N L n × CrossCfg N hn hL) :
+    forestChordEmbed (tileSpanningForest hn hL) (assembleTileChordCfg hn hL q) =
+      assembleConfig hn hL 1 q.1 q.2 := by
+  funext e
+  by_cases hmem : e ∈ tileSpanningForest hn hL
+  · rw [forestChordEmbed_mem _ _ hmem]
+    obtain ⟨α, e_t, rfl⟩ := eq_inTileLinkEquiv_of_mem_tileSpanningForest hn hL hmem
+    rw [assembleConfig_inTile_tree]
+    rfl
+  · rw [forestChordEmbed_notMem _ _ hmem]
+    rfl
+
+private def tileNonTreeChordEquiv {L : Fin 4 → ℕ} [∀ ν, NeZero (L ν)] {n : ℕ}
     (hn : 1 ≤ n) (hL : ∀ ν, 2 * n ≤ L ν) :
-    MeasurePreserving
-      (fun p : TileTreeCfg N L n × TileNonTreeCfg N L n × CrossCfg N hn hL =>
-        assembleConfig hn hL p.1 p.2.1 p.2.2)
-      ((tileTreeHaar N L n).prod ((tileNonTreeHaar N L n).prod (crossTileHaar N hn hL)))
-      (configHaar N L) := by
-  have hmeas := (continuous_assembleConfig (N := N) hn hL).measurable
+    (Σ α : TileIdx L n, BoxNonTreeLink (tileSide L n α)) ≃
+      { ec : ChordLinkSub (tileSpanningForest hn hL) // ¬ isCrossTileLink hn hL ec.1 } where
+  toFun p :=
+    ⟨⟨(inTileLinkEquiv hn hL ⟨p.1, p.2.1⟩).1, by
+      simp only [InForest, tileSpanningForest, Finset.mem_filter, Finset.mem_univ, true_and,
+        isTileForestLink]
+      rintro ⟨hc, ht⟩
+      have hsym : (inTileLinkEquiv hn hL).symm ⟨(inTileLinkEquiv hn hL ⟨p.1, p.2.1⟩).1, hc⟩ =
+          ⟨p.1, p.2.1⟩ := (inTileLinkEquiv hn hL).left_inv ⟨p.1, p.2.1⟩
+      rw [hsym] at ht
+      exact p.2.2 ht⟩, (inTileLinkEquiv hn hL ⟨p.1, p.2.1⟩).2⟩
+  invFun ec :=
+    let q := (inTileLinkEquiv hn hL).symm ⟨ec.1.1, ec.2⟩
+    ⟨q.1, ⟨q.2, fun ht => ec.1.2 (by
+      simp only [InForest, tileSpanningForest, Finset.mem_filter, Finset.mem_univ, true_and]
+      exact ⟨ec.2, ht⟩)⟩⟩
+  left_inv := by
+    rintro ⟨α, ⟨e_box, hnt⟩⟩
+    dsimp only
+    generalize_proofs hc hnt'
+    have hsym : (inTileLinkEquiv hn hL).symm ⟨(inTileLinkEquiv hn hL ⟨α, e_box⟩).1, hc⟩ =
+        ⟨α, e_box⟩ := (inTileLinkEquiv hn hL).left_inv ⟨α, e_box⟩
+    revert hnt'
+    rw [hsym]
+    intro _
+    rfl
+  right_inv := by
+    rintro ⟨⟨e, hnot⟩, hnc⟩
+    ext1; ext1
+    dsimp only
+    exact congrArg Subtype.val ((inTileLinkEquiv hn hL).apply_symm_apply ⟨e, hnc⟩)
+
+private def crossTileChordEquiv {L : Fin 4 → ℕ} [∀ ν, NeZero (L ν)] {n : ℕ}
+    (hn : 1 ≤ n) (hL : ∀ ν, 2 * n ≤ L ν) :
+    CrossTileLink hn hL ≃
+      { ec : ChordLinkSub (tileSpanningForest hn hL) // isCrossTileLink hn hL ec.1 } where
+  toFun e_c :=
+    ⟨⟨e_c.1, by
+      simp only [InForest, tileSpanningForest, Finset.mem_filter, Finset.mem_univ, true_and,
+        isTileForestLink]
+      rintro ⟨hnc, _⟩
+      exact hnc e_c.2⟩, e_c.2⟩
+  invFun ec := ⟨ec.1.1, ec.2⟩
+  left_inv e_c := by ext1; rfl
+  right_inv ec := by ext1; ext1; rfl
+
+private theorem measurePreserving_assembleTileChordCfg {N : ℕ} {L : Fin 4 → ℕ}
+    [∀ ν, NeZero (L ν)] {n : ℕ} (hn : 1 ≤ n) (hL : ∀ ν, 2 * n ≤ L ν) :
+    MeasurePreserving (assembleTileChordCfg (N := N) hn hL)
+      ((tileNonTreeHaar N L n).prod (crossTileHaar N hn hL))
+      (chordHaar N (tileSpanningForest hn hL)) := by
+  have hmeas := (continuous_assembleTileChordCfg (N := N) hn hL).measurable
   refine ⟨hmeas, ?_⟩
-  unfold configHaar
+  unfold chordHaar
   symm
   refine Measure.pi_eq fun s hs => ?_
   rw [Measure.map_apply hmeas (MeasurableSet.univ_pi hs)]
-  let S_T : Set (TileTreeCfg N L n) :=
-    Set.univ.pi fun α => Set.univ.pi fun e_t : BoxTreeLink (tileSide L n α) =>
-      s (inTileLinkEquiv hn hL ⟨α, e_t.1⟩).1
   let S_NT : Set (TileNonTreeCfg N L n) :=
     Set.univ.pi fun α => Set.univ.pi fun e_nt : BoxNonTreeLink (tileSide L n α) =>
-      s (inTileLinkEquiv hn hL ⟨α, e_nt.1⟩).1
+      s ((tileNonTreeChordEquiv hn hL ⟨α, e_nt⟩).1)
   let S_C : Set (CrossCfg N hn hL) :=
-    Set.univ.pi fun e_c : CrossTileLink hn hL => s e_c.1
-  have hpre :
-      (fun p : TileTreeCfg N L n × TileNonTreeCfg N L n × CrossCfg N hn hL =>
-        assembleConfig hn hL p.1 p.2.1 p.2.2) ⁻¹' (Set.univ.pi s) =
-        S_T ×ˢ (S_NT ×ˢ S_C) := by
-    ext ⟨W, V, V_cross⟩
+    Set.univ.pi fun e_c : CrossTileLink hn hL =>
+      s ((crossTileChordEquiv hn hL e_c).1)
+  have hpre : assembleTileChordCfg (N := N) hn hL ⁻¹' (Set.univ.pi s) = S_NT ×ˢ S_C := by
+    ext ⟨V, V_cross⟩
     simp only [Set.mem_preimage, Set.mem_pi, Set.mem_univ, forall_true_left,
-      Set.mem_prod, S_T, S_NT, S_C]
+      Set.mem_prod, S_NT, S_C]
     constructor
     · intro h
-      refine ⟨fun α e_t => ?_, fun α e_nt => ?_, fun e_c => ?_⟩
-      · simpa only [assembleConfig_inTile_tree] using h (inTileLinkEquiv hn hL ⟨α, e_t.1⟩).1
-      · simpa only [assembleConfig_inTile_nonTree] using h (inTileLinkEquiv hn hL ⟨α, e_nt.1⟩).1
-      · simpa only [assembleConfig_cross] using h e_c.1
-    · rintro ⟨hT, hNT, hC⟩ e
-      by_cases hc : isCrossTileLink hn hL e
-      · let e_c : CrossTileLink hn hL := ⟨e, hc⟩
-        have he : e = e_c.1 := rfl
-        rw [he, assembleConfig_cross]
-        exact hC e_c
-      · obtain ⟨⟨α, e_box⟩, hαe⟩ := (inTileLinkEquiv hn hL).surjective ⟨e, hc⟩
-        have he_eq : e = (inTileLinkEquiv hn hL ⟨α, e_box⟩).1 :=
-          (congrArg Subtype.val hαe).symm
-        rw [he_eq]
-        by_cases ht : isBoxTreeLink e_box
-        · let e_t : BoxTreeLink (tileSide L n α) := ⟨e_box, ht⟩
-          have heb : e_box = e_t.1 := rfl
-          rw [heb, assembleConfig_inTile_tree]
-          exact hT α e_t
-        · let e_nt : BoxNonTreeLink (tileSide L n α) := ⟨e_box, ht⟩
-          have heb : e_box = e_nt.1 := rfl
-          rw [heb, assembleConfig_inTile_nonTree]
-          exact hNT α e_nt
-  rw [hpre, Measure.prod_prod, Measure.prod_prod]
-  unfold tileTreeHaar tileNonTreeHaar boxTileHaar crossTileHaar
-  dsimp only [S_T, S_NT, S_C]
-  rw [Measure.pi_pi, Measure.pi_pi, Measure.pi_pi]
+      refine ⟨fun α e_nt => ?_, fun e_c => ?_⟩
+      · simpa only [assembleTileChordCfg, tileNonTreeChordEquiv, Equiv.coe_fn_mk,
+          assembleConfig_inTile_nonTree] using h (tileNonTreeChordEquiv hn hL ⟨α, e_nt⟩).1
+      · simpa only [assembleTileChordCfg, crossTileChordEquiv, Equiv.coe_fn_mk,
+          assembleConfig_cross] using h (crossTileChordEquiv hn hL e_c).1
+    · rintro ⟨hNT, hC⟩ ec
+      by_cases hc : isCrossTileLink hn hL ec.1
+      · let ec_c : { ec : ChordLinkSub (tileSpanningForest hn hL) //
+            isCrossTileLink hn hL ec.1 } := ⟨ec, hc⟩
+        have heq : ec = (crossTileChordEquiv hn hL ((crossTileChordEquiv hn hL).symm ec_c)).1 :=
+          congrArg Subtype.val ((crossTileChordEquiv hn hL).apply_symm_apply ec_c).symm
+        rw [heq]
+        simpa only [assembleTileChordCfg, crossTileChordEquiv, Equiv.coe_fn_mk,
+          assembleConfig_cross] using hC ((crossTileChordEquiv hn hL).symm ec_c)
+      · let ec_nt : { ec : ChordLinkSub (tileSpanningForest hn hL) //
+            ¬ isCrossTileLink hn hL ec.1 } := ⟨ec, hc⟩
+        have heq : ec = (tileNonTreeChordEquiv hn hL
+            ((tileNonTreeChordEquiv hn hL).symm ec_nt)).1 :=
+          congrArg Subtype.val ((tileNonTreeChordEquiv hn hL).apply_symm_apply ec_nt).symm
+        rw [heq]
+        rcases hsym : (tileNonTreeChordEquiv hn hL).symm ec_nt with ⟨α, e_nt⟩
+        simpa only [assembleTileChordCfg, tileNonTreeChordEquiv, Equiv.coe_fn_mk,
+          assembleConfig_inTile_nonTree] using hNT α e_nt
+  rw [hpre, Measure.prod_prod]
+  unfold tileNonTreeHaar boxTileHaar crossTileHaar
+  dsimp only [S_NT, S_C]
+  rw [Measure.pi_pi, Measure.pi_pi]
   simp_rw [Measure.pi_pi]
-  have htile_prod : ∀ α : TileIdx L n,
-      (∏ e_t : BoxTreeLink (tileSide L n α),
-          sunHaar N (s (inTileLinkEquiv hn hL ⟨α, e_t.1⟩).1)) *
-        (∏ e_nt : BoxNonTreeLink (tileSide L n α),
-          sunHaar N (s (inTileLinkEquiv hn hL ⟨α, e_nt.1⟩).1)) =
-        ∏ e : BoxLink (tileSide L n α),
-          sunHaar N (s (inTileLinkEquiv hn hL ⟨α, e⟩).1) := by
-    intro α
-    exact Fintype.prod_subtype_mul_prod_subtype
-      (p := fun e : BoxLink (tileSide L n α) => isBoxTreeLink e)
-      (f := fun e : BoxLink (tileSide L n α) => sunHaar N (s (inTileLinkEquiv hn hL ⟨α, e⟩).1))
-  rw [← mul_assoc, ← Finset.prod_mul_distrib]
-  simp_rw [htile_prod]
-  have hsigma : (∏ α : TileIdx L n, ∏ e : BoxLink (tileSide L n α),
-      sunHaar N (s (inTileLinkEquiv hn hL ⟨α, e⟩).1)) =
-      ∏ q : { e : Link4D L // ¬ isCrossTileLink hn hL e }, sunHaar N (s q.1) := by
-    rw [← Fintype.prod_sigma (f := fun p : Σ α : TileIdx L n, BoxLink (tileSide L n α) =>
-      sunHaar N (s (inTileLinkEquiv hn hL p).1))]
-    exact Fintype.prod_equiv (inTileLinkEquiv hn hL) _ _ fun _ => rfl
-  rw [hsigma, mul_comm]
-  exact Fintype.prod_subtype_mul_prod_subtype (p := fun e : Link4D L => isCrossTileLink hn hL e)
-    (f := fun e => sunHaar N (s e))
-
-/-- Global spanning-forest gauge field `g_W : Site4D L → SUN N` defined independently on each tile
-from its tree links `W α`. -/
-def forestGauge {N : ℕ} {L : Fin 4 → ℕ} [∀ ν, NeZero (L ν)] {n : ℕ}
-    (hn : 1 ≤ n) (hL : ∀ ν, 2 * n ≤ L ν)
-    (W : TileTreeCfg N L n) (x : Site4D L) : SUN N :=
-  let p := (tileSiteEquiv hn hL).symm x
-  boxTreeGauge (tileSide_pos hn hL p.1) (W p.1) p.2
-
-theorem forestGauge_tileSiteEquiv {N : ℕ} {L : Fin 4 → ℕ} [∀ ν, NeZero (L ν)] {n : ℕ}
-    (hn : 1 ≤ n) (hL : ∀ ν, 2 * n ≤ L ν)
-    (W : TileTreeCfg N L n) (α : TileIdx L n) (y : BoxSite (tileSide L n α)) :
-    forestGauge hn hL W (tileSiteEquiv hn hL ⟨α, y⟩) =
-      boxTreeGauge (tileSide_pos hn hL α) (W α) y := by
-  have hAux : ∀ p : Σ α' : TileIdx L n, BoxSite (tileSide L n α'),
-      p = ⟨α, y⟩ →
-      boxTreeGauge (tileSide_pos hn hL p.1) (W p.1) p.2 =
-        boxTreeGauge (tileSide_pos hn hL α) (W α) y := by
-    rintro _ rfl; rfl
-  exact hAux ((tileSiteEquiv hn hL).symm (tileSiteEquiv hn hL ⟨α, y⟩))
-    (Equiv.symm_apply_apply _ _)
-
-theorem gaugeTransform_forestGauge_assembleConfig {N : ℕ} {L : Fin 4 → ℕ} [∀ ν, NeZero (L ν)]
-    {n : ℕ} (hn : 1 ≤ n) (hL : ∀ ν, 2 * n ≤ L ν)
-    (W : TileTreeCfg N L n) (V : TileNonTreeCfg N L n) (V_cross : CrossCfg N hn hL) :
-    let g := forestGauge hn hL W
-    let gL_NT : TileNonTreeCfg N L n := fun α e => g (inTileLinkEquiv hn hL ⟨α, e.1⟩).1.1
-    let gR_NT : TileNonTreeCfg N L n := fun α e =>
-      (g (shiftSite (inTileLinkEquiv hn hL ⟨α, e.1⟩).1.1
-        (inTileLinkEquiv hn hL ⟨α, e.1⟩).1.2))⁻¹
-    let gL_C : CrossCfg N hn hL := fun e_c => g e_c.1.1
-    let gR_C : CrossCfg N hn hL := fun e_c => (g (shiftSite e_c.1.1 e_c.1.2))⁻¹
-    gaugeTransform g (assembleConfig hn hL W V V_cross) =
-      assembleConfig hn hL 1 (gL_NT * V * gR_NT) (gL_C * V_cross * gR_C) := by
-  intro g gL_NT gR_NT gL_C gR_C
-  funext e
-  by_cases hc : isCrossTileLink hn hL e
-  · have he : e = (⟨e, hc⟩ : CrossTileLink hn hL).1 := rfl
-    rw [he, assembleConfig_cross]
-    unfold gaugeTransform
-    rw [assembleConfig_cross]
-    rfl
-  · obtain ⟨⟨α, e_box⟩, hαe⟩ := (inTileLinkEquiv hn hL).surjective ⟨e, hc⟩
-    have he_eq : e = (inTileLinkEquiv hn hL ⟨α, e_box⟩).1 :=
-      (congrArg Subtype.val hαe).symm
-    rw [he_eq]
-    by_cases ht : isBoxTreeLink e_box
-    · let e_t : BoxTreeLink (tileSide L n α) := ⟨e_box, ht⟩
-      have heb : e_box = e_t.1 := rfl
-      rw [heb, assembleConfig_inTile_tree]
-      unfold gaugeTransform
-      rw [assembleConfig_inTile_tree, inTileLinkEquiv_coe]
-      dsimp only [g]
-      rw [embedTileSite_boxShift hn hL α e_t.1.1.1 e_t.1.1.2 e_t.1.2,
-        forestGauge_tileSiteEquiv, forestGauge_tileSiteEquiv]
-      exact boxTreeGauge_mul_tree (tileSide_pos hn hL α) (W α) e_t
-    · let e_nt : BoxNonTreeLink (tileSide L n α) := ⟨e_box, ht⟩
-      have heb : e_box = e_nt.1 := rfl
-      rw [heb, assembleConfig_inTile_nonTree]
-      unfold gaugeTransform
-      rw [assembleConfig_inTile_nonTree]
-      rfl
+  have hsigma : (∏ α : TileIdx L n, ∏ e_nt : BoxNonTreeLink (tileSide L n α),
+      sunHaar N (s (tileNonTreeChordEquiv hn hL ⟨α, e_nt⟩).1)) =
+      ∏ q : { ec : ChordLinkSub (tileSpanningForest hn hL) // ¬ isCrossTileLink hn hL ec.1 },
+        sunHaar N (s q.1) := by
+    rw [← Fintype.prod_sigma (f := fun p : Σ α : TileIdx L n, BoxNonTreeLink (tileSide L n α) =>
+      sunHaar N (s (tileNonTreeChordEquiv hn hL p).1))]
+    exact Fintype.prod_equiv (tileNonTreeChordEquiv hn hL) _ _ fun _ => rfl
+  have hcross : (∏ e_c : CrossTileLink hn hL,
+      sunHaar N (s (crossTileChordEquiv hn hL e_c).1)) =
+      ∏ q : { ec : ChordLinkSub (tileSpanningForest hn hL) // isCrossTileLink hn hL ec.1 },
+        sunHaar N (s q.1) :=
+    Fintype.prod_equiv (crossTileChordEquiv hn hL) _ _ fun _ => rfl
+  rw [hsigma, hcross, mul_comm]
+  exact Fintype.prod_subtype_mul_prod_subtype
+    (p := fun ec : ChordLinkSub (tileSpanningForest hn hL) => isCrossTileLink hn hL ec.1)
+    (f := fun ec => sunHaar N (s ec))
 
 /-- **Spanning-Forest Gauge-Fixing Integral Reduction**:
-For every continuous gauge-invariant observable `Φ : GaugeConfig N L → ℝ`
-(`∀ g U, Φ (gaugeTransform g U) = Φ U`), integrating `Φ` against `configHaar N L` reduces to
-integrating `Φ (assembleConfig hn hL 1 V V_cross)` over `(tileNonTreeHaar N L n) × (crossTileHaar N hn hL)`. -/
+Derived directly from `TruthMines.Core.MeasureTheory.GaugeTheory.integral_configHaar_eq_chordHaar`
+applied to `isRankedForest_tileSpanningForest hn hL`. -/
 theorem integral_configHaar_of_gaugeInvariant {N : ℕ} {L : Fin 4 → ℕ} [∀ ν, NeZero (L ν)]
     {n : ℕ} (hn : 1 ≤ n) (hL : ∀ ν, 2 * n ≤ L ν)
     {Φ : GaugeConfig N L → ℝ} (hΦ_cont : Continuous Φ)
@@ -917,66 +926,23 @@ theorem integral_configHaar_of_gaugeInvariant {N : ℕ} {L : Fin 4 → ℕ} [∀
     (∫ U, Φ U ∂(configHaar N L)) =
       ∫ V, (∫ V_cross, Φ (assembleConfig hn hL 1 V V_cross) ∂(crossTileHaar N hn hL))
         ∂(tileNonTreeHaar N L n) := by
-  have hmp := measurePreserving_assembleConfig (N := N) hn hL
-  let H : TileTreeCfg N L n × TileNonTreeCfg N L n × CrossCfg N hn hL → ℝ :=
-    fun p => Φ (assembleConfig hn hL p.1 p.2.1 p.2.2)
-  have hH_cont : Continuous H := hΦ_cont.comp (continuous_assembleConfig hn hL)
-  have hH_int : Integrable H
-      ((tileTreeHaar N L n).prod ((tileNonTreeHaar N L n).prod (crossTileHaar N hn hL))) :=
-    hH_cont.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+  have hΦ_int : Integrable Φ (configHaar N L) :=
+    hΦ_cont.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+  rw [integral_configHaar_eq_chordHaar (isRankedForest_tileSpanningForest hn hL) hΦ_int hΦ_inv]
+  have hmp := measurePreserving_assembleTileChordCfg (N := N) hn hL
+  have hG_cont : Continuous (fun uC : ChordLinkSub (tileSpanningForest hn hL) → SUN N =>
+      Φ (forestChordEmbed (tileSpanningForest hn hL) uC)) :=
+    hΦ_cont.comp (continuous_forestChordEmbed _)
   rw [← hmp.map_eq,
-    integral_map (continuous_assembleConfig hn hL).aemeasurable hΦ_cont.aestronglyMeasurable]
-  change (∫ p, H p ∂((tileTreeHaar N L n).prod
-    ((tileNonTreeHaar N L n).prod (crossTileHaar N hn hL)))) = _
-  rw [MeasureTheory.integral_prod H hH_int]
-  have hW_const : ∀ W : TileTreeCfg N L n,
-      (∫ q : TileNonTreeCfg N L n × CrossCfg N hn hL, H (W, q)
-        ∂((tileNonTreeHaar N L n).prod (crossTileHaar N hn hL))) =
-      ∫ V, (∫ V_cross, Φ (assembleConfig hn hL 1 V V_cross) ∂(crossTileHaar N hn hL))
-        ∂(tileNonTreeHaar N L n) := by
-    intro W
-    have hHW_cont : Continuous (fun q : TileNonTreeCfg N L n × CrossCfg N hn hL => H (W, q)) :=
-      hH_cont.comp (continuous_const.prodMk continuous_id)
-    have hHW_int : Integrable (fun q : TileNonTreeCfg N L n × CrossCfg N hn hL => H (W, q))
-        ((tileNonTreeHaar N L n).prod (crossTileHaar N hn hL)) :=
-      hHW_cont.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
-    rw [MeasureTheory.integral_prod _ hHW_int]
-    let g := forestGauge hn hL W
-    let gL_NT : TileNonTreeCfg N L n := fun α e => g (inTileLinkEquiv hn hL ⟨α, e.1⟩).1.1
-    let gR_NT : TileNonTreeCfg N L n := fun α e =>
-      (g (shiftSite (inTileLinkEquiv hn hL ⟨α, e.1⟩).1.1
-        (inTileLinkEquiv hn hL ⟨α, e.1⟩).1.2))⁻¹
-    let gL_C : CrossCfg N hn hL := fun e_c => g e_c.1.1
-    let gR_C : CrossCfg N hn hL := fun e_c => (g (shiftSite e_c.1.1 e_c.1.2))⁻¹
-    have hpt : ∀ (V : TileNonTreeCfg N L n) (V_cross : CrossCfg N hn hL),
-        H (W, (V, V_cross)) =
-          Φ (assembleConfig hn hL 1 (gL_NT * V * gR_NT) (gL_C * V_cross * gR_C)) := by
-      intro V V_cross
-      dsimp only [H]
-      rw [← hΦ_inv g (assembleConfig hn hL W V V_cross),
-        gaugeTransform_forestGauge_assembleConfig hn hL W V V_cross]
-    simp_rw [hpt]
-    have hinner : ∀ V : TileNonTreeCfg N L n,
-        (∫ V_cross, Φ (assembleConfig hn hL 1 (gL_NT * V * gR_NT) (gL_C * V_cross * gR_C))
-          ∂(crossTileHaar N hn hL)) =
-        ∫ V_cross, Φ (assembleConfig hn hL 1 (gL_NT * V * gR_NT) V_cross)
-          ∂(crossTileHaar N hn hL) := by
-      intro V
-      let fC : CrossCfg N hn hL → ℝ :=
-        fun V_cross => Φ (assembleConfig hn hL 1 (gL_NT * V * gR_NT) V_cross)
-      change (∫ V_cross, (fun U_c => fC (U_c * gR_C)) (gL_C * V_cross)
-        ∂(crossTileHaar N hn hL)) = ∫ V_cross, fC V_cross ∂(crossTileHaar N hn hL)
-      rw [integral_mul_left_eq_self (μ := crossTileHaar N hn hL) (fun U_c => fC (U_c * gR_C)) gL_C,
-        integral_mul_right_eq_self (μ := crossTileHaar N hn hL) fC gR_C]
-    simp_rw [hinner]
-    let fNT : TileNonTreeCfg N L n → ℝ :=
-      fun V => ∫ V_cross, Φ (assembleConfig hn hL 1 V V_cross) ∂(crossTileHaar N hn hL)
-    change (∫ V, (fun U_nt => fNT (U_nt * gR_NT)) (gL_NT * V)
-      ∂(tileNonTreeHaar N L n)) = ∫ V, fNT V ∂(tileNonTreeHaar N L n)
-    rw [integral_mul_left_eq_self (μ := tileNonTreeHaar N L n) (fun U_nt => fNT (U_nt * gR_NT)) gL_NT,
-      integral_mul_right_eq_self (μ := tileNonTreeHaar N L n) fNT gR_NT]
-  simp_rw [hW_const]
-  simp [Measure.real, measure_univ]
+    integral_map (continuous_assembleTileChordCfg hn hL).aemeasurable hG_cont.aestronglyMeasurable]
+  simp_rw [forestChordEmbed_assembleTileChordCfg hn hL]
+  have hprod_int : Integrable (fun q : TileNonTreeCfg N L n × CrossCfg N hn hL =>
+      Φ (assembleConfig hn hL 1 q.1 q.2))
+      ((tileNonTreeHaar N L n).prod (crossTileHaar N hn hL)) :=
+    (hΦ_cont.comp ((continuous_assembleConfig hn hL).comp
+      (continuous_const.prodMk continuous_id))).integrable_of_hasCompactSupport
+      (HasCompactSupport.of_compactSpace _)
+  exact MeasureTheory.integral_prod _ hprod_int
 
 /-- Cross-tile Wilson action sum over `CrossPlaquette hn hL` on the forest-gauged configuration
 `assembleConfig hn hL 1 V V_cross`. -/
@@ -1172,14 +1138,14 @@ theorem crossAction_le_on_surfBall {N : ℕ} (hN : 2 ≤ N) {L : Fin 4 → ℕ} 
       (hface_shift μ ν (ne_of_lt hμν) hend)
     have he3 := link_hsNormSq_le_of_surfBall hβ_pos hn hL hV_surf hVc_ball (shiftSite x ν, μ)
       (hface_shift ν μ (ne_of_gt hμν) hend.symm)
-    have h4 := hsNormSq_fourLink_holonomy_sub_one_le he1 he2 he3 he4
+    have h4 := TruthMines.Core.hsNormSq_fourLink_holonomy_sub_one_le he1 he2 he3 he4
     have hhol_le : TruthMines.Core.hsNormSq
         (((plaquetteHolonomy U ⟨(x, μ, ν), hμν⟩ : SUN N) : Matrix (Fin N) (Fin N) ℂ) - 1) ≤
         16 / β := by
       unfold plaquetteHolonomy
       dsimp only [U]
       simpa only [mul_one_div] using h4
-    have hunit := unitary_hsNormSq_sub_one_eq_two_mul_defect
+    have hunit := TruthMines.Core.unitary_hsNormSq_sub_one_eq_two_mul_defect
       (Matrix.mem_specialUnitaryGroup_iff.mp (plaquetteHolonomy U ⟨(x, μ, ν), hμν⟩).2).1
     rw [hunit] at hhol_le
     have hdef_eq : β * (1 - ((plaquetteHolonomy U ⟨(x, μ, ν), hμν⟩).1.trace.re) / (N : ℝ)) =
@@ -1447,6 +1413,71 @@ theorem integral_tileProdProbMeasure (N : ℕ) (L : Fin 4 → ℕ) (n : ℕ) (β
           ∂(tileNonTreeHaar N L n)) / Z_prod :=
           integral_div Z_prod _
 
+private theorem partitionFunction_forest_eq {N : ℕ} {L : Fin 4 → ℕ}
+    [∀ ν, NeZero (L ν)] {n : ℕ} (hn : 1 ≤ n) (hL : ∀ ν, 2 * n ≤ L ν) (β : ℝ) :
+    partitionFunction N L β =
+      ∫ V, (∏ α : TileIdx L n, Real.exp (-boxTileAction β (tileSide L n α) (V α))) *
+        (∫ V_cross, Real.exp (-crossAction β hn hL V V_cross) ∂(crossTileHaar N hn hL))
+        ∂(tileNonTreeHaar N L n) := by
+  unfold partitionFunction
+  rw [integral_configHaar_of_gaugeInvariant hn hL (continuous_boltzmannWeight β)
+    (fun g U => by unfold boltzmannWeight; rw [wilsonAction_gaugeTransform])]
+  refine integral_congr_ae (Eventually.of_forall fun V => ?_)
+  have hpt : ∀ V_cross : CrossCfg N hn hL,
+      boltzmannWeight β (assembleConfig hn hL 1 V V_cross) =
+        (∏ α : TileIdx L n, Real.exp (-boxTileAction β (tileSide L n α) (V α))) *
+          Real.exp (-crossAction β hn hL V V_cross) := by
+    intro V_cross
+    unfold boltzmannWeight
+    rw [wilsonAction_assembleConfig_one β hn hL V V_cross, neg_add, Real.exp_add,
+      ← Real.exp_sum, ← Finset.sum_neg_distrib]
+  simp_rw [hpt]
+  exact integral_const_mul _ _
+
+private theorem crossTileBoltzmann_integral_le_one {N : ℕ} {L : Fin 4 → ℕ}
+    [∀ ν, NeZero (L ν)] {n : ℕ} (hn : 1 ≤ n) (hL : ∀ ν, 2 * n ≤ L ν)
+    (hN : 1 ≤ N) {β : ℝ} (hβ : 0 ≤ β) (V : TileNonTreeCfg N L n) :
+    (∫ W, Real.exp (-crossAction β hn hL V W) ∂(crossTileHaar N hn hL)) ≤ 1 := by
+  have hcont : Continuous (fun W => Real.exp (-crossAction β hn hL V W)) :=
+    Real.continuous_exp.comp
+      (((continuous_crossAction β hn hL).comp (continuous_const.prodMk continuous_id)).neg)
+  calc
+    _ ≤ ∫ _W, (1 : ℝ) ∂(crossTileHaar N hn hL) :=
+      integral_mono (hcont.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))
+        (integrable_const 1) fun W =>
+          Real.exp_le_one_iff.mpr (neg_nonpos.mpr (crossAction_nonneg hN hβ hn hL V W))
+    _ = 1 := by simp [Measure.real, measure_univ]
+
+/-- Removing the nonnegative boundary interaction gives a volume-uniform
+upper bound by the product of full, forest-gauge Wilson tile partitions. -/
+theorem partitionFunction_le_tileProduct {N : ℕ} {L : Fin 4 → ℕ}
+    [∀ ν, NeZero (L ν)] {n : ℕ} (hn : 1 ≤ n) (hL : ∀ ν, 2 * n ≤ L ν)
+    (hN : 1 ≤ N) {β : ℝ} (hβ : 0 ≤ β) :
+    partitionFunction N L β ≤ ∏ α : TileIdx L n, boxTilePartFn N (tileSide L n α) β := by
+  let f (α : TileIdx L n) (v : BoxNonTreeLink (tileSide L n α) → SUN N) :=
+    Real.exp (-boxTileAction β (tileSide L n α) v)
+  let F (V : TileNonTreeCfg N L n) := ∏ α : TileIdx L n, f α (V α)
+  let G (V : TileNonTreeCfg N L n) :=
+    ∫ W, Real.exp (-crossAction β hn hL V W) ∂(crossTileHaar N hn hL)
+  have hf (α : TileIdx L n) : Continuous (f α) :=
+    Real.continuous_exp.comp (continuous_boxTileAction β (tileSide L n α)).neg
+  have hP : (∫ V, F V ∂(tileNonTreeHaar N L n)) =
+      ∏ α : TileIdx L n, boxTilePartFn N (tileSide L n α) β := by
+    unfold F tileNonTreeHaar
+    exact integral_finset_prod_pi _ f (fun α => (hf α).measurable) Finset.univ
+  have hFi : Integrable F (tileNonTreeHaar N L n) :=
+    (continuous_finsetProd Finset.univ fun α _ =>
+      (hf α).comp (continuous_apply α)).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+  have hF₀ (V : TileNonTreeCfg N L n) : 0 ≤ F V :=
+    Finset.prod_nonneg fun _ _ => (Real.exp_pos _).le
+  rw [partitionFunction_forest_eq hn hL, ← hP]
+  change (∫ V, F V * G V ∂(tileNonTreeHaar N L n)) ≤ _
+  exact integral_mono_of_nonneg
+    (Eventually.of_forall fun V => mul_nonneg (hF₀ V) (integral_nonneg fun _ => (Real.exp_pos _).le))
+    hFi (Eventually.of_forall fun V =>
+      (mul_le_mul_of_nonneg_left (crossTileBoltzmann_integral_le_one hn hL hN hβ V) (hF₀ V)).trans_eq
+        (mul_one _))
+
 /-- **Torus-to-Product-Tile Partition Function Ratio Upper Bound**:
 `(∏_α boxTilePartFn N (tileSide L n α) β) / partitionFunction N L β ≤
   Real.exp ((288 * D + 1030) * n³ * (log β) * card(TileIdx L n))`. -/
@@ -1472,25 +1503,7 @@ theorem torusPartRatio_le {N : ℕ} (hN : 2 ≤ N)
   have hlog_gt1 : 1 < Real.log β := (Real.log_exp 1) ▸ Real.log_lt_log (Real.exp_pos 1) hβ_e
   have hlog_nn : 0 ≤ Real.log β := le_of_lt (lt_trans zero_lt_one hlog_gt1)
   have hD_nn : 0 ≤ D := Nat.cast_nonneg _
-  -- Step 1: Forest-gauged representation of partitionFunction N L β
-  have hZ_eq : partitionFunction N L β =
-      ∫ V, (∏ α : TileIdx L n, Real.exp (-boxTileAction β (tileSide L n α) (V α))) *
-        (∫ V_cross, Real.exp (-crossAction β hn1 hL V V_cross) ∂(crossTileHaar N hn1 hL))
-        ∂(tileNonTreeHaar N L n) := by
-    unfold partitionFunction
-    rw [integral_configHaar_of_gaugeInvariant hn1 hL (continuous_boltzmannWeight β)
-      (fun g U => by unfold boltzmannWeight; rw [wilsonAction_gaugeTransform])]
-    refine integral_congr_ae (Eventually.of_forall fun V => ?_)
-    have hpt : ∀ V_cross : CrossCfg N hn1 hL,
-        boltzmannWeight β (assembleConfig hn1 hL 1 V V_cross) =
-          (∏ α : TileIdx L n, Real.exp (-boxTileAction β (tileSide L n α) (V α))) *
-            Real.exp (-crossAction β hn1 hL V V_cross) := by
-      intro V_cross
-      unfold boltzmannWeight
-      rw [wilsonAction_assembleConfig_one β hn1 hL V V_cross, neg_add, Real.exp_add,
-        ← Real.exp_sum, ← Finset.sum_neg_distrib]
-    simp_rw [hpt]
-    exact integral_const_mul _ _
+  have hZ_eq := partitionFunction_forest_eq (N := N) hn1 hL β
   -- Step 2: Lower bound inner cross-tile integral for V ∈ S_surf
   let S_surf : Set (TileNonTreeCfg N L n) :=
     Set.univ.pi fun α => boxSurfSet N (tileSide L n α) β
@@ -1793,22 +1806,8 @@ theorem exists_goodTile_marginal_kl_le {N : ℕ} (hN : 2 ≤ N)
   have hR_nn : ∀ V, 0 ≤ R V := fun V => le_of_lt (hR_pos V)
   have hR_le_M : ∀ V, R V ≤ M_part := by
     intro V
-    dsimp only [R]
-    have hcont_c : Continuous (fun V_cross => Real.exp (-crossAction β hn1 hL V V_cross)) :=
-      Real.continuous_exp.comp
-        (((continuous_crossAction β hn1 hL).comp (continuous_const.prodMk continuous_id)).neg)
-    have hint_le1 : (∫ V_cross, Real.exp (-crossAction β hn1 hL V V_cross)
-        ∂(crossTileHaar N hn1 hL)) ≤ 1 := by
-      calc
-        (∫ V_cross, Real.exp (-crossAction β hn1 hL V V_cross) ∂(crossTileHaar N hn1 hL))
-            ≤ ∫ _V_cross, (1 : ℝ) ∂(crossTileHaar N hn1 hL) := by
-              refine integral_mono
-                (hcont_c.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))
-                (integrable_const 1) fun V_cross => Real.exp_le_one_iff.mpr ?_
-              have hca := crossAction_nonneg hN1 (le_of_lt hβ_pos) hn1 hL V V_cross
-              linarith only [hca]
-        _ = 1 := by simp [Measure.real, measure_univ]
-    simpa only [mul_one] using mul_le_mul_of_nonneg_left hint_le1 (le_of_lt hMpart_pos)
+    simpa only [R, mul_one] using mul_le_mul_of_nonneg_left
+      (crossTileBoltzmann_integral_le_one hn1 hL hN1 hβ_pos.le V) hMpart_pos.le
   -- Master expectation bridge for gauge-invariant observables independent of V_cross
   have hexp_R : ∀ (Ψ : GaugeConfig N L → ℝ) (F : TileNonTreeCfg N L n → ℝ),
       Continuous Ψ → Continuous F →
@@ -2072,117 +2071,6 @@ theorem exists_goodTile_marginal_kl_le {N : ℕ} (hN : 2 ≤ N)
 
 /-! ## Section 4: 4D Torus Translation Invariance and Mesoscopic Plaquette Covariance Lower Bound -/
 
-/-- 4D torus link translation `(x, μ) ↦ (x + a, μ)` by `a : Site4D L`. -/
-def translateLinkEquiv {L : Fin 4 → ℕ} (a : Site4D L) : Link4D L ≃ Link4D L where
-  toFun e := (e.1 + a, e.2)
-  invFun e := (e.1 - a, e.2)
-  left_inv e := by ext <;> simp
-  right_inv e := by ext <;> simp
-
-/-- 4D torus plaquette translation `(x, μ, ν) ↦ (x + a, μ, ν)` by `a : Site4D L`. -/
-def translatePlaquetteEquiv {L : Fin 4 → ℕ} (a : Site4D L) : Plaquette4D L ≃ Plaquette4D L where
-  toFun p := ⟨(p.1.1 + a, p.1.2), p.2⟩
-  invFun p := ⟨(p.1.1 - a, p.1.2), p.2⟩
-  left_inv p := by
-    apply Subtype.ext
-    rcases p with ⟨⟨x, μ, ν⟩, _⟩
-    simp
-  right_inv p := by
-    apply Subtype.ext
-    rcases p with ⟨⟨x, μ, ν⟩, _⟩
-    simp
-
-/-- 4D torus gauge-field shift `(translateConfig a U)(x, μ) = U(x + a, μ)`. -/
-def translateConfig {N : ℕ} {L : Fin 4 → ℕ} (a : Site4D L) (U : GaugeConfig N L) :
-    GaugeConfig N L :=
-  fun e => U (translateLinkEquiv a e)
-
-theorem continuous_translateConfig {N : ℕ} {L : Fin 4 → ℕ} (a : Site4D L) :
-    Continuous (translateConfig (N := N) a) :=
-  continuous_pi fun e => continuous_apply (translateLinkEquiv a e)
-
-theorem shiftSite_add {L : Fin 4 → ℕ} (x a : Site4D L) (μ : Fin 4) :
-    shiftSite x μ + a = shiftSite (x + a) μ := by
-  funext ν
-  unfold shiftSite
-  by_cases hν : ν = μ
-  · subst hν
-    simp [add_right_comm]
-  · simp [Function.update_of_ne hν]
-
-@[simp] theorem translateLinkEquiv_apply {L : Fin 4 → ℕ} (a : Site4D L) (e : Link4D L) :
-    translateLinkEquiv a e = (e.1 + a, e.2) := rfl
-
-@[simp] theorem translatePlaquetteEquiv_mk {L : Fin 4 → ℕ} (a : Site4D L)
-    (x : Site4D L) (μ ν : Fin 4) (h : μ < ν) :
-    translatePlaquetteEquiv a ⟨(x, (μ, ν)), h⟩ = ⟨(x + a, (μ, ν)), h⟩ := rfl
-
-theorem plaquetteHolonomy_translateConfig {N : ℕ} {L : Fin 4 → ℕ}
-    (a : Site4D L) (U : GaugeConfig N L) (p : Plaquette4D L) :
-    plaquetteHolonomy (translateConfig a U) p =
-      plaquetteHolonomy U (translatePlaquetteEquiv a p) := by
-  rcases p with ⟨⟨x, μ, ν⟩, hμν⟩
-  rw [translatePlaquetteEquiv_mk]
-  unfold plaquetteHolonomy translateConfig
-  simp only [translateLinkEquiv_apply]
-  rw [shiftSite_add x a μ, shiftSite_add x a ν]
-
-theorem wilsonAction_translateConfig {N : ℕ} {L : Fin 4 → ℕ} [∀ ν, NeZero (L ν)]
-    (β : ℝ) (a : Site4D L) (U : GaugeConfig N L) :
-    wilsonAction β (translateConfig a U) = wilsonAction β U := by
-  unfold wilsonAction
-  congr 1
-  simp_rw [plaquetteHolonomy_translateConfig]
-  exact Fintype.sum_equiv (translatePlaquetteEquiv a)
-    (fun p => 1 - ((plaquetteHolonomy U (translatePlaquetteEquiv a p)).1.trace.re) / (N : ℝ))
-    (fun q => 1 - ((plaquetteHolonomy U q).1.trace.re) / (N : ℝ))
-    (fun _ => rfl)
-
-theorem measurePreserving_translateConfig {N : ℕ} {L : Fin 4 → ℕ} [∀ ν, NeZero (L ν)]
-    (a : Site4D L) :
-    MeasurePreserving (translateConfig (N := N) a) (configHaar N L) (configHaar N L) := by
-  have hmeas := (continuous_translateConfig (N := N) a).measurable
-  refine ⟨hmeas, ?_⟩
-  unfold configHaar
-  symm
-  refine Measure.pi_eq fun s hs => ?_
-  rw [Measure.map_apply hmeas (MeasurableSet.univ_pi hs)]
-  have hpre : (translateConfig (N := N) a) ⁻¹' (Set.univ.pi s) =
-      Set.univ.pi (fun e : Link4D L => s ((translateLinkEquiv a).symm e)) := by
-    ext U
-    simp only [Set.mem_preimage, Set.mem_pi, Set.mem_univ, forall_true_left, translateConfig]
-    constructor
-    · intro h e
-      have h1 := h ((translateLinkEquiv a).symm e)
-      rwa [Equiv.apply_symm_apply] at h1
-    · intro h e
-      have h1 := h (translateLinkEquiv a e)
-      rwa [Equiv.symm_apply_apply] at h1
-  rw [hpre, Measure.pi_pi]
-  exact Fintype.prod_equiv (translateLinkEquiv a).symm
-    (fun e => sunHaar N (s ((translateLinkEquiv a).symm e)))
-    (fun q => sunHaar N (s q))
-    (fun _ => rfl)
-
-theorem wilsonExpectation_translateConfig {N : ℕ} {L : Fin 4 → ℕ} [∀ ν, NeZero (L ν)]
-    (β : ℝ) (a : Site4D L) {F : GaugeConfig N L → ℝ} (hF : Continuous F) :
-    wilsonExpectation N L β (fun U => F (translateConfig a U)) =
-      wilsonExpectation N L β F := by
-  unfold wilsonExpectation
-  congr 1
-  have hmp := measurePreserving_translateConfig (N := N) a
-  let G : GaugeConfig N L → ℝ := fun U => F U * boltzmannWeight β U
-  have hG_cont : Continuous G := hF.mul (continuous_boltzmannWeight β)
-  have hrew : (fun U => F (translateConfig a U) * boltzmannWeight β U) =
-      fun U => G (translateConfig a U) := by
-    funext U
-    dsimp only [G]
-    unfold boltzmannWeight
-    rw [wilsonAction_translateConfig]
-  rw [hrew, ← hmp.map_eq,
-    integral_map hmp.measurable.aemeasurable hG_cont.aestronglyMeasurable,
-    hmp.map_eq]
-
 /-- `(1, 2)`-plane oriented plaquette anchored at site `z : Site4D L`. -/
 def torusPlaq12 {L : Fin 4 → ℕ} (z : Site4D L) : Plaquette4D L :=
   ⟨(z, (1, 2)), (by decide : (1 : Fin 4) < 2)⟩
@@ -2375,6 +2263,59 @@ private theorem hsNormSq_le_two_mul_sub_add {N : ℕ}
   have hdiff := sq_nonneg (‖A i j - B i j‖ - ‖B i j‖)
   nlinarith only [hsq, hdiff]
 
+/-- The scaled curvature is measurable entry by entry, is bounded by unitarity,
+and its squared norm recovers the Wilson energy exactly. -/
+theorem boxPlaqScaledMat_control {N : ℕ} (hN1 : 1 ≤ N) {β : ℝ} (hβ_pos : 0 < β)
+    {m : Fin 4 → ℕ} {Ω : Type} [MeasurableSpace Ω]
+    {π_V : Ω → (BoxNonTreeLink m → SUN N)} (hπV_meas : Measurable π_V) :
+    (∀ (p : BoxPlaquette m) (j k : Fin N),
+      Measurable (fun ω => boxPlaqScaledMat β m (π_V ω) p j k)) ∧
+    (∀ (p : BoxPlaquette m) (ω : Ω),
+      TruthMines.Core.hsNormSq (boxPlaqScaledMat β m (π_V ω) p) ≤ 4 * (N : ℝ) * β) ∧
+    (∀ (p : BoxPlaquette m) (ω : Ω),
+      boxTilePlaqObs β m p (π_V ω) =
+        (1 / (2 * (N : ℝ))) * TruthMines.Core.hsNormSq (boxPlaqScaledMat β m (π_V ω) p)) := by
+  have hNr_pos : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr hN1
+  have hu_meas : ∀ (p : BoxPlaquette m) (j k : Fin N),
+      Measurable (fun ω => boxPlaqScaledMat β m (π_V ω) p j k) := by
+    intro p j k
+    unfold boxPlaqScaledMat
+    have hij : Continuous (fun M : Matrix (Fin N) (Fin N) ℂ => M j k) :=
+      (continuous_apply k).comp (continuous_apply j)
+    have hhol_c : Continuous (fun V : BoxNonTreeLink m → SUN N =>
+        ((boxPlaquetteHolonomy m (extendTreeOne m V) p : SUN N) : Matrix (Fin N) (Fin N) ℂ)) :=
+      continuous_subtype_val.comp
+        ((continuous_boxPlaquetteHolonomy m p).comp (continuous_extendTreeOne m))
+    simp only [Matrix.smul_apply, Matrix.sub_apply, smul_eq_mul]
+    exact (continuous_const.mul ((hij.comp hhol_c).sub continuous_const)).measurable.comp hπV_meas
+  have hu_bd : ∀ (p : BoxPlaquette m) (ω : Ω),
+      TruthMines.Core.hsNormSq (boxPlaqScaledMat β m (π_V ω) p) ≤ 4 * (N : ℝ) * β := by
+    intro p ω
+    let W := boxPlaquetteHolonomy m (extendTreeOne m (π_V ω)) p
+    have hdef := boxPlaqDefect_eq_hsNormSq hN1 (le_of_lt hβ_pos) m (π_V ω) p
+    have htr : |W.1.trace.re| ≤ (N : ℝ) :=
+      abs_re_trace_le_dim_of_mem_unitaryGroup
+        (Matrix.mem_specialUnitaryGroup_iff.mp W.2).1
+    have hdiv : -(1 : ℝ) ≤ W.1.trace.re / (N : ℝ) := by
+      rw [le_div_iff₀ hNr_pos]
+      have hl := neg_abs_le W.1.trace.re
+      linarith only [htr, hl]
+    have hdef_le : boxPlaqDefect β W ≤ 2 * β := by
+      unfold boxPlaqDefect
+      have h2 : 1 - W.1.trace.re / (N : ℝ) ≤ 2 := by linarith only [hdiv]
+      nlinarith only [h2, hβ_pos]
+    have hhs_eq : TruthMines.Core.hsNormSq (boxPlaqScaledMat β m (π_V ω) p) =
+        2 * (N : ℝ) * boxPlaqDefect β W := by
+      rw [hdef]
+      field_simp [ne_of_gt hNr_pos]
+    rw [hhs_eq]
+    nlinarith only [hdef_le, hNr_pos]
+  have hobs_eq_hs : ∀ (p : BoxPlaquette m) (ω : Ω),
+      boxTilePlaqObs β m p (π_V ω) =
+        (1 / (2 * (N : ℝ))) * TruthMines.Core.hsNormSq (boxPlaqScaledMat β m (π_V ω) p) :=
+    fun p ω => boxPlaqDefect_eq_hsNormSq hN1 (le_of_lt hβ_pos) m (π_V ω) p
+  exact ⟨hu_meas, hu_bd, hobs_eq_hs⟩
+
 /-- Single-tile interior axial averaging lower bound deriving
 `c_cov / r⁸ - C_err * β ^ (-1 / 48) * (log β) ^ (3 / 4) ≤ C_torus` from a single-tile Gaussian
 `L²` plaquette coupling `(Ω, P, π_V, π_Z)`. -/
@@ -2480,45 +2421,7 @@ private theorem singleTile_axialCorrelator_lowerBound
     have h0 := hsum_inj p0_fn hp0_inj
     have hr := hsum_inj pr_fn hpr_inj
     linarith only [h0, hr]
-  -- Entrywise measurability & boundedness of boxPlaqScaledMat
-  have hu_meas : ∀ (p : BoxPlaquette m) (j k : Fin N),
-      Measurable (fun ω => boxPlaqScaledMat β m (π_V ω) p j k) := by
-    intro p j k
-    unfold boxPlaqScaledMat
-    have hij : Continuous (fun M : Matrix (Fin N) (Fin N) ℂ => M j k) :=
-      (continuous_apply k).comp (continuous_apply j)
-    have hhol_c : Continuous (fun V : BoxNonTreeLink m → SUN N =>
-        ((boxPlaquetteHolonomy m (extendTreeOne m V) p : SUN N) : Matrix (Fin N) (Fin N) ℂ)) :=
-      continuous_subtype_val.comp
-        ((continuous_boxPlaquetteHolonomy m p).comp (continuous_extendTreeOne m))
-    simp only [Matrix.smul_apply, Matrix.sub_apply, smul_eq_mul]
-    exact (continuous_const.mul ((hij.comp hhol_c).sub continuous_const)).measurable.comp hπV_meas
-  have hu_bd : ∀ (p : BoxPlaquette m) (ω : Ω),
-      TruthMines.Core.hsNormSq (boxPlaqScaledMat β m (π_V ω) p) ≤ 4 * (N : ℝ) * β := by
-    intro p ω
-    let W := boxPlaquetteHolonomy m (extendTreeOne m (π_V ω)) p
-    have hdef := boxPlaqDefect_eq_hsNormSq hN1 (le_of_lt hβ_pos) m (π_V ω) p
-    have htr : |W.1.trace.re| ≤ (N : ℝ) :=
-      abs_re_trace_le_dim_of_mem_unitaryGroup
-        (Matrix.mem_specialUnitaryGroup_iff.mp W.2).1
-    have hdiv : -(1 : ℝ) ≤ W.1.trace.re / (N : ℝ) := by
-      rw [le_div_iff₀ hNr_pos]
-      have hl := neg_abs_le W.1.trace.re
-      linarith only [htr, hl]
-    have hdef_le : boxPlaqDefect β W ≤ 2 * β := by
-      unfold boxPlaqDefect
-      have h2 : 1 - W.1.trace.re / (N : ℝ) ≤ 2 := by linarith only [hdiv]
-      nlinarith only [h2, hβ_pos]
-    have hhs_eq : TruthMines.Core.hsNormSq (boxPlaqScaledMat β m (π_V ω) p) =
-        2 * (N : ℝ) * boxPlaqDefect β W := by
-      rw [hdef]
-      field_simp [ne_of_gt hNr_pos]
-    rw [hhs_eq]
-    nlinarith only [hdef_le, hNr_pos]
-  have hobs_eq_hs : ∀ (p : BoxPlaquette m) (ω : Ω),
-      boxTilePlaqObs β m p (π_V ω) =
-        (1 / (2 * (N : ℝ))) * TruthMines.Core.hsNormSq (boxPlaqScaledMat β m (π_V ω) p) :=
-    fun p ω => boxPlaqDefect_eq_hsNormSq hN1 (le_of_lt hβ_pos) m (π_V ω) p
+  obtain ⟨hu_meas, hu_bd, hobs_eq_hs⟩ := boxPlaqScaledMat_control hN1 hβ_pos hπV_meas
   -- Step 1: Bound μ_B ≤ D + 1 and hence C_torus ≥ -(D + 1)²
   have hμB_site_le : ∀ x ∈ S, μ_B ≤ E x + D := by
     intro x _
@@ -2928,23 +2831,45 @@ private theorem singleTile_axialCorrelator_lowerBound
   rw [hgoal_eq]
   linarith only [hdiv_all, hwick_div, h8_term, h2_term, hcomb, hextra]
 
-/-- **Finite-Torus Weak-Coupling Mesoscopic Plaquette Covariance Lower Bound**:
-For every `N ≥ 2`, there exist `β₀ > exp 1`, `c_cov > 0`, and `C_err > 0` such that for every
-`β ≥ β₀`, every 4D periodic torus `L : Fin 4 → ℕ` (`[∀ ν, NeZero (L ν)]`) of side lengths
-`L ν ≥ 8 * ⌊β ^ (1 / 24)⌋₊ + 8`, and every integer time separation `1 ≤ r` with
-`4 * r ≤ ⌊β ^ (1 / 24)⌋₊`, the connected `(1, 2)`-plaquette axial correlator satisfies
-`c_cov / r⁸ - C_err * β ^ (-1 / 48) * (log β) ^ (3 / 4) ≤ C_{N, L, β}(r)`. -/
-theorem wilsonPeriodic_mesoscopic_plaquetteCovariance_lowerBound
-    {N : ℕ} (hN : 2 ≤ N) :
-    ∃ (β₀ c_cov C_err : ℝ),
-      Real.exp 1 < β₀ ∧ 0 < c_cov ∧ 0 < C_err ∧
-      ∀ {β : ℝ}, β₀ ≤ β →
-        ∀ (L : Fin 4 → ℕ) [∀ ν, NeZero (L ν)],
-          (∀ ν : Fin 4, 8 * ⌊β ^ ((1 : ℝ) / 24)⌋₊ + 8 ≤ L ν) →
-          ∀ {r : ℕ}, 1 ≤ r → 4 * r ≤ ⌊β ^ ((1 : ℝ) / 24)⌋₊ →
-            c_cov / ((r : ℝ) ^ (8 : ℕ)) -
-                C_err * β ^ (-(1 : ℝ) / 48) * (Real.log β) ^ ((3 : ℝ) / 4) ≤
-              plaquetteAxialCorrelator β (wilsonPeriodicProbMeasure N L β) r := by
+/-- A coupled tile in the exact periodic Wilson law. Every continuous test
+of the entire vector of tile energies has the correct torus expectation.
+The matrix approximation is an averaged squared error over all orientations. -/
+structure WilsonTileCoupling (N : ℕ) (L : Fin 4 → ℕ) [∀ ν, NeZero (L ν)]
+    (n : ℕ) (β C_B : ℝ) where
+  hn : 1 ≤ n
+  hL : ∀ ν, 2 * n ≤ L ν
+  idx : TileIdx L n
+  Ω : Type
+  [meas : MeasurableSpace Ω]
+  P : Measure Ω
+  [prob : IsProbabilityMeasure P]
+  sample : Ω → (BoxNonTreeLink (tileSide L n idx) → SUN N)
+  normal : Ω → (Fin (Fintype.card (BoxNonTreeLink (tileSide L n idx))) × Fin (N ^ 2 - 1) → ℝ)
+  sample_meas : Measurable sample
+  normal_mp : MeasurePreserving normal P (stdNormalPi _)
+  error : (∑ p : BoxPlaquette (tileSide L n idx), (1 / (N : ℝ)) * ∫ ω,
+    TruthMines.Core.hsNormSq
+      (boxPlaqScaledMat β _ (sample ω) p -
+        boxLinearPlaqMat (tileSide_pos hn hL idx) p (normal ω)) ∂P) ≤
+    C_B * (n : ℝ) ^ 3 * Real.log β
+  joint : ∀ F : (BoxPlaquette (tileSide L n idx) → ℝ) → ℝ, Continuous F →
+    (∫ ω, F (fun p => boxTilePlaqObs β _ p (sample ω)) ∂P) =
+      wilsonExpectation N L β (fun U =>
+        F (fun p => torusPlaqDefect β (inTilePlaquetteEquiv hn hL ⟨idx, p⟩).1 U))
+
+attribute [instance] WilsonTileCoupling.meas WilsonTileCoupling.prob
+
+/-- Existence of one coupled tile for each sufficiently large torus at weak
+coupling, with a common surface-order error constant independent of all side lengths. -/
+theorem exists_wilsonTileCoupling {N : ℕ} (hN : 2 ≤ N) :
+    ∃ β₀ C_B : ℝ, Real.exp 1 < β₀ ∧ 0 < C_B ∧
+      ∀ {β : ℝ}, β₀ ≤ β → ∀ (L : Fin 4 → ℕ) [∀ ν, NeZero (L ν)],
+        (∀ ν : Fin 4, 8 * ⌊β ^ ((1 : ℝ) / 24)⌋₊ + 8 ≤ L ν) →
+        let n := ⌊β ^ ((1 : ℝ) / 24)⌋₊
+        4 ≤ n ∧ (1 / 2 : ℝ) * β ^ ((1 : ℝ) / 24) ≤ (n : ℝ) ∧
+          16 * C_B * Real.log β ≤ (n : ℝ) ∧
+          (Real.log β) ^ ((3 : ℝ) / 4) ≤ β ^ ((1 : ℝ) / 48) ∧
+          Nonempty (WilsonTileCoupling N L n β C_B) := by
   have hN1 : 1 ≤ N := le_trans (by decide) hN
   have hNr_pos : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr hN1
   let D : ℝ := ((N ^ 2 - 1 : ℕ) : ℝ)
@@ -2953,10 +2878,6 @@ theorem wilsonPeriodic_mesoscopic_plaquetteCovariance_lowerBound
   have hMkl_nn : 0 ≤ M_kl := by dsimp only [M_kl]; linarith only [hD_nn]
   let C_B : ℝ := 1050 * D + 20 * M_kl + 50
   have hCB_pos : 0 < C_B := by dsimp only [C_B, M_kl]; linarith only [hD_nn]
-  let c_cov : ℝ := suNFreeMaxwellWickConst N
-  have hc_cov : 0 < c_cov := suNFreeMaxwellWickConst_pos hN
-  let C_err : ℝ := 272 * D + (D + 1) ^ 2 * (192 * C_B + 4) + 1
-  have hC_err : 0 < C_err := by positivity
   obtain ⟨β₀_reg, r_chart, δ_chart, c_haar, C_jac, V_chart, Φ_inv, j_haar,
       hβ₀_reg, hr_pos, hr_le1, hδ_pos, hc_haar, hCjac_pos, hV_open, _h1_V,
       hΦ_cont, hj_cont, hball_V, hexp_inv, hV_inv, hj_bounds, h_one_chart, hreg⟩ :=
@@ -2975,8 +2896,7 @@ theorem wilsonPeriodic_mesoscopic_plaquetteCovariance_lowerBound
   let β₀ : ℝ := max (max β₀_reg ((60 : ℝ) ^ (24 : ℕ))) (max B_mean B_t)
   have hβ₀_gt : Real.exp 1 < β₀ :=
     lt_of_lt_of_le hβ₀_reg (le_trans (le_max_left _ _) (le_max_left _ _))
-  refine ⟨β₀, c_cov, C_err, hβ₀_gt, hc_cov, hC_err,
-    fun {β} hβ L _ hL_big {r} hr1 hr4 => ?_⟩
+  refine ⟨β₀, C_B, hβ₀_gt, hCB_pos, fun {β} hβ L _ hL_big => ?_⟩
   have hβ_reg : β₀_reg ≤ β := le_trans (le_trans (le_max_left _ _) (le_max_left _ _)) hβ
   have hβ_60 : (60 : ℝ) ^ (24 : ℕ) ≤ β :=
     le_trans (le_trans (le_max_right _ _) (le_max_left _ _)) hβ
@@ -3033,11 +2953,11 @@ theorem wilsonPeriodic_mesoscopic_plaquetteCovariance_lowerBound
     intro α
     have hm_α := tileSide_pos hn1 hL α
     have hm_le_α := tileSide_le_two_mul hn1 hL α
-    obtain ⟨C_tile, hCtile_pos, h_bridge⟩ :=
-      exists_tileHaar_gaussianBridge hN (boxOrthonormalToNonTreeEquiv hm_α)
+    obtain ⟨hCtile_pos, h_bridge⟩ :=
+      tileHaar_gaussianBridge_exact hN (boxOrthonormalToNonTreeEquiv hm_α)
         (Real.sqrt_pos.mpr (div_pos hNr_pos hβ_pos)) hc_haar hV_open hj_cont hj_nn h_one_chart
-    obtain ⟨hsurf_pos, hpart_le, _, _⟩ :=
-      boxTile_partition_and_badTail_bounds hN hm_α hm_le_α hn4 hβ_e hr_pos hr_le1 hδ_pos
+    obtain ⟨hsurf_pos, hpart_le, _, _, _⟩ :=
+      boxTile_partition_gaussian_bounds hN hm_α hm_le_α hn4 hβ_e hr_pos hr_le1 hδ_pos
         hCjac_pos hCtile_pos hV_open (Φ_inv := Φ_inv) hball_V hexp_inv hV_inv hj_bounds
         h_bridge h_tiny h_c4 h_c5 h_c6a h_c6b h_c7
     exact ⟨hsurf_pos, hpart_le⟩
@@ -3047,23 +2967,65 @@ theorem wilsonPeriodic_mesoscopic_plaquetteCovariance_lowerBound
     exists_goodTile_marginal_kl_le hN hn4 hL hβ_e h_ratio
   let m := tileSide L n α_star
   have hm_pos : ∀ ν, 1 ≤ m ν := tileSide_pos hn1 hL α_star
-  have hm_ge : ∀ ν, n ≤ m ν := tileSide_ge hn1 hL α_star
   have hm_le : ∀ ν, m ν ≤ 2 * n := tileSide_le_two_mul hn1 hL α_star
-  obtain ⟨C_tile_s, hCtiles_pos, h_bridge_s⟩ :=
-    exists_tileHaar_gaussianBridge hN (boxOrthonormalToNonTreeEquiv hm_pos)
+  obtain ⟨hCtiles_pos, h_bridge_s⟩ :=
+    tileHaar_gaussianBridge_exact hN (boxOrthonormalToNonTreeEquiv hm_pos)
       (Real.sqrt_pos.mpr (div_pos hNr_pos hβ_pos)) hc_haar hV_open hj_cont hj_nn h_one_chart
-  obtain ⟨Ω, instM, P, instP, π_V, π_Z, hπV_meas, hπZ_meas, hπZ_mp, hπV_marg, hL2_sum⟩ :=
+  obtain ⟨Ω, instM, P, instP, π_V, π_Z, hπV_meas, _hπZ_meas, hπZ_mp, hπV_marg, hL2_sum⟩ :=
     exists_boxTile_l2Coupling_of_kl_le hN hm_pos hm_le hn4 hβ_e hr_pos hr_le1 hδ_pos
       hCjac_pos hCtiles_pos hV_open hΦ_cont hj_cont hball_V hexp_inv hV_inv hj_bounds
       h_bridge_s h_tiny h_c4 h_c5 h_c6a h_c6b h_c7 hr_cont hr_nn hr_int1 hMkl_nn hr_kl hn_Mkl
   let _ : MeasurableSpace Ω := instM
   have _ : IsProbabilityMeasure P := instP
-  let μ_B : ℝ := wilsonExpectation N L β (torusPlaqDefect β (torusPlaq12 0))
-  let C_torus : ℝ := plaquetteAxialCorrelator β (wilsonPeriodicProbMeasure N L β) r
-  have h0_trans := plaquetteAxialCorrelator_eq_translated_torusPlaq12
-    (N := N) hN1 (le_of_lt hβ_pos) r (0 : Site4D L)
-  refine singleTile_axialCorrelator_lowerBound hN hm_pos hm_ge hm_le hn4 hr1 hr4 hβ_e
-    hn_low hCB_pos hn_CB ht_ge1 hπV_meas hπZ_meas hπZ_mp hL2_sum h0_trans.1 h0_trans.2.1 ?_
+  refine ⟨hn4, hn_low, hn_CB, ht_ge1, ⟨{
+    hn := hn1
+    hL := hL
+    idx := α_star
+    Ω := Ω
+    meas := instM
+    P := P
+    prob := instP
+    sample := π_V
+    normal := π_Z
+    sample_meas := hπV_meas
+    normal_mp := hπZ_mp
+    error := hL2_sum
+    joint := ?_ }⟩⟩
+  intro F hF
+  let H := fun v : BoxNonTreeLink m → SUN N => F (fun p => boxTilePlaqObs β m p v)
+  have hH : Continuous H := hF.comp (continuous_pi fun p => continuous_boxTilePlaqObs β m p)
+  rw [hπV_marg (H := H) hH]
+  symm
+  refine hr_expect _ H (hF.comp (continuous_pi fun p => continuous_torusPlaqDefect β _))
+    hH (fun g U => ?_) (fun V V_cross => ?_)
+  · exact congrArg F (funext fun p => torusPlaqDefect_gaugeTransform β _ g U)
+  · exact congrArg F (funext fun p =>
+      torusPlaqDefect_inTile_assembleConfig_one β hn1 hL α_star p V V_cross)
+
+/-- The first moments and axial connected second moment do not depend on
+the position inside the tile. -/
+theorem WilsonTileCoupling.axial_moments {N : ℕ} {L : Fin 4 → ℕ} [∀ ν, NeZero (L ν)]
+    {n : ℕ} {β C_B : ℝ} (T : WilsonTileCoupling N L n β C_B)
+    (hN1 : 1 ≤ N) (hβ_pos : 0 < β) (r : ℕ) :
+    let m := tileSide L n T.idx
+    let μ_B := wilsonExpectation N L β (torusPlaqDefect β (torusPlaq12 0))
+    let C_torus := plaquetteAxialCorrelator β (wilsonPeriodicProbMeasure N L β) r
+    let π_V := T.sample
+    let P := T.P
+    ∀ x : { y : BoxSite m // y ∈ boxAxialSites m r },
+      let p0 := boxAxialPlaq0 x.1 (mem_boxAxialSites.mp x.2).2.1 (mem_boxAxialSites.mp x.2).2.2
+      let pr := boxAxialPlaqR x.1 r (mem_boxAxialSites.mp x.2).1
+        (mem_boxAxialSites.mp x.2).2.1 (mem_boxAxialSites.mp x.2).2.2
+      (∫ ω, boxTilePlaqObs β m p0 (π_V ω) ∂P) = μ_B ∧
+      (∫ ω, boxTilePlaqObs β m pr (π_V ω) ∂P) = μ_B ∧
+      C_torus =
+        (∫ ω, boxTilePlaqObs β m p0 (π_V ω) * boxTilePlaqObs β m pr (π_V ω) ∂P) -
+        (∫ ω, boxTilePlaqObs β m p0 (π_V ω) ∂P) *
+          (∫ ω, boxTilePlaqObs β m pr (π_V ω) ∂P) := by
+  intro m μ_B C_torus π_V P
+  let α_star := T.idx
+  have hn1 := T.hn
+  have hL := T.hL
   intro x
   let p0 : BoxPlaquette m :=
     boxAxialPlaq0 x.1 (mem_boxAxialSites.mp x.2).2.1 (mem_boxAxialSites.mp x.2).2.2
@@ -3107,36 +3069,19 @@ theorem wilsonPeriodic_mesoscopic_plaquetteCovariance_lowerBound
     rw [inTilePlaquetteEquiv_coe]
     dsimp only [pr, boxAxialPlaqR, torusPlaq12]
     rw [hzr_add]
-  -- Evaluate single-plaquette and pair expectations via hr_expect and hπV_marg
   have heval_one : ∀ (p : BoxPlaquette m) (q : Plaquette4D L),
       (inTilePlaquetteEquiv hn1 hL ⟨α_star, p⟩).1 = q →
       (∫ ω, boxTilePlaqObs β m p (π_V ω) ∂P) =
         wilsonExpectation N L β (torusPlaqDefect β q) := by
     intro p q hpq
-    rw [hπV_marg (continuous_boxTilePlaqObs β m p)]
-    symm
-    refine hr_expect (torusPlaqDefect β q) (boxTilePlaqObs β m p)
-      (continuous_torusPlaqDefect β q) (continuous_boxTilePlaqObs β m p)
-      (torusPlaqDefect_gaugeTransform β q) (fun V V_cross => ?_)
     rw [← hpq]
-    exact torusPlaqDefect_inTile_assembleConfig_one β hn1 hL α_star p V V_cross
+    exact T.joint (fun v => v p) (continuous_apply p)
   have heval_two :
       (∫ ω, boxTilePlaqObs β m p0 (π_V ω) * boxTilePlaqObs β m pr (π_V ω) ∂P) =
         wilsonExpectation N L β (fun U =>
           torusPlaqDefect β (torusPlaq12 a) U * torusPlaqDefect β (torusPlaq12 (z_r + a)) U) := by
-    rw [hπV_marg (H := fun v => boxTilePlaqObs β m p0 v * boxTilePlaqObs β m pr v)
-      ((continuous_boxTilePlaqObs β m p0).mul (continuous_boxTilePlaqObs β m pr))]
-    symm
-    refine hr_expect
-      (fun U => torusPlaqDefect β (torusPlaq12 a) U * torusPlaqDefect β (torusPlaq12 (z_r + a)) U)
-      (fun v => boxTilePlaqObs β m p0 v * boxTilePlaqObs β m pr v)
-      ((continuous_torusPlaqDefect β _).mul (continuous_torusPlaqDefect β _))
-      ((continuous_boxTilePlaqObs β m p0).mul (continuous_boxTilePlaqObs β m pr))
-      (fun g U => by rw [torusPlaqDefect_gaugeTransform, torusPlaqDefect_gaugeTransform])
-      (fun V V_cross => ?_)
-    rw [← hp0_eq, ← hpr_eq,
-      torusPlaqDefect_inTile_assembleConfig_one β hn1 hL α_star p0 V V_cross,
-      torusPlaqDefect_inTile_assembleConfig_one β hn1 hL α_star pr V V_cross]
+    rw [← hp0_eq, ← hpr_eq]
+    exact T.joint (fun v => v p0 * v pr) ((continuous_apply p0).mul (continuous_apply pr))
   have hm0 : (∫ ω, boxTilePlaqObs β m p0 (π_V ω) ∂P) = μ_B := by
     rw [heval_one p0 (torusPlaq12 a) hp0_eq]
     exact ha_trans.2.2.1
@@ -3147,5 +3092,44 @@ theorem wilsonPeriodic_mesoscopic_plaquetteCovariance_lowerBound
   rw [heval_two, heval_one p0 (torusPlaq12 a) hp0_eq,
     heval_one pr (torusPlaq12 (z_r + a)) hpr_eq]
   exact ha_trans.2.2.2.2
+
+/-- **Finite-Torus Weak-Coupling Mesoscopic Plaquette Covariance Lower Bound**:
+For every `N ≥ 2`, there exist `β₀ > exp 1`, `c_cov > 0`, and `C_err > 0` such that for every
+`β ≥ β₀`, every 4D periodic torus `L : Fin 4 → ℕ` (`[∀ ν, NeZero (L ν)]`) of side lengths
+`L ν ≥ 8 * ⌊β ^ (1 / 24)⌋₊ + 8`, and every integer time separation `1 ≤ r` with
+`4 * r ≤ ⌊β ^ (1 / 24)⌋₊`, the connected `(1, 2)`-plaquette axial correlator satisfies
+`c_cov / r⁸ - C_err * β ^ (-1 / 48) * (log β) ^ (3 / 4) ≤ C_{N, L, β}(r)`. -/
+theorem wilsonPeriodic_mesoscopic_plaquetteCovariance_lowerBound
+    {N : ℕ} (hN : 2 ≤ N) :
+    ∃ (β₀ c_cov C_err : ℝ),
+      Real.exp 1 < β₀ ∧ 0 < c_cov ∧ 0 < C_err ∧
+      ∀ {β : ℝ}, β₀ ≤ β →
+        ∀ (L : Fin 4 → ℕ) [∀ ν, NeZero (L ν)],
+          (∀ ν : Fin 4, 8 * ⌊β ^ ((1 : ℝ) / 24)⌋₊ + 8 ≤ L ν) →
+          ∀ {r : ℕ}, 1 ≤ r → 4 * r ≤ ⌊β ^ ((1 : ℝ) / 24)⌋₊ →
+            c_cov / ((r : ℝ) ^ (8 : ℕ)) -
+                C_err * β ^ (-(1 : ℝ) / 48) * (Real.log β) ^ ((3 : ℝ) / 4) ≤
+              plaquetteAxialCorrelator β (wilsonPeriodicProbMeasure N L β) r := by
+  have hN1 : 1 ≤ N := le_trans (by decide) hN
+  let D : ℝ := ((N ^ 2 - 1 : ℕ) : ℝ)
+  have hD_nn : 0 ≤ D := Nat.cast_nonneg _
+  obtain ⟨β₀, C_B, hβ₀_gt, hCB_pos, hcouple⟩ := exists_wilsonTileCoupling hN
+  let c_cov : ℝ := suNFreeMaxwellWickConst N
+  have hc_cov : 0 < c_cov := suNFreeMaxwellWickConst_pos hN
+  let C_err : ℝ := 272 * D + (D + 1) ^ 2 * (192 * C_B + 4) + 1
+  have hC_err : 0 < C_err := by positivity
+  refine ⟨β₀, c_cov, C_err, hβ₀_gt, hc_cov, hC_err,
+    fun {β} hβ L _ hL_big {r} hr1 hr4 => ?_⟩
+  obtain ⟨hn4, hn_low, hn_CB, ht_ge1, ⟨T⟩⟩ := hcouple hβ L hL_big
+  have hβ_e := lt_of_lt_of_le hβ₀_gt hβ
+  have hβ_pos := (Real.exp_pos 1).trans hβ_e
+  have hm_pos := tileSide_pos T.hn T.hL T.idx
+  have hm_ge := tileSide_ge T.hn T.hL T.idx
+  have hm_le := tileSide_le_two_mul T.hn T.hL T.idx
+  have h0_trans := plaquetteAxialCorrelator_eq_translated_torusPlaq12
+    (N := N) hN1 (le_of_lt hβ_pos) r (0 : Site4D L)
+  refine singleTile_axialCorrelator_lowerBound hN hm_pos hm_ge hm_le hn4 hr1 hr4 hβ_e
+    hn_low hCB_pos hn_CB ht_ge1 T.sample_meas T.normal_mp.measurable T.normal_mp T.error
+    h0_trans.1 h0_trans.2.1 (T.axial_moments hN1 hβ_pos r)
 
 end TruthMines.YangMills4DPlaquetteCorrelationLength

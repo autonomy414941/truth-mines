@@ -20,6 +20,12 @@ fixed continuous activation reported in [Cai et al., §6](https://arxiv.org/pdf/
 
 For **generalized (0,1,2,3) metrics** at every candidate count at least four, the [sharp two-level theorem](TwoLevel/README.md) shows that the lower-bound election family in their equation (3) is extremal. The optimal uniform factor lies in (2.11263537, 2.11263538].
 
+With **at most three distinct rankings** and unrestricted metrics,
+the [three-ranking theorem](ThreeTypes/README.md) gives exactly the
+same uniform threshold. Two rankings always admit factor 2. Exactly
+three can force every factor strictly below the threshold to fail,
+even in genuine metrics with equidistant candidates.
+
 ## A single observation
 
 Make five blocks of k candidates with fixed internal orders and a tail T of n candidates. Each block has two voters who always start with that block. Hide a cyclically consecutive pair of blocks. In the following template call them A and B and call the other blocks C, D and E in cyclic order. Each row represents the two named voters for its first block. The tail runs forwards in the first column and backwards in the second.

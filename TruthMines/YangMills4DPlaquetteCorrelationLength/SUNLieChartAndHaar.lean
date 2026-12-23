@@ -9,7 +9,7 @@ public import Mathlib.MeasureTheory.Function.Jacobian
 public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 public import TruthMines.Core.LinearAlgebra.Unitary
 public import TruthMines.YangMills4DPlaquetteCorrelationLength.PlaquetteLinearization
-public import TruthMines.YangMills4DPlaquetteCorrelationLength.SUNHaar
+public import TruthMines.Core.MeasureTheory.GaugeTheory.SUNHaar
 
 /-!
 # Flat-Vector-Space `𝔰𝔲(N)` Exponential Chart and Quadratic `SU(N)` Haar Jacobian
@@ -30,6 +30,8 @@ local bounds `1 / 2 ≤ j_haar(x) ≤ 3 / 2`, evenness `j_haar(-x) = j_haar(x)`,
 set_option autoImplicit false
 
 namespace TruthMines.YangMills4DPlaquetteCorrelationLength
+
+open TruthMines.Core.MeasureTheory.GaugeTheory
 
 open MeasureTheory Filter Topology Set Finset Matrix
 open scoped BigOperators Matrix ENNReal
@@ -1046,7 +1048,7 @@ theorem exists_suProj_injOn_sunBall {N : ℕ} (hN : 1 ≤ N) :
     have hhalf_sq : ‖((2 : ℂ)⁻¹)‖ ^ 2 = (1 / 4 : ℝ) := by norm_num
     rw [hhalf_sq]
     have hsum_le := hsNormSq_add_le_two_mul (-(Δᴴ * A)) (-(Bᴴ * Δ))
-    rw [hsNormSq_neg, hsNormSq_neg] at hsum_le
+    rw [TruthMines.Core.hsNormSq_neg, TruthMines.Core.hsNormSq_neg] at hsum_le
     have hm1 : TruthMines.Core.hsNormSq (Δᴴ * A) ≤ (1 / 16 : ℝ) * TruthMines.Core.hsNormSq Δ := by
       calc
         TruthMines.Core.hsNormSq (Δᴴ * A)

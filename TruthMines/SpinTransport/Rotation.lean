@@ -22,7 +22,7 @@ private lemma rot_unit : rotᴴ * rot = 1 ∧ rot * rotᴴ = 1 := by
 
 private lemma rot_cycle (a : Axis) : rot * pauli a = pauli a.succ * rot := by
   cases a <;> ext i j <;> fin_cases i <;> fin_cases j <;>
-    simp [rot, pauli, Axis.succ, Matrix.mul_apply, Fin.sum_univ_two] <;> ring_nf <;> norm_num <;> abel
+    simp [rot, pauli, Core.pauliMatrix, Axis.succ, Matrix.mul_apply, Fin.sum_univ_two] <;> ring_nf <;> norm_num <;> abel
 
 private def turn (n : ℕ) := word n (fun _ => rot)
 
