@@ -675,4 +675,26 @@ theorem nativePointAdd_continuous_of_distinct_abscissas {K : Type*}
   rw [he] at hComp
   exact hComp
 
+/-- Over a proper normed field the compactified affine point topology is Hausdorff. -/
+theorem nativePointAffineCompactification_t2Space {K : Type*}
+    [NontriviallyNormedField K] [ProperSpace K] (W : WeierstrassCurve K) [W.IsElliptic] :
+    letI : TopologicalSpace W.toAffine.Point := nativePointAffineCompactificationTopology W
+    T2Space W.toAffine.Point := by
+  let : TopologicalSpace W.toAffine.Point := nativePointAffineCompactificationTopology W
+  let : LocallyCompactSpace (NativeAffineLocus W) := (nativeAffineLocus_isClosed W).locallyCompactSpace
+  exact (nativePointAffineCompactificationHomeomorph W).symm.t2Space
+
+/-- Two distinct abscissas give the topological additive-group structure for the
+native compactification. The field-specific use only has to supply the two points. -/
+theorem nativePointTopologicalAddGroup_of_distinct_abscissas {K : Type*}
+    [NontriviallyNormedField K] [ProperSpace K] (W : WeierstrassCurve K)
+    [W.IsElliptic] {x y z v : K} (hA : W.toAffine.Nonsingular x y)
+    (hB : W.toAffine.Nonsingular z v) (hx : x ≠ z) :
+    letI : TopologicalSpace W.toAffine.Point := nativePointAffineCompactificationTopology W
+    IsTopologicalAddGroup W.toAffine.Point := by
+  let : TopologicalSpace W.toAffine.Point := nativePointAffineCompactificationTopology W
+  exact
+    { continuous_add := nativePointAdd_continuous_of_distinct_abscissas W hA hB hx
+      continuous_neg := nativePointNeg_continuous W }
+
 end TruthMines.Core.NumberTheory.EllipticArithmetic.Archimedean
