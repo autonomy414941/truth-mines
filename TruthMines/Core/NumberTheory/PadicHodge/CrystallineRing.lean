@@ -129,6 +129,9 @@ instance isAdicComplete_aCris : IsAdicComplete (span {(p : ACris p C)}) (ACris p
 noncomputable def wittToACris : W♭ →+* ACris p C :=
   RingHom.codRestrict ι (ACris p C) fun w ↦ algebraMap_mem_divPowCompletion w
 
+@[simp]
+theorem coe_wittToACris (w : W♭) : (wittToACris p C w : B⁺) = ι w := rfl
+
 instance charZero_aCris : CharZero (ACris p C) :=
   have : CharZero B⁺ := algebraRat.charZero B⁺
   ⟨fun m n h ↦ Nat.cast_injective (R := B⁺) (by exact_mod_cast congrArg Subtype.val h)⟩

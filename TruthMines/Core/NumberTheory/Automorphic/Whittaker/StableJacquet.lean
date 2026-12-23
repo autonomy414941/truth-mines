@@ -341,35 +341,47 @@ theorem uniform_higher_support (ψ : Nv →* ℂˣ) (hψ : SmoothGeneric ψ)
   obtain ⟨M,hCover⟩ := exists_level_covering_compact_support v ψ hψ r hr hSc hsub
   let J : Subgroup Nv := (unipotentLevel v M).toSubgroup
   have hJ : IsCompact (J : Set Nv) := unipotentLevel_isCompact v M
-  let τ (i : I) := (twistedSeries v (a i) ψ).comp J.subtype
   let _ : CompactSpace J := isCompact_iff_compactSpace.mp hJ
   have htop : IsCompact ((⊤ : Subgroup J) : Set J) := by
     simpa only [Subgroup.coe_top] using (isCompact_univ : IsCompact (Set.univ : Set J))
   -- The adopted compact average is applied to the restricted, not ambient,
   -- representation. Its coinvariant relation preserves every J-fixed test.
-  have hAvg (i : I) := exists_compact_average (τ i)
-    (fun w => (twistedSeries_smooth v (a i) ψ hψ.1 w).preimage continuous_subtype_val)
-    ⊤ htop (f i)
+  have hAvg (i : I) :
+      ∃ z : UnramifiedPrincipalSeriesSpace v (a i),
+        z ∈ Submodule.span ℂ (Set.range fun u : J =>
+          twistedSeries v (a i) ψ u.val (f i)) ∧
+        (∀ A : UnramifiedPrincipalSeriesSpace v (a i) →ₗ[ℂ] ℂ,
+          (∀ (g : J) (w : UnramifiedPrincipalSeriesSpace v (a i)),
+            A (twistedSeries v (a i) ψ g.val w) = A w) → A z = A (f i)) ∧
+        ∀ g : J, twistedSeries v (a i) ψ g.val z = z := by
+    let τ : Representation ℂ J (UnramifiedPrincipalSeriesSpace v (a i)) :=
+      (twistedSeries v (a i) ψ).comp J.subtype
+    have hτ : IsSmooth τ := by
+      intro w
+      change IsOpen ((Subtype.val : J → Nv) ⁻¹'
+        {g | twistedSeries v (a i) ψ g w = w})
+      exact (twistedSeries_smooth v (a i) ψ hψ.1 w).preimage continuous_subtype_val
+    obtain ⟨z,hspan,hq,hfix⟩ := exists_compact_average τ hτ ⊤ htop (f i)
+    refine ⟨z,?_,?_,fun g => hfix ⟨g,trivial⟩⟩
+    · refine Submodule.span_mono ?_ hspan
+      rintro _ ⟨g,rfl⟩
+      exact ⟨g.val,rfl⟩
+    · intro A hA
+      have hτA (g : J) : A.comp (τ g) = A := LinearMap.ext (hA g)
+      have he := congrArg (fun u : Coinvariants τ => Coinvariants.lift τ A hτA u) hq
+      simpa only [Coinvariants.lift_mk] using he
   choose z hspan hq hfix using hAvg
-  have hspanJ (i : I) :
-      z i ∈ Submodule.span ℂ (Set.range fun u : J => twistedSeries v (a i) ψ u.val (f i)) := by
-    refine Submodule.span_mono ?_ (hspan i)
-    rintro _ ⟨g, rfl⟩
-    exact ⟨g.val, rfl⟩
-  refine ⟨M,z,?_,?_,?_⟩
+  refine ⟨M,z,?_,?_,hq⟩
   · obtain ⟨H,hH⟩ := hf
     let C : Set Gv := Subtype.val '' (J : Set Nv)
     have hC : IsCompact C := hJ.image continuous_subtype_val
     obtain ⟨H',hH'⟩ := exists_openSubgroup_conjugate_inside H C hC
     refine ⟨H',fun i x hx => ?_⟩
-    exact fixed_span_of_conjugate_level v (a i) ψ J H (f i) (z i) (hH i) (hspanJ i) x
+    exact fixed_span_of_conjugate_level v (a i) ψ J H (f i) (z i) (hH i) (hspan i) x
       (fun u => hH' x hx u.val.val ⟨u.val,u.property,rfl⟩)
   · intro i
     exact higher_support_of_fixed_span v (a i) ψ r M hsub hCover (f i) (z i)
-      (fun q hq => mem_iUnion.mpr ⟨i,hq⟩) (hspanJ i) (fun g => hfix i ⟨g, trivial⟩)
-  · intro i A hA
-    have hτA (g : J) : A.comp (τ i g) = A := LinearMap.ext (hA g)
-    exact congrArg (Coinvariants.lift (τ i) A hτA) (hq i)
+      (fun q hq => mem_iUnion.mpr ⟨i,hq⟩) (hspan i) (hfix i)
 
 end UniformBruhatPart
 

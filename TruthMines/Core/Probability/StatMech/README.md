@@ -282,6 +282,22 @@ The directory [`Loewner/`](Loewner/README.md) treats the chordal Loewner equatio
 driving function: the conformal maps `g_t`, the hulls and their half-plane capacity `2 t`, the
 Markov property and scaling, and the recovery of the driving function from the hulls.
 
+## Site percolation on the triangular lattice
+
+The directory [`TriangularLattice/`](TriangularLattice/README.md) belongs to Target 3 (*Critical
+scaling limits & Loewner evolution*) of the track. It treats site percolation at `p = 1 / 2` on the
+triangular lattice: the Russo–Seymour–Welsh theorem and the one-arm estimate,
+Smirnov's theorem on the scaling limit of the separation probabilities in an equilateral triangle
+(`tendsto_separation`), and **Cardy's formula** for this triangle (`cardy_formula_triangular`).
+
+## Self-avoiding walks on the honeycomb lattice
+
+The directory [`SelfAvoidingWalk/`](SelfAvoidingWalk/README.md) belongs to Target 3, too. With
+Smirnov's parafermionic observable, it proves the theorem of Duminil-Copin and Smirnov that the
+connective constant of the honeycomb lattice is `√(2 + √2)` (`tendsto_sawCount_honeycomb`). It also
+proves that the critical probability of bond percolation on a locally finite graph with a connective
+constant `μ ≥ 1` is at least `1 / μ` (`inv_le_criticalProbability`).
+
 ## The random-cluster model
 
 For a finite set `E` of edges, `p ∈ [0, 1]`, `q > 0` and a configuration `ξ`, the measure
