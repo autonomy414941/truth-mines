@@ -13,8 +13,9 @@ on `n` vertices and every `k`, whether the graph has a clique on `k` vertices, i
 `W[1]`-complete under fpt-reductions (Downey and Fellows, 1995), this is the statement
 `FPT = W[1]`, and its negation is `FPT ≠ W[1]`.
 
-The machine model is Mathlib's `Turing.FinTM2` with step-counted time.  An instance is given by
-`k` in unary, a separator, and the adjacency matrix in row-major order.
+The machine model is Mathlib's `Turing.FinTM2` with step-counted time, with every stack alphabet
+finite, as for a textbook machine.  (Mathlib requires this only of the input stack.)  An instance
+is given by `k` in unary, a separator, and the adjacency matrix in row-major order.
 
 This file only states the problem.  `KCliqueFPT` is open in both directions; nothing here proves
 or refutes it.
@@ -77,15 +78,17 @@ def DecidesCliqueWithin (M : TM2ComputableAux (Option Bool) Bool) (T : CliqueIns
     Nonempty (TM2OutputsInTime M.tm (I.code.map M.inputAlphabet.invFun)
       (some ((bitCode I.hasClique).map M.outputAlphabet.invFun)) (T I))
 
-/-- `k`-Clique is fixed-parameter tractable: one machine decides every instance within
-`f k * (n + 1) ^ C` steps, for a computable `f` and a constant `C`. -/
+/-- `k`-Clique is fixed-parameter tractable: one machine with finite alphabets decides every
+instance within `f k * (n + 1) ^ C` steps, for a computable `f` and a constant `C`. -/
 def KCliqueFPT : Prop :=
   ∃ (M : TM2ComputableAux (Option Bool) Bool) (f : ℕ → ℕ) (C : ℕ),
-    Computable f ∧ DecidesCliqueWithin M fun I => f I.k * (I.n + 1) ^ C
+    (∀ i, Finite (M.tm.Γ i)) ∧ Computable f ∧
+      DecidesCliqueWithin M fun I => f I.k * (I.n + 1) ^ C
 
-/-- The clique problem, with `k` part of the input, is decidable in time polynomial in the length
-of the input word. -/
+/-- The clique problem, with `k` part of the input, is decidable by a machine with finite
+alphabets in time polynomial in the length of the input word. -/
 def CliqueInP : Prop :=
-  Nonempty (TM2ComputableInPolyTime CliqueInstance.code bitCode CliqueInstance.hasClique)
+  ∃ (M : TM2ComputableAux (Option Bool) Bool) (p : Polynomial ℕ),
+    (∀ i, Finite (M.tm.Γ i)) ∧ DecidesCliqueWithin M fun I => p.eval I.code.length
 
 end TruthMines.FptVsW1

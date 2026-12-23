@@ -13,6 +13,8 @@ Checks on the statement in `Statement.lean`.  None of them bears on whether `KCl
 * `kCliqueFPT_of_cliqueInP`: a polynomial-time machine for the clique problem with `k` in the
   input is a fixed-parameter algorithm.  So refuting `KCliqueFPT` refutes `CliqueInP`, on the same
   machines.
+* `cliqueInP_iff_polyTime`: `CliqueInP` is Mathlib's `TM2ComputableInPolyTime` for the decision
+  function, together with finite alphabets.
 -/
 
 @[expose] public section
@@ -53,13 +55,15 @@ theorem computable_mul_succ_pow {f : ℕ → ℕ} (hf : Computable f) (C : ℕ) 
 /-- The fixed-parameter bound may be stated in the length of the input word. -/
 theorem kCliqueFPT_iff_length :
     KCliqueFPT ↔ ∃ (M : TM2ComputableAux (Option Bool) Bool) (f : ℕ → ℕ) (C : ℕ),
-      Computable f ∧ DecidesCliqueWithin M fun I => f I.k * I.code.length ^ C := by
+      (∀ i, Finite (M.tm.Γ i)) ∧ Computable f ∧
+        DecidesCliqueWithin M fun I => f I.k * I.code.length ^ C := by
   constructor
-  · rintro ⟨M, f, C, hf, h⟩
-    refine ⟨M, f, C, hf, h.mono fun I => ?_⟩
+  · rintro ⟨M, f, C, hM, hf, h⟩
+    refine ⟨M, f, C, hM, hf, h.mono fun I => ?_⟩
     exact Nat.mul_le_mul_left _ (Nat.pow_le_pow_left I.succ_n_le_length_code C)
-  · rintro ⟨M, f, C, hf, h⟩
-    refine ⟨M, fun k => f k * (k + 1) ^ C, 2 * C, computable_mul_succ_pow hf C, h.mono fun I => ?_⟩
+  · rintro ⟨M, f, C, hM, hf, h⟩
+    refine ⟨M, fun k => f k * (k + 1) ^ C, 2 * C, hM, computable_mul_succ_pow hf C,
+      h.mono fun I => ?_⟩
     calc f I.k * I.code.length ^ C
         ≤ f I.k * ((I.k + 1) * (I.n + 1) ^ 2) ^ C :=
           Nat.mul_le_mul_left _ (Nat.pow_le_pow_left I.length_code_le C)
@@ -79,19 +83,29 @@ theorem polynomial_eval_le (p : Polynomial ℕ) (m : ℕ) :
 
 /-- A polynomial-time machine for the clique problem is a fixed-parameter algorithm. -/
 theorem kCliqueFPT_of_cliqueInP (h : CliqueInP) : KCliqueFPT := by
-  obtain ⟨c⟩ := h
+  obtain ⟨M, p, hM, h⟩ := h
   rw [kCliqueFPT_iff_length]
-  refine ⟨c.toTM2ComputableAux, fun _ => c.time.eval 1 * 2 ^ c.time.natDegree, c.time.natDegree,
-    Computable.const _, fun I => ⟨⟨(c.outputsFun I).toEvalsTo, ?_⟩⟩⟩
+  refine ⟨M, fun _ => p.eval 1 * 2 ^ p.natDegree, p.natDegree, hM, Computable.const _,
+    h.mono fun I => ?_⟩
   have hpos : 1 ≤ I.code.length := by
     rw [I.length_code]
     omega
-  calc (c.outputsFun I).steps ≤ c.time.eval I.code.length := (c.outputsFun I).steps_le_m
-    _ ≤ c.time.eval 1 * (I.code.length + 1) ^ c.time.natDegree := polynomial_eval_le _ _
-    _ ≤ c.time.eval 1 * (2 * I.code.length) ^ c.time.natDegree :=
+  calc p.eval I.code.length
+      ≤ p.eval 1 * (I.code.length + 1) ^ p.natDegree := polynomial_eval_le _ _
+    _ ≤ p.eval 1 * (2 * I.code.length) ^ p.natDegree :=
         Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (by omega) _)
-    _ = c.time.eval 1 * 2 ^ c.time.natDegree * I.code.length ^ c.time.natDegree := by
+    _ = p.eval 1 * 2 ^ p.natDegree * I.code.length ^ p.natDegree := by
         rw [mul_pow, mul_assoc]
+
+/-- `CliqueInP` in terms of Mathlib's polynomial-time computability of the decision function. -/
+theorem cliqueInP_iff_polyTime :
+    CliqueInP ↔ ∃ c : TM2ComputableInPolyTime CliqueInstance.code bitCode CliqueInstance.hasClique,
+      ∀ i, Finite (c.tm.Γ i) := by
+  constructor
+  · rintro ⟨M, p, hM, h⟩
+    exact ⟨⟨M, p, fun I => (h I).some⟩, hM⟩
+  · rintro ⟨c, hc⟩
+    exact ⟨c.toTM2ComputableAux, c.time, hc, fun I => ⟨c.outputsFun I⟩⟩
 
 /-- Refuting fixed-parameter tractability of `k`-Clique refutes polynomial-time decidability of
 the clique problem. -/
