@@ -27,13 +27,13 @@ open Schwinger
 universe u
 
 private theorem intrinsic_flow {L : Type u} {F : Family L} (h : ScalarOSTimeData F) :
-    HermitianFlow (intrinsicT h) where
+    HermitianFlow (intrinsicT h.reflectedTimeData) where
   zero x := by rw [intrinsicT_zero]; rfl
   add s t x := by rw [intrinsicT_add]; rfl
-  selfAdjoint := intrinsicT_isSelfAdjoint h
+  selfAdjoint := intrinsicT_isSelfAdjoint h.reflectedTimeData
   contractive t x := by
-    simpa using (intrinsicT h t).le_of_opNorm_le (intrinsicT_norm h t) x
-  continuous := intrinsicT_continuous h
+    simpa using (intrinsicT h.reflectedTimeData t).le_of_opNorm_le (intrinsicT_norm h.reflectedTimeData t) x
+  continuous := intrinsicT_continuous h.reflectedTimeData
 
 /-- A minimal Euclidean realization for the actual OS data, with all
 ambient orbit Gram entries identified on the original test polynomials.
@@ -41,13 +41,13 @@ The time-zero space of the realization is the completed physical Hilbert
 space of these data. A full Euclidean field measure is not asserted. -/
 theorem schwinger_realization {L : Type u} {F : Family L} (h : ScalarOSTimeData F) :
     ∃ (E : Type u) (_ : NormedAddCommGroup E) (_ : InnerProductSpace ℂ E)
-      (_ : CompleteSpace E) (D : Realization (intrinsicT h) E),
+      (_ : CompleteSpace E) (D : Realization (intrinsicT h.reflectedTimeData) E),
       (∀ (s t : ℝ) (p q : TestPolynomial L),
         inner ℂ (D.vector s (FormDomain.quantize (schwingerForm F h.reflected) p))
           (D.vector t (FormDomain.quantize (schwingerForm F h.reflected) q)) =
         schwingerPair F p (advancePolynomial (nndist s t) q)) ∧
-      ‖D.slice (intrinsicVacuum h)‖ = 1 ∧
-      ∀ t : ℝ, D.vector t (intrinsicVacuum h) = D.slice (intrinsicVacuum h) := by
+      ‖D.slice (intrinsicVacuum h.reflectedTimeData)‖ = 1 ∧
+      ∀ t : ℝ, D.vector t (intrinsicVacuum h.reflectedTimeData) = D.slice (intrinsicVacuum h.reflectedTimeData) := by
   obtain ⟨E, i, j, k, ⟨D⟩⟩ := exists_realization (intrinsic_flow h)
   refine ⟨E, i, j, k, D, ?_, ?_, ?_⟩
   · intro s t p q
