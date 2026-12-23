@@ -10,6 +10,7 @@ public import Mathlib.Algebra.Polynomial.BigOperators
 @[expose] public section
 
 open Polynomial Set
+open TruthMines.Core.NumberTheory.Automorphic.Intertwining.Smooth (descentExponents)
 open scoped BigOperators Polynomial
 
 set_option autoImplicit false
@@ -44,8 +45,8 @@ private theorem ratio_ray (a : Fin n → ℂ) (t : ℂ) (ht : t ≠ 0) (p : Fin 
       (a p.1 / a p.2) * t ^ width p := by
   have hp' : p.1.val < p.2.val := mem_positiveRootPairs.mp hp
   have h2 := p.2.isLt
-  have hr : ray p.1 = width p + ray p.2 := by
-    unfold ray width
+  have hr : descentExponents p.1 = width p + descentExponents p.2 := by
+    unfold descentExponents width
     omega
   simp only [rayPoint]
   rw [hr,pow_add,← mul_assoc,mul_div_mul_right _ _ (pow_ne_zero _ ht)]
@@ -63,13 +64,6 @@ private theorem eval_product {T : Type*} (s : Finset T) (f : T → ℂ[X]) (t : 
     (∏ p ∈ s, f p).eval t = ∏ p ∈ s, (f p).eval t :=
   map_prod (evalRingHom t) f s
 
-private theorem pow_sum_finset {T : Type*} (s : Finset T) (f : T → ℕ) (t : ℂ) :
-    t^(∑ p ∈ s,f p) = ∏ p ∈ s, t ^ f p := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert p s hp ih => rw [Finset.sum_insert hp,Finset.prod_insert hp,pow_add,ih]
-
 theorem plus_zero (c : ℂ) (a : Fin n → ℂ) : (plusPoly c a).eval 0 = 1 := by
   simp only [plusPoly,eval_product]
   apply Finset.prod_eq_one
@@ -86,7 +80,7 @@ theorem eval_plus (c : ℂ) (a : Fin n → ℂ) {t : ℂ} (ht : t ≠ 0) :
 
 theorem eval_minus (c : ℂ) (a : Fin n → ℂ) {t : ℂ} (ht : t ≠ 0) :
     (minusPoly c a).eval t = denominator c (rayPoint a t⁻¹) * t^totalWidth n := by
-  simp only [minusPoly,eval_product,denominator,totalWidth,pow_sum_finset,← Finset.prod_mul_distrib]
+  simp only [minusPoly,eval_product,denominator,totalWidth,← Finset.prod_pow_eq_pow_sum,← Finset.prod_mul_distrib]
   apply Finset.prod_congr rfl
   intro p hp
   simp only [minusFactor,eval_sub,eval_pow,eval_X,eval_C,rootFactor,

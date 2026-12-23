@@ -250,4 +250,5 @@ parameters and reducible principal series are included.
 The actual minuscule Hecke recurrence fixes the Schur shape. A single
 compact Jacquet cutoff gives positive-root Laurent support, and the exact
 Weyl relations identify the Euler factor without assuming a nonzero
-identity value. See [Casselman–Shalika (1980), Theorem 5.4](https://numdam.org/item/CM_1980__41_2_207_0.pdf#page=23).
+identity value. See [Casselman–Shalika, Theorem 5.4 (p. 227)](https://numdam.org/item/CM_1980__41_2_207_0.pdf#page=22)
+and [Lemma 5.1 (p. 224)](https://numdam.org/item/CM_1980__41_2_207_0.pdf#page=19) for vanishing.

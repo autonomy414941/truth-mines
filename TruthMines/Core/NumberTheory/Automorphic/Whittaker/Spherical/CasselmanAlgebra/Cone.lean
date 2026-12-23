@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.CasselmanAlgebra.LaurentLines
+public import TruthMines.Core.NumberTheory.Automorphic.Intertwining.Smooth.Parameters
 public import Mathlib.Order.Interval.Finset.Fin
 
 /-! # Cone -/
@@ -8,6 +9,7 @@ public import Mathlib.Order.Interval.Finset.Fin
 @[expose] public section
 
 open Polynomial
+open TruthMines.Core.NumberTheory.Automorphic.Intertwining.Smooth (descentExponents)
 open scoped BigOperators Polynomial
 
 set_option autoImplicit false
@@ -26,12 +28,10 @@ prefix sums. -/
 def PositiveCone (e : Exponent n) : Prop :=
   (∑ i, e i) = 0 ∧ ∀ j : Fin n, 0 ≤ ∑ i ∈ prefixSet j, e i
 
-def ray (i : Fin n) : ℕ := n-1-i.val
-
-def height (e : Exponent n) : ℤ := ∑ i, (ray i : ℤ) * e i
+def height (e : Exponent n) : ℤ := ∑ i, (descentExponents i : ℤ) * e i
 
 private theorem ray_card (i : Fin n) :
-    (Finset.univ.filter (fun j : Fin n => i<j)).card = ray i := by
+    (Finset.univ.filter (fun j : Fin n => i<j)).card = descentExponents i := by
   have he : Finset.univ.filter (fun j : Fin n => i<j) = Finset.Ioi i := by
     ext j
     simp
@@ -85,9 +85,9 @@ theorem height_eq_zero {e : Exponent n} (he : PositiveCone e) :
   · rintro rfl
     simp [height]
 
-theorem ray_rev_add (i : Fin n) : ray i + ray i.rev = n-1 := by
+theorem ray_rev_add (i : Fin n) : descentExponents i + descentExponents i.rev = n-1 := by
   have hi := i.isLt
-  simp only [ray,Fin.val_rev]
+  simp only [descentExponents,Fin.val_rev]
   omega
 
 private theorem zpow_sum_finset {T : Type*} (S : Finset T) (e : T → ℤ)
@@ -116,7 +116,7 @@ theorem laurentValue_scale (S : Finset (Exponent n)) (c : Exponent n → ℂ)
   simp only [monomialValue,mul_zpow,Finset.prod_mul_distrib]
   rw [← zpow_sum_finset _ _ hz,(hS e he).1,zpow_zero,one_mul]
 
-def rayPoint (a : Fin n → ℂ) (t : ℂ) (i : Fin n) : ℂ := a i * t ^ ray i
+def rayPoint (a : Fin n → ℂ) (t : ℂ) (i : Fin n) : ℂ := a i * t ^ descentExponents i
 
 theorem rayPoint_rev (a : Fin n → ℂ) {t : ℂ} (ht : t ≠ 0) :
     rayPoint a t ∘ Fin.revPerm = fun i => t^(n-1) * rayPoint (a ∘ Fin.revPerm) t⁻¹ i := by
@@ -125,7 +125,7 @@ theorem rayPoint_rev (a : Fin n → ℂ) {t : ℂ} (ht : t ≠ 0) :
   simp only [Function.comp_apply,Fin.revPerm_apply,rayPoint]
   rw [← he,pow_add,inv_pow]
   calc
-    _ = a i.rev * (t^ray i.rev) * (t^ray i * (t^ray i)⁻¹) := by
+    _ = a i.rev * (t^descentExponents i.rev) * (t^descentExponents i * (t^descentExponents i)⁻¹) := by
       rw [mul_inv_cancel₀ (pow_ne_zero _ ht),mul_one]
     _ = _ := by ring
 

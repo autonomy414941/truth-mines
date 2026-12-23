@@ -4,12 +4,14 @@ public import TruthMines.Core.NumberTheory.Automorphic.PrincipalSeries
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.CasselmanAlgebra.LaurentLines
 public import Mathlib.GroupTheory.Perm.Sign
 public import Mathlib.Tactic.LinearCombination
+import TruthMines.Core.NumberTheory.Automorphic.Intertwining.Smooth.RootLevels
 
 /-! # Weyl Lines -/
 
 @[expose] public section
 
 open Set
+open TruthMines.Core.NumberTheory.Automorphic.Intertwining.Smooth (puncturedDisk_infinite)
 open scoped BigOperators
 
 set_option autoImplicit false
@@ -102,13 +104,6 @@ private theorem swapped_remaining_roots (c : ℂ) (a : Fin n → ℂ) (i j : Fin
   · intro p _
     rfl
 
-private theorem infinite_punctured_unit_disk : {t : ℂ | t ≠ 0 ∧ ‖t‖ < 1}.Infinite := by
-  have h : (Ioo (0:ℝ) 1).Infinite := Set.Ioo_infinite (by norm_num)
-  refine (h.image Complex.ofReal_injective.injOn).mono ?_
-  rintro _ ⟨t,⟨ht,ht'⟩,rfl⟩
-  exact ⟨Complex.ofReal_ne_zero.mpr ht.ne',
-    by simpa [Real.norm_eq_abs,abs_of_pos ht] using ht'⟩
-
 private theorem simple_relation_of_unit_circle (c : ℂ) (F : (Fin n → ℂ) → ℂ)
     (hF : HasLaurentLines F) (i j : Fin n) (hij : i ≠ j)
     (hf : ∀ a : Fin n → ℂ, (∀ k, a k ≠ 0) → ‖a i / a j‖ < 1 →
@@ -120,7 +115,7 @@ private theorem simple_relation_of_unit_circle (c : ℂ) (F : (Fin n → ℂ) �
   have hH : HasLaurentLines H := lines_sub (lines_mul (rootFactor_lines c (i,j)) (lines_perm hF _))
     (lines_mul (rootFactor_lines c (j,i)) hF)
   have ha0 (k : Fin n) : a k ≠ 0 := fun h => by simpa [h] using ha k
-  have h := lines_zero_at hH a i infinite_punctured_unit_disk
+  have h := lines_zero_at hH a i (puncturedDisk_infinite 1 zero_lt_one)
     (by
       intro t ht
       change t ≠ 0 ∧ ‖t‖ < 1 at ht

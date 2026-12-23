@@ -225,14 +225,6 @@ theorem compact_support_inter_cell (r : ℕ) {S : Set X} (hS : IsCompact S)
   rw [he]
   exact hS.inter_right hD
 
-
-theorem flagSupport_inter_cell_isCompact (r : ℕ) (f : Vπ)
-    (hf : flagSupport v α f ⊆ scoreAtLeast v r) (w : W)
-    (hw : permutationScore w = r) :
-    IsCompact ((Subtype.val : ↥(flagCell (F := Fv) w) → X) ⁻¹' flagSupport v α f) :=
-  compact_support_inter_cell v r (flagSupport_isCompact v α f) hf w hw
-
-
 private theorem eval_zero_of_span_translates (ψ : U →* ℂˣ) (J : Subgroup U) (f z : Vπ)
     (hz : z ∈ Submodule.span ℂ (Set.range fun u : J => (twistedSeries v α ψ) u.val f)) (g : Gv)
     (hf : ∀ u : J, value v α (g * (u.val : U).val) (f) = 0) :

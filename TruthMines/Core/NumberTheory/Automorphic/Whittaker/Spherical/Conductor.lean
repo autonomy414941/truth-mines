@@ -22,9 +22,6 @@ local notation "π" => (v.uniformizer : Fv)
 local notation "L" => Fin.revPerm (n := n)
 local notation "Nv" => inversionUnipotent Fv L
 
-private theorem uniformizer_norm : ‖π‖ = v.step⁻¹ := by
-  simpa only [v.ord_uniformizer,_root_.zpow_neg_one] using v.norm_eq v.uniformizer
-
 private theorem conductorScaleData (a : Fvˣ)
     (h : Place.dualBall (Place.fin v) = Metric.closedBall 0 ‖(a : Fv)‖) :
     (∀ y : Fv, ‖y‖ ≤ 1 → (Place.fin v).psi ((a : Fv)*y) = 1) ∧

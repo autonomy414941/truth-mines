@@ -149,7 +149,7 @@ theorem contraction_add (r s : ℕ) (g : U) :
 
 local notation "O" => Place.subring (Place.fin v)
 
-private theorem uniformizer_norm : ‖(v.uniformizer : Fv)‖ = v.step⁻¹ := by
+theorem uniformizer_norm : ‖(v.uniformizer : Fv)‖ = v.step⁻¹ := by
   simpa only [v.ord_uniformizer,_root_.zpow_neg_one] using v.norm_eq v.uniformizer
 
 private theorem below_entry (g : U) {i j : Fin n} (h : j ≤ i) :
