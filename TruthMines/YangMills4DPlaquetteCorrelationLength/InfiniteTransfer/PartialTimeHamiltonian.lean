@@ -42,12 +42,19 @@ def IsWilsonHamiltonianWord (hμ : IsEvenTimePeriodicLimit N β μ) (hβ : 0 ≤
     ∀ t, q t = inner ℂ Ω
       (wordVector (fun s x => (U s (T.kerᗮ.orthogonalProjectionOnto x):H)) Ω n O t)
 
-private theorem bounded_eq_of_dense_test {V K : Type*} [NormedAddCommGroup K]
-    [NormedSpace ℂ K] (q : V → K) (hq : DenseRange q) (A B : K →L[ℂ] K)
-    (h : ∀ v, A (q v) = B (q v)) : A = B := by
+private theorem bounded_eq_of_dense_action {V K : Type*} [NormedAddCommGroup K]
+    [NormedSpace ℂ K] (q : V → K) (hq : DenseRange q) (R : V → V → Prop)
+    (hR : ∀ v w z, R v w → R v z → w = z) (A B : K →L[ℂ] K)
+    (ha : ∀ v, ∃ w, R v w ∧ A (q v) = q w)
+    (hb : ∀ v, ∃ w, R v w ∧ B (q v) = q w) : A = B := by
   apply ContinuousLinearMap.ext
   intro x
-  exact hq.induction_on (p := fun y => A y = B y) x (isClosed_eq A.continuous B.continuous) h
+  refine hq.induction_on (p := fun y => A y = B y) x
+    (isClosed_eq A.continuous B.continuous) ?_
+  intro v
+  obtain ⟨w, hw, e⟩ := ha v
+  obtain ⟨z, hz, g⟩ := hb v
+  exact e.trans ((congrArg q (hR v w z hw hz)).trans g.symm)
 
 private theorem multiplication_family_unique (hμ : IsEvenTimePeriodicLimit N β μ)
     (f : Fin n → C(InfiniteGaugeConfig N,ℂ))
@@ -57,13 +64,11 @@ private theorem multiplication_family_unique (hμ : IsEvenTimePeriodicLimit N β
     (hp : ∀ i (v : futureObservables (SUN N)), ∃ w : futureObservables (SUN N),
       w.val = f i * v.val ∧ P i (localQ hμ v) = localQ hμ w) : O = P := by
   funext i
-  apply bounded_eq_of_dense_test (localQ hμ) (denseRange_localQ hμ)
-  intro v
-  obtain ⟨w,hw,e⟩ := ho i v
-  obtain ⟨z,hz,g⟩ := hp i v
-  have hwz : w = z := Subtype.ext (hw.trans hz.symm)
-  subst z
-  exact e.trans g.symm
+  exact bounded_eq_of_dense_action (V := futureObservables (SUN N))
+    (K := (measureData hμ).space.PhysicalHilbert)
+    (fun v => localQ hμ v) (denseRange_localQ hμ)
+    (fun v w => w.val = f i * v.val)
+    (fun _ _ _ hw hz => Subtype.ext (hw.trans hz.symm)) (O i) (P i) (ho i) (hp i)
 
 /-- Genuine Stone coefficients exist; **any** such physically specified
 coefficient is the pointwise real boundary of every traced interpolation. -/
@@ -109,6 +114,30 @@ theorem wilson_gap_measurement_from_partial_stone_data (hμ : IsEvenTimePeriodic
   have er := (wilson_hamiltonian_word_trace hν hγ f hf hf0).2 r hr V hV hVc
   exact est G V hG hV hGc hVc (he.mono fun t ht => by rw [eq t,er t]; exact ht)
 
+/-- For any positive-measure time patch, actual Stone vacuum-word coefficients
+agree almost everywhere exactly when all raw positive-gap Wilson samples for
+that word agree. No interpolants are parameters of this equivalence. -/
+theorem wilson_samples_eq_iff_partial_stone_measurements (hμ : IsEvenTimePeriodicLimit N β μ)
+    (hν : IsEvenTimePeriodicLimit N γ ν) (hβ : 0 ≤ β) (hγ : 0 ≤ γ)
+    (f : Fin n → C(InfiniteGaugeConfig N, ℂ)) (hf : ∀ i, GaugeInvariant (f i))
+    (hf0 : ∀ i, DependsOn (fun u => f i u) {e : LinkZ4 | e.2 ≠ 0 ∧ e.1 0 = 0})
+    {E : Set (Fin n → ℝ)} (hE : MeasurableSet E) (hpos : 0 < volume E)
+    (q r : (Fin n → ℝ) → ℂ) (hq : IsWilsonHamiltonianWord hμ hβ f q)
+    (hr : IsWilsonHamiltonianWord hν hγ f r) :
+    ordinaryGapSamples μ f = ordinaryGapSamples ν f ↔ q =ᵐ[volume.restrict E] r := by
+  refine (wilson_samples_eq_iff_partial_real_time hμ hν hβ hγ n f hf hf0 hE hpos).trans ?_
+  have hqtrace := (wilson_hamiltonian_word_trace hμ hβ f hf hf0).2 q hq
+  have hrtrace := (wilson_hamiltonian_word_trace hν hγ f hf hf0).2 r hr
+  constructor
+  · rintro ⟨G, V, hG, hV, hGc, hVc, he⟩
+    exact he.mono fun t e =>
+      (hqtrace G hG hGc t).symm.trans (e.trans (hrtrace V hV hVc t))
+  · intro he
+    obtain ⟨G, hG, hGc⟩ := (wilson_product_poisson_reconstruction hμ hβ n f hf hf0).1
+    obtain ⟨V, hV, hVc⟩ := (wilson_product_poisson_reconstruction hν hγ n f hf hf0).1
+    exact ⟨G, V, hG, hV, hGc, hVc, he.mono fun t e =>
+      (hqtrace G hG hGc t).trans (e.trans (hrtrace V hV hVc t).symm)⟩
+
 /-- Direct observation of Hamiltonian coefficients on possibly different
 positive-measure patches for different words. -/
 def PartialWilsonHamiltonianData (hμ : IsEvenTimePeriodicLimit N β μ)
@@ -131,10 +160,9 @@ theorem wilson_sector_from_partial_stone_data (hμ : IsEvenTimePeriodicLimit N �
   let g := fun i => (f i).val
   have hg (i) : GaugeInvariant (g i) := (hm i).1
   have hg0 (i) : DependsOn (fun u => g i u) {e : LinkZ4 | e.2 ≠ 0 ∧ e.1 0 = 0} := (hm i).2
-  obtain ⟨G,hG,hGc⟩ := (wilson_product_poisson_reconstruction hμ hβ n g hg hg0).1
-  obtain ⟨V,hV,hVc⟩ := (wilson_product_poisson_reconstruction hν hγ n g hg hg0).1
-  have eq := (wilson_hamiltonian_word_trace hμ hβ g hg hg0).2 q hq G hG hGc
-  have er := (wilson_hamiltonian_word_trace hν hγ g hg hg0).2 r hr V hV hVc
-  exact ⟨E,hE,hpos,G,V,hG,hV,hGc,hVc,he.mono fun t ht => (eq t).trans (ht.trans (er t).symm)⟩
+  have hsamples := (wilson_samples_eq_iff_partial_stone_measurements
+    hμ hν hβ hγ g hg hg0 hE hpos q r hq hr).2 he
+  exact ⟨E, hE, hpos, (wilson_samples_eq_iff_partial_real_time
+    hμ hν hβ hγ n g hg hg0 hE hpos).1 hsamples⟩
 
 end TruthMines.YangMills4DPlaquetteCorrelationLength.InfiniteTransfer
