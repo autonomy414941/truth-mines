@@ -152,7 +152,8 @@ private lemma block_arith {n q M c A B L P Q W : ℝ} (hn : 0 < n) (hq : 0 < q) 
   have h1 : n / M ≤ 2 * c ^ 3 := by
     rw [div_le_iff₀ hM, ← hcn]
     nlinarith [pow_pos hc 3]
-  have h2 : (2 * (n / M) / q + 1) * (2 * M + 2 * q * L) ≤ (4 * (n / q) + 10 * c ^ 3 + 2 * q) * L := by
+  have h2 : (2 * (n / M) / q + 1) * (2 * M + 2 * q * L) ≤
+      (4 * (n / q) + 10 * c ^ 3 + 2 * q) * L := by
     have h3 : (2 * (n / M) / q + 1) * (2 * M + 2 * q * L) =
         4 * (n / q) + 4 * (n / M) * L + 2 * M + 2 * q * L := by
       field_simp

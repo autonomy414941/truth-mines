@@ -11,7 +11,8 @@ Write `‖β‖` for the distance from `β` to the nearest integer, that is, the
 (`norm_sum_fourierChar_le`). This file bounds sums of this minimum when `|α - a / q| ≤ 1 / q²` with
 `(a, q) = 1`:
 
-* `sum_recipBound_le`: `∑_{t ≤ D} min (M, 1 / (2 ‖α t + β‖)) ≤ (2 D / q + 1) (2 M + 2 q (1 + log q))`;
+* `sum_recipBound_le`: `∑_{t ≤ D} min (M, 1 / (2 ‖α t + β‖)) ≤
+  (2 D / q + 1) (2 M + 2 q (1 + log q))`;
 * `sum_recipBound_div_le`: `∑_{t ≤ T} min (X / t, 1 / (2 ‖α t‖)) ≤
   4 X / q (1 + log T) + (4 T + 2 q) (1 + log q)`.
 
@@ -310,7 +311,8 @@ private lemma div_block_le (hq : 0 < q) (D : ℕ) : ((D / (q / 2 + 1) : ℕ) : �
   nlinarith
 
 /-- **Reciprocal sums over an interval** (Davenport, §25): if `|α - a / q| ≤ 1 / q²` and
-`(a, q) = 1`, then `∑_{t ≤ D} min (M, 1 / (2 ‖α t + β‖)) ≤ (2 D / q + 1) (2 M + 2 q (1 + log q))`. -/
+`(a, q) = 1`, then
+`∑_{t ≤ D} min (M, 1 / (2 ‖α t + β‖)) ≤ (2 D / q + 1) (2 M + 2 q (1 + log q))`. -/
 theorem sum_recipBound_le (hq : 0 < q) (ha : IsCoprime a (q : ℤ))
     (hα : |α - a / q| ≤ 1 / (q : ℝ) ^ 2) {M : ℝ} (hM : 0 ≤ M) (β : ℝ) (D : ℕ) :
     ∑ t ∈ Ioc 0 D, recipBound M (α * t + β) ≤
