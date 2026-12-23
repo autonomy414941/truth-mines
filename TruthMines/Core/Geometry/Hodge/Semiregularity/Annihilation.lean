@@ -46,9 +46,33 @@ private theorem Test.ideal_zero (T : P.Test k τ) {v : B ⊗[K] R}
   simpa only [mul_one] using Submodule.mul_mem_mul hz
     (show (1 : R) ∈ (⊤ : Submodule K R) from Submodule.mem_top)
 
+/-- First variation across the small ideal. The second curvature can
+be specified by subtracting any error in J. No condition on its
+membership in the original filtration enters this identity. -/
+theorem trace_linearize {C : Type*} [Ring C] [HasUniqueDiv C] {tr : B ⊗[K] R →+ C}
+    (T : IsTrace (P.signB B).toRingHom (P.D.lTensor B).toAddMonoidHom tr)
+    (h : Small m J) (hx : x ∈ coefficients m (P.degree 1))
+    {z : B ⊗[K] R} (hz : z ∈ coefficients J (⊤ : Submodule K R)) (k : ℕ) :
+    tr (P.curvatureB B ^ (k+1)) - tr ((P.curvatureB B + P.defect x - z) ^ (k+1)) =
+      (k+1) • tr (P.curvatureB B ^ k * z) := by
+  let a := P.curvatureB B + P.defect x
+  have ha : a - P.curvatureB B ∈ coefficients m (⊤ : Submodule K R) := by
+    unfold a
+    rw [add_sub_cancel_left]
+    exact coefficients.mono le_rfl le_top (P.defect_degree hx)
+  have hb : a - z - P.curvatureB B ∈ coefficients m (⊤ : Submodule K R) := by
+    rw [sub_right_comm]
+    exact Submodule.sub_mem _ ha (coefficients.mono h.le le_rfl hz)
+  have he := trace_power_difference T (P.curvedB B).even h.annihilated ha hb
+    (by rw [sub_sub_cancel]; exact hz) k
+  have ht := (P.curvedB B).trace_twist_pow T (a := x) (P.oddB hx) (k+1)
+  rw [P.twist_defect] at ht
+  rw [sub_sub_cancel, show tr (a^(k+1)) = _ from ht] at he
+  exact he
+
 variable [CharZero K]
 
-private theorem unique_div (K B : Type*) [Field K] [CharZero K] [CommRing B] [Algebra K B] :
+theorem unique_div (K B : Type*) [Field K] [CharZero K] [CommRing B] [Algebra K B] :
     HasUniqueDiv B where
   nsmul_right_injective := by
     intro n hn a b e
@@ -66,31 +90,12 @@ theorem trace_zero (h : P.Lift m J x) (T : P.Test k τ) :
     extendedTrace B τ (P.curvatureB B ^ k * P.defect x) = 0 := by
   let _ := unique_div K B
   obtain ⟨v,hv,z,hz,he⟩ := Submodule.mem_sup.mp h.equation
-  let r := P.curvatureB B
-  let a := r + P.defect x
-  let b := r + v
-  have ha : a - r ∈ coefficients m (⊤ : Submodule K R) := by
-    rw [show a = r + P.defect x from rfl, add_sub_cancel_left]
-    exact coefficients.mono le_rfl le_top (P.defect_degree h.point)
-  have hab : a - b = z := by
-    unfold a b
-    rw [← he, add_sub_add_left_eq_sub, add_sub_cancel_left]
-  have hb : b - r ∈ coefficients m (⊤ : Submodule K R) := by
-    have e := Submodule.sub_mem _ ha
-      (show a - b ∈ coefficients m (⊤ : Submodule K R) from
-        hab.symm ▸ coefficients.mono h.small.le le_rfl hz)
-    rwa [sub_sub_sub_cancel_left] at e
-  have ht := P.traceB B T.trace
-  have ht' := (P.curvedB B).trace_twist_pow ht (a := x) (P.oddB h.point) (k+1)
-  rw [P.twist_defect] at ht'
-  have h₁ : extendedTrace B τ (a^(k+1)) = 0 := ht'.trans (T.power_zero (P.curvature_mem B))
-  have h₂ : extendedTrace B τ (b^(k+1)) = 0 :=
-    T.power_zero (Submodule.add_mem _ (P.curvature_mem B) hv)
-  have e := trace_power_difference ht (P.curvedB B).even h.small.annihilated ha hb
-    (hab.symm ▸ hz) k
-  change extendedTrace B τ (a^(k+1)) - extendedTrace B τ (b^(k+1)) =
-    (k+1) • extendedTrace B τ (r^k * (a-b)) at e
-  rw [h₁, h₂, sub_zero, hab] at e
+  have e := trace_linearize (P.traceB B T.trace) h.small h.point hz k
+  change extendedTrace B τ (P.curvatureB B^(k+1)) -
+    extendedTrace B τ ((P.curvatureB B + P.defect x - z)^(k+1)) =
+    (k+1) • extendedTrace B τ (P.curvatureB B^k * z) at e
+  rw [← he, ← add_assoc, add_sub_cancel_right, T.power_zero (P.curvature_mem B),
+    T.power_zero (Submodule.add_mem _ (P.curvature_mem B) hv), sub_zero] at e
   rw [← he, mul_add, map_add, T.ideal_zero hv, zero_add]
   exact (unique_div K B).nsmul_right_injective (Nat.succ_ne_zero k)
     (e.symm.trans (smul_zero _).symm)

@@ -19,7 +19,8 @@ namespace TruthMines.Core.Geometry.Hodge.Semiregularity
 
 open TensorProduct
 
-variable {K B R : Type*} [Field K] [CommRing B] [Algebra K B] [Ring R] [Algebra K R]
+section Linear
+variable {K B R : Type*} [Field K] [CommRing B] [Algebra K B] [AddCommGroup R] [Module K R]
 
 /-- The span of tensors with coefficient in J and cochain in V. -/
 def coefficients (J : Ideal B) (V : Submodule K R) : Submodule K (B ⊗[K] R) :=
@@ -62,6 +63,41 @@ theorem induction {p : B ⊗[K] R → Prop} {x : B ⊗[K] R} (hx : x ∈ coeffic
       exact hz _
   simpa using h 1
 
+theorem extract_mem (l : B →ₗ[K] K) {x : B ⊗[K] R} (hx : x ∈ coefficients J V) :
+    extract B l x ∈ V := by
+  apply coefficients.induction hx
+  case pure =>
+    intro b _ r hr
+    rw [extract_tmul]; exact V.smul_mem _ hr
+  case add =>
+    intro x y hx hy
+    rw [map_add]; exact V.add_mem hx hy
+
+theorem map_mem (f : R →ₗ[K] R) (hf : ∀ z ∈ U, f z ∈ V)
+    {x : B ⊗[K] R} (hx : x ∈ coefficients J U) : f.lTensor B x ∈ coefficients J V := by
+  apply coefficients.induction hx
+  case pure =>
+    intro b hb r hr
+    rw [LinearMap.lTensor_tmul]; exact tmul hb (hf r hr)
+  case add =>
+    intro x y hx hy
+    rw [map_add]; exact Submodule.add_mem _ hx hy
+
+/-- The full tensor space has unrestricted coefficients. -/
+theorem all (z : B ⊗[K] R) :
+    z ∈ coefficients (⊤ : Ideal B) (⊤ : Submodule K R) := by
+  induction z using TensorProduct.inductionOn with
+  | tmul a b => exact tmul Submodule.mem_top Submodule.mem_top
+  | add _ _ hx hy => exact Submodule.add_mem _ hx hy
+
+end coefficients
+end Linear
+
+namespace coefficients
+
+variable {K B R : Type*} [Field K] [CommRing B] [Algebra K B] [Ring R] [Algebra K R]
+variable {J L : Ideal B} {U V W : Submodule K R}
+
 theorem mul {x y : B ⊗[K] R} (hx : x ∈ coefficients J U) (hy : y ∈ coefficients L V)
     (h : ∀ a ∈ U, ∀ b ∈ V, a*b ∈ W) :
     x*y ∈ coefficients (J*L) W := by
@@ -100,26 +136,6 @@ theorem kill {x y : B ⊗[K] R} (h : J*L = ⊥) (hx : x ∈ coefficients J U)
       rw [h, Ideal.mem_bot] at hz
       rw [Algebra.TensorProduct.tmul_mul_tmul, hz, zero_tmul]
 
-theorem extract_mem (l : B →ₗ[K] K) {x : B ⊗[K] R} (hx : x ∈ coefficients J V) :
-    extract B l x ∈ V := by
-  apply coefficients.induction hx
-  case pure =>
-    intro b _ r hr
-    rw [extract_tmul]; exact V.smul_mem _ hr
-  case add =>
-    intro x y hx hy
-    rw [map_add]; exact V.add_mem hx hy
-
-theorem map_mem (f : R →ₗ[K] R) (hf : ∀ z ∈ U, f z ∈ V)
-    {x : B ⊗[K] R} (hx : x ∈ coefficients J U) : f.lTensor B x ∈ coefficients J V := by
-  apply coefficients.induction hx
-  case pure =>
-    intro b hb r hr
-    rw [LinearMap.lTensor_tmul]; exact tmul hb (hf r hr)
-  case add =>
-    intro x y hx hy
-    rw [map_add]; exact Submodule.add_mem _ hx hy
-
 theorem trace_zero (τ : R →ₗ[K] K) (hτ : ∀ z ∈ V, τ z = 0)
     {x : B ⊗[K] R} (hx : x ∈ coefficients J V) : extendedTrace B τ x = 0 := by
   apply coefficients.induction hx
@@ -129,13 +145,6 @@ theorem trace_zero (τ : R →ₗ[K] K) (hτ : ∀ z ∈ V, τ z = 0)
   case add =>
     intro x y hx hy
     rw [map_add, hx, hy, add_zero]
-
-/-- The full tensor space has unrestricted coefficients. -/
-theorem all (z : B ⊗[K] R) :
-    z ∈ coefficients (⊤ : Ideal B) (⊤ : Submodule K R) := by
-  induction z using TensorProduct.inductionOn with
-  | tmul a b => exact tmul Submodule.mem_top Submodule.mem_top
-  | add _ _ hx hy => exact Submodule.add_mem _ hx hy
 
 theorem mul_right {x : B ⊗[K] R} (h : x ∈ coefficients J (⊤ : Submodule K R))
     (y : B ⊗[K] R) : x*y ∈ coefficients J (⊤ : Submodule K R) := by

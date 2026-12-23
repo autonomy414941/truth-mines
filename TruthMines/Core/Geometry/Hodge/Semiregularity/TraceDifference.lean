@@ -36,7 +36,7 @@ private theorem power_step (h : m * J = ⊥)
   abel
 
 variable {s : (B ⊗[K] R) →+* B ⊗[K] R} {D : (B ⊗[K] R) →+ B ⊗[K] R}
-  {tr : (B ⊗[K] R) →+ B}
+  {C : Type*} [Ring C] {tr : (B ⊗[K] R) →+ C}
 
 private theorem rotate (T : IsTrace s D tr) (hf : s f = f) (z : B ⊗[K] R) (k : ℕ) :
     tr (z * f^k) = tr (f^k * z) := by

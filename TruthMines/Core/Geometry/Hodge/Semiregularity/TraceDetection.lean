@@ -27,7 +27,7 @@ structure Test (k : ℕ) (τ : R →ₗ[K] K) : Prop where
   trace : IsTrace P.s.toRingHom P.D.toAddMonoidHom τ.toAddMonoidHom
   kills : ∀ z ∈ P.I^(k+1) * ⊤, τ z = 0
 
-private theorem project_sign (i : ℤ) (x : R) :
+theorem project_sign (i : ℤ) (x : R) :
     GradedAlgebra.proj P.degree i (P.s x) = P.s (GradedAlgebra.proj P.degree i x) := by
   induction x using DirectSum.Decomposition.inductionOn P.degree with
   | zero => simp
