@@ -9,8 +9,8 @@ public import TruthMines.Core.Probability.StatMech.Loewner.Trajectory
 
 Let `U` be a continuous driving function. For a point `z` of the upper half-plane, let `g_t z` be
 the value at time `t` of the trajectory which starts at `z` (`loewnerMap`). It is defined on the
-set `H_t` of points whose trajectory exists up to time `t` (`loewnerDomain`). The complement `K_t` of
-`H_t` in the upper half-plane is the Loewner hull (`loewnerHull`).
+set `H_t` of points whose trajectory exists up to time `t` (`loewnerDomain`). The complement `K_t`
+of `H_t` in the upper half-plane is the Loewner hull (`loewnerHull`).
 
 Here we prove that `H_t` is open (`isOpen_loewnerDomain`), and that `g_t` is a bijection of `H_t`
 onto the upper half-plane (`bijOn_loewnerMap`) with the derivative
