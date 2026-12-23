@@ -389,10 +389,29 @@ values, the unit part uses a base uniformizer. The resulting
 cochain lies in the actual idèle restricted product and still
 has the specified scalar boundary.
 
-`CasselsFiniteWeierstrassLineDivisorScratch.lineUnit_principal`
-checks the actual finite-level affine fractional-ideal identity for
-the line function, including inverse pairs and tangents. The
-geometric divisor and the rational cochain used in the pairing
-are the next connection. The absolute reciprocity identity,
-finite support of the pairing residuals, additivity and the final
-alternating Cassels–Tate pairing are not proved here.
+## The corrected homogeneous-space line cocycle
+
+The genuine principal divisor of the line function is the difference
+of the three elliptic point divisors and the geometric origin.
+The line-ratio cochain using the negative point cocycle for the second
+argument has principal divisor exactly the prescribed twisted
+two-coboundary. Its rational-unit differential is a scalar in the
+original finite field. The action and the rational functions commute
+with genuine coefficient extension.
+
+`CasselsActualShaLineWitnessScratch.exists_actual_Sha_corrected_line`
+takes two elements of the original all-place continuous `pointSha`.
+It returns a common finite Galois stage retaining their unchanged
+native H¹ classes, actual local points for both twists at every
+completion, and a scalar-corrected line cochain. The result uses the
+actual local angular idèle primitive and the cyclic auxiliary
+compositum, not a global H³ axiom. The corrected cochain is a native
+twisted group-cohomology 2-cocycle via `lineH2Cocycle`.
+
+The seven new source modules and the existing continuous Sha
+comparison were author-checked with the three standard axioms only.
+This is not a submission. The next step is to connect the local
+point primitives to a unique scalar cohomology class at each
+completion, then pass to the absolutely normalized invariants,
+prove finite support and global reciprocity, and show bilinearity and
+alternation. No Cassels–Tate pairing on Sha is yet claimed.

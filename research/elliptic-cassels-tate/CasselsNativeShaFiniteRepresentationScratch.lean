@@ -23,21 +23,19 @@ attribute [local instance] qbAlg
 local instance : (W.toAffine.baseChange qbar).IsElliptic :=
   inferInstanceAs (W.toAffine.map (algebraMap K qbar)).IsElliptic
 
-/-- A single native locally constant representative of an actual
-all-place Sha class and an actual local point primitive at each
-place, using compatibility with the native restriction maps. -/
-theorem exists_native_Sha_point_cocycle (x : pointSha K W) :
-    ∃ z : cocycles₁ (pointRep W), IsLocallyConstant (fun g : GK K => z g) ∧
-      H1π (pointRep W) z =
-        (discreteH1Comparison (pointRep W) (locallyConstant_pointOrbit W) x.val).val ∧
-      ∀ v : Place K, ∃ P : (absPointRep K v.Completion W),
-        ∀ s : Field.absoluteGaloisGroup v.Completion,
-          (placePointCoeff K v W).hom (z (gkPlaceRestriction K v s)) =
-            (absPointRep K v.Completion W).ρ s P - P := by
+/-- Any native representative of an actual all-place Sha class
+is an absolute point coboundary at each of its completions. -/
+theorem native_Sha_point_local_coboundary (x : pointSha K W)
+    (z : cocycles₁ (pointRep W))
+    (hzClass : H1π (pointRep W) z =
+      (discreteH1Comparison (pointRep W) (locallyConstant_pointOrbit W) x.val).val)
+    (v : Place K) :
+    ∃ P : (absPointRep K v.Completion W),
+      ∀ s : Field.absoluteGaloisGroup v.Completion,
+        (placePointCoeff K v W).hom (z (gkPlaceRestriction K v s)) =
+          (absPointRep K v.Completion W).ρ s P - P := by
   let A := pointRep W
   let e := discreteH1Comparison A (locallyConstant_pointOrbit W)
-  obtain ⟨z,hz,hzClass⟩ := (mem_continuousClasses_iff A (e x.val).val).1 (e x.val).prop
-  refine ⟨z,hz,hzClass,fun v => ?_⟩
   let B := absPointRep K v.Completion W
   let q := gkPlaceRestriction K v
   let f := placePointCoeff K v W
@@ -56,6 +54,22 @@ theorem exists_native_Sha_point_cocycle (x : pointSha K W) :
   change B.ρ s P - P = (z' : Field.absoluteGaloisGroup v.Completion → B) s at hv
   rw [coe_mapCocycles₁] at hv
   exact hv.symm
+
+/-- A single native locally constant representative of an actual
+all-place Sha class and an actual local point primitive at each
+place, using compatibility with the native restriction maps. -/
+theorem exists_native_Sha_point_cocycle (x : pointSha K W) :
+    ∃ z : cocycles₁ (pointRep W), IsLocallyConstant (fun g : GK K => z g) ∧
+      H1π (pointRep W) z =
+        (discreteH1Comparison (pointRep W) (locallyConstant_pointOrbit W) x.val).val ∧
+      ∀ v : Place K, ∃ P : (absPointRep K v.Completion W),
+        ∀ s : Field.absoluteGaloisGroup v.Completion,
+          (placePointCoeff K v W).hom (z (gkPlaceRestriction K v s)) =
+            (absPointRep K v.Completion W).ρ s P - P := by
+  let A := pointRep W
+  let e := discreteH1Comparison A (locallyConstant_pointOrbit W)
+  obtain ⟨z,hz,hzClass⟩ := (mem_continuousClasses_iff A (e x.val).val).1 (e x.val).prop
+  exact ⟨z,hz,hzClass,native_Sha_point_local_coboundary K W x z hzClass⟩
 
 /-- The representative of an actual Sha class can consequently be
 put over one genuine finite Galois extension. The displayed local
