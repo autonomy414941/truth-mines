@@ -6,7 +6,7 @@ public import Mathlib.Algebra.Polynomial.Module.AEval
 import Mathlib.LinearAlgebra.StdBasis
 
 /-!
-# Matrix conjugacy descends through finite fields
+# Matrix conjugacy descends through finite free scalar change
 
 Restriction of scalars identifies the extended polynomial module of a
 matrix with a finite power of its original polynomial module.
@@ -23,7 +23,9 @@ open Matrix Module Polynomial
 
 namespace TruthMines.Core.NumberTheory.Automorphic.Shintani
 
-variable {k K : Type*} [Field k] [Fintype k] [Field K] [Finite K] [Algebra k K]
+section
+
+variable {k K : Type*} [CommRing k] [Finite k] [CommRing K] [Algebra k K]
 
 private abbrev MatrixModule {n : ℕ} (A : Matrix (Fin n) (Fin n) k) :=
   Module.AEval k (Fin n → k) (Matrix.mulVecLin A)
@@ -32,9 +34,10 @@ private def extendedEnd {n : ℕ} (A : Matrix (Fin n) (Fin n) k) :
     Module.End k (Fin n → K) :=
   (Matrix.mulVecLin ((algebraMap k K).mapMatrix A)).restrictScalars k
 
-private def coordinateEquiv {n : ℕ} (A : Matrix (Fin n) (Fin n) k) :
-    (Fin n → K) ≃ₗ[k] (Fin (Module.finrank k K) → MatrixModule A) := by
-  let b := Module.finBasis k K
+variable {I : Type*} [Fintype I]
+
+private def coordinateEquiv {n : ℕ} (b : Basis I k K) (A : Matrix (Fin n) (Fin n) k) :
+    (Fin n → K) ≃ₗ[k] (I → MatrixModule A) := by
   let e := Module.AEval.of k (Fin n → k) (Matrix.mulVecLin A)
   exact
     { toFun := fun v i ↦ e (fun j ↦ b.equivFun (v j) i)
@@ -48,11 +51,10 @@ private def coordinateEquiv {n : ℕ} (A : Matrix (Fin n) (Fin n) k) :
       map_smul' := fun a x ↦ funext fun i ↦ e.symm.injective (funext fun j ↦ by
         simp [Pi.smul_apply]) }
 
-private def extendedModuleEquiv {n : ℕ} (A : Matrix (Fin n) (Fin n) k) :
+private def extendedModuleEquiv {n : ℕ} (b : Basis I k K) (A : Matrix (Fin n) (Fin n) k) :
     Module.AEval k (Fin n → K) (extendedEnd (K := K) A) ≃ₗ[k[X]]
-      (Fin (Module.finrank k K) → MatrixModule A) :=
-  LinearEquiv.ofAEval (extendedEnd (K := K) A) (coordinateEquiv (K := K) A) fun v ↦ by
-    let b := Module.finBasis k K
+      (I → MatrixModule A) :=
+  LinearEquiv.ofAEval (extendedEnd (K := K) A) (coordinateEquiv b A) fun v ↦ by
     let e := Module.AEval.of k (Fin n → k) (Matrix.mulVecLin A)
     funext i
     change e (fun j ↦ b.equivFun (((algebraMap k K).mapMatrix A *ᵥ v) j) i) =
@@ -68,9 +70,9 @@ private def extendedModuleEquiv {n : ℕ} (A : Matrix (Fin n) (Fin n) k) :
     rw [← Algebra.smul_def, map_smul]
     rfl
 
-/-- Genuine ordinary matrix conjugacy descends from a finite extension
-of finite fields. No rational canonical form data is assumed. -/
-theorem isConj_generalLinear_of_isConj_map {n : ℕ} (A B : GeneralLinearGroup (Fin n) k)
+/-- Matrix conjugacy descends from a nonzero finite free extension of a finite ring. -/
+theorem isConj_generalLinear_of_isConj_map_of_basis {n : ℕ} [Nonempty I]
+    (b : Basis I k K) (A B : GeneralLinearGroup (Fin n) k)
     (h : IsConj (GeneralLinearGroup.map (algebraMap k K) A)
       (GeneralLinearGroup.map (algebraMap k K) B)) :
     IsConj A B := by
@@ -90,9 +92,8 @@ theorem isConj_generalLinear_of_isConj_map {n : ℕ} (A B : GeneralLinearGroup (
     LinearEquiv.ofAEval _ (f.trans j) fun v ↦ by
       rw [LinearEquiv.trans_apply, LinearEquiv.trans_apply, Module.AEval.X_smul_of]
       exact congrArg j (hf v)
-  let e := (extendedModuleEquiv (K := K) A₀).symm.trans
-    (fP.trans (extendedModuleEquiv (K := K) B₀))
-  let : Nonempty (Fin (Module.finrank k K)) := ⟨⟨0, Module.finrank_pos⟩⟩
+  let e := (extendedModuleEquiv b A₀).symm.trans
+    (fP.trans (extendedModuleEquiv b B₀))
   let : Finite (MatrixModule A₀) :=
     Finite.of_equiv (Fin n → k) (Module.AEval.of k _ (Matrix.mulVecLin A₀)).toEquiv
   let : Finite (MatrixModule B₀) :=
@@ -117,6 +118,17 @@ theorem isConj_generalLinear_of_isConj_map {n : ℕ} (A B : GeneralLinearGroup (
     apply LinearMap.ext
     exact hG
   exact isConj_iff.mpr ⟨U, mul_inv_eq_iff_eq_mul.mpr hc⟩
+
+end
+
+variable {k K : Type*} [Field k] [Fintype k] [Field K] [Finite K] [Algebra k K]
+
+/-- The finite-field case uses the ordinary vector-space basis. -/
+theorem isConj_generalLinear_of_isConj_map {n : ℕ} (A B : GeneralLinearGroup (Fin n) k)
+    (h : IsConj (GeneralLinearGroup.map (algebraMap k K) A)
+      (GeneralLinearGroup.map (algebraMap k K) B)) : IsConj A B := by
+  let : Nonempty (Fin (Module.finrank k K)) := ⟨⟨0, Module.finrank_pos⟩⟩
+  exact isConj_generalLinear_of_isConj_map_of_basis (Module.finBasis k K) A B h
 
 /-- The bijection is intrinsically characterized by the ordinary
 conjugacy class of every base-field representative of the norm. -/
