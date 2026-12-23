@@ -19,11 +19,11 @@ redshift area factor `3 + u - v > 2` on `futureHorizonDomain4 = (-1, +∞)_u × 
    curvature-kernel / parallel tangent vectors at `szekeresRefPoint4` (excluding pp-waves and
    special Lorentz holonomy).
 2. **Kernel-Verified Instantiation of Main Theorems 1A & 1B
-   (`redshiftSzekeresVacuum_collar4`, `redshiftSzekeresVacuum_isGlobalOneSidedCauchyHorizon4`,
+   (`redshiftSzekeresVacuumCollar4`, `redshiftSzekeresVacuumGlobal4`,
    `redshiftSzekeresVacuum_hasRedshiftCurvatureTailBlowUp4`)**:
    Under the regular horizon-crossing coordinate reparametrization
-   `V(v) = -∫_0^{-v} exp(-6 a₀² ρ^{-1/3}) dρ ∈ (-V_0, 0)` (canceling the singular redshift exponent
-   `-6 a₀² (-v)^{-1/3}` of `2 η(u, v)` so `0 < Ω_lo ≤ Ω_ch ≤ Ω_hi` up to `{V = 0}`), the transverse
+   `V(v) = -∫_v^0 exp(2 η(0, s)) ds ∈ (-V_0, 0)` (canceling the singular redshift integral of
+   `2 η(u, v)` identically so `0 < Ω_lo ≤ Ω_ch ≤ Ω_hi` up to `{V = 0}`), the transverse
    connection belongs to `L¹(-V_0, 0) \ L^s(-V_0, 0)` for every `s > 1` with finite first moment
    `∫_{-V_0}^0 (-V) M_V(V)² dV < ∞`, while the Eddington–Finkelstein renormalized tidal curvature
    satisfies `|f_LS(u₀, u̲, θ)| ≍ u̲⁻²` (`∫_{u̲₀}^∞ u̲³ ‖f_LS‖² du̲ = ∞`, `q_pow = 3`). Applying Main
@@ -106,7 +106,7 @@ def redshiftSzekeresVacuumTimeOrient4 : TimeOrientation4 redshiftSzekeresVacuumM
 
 /-- Global one-sided Cauchy-horizon collar structure on
 `(futureHorizonDomain4, redshiftSzekeresVacuumMetric4, redshiftSzekeresVacuumTimeOrient4)` via the
-regular horizon-crossing coordinate `V(v) = -∫_0^{-v} exp(-C_sing ρ^{-1/3}) dρ`. -/
+regular horizon-crossing coordinate `V(v) = -∫_v^0 exp(2 η(0, s)) ds`. -/
 def redshiftSzekeresVacuumCollar4 :
     OneSidedCauchyHorizonCollar4 redshiftSzekeresVacuumMetric4 redshiftSzekeresVacuumTimeOrient4 := by
   sorry
@@ -138,6 +138,7 @@ The explicit four-dimensional spacetime
 theorem nonspecial_holonomy_vacuum_oneSidedCauchyHorizon_witness :
     let p₀ : futureHorizonDomain4 := ⟨szekeresRefPoint4, szekeresRefPoint4_mem⟩
     redshiftSzekeresVacuumMetric4.IsVacuum ∧
+    Nonempty (IsGlobalOneSidedCauchyHorizon4 redshiftSzekeresVacuumCollar4) ∧
     Nonempty (HasRedshiftCurvatureTailBlowUp4 redshiftSzekeresVacuumCollar4) ∧
     (∀ s : ℝ, 1 < s →
       ¬ IsFutureC0W1pLocExtendible4
