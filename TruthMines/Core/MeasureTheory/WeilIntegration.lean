@@ -2,11 +2,13 @@
 module
 
 public import Mathlib.GroupTheory.DoubleCoset
-public import Mathlib.Topology.Algebra.Group.Quotient
 public import Mathlib.MeasureTheory.Measure.Haar.Unique
 public import Mathlib.MeasureTheory.Measure.WithDensity
 public import Mathlib.MeasureTheory.Integral.Prod
 public import Mathlib.MeasureTheory.Group.LIntegral
+public import Mathlib.MeasureTheory.Group.Integral
+
+public import TruthMines.Core.MeasureTheory.InverseCoset
 
 /-!
 # Weil integration from a compact-open subgroup
@@ -18,14 +20,14 @@ weighted group Haar measure along the genuine left quotient and use Tonelli.
 
 This is the compact-open construction for the classical Weil formula; see
 Folland, *A Course in Abstract Harmonic Analysis*, 2nd ed., Lemma 2.49 and
-Theorem 2.51. The result is stated on nonnegative measurable functions.
+Theorem 2.51. The formula holds for nonnegative functions and for Bochner integrable tests.
 -/
 
 @[expose] public section
 
 set_option autoImplicit false
 
-namespace TruthMines.Core.MeasureTheory.TotallyDisconnectedWeil
+namespace TruthMines.Core.MeasureTheory.CompactOpenWeil
 
 open _root_.MeasureTheory _root_.MeasureTheory.Measure Topology
 open scoped ENNReal
@@ -156,8 +158,8 @@ theorem lintegral_compactOpenCutoff (η : Measure H) [IsHaarMeasure η] [IsMulRi
       (stabilizerMass_ne_top η i.out hH hKc)
 
 /-- The actual quotient by left cosets, using the canonical inversion into right cosets. -/
-def leftProjection (H : Subgroup G) (g : G) : G ⧸ H :=
-  QuotientGroup.mk g⁻¹
+abbrev leftProjection (H : Subgroup G) (g : G) : G ⧸ H :=
+  InverseCoset.inverseCoset H g
 
 omit [SecondCountableTopology G] in
 theorem measurable_leftProjection (H : Subgroup G) :
@@ -166,14 +168,8 @@ theorem measurable_leftProjection (H : Subgroup G) :
 
 omit [TopologicalSpace G] [IsTopologicalGroup G] [MeasurableSpace G] [BorelSpace G] [SecondCountableTopology G] in
 theorem leftProjection_eq_iff (g h : G) :
-    leftProjection H g = leftProjection H h ↔ ∃ u : H, h = (u : G) * g := by
-  rw [leftProjection, leftProjection, QuotientGroup.eq, inv_inv]
-  constructor
-  · intro hu
-    refine ⟨⟨(g * h⁻¹)⁻¹, H.inv_mem hu⟩, ?_⟩
-    simp [mul_inv_rev, mul_assoc]
-  · rintro ⟨u, rfl⟩
-    simp [mul_inv_rev]
+    leftProjection H g = leftProjection H h ↔ ∃ u : H, h = (u : G) * g :=
+  InverseCoset.inverseCoset_eq_iff H g h
 
 /-- Average a function over an actual fiber of the left quotient. -/
 def leftAverage (H : Subgroup G) (η : Measure H) (f : G → ℝ≥0∞)
@@ -184,7 +180,7 @@ theorem leftAverage_projection (η : Measure H) [IsMulRightInvariant η]
     {f : G → ℝ≥0∞} (hf : Measurable f) (g : G) :
     leftAverage H η f (leftProjection H g) = ∫⁻ u : H, f ((u : G) * g) ∂η := by
   let q := leftProjection H g
-  have hq : leftProjection H q.out⁻¹ = q := by simp [leftProjection]
+  have hq : leftProjection H q.out⁻¹ = q := InverseCoset.inverseCoset_out_inv H q
   obtain ⟨h, hh⟩ := (leftProjection_eq_iff g q.out⁻¹).mp hq.symm
   change (∫⁻ u : H, f ((u : G) * q.out⁻¹) ∂η) = _
   rw [hh]
@@ -199,7 +195,7 @@ theorem measurable_leftAverage (η : Measure H) [SigmaFinite η] [IsMulRightInva
     hf.comp ((measurable_subtype_coe.comp measurable_snd).mul measurable_fst.inv)
   convert h.lintegral_prod_right' (ν := η) using 1
   funext g
-  simpa only [Function.comp_apply, leftProjection, inv_inv] using
+  simpa only [Function.comp_apply, leftProjection, InverseCoset.inverseCoset, inv_inv] using
     leftAverage_projection η hf g⁻¹
 
 /-- The normalized quotient measure, via a Borel cutoff of fiber mass one. -/
@@ -261,10 +257,96 @@ theorem lintegral_quotientMeasure_leftAverage (μ : Measure G) (η : Measure H)
       rw [lintegral_compactOpenCutoff η hH hKo hKc, one_mul]
 
 
-omit [MeasurableSpace G] [BorelSpace G] [SecondCountableTopology G] in
-theorem leftProjection_isOpenMap (H : Subgroup G) :
-    IsOpenMap (leftProjection H : G → G ⧸ H) :=
-  (QuotientGroup.isOpenMap_coe (N := H)).comp (Homeomorph.inv G).isOpenMap
+section Bochner
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+variable [MeasurableSpace E] [BorelSpace E] [SecondCountableTopology E]
+
+/-- The Bochner average over an actual left-quotient fiber. -/
+def leftBochnerAverage (H : Subgroup G) (η : Measure H) (f : G → E)
+    (q : G ⧸ H) : E :=
+  ∫ u : H, f ((u : G) * q.out⁻¹) ∂η
+
+omit [SecondCountableTopology G] [MeasurableSpace E] [BorelSpace E] [SecondCountableTopology E] in
+theorem leftBochnerAverage_projection (η : Measure H) [IsMulRightInvariant η]
+    (f : G → E) (g : G) :
+    leftBochnerAverage H η f (leftProjection H g) = ∫ u : H, f ((u : G) * g) ∂η := by
+  let q := leftProjection H g
+  have hq : leftProjection H q.out⁻¹ = q := InverseCoset.inverseCoset_out_inv H q
+  obtain ⟨h, hh⟩ := (leftProjection_eq_iff g q.out⁻¹).mp hq.symm
+  change (∫ u : H, f ((u : G) * q.out⁻¹) ∂η) = _
+  rw [hh]
+  simp_rw [← mul_assoc]
+  exact integral_mul_right_eq_self (μ := η) (fun u : H => f ((u : G) * g)) h
+
+theorem measurable_leftBochnerAverage (η : Measure H) [SigmaFinite η] [IsMulRightInvariant η]
+    {f : G → E} (hf : Measurable f) : Measurable (leftBochnerAverage H η f) := by
+  apply QuotientGroup.measurable_from_quotient.mpr
+  have ht : Measurable (fun p : G × H => f ((p.2 : G) * p.1⁻¹)) :=
+    hf.comp ((measurable_subtype_coe.comp measurable_snd).mul measurable_fst.inv)
+  convert ht.stronglyMeasurable.integral_prod_right' (ν := η) |>.measurable using 1
+  funext g
+  simpa only [Function.comp_apply, leftProjection, InverseCoset.inverseCoset, inv_inv] using
+    leftBochnerAverage_projection η f g⁻¹
+
+/-- Multiplication pushes the product of cutoff-weighted Haar and fiber Haar
+to the original group Haar. This is precisely the nonnegative Weil formula
+at indicator functions. -/
+private theorem measurePreserving_mul_weightedProduct (μ : Measure G) (η : Measure H)
+    [SigmaFinite μ] [IsMulLeftInvariant μ] [SigmaFinite η] [IsHaarMeasure η]
+    [IsMulRightInvariant η] [IsInvInvariant η]
+    (hH : IsClosed (H : Set G)) (hKo : IsOpen (K : Set G)) (hKc : IsCompact (K : Set G)) :
+    MeasurePreserving (fun p : G × H => (p.2 : G) * p.1)
+      ((μ.withDensity (compactOpenCutoff H K η)).prod η) μ := by
+  let ω := μ.withDensity (compactOpenCutoff H K η)
+  let π : G × H → G := fun p => (p.2 : G) * p.1
+  have hπ : Measurable π := (measurable_subtype_coe.comp measurable_snd).mul measurable_fst
+  refine ⟨hπ, Measure.ext (fun S hS => ?_)⟩
+  rw [Measure.map_apply hπ hS]
+  let f : G → ℝ≥0∞ := S.indicator 1
+  have hf : Measurable f := measurable_const.indicator hS
+  change (ω.prod η) (π ⁻¹' S) = μ S
+  calc
+    _ = ∫⁻ p, f (π p) ∂ω.prod η := by
+      rw [← lintegral_indicator_one (hπ hS)]
+      apply lintegral_congr
+      intro p
+      rfl
+    _ = ∫⁻ g, ∫⁻ u : H, f ((u : G) * g) ∂η ∂ω :=
+      lintegral_prod _ (hf.comp hπ).aemeasurable
+    _ = ∫⁻ q, leftAverage H η f q ∂quotientMeasure H K μ η := by
+      rw [quotientMeasure, lintegral_map (measurable_leftAverage η hf) (measurable_leftProjection H)]
+      simp_rw [leftAverage_projection η hf]
+      rfl
+    _ = ∫⁻ g, f g ∂μ := lintegral_quotientMeasure_leftAverage μ η hH hKo hKc hf
+    _ = μ S := lintegral_indicator_one hS
+
+/-- The same genuine Weil measure integrates Bochner integrable tests, including
+the complex-valued integrands in local zeta integrals. -/
+theorem integral_quotientMeasure_leftBochnerAverage (μ : Measure G) (η : Measure H)
+    [SigmaFinite μ] [IsMulLeftInvariant μ] [SigmaFinite η] [IsHaarMeasure η]
+    [IsMulRightInvariant η] [IsInvInvariant η]
+    (hH : IsClosed (H : Set G)) (hKo : IsOpen (K : Set G)) (hKc : IsCompact (K : Set G))
+    {f : G → E} (hf : Measurable f) (hfi : Integrable f μ) :
+    (∫ q, leftBochnerAverage H η f q ∂quotientMeasure H K μ η) = ∫ g, f g ∂μ := by
+  let ω := μ.withDensity (compactOpenCutoff H K η)
+  let π : G × H → G := fun p => (p.2 : G) * p.1
+  let hp : MeasurePreserving π (ω.prod η) μ :=
+    measurePreserving_mul_weightedProduct μ η hH hKo hKc
+  rw [quotientMeasure, integral_map (measurable_leftProjection H).aemeasurable
+    (measurable_leftBochnerAverage η hf).stronglyMeasurable.aestronglyMeasurable]
+  simp_rw [leftBochnerAverage_projection η f]
+  change (∫ g, ∫ u : H, (f ∘ π) (g, u) ∂η ∂ω) = _
+  have hi : Integrable (f ∘ π) (ω.prod η) :=
+    (hp.integrable_comp hfi.aestronglyMeasurable).2 hfi
+  rw [← integral_prod (f ∘ π) hi]
+  calc
+    _ = ∫ g, f g ∂(ω.prod η).map π :=
+      (integral_map_of_stronglyMeasurable hp.measurable hf.stronglyMeasurable).symm
+    _ = _ := by rw [hp.map_eq]
+
+end Bochner
+
 
 omit [TopologicalSpace G] [IsTopologicalGroup G] [MeasurableSpace G] [BorelSpace G] [SecondCountableTopology G] in
 theorem leftProjection_mul_subgroup (u : H) (g : G) :
@@ -278,7 +360,7 @@ theorem leftAverage_cutoff_mul_pullback (η : Measure H)
     leftAverage H η (fun g => compactOpenCutoff H K η g * f (leftProjection H g)) = f := by
   funext q
   let g := q.out⁻¹
-  have hq : leftProjection H g = q := by simp [g, leftProjection]
+  have hq : leftProjection H g = q := InverseCoset.inverseCoset_out_inv H q
   have hc := measurable_compactOpenCutoff η hKo
   conv_lhs => rw [← hq]
   have ht : Measurable (fun g => compactOpenCutoff H K η g * f (leftProjection H g)) :=
@@ -313,6 +395,18 @@ theorem quotientMeasure_unique (μ : Measure G) (η : Measure H)
       (lintegral_quotientMeasure_leftAverage μ η hH hKo hKc ht).symm
     _ = quotientMeasure H K μ η S := by rw [he]; exact lintegral_indicator_one hS
 
+/-- The compact-open subgroup used to normalize the auxiliary cutoff
+does not enter the quotient measure. -/
+theorem quotientMeasure_eq_of_compactOpen (μ : Measure G) (η : Measure H) {L : Subgroup G}
+    [SigmaFinite μ] [IsMulLeftInvariant μ] [SigmaFinite η] [IsHaarMeasure η]
+    [IsMulRightInvariant η] [IsInvInvariant η]
+    (hH : IsClosed (H : Set G))
+    (hKo : IsOpen (K : Set G)) (hKc : IsCompact (K : Set G))
+    (hLo : IsOpen (L : Set G)) (hLc : IsCompact (L : Set G)) :
+    quotientMeasure H K μ η = quotientMeasure H L μ η :=
+  quotientMeasure_unique μ η hH hLo hLc _ (fun hf =>
+    lintegral_quotientMeasure_leftAverage μ η hH hKo hKc hf)
+
 /-- Right multiplication on the left quotient is the reciprocal of
 ordinary left multiplication on its right-coset presentation. -/
 theorem quotientMeasure_rightTranslation (μ : Measure G) (η : Measure H)
@@ -327,11 +421,10 @@ theorem quotientMeasure_rightTranslation (μ : Measure G) (η : Measure H)
   have hA : (fun q : G ⧸ H => leftAverage H η f (a⁻¹ • q)) = leftAverage H η t := by
     funext q
     let g := q.out⁻¹
-    have hq : leftProjection H g = q := by simp [g, leftProjection]
+    have hq : leftProjection H g = q := InverseCoset.inverseCoset_out_inv H q
     have ha : a⁻¹ • q = leftProjection H (g * a) := by
       rw [← hq]
-      change QuotientGroup.mk (a⁻¹ * g⁻¹) = QuotientGroup.mk ((g * a)⁻¹)
-      rw [mul_inv_rev]
+      exact (InverseCoset.inverseCoset_mul H g a).symm
     rw [ha, ← hq, leftAverage_projection η hf, leftAverage_projection η ht]
     simp [t, mul_assoc]
   have hm : Measurable (fun q : G ⧸ H => a⁻¹ • q) :=
@@ -347,7 +440,7 @@ omit [SecondCountableTopology G] in
 private theorem measurableSet_image_compactOpen (hKo : IsOpen (K : Set G)) :
     MeasurableSet (leftProjection H '' (K : Set G)) := by
   change MeasurableSet ((QuotientGroup.mk : G → G ⧸ H) ⁻¹' (leftProjection H '' (K : Set G)))
-  have ho : IsOpen (leftProjection H '' (K : Set G)) := leftProjection_isOpenMap H (K : Set G) hKo
+  have ho : IsOpen (leftProjection H '' (K : Set G)) := InverseCoset.isOpenMap_inverseCoset H (K : Set G) hKo
   have hc : Continuous (QuotientGroup.mk : G → G ⧸ H) := (QuotientGroup.isOpenQuotientMap_mk (N := H)).continuous
   exact (ho.preimage hc).measurableSet
 
@@ -379,7 +472,7 @@ theorem leftAverage_on_compactOpen (η : Measure H) [IsMulRightInvariant η]
     rw [lintegral_indicator_const hS, hη, mul_one]
   · rw [Set.indicator_of_notMem hq]
     let g := q.out⁻¹
-    have hg : leftProjection H g = q := by simp [g, leftProjection]
+    have hg : leftProjection H g = q := InverseCoset.inverseCoset_out_inv H q
     rw [← hg, leftAverage_projection η ht]
     have he (u : H) : t ((u : G) * g) = 0 := by
       apply Set.indicator_of_notMem
@@ -416,4 +509,4 @@ theorem quotientMeasure_restrict_image (μ : Measure G) (η : Measure H)
 
 end
 
-end TruthMines.Core.MeasureTheory.TotallyDisconnectedWeil
+end TruthMines.Core.MeasureTheory.CompactOpenWeil

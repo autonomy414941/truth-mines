@@ -4,6 +4,9 @@ module
 public import TruthMines.Core.MeasureTheory.WeilIntegration
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.UnipotentLevels
 public import TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.GLMeasureBridge
+public import Mathlib.MeasureTheory.Constructions.Polish.Basic
+public import Mathlib.Topology.Algebra.ProperAction.Basic
+public import Mathlib.Topology.Metrizable.Urysohn
 
 /-!
 # Normalized Weil integration on finite-place Whittaker quotients
@@ -22,12 +25,13 @@ set_option autoImplicit false
 namespace TruthMines.Core.NumberTheory.Automorphic.RankinSelberg
 
 open _root_.MeasureTheory _root_.MeasureTheory.Measure Topology TopologicalSpace Filter
+open scoped Matrix.Norms.Operator
 open scoped ENNReal
 open TruthMines.Core.NumberTheory.Arith
 open TruthMines.Core.NumberTheory.Automorphic.Intertwining
 open TruthMines.Core.NumberTheory.Automorphic.Whittaker
 open TruthMines.Core.LinearAlgebra.GeneralLinear
-open TruthMines.Core.MeasureTheory.TotallyDisconnectedWeil
+open TruthMines.Core.MeasureTheory.CompactOpenWeil
 
 noncomputable section
 
@@ -79,37 +83,65 @@ private theorem inversionUnipotentHaar_longest_invInvariant : IsInvInvariant η�
     exact (inversionUnipotentIntegers v (Fin.revPerm (n := n))).inv_mem_iff
   rw [he, ← haarMeasure_unique η₀[n, v] C]
 
+/-- The measurable equivalence between equal matrix subgroups is
+the identity on the ambient matrices. -/
+def subgroupMeasurableEquiv {G : Type*} [Group G] [MeasurableSpace G]
+    {A B : Subgroup G} (e : A = B) : A ≃ᵐ B := e ▸ MeasurableEquiv.refl A
+
+theorem subgroupMeasurableEquiv_apply {G : Type*} [Group G] [MeasurableSpace G]
+    {A B : Subgroup G} (e : A = B) (u : A) :
+    subgroupMeasurableEquiv e u = Subgroup.inclusion e.le u := by
+  subst B
+  rfl
+
 /-- Transport a measure without changing the underlying matrices. -/
 def changeSubgroup {G : Type*} [Group G] [MeasurableSpace G]
-    {A B : Subgroup G} (e : A = B) (μ : Measure A) : Measure B := e ▸ μ
+    {A B : Subgroup G} (e : A = B) (μ : Measure A) : Measure B := μ.map (subgroupMeasurableEquiv e)
+
+private theorem changeSubgroup_rfl {G : Type*} [Group G] [MeasurableSpace G]
+    {A : Subgroup G} (μ : Measure A) : changeSubgroup rfl μ = μ := by
+  change μ.map id = μ
+  exact Measure.map_id
 
 private theorem changeSubgroup_matched {G : Type*} [Group G] [MeasurableSpace G]
     {A B : Subgroup G} (e : A = B) (μ : Measure A) (C : Subgroup G) :
     changeSubgroup e μ (C.comap B.subtype : Set B) = μ (C.comap A.subtype : Set A) := by
   subst B
-  rfl
+  rw [changeSubgroup_rfl]
 
 private theorem changeSubgroup_isHaar {G : Type*} [Group G] [MeasurableSpace G]
     [TopologicalSpace G] [IsTopologicalGroup G] [BorelSpace G]
     {A B : Subgroup G} (e : A = B) (μ : Measure A) [IsHaarMeasure μ] :
-    IsHaarMeasure (changeSubgroup e μ) := by subst B; exact inferInstanceAs (IsHaarMeasure μ)
+    IsHaarMeasure (changeSubgroup e μ) := by
+  subst B
+  simpa only [changeSubgroup_rfl] using (inferInstance : IsHaarMeasure μ)
 
 private theorem changeSubgroup_rightInvariant {G : Type*} [Group G] [MeasurableSpace G]
     {A B : Subgroup G} (e : A = B) (μ : Measure A) [IsMulRightInvariant μ] :
     IsMulRightInvariant (changeSubgroup e μ) := by
   subst B
-  exact inferInstanceAs (IsMulRightInvariant μ)
+  simpa only [changeSubgroup_rfl] using (inferInstance : IsMulRightInvariant μ)
 
 private theorem changeSubgroup_invInvariant {G : Type*} [Group G] [MeasurableSpace G]
     {A B : Subgroup G} (e : A = B) (μ : Measure A) [IsInvInvariant μ] :
     IsInvInvariant (changeSubgroup e μ) := by
   subst B
-  exact inferInstanceAs (IsInvInvariant μ)
+  simpa only [changeSubgroup_rfl] using (inferInstance : IsInvInvariant μ)
 
 /-- The existing intertwining measure for the longest Weyl element,
 transported to the canonical upper-unitriangular subgroup. -/
 def finitePlaceUnipotentHaar (n : ℕ) (v : FinPlace F) : Measure (Gn.N n F[v]) :=
   changeSubgroup Exhaustion.longestInversion_eq_upperUnipotent η₀[n, v]
+
+/-- Transport integration to the same longest-inversion Haar measure
+used by the Jacquet and Whittaker constructions. -/
+theorem integral_finitePlaceUnipotentHaar {E : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℝ E] (f : N[n, v] → E) :
+    (∫ u, f u ∂finitePlaceUnipotentHaar n v) =
+      ∫ u : N₀[n, v], f (Subgroup.inclusion
+        (Exhaustion.longestInversion_eq_upperUnipotent (F := F[v]) (n := n)).le u) ∂η₀[n, v] := by
+  rw [finitePlaceUnipotentHaar, changeSubgroup, integral_map_equiv]
+  simp only [subgroupMeasurableEquiv_apply]
 
 instance finitePlaceUnipotentHaar_isHaar :
     IsHaarMeasure (finitePlaceUnipotentHaar n v) :=
@@ -170,7 +202,26 @@ instance finitePlaceSphericalHaar_isHaar :
 theorem finitePlaceSphericalHaar_unitMass : finitePlaceSphericalHaar n v K₀[n, v] = 1 := by
   exact Measure.haarMeasure_self
 
+instance finitePlaceSphericalHaar_rightInvariant :
+    IsMulRightInvariant (finitePlaceSphericalHaar n v) :=
+  GodementJacquet.normalizedHaar_isMulRightInvariant v _ (finitePlaceSphericalHaar_unitMass v)
+
 abbrev LeftUnipotentQuotient (n : ℕ) (v : FinPlace F) := FinitePlaceGL n v ⧸ Gn.N n F[v]
+
+/-- The canonical quotient measurable structure is the Borel structure of the
+actual Hausdorff finite-place homogeneous space. -/
+theorem leftUnipotentQuotient_borelSpace : BorelSpace (LeftUnipotentQuotient n v) := by
+  let f : G[n, v] → Matrix (Fin n) (Fin n) F[v] := fun g => g.val
+  have he : IsOpenEmbedding f := GodementJacquet.matrixVal_isOpenEmbedding v n
+  let _ : PolishSpace (Matrix (Fin n) (Fin n) F[v]) :=
+    inferInstanceAs (PolishSpace (Fin n → Fin n → F[v]))
+  have hf : IsOpen (Set.range f) := by
+    rw [← Set.image_univ]
+    exact he.isOpenMap _ isOpen_univ
+  let _ : PolishSpace (Set.range f) := hf.polishSpace
+  let _ : PolishSpace G[n, v] := he.isEmbedding.toHomeomorph.isClosedEmbedding.polishSpace
+  let _ : IsClosed (N[n, v] : Set G[n, v]) := finitePlaceUnipotent_isClosed v
+  exact CosetSpace.borelSpace
 
 /-- Left quotient projection to the actual space of unipotent cosets. -/
 abbrev leftUnipotentProjection : G[n, v] → LeftUnipotentQuotient n v := leftProjection N[n, v]
@@ -214,11 +265,55 @@ theorem finitePlaceSphericalHaar_eq_matrixDensity :
   GodementJacquet.normalizedHaar_eq_matrixDensity v (finitePlaceSphericalHaar n v)
     (finitePlaceSphericalHaar_unitMass v)
 
-theorem leftUnipotentQuotient_rightTranslation [IsMulRightInvariant (finitePlaceSphericalHaar n v)]
-    (g : G[n, v]) :
+/-- The actual normalized finite-place quotient measure is right GL-invariant. -/
+theorem leftUnipotentQuotient_rightTranslation (g : G[n, v]) :
     Measure.map (g⁻¹ • ·) (leftUnipotentQuotientMeasure n v) = leftUnipotentQuotientMeasure n v := by
   exact quotientMeasure_rightTranslation _ _ (finitePlaceUnipotent_isClosed v)
     (finitePlaceIntegralSubgroup_isOpen n v) (finitePlaceIntegralSubgroup_isCompact n v) g
+
+/-- The same normalized Haar and quotient measure for the integrable,
+complex-valued local Rankin–Selberg test. -/
+theorem integral_unipotentWeil {f : G[n, v] → ℂ}
+    (hf : Measurable f) (hfi : Integrable f (finitePlaceSphericalHaar n v)) :
+    (∫ q, leftBochnerAverage (N[n, v]) (finitePlaceUnipotentHaar n v) f q
+      ∂leftUnipotentQuotientMeasure n v) = ∫ g, f g ∂finitePlaceSphericalHaar n v := by
+  exact integral_quotientMeasure_leftBochnerAverage _ _ (finitePlaceUnipotent_isClosed v)
+    (finitePlaceIntegralSubgroup_isOpen n v) (finitePlaceIntegralSubgroup_isCompact n v) hf hfi
+
+/-- Every point has a right translate of the hyperspecial image as an open
+neighborhood of measure one. -/
+instance leftUnipotentQuotientMeasure_locallyFinite :
+    IsLocallyFiniteMeasure (leftUnipotentQuotientMeasure n v) := by
+  let _ : BorelSpace (LeftUnipotentQuotient n v) := leftUnipotentQuotient_borelSpace v
+  let S := leftUnipotentProjection v '' (K₀[n, v] : Set G[n, v])
+  let μ := leftUnipotentQuotientMeasure n v
+  have hS : IsOpen S := InverseCoset.isOpenMap_inverseCoset (N[n, v]) _
+    (finitePlaceIntegralSubgroup_isOpen n v)
+  constructor
+  intro q
+  obtain ⟨g, rfl⟩ := InverseCoset.inverseCoset_surj (N[n, v]) q
+  have hg : g • leftUnipotentProjection v g = leftUnipotentProjection v 1 := by
+    simpa using (InverseCoset.inverseCoset_mul (N[n, v]) g g⁻¹).symm
+  let T : LeftUnipotentQuotient n v → LeftUnipotentQuotient n v := (g • ·)
+  have hT : Continuous T := continuous_const_smul g
+  have hm : μ.map T = μ := by
+    simpa [μ, T] using leftUnipotentQuotient_rightTranslation v g⁻¹
+  have he : μ (T ⁻¹' S) = 1 := by
+    rw [← Measure.map_apply hT.measurable hS.measurableSet, hm]
+    exact leftUnipotentQuotientMeasure_integralGroup v
+  refine ⟨T ⁻¹' S, (hS.preimage hT).mem_nhds ?_, he.trans_lt ENNReal.one_lt_top⟩
+  change g • leftUnipotentProjection v g ∈ S
+  rw [hg]
+  exact ⟨1, (K₀[n, v]).one_mem, rfl⟩
+
+/-- The normalized quotient measure on the concrete finite-place quotient
+is regular, not just a measure on the quotient sigma algebra. -/
+theorem leftUnipotentQuotientMeasure_regular :
+    (leftUnipotentQuotientMeasure n v).Regular := by
+  let _ : BorelSpace (LeftUnipotentQuotient n v) := leftUnipotentQuotient_borelSpace v
+  let _ : IsClosed (N[n, v] : Set G[n, v]) := finitePlaceUnipotent_isClosed v
+  infer_instance
+
 
 end
 
