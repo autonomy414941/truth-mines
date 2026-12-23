@@ -15,7 +15,9 @@ infinite volume, and the phase transition for `q ≥ 1`.
 
 The percolation measure is Mathlib's `setBer(G.edgeSet, p)`, the law of a random set of edges in
 which each edge of `G` is open independently with probability `p`. The random-cluster measures are
-laws of random sets of edges too, and agree with it for `q = 1`.
+laws of random sets of edges too. For `q = 1`, the free and the wired measure in infinite volume are
+equal to the percolation measure. A measure on a finite set `E` of edges agrees with it for `q = 1`
+only on `E`, because the edges off `E` are given by the boundary condition.
 
 ## Modules
 
@@ -183,19 +185,23 @@ expected to be `5 / 48`, is not treated here.
 For a finite set `E` of edges, `p ∈ [0, 1]`, `q > 0` and a configuration `ξ`, the measure
 `randomCluster G E p q ξ` gives a configuration `ω` which agrees with `ξ` off `E` a probability
 proportional to `p ^ |ω ∩ E| (1 - p) ^ |E \ ω| q ^ k(ω)`. Here `k(ω)` is the number of open clusters
-which meet an edge of `E`; edges off `E` can join them. Let `q ≥ 1`.
+which meet an edge of `E`; edges off `E` can join them. Let `q ≥ 1`. Items 1 and 2 hold for every
+graph `G`. From item 3 on, `G` has countably many vertices.
 
-1. `φ(A) φ(B) ≤ φ(A ∩ B)` for increasing events (`randomCluster_fkg`).
+1. `φ(A) φ(B) ≤ φ(A ∩ B)` for measurable increasing events (`randomCluster_fkg`).
 2. The measures increase stochastically if `p` increases, `q` decreases and `ξ` increases
    (`randomCluster_le_of_le`), and if `q` and `p / (q (1 - p))` increase
    (`randomCluster_le_of_odds_le`).
-3. As `E` increases to `G.edgeSet`, the measures with `ξ = ∅` (free) and those with
-   `ξ = G.edgeSet` (wired) converge (`exists_isInfiniteVolumeLimit`). The limits satisfy items 1 and
-   2 and are invariant under automorphisms of `G`. Every other limit lies between them
+3. The spatial Markov property holds (`setIntegral_randomCluster_volume`, for all `q > 0`). As `E`
+   increases to `G.edgeSet`, the measures with `ξ = ∅` (free) and those with `ξ = G.edgeSet` (wired)
+   converge (`exists_isInfiniteVolumeLimit`). The limits satisfy items 1 and 2 and are invariant
+   under automorphisms of `G`. Every other limit lies between them
    (`infiniteRandomCluster_mem_Icc_of_tendsto`).
 4. Let `p_c⁰(q)` and `p_c¹(q)` be the critical probabilities for the free and the wired measure, and
    `p_c` that of percolation. On every countable, locally finite graph,
-   `p_c ≤ p_c¹(q) ≤ p_c⁰(q) ≤ q p_c / (1 + (q - 1) p_c)`.
+   `p_c ≤ p_c¹(q) ≤ p_c⁰(q) ≤ q p_c / (1 + (q - 1) p_c)`. The probability that the cluster of a
+   given vertex is infinite vanishes below the critical probability and is positive above it
+   (`randomClusterTheta_eq_zero_of_lt`, `randomClusterTheta_pos_of_lt`).
 5. On `ℤ^d` with `d ≥ 2`, both lie strictly between `0` and `1`
    (`integerLattice_randomClusterCriticalProbability_mem_Ioo`). On `ℤ²` they lie between `1 / 2` and
    `q / (q + 1)` (`integerLattice_two_randomClusterCriticalProbability_mem_Icc`).
@@ -217,9 +223,10 @@ random-cluster measures on finite networks, with positive association, monotonic
 Edwards–Sokal coupling, and results on Potts models on `ℤ^d`.
 [`zijie123123/PottsContinuity-lean`](https://github.com/zijie123123/PottsContinuity-lean) and
 [`zijie123123/PottsDiscontinuity-lean`](https://github.com/zijie123123/PottsDiscontinuity-lean)
-(both Apache-2.0) go much further on `ℤ²`: they prove `p_c(q) = √q / (1 + √q)` for `q ≥ 1`, and
-that the phase transition of the random-cluster and Potts models is continuous for `1 ≤ q ≤ 4` and
-discontinuous for `q > 4`. No code is taken from any of these.
+(both Apache-2.0) go much further on `ℤ²`. The first one proves `p_c(q) = √q / (1 + √q)` for
+`q ≥ 1`, and that the phase transition of the random-cluster and Potts models is continuous for
+`q ≤ 4`. The second one proves that the free and the wired measure at `p = √q / (1 + √q)` are
+different for `q > 4`. No code is taken from any of these.
 
 ## References
 

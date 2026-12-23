@@ -9,8 +9,10 @@ public import TruthMines.Core.Probability.StatMech.RandomCluster.InfiniteVolume
 Let `G` be a locally finite graph with countably many vertices, and let `q ≥ 1`. For the free and
 the wired random-cluster measure, `randomClusterTheta G ξ x p q` is the probability that the open
 cluster of `x` is infinite, and `randomClusterCriticalProbability G ξ x q` is the supremum of the
-`p` for which it vanishes. Write `p_c⁰(q)` and `p_c¹(q)` for `ξ = ∅` and `ξ = G.edgeSet`, and `p_c`
-for the critical probability of Bernoulli percolation. Then
+`p` for which it vanishes. It vanishes below the critical probability and is positive above it
+(`randomClusterTheta_eq_zero_of_lt`, `randomClusterTheta_pos_of_lt`). Write `p_c⁰(q)` and `p_c¹(q)`
+for `ξ = ∅` and `ξ = G.edgeSet`, and `p_c` for the critical probability of Bernoulli percolation.
+Then
 
 `p_c ≤ p_c¹(q) ≤ p_c⁰(q) ≤ q p_c / (1 + (q - 1) p_c)`
 
@@ -53,6 +55,12 @@ theorem randomClusterCriticalProbability_le_of_forall {c : ℝ} (hc : 0 ≤ c)
     randomClusterCriticalProbability G ξ x q ≤ c :=
   Real.sSup_le (by rintro _ ⟨p, hp, rfl⟩; exact h p hp) hc
 
+/-- Above the critical probability there is percolation. -/
+theorem randomClusterTheta_pos_of_lt (h : randomClusterCriticalProbability G ξ x q < p) :
+    0 < randomClusterTheta G ξ x p q :=
+  lt_of_le_of_ne measureReal_nonneg fun h₀ ↦
+    (le_randomClusterCriticalProbability h₀.symm).not_gt h
+
 theorem randomClusterCriticalProbability_nonneg (ξ : Set (Sym2 V)) (x : V) (q : ℝ) :
     0 ≤ randomClusterCriticalProbability G ξ x q :=
   Real.sSup_nonneg (by rintro _ ⟨p, -, rfl⟩; exact p.2.1)
@@ -74,6 +82,16 @@ theorem randomClusterTheta_mono (hq : 1 ≤ q) (hξ : ξ = ∅ ∨ ξ = G.edgeSe
     randomClusterTheta G ξ x p₁ q ≤ randomClusterTheta G ξ x p₂ q :=
   infiniteRandomCluster_le_of_le hp hq le_rfl hξ hξ subset_rfl (measurableSet_infinite_cluster x)
     (isUpperSet_infinite_cluster x)
+
+/-- Below the critical probability there is no percolation. -/
+theorem randomClusterTheta_eq_zero_of_lt (hq : 1 ≤ q) (hξ : ξ = ∅ ∨ ξ = G.edgeSet)
+    (h : (p : ℝ) < randomClusterCriticalProbability G ξ x q) :
+    randomClusterTheta G ξ x p q = 0 := by
+  by_contra h₀
+  refine h.not_ge (randomClusterCriticalProbability_le_of_forall p.2.1 fun p' hp' ↦ ?_)
+  by_contra! hp
+  exact h₀ (le_antisymm ((randomClusterTheta_mono hq hξ x (Subtype.coe_le_coe.1 hp.le)).trans_eq
+    hp') measureReal_nonneg)
 
 theorem randomClusterTheta_free_le_wired (hq : 1 ≤ q) (x : V) (p : I) :
     randomClusterTheta G ∅ x p q ≤ randomClusterTheta G G.edgeSet x p q :=

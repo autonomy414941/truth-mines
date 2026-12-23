@@ -25,9 +25,8 @@ For `q ≥ 1`, and increasing events `A` and `B`, this file proves:
 * `randomCluster_le_of_odds_le`: `φ(A)` also increases if `q` increases and `p / (q (1 - p))` does
   not decrease.
 
-For all `q > 0`, `integral_randomCluster_volume` is the spatial Markov property: given the
-configuration off a smaller set `E` of edges, the conditional law is the random-cluster measure on
-`E` with this configuration as boundary condition.
+These results hold for every graph. The spatial Markov property is proved in
+`RandomCluster/SpatialMarkov.lean`, for graphs with countably many vertices.
 
 References: C. M. Fortuin and P. W. Kasteleyn, *Physica* 57 (1972) 536–564; C. M. Fortuin, *Physica*
 59 (1972) 545–570; R. Holley, *Comm. Math. Phys.* 36 (1974) 227–231; G. Grimmett, *The
@@ -52,7 +51,9 @@ private theorem powerset_infs_self (E : Finset ι) :
 
 /-- **Holley's inequality**, in the form without normalization. If the weights satisfy
 `w₁(s) w₂(t) ≤ w₁(s ∩ t) w₂(s ∪ t)`, then `w₂` gives a larger probability than `w₁` to `B` if `B`
-contains all sets `s ∪ t` with `s ∈ A`. -/
+contains all sets `s ∪ t` with `s ∈ A`. Mathlib's `holley` is for functions on a finite lattice.
+Here the type can be infinite, the condition is only needed for subsets of `E`, and `A` and `B` can
+be different. -/
 theorem sum_mul_sum_le_of_holley (h₁ : ∀ s, 0 ≤ w₁ s) (h₂ : ∀ s, 0 ≤ w₂ s)
     (h : ∀ s ⊆ E, ∀ t ⊆ E, w₁ s * w₂ t ≤ w₁ (s ∩ t) * w₂ (s ∪ t)) {A B : Set (Finset ι)}
     (hAB : ∀ s ⊆ E, ∀ t ⊆ E, s ∈ A → s ∪ t ∈ B) :
@@ -68,7 +69,8 @@ theorem sum_mul_sum_le_of_holley (h₁ : ∀ s, 0 ≤ w₁ s) (h₂ : ∀ s, 0 �
     · rw [Set.indicator_of_notMem hA, zero_mul]
       exact mul_nonneg (h₁ _) (Set.indicator_nonneg (fun s _ ↦ h₂ s) _)
 
-/-- **The FKG inequality**, in the form without normalization. -/
+/-- **The FKG inequality**, in the form without normalization. Unlike in Mathlib's `fkg`, the type
+can be infinite and the condition is only needed for subsets of `E`. -/
 theorem sum_mul_sum_le_of_fkg {w : Finset ι → ℝ} (h₀ : ∀ s, 0 ≤ w s)
     (h : ∀ s ⊆ E, ∀ t ⊆ E, w s * w t ≤ w (s ∩ t) * w (s ∪ t)) {A B : Set (Finset ι)}
     (hA : IsUpperSet A) (hB : IsUpperSet B) :

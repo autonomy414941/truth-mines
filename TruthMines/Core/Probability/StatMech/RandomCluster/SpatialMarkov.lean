@@ -6,11 +6,12 @@ public import TruthMines.Core.Probability.StatMech.RandomCluster.FiniteVolume
 /-!
 # The spatial Markov property of random-cluster measures
 
-Let `E ⊆ F` be finite sets of edges. Under the random-cluster measure on `F`, the conditional law of
-the configuration given its values off `E` is the random-cluster measure on `E` with these values as
-boundary condition (`setIntegral_randomCluster_volume`). For `q ≥ 1` it follows that the measure
-with the free boundary condition `∅` increases with the volume, and that the measure with the wired
-boundary condition `G.edgeSet` decreases (`randomCluster_free_le`, `randomCluster_le_wired`).
+Let `G` be a graph with countably many vertices, and `E ⊆ F` finite sets of edges. Under the
+random-cluster measure on `F`, the conditional law of the configuration given its values off `E` is
+the random-cluster measure on `E` with these values as boundary condition
+(`setIntegral_randomCluster_volume`). For `q ≥ 1` it follows that the measure with the free boundary
+condition `∅` increases with the volume, and that the measure with the wired boundary condition
+`G.edgeSet` decreases (`randomCluster_free_le`, `randomCluster_le_wired`).
 
 Reference: G. Grimmett, *The Random-Cluster Model*, Springer, 2006, Lemma 4.13 and Theorem 4.19.
 -/
