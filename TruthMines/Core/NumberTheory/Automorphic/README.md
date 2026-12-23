@@ -415,6 +415,14 @@ stabilizers and normalized class weights and commutes with reduction
 between levels. The quotient is the principal congruence quotient of the
 existing finite-place integral group.
 
+## The Shintani norm for integral orders
+
+[Shintani/Order](Shintani/Order/README.md) treats arbitrary finite-index
+two-sided ideals of integral matrix orders at unramified finite places.
+It proves intrinsic norm and stabilizer matching on the native quotients,
+compatibility with all finite reductions of the compact order norm, and
+equality of normalized Haar coset averages for finite-quotient class tests.
+
 ## Closed discrete rational subgroup, parabolic constant terms, and rank-two Whittaker periodization
 
 The `Global/` subpackage builds the global adelic `GL_n(𝔸_K)` closed discrete
