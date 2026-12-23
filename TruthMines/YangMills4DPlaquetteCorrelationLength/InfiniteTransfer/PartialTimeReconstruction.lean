@@ -76,12 +76,12 @@ theorem wilson_gap_measurement_two_constants {N : ℕ} {β γ : ℝ}
   have ep : (fun i => timePoint (a i) 0) = sample d := by funext i; simp [timePoint,a,sample]
   simpa only [Pi.sub_apply,ep,hG.2.2 d,hV.2.2 d] using hh
 
-/-- A.e. agreement on a specified real-time observation patch. For arbitrary
-sequences this predicate does not supply an interpolant: this is proved separately
-for each actual nonnegative-coupling Wilson law. -/
+/-- A.e. agreement on a specified real-time observation patch, witnessed by
+actual closed-tube interpolants of both sequences. The predicate cannot hold
+vacuously for a sequence with no interpolant. -/
 def EqualRealTimeTracesOn {n : ℕ} (E : Set (Fin n → ℝ)) (c d : (Fin n → ℕ) → ℂ) : Prop :=
-  ∀ G V, IsInterpolation c G → IsInterpolation d V → ContinuousOn G (tube closedHalf n) →
-    ContinuousOn V (tube closedHalf n) → ∀ᵐ u ∂volume.restrict E,
+  ∃ G V, IsInterpolation c G ∧ IsInterpolation d V ∧ ContinuousOn G (tube closedHalf n) ∧
+    ContinuousOn V (tube closedHalf n) ∧ ∀ᵐ u ∂volume.restrict E,
       G (fun i => timePoint 0 (u i)) = V (fun i => timePoint 0 (u i))
 
 /-- A time patch of positive Lebesgue measure, with no product or interior
@@ -96,12 +96,12 @@ theorem wilson_samples_eq_iff_partial_real_time {N : ℕ} {β γ : ℝ}
     ordinaryGapSamples μ f = ordinaryGapSamples ν f ↔
       EqualRealTimeTracesOn E (ordinaryGapSamples μ f) (ordinaryGapSamples ν f) := by
   constructor
-  · intro eq G V hG hV hGc hVc
-    exact Eventually.of_forall ((wilson_samples_eq_iff_real_time_traces hμ hν hβ hγ n f hf hf0).1
-      eq G V hG hV hGc hVc)
-  · intro he
-    obtain ⟨⟨G,hG,hGc⟩,_⟩ := wilson_product_poisson_reconstruction hμ hβ n f hf hf0
-    obtain ⟨⟨V,hV,hVc⟩,_⟩ := wilson_product_poisson_reconstruction hν hγ n f hf hf0
+  · intro eq
+    obtain ⟨G,hG,hGc⟩ := (wilson_product_poisson_reconstruction hμ hβ n f hf hf0).1
+    obtain ⟨V,hV,hVc⟩ := (wilson_product_poisson_reconstruction hν hγ n f hf hf0).1
+    exact ⟨G,V,hG,hV,hGc,hVc,Eventually.of_forall
+      ((wilson_samples_eq_iff_real_time_traces hμ hν hβ hγ n f hf hf0).1 eq G V hG hV hGc hVc)⟩
+  · rintro ⟨G,V,hG,hV,hGc,hVc,he⟩
     obtain ⟨C,hC⟩ := hG.2.1
     obtain ⟨D,hD⟩ := hV.2.1
     have bd (z) (hz : z ∈ tube openHalf n) : ‖G z-V z‖≤C+D :=
@@ -110,7 +110,7 @@ theorem wilson_samples_eq_iff_partial_real_time {N : ℕ} {β γ : ℝ}
     let a := fun i => ((d i+1:ℕ):ℝ≥0)
     have hzero := zero_of_boundary_patch (hG.1.sub hV.1) (hGc.sub hVc) bd a
       (fun i => by dsimp [a]; positivity) (fun _=>0) hE hpos
-      ((he G V hG hV hGc hVc).mono fun _ e => sub_eq_zero.mpr e)
+      (he.mono fun _ e => sub_eq_zero.mpr e)
     have ep : (fun i => timePoint (a i) 0) = sample d := by funext i; simp [timePoint,a,sample]
     rw [ep] at hzero
     exact (hG.2.2 d).symm.trans ((sub_eq_zero.mp hzero).trans (hV.2.2 d))
