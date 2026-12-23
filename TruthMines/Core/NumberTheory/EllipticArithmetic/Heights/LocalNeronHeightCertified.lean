@@ -201,8 +201,9 @@ private theorem geometric_quarter_tail_summable (q : ℝ) (N : ℕ) :
 
 variable {B : Type*} [Field B] [DecidableEq B]
 
--- Apply both signed duplication bounds termwise to the shifted Tate series.
-private theorem localTateSeries_tail_interval (v : AbsoluteValue B ℝ)
+/-- Uniform signed duplication bounds give a signed interval for the tail
+of Tate's series after any number of doublings. -/
+theorem localTateSeries_tail_interval (v : AbsoluteValue B ℝ)
     (W : WeierstrassCurve B) [W.IsElliptic] (P : W.toAffine.Point)
     (N : ℕ) (L U : ℝ)
     (hL : ∀ Q : W.toAffine.Point, L ≤ logDuplicationRatio v W Q)

@@ -102,10 +102,10 @@ def addSubEval (W : WeierstrassCurve K) (x : Fin 3 → K) : Fin 3 → K :=
 
 /-- The actual Mathlib addition-subtraction map on the diagonal of Sym²,
 viewed as the homogeneous quartic lift of Kummer doubling. -/
-def duplicationLift (W : WeierstrassCurve K) (X : Fin 2 → K) : Fin 2 → K :=
+def duplicationLift {R : Type*} [CommRing R] (W : WeierstrassCurve R) (X : Fin 2 → R) : Fin 2 → R :=
   fun i ↦ (W.addSubMap i.castSucc).eval ![X 0 ^ 2, 2 * X 0 * X 1, X 1 ^ 2]
 
-theorem duplicationLift_eq (W : WeierstrassCurve K) (X : Fin 2 → K) :
+theorem duplicationLift_eq {R : Type*} [CommRing R] (W : WeierstrassCurve R) (X : Fin 2 → R) :
     duplicationLift W X =
       ![X 0 ^ 4 - W.b₄ * X 0 ^ 2 * X 1 ^ 2 - 2 * W.b₆ * X 0 * X 1 ^ 3 -
           W.b₈ * X 1 ^ 4,
@@ -114,7 +114,20 @@ theorem duplicationLift_eq (W : WeierstrassCurve K) (X : Fin 2 → K) :
   ext i : 1
   fin_cases i <;> simp [duplicationLift, WeierstrassCurve.addSubMap] <;> ring
 
-theorem duplicationLift_smul (W : WeierstrassCurve K) (a : K) (X : Fin 2 → K) :
+/-- The same homogeneous lift may be reduced over an integral coefficient
+ring or its quotients. -/
+theorem map_duplicationLift {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S)
+    (W : WeierstrassCurve R) (X : Fin 2 → R) :
+    duplicationLift (W.map f) (f ∘ X) = f ∘ duplicationLift W X := by
+  rw [duplicationLift_eq, duplicationLift_eq]
+  funext i
+  fin_cases i <;>
+    simp only [Fin.isValue, Fin.mk_one, Fin.zero_eta,
+      Matrix.cons_val_one, Matrix.cons_val_zero, Function.comp_apply, map_add, map_sub,
+      map_mul, map_pow, map_ofNat, WeierstrassCurve.map_b₂, WeierstrassCurve.map_b₄,
+      WeierstrassCurve.map_b₆, WeierstrassCurve.map_b₈]
+
+theorem duplicationLift_smul {R : Type*} [CommRing R] (W : WeierstrassCurve R) (a : R) (X : Fin 2 → R) :
     duplicationLift W (a • X) = a ^ 4 • duplicationLift W X := by
   rw [duplicationLift_eq, duplicationLift_eq]
   ext i : 1

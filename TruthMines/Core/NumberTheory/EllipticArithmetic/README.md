@@ -168,6 +168,22 @@ the regulator. The estimates do not require optimal extrema
 The enclosure is an exact-real statement, not an executable
 implementation or a bit-complexity bound.
 
+[Heights/LocalTateReconstruction.lean](Heights/LocalTateReconstruction.lean)
+formalizes exact finite-place reconstruction for a specified completion of
+a number field, following [Müller–Stoll, Algorithm 4.4 and Proposition 4.5](https://arxiv.org/pdf/1509.08748#page=6).
+On any integral Weierstrass equation, `finitePlaceTateCorrection_reconstruct_correct`
+recovers the rational Tate correction from the primitive Kummer vector
+modulo the `N*d+1` power of the maximal ideal, when `d` is the discriminant
+order and `d^3 < 3*4^N`. It uses the actual Kummer quartics and exact
+quotient division. The numerator is found by finite rational search;
+no runtime bound or executable local-field representation is asserted.
+The evaluator does not need a minimalizing change. The proof uses the
+shared Silverman formulas to bound denominators, including the shallow
+additive case at discriminant depth three, then transports the bound
+through an integral model change. The ordinary affine pole order is
+still needed to convert the rational correction into the normalized
+local Néron height.
+
 [LocalReduction/AffinePointCoordinates.lean](LocalReduction/AffinePointCoordinates.lean)
 defines the topology from the affine equation locus with the identity
 adjoined as the point at infinity.
