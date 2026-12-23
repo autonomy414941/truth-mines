@@ -5,6 +5,7 @@ public import TruthMines.OddRamifiedKugaSatake.Signature
 public import TruthMines.OddRamifiedKugaSatake.SingleTensor
 public import TruthMines.OddRamifiedKugaSatake.ComplexStructure
 public import TruthMines.OddRamifiedKugaSatake.OddPrimes
+public import TruthMines.OddRamifiedKugaSatake.KappaProducts
 
 /-!
 # Odd-ramified K3-type periods and the exact tensor comparison
@@ -49,24 +50,6 @@ theorem negative_push {U : Type*} [AddCommGroup U] [Module ℝ U]
   rw [← g.apply_symm_apply z, g.map_app]
   exact h _ hn ((aux P.x).trans hx) ((aux P.y).trans hy)
 
-theorem tensor_injective {U : Type*} [AddCommGroup U] [Module ℚ U]
-    (q : QuadraticForm ℚ U) {e : U} (he : q e ≠ 0) :
-    Function.Injective (Spin.kappa q e) := by
-  rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
-  intro x h
-  have hv : Spin.kappa q e x 1 = 0 := DFunLike.congr_fun h 1
-  have hi : ι q x * ι q e = 0 := by
-    simpa using congrArg (fun c : even q => c.val) hv
-  have hi' := congrArg (fun c => c * ι q e) hi
-  change ι q x * ι q e * ι q e = 0 * ι q e at hi'
-  rw [mul_assoc, ι_sq_scalar, ← Algebra.commutes, ← Algebra.smul_def, zero_mul] at hi'
-  have hz := (smul_eq_zero.mp hi').resolve_left he
-  by_contra hn
-  obtain ⟨f, hf⟩ := Module.Projective.exists_dual_eq_one ℚ hn
-  have eq := congrArg (contractLeft (Q := q) f) hz
-  rw [contractLeft_ι, hf, map_one, map_zero] at eq
-  exact one_ne_zero eq
-
 /-- A single rational family with the prescribed odd local factors,
 no rational Kummer embedding, exact real multiplication periods, and
 rational transport of the standard tensor from the changed form. -/
@@ -92,7 +75,7 @@ theorem odd_periods (P : Finset ℕ) (hne : P.Nonempty)
   have h₁ : original (ternary u) v₁ ≠ 0 := by rw [original_v₁]; norm_num
   obtain ⟨t, hs, ha⟩ := exists_slope (sigma_positive hp)
   refine ⟨u, hd, hi, hn, ht, hl, ⟨periodAt u t ha, no_extra ha hs, exact_endomorphisms ha hs⟩,
-    tensor_injective _ h₁, tensor_injective _ h₀, fun D => ?_⟩
+    Spin.kappa_injective h₁, Spin.kappa_injective h₀, fun D => ?_⟩
   have hx := period_index hp D.toFrame
   exact ⟨hx, negative_push hx (normalize (ternary u) Weights.principal), D.generated_by_one h₀⟩
 
