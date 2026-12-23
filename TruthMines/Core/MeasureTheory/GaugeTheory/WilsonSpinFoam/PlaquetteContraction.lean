@@ -98,6 +98,16 @@ private theorem regroup (U : V → G) (i : ∀ f, corners (A f)) :
   change (m₀ * m₂) * (m₁ * m₃) = m₀ * m₁ * m₂ * m₃
   ring
 
+/-- Expand all face traces and regroup every magnetic incidence on its physical link, before integration. -/
+theorem faceTraces_eq_linkTerms (U : V → G) :
+    (∏ f : F, ((A f).representative.matrices
+      (U (b₀ f) * U (b₁ f) * (U (b₂ f))⁻¹ * (U (b₃ f))⁻¹)).1.trace) =
+      ∑ i, ∏ v, vertexTensorMatrix (strands A) (src b₂ b₃) (tgt b₀ b₁) v (U v)
+        (slot A b₀ b₁ b₂ b₃ (rows A i) v) (slot A b₀ b₁ b₂ b₃ (cols A i) v) := by
+    simp_rw [trace_eq_sum]
+    rw [Fintype.prod_sum]
+    exact Finset.sum_congr rfl fun i _ => (regroup A b₀ b₁ b₂ b₃ U i).symm
+
 variable [IsTopologicalGroup G] [CompactSpace G] [SecondCountableTopology G] [MeasurableSpace G] [BorelSpace G]
   (μ : Measure G) [IsProbabilityMeasure μ] [Measure.IsMulRightInvariant μ]
   [Measure.IsInvInvariant μ]
@@ -115,13 +125,8 @@ theorem integral_faceTraces_eq_contraction :
   have ht (i : ∀ f, corners (A f)) (v : V) : Continuous (T v i) :=
     (finiteMatrixEntry (vertexTensorRep (strands A) (src b₂ b₃) (tgt b₀ b₁) v)
       (continuous_vertexTensorRep _ _ _ _) _ _).continuous
-  have h (U : V → G) : (∏ f : F, ((A f).representative.matrices
-      (U (b₀ f) * U (b₁ f) * (U (b₂ f))⁻¹ * (U (b₃ f))⁻¹)).1.trace) =
-      ∑ i, ∏ v, T v i (U v) := by
-    simp_rw [trace_eq_sum]
-    rw [Fintype.prod_sum]
-    exact Finset.sum_congr rfl fun i _ => (regroup A b₀ b₁ b₂ b₃ U i).symm
-  simp_rw [h]
+  simp_rw [faceTraces_eq_linkTerms A b₀ b₁ b₂ b₃]
+  change (∫ U : V → G, ∑ i, ∏ v, T v i (U v) ∂_) = _
   rw [integral_finsetSum]
   · apply Finset.sum_congr rfl fun i _ => ?_
     rw [integral_fintype_prod_eq_prod]
