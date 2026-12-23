@@ -57,19 +57,19 @@ private def spin (m : ℕ) : CF :=
 private theorem spin_id (m : ℕ) : spin m 1 = (m+1 : ℕ) := by
   have h : halfTrace (1 : SUN 2) = 1 := by
     norm_num [halfTrace, Matrix.trace, Fin.sum_univ_two]
-  change ((Polynomial.Chebyshev.U ℝ (m : ℤ)).eval (halfTrace 1) : ℂ) = _
+  change (((Polynomial.Chebyshev.U ℝ (m : ℤ)).eval (halfTrace 1) : ℝ) : ℂ) = _
   rw [h, Polynomial.Chebyshev.U_eval_one]
   push_cast
   rfl
 
 private theorem spin_inv (m : ℕ) (g : SUN 2) : spin m g⁻¹ = spin m g := by
-  change ((Polynomial.Chebyshev.U ℝ (m : ℤ)).eval ((g⁻¹).1.trace.re / 2) : ℂ) = _
+  change (((Polynomial.Chebyshev.U ℝ (m : ℤ)).eval ((g⁻¹).1.trace.re / 2) : ℝ) : ℂ) = _
   rw [re_trace_sun_inv]; rfl
 
 private theorem spin_trivial : spin 0 = inverseChar (trivialIrrep (G := SUN 2)) := by
   apply ContinuousMap.ext
   intro g
-  rw [inverseChar_of_model]
+  rw [trivialIrrep, inverseChar_of_model]
   change (spinCharacter 0 g : ℂ) =
     (asRepresentation (trivialIrrepModel (G := SUN 2)).matrices).character g⁻¹
   rw [spinCharacter_zero]
@@ -187,26 +187,33 @@ private theorem irrep_orthonormal : Orthonormal ℂ (fun a : Dual => J (inverseC
   rw [orthonormal_iff_ite]
   intro a b
   rw [ContinuousMap.inner_toLp]
-  simp only [RCLike.inner_apply, inverseChar_conjTrace, star_star]
-  simp_rw [Matrix.trace, Matrix.diag, star_sum, Finset.sum_mul, Finset.mul_sum]
+  change (∫ g : SUN 2, inverseChar b g * star (inverseChar a g) ∂sunHaar 2) = _
   let E (c : Dual) (i : Fin c.dimension) := fun g : SUN 2 => (c.representative.matrices g).1 i i
   have hc (c : Dual) (i : Fin c.dimension) : Continuous (E c i) :=
     (continuous_subtype_val.matrix_elem i i).comp c.representative.continuous_matrices
   have hi (i : Fin b.dimension) (j : Fin a.dimension) :
       Integrable (fun g => star (E b i g) * E a j g) (sunHaar 2) :=
     ((hc b i).star.mul (hc a j)).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+  have he (g : SUN 2) : inverseChar b g * star (inverseChar a g) =
+      ∑ i : Fin b.dimension, ∑ j : Fin a.dimension, star (E b i g) * E a j g := by
+    simp only [inverseChar_conjTrace, star_star, Matrix.trace, Matrix.diag, star_sum]
+    rw [Finset.sum_mul]
+    exact Finset.sum_congr rfl fun i _ => Finset.mul_sum _ _ _
+  simp_rw [he]
   rw [integral_finsetSum _ fun i _ => integrable_finsetSum _ fun j _ => hi i j]
   simp_rw [integral_finsetSum _ fun j _ => hi _ j]
+  simp only [E] at *
   simp_rw [mul_comm (star _) _]
-  letI := a.representative.irreducible_matrices
+  let := a.representative.irreducible_matrices
   rcases eq_or_ne a b with rfl | h
   · simp_rw [schurCoefficients_self (sunHaar 2) a.representative.matrices
       a.representative.continuous_matrices]
     have hd : (a.dimension : ℂ) ≠ 0 := by exact_mod_cast
       (Nat.succ_ne_zero _ : a.representative.dimensionMinusOne + 1 ≠ 0)
-    simp [← Finset.sum_div, hd]
-  · letI := b.representative.irreducible_matrices
-    letI := inequivalent_representatives h.symm
+    simp [← Finset.sum_div]
+    exact mul_inv_cancel₀ (by simpa [IrrepClass.dimension] using hd)
+  · let := b.representative.irreducible_matrices
+    let := inequivalent_representatives h.symm
     simp_rw [schurCoefficients_of_inequivalent (sunHaar 2) b.representative.matrices
       a.representative.matrices b.representative.continuous_matrices
       a.representative.continuous_matrices]
@@ -218,7 +225,8 @@ private theorem spin_self (m : ℕ) :
   change (∫ g : SUN 2, (spinCharacter m g : ℂ) *
     star (spinCharacter m g : ℂ) ∂sunHaar 2) = 1
   simp only [Complex.star_def, Complex.conj_ofReal, ← Complex.ofReal_mul,
-    integral_complex_ofReal, integral_spinCharacter_mul, if_pos rfl, Complex.ofReal_one]
+    integral_complex_ofReal, integral_spinCharacter_mul]
+  norm_num
 
 private theorem single_of_one {ι : Type*} (k : ι →₀ ℤ)
     (h : (∑ i ∈ k.support, (k i)^2) = 1) :
@@ -255,7 +263,7 @@ private theorem spin_exists (m : ℕ) : ∃ a : Dual, spin m = inverseChar a := 
   obtain ⟨k,hk⟩ := Finsupp.mem_span_range_iff_exists_finsupp.mp (spin_mem m)
   have hkJ : J (spin m) = ∑ a ∈ k.support, (k a : ℂ) • J (inverseChar a) := by
     rw [← hk]
-    simp [Finsupp.sum, map_zsmul, ← Int.cast_smul_eq_zsmul ℂ]
+    simp [Finsupp.sum, ← Int.cast_smul_eq_zsmul ℂ]
   have hnorm := spin_self m
   rw [hkJ, irrep_orthonormal.inner_sum] at hnorm
   have hs : (∑ a ∈ k.support, (k a)^2) = 1 := by
@@ -264,7 +272,8 @@ private theorem spin_exists (m : ℕ) : ∃ a : Dual, spin m = inverseChar a := 
   obtain ⟨a,ha|ha⟩ := single_of_one k hs
   · exact ⟨a, by simpa [ha] using hk.symm⟩
   · have hn : spin m 1 = -inverseChar a 1 := by
-      simpa [ha] using congrArg (fun f : CF => f 1) hk.symm
+      rw [ha, Finsupp.sum_single_index (by simp)] at hk
+      simpa using congrArg (fun f : CF => f 1) hk.symm
     rw [spin_id, inverseChar_one] at hn
     have hnat := congrArg Complex.re hn
     simp at hnat
@@ -301,10 +310,12 @@ private theorem translated_pair_zero (a b : Dual) (hab : a ≠ b) (u : SUN 2) :
     change star ((A (g*u⁻¹)).1.trace) * (B g).1.trace = _
     rw [map_mul]
     change star (((A g).1 * (A u⁻¹).1).trace) * (B g).1.trace = _
-    simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, star_sum, star_mul',
-      Finset.sum_mul, Finset.mul_sum, k]
+    simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, star_sum, star_mul', k]
+    rw [Finset.sum_mul]
     apply Finset.sum_congr rfl; intro i _
+    rw [Finset.sum_mul]
     apply Finset.sum_congr rfl; intro j _
+    rw [Finset.mul_sum]
     apply Finset.sum_congr rfl; intro t _
     ring
   have hint (i j : I) (t : K) : Integrable (fun g => k i j * ((B g).1 t t *
@@ -313,9 +324,9 @@ private theorem translated_pair_zero (a b : Dual) (hab : a ≠ b) (u : SUN 2) :
     have cB := (continuous_subtype_val.matrix_elem t t).comp b.representative.continuous_matrices
     exact (continuous_const.mul (cB.mul cA.star)).integrable_of_hasCompactSupport
       (HasCompactSupport.of_compactSpace _)
-  letI := a.representative.irreducible_matrices
-  letI := b.representative.irreducible_matrices
-  letI := inequivalent_representatives hab
+  let := a.representative.irreducible_matrices
+  let := b.representative.irreducible_matrices
+  let := inequivalent_representatives hab
   simp_rw [expn]
   rw [integral_finsetSum _ fun i _ => integrable_finsetSum _ fun j _ =>
     integrable_finsetSum _ fun t _ => hint i j t]
@@ -338,20 +349,21 @@ private def translatedPair (b : Dual) (u : SUN 2) : C(SUN 2, ℝ) →L[ℝ] ℂ 
       map_smul' := by
         intro r x
         simp only [ContinuousMap.smul_apply, smul_eq_mul, Complex.ofReal_mul, mul_assoc,
-          integral_const_mul, Complex.real_smul] }
+          integral_const_mul, Complex.real_smul, RingHom.id_apply] }
     ‖inverseChar b‖ (by
       intro f
-      apply norm_integral_le_of_norm_le_const
-      exact Filter.Eventually.of_forall fun g => by
+      change ‖∫ g : SUN 2, (f (g*u⁻¹) : ℂ) * star (inverseChar b g) ∂sunHaar 2‖ ≤ _
+      have hbound : ∀ g : SUN 2, ‖(f (g*u⁻¹) : ℂ) * star (inverseChar b g)‖ ≤ ‖inverseChar b‖ * ‖f‖ := fun g => by
         simp only [norm_mul, Complex.norm_real, norm_star]
         exact (mul_le_mul (ContinuousMap.norm_coe_le_norm f _) (ContinuousMap.norm_coe_le_norm _ _)
-          (norm_nonneg _) (norm_nonneg _)).trans_eq (mul_comm _ _))
+          (norm_nonneg _) (norm_nonneg _)).trans_eq (mul_comm _ _)
+      simpa using norm_integral_le_of_norm_le_const (μ := sunHaar 2) (Filter.Eventually.of_forall hbound))
 
 private theorem spin_surj : Function.Surjective spinClass := by
   classical
   intro a
   by_contra h
-  push_neg at h
+  push Not at h
   have H := LocalWilson.kinetic_separates (N := 2) (β := 1) zero_lt_one
     (f := fun g => star (inverseChar a g)) (inverseChar a).continuous.star
   have ha : ∀ u : SUN 2, ∫ g, LocalWilson.kinetic 1 g u * star (inverseChar a g) ∂sunHaar 2 = 0 := by
@@ -369,31 +381,48 @@ private theorem spin_surj : Function.Surjective spinClass := by
     have hs := (hasSum_wilsonNormalizedCharacterExpansion_uniform (β := 1) zero_le_one).map
       L.toLinearMap.toAddMonoidHom L.continuous
     have hz : L (wilsonNormalizedKernelContinuous 1) = 0 := by
-      rw [← hs.tsum_eq]
-      simp only [AddMonoidHom.coe_coe, ContinuousLinearMap.coe_coe, Function.comp_apply, ht, tsum_zero]
+      change HasSum (fun m => L (wilsonNormalizedCharacterTermContinuous 1 m)) (L (wilsonNormalizedKernelContinuous 1)) at hs
+      simpa only [ht, tsum_zero] using hs.tsum_eq.symm
     have hd : wilsonCharacterCoeff 0 1 ≠ 0 := by
       exact (wilsonCharacterCoeff_pos 0 (zero_lt_one : (0:ℝ)<1)).ne'
-    change (∫ g : SUN 2, ((wilsonPlaquetteKernel 1 (g*u⁻¹) / wilsonCharacterCoeff 0 1 : ℝ) : ℂ) *
+    change (∫ g : SUN 2, (((wilsonCharacterCoeff 0 1)⁻¹ * wilsonPlaquetteKernel 1 (g*u⁻¹) : ℝ) : ℂ) *
       star (inverseChar a g) ∂sunHaar 2) = 0 at hz
-    simp only [Complex.ofReal_div, div_eq_inv_mul, mul_assoc, integral_const_mul] at hz
+    simp only [Complex.ofReal_mul, Complex.ofReal_inv, mul_assoc, integral_const_mul] at hz
     exact (mul_eq_zero.mp hz).resolve_left (inv_ne_zero (Complex.ofReal_ne_zero.mpr hd))
   have hh := H ha (1 : SUN 2)
   rw [inverseChar_one] at hh
   exact (show (a.dimension : ℂ) ≠ 0 by exact_mod_cast
     (Nat.succ_ne_zero _ : a.representative.dimensionMinusOne + 1 ≠ 0)) (by simpa using hh)
 
-/-- All continuous irreducible unitary classes of SU(2), indexed without repetition. -/
-def spinDualEquiv : ℕ ≃ IrrepClass (SUN 2) :=
-  Equiv.ofBijective spinClass ⟨spin_inj,spin_surj⟩
-
-theorem spinDualEquiv_dimension (m : ℕ) : (spinDualEquiv m).dimension = m+1 :=
-  spin_dimension m
-
-theorem spinDualEquiv_character (m : ℕ) (g : SUN 2) :
-    (asRepresentation (spinDualEquiv m).representative.matrices).character g =
-      (spinCharacter m g : ℂ) := by
+theorem exists_spinDualEquiv : ∃ e : ℕ ≃ IrrepClass (SUN 2),
+    (∀ m, (e m).dimension = m+1) ∧ ∀ m g, (asRepresentation (e m).representative.matrices).character g = (spinCharacter m g : ℂ) := by
+  refine ⟨Equiv.ofBijective spinClass ⟨spin_inj,spin_surj⟩,spin_dimension,?_⟩
+  intro m g
   have h := DFunLike.congr_fun (spin_eq m) g⁻¹
   rw [spin_inv, inverseChar_apply, inv_inv] at h
   exact h.symm
+
+/-- All continuous irreducible unitary classes of SU(2), indexed without repetition. -/
+def spinDualEquiv : ℕ ≃ IrrepClass (SUN 2) := exists_spinDualEquiv.choose
+
+theorem spinDualEquiv_dimension (m : ℕ) : (spinDualEquiv m).dimension = m+1 :=
+  exists_spinDualEquiv.choose_spec.1 m
+
+theorem spinDualEquiv_character (m : ℕ) (g : SUN 2) :
+    (asRepresentation (spinDualEquiv m).representative.matrices).character g =
+      (spinCharacter m g : ℂ) := exists_spinDualEquiv.choose_spec.2 m g
+
+
+/-- The relative Fourier coefficient computed against the genuine irreducible
+character, with its actual representation dimension in the denominator. -/
+theorem spinDualEquiv_wilsonCoefficient (a : IrrepClass (SUN 2)) {β : ℝ} (hβ : 0 < β) :
+    (∫ g : SUN 2, (wilsonPlaquetteKernel β g : ℂ) *
+      (asRepresentation a.representative.matrices).character g ∂sunHaar 2) /
+        ((a.dimension : ℂ) * (wilsonCharacterCoeff 0 β : ℂ)) =
+      ((modifiedBesselI (spinDualEquiv.symm a + 1) β / modifiedBesselI 1 β : ℝ) : ℂ) := by
+  obtain ⟨m,rfl⟩ := spinDualEquiv.surjective a
+  rw [Equiv.symm_apply_apply, spinDualEquiv_dimension]
+  simp_rw [spinDualEquiv_character, ← Complex.ofReal_mul, integral_complex_ofReal]
+  exact_mod_cast wilsonNormalizedCoeff_eq_besselRatio m hβ
 
 end TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel
