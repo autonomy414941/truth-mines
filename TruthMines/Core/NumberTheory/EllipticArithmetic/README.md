@@ -398,8 +398,8 @@ over `K` with short model `y² = x³ + A x + B`, and
 `Wᵉ : y² = x³ + e² A x + e³ B` its quadratic twist.
 
 - `finrank_quadratic_baseChange`: `rank W(L) = rank W(K) + rank Wᵉ(K)`
-  (Silverman, Exercise 10.16; Kramer, *Arithmetic of elliptic curves upon
-  quadratic extension*, Trans. Amer. Math. Soc. 264 (1981)).
+  (Silverman, Exercise 10.16; related work: Kramer, *Arithmetic of elliptic
+  curves upon quadratic extension*, Trans. Amer. Math. Soc. 264 (1981)).
 - `mordellWeilRegulator_quadratic_baseChange`: with `ρ = rank W(L)`, there
   is `k ≤ ρ` such that `4^k · Reg(W/L) = 2^ρ · Reg(W/K) · Reg(Wᵉ/K)`. In the
   proof `2^k` is the index of the image of `W(K) ⊕ Wᵉ(K)` in `W(L)` modulo

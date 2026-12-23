@@ -32,9 +32,10 @@ heights over `K`, which is the source of the factor `2 ^ ρ`.
 
 ## References
 
-* J. H. Silverman, *The Arithmetic of Elliptic Curves*, 2nd ed., Exercise 10.16.
-* K. Kramer, *Arithmetic of elliptic curves upon quadratic extension*, Trans. Amer. Math. Soc.
-  264 (1981), 121–135.
+* J. H. Silverman, *The Arithmetic of Elliptic Curves*, 2nd ed., Exercise 10.16, for the rank
+  formula.
+* Related work: K. Kramer, *Arithmetic of elliptic curves upon quadratic extension*, Trans. Amer.
+  Math. Soc. 264 (1981), 121–135.
 -/
 
 @[expose] public section
