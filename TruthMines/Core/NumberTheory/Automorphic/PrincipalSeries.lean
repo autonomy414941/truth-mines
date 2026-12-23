@@ -219,7 +219,8 @@ theorem normalizedUnramifiedCharacter_apply_integral (v : FinPlace K) (α : Fin 
 
 section SphericalLine
 
-private abbrev finitePlaceBorel (n : ℕ) (v : FinPlace K) :=
+/-- Upper Borel of the actual finite completion. -/
+abbrev finitePlaceBorel (n : ℕ) (v : FinPlace K) :=
   upperBorel (F := (Place.fin v).Completion) n
 
 variable {n : ℕ} (v : FinPlace K)
@@ -227,24 +228,33 @@ local notation "Gv" => FinitePlaceGL n v
 local notation "Bv" => finitePlaceBorel n v
 local notation "Kv" => finitePlaceIntegralSubgroup n v
 
-private def borelIntegralFactor (g : Gv) :
+/-- Choose a genuine Iwasawa factorization into the Borel and the integral subgroup. -/
+def borelIntegralFactor (g : Gv) :
     {bk : Bv × Kv // g = bk.1.val * bk.2.val} :=
   Classical.choice <| by
     obtain ⟨b, hb, k, hk, hg⟩ := finitePlace_iwasawa n v g
     exact ⟨⟨(⟨b, hb⟩, ⟨k, hk⟩), hg⟩⟩
 
+/-- The overlap of two Iwasawa factorizations is computed in the compact factor. -/
+theorem borelIntegralOverlap_val {b b' : Bv} {k k' : Kv}
+    (h : b.val * k.val = b'.val * k'.val) :
+    (b'⁻¹ * b).val = k'.val * k.val⁻¹ := calc
+  _ = b'.val⁻¹ * (b.val * k.val) * k.val⁻¹ := by simp [mul_assoc]
+  _ = _ := by rw [h]; simp
+
+theorem borelIntegralOverlap_mem {b b' : Bv} {k k' : Kv}
+    (h : b.val * k.val = b'.val * k'.val) : (b'⁻¹ * b).val ∈ Kv := by
+  rw [borelIntegralOverlap_val v h]
+  exact (finitePlaceIntegralSubgroup n v).mul_mem k'.property
+    ((finitePlaceIntegralSubgroup n v).inv_mem k.property)
+
 variable (α : Fin n → ℂˣ)
 local notation "χv" => normalizedUnramifiedCharacter v α
 
-private theorem character_eq_of_bk_eq {b b' : Bv} {k k' : Kv}
+/-- The Borel character is independent of the Iwasawa factorization. -/
+theorem character_eq_of_bk_eq {b b' : Bv} {k k' : Kv}
     (h : b.val * k.val = b'.val * k'.val) : χv b = χv b' := by
-  have hmem : (b'⁻¹ * b).val ∈ Kv := by
-    have he : (b'⁻¹ * b).val = k'.val * k.val⁻¹ := calc
-      _ = b'.val⁻¹ * (b.val * k.val) * k.val⁻¹ := by simp [mul_assoc]
-      _ = _ := by rw [h]; simp
-    rw [he]
-    exact (finitePlaceIntegralSubgroup n v).mul_mem k'.property
-      ((finitePlaceIntegralSubgroup n v).inv_mem k.property)
+  have hmem := borelIntegralOverlap_mem v h
   have hχ := normalizedUnramifiedCharacter_apply_integral v α (b'⁻¹ * b) hmem
   calc
     χv b = χv (b' * (b'⁻¹ * b)) := by simp
@@ -356,7 +366,8 @@ section Smoothness
 open Filter Topology
 open scoped Topology
 
-private def rightFunctionStabilizer {G V : Type*} [Group G] (f : G → V) : Subgroup G where
+/-- The right translations that fix a function on a group. -/
+def rightFunctionStabilizer {G V : Type*} [Group G] (f : G → V) : Subgroup G where
   carrier := {u | ∀ g, f (g * u) = f g}
   one_mem' g := by rw [mul_one]
   mul_mem' {u w} hu hw g := by

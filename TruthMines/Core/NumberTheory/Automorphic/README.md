@@ -76,6 +76,38 @@ cross-block character pairs in the usual `GL(m+n)` construction. See
 for the `GL(m) × GL(n)` (L)-factor setting. This package does not prove
 meromorphic continuation, ramified intertwining or a Rankin–Selberg functional equation.
 
+## Normalized smooth Weyl intertwiners
+
+[Intertwining/Smooth/Theorem.lean](Intertwining/Smooth/Theorem.lean) builds a
+Mathlib representation equivalence `normalizedWeylEquiv` between the existing
+smooth unramified principal series with parameters `α` and `α ∘ w⁻¹`, for
+every finite place, rank and Weyl element. The uniform domain for the Weyl
+action excludes `α_i/α_j = q` for ordered distinct indices. In particular
+equal parameters are allowed. `normalizedWeylMap_mul` proves the actual
+twisted composition law for arbitrary products, not just length-additive
+ones. `normalizedWeylMap_spherical` gives the normalized vector for the twisted
+parameter throughout that domain. On the inverted-root convergence chamber, `normalizedWeylMap_eq_integral`
+identifies the map on every vector with the genuine inversion-unipotent Haar
+integral divided by the existing Gindikin–Karpelevich product.
+
+[Intertwining/Smooth/JointRationality.lean](Intertwining/Smooth/JointRationality.lean)
+gives finite-level polynomial numerators in all `α_i` and their inverses,
+with a common denominator `∏_(inverted roots) (1 - q⁻¹ r)`. The finite quotient
+is that of the actual compact group by any open right stabilizer; the
+coefficient formula is not an Iwahori-only substitute for the smooth result.
+
+The proof uses the genuine Iwasawa compact picture and the Haar change of
+coordinates and convergence mechanism of
+[Casselman, §6.4, Theorem 6.4.4 and Remark 6.4.5](https://personal.math.ubc.ca/~cass/courses/seminar/casselman.pdf#page=64).
+For normalization and the full product law, compare the universal
+Iwahori-fixed module of
+[Haines–Kottwitz–Prasad, §2.2, (2.2.1)–(2.2.2)](https://www.math.umd.edu/~tjh/IHA.apr.09.pdf#page=9).
+The proof here uses the exact integral on the two rank-two Iwahori cosets,
+then the cyclicity of the actual flag vector to get the inverse on the whole
+rank-two smooth representation. Restriction along each embedded rank-two
+block gives the inverse in arbitrary rank. There is no claim about ramified
+or global intertwiners, irreducibility, or an automorphic functional equation.
+
 ## Minuscule spherical Hecke eigenvalues
 
 [Minuscule/Theorem.lean](Minuscule/Theorem.lean) computes the actual
