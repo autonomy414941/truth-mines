@@ -336,8 +336,10 @@ lemma admObserverCovec4_eq_and_unit (g4 : Sym2Field4) (p : SpacetimePt4)
   simp only [↓reduceIte, h1, h2, h3, mul_zero, add_zero]
   field_simp [hn_ne]
 
-/-- Exact inverse identity `(g + 2 T^♭ ⊗ T^♭) (g⁻¹ + 2 T ⊗ T) = I₄` whenever `g` is symmetric
-nonsingular and `g(T, T) = -1`. -/
+/-- Definition-fidelity check (not required by downstream proofs): verifies that
+`observerRiemannianInv4 = g⁻¹ + 2 T ⊗ T` is the exact matrix inverse of
+`observerRiemannianMetric4 = g + 2 T^♭ ⊗ T^♭` whenever `g` is symmetric nonsingular and
+`g(T, T) = -1`. -/
 lemma observerRiemannianMetric4_mul_inv (g4 : Sym2Field4) (p : SpacetimePt4)
     (hsym : (g4 p).IsSymm) (hdet : IsUnit (g4 p).det)
     (hunit : dotProduct (admObserverVec4 g4 p) (admObserverCovec4 g4 p) = -1) :
@@ -735,9 +737,9 @@ def logDeformationRatio4 {M : Type*} [TopologicalSpace M]
     (dev : VacuumDevelopment4 M) (R : ℝ) (Φ : SpacetimePt4 → M) (r : ℝ) : ℝ :=
   (∫ τ in r..R, τ * (windowDeformationMax4 dev Φ (-τ)) ^ 2) / Real.log (R / r)
 
-/-- Equivalence between `HasSmallLogDeformationAvg4` and the extended-real `limsup_{r ↓ 0}`
-smallness condition `limsup_{r → 0⁺} ((∫_r^R τ H(-τ)² dτ / log(R / r)) : EReal) < (ε² : EReal)`
-for any `R > 0`. -/
+/-- Specification-fidelity check: equivalence between `HasSmallLogDeformationAvg4` and the
+extended-real `limsup_{r ↓ 0}` smallness condition
+`limsup_{r → 0⁺} ((∫_r^R τ H(-τ)² dτ / log(R / r)) : EReal) < (ε² : EReal)` for any `R > 0`. -/
 lemma hasSmallLogDeformationAvg4_iff_limsup_lt {M : Type*} [TopologicalSpace M]
     (dev : VacuumDevelopment4 M) {R : ℝ} (hR : 0 < R) (Φ : SpacetimePt4 → M) (ε : ℝ) :
     HasSmallLogDeformationAvg4 dev R Φ ε ↔

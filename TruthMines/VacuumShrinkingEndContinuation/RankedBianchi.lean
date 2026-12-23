@@ -121,9 +121,6 @@ def genObserverInner4 (g4 : Sym2Field4) (p : SpacetimePt4) (u : Fin 4 → ℝ)
     {r : ℕ} (A B : GenTensorVal4 r) : ℝ :=
   genMatrixInner4 (fun α β => unitObserverInv4 g4 p u α β) A B
 
-lemma genObserverInner4_zero (g4 : Sym2Field4) (p : SpacetimePt4) (u : Fin 4 → ℝ)
-    (A B : GenTensorVal4 0) :
-    genObserverInner4 g4 p u A B = A Fin.elim0 * B Fin.elim0 := rfl
 
 lemma genObserverInner4_succ (g4 : Sym2Field4) (p : SpacetimePt4) (u : Fin 4 → ℝ)
     {r : ℕ} (A B : GenTensorVal4 (r + 1)) :
@@ -2151,8 +2148,6 @@ def iteratedCovRiemannGen4 (g4 : Sym2Field4) : (j : ℕ) → GenTensorField4 (j 
   | 0 => riemannGen4 g4
   | j + 1 => covDerivGen4 g4 (iteratedCovRiemannGen4 g4 j)
 
-lemma iteratedCovRiemannGen4_zero (g4 : Sym2Field4) :
-    iteratedCovRiemannGen4 g4 0 = riemannGen4 g4 := rfl
 
 lemma iteratedCovRiemannGen4_succ (g4 : Sym2Field4) (j : ℕ) :
     iteratedCovRiemannGen4 g4 (j + 1) = covDerivGen4 g4 (iteratedCovRiemannGen4 g4 j) := rfl
@@ -2194,41 +2189,6 @@ lemma contDiffOn_iteratedCovRiemannGen4 {g4 : Sym2Field4} {U : Set SpacetimePt4}
       exact contDiffOn_covDerivGen4 hU hg4_1 hlor
         (contDiffOn_iteratedCovRiemannGen4 hU hlor j (m + 1) hg4_sub) I
 
-/-- Agreement of `genObserverNormSq4` on `F_0 = iteratedCovRiemannGen4 g4 0` with
-`riemannObserverNormSq4` from `BianchiStress.lean`. -/
-lemma iteratedCovRiemannGen4_zero_normSq_eq (g4 : Sym2Field4) (p : SpacetimePt4) (u : Fin 4 → ℝ) :
-    genObserverNormSq4 g4 p u (iteratedCovRiemannGen4 g4 0 p) =
-      riemannObserverNormSq4 g4 p u := by
-  unfold genObserverNormSq4 genObserverInner4 riemannObserverNormSq4
-    iteratedCovRiemannGen4 riemannGen4
-  dsimp only [genMatrixInner4, Fin.cons_zero, Fin.cons_succ]
-  refine Finset.sum_congr rfl fun α _ => Finset.sum_congr rfl fun α' _ => ?_
-  rw [Finset.mul_sum]
-  refine Finset.sum_congr rfl fun β _ => ?_
-  rw [Finset.mul_sum]
-  refine Finset.sum_congr rfl fun β' _ => ?_
-  rw [← mul_assoc, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun γ _ => ?_
-  rw [Finset.mul_sum]
-  refine Finset.sum_congr rfl fun γ' _ => ?_
-  rw [← mul_assoc, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun δ _ => ?_
-  rw [Finset.mul_sum]
-  refine Finset.sum_congr rfl fun δ' _ => ?_
-  have hc0 : ∀ a b c d : Fin 4,
-      (Fin.cons a (Fin.cons b (Fin.cons c (Fin.cons d Fin.elim0))) : Fin 4 → Fin 4) 0 = a :=
-    fun _ _ _ _ => rfl
-  have hc1 : ∀ a b c d : Fin 4,
-      (Fin.cons a (Fin.cons b (Fin.cons c (Fin.cons d Fin.elim0))) : Fin 4 → Fin 4) 1 = b :=
-    fun _ _ _ _ => rfl
-  have hc2 : ∀ a b c d : Fin 4,
-      (Fin.cons a (Fin.cons b (Fin.cons c (Fin.cons d Fin.elim0))) : Fin 4 → Fin 4) 2 = c :=
-    fun _ _ _ _ => rfl
-  have hc3 : ∀ a b c d : Fin 4,
-      (Fin.cons a (Fin.cons b (Fin.cons c (Fin.cons d Fin.elim0))) : Fin 4 → Fin 4) 3 = d :=
-    fun _ _ _ _ => rfl
-  rw [hc0, hc1, hc2, hc3, hc0, hc1, hc2, hc3]
-  ring
 
 /-- Agreement of `F_1 = iteratedCovRiemannGen4 g4 1` with `covDerivRiemannCov4` from
 `BianchiStress.lean`. -/
@@ -3006,34 +2966,6 @@ lemma curlLastGen4_sub :
   | 0, D₁, D₂, I => by simp only [curlLastGen4]; ring
   | _ + 1, D₁, D₂, I => curlLastGen4_sub _ _ (Fin.tail I)
 
-lemma curlLastGen4_smul (c : ℝ) :
-    ∀ {r : ℕ} (D : Fin 4 → GenTensorVal4 (r + 2)) (I : Fin (r + 3) → Fin 4),
-      curlLastGen4 (fun lam J => c * D lam J) I = c * curlLastGen4 D I
-  | 0, D, I => by simp only [curlLastGen4]; ring
-  | _ + 1, D, I => curlLastGen4_smul c _ (Fin.tail I)
-
-lemma curlLastGen4_finset_sum {ι : Type*} (s : Finset ι) :
-    ∀ {r : ℕ} (f : ι → Fin 4 → GenTensorVal4 (r + 2)) (I : Fin (r + 3) → Fin 4),
-      curlLastGen4 (fun lam J => ∑ i ∈ s, f i lam J) I =
-        ∑ i ∈ s, curlLastGen4 (f i) I := by
-  classical
-  induction s using Finset.induction_on with
-  | empty =>
-      intro r f I
-      induction r with
-      | zero => simp [curlLastGen4]
-      | succ r ih => exact ih _ (Fin.tail I)
-  | @insert a s ha ih =>
-      intro r f I
-      have hadd : ∀ {r' : ℕ} (D₁ D₂ : Fin 4 → GenTensorVal4 (r' + 2)) (I' : Fin (r' + 3) → Fin 4),
-          curlLastGen4 (fun lam J => D₁ lam J + D₂ lam J) I' =
-            curlLastGen4 D₁ I' + curlLastGen4 D₂ I' := by
-        intro r'
-        induction r' with
-        | zero => intro D₁ D₂ I'; simp only [curlLastGen4]; ring
-        | succ r' ihr => intro D₁ D₂ I'; exact ihr _ _ (Fin.tail I')
-      simp_rw [Finset.sum_insert ha]
-      rw [hadd, ih]
 
 lemma divLastGen4_sub (ginv : Fin 4 → Fin 4 → ℝ) :
     ∀ {r : ℕ} (D₁ D₂ : Fin 4 → GenTensorVal4 (r + 2)) (I : Fin (r + 1) → Fin 4),

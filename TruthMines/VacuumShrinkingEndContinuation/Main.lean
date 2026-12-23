@@ -39,14 +39,16 @@ flow.
 ## Four-Stage Proof Architecture
 
 1. **Stage I — Scale-dependent vanishing collar, commuted Bianchi–Maxwell stress, and 4D vacuum
-   `L⁴` closure (`BianchiStress.lean`, `RankedBianchi.lean`, `CommutedEnergy.lean`)**:
+   `L⁴` closure (`CollarReduction.lean`, `BianchiStress.lean`, `RankedBianchi.lean`,
+   `CommutedEnergy.lean`, `LowOrderClosure.lean`, `SpikeSubdivision.lean`)**:
    Open a possibly null lateral boundary inside `chart.target` via an arbitrarily thin
-   scale-dependent exterior collar `0 < w(τ) < c(τ)` with `K(τ) w(τ) < w'(τ) ≤ 1` (for which
-   rescaling `x_old = (1 + w(τ)/τ) x` satisfies `1 < 1 + w/τ ≤ 2` and `τ |(w/τ)'| ≤ 2` uniformly
-   independently of how fast `c(τ) ↓ 0`, leaves the unit slice-normal `T` geometrically unchanged
-   so `H_collar ≤ H + 1` adds zero to `𝒜`, and yields pointwise strict outflow on every compact
-   strip `t ≤ -r < 0` without needing any uniform positive lower bound on the outflow margin as
-   `τ ↓ 0`); commute the differential Bianchi system to arbitrary rank `F_j = ∇^j Rm` with
+   scale-dependent exterior collar `0 < w(τ) < c_n` with `K_n w(τ) < w'(τ) ≤ 1/4` on each dyadic
+   time interval `τ ∈ [R 2^{-(n+1)}, R 2^{-n}]` (for which slice-preserving rescaling
+   `x_old = α(τ) x` with `α(τ) = 1 + w(τ)/τ ∈ (1, 5/4]` maintains uniform control scale `4 Λ`
+   independently of how fast `c_n ↓ 0`, preserves `|∇T|_G` pointwise so `H_collar ≤ H + 1` leaves
+   `HasSmallLogDeformationAvg4` valid at the exact same `ε > 0`, and yields pointwise strict
+   outflow on every slice `-R ≤ t < 0` while transferring uniform convergence of the rescaled
+   window back to the original window); commute the differential Bianchi system to arbitrary rank `F_j = ∇^j Rm` with
    spectator-contracted Maxwell stress on the last antisymmetric pair; reconstruct all of `F₀`
    algebraically from `S_{abc} = R_{abcd} T^d = ±(curl(∇T))_{abc}` via `|Rm|_{G_T}² = 4 |S|_{G_T}²`
    in 4D vacuum; close the moving-cone `L³`/`L⁴` trace-and-integration-by-parts estimates `(2)–(4)`;

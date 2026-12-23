@@ -77,10 +77,6 @@ lemma fullOpenCone4_subset_semiClosedCone4 (a : ℝ) :
     fullOpenCone4 a ⊆ semiClosedCone4 a :=
   fun _ hq => ⟨hq.1, hq.2.1, hq.2.2.le⟩
 
-lemma semiClosedCone4_subset_shrinkingCone4 {a R : ℝ} (ha_le_R : a ≤ R) :
-    semiClosedCone4 a ⊆ shrinkingCone4 R :=
-  fun _ hq => ⟨by linarith [hq.1, ha_le_R], hq.2.1, hq.2.2⟩
-
 /-- Compactness of `(patchSemiDomain ...) ∩ (patchPos4 A.Z) ⁻¹' K` for every compact
 `K ⊆ semiClosedCone4 A.a`. -/
 lemma patchPos4_proper_on_semiClosedCone4 {M : Type*} [TopologicalSpace M]

@@ -1204,14 +1204,6 @@ lemma isLorentzianMetric4_of_near_etaMat4 {g4 : Sym2Field4} {U : Set SpacetimePt
 inside `w = (g, p, q_0, q_1, q_2)`. -/
 def qSlotIdx5 (i : Fin 3) : Fin 5 := ⟨i.val + 2, by omega⟩
 
-lemma qSlotIdx5_ne_zero (i : Fin 3) : qSlotIdx5 i ≠ 0 := by
-  intro h; have := congrArg Fin.val h; dsimp [qSlotIdx5] at this; omega
-
-lemma qSlotIdx5_ne_one (i : Fin 3) : qSlotIdx5 i ≠ 1 := by
-  intro h; have := congrArg Fin.val h; dsimp [qSlotIdx5] at this; omega
-
-lemma qSlotIdx5_injective : Function.Injective qSlotIdx5 := by
-  intro i j h; have := congrArg Fin.val h; dsimp [qSlotIdx5] at this; ext; omega
 
 /-- `5 × 5` symmetric time matrix `A⁰(G) = diag(1, -(symPart4 G)⁻¹ 0 0, ((symPart4 G)⁻¹)_{i+1, j+1})`
 for the first-order reduced Einstein system `w = (g, p, q_0, q_1, q_2)`. -/
@@ -2685,16 +2677,6 @@ lemma gridIterFwdDiff_add {N : ℕ} (h : ℝ) (α : List (Fin 3)) (u v : Grid3 N
       funext m
       dsimp only [gridFwdDiff]; ring
 
-lemma gridIterFwdDiff_sub {N : ℕ} (h : ℝ) (α : List (Fin 3)) (u v : Grid3 N → ℝ) :
-    gridIterFwdDiff h α (fun m => u m - v m) =
-      fun m => gridIterFwdDiff h α u m - gridIterFwdDiff h α v m := by
-  induction α with
-  | nil => rfl
-  | cons i α ih =>
-      dsimp only [gridIterFwdDiff]
-      rw [ih]
-      funext m
-      dsimp only [gridFwdDiff]; ring
 
 lemma gridIterFwdDiff_neg {N : ℕ} (h : ℝ) (α : List (Fin 3)) (u : Grid3 N → ℝ) :
     gridIterFwdDiff h α (fun m => - u m) = fun m => - gridIterFwdDiff h α u m := by
@@ -4216,10 +4198,6 @@ lemma dGFromNode5_spatial (W : Fin 5 → Matrix (Fin 4) (Fin 4) ℝ) (i : Fin 3)
   simp only [hne, ↓reduceDIte]
   congr 2
 
-lemma dGFromNode5_isSymm (W : Fin 5 → Matrix (Fin 4) (Fin 4) ℝ) (a : Fin 4) :
-    (dGFromNode5 W a).IsSymm := by
-  dsimp only [dGFromNode5]
-  split_ifs <;> exact symPart4_isSymm _
 
 /-- Pointwise 5-slot source vector `F_src(z, W)_{·, αβ}` for `A⁰ ∂_s w + ∑_k A^k ∂_{k+1} w = F_src`:
 slot `0` is `(symPart4 (W 1)) α β`, slot `1` is
@@ -4895,16 +4873,6 @@ lemma gridWaveStateSobolevSum_nonneg {N : ℕ} [NeZero N] (h : ℝ) (k : ℕ) (w
   Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ =>
     Finset.sum_nonneg fun _ _ => gridSobolevNorm_nonneg _ _ _
 
-lemma gridWaveStateSupSum_nonneg {N : ℕ} [NeZero N] (h : ℝ) (r : ℕ) (w : GridWaveState N) :
-    0 ≤ gridWaveStateSupSum h r w :=
-  Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ =>
-    Finset.sum_nonneg fun _ _ => gridDiffSupNorm_nonneg _ _ _
-
-lemma gridWaveStateSupSum_mono {N : ℕ} [NeZero N] (h : ℝ) {r₁ r₂ : ℕ} (hle : r₁ ≤ r₂)
-    (w : GridWaveState N) :
-    gridWaveStateSupSum h r₁ w ≤ gridWaveStateSupSum h r₂ w :=
-  Finset.sum_le_sum fun _ _ => Finset.sum_le_sum fun _ _ =>
-    Finset.sum_le_sum fun _ _ => gridDiffSupNorm_mono h hle _
 
 /-- Equivalence `(1 / 2) * gridWaveSobolevSq ≤ gridWaveEnergy ≤ (3 / 2) * gridWaveSobolevSq`
 whenever `0 ≤ h` and `∀ m, matL1Norm4 (symPart4 (w m 0) - etaMat4) ≤ 1 / 5`. -/
@@ -8065,21 +8033,6 @@ private lemma interp1D_periodic {P_box : ℝ} (hP_box : 0 < P_box)
     push_cast; simp
   rw [hθ_eq, hcast1, hcast2]
 
-private lemma interp1D_at_node {P_box : ℝ} (hP_box : 0 < P_box)
-    (N : ℕ) [NeZero N] (f : ZMod N → ℝ) (k : ZMod N) :
-    interp1D P_box N f (-P_box + (2 * P_box / (N : ℝ)) * (k.val : ℝ)) = f k := by
-  have hN_pos : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr (NeZero.pos N)
-  have hh_pos : 0 < 2 * P_box / (N : ℝ) := div_pos (by positivity) hN_pos
-  dsimp only [interp1D]
-  have hu : (-P_box + (2 * P_box / (N : ℝ)) * (k.val : ℝ) + P_box) /
-      (2 * P_box / (N : ℝ)) = ((k.val : ℤ) : ℝ) := by
-    push_cast
-    field_simp [hh_pos.ne']
-    ring
-  rw [hu, Int.floor_intCast, sub_self, sub_zero, one_mul, zero_mul, add_zero]
-  have hk : (((k.val : ℤ) : ZMod N)) = k := by
-    rw [Int.cast_natCast, ZMod.natCast_zmod_val]
-  rw [hk]
 
 private lemma interp1D_sub_floor {P_box : ℝ} (hP_box : 0 < P_box)
     (N : ℕ) [NeZero N] (f : ZMod N → ℝ) {L : ℝ}
@@ -8544,25 +8497,6 @@ private lemma trilinearInterp3_periodic {P_box : ℝ} (hP_box : 0 < P_box)
     congr 1; funext j₀; congr 1; funext j₁
     exact interp1D_periodic hP_box N _ (x 2)
 
-private lemma trilinearInterp3_gridPoint3 {P_box : ℝ} (hP_box : 0 < P_box)
-    (N : ℕ) [NeZero N] (u : Grid3 N → ℝ) (m : Grid3 N) :
-    trilinearInterp3 P_box N u (gridPoint3 P_box N m) = u m := by
-  dsimp only [trilinearInterp3]
-  have hc : ∀ i : Fin 3,
-      gridPoint3 P_box N m i = -P_box + (2 * P_box / (N : ℝ)) * ((m i).val : ℝ) := by
-    intro i; dsimp only [gridPoint3]; simp; ring
-  rw [hc 0, hc 1, hc 2]
-  have h2 : ∀ j₀ j₁ : ZMod N,
-      interp1D P_box N (fun j₂ => u (mkGrid3 j₀ j₁ j₂))
-        (-P_box + (2 * P_box / (N : ℝ)) * ((m 2).val : ℝ)) = u (mkGrid3 j₀ j₁ (m 2)) :=
-    fun j₀ j₁ => interp1D_at_node hP_box N _ (m 2)
-  simp_rw [h2]
-  have h1 : ∀ j₀ : ZMod N,
-      interp1D P_box N (fun j₁ => u (mkGrid3 j₀ j₁ (m 2)))
-        (-P_box + (2 * P_box / (N : ℝ)) * ((m 1).val : ℝ)) = u (mkGrid3 j₀ (m 1) (m 2)) :=
-    fun j₀ => interp1D_at_node hP_box N _ (m 1)
-  simp_rw [h1]
-  rw [interp1D_at_node hP_box N _ (m 0), mkGrid3_eta]
 
 private lemma mkGrid3_shift0 {N : ℕ} (j₀ j₁ j₂ : ZMod N) :
     mkGrid3 (j₀ + 1) j₁ j₂ = mkGrid3 j₀ j₁ j₂ + gridBasis3 N 0 := by
@@ -9627,11 +9561,6 @@ def SpatialJetSmooth : ℕ → Set SpacetimePt4 → (SpacetimePt4 → ℝ) → P
         (∀ z ∈ U, HasDerivAt (fun r : ℝ => f (z + r • basisE4 (spatialIdx4 i))) (f_i z) 0) ∧
         SpatialJetSmooth K U f_i
 
-private lemma SpatialJetSmooth.continuousOn {K : ℕ} {U : Set SpacetimePt4} {f : SpacetimePt4 → ℝ}
-    (hf : SpatialJetSmooth K U f) : ContinuousOn f U := by
-  cases K with
-  | zero => exact hf
-  | succ _ => exact hf.1
 
 private lemma SpatialJetSmooth.step_down {K : ℕ} {U : Set SpacetimePt4} {f : SpacetimePt4 → ℝ}
     (hf : SpatialJetSmooth (K + 1) U f) : SpatialJetSmooth K U f := by
@@ -9719,10 +9648,6 @@ private lemma SpatialJetSmooth.neg {K : ℕ} {U : Set SpacetimePt4}
       obtain ⟨f_i, hdf, hsf⟩ := hf.2 i
       exact ⟨fun z => - f_i z, fun z hz => (hdf z hz).neg, ih hsf⟩
 
-private lemma SpatialJetSmooth.sub {K : ℕ} {U : Set SpacetimePt4}
-    {f g : SpacetimePt4 → ℝ} (hf : SpatialJetSmooth K U f) (hg : SpatialJetSmooth K U g) :
-    SpatialJetSmooth K U (fun z => f z - g z) := by
-  simpa [sub_eq_add_neg] using hf.add hg.neg
 
 private lemma SpatialJetSmooth.mul {K : ℕ} {U : Set SpacetimePt4}
     {f g : SpacetimePt4 → ℝ} (hf : SpatialJetSmooth K U f) (hg : SpatialJetSmooth K U g) :
@@ -9760,16 +9685,6 @@ private lemma SpatialJetSmooth.inv {K : ℕ} {U : Set SpacetimePt4}
         field_simp [hne z hz]
       rwa [halg] at hd_inv
 
-private lemma SpatialJetSmooth.finset_sum {ι : Type*} (S : Finset ι) {K : ℕ} {U : Set SpacetimePt4}
-    {f : ι → SpacetimePt4 → ℝ} (hf : ∀ a ∈ S, SpatialJetSmooth K U (f a)) :
-    SpatialJetSmooth K U (fun z => ∑ a ∈ S, f a z) := by
-  classical
-  induction S using Finset.induction_on with
-  | empty => simpa using SpatialJetSmooth.const K U 0
-  | @insert a S ha ih =>
-      simp_rw [Finset.sum_insert ha]
-      exact (hf a (Finset.mem_insert_self a S)).add
-        (ih fun b hb => hf b (Finset.mem_insert_of_mem hb))
 
 /-- Inductive time-plus-all-spatial smoothness of order `M` on `U ⊆ SpacetimePt4`:
 `f` has up to `M` continuous time derivatives `∂_0^m f` (`m ≤ M`), each possessing continuous
@@ -9796,22 +9711,6 @@ private lemma TimeSpatialSmooth.step_down {M : ℕ} {U : Set SpacetimePt4} {f : 
       obtain ⟨hsp, f_0, hd0, hts0⟩ := hf
       exact ⟨hsp, f_0, hd0, ih hts0⟩
 
-private lemma TimeSpatialSmooth.congr_on {M : ℕ} {U : Set SpacetimePt4} (hU : IsOpen U)
-    {f g : SpacetimePt4 → ℝ} (hfg : ∀ z ∈ U, f z = g z)
-    (hf : TimeSpatialSmooth M U f) : TimeSpatialSmooth M U g := by
-  induction M generalizing f g with
-  | zero => exact fun K => (hf K).congr_on hU hfg
-  | succ M ih =>
-      obtain ⟨hsp, f_0, hd0, hts0⟩ := hf
-      refine ⟨fun K => (hsp K).congr_on hU hfg, f_0, fun z hz => ?_, hts0⟩
-      have hev : (fun r : ℝ => f (z + r • basisE4 0)) =ᶠ[𝓝 0]
-          fun r : ℝ => g (z + r • basisE4 0) := by
-        have hc : Continuous (fun r : ℝ => z + r • basisE4 0) :=
-          continuous_const.add (continuous_id.smul continuous_const)
-        have h0 : z + (0 : ℝ) • basisE4 0 ∈ U := by simpa using hz
-        filter_upwards [hc.continuousAt.preimage_mem_nhds (hU.mem_nhds h0)] with r hr
-        exact hfg _ hr
-      exact (hd0 z hz).congr_of_eventuallyEq hev.symm
 
 private lemma TimeSpatialSmooth.const (M : ℕ) (U : Set SpacetimePt4) (c : ℝ) :
     TimeSpatialSmooth M U (fun _ => c) := by
@@ -9970,13 +9869,6 @@ def contWaveRHS (P : SpacetimePt4 → Fin 4 → ℝ) (z : SpacetimePt4)
     (((redWaveA0 (W₀ 0))⁻¹).mulVec
       (fun d => redWaveNodeSource5 P z W₀ d μ ν)) c
 
-private lemma gridWaveRHS_eq_contWaveRHS (P_box : ℝ) (N : ℕ)
-    (P : SpacetimePt4 → Fin 4 → ℝ) (s : ℝ) (w : GridWaveState N) (m : Grid3 N) :
-    let h : ℝ := 2 * P_box / (N : ℝ)
-    gridWaveRHS P_box N P s w m =
-      contWaveRHS P (mkSpacetimePt4 s (gridPoint3 P_box N m)) (w m)
-        (fun i d => Matrix.of fun μ ν => gridCenDiff h i (fun n => w n d μ ν) m) :=
-  rfl
 
 private lemma TimeSpatialSmooth.finset_prod {ι : Type*} (S : Finset ι) {M : ℕ} {U : Set SpacetimePt4}
     {f : ι → SpacetimePt4 → ℝ} (hf : ∀ a ∈ S, TimeSpatialSmooth M U (f a)) :
@@ -12861,22 +12753,5 @@ theorem exists_periodic_reduced_wave_at_slice {M : Type*} [TopologicalSpace M]
     hg_reduced_ricci := hred_zero
   }, rfl, rfl⟩
 
-/-- **Stage IIIb Main Existence Theorem (`exists_periodic_reduced_wave_near_tip`)**:
-For every `D : SeeleyPeriodicBackgroundData4 dev R Λ Φ W A`, there exists a smooth (`C^∞`)
-Lorentzian reduced Einstein wave solution `PeriodicReducedWaveData4 dev R Λ Φ W A D` across an
-open spacetime slab covering both an initial slice `{z 0 = s₀}` (`s₀ < 0`) and `{z 0 = 0}`. -/
-theorem exists_periodic_reduced_wave_near_tip {M : Type*} [TopologicalSpace M]
-    {dev : VacuumDevelopment4 M} {R Λ : ℝ} {Φ : SpacetimePt4 → M}
-    {W : StrictlyOutflowingWindow4 dev R Λ Φ}
-    {A : NormalGeodesicAnchorData4 dev R Λ Φ W.toShrinkingVacuumEndWindow4}
-    (D : SeeleyPeriodicBackgroundData4 dev R Λ Φ W A) :
-    Nonempty (PeriodicReducedWaveData4 dev R Λ Φ W A D) := by
-  obtain ⟨δ_life, hδ_pos, _, hslice⟩ := exists_periodic_reduced_wave_at_slice D
-  let s₀ : ℝ := - min (D.r_u / 4) (δ_life / 2)
-  have hs₀_neg : s₀ < 0 := by
-    dsimp only [s₀]
-    linarith [lt_min (show 0 < D.r_u / 4 by linarith [D.hru_pos]) (half_pos hδ_pos)]
-  obtain ⟨S, _, _⟩ := hslice s₀ hs₀_neg le_rfl
-  exact ⟨S⟩
 
 end TruthMines.VacuumShrinkingEndContinuation

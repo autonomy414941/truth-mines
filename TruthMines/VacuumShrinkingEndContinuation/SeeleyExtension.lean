@@ -594,9 +594,6 @@ def vec3CoordCLM (i : Fin 3) : Vec3 →L[ℝ] ℝ :=
 @[simp]
 lemma vec3CoordCLM_apply (i : Fin 3) (x : Vec3) : vec3CoordCLM i x = x i := rfl
 
-lemma norm_vec3CoordCLM_le (i : Fin 3) : ‖vec3CoordCLM i‖ ≤ 1 :=
-  LinearMap.mkContinuous_norm_le _ zero_le_one _
-
 lemma vec3_eq_sum_basisVec3 (v : Vec3) :
     v = ∑ i : Fin 3, (v i) • basisVec3 i := by
   ext j
@@ -1281,9 +1278,6 @@ def mollGraph (L_glob : Vec3 → ℝ) (p : ℝ × Vec3) : ℝ :=
 /-- Universal `L¹` norm of the first distance kernel `mollStepD 3 mollPhi`. -/
 def mollFirstDistConst : ℝ :=
   ∫ z : Vec3, |mollStepD 3 mollPhi z|
-
-lemma mollFirstDistConst_nonneg : 0 ≤ mollFirstDistConst :=
-  MeasureTheory.integral_nonneg fun _ => abs_nonneg _
 
 theorem mollGraph_smooth_and_bounds {L_glob : Vec3 → ℝ} {B_L K : ℝ}
     (hB_nn : 0 ≤ B_L) (hK_pos : 0 < K)

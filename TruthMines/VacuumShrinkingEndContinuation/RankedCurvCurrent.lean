@@ -2066,26 +2066,5 @@ theorem abs_coordDiv_densitized_rankedCurvCurrent4_le (j : ℕ) :
     rw [hcoef]; linarith [hprod_le]
   exact le_trans hdiv_max (mul_le_mul_of_nonneg_left hinner_le (Real.sqrt_nonneg _))
 
-/-- **Uncommuted (`j = 0`) 4D Vacuum Densitized Curvature Divergence Bound**:
-On any open `C³` 4D Einstein vacuum region `(U, g4)`, `divLast(∇Rm) = 0` and `curlLast(∇Rm) = 0`
-identically, so the quadratic error vanishes and
-`|∑_λ ∂_λ (√(-det g) J_u^{(0), λ})(p)| ≤ 18 √(-det g(p)) |∇u(p)|_{G_u} |Rm(p)|_{G_u}²`. -/
-theorem abs_coordDiv_densitized_rankedCurvCurrent4_zero_le
-    {g4 : Sym2Field4} {U : Set SpacetimePt4}
-    (hU : IsOpen U) (hg4 : ∀ α β : Fin 4, ContDiffOn ℝ (3 : ℕ) (fun q => g4 q α β) U)
-    (hvac : SatisfiesEinsteinVacuum4 g4 U)
-    {u : SpacetimePt4 → Fin 4 → ℝ} {p : SpacetimePt4} (hp : p ∈ U)
-    (hunit : dotProduct (u p) ((g4 p).mulVec (u p)) = -1)
-    (hu_diff : ∀ μ : Fin 4, DifferentiableAt ℝ (fun q => u q μ) p) :
-    |∑ lam : Fin 4,
-      pderivE4 lam
-        (fun q => Real.sqrt (- (g4 q).det) * rankedCurvCurrent4 g4 u 0 q lam) p| ≤
-    18 * Real.sqrt (- (g4 p).det) *
-      unitObserverDeformationNorm4 g4 u p *
-      genObserverNormSq4 g4 p (u p) (iteratedCovRiemannGen4 g4 0 p) := by
-  obtain ⟨C₀, _, h0⟩ := abs_coordDiv_densitized_rankedCurvCurrent4_le 0
-  have hbound := h0 hU (by simpa using hg4) hvac hp hunit hu_diff
-  simpa [Finset.range_zero, mul_assoc, mul_left_comm, mul_comm] using hbound
-
 end TruthMines.VacuumShrinkingEndContinuation
 end

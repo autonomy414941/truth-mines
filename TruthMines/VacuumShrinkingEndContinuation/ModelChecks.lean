@@ -234,24 +234,6 @@ private lemma scaleFrame20_pos (t : ℝ) (Z : State20) :
     state20Pos (scaleFrame20 t Z) = state20Pos Z := by
   rw [scaleFrame20_eq_mkState20, state20Pos_mkState20]
 
-private lemma state20_eta_mk (Z : State20) :
-    mkState20 (state20Pos Z) (state20Frame Z) = Z := by
-  have h1 := scaleFrame20_eq_mkState20 1 Z
-  simp only [one_mul] at h1
-  rw [← h1]
-  apply PiLp.ext; intro k
-  by_cases hk : k.val < 4
-  · let μ : Fin 4 := ⟨k.val, hk⟩
-    have hk_eq : k = ⟨μ.val, by omega⟩ := by ext; rfl
-    rw [hk_eq, ← state20Pos_apply, ← state20Pos_apply, scaleFrame20_pos]
-  · have hk4 : 4 ≤ k.val := by omega
-    let a : Fin 4 := ⟨(k.val - 4) / 4, by omega⟩
-    let μ : Fin 4 := ⟨(k.val - 4) % 4, by omega⟩
-    have hk_eq : k = frameIdx20 a μ := by
-      ext; dsimp [frameIdx20, a, μ]; omega
-    rw [hk_eq]
-    change state20Frame (scaleFrame20 1 Z) a μ = state20Frame Z a μ
-    rw [scaleFrame20_eq_mkState20, state20Frame_mkState20, one_mul]
 
 private lemma scaleFrame20_e0State20 (t : ℝ) (q : SpacetimePt4) (v : Fin 4 → ℝ) :
     scaleFrame20 t (e0State20 q v) = e0State20 q (fun μ => t * v μ) := by
@@ -2840,8 +2822,9 @@ def kasnerPositiveSyncMetric4 : Sym2Field4 :=
     else if μ = 1 then (q 0) ^ (-2 / 3 : ℝ)
     else (q 0) ^ (4 / 3 : ℝ)
 
-/-- Pullback of `kasnerLogMetric4` along `(t, x) ↦ ((1/3) log t, x)` on `{t > 0}` recovers the
-standard synchronous Kasner `(-1/3, 2/3, 2/3)` metric `diag(-1, t^{-2/3}, t^{4/3}, t^{4/3})`. -/
+/-- Definition-fidelity check (not required by downstream proofs): verifies that the pullback of
+`kasnerLogMetric4` along `(t, x) ↦ ((1/3) log t, x)` on `{t > 0}` recovers the standard
+synchronous Kasner `(-1/3, 2/3, 2/3)` metric `diag(-1, t^{-2/3}, t^{4/3}, t^{4/3})`. -/
 lemma kasnerLogMetric4_pullback_sync_eq {q : SpacetimePt4} (hq : 0 < q 0) :
     pullbackSym2Field4 kasnerLogMetric4 kasnerSyncToLogMap4 q = kasnerPositiveSyncMetric4 q := by
   have hpd0 : ∀ α : Fin 4,
@@ -4406,131 +4389,6 @@ theorem kasner_shrinking_end_continuation_witness :
     1 zero_lt_one kasnerWindowMap4 kasnerWindow4
     (kasnerWindow4_smallLogDeformation ε hε)
 
-/-! ### 6. Singular Kasner `(-1/3, 2/3, 2/3)` Logarithmic-Threshold Witness (`t ↑ 0`) -/
-
-/-- Scale factors `(1, (-t)^{-1/3}, (-t)^{2/3}, (-t)^{2/3})` of the singular 4D Kasner
-`(-1/3, 2/3, 2/3)` vacuum solution approaching its terminal singularity as `t ↑ 0` (`t < 0`). -/
-def kasnerSingularScale4 (μ : Fin 4) (t : ℝ) : ℝ :=
-  if μ = 0 then 1
-  else if μ = 1 then (-t) ^ (-1 / 3 : ℝ)
-  else (-t) ^ (2 / 3 : ℝ)
-
-/-- Singular 4D Kasner `(-1/3, 2/3, 2/3)` metric `diag(-1, (-t)^{-2/3}, (-t)^{4/3}, (-t)^{4/3})`
-on `{q | q 0 < 0}`. -/
-def kasnerSingularMetric4 : Sym2Field4 :=
-  diagonalTimeMetric4 kasnerSingularScale4
-
-lemma kasnerSingularMetric4_eq_of_neg {q : SpacetimePt4} (hq : q 0 < 0) :
-    kasnerSingularMetric4 q =
-      Matrix.diagonal (fun μ : Fin 4 =>
-        if μ = 0 then -1
-        else if μ = 1 then (-q 0) ^ (-2 / 3 : ℝ)
-        else (-q 0) ^ (4 / 3 : ℝ)) := by
-  have hpos : 0 < -q 0 := neg_pos.mpr hq
-  ext α β
-  by_cases hαβ : α = β
-  · subst hαβ
-    dsimp [kasnerSingularMetric4, diagonalTimeMetric4, kasnerSingularScale4]
-    simp only [Matrix.diagonal_apply_eq]
-    by_cases h0 : α = 0
-    · subst h0; simp
-    · by_cases h1 : α = 1
-      · subst h1; simp only [↓reduceIte, Fin.isValue, Fin.reduceEq]
-        rw [← Real.rpow_natCast _ 2, ← Real.rpow_mul hpos.le]; congr 1; norm_num
-      · simp only [h0, h1, ↓reduceIte]
-        rw [← Real.rpow_natCast _ 2, ← Real.rpow_mul hpos.le]; congr 1; norm_num
-  · simp [kasnerSingularMetric4, diagonalTimeMetric4, Matrix.diagonal_apply_ne _ hαβ]
-
-/-- Pointwise observer deformation norm squared `|∇T|_G²(q) = ((-q 0)⁻¹)²` on the singular 4D
-Kasner `(-1/3, 2/3, 2/3)` metric for `q 0 < 0`. -/
-lemma observerDeformationNormSq4_kasnerSingularMetric4 {q : SpacetimePt4} (hq : q 0 < 0) :
-    observerDeformationNormSq4 kasnerSingularMetric4 q = ((-q 0)⁻¹) ^ 2 := by
-  have hpos : 0 < -q 0 := neg_pos.mpr hq
-  have ha_pos : ∀ μ : Fin 4, 0 < kasnerSingularScale4 μ (q 0) := by
-    intro μ; dsimp [kasnerSingularScale4]
-    by_cases h0 : μ = 0
-    · subst h0; simp
-    · by_cases h1 : μ = 1 <;> simp [h0, h1, Real.rpow_pos_of_pos hpos]
-  let a' : Fin 4 → ℝ := fun μ =>
-    if μ = 0 then 0
-    else if μ = 1 then (1 / 3 : ℝ) * (-q 0) ^ (-4 / 3 : ℝ)
-    else - (2 / 3 : ℝ) * (-q 0) ^ (-1 / 3 : ℝ)
-  have ha_deriv : ∀ μ : Fin 4, HasDerivAt (kasnerSingularScale4 μ) (a' μ) (q 0) := by
-    have hd_neg : HasDerivAt (fun s : ℝ => -s) (-1 : ℝ) (q 0) := (hasDerivAt_id' (q 0)).neg
-    intro μ
-    by_cases h0 : μ = 0
-    · subst h0
-      have hfn : kasnerSingularScale4 0 = fun _ => 1 := by funext s; simp [kasnerSingularScale4]
-      rw [hfn]; simpa [a'] using hasDerivAt_const (q 0) (1 : ℝ)
-    · by_cases h1 : μ = 1
-      · subst h1
-        have hfn : kasnerSingularScale4 1 = fun s => (-s) ^ (-1 / 3 : ℝ) := by
-          funext s; simp [kasnerSingularScale4]
-        rw [hfn]
-        have hd := hd_neg.rpow_const (p := (-1 / 3 : ℝ)) (Or.inl hpos.ne')
-        convert hd using 1
-        dsimp only [a']; simp only [↓reduceIte, Fin.isValue, Fin.reduceEq]
-        have hexp : (-1 / 3 : ℝ) - 1 = -4 / 3 := by norm_num
-        rw [hexp]; ring
-      · have hfn : kasnerSingularScale4 μ = fun s => (-s) ^ (2 / 3 : ℝ) := by
-          funext s; simp [kasnerSingularScale4, h0, h1]
-        rw [hfn]
-        have hd := hd_neg.rpow_const (p := (2 / 3 : ℝ)) (Or.inl hpos.ne')
-        convert hd using 1
-        dsimp only [a']; simp only [h0, h1, ↓reduceIte]
-        have hexp : (2 / 3 : ℝ) - 1 = -1 / 3 := by norm_num
-        rw [hexp]; ring
-  rw [kasnerSingularMetric4, observerDeformationNormSq4_diagonalTimeMetric4_at ha_pos ha_deriv]
-  have hr1 : ((1 / 3 : ℝ) * (-q 0) ^ (-4 / 3 : ℝ)) / ((-q 0) ^ (-1 / 3 : ℝ)) =
-      (1 / 3 : ℝ) * (-q 0)⁻¹ := by
-    rw [mul_div_assoc, ← Real.rpow_sub hpos]
-    have hexp : (-4 / 3 : ℝ) - (-1 / 3 : ℝ) = -1 := by norm_num
-    rw [hexp, Real.rpow_neg_one]
-  have hr2 : (- (2 / 3 : ℝ) * (-q 0) ^ (-1 / 3 : ℝ)) / ((-q 0) ^ (2 / 3 : ℝ)) =
-      - (2 / 3 : ℝ) * (-q 0)⁻¹ := by
-    rw [mul_div_assoc, ← Real.rpow_sub hpos]
-    have hexp : (-1 / 3 : ℝ) - (2 / 3 : ℝ) = -1 := by norm_num
-    rw [hexp, Real.rpow_neg_one]
-  have hs0 : kasnerSingularScale4 0 (q 0) = 1 := rfl
-  have hs1 : kasnerSingularScale4 1 (q 0) = (-q 0) ^ (-1 / 3 : ℝ) := rfl
-  have hs2 : kasnerSingularScale4 2 (q 0) = (-q 0) ^ (2 / 3 : ℝ) := rfl
-  have hs3 : kasnerSingularScale4 3 (q 0) = (-q 0) ^ (2 / 3 : ℝ) := rfl
-  have ha'1 : a' 1 = (1 / 3 : ℝ) * (-q 0) ^ (-4 / 3 : ℝ) := rfl
-  have ha'2 : a' 2 = - (2 / 3 : ℝ) * (-q 0) ^ (-1 / 3 : ℝ) := rfl
-  have ha'3 : a' 3 = - (2 / 3 : ℝ) * (-q 0) ^ (-1 / 3 : ℝ) := rfl
-  rw [hs0, hs1, hs2, hs3, ha'1, ha'2, ha'3, hr1, hr2]; ring
-
-/-- On the singular 4D Kasner `(-1/3, 2/3, 2/3)` solution approaching `t ↑ 0`, the scale-invariant
-logarithmic deformation ratio `(∫_r^R τ |∇T(-τ, 0)|_G² dτ) / log(R / r)` equals `1 > 0` for all
-`0 < r < R`, confirming sharpness of the positive logarithmic concentration threshold in
-`shrinking_vacuum_end_continuation`. -/
-theorem kasnerSingularMetric4_logAvg_eq_one {R r : ℝ} (hr_pos : 0 < r) (hrR : r < R) :
-    (∫ τ in r..R,
-        τ * observerDeformationNormSq4 kasnerSingularMetric4 (mkSpacetimePt4 (-τ) 0)) /
-      Real.log (R / r) = 1 := by
-  have hR_pos : 0 < R := lt_trans hr_pos hrR
-  have hint_congr : (∫ τ in r..R,
-      τ * observerDeformationNormSq4 kasnerSingularMetric4 (mkSpacetimePt4 (-τ) 0)) =
-      ∫ τ in r..R, τ⁻¹ := by
-    refine intervalIntegral.integral_congr fun τ hτ => ?_
-    rw [uIcc_of_le hrR.le] at hτ
-    have hτ_pos : 0 < τ := lt_of_lt_of_le hr_pos hτ.1
-    have hneg : (mkSpacetimePt4 (-τ) 0) 0 < 0 := by simp [mkSpacetimePt4]; linarith
-    rw [observerDeformationNormSq4_kasnerSingularMetric4 hneg]
-    have ht0 : - (mkSpacetimePt4 (-τ) 0) 0 = τ := by simp [mkSpacetimePt4]
-    rw [ht0]; field_simp [hτ_pos.ne']
-  have hint_log : (∫ τ in r..R, τ⁻¹) = Real.log (R / r) := by
-    have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt
-      (f := Real.log) (f' := fun τ => τ⁻¹) (a := r) (b := R)
-      (fun τ hτ => by
-        rw [uIcc_of_le hrR.le] at hτ
-        exact Real.hasDerivAt_log (lt_of_lt_of_le hr_pos hτ.1).ne')
-      ((continuousOn_inv₀.mono fun τ hτ => by
-        rw [uIcc_of_le hrR.le] at hτ
-        exact (lt_of_lt_of_le hr_pos hτ.1).ne').intervalIntegrable)
-    rw [hftc, ← Real.log_div hR_pos.ne' hr_pos.ne']
-  have hlog_pos : 0 < Real.log (R / r) := Real.log_pos ((one_lt_div hr_pos).mpr hrR)
-  rw [hint_congr, hint_log, div_self hlog_pos.ne']
 
 end TruthMines.VacuumShrinkingEndContinuation
 end

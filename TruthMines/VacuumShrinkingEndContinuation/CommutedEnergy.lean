@@ -31,10 +31,11 @@ Stage I.2–I.4 analytic core of the shrinking-cone continuation proof:
 3. **All-Rank Commuted Curvature Energy Grönwall Inequality (1)**
    (`sliceCurvEnergy4_gronwall_le`, `sliceCurvEnergy4_zero_gronwall_le`):
    Integrates `√(E_j(t) + δ²)` across `[-R, 0)` and passes to `δ ↓ 0` without equivalent-norm loss.
-4. **4D Vacuum Moving-Cone `L³` Trace, Algebraic Reconstruction Curl IBP, and Short-Slab Closure**
-   (Sections 4–5, added next): closes equations `(2)–(4)` and propagates `w₀ ≲ (-t)^{-δ}`,
-   `w₁ ≲ (-t)^{-1 - 20δ}` across arbitrarily high narrow deformation spikes via adaptive dyadic
-   subdivision.
+4. **4D Vacuum Moving-Cone `L³` Trace, Algebraic Reconstruction Curl IBP, and Short-Slab `L⁴` Bound**
+   (`sliceCurvL34_short_slab_sup_le`): closes the moving-cone `L³`/`L⁴` trace-and-commutator
+   estimates `(2)–(4)` on short subslabs with small scale-invariant deformation budget (combined in
+   `LowOrderClosure.lean` and `SpikeSubdivision.lean` to propagate `w₀` and `w₁` across narrow
+   deformation spikes).
 -/
 
 @[expose] public section
