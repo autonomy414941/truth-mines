@@ -230,7 +230,8 @@ theorem weightLine_bound {δ c:ℝ} (hδ:0<δ) (hδ':δ≤1/2) (hc:c≠0) (ha:0<
     _ = M/2 := by field_simp [Real.pi_ne_zero]
     _ ≤ _ := by change M/2≤M; linarith
 
-private theorem weight_shift_positive {δ:ℝ} (hδ:0<δ) (hδ':δ≤1/2) {c:ℝ} (hc:0<c)
+/-- Moving the Mellin contour to any strictly positive abscissa preserves the weight. -/
+theorem weight_shift_positive {δ:ℝ} (hδ:0<δ) (hδ':δ≤1/2) {c:ℝ} (hc:0<c)
     (χ:DirichletCharacter ℂ q) {s:ℂ} (hs:δ≤s.re) (hs':s.re≤1-δ) (k:ℕ) {x:ℝ} (hx:0<x) :
     smoothWeight χ s k x=verticalIntegral (fun w=>weightKernel χ s k x w/w) c := by
   let a:ℝ:=min c 1
@@ -258,6 +259,23 @@ private theorem weight_shift_positive {δ:ℝ} (hδ:0<δ) (hδ':δ≤1/2) {c:ℝ
   · have hh:1≤c := le_of_not_ge h
     simpa [a,b,min_eq_right hh,max_eq_left hh] using heq
 
+/-- Moving to a negative abscissa still inside the gamma half-plane yields
+the normalized weight minus its residue one. -/
+theorem weight_shift_negative {δ:ℝ} (hδ:0<δ) (hδ':δ≤1/2) {c:ℝ} (hc:c<0)
+    (ha:0<δ+c) (χ:DirichletCharacter ℂ q) {s:ℂ} (hs:δ≤s.re) (hs':s.re≤1-δ)
+    (k:ℕ) {x:ℝ} (hx:0<x) :
+    smoothWeight χ s k x-1=verticalIntegral (fun w=>weightKernel χ s k x w/w) c := by
+  obtain ⟨D,hD,hd⟩:=weightKernel_strip_decay (a:=c) (b:=1) hδ hδ'
+    ha χ hs hs' k hx
+  have hdiff : DifferentiableOn ℂ (weightKernel χ s k x) {w:ℂ|c≤w.re ∧ w.re≤1} := by
+    intro w hw
+    exact (differentiableAt_weightKernel χ s k hx (by simp only [add_re]; linarith [hw.1])).differentiableWithinAt
+  obtain ⟨_,_,hshift⟩:=vertical_shift_single_pole (a:=c) (b:=1) (by linarith)
+    hc one_pos hD hdiff hd
+  rw [weightKernel_zero χ (hδ.trans_le hs) k x] at hshift
+  change smoothWeight χ s k x= _ at hshift
+  rw [hshift,add_sub_cancel_right]
+
 /-- Uniform smooth-weight estimates: arbitrarily rapid decay beyond the
 analytic conductor length and the small-argument normalization. -/
 theorem smoothWeight_bounds {δ A:ℝ} (hδ:0<δ) (hδ':δ≤1/2) (hA:0<A) (k:ℕ) :
@@ -276,17 +294,8 @@ theorem smoothWeight_bounds {δ A:ℝ} (hδ:0<δ) (hδ':δ≤1/2) (hA:0<A) (k:�
   have htail : ‖smoothWeight χ s k x‖≤C₁*(analyticLength q s k/x)^A := by
     rw [weight_shift_positive hδ hδ' hA χ hs hs' k hx]
     exact (h₁ χ s x hs hs' hx).2
-  obtain ⟨D,hD,hd⟩:=weightKernel_strip_decay (a:=c) (b:=1) hδ hδ'
-    (by unfold c; linarith) χ hs hs' k hx
-  have hdiff : DifferentiableOn ℂ (weightKernel χ s k x) {w:ℂ|c≤w.re ∧ w.re≤1} := by
-    intro w hw
-    exact (differentiableAt_weightKernel χ s k hx (by simp only [add_re]; unfold c at hw; linarith [hw.1])).differentiableWithinAt
-  obtain ⟨_,_,hshift⟩:=vertical_shift_single_pole (a:=c) (b:=1) (by unfold c; linarith)
-    hc one_pos hD hdiff hd
-  rw [weightKernel_zero χ (hδ.trans_le hs) k x] at hshift
-  change smoothWeight χ s k x= _ at hshift
   have hsmall : ‖smoothWeight χ s k x-1‖≤C₂*(x/analyticLength q s k)^(δ/2) := by
-    rw [hshift,add_sub_cancel_right]
+    rw [weight_shift_negative hδ hδ' hc (by unfold c; linarith) χ hs hs' k hx]
     have he : (analyticLength q s k/x)^c=(x/analyticLength q s k)^(δ/2) := by
       rw [show c= -(δ/2) by unfold c; ring,Real.rpow_neg hr.le,← Real.inv_rpow hr.le,inv_div]
     exact (h₂ χ s x hs hs' hx).2.trans_eq (by rw [he])
