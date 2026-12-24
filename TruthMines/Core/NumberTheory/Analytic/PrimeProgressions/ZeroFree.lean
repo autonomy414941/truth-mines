@@ -1,6 +1,6 @@
 module
 
-public import Mathlib.NumberTheory.LSeries.DirichletContinuation
+public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.Growth
 public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Main
 import Mathlib.NumberTheory.Chebyshev
 import Mathlib.NumberTheory.LSeries.Linearity
@@ -33,29 +33,6 @@ namespace TruthMines.Core.NumberTheory.Analytic
 
 open Complex Filter Topology DirichletCharacter
 open scoped Classical
-
-/-- The entire function attached to a Dirichlet character `χ` modulo `N`: it is `L(s, χ)` when `χ`
-is nontrivial, and `(s - 1) L(s, χ)` with the removable singularity at `s = 1` filled in when `χ` is
-trivial. -/
-noncomputable def poleFreeLFunction {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N) : ℂ → ℂ :=
-  if χ = 1 then LFunctionTrivChar₁ N else LFunction χ
-
-theorem differentiable_poleFreeLFunction {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N) :
-    Differentiable ℂ (poleFreeLFunction χ) := by
-  unfold poleFreeLFunction
-  split_ifs with h
-  · exact differentiable_LFunctionTrivChar₁ N
-  · exact differentiable_LFunction h
-
-private theorem poleFreeLFunction_ne_zero_of_one_le_re {N : ℕ} [NeZero N]
-    (χ : DirichletCharacter ℂ N) {s : ℂ} (hs : 1 ≤ s.re) : poleFreeLFunction χ s ≠ 0 := by
-  unfold poleFreeLFunction
-  split_ifs with h
-  · rcases eq_or_ne s 1 with rfl | h1
-    · exact LFunctionTrivChar₁_apply_one_ne_zero N
-    · rw [LFunctionTrivChar₁, Function.update_of_ne h1]
-      exact mul_ne_zero (sub_ne_zero.mpr h1) (LFunction_ne_zero_of_one_le_re _ (.inr h1) hs)
-  · exact LFunction_ne_zero_of_one_le_re χ (.inl h) hs
 
 /-- A solution of `P' = G P` on a connected open set that is not identically zero has no zeros. -/
 private theorem ne_zero_of_deriv_eq_mul {U : Set ℂ} (hU : IsOpen U) (hc : IsPreconnected U)

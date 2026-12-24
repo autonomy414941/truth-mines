@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import TruthMines.Core.Probability.StatMech.Gibbs.FiniteSpins
 public import TruthMines.Core.Probability.StatMech.RandomCluster.SpatialMarkov
 
 /-!
@@ -72,17 +73,6 @@ theorem cluster_wiredGraph_subset_iff (ω : Set (Sym2 V)) (x : V) :
     exact mem_cluster_of_adj ha ((wiredGraph_adj_of_mem (h ha)).1 hab) ho
 
 /-! ## Spin configurations constant on clusters -/
-
-open Classical in
-/-- The configuration which is `τ` on `Λ` and `η` off `Λ`. -/
-noncomputable def extendSpin (Λ : Finset V) (η : V → S) (τ : Λ → S) : V → S :=
-  fun x ↦ if h : x ∈ Λ then τ ⟨x, h⟩ else η x
-
-theorem extendSpin_of_mem {η : V → S} {τ : Λ → S} (hx : x ∈ Λ) :
-    extendSpin Λ η τ x = τ ⟨x, hx⟩ := dite_eq_left hx
-
-theorem extendSpin_of_notMem {η : V → S} {τ : Λ → S} (hx : x ∉ Λ) :
-    extendSpin Λ η τ x = η x := dite_eq_right hx
 
 section Clusters
 
@@ -222,32 +212,19 @@ theorem pottsWeight_pos (Λ : Finset V) (β : ℝ) (σ : V → S) : 0 < pottsWei
 
 variable [Fintype S] [MeasurableSpace S]
 
-open Classical in
 variable (G) in
 /-- The Potts measure in the finite volume `Λ` with inverse temperature `β` and boundary condition
 `η`. -/
 noncomputable def pottsMeasure (Λ : Finset V) (β : ℝ) (η : V → S) : Measure (V → S) :=
-  ∑ τ : Λ → S, ENNReal.ofReal (pottsWeight G Λ β (extendSpin Λ η τ) /
-    ∑ τ' : Λ → S, pottsWeight G Λ β (extendSpin Λ η τ')) • dirac (extendSpin Λ η τ)
+  weightMeasure (pottsWeight G Λ β) Λ η
 
 open Classical in
 /-- The probability of an event under the Potts measure. -/
 theorem measureReal_pottsMeasure (Λ : Finset V) (β : ℝ) (η : V → S) {A : Set (V → S)}
     (hA : MeasurableSet A) : (pottsMeasure G Λ β η).real A =
       (∑ τ : Λ → S, A.indicator (pottsWeight G Λ β) (extendSpin Λ η τ)) /
-        ∑ τ : Λ → S, pottsWeight G Λ β (extendSpin Λ η τ) := by
-  have h₀ (τ : Λ → S) : 0 ≤ pottsWeight G Λ β (extendSpin Λ η τ) /
-      ∑ τ' : Λ → S, pottsWeight G Λ β (extendSpin Λ η τ') :=
-    div_nonneg (pottsWeight_pos _ _ _).le (Finset.sum_nonneg fun _ _ ↦ (pottsWeight_pos _ _ _).le)
-  rw [measureReal_def, pottsMeasure, finsetSum_apply, ENNReal.toReal_sum, Finset.sum_div]
-  · refine Finset.sum_congr rfl fun τ _ ↦ ?_
-    rw [Measure.smul_apply, dirac_apply' _ hA, smul_eq_mul, ENNReal.toReal_mul,
-      ENNReal.toReal_ofReal (h₀ τ)]
-    by_cases hτ : extendSpin Λ η τ ∈ A <;> simp [Set.indicator, hτ]
-  · intro τ _
-    rw [Measure.smul_apply, dirac_apply' _ hA, smul_eq_mul]
-    refine ENNReal.mul_ne_top ENNReal.ofReal_ne_top ?_
-    by_cases hτ : extendSpin Λ η τ ∈ A <;> simp [Set.indicator, hτ]
+        ∑ τ : Λ → S, pottsWeight G Λ β (extendSpin Λ η τ) :=
+  measureReal_weightMeasure (pottsWeight_pos Λ β) Λ η hA
 
 /-! ## The Fortuin–Kasteleyn representation -/
 

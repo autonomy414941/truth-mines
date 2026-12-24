@@ -17,10 +17,12 @@ namespace TruthMines.Core.MeasureTheory.GaugeTheory.CenterFlux
 
 variable {L : Fin 4 → ℕ}
 
-private def crossSeam (d : Fin 4) (v : ZMod (L d)) (e : Link4D L) : Bool :=
+/-- Separation-direction links moving a stack in its winding direction. -/
+def crossSeam (d : Fin 4) (v : ZMod (L d)) (e : Link4D L) : Bool :=
   decide (e.2 = 0 ∧ e.1 0 = 0 ∧ e.1 d = v + 1)
 
-private theorem crossSeam_boundary (d : Fin 4) (hd : d ≠ 0) (v : ZMod (L d))
+/-- The two neighboring winding-coordinate stacks are the boundary of the cross seam. -/
+theorem crossSeam_boundary (d : Fin 4) (hd : d ≠ 0) (v : ZMod (L d))
     (p : Plaquette4D L) :
     boundarySign (crossSeam d v) p = (stack d (v + 1) 0 p ^^ stack d v 0 p) := by
   rcases p with ⟨⟨x, μ, ν⟩, hlt⟩

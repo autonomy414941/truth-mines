@@ -503,9 +503,10 @@ Fourier theory:
   `lastAdjacentSwap` for all `n ≥ 2` (`mirabolic_and_lastSwap_closure_eq_top`),
   and at rank two by `P_2(F)` and `weylElement2 F = ((0, 1), (-1, 0))`
   (`mirabolic2_and_weyl2_closure_eq_top`).
-- [Global/ConstantTerm.lean](Global/ConstantTerm.lean) proves covolume-one
-  normalization `adele_dx_domain_eq_one` for every additive fundamental domain of
-  `K` in `𝔸_K`, existence of compactly bounded exact fundamental domains
+- [Arith/Thesis/SelfDualCovolume.lean](../Arith/Thesis/SelfDualCovolume.lean) proves
+  covolume-one normalization `adele_dx_domain_eq_one` for every additive fundamental
+  domain of `K` in `𝔸_K`. [Global/ConstantTerm.lean](Global/ConstantTerm.lean) uses
+  this normalization to prove existence of compactly bounded exact fundamental domains
   `exists_compact_exact_adele_domain`, and `Kˣ`-dilation Haar invariance
   `adele_measurePreserving_mul_rationalUnit` (by comparing covolume-one fundamental
   domains under `Kˣ`-scaling). For every upper-unitriangular root pattern

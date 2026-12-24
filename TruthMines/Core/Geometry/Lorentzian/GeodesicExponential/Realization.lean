@@ -83,7 +83,7 @@ theorem realize_geodesic (c : OpenPartialHomeomorph M E)
     refine ⟨fun t h => (hs t h).contMDiffWithinAt,?_⟩
     intro d hd t ht' hq
     have hh := chart_rate_transfer b c d hc hd D γ t (hs t ht') (hm t ht') hq (hRate t ht')
-    rwa [symbol_apply b d hd D hq] at hh
+    rwa [AtlasChart.connectionSymbol_apply b d hd D hq] at hh
   have hQ0 : Q 0 = z := by simp [Q,F.zero_time hz]
   refine ⟨γ,hgeo,?_,?_,?_,hm⟩
   · simp [γ,hQ0,z]

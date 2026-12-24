@@ -23,6 +23,10 @@ variable {L : Fin 4 → ℕ}
 def stack (d : Fin 4) (v : ZMod (L d)) (a : ZMod (L 0)) (p : Plaquette4D L) : Bool :=
   decide (p.1.2.1 = 0 ∧ p.1.2.2 = d ∧ p.1.1 0 = a ∧ p.1.1 d = v)
 
+/-- Winding-direction links in a single transverse slice of a translated center stack. -/
+def seamAt (d : Fin 4) (v : ZMod (L d)) (a : ZMod (L 0)) (e : Link4D L) : Bool :=
+  decide (e.2 = d ∧ e.1 0 = a ∧ e.1 d = v)
+
 /-- The link change between the stack at `0` and the stack at `-1`. -/
 def seam (d : Fin 4) (v : ZMod (L d)) (e : Link4D L) : Bool :=
   decide (e.2 = d ∧ e.1 0 = 0 ∧ e.1 d = v)
@@ -36,8 +40,9 @@ theorem stack_reflect (d : Fin 4) (hd : d ≠ 0) (v : ZMod (L d)) (p : Plaquette
     simp [stack, reflectPlaquette, siteReflectShift, Function.update_of_ne hd, h0]
   · simp [stack, reflectPlaquette, hμ]
 
-theorem seam_boundary (d : Fin 4) (hd : d ≠ 0) (v : ZMod (L d)) (p : Plaquette4D L) :
-    boundarySign (seam d v) p = (stack d v 0 p ^^ stack d v (-1) p) := by
+/-- The boundary of a translated seam is the pair of adjacent stacks. -/
+theorem seamAt_boundary (d : Fin 4) (hd : d ≠ 0) (v : ZMod (L d)) (a : ZMod (L 0)) (p : Plaquette4D L) :
+    boundarySign (seamAt d v a) p = (stack d v a p ^^ stack d v (a-1) p) := by
   rcases p with ⟨⟨x, μ, ν⟩, hlt⟩
   have hd' : (0 : Fin 4) ≠ d := hd.symm
   have hνμ : ν ≠ μ := ne_of_gt hlt
@@ -46,19 +51,25 @@ theorem seam_boundary (d : Fin 4) (hd : d ≠ 0) (v : ZMod (L d)) (p : Plaquette
   · subst μ
     by_cases hν : ν = d
     · subst ν
-      have hz : x 0 + 1 = 0 ↔ x 0 = -1 := by constructor <;> intro h <;> linear_combination h
-      simp [boundarySign, seam, stack, shiftSite, Function.update_of_ne hd,
+      have hz : x 0 + 1 = a ↔ x 0 = a-1 := by constructor <;> intro h <;> linear_combination h
+      simp [boundarySign, seamAt, stack, shiftSite, Function.update_of_ne hd,
         hd', hz, Bool.xor_comm]
-    · simp [boundarySign, seam, stack, hd', hν]
+    · simp [boundarySign, seamAt, stack, hd', hν]
   · by_cases hμd : μ = d
     · subst μ
-      simp [boundarySign, seam, stack, shiftSite, hμ, hνμ,
+      simp [boundarySign, seamAt, stack, shiftSite, hμ, hνμ,
         Function.update_of_ne hν0.symm, Function.update_of_ne hνμ.symm]
     · by_cases hν : ν = d
       · subst ν
-        simp [boundarySign, seam, stack, shiftSite, hμ, hμd,
+        simp [boundarySign, seamAt, stack, shiftSite, hμ, hμd,
           Function.update_of_ne (Ne.symm hμ), Function.update_of_ne hνμ]
-      · simp [boundarySign, seam, stack, hμ, hμd, hν]
+      · simp [boundarySign, seamAt, stack, hμ, hμd, hν]
+
+theorem seam_boundary (d : Fin 4) (hd : d ≠ 0) (v : ZMod (L d)) (p : Plaquette4D L) :
+    boundarySign (seam d v) p = (stack d v 0 p ^^ stack d v (-1) p) := by
+  have he : seam (L := L) d v = seamAt d v 0 := by funext e; rfl
+  rw [he]
+  simpa only [zero_sub] using (seamAt_boundary (L := L) d hd v 0 p)
 
 /-- A seam exchanges the neighboring twist representatives in one change of variables. -/
 theorem seam_moves_stack (d : Fin 4) (hd : d ≠ 0) (v : ZMod (L d)) (p : Plaquette4D L) :
