@@ -30,7 +30,7 @@ private theorem canonical_coord_apply {n : ℕ} (x : Tuples n) (i : Fin n) (j : 
 
 private theorem canonical_coord_norm {n : ℕ} (x : Tuples n) :
     ‖canonicalAbsoluteCoords n x‖ ≤ (((n*4:ℕ):ℝ)+1)*‖x‖ := by
-  change ‖(LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ finProdFinEquiv) (flat n x)‖ ≤ _
+  change ‖(cutCoordIsometry n) (flat n x)‖ ≤ _
   rw [LinearIsometryEquiv.norm_map]
   exact ((flat n).toContinuousLinearMap.le_opNorm x).trans
     (mul_le_mul_of_nonneg_right (flat_layout_norm_le n) (norm_nonneg x))

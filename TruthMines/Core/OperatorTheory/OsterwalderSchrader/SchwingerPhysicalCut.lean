@@ -429,8 +429,12 @@ private theorem fixed_physical_cut_masks {m n : ℕ} (K : Set (Tuples (m+n)))
   change star (a (cutL x))*b (cutR x) = 1
   rw [ha1 ⟨x,hx,rfl⟩,hb1 ⟨x,hx,rfl⟩,star_one,mul_one]
 
+/-- The original exact Euclidean reindexing isometry of a flattened cut. -/
+def cutCoordIsometry (n : ℕ) : Flat n ≃ₗᵢ[ℝ] Eucl (n*4) :=
+  LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ finProdFinEquiv
+
 def cutCoordEquiv (n : ℕ) : Flat n ≃L[ℝ] Eucl (n*4) :=
-  (LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ finProdFinEquiv).toContinuousLinearEquiv
+  (cutCoordIsometry n).toContinuousLinearEquiv
 
 /-- The same physical reflected cut with prescribed masks, affine chart, and explicit word growth bounds. -/
 theorem compact_physical_gap_explicit {F : Family PUnit} (h : ReflectedOSTimeData F)
