@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.ModularSymbols.HeckeCuspMatrix
+public import Mathlib.Data.ZMod.Units
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 
@@ -10,8 +11,9 @@ import Mathlib.Tactic.Ring
 The rational matrix of determinant N acts on the existing degree-zero
 cusp divisors and normalizes the Gamma0 level. Its square is a nonzero
 scalar matrix, so its action descends to a genuine integral involution
-on the native weight-two Manin coinvariants. The determinant-one
-auxiliary matrix is also used in the existing Sprung reciprocity proof.
+on the native weight-two Manin coinvariants. The determinant-one auxiliary matrix, integral lift, and reciprocal residue
+unit are shared by the Mazur–Tate, primitive-twist, and Sprung reciprocity
+proofs.
 -/
 
 @[expose] public section
@@ -49,8 +51,34 @@ theorem reciprocitySL_mem {N m u v d : ℕ} (h : m*d = 1+N*u*v) :
   rw [Gamma0_mem]
   simp [reciprocitySL]
 
+/-- The minus level, viewed as an actual unit at a prime-to-level conductor. -/
+def negLevelUnit (N m : ℕ) (hNm : Nat.Coprime N m) : (ZMod m)ˣ :=
+  -ZMod.unitOfCoprime N hNm
+
+@[simp] theorem negLevelUnit_val (N m : ℕ) (hNm : Nat.Coprime N m) :
+    (negLevelUnit N m hNm : ZMod m) = -(N : ZMod m) := by
+  unfold negLevelUnit
+  rw [Units.val_neg, ZMod.coe_unitOfCoprime]
+
+/-- The involutive reciprocal permutation `u ↦ (-N * u)⁻¹` of unit residues. -/
+def frickeResidue (N m : ℕ) (hNm : Nat.Coprime N m) (u : (ZMod m)ˣ) : (ZMod m)ˣ :=
+  (negLevelUnit N m hNm)⁻¹ * u⁻¹
+
+theorem frickeResidue_congruence (N m : ℕ) (hNm : Nat.Coprime N m) (u : (ZMod m)ˣ) :
+    -(N : ZMod m) * (u : ZMod m) * (frickeResidue N m hNm u : ZMod m) = 1 := by
+  have he : negLevelUnit N m hNm * u * frickeResidue N m hNm u = 1 := by
+    simp [frickeResidue, mul_assoc]
+  simpa only [Units.val_mul, Units.val_one, negLevelUnit_val] using
+    congrArg (fun v : (ZMod m)ˣ ↦ (v : ZMod m)) he
+
+theorem frickeResidue_involutive (N m : ℕ) (hNm : Nat.Coprime N m) :
+    Function.Involutive (frickeResidue N m hNm) := by
+  intro u
+  simp [frickeResidue, mul_comm]
+
 /-- A reciprocal pair modulo m gives the integral determinant-one lift.
-This is the lift used in the existing Sprung Fricke calculation. -/
+This is the lift shared by the Mazur–Tate, primitive-twist, and Sprung
+Fricke calculations. -/
 theorem reciprocal_lift {N m : ℕ} [NeZero m] {u v : ZMod m}
     (h : -(N : ZMod m)*u*v = 1) : ∃ d : ℕ, m*d = 1+N*u.val*v.val := by
   have he : m ∣ 1+N*u.val*v.val := by
@@ -114,16 +142,6 @@ coinvariants, including their torsion. -/
 theorem weightTwoFricke_mk (N : ℕ) [NeZero N] (x : CuspDegreeZero) :
     weightTwoFricke N (cuspQ N x) = cuspQ N (matrixAct (frickeMatrix N) (frickeMatrix_det_ne N) x) := by
   unfold weightTwoFricke
-  rfl
-
-theorem weightTwoFricke_edge (N : ℕ) [NeZero N] (x y : ManinCusps) :
-    weightTwoFricke N (weightTwoCuspEdge N x y) =
-      weightTwoCuspEdge N (rationalCuspTranslate (ratGL (frickeMatrix N) (frickeMatrix_det_ne N)) x)
-        (rationalCuspTranslate (ratGL (frickeMatrix N) (frickeMatrix_det_ne N)) y) := by
-  change weightTwoFricke N (cuspQ N (cuspDivisorFromInfty y - cuspDivisorFromInfty x)) = _
-  rw [weightTwoFricke_mk]
-  unfold matrixAct
-  rw [rationalDegreeZeroRep_edge,weightTwoCuspEdge_eq_mk]
   rfl
 
 /-- A left factor in the level subgroup does not change the Fricke

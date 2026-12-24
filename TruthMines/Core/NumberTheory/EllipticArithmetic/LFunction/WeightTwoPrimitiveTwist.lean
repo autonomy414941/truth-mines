@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.LFunction.WeightTwoAdditiveTwist
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.ModularSymbols.Fricke
 public import TruthMines.Core.NumberTheory.Automorphic.WeilConverse.Basic
 public import TruthMines.Core.NumberTheory.Automorphic.WeilConverse.MatrixComparison
 import TruthMines.Core.NumberTheory.Automorphic.WeilConverse.IntegralLifts
@@ -63,60 +64,24 @@ theorem gauss_product_primitive {n : ℕ} [NeZero n]
   simpa only [smul_eq_mul,mul_comm] using
     hcoef.symm.trans (congrFun (ZMod.dft_dft (χ : ZMod n → ℂ)) 1)
 
-/-- The unit -1/(N*a) that labels the opposite cusp after Fricke. -/
-def oppositeResidueUnit {N q : ℕ} [NeZero q] (hcop : Nat.Coprime q N)
-    (a : (ZMod q)ˣ) : (ZMod q)ˣ :=
-  (-1) * (a * ZMod.unitOfCoprime N hcop.symm)⁻¹
-
-private theorem oppositeResidueUnit_product {N q : ℕ} [NeZero q] (hcop : Nat.Coprime q N)
-    (a : (ZMod q)ˣ) :
-    (a : ZMod q) * (N : ZMod q) * (oppositeResidueUnit hcop a : ZMod q) = -1 := by
-  let v : (ZMod q)ˣ := a * ZMod.unitOfCoprime N hcop.symm
-  have h : v * ((-1) * v⁻¹) = -1 := by simp
-  rw [← ZMod.coe_unitOfCoprime N hcop.symm]
-  change ((v * ((-1) * v⁻¹) : (ZMod q)ˣ) : ZMod q) = ((-1 : (ZMod q)ˣ) : ZMod q)
-  exact congrArg Units.val h
-
-theorem exists_integral_upperLeft {N q : ℕ} [NeZero q] (hcop : Nat.Coprime q N)
-    (a : (ZMod q)ˣ) :
-    ∃ d : ℤ, d * (q : ℤ) - ((a : ZMod q).val : ℤ) * (N : ℤ) *
-      ((oppositeResidueUnit hcop a : ZMod q).val : ℤ) = 1 := by
-  let t : ℤ := 1 + ((a : ZMod q).val : ℤ) * (N : ℤ) *
-      ((oppositeResidueUnit hcop a : ZMod q).val : ℤ)
-  have ht : (t : ZMod q) = 0 := by
-    dsimp [t]
-    simp only [Int.cast_add,Int.cast_one,Int.cast_mul,Int.cast_natCast,ZMod.natCast_zmod_val,
-      oppositeResidueUnit_product,add_neg_cancel]
-  obtain ⟨d,hd⟩ := (ZMod.intCast_zmod_eq_zero_iff_dvd t q).mp ht
-  refine ⟨d,?_⟩
-  dsimp [t] at hd
-  linear_combination -hd
-
 open CongruenceSubgroup Matrix.SpecialLinearGroup UpperHalfPlane
 open scoped MatrixGroups ModularForm
 open TruthMines.Core.NumberTheory.Automorphic.WeilConverse
-
-private def forwardGamma (N q : ℕ) (a b d : ℤ)
-    (hd : d * (q : ℤ) - a * (N : ℤ) * b = 1) : SL(2,ℤ) :=
-  ⟨!![d,a; (N : ℤ)*b,(q : ℤ)], by
-    simpa [Matrix.det_fin_two_of,mul_assoc] using hd⟩
+open TruthMines.Core.NumberTheory.EllipticArithmetic.IntegralFricke
 
 theorem forwardIntegralFrickeFactor {N q : ℕ} [NeZero N] [NeZero q]
     (hcop : Nat.Coprime q N) (a : (ZMod q)ˣ) :
     ∃ γ : SL(2,ℤ), γ ∈ Gamma0 N ∧ γ 1 1 = (q : ℤ) ∧
       translation (((a : ZMod q).val : ℝ) / q) * fricke (N*q^2) =
         (Matrix.SpecialLinearGroup.map (Int.castRingHom ℝ) γ) * fricke N *
-          translation (((oppositeResidueUnit hcop a : ZMod q).val : ℝ) / q) := by
-  let u : ℤ := (a : ZMod q).val
-  let v : ℤ := (oppositeResidueUnit hcop a : ZMod q).val
-  obtain ⟨d,hd⟩ := exists_integral_upperLeft hcop a
-  let γ : SL(2,ℤ) := forwardGamma N q u v d hd
-  have hγ : γ ∈ Gamma0 N := by
-    rw [Gamma0_mem]
-    change (((N : ℤ) * v : ℤ) : ZMod N) = 0
-    simp
+          translation (((frickeResidue N q hcop.symm a : ZMod q).val : ℝ) / q) := by
+  let u : ℕ := (a : ZMod q).val
+  let v : ℕ := (frickeResidue N q hcop.symm a : ZMod q).val
+  obtain ⟨d,hd⟩ := reciprocal_lift (frickeResidue_congruence N q hcop.symm a)
+  let γ : SL(2,ℤ) := reciprocitySL N q u v d hd
+  have hγ : γ ∈ Gamma0 N := reciprocitySL_mem hd
   have hdr : (q : ℝ) * (d : ℝ) - (u : ℝ) * ((N : ℝ) * (v : ℝ)) = 1 := by
-    have hc : (d : ℝ) * (q : ℝ) - (u : ℝ) * (N : ℝ) * (v : ℝ) = 1 := by exact_mod_cast hd
+    have hc : (q : ℝ) * (d : ℝ) = 1 + (N : ℝ) * (u : ℝ) * (v : ℝ) := by exact_mod_cast hd
     linear_combination hc
   let A := pairMatrix (q : ℝ) (d : ℝ) (u : ℝ) ((N : ℝ)*(v : ℝ)) hdr
   have hinv : (Matrix.SpecialLinearGroup.map (Int.castRingHom ℝ) γ)⁻¹ = A := by
@@ -127,7 +92,7 @@ theorem forwardIntegralFrickeFactor {N q : ℕ} [NeZero N] [NeZero q]
     have hB : B = !![(d : ℝ),(u : ℝ);(N : ℝ) * (v : ℝ),(q : ℝ)] := by
       dsimp only [B]
       rw [real_entries]
-      simp [γ, forwardGamma]
+      simp [γ, reciprocitySL]
     rw [hB]
     ext i j
     fin_cases i <;> fin_cases j <;> simp [A,pairMatrix]
@@ -150,7 +115,7 @@ theorem forwardResidueFrickeSlash {N q : ℕ} [NeZero N] [NeZero q]
     (F ∣[k] (translation (((a : ZMod q).val : ℝ) / q)).toGL) ∣[k] (fricke (N*q^2)).toGL =
       χ (q : ZMod N) •
         ((F ∣[k] (fricke N).toGL) ∣[k] (translation
-          (((oppositeResidueUnit hcop a : ZMod q).val : ℝ) / q)).toGL) := by
+          (((frickeResidue N q hcop.symm a : ZMod q).val : ℝ) / q)).toGL) := by
   obtain ⟨γ,hΓ,hq,hmat⟩ := forwardIntegralFrickeFactor hcop a
   have h := congrArg (fun X : SL(2,ℝ) ↦ F ∣[k] X.toGL) hmat
   have hγ := hF γ hΓ
@@ -159,22 +124,17 @@ theorem forwardResidueFrickeSlash {N q : ℕ} [NeZero N] [NeZero q]
     χ (q : ZMod N) • F at hγ
   have hNdet : (fricke N).toGL.det.val = 1 := (fricke N).property
   have hTdet :
-      (translation (((oppositeResidueUnit hcop a : ZMod q).val : ℝ) / q)).toGL.det.val = 1 :=
+      (translation (((frickeResidue N q hcop.symm a : ZMod q).val : ℝ) / q)).toGL.det.val = 1 :=
     (translation _).property
   simpa only [map_mul, SlashAction.slash_mul, hγ, ModularForm.smul_slash, UpperHalfPlane.σ,
     hNdet, hTdet, zero_lt_one, ite_true, ContinuousAlgEquiv.refl_apply] using h
 
-private theorem oppositeResidueUnit_involutive {N q : ℕ} [NeZero q] (hcop : Nat.Coprime q N) :
-    Function.Involutive (oppositeResidueUnit hcop) := by
-  intro a
-  simp [oppositeResidueUnit, mul_left_comm, mul_comm]
-
 private def reflectedResidue {N q : ℕ} [NeZero q] (hcop : Nat.Coprime q N) (x : ZMod q) : ZMod q :=
-  if h : IsUnit x then (oppositeResidueUnit hcop h.unit : ZMod q) else x
+  if h : IsUnit x then (frickeResidue N q hcop.symm h.unit : ZMod q) else x
 
 private theorem reflectedResidue_of_unit {N q : ℕ} [NeZero q] (hcop : Nat.Coprime q N)
     (a : (ZMod q)ˣ) :
-    reflectedResidue hcop (a : ZMod q) = (oppositeResidueUnit hcop a : ZMod q) := by
+    reflectedResidue hcop (a : ZMod q) = (frickeResidue N q hcop.symm a : ZMod q) := by
   rw [reflectedResidue, dite_eq_left a.isUnit, show a.isUnit.unit = a from Units.ext a.isUnit.unit_spec]
 
 private theorem reflectedResidue_involutive {N q : ℕ} [NeZero q] (hcop : Nat.Coprime q N) :
@@ -182,7 +142,7 @@ private theorem reflectedResidue_involutive {N q : ℕ} [NeZero q] (hcop : Nat.C
   intro x
   by_cases hx : IsUnit x
   · obtain ⟨a,rfl⟩ := hx
-    rw [reflectedResidue_of_unit, reflectedResidue_of_unit, oppositeResidueUnit_involutive]
+    rw [reflectedResidue_of_unit, reflectedResidue_of_unit, frickeResidue_involutive]
   · simp only [reflectedResidue, dite_eq_right hx]
 
 private theorem inverseCharacter_reflectedResidue {N q : ℕ} [NeZero q] (hcop : Nat.Coprime q N)
@@ -190,17 +150,11 @@ private theorem inverseCharacter_reflectedResidue {N q : ℕ} [NeZero q] (hcop :
     ψ⁻¹ x = ψ (-(N : ZMod q)) * ψ (reflectedResidue hcop x) := by
   by_cases hx : IsUnit x
   · obtain ⟨a,rfl⟩ := hx
-    have h := congrArg ψ (oppositeResidueUnit_product hcop a)
-    simp only [map_mul] at h
-    have hs : ψ (-1)^2 = 1 := by rw [pow_two, ← map_mul]; simp
+    have h := congrArg ψ (frickeResidue_congruence N q hcop.symm a)
+    simp only [map_mul, map_one] at h
     have hn : ψ (a : ZMod q) ≠ 0 := MulChar.apply_ne_zero_iff.mpr a.isUnit
-    rw [reflectedResidue_of_unit, MulChar.inv_apply_eq_inv',
-      show -(N : ZMod q) = (-1) * (N : ZMod q) by simp, map_mul, ← one_div, div_eq_iff hn]
-    calc
-      1 = ψ (-1)^2 := hs.symm
-      _ = ψ (-1) * (ψ (a : ZMod q) * ψ (N : ZMod q) *
-        ψ (oppositeResidueUnit hcop a : ZMod q)) := by rw [h,pow_two]
-      _ = _ := by ring
+    rw [reflectedResidue_of_unit, MulChar.inv_apply_eq_inv', ← one_div, div_eq_iff hn]
+    linear_combination -h
   · simp only [reflectedResidue, dite_eq_right hx, MulChar.map_nonunit _ hx, mul_zero]
 
 theorem forwardWeightedFricke {N q : ℕ} [NeZero N] [NeZero q]

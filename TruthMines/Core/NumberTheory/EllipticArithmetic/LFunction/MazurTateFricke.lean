@@ -29,26 +29,6 @@ namespace TruthMines.Core.NumberTheory.EllipticArithmetic.MazurTate
 
 open HeckeMatrix IntegralFricke OrdinarySymbolMeasure
 
-/-- The minus level, viewed as an actual unit at a prime-to-level conductor. -/
-def negLevelUnit (N m : ℕ) (hNm : Nat.Coprime N m) : (ZMod m)ˣ :=
-  -ZMod.unitOfCoprime N hNm
-
-@[simp] theorem negLevelUnit_val (N m : ℕ) (hNm : Nat.Coprime N m) :
-    (negLevelUnit N m hNm : ZMod m) = -(N : ZMod m) := by
-  unfold negLevelUnit
-  rw [Units.val_neg,ZMod.coe_unitOfCoprime]
-
-/-- The involutive reciprocal permutation of unit residues. -/
-def frickeResidue (N m : ℕ) (hNm : Nat.Coprime N m) (u : (ZMod m)ˣ) : (ZMod m)ˣ :=
-  (negLevelUnit N m hNm)⁻¹ * u⁻¹
-
-private theorem frickeResidue_congruence (N m : ℕ) (hNm : Nat.Coprime N m) (u : (ZMod m)ˣ) :
-    -(N : ZMod m)*(u : ZMod m)*(frickeResidue N m hNm u : ZMod m) = 1 := by
-  have he : negLevelUnit N m hNm * u * frickeResidue N m hNm u = 1 := by
-    simp [frickeResidue, mul_assoc]
-  simpa only [Units.val_mul,Units.val_one,negLevelUnit_val] using
-    congrArg (fun u : (ZMod m)ˣ ↦ (u : ZMod m)) he
-
 private theorem reciprocityProduct (N m u v d : ℕ) (h : m*d = 1+N*u*v) :
     (reciprocitySL N m u v d h : Mat2)*frickeMatrix N =
       !![(N : ℤ)*u, -(d : ℤ); (N : ℤ)*m, -(N : ℤ)*v] := by
@@ -169,8 +149,8 @@ private theorem theta_fricke_coeff (N n : ℕ) [NeZero N] (hNp : Nat.Coprime N p
     (φ : WeightTwoSymbols (Gamma0Projective N) →ₗ[ℤ] R) (u : CycUnits p n) :
     (theta p R N n (φ.comp (weightTwoFricke N))).coeff u =
       -(theta p R N n φ).coeff (frickeResidue N (p^n) (hNp.pow_right _) u) := by
-  simpa only [theta_coeff,thetaAtConductor_coeff,Nat.cast_pow] using
-    (thetaAtConductor_fricke_coeff R N (p^n) (hNp.pow_right _) φ u)
+  rw [theta_eq_thetaAtConductor, theta_eq_thetaAtConductor]
+  exact thetaAtConductor_fricke_coeff R N (p^n) (hNp.pow_right _) φ u
 
 /-- Stabilization is compatible with the reciprocal Fricke permutation
 at every positive conductor. The lower-level transfer has the same

@@ -1059,8 +1059,9 @@ periods or claim about a Selmer group.
 [ModularSymbols/Fricke.lean](ModularSymbols/Fricke.lean) descends the
 integral matrix $W_N = \left(\begin{smallmatrix}0&-1\\N&0\end{smallmatrix}\right)$
 to an involution on the same weight-two cusp-divisor coinvariants.
-The two existing Sprung reciprocity arguments use its shared
-integral determinant-one witness and residue lift.
+The primitive-twist module and the two existing Sprung reciprocity arguments
+share its integral determinant-one witness, residue lift, and reciprocal
+residue unit.
 
 For every positive conductor $m$ coprime to the positive level $N$,
 [LFunction/MazurTateFricke.lean](LFunction/MazurTateFricke.lean) identifies

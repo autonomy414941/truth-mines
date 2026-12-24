@@ -154,6 +154,14 @@ omit [Fact p.Prime] in
   unfold theta
   rfl
 
+omit [Fact p.Prime] in
+/-- The `p`-power theta element agrees with `thetaAtConductor` at conductor `p^n`. -/
+theorem theta_eq_thetaAtConductor (N n : ℕ) [NeZero (p^n)]
+    (φ : WeightTwoSymbols (Gamma0Projective N) →ₗ[ℤ] R) :
+    theta p R N n φ = thetaAtConductor R N (p^n) φ := by
+  ext u
+  simp only [theta_coeff, thetaAtConductor_coeff, Nat.cast_pow]
+
 /-- A coefficient of the projection sums precisely over its fiber. -/
 theorem project_coeff (n : ℕ) (x : MonoidAlgebra R (CycUnits p (n+1))) (u : CycUnits p n) :
     (project p R n x).coeff u =
