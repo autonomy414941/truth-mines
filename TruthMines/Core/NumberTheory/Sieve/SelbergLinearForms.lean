@@ -631,13 +631,6 @@ lemma linearFormsBoundingSieve_nu_apply (g : ℕ) (a b : Fin g → ℤ) (y : ℝ
       (linearFormSolutionCount g a b d : ℝ) / d := by
   simp [linearFormsBoundingSieve, linearFormNu, hd]
 
-/-- The total mass of the linear-forms sieve is `max y 0`. -/
-lemma linearFormsBoundingSieve_totalMass (g : ℕ) (a b : Fin g → ℤ) (y : ℝ) (P : ℕ)
-    (hP : Squarefree P) (hpos : ∀ p, p.Prime → p ∣ P → 0 < linearFormSolutionCount g a b p)
-    (hlt : ∀ p, p.Prime → p ∣ P → linearFormSolutionCount g a b p < p) :
-    (linearFormsBoundingSieve g a b y P hP hpos hlt).totalMass = max y 0 := by
-  simp [linearFormsBoundingSieve]
-
 private lemma sum_filter_image_card_eq (s : Finset ℕ) (F : ℕ → ℕ) (Q : ℕ → Prop)
     [DecidablePred Q] :
     ∑ m ∈ (s.image F).filter Q, ((s.filter fun n ↦ F n = m).card : ℝ) =
