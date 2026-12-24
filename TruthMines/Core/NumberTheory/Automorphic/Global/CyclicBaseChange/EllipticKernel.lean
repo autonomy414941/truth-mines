@@ -375,21 +375,8 @@ theorem integrable_regularEllipticKernel_research {W : Type*} [NormedAddCommGrou
 /-- Lift a compact subset of the actual norm-one rational quotient into a compact set. -/
 theorem exists_compact_lift_normOne {C : Set Q} (hc : IsCompact C) :
     ∃ L : Set G, IsCompact L ∧ C ⊆ inverseCoset Γ '' L := by
-  have hex (q : Q) : ∃ K : Set G, IsCompact K ∧ q.out⁻¹ ∈ interior K := by
-    obtain ⟨K,hK,hq⟩ := exists_compact_mem_nhds q.out⁻¹
-    exact ⟨K,hK,mem_interior_iff_mem_nhds.mpr hq⟩
-  choose K hK hq using hex
-  let U (q : Q) := inverseCoset Γ '' interior (K q)
-  have hU (q : Q) : IsOpen (U q) := isOpenMap_inverseCoset Γ _ isOpen_interior
-  have hcover : C ⊆ ⋃ q, U q := by
-    intro q _
-    exact mem_iUnion.mpr ⟨q,q.out⁻¹,hq q,inverseCoset_out_inv Γ q⟩
-  obtain ⟨t,ht⟩ := hc.elim_finite_subcover U hU hcover
-  refine ⟨⋃ q ∈ t, K q,t.finite_toSet.isCompact_biUnion (fun q _ => hK q),?_⟩
-  intro q hq'
-  obtain ⟨r,hr,hqr⟩ := mem_iUnion₂.mp (ht hq')
-  obtain ⟨x,hx,rfl⟩ := hqr
-  exact ⟨x,mem_iUnion₂.mpr ⟨r,hr,interior_subset hx⟩,rfl⟩
+  exact TruthMines.Core.MeasureTheory.InverseCoset.exists_compact_lift Γ hc
+
 
 /-- For a fixed compactly supported adelic test only finitely many actual
 rational elliptic twisted conjugacy classes occur anywhere on the

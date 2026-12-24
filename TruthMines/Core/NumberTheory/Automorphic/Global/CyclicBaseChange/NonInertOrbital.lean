@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.ProductOrbital
+public import TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.ProductOrbitalConvergence
 public import TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.CompletionEllipticNorm
 public import TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.ScalarMatrixNorm
 public import TruthMines.Core.NumberTheory.Automorphic.LocalMeasure
@@ -21,7 +21,7 @@ set_option autoImplicit false
 noncomputable section
 namespace TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange
 
-open NumberField Matrix _root_.MeasureTheory _root_.MeasureTheory.Measure Function Set
+open NumberField Matrix Polynomial _root_.MeasureTheory _root_.MeasureTheory.Measure Function Set
 open scoped Classical ENNReal
 open TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.ProductOrbital
 open TruthMines.Core.NumberTheory.Automorphic.Shintani
@@ -405,6 +405,59 @@ theorem returnBlockTensorGLEquiv_galois (σ : Gal(E/F)) (n m : ℕ) (v : Place F
     ext a b
     exact returnBlockTensorEquiv_shift σ m v w hw hσ hfix hno (x a b) j
 
+
+
+omit [FiniteDimensional F E] in
+/-- Semisimplicity of the genuine local return norm gives convergence
+without an orbital-integrability hypothesis. The norm uses exactly the
+decomposition-group power at the chosen place. -/
+theorem integral_returnBlockOrbitalCompact (σ : Gal(E/F)) (n m : ℕ)
+    (v : Place F) (w : Place E)
+    (hw : w.comap (algebraMap F E) = v)
+    (hfix : w.comap (σ^(m+1)).toRingHom = w)
+    (a : AdelicGL n E) (μ : Measure (PlaceGL n w)) [μ.IsHaarMeasure]
+    (η : Measure (chainCentralizer m (placeGalois (σ^(m+1)) n w hfix)
+      (returnBlockEval σ n m w a))) [η.IsHaarMeasure] [η.IsMulRightInvariant]
+    (P : w.Completion[X]) (hP : P.Separable)
+    (hsemi : aeval (twistedNorm (placeGalois (σ^(m+1)) n w hfix)
+      (orderOf (σ^(m+1))) (chainNorm m (returnBlockEval σ n m w a))).val P = 0)
+    (f : Fin (m+1) → PlaceGL n w → ℂ)
+    (hf : ∀ i, Continuous (f i)) (hfs : ∀ i, HasCompactSupport (f i)) :
+    let τ := placeGalois (σ^(m+1)) n w hfix
+    let δ := returnBlockEval σ n m w a
+    let ht := continuous_placeGalois_actual (σ^(m+1)) n w hfix
+    let QH := quotientMeasureLCSC (cycleCentralizer m τ δ)
+      (Measure.pi fun _ : Fin (m+1) => μ)
+      (cycleCentralizerMeasure m τ δ η) (cycleCentralizer_closed m τ ht δ)
+    let QC := quotientMeasureLCSC (chainCentralizer m τ δ) μ η
+      (chainCentralizer_closed m τ ht δ)
+    Integrable (chainOrbitalComplex m τ δ μ f) QC ∧
+      (∫ q, cycleOrbitalFunction m τ δ f q ∂QH) =
+      ∫ q, chainOrbitalComplex m τ δ μ f q ∂QC := by
+  intro τ δ ht QH QC
+  let T : MulAction.stabilizer Gal(E/F) w :=
+    ⟨σ^(m+1),(Place.smul_eq_iff ..).mpr hfix⟩
+  let := Place.mapAlgebra (algebraMap F E) hw
+  let : FiniteDimensional v.Completion w.Completion := Place.mapAlgebra_finite _ hw
+  let θ := Place.stabilizerEquiv hw T
+  have hθ : Continuous θ := Place.continuous_map _ (Place.stabilizer_comap T)
+  have hτ : glCoefficients n θ = τ := by
+    apply MulEquiv.ext
+    intro g
+    apply Units.ext
+    ext i j
+    exact Place.stabilizerEquiv_apply hw T (g i j)
+  have horder : orderOf T = orderOf (σ^(m+1)) := by
+    exact Subgroup.orderOf_coe T |>.symm
+  have hN : cyclicNorm θ n (chainNorm m δ) =
+      twistedNorm τ (orderOf (σ^(m+1))) (chainNorm m δ) := by
+    rw [completionCyclicNorm_eq_placeNorm hw T, horder]
+  have hp : aeval (cyclicNorm θ n (chainNorm m δ)).val P = 0 := by
+    rw [hN]
+    exact hsemi
+  have hc := SemisimpleOrbital.isClosed_matrix_twistedOrbit θ n hθ (chainNorm m δ) P hP hp
+  rw [hτ] at hc
+  exact integral_cycleOrbitalCompact m τ ht δ hc μ η f hf hfs
 
 end ActualTensor
 

@@ -225,4 +225,49 @@ theorem quotientMeasureLCSC_eq_cutoff (μ : Measure G) (η : Measure H)
     (fun hf => lintegral_of_normalizedCutoff H μ η hc hc₁ hf)
 
 
+/-- Compact subsets have finite mass under the canonical Weil quotient. -/
+theorem quotientMeasureLCSC_finiteOnCompacts (μ : Measure G) (η : Measure H)
+    [μ.IsHaarMeasure] [η.IsHaarMeasure] [IsMulRightInvariant η]
+    (hH : IsClosed (H : Set G)) [T2Space (G ⧸ H)] [BorelSpace (G ⧸ H)] :
+    IsFiniteMeasureOnCompacts (quotientMeasureLCSC H μ η hH) := by
+  let : LocallyCompactSpace H := hH.isClosedEmbedding_subtypeVal.locallyCompactSpace
+  let : SecondCountableTopology H :=
+    (Topology.IsInducing.subtypeVal : Topology.IsInducing (Subtype.val : H → G)).secondCountableTopology
+  constructor
+  intro C hC
+  obtain ⟨L,hL,hCL⟩ := exists_compact_lift H hC
+  let K : TopologicalSpace.PositiveCompacts H := Classical.arbitrary _
+  let B : Set G := (Subtype.val '' (K : Set H))*L
+  have hB : IsCompact B := (K.isCompact.image continuous_subtype_val).mul hL
+  let f : G → ℝ≥0∞ := B.indicator (fun _ => 1)
+  have hf : Measurable f := measurable_const.indicator hB.measurableSet
+  let ν := quotientMeasureLCSC H μ η hH
+  have hηpos : η (K : Set H) ≠ 0 :=
+    (measure_pos_of_nonempty_interior η K.interior_nonempty).ne'
+  have hlb (q : G ⧸ H) : C.indicator (fun _ => η (K : Set H)) q ≤
+        leftAverage H η f q := by
+    by_cases hq : q ∈ C
+    · obtain ⟨g,hg,rfl⟩ := hCL hq
+      rw [Set.indicator_of_mem hq,leftAverage_projection η hf g]
+      calc
+        η (K : Set H) = ∫⁻ u : H,(K : Set H).indicator (fun _ => 1) u ∂η := by
+          rw [lintegral_indicator_const K.isCompact.measurableSet,one_mul]
+        _ ≤ _ := lintegral_mono fun u => by
+          by_cases hu : u ∈ (K : Set H)
+          · have h : (u : G)*g ∈ B := ⟨u.val, ⟨u,hu,rfl⟩,g,hg,rfl⟩
+            simp [f,Set.indicator_of_mem hu,Set.indicator_of_mem h]
+          · simp [Set.indicator_of_notMem hu]
+    · simp [Set.indicator_of_notMem hq]
+  have h := lintegral_mono (μ:=ν) hlb
+  change (∫⁻ q, C.indicator (fun _ => η (K : Set H)) q ∂ν) ≤
+    ∫⁻ q, leftAverage H η f q ∂quotientMeasureLCSC H μ η hH at h
+  rw [lintegral_quotientMeasureLCSC H μ η hH hf,
+      lintegral_indicator_const hC.measurableSet,lintegral_indicator_const hB.measurableSet,one_mul] at h
+  change ν C < ∞
+  by_contra hfin
+  have hn : ν C = ∞ := top_unique (not_lt.mp hfin)
+  rw [hn,ENNReal.mul_top hηpos] at h
+  exact hB.measure_ne_top (top_unique h)
+
+
 end TruthMines.Core.MeasureTheory.Weil

@@ -178,14 +178,128 @@ theorem mem_chainCentralizer_iff {m : ℕ} (τ : MulAut G) (δ : Fin (m+1) → G
   change chainNorm m δ * τ c * (chainNorm m δ)⁻¹ = c ↔ _
   exact mul_inv_eq_iff_eq_mul
 
-/-- The unique path of intermediate centralizer coordinates given its
-first component, obtained by successive conjugations. -/
-def liftCentralizer : ∀ m : ℕ, (Fin (m+1) → G) → G → (Fin (m+1) → G)
-  | 0, _, c => fun _ => c
-  | m+1, δ, c => Fin.cons c (liftCentralizer m (Fin.tail δ) ((δ 0)⁻¹*c*δ 0))
+/-- The open chain of a potential twisted conjugator, using the prescribed
+first component and solving each intermediate equation. -/
+def liftConjugator : ∀ m : ℕ, (Fin (m+1) → G) → (Fin (m+1) → G) → G →
+    (Fin (m+1) → G)
+  | 0, _, _, c => fun _ => c
+  | m+1, δ, ε, c => Fin.cons c (liftConjugator m (Fin.tail δ) (Fin.tail ε)
+      ((δ 0)⁻¹*c*ε 0))
+
+@[simp] theorem liftConjugator_zero (m : ℕ) (δ ε : Fin (m+1) → G) (c : G) :
+    liftConjugator m δ ε c 0 = c := by cases m <;> simp [liftConjugator]
+
+theorem liftConjugator_edge (m : ℕ) (δ ε : Fin (m+1) → G) (c : G) (i : Fin m) :
+    δ i.castSucc * liftConjugator m δ ε c i.succ =
+      liftConjugator m δ ε c i.castSucc * ε i.castSucc := by
+  induction m generalizing c with
+  | zero => exact Fin.elim0 i
+  | succ m ih =>
+    refine Fin.cases ?_ (fun j => ?_) i
+    · simp [liftConjugator]
+      group
+    · simpa [liftConjugator,Fin.tail] using
+        ih (Fin.tail δ) (Fin.tail ε) ((δ 0)⁻¹*c*ε 0) j
+
+theorem liftConjugator_last (m : ℕ) (δ ε : Fin (m+1) → G) (c : G) :
+    liftConjugator m δ ε c (Fin.last m) * ε (Fin.last m) =
+      δ (Fin.last m) * (chainNorm m δ)⁻¹ * c * chainNorm m ε := by
+  induction m generalizing c with
+  | zero => simp [liftConjugator,chainNorm]
+  | succ m ih =>
+    rw [show Fin.last (m+1) = (Fin.last m).succ from rfl]
+    simp only [liftConjugator,Fin.cons_succ,chainNorm]
+    have h := ih (Fin.tail δ) (Fin.tail ε) ((δ 0)⁻¹*c*ε 0)
+    change _ * ε (Fin.last m).succ = _ at h
+    rw [h]
+    simp only [Fin.tail]
+    group
+
+theorem liftConjugator_unique {m : ℕ} (δ ε x : Fin (m+1) → G)
+    (h : ∀ i : Fin m, δ i.castSucc * x i.succ = x i.castSucc * ε i.castSucc) :
+    liftConjugator m δ ε (x 0) = x := by
+  induction m with
+  | zero =>
+    funext i
+    refine Fin.cases ?_ (fun j => Fin.elim0 j) i
+    rfl
+  | succ m ih =>
+    have h₀ : (δ 0)⁻¹ * x 0 * ε 0 = x (Fin.succ 0) := by
+      have hh := h 0
+      change δ 0 * x (Fin.succ 0) = x 0 * ε 0 at hh
+      rw [mul_assoc,← hh,inv_mul_cancel_left]
+    funext i
+    refine Fin.cases ?_ (fun j => ?_) i
+    · simp [liftConjugator]
+    · simp only [liftConjugator,Fin.cons_succ,h₀]
+      change liftConjugator m (Fin.tail δ) (Fin.tail ε) ((Fin.tail x) 0) j = Fin.tail x j
+      rw [ih (Fin.tail δ) (Fin.tail ε) (Fin.tail x) (fun i => by simpa [Fin.tail] using h i.succ)]
+
+/-- Complete class comparison underlying the non-inert orbital transfer. -/
+theorem cycleTwistedConj_iff_chainNorm (m : ℕ) (τ : MulAut G)
+    (δ ε : Fin (m+1) → G) :
+    (∃ x, x⁻¹ * δ * cycleShift m τ x = ε) ↔
+      ∃ c, c⁻¹ * chainNorm m δ * τ c = chainNorm m ε := by
+  constructor
+  · rintro ⟨x,hx⟩
+    have h' : δ * cycleShift m τ x = x*ε := by
+      rw [←hx]; group
+    have hedge (i : Fin m) : δ i.castSucc * x i.succ = x i.castSucc * ε i.castSucc := by
+      simpa using congrFun h' i.castSucc
+    have hend : δ (Fin.last m)*τ (x 0) = x (Fin.last m)*ε (Fin.last m) := by
+      simpa using congrFun h' (Fin.last m)
+    have he := liftConjugator_last m δ ε (x 0)
+    rw [liftConjugator_unique δ ε x hedge,←hend] at he
+    refine ⟨x 0,?_⟩
+    have hτ := mul_left_cancel (a:=δ (Fin.last m)) (by simpa [mul_assoc] using he :
+        δ (Fin.last m)*τ (x 0) = δ (Fin.last m)*((chainNorm m δ)⁻¹*x 0*chainNorm m ε))
+    rw [hτ]
+    group
+  · rintro ⟨c,hc⟩
+    refine ⟨liftConjugator m δ ε c,?_⟩
+    rw [mul_assoc]
+    apply inv_mul_eq_iff_eq_mul.mpr
+    funext i
+    refine Fin.lastCases ?_ (fun j => ?_) i
+    · change δ (Fin.last m) * cycleShift m τ (liftConjugator m δ ε c) (Fin.last m) =
+          liftConjugator m δ ε c (Fin.last m) * ε (Fin.last m)
+      rw [cycleShift_last,liftConjugator_zero,liftConjugator_last]
+      have hτ : τ c = (chainNorm m δ)⁻¹*c*chainNorm m ε := by
+        rw [←hc]; group
+      rw [hτ]
+      group
+    · change δ j.castSucc * cycleShift m τ (liftConjugator m δ ε c) j.castSucc =
+          liftConjugator m δ ε c j.castSucc * ε j.castSucc
+      rw [cycleShift_castSucc]
+      exact liftConjugator_edge m δ ε c j
+
+
+theorem chainNorm_one (m : ℕ) : chainNorm m (fun _ => (1 : G)) = 1 := by
+  induction m with
+  | zero => rfl
+  | succ m ih =>
+    change (1 : G)*chainNorm m (fun _ => 1) = 1
+    rw [ih,mul_one]
+
+theorem chainNorm_first (m : ℕ) (c : G) :
+    chainNorm m (Fin.cons c (fun _ => 1)) = c := by
+  cases m with
+  | zero => rfl
+  | succ m => rw [chainNorm,Fin.cons_zero,Fin.tail_cons,chainNorm_one,mul_one]
+
+/-- Every class has the canonical one-component representative. -/
+theorem cycleTwistedConj_normalForm (m : ℕ) (τ : MulAut G) (δ : Fin (m+1) → G) :
+    ∃ x, x⁻¹*δ*cycleShift m τ x =
+      Fin.cons (chainNorm m δ) (fun _ => 1) := by
+  apply (cycleTwistedConj_iff_chainNorm _ _ _ _).mpr
+  exact ⟨1,by rw [chainNorm_first]; simp⟩
+
+
+/-- The centralizer path is the conjugator specialization. -/
+def liftCentralizer (m : ℕ) (δ : Fin (m+1) → G) (c : G) := liftConjugator m δ δ c
 
 @[simp] theorem liftCentralizer_zero (m : ℕ) (δ : Fin (m+1) → G) (c : G) :
-    liftCentralizer m δ c 0 = c := by cases m <;> simp [liftCentralizer]
+    liftCentralizer m δ c 0 = c := by cases m <;> simp [liftCentralizer,liftConjugator]
 
 theorem liftCentralizer_mul (m : ℕ) (δ : Fin (m+1) → G) (c d : G) :
     liftCentralizer m δ (c*d) = liftCentralizer m δ c * liftCentralizer m δ d := by
@@ -194,37 +308,21 @@ theorem liftCentralizer_mul (m : ℕ) (δ : Fin (m+1) → G) (c d : G) :
   | succ m ih =>
     funext i
     refine Fin.cases ?_ (fun j => ?_) i
-    · simp [liftCentralizer]
-    · simp only [liftCentralizer,Fin.cons_succ,Pi.mul_apply]
+    · simp [liftCentralizer,liftConjugator]
+    · simp only [liftCentralizer,liftConjugator,Fin.cons_succ,Pi.mul_apply]
       rw [show (δ 0)⁻¹ * (c*d) * δ 0 =
-        ((δ 0)⁻¹*c*δ 0)*((δ 0)⁻¹*d*δ 0) by group,ih]
-      rfl
+        ((δ 0)⁻¹*c*δ 0)*((δ 0)⁻¹*d*δ 0) by group]
+      exact congrFun (ih (Fin.tail δ) ((δ 0)⁻¹*c*δ 0) ((δ 0)⁻¹*d*δ 0)) j
 
 theorem liftCentralizer_edge (m : ℕ) (δ : Fin (m+1) → G) (c : G) (i : Fin m) :
     δ i.castSucc * liftCentralizer m δ c i.succ =
-      liftCentralizer m δ c i.castSucc * δ i.castSucc := by
-  induction m generalizing c with
-  | zero => exact Fin.elim0 i
-  | succ m ih =>
-    refine Fin.cases ?_ (fun j => ?_) i
-    · simp [liftCentralizer]
-      group
-    · simpa [liftCentralizer,Fin.tail] using
-        ih (Fin.tail δ) ((δ 0)⁻¹*c*δ 0) j
+      liftCentralizer m δ c i.castSucc * δ i.castSucc :=
+  liftConjugator_edge m δ δ c i
 
 theorem liftCentralizer_last (m : ℕ) (δ : Fin (m+1) → G) (c : G) :
     liftCentralizer m δ c (Fin.last m) * δ (Fin.last m) =
-      δ (Fin.last m) * (chainNorm m δ)⁻¹ * c * chainNorm m δ := by
-  induction m generalizing c with
-  | zero => simp [liftCentralizer,chainNorm]
-  | succ m ih =>
-    rw [show Fin.last (m+1) = (Fin.last m).succ from rfl]
-    simp only [liftCentralizer,Fin.cons_succ,chainNorm]
-    have h := ih (Fin.tail δ) ((δ 0)⁻¹*c*δ 0)
-    change _ * δ (Fin.last m).succ = _ at h
-    rw [h]
-    simp only [Fin.tail]
-    group
+      δ (Fin.last m) * (chainNorm m δ)⁻¹ * c * chainNorm m δ :=
+  liftConjugator_last m δ δ c
 
 theorem liftCentralizer_mem {m : ℕ} (τ : MulAut G) (δ : Fin (m+1) → G)
     (c : chainCentralizer m τ δ) : liftCentralizer m δ c.val ∈ cycleCentralizer m τ δ := by
@@ -243,23 +341,8 @@ theorem liftCentralizer_mem {m : ℕ} (τ : MulAut G) (δ : Fin (m+1) → G)
 actual twisted stabilizer equations hold. -/
 theorem liftCentralizer_unique {m : ℕ} (δ x : Fin (m+1) → G)
     (h : ∀ i : Fin m, δ i.castSucc * x i.succ = x i.castSucc * δ i.castSucc) :
-    liftCentralizer m δ (x 0) = x := by
-  induction m with
-  | zero =>
-    funext i
-    refine Fin.cases ?_ (fun j => Fin.elim0 j) i
-    rfl
-  | succ m ih =>
-    have h₀ : (δ 0)⁻¹ * x 0 * δ 0 = x (Fin.succ 0) := by
-      have hh := h 0
-      change δ 0 * x (Fin.succ 0) = x 0 * δ 0 at hh
-      rw [mul_assoc,← hh,inv_mul_cancel_left]
-    funext i
-    refine Fin.cases ?_ (fun j => ?_) i
-    · simp [liftCentralizer]
-    · simp only [liftCentralizer,Fin.cons_succ,h₀]
-      change liftCentralizer m (Fin.tail δ) ((Fin.tail x) 0) j = Fin.tail x j
-      rw [ih (Fin.tail δ) (Fin.tail x) (fun i => by simpa [Fin.tail] using h i.succ)]
+    liftCentralizer m δ (x 0) = x :=
+  liftConjugator_unique δ δ x h
 
 theorem cycleCentralizer_head_mem {m : ℕ} (τ : MulAut G) (δ : Fin (m+1) → G)
     (x : cycleCentralizer m τ δ) : x.val 0 ∈ chainCentralizer m τ δ := by
