@@ -926,3 +926,51 @@ the identity on a free chart, with the rank.
 This is a degreewise bundle theorem. It does not assert a simultaneous
 direct-sum formula, a trace for all locally perfect complexes, the
 Serre-adjoint Mukai-pairing characterization, or the Hodge conjecture.
+
+### The geometric HKR–Atiyah exponential for all derived coefficients
+
+[DerivedAtiyahExponential](HKR/DerivedAtiyahExponential.lean) proves the
+smooth characteristic-zero scheme case of [Buchweitz–Flenner, §5.1,
+Thm. 5.1.3](https://arxiv.org/pdf/math/0606730#page=24). For a smooth
+morphism to the spectrum of a characteristic-zero field, and **any**
+object of the unbounded derived category of ordinary module sheaves,
+the true diagonal Hochschild character becomes `exp(−At)` under HKR.
+In each exterior degree this is the ordered power of the original
+coefficient's own first principal-parts class, followed by exterior
+projection, multiplied by the sign and inverse factorial. The
+[degreewise theorem](HKR/IntrinsicHochschildCharacter.lean) does not
+require quasi-compactness. If the scheme is quasi-compact, the exterior
+degree is uniformly bounded by smoothness: `derivedHKRCharacter_at`
+identifies the entire arrow with one finite sum.
+`derivedHKRCharacter_eq_exponential` gives the same result on **any**
+representative, without termwise flatness or a global vector-bundle model.
+
+The one-call theorem evaluates at the localization's chosen complex;
+the arbitrary-representative theorem proves equality with the same
+intrinsic characteristic, not naturality of its separate summands.
+The tensor convention places each new cotangent on the left and uses
+the output-minus-coefficient conormal differential. Moving successive
+degree-one boundaries past shifts contributes `(-1)^(n choose 2)`;
+the signed bar transgression contributes `(-1)^(n(n+1)/2)`. Their
+product is `(-1)^n`. The décalage reads the symmetric power of
+degree-one shifted forms as the ordered exterior word shifted by n;
+the wedge is followed by exactly one inverse factorial.
+[`ordinaryExteriorActionValue`](HKR/ExteriorRowExact.lean) identifies
+the coefficient functor with the ordinary sheaf tensor Ωⁿ ⊗ M. The
+older bundle coordinates use M ⊗ Ωⁿ via the symmetry in
+[`coefficientExteriorTarget`](HKR/BundleHochschildComponents.lean).
+[`complexSchemeCharacteristic_atSingle`](HKR/SingleSchemeCharacteristic.lean)
+identifies the two unprojected characteristic arrows for every sheaf
+in degree zero, before any HKR coordinate or trace is chosen. Using
+the old coordinates then recovers the previous Ext class in every
+degree; no identification of the two projection conventions is assumed.
+The Hochschild action is defined by the diagonal bar unit before HKR;
+it is not constructed from jets. The comparison uses the actual
+short exact rows, a signed shift/graded interchange in the localized
+category, and a chain-level finite partition of the identity. Thus the
+global equality is not inferred by gluing equalities in local Ext
+groups. This is the operator-valued character of §5.1, not its trace.
+The [bundle result](HKR/SchemeAtiyahCharacter.lean) above remains the
+available traced case; §6.2 for locally perfect complexes, singular
+cotangent-complex HKR, and the Serre-adjoint Mukai pairing are not
+asserted.
