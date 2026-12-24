@@ -10,6 +10,7 @@ public import TruthMines.Core.NumberTheory.Arith.Place.Residue
 public import TruthMines.Core.NumberTheory.Arith.Place.Unramified
 public import Mathlib.GroupTheory.Torsion
 import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.RepresentationTheory.Homological.GroupCohomology.Functoriality
 import Mathlib.RepresentationTheory.Rep.Res
 import TruthMines.Core.NumberTheory.Automorphic.Shintani.Congruence.FinitePlaces
 
@@ -332,6 +333,15 @@ def nativeFormalDiscMulEquiv_of_algClosed
     refine nativeFormalDisc_exists_nsmul_of_norm_lt_sq f hnorm W hn_ne P₀ ?_
     rw [hn, one_pow]
     exact formalParameter_small W P₀.prop
+
+@[simp]
+theorem nativeFormalDiscMulEquiv_of_algClosed_apply
+    {K F : Type*} [NontriviallyNormedField K] [IsUltrametricDist K] [CompleteSpace K]
+    [NontriviallyNormedField F] [IsUltrametricDist F] [CompleteSpace F] [IsAlgClosed F] [CharZero F]
+    (f : K →+* F) (hnorm : ∀ x, ‖f x‖ = ‖x‖) (W : WeierstrassCurve K)
+    [W.IsElliptic] [W.IsIntegral (integers K)] (n : ℕ) (hn : ‖(n : K)‖ = 1)
+    (P : nativeFormalDisc_of_algClosed f hnorm W) :
+    nativeFormalDiscMulEquiv_of_algClosed f hnorm W n hn P = n • P := rfl
 
 end FormalDiscDivisibility
 
@@ -1051,38 +1061,20 @@ private theorem pplace_unramifiedGoodReduction_H1_primaryTorsion_eq_zero
   have hπ_A_equivariant (τ : G) (P : A) :
       π_A (A.ρ τ P) = Point.map (W' := (V_v.reduction O_v).toAffine) (barAlg τ) (π_A P) :=
     hπ_w_equivariant τ P
+  let π_hom : A ⟶ redRep :=
+    Rep.ofHom ⟨π_A.toIntLinearMap, fun τ => LinearMap.ext (hπ_A_equivariant τ)⟩
   intro c hc
   induction c using H1_induction_on with
   | h z =>
-    have hz : ∀ τ₁ τ₂ : G, (z : G → A) (τ₁ * τ₂) =
-        A.ρ τ₁ ((z : G → A) τ₂) + (z : G → A) τ₁ :=
-      (mem_cocycles₁_iff (z : G → A)).mp z.prop
-    let zbarFun : G → redRep := fun τ => π_A ((z : G → A) τ)
-    have hzbar_mem : zbarFun ∈ cocycles₁ redRep := by
-      rw [mem_cocycles₁_iff]
-      intro τ₁ τ₂
-      change π_A ((z : G → A) (τ₁ * τ₂)) =
-        Point.map (W' := (V_v.reduction O_v).toAffine) (barAlg τ₁) (π_A ((z : G → A) τ₂)) +
-          π_A ((z : G → A) τ₁)
-      rw [hz τ₁ τ₂, map_add, hπ_A_equivariant]
-    have hzbar_zero : H1π redRep ⟨zbarFun, hzbar_mem⟩ = 0 := Subsingleton.elim _ _
+    have hzbar_zero : H1π redRep (mapCocycles₁ (MonoidHom.id G) π_hom z) = 0 :=
+      Subsingleton.elim _ _
     rw [H1π_eq_zero_iff] at hzbar_zero
     obtain ⟨qbar_w, hqbar_w⟩ := hzbar_zero
     let qbar_pt : ((V_v.reduction O_v).toAffine⁄k_w).Point := qbar_w
     obtain ⟨Q₀_raw, hQ₀_raw⟩ := hπ_w_surj qbar_pt
     let Q₀ : A := Q₀_raw
     have hQ₀ : π_A Q₀ = qbar_pt := hQ₀_raw
-    let z₁Fun : G → A := fun τ => (z : G → A) τ - (A.ρ τ Q₀ - Q₀)
-    have hz₁_mem : z₁Fun ∈ cocycles₁ A := by
-      rw [mem_cocycles₁_iff]
-      intro τ₁ τ₂
-      dsimp [z₁Fun]
-      have hmulQ : A.ρ (τ₁ * τ₂) Q₀ = A.ρ τ₁ (A.ρ τ₂ Q₀) := by
-        rw [map_mul]
-        rfl
-      rw [hz τ₁ τ₂, hmulQ, map_sub, map_sub]
-      abel
-    let z₁ : cocycles₁ A := ⟨z₁Fun, hz₁_mem⟩
+    let z₁ : cocycles₁ A := z - ⟨d₀₁ A Q₀, d₀₁_apply_mem_cocycles₁ Q₀⟩
     have hz_eq_z₁ : H1π A z = H1π A z₁ := by
       rw [← sub_eq_zero, ← map_sub, H1π_eq_zero_iff]
       refine ⟨Q₀, funext fun τ => ?_⟩

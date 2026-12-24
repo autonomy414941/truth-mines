@@ -378,204 +378,109 @@ private theorem exists_injective_transgression (A : Rep ℤ G)
     filter_upwards [hq_ev, hb_ev, hz_ev] with g hq hb hz
     dsimp [Z_of]
     rw [hq, hb, hz]
-  let C_raw (ξ) (q₁ q₂ : G ⧸ N) : A :=
-    let m := npart (sec q₁ * sec q₂)
-    A.ρ m.val (b_of ξ (q₁ * q₂)) + (z_of ξ) m - A.ρ (sec q₁) (b_of ξ q₂) - b_of ξ q₁
-  have hZ_defect_mul (ξ) (g₁ g₂ : G) :
-      Z_of ξ (g₁ * g₂) - (A.ρ g₁ (Z_of ξ g₂) + Z_of ξ g₁) =
-        A.ρ ((npart g₁).val * (sec (QuotientGroup.mk (s := N) g₁) * (npart g₂).val *
-          (sec (QuotientGroup.mk (s := N) g₁))⁻¹))
-          (C_raw ξ (QuotientGroup.mk (s := N) g₁) (QuotientGroup.mk (s := N) g₂)) := by
-    let q₁ : G ⧸ N := QuotientGroup.mk (s := N) g₁
-    let q₂ : G ⧸ N := QuotientGroup.mk (s := N) g₂
-    let n₁ : N := npart g₁
-    let n₂ : N := npart g₂
-    let s₁ : G := sec q₁
-    let s₂ : G := sec q₂
-    let n₂' : N := ⟨s₁ * n₂.val * s₁⁻¹, by
-      simpa using Subgroup.Normal.conj_mem' ‹_› n₂.val n₂.prop s₁⁻¹⟩
-    let m : N := npart (s₁ * s₂)
-    have hconj_n₂' : conjGroupHom N s₁ n₂' = n₂ := by
-      ext
-      change s₁⁻¹ * (s₁ * n₂.val * s₁⁻¹) * s₁ = n₂.val
-      simp [mul_assoc]
-    have hmk_s12 : QuotientGroup.mk (s := N) (s₁ * s₂) = q₁ * q₂ := by
-      rw [QuotientGroup.mk_mul, hsec_mk, hsec_mk]
-    have hm_mul : m.val * sec (q₁ * q₂) = s₁ * s₂ := by
-      have h := hnpart_mul (s₁ * s₂)
-      rwa [hmk_s12] at h
-    have hmk_g12 : QuotientGroup.mk (s := N) (g₁ * g₂) = q₁ * q₂ := by
-      rw [QuotientGroup.mk_mul]
-    have hnpart_g12 : npart (g₁ * g₂) = n₁ * n₂' * m := by
-      ext
-      change (g₁ * g₂) * (sec (QuotientGroup.mk (s := N) (g₁ * g₂)))⁻¹ =
-        n₁.val * n₂'.val * m.val
-      rw [hmk_g12]
-      apply mul_right_cancel (b := sec (q₁ * q₂))
-      rw [inv_mul_cancel_right, mul_assoc (n₁.val * n₂'.val) m.val, hm_mul]
-      calc g₁ * g₂
-          = (n₁.val * s₁) * (n₂.val * s₂) := by rw [hnpart_mul g₁, hnpart_mul g₂]
-        _ = n₁.val * (s₁ * n₂.val * s₁⁻¹) * (s₁ * s₂) := by group
-    have hZ12 : Z_of ξ (g₁ * g₂) =
-        A.ρ (n₁ * n₂').val (A.ρ m.val (b_of ξ (q₁ * q₂)) + (z_of ξ) m) +
-          (z_of ξ) (n₁ * n₂') := by
-      change A.ρ (npart (g₁ * g₂)).val (b_of ξ (QuotientGroup.mk (s := N) (g₁ * g₂))) +
-          (z_of ξ) (npart (g₁ * g₂)) = _
-      rw [hmk_g12, hnpart_g12]
-      have hzc := (mem_cocycles₁_iff (z_of ξ)).mp (z_of ξ).prop (n₁ * n₂') m
-      have hρc : (Rep.res N.subtype A).ρ (n₁ * n₂') ((z_of ξ) m) =
-          A.ρ (n₁ * n₂').val ((z_of ξ) m) := rfl
-      rw [hzc, hρc]
-      have hρm : A.ρ (n₁ * n₂' * m).val (b_of ξ (q₁ * q₂)) =
-          A.ρ (n₁ * n₂').val (A.ρ m.val (b_of ξ (q₁ * q₂))) := by
-        change A.ρ ((n₁ * n₂').val * m.val) (b_of ξ (q₁ * q₂)) = _
-        rw [map_mul, Module.End.mul_apply]
-      rw [hρm, map_add]
+  let : DistribMulAction G A :=
+    { smul := fun g a => A.ρ g a
+      one_smul := fun a => congrArg (fun f : Module.End ℤ A => f a) (map_one A.ρ)
+      mul_smul := fun g h a => congrArg (fun f : Module.End ℤ A => f a) (map_mul A.ρ g h)
+      smul_zero := fun g => map_zero (A.ρ g)
+      smul_add := fun g a b => map_add (A.ρ g) a b }
+  let c_of (ξ) : G × G → A := Cohomology.CochainDescent.delta (- Z_of ξ)
+  have hc_of (ξ) : IsCocycle₂ (c_of ξ) :=
+    Cohomology.CochainDescent.delta_isCocycle (G := G) (A := A) (- Z_of ξ)
+  have hL (ξ) (n : N) (g : G) : c_of ξ (n.val, g) = 0 := by
+    have hZ_ng : Z_of ξ (n.val * g) = A.ρ n.val (Z_of ξ g) + Z_of ξ n.val := by
+      change A.ρ (npart (n.val * g)).val (b_of ξ (QuotientGroup.mk (s := N) (n.val * g))) +
+          (z_of ξ) (npart (n.val * g)) =
+        A.ρ n.val (A.ρ (npart g).val (b_of ξ (QuotientGroup.mk (s := N) g)) +
+          (z_of ξ) (npart g)) + Z_of ξ n.val
+      have hmk_ng : QuotientGroup.mk (s := N) (n.val * g) = QuotientGroup.mk (s := N) g :=
+        Cohomology.MixedGauge.quotientMap_mul_N N n g
+      have hnp_ng : npart (n.val * g) = n * npart g :=
+        Cohomology.MixedGauge.componentN_mul_N N n g
+      rw [hmk_ng, hnp_ng, hZ_on_N ξ n,
+        (mem_cocycles₁_iff (z_of ξ)).mp (z_of ξ).prop n (npart g)]
+      have hρc : (Rep.res N.subtype A).ρ n ((z_of ξ) (npart g)) =
+          A.ρ n.val ((z_of ξ) (npart g)) := rfl
+      have hmul_val : A.ρ (n * npart g).val = A.ρ n.val * A.ρ (npart g).val :=
+        A.ρ.map_mul n.val (npart g).val
+      rw [hρc, hmul_val, Module.End.mul_apply, map_add]
       abel
-    have hZ1_2 : A.ρ g₁ (Z_of ξ g₂) + Z_of ξ g₁ =
-        A.ρ (n₁ * n₂').val (A.ρ s₁ (b_of ξ q₂) + b_of ξ q₁) + (z_of ξ) (n₁ * n₂') := by
-      have hρ_g₁ : A.ρ g₁ = A.ρ n₁.val * A.ρ s₁ := by
-        rw [← hnpart_mul g₁, map_mul]
-      change A.ρ g₁ (A.ρ n₂.val (b_of ξ q₂) + (z_of ξ) n₂) +
-          (A.ρ n₁.val (b_of ξ q₁) + (z_of ξ) n₁) = _
-      rw [hρ_g₁, Module.End.mul_apply, map_add, map_add]
-      have hs₁_n₂ : A.ρ s₁ (A.ρ n₂.val (b_of ξ q₂)) = A.ρ n₂'.val (A.ρ s₁ (b_of ξ q₂)) := by
-        rw [← Module.End.mul_apply, ← map_mul, ← Module.End.mul_apply, ← map_mul]
-        have heq_g : s₁ * n₂.val = n₂'.val * s₁ := by
-          change s₁ * n₂.val = (s₁ * n₂.val * s₁⁻¹) * s₁
-          simp [mul_assoc]
-        rw [heq_g]
-      have hs₁_z : A.ρ s₁ ((z_of ξ) n₂) =
-          (z_of ξ) n₂' + A.ρ n₂'.val (b_of ξ q₁) - b_of ξ q₁ := by
-        have hb' := hb_spec ξ q₁ n₂'
-        rw [hconj_n₂'] at hb'
-        calc A.ρ s₁ ((z_of ξ) n₂)
-            = (A.ρ s₁ ((z_of ξ) n₂) - (z_of ξ) n₂') + (z_of ξ) n₂' := by abel
-          _ = (A.ρ n₂'.val (b_of ξ q₁) - b_of ξ q₁) + (z_of ξ) n₂' := by rw [hb']
-          _ = (z_of ξ) n₂' + A.ρ n₂'.val (b_of ξ q₁) - b_of ξ q₁ := by abel
-      rw [hs₁_n₂, hs₁_z, map_sub, map_add, map_add]
-      have hzc := (mem_cocycles₁_iff (z_of ξ)).mp (z_of ξ).prop n₁ n₂'
-      have hρc : (Rep.res N.subtype A).ρ n₁ ((z_of ξ) n₂') = A.ρ n₁.val ((z_of ξ) n₂') := rfl
-      rw [hzc, hρc]
-      have hmul_val : A.ρ (n₁ * n₂').val = A.ρ n₁.val * A.ρ n₂'.val := A.ρ.map_mul n₁.val n₂'.val
-      rw [hmul_val, Module.End.mul_apply, Module.End.mul_apply]
-      abel
-    rw [hZ12, hZ1_2]
-    change (A.ρ (n₁ * n₂').val (A.ρ m.val (b_of ξ (q₁ * q₂)) + (z_of ξ) m) +
-        (z_of ξ) (n₁ * n₂')) -
-      (A.ρ (n₁ * n₂').val (A.ρ s₁ (b_of ξ q₂) + b_of ξ q₁) + (z_of ξ) (n₁ * n₂')) =
-      A.ρ (n₁ * n₂').val (A.ρ m.val (b_of ξ (q₁ * q₂)) + (z_of ξ) m -
-        A.ρ s₁ (b_of ξ q₂) - b_of ξ q₁)
-    rw [map_sub, map_sub, map_add, map_add]
+    change A.ρ n.val (- Z_of ξ g) - (- Z_of ξ (n.val * g)) + (- Z_of ξ n.val) = 0
+    rw [map_neg, hZ_ng]
     abel
-  have hC_inv (ξ) (q₁ q₂ : G ⧸ N) (n : N) :
-      A.ρ n.val (C_raw ξ q₁ q₂) = C_raw ξ q₁ q₂ := by
-    let s₁ := sec q₁
-    let s₂ := sec q₂
-    let s₁₂ := sec (q₁ * q₂)
-    let m := npart (s₁ * s₂)
-    have hmk_s12 : QuotientGroup.mk (s := N) (s₁ * s₂) = q₁ * q₂ := by
-      rw [QuotientGroup.mk_mul, hsec_mk, hsec_mk]
-    have hm_mul : m.val * s₁₂ = s₁ * s₂ := by
-      have h := hnpart_mul (s₁ * s₂)
-      rwa [hmk_s12] at h
-    let n_m : N := conjGroupHom N m.val n
-    let n_1 : N := conjGroupHom N s₁ n
-    let n_12 : N := conjGroupHom N s₁₂ n_m
-    have hn_12_eq : n_12 = conjGroupHom N s₂ n_1 := by
+  have hR_sec (ξ) (q : G ⧸ N) (n : N) : c_of ξ (sec q, n.val) = 0 := by
+    let s := sec q
+    let n' : N := ⟨s * n.val * s⁻¹, by
+      simpa using Subgroup.Normal.conj_mem' ‹_› n.val n.prop s⁻¹⟩
+    have hsn : s * n.val = n'.val * s := by dsimp [n']; group
+    have hconj : conjGroupHom N s n' = n := by
       ext
-      change s₁₂⁻¹ * (m.val⁻¹ * n.val * m.val) * s₁₂ = s₂⁻¹ * (s₁⁻¹ * n.val * s₁) * s₂
-      have hms : s₁₂⁻¹ * m.val⁻¹ = (m.val * s₁₂)⁻¹ := (mul_inv_rev m.val s₁₂).symm
-      calc s₁₂⁻¹ * (m.val⁻¹ * n.val * m.val) * s₁₂
-          = (s₁₂⁻¹ * m.val⁻¹) * n.val * (m.val * s₁₂) := by group
-        _ = (s₁ * s₂)⁻¹ * n.val * (s₁ * s₂) := by rw [hms, hm_mul]
-        _ = s₂⁻¹ * (s₁⁻¹ * n.val * s₁) * s₂ := by group
-    have hcomm_m : m * n_m = n * m := by
-      ext
-      change m.val * (m.val⁻¹ * n.val * m.val) = n.val * m.val
-      rw [← mul_assoc, mul_inv_cancel_left]
-    have ez₁ := (mem_cocycles₁_iff (z_of ξ)).mp (z_of ξ).prop m n_m
-    have ez₂ := (mem_cocycles₁_iff (z_of ξ)).mp (z_of ξ).prop n m
-    rw [hcomm_m] at ez₁
-    have hz_diff : A.ρ n.val ((z_of ξ) m) - (z_of ξ) m =
-        A.ρ m.val ((z_of ξ) n_m) - (z_of ξ) n := by
-      have heq : A.ρ m.val ((z_of ξ) n_m) + (z_of ξ) m = A.ρ n.val ((z_of ξ) m) + (z_of ξ) n :=
-        ez₁.symm.trans ez₂
-      calc A.ρ n.val ((z_of ξ) m) - (z_of ξ) m
-          = (A.ρ n.val ((z_of ξ) m) + (z_of ξ) n) - (z_of ξ) m - (z_of ξ) n := by abel
-        _ = (A.ρ m.val ((z_of ξ) n_m) + (z_of ξ) m) - (z_of ξ) m - (z_of ξ) n := by rw [← heq]
-        _ = A.ρ m.val ((z_of ξ) n_m) - (z_of ξ) n := by abel
-    have hterm_b12 : A.ρ n.val (A.ρ m.val (b_of ξ (q₁ * q₂))) - A.ρ m.val (b_of ξ (q₁ * q₂)) =
-        A.ρ (s₁ * s₂) ((z_of ξ) n_12) - A.ρ m.val ((z_of ξ) n_m) := by
-      have hnm : n.val * m.val = m.val * n_m.val := by
-        have h : m.val * (m.val⁻¹ * n.val * m.val) = n.val * m.val := by group
-        exact h.symm
-      calc A.ρ n.val (A.ρ m.val (b_of ξ (q₁ * q₂))) - A.ρ m.val (b_of ξ (q₁ * q₂))
-          = A.ρ (n.val * m.val) (b_of ξ (q₁ * q₂)) - A.ρ m.val (b_of ξ (q₁ * q₂)) := by
-              rw [← Module.End.mul_apply, ← map_mul]
-        _ = A.ρ m.val (A.ρ n_m.val (b_of ξ (q₁ * q₂)) - b_of ξ (q₁ * q₂)) := by
-              rw [hnm, map_sub, ← Module.End.mul_apply, ← map_mul]
-        _ = A.ρ m.val (A.ρ s₁₂ ((z_of ξ) n_12) - (z_of ξ) n_m) := by
-              rw [← hb_spec ξ (q₁ * q₂) n_m]
-        _ = A.ρ (m.val * s₁₂) ((z_of ξ) n_12) - A.ρ m.val ((z_of ξ) n_m) := by
-              rw [map_sub, ← Module.End.mul_apply, ← map_mul]
-        _ = A.ρ (s₁ * s₂) ((z_of ξ) n_12) - A.ρ m.val ((z_of ξ) n_m) := by rw [hm_mul]
-    have hterm_b2 : A.ρ n.val (A.ρ s₁ (b_of ξ q₂)) - A.ρ s₁ (b_of ξ q₂) =
-        A.ρ (s₁ * s₂) ((z_of ξ) n_12) - A.ρ s₁ ((z_of ξ) n_1) := by
-      have hns₁ : n.val * s₁ = s₁ * n_1.val := by
-        change n.val * s₁ = s₁ * (s₁⁻¹ * n.val * s₁)
-        rw [← mul_assoc, mul_inv_cancel_left]
-      calc A.ρ n.val (A.ρ s₁ (b_of ξ q₂)) - A.ρ s₁ (b_of ξ q₂)
-          = A.ρ (n.val * s₁) (b_of ξ q₂) - A.ρ s₁ (b_of ξ q₂) := by
-              rw [map_mul, Module.End.mul_apply]
-        _ = A.ρ s₁ (A.ρ n_1.val (b_of ξ q₂) - b_of ξ q₂) := by
-              rw [hns₁, map_mul, Module.End.mul_apply, map_sub]
-        _ = A.ρ s₁ (A.ρ s₂ ((z_of ξ) (conjGroupHom N s₂ n_1)) - (z_of ξ) n_1) := by
-              rw [← hb_spec ξ q₂ n_1]
-        _ = A.ρ (s₁ * s₂) ((z_of ξ) n_12) - A.ρ s₁ ((z_of ξ) n_1) := by
-              rw [← hn_12_eq, map_sub, map_mul, Module.End.mul_apply]
-    have hterm_b1 : A.ρ n.val (b_of ξ q₁) - b_of ξ q₁ =
-        A.ρ s₁ ((z_of ξ) n_1) - (z_of ξ) n := (hb_spec ξ q₁ n).symm
-    apply sub_eq_zero.mp
-    change A.ρ n.val (A.ρ m.val (b_of ξ (q₁ * q₂)) + (z_of ξ) m -
-        A.ρ s₁ (b_of ξ q₂) - b_of ξ q₁) -
-      (A.ρ m.val (b_of ξ (q₁ * q₂)) + (z_of ξ) m - A.ρ s₁ (b_of ξ q₂) - b_of ξ q₁) = 0
-    rw [map_sub, map_sub, map_add]
-    calc (A.ρ n.val (A.ρ m.val (b_of ξ (q₁ * q₂))) + A.ρ n.val ((z_of ξ) m) -
-          A.ρ n.val (A.ρ s₁ (b_of ξ q₂)) - A.ρ n.val (b_of ξ q₁)) -
-        (A.ρ m.val (b_of ξ (q₁ * q₂)) + (z_of ξ) m - A.ρ s₁ (b_of ξ q₂) - b_of ξ q₁)
-        = (A.ρ n.val (A.ρ m.val (b_of ξ (q₁ * q₂))) - A.ρ m.val (b_of ξ (q₁ * q₂))) +
-          (A.ρ n.val ((z_of ξ) m) - (z_of ξ) m) -
-          (A.ρ n.val (A.ρ s₁ (b_of ξ q₂)) - A.ρ s₁ (b_of ξ q₂)) -
-          (A.ρ n.val (b_of ξ q₁) - b_of ξ q₁) := by abel
-      _ = 0 := by rw [hterm_b12, hz_diff, hterm_b2, hterm_b1]; abel
+      change s⁻¹ * (s * n.val * s⁻¹) * s = n.val
+      group
+    have hZ_s : Z_of ξ s = b_of ξ q := by
+      change A.ρ (npart (sec q)).val (b_of ξ (QuotientGroup.mk (s := N) (sec q))) +
+          (z_of ξ) (npart (sec q)) = b_of ξ q
+      have hnp_s : npart (sec q) = 1 := Cohomology.MixedGauge.componentN_sectionRep N q
+      rw [hnp_s, hsec_mk q, cocycles₁_map_one, add_zero]
+      change A.ρ (1 : G) (b_of ξ q) = b_of ξ q
+      rw [map_one, Module.End.one_apply]
+    have hZ_sn : Z_of ξ (s * n.val) = A.ρ n'.val (b_of ξ q) + (z_of ξ) n' := by
+      rw [hsn]
+      change A.ρ (npart (n'.val * sec q)).val
+          (b_of ξ (QuotientGroup.mk (s := N) (n'.val * sec q))) +
+          (z_of ξ) (npart (n'.val * sec q)) = _
+      have hmk_ns : QuotientGroup.mk (s := N) (n'.val * sec q) = q :=
+        (Cohomology.MixedGauge.quotientMap_mul_N N n' (sec q)).trans (hsec_mk q)
+      have hnp_ns : npart (n'.val * sec q) = n' := by
+        rw [show npart (n'.val * sec q) = n' * npart (sec q) from
+          Cohomology.MixedGauge.componentN_mul_N N n' (sec q),
+          show npart (sec q) = 1 from Cohomology.MixedGauge.componentN_sectionRep N q, mul_one]
+      rw [hmk_ns, hnp_ns]
+    have hb' := hb_spec ξ q n'
+    rw [hconj] at hb'
+    change A.ρ s (- Z_of ξ n.val) - (- Z_of ξ (s * n.val)) + (- Z_of ξ s) = 0
+    rw [map_neg, hZ_on_N ξ n, hZ_sn, hZ_s]
+    calc - A.ρ s ((z_of ξ) n) - (- (A.ρ n'.val (b_of ξ q) + (z_of ξ) n')) + (- b_of ξ q)
+        = (A.ρ n'.val (b_of ξ q) - b_of ξ q) - (A.ρ s ((z_of ξ) n) - (z_of ξ) n') := by abel
+      _ = 0 := sub_eq_zero.mpr hb'.symm
+  have hR (ξ) (g : G) (n : N) : c_of ξ (g, n.val) = 0 := by
+    let q := QuotientGroup.mk (s := N) g
+    let t := npart g
+    have hh := hc_of ξ t.val (sec q) n.val
+    rw [hL ξ t (sec q), hL ξ t (sec q * n.val), hR_sec ξ q n,
+      add_zero, smul_zero, add_zero, hnpart_mul g] at hh
+    exact hh
+  have hdesc (ξ) :=
+    Cohomology.QuotientDescent.mixed_zero_quotient_factor N (c_of ξ) (hc_of ξ) (hL ξ) (hR ξ)
+  let d_of (ξ) : (G ⧸ N) × (G ⧸ N) → A := (hdesc ξ).choose
+  have hd_fact (ξ) : ∀ g h : G,
+      d_of ξ (Cohomology.MixedGauge.quotientMap N g, Cohomology.MixedGauge.quotientMap N h) =
+        c_of ξ (g, h) :=
+    (hdesc ξ).choose_spec.1
+  have hd_fix (ξ) : ∀ (n : N) (x y : G ⧸ N), A.ρ n.val (d_of ξ (x, y)) = d_of ξ (x, y) :=
+    (hdesc ξ).choose_spec.2.1
   let Φ (ξ : nativeRestrictionInvariants A N ⧸ (nativeRestrictionToInvariants A hA N).range)
       (qq : (G ⧸ N) × (G ⧸ N)) : A.quotientToInvariants N :=
-    ⟨C_raw ξ qq.1 qq.2, fun n => hC_inv ξ qq.1 qq.2 n⟩
+    ⟨d_of ξ qq, fun n => hd_fix ξ n qq.1 qq.2⟩
   refine ⟨Φ, fun ξ₁ ξ₂ hΦ => ?_⟩
   let W : G → A := fun g => Z_of ξ₁ g - Z_of ξ₂ g
   have hW_coc : W ∈ cocycles₁ A := by
     rw [mem_cocycles₁_iff]
     intro g₁ g₂
-    let q₁ := QuotientGroup.mk (s := N) g₁
-    let q₂ := QuotientGroup.mk (s := N) g₂
-    let n_act : N := ⟨(npart g₁).val * (sec q₁ * (npart g₂).val * (sec q₁)⁻¹),
-      N.mul_mem (npart g₁).prop
-        (by simpa using Subgroup.Normal.conj_mem' ‹_› (npart g₂).val (npart g₂).prop (sec q₁)⁻¹)⟩
-    have hd₁ : Z_of ξ₁ (g₁ * g₂) - (A.ρ g₁ (Z_of ξ₁ g₂) + Z_of ξ₁ g₁) = C_raw ξ₁ q₁ q₂ :=
-      (hZ_defect_mul ξ₁ g₁ g₂).trans (hC_inv ξ₁ q₁ q₂ n_act)
-    have hd₂ : Z_of ξ₂ (g₁ * g₂) - (A.ρ g₁ (Z_of ξ₂ g₂) + Z_of ξ₂ g₁) = C_raw ξ₂ q₁ q₂ :=
-      (hZ_defect_mul ξ₂ g₁ g₂).trans (hC_inv ξ₂ q₁ q₂ n_act)
-    have hC_eq : C_raw ξ₁ q₁ q₂ = C_raw ξ₂ q₁ q₂ :=
-      congrArg Subtype.val (congrFun hΦ (q₁, q₂))
+    have hC_eq : c_of ξ₁ (g₁, g₂) = c_of ξ₂ (g₁, g₂) := by
+      rw [← hd_fact ξ₁ g₁ g₂, ← hd_fact ξ₂ g₁ g₂]
+      exact congrArg Subtype.val (congrFun hΦ
+        (Cohomology.MixedGauge.quotientMap N g₁, Cohomology.MixedGauge.quotientMap N g₂))
+    change A.ρ g₁ (- Z_of ξ₁ g₂) - (- Z_of ξ₁ (g₁ * g₂)) + (- Z_of ξ₁ g₁) =
+      A.ρ g₁ (- Z_of ξ₂ g₂) - (- Z_of ξ₂ (g₁ * g₂)) + (- Z_of ξ₂ g₁) at hC_eq
+    rw [map_neg, map_neg] at hC_eq
     dsimp [W]
     rw [map_sub]
     apply sub_eq_zero.mp
     calc (Z_of ξ₁ (g₁ * g₂) - Z_of ξ₂ (g₁ * g₂)) -
           (A.ρ g₁ (Z_of ξ₁ g₂) - A.ρ g₁ (Z_of ξ₂ g₂) + (Z_of ξ₁ g₁ - Z_of ξ₂ g₁))
-        = (Z_of ξ₁ (g₁ * g₂) - (A.ρ g₁ (Z_of ξ₁ g₂) + Z_of ξ₁ g₁)) -
-          (Z_of ξ₂ (g₁ * g₂) - (A.ρ g₁ (Z_of ξ₂ g₂) + Z_of ξ₂ g₁)) := by abel
-      _ = C_raw ξ₁ q₁ q₂ - C_raw ξ₂ q₁ q₂ := by rw [hd₁, hd₂]
+        = (- A.ρ g₁ (Z_of ξ₁ g₂) - (- Z_of ξ₁ (g₁ * g₂)) + (- Z_of ξ₁ g₁)) -
+          (- A.ρ g₁ (Z_of ξ₂ g₂) - (- Z_of ξ₂ (g₁ * g₂)) + (- Z_of ξ₂ g₁)) := by abel
       _ = 0 := sub_eq_zero.mpr hC_eq
   have hW_lc : IsLocallyConstant W := (hZ_lc ξ₁).sub (hZ_lc ξ₂)
   let cW : continuousClasses A := ⟨H1π A ⟨W, hW_coc⟩, ⟨W, hW_coc⟩, hW_lc, rfl⟩
@@ -2245,11 +2150,7 @@ private theorem subsingleton_primaryQuotientInvariants_of_pGroup {F L : Intermed
   let : Algebra F L := incAlg hFL
   have : IsGalois F L := galoisRel hFL
   let Q := GK F ⧸ GKrel F L
-  have : Finite Q := Finite.of_equiv Gal(L / F) (galRelEquiv hFL).symm.toEquiv
-  have hQ_pg : IsPGroup p Q := by
-    rw [IsPGroup.iff_card] at hpg ⊢
-    obtain ⟨n, hn⟩ := hpg
-    exact ⟨n, (Nat.card_congr (galRelEquiv hFL).toEquiv).trans hn⟩
+  have hQ_pg : IsPGroup p Q := hpg.of_equiv (galRelEquiv hFL).symm
   let M := (primaryPointRep (pointRep W) p).quotientToInvariants (GKrel F L)
   have : Finite M := finite_primaryQuotientInvariants hFL W p
   let : MulAction Q M :=
@@ -2258,21 +2159,20 @@ private theorem subsingleton_primaryQuotientInvariants_of_pGroup {F L : Intermed
       mul_smul := fun q₁ q₂ x => by change M.ρ (q₁ * q₂) x = M.ρ q₁ (M.ρ q₂ x); rw [map_mul]; rfl }
   have cEq_F : (W.toAffine ⁄ F) = W.toAffine := by ext <;> simp
   let e_baseF : BasePoints W ≃+ W.toAffine.Point := affineCurveEqPointEquiv cEq_F
-  have hfix_zero (x : MulAction.fixedPoints Q M) : x = ⟨0, fun _ => map_zero _⟩ := by
-    apply Subtype.ext
-    have hx_all (g : GK F) : (primaryPointRep (pointRep W) p).ρ g x.val.val = x.val.val := by
-      have hq : M.ρ (QuotientGroup.mk g) x.val = x.val := x.prop (QuotientGroup.mk g)
+  have hfix_zero (x : M) (hx : x ∈ MulAction.fixedPoints Q M) : x = 0 := by
+    have hx_all (g : GK F) : (primaryPointRep (pointRep W) p).ρ g x.val = x.val := by
+      have hq : M.ρ (QuotientGroup.mk g) x = x := hx (QuotientGroup.mk g)
       exact congrArg Subtype.val hq
-    have hinv : x.val.val.val ∈ (pointRep W).ρ.invariants :=
+    have hinv : x.val.val ∈ (pointRep W).ρ.invariants :=
       fun g => congrArg Subtype.val (hx_all g)
-    let P_B : BasePoints W := (basePointsEquivInvariants W).symm ⟨x.val.val.val, hinv⟩
-    obtain ⟨k, hk⟩ := mem_primaryPointModule_iff.mp x.val.val.prop
+    let P_B : BasePoints W := (basePointsEquivInvariants W).symm ⟨x.val.val, hinv⟩
+    obtain ⟨k, hk⟩ := mem_primaryPointModule_iff.mp x.val.prop
     have hPB_pk : (p ^ k) • P_B = 0 := by
       apply (basePointsEquivInvariants W).injective
       apply Subtype.ext
       rw [map_nsmul, map_zero]
-      have hsymm := (basePointsEquivInvariants W).apply_symm_apply ⟨x.val.val.val, hinv⟩
-      have hk' : p ^ k • (show GeometricPoints W from x.val.val.val) = 0 := hk
+      have hsymm := (basePointsEquivInvariants W).apply_symm_apply ⟨x.val.val, hinv⟩
+      have hk' : p ^ k • (show GeometricPoints W from x.val.val) = 0 := hk
       change p ^ k • (basePointsEquivInvariants W P_B).val = 0
       rwa [congrArg Subtype.val hsymm]
     have hPF_pk : (p ^ k) • e_baseF P_B = 0 := by
@@ -2280,34 +2180,30 @@ private theorem subsingleton_primaryQuotientInvariants_of_pGroup {F L : Intermed
     have hPF0 : e_baseF P_B = 0 :=
       pow_nsmul_eq_zero_imp_eq_zero hWF k (e_baseF P_B) hPF_pk
     have hPB0 : P_B = 0 := e_baseF.injective (hPF0.trans (map_zero e_baseF).symm)
-    have hval0 : x.val.val.val = 0 := by
+    have hval0 : x.val.val = 0 := by
       have hsymm := congrArg Subtype.val
-        ((basePointsEquivInvariants W).apply_symm_apply ⟨x.val.val.val, hinv⟩)
-      change (basePointsEquivInvariants W P_B).val = x.val.val.val at hsymm
+        ((basePointsEquivInvariants W).apply_symm_apply ⟨x.val.val, hinv⟩)
+      change (basePointsEquivInvariants W P_B).val = x.val.val at hsymm
       rw [hPB0, map_zero] at hsymm
       exact hsymm.symm
     exact Subtype.ext (Subtype.ext hval0)
-  have hfix_card : Nat.card (MulAction.fixedPoints Q M) = 1 := by
-    let : Unique (MulAction.fixedPoints Q M) :=
-      { default := ⟨0, fun _ => map_zero _⟩
-        uniq := hfix_zero }
-    exact Nat.card_unique
-  have hmod := IsPGroup.card_modEq_card_fixedPoints hQ_pg M
-  rw [hfix_card] at hmod
+  by_contra hnot_sub
+  rw [not_subsingleton_iff_nontrivial] at hnot_sub
+  obtain ⟨x₁, x₂, hx12⟩ := hnot_sub
+  have : Nontrivial (Multiplicative M) :=
+    ⟨⟨Multiplicative.ofAdd x₁, Multiplicative.ofAdd x₂,
+      fun h => hx12 (Multiplicative.ofAdd.injective h)⟩⟩
   have hM_pg : IsPGroup p (Multiplicative M) := fun x => by
     obtain ⟨k, hk⟩ := mem_primaryPointModule_iff.mp (Multiplicative.toAdd x).val.prop
     exact ⟨k, Multiplicative.toAdd.injective (Subtype.ext (Subtype.ext hk))⟩
-  obtain ⟨n, hn_dvd⟩ := isPGroup_iff_card_dvd_pow.mp hM_pg
-  change Nat.card M ∣ p ^ n at hn_dvd
-  obtain ⟨k, _, hcard_eq⟩ := (Nat.dvd_prime_pow (Fact.out : p.Prime)).mp hn_dvd
-  have hcard1 : Nat.card M = 1 := by
-    rcases k with _ | k
-    · simpa using hcard_eq
-    · exfalso
-      have hp_dvd : p ∣ Nat.card M := hcard_eq ▸ dvd_mul_of_dvd_right dvd_rfl (p ^ k)
-      have h01 : 0 ≡ 1 [MOD p] := (Nat.modEq_zero_iff_dvd.mpr hp_dvd).symm.trans hmod
-      exact (Fact.out : p.Prime).not_dvd_one (Nat.modEq_zero_iff_dvd.mp h01.symm)
-  exact (Nat.card_eq_one_iff_unique.mp hcard1).1
+  obtain ⟨n, hn_pos, hcard_M⟩ := hM_pg.nontrivial_iff_card.mp inferInstance
+  have hp_dvd : p ∣ Nat.card M := by
+    rw [← Nat.card_congr Multiplicative.toAdd, hcard_M]
+    exact dvd_pow_self p hn_pos.ne'
+  obtain ⟨b, hb_fix, h0_ne_b⟩ :=
+    hQ_pg.exists_fixed_point_of_prime_dvd_card_of_fixed_point M hp_dvd
+      (a := (0 : M)) (fun _ => map_zero _)
+  exact h0_ne_b (hfix_zero b hb_fix).symm
 
 /-- **Unconditional finiteness of the `p`-primary Selmer restriction kernel** across any finite
 Galois extension `L / F` of number fields. -/
