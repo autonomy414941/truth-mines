@@ -159,11 +159,10 @@ global multiplicity-one theorem.
 
 ## Unramified Casselman–Shalika
 
-[The all-rank finite-place formula](Whittaker/Spherical/CasselmanShalika.lean)
-evaluates the spherical Whittaker function normalized by the open-cell Haar
-integral, including repeated parameters and off-chamber vanishing. See
-[Casselman–Shalika, Theorem 5.4](https://numdam.org/item/CM_1980__41_2_207_0.pdf#page=22)
-and [Lemma 5.1](https://numdam.org/item/CM_1980__41_2_207_0.pdf#page=19).
+[Casselman–Shalika](Whittaker/Spherical/CasselmanShalika.lean) proves the
+Haar-normalized formula at every finite place and positive rank, including
+repeated parameters and off-chamber vanishing
+([Theorem 5.4 and Lemma 5.1](https://numdam.org/item/CM_1980__41_2_207_0.pdf#page=22)).
 
 ## Spherical Godement–Jacquet integral
 

@@ -12,24 +12,25 @@ noncomputable section
 
 namespace TruthMines.Core.NumberTheory.Automorphic.Whittaker
 
-section
-
 open Matrix Set Topology Filter MeasureTheory Representation
+open LinearAlgebra.GeneralLinear Arith Intertwining
 
+variable {K : Type*} [Field K] [NumberField K] {n : ℕ} (v : FinPlace K)
+local notation "Fv" => Place.Completion (Place.fin v)
+local notation "L" => (Fin.revPerm (n := n))
+local notation "w₀" => Gn.perm Fv L
+local notation "μ" => inversionUnipotentHaar v L
+
+section
 
 namespace StableJacquet
 
-open LinearAlgebra.GeneralLinear Arith Intertwining Whittaker.Exhaustion Whittaker.Genericity
+open Whittaker.Exhaustion Whittaker.Genericity
 open Whittaker.HaarIntegral Whittaker.Support Whittaker.SupportFiltration Whittaker.FlagOrbits
 
-variable {K : Type*} [Field K] [NumberField K] {n : ℕ} (v : FinPlace K)
 variable (α : Fin n → ℂˣ)
-local notation "Fv" => Place.Completion (Place.fin v)
 local notation "Vπ" => UnramifiedPrincipalSeriesSpace v α
-local notation "L" => (Fin.revPerm (n := n))
 local notation "U" => inversionUnipotent Fv L
-local notation "w₀" => Gn.perm Fv L
-local notation "μ" => inversionUnipotentHaar v L
 
 theorem integrand_integrableOn (ψ : U →* ℂˣ) (hψ : IsOpen (ψ.ker : Set U))
     (f : Vπ) (m : ℕ) :
@@ -74,34 +75,6 @@ theorem partialIntegral_invariant (ψ : U →* ℂˣ) (hψ : IsOpen (ψ.ker : Se
       · simp [hu,not_congr (hm u)]
     _ = _ := integral_mul_left_eq_self _ _
 
-private theorem eventual_kills_coinvariantKer (ψ : U →* ℂˣ) (hψ : IsOpen (ψ.ker : Set U))
-    (z : Vπ) (hz : z ∈ Coinvariants.ker (twistedSeries v α ψ)) :
-    ∀ᶠ m in atTop, partialIntegral v α ψ hψ m z = 0 := by
-  classical
-  let ρ := twistedSeries v α ψ
-  obtain ⟨S,hS,hzS⟩ := Submodule.mem_span_finite_of_mem_span hz
-  have hgen (s : S) : ∃ a : U, ∃ f : Vπ, s.val = ρ a f - f := by
-    obtain ⟨⟨a,f⟩,he⟩ := hS s.property
-    exact ⟨a,f,he.symm⟩
-  choose a f hdef using hgen
-  have heach : ∀ᶠ m in atTop, ∀ s : S, a s ∈ unipotentLevel v m := by
-    have hall := (Filter.eventually_all_finite (Set.finite_univ : (Set.univ : Set S).Finite)).2
-      (fun s _ => eventually_mem_unipotentLevel v (a s))
-    filter_upwards [hall] with m hm s
-    exact hm s (Set.mem_univ _)
-  filter_upwards [heach] with m hm
-  let I := partialIntegral v α ψ hψ m
-  have hspan : Submodule.span ℂ (S : Set Vπ) ≤ LinearMap.ker I := by
-    apply Submodule.span_le.mpr
-    intro s hs
-    have he : s = ρ (a ⟨s,hs⟩) (f ⟨s,hs⟩)-f ⟨s,hs⟩ := hdef ⟨s,hs⟩
-    have hinv := partialIntegral_invariant v α ψ hψ m (a ⟨s,hs⟩) (hm ⟨s,hs⟩) (f ⟨s,hs⟩)
-    change I s = 0
-    calc
-      I s = I (ρ (a ⟨s,hs⟩) (f ⟨s,hs⟩)-f ⟨s,hs⟩) := congrArg I he
-      _ = 0 := (map_sub I _ _).trans (sub_eq_zero.mpr hinv)
-  exact hspan hzS
-
 private theorem partialIntegral_eventually_openCell (ψ : U →* ℂˣ)
     (hψ : IsOpen (ψ.ker : Set U)) (z : openCellSpace v α) :
     ∀ᶠ m in atTop, partialIntegral v α ψ hψ m z.val = jacquetIntegral v α ψ hψ z := by
@@ -115,13 +88,23 @@ private theorem partialIntegral_eventually_openCell (ψ : U →* ℂˣ)
   exact unipotentLevel_monotone v hm
     (hm₀ ((leftFlag_mem_flagSupport v α z.val (w₀ * u.val⁻¹)).mp hu))
 
+set_option maxHeartbeats 600000 in
 attribute [local irreducible] partialIntegral in
 private theorem partialIntegral_eventually_of_openCellRep (ψ : U →* ℂˣ)
     (hopen : IsOpen (ψ.ker : Set U)) (f : Vπ) (z : openCellSpace v α)
     (hk : f-z.val ∈ Coinvariants.ker (twistedSeries v α ψ)) :
     ∀ᶠ m in atTop, partialIntegral v α ψ hopen m f = jacquetIntegral v α ψ hopen z := by
-  filter_upwards [eventual_kills_coinvariantKer v α ψ hopen (f-z.val) hk,
-    partialIntegral_eventually_openCell v α ψ hopen z] with m hm hm'
+  let ρ := twistedSeries v α ψ
+  let y := f - z.val
+  change y ∈ Coinvariants.ker ρ at hk
+  have hzero : ∀ᶠ m in atTop, partialIntegral v α ψ hopen m y = 0 := by
+    refine eventually_zero_of_mem_coinvariant_ker (v := y) atTop ρ
+      (partialIntegral v α ψ hopen) ?_ ?_
+    · intro a w
+      exact (eventually_mem_unipotentLevel v a).mono fun m hm =>
+        partialIntegral_invariant v α ψ hopen m a hm w
+    · exact hk
+  filter_upwards [hzero, partialIntegral_eventually_openCell v α ψ hopen z] with m hm hm'
   have hp : partialIntegral v α ψ hopen m f = partialIntegral v α ψ hopen m z.val :=
     sub_eq_zero.mp ((map_sub (partialIntegral v α ψ hopen m) f z.val).symm.trans hm)
   exact hp.trans hm'
@@ -169,17 +152,15 @@ section
 
 namespace UniformJacquet
 
-open Arith Matrix Set Topology Filter Representation
-
-variable {K : Type*} [Field K] [NumberField K] {n : ℕ} (v : FinPlace K)
-local notation "Fv" => Place.Completion (Place.fin v)
 local notation "Gv" => FinitePlaceGL n v
 local notation "Kv" => finitePlaceIntegralSubgroup n v
 local notation "X" => Whittaker.FlagGeometry.Flag n Fv
+local notation "Nv" => inversionUnipotent Fv L
+variable {I : Type*} (a : I → (Fin n → ℂˣ))
 
 section UniformSupportPart
 
-open LinearAlgebra.GeneralLinear Arith Whittaker.Support Whittaker.FlagGeometry
+open Whittaker.Support Whittaker.FlagGeometry
 
 section CompactConjugation
 
@@ -207,7 +188,7 @@ theorem exists_openSubgroup_conjugate_inside (H : OpenSubgroup G) (C : Set G) (h
 
 end CompactConjugation
 
-variable {I : Type*} (a : I → (Fin n → ℂˣ)) (f : ∀ i, UnramifiedPrincipalSeriesSpace v (a i))
+variable (f : ∀ i, UnramifiedPrincipalSeriesSpace v (a i))
 
 def compactFamilySupport : Set Kv :=
   {k | ∃ i, value v (a i) k.val (f i) ≠ 0}
@@ -263,13 +244,9 @@ end UniformSupportPart
 
 section UniformBruhatPart
 
-open LinearAlgebra.GeneralLinear Arith Intertwining Whittaker.Exhaustion Whittaker.DoubleCells
+open Whittaker.Exhaustion Whittaker.DoubleCells
 open Whittaker.FlagGeometry Whittaker.FlagOrbits Whittaker.Genericity Whittaker.Support
 open Whittaker.SupportFiltration Whittaker.SmoothAveraging
-
-local notation "Nv" => inversionUnipotent Fv (Fin.revPerm (n := n))
-
-variable {I : Type*} (a : I → (Fin n → ℂˣ))
 
 def UniformRightFixed (f : ∀ i, UnramifiedPrincipalSeriesSpace v (a i)) : Prop :=
   ∃ H : OpenSubgroup Gv, ∀ i x, x ∈ H → unramifiedPrincipalSeries v (a i) x (f i) = f i
@@ -377,19 +354,11 @@ end UniformBruhatPart
 
 section UniformStabilityPart
 
-open MeasureTheory
-
-open LinearAlgebra.GeneralLinear Arith Intertwining Whittaker.DoubleCells Whittaker.Exhaustion
+open Whittaker.Exhaustion Whittaker.DoubleCells
 open Whittaker.FlagGeometry Whittaker.FlagOrbits Whittaker.FreeOpenOrbit Whittaker.Genericity
 open Whittaker.Support Whittaker.SupportFiltration Whittaker.StableJacquet Whittaker.HaarIntegral
 
-local notation "L" => (Fin.revPerm (n := n))
-local notation "Nv" => inversionUnipotent Fv L
 local notation "Cv" => flagCell (F := Fv) L
-local notation "μ" => inversionUnipotentHaar v L
-local notation "w₀" => Gn.perm Fv L
-
-variable {I : Type*} (a : I → (Fin n → ℂˣ))
 
 /-- A common open right level gives a uniform Jacquet cutoff. -/
 theorem uniform_stabilization (ψ : Nv →* ℂˣ) (hψ : SmoothGeneric ψ)

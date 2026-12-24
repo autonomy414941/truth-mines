@@ -13,12 +13,14 @@ noncomputable section
 
 namespace TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.CasselmanAlgebra
 
+open Set Polynomial
+open scoped BigOperators Polynomial
+open Intertwining.Smooth (RationalOn descentExponents descentExponents_strictAnti
+  parameterCurveComplex parameterCurveComplex_ratio_eq puncturedDisk_infinite)
+
+variable {n : ℕ}
+
 section
-
-open Set
-open TruthMines.Core.NumberTheory.Automorphic.Intertwining.Smooth (RationalOn)
-open scoped BigOperators
-
 
 variable {ι : Type*} [DecidableEq ι]
 
@@ -90,13 +92,6 @@ theorem eq_zero_of_unit_circle [Fintype ι] {f : (ι → ℂ) → ℂ} (hf : Has
 end
 
 section
-
-open Polynomial
-open TruthMines.Core.NumberTheory.Automorphic.Intertwining.Smooth (descentExponents RationalOn parameterCurveComplex)
-open scoped BigOperators Polynomial
-
-
-variable {n : ℕ}
 
 abbrev Exponent (n : ℕ) := Fin n → ℤ
 
@@ -244,9 +239,6 @@ section
 
 section RootSeparationPart
 
-open Set Polynomial
-open scoped Polynomial
-
 private theorem eval_reflect_eq (N : ℕ) (Q : ℂ[X]) (hN : Q.natDegree ≤ N)
     {t : ℂ} (ht : t ≠ 0) : (Q.reflect N).eval t = Q.eval t⁻¹ * t^N := by
   let : Invertible (t⁻¹) := invertibleOfNonzero (inv_ne_zero ht)
@@ -322,12 +314,6 @@ theorem equality_of_reciprocal_relation (A B P Q : ℂ[X]) (D : ℕ)
 end RootSeparationPart
 
 section WeylLinesPart
-
-open Set
-open TruthMines.Core.NumberTheory.Automorphic.Intertwining.Smooth (puncturedDisk_infinite RationalOn)
-open scoped BigOperators
-
-variable {n : ℕ}
 
 theorem mem_positiveRootPairs {p : Fin n × Fin n} : p ∈ positiveRootPairs n ↔ p.1 < p.2 := by
   simp [positiveRootPairs]
@@ -449,12 +435,6 @@ theorem quotient_invariant_of_simple (c : ℂ) (hc : ‖c‖ < 1) (F : (Fin n �
 end WeylLinesPart
 
 section FactorizationPart
-
-open Polynomial Set
-open TruthMines.Core.NumberTheory.Automorphic.Intertwining.Smooth (descentExponents descentExponents_strictAnti RationalOn parameterCurveComplex parameterCurveComplex_ratio_eq)
-open scoped BigOperators Polynomial
-
-variable {n : ℕ}
 
 def width (p : Fin n × Fin n) : ℕ := p.2.val-p.1.val
 

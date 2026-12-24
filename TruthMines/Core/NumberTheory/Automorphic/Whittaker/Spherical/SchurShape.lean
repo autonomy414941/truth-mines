@@ -22,14 +22,12 @@ variable (α : Fin n → ℂˣ)
 local notation "Fv" => Place.Completion (Place.fin v)
 local notation "Nv" => inversionUnipotent Fv (Fin.revPerm (n := n))
 
+section MinusculePart
+
+open Matrix Set Topology Filter Representation RankinSelberg
+open LinearAlgebra.GeneralLinear Minuscule Whittaker.Genericity
+
 section
-
-open Matrix Set Topology Filter Representation
-
-open RankinSelberg
-
-open LinearAlgebra.GeneralLinear Arith Minuscule Intertwining Whittaker.Exhaustion
-open Whittaker.Genericity
 
 local notation "π" => (v.uniformizer : Fv)
 local notation "Gv" => FinitePlaceGL n v
@@ -149,12 +147,6 @@ end
 
 section
 
-open Matrix Set Topology Filter Representation
-
-open RankinSelberg
-
-open LinearAlgebra.GeneralLinear Arith Minuscule Intertwining Whittaker.Genericity
-
 def torusHalf (m : Fin n → ℤ) : ℂ :=
   (borelHalfModulus v n (diagonalInBorel (torusUnits v m)) : ℂ)
 
@@ -259,7 +251,11 @@ theorem minusculeWhittaker_pieri (ψ : Nv →* ℂˣ) (hψ : IsConductorZero v �
 
 end
 
+end MinusculePart
+
 section
+
+open Intertwining.Smooth (descentExponents)
 
 section SchurTriangularPart
 
@@ -464,7 +460,6 @@ end SchurCharacterPart
 
 section AlternantPart
 
-open TruthMines.Core.NumberTheory.Automorphic.Intertwining.Smooth (descentExponents)
 open Matrix
 
 def alternantMatrix (m : Fin n → ℤ) : Matrix (Fin n) (Fin n) ℂ :=
@@ -570,8 +565,6 @@ theorem centeredAlternant_add_eq_zero_of_ascent (m : Fin n → ℤ) (hm : Antito
 end AlternantPart
 
 section SchurShapePart
-
-open TruthMines.Core.NumberTheory.Automorphic.Intertwining.Smooth (descentExponents)
 
 open Arith Intertwining Whittaker.Genericity Matrix CasselmanAlgebra
 
