@@ -272,22 +272,27 @@ coboundary into one for the inertia element. The inertia lemma of
   unramified at every finite place above a prime outside `s`.
 
 [Selmer/TrivialCoefficients.lean](Selmer/TrivialCoefficients.lean) counts
-unramified classes with trivial coefficients. Let `G_K` act trivially on a
-finite module `A` killed by `n`, and let `C` be the number of characters
-`χ` with `χ^n = 1` unramified at every finite place above a prime outside
-`s`:
+unramified classes whose coefficients are trivialized by a finite extension.
+Let `K ≤ L` be number fields, let `G_K` act on a finite module `A` through a
+locally constant action that is trivial on `G_L`, and let `C_L` be the number
+of characters `χ` of `L` with `χ^n = 1` unramified at every finite place
+above a prime outside `s`:
 
-- `card_unramifiedOutside_le_of_injective`: for an embedding
-  `A ↪ (ℤ/n)^ι`, the classes of `unramifiedOutside A s` are at most
-  `C^#ι`;
+- `card_unramifiedOutside_le_of_le`: for an embedding `A ↪ (ℤ/n)^ι`, the
+  classes of `unramifiedOutside A s` are at most
+  `#A^([G_K : G_L] - 1) · C_L^#ι`;
+- `card_unramifiedOutside_le_of_injective`: the case `L = K`, the bound
+  `C_K^#ι` when `G_K` acts trivially;
 - `exists_injective_pi_zmod`: if `#A ≤ p^d` for the least prime factor `p`
-  of `n`, such an embedding exists with `#ι ≤ d`;
-- `card_unramifiedOutside_le_of_trivial`: the classes are at most `C^d`
-  whenever `#A ≤ p^d`.
+  of `n` (`p = 1` for `n = 1`) and `n` kills `A`, such an embedding exists
+  with `#ι ≤ d`.
 
-A cocycle with trivial coefficients is a homomorphism, and its coordinates
-under the embedding are characters of exponent `n`, composed with a
-primitive `n`-th root of unity in `ℚ̄`.
+Restricted to `G_L`, a cocycle is a homomorphism, and its coordinates under
+the embedding, composed with a primitive `n`-th root of unity in `ℚ̄`, are
+characters of `L` of exponent `n`; they are unramified outside `s` since
+inertia of `L` at an embedding lies in inertia of `K`. Two classes with the
+same characters have cocycles that agree on `G_L`, so they are determined by
+the values on representatives of the nontrivial cosets of `G_L` in `G_K`.
 
 [Selmer/RationalTorsionBound.lean](Selmer/RationalTorsionBound.lean) bounds
 `Sel_n(W/F)` when `F` contains a primitive `n`-th root of unity and every
@@ -295,7 +300,7 @@ geometric `n`-torsion point of `W` is rational. Let `s` be a finite set of
 primes that contains the prime divisors of `n` and the primes below the
 finite places where the equation is not integral with unit discriminant, let
 `S` be the set of primes of `𝓞 F` above `s`, and let `#W(F)[n] ≤ p^d` for the
-least prime factor `p` of `n`:
+least prime factor `p` of `n` (`p = 1` for `n = 1`):
 
 - `card_wTorsion_eq_of_rational`: `#W[n] = #W(F)[n]`;
 - `card_pointSelmerN_le_of_injective`: `#Sel_n(W/F) ≤ #F⟮S, n⟯^#ι` for
@@ -306,11 +311,15 @@ least prime factor `p` of `n`:
   `n^rank W(F) · #W(F)[n] · #Ш(W/F)[n] ≤ (n^(#S + r_F + 1) · #Cl(F)[n])^d`.
 
 The root of unity is a hypothesis; the Weil pairing, which would supply it,
-is not used. Core does not prove `#W[n] = n²`, so `d` is not expressed in
-terms of `n` alone. For prime `n = p`, `#W(F)[p] ≤ p²` gives the exponent `2`
-of Silverman's Exercise 8.1; for composite `n`, `#W(F)[n] = n²` only gives
-`d ≥ 2 · log_p n`, and `card_pointSelmerN_le_of_injective` gives the exponent
-`2` once an embedding `W[n] ↪ (ℤ/n)²` is available.
+is not used. The factor `n^rank` bounds the rank only for `n ≥ 2`. Core does
+not prove `#W[n] = n²`, so `d` is not expressed in terms of `n` alone. For
+prime `n = p` and `#W(F)[p] ≤ p²`, the case `d = 2` is Silverman's
+Exercise 8.1, whose set of places consists of the infinite places, counted
+here by `r_F + 1`, the places of bad reduction and the places above `p`; the
+finite places are counted here by `S`, which contains the last two. For
+composite `n`, `#W(F)[n] = n²` only gives `d ≥ 2 · log_p n`, and
+`card_pointSelmerN_le_of_injective` gives the exponent `2` once an embedding
+`W[n] ↪ (ℤ/n)²` is available.
 
 [Selmer/DivisionFieldBound.lean](Selmer/DivisionFieldBound.lean) removes
 both hypotheses by working over a number field `L ⊇ F` that contains a
@@ -318,27 +327,18 @@ primitive `n`-th root of unity and over which `G_L` fixes `W[n]`. Let `S_L`
 be the set of primes of `𝓞 L` above `s`, and let `#W[n] ≤ p^d` for the least
 prime factor `p` of `n`:
 
-- `card_unramifiedOutside_le_of_le`: if `G_L ≤ G_K` acts trivially on a
-  finite `G_K`-module `A` with an embedding `A ↪ (ℤ/n)^ι`, the classes of
-  `unramifiedOutside A s` are at most `#A^[G_K : G_L] · C_L^#ι`, where `C_L`
-  counts the characters of `L` with `χ^n = 1` unramified outside `s`;
 - `exists_le_trivializing`: such a field `L` exists for every curve and
   every `n`;
 - `card_pointSelmerN_le_of_le` and `card_pointSelmerN_le_of_le_pow`:
-  `#Sel_n(W/F) ≤ #W[n]^[G_F : G_L] · #L⟮S_L, n⟯^d` and
+  `#Sel_n(W/F) ≤ #W[n]^([L : F] - 1) · #L⟮S_L, n⟯^d` and
   `#L⟮S_L, n⟯ ≤ n^(#S_L + r_L + 1) · #Cl(L)[n]`;
 - `pow_finrank_mul_card_mul_card_pointShaN_le_of_le`: the same bound for
-  `n^rank W(F) · #W(F)[n] · #Ш(W/F)[n]`;
-- `exists_card_pointSelmerN_le`: for every elliptic curve over `F` and every
-  `n`, some number field `L ⊇ F` gives the bound for `#Sel_n(W/F)`.
+  `n^rank W(F) · #W(F)[n] · #Ш(W/F)[n]`.
 
-Here `[G_F : G_L] = [L : F]` (`index_GKrel`). Restricted to `G_L`, a Selmer
-cocycle is a homomorphism whose coordinates are characters of `L` unramified
-outside `s`, since inertia of `L` at an embedding lies in inertia of `F`.
-Two classes with the same characters have cocycles that agree on `G_L`, and
-such cocycles are determined by their values on representatives of
-`G_F / G_L`. The field `L` is the fixed field of an open subgroup
-(`exists_GKrel_eq`) and is not constructed explicitly.
+The degree `[L : F]` appears as the index `[G_F : G_L]` (`index_GKrel`). For
+`L = F` the bound is that of `card_pointSelmerN_le`. The classes are counted
+by `card_unramifiedOutside_le_of_le`. The field `L` is the fixed field of an
+open subgroup (`exists_GKrel_eq`) and is not constructed explicitly.
 
 [Selmer/TwoSelmerBound.lean](Selmer/TwoSelmerBound.lean) bounds the
 2-Selmer group of a split model `y² = (x - e₁)(x - e₂)(x - e₃)` over `F`.
@@ -362,8 +362,10 @@ No computation of generators or of the torsion subgroup, no bound for
 `Sel_n(W/F)` in terms of `F` alone when the `n`-th roots of unity or the
 `n`-torsion points are not rational over `F` (the general bound is stated
 over a field `L` that trivializes `W[n]`, which is not constructed
-explicitly), no proof of `#W[n] = n²` or of the Weil pairing, no rank bound
-in terms of the places of bad reduction, no finiteness of the whole
+explicitly, and its factor `#W[n]^([L : F] - 1)` is weaker than what
+inflation–restriction gives), no proof of `#W[n] = n²` or of the Weil
+pairing, no rank bound in terms of the places of bad reduction, no
+finiteness of the whole
 Tate–Shafarevich group, and no identification of the descent image of
 `MordellWeil/SplitModel.lean` with the Core 2-Selmer group is claimed.
 

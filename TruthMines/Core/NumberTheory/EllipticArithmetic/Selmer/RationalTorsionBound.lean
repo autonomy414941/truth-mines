@@ -12,23 +12,31 @@ that `F` contains a primitive `n`-th root of unity and that every geometric `n`-
 `W` is defined over `F`. Let `s` be a finite set of rational primes containing the prime divisors
 of `n` and the primes below the finite places where the given equation does not have integral
 coefficients and unit discriminant, and let `S` be the set of primes of `𝓞 F` above `s`. Let `p`
-be the least prime factor of `n`. If `#W(F)[n] ≤ p ^ d`, this file proves
+be the least prime factor of `n`, with `p = 1` for `n = 1`. If `#W(F)[n] ≤ p ^ d`, this file
+proves
 
 `#Sel_n(W/F) ≤ #F⟮S, n⟯ ^ d ≤ (n ^ (#S + r_F + 1) · #Cl(F)[n]) ^ d`,
 
 `n ^ rank W(F) · #W(F)[n] · #Ш(W/F)[n] ≤ (n ^ (#S + r_F + 1) · #Cl(F)[n]) ^ d`,
 
-where `r_F` is the unit rank of `F`. The root of unity is a hypothesis: the Weil pairing, which
-would provide it, is not used.
+where `r_F` is the unit rank of `F`, so that `r_F + 1` is the number of infinite places of `F`.
+The root of unity is a hypothesis: the Weil pairing, which would provide it, is not used. The
+factor `n ^ rank W(F)` bounds the rank only for `n ≥ 2`.
 
 ## Relation to the literature
 
-Silverman's Exercise 8.1 states `rank_{ℤ/n} E(K)/nE(K) ≤ 2 #S + 2 rank_{ℤ/n} Cl(K)[n]` when
-`E[n] ⊆ E(K)`, that is, the exponent `2` coming from `E[n] ≅ (ℤ/n)²`. Core does not prove
-`#W[n] = n²` or `W[n] ≅ (ℤ/n)²`. Here the exponent is `d` with `#W(F)[n] ≤ p ^ d`: for prime
-`n = p` and `#W(F)[p] ≤ p²` this is the exponent `2`, while for composite `n` the hypothesis
-`#W(F)[n] = n²` only gives `d ≥ 2 · log_p n`. `card_pointSelmerN_le_of_injective` gives the
-exponent `2` for every `n` once an embedding `W[n] ↪ (ℤ/n)²` is available.
+Silverman's Exercise 8.1 states, for `n ≥ 2` and `E[n] ⊆ E(K)`,
+`rank_{ℤ/n} E(K)/nE(K) ≤ 2 #S' + 2 rank_{ℤ/n} Cl(K)[n]`, where `S'` consists of all infinite
+places, the places of bad reduction and the places dividing `n`. Here the infinite places are
+counted by `r_F + 1`, and the finite places by `S`, which contains the places above `n` and every
+place where the given equation does not have good reduction, hence the finite part of `S'`; the
+two agree when the equation has integral coefficients and unit discriminant at every place of good
+reduction not dividing `n`, a comparison that is not formalized here. For prime `n = p` and
+`#W(F)[p] ≤ p²`, taking `d = 2` and using `E(F)/pE(F) ↪ Sel_p` gives Silverman's inequality with
+`S' = S ∪ {infinite places}`. Core does not prove `#W[n] = n²` or `W[n] ≅ (ℤ/n)²`, so the exponent
+is `d` with `#W(F)[n] ≤ p ^ d`; for composite `n` the equality `#W(F)[n] = n²` only gives
+`d ≥ 2 · log_p n`. `card_pointSelmerN_le_of_injective` gives the exponent `2` for every `n` once
+an embedding `W[n] ↪ (ℤ/n)²` is available.
 
 ## Main statements
 
