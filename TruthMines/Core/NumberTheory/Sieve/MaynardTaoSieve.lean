@@ -458,8 +458,7 @@ theorem sum_divisors_g2_eq_totient {n : ℕ} (hn : Squarefree n) :
 lemma gt_of_prime_dvd_coprime_primorial {D n p : ℕ} (hcop : n.Coprime (primorial D))
     (hp : p.Prime) (hpn : p ∣ n) : D < p := by
   by_contra hle; push Not at hle
-  have hpW : p ∣ primorial D := Finset.dvd_prod_of_mem id
-    (Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (Nat.lt_succ_of_le hle), hp⟩)
+  have hpW : p ∣ primorial D := hp.dvd_primorial_iff.mpr hle
   exact hp.not_dvd_one (hcop.gcd_eq_one ▸ Nat.dvd_gcd hpn hpW)
 
 lemma odd_of_coprime_primorial {D n : ℕ} (hD : 2 ≤ D) (hcop : n.Coprime (primorial D)) :
@@ -1296,29 +1295,17 @@ theorem abs_maynardS1Main_sub_diag_le {k D₀ : ℕ} {R : ℝ} (hD : 6 ≤ D₀)
       have hdvd_A1 : ∀ d : Fin k → ℕ, (∀ e : P, a e ∣ d e.val.1) ↔ (∀ l, A1 a l ∣ d l) := fun d ↦ by
         constructor
         · intro h l
-          have hsub : ∀ T : Finset P, (∀ e ∈ T, a e ∣ d l) → (∏ e ∈ T, a e) ∣ d l := fun T ↦ by
-            induction T using Finset.induction_on with
-            | empty => intro _; simp
-            | @insert e T heT ih =>
-              intro hT; rw [Finset.prod_insert heT]
-              exact (Nat.coprime_prod_right_iff.mpr fun e' he' ↦ hcop_a e e' (fun hh ↦ heT (hh ▸ he')))
-                |>.mul_dvd_of_dvd_of_dvd (hT e (Finset.mem_insert_self e T))
-                (ih fun e' he' ↦ hT e' (Finset.mem_insert_of_mem he'))
-          exact hsub _ fun e he ↦ by rw [← (Finset.mem_filter.mp he).2]; exact h e
+          exact Finset.prod_dvd_of_isRelPrime
+            (fun e₁ _ e₂ _ hne ↦ Nat.coprime_iff_isRelPrime.mp (hcop_a e₁ e₂ hne))
+            fun e he ↦ by rw [← (Finset.mem_filter.mp he).2]; exact h e
         · intro h e
           exact (Finset.dvd_prod_of_mem (s := Finset.univ.filter fun e' : P ↦ e'.1.1 = e.1.1) a (Finset.mem_filter.mpr ⟨Finset.mem_univ e, rfl⟩)).trans (h e.1.1)
       have hdvd_A2 : ∀ d : Fin k → ℕ, (∀ e : P, a e ∣ d e.val.2) ↔ (∀ l, A2 a l ∣ d l) := fun d ↦ by
         constructor
         · intro h l
-          have hsub : ∀ T : Finset P, (∀ e ∈ T, a e ∣ d l) → (∏ e ∈ T, a e) ∣ d l := fun T ↦ by
-            induction T using Finset.induction_on with
-            | empty => intro _; simp
-            | @insert e T heT ih =>
-              intro hT; rw [Finset.prod_insert heT]
-              exact (Nat.coprime_prod_right_iff.mpr fun e' he' ↦ hcop_a e e' (fun hh ↦ heT (hh ▸ he')))
-                |>.mul_dvd_of_dvd_of_dvd (hT e (Finset.mem_insert_self e T))
-                (ih fun e' he' ↦ hT e' (Finset.mem_insert_of_mem he'))
-          exact hsub _ fun e he ↦ by rw [← (Finset.mem_filter.mp he).2]; exact h e
+          exact Finset.prod_dvd_of_isRelPrime
+            (fun e₁ _ e₂ _ hne ↦ Nat.coprime_iff_isRelPrime.mp (hcop_a e₁ e₂ hne))
+            fun e he ↦ by rw [← (Finset.mem_filter.mp he).2]; exact h e
         · intro h e
           exact (Finset.dvd_prod_of_mem (s := Finset.univ.filter fun e' : P ↦ e'.1.2 = e.1.2) a (Finset.mem_filter.mpr ⟨Finset.mem_univ e, rfl⟩)).trans (h e.1.2)
       rw [Finset.sum_mul]
@@ -3810,30 +3797,18 @@ theorem abs_maynardS2mMain_sub_diag_le {k D₀ : ℕ} {R : ℝ} (hD : 6 ≤ D₀
     have hdvd_A1 : ∀ d : Fin k → ℕ, (∀ e : P, a e ∣ d e.val.1) ↔ (∀ l ∈ Em, A1 a l ∣ d l) := fun d ↦ by
       constructor
       · intro h l _
-        have hsub : ∀ T : Finset P, (∀ e ∈ T, a e ∣ d l) → (∏ e ∈ T, a e) ∣ d l := fun T ↦ by
-          induction T using Finset.induction_on with
-          | empty => intro _; simp
-          | @insert e T heT ih =>
-            intro hT; rw [Finset.prod_insert heT]
-            exact (Nat.coprime_prod_right_iff.mpr fun e' he' ↦ hcop_a e e' (fun hh ↦ heT (hh ▸ he')))
-              |>.mul_dvd_of_dvd_of_dvd (hT e (Finset.mem_insert_self e T))
-              (ih fun e' he' ↦ hT e' (Finset.mem_insert_of_mem he'))
-        exact hsub _ fun e he ↦ by rw [← (Finset.mem_filter.mp he).2]; exact h e
+        exact Finset.prod_dvd_of_isRelPrime
+          (fun e₁ _ e₂ _ hne ↦ Nat.coprime_iff_isRelPrime.mp (hcop_a e₁ e₂ hne))
+          fun e he ↦ by rw [← (Finset.mem_filter.mp he).2]; exact h e
       · intro h e
         have hem : e.val.1 ∈ Em := Finset.mem_erase.mpr ⟨(Finset.mem_filter.mp e.property).2.1, Finset.mem_univ _⟩
         exact (Finset.dvd_prod_of_mem (s := Finset.univ.filter fun e' : P ↦ e'.1.1 = e.1.1) a (Finset.mem_filter.mpr ⟨Finset.mem_univ e, rfl⟩)).trans (h e.val.1 hem)
     have hdvd_A2 : ∀ d : Fin k → ℕ, (∀ e : P, a e ∣ d e.val.2) ↔ (∀ l ∈ Em, A2 a l ∣ d l) := fun d ↦ by
       constructor
       · intro h l _
-        have hsub : ∀ T : Finset P, (∀ e ∈ T, a e ∣ d l) → (∏ e ∈ T, a e) ∣ d l := fun T ↦ by
-          induction T using Finset.induction_on with
-          | empty => intro _; simp
-          | @insert e T heT ih =>
-            intro hT; rw [Finset.prod_insert heT]
-            exact (Nat.coprime_prod_right_iff.mpr fun e' he' ↦ hcop_a e e' (fun hh ↦ heT (hh ▸ he')))
-              |>.mul_dvd_of_dvd_of_dvd (hT e (Finset.mem_insert_self e T))
-              (ih fun e' he' ↦ hT e' (Finset.mem_insert_of_mem he'))
-        exact hsub _ fun e he ↦ by rw [← (Finset.mem_filter.mp he).2]; exact h e
+        exact Finset.prod_dvd_of_isRelPrime
+          (fun e₁ _ e₂ _ hne ↦ Nat.coprime_iff_isRelPrime.mp (hcop_a e₁ e₂ hne))
+          fun e he ↦ by rw [← (Finset.mem_filter.mp he).2]; exact h e
       · intro h e
         have hem : e.val.2 ∈ Em := Finset.mem_erase.mpr ⟨(Finset.mem_filter.mp e.property).2.2, Finset.mem_univ _⟩
         exact (Finset.dvd_prod_of_mem (s := Finset.univ.filter fun e' : P ↦ e'.1.2 = e.1.2) a (Finset.mem_filter.mpr ⟨Finset.mem_univ e, rfl⟩)).trans (h e.val.2 hem)
@@ -4900,13 +4875,8 @@ private lemma exists_residue_coprime_primorial {k D₀ : ℕ} {h : Fin k → ℕ
   obtain ⟨p, hp, hpg⟩ := Nat.exists_prime_and_dvd hne1
   have hp_v : p ∣ v₀ + h i := hpg.trans (Nat.gcd_dvd_left _ _)
   have hp_W : p ∣ primorial D₀ := hpg.trans (Nat.gcd_dvd_right _ _)
-  have hp_mem : p ∈ Pset := by
-    rw [primorial] at hp_W
-    obtain ⟨q, hq, hpq⟩ := (Prime.dvd_finsetProd_iff hp.prime id).mp hp_W
-    have hqp : p = q := (Nat.prime_dvd_prime_iff_eq hp (Finset.mem_filter.mp hq).2).mp hpq
-    have hq_range := Finset.mem_filter.mp hq
-    exact Finset.mem_filter.mpr
-      ⟨Finset.mem_Icc.mpr ⟨hp.one_le, hqp ▸ Nat.lt_succ_iff.mp (Finset.mem_range.mp hq_range.1)⟩, hp⟩
+  have hp_mem : p ∈ Pset :=
+    Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨hp.one_le, hp.dvd_primorial_iff.mp hp_W⟩, hp⟩
   have hmod_eq : v₀ % p = r p % p := hv₀ p hp_mem
   have hadd_mod : (v₀ + h i) % p = (r p + h i) % p := by
     rw [Nat.add_mod, hmod_eq, ← Nat.add_mod]
@@ -5368,17 +5338,9 @@ private lemma setIntegral_biUnion_gridCube {m L : ℕ} (T : Finset (Fin m → Fi
     have hcont_S := fun b hb ↦ hcont b (Finset.mem_insert_of_mem hb)
     have hint_a : MeasureTheory.IntegrableOn f (gridCube m L a) MeasureTheory.volume :=
       hcont_a.integrableOn_compact (hcomp a)
-    have hint_S : MeasureTheory.IntegrableOn f (⋃ b ∈ S, gridCube m L b) MeasureTheory.volume := by
-      have hgen : ∀ U : Finset (Fin m → Fin L), (∀ b ∈ U, ContinuousOn f (gridCube m L b)) →
-          MeasureTheory.IntegrableOn f (⋃ b ∈ U, gridCube m L b) MeasureTheory.volume := fun U ↦ by
-        induction U using Finset.induction_on with
-        | empty => intro _; simp
-        | @insert b U' hbU ihU =>
-          intro hU
-          rw [Finset.set_biUnion_insert]
-          exact ((hU b (Finset.mem_insert_self b U')).integrableOn_compact (hcomp b)).union
-            (ihU fun c hc ↦ hU c (Finset.mem_insert_of_mem hc))
-      exact hgen S hcont_S
+    have hint_S : MeasureTheory.IntegrableOn f (⋃ b ∈ S, gridCube m L b) MeasureTheory.volume :=
+      MeasureTheory.integrableOn_finset_iUnion.mpr fun b hb ↦
+        (hcont_S b hb).integrableOn_compact (hcomp b)
     have haed : MeasureTheory.AEDisjoint MeasureTheory.volume (gridCube m L a)
         (⋃ b ∈ S, gridCube m L b) := by
       rw [MeasureTheory.AEDisjoint, Set.inter_iUnion₂]

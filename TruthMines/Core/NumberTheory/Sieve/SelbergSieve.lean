@@ -14,7 +14,7 @@ public import TruthMines.Core.NumberTheory.Sieve.SelbergLinearForms
 
 Extends Mathlib's `BoundingSieve` and `TruthMines.Core.NumberTheory.Sieve.SelbergLinearForms`
 with the general theory of the Selberg $\Lambda^2$ upper-bound sieve (Halberstam–Richert Ch. 3 &
-Theorem 5.7; Friedlander–Iwaniec *Opera de Cribro* Ch. 7):
+Theorem 5.7-type; Friedlander–Iwaniec *Opera de Cribro* Ch. 7):
 
 1. **Diagonalization, Möbius inversion, and exact optimality**:
    * Linear transform `selbergTransform` ($u_l = \sum_{d \mid P,\, l \mid d} \nu(d) \lambda_d$) and
@@ -282,7 +282,7 @@ theorem mainSum_lambdaSquared_eq_inv_selbergSum_iff (s : BoundingSieve) {w : ℕ
 /-! ### 2. Sharp $\tau_3(d) = 3^{\omega(d)}$ remainder bound on `BoundingSieve` -/
 
 /-- Sharp Selberg $\Lambda^2$-sieve upper bound with $\tau_3(d) = 3^{\omega(d)}$ remainder
-multiplicity (Halberstam–Richert Ch. 3 / Friedlander–Iwaniec Theorem 7.1). -/
+multiplicity (Halberstam–Richert Ch. 3 / Friedlander–Iwaniec Ch. 7). -/
 theorem siftedSum_le_div_selbergSum_add_three_pow_omega (s : BoundingSieve) {z : ℕ} (hz : 1 ≤ z) :
     s.siftedSum ≤ s.totalMass / selbergSum s z +
       ∑ d ∈ s.prodPrimes.divisors.filter (fun d ↦ d ≤ z ^ 2),
