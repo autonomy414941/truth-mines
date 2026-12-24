@@ -29,11 +29,12 @@ Main results:
   `tendsto_galerkinProj`.
 * `GalerkinSpace N`: the closed real Hilbert subspace of real divergence-free fields supported
   on `[-N, N]³`.
-* `galerkinStokesCLM`, `galerkinConvCLM`, `galerkinRHS`: smooth autonomous Galerkin vector field
+* `galerkinStokesCLM`, `galerkinConvCLM`, `galerkinRHS`: `C¹` autonomous Galerkin vector field
   with exact energy cancellation `re_inner_galerkinConvCLM_self` and dissipation
   `re_inner_galerkinStokesCLM_self`.
-* `exists_galerkin_solution` and `galerkin_unique`: global existence and uniqueness on `[0, ∞)`
-  for arbitrary viscosity `ν > 0` and real-valued divergence-free data `u₀ ∈ H⁰(𝕋³)³`.
+* `exists_galerkin_solution`, `galerkin_unique`, and `galerkin_unique_Ici`: global existence on
+  `[0, ∞)` and uniqueness on `[0, T]` (and as a corollary on `[0, ∞)`) for arbitrary viscosity
+  `ν > 0` and real-valued data `u₀ ∈ H⁰(𝕋³)³`.
 * `galerkin_energy_eq`, `norm_galerkin_le`, `integral_gradNormSq_galerkin_le`,
   `galerkin_lipschitz_hneg3`, `galerkin_weak_eq_boundary`, and `galerkin_weak_eq`: exact energy
   equality, uniform `N`-independent a priori bounds, and weak formulation preparing the
@@ -149,31 +150,6 @@ theorem inclusionVec_galerkinLift (N : ℕ) {s t : ℝ} (hst : s ≤ t)
   refine PiLp.ext fun i => PeriodicSobolev.ext_coeff fun k => ?_
   rw [coeff_inclusionVec, coeff_galerkinLift, coeff_galerkinProj]
 
-theorem galerkinLift_inclusionVec (N : ℕ) {s t r : ℝ} (hst : s ≤ t)
-    (u : PeriodicSobolevVec 3 t) :
-    galerkinLift N (s := s) (t := r) (inclusionVec hst u) =
-      galerkinLift N (s := t) (t := r) u := by
-  refine PiLp.ext fun i => PeriodicSobolev.ext_coeff fun k => ?_
-  simp only [coeff_galerkinLift, coeff_inclusionVec]
-
-theorem inclusionVec_galerkinProj (N : ℕ) {s t : ℝ} (hst : t ≤ s)
-    (u : PeriodicSobolevVec 3 s) :
-    inclusionVec hst (galerkinProj N s u) = galerkinProj N t (inclusionVec hst u) := by
-  refine PiLp.ext fun i => PeriodicSobolev.ext_coeff fun k => ?_
-  simp only [coeff_inclusionVec, coeff_galerkinProj]
-
-theorem galerkinLift_galerkinProj (N : ℕ) {s t : ℝ} (u : PeriodicSobolevVec 3 s) :
-    galerkinLift N (s := s) (t := t) (galerkinProj N s u) =
-      galerkinLift N (s := s) (t := t) u := by
-  refine PiLp.ext fun i => PeriodicSobolev.ext_coeff fun k => ?_
-  rw [coeff_galerkinLift, coeff_galerkinLift]
-  by_cases hk : k ∈ freqCube 3 N
-  · simp only [hk, ↓reduceIte, coeff_galerkinProj]
-    have hcoeff := congrArg (fun v : PeriodicSobolevVec 3 s => (v i).coeff k)
-      (lerayProjCLM_idem s u)
-    simpa only [coeff_lerayProjCLM] using hcoeff
-  · simp [hk]
-
 theorem galerkinProj_galerkinLift (N : ℕ) {s t : ℝ} (u : PeriodicSobolevVec 3 s) :
     galerkinProj N t (galerkinLift N (s := s) (t := t) u) =
       galerkinLift N (s := s) (t := t) u :=
@@ -198,48 +174,6 @@ theorem norm_galerkinProj_le (N : ℕ) (s : ℝ) (u : PeriodicSobolevVec 3 s) :
       rw [← PiLp.norm_sq_eq_of_L2, ← PiLp.norm_sq_eq_of_L2]
       exact pow_le_pow_left₀ (norm_nonneg _) (norm_lerayProjCLM_le s u) 2)
   exact le_of_sq_le_sq hsq (norm_nonneg u)
-
-theorem inner_galerkinProj_left (N : ℕ) (s : ℝ) (u v : PeriodicSobolevVec 3 s) :
-    ⟪galerkinProj N s u, v⟫_ℂ = ⟪u, galerkinProj N s v⟫_ℂ := by
-  rw [PiLp.inner_apply, PiLp.inner_apply]
-  have hl_sum : ∀ i : Fin 3, Summable fun k : Fin 3 → ℤ =>
-      (((1 + ‖torusFreq k‖ ^ 2) ^ s : ℝ) : ℂ) *
-        (conj ((galerkinProj N s u i).coeff k) * (v i).coeff k) := fun i =>
-    (PeriodicSobolev.hasSum_inner_eq (galerkinProj N s u i) (v i)).summable.congr fun k => by ring
-  have hr_sum : ∀ i : Fin 3, Summable fun k : Fin 3 → ℤ =>
-      (((1 + ‖torusFreq k‖ ^ 2) ^ s : ℝ) : ℂ) *
-        (conj ((u i).coeff k) * (galerkinProj N s v i).coeff k) := fun i =>
-    (PeriodicSobolev.hasSum_inner_eq (u i) (galerkinProj N s v i)).summable.congr fun k => by ring
-  have hinner_eq : ∀ a b : PeriodicSobolevVec 3 s, ∀ i : Fin 3,
-      ⟪a i, b i⟫_ℂ = ∑' k : Fin 3 → ℤ,
-        (((1 + ‖torusFreq k‖ ^ 2) ^ s : ℝ) : ℂ) * (conj ((a i).coeff k) * (b i).coeff k) :=
-    fun a b i => by
-      rw [PeriodicSobolev.inner_eq_tsum]
-      refine tsum_congr fun k => by ring
-  calc ∑ i : Fin 3, ⟪galerkinProj N s u i, v i⟫_ℂ
-      = ∑ i : Fin 3, ∑' k : Fin 3 → ℤ,
-          (((1 + ‖torusFreq k‖ ^ 2) ^ s : ℝ) : ℂ) *
-            (conj ((galerkinProj N s u i).coeff k) * (v i).coeff k) :=
-        Finset.sum_congr rfl fun i _ => hinner_eq _ _ i
-    _ = ∑' k : Fin 3 → ℤ, (((1 + ‖torusFreq k‖ ^ 2) ^ s : ℝ) : ℂ) *
-          ∑ i : Fin 3, conj ((galerkinProj N s u i).coeff k) * (v i).coeff k := by
-        rw [← Summable.tsum_finsetSum (s := Finset.univ) fun i _ => hl_sum i]
-        refine tsum_congr fun k => by rw [Finset.mul_sum]
-    _ = ∑' k : Fin 3 → ℤ, (((1 + ‖torusFreq k‖ ^ 2) ^ s : ℝ) : ℂ) *
-          ∑ i : Fin 3, conj ((u i).coeff k) * (galerkinProj N s v i).coeff k := by
-        refine tsum_congr fun k => ?_
-        congr 1
-        by_cases hk : k ∈ freqCube 3 N
-        · simpa only [coeff_galerkinProj, hk, ↓reduceIte] using
-            leraySymbol_inner_eq k (fun l => (u l).coeff k) (fun l => (v l).coeff k)
-        · simp [coeff_galerkinProj, hk]
-    _ = ∑ i : Fin 3, ∑' k : Fin 3 → ℤ,
-          (((1 + ‖torusFreq k‖ ^ 2) ^ s : ℝ) : ℂ) *
-            (conj ((u i).coeff k) * (galerkinProj N s v i).coeff k) := by
-        rw [← Summable.tsum_finsetSum (s := Finset.univ) fun i _ => hr_sum i]
-        refine tsum_congr fun k => by rw [Finset.mul_sum]
-    _ = ∑ i : Fin 3, ⟪u i, galerkinProj N s v i⟫_ℂ :=
-        Finset.sum_congr rfl fun i _ => (hinner_eq _ _ i).symm
 
 theorem isRealVec_galerkinLift (N : ℕ) {s t : ℝ} {u : PeriodicSobolevVec 3 s}
     (hu : IsRealVec u) : IsRealVec (galerkinLift N (s := s) (t := t) u) := by
@@ -269,72 +203,103 @@ theorem isDivFree_galerkinProj (N : ℕ) (s : ℝ) (u : PeriodicSobolevVec 3 s) 
     IsDivFree (galerkinProj N s u) :=
   isDivFree_galerkinLift N u
 
+theorem exists_subset_freqCube (S : Finset (Fin 3 → ℤ)) :
+    ∃ R : ℕ, S ⊆ freqCube 3 R := by
+  let R : ℕ := S.sup fun k => Finset.univ.sup fun i : Fin 3 => (k i).natAbs
+  refine ⟨R, fun k hk => ?_⟩
+  rw [mem_freqCube_iff]
+  intro i
+  have h1 : (k i).natAbs ≤ R :=
+    (Finset.le_sup (f := fun i : Fin 3 => (k i).natAbs) (Finset.mem_univ i)).trans
+      (Finset.le_sup (f := fun k => Finset.univ.sup fun i : Fin 3 => (k i).natAbs) hk)
+  rw [← Int.natCast_natAbs]; exact_mod_cast h1
+
+theorem tendsto_sum_freqCube_of_summable {f : (Fin 3 → ℤ) → ℝ} (hf : Summable f) :
+    Tendsto (fun R : ℕ => ∑ k ∈ freqCube 3 R, f k) atTop (𝓝 (∑' k, f k)) :=
+  hf.hasSum.comp <| tendsto_atTop.mpr fun S => by
+    obtain ⟨R, hR⟩ := exists_subset_freqCube S
+    refine eventually_atTop.mpr ⟨R, fun r hr k hk => ?_⟩
+    rw [mem_freqCube_iff]
+    intro i
+    exact (mem_freqCube_iff.mp (hR hk) i).trans (by exact_mod_cast hr)
+
+/-- Componentwise Fourier cube truncation `H^s(𝕋³)³ →L[ℂ] H^t(𝕋³)³`. -/
+noncomputable def freqCutoffVec (s t : ℝ) (R : ℕ) :
+    PeriodicSobolevVec 3 s →L[ℂ] PeriodicSobolevVec 3 t :=
+  LinearMap.mkContinuous
+    { toFun := fun u => WithLp.toLp 2 fun i => freqCutoffCLM s t R (u i)
+      map_add' := fun u v => PiLp.ext fun i => by simp [map_add]
+      map_smul' := fun c u => PiLp.ext fun i => by simp [map_smul] }
+    ‖freqCutoffCLM (d := 3) s t R‖
+    fun u => by
+      have hsq : ‖WithLp.toLp 2 (fun i : Fin 3 => freqCutoffCLM s t R (u i))‖ ^ 2 ≤
+          (‖freqCutoffCLM (d := 3) s t R‖ * ‖u‖) ^ 2 := by
+        rw [PiLp.norm_sq_eq_of_L2 (fun _ : Fin 3 => PeriodicSobolev 3 t), mul_pow,
+          PiLp.norm_sq_eq_of_L2 (fun _ : Fin 3 => PeriodicSobolev 3 s), Finset.mul_sum]
+        refine Finset.sum_le_sum fun i _ => ?_
+        have h := (freqCutoffCLM (d := 3) s t R).le_opNorm (u i)
+        exact (pow_le_pow_left₀ (norm_nonneg _) h 2).trans_eq (mul_pow _ _ 2)
+      exact le_of_sq_le_sq hsq (mul_nonneg (norm_nonneg _) (norm_nonneg _))
+
+@[simp]
+theorem coeff_freqCutoffVec (s t : ℝ) (R : ℕ) (u : PeriodicSobolevVec 3 s)
+    (i : Fin 3) (k : Fin 3 → ℤ) :
+    (freqCutoffVec s t R u i).coeff k = if k ∈ freqCube 3 R then (u i).coeff k else 0 :=
+  coeff_freqCutoffCLM s t R (u i) k
+
+/-- Strong convergence of componentwise Fourier cube truncations in `H^s(𝕋³)³`. -/
+theorem tendsto_freqCutoffVec {s : ℝ} (u : PeriodicSobolevVec 3 s) :
+    Tendsto (fun R : ℕ => freqCutoffVec s s R u) atTop (𝓝 u) := by
+  have hsq : Tendsto (fun R : ℕ => ‖freqCutoffVec s s R u - u‖ ^ 2) atTop (𝓝 0) := by
+    have hcoord : ∀ i : Fin 3,
+        Tendsto (fun R : ℕ => ‖freqCutoffCLM s s R (u i) - u i‖ ^ 2) atTop (𝓝 0) := fun i => by
+      have hsum := PeriodicSobolev.summable_norm_sq (u i)
+      have hnorm : ∀ R : ℕ, ‖freqCutoffCLM s s R (u i) - u i‖ ^ 2 =
+          (∑' k : Fin 3 → ℤ, (1 + ‖torusFreq k‖ ^ 2) ^ s * ‖(u i).coeff k‖ ^ 2) -
+            ∑ k ∈ freqCube 3 R, (1 + ‖torusFreq k‖ ^ 2) ^ s * ‖(u i).coeff k‖ ^ 2 := fun R => by
+        rw [PeriodicSobolev.norm_sq_eq_tsum]
+        have hsplit := (hsum.sum_add_tsum_compl (s := freqCube 3 R)).symm
+        have htail : (∑' k : Fin 3 → ℤ,
+            (1 + ‖torusFreq k‖ ^ 2) ^ s * ‖(freqCutoffCLM s s R (u i) - u i).coeff k‖ ^ 2) =
+            ∑' k : ↥((freqCube 3 R : Set (Fin 3 → ℤ))ᶜ),
+              (1 + ‖torusFreq (k : Fin 3 → ℤ)‖ ^ 2) ^ s * ‖(u i).coeff k‖ ^ 2 := by
+          rw [show (∑' k : ↥((freqCube 3 R : Set (Fin 3 → ℤ))ᶜ),
+              (1 + ‖torusFreq (k : Fin 3 → ℤ)‖ ^ 2) ^ s * ‖(u i).coeff k‖ ^ 2) =
+            ∑' k : Fin 3 → ℤ, ((freqCube 3 R : Set (Fin 3 → ℤ))ᶜ).indicator
+              (fun k => (1 + ‖torusFreq k‖ ^ 2) ^ s * ‖(u i).coeff k‖ ^ 2) k from
+            tsum_subtype ((freqCube 3 R : Set (Fin 3 → ℤ))ᶜ)
+              (fun k => (1 + ‖torusFreq k‖ ^ 2) ^ s * ‖(u i).coeff k‖ ^ 2)]
+          refine tsum_congr fun k => ?_
+          rw [PeriodicSobolev.coeff_sub, coeff_freqCutoffCLM]
+          by_cases hk : k ∈ freqCube 3 R
+          · simp [hk]
+          · simp [hk]
+        linarith [hsplit, htail]
+      simp_rw [hnorm]
+      have hc : Tendsto
+          (fun _ : ℕ => ∑' k : Fin 3 → ℤ, (1 + ‖torusFreq k‖ ^ 2) ^ s * ‖(u i).coeff k‖ ^ 2)
+          atTop (𝓝 (∑' k : Fin 3 → ℤ, (1 + ‖torusFreq k‖ ^ 2) ^ s * ‖(u i).coeff k‖ ^ 2)) :=
+        tendsto_const_nhds
+      simpa only [sub_self] using hc.sub (tendsto_sum_freqCube_of_summable hsum)
+    have heq : ∀ R : ℕ, ‖freqCutoffVec s s R u - u‖ ^ 2 =
+        ∑ i : Fin 3, ‖freqCutoffCLM s s R (u i) - u i‖ ^ 2 := fun R =>
+      PiLp.norm_sq_eq_of_L2 (fun _ : Fin 3 => PeriodicSobolev 3 s) _
+    simp_rw [heq]
+    simpa using tendsto_finsetSum Finset.univ fun i _ => hcoord i
+  rw [tendsto_iff_norm_sub_tendsto_zero]
+  have := (Real.continuous_sqrt.tendsto 0).comp hsq
+  simpa only [Function.comp_def, Real.sqrt_sq (norm_nonneg _), Real.sqrt_zero] using this
+
 /-- Strong convergence of Galerkin projections `P_N u → u` in `H^s(𝕋³)³` for any
 divergence-free field `u`. -/
 theorem tendsto_galerkinProj {s : ℝ} {u : PeriodicSobolevVec 3 s} (hdiv : IsDivFree u) :
     Tendsto (fun N : ℕ => galerkinProj N s u) atTop (𝓝 u) := by
-  rw [tendsto_iff_norm_sub_tendsto_zero]
-  have hsq : Tendsto (fun N : ℕ => ‖galerkinProj N s u - u‖ ^ 2) atTop (𝓝 0) := by
-    have hcomp : ∀ i : Fin 3,
-        Tendsto (fun N : ℕ => ‖(galerkinProj N s u - u) i‖ ^ 2) atTop (𝓝 0) := by
-      intro i
-      rw [Metric.tendsto_atTop]
-      intro ε hε
-      have hhs : HasSum (fun k : Fin 3 → ℤ => sobolevWeight s k ^ 2 * ‖(u i).coeff k‖ ^ 2)
-          (‖u i‖ ^ 2) :=
-        (PeriodicSobolev.hasSum_norm_sq_eq (u i)).congr_fun fun k => by rw [sobolevWeight_sq]
-      obtain ⟨F, hF⟩ := Filter.eventually_atTop.mp
-        (hhs.eventually (Metric.ball_mem_nhds _ hε))
-      let N₀ : ℕ := F.sup fun k => Finset.univ.sup fun j : Fin 3 => (k j).natAbs
-      refine ⟨N₀, fun N hN => ?_⟩
-      have hsub : F ⊆ freqCube 3 N := by
-        intro k hk
-        rw [mem_freqCube_iff]
-        intro j
-        have h1 : (k j).natAbs ≤ N₀ :=
-          (Finset.le_sup (f := fun j : Fin 3 => (k j).natAbs) (Finset.mem_univ j)).trans
-            (Finset.le_sup (f := fun k : Fin 3 → ℤ =>
-              Finset.univ.sup fun j : Fin 3 => (k j).natAbs) hk)
-        have h2 : |k j| = ((k j).natAbs : ℤ) := Int.abs_eq_natAbs (k j)
-        omega
-      have hdiff_eq : ‖(galerkinProj N s u - u) i‖ ^ 2 =
-          ‖u i‖ ^ 2 - ∑ k ∈ freqCube 3 N, sobolevWeight s k ^ 2 * ‖(u i).coeff k‖ ^ 2 := by
-        rw [PeriodicSobolev.norm_sq_eq_tsum]
-        have hterm : ∀ k : Fin 3 → ℤ,
-            (1 + ‖torusFreq k‖ ^ 2) ^ s * ‖((galerkinProj N s u - u) i).coeff k‖ ^ 2 =
-              if k ∈ freqCube 3 N then 0 else sobolevWeight s k ^ 2 * ‖(u i).coeff k‖ ^ 2 := by
-          intro k
-          rw [← sobolevWeight_sq]
-          rw [show ((galerkinProj N s u - u) i).coeff k = ((galerkinProj N s u) i).coeff k - (u i).coeff k from PeriodicSobolev.coeff_sub _ _ k]
-          rw [coeff_galerkinProj, ← coeff_lerayProjCLM s u i k,
-              (isDivFree_iff_lerayProjCLM_eq_self u).mp hdiv]
-          split_ifs <;> simp
-        simp_rw [hterm]
-        have hadd := hhs.summable.sum_add_tsum_compl (s := freqCube 3 N)
-        have hcompl : ∑' k : Fin 3 → ℤ,
-            (if k ∈ freqCube 3 N then (0 : ℝ) else sobolevWeight s k ^ 2 * ‖(u i).coeff k‖ ^ 2) =
-            ∑' k : ↥((freqCube 3 N : Set (Fin 3 → ℤ))ᶜ),
-              sobolevWeight s k.1 ^ 2 * ‖(u i).coeff k.1‖ ^ 2 := by
-          symm
-          rw [tsum_subtype ((freqCube 3 N : Set (Fin 3 → ℤ))ᶜ)
-            (fun k => sobolevWeight s k ^ 2 * ‖(u i).coeff k‖ ^ 2)]
-          refine tsum_congr fun k => ?_
-          by_cases hk : k ∈ freqCube 3 N <;> simp [Set.indicator, hk]
-        rw [hcompl]
-        linarith [hhs.tsum_eq]
-      have hF_dist : |∑ k ∈ F, sobolevWeight s k ^ 2 * ‖(u i).coeff k‖ ^ 2 - ‖u i‖ ^ 2| < ε := by
-        simpa only [Metric.mem_ball, Real.dist_eq] using hF F (Finset.Subset.refl F)
-      have hle1 : ∑ k ∈ F, sobolevWeight s k ^ 2 * ‖(u i).coeff k‖ ^ 2 ≤
-          ∑ k ∈ freqCube 3 N, sobolevWeight s k ^ 2 * ‖(u i).coeff k‖ ^ 2 :=
-        Finset.sum_le_sum_of_subset_of_nonneg hsub fun _ _ _ => by positivity
-      rw [Real.dist_eq, sub_zero, abs_of_nonneg (sq_nonneg _), hdiff_eq]
-      linarith [(abs_lt.mp hF_dist).1]
-    have hsum := tendsto_finsetSum (Finset.univ : Finset (Fin 3)) fun i _ => hcomp i
-    simp only [Finset.sum_const_zero] at hsum
-    exact hsum.congr fun N => (PiLp.norm_sq_eq_of_L2 (fun _ : Fin 3 => PeriodicSobolev 3 s) (galerkinProj N s u - u)).symm
-  have hsqrt : Tendsto (fun N : ℕ => √(‖galerkinProj N s u - u‖ ^ 2)) atTop (𝓝 (√0)) :=
-    (Real.continuous_sqrt.tendsto 0).comp hsq
-  simpa only [Real.sqrt_zero, Real.sqrt_sq (norm_nonneg _)] using hsqrt
+  have heq : (fun N : ℕ => galerkinProj N s u) = fun N : ℕ => freqCutoffVec s s N u :=
+    funext fun N => PiLp.ext fun i => PeriodicSobolev.ext_coeff fun k => by
+      rw [coeff_galerkinProj, coeff_freqCutoffVec, ← coeff_lerayProjCLM s u i k,
+        (isDivFree_iff_lerayProjCLM_eq_self u).mp hdiv]
+  rw [heq]
+  exact tendsto_freqCutoffVec u
 
 /-! ## Closed Real Hilbert Subspace `GalerkinSpace N` -/
 
@@ -344,26 +309,13 @@ noncomputable def GalerkinSpace (N : ℕ) : Submodule ℝ (PeriodicSobolevVec 3 
   carrier := {u | galerkinProj N 0 u = u ∧ IsRealVec u}
   add_mem' := by
     rintro u v ⟨hu1, hu2⟩ ⟨hv1, hv2⟩
-    refine ⟨by rw [map_add, hu1, hv1], fun i k => ?_⟩
-    rw [show ((u + v) i).coeff (-k) = (u i).coeff (-k) + (v i).coeff (-k) from
-          PeriodicSobolev.coeff_add (u i) (v i) (-k),
-        show ((u + v) i).coeff k = (u i).coeff k + (v i).coeff k from
-          PeriodicSobolev.coeff_add (u i) (v i) k,
-        map_add, hu2 i k, hv2 i k]
-  zero_mem' := ⟨map_zero _, fun _ _ => by simp⟩
+    exact ⟨by rw [map_add, hu1, hv1], isRealVec_add hu2 hv2⟩
+  zero_mem' := ⟨map_zero _, isRealVec_zero⟩
   smul_mem' := by
     rintro c u ⟨hu1, hu2⟩
-    refine ⟨?_, fun i k => ?_⟩
-    · change galerkinProj N 0 ((c : ℂ) • u) = (c : ℂ) • u
-      rw [map_smul, hu1]
-    · rw [show ((c • u) i).coeff (-k) = (c : ℂ) * (u i).coeff (-k) from
-            coeff_smul_real c (u i) (-k),
-          show ((c • u) i).coeff k = (c : ℂ) * (u i).coeff k from
-            coeff_smul_real c (u i) k,
-          map_mul, Complex.conj_ofReal, hu2 i k]
-
-theorem mem_galerkinSpace_iff {N : ℕ} {u : PeriodicSobolevVec 3 0} :
-    u ∈ GalerkinSpace N ↔ galerkinProj N 0 u = u ∧ IsRealVec u := Iff.rfl
+    refine ⟨?_, isRealVec_smul_real c hu2⟩
+    change galerkinProj N 0 ((c : ℂ) • u) = (c : ℂ) • u
+    rw [map_smul, hu1]
 
 theorem isClosed_galerkinSpace (N : ℕ) :
     IsClosed (GalerkinSpace N : Set (PeriodicSobolevVec 3 0)) := by
@@ -408,49 +360,17 @@ theorem coeff_galerkinStokesCLM (N : ℕ) (u : PeriodicSobolevVec 3 0)
   change (negLaplacianH2 (galerkinLift N (s := 0) (t := 2) u) i).coeff k = _
   rw [coeff_negLaplacianH2, coeff_galerkinLift]
 
-private theorem leraySymbol_idem_vec (k : Fin 3 → ℤ) (v : Fin 3 → ℂ) :
-    leraySymbol k (leraySymbol k v) = leraySymbol k v := by
-  funext i
-  let w : PeriodicSobolevVec 3 0 :=
-    (WithLp.linearEquiv 2 ℂ (Fin 3 → PeriodicSobolev 3 0)).symm
-      (fun j => v j • PeriodicSobolev.mode 0 k)
-  have hid := congrArg (fun x : PeriodicSobolevVec 3 0 => (x i).coeff k)
-    (lerayProjCLM_idem 0 w)
-  have hwk : (fun l => (w l).coeff k) = v := by
-    funext l
-    change (v l • PeriodicSobolev.mode 0 k).coeff k = v l
-    simp [PeriodicSobolev.coeff_smul, PeriodicSobolev.coeff_mode]
-  simpa only [coeff_lerayProjCLM, hwk] using hid
-
 theorem galerkinStokesCLM_mem (N : ℕ) {u : PeriodicSobolevVec 3 0} (hu : IsRealVec u) :
     galerkinStokesCLM N u ∈ GalerkinSpace N := by
-  refine ⟨?_, fun i k => ?_⟩
-  · refine PiLp.ext fun i => PeriodicSobolev.ext_coeff fun k => ?_
-    rw [coeff_galerkinProj, coeff_galerkinStokesCLM]
-    by_cases hk : k ∈ freqCube 3 N
-    · simp only [hk, ↓reduceIte, coeff_galerkinStokesCLM]
-      have hlin : leraySymbol k
-          (fun l => ((‖torusFreq k‖ ^ 2 : ℝ) : ℂ) * leraySymbol k (fun m => (u m).coeff k) l) i =
-          ((‖torusFreq k‖ ^ 2 : ℝ) : ℂ) *
-            leraySymbol k (leraySymbol k (fun m => (u m).coeff k)) i := by
-        let w : Fin 3 → ℂ := leraySymbol k (fun m => (u m).coeff k)
-        change leraySymbol k (fun l => ((‖torusFreq k‖ ^ 2 : ℝ) : ℂ) * w l) i =
-          ((‖torusFreq k‖ ^ 2 : ℝ) : ℂ) * leraySymbol k w i
-        unfold leraySymbol
-        split_ifs with hk0
-        · rfl
-        · dsimp only
-          have hsum : ∑ j : Fin 3, (torusFreq k j : ℂ) * (((‖torusFreq k‖ ^ 2 : ℝ) : ℂ) * w j) =
-              ((‖torusFreq k‖ ^ 2 : ℝ) : ℂ) * ∑ j : Fin 3, (torusFreq k j : ℂ) * w j := by
-            rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun j _ => by ring
-          rw [hsum]; ring
-      rw [hlin, leraySymbol_idem_vec]
-    · simp [hk]
-  · rw [coeff_galerkinStokesCLM, coeff_galerkinStokesCLM, map_mul, Complex.conj_ofReal,
-        torusFreq_neg, norm_neg]
-    congr 1
-    simpa only [coeff_galerkinLift] using
-      isRealVec_galerkinLift N (t := 0) hu i k
+  refine ⟨?_, isRealVec_negLaplacianH2 (isRealVec_galerkinLift N hu)⟩
+  refine PiLp.ext fun i => PeriodicSobolev.ext_coeff fun k => ?_
+  rw [coeff_galerkinProj, coeff_galerkinStokesCLM]
+  by_cases hk : k ∈ freqCube 3 N
+  · simp only [hk, ↓reduceIte, coeff_galerkinStokesCLM]
+    change leraySymbol k (((‖torusFreq k‖ ^ 2 : ℝ) : ℂ) • leraySymbol k (fun m => (u m).coeff k)) i = _
+    rw [leraySymbol_smul, leraySymbol_idem]
+    rfl
+  · simp [hk]
 
 theorem re_inner_galerkinStokesCLM_self (N : ℕ) {u : PeriodicSobolevVec 3 0}
     (hu : u ∈ GalerkinSpace N) :
@@ -595,9 +515,8 @@ theorem re_inner_galerkinConvCLM_self (N : ℕ) {u : PeriodicSobolevVec 3 0}
   have hinc : inclusionVec (by norm_num : (0 : ℝ) ≤ 3) w = u := by
     rw [inclusionVec_galerkinLift, hu.1]
   have hpw : galerkinProj N 3 w = w := galerkinProj_galerkinLift N u
-  have hdiv : IsDivFree (inclusionVec (by norm_num : (0 : ℝ) ≤ 3) w) := by
-    intro k
-    simpa only [coeff_inclusionVec] using isDivFree_galerkinLift N (s := 0) (t := 3) u k
+  have hdiv : IsDivFree (inclusionVec (by norm_num : (0 : ℝ) ≤ 3) w) :=
+    isDivFree_inclusionVec (by norm_num : (0 : ℝ) ≤ 3) (isDivFree_galerkinLift N u)
   rw [← hinc, re_inner_galerkinConvCLM_eq_trilin, hpw]
   exact convectiveTrilinDiv_self_eq_zero hdiv (isRealVec_galerkinLift N hu.2)
 
@@ -606,8 +525,7 @@ theorem norm_inclusion_galerkinConvCLM_le (N : ℕ) (u v : PeriodicSobolevVec 3 
       convectiveBound 3 * ‖u‖ * ‖v‖ := by
   rw [galerkinConvCLM_apply, inclusionVec_galerkinLift]
   refine (norm_galerkinProj_le N (-3) _).trans ?_
-  have h := norm_lerayConvFun_le (by norm_num : (5 : ℝ) < 2 * 3) u v
-  simpa only [lerayConvCLM_apply] using h
+  exact norm_lerayConvCLM_le (by norm_num : (5 : ℝ) < 2 * 3) u v
 
 /-- The restricted real-linear Stokes operator on `GalerkinSpace N`. -/
 noncomputable def galerkinStokesSubCLM (N : ℕ) :
@@ -738,39 +656,50 @@ theorem galerkin_energy_eq_on {ν : ℝ} {N : ℕ} {a b : ℝ} (hab : a ≤ b)
   rw [intervalIntegral.integral_const_mul] at hftc
   linarith
 
-/-- Global uniqueness of Galerkin solutions on `[0, ∞)`. -/
-theorem galerkin_unique {ν : ℝ} {N : ℕ} {u v : ℝ → GalerkinSpace N}
+/-- Uniqueness of Galerkin solutions on any finite interval `[0, T]`. -/
+theorem galerkin_unique {ν : ℝ} {N : ℕ} {T : ℝ} {u v : ℝ → GalerkinSpace N}
     (hu0 : u 0 = v 0)
-    (hu : ∀ t ∈ Ici (0 : ℝ), HasDerivWithinAt u (galerkinRHS ν N (u t)) (Ici 0) t)
-    (hv : ∀ t ∈ Ici (0 : ℝ), HasDerivWithinAt v (galerkinRHS ν N (v t)) (Ici 0) t) :
-    EqOn u v (Ici 0) := by
-  intro T hT
-  have hu_cont : ContinuousOn u (Icc 0 (T + 1)) :=
-    fun t ht => ((hu t ht.1).mono Icc_subset_Ici_self).continuousWithinAt
-  have hv_cont : ContinuousOn v (Icc 0 (T + 1)) :=
-    fun t ht => ((hv t ht.1).mono Icc_subset_Ici_self).continuousWithinAt
+    (hu : ∀ t ∈ Icc (0 : ℝ) T, HasDerivWithinAt u (galerkinRHS ν N (u t)) (Icc 0 T) t)
+    (hv : ∀ t ∈ Icc (0 : ℝ) T, HasDerivWithinAt v (galerkinRHS ν N (v t)) (Icc 0 T) t) :
+    EqOn u v (Icc 0 T) := by
+  have hu_cont : ContinuousOn u (Icc 0 T) := fun t ht => (hu t ht).continuousWithinAt
+  have hv_cont : ContinuousOn v (Icc 0 T) := fun t ht => (hv t ht).continuousWithinAt
   obtain ⟨Mu, hMu⟩ := isCompact_Icc.exists_bound_of_continuousOn hu_cont
   obtain ⟨Mv, hMv⟩ := isCompact_Icc.exists_bound_of_continuousOn hv_cont
   let M : ℝ := max (max Mu Mv) 0
   let K : NNReal := ⟨|ν| * ‖galerkinStokesCLM N‖ + 2 * ‖galerkinConvCLM N‖ * M, by positivity⟩
-  have hgron := ODE_solution_unique_of_mem_Icc_right (f := u) (g := v)
+  have hnhds : ∀ s ∈ Ico (0 : ℝ) T, Icc (0 : ℝ) T ∈ 𝓝[Ici s] s := fun s hs => by
+    rw [mem_nhdsWithin_iff_exists_mem_nhds_inter]
+    exact ⟨Iio T, Iio_mem_nhds hs.2, fun τ hτ => ⟨hs.1.trans hτ.2, hτ.1.le⟩⟩
+  exact ODE_solution_unique_of_mem_Icc_right (f := u) (g := v)
     (v := fun _ => galerkinRHS ν N) (s := fun _ => Metric.closedBall 0 M) (K := K)
-    (a := 0) (b := T + 1)
+    (a := 0) (b := T)
     (fun _ _ => LipschitzOnWith.of_dist_le_mul fun x hx y hy => by
       rw [dist_eq_norm, dist_eq_norm]
       have hxM : ‖x‖ ≤ M := by rwa [Metric.mem_closedBall, dist_zero_right] at hx
       have hyM : ‖y‖ ≤ M := by rwa [Metric.mem_closedBall, dist_zero_right] at hy
       exact norm_galerkinRHS_sub_le ν N hxM hyM)
-    hu_cont (fun t ht => (hu t ht.1).mono (Ici_subset_Ici.mpr ht.1))
+    hu_cont (fun t ht => (hu t (Ico_subset_Icc_self ht)).mono_of_mem_nhdsWithin (hnhds t ht))
     (fun t ht => by
       rw [Metric.mem_closedBall, dist_zero_right]
       exact (hMu t (Ico_subset_Icc_self ht)).trans ((le_max_left Mu Mv).trans (le_max_left _ 0)))
-    hv_cont (fun t ht => (hv t ht.1).mono (Ici_subset_Ici.mpr ht.1))
+    hv_cont (fun t ht => (hv t (Ico_subset_Icc_self ht)).mono_of_mem_nhdsWithin (hnhds t ht))
     (fun t ht => by
       rw [Metric.mem_closedBall, dist_zero_right]
       exact (hMv t (Ico_subset_Icc_self ht)).trans ((le_max_right Mu Mv).trans (le_max_left _ 0)))
     hu0
-  exact hgron ⟨hT, by linarith⟩
+
+/-- Global uniqueness of Galerkin solutions on `[0, ∞)` as a corollary of `galerkin_unique`. -/
+theorem galerkin_unique_Ici {ν : ℝ} {N : ℕ} {u v : ℝ → GalerkinSpace N}
+    (hu0 : u 0 = v 0)
+    (hu : ∀ t ∈ Ici (0 : ℝ), HasDerivWithinAt u (galerkinRHS ν N (u t)) (Ici 0) t)
+    (hv : ∀ t ∈ Ici (0 : ℝ), HasDerivWithinAt v (galerkinRHS ν N (v t)) (Ici 0) t) :
+    EqOn u v (Ici 0) :=
+  fun T hT =>
+    galerkin_unique (T := T) hu0
+      (fun t ht => (hu t ht.1).mono Icc_subset_Ici_self)
+      (fun t ht => (hv t ht.1).mono Icc_subset_Ici_self)
+      ⟨hT, le_rfl⟩
 
 /-- A global existence package for the `N`-mode Galerkin solution on `[0, ∞)`. -/
 structure GalerkinSolution (ν : ℝ) (N : ℕ) (u₀ : PeriodicSobolevVec 3 0) where
@@ -849,7 +778,7 @@ private theorem exists_galerkin_step {ν : ℝ} {N : ℕ} (M : ℝ) (hM : 0 ≤ 
   exact ODE.FunSpace.next_apply hpl hxmem β
 
 /-- **Global Existence of Galerkin Solutions**: for every viscosity `ν > 0`, truncation level
-`N : ℕ`, and real-valued initial data `u₀ ∈ H⁰(𝕋³)³`, there exists a global smooth Galerkin
+`N : ℕ`, and real-valued initial data `u₀ ∈ H⁰(𝕋³)³`, there exists a global `C¹` Galerkin
 solution `u_N` on `[0, ∞)` with `u_N(0) = P_N u₀`. -/
 theorem exists_galerkin_solution {ν : ℝ} (hν : 0 < ν) (N : ℕ)
     {u₀ : PeriodicSobolevVec 3 0} (hu₀ : IsRealVec u₀) :
@@ -933,43 +862,12 @@ theorem exists_galerkin_solution {ν : ℝ} (hν : 0 < ν) (N : ℕ)
           nlinarith
         exact le_of_sq_le_sq hsq (norm_nonneg x₀)
       exact ⟨h, hh0, hderiv, hnorm⟩
-  choose F hF0 hFderiv hFnorm using hind
+  choose F hF0 hFderiv _hFnorm using hind
   have hF_agree : ∀ {m n : ℕ} {t : ℝ}, m ≤ n → t ∈ Icc (0 : ℝ) (m * δ) → F m t = F n t := by
     intro m n t hmn ht
     have hmn_δ : (m : ℝ) * δ ≤ (n : ℝ) * δ := by gcongr
-    have h0 : F m 0 = F n 0 := by rw [hF0 m, hF0 n]
-    have hnhds : ∀ s ∈ Ico (0 : ℝ) (m * δ), Icc (0 : ℝ) (m * δ) ∈ 𝓝[Ici s] s := fun s hs => by
-      rw [mem_nhdsWithin_iff_exists_mem_nhds_inter]
-      exact ⟨Iio (m * δ), Iio_mem_nhds hs.2, fun τ hτ => ⟨hs.1.trans hτ.2, hτ.1.le⟩⟩
-    have hm_sub : ∀ s ∈ Ico (0 : ℝ) (m * δ),
-        HasDerivWithinAt (F m) (galerkinRHS ν N (F m s)) (Ici s) s :=
-      fun s hs => (hFderiv m s (Ico_subset_Icc_self hs)).mono_of_mem_nhdsWithin (hnhds s hs)
-    have hn_sub : ∀ s ∈ Ico (0 : ℝ) (m * δ),
-        HasDerivWithinAt (F n) (galerkinRHS ν N (F n s)) (Ici s) s :=
-      fun s hs => ((hFderiv n s ⟨hs.1, hs.2.le.trans hmn_δ⟩).mono
-        (Icc_subset_Icc_right hmn_δ)).mono_of_mem_nhdsWithin (hnhds s hs)
-    let M : ℝ := ‖x₀‖
-    let K : NNReal :=
-      ⟨|ν| * ‖galerkinStokesCLM N‖ + 2 * ‖galerkinConvCLM N‖ * M, by positivity⟩
-    have huniq := ODE_solution_unique_of_mem_Icc_right (f := F m) (g := F n)
-      (v := fun _ => galerkinRHS ν N) (s := fun _ => Metric.closedBall 0 M) (K := K)
-      (a := 0) (b := m * δ)
-      (fun _ _ => LipschitzOnWith.of_dist_le_mul fun y hy z hz => by
-        rw [dist_eq_norm, dist_eq_norm]
-        have hyM : ‖y‖ ≤ M := by rwa [Metric.mem_closedBall, dist_zero_right] at hy
-        have hzM : ‖z‖ ≤ M := by rwa [Metric.mem_closedBall, dist_zero_right] at hz
-        exact norm_galerkinRHS_sub_le ν N hyM hzM)
-      (fun s hs => (hFderiv m s hs).continuousWithinAt) hm_sub
-      (fun s hs => by
-        rw [Metric.mem_closedBall, dist_zero_right]
-        exact hFnorm m s (Ico_subset_Icc_self hs))
-      (fun s hs => ((hFderiv n s ⟨hs.1, hs.2.trans hmn_δ⟩).mono
-        (Icc_subset_Icc_right hmn_δ)).continuousWithinAt) hn_sub
-      (fun s hs => by
-        rw [Metric.mem_closedBall, dist_zero_right]
-        exact hFnorm n s ⟨hs.1, hs.2.le.trans hmn_δ⟩)
-      h0
-    exact huniq ht
+    exact galerkin_unique (T := (m : ℝ) * δ) (by rw [hF0 m, hF0 n]) (hFderiv m)
+      (fun s hs => (hFderiv n s ⟨hs.1, hs.2.trans hmn_δ⟩).mono (Icc_subset_Icc_right hmn_δ)) ht
   let idx : ℝ → ℕ := fun t => Nat.floor (t / δ) + 1
   let u : ℝ → GalerkinSpace N := fun t => F (idx t) t
   have hu_eq : ∀ (n : ℕ) {t : ℝ}, t ∈ Icc (0 : ℝ) (n * δ) → u t = F n t := by
@@ -1018,6 +916,8 @@ theorem norm_galerkin_le {ν : ℝ} (hν : 0 < ν) {N : ℕ} {u₀ : PeriodicSob
     le_of_sq_le_sq (by nlinarith) (norm_nonneg _)
   exact h1.trans (norm_galerkinProj_le N 0 u₀)
 
+/-- Uniform global bound on the time-integrated gradient seminorm `∫₀ᵗ ‖∇ u_N(s)‖² ds`
+(the full `H¹` norm is only locally bounded in time when `u₀` has nonzero spatial mean). -/
 theorem integral_gradNormSq_galerkin_le {ν : ℝ} (hν : 0 < ν) {N : ℕ}
     {u₀ : PeriodicSobolevVec 3 0} (S : GalerkinSolution ν N u₀) {t : ℝ} (ht : 0 ≤ t) :
     ∫ s in (0 : ℝ)..t, gradNormSq (S.traj s).1 ≤ ‖u₀‖ ^ 2 / (2 * ν) := by

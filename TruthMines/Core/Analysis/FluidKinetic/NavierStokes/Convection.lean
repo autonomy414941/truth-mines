@@ -17,7 +17,7 @@ This module defines the real-valued and divergence-free predicates on
 derivatives and negative Laplacian wrappers at integer Sobolev orders, the `H¹` gradient seminorm
 squared, the spectral bilinear Leray–convective operator
 `B(u, v) = ℙ div(u ⊗ v) : L²(𝕋³)³ × L²(𝕋³)³ → H^{-r}(𝕋³)³` (`r > 5/2`), and the trilinear
-convective forms `b_div(u, v, w)` and `b(u, v, w)` on `𝕋³`.
+convective form `b_div(u, v, w)` on `𝕋³`.
 
 Main results:
 * `isDivFree_iff_lerayProjCLM_eq_self` and `isDivFree_iff_divCLM_eq_zero`: characterizations of
@@ -69,21 +69,6 @@ theorem coeff_inclusionVec {s t : ℝ} (hst : t ≤ s) (u : PeriodicSobolevVec 3
     (i : Fin 3) (k : Fin 3 → ℤ) :
     (inclusionVec hst u i).coeff k = (u i).coeff k := by
   simp
-
-theorem norm_inclusionVec_le {s t : ℝ} (hst : t ≤ s) (u : PeriodicSobolevVec 3 s) :
-    ‖inclusionVec hst u‖ ≤ ‖u‖ := by
-  have hsq : ‖inclusionVec hst u‖ ^ 2 ≤ ‖u‖ ^ 2 := by
-    rw [PiLp.norm_sq_eq_of_L2, PiLp.norm_sq_eq_of_L2]
-    refine Finset.sum_le_sum fun i _ => ?_
-    exact sq_le_sq' (by linarith [norm_nonneg (inclusionVec hst u i), norm_nonneg (u i)])
-      (PeriodicSobolev.norm_inclusionCLM_le hst (u i))
-  nlinarith [norm_nonneg (inclusionVec hst u), norm_nonneg u]
-
-theorem inclusionVec_injective {s t : ℝ} (hst : t ≤ s) :
-    Function.Injective (inclusionVec hst) := by
-  intro u v huv
-  apply PiLp.ext; intro i
-  exact PeriodicSobolev.inclusionCLM_injective hst (congr_fun (congr_arg WithLp.ofLp huv) i)
 
 theorem inclusionVec_comp {s t r : ℝ} (hrt : r ≤ t) (hts : t ≤ s) (u : PeriodicSobolevVec 3 s) :
     inclusionVec hrt (inclusionVec hts u) = inclusionVec (hrt.trans hts) u := by
@@ -182,19 +167,6 @@ theorem inner_negLaplacianH2 (u : PeriodicSobolevVec 3 1) (v : PeriodicSobolevVe
   congr 1
   apply PeriodicSobolev.ext_coeff; intro k; simp [partialDerivH1]
 
-theorem inner_negLaplacianH3 (u : PeriodicSobolevVec 3 1) (v : PeriodicSobolevVec 3 3) :
-    ⟪inclusionVec (by norm_num : (0 : ℝ) ≤ 1) u,
-        inclusionVec (by norm_num : (0 : ℝ) ≤ 1) (negLaplacianH3 v)⟫_ℂ =
-      ∑ i : Fin 3, ∑ j : Fin 3,
-        ⟪partialDerivH1 j (u i),
-          partialDerivH1 j (inclusionVec (by norm_num : (1 : ℝ) ≤ 3) v i)⟫_ℂ := by
-  have h := inner_negLaplacianH2 u (inclusionVec (by norm_num : (2 : ℝ) ≤ 3) v)
-  have hlap : negLaplacianH2 (inclusionVec (by norm_num : (2 : ℝ) ≤ 3) v) =
-      inclusionVec (by norm_num : (0 : ℝ) ≤ 1) (negLaplacianH3 v) := by
-    apply PiLp.ext; intro i; apply PeriodicSobolev.ext_coeff; intro k; simp
-  rw [hlap] at h
-  simpa only [inclusionVec_comp] using h
-
 /-- Spectral reality predicate for 3D periodic vector fields: `û_i(-k) = conj (û_i(k))`. -/
 def IsRealVec {s : ℝ} (u : PeriodicSobolevVec 3 s) : Prop :=
   ∀ i : Fin 3, PeriodicSobolev.IsRealValued (u i)
@@ -210,46 +182,16 @@ theorem isRealVec_add {s : ℝ} {u v : PeriodicSobolevVec 3 s} (hu : IsRealVec u
     IsRealVec (u + v) :=
   fun i k => by simp [hu i k, hv i k]
 
-theorem isRealVec_neg {s : ℝ} {u : PeriodicSobolevVec 3 s} (hu : IsRealVec u) :
-    IsRealVec (-u) :=
-  fun i k => by simp [hu i k]
-
-theorem isRealVec_sub {s : ℝ} {u v : PeriodicSobolevVec 3 s} (hu : IsRealVec u) (hv : IsRealVec v) :
-    IsRealVec (u - v) :=
-  fun i k => by simp [hu i k, hv i k]
-
 theorem isRealVec_smul_real {s : ℝ} (c : ℝ) {u : PeriodicSobolevVec 3 s} (hu : IsRealVec u) :
     IsRealVec (c • u) :=
   fun i k => by
     change (c • u i).coeff (-k) = conj ((c • u i).coeff k)
     simp [coeff_smul_real, hu i k]
 
-theorem isRealVec_inclusionVec {s t : ℝ} (hst : t ≤ s) {u : PeriodicSobolevVec 3 s}
-    (hu : IsRealVec u) : IsRealVec (inclusionVec hst u) :=
-  fun i k => by simpa using hu i k
-
 theorem isRealVec_negLaplacianH2 {u : PeriodicSobolevVec 3 2} (hu : IsRealVec u) :
     IsRealVec (negLaplacianH2 u) :=
   fun i k => by
     simp only [coeff_negLaplacianH2, torusFreq_neg, norm_neg, map_mul, Complex.conj_ofReal, hu i k]
-
-theorem isDivFree_zero {s : ℝ} : IsDivFree (0 : PeriodicSobolevVec 3 s) :=
-  fun _ => by simp
-
-theorem isDivFree_add {s : ℝ} {u v : PeriodicSobolevVec 3 s} (hu : IsDivFree u) (hv : IsDivFree v) :
-    IsDivFree (u + v) := fun k => by
-  simp only [PiLp.add_apply, PeriodicSobolev.coeff_add, mul_add, Finset.sum_add_distrib,
-    hu k, hv k, add_zero]
-
-theorem isDivFree_neg {s : ℝ} {u : PeriodicSobolevVec 3 s} (hu : IsDivFree u) :
-    IsDivFree (-u) := fun k => by
-  simp only [PiLp.neg_apply, PeriodicSobolev.coeff_neg, mul_neg, Finset.sum_neg_distrib,
-    hu k, neg_zero]
-
-theorem isDivFree_sub {s : ℝ} {u v : PeriodicSobolevVec 3 s} (hu : IsDivFree u) (hv : IsDivFree v) :
-    IsDivFree (u - v) := fun k => by
-  simp only [PiLp.sub_apply, PeriodicSobolev.coeff_sub, mul_sub, Finset.sum_sub_distrib,
-    hu k, hv k, sub_zero]
 
 theorem isDivFree_smul_real {s : ℝ} (c : ℝ) {u : PeriodicSobolevVec 3 s} (hu : IsDivFree u) :
     IsDivFree (c • u) := fun k => by
@@ -264,15 +206,6 @@ theorem isDivFree_smul_real {s : ℝ} (c : ℝ) {u : PeriodicSobolevVec 3 s} (hu
 theorem isDivFree_inclusionVec {s t : ℝ} (hst : t ≤ s) {u : PeriodicSobolevVec 3 s}
     (hu : IsDivFree u) : IsDivFree (inclusionVec hst u) :=
   fun k => by simpa using hu k
-
-theorem isDivFree_negLaplacianH2 {u : PeriodicSobolevVec 3 2} (hu : IsDivFree u) :
-    IsDivFree (negLaplacianH2 u) := fun k => by
-  have h : ∑ j : Fin 3, (torusFreq k j : ℂ) * (negLaplacianH2 u j).coeff k =
-      ((‖torusFreq k‖ ^ 2 : ℝ) : ℂ) * ∑ j : Fin 3, (torusFreq k j : ℂ) * (u j).coeff k := by
-    rw [Finset.mul_sum]
-    refine Finset.sum_congr rfl fun j _ => ?_
-    simp only [coeff_negLaplacianH2]; ring
-  rw [h, hu k, mul_zero]
 
 theorem isDivFree_iff_lerayProjCLM_eq_self {s : ℝ} (u : PeriodicSobolevVec 3 s) :
     IsDivFree u ↔ lerayProjCLM 3 s u = u := by
@@ -294,10 +227,6 @@ theorem isDivFree_iff_lerayProjCLM_eq_self {s : ℝ} (u : PeriodicSobolevVec 3 s
 theorem isDivFree_iff_divCLM_eq_zero {s : ℝ} (u : PeriodicSobolevVec 3 (s + 1)) :
     IsDivFree u ↔ divCLM 3 s u = 0 := by
   rw [isDivFree_iff_lerayProjCLM_eq_self, lerayProjCLM_eq_self_iff_divCLM_eq_zero]
-
-theorem isDivFree_lerayProjCLM {s : ℝ} (u : PeriodicSobolevVec 3 s) :
-    IsDivFree (lerayProjCLM 3 s u) :=
-  (isDivFree_iff_lerayProjCLM_eq_self _).mpr (lerayProjCLM_idem s u)
 
 /-- For real-valued periodic vector fields `u, v ∈ H^s(𝕋³)³`, their Hermitian inner product is
 real-valued. -/
@@ -355,21 +284,6 @@ theorem gradNormSq_eq_sum_partialDeriv (v : PeriodicSobolevVec 3 1) :
       (∑ i : Fin 3, ∑ j : Fin 3, ‖partialDerivH1 j (v i)‖ ^ 2) :=
     hasSum_sum fun i _ => hsum_i i
   refine (htot.congr_fun fun k => ?_).tsum_eq
-  simp only [coeff_inclusionVec, Finset.mul_sum]
-
-theorem hasFiniteGradNorm_of_h1 (v : PeriodicSobolevVec 3 1) :
-    HasFiniteGradNorm (inclusionVec (by norm_num : (0 : ℝ) ≤ 1) v) := by
-  have hsum_i : ∀ i : Fin 3,
-      Summable (fun k : Fin 3 → ℤ => ‖torusFreq k‖ ^ 2 * ‖(v i).coeff k‖ ^ 2) := fun i => by
-    have h := summable_sum (s := (Finset.univ : Finset (Fin 3))) fun j _ =>
-      PeriodicSobolev.summable_norm_sq (partialDerivH1 j (v i))
-    refine h.congr fun k => ?_
-    simp only [Real.rpow_zero, one_mul, coeff_partialDerivH1, norm_mul, Complex.norm_I,
-      Complex.norm_real, Real.norm_eq_abs, mul_pow, sq_abs, ← Finset.sum_mul]
-    rw [norm_torusFreq_sq]
-    congr 1
-    refine Finset.sum_congr rfl fun j _ => by simp [torusFreq_apply]
-  refine (summable_sum (s := (Finset.univ : Finset (Fin 3))) fun i _ => hsum_i i).congr fun k => ?_
   simp only [coeff_inclusionVec, Finset.mul_sum]
 
 theorem norm_sq_h1_eq (v : PeriodicSobolevVec 3 1) :

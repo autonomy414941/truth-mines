@@ -16,13 +16,14 @@ This module proves the global existence of Leray–Hopf weak solutions on `[0, �
 periodic incompressible Navier–Stokes equations on `𝕋³ = (ℝ/ℤ)³` with viscosity `ν > 0` and
 arbitrary real-valued divergence-free initial data `u₀ ∈ L²_σ(𝕋³)`, following Temam
 (*Navier–Stokes Equations*, Ch. III §3, Theorem 3.1) and Robinson–Rodrigo–Sadowski
-(*The Three-Dimensional Navier–Stokes Equations*, Ch. 4, Theorem 4.4).
+(*The Three-Dimensional Navier–Stokes Equations*, Ch. 4, Theorems 4.4 and 4.6).
 
 Main results:
 * `IsLerayHopfWeakSolution`: definition of a global Leray–Hopf weak solution on `[0, ∞)`
   (reality, divergence-free condition, initial datum `u(0) = u₀`, weak continuity in `L²(𝕋³)³`,
-  `L²_loc([0, ∞); H¹(𝕋³)³)` dissipation bound, global energy inequality, and weak momentum
-  identity against `C¹` real divergence-free `H³(𝕋³)³` test functions).
+  `L²_loc([0, ∞); H¹(𝕋³)³)` dissipation bound, strong energy inequality from `s = 0` and
+  `volume`-a.e. `s ∈ [0, ∞)` for all `t ≥ s`, and weak momentum identity against `C¹` real
+  divergence-free `H³(𝕋³)³` test functions).
 * `IsLerayHopfWeakSolution.weak_eq`, `IsLerayHopfWeakSolution.weak_eq_integral`, and
   `IsLerayHopfWeakSolution.aestronglyMeasurable`.
 * `exists_lerayHopf_weak_solution_with_approximation`: extracts a strictly monotone Galerkin
@@ -49,7 +50,9 @@ open scoped ComplexConjugate InnerProductSpace ENNReal NNReal TruthMines.Core.Eu
 /-! ## Leray–Hopf Weak Solution Definition -/
 
 /-- A global Leray–Hopf weak solution of the 3D periodic incompressible Navier–Stokes equations
-on `[0, ∞)` with viscosity `ν` and initial datum `u₀ ∈ H⁰(𝕋³)³`. -/
+on `[0, ∞)` with viscosity `ν` and initial datum `u₀ ∈ H⁰(𝕋³)³`, satisfying the strong energy
+inequality from `s = 0` (`energy_ineq`, with `init_eq`) and from `volume`-a.e. `s ∈ [0, ∞)`
+(equivalently a.e. `s > 0`, `ae_energy_ineq`) for all `t ≥ s`. -/
 structure IsLerayHopfWeakSolution (ν : ℝ) (u₀ : PeriodicSobolevVec 3 0)
     (u : ℝ → PeriodicSobolevVec 3 0) : Prop where
   isReal : ∀ t ≥ 0, IsRealVec (u t)
@@ -63,6 +66,8 @@ structure IsLerayHopfWeakSolution (ν : ℝ) (u₀ : PeriodicSobolevVec 3 0)
     ∀ᵐ s ∂(volume.restrict (Icc 0 t)), HasFiniteGradNorm (u s)
   energy_ineq : ∀ t ≥ 0,
     (1 / 2 : ℝ) * ‖u t‖ ^ 2 + ν * ∫ s in (0 : ℝ)..t, gradNormSq (u s) ≤ (1 / 2 : ℝ) * ‖u₀‖ ^ 2
+  ae_energy_ineq : ∀ᵐ s ∂(volume.restrict (Ici 0)), ∀ t ≥ s,
+    (1 / 2 : ℝ) * ‖u t‖ ^ 2 + ν * ∫ τ in s..t, gradNormSq (u τ) ≤ (1 / 2 : ℝ) * ‖u s‖ ^ 2
   weak_eq_boundary : ∀ {T : ℝ}, 0 ≤ T →
     ∀ {φ φ' : ℝ → PeriodicSobolevVec 3 3},
       (∀ t ∈ Icc 0 T, HasDerivWithinAt φ (φ' t) (Icc 0 T) t) →
@@ -95,7 +100,8 @@ theorem IsLerayHopfWeakSolution.weak_eq {ν : ℝ} {u₀ : PeriodicSobolevVec 3 
   rw [hφT, map_zero, inner_zero_right, Complex.zero_re, zero_sub] at h
   linarith [h]
 
-/-- Physical-space integral form of the Leray–Hopf weak momentum identity. -/
+/-- Leray–Hopf weak momentum identity with the convective term written as a physical-space
+integral over `𝕋³` (time-derivative, viscous, and initial-data terms remain `H⁰` inner products). -/
 theorem IsLerayHopfWeakSolution.weak_eq_integral {ν : ℝ} {u₀ : PeriodicSobolevVec 3 0}
     {u : ℝ → PeriodicSobolevVec 3 0} (hu : IsLerayHopfWeakSolution ν u₀ u)
     {T : ℝ} (hT : 0 ≤ T)
@@ -183,46 +189,6 @@ private theorem freqCube_mono {R₁ R₂ : ℕ} (hR : R₁ ≤ R₂) :
   intro i
   exact (hk i).trans (by exact_mod_cast hR)
 
-private theorem tendsto_freqCube_atTop :
-    Tendsto (fun R : ℕ => freqCube 3 R) atTop atTop :=
-  tendsto_atTop.mpr fun S => by
-    let R : ℕ := S.sup fun k => Finset.univ.sup fun i : Fin 3 => (k i).natAbs
-    refine eventually_atTop.mpr ⟨R, fun r hr k hk => ?_⟩
-    rw [mem_freqCube_iff]
-    intro i
-    have h1 : (k i).natAbs ≤ R :=
-      (Finset.le_sup (f := fun i : Fin 3 => (k i).natAbs) (Finset.mem_univ i)).trans
-        (Finset.le_sup (f := fun k => Finset.univ.sup fun i : Fin 3 => (k i).natAbs) hk)
-    have h2 : |k i| ≤ (R : ℤ) := by
-      rw [← Int.natCast_natAbs]; exact_mod_cast h1
-    exact h2.trans (by exact_mod_cast hr)
-
-private theorem tendsto_sum_freqCube_of_summable {f : (Fin 3 → ℤ) → ℝ} (hf : Summable f) :
-    Tendsto (fun R : ℕ => ∑ k ∈ freqCube 3 R, f k) atTop (nhds (∑' k, f k)) :=
-  hf.hasSum.comp tendsto_freqCube_atTop
-
-private noncomputable def freqCutoffVec (s t : ℝ) (R : ℕ) :
-    PeriodicSobolevVec 3 s →L[ℂ] PeriodicSobolevVec 3 t :=
-  LinearMap.mkContinuous
-    { toFun := fun u => WithLp.toLp 2 fun i => freqCutoffCLM s t R (u i)
-      map_add' := fun u v => PiLp.ext fun i => by simp [map_add]
-      map_smul' := fun c u => PiLp.ext fun i => by simp [map_smul] }
-    ‖freqCutoffCLM (d := 3) s t R‖
-    fun u => by
-      have hsq : ‖WithLp.toLp 2 (fun i : Fin 3 => freqCutoffCLM s t R (u i))‖ ^ 2 ≤
-          (‖freqCutoffCLM (d := 3) s t R‖ * ‖u‖) ^ 2 := by
-        rw [PiLp.norm_sq_eq_of_L2 (fun _ : Fin 3 => PeriodicSobolev 3 t), mul_pow,
-          PiLp.norm_sq_eq_of_L2 (fun _ : Fin 3 => PeriodicSobolev 3 s), Finset.mul_sum]
-        refine Finset.sum_le_sum fun i _ => ?_
-        have h := (freqCutoffCLM (d := 3) s t R).le_opNorm (u i)
-        exact (pow_le_pow_left₀ (norm_nonneg _) h 2).trans_eq (mul_pow _ _ 2)
-      exact le_of_sq_le_sq hsq (mul_nonneg (norm_nonneg _) (norm_nonneg _))
-
-private theorem coeff_freqCutoffVec (s t : ℝ) (R : ℕ) (u : PeriodicSobolevVec 3 s)
-    (i : Fin 3) (k : Fin 3 → ℤ) :
-    (freqCutoffVec s t R u i).coeff k = if k ∈ freqCube 3 R then (u i).coeff k else 0 :=
-  coeff_freqCutoffCLM s t R (u i) k
-
 private theorem freqCutoffVec_eq_sum_modeVec (R : ℕ) (u : PeriodicSobolevVec 3 0) :
     freqCutoffVec 0 0 R u =
       ∑ i : Fin 3, ∑ k ∈ freqCube 3 R, ((u i).coeff k) • modeVec 0 i k := by
@@ -232,21 +198,8 @@ private theorem freqCutoffVec_eq_sum_modeVec (R : ℕ) (u : PeriodicSobolevVec 3
       ∑ i : Fin 3, ∑ k ∈ freqCube 3 R, ((u i).coeff k) • (modeVec 0 i k j) := by
     change (WithLp.ofLp (∑ i : Fin 3, ∑ k ∈ freqCube 3 R, ((u i).coeff k) • modeVec 0 i k)) j = _
     simp only [WithLp.ofLp_sum, Finset.sum_apply, WithLp.ofLp_smul, Pi.smul_apply]
-  rw [hsum]
-  have hcoeff : ∀ (S : Finset (Fin 3)) (g : Fin 3 → PeriodicSobolev 3 0),
-      (∑ i ∈ S, g i).coeff m = ∑ i ∈ S, (g i).coeff m := fun S g => by
-    classical
-    induction S using Finset.induction_on with
-    | empty => simp
-    | @insert a s ha ih => rw [Finset.sum_insert ha, PeriodicSobolev.coeff_add, ih, Finset.sum_insert ha]
-  have hcoeff2 : ∀ (S : Finset (Fin 3 → ℤ)) (g : (Fin 3 → ℤ) → PeriodicSobolev 3 0),
-      (∑ k ∈ S, g k).coeff m = ∑ k ∈ S, (g k).coeff m := fun S g => by
-    classical
-    induction S using Finset.induction_on with
-    | empty => simp
-    | @insert a s ha ih => rw [Finset.sum_insert ha, PeriodicSobolev.coeff_add, ih, Finset.sum_insert ha]
-  rw [hcoeff, Finset.sum_eq_single j]
-  · rw [hcoeff2]
+  rw [hsum, PeriodicSobolev.coeff_sum, Finset.sum_eq_single j]
+  · rw [PeriodicSobolev.coeff_sum]
     by_cases hm : m ∈ freqCube 3 R
     · rw [Finset.sum_eq_single m]
       · simp [hm, coeff_modeVec]
@@ -258,50 +211,9 @@ private theorem freqCutoffVec_eq_sum_modeVec (R : ℕ) (u : PeriodicSobolevVec 3
         have hmk : m ≠ k := fun h => hm (h ▸ hk)
         simp [coeff_modeVec, hmk]
   · intro i _ hij
-    rw [hcoeff2]
+    rw [PeriodicSobolev.coeff_sum]
     exact Finset.sum_eq_zero fun k _ => by simp [coeff_modeVec, hij.symm]
   · intro hj; exact absurd (Finset.mem_univ j) hj
-
-private theorem tendsto_freqCutoffVec {s : ℝ} (u : PeriodicSobolevVec 3 s) :
-    Tendsto (fun R : ℕ => freqCutoffVec s s R u) atTop (nhds u) := by
-  have hsq : Tendsto (fun R : ℕ => ‖freqCutoffVec s s R u - u‖ ^ 2) atTop (nhds 0) := by
-    have hcoord : ∀ i : Fin 3,
-        Tendsto (fun R : ℕ => ‖freqCutoffCLM s s R (u i) - u i‖ ^ 2) atTop (nhds 0) := fun i => by
-      have hsum := PeriodicSobolev.summable_norm_sq (u i)
-      have hnorm : ∀ R : ℕ, ‖freqCutoffCLM s s R (u i) - u i‖ ^ 2 =
-          (∑' k : Fin 3 → ℤ, (1 + ‖torusFreq k‖ ^ 2) ^ s * ‖(u i).coeff k‖ ^ 2) -
-            ∑ k ∈ freqCube 3 R, (1 + ‖torusFreq k‖ ^ 2) ^ s * ‖(u i).coeff k‖ ^ 2 := fun R => by
-        rw [PeriodicSobolev.norm_sq_eq_tsum]
-        have hsplit := (hsum.sum_add_tsum_compl (s := freqCube 3 R)).symm
-        have htail : (∑' k : Fin 3 → ℤ,
-            (1 + ‖torusFreq k‖ ^ 2) ^ s * ‖(freqCutoffCLM s s R (u i) - u i).coeff k‖ ^ 2) =
-            ∑' k : ↥((freqCube 3 R : Set (Fin 3 → ℤ))ᶜ),
-              (1 + ‖torusFreq (k : Fin 3 → ℤ)‖ ^ 2) ^ s * ‖(u i).coeff k‖ ^ 2 := by
-          rw [show (∑' k : ↥((freqCube 3 R : Set (Fin 3 → ℤ))ᶜ),
-              (1 + ‖torusFreq (k : Fin 3 → ℤ)‖ ^ 2) ^ s * ‖(u i).coeff k‖ ^ 2) =
-            ∑' k : Fin 3 → ℤ, ((freqCube 3 R : Set (Fin 3 → ℤ))ᶜ).indicator
-              (fun k => (1 + ‖torusFreq k‖ ^ 2) ^ s * ‖(u i).coeff k‖ ^ 2) k from
-            tsum_subtype ((freqCube 3 R : Set (Fin 3 → ℤ))ᶜ)
-              (fun k => (1 + ‖torusFreq k‖ ^ 2) ^ s * ‖(u i).coeff k‖ ^ 2)]
-          refine tsum_congr fun k => ?_
-          rw [PeriodicSobolev.coeff_sub, coeff_freqCutoffCLM]
-          by_cases hk : k ∈ freqCube 3 R
-          · simp [hk]
-          · simp [hk]
-        linarith [hsplit, htail]
-      simp_rw [hnorm]
-      have hc : Tendsto (fun _ : ℕ => ∑' k : Fin 3 → ℤ, (1 + ‖torusFreq k‖ ^ 2) ^ s * ‖(u i).coeff k‖ ^ 2)
-          atTop (nhds (∑' k : Fin 3 → ℤ, (1 + ‖torusFreq k‖ ^ 2) ^ s * ‖(u i).coeff k‖ ^ 2)) :=
-        tendsto_const_nhds
-      simpa only [sub_self] using hc.sub (tendsto_sum_freqCube_of_summable hsum)
-    have heq : ∀ R : ℕ, ‖freqCutoffVec s s R u - u‖ ^ 2 =
-        ∑ i : Fin 3, ‖freqCutoffCLM s s R (u i) - u i‖ ^ 2 := fun R =>
-      PiLp.norm_sq_eq_of_L2 (fun _ : Fin 3 => PeriodicSobolev 3 s) _
-    simp_rw [heq]
-    simpa using tendsto_finsetSum Finset.univ fun i _ => hcoord i
-  rw [tendsto_iff_norm_sub_tendsto_zero]
-  have := (Real.continuous_sqrt.tendsto 0).comp hsq
-  simpa only [Function.comp_def, Real.sqrt_sq (norm_nonneg _), Real.sqrt_zero] using this
 
 private theorem continuousOn_coeff_of_weak {u : ℝ → PeriodicSobolevVec 3 0}
     (hw : ∀ w : PeriodicSobolevVec 3 0, ContinuousOn (fun t => (⟪u t, w⟫_ℂ).re) (Ici 0))
@@ -323,9 +235,8 @@ private theorem continuousOn_coeff_of_weak {u : ℝ → PeriodicSobolevVec 3 0}
 /-- Weak continuity in `L²(𝕋³)³` implies strong Bochner measurability on every `[0, t]`. -/
 theorem IsLerayHopfWeakSolution.aestronglyMeasurable {ν : ℝ} {u₀ : PeriodicSobolevVec 3 0}
     {u : ℝ → PeriodicSobolevVec 3 0} (hu : IsLerayHopfWeakSolution ν u₀ u)
-    {t : ℝ} (ht : 0 ≤ t) :
+    {t : ℝ} (_ht : 0 ≤ t) :
     AEStronglyMeasurable u (volume.restrict (Icc 0 t)) := by
-  let _ := ht
   have hcont : ∀ R : ℕ, ContinuousOn (fun s => freqCutoffVec 0 0 R (u s)) (Icc 0 t) := fun R => by
     have heq : (fun s => freqCutoffVec 0 0 R (u s)) =
         fun s => ∑ i : Fin 3, ∑ k ∈ freqCube 3 R, ((u s i).coeff k) • modeVec 0 i k :=
@@ -1120,6 +1031,235 @@ private theorem lerayHopf_pass_weak_limit {ν : ℝ} {u₀ : PeriodicSobolevVec 
     tendsto_const_nhds.congr fun n => (galerkin_weak_eq_boundary (S (φ n)) hT hψ_deriv hψ'_cont).symm
   exact tendsto_nhds_unique htotal hzero
 
+private theorem exists_ae_subseq_of_tendsto_L2 {M : ℝ}
+    {f : ℕ → ℝ → PeriodicSobolevVec 3 0} {u : ℝ → PeriodicSobolevVec 3 0}
+    (hf_cont : ∀ n, ContinuousOn (f n) (Ici 0))
+    (hf_bd : ∀ n t, 0 ≤ t → ‖f n t‖ ≤ M)
+    (hu_bd : ∀ t ≥ 0, ‖u t‖ ≤ M)
+    (hu_meas : ∀ T ≥ 0, AEStronglyMeasurable u (volume.restrict (Icc 0 T)))
+    (hstrong_L2 : ∀ T ≥ 0,
+      Tendsto (fun n => ∫ s in (0 : ℝ)..T, ‖f n s - u s‖ ^ 2) atTop (nhds 0)) :
+    ∃ ψ : ℕ → ℕ, StrictMono ψ ∧
+      ∀ᵐ s ∂(volume.restrict (Ici 0)), Tendsto (fun n => f (ψ n) s) atTop (nhds (u s)) := by
+  have hpick : ∀ (k prev : ℕ), ∃ m > prev,
+      ∫ s in (0 : ℝ)..(k : ℝ), ‖f m s - u s‖ ^ 2 ≤ (1 / 2 : ℝ) ^ k := fun k prev => by
+    obtain ⟨n₀, hn₀⟩ := Metric.tendsto_atTop.mp
+      (hstrong_L2 k (Nat.cast_nonneg k)) ((1 / 2 : ℝ) ^ k) (by positivity)
+    refine ⟨max n₀ (prev + 1), by omega, ?_⟩
+    have hnn : 0 ≤ ∫ s in (0 : ℝ)..(k : ℝ), ‖f (max n₀ (prev + 1)) s - u s‖ ^ 2 :=
+      intervalIntegral.integral_nonneg (Nat.cast_nonneg k) fun _ _ => sq_nonneg _
+    have hd := hn₀ (max n₀ (prev + 1)) (le_max_left _ _)
+    rw [Real.dist_eq, sub_zero, abs_of_nonneg hnn] at hd
+    exact hd.le
+  let ψ : ℕ → ℕ := Nat.rec (hpick 0 0).choose fun k prev => (hpick (k + 1) prev).choose
+  have hψ_mono : StrictMono ψ := strictMono_nat_of_lt_succ fun k =>
+    (hpick (k + 1) (ψ k)).choose_spec.1
+  have hψ_bd : ∀ k : ℕ,
+      ∫ s in (0 : ℝ)..(k : ℝ), ‖f (ψ k) s - u s‖ ^ 2 ≤ (1 / 2 : ℝ) ^ k := by
+    intro k
+    cases k with
+    | zero => exact (hpick 0 0).choose_spec.2
+    | succ k => exact (hpick (k + 1) (ψ k)).choose_spec.2
+  have hIcc : ∀ N : ℕ,
+      ∀ᵐ s ∂(volume.restrict (Icc 0 (N : ℝ))),
+        Tendsto (fun n => f (ψ n) s) atTop (nhds (u s)) := by
+    intro N
+    have hmeas_n : ∀ n : ℕ,
+        AEMeasurable (fun s => ENNReal.ofReal (‖f (ψ (N + n)) s - u s‖ ^ 2))
+          (volume.restrict (Icc 0 (N : ℝ))) := fun n =>
+      ((((hf_cont (ψ (N + n))).mono Icc_subset_Ici_self).aestronglyMeasurable
+          measurableSet_Icc).sub (hu_meas N (Nat.cast_nonneg N))).norm.pow 2
+        |>.aemeasurable.ennreal_ofReal
+    have hlint_n : ∀ n : ℕ,
+        ∫⁻ s in Icc 0 (N : ℝ), ENNReal.ofReal (‖f (ψ (N + n)) s - u s‖ ^ 2) ∂volume ≤
+          ENNReal.ofReal ((1 / 2 : ℝ) ^ (N + n)) := fun n => by
+      let K : ℕ := N + n
+      have hsub : Icc (0 : ℝ) (N : ℝ) ⊆ Icc (0 : ℝ) (K : ℝ) :=
+        Icc_subset_Icc_right (by exact_mod_cast Nat.le_add_right N n)
+      have hsm_big : AEStronglyMeasurable (fun s => ‖f (ψ K) s - u s‖ ^ 2)
+          (volume.restrict (Icc 0 (K : ℝ))) :=
+        ((((hf_cont (ψ K)).mono Icc_subset_Ici_self).aestronglyMeasurable
+          measurableSet_Icc).sub (hu_meas (K : ℝ) (Nat.cast_nonneg K))).norm.pow 2
+      have hint_big : Integrable (fun s => ‖f (ψ K) s - u s‖ ^ 2)
+          (volume.restrict (Icc 0 (K : ℝ))) :=
+        (integrable_const ((2 * M) ^ 2)).mono' hsm_big
+          ((ae_restrict_mem measurableSet_Icc).mono fun s hs => by
+            rw [Real.norm_of_nonneg (sq_nonneg _)]
+            exact pow_le_pow_left₀ (norm_nonneg _)
+              ((norm_sub_le _ _).trans
+                (by linarith [hf_bd (ψ K) s hs.1, hu_bd s hs.1])) 2)
+      have hint_small := hint_big.mono_measure (Measure.restrict_mono hsub le_rfl)
+      rw [← ofReal_integral_eq_lintegral_ofReal hint_small (ae_of_all _ fun _ => sq_nonneg _)]
+      refine ENNReal.ofReal_le_ofReal ?_
+      have hmono : ∫ s in Icc 0 (N : ℝ), ‖f (ψ K) s - u s‖ ^ 2 ≤
+          ∫ s in Icc 0 (K : ℝ), ‖f (ψ K) s - u s‖ ^ 2 :=
+        setIntegral_mono_set hint_big (ae_of_all _ fun _ => sq_nonneg _) hsub.eventuallyLE
+      refine hmono.trans ?_
+      rw [integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le (Nat.cast_nonneg K)]
+      exact hψ_bd K
+    have htsum_lt :
+        ∫⁻ s in Icc 0 (N : ℝ),
+          (∑' n : ℕ, ENNReal.ofReal (‖f (ψ (N + n)) s - u s‖ ^ 2)) ∂volume < ⊤ := by
+      rw [lintegral_tsum hmeas_n]
+      refine lt_of_le_of_lt (ENNReal.tsum_le_tsum hlint_n) ?_
+      have hgeom : Summable fun n : ℕ => (1 / 2 : ℝ) ^ (N + n) :=
+        (summable_geometric_of_lt_one (by norm_num) (by norm_num)).comp_injective
+          (add_right_injective N)
+      rw [← ENNReal.ofReal_tsum_of_nonneg (fun _ => by positivity) hgeom]
+      exact ENNReal.ofReal_lt_top
+    have hae_fin := ae_lt_top' (AEMeasurable.tsum hmeas_n) htsum_lt.ne
+    filter_upwards [hae_fin] with s hs
+    have hsumm : Summable fun n : ℕ => ‖f (ψ (N + n)) s - u s‖ ^ 2 := by
+      refine summable_of_sum_le (c := (∑' n : ℕ,
+          ENNReal.ofReal (‖f (ψ (N + n)) s - u s‖ ^ 2)).toReal) (fun _ => sq_nonneg _) fun S => ?_
+      have h1 : ENNReal.ofReal (∑ n ∈ S, ‖f (ψ (N + n)) s - u s‖ ^ 2) ≤
+          ∑' n : ℕ, ENNReal.ofReal (‖f (ψ (N + n)) s - u s‖ ^ 2) := by
+        rw [ENNReal.ofReal_sum_of_nonneg fun _ _ => sq_nonneg _]
+        exact ENNReal.sum_le_tsum S
+      exact (ENNReal.ofReal_le_iff_le_toReal hs.ne).mp h1
+    have hsq0 : Tendsto (fun n : ℕ => ‖f (ψ (N + n)) s - u s‖ ^ 2) atTop (nhds 0) :=
+      hsumm.tendsto_atTop_zero
+    have hnorm0 : Tendsto (fun n : ℕ => ‖f (ψ (N + n)) s - u s‖) atTop (nhds 0) := by
+      have := (Real.continuous_sqrt.tendsto 0).comp hsq0
+      simpa only [Function.comp_def, Real.sqrt_sq (norm_nonneg _), Real.sqrt_zero] using this
+    have hshift : Tendsto (fun n : ℕ => f (ψ (n + N)) s) atTop (nhds (u s)) :=
+      tendsto_iff_norm_sub_tendsto_zero.mpr (by simpa only [Nat.add_comm N] using hnorm0)
+    exact (tendsto_add_atTop_iff_nat N).mp hshift
+  refine ⟨ψ, hψ_mono, ?_⟩
+  have hunion : Ici (0 : ℝ) = ⋃ N : ℕ, Icc (0 : ℝ) (N : ℝ) := by
+    ext s; simp only [mem_Ici, mem_iUnion, mem_Icc]
+    exact ⟨fun hs => ⟨⌈s⌉₊, hs, Nat.le_ceil s⟩, fun ⟨_, hs, _⟩ => hs⟩
+  rw [hunion, ae_restrict_iUnion_iff]
+  exact hIcc
+
+private theorem continuousOn_gM_of_continuousOn {s : Set ℝ} {M : ℕ}
+    {f : ℝ → PeriodicSobolevVec 3 0} (hf : ContinuousOn f s) :
+    ContinuousOn (fun τ => gM M (f τ)) s :=
+  continuousOn_finsetSum _ fun k _ =>
+    continuousOn_const.mul <| continuousOn_finsetSum _ fun i _ =>
+      (continuous_norm.comp_continuousOn (by
+        have hc : Continuous fun v : PeriodicSobolevVec 3 0 => (v i).coeff k := by
+          have heq' : (fun v : PeriodicSobolevVec 3 0 => (v i).coeff k) =
+              fun v => conj ⟪v, modeVec 0 i k⟫_ℂ := funext fun v => by
+            rw [inner_modeVec_right, Real.rpow_zero, Complex.ofReal_one, one_mul,
+              Complex.conj_conj]
+          rw [heq']
+          exact Complex.conjCLE.continuous.comp (continuous_id.inner continuous_const)
+        exact hc.comp_continuousOn hf)).pow 2
+
+private theorem tendsto_pM_norm_sq (v : PeriodicSobolevVec 3 0) :
+    Tendsto (fun M : ℕ => pM M v) atTop (nhds (‖v‖ ^ 2)) := by
+  have hsum_t : Summable fun k : Fin 3 → ℤ => ∑ i : Fin 3, ‖(v i).coeff k‖ ^ 2 :=
+    summable_sum fun i _ => by
+      simpa only [Real.rpow_zero, one_mul] using PeriodicSobolev.summable_norm_sq (v i)
+  have heq : ‖v‖ ^ 2 = ∑' k : Fin 3 → ℤ, ∑ i : Fin 3, ‖(v i).coeff k‖ ^ 2 := by
+    rw [PiLp.norm_sq_eq_of_L2 (fun _ : Fin 3 => PeriodicSobolev 3 0)]
+    have hi : ∀ i : Fin 3, ‖v i‖ ^ 2 = ∑' k : Fin 3 → ℤ, ‖(v i).coeff k‖ ^ 2 := fun i => by
+      rw [PeriodicSobolev.norm_sq_eq_tsum]; exact tsum_congr fun k => by simp
+    simp_rw [hi]
+    exact (Summable.tsum_finsetSum fun i _ => by
+      simpa only [Real.rpow_zero, one_mul] using PeriodicSobolev.summable_norm_sq (v i)).symm
+  rw [heq]
+  exact tendsto_sum_freqCube_of_summable hsum_t
+
+private theorem lerayHopf_strong_energy_at {ν : ℝ} (hν : 0 < ν) {u₀ : PeriodicSobolevVec 3 0}
+    (S : ∀ N : ℕ, GalerkinSolution ν N u₀) (χ : ℕ → ℕ)
+    {u : ℝ → PeriodicSobolevVec 3 0}
+    (huN_cont : ∀ N, ContinuousOn (fun τ => ((S N).traj τ).1) (Ici 0))
+    (huN_grad_cont : ∀ N, ContinuousOn (fun τ => gradNormSq ((S N).traj τ).1) (Ici 0))
+    (hcoeff_lim : ∀ t ≥ 0, ∀ (i : Fin 3) (k : Fin 3 → ℤ),
+      Tendsto (fun n => (((S (χ n)).traj t).1 i).coeff k) atTop (nhds ((u t i).coeff k)))
+    (hgM_unif : ∀ T ≥ 0, ∀ M : ℕ,
+      TendstoUniformlyOn (fun n τ => gM M ((S (χ n)).traj τ).1)
+        (fun τ => gM M (u τ)) atTop (Icc 0 T))
+    (hgM_cont : ∀ T ≥ 0, ∀ M : ℕ, ContinuousOn (fun τ => gM M (u τ)) (Icc 0 T))
+    (hgrad_props : ∀ T ≥ 0,
+      (∀ᵐ τ ∂(volume.restrict (Icc 0 T)), HasFiniteGradNorm (u τ)) ∧
+      Integrable (fun τ => gradNormSq (u τ)) (volume.restrict (Icc 0 T)))
+    {s t : ℝ} (hs : 0 ≤ s) (hst : s ≤ t)
+    (hpt : Tendsto (fun n => ((S (χ n)).traj s).1) atTop (nhds (u s))) :
+    (1 / 2 : ℝ) * ‖u t‖ ^ 2 + ν * ∫ τ in s..t, gradNormSq (u τ) ≤ (1 / 2 : ℝ) * ‖u s‖ ^ 2 := by
+  have ht : 0 ≤ t := hs.trans hst
+  obtain ⟨hae_fin, hgrad_int⟩ := hgrad_props t ht
+  have hsub_st : Icc s t ⊆ Icc 0 t := Icc_subset_Icc_left hs
+  have hfin_st : ∀ M : ℕ,
+      (1 / 2 : ℝ) * pM M (u t) + ν * ∫ τ in s..t, gM M (u τ) ≤ (1 / 2 : ℝ) * ‖u s‖ ^ 2 := by
+    intro M
+    have hp_lim : Tendsto (fun n => pM M ((S (χ n)).traj t).1) atTop (nhds (pM M (u t))) := by
+      unfold pM
+      exact tendsto_finsetSum _ fun k _ => tendsto_finsetSum _ fun i _ =>
+        (hcoeff_lim t ht i k).norm.pow 2
+    have hcont_n : ∀ n, ContinuousOn (fun τ => gM M ((S (χ n)).traj τ).1) (Icc s t) := fun n =>
+      continuousOn_gM_of_continuousOn ((huN_cont (χ n)).mono (hsub_st.trans Icc_subset_Ici_self))
+    have hcont_u : ContinuousOn (fun τ => gM M (u τ)) (Icc s t) :=
+      (hgM_cont t ht M).mono hsub_st
+    have hg_lim : Tendsto (fun n => ∫ τ in s..t, gM M ((S (χ n)).traj τ).1)
+        atTop (nhds (∫ τ in s..t, gM M (u τ))) := by
+      rw [Metric.tendsto_atTop]
+      intro ε hε
+      obtain ⟨n₀, hn₀⟩ := eventually_atTop.mp (Metric.tendstoUniformlyOn_iff.mp
+        (hgM_unif t ht M) (ε / (t - s + 1)) (by positivity))
+      refine ⟨n₀, fun n hn => ?_⟩
+      have hsub_eq : (∫ τ in s..t, gM M ((S (χ n)).traj τ).1) - (∫ τ in s..t, gM M (u τ)) =
+          ∫ τ in s..t, (gM M ((S (χ n)).traj τ).1 - gM M (u τ)) :=
+        (intervalIntegral.integral_sub ((hcont_n n).intervalIntegrable_of_Icc hst)
+          (hcont_u.intervalIntegrable_of_Icc hst)).symm
+      rw [Real.dist_eq, hsub_eq]
+      calc |∫ τ in s..t, (gM M ((S (χ n)).traj τ).1 - gM M (u τ))|
+          ≤ ∫ τ in s..t, |gM M ((S (χ n)).traj τ).1 - gM M (u τ)| :=
+            intervalIntegral.abs_integral_le_integral_abs hst
+        _ ≤ ∫ _τ in s..t, (ε / (t - s + 1)) :=
+            intervalIntegral.integral_mono_on hst
+              (((hcont_n n).sub hcont_u).abs.intervalIntegrable_of_Icc hst)
+              intervalIntegrable_const fun τ hτ => by
+                rw [abs_sub_comm]
+                have hd := hn₀ n hn τ (hsub_st hτ)
+                rw [Real.dist_eq] at hd
+                exact hd.le
+        _ = (t - s) * (ε / (t - s + 1)) := by rw [intervalIntegral.integral_const, smul_eq_mul]
+        _ < (t - s + 1) * (ε / (t - s + 1)) :=
+            mul_lt_mul_of_pos_right (by linarith) (div_pos hε (by linarith))
+        _ = ε := by field_simp
+    have hs_lim : Tendsto (fun n => (1 / 2 : ℝ) * ‖((S (χ n)).traj s).1‖ ^ 2)
+        atTop (nhds ((1 / 2 : ℝ) * ‖u s‖ ^ 2)) :=
+      (hpt.norm.pow 2).const_mul (1 / 2 : ℝ)
+    exact le_of_tendsto_of_tendsto ((hp_lim.const_mul (1 / 2 : ℝ)).add (hg_lim.const_mul ν))
+      hs_lim (eventually_atTop.mpr ⟨0, fun n _ => by
+        have h1 : pM M ((S (χ n)).traj t).1 ≤ ‖((S (χ n)).traj t).1‖ ^ 2 := pM_le_norm_sq M _
+        have h2 : ∫ τ in s..t, gM M ((S (χ n)).traj τ).1 ≤
+            ∫ τ in s..t, gradNormSq ((S (χ n)).traj τ).1 :=
+          intervalIntegral.integral_mono_on hst
+            ((hcont_n n).intervalIntegrable_of_Icc hst)
+            (((huN_grad_cont (χ n)).mono (hsub_st.trans Icc_subset_Ici_self)).intervalIntegrable_of_Icc hst)
+            fun τ _ => gM_le_gradNormSq M (hasFiniteGradNorm_of_galerkin ((S (χ n)).traj τ).2.1)
+        have hen := galerkin_energy_eq_on (hab := hst) fun τ hτ =>
+          ((S (χ n)).hasDerivWithinAt τ (hs.trans hτ.1)).mono (hsub_st.trans Icc_subset_Ici_self)
+        nlinarith⟩)
+  have hae_fin_st : ∀ᵐ τ ∂(volume.restrict (Icc s t)), HasFiniteGradNorm (u τ) :=
+    ae_restrict_of_ae_restrict_of_subset hsub_st hae_fin
+  have hgrad_int_st : Integrable (fun τ => gradNormSq (u τ)) (volume.restrict (Icc s t)) :=
+    hgrad_int.mono_measure (Measure.restrict_mono hsub_st le_rfl)
+  have hgM_int_lim_st : Tendsto (fun M => ∫ τ in s..t, gM M (u τ))
+      atTop (nhds (∫ τ in s..t, gradNormSq (u τ))) := by
+    have hset : Tendsto (fun M => ∫ τ in Icc s t, gM M (u τ))
+        atTop (nhds (∫ τ in Icc s t, gradNormSq (u τ))) :=
+      tendsto_integral_of_dominated_convergence (fun τ => gradNormSq (u τ))
+        (fun M => ((hgM_cont t ht M).mono hsub_st).aestronglyMeasurable measurableSet_Icc)
+        hgrad_int_st
+        (fun M => by
+          filter_upwards [hae_fin_st] with τ hτ
+          rw [Real.norm_of_nonneg (gM_nonneg M (u τ))]
+          exact gM_le_gradNormSq M hτ)
+        (by filter_upwards [hae_fin_st] with τ hτ; exact tendsto_sum_freqCube_of_summable hτ)
+    have heq1 : ∀ M, ∫ τ in s..t, gM M (u τ) = ∫ τ in Icc s t, gM M (u τ) := fun M => by
+      rw [intervalIntegral.integral_of_le hst, integral_Icc_eq_integral_Ioc]
+    have heq2 : ∫ τ in s..t, gradNormSq (u τ) = ∫ τ in Icc s t, gradNormSq (u τ) := by
+      rw [intervalIntegral.integral_of_le hst, integral_Icc_eq_integral_Ioc]
+    simpa only [heq1, heq2] using hset
+  exact le_of_tendsto (((tendsto_pM_norm_sq (u t)).const_mul (1 / 2 : ℝ)).add
+      (hgM_int_lim_st.const_mul ν))
+    (eventually_atTop.mpr ⟨0, fun M _ => hfin_st M⟩)
+
 /-- Global existence of a Leray–Hopf weak solution together with the extracted Galerkin
 subsequence converging uniformly in `H⁻³(𝕋³)³`, strongly in `L²([0, T]; L²(𝕋³)³)`, and weakly
 in `L²(𝕋³)³` at every `t ≥ 0`. -/
@@ -1688,13 +1828,7 @@ theorem exists_lerayHopf_weak_solution_with_approximation {ν : ℝ} (hν : 0 < 
         exact ENNReal.sum_le_tsum (freqCube 3 M)
       · rw [ENNReal.tsum_eq_iSup_sum]
         refine iSup_le fun S => ?_
-        let M : ℕ := S.sup fun k => Finset.univ.sup fun i : Fin 3 => (k i).natAbs
-        have hsub : S ⊆ freqCube 3 M := fun k hk => by
-          rw [mem_freqCube_iff]; intro i
-          have h1 : (k i).natAbs ≤ M :=
-            (Finset.le_sup (f := fun i : Fin 3 => (k i).natAbs) (Finset.mem_univ i)).trans
-              (Finset.le_sup (f := fun k => Finset.univ.sup fun i : Fin 3 => (k i).natAbs) hk)
-          rw [← Int.natCast_natAbs]; exact_mod_cast h1
+        obtain ⟨M, hsub⟩ := exists_subset_freqCube S
         calc ∑ k ∈ S, ENNReal.ofReal (‖torusFreq k‖ ^ 2 * ∑ i : Fin 3, ‖(u s i).coeff k‖ ^ 2)
             ≤ ∑ k ∈ freqCube 3 M, ENNReal.ofReal (‖torusFreq k‖ ^ 2 * ∑ i : Fin 3, ‖(u s i).coeff k‖ ^ 2) :=
               Finset.sum_le_sum_of_subset hsub
@@ -2000,20 +2134,48 @@ theorem exists_lerayHopf_weak_solution_with_approximation {ν : ℝ} (hν : 0 < 
     fun {T} hT {ψ ψ'} hψ_deriv hψ'_cont hψ_adm =>
       lerayHopf_pass_weak_limit hu₀_div S φ hφ_mono hu_bd huN_bd huN_cont hu_meas hweak_unif
         hstrong_L1 hT hψ_deriv hψ'_cont hψ_adm
-  refine ⟨u, φ, S, hφ_mono,
+  -- Extract a further subsequence converging pointwise a.e. on [0, ∞) to prove the strong energy inequality.
+  obtain ⟨ψ, hψ_mono, hae_pt⟩ :=
+    exists_ae_subseq_of_tendsto_L2 (f := fun n => uN (φ n))
+      (fun n => huN_cont (φ n)) (fun n => huN_bd (φ n)) hu_bd hu_meas hstrong_L2
+  have hae_energy : ∀ᵐ s ∂(volume.restrict (Ici 0)), ∀ t ≥ s,
+      (1 / 2 : ℝ) * ‖u t‖ ^ 2 + ν * ∫ τ in s..t, gradNormSq (u τ) ≤ (1 / 2 : ℝ) * ‖u s‖ ^ 2 := by
+    have hcoeff_χ : ∀ t ≥ 0, ∀ (i : Fin 3) (k : Fin 3 → ℤ),
+        Tendsto (fun n => (((S (φ (ψ n))).traj t).1 i).coeff k) atTop (nhds ((u t i).coeff k)) :=
+      fun t ht i k => by
+        rw [hu_coeff ht]
+        exact ((hcoeff_unif t ht i k).tendsto_at ⟨ht, le_rfl⟩).comp hψ_mono.tendsto_atTop
+    have hgM_unif_χ : ∀ T ≥ 0, ∀ M : ℕ,
+        TendstoUniformlyOn (fun n τ => gM M ((S (φ (ψ n))).traj τ).1)
+          (fun τ => gM M (u τ)) atTop (Icc 0 T) := fun T hT M => by
+      rw [Metric.tendstoUniformlyOn_iff]
+      intro ε hε
+      obtain ⟨n₀, hn₀⟩ := eventually_atTop.mp (Metric.tendstoUniformlyOn_iff.mp
+        (hgM_unif T hT M) ε hε)
+      exact eventually_atTop.mpr ⟨n₀, fun n hn τ hτ => hn₀ (ψ n) (hn.trans (hψ_mono.id_le n)) τ hτ⟩
+    filter_upwards [ae_restrict_mem measurableSet_Ici, hae_pt] with s hs hpt
+    intro t hst
+    exact lerayHopf_strong_energy_at hν S (φ ∘ ψ) huN_cont huN_grad_cont
+      hcoeff_χ hgM_unif_χ hgM_cont
+      (fun T hT => ⟨(hgrad_props T hT).1, (hgrad_props T hT).2.1⟩) hs hst hpt
+  refine ⟨u, φ ∘ ψ, S, hφ_mono.comp hψ_mono,
     ⟨hu_real, hu_div, hu_init, hu_weak_cont,
       fun t ht => (hgrad_props t ht).2.1,
       fun t ht => (hgrad_props t ht).1,
       fun t ht => (hgrad_props t ht).2.2,
+      hae_energy,
       hweak_eq_bd⟩,
-    hU_unif_u,
-    hstrong_L2,
-    fun t ht w => (hweak_unif t ht w).tendsto_at ⟨ht, le_rfl⟩⟩
+    fun T hT ε hε => by
+      obtain ⟨n₀, hn₀⟩ := hU_unif_u T hT ε hε
+      exact ⟨n₀, fun n hn t ht => hn₀ (ψ n) (hn.trans (hψ_mono.id_le n)) t ht⟩,
+    fun T hT => (hstrong_L2 T hT).comp hψ_mono.tendsto_atTop,
+    fun t ht w => ((hweak_unif t ht w).tendsto_at ⟨ht, le_rfl⟩).comp hψ_mono.tendsto_atTop⟩
 
 /-- **Global Existence of Leray–Hopf Weak Solutions** (Temam Ch. III §3, Theorem 3.1;
-Robinson–Rodrigo–Sadowski Ch. 4, Theorem 4.4): for every viscosity `ν > 0` and real-valued
+Robinson–Rodrigo–Sadowski Ch. 4, Theorems 4.4 and 4.6): for every viscosity `ν > 0` and real-valued
 divergence-free initial datum `u₀ ∈ L²_σ(𝕋³)`, there exists a global Leray–Hopf weak solution
-on `[0, ∞)` satisfying the energy inequality for every `t ≥ 0`. -/
+on `[0, ∞)` satisfying the strong energy inequality for `s = 0` and `volume`-a.e. `s ∈ [0, ∞)`
+(equivalently a.e. `s > 0`), for all `t ≥ s`. -/
 theorem exists_lerayHopf_weak_solution {ν : ℝ} (hν : 0 < ν)
     {u₀ : PeriodicSobolevVec 3 0} (hu₀_real : IsRealVec u₀) (hu₀_div : IsDivFree u₀) :
     ∃ u : ℝ → PeriodicSobolevVec 3 0, IsLerayHopfWeakSolution ν u₀ u := by
@@ -2211,30 +2373,36 @@ private theorem gradNormSq_singleModeSolution (ν t : ℝ) :
   rw [heq, gradNormSq_singleModeInit, ← Real.exp_nat_mul]
   ring_nf
 
+private theorem singleModeSolution_energy_eq_on {ν : ℝ} (_hν : 0 < ν) {s t : ℝ} :
+    (1 / 2 : ℝ) * ‖singleModeSolution ν t‖ ^ 2 +
+        ν * ∫ τ in s..t, gradNormSq (singleModeSolution ν τ) =
+      (1 / 2 : ℝ) * ‖singleModeSolution ν s‖ ^ 2 := by
+  let α : ℝ := 2 * ν * (2 * Real.pi) ^ 2
+  have hderiv : ∀ τ ∈ uIcc s t,
+      HasDerivAt (fun ρ => -Real.exp (-α * ρ)) (α * Real.exp (-α * τ)) τ := fun τ _ => by
+    have h1 : HasDerivAt (fun ρ => -Real.exp (-α * ρ)) (-(Real.exp (-α * τ) * (-α * 1))) τ :=
+      ((hasDerivAt_id τ).const_mul (-α)).exp.neg
+    exact h1.congr_deriv (by ring)
+  have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv
+    ((continuous_const.mul (Real.continuous_exp.comp
+      (continuous_const.mul continuous_id))).intervalIntegrable s t)
+  have hint : ν * ∫ τ in s..t, gradNormSq (singleModeSolution ν τ) =
+      Real.exp (-α * s) - Real.exp (-α * t) := by
+    have hrew : (fun τ => ν * gradNormSq (singleModeSolution ν τ)) =
+        fun τ => α * Real.exp (-α * τ) := funext fun τ => by
+      rw [gradNormSq_singleModeSolution]; dsimp only [α]; ring_nf
+    rw [← intervalIntegral.integral_const_mul, hrew, hftc]
+    ring
+  rw [hint, norm_sq_singleModeSolution, norm_sq_singleModeSolution]
+  dsimp only [α]
+  ring_nf
+
 /-- Exact energy equality for `singleModeSolution` for all `ν > 0` and `t ≥ 0`. -/
 theorem singleModeSolution_energy_eq {ν : ℝ} (hν : 0 < ν) {t : ℝ} (_ht : 0 ≤ t) :
     (1 / 2 : ℝ) * ‖singleModeSolution ν t‖ ^ 2 +
         ν * ∫ s in (0 : ℝ)..t, gradNormSq (singleModeSolution ν s) =
       (1 / 2 : ℝ) * ‖singleModeInit‖ ^ 2 := by
-  let α : ℝ := 2 * ν * (2 * Real.pi) ^ 2
-  have hα : 0 < α := by positivity
-  have hderiv : ∀ s ∈ uIcc (0 : ℝ) t,
-      HasDerivAt (fun τ => -Real.exp (-α * τ)) (α * Real.exp (-α * s)) s := fun s _ => by
-    have h1 : HasDerivAt (fun τ => -Real.exp (-α * τ)) (-(Real.exp (-α * s) * (-α * 1))) s :=
-      ((hasDerivAt_id s).const_mul (-α)).exp.neg
-    exact h1.congr_deriv (by ring)
-  have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv
-    ((continuous_const.mul (Real.continuous_exp.comp (continuous_const.mul continuous_id))).intervalIntegrable 0 t)
-  have hint : ν * ∫ s in (0 : ℝ)..t, gradNormSq (singleModeSolution ν s) =
-      1 - Real.exp (-α * t) := by
-    have hrew : (fun s => ν * gradNormSq (singleModeSolution ν s)) =
-        fun s => α * Real.exp (-α * s) := funext fun s => by
-      rw [gradNormSq_singleModeSolution]; dsimp only [α]; ring_nf
-    rw [← intervalIntegral.integral_const_mul, hrew, hftc]
-    simp [sub_eq_add_neg, add_comm]
-  rw [hint, norm_sq_singleModeSolution, norm_sq_singleModeInit]
-  dsimp only [α]
-  ring_nf
+  simpa [singleModeSolution] using singleModeSolution_energy_eq_on hν (s := 0) (t := t)
 
 /-- Strict energy decay for `singleModeSolution` when `ν > 0` and `t > 0`. -/
 theorem singleModeSolution_strict_decay {ν t : ℝ} (hν : 0 < ν) (ht : 0 < t) :
@@ -2269,6 +2437,7 @@ theorem isLerayHopfWeakSolution_singleMode {ν : ℝ} (hν : 0 < ν) :
           simp [singleModeSolution, coeff_smul_real, coeff_singleModeInit,
             hk.1, hk.2]
       energy_ineq := fun t ht => (singleModeSolution_energy_eq hν ht).le
+      ae_energy_ineq := ae_of_all _ fun s t _hst => (singleModeSolution_energy_eq_on hν).le
       weak_eq_boundary := fun {T} hT {φ φ'} hφ_deriv hφ'_cont hφ_adm => ?_ }
   let inc3 : PeriodicSobolevVec 3 3 →L[ℝ] PeriodicSobolevVec 3 0 :=
     (inclusionVec (by norm_num : (0 : ℝ) ≤ 3)).restrictScalars ℝ
@@ -2589,8 +2758,7 @@ theorem crossModeInit_pos_dissipation {ν t : ℝ} (ht : 0 < t)
   have hη : 0 < η := lt_min ht (by linarith)
   have hsub : Icc 0 η ⊆ Icc 0 t := Icc_subset_Icc_right (min_le_left _ _)
   have hae_η : ∀ᵐ s ∂(volume.restrict (Icc 0 η)), (⟪u s, crossModeInit⟫_ℂ).re = 0 :=
-    ae_restrict_of_ae_restrict_of_subset hsub hae0 |> fun _ =>
-      ae_restrict_of_ae_restrict_of_subset hsub hinner0
+    ae_restrict_of_ae_restrict_of_subset hsub hinner0
   have hae_p : ∀ᵐ s ∂(volume.restrict (Icc 0 η)), 0 < (⟪u s, crossModeInit⟫_ℂ).re :=
     (ae_restrict_mem measurableSet_Icc).mono fun s hs => by
       refine hδ_pos ⟨?_, show s ∈ Ici 0 from hs.1⟩
