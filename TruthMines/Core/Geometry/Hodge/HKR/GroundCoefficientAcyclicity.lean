@@ -3,6 +3,7 @@ module
 public import TruthMines.Core.Geometry.Hodge.HKR.EnvelopeCoefficientDescent
 public import TruthMines.Core.Geometry.Hodge.HKR.ResolvedCoefficientAdjunction
 public import Mathlib.Algebra.Homology.DerivedCategory.KInjective
+public import Mathlib.CategoryTheory.Preadditive.Injective.Preserves
 
 /-! # Comparing resolutions without assuming affine sections are exact
 
