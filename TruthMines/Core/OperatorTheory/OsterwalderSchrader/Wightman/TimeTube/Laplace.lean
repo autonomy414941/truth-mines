@@ -30,7 +30,7 @@ private theorem zero_ray_eq {k : ℕ} (v : Fin k→ℝ) (t : ℝ) :
   funext i
   simp [rayCutoff,realVectorCutoff]
 
-private theorem positive_ray_tendsto {k : ℕ} (v : Fin k→ℝ) (hv : ∀ i,0<v i) :
+theorem positive_ray_tendsto {k : ℕ} (v : Fin k→ℝ) (hv : ∀ i,0<v i) :
     Tendsto (fun t : ℝ => fun i => t*v i) (𝓝[>] (0:ℝ))
       (𝓝[positiveRealCutoffs k] (0:Fin k→ℝ)) := by
   rw [tendsto_nhdsWithin_iff]
