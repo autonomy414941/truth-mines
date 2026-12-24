@@ -110,14 +110,6 @@ theorem heckeDetTwist_translate (η : CFT.Hecke K) (φ : cuspidalFunctionSubmodu
     (heckeDetCharacter n η h : ℂ) * ((heckeDetCharacter n η g : ℂ) * φ.val (g * h))
   rw [map_mul, Units.val_mul, mul_assoc, mul_left_comm]
 
-/-- Finite order is used here: twisting does not change the norm of the
-function at any point. -/
-@[simp] theorem norm_heckeDetTwist_apply (η : CFT.Hecke K)
-    (φ : cuspidalFunctionSubmodule n K) (g : AdelicGL n K) :
-    ‖(heckeDetTwist η φ).val g‖ = ‖φ.val g‖ := by
-  change ‖(heckeDetCharacter n η g : ℂ) * φ.val g‖ = _
-  rw [norm_mul, detChar_val, CFT.Hecke.norm_coe_apply, one_mul]
-
 /-- Inverse twisting really takes the image back to the original cuspidal
 realization; no equivalence relation on preassigned Satake labels is used. -/
 def heckeDetTwistEquiv (η : CFT.Hecke K) :

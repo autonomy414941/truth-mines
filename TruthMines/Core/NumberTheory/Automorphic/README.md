@@ -230,21 +230,21 @@ action on the actual finite-order idele class determinant twist. If the
 original action has a parameter and the character is unramified, the twist
 has a parameter at that same place, obtained by multiplying each root by
 the local character. No irreducibility, unitarity, or prior parameter on
-the twist is required. The same twist preserves all rational and
-parabolic invariances and carries the actual global Whittaker periods in
+the twist is required. The same twist preserves rational left invariance
+and the vanishing of every proper rational parabolic constant term and carries the actual global Whittaker periods in
 [HeckeDeterminantTwist](Global/HeckeDeterminantTwist.lean).
 
-[UnitarySatakeRoots](Global/UnitarySatakeRoots.lean) identifies the
-contragredient parameter at every place with nonzero hyperspecial fixed
-vectors: the entire fixed space of the smooth algebraic dual is nonzero,
-and every spherical operator acts by the original roots inverted. For a
-unitary action, the inverted and complex-conjugated multisets are equal
-**with multiplicity**, not necessarily root by root in a prescribed order.
-No Ramanujan bound or local admissibility is assumed. For any nonzero
-strongly continuous irreducible unitary adelic representation the conclusion
-holds at all but finitely many places. This is not construction of a global
-cuspidal representation, analytic continuation of its Euler product, or
-strong multiplicity one.
+[UnitarySatakeRoots](Global/UnitarySatakeRoots.lean) proves that where a
+unitary adelic action **already has a Satake parameter** (a single scalar
+Hecke character on its whole nonzero hyperspecial-fixed space), its
+complex-conjugated and reciprocal root multisets coincide, with
+multiplicity. Nonzero fixed vectors alone do not imply a parameter: a
+direct sum can have two different Hecke characters. For an irreducible,
+strongly continuous unitary action on a nonzero Hilbert space, the original
+and its global Hilbert contragredient have reciprocal parameters at almost
+every finite place. No Ramanujan bound or local admissibility is assumed.
+This does not construct a cuspidal representation, continue its global
+Euler product, or prove strong multiplicity one.
 
 [LocalContragredientParameter](Global/LocalContragredientParameter.lean)
 proves the reciprocal-root theorem for **arbitrary smooth local

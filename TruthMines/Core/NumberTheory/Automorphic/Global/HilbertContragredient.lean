@@ -234,4 +234,19 @@ theorem IsAdelicSatakeParameter.hilbertDual_reciprocal
   rw [← ha.conj_eq_reciprocal hu]
   exact ha.hilbertContragredient hu
 
+/-- The original and its one global Hilbert contragredient have their native
+reciprocal Satake parameters simultaneously at almost all finite places. -/
+theorem eventually_adelicSatake_with_hilbertContragredient [Nontrivial E]
+    (ρ : AdelicGL (n+1) K →* (E →L[ℂ] E))
+    (hcont : ∀ x : E, Continuous fun g => ρ g x)
+    (hu : ∀ g, (ρ g).adjoint = ρ g⁻¹)
+    (hirr : ∀ x : E, x ≠ 0 →
+      (Submodule.span ℂ (Set.range fun g : AdelicGL (n+1) K => ρ g x)).topologicalClosure = ⊤) :
+    ∀ᶠ v : FinPlace K in Filter.cofinite, ∃! a : SatakeParameter (n+1),
+      IsAdelicSatakeParameter ρ v a ∧
+      IsAdelicSatakeParameter (Spherical.hilbertContragredient ρ) v a.reciprocal := by
+  filter_upwards [eventually_existsUnique_adelicSatakeParameter ρ hcont hu hirr] with v hv
+  obtain ⟨a,ha,uniq⟩ := hv.2
+  exact ⟨a, ⟨ha,ha.hilbertDual_reciprocal hu⟩, fun b hb => uniq b hb.1⟩
+
 end TruthMines.Core.NumberTheory.Automorphic.Spherical

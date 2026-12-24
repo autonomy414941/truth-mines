@@ -29,18 +29,6 @@ def smoothVectorFixedEquiv (ρ : Representation ℂ G V) (H : Subgroup G) (ho : 
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
-/-- The smooth restriction leaves the actual finite coset sum unchanged. -/
-theorem smoothVectorFixedEquiv_doubleCoset (ρ : Representation ℂ G V)
-    (H : Subgroup G) (ho : IsOpen (H:Set G)) (a : G)
-    (ha : (doubleCosetSupport H a).Finite) (x : invariants ((smoothVectorAction ρ).comp H.subtype)) :
-    smoothVectorFixedEquiv ρ H ho (doubleCosetOperator H a ha (smoothVectorAction ρ) x) =
-      doubleCosetOperator H a ha ρ (smoothVectorFixedEquiv ρ H ho x) := by
-  apply Subtype.ext
-  change ((smoothVectorSpace ρ).subtype (∑ c ∈ ha.toFinset,
-      smoothVectorAction ρ (Quotient.out c) x.val)) = _
-  rw [map_sum]
-  rfl
-
 /-- A scalar character for the inverse double coset on a smooth module gives
 the scalar on the **whole** fixed space of its true smooth contragredient. -/
 theorem smoothContragredient_doubleCoset_character (ρ : Representation ℂ G V)
@@ -60,33 +48,6 @@ theorem smoothContragredient_doubleCoset_character (ρ : Representation ℂ G V)
 
 variable {K E : Type*} [Field K] [NumberField K] [NormedAddCommGroup E] [InnerProductSpace ℂ E]
   {n : ℕ}
-
-/-- The smooth local module of the given genuine adelic action. -/
-abbrev localSmoothModule (ρ : AdelicGL (n+1) K →* (E →L[ℂ] E)) (v : FinPlace K) :=
-  smoothVectorAction (underlyingRepresentation (ρ.comp (placeGLEmbed (n+1) (.fin v))))
-
-/-- The spherical action of the genuine smooth dual of the actual adelic
-restriction is given by the Satake character on the inverse double coset,
-without choosing a spherical line or a smooth admissibility hypothesis. -/
-theorem IsAdelicSatakeParameter.smoothDual_cosetScalar
-    {ρ : AdelicGL (n+1) K →* (E →L[ℂ] E)} {v : FinPlace K} {b : SatakeParameter (n+1)}
-    (hb : IsAdelicSatakeParameter ρ v b) (g : FinitePlaceGL (n+1) v)
-    (ell : invariants ((smoothContragredient (localSmoothModule ρ v)).comp (Hyperspecial (n+1) v).subtype)) :
-    doubleCosetOperator (Hyperspecial (n+1) v) g (sphericalCosetSupport_finite v g)
-      (smoothContragredient (localSmoothModule ρ v)) ell =
-    parameterCharacter b (finitePlaceNormalizedSatake n v (trueDoubleCoset ℂ (Hyperspecial (n+1) v)
-      g⁻¹ (sphericalCosetSupport_finite v g⁻¹))) • ell := by
-  let H := Hyperspecial (n+1) v
-  let τ := underlyingRepresentation (ρ.comp (placeGLEmbed (n+1) (.fin v)))
-  have ho : IsOpen (H : Set (FinitePlaceGL (n+1) v)) := finitePlaceIntegralSubgroup_isOpen (n+1) v
-  have hc : IsCompact (H : Set (FinitePlaceGL (n+1) v)) := finitePlaceIntegralSubgroup_isCompact (n+1) v
-  apply smoothContragredient_doubleCoset_character (smoothVectorAction τ) (isSmooth_smoothVectorAction τ)
-    H ho hc g _ _ (finitePlace_card_inverse_doubleCoset v g) _ _ ell
-  intro x
-  apply (smoothVectorFixedEquiv τ H ho).injective
-  rw [smoothVectorFixedEquiv_doubleCoset τ H ho g⁻¹ (sphericalCosetSupport_finite v g⁻¹) x, map_smul]
-  apply Subtype.ext
-  exact hb.cosetSum g⁻¹ (smoothVectorFixedEquiv τ H ho x)
 
 /-- Scalar characters on inverse double cosets of a unitary action are
 complex conjugate when the two coset counts agree. -/

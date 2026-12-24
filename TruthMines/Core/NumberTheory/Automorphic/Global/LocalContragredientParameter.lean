@@ -18,29 +18,6 @@ open CompactOpenHecke Representation TruthMines.Core.NumberTheory.Arith
 
 variable {K V : Type*} [Field K] [NumberField K] {n : ℕ} [AddCommGroup V] [Module ℂ V]
 
-theorem evaluate_inverse_central_one (v : FinPlace K) (a : SatakeParameter (n+1)) :
-    parameterCharacter a (finitePlaceNormalizedSatake n v (trueDoubleCoset ℂ (Hyperspecial (n+1) v)
-      (uniformizerDiagonal v (constantCartanWeight (n+1) 1).val)⁻¹ (sphericalCosetSupport_finite v _))) =
-    parameterCharacter a.reciprocal (finitePlaceNormalizedSatake n v
-      (cartanOperator v (constantCartanWeight (n+1) 1))) := by
-  have invcos : trueDoubleCoset ℂ (Hyperspecial (n+1) v)
-      (uniformizerDiagonal v (constantCartanWeight (n+1) 1).val)⁻¹ (sphericalCosetSupport_finite v _) =
-      cartanOperator v (constantCartanWeight (n+1) (-1)) := by
-    simp only [scalarDiagonal_inv_one, cartanOperator]
-  rw [invcos, finitePlaceNormalizedSatake_central, finitePlaceNormalizedSatake_central,
-    ← elementaryLaurent_top, parameterCharacter_reciprocal_elementary a _ le_rfl,
-    Nat.sub_self, parameterCharacter_elementary_zero, one_mul]
-
-theorem evaluate_inverse_jump (v : FinPlace K) (a : SatakeParameter (n+1)) (i : Fin n) :
-    parameterCharacter a (finitePlaceNormalizedSatake n v (trueDoubleCoset ℂ (Hyperspecial (n+1) v)
-      (uniformizerDiagonal v (jumpCartanWeight i).val)⁻¹ (sphericalCosetSupport_finite v _))) =
-    parameterCharacter a.reciprocal (finitePlaceNormalizedSatake n v (cartanOperator v (jumpCartanWeight i))) := by
-  rw [inverse_jump_trueDoubleCoset, map_mul, map_mul, finitePlaceNormalizedSatake_minuscule,
-    finitePlaceNormalizedSatake_central, finitePlaceNormalizedSatake_minuscule, map_smul, map_smul,
-    smul_eq_mul, smul_eq_mul, normalizationUnit_complement, parameterCharacter_reciprocal_elementary a _ (by omega)]
-  have hr : n-i.rev.val = n+1-(n-i.val) := by rw [Fin.val_rev]; omega
-  rw [hr, mul_assoc]
-
 /-- Reciprocal roots give the intrinsic parameter of the genuine smooth
 contragredient of any smooth local representation with a Satake parameter,
 irrespective of the dimension of its fixed space. -/
