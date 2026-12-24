@@ -245,27 +245,27 @@ open scoped ContDiff
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedSpace ℂ E]
     [IsScalarTower ℝ ℂ E] {k : ℕ}
 
-def conjCoeff : Alt k E →L[ℝ] Alt k E :=
+public def conjCoeff : Alt k E →L[ℝ] Alt k E :=
   ContinuousLinearMap.compContinuousAlternatingMapCLM ℝ E ℂ ℂ (Fin k)
     Complex.conjCLE.toContinuousLinearMap
 
 omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
-theorem conjCoeff_apply (a : Alt k E) (v : Fin k → E) :
-    conjCoeff a v = (starRingEnd ℂ) (a v) := rfl
+public theorem conjCoeff_apply (a : Alt k E) (v : Fin k → E) :
+    conjCoeff a v = (starRingEnd ℂ) (a v) := by rfl
 
 omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
-theorem conjCoeff_smul (z : ℂ) (a : Alt k E) :
+public theorem conjCoeff_smul (z : ℂ) (a : Alt k E) :
     conjCoeff (z • a) = (starRingEnd ℂ) z • conjCoeff a := by
   ext v
   simp only [conjCoeff_apply, ContinuousAlternatingMap.smul_apply, smul_eq_mul, map_mul]
 
 omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
-theorem conjCoeff_involutive (a : Alt k E) : conjCoeff (conjCoeff a) = a := by
+public theorem conjCoeff_involutive (a : Alt k E) : conjCoeff (conjCoeff a) = a := by
   ext v
   rw [conjCoeff_apply, conjCoeff_apply]
   exact star_star _
 
-theorem conjCoeff_K (a : Alt k E) : conjCoeff (K a) = K (conjCoeff a) := by
+public theorem conjCoeff_K (a : Alt k E) : conjCoeff (K a) = K (conjCoeff a) := by
   ext v
   simp only [conjCoeff_apply, K_apply, _root_.map_sum]
 
@@ -388,7 +388,7 @@ public theorem torusDeRhamEquiv_symm_conj_apply (q : TorusDeRhamCohomology L k)
 
 end ConstantRepresentative
 
-theorem conj_weight {p : ℕ} (hp : p ≤ k) :
+public theorem conj_weight {p : ℕ} (hp : p ≤ k) :
     (starRingEnd ℂ) (weight k p) = weight k (k-p) := by
   have h2 : (starRingEnd ℂ) (2 : ℂ) = 2 := map_ofNat _ _
   simp [weight, Nat.cast_sub hp, h2]

@@ -42,8 +42,7 @@ equivalences and intertwining theorems with the shared `Prod`-based
    `TorusHochschildGen E = E × ↥(torusPureCovectors 0 1)`), together with its intrinsic
    cohomology-generator counterpart `torusIntrinsicHochschildAction L` (`torusIntrinsicHochschildAction_ι`),
    the degree-`k` contraction operator `torusHochschildContraction L k γ`, and its `ℂ`-rank
-   `torusHochschildContractionRank L k γ` matching Setup 2.7 / Setup 4 of
-   Bhattacharjee–Bhattacharya (2026), where `r(γ) = dim_ℂ im(− ⌟ γ : HT²(A) → H^{*,*}(A))` is the
+   `torusHochschildContractionRank L k γ`, where `r(γ) = dim_ℂ im(− ⌟ γ : HT²(A) → H^{*,*}(A))` is the
    dimension of the image of degree-2 polyvector contraction into `γ`.
 3. `TorusPolyvectorDolbeaultCohomology L p q`: the smooth Dolbeault polyvector cohomology
    `H^{0, p}_{\bar\partial}(E ⧸ L, ⋀^q T^{1,0})` of `(A^{0, •}(E ⧸ L) ⊗_ℂ ⋀^q_ℂ E, ∂̄ ⊗ id)`,
@@ -83,8 +82,6 @@ References:
 - D. Calaque, C. A. Rossi, and M. Van den Bergh, *Căldăraru's conjecture and Tsygan's formality*,
   Ann. of Math. 176 (2012), 865–923.
 - D. Huybrechts, *Fourier–Mukai Transforms in Algebraic Geometry*, §5.2–§5.3.
-- D. Bhattacharjee and U. Bhattacharya, *Secant Objects for Weil Classes on Abelian Varieties*
-  (2026), `https://doi.org/10.20944/preprints202611.0672.v1`, Setup 2.7 / Setup 4.
 -/
 
 namespace TruthMines.Core.Geometry.Hodge
@@ -607,8 +604,7 @@ public theorem torusHochschildContraction_apply (k : ℕ) (γ : TorusTotalDolbea
   unfold torusHochschildContraction
   rfl
 
-/-- `ℂ`-dimension of the image of degree-`k` polyvector contraction into `γ` (matching Setup 2.7 of
-Bhattacharjee–Bhattacharya at `k = 2`). -/
+/-- `ℂ`-dimension of the image of degree-`k` polyvector contraction into `γ`. -/
 public def torusHochschildContractionRank (k : ℕ) (γ : TorusTotalDolbeault L) : ℕ :=
   Module.finrank ℂ (LinearMap.range (torusHochschildContraction L k γ))
 
@@ -3137,11 +3133,11 @@ public theorem torusHochschildContractionRank_two_eq_coordRank2 {d : ℕ}
 
 section PolyvectorToHochschildBridge
 
-private def inrInvOneForms :
+private abbrev inrInvOneForms :
     ↥(torusPureCovectors (E := E) 0 1) →ₗ[ℂ] TorusInvOneForms E :=
   LinearMap.inr ℂ ↥(torusPureCovectors (E := E) 1 0) ↥(torusPureCovectors (E := E) 0 1)
 
-private def sndInvOneForms :
+private abbrev sndInvOneForms :
     TorusInvOneForms E →ₗ[ℂ] ↥(torusPureCovectors (E := E) 0 1) :=
   LinearMap.snd ℂ ↥(torusPureCovectors (E := E) 1 0) ↥(torusPureCovectors (E := E) 0 1)
 
@@ -3149,9 +3145,8 @@ omit [FiniteDimensional ℝ E] [IsZLattice ℝ L] in
 private theorem torusTotalDolbeaultLof_injective (p q : ℕ) :
     Function.Injective (torusTotalDolbeaultLof L p q) := by
   intro x y h
-  have hc := congrArg
-    (DirectSum.component ℂ (ℕ × ℕ) (fun pq => TorusDolbeaultCohomology L pq.1 pq.2) (p, q)) h
-  simpa [torusTotalDolbeaultLof] using hc
+  exact DirectSum.of_injective (p, q)
+    (by simpa only [torusTotalDolbeaultLof, DirectSum.lof_eq_of] using h)
 
 omit [IsZLattice ℝ L] in
 private theorem exteriorToDolbeault_inr_ιMulti :
@@ -3320,23 +3315,15 @@ private theorem antiPowerToDolbeaultMap_injective (p : ℕ) :
     congrArg _ h
   rw [lof_antiPowerToDolbeaultMap, lof_antiPowerToDolbeaultMap] at hlof
   have hinj_ext := (torusExteriorToDolbeaultEquiv L).injective hlof
-  have hcomp :
-      (ExteriorAlgebra.map (sndInvOneForms (E := E))).comp
-        (ExteriorAlgebra.map (inrInvOneForms (E := E))) = AlgHom.id ℂ _ := by
-    apply ExteriorAlgebra.hom_ext
-    apply LinearMap.ext; intro ξ
-    simp [sndInvOneForms, inrInvOneForms]
-  apply Subtype.ext
-  calc
-    u₁.val = ((ExteriorAlgebra.map sndInvOneForms).comp
-        (ExteriorAlgebra.map inrInvOneForms)) u₁.val :=
-      (AlgHom.congr_fun hcomp u₁.val).symm
-    _ = ExteriorAlgebra.map sndInvOneForms (ExteriorAlgebra.map inrInvOneForms u₁.val) := rfl
-    _ = ExteriorAlgebra.map sndInvOneForms (ExteriorAlgebra.map inrInvOneForms u₂.val) := by
-      rw [hinj_ext]
-    _ = ((ExteriorAlgebra.map sndInvOneForms).comp
-        (ExteriorAlgebra.map inrInvOneForms)) u₂.val := rfl
-    _ = u₂.val := AlgHom.congr_fun hcomp u₂.val
+  have hmap_eq :
+      exteriorPower.map p (inrInvOneForms (E := E)) u₁ =
+        exteriorPower.map p (inrInvOneForms (E := E)) u₂ :=
+    Subtype.ext (by simpa only [exteriorPower.coe_map] using hinj_ext)
+  exact exteriorPower.map_injective (f := inrInvOneForms (E := E))
+    (sndInvOneForms (E := E))
+    (LinearMap.snd_comp_inr ℂ ↥(torusPureCovectors (E := E) 1 0)
+      ↥(torusPureCovectors (E := E) 0 1))
+    hmap_eq
 
 omit [FiniteDimensional ℝ E] [IsZLattice ℝ L] in
 private theorem one_mem_antiPowerZero :
@@ -3598,23 +3585,17 @@ private theorem antiPowerToDolbeaultEquiv_ιMulti_succ (p : ℕ)
         (antiPowerToDolbeaultEquiv L p
           ⟨ExteriorAlgebra.ιMulti ℂ p (Matrix.vecTail g),
             ExteriorAlgebra.ιMulti_range ℂ p (Set.mem_range_self _)⟩) := by
-  let ξ := g 0
-  let tail := ExteriorAlgebra.ιMulti ℂ p (Matrix.vecTail g)
-  have htail_mem : tail ∈ ⋀[ℂ]^p ↥(torusPureCovectors (E := E) 0 1) :=
-    ExteriorAlgebra.ιMulti_range ℂ p (Set.mem_range_self _)
-  apply torusTotalDolbeaultLof_injective L 0 (p + 1)
-  rw [antiPowerToDolbeaultEquiv_apply, antiPowerToDolbeaultEquiv_apply,
-    lof_antiPowerToDolbeaultMap]
-  dsimp only
-  rw [ExteriorAlgebra.ιMulti_succ_apply, map_mul, ExteriorAlgebra.map_apply_ι]
-  change torusInvExteriorAction L
-    (ExteriorAlgebra.ι ℂ (inrInvOneForms ξ) * ExteriorAlgebra.map inrInvOneForms tail)
-    (torusTotalUnit L) = _
-  rw [map_mul, Module.End.mul_apply, torusInvExteriorAction_ι]
-  change (torusTotalHoloWedge L 0 + torusTotalAntiWedge L ξ)
-    (torusExteriorToDolbeault L (ExteriorAlgebra.map inrInvOneForms tail)) = _
-  rw [(torusTotalHoloWedge L).map_zero, zero_add,
-    ← lof_antiPowerToDolbeaultMap L p ⟨tail, htail_mem⟩, torusTotalAntiWedge_lof]
+  let tail : ↥(⋀[ℂ]^p ↥(torusPureCovectors (E := E) 0 1)) :=
+    ⟨ExteriorAlgebra.ιMulti ℂ p (Matrix.vecTail g),
+      ExteriorAlgebra.ιMulti_range ℂ p (Set.mem_range_self _)⟩
+  have hsub :
+      (⟨ExteriorAlgebra.ιMulti ℂ (p + 1) g, hw⟩ :
+        ↥(⋀[ℂ]^(p + 1) ↥(torusPureCovectors (E := E) 0 1))) =
+      ⟨ExteriorAlgebra.ι ℂ (g 0) * tail.val,
+        PolynomialHKR.Koszul.ambientWedge_mem (g 0) tail.2⟩ :=
+    Subtype.ext (ExteriorAlgebra.ιMulti_succ_apply g)
+  rw [hsub, antiPowerToDolbeaultEquiv_apply, antiPowerToDolbeaultEquiv_apply]
+  exact antiPowerToDolbeaultMap_ι_mul L p (g 0) tail
 
 private theorem antiPowerToDolbeaultEquiv_ιMulti_zero
     (g : Fin 0 → ↥(torusPureCovectors (E := E) 0 1))
@@ -3828,6 +3809,10 @@ private def polyvectorDegreeEmbed (k : ℕ) :
 
 private theorem polyvectorDegreeFwd_injective (k : ℕ) :
     Function.Injective (polyvectorDegreeFwd L k) := by
+  let projK :=
+    DFinsupp.subtypeDomainLinearMap ℂ
+      (fun pq : ℕ × ℕ => TorusPolyvectorDolbeaultCohomology L pq.1 pq.2)
+      (fun pq => pq.1 + pq.2 = k)
   have hcoe :
       (⋀[ℂ]^k (TorusHochschildGen E)).subtype.comp (polyvectorDegreeFwd L k) =
         (torusPolyvectorToHochschildEquiv L).toLinearMap.comp (polyvectorDegreeEmbed L k) := by
@@ -3837,6 +3822,20 @@ private theorem polyvectorDegreeFwd_injective (k : ℕ) :
       DirectSum.toModule_lof, Submodule.coe_subtype, LinearEquiv.coe_coe]
     rw [torusPolyvectorToHochschildEquiv_lof]
     rfl
+  have hleft : projK.comp (polyvectorDegreeEmbed L k) = LinearMap.id := by
+    apply DirectSum.linearMap_ext ℂ
+    rintro pq'; apply LinearMap.ext; intro κ
+    ext rs
+    dsimp only [LinearMap.comp_apply, LinearMap.id_apply, polyvectorDegreeEmbed]
+    rw [DirectSum.toModule_lof]
+    simp only [projK, DFinsupp.subtypeDomainLinearMap_apply, DFinsupp.subtypeDomain_apply,
+      DirectSum.lof_eq_of]
+    by_cases he : pq' = rs
+    · subst he
+      rw [DirectSum.of_eq_same, DirectSum.of_eq_same]
+    · have hval : pq'.val ≠ rs.val := fun hv => he (Subtype.ext hv)
+      rw [DirectSum.of_eq_of_ne _ _ _ (Ne.symm hval),
+        DirectSum.of_eq_of_ne _ _ _ (Ne.symm he)]
   intro u₁ u₂ h
   have h₁ := LinearMap.congr_fun hcoe u₁
   have h₂ := LinearMap.congr_fun hcoe u₂
@@ -3844,53 +3843,16 @@ private theorem polyvectorDegreeFwd_injective (k : ℕ) :
   rw [h] at h₁
   have hemb : polyvectorDegreeEmbed L k u₁ = polyvectorDegreeEmbed L k u₂ :=
     (torusPolyvectorToHochschildEquiv L).injective (h₁.symm.trans h₂)
-  ext ⟨⟨p, q⟩, hpq⟩
-  have hc := congrArg
-    (DirectSum.component ℂ (ℕ × ℕ)
-      (fun rs => TorusPolyvectorDolbeaultCohomology L rs.1 rs.2) (p, q)) hemb
-  suffices hcomp : ∀ u : ⨁ pq : {pq : ℕ × ℕ // pq.1 + pq.2 = k},
-      TorusPolyvectorDolbeaultCohomology L pq.val.1 pq.val.2,
-      DirectSum.component ℂ (ℕ × ℕ)
-        (fun rs => TorusPolyvectorDolbeaultCohomology L rs.1 rs.2) (p, q)
-          (polyvectorDegreeEmbed L k u) =
-      u ⟨(p, q), hpq⟩ by
-    rwa [hcomp, hcomp] at hc
-  intro u
-  induction u using DirectSum.induction_on with
-  | zero =>
-    rw [LinearMap.map_zero, LinearMap.map_zero, DFinsupp.zero_apply]
-  | add x y hx hy =>
-    rw [LinearMap.map_add, LinearMap.map_add, hx, hy, DFinsupp.add_apply]
-  | of pq' κ =>
-    conv_lhs => rw [← DirectSum.lof_eq_of ℂ]
-    dsimp only [polyvectorDegreeEmbed]
-    rw [DirectSum.toModule_lof]
-    change (DirectSum.lof ℂ (ℕ × ℕ)
-        (fun rs => TorusPolyvectorDolbeaultCohomology L rs.1 rs.2) pq'.val κ) (p, q) =
-      (DirectSum.of
-        (fun pq : {pq : ℕ × ℕ // pq.1 + pq.2 = k} =>
-          TorusPolyvectorDolbeaultCohomology L pq.val.1 pq.val.2)
-        pq' κ) ⟨(p, q), hpq⟩
-    rw [DirectSum.lof_eq_of]
-    by_cases he : pq' = ⟨(p, q), hpq⟩
-    · subst he
-      rw [DirectSum.of_eq_same, DirectSum.of_eq_same]
-    · have hval : pq'.val ≠ (p, q) := fun hv => he (Subtype.ext hv)
-      rw [DirectSum.of_eq_of_ne _ _ _ (Ne.symm hval),
-        DirectSum.of_eq_of_ne _ _ _ (Ne.symm he)]
+  simpa only [← LinearMap.comp_apply, hleft, LinearMap.id_apply] using congrArg projK hemb
 
 private theorem polyvectorDegreeFwd_surjective (k : ℕ) :
     Function.Surjective (polyvectorDegreeFwd L k) := by
   intro w
   let z := (torusPolyvectorToHochschildEquiv L).symm w.val
-  let projK : (⨁ pq : ℕ × ℕ, TorusPolyvectorDolbeaultCohomology L pq.1 pq.2) →ₗ[ℂ]
-      (⨁ pq : {pq : ℕ × ℕ // pq.1 + pq.2 = k},
-        TorusPolyvectorDolbeaultCohomology L pq.val.1 pq.val.2) :=
-    DirectSum.toModule ℂ (ℕ × ℕ) _ fun pq =>
-      if hpq : pq.1 + pq.2 = k then
-        DirectSum.lof ℂ {rs : ℕ × ℕ // rs.1 + rs.2 = k}
-          (fun rs => TorusPolyvectorDolbeaultCohomology L rs.val.1 rs.val.2) ⟨pq, hpq⟩
-      else 0
+  let projK :=
+    DFinsupp.subtypeDomainLinearMap ℂ
+      (fun pq : ℕ × ℕ => TorusPolyvectorDolbeaultCohomology L pq.1 pq.2)
+      (fun pq => pq.1 + pq.2 = k)
   refine ⟨projK z, ?_⟩
   let dGen := DirectSum.decomposeLinearEquiv (fun n : ℕ => ⋀[ℂ]^n (TorusHochschildGen E))
   have hw_decomp :
@@ -3915,16 +3877,36 @@ private theorem polyvectorDegreeFwd_surjective (k : ℕ) :
     change polyvectorDegreeFwd L k (projK (DirectSum.lof ℂ (ℕ × ℕ) _ (p, q) κ)) =
       (dGen u_pq.val) k
     rw [hd]
-    dsimp only [projK]
-    rw [DirectSum.toModule_lof]
     by_cases hpq : p + q = k
     · subst hpq
-      simp only [↓reduceDIte]
+      have hproj_same :
+          projK (DirectSum.lof ℂ (ℕ × ℕ) _ (p, q) κ) =
+            DirectSum.lof ℂ {rs : ℕ × ℕ // rs.1 + rs.2 = p + q}
+              (fun rs => TorusPolyvectorDolbeaultCohomology L rs.val.1 rs.val.2)
+              ⟨(p, q), rfl⟩ κ := by
+        ext rs
+        simp only [projK, DFinsupp.subtypeDomainLinearMap_apply, DFinsupp.subtypeDomain_apply,
+          DirectSum.lof_eq_of]
+        by_cases he : (⟨(p, q), rfl⟩ : {rs : ℕ × ℕ // rs.1 + rs.2 = p + q}) = rs
+        · subst he
+          rw [DirectSum.of_eq_same, DirectSum.of_eq_same]
+        · have hval : (p, q) ≠ rs.val := fun hv => he (Subtype.ext hv)
+          rw [DirectSum.of_eq_of_ne _ _ _ (Ne.symm hval),
+            DirectSum.of_eq_of_ne _ _ _ (Ne.symm he)]
+      rw [hproj_same]
       dsimp only [polyvectorDegreeFwd]
       rw [DirectSum.toModule_lof, DirectSum.lof_eq_of, DirectSum.of_eq_same]
       rfl
-    · simp only [hpq, ↓reduceDIte, LinearMap.zero_apply, LinearMap.map_zero]
-      rw [DirectSum.lof_eq_of, DirectSum.of_eq_of_ne _ _ _ (Ne.symm hpq)]
+    · have hproj_ne : projK (DirectSum.lof ℂ (ℕ × ℕ) _ (p, q) κ) = 0 := by
+        ext ⟨rs, hrs⟩
+        simp only [projK, DFinsupp.subtypeDomainLinearMap_apply, DFinsupp.subtypeDomain_apply,
+          DirectSum.lof_eq_of, DFinsupp.zero_apply]
+        have hval : (p, q) ≠ rs := by
+          rintro rfl
+          exact hpq hrs
+        rw [DirectSum.of_eq_of_ne _ _ _ (Ne.symm hval)]
+      rw [hproj_ne, LinearMap.map_zero, DirectSum.lof_eq_of,
+        DirectSum.of_eq_of_ne _ _ _ (Ne.symm hpq)]
   exact LinearMap.congr_fun hdeg_map z
 
 /-- **Degree-`k` smooth Dolbeault polyvector equivalence**:

@@ -350,8 +350,7 @@ asserted.
 References: [Birkenhake and Lange, *Complex Abelian Varieties*, 2nd ed., §1.3–§1.4](https://doi.org/10.1007/978-3-662-06307-1_3),
 [Căldăraru, *The Mukai pairing, II: The Hochschild–Kostant–Rosenberg isomorphism*, Adv. Math. 191 (2005), 34–79](https://arxiv.org/abs/math/0308080),
 [Calaque, Rossi, and Van den Bergh, *Căldăraru's conjecture and Tsygan's formality*, Ann. of Math. 176 (2012), 865–923](https://annals.math.princeton.edu/2012/176-2/p04),
-Huybrechts, *Fourier–Mukai Transforms in Algebraic Geometry*, §5.2–§5.3,
-and [Bhattacharjee and Bhattacharya, *Secant Objects for Weil Classes on Abelian Varieties* (2026), Setup 2.7 / Setup 4](https://doi.org/10.20944/preprints202611.0672.v1).
+and Huybrechts, *Fourier–Mukai Transforms in Algebraic Geometry*, §5.2–§5.3.
 
 ## Hard Lefschetz for flat Hermitian metrics
 

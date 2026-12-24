@@ -17,7 +17,7 @@ the Dolbeault / Hodge cohomology ring `H^*(A) = ⋀^*(H^{1,0}(A) ⊕ H^{0,1}(A))
 polyvector algebra `HH^*(A) ≅ HT^*(A) = ⋀^*(H^0(T_A) ⊕ H^{0,1}(A))` of an abelian variety `A`
 of dimension `d` (following Căldăraru 2005, Calaque–Rossi–Van den Bergh 2012, and
 Bhattacharjee–Bhattacharya, *Secant Objects for Weil Classes on Abelian Varieties* (2026),
-`https://doi.org/10.20944/preprints202611.0672.v1`, Setup 2.7 / Setup 4 & Theorems 40–41):
+`https://doi.org/10.20944/preprints202611.0672.v1`, Setup 4 & Theorems 40–41):
 
 * `DolbeaultCohomology K d`: the `2^(2d)`-dimensional exterior algebra
   `ExteriorAlgebra K (HolCotangent K d × AntiCotangent K d)` (`CoordDolbeaultCohomology K d`).

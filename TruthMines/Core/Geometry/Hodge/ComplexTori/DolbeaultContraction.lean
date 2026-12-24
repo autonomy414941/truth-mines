@@ -165,29 +165,17 @@ public theorem holomorphicInterior_weight {k : ℕ} (a : Alt (k + 1) E) (p : ℕ
 public theorem holomorphicInterior_antiholomorphic_zero {k : ℕ} (a : Alt (k + 1) E)
     (ha : K a = weight (k + 1) 0 • a) (z : E) :
     holomorphicInterior z a = 0 := by
-  let conjA : Alt (k + 1) E :=
-    ContinuousLinearMap.compContinuousAlternatingMapCLM ℝ E ℂ ℂ (Fin (k + 1))
-      Complex.conjCLE.toContinuousLinearMap a
-  have hconj_apply (w : Fin (k + 1) → E) : conjA w = (starRingEnd ℂ) (a w) := rfl
-  have hconj_weight : K conjA = weight (k + 1) (k + 1) • conjA := by
-    apply ContinuousAlternatingMap.ext
-    intro w
-    have hKa := ContinuousAlternatingMap.ext_iff.1 ha w
-    have hKconj : (K conjA) w = (starRingEnd ℂ) ((K a) w) := by
-      simp only [K_apply, hconj_apply, map_sum]
-    rw [hKconj, hKa]
-    simp only [ContinuousAlternatingMap.smul_apply, smul_eq_mul, map_mul, hconj_apply, weight,
-      Nat.cast_zero, Nat.cast_add, Nat.cast_one, mul_zero, zero_sub, neg_mul, map_neg,
-      map_add, map_one, Complex.conj_natCast, Complex.conj_I]
-    ring
-  have hanti : antiInterior z conjA = 0 := antiInterior_holomorphic_zero conjA hconj_weight z
+  have hconj_weight : K (conjCoeff a) = weight (k + 1) (k + 1) • conjCoeff a := by
+    rw [← conjCoeff_K, ha, conjCoeff_smul, conj_weight (Nat.zero_le (k + 1)), Nat.sub_zero]
+  have hanti : antiInterior z (conjCoeff a) = 0 :=
+    antiInterior_holomorphic_zero (conjCoeff a) hconj_weight z
   apply ContinuousAlternatingMap.ext
   intro v
-  have hv : (antiInterior z conjA) v = 0 := ContinuousAlternatingMap.ext_iff.1 hanti v
-  have hrel : (antiInterior z conjA) v = (starRingEnd ℂ) ((holomorphicInterior z a) v) := by
+  have hv : (antiInterior z (conjCoeff a)) v = 0 := ContinuousAlternatingMap.ext_iff.1 hanti v
+  have hrel : (antiInterior z (conjCoeff a)) v = (starRingEnd ℂ) ((holomorphicInterior z a) v) := by
     simp only [antiInterior, holomorphicInterior_eq, ContinuousAlternatingMap.smul_apply,
       ContinuousAlternatingMap.add_apply, ContinuousAlternatingMap.sub_apply,
-      ContinuousAlternatingMap.curryLeft_apply_apply, hconj_apply, smul_eq_mul,
+      ContinuousAlternatingMap.curryLeft_apply_apply, conjCoeff_apply, smul_eq_mul,
       map_mul, map_sub, map_div₀, map_one, map_ofNat, Complex.conj_I, neg_mul, sub_neg_eq_add]
   rw [hrel] at hv
   change (holomorphicInterior z a) v = 0
