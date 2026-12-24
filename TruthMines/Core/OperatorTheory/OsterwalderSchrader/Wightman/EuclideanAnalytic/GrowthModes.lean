@@ -31,43 +31,18 @@ theorem osGrowthNorm_compact_jet_envelope {n k : ℕ} (f : Test n)
   · rintro _ ⟨j,hj,x,w,rfl⟩
     by_cases hx : x ∈ tsupport (f : Tuples n → ℂ)
     · have hw : osWeight k x ≤ (((n:ℝ)+1)*R)^k := by
-        unfold osWeight
-        apply pow_le_pow_left₀ (Real.sqrt_nonneg _) _ k
-        apply (Real.sqrt_le_left (by positivity)).2
-        have hh : (∑ a : Fin n, ‖x a‖^2) ≤ (n:ℝ)*R^2 := by
-          calc
-            _ ≤ ∑ _a : Fin n, R^2 := Finset.sum_le_sum (fun a _ =>
-              pow_le_pow_left₀ (norm_nonneg _) ((norm_le_pi_norm x a).trans (hs x hx)) 2)
-            _ = _ := by simp [nsmul_eq_mul]
-        have hR2 : 1 ≤ R^2 := one_le_pow₀ hR
-        have hnR : (n:ℝ)*R^2 ≤ ((n:ℝ)+1)^2*R^2 - R^2 := by
-          calc
-            _ ≤ (((n:ℝ)+1)^2-1)*R^2 :=
-              mul_le_mul_of_nonneg_right (by nlinarith) (by positivity)
-            _ = _ := by ring
-        rw [mul_pow]
-        linarith
+        refine (osWeight_le k x).trans ?_
+        rw [mul_pow,add_comm (n:ℝ) 1]
+        exact mul_le_mul_of_nonneg_left
+          (pow_le_pow_left₀ (by positivity) (max_le hR (hs x hx)) _) (by positivity)
       have hn : ‖iteratedFDeriv ℝ j (f : Tuples n → ℂ) x
-          (fun i => coordinateAxis (w i))‖ ≤ B^k := by
-        apply ((iteratedFDeriv ℝ j (f : Tuples n → ℂ) x).le_opNorm _).trans
-        apply le_trans _ ((hD j hj x).trans (pow_le_pow_right₀ hB hj))
-        apply mul_le_of_le_one_right (norm_nonneg _)
-        simpa using Finset.prod_le_prod₀ (s := Finset.univ) (g := fun _ : Fin j => (1:ℝ))
-          (fun _ _ => norm_nonneg _) (fun i _ => norm_coordinateAxis_le (w i))
+          (fun i => coordinateAxis (w i))‖ ≤ B^k :=
+        (norm_coordinateDeriv_le f x w).trans ((hD j hj x).trans (pow_le_pow_right₀ hB hj))
       simpa only [mul_pow] using mul_le_mul hw hn (by positivity) (by positivity)
     · have he : iteratedFDeriv ℝ j (f : Tuples n → ℂ) x = 0 :=
         image_eq_zero_of_notMem_tsupport (fun h => hx (tsupport_iteratedFDeriv_subset _ h))
       rw [he,zero_apply,norm_zero,mul_zero]
       positivity
-
-private theorem cut_norm_jet {E G : Type*} [NormedAddCommGroup E] [NormedAddCommGroup G]
-    [NormedSpace ℝ E] [NormedSpace ℝ G] (L : E →L[ℝ] G) (hL : ‖L‖ ≤ 1)
-    (f : 𝓢(G,ℂ)) (k : ℕ) (x : E) :
-    ‖iteratedFDeriv ℝ k ((f : G → ℂ) ∘ L) x‖ ≤ ‖iteratedFDeriv ℝ k (f : G → ℂ) (L x)‖ := by
-  rw [L.iteratedFDeriv_comp_right (f := (f : G → ℂ)) f.smooth' x (by simp)]
-  refine (ContinuousMultilinearMap.norm_compContinuousLinearMap_le _ _).trans ?_
-  simp only [Finset.prod_const,Finset.card_univ,Fintype.card_fin]
-  exact mul_le_of_le_one_right (norm_nonneg _) (pow_le_one₀ (norm_nonneg _) hL)
 
 theorem reflected_pair_jet_envelope {m n k : ℕ} (a : Test m) (b : Test n) (B D : ℝ)
     (hB : 0 ≤ B)
@@ -85,9 +60,9 @@ theorem reflected_pair_jet_envelope {m n k : ℕ} (a : Test m) (b : Test n) (B D
   have hleft (i : ℕ) (hi : i ≤ k) : ‖iteratedFDeriv ℝ i F x‖ ≤ B^i := by
     change ‖iteratedFDeriv ℝ i (Complex.conjLIE ∘ f) x‖ ≤ _
     rw [Complex.conjLIE.norm_iteratedFDeriv_comp_left]
-    exact (cut_norm_jet _ (reflectedSlots_norm m n) a _ _).trans (ha i hi _)
+    exact (norm_iterated_comp_contraction _ (reflectedSlots_norm m n) a _ _).trans (ha i hi _)
   have hright (i : ℕ) (hi : i ≤ k) : ‖iteratedFDeriv ℝ i g x‖ ≤ D^i :=
-    (cut_norm_jet _ (forwardSlots_norm m n) b _ _).trans (hb i hi _)
+    (norm_iterated_comp_contraction _ (forwardSlots_norm m n) b _ _).trans (hb i hi _)
   have he : (reflectedTestPair timeFlip a b : Tuples (m+n) → ℂ) = fun x => F x*g x := by
     funext x
     rw [reflectedTestPair_apply]

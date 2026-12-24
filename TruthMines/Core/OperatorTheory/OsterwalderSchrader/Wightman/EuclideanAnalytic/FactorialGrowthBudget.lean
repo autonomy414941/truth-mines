@@ -603,7 +603,7 @@ private theorem seedFactor_poly (N p : ℕ) {c S : ℝ} (hS : 0≤S) (hSc : S �
       ring
 
 
-private theorem checked_raw_relative_bound (N p : ℕ) (hN : 1≤N) {A b R τ S c H : ℝ}
+private theorem raw_relative_budget_power_bound (N p : ℕ) (hN : 1≤N) {A b R τ S c H : ℝ}
     (hA : 0≤A) (hAc : A≤c) (hb : 0≤b) (hS : 0≤S) (hSc : S≤c)
     (hC : (10^9:ℝ)*((p:ℝ)+1)*(1+Real.exp 1) ≤ c)
     (hτ : 0<τ) (ht : τ≤1) (hR : 0≤R) (hH : 1≤H) (hW : inverseGapGrowthScale R τ≤degreeScale N*H) :
@@ -682,7 +682,7 @@ private theorem checked_raw_relative_bound (N p : ℕ) (hN : 1≤N) {A b R τ S 
       rw [mul_pow,pow_mul c,show N*4=4*N by omega]
       ring
 
-/-- The verified native real (4.5) coefficient, after the exact
+/-- The uniform real (4.5) coefficient, after the exact
 one-dimensional lattice mass factorization. The degree in physical
 geometry is linear and the coefficient is only factorial in degree. -/
 theorem raw_budget_factorial_relative (p : ℕ) {A b S : ℝ} (hA : 0≤A) (hb : 0≤b) (hS : 0≤S) :
@@ -699,7 +699,7 @@ theorem raw_budget_factorial_relative (p : ℕ) {A b S : ℝ} (hA : 0≤A) (hb :
   have hcS : S≤c := by dsimp [c]; linarith [show (0:ℝ)≤(10^9:ℝ)*((p:ℝ)+1)*(1+Real.exp 1) by positivity]
   refine ⟨C,by dsimp [C]; positivity,?_⟩
   intro N hN R τ H hτ ht hR hH hW
-  apply (checked_raw_relative_bound N p hN hA hcA hb hS hcS hc' hτ ht hR hH hW).trans
+  apply (raw_relative_budget_power_bound N p hN hA hcA hb hS hcS hc' hτ ht hR hH hW).trans
   exact mul_le_mul_of_nonneg_right
     (TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.RealFactorialBudget.absorb_real_density_degree_factors (C := c^d) (b := b)
       (by positivity) d N hN) (pow_nonneg (zero_le_one.trans hH) _)

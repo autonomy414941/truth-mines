@@ -61,7 +61,7 @@ theorem corrected_E0_rotated_suffix_calibrated {F : ScalarFamily} (h : ScalarOSA
           let f₀ := affinePull (L.trans (cutCoordEquiv _).symm) ((cutCoordEquiv _).symm α)
               (SchwartzMap.compCLMOfContinuousLinearEquiv ℂ (flat _).symm
                 (chartTest (m+1) (n+1) Q a s φ))
-          (tsupport (f₀ : Eucl (((m+1)+(n+1))*4) → ℂ) ⊆ {x | ∀ i, x i ∈ Ioo (0:ℝ) 1}) ∧
+          (tsupport (f₀ : Eucl (((m+1)+(n+1))*4) → ℂ) ⊆ TruthMines.Core.Geometry.openUnitCube (((m+1)+(n+1))*4)) ∧
           ‖F ((m+1)+(n+1)) (fun _ => PUnit.unit)
               (((fun g : Test ((m+1)+(n+1)) => ∂_{v} g)^[j]) φ)‖ ≤
             j.factorial * (cutFourierBudget (m+1) (n+1) p A b R τ L *

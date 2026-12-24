@@ -22,7 +22,7 @@ open TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalyt
 open TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.RotatedCut TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.ForwardAtlas TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.QuantifiedCellMeasures TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.RelativeCoordinates
 open TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.RealGeometryArithmetic
 
-private theorem native_real_density_budget_eq_checked (n p : ℕ) (A b R τ : ℝ) :
+private theorem real_density_budget_factorized (n p : ℕ) (A b R τ : ℝ) :
     explicitRealDensityBudget n p A b R τ =
       explicitRealDensityBudgetWithMass n p A b R τ (∑' z : ℤ, intWeight z)
         (seedDegreeFactor n p (∑' z : ℤ, intWeight z)) := by
@@ -167,7 +167,7 @@ theorem corrected_OS_relative_real_growth {F : ScalarFamily} (h : ScalarOSAnalyt
     have hVal := canonical_density_point_le hAbs (hu (k+1)).continuousOn (hU (k+1))
       hV hXV hvc hVB hVRep
     have hR' := hRaw (k+1) (Nat.succ_pos k) hτ ht1 hR hH hW'
-    rw [native_real_density_budget_eq_checked (k+1) p A b R τ] at hVal
+    rw [real_density_budget_factorized (k+1) p A b R τ] at hVal
     have hFin := exact_factorial_succ_bound hC.le hH hk' B d
     exact (hVal.trans hR').trans (hFin.trans (by
       gcongr

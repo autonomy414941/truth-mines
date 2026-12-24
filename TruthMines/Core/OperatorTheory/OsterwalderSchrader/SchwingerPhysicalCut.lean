@@ -442,7 +442,7 @@ theorem compact_physical_gap_explicit {F : Family PUnit} (h : ReflectedOSTimeDat
     (hcell : {x | L x+α ∈
       ((flat (m+n)).trans (cutCoordEquiv (m+n))) '' (K₀ ∪ tsupport
         (reflectedTestPair timeFlip a b : Tuples (m+n) → ℂ))} ⊆
-      {x | ∀ i, x i ∈ Ioo (0:ℝ) 1})
+      TruthMines.Core.Geometry.openUnitCube ((m+n)*4))
     (p q : ℕ) (B₁ B₂ : ℝ) (hB₁ : 0 ≤ B₁) (hB₂ : 0 ≤ B₂)
     (hpol₁ : ∀ w, ‖FormDomain.quantize (schwingerForm F h.reflected)
       (wordPolynomial (modeWord a ha w))‖ ≤ B₁*(1+‖w‖)^p)
@@ -518,7 +518,7 @@ theorem compact_physical_gap_explicit {F : Family PUnit} (h : ReflectedOSTimeDat
       change φ (Q.symm _) ≠ 0
       rwa [← hf_eval]
     have hh := hcell (show realPoint x ∈ {p | L p+α ∈ K} from hx')
-    exact hx (by simpa [inOpen, realPoint] using hh)
+    exact hx (by simpa [inOpen, realPoint, TruthMines.Core.Geometry.openUnitCube] using hh)
   have hg_cell (x : RVec d) (hx : ¬(∀ i, x i ∈ Ioc (0:ℝ) (0+1))) :
       g₀ (realPoint x) = 0 := by
     by_contra hne

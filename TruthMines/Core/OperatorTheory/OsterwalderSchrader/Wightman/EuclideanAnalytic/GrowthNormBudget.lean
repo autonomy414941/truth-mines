@@ -146,21 +146,6 @@ theorem euclidean_inverse_from_coordinate_bounds {E : Type*}
       apply mul_le_mul_of_nonneg_right _ (by positivity)
       nlinarith [show 0 ≤ (d:ℝ) by positivity]
 
-/-- All cutoff jets move through the actual affine pullback with the
-explicit power of the affine linear part, including order zero. -/
-theorem affine_jet_le {E G : Type*}
-    [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup G] [NormedSpace ℝ G]
-    (f : 𝓢(G,ℂ)) (L : E →L[ℝ] G) (b : G) (j : ℕ) (x : E) :
-    ‖iteratedFDeriv ℝ j (fun y => f (L y+b)) x‖ ≤
-      ‖iteratedFDeriv ℝ j (f : G → ℂ) (L x+b)‖ * ‖L‖^j := by
-  let g : G → ℂ := fun y => f (y+b)
-  have hg : ContDiff ℝ ∞ g := f.smooth'.comp (contDiff_id.add contDiff_const)
-  change ‖iteratedFDeriv ℝ j (g ∘ L.toLinearMap) x‖ ≤ _
-  have he : g ∘ L.toLinearMap = g ∘ L := rfl
-  rw [he,L.iteratedFDeriv_comp_right hg x (by simp)]
-  apply (ContinuousMultilinearMap.norm_compContinuousLinearMap_le _ _).trans_eq
-  simp only [g,iteratedFDeriv_comp_add_right,Finset.prod_const,Finset.card_univ,Fintype.card_fin]
-
 /-- A product of individually bounded columns controls the forward
 cell diameter with a single degree-linear factor. -/
 theorem opNorm_le_basis_columns {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]

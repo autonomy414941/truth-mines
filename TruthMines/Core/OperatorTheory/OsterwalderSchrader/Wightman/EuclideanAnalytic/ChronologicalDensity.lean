@@ -365,8 +365,9 @@ theorem corrected_OS_A0 {F : ScalarFamily} (h : ScalarOSAnalyticInput F) (k : �
 
 /-- Primitive corrected scalar OS data, no ambient extension or prior
 analyticity assumed, yields the actual OS II A0 chronological function.
-The complex germ is unique for its real restriction. The global growth
-and full joint time tube are subsequent statements. -/
+The complex germ is unique for its real restriction. The uniform global
+real growth estimate is proved in RealGrowth.lean; the full joint time tube
+is a separate statement. -/
 theorem primitive_OS_A0 {S : FlatScalarFamily} (h : FlatScalarOSAnalyticInput S) (k : ℕ) :
     ∃ (g : Eucl (k*4) → ℂ) (V : Set (ComplexCoords (k*4))) (G : ComplexCoords (k*4) → ℂ),
       (∀ x, x ∈ relativeChronological k ↔ ∀ i, 0 < (canonicalAbsoluteCoords k).symm x i 0) ∧

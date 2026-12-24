@@ -169,7 +169,7 @@ theorem calibrated_physical_cut_geometry {m n : ℕ} (Y : Tuples (m+n)) {τ : �
       ‖L.symm.toContinuousLinearMap‖ ≤ τ⁻¹ ∧
       {x | L x+α ∈ (canonicalAbsoluteCoords (m+n)) ''
         (K ∪ tsupport (reflectedTestPair timeFlip a b : Tuples (m+n) → ℂ))} ⊆
-        {x | ∀ i, x i ∈ Ioo (0:ℝ) 1} := by
+        TruthMines.Core.Geometry.openUnitCube ((m+n)*4) := by
   intro K
   obtain ⟨a,ha,haS,haP,haJ⟩ := exists_quantitative_positive_mask (cutL Y) hτ hL₁ hL₂ N₁
   obtain ⟨b,hb,hbS,hbP,hbJ⟩ := exists_quantitative_positive_mask (cutR Y) hτ hR₁ hR₂ N₂
