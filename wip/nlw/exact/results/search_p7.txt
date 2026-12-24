@@ -1,0 +1,12 @@
+alpha 0.3333 eps_c 0.3238 eps 0.2938 beta 0.7062
+  1 start (4,4) q 1.06 g 1.08 om~ 2.3 mu~ 3.01 A/mu 1.47 res/mu^1.5 9.2e+00 -> 1.647 om 2.26 Kx/K0 0.98 Ky/K0 1.05 sonic X 1.010 rms m' 0.007 max|..| 0.02 min m/<m> 0.98; tail n 1e-02 m 1e-02; maxR 4.6e+00 [11s]
+  2 start (4,4) q 0.95 g 0.87 om~ 1.7 mu~ 1.49 A/mu 1.81 res/mu^1.5 1.3e+01 -> 2.172 om 1.51 Kx/K0 0.92 Ky/K0 0.82 sonic X 1.017 rms m' 0.019 max|..| 0.03 min m/<m> 0.95; tail n 1e-02 m 2e-04; maxR 2.1e+00 [22s]
+  3 start (3,3) q 0.83 g 0.83 om~ 2.2 mu~ 0.27 A/mu 1.31 res/mu^1.5 7.9e+01 -> 1.826 om 4.38 Kx/K0 1.31 Ky/K0 0.77 sonic X 0.955 rms m' 0.042 max|..| 0.08 min m/<m> 0.92; tail n 5e-03 m 2e-07; maxR 3.1e-01 [33s]
+  4 start (4,4) q 0.81 g 0.84 om~ 6.9 mu~ 1.74 A/mu 2.09 res/mu^1.5 2.5e+01 -> 1.587 om 9.08 Kx/K0 1.11 Ky/K0 0.86 sonic X 1.009 rms m' 0.061 max|..| 0.11 min m/<m> 0.88; tail n 3e-03 m 3e-04; maxR 2.3e+00 [46s]
+  5 start (2,2) q 0.68 g 1.08 om~ 4.3 mu~ 0.52 A/mu 1.94 res/mu^1.5 6.9e+01 -> 1.575 om 12.77 Kx/K0 1.55 Ky/K0 1.14 sonic X 1.013 rms m' 0.066 max|..| 0.15 min m/<m> 0.84; tail n 1e-03 m 9e-04; maxR 6.4e-01 [61s]
+  6 start (4,3) q 1.51 g 0.62 om~ 4.4 mu~ 0.19 A/mu 1.09 res/mu^1.5 3.3e+02 -> 2.191 om 5.07 Kx/K0 1.05 Ky/K0 1.58 sonic X 0.843 rms m' 0.033 max|..| 0.05 min m/<m> 0.93; tail n 2e-03 m 1e-09; maxR 2.7e-01 [76s]
+  7 start (3,3) q 1.15 g 0.73 om~ 6.1 mu~ 0.22 A/mu 1.77 res/mu^1.5 3.7e+02 -> 1.843 om 6.44 Kx/K0 1.01 Ky/K0 1.16 sonic X 0.920 rms m' 0.056 max|..| 0.09 min m/<m> 0.85; tail n 6e-04 m 2e-08; maxR 2.8e-01 [87s]
+  8 start (4,2) q 1.40 g 0.94 om~ 5.8 mu~ 0.41 A/mu 2.20 res/mu^1.5 1.3e+02 -> 1.598 om 7.96 Kx/K0 1.14 Ky/K0 1.50 sonic X 1.005 rms m' 0.074 max|..| 0.12 min m/<m> 0.86; tail n 1e-03 m 9e-12; maxR 4.9e-01 [99s]
+  fail ValueError('All components of the initial state `y0` must be finite.')
+ 10 start (3,2) q 1.29 g 1.02 om~ 3.1 mu~ 0.35 A/mu 1.96 res/mu^1.5 7.8e+01 -> 1.592 om 11.30 Kx/K0 1.79 Ky/K0 1.90 sonic X 0.989 rms m' 0.065 max|..| 0.10 min m/<m> 0.88; tail n 9e-04 m 3e-16; maxR 4.1e-01 [144s]
+ 11 start (4,3) q 0.67 g 0.84 om~ 6.4 mu~ 0.40 A/mu 1.88 res/mu^1.5 6.6e+02 -> 1.555 om 6.81 Kx/K0 1.01 Ky/K0 0.67 sonic X 1.014 rms m' 0.065 max|..| 0.11 min m/<m> 0.86; tail n 1e-03 m 2e-04; maxR 4.6e-01 [156s]

@@ -1,0 +1,4 @@
+hex Nt 8 kap^2 1.0 g 1.0 waves 90 -> sup u'/mu 3.94 rms u'/mu 1.83 D 83.7 om 18.3 [14s]
+hex Nt 10 kap^2 1.0 g 1.0 waves 160 -> sup u'/mu 3.34 rms u'/mu 1.62 D 102.2 om 20.2 [90s]
+sq Nt 8 kap^2 1.0 g 1.0 waves 107 -> sup u'/mu 4.53 rms u'/mu 2.08 D 62.7 om 15.8 [25s]
+sq Nt 10 kap^2 1.0 g 1.0 waves 194 -> sup u'/mu 3.60 rms u'/mu 1.68 D 116.2 om 21.6 [168s]

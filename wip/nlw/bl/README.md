@@ -29,3 +29,5 @@ centre of the backward cone and smooth across the cone (X = 0) at p = 7? Nothing
 * Controls where the condition on the surface fails (square omega = 2.5; hexagonal omega = 3, mu = 0.5, D = 0.25): the residual grows by a factor 3 to 7 as nu -> 0.
 * mu = 1 (omega = 3) and mu = 2.3 (omega = 3.5) with free wave data: residual 0.02 and 0.07 at large nu, but 0.19 and 4 at small nu. No crossing found there.
 * The residual is measured on the retained harmonics only, and the highest harmonics are not small. None of these runs is evidence for or against p = 7.
+* **Correction (2026-12-24).** All runs above prescribed the frequency, the wavenumbers and mu together. By a count of conditions this is one condition too many, so no solution is expected and their failure says nothing about existence.
+  The model also drops the spatially uniform part of theta_tau. The exact equation with a free growth exponent is treated in `../exact`.

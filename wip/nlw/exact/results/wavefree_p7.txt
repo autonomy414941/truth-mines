@@ -1,0 +1,10 @@
+mu~ 0.19 mu 0.205: planar level / mu^1.5 = 1.637 (start nu 0.5), q/q_s at the outer and inner end 0.07 1.03, e(1) 1.000
+mu~ 0.22 mu 0.237: planar level / mu^1.5 = 1.621 (start nu 0.5), q/q_s at the outer and inner end 0.07 1.03, e(1) 1.000
+mu~ 0.27 mu 0.291: planar level / mu^1.5 = 1.495 (start nu 1.0), q/q_s at the outer and inner end 0.07 1.03, e(1) 1.000
+mu~ 0.35 mu 0.377: planar level / mu^1.5 = 1.386 (start nu 0.5), q/q_s at the outer and inner end 0.07 1.03, e(1) 1.000
+mu~ 0.40 mu 0.431: planar level / mu^1.5 = 1.433 (start nu 1.0), q/q_s at the outer and inner end 0.07 1.03, e(1) 1.000
+mu~ 0.41 mu 0.442: planar level / mu^1.5 = 1.424 (start nu 1.0), q/q_s at the outer and inner end 0.07 1.03, e(1) 1.000
+mu~ 0.52 mu 0.561: planar level / mu^1.5 = 1.282 (start nu 1.0), q/q_s at the outer and inner end 0.23 1.03, e(1) 1.000
+mu~ 1.49 mu 1.607: planar level / mu^1.5 = 1.159 (start nu 0.5), q/q_s at the outer and inner end 0.69 1.02, e(1) 1.000
+mu~ 1.74 mu 1.876: planar level / mu^1.5 = 1.147 (start nu 3.0), q/q_s at the outer and inner end 0.72 1.02, e(1) 1.000
+mu~ 3.01 mu 3.246: planar level / mu^1.5 = 1.091 (start nu 3.0), q/q_s at the outer and inner end 0.82 1.01, e(1) 1.000
