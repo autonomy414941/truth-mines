@@ -78,26 +78,27 @@ Zariski-support formulation atop `TruthMines.Core` and `Mathlib`:
 - **Classical Bridge Between Cycle-Class `ℚ`-Span and Codimension-`≥ p` Zariski Support**
   (unformalized classical comparison step; see P. Deligne, *Théorie de Hodge, III*, Publ. Math.
   IHÉS 44, 1974, Corollary 8.2.8, p. 40, and C. Voisin, *Hodge Theory and Complex Algebraic
-  Geometry, I*, §11.1.2): On the oriented real `2n`-manifold `X(ℂ)`, the localization sequence in
-  singular cohomology with supports
-  `H^{2p}_Z(X, ℚ) → H^{2p}(X, ℚ) → H^{2p}(X \ Z, ℚ)` is exact, and Poincaré–Lefschetz duality
-  identifies `H^{2p}_Z(X, ℚ) ≅ H^{BM}_{2n - 2p}(Z, ℚ)`. Resolving the irreducible components of `Z`
-  (or stratify-filtering `Z` by dimension; cf. *Théorie de Hodge, III*, Cor. 8.2.8), components
-  `Z_i ⊆ Z` of codimension `codim_X(Z_i) = p` (`dim_ℂ Z_i = n - p`) contribute
-  `H^{BM}_{2n - 2p}(Z_i, ℚ) ≅ ℚ · [Z_i]` (mapping to the fundamental cycle classes `cl(Z_i)`),
-  while components of codimension `> p` (`dim_ℝ < 2n - 2p`) contribute zero in degree `2n - 2p`.
-  Universal coefficients over `ℚ` and de Rham's theorem on the paracompact smooth open manifold
-  `U = X(ℂ) \ Z(ℂ)` make `H^{2p}(U, ℚ) ↪ H^{2p}(U, ℂ) ≅ H^{2p}_dR(U, ℂ)` injective, so a rational
-  class `γ ∈ H^{2p}(X(ℂ), ℚ)` lies in `Span_ℚ { cl(Z_i) : codim_X Z_i = p }` if and only if
-  `IsRationalSupportedInCodimension X n p γ` holds.
+  Geometry, I*, §11.1.2): By Deligne's *Théorie de Hodge, III*, Corollary 8.2.8 (applied via
+  resolution of singularities `Z̃ → Z` of a projective algebraic subset `Z ⊆ X` with
+  `codim_X(Z) ≥ p`), the kernel of the restriction `H^{2p}(X(ℂ), ℚ) → H^{2p}(X(ℂ) \ Z(ℂ), ℚ)` is
+  the image of the Gysin pushforward from the pure `(n - p)`-dimensional components of `Z̃`, namely
+  the `ℚ`-span `Span_ℚ { cl(Z_i) }` of the fundamental cycle classes of the codimension-`p`
+  irreducible components `Z_i ⊆ Z` (components of codimension `> p` have complex dimension `< n - p`
+  and contribute zero in degree `2p`). Universal coefficients over `ℚ` and de Rham's theorem on the
+  paracompact smooth open manifold `U = X(ℂ) \ Z(ℂ)` make `H^{2p}(U, ℚ) ↪ H^{2p}(U, ℂ) ≅ H^{2p}_dR(U, ℂ)`
+  injective, so a rational class `γ ∈ H^{2p}(X(ℂ), ℚ)` lies in
+  `Span_ℚ { cl(Z_i) : codim_X Z_i = p }` if and only if `IsRationalSupportedInCodimension X n p γ`
+  holds.
 - **Companion Sanity Module (`Witness.lean`)**: Machine-checks `∂² = 0` on smooth singular chains,
   a chain-map bridge `smoothToBettiChain` to `Core`'s singular chain complex
   `TruthMines.Core.NumberTheory.Transcendence.Betti.chain`, extension-independence of
   `simplexIntegral`, 1D Stokes sign calibration (`chainIntegral c (dη) = chainIntegral (∂c) η` for
   `0`-forms `η` and `1`-chains `c`), compatibility with `Core`'s `nativeHolomorphicChernTypes`,
   `0`-dimensional non-vacuity and irrational-period exclusion on `ℙ⁰(ℂ)`, and a
-  positive-dimensional (`n = 1, p = 1`) witness on `ℙ¹(ℂ)` with a nonzero `(1, 1)` cohomology class
-  carrying a nonzero rational period (`1 ∈ ℚ`) and vanishing outside a codimension-`1` point.
+  positive-dimensional (`n = 1, p = 1`) witness on `ℙ¹(ℂ)` constructing a nonzero compactly
+  supported `(1, 1)` bump form on the finite chart (`p1HodgeClass`) with period `1 ∈ ℚ` on an
+  explicit smooth `2`-cycle and exact restriction outside a codimension-`1` point (without proving
+  rationality of its periods over arbitrary smooth `2`-cycles on `ℙ¹(ℂ)`).
 -/
 
 @[expose] public noncomputable section
