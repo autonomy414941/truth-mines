@@ -12,6 +12,7 @@ public import Mathlib.GroupTheory.Index
 public import Mathlib.LinearAlgebra.Dimension.Finrank
 public import Mathlib.RepresentationTheory.Homological.GroupCohomology.LowDegree
 public import Mathlib.RingTheory.Frobenius
+import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.RepresentationTheory.Homological.GroupCohomology.FiniteCyclic
 import TruthMines.Core.NumberTheory.Arith.Local.Frob
 import TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.FiniteCompatibility
@@ -100,11 +101,7 @@ theorem langPointEndo_ker [DecidableEq k] (W : WeierstrassCurve.Affine k) :
         ((TruthMines.Core.NumberTheory.Arith.Local.pow_card_eq_iff (algebraMap k Ω) x).mp hP.1)
         ((TruthMines.Core.NumberTheory.Arith.Local.pow_card_eq_iff (algebraMap k Ω) y).mp hP.2)
   · rintro ⟨Q, rfl⟩
-    unfold frobPointEndo Point.baseChange
-    rw [Point.map_map]
-    have hcomp : (qPowerFrobAlgHom k Ω).comp (Algebra.ofId k Ω) = Algebra.ofId k Ω := by
-      ext
-    rw [hcomp]
+    exact Point.map_baseChange (qPowerFrobAlgHom k Ω) Q
 
 end FrobeniusEndo
 
@@ -418,41 +415,25 @@ theorem frobCyclicH1_subsingleton
         simp only [AlgHom.comp_apply, qPowerFrobAlgHom_apply]
         exact (map_pow (algebraMap L Ω) x (Nat.card k)).symm
       rw [hcomp]
-    have hact_iter : ∀ (j : ℕ) (a : A), e (A.ρ (σ ^ j) a) = (frobPointEndo k L W)^[j] (e a) := by
-      intro j
-      induction j with
-      | zero => intro a; simp
-      | succ j ihj =>
-        intro a
-        rw [pow_succ', map_mul, Module.End.mul_apply, hact, ihj, Function.iterate_succ_apply']
-    have hι_iter : ∀ (j : ℕ) (P : (W⁄L).Point),
-        (frobPointEndo k Ω W)^[j] (ι P) = ι ((frobPointEndo k L W)^[j] P) := by
-      intro j
-      induction j with
-      | zero => intro P; simp
-      | succ j ihj =>
-        intro P
-        rw [Function.iterate_succ_apply', Function.iterate_succ_apply', ← hι_frob, ihj]
+    have hact_iter (j : ℕ) (a : A) : e (A.ρ (σ ^ j) a) = (frobPointEndo k L W)^[j] (e a) := by
+      rw [map_pow, Module.End.coe_pow]
+      exact (Function.Semiconj.iterate_right hact j).eq a
+    have hι_iter (j : ℕ) (P : (W⁄L).Point) :
+        (frobPointEndo k Ω W)^[j] (ι P) = ι ((frobPointEndo k L W)^[j] P) :=
+      ((Function.Semiconj.iterate_right (fun Q => (hι_frob Q).symm) j).eq P).symm
     obtain ⟨QΩ, hQΩ⟩ := langPointEndo_surjective k Ω W (ι (e (z σ)))
-    have htelesc : ∀ m : ℕ,
+    have htelesc (m : ℕ) :
         (frobPointEndo k Ω W)^[m] QΩ - QΩ =
           ∑ j ∈ Finset.range m, (frobPointEndo k Ω W)^[j] (langPointEndo k Ω W QΩ) := by
-      intro m
-      induction m with
-      | zero => simp
-      | succ m ihm =>
-        rw [Finset.sum_range_succ, ← ihm, Function.iterate_succ_apply']
-        have hstep : (frobPointEndo k Ω W)^[m] (langPointEndo k Ω W QΩ) =
-            (frobPointEndo k Ω W) ((frobPointEndo k Ω W)^[m] QΩ) -
-              (frobPointEndo k Ω W)^[m] QΩ := by
-          change (frobPointEndo k Ω W)^[m] (frobPointEndo k Ω W QΩ - QΩ) = _
-          clear hQΩ ihm
-          induction m with
-          | zero => simp
-          | succ r ihr =>
-            rw [Function.iterate_succ_apply', ihr, map_sub, Function.iterate_succ_apply']
-        rw [hstep]
-        abel
+      have hsub := Function.Semiconj₂.iterate (map_sub (frobPointEndo k Ω W))
+      calc (frobPointEndo k Ω W)^[m] QΩ - QΩ
+          = ∑ j ∈ Finset.range m,
+              ((frobPointEndo k Ω W)^[j + 1] QΩ - (frobPointEndo k Ω W)^[j] QΩ) := by
+            simpa using (Finset.sum_range_sub (fun j => (frobPointEndo k Ω W)^[j] QΩ) m).symm
+        _ = ∑ j ∈ Finset.range m, (frobPointEndo k Ω W)^[j] (langPointEndo k Ω W QΩ) := by
+            refine Finset.sum_congr rfl fun j _ => ?_
+            rw [Function.iterate_succ_apply]
+            exact ((hsub j).eq (frobPointEndo k Ω W QΩ) QΩ).symm
     have hQd_sub : (frobPointEndo k Ω W)^[d] QΩ - QΩ = 0 := by
       rw [htelesc d, hQΩ]
       have hsum : ∑ j ∈ Finset.range d, (frobPointEndo k Ω W)^[j] (ι (e (z σ))) =
@@ -541,6 +522,18 @@ section Trace
 
 variable [DecidableEq k]
 
+private abbrev finiteFieldPointRepresentation (W : WeierstrassCurve.Affine k) :
+    Representation ℤ Gal(L/k) (W⁄L).Point :=
+  (finiteFieldPointRep k L W).ρ
+
+omit [Finite k] [DecidableEq k] in
+private theorem sum_galois_eq_norm (W : WeierstrassCurve.Affine k) (P : (W⁄L).Point) :
+    (∑ τ : Gal(L/k), Point.map (W' := W) τ.toAlgHom P) =
+      (finiteFieldPointRepresentation k L W).norm P := by
+  change _ = (∑ τ : Gal(L/k), finiteFieldPointRepresentation k L W τ) P
+  rw [LinearMap.coe_sum, Finset.sum_apply]
+  rfl
+
 private theorem sum_galois_mem_baseChange_range (W : WeierstrassCurve.Affine k)
     (P : (W⁄L).Point) :
     (∑ τ : Gal(L/k), Point.map (W' := W) τ.toAlgHom P) ∈
@@ -550,16 +543,12 @@ private theorem sum_galois_mem_baseChange_range (W : WeierstrassCurve.Affine k)
   unfold langPointEndo
   rw [AddMonoidHom.sub_apply, AddMonoidHom.id_apply, sub_eq_zero]
   let σ₀ := FiniteField.frobeniusAlgEquivOfAlgebraic k L
-  let ρ : Representation ℤ Gal(L/k) (W⁄L).Point := (finiteFieldPointRep k L W).ρ
-  have hsum : (∑ τ : Gal(L/k), Point.map (W' := W) τ.toAlgHom P) = ρ.norm P := by
-    change _ = (∑ τ : Gal(L/k), ρ τ) P
-    rw [LinearMap.coe_sum, Finset.sum_apply]
-    rfl
+  let ρ := finiteFieldPointRepresentation k L W
   have hfrob (Q : (W⁄L).Point) : frobPointEndo k L W Q = ρ σ₀ Q := by
     unfold frobPointEndo
     rw [← frobeniusAlgEquiv_toAlgHom_eq k L]
     rfl
-  rw [hsum, hfrob]
+  rw [sum_galois_eq_norm k L W P, hfrob]
   exact ρ.self_norm_apply σ₀ P
 
 /-- The Galois trace homomorphism `Tr_{L/k} : W(L) →+ W(k)` for a finite Galois extension
@@ -622,19 +611,14 @@ theorem finiteFieldPointTrace_surjective [IsGalois k L]
       rw [hact_endo]
       exact hQ
     · rintro ⟨Q, rfl⟩
-      let ρ : Representation ℤ Gal(L/k) (W⁄L).Point := (finiteFieldPointRep k L W).ρ
+      let ρ := finiteFieldPointRepresentation k L W
       apply Point.map_injective (Algebra.ofId k L)
-      rw [map_zero, baseChange_finiteFieldPointTrace]
-      have hsum (R : (W⁄L).Point) :
-          (∑ τ : Gal(L/k), Point.map (W' := W) τ.toAlgHom R) = ρ.norm R := by
-        change _ = (∑ τ : Gal(L/k), ρ τ) R
-        rw [LinearMap.coe_sum, Finset.sum_apply]
-        rfl
+      rw [map_zero, baseChange_finiteFieldPointTrace, sum_galois_eq_norm k L W]
       have hlang : langPointEndo k L W Q = ρ σ₀ Q - Q := by
         unfold langPointEndo
         rw [AddMonoidHom.sub_apply, AddMonoidHom.id_apply, hact_endo]
         rfl
-      rw [hsum, hlang, map_sub, ρ.norm_self_apply, sub_self]
+      rw [hlang, map_sub, ρ.norm_self_apply, sub_self]
   have h1 := AddSubgroup.card_ker_mul_card_range (langPointEndo k L W)
   have h2 := AddSubgroup.card_ker_mul_card_range (finiteFieldPointTrace k L W)
   rw [hker_eq] at h2

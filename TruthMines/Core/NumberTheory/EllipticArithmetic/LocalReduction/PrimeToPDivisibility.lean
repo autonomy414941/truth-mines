@@ -12,7 +12,7 @@ public import Mathlib.GroupTheory.Torsion
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.RepresentationTheory.Homological.GroupCohomology.Functoriality
 import Mathlib.RepresentationTheory.Rep.Res
-import TruthMines.Core.NumberTheory.Automorphic.Shintani.Congruence.FinitePlaces
+import TruthMines.Core.NumberTheory.Automorphic.Shintani.Congruence.CyclicBasis
 
 /-!
 # Formal-disc divisibility, local Mattuck quotient finiteness, and unramified local `H¹` vanishing
@@ -1004,30 +1004,23 @@ private theorem pplace_unramifiedGoodReduction_H1_primaryTorsion_eq_zero
         rw [he1]
         exact hmap_red.symm
   obtain ⟨g₀, hg₀⟩ := Arith.FinPlace.exists_isArithFrobAt K w
-  have hstab_eq : MulAction.stabilizer Gal(L/K) wp.place = Subgroup.zpowers g₀ :=
-    Arith.FinPlace.stabilizer_of_isArithFrobAt he hg₀
   let g₀_stab : MulAction.stabilizer Gal(L/K) wp.place :=
     ⟨g₀, Arith.FinPlace.mem_stabilizer_of_isArithFrobAt hg₀⟩
   let σ : G := Place.stabilizerEquiv hwp g₀_stab
+  let d := w.relF (algebraMap K L)
   have hσ_gen : Subgroup.zpowers σ = ⊤ := by
     rw [eq_top_iff]
     intro τ _
-    obtain ⟨g, rfl⟩ := (Place.stabilizerEquiv hwp).surjective τ
-    have hg_mem : (g : Gal(L/K)) ∈ Subgroup.zpowers g₀ := hstab_eq ▸ g.prop
-    obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp hg_mem
-    have hg_pow : g₀_stab ^ m = g := Subtype.ext hm
-    rw [← hg_pow, map_zpow]
-    exact Subgroup.zpow_mem_zpowers σ m
-  let d := w.relF (algebraMap K L)
-  have hcard_G : Nat.card G = d := by
-    dsimp [G, d]
-    rw [← Nat.card_congr (Place.stabilizerEquiv hwp).toEquiv,
-      Place.card_stabilizer, show wp.place.relDeg (algebraMap K L) =
-        w.relE (algebraMap K L) * w.relF (algebraMap K L) from
-          Arith.FinPlace.relDeg_fin _ w, he, one_mul]
+    obtain ⟨j, hj⟩ :=
+      (Automorphic.Shintani.Congruence.bijective_arithmeticFrob_powers hwp he hg₀).surjective
+        ((Place.stabilizerEquiv hwp).symm τ)
+    have hj' : g₀_stab ^ j.val = (Place.stabilizerEquiv hwp).symm τ := hj
+    refine Subgroup.mem_zpowers_iff.mpr ⟨j.val, ?_⟩
+    rw [zpow_natCast, ← map_pow, hj', MulEquiv.apply_symm_apply]
   have hσ_pow : σ ^ d = 1 := by
-    rw [← hcard_G]
-    exact pow_card_eq_one'
+    have hpow₀ : g₀_stab ^ d = 1 :=
+      Automorphic.Shintani.Congruence.arithmeticFrob_pow_relF hwp he hg₀
+    rw [← map_pow, hpow₀, map_one]
   have hcard_kw : Nat.card k_w = Nat.card k_v ^ d := by
     dsimp [k_w, k_v, O_w, O_v, d]
     rw [wp.card_res, vp.card_res]
@@ -1107,14 +1100,14 @@ private theorem pplace_unramifiedGoodReduction_H1_primaryTorsion_eq_zero
     let B₀_A : A := bc_vw B₀
     let B₁ : A := B - B₀_A
     have hB₀_fix (τ : G) : A.ρ τ B₀_A = B₀_A := by
-      cases B₀ with
-      | zero => exact map_zero (A.ρ τ)
-      | some x y hns =>
-        obtain ⟨hns', hmap0⟩ := baseChangePointHom_some wp.place.Completion V_v hns
-        change Point.map (W' := V_v.toAffine) τ.toAlgHom (bc_vw (Point.some x y hns)) =
-          bc_vw (Point.some x y hns)
-        rw [hmap0, Point.map_some, Point.some.injEq]
-        exact ⟨τ.commutes x, τ.commutes y⟩
+      have hmem : bc_vw B₀ ∈
+          (Point.baseChange (W' := V_v.toAffine) vp.place.Completion wp.place.Completion).range := by
+        rw [← baseChangePointHom_range_eq wp.place.Completion V_v]
+        exact ⟨B₀, rfl⟩
+      obtain ⟨Q₀, hQ₀⟩ := hmem
+      change Point.map (W' := V_v.toAffine) τ.toAlgHom (bc_vw B₀) = bc_vw B₀
+      rw [← hQ₀]
+      exact Point.map_baseChange τ.toAlgHom Q₀
     have hB₁_cob (τ : G) : A.ρ τ B₁ - B₁ = (p ^ k) • (z₁ : G → A) τ := by
       dsimp [B₁]
       rw [map_sub, hB₀_fix τ]
