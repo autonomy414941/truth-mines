@@ -49,7 +49,8 @@ theorem metricInChart_smooth (g : PseudoRiemannianMetric I₀ M)
   exact ((metricField_smooth g c hc (c.map_target hy) u v).comp y
     (contMDiffAt_symm_of_mem_maximalAtlas hc hy)).contDiffAt.contDiffWithinAt
 
-private theorem metricInChart_invertible (g : PseudoRiemannianMetric I₀ M)
+/-- The transported metric is invertible as a map to the continuous dual. -/
+theorem metricInChart_invertible (g : PseudoRiemannianMetric I₀ M)
     (c : OpenPartialHomeomorph M E) (hc : c ∈ IsManifold.maximalAtlas I₀ ∞ M) {y : E} (hy : y ∈ c.target) :
     (metricInChart g c y).IsInvertible := by
   let p := c.symm y
