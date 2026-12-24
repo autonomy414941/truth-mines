@@ -60,7 +60,7 @@ theorem FibersOfPureDimension.of_closed_square {l : P ⟶ T} {s : P ⟶ Z} {j : 
   exact (congrArg (fun c : Cardinal ↦ (c.toNat : ℤ)) he.symm).trans (hr (i z) ⟨_,hg⟩)
 
 set_option backward.isDefEq.respectTransparency.types false in
-private theorem fiberPointCycle_square {l : P ⟶ T} {s : P ⟶ Z} {j : T ⟶ X} {i : Z ⟶ X}
+theorem fiberPointCycle_square {l : P ⟶ T} {s : P ⟶ Z} {j : T ⟶ X} {i : Z ⟶ X}
     (sq : IsPullback l s j i) [SurjectiveOnStalks i] [LocallyOfFiniteType j] [QuasiCompact j]
     [LocallyOfFiniteType s] [QuasiCompact s] [CompactSpace T] [CompactSpace P] (z : Z) (w : s.fiber z) :
     fiberPointCycle s z (s.fiberι z w) = fiberPointCycle j (i z) (l (s.fiberι z w)) := by
