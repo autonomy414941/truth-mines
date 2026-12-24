@@ -357,25 +357,19 @@ theorem realPair_append {d : ℕ} (p : (Fin d → ℝ) × (Fin d → ℝ)) :
       ContinuousLinearMap.proj_apply,Fin.append_right]
     rfl
 
-private def realStep {d : ℕ} (i : Fin d) : Fin d → ℝ :=
-  fun j => if j = i then 1 else 0
-
 private theorem realCoordinate_step {d : ℕ} (i : Fin d) :
-    realVectorCutoff (realStep i) = coordinateStep i := by
+    realVectorCutoff ((Pi.single i (1:ℝ))) = (Pi.single i (1:ℂ)) := by
   funext j
-  by_cases h : j = i <;> simp [realVectorCutoff,realStep,coordinateStep,h]
+  by_cases h : j = i <;> simp [realVectorCutoff,Pi.single_apply,h]
 
 private def realDirections {d : ℕ} (a : Fin d → ℕ) : List (Fin d → ℝ) :=
-  ((List.ofFn fun i => List.replicate (a i) (realStep i)).reverse).flatten
+  ((List.ofFn fun i => List.replicate (a i) ((Pi.single i (1:ℝ)))).reverse).flatten
 
 private theorem mapped_realDirections {d : ℕ} {Y : Type*} (f : (Fin d → ℝ) → Y) (a : Fin d → ℕ) :
     (realDirections a).map f =
-      ((List.ofFn fun i => List.replicate (a i) (f (realStep i))).reverse).flatten := by
+      ((List.ofFn fun i => List.replicate (a i) (f ((Pi.single i (1:ℝ))))).reverse).flatten := by
   simp only [realDirections,map_flatten_for_dirs,List.map_reverse,List.map_ofFn,
     Function.comp_def,List.map_replicate]
-
-private def leftEmbedding (d : ℕ) : Fin d ↪ Fin (d+d) :=
-  ⟨Fin.castAdd d, fun _ _ h => Fin.ext (congrArg (fun j : Fin (d+d) => j.val) h)⟩
 
 @[simp] private theorem realVectorCutoff_zero' (d : ℕ) :
     realVectorCutoff (0 : Fin d → ℝ)=0 := by
@@ -396,19 +390,19 @@ private theorem realPair_dirs_right {d : ℕ} (a : Fin d → ℕ) :
 
 private theorem realPair_dirs_leftOnly {d : ℕ} (a : Fin d → ℕ) :
     ((realDirections a).map fun e => (e,0)).map (realPair d) =
-      polydiscDirections (leftEmbedding d) a := by
+      polydiscDirections (Fin.castAddEmb d) a := by
   rw [realPair_dirs_left,map_polydiscDirections,polydiscDirections_by_slots]
-  have hs (i : Fin d) : leftPad (n := d) (coordinateStep i) =
-      coordinateStep ((leftEmbedding d) i) := (coordinateStep_leftPad i).symm
+  have hs (i : Fin d) : leftPad (n := d) ((Pi.single i (1:ℂ))) =
+      (Pi.single ((Fin.castAddEmb d) i) (1:ℂ)) := (single_leftPad i).symm
   simp only [Function.Embedding.refl_apply,hs]
 
 private theorem realPair_frozen_left {d : ℕ} (x y : Fin d → ℝ) :
-    freezeCoords (leftEmbedding d) 0 (realPair d (x,y)) = realPair d (0,y) := by
+    freezeCoords (Fin.castAddEmb d) 0 (realPair d (x,y)) = realPair d (0,y) := by
   funext j
   refine Fin.addCases (fun i => ?_) (fun i => ?_) j
-  · have hi : Fin.castAdd d i ∈ range (leftEmbedding d) := ⟨i,rfl⟩
+  · have hi : Fin.castAdd d i ∈ range (Fin.castAddEmb d) := ⟨i,rfl⟩
     simp [freezeCoords,hi,realPair_append,Fin.append_left,realVectorCutoff]
-  · have hi : Fin.natAdd d i ∉ range (leftEmbedding d) := by
+  · have hi : Fin.natAdd d i ∉ range (Fin.castAddEmb d) := by
       rintro ⟨j,h⟩
       have hh := congrArg Fin.val h
       change j.val = d+i.val at hh
@@ -523,19 +517,19 @@ theorem actual_real_state_polydisc_continuation {d : ℕ} (v : (Fin d → ℝ) �
   refine ⟨W,fun z hz => (jetSum_holomorphic c (Real.sqrt_nonneg M) coeffNorm hz).differentiableWithinAt,
     ?_⟩
   intro x hx
-  have hScalar := unit_polydisc_hasSum hU hA hBox (realPair_box hx hx) (leftEmbedding d)
+  have hScalar := unit_polydisc_hasSum hU hA hBox (realPair_box hx hx) (Fin.castAddEmb d)
   have hAt (a : Fin d → ℕ) :
-      complexJet K (polydiscDirections (leftEmbedding d) a) (realPair d (0,x)) =
+      complexJet K (polydiscDirections (Fin.castAddEmb d) a) (realPair d (0,x)) =
         inner ℂ (u a) (v x) := by
     have hJ := hCoeff' a (0 : Fin d → ℕ) 0 x hzero hx
     have hDirs0 : realDirections (0 : Fin d → ℕ) = [] := by simp [realDirections]
     simpa only [hDirs0,List.map_nil,List.append_nil,realPair_dirs_leftOnly,TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.BochnerTube.NativePackets.RealJets.stateJet,u]
       using hJ
   let z := realVectorCutoff x
-  have hTerm : unitScalarTerm K (leftEmbedding d) 0 (realPair d (x,x)) =
+  have hTerm : unitScalarTerm K (Fin.castAddEmb d) 0 (realPair d (x,x)) =
       fun a => inner ℂ (monomial a z • c a) (v x) := by
     funext a
-    have hmono : (∏ j, ((realPair d (x,x)) ((leftEmbedding d) j) - (0 : Fin (d+d) → ℂ) ((leftEmbedding d) j))^(a j) / ((a j).factorial : ℂ)) =
+    have hmono : (∏ j, ((realPair d (x,x)) ((Fin.castAddEmb d) j) - (0 : Fin (d+d) → ℂ) ((Fin.castAddEmb d) j))^(a j) / ((a j).factorial : ℂ)) =
         normalizedMonomial a z 0 := by
       apply Finset.prod_congr rfl
       intro j _

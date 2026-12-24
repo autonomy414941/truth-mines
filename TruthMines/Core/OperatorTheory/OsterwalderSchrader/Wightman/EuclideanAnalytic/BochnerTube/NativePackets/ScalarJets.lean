@@ -163,12 +163,9 @@ open Set Filter
 open scoped Topology BigOperators
 namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.BochnerTube.NativePackets.ComplexJets
 
-def coordinateStep {d : ℕ} (i : Fin d) : Fin d → ℂ :=
-  fun j => if j = i then 1 else 0
-
 def polyMixedDirections {d : ℕ} (a : Fin d → ℕ) : List (Fin d) → List (Fin d → ℂ)
   | [] => []
-  | i :: l => List.replicate (a i) (coordinateStep i) ++ polyMixedDirections a l
+  | i :: l => List.replicate (a i) ((Pi.single i (1:ℂ))) ++ polyMixedDirections a l
 
 def polyBox {d : ℕ} (c : Fin d → ℂ) (r : Fin d → ℝ) : Set (Fin d → ℂ) :=
   {z | ∀ i, ‖z i-c i‖ ≤ r i}
@@ -204,23 +201,23 @@ theorem poly_mixed_jet_cauchy {d : ℕ} {U : Set (Fin d → ℂ)} (hU : IsOpen U
     have hN := List.nodup_cons.mp hl
     have hci : z i = c i := hc i (List.mem_cons_self)
     have hB (t : ℂ) (ht : t ∈ Metric.closedBall (0:ℂ) (r i)) :
-        complexLine z (coordinateStep i) t ∈ polyBox c r := by
+        complexLine z ((Pi.single i (1:ℂ))) t ∈ polyBox c r := by
       intro j
       by_cases hj : j = i
       · subst j
-        simp only [complexLine, coordinateStep, Pi.add_apply, Pi.smul_apply, ite_true,
+        simp only [complexLine, Pi.single_apply, Pi.add_apply, Pi.smul_apply, ite_true,
           smul_eq_mul,mul_one,hci,add_sub_cancel_left]
         simpa only [Metric.mem_closedBall,dist_zero_right] using ht
-      · simpa only [complexLine,coordinateStep,Pi.add_apply,Pi.smul_apply,ite_eq_right hj,
+      · simpa only [complexLine,Pi.single_apply,Pi.add_apply,Pi.smul_apply,ite_eq_right hj,
           smul_zero,add_zero] using hz j
-    have hCoeff : ‖complexJet G (List.replicate (a i) (coordinateStep i)) z‖ ≤
+    have hCoeff : ‖complexJet G (List.replicate (a i) ((Pi.single i (1:ℂ)))) z‖ ≤
         ((a i).factorial:ℝ)*(M*Q)/r i^(a i) := by
-      apply complexLine_jet_cauchy hU (complexJet_analytic hK _) z (coordinateStep i)
+      apply complexLine_jet_cauchy hU (complexJet_analytic hK _) z ((Pi.single i (1:ℂ)))
         (hr i) (fun t ht => hBox (hB t ht)) (fun t ht => ?_)
       apply ih hN.2 _ (hB t ht)
       intro j hj
       have hji : j ≠ i := fun he => hN.1 (he ▸ hj)
-      simpa only [complexLine,coordinateStep,Pi.add_apply,Pi.smul_apply,ite_eq_right hji,
+      simpa only [complexLine,Pi.single_apply,Pi.add_apply,Pi.smul_apply,ite_eq_right hji,
         smul_zero,add_zero] using hc j (List.mem_cons_of_mem _ hj)
     rw [polyMixedDirections,complexJet_append_eq]
     refine hCoeff.trans_eq ?_
@@ -260,8 +257,8 @@ open Set Filter
 open scoped BigOperators Topology
 namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.BochnerTube.NativePackets.ComplexJets
 
-private def coordTail {m d : ℕ} (e : Fin (m+1) ↪ Fin d) : Fin m ↪ Fin d :=
-  ⟨fun j => e j.succ, fun _ _ h => Fin.succ_injective _ (e.injective h)⟩
+private abbrev coordTail {m d : ℕ} (e : Fin (m+1) ↪ Fin d) : Fin m ↪ Fin d :=
+  (Fin.succEmb m).trans e
 
 def coordinateMultiplicity {m d : ℕ} (e : Fin m ↪ Fin d) (a : Fin m → ℕ)
     (i : Fin d) : ℕ := by
@@ -308,7 +305,7 @@ def polydiscDirections {m d : ℕ} (e : Fin m ↪ Fin d) (a : Fin m → ℕ) : L
 private theorem polydiscDirections_succ {m d : ℕ} (e : Fin (m+1) ↪ Fin d)
     (b : ℕ) (a : Fin m → ℕ) :
     polydiscDirections e (Fin.cons b a) =
-      polydiscDirections (coordTail e) a ++ List.replicate b (coordinateStep (e 0)) := by
+      polydiscDirections (coordTail e) a ++ List.replicate b ((Pi.single (e 0) (1:ℂ))) := by
   rw [polydiscDirections,coordList_succ,directions_list_append]
   have h : polyMixedDirections (coordinateMultiplicity e (Fin.cons b a)) (coordList (coordTail e)) =
       polydiscDirections (coordTail e) a := by
@@ -349,7 +346,7 @@ private theorem freezeCoords_succ {m d : ℕ} (e : Fin (m+1) ↪ Fin d) (c x : F
         have hn (z : Fin (m+1)) : e z ≠ i :=
           Fin.cases (fun hEq => h0 hEq.symm) (fun z hEq => hi ⟨z,hEq⟩) z
         exact hn j hj
-      simp [freezeCoords,hi,h,h0]
+      simp only [freezeCoords,ite_eq_right hi,ite_eq_right h,Function.update_of_ne h0]
 
 theorem unit_coordinate_bound {m d : ℕ} {U : Set (Fin d → ℂ)} (hU : IsOpen U)
     {K : (Fin d → ℂ) → ℂ} (hK : AnalyticOnNhd ℂ K U) {c x : Fin d → ℂ}
@@ -401,39 +398,39 @@ private theorem unit_coordinate_line {d : ℕ} {U : Set (Fin d → ℂ)} (hU : I
     {K : (Fin d → ℂ) → ℂ} (hK : AnalyticOnNhd ℂ K U)
     {c x : Fin d → ℂ} (hB : polyBox c (fun _ => 1) ⊆ U)
     (hx : ∀ i, ‖x i - c i‖ < 1) (i : Fin d) :
-    HasSum (fun n : ℕ => complexJet K (List.replicate n (coordinateStep i))
+    HasSum (fun n : ℕ => complexJet K (List.replicate n ((Pi.single i (1:ℂ))))
       (Function.update x i (c i)) * ((x i-c i)^n/((n.factorial:ℕ):ℂ))) (K x) := by
   let y := Function.update x i (c i)
-  let L := complexLine y (coordinateStep i)
+  let L := complexLine y ((Pi.single i (1:ℂ)))
   have hL (t : ℂ) (ht : t ∈ Metric.ball (0:ℂ) 1) : L t ∈ U := by
     apply hB
     intro j
     by_cases hj : j = i
     · subst j
-      change ‖y i + t • coordinateStep i i-c i‖ ≤ 1
-      simpa [y,coordinateStep,smul_eq_mul] using (Metric.mem_ball.1 ht).le
-    · change ‖y j + t • coordinateStep i j-c j‖ ≤ 1
-      simpa [y,Function.update_of_ne hj,coordinateStep,hj] using (hx j).le
+      change ‖y i + t • (Pi.single (M:=fun _ : Fin d => ℂ) i (1:ℂ)) i-c i‖ ≤ 1
+      simpa [y,Pi.single_apply,smul_eq_mul] using (Metric.mem_ball.1 ht).le
+    · change ‖y j + t • (Pi.single (M:=fun _ : Fin d => ℂ) i (1:ℂ)) j-c j‖ ≤ 1
+      simpa [y,Function.update_of_ne hj,Pi.single_apply,hj] using (hx j).le
   have hh : DifferentiableOn ℂ (K ∘ L) (Metric.ball (0:ℂ) 1) := by
     intro t ht
     exact ((hK _ (hL t ht)).differentiableAt.comp t
-      (derivative_complexLine y (coordinateStep i) t).differentiableAt).differentiableWithinAt
+      (derivative_complexLine y ((Pi.single i (1:ℂ))) t).differentiableAt).differentiableWithinAt
   have hy : L 0 = y := by simp [L,complexLine]
   have hz : L (x i-c i) = x := by
     ext j
     by_cases hj : j = i
-    · subst j; simp [L,complexLine,y,coordinateStep,smul_eq_mul]
-    · simp [L,complexLine,y,Function.update_of_ne hj,coordinateStep,hj]
+    · subst j; simp [L,complexLine,y,Pi.single_apply,smul_eq_mul]
+    · simp [L,complexLine,y,Function.update_of_ne hj,Pi.single_apply,hj]
   have hT := Complex.hasSum_taylorSeries_on_ball hh (z := x i-c i)
     (by simpa using hx i)
   change HasSum _ (K (L (x i-c i))) at hT
   rw [hz] at hT
   convert hT using 1
   funext n
-  rw [complexLine_jet hU hK y (coordinateStep i) n
+  rw [complexLine_jet hU hK y ((Pi.single i (1:ℂ))) n
     (show 0 ∈ L ⁻¹' U from hL 0 (Metric.mem_ball_self zero_lt_one))]
   change _ = (n.factorial : ℂ)⁻¹ • (x i-c i-0)^n •
-    complexJet K (List.replicate n (coordinateStep i)) (L 0)
+    complexJet K (List.replicate n ((Pi.single i (1:ℂ)))) (L 0)
   rw [hy]
   simp only [y,sub_zero,smul_eq_mul,div_eq_mul_inv]
   ring
@@ -469,7 +466,7 @@ theorem unit_polydisc_hasSum {m d : ℕ} {U : Set (Fin d → ℂ)} (hU : IsOpen 
       apply Function.update_of_ne
       intro hj
       exact Fin.succ_ne_zero j (e.injective hj)
-    let G (n : ℕ) := complexJet K (List.replicate n (coordinateStep (e 0)))
+    let G (n : ℕ) := complexJet K (List.replicate n ((Pi.single (e 0) (1:ℂ))))
     let w (n : ℕ) : ℂ := (x (e 0)-c (e 0))^n/((n.factorial:ℕ):ℂ)
     let E : (ℕ × (Fin m → ℕ)) ≃ (Fin (m+1) → ℕ) := Fin.consEquiv (fun _ => ℕ)
     have hTerm (n : ℕ) (a : Fin m → ℕ) :
@@ -498,7 +495,7 @@ theorem unit_polydisc_hasSum {m d : ℕ} {U : Set (Fin d → ℂ)} (hU : IsOpen 
         HasSum (fun a => unitScalarTerm K e c x (E (n,a))) (G n y*w n) := by
       simp_rw [hTerm]
       have ha : HasSum (unitScalarTerm (G n) (coordTail e) c y) (G n y) :=
-        ih (K := G n) (x := y) (complexJet_analytic hK (List.replicate n (coordinateStep (e 0))))
+        ih (K := G n) (x := y) (complexJet_analytic hK (List.replicate n ((Pi.single (e 0) (1:ℂ)))))
           hy (coordTail e)
       exact ha.mul_right (w n)
     have hP : Summable ((unitScalarTerm K e c x) ∘ E) :=
@@ -521,7 +518,7 @@ namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanA
 
 theorem polydiscDirections_by_slots {m d : ℕ} (e : Fin m ↪ Fin d) (a : Fin m → ℕ) :
     polydiscDirections e a =
-      ((List.ofFn fun j => List.replicate (a j) (coordinateStep (e j))).reverse).flatten := by
+      ((List.ofFn fun j => List.replicate (a j) ((Pi.single (e j) (1:ℂ)))).reverse).flatten := by
   induction m with
   | zero => simp [polydiscDirections,coordList,polyMixedDirections]
   | succ m ih =>
@@ -544,7 +541,7 @@ theorem map_flatten_for_dirs {X Y : Type*} (f : X → Y) (l : List (List X)) :
 theorem map_polydiscDirections {m d : ℕ} {Y : Type*} (F : (Fin d → ℂ) → Y)
     (e : Fin m ↪ Fin d) (a : Fin m → ℕ) :
     (polydiscDirections e a).map F =
-      ((List.ofFn fun j => List.replicate (a j) (F (coordinateStep (e j)))).reverse).flatten := by
+      ((List.ofFn fun j => List.replicate (a j) (F ((Pi.single (e j) (1:ℂ))))).reverse).flatten := by
   simp only [polydiscDirections_by_slots,map_flatten_for_dirs,List.map_reverse,List.map_ofFn,
     Function.comp_def,List.map_replicate]
 
@@ -554,20 +551,20 @@ def leftPad {m n : ℕ} (x : Fin m → ℂ) : Fin (m+n) → ℂ :=
 def rightPad {m n : ℕ} (x : Fin n → ℂ) : Fin (m+n) → ℂ :=
   Fin.append (0 : Fin m → ℂ) x
 
-theorem coordinateStep_leftPad {m n : ℕ} (i : Fin m) :
-    coordinateStep (Fin.castAdd n i) = leftPad (n := n) (coordinateStep i) := by
+theorem single_leftPad {m n : ℕ} (i : Fin m) :
+    (Pi.single (Fin.castAdd n i) (1:ℂ)) = leftPad (n := n) ((Pi.single i (1:ℂ))) := by
   funext j
   refine Fin.addCases (fun k => ?_) (fun k => ?_) j
-  · simp [leftPad,coordinateStep,Fin.append_left]
+  · simp [leftPad,Pi.single_apply,Fin.append_left]
   · have h : Fin.natAdd m k ≠ Fin.castAdd n i := by
       intro h
       have hc := congrArg Fin.val h
       simp at hc
       omega
-    simp [leftPad,coordinateStep,Fin.append_right,h]
+    simp [leftPad,Pi.single_apply,Fin.append_right,h]
 
-private theorem coordinateStep_rightPad {m n : ℕ} (i : Fin n) :
-    coordinateStep (Fin.natAdd m i) = rightPad (m := m) (coordinateStep i) := by
+private theorem single_rightPad {m n : ℕ} (i : Fin n) :
+    (Pi.single (Fin.natAdd m i) (1:ℂ)) = rightPad (m := m) ((Pi.single i (1:ℂ))) := by
   funext j
   refine Fin.addCases (fun k => ?_) (fun k => ?_) j
   · have h : Fin.castAdd n k ≠ Fin.natAdd m i := by
@@ -575,8 +572,8 @@ private theorem coordinateStep_rightPad {m n : ℕ} (i : Fin n) :
       have hc := congrArg Fin.val h
       simp at hc
       omega
-    simp [rightPad,coordinateStep,Fin.append_left,h]
-  · simp [rightPad,coordinateStep,Fin.append_right]
+    simp [rightPad,Pi.single_apply,Fin.append_left,h]
+  · simp [rightPad,Pi.single_apply,Fin.append_right]
 
 def cutSlotOrder (m n : ℕ) : Fin (n+m) ↪ Fin (m+n) :=
   (finAddFlip : Fin (n+m) ≃ Fin (m+n)).toEmbedding
@@ -590,13 +587,13 @@ theorem polydiscDirections_cut {m n : ℕ} (a : Fin m → ℕ) (b : Fin n → �
         (polydiscDirections (Function.Embedding.refl (Fin n)) b).map (rightPad (m := m)) := by
   rw [polydiscDirections_by_slots,map_polydiscDirections,map_polydiscDirections]
   have h : (fun j : Fin (n+m) => List.replicate ((Fin.append b a) j)
-      (coordinateStep ((cutSlotOrder m n) j))) =
-      Fin.append (fun i : Fin n => List.replicate (b i) (rightPad (m := m) (coordinateStep i)))
-        (fun i : Fin m => List.replicate (a i) (leftPad (n := n) (coordinateStep i))) := by
+      ((Pi.single ((cutSlotOrder m n) j) (1:ℂ)))) =
+      Fin.append (fun i : Fin n => List.replicate (b i) (rightPad (m := m) ((Pi.single i (1:ℂ)))))
+        (fun i : Fin m => List.replicate (a i) (leftPad (n := n) ((Pi.single i (1:ℂ))))) := by
     funext j
     refine Fin.addCases (fun i => ?_) (fun i => ?_) j
-    · simp [cutSlotOrder,Fin.append_left,coordinateStep_rightPad]
-    · simp [cutSlotOrder,Fin.append_right,coordinateStep_leftPad]
+    · simp [cutSlotOrder,Fin.append_left,single_rightPad]
+    · simp [cutSlotOrder,Fin.append_right,single_leftPad]
   rw [h,List.ofFn_fin_append,List.reverse_append,List.flatten_append]
   rfl
 
