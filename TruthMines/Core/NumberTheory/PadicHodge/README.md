@@ -127,9 +127,56 @@ lemma is used by the [finite coefficient sheaf limit](../../Geometry/EtaleMotive
   Q_l ⊗_(Z_l) (lim_n K×/(K×)^(l^n)) ≃ H¹_cont(G_K, Q_l(1)).
   The formula for pure tensors identifies this isomorphism with the actual inclusion-induced map of continuous classes, not merely a rank or existence assertion. No local-field or finite-generation hypothesis on K is used.
 
-These results are classical multiplicative-group Kummer theory in degree one, for the existing universe-zero native continuous-cohomology interface and primes distinct from the field characteristic. They do not assert localization in all higher degrees, general étale comparison, finite-dimensional geometric cohomology, algebraicity of cycles, or the Bloch–Kato exponential.
+These results are classical multiplicative-group Kummer theory in degree one, for the existing universe-zero native continuous-cohomology interface and primes distinct from the field characteristic. They do not by themselves assert an inverse-limit comparison in all higher degrees, general étale comparison, finite-dimensional geometric cohomology, algebraicity of cycles, or the Bloch–Kato exponential.
 
 **References.** Romyar Sharifi, [*Group and Galois Cohomology*, Chapter 2](https://math.ucla.edu/~sharifi/notes/groupcoh-ch02.html), Theorem 2.4.3, Proposition 2.5.4 and Lemma 2.5.8; Brinon–Conrad, [*Notes on p-adic Hodge theory*](https://math.stanford.edu/~conrad/papers/notes.pdf), §1.1; Fontaine–Ouyang, *Theory of p-adic Galois Representations*, §0; Neukirch–Schmidt–Wingberg, [*Cohomology of Number Fields*, 2.7.11](https://www.mathi.uni-heidelberg.de/~schmidt/NSW2e/NSW2.3.pdf#page=155) (localization for adic Galois cohomology; the present degree-one proof specializes to the actual multiplicative Tate lattice).
+
+
+### Continuous cohomology and rationalization in every degree
+
+For a compact locally compact topological group G and any finite free
+integral adic representation T with its usual module topology, put
+V = Q_l ⊗_(Z_l) T with the canonical module topology and tensor action.
+The canonical coefficient map induces the isomorphism
+
+    Q_l ⊗_(Z_l) H^n_cont(G,T) ≃ H^n_cont(G,V)   (every n ≥ 0).
+
+This is the localization comparison of Neukirch–Schmidt–Wingberg,
+*Cohomology of Number Fields*, 2.7.11. It includes arbitrary absolute
+Galois groups with the Krull topology; it does not assert an
+inverse-limit comparison with finite-level cohomology in higher degrees.
+
+* [ContinuousCochainScalarMap.lean](ContinuousCochainScalarMap.lean)
+  constructs the coefficient map on Mathlib's actual homogeneous
+  continuous resolution, preserves invariants, and commutes with its
+  recursive differential in every degree.
+* [ContinuousCochainDenominator.lean](ContinuousCochainDenominator.lean)
+  proves by induction and compactness that each rational cochain admits
+  one integral denominator, lifting along a topological embedding.
+* [ShortComplexLocalization.lean](ShortComplexLocalization.lean) proves
+  localization on the actual homology of a short complex using its
+  canonical kernel/boundary quotient: lift scaled cycles, and clear
+  denominators of witnesses to equality modulo boundaries.
+  [ContinuousCohomologyLocalization.lean](ContinuousCohomologyLocalization.lean)
+  transports this comparison to the native continuous homology objects.
+* [AdicRationalRepresentation.lean](AdicRationalRepresentation.lean)
+  constructs the tensor action for general adic coefficients, retaining
+  the existing rank-one Tate representation as a specialization;
+  [PadicUniformDenominator.lean](PadicUniformDenominator.lean) gives
+  the common compact scalar bound shared by the two lattice proofs.
+  [AdicFiniteFreeLattice.lean](AdicFiniteFreeLattice.lean) proves the
+  embedding, integral range and uniform denominator theorem for every
+  finite free lattice with its usual topology, and joint continuity of
+  its scalar-extended action.
+* [AdicCohomologyBaseChange.lean](AdicCohomologyBaseChange.lean) gives the
+  complete native comparison (`adicContinuousCohomologyBaseChange` and
+  `absoluteAdicCohomologyBaseChange`). The pure tensor formula gives
+  the actual map on integral cohomology classes induced by the inclusion,
+  extended linearly; no choice of basis is present in the conclusion.
+* [TateCohomologyBaseChange.lean](TateCohomologyBaseChange.lean)
+  specializes the result in every degree to the actual compatible-root
+  integral Tate module and its scalar extension, using the existing
+  primitive tower (`absoluteRationalTateCohomologyEquiv`).
 
 ## References
 

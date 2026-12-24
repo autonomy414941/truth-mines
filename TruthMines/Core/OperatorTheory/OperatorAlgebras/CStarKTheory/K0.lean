@@ -518,7 +518,7 @@ theorem unitary_lift_pathComponentOne {C D : Type*} [CStarAlgebra C] [CStarAlgeb
       simp [List.map_cons, List.prod_cons, Submonoid.coe_mul]
 
 /-- Lifting a matrix in `M_N(A⁺¹)` whose image under `ψ⁺` equals a scalar matrix into `M_N(I⁺¹)`. -/
-private lemma lift_mat_of_exact {I A B : Type*}
+lemma lift_mat_of_exact {I A B : Type*}
     [NonUnitalRing I] [StarRing I] [Module ℂ I] [IsScalarTower ℂ I I] [SMulCommClass ℂ I I] [StarModule ℂ I]
     [NonUnitalRing A] [StarRing A] [Module ℂ A] [IsScalarTower ℂ A A] [SMulCommClass ℂ A A] [StarModule ℂ A]
     [NonUnitalRing B] [StarRing B] [Module ℂ B] [IsScalarTower ℂ B B] [SMulCommClass ℂ B B] [StarModule ℂ B]
