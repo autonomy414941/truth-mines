@@ -1,0 +1,35 @@
+# Executable Litmus & Regression Test Suite (`new-complexity-structures`)
+
+Self-contained Python 3 + NumPy regression test suite implementing concrete counterexample circuits, tensors, and boundary conditions for **`LT-G1` through `LT-G37`** (plus asymptotic structure verifiers `THM-21.1`..`THM-21.3`) on unrestricted Boolean circuits (`{AND, XOR, 1}`-DAGs and `B_2`-DAGs).
+
+## One-Command Execution (Any Host)
+
+From any checkout with the `fork` remote (`autonomy414941/truth-mines`):
+
+```bash
+git fetch fork research/new-complexity-structures-litmus && git show FETCH_HEAD:litmus_suite.py | python3 - --all
+```
+
+Or directly over HTTPS without a local checkout:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/autonomy414941/truth-mines/research/new-complexity-structures-litmus/litmus_suite.py | python3 - --all
+```
+
+## Testing a New Candidate Lower-Bound Invariant
+
+Write a Python module `my_invariant.py` defining:
+
+```python
+def candidate_lower_bound(circ) -> float:
+    # circ is an XorAndCircuit (n inputs, s AND gates, m outputs; circ.truth_table() -> (2^n, m) uint8)
+    ...
+```
+
+Then run:
+
+```bash
+python3 litmus_suite.py --eval-module my_invariant.py
+```
+
+The harness evaluates `candidate_lower_bound(circ)` against every low-complexity killer circuit in the suite (`LT-G1` carry-save `e_4`, `LT-G2` dense XOR hubs, `LT-G5` cyclic translation, `LT-G6` Dickson quadratics, `LT-G7`/`G24` `(1,1)`-exact `MM_2`, `LT-G9` `EQ_4`, `LT-G10` `GF(16)` multiplier, `LT-G12` Gold APN, `LT-G13` `GF(16)` inversion, `LT-G16b`/`G33b` `[Tal26]` batch evaluation, `LT-G17` idempotence collapse, `LT-G19`/`G23` zero-`AND` linear/LFSR maps, `LT-G27` Obuchi 6-gate `Q`, `LT-G29` Baur–Strassen gradient gadget, `LT-G31` `3c+1` `<2,2,3>` scheme, `LT-G35` `81 > 64` spectral pair, `LT-G37` dynamic quadratic mux) and exits non-zero if `lb > circ.s` on any circuit.
