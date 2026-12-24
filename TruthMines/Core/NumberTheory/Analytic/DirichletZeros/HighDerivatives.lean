@@ -85,7 +85,9 @@ theorem density_logDeriv_disk_expansion :
   have hs : 1 < s.re := by simp [s]; linarith
   have hsc : ‖s-c‖ ≤ 1 := by
     have he : s-c = ((η-1:ℝ):ℂ) := by
-      apply Complex.ext <;> simp [s,c,densityEvaluationPoint,dirichletZeroCenter]
+      apply Complex.ext
+      · simp [s,c,densityEvaluationPoint,dirichletZeroCenter]; ring
+      · simp [s,c,densityEvaluationPoint,dirichletZeroCenter]
     rw [he,Complex.norm_real,Real.norm_eq_abs,abs_of_nonpos (by linarith : η-1 ≤ 0)]
     linarith
   have hfc : f c ≠ 0 := poleFreeLFunction_ne_zero_of_one_le_re χ (by simp [c])

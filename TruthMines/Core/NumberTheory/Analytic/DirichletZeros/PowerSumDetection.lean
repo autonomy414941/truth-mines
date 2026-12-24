@@ -41,7 +41,7 @@ private theorem finite_weighted_turan {α : Type*} (S : Finset α) (m : α → �
 /-- A weighted power sum is detected in the block M+1 through 2M by a second-moment
 bound, without bounding the total number of far-away terms. -/
 theorem weighted_power_sum_detection {α : Type*} (S : Finset α)
-    (m : α → ℕ) (p : α → ℂ) {A B : ℝ} (hA : 3 ≤ A) (hB : 0 ≤ B)
+    (m : α → ℕ) (p : α → ℂ) {A B : ℝ} (hA : 3 ≤ A) (_hB : 0 ≤ B)
     (M : ℕ) (hM : 1 ≤ M) (hMass : A^2*B ≤ M)
     (hsecond : (∑ z ∈ S,(m z:ℝ)*‖p z‖^2) ≤ B)
     (hlarge : ∃ z ∈ S, 0 < m z ∧ 1/3 ≤ ‖p z‖) :
