@@ -76,4 +76,27 @@ theorem isOpenMap_inverseCoset :
     IsOpenMap (inverseCoset H : G → G ⧸ H) :=
   (QuotientGroup.isOpenMap_coe (N := H)).comp (Homeomorph.inv G).isOpenMap
 
+open Set Topology
+
+variable [LocallyCompactSpace G]
+
+/-- A compact subset of a locally compact left quotient has a compact lift. -/
+theorem exists_compact_lift {C : Set (G ⧸ H)} (hc : IsCompact C) :
+    ∃ L : Set G, IsCompact L ∧ C ⊆ inverseCoset H '' L := by
+  have hex (q : G ⧸ H) : ∃ K : Set G, IsCompact K ∧ q.out⁻¹ ∈ interior K := by
+    obtain ⟨K,hK,hq⟩ := exists_compact_mem_nhds q.out⁻¹
+    exact ⟨K,hK,mem_interior_iff_mem_nhds.mpr hq⟩
+  choose K hK hq using hex
+  let U (q : G ⧸ H) := inverseCoset H '' interior (K q)
+  have hU (q : G ⧸ H) : IsOpen (U q) := isOpenMap_inverseCoset H _ isOpen_interior
+  have hcover : C ⊆ ⋃ q, U q := by
+    intro q _
+    exact mem_iUnion.mpr ⟨q,q.out⁻¹,hq q,inverseCoset_out_inv H q⟩
+  obtain ⟨t,ht⟩ := hc.elim_finite_subcover U hU hcover
+  refine ⟨⋃ q ∈ t, K q,t.finite_toSet.isCompact_biUnion (fun q _ => hK q),?_⟩
+  intro q hq'
+  obtain ⟨r,hr,hqr⟩ := mem_iUnion₂.mp (ht hq')
+  obtain ⟨x,hx,rfl⟩ := hqr
+  exact ⟨x,mem_iUnion₂.mpr ⟨r,hr,interior_subset hx⟩,rfl⟩
+
 end TruthMines.Core.MeasureTheory.InverseCoset
