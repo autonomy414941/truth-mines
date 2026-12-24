@@ -34,7 +34,9 @@ Planned proof:
 * quasiconvexity reduces, by convexity in `α` and the symmetries `α ↦ -α` (right rotation by
   `π/4`) and `γ ↦ -γ` (right reflection), to the boundary forms `f_{γ, alphaPlus γ}`; these are
   certified by componentwise heat-flow monotonicity with a null-Lagrangian correction whose
-  multiplier depends algebraically on the boundary point.
+  multiplier is polynomial in `(γ, α)` on each boundary arc (linear on the conic arc
+  `s ≤ √7 - 1`, cubic on the genus-one arc `s ≥ √7 - 1`, with one extra linear condition at
+  the merge point `s = √7 - 1` where the two sharp plane-wave orbits coalesce).
 -/
 
 open Matrix MeasureTheory
