@@ -15,15 +15,6 @@ namespace TruthMines.Core.MeasureTheory.GaugeTheory.CenterFlux.Vortex
 
 variable {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
 
-private theorem xorInterleave (a b c d e f g h : Bool) :
-    ((((a ^^ b) ^^ (c ^^ d)) ^^ (e ^^ f)) ^^ (g ^^ h)) =
-      ((((a ^^ c) ^^ e) ^^ g) ^^ (((b ^^ d) ^^ f) ^^ h)) := by decide +revert
-
-omit [∀ μ, NeZero (L μ)] in
-private theorem boundary_xor (s t : Link4D L → Bool) (p : Plaquette4D L) :
-    boundarySign (fun e => s e ^^ t e) p = (boundarySign s p ^^ boundarySign t p) := by
-  exact xorInterleave _ _ _ _ _ _ _ _
-
 omit [∀ μ, NeZero (L μ)] in
 private theorem patch {x y z : Plaquette4D L → Bool} (s t : Link4D L → Bool)
     (hx : ∀ p, boundarySign s p = (x p ^^ y p))
