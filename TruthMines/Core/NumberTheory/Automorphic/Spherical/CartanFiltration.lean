@@ -210,7 +210,8 @@ private theorem integral_det_order_zero (v : FinPlace K) (U : finitePlaceIntegra
     v.ord (GeneralLinearGroup.det U.val) = 0 :=
   GodementJacquet.determinant_order_eq_zero_of_integral v U.val U.property
 
-private theorem uniformizerDiagonal_det_order (v : FinPlace K) (ell : Fin n → ℤ) :
+/-- The determinant degree of an actual uniformizer diagonal is the sum of its exponents. -/
+theorem uniformizerDiagonal_det_order (v : FinPlace K) (ell : Fin n → ℤ) :
     v.ord (GeneralLinearGroup.det (uniformizerDiagonal v ell)) = ∑ i, ell i := by
   have h : (∏ i, v.uniformizer^(ell i)) = v.uniformizer^(∑ i,ell i) := by
     apply Units.ext

@@ -31,6 +31,31 @@ def IsAdelicSatakeParameter (ρ : AdelicGL (n+1) K →* (E →L[ℂ] E))
       algebraMap ℂ (Module.End ℂ (hilbertFixed (ρ.comp (placeGLEmbed (n+1) (.fin v)))
         (Hyperspecial (n+1) v))) (parameterCharacter a (finitePlaceNormalizedSatake n v t))
 
+/-- Reading a native spherical character on the operator itself is the same
+as reading the finite right-coset sum, on every actual fixed test vector. -/
+theorem IsAdelicSatakeParameter.cosetSum
+    {ρ : AdelicGL (n+1) K →* (E →L[ℂ] E)}
+    {v : FinPlace K} {a : SatakeParameter (n+1)} (ha : IsAdelicSatakeParameter ρ v a)
+    (g : FinitePlaceGL (n+1) v)
+    (x : hilbertFixed (ρ.comp (placeGLEmbed (n+1) (.fin v))) (Hyperspecial (n+1) v)) :
+    (∑ c ∈ (sphericalCosetSupport_finite v g).toFinset,
+      ρ (placeGLEmbed (n+1) (.fin v) (Quotient.out c)) x.val) =
+      parameterCharacter a (finitePlaceNormalizedSatake n v
+        (trueDoubleCoset ℂ (Hyperspecial (n+1) v) g (sphericalCosetSupport_finite v g))) • x.val := by
+  classical
+  let j := placeGLEmbed (n+1) (.fin v)
+  let H := Hyperspecial (n+1) v
+  let F := sphericalCosetSupport_finite v g
+  let t := trueDoubleCoset ℂ H g F
+  have h := DFunLike.congr_fun (ha.2 t) x
+  change fixedAction H (underlyingRepresentation (ρ.comp j)) t x =
+    (parameterCharacter a (finitePlaceNormalizedSatake n v t)) • x at h
+  rw [show fixedAction H (underlyingRepresentation (ρ.comp j)) t x =
+    doubleCosetOperator H g F (underlyingRepresentation (ρ.comp j)) x from
+      trueDoubleCoset_acts H g F _ x] at h
+  exact congrArg Subtype.val h
+
+
 /-- The minuscule double-coset operators recover the signed coefficients of
 the local Euler polynomial on the entire adelic hyperspecial-fixed space. -/
 theorem IsAdelicSatakeParameter.minuscule_eulerCoefficient
