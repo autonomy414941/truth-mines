@@ -56,6 +56,20 @@ coefficient modules and all degrees are allowed. -/
   exact (geometricDiagonalExtToDerivedExterior f R eS M i).trans <|
     (Linear.homCongr ℤ t (Iso.refl _)).toAddEquiv.trans (homFromFiniteSum A _)
 
+/-- Every component of the split comparison commutes with postcomposition
+by a genuine coefficient map. The finite biproduct is independent of M. -/
+theorem geometricDiagonalExtExteriorSummands_postcomp (R : CommRingCat.{u}) (eS : Spec R ≅ S)
+    {M N : X.Modules} (k : M ⟶ N) (i d : ℕ) (hd : ∀ p : ℕ, d < p → IsZero (ordinaryForms f p))
+    (x : diagonalHochschildExt f M i) (q : Fin (d + 1)) :
+    geometricDiagonalExtExteriorSummands f R eS N i d hd
+      (x.comp (Abelian.Ext.mk₀ ((diagonalPushforward f).map k)) (add_zero i)) q =
+      geometricDiagonalExtExteriorSummands f R eS M i d hd x q ≫
+        ((DerivedCategory.singleFunctor X.Modules 0).map k)⟦(i : ℤ)⟧' := by
+  simp only [geometricDiagonalExtExteriorSummands, AddEquiv.trans_apply,
+    geometricDiagonalExtToDerivedExterior_postcomp, homFromFiniteSum, AddEquiv.coe_mk,
+    Equiv.coe_fn_mk, LinearEquiv.toAddEquiv_apply, Linear.homCongr_apply,
+    Iso.refl_hom, Category.comp_id, Category.assoc]
+
 /-- Quasi-compactness supplies its own finite range; the exterior cutoff
 does not require a user-supplied bound. -/
 @[no_expose] def geometricDiagonalExtBoundedSummands [CompactSpace X]

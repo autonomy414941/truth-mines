@@ -94,6 +94,38 @@ private def polyTensorComparison (q : ℕ) (M : X.Modules) :
     X.sheaf (sitePolyDualSheaf f q) ((ordinaryModuleEquiv X).inverse.obj M) (polySheafPreserves f q _) ≪≫
     ordinaryTensorIso X (Iso.refl _) ((ordinaryModuleEquiv X).counitIso.app M)
 
+set_option maxHeartbeats 700000 in
+private theorem polyTensorComparison_natural (q : ℕ) {M N : X.Modules} (k : M ⟶ N) :
+    (ordinaryModuleEquiv X).functor.map ((polyTensor f q).map ((ordinaryModuleEquiv X).inverse.map k)) ≫
+      (polyTensorComparison f q N).hom = (polyTensorComparison f q M).hom ≫
+      DenseModuleSite.sheafTensorMap X.sheaf (𝟙 (ordinaryPolyDual f q)) k := by
+  let E := ordinaryModuleEquiv X
+  let G := Scheme.AffineZariskiSite.toOpensFunctor X
+  let P := sitePolyDualSheaf f q
+  let g := E.inverse.map k
+  have hmap : (polyTensor f q).map g =
+      DenseModuleSite.pointwiseTensorSheafMap (siteCommRingSheaf X) (𝟙 P) g
+        (polySheafPreserves f q _) (polySheafPreserves f q _) := by
+    apply SheafOfModules.Hom.ext
+    exact (id_tensorHom (C := PresheafOfModulesOfCommRing (siteCommRingSheaf X).obj) P.val g.val).symm
+  have h1 := DenseModuleSite.denseTensorPresentation_map G X.sheaf (𝟙 P) g
+    (polySheafPreserves f q _) (polySheafPreserves f q _)
+  let A := E.functor.obj P
+  let L := DenseModuleSite.moduleSheafification X.sheaf
+  have h2 : DenseModuleSite.sheafTensorMap X.sheaf (E.functor.map (𝟙 P)) (E.functor.map g) ≫
+      (ordinaryTensorIso X (Iso.refl A) (E.counitIso.app N)).hom =
+      (ordinaryTensorIso X (Iso.refl A) (E.counitIso.app M)).hom ≫
+        DenseModuleSite.sheafTensorMap X.sheaf (𝟙 A) k := by
+    change L.map (DenseModuleSite.sectionTensorMap X.sheaf (E.functor.map (𝟙 P)) (E.functor.map g)) ≫
+        L.map (DenseModuleSite.sectionTensorMap X.sheaf (𝟙 A) (E.counit.app N)) =
+      L.map (DenseModuleSite.sectionTensorMap X.sheaf (𝟙 A) (E.counit.app M)) ≫
+        L.map (DenseModuleSite.sectionTensorMap X.sheaf (𝟙 A) k)
+    rw [← L.map_comp, ← L.map_comp, DenseModuleSite.sectionTensorMap_comp, DenseModuleSite.sectionTensorMap_comp,
+      E.functor.map_id, E.counit_naturality k]
+  change E.functor.map ((polyTensor f q).map g) ≫ _ = _
+  rw [hmap]
+  exact ((show CommSq _ _ _ _ from ⟨h1⟩).vert_comp (show CommSq _ _ _ _ from ⟨h2⟩)).w
+
 /-- Exterior forms are locally finite projective, so their Ext against any
 module sheaf is ordinary sheaf cohomology with coefficients in the dual
 exterior forms tensored with that module sheaf. -/

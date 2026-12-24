@@ -26,7 +26,8 @@ open DerivedCategory HomologicalComplex
 
 universe v u v' u' w
 
-private theorem mapExtendIso_naturality
+/-- Applying an additive functor commutes naturally with extension by zero of complexes. -/
+theorem mapExtendIso_naturality
     {C : Type u} [Category.{v} C] [Abelian C]
     {D : Type u'} [Category.{v'} D] [Abelian D]
     (F : C ⥤ D) [F.Additive] {ι ι' : Type*} {c : ComplexShape ι} {c' : ComplexShape ι'}

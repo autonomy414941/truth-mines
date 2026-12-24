@@ -138,6 +138,14 @@ theorem resolvedAdjointHomEquiv_postcomp [P.IsKProjective] [I.IsKInjective] [J.I
     resolvedAdjointHomEquiv_mk, resolvedAdjointHomEquiv_mk, transposedCoefficientCocycle_postcomp,
     resolvedCoefficientHom_postcomp]
 
+/-- The inverse transpose obeys the same coefficient square. -/
+theorem resolvedAdjointHomEquiv_symm_postcomp [P.IsKProjective] [I.IsKInjective] [J.IsKInjective]
+    (x : ShiftedHom (Q.obj P) (Q.obj ((G.mapHomologicalComplex _).obj I)) n) (g : I ⟶ J) :
+    (resolvedAdjointHomEquiv a P J n).symm (x ≫ (Q.map ((G.mapHomologicalComplex _).map g))⟦n⟧') =
+      (resolvedAdjointHomEquiv a P I n).symm x ≫ (Q.map g)⟦n⟧' := by
+  apply (resolvedAdjointHomEquiv a P J n).injective
+  rw [AddEquiv.apply_symm_apply, resolvedAdjointHomEquiv_postcomp, AddEquiv.apply_symm_apply]
+
 end Adjunction
 
 end TruthMines.Core.Geometry.Hodge.Hochschild.GlobalHKR
