@@ -23,10 +23,24 @@ variable (hl : l ≫ μ = 𝟙 R) (hr : r ≫ μ = 𝟙 R)
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
+/-- Additivity in the kernel variable is inherited from the ordinary
+tensor of modules by evaluation on charts. -/
+instance diagramTensorRight_additive (M : PresheafOfModulesOfCommRing.{u} R) :
+    (tensorRight M).Additive where
+  map_add {P Q} f g := by
+    apply PresheafOfModules.hom_ext
+    intro U
+    exact (tensorRight (M.obj U)).map_add (f := f.app U) (g := g.app U)
+
 /-- The two-endpoint kernel action on genuine modules on a ring diagram. -/
 def diagramCoefficientKernel (M : PresheafOfModulesOfCommRing.{u} R) :
     PresheafOfModulesOfCommRing.{u} E ⥤ PresheafOfModulesOfCommRing.{u} R :=
   tensorRight ((diagramExtension r).obj M) ⋙ PresheafOfModulesOfCommRing.restrictScalars l
+
+instance diagramCoefficientKernel_additive (M : PresheafOfModulesOfCommRing.{u} R) :
+    (diagramCoefficientKernel l r M).Additive := by
+  dsimp [diagramCoefficientKernel]
+  infer_instance
 
 /-- The projection isomorphism at a chart of the diagram. -/
 abbrev chartDiagonal (M N : PresheafOfModulesOfCommRing.{u} R) (U : Cᵒᵖ) :=
