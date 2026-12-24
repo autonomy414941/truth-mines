@@ -248,7 +248,8 @@ theorem exists_exit (hΩ : IsOpen Ω) (hK : IsCompact K) (hKΩ : K ⊆ Ω) (hb :
         (∀ s ∈ Icc (0 : ℝ) (σ B), Z B s ∈ K) ∧ (σ B = t ∨ Z B (σ B) ∈ frontier K)) ∧
       ∀ (F : E → ℝ) (c : ℝ), ContDiffOn ℝ 3 F Ω → (∀ x ∈ K, noiseGenerator b v F x ≤ c) →
         ∫ B, F (Z B (σ B)) ∂wienerMeasure ≤ F z + c * ∫ B, (σ B : ℝ) ∂wienerMeasure := by
-  obtain ⟨b₁, hb₁, hb₁c, hb₁K⟩ := exists_contDiff_eventuallyEq (n := 1) hΩ hK hKΩ (by simpa using hb)
+  obtain ⟨b₁, hb₁, hb₁c, hb₁K⟩ :=
+    exists_contDiff_eventuallyEq (n := 1) hΩ hK hKΩ (by simpa using hb)
   obtain ⟨Λ, hΛ⟩ := hb₁.lipschitzWith_of_hasCompactSupport hb₁c (by simp)
   obtain ⟨M, hM⟩ := hb₁c.exists_bound_of_continuous hb₁.continuous
   have hKc := hK.isClosed

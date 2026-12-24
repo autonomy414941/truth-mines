@@ -708,7 +708,8 @@ theorem mem_closure_loewnerHull_of_not_exists (hU : Continuous U) (ht : 0 ≤ t)
       (uIoc (x - 2 * δ) (x + 2 * δ) ×ˢ uIoc s₀ s₁) := by
     rw [uIoc_of_le hδδ, uIoc_of_le hs₀₁.le]
     exact ((hg.mono (prod_mono_right hJ)).integrableOn_compact
-      (isCompact_Icc.prod isCompact_Icc)).mono_set (prod_mono Ioc_subset_Icc_self Ioc_subset_Icc_self)
+      (isCompact_Icc.prod isCompact_Icc)).mono_set
+        (prod_mono Ioc_subset_Icc_self Ioc_subset_Icc_self)
   have hprod : Integrable (Function.uncurry fun y r ↦ 2 / ‖f (y, r)‖ ^ 2)
       ((volume.restrict (Ioc (x - 2 * δ) (x + 2 * δ))).prod (volume.restrict (Ioc s₀ s₁))) := by
     rw [uIoc_of_le hδδ, uIoc_of_le hs₀₁.le, IntegrableOn, Measure.volume_eq_prod,

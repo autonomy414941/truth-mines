@@ -5,9 +5,9 @@ public import TruthMines.Core.Probability.StatMech.Loewner.BoundaryPoints
 /-!
 # Trajectories of real points
 
-Let `U` be a continuous driving function. For a real point `x > U_0`, the trajectory `u` of `x` for
-the Loewner equation stays on the real line and to the right of `U`, and it increases. Here we prove
-the facts about these trajectories which do not involve probability.
+Let `U` be a continuous driving function. For a real point `x > U_0`, the trajectory `u` of `x`
+for the Loewner equation stays on the real line and to the right of `U`, and it increases. Here we
+prove the facts about these trajectories which do not involve probability.
 
 * A trajectory survives up to time `t` if it exists on `[0, t]` (`Survives`). If the trajectory of
   `x` survives, then so does the trajectory of every `y > x` (`Survives.of_lt`).
@@ -16,8 +16,8 @@ the facts about these trajectories which do not involve probability.
   (`exists_death_time`).
 * The reflection `x ↦ -x` exchanges the trajectories for `U` and `-U` (`survives_neg_iff`).
 
-Reference: N. Berestycki, J. R. Norris, *Lectures on Schramm–Loewner Evolution*, 2016, the chapter on
-the Bessel flow.
+Reference: N. Berestycki, J. R. Norris, *Lectures on Schramm–Loewner Evolution*, 2016, the chapter
+on the Bessel flow.
 -/
 
 @[expose] public section
@@ -152,8 +152,8 @@ theorem Survives.of_lt (h : Survives U t x) (hU : Continuous U) (ht : 0 ≤ t) (
   rw [hv.norm_sub_eq hU hs', abs_of_pos (sub_pos.2 (hv.lt_re hU (hx.trans hxy) hs'))] at hvs
   linarith
 
-/-- If the trajectory of `x > U_0` does not survive up to time `t`, then there is a time `T ≤ t` such
-that it survives up to all times before `T`, and its distance from `U` tends to `0` at `T`. -/
+/-- If the trajectory of `x > U_0` does not survive up to time `t`, then there is a time `T ≤ t`
+such that it survives up to all times before `T`, and its distance from `U` tends to `0` at `T`. -/
 theorem exists_death_time (hU : Continuous U) (ht : 0 ≤ t) (hx : U 0 < x)
     (h : ¬ Survives U t x) :
     ∃ T, 0 < T ∧ T ≤ t ∧ ¬ Survives U T x ∧ (∀ s < T, Survives U s x) ∧
@@ -205,7 +205,8 @@ theorem exists_death_time (hU : Continuous U) (ht : 0 ≤ t) (hx : U 0 < x)
     · by_contra h2
       exact absurd (csInf_le hDb ⟨h1, h2⟩) (not_le.2 hs)
   refine ⟨T, hTpos, csInf_le hDb ⟨ht, h⟩, hTn, hTs, fun m hm ↦ ?_⟩
-  obtain ⟨η, hη, hUη⟩ := Metric.continuousAt_iff.1 (hU.continuousAt (x := T)) (m / 4) (by positivity)
+  obtain ⟨η, hη, hUη⟩ :=
+    Metric.continuousAt_iff.1 (hU.continuousAt (x := T)) (m / 4) (by positivity)
   refine ⟨max 0 (T - η / 2), le_max_left _ _, max_lt hTpos (by linarith), fun s hs u hu ↦ ?_⟩
   have hs0 : 0 ≤ s := (le_max_left _ _).trans hs.1
   have hsη : T - η / 2 ≤ s := (le_max_right _ _).trans hs.1

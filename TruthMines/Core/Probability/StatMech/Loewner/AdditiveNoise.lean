@@ -57,6 +57,22 @@ theorem congr (hZ : IsNoiseSolution b β T z Z) (h : EqOn W Z (Icc 0 T)) :
     rw [uIcc_of_le ht.1] at hs
     rw [h ⟨hs.1, hs.2.trans ht.2⟩]
 
+/-- A continuous linear map which intertwines the vector fields maps solutions to solutions. -/
+theorem map [CompleteSpace E] {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
+    [CompleteSpace G] {a : G → G} (hZ : IsNoiseSolution b β T z Z) (L : E →L[ℝ] G)
+    (hb : ContinuousOn (fun r ↦ b (Z r)) (Icc 0 T))
+    (ha : ∀ r ∈ Icc 0 T, a (L (Z r)) = L (b (Z r))) :
+    IsNoiseSolution a (fun r ↦ L (β r)) T (L z) (fun r ↦ L (Z r)) where
+  continuousOn := L.continuous.comp_continuousOn hZ.continuousOn
+  eq_add t ht := by
+    have h1 : IntervalIntegrable (fun r ↦ b (Z r)) volume 0 t :=
+      (hb.mono (Icc_subset_Icc_right ht.2)).intervalIntegrable_of_Icc ht.1
+    rw [hZ.eq_add t ht, map_add, map_add, ← L.intervalIntegral_comp_comm h1]
+    congr 2
+    refine intervalIntegral.integral_congr fun r hr ↦ ?_
+    rw [uIcc_of_le ht.1] at hr
+    exact (ha r ⟨hr.1, hr.2.trans ht.2⟩).symm
+
 theorem congr_noise (hZ : IsNoiseSolution b β T z Z) (h : EqOn γ β (Icc 0 T)) :
     IsNoiseSolution b γ T z Z where
   continuousOn := hZ.continuousOn
@@ -108,12 +124,12 @@ theorem norm_sub_le [CompleteSpace E] (hZ : IsNoiseSolution b β T z Z)
     (fun r ↦ LipschitzWith.of_dist_le_mul fun x y ↦ by
       simpa using hb.dist_le_mul (x + β r) (y + β r))
     (hZ.continuousOn.sub hβ)
-    (fun r hr ↦ (hZ.hasDerivWithinAt (hb.continuous.comp_continuousOn hZ.continuousOn) ⟨hr.1, hr.2.le⟩).mono_of_mem_nhdsWithin
-      (hmem hr))
+    (fun r hr ↦ (hZ.hasDerivWithinAt (hb.continuous.comp_continuousOn hZ.continuousOn)
+      ⟨hr.1, hr.2.le⟩).mono_of_mem_nhdsWithin (hmem hr))
     (fun r _ ↦ by simp)
     (hW.continuousOn.sub hγ)
-    (fun r hr ↦ (hW.hasDerivWithinAt (hb.continuous.comp_continuousOn hW.continuousOn) ⟨hr.1, hr.2.le⟩).mono_of_mem_nhdsWithin
-      (hmem hr))
+    (fun r hr ↦ (hW.hasDerivWithinAt (hb.continuous.comp_continuousOn hW.continuousOn)
+      ⟨hr.1, hr.2.le⟩).mono_of_mem_nhdsWithin (hmem hr))
     (fun r hr ↦ by
       refine (hb.dist_le_mul _ _).trans ?_
       gcongr

@@ -53,6 +53,23 @@ theorem noiseGenerator_eq (hF : ContDiff ℝ 3 F) :
   rw [noiseGenerator, h1, (hF.differentiable (by simp) z).lineDeriv_eq_fderiv,
     (h2.differentiable (by simp) z).lineDeriv_eq_fderiv]
 
+/-- The generator, computed from derivatives along lines. -/
+theorem noiseGenerator_eq_of_hasLineDerivAt {G : E → ℝ} {F₁ F₂ : ℝ}
+    (h1 : HasLineDerivAt ℝ F F₁ z (b z)) (h2 : ∀ᶠ y in 𝓝 z, HasLineDerivAt ℝ F (G y) y v)
+    (h3 : HasLineDerivAt ℝ G F₂ z v) : noiseGenerator b v F z = F₁ + 1 / 2 * F₂ := by
+  have h4 : (fun y ↦ lineDeriv ℝ F y v) =ᶠ[𝓝 z] G := h2.mono fun y hy ↦ hy.lineDeriv
+  rw [noiseGenerator, h1.lineDeriv, h4.lineDeriv_eq, h3.lineDeriv]
+
+/-- The generator on the real line is `b F' + ½ v² F''`. -/
+theorem noiseGenerator_real {b F F' : ℝ → ℝ} {v x F'' : ℝ} (h1 : ∀ᶠ y in 𝓝 x, HasDerivAt F (F' y) y)
+    (h2 : HasDerivAt F' F'' x) :
+    noiseGenerator b v F x = b x * F' x + v ^ 2 / 2 * F'' := by
+  have key {f : ℝ → ℝ} {f' y : ℝ} (h : HasDerivAt f f' y) (w : ℝ) :
+      HasLineDerivAt ℝ f (w * f') y w := by simpa using h.hasFDerivAt.hasLineDerivAt w
+  rw [noiseGenerator_eq_of_hasLineDerivAt (key h1.self_of_nhds _) (h1.mono fun y hy ↦ key hy v)
+    (key (h2.const_mul v) v)]
+  ring
+
 /-- Taylor's formula with a remainder which is uniform in the point. -/
 theorem exists_taylor_le (hF : ContDiff ℝ 3 F) (hFc : HasCompactSupport F) (v : E) :
     ∃ C, 0 ≤ C ∧ ∀ (z d : E) (x : ℝ), F (z + d + x • v) ≤ F z + fderiv ℝ F z d +

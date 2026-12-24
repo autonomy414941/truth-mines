@@ -158,7 +158,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {b b₁ : E → 
 
 /-- A function of class `Cⁿ` on an open set `Ω` agrees near a compact subset of `Ω` with a function
 of class `Cⁿ` with compact support. -/
-theorem exists_contDiff_eventuallyEq [FiniteDimensional ℝ E] {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G] {n : ℕ}
+theorem exists_contDiff_eventuallyEq [FiniteDimensional ℝ E] {G : Type*} [NormedAddCommGroup G]
+    [NormedSpace ℝ G] {n : ℕ}
     (hΩ : IsOpen Ω) (hK : IsCompact K) (hKΩ : K ⊆ Ω) {f : E → G} (hf : ContDiffOn ℝ n f Ω) :
     ∃ g : E → G, ContDiff ℝ n g ∧ HasCompactSupport g ∧ ∀ x ∈ K, g =ᶠ[𝓝 x] f := by
   obtain ⟨L₁, hL₁, hKL₁, hL₁Ω⟩ := exists_compact_between hK hΩ hKΩ
@@ -219,7 +220,8 @@ theorem exists_isNoiseSolution_exit [FiniteDimensional ℝ E] (hΩ : IsOpen Ω) 
     ∃ s ∈ Icc 0 t, ∃ Z, IsNoiseSolution b β s z Z ∧ (∀ r ∈ Icc 0 s, Z r ∈ K) ∧
       (s = t ∨ Z s ∈ frontier K) := by
   have := FiniteDimensional.complete ℝ E
-  obtain ⟨b₁, hb₁, hb₁c, hb₁K⟩ := exists_contDiff_eventuallyEq (n := 1) hΩ hK hKΩ (by simpa using hb)
+  obtain ⟨b₁, hb₁, hb₁c, hb₁K⟩ :=
+    exists_contDiff_eventuallyEq (n := 1) hΩ hK hKΩ (by simpa using hb)
   obtain ⟨Λ, hΛ⟩ := hb₁.lipschitzWith_of_hasCompactSupport hb₁c (by simp)
   obtain ⟨M, hM⟩ := hb₁c.exists_bound_of_continuous hb₁.continuous
   lift t to ℝ≥0 using ht
