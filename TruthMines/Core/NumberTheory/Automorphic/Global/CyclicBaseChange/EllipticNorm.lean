@@ -322,7 +322,7 @@ def ellipticCentralizerUnitsEquiv (u : GeneralLinearGroup (Fin n) F)
 variable [FiniteDimensional F E] [IsGalois F E]
 
 omit [FiniteDimensional F E] [IsGalois F E] in
-theorem cyclicProduct_tensorUnits (D : Type*) [Field D] [Algebra F D]
+theorem cyclicProduct_tensorUnits (D : Type*) [CommRing D] [Algebra F D]
     (σ : Gal(E/F)) (x : (D ⊗[F] E)ˣ) (m : ℕ) :
     (twistedNorm (orderUnitFrob (A:=D) σ) m x).val =
       ∏ i ∈ Finset.range m, tensorRightAut (A:=D) (σ^i) x.val := by
@@ -334,7 +334,7 @@ theorem cyclicProduct_tensorUnits (D : Type*) [Field D] [Algebra F D]
       map_pow (tensorRightAutHom (R:=F) (A:=D) (S:=E)) σ m
     rw [hp]
 
-theorem cyclicProduct_tensorNorm (D : Type*) [Field D] [Algebra F D]
+theorem cyclicProduct_tensorNorm (D : Type*) [CommRing D] [Algebra F D]
     (σ : Gal(E/F)) (hσ : Subgroup.zpowers σ = ⊤) (x : (D ⊗[F] E)ˣ) :
     (twistedNorm (orderUnitFrob (A:=D) σ) (orderOf σ) x).val =
       algebraMap D (D ⊗[F] E) (Algebra.norm D x.val) := by

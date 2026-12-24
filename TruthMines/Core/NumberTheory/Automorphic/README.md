@@ -517,11 +517,47 @@ projection formula `induce_baseChange_eq_finsetDirectSum_twists` with local
 `rankinSelberg_eulerDen_baseChange_prod_above_eq_prod_twists`. As in
 `Spherical.lean` and `HeckeInduction.lean`, these results cover the unramified
 local `SatakeParameter` side and global finite-order `CFT.Hecke`
-principal-series fibers; global cuspidal `GL_n(𝔸_F)` representations
-(beyond the continuous global cuspidal-function space, parabolic constant-term,
-and rank-two Whittaker periodization infrastructure in `Global/` below), Strong
+principal-series fibers. The Petersson realization below constructs the actual
+cuspidal Hilbert space and its unramified parameters on irreducible closed
+subrepresentations. Discrete spectral decomposition, Strong
 Multiplicity One for `n ≥ 2`, and the Arthur–Clozel trace-formula base-change
 lift remain separate work.
+
+## The global cuspidal Petersson realization
+
+[Global/CuspidalSummand.lean](Global/CuspidalSummand.lean) uses the actual
+norm-one adelic automorphic quotient, not a prescribed Hilbert model.
+[NormOne](Global/NormOne.lean) splits the determinant-module sequence by
+the same positive scalar at every infinite place, with no choice of place.
+[CuspidalQuotient](Global/CuspidalQuotient.lean)
+constructs its counting-fiber Weil measure from the original left Haar measure.
+[AdelicUnimodular](Global/AdelicUnimodular.lean) proves that both the full
+adelic general linear group and the determinant-module-one subgroup are
+unimodular, so the same normalization is also right invariant. The quotient
+measure is locally finite, is invariant under right translations, and has
+full support. [CuspidalPetersson](Global/CuspidalPetersson.lean) identifies
+the Petersson pairing of square-integrable continuous cuspidal functions
+with their quotient integral. Their defining periods vanish along **every**
+proper rational parabolic. [CuspidalFixedCharacter](Global/CuspidalFixedCharacter.lean)
+identifies the image for any continuous unitary character of the diagonal
+real central splitting: restricting to norm one is injective at fixed character
+and gives the same image before completion. The whole adelic group acts
+strongly continuously and unitarily on the resulting closed cusp space.
+
+In rank one this space is all of the norm-one quotient L², and a nonzero
+compactly supported quotient vector exists at every such character. In arbitrary
+positive rank each **nonzero irreducible closed subrepresentation**, when
+given, has an intrinsic unramified Satake parameter at almost every finite
+place; its actual Hilbert contragredient has the reciprocal parameter.
+Integrability is not inferred for arbitrary continuous cuspidal functions.
+This is the classical Hilbert realization underlying Borel–Jacquet,
+*Automorphic forms and automorphic representations* (1979), using the
+invariant quotient-measure construction of Folland, *A Course in Abstract
+Harmonic Analysis*, 2nd ed., §2.6. The closure here is defined from continuous cuspidal functions, not
+identified with an independently defined almost-everywhere kernel. The
+result is not reduction theory, finite
+covolume, discrete spectral decomposition, strong multiplicity one or
+analytic continuation of Rankin–Selberg integrals.
 
 ## The finite residue Shintani norm
 
@@ -693,9 +729,34 @@ Fourier theory:
   These are classical local results (also compare the regular tensor and
   elliptic criteria of [Langlands-lib, revision 20124de5](https://github.com/math-yiluo/Langlands-lib/tree/20124de54138ba3e96c8689cdaaf934ff299d2ba/Langlands/BaseChange));
   this implementation connects them through independent proofs to the
-  native Core cyclic norm, CFT, and completions. The global local–global
-  matrix norm criterion, orbital matching, and automorphic descent
-  existence are not asserted.
+  native Core cyclic norm, CFT, and completions. These local results alone
+  do not establish the global norm criterion.
+- [Global/CyclicBaseChange/PrimeGlobalNorm.lean](Global/CyclicBaseChange/PrimeGlobalNorm.lean)
+  proves Arthur–Clozel I §1 Lemma 1.2 in prime cyclic degree over number
+  fields: `prime_exact_norm_iff_adelic_components`,
+  `prime_exact_norm_iff_completion_norms`, and
+  `prime_exact_norm_iff_adelic_norm` give equivalent actual rational,
+  completion and simultaneous adelic norm criteria for arbitrary
+  invertible matrices, with no semisimplicity or regularity restriction.
+  This uses the native grouped primary-power decomposition and full
+  polynomial-module commutant, not just individual eigenspaces.
+  [HasseNorm](../Arith/CFT/HasseNorm.lean) proves the scalar cyclic norm
+  theorem from the exact S-unit index product and the established upper
+  norm bound. [LocalPrimaryHasse](Global/CyclicBaseChange/LocalPrimaryHasse.lean)
+  transports the original matrix norm to each full decomposition group of
+  the compositum and projects to primary residue determinants; at trivial
+  decomposition groups the scalar norm is onto.
+  [GlobalPrimaryNorm](Global/CyclicBaseChange/GlobalPrimaryNorm.lean)
+  applies the scalar theorem to every place and transports the result to
+  the actual cyclic tensor algebra. The nilpotent lifting and scalar matrix
+  criterion in [PrimaryLifting](Global/CyclicBaseChange/PrimaryLifting.lean)
+  recover every positive primary length and multiplicity, including the
+  nonsemisimple part. Both primary and Shintani polynomial algebras use
+  the extracted [coefficient action](../../Algebra/Polynomial/CoefficientAction.lean);
+  the tensor lifts use the existing relative-order unit reduction. The rational class version reuses the existing
+  exact-representative equivalence. This is the prime-degree part of the
+  classical local–global theorem, not its composite-degree generalization,
+  orbital matching, or automorphic induction/descent existence.
 - [Arith/Adele/GaloisDescent.lean](../Arith/Adele/GaloisDescent.lean)
   proves the actual restricted-product adele-ring map and fixed-element
   characterization `A_E^{Γ} = A_F` for finite Galois number-field
