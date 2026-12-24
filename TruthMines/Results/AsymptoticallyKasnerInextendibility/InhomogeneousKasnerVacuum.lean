@@ -10,7 +10,7 @@ public import Mathlib.Analysis.Calculus.MeanValue
 # Four-Dimensional Pure Einstein Vacuum (`Ric(g) = 0`) Satisfiability Witnesses
 
 Unconditional four-dimensional pure Einstein vacuum (`LorentzianMetric.IsVacuum`) witnesses on
-connected, non-compact `M = ℝ⁴` (`Vec4`) for Part 4 of
+connected, non-compact `M = ℝ⁴` (`Vec4`) for Parts 4 and 5 of
 `Claim.asymptotically_kasner_c0_inextendibility`.
 -/
 
@@ -134,7 +134,7 @@ lemma abs_cos_sub_cos_le (a b : ℝ) : |Real.cos a - Real.cos b| ≤ |a - b| := 
 lemma abs_coord_sub_le_norm3 (x y : Vec3) (i : Fin 3) : |x i - y i| ≤ ‖x - y‖ := by
   simpa [Real.norm_eq_abs] using (PiLp.norm_apply_le (x - y) i)
 
-/-! ### 1. Non-Diagonal 4D Vacuum Witness for `IsGlobalFournodavlosLukSpacetime4` (Part 4(b)) -/
+/-! ### 1. Non-Diagonal 4D Vacuum Witness for `IsGlobalFournodavlosLukSpacetime4` (Part 5) -/
 
 /-- Exact 4D vacuum Kasner exponents `p = (-2/7, 3/7, 6/7)`. -/
 def flKasnerExp (i : Fin 3) : ℝ :=
@@ -991,7 +991,7 @@ lemma isGlobalFournodavlosLuk_flVacuumCollar :
         mul_le_mul_of_nonneg_left hsq_u hr2_nn
       nlinarith [sq_nonneg (ξ 0), sq_nonneg (ξ 1)]
 
-/-- **Part 4(b) of the Headline Theorem (`exists_fournodavlosLuk_vacuum_witness`):**
+/-- **Part 5 of the Headline Theorem (`exists_fournodavlosLuk_vacuum_witness`):**
 Connected, non-compact smooth 4D pure Einstein vacuum witness inhabiting
 `IsGlobalFournodavlosLukSpacetime4` with simultaneously nonzero off-diagonal limits
 `c₀(x)_{0,2} ≠ 0 ∧ c₀(x)_{1,2} ≠ 0` and global future `C⁰`-inextendibility. -/
@@ -1045,7 +1045,7 @@ theorem exists_fournodavlosLuk_vacuum_witness :
     flVacuumCollar, kasnerDiagData_isVacuum, isGlobalFournodavlosLuk_flVacuumCollar,
     hT_orient, hoff, hno_ext⟩
 
-/-! ### 2. Inhomogeneous Polarized Gowdy 4D Pure Vacuum Witness (Part 4(a)) -/
+/-! ### 2. Inhomogeneous Polarized Gowdy 4D Pure Vacuum Witness (Part 4) -/
 
 private lemma ricciVal_conformal_r0 (E : DiagCollarData4)
     (hf2 : E.f 2 = E.f 0) (hdft2 : E.df_τ 2 = E.df_τ 0) (hdfth2 : E.df_θ 2 = E.df_θ 0)
@@ -1380,7 +1380,7 @@ theorem hasNonspecialHolonomyAt4_of_gowdy_point (E : DiagCollarData4)
   · rw [hskew f4_2 f4_3, hB23, neg_zero]
   · linarith [hskew f4_3 f4_3]
 
-/-! ### 2B. Concrete Polarized Gowdy Inhomogeneous Vacuum Collar & Witness (Part 4(a)) -/
+/-! ### 2B. Concrete Polarized Gowdy Inhomogeneous Vacuum Collar & Witness (Part 4) -/
 
 /-- Spatially inhomogeneous conformal lapse exponent `q(θ) = 3/4 + θ²/2 + θ⁴/16`. -/
 def gowdyQ (θ : ℝ) : ℝ :=
@@ -2438,7 +2438,7 @@ lemma isGlobalAsymptoticallyKasner_gowdyKasnerCollar :
         rw [hlhs, hrhs]
         linarith
 
-/-- **Part 4(a) of the Headline Theorem (`exists_inhomogeneous_kasner_vacuum_witness`):**
+/-- **Part 4 of the Headline Theorem (`exists_inhomogeneous_kasner_vacuum_witness`):**
 Connected, non-compact smooth 4D pure Einstein vacuum spacetime `(Vec4, gowdyDiagData.metric)`
 carrying a global inhomogeneous `AsymptoticallyKasnerCollar4` with spatially varying normalized
 vacuum Kasner exponents `p_i(x)`, non-special Lorentz holonomy (`HasNonspecialHolonomyAt4`), and

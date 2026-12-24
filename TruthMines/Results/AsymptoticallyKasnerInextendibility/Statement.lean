@@ -64,29 +64,50 @@ spacetime, or any causality/horismos hypothesis on the putative `C⁰` extension
   (Definition 3.1 & Lemma 3.2, Proposition 4.7) treated homogeneous and quotient Einstein
   cosmologies via spatial Lie-group symmetries and a weaker tail-filling property on quotients, and
   in `arXiv:2610.35012v1` and `arXiv:2612.08523v1` treated ring singularities of full Kerr and
-  charged Kerr–Newman deformations; and **Mosani, Sämann & Solanki** (*`C⁰`-inextendibility of a
-  class of Vaidya spacetimes*, `arXiv:2611.02133v1`, Theorem 1.2 & Proposition 2.9) proved
-  **future** `C⁰`-inextendibility for spherically symmetric (`SO(3)`-invariant, non-vacuum
-  null-dust) **ingoing Vaidya** spacetimes `I × (0, ∞) × S²` (`m > 0`) under the weak energy
-  condition `m'(v) ≥ 0` and mass-integral divergence `∫_a^{sup I} m(v) dv = ∞` (which allows smooth
-  past extensions, e.g. `m(v) = 1 + v` on `(0, ∞)` extending to `v > -1/2`), via diverging
-  intrinsic Cauchy-slice distances.
+  charged Kerr–Newman deformations; **Mosani, Sämann & Solanki** (*`C⁰`-inextendibility of a
+  class of Vaidya spacetimes*, `arXiv:2611.02133v1`, Definition 1.1, Theorem 1.2 & Proposition 2.9)
+  proved **future** `C⁰`-inextendibility for spherically symmetric (`SO(3)`-invariant) **ingoing
+  Vaidya** spacetimes `I × (0, ∞) × S²` (`m > 0`) under the weak energy condition `m'(v) ≥ 0` and
+  mass-integral divergence `∫_a^{sup I} m(v) dv = ∞` (non-vacuum null dust wherever `m'(v) > 0`,
+  while also allowing constant positive mass `m(v) ≡ m₀ > 0` on an unbounded interval where the
+  stress tensor vanishes and the metric reduces to spherically symmetric Schwarzschild, and allowing
+  smooth past extensions, e.g. `m(v) = 1 + v` on `(0, ∞)` extending to `v > -1/2`), via diverging
+  intrinsic Cauchy-slice distances; and **Li** (*Prescribed BKL oscillations in vacuum spacetimes
+  without local symmetries*, `hexagon:2612.05769v1`, Dec 22, 2026, Theorem 10.3, pp. 38–40; see
+  also `hexagon:2612.02729v1` on `C⁰ ∩ W^{1,4}_loc` for twisted `T²`-symmetric vacuum and
+  `hexagon:2612.02703v1` on `C²`-inextendibility) excluded accumulation points of past-inextendible
+  causal curves under `C⁰` extensions for that preprint's constructed oscillatory vacuum solutions
+  via normal-neighborhood Jacobi-field second-variation comparison, requiring smooth `C^∞`
+  convergence of rescaled metrics along a sequence of centers to a **vacuum** Kasner metric with
+  **strictly distinct nonzero exponents** (`p_i ≠ p_j`, all `p_k ≠ 0`) together with an integrable
+  causal speed majorant around the limiting spatial label (whereas Part 1 here requires **no**
+  Einstein vacuum equation, **no** `C²` curvature or rescaled-metric convergence, **no** distinct
+  positive exponents—explicitly covering degenerate `p₁ < 0 < p₂ = p₃ < 1`—and **no** global
+  integrable speed majorant outside the local collar).
 * **Fournodavlos & Luk** (*Amer. J. Math.* **145** (2023), 1183–1272, `arXiv:2003.13591v2`,
-  Theorems 1.1 & 1.10) constructed symmetry-free vacuum solutions with synchronous collars
-  `(1.4)`–`(1.5)` on `(0, T₀] × 𝕋³` (Theorem 1.10 establishing generic Kretschmann blow-up), and
-  **Athanasiou & Fournodavlos** (`arXiv:2412.16630`) gave a localized spatial construction of
-  vacuum Kasner-like singularities without spatial periodicity.
+  Theorems 1.1, 1.7 & 1.10, Remark 1.5, and Lemma 6.1 eq. `(6.9)` on p. 54) proved `C²` existence
+  (Theorem 1.1), uniqueness (Theorem 1.7), and `C^∞` smoothness (Theorem 1.10, p. 5) of
+  symmetry-free 4D vacuum solutions with synchronous collars `(1.4)`–`(1.5)` on `(0, T₀] × 𝕋³`
+  satisfying the spatial derivative decay `∑_{|α| ≤ 2} |∂_x^α(a_{ij} - c_{ij})| ≤ C t^ε` in Lemma
+  6.1 `(6.9)` (motivating our collar hypothesis `ha_locLogLip`), while noting in the abstract and
+  Remark 1.5 (p. 3) that this monotone sub-ballistic class has three functional degrees of freedom
+  (hence is non-generic), discussing Kretschmann blow-up on p. 2 only for exact homogeneous Kasner
+  solutions with all `p_i ≠ 0`, and proving no `C⁰`-inextendibility theorem; **Athanasiou &
+  Fournodavlos** (`arXiv:2412.16630`) gave a localized spatial construction of vacuum Kasner-like
+  singularities without spatial periodicity.
   *(Informal motivating remark, not formalized in Lean: passing to the `ℤ³`-periodic universal
   cover lifts a smooth `(0, T₀] × 𝕋³` Fournodavlos–Luk solution to `(0, T₀') × ℝ³` satisfying
   `IsGlobalFournodavlosLukSpacetime4` after shrinking `0 < T₀' ≤ T₀` by `𝕋³`-compactness and strict
   exponent ordering.)*
-* **Search scope & remaining unchecked gaps:** Checked arXiv/zbMATH/InspireHEP literature on `C⁰`
-  inextendibility of Kasner, AVTD, Gowdy, warped-product, Birmingham–Kottler, Vaidya, Kerr /
-  Kerr–Newman, and Fournodavlos–Luk singularities through December 2026. Remaining open regimes
-  outside this collar class include non-zero shift collars, degenerate/borderline ballistic
-  `p₃(x) = 1` points (flat Kasner `(0, 0, 1)`), oscillatory BKL / Mixmaster regimes without
-  convergent exponents, and PDE construction of global asymptotically flat initial data developing
-  such collars alongside Cauchy horizons.
+* **Search scope & regimes outside this collar class:** Checked arXiv, Hexagon Math, zbMATH, and
+  InspireHEP literature on `C⁰` inextendibility of Kasner, AVTD, BKL, Gowdy, warped-product,
+  Birmingham–Kottler, Vaidya, Kerr / Kerr–Newman, and Fournodavlos–Luk singularities through
+  December 2026. Regimes outside the scope of this collar class include non-zero shift collars,
+  degenerate/borderline ballistic `p₃(x) = 1` points (flat Kasner `(0, 0, 1)`), oscillatory regimes
+  without fixed local collar exponents (specific vacuum BKL trajectories with rescaled
+  distinct-exponent Kasner limits are addressed separately in `hexagon:2612.05769v1`), and PDE
+  construction of global asymptotically flat initial data developing such collars alongside Cauchy
+  horizons.
 
 This module specifies the five conjuncts of `Claim.asymptotically_kasner_c0_inextendibility`:
 1. Local `C⁰` crushing-boundary emptiness (`kasnerCrushingFutureBoundary4 g T C g_ext ι = ∅`)

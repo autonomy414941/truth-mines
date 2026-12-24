@@ -25,7 +25,9 @@ causal diamonds, or future one-connectedness of `(M, g)`:
    `B.innerBox` stays inside `(0, T₁) × closedBall x_star (9 R_star / 16)` (`C.hboundary_collar`
    forbids `τ → 0` inside `M`), trapping fixed-endpoint timelike homotopies in compact collar boxes.
 4. First-exit `(7 / 4)`-Lipschitz boundary graph (`FirstExitBoxGraph4`, `exists_firstExitBoxGraph4`)
-   around `p_ext = γ 1` avoiding the compact top face `{T₁} × closedBall x_star R_star`, with
+   around `p_ext = γ 1` (invoking `exists_alignedNearlyMinkowskiChart4` with empty avoidance set on
+   a terminal curve segment whose lift already lies in `B.innerBox`, while
+   `collarBox_future_curve_confined4` keeps lifts below `τ = T₁`), with
    `lim_{y₀ ↑ f(z)} τ(y₀, z) = 0` along every vertical ray in the boundary chart.
 -/
 
