@@ -98,7 +98,7 @@ theorem normalizedCyclotomicPi_mem_ker (heps : IsTateGenerator eps) :
   exact (mul_eq_zero.mp h).resolve_left (p_int_ne_zero p C)
 
 omit [CompleteSpace C] [IsAlgClosed C] in
-private theorem frobenius_cyclotomicPi_succ (n : ℕ) :
+theorem frobenius_cyclotomicPi_succ (n : ℕ) :
     φ (cyclotomicPi p C eps (n+1)) = cyclotomicPi p C eps n := by
   rw [cyclotomicPi,Function.iterate_succ_apply',RingEquiv.apply_symm_apply]
   rfl
