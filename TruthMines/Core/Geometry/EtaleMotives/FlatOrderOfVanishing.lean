@@ -2,6 +2,7 @@
 module
 
 public import Mathlib.RingTheory.LocalRing.Length
+public import Mathlib.RingTheory.Flat.TorsionFree
 public import Mathlib.RingTheory.OrderOfVanishing.Noetherian
 public import Mathlib.RingTheory.Localization.FractionRing
 
@@ -30,20 +31,22 @@ theorem ord_flat_algebraMap (s : A) :
 variable [IsDomain A] [IsDomain B] [IsNoetherianRing A] [IsNoetherianRing B]
 variable [Ring.KrullDimLE 1 A] [Ring.KrullDimLE 1 B]
 
-omit [IsDomain A] [IsNoetherianRing A] [Ring.KrullDimLE 1 A] in
+omit [IsNoetherianRing A] [IsDomain B] [Ring.KrullDimLE 1 A] [IsLocalRing B] [IsLocalHom (algebraMap A B)] in
 /-- In a flat local map of integral local curves with nonfield source,
 the scheme-theoretic closed fibre always has finite length. -/
 theorem closedFiber_length_lt_top (hm : maximalIdeal A ≠ ⊥) :
     length B (B ⧸ (maximalIdeal A).map (algebraMap A B)) < ⊤ := by
   obtain ⟨a,ha,hn⟩ := (maximalIdeal A).ne_bot_iff.mp hm
-  have : FaithfullyFlat A B := FaithfullyFlat.of_flat_of_isLocalHom
-  have hi := FaithfulSMul.algebraMap_injective A B
-  have ha' : algebraMap A B a ≠ 0 := (map_ne_zero_iff _ hi).mpr hn
+  have hreg : algebraMap A B a ∈ nonZeroDivisors B := by
+    apply mem_nonZeroDivisors_iff_left.mpr
+    intro b hb
+    apply Module.Flat.isSMulRegular_of_nonZeroDivisors (M := B) (mem_nonZeroDivisors_iff_ne_zero.mpr hn)
+    simpa [Algebra.smul_def] using hb
   have hI : Ideal.span {algebraMap A B a} ≤ (maximalIdeal A).map (algebraMap A B) :=
     Ideal.span_le.mpr (Set.singleton_subset_iff.mpr (Ideal.mem_map_of_mem _ ha))
   exact (Module.length_le_of_surjective (Ideal.Quotient.factorₐ B hI).toLinearMap
     (Ideal.Quotient.factor_surjective hI)).trans_lt
-      (Ring.ord_lt_top (mem_nonZeroDivisors_iff_ne_zero.mpr ha'))
+      (Ring.ord_lt_top hreg)
 
 private theorem ordMonoid_eq_exp {R : Type*} [CommRing R] [IsDomain R]
     [IsNoetherianRing R] [Ring.KrullDimLE 1 R] (a : R) (ha : a ≠ 0)

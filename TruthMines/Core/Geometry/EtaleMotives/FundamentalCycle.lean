@@ -50,7 +50,7 @@ theorem genericMultiplicity_pos [IsLocallyNoetherian X] {x : X} (hx : x ∈ gene
   exact_mod_cast h
 
 /-- The genuine fundamental algebraic cycle, with the local length at every generic point. -/
-def fundamentalCycle (X : Scheme.{u}) [NoetherianSpace X] : AlgebraicCycle X ℤ := by
+def fundamentalCycle (X : Scheme.{u}) [NoetherianSpace X] [IsLocallyNoetherian X] : AlgebraicCycle X ℤ := by
   classical
   let c : X → ℤ := fun x ↦ if x ∈ genericPoints X then (genericMultiplicity X x : ℤ) else 0
   have hc : (Function.support c).Finite :=
@@ -60,7 +60,7 @@ def fundamentalCycle (X : Scheme.{u}) [NoetherianSpace X] : AlgebraicCycle X ℤ
       exact hx (by simp [c,hh]))
   exact (cycleFiniteEquiv X).symm (Finsupp.ofSupportFinite c hc)
 
-theorem fundamentalCycle_apply (X : Scheme.{u}) [NoetherianSpace X] (x : X) :
+theorem fundamentalCycle_apply (X : Scheme.{u}) [NoetherianSpace X] [IsLocallyNoetherian X] (x : X) :
     fundamentalCycle X x = if x ∈ genericPoints X then (genericMultiplicity X x : ℤ) else 0 := by
   classical
   rfl
@@ -82,7 +82,7 @@ theorem genericMultiplicity_of_integral (X : Scheme.{u}) [IsIntegral X] :
   rw [Module.length_eq_one]
   rfl
 
-theorem fundamentalCycle_of_integral (X : Scheme.{u}) [IsIntegral X] [NoetherianSpace X]
+theorem fundamentalCycle_of_integral (X : Scheme.{u}) [IsIntegral X] [NoetherianSpace X] [IsLocallyNoetherian X]
     (x : X) : fundamentalCycle X x = if x = genericPoint X then 1 else 0 := by
   classical
   rw [fundamentalCycle_apply,genericPoints_eq_singleton]
