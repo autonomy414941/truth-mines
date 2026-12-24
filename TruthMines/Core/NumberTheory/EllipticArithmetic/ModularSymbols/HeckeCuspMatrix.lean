@@ -36,6 +36,11 @@ private def realOfRat : Gq →* Gr :=
     refine ⟨g • y, ?_⟩
     simpa only [realOfRat, Rat.coe_castHom, hy] using OnePoint.map_smul (Rat.castHom ℝ) g y⟩
 
+theorem rationalCuspTranslate_val (g : Gq) (x : ManinCusps) :
+    (rationalCuspTranslate g x).val = (g.map (Rat.castHom ℝ)) • x.val := by
+  unfold rationalCuspTranslate realOfRat
+  rfl
+
 private theorem rationalCuspTranslate_mul (g h : Gq) (x : ManinCusps) :
     rationalCuspTranslate (g*h) x = rationalCuspTranslate g (rationalCuspTranslate h x) := by
   apply Subtype.ext
@@ -261,6 +266,10 @@ private theorem realOfRat_ratGL_entry (A : Mat2) (hA : A.det ≠ 0) (i j : Fin 2
     realOfRat (ratGL A hA) i j = (A i j : ℝ) := by
   change (((A i j : ℤ) : ℚ) : ℝ) = (A i j : ℝ)
   norm_cast
+
+theorem ratGL_real_entry (A : Mat2) (hA : A.det ≠ 0) (i j : Fin 2) :
+    ((ratGL A hA).map (Rat.castHom ℝ)) i j = (A i j : ℝ) :=
+  realOfRat_ratGL_entry A hA i j
 
 theorem upperCusp_val (a b d : ℤ) (hd : d ≠ 0)
     (hA : (!![a, b; 0, d] : Mat2).det ≠ 0) (x : ManinCusps) :

@@ -546,6 +546,8 @@ lemma at_spot (a : ℕ → ℂ) (u : ZMod m) {x : ℝ} (hx : 0 < x) :
 def offset (f : S2 N) (w : ℂ) :=
   primitive (coeffs f) (W N origin) + w * primitive (coeffs f) origin
 
+open TruthMines.Core.NumberTheory.EllipticArithmetic.IntegralFricke
+
 lemma representative {f : S2 N} (hf : Fricke f w) (ha : Coeff (coeffs f) C)
     (hN : IsUnit (-(N : ZMod m))) {u : ZMod m} (hu : IsUnit u) :
     ∃ γ : Gamma0 N, raw (coeffs f) (kappa N) w (fricke N m) u =
@@ -554,7 +556,7 @@ lemma representative {f : S2 N} (hf : Fricke f w) (ha : Coeff (coeffs f) C)
   have hv : -(N : ZMod m) * u * v = 1 := by
     unfold v fricke
     rw [mul_mul_mul_comm, ZMod.mul_inv_of_unit _ hN, ZMod.mul_inv_of_unit _ hu, one_mul]
-  obtain ⟨d,hd⟩ := lift_matrix hv
+  obtain ⟨d,hd⟩ := reciprocal_lift hv
   have hm := NeZero.pos m
   have hk := kappa_pos N
   let x := kappa N/m
@@ -574,14 +576,14 @@ lemma representative {f : S2 N} (hf : Fricke f w) (ha : Coeff (coeffs f) C)
   have hx' : (x : ℂ) ≠ 0 := by exact_mod_cast hx.ne'
   obtain ⟨h1,h2⟩ := geometry (w := w) (r := (W N z : ℂ)) (P := f z)
     hn hm' ht hx' z.ne_zero rfl hcoef hxy hZ
-  have hγ : change N m u.val v.val d hd • W N z = spot u x hx := by
+  have hγ : reciprocitySL N m u.val v.val d hd • W N z = spot u x hx := by
     apply UpperHalfPlane.ext
     rw [frac]
     exact h1
-  let γ : Gamma0 N := ⟨change N m u.val v.val d hd, change_mem hd⟩
+  let γ : Gamma0 N := ⟨reciprocitySL N m u.val v.val d hd, reciprocitySL_mem hd⟩
   refine ⟨γ, ?_⟩
   rw [← constant_period f ha γ (W N z), offset, ← fricke_const hf ha z]
-  change _ = primitive _ (change N m u.val v.val d hd • W N z : ℍ) - _ + _
+  change _ = primitive _ (reciprocitySL N m u.val v.val d hd • W N z : ℍ) - _ + _
   rw [hγ, at_spot, ← add_assoc, sub_add_cancel]
   unfold z
   rw [at_spot]
