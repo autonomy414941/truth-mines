@@ -242,7 +242,7 @@ instance compactSpace_normOneAutomorphicQuotient_one : CompactSpace (normOneAuto
     rintro t ⟨a,rfl⟩
     exact (unitIdeleScalar_mem_rational_iff (by decide : 0 < 1) _).mpr ⟨a,rfl⟩
   let F := mapCosets (principalNormOne K) J (unitIdeleScalar 1) hP
-  have hc : Continuous F := continuous_mapCosets _ _ _ _ (continuous_unitIdeleScalar 1)
+  have hc : Continuous F := continuous_mapCosets _ _ _ _ (continuous_unitIdeleScalar K 1)
   apply Function.Surjective.compactSpace (f := F) hc
   intro q
   obtain ⟨g,rfl⟩ := QuotientGroup.mk_surjective q

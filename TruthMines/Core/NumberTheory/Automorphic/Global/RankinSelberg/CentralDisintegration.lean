@@ -30,7 +30,7 @@ instance principalNormOne_closed :
     rw [unitIdeleScalar_mem_rational_iff (by decide : 0 < 1)]
     exact ⟨fun ⟨a,ha⟩ => ⟨a,congrArg Subtype.val ha⟩,fun ⟨a,ha⟩ => ⟨a,Subtype.ext ha⟩⟩
   rw [e]
-  exact (rationalNormOneClosed 1).preimage (continuous_unitIdeleScalar 1)
+  exact (rationalNormOneClosed 1).preimage (continuous_unitIdeleScalar K 1)
 
 instance normOneIdeles_secondCountable : SecondCountableTopology (Idele.moduleCharacter (K := K)).ker :=
   Topology.IsInducing.subtypeVal.secondCountableTopology
@@ -76,7 +76,7 @@ theorem continuous_compactCenterTranslate :
   let P := (principalNormOne K)
   have hc := QuotientGroup.isOpenQuotientMap_mk (N := P)
   apply (hc.prodMap IsOpenQuotientMap.id).isQuotientMap.continuous_iff.mpr
-  exact ((continuous_unitIdeleScalar n).comp continuous_fst).smul continuous_snd
+  exact ((continuous_unitIdeleScalar K n).comp continuous_fst).smul continuous_snd
 
 theorem measurePreserving_compactCenterTranslate (μ : Measure (normOneGL n K)) [μ.IsHaarMeasure]
     (c : normOneIdeleClass K) :
