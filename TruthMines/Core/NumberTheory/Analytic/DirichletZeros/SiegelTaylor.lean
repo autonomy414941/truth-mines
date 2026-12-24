@@ -14,9 +14,15 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 Expand the holomorphic regular part at 2 and evaluate to its left. Each
 signed Taylor coefficient loses at most the residue, while the constant
 coefficient has an extra unit of mass. Truncate at the natural number
-ceiling of 36 log Q: Cauchy's estimate and a geometric tail bound control
+ceiling of 36 log W: Cauchy's estimate and a geometric tail bound control
 the discarded terms, while the finite geometric sum bounds the total
-residue loss. This gives the analytic inequality used in Siegel's theorem.
+residue loss. Here W is a fixed multiple of the conductor parameter.
+The analogous classical residue inequality has been formalized before,
+as `zeta_product_residue_lower` in
+[PrimeGaps/SiegelBounds](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/OAI/NumberTheory/PrimeGaps/SiegelBounds.lean).
+The present proof uses direct conductor scaling and multiplies the
+pole-subtracted product by the real distance to its pole before taking
+real parts.
 -/
 
 @[expose] public section
@@ -134,7 +140,7 @@ private theorem reverseCoeff_mass {F : ℂ → ℂ} {a : ℕ → ℂ} {R : ℝ}
 
 private theorem log_truncation_bounds {Q z ε : ℝ} (hQ : 2 ≤ Q)
     (hz : 1 < z) (hε : 60*(z-1) ≤ ε) :
-    ∃ N : ℕ, (5/6:ℝ)^N ≤ Q^(-5:ℝ) ∧ z^N ≤ Q^ε := by
+    ∃ N : ℕ, (5/6:ℝ)^N ≤ Q^(-6:ℝ) ∧ z^N ≤ Q^ε := by
   have hq : 0 < Q := by linarith
   have hlog2 : (1/2:ℝ) ≤ Real.log 2 := by
     have h := Real.log_le_sub_one_of_pos (by norm_num : 0 < (2:ℝ)⁻¹)
@@ -155,7 +161,7 @@ private theorem log_truncation_bounds {Q z ε : ℝ} (hQ : 2 ≤ Q)
     rw [←Real.rpow_natCast,Real.rpow_def_of_pos (by norm_num : (0:ℝ)<5/6),
       Real.rpow_def_of_pos hq]
     apply Real.exp_le_exp.mpr
-    rw [mul_comm (Real.log (5/6:ℝ)) (N:ℝ),mul_comm (Real.log Q) (-5:ℝ)]
+    rw [mul_comm (Real.log (5/6:ℝ)) (N:ℝ),mul_comm (Real.log Q) (-6:ℝ)]
     calc _ ≤ (N:ℝ)*(-1/6) := mul_le_mul_of_nonneg_left hlogr (Nat.cast_nonneg _)
       _ ≤ (36*Real.log Q)*(-1/6) := mul_le_mul_of_nonpos_right hNlo (by norm_num)
       _ ≤ _ := by linarith
@@ -168,16 +174,16 @@ private theorem log_truncation_bounds {Q z ε : ℝ} (hQ : 2 ≤ Q)
       _ ≤ (60*(z-1))*Real.log Q := by nlinarith [mul_nonneg (show 0 ≤ z-1 by linarith) (show 0 ≤ Real.log Q by linarith)]
       _ ≤ _ := mul_le_mul_of_nonneg_right hε (by linarith)
 
-private theorem residue_from_finite_taylor {c : ℕ → ℝ} {R A Q z ε : ℝ}
-    (hA : 0 ≤ A) (hQ : 2 ≤ Q) (hQA : 12*A ≤ Q)
+private theorem residue_bound_via_geometric_cauchy {c : ℕ → ℝ} {R Q z ε : ℝ}
+    (hQ : 4 ≤ Q)
     (hz : 1 < z) (hz' : z ≤ 5/4) (hε : 60*(z-1) ≤ ε)
-    (hc : ∀ k, |c k| ≤ A*Q^4/(3/2)^k) (h0 : 1-R ≤ c 0)
+    (hc : ∀ k, |c k| ≤ Q^4/(3/2)^k) (h0 : 1-R ≤ c 0)
     (hn : ∀ k, -R ≤ c k) (hs : Summable (fun k => c k*z^k))
     (hv : (∑' k, c k*z^k) ≤ R/(z-1)) :
     ((z-1)/(2*z))*Q^(-ε) ≤ R := by
-  obtain ⟨N,hNth,hNz⟩ := log_truncation_bounds hQ hz hε
+  obtain ⟨N,hNth,hNz⟩ := log_truncation_bounds (by linarith : 2 ≤ Q) hz hε
   let m := N+1
-  let B := A*Q^4*(5/6:ℝ)^m
+  let B := Q^4*(5/6:ℝ)^m
   have hB : 0 ≤ B := by dsimp [B]; positivity
   have hgeom : Summable (fun k : ℕ => B*(5/6:ℝ)^k) :=
     (summable_geometric_of_lt_one (by norm_num : 0≤(5/6:ℝ)) (by norm_num : (5/6:ℝ)<1)).mul_left _
@@ -187,9 +193,9 @@ private theorem residue_from_finite_taylor {c : ℕ → ℝ} {R A Q z ε : ℝ}
     have hb : |c (k+m)*z^(k+m)| ≤ B*(5/6:ℝ)^k := calc
       _ = |c (k+m)| * z^(k+m) := by rw [abs_mul,abs_of_nonneg (by positivity : 0 ≤ z^(k+m))]
       _ ≤ _ := h1
-      _ = (A*Q^4)*(z^(k+m)/(3/2:ℝ)^(k+m)) := by ring
-      _ = (A*Q^4)*(z/(3/2:ℝ))^(k+m) := by rw [div_pow z (3/2:ℝ) (k+m)]
-      _ ≤ (A*Q^4)*(5/6:ℝ)^(k+m) := by
+      _ = (Q^4)*(z^(k+m)/(3/2:ℝ)^(k+m)) := by ring
+      _ = (Q^4)*(z/(3/2:ℝ))^(k+m) := by rw [div_pow z (3/2:ℝ) (k+m)]
+      _ ≤ (Q^4)*(5/6:ℝ)^(k+m) := by
         exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) hratio _) (by positivity)
       _ = _ := by dsimp [B]; rw [pow_add]; ring
     linarith [neg_abs_le (c (k+m)*z^(k+m))]
@@ -203,11 +209,12 @@ private theorem residue_from_finite_taylor {c : ℕ → ℝ} {R A Q z ε : ℝ}
     have hq : 0 < Q := by linarith
     have hcut : (5/6:ℝ)^m ≤ (5/6:ℝ)^N := by
       dsimp [m]; rw [pow_succ]; exact mul_le_of_le_one_right (by positivity) (by norm_num)
-    calc _ = (6*A)*Q^4*(5/6:ℝ)^m := by dsimp [B]; ring
-      _ ≤ (Q/2)*Q^4*(5/6:ℝ)^m := by
-        exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (by linarith) (by positivity)) (by positivity)
-      _ ≤ (Q/2)*Q^4*Q^(-5:ℝ) := mul_le_mul_of_nonneg_left (hcut.trans hNth) (by positivity)
-      _ = _ := by rw [Real.rpow_neg hq.le]; field_simp; exact (Real.rpow_natCast Q 5).symm
+    calc _ = 6*Q^4*(5/6:ℝ)^m := by dsimp [B]; ring
+      _ ≤ 6*Q^4*Q^(-6:ℝ) := mul_le_mul_of_nonneg_left (hcut.trans hNth) (by positivity)
+      _ = 6/Q^2 := by
+        rw [Real.rpow_neg hq.le,show Q^(6:ℝ)=Q^(6:ℕ) from Real.rpow_natCast Q 6]
+        field_simp
+      _ ≤ 1/2 := (div_le_iff₀ (by positivity : 0 < Q^2)).2 (by nlinarith)
   have hs₀ : 1-R*(∑ k ∈ range m,z^k) ≤ ∑ k ∈ range m,c k*z^k := by
     have hpoint (k : ℕ) : (if k=0 then 1 else 0)-R*z^k ≤ c k*z^k := by
       by_cases hk : k=0
@@ -252,20 +259,20 @@ private theorem normalized_zeta_eq {s : ℂ} (hs : s ≠ 1) :
 
 /-- The regular part of a zeta product, with the removable singularity filled
 by the native divided derivative of its normalized numerator. -/
-private noncomputable def regularizedZetaProduct (P : ℂ → ℂ) : ℂ → ℂ :=
+private noncomputable def removeZetaPole (P : ℂ → ℂ) : ℂ → ℂ :=
   dslope (fun s => poleFreeLFunction (1 : DirichletCharacter ℂ 1) s * P s) 1
 
-private theorem regularizedZetaProduct_diff {P : ℂ → ℂ}
+private theorem removeZetaPole_diff {P : ℂ → ℂ}
     (hP : DifferentiableOn ℂ P {s | 0 < s.re}) :
-    DifferentiableOn ℂ (regularizedZetaProduct P) {s | 0 < s.re} := by
-  unfold regularizedZetaProduct
+    DifferentiableOn ℂ (removeZetaPole P) {s | 0 < s.re} := by
+  unfold removeZetaPole
   apply (Complex.differentiableOn_dslope
     ((isOpen_lt continuous_const continuous_re).mem_nhds (show (0:ℝ) < (1:ℂ).re by norm_num))).mpr
   exact (differentiable_poleFreeLFunction (1 : DirichletCharacter ℂ 1)).differentiableOn.mul hP
 
-private theorem regularizedZetaProduct_eq {P : ℂ → ℂ} {s : ℂ} (hs : s ≠ 1) :
-    regularizedZetaProduct P s = riemannZeta s * P s - P 1/(s-1) := by
-  unfold regularizedZetaProduct
+private theorem removeZetaPole_eq {P : ℂ → ℂ} {s : ℂ} (hs : s ≠ 1) :
+    removeZetaPole P s = riemannZeta s * P s - P 1/(s-1) := by
+  unfold removeZetaPole
   rw [dslope_of_ne _ hs,slope_def_field,normalized_zeta_one,one_mul,normalized_zeta_eq hs]
   field_simp [sub_ne_zero.mpr hs]
 
@@ -275,10 +282,10 @@ private theorem closedBall_two_re_pos {s : ℂ} (hs : s ∈ closedBall (2:ℂ) (
   simp only [sub_re,re_ofNat,abs_le] at hr
   linarith
 
-private theorem regularizedZetaProduct_sphere_bound {P : ℂ → ℂ} {B : ℝ}
+private theorem removeZetaPole_sphere_bound {P : ℂ → ℂ} {B : ℝ}
     (hB : 0 ≤ B) (hb : ∀ s ∈ closedBall (2:ℂ) (3/2:ℝ), ‖P s‖ ≤ B)
     {s : ℂ} (hs : s ∈ sphere (2:ℂ) (3/2:ℝ)) :
-    ‖regularizedZetaProduct P s‖ ≤ 320*B := by
+    ‖removeZetaPole P s‖ ≤ 320*B := by
   have hs' := sphere_subset_closedBall hs
   have hre := closedBall_two_re_pos hs'
   have hnorm : ‖s‖ ≤ 7/2 := by
@@ -297,7 +304,7 @@ private theorem regularizedZetaProduct_sphere_bound {P : ℂ → ℂ} {B : ℝ}
       _ ≤ 6*(7/2+1)^2 := by gcongr
       _ ≤ _ := by norm_num
   have hP1 := hb 1 (by rw [mem_closedBall_iff_norm]; norm_num)
-  unfold regularizedZetaProduct
+  unfold removeZetaPole
   rw [dslope_of_ne _ hne,slope_def_field,normalized_zeta_one,one_mul,norm_div]
   have hnum : ‖poleFreeLFunction (1 : DirichletCharacter ℂ 1) s*P s-P 1‖ ≤ 150*B+B := by
     refine (norm_sub_le _ _).trans ?_
@@ -309,57 +316,98 @@ private theorem regularizedZetaProduct_sphere_bound {P : ℂ → ℂ} {B : ℝ}
     _ ≤ _ := by linarith
 
 open scoped ComplexOrder in
-/-- A quantitative positive-coefficient residue lemma, the common analytic step
-in the two cases of Siegel's classical ineffective lower-bound argument.
-The product is the actual Riemann zeta function times a regular factor, and the
-Dirichlet series has the stated actual nonnegative coefficients on Re s > 1. -/
-theorem siegel_zeta_product_residue_lower {P : ℂ → ℂ} {a : ℕ → ℂ} {A B Q β ε : ℝ}
-    (hP : DifferentiableOn ℂ P {s : ℂ | 0 < s.re})
-    (hB : 0 ≤ B) (hb : ∀ s ∈ closedBall (2:ℂ) (3/2:ℝ), ‖P s‖ ≤ B)
-    (hA : 0 ≤ A) (hQ : 2 ≤ Q) (hQA : 12*A ≤ Q) (hBQ : 320*B ≤ A*Q^4)
-    (hβ : 3/4 ≤ β) (hβ1 : β < 1) (hβε : 60*(1-β) ≤ ε)
-    (ha : ∀ n, 0 ≤ a n) (ha1 : 1 ≤ a 1) (haC : LSeries.abscissaOfAbsConv a ≤ 1)
-    (haP : ∀ s : ℂ, 1 < s.re → LSeries a s = riemannZeta s*P s)
-    (hvalue : (riemannZeta β*P β).re ≤ 0) (hreal : (P 1).im = 0) :
-    ((1-β)/(2*(2-β)))*Q^(-ε) ≤ (P 1).re := by
-  let H := regularizedZetaProduct P
-  have hR : P 1 = ((P 1).re:ℂ) := by apply Complex.ext <;> simp [hreal]
-  have hsub : closedBall (2:ℂ) (3/2:ℝ) ⊆ {s : ℂ | 0 < s.re} := by
-    intro s hs
-    exact lt_of_lt_of_le (by norm_num : (0:ℝ) < 1/2) (closedBall_two_re_pos hs)
-  have hf : DiffContOnCl ℂ H (ball (2:ℂ) (3/2:ℝ)) :=
-    (regularizedZetaProduct_diff hP).diffContOnCl_ball hsub
-  have he : H =ᶠ[𝓝 (2:ℂ)] fun s => LSeries a s-((P 1).re:ℂ)/(s-1) := by
-    filter_upwards [(isOpen_lt continuous_const continuous_re).mem_nhds
-      (show (1:ℝ) < (2:ℂ).re by norm_num)] with s hs
-    have hs1 : s ≠ 1 := by rintro rfl; norm_num at hs
-    rw [show H s = regularizedZetaProduct P s from rfl,regularizedZetaProduct_eq hs1,← haP s hs,hR]
-    simp only [ofReal_re]
-  have hac : LSeries.abscissaOfAbsConv a < (2:ℝ) :=
-    haC.trans_lt (by exact_mod_cast (show (1:ℝ) < 2 by norm_num))
-  obtain ⟨ha0,han⟩ := reverseCoeff_mass ha ha1 hac he
-  have hz : 1 < 2-β := by linarith
-  have hz0 : 0 < 2-β := by linarith
-  have hzr : 2-β < (3/2:ℝ) := by linarith
-  have hv : (∑' n : ℕ, reverseCoeff H n*(2-β)^n) ≤ (P 1).re/((2-β)-1) := by
-    rw [(reverseCoeff_eval hf.differentiableOn hz0 hzr).tsum_eq]
-    rw [show (2-(2-β):ℝ)=β by ring]
-    change (regularizedZetaProduct P β).re ≤ _
-    have hβne : (β:ℂ) ≠ 1 := by intro h; have hh := congrArg Complex.re h; simp at hh; linarith
-    rw [regularizedZetaProduct_eq hβne,Complex.sub_re,hR,←Complex.ofReal_one,
-      ←Complex.ofReal_sub,←Complex.ofReal_div,Complex.ofReal_re]
-    have hid : (P 1).re/(β-1) = -(P 1).re/((2-β)-1) := by
-      rw [show β-1 = -((2-β)-1) by ring,div_neg,neg_div]
-    change (riemannZeta β * P β).re - (P 1).re / (β-1) ≤ (P 1).re / (2-β-1)
-    rw [hid,neg_div,sub_neg_eq_add]
-    exact add_le_of_nonpos_left hvalue
-  have hcoeff (n : ℕ) : |reverseCoeff H n| ≤ (A*Q^4)/(3/2)^n := by
-    have h := reverseCoeff_abs_bound hf
-      (fun s hs => regularizedZetaProduct_sphere_bound hB hb hs) n
-    exact h.trans (div_le_div_of_nonneg_right hBQ (by positivity))
-  have h := residue_from_finite_taylor (ε := ε) hA hQ hQA hz (by linarith) (by linarith) hcoeff ha0 han (reverseCoeff_eval hf.differentiableOn hz0 hzr).summable hv
-  have hid : 2-β-1 = 1-β := by ring
-  simpa only [hid] using h
+/-- A conductor-scaled form of the positive-coefficient residue argument.
+
+The size parameter q is any real number at least one, and the bound on
+the regular factor on the disc is C q². The truncation scale is
+1000(C+1)q, chosen so that the Cauchy coefficient constant fits its fourth
+power. This form applies to the two- and four-function cases without
+an auxiliary lower cut-off on the conductor. -/
+theorem siegel_residue_conductor_bound {P : ℂ → ℂ} {a : ℕ → ℂ} {q C β e : ℝ}
+    (hpositive : ∀ n, 0 ≤ a n) (hunit : 1 ≤ a 1)
+    (habs : LSeries.abscissaOfAbsConv a ≤ 1)
+    (hseries : ∀ w : ℂ, 1 < w.re → LSeries a w = riemannZeta w*P w)
+    (hq : 1 ≤ q) (hC : 0 < C) (hhol : DifferentiableOn ℂ P {w | 0 < w.re})
+    (hgrowth : ∀ w ∈ closedBall (2:ℂ) (3/2:ℝ), ‖P w‖ ≤ C*q^2)
+    (hβlo : 3/4 ≤ β) (hβhi : β < 1) (he : 60*(1-β) ≤ e)
+    (hsign : (riemannZeta β*P β).re ≤ 0) (hresReal : (P 1).im = 0) :
+    (((1-β)/(2*(2-β)))*(1000*(C+1))^(-e))*q^(-e) ≤ (P 1).re := by
+  let K := 1000*(C+1)
+  let W := K*q
+  let R := (P 1).re
+  let F := removeZetaPole P
+  let z := 2-β
+  have hK : 1000 ≤ K := by dsimp [K]; linarith
+  have hW4 : 4 ≤ W := by
+    have h := mul_le_mul_of_nonneg_left hq (show 0 ≤ K by linarith)
+    dsimp [W]
+    linarith
+  have hCauchy : 320*(C*q^2) ≤ W^4 := by
+    calc _ = (320*C)*q^2 := by ring
+      _ ≤ K*q^2 := mul_le_mul_of_nonneg_right (by dsimp [K]; linarith) (sq_nonneg _)
+      _ ≤ K^2*q^2 := mul_le_mul_of_nonneg_right (by nlinarith) (sq_nonneg _)
+      _ = W^2 := by dsimp [W]; ring
+      _ ≤ W^4 := pow_le_pow_right₀ (by linarith) (by norm_num)
+  have hres : (R:ℂ) = P 1 := by
+    apply Complex.ext
+    · rfl
+    · simpa [R] using hresReal.symm
+  have hdomain : closedBall (2:ℂ) (3/2:ℝ) ⊆ {w : ℂ | 0 < w.re} :=
+    fun w hw => lt_of_lt_of_le (by norm_num) (closedBall_two_re_pos hw)
+  have hF : DiffContOnCl ℂ F (ball (2:ℂ) (3/2:ℝ)) :=
+    (removeZetaPole_diff hhol).diffContOnCl_ball hdomain
+  have hcoeffmass : 1-R ≤ reverseCoeff F 0 ∧ ∀ n, -R ≤ reverseCoeff F n := by
+    have hright : {w : ℂ | 1 < w.re} ∈ 𝓝 (2:ℂ) :=
+      (isOpen_lt continuous_const continuous_re).mem_nhds (by norm_num)
+    have hnear : F =ᶠ[𝓝 (2:ℂ)] fun w => LSeries a w-(R:ℂ)/(w-1) := by
+      filter_upwards [hright] with w hw
+      have hw1 : w ≠ 1 := by rintro rfl; norm_num at hw
+      calc F w = riemannZeta w*P w-P 1/(w-1) := removeZetaPole_eq hw1
+        _ = _ := by rw [hres,hseries w hw]
+    exact reverseCoeff_mass hpositive hunit
+      (habs.trans_lt (by exact_mod_cast (show (1:ℝ)<2 by norm_num))) hnear
+  have hcoeff (n : ℕ) : |reverseCoeff F n| ≤ W^4/(3/2)^n := by
+    exact (reverseCoeff_abs_bound hF (fun w hw =>
+      removeZetaPole_sphere_bound (by positivity : 0 ≤ C*q^2) hgrowth hw) n).trans
+      (div_le_div_of_nonneg_right hCauchy (by positivity))
+  -- Multiply by the real distance from the pole before taking real parts.
+  have hvalue : (F β).re ≤ R/(1-β) := by
+    have hbne : (β:ℂ) ≠ 1 := by
+      intro hn
+      have hr := congrArg Complex.re hn
+      simp at hr
+      linarith
+    have hmul : ((β-1:ℝ):ℂ)*F β =
+        ((β-1:ℝ):ℂ)*(riemannZeta β*P β)-P 1 := by
+      change ((β-1:ℝ):ℂ)*removeZetaPole P β = _
+      rw [Complex.ofReal_sub,Complex.ofReal_one,removeZetaPole_eq hbne]
+      field_simp
+    have hreal_eq := congrArg Complex.re hmul
+    simp only [Complex.mul_re,Complex.ofReal_re,Complex.ofReal_im,zero_mul,sub_zero,
+      Complex.sub_re] at hreal_eq
+    have hneg : (1-β)*(riemannZeta β*P β).re ≤ 0 :=
+      mul_nonpos_of_nonneg_of_nonpos (by linarith) hsign
+    rw [Complex.mul_re] at hneg
+    change (β-1)*(F β).re =
+      (β-1)*((riemannZeta β).re*(P β).re-(riemannZeta β).im*(P β).im)-R at hreal_eq
+    apply (le_div_iff₀ (by linarith : 0 < 1-β)).2
+    nlinarith only [hreal_eq,hneg]
+  have hz1 : 1 < z := by dsimp [z]; linarith
+  have hz0 : 0 < z := by linarith
+  have hzhi : z ≤ 5/4 := by dsimp [z]; linarith
+  have hzball : z < 3/2 := by linarith
+  have ht := reverseCoeff_eval hF.differentiableOn hz0 hzball
+  have hsum : (∑' n, reverseCoeff F n*z^n) ≤ R/(z-1) := by
+    have hb : 2-z=β := by dsimp [z]; ring
+    rw [ht.tsum_eq,hb,show z-1=1-β by dsimp [z]; ring]
+    exact hvalue
+  have hlimit := residue_bound_via_geometric_cauchy hW4 hz1 hzhi
+    (show 60*(z-1)≤e by dsimp [z]; linarith) hcoeff hcoeffmass.1 hcoeffmass.2 ht.summable hsum
+  have hzid : z-1=1-β := by dsimp [z]; ring
+  rw [hzid] at hlimit
+  dsimp [W,K,z,R] at hlimit
+  rw [Real.mul_rpow (by positivity : 0 ≤ 1000*(C+1)) (by linarith : 0 ≤ q),←mul_assoc] at hlimit
+  exact hlimit
 
 /-- The actual Riemann zeta function has negative real part just to the left of one.
 This is only the sign implied by its positive normalized residue at the simple pole. -/

@@ -52,54 +52,24 @@ private theorem siegel_disk_L_bound {q : ℕ} [NeZero q] {χ : DirichletCharacte
     _ ≤ _ := by nlinarith
 
 open scoped ComplexOrder in
-private theorem siegel_scaled_residue {P : ℂ → ℂ} {a : ℕ → ℂ} {q C β ε : ℝ}
-    (hq : 1 ≤ q) (hC : 0 < C)
-    (hP : DifferentiableOn ℂ P {s : ℂ | 0 < s.re})
-    (hb : ∀ s ∈ closedBall (2:ℂ) (3/2:ℝ), ‖P s‖ ≤ C*q^2)
-    (hβ : 3/4 ≤ β) (hβ1 : β < 1) (hβε : 60*(1-β) ≤ ε)
-    (ha : ∀ n, 0 ≤ a n) (ha1 : 1 ≤ a 1) (haC : LSeries.abscissaOfAbsConv a ≤ 1)
-    (haP : ∀ s : ℂ, 1 < s.re → LSeries a s = riemannZeta s*P s)
-    (hv : (riemannZeta β*P β).re ≤ 0) (hr : (P 1).im = 0) :
-    (((1-β)/(2*(2-β)))*(12*(320*C+1))^(-ε))*q^(-ε) ≤ (P 1).re := by
-  let A := 320*C+1
-  let Q := 12*A*q
-  have hA : 1 ≤ A := by dsimp [A]; linarith
-  have hQq : q ≤ Q := by
-    dsimp [Q]
-    nlinarith [mul_nonneg (sub_nonneg.mpr hA) (sub_nonneg.mpr hq)]
-  have hQA : 12*A ≤ Q := by dsimp [Q]; nlinarith [mul_nonneg (sub_nonneg.mpr hq) (show 0 ≤ A by linarith)]
-  have hQ : 2 ≤ Q := by linarith
-  have hB : 320*(C*q^2) ≤ A*Q^4 := by
-    calc _ = (320*C)*q^2 := by ring
-      _ ≤ A*q^2 := mul_le_mul_of_nonneg_right (by dsimp [A]; linarith) (sq_nonneg _)
-      _ ≤ A*Q^2 := by gcongr
-      _ ≤ A*Q^4 := mul_le_mul_of_nonneg_left
-        (pow_le_pow_right₀ (by linarith : 1 ≤ Q) (by norm_num)) (by linarith)
-  have h := siegel_zeta_product_residue_lower hP (by positivity) hb (by linarith : 0 ≤ A)
-    hQ hQA hB hβ hβ1 hβε ha ha1 haC haP hv hr
-  dsimp [Q,A] at h
-  rw [Real.mul_rpow (by positivity : 0 ≤ 12*(320*C+1)) (by linarith : 0 ≤ q),←mul_assoc] at h
-  exact h
-
-open scoped ComplexOrder in
 private theorem siegel_one_case {β ε : ℝ} (hβ : 3/4 ≤ β) (hβ1 : β < 1)
     (hβε : 60*(1-β) ≤ ε) (hzeta : (riemannZeta β).re < 0)
     {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q} (hχ : χ ≠ 1) (hquad : χ.IsQuadratic)
     (hz : ∀ x ∈ Icc β 1, χ.LFunction x ≠ 0) :
-    (((1-β)/(2*(2-β)))*(12*(320*150+1))^(-ε))*(q:ℝ)^(-ε) ≤ (χ.LFunction 1).re := by
+    (((1-β)/(2*(2-β)))*(1000*(150+1))^(-ε))*(q:ℝ)^(-ε) ≤ (χ.LFunction 1).re := by
   have hq : (1:ℝ) ≤ q := by exact_mod_cast NeZero.pos q
   have hpos := siegel_quadratic_LFunction_re_pos_of_no_root hχ hquad.sq_eq_one hβ1.le hz
   have hval : (riemannZeta β*χ.LFunction β).re ≤ 0 := by
     rw [Complex.mul_re,siegel_quadratic_LFunction_im hχ hquad.sq_eq_one β,mul_zero,sub_zero]
     exact mul_nonpos_of_nonpos_of_nonneg hzeta.le hpos.le
-  exact siegel_scaled_residue hq (by norm_num : (0:ℝ)<150)
-    (differentiable_LFunction hχ).differentiableOn
-    (fun s hs => (siegel_disk_L_bound hχ hs).trans (by nlinarith [mul_nonneg (sub_nonneg.mpr hq) (show 0 ≤ (q:ℝ) by positivity)]))
-    hβ hβ1 hβε (DirichletCharacter.zetaMul_nonneg hquad.sq_eq_one)
+  exact siegel_residue_conductor_bound
+    (DirichletCharacter.zetaMul_nonneg hquad.sq_eq_one)
     (by rw [χ.isMultiplicative_zetaMul.map_one])
     (LSeries.abscissaOfAbsConv_le_of_forall_lt_LSeriesSummable (fun s hs => χ.LSeriesSummable_zetaMul hs))
-    (fun s hs => siegel_LSeries_zetaMul_eq χ hs) hval
-    (siegel_quadratic_LFunction_im hχ hquad.sq_eq_one 1)
+    (fun s hs => siegel_LSeries_zetaMul_eq χ hs)
+    hq (by norm_num : (0:ℝ)<150) (differentiable_LFunction hχ).differentiableOn
+    (fun s hs => (siegel_disk_L_bound hχ hs).trans (by nlinarith [mul_nonneg (sub_nonneg.mpr hq) (show 0 ≤ (q:ℝ) by positivity)]))
+    hβ hβ1 hβε hval (siegel_quadratic_LFunction_im hχ hquad.sq_eq_one 1)
 
 local instance {q r : ℕ} [NeZero q] [NeZero r] : NeZero (q.lcm r) :=
   ⟨Nat.lcm_ne_zero (NeZero.ne q) (NeZero.ne r)⟩
@@ -111,7 +81,7 @@ private theorem siegel_four_case {β ε : ℝ} (hβ : 3/4 ≤ β) (hβ1 : β < 1
     {ψ : DirichletCharacter ℂ r} (hχ : χ ≠ 1) (hψ : ψ ≠ 1)
     (hqχ : χ.IsQuadratic) (hqψ : ψ.IsQuadratic) (hprod : χ.mul ψ ≠ 1)
     (hz : ψ.LFunction β = 0) :
-    (((1-β)/(2*(2-β)))*(12*(320*(150^3*(r:ℝ)^2)+1))^(-ε))*(q:ℝ)^(-ε) ≤
+    (((1-β)/(2*(2-β)))*(1000*(150^3*(r:ℝ)^2+1))^(-ε))*(q:ℝ)^(-ε) ≤
       (χ.LFunction 1).re*(ψ.LFunction 1).re*((χ.mul ψ).LFunction 1).re := by
   let P : ℂ → ℂ := fun s => χ.LFunction s*ψ.LFunction s*(χ.mul ψ).LFunction s
   have hq : (1:ℝ) ≤ q := by exact_mod_cast NeZero.pos q
@@ -134,14 +104,15 @@ private theorem siegel_four_case {β ε : ℝ} (hβ : 3/4 ≤ β) (hβ1 : β < 1
           exacts [siegel_disk_L_bound hχ hs,siegel_disk_L_bound hψ hs,siegel_disk_L_bound hprod hs]
       _ ≤ (150*(q:ℝ))*(150*(r:ℝ))*(150*((q:ℝ)*r)) := by gcongr
       _ = _ := by ring
-  have h := siegel_scaled_residue hq (by positivity : 0 < 150^3*(r:ℝ)^2)
-    ((differentiable_LFunction hχ).mul (differentiable_LFunction hψ) |>.mul
-      (differentiable_LFunction hprod)).differentiableOn
-    hb hβ hβ1 hβε (siegelBiquadraticCoefficients_nonneg hqχ.sq_eq_one hqψ.sq_eq_one)
+  have h := siegel_residue_conductor_bound
+    (siegelBiquadraticCoefficients_nonneg hqχ.sq_eq_one hqψ.sq_eq_one)
     (by rw [(siegelBiquadraticCoefficients_multiplicative χ ψ).map_one])
     (LSeries.abscissaOfAbsConv_le_of_forall_lt_LSeriesSummable (fun s hs => siegelBiquadraticCoefficients_summable χ ψ hs))
     (fun s hs => siegel_LSeries_biquadratic_eq χ ψ hs)
-    (by simp [hz]) (by simp [Complex.mul_im,Complex.mul_re,hrealχ,hrealψ,hrealp])
+    hq (by positivity : 0 < 150^3*(r:ℝ)^2)
+    ((differentiable_LFunction hχ).mul (differentiable_LFunction hψ) |>.mul
+      (differentiable_LFunction hprod)).differentiableOn
+    hb hβ hβ1 hβε (by simp [hz]) (by simp [Complex.mul_im,Complex.mul_re,hrealχ,hrealψ,hrealp])
   simpa [Complex.mul_re,Complex.mul_im,hrealχ,hrealψ,hrealp] using h
 
 private theorem siegel_L_one_lower_small {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) :
@@ -165,7 +136,7 @@ private theorem siegel_L_one_lower_small {ε : ℝ} (hε : 0 < ε) (hε1 : ε �
       ∃ β : ℝ, β₀ ≤ β ∧ β < 1 ∧ ψ.LFunction β = 0
   · obtain ⟨r,ψ,hprimψ,hψ,hquadψ,β,hβ₀β,hβ1,hz⟩ := hex
     let M := r+1
-    let U := ((1-β)/(2*(2-β)))*(12*(320*(150^3*(M:ℝ)^2)+1))^(-η)
+    let U := ((1-β)/(2*(2-β)))*(1000*(150^3*(M:ℝ)^2+1))^(-η)
     let K := (ψ.LFunction 1).re*(2/η)*(2*(M:ℝ))^η
     have hM : (0:ℝ) < M := by dsimp [M]; positivity
     have hU : 0 < U := by
@@ -215,7 +186,7 @@ private theorem siegel_L_one_lower_small {ε : ℝ} (hε : 0 < ε) (hε1 : ε �
           _ = U*(q:ℝ)^(-η) := by rw [←Real.rpow_add hq0,show -ε+η = -η by dsimp [η]; ring]
           _ ≤ _ := hres'
       exact (mul_le_mul_of_nonneg_right (min_le_left _ _) (by positivity)).trans hmain
-  · let c := ((1-β₀)/(2*(2-β₀)))*(12*(320*150+1))^(-ε)
+  · let c := ((1-β₀)/(2*(2-β₀)))*(1000*(150+1))^(-ε)
     have hc : 0 < c := by
       have h1 : 0 < 1-β₀ := by linarith
       have h2 : 0 < 2-β₀ := by linarith

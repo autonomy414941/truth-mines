@@ -25,43 +25,28 @@ private noncomputable def charCoefficients {q : ℕ} (χ : DirichletCharacter �
     ArithmeticFunction ℂ := toArithmeticFunction (fun n : ℕ => χ n)
 
 private theorem charCoefficients_at {q : ℕ} (χ : DirichletCharacter ℂ q)
-    {n : ℕ} (hn : n ≠ 0) : charCoefficients χ n = χ n := by
-  simp [charCoefficients,toArithmeticFunction,hn]
-
-private theorem charCoefficients_completely_mul {q : ℕ}
-    (χ : DirichletCharacter ℂ q) (a b : ℕ) :
-    charCoefficients χ (a*b) = charCoefficients χ a*charCoefficients χ b := by
-  rcases eq_or_ne a 0 with rfl|ha
-  · simp
-  rcases eq_or_ne b 0 with rfl|hb
-  · simp
-  rw [charCoefficients_at χ (Nat.mul_ne_zero ha hb),
-    charCoefficients_at χ ha,charCoefficients_at χ hb,Nat.cast_mul,map_mul]
+    {n : ℕ} (hn : n ≠ 0) : charCoefficients χ n = χ n :=
+  (χ.apply_eq_toArithmeticFunction_apply hn).symm
 
 private theorem charCoefficients_primePow {q p : ℕ} (χ : DirichletCharacter ℂ q)
     (hp : p.Prime) (k : ℕ) : charCoefficients χ (p^k) = χ p^k := by
   rw [charCoefficients_at χ (pow_ne_zero _ hp.ne_zero),Nat.cast_pow,map_pow]
 
+open scoped LSeries.notation in
 private theorem twist_char_convolution {q : ℕ} (ψ : DirichletCharacter ℂ q)
     (f g : ArithmeticFunction ℂ) :
     (charCoefficients ψ).pmul (f*g) =
       ((charCoefficients ψ).pmul f)*((charCoefficients ψ).pmul g) := by
-  ext n
-  rw [ArithmeticFunction.pmul_apply,ArithmeticFunction.mul_apply,Finset.mul_sum,
-    ArithmeticFunction.mul_apply]
-  apply Finset.sum_congr rfl
-  intro ij hij
-  have hm := (Nat.mem_divisorsAntidiagonal.mp hij).1
-  rw [←hm,charCoefficients_completely_mul,ArithmeticFunction.pmul_apply,
-    ArithmeticFunction.pmul_apply]
-  ring
-
-private theorem twist_char_zeta {q : ℕ} (ψ : DirichletCharacter ℂ q) :
-    (charCoefficients ψ).pmul ArithmeticFunction.zeta = charCoefficients ψ := by
-  ext n
-  by_cases hn : n = 0
-  · simp [hn]
-  rw [ArithmeticFunction.pmul_apply,show (ArithmeticFunction.zeta : ArithmeticFunction ℂ) n = 1 by simp [hn],mul_one]
+  -- Translate the existing Mathlib sequence convolution identity to arithmetic functions.
+  have hcoe (u : ArithmeticFunction ℂ) :
+      ((fun n : ℕ => ψ n) * (u:ℕ → ℂ)) = ⇑((charCoefficients ψ).pmul u) := by
+    funext n
+    rcases eq_or_ne n 0 with rfl|hn
+    · simp
+    · simp only [Pi.mul_apply,ArithmeticFunction.pmul_apply,charCoefficients_at ψ hn]
+  have h := ψ.mul_convolution_distrib (f:ℕ → ℂ) (g:ℕ → ℂ)
+  rw [hcoe f,hcoe g,ArithmeticFunction.coe_mul,ArithmeticFunction.coe_mul,hcoe (f*g)] at h
+  exact DFunLike.coe_injective h.symm
 
 /-- Convolve ζχ with the pointwise twist of ζχ by the second character.
 The convolution-distribution identity identifies its series with the
@@ -77,7 +62,7 @@ private theorem siegel_four_factors {q r : ℕ} (χ : DirichletCharacter ℂ q)
         charCoefficients ψ * (charCoefficients χ).pmul (charCoefficients ψ) := by
   change χ.zetaMul * (charCoefficients ψ).pmul χ.zetaMul = _
   have h : χ.zetaMul = ArithmeticFunction.zeta * charCoefficients χ := rfl
-  rw [h,twist_char_convolution,twist_char_zeta,ArithmeticFunction.pmul_comm (charCoefficients ψ)]
+  rw [h,twist_char_convolution,ArithmeticFunction.pmul_zeta,ArithmeticFunction.pmul_comm (charCoefficients ψ)]
   ring
 
 private theorem siegel_biquadratic_swap {q r : ℕ} (χ : DirichletCharacter ℂ q)
@@ -87,6 +72,7 @@ private theorem siegel_biquadratic_swap {q r : ℕ} (χ : DirichletCharacter ℂ
   rw [ArithmeticFunction.pmul_comm (charCoefficients ψ)]
   ring
 
+/-- The twisted four-function coefficients are multiplicative. -/
 theorem siegelBiquadraticCoefficients_multiplicative {q r : ℕ}
     (χ : DirichletCharacter ℂ q) (ψ : DirichletCharacter ℂ r) :
     (siegelBiquadraticCoefficients χ ψ).IsMultiplicative := by
@@ -140,6 +126,7 @@ private theorem siegel_biquadratic_primePow_nonneg {q r p : ℕ}
   exact mul_nonneg (DirichletCharacter.zetaMul_nonneg hχ.sq_eq_one ij.1)
     (hej ▸ twisted_zetaMul_primePow_nonneg χ ψ hχ hψ hp hc j)
 
+/-- The coefficients of ζL(χ)L(ψ)L(χψ) are nonnegative for quadratic χ and ψ. -/
 theorem siegelBiquadraticCoefficients_nonneg {q r : ℕ} {χ : DirichletCharacter ℂ q}
     {ψ : DirichletCharacter ℂ r} (hχ : χ^2=1) (hψ : ψ^2=1) (n : ℕ) :
     0 ≤ siegelBiquadraticCoefficients χ ψ n := by
@@ -204,6 +191,7 @@ private theorem zeta_coeff_LSeries {s : ℂ} (hs : 1 < s.re) :
     LSeries (ArithmeticFunction.zeta : ArithmeticFunction ℂ) s = riemannZeta s :=
   LSeries_zeta_eq_riemannZeta hs
 
+/-- The ordinary ζχ convolution has series ζ(s)L(s,χ) on its domain of absolute convergence. -/
 theorem siegel_LSeries_zetaMul_eq {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
     {s : ℂ} (hs : 1 < s.re) : LSeries χ.zetaMul s = riemannZeta s * χ.LFunction s := by
   change LSeries (ArithmeticFunction.zeta*charCoefficients χ : ArithmeticFunction ℂ) s = _
@@ -212,6 +200,7 @@ theorem siegel_LSeries_zetaMul_eq {q : ℕ} [NeZero q] (χ : DirichletCharacter 
         (zeta_coeff_summable hs) (charCoefficients_summable χ hs)
     _ = _ := congrArg₂ (·*·) (zeta_coeff_LSeries hs) (charCoefficients_LSeries χ hs)
 
+/-- Absolute convergence of the four-function convolution on Re s > 1. -/
 theorem siegelBiquadraticCoefficients_summable {q r : ℕ} [NeZero q] [NeZero r]
     (χ : DirichletCharacter ℂ q) (ψ : DirichletCharacter ℂ r) {s : ℂ} (hs : 1 < s.re) :
     LSeriesSummable (siegelBiquadraticCoefficients χ ψ) s := by
@@ -223,6 +212,7 @@ theorem siegelBiquadraticCoefficients_summable {q r : ℕ} [NeZero q] [NeZero r]
   exact ArithmeticFunction.LSeriesSummable_mul
     (ArithmeticFunction.LSeriesSummable_mul (ArithmeticFunction.LSeriesSummable_mul hz hc) hp) hcp
 
+/-- The actual series of the four-function convolution, with its native lcm-level product character. -/
 theorem siegel_LSeries_biquadratic_eq {q r : ℕ} [NeZero q] [NeZero r]
     (χ : DirichletCharacter ℂ q) (ψ : DirichletCharacter ℂ r) {s : ℂ} (hs : 1 < s.re) :
     LSeries (siegelBiquadraticCoefficients χ ψ) s =
@@ -261,6 +251,7 @@ private theorem siegel_quadratic_L_re_positive_right {q : ℕ} [NeZero q]
     riemannZeta_im_eq_zero_of_one_lt hx,zero_mul,sub_zero] at hreal
   exact pos_of_mul_pos_right hreal (riemannZeta_re_pos_of_one_lt hx).le
 
+/-- Nonvanishing and positivity on the right give the strictly positive value at one. -/
 theorem siegel_quadratic_LFunction_re_pos_one {q : ℕ} [NeZero q]
     {χ : DirichletCharacter ℂ q} (hχ : χ ≠ 1) (hχ2 : χ^2=1) :
     0 < (χ.LFunction 1).re := by
@@ -281,6 +272,7 @@ theorem siegel_quadratic_LFunction_re_pos_one {q : ℕ} [NeZero q]
   · simpa using le_antisymm h hnonneg
   · simpa using hnim
 
+/-- A quadratic L-function remains positive throughout a real interval without zeros up to one. -/
 theorem siegel_quadratic_LFunction_re_pos_of_no_root {q : ℕ} [NeZero q]
     {χ : DirichletCharacter ℂ q} (hχ : χ ≠ 1) (hχ2 : χ^2=1)
     {β : ℝ} (hβ : β ≤ 1) (hz : ∀ x ∈ Icc β 1, χ.LFunction x ≠ 0) :
