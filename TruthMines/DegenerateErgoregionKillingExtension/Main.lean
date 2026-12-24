@@ -12,8 +12,8 @@ symmetry-extension problem into the degenerate/extremal (`κ = 0`) rotating regi
 nontrapping (`NT`), beyond the non-degenerate bifurcate (`κ > 0`) horizon hypotheses of
 Radu (`arXiv:2609.23872v3`, Dec 2026, Theorem 1.2 & Proposition 5.2, under `NT`) and
 Alexakis (`arXiv:2612.32747v1`, Dec 2026, Theorems 1.1–1.2, without `NT` for `κ ≠ 0` under
-condition `(E)`, a non-vanishing gradient condition on the ergosurface, and for Theorem 1.2 the
-absence of ergoregion islands), and toward
+condition `(E)`, requiring `g⁻¹(dX, dX) ≠ 0` for `X = g(T, T)`—i.e., a spacelike gradient—on the
+exterior ergosurface, pp. 6–7, and for Theorem 1.2 the absence of ergoregion islands), and toward
 the smooth degenerate rotating uniqueness problem noted in Huang–Li–Li–Zhu (`arXiv:2611.16853v1`,
 Nov 2026, §1.3, p. 5):
 
@@ -23,7 +23,8 @@ Nov 2026, §1.3, p. 5):
   asymptotic timelikeness in `Ψ₃_inv`, and smooth temporal function `ϑ` satisfying `T(ϑ) = 1` and
   timelike gradient (playing the role of `GR`, cf. Radu `arXiv:2609.23872v3`, Prop. 2.1, eq. `(2.3)`),
   orthogonal nontrapping (`NT`), and a connected rotating degenerate (`κ = 0`) `S²` Killing
-  horizon collar `(U_col, Z_col, Ω_rot ≠ 0)`—`Z_col` extends to a smooth effective `2π`-periodic
+  horizon collar `(U_col, Z_col, Ω_rot ≠ 0)`—`Z_col` (restricted to an open sub-collar
+  `ℝ × (W_col' ∩ Q)` with `H₃ ⊆ W_col' ⊆ W_col`) extends to a smooth effective `2π`-periodic
   Killing vector field `Z` across a connected stationary open neighborhood of the entire closed
   ergoregion `{x ∈ E | g_x(T, T) ≥ 0}`, satisfying Papapetrou–Carter circularity, `W[T, Z] > 0`
   and `Z ≠ 0` across `{g(T, T) > 0}`, and providing a smooth locally timelike Killing vector field
@@ -46,7 +47,8 @@ namespace TruthMines.DegenerateErgoregionKillingExtension
 /-- **Global Smooth (`C^∞`) Ergoregion & Ergosurface Rotational Killing Extension from a Rotating
 Degenerate (`κ = 0`) 4D Vacuum Horizon Collar under Orthogonal Nontrapping (`NT`)**:
 for every `S : RotatingDegenerateVacuumExterior4`, the local horizon-collar rotational Killing
-field `S.Z_col` extends to a smooth effective `2π`-periodic Killing vector field across a
+field `S.Z_col` (restricted to an open sub-collar `ℝ × (W_col' ∩ Q)` with `H₃ ⊆ W_col' ⊆ W_col`)
+extends to a smooth effective `2π`-periodic Killing vector field across a
 connected stationary open neighborhood of the closed ergoregion `{x ∈ E | g_x(T, T) ≥ 0}`, with
 Papapetrou–Carter circularity, nonvanishing orbit-area invariant `W[T, Z] > 0` across the open
 ergoregion, and smooth local timelike Killing coverage at every point of `E` (instantiated
