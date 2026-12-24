@@ -3,6 +3,7 @@ module
 public import TruthMines.Core.NumberTheory.Automorphic.Shintani.GroupLayer
 public import Mathlib.GroupTheory.Subgroup.Centralizer
 public import Mathlib.Algebra.Group.Subgroup.Map
+public import Mathlib.GroupTheory.GroupAction.Quotient
 
 /-!
 # Exact stabilizer transport in the Shintani correspondence
@@ -19,6 +20,26 @@ set_option autoImplicit false
 namespace TruthMines.Core.NumberTheory.Automorphic.Shintani
 
 variable {G : Type*} [Group G]
+
+/-- The genuine twisted-conjugation left action. -/
+@[instance_reducible] def frobTwistAction (F : MulAut G) : MulAction G G where
+  smul u x := u * x * (F u)⁻¹
+  one_smul x := by
+    change (1 : G) * x * (F 1)⁻¹ = x
+    simp
+  mul_smul u v x := by
+    change u * v * x * (F (u * v))⁻¹ = u * (v * x * (F v)⁻¹) * (F u)⁻¹
+    rw [map_mul, _root_.mul_inv_rev]
+    group
+
+/-- Its actual action stabilizer is the fixed subgroup of the twisted
+coefficient automorphism, in any group. -/
+theorem stabilizer_frobTwistAction (F : MulAut G) (x : G) :
+    @MulAction.stabilizer G G _ (frobTwistAction F) x = fixedGroup (MulAut.conj x * F) := by
+  ext u
+  change u * x * (F u)⁻¹ = x ↔ x * F u * x⁻¹ = u
+  rw [mul_inv_eq_iff_eq_mul,mul_inv_eq_iff_eq_mul]
+  exact eq_comm
 
 /-- Twisted stabilizer, viewed inside the full group. -/
 def twistedCentralizer (F : MulAut G) (m : ℕ) (x : fixedGroup (F ^ m)) : Subgroup G :=

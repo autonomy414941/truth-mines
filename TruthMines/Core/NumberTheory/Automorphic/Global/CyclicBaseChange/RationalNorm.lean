@@ -15,6 +15,7 @@ public import Mathlib.RingTheory.TensorProduct.Basic
 import Mathlib.LinearAlgebra.Dimension.Constructions
 import Mathlib.Algebra.Module.Submodule.EqLocus
 public import Mathlib.Algebra.Ring.Action.ConjAct
+public import Mathlib.Algebra.Group.Submonoid.Units
 
 /-!
 # Rational conjugacy and the cyclic base-change norm
@@ -41,7 +42,7 @@ namespace TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange
 
 variable {F E : Type*} [Field F] [Field E] [Algebra F E]
 
-/-- Ordered norm for an actual Galois generator. -/
+/-- Ordered norm through the full period of an actual Galois automorphism. -/
 def cyclicNorm (σ : Gal(E/F)) (n : ℕ) (x : GeneralLinearGroup (Fin n) E) :
     GeneralLinearGroup (Fin n) E :=
   twistedNorm (glCoefficients n σ) (orderOf σ) x
@@ -469,8 +470,7 @@ private theorem norm_commutes_of_twistedFixed {σ : Gal(E/F)} {n : ℕ}
     (cyclicNorm σ n a)⁻¹.val at he
   have hm : t.map (RingHom.id E) = t := by ext i j; rfl
   rw [hm] at he
-  rw [← mul_one ((cyclicNorm σ n a).val * t),
-    ← Units.inv_mul (cyclicNorm σ n a),← mul_assoc,← he]
+  exact (Units.mul_inv_eq_iff_eq_mul (cyclicNorm σ n a)).mp he.symm
 
 /-- The twisted centralizer lies in the ordinary centralizer of the norm
 (Arthur–Clozel I.1). This remains true for a non-semisimple norm. -/
@@ -592,25 +592,35 @@ theorem mem_twistedCentralizerAlgebra_of_unit {σ : Gal(E/F)} {n : ℕ}
   exact mem_twistedCentralizerAlgebra_iff.mpr (congrArg Units.val (show
     (MulAut.conj a * glCoefficients n σ) g = g from h))
 
+/-- The ambient units of the fixed algebra are exactly the actual twisted
+stabilizer. -/
+theorem twistedCentralizerAlgebra_units_eq (σ : Gal(E/F)) (n : ℕ)
+    (a : GeneralLinearGroup (Fin n) E) :
+    (twistedCentralizerAlgebra σ n a).toSubmonoid.units = twistedCentralizer σ n a := by
+  apply Subgroup.ext
+  intro g
+  rw [Submonoid.mem_units_iff]
+  change g.val ∈ twistedCentralizerAlgebra σ n a ∧
+    g.inv ∈ twistedCentralizerAlgebra σ n a ↔ g ∈ twistedCentralizer σ n a
+  constructor
+  · rintro ⟨hg,_⟩
+    rw [twistedCentralizer_eq_fixedGroup]
+    change (MulAut.conj a * glCoefficients n σ) g = g
+    exact Units.ext ((mem_twistedCentralizerAlgebra_iff (σ:=σ) (a:=a) (t:=g.val)).mp hg)
+  · intro hg
+    constructor
+    · exact mem_twistedCentralizerAlgebra_of_unit (σ:=σ) (a:=a) (g:=g) hg
+    · change (g⁻¹).val ∈ twistedCentralizerAlgebra σ n a
+      exact mem_twistedCentralizerAlgebra_of_unit (σ:=σ) (a:=a) (g:=g⁻¹)
+        ((twistedCentralizer σ n a).inv_mem hg)
+
 /-- The rational points of the twisted centralizer are the units of its
 actual fixed matrix algebra, not a formal choice of abstract centralizer. -/
 def twistedCentralizerUnitsEquiv (σ : Gal(E/F)) (n : ℕ)
     (a : GeneralLinearGroup (Fin n) E) :
-    (twistedCentralizerAlgebra σ n a)ˣ ≃* twistedCentralizer σ n a where
-  toFun z := ⟨Units.map (twistedCentralizerAlgebra σ n a).subtype.toMonoidHom z,
-    by
-      rw [twistedCentralizer_eq_fixedGroup]
-      change (MulAut.conj a * glCoefficients n σ) _ = _
-      exact Units.ext (mem_twistedCentralizerAlgebra_iff.mp z.val.property)⟩
-  invFun g :=
-    { val := ⟨g.val.val,mem_twistedCentralizerAlgebra_of_unit g.property⟩
-      inv := ⟨(g.val⁻¹).val,mem_twistedCentralizerAlgebra_of_unit
-        ((twistedCentralizer σ n a).inv_mem g.property)⟩
-      val_inv := Subtype.ext g.val.val_inv
-      inv_val := Subtype.ext g.val.inv_val }
-  left_inv z := Units.ext (Subtype.ext rfl)
-  right_inv g := Subtype.ext (Units.ext rfl)
-  map_mul' z w := Subtype.ext (Units.ext rfl)
+    (twistedCentralizerAlgebra σ n a)ˣ ≃* twistedCentralizer σ n a :=
+  ((twistedCentralizerAlgebra σ n a).toSubmonoid.unitsEquivUnitsType).symm.trans
+    (MulEquiv.subgroupCongr (twistedCentralizerAlgebra_units_eq σ n a))
 
 
 /-- Membership of a rational class in the norm image gives an exact

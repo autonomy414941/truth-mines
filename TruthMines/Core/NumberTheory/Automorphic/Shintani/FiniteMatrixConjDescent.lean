@@ -8,9 +8,11 @@ import Mathlib.LinearAlgebra.StdBasis
 /-!
 # Matrix conjugacy descends through finite free scalar change
 
-Restriction of scalars identifies the extended polynomial module of a
-matrix with a finite power of its original polynomial module.
-Finite-module cancellation gives similarity over the original field.
+Over arbitrary fields the common ordered cyclic factors reflect similarity.
+For finite-free extensions of finite coefficient rings, restriction of
+scalars identifies the extended polynomial module of a matrix with a
+finite power of its original polynomial module; finite-module cancellation
+then gives similarity over the original ring.
 -/
 
 @[expose] public section

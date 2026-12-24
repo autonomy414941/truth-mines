@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Core.NumberTheory.Automorphic.Shintani.FrobeniusFields
 public import TruthMines.Core.NumberTheory.Automorphic.Shintani.MatrixHilbert90
+public import TruthMines.Core.LinearAlgebra.GeneralLinear.Basic
 
 /-!
 # Fixed matrices are the actual finite-field matrices
@@ -32,32 +33,6 @@ theorem glMap_injective (i : R →+* S) (hi : Function.Injective i) (n : ℕ) :
   apply Units.ext
   exact Matrix.map_injective hi (congrArg Units.val h)
 
-/-- A matrix unit over the larger ring lifts along an injective coefficient
-homomorphism if both the matrix and its inverse lift entrywise. -/
-theorem gl_mem_range_of_entries {n : ℕ} (i : R →+* S) (hi : Function.Injective i)
-    (x : GeneralLinearGroup (Fin n) S)
-    (ha : ∀ p q, x p q ∈ Set.range i)
-    (hb : ∀ p q, x⁻¹ p q ∈ Set.range i) :
-    x ∈ Set.range (GeneralLinearGroup.map (n := Fin n) i) := by
-  classical
-  choose a ha using ha
-  choose b hb using hb
-  let A : Matrix (Fin n) (Fin n) R := a
-  let B : Matrix (Fin n) (Fin n) R := b
-  have hA : i.mapMatrix A = x.val := Matrix.ext ha
-  have hB : i.mapMatrix B = x.inv := Matrix.ext hb
-  have hAB : A * B = 1 := by
-    apply Matrix.map_injective (f := i) hi
-    change i.mapMatrix (A * B) = i.mapMatrix 1
-    rw [map_mul, hA, hB, map_one]
-    exact x.val_inv
-  have hBA : B * A = 1 := by
-    apply Matrix.map_injective (f := i) hi
-    change i.mapMatrix (B * A) = i.mapMatrix 1
-    rw [map_mul, hA, hB, map_one]
-    exact x.inv_val
-  exact ⟨⟨A,B,hAB,hBA⟩, Units.ext hA⟩
-
 /-- Descent of fixed scalars gives descent of actual invertible matrices;
 apply it to the entries of both a matrix and its inverse. -/
 def matrixFixedGroupEquivOfScalar {n : ℕ}
@@ -83,7 +58,8 @@ def matrixFixedGroupEquivOfScalar {n : ℕ}
       ∃ a : R, i a = A p q := by
     apply (hσ (A p q)).mp
     rw [← hentry, hA]
-  obtain ⟨A,hA⟩ := gl_mem_range_of_entries i hi x (hfix x hx) (hfix x⁻¹ hxi)
+  obtain ⟨A,hA⟩ := (TruthMines.Core.LinearAlgebra.GeneralLinear.Gn.mem_range_map i hi x).mpr
+    ⟨hfix x hx,hfix x⁻¹ hxi⟩
   exact ⟨A, Subtype.ext hA⟩
 
 end FixedMatrices

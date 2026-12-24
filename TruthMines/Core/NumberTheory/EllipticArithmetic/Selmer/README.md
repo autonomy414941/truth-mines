@@ -54,4 +54,7 @@ claimed.
 
 [Unramified.lean](Unramified.lean) proves that the finite-level groups
 `Sel_n(W/F)` and `Ш(W/F)[n]` are finite for `n ≠ 0` (Silverman, Theorem
-X.4.2(b)); see the [package README](../README.md).
+X.4.2(b)). [KummerBound.lean](KummerBound.lean) and
+[TwoSelmerBound.lean](TwoSelmerBound.lean) bound `#Sel_2(W/F)` and
+`#Ш(W/F)[2]` explicitly for curves with full rational two-torsion; see the
+[package README](../README.md).

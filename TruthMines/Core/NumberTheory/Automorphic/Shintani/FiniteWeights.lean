@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.Automorphic.Shintani.FiniteCentralizers
+public import TruthMines.Core.NumberTheory.Automorphic.Shintani.Centralizer
 public import Mathlib.GroupTheory.GroupAction.Quotient
 public import Mathlib.Data.Rat.Defs
 
@@ -26,16 +27,6 @@ section Weights
 
 variable {G : Type*} [Group G]
 
-@[instance_reducible] private def frobTwistAction (F : MulAut G) : MulAction G G where
-  smul u x := u * x * (F u)⁻¹
-  one_smul x := by
-    change (1 : G) * x * (F 1)⁻¹ = x
-    simp
-  mul_smul u v x := by
-    change u * v * x * (F (u * v))⁻¹ = u * (v * x * (F v)⁻¹) * (F u)⁻¹
-    rw [map_mul, _root_.mul_inv_rev]
-    group
-
 /-- The ordinary finite Frobenius-twisted orbit, before taking the class quotient. -/
 def frobOrbit (F : MulAut G) (x : G) : Set G :=
   {y | ∃ u : G, u⁻¹ * x * F u = y}
@@ -49,11 +40,8 @@ private theorem card_frobOrbit_mul_card_eqLocus (F : MulAut G) (x : G) :
     constructor <;> rintro ⟨u, hu⟩
     · exact ⟨u⁻¹, by simpa only [inv_inv, map_inv] using hu⟩
     · exact ⟨u⁻¹, by simpa only [map_inv, inv_inv] using hu⟩
-  have hs : @MulAction.stabilizer G G _ T x = fixedGroup (MulAut.conj x * F) := by
-    ext u
-    change u * x * (F u)⁻¹ = x ↔ x * F u * x⁻¹ = u
-    rw [mul_inv_eq_iff_eq_mul, mul_inv_eq_iff_eq_mul]
-    exact eq_comm
+  have hs : @MulAction.stabilizer G G _ T x = fixedGroup (MulAut.conj x * F) :=
+    stabilizer_frobTwistAction F x
   rw [← ho, ← hs, ← Nat.card_prod]
   exact Nat.card_congr (@MulAction.orbitProdStabilizerEquivGroup G G _ T x)
 
