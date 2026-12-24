@@ -828,7 +828,10 @@ Fourier theory:
   above the base place. The established completed-tensor extension
   decomposes as their actual completion product, and scalar transport
   intertwines coefficient action with a cyclic shift and its return
-  automorphism. The centralizers, Haar factors (normalized hyperspecial
+  automorphism. `tensorTwistedConj_iff_chainNorm` identifies actual
+  twisted classes and `ProductOrbital.cycleTwistedConj_normalForm`
+  supplies the corresponding one-component normal representative.
+  The centralizers, Haar factors (normalized hyperspecial
   at finite places, existing real Haar, a common complex Haar), and
   canonical Weil quotient measures are transported without assumed
   measure compatibility. [ProductOrbital](Global/CyclicBaseChange/ProductOrbital.lean)

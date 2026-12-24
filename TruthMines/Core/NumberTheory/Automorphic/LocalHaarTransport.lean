@@ -4,7 +4,7 @@ module
 public import TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.RealCompletion
 public import TruthMines.Core.NumberTheory.Automorphic.RankinSelberg.WeilQuotient
 public import TruthMines.Core.NumberTheory.Automorphic.LocalIntegralDeterminant
-public import Mathlib.MeasureTheory.Measure.Haar.MulEquivHaarChar
+public import TruthMines.Core.MeasureTheory.HaarAutomorphism
 import TruthMines.Core.NumberTheory.Arith.Place.BaseField
 
 /-! # Actual transport of all local general linear Haar normalizations
@@ -181,12 +181,15 @@ theorem complexCoordinateTransport_involutive (e : K ≃+* L)
   ext i j
   exact hi (g.val i j)
 
-section ComplexNormalization
 open scoped Matrix.Norms.Operator
 local instance (n : ℕ) : SecondCountableTopology (GeneralLinearGroup (Fin n) ℂ) :=
   generalLinearGroup_secondCountable n
-local instance (n : ℕ) : LocallyCompactSpace (GeneralLinearGroup (Fin n) ℂ) :=
-  (Units.isOpenEmbedding_val (R := Matrix (Fin n) (Fin n) ℂ)).locallyCompactSpace
+local instance (n : ℕ) : LocallyCompactSpace (GeneralLinearGroup (Fin n) ℂ) := by
+  let : LocallyCompactSpace (Matrix (Fin n) (Fin n) ℂ) :=
+    inferInstanceAs (LocallyCompactSpace (Fin n → Fin n → ℂ))
+  exact inferInstanceAs (LocallyCompactSpace (Matrix (Fin n) (Fin n) ℂ)ˣ)
+
+section ComplexNormalization
 
 /-- Any common Haar normalization in the actual complex GL coordinates
 is independent of the continuous field isomorphism used to transport it. -/
@@ -202,15 +205,8 @@ theorem map_complexPlaceHaar_placeGLTransport (e : K ≃+* L)
   let T := placeGLTransport e h n
   let φ := (Ev.symm.trans T).trans Ew
   have hi := complexCoordinateTransport_involutive e hv hw h n
-  have hs : φ.trans φ = ContinuousMulEquiv.refl _ := by
-    ext g : 1
-    exact hi g
-  have hpow : mulEquivHaarChar φ ^ 2 = 1 := by
-    rw [pow_two,←mulEquivHaarChar_trans,hs,mulEquivHaarChar_refl]
-  have hχ : mulEquivHaarChar φ = 1 :=
-    (pow_eq_one_iff_of_nonneg zero_le (by decide : (2:ℕ) ≠ 0)).mp hpow
-  have hmass : μ.map φ = μ := by
-    simpa [hχ] using mulEquivHaarChar_smul_map μ φ
+  have hmass : μ.map φ = μ :=
+    TruthMines.Core.MeasureTheory.HaarAutomorphism.map_involutive_group_haar μ φ hi
   have hT : (fun g => T (Ev.symm g)) = (fun g => Ew.symm (φ g)) := by
     funext g
     simp [φ]
@@ -246,8 +242,6 @@ theorem placeGLHaar_isHaar (n : ℕ) (μC : Measure (GeneralLinearGroup (Fin n) 
     by_cases h : v.IsReal
     · simpa [placeGLHaar,h] using realPlaceHaar_isHaar n h
     · let hC := InfinitePlace.not_isReal_iff_isComplex.mp h
-      let : LocallyCompactSpace (GeneralLinearGroup (Fin n) ℂ) :=
-        (Units.isOpenEmbedding_val (R := Matrix (Fin n) (Fin n) ℂ)).locallyCompactSpace
       simpa [placeGLHaar,h] using (complexPlaceGL n hC).symm.isHaarMeasure_map μC
 
 /-- For every place the native local matrix Haar normalization commutes

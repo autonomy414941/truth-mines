@@ -172,13 +172,6 @@ theorem returnBlockEval_surjective (σ : Gal(E/F)) (n m : ℕ) (w : Place E)
 
 
 open scoped Matrix.Norms.Operator
-local instance (n : ℕ) (w : Place E) : SecondCountableTopology (PlaceGL n w) :=
-  generalLinearGroup_secondCountable n
-local instance (n : ℕ) (w : Place E) : LocallyCompactSpace (PlaceGL n w) := by
-  let : LocallyCompactSpace (Matrix (Fin n) (Fin n) w.Completion) :=
-    inferInstanceAs (LocallyCompactSpace (Fin n → Fin n → w.Completion))
-  exact inferInstanceAs (LocallyCompactSpace (Matrix (Fin n) (Fin n) w.Completion)ˣ)
-
 theorem continuous_placeGalois_actual (σ : Gal(E/F)) (n : ℕ) (w : Place E)
     (h : w.comap σ.toRingHom = w) : Continuous (placeGalois σ n w h) := by
   change Continuous (GeneralLinearGroup.map (Place.map σ.toRingHom h))

@@ -306,29 +306,29 @@ theorem regularReturnCentralizer_haar_rightInvariant (a : AdelicGL n E)
   let θ := Place.stabilizerEquiv hw D
   have hθ : glCoefficients n θ = τ :=
     completionCoefficients_eq_placeGalois hw D n
-  have horder : orderOf θ = r :=
-    ((Place.stabilizerEquiv hw).orderOf_eq D).trans (Subgroup.orderOf_coe D).symm
-  have hperiod : τ^r = 1 := by rw [← hθ,← horder,← map_pow,pow_orderOf_eq_one,map_one]
+  have hC : twistedCentralizer θ n (chainNorm m δ) = C := by
+    rw [twistedCentralizer_eq_fixedGroup]
+    change fixedGroup (MulAut.conj (chainNorm m δ) * glCoefficients n θ) =
+      fixedGroup (MulAut.conj (chainNorm m δ) * τ)
+    rw [hθ]
+  have hN : cyclicNorm θ n (chainNorm m δ) = N := by
+    change cyclicNorm (Place.stabilizerEquiv hw D) n (chainNorm m δ) = _
+    rw [completionCyclicNorm_eq_placeNorm hw D, ← Subgroup.orderOf_coe D]
   have hmem (g : C) : Commute g.val N := by
-    have he := (mem_chainCentralizer_iff τ δ g.val).mp g.prop
-    have htw : g.val⁻¹ * chainNorm m δ * τ g.val = chainNorm m δ := by
-      rw [mul_assoc,he,inv_mul_cancel_left]
-    have hN := orderedNorm_twisted_conjugate τ g.val (chainNorm m δ) r
-    rw [htw,hperiod,MulAut.one_apply] at hN
-    change g.val * N = N * g.val
-    calc
-      _ = g.val * (g.val⁻¹ * N * g.val) := congrArg (g.val * ·) hN
-      _ = _ := by group
+    have hg : g.val ∈ twistedCentralizer θ n (chainNorm m δ) := by
+      rw [hC]
+      exact g.property
+    have he := twistedCentralizer_le_normCentralizer (σ := θ) (chainNorm m δ) hg
+    rw [hN] at he
+    exact Subgroup.mem_centralizer_singleton_iff.mp he
   have hcomm (g h : C) : g*h = h*g := by
     apply Subtype.ext
     apply Units.ext
     exact (TruthMines.Core.LinearAlgebra.Matrix.RegularCentralizer.commute_matrix_of_charpoly_separable
       N.val g.val.val h.val.val hr
       (congrArg Units.val (hmem g).eq) (congrArg Units.val (hmem h).eq)).eq
-  constructor
-  intro g
-  rw [show (fun x : C => x*g) = (fun x : C => g*x) from funext fun x => hcomm x g,
-    map_mul_left_eq_self]
+  let : CommGroup C := { (inferInstance : Group C) with mul_comm := hcomm }
+  exact IsMulLeftInvariant.isMulRightInvariant
 
 /-- The actual local orbital-integral identity at all above-place
 factors, with standard factor Haar measures and the canonical
