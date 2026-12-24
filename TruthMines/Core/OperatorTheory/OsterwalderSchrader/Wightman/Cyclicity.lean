@@ -87,11 +87,6 @@ theorem field_smul_test {n : ℕ} (a : ℂ) (f : Test n) :
     rfl
   exact LinearMap.congr_fun he p
 
-def fieldLinear (n : ℕ) : Test n →ₗ[ℂ] (Domain d →ₗ[ℂ] Domain d) where
-  toFun f := field d ⟨n,f⟩
-  map_add' := field_add_test d
-  map_smul' := field_smul_test d
-
 /-- Strong continuity of the full smearing map on each vector of the
 common polynomial domain. This in particular gives the usual
 operator-valued tempered-distribution matrix elements. -/

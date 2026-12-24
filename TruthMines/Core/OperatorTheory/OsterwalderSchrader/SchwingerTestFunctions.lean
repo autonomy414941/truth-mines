@@ -174,8 +174,6 @@ theorem outer_product_bound (f : 𝓢(E, ℂ)) (g : 𝓢(F, ℂ)) (k n : ℕ)
   unfold outerBound
   let L := ContinuousLinearMap.fst ℝ E F
   let R := ContinuousLinearMap.snd ℝ E F
-  let pf := fun a b => SchwartzMap.seminorm ℂ a b f
-  let pg := fun a b => SchwartzMap.seminorm ℂ a b g
   have hf₀ : ContDiff ℝ ∞ (f : E → ℂ) := f.smooth'
   have hg₀ : ContDiff ℝ ∞ (g : F → ℂ) := g.smooth'
   have hmul := norm_iteratedFDeriv_mul_le (f := (f : E → ℂ) ∘ L)
@@ -276,12 +274,6 @@ theorem continuous_outerTest_left (g : 𝓢(F, ℂ)) :
   intro f
   exact outerTest_tendsto tendsto_id tendsto_const_nhds
 
-theorem continuous_outerTest_right (f : 𝓢(E, ℂ)) :
-    Continuous (fun g : 𝓢(F, ℂ) => outerTest f g) := by
-  rw [continuous_iff_continuousAt]
-  intro g
-  exact outerTest_tendsto tendsto_const_nhds tendsto_id
-
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger
 namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger
 
@@ -321,11 +313,6 @@ theorem continuous_combineTests_left {m n : ℕ} (g : Test n) :
     Continuous (fun f : Test m => combineTests f g) :=
   (SchwartzMap.compCLMOfContinuousLinearEquiv ℂ (splitArguments m n)).continuous.comp
     (continuous_outerTest_left g)
-
-theorem continuous_combineTests_right {m n : ℕ} (f : Test m) :
-    Continuous (fun g : Test n => combineTests f g) :=
-  (SchwartzMap.compCLMOfContinuousLinearEquiv ℂ (splitArguments m n)).continuous.comp
-    (continuous_outerTest_right f)
 
 /-- The OS I §2 involution `Θf*`: conjugate, time-reflect and reverse the
 order of the arguments. Reversal is not inferred from bosonic symmetry. -/

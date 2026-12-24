@@ -75,14 +75,6 @@ theorem actPolynomial_comp (g h : Poincare) :
     simp
   exact LinearMap.congr_fun he p
 
-@[simp] theorem actPolynomial_inverse' (g : Poincare) (p : Polynomial) :
-    actPolynomial g.inverse (actPolynomial g p) = p := by
-  have he : (actPolynomial g.inverse).comp (actPolynomial g) = LinearMap.id := by
-    apply Finsupp.lhom_ext
-    intro x a
-    simp
-  exact LinearMap.congr_fun he p
-
 theorem norm_act (g : Poincare) (p : Polynomial) :
     ‖quantize (positivity d) (actPolynomial g p)‖ = ‖quantize (positivity d) p‖ := by
   have he := congrArg (RCLike.re (K := ℂ)) (pair_act d g p p)

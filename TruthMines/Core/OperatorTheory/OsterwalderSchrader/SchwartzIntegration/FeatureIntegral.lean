@@ -58,11 +58,4 @@ theorem integrable_integral_factor_through_features (U : S→ₗ[ℂ]B) (D : S�
     _ = J (∫ i,U (w i) ∂μ) := J.integral_comp_comm hI
     _ = D s := by rw [hU,hE]
 
-theorem integral_factor_through_features (U : S→ₗ[ℂ]B) (D : S→ₗ[ℂ]ℂ) (C : ℝ)
-    (hD : ∀ x,‖D x‖≤C*‖U x‖) (w : I→S) (s : S)
-    (hI : Integrable (fun i=>U (w i)) μ)
-    (hU : (∫ i,U (w i) ∂μ)=U s) :
-    (∫ i,D (w i) ∂μ)=D s :=
-  (integrable_integral_factor_through_features U D C hD w s hI hU).2
-
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwartzIntegration.FeatureIntegral

@@ -36,9 +36,6 @@ theorem Poincare.ext_apply {g h : Poincare} (he : ∀ x, g.apply x = h.apply x) 
 theorem Poincare.identity_comp (g : Poincare) :
     Poincare.identity.comp g = g := by apply Poincare.ext_apply; intro x; simp
 
-theorem Poincare.comp_identity (g : Poincare) :
-    g.comp Poincare.identity = g := by apply Poincare.ext_apply; intro x; simp
-
 theorem Poincare.comp_assoc (g h k : Poincare) :
     (g.comp h).comp k = g.comp (h.comp k) := by
   apply Poincare.ext_apply

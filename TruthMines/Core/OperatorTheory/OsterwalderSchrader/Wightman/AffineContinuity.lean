@@ -76,10 +76,10 @@ private theorem weighted_linear_displacement (f : 𝓢(E,ℂ)) (k j : ℕ)
       rw [pow_succ]
       field_simp [ne_of_gt hxp]
 
-abbrev Jet (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E] (j : ℕ) :=
+private abbrev Jet (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E] (j : ℕ) :=
   ContinuousMultilinearMap ℝ (fun _ : Fin j => E) ℂ
 
-noncomputable def composeJets (j : ℕ) (A : E →L[ℝ] E) : Jet E j →L[ℝ] Jet E j :=
+private noncomputable def composeJets (j : ℕ) (A : E →L[ℝ] E) : Jet E j →L[ℝ] Jet E j :=
   ContinuousMultilinearMap.compContinuousLinearMapL (fun _ : Fin j => A)
 
 private theorem composeJets_continuous (j : ℕ) :

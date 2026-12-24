@@ -216,8 +216,9 @@ supported outside the closed Minkowski forward cone. This is the
 partial-momentum test convention (suffix momenta). The finite Schwartz
 seminorm growth estimates prove integrability of every full distribution
 spectral pairing, not just elementary products. The normalization of
-the Fourier transform by (2\pi) does not change this cone), not just
-positive spectrum of the time generator. Spacelike clustering implies
+the Fourier transform by $2\pi$ and its spatial sign convention leave
+the forward cone unchanged. The assertion is not merely positivity of
+the time generator. Spacelike clustering implies
 the unique translation-invariant vacuum ray, and matching Gram matrices
 and dense polynomial ranges give the unique cyclic unitary identification.
 

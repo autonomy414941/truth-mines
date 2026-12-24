@@ -138,11 +138,4 @@ theorem forward_spectrum (g : 𝓢(Euclidean4,ℂ))
       change a • spectralIntegral d g (wordVector (positivity d) x) = 0
       rw [hword, smul_zero]
 
-theorem forward_spectrum_matrix_coefficient (g : 𝓢(Euclidean4,ℂ))
-    (hg : tsupport (g : Euclidean4 → ℂ) ⊆ forwardConeᶜ)
-    (u v : Hilbert (positivity d)) :
-    ∫ a : Euclidean4, inner ℂ u (unitary d (Poincare.translate a) v) * (𝓕 g) a = 0 := by
-  rw [← spectralIntegral_coefficient, forward_spectrum d g hg, zero_apply,
-    inner_zero_right]
-
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman

@@ -120,8 +120,8 @@ theorem features_integral_of_integrable_jets (s : Finset (ℕ×ℕ)) (w : X→�
 set_option maxHeartbeats 900000 in
 set_option backward.isDefEq.respectTransparency true in
 /-- Exact pairing of a distribution with a family integrated through its
-finite Schwartz jets. This is the distributional Fourier Fubini rule
-used for all spacetime tests of the same forward-tube function. -/
+finite Schwartz jets. In particular this permits the distributional
+interchange with translated compact convolution in Wightman tensor testing. -/
 theorem distribution_integrable_integral_of_jets (T : 𝓢(E,ℂ)→L[ℂ]ℂ) (w : X→𝓢(E,ℂ))
     (hInt : ∀ k n, Integrable (fun x=>weightedJet k n (w x)) μ) (f : 𝓢(E,ℂ))
     (hRep : ∀ p, f p=∫ x,w x p ∂μ) :
@@ -133,11 +133,5 @@ theorem distribution_integrable_integral_of_jets (T : 𝓢(E,ℂ)→L[ℂ]ℂ) (
   have hU := features_integral_of_integrable_jets s w hInt f hRep
   exact integrable_integral_factor_through_features (S:=𝓢(E,ℂ)) (B:=Features E s) (I:=X) (μ:=μ)
     (features s) T.toLinearMap C h w f hI hU
-
-theorem distribution_integral_of_integrable_jets (T : 𝓢(E,ℂ)→L[ℂ]ℂ) (w : X→𝓢(E,ℂ))
-    (hInt : ∀ k n, Integrable (fun x=>weightedJet k n (w x)) μ) (f : 𝓢(E,ℂ))
-    (hRep : ∀ p, f p=∫ x,w x p ∂μ) :
-    (∫ x,T (w x) ∂μ)=T f :=
-  (distribution_integrable_integral_of_jets T w hInt f hRep).2
 
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwartzIntegration

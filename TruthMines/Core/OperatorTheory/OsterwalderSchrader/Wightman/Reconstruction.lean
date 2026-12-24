@@ -42,8 +42,10 @@ private theorem realize_wordVector :
   rfl
 
 /-- Unitary uniqueness for any other cyclic realization of the same
-full-test distribution kernel. The equality on all finite polynomials
-also identifies their polynomial domains and left field actions. -/
+full-test distribution kernel. For a competing scalar theory on this
+full-test algebra, take `v` to be each jointly smeared word applied to
+its vacuum; the common distributions specify the Gram matrix. Equality
+on all finite polynomials identifies their domains and left field actions. -/
 theorem reconstruction_unitary_unique {K : Type*} [NormedAddCommGroup K]
     [InnerProductSpace ℂ K] [CompleteSpace K] (v : Word → K)
     (hDense : DenseRange (realize v))

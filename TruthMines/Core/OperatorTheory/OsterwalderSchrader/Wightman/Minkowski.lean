@@ -151,11 +151,6 @@ theorem actTest_inv (g : Poincare) (n : ℕ) (f : Test n) :
   ext x
   simp
 
-theorem actTest_inv' (g : Poincare) (n : ℕ) (f : Test n) :
-    actTest g.inverse n (actTest g n f) = f := by
-  ext x
-  simp
-
 noncomputable def Word.act (g : Poincare) (x : Word) : Word :=
   ⟨x.degree, actTest g x.degree x.test⟩
 
@@ -197,11 +192,6 @@ theorem Word.act_comp (g h : Poincare) (x : Word) :
   change Word.mk n (actTest g n (actTest g.inverse n f)) = Word.mk n f
   exact congrArg (Word.mk n) (actTest_inv g n f)
 
-@[simp] theorem Word.act_inv' (g : Poincare) (x : Word) : (x.act g).act g.inverse = x := by
-  rcases x with ⟨n,f⟩
-  change Word.mk n (actTest g.inverse n (actTest g n f)) = Word.mk n f
-  exact congrArg (Word.mk n) (actTest_inv' g n f)
-
 /-- Simultaneous translation of only the last block of a full genuine
 Schwartz test, the dual variable to its partial total momentum. -/
 noncomputable def suffixTranslation (m n : ℕ) (a : Euclidean4) :
@@ -228,7 +218,9 @@ def DistributionLocality (W : DistributionFamily) : Prop :=
 /-- Standard spectral condition in the smeared partial-momentum formulation:
 the Fourier distribution in the translation of each suffix block is
 supported in the closed *Minkowski* forward cone. The four-dimensional
-Fourier convention is Mathlib's (the factors of 2π do not change the cone). -/
+Fourier convention is Mathlib's Euclidean pairing: the physical spatial
+momenta may carry the opposite sign. Neither spatial reflection nor the
+positive factor 2π changes the forward cone. -/
 def DistributionSpectrum (W : DistributionFamily) : Prop :=
   ∀ (m n : ℕ) (f : Test (m+n)) (g : 𝓢(Euclidean4,ℂ)),
     tsupport (g : Euclidean4 → ℂ) ⊆ forwardConeᶜ →

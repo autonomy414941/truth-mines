@@ -61,16 +61,6 @@ private theorem word_eq_of_test {m n : ℕ} {f : Test m} {g : Test n}
   ext a
   exact hf a
 
-@[simp] theorem Word.adjoint_adjoint (x : Word) : x.adjoint.adjoint = x := by
-  rcases x with ⟨n,f⟩
-  apply word_eq_of_test rfl
-  intro a
-  change Fin n → Euclidean4 at a
-  change (reflectedAdjoint (LinearIsometryEquiv.refl ℝ Euclidean4)
-    (reflectedAdjoint (LinearIsometryEquiv.refl ℝ Euclidean4) f)) a = f a
-  rw [reflectedAdjoint_apply, reflectedAdjoint_apply]
-  simp
-
 theorem Word.tensor_assoc (x y z : Word) :
     (x.tensor y).tensor z = x.tensor (y.tensor z) := by
   rcases x with ⟨m,f⟩
