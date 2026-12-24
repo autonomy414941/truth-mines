@@ -68,7 +68,8 @@ private theorem coeff_base {σ : Gal(E/F)} {n : ℕ}
   ext i j
   exact σ.commutes (u i j)
 
-private theorem fixed_in_base [FiniteDimensional F E] [IsGalois F E]
+/-- Elements fixed by the cyclic generator lie in the base field. -/
+theorem fixed_in_base [FiniteDimensional F E] [IsGalois F E]
     (σ : Gal(E/F)) (hσ : Subgroup.zpowers σ = ⊤)
     (z : E) (hz : σ z = z) : z ∈ Set.range (algebraMap F E) := by
   apply (IsGalois.mem_range_algebraMap_iff_fixed (F := F) z).mpr
