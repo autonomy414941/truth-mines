@@ -101,8 +101,10 @@ def module_path(module: str) -> str | None:
 
 
 def package_name(rel_path: str) -> str:
-    """Return the top-level package under `TruthMines/` for a local Lean file."""
+    """Return the package name under `TruthMines/` for a local Lean file."""
     parts = PurePosixPath(rel_path).with_suffix("").parts
+    if len(parts) > 2 and parts[1] == "Results":
+        return f"Results/{parts[2]}"
     return parts[1] if len(parts) > 1 else parts[0]
 
 
@@ -282,7 +284,13 @@ def build_groups(rel_paths: Iterable[str], prefix: str = "") -> list[tuple[str, 
         if (module := module_name(rel_path)) is None:
             continue
         parts = PurePosixPath(rel_path).parts
-        groups["/" if len(parts) == 2 else parts[1]].append(module)
+        if len(parts) == 2:
+            group_key = "/"
+        elif len(parts) > 3 and parts[1] == "Results":
+            group_key = f"Results/{parts[2]}"
+        else:
+            group_key = parts[1]
+        groups[group_key].append(module)
     root_modules = groups.pop("/", [])
     ordered = [(f"TruthMines/{package}", groups[package]) for package in sorted(groups)]
     if root_modules:
