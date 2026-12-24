@@ -112,15 +112,17 @@ private theorem finiteZeroPolynomial_norm_ge (f : ℂ → ℂ) (S : Finset ℂ)
     (fun w hw => pow_le_pow_left₀ hr (hS w hw) _)
 
 
-/-- Disc version of the local partial-fraction lemma, with the actual multiplicities. The radii
-are dimensionless constants chosen to leave a fixed margin about the half critical strip. -/
-theorem norm_logDeriv_sub_disk_poles {f : ℂ → ℂ} (hf : Differentiable ℂ f)
-    {c z : ℂ} {B : ℝ} (hB : 0 < B) (hc : f c ≠ 0) (hz : f z ≠ 0)
-    (hzr : ‖z-c‖ ≤ 3/2) (S : Finset ℂ)
+/-- Removal of the actual zeros as a bounded analytic logarithmic-derivative remainder.
+The larger ball is available for differentiation of the partial-fraction expansion. -/
+theorem exists_logDeriv_disk_remainder {f : ℂ → ℂ} (hf : Differentiable ℂ f)
+    {c : ℂ} {B : ℝ} (hB : 0 < B) (hc : f c ≠ 0) (S : Finset ℂ)
     (hS : ∀ w, w ∈ S ↔ w ∈ closedBall c (7/4) ∧ f w = 0)
     (houter : ∀ w ∈ sphere c (15/8), ‖f w‖ ≤ Real.exp B * ‖f c‖) :
-    ‖logDeriv f z - ∑ w ∈ S, (analyticOrderNatAt f w : ℂ) / (z-w)‖ ≤
-      224 * (B + (∑ w ∈ S, (analyticOrderNatAt f w : ℝ)) * Real.log 14) := by
+    ∃ R : ℂ → ℂ, AnalyticOnNhd ℂ R (ball c (7/4)) ∧
+      (∀ z, ‖z-c‖ ≤ 3/2 →
+        ‖R z‖ ≤ 224 * (B + (∑ w ∈ S, (analyticOrderNatAt f w : ℝ)) * Real.log 14)) ∧
+      (∀ z ∈ ball c (7/4), f z ≠ 0 →
+        logDeriv f z = R z + ∑ w ∈ S, (analyticOrderNatAt f w : ℂ)/(z-w)) := by
   let n := ∑ w ∈ S, analyticOrderNatAt f w
   let P := finiteZeroPolynomial f S
   have ha : ∀ u, AnalyticAt ℂ f u := hf.analyticAt
@@ -160,37 +162,55 @@ theorem norm_logDeriv_sub_disk_poles {f : ℂ → ℂ} (hf : Differentiable ℂ 
     · rwa [closure_ball c (by norm_num : (15/8:ℝ) ≠ 0)]
   have hfc : ‖f c‖ ≤ (7/4:ℝ)^n * ‖g c‖ := by
     rw [hfac c,norm_mul]; exact mul_le_mul_of_nonneg_right hP (norm_nonneg _)
-  have hlog14 : 0 ≤ Real.log 14 := Real.log_nonneg (by norm_num)
-  have hbound := norm_logDeriv_le_of_norm_le (f := g) (z := z) (c := c)
-    (R := 7/4) (δ := 1/4) (M := B + (n:ℝ)*Real.log 14)
-    (by positivity) (by norm_num) (fun w _ => (hga w).differentiableAt.differentiableWithinAt) hnz
-    (fun w hw => by
-      have h := hquot w (closedBall_subset_closedBall (by norm_num : (7/4:ℝ)≤15/8) (ball_subset_closedBall hw))
-      rw [Real.exp_add, Real.exp_nat_mul, Real.exp_log (by norm_num : 0<(14:ℝ))]
-      calc _ ≤ _ := h
-        _ ≤ (Real.exp B * ((7/4:ℝ)^n * ‖g c‖)) / (1/8:ℝ)^n := by gcongr
-        _ = _ := by
-          have heq : (14:ℝ)^n * (1/8:ℝ)^n = (7/4:ℝ)^n := by rw [←mul_pow]; norm_num
-          apply (div_eq_iff (by positivity)).2
-          rw [←heq]; ring)
-    (by linarith)
-  have hzS : z ∉ S := fun h => hz ((hS z).1 h).2
-  have hgz := hnz z (mem_ball_iff_norm.mpr (by linarith))
-  have hPz := finiteZeroPolynomial_ne_zero f S z hzS
-  have hld : logDeriv f z = logDeriv P z + logDeriv g z := by
-    have hfg : f = P * g := funext hfac
-    rw [hfg, logDeriv_mul z hPz hgz (finiteZeroPolynomial_analytic f S z).differentiableAt
-      (hga z).differentiableAt]
-  have hterms : logDeriv P z = ∑ w ∈ S, (analyticOrderNatAt f w : ℂ)/(z-w) := by
-    change logDeriv (fun u : ℂ => ∏ w ∈ S, (u-w)^(analyticOrderNatAt f w)) z = _
-    rw [logDeriv_fun_prod (f := fun (w u : ℂ) => (u-w)^(analyticOrderNatAt f w))
-      (fun w hw => pow_ne_zero _ (sub_ne_zero.mpr (by intro eq; apply hzS; simpa [eq] using hw)))
-      (fun w _ => by fun_prop)]
-    apply Finset.sum_congr rfl; intro w _
-    rw [logDeriv_fun_pow (by fun_prop : DifferentiableAt ℂ (fun u : ℂ => u-w) z)]
-    simp [logDeriv_apply, div_eq_mul_inv]
-  rw [hld,hterms,add_sub_cancel_left]
-  push_cast [n] at hbound
-  exact hbound.trans_eq (by ring)
+  refine ⟨logDeriv g, ?_, ?_, ?_⟩
+  · intro z hz
+    exact (hga z).deriv.div (hga z) (hnz z hz)
+  · intro z hzr
+    have hlog14 : 0 ≤ Real.log 14 := Real.log_nonneg (by norm_num)
+    have hbound := norm_logDeriv_le_of_norm_le (f := g) (z := z) (c := c)
+      (R := 7/4) (δ := 1/4) (M := B + (n:ℝ)*Real.log 14)
+      (by positivity) (by norm_num) (fun w _ => (hga w).differentiableAt.differentiableWithinAt) hnz
+      (fun w hw => by
+        have h := hquot w (closedBall_subset_closedBall (by norm_num : (7/4:ℝ)≤15/8) (ball_subset_closedBall hw))
+        rw [Real.exp_add, Real.exp_nat_mul, Real.exp_log (by norm_num : 0<(14:ℝ))]
+        calc _ ≤ _ := h
+          _ ≤ (Real.exp B * ((7/4:ℝ)^n * ‖g c‖)) / (1/8:ℝ)^n := by gcongr
+          _ = _ := by
+            have heq : (14:ℝ)^n * (1/8:ℝ)^n = (7/4:ℝ)^n := by rw [←mul_pow]; norm_num
+            apply (div_eq_iff (by positivity)).2
+            rw [←heq]; ring)
+      (by linarith)
+    push_cast [n] at hbound
+    exact hbound.trans_eq (by ring)
+  · intro z hzball hz
+    have hzS : z ∉ S := fun h => hz ((hS z).1 h).2
+    have hgz := hnz z hzball
+    have hPz := finiteZeroPolynomial_ne_zero f S z hzS
+    have hld : logDeriv f z = logDeriv P z + logDeriv g z := by
+      have hfg : f = P * g := funext hfac
+      rw [hfg, logDeriv_mul z hPz hgz (finiteZeroPolynomial_analytic f S z).differentiableAt
+        (hga z).differentiableAt]
+    have hterms : logDeriv P z = ∑ w ∈ S, (analyticOrderNatAt f w : ℂ)/(z-w) := by
+      change logDeriv (fun u : ℂ => ∏ w ∈ S, (u-w)^(analyticOrderNatAt f w)) z = _
+      rw [logDeriv_fun_prod (f := fun (w u : ℂ) => (u-w)^(analyticOrderNatAt f w))
+        (fun w hw => pow_ne_zero _ (sub_ne_zero.mpr (by intro eq; apply hzS; simpa [eq] using hw)))
+        (fun w _ => by fun_prop)]
+      apply Finset.sum_congr rfl; intro w _
+      rw [logDeriv_fun_pow (by fun_prop : DifferentiableAt ℂ (fun u : ℂ => u-w) z)]
+      simp [logDeriv_apply, div_eq_mul_inv]
+    rw [hld,hterms,add_comm]
+
+/-- Disc version of the local partial-fraction lemma, with the actual multiplicities. The radii
+are dimensionless constants chosen to leave a fixed margin about the half critical strip. -/
+theorem norm_logDeriv_sub_disk_poles {f : ℂ → ℂ} (hf : Differentiable ℂ f)
+    {c z : ℂ} {B : ℝ} (hB : 0 < B) (hc : f c ≠ 0) (hz : f z ≠ 0)
+    (hzr : ‖z-c‖ ≤ 3/2) (S : Finset ℂ)
+    (hS : ∀ w, w ∈ S ↔ w ∈ closedBall c (7/4) ∧ f w = 0)
+    (houter : ∀ w ∈ sphere c (15/8), ‖f w‖ ≤ Real.exp B * ‖f c‖) :
+    ‖logDeriv f z - ∑ w ∈ S, (analyticOrderNatAt f w : ℂ) / (z-w)‖ ≤
+      224 * (B + (∑ w ∈ S, (analyticOrderNatAt f w : ℝ)) * Real.log 14) := by
+  obtain ⟨R,_,hR,heq⟩ := exists_logDeriv_disk_remainder hf hB hc S hS houter
+  rw [heq z (mem_ball_iff_norm.mpr (by linarith)) hz, add_sub_cancel_right]
+  exact hR z hzr
 
 end TruthMines.Core.NumberTheory.Analytic
