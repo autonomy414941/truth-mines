@@ -146,7 +146,8 @@ and of polyconvexity at symmetric matrices (`PCS`) within `SQC`, showing that th
 subcone `SymStrainSRCRegion a b c ∧ 16 a + 4 b + c < 0` (with nonempty interior in `ℝ³`, e.g.
 `(a, b, c) = (3, -20, 30)` on the extreme boundary or `(31, -200, 300)` in the strict interior)
 consists entirely of explicit `O(2)`-invariant homogeneous quartic polynomials in `SQC \ PCS`
-(sharpening [Gammer (`arXiv:2610.35216`, Theorem 1.1)](https://arxiv.org/abs/2610.35216)). -/
+(sharpening the `n = 2` case of
+[Gammer (`arXiv:2610.35216`, Theorem 1.1)](https://arxiv.org/abs/2610.35216)). -/
 def symmetricPolyconvex_and_polyconvexAtSym_symStrainQuartic_iff : Prop :=
   ∀ a b c : ℝ,
     (SymmetricPolyconvex (symStrainQuartic a b c) ↔

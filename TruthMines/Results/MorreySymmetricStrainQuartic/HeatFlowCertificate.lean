@@ -14,23 +14,22 @@ the extreme `SQC` boundary family
 non-convex for `1 / 3 < t < 2 / 3` and convex at the endpoints `t ∈ {1 / 3, 2 / 3}`):
 
 1. **Calibrated periodic vector heat-flow certificate (`t ∈ [1 / 3, 2 / 3]`)**:
-   With the four `O(2)`-invariant Jacobian null Lagrangians
-   - `N₁ = J((Tr E)³, ω)` with polynomial weight `k₁(t) = -(3 / 4) t² (3 t - 2) (3 t - 1)`,
-   - `N₂ = J((Tr E) det E, ω)` with polynomial weight `k₂(t) = -(3 t - 2) (3 t - 1)`,
-   - `N₃ = J((Tr E) q₁, (Tr E) q₂)` with polynomial weight `k₃(t) = (3 t - 1) / 2`,
-   - `N₄ = J(q₁² - q₂², 2 q₁ q₂)` with polynomial weight `k₄(t) = -(3 t - 2) / 8`,
-   `Diss(E_t ∘ symPart) + ∑_{j=1}^4 k_j(t) N_j` is independent of `ω = (X₁₀ - X₀₁) / 2`,
-   `O(2)`-conjugation-invariant, and at diagonal `E = diag(x, y)` decouples into
+   Writing `E = symPart X`, `q₁ = shearDiag X = X₀₀ - X₁₁`, `q₂ = shearOff X = X₀₁ + X₁₀`, and
+   `ω = curlSkew X = X₁₀ - X₀₁`, with the four `O(2)`-invariant Jacobian null-Lagrangian combinations
+   realized by `extremeNullCoeff t` (`HeatFlow.lean`), the calibrated dissipation is independent of
+   the basepoint skew value `ω(X)`, `O(2)`-conjugation-invariant, and under curl-free jet
+   compatibility at diagonal `E = diag(x, y)` decouples into
    `heatFlowDiagBlock t x y a₀ a₂ b₁ + heatFlowDiagBlock t y x b₂ b₀ a₁`, where
-   `heatFlowDiagBlock t x y v₀ v₁ v₂ ≥ 0` via an exact Schur-complement square plus two homogeneous
-   Bernstein polynomials in `(s₁, s₂) = (3 t - 1, 2 - 3 t) ∈ ℝ_{≥ 0}²` (`s₁ + s₂ = 1`) with
-   strictly nonnegative integer coefficients (`heatFlowDiagBlock_nonneg`).
+   `heatFlowDiagBlock t x y v₀ v₁ v₂ ≥ 0` via Schur-complement reduction and homogeneous Bernstein
+   expansions in `(s₁, s₂) = (3 t - 1, 2 - 3 t) ∈ ℝ_{≥ 0}²` (`s₁ + s₂ = 1`) with nonnegative
+   integer coefficients for the six leading entries and discriminants (`heatFlowDiagBlock_nonneg`).
 
-2. **Exact supporting-hyperplane SOS certificate for `Polyconvex (E_t ∘ symPart)` on
+2. **Exact supporting-hyperplane weighted SOS certificate for `Polyconvex (E_t ∘ symPart)` on
    `t ∈ [1 / 2, 2 / 3]` (`polyconvex_extremeLift_subgradient_nonneg`)**:
    With multiplier `μ_t*(X₀) = ((3 t - 1)(3 t - 2) / 2) (Tr X₀)² + ((3 t - 2) / 2) |ζ(X₀)|² ≤ 0`,
    `16 (E_t(π_S(X)) - E_t(π_S(X₀)) - ⟨DE_t(π_S(X₀)), π_S(X - X₀)⟩ - μ_t*(X₀) det(X - X₀))`
-   equals an explicit sum of six nonnegative polynomial squares across all `X, X₀ ∈ ℝ^{2×2}`.
+   decomposes into six nonnegative weighted sum-of-squares polynomial groups across all
+   `X, X₀ ∈ ℝ^{2×2}`.
 -/
 
 @[expose] public section
@@ -253,10 +252,10 @@ theorem heatFlowDiagBlock_nonneg {t : ℝ} (ht₁ : 1 / 3 ≤ t) (ht₂ : t ≤ 
       rw [hx0, hy0, hS22z, zero_mul]
   · exact binQuad_sym_nonneg_of_pos (lt_of_le_of_ne hS11 (Ne.symm hS11z)) hdetS
 
-/-- Kernel-checked six-square polynomial identity proving the Dacorogna supporting-hyperplane
-inequality for `Polyconvex (E_t ∘ symPart)` across all `t ∈ [1 / 2, 2 / 3]` and all
-`X, X₀ ∈ ℝ^{2×2}` (in trace/shear/curl coordinates `tr₀, z₀₁, z₀₂` and increments
-`ht, hz₁, hz₂, hom`). -/
+/-- Kernel-checked weighted sum-of-squares decomposition (with six nonnegative polynomial groups)
+proving the Dacorogna supporting-hyperplane inequality for `Polyconvex (E_t ∘ symPart)` across all
+`t ∈ [1 / 2, 2 / 3]` and all `X, X₀ ∈ ℝ^{2×2}` (in trace/shear/curl coordinates `tr₀, z₀₁, z₀₂` and
+increments `ht, hz₁, hz₂, hom`). -/
 theorem polyconvex_extremeLift_subgradient_nonneg {t : ℝ} (ht₁ : 1 / 2 ≤ t) (ht₂ : t ≤ 2 / 3)
     (tr₀ ht z₀₁ z₀₂ hz₁ hz₂ hom : ℝ) :
     let trX := tr₀ + ht

@@ -87,8 +87,9 @@ blocks on `[1/3, 2/3]`.
   diagonalization on `ℝ^{2×2}_Sym`, and the coordinate-free polynomial classification
   `exists_symStrainQuartic_of_isO2Invariant`.
 - `HeatFlowCertificate.lean`: Exact Bernstein-basis SOS certificate `heatFlowDiagBlock_nonneg` for
-  calibrated periodic heat-flow dissipation on `t ∈ [1/3, 2/3]` and 6-square polyconvexity
-  subgradient identity `polyconvex_extremeLift_subgradient_nonneg` on `t ∈ [1/2, 2/3]`.
+  calibrated periodic heat-flow dissipation on `t ∈ [1/3, 2/3]` and weighted SOS decomposition
+  (with six nonnegative polynomial groups) `polyconvex_extremeLift_subgradient_nonneg` for the
+  polyconvexity supporting-hyperplane inequality on `t ∈ [1/2, 2/3]`.
 - `HeatFlow.lean`: Shared `(A, B, C)` directional-derivative and continuity helpers, `SO(2)`
   equivariance and basepoint-skew independence of the calibrated dissipation of
   `extremeSymStrainQuarticLift t`, diagonal-slice decoupling under curl-free jet compatibility
