@@ -48,32 +48,11 @@ theorem globalRankinSelberg_residue_tendsto_at_one
     Tendsto (fun s : ℂ => (s - 1) * globalRankinSelberg Φ 1 φ₁ φ₂ s) (𝓝[≠] (1 : ℂ))
       (𝓝 ((((Idele.classSlice K).real (ideleShell (mirabolicBaseIdele K)) / (n : ℝ) : ℝ) : ℂ) *
         vecFourier (Fin n) K Φ 0 * normOneInner φ₁ φ₂)) := by
-  let a₀ := mirabolicBaseIdele K
-  have ha₀_ne : Idele.moduleCharacter a₀ ≠ 1 :=
-    (one_lt_mirabolicBaseIdele_moduleCharacter K).ne'
-  obtain ⟨hden1, hden_deriv⟩ := hasDerivAt_mirabolicDenom_one_at_one (K := K) n
-  have h1_sub_ne : (1 - ((Real.exp 1 ^ n : ℝ) : ℂ)⁻¹) ≠ 0 := by
-    have hlt : (Real.exp 1 ^ n)⁻¹ < (1 : ℝ) :=
-      inv_lt_one_of_one_lt₀ (one_lt_pow₀ (Real.one_lt_exp_iff.mpr zero_lt_one) (by omega))
-    intro h0
-    have hre := congrArg Complex.re h0
-    simp only [Complex.sub_re, Complex.one_re, ← Complex.ofReal_inv, Complex.ofReal_re,
-      Complex.zero_re] at hre
-    linarith
-  have hn_ne : (n : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-  have hderiv_ne : (1 - ((Real.exp 1 ^ n : ℝ) : ℂ)⁻¹) * (n : ℂ) ≠ 0 :=
-    mul_ne_zero h1_sub_ne hn_ne
-  have hlim := tendsto_residue_of_quotient_germ
-    (analyticAt_globalRankinSelbergNum hΦ 1 φ₁ φ₂ a₀ 1).continuousAt
-    hden_deriv hden1 hderiv_ne
-    (globalRankinSelberg_eventuallyEq_raw hn hΦ 1 φ₁ φ₂ ha₀_ne 1)
-  change Tendsto _ _ _
-  convert hlim using 2
-  unfold a₀
-  rw [globalRankinSelbergNum_at_one hΦ, Complex.ofReal_div, Complex.ofReal_natCast]
-  generalize he : (1 - ((Real.exp 1 ^ n : ℝ) : ℂ)⁻¹) = c at h1_sub_ne ⊢
-  field_simp [h1_sub_ne, hn_ne]
-
+  simpa only [mul_assoc] using mirabolic_residue_of_numerator hn
+    (analyticAt_globalRankinSelbergNum hΦ 1 φ₁ φ₂ (mirabolicBaseIdele K) 1).continuousAt
+    (v := vecFourier (Fin n) K Φ 0 * normOneInner φ₁ φ₂)
+    (by simpa only [mul_assoc] using globalRankinSelbergNum_at_one hΦ φ₁ φ₂)
+    (globalRankinSelberg_eventuallyEq_raw hn hΦ 1 φ₁ φ₂ (one_lt_mirabolicBaseIdele_moduleCharacter K).ne' 1)
 
 /-- The residue at the opposite boundary point. Its minus sign is the derivative
 of the functional-equation involution, and the original test is evaluated at zero. -/

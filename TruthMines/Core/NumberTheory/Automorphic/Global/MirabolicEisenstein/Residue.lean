@@ -482,6 +482,29 @@ theorem hasDerivAt_mirabolicDenom_one_at_one {K : Type*} [Field K] [NumberField 
     rw [hexp_neg_n]
     simp
 
+/-- Extract the residue of any numerator over the canonical mirabolic denominator.
+Pointwise Eisenstein and globally integrated numerators have the same shell normalization. -/
+theorem mirabolic_residue_of_numerator {n : ℕ} {K : Type*} [Field K] [NumberField K]
+    (hn : 1 ≤ n) {f N : ℂ → ℂ} {v : ℂ} (hN : ContinuousAt N 1)
+    (hval : N 1 = (1 - ((Real.exp 1 ^ n : ℝ) : ℂ)⁻¹) *
+      ((Idele.classSlice K).real (ideleShell (mirabolicBaseIdele K)) : ℂ) * v)
+    (h : f =ᶠ[𝓝[≠] (1 : ℂ)] fun s => N s / mirabolicDenom n 1 (mirabolicBaseIdele K) s) :
+    Tendsto (fun s => (s-1)*f s) (𝓝[≠] (1:ℂ))
+      (𝓝 ((((Idele.classSlice K).real (ideleShell (mirabolicBaseIdele K)) / (n:ℝ) : ℝ) : ℂ) * v)) := by
+  obtain ⟨hD,hD'⟩ := hasDerivAt_mirabolicDenom_one_at_one (K := K) n
+  have hc : (1 - ((Real.exp 1 ^ n : ℝ) : ℂ)⁻¹) ≠ 0 := by
+    have ht := inv_lt_one_of_one_lt₀ (one_lt_pow₀ (Real.one_lt_exp_iff.mpr zero_lt_one)
+      (by omega : n ≠ 0))
+    intro h0
+    have e := congrArg Complex.re h0
+    simp only [Complex.sub_re, Complex.one_re, ← Complex.ofReal_inv, Complex.ofReal_re, Complex.zero_re] at e
+    linarith
+  have hd : (1 - ((Real.exp 1 ^ n : ℝ) : ℂ)⁻¹) * (n:ℂ) ≠ 0 :=
+    mul_ne_zero hc (Nat.cast_ne_zero.mpr (by omega))
+  have ht := tendsto_residue_of_quotient_germ hN hD' hD hd h
+  rw [hval, mul_assoc (1 - ((Real.exp 1 ^ n : ℝ) : ℂ)⁻¹), mul_div_mul_left _ _ hc] at ht
+  simpa only [Complex.ofReal_div,Complex.ofReal_natCast,div_mul_eq_mul_div] using ht
+
 /-- Constant residue formula for the global rank-`n` Mirabolic Eisenstein series at `s = 1`:
 `lim_{s → 1, s ≠ 1} (s - 1) E(g; Φ, 1, s) = (μ(ideleShell a₀) / n) · Φ̂(0)`. -/
 theorem mirabolicEisenstein_residue_tendsto_at_one {n : ℕ} {K : Type*} [Field K] [NumberField K]
@@ -490,35 +513,10 @@ theorem mirabolicEisenstein_residue_tendsto_at_one {n : ℕ} {K : Type*} [Field 
     Tendsto (fun s : ℂ => (s - 1) * mirabolicEisenstein Φ 1 g s) (𝓝[≠] (1 : ℂ))
       (𝓝 ((((Idele.classSlice K).real (ideleShell (mirabolicBaseIdele K)) / (n : ℝ) : ℝ) : ℂ) *
         vecFourier (Fin n) K Φ 0)) := by
-  let a₀ := mirabolicBaseIdele K
-  have ha₀_ne : Idele.moduleCharacter a₀ ≠ 1 :=
-    (one_lt_mirabolicBaseIdele_moduleCharacter K).ne'
-  obtain ⟨hden1, hden_deriv⟩ := hasDerivAt_mirabolicDenom_one_at_one (K := K) n
-  have h1_sub_ne : (1 - ((Real.exp 1 ^ n : ℝ) : ℂ)⁻¹) ≠ 0 := by
-    have hlt : (Real.exp 1 ^ n)⁻¹ < (1 : ℝ) := by
-      refine inv_lt_one_of_one_lt₀ ?_
-      exact one_lt_pow₀ (Real.one_lt_exp_iff.mpr zero_lt_one) (by omega)
-    intro h0
-    have hre := congrArg Complex.re h0
-    simp only [Complex.sub_re, Complex.one_re, ← Complex.ofReal_inv, Complex.ofReal_re,
-      Complex.zero_re] at hre
-    linarith
-  have hn_ne : (n : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-  have hderiv_ne : (1 - ((Real.exp 1 ^ n : ℝ) : ℂ)⁻¹) * (n : ℂ) ≠ 0 :=
-    mul_ne_zero h1_sub_ne hn_ne
-  have hquot := tendsto_residue_of_quotient_germ
-    (f := mirabolicEisenstein Φ 1 g) (analyticAt_mirabolicCompletedNum hΦ 1 g a₀ 1).continuousAt
-    hden_deriv hden1 hderiv_ne (mirabolicEisenstein_eventuallyEq_raw hn hΦ 1 g ha₀_ne 1)
-  rw [mirabolicCompletedNum_one_at_one hΦ g] at hquot
-  have hval_eq :
-      ((1 - ((Real.exp 1 ^ n : ℝ) : ℂ)⁻¹) *
-          ((Idele.classSlice K).real (ideleShell a₀) : ℂ) * vecFourier (Fin n) K Φ 0) /
-        ((1 - ((Real.exp 1 ^ n : ℝ) : ℂ)⁻¹) * (n : ℂ)) =
-      (((Idele.classSlice K).real (ideleShell a₀) / (n : ℝ) : ℝ) : ℂ) *
-        vecFourier (Fin n) K Φ 0 := by
-    rw [Complex.ofReal_div, Complex.ofReal_natCast, mul_assoc (1 - ((Real.exp 1 ^ n : ℝ) : ℂ)⁻¹),
-      mul_div_mul_left _ _ h1_sub_ne, div_mul_eq_mul_div]
-  rwa [hval_eq] at hquot
+  exact mirabolic_residue_of_numerator hn
+    (analyticAt_mirabolicCompletedNum hΦ 1 g (mirabolicBaseIdele K) 1).continuousAt
+    (mirabolicCompletedNum_one_at_one hΦ g)
+    (mirabolicEisenstein_eventuallyEq_raw hn hΦ 1 g (one_lt_mirabolicBaseIdele_moduleCharacter K).ne' 1)
 
 /-- Exact simple pole (`meromorphicOrderAt = -1`) of `mirabolicEisenstein Φ 1 g` at `s = 1`
 with strictly nonvanishing residue whenever `Φ̂(0) ≠ 0`. -/
