@@ -2,13 +2,7 @@ module
 
 public import TruthMines.Core.NumberTheory.Automorphic.Minuscule.Theorem
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.Support
-public import TruthMines.Core.NumberTheory.Arith.Place.RelativeLemmas
-import TruthMines.Core.NumberTheory.Automorphic.RankinSelberg.IwasawaOrbitGeometry
-import Mathlib.Order.Fin.Basic
-public import Mathlib.RingTheory.MvPolynomial.Symmetric.Defs
-public import TruthMines.Core.NumberTheory.Automorphic.Intertwining.Smooth.Parameters
 public import Mathlib.Algebra.MvPolynomial.Funext
-public import Mathlib.LinearAlgebra.Vandermonde
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.CasselmanAlgebra.Factorization
 
 /-! Minuscule Pieri identities and the Schur shape characterization. -/
@@ -19,6 +13,12 @@ set_option autoImplicit false
 noncomputable section
 
 namespace TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical
+
+open Arith Intertwining Whittaker.Exhaustion
+
+variable {K : Type*} [Field K] [NumberField K] {n : ℕ} (v : FinPlace K)
+local notation "Fv" => Place.Completion (Place.fin v)
+local notation "Nv" => inversionUnipotent Fv (Fin.revPerm (n := n))
 
 section
 
@@ -31,13 +31,10 @@ open RankinSelberg
 open LinearAlgebra.GeneralLinear Arith Minuscule Intertwining Whittaker.Exhaustion
 open Whittaker.Genericity
 
-variable {K : Type*} [Field K] [NumberField K] {n : ℕ} (v : FinPlace K)
 variable (α : Fin n → ℂˣ)
-local notation "Fv" => Place.Completion (Place.fin v)
 local notation "π" => (v.uniformizer : Fv)
 local notation "Gv" => FinitePlaceGL n v
 local notation "Kv" => finitePlaceIntegralSubgroup n v
-local notation "Nv" => inversionUnipotent Fv (Fin.revPerm (n := n))
 local notation "O" => Place.subring (Place.fin v)
 local notation "Nint" => inversionUnipotentIntegers v (Fin.revPerm (n := n))
 
@@ -161,10 +158,7 @@ open RankinSelberg
 
 open LinearAlgebra.GeneralLinear Arith Minuscule Intertwining Whittaker.Genericity
 
-variable {K : Type*} [Field K] [NumberField K] {n : ℕ} (v : FinPlace K)
 variable (α : Fin n → ℂˣ)
-local notation "Fv" => Place.Completion (Place.fin v)
-local notation "Nv" => inversionUnipotent Fv (Fin.revPerm (n := n))
 
 def torusHalf (m : Fin n → ℤ) : ℂ :=
   (borelHalfModulus v n (diagonalInBorel (torusUnits v m)) : ℂ)
@@ -276,7 +270,6 @@ section SchurTriangularPart
 
 open scoped BigOperators
 
-variable {n : ℕ}
 
 def schurRows (shape : Fin n → ℕ) : Finset (Fin n) :=
   Finset.univ.filter fun i => 0 < shape i
@@ -410,7 +403,7 @@ section SchurCharacterPart
 
 open scoped BigOperators
 
-variable {n : ℕ} (x : Fin n → ℂ)
+variable (x : Fin n → ℂ)
 
 /-- Uniqueness of the vertical-strip recurrence. -/
 theorem eq_eval_schurTriangular_of_pieri (F : (Fin n → ℕ) → ℂ)
@@ -485,7 +478,7 @@ open TruthMines.Core.NumberTheory.Automorphic.Intertwining.Smooth (descentExpone
 open Matrix
 open scoped BigOperators
 
-variable {n : ℕ} (α : Fin n → ℂˣ)
+variable (α : Fin n → ℂˣ)
 
 def alternantMatrix (m : Fin n → ℤ) : Matrix (Fin n) (Fin n) ℂ :=
   fun i j => (α i : ℂ) ^ m j
@@ -596,7 +589,7 @@ open scoped BigOperators
 
 open Arith Intertwining Whittaker.Genericity Matrix CasselmanAlgebra
 
-variable {n : ℕ} (α : Fin n → ℂˣ)
+variable (α : Fin n → ℂˣ)
 local notation "ev" => MvPolynomial.eval (fun i => (α i : ℂ))
 
 def castShape (p : Fin n → ℕ) (i : Fin n) : ℤ := p i
@@ -716,10 +709,6 @@ theorem schurPolynomial_eq_triangular (s : SchurPartition n) :
     schurPolynomial s = schurTriangular s :=
   mul_left_cancel₀ polynomialAlternant_zero_ne_zero
     ((schurPolynomial_bialternant s).symm.trans (schurTriangular_polynomial_bialternant s))
-
-variable {K : Type*} [Field K] [NumberField K] (v : FinPlace K)
-local notation "Fv" => Place.Completion (Place.fin v)
-local notation "Nv" => inversionUnipotent Fv (Fin.revPerm (n := n))
 
 /-- The actual normalized dominant value satisfies the Schur formula. -/
 theorem normalizedTorusValue_schur_shape (ψ : Nv →* ℂˣ) (hψ : IsConductorZero v ψ)

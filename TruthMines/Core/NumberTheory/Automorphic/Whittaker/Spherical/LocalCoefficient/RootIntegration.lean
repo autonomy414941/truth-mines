@@ -1,13 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import Mathlib.MeasureTheory.Group.Integral
-public import TruthMines.Core.NumberTheory.Arith.Thesis.LocalHaar
-public import TruthMines.Core.NumberTheory.Arith.Thesis.LocalUnitHaar
-public import TruthMines.Core.NumberTheory.Arith.Place.Approx
-public import TruthMines.Core.NumberTheory.Automorphic.Intertwining.ShellVolumes
 public import TruthMines.Core.NumberTheory.Automorphic.Intertwining.SimpleIntegral
-public import Mathlib.MeasureTheory.Integral.Prod
 public import TruthMines.Core.NumberTheory.Arith.Place.RelativeLemmas
 
 /-! # Normalized root integration and radial calibration
@@ -22,12 +16,16 @@ noncomputable section
 
 namespace TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical
 
-section RootIntegrationPart
-
-open Arith Intertwining
+open Arith Arith.Thesis
 
 variable {K : Type*} [Field K] [NumberField K] (v : FinPlace K)
 local notation "Fv" => Place.Completion (Place.fin v)
+local notation "μ" => unitAdditiveHaar v
+local notation "q" => (v.asIdeal.absNorm : ℂ)
+
+section RootIntegrationPart
+
+open Arith Intertwining
 
 section RootHaar
 
@@ -35,7 +33,6 @@ open Set MeasurableSpace MeasureTheory MeasureTheory.Measure
 open scoped ENNReal
 
 open Arith Arith.Thesis
-
 
 theorem additiveHaar_inv_module_inv (f : Fv → ℂ) :
     (∫ x : Fv, ((Place.fin v).moduleCharacter x)⁻¹ • f x⁻¹ ∂unitAdditiveHaar v) =
@@ -88,19 +85,17 @@ open Metric Set MeasureTheory MeasureTheory.Measure
 
 open Arith Intertwining
 
-local notation "μ" => unitAdditiveHaar v
-
-def rootCutoff (m : ℕ) : AddSubgroup Fv where
-  carrier := {x | ‖x‖ ≤ v.step^m}
-  zero_mem' := by simpa using pow_nonneg v.step_pos.le m
-  neg_mem' := fun {x} hx => by simpa only [Set.mem_ofPred_eq,norm_neg] using hx
-  add_mem' := fun {x y} hx hy => (IsUltrametricDist.norm_add_le_max x y).trans (max_le hx hy)
+/-- The underlying additive subgroup of the pinned Mathlib closed root ball. -/
+def rootCutoff (m : ℕ) : AddSubgroup Fv :=
+  (IsUltrametricDist.closedBall_openAddSubgroup Fv (pow_pos v.step_pos m)).toAddSubgroup
 
 theorem rootCutoff_eq_ball (m : ℕ) :
-    (rootCutoff v m : Set Fv) = closedBall 0 (v.step^m) := by
-  ext x
-  simp only [mem_closedBall,dist_zero_right]
-  rfl
+    (rootCutoff v m : Set Fv) = closedBall 0 (v.step^m) := rfl
+
+theorem mem_rootCutoff_iff (m : ℕ) (x : Fv) :
+    x ∈ rootCutoff v m ↔ ‖x‖ ≤ v.step^m := by
+  change x ∈ (rootCutoff v m : Set Fv) ↔ _
+  rw [rootCutoff_eq_ball, mem_closedBall, dist_zero_right]
 
 theorem rootCutoff_measurable (m : ℕ) : MeasurableSet (rootCutoff v m : Set Fv) := by
   rw [rootCutoff_eq_ball]
@@ -112,14 +107,14 @@ theorem rootCutoff_compact (m : ℕ) : IsCompact (rootCutoff v m : Set Fv) := by
 
 theorem rootCutoff_mono : Monotone (rootCutoff v) := by
   intro i j hij x hx
-  change ‖x‖ ≤ v.step^i at hx
-  exact hx.trans ((pow_right_strictMono₀ v.one_lt_step).monotone hij)
+  exact (mem_rootCutoff_iff v j x).2 <|
+    ((mem_rootCutoff_iff v i x).1 hx).trans ((pow_right_strictMono₀ v.one_lt_step).monotone hij)
 
 theorem rootCutoff_sdiff_eq_cell (m : ℕ) :
     (rootCutoff v (m+1) : Set Fv) \ (rootCutoff v m : Set Fv) = simpleRootCell v (m+1) := by
   have H : StrictMono (fun i : ℕ => v.step^i) := pow_right_strictMono₀ v.one_lt_step
   ext x
-  change (‖x‖ ≤ v.step^(m+1) ∧ ¬ ‖x‖ ≤ v.step^m) ↔ _
+  simp only [Set.mem_sdiff, SetLike.mem_coe, mem_rootCutoff_iff]
   rw [simpleRootCell,mem_sphere,dist_zero_right]
   refine ⟨?_,fun h => ⟨h.le,h ▸ (H (Nat.lt_succ_self m)).not_ge⟩⟩
   rintro ⟨hx,hx'⟩
@@ -145,7 +140,8 @@ private theorem integral_rootCutoff_zero (χ : Multiplicative (Place.Completion 
     _ = (∫ _x : Fv in (rootCutoff v 0 : Set Fv), (1 : ℂ) ∂unitAdditiveHaar v) := by
       apply setIntegral_congr_fun hmeas
       intro x hx
-      change ‖x‖ ≤ v.step^0 at hx
+      change x ∈ rootCutoff v 0 at hx
+      rw [mem_rootCutoff_iff v 0 x] at hx
       rw [pow_zero] at hx
       simp [charVal,hO x hx]
     _ = 1 := by
@@ -155,7 +151,7 @@ private theorem integral_rootCutoff_zero (χ : Multiplicative (Place.Completion 
 private theorem integral_rootCutoff_positive (χ : Multiplicative (Place.Completion (Place.fin v)) →* ℂˣ) {a : Fv} (ha : ‖a‖ ≤ v.step)
     (hχ : χ (Multiplicative.ofAdd a) ≠ 1) (m : ℕ) (hm : 1 ≤ m) :
     (∫ x in (rootCutoff v m : Set Fv), charVal v χ x ∂μ) = 0 := by
-  have ham : a ∈ rootCutoff v m := rootCutoff_mono v hm (by change ‖a‖≤v.step^1; simpa using ha)
+  have ham : a ∈ rootCutoff v m := rootCutoff_mono v hm ((mem_rootCutoff_iff v 1 a).2 (by simpa using ha))
   exact additiveHaar_character_integral_eq_zero v χ (rootCutoff v m)
     (rootCutoff_measurable v m) ham hχ
 
@@ -185,9 +181,6 @@ section RootWeight
 open Matrix Metric Set MeasureTheory MeasureTheory.Measure
 
 open Arith Intertwining
-
-local notation "μ" => unitAdditiveHaar v
-local notation "q" => (v.asIdeal.absNorm : ℂ)
 
 open scoped Classical in
 def radialWeight (r : ℂ) (χ : Multiplicative Fv →* ℂˣ) (x : Fv) : ℂ :=
@@ -246,7 +239,6 @@ open scoped Classical
 
 open Arith
 
-local notation "μ" => unitAdditiveHaar v
 local notation "B" => (fun m : ℕ => (rootCutoff v m : Set Fv))
 
 def rootWindow (y t : Fv) : ℂ := (B 0).indicator (fun _ => (1 : ℂ)) (t-y)
@@ -351,10 +343,7 @@ section RadialCalibrationPart
 
 open Arith Intertwining
 
-variable {K : Type*} [Field K] [NumberField K] {n : ℕ} (v : FinPlace K)
-local notation "Fv" => Place.Completion (Place.fin v)
-local notation "μ" => unitAdditiveHaar v
-local notation "q" => (v.asIdeal.absNorm : ℂ)
+variable {n : ℕ}
 
 section RawWeight
 
@@ -362,7 +351,6 @@ open Set Metric MeasureTheory MeasureTheory.Measure Topology
 open scoped ENNReal NNReal Classical
 
 open Arith Intertwining
-
 
 def simpleRawWeight (r : ℂ) : Fv → ℂ :=
   Function.extend (Units.val : Fvˣ → Fv)
@@ -435,7 +423,7 @@ theorem simpleRawWeight_cutoff_integrable {n : ℕ} {i j : Fin n} (α : Fin n �
           simpa only [Units.val_inv_eq_inv_val,v.ord_inv,neg_neg] using v.norm_eq a⁻¹
         have hlow : 0 ≤ v.ord a := (v.ord_nonneg_iff a).mpr hxnorm
         have hhigh : v.ord a ≤ (m:ℤ) := by
-          change ‖x⁻¹‖ ≤ v.step^m at hwin
+          rw [mem_rootCutoff_iff v m x⁻¹] at hwin
           apply (zpow_right_strictMono₀ v.one_lt_step).le_iff_le.mp
           simpa only [← hinv,zpow_natCast] using hwin
         rw [Set.indicator_of_mem hO, hka]
@@ -453,16 +441,16 @@ theorem simpleRawWeight_cutoff_integrable {n : ℕ} {i j : Fin n} (α : Fin n �
 
 end RawWeight
 
+variable (α : Fin n → ℂˣ) {i j : Fin n}
+local notation "r" => ((α i : ℂ)/(α j : ℂ))
+local notation "B" => (fun m : ℕ => (rootCutoff v m : Set Fv))
+
 section CutoffInversion
 
 open Matrix Set Metric Topology MeasureTheory MeasureTheory.Measure
 open scoped Classical
 
 open Arith Intertwining
-
-variable (α : Fin n → ℂˣ) {i j : Fin n}
-local notation "r" => ((α i : ℂ)/(α j : ℂ))
-local notation "B" => (fun m : ℕ => (rootCutoff v m : Set Fv))
 
 private def radialCutoffTest (r₀ : ℂ) (χ : Multiplicative Fv →* ℂˣ) (m : ℕ) : Fv → ℂ :=
   (B m).indicator (fun y =>
@@ -541,9 +529,6 @@ open Matrix Metric Set MeasureTheory MeasureTheory.Measure
 
 open Arith Intertwining
 
-variable (α : Fin n → ℂˣ) {i j : Fin n}
-local notation "r" => ((α i : ℂ)/(α j : ℂ))
-
 private theorem cutoff_zero_eq_kernel (h : IsSimpleRoot i j)
     (χ : Multiplicative Fv →* ℂˣ)
     (hO : ∀ y : Fv, ‖y‖ ≤ 1 → χ (Multiplicative.ofAdd y) = 1) (x : Fv) :
@@ -582,11 +567,11 @@ theorem integral_radialWeight_integers (h : IsSimpleRoot i j) (hr : ‖r‖<1)
     (∫ x in closedBall (0 : Fv) 1, radialWeight v r χ x ∂μ) = (1 - q⁻¹)/(1-r) := by
   classical
   let f := simpleIntertwiningKernel v α h 1
-  let B := ball (0 : Fv) 1
-  have hB : MeasurableSet B := measurableSet_ball
+  let U := ball (0 : Fv) 1
+  have hB : MeasurableSet U := measurableSet_ball
   have hIf : Integrable f μ := simpleIntertwiningKernel_integrable_one v α h hr
   have hi : (∫ x in closedBall (0 : Fv) 1, radialWeight v r χ x ∂μ) =
-      ∫ x in Bᶜ, f x ∂μ := by
+      ∫ x in Uᶜ, f x ∂μ := by
     have H := integral_invCutoff_eq_radial v r χ 0
     change (∫ x, simpleRawWeight v r x *
         (rootCutoff v 0 : Set Fv).indicator (charVal v χ) x⁻¹ ∂μ) =
@@ -595,17 +580,17 @@ theorem integral_radialWeight_integers (h : IsSimpleRoot i j) (hr : ‖r‖<1)
       rw [rootCutoff_eq_ball, pow_zero]
     rw [← hC, ← H, ← integral_indicator hB.compl]
     exact integral_congr_ae (Filter.Eventually.of_forall (cutoff_zero_eq_kernel v α h χ hO))
-  have hk : (∫ x in B, f x ∂μ) = q⁻¹ := by
+  have hk : (∫ x in U, f x ∂μ) = q⁻¹ := by
     calc
-      _ = ∫ _x : Fv in B, (1:ℂ) ∂μ := by
+      _ = ∫ _x : Fv in U, (1:ℂ) ∂μ := by
         apply setIntegral_congr_fun hB
         intro x hx
         change simpleIntertwiningKernel v α h 1 x = 1
         apply simpleIntertwiningKernel_integral v α h x
-        exact (by simpa [B,mem_ball,dist_zero_right] using hx : ‖x‖ < 1).le
+        exact (by simpa [U,mem_ball,dist_zero_right] using hx : ‖x‖ < 1).le
       _ = _ := by
-        simp [integral_const,B,measureReal_def,unitAdditiveHaar_openBall_one]
-  have hC : (∫ x in Bᶜ, f x ∂μ) =
+        simp [integral_const,U,measureReal_def,unitAdditiveHaar_openBall_one]
+  have hC : (∫ x in Uᶜ, f x ∂μ) =
       gindikinKarpelevichFactor v r - q⁻¹ := by
     rw [setIntegral_compl hB hIf,hk]
     exact congrArg (·-q⁻¹) (simpleIntertwiningKernel_integral_one v α h hr)
@@ -625,10 +610,6 @@ open Matrix Set Metric Topology MeasureTheory MeasureTheory.Measure
 open scoped Classical
 
 open Arith Intertwining
-
-variable (α : Fin n → ℂˣ) {i j : Fin n}
-local notation "r" => ((α i : ℂ)/(α j : ℂ))
-local notation "B" => (fun m : ℕ => (rootCutoff v m : Set Fv))
 
 theorem integral_radial_cutoff (h : IsSimpleRoot i j) (hr : ‖r‖<1)
     (χ : Multiplicative Fv →* ℂˣ) (hc : Continuous (charVal v χ))

@@ -2,16 +2,7 @@ module
 
 public import TruthMines.Core.NumberTheory.Automorphic.Intertwining.Smooth.Parameters
 public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import Mathlib.Order.Interval.Finset.Fin
-public import Mathlib.Analysis.Complex.Polynomial.Basic
-public import Mathlib.Algebra.Polynomial.Reverse
-public import TruthMines.Core.NumberTheory.Automorphic.PrincipalSeries
-public import Mathlib.GroupTheory.Perm.Sign
-public import Mathlib.Tactic.LinearCombination
-import TruthMines.Core.NumberTheory.Automorphic.Intertwining.SimpleRoots
-import TruthMines.Core.NumberTheory.Automorphic.Intertwining.Smooth.RootLevels
-public import Mathlib.Algebra.Polynomial.BigOperators
+import TruthMines.Core.Algebra.IntegerPowerProducts
 
 /-! The dominance cone, Laurent lines, and spherical factorization. -/
 
@@ -181,11 +172,8 @@ theorem ray_rev_add (i : Fin n) : descentExponents i + descentExponents i.rev = 
 private theorem zpow_sum_finset {T : Type*} (S : Finset T) (e : T → ℤ)
     {t : ℂ} (ht : t ≠ 0) : t^(∑ i ∈ S, e i) = ∏ i ∈ S, t^e i := by
   let u := Units.mk0 t ht
-  have he : (zpowersHom ℂˣ u) (Multiplicative.ofAdd (∑ i ∈ S, e i)) =
-      ∏ i ∈ S, (zpowersHom ℂˣ u) (Multiplicative.ofAdd (e i)) := by
-    rw [ofAdd_sum,map_prod]
-  simpa only [map_prod,zpowersHom_apply,toAdd_ofAdd,Units.coeHom_apply,Units.val_zpow_eq_zpow_val,
-    u,Units.val_mk0] using congrArg (Units.coeHom ℂ) he
+  simpa only [map_prod, Units.coeHom_apply, Units.val_zpow_eq_zpow_val, u, Units.val_mk0] using
+    congrArg (Units.coeHom ℂ) (TruthMines.Core.Algebra.zpow_sum_units S u e)
 
 def monomialValue (e : Exponent n) (a : Fin n → ℂ) : ℂ := ∏ i, a i ^ e i
 

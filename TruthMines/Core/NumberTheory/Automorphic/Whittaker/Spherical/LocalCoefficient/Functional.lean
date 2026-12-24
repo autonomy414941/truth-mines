@@ -2,14 +2,9 @@
 module
 
 public import TruthMines.Core.NumberTheory.Automorphic.Intertwining.Smooth.RootExpansion
-public import TruthMines.Core.NumberTheory.Automorphic.Intertwining.Smooth.Standard
-public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.UnipotentLevels
-public import TruthMines.Core.NumberTheory.Automorphic.Intertwining.InversionHaarProduct
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.Support
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.LocalCoefficient.RootIntegration
-import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.StableJacquet
-
 
 /-! # The simple-root local functional equation
 
@@ -24,13 +19,20 @@ namespace TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical
 
 open RankinSelberg
 
-open Arith Intertwining
+open LinearAlgebra.GeneralLinear Arith Intertwining
 
 variable {K : Type*} [Field K] [NumberField K] {n : ℕ} (v : FinPlace K)
 local notation "Fv" => Place.Completion (Place.fin v)
 local notation "InvN" => inversionUnipotent Fv
 local notation "InvInt" => inversionUnipotentIntegers v
 local notation "haarN" => inversionUnipotentHaar v
+local notation "L" => (Fin.revPerm (n := n))
+local notation "Nv" => InvN L
+local notation "Nint" => InvInt L
+local notation "Gv" => FinitePlaceGL n v
+local notation "O" => Place.subring (Place.fin v)
+local notation "w₀" => Gn.perm Fv L
+local notation "q" => (v.asIdeal.absNorm : ℂ)
 
 section SimpleCell
 
@@ -90,9 +92,7 @@ private theorem upperUnipotentRoot_val_mul {i j : Fin n} (h : i < j) (x y : F) :
 end Algebra
 
 variable (α : Fin n → ℂˣ)
-local notation "Gv" => FinitePlaceGL n v
 local notation "Vπ" => UnramifiedPrincipalSeriesSpace v α
-local notation "w₀" => Gn.perm Fv (Fin.revPerm (n := n))
 
 /-- The simple-root shift in longest-cell coordinates. -/
 theorem fullSimpleKernel_longest_chart {i j : Fin n} (h : IsSimpleRoot i j)
@@ -123,12 +123,7 @@ open LinearAlgebra.GeneralLinear Arith Intertwining Intertwining.Smooth Whittake
 open Whittaker.HaarIntegral Whittaker.Witness
 
 variable (α : Fin n → ℂˣ)
-local notation "Gv" => FinitePlaceGL n v
 local notation "Vπ" => UnramifiedPrincipalSeriesSpace v α
-local notation "L" => (Fin.revPerm (n := n))
-local notation "Nv" => InvN L
-local notation "w₀" => Gn.perm Fv L
-local notation "O" => Place.subring (Place.fin v)
 
 def removeSimple (i j : Fin n) : Equiv.Perm (Fin n) := Equiv.swap i j * L
 
@@ -271,10 +266,6 @@ open Matrix
 
 open LinearAlgebra.GeneralLinear Arith Intertwining Whittaker.Exhaustion Whittaker.Genericity
 
-local notation "L" => (Fin.revPerm (n := n))
-local notation "Nv" => InvN L
-local notation "Nint" => InvInt L
-local notation "O" => Place.subring (Place.fin v)
 local notation "π" => (v.uniformizer : Fv)
 
 theorem upperUnipotentRoot_mem_integral_iff {i j : Fin n} (h : i < j) (x : Fv) :
@@ -312,7 +303,8 @@ private theorem contraction_simpleRoot {i j : Fin n} (h : IsSimpleRoot i j) (x :
 theorem upperUnipotentRoot_mem_level_iff {i j : Fin n} (h : IsSimpleRoot i j)
     (t : Fv) (m : ℕ) :
     upperUnipotentRoot h.lt t ∈ unipotentLevel v m ↔ t ∈ rootCutoff v m := by
-  change contraction v m (upperUnipotentRoot h.lt t) ∈ Nint ↔ ‖t‖ ≤ v.step^m
+  rw [mem_rootCutoff_iff v m t]
+  change contraction v m (upperUnipotentRoot h.lt t) ∈ Nint ↔ _
   rw [contraction_simpleRoot v h t m,upperUnipotentRoot_mem_integral_iff,norm_mul,norm_pow]
   rw [uniformizer_norm v,inv_pow,inv_mul_le_iff₀ (pow_pos v.step_pos _),mul_one]
 
@@ -345,9 +337,6 @@ open LinearAlgebra.GeneralLinear Arith Intertwining Intertwining.Smooth Whittake
 open Whittaker.HaarIntegral Whittaker.Witness
 
 variable (α : Fin n → ℂˣ) {i j : Fin n}
-local notation "L" => (Fin.revPerm (n := n))
-local notation "Nv" => InvN L
-local notation "Nint" => InvInt L
 local notation "Vπ" => UnramifiedPrincipalSeriesSpace v α
 local notation "s" => Equiv.swap i j
 local notation "r" => ((α i : ℂ)/(α j : ℂ))
@@ -424,12 +413,7 @@ open LinearAlgebra.GeneralLinear Arith Intertwining Intertwining.Smooth Whittake
 open Whittaker.Genericity Whittaker.Witness
 
 variable (α : Fin n → ℂˣ) {i j : Fin n}
-local notation "L" => (Fin.revPerm (n := n))
-local notation "Nv" => InvN L
-local notation "O" => Place.subring (Place.fin v)
-local notation "w₀" => Gn.perm Fv L
 local notation "μ" => unitAdditiveHaar v
-local notation "q" => (v.asIdeal.absNorm : ℂ)
 local notation "r" => ((α i : ℂ)/(α j : ℂ))
 
 def simpleRootToLongest {a b : Fin n} (h : IsSimpleRoot a b) : Multiplicative Fv →* Nv :=
@@ -480,8 +464,8 @@ theorem simpleSeed_cutoff_integral (h : IsSimpleRoot i j) (hr : ‖r‖<1)
           (if t-x⁻¹∈O ∧ z∈OOld then 1 else 0) at hk
       rw [hk,show R x = q^v.ord a*r^(-v.ord a) from simpleRawWeight_unit v r a]
       have he : t-x⁻¹ ∈ O ↔ t-x⁻¹ ∈ (rootCutoff v 0 : Set Fv) := by
-        change t-x⁻¹ ∈ O ↔ ‖t-x⁻¹‖≤v.step^0
-        rw [pow_zero]
+        change t-x⁻¹ ∈ O ↔ t-x⁻¹ ∈ rootCutoff v 0
+        rw [mem_rootCutoff_iff v 0 (t-x⁻¹),pow_zero]
         exact Local.mem_integers
       by_cases hh : t-x⁻¹ ∈ O
       · rw [ite_eq_left ⟨hh,hz⟩,rootWindow,Set.indicator_of_mem (he.mp hh)]
@@ -557,9 +541,6 @@ open LinearAlgebra.GeneralLinear Arith Intertwining Intertwining.Smooth Whittake
 open Whittaker.Witness
 
 variable (α : Fin n → ℂˣ) {i j : Fin n}
-local notation "L" => (Fin.revPerm (n := n))
-local notation "Nv" => InvN L
-local notation "q" => (v.asIdeal.absNorm : ℂ)
 local notation "r" => ((α i : ℂ)/(α j : ℂ))
 local notation "s" => Equiv.swap i j
 

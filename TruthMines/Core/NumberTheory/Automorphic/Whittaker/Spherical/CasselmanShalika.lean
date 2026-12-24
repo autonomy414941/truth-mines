@@ -1,19 +1,11 @@
 module
 
-public import Mathlib.LinearAlgebra.Matrix.Block
-public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.PrincipalSeries
-public import TruthMines.Core.NumberTheory.Automorphic.Minuscule.IntegralMatrix
 import TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.IntegralGroupVolume
-import TruthMines.Core.NumberTheory.Automorphic.RankinSelberg.IwasawaOrbitGeometry
 import TruthMines.Core.NumberTheory.Arith.Place.ValuationProducts
 import TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.UnipotentCoordinates
-import TruthMines.Core.NumberTheory.Automorphic.Whittaker.BruhatRanks
+public import TruthMines.Core.NumberTheory.Automorphic.FlagReindexing
 import TruthMines.Core.LinearAlgebra.Unitriangular.Determinant
-public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.CasselmanAlgebra.Factorization
 public import TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.TrailingBlock
-public import TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.GLMeasureBridge
-public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.StableJacquet
-public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.Support
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.SchurShape
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.LocalCoefficient.Functional
 public import TruthMines.Core.NumberTheory.Automorphic.Intertwining.Smooth.JointRationality
@@ -29,7 +21,16 @@ noncomputable section
 
 namespace TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical
 
-section
+open LinearAlgebra.GeneralLinear Arith Intertwining Whittaker.Exhaustion
+
+variable {K : Type*} [Field K] [NumberField K] {n : ℕ} (v : FinPlace K)
+local notation "Fv" => Place.Completion (Place.fin v)
+local notation "Gv" => FinitePlaceGL n v
+local notation "Kv" => finitePlaceIntegralSubgroup n v
+local notation "O" => Place.subring (Place.fin v)
+local notation "L" => (Fin.revPerm (n := n))
+local notation "Nv" => inversionUnipotent Fv L
+local notation "w₀" => Gn.perm Fv L
 
 section TailMinorsPart
 
@@ -38,52 +39,29 @@ open scoped BigOperators
 
 open LinearAlgebra.GeneralLinear Arith Intertwining Whittaker.Exhaustion
 
-variable {K : Type*} [Field K] [NumberField K] {n r : ℕ} (v : FinPlace K)
-local notation "Fv" => Place.Completion (Place.fin v)
-local notation "Gv" => FinitePlaceGL n v
-local notation "Kv" => finitePlaceIntegralSubgroup n v
+variable {r : ℕ}
 local notation "Bv" => upperBorel (F := Fv) n
-local notation "O" => Place.subring (Place.fin v)
-local notation "L" => (Fin.revPerm (n := n))
-local notation "Nv" => inversionUnipotent Fv L
-local notation "w₀" => Gn.perm Fv L
 
 /-- The last rows in descending order, so the longest permutation sends
 them directly to the first rows in order. -/
-def tailRow (hr : r ≤ n) (i : Fin r) : Fin n := (Fin.castLE hr i).rev
+def tailRow (hr : r ≤ n) (i : Fin r) : Fin n :=
+  ((RealWhittaker.revPrefixEquiv hr) i).val
 
-private theorem tailRow_injective (hr : r ≤ n) : Function.Injective (tailRow hr) := by
-  intro a b h
-  have he := congrArg Fin.val h
-  have ha := a.isLt
-  have hb := b.isLt
-  simp only [tailRow, Fin.val_rev, Fin.val_castLE] at he
-  exact Fin.ext (by omega)
+private theorem tailRow_apply (hr : r ≤ n) (i : Fin r) :
+    tailRow hr i = (Fin.castLE hr i).rev := rfl
 
 private theorem tailRow_lt (hr : r ≤ n) {a b : Fin r} (h : a < b) : tailRow hr b < tailRow hr a := by
   have ha := a.isLt
   have hb := b.isLt
-  simp only [Fin.lt_def, tailRow, Fin.val_rev, Fin.val_castLE] at h ⊢
+  simp only [Fin.lt_def, tailRow_apply, Fin.val_rev, Fin.val_castLE] at h ⊢
   omega
 
 theorem tailSubmatrix_borel_mul (hr : r ≤ n) (b : Bv) (g : Gv) (cols : Fin r → Fin n) :
     (b.val*g).val.submatrix (tailRow hr) cols =
     b.val.val.submatrix (tailRow hr) (tailRow hr) * g.val.submatrix (tailRow hr) cols := by
-  let e' (i : Fin r) : RankInvariance.Tail n (n-r) :=
-    ⟨tailRow hr i, by
-      simp only [tailRow, Fin.val_rev, Fin.val_castLE]
-      have hi := i.isLt
-      omega⟩
-  let e : Fin r ≃ RankInvariance.Tail n (n-r) := Equiv.ofBijective e' ⟨by
-    intro i j h
-    exact tailRow_injective hr (congrArg Subtype.val h), by
-    intro t
-    have ht := t.property
-    have hn := t.val.isLt
-    let j : Fin r := ⟨n-1-t.val.val, by omega⟩
-    refine ⟨j, Subtype.ext (Fin.ext ?_)⟩
-    simp only [e', tailRow, Fin.val_rev, Fin.val_castLE, j]
-    omega⟩
+  let e : Fin r ≃ RankInvariance.Tail n (n-r) :=
+    (RealWhittaker.revPrefixEquiv hr).trans
+      (Equiv.subtypeEquivRight (RealWhittaker.mem_revPrefix_iff_tail hr))
   have he := RankInvariance.submatrix_tail_mul_upper_left b.val.val g.val
     (fun _ _ hij => b.property.1 hij) (n-r) cols
   have he' := congrArg (fun A : Matrix (RankInvariance.Tail n (n-r)) (Fin r) Fv =>
@@ -116,7 +94,7 @@ theorem longest_tail_submatrix (hr : r ≤ n) (u : Nv) (cols : Fin r → Fin n) 
       u.val.val.submatrix (Fin.castLE hr) cols := by
   ext i j
   simp only [Units.val_mul, Matrix.submatrix_apply, Gn.perm_mul, Fin.revPerm_symm,
-    tailRow, Fin.revPerm_apply, Fin.rev_rev]
+    tailRow_apply, Fin.revPerm_apply, Fin.rev_rev]
 
 private theorem determinant_unipotent_head (hr : r ≤ n) (u : Nv) :
     (u.val.val.submatrix (Fin.castLE hr) (Fin.castLE hr)).det = 1 :=
@@ -231,15 +209,7 @@ open scoped BigOperators
 open LinearAlgebra.GeneralLinear Arith Intertwining Whittaker.Exhaustion Whittaker.Support
 open Whittaker.Spherical.CasselmanAlgebra
 
-variable {K : Type*} [Field K] [NumberField K] {n : ℕ} (v : FinPlace K)
-local notation "Fv" => Place.Completion (Place.fin v)
-local notation "Gv" => FinitePlaceGL n v
 local notation "Bv" => finitePlaceBorel n v
-local notation "Kv" => finitePlaceIntegralSubgroup n v
-local notation "O" => Place.subring (Place.fin v)
-local notation "L" => (Fin.revPerm (n := n))
-local notation "Nv" => inversionUnipotent Fv L
-local notation "w₀" => Gn.perm Fv L
 
 def bOrders (b : Bv) : Exponent n := fun i => v.ord (upperBorelDiagonal n b i)
 
@@ -287,29 +257,20 @@ private theorem tail_sum_eq_filter (e : Exponent n) (j : Fin n) :
   classical
   let R := n-j.val
   let hR : R ≤ n := Nat.sub_le _ _
-  have hJ := j.isLt
-  change (∑ t : Fin R,e (tailRow hR t)) = _
-  apply Finset.sum_bij (fun t _ => tailRow hR t)
-  · intro t _
-    have ht := t.isLt
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Fin.lt_def, not_lt,
-      tailRow, Fin.val_rev, Fin.val_castLE]
-    dsimp only [R] at ht
+  have he : RealWhittaker.revPrefix n R = Finset.univ.filter (fun i : Fin n => ¬ i<j) := by
+    ext i
+    rw [RealWhittaker.mem_revPrefix_iff_tail hR]
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, not_lt, Fin.le_def]
+    have hj := j.isLt
+    dsimp only [R]
     omega
-  · intro i _ k _ he
-    have hh := congrArg Fin.val he
-    have hi := i.isLt
-    have hk := k.isLt
-    simp only [tailRow, Fin.val_rev, Fin.val_castLE] at hh
-    exact Fin.ext (by omega)
-  · intro i hi
-    have hI := i.isLt
-    have hb : j.val ≤ i.val := by simpa using (Finset.mem_filter.mp hi).2
-    let t : Fin R := ⟨n-1-i.val,by dsimp [R]; omega⟩
-    refine ⟨t,Finset.mem_univ _,Fin.ext ?_⟩
-    simp only [tailRow, Fin.val_rev, Fin.val_castLE, t]
-    omega
-  · intro _ _; rfl
+  change (∑ t : Fin R, e (tailRow hR t)) = _
+  calc
+    _ = ∑ i : ↥(RealWhittaker.revPrefix n R), e i.val :=
+      Fintype.sum_equiv (RealWhittaker.revPrefixEquiv hR) _ _ (fun _ => rfl)
+    _ = ∑ i ∈ RealWhittaker.revPrefix n R, e i :=
+      Finset.sum_coe_sort _ _
+    _ = _ := by rw [he]
 
 theorem iwasawaOrders_positiveCone (u : Nv) : PositiveCone (iwasawaOrders v (w₀*u.val)) := by
   let g := w₀*u.val
@@ -381,13 +342,10 @@ theorem sphericalValue_trivial_eq_one_of_zero_orders (g : Gv)
 
 end IwasawaExponentsPart
 
-end
-
 section
 
 open Filter Matrix Set Topology _root_.MeasureTheory
 open TruthMines.Core.NumberTheory.Automorphic.Whittaker.StableJacquet TruthMines.Core.NumberTheory.Automorphic.Whittaker.UniformJacquet
-
 
 open LinearAlgebra.GeneralLinear Arith Intertwining Whittaker.Exhaustion Whittaker.Genericity
 open Whittaker.Support Whittaker.Spherical.CasselmanAlgebra
@@ -426,13 +384,6 @@ private theorem integral_eq_sum_over_finite_fibers
     rw [integrable_indicator_iff (hm e)]
     exact hW.mono_set Set.inter_subset_left
 
-variable {K : Type*} [Field K] [NumberField K] {n : ℕ} (v : FinPlace K)
-local notation "Fv" => Place.Completion (Place.fin v)
-local notation "Gv" => FinitePlaceGL n v
-local notation "Kv" => finitePlaceIntegralSubgroup n v
-local notation "L" => (Fin.revPerm (n := n))
-local notation "Nv" => inversionUnipotent Fv L
-local notation "w₀" => Gn.perm Fv L
 local notation "μ" => inversionUnipotentHaar v L
 
 private theorem spherical_family_common_level :
@@ -520,15 +471,9 @@ section
 open Matrix Set Topology
 open scoped BigOperators
 
-
 open RankinSelberg
 
 open LinearAlgebra.GeneralLinear Arith Intertwining Whittaker.Genericity Whittaker.Support
-
-variable {K : Type*} [Field K] [NumberField K] {n : ℕ} (v : FinPlace K)
-local notation "Fv" => Place.Completion (Place.fin v)
-local notation "Gv" => FinitePlaceGL n v
-local notation "Nv" => inversionUnipotent Fv (Fin.revPerm (n := n))
 
 def centralMonomial (α : Fin n → ℂˣ) (z : ℤ) : ℂ :=
   ∏ i, (α i : ℂ)^z
@@ -614,15 +559,11 @@ section
 
 open Matrix Set Topology
 
-
 open RankinSelberg
 
 open LinearAlgebra.GeneralLinear Arith Intertwining Whittaker.Genericity
 open Whittaker.Spherical.CasselmanAlgebra
 
-variable {K : Type*} [Field K] [NumberField K] {n : ℕ} (v : FinPlace K)
-local notation "Fv" => Place.Completion (Place.fin v)
-local notation "Nv" => inversionUnipotent Fv (Fin.revPerm (n := n))
 local notation "q" => (v.asIdeal.absNorm : ℂ)
 
 /-- The Euler product dictated by the open-cell Haar normalization.
@@ -742,7 +683,7 @@ theorem casselmanShalika (α : Fin n → ℂˣ) (ψ : Nv →* ℂˣ) (hψ : IsCo
     have hshift := normalizedTorusValue_uniform_shift v α ψ hψ.smoothGeneric
       (castShape (shiftedPartition m hm).val) (centralShift m)
     rw [castShape_shiftedPartition_add m hm,
-      normalizedTorusValue_schur_shape α v ψ hψ (shiftedPartition m hm),
+      normalizedTorusValue_schur_shape v α ψ hψ (shiftedPartition m hm),
       normalizedTorusValue_zero v α ψ hψ.smoothGeneric,
       sphericalWhittaker_at_one v α ψ hψ] at hshift
     rw [hshift]

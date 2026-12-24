@@ -1,7 +1,6 @@
 module
 
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.PrincipalSeries
-public import TruthMines.Core.NumberTheory.Automorphic.LocalTopology
 
 /-! Stable and uniform Jacquet integration. Compact cutoffs stabilize to the
 open-cell Haar-normalized Whittaker functional; this is not whole-group absolute integrability. -/
