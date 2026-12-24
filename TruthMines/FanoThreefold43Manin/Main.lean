@@ -1,11 +1,8 @@
-module
-
-public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-public import TruthMines.FanoThreefold43Manin.Torsor
+import TruthMines.FanoThreefold43Manin.Torsor
 import TruthMines.FanoThreefold43Manin.PeyreConstant
 import TruthMines.FanoThreefold43Manin.ThinFibers
 import TruthMines.FanoThreefold43Manin.ZariskiComplement
+import TruthMines.FanoThreefold43Manin.ConeAssembly
 
 /-!
 # Thin-Set Manin–Peyre Asymptotic and Zariski-Open Peyre Excess for Smooth Fano Threefold No. 4-3
@@ -40,7 +37,7 @@ This module proves:
 open Filter
 open scoped Topology
 
-@[expose] public noncomputable section
+noncomputable section
 
 namespace TruthMines.FanoThreefold43Manin
 
@@ -55,8 +52,8 @@ thin Lehmann–Sengupta–Tanimoto exceptional set satisfies
 theorem fano43_thin_manin_peyre_error :
     ∃ C : ℝ, 0 < C ∧ ∀ B : ℝ, 3 ≤ B →
       |((thinComplementBoundedHeight B).ncard : ℝ) - peyreConstant * B * (Real.log B) ^ 3| ≤
-        C * B * (Real.log B) ^ 2 * (Real.log (Real.log B)) ^ 2 := by
-  sorry
+        C * B * (Real.log B) ^ 2 * (Real.log (Real.log B)) ^ 2 :=
+  fano43_thin_manin_peyre_error_impl
 
 private lemma tendsto_log_log_sq_div_log :
     Tendsto (fun B : ℝ => (Real.log (Real.log B)) ^ 2 / Real.log B) atTop (𝓝 0) := by
