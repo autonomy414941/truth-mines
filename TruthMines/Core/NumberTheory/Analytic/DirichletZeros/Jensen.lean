@@ -27,6 +27,22 @@ noncomputable def dirichletZeroCenter (t : ℝ) : ℂ := 2 + t * I
 @[simp] theorem dirichletZeroCenter_im (t : ℝ) : (dirichletZeroCenter t).im = t := by
   simp [dirichletZeroCenter]
 
+/-- Elementary growth on the outer circle, valid also on its entire closed disc. -/
+theorem dirichlet_jensen_disc_growth {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N)
+    (t : ℝ) {w : ℂ} (hd : ‖w - dirichletZeroCenter t‖ ≤ 15 / 8) :
+    ‖poleFreeLFunction χ w‖ ≤ 24 * N * (|t|+5)^2 := by
+  have hN : (1 : ℝ) ≤ N := by exact_mod_cast NeZero.pos N
+  have hr := (abs_le.mp ((Complex.abs_re_le_norm (w - dirichletZeroCenter t)).trans hd)).1
+  rw [Complex.sub_re, dirichletZeroCenter_re] at hr
+  have hσ : 1 / 8 ≤ w.re := by linarith
+  have hc : ‖dirichletZeroCenter t‖ ≤ 2 + |t| := by
+    simpa using Complex.norm_le_abs_re_add_abs_im (dirichletZeroCenter t)
+  have hw1 : ‖w‖ + 1 ≤ |t| + 5 := by linarith [norm_le_norm_add_norm_sub' w (dirichletZeroCenter t)]
+  calc ‖poleFreeLFunction χ w‖ ≤ 24 * N * (‖w‖ + 1) ^ 2 := by
+          apply norm_poleFreeLFunction_le_of_re χ (by linarith) (by linarith)
+          nlinarith [mul_le_mul_of_nonneg_left hσ (by positivity : 0 ≤ 24 * (N : ℝ))]
+    _ ≤ _ := by gcongr
+
 /-- Explicit Jensen bound at every height and every modulus, retaining multiplicities. -/
 theorem dirichlet_jensen_local_mass {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N)
     (t : ℝ) :
@@ -49,16 +65,7 @@ theorem dirichlet_jensen_local_mass {N : ℕ} [NeZero N] (χ : DirichletCharacte
       have hd : ‖w - dirichletZeroCenter t‖ ≤ 15 / 8 := by
         simpa only [mem_closedBall_iff_norm, abs_of_pos (by norm_num : (0 : ℝ) < 15 / 8)] using
           (sphere_subset_closedBall hw)
-      have hr := (abs_le.mp ((Complex.abs_re_le_norm (w - dirichletZeroCenter t)).trans hd)).1
-      rw [Complex.sub_re, dirichletZeroCenter_re] at hr
-      have hσ : 1 / 8 ≤ w.re := by linarith
-      have hc : ‖dirichletZeroCenter t‖ ≤ 2 + |t| := by
-        simpa using Complex.norm_le_abs_re_add_abs_im (dirichletZeroCenter t)
-      have hw1 : ‖w‖ + 1 ≤ |t| + 5 := by linarith [norm_le_norm_add_norm_sub' w (dirichletZeroCenter t)]
-      calc ‖poleFreeLFunction χ w‖ ≤ 24 * N * (‖w‖ + 1) ^ 2 := by
-              apply norm_poleFreeLFunction_le_of_re χ (by linarith) (by linarith)
-              nlinarith [mul_le_mul_of_nonneg_left hσ (by positivity : 0 ≤ 24 * (N : ℝ))]
-        _ ≤ _ := by gcongr)
+      exact dirichlet_jensen_disc_growth χ t hd)
   have hratio : 24 * (N : ℝ) * (|t| + 5) ^ 2 / ‖poleFreeLFunction χ (dirichletZeroCenter t)‖
       ≤ 48 * N * (|t| + 5) ^ 2 := by
     apply (div_le_iff₀ (norm_pos_iff.mpr hne)).2

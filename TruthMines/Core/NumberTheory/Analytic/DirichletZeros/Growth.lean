@@ -6,6 +6,7 @@ import Mathlib.Analysis.MellinTransform
 import Mathlib.MeasureTheory.Function.Floor
 import Mathlib.NumberTheory.LSeries.SumCoeff
 import Mathlib.NumberTheory.LSeries.Dirichlet
+import Mathlib.NumberTheory.LSeries.Nonvanishing
 import Mathlib.NumberTheory.LSeries.HurwitzZetaValues
 
 /-!
@@ -35,6 +36,18 @@ theorem differentiable_poleFreeLFunction {N : ℕ} [NeZero N] (χ : DirichletCha
   split_ifs with h
   · exact differentiable_LFunctionTrivChar₁ N
   · exact differentiable_LFunction h
+
+/-- The entire pole-removed function has no zero on the closed half-plane of absolute
+convergence including its boundary. -/
+theorem poleFreeLFunction_ne_zero_of_one_le_re {N : ℕ} [NeZero N]
+    (χ : DirichletCharacter ℂ N) {s : ℂ} (hs : 1 ≤ s.re) : poleFreeLFunction χ s ≠ 0 := by
+  unfold poleFreeLFunction
+  split_ifs with h
+  · rcases eq_or_ne s 1 with rfl | h1
+    · exact LFunctionTrivChar₁_apply_one_ne_zero N
+    · rw [LFunctionTrivChar₁, Function.update_of_ne h1]
+      exact mul_ne_zero (sub_ne_zero.mpr h1) (LFunction_ne_zero_of_one_le_re _ (.inr h1) hs)
+  · exact LFunction_ne_zero_of_one_le_re χ (.inl h) hs
 
 /-! ## Growth in the half-plane `Re s > 0` -/
 

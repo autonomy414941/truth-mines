@@ -32,10 +32,11 @@ private theorem windowTail_summable : Summable windowTail := by
 
 private theorem windowTail_nonneg (k : ℤ) : 0 ≤ windowTail k := by unfold windowTail; positivity
 
-private noncomputable def windowSize (N : ℕ) (t : ℝ) : ℝ :=
+/-- Explicit logarithmic scale of the local Jensen bound. -/
+noncomputable def dirichletWindowLog (N : ℕ) (t : ℝ) : ℝ :=
   Real.log (48 * N * (|t| + 5)^2)
 
-private theorem windowSize_one_le (N : ℕ) [NeZero N] (t : ℝ) : 1 ≤ windowSize N t := by
+theorem dirichletWindowLog_one_le (N : ℕ) [NeZero N] (t : ℝ) : 1 ≤ dirichletWindowLog N t := by
   have hN : (1 : ℝ) ≤ N := by exact_mod_cast NeZero.pos N
   have h : (3 : ℝ) ≤ 48 * N * (|t| + 5)^2 := by
     calc (3 : ℝ) ≤ 48 * 1 * 5 ^ 2 := by norm_num
@@ -43,8 +44,8 @@ private theorem windowSize_one_le (N : ℕ) [NeZero N] (t : ℝ) : 1 ≤ windowS
   apply (Real.le_log_iff_exp_le (by linarith : 0 < 48 * (N : ℝ) * (|t|+5)^2)).2
   exact Real.exp_one_lt_three.le.trans h
 
-private theorem windowSize_shift (N : ℕ) [NeZero N] (t : ℝ) (k : ℤ) :
-    windowSize N (t+k) ≤ 5 * windowSize N t * (|(k : ℝ)|+1)^(1/2 : ℝ) := by
+private theorem dirichletWindowLog_shift (N : ℕ) [NeZero N] (t : ℝ) (k : ℤ) :
+    dirichletWindowLog N (t+k) ≤ 5 * dirichletWindowLog N t * (|(k : ℝ)|+1)^(1/2 : ℝ) := by
   let x : ℝ := |(k : ℝ)|+1
   have hx : 1 ≤ x := by dsimp [x]; linarith [abs_nonneg (k : ℝ)]
   have hxp : 0 < x := by linarith
@@ -52,31 +53,31 @@ private theorem windowSize_shift (N : ℕ) [NeZero N] (t : ℝ) (k : ℤ) :
   have ht : 0 < |t|+5 := by linarith [abs_nonneg t]
   have hshift : |t+k|+5 ≤ (|t|+5)*x := by
     dsimp [x]; nlinarith [abs_add_le t (k : ℝ), abs_nonneg (k : ℝ), mul_nonneg (abs_nonneg t) (abs_nonneg (k : ℝ))]
-  have hl : windowSize N (t+k) ≤ windowSize N t + 2*Real.log x := by
-    unfold windowSize
+  have hl : dirichletWindowLog N (t+k) ≤ dirichletWindowLog N t + 2*Real.log x := by
+    unfold dirichletWindowLog
     calc Real.log (48 * N * (|t+k|+5)^2) ≤ Real.log (48 * N * ((|t|+5)*x)^2) := by
           apply Real.log_le_log (by positivity); gcongr
       _ = _ := by
         rw [mul_pow, ← mul_assoc, Real.log_mul (by positivity) (by positivity), Real.log_pow]; ring
   have hs : 1 ≤ x^(1/2 : ℝ) := Real.one_le_rpow hx (by norm_num)
   have hlog := Real.log_le_rpow_div hxp.le (by norm_num : (0 : ℝ) < 1/2)
-  have hW := windowSize_one_le N t
-  change _ ≤ 5 * windowSize N t * x^(1/2 : ℝ)
+  have hW := dirichletWindowLog_one_le N t
+  change _ ≤ 5 * dirichletWindowLog N t * x^(1/2 : ℝ)
   nlinarith [mul_nonneg (sub_nonneg.mpr hW) (show 0 ≤ x^(1/2:ℝ) by positivity),
-    mul_nonneg (sub_nonneg.mpr hs) (show 0 ≤ windowSize N t by linarith)]
+    mul_nonneg (sub_nonneg.mpr hs) (show 0 ≤ dirichletWindowLog N t by linarith)]
 
 private theorem zeroWeight_bin {N : ℕ} [NeZero N] {χ : DirichletCharacter ℂ N}
     (hχ : IsPrimitive χ) (t : ℝ) (k : ℤ) (S : Finset ℂ)
     (hS : ∀ z ∈ S, 0 < z.re ∧ z.re < 1 ∧ (k : ℝ) ≤ z.im-t ∧ z.im-t < k+1) :
     (∑ z ∈ S, (analyticOrderNatAt (poleFreeLFunction χ) z : ℝ) / (1 + (z.im-t)^2)) ≤
-      (80 / Real.log (30/29) * windowSize N t) * windowTail k := by
+      (80 / Real.log (30/29) * dirichletWindowLog N t) * windowTail k := by
   let x : ℝ := |(k : ℝ)|+1
   have hx : 0 < x := by dsimp [x]; positivity
   have hd : 0 < Real.log (30/29 : ℝ) := Real.log_pos (by norm_num)
   have hl := dirichlet_local_zero_count_explicit hχ (t+k) S (fun z hz => by
     obtain ⟨hr,hr',hlo,hhi⟩ := hS z hz
     exact ⟨hr,hr', abs_le.mpr ⟨by linarith, by linarith⟩⟩)
-  change _ ≤ 2 * (windowSize N (t+k) / _) at hl
+  change _ ≤ 2 * (dirichletWindowLog N (t+k) / _) at hl
   have hweight (z) (hz : z ∈ S) : x^2 ≤ 8*(1+(z.im-t)^2) := by
     obtain ⟨_,_,hlo,hhi⟩ := hS z hz
     have hka : |(k : ℝ)| ≤ |z.im-t|+1 :=
@@ -93,22 +94,22 @@ private theorem zeroWeight_bin {N : ℕ} [NeZero N] {χ : DirichletCharacter ℂ
       gcongr
       rw [← one_div]; exact (div_le_div_iff₀ (by positivity) (by positivity)).mpr (by linarith [hweight z hz])
     _ = (∑ z ∈ S, (analyticOrderNatAt (poleFreeLFunction χ) z : ℝ)) * (8/x^2) := (Finset.sum_mul ..).symm
-    _ ≤ (2 * ((5 * windowSize N t * x^(1/2:ℝ)) / Real.log (30/29))) * (8/x^2) := by
-        gcongr; exact hl.trans (by gcongr; exact windowSize_shift N t k)
+    _ ≤ (2 * ((5 * dirichletWindowLog N t * x^(1/2:ℝ)) / Real.log (30/29))) * (8/x^2) := by
+        gcongr; exact hl.trans (by gcongr; exact dirichletWindowLog_shift N t k)
     _ = _ := by
       change _ = _ * (1 / x^(3/2:ℝ))
       field_simp [hd.ne', (ne_of_gt hx), (Real.rpow_pos_of_pos hx (3/2:ℝ)).ne']
-      linear_combination 80 * windowSize N t * hp
+      linear_combination 80 * dirichletWindowLog N t * hp
 
 private theorem finite_zeroWeight_bound {N : ℕ} [NeZero N] {χ : DirichletCharacter ℂ N}
     (hχ : IsPrimitive χ) (t : ℝ) (S : Finset ℂ) (hS : ∀ z ∈ S, 0 < z.re ∧ z.re < 1) :
     (∑ z ∈ S, (analyticOrderNatAt (poleFreeLFunction χ) z : ℝ) / (1 + (z.im-t)^2)) ≤
-      (80 / Real.log (30/29) * windowSize N t) * ∑' k, windowTail k := by
+      (80 / Real.log (30/29) * dirichletWindowLog N t) * ∑' k, windowTail k := by
   classical
   let bin (z : ℂ) : ℤ := ⌊z.im-t⌋
   have hbin : ∀ z ∈ S, bin z ∈ S.image bin := fun _ => Finset.mem_image_of_mem bin
   rw [← Finset.sum_fiberwise_of_maps_to hbin]
-  calc _ ≤ ∑ k ∈ S.image bin, (80 / Real.log (30/29) * windowSize N t) * windowTail k := by
+  calc _ ≤ ∑ k ∈ S.image bin, (80 / Real.log (30/29) * dirichletWindowLog N t) * windowTail k := by
           apply Finset.sum_le_sum; intro k _
           apply zeroWeight_bin hχ
           intro z hz
@@ -120,7 +121,7 @@ private theorem finite_zeroWeight_bound {N : ℕ} [NeZero N] {χ : DirichletChar
           exact ⟨(hS z hz).1,(hS z hz).2,h0,h1⟩
     _ = _ * ∑ k ∈ S.image bin, windowTail k := (Finset.mul_sum ..).symm
     _ ≤ _ := by
-      have hw := windowSize_one_le N t
+      have hw := dirichletWindowLog_one_le N t
       have hd : 0 ≤ Real.log (30/29 : ℝ) := Real.log_nonneg (by norm_num)
       gcongr; exact windowTail_summable.sum_le_tsum _ (fun k _ => windowTail_nonneg k)
 
@@ -137,7 +138,7 @@ theorem dirichletNontrivialZeroOrder_eq_poleFree {N : ℕ} [NeZero N]
     (χ : DirichletCharacter ℂ N) {z : ℂ} (h0 : 0 < z.re) (h1 : z.re < 1) :
     dirichletNontrivialZeroOrder χ z = analyticOrderNatAt (poleFreeLFunction χ) z := by
   classical
-  simp only [dirichletNontrivialZeroOrder, if_pos (And.intro h0 h1)]
+  simp only [dirichletNontrivialZeroOrder, ite_eq_left (And.intro h0 h1)]
   by_cases hχ : χ = 1
   · subst χ
     have hzne : z ≠ 1 := by rintro rfl; simp at h1
@@ -155,8 +156,8 @@ theorem dirichletNontrivialZeroOrder_eq_poleFree {N : ℕ} [NeZero N]
       ha.analyticOrderAt_eq_zero.mpr (sub_ne_zero.mpr hzne),zero_add]
   · simp [poleFreeLFunction,hχ]
 
-private theorem windowSize_le_log {N : ℕ} [NeZero N] (t : ℝ) :
-    windowSize N t ≤ 12 * Real.log ((N : ℝ) * (|t|+2)) := by
+theorem dirichletWindowLog_le_log {N : ℕ} [NeZero N] (t : ℝ) :
+    dirichletWindowLog N t ≤ 12 * Real.log ((N : ℝ) * (|t|+2)) := by
   have hN : (1 : ℝ) ≤ N := by exact_mod_cast NeZero.pos N
   let Y : ℝ := N * (|t|+2)
   have hY : 2 ≤ Y := by
@@ -192,7 +193,7 @@ theorem davenport_weighted_zero_estimate :
   let f (z : ℂ) := (dirichletNontrivialZeroOrder χ z : ℝ) / (1 + (z.im-t)^2)
   have hf : 0 ≤ f := fun z => by dsimp [f]; positivity
   have hfinite (S : Finset ℂ) : ∑ z ∈ S, f z ≤
-      (80 / Real.log (30/29) * windowSize N t) * ∑' k, windowTail k := by
+      (80 / Real.log (30/29) * dirichletWindowLog N t) * ∑' k, windowTail k := by
     let T := S.filter fun z => 0 < z.re ∧ z.re < 1
     have h1 : (∑ z ∈ S, f z) = ∑ z ∈ T, f z := by
       symm; apply Finset.sum_subset (Finset.filter_subset _ _)
@@ -210,7 +211,7 @@ theorem davenport_weighted_zero_estimate :
     apply one_le_mul_of_one_le_of_one_le (by exact_mod_cast NeZero.pos N) (by linarith [abs_nonneg t])
   calc _ ≤ (80 / Real.log (30/29) * (12 * Real.log ((N : ℝ) * (|t|+2)))) * (1 + ∑' k, windowTail k) := by
           gcongr
-          · exact windowSize_le_log t
+          · exact dirichletWindowLog_le_log t
           · linarith
     _ = _ := by ring
 

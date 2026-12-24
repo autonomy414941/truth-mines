@@ -18,13 +18,15 @@ namespace TruthMines.Core.NumberTheory.Analytic
 
 open Complex DirichletCharacter MeromorphicOn Metric Set
 
-private theorem divisor_eq_natOrder {f : ℂ → ℂ} {U : Set ℂ} (ha : AnalyticOnNhd ℂ f U)
+/-- On an analytic domain the divisor entry is the natural analytic multiplicity. -/
+theorem analytic_divisor_eq_orderNat {f : ℂ → ℂ} {U : Set ℂ} (ha : AnalyticOnNhd ℂ f U)
     {z : ℂ} (hz : z ∈ U) :
     divisor f U z = (analyticOrderNatAt f z : ℤ) := by
   rw [ha.divisor_apply hz, analyticOrderNatAt]
   cases analyticOrderAt f z using ENat.recTopCoe <;> simp
 
-private theorem sum_orders_le_disc {f : ℂ → ℂ} (hf : Differentiable ℂ f)
+/-- Every finite subcollection in a disc is bounded by its full analytic divisor mass. -/
+theorem sum_analyticOrderNat_le_disc {f : ℂ → ℂ} (hf : Differentiable ℂ f)
     (c : ℂ) (r : ℝ) (S : Finset ℂ) (hS : ∀ z ∈ S, z ∈ closedBall c r) :
     (∑ z ∈ S, (analyticOrderNatAt f z : ℤ)) ≤ ∑ᶠ z, divisor f (closedBall c r) z := by
   classical
@@ -35,14 +37,14 @@ private theorem sum_orders_le_disc {f : ℂ → ℂ} (hf : Differentiable ℂ f)
   rw [finsum_eq_finsetSum_of_support_subset (s := S ∪ H.toFinset) (fun z => D z)
     (by intro z hz; exact Finset.mem_union_right _ (H.mem_toFinset.mpr hz))]
   calc ∑ z ∈ S, (analyticOrderNatAt f z : ℤ) = ∑ z ∈ S, D z :=
-          Finset.sum_congr rfl fun z hz => (divisor_eq_natOrder ha (hS z hz)).symm
+          Finset.sum_congr rfl fun z hz => (analytic_divisor_eq_orderNat ha (hS z hz)).symm
     _ ≤ _ := Finset.sum_le_sum_of_subset_of_nonneg Finset.subset_union_left (fun z _ _ => hD z)
 
 private theorem right_window_bound {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N)
     (t : ℝ) (S : Finset ℂ) (hS : ∀ z ∈ S, 1/2 ≤ z.re ∧ z.re ≤ 1 ∧ |z.im-t| ≤ 1) :
     (∑ z ∈ S, (analyticOrderNatAt (poleFreeLFunction χ) z : ℝ)) ≤
       Real.log (48 * N * (|t| + 5)^2) / Real.log (30/29) := by
-  have hi := sum_orders_le_disc (differentiable_poleFreeLFunction χ) (dirichletZeroCenter t)
+  have hi := sum_analyticOrderNat_le_disc (differentiable_poleFreeLFunction χ) (dirichletZeroCenter t)
     (29/16) S (fun z hz => mem_dirichlet_jensen_disk (hS z hz).1 (hS z hz).2.1 (hS z hz).2.2)
   exact (by exact_mod_cast hi : (∑ z ∈ S, (analyticOrderNatAt (poleFreeLFunction χ) z : ℝ)) ≤
     ((∑ᶠ z, divisor (poleFreeLFunction χ) (closedBall (dirichletZeroCenter t) (29/16)) z : ℤ) : ℝ))
