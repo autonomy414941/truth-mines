@@ -113,21 +113,6 @@ theorem resolutionEval_d (X : TopRep ℤ G) (n : ℕ) (a : resolutionX X n)
         ((Fin.succ_lt_succ_iff).2 h₁)]
       rfl
 
-variable {X₁ X₂ Y₁ Y₂ : Type} [TopologicalSpace X₁] [TopologicalSpace X₂]
-    [TopologicalSpace Y₁] [TopologicalSpace Y₂]
-
-def mapCongrHomeomorph (e : X₁ ≃ₜ X₂) (e' : Y₁ ≃ₜ Y₂) :
-    C(X₁,Y₁) ≃ₜ C(X₂,Y₂) where
-  toEquiv := e.continuousMapCongr e'
-  continuous_toFun := by
-    change Continuous fun f : C(X₁,Y₁) =>
-      (⟨e',e'.continuous⟩ : C(Y₁,Y₂)).comp (f.comp ⟨e.symm,e.symm.continuous⟩)
-    exact (continuous_postcomp _).comp (continuous_precomp _)
-  continuous_invFun := by
-    change Continuous fun f : C(X₂,Y₂) =>
-      (⟨e'.symm,e'.symm.continuous⟩ : C(Y₂,Y₁)).comp (f.comp ⟨e,e.continuous⟩)
-    exact (continuous_postcomp _).comp (continuous_precomp _)
-
 def splitTuple (n : ℕ) : (Fin (n+1) → G) ≃ₜ G × (Fin n → G) where
   toFun q := (q 0, fun i => q i.succ)
   invFun q := Fin.cons q.1 q.2
@@ -152,9 +137,9 @@ def resolutionHomeomorph [LocallyCompactSpace G] (X : TopRep ℤ G) :
     letI : Unique (Fin 0 → G) := ⟨⟨fun i => Fin.elim0 i⟩,fun q => funext (fun i => Fin.elim0 i)⟩
     exact Homeomorph.continuousMapOfUnique
   | n+1 =>
-    ((mapCongrHomeomorph (Homeomorph.refl G) (resolutionHomeomorph X n)).trans
+    ((Homeomorph.arrowCongr (Homeomorph.refl G) (resolutionHomeomorph X n)).trans
       (Homeomorph.curry (X := G) (Y := Fin n → G) (Z := X)).symm).trans
-        (mapCongrHomeomorph (splitTuple (G := G) n).symm (Homeomorph.refl X))
+        (Homeomorph.arrowCongr (splitTuple (G := G) n).symm (Homeomorph.refl X))
 
 theorem resolutionHomeomorph_apply [LocallyCompactSpace G] (X : TopRep ℤ G) (n : ℕ)
     (c : resolutionX X n) (q : Fin n → G) :

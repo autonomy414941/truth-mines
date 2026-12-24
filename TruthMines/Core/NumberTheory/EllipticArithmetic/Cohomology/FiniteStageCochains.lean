@@ -164,6 +164,19 @@ def nativeAbsoluteUnitClass {B : Type} [Field B] [CharZero B] (r : Field.absolut
     inferInstanceAs (CompactSpace (AlgebraicClosure B ≃ₐ[B] AlgebraicClosure B))
   exact nativeTwoClass (AbsoluteUnitTop B) r hr (absoluteUnitOrbit B) hd
 
+
+theorem nativeAbsoluteUnitClass_congr {B : Type} [Field B] [CharZero B]
+    (a b : Field.absoluteGaloisGroup B → Field.absoluteGaloisGroup B → AbsoluteUnitTop B)
+    (ha : IsLocallyConstant (fun p : Field.absoluteGaloisGroup B × Field.absoluteGaloisGroup B => a p.1 p.2))
+    (hb : IsLocallyConstant (fun p : Field.absoluteGaloisGroup B × Field.absoluteGaloisGroup B => b p.1 p.2))
+    (hA : ∀ s t u : Field.absoluteGaloisGroup B, (AbsoluteUnitTop B).ρ s (a t u) -
+      a (s*t) u + a s (t*u) - a s t = 0)
+    (hB : ∀ s t u : Field.absoluteGaloisGroup B, (AbsoluteUnitTop B).ρ s (b t u) -
+      b (s*t) u + b s (t*u) - b s t = 0)
+    (hab : a = b) : nativeAbsoluteUnitClass a ha hA = nativeAbsoluteUnitClass b hb hB := by
+  cases hab
+  rfl
+
 end AbsoluteUnits
 
 end
@@ -173,7 +186,7 @@ section
 open CategoryTheory Rep TopRep groupCohomology
 open TruthMines.Core.NumberTheory.EllipticArithmetic.ContinuousCohomology
 open FiniteTuples ContinuousCocycles AbsoluteUnits
-open InflationKernel FixedUnits
+open FixedUnits
 open IntermediateField AlgEquiv
 open scoped Topology
 
@@ -298,7 +311,7 @@ theorem absolute_two_cocycle_finite_stage (r : GA B → GA B → AbsoluteUnitTop
   have hq (s : GA B) : e (q₀ s) = q s := quotient_equiv_is_restriction N s
   have hqSurj : Function.Surjective q :=
     AlgEquiv.restrictNormalHom_surjective (F := B) (K₁ := E) (E := AlgebraicClosure B)
-  let Φ : Additive Eˣ ≃+ fixedA (A := Additive (AlgebraicClosure B)ˣ) N.toSubgroup :=
+  let Φ : Additive Eˣ ≃+ ↥(Representation.invariants ((Rep.ofAlgebraAutOnUnits B (AlgebraicClosure B)).ρ.comp N.toSubgroup.subtype)) :=
     fixedFieldUnitsEquiv N.toSubgroup
   let z (t : Gal(E/B) × Gal(E/B)) : Additive Eˣ :=
     Φ.symm ⟨(fN (inhomToTuple (e.symm t.1) (e.symm t.2))).val,
@@ -424,15 +437,7 @@ theorem absoluteH2_has_finite_stage (x : continuousCohomology 2 (AbsoluteUnitTop
   obtain ⟨r,hr,hd,hx⟩ := nativeTwoClass_surjective (AbsoluteUnitTop B) (absoluteUnitOrbit B) x
   obtain ⟨E,z,hz⟩ := absolute_two_cocycle_finite_stage r hr hd
   have he : inflateStageTwo E z = r := funext fun s => funext fun t => hz s t
-  have hCongr (a b : GA B → GA B → AbsoluteUnitTop B)
-      (ha : IsLocallyConstant (fun p : GA B × GA B => a p.1 p.2))
-      (hb : IsLocallyConstant (fun p : GA B × GA B => b p.1 p.2))
-      (hA : ∀ s t u : GA B, (AbsoluteUnitTop B).ρ s (a t u) - a (s*t) u + a s (t*u) - a s t = 0)
-      (hB : ∀ s t u : GA B, (AbsoluteUnitTop B).ρ s (b t u) - b (s*t) u + b s (t*u) - b s t = 0)
-      (hab : a = b) : nativeAbsoluteUnitClass a ha hA = nativeAbsoluteUnitClass b hb hB := by
-    cases hab
-    rfl
-  exact ⟨E,z,(hCongr (inflateStageTwo E z) r (inflateStageTwo_locallyConstant E z) hr
+  exact ⟨E,z,(nativeAbsoluteUnitClass_congr (inflateStageTwo E z) r (inflateStageTwo_locallyConstant E z) hr
     (inflateStageTwo_cocycle E z) hd he).trans hx⟩
 
 
@@ -444,7 +449,7 @@ section
 
 open CategoryTheory Rep TopRep groupCohomology AlgEquiv
 open FiniteTuples ContinuousCocycles ContinuousBoundaries
-open AbsoluteUnits InflationKernel FixedUnits
+open AbsoluteUnits FixedUnits
 open FiniteTwoCocycles FiniteRepresentation
 
 
@@ -507,10 +512,10 @@ theorem absolute_one_cochain_finite_stage_containing (E : Stage B)
   let q := QuotientGroup.mk' M.toSubgroup
   let p := QuotientGroup.map M.toSubgroup N.toSubgroup (MonoidHom.id _) hMN
   have hp (s : GA B) : p (q s) = QuotientGroup.mk' N.toSubgroup s := rfl
-  let Ψ : Additive Fˣ ≃+ fixedA (A := Additive (AlgebraicClosure B)ˣ) M.toSubgroup :=
+  let Ψ : Additive Fˣ ≃+ ↥(Representation.invariants ((Rep.ofAlgebraAutOnUnits B (AlgebraicClosure B)).ρ.comp M.toSubgroup.subtype)) :=
     fixedFieldUnitsEquiv M.toSubgroup
-  let gM (x : Fin 2 → GA B ⧸ M.toSubgroup) : fixedA
-      (A := Additive (AlgebraicClosure B)ˣ) M.toSubgroup :=
+  let gM (x : Fin 2 → GA B ⧸ M.toSubgroup) :
+      ↥(Representation.invariants ((Rep.ofAlgebraAutOnUnits B (AlgebraicClosure B)).ρ.comp M.toSubgroup.subtype)) :=
     ⟨(g (fun i => p (x i))).val,fun a => (g (fun i => p (x i))).prop ⟨a.val,hMN a.prop⟩⟩
   let a (s : Gal(F/B)) : Additive Fˣ := Ψ.symm (gM (pair (e.symm s)))
   refine ⟨F,hE,a,fun s => ?_⟩
@@ -522,11 +527,13 @@ theorem absolute_one_cochain_finite_stage_containing (E : Stage B)
     rfl
   calc
     finiteStageUnitIncl F (a (stageRestriction F s)) =
-        (gM (pair (e.symm (stageRestriction F s)))).val := by
+        (show Additive (AlgebraicClosure B)ˣ from
+          (gM (pair (e.symm (stageRestriction F s)))).val) := by
       change (Ψ (Ψ.symm _)).val = _
       rw [Ψ.apply_symm_apply]
-    _ = (gM (fun i => q (pair s i))).val := by rw [he,quotient_pair]
-    _ = f (pair s) := by
+    _ = (show Additive (AlgebraicClosure B)ˣ from
+        (gM (fun i => q (pair s i))).val) := by rw [he,quotient_pair]
+    _ = (show Additive (AlgebraicClosure B)ˣ from f (pair s)) := by
       change (g (fun i => p (q (pair s i)))).val = _
       simp only [hp]
       exact hg _

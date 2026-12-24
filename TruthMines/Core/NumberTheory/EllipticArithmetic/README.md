@@ -32,20 +32,24 @@ homogeneous and inhomogeneous formulas, see Neukirch–Schmidt–Wingberg,
 [Cohomology/BrauerDirectLimit.lean](Cohomology/BrauerDirectLimit.lean)
 proves the cohomological Brauer group comparison of Milne,
 [*Class Field Theory*, II Propositions 1.34 and 4.2](https://www.jmilne.org/math/CourseNotes/CFT.pdf),
-for every characteristic-zero field. With the Krull topology on its absolute
+for every characteristic-zero field in universe `Type`. With the Krull topology on its absolute
 Galois group and the discrete topology on algebraic-closure units,
 `relativeBrauerLimitEquiv` identifies Mathlib's native continuous degree-two
 cohomology with the directed limit of the actual finite relative unit
 cohomology groups `H²(Gal(E/B), Eˣ)` over all finite Galois subfields
-of the chosen algebraic closure. The transitions and the canonical map are
-native cohomological inflations. Each finite-stage map is injective
+of the chosen algebraic closure. The transitions are native cohomological inflations and the canonical map
+is induced by explicit continuous cocycle inflation. Each finite-stage map is injective
 (`stageH2Inflation_injective`), and every continuous class has a finite-stage
 representative (`absoluteH2_exists_relative`).
 
 - [Cohomology/FiniteInflation.lean](Cohomology/FiniteInflation.lean)
   and [Cohomology/FieldUnitInflation.lean](Cohomology/FieldUnitInflation.lean)
-  prove native degree-two inflation–restriction for the actual finite Galois
-  field-unit action using Mathlib's Hilbert 90.
+  prove degree-two exactness and injectivity of inflation in Mathlib's
+  existing `groupCohomology.HInfRes` for a representation with vanishing
+  subgroup H¹. The theorem specializes to the actual finite Galois
+  field-unit action using Mathlib's Hilbert 90, with the ordinary
+  `towerH2Inflation` induced by actual field inclusion and automorphism
+  restriction.
 - [Cohomology/ContinuousTwo.lean](Cohomology/ContinuousTwo.lean)
   compares Mathlib's continuous cohomology resolution in degree two with
   continuous cocycles and coboundaries.

@@ -24,7 +24,7 @@ namespace TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology
 section
 
 open CategoryTheory Rep groupCohomology IntermediateField
-open InflationKernel FiniteInflation
+open FiniteInflation
 
 
 namespace FieldTowers
@@ -65,20 +65,60 @@ theorem hilbert90_of_fixedField (N : Subgroup Gal(L/K))
   have hun : u (e n) = (d n).toMul := congrArg (fun m : N => (d m).toMul) (e.symm_apply_apply n)
   exact congrArg Additive.ofMul (hbn.trans hun)
 
+
+/-- Native H¹ of the restricted field-unit representation vanishes. -/
+theorem fixedField_H1_subsingleton (N : Subgroup Gal(L/K)) :
+    Subsingleton (H1 (res N.subtype (Rep.ofAlgebraAutOnUnits K L))) := by
+  let V := res N.subtype (Rep.ofAlgebraAutOnUnits K L)
+  have hzero (x : H1 V) : x = 0 := by
+    induction x using H1_induction_on with
+    | h z =>
+      let d : N → Additive Lˣ := fun n => z n
+      have hz : IsCocycle₁ d := (mem_cocycles₁_iff (A := V) z).1 z.prop
+      obtain ⟨a,ha⟩ := hilbert90_of_fixedField N d hz
+      exact (H1π_eq_zero_iff z).2 ⟨a,funext ha⟩
+  exact ⟨fun x y => (hzero x).trans (hzero y).symm⟩
+
 end FieldTowers
+
+
+section TowerMaps
+
+variable {K E L : Type} [Field K] [Field E] [Field L]
+variable [Algebra K E] [Algebra K L] [Algebra E L] [IsScalarTower K E L]
+variable [IsGalois K E]
+
+/-- Native coefficient inclusion accompanying restriction of automorphisms
+in a Galois field tower. -/
+def towerUnitCoefficient :
+    res (AlgEquiv.restrictNormalHom E : Gal(L/K) →* Gal(E/K))
+      (Rep.ofAlgebraAutOnUnits K E) ⟶ Rep.ofAlgebraAutOnUnits K L := by
+  refine Rep.ofHom ⟨(Units.map (algebraMap E L).toMonoidHom).toAdditive.toIntLinearMap,?_⟩
+  intro s
+  apply LinearMap.ext
+  intro a
+  apply congrArg Additive.ofMul
+  apply Units.ext
+  exact s.restrictNormal_commutes E a.toMul.val
+
+/-- Ordinary inflation on native field-unit degree-two cohomology, using
+the actual field inclusion and automorphism restriction. -/
+abbrev towerH2Inflation :
+    H2 (Rep.ofAlgebraAutOnUnits K E) ⟶ H2 (Rep.ofAlgebraAutOnUnits K L) :=
+  groupCohomology.map (AlgEquiv.restrictNormalHom E) towerUnitCoefficient 2
+
+end TowerMaps
 
 end
 
 section
 
 open CategoryTheory Rep groupCohomology IntermediateField
-open MixedGauge InflationKernel FiniteInflation
+open MixedGauge FiniteInflation
 open FieldTowers
 
 
 namespace FixedUnits
-
-attribute [local instance] FieldTowers.finiteUnitAction
 
 variable {K L : Type} [Field K] [Field L] [Algebra K L]
 variable (N : Subgroup Gal(L/K))
@@ -87,14 +127,16 @@ abbrev FixedField := IntermediateField.fixedField N
 
 /-- The ordinary inclusion of units of the fixed field, in additive notation,
 with range restricted to the actual fixed unit module. -/
-def fixedFieldUnitsMap : Additive (FixedField N)ˣ →+ fixedA (A := Additive Lˣ) N where
+def fixedFieldUnitsMap : Additive (FixedField N)ˣ →+ ↥(Representation.invariants ((Rep.ofAlgebraAutOnUnits K L).ρ.comp N.subtype)) where
   toFun a := ⟨Additive.ofMul (Units.map (algebraMap (FixedField N) L).toMonoidHom a.toMul),by
     intro n
     apply congrArg Additive.ofMul
     apply Units.ext
     change n.val a.toMul.val.val = a.toMul.val.val
     exact (IntermediateField.mem_fixedField_iff N _).1 a.toMul.val.prop n.val n.prop⟩
-  map_zero' := Subtype.ext (congrArg Additive.ofMul (map_one _))
+  map_zero' := by
+    apply Subtype.ext
+    exact congrArg Additive.ofMul ((Units.map (algebraMap (FixedField N) L).toMonoidHom).map_one)
   map_add' x y := Subtype.ext (congrArg Additive.ofMul
     ((Units.map (algebraMap (FixedField N) L).toMonoidHom).map_mul x.toMul y.toMul))
 
@@ -103,7 +145,7 @@ theorem fixedFieldUnitsMap_bijective : Function.Bijective (fixedFieldUnitsMap N)
   · intro a b hab
     have hh : (Units.map (algebraMap (FixedField N) L).toMonoidHom a.toMul) =
         Units.map (algebraMap (FixedField N) L).toMonoidHom b.toMul :=
-      congrArg (fun z : fixedA (A := Additive Lˣ) N => z.val.toMul) hab
+      congrArg (fun z : ↥(Representation.invariants ((Rep.ofAlgebraAutOnUnits K L).ρ.comp N.subtype)) => z.val.toMul) hab
     exact congrArg Additive.ofMul (Units.map_injective (algebraMap (FixedField N) L).injective hh)
   · intro a
     have ha : a.val.toMul.val ∈ FixedField N :=
@@ -116,7 +158,7 @@ theorem fixedFieldUnitsMap_bijective : Function.Bijective (fixedFieldUnitsMap N)
     apply Units.ext
     rfl
 
-abbrev fixedFieldUnitsEquiv : Additive (FixedField N)ˣ ≃+ fixedA (A := Additive Lˣ) N :=
+abbrev fixedFieldUnitsEquiv : Additive (FixedField N)ˣ ≃+ ↥(Representation.invariants ((Rep.ofAlgebraAutOnUnits K L).ρ.comp N.subtype)) :=
   AddEquiv.ofBijective (fixedFieldUnitsMap N) (fixedFieldUnitsMap_bijective N)
 
 section Equivariance
@@ -128,7 +170,7 @@ abbrev fixedFieldGaloisEquiv : Gal(L/K) ⧸ N ≃* Gal(FixedField N/K) :=
 
 theorem fixedFieldUnits_equivariant (q : Gal(L/K) ⧸ N) (b : Additive (FixedField N)ˣ) :
     fixedFieldUnitsEquiv N ((Rep.ofAlgebraAutOnUnits K (FixedField N)).ρ (fixedFieldGaloisEquiv N q) b) =
-      (quotientFixedRep (A := Additive Lˣ) N).ρ q (fixedFieldUnitsEquiv N b) := by
+      ((Rep.ofAlgebraAutOnUnits K L).quotientToInvariants N).ρ q (fixedFieldUnitsEquiv N b) := by
   obtain ⟨g,rfl⟩ := QuotientGroup.mk'_surjective N q
   apply Subtype.ext
   apply congrArg Additive.ofMul
@@ -143,7 +185,7 @@ theorem fixedFieldUnits_equivariant (q : Gal(L/K) ⧸ N) (b : Additive (FixedFie
 fixed-field field-unit module, under Galois correspondence. -/
 def fixedFieldNativeH2Iso :
     H2 (Rep.ofAlgebraAutOnUnits K (FixedField N)) ≅
-      H2 (quotientFixedRep (A := Additive Lˣ) N) :=
+      H2 ((Rep.ofAlgebraAutOnUnits K L).quotientToInvariants N) :=
   groupCohomology.mapIso (fixedFieldGaloisEquiv N).symm (fixedFieldUnitsEquiv N).toIntLinearEquiv
     (by
       intro s
@@ -154,25 +196,37 @@ def fixedFieldNativeH2Iso :
       exact h) 2
 
 
-/-- The native inflation from the actual fixed field. -/
-def fixedFieldInflation :
-    H2 (Rep.ofAlgebraAutOnUnits K (FixedField N)) ⟶
-      H2 (wholeRep (G := Gal(L/K)) (A := Additive Lˣ)) :=
-  (fixedFieldNativeH2Iso N).hom ≫ nativeInflation (A := Additive Lˣ) N
+private theorem fixedFieldInflation_comparison :
+    towerH2Inflation (K := K) (E := FixedField N) (L := L) =
+      (fixedFieldNativeH2Iso N).hom ≫ (HInfRes (Rep.ofAlgebraAutOnUnits K L) N 2).f := by
+  unfold fixedFieldNativeH2Iso groupCohomology.mapIso
+  change groupCohomology.map (AlgEquiv.restrictNormalHom (FixedField N)) towerUnitCoefficient 2 =
+    groupCohomology.map _ _ 2 ≫ groupCohomology.map _ _ 2
+  rw [← groupCohomology.map_comp]
+  apply groupCohomology.map_congr
+  · ext g x
+    exact congrArg (fun s : Gal(FixedField N/K) => (s x).val)
+      (IsGalois.normalAutEquivQuotient_apply N g).symm
+  · ext x
+    rfl
 
 /-- Finite Galois field-unit inflation is injective, and its image is exactly
 the native restriction kernel. Hilbert 90 proves the required vanishing
 for the actual units of the upper field. -/
 theorem finite_field_units_H2_inflation_restriction :
-    Function.Injective (fixedFieldInflation N) ∧
-      Function.Exact (fixedFieldInflation N) (nativeRestriction (A := Additive Lˣ) N) := by
-  obtain ⟨hi, he⟩ := native_H2_inflation_restriction N (hilbert90_of_fixedField N)
+    Function.Injective (towerH2Inflation (K := K) (E := FixedField N) (L := L)) ∧
+      Function.Exact (towerH2Inflation (K := K) (E := FixedField N) (L := L))
+        ((HInfRes (Rep.ofAlgebraAutOnUnits K L) N 2).g) := by
+  obtain ⟨hi, he₀⟩ := native_H2_inflation_restriction
+    (Rep.ofAlgebraAutOnUnits K L) N (fixedField_H1_subsingleton N)
+  have he := (ShortComplex.ShortExact.moduleCat_exact_iff_function_exact _).1 he₀
+  rw [fixedFieldInflation_comparison N]
   have hb := ConcreteCategory.bijective_of_isIso (fixedFieldNativeH2Iso N).hom
   refine ⟨fun x y h => hb.1 (hi h), fun x => ?_⟩
   refine ⟨fun hx => ?_, ?_⟩
   · obtain ⟨y, hy⟩ := (he x).1 hx
     obtain ⟨z, hz⟩ := hb.2 y
-    exact ⟨z, show nativeInflation (A := Additive Lˣ) N ((fixedFieldNativeH2Iso N).hom z) = x by
+    exact ⟨z, show (HInfRes (Rep.ofAlgebraAutOnUnits K L) N 2).f ((fixedFieldNativeH2Iso N).hom z) = x by
       rw [hz, hy]⟩
   · rintro ⟨y, rfl⟩
     exact (he _).2 ⟨(fixedFieldNativeH2Iso N).hom y, rfl⟩

@@ -9,7 +9,7 @@ import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Group
 
 /-!
-# Degree-two inflation–restriction and field units
+# Degree-two inflation–restriction
 
 The degree-two inflation–restriction exact sequence when the subgroup
 H¹ vanishes (Milne, *Class Field Theory*, II, Proposition 1.34), for
@@ -348,97 +348,6 @@ end
 
 section
 
-open CategoryTheory Rep groupCohomology
-open CochainDescent MixedGauge QuotientDescent
-
-
-namespace InflationKernel
-
-variable {G A : Type} [Group G] [AddCommGroup A] [DistribMulAction G A]
-variable (N : Subgroup G) [N.Normal]
-
-def fixedA : AddSubgroup A where
-  carrier := MulAction.fixedPoints N A
-  zero_mem' := fun _ => smul_zero _
-  add_mem' := fun hx hy n => (smul_add _ _ _).trans (congrArg₂ (· + ·) (hx n) (hy n))
-  neg_mem' := fun hx n => (smul_neg _ _).trans (congrArg Neg.neg (hx n))
-
-instance : DistribMulAction (G ⧸ N) (fixedA (A := A) N) where
-  __ := (inferInstance : MulAction (G ⧸ N) (MulAction.fixedPoints N A))
-  smul_zero g := g.induction_on fun u => Subtype.ext (smul_zero u)
-  smul_add g x y := g.induction_on fun u => Subtype.ext (smul_add u x.val y.val)
-
-abbrev wholeRep : Rep ℤ G := Rep.ofDistribMulAction ℤ G A
-
-abbrev subgroupRep : Rep ℤ N := Rep.ofDistribMulAction ℤ N A
-
-abbrev quotientFixedRep : Rep ℤ (G ⧸ N) := Rep.ofDistribMulAction ℤ (G ⧸ N) (fixedA (A := A) N)
-
-def restrictionCoeff : res N.subtype (wholeRep (G := G) (A := A)) ⟶ subgroupRep (A := A) N :=
-  Rep.ofHom ⟨LinearMap.id,fun _ => rfl⟩
-
-def inflationCoeff : res (quotientMap N) (quotientFixedRep (A := A) N) ⟶ wholeRep (G := G) (A := A) :=
-  Rep.ofHom ⟨(fixedA (A := A) N).subtype.toIntLinearMap,fun _ => rfl⟩
-
-abbrev nativeRestriction :
-    H2 (wholeRep (G := G) (A := A)) ⟶ H2 (subgroupRep (A := A) N) :=
-  groupCohomology.map N.subtype (restrictionCoeff (A := A) N) 2
-
-abbrev nativeInflation :
-    H2 (quotientFixedRep (A := A) N) ⟶ H2 (wholeRep (G := G) (A := A)) :=
-  groupCohomology.map (quotientMap N) (inflationCoeff (A := A) N) 2
-
-/-- Ordinary H² inflation reaches every actual restriction-kernel class
-when H¹ of the kernel vanishes. The quotient acts on the true fixed
-module via Mathlib's native quotient action. -/
-theorem native_H2_kernel_le_inflation_range
-    (h90 : ∀ d : N → A, IsCocycle₁ d → IsCoboundary₁ d)
-    (x : H2 (wholeRep (G := G) (A := A))) (hx : nativeRestriction (A := A) N x = 0) :
-    ∃ y : H2 (quotientFixedRep (A := A) N), nativeInflation (A := A) N y = x := by
-  revert hx
-  induction x using H2_induction_on with
-  | _ c =>
-    intro hx
-    let cN := mapCocycles₂ N.subtype (restrictionCoeff (A := A) N) c
-    have hzN : H2π (subgroupRep (A := A) N) cN = 0 :=
-      (H2π_comp_map_apply N.subtype (restrictionCoeff (A := A) N) c).symm.trans hx
-    let cA : G × G → A := c
-    have hcN : IsCoboundary₂ (fun p : N × N => cA (p.1.val,p.2.val)) :=
-      isCoboundary₂_of_mem_coboundaries₂ (k := ℤ) (G := N) (A := A) _
-        ((H2π_eq_zero_iff cN).1 hzN)
-    have hc : IsCocycle₂ cA :=
-      isCocycle₂_of_mem_cocycles₂ (k := ℤ) (G := G) (A := A) _ c.prop
-    obtain ⟨b,d,hd,hFix,hCoc⟩ := relative_H2_kernel_at_cochain N cA hc hcN h90
-    let d₀ (p : (G ⧸ N) × (G ⧸ N)) : fixedA (A := A) N := ⟨d p, fun n => hFix n p.1 p.2⟩
-    have hd₀ : IsCocycle₂ d₀ := by
-      intro g h j
-      obtain ⟨g,rfl⟩ := QuotientGroup.mk'_surjective N g
-      obtain ⟨h,rfl⟩ := QuotientGroup.mk'_surjective N h
-      obtain ⟨j,rfl⟩ := QuotientGroup.mk'_surjective N j
-      apply Subtype.ext
-      exact hCoc g h j
-    let D : cocycles₂ (quotientFixedRep (A := A) N) := cocyclesOfIsCocycle₂ hd₀
-    let iD := mapCocycles₂ (quotientMap N) (inflationCoeff (A := A) N) D
-    have he : H2π (wholeRep (G := G) (A := A)) c =
-        H2π (wholeRep (G := G) (A := A)) iD := by
-      apply (H2π_eq_iff c iD).2
-      have hCb : IsCoboundary₂ (fun p : G × G =>
-          cA p - d (quotientMap N p.1,quotientMap N p.2)) := by
-        refine ⟨b,fun g h => ?_⟩
-        change delta b (g,h) = cA (g,h) - d (quotientMap N g,quotientMap N h)
-        rw [hd]
-        change delta b (g,h) = cA (g,h) - (cA (g,h) - delta b (g,h))
-        abel
-      exact (coboundariesOfIsCoboundary₂ (k := ℤ) (G := G) (A := A) hCb).prop
-    exact ⟨H2π _ D, (H2π_comp_map_apply _ _ D).trans he.symm⟩
-
-
-end InflationKernel
-
-end
-
-section
-
 open groupCohomology CochainDescent MixedGauge
 
 
@@ -526,95 +435,118 @@ end
 section
 
 open CategoryTheory Rep groupCohomology
-open CochainDescent MixedGauge QuotientDescent
-open InflationKernel InflationCochain
-
+open CochainDescent MixedGauge QuotientDescent InflationCochain
 
 namespace FiniteInflation
 
-variable {G A : Type} [Group G] [AddCommGroup A] [DistribMulAction G A]
-variable (N : Subgroup G) [N.Normal]
+variable {k G : Type} [CommRing k] [Group G]
+variable (V : Rep k G) (N : Subgroup G) [N.Normal]
 
-theorem inflation_then_restriction_zero (y : H2 (quotientFixedRep (A := A) N)) :
-    nativeRestriction (A := A) N (nativeInflation (A := A) N y) = 0 := by
-  induction y using H2_induction_on with
-  | _ d =>
-    let f := quotientMap N
-    let iD := mapCocycles₂ f (inflationCoeff (A := A) N) d
-    let rD := mapCocycles₂ N.subtype (restrictionCoeff (A := A) N) iD
-    have hR : H2π (subgroupRep (A := A) N) rD = 0 := by
-      apply (H2π_eq_zero_iff rD).2
-      let D₁ : fixedA (A := A) N := d (1,1)
-      let cb : N × N → A := fun _ => D₁.val
-      have hCB : IsCoboundary₂ cb := by
-        refine ⟨fun _ => D₁.val,fun n m => ?_⟩
-        change n.val • D₁.val - D₁.val + D₁.val = D₁.val
-        have hD : n.val • D₁.val = D₁.val := D₁.prop n
-        rw [hD,sub_self,zero_add]
-      have eqRep : (⇑rD : N × N → A) = cb := by
-        funext p
-        change (d (f p.1.val,f p.2.val)).val = D₁.val
-        rw [show f p.1.val = 1 from (QuotientGroup.eq_one_iff _).2 p.1.prop,
-          show f p.2.val = 1 from (QuotientGroup.eq_one_iff _).2 p.2.prop]
-      rw [eqRep]
-      exact (coboundariesOfIsCoboundary₂ (k := ℤ) hCB).prop
-    calc
-      _ = nativeRestriction (A := A) N (H2π (wholeRep (G := G) (A := A)) iD) :=
-        congrArg (fun z => nativeRestriction (A := A) N z) (H2π_comp_map_apply _ _ d)
-      _ = H2π (subgroupRep (A := A) N) rD := H2π_comp_map_apply _ _ iD
-      _ = _ := hR
+-- Use the underlying action only to apply the abstract cochain lemmas.
+local instance : DistribMulAction G V where
+  smul g a := V.ρ g a
+  one_smul a := congrArg (fun f : Module.End k V => f a) (map_one V.ρ)
+  mul_smul g h a := congrArg (fun f : Module.End k V => f a) (map_mul V.ρ g h)
+  smul_zero g := map_zero (V.ρ g)
+  smul_add g a b := map_add (V.ρ g) a b
 
-theorem native_inflation_eq_zero_iff
-    (h90 : ∀ d : N → A, IsCocycle₁ d → IsCoboundary₁ d)
-    (Y : H2 (quotientFixedRep (A := A) N)) :
-    nativeInflation (A := A) N Y = 0 ↔ Y = 0 := by
+omit [N.Normal] in
+private theorem coboundary_of_h1_zero
+    (h90 : Subsingleton (H1 (res N.subtype V)))
+    (d : N → V) (hd : IsCocycle₁ d) : IsCoboundary₁ d := by
+  let z : cocycles₁ (res N.subtype V) := ⟨d, (mem_cocycles₁_iff (A := res N.subtype V) d).2 hd⟩
+  have hz : H1π (res N.subtype V) z = 0 := h90.elim _ _
+  obtain ⟨a, ha⟩ := (H1π_eq_zero_iff z).1 hz
+  exact ⟨a, fun n => congrFun ha n⟩
+
+private theorem native_H2_kernel_le_inflation_range
+    (h90 : Subsingleton (H1 (res N.subtype V)))
+    (x : H2 V) (hx : (HInfRes V N 2).g x = 0) :
+    ∃ y : H2 (V.quotientToInvariants N), (HInfRes V N 2).f y = x := by
+  revert hx
+  induction x using H2_induction_on with
+  | _ c =>
+    intro hx
+    let cN := mapCocycles₂ N.subtype (𝟙 (res N.subtype V)) c
+    have hzN : H2π (res N.subtype V) cN = 0 :=
+      (H2π_comp_map_apply N.subtype (𝟙 (res N.subtype V)) c).symm.trans hx
+    let cA : G × G → V := c
+    have hcN : IsCoboundary₂ (fun p : N × N => cA (p.1.val,p.2.val)) := by
+      obtain ⟨b, hb⟩ := (H2π_eq_zero_iff cN).1 hzN
+      exact ⟨b, fun n m => congrFun hb (n,m)⟩
+    have hc : IsCocycle₂ cA := (mem_cocycles₂_iff cA).1 c.prop
+    obtain ⟨b,d,hd,hFix,hCoc⟩ := relative_H2_kernel_at_cochain N cA hc hcN
+      (coboundary_of_h1_zero V N h90)
+    let d₀ (p : (G ⧸ N) × (G ⧸ N)) : V.quotientToInvariants N :=
+      ⟨d p, fun n => hFix n p.1 p.2⟩
+    have hd₀ : d₀ ∈ cocycles₂ (V.quotientToInvariants N) := by
+      apply (mem_cocycles₂_iff d₀).2
+      intro g h j
+      obtain ⟨g,rfl⟩ := QuotientGroup.mk'_surjective N g
+      obtain ⟨h,rfl⟩ := QuotientGroup.mk'_surjective N h
+      obtain ⟨j,rfl⟩ := QuotientGroup.mk'_surjective N j
+      apply Subtype.ext
+      exact hCoc g h j
+    let D : cocycles₂ (V.quotientToInvariants N) := ⟨d₀,hd₀⟩
+    let iD := mapCocycles₂ (quotientMap N) (Rep.ofHom (V.ρ.quotientToInvariants_lift N)) D
+    have he : H2π V c = H2π V iD := by
+      apply (H2π_eq_iff c iD).2
+      refine ⟨b,funext (fun p => ?_)⟩
+      rcases p with ⟨g,h⟩
+      change delta b (g,h) = cA (g,h) - d (quotientMap N g,quotientMap N h)
+      rw [hd]
+      change delta b (g,h) = cA (g,h) - (cA (g,h) - delta b (g,h))
+      abel
+    exact ⟨H2π _ D, (H2π_comp_map_apply _ _ D).trans he.symm⟩
+
+private theorem native_inflation_eq_zero_iff
+    (h90 : Subsingleton (H1 (res N.subtype V)))
+    (Y : H2 (V.quotientToInvariants N)) :
+    (HInfRes V N 2).f Y = 0 ↔ Y = 0 := by
   refine ⟨fun h => ?_,?_⟩
   · revert h
     induction Y using H2_induction_on with
     | _ d =>
       intro hi
       let f := quotientMap N
-      let iD := mapCocycles₂ f (inflationCoeff (A := A) N) d
-      have hz : H2π (wholeRep (G := G) (A := A)) iD = 0 :=
+      let iD := mapCocycles₂ f (Rep.ofHom (V.ρ.quotientToInvariants_lift N)) d
+      have hz : H2π V iD = 0 :=
         (H2π_comp_map_apply _ _ d).symm.trans hi
-      let dA (p : (G ⧸ N) × (G ⧸ N)) : A := (d p : fixedA (A := A) N).val
+      let dA (p : (G ⧸ N) × (G ⧸ N)) : V := (d p : V.quotientToInvariants N).val
       have hFix (n : N) (u v : G ⧸ N) : n.val • dA (u,v) = dA (u,v) :=
-        ((d (u,v) : fixedA (A := A) N).prop n)
-      have hc : IsCoboundary₂ (fun p : G × G => dA (f p.1,f p.2)) :=
-        isCoboundary₂_of_mem_coboundaries₂ (k := ℤ) (G := G) (A := A)
-          _ ((H2π_eq_zero_iff iD).1 hz)
-      obtain ⟨b,hb⟩ := hc
-      obtain ⟨u,hU,hD⟩ := descend_coboundary_witness N dA hFix b hb h90
-      let u₀ (q : G ⧸ N) : fixedA (A := A) N := ⟨u q,fun n => hU n q⟩
-      let d₀ : (G ⧸ N) × (G ⧸ N) → fixedA (A := A) N := d
-      have he : IsCoboundary₂ d₀ := by
-        refine ⟨u₀,?_⟩
-        intro g h
-        obtain ⟨g,rfl⟩ := QuotientGroup.mk'_surjective N g
-        obtain ⟨h,rfl⟩ := QuotientGroup.mk'_surjective N h
-        apply Subtype.ext
-        change g • u (f h) - u (f g * f h) + u (f g) = dA (f g,f h)
-        rw [← f.map_mul]
-        exact hD g h
-      exact (H2π_eq_zero_iff d).2 ((coboundariesOfIsCoboundary₂ (k := ℤ) he).prop)
+        ((d (u,v) : V.quotientToInvariants N).prop n)
+      obtain ⟨b,hb⟩ := (H2π_eq_zero_iff iD).1 hz
+      have hb' (g h : G) : delta b (g,h) = dA (f g,f h) := congrFun hb (g,h)
+      obtain ⟨u,hU,hD⟩ := descend_coboundary_witness N dA hFix b hb'
+        (coboundary_of_h1_zero V N h90)
+      let u₀ (q : G ⧸ N) : V.quotientToInvariants N := ⟨u q,fun n => hU n q⟩
+      apply (H2π_eq_zero_iff d).2
+      refine ⟨u₀,funext (fun p => ?_)⟩
+      rcases p with ⟨g,h⟩
+      obtain ⟨g,rfl⟩ := QuotientGroup.mk'_surjective N g
+      obtain ⟨h,rfl⟩ := QuotientGroup.mk'_surjective N h
+      apply Subtype.ext
+      change g • u (f h) - u (f g * f h) + u (f g) = dA (f g,f h)
+      rw [← f.map_mul]
+      exact hD g h
   · rintro rfl
     exact map_zero _
 
-/-- Under the native H¹ vanishing hypothesis, the first nontrivial
-degree-two inflation–restriction sequence is exact and inflation is
-injective. All maps are Mathlib's actual `groupCohomology.map`. -/
+/-- The existing Mathlib inflation–restriction short complex in degree two
+is exact, with injective inflation, under the native degree-one vanishing
+hypothesis. The coefficient representation and both maps are Mathlib's. -/
 theorem native_H2_inflation_restriction
-    (h90 : ∀ d : N → A, IsCocycle₁ d → IsCoboundary₁ d) :
-    Function.Injective (nativeInflation (A := A) N) ∧
-      Function.Exact (nativeInflation (A := A) N) (nativeRestriction (A := A) N) := by
-  refine ⟨fun x y h => ?_,fun x => ?_⟩
+    (h90 : Subsingleton (H1 (res N.subtype V))) :
+    Function.Injective (HInfRes V N 2).f ∧ (HInfRes V N 2).Exact := by
+  refine ⟨fun x y h => ?_,?_⟩
   · apply sub_eq_zero.mp
-    apply (native_inflation_eq_zero_iff N h90 (x-y)).1
+    apply (native_inflation_eq_zero_iff V N h90 (x-y)).1
     rw [map_sub,h,sub_self]
-  · refine ⟨native_H2_kernel_le_inflation_range N h90 x,?_⟩
+  · apply (ShortComplex.ShortExact.moduleCat_exact_iff_function_exact _).2
+    intro x
+    refine ⟨native_H2_kernel_le_inflation_range V N h90 x,?_⟩
     rintro ⟨y,rfl⟩
-    exact inflation_then_restriction_zero N y
-
+    exact congrArg (fun f => f y) (HInfRes V N 2).zero
 
 end FiniteInflation
 

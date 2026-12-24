@@ -269,23 +269,19 @@ def relativeStageRestriction {E F : Stage B} (h : E.toIntermediateField ≤ F.to
   letI : IsScalarTower B E F := IsScalarTower.of_algebraMap_eq (fun _ => rfl)
   AlgEquiv.restrictNormalHom E
 
-def relativeStageCoefficient {E F : Stage B} (h : E.toIntermediateField ≤ F.toIntermediateField) :
+abbrev relativeStageCoefficient {E F : Stage B} (h : E.toIntermediateField ≤ F.toIntermediateField) :
     res (relativeStageRestriction h) (finiteStageUnitRep E) ⟶ finiteStageUnitRep F := by
   let : Algebra E F := (stageInclusion h).toAlgebra
   let : IsScalarTower B E F := IsScalarTower.of_algebraMap_eq (fun _ => rfl)
-  refine Rep.ofHom ⟨(Units.map (stageInclusion h).toRingHom.toMonoidHom).toAdditive.toIntLinearMap,?_⟩
-  intro s
-  apply LinearMap.ext
-  intro a
-  apply congrArg Additive.ofMul
-  apply Units.ext
-  exact s.restrictNormal_commutes E a.toMul.val
+  exact towerUnitCoefficient (K := B) (E := E) (L := F)
 
 /-- Actual inflation between finite Galois stages of the fixed closure. -/
 abbrev relativeStageH2Inflation {E F : Stage B}
     (h : E.toIntermediateField ≤ F.toIntermediateField) :
-    H2 (finiteStageUnitRep E) ⟶ H2 (finiteStageUnitRep F) :=
-  groupCohomology.map (relativeStageRestriction h) (relativeStageCoefficient h) 2
+    H2 (finiteStageUnitRep E) ⟶ H2 (finiteStageUnitRep F) := by
+  let : Algebra E F := (stageInclusion h).toAlgebra
+  let : IsScalarTower B E F := IsScalarTower.of_algebraMap_eq (fun _ => rfl)
+  exact towerH2Inflation (K := B) (E := E) (L := F)
 
 omit [CharZero B] in
 theorem restrictStage_comp_actual {E F : Stage B} (h : E.toIntermediateField ≤ F.toIntermediateField)
@@ -320,17 +316,7 @@ private theorem finiteStageH2Class_naturality {E F : Stage B}
   let r := inflateStageTwo F (mapCocycles₂ (relativeStageRestriction h) (relativeStageCoefficient h) z)
   let s := inflateStageTwo E z
   have he : r = s := funext fun a => funext fun b => inflateStageTwo_naturality h z a b
-  have hCongr (a b : GA B → GA B → AbsoluteUnitTop B)
-      (ha : IsLocallyConstant (fun p : GA B × GA B => a p.1 p.2))
-      (hb : IsLocallyConstant (fun p : GA B × GA B => b p.1 p.2))
-      (hA : ∀ g h k : GA B, (AbsoluteUnitTop B).ρ g (a h k) - a (g*h) k +
-        a g (h*k) - a g h = 0)
-      (hB : ∀ g h k : GA B, (AbsoluteUnitTop B).ρ g (b h k) - b (g*h) k +
-        b g (h*k) - b g h = 0)
-      (hab : a = b) : nativeAbsoluteUnitClass a ha hA = nativeAbsoluteUnitClass b hb hB := by
-    cases hab
-    rfl
-  exact hCongr r s _ _ _ _ he
+  exact nativeAbsoluteUnitClass_congr r s _ _ _ _ he
 
 /-- The injective native inflation into absolute H² factors through the
 actual inflation to every larger finite Galois intermediate field. -/
