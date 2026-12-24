@@ -8,7 +8,8 @@ public import TruthMines.Core.OperatorTheory.OperatorAlgebras.Nuclearity.Quasice
 # The Choi–Effros Lifting Theorem
 
 This module proves the Choi–Effros lifting theorem (Choi–Effros 1976, Theorem 3.10;
-Arveson 1977, Theorems 6–7; Brown–Ozawa, Lemma C.2 & Theorem C.3) for separable unital C*-algebras with the
+Arveson 1977, Theorems 6–7; Brown–Ozawa, Lemma C.2 & Theorem C.3) for separable unital
+C*-algebras with the
 completely positive approximation property (`HasCPAP`), with respect to any surjective unital
 `*`-homomorphism `π : B →⋆ₐ[ℂ] Q` between unital C*-algebras.
 
@@ -407,8 +408,8 @@ variable {A B Q : Type*}
   [CStarAlgebra B] [PartialOrder B] [StarOrderedRing B]
   [CStarAlgebra Q] [PartialOrder Q] [StarOrderedRing Q]
 
-/-- Arveson's telescopic lifting engine (Arveson 1977, Theorem 6; Brown–Ozawa, Lemma C.2): for a separable unital
-C*-algebra `A` and a surjective unital `*`-homomorphism `π : B →⋆ₐ[ℂ] Q`, any CPC map `φ : A →CP Q`
+/-- Arveson's telescopic lifting engine (Arveson 1977, Theorem 6; Brown–Ozawa, Lemma C.2):
+for a separable unital C*-algebra `A` and a surjective unital `*`-homomorphism `π : B →⋆ₐ[ℂ] Q`, any CPC map `φ : A →CP Q`
 in the pointwise-norm closure of CPC-liftable (resp. UCP-liftable) maps admits a global CPC (resp.
 UCP) lift `Φ : A →CP B` with `π (Φ a) = φ a` for all `a : A`. -/
 private theorem choi_effros_lift_of_approx
@@ -488,28 +489,22 @@ private theorem choi_effros_lift_of_approx
         fun _ _ => by rw [Subsingleton.elim (π (cpZero A B _) - φ _) 0, norm_zero]; exact hη_pos (m + 1),
         fun _ _ => by rw [Subsingleton.elim (cpZero A B _ - ρm _) 0, norm_zero]; positivity⟩
     have he0B : (0 : B) ≤ (e : B) := he0
-    have hspec_e : spectrum ℝ (e : B) ⊆ Set.Icc 0 1 := fun u hu =>
-      ⟨(StarOrderedRing.nonneg_iff_spectrum_nonneg (R := ℝ) (e : B) he0B.isSelfAdjoint).mp he0B u hu,
-        (le_abs_self u).trans <| by
-          simpa [Real.norm_eq_abs] using (spectrum.norm_le_norm_of_mem hu).trans he1⟩
-    have hg2_cont' : Continuous g2 := by fun_prop
-    have hs_sa : star s = s := by change star (cfc g1 (e : B)) = cfc g1 (e : B); rw [← cfc_star]; simp
-    have ht_sa : star t = t := by change star (cfc g2 (e : B)) = cfc g2 (e : B); rw [← cfc_star]; simp
+    have h1e0 : (0 : B) ≤ 1 - (e : B) :=
+      sub_nonneg.mpr ((CStarAlgebra.norm_le_one_iff_of_nonneg (e : B) he0B).mp he1)
+    have h1e1 : ‖(1 : B) - (e : B)‖ ≤ 1 :=
+      (CStarAlgebra.norm_le_one_iff_of_nonneg _ h1e0).mpr (sub_le_self 1 he0B)
+    have hs_eq : s = CFC.sqrt (1 - (e : B)) := cfc_sqrt_one_sub_eq he0B he1
+    have ht_eq : t = CFC.sqrt (e : B) := by
+      change cfc Real.sqrt (e : B) = CFC.sqrt (e : B)
+      rw [CFC.sqrt_eq_real_sqrt (e : B) he0B, cfcₙ_eq_cfc]
+    have hs_sa : star s = s := by rw [hs_eq]; exact (CFC.sqrt_nonneg _).isSelfAdjoint.star_eq
+    have ht_sa : star t = t := by rw [ht_eq]; exact (CFC.sqrt_nonneg _).isSelfAdjoint.star_eq
     have hs_sq : s * s = 1 - (e : B) := cfc_sqrt_one_sub_sq he0B he1
-    have ht_sq : t * t = (e : B) := by
-      have h1 : cfc g2 (e : B) * cfc g2 (e : B) = cfc (fun u : ℝ => g2 u * g2 u) (e : B) :=
-        (cfc_mul g2 g2 (e : B) hg2_cont'.continuousOn hg2_cont'.continuousOn).symm
-      have h2 : cfc (fun u : ℝ => g2 u * g2 u) (e : B) = cfc (id : ℝ → ℝ) (e : B) :=
-        cfc_congr fun u hu => Real.mul_self_sqrt (hspec_e hu).1
-      exact (h1.trans h2).trans (cfc_id ℝ (e : B) (ha := he0B.isSelfAdjoint))
+    have ht_sq : t * t = (e : B) := by rw [ht_eq]; exact CFC.sqrt_mul_sqrt_self (e : B) he0B
     have hs_norm : ‖s‖ ≤ 1 := by
-      refine norm_cfc_le zero_le_one fun u hu => ?_
-      rw [Real.norm_of_nonneg (Real.sqrt_nonneg _)]
-      exact Real.sqrt_le_one.mpr (by linarith [(hspec_e hu).1])
+      rw [hs_eq, CFC.norm_sqrt _ h1e0]; exact Real.sqrt_le_one.mpr h1e1
     have ht_norm : ‖t‖ ≤ 1 := by
-      refine norm_cfc_le zero_le_one fun u hu => ?_
-      rw [Real.norm_of_nonneg (Real.sqrt_nonneg _)]
-      exact Real.sqrt_le_one.mpr (hspec_e hu).2
+      rw [ht_eq, CFC.norm_sqrt _ he0B]; exact Real.sqrt_le_one.mpr he1
     have hπs : π s = 1 := by
       rcases subsingleton_or_nontrivial Q with _ | _
       · exact Subsingleton.elim _ _
@@ -688,9 +683,7 @@ private theorem choi_effros_lift_of_approx
       exact le_of_tendsto (hΦ_tend a).norm (Eventually.of_forall fun m => hψ_cpc (ρ m) (hu ▸ hρ_prop m) a)
     · have h1 : ∀ m : ℕ, ρ m 1 = 1 := fun m => by have hm := hρ_prop m; rw [hu] at hm; exact hm
       exact tendsto_nhds_unique (hΦ_tend 1) (by simp only [h1]; exact tendsto_const_nhds)
-  have hπ_cont : Continuous π :=
-    AddMonoidHomClass.continuous_of_bound π 1 fun b => by
-      simpa [one_mul] using NonUnitalStarAlgHom.norm_apply_le π.toNonUnitalStarAlgHom b
+  have hπ_cont : Continuous π := map_continuous π
   have hΦ_cpc : IsCPC Φ := by
     cases hu : unital
     · rw [hu] at hΦ_prop; exact hΦ_prop

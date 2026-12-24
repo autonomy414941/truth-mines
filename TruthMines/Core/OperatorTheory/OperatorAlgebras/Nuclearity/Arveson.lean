@@ -539,7 +539,7 @@ theorem arveson_extension_matrix_of_subalgebra (B : StarSubalgebra ℂ A)
     have hMB_nonneg : 0 ≤ MB := by
       have hiff := NonUnitalStarAlgHom.map_le_map_iff
         (cstarMatrixMapStarAlgHom k B.subtype)
-        (fun X Y h => CStarMatrix.ext fun i j => Subtype.ext (congr_arg (fun N => N i j) h))
+        (CStarMatrix.map_injective Subtype.val_injective)
         (x := 0) (y := MB)
       rw [map_zero] at hiff
       exact hiff.mp hM_nonneg
@@ -591,9 +591,7 @@ private theorem finiteDimExtension (S : OperatorSystem A)
     have hpos : 0 ≤ (CStarMatrix.ofMatrix fun i j => φ ⟨M i j, hM i j⟩) := hφ k M hM hM_nonneg
     rw [← NonUnitalStarAlgHom.map_le_map_iff
       (cstarMatrixMapStarAlgHom k (complexMatrixToCLM d).toStarAlgHom)
-      (fun X Y h =>
-        CStarMatrix.ext fun i j =>
-          (complexMatrixToCLM d).injective (congr_arg (fun N => N i j) h)), map_zero]
+      (CStarMatrix.map_injective (complexMatrixToCLM d).injective), map_zero]
     rw [cstarMatrix_clm_nonneg_iff]
     intro v
     have hquad := (cstarMatrix_clm_nonneg_iff _).mp hpos (fun i => V (v i))

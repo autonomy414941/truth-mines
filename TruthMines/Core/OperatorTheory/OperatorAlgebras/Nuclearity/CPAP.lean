@@ -11,6 +11,7 @@ public import TruthMines.Core.OperatorTheory.OperatorAlgebras.CStarGNS.CompleteP
 public import TruthMines.Core.OperatorTheory.OperatorAlgebras.CStarGNS.Representation
 public import TruthMines.Core.OperatorTheory.OperatorAlgebras.CStarGNS.States
 public import TruthMines.Core.OperatorTheory.OperatorAlgebras.CStarGNS.Stinespring
+public import TruthMines.Core.OperatorTheory.OperatorAlgebras.CStarKTheory.MatrixBasic
 
 /-!
 # Completely positive maps and the completely positive approximation property (CPAP)
@@ -58,27 +59,16 @@ namespace TruthMines.Core.OperatorTheory.OperatorAlgebras.Nuclearity
 
 section OrderAndUniversal
 
-/-- Lift a unital `*`-homomorphism between unital C*-algebras to `CStarMatrix (Fin k)`. -/
+/-- Lift a unital `*`-homomorphism between unital C*-algebras to `CStarMatrix (Fin k)`,
+transporting `CStarKTheory.mapMat` through `CStarMatrix.ofMatrixStarAlgEquiv`. -/
 def cstarMatrixMapStarAlgHom (k : ℕ)
     {A B : Type*}
     [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
     [CStarAlgebra B] [PartialOrder B] [StarOrderedRing B]
     (π : A →⋆ₐ[ℂ] B) :
     CStarMatrix (Fin k) (Fin k) A →⋆ₐ[ℂ] CStarMatrix (Fin k) (Fin k) B :=
-  { CStarMatrix.mapₙₐ π.toNonUnitalStarAlgHom with
-    map_one' := by
-      ext i j
-      change π ((1 : CStarMatrix (Fin k) (Fin k) A) i j) = (1 : CStarMatrix (Fin k) (Fin k) B) i j
-      simp only [CStarMatrix.one_apply]
-      split_ifs <;> simp
-    commutes' := fun c => by
-      ext i j
-      change π ((algebraMap ℂ (CStarMatrix (Fin k) (Fin k) A) c) i j) =
-        (algebraMap ℂ (CStarMatrix (Fin k) (Fin k) B) c) i j
-      simp only [CStarMatrix.algebraMap_apply]
-      split_ifs
-      · exact AlgHom.commutes π.toAlgHom c
-      · simp }
+  CStarMatrix.ofMatrixStarAlgEquiv.toStarAlgHom.comp <|
+    (CStarKTheory.mapMat k π).comp CStarMatrix.ofMatrixStarAlgEquiv.symm.toStarAlgHom
 
 @[simp]
 theorem cstarMatrixMapStarAlgHom_apply (k : ℕ)
@@ -96,8 +86,7 @@ theorem cstarMatrix_nonneg_iff_of_injective_rep (k : ℕ)
     (M : CStarMatrix (Fin k) (Fin k) B) :
     0 ≤ M ↔ ∀ v : Fin k → H, 0 ≤ ∑ i : Fin k, ∑ j : Fin k, ⟪v i, π (M i j) (v j)⟫_ℂ := by
   let πk := cstarMatrixMapStarAlgHom k π
-  have hinj : Function.Injective πk := fun M₁ M₂ h =>
-    CStarMatrix.ext fun i j => hπ (congr_arg (fun N => N i j) h)
+  have hinj : Function.Injective πk := CStarMatrix.map_injective hπ
   rw [← NonUnitalStarAlgHom.map_le_map_iff πk hinj, map_zero]
   exact cstarMatrix_clm_nonneg_iff (πk M)
 

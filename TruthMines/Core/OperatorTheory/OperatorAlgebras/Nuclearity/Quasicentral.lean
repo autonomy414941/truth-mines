@@ -4,6 +4,9 @@ public import TruthMines.Core.OperatorTheory.OperatorAlgebras.Nuclearity.CPAP
 public import TruthMines.Core.OperatorTheory.OperatorAlgebras.CStarGNS.GNS
 public import Mathlib.Analysis.CStarAlgebra.ApproximateUnit
 public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Range
+public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Isometric
+public import Mathlib.Topology.MetricSpace.Equicontinuity
+public import Mathlib.Topology.UniformSpace.Equicontinuity
 public import Mathlib.Analysis.LocallyConvex.Separation
 public import Mathlib.Analysis.LocallyConvex.WeakDual
 public import Mathlib.Topology.ContinuousMap.Weierstrass
@@ -373,10 +376,7 @@ theorem kerIdeal_mul_left (π : B →⋆ₐ[ℂ] Q) (b : B) {j : B} (hj : j ∈ 
 /-- `kerIdeal π` is norm-closed because every `*`-homomorphism between C*-algebras is
 contractive. -/
 instance isClosed_kerIdeal (π : B →⋆ₐ[ℂ] Q) : IsClosed (kerIdeal π : Set B) := by
-  have hcont : Continuous π :=
-    AddMonoidHomClass.continuous_of_bound π 1 fun b => by
-      simpa [one_mul] using NonUnitalStarAlgHom.norm_apply_le (π.toNonUnitalStarAlgHom) b
-  exact isClosed_singleton.preimage hcont
+  exact isClosed_singleton.preimage (map_continuous π)
 
 /-- `kerIdeal π` inherits `StarOrderedRing` from `B` via Mathlib's `Subtype.starOrderedRing`
 for closed star subalgebras. -/
@@ -473,37 +473,29 @@ theorem tendsto_commutator_approximateUnit (π : B →⋆ₐ[ℂ] Q)
         rintro _ ⟨j, v, rfl⟩
         exact htend_gen j v
       have hclosed_S : IsClosed (Ssub : Set ω.GNS) := by
-        rw [isClosed_iff_clusterPt]
-        intro w hw
-        change Tendsto (fun u : kerIdeal π => ρ (u : B) w)
-          (CStarAlgebra.approximateUnit (kerIdeal π)) (𝓝 w)
-        rw [Metric.tendsto_nhds]
-        intro ε hε
-        obtain ⟨y, hy_S, hy_ball⟩ :=
-          Metric.mem_closure_iff.mp (mem_closure_iff_clusterPt.mpr hw) (ε / 3) (by positivity)
-        have hdist_y : ‖w - y‖ < ε / 3 := by simpa [dist_eq_norm] using hy_ball
-        have hev_norm : ∀ᶠ u : kerIdeal π in CStarAlgebra.approximateUnit (kerIdeal π), ‖u‖ ≤ 1 :=
-          hAU.eventually_norm
-        have hev_y : ∀ᶠ u : kerIdeal π in CStarAlgebra.approximateUnit (kerIdeal π),
-            ‖ρ (u : B) y - y‖ < ε / 3 := by
-          simpa [dist_eq_norm] using Metric.tendsto_nhds.mp hy_S (ε / 3) (by positivity)
-        filter_upwards [hev_norm, hev_y] with u hu hy
-        rw [dist_eq_norm]
-        have hρu : ‖ρ (u : B)‖ ≤ 1 :=
-          (NonUnitalStarAlgHom.norm_apply_le ρ.toNonUnitalStarAlgHom (u : B)).trans hu
-        calc ‖ρ (u : B) w - w‖
-            = ‖ρ (u : B) (w - y) + (ρ (u : B) y - y) + (y - w)‖ := by
-              rw [map_sub]; abel_nf
-          _ ≤ ‖ρ (u : B) (w - y)‖ + ‖ρ (u : B) y - y‖ + ‖y - w‖ :=
-              (norm_add_le _ _).trans (add_le_add (norm_add_le _ _) le_rfl)
-          _ ≤ 1 * ‖w - y‖ + ‖ρ (u : B) y - y‖ + ‖w - y‖ := by
-              rw [norm_sub_rev y w]
-              exact add_le_add
-                (add_le_add ((ContinuousLinearMap.le_opNorm _ _).trans
-                  (mul_le_mul_of_nonneg_right hρu (norm_nonneg _))) le_rfl)
-                le_rfl
-          _ < ε / 3 + ε / 3 + ε / 3 := by linarith
-          _ = ε := by ring
+        let F : kerIdeal π → ω.GNS → ω.GNS := fun u w => if ‖(u : B)‖ ≤ 1 then ρ (u : B) w else 0
+        have hF_eq : Equicontinuous F := by
+          intro w
+          rw [Metric.equicontinuousAt_iff]
+          intro ε hε
+          refine ⟨ε, hε, fun w' hw' u => ?_⟩
+          by_cases hu : ‖(u : B)‖ ≤ 1
+          · have hρu : ‖ρ (u : B)‖ ≤ 1 :=
+              (NonUnitalStarAlgHom.norm_apply_le ρ.toNonUnitalStarAlgHom (u : B)).trans hu
+            simp only [F, hu, ite_true, dist_eq_norm, ← map_sub]
+            calc ‖ρ (u : B) (w - w')‖ ≤ ‖ρ (u : B)‖ * ‖w - w'‖ :=
+                  ContinuousLinearMap.le_opNorm _ _
+              _ ≤ 1 * ‖w - w'‖ := mul_le_mul_of_nonneg_right hρu (norm_nonneg _)
+              _ < ε := by simpa [dist_eq_norm, norm_sub_rev] using hw'
+          · simpa [F, hu] using hε
+        have hset : (Ssub : Set ω.GNS) =
+            {w | Tendsto (F · w) (CStarAlgebra.approximateUnit (kerIdeal π)) (𝓝 w)} := by
+          ext w
+          exact Filter.tendsto_congr' <| hAU.eventually_norm.mono fun u hu => by
+            have huB : ‖(u : B)‖ ≤ 1 := hu
+            simp [F, huB]
+        rw [hset]
+        exact hF_eq.isClosed_setOfPred_tendsto continuous_id
       intro w hw
       exact closure_minimal hspan_le hclosed_S hw
     have htend_orth : ∀ w ∈ Mᗮ,
@@ -758,24 +750,27 @@ theorem cfc_commutator_lt (b : B) {g : ℝ → ℝ} (hg : ContinuousOn g (Set.Ic
     _ < 2 * ε / 3 + ε / 3 := add_lt_add h2 h3
     _ = ε := by ring
 
+/-- Identify `cfc (fun t => √(1 - t)) a` with `CFC.sqrt (1 - a)` for a positive contraction. -/
+theorem cfc_sqrt_one_sub_eq {B : Type*} [CStarAlgebra B] [PartialOrder B] [StarOrderedRing B]
+    {a : B} (ha0 : 0 ≤ a) (ha1 : ‖a‖ ≤ 1) :
+    cfc (fun t : ℝ => Real.sqrt (1 - t)) a = CFC.sqrt (1 - a) := by
+  have h1a0 : 0 ≤ 1 - a :=
+    sub_nonneg.mpr ((CStarAlgebra.norm_le_one_iff_of_nonneg a ha0).mp ha1)
+  rw [CFC.sqrt_eq_real_sqrt (1 - a) h1a0, cfcₙ_eq_cfc]
+  have hsub : cfc (fun t : ℝ => 1 - t) a = 1 - a := by
+    rw [cfc_sub (fun _ : ℝ => (1 : ℝ)) (fun t : ℝ => t) a
+      continuousOn_const continuousOn_id,
+      cfc_const_one ℝ a (ha := ha0.isSelfAdjoint), cfc_id' ℝ a (ha := ha0.isSelfAdjoint)]
+  rw [← hsub]
+  exact cfc_comp Real.sqrt (fun t : ℝ => 1 - t) a (ha := ha0.isSelfAdjoint)
+
 /-- For a contraction `0 ≤ a ≤ 1` in a unital C*-algebra, `(√(1 - a))² = 1 - a`. -/
 theorem cfc_sqrt_one_sub_sq {B : Type*} [CStarAlgebra B] [PartialOrder B] [StarOrderedRing B]
     {a : B} (ha0 : 0 ≤ a) (ha1 : ‖a‖ ≤ 1) :
     cfc (fun t : ℝ => Real.sqrt (1 - t)) a * cfc (fun t : ℝ => Real.sqrt (1 - t)) a = 1 - a := by
-  rcases subsingleton_or_nontrivial B with _ | _
-  · exact Subsingleton.elim _ _
-  have hspec : spectrum ℝ a ⊆ Set.Icc 0 1 := fun t ht =>
-    ⟨(StarOrderedRing.nonneg_iff_spectrum_nonneg (R := ℝ) a ha0.isSelfAdjoint).mp ha0 t ht,
-      (le_abs_self t).trans <| by
-        simpa [Real.norm_eq_abs] using (spectrum.norm_le_norm_of_mem ht).trans ha1⟩
-  have hf1_cont : Continuous (fun t : ℝ => Real.sqrt (1 - t)) := by fun_prop
-  rw [← cfc_mul _ _ a hf1_cont.continuousOn hf1_cont.continuousOn]
-  have hcongr : cfc (fun t : ℝ => Real.sqrt (1 - t) * Real.sqrt (1 - t)) a =
-      cfc (fun t : ℝ => 1 - t) a :=
-    cfc_congr fun t ht => Real.mul_self_sqrt (sub_nonneg.mpr (hspec ht).2)
-  rw [hcongr, cfc_sub (fun _ : ℝ => (1 : ℝ)) (fun t : ℝ => t) a
-    continuousOn_const continuousOn_id,
-    cfc_const_one ℝ a (ha := ha0.isSelfAdjoint), cfc_id' ℝ a (ha := ha0.isSelfAdjoint)]
+  rw [cfc_sqrt_one_sub_eq ha0 ha1]
+  exact CFC.sqrt_mul_sqrt_self (1 - a)
+    (sub_nonneg.mpr ((CStarAlgebra.norm_le_one_iff_of_nonneg a ha0).mp ha1))
 
 omit [PartialOrder Q] [StarOrderedRing Q] in
 /-- Quotient-norm bound along an approximate unit of `kerIdeal π`: for any `x : B` and `δ > 0`,
