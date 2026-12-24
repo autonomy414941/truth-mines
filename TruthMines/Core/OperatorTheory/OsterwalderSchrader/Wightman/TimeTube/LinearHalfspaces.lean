@@ -188,26 +188,12 @@ theorem continuous_zero_on_of_compact [FiniteDimensional ℝ E] (T : 𝓢(E,ℂ)
     (U : Set E)
     (hcompact : ∀ g : 𝓢(E,ℂ), HasCompactSupport (g:E→ℂ) → tsupport (g:E→ℂ)⊆U → T g=0)
     (g : 𝓢(E,ℂ)) (hs : tsupport (g:E→ℂ)⊆U) : T g=0 := by
-  let b : ContDiffBump (0:E) := ⟨1,2,by norm_num,by norm_num⟩
-  let c : E→ℂ := fun x=>(b x:ℂ)
-  have hc : HasCompactSupport c := by
-    apply HasCompactSupport.of_support_subset_isCompact b.hasCompactSupport
-    intro x hx
-    apply subset_closure
-    simpa [c,Function.mem_support] using hx
-  have hcd : ContDiff ℝ ∞ c := Complex.ofRealCLM.contDiff.comp b.contDiff
-  have hc0 : c 0=1 := by
-    simp [c,b.one_of_mem_closedBall (Metric.mem_closedBall_self (by norm_num : (0:ℝ)≤1))]
+  obtain ⟨a,ha,hac,has,_,_⟩ := exists_compactSchwartzApprox g
   have hLim := hT.tendsto g |>.comp
-    ((dilationSchwartzCutoff_tendsto c hc hcd hc0 g).mono_left
-      (show 𝓝[≠] (0:ℝ)≤𝓝 0 from nhdsWithin_le_nhds))
-  have hZ : ∀ᶠ t : ℝ in 𝓝[≠] (0:ℝ), T (dilationSchwartzCutoff c hc hcd g t)=0 := by
+    (ha.mono_left (show 𝓝[≠] (0:ℝ) ≤ 𝓝 0 from nhdsWithin_le_nhds))
+  have hZ : ∀ᶠ t : ℝ in 𝓝[≠] (0:ℝ), T (a t)=0 := by
     filter_upwards [self_mem_nhdsWithin (s:=({0}:Set ℝ)ᶜ)] with t ht
-    have hde : (dilationSchwartzCutoff c hc hcd g t:E→ℂ)=
-        fun x=>c (t•x)*g x := funext (dilationSchwartzCutoff_apply c hc hcd hc0 g t)
-    apply hcompact _ (compactSupport_dilationSchwartzCutoff c hc hcd g ht)
-    rw [hde]
-    exact tsupport_mul_subset_right.trans hs
+    exact hcompact _ (hac t ht) ((has t).trans hs)
   exact tendsto_nhds_unique hLim ((tendsto_const_nhds (x:=(0:ℂ))).congr' (hZ.mono fun _ h=>h.symm))
 
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.TimeTube

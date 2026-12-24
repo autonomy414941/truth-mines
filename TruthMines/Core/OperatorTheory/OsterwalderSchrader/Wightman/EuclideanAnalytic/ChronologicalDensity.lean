@@ -111,6 +111,22 @@ theorem canonical_OS_density_unique {F : ScalarFamily} {n : ℕ}
   continuous_representatives_eqOn (canonicalChronological_isOpen n) hg hk
     (fun f hc hs => (hG f hc hs).symm.trans (hK f hc hs))
 
+/-- A local continuous representative of the original distribution
+agrees with its chronological representative on their overlap. -/
+theorem canonical_OS_density_eq_local {F : ScalarFamily} {n : ℕ}
+    {u : Eucl (n*4) → ℂ} (hu : ContinuousOn u (canonicalChronological n))
+    (hU : ∀ f : 𝓢(Eucl (n*4),ℂ), HasCompactSupport (f : Eucl (n*4) → ℂ) →
+      tsupport (f : Eucl (n*4) → ℂ) ⊆ canonicalChronological n →
+      canonicalAbsoluteDistribution F n f = ∫ y, u y*f y)
+    {V : Set (Eucl (n*4))} {g : Eucl (n*4)→ℂ} (hV : IsOpen V)
+    (hg : ContinuousOn g V)
+    (hr : ∀ f : 𝓢(Eucl (n*4),ℂ), tsupport (f : Eucl (n*4) → ℂ) ⊆ V →
+      canonicalAbsoluteDistribution F n f = ∫ y, g y*f y) :
+    EqOn u g (canonicalChronological n ∩ V) :=
+  continuous_representatives_eqOn ((canonicalChronological_isOpen n).inter hV)
+    (hu.mono inter_subset_left) (hg.mono inter_subset_right) (fun f hc hf =>
+      (hU f hc (hf.trans inter_subset_left)).symm.trans (hr f (hf.trans inter_subset_right)))
+
 /-- Translation invariance of the actual density follows from E1 on the
 collision-flat test and translation invariance of its actual Haar measure. -/
 theorem canonical_OS_density_translation {F : ScalarFamily} (h : ScalarOSAnalyticInput F) {n : ℕ}

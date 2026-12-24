@@ -38,8 +38,8 @@ theorem flat_measurePreserving (n : ℕ) : MeasurePreserving (flat n) := by
 
 theorem canonicalCoords_measurePreserving (n : ℕ) :
     MeasurePreserving ((flat n).trans
-      (LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ finProdFinEquiv).toContinuousLinearEquiv) := by
-  exact (LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ finProdFinEquiv).measurePreserving.comp
+      (cutCoordIsometry n).toContinuousLinearEquiv) := by
+  exact (cutCoordIsometry n).measurePreserving.comp
     (flat_measurePreserving n)
 
 section General

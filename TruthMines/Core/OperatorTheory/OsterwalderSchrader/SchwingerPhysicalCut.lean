@@ -215,6 +215,18 @@ def modeWord {n : ℕ} (a : Test n)
     (ha : tsupport (a : Tuples n → ℂ) ⊆ {x | PositiveTimeChamber x}) (w : Flat n) :
     PositiveWord PUnit := makeWord (physicalMode a w) (physicalMode_positive a ha w)
 
+/-- The exact mixed matrix coefficient of two native positive words,
+including the diagonal Fourier mode and the vacuum. -/
+theorem quantize_word_pair {F : Family PUnit} (h : ReflectedOSTimeData F)
+    {m n : ℕ} (a : Test m) (b : Test n) (ha : PositiveOrdered a) (hb : PositiveOrdered b) :
+    inner ℂ (FormDomain.quantize (schwingerForm F h.reflected) (wordPolynomial (makeWord a ha)))
+      (FormDomain.quantize (schwingerForm F h.reflected) (wordPolynomial (makeWord b hb))) =
+      F (m+n) (fun _ => PUnit.unit) (reflectedTestPair timeFlip a b) := by
+  rw [FormDomain.inner_quantize]
+  change schwingerPair F (wordPolynomial (makeWord a ha)) (wordPolynomial (makeWord b hb)) = _
+  simp only [wordPolynomial, schwingerPair, realizePolynomial_single, one_smul, star_star]
+  rfl
+
 /-- A fixed positive-chart mask gives genuine Fourier-mode OS vectors of
 polynomial norm. The estimate follows from the original Schwinger
 distribution on the reflected diagonal, not a separate norm hypothesis. -/
@@ -232,10 +244,8 @@ private theorem physical_mode_hilbert_norm {F : Family PUnit} (h : ReflectedOSTi
   have hnorm : ‖Q v‖^2 = ‖T (reflectedTestPair timeFlip (physicalMode a w) (physicalMode a w))‖ := by
     have hinner : inner ℂ (Q v) (Q v) =
         T (reflectedTestPair timeFlip (physicalMode a w) (physicalMode a w)) := by
-      rw [FormDomain.inner_quantize]
-      change schwingerPair F v v = _
-      simp only [v, wordPolynomial, schwingerPair, realizePolynomial_single, one_smul, star_star]
-      rfl
+      exact quantize_word_pair h (physicalMode a w) (physicalMode a w)
+        (physicalMode_positive a ha w) (physicalMode_positive a ha w)
     rw [← hinner, inner_self_eq_norm_sq_to_K, norm_pow, RCLike.norm_ofReal,
       abs_of_nonneg (norm_nonneg _)]
   have hp := hpoly (WithLp.toLp 2 (-w,w))
@@ -429,8 +439,12 @@ private theorem fixed_physical_cut_masks {m n : ℕ} (K : Set (Tuples (m+n)))
   change star (a (cutL x))*b (cutR x) = 1
   rw [ha1 ⟨x,hx,rfl⟩,hb1 ⟨x,hx,rfl⟩,star_one,mul_one]
 
+/-- The original exact Euclidean reindexing isometry of a flattened cut. -/
+def cutCoordIsometry (n : ℕ) : Flat n ≃ₗᵢ[ℝ] Eucl (n*4) :=
+  LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ finProdFinEquiv
+
 def cutCoordEquiv (n : ℕ) : Flat n ≃L[ℝ] Eucl (n*4) :=
-  (LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ finProdFinEquiv).toContinuousLinearEquiv
+  (cutCoordIsometry n).toContinuousLinearEquiv
 
 /-- The same physical reflected cut with prescribed masks, affine chart, and explicit word growth bounds. -/
 theorem compact_physical_gap_explicit {F : Family PUnit} (h : ReflectedOSTimeData F)

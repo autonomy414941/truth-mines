@@ -61,10 +61,15 @@ private theorem integrable_inv_norm_sq {c : ℝ} (hc : 0 < c) :
     sub_zero, add_im, mul_im, zero_add, add_zero]
   nlinarith [min_le_left (c ^ 2) 1, min_le_right (c ^ 2) 1, sq_nonneg t]
 
+/-- The Mellin transform of the normalized order-k Riesz weight. -/
+noncomputable def rieszMellinKernel (k : ℕ) (s : ℂ) : ℂ :=
+  k ! / ∏ j ∈ Finset.range (k+1), (s + (j:ℂ))
+
 /-- Mellin inversion for `(1 - u)₊ᵏ`, whose Mellin transform is `k! / (s (s + 1) ⋯ (s + k))`. -/
-private theorem integral_kernel {k : ℕ} (hk : 1 ≤ k) {c y : ℝ} (hc : 0 < c) (hy : 0 < y) :
+theorem riesz_mellin_inversion {k : ℕ} (hk : 1 ≤ k) {c y : ℝ} (hc : 0 < c) (hy : 0 < y) :
     1 / (2 * π) * ∫ t : ℝ, (y : ℂ) ^ (-(c + t * I)) *
-      (k ! / ∏ j ∈ Finset.range (k + 1), (c + t * I + j)) = ((max (1 - y) 0) ^ k : ℝ) := by
+      rieszMellinKernel k (c + t * I) = ((max (1 - y) 0) ^ k : ℝ) := by
+  unfold rieszMellinKernel
   let kern : ℝ → ℂ := fun u => ((max (1 - u) 0) ^ k : ℝ)
   have hkern : Continuous kern := by fun_prop
   have hind (s : ℂ) : (fun t : ℝ => (t : ℂ) ^ (s - 1) • kern t) =
@@ -182,13 +187,19 @@ private theorem cpow_div_neg {n X : ℝ} (hn : 0 < n) (hX : 0 < X) (s : ℂ) :
     cpow_neg, inv_inv]
 
 /-- The kernel `X ^ (s + 1) / (s (s + 1))`. -/
-private noncomputable def rieszKernel (X : ℝ) (s : ℂ) : ℂ := (X : ℂ) ^ (s + 1) / (s * (s + 1))
+private noncomputable def rieszKernel (X : ℝ) (s : ℂ) : ℂ :=
+  (X : ℂ) ^ (s + 1) * rieszMellinKernel 1 s
+
+private theorem rieszKernel_eq (X : ℝ) (s : ℂ) :
+    rieszKernel X s = (X : ℂ) ^ (s + 1) / (s * (s + 1)) := by
+  simp only [rieszKernel,rieszMellinKernel,Finset.prod_range_succ,Finset.prod_range_zero,
+    Nat.factorial_one,Nat.cast_one,Nat.cast_zero,add_zero,one_mul,div_eq_mul_inv]
 
 private theorem norm_rieszKernel_le {X : ℝ} (hX : 0 < X) {s : ℂ} (hs : 0 < s.re) :
     ‖rieszKernel X s‖ ≤ X ^ (s.re + 1) * (‖s‖ ^ 2)⁻¹ := by
   have h1 : 0 < ‖s‖ := hs.trans_le (Complex.re_le_norm s)
   have h2 : ‖s‖ ≤ ‖s + 1‖ := by simpa using norm_add_natCast_ge hs 1
-  rw [rieszKernel, norm_div, norm_cpow_eq_rpow_re_of_pos hX, norm_mul, div_eq_mul_inv, sq]
+  rw [rieszKernel_eq, norm_div, norm_cpow_eq_rpow_re_of_pos hX, norm_mul, div_eq_mul_inv, sq]
   simp only [add_re, one_re]
   gcongr
 
@@ -196,7 +207,8 @@ private theorem integrable_rieszKernel {X : ℝ} (hX : 0 < X) :
     Integrable fun t : ℝ => rieszKernel X (lineTwo t) := by
   refine ((integrable_inv_norm_sq two_pos).const_mul (X ^ (3 : ℝ))).mono' ?_
     (Eventually.of_forall fun t => ?_)
-  · unfold rieszKernel lineTwo
+  · simp_rw [rieszKernel_eq]
+    unfold lineTwo
     exact (Measurable.aestronglyMeasurable (by fun_prop))
   · have h := norm_rieszKernel_le hX (s := lineTwo t) (by rw [lineTwo_re]; norm_num)
     rw [lineTwo_re] at h
@@ -206,7 +218,8 @@ private theorem integrable_rieszKernel {X : ℝ} (hX : 0 < X) :
 private theorem integral_cpow_mul_rieszKernel {n X : ℝ} (hn : 0 < n) (hX : 0 < X) :
     1 / (2 * π) * ∫ t : ℝ, (n : ℂ) ^ (-lineTwo t) * rieszKernel X (lineTwo t) =
       (max (X - n) 0 : ℝ) := by
-  have h := integral_kernel (k := 1) le_rfl two_pos (div_pos hn hX)
+  have h := riesz_mellin_inversion (k := 1) le_rfl two_pos (div_pos hn hX)
+  unfold rieszMellinKernel at h
   have hX' : (X : ℂ) ≠ 0 := ofReal_ne_zero.mpr hX.ne'
   have hmax : max (X - n) 0 = X * (max (1 - n / X) 0) ^ 1 := by
     rw [pow_one, mul_max_of_nonneg _ _ hX.le, mul_zero, mul_sub, mul_one, mul_div_cancel₀ _ hX.ne']
@@ -214,7 +227,7 @@ private theorem integral_cpow_mul_rieszKernel {n X : ℝ} (hn : 0 < n) (hX : 0 <
       X * (((n / X : ℝ) : ℂ) ^ (-((2 : ℝ) + t * I : ℂ)) *
         ((1 ! : ℕ) / ∏ j ∈ Finset.range (1 + 1), ((2 : ℝ) + t * I + j : ℂ))) := by
     simp only [ofReal_ofNat]
-    rw [cpow_div_neg hn hX, rieszKernel, cpow_add _ _ hX', cpow_one]
+    rw [cpow_div_neg hn hX, rieszKernel_eq, cpow_add _ _ hX', cpow_one]
     simp only [Finset.prod_range_succ, Finset.prod_range_zero, Nat.factorial_one, Nat.cast_one,
       Nat.cast_zero, add_zero, one_mul, lineTwo]
     ring
@@ -225,7 +238,8 @@ private theorem integral_pole_mul_rieszKernel {X : ℝ} (hX : 1 ≤ X) :
     1 / (2 * π) * ∫ t : ℝ, 1 / (lineTwo t - 1) * rieszKernel X (lineTwo t) =
       ((X - 1) ^ 2 / 2 : ℝ) := by
   have hX0 : 0 < X := by linarith
-  have h := integral_kernel (k := 2) one_le_two one_pos (div_pos one_pos hX0)
+  have h := riesz_mellin_inversion (k := 2) one_le_two one_pos (div_pos one_pos hX0)
+  unfold rieszMellinKernel at h
   have hX' : (X : ℂ) ≠ 0 := ofReal_ne_zero.mpr hX0.ne'
   have hmax : (X - 1) ^ 2 / 2 = X ^ 2 / 2 * (max (1 - 1 / X) 0) ^ 2 := by
     rw [max_eq_left (by rw [sub_nonneg, div_le_one hX0]; exact hX)]
@@ -234,7 +248,7 @@ private theorem integral_pole_mul_rieszKernel {X : ℝ} (hX : 1 ≤ X) :
       ((X ^ 2 / 2 : ℝ) : ℂ) * (((1 / X : ℝ) : ℂ) ^ (-((1 : ℝ) + t * I : ℂ)) *
         ((2 ! : ℕ) / ∏ j ∈ Finset.range (2 + 1), ((1 : ℝ) + t * I + j : ℂ))) := by
     have hs : lineTwo t = 1 + (1 + t * I) := by simp only [lineTwo]; ring
-    rw [cpow_div_neg one_pos hX0, rieszKernel, hs, ofReal_one, one_cpow]
+    rw [cpow_div_neg one_pos hX0, rieszKernel_eq, hs, ofReal_one, one_cpow]
     have hpow : (X : ℂ) ^ (1 + (1 + t * I) + 1) = X ^ 2 * (X : ℂ) ^ (1 + t * I) := by
       rw [show (1 + (1 + t * I) + 1 : ℂ) = 2 + (1 + t * I) by ring, cpow_add _ _ hX']
       norm_num
@@ -362,7 +376,7 @@ private theorem norm_stepKernel_le_inv {x h : ℝ} (hx : 1 ≤ x) (hh : 0 ≤ h)
       rw [norm_mul, norm_cpow_eq_rpow_re_of_pos hu0]
       gcongr
       linarith [hu.2]
-  rw [stepKernel, rieszKernel, rieszKernel, ← sub_div, norm_div, norm_mul,
+  rw [stepKernel, rieszKernel_eq, rieszKernel_eq, ← sub_div, norm_div, norm_mul,
     div_le_iff₀ (by have := norm_pos_iff.mpr hs1; positivity)]
   refine hmv.trans (le_of_eq ?_)
   rw [add_sub_cancel_left, Real.norm_of_nonneg hh]
@@ -480,6 +494,7 @@ private theorem differentiableAt_stepKernel {x h : ℝ} (hx : 0 < x) (hh : 0 ≤
     simp at hr
     linarith
   have hX (X : ℝ) (hX : 0 < X) : DifferentiableAt ℂ (rieszKernel X) s := by
+    rw [show rieszKernel X = fun s => (X:ℂ)^(s+1)/(s*(s+1)) from funext (rieszKernel_eq X)]
     refine DifferentiableAt.div ?_ (by fun_prop) (mul_ne_zero hs0 hs1)
     exact (differentiableAt_id.add_const 1).const_cpow (.inl (ofReal_ne_zero.mpr hX.ne'))
   exact (hX (x+h) (by linarith)).sub (hX x hx)
