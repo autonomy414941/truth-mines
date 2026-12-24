@@ -67,7 +67,7 @@ theorem lift_coboundary {P : Type w} {A : Type w'} [AddCommGroup A]
 
 private theorem free_eq_zero_of_empty {P : Type w} (h : ¬ Nonempty P)
     (x : FreeAbelianGroup P) : x = 0 := by
-  haveI : IsEmpty P := ⟨fun p => h ⟨p⟩⟩
+  let _ : IsEmpty P := ⟨fun p => h ⟨p⟩⟩
   exact Subsingleton.elim x 0
 
 section Presheaf
