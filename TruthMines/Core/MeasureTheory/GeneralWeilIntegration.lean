@@ -17,7 +17,8 @@ noncomputable section
 open _root_.MeasureTheory _root_.MeasureTheory.Measure Set Topology Function
 open scoped Classical ENNReal Pointwise
 open TruthMines.Core.MeasureTheory.InverseCoset
-namespace TruthMines.Core.MeasureTheory.CompactOpenWeil
+open TruthMines.Core.MeasureTheory.CompactOpenWeil
+namespace TruthMines.Core.MeasureTheory.Weil
 
 variable {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
   [LocallyCompactSpace G] [T2Space G] [MeasurableSpace G] [BorelSpace G]
@@ -177,4 +178,15 @@ theorem quotientMeasureLCSC_rightTranslation (μ : Measure G) (η : Measure H)
     (fun hf => lintegral_quotientMeasureLCSC H μ η hH hf)
     (quotientMeasureLCSC_unique H μ η hH) a
 
-end TruthMines.Core.MeasureTheory.CompactOpenWeil
+/-- The general closed-subgroup construction agrees exactly with the
+existing compact-open construction, in the same Haar normalization. -/
+theorem quotientMeasureLCSC_eq_compactOpen (K : Subgroup G)
+    (μ : Measure G) (η : Measure H) [SigmaFinite μ] [IsMulLeftInvariant μ]
+    [SigmaFinite η] [η.IsHaarMeasure] [IsMulRightInvariant η]
+    (hH : IsClosed (H : Set G)) (hKo : IsOpen (K : Set G)) (hKc : IsCompact (K : Set G)) :
+    quotientMeasureLCSC H μ η hH = quotientMeasure H K μ η :=
+  (quotientMeasureLCSC_unique H μ η hH _ (fun hf =>
+    lintegral_quotientMeasure_leftAverage μ η hH hKo hKc hf)).symm
+
+
+end TruthMines.Core.MeasureTheory.Weil

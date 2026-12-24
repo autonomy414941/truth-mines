@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.MeasureTheory.WeilIntegration
+public import TruthMines.Core.MeasureTheory.GeneralWeilIntegration
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.UnipotentLevels
 public import TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.GLMeasureBridge
 public import Mathlib.MeasureTheory.Constructions.Polish.Basic
@@ -197,14 +197,26 @@ abbrev leftUnipotentProjection : G[n, v] → LeftUnipotentQuotient n v := invers
 def leftUnipotentQuotientMeasure (n : ℕ) (v : FinPlace F) : Measure (LeftUnipotentQuotient n v) :=
   quotientMeasure N[n, v] K₀[n, v] (finitePlaceSphericalHaar n v) (finitePlaceUnipotentHaar n v)
 
+/-- The established compact-open Whittaker measure is the general
+closed-subgroup Weil measure, with unchanged normalizations. -/
+theorem leftUnipotentQuotientMeasure_eq_generalWeil :
+    leftUnipotentQuotientMeasure n v =
+      TruthMines.Core.MeasureTheory.Weil.quotientMeasureLCSC N[n, v]
+        (finitePlaceSphericalHaar n v) (finitePlaceUnipotentHaar n v)
+        (finitePlaceUnipotent_isClosed v) :=
+  (TruthMines.Core.MeasureTheory.Weil.quotientMeasureLCSC_eq_compactOpen _ _
+    _ _ (finitePlaceUnipotent_isClosed v) (finitePlaceIntegralSubgroup_isOpen n v)
+      (finitePlaceIntegralSubgroup_isCompact n v)).symm
+
 abbrev leftUnipotentAverage (f : G[n, v] → ℝ≥0∞) : LeftUnipotentQuotient n v → ℝ≥0∞ :=
   leftAverage N[n, v] (finitePlaceUnipotentHaar n v) f
 
 theorem lintegral_unipotentWeil {f : G[n, v] → ℝ≥0∞} (hf : Measurable f) :
     (∫⁻ q, leftUnipotentAverage v f q ∂leftUnipotentQuotientMeasure n v) =
       ∫⁻ g, f g ∂finitePlaceSphericalHaar n v := by
-  exact lintegral_quotientMeasure_leftAverage _ _ (finitePlaceUnipotent_isClosed v)
-    (finitePlaceIntegralSubgroup_isOpen n v) (finitePlaceIntegralSubgroup_isCompact n v) hf
+  rw [leftUnipotentQuotientMeasure_eq_generalWeil]
+  exact TruthMines.Core.MeasureTheory.Weil.lintegral_quotientMeasureLCSC _ _ _
+    (finitePlaceUnipotent_isClosed v) hf
 
 theorem leftUnipotentQuotientMeasure_restrict_integralGroup :
     (leftUnipotentQuotientMeasure n v).restrict (leftUnipotentProjection v '' (K₀[n, v] : Set G[n, v])) =

@@ -24,7 +24,7 @@ open TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange
 open TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.AdelicPoisson
 open TruthMines.Core.MeasureTheory.InverseCoset
 open TruthMines.Core.MeasureTheory.DiscreteQuotient
-open TruthMines.Core.MeasureTheory.CompactOpenWeil
+open TruthMines.Core.MeasureTheory.CompactOpenWeil TruthMines.Core.MeasureTheory.Weil
 namespace TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange
 
 variable {F E : Type*} [Field F] [NumberField F] [Field E] [NumberField E]
@@ -243,6 +243,7 @@ def ambientTwistedQuotientMeasure (a : B) (ha : regularEllipticNorm σ n hσ a)
   let _ : IsMulRightInvariant η := ambientCentralizer_haar_right σ n hσ a ha η
   quotientMeasureLCSC (C a) μ η (ambientNormOneTwistedCentralizer_closed σ n a)
 
+omit [NumberField F] in
 /-- Right invariance of the actual ambient quotient measure in the
 canonical determinant-module-one adelic group. -/
 theorem ambientTwistedQuotientMeasure_rightTranslation (a : B)
@@ -254,6 +255,7 @@ theorem ambientTwistedQuotientMeasure_rightTranslation (a : B)
   exact quotientMeasureLCSC_rightTranslation (C a) μ η
     (ambientNormOneTwistedCentralizer_closed σ n a) g
 
+omit [NumberField F] in
 /-- Actual rational orbital image measure equals the ambient image
 measure multiplied by the centralizer covolume. -/
 theorem rationalTwistedOrbitalMeasure_factor (a : B)
@@ -269,6 +271,7 @@ theorem rationalTwistedOrbitalMeasure_factor (a : B)
   · rfl
   · exact (measurable_ambientTwistedOrbitalMap σ n a).aemeasurable
 
+omit [NumberField F] in
 /-- The genuine complex orbital integral identity. No integrability
 assumption is needed for the equality of totalized Bochner integrals,
 while the compact-support corollary supplies integrability separately. -/

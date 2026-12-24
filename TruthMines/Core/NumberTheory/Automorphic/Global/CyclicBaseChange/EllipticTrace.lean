@@ -370,15 +370,4 @@ theorem integrable_regularEllipticOrbitalFunction (μ : Measure G) [μ.IsHaarMea
     exact hi.comp_measurable (measurable_rationalTwistedOrbitalMap σ n c.out)
   · simp [hc]
 
-/-- Actual complex geometric elliptic trace unfolding for compact tests.
-The input is the exact determinant measure law, to be proved by the
-native adelic Fourier scaling rather than a trace-class hypothesis. -/
-theorem integral_regularEllipticKernel_compact_research (μ : Measure G) [μ.IsHaarMeasure]
-    {f : G → ℂ} (hf : Continuous f) (hn : 0 < n) (hfs : HasCompactSupport f)
-    (hPres : ∀ g : G, (dxVec (Fin n) E).map (vectorEquiv n g.val) = dxVec (Fin n) E) :
-    (∫ q, regularEllipticKernel σ n hσ f q ∂normOneAutomorphicMeasure n μ) =
-      ∑' c : Classes, ∫ q, regularEllipticOrbitalFunction σ n hσ f c.out q ∂leftQuotientMeasure (H c.out) μ :=
-  integral_regularEllipticKernel σ n hσ μ hf.measurable
-    (integrable_regularEllipticKernelMeasure_research σ n hσ μ hf hn hfs hPres)
-
 end TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange
