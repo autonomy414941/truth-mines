@@ -7,8 +7,8 @@ public import TruthMines.Results.Green52AffineConverse.FiniteProb
 
 Proves the elementary `ℕ` directed-edge bound `cubeDirectedEdges P ≤ 2 * r * P.card` for any
 `P ⊆ 𝔽₂^n` with `|P| ≤ 2^r`, deduces `finrank(span(Pop_M(P))) * M ≤ 2 * r * |P|` by slicing `P`
-into `H`-cosets, and constructs via `1 / N_inv` independent vertex sampling a `K_dim`-dimensional
-basis from `{0} ∪ (P + P)` together with `S_max` translated points in `H` whose pairwise
+into `H`-cosets, and constructs via `1 / N_inv` independent vertex sampling a zero-padded spanning tuple of length `K_dim` from `{0} ∪ (P + P)` (extending a basis of
+`span(Pop_M(P))` of dimension `k ≤ K_dim`) together with `S_max` translated points in `H` whose pairwise
 differences cover all `M`-popular differences of `P`.
 -/
 

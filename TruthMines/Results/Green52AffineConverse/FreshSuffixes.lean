@@ -10,7 +10,8 @@ Defines the dyadic parameter schedule `(m, b, n, L, h, K_dim, N_inv, S_max)` for
 `d : ℕ` and proves via finite uniform probability `uprob` that there exists a step table
 `T : Fin n → AuxSpace m b` simultaneously satisfying:
 1. `d`-universality of both half step sets `U₀` and `U₁`;
-2. injectivity of `stepOffsetMap T` on the Hamming ball of radius `L` (`0 < wt(v) ≤ L`);
+2. exclusion of nonzero vectors of Hamming weight at most `L` from `ker (stepOffsetMap T)`
+   (`0 < wt(v) ≤ L → stepOffsetMap T v ≠ 0`);
 3. for every length-`L` path of pairwise distinct formal parities starting at `0`, at least
    `112 * m` (`= 7L / 8`) vertices have fresh `b`-bit suffixes in at least `m / 2` blocks.
 -/

@@ -8,25 +8,31 @@ public import Mathlib.LinearAlgebra.Dimension.Finrank
 public import Mathlib.Order.Filter.AtTopBot.Defs
 
 /-!
-# Quantitative Affine Converse for Ben Green's Open Problem 52 and Six-Part Disproof of Problem 53
+# Quantitative Affine Converse for Ben Green's Open Problem 52 and Six-Part Partition for Problem 53
 
 Ben Green's Open Problem 52 (*100 Open Problems*, 2024, updated 2025, Problem 52) asks whether for
 every `K` there exists `c(K)` such that whenever `A ⊆ 𝔽₂^n` admits an additive complement `S` of
 size `|S| = K` (`A + S = 𝔽₂^n`), the sumset `A + A` contains an affine subspace (coset) of
 codimension at most `c(K)`. The companion Open Problem 53 asks whether in every `K`-part partition
 `𝔽₂^n = A₁ ⊔ ⋯ ⊔ A_K`, some self-sum `A_i + A_i` contains an affine subspace of codimension at most
-`c(K)`.
+`c(K)`. Problem 53 was recently disproved at `K = 258` parts (`lefttosolve2/open-math-agents`
+PR #297587, `proofs/Green53.green_53.lean`, 17 Dec 2026; see also Hexagon `2612.01885`).
 
-Lluis Eriksson (*Cubelike Graph Duality, Exact Small-Complement Bounds, and Subspace Codimension
-for Ben Green's Open Problem 52*, `ARR-2026-0RCV4Y668A971V69 v1`, 2 Dec 2026, Theorem 1.1 and the
-remark following its proof in Section 2) observed that `A + S = 𝔽₂^n` with `|S| = K` induces a
-proper `K`-coloring of the cubelike Cayley graph `Cay(𝔽₂^n, (A + A)ᶜ)`, whereas the converse
-transversal lift `A_f = {(f(w), w) : w ∈ 𝔽₂^m}` of a proper `2^r`-coloring `f : 𝔽₂^m → 𝔽₂^r`
-controls only the zero tag slice `{0} × 𝔽₂^m`—establishing cubelike chromatic duality for *linear*
-subspaces in `A + A`, while noting that an *affine* subspace can miss the zero slice altogether.
+For Problem 52, `vincentkoc/solved-conjectures` PR #165 (`research/green/Green52Complements.lean`,
+28 Nov 2026) showed that any cover `A + S = 𝔽₂^n` contains a graph of a function over complementary
+subspaces tiling the ambient space (giving a qualitative reduction to subspace-tiling complements
+with `t(d) ≤ 2^(a(d) - 1)`). Lluis Eriksson (*Cubelike Graph Duality, Exact Small-Complement Bounds,
+and Subspace Codimension for Ben Green's Open Problem 52*, `ARR-2026-0RCV4Y668A971V69 v1`, 2 Dec
+2026, Theorem 1.1 and Remark 2.1 in Section 2) proved that `A + S = 𝔽₂^n` with `|S| = K` induces a
+proper `K`-coloring of `Cay(𝔽₂^n, (A + A)ᶜ)` (Theorem 1.1(a)) and that a proper `2^r`-coloring
+`f : 𝔽₂^m → 𝔽₂^r` lifts via `A_f = {(f(w), w)}` to a size-`2^r` complement controlling the zero tag
+slice `{0} × 𝔽₂^m` for *linear* subspaces (Theorem 1.1(b), yielding
+`g_lin(d) ≤ a_lin(d) ≤ 2^⌈log₂ g_lin(d)⌉`), while noting in Remark 2.1 that an arbitrary *affine*
+coset `x + U ⊆ A_f + A_f` need not meet `{0} × 𝔽₂^m`.
 
-Call a subset `D ⊆ 𝔽₂^n` *`d`-universal* (`IsUniversalStepSet d D`) if `D` meets every nonempty
-affine subspace of `𝔽₂^n` of codimension at most `d`. Let:
+Here we pose and answer the quantitative affine converse problem bounding `a(d)` and `t(d)` in
+terms of `g(d)`. Call a subset `D ⊆ 𝔽₂^n` *`d`-universal* (`IsUniversalStepSet d D`) if `D` meets
+every nonempty affine subspace (coset) of `𝔽₂^n` of codimension at most `d`. Let:
 * `cubelikeUniversalChromatic d` (`g(d)`) be the minimum `K` for which some finite cubelike graph
   `Cay(𝔽₂^n, D)` with a `d`-universal step set `D` is `K`-colorable;
 * `minUniversalComplement d` (`a(d)`) be the minimum `K = |S|` for which some `A ⊆ 𝔽₂^n` has a
@@ -34,9 +40,10 @@ affine subspace of `𝔽₂^n` of codimension at most `d`. Let:
 * `minUniversalSubspaceTiling d` (`t(d)`) be the minimum `K = |S|` under the stronger requirement
   that `S` is a linear subspace of `𝔽₂^n` whose translates of `A` partition `𝔽₂^n` disjointly.
 
-While `2 ≤ g(d) ≤ a(d) ≤ t(d)` and the reverse implication `(g(d) → ∞) ⇒ Green52Conjecture` are
-elementary, our main three-score fresh-suffix construction controls all nonzero tag slices
-simultaneously at the same codimension `d`, establishing:
+While `2 ≤ g(d) ≤ a(d) ≤ t(d)` and `(g(d) → ∞) ⇒ Green52Conjecture` are elementary, adapting the
+block-(bit, suffix), random sign-table score, sparse edit, and closed-walk parity framework of the
+258-part Problem 53 construction with hypercube edge-isoperimetry / popular-difference compression
+(reducing `128` scores to `3`) and a zero-insertion tag lift establishes:
 1. `Claim.quantitative_affine_converse`: for every `d : ℕ`, with `l = ⌈log₂ g(d)⌉` and
    `s = ⌈log₂(l + 1)⌉`,
    `2 ≤ g(d) ∧ g(d) ≤ a(d) ∧ a(d) ≤ t(d) ∧ t(d) ≤ 2 ^ (l + 1 + 6 * s)`
@@ -46,9 +53,8 @@ simultaneously at the same codimension `d`, establishing:
    if `cubelikeUniversalChromatic d → ∞` as `d → ∞`;
 3. `Claim.green53_six_part_counterexample`: for every `d : ℕ`, some `𝔽₂^n` (`n > d`) admits a
    `6`-part partition `𝔽₂^n = A₀ ⊔ ⋯ ⊔ A₅` in which every missing self-sum `(A_i + A_i)ᶜ` is
-   `d`-universal, refuting `Green53Conjecture` (Ben Green's Open Problem 53) already at `K = 6`
-   parts (improving the 258-part construction to `6` parts, and separating Problem 53's per-part
-   universal step sets from Problem 52's single shared universal step set).
+   `d`-universal (using `-(S₀ + S₁ + S₂)` to merge the negative classes), improving the known
+   `258`-part disproof of `Green53Conjecture` down to `K = 6` parts.
 -/
 
 @[expose] public section
