@@ -781,6 +781,27 @@ one-variable Laplace transforms.
   full general cone-space isomorphism or a boundary limit along
   arbitrary imaginary approaches.
 
-Locality from primitive Euclidean permutation symmetry (E3) remains
-a separate step. This is the classical reconstruction stage; it does
-not construct Yang–Mills continuum data or prove a physical mass gap.
+* [RelativisticLocality/Reconstruction](Wightman/RelativisticLocality/Reconstruction.lean)
+  proves locality of the original full Schwartz boundary from primitive
+  collision-flat Euclidean permutation symmetry (E3). The actual complex
+  Lorentz boost group sends the real Wick slice to the proper Euclidean
+  plane rotations. Adjacent permutation and genuine Euclidean density
+  covariance give equality in a common nonempty convex forward-tube
+  overlap; one-variable analytic uniqueness extends it throughout that
+  overlap. On compact directed spacelike supports, opposite imaginary
+  boosts preserve each native regulated value and keep the common seam
+  strictly in the forward tube as the adjacent height vanishes.
+  Dominated convergence and a diagonal choice of every positive height
+  recover the original two tested distributions, with exact
+  measure-preserving absolute argument transposition. A smooth
+  partition of unity and compact Schwartz exhaustion give the full
+  Wightman distributional locality condition. The combined theorem
+  `primitive_OS_wightman_reconstruction` gives the corrected scalar OS
+  reconstruction from primitive E0', E1, E2, E3 and E4, including genuine
+  full Wightman axioms, the unique tempered boundary of the constructed
+  native time tube, actual forward-tube continuation and the standard
+  cyclic Hilbert-space field reconstruction. See Osterwalder--Schrader
+  I (1973), §4.5, and corrected II (1975), §IV.2.
+
+This is the classical reconstruction stage; it does not construct
+Yang–Mills continuum data or prove a physical mass gap.
