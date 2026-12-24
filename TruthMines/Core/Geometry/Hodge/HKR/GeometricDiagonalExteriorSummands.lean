@@ -28,6 +28,17 @@ private def homFromFiniteSum {C : Type*} [Category* C] [Preadditive C]
   right_inv _ := by funext; simp
   map_add' _ _ := by funext; simp
 
+private theorem homFromFiniteSum_apply {C : Type*} [Category* C] [Preadditive C]
+    {J : Type*} [Fintype J] (A : J → C) [HasBiproduct A] (T : C)
+    (x : biproduct A ⟶ T) (j : J) :
+    homFromFiniteSum A T x j = biproduct.ι A j ≫ x := rfl
+
+private theorem homCongrRefl_apply {C : Type*} [Category* C] [Preadditive C]
+    {A B T : C} (e : A ≅ B) (x : A ⟶ T) :
+    (Linear.homCongr ℤ e (Iso.refl T)).toAddEquiv x = e.inv ≫ x := by
+  change (e.inv ≫ x) ≫ 𝟙 _ = _
+  exact Category.comp_id _
+
 variable {X S : Scheme.{u}} (f : X ⟶ S) [Fact (IsField (baseGlobalSections S))]
   [CharZero (baseGlobalSections S)] [IsAffine S] [Smooth f] [IsSeparated f]
 
@@ -56,10 +67,33 @@ coefficient modules and all degrees are allowed. -/
   exact (geometricDiagonalExtToDerivedExterior f R eS M i).trans <|
     (Linear.homCongr ℤ t (Iso.refl _)).toAddEquiv.trans (homFromFiniteSum A _)
 
+/-- Every component of the split comparison commutes with postcomposition
+by a genuine coefficient map. The finite biproduct is independent of M. -/
+theorem geometricDiagonalExtExteriorSummands_postcomp (R : CommRingCat.{u}) (eS : Spec R ≅ S)
+    {M N : X.Modules} (k : M ⟶ N) (i d : ℕ) (hd : ∀ p : ℕ, d < p → IsZero (ordinaryForms f p))
+    (x : diagonalHochschildExt f M i) (q : Fin (d + 1)) :
+    geometricDiagonalExtExteriorSummands f R eS N i d hd
+      (x.comp (Abelian.Ext.mk₀ ((diagonalPushforward f).map k)) (add_zero i)) q =
+      geometricDiagonalExtExteriorSummands f R eS M i d hd x q ≫
+        ((DerivedCategory.singleFunctor X.Modules 0).map k)⟦(i : ℤ)⟧' := by
+  simp only [geometricDiagonalExtExteriorSummands, AddEquiv.trans_apply,
+    geometricDiagonalExtToDerivedExterior_postcomp, homFromFiniteSum_apply,
+    homCongrRefl_apply, Category.assoc]
+
 /-- Quasi-compactness supplies its own finite range; the exterior cutoff
 does not require a user-supplied bound. -/
 @[no_expose] def geometricDiagonalExtBoundedSummands [CompactSpace X]
     (R : CommRingCat.{u}) (eS : Spec R ≅ S) (M : X.Modules) (i : ℕ) :=
   geometricDiagonalExtExteriorSummands f R eS M i (exteriorBound f) (exteriorBound_spec f)
+
+/-- The same coefficient square holds for the canonical quasi-compact cutoff. -/
+theorem geometricDiagonalExtBoundedSummands_postcomp [CompactSpace X]
+    (R : CommRingCat.{u}) (eS : Spec R ≅ S) {M N : X.Modules} (k : M ⟶ N) (i : ℕ)
+    (x : diagonalHochschildExt f M i) (q : Fin (exteriorBound f + 1)) :
+    geometricDiagonalExtBoundedSummands f R eS N i
+      (x.comp (Abelian.Ext.mk₀ ((diagonalPushforward f).map k)) (add_zero i)) q =
+      geometricDiagonalExtBoundedSummands f R eS M i x q ≫
+        ((DerivedCategory.singleFunctor X.Modules 0).map k)⟦(i : ℤ)⟧' :=
+  geometricDiagonalExtExteriorSummands_postcomp f R eS k i _ _ x q
 
 end TruthMines.Core.Geometry.Hodge.Hochschild.GlobalHKR

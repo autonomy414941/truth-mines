@@ -831,6 +831,19 @@ splitting. Sheafification need not preserve projectivity.
 This is the additive exterior-Ext formulation of the decomposition in
 [Yekutieli, *The Continuous Hochschild Cochain Complex of a Scheme*,
 Corollary 2.9 and Theorem 4.5](https://arxiv.org/abs/math/0111094). The explicit identification of
-the summands with cohomology of polyvector fields tensored with `M`,
-naturality in `M`, multiplicative structure and Todd corrections are not
-asserted here.
+the summands with cohomology of polyvector fields tensored with `M`
+and coefficient naturality are provided by the following companion theorem.
+
+[GeometricGlobalHKR.lean](HKR/GeometricGlobalHKR.lean) proves the
+characteristic-zero field form of [Yekutieli, Corollary 4.7](https://arxiv.org/html/math/0111094v1#S4).
+`GlobalHKR.geometricGlobalHKR` identifies the summand of exterior
+degree `q` with ordinary sheaf cohomology
+\(H^{i-q}(X,(\Omega^q_{X/k})^\vee\otimes_{\mathcal O_X}M)\).
+The dual is taken after forming the geometric exterior power, and the
+tensor product is a tensor product of sheaves, not of their global sections.
+`geometricGlobalHKR_postcomp` proves naturality for every coefficient map:
+postcomposition with its diagonal pushforward induces the ordinary
+derived-sections map of the tensor with that coefficient map.
+No quasi-coherence, chosen global frame, or invertibility of the
+coefficient map is required. Neither theorem asserts a cup-product,
+Gerstenhaber-bracket, or Todd-corrected comparison.
