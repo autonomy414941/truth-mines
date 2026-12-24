@@ -200,10 +200,17 @@ the compressed translate. The complementary places commute with the local
 action, so the operator is scalar by Hilbert-space irreducibility, even
 when the single-place fixed space is infinite dimensional. The symmetric
 Laurent character determines the nonzero roots with multiplicities;
-repeated roots need no genericity assumption. This is a theorem at each
-unramified place. It does not establish that an arbitrary representation
-is automorphic or unramified almost everywhere, or that equality of parameters
-almost everywhere determines a global representation.
+repeated roots need no genericity assumption.
+
+[Spherical/CofiniteParameter.lean](Spherical/CofiniteParameter.lean) proves
+`Spherical.eventually_existsUnique_adelicSatakeParameter`: for a nonzero,
+strongly continuous irreducible unitary adelic representation, **all but
+finitely many finite places** have nonzero hyperspecial-fixed vectors and
+the parameter above. Indeed every integral single-place translate tends
+uniformly to the identity outside finite sets, so normalized compact Haar
+averaging of a nonzero vector cannot vanish there. This conclusion does
+not assert that the representation is automorphic, or that equality of
+its parameters almost everywhere determines the global representation.
 
 ## Unramified Casselman–Shalika
 
