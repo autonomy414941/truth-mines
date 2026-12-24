@@ -35,9 +35,11 @@ namespace TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange
 
 namespace TensorNorm
 
-variable (F E T : Type*) [Field F] [Field E] [Field T]
-  [Algebra F E] [Algebra F T] [FiniteDimensional F E] [IsGalois F E]
+variable (F E T : Type*) [Field F] [Field E]
+  [Algebra F E] [FiniteDimensional F E] [IsGalois F E]
 
+section BaseRing
+variable [CommRing T] [Algebra F T]
 abbrev A := T ⊗[F] E
 
 def evalMatrix : Matrix Gal(E/F) Gal(E/F) E :=
@@ -96,6 +98,10 @@ theorem norm_tensor_eq_prod_galois [DecidableEq Gal(E/F)]
   rw [show M.det = Algebra.norm T x from (Algebra.norm_eq_matrix_det B x).symm] at hd
   apply hu.mul_right_injective
   simpa only [mul_comm] using hd
+
+end BaseRing
+
+variable [Field T] [Algebra F T]
 
 section GeneralEvaluation
 variable {F E T} {M : Type*} [Field M]

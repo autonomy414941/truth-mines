@@ -161,7 +161,7 @@ open MulAction in
 omit [IsGalois K L] in
 /-- The first return of a cyclic generator at a place gives the generator
 of its decomposition group and the factorization of the full cycle length. -/
-private theorem exists_firstReturn (σ : Gal(L/K)) (hσ : Subgroup.zpowers σ = ⊤)
+theorem exists_firstReturn (σ : Gal(L/K)) (hσ : Subgroup.zpowers σ = ⊤)
     (w : Place L) :
     ∃ (r : ℕ) (τ : stabilizer Gal(L/K) w),
       0 < r ∧ τ.val = σ ^ r ∧
