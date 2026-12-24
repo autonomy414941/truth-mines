@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.Geometry.Lorentzian.GeodesicExponential.Realization
+public import Mathlib.Topology.OpenPartialHomeomorph.IsImage
 import Mathlib.Tactic.Linarith
 
 /-! # Intrinsic exponential map near the zero vector
@@ -22,21 +23,22 @@ variable {E M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 local notation "I₀" => 𝓘(ℝ,E)
 local notation "Conn" => CovariantDerivative I₀ E (TangentSpace I₀ : M → Type _)
 
-/-- Intrinsic local exponential theorem for a smooth tangent connection.
-The tangent fibre has its native model-space identification. Each image
-is the unit-time endpoint of an affine geodesic defined on an open
-interval containing the entire segment from time zero to one. -/
-theorem geodesic_exp_local_diffeomorphism (D : Conn)
+/-- The actual exponential on a small tangent ball, with the full radial
+curve identity on affine times of absolute value at most one. The same
+normalized spray supplies the endpoint, the tangent differential and the
+radial curves; no separate normal-coordinate hypothesis is needed. -/
+theorem geodesic_exp_radial_ball (D : Conn)
     (hreg : ∀ U : Set M, IsOpen U → ContMDiffCovariantDerivativeOn E ∞ D.toFun U)
     (p : M) :
-    ∃ exp : OpenPartialHomeomorph E M,
-      0 ∈ exp.source ∧ exp 0 = p ∧
+    ∃ (exp : OpenPartialHomeomorph E M) (r : ℝ),
+      0 < r ∧ exp.source = ball 0 r ∧ exp 0 = p ∧
       ContMDiffOn I₀ I₀ ∞ (exp : E → M) exp.source ∧
       ContMDiffOn I₀ I₀ ∞ (exp.symm : M → E) exp.target ∧
       mfderiv I₀ I₀ (exp : E → M) 0 = ContinuousLinearMap.id ℝ E ∧
       ∀ v ∈ exp.source, ∃ γ : ℝ → M,
         IsGeodesicOn D γ (Ioo (-2:ℝ) 2) ∧ γ 0 = p ∧
-        (curveVelocity (I := I₀) γ 0 : E) = v ∧ γ 1 = exp v := by
+        (curveVelocity (I := I₀) γ 0 : E) = v ∧ γ 1 = exp v ∧
+        ∀ t ∈ Icc (-1:ℝ) 1, γ t = exp (t • v) := by
   let b := Module.finBasis ℝ E
   let c := chartAt E p
   have hc : c ∈ IsManifold.maximalAtlas I₀ ∞ M := IsManifold.chart_mem_maximalAtlas p
@@ -101,14 +103,24 @@ theorem geodesic_exp_local_diffeomorphism (D : Conn)
     change mfderiv I₀ I₀ c.symm (c p) (L v) = v
     rw [show L v = mfderiv I₀ I₀ c p v from DFunLike.congr_fun hL v]
     exact (cMD.mfderiv hp).left_inv v
-  refine ⟨exp,h0exp,hexp0,fun v hv => (hs v hv).contMDiffWithinAt,
-    fun q hq => (hsi q hq).contMDiffWithinAt,hder,?_⟩
+  obtain ⟨r,hr,hball⟩ := Metric.isOpen_iff.mp exp.open_source 0 h0exp
+  let ex := exp.restrOpen (ball 0 r) isOpen_ball
+  have src : ex.source = ball 0 r := by
+    change (exp.restrOpen (ball 0 r) isOpen_ball).source = _
+    rw [OpenPartialHomeomorph.restrOpen_source,inter_eq_right.mpr hball]
+  have exsub : ex.source ⊆ exp.source := src.symm ▸ hball
+  refine ⟨ex,r,hr,src,hexp0,fun v hv => (hs v (exsub hv)).contMDiffWithinAt,
+    fun q hq => (hsi q hq.1).contMDiffWithinAt,hder,?_⟩
   intro v hv
-  have hv' := (hsrc' v).mp hv
-  obtain ⟨γ,hgeo,hγ0,hvel,hγ1,_⟩ :=
-    realize_geodesic b c hc D F hτ htime (hsrc _ hv')
+  have hv' := (hsrc' v).mp (exsub hv)
+  let z : E × E := (c p,τ⁻¹ • L v)
+  let γ : ℝ → M := fun t => c.symm (F.flow (τ*t) z).1
+  have rr := realize_geodesic_explicit b c hc D F hτ htime (hsrc _ hv')
+  change IsGeodesicOn D γ (Ioo (-2:ℝ) 2) ∧ γ 0 = c.symm (c p) ∧
+    chartVelocity c γ 0 = L v ∧ γ 1 = c.symm (F.endpoint τ (c p) (L v)) ∧ _ at rr
+  obtain ⟨hgeo,hγ0,hvel,hγ1,_⟩ := rr
   rw [c.left_inv hp] at hγ0
-  refine ⟨γ,hgeo,hγ0,?_,?_⟩
+  refine ⟨γ,hgeo,hγ0,?_,?_,?_⟩
   · apply L.injective
     have eC : (show E →L[ℝ] E from mvfderiv I₀ c (γ 0)) = C := by
       dsimp [C]
@@ -118,7 +130,49 @@ theorem geodesic_exp_local_diffeomorphism (D : Conn)
       rw [eC] at hvel
       exact hvel
     exact (DFunLike.congr_fun hL (curveVelocity (I := I₀) γ 0)).trans h'
-  · rw [heq v,he]
+  · change γ 1 = exp v
+    rw [heq v,he]
     exact hγ1
+  · intro t ht'
+    have habs : |t| ≤ 1 := abs_le.mpr ht'
+    have vb : v ∈ ball (0:E) r := src ▸ hv
+    have tvb : t • v ∈ ball (0:E) r := by
+      rw [mem_ball,dist_zero_right,norm_smul,Real.norm_eq_abs]
+      rw [mem_ball,dist_zero_right] at vb
+      exact (mul_le_of_le_one_left (norm_nonneg _) habs).trans_lt vb
+    have htv := (hsrc' (t • v)).mp (hball tvb)
+    have hz : z ∈ ball (c p,0) F.r := hsrc _ hv'
+    have scale : scalePhase t z = (c p,τ⁻¹ • L (t • v)) := by
+      ext <;> simp [scalePhase,z,smul_smul,mul_comm]
+    have hscaled : scalePhase t z ∈ ball (c p,0) F.r := by
+      rw [scale]
+      exact hsrc _ htv
+    have eq := F.scale_flow c.open_target hSpray hz habs hscaled ht
+    rw [scale] at eq
+    have fst := congrArg (fun w : E × E => w.1) eq
+    change γ t = exp (t • v)
+    rw [heq (t • v),he]
+    exact congrArg c.symm (by simpa [γ,z,scalePhase,SprayFlow.endpoint,mul_comm t τ] using fst.symm)
+
+/-- Intrinsic local exponential theorem for a smooth tangent connection.
+The tangent fibre has its native model-space identification. Each image
+is the unit-time endpoint of an affine geodesic defined on an open
+interval containing the entire segment from time zero to one. -/
+theorem geodesic_exp_local_diffeomorphism (D : Conn)
+    (hreg : ∀ U : Set M, IsOpen U → ContMDiffCovariantDerivativeOn E ∞ D.toFun U)
+    (p : M) :
+    ∃ exp : OpenPartialHomeomorph E M,
+      0 ∈ exp.source ∧ exp 0 = p ∧
+      ContMDiffOn I₀ I₀ ∞ (exp : E → M) exp.source ∧
+      ContMDiffOn I₀ I₀ ∞ (exp.symm : M → E) exp.target ∧
+      mfderiv I₀ I₀ (exp : E → M) 0 = ContinuousLinearMap.id ℝ E ∧
+      ∀ v ∈ exp.source, ∃ γ : ℝ → M,
+        IsGeodesicOn D γ (Ioo (-2:ℝ) 2) ∧ γ 0 = p ∧
+        (curveVelocity (I := I₀) γ 0 : E) = v ∧ γ 1 = exp v := by
+  obtain ⟨exp,r,hr,src,h0,sm,smi,d,rad⟩ := geodesic_exp_radial_ball D hreg p
+  refine ⟨exp,src.symm ▸ mem_ball_self hr,h0,sm,smi,d,?_⟩
+  intro v hv
+  obtain ⟨γ,hγ,hγ0,hγv,hγ1,_⟩ := rad v hv
+  exact ⟨γ,hγ,hγ0,hγv,hγ1⟩
 
 end TruthMines.Core.Geometry.Lorentzian.GeodesicExponential
