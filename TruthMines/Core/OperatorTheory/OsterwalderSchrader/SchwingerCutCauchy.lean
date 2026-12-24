@@ -266,7 +266,9 @@ theorem jointAdvance_collisionFlat {m n : ℕ} {K : Set (Tuples (m+n))}
   have e : (jointAdvance m n t φ.val : Tuples (m+n) → ℂ) =
       fun z => φ.val (z-c) := by
     funext z
-    rw [jointAdvance,SchwartzMap.compSubConstCLM_apply]
+    rw [jointAdvance,TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.suffixTranslation,
+      SchwartzMap.compSubConstCLM_apply]
+    rfl
   rw [e]
   refine ⟨image_eq_zero_of_notMem_tsupport hy, fun r => ?_⟩
   rw [iteratedFDeriv_comp_sub]

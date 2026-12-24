@@ -197,7 +197,7 @@ private theorem norm_doubledFreq {n : ℕ} (w : Flat n) :
 
 private def modeWord {n : ℕ} (a : Test n)
     (ha : tsupport (a : Tuples n → ℂ) ⊆ {x | PositiveTimeChamber x}) (w : Flat n) :
-    PositiveWord PUnit := ⟨n, fun _ => PUnit.unit, physicalMode a w, physicalMode_positive a ha w⟩
+    PositiveWord PUnit := makeWord (physicalMode a w) (physicalMode_positive a ha w)
 
 /-- A fixed positive-chart mask gives genuine Fourier-mode OS vectors of
 polynomial norm. The estimate follows from the original Schwinger

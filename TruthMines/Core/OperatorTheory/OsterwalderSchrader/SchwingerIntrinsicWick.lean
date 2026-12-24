@@ -3,6 +3,7 @@ module
 public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerTimeSemigroup
 public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.WickSemigroup
 public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.PhysicalScaleLimit
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.Minkowski
 public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Basic
 public import Mathlib.Analysis.Complex.LocallyUniformLimit
 
@@ -207,8 +208,10 @@ section JointKernel
 
 open scoped SchwartzMap
 
-def jointAdvance (m n : ℕ) (t : ℝ≥0) : Test (m+n) →L[ℂ] Test (m+n) :=
-  SchwartzMap.compSubConstCLM ℂ (shiftSecondBlock m n t)
+/-- The Euclidean time specialization of the existing Wightman
+suffix-translation operator on the same genuine Schwartz space. -/
+noncomputable abbrev jointAdvance (m n : ℕ) (t : ℝ≥0) : Test (m+n) →L[ℂ] Test (m+n) :=
+  TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.suffixTranslation m n (timeVector t)
 
 def makeWord {n : ℕ} (f : Test n) (hf : PositiveOrdered f) : PositiveWord PUnit :=
   ⟨n, fun _ => PUnit.unit, f, hf⟩
@@ -218,7 +221,9 @@ theorem jointAdvance_word {F : Family PUnit} {m n : ℕ}
     F (m+n) (fun _ => PUnit.unit) (jointAdvance m n t (reflectedTestPair timeFlip p q)) =
     schwingerPair F (wordPolynomial (makeWord p hp))
       (advancePolynomial t (wordPolynomial (makeWord q hq))) := by
-  rw [jointAdvance, ← reflectedTestPair_advance_second]
+  change F (m+n) (fun _ => PUnit.unit)
+    (SchwartzMap.compSubConstCLM ℂ (shiftSecondBlock m n t) (reflectedTestPair timeFlip p q)) = _
+  rw [← reflectedTestPair_advance_second]
   simp only [wordPolynomial, advancePolynomial, realizePolynomial_single, one_smul,
     schwingerPair, star_star, schwingerKernel]
   rfl

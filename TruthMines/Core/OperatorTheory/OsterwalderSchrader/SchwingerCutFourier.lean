@@ -14,6 +14,7 @@ public import Mathlib.Analysis.PSeries
 public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 public import Mathlib.Topology.Algebra.InfiniteSum.Real
 public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerTestFunctions
+public import TruthMines.Core.Geometry.TorusSpectralDual
 
 @[expose] public section
 
@@ -148,10 +149,8 @@ theorem functional_maskedPhase_polynomial {F : Type*} [NormedAddCommGroup F] [No
     change Q x ≤ (C:ℝ) * (∑ j ∈ s, schwartzSeminormFamily ℂ E ℂ j) x at hx'
     have hEval : (∑ j ∈ s, schwartzSeminormFamily ℂ E ℂ j) x =
         ∑ j ∈ s, SchwartzMap.seminorm ℂ j.1 j.2 x := by
-      clear hx' h
-      induction s using Finset.induction_on with
-      | empty => simp
-      | insert j s hj ih => simp [Finset.sum_insert, hj, schwartzSeminormFamily]
+      change (FunLike.coeAddMonoidHom _ _ _ (∑ j ∈ s, schwartzSeminormFamily ℂ E ℂ j)) x = _
+      simp_rw [map_sum, Finset.sum_apply, FunLike.coeAddMonoidHom_apply, schwartzSeminormFamily]
     rw [hEval] at hx'
     change ‖L x‖ ≤ _ at hx'
     exact hx'
@@ -201,14 +200,12 @@ theorem phase_neg_conj (w x : E) : star (phase w x) = phase (-w) x := by
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 variable {ι : Type*}
 
-abbrev p (k n : ℕ) := SchwartzMap.seminorm ℂ (E := E) (F := ℂ) k n
-
 /-- Pointwise reconstruction of a Schwartz test upgrades to convergence in every
 weighted derivative seminorm if the actual Schwartz-seminorm envelopes are
 summable. This uses a prescribed Schwartz limit, not completeness of a
 new test topology or an implicit nuclearity theorem. -/
 theorem hasSum_weightedSchwartz (u : ι → 𝓢(E,ℂ)) (f : 𝓢(E,ℂ))
-    (hu : ∀ k n : ℕ, Summable (fun i => p (E := E) k n (u i)))
+    (hu : ∀ k n : ℕ, Summable (fun i => SchwartzMap.seminorm ℂ (E := E) k n (u i)))
     (hf : ∀ x, HasSum (fun i => u i x) (f x)) : HasSum u f := by
   classical
   have he : (fun x => ∑' i, u i x) = (f : E → ℂ) := funext fun x => (hf x).tsum_eq
@@ -216,14 +213,14 @@ theorem hasSum_weightedSchwartz (u : ι → 𝓢(E,ℂ)) (f : 𝓢(E,ℂ))
       iteratedFDeriv ℝ n (f : E → ℂ) x =
         ∑' i, iteratedFDeriv ℝ n (u i : E → ℂ) x := by
     rw [← he]
-    exact iteratedFDeriv_tsum_apply (N := ⊤) (v := fun j i => p 0 j (u i))
+    exact iteratedFDeriv_tsum_apply (N := ⊤) (v := fun j i => SchwartzMap.seminorm ℂ 0 j (u i))
       (fun i => (u i).smooth _) (fun j _ => hu 0 j)
       (fun j i y _ => SchwartzMap.norm_iteratedFDeriv_le_seminorm ℂ (u i) j y)
       (by simp) x
   change Tendsto (fun s : Finset ι => ∑ i ∈ s, u i) atTop (𝓝 f)
   apply ((schwartz_withSeminorms ℂ E ℂ).tendsto_nhds _ _).mpr
   rintro ⟨k,n⟩ ε hε
-  let v := fun i => p k n (u i)
+  let v := fun i => SchwartzMap.seminorm ℂ k n (u i)
   have hv : Summable v := hu k n
   have ht : Tendsto (fun s : Finset ι => ∑' i : {i // i ∉ s}, v i) atTop (𝓝 0) := by
     have hts (s : Finset ι) : (∑' i : {i // i ∉ s}, v i) = (∑' i, v i) - ∑ i ∈ s, v i :=
@@ -283,12 +280,14 @@ abbrev RVec (d : ℕ) := Fin d → ℝ
 abbrev Tor (d : ℕ) := UnitAddTorus (Fin d)
 abbrev KVec (d : ℕ) := Fin d → ℤ
 
-def realPoint {d : ℕ} (x : RVec d) : Eucl d := WithLp.toLp 2 x
+abbrev realPoint {d : ℕ} (x : RVec d) : Eucl d := WithLp.toLp 2 x
 
 def latticePoint {d : ℕ} (n : KVec d) : Eucl d :=
   realPoint (fun i => (n i : ℝ))
 
-def torusProjection {d : ℕ} (x : RVec d) : Tor d := fun i => (x i : UnitAddCircle)
+/-- The bare-coordinate adapter to the existing Euclidean torus quotient. -/
+abbrev torusProjection {d : ℕ} (x : RVec d) : Tor d :=
+  TruthMines.Core.EuclideanPeriodization.torusProj (realPoint x)
 
 def torusRepresentative {d : ℕ} (u : Tor d) : RVec d :=
   fun i => (AddCircle.equivIoc 1 0 (u i)).1
@@ -310,8 +309,8 @@ def inOpen {d : ℕ} (x : RVec d) : Prop := ∀ i, x i ∈ Ioo (0 : ℝ) (0+1)
 def cellProj {d : ℕ} (x : closedCell d) : Tor d := torusProjection x
 
 private theorem cellProj_cont {d : ℕ} : Continuous (cellProj (d := d)) :=
-  continuous_pi fun i =>
-    (AddCircle.continuous_mk' (1:ℝ)).comp ((continuous_apply i).comp continuous_subtype_val)
+  (TruthMines.Core.EuclideanPeriodization.continuous_torusProj d).comp
+    ((PiLp.continuous_toLp 2 (fun _ : Fin d => ℝ)).comp continuous_subtype_val)
 
 private theorem cellProj_surj {d : ℕ} : Function.Surjective (cellProj (d := d)) := by
   intro u
@@ -374,17 +373,14 @@ theorem periodized_on_halfOpen {d : ℕ} (f : 𝓢(Eucl d,ℂ)) (hf)
 private theorem torusChar_pull {d : ℕ} (n : KVec d) (x : RVec d) :
     UnitAddTorus.mFourier n (torusProjection x) =
       Complex.exp (↑(2*Real.pi*inner ℝ (realPoint x) (latticePoint n))*Complex.I) := by
-  simp only [UnitAddTorus.mFourier, ContinuousMap.coe_mk, torusProjection, fourier_coe_apply,
-    Complex.ofReal_one, div_one, ← Complex.exp_sum]
-  rw [PiLp.inner_apply]
-  congr 1
-  push_cast
-  rw [Finset.mul_sum, Finset.sum_mul]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  simp only [RCLike.inner_apply, conj_trivial]
-  dsimp only [realPoint, latticePoint]
-  push_cast
-  ring
+  have h := TruthMines.Core.TorusSpectralDual.mFourier_torusProj_scaled (-1) n (realPoint x)
+  norm_num at h
+  have hf : TruthMines.Core.TorusSpectralDual.freqVec (-1) n = (2*Real.pi) • latticePoint n := by
+    ext i
+    norm_num [TruthMines.Core.TorusSpectralDual.freqVec,latticePoint,realPoint,PiLp.smul_apply,smul_eq_mul]
+  rw [hf,real_inner_smul_left] at h
+  rw [real_inner_comm (latticePoint n) (realPoint x)]
+  exact h
 
 private theorem torusChar_neg_pull {d : ℕ} (n : KVec d) (x : RVec d) :
     UnitAddTorus.mFourier (-n) (torusProjection x) =
@@ -463,8 +459,8 @@ private theorem gridWeight_summable (d : ℕ) :
     simp_rw [hh]
     exact intWeight_summable.mul_right _
 
-/-- The fixed derivatives of the Fourier transform controlling every
-quantized mode on a compact physical cut. -/
+/-- The fixed polynomially weighted order-zero Fourier-transform
+seminorms controlling every quantized mode on a compact physical cut. -/
 def weightedTorusCost {d : ℕ} (f : 𝓢(Eucl d,ℂ)) (m : ℕ) : ℝ :=
   (2:ℝ)^(m+2*d) * (SchwartzMap.seminorm ℂ 0 0 (𝓕 f) + SchwartzMap.seminorm ℂ (m+2*d) 0 (𝓕 f))
 

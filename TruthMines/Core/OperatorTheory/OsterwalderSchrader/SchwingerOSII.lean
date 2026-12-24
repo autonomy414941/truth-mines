@@ -179,10 +179,8 @@ private theorem tempered_schwinger_order {L : Type*} (F : Family L) (n : ℕ) (w
     change P f ≤ (C:ℝ) * (∑ j ∈ s, schwartzSeminormFamily ℂ (Slots n) ℂ j) f at h'
     have hsum : (∑ j ∈ s, schwartzSeminormFamily ℂ (Slots n) ℂ j) f =
         ∑ j ∈ s, SchwartzMap.seminorm ℂ j.1 j.2 f := by
-      clear hs h'
-      induction s using Finset.induction_on with
-      | empty => simp
-      | insert j s hj ih => simp [Finset.sum_insert,hj,schwartzSeminormFamily]
+      change (FunLike.coeAddMonoidHom _ _ _ (∑ j ∈ s, schwartzSeminormFamily ℂ (Slots n) ℂ j)) f = _
+      simp_rw [map_sum, Finset.sum_apply, FunLike.coeAddMonoidHom_apply, schwartzSeminormFamily]
     rw [hsum] at h'
     exact h'
   change ‖T f‖ ≤ _
