@@ -40,7 +40,7 @@ theorem rad_succ (ρ : ℝ≥0) (k : ℕ) : rad ρ (k + 1) + 4 * (ρ / 16 * hf k
   ring
 
 /-- The invariant of the iteration at step `k`. -/
-structure Inv (hτ : 0 < τ) (d : Fin 2 → Shifts) (ϑ : TF τ) (ξ₀ : Fin 2 → Jet τ) (ρ ε δ : ℝ≥0)
+structure Inv (hτ : 0 < τ) (d : Fin 2 → Shifts) (ϑ : Fin 2 → TF τ) (ξ₀ : Fin 2 → Jet τ) (ρ ε δ : ℝ≥0)
     (k : ℕ) (s : NState τ) : Prop where
   valid : s.Valid hτ d ϑ
   err_le : s.err (rad ρ k) ≤ ((ε * hf k ^ 8 : ℝ≥0) : ℝ≥0∞)
@@ -72,7 +72,7 @@ theorem near_step {B : Type*} [NormedAddCommGroup B] [NormedSpace ℝ B] [Shift 
         rw [add_assoc, ← ENNReal.coe_add, ← mul_add, hf_succ, add_halves]
 
 /-- One step of the iteration preserves the invariant. -/
-theorem inv_step (h1 : τ ≤ 1) {ϑ : TF τ} (hϑ : IsSmooth ϑ) {ξ₀ : Fin 2 → Jet τ}
+theorem inv_step (h1 : τ ≤ 1) {ϑ : Fin 2 → TF τ} (hϑ : ∀ i, IsSmooth (ϑ i)) {ξ₀ : Fin 2 → Jet τ}
     (e : TH τ ≃L[ℝ] TH τ) (he : (e : TH τ →L[ℝ] TH τ) = opOf hτ d (coef d ϑ ξ₀)) {K p δ : ℝ≥0}
     (hK : ‖(e.symm : TH τ →L[ℝ] TH τ)‖₊ ≤ K) (hK1 : 1 ≤ K) (hp : 1 ≤ p) (hδ : δ ≤ 1)
     (hsmall : 1344 * K * p * δ ≤ 1) (h₀ : ∀ i j, ‖grad d ξ₀ i j‖₊ ≤ p)

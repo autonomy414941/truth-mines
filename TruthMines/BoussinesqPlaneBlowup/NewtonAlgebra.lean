@@ -3,7 +3,7 @@ import TruthMines.BoussinesqPlaneBlowup.FieldSolver
 /-!
 # Algebra of the Newton step
 
-The flow is `X = a + ξ` with `F = 1 + Dξ`. The equations `det F = 1` and `curl (Fᵀ (ϑ e₂ - ξ'')) = 0`
+The flow is `X = a + ξ` with `F = 1 + Dξ`. The equations `det F = 1` and `curl (Fᵀ (ϑ - ξ'')) = 0`
 hold up to errors `D · r` and `g`. A correction `Y = F v`, where `v + r` solves the linear problem,
 leaves errors that are quadratic in `Y`, `v` and `r`.
 -/
@@ -52,22 +52,23 @@ noncomputable def grad (ξ : Fin 2 → Jet τ) (i j : Fin 2) : Jet τ := dir (d 
 noncomputable def actF (ξ v : Fin 2 → Jet τ) (i : Fin 2) : Jet τ :=
   v i + ∑ j, jmul τ (grad d ξ i j) (v j)
 
-/-- The vector `ϑ e₂ - ξ''`. -/
-noncomputable def force (ϑ : TF τ) (ξ : Fin 2 → Jet τ) (i : Fin 2) : TF τ :=
-  (if i = 1 then ϑ else 0) - d2 (ξ i)
+/-- The vector `ϑ - ξ''`, where `ϑ` is the force per unit mass. For the flow of a fluid with buoyancy
+`θ` it is `θ e₂`; at the end of a time interval we also use artificial forces. -/
+noncomputable def force (ϑ : Fin 2 → TF τ) (ξ : Fin 2 → Jet τ) (i : Fin 2) : TF τ :=
+  ϑ i - d2 (ξ i)
 
 /-- The coefficients of the linearized equation. -/
-noncomputable def coef (ϑ : TF τ) (ξ : Fin 2 → Jet τ) : Coef τ := fun k i j =>
+noncomputable def coef (ϑ : Fin 2 → TF τ) (ξ : Fin 2 → Jet τ) : Coef τ := fun k i j =>
   if k = 0 then d0 (grad d ξ i j) + d0 (grad d ξ j i) + ∑ l, d0 (grad d ξ l i) ⋆ d0 (grad d ξ l j)
   else if k = 1 then d1 (grad d ξ i j) + ∑ l, d0 (grad d ξ l i) ⋆ d1 (grad d ξ l j)
   else d2 (grad d ξ i j) + ∑ l, d0 (grad d ξ l i) ⋆ d2 (grad d ξ l j) +
     (dir (d i) (force ϑ ξ j) + ∑ l, dir (d i) (force ϑ ξ l) ⋆ d0 (grad d ξ l j))
 
-/-- The linearized expression `Fᵀ Y'' + (D(ϑ e₂ - ξ''))ᵀ Y`. -/
-noncomputable def linE (ϑ : TF τ) (ξ Y : Fin 2 → Jet τ) (i : Fin 2) : TF τ :=
+/-- The linearized expression `Fᵀ Y'' + (D(ϑ - ξ''))ᵀ Y`. -/
+noncomputable def linE (ϑ : Fin 2 → TF τ) (ξ Y : Fin 2 → Jet τ) (i : Fin 2) : TF τ :=
   d2 (Y i) + ∑ k, d0 (grad d ξ k i) ⋆ d2 (Y k) + ∑ k, dir (d i) (force ϑ ξ k) ⋆ d0 (Y k)
 
-theorem linE_actF (ϑ : TF τ) (ξ v : Fin 2 → Jet τ) (i : Fin 2) :
+theorem linE_actF (ϑ : Fin 2 → TF τ) (ξ v : Fin 2 → Jet τ) (i : Fin 2) :
     linE d ϑ ξ (actF d ξ v) i = d2 (v i) + ∑ j, (coef d ϑ ξ 0 i j ⋆ d2 (v j) +
       (2 : ℝ) • (coef d ϑ ξ 1 i j ⋆ d1 (v j)) + coef d ϑ ξ 2 i j ⋆ d0 (v j)) := by
   have n20 : ((2 : Fin 3) = 0) = False := by simp
@@ -77,8 +78,8 @@ theorem linE_actF (ϑ : TF τ) (ξ v : Fin 2 → Jet τ) (i : Fin 2) :
     ev_smul, ite_true, ite_false, one_ne_zero, n20, n21]
   ring
 
-/-- The label form `Fᵀ (ϑ e₂ - ξ'') + g` of the pressure gradient. -/
-noncomputable def presE (ϑ : TF τ) (ξ : Fin 2 → Jet τ) (g : Fin 2 → TF τ) (i : Fin 2) : TF τ :=
+/-- The label form `Fᵀ (ϑ - ξ'') + g` of the pressure gradient. -/
+noncomputable def presE (ϑ : Fin 2 → TF τ) (ξ : Fin 2 → Jet τ) (g : Fin 2 → TF τ) (i : Fin 2) : TF τ :=
   force ϑ ξ i + ∑ k, d0 (grad d ξ k i) ⋆ force ϑ ξ k + g i
 
 /-- The Jacobian determinant minus one. -/
@@ -107,21 +108,19 @@ theorem grad_add {ξ Y : Fin 2 → Jet τ} (hξ : ∀ i, IsSmooth (ξ i)) (hY : 
     (i j : Fin 2) : grad d (ξ + Y) i j = grad d ξ i j + grad d Y i j :=
   dir_add (hξ i) (hY i) (d j)
 
-theorem force_add (ϑ : TF τ) (ξ Y : Fin 2 → Jet τ) (i : Fin 2) :
+theorem force_add (ϑ : Fin 2 → TF τ) (ξ Y : Fin 2 → Jet τ) (i : Fin 2) :
     force ϑ (ξ + Y) i = force ϑ ξ i - d2 (Y i) := by
   rw [force, force, Pi.add_apply, map_add]; abel
 
-theorem isSmooth_force {ϑ : TF τ} (hϑ : IsSmooth ϑ) {ξ : Fin 2 → Jet τ}
+theorem isSmooth_force {ϑ : Fin 2 → TF τ} (hϑ : ∀ i, IsSmooth (ϑ i)) {ξ : Fin 2 → Jet τ}
     (hξ : ∀ i, IsSmooth (ξ i)) (i : Fin 2) : IsSmooth (force ϑ ξ i) := by
-  unfold force
-  split_ifs
-  exacts [hϑ.sub (hξ i).d2, isSmooth_zero.sub (hξ i).d2]
+  exact (hϑ i).sub (hξ i).d2
 
 theorem isSmooth_grad {ξ : Fin 2 → Jet τ} (hξ : ∀ i, IsSmooth (ξ i)) (i j : Fin 2) :
     IsSmooth (grad d ξ i j) := (hξ i).dir (d j)
 
 /-- The pressure gradient after the step differs from the previous one by gradients. -/
-theorem presE_step {ϑ : TF τ} (hϑ : IsSmooth ϑ) {ξ Y : Fin 2 → Jet τ} {g q : Fin 2 → TF τ}
+theorem presE_step {ϑ : Fin 2 → TF τ} (hϑ : ∀ i, IsSmooth (ϑ i)) {ξ Y : Fin 2 → Jet τ} {g q : Fin 2 → TF τ}
     (hξ : ∀ i, IsSmooth (ξ i)) (hY : ∀ i, IsSmooth (Y i))
     (h : ∀ i, linE d ϑ ξ Y i + q i = -g i) (i : Fin 2) :
     presE d ϑ (ξ + Y) (newG d Y) i =

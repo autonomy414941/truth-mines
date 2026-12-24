@@ -80,7 +80,7 @@ theorem tsum_mem_of_isClosed {B : Type*} [NormedAddCommGroup B] [NormedSpace ℝ
     (Eventually.of_forall fun _ => S.sum_mem fun k _ => hx k)
 
 /-- **Exact flows near approximate ones.** -/
-theorem exists_exact (h1 : τ ≤ 1) {ϑ : TF τ} (hϑ : IsSmooth ϑ) {s₀ : NState τ}
+theorem exists_exact (h1 : τ ≤ 1) {ϑ : Fin 2 → TF τ} (hϑ : ∀ i, IsSmooth (ϑ i)) {s₀ : NState τ}
     (hs₀ : s₀.Valid hτ d ϑ)
     (e : TH τ ≃L[ℝ] TH τ) (he : (e : TH τ →L[ℝ] TH τ) = opOf hτ d (coef d ϑ s₀.ξ)) {K p δ : ℝ≥0}
     (hK : ‖(e.symm : TH τ →L[ℝ] TH τ)‖₊ ≤ K) (hK1 : 1 ≤ K) (hp : 1 ≤ p) (hδ : δ ≤ 1)

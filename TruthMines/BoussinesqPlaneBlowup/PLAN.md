@@ -1,102 +1,91 @@
 # Plan: finite-time blowup from smooth data on the plane
 
-Working plan for the missing half of this package. `CascadeCriterion.lean` proves that a cascade of
-stages gives blowup. This file describes how to build the stages. Unless a step is marked **Lean** or
-**computation**, it is an argument that has not been checked by a machine.
+Working plan for this package. Parts marked **Lean** are proved in the files named there. Everything
+else is an argument that has not been checked by a machine, or a **computation**.
 
 The overall strategy (nested waves, each corrected with both time endpoints prescribed) is that of
 X. Chen, H. Hou, H. Xiang (torus, Hexagon 2611.00792v1) and F. Shao, D. Wei, Z. Zhang
 (axisymmetric Euler, arXiv:2612.10322v1). What differs here is the *tunable tilt* (section 2), which
-leaves one fast phase per stage, and the function spaces (section 4), which need no Gevrey calculus.
+leaves one fast phase per stage, and the analysis in label variables (sections 4 to 6).
 
 ## 1. Notation
 
-Labels `a ∈ ℝ²`, flow `X(t,a)`, `F = DX`, `det F = 1`, `x^⊥ = (-x₂, x₁)`.
-Equation: `X_tt + cof(F) DP = ϑ e₂` with `ϑ` constant in time and `X(0) = id`.
-All data are odd, so the centre `a = 0` does not move. At the centre write `M = F_t F⁻¹`,
-`g = F^{-T} Dϑ`; then `g' = -Mᵀ g`.
+Labels `a ∈ ℝ²`, flow `X = a + ξ(t,a)`, `F = DX`, `det F = 1`, `x^⊥ = (-x₂, x₁)`, `X(0) = id`.
+Equation: `curl (Fᵀ G) = 0` with `G = ϑ e₂ - ξ''` and `ϑ = θ₀` constant in time.
+All data are odd, so the centre `a = 0` does not move.
+A wave has a unit label covector `n`, a frequency `N`, a phase `z = N n·a`. Put `T = F n^⊥`,
+`K = cof(F) n = -T^⊥`, `β = -∂_{n^⊥} ϑ`. Its displacement is `N⁻¹ c(t,a) ψ(z) T` to leading order, with
 
-Wave with label covector `n` and frequency `N`: `k = F^{-T} n`, `k' = -Mᵀ k`, `β = -g · k^⊥`
-(constant in time),
+    (|T|² c')' = β T₂ c.                                                             (amplitude)
 
-    A' = k₁ B,   B' = β A / |k|²,   r = A/B:  r' = k₁ - β r² / |k|².
-
-It adds `N⁻¹ B ψ(N n·a)` to `ϑ` in the Eulerian sense, `A k^⊥ ⊗ k/|k|² ψ'` to `M`, and
-`q ψ' k ⊗ k` to the pressure Hessian, `q|k|² = Q = B k₂ - 2A (k · M k^⊥)/|k|²`.
+With `A = |K|² c'`, `B = β c`: `A' = K₁ B`, `B' = β A/|K|²`. The wave changes the pressure Hessian
+`Π = DG F⁻¹` by `ψ'(z) (Q/|K|²) K ⊗ K`, `Q = β c K₂ - 2 c' K·T'`.
 
 ## 2. One stage at the centre (tunable tilt)
 
-At time `T` the flow has a layer `g = -G p`, `p(T) = (δ, √(1-δ²))`, no shear from that layer, and a
-background `M̄` with `Ω = M̄₂₁ > 0`. Put `γ = δ √G (t - T)` and `κ = Ω/(δ² √G)`. As `δ → 0`:
+At time `T_j` the flow has a layer with density gradient `-G p̂`, `p̂ = (δ, √(1-δ²))`, no shear from that
+layer, and a background with `Ω = ∂₁u₂ > 0`. Put `γ = δ √G (t - T_j)` and `κ = Ω/(δ² √G)`. As `δ → 0`:
 
-- the tilt is `δ (1 - κγ)`; with `K = γ²/2 - κγ³/6` the new wave (`k(T) = e₁`) has
-  `k = e₁ - (K/δ) p` and `k₁ = 1 - K K''`;
-- `w = δ√G r / K` solves `K w' = k₁ - K' w - w²`, `w(0) = 1`. For `κ = 0`: `w = 1 - γ/2`;
-- let `γ₂(κ)` be the second zero of `k₁`. Then `w(γ₂) < 0` for `κ = 0.19` and `w(γ₂) > 0` for
-  `κ = 0.23` (computation: `-0.095` and `+0.089`). So for some `κ` between them the velocity
-  amplitude vanishes exactly when the new layer has any prescribed small tilt `δ' ≪ δ`;
-- the gain is `e^{c/√δ}` (computation: `c ≈ 2.5`), and `Q ≤ 0` once `γ ≥ √δ` (computation);
-- the new background has `Ω' = Ω (1 - K'/(κ K²))` at `γ₂`, which lies in `[0.4 Ω, 0.8 Ω]` for
-  `κ ∈ [0.19, 0.23]` (computation).
+- the tilt is `δ (1 - κγ)`; with `𝒦 = γ²/2 - κγ³/6` the next wave (`K(T_j) ∥ e₁`) has
+  `K = e₁ - (𝒦/δ) p` and `K₁ = 1 - 𝒦 𝒦''`; `R = δ√G A/B` solves `R' = K₁ - R²/𝒦²`;
+- for `κ = 0.19` the amplitude `A` is negative at `γ = 91/20`; for `κ = 0.23` it stays positive on
+  `[1, 23/5]` (**Lean**, `TiltBarrier`, `TiltInner`, `TiltReturn`). So for every small `ε > 0` some `κ` in
+  between gives `min R = -ε`. The last zero of `R` before this minimum is the time `T_{j+1}`. There `K₁`
+  is about `-√ε`, so the new layer has a small positive tilt `δ' ≈ √ε δ/𝒦`;
+- on `γ ∈ [δ, √δ]` one has `R ≥ δ/2`, so the wave grows by at least `e^{0.3/√δ}`;
+- `Q ≤ 0` for `γ ≥ √δ/10`, because `K₂ < 0` and `K` turns clockwise;
+- the new rotation is `Ω' = Ω (1 - 𝒦'/(κ𝒦²))`, between `Ω/4` and `Ω`.
 
 `κ` is set through `G`, the size of the current layer, so `G ≈ (Ω/κ)² δ⁻⁴`.
 
 ## 3. Parameters
 
-`N_{j+1} = N_j^{c_j}` with `c_j → ∞` slowly, `δ_{j+1} = N_j^{-1/4}`. Consequences:
+`N_{j+1}` is a slowly growing power of `N_j`; `ε_{j+1} = N_j^{-1/2}`, hence `δ_{j+1}` is between `N_j^{-1/3}`
+and `N_j^{-1/4}`. Stage times are about `δ_j/Ω_j`, so everything happens before time 1.
+Three sizes: centre quantities of stage `j` are bounded by powers of `1/δ_j`, hence `≪ 1/δ_{j+1}`; all
+bounds on the exact flow of stage `j` are at most `𝒫_j = N_j^C`; and `N_{j+1}^m ≤ e^{0.3/√δ_j}` for larger and
+larger `m`.
 
-- centre quantities of stage `j` are bounded by powers of `1/δ_{j-1}`, hence `≪ 1/δ_j`;
-- all bounds `𝒫_j` on the exact solution `X_j` are powers of `N_j`, so `𝒫_j^C ≤ N_{j+1}^{o(1)}`;
-- `log N_{j+1} ≪ δ_j^{-1/2}`, so the wave added at stage `j+1` is initially smaller than every power
-  of `1/N_{j+1}`;
-- stage times are `4.6 κ δ_j/Ω_j`, summable, so everything happens before a finite time.
+All waves after the first layer have no density of their own, so `ϑ` is the same for all stages.
 
-## 4. Function spaces: Taylor coefficients instead of Gevrey norms
+## 4. Fields (**Lean**)
 
-`Λ = ℝ² × 𝕋` (labels and one fast phase `z`), `D = ∇_a + N n ∂_z`. For a space `E` of functions on `Λ`
-use sequences `f = (f_α)`, `α ∈ ℕ³`, standing for `∂^α f/α!`, with norm `Σ ‖f_α‖ ρ^{|α|}`.
+Functions of `(a, z) ∈ ℝ² × 𝕋` that are bounded, continuous and in `L²` (`LabelSpace`), with
+`D = ∇_a + N n ∂_z`. The analytic norm is the norm of the Taylor series of the orbit `v ↦ f(· + v)` at `0`
+(`OrbitNorm`, `Shift`). Products are bounded by products, a derivative costs a radius, and the inverse of an
+analytic family of operators is analytic (`OrbitInverse`). Smooth vectors of `L²` are fields (`Sobolev`).
 
-- Products are Cauchy products, so the norm is submultiplicative. No commutators.
-- A derivative costs `1/(ρ - ρ')`.
-- The part with `α ≠ 0` has norm at most `ρ'/ρ` times the norm at radius `ρ`. Hence an operator series
-  `Σ T_α ζ^α` with `T_0` invertible is invertible at a smaller radius, by recursion on `|α|`.
-- Everything is real; no complexification.
-- Pointwise in `a` the same sequences form a Banach algebra of scalars, which gives estimates relative
-  to a position-dependent growth factor.
+## 5. Exact flows near approximate ones (**Lean**)
 
-## 5. Exact solutions with both endpoints prescribed
+- Linear two-point problem `P(Fᵀ (F w)'' + B w) = g`, `w(0) = w(τ) = 0`, with `P` a projection. It is
+  solvable when `B ≤ μ FᵀF` with `τ ∫ μ ≤ 1/2` (`TwoPoint*`, `SmoothSolver`, `FieldSolver`).
+- Newton iteration in which only the *errors* are written in label form (`Newton*`): state `(ξ, g, r)`,
+  `curl (Fᵀ G + g) = 0`, `det F - 1 = D·r`. The errors are quadratic with one factor `N`, so a starting error
+  `O(𝒫^C N⁻²)` is enough (`exists_exact`). The force in `G = f - ξ''` may be any field `f(t, a, z)`. We use
+  this to switch a wave off after the time that matters: the wave and the correction then vanish at both
+  ends of a slightly longer interval, and the flow is exact before the artificial force starts.
 
-Linear problem: `Y_tt + Π̂ Y + cof(F) Q = f`, `Y = F w/J`, `w ∈ L²_σ(Λ)`, `Q ⟂ L²_σ(Λ)`,
-`Y(0) = Y(τ) = 0`, `J = det F`, `Π̂ = J (DĜ)F⁻¹` symmetric.
+## 6. What is left
 
-- **Coercivity without pointwise traces.** If `φ ∈ C¹([0,τ]; L^∞)` satisfies `φ_t + φ² + λ ≤ -c` and
-  `Π̂ ≤ λ`, then `∫|Z_t|² - Z·Π̂Z ≥ ∫|Z_t - φZ|² + c∫|Z|²` for `Z(0) = Z(τ) = 0`.
-  Such a `φ` survives adding to `λ` a term with small time integral.
-- **Existence** by continuation from `Y_tt + Q = f`: multiply by `(F/J)ᵀ`, pair with `w`.
-- **Newton step.** For `(X, Ĝ)` with `FᵀĜ` a gradient, errors `ê = X_tt + Ĝ - ϑe₂` and
-  `det F - 1 = D·r`. After solving, `r₊ = ½ cof(DY)ᵀY` and
-  `ê₊ = cof(DY) Q + cof(DY)(DĜ)ᵀ Y - (D·r₊)(Ĝ₊ - Ĝ)`. Each term is quadratic with **one** factor `N`.
-- **Start.** `Y₀ = F D^⊥(N⁻² c Ψ(z))` and pressure increment `Y₀·Ĝ + ½ Y₀·ΠY₀ + N⁻² q Ψ` leave
-  `ê = O(N⁻²)`, so the iteration converges once `N ≥ 𝒫^C`.
+1. **Inverse at the starting state.** Connect `CoerciveProblem.exists_equiv` with `opOf` for a flow with
+   `Π ≤ μ` and `μ ≤ 1/4` constant, `τ ≤ 1`.
+2. **Wave.** The amplitude equation is the same linear problem with `D` replaced by `(∂₁, 0)`: then `P` is
+   the projection to the second component. So its solution `c(t,a)` exists with all analytic bounds.
+   Displacement `Y₀ = F D^⊥(N⁻² c Ψ(z))`. The error is `O(N⁻²)` after subtracting `D` of
+   `N⁻²(q Ψ - ½ q₂ ψ²)`.
+3. **Restriction** `f(a, z) ↦ f(a, N n·a)`, which makes a finished stage the base of the next.
+4. **Smooth data.** For `𝒳(t,a,z)`, `Z = ∂_z 𝒳`, `T = ∂_{n^⊥} 𝒳`:
 
-## 6. Smooth data
+       (T·Z' - T'·Z)' = β Z₂ + (artificial force) - ∂_{n^⊥} π,   N T^⊥·Z = det ∇_a 𝒳 - 1,
 
-`X_{j+1,t}(0) - X_{j,t}(0)` splits into its `z`-mean and the rest.
-- The mean is `O(𝒫^C N⁻²)` with a radius that does not see `N`, so it is summable in every `C^k`.
-- The rest satisfies, at each fixed `a`, a scalar two-point problem whose solutions decay backwards in
-  time like the wave, up to terms with a factor `𝒫^C/(Nσ)` and a loss `σ` of radius. Iterating
-  about `δ_j^{-1/2}` times gives `e^{-c/√δ_j}`, smaller than every power of `1/N_{j+1}`.
-
-## 7. Other ingredients
-
-- Envelopes are Gaussians `e^{-|a|²/ℓ²}`, `ℓ = 𝒫^{-C}`: analytic, and they beat the growth away from the
-  centre. No cutoffs.
-- Profile with `ψ'(0) = 1`, `ψ' ≥ -1/m`: `ψ' = (P_s - 1)/(P_s(0) - 1)` with `P_s` the Poisson kernel.
-- Base flow: a radial vortex with `Ω > 0` at the centre and `θ = 0`. The first layer is put into the
-  data at full strength.
-
-## 8. Order of work
-
-1. Barriers for the limit equation of section 2. 2. Sequence spaces of section 4. 3. Linear problem.
-4. Newton step. 5. Starting wave. 6. Finite `δ` in section 2. 7. Smooth data. 8. Return to Eulerian
-variables. 9. Induction and `cascade_blowup`.
+   where `∂_{n^⊥} π` is `O(1/N)` relative to `Z`, with one derivative lost. For fixed `(a, z)` this is a scalar
+   two-point problem. In terms of `y = T·Z/|T|` its potential is `|e'|² - e·Πe ≥ -μ` with `e = T/|T|`, and
+   near the centre it is at least `G/3` for `γ ∈ [0, √δ]`. Hence `Z` is smaller than every power of `1/N` at
+   times before `T_j`: by barriers, and by induction on the power. Far from the centre the
+   artificial force is Gaussian-small. The `z`-mean of the change of the data is `O(𝒫^C N⁻²)` in every `C^k`.
+5. **Ray analysis** for small `δ`: the statements of section 2 for the exact flow. The value of `κ` comes from
+   an intermediate value argument on an explicit model, then from error bounds.
+6. **Energy estimate in labels.** For a regular solution `(v, φ)` compare `X_t` with `v ∘ X` and `ϑ` with
+   `φ ∘ X`. No inverse map is needed.
+7. **Induction** over the stages. First stage: the plane at rest, with a wave that makes the rotation `Ω₀`.
+   Second stage: the first layer, in the data at full strength.

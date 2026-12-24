@@ -66,7 +66,7 @@ theorem near_tmul_le {ρ : ℝ≥0} {a b a₀ b₀ : TF τ} (ha : IsSmooth a) (h
     _ = 3 * p * δ := by ring
 
 /-- The coefficients of the linearized equation stay close to fixed ones. -/
-theorem near_coef_le {ϑ : TF τ} (hϑ : IsSmooth ϑ) {ξ ξ₀ : Fin 2 → Jet τ}
+theorem near_coef_le {ϑ : Fin 2 → TF τ} (hϑ : ∀ i, IsSmooth (ϑ i)) {ξ ξ₀ : Fin 2 → Jet τ}
     (hξ : ∀ i, IsSmooth (ξ i)) {ρ : ℝ≥0} {p δ : ℝ≥0∞} (hp : 1 ≤ p) (hδ : δ ≤ 1)
     (h₀ : ∀ i j, ‖grad d ξ₀ i j‖ₑ ≤ p) (h₀' : ∀ i j, ‖dir (d i) (force ϑ ξ₀ j)‖ₑ ≤ p)
     (h : ∀ i j, near ρ (grad d ξ i j) (grad d ξ₀ i j) ≤ δ)
@@ -148,7 +148,7 @@ theorem anorm_actF_le {ρ : ℝ≥0} {ξ v : Fin 2 → Jet τ} (hξ : ∀ i, IsS
         exact add_le_add (h1 0) (h1 1)
     _ = _ := by ring
 
-theorem anorm_linE_le {ϑ : TF τ} (hϑ : IsSmooth ϑ) {ρ : ℝ≥0} {ξ Y : Fin 2 → Jet τ}
+theorem anorm_linE_le {ϑ : Fin 2 → TF τ} (hϑ : ∀ i, IsSmooth (ϑ i)) {ρ : ℝ≥0} {ξ Y : Fin 2 → Jet τ}
     (hξ : ∀ i, IsSmooth (ξ i)) (hY : ∀ i, IsSmooth (Y i)) {p V : ℝ≥0∞} (hp : 1 ≤ p)
     (h : ∀ i j, anorm ρ (grad d ξ i j) ≤ p)
     (h' : ∀ i j, anorm ρ (dir (d i) (force ϑ ξ j)) ≤ p)

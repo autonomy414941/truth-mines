@@ -25,7 +25,7 @@ structure NState (τ : ℝ) where
   r : Fin 2 → Jet τ
 
 /-- The two equations up to the recorded errors. -/
-structure NState.Valid (hτ : 0 < τ) (d : Fin 2 → Shifts) (ϑ : TF τ) (s : NState τ) : Prop where
+structure NState.Valid (hτ : 0 < τ) (d : Fin 2 → Shifts) (ϑ : Fin 2 → TF τ) (s : NState τ) : Prop where
   smooth_ξ : ∀ i, IsSmooth (s.ξ i)
   real_ξ : ∀ i, s.ξ i ∈ realJets hτ
   smooth_g : ∀ i, IsSmooth (s.g i)
@@ -48,25 +48,25 @@ theorem NState.r_le (ρ : ℝ≥0) (s : NState τ) (i : Fin 2) : anorm ρ (s.r i
 
 variable {hτ : 0 < τ} {d : Fin 2 → Shifts}
 
-theorem linE_actF_sub (ϑ : TF τ) (ξ w r : Fin 2 → Jet τ) (i : Fin 2) :
+theorem linE_actF_sub (ϑ : Fin 2 → TF τ) (ξ w r : Fin 2 → Jet τ) (i : Fin 2) :
     linE d ϑ ξ (actF d ξ (w - r)) i = linE d ϑ ξ (actF d ξ w) i - linE d ϑ ξ (actF d ξ r) i := by
   simp only [linE_actF, Pi.sub_apply, map_sub, smul_sub, Finset.sum_add_distrib,
     Finset.sum_sub_distrib]
   abel
 
-theorem isSmooth_presE {ϑ : TF τ} (hϑ : IsSmooth ϑ) {ξ : Fin 2 → Jet τ} {g : Fin 2 → TF τ}
+theorem isSmooth_presE {ϑ : Fin 2 → TF τ} (hϑ : ∀ i, IsSmooth (ϑ i)) {ξ : Fin 2 → Jet τ} {g : Fin 2 → TF τ}
     (hξ : ∀ i, IsSmooth (ξ i)) (hg : ∀ i, IsSmooth (g i)) (i : Fin 2) :
     IsSmooth (presE d ϑ ξ g i) :=
   ((isSmooth_force hϑ hξ i).add (isSmooth_sum _ fun k _ =>
     (isSmooth_grad hξ k i).d0.tmul (isSmooth_force hϑ hξ k))).add (hg i)
 
-theorem isSmooth_linE {ϑ : TF τ} (hϑ : IsSmooth ϑ) {ξ Y : Fin 2 → Jet τ}
+theorem isSmooth_linE {ϑ : Fin 2 → TF τ} (hϑ : ∀ i, IsSmooth (ϑ i)) {ξ Y : Fin 2 → Jet τ}
     (hξ : ∀ i, IsSmooth (ξ i)) (hY : ∀ i, IsSmooth (Y i)) (i : Fin 2) :
     IsSmooth (linE d ϑ ξ Y i) :=
   ((hY i).d2.add (isSmooth_sum _ fun k _ => (isSmooth_grad hξ k i).d0.tmul (hY k).d2)).add
     (isSmooth_sum _ fun k _ => ((isSmooth_force hϑ hξ k).dir _).tmul (hY k).d0)
 
-theorem isSmooth_coef {ϑ : TF τ} (hϑ : IsSmooth ϑ) {ξ : Fin 2 → Jet τ}
+theorem isSmooth_coef {ϑ : Fin 2 → TF τ} (hϑ : ∀ i, IsSmooth (ϑ i)) {ξ : Fin 2 → Jet τ}
     (hξ : ∀ i, IsSmooth (ξ i)) (k : Fin 3) (i j : Fin 2) : IsSmooth (coef d ϑ ξ k i j) := by
   have hg := fun i j => isSmooth_grad (d := d) hξ i j
   unfold coef
@@ -77,7 +77,7 @@ theorem isSmooth_coef {ϑ : TF τ} (hϑ : IsSmooth ϑ) {ξ : Fin 2 → Jet τ}
       (((isSmooth_force hϑ hξ j).dir _).add (isSmooth_sum _ fun l _ =>
         ((isSmooth_force hϑ hξ l).dir _).tmul (hg l j).d0))
 
-theorem curlT_step {ϑ : TF τ} (hϑ : IsSmooth ϑ) {ξ Y : Fin 2 → Jet τ} {g q : Fin 2 → TF τ}
+theorem curlT_step {ϑ : Fin 2 → TF τ} (hϑ : ∀ i, IsSmooth (ϑ i)) {ξ Y : Fin 2 → Jet τ} {g q : Fin 2 → TF τ}
     (hξ : ∀ i, IsSmooth (ξ i)) (hY : ∀ i, IsSmooth (Y i)) (hg : ∀ i, IsSmooth (g i))
     (hq : ∀ i, IsSmooth (q i)) (h : ∀ i, linE d ϑ ξ Y i + q i = -g i)
     (hc : curlT d (presE d ϑ ξ g) = 0) (hcq : curlT d q = 0) :
@@ -100,7 +100,7 @@ theorem curlT_step {ϑ : TF τ} (hϑ : IsSmooth ϑ) {ξ Y : Fin 2 → Jet τ} {g
 noncomputable def stepConst (K p : ℝ≥0) : ℝ≥0 := 26568 * K * (sobConst + 1) * p ^ 3
 
 /-- **The Newton step.** -/
-theorem newton_step (h1 : τ ≤ 1) {ϑ : TF τ} (hϑ : IsSmooth ϑ) {ξ₀ : Fin 2 → Jet τ}
+theorem newton_step (h1 : τ ≤ 1) {ϑ : Fin 2 → TF τ} (hϑ : ∀ i, IsSmooth (ϑ i)) {ξ₀ : Fin 2 → Jet τ}
     (e : TH τ ≃L[ℝ] TH τ) (he : (e : TH τ →L[ℝ] TH τ) = opOf hτ d (coef d ϑ ξ₀)) {K p δ : ℝ≥0}
     (hK : ‖(e.symm : TH τ →L[ℝ] TH τ)‖₊ ≤ K) (hK1 : 1 ≤ K) (hp : 1 ≤ p) (hδ : δ ≤ 1)
     (hsmall : 1344 * K * p * δ ≤ 1) (h₀ : ∀ i j, ‖grad d ξ₀ i j‖₊ ≤ p)
