@@ -926,3 +926,32 @@ the identity on a free chart, with the rank.
 This is a degreewise bundle theorem. It does not assert a simultaneous
 direct-sum formula, a trace for all locally perfect complexes, the
 Serre-adjoint Mukai-pairing characterization, or the Hodge conjecture.
+
+### The geometric HKR–Atiyah exponential for all derived coefficients
+
+[DerivedAtiyahExponential](HKR/DerivedAtiyahExponential.lean) proves the
+smooth characteristic-zero scheme case of [Buchweitz–Flenner, §5.1,
+Thm. 5.1.3](https://arxiv.org/pdf/math/0606730#page=24). For a smooth
+morphism to the spectrum of a characteristic-zero field, and **any**
+object of the unbounded derived category of ordinary module sheaves,
+the true diagonal Hochschild character becomes `exp(−At)` under HKR.
+In each exterior degree this is the ordered power of the original
+coefficient's own first principal-parts class, followed by exterior
+projection, multiplied by the sign and inverse factorial. The
+[degreewise theorem](HKR/IntrinsicHochschildCharacter.lean) does not
+require quasi-compactness. If the scheme is quasi-compact, the exterior
+degree is uniformly bounded by smoothness: `derivedHKRCharacter_at`
+identifies the entire arrow with one finite sum.
+`derivedHKRCharacter_eq_exponential` gives the same result on **any**
+representative, without termwise flatness or a global vector-bundle model.
+
+The Hochschild action is defined by the diagonal bar unit before HKR;
+it is not constructed from jets. The comparison uses the actual
+short exact rows, a signed shift/graded interchange in the localized
+category, and a chain-level finite partition of the identity. Thus the
+global equality is not inferred by gluing equalities in local Ext
+groups. This is the operator-valued character of §5.1, not its trace.
+The [bundle result](HKR/SchemeAtiyahCharacter.lean) above remains the
+available traced case; §6.2 for locally perfect complexes, singular
+cotangent-complex HKR, and the Serre-adjoint Mukai pairing are not
+asserted.

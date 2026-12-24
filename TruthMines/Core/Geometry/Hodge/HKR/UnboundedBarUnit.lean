@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.Geometry.Hodge.HKR.ComplexCoefficientAugmentation
+public import Mathlib.Algebra.Homology.BifunctorHomotopy
 
 /-! # The bar unit for arbitrary unbounded coefficient complexes
 

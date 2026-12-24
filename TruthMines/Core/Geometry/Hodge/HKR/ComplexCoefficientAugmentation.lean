@@ -1,6 +1,7 @@
 module
 
-public import TruthMines.Core.Geometry.Hodge.HKR.ComplexCoefficientContraction
+public import Mathlib.Algebra.Homology.Embedding.ExtendHomotopy
+public import Mathlib.Algebra.Homology.Embedding.Basic
 public import TruthMines.Core.Geometry.Hodge.HKR.UnboundedKernelChart
 public import TruthMines.Core.Geometry.Hodge.HKR.CoefficientBarResolution
 public import TruthMines.Core.Geometry.Hodge.HKR.ResolvedCapComparison
@@ -72,7 +73,9 @@ abbrev sitePointKernel :=
 abbrev siteBarKernelEpsilon : siteBarKernel f ⟶ sitePointKernel f :=
   extendMap (diagramBarEpsilon (siteChartDiagram f)) ComplexShape.embeddingDownNat
 abbrev siteRightBarEquiv := augmentationWithExtra (rightKernelSections (siteEnvelopeRight f) U)
-  (diagramBimoduleAugmented (siteChartDiagram f)) (rightLinearExtra ((siteChartDiagram f).obj U))
+  (diagramBimoduleAugmented (siteChartDiagram f)) (SimplicialObject.Augmented.ExtraDegeneracy.ofIso
+    (rightBarAugmentedIso ((siteChartDiagram f).obj U)).symm
+    ((rightUnderExtra ((siteChartDiagram f).obj U)).map (underModuleFunctor ((siteChartDiagram f).obj U))))
 
 /-- On every chart the *actual* augmentation after right restriction,
 before inserting any coefficient or taking homology. -/
