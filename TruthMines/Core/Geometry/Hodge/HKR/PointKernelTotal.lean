@@ -35,14 +35,16 @@ def zeroKernelCoeffUnit :
 
 variable (M : CochainComplex (PresheafOfModulesOfCommRing.{u} (siteRings X)) ℤ)
 
+abbrev rawPointDouble := kernelDouble (siteEnvelopeLeft f) (siteEnvelopeRight f) (sitePointKernel f) M
+
+theorem pointRowOnly (p : ℤ) (hp : p ≠ 0) (q : ℤ) : IsZero (((rawPointDouble f M).X p).X q) := by
+  let z := (isZero_single_obj_X upZ 0 (diagramBimoduleAugmented (siteChartDiagram f)).right p hp).of_iso
+    (HomologicalComplex.Hom.isoApp (pointKernelSingleIso f) p)
+  exact (siteUnreduced f (M.X q)).map_isZero z
+
 def pointKernelTotalIso :
-    (kernelDouble (siteEnvelopeLeft f) (siteEnvelopeRight f) (sitePointKernel f) M).total upZ ≅ M := by
-  let K := kernelDouble (siteEnvelopeLeft f) (siteEnvelopeRight f) (sitePointKernel f) M
-  have hK (p : ℤ) (hp : p ≠ 0) (q : ℤ) : IsZero ((K.X p).X q) := by
-    let z := (isZero_single_obj_X upZ 0 (diagramBimoduleAugmented (siteChartDiagram f)).right p hp).of_iso
-      (HomologicalComplex.Hom.isoApp (pointKernelSingleIso f) p)
-    exact (siteUnreduced f (M.X q)).map_isZero z
-  exact (zeroRowTotalIso K hK).symm ≪≫ HomologicalComplex.Hom.isoOfComponents
+    (rawPointDouble f M).total upZ ≅ M := by
+  exact (zeroRowTotalIso _ (pointRowOnly f M)).symm ≪≫ HomologicalComplex.Hom.isoOfComponents
     (fun n => (zeroKernelCoeffUnit f).app (M.X n))
     (fun i j _ => ((zeroKernelCoeffUnit f).hom.naturality (M.d i j)).symm)
 
