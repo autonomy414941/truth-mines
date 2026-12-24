@@ -155,8 +155,8 @@ theorem adelicRawGauge_box (s : Finset (Place K))
     _ = _ := by rw [hi, one_mul]
 
 /-- The dimension-one prefactor in Conrad's (6.2), using the classical
-number-field discriminant convention. Here it is the stated normalization,
-not a new proof of the additive adele quotient covolume. -/
+number-field discriminant convention. Its identification with the actual
+additive quotient covolume appears in Adelic/HaarNormalization.lean. -/
 def adelicDiscriminantFactor (K : Type*) [Field K] [NumberField K] : ℝ≥0∞ :=
   (ENNReal.ofReal (Real.sqrt |(discr K : ℝ)|))⁻¹
 
