@@ -96,6 +96,17 @@ continuous Galois set site equipped with jointly surjective covers.
 The finite Galois refinements and automorphisms from FieldCohomology are
 compatible with this geometric fibre.
 
+## Abelian étale sheaves and discrete continuous Galois modules
+
+[FieldGaloisModules.md](FieldGaloisModules.md) proves the full equivalence
+between abelian sheaves on the small étale site of any field and arbitrary
+discrete continuous integral representations of its Krull Galois group.
+It identifies the stalk with the actual native geometric point, shows the
+Galois action by precomposition of geometric lifts, and naturally
+identifies degree-zero cohomology with the invariant submodule of the
+native representation. General positive-degree cohomology comparison with
+the continuous cochain complex is a separate goal.
+
 ## Continuous absolute Galois comparison for Kummer coefficients
 
 [GaloisKummerComparison.lean](GaloisKummerComparison.lean) compares the existing field Kummer isomorphism with the native continuous-cohomology isomorphism for the actual Galois action on roots of unity, using the same quotient by powers. It sends the existing étale connecting class to the Galois connecting class. At integral coefficient level [GaloisTateComparison.lean](GaloisTateComparison.lean) identifies the compatible roots representation with muTateGlobal over the separable closure, respecting automorphisms via muTateGlobalMap. See [the continuous Galois Kummer package](../../NumberTheory/PadicHodge/README.md#continuous-galois-kummer-theory-track-122) for the integral continuous H¹ theorem. The continuous Galois package also proves the actual rank-one integral Tate module and rational Tate tensor localization of continuous H¹. The absolute cyclotomic character used by both the Galois and geometric representations is defined in [AbsoluteCyclotomicCharacter.lean](AbsoluteCyclotomicCharacter.lean), re-exported by the existing geometric module. These are Kummer-coefficient comparisons, not a general comparison theorem for all sheaves.
