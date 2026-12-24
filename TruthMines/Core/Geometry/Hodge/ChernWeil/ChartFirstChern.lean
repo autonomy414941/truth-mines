@@ -49,7 +49,8 @@ private theorem zeroForm_exteriorDerivative_center
   congr 1
   exact Subsingleton.elim _ _
 
-private theorem extDeriv_oneCovector {L : E → E →L[ℝ] ℂ} {x u v : E}
+/-- The exterior derivative of a covector field, evaluated on a pair of vectors. -/
+theorem extDeriv_oneCovector {L : E → E →L[ℝ] ℂ} {x u v : E}
     (hL : DifferentiableAt ℝ L x) :
     extDeriv (fun y => WeightedBundleCharts.oneCovector (L y)) x ![u,v] =
       fderiv ℝ (fun y => L y v) x u - fderiv ℝ (fun y => L y u) x v := by
@@ -73,7 +74,8 @@ private theorem chartInverse_nhds_open {s : Set M} (hs : IsOpen s) {x : M} (he :
     (chartAt E x).continuousAt_symm hy (hs.mem_nhds hxe)] with y hy' he'
   exact ⟨hy',he'⟩
 
-private theorem deRhamClass_exteriorDerivative_toClosed {k : ℕ} (β : SmoothForm E M k) :
+/-- An exterior derivative represents the zero de Rham class. -/
+theorem deRhamClass_exteriorDerivative_toClosed {k : ℕ} (β : SmoothForm E M k) :
     deRhamClass (exteriorDerivativeToClosed k β) = 0 := by
   let _ : AddCommGroup ↥(closedForms (E := E) (M := M) (k + 1)) :=
     Submodule.addCommGroup (R := ℝ) (M := SmoothForm E M (k + 1)) (closedForms (k + 1))
@@ -203,7 +205,9 @@ theorem holomorphicFirstChernClosedForm_class (c : Charts ι) :
     SmoothFormMatrix.projectorChernClass_eq, SmoothFormMatrix.projectorChernClosedForm_one_eq_normalized,
     ← deRhamCup_class, ← deRhamCup_class, correctedFirstChernTrace_class]
 
-private theorem holomorphicFirstChernClosedForm_field (c : Charts ι) (x : M) (w : Fin 2 → E) :
+/-- Values of the closed first Chern representative: the normalized corrected
+curvature trace. -/
+theorem holomorphicFirstChernClosedForm_field (c : Charts ι) (x : M) (w : Fin 2 → E) :
     c.holomorphicFirstChernClosedForm.val.field x w =
       SmoothFormMatrix.chernNormalization 1 * c.correctedFirstChernTrace.val.field x w := by
   rw [holomorphicFirstChernClosedForm, closedWedge_val, closedConstantZeroForm_val]
