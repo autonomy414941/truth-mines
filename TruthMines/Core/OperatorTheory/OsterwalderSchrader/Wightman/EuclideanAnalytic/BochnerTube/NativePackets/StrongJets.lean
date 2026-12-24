@@ -22,6 +22,10 @@ namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanA
 private def localBox (r : ℝ) : Set (ℝ × ℝ) :=
   {p | |p.1| < r ∧ |p.2| < r}
 
+private theorem localBox_open (r : ℝ) : IsOpen (localBox r) :=
+  (isOpen_lt (continuous_abs.comp continuous_fst) continuous_const).inter
+    (isOpen_lt (continuous_abs.comp continuous_snd) continuous_const)
+
 private theorem unit_coord_bound {s u r : ℝ} (hs : |s| < r) (hu : u ∈ Icc (0:ℝ) 1) :
     |s*u| < r := by
   rw [abs_mul,abs_of_nonneg hu.1]
@@ -67,9 +71,7 @@ private theorem mixed_difference_limit (K D₁ D₁₂ : ℝ → ℝ → ℂ) {r
       (𝓝[≠] (0:ℝ) ×ˢ 𝓝[≠] (0:ℝ)) (𝓝 (D₁₂ 0 0)) := by
   apply Metric.tendsto_nhds.2
   intro ε hε
-  have ho : IsOpen (localBox r) := by
-    exact (isOpen_lt (continuous_abs.comp continuous_fst) continuous_const).inter
-      (isOpen_lt (continuous_abs.comp continuous_snd) continuous_const)
+  have ho := localBox_open r
   have h00 : ((0:ℝ),(0:ℝ)) ∈ localBox r := by simp [localBox,hr]
   have het := hc₂.continuousAt (ho.mem_nhds h00)
   obtain ⟨δ,hδ,hδD⟩ := Metric.continuousAt_iff.1 het (ε/2) (by positivity)
@@ -164,10 +166,6 @@ end TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalyti
 
 namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.BochnerTube.NativePackets.StrongPointTaylor
 
-private theorem localBox_open (r : ℝ) : IsOpen (localBox r) :=
-  (isOpen_lt (continuous_abs.comp continuous_fst) continuous_const).inter
-    (isOpen_lt (continuous_abs.comp continuous_snd) continuous_const)
-
 /-- Direct instantiation for a real analytic Gram germ of the original
 point state. The mixed derivative is extracted, not extra input data. -/
 theorem hasDerivAt_of_analytic_gram {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
@@ -229,10 +227,12 @@ def stateJet (v : E → H) : List E → E → H
   | [] => v
   | e :: es => stateDir e (stateJet v es)
 
-def kernelDir (e : E × E) (K : E × E → ℂ) (p : E × E) : ℂ :=
+/-- The same real directional derivative is used for the original Gram and
+the real restriction of its complex continuation. -/
+def kernelDir (e : E) (K : E → ℂ) (p : E) : ℂ :=
   fderiv ℝ K p e
 
-def kernelJet (K : E × E → ℂ) : List (E × E) → E × E → ℂ
+def kernelJet (K : E → ℂ) : List E → E → ℂ
   | [] => K
   | e :: es => kernelDir e (kernelJet K es)
 
@@ -355,14 +355,22 @@ theorem analytic_stateGram_jet {U : Set E} (hU : IsOpen U) {u v : E → H}
   | cons e es ih =>
     exact analytic_stateGram_left hU ih (analytic_stateGram_jet_self hU hu es) e
 
-private theorem kernelDir_eqOn {U : Set (E×E)} (hU : IsOpen U)
-    {G K : E×E → ℂ} (h : EqOn G K U) (e : E×E) :
+theorem kernelDir_eqOn {U : Set E} (hU : IsOpen U)
+    {G K : E → ℂ} (h : EqOn G K U) (e : E) :
     EqOn (kernelDir e G) (kernelDir e K) U := by
   intro p hp
   have he : G =ᶠ[𝓝 p] K := by
     filter_upwards [hU.mem_nhds hp] with q hq
     exact h hq
   rw [kernelDir,kernelDir,he.fderiv_eq]
+
+theorem kernelJet_eqOn {U : Set E} (hU : IsOpen U)
+    {G K : E → ℂ} (h : EqOn G K U) (ds : List E) :
+    EqOn (kernelJet G ds) (kernelJet K ds) U := by
+  induction ds with
+  | nil => exact h
+  | cons e es ih =>
+    exact kernelDir_eqOn hU ih e
 
 /-- The strong vector jet has exactly the mixed coefficients of the
 original analytic Gram, rather than an unrelated growth certificate. -/

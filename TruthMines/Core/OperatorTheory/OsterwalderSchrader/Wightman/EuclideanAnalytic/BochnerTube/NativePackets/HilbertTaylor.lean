@@ -202,25 +202,7 @@ variable {E H W : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
   [NormedAddCommGroup W] [NormedSpace ℂ W] [NormedSpace ℝ W] [IsScalarTower ℝ ℂ W]
 
-private theorem realJet_eq_kernelJet (K : E×E → ℂ) (ds : List (E×E)) :
-    realJet K ds = TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.BochnerTube.NativePackets.RealJets.kernelJet K ds := by
-  induction ds with
-  | nil => rfl
-  | cons e es ih =>
-    simp only [realJet,TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.BochnerTube.NativePackets.RealJets.kernelJet,ih]
-    rfl
-
-private theorem realJet_eqOn {U : Set (E×E)} (hU : IsOpen U)
-    {K L : E×E → ℂ} (h : EqOn K L U) (ds : List (E×E)) :
-    EqOn (realJet K ds) (realJet L ds) U := by
-  induction ds with
-  | nil => exact h
-  | cons e es ih =>
-    intro p hp
-    have he : realJet K es =ᶠ[𝓝 p] realJet L es := by
-      filter_upwards [hU.mem_nhds hp] with q hq
-      exact ih hq
-    rw [realJet,realJet,realPartial,realPartial,he.fderiv_eq]
+open TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.BochnerTube.NativePackets.RealJets (kernelJet kernelJet_eqOn)
 
 /-- Actual complex mixed Gram coefficients are the inner products of
 the strong real OS state jets on every genuinely contained doubled
@@ -240,10 +222,10 @@ theorem actual_cut_complexJet_eq_stateGram (I : E×E →L[ℝ] W) (c : W)
   let L : List (E×E) := (ds.map fun e => (e,0)) ++ (es.map fun e => (0,e))
   have hxy : (x,y) ∈ U ×ˢ U := ⟨hx,hy⟩
   change complexJet K (L.map I) (I (x,y)+c) = _
-  have hA := realJet_affine_eq_complexJet I c hS hK L (hIn (x,y) hxy)
-  change realJet (fun p => K (I p+c)) L (x,y) =
+  have hA := kernelJet_affine_eq_complexJet I c hS hK L (hIn (x,y) hxy)
+  change kernelJet (fun p => K (I p+c)) L (x,y) =
     complexJet K (L.map I) (I (x,y)+c) at hA
-  rw [← hA,realJet_eqOn (hU.prod hU) hEq L hxy,realJet_eq_kernelJet]
+  rw [← hA,kernelJet_eqOn (hU.prod hU) hEq L hxy]
   exact (TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.BochnerTube.NativePackets.RealJets.stateGram_jet_eq hU hGram hu hv ds es hxy).symm
 
 end ActualMixedRestriction

@@ -21,20 +21,16 @@ open Filter Set
 open scoped Topology
 namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.BochnerTube.NativePackets.ComplexJets
 
+open TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.BochnerTube.NativePackets.RealJets (kernelDir kernelJet kernelDir_eqOn)
+
 variable {E W : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [NormedAddCommGroup W] [NormedSpace ℂ W] [NormedSpace ℝ W] [IsScalarTower ℝ ℂ W]
 
 def complexPartial (e : W) (K : W → ℂ) (x : W) : ℂ := fderiv ℂ K x e
 
-def realPartial (e : E) (K : E → ℂ) (x : E) : ℂ := fderiv ℝ K x e
-
 def complexJet (K : W → ℂ) : List W → W → ℂ
   | [] => K
   | e::es => complexPartial e (complexJet K es)
-
-def realJet (K : E → ℂ) : List E → E → ℂ
-  | [] => K
-  | e::es => realPartial e (realJet K es)
 
 omit [NormedSpace ℝ W] [IsScalarTower ℝ ℂ W] in
 private theorem complexPartial_analytic {S : Set W} {K : W → ℂ}
@@ -55,7 +51,7 @@ private theorem complexJet_analytic {S : Set W} {K : W → ℂ}
 
 private theorem affinePartial (I : E →L[ℝ] W) (c : W) {K : W → ℂ}
     {x : E} (e : E) (hK : AnalyticAt ℂ K (I x+c)) :
-    realPartial e (fun y => K (I y+c)) x = complexPartial (I e) K (I x+c) := by
+    kernelDir e (fun y => K (I y+c)) x = complexPartial (I e) K (I x+c) := by
   have hF : HasFDerivAt K (fderiv ℂ K (I x+c)) (I x+c) :=
     hK.differentiableAt.hasFDerivAt
   have hI : HasFDerivAt (fun y => I y+c) I x := (I.hasFDerivAt (x := x)).add_const c
@@ -64,10 +60,10 @@ private theorem affinePartial (I : E →L[ℝ] W) (c : W) {K : W → ℂ}
 
 /-- The exact real mixed jets used by the norm argument are restrictions
 of the complex Taylor jets, on each actual doubled holomorphic chart. -/
-theorem realJet_affine_eq_complexJet (I : E →L[ℝ] W) (c : W)
+theorem kernelJet_affine_eq_complexJet (I : E →L[ℝ] W) (c : W)
     {S : Set W} (hS : IsOpen S) {K : W → ℂ} (hK : AnalyticOnNhd ℂ K S)
     (es : List E) :
-    EqOn (realJet (fun x => K (I x+c)) es)
+    EqOn (kernelJet (fun x => K (I x+c)) es)
       (fun x => complexJet K (es.map I) (I x+c)) ((fun x => I x+c) ⁻¹' S) := by
   have hU : IsOpen ((fun y : E => I y+c) ⁻¹' S) :=
     hS.preimage (I.continuous.add continuous_const)
@@ -75,16 +71,8 @@ theorem realJet_affine_eq_complexJet (I : E →L[ℝ] W) (c : W)
   | nil => exact fun _ _ => rfl
   | cons e es ih =>
     intro x hx
-    have he : realJet (fun x => K (I x+c)) es =ᶠ[𝓝 x]
-        (fun x => complexJet K (es.map I) (I x+c)) := by
-      filter_upwards [hU.mem_nhds hx] with y hy
-      exact ih hy
-    change realPartial e (realJet (fun x => K (I x+c)) es) x =
-      complexPartial (I e) (complexJet K (es.map I)) (I x+c)
-    have heq : realPartial e (realJet (fun x => K (I x+c)) es) x =
-        realPartial e (fun x => complexJet K (es.map I) (I x+c)) x :=
-      congrArg (fun A : E →L[ℝ] ℂ => A e) he.fderiv_eq
-    exact heq.trans (affinePartial I c e (complexJet_analytic hK _ _ hx))
+    exact (kernelDir_eqOn hU ih e hx).trans
+      (affinePartial I c e (complexJet_analytic hK _ _ hx))
 
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.BochnerTube.NativePackets.ComplexJets
 

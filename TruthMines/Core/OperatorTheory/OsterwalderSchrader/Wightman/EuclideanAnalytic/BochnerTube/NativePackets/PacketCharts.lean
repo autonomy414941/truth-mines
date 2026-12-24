@@ -469,7 +469,9 @@ open scoped Topology InnerProductSpace
 /-- Absolute order in the reflected packet: the left internal gaps
 are reversed, the genuine central gap is inserted, and the right
 internal order is retained. Conjugation is on the analytic left state,
-not on this complex-affine coordinate map. -/
+not on this complex-affine coordinate map. This is the unconjugated affine
+assembly underlying `independentCutTime`; it is required before applying
+the conjugate-linear left inner-product argument. -/
 def insertPhysicalPacketCut {𝕜 : Type*} {m n : ℕ} (center : 𝕜) (q : Fin (m+n) → 𝕜) :
     Fin (m+(n+1)) → 𝕜 :=
   Fin.append (fun i : Fin m => q (Fin.castAdd n i.rev))
