@@ -1,218 +1,207 @@
-# Future Sobolev Extension Spectra of Non-Special-Holonomy Expanding Polarized $G_2$-Symmetric 4D Pure-Vacuum Metrics in Szekeres Form and Polarized Double-Null Curvature Obstructions ($2 < p < \infty$)
+# One-Sided Unpolarized Cauchy-Horizon Curvature Obstructions in $C^0 \cap W^{1,s}_{\mathrm{loc}}$ ($1 < s < \infty$, Including $s = 2$) and Future Sobolev Extension Spectra in Non-Special-Holonomy 4D Pure Vacuum
 
-[`Main.lean`](Main.lean) determines exact half-open $[1, p_*)$ ($p_* \in (2, \infty)$) and closed
-$[1, p_*]$ ($p_* \in [2, \infty)$, including $[1, 2]$ at $p_* = 2$) future continuous Sobolev
-extension spectra for four-dimensional expanding polarized $G_2$-symmetric pure Einstein vacuum
-($\operatorname{Ric}(g) = 0$) metrics in local Szekeres double-null coordinate form with trivial
-lowered Riemann bivector kernel and zero parallel or curvature-kernel tangent vectors, supported by
-a polarized double-null tidal curvature blow-up obstruction to future $C^0 \cap W^{1,p}_{\mathrm{loc}}$
-Lorentzian extensions across all $2 < p < \infty$ under dual-exponent $L^{p/(p-1)}$ covariant frame
-connection bounds ($p/(p-1) \in (1, 2)$).
+[`Main.lean`](Main.lean) establishes two complementary curvature-driven future continuous Sobolev
+inextendibility results in four-dimensional Lorentzian geometry, each paired with kernel-verified
+non-special-holonomy four-dimensional pure Einstein vacuum (`LorentzianMetric.IsVacuum`,
+$\operatorname{Ric}(g) = 0$) realizations:
+
+1. **One-Sided Unpolarized Cauchy-Horizon Curvature-Driven $C^0 \cap W^{1,s}_{\mathrm{loc}}$ ($1 < s < \infty$, Specifically $s = 2$) Inextendibility Without $L^2$ Reference Connection Bounds (`cauchyHorizonFutureBoundary4_empty_of_curvatureBlowUp`, `not_isFutureC0W1pLocExtendible4_of_globalOneSidedCauchyHorizon`, `one_sided_cauchy_horizon_futureBoundary_empty_of_curvatureBlowUp`, `one_sided_cauchy_horizon_curvature_inextendibility_W1s`, [`UnpolarizedTidalPropagation.lean`](UnpolarizedTidalPropagation.lean), [`CauchyHorizonScreenCurrentBase.lean`](CauchyHorizonScreenCurrentBase.lean), [`CauchyHorizonScreenCurrentLift.lean`](CauchyHorizonScreenCurrentLift.lean), [`CauchyHorizonScreenCurrentFlux.lean`](CauchyHorizonScreenCurrentFlux.lean), [`CauchyHorizonScreenCurrent.lean`](CauchyHorizonScreenCurrent.lean)) & Non-Special-Holonomy 4D Pure-Vacuum $\{1\}$ Witness (`nonspecial_holonomy_vacuum_oneSidedCauchyHorizon_witness`, [`OneSidedCauchyHorizonVacuumKernel.lean`](OneSidedCauchyHorizonVacuumKernel.lean), [`OneSidedCauchyHorizonVacuum.lean`](OneSidedCauchyHorizonVacuum.lean)):**
+   Resolves the curvature-driven $C^0 \cap W^{1,s}_{\mathrm{loc}}$ ($1 < s < \infty$, including
+   $s = 2$, $C^0 \cap W^{1,2}_{\mathrm{loc}}$) future inextendibility problem posed by Jan Sbierski
+   (*Invent. Math.* **243** (2026), 961–991, pp. 3–4 & Remark 3.38, p. 20) in the setting of
+   **one-sided unpolarized redshifted Cauchy horizons**—requiring **no** $L^q$ ($q > 1$) or $L^2$
+   reference connection bounds, **no** second singular incoming null face (unlike Yangcheng Li's
+   bifurcate characteristic two-sided initial shear-divergence theorems in
+   [`hexagon:2612.01346v1`](https://hexagonmath.org/pdf/2612.01346v1)), and **no** polarization or
+   Killing symmetry on either $(M, g)$ or $(M_{\mathrm{ext}}, g_{\mathrm{ext}})$—and verifies
+   non-vacuity and sharpness of the $s > 1$ threshold inside the Lean 4 kernel on an explicit
+   non-special-holonomy 4D pure Einstein vacuum spacetime with `futureSobolevSpectrum4` $= \{1\}$.
+
+2. **Super-Quadratic ($2 < p < \infty$) Polarized Double-Null Tidal Curvature Obstruction Under Dual-Exponent $L^{p/(p-1)}$ Connection Bounds and Exact $[1, p_*)$ / $[1, p_*]$ Future Sobolev Extension Spectra in Non-Special-Holonomy Expanding Polarized $G_2$-Symmetric 4D Pure Vacuum (`nonspecial_holonomy_polarized_szekeres_vacuum_futureSobolevSpectrum4_Ico`, `nonspecial_holonomy_polarized_szekeres_vacuum_futureSobolevSpectrum4_Icc`, `polarized_double_null_curvature_obstruction_W1p`, [`DoubleNullCurvatureObstruction.lean`](DoubleNullCurvatureObstruction.lean), [`PolarizedSzekeresKernel.lean`](PolarizedSzekeresKernel.lean), [`PolarizedSzekeresVacuum.lean`](PolarizedSzekeresVacuum.lean)):**
+   Determines exact half-open $[1, p_*)$ ($p_* \in (2, \infty)$) and closed $[1, p_*]$
+   ($p_* \in [2, \infty)$, including $[1, 2]$ at $p_* = 2$) future continuous Sobolev extension
+   spectra for four-dimensional expanding polarized $G_2$-symmetric pure Einstein vacuum metrics in
+   local Szekeres double-null coordinate form without parallel vector fields, supported by a
+   polarized double-null tidal curvature blow-up obstruction across $2 < p < \infty$.
 
 ## Main Results
 
-1. **Main Theorems 1A & 1B — Non-Special-Holonomy Expanding Polarized $G_2$-Symmetric 4D Pure-Vacuum Metrics in Szekeres Form Realizing $[1, p_*)$ ($p_* > 2$) and $[1, p_*]$ ($p_* \ge 2$, Including $[1, 2]$ at $p_* = 2$) (`nonspecial_holonomy_polarized_szekeres_vacuum_futureSobolevSpectrum4_Ico`, `nonspecial_holonomy_polarized_szekeres_vacuum_futureSobolevSpectrum4_Icc`, [`PolarizedSzekeresKernel.lean`](PolarizedSzekeresKernel.lean), [`PolarizedSzekeresVacuum.lean`](PolarizedSzekeresVacuum.lean)):**
+### Part I: One-Sided Unpolarized Cauchy-Horizon Curvature Obstruction Across $1 < s < \infty$ (Including $s = 2$) and 4D Pure-Vacuum $\{1\}$ Witness
+
+1. **Local Horizon-Face & Global Future $C^0 \cap W^{1,s}_{\mathrm{loc}}$ ($1 < s < \infty$, Including $s = 2$) Inextendibility (`cauchyHorizonFutureBoundary4_empty_of_curvatureBlowUp`, `not_isFutureC0W1pLocExtendible4_of_globalOneSidedCauchyHorizon`, [`CauchyHorizonScreenCurrent.lean`](CauchyHorizonScreenCurrent.lean)):**
+   Let $(M, g, T)$ be a smooth four-dimensional time-oriented Lorentzian manifold satisfying
+   `HasCompactCausalDiamonds4 g T` and carrying a one-sided unpolarized Cauchy-horizon collar
+   `H : OneSidedCauchyHorizonCollar4 g T`:
+   - a smooth chart `c_ch` with open target $I_u \times (-V_0, 0)_V \times W_{\mathrm{ang}}$ in
+     which $g$ takes the regular one-sided double-null form
+     $$g = -4\,\Omega_{\mathrm{ch}}(u, V, \theta)^2\,du\,dV + \gamma_{ab}(u, V, \theta)(dx^a + b^a(u, V, \theta)\,du)(dx^b + b^b(u, V, \theta)\,du)$$
+     with nondegenerate lapse $0 < \Omega_{\mathrm{lo}} \le \Omega_{\mathrm{ch}} \le \Omega_{\mathrm{hi}}$,
+     uniformly elliptic $2 \times 2$ screen metric
+     $0 < \gamma_{\mathrm{lo}}|\xi|^2 \le \gamma_{ab}\xi^a\xi^b \le \gamma_{\mathrm{hi}}|\xi|^2$,
+     bounded tangential derivatives on each compact sub-strip $K_u \times (-V_0, 0) \times K_{\mathrm{ang}}$,
+     cross-transport control
+     $|\partial_u \partial_V \gamma + b^a \partial_a \partial_V \gamma| \le C_K(1 + |\partial_V \gamma|)$,
+     and transverse $V$-derivative envelope $M_V \in C^0(-V_0, 0) \cap L^1(-V_0, 0)$ satisfying only
+     the finite first-moment condition $\int_{-V_0}^0 (-V)\,M_V(V)^2\,dV < \infty$ and
+     $\sup_{V \in (-V_0, 0)} (-V) M_V(V) < \infty$ (permitting $M_V \notin L^q(-V_0, 0)$ for every
+     $q > 1$, including $M_V \notin L^2(-V_0, 0)$), together with a smooth screen-orthonormal frame
+     $(E_1, E_2)$; and
+   - **exponentially redshifted polynomial-tail tidal curvature blow-up**
+     `HasRedshiftCurvatureTailBlowUp4 H`: for the incoming null generator
+     $e_{4,\mathrm{aff}} = \Omega_{\mathrm{ch}}^{-2}\partial_V$ and Eddington–Finkelstein
+     retarded coordinate $V(\underline{u}) = -(2\kappa_-)^{-1} e^{-2\kappa_- \underline{u}}$
+     ($\kappa_- > 0$, $\underline{u} \ge \underline{u}_0 \ge 1$), the complexified trace-free
+     incoming tidal curvature
+     $$f_{\mathrm{LS}}(u_0, \underline{u}, \theta) = \Omega_{\mathrm{ch}}^2 e^{-4\kappa_- \underline{u}} \cdot \tfrac{1}{2}\bigl(R(e_{4,\mathrm{aff}}, E_1, e_{4,\mathrm{aff}}, E_1) - R(e_{4,\mathrm{aff}}, E_2, e_{4,\mathrm{aff}}, E_2) + i\bigl(R(e_{4,\mathrm{aff}}, E_1, e_{4,\mathrm{aff}}, E_2) + R(e_{4,\mathrm{aff}}, E_2, e_{4,\mathrm{aff}}, E_1)\bigr)\bigr)$$
+     has bounded $C^1_{\underline{u}}$ amplitude and spin-connection coefficient along
+     $\underline{u} \mapsto (u_0, V(\underline{u}), \theta)$ while failing weighted
+     $L^2$-integrability against some polynomial weight $q_{\mathrm{pow}} \ge 0$:
+     $$\int_{\underline{u}_0}^{\infty} \underline{u}^{q_{\mathrm{pow}}}\,\|f_{\mathrm{LS}}(u_0, \underline{u}, \theta)\|^2\,d\underline{u} = \infty$$
+     for every $u_0 \in I_u$ and Lebesgue-a.e. $\theta \in W_{\mathrm{ang}}$.
+
+   Then:
+   - **Local Horizon-Face Obstruction (`cauchyHorizonFutureBoundary4_empty_of_curvatureBlowUp`):**
+     For **every** $1 < s < \infty$ (specifically $s = 2$, $C^0 \cap W^{1,2}_{\mathrm{loc}}$) and
+     every proper $C^0 \cap W^{1,s}_{\mathrm{loc}}$ Lorentzian extension
+     $\iota : (M, g) \hookrightarrow (M_{\mathrm{ext}}, g_{\mathrm{ext}})$ into any connected
+     Hausdorff smooth four-manifold (with **no** field equation and **no** symmetry imposed on
+     either $(M, g)$ or $(M_{\mathrm{ext}}, g_{\mathrm{ext}})$), the Cauchy-horizon future boundary
+     is empty: `cauchyHorizonFutureBoundary4 g T H g_ext ι = ∅`.
+   - **Global Future Inextendibility (`not_isFutureC0W1pLocExtendible4_of_globalOneSidedCauchyHorizon`):**
+     If in addition `H` is globally outgoing-complete (`IsGlobalOneSidedCauchyHorizon4 H`, with
+     `c_ch.source = Set.univ`, $I_u = (u_{\min}, \infty)$, $W_{\mathrm{ang}} = \mathbb{R}^2$, and a
+     $C^2$ outgoing optical profile $U_{\mathrm{aff}}(u) \to \infty$ as $u \to \infty$), then
+     $(M, g, T)$ admits **no** future $C^0 \cap W^{1,s}_{\mathrm{loc}}$ Lorentzian extension for
+     any $1 < s < \infty$ (in particular `¬ IsFutureC0W1pLocExtendible4 g T 2`).
+
+   **Proof mechanism (bypassing both Sbierski's Step 2 diffeomorphism obstacle and two-sided
+   bifurcate characteristic data):**
+   By exponent monotonicity (`HasWeakChartDerivativesInLpLoc4.mono_exponent`), any
+   $C^0 \cap W^{1,s}_{\mathrm{loc}}$ extension ($s > 1$) restricts to $p = \min(s, 2) \in (1, 2]$.
+   First, integrating the intrinsic unpolarized null tidal propagation identity
+   $\nabla_{e_4}\Theta_{AB} = -\alpha_{AB} - (\Theta^2)_{AB} + \rho_{\mathrm{lap}}\Theta_{AB} + [\omega_{\mathrm{spin}}, \Theta]_{AB}$
+   (`unpolarized_tidal_propagation_along_e4`, [`UnpolarizedTidalPropagation.lean`](UnpolarizedTidalPropagation.lean))
+   by parts in $V$ against $(-V)(-\log(-V))^{-\beta}$ ($\beta = (q_{\mathrm{pow}} + 1)/p$) using
+   the finite first moment $\int (-V) M_V(V)^2\,dV < \infty$ converts polynomial-tail blow-up of
+   $f_{\mathrm{LS}}$ directly into $\int_{-V_1}^0 \|\partial_V \gamma(u_0, V, \theta)\|^p\,dV = \infty$
+   along the **single** Cauchy-horizon collar (`not_integrableOn_screenDeriv_pow_of_redshiftCurvatureTailBlowUp4`,
+   [`CauchyHorizonScreenCurrentBase.lean`](CauchyHorizonScreenCurrentBase.lean)). Second, on a
+   first-exit future graph chart $t = f_{\mathrm{graph}}(\bar{x})$ around any hypothetical horizon
+   boundary point, we construct a **one-sided** orthogonal-screen lift of the outgoing generator
+   $K = \partial_u - b^a \partial_a$ and screen fields $X_a = \partial_a$ against the unit chart
+   vertical $T_{\mathrm{unit}}$ (`S_a = X_a + Z_a K`, $Z_a = g(X_a, T_{\mathrm{unit}})/b$,
+   [`CauchyHorizonScreenCurrentLift.lean`](CauchyHorizonScreenCurrentLift.lean)), prove a weighted
+   ray-flux bound controlling the off-tube relative boost $q = \gamma^{ab} Z_a Z_b$ in
+   $L^1(D_{b,\mathrm{win}})$ via only $M_V \in L^1(-V_0, 0)$ (so $(1 + \sqrt{q})^p \le 2^{p-1}(1 + q) \in L^1$
+   holds across $1 < p \le 2$, [`CauchyHorizonScreenCurrentFlux.lean`](CauchyHorizonScreenCurrentFlux.lean)),
+   and integrate the distributional divergence of the arctan-truncated screen current
+   $\Phi_{\mathrm{win}}(b)\,\chi_u(u)\,\psi_V(V)\,\arctan(Z_a)\,S_c$ against the weak
+   $W^{1,p}_{\mathrm{loc}}$ metric derivatives of $g_{\mathrm{ext}}$ to force finite $L^p_V$-energy
+   of $\partial_V \gamma$ on a positive-measure slice, contradicting curvature-driven shear
+   $L^p$-blow-up ([`CauchyHorizonScreenCurrent.lean`](CauchyHorizonScreenCurrent.lean)).
+
+2. **Non-Special-Holonomy 4D Pure-Vacuum Non-Vacuity & Sharp $s = 1$ Endpoint Witness (`nonspecial_holonomy_vacuum_oneSidedCauchyHorizon_witness`, [`OneSidedCauchyHorizonVacuumKernel.lean`](OneSidedCauchyHorizonVacuumKernel.lean), [`OneSidedCauchyHorizonVacuum.lean`](OneSidedCauchyHorizonVacuum.lean)):**
+   Constructs an explicit four-dimensional pure Einstein vacuum (`IsVacuum`) spacetime
+   `(futureHorizonDomain4, redshiftSzekeresVacuumMetric4, redshiftSzekeresVacuumTimeOrient4)` on
+   $(-1, \infty)_u \times (-1, 0)_v \times \mathbb{R}^2$ from the $w(c) = c^{-1/6}$
+   Euler–Poisson–Darboux kernel superposition with Cauchy-horizon redshift area factor
+   $3 + u - v > 2$:
+   - solves $\operatorname{Ric}(g) = 0$ everywhere on `futureHorizonDomain4`, with trivial $6 \times 6$
+     lowered Riemann bivector kernel and zero curvature-kernel / parallel tangent vectors at
+     `szekeresRefPoint4` $= (0, -1/2, 0, 0)$;
+   - under the regular horizon-crossing reparametrization
+     $V(v) = -\bigl(\int_v^0 \exp(2\eta(0, r))\,dr\bigr) / V_{\mathrm{raw}} \in (-1, 0)$ (which
+     cancels the singular redshift integral of $2\eta(u, v)$ identically so that
+     $\Omega_{\mathrm{ch}}(u, V) = \sqrt{V_{\mathrm{raw}}}\exp(\eta(u, v) - \eta(0, v))$ is smooth
+     and bounded above and below by positive constants up to $\{V = 0\}$, while Laplace asymptotics
+     give $M_V(V) = 1 + (-V)^{-1}(4 - \log(-V))^{-2} \in L^1(-1, 0)$ with
+     $\int_{-1}^0 (-V) M_V(V)^2\,dV < \infty$ and $|f_{\mathrm{LS}}(u_0, \underline{u})| \asymp \underline{u}^{-2}$,
+     so $\int_1^\infty \underline{u}^3 \|f_{\mathrm{LS}}\|^2\,d\underline{u} = \infty$ at
+     $q_{\mathrm{pow}} = 3$), directly inhabits `OneSidedCauchyHorizonCollar4`,
+     `IsGlobalOneSidedCauchyHorizon4`, and `HasRedshiftCurvatureTailBlowUp4`, yielding
+     `¬ IsFutureC0W1pLocExtendible4 ... s` for every $s > 1$ (specifically $s = 2$) via
+     `not_isFutureC0W1pLocExtendible4_of_globalOneSidedCauchyHorizon`; and
+   - admits an explicit even-reflection future $C^0 \cap W^{1,1}_{\mathrm{loc}}$ Lorentzian
+     extension (`isFutureC0W1pLocExtendible4_redshiftSzekeresVacuum_one`), establishing
+     `futureSobolevSpectrum4` $= \{1\}$ and proving both non-vacuity in non-special-holonomy 4D pure
+     vacuum and sharpness of the $s > 1$ exponent threshold.
+
+   **Scope note on black-hole interiors:** While the regular collar assumptions in
+   `OneSidedCauchyHorizonCollar4` and polynomial-tail condition $\int \underline{u}^{q_{\mathrm{pow}}} \|f_{\mathrm{LS}}\|^2\,d\underline{u} = \infty$
+   ($q_{\mathrm{pow}} = 2p_{\mathrm{tail}} - 1$ for $|f_{\mathrm{LS}}| \gtrsim \underline{u}^{-p_{\mathrm{tail}}}$)
+   are modeled on the local outgoing Cauchy-horizon $\mathcal{CH}_i^+$ collar geometry and Luk–Sbierski
+   [`arXiv:2604.04877v1`](https://arxiv.org/pdf/2604.04877) Theorem 4.10 / Proposition 4.11
+   renormalized tidal asymptotics, this package **does not formalize** external Kerr exterior/interior
+   nonlinear characteristic evolution PDEs; the only PDE-verified vacuum instantiation claimed in
+   this repository is the explicit non-special-holonomy 4D pure-vacuum witness
+   `redshiftSzekeresVacuumMetric4` above.
+
+### Part II: Super-Quadratic ($2 < p < \infty$) Polarized Double-Null Obstruction and $[1, p_*)$ / $[1, p_*]$ Pure-Vacuum Spectra
+
+3. **Non-Special-Holonomy Expanding Polarized $G_2$-Symmetric 4D Pure-Vacuum Metrics in Szekeres Form Realizing $[1, p_*)$ ($p_* > 2$) and $[1, p_*]$ ($p_* \ge 2$, Including $[1, 2]$ at $p_* = 2$) (`nonspecial_holonomy_polarized_szekeres_vacuum_futureSobolevSpectrum4_Ico`, `nonspecial_holonomy_polarized_szekeres_vacuum_futureSobolevSpectrum4_Icc`, [`PolarizedSzekeresKernel.lean`](PolarizedSzekeresKernel.lean), [`PolarizedSzekeresVacuum.lean`](PolarizedSzekeresVacuum.lean)):**
    Using Euler–Poisson–Darboux kernel superpositions
    $\psi(u, v) = a_0 \int_0^1 w(c)(3 + u + c)^{-1/2}(c - v)^{-1/2}\,dc$ on
    `futureHorizonDomain4` $= (-1, \infty)_u \times (-1, 0)_v \times \mathbb{R}^2$, for every
    $p_* \in (2, \infty)$ ($\alpha = 0$, spectrum $[1, p_*)$) and every $p_* \in [2, \infty)$
    ($\alpha = 2/p_*$, spectrum $[1, p_*]$, yielding $[1, 2]$ at $p_* = 2$), the metric
    $g_{p_*, \alpha} = -4 e^{2\eta(u,v)}du\,dv + (3 + u + v)(e^{-2\psi(u,v)}dx^2 + e^{2\psi(u,v)}dy^2)$
-   (matching the local Szekeres double-null coordinate matrix `polarizedSzekeresMetric4` via
-   `polarizedSzekeresVacuumField_eq_polarizedSzekeresMetric4`):
-   - satisfies `LorentzianMetric.IsVacuum` ($\operatorname{Ric}(g) = 0$ intrinsically on
-     `futureHorizonDomain4`);
-   - has trivial $6 \times 6$ lowered Riemann bivector kernel at `szekeresRefPoint4`
-     $= (0, -1/2, 0, 0)$ (`polarizedSzekeresVacuum_riemannBivector_ker_trivial`) and zero
-     curvature-kernel tangent vectors $R(\cdot, \cdot)v = 0 \implies v = 0$ at `szekeresRefPoint4`
-     (`polarizedSzekeresVacuum_no_curvatureKernel_tangent`), so no nonzero parallel vector field or
-     parallel $2$-form exists on any neighborhood of `szekeresRefPoint4`; and
-   - has exact future continuous Sobolev extension spectrum
-     `futureSobolevSpectrum4` $= [1, p_*)$ (for $\alpha = 0$, $p_* > 2$) or $[1, p_*]$ (for
-     $\alpha = 2/p_*$, $p_* \ge 2$).
+   satisfies `IsVacuum`, has trivial $6 \times 6$ lowered Riemann bivector kernel and zero
+   curvature-kernel tangent vectors at `szekeresRefPoint4`, and has exact future continuous Sobolev
+   extension spectrum $[1, p_*)$ (respectively $[1, p_*]$). With the future time orientation
+   $\partial_u + \partial_v$, the area factor $3 + u + v$ increases strictly to the future in both
+   null directions on $u \in (-1, \infty)$, so these are expanding polarized $G_2$-symmetric vacuum
+   regions (polarized Gowdy-type), not focusing colliding-plane-wave spacetimes.
 
-   **Physical model note:** Although $g_{p_*, \alpha}$ has the local Szekeres double-null line
-   element, it is **not** a colliding-plane-wave spacetime: with the future time orientation
-   $\partial_u + \partial_v$, the transverse area factor $3 + u + v$ strictly increases to the
-   future along both null directions $\partial_u$ and $\partial_v$ on $u \in (-1, \infty)$ (rather
-   than decreasing from flat incoming-wave wavefronts to a focusing singularity $a(u) + b(v) = 0$).
-   It is an expanding polarized $G_2$-symmetric vacuum region (polarized Gowdy-type, with timelike
-   area gradient) with two commuting spatial translation Killing fields $\partial_x, \partial_y$.
+4. **Polarized Double-Null Tidal Curvature Obstruction Across $2 < p < \infty$ Under Dual-Exponent $L^{p/(p-1)}$ Connection Bounds (`polarized_double_null_curvature_obstruction_W1p`, [`DoubleNullCurvatureObstruction.lean`](DoubleNullCurvatureObstruction.lean)):**
+   Under `HasCompactCausalDiamonds4 g T` and `IntrinsicDoubleNullTidalStructure4 g T (p / (p - 1))`
+   ($2 < p < \infty$, dual exponent $p/(p-1) \in (1, 2)$), if for every $\delta \in (0, V_{\max})$
+   the truncated one-signed incoming tidal integral $\sigma \mapsto \int_{-\delta}^{-\sigma} R_{\mathrm{low}}(v)\,dv$
+   fails to lie in $L^p(0, \delta)$, then $(M, g, T)$ admits no future $C^0 \cap W^{1,p}_{\mathrm{loc}}$
+   Lorentzian extension.
 
-2. **Main Theorem 2 — Polarized Double-Null Tidal Curvature Obstruction Across $2 < p < \infty$ Under Dual-Exponent $L^{p/(p-1)}$ Connection Bounds (`polarized_double_null_curvature_obstruction_W1p`, [`DoubleNullCurvatureObstruction.lean`](DoubleNullCurvatureObstruction.lean)):**
-   Let $(M, g, T)$ be a smooth four-dimensional time-oriented Lorentzian manifold satisfying:
-   - compact causal diamonds (`HasCompactCausalDiamonds4 g T`); and
-   - a polarized double-null tidal structure `IntrinsicDoubleNullTidalStructure4 g T (p / (p - 1))`
-     for $2 < p < \infty$ (dual exponent $p' = p/(p-1) \in (1, 2)$), consisting of global optical
-     functions $V_{\mathrm{opt}} \in (-V_{\max}, 0)$ (with $dV_{\mathrm{opt}} > 0$ on
-     future-timelike vectors, `hdV_pos_on_future`) and $U_{\mathrm{aff}} > 0$ with collinear
-     outgoing null $1$-form $w_0 = -\lambda_{\mathrm{lapse}}\,dU_{\mathrm{aff}}$ (`hw₀_collinear`)
-     and positive lapse bounded above on $U_{\mathrm{aff}}$-sublevels by a continuous function
-     $0 < \lambda_{\mathrm{lapse}}(p) \le \Phi_{\mathrm{lapse}}(U_{\mathrm{aff}}(p))$ (`hlam_pos`,
-     `hlam_le`), future completeness along bounded-speed curves away from $\{V_{\mathrm{opt}} = 0\}$
-     (`hfuture_complete`, excluding a finite future $u$ boundary face), ray-ODE bounds
-     (`hray_ode_U`, `hray_ode_V`) controlled by $H_{\mathrm{opt}} \in L^1(-V_{\max}, 0)$ and
-     $C_{\mathrm{opt}} \ge 0$ (with $(C_{\mathrm{opt}}/U_{\mathrm{aff}}^2)\,dU_{\mathrm{aff}}(X)$
-     and $C_{\mathrm{opt}}\,dU_{\mathrm{aff}}(X)$ cross-terms), $U_{\mathrm{aff}}$-band-uniform
-     $L^{p/(p-1)}(-V_{\max}, 0)$ covariant coframe connection bounds (`hconn_band`, `hH_conn_lq`),
-     and a polarized $8$-term semi-orthonormal lowered Riemann decomposition (`hR_decomp`, with
-     traceless incoming tidal block $R_{1212} = -R_{1313}$, vanishing cross-polarization
-     $R_{1213} = 0$, $L^1(-V_{\max}, 0)$ non-principal curvature remainder $H_{\mathrm{rem}}$, and a
-     continuous nonnegative lower envelope $R_{\mathrm{low}} \ge 0$ satisfying the **one-signed**
-     band lower bound $c_{\mathrm{low,band}}\,R_{\mathrm{low}}(V_{\mathrm{opt}}(p)) \le R_{1313}$ on
-     each $U_{\mathrm{aff}} \in [U_1, U_2]$ band, so oscillating tidal curvature is not covered).
+## Comparison with Closest Prior Art
 
-   If for every $\delta \in (0, V_{\max})$ the truncated incoming tidal integral
-   $\sigma \mapsto \int_{-\delta}^{-\sigma} R_{\mathrm{low}}(v)\,dv$ fails to belong to
-   $L^p(0, \delta)$, then $(M, g, T)$ admits no future $C^0 \cap W^{1,p}_{\mathrm{loc}}$ extension
-   into any connected Hausdorff smooth four-manifold $(M_{\mathrm{ext}}, g_{\mathrm{ext}})$ (with no
-   symmetry and no field equation imposed on $(M_{\mathrm{ext}}, g_{\mathrm{ext}})$). In this
-   package, `IntrinsicDoubleNullTidalStructure4` is instantiated on `futureHorizonDomain4` through
-   `ExpDiagDoubleNullData4.mkTidalStructure` (`DoubleNullDomain.lean`). While Main Theorem 2 permits
-   reference connection envelopes $H_{\mathrm{conn}} \in L^{p/(p-1)}(-V_{\max}, 0) \setminus L^2$,
-   the polarized Szekeres examples in Main Theorems 1A–1B satisfy $H_{\mathrm{conn}} \in L^2$
-   (`memLp_envVSzek_two`), so that extra generality is not exercised by those examples.
-
-## Scope and Comparison with Literature
-
-* **Yangcheng Li, [`hexagon:2612.02652v1`](https://hexagonmath.org/pdf/2612.02652v1) (Dec 15, 2026; Theorem 1.2, p. 2, proved on p. 6; Lemma 2.2, pp. 4–5):**
-  Realizes arbitrary downward-closed subsets of $[1, \infty]$ as future Sobolev extension spectra in
-  4D vacuum using plane-wave metrics in Rosen form $-2\,du\,dV + \gamma_{ij}(V)\,dx^i\,dx^j$. In
-  Li's Lemma 2.2 (pp. 4–5), on a future graph chart $U = \{(t, z) : z \in B, t_0 < t < f(z)\}$ with
-  unit vertical observer $T = \lambda^{-1}\partial_t$, one sets $K = \partial_u$,
-  $X_i = \partial_{x^i}$, $b = -g(K, T) > 0$, $k = K/b$, $Z_i = g(X_i, T)/b$, and screen fields
-  $S_i = X_i + Z_i K$. Using **parallelism** of the null vector field $K$ ($\nabla K = 0$,
-  $K^\flat = -dV$) together with the Killing equation for $X_i$ and
-  $\nabla_{X_j} X_i = \tfrac{1}{2}\gamma'_{ij} K$, Li derives equations (2.3)–(2.5):
-  $d\log b(Y) = -g(k, \nabla_Y T)$, $T Z_i = b^{-1} g(S_i, \nabla_T T)$,
-  $S_j Z_i = -\tfrac{1}{2}\gamma'_{ij} + b^{-1} g(S_i, \nabla_{S_j} T)$,
-  $\operatorname{div} S_j = K Z_j = g(S_j, \nabla_k T)$, and $S_j V = 0$. Finite total acceleration
-  along almost every **timelike extension-chart vertical** $t \mapsto (t, z)$ (Lemma 2.1) combined
-  with (2.3) yields line-dependent pointwise bounds on $|\log b|$ and $|Z_i|$, from which countable
-  exhaustion selects a positive-measure set $E \Subset B$ of chart verticals on which $|\log b|$ and
-  $|Z_i|$ are uniformly bounded; integrating the divergence of the weighted screen-field current
-  $\zeta \Phi(b) \psi(V) F(Z_i) S_j$ ($F = \arctan$, after multiplying by a boundary Lipschitz
-  cutoff in $f(z) - t$ whose derivative vanishes in the limit as the cutoff approaches the graph
-  since $\psi \in C_c^\infty(-\delta, 0)$ vanishes near $0$ and $V \to 0$ a.e., while $S_j V = 0$
-  eliminates $\psi'(V)$) produces (2.6) and yields $\gamma'_{ij} \in L^p(-\delta, 0)$ by Hölder and
-  $L^{p'}$ duality.
-
-  In our expanding polarized $G_2$-symmetric family `polarizedSzekeresVacuumMetric4`, both null
-  derivatives $\partial_u \psi$ and $\partial_v \psi$ are nonzero, and
-  `polarizedSzekeresVacuum_no_curvatureKernel_tangent` /
-  `polarizedSzekeresVacuum_riemannBivector_ker_trivial` prove that **no nonzero parallel vector
-  field and no nonzero parallel $2$-form exist even locally**, so the parallel null field $K$ behind
-  identities (2.3)–(2.5) is absent. Writing $F_1 = (3 + u + v)e^{-2\psi}$ and
-  $F_2 = (3 + u + v)e^{2\psi}$ for the transverse metric coefficients (so
-  $F_i = e^{2 f_i}$ in `ExpDiagDoubleNullData4`), although $\partial_x, \partial_y$ remain commuting
-  spatial translation Killing fields, their covariant $v$-derivatives
-  $\nabla_v \partial_x = \tfrac{1}{2}(\partial_v F_1/F_1)\partial_x$ and $\partial_v F_i$ blow up as
-  $v \uparrow 0$ at rate $O((-v)^{-1/p_*})$ in the half-open $\alpha = 0$ branch and at the
-  logarithmically damped rate
-  $O((-v)^{-1/p_*}(4 - \log(-v))^{-2/p_*}) = o((-v)^{-1/p_*})$ in the closed $\alpha = 2/p_*$
-  branch (which determines endpoint integrability at $p = p_*$ while failing $L^p$-integrability for
-  $p > p_*$). Instead of identities (2.3)–(2.5), Main Theorem 2 tests the lowered Riemann curvature
-  directly on a future graph collar $U_{\mathrm{col}}$: `exists_positive_measure_vertical_tube4`
-  (`DoubleNullCurvatureObstruction.lean`) selects a positive-measure family
-  $E_{\mathrm{good}} \subseteq \overline{B}(0, r/2)$ of timelike chart verticals on which
-  $\xi_0 \in [b_{\min}, b_{\max}]$, $\zeta_0 \in [\zeta_{\min}, \zeta_{\max}]$,
-  $U_{\mathrm{aff}} \in [U_{\mathrm{lo}}, U_{\mathrm{hi}}]$, and the relative screen boost
-  $q = (e_{1,0}/\xi_0)^2 + (e_{2,0}/\xi_0)^2 \le Q_{\max}$ are uniformly bounded pointwise (using
-  `hw₀_collinear` and `hlam_le`). Because distributional integration by parts
-  (`shiftedCurvatureIntegral4_memLp`) must integrate against a smooth spatial cutoff
-  $\chi_{\mathrm{sp}} \in C_c^\infty(B(0, r))$ across the open collar $U_{\mathrm{col}}$ rather than
-  only on the measurable tube $E_{\mathrm{good}}$, Main Theorem 2 combines smooth window cutoffs in
-  $(\xi_0, \zeta_0, U_{\mathrm{aff}})$ with the spatial gauge projection
-  $\hat{e}_A = e_A - (e_{A,0}/\xi_0)\xi$ and $(1 + q)^{-4}$ boost-damped null bivector test tensor
-  (`auxWindowedBoostTestArray4`, `BoostBivectorAlgebra.lean`,
-  `DoubleNullCurvatureObstruction.lean`), ensuring $|T_{\mathrm{test}}| \le 20$ and
-  $\partial T_{\mathrm{test}} \in L^{p/(p-1)}(U_{\mathrm{col}})$ across $U_{\mathrm{col}}$. Along
-  $E_{\mathrm{good}}$ (where $q \le Q_{\max}$), the curvature contraction
-  $\Phi_{\mathrm{curv}}(y) = \sum T_{\mathrm{test},abcd} R_{abcd}$ satisfies the pointwise lower
-  bound $c_0\,\xi_0(y)\,R_{\mathrm{low}}(V(y)) - C_{\mathrm{rem,tot}} F_{\mathrm{rem}}(y) \le \Phi_{\mathrm{curv}}(y)$
-  with strictly positive coefficient $c_0 = \tfrac{30\,b_{\min}}{(1 + Q_{\max})^4} c_{\mathrm{low,band}} > 0$
-  (where $R_{\mathrm{low}} \ge 0$ is nonnegative and $F_{\mathrm{rem}}$ is controlled by the
-  $L^1(-V_{\max}, 0)$ remainder $H_{\mathrm{rem}}$), while everywhere on $U_{\mathrm{col}}$ one has
-  $-C_{\mathrm{rem,tot}} F_{\mathrm{rem}}(y) \le \Phi_{\mathrm{curv}}(y)$, so the integrated
-  remainder over the collar contributes a uniformly bounded error when bounding the shifted
-  curvature integral from below by $\int_{-\delta}^{-\sigma} R_{\mathrm{low}}(v)\,dv$.
-* **Yangcheng Li, [`hexagon:2612.01346v1`](https://hexagonmath.org/pdf/2612.01346v1) (Dec 12, 2026) & [`hexagon:2612.02729v1`](https://hexagonmath.org/pdf/2612.02729v1) (Dec 16, 2026):**
-  In `2612.01346v1`, for Luk's full 4D bifurcate vacuum characteristic product
-  $(0, U_*) \times (0, V_*) \times S^2$, **Theorem 1.1** (p. 2) excludes all future
-  $C^0 \cap W^{1,2}_{\mathrm{loc}}$ metric extensions (with arbitrary smooth extension structure,
-  answering Luk's Remark 6 question in the negative in that setting) when **both** initial null
-  faces have a.e. infinite shear square-energy ($L^2$); **Corollary 1.2** (p. 2) extends that
-  exclusion to every $2 \le p \le \infty$; and **Theorem 1.3** (p. 2; proved via local transfer
-  **Theorem 4.2** and global **Theorem 4.6**) excludes future $C^0 \cap W^{1,s}_{\mathrm{loc}}$
-  extensions ($p \le s \le \infty$, $1 < p \le 2$) when both initial null faces have a.e. infinite
-  shear $p$-energy. In addition, Propositions 4.8 and 4.10 / Corollary 4.9 realize exact non-vacuum
-  optical warped-product spectra with $p_* \in (1, 2]$, and **Corollary 6.2** and **Proposition 6.3**
-  (pp. 19–21) construct actual 4D pure-vacuum characteristic developments (with diverging initial
-  shear $q$-energy for every $q > 1$ a.e. on both initial null faces) realizing the exact singleton
-  future Sobolev extension spectrum $\{1\}$ (the closest exact 4D vacuum Sobolev spectrum outside
-  the plane-wave class, disjoint from the thresholds $p_* \ge 2$ proved here). Under
-  `2612.01346v1`'s optical hypotheses, the off-tube boost control on the $b$-cutoff support $D_b$
-  is the volume integral $\int_{D_b} q\,d\mu_g \le C$; **Remark 4.3** (p. 11) notes that `(4.13)`
-  bounds $q^{p/2}$ for $1 < p \le 2$ (`1 + \sqrt{q} \in L^p(D_b)`) whereas that argument gives no
-  bound for $q^{p/2}$ when $p > 2$, so `2612.01346v1`'s argument does not cover $p > 2$ local shear
-  transfer from those inputs (while exclusion at larger exponents $s \ge p$ in Corollary 1.2,
-  Theorem 1.3, Theorem 4.6, and Corollaries 6.1–6.2 follows from exclusion at $p \in (1, 2]$ by
-  finite-volume $L^s \subseteq L^p$ inclusion), and **Remark 6.4** (p. 21) notes that `2612.01346v1`
-  does not infer inextendibility from curvature blow-up alone. `2612.02729v1` (Theorem 1.1, p. 1,
-  proved on p. 8)
-  excludes $C^0 \cap W^{1,4}_{\mathrm{loc}}$ extensions of non-flat periodic $T^2$-symmetric vacuum
-  developments on $T^3$ with nonzero twist via a one-sided Killing estimate and twist rigidity.
-  Relative to `2612.01346v1`, what is new here for $p > 2$ is covering 4D pure-vacuum spacetimes
-  without parallel vector fields whose connection is locally square-integrable ($H_{\mathrm{conn}} \in L^2$,
-  so they **are** future $C^0 \cap W^{1,2}_{\mathrm{loc}}$-extendible and are not covered by Li's
-  $1 < p \le 2$ initial shear-divergence hypotheses) yet fails $L^p$ above a prescribed threshold
-  $p_* \ge 2$, deduced directly from tidal curvature blow-up.
-* **Jan Sbierski, [*Invent. Math.* **243** (2026), 961–991 (`arXiv:2409.18838v2`)](https://arxiv.org/pdf/2409.18838), pp. 3–4 & Remark 3.38 (p. 20), and Scoped `p = 2` Status:**
-  Sbierski (pp. 3–4) poses *"the problem of how to capture geometrically the 'rate of the blow up'
-  of the connection, i.e., an inextendibility statement in $C^0 \cap W^{1,p}_{\mathrm{loc}}$,
-  $1 < p < \infty$"* as *"a challenging open problem"*, and proves Theorem 3.14 establishing
-  $C^{0,1}_{\mathrm{loc}}$ (Lipschitz) inextendibility of unpolarized weak null singularities from
-  curvature blow-up. (Restricting that general $1 < p < \infty$ problem to curvature-driven
-  obstructions across $2 < p < \infty$ is this package's specialization; as noted above, Li's
-  `hexagon:2612.01346v1` Theorems 1.1 and 1.3 address the shear-energy regime $1 < p \le 2$ on
-  bifurcate vacuum characteristic products.) Separately, in Remark 3.38 (p. 20), Sbierski observes
-  that squaring his Step 3 integrated-curvature estimate and integrating once more in
-  $\underline{u}_k$ *"gives a possible approach"* to $\tilde{g} \in C^0$ with
-  $\partial \tilde{g} \in L^2_{\mathrm{loc}}$, and identifies the obstacle as Step 2 (*"the main
-  problem with implementing this idea of proof is that the analogue of Step 2 is not known to
-  hold"*): below Lipschitz regularity, the boundary chart identification map need not extend as a
-  $C^1$ diffeomorphism to the boundary.
-
-  **Sbierski's curvature-based $p = 2$ ($C^0 \cap W^{1,2}_{\mathrm{loc}}$) route in Remark 3.38 is
-  not resolved here** (whereas $C^0 \cap W^{1,2}_{\mathrm{loc}}$ future inextendibility has been
-  proved under two-sided initial shear $L^2$-divergence in Li's `hexagon:2612.01346v1` Theorem 1.1
-  and generically near a fixed two-ended rotating subextremal Kerr bridge in OpenAI's
-  `doi:10.83295/42jj-ered`). Although the shifted-collar integration-by-parts helper
-  `shiftedCurvatureIntegral4_memLp` (`ShiftedCurvatureLp.lean`) holds for $2 \le p < \infty$, Main
-  Theorem 2 (`polarized_double_null_curvature_obstruction_W1p`, `Main.lean`) is scoped to
-  $2 < p < \infty$ (dual exponent $p/(p-1) \in (1, 2)$): at $p = 2$ the dual exponent becomes
-  $p/(p-1) = 2$, requiring $H_{\mathrm{conn}} \in L^2(-V_{\max}, 0)$, and every polarized Szekeres
-  model in Main Theorems 1A–1B satisfies $H_{\mathrm{conn}} \in L^2$ (`memLp_envVSzek_two`) and
-  contains $2$ in its verified spectrum ($[1, p_*)$ with $p_* > 2$ or $[1, p_*]$ with $p_* \ge 2$,
-  including $[1, 2]$ at $p_* = 2$), so every model in this family **is** future
-  $C^0 \cap W^{1,2}_{\mathrm{loc}}$-extendible (and future $C^0 \cap W^{1,p}_{\mathrm{loc}}$-inextendible
-  for $p > p_*$, or $p \ge p_*$ when $\alpha = 0$).
-* **Other 2026 Results:**
-  - [Jonathan Luk & Jan Sbierski, `arXiv:2604.04877`](https://arxiv.org/abs/2604.04877) (for
-    characteristic event-horizon data with suitable decay and $\ell = 2$ Teukolsky lower bounds) and
-    [Sebastian Gurriaran, `arXiv:2603.17911`](https://arxiv.org/abs/2603.17911) (near timelike
-    infinity $i_+$ under an interior nonlinear Price's-law assumption) prove formation of
-    $C^0$-extendible, $C^{0,1}_{\mathrm{loc}}$ (Lipschitz)-inextendible weak null singularities in
-    rotating black hole interiors.
-  - [Peter Cameron & Jan Sbierski, `arXiv:2609.05167`](https://arxiv.org/abs/2609.05167) proves
-    inextendibility *within the class of spherically symmetric extensions* with continuous metric and
-    Christoffel symbols in $L^s_{\mathrm{loc}}$ ($s > 1$).
-  - [OpenAI, *"Generic Future Inextendibility with Square-Integrable Connection Near a Fixed Kerr Spacetime"*, `doi:10.83295/42jj-ered` (Sept 23, 2026)](https://doi.org/10.83295/42jj-ered)
-    proves that in a tenth-seminorm weighted smooth neighborhood of a fixed two-ended subextremal
-    rotating Kerr bridge, the data whose maximal globally hyperbolic development admits a future
-    $C^0 \cap W^{1,2}_{\mathrm{loc}}$ extension form a Baire-meagre subset.
-  - [Sergio L. Cacciatori & Pietro Ursino, `arXiv:2612.31023`](https://arxiv.org/abs/2612.31023)
-    proves residual $C^2$ strong cosmic censorship for smooth vacuum Gowdy spacetimes on $S^3$.
+* **Jan Sbierski, [*Invent. Math.* **243** (2026), 961–991 (`arXiv:2409.18838v2`)](https://arxiv.org/pdf/2409.18838), pp. 3–4 & Remark 3.38 (p. 20):**
+  Sbierski poses *"an inextendibility statement in $C^0 \cap W^{1,p}_{\mathrm{loc}}$, $1 < p < \infty$"*
+  as *"a challenging open problem"* (pp. 3–4), proves $C^{0,1}_{\mathrm{loc}}$ (Lipschitz)
+  inextendibility from curvature blow-up (Theorem 3.14), and in Remark 3.38 (p. 20) notes that his
+  integrated-curvature method for $C^0 \cap W^{1,2}_{\mathrm{loc}}$ is blocked at Step 2 because the
+  boundary chart identification map need not extend as a $C^1$ diffeomorphism below Lipschitz
+  regularity. While `polarized_double_null_curvature_obstruction_W1p` addresses the super-quadratic
+  range $2 < p < \infty$ under dual-exponent $L^{p/(p-1)}$ ($p/(p-1) > 1$) connection bounds (and
+  would require $H_{\mathrm{conn}} \in L^2$ at $p = 2$), Theorems
+  `cauchyHorizonFutureBoundary4_empty_of_curvatureBlowUp` and
+  `not_isFutureC0W1pLocExtendible4_of_globalOneSidedCauchyHorizon` resolve curvature-driven
+  $C^0 \cap W^{1,s}_{\mathrm{loc}}$ inextendibility across the full range $1 < s < \infty$
+  (specifically $s = 2$, $C^0 \cap W^{1,2}_{\mathrm{loc}}$) on one-sided unpolarized redshifted
+  Cauchy horizons using only $M_V \in L^1(-V_0, 0)$ with $\int (-V) M_V(V)^2\,dV < \infty$.
+* **Yangcheng Li, [`hexagon:2612.01346v1`](https://hexagonmath.org/pdf/2612.01346v1) (Dec 12, 2026), [`hexagon:2612.02652v1`](https://hexagonmath.org/pdf/2612.02652v1) (Dec 15, 2026) & [`hexagon:2612.02729v1`](https://hexagonmath.org/pdf/2612.02729v1) (Dec 16, 2026):**
+  In `2612.01346v1`, Theorems 1.1 and 1.3 exclude future $C^0 \cap W^{1,s}_{\mathrm{loc}}$
+  extensions ($s \ge p$, $1 < p \le 2$) on Luk's **bifurcate** 4D vacuum characteristic product
+  $(0, U_*) \times (0, V_*) \times S^2$ when **both** initial null faces $\{u = 0\}$ and $\{v = 0\}$
+  carry a.e. infinite initial shear $p$-energy, and Remark 6.4 (p. 21) explicitly notes that
+  `2612.01346v1` does not deduce inextendibility from curvature blow-up alone. By contrast, on a
+  **one-sided** Cauchy horizon (where the outgoing direction is regular and only the transverse
+  direction $V \uparrow 0$ is singular), no second singular null face exists to rule out boundary
+  points via an outgoing shear contradiction. Theorems
+  `cauchyHorizonFutureBoundary4_empty_of_curvatureBlowUp` and
+  `not_isFutureC0W1pLocExtendible4_of_globalOneSidedCauchyHorizon` establish one-sided
+  curvature-driven $C^0 \cap W^{1,s}_{\mathrm{loc}}$ ($1 < s < \infty$) inextendibility directly
+  from redshifted tidal curvature blow-up `HasRedshiftCurvatureTailBlowUp4` on a single horizon
+  collar without imposing Einstein's vacuum equations or two-sided singular characteristic data, and
+  `nonspecial_holonomy_vacuum_oneSidedCauchyHorizon_witness` verifies that a single one-sided
+  redshifted 4D pure-vacuum horizon without parallel vectors already forces exact spectrum $\{1\}$.
+* **Jonathan Luk & Jan Sbierski (`arXiv:2604.04877v1`), Peter Cameron & Jan Sbierski (`arXiv:2609.05167`), Sebastian Gurriaran (`arXiv:2603.17911`), and OpenAI (`doi:10.83295/42jj-ered`):**
+  Luk–Sbierski [`arXiv:2604.04877`](https://arxiv.org/abs/2604.04877) and Gurriaran
+  [`arXiv:2603.17911`](https://arxiv.org/abs/2603.17911) prove $C^{0,1}_{\mathrm{loc}}$ (Lipschitz)
+  inextendibility of weak null singularities from polynomial-tail renormalized tidal blow-up;
+  Cameron–Sbierski [`arXiv:2609.05167`](https://arxiv.org/abs/2609.05167) proves $C^0 \cap W^{1,s}_{\mathrm{loc}}$
+  ($s > 1$) inextendibility *within the class of spherically symmetric extensions*; and OpenAI
+  [`doi:10.83295/42jj-ered`](https://doi.org/10.83295/42jj-ered) proves Baire-generic
+  $C^0 \cap W^{1,2}_{\mathrm{loc}}$ inextendibility in a tenth-seminorm smooth neighborhood of a
+  fixed two-ended subextremal Kerr bridge by transferring localized wavepackets from a two-ended
+  exterior rather than proving a deterministic curvature-to-$W^{1,s}_{\mathrm{loc}}$ theorem on a
+  given one-sided Cauchy horizon.
 
 ## Verification
 
