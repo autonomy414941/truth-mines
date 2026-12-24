@@ -61,6 +61,23 @@ theorem positiveAbsoluteLift_gapIncrement {k : ℕ} (X : Tuples (k+1)) :
 def relativeIncrement {k : ℕ} (t : Fin k → ℝ) (s : Fin k → SpatialGap) : Tuples k :=
   fun i => WithLp.toLp 2 (Fin.cons (t i) (fun j : Fin 3 => s i j))
 
+/-- Read the existing relative spacetime increments as one real continuous
+linear map of temporal and spatial slot data. -/
+def relativeIncrementCLM (k : ℕ) :
+    ((Fin k→ℝ) × (Fin k→SpatialGap)) →L[ℝ] Tuples k :=
+  ({ toFun := fun w => relativeIncrement w.1 w.2
+     map_add' := by
+       intro x y
+       funext i
+       ext j
+       refine Fin.cases ?_ (fun l => ?_) j <;> rfl
+     map_smul' := by
+       intro r x
+       funext i
+       ext j
+       refine Fin.cases ?_ (fun l => ?_) j <;> rfl } :
+    ((Fin k→ℝ) × (Fin k→SpatialGap)) →ₗ[ℝ] Tuples k).toContinuousLinearMap
+
 theorem gapIncrement_time_space {k : ℕ} (X : Tuples (k+1)) :
     gapIncrement X = relativeIncrement (fun i => (timeGaps X i).re) (spaceGaps X) := by
   funext i

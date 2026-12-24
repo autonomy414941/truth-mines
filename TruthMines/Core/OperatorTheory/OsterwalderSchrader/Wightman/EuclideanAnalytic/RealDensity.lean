@@ -103,6 +103,34 @@ def actualRealSchwinger {F : ScalarFamily} (h : ScalarOSAnalyticInput F) {k : �
   relativeDensity (canonicalRealDensity h (k+1))
     (canonicalAbsoluteCoords k (relativeIncrement t x))
 
+/-- The open real chamber of strictly positive successive time gaps. -/
+def strictRelativeTimes (k : ℕ) : Set (Fin k→ℝ) := {t | ∀ i,0<t i}
+
+/-- The canonical relative density is jointly analytic in the actual
+real time and spatial gap coordinates. -/
+theorem actualRealSchwinger_analytic {F : ScalarFamily} (h : ScalarOSAnalyticInput F) (k : ℕ) :
+    AnalyticOnNhd ℝ (fun w : (Fin k→ℝ)×(Fin k→SpatialGap) => actualRealSchwinger h w.1 w.2)
+      (strictRelativeTimes k ×ˢ (univ : Set (Fin k→SpatialGap))) := by
+  let L := (canonicalAbsoluteCoords k).toContinuousLinearMap.comp (relativeIncrementCLM k)
+  intro w hw
+  have hL : L w ∈ relativeChronological k := by
+    change canonicalAbsoluteCoords k (relativeIncrement w.1 w.2) ∈ relativeChronological k
+    rw [relativeChronological_iff,ContinuousLinearEquiv.symm_apply_apply]
+    exact hw.1
+  exact ((relativeDensity_analytic (canonicalRealDensity_analytic h (k+1))) _ hL).comp
+    (L.analyticAt w)
+
+/-- The chosen density is zero outside the strictly chronological chamber. -/
+theorem actualRealSchwinger_zero {F : ScalarFamily} (h : ScalarOSAnalyticInput F)
+    {k : ℕ} (t : Fin k→ℝ) (x : Fin k→SpatialGap)
+    (ht : t ∉ strictRelativeTimes k) : actualRealSchwinger h t x = 0 := by
+  have hn : canonicalAbsoluteCoords k (relativeIncrement t x) ∉ relativeChronological k := by
+    rw [relativeChronological_iff,ContinuousLinearEquiv.symm_apply_apply]
+    exact ht
+  exact indicator_of_notMem
+    (show relativeCoordLift k (canonicalAbsoluteCoords k (relativeIncrement t x)) ∉
+      canonicalChronological (k+1) from hn) _
+
 theorem physicalDensity_eq_real_schwinger {F : ScalarFamily} (h : ScalarOSAnalyticInput F)
     {k : ℕ} (X : Tuples (k+1)) :
     correctedPhysicalDensity h (k+1) X =

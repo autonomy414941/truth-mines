@@ -234,22 +234,12 @@ theorem separated_tests_determine (T : 𝓢(E × F,ℂ) →L[ℂ] ℂ)
     dsimp [δ] at hnorm
     linarith [norm_pos_iff.mpr hn]
   intro f
-  let b : ContDiffBump (0 : E × F) := ⟨1, 2, by norm_num, by norm_num⟩
-  let c : E × F → ℂ := fun x => (b x : ℂ)
-  have hcs : HasCompactSupport c := by
-    apply HasCompactSupport.of_support_subset_isCompact b.hasCompactSupport
-    intro x hx
-    apply subset_closure
-    simpa [c, Function.mem_support] using hx
-  have hcd : ContDiff ℝ ∞ c := Complex.ofRealCLM.contDiff.comp b.contDiff
-  have hc0 : c 0 = 1 := by
-    simp [c, b.one_of_mem_closedBall (Metric.mem_closedBall_self (by norm_num : (0:ℝ) ≤ 1))]
+  obtain ⟨g,hg,hgc,_,_,_⟩ := exists_compactSchwartzApprox f
   have ht := T.continuous.tendsto f |>.comp
-    ((dilationSchwartzCutoff_tendsto c hcs hcd hc0 f).mono_left
-      (show 𝓝[≠] (0:ℝ) ≤ 𝓝 0 from nhdsWithin_le_nhds))
-  have hz : ∀ᶠ t : ℝ in 𝓝[≠] (0:ℝ), T (dilationSchwartzCutoff c hcs hcd f t) = 0 := by
+    (hg.mono_left (show 𝓝[≠] (0:ℝ) ≤ 𝓝 0 from nhdsWithin_le_nhds))
+  have hz : ∀ᶠ t : ℝ in 𝓝[≠] (0:ℝ), T (g t) = 0 := by
     filter_upwards [self_mem_nhdsWithin] with t ht
-    exact hcompact _ (compactSupport_dilationSchwartzCutoff c hcs hcd f ht)
+    exact hcompact _ (hgc t ht)
   exact tendsto_nhds_unique ht ((tendsto_const_nhds (x:=(0:ℂ))).congr' (hz.mono fun _ h => h.symm))
 
 end Tensor

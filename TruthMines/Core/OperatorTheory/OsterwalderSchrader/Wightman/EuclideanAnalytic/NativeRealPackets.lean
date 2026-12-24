@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.NativeRelativeGram
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.RealTrace
 
 /-! Strongly continuous real Hilbert packets with the actual one-sided vacuum and crossed cut kernels. -/
 
@@ -25,33 +26,6 @@ open TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalyt
 namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.AbsoluteNormalization
 open TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman (spacetimePoint)
 
-def strictRelativeTimes (k : ℕ) : Set (Fin k→ℝ) := {t | ∀ i,0<t i}
-
-private theorem spacetimePoint_joint_continuous :
-    Continuous (fun u : ℝ×SpatialGap => spacetimePoint u.1 u.2) := by
-  apply (PiLp.continuous_toLp 2 (fun _ : Fin 4 => ℝ)).comp
-  apply continuous_pi
-  intro j
-  refine Fin.cases ?_ (fun i => ?_) j
-  · exact continuous_fst
-  · exact (PiLp.continuous_apply 2 (fun _ : Fin 3 => ℝ) i).comp continuous_snd
-
-theorem corrected_OS_continuous_relative_seed {F : ScalarFamily} (h : ScalarOSAnalyticInput F) (k : ℕ) :
-    ContinuousOn (fun w : (Fin k→ℝ)×(Fin k→SpatialGap) => actualRealSchwinger h w.1 w.2)
-      (strictRelativeTimes k ×ˢ (univ : Set (Fin k→SpatialGap))) := by
-  let Q (w : (Fin k→ℝ)×(Fin k→SpatialGap)) := canonicalAbsoluteCoords k (relativeIncrement w.1 w.2)
-  have hC : Continuous Q := by
-    apply (canonicalAbsoluteCoords k).continuous.comp
-    apply continuous_pi
-    intro i
-    have hi : Continuous (fun w : (Fin k→ℝ)×(Fin k→SpatialGap) => (w.1 i,w.2 i)) :=
-      ((continuous_apply i).comp continuous_fst).prodMk ((continuous_apply i).comp continuous_snd)
-    exact spacetimePoint_joint_continuous.comp hi
-  apply (relativeDensity_analytic (canonicalRealDensity_analytic h (k+1))).continuousOn.comp hC.continuousOn
-  intro w hw
-  rw [relativeChronological_iff,ContinuousLinearEquiv.symm_apply_apply]
-  exact hw.1
-
 abbrev PacketSpace (m : ℕ) := SpatialGap×(Fin m→SpatialGap)
 
 def realSharpPacket {F : ScalarFamily} (h : ScalarOSAnalyticInput F)
@@ -62,82 +36,73 @@ def realSharpPacket {F : ScalarFamily} (h : ScalarOSAnalyticInput F)
   exact if ha : 0<a then
     if ht : ∀ i,0<t i then V (positiveRelativePointWord a p.1 t p.2 ha ht) else 0 else 0
 
-/-- Joint strong continuity of the actual sharp real positive
-packets. In particular the open time axis through the central gap
-can be extracted using a fixed earlier anchor without postulating
-norm-continuous point fields or a separate Hilbert space. -/
+/-- Joint strong continuity of the actual sharp real packets in the
+strictly positive anchor time, all successive positive time gaps, and all
+spatial anchor and gap coordinates. -/
 theorem realSharpPacket_joint_continuous {F : ScalarFamily} (h : ScalarOSAnalyticInput F)
-    (V : PointWord→FormDomain.PhysicalHilbert (schwingerForm F h.reflected))
-    {m : ℕ} (a : ℝ≥0) (ha : 0<a)
-    (hGram : ∀ p q : PacketSpace m, ∀ t u : Fin m→ℝ,
-      (∀ j,0<t j) → (∀ j,0<u j) → inner ℂ (realSharpPacket h V a p t) (realSharpPacket h V a q u) =
-        actualRealSchwinger h (Fin.append (fun i : Fin m => t i.rev) (Fin.cons (2*(a:ℝ)) u))
+    (V : PointWord→FormDomain.PhysicalHilbert (schwingerForm F h.reflected)) {m : ℕ}
+    (hGram : ∀ (a b : ℝ≥0) (p q : PacketSpace m) (t u : Fin m→ℝ),
+      0<a → 0<b → (∀ j,0<t j) → (∀ j,0<u j) →
+      inner ℂ (realSharpPacket h V a p t) (realSharpPacket h V b q u) =
+        actualRealSchwinger h (Fin.append (fun i : Fin m => t i.rev) (Fin.cons ((a:ℝ)+b) u))
           (Fin.append (fun i : Fin m => -p.2 i.rev) (Fin.cons (q.1-p.1) q.2))) :
-    ContinuousOn (fun w : (PacketSpace m)×(Fin m→ℝ) => realSharpPacket h V a w.1 w.2)
-      ((univ : Set (PacketSpace m))×ˢ strictRelativeTimes m) := by
+    ContinuousOn (fun w : ℝ≥0×PacketSpace m×(Fin m→ℝ) => realSharpPacket h V w.1 w.2.1 w.2.2)
+      (Ioi (0:ℝ≥0) ×ˢ ((univ : Set (PacketSpace m)) ×ˢ strictRelativeTimes m)) := by
   let H := FormDomain.PhysicalHilbert (schwingerForm F h.reflected)
-  let P := PacketSpace m × (Fin m→ℝ)
-  let S : Set P := univ ×ˢ strictRelativeTimes m
+  let P := ℝ≥0 × PacketSpace m × (Fin m→ℝ)
+  let S : Set P := Ioi (0:ℝ≥0) ×ˢ (univ ×ˢ strictRelativeTimes m)
   let I (w : P×P) : (Fin (m+(m+1))→ℝ)×(Fin (m+(m+1))→SpatialGap) :=
-    (Fin.append (fun i : Fin m => w.1.2 i.rev) (Fin.cons (2*(a:ℝ)) w.2.2),
-      Fin.append (fun i : Fin m => -w.1.1.2 i.rev) (Fin.cons (w.2.1.1-w.1.1.1) w.2.1.2))
+    (Fin.append (fun i : Fin m => w.1.2.2 i.rev) (Fin.cons ((w.1.1:ℝ)+w.2.1) w.2.2.2),
+      Fin.append (fun i : Fin m => -w.1.2.1.2 i.rev)
+        (Fin.cons (w.2.2.1.1-w.1.2.1.1) w.2.2.1.2))
   have hIc : Continuous I := by
-    unfold I
+    dsimp only [I,P]
     apply Continuous.prodMk
     · apply continuous_pi
       intro j
       refine Fin.addCases (fun i => ?_) (fun i => ?_) j
-      · rw [show (fun w : P×P => Fin.append (fun i : Fin m => w.1.2 i.rev) (Fin.cons (2*(a:ℝ)) w.2.2)
-                    (Fin.castAdd (m+1) i))=fun w => w.1.2 i.rev by funext w; exact Fin.append_left _ _ _]
-        exact (continuous_apply i.rev).comp (continuous_snd.comp continuous_fst)
-      · refine Fin.cases ?_ (fun j => ?_) i
-        · simpa only [Fin.append_right,Fin.cons_zero] using
-            (continuous_const : Continuous (fun _ : P×P => (2*(a:ℝ))))
-        · rw [show (fun w : P×P => Fin.append (fun i : Fin m => w.1.2 i.rev) (Fin.cons (2*(a:ℝ)) w.2.2)
-                      (Fin.natAdd m j.succ))=fun w => w.2.2 j by
-              funext w; rw [Fin.append_right,Fin.cons_succ] ]
-          exact (continuous_apply j).comp (continuous_snd.comp continuous_snd)
+      · simp only [Fin.append_left]
+        fun_prop
+      · refine Fin.cases ?_ (fun i => ?_) i
+        · simp only [Fin.append_right,Fin.cons_zero]
+          fun_prop
+        · simp only [Fin.append_right,Fin.cons_succ]
+          fun_prop
     · apply continuous_pi
       intro j
       refine Fin.addCases (fun i => ?_) (fun i => ?_) j
-      · rw [show (fun w : P×P => Fin.append (fun i : Fin m => -w.1.1.2 i.rev)
-                    (Fin.cons (w.2.1.1-w.1.1.1) w.2.1.2) (Fin.castAdd (m+1) i)) =
-                    fun w => -w.1.1.2 i.rev by funext w; exact Fin.append_left _ _ _]
-        exact ((continuous_apply i.rev).comp (continuous_snd.comp
-          (continuous_fst.comp continuous_fst))).neg
-      · refine Fin.cases ?_ (fun j => ?_) i
-        · have hc : Continuous (fun w : P×P => w.2.1.1-w.1.1.1) :=
-            (continuous_fst.comp (continuous_fst.comp continuous_snd)).sub
-              (continuous_fst.comp (continuous_fst.comp continuous_fst))
-          simpa only [Fin.append_right,Fin.cons_zero] using hc
-        · rw [show (fun w : P×P => Fin.append (fun i : Fin m => -w.1.1.2 i.rev)
-                      (Fin.cons (w.2.1.1-w.1.1.1) w.2.1.2) (Fin.natAdd m j.succ)) =
-                      fun w => w.2.1.2 j by funext w; rw [Fin.append_right,Fin.cons_succ] ]
-          exact (continuous_apply j).comp (continuous_snd.comp (continuous_fst.comp continuous_snd))
+      · simp only [Fin.append_left]
+        fun_prop
+      · refine Fin.cases ?_ (fun i => ?_) i
+        · simp only [Fin.append_right,Fin.cons_zero]
+          fun_prop
+        · simp only [Fin.append_right,Fin.cons_succ]
+          fun_prop
   have hIm : MapsTo I (S×ˢ S) (strictRelativeTimes (m+(m+1)) ×ˢ univ) := by
     intro u hu
     refine ⟨?_,mem_univ _⟩
     intro i
     refine Fin.addCases (fun j => ?_) (fun j => ?_) i
-    · simpa only [I,Fin.append_left] using hu.1.2 j.rev
+    · simpa only [I,Fin.append_left] using hu.1.2.2 j.rev
     · refine Fin.cases ?_ (fun l => ?_) j
-      · simpa only [I,Fin.append_right,Fin.cons_zero] using mul_pos zero_lt_two (show (0:ℝ)<a from ha)
-      · simpa only [I,Fin.append_right,Fin.cons_succ] using hu.2.2 l
+      · simpa only [I,Fin.append_right,Fin.cons_zero] using
+          add_pos (show 0<(u.1.1:ℝ) from hu.1.1) (show 0<(u.2.1:ℝ) from hu.2.1)
+      · simpa only [I,Fin.append_right,Fin.cons_succ] using hu.2.2.2 l
   let K (w : P×P) := actualRealSchwinger h (I w).1 (I w).2
   have hK : ContinuousOn K (S×ˢ S) :=
-    (corrected_OS_continuous_relative_seed h _).comp hIc.continuousOn hIm
+    (actualRealSchwinger_analytic h _).continuousOn.comp hIc.continuousOn hIm
   intro x hx
   let l : Filter P := 𝓝[S] x
   haveI : l.NeBot := mem_closure_iff_nhdsWithin_neBot.mp (subset_closure hx)
   have hKT : Tendsto K (l×ˢ l) (𝓝 (K (x,x))) := by
     rw [←nhdsWithin_prod_eq]
     exact hK _ ⟨hx,hx⟩
-  let v (w : P) := realSharpPacket h V a w.1 w.2
+  let v (w : P) := realSharpPacket h V w.1 w.2.1 w.2.2
   have hEq : K =ᶠ[l ×ˢ l] (fun w => inner ℂ (v w.1) (v w.2)) := by
     filter_upwards [tendsto_fst.eventually_mem (self_mem_nhdsWithin : S ∈ l),
       tendsto_snd.eventually_mem (self_mem_nhdsWithin : S ∈ l)] with w wp wq
-    exact (hGram w.1.1 w.2.1 w.1.2 w.2.2 wp.2 wq.2).symm
-  obtain ⟨y,hy⟩ := TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.BoundaryGram.has_norm_limit_of_double_gram v (K (x,x)) (hKT.congr' hEq)
+    exact (hGram w.1.1 w.2.1 w.1.2.1 w.2.2.1 w.1.2.2 w.2.2.2 wp.1 wq.1 wp.2.2 wq.2.2).symm
+  obtain ⟨y,hy⟩ := BoundaryGram.has_norm_limit_of_double_gram v (K (x,x)) (hKT.congr' hEq)
   have hY : Tendsto v (pure x) (𝓝 y) := hy.mono_left (pure_le_nhdsWithin hx)
   have hX : Tendsto v (pure x) (𝓝 (v x)) := by
     change Filter.map v (pure x) ≤ _
@@ -146,7 +111,6 @@ theorem realSharpPacket_joint_continuous {F : ScalarFamily} (h : ScalarOSAnalyti
   change Tendsto v l (𝓝 (v x))
   rw [←tendsto_nhds_unique hY hX]
   exact hy
-
 
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.AbsoluteNormalization
 
@@ -167,9 +131,7 @@ private theorem intrinsicVacuum_maskVector {F : ScalarFamily} (h : ReflectedOSTi
   let v := Schwinger.vacuumWord PUnit
   have hV : PositiveOrdered (Schwinger.vacuumTest : Test 0) := v.future
   have hv : makeWord Schwinger.vacuumTest hV=v := by
-    have hE : (fun _ : Fin 0 => (PUnit.unit : PUnit.{1}))=(Fin.elim0 : Fin 0→PUnit.{1}) :=
-      funext fun i => Fin.elim0 i
-    simp only [makeWord,v,Schwinger.vacuumWord,hE]
+    simp only [makeWord,v,Schwinger.vacuumWord]
   have e := quantize_word_pair h vacuumTest (A.test j) hV (A.forward j)
   change inner ℂ (FormDomain.quantize (schwingerForm F h.reflected) (wordPolynomial (makeWord Schwinger.vacuumTest hV)))
     (maskVector h A j)=_ at e
@@ -202,7 +164,7 @@ private theorem one_mask_tendsto {d : ℕ} (x : Eucl d) (g : Eucl d→ℂ) (hg :
     apply hy
     simp [u,h0]
   have hI (j : ℕ) : Integrable (u j) := (hc j).integrable_of_hasCompactSupport (hS j)
-  have hlim := shrinking_kernel_evaluation u g hg.continuousAt hI hpos hMass
+  have hlim := shrinking_kernel_evaluation u g hg hI hpos hMass
     (fun ε hε => by
       filter_upwards [hr.eventually (gt_mem_nhds hε)] with j hj
       intro y hy
@@ -211,7 +173,6 @@ private theorem one_mask_tendsto {d : ℕ} (x : Eucl d) (g : Eucl d→ℂ) (hg :
       apply subset_tsupport
       intro h0
       exact hy (by simp [u,h0]))
-    (Eventually.of_forall (fun j => ((hc j).smul hg).integrable_of_hasCompactSupport (hS j).smul_right))
   refine hlim.congr (fun j => integral_congr_ae (Eventually.of_forall (fun y => ?_)))
   change u j y • g y = g y*a j y
   rw [hreal j y, Complex.real_smul]
@@ -297,39 +258,43 @@ private theorem actual_mask_vacuum_tendsto {F : ScalarFamily} (h : ScalarOSAnaly
 matrix coefficient, including single-field insertions. -/
 theorem actual_pointState_vacuum {F : ScalarFamily} (h : ScalarOSAnalyticInput F)
     (V : PointWord→Hilb h.reflectedTimeData)
-    (hMask : ∀ w,Tendsto (maskVector h.reflectedTimeData (PointMasks.const w.config w.2.property)) atTop (𝓝 (V w)))
+    (hMask : ∀ w (B : PointMasks w.config),Tendsto (maskVector h.reflectedTimeData B) atTop (𝓝 (V w)))
     (w : PointWord) :
     inner ℂ (intrinsicVacuum_reflected h.reflectedTimeData) (V w) =
       actualRealSchwinger h (relativeTimes w.config) (spaceGaps w.config) :=
-  tendsto_nhds_unique (tendsto_const_nhds.inner (hMask w))
+  tendsto_nhds_unique (tendsto_const_nhds.inner (hMask w (PointMasks.const w.config w.2.property)))
     (actual_mask_vacuum_tendsto h w (PointMasks.const w.config w.2.property))
 
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.PointGramGeometry
 
 namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.AbsoluteNormalization
 
-/-- The actual OS real packets in their original completed Hilbert space:
-independent compact-regulator convergence, physical time translation,
-mixed and vacuum matrix coefficients, and joint strong continuity.
-These are the data used by the OS II complex time continuation. -/
+/-- The full native real packet interface: all compact regulators
+converge in the original OS Hilbert space, with actual mixed/vacuum
+coefficients, positive semigroup advance and joint strong continuity. -/
+structure NativeRealPacketsData {F : ScalarFamily} (h : ScalarOSAnalyticInput F)
+    (V : PointWord → Hilb h.reflectedTimeData) : Prop where
+  mask : ∀ w (A : PointMasks w.config),
+    Tendsto (maskVector h.reflectedTimeData A) atTop (𝓝 (V w))
+  vacuum : ∀ w, inner ℂ (intrinsicVacuum_reflected h.reflectedTimeData) (V w) =
+    actualRealSchwinger h (relativeTimes w.config) (spaceGaps w.config)
+  advance : ∀ {m : ℕ} (a s : ℝ≥0) (p : PacketSpace m) (t : Fin m→ℝ),
+    0<a → (∀ i,0<t i) →
+      realSharpPacket h V (a+s) p t =
+        intrinsicT_reflected h.reflectedTimeData s (realSharpPacket h V a p t)
+  gram : ∀ {m n : ℕ} (a b : ℝ≥0) (p : PacketSpace m) (q : PacketSpace n)
+      (t : Fin m→ℝ) (u : Fin n→ℝ),
+      0<a → 0<b → (∀ i,0<t i) → (∀ i,0<u i) →
+      inner ℂ (realSharpPacket h V a p t) (realSharpPacket h V b q u) =
+        actualRealSchwinger h (Fin.append (fun i : Fin m => t i.rev) (Fin.cons ((a:ℝ)+b) u))
+          (Fin.append (fun i : Fin m => -p.2 i.rev) (Fin.cons (q.1-p.1) q.2))
+  joint_cont : ∀ (m : ℕ),
+    ContinuousOn (fun w : ℝ≥0×PacketSpace m×(Fin m→ℝ) => realSharpPacket h V w.1 w.2.1 w.2.2)
+      (Ioi (0:ℝ≥0) ×ˢ ((univ : Set (PacketSpace m)) ×ˢ strictRelativeTimes m))
+
+/-- Construct the actual OS P0 real packet data without a further point-state hypothesis. -/
 theorem corrected_OS_native_real_packets {F : ScalarFamily} (h : ScalarOSAnalyticInput F) :
-    ∃ V : PointWord → Hilb h.reflectedTimeData,
-      (∀ w,Tendsto (maskVector h.reflectedTimeData (PointMasks.const w.config w.2.property)) atTop (𝓝 (V w))) ∧
-      (∀ w, inner ℂ (intrinsicVacuum_reflected h.reflectedTimeData) (V w) =
-        actualRealSchwinger h (relativeTimes w.config) (spaceGaps w.config)) ∧
-      (∀ {m : ℕ} (a s : ℝ≥0) (p : PacketSpace m) (t : Fin m→ℝ)
-        (ha : 0<a) (ht : ∀ i,0<t i),
-        realSharpPacket h V (a+s) p t =
-          intrinsicT_reflected h.reflectedTimeData s (realSharpPacket h V a p t)) ∧
-      (∀ {m n : ℕ} (a b : ℝ≥0) (p : PacketSpace m) (q : PacketSpace n)
-        (t : Fin m→ℝ) (u : Fin n→ℝ) (ha : 0<a) (hb : 0<b)
-        (ht : ∀ i,0<t i) (hu : ∀ i,0<u i),
-        inner ℂ (realSharpPacket h V a p t) (realSharpPacket h V b q u) =
-          actualRealSchwinger h (Fin.append (fun i : Fin m => t i.rev) (Fin.cons ((a:ℝ)+b) u))
-            (Fin.append (fun i : Fin m => -p.2 i.rev) (Fin.cons (q.1-p.1) q.2))) ∧
-      ∀ (m : ℕ) (a : ℝ≥0) (ha : 0<a),
-        ContinuousOn (fun w : (PacketSpace m)×(Fin m→ℝ) => realSharpPacket h V a w.1 w.2)
-          ((univ : Set (PacketSpace m))×ˢ strictRelativeTimes m) := by
+    ∃ V : PointWord → Hilb h.reflectedTimeData, NativeRealPacketsData h V := by
   obtain ⟨V,_,hMask,hAdvance,hGram⟩ := corrected_OS_native_advance_and_relative_gram h
   have hg {m n : ℕ} (a b : ℝ≥0) (p : PacketSpace m) (q : PacketSpace n)
       (t : Fin m→ℝ) (u : Fin n→ℝ) (ha : 0<a) (hb : 0<b)
@@ -337,16 +302,24 @@ theorem corrected_OS_native_real_packets {F : ScalarFamily} (h : ScalarOSAnalyti
       inner ℂ (realSharpPacket h V a p t) (realSharpPacket h V b q u) =
         actualRealSchwinger h (Fin.append (fun i : Fin m => t i.rev) (Fin.cons ((a:ℝ)+b) u))
           (Fin.append (fun i : Fin m => -p.2 i.rev) (Fin.cons (q.1-p.1) q.2)) := by
-    simpa only [realSharpPacket,dif_pos ha,dif_pos hb,dif_pos ht,dif_pos hu] using
+    simpa only [realSharpPacket,dite_eq_left ha,dite_eq_left hb,dite_eq_left ht,dite_eq_left hu] using
       hGram (a:ℝ) (b:ℝ) p.1 q.1 t p.2 u q.2 ha hb ht hu
-  refine ⟨V,hMask,actual_pointState_vacuum h V hMask,?_,hg,?_⟩
+  refine ⟨V,⟨hMask,actual_pointState_vacuum h V hMask,?_,hg,?_⟩⟩
   · intro m a s p t ha ht
     have hs : 0<a+s := lt_of_lt_of_le ha (self_le_add_right _ _)
-    simpa only [realSharpPacket,dif_pos ha,dif_pos hs,dif_pos ht] using
+    simpa only [realSharpPacket,dite_eq_left ha,dite_eq_left hs,dite_eq_left ht] using
       hAdvance a s p.1 t p.2 ha ht
-  · intro m a ha
-    apply realSharpPacket_joint_continuous h V a ha
-    intro p q t u ht hu
-    simpa only [two_mul] using hg a a p q t u ha ha ht hu
+  · intro m
+    exact realSharpPacket_joint_continuous h V (fun a b p q t u ha hb ht hu => hg a b p q t u ha hb ht hu)
+
+/-- The entire real base stage from a single primitive family: one
+ambient extension, one canonical analytic real trace, and the actual
+native real packets of that same trace. -/
+theorem primitive_OS_native_real_stage {S : FlatScalarFamily} (hS : FlatScalarOSAnalyticInput S) :
+    ∃ (F : ScalarFamily) (h : ScalarOSAnalyticInput F) (V : PointWord → Hilb h.reflectedTimeData),
+      PrimitiveOSRealSliceData S h ∧ NativeRealPacketsData h V := by
+  obtain ⟨F,h,hTrace⟩ := primitive_OS_real_slice hS
+  obtain ⟨V,hV⟩ := corrected_OS_native_real_packets h
+  exact ⟨F,h,V,hTrace,hV⟩
 
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.AbsoluteNormalization

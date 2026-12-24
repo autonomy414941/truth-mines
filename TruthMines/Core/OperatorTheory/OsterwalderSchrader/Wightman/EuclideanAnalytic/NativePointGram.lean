@@ -3,6 +3,7 @@ module
 public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.RealDensity
 public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwartzIntegration.NormalizedBump
 public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.GrowthNormBudget
+public import Mathlib.MeasureTheory.Integral.PeakFunction
 
 /-! Actual positive point configurations and independently regularized reflected Hilbert Gram limits. -/
 
@@ -152,41 +153,49 @@ theorem normalized_positive_word_masks {n : ℕ} (X : Tuples n) (hX : PositiveTi
     simp_rw [hfa, Complex.ofReal_re]
     exact (f k).integral_normed
 
-/-- Two independent smearings converge against a true continuous density
-on the original Gram cut, with no same-regulator substitution. -/
-theorem shrinking_kernel_evaluation {E : Type*} [NormedAddCommGroup E] [MeasurableSpace E]
-    [BorelSpace E] {μ : Measure E} {I : Type*} {l : Filter I} {x : E}
-    (u : I → E → ℝ) (g : E → ℂ) (hg : ContinuousAt g x)
+/-- The Mathlib peak-function theorem on a compact neighbourhood
+applies to arbitrary independent regulators: eventually their full mass
+lies in that neighbourhood, and their values vanish off any smaller
+neighbourhood. No same-regulator substitution is used. -/
+theorem shrinking_kernel_evaluation {E : Type*} [NormedAddCommGroup E] [ProperSpace E]
+    [MeasurableSpace E] [BorelSpace E] {μ : Measure E} [IsLocallyFiniteMeasure μ]
+    {I : Type*} {l : Filter I} {x : E}
+    (u : I → E → ℝ) (g : E → ℂ) (hg : Continuous g)
     (hu : ∀ i, Integrable (u i) μ) (hpos : ∀ i y, 0 ≤ u i y)
     (hmass : ∀ i, ∫ y, u i y ∂μ = 1)
-    (hs : ∀ ε > 0, ∀ᶠ i in l, Function.support (u i) ⊆ Metric.ball x ε)
-    (hi : ∀ᶠ i in l, Integrable (fun y => u i y • g y) μ) :
+    (hs : ∀ ε > 0, ∀ᶠ i in l, Function.support (u i) ⊆ Metric.ball x ε) :
     Tendsto (fun i => ∫ y, u i y • g y ∂μ) l (𝓝 (g x)) := by
-  apply Metric.tendsto_nhds.2
-  intro ε hε
-  obtain ⟨δ,hδ,hgδ⟩ := Metric.continuousAt_iff.1 hg (ε/2) (by positivity)
-  filter_upwards [hs δ hδ,hi] with i hs' hi'
-  have hc : (∫ y, u i y • g x ∂μ) = g x := by rw [integral_smul_const,hmass,one_smul]
-  have he : dist (∫ y, u i y • g y ∂μ) (g x) = ‖∫ y, u i y • (g y - g x) ∂μ‖ := by
-    rw [dist_eq_norm]
-    nth_rw 1 [← hc]
-    rw [← integral_sub hi' ((hu i).smul_const (g x))]
-    simp_rw [smul_sub]
-  rw [he]
-  refine ((norm_integral_le_integral_norm _).trans ?_).trans_lt (show ε/2 < ε by linarith)
-  have hvi : Integrable (fun y => u i y • (g y-g x)) μ := by
-    simp_rw [smul_sub]
-    exact hi'.sub ((hu i).smul_const (g x))
-  have hle (y : E) : ‖u i y • (g y - g x)‖ ≤ u i y*(ε/2) := by
-    by_cases hy : y ∈ Function.support (u i)
-    · rw [norm_smul,Real.norm_of_nonneg (hpos i y)]
-      exact mul_le_mul_of_nonneg_left
-        (by simpa [dist_eq_norm] using (hgδ (Metric.mem_ball.mp (hs' hy))).le) (hpos i y)
-    · have hz : u i y = 0 := by by_contra h; exact hy h
-      rw [hz,zero_smul,norm_zero,zero_mul]
-  refine (integral_mono hvi.norm ((hu i).mul_const _) hle).trans_eq ?_
-  rw [integral_mul_const,hmass,one_mul]
-
+  let S := Metric.closedBall x 1
+  have hS : IsCompact S := isCompact_closedBall _ _
+  have hSM : MeasurableSet S := hS.isClosed.measurableSet
+  have hL : ∀ᶠ i in l, Function.support (u i) ⊆ S :=
+    (hs 1 zero_lt_one).mono fun i hi => hi.trans Metric.ball_subset_closedBall
+  have hZ (i : I) (hi : Function.support (u i) ⊆ S) (y : E) (hy : y ∉ S) :
+      u i y = 0 := by
+    by_contra hn
+    exact hy (hi hn)
+  have hM : Tendsto (fun i => ∫ y in S, u i y ∂μ) l (𝓝 1) := by
+    refine tendsto_const_nhds.congr' (hL.mono fun i hi => ?_)
+    change (1:ℝ) = ∫ y in S, u i y ∂μ
+    rw [setIntegral_eq_integral_of_forall_compl_eq_zero (hZ i hi),hmass]
+  have hAway (U : Set E) (hU : IsOpen U) (hx : x ∈ U) :
+      TendstoUniformlyOn u 0 l (S \ U) := by
+    obtain ⟨r,hr,hR⟩ := Metric.isOpen_iff.mp hU x hx
+    apply Metric.tendstoUniformlyOn_iff.2
+    intro ε hε
+    filter_upwards [hs r hr] with i hi y hy
+    have h0 : u i y = 0 := by
+      by_contra hn
+      exact hy.2 (hR (hi hn))
+    simpa [h0] using hε
+  have hLim := tendsto_setIntegral_peak_smul_of_integrableOn_of_tendsto
+    (μ := μ) (g := g) (φ := u) (a := g x) (x₀ := x) hSM hSM
+    Subset.rfl self_mem_nhdsWithin (ne_of_lt hS.measure_lt_top)
+    (Eventually.of_forall fun i y _ => hpos i y) hAway hM
+    (Eventually.of_forall fun i => (hu i).aestronglyMeasurable.restrict)
+    (hg.continuousOn.integrableOn_compact hS) hg.continuousAt.continuousWithinAt
+  refine hLim.congr' (hL.mono fun i hi => ?_)
+  exact setIntegral_eq_integral_of_forall_compl_eq_zero (fun y hy => by rw [hZ i hi y hy,zero_smul])
 
 def gluedPoint {m n : ℕ} (x : Tuples m) (y : Tuples n) : Tuples (m+n) :=
   (joined (m := m) (n := n)).symm (WithLp.toLp 2 (flat m x,flat n y))
@@ -312,7 +321,7 @@ theorem reflected_kernel_integral_tendsto {m n : ℕ} (X : Tuples m) (Y : Tuples
   have hSupp (i : ℕ × ℕ) : HasCompactSupport (u i) :=
     (isCompact_closedBall _ _).of_isClosed_subset (isClosed_tsupport _)
       (reflected_kernel_tsupport_radius X Y (a i.1) (b i.2) (ha i.1) (hb i.2))
-  apply shrinking_kernel_evaluation u g hg.continuousAt
+  apply shrinking_kernel_evaluation u g hg
     (fun i => (hC i).integrable_of_hasCompactSupport (hSupp i))
   · intro i z
     exact mul_nonneg
@@ -335,8 +344,6 @@ theorem reflected_kernel_integral_tendsto {m n : ℕ} (X : Tuples m) (Y : Tuples
     filter_upwards [hlim.eventually (gt_mem_nhds hε)] with i hi
     exact (subset_closure.trans (reflected_kernel_tsupport_radius X Y (a i.1) (b i.2)
       (ha i.1) (hb i.2))).trans (Metric.closedBall_subset_ball hi)
-  · exact Eventually.of_forall (fun i => ((hC i).smul hg).integrable_of_hasCompactSupport
-      (hSupp i).smul_right)
 
 
 
@@ -524,7 +531,7 @@ theorem realize_advance_covariant_point_states {F : Family PUnit} (h : Reflected
       ∀ f : 𝓢(Flat ((w.1+1)+(v.1+1)),ℂ), tsupport (f : Flat ((w.1+1)+(v.1+1)) → ℂ) ⊆ U →
         flatSchwinger F _ f = ∫ z, g z*f z) :
     ∃ V : PointWord → Hilb h, (∀ w v, inner ℂ (V w) (V v) = K w v) ∧
-      (∀ w, Tendsto (maskVector h (PointMasks.const w.config w.2.property)) atTop (𝓝 (V w))) ∧
+      (∀ w (B : PointMasks w.config), Tendsto (maskVector h B) atTop (𝓝 (V w))) ∧
       ∀ (w : PointWord) (t : ℝ≥0), intrinsicT_reflected h t (V w) = V (w.advance t) := by
   let A (w : PointWord) := PointMasks.const w.config w.2.property
   have hA (w v : PointWord) (a : PointMasks w.config) (b : PointMasks v.config) :
@@ -534,22 +541,27 @@ theorem realize_advance_covariant_point_states {F : Family PUnit} (h : Reflected
     exact actual_mask_pair_tendsto h K w v U g hU hX hg hgK hRep a b
   obtain ⟨V,hV,hG⟩ := TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.BoundaryGram.realize_boundary_gram
     (l := atTop) (fun w k => maskVector h (A w) k) K (fun w v => hA w v (A w) (A v))
-  refine ⟨V,hG,hV,fun w t => ?_⟩
+  have hAll (w : PointWord) (B : PointMasks w.config) :
+      Tendsto (maskVector h B) atTop (𝓝 (V w)) := by
+    obtain ⟨v,hB⟩ := BoundaryGram.has_norm_limit_of_double_gram
+      (maskVector h B) (K w w) (hA w w B B)
+    have hlim {u z : Hilb h} (C D : PointMasks w.config)
+        (hC : Tendsto (maskVector h C) atTop (𝓝 u)) (hD : Tendsto (maskVector h D) atTop (𝓝 z)) :
+        inner ℂ u z = K w w :=
+      tendsto_nhds_unique ((hC.comp tendsto_fst).inner (hD.comp tendsto_snd)) (hA w w C D)
+    have hh : inner ℂ (v-V w) (v-V w) = 0 := by
+      rw [inner_sub_left,inner_sub_right,inner_sub_right,hlim B B hB hB,
+        hlim B (A w) hB (hV w),hlim (A w) B (hV w) hB,hG w w,sub_self]
+    have he : v = V w := sub_eq_zero.mp (inner_self_eq_zero.mp hh)
+    rwa [he] at hB
+  refine ⟨V,hG,hAll,fun w t => ?_⟩
   let w' := w.advance t
   let B : PointMasks w'.config := (A w).advance t
-  let v := intrinsicT_reflected h t (V w)
-  have hB : Tendsto (maskVector h B) atTop (𝓝 v) := by
-    have ht := ((intrinsicT_reflected h t).continuous.tendsto (V w)).comp (hV w)
-    refine ht.congr (fun k => ?_)
+  have ht : Tendsto (maskVector h B) atTop (𝓝 (intrinsicT_reflected h t (V w))) := by
+    have hT := ((intrinsicT_reflected h t).continuous.tendsto (V w)).comp (hV w)
+    refine hT.congr (fun k => ?_)
     exact (maskVector_advance h (A w) t k).symm
-  have hlim {u z : Hilb h} (C D : PointMasks w'.config)
-      (hC : Tendsto (maskVector h C) atTop (𝓝 u)) (hD : Tendsto (maskVector h D) atTop (𝓝 z)) :
-      inner ℂ u z = K w' w' :=
-    tendsto_nhds_unique ((hC.comp tendsto_fst).inner (hD.comp tendsto_snd)) (hA w' w' C D)
-  have hh : inner ℂ (v-V w') (v-V w') = 0 := by
-    rw [inner_sub_left,inner_sub_right,inner_sub_right, hlim B B hB hB,
-      hlim B (A w') hB (hV w'),hlim (A w') B (hV w') hB,hG w' w',sub_self]
-  exact sub_eq_zero.mp (inner_self_eq_zero.mp hh)
+  exact tendsto_nhds_unique ht (hAll w' B)
 
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.PointGramGeometry
 
@@ -562,7 +574,7 @@ theorem corrected_OS_advance_covariant_real_point_states {F : ScalarFamily} (h :
     ∃ V : PointWord → FormDomain.PhysicalHilbert (schwingerForm F h.reflected),
       (∀ w v, inner ℂ (V w) (V v) =
         correctedPhysicalDensity h ((w.1+1)+(v.1+1)) (gluedPoint w.config v.config)) ∧
-      (∀ w, Tendsto (maskVector h.reflectedTimeData (PointMasks.const w.config w.2.property)) atTop (𝓝 (V w))) ∧
+      (∀ w (B : PointMasks w.config), Tendsto (maskVector h.reflectedTimeData B) atTop (𝓝 (V w))) ∧
       ∀ w t, intrinsicT_reflected h.reflectedTimeData t (V w) = V (w.advance t) := by
   let K (w v : PointWord) := correctedPhysicalDensity h ((w.1+1)+(v.1+1)) (gluedPoint w.config v.config)
   have hGerm (w v : PointWord) : ∃ (A : Set (Flat ((w.1+1)+(v.1+1))))

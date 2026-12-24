@@ -21,6 +21,7 @@ open TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.TimeTube
 open TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic
 open TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.AbsoluteNormalization
 open TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.RelativeCoordinates
+open TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.RotatedCut
 open TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.ChronologicalFlatTaylor
 open TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.ChronologicalExhaustion
 open TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwartzIntegration.CompactCutoff
@@ -238,22 +239,49 @@ theorem corrected_OS_real_slice {F : ScalarFamily} (h : ScalarOSAnalyticInput F)
         ‖actualRealSchwinger h t x‖ ≤ A*C^k*(k.factorial:ℝ)^B*(relativeActualGrowthFactor t x)^(M*k) :=
   ⟨fun _ f hf => corrected_OS_exact_ordered_distribution h f hf, actualRealSchwinger_growth h⟩
 
+/-- The exact full ordered Schwartz representation of one primitive
+OS family: its ambient extension, canonical analytic real representative,
+zero extension, all-degree trace and growth, and uniqueness on the
+relative chronological chamber. -/
+structure PrimitiveOSRealSliceData (S : FlatScalarFamily) {F : ScalarFamily}
+    (h : ScalarOSAnalyticInput F) : Prop where
+  extension : ∀ n w (f : collisionFlatSpace n), F n w f.val = S n f
+  analytic : ∀ k, AnalyticOnNhd ℝ
+    (fun w : (Fin k→ℝ)×(Fin k→SpatialGap) => actualRealSchwinger h w.1 w.2)
+    (strictRelativeTimes k ×ˢ (univ : Set (Fin k→SpatialGap)))
+  zero : ∀ k (t : Fin k→ℝ) (x : Fin k→SpatialGap),
+    t ∉ strictRelativeTimes k → actualRealSchwinger h t x = 0
+  trace : ∀ (k : ℕ) (f : Test (k+1)) (hf : ChronologicalFlat f),
+    Integrable (fun X : Tuples (k+1) => actualRealSchwinger h (relativeTimes X) (spaceGaps X)*f X) ∧
+    S (k+1) ⟨f,hf.collisionFlat⟩ =
+      ∫ X : Tuples (k+1), actualRealSchwinger h (relativeTimes X) (spaceGaps X)*f X
+  growth : ∃ (M B : ℕ) (A C : ℝ), 0<M ∧ 0<A ∧ 0<C ∧
+      ∀ (k : ℕ) (t : Fin k→ℝ) (x : Fin k→SpatialGap), (∀ i,0<t i) →
+        ‖actualRealSchwinger h t x‖ ≤ A*C^k*(k.factorial:ℝ)^B*(relativeActualGrowthFactor t x)^(M*k)
+  unique : ∀ (k : ℕ) (g : Eucl (k*4) → ℂ), ContinuousOn g (relativeChronological k) →
+    (∀ (f : Test (k+1)), HasCompactSupport (f : Tuples (k+1) → ℂ) →
+      ∀ hs : tsupport (f : Tuples (k+1) → ℂ) ⊆ {x | strictChronological x},
+        S (k+1) ⟨f,collisionFlat_of_chronological_support f hs⟩ =
+        ∫ x : Tuples (k+1), g (canonicalAbsoluteCoords k (relativeIncrement (relativeTimes x) (spaceGaps x)))*f x) →
+    EqOn g (relativeDensity (canonicalRealDensity h (k+1))) (relativeChronological k)
+
 /-- Primitive collision-flat OS data, without an assumed analytic or
 tempered representative, have an exact all-Schwartz chronological real
-trace with genuine all-degree TE0 bounds. -/
+trace with genuine all-degree TE0 bounds and canonical uniqueness. -/
 theorem primitive_OS_real_slice {S : FlatScalarFamily} (hS : FlatScalarOSAnalyticInput S) :
-    ∃ R : (k : ℕ) → (Fin k → ℝ) → (Fin k → SpatialGap) → ℂ,
-      (∀ (k : ℕ) (f : Test (k+1)) (hf : ChronologicalFlat f),
-        Integrable (fun X : Tuples (k+1) => R k (relativeTimes X) (spaceGaps X)*f X) ∧
-        S (k+1) ⟨f,hf.collisionFlat⟩ =
-          ∫ X : Tuples (k+1), R k (relativeTimes X) (spaceGaps X)*f X) ∧
-      ∃ (M B : ℕ) (A C : ℝ), 0<M ∧ 0<A ∧ 0<C ∧
-        ∀ (k : ℕ) (t : Fin k→ℝ) (x : Fin k→SpatialGap), (∀ i,0<t i) →
-          ‖R k t x‖ ≤ A*C^k*(k.factorial:ℝ)^B*(relativeActualGrowthFactor t x)^(M*k) := by
+    ∃ (F : ScalarFamily) (h : ScalarOSAnalyticInput F), PrimitiveOSRealSliceData S h := by
   obtain ⟨F,hF,h⟩ := hS.exists_tempered_extension
   obtain ⟨hTrace,hGrowth⟩ := corrected_OS_real_slice h
-  refine ⟨fun k t x => actualRealSchwinger h t x,fun k f hf => ?_,hGrowth⟩
-  rw [← hF (k+1) (fun _ => PUnit.unit) ⟨f,hf.collisionFlat⟩]
-  exact hTrace k f hf
+  refine ⟨F,h,⟨hF,actualRealSchwinger_analytic h,fun k t x ht => actualRealSchwinger_zero h t x ht,
+    ?_,hGrowth,?_⟩⟩
+  · intro k f hf
+    rw [← hF (k+1) (fun _ => PUnit.unit) ⟨f,hf.collisionFlat⟩]
+    exact hTrace k f hf
+  · intro k g hg hG
+    apply primitive_OS_A0_unique (S:=S) hg
+      (relativeDensity_analytic (canonicalRealDensity_analytic h (k+1))).continuousOn hG
+    intro f hc hs
+    rw [← hF (k+1) (fun _ => PUnit.unit) ⟨f,collisionFlat_of_chronological_support f hs⟩]
+    exact actualRealSchwinger_compact h f hc hs
 
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.AbsoluteNormalization

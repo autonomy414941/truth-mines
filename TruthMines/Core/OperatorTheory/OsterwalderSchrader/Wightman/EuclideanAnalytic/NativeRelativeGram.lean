@@ -208,7 +208,7 @@ the time-advance identity required by the complex state construction. -/
 theorem corrected_OS_native_advance_and_relative_gram {F : ScalarFamily} (h : ScalarOSAnalyticInput F) :
     ∃ V : PointWord → FormDomain.PhysicalHilbert (schwingerForm F h.reflected),
       (∀ w t,intrinsicT_reflected h.reflectedTimeData t (V w)=V (w.advance t)) ∧
-      (∀ w, Tendsto (maskVector h.reflectedTimeData (PointMasks.const w.config w.2.property)) atTop (𝓝 (V w))) ∧
+      (∀ w (B : PointMasks w.config), Tendsto (maskVector h.reflectedTimeData B) atTop (𝓝 (V w))) ∧
       (∀ {k : ℕ} (a s : ℝ≥0) (p : SpatialGap)
         (t : Fin k→ℝ) (x : Fin k→SpatialGap)
         (ha : 0<a) (ht : ∀ i,0<t i),

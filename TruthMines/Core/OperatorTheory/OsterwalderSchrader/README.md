@@ -510,7 +510,8 @@ vanish outside the strict ordered chamber, including unbounded supports
 and flat collision boundaries.
 
 * [RealDensity](Wightman/EuclideanAnalytic/RealDensity.lean) fixes that
-  density and its exact translation-invariant relative function.
+  density and its exact translation-invariant relative function, real
+  analytic on the whole positive-time chamber and zero outside it.
 * [ChronologicalRamp](Wightman/EuclideanAnalytic/ChronologicalRamp.lean)
   shifts every adjacent time gap by the same positive amount using the
   original signed-gap lift. [ChronologicalFlatTaylor](Wightman/EuclideanAnalytic/ChronologicalFlatTaylor.lean)
@@ -518,11 +519,14 @@ and flat collision boundaries.
   Mathlib's Schwartz seminorms. Together they make the TE0 reciprocal
   gap factors integrable and allow recovery of the original,
   untranslated Schwartz functional by dominated convergence and the
-  existing compact cutoff exhaustion.
+  shared compact cutoff exhaustion, now also used by the existing
+  separability, halfspace testing and tensor-density proofs.
 * [NativePointGram](Wightman/EuclideanAnalytic/NativePointGram.lean)
   realizes sharp-configurational vectors in the same original
   reflection-positive Hilbert space by two independently shrinking,
-  normalized compact Schwartz masks. [NativeRelativeGram](Wightman/EuclideanAnalytic/NativeRelativeGram.lean)
+  normalized compact Schwartz masks. Every such mask family has the
+  same norm limit, using Mathlib’s localized peak-integral theorem.
+  [NativeRelativeGram](Wightman/EuclideanAnalytic/NativeRelativeGram.lean)
   identifies the entire crossed kernel: the left time gaps reverse,
   its spatial gaps reverse and change sign, the central time gap is
   $a+b$ and the central spatial displacement is $q-p$.
@@ -533,7 +537,11 @@ and flat collision boundaries.
   base of the Hilbert-valued continuation (P0, OS II Section V.2,
   p. 294 and Eq. (5.17)). It includes true Euclidean time advance,
   the one-sided vacuum coefficient, and joint strong continuity in
-  time and spatial packet data. The normalized complex bump and
+  the positive anchor time, all successive positive time gaps and all
+  spatial packet data. `primitive_OS_native_real_stage` constructs the
+  canonical trace (including uniqueness) and all these packet data
+  from one primitive family, with the same Schwinger kernel throughout.
+  The normalized complex bump and
   cut-volume isometry are shared with the existing distribution
   tensor-testing and canonical Fourier-cut machinery.
 

@@ -152,15 +152,16 @@ end TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwartzIntegration.Compa
 open MeasureTheory Function
 namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwartzIntegration.CompactCutoff
 
-/-- Compactly supported Schwartz cutoffs preserve the support of the
-original test; absolute integrability gives the exact integral limit. -/
-theorem compact_density_exhaust {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
-    {μ : Measure E} (T : 𝓢(E,ℂ) →L[ℂ] ℂ) (K : E → ℂ) (hK : Measurable K)
-    (f : 𝓢(E,ℂ)) (hI : Integrable (fun x => K x*f x) μ)
-    (hCompact : ∀ g : 𝓢(E,ℂ), HasCompactSupport (g : E → ℂ) →
-      tsupport (g : E → ℂ) ⊆ tsupport (f : E → ℂ) → T g = ∫ x, K x*g x ∂μ) :
-    T f = ∫ x, K x*f x ∂μ := by
+/-- Common compactly supported approximants for the full Schwartz topology.
+The original support and pointwise norm envelope are preserved; convergence
+at each point is also explicit for dominated-convergence arguments. -/
+theorem exists_compactSchwartzApprox {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [FiniteDimensional ℝ E] (f : 𝓢(E,ℂ)) :
+    ∃ g : ℝ → 𝓢(E,ℂ), Tendsto g (𝓝 0) (𝓝 f) ∧
+      (∀ t, t ≠ 0 → HasCompactSupport (g t : E → ℂ)) ∧
+      (∀ t, tsupport (g t : E → ℂ) ⊆ tsupport (f : E → ℂ)) ∧
+      (∀ t x, ‖g t x‖ ≤ ‖f x‖) ∧
+      ∀ x, Tendsto (fun t => g t x) (𝓝 0) (𝓝 (f x)) := by
   let b : ContDiffBump (0 : E) := ⟨1,2,by norm_num,by norm_num⟩
   let c : E → ℂ := fun x => b x
   have hc : HasCompactSupport c := by
@@ -171,44 +172,56 @@ theorem compact_density_exhaust {E : Type*} [NormedAddCommGroup E] [NormedSpace 
   have hd : ContDiff ℝ ∞ c := Complex.ofRealCLM.contDiff.comp b.contDiff
   have h0 : c 0 = 1 := by
     simp [c, b.one_of_mem_closedBall (Metric.mem_closedBall_self (by norm_num : (0:ℝ) ≤ 1))]
-  let l := 𝓝[≠] (0:ℝ)
   let g := dilationSchwartzCutoff c hc hd f
   have hg (t : ℝ) (x : E) : g t x = c (t • x)*f x :=
     dilationSchwartzCutoff_apply c hc hd h0 f t x
-  have ht := (T.continuous.tendsto f).comp
-    ((dilationSchwartzCutoff_tendsto c hc hd h0 f).mono_left
-      (show l ≤ 𝓝 (0:ℝ) from nhdsWithin_le_nhds))
-  have hEq : ∀ᶠ t in l, T (g t) = ∫ x, K x*g t x ∂μ := by
-    filter_upwards [self_mem_nhdsWithin] with t ht
-    apply hCompact (g t) (compactSupport_dilationSchwartzCutoff c hc hd f ht)
+  refine ⟨g,dilationSchwartzCutoff_tendsto c hc hd h0 f,
+    fun t ht => compactSupport_dilationSchwartzCutoff c hc hd f ht,?_,?_,?_⟩
+  · intro t
     have h : (g t : E → ℂ) = fun x => c (t • x)*f x := funext (hg t)
     rw [h]
     exact tsupport_mul_subset_right
-  let F (t : ℝ) (x : E) := K x*g t x
-  have hmeas (t : ℝ) : AEStronglyMeasurable (F t) μ :=
-    (hK.mul (g t).continuous.measurable).aestronglyMeasurable
-  have hNorm (t : ℝ) (x : E) : ‖F t x‖ ≤ ‖K x*f x‖ := by
+  · intro t x
     have hb : ‖c (t • x)‖ ≤ 1 := by
       dsimp only [c]
       rw [Complex.norm_real,Real.norm_of_nonneg b.nonneg]
       exact b.le_one
+    rw [hg,norm_mul]
+    exact mul_le_of_le_one_left (norm_nonneg _) hb
+  · intro x
+    have htx := (continuous_id.smul continuous_const : Continuous (fun t : ℝ => t • x)).tendsto 0
+    change Tendsto (fun t : ℝ => t • x) (𝓝 0) (𝓝 ((0:ℝ) • x)) at htx
+    rw [zero_smul] at htx
+    have hc0 := (hd.continuous.tendsto (0:E)).comp htx
+    rw [h0] at hc0
+    have hh := hc0.mul (tendsto_const_nhds (x:=f x))
+    simpa only [hg,Function.comp_def,one_mul] using hh
+
+/-- Compactly supported Schwartz cutoffs preserve the support of the
+original test; absolute integrability gives the exact integral limit. -/
+theorem compact_density_exhaust {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+    {μ : Measure E} (T : 𝓢(E,ℂ) →L[ℂ] ℂ) (K : E → ℂ) (hK : Measurable K)
+    (f : 𝓢(E,ℂ)) (hI : Integrable (fun x => K x*f x) μ)
+    (hCompact : ∀ g : 𝓢(E,ℂ), HasCompactSupport (g : E → ℂ) →
+      tsupport (g : E → ℂ) ⊆ tsupport (f : E → ℂ) → T g = ∫ x, K x*g x ∂μ) :
+    T f = ∫ x, K x*f x ∂μ := by
+  obtain ⟨g,hg,hgc,hgs,hgb,hgp⟩ := exists_compactSchwartzApprox f
+  let l := 𝓝[≠] (0:ℝ)
+  have hl : l ≤ 𝓝 0 := nhdsWithin_le_nhds
+  have ht := (T.continuous.tendsto f).comp (hg.mono_left hl)
+  have hEq : ∀ᶠ t in l, T (g t) = ∫ x, K x*g t x ∂μ := by
+    filter_upwards [self_mem_nhdsWithin] with t ht
+    exact hCompact (g t) (hgc t ht) (hgs t)
+  let F (t : ℝ) (x : E) := K x*g t x
+  have hmeas (t : ℝ) : AEStronglyMeasurable (F t) μ :=
+    (hK.mul (g t).continuous.measurable).aestronglyMeasurable
+  have hNorm (t : ℝ) (x : E) : ‖F t x‖ ≤ ‖K x*f x‖ := by
     dsimp only [F]
-    rw [hg,norm_mul,norm_mul,norm_mul]
-    calc
-      _ ≤ ‖K x‖*(1*‖f x‖) := mul_le_mul_of_nonneg_left
-        (mul_le_mul_of_nonneg_right hb (norm_nonneg _)) (norm_nonneg _)
-      _ = _ := by rw [one_mul]
-  have hPoint (x : E) : Tendsto (fun t => F t x) l (𝓝 (K x*f x)) := by
-    have hc0 : Tendsto (fun t : ℝ => c (t • x)) l (𝓝 1) := by
-      have htx : Tendsto (fun t : ℝ => t • x) l (𝓝 (0:E)) := by
-        have hh := (continuous_id.smul continuous_const : Continuous (fun t : ℝ => t • x)).tendsto 0
-        have hh' := hh.mono_left (show l ≤ 𝓝 (0:ℝ) from nhdsWithin_le_nhds)
-        change Tendsto (fun t : ℝ => t • x) l (𝓝 ((0:ℝ) • x)) at hh'
-        rwa [zero_smul] at hh'
-      simpa only [h0,Function.comp_def] using (hd.continuous.tendsto (0:E)).comp htx
-    have hh : Tendsto (fun t : ℝ => K x*(c (t • x)*f x)) l (𝓝 (K x*(1*f x))) :=
-      tendsto_const_nhds.mul (hc0.mul tendsto_const_nhds)
-    simpa only [F,hg,one_mul] using hh
+    rw [norm_mul,norm_mul]
+    exact mul_le_mul_of_nonneg_left (hgb t x) (norm_nonneg _)
+  have hPoint (x : E) : Tendsto (fun t => F t x) l (𝓝 (K x*f x)) :=
+    tendsto_const_nhds.mul ((hgp x).mono_left hl)
   have hInt : Tendsto (fun t => ∫ x, F t x ∂μ) l (𝓝 (∫ x, K x*f x ∂μ)) :=
     tendsto_integral_filter_of_dominated_convergence (fun x => ‖K x*f x‖)
       (Eventually.of_forall hmeas) (Eventually.of_forall fun t => Eventually.of_forall (hNorm t))
