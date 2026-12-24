@@ -73,7 +73,7 @@ private theorem blockMatrix_eq_toMatrix {ι κ : Type*} [Fintype ι] [DecidableE
     [Fintype κ] [DecidableEq κ] (p : ι → K[X]) (d : ι → ℕ)
     (e : (Σ i, Fin (d i)) ≃ κ) (hp : ∀ i, (p i).Monic) (hd : ∀ i, (p i).natDegree = d i) :
     blockMatrix p d e = LinearMap.toMatrix (familyBasis p d e hp hd)
-      (familyBasis p d e hp hd) (polyAction (∀ i, Block (p i)) (X : K[X])) := by
+      (familyBasis p d e hp hd) (Algebra.lsmul K K (∀ i, Block (p i)) (X : K[X])) := by
   ext i j
   obtain ⟨⟨a,s⟩,rfl⟩ := e.surjective i
   obtain ⟨⟨b,t⟩,rfl⟩ := e.surjective j
@@ -114,12 +114,12 @@ private def blockModuleEquiv {ι κ : Type*} [Fintype ι] [DecidableEq ι]
   refine LinearEquiv.ofAEval (Matrix.toLin' (blockMatrix p d e)) b.equivFun.symm ?_
   intro v
   change b.equivFun.symm (Matrix.toLin' (blockMatrix p d e) v) =
-    polyAction (∀ i, Block (p i)) (X : K[X]) (b.equivFun.symm v)
+    Algebra.lsmul K K (∀ i, Block (p i)) (X : K[X]) (b.equivFun.symm v)
   apply b.equivFun.injective
   rw [LinearEquiv.apply_symm_apply]
   change Matrix.toLin' (blockMatrix p d e) v =
-    b.equivFun (polyAction (∀ i, Block (p i)) (X : K[X]) (b.equivFun.symm v))
-  have h := LinearMap.toMatrix_mulVec_repr b b (polyAction (∀ i,Block (p i)) (X : K[X])) (b.equivFun.symm v)
+    b.equivFun (Algebra.lsmul K K (∀ i, Block (p i)) (X : K[X]) (b.equivFun.symm v))
+  have h := LinearMap.toMatrix_mulVec_repr b b (Algebra.lsmul K K (∀ i,Block (p i)) (X : K[X])) (b.equivFun.symm v)
   rw [blockMatrix_eq_toMatrix p d e hp hd,Matrix.toLin'_apply]
   have hv : (⇑(b.repr (b.equivFun.symm v)) : κ → K) = v := by
     rw [← Basis.equivFun_apply,LinearEquiv.apply_symm_apply]

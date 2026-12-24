@@ -38,26 +38,11 @@ theorem adelicGLMap_injective [NumberField F] (n : ℕ) : Function.Injective (ad
   glMap_injective _ (Adele.mapRing_injective (algebraMap F E)) n
 
 /-- The Galois group acts on the actual adelic general linear group. -/
-def adelicGalois (n : ℕ) : Gal(E/F) →* MulAut (AdelicGL n E) where
-  toFun σ := Units.mapEquiv ((Adele.galRingAut σ).mapMatrix.toMulEquiv)
-  map_one' := by
-    apply MulEquiv.ext
-    intro g
-    apply Units.ext
-    apply Matrix.ext
-    intro i j
-    change Adele.galRingAut (1 : Gal(E/F)) (g i j) = g i j
-    rw [map_one]
-    rfl
-  map_mul' σ τ := by
-    apply MulEquiv.ext
-    intro g
-    apply Units.ext
-    apply Matrix.ext
-    intro i j
-    change Adele.galRingAut (σ*τ) (g i j) = Adele.galRingAut σ (Adele.galRingAut τ (g i j))
-    rw [map_mul]
-    rfl
+def adelicGalois (n : ℕ) : Gal(E/F) →* MulAut (AdelicGL n E) :=
+  (glCoefficients (k:=ℤ) (L:=Adele E) n).comp
+    { toFun := fun σ => (Adele.galRingAut σ).toIntAlgEquiv
+      map_one' := by rw [map_one]; rfl
+      map_mul' := fun σ τ => by rw [map_mul]; rfl }
 
 @[simp] theorem adelicGalois_entry (σ : Gal(E/F)) {n : ℕ}
     (g : AdelicGL n E) (i j : Fin n) :
@@ -118,7 +103,7 @@ theorem adelicGLEval_twistedNorm (σ : Gal(E/F)) (n m : ℕ) (v : Place E)
 automorphism fixing the given place. -/
 def placeGalois (σ : Gal(E/F)) (n : ℕ) (v : Place E)
     (h : v.comap σ.toRingHom = v) : MulAut (PlaceGL n v) :=
-  Units.mapEquiv ((Place.mapEquiv σ.toRingEquiv h).mapMatrix.toMulEquiv)
+  glCoefficients (k:=ℤ) n (Place.mapEquiv σ.toRingEquiv h).toIntAlgEquiv
 
 /-- At a fixed place (in particular at the inert places of a cyclic
 extension), the ordinary ordered norm is exactly the norm for the actual

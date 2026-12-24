@@ -283,32 +283,27 @@ variable {M N : Type*} [AddCommGroup M] [Module K[X] M] [Module K M]
   [IsScalarTower K K[X] M] [AddCommGroup N] [Module K[X] N] [Module K N]
   [IsScalarTower K K[X] N]
 
-/-- The polynomial scalar action as an endomorphism of the underlying vector space. -/
-def polyAction (M : Type*) [AddCommGroup M] [Module K[X] M] [Module K M]
-    [IsScalarTower K K[X] M] (r : K[X]) : M →ₗ[K] M :=
-  (LinearMap.lsmul K[X] M r).restrictScalars K
-
 private def actionRank (M : Type*) [AddCommGroup M] [Module K[X] M] [Module K M]
     [IsScalarTower K K[X] M] (r : K[X]) : ℕ :=
-  Module.finrank K (polyAction M r).range
+  Module.finrank K (Algebra.lsmul K K M r).range
 
 private theorem actionRank_equiv (e : M ≃ₗ[K[X]] N) (r : K[X]) :
     actionRank M r = actionRank N r := by
   let f := e.restrictScalars K
-  have h : f.toLinearMap.comp (polyAction M r) = (polyAction N r).comp f.toLinearMap := by
+  have h : f.toLinearMap.comp (Algebra.lsmul K K M r) = (Algebra.lsmul K K N r).comp f.toLinearMap := by
     apply LinearMap.ext
     intro x
     exact e.map_smul r x
   unfold actionRank
-  rw [← f.finrank_map_eq (polyAction M r).range,← LinearMap.range_comp,h,
+  rw [← f.finrank_map_eq (Algebra.lsmul K K M r).range,← LinearMap.range_comp,h,
     LinearMap.range_comp_of_range_eq_top _ f.range]
 
 private theorem actionRank_prod (r : K[X]) [Module.Finite K M] [Module.Finite K N] :
     actionRank (M × N) r = actionRank M r + actionRank N r := by
   unfold actionRank
-  change Module.finrank K ((polyAction M r).prodMap (polyAction N r)).range = _
+  change Module.finrank K ((Algebra.lsmul K K M r).prodMap (Algebra.lsmul K K N r)).range = _
   rw [LinearMap.range_prodMap,
-    ((polyAction M r).range.prodEquiv (polyAction N r).range).finrank_eq,
+    ((Algebra.lsmul K K M r).range.prodEquiv (Algebra.lsmul K K N r).range).finrank_eq,
     Module.finrank_prod]
 
 private theorem block_actionRank_zero (p q : K[X]) (hq : q.Monic) :
@@ -317,16 +312,16 @@ private theorem block_actionRank_zero (p q : K[X]) (hq : q.Monic) :
   unfold actionRank
   constructor
   · intro h
-    have hs : Subsingleton (polyAction (Block q) p).range := Module.finrank_zero_iff.mp h
+    have hs : Subsingleton (Algebra.lsmul K K (Block q) p).range := Module.finrank_zero_iff.mp h
     have he := congrArg Subtype.val
-      (Subsingleton.elim (⟨polyAction (Block q) p 1,⟨1,rfl⟩⟩ :
-        (polyAction (Block q) p).range) 0)
+      (Subsingleton.elim (⟨Algebra.lsmul K K (Block q) p 1,⟨1,rfl⟩⟩ :
+        (Algebra.lsmul K K (Block q) p).range) 0)
     have hm : blockMk q p = 0 := by
       change blockMk q (p*1) = 0 at he
       simpa only [mul_one] using he
     exact blockMk_eq_zero.mp hm
   · intro h
-    have hz : polyAction (Block q) p = 0 := by
+    have hz : Algebra.lsmul K K (Block q) p = 0 := by
       apply LinearMap.ext
       intro x
       obtain ⟨t,rfl⟩ := blockMk_surjective x
@@ -351,7 +346,7 @@ private theorem rankSum_eq_actionRank (l : List K[X]) (hl : ∀ q ∈ l, q.Monic
         ⟨fun x y => funext fun i => Fin.elim0 i⟩
       let : Module.Finite K (Blocks ([] : List K[X])) := blocks_finite [] (by simp)
       simp only [rankSum,List.map_nil,List.sum_nil]
-      exact ((Module.finrank_zero_iff (R:=K) (M:=(polyAction (Blocks ([] : List K[X])) r).range)).mpr inferInstance).symm
+      exact ((Module.finrank_zero_iff (R:=K) (M:=(Algebra.lsmul K K (Blocks ([] : List K[X])) r).range)).mpr inferInstance).symm
   | cons q l ih =>
       have hm : ∀ t ∈ l, t.Monic := fun t ht => hl t (by simp [ht])
       let : Module.Finite K (Block q) := (hl q (by simp)).finite_quotient

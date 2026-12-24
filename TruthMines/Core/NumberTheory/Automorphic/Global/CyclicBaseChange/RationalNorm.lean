@@ -241,13 +241,10 @@ private theorem twistedEnd_iterate {n : ℕ} (σ : Gal(E/F))
     (((twistedEnd σ a b : _ → _)^[m]) t).val =
       (twistedNorm (glCoefficients n σ) m a).val * t.val.map (σ ^ m).toRingHom *
         (twistedNorm (glCoefficients n σ) m b)⁻¹.val := by
-  have h : (((twistedEnd σ a b : _ → _)^[m]) t).val = (twistedStep σ a b)^[m] t.val := by
-    induction m with
-    | zero => rfl
-    | succ m ih =>
-      rw [Function.iterate_succ_apply',Function.iterate_succ_apply']
-      change twistedStep σ a b (((twistedEnd σ a b : _ → _)^[m]) t).val = _
-      rw [ih]
+  have h₀ : Function.Semiconj Subtype.val (twistedEnd σ a b) (twistedStep σ a b) :=
+    fun _ => rfl
+  have h : (((twistedEnd σ a b : _ → _)^[m]) t).val = (twistedStep σ a b)^[m] t.val :=
+    h₀.iterate_right m t
   rw [h,twistedStep_iterate]
 
 private theorem twistedEnd_cycle {n : ℕ} (σ : Gal(E/F))
@@ -500,13 +497,8 @@ private theorem norm_commutes_of_twistedFixed {σ : Gal(E/F)} {n : ℕ}
     {a : GeneralLinearGroup (Fin n) E} {t : Matrix (Fin n) (Fin n) E}
     (ht : twistedStep σ a a t = t) :
     (cyclicNorm σ n a).val * t = t * (cyclicNorm σ n a).val := by
-  have h : ∀ m : ℕ, (twistedStep σ a a)^[m] t = t := by
-    intro m
-    induction m with
-    | zero => rfl
-    | succ m ih => rw [Function.iterate_succ_apply',ih,ht]
   have he := twistedStep_iterate σ a a (orderOf σ) t
-  rw [h,pow_orderOf_eq_one] at he
+  rw [Function.iterate_fixed ht,pow_orderOf_eq_one] at he
   change t = (cyclicNorm σ n a).val * t.map (RingHom.id E) *
     (cyclicNorm σ n a)⁻¹.val at he
   have hm : t.map (RingHom.id E) = t := by ext i j; rfl

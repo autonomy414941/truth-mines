@@ -6,6 +6,7 @@ public import Mathlib.MeasureTheory.Measure.Haar.Unique
 public import TruthMines.Core.NumberTheory.Automorphic.AdelicGroup.Measure
 public import TruthMines.Core.MeasureTheory.DiscreteQuotient
 import Mathlib.Topology.Algebra.Group.Units
+import Mathlib.MeasureTheory.Measure.Haar.MulEquivHaarChar
 
 /-!
 # Actual global twisted orbits and Galois-invariant quotient measures
@@ -13,8 +14,8 @@ import Mathlib.Topology.Algebra.Group.Units
 The twisted stabilizer and quotient orbit map are on the existing
 adelic general linear group. The rational stabilizer is exactly reflected
 by its diagonal embedding. Finite Galois actions preserve every ambient
-Borel Haar normalization; a Galois-invariant positive compact set permits
-using the native Haar uniqueness theorem without choosing a scaling.
+Borel Haar normalization; the native Haar scaling character is trivial
+on a finite group since its values are positive real numbers.
 The genuine rational automorphic quotient has its counting-fiber Weil
 measure, which is preserved by the actual Galois action.
 -/
@@ -24,7 +25,7 @@ set_option autoImplicit false
 noncomputable section
 
 open NumberField Topology TopologicalSpace Set MeasureTheory MeasureTheory.Measure
-open scoped ENNReal
+open scoped ENNReal NNReal
 open TruthMines.Core.NumberTheory.Arith
 open TruthMines.Core.NumberTheory.Automorphic.Shintani
 open TruthMines.Core.MeasureTheory.InverseCoset
@@ -161,43 +162,35 @@ private theorem finiteAction_preservesHaar {Γ G : Type*} [Group Γ] [Finite Γ]
     (φ : Γ →* MulAut G) (hc : ∀ τ, Continuous (φ τ)) (σ : Γ)
     (μ : Measure G) [μ.IsHaarMeasure] :
     μ.map (φ σ) = μ := by
-  classical
-  let K : PositiveCompacts G := Classical.choice inferInstance
-  let S : Set G := ⋃ τ : Γ, (φ τ) '' (K : Set G)
-  have hs : IsCompact S :=
-    isCompact_iUnion fun τ => K.isCompact.image (hc τ)
-  have hK : (K : Set G) ⊆ S := by
-    intro x hx
-    refine Set.mem_iUnion.mpr ⟨1,⟨x,hx,?_⟩⟩
-    rw [map_one,MulAut.one_apply]
-  let D : PositiveCompacts G := ⟨⟨S,hs⟩,K.interior_nonempty.mono (interior_mono hK)⟩
-  have hsInv : (φ σ) ⁻¹' S = S := by
-    ext x
-    constructor
-    · intro hx
-      obtain ⟨τ,y,hy,he⟩ := Set.mem_iUnion.mp hx
-      refine Set.mem_iUnion.mpr ⟨σ⁻¹ * τ,y,hy,?_⟩
-      rw [map_mul,MulAut.mul_apply,he,← MulAut.mul_apply,← map_mul,
-        inv_mul_cancel,map_one,MulAut.one_apply]
-    · intro hx
-      obtain ⟨τ,y,hy,rfl⟩ := Set.mem_iUnion.mp hx
-      exact Set.mem_iUnion.mpr ⟨σ*τ,y,hy,by rw [map_mul,MulAut.mul_apply]⟩
-  let e : G ≃ₜ* G :=
-    { toMulEquiv := φ σ
-      continuous_toFun := hc σ
+  let e (τ : Γ) : G ≃ₜ* G :=
+    { toMulEquiv := φ τ
+      continuous_toFun := hc τ
       continuous_invFun := by
-        change Continuous ((φ σ).symm : G → G)
-        rw [show (φ σ).symm = φ σ⁻¹ from (map_inv φ σ).symm]
-        exact hc σ⁻¹ }
-  have : (μ.map (φ σ)).IsHaarMeasure := e.isHaarMeasure_map μ
-  have hmass : (μ.map (φ σ)) (D : Set G) = μ (D : Set G) := by
-    change (μ.map (φ σ)) S = μ S
-    rw [Measure.map_apply (hc σ).measurable hs.measurableSet]
-    rw [hsInv]
-  calc
-    _ = (μ.map (φ σ)) D • haarMeasure D := haarMeasure_unique _ _
-    _ = μ D • haarMeasure D := by rw [hmass]
-    _ = _ := (haarMeasure_unique μ D).symm
+        change Continuous ((φ τ).symm : G → G)
+        rw [show (φ τ).symm = φ τ⁻¹ from (map_inv φ τ).symm]
+        exact hc τ⁻¹ }
+  let χ : Γ →* ℝ≥0 :=
+    { toFun := fun τ => mulEquivHaarChar (e τ)
+      map_one' := by
+        have h : e 1 = ContinuousMulEquiv.refl G := by
+          ext x
+          change φ 1 x = x
+          rw [map_one]
+          rfl
+        rw [h,mulEquivHaarChar_refl]
+      map_mul' := fun a b => by
+        have h : e (a*b) = (e b).trans (e a) := by
+          ext x
+          change φ (a*b) x = φ a (φ b x)
+          rw [map_mul,MulAut.mul_apply]
+        rw [h,mulEquivHaarChar_trans,mul_comm] }
+  have hpow : χ σ ^ orderOf σ = 1 := by
+    rw [← map_pow,pow_orderOf_eq_one,map_one]
+  have hχ : χ σ = 1 :=
+    (pow_eq_one_iff_of_nonneg zero_le (orderOf_pos σ).ne').mp hpow
+  have hμ := mulEquivHaarChar_smul_map μ (e σ)
+  change χ σ • μ.map (φ σ) = μ at hμ
+  simpa [hχ] using hμ
 
 /-- The actual Galois action preserves every Borel Haar normalization
 on the ambient adelic matrix group. -/
