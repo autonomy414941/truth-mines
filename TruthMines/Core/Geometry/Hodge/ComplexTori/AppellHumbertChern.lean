@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Core.Geometry.Hodge.ComplexTori.AppellHumbert
 public import TruthMines.Core.Geometry.Hodge.ComplexTori.ChernWeilDeRham
+public import TruthMines.Core.Geometry.Hodge.ComplexTori.Periods
 public import TruthMines.Core.Geometry.Hodge.ChernWeil.HolomorphicFirstChernType
 public import Mathlib.LinearAlgebra.Matrix.Unique
 
@@ -301,12 +302,13 @@ theorem IntegralHodgeForm.covector_apply (u v : V) : Ω.covector ![u, v] = (Ω.f
 
 /-- The constant closed form `E` in the Chern–Weil de Rham complex of the torus. -/
 def formClosed : ↥(closedForms (E := V) (M := ComplexTorus L) 2) :=
-  constantClosedForm L Ω.covector
+  ⟨Semiregularity.Torus.invariant L Ω.covector,
+    Semiregularity.Torus.invariant_closed L Ω.covector⟩
 
 theorem formClosed_field (x : ComplexTorus L) (u v : V) :
     (formClosed Ω).val.field x ![u, v] = (Ω.form u v : ℂ) := by
-  change ((constantClosedForm L Ω.covector).val.field x : V [⋀^Fin 2]→L[ℝ] ℂ) ![u, v] = _
-  rw [constantClosedForm_field]
+  change ((Semiregularity.Torus.invariant L Ω.covector).field x : V [⋀^Fin 2]→L[ℝ] ℂ) ![u, v] = _
+  rw [Semiregularity.Torus.invariant_field]
   exact Ω.covector_apply u v
 
 variable {ι : Type*} [Fintype ι]
@@ -461,7 +463,7 @@ theorem contDiff_correctionLift : ContDiff ℝ ∞
 
 /-- The global correction one-form `(2πi)⁻¹ ∂ log (ratio)` on the torus. -/
 def correctionForm : SmoothForm V (ComplexTorus L) 1 :=
-  toChernWeilForm L (TorusSmoothForm.ofPeriodic
+  (Semiregularity.Torus.smoothEquiv L 1).symm (TorusSmoothForm.ofPeriodic
     (fun q => oneCovector (SmoothFormMatrix.chernNormalization 1 • ratioLog Ω s c q))
     (contDiff_correctionLift Ω s c)
     (fun l hl q => by simp only [ratioLog_add Ω s c q hl]))
@@ -471,7 +473,16 @@ theorem correctionForm_exteriorDerivative_field (x : ComplexTorus L) (u v : V) :
       SmoothFormMatrix.chernNormalization 1 *
         (fderiv ℝ (fun q => ratioLog Ω s c q v) (chartAt V x x) u -
           fderiv ℝ (fun q => ratioLog Ω s c q u) (chartAt V x x) v) := by
-  rw [correctionForm, toChernWeilForm_exteriorDerivative, toChernWeilForm_field_eq_lift,
+  have hd : (correctionForm Ω s c).exteriorDerivative =
+      (Semiregularity.Torus.smoothEquiv L 2).symm
+        (TorusSmoothForm.exteriorD L 1 (TorusSmoothForm.ofPeriodic
+          (fun q => oneCovector (SmoothFormMatrix.chernNormalization 1 • ratioLog Ω s c q))
+          (contDiff_correctionLift Ω s c)
+          (fun l hl q => by simp only [ratioLog_add Ω s c q hl]))) := by
+    apply (Semiregularity.Torus.smoothEquiv L 2).injective
+    rw [Semiregularity.Torus.exteriorD, correctionForm,
+      AddEquiv.apply_symm_apply, AddEquiv.apply_symm_apply]
+  rw [hd, smoothEquiv_symm_field_eq_lift,
     TorusSmoothForm.lift_exteriorD, TorusSmoothForm.lift_ofPeriodic]
   refine (extDeriv_oneCovector
     (L := fun q => SmoothFormMatrix.chernNormalization 1 • ratioLog Ω s c q)
@@ -559,7 +570,7 @@ theorem holomorphicFirstChernClosedForm_eq :
 
 local instance torusCompact [IsZLattice ℝ L] : CompactSpace (ComplexTorus L) := torus_compact L
 
-/-- **Appell–Humbert / Lefschetz (1,1) on complex tori.** The Chern–Weil first
+/-- **First Chern class of an Appell–Humbert line bundle.** The Chern–Weil first
 Chern character component of the native Appell–Humbert line bundle `L(H, α)`
 is the de Rham class of the constant form `E`. -/
 theorem appellHumbert_firstChern [IsZLattice ℝ L] :
@@ -661,7 +672,10 @@ theorem exists_appellHumbert_firstChern_eq (c : V [⋀^Fin 2]→L[ℝ] ℂ)
   obtain ⟨s⟩ := exists_splitting Ω
   refine ⟨Ω, s, ?_⟩
   rw [appellHumbert_firstChern, torusSmoothDeRhamClass_apply]
-  change deRhamClass (constantClosedForm L Ω.covector) = deRhamClass (constantClosedForm L c)
+  change deRhamClass ⟨Semiregularity.Torus.invariant L Ω.covector,
+      Semiregularity.Torus.invariant_closed L Ω.covector⟩ =
+    deRhamClass ⟨Semiregularity.Torus.invariant L c,
+      Semiregularity.Torus.invariant_closed L c⟩
   rw [IntegralHodgeForm.covector_ofCovector c hI hint]
 
 /-- **Lefschetz `(1,1)` for complex tori.** A class in the smooth de Rham
@@ -678,6 +692,27 @@ theorem lefschetz_oneOne (γ : SmoothDeRhamCohomology (E := V) (M := ComplexToru
   obtain ⟨Ω, s, h⟩ := exists_appellHumbert_firstChern_eq _ hI hint
   refine ⟨Ω, s, h.trans ?_⟩
   exact (torusSmoothDeRhamEquiv L 2).apply_symm_apply γ
+
+/-- Forget the positivity of a `RiemannForm` to obtain an `IntegralHodgeForm`.
+The associated Hermitian form `H u v = E (i u) v + i E u v` has the opposite real
+part from `RiemannForm.toSesq`, so for a Riemann form `E` it is negative definite. -/
+def IntegralHodgeForm.ofRiemannForm (R : RiemannForm L) : IntegralHodgeForm L where
+  form := R.bilin
+  form_self := R.alternating
+  form_I := R.compatible
+  form_int u hu v hv := by
+    obtain ⟨a, ha⟩ := R.integral ⟨u, hu⟩ ⟨v, hv⟩
+    exact ⟨a, ha.symm⟩
+
+/-- Every Riemann form realizes its class as the first Chern class of an
+Appell–Humbert line bundle (the negative bundle in the convention `i/(2π)`). -/
+theorem exists_appellHumbert_firstChern_ofRiemannForm (R : RiemannForm L) :
+    ∃ s : Splitting (IntegralHodgeForm.ofRiemannForm R),
+      bundleChernCharacterComponent (E := V) (κ := Unit)
+        (V := LineFiber (IntegralHodgeForm.ofRiemannForm R) s) 1 =
+        deRhamClass (formClosed (IntegralHodgeForm.ofRiemannForm R)) := by
+  obtain ⟨s⟩ := exists_splitting (IntegralHodgeForm.ofRiemannForm R)
+  exact ⟨s, appellHumbert_firstChern (IntegralHodgeForm.ofRiemannForm R) s⟩
 
 end Lefschetz
 
@@ -737,6 +772,23 @@ theorem exists_appellHumbert_firstChern_eq_nsmul (c : V [⋀^Fin 2]→L[ℝ] ℂ
     rw [hsmul, hsmul, hI]
   obtain ⟨Ω, s, h⟩ := exists_appellHumbert_firstChern_eq _ hI' hint
   exact ⟨n, hn, Ω, s, h.trans (map_smul _ _ _)⟩
+
+/-- **Rational Lefschetz `(1,1)` for complex tori, class form.** If a class in the
+smooth de Rham cohomology `H²` of a compact complex torus has an invariant
+representative of Hodge type `(1,1)` that is rational on the lattice, then a
+positive integer multiple of the class is the first Chern class of a holomorphic
+line bundle. -/
+theorem rational_lefschetz_oneOne
+    (γ : SmoothDeRhamCohomology (E := V) (M := ComplexTorus L) 2)
+    (hI : ∀ u v, (torusSmoothDeRhamEquiv L 2).symm γ ![I • u, I • v] =
+      (torusSmoothDeRhamEquiv L 2).symm γ ![u, v])
+    (hrat : ∀ u ∈ L, ∀ v ∈ L, ∃ q : ℚ, (torusSmoothDeRhamEquiv L 2).symm γ ![u, v] = q) :
+    ∃ n : ℕ, 0 < n ∧ ∃ (Ω : IntegralHodgeForm L) (s : Splitting Ω),
+      bundleChernCharacterComponent (E := V) (κ := Unit) (V := LineFiber Ω s) 1 =
+        (n : ℝ) • γ := by
+  obtain ⟨n, hn, Ω, s, h⟩ := exists_appellHumbert_firstChern_eq_nsmul _ hI hrat
+  refine ⟨n, hn, Ω, s, h.trans ?_⟩
+  exact congrArg ((n : ℝ) • ·) ((torusSmoothDeRhamEquiv L 2).apply_symm_apply γ)
 
 end Rational
 

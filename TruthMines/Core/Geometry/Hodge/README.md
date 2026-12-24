@@ -254,15 +254,17 @@ Fourier proof credited there to C. P. Ramanujam); see also
 
 ## Torus forms in the Chern–Weil complex
 
-`ComplexTori/ChernWeilDeRham.lean` identifies the periodic smooth forms
-of `ComplexTori/DeRhamForms.lean` with the smooth forms of the shared
-Chern–Weil development on the same quotient atlas. The inverse charts are
-the covering projection, so the two exterior derivatives agree.
-`toChernWeilForm` is an additive equivalence that commutes with them:
-both sides are the same tangent fields, and
-`torusFormLift_contDiff_iff_chart` identifies the two smoothness
-conditions. Combined with
-`torusDeRhamEquiv`, it gives `torusSmoothDeRhamEquiv`: every class of
+At the form level, `Semiregularity/TorusComparison.lean` already identifies
+the periodic smooth forms of `ComplexTori/DeRhamForms.lean` with the smooth
+forms of the shared Chern–Weil development on the same quotient atlas via
+`Semiregularity.Torus.smoothEquiv`, intertwines their exterior derivatives
+(`Semiregularity.Torus.exteriorD`), and constructs closed constant forms
+(`Semiregularity.Torus.invariant`, `invariant_field`, `invariant_closed`).
+
+Built on that existing equivalence, `ComplexTori/ChernWeilDeRham.lean`
+adds the quotient-level comparison: real-scalar compatibility, preservation
+of closed and exact forms (`toChernWeil_exact_iff`), and, combined with
+`torusDeRhamEquiv`, `torusSmoothDeRhamEquiv`: every class of
 `SmoothDeRhamCohomology` on a compact torus has exactly one constant
 representative. Chern–Weil characteristic classes of bundles on tori are
 therefore represented by constant forms.
@@ -281,7 +283,9 @@ factor of automorphy `exp (π H(v, λ) + π/2 H(λ, λ) + π i B(λ, λ))`, wher
 (`exists_splitting`).
 
 The form data are those of a `RiemannForm` without its positivity
-`E(v, iv) > 0`. The Hermitian form differs from the one in
+`E(v, iv) > 0`; `IntegralHodgeForm.ofRiemannForm` forgets positivity to
+feed a polarized torus directly into `appellHumbert_firstChern`
+(`exists_appellHumbert_firstChern_ofRiemannForm`). The Hermitian form differs from the one in
 `ComplexTori/Hermitian.lean`, which is `E(u, iv) + i E(u, v)`: the real
 parts are opposite. For a Riemann form `E`, the form `H` used here is
 therefore negative definite, and `L(H, α)` is the negative bundle.
@@ -306,9 +310,10 @@ Consequences, in the Chern–Weil de Rham quotient:
   of a holomorphic line bundle (Lefschetz `(1,1)` for tori, existence
   part). Realness is not a hypothesis: it follows from integrality,
   because the lattice spans `V`.
-- `exists_appellHumbert_firstChern_eq_nsmul`: if the representative is
-  only rational on the lattice, a positive integer multiple of the class
-  is such a first Chern class.
+- `exists_appellHumbert_firstChern_eq_nsmul` and its class-level form
+  `rational_lefschetz_oneOne`: if the representative is only rational on
+  the lattice, a positive integer multiple of the class is such a first
+  Chern class.
 
 Singular cohomology, the converse direction, and the Picard group are not
 addressed. Reference: Birkenhake–Lange, *Complex Abelian Varieties*,
