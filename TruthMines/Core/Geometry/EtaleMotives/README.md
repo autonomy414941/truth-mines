@@ -85,9 +85,14 @@ works directly on Mathlib's universe-polymorphic `smallEtaleTopology` and
     over algebraically closed `C`, short exactness and `kummerConnecting = 0` hold
     automatically, so `tiltRootsEquivMuTateGlobal` is the main bridge theorem.
 
+
+## Continuous absolute Galois comparison for Kummer coefficients
+
+[GaloisKummerComparison.lean](GaloisKummerComparison.lean) compares the existing field Kummer isomorphism with the native continuous-cohomology isomorphism for the actual Galois action on roots of unity, using the same quotient by powers. It sends the existing étale connecting class to the Galois connecting class. At integral coefficient level [GaloisTateComparison.lean](GaloisTateComparison.lean) identifies the compatible roots representation with muTateGlobal over the separable closure, respecting automorphisms via muTateGlobalMap. See [the continuous Galois Kummer package](../../NumberTheory/PadicHodge/README.md#continuous-galois-kummer-theory-track-122) for the integral continuous H¹ theorem. These are Kummer-coefficient comparisons, not a general comparison theorem for all sheaves.
+
 ## What is not yet included
 
-Later Track 12.2 PRs will build `ℤ_ℓ` / `ℚ_ℓ` coefficients (complementing
+Later Track 12.2 PRs will build the general geometric theory of `ℤ_ℓ` / `ℚ_ℓ` coefficients (complementing
 Mathlib's pro-étale `AlgebraicGeometry.Scheme.EllAdicCohomology`), proper and
 smooth base change, Poincaré duality for smooth projective varieties, and the
 `ℓ`-adic cycle-class map.
