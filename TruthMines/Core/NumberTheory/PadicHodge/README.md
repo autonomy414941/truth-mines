@@ -112,6 +112,11 @@ For every field K in the existing universe-zero native continuous-cohomology int
 * [TateIntegralScalars.lean](TateIntegralScalars.lean) equips the same coefficient with the continuous action of Mathlib's actual ring of ℓ-adic integers, via its reductions to ℤ/ℓ^n. [AdicKummerComparison.lean](AdicKummerComparison.lean) gives the integral Kummer comparison as an additive equivalence in native continuous cohomology over the actual adic scalar ring (absoluteAdicKummerEquiv). Linearity of this equivalence over the adic scalar ring is not yet asserted.
 * [GaloisKummerComparison.lean](../../Geometry/EtaleMotives/GaloisKummerComparison.lean) connects to the existing kummerFieldEquiv and muTateGlobal in the étale package. It identifies the étale and Galois connecting classes of every unit. [GaloisTateComparison.lean](../../Geometry/EtaleMotives/GaloisTateComparison.lean) identifies the coefficient inverse limit with the existing inverse limit of global sections over the separable closure, equivariantly.
 
+[PadicResidueLimit.lean](PadicResidueLimit.lean) proves pointwise surjectivity
+of the actual p-adic integers onto the full compatible ZMod residue tower
+by the universal ring lift applied to polynomial evaluations. This shared
+lemma is used by the [finite coefficient sheaf limit](../../Geometry/EtaleMotives/AdicCoefficientComparison.md).
+
 These results are classical integral multiplicative-group Kummer theory. They do not assert rational-coefficient or higher-degree continuity, geometric cycle classes, arbitrary-coefficient étale comparison, or the Bloch–Kato exponential.
 
 **References.** Romyar Sharifi, [*Group and Galois Cohomology*, Chapter 2](https://math.ucla.edu/~sharifi/notes/groupcoh-ch02.html), Theorem 2.4.3, Proposition 2.5.4 and Lemma 2.5.8; Brinon–Conrad, [*Notes on p-adic Hodge theory*](https://math.stanford.edu/~conrad/papers/notes.pdf), §1.1; Fontaine–Ouyang, *Theory of p-adic Galois Representations*, §0.
