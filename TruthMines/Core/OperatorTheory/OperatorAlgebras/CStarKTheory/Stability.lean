@@ -1443,15 +1443,8 @@ lemma continuous_unitizationMatIncl {C : Type*} [NonUnitalCStarAlgebra C]
       exact (map_continuous (StarAlgHom.ofId ℂ (Unitization ℂ C))).comp Unitization.continuous_fst
     · simp only [h, ite_false]
       exact continuous_const
-  have hentry : Continuous fun M : CStarMatrix (Fin n) (Fin n) C => M i j := by
-    let f : CStarMatrix (Fin n) (Fin n) C →+ C :=
-      { toFun := fun M => M i j
-        map_zero' := rfl
-        map_add' := fun _ _ => rfl }
-    exact AddMonoidHomClass.continuous_of_bound f 1 fun M => by
-      change ‖M i j‖ ≤ 1 * ‖M‖
-      rw [one_mul]
-      exact CStarMatrix.norm_entry_le_norm (M := M) (i := i) (j := j)
+  have hentry : Continuous fun M : CStarMatrix (Fin n) (Fin n) C => M i j :=
+    (CStarMatrix.ofMatrixL (m := Fin n) (n := Fin n) (A := C)).symm.continuous.matrix_elem i j
   have hinr : Continuous fun c : C => (c : Unitization ℂ C) := Unitization.continuous_inr
   have heq : (fun a => unitizationMatIncl n a i j) =
       fun a => (if i = j then (Unitization.inl a.fst : Unitization ℂ C) else 0) +
@@ -1512,8 +1505,8 @@ private lemma continuous_unitizationMatInclLift {C : Type*} [NonUnitalCStarAlgeb
   have hsnd : Continuous (fun M : Mat n (Unitization ℂ C) =>
       (CStarMatrix.ofMatrix (Matrix.of fun r s => (M r s).snd) :
         CStarMatrix (Fin n) (Fin n) C)) :=
-    continuous_pi fun r => continuous_pi fun s =>
-      Unitization.continuous_snd.comp ((continuous_apply s).comp (continuous_apply r))
+    (CStarMatrix.ofMatrixL (m := Fin n) (n := Fin n) (A := C)).continuous.comp
+      (continuous_id.matrix_map Unitization.continuous_snd)
   exact continuous_const.add
     (Unitization.continuous_inr.comp
       (hsnd.comp ((continuous_apply j).comp (continuous_apply i))))
@@ -1543,13 +1536,8 @@ lemma unitizationMatIncl_k1_surj {C : Type*} [NonUnitalCStarAlgebra C]
       continuous_toFun := by
         refine Continuous.subtype_mk ?_ _
         have hc : Continuous (fun t => (wPath t).1) :=
-          (continuous_pi fun i => continuous_pi fun j =>
-            continuous_pi fun r => continuous_pi fun s =>
-              (map_continuous (StarAlgHom.ofId ℂ (Unitization ℂ C))).comp
-                ((continuous_apply s).comp ((continuous_apply r).comp
-                  ((continuous_apply j).comp ((continuous_apply i).comp
-                    ((continuous_matMulEquiv_symm m n).comp
-                      (γ.continuous.subtype_val)))))))
+          ((continuous_matMulEquiv_symm m n).comp γ.continuous.subtype_val).matrix_map
+            (continuous_id.matrix_map (map_continuous (StarAlgHom.ofId ℂ (Unitization ℂ C))))
         exact (continuous_star.comp hc).mul continuous_const
       source' := rfl
       target' := by
@@ -1642,12 +1630,8 @@ lemma unitizationMatIncl_lift_joined_one {C : Type*} [NonUnitalCStarAlgebra C]
   have hδ_cont : Continuous (fun t => (δ t).1) := by
     have hγc : Continuous (fun t => (γ t).1) := γ.continuous.subtype_val
     have hσπc : Continuous (fun t => mapMat k (σ.comp π) (γ t).1) :=
-      continuous_pi fun i => continuous_pi fun j =>
-        continuous_pi fun r => continuous_pi fun s =>
-          (map_continuous (StarAlgHom.ofId ℂ (Unitization ℂ C))).comp
-            (Unitization.continuous_fst.comp
-              ((continuous_apply s).comp ((continuous_apply r).comp
-                ((continuous_apply j).comp ((continuous_apply i).comp hγc)))))
+      hγc.matrix_map (continuous_id.matrix_map
+        ((map_continuous (StarAlgHom.ofId ℂ (Unitization ℂ C))).comp Unitization.continuous_fst))
     exact (continuous_star.comp hσπc).mul hγc
   have hcont_lift : Continuous (fun t => (⟨liftPath t, hlift_unit t⟩ :
       unitary (Mat k (Unitization ℂ (CStarMatrix (Fin n) (Fin n) C))))) :=
@@ -1694,10 +1678,8 @@ lemma unitizationMatIncl_k1_inj {C : Type*} [NonUnitalCStarAlgebra C]
       continuous_toFun := by
         refine Continuous.subtype_mk ?_ _
         have hc : Continuous (fun t => (wPath t).1) :=
-          continuous_pi fun i => continuous_pi fun j =>
-            (map_continuous (StarAlgHom.ofId ℂ (Unitization ℂ (CStarMatrix (Fin n) (Fin n) C)))).comp
-              ((continuous_apply j).comp ((continuous_apply i).comp
-                (γα.continuous.subtype_val)))
+          γα.continuous.subtype_val.matrix_map
+            (map_continuous (StarAlgHom.ofId ℂ (Unitization ℂ (CStarMatrix (Fin n) (Fin n) C))))
         exact (continuous_star.comp hc).mul continuous_const
       source' := rfl
       target' := by

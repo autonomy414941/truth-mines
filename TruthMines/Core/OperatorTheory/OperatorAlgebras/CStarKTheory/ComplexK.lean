@@ -10,6 +10,7 @@ public import TruthMines.Core.LinearAlgebra.Unitary
 public import TruthMines.Core.OperatorTheory.OperatorAlgebras.CStarKTheory.K1
 
 import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
+import Mathlib.LinearAlgebra.UnitaryGroup
 import Mathlib.Topology.Instances.Matrix
 
 /-!
@@ -226,31 +227,20 @@ private lemma exists_unitary_diag_complex :
       _ = W.1 * Matrix.diagonal d * star W.1 := rfl
 
 /-- The unitary group `U(n, ℂ)` is path-connected: every unitary matrix is joined to `1`
-(Rørdam Section 8.1). -/
+(Rørdam Section 2.1). -/
 theorem unitary_complex_joined_one {n : ℕ} (u : unitary (Mat n ℂ)) : Joined u 1 := by
   obtain ⟨W, d, hd, hu⟩ := exists_unitary_diag_complex u
   let diagPath : unitInterval → unitary (Mat n ℂ) := fun t =>
     ⟨Matrix.diagonal (fun i => Complex.exp (Complex.I * (((1 - (t : ℝ)) * Complex.arg (d i) : ℝ) : ℂ))),
-      by
-        rw [Unitary.mem_iff]
-        have hnorm : ∀ i,
-            ‖Complex.exp (Complex.I * (((1 - (t : ℝ)) * Complex.arg (d i) : ℝ) : ℂ))‖ = 1 :=
-          fun i => by rw [mul_comm, Complex.norm_exp_ofReal_mul_I]
-        constructor
-        · rw [Matrix.star_eq_conjTranspose, Matrix.diagonal_conjTranspose,
-            Matrix.diagonal_mul_diagonal]
-          ext i j; simp only [Matrix.diagonal_apply, Matrix.one_apply]
-          split_ifs with h
-          · rw [Pi.star_apply, Complex.star_def, mul_comm, Complex.mul_conj, Complex.normSq_eq_norm_sq, hnorm i]
-            norm_num
-          · rfl
-        · rw [Matrix.star_eq_conjTranspose, Matrix.diagonal_conjTranspose,
-            Matrix.diagonal_mul_diagonal]
-          ext i j; simp only [Matrix.diagonal_apply, Matrix.one_apply]
-          split_ifs with h
-          · rw [Pi.star_apply, Complex.star_def, Complex.mul_conj, Complex.normSq_eq_norm_sq, hnorm i]
-            norm_num
-          · rfl⟩
+      Matrix.diagonal_mem_unitary.mpr (Pi.mem_unitary_iff.mpr fun i => by
+        have hnorm : ‖Complex.exp (Complex.I * (((1 - (t : ℝ)) * Complex.arg (d i) : ℝ) : ℂ))‖ = 1 := by
+          rw [mul_comm, Complex.norm_exp_ofReal_mul_I]
+        rw [Unitary.mem_iff, Complex.star_def]
+        have hmul : Complex.exp (Complex.I * (((1 - (t : ℝ)) * Complex.arg (d i) : ℝ) : ℂ)) *
+            starRingEnd ℂ (Complex.exp (Complex.I * (((1 - (t : ℝ)) * Complex.arg (d i) : ℝ) : ℂ))) = 1 := by
+          rw [Complex.mul_conj, Complex.normSq_eq_norm_sq, hnorm]
+          norm_num
+        exact ⟨by rwa [mul_comm], hmul⟩)⟩
   refine ⟨{
     toFun := fun t => W * diagPath t * star W
     continuous_toFun := by
@@ -314,12 +304,13 @@ lemma rank_diagSum_complex {m n : ℕ} {p : Mat m ℂ} {q : Mat n ℂ}
 backed by Mathlib's `Matrix.permMatrixHom`. -/
 def permUnitary {k : ℕ} (e : Fin k ≃ Fin k) : unitary (Mat k ℂ) :=
   ⟨Matrix.permMatrixHom e, by
-    rw [Unitary.mem_iff]
-    have hstar : star (Matrix.permMatrixHom (n := Fin k) (R := ℂ) e) =
-        Matrix.permMatrixHom e⁻¹ := by
-      simp [Matrix.star_eq_conjTranspose, Matrix.permMatrixHom_apply]
-    rw [hstar, ← map_mul, ← map_mul, inv_mul_cancel, mul_inv_cancel, map_one]
-    exact ⟨rfl, rfl⟩⟩
+    have heq : Matrix.permMatrixHom (n := Fin k) (R := ℂ) e =
+        (1 : Mat k ℂ).submatrix e.symm (Equiv.refl _) := by
+      ext i j
+      simp [Matrix.permMatrixHom_apply, Equiv.Perm.permMatrix, Matrix.one_apply, PEquiv.toMatrix_apply,
+        Equiv.toPEquiv_apply, eq_comm]
+    rw [heq, Matrix.submatrix_equiv_mem_unitary]
+    exact one_mem _⟩
 
 /-- Conjugation by a permutation matrix equals `reindexStarAlgEquiv`, via Mathlib's
 `PEquiv.toMatrix_toPEquiv_mul` and `PEquiv.mul_toMatrix_toPEquiv`. -/

@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Core.OperatorTheory.OperatorAlgebras.CStarKTheory.K0
 
+import Mathlib.LinearAlgebra.UnitaryGroup
 import Mathlib.Topology.Algebra.Star.Unitary
 import Mathlib.Topology.Instances.Matrix
 
@@ -357,37 +358,19 @@ private lemma monomialMat_mem_unitary [StarModule ℂ A] {n : ℕ}
     (π : Fin n → Fin n) (c : Fin n → ℂ)
     (hπ : Function.Bijective π) (hc : ∀ i, c i * star (c i) = 1) :
     monomialMat (A := A) n π c ∈ unitary (Mat n A) := by
-  rw [Unitary.mem_iff]
-  constructor
-  · ext i j
-    rw [Matrix.mul_apply]
-    change ∑ x, star (monomialMat (A := A) n π c x i) * monomialMat n π c x j =
-      (1 : Mat n A) i j
-    obtain ⟨x₀, hx₀⟩ := hπ.surjective i
-    rw [Fintype.sum_eq_single x₀]
-    · simp only [monomialMat, hx₀, ↓reduceIte, Matrix.one_apply]
-      by_cases hij : i = j
-      · subst hij
-        rw [ite_eq_left rfl, star_smul, star_one, smul_mul_smul_comm, mul_one, mul_comm, hc x₀,
-          one_smul, ite_eq_left rfl]
-      · simp [hij, Ne.symm hij]
-    · intro x hx
-      have hix : i ≠ π x := fun h => hx (hπ.injective (h.symm.trans hx₀.symm))
-      simp [monomialMat, hix]
-  · ext i j
-    rw [Matrix.mul_apply]
-    change ∑ x, monomialMat (A := A) n π c i x * star (monomialMat n π c j x) =
-      (1 : Mat n A) i j
-    rw [Fintype.sum_eq_single (π i)]
-    · simp only [monomialMat, ↓reduceIte, Matrix.one_apply]
-      by_cases hij : i = j
-      · subst hij
-        rw [ite_eq_left rfl, star_smul, star_one, smul_mul_smul_comm, mul_one, hc i, one_smul,
-          ite_eq_left rfl]
-      · have hne : π i ≠ π j := fun h => hij (hπ.injective h)
-        simp [hne, hij]
-    · intro x hx
-      simp [monomialMat, hx]
+  let e : Fin n ≃ Fin n := Equiv.ofBijective π hπ
+  have heq : monomialMat (A := A) n π c =
+      (Matrix.diagonal (fun i => c i • (1 : A))).submatrix (Equiv.refl _) e.symm := by
+    ext i j
+    simp only [monomialMat, Matrix.submatrix_apply, Equiv.refl_apply, Matrix.diagonal_apply,
+      e.eq_symm_apply, eq_comm]
+    rfl
+  rw [heq, Matrix.submatrix_equiv_mem_unitary, Matrix.diagonal_mem_unitary, Pi.mem_unitary_iff]
+  intro i
+  have hcomm : star (c i) * c i = 1 := by rw [mul_comm, hc i]
+  rw [Unitary.mem_iff, star_smul, star_one, smul_mul_smul_comm, smul_mul_smul_comm, mul_one,
+    hcomm, hc i, one_smul]
+  exact ⟨rfl, rfl⟩
 
 /-- Signed block-swap unitary moving block `m` past block `n`, with determinant `+1`. -/
 private def shiftSwap [StarModule ℂ A] (m n : ℕ) : unitary (Mat (m + n) A) :=
