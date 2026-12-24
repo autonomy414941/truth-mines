@@ -47,6 +47,16 @@ extends uniquely to a homomorphism `A_cris → S` which maps `w^n / n!` to `γ_n
 representations of `Gal(ℚ̄_p/K)` are called crystalline. Crystalline representations are de Rham, and the Tate twists `ℚ_p(n)` are
 crystalline.
 
+**The semistable period ring `B_st`** (Fontaine). For `C = ℂ_p`, set `u = log([p♭]/p) = log(1 + ξ/p)` in the
+actual de Rham period ring, using the same compatible roots of `p` as above. This element is transcendental over
+the fraction field of `B_cris`. Thus the subalgebra `B_st = B_cris[u] ⊂ B_dR` is canonically a polynomial
+algebra over `B_cris`. It carries the Galois action of `B_dR`, Frobenius extending crystalline Frobenius with
+`φ(u) = p u`, and the monodromy derivation `N = -d/du`. Frobenius and monodromy commute with Galois, and
+`N φ = p φ N`. The sequence `0 → B_cris → B_st → B_st → 0` with last map `N` is exact.
+For every finite `K/ℚ_p`, the fixed ring is `B_st^{G_K} = B_cris^{G_K} = K ∩ B_cris`. The actual invariant
+period module `D_st(V) = (B_st ⊗ V)^{G_K}` has crystalline periods exactly as its monodromy kernel.
+Crystalline representations are semistable and semistable representations are de Rham.
+
 In the table, `R` is a commutative ring which is `p`-adically complete (and separated) and in which `p` is not a unit. These
 hypotheses hold in every statement about the tilt `R♭ = PreTilt R p`, about `θ` and about `B_dR⁺`, and the table lists only the
 additional ones. `C` is an ultrametric normed field extension of `ℚ_p`, and `𝒪 = integers C` is its ring of integers.
@@ -85,6 +95,12 @@ additional ones. `C` is an ultrametric normed field extension of `ℚ_p`, and `�
 | [BCris.lean](BCris.lean) | The ring `B_cris = A_cris[1/t]` in `B_dR` (`BCris`, `isLocalizationAway_tCris`), independent of the choice of `t` (`mem_bCris_iff`); its Frobenius endomorphism (`frobeniusBCris`), which commutes with the Galois group (`frobeniusBCris_smul`); **the elements of `B_cris` fixed by the absolute Galois group of `ℚ_p` are those of `ℚ_p`** (`forall_smul_eq_iff_bCris`) |
 | [CrystallineRepresentation.lean](CrystallineRepresentation.lean) | For `K` finite over `ℚ_p`: `B_cris^{G_K} = K ∩ B_cris` (`isInvariant_bCris`), `D_cris(V)` (`crystallineModule`), crystalline representations (`IsCrystalline`); **crystalline representations are de Rham** (`IsCrystalline.isDeRham`); the powers of the cyclotomic character are crystalline (`isCrystalline_of_forall_apply_eq_cyc_zpow_smul`) |
 
+| [BoundedPeriodSeries.lean](BoundedPeriodSeries.lean) | The actual bounded series ring `W(𝒪♭)[[ξ/p]] ⊂ B_dR⁺` (`boundedPeriodRing`); `A_cris` lies in this ring (`aCris_le_boundedPeriodRing`); separation and division by uniformizer powers |
+| [SemistableLogarithm.lean](SemistableLogarithm.lean) | The actual logarithm `u = log([p♭]/p)` (`semistableLog`); multiplication by `u` sends every nonzero bounded series outside the bounded ring (`semistableLog_mul_not_mem`) |
+| [SemistableTranscendence.lean](SemistableTranscendence.lean) | For `C = ℂ_p`: fractional nonmembership, actual Galois translation by an element of `B_cris`, and **`u` transcendental over `Frac(B_cris)`** (`transcendental_semistableLog`) |
+| [SemistableRing.lean](SemistableRing.lean) | The actual subalgebra `B_st` (`BSt`), its polynomial isomorphism (`semistablePolynomialEquiv`), commuting Galois and Frobenius actions, monodromy and **`N φ = p φ N`** (`monodromyBSt_frobenius`); the exact sequence and surjective monodromy (`monodromyBSt_exact`, `monodromyBSt_surjective`) |
+| [SemistableRepresentation.lean](SemistableRepresentation.lean) | For `K` finite over `ℚ_p`: the fixed ring (`isInvariant_bSt`), the actual invariant module `semistableModule`, **crystalline implies semistable implies de Rham** (`IsCrystalline.isSemistable`, `IsSemistable.isDeRham`), and **crystalline periods are exactly the monodromy-zero semistable periods** (`semistableMonodromy_exact`) |
+
 ## Generality
 
 `BDeRham.lean` proves the statements about `B_dR⁺` and `B_dR` when, in addition, `R` is a domain, `K = R[1/p]` is a field, `θ` is
@@ -97,8 +113,9 @@ The statements about `D_B`, `D_dR`, `D_HT` and `D_cris` hold for every represent
 representation, is not assumed.
 
 Not covered here: the topology of `B_dR⁺`, continuity of the Galois action, the filtration of `D_dR(V)`, Hodge–Tate
-weights, the ring `B_st`, and, for `B_cris`, Fontaine's theorems that `B_cris^{G_K}` is the maximal unramified extension of `ℚ_p` in `K` and
-that `B_cris` is a regular ring, and the action of `φ` on `D_cris(V)`.
+weights, Fontaine's identification of `B_cris^{G_K}` with the maximal unramified extension of `ℚ_p` in `K`, regularity of
+`B_cris` and `B_st`, the action of `φ` on `D_cris(V)` and `D_st(V)`, the crystalline fundamental exact sequence
+for `1-φ`, and the Colmez–Fontaine admissibility theorem. The construction above does not assert these further results.
 
 
 ## Continuous Galois Kummer theory (Track 12.2)
@@ -130,3 +147,6 @@ These results are classical integral multiplicative-group Kummer theory. They do
 - J. Tate, *p-divisible groups*, Proc. Conf. Local Fields (Driebergen, 1966), 158–183.
 - S. Sen, *On automorphisms of local fields*, Ann. of Math. 90 (1969), 33–46.
 - J. Ax, *Zeros of polynomials over local fields — the Galois action*, J. Algebra 15 (1970), 417–428.
+
+- J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, §§6.1.3, 6.3, Proposition 6.11, Lemma 6.12, Theorem 6.13 and Propositions 6.16–6.17.
+- O. Brinon and B. Conrad, [*CMI Summer School Notes on p-adic Hodge Theory*](https://math.stanford.edu/~conrad/papers/notes.pdf), §9.2.
