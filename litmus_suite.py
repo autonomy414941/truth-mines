@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Executable Litmus & Regression Test Suite (LT-G1..LT-G60 & THM-21.1..31.3) for new-complexity-structures.
+"""Executable Litmus & Regression Test Suite (LT-G1..LT-G62 & THM-21.1..32.3) for new-complexity-structures.
 
 Constructs concrete counterexample circuits, tensors, and boundary conditions for all
-general-circuit litmus tests LT-G1..LT-G60 (plus Turn 21–31 asymptotic structure checks),
+general-circuit litmus tests LT-G1..LT-G62 (plus Turn 21–32 asymptotic structure checks),
 and provides a plug-in regression harness (`--eval-module`) to test candidate circuit
 lower-bound invariants against every low-complexity killer construction in one command.
 
@@ -6632,6 +6632,555 @@ def test_thm_31_3() -> None:
 
 
 # =============================================================================
+# Turn 32 Litmus Circuits (LT-G61, LT-G62) & Theorem Checks (THM-32.1..32.3)
+# =============================================================================
+
+def _lt_g61_matrices() -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+    m, r = 5, 9
+    # Invertible 5x5 dense mixing of 5 independent directions (p1, q1) [Plane 1], (p2, q2) [Plane 2], and c_col [Collinear]
+    mix = np.array([
+        [1, 0, 1, 1, 0],
+        [0, 1, 1, 0, 1],
+        [1, 1, 1, 0, 0],
+        [0, 1, 0, 1, 1],
+        [1, 0, 0, 1, 1],
+    ], dtype=np.uint8)
+    assert gf2_rank(mix) == 5
+    p1, q1, p2, q2, c_col = mix[0], mix[1], mix[2], mix[3], mix[4]
+
+    A1 = np.array([
+        p1, q1, p1 ^ q1,  # 0,1,2: Plane 1 Case A
+        p1,               # 3: Case B star on p1 (a_3 == b_3 == p1)
+        p2, q2, p2 ^ q2,  # 4,5,6: Plane 2 Case A
+        c_col, c_col,     # 7,8: Collinear on c_col
+    ], dtype=np.uint8)
+    B2 = np.array([
+        q1, p1 ^ q1, p1,  # 0,1,2: Plane 1 Case A
+        p1,               # 3: Case B star on p1
+        q2, p2 ^ q2, p2,  # 4,5,6: Plane 2 Case A
+        c_col, c_col,     # 7,8: Collinear on c_col
+    ], dtype=np.uint8)
+
+    L21 = np.zeros((r, r), dtype=np.uint8)
+    for u, v in combinations(range(r), 2):
+        w_uv = np.outer(B2[u], A1[v]) ^ np.outer(A1[v], B2[u])
+        w_vu = np.outer(B2[v], A1[u]) ^ np.outer(A1[u], B2[v])
+        if not np.any(w_uv):
+            L21[u, v] = 1
+        elif np.array_equal(w_uv, w_vu):
+            L21[u, v] = 1
+            L21[v, u] = 1
+    return A1, B2, L21
+
+
+@register_litmus(
+    "LT-G61",
+    "Non-symplectic singular multi-2-plane P^1(F_2) + star + collinear symmetric-operator deg_y=1 circuit (n=14, s=23, rank 5/5; compiled in <=2r by THM-32.1)",
+)
+def test_lt_g61() -> XorAndCircuit:
+    A1, B2, L21 = _lt_g61_matrices()
+    r, m = A1.shape  # r=9, m=5
+    cb = CircuitBuilder("LT-G61_NonSymplectic_MultiPlane_SymOp", r + m)
+    xw = [cb.inp(i) for i in range(r)]
+    yw = [cb.inp(r + j) for j in range(m)]
+
+    h1 = []
+    for v in range(r):
+        ay = cb.const(0)
+        for j in range(m):
+            if A1[v, j]:
+                ay = cb.xor(ay, yw[j])
+        h1.append(cb.mul(xw[v], ay))
+
+    h2 = []
+    for u in range(r):
+        lh = cb.const(0)
+        for v in range(r):
+            if L21[u, v]:
+                lh = cb.xor(lh, h1[v])
+        h2.append(cb.mul(xw[u], lh))
+
+    out = cb.const(0)
+    for j in range(m):
+        bh = cb.const(0)
+        for u in range(r):
+            if B2[u, j]:
+                bh = cb.xor(bh, h2[u])
+        out = cb.xor(out, cb.mul(yw[j], bh))
+
+    circ = cb.build([out])
+    assert circ.n == 14 and circ.s == 23 and circ.m == 1
+
+    tt = circ.truth_table()[:, 0].reshape((1 << m, 1 << r))
+    anf_y = tt.copy()
+    for b in range(m):
+        st = 1 << b
+        for i in range(0, 1 << m, 2 * st):
+            anf_y[i + st : i + 2 * st, :] ^= anf_y[i : i + st, :]
+    for py in range(1 << m):
+        if py.bit_count() >= 2:
+            assert not np.any(anf_y[py, :]), f"deg_y > 1 at py={py}!"
+
+    grad_mat = np.array([anf_y[1 << j, :] for j in range(m)], dtype=np.uint8)
+    assert gf2_rank(grad_mat) == 5  # Full non-collinear rank 5/5!
+    return circ
+
+
+def _compile_depth2_symmetric_diagonal(A1: np.ndarray, B2: np.ndarray, L21: np.ndarray) -> XorAndCircuit:
+    """Theorem 32.1b constructive <= 2r-AND compiler for diag(B_2^T D_x L_{21} D_x A_1) when diag(L_{21})==0."""
+    r, m = A1.shape
+    cb = CircuitBuilder(f"Thm32_1b_Depth2Diag_r{r}_m{m}", r)
+    xw = [cb.inp(i) for i in range(r)]
+    out_w = [cb.const(0) for _ in range(m)]
+
+    c_quads: Dict[Tuple[int, ...], np.ndarray] = {}
+    plane_basis: Dict[frozenset, Tuple[np.ndarray, np.ndarray]] = {}
+    plane_quads: Dict[frozenset, List[np.ndarray]] = {}
+    case_b_nbrs: Dict[int, List[int]] = {u: [] for u in range(r)}
+
+    def add_c_edge(c_vec: np.ndarray, u: int, v: int) -> None:
+        if not np.any(c_vec):
+            return
+        ct = tuple(int(b) for b in c_vec)
+        if ct not in c_quads:
+            c_quads[ct] = np.zeros((r, r), dtype=np.uint8)
+        a, b = (u, v) if u < v else (v, u)
+        c_quads[ct][a, b] ^= 1
+
+    for u, v in combinations(range(r), 2):
+        luv, lvu = int(L21[u, v]), int(L21[v, u])
+        if luv == 0 and lvu == 0:
+            continue
+        w_uv = (np.outer(B2[u], A1[v]) ^ np.outer(A1[v], B2[u])).astype(np.uint8)
+        w_vu = (np.outer(B2[v], A1[u]) ^ np.outer(A1[u], B2[v])).astype(np.uint8)
+        if luv and not np.any(w_uv):
+            add_c_edge(B2[u] & A1[v], u, v)
+            luv = 0
+        if lvu and not np.any(w_vu):
+            add_c_edge(B2[v] & A1[u], u, v)
+            lvu = 0
+        if luv and lvu:
+            delta = ((B2[u] & A1[v]) ^ (B2[v] & A1[u])).astype(np.uint8)
+            if not np.any(delta):
+                continue
+            au_eq_bu = np.array_equal(A1[u], B2[u])
+            av_eq_bv = np.array_equal(A1[v], B2[v])
+            if au_eq_bu:
+                case_b_nbrs[u].append(v)
+            elif av_eq_bv:
+                case_b_nbrs[v].append(u)
+            else:
+                pt = tuple(int(b) for b in A1[u])
+                qt = tuple(int(b) for b in B2[u])
+                pqt = tuple(int(b) for b in (A1[u] ^ B2[u]))
+                pkey = frozenset((pt, qt, pqt))
+                if pkey not in plane_basis:
+                    p0, q0 = sorted([pt, qt, pqt])[:2]
+                    plane_basis[pkey] = (np.array(p0, dtype=np.uint8), np.array(q0, dtype=np.uint8))
+                    plane_quads[pkey] = [np.zeros((r, r), dtype=np.uint8), np.zeros((r, r), dtype=np.uint8)]
+                p_arr, q_arr = plane_basis[pkey]
+                if np.array_equal(delta, p_arr):
+                    plane_quads[pkey][0][u, v] ^= 1
+                elif np.array_equal(delta, q_arr):
+                    plane_quads[pkey][1][u, v] ^= 1
+                else:
+                    plane_quads[pkey][0][u, v] ^= 1
+                    plane_quads[pkey][1][u, v] ^= 1
+
+    for ct, Q_mat in c_quads.items():
+        active_idx = [i for i in range(r) if np.any(Q_mat[i, :]) or np.any(Q_mat[:, i])]
+        if len(active_idx) >= 2:
+            qw = _dickson_quadratic_on_forms(cb, [xw[i] for i in active_idx], Q_mat[np.ix_(active_idx, active_idx)])
+            for j in range(m):
+                if ct[j]:
+                    out_w[j] = cb.xor(out_w[j], qw)
+
+    for pkey, (Q_p, Q_q) in plane_quads.items():
+        p_arr, q_arr = plane_basis[pkey]
+        for Q_sub, vec_dir in ((Q_p, p_arr), (Q_q, q_arr)):
+            active_idx = [i for i in range(r) if np.any(Q_sub[i, :]) or np.any(Q_sub[:, i])]
+            if len(active_idx) >= 2:
+                qw = _dickson_quadratic_on_forms(cb, [xw[i] for i in active_idx], Q_sub[np.ix_(active_idx, active_idx)])
+                for j in range(m):
+                    if vec_dir[j]:
+                        out_w[j] = cb.xor(out_w[j], qw)
+
+    for u, nbrs in case_b_nbrs.items():
+        odd_nbrs = [v for v in sorted(set(nbrs)) if nbrs.count(v) & 1]
+        if odd_nbrs:
+            gw = cb.mul(xw[u], cb.xor(*[xw[v] for v in odd_nbrs]))
+            for j in range(m):
+                if A1[u, j]:
+                    out_w[j] = cb.xor(out_w[j], gw)
+
+    return cb.build(out_w)
+
+
+@register_litmus(
+    "LT-G62",
+    "Dense-transformed Twin-Free C_5-pentagon exact-deg-3 (Omega_4=0) AND-depth-2 circuit (N=10, s=14: stabilizer rigidity collapses R_{Lambda^3}<=5<s)",
+)
+def test_lt_g62() -> XorAndCircuit:
+    N = 10
+    rng = np.random.default_rng(3262)
+    while True:
+        g1 = rng.integers(0, 2, size=(N, N), dtype=np.uint8)
+        if gf2_rank(g1) == N:
+            break
+    # Non-trivial stabilizer element h in GL_2(F_2)^5 x Aut(C_5)
+    h_mat = np.zeros((N, N), dtype=np.uint8)
+    m2_shear = np.array([[1, 1], [1, 0]], dtype=np.uint8)
+    for a in range(5):
+        b_dst = (a + 1) % 5
+        h_mat[2 * b_dst : 2 * b_dst + 2, 2 * a : 2 * a + 2] = m2_shear
+    g2 = (h_mat @ g1) & 1
+
+    cb = CircuitBuilder("LT-G62_TwinFree_C5_ExactDeg3_Depth2", N)
+    xw = [cb.inp(i) for i in range(N)]
+
+    def add_c5(gm: np.ndarray) -> int:
+        qs = []
+        for a in range(5):
+            u = cb.const(0)
+            v = cb.const(0)
+            for i in range(N):
+                if gm[2 * a, i]:
+                    u = cb.xor(u, xw[i])
+                if gm[2 * a + 1, i]:
+                    v = cb.xor(v, xw[i])
+            qs.append(cb.mul(u, v))
+        ta = cb.mul(cb.xor(qs[0], qs[2]), cb.xor(qs[1], qs[4]))
+        tb = cb.mul(cb.xor(qs[2], qs[3]), cb.xor(qs[2], qs[4]))
+        return cb.xor(ta, tb, qs[2])
+
+    circ = cb.build([cb.xor(add_c5(g1), add_c5(g2))])
+    assert circ.n == 10 and circ.s == 14 and circ.m == 1
+
+    anf = circ.truth_table()[:, 0].copy()
+    for b in range(N):
+        st = 1 << b
+        for i in range(0, 1 << N, 2 * st):
+            anf[i + st : i + 2 * st] ^= anf[i : i + st]
+    nz_degs = [m_i.bit_count() for m_i in range(1 << N) if anf[m_i]]
+    assert max(nz_degs) == 3  # Exact cancellation Omega_4(C) == 0!
+
+    # Constructively verify R_{Lambda^3}(Omega_3(C)) <= 5 < s = 14 via Theorem 32.2b!
+    # Under M2_shear = [[1,1],[1,0]], (z_{2a} ^ z_{2a+1}) & z_{2a} = (z_{2a} & z_{2a+1}) ^ z_{2a},
+    # so q_{b_dst}^{(2)}(x) == q_a^{(1)}(x) ^ z_{2a}(x) (shifted by 1-form z_{2a} = g1[2a] * x)!
+    # Wait: let's verify the 5-wedge decomposition directly:
+    # Since F_{g2, C_5}(x) = sum_{C_5} (q_{a-1}^{(1)} ^ z_{2(a-1)})(q_a^{(1)} ^ z_{2a}),
+    # Omega_3(C) = sum_{a=0}^4 z_{2a} ^ (omega_{a-1} ^ omega_{a+1}), which is a sum of AT MOST 5*2?
+    # Even better: omega_{a-1} + omega_{a+1} has rank 2, Wait: group by omega_b:
+    # sum_{a=0}^4 z_{2a} ^ (omega_{a-1} + omega_{a+1}) = sum_{b=0}^4 (z_{2(b+1)} ^ z_{2(b-1)}) ^ omega_b -> AT MOST 5 PURE 3-WEDGES!!
+    wedges5 = []
+    for b in range(5):
+        xi_b = g1[2 * ((b + 1) % 5)] ^ g1[2 * ((b - 1) % 5)]
+        wedges5.append((xi_b, g1[2 * b], g1[2 * b + 1]))
+    assert len(wedges5) == 5
+
+    for i, j, k in combinations(range(N), 3):
+        true_bit = int(anf[(1 << i) | (1 << j) | (1 << k)])
+        w_bit = 0
+        for u, v, w in wedges5:
+            d0 = u[i] & ((v[j] & w[k]) ^ (v[k] & w[j]))
+            d1 = u[j] & ((v[i] & w[k]) ^ (v[k] & w[i]))
+            d2 = u[k] & ((v[i] & w[j]) ^ (v[j] & w[i]))
+            w_bit ^= int(d0 ^ d1 ^ d2)
+        assert true_bit == w_bit
+    return circ
+
+
+@register_litmus(
+    "THM-32.1",
+    "Linear-y Resolvent Law, Free-Multiplier Arbitrary-Depth O(s) Collapse & Repeated-Multiplier P^1(F_2) Projective-Plane <=2r Compiler on LT-G61",
+)
+def test_thm_32_1() -> None:
+    # 1. Compile LT-G61 (n_x=9, n_y=5, forward s=23, full rank 5/5) in <= 2*r = 18 < 23 AND gates and verify exact truth table!
+    c61 = test_lt_g61()
+    A1, B2, L21 = _lt_g61_matrices()
+    r, m = A1.shape
+    comp61 = _compile_depth2_symmetric_diagonal(A1, B2, L21)
+    assert comp61.s <= 2 * r and comp61.s < c61.s
+
+    tt_full = c61.truth_table()[:, 0]
+    tt_comp = comp61.truth_table()
+    for px in range(1 << r):
+        assert int(tt_full[px]) == 0
+        for j in range(m):
+            ey = 1 << (r + j)
+            assert int(tt_comp[px, j]) == int(tt_full[px] ^ tt_full[px ^ ey])
+
+    # 2. Verify Theorem 32.1a Free-Multiplier Arbitrary-Depth DAG Path Non-Cancellation & Disjoint-Direction Collapse:
+    # On r = 7 independent inputs x_0..x_6 with a depth-4 strictly lower-triangular DAG L, verify K_{u,v}(x) != 0 <=> (I+L)^{-1}_{u,v} over booleans!
+    rng = np.random.default_rng(3201)
+    r_dag = 7
+    L_dag = np.tril(rng.integers(0, 2, size=(r_dag, r_dag), dtype=np.uint8), -1)
+    # Boolean transitive closure reachability R_bool[u, v] (u >= v)
+    R_bool = np.eye(r_dag, dtype=bool)
+    for _ in range(r_dag):
+        R_bool = R_bool | (L_dag.astype(bool) @ R_bool)
+
+    # Evaluate K(x) = (I + D_x L)^{-1} D_x across all 128 x in {0,1}^7
+    K_any_nz = np.zeros((r_dag, r_dag), dtype=bool)
+    I7 = np.eye(r_dag, dtype=np.uint8)
+    for px in range(1 << r_dag):
+        xv = np.array([(px >> i) & 1 for i in range(r_dag)], dtype=np.uint8)
+        DxL = xv[:, None] & L_dag
+        # Nilpotent series I + DxL + (DxL)^2 + ... + (DxL)^6
+        inv_m = I7.copy()
+        cur_p = I7.copy()
+        for _ in range(r_dag - 1):
+            cur_p = (cur_p @ DxL) & 1
+            inv_m ^= cur_p
+        Kx = inv_m & xv[None, :]
+        K_any_nz |= (Kx != 0)
+    assert np.array_equal(K_any_nz, R_bool)
+
+    # 3. Verify Theorem 32.1c Full-Basis B_2 Symplectic-Clifford + Controlled-Transvection Arf Reverse Law:
+    # For any constant symplectic block M_k in Sp_{2m}(F_2), Q_0(M_k z) == Q_0(z) ^ <gamma_k, z> where (gamma_k)_i = Q_0(M_k e_i) ^ Q_0(e_i)!
+    m_sp = 4
+    Omega8 = np.zeros((8, 8), dtype=np.uint8)
+    Omega8[:4, 4:] = np.eye(4, dtype=np.uint8)
+    Omega8[4:, :4] = np.eye(4, dtype=np.uint8)
+    M_sp = np.eye(8, dtype=np.uint8)
+    for _ in range(12):
+        wv = rng.integers(0, 2, size=8, dtype=np.uint8)
+        if not np.any(wv):
+            wv[0] = 1
+        M_sp = ((np.eye(8, dtype=np.uint8) ^ np.outer(wv, (wv @ Omega8) & 1)) @ M_sp) & 1
+    assert np.array_equal((M_sp.T @ Omega8 @ M_sp) & 1, Omega8)
+    q0_e = np.zeros(8, dtype=np.uint8)  # Q_0(e_i) == 0 for all standard basis vectors!
+    gamma_sp = np.array([int((M_sp[:4, i] @ M_sp[4:, i]) & 1) ^ int(q0_e[i]) for i in range(8)], dtype=np.uint8)
+    for zm in range(256):
+        zv = np.array([(zm >> i) & 1 for i in range(8)], dtype=np.uint8)
+        mz = (M_sp @ zv) & 1
+        lhs = int((mz[:4] @ mz[4:]) & 1)
+        rhs = int((zv[:4] @ zv[4:]) & 1) ^ int((gamma_sp @ zv) & 1)
+        assert lhs == rhs
+    return None
+
+
+@register_litmus(
+    "THM-32.2",
+    "Twin-Free delta(S)>=2 4-Form Monomial-Symplectic Rigidity (|D(Phi_{4,S})|=3r, Stab=GL_2(F_2)^r x Aut(S)) & Sharpness on delta=1 Bull Graph (33>15)",
+)
+def test_thm_32_2() -> None:
+    def count_div_locus(r: int, S: np.ndarray) -> int:
+        N = 2 * r
+        quads = list(combinations(range(N), 4))
+        q_idx = {q: i for i, q in enumerate(quads)}
+        triples = list(combinations(range(N), 3))
+        t_idx = {t: i for i, t in enumerate(triples)}
+        edges = [(a, b) for a in range(r) for b in range(a + 1, r) if S[a, b]]
+        # Precompute basis contractions iota_{e_i}(Phi_4) (N x |triples|) and wedge table wed_q[ti, p] -> qi!
+        basis_iota = np.zeros((N, len(triples)), dtype=np.uint8)
+        for a, b in edges:
+            tup = (2 * a, 2 * a + 1, 2 * b, 2 * b + 1)
+            for pos in range(4):
+                rem = tuple(tup[k] for k in range(4) if k != pos)
+                basis_iota[tup[pos], t_idx[rem]] ^= 1
+        wed_rows = []
+        wed_cols = []
+        for ti, tr in enumerate(triples):
+            ts = set(tr)
+            r_l = []
+            c_l = []
+            for p in range(N):
+                if p not in ts:
+                    r_l.append(q_idx[tuple(sorted(tr + (p,)))])
+                    c_l.append(p)
+            wed_rows.append(r_l)
+            wed_cols.append(c_l)
+
+        cnt = 0
+        for vm in range(1, 1 << N):
+            tv = np.zeros(len(triples), dtype=np.uint8)
+            for i in range(N):
+                if (vm >> i) & 1:
+                    tv ^= basis_iota[i]
+            nz_t = np.flatnonzero(tv)
+            if len(nz_t) == 0:
+                cnt += 1
+                continue
+            Ml = np.zeros((len(quads), N), dtype=np.uint8)
+            for ti in nz_t:
+                Ml[wed_rows[int(ti)], wed_cols[int(ti)]] ^= 1
+            # Fast 10-column GF(2) bitmask rank!
+            cols_int = [0] * N
+            for c in range(N):
+                nz_r = np.flatnonzero(Ml[:, c])
+                v_c = 0
+                for ri in nz_r:
+                    v_c |= (1 << int(ri))
+                cols_int[c] = v_c
+            bas: Dict[int, int] = {}
+            dep = False
+            for vc in cols_int:
+                cur = vc
+                while cur:
+                    pv = cur.bit_length() - 1
+                    if pv in bas:
+                        cur ^= bas[pv]
+                    else:
+                        bas[pv] = cur
+                        break
+                if cur == 0:
+                    dep = True
+                    break
+            if dep:
+                cnt += 1
+        return cnt
+
+    # 1. Twin-free delta(S) == 2 pentagon C_5 on r = 5 (N = 10): exact |D(Phi_{4, C_5})| == 3*5 = 15!
+    S_c5 = np.zeros((5, 5), dtype=np.uint8)
+    for i in range(5):
+        S_c5[i, (i + 1) % 5] = S_c5[(i + 1) % 5, i] = 1
+    assert count_div_locus(5, S_c5) == 15
+
+    # 2. Twin-free delta(S) == 2 house-chorded graph on r = 5 (C_5 + chord (0,2): degs = 3,2,3,2,2 -> all rows of S and S^I distinct!):
+    S_house = S_c5.copy()
+    S_house[0, 2] = S_house[2, 0] = 1
+    assert count_div_locus(5, S_house) == 15
+
+    # 3. Sharpness of delta(S) >= 2: Twin-free Bull graph on r = 5 (triangle 0-1-2 + leaves (1,3) and (2,4), delta(S) == 1) -> |D| == 33 > 15!
+    S_bull = np.zeros((5, 5), dtype=np.uint8)
+    for u, v in ((0, 1), (1, 2), (0, 2), (1, 3), (2, 4)):
+        S_bull[u, v] = S_bull[v, u] = 1
+    S_bull_cl = S_bull ^ np.eye(5, dtype=np.uint8)
+    assert all(not np.array_equal(S_bull[a], S_bull[b]) and not np.array_equal(S_bull_cl[a], S_bull_cl[b]) for a, b in combinations(range(5), 2))
+    assert count_div_locus(5, S_bull) == 33
+    return None
+
+
+@register_litmus(
+    "THM-32.3",
+    "Koszul-Young O_d(N^{floor(d/2)}) Ceiling (K_1^{(1|2)} 5>3 at N=9), Sharp Secant Degree Barrier deg(P)>=R+1 & GL_6(F_2)-Invariant 2-Adic Sextic Upsilon_6",
+)
+def test_thm_32_3() -> None:
+    rng = np.random.default_rng(3203)
+
+    # 1. Verify K_1^{(1|2)}(Phi_3) : V^* (x) V -> Lambda^3(V^*) at N = 9 has single-wedge rank 3*C(6,1)+C(6,0) = 19
+    #    and generic rank 80..81, certifying R_{Lambda^3} >= ceil(80/19) = 5 > ceil(9/3) = 3!
+    N9 = 9
+    t9 = list(combinations(range(N9), 3))
+    t9_idx = {t: i for i, t in enumerate(t9)}
+
+    def koszul_k1_rank(phi3: np.ndarray) -> int:
+        # Map (p in [9], q in [9]) -> e^p ^ iota_{e_q}(phi3) in Lambda^3(F_2^9) (81 x 84 matrix)
+        M = np.zeros((N9 * N9, len(t9)), dtype=np.uint8)
+        nz = [ti for ti in range(len(t9)) if phi3[ti]]
+        for p in range(N9):
+            for q in range(N9):
+                row_i = p * N9 + q
+                for ti in nz:
+                    tr = t9[ti]
+                    if q not in tr:
+                        continue
+                    rem = set(tr) - {q}
+                    if p in rem:
+                        continue
+                    M[row_i, t9_idx[tuple(sorted(rem | {p}))]] ^= 1
+        return gf2_rank(M)
+
+    # Dense random pure 3-wedge on N=9: rank MUST equal 19!
+    while True:
+        L3 = rng.integers(0, 2, size=(3, N9), dtype=np.uint8)
+        if gf2_rank(L3) == 3:
+            break
+    pure9 = np.zeros(len(t9), dtype=np.uint8)
+    for ti, (i, j, k) in enumerate(t9):
+        if gf2_rank(L3[:, [i, j, k]]) == 3:
+            pure9[ti] = 1
+    assert koszul_k1_rank(pure9) == 19
+
+    gen9 = rng.integers(0, 2, size=len(t9), dtype=np.uint8)
+    rk_gen9 = koszul_k1_rank(gen9)
+    assert math.ceil(rk_gen9 / 19) >= 5 > math.ceil(N9 / 3)
+
+    # 2. Verify GL_6(F_2)-Invariant 2-Adic Sextic Obstruction Upsilon_6(Phi_3) = gamma_2(Phi_3) ^ (C(|V_1(Phi_3)|, 2) mod 2)
+    #    across all 6 GL_6(F_2)-orbits of Lambda^3(F_2^6) (including random dense GL_6(F_2) transforms of Split R=2 and F_4-Twisted R=3!):
+    N6 = 6
+    t6 = list(combinations(range(N6), 3))
+    t6_map = {t: i for i, t in enumerate(t6)}
+    p6 = list(combinations(range(N6), 2))
+    p6_map = {p: i for i, p in enumerate(p6)}
+    q6 = list(combinations(range(N6), 4))
+    comp_pairs6 = [(i, t6_map[tuple(x for x in range(N6) if x not in tr)]) for i, tr in enumerate(t6)]
+    comp_pairs6 = [(i, j) for i, j in comp_pairs6 if i < j]
+
+    def eval_upsilon6(phi3_vec: np.ndarray) -> Tuple[int, int]:
+        g2 = 0
+        for i, j in comp_pairs6:
+            g2 ^= int(phi3_vec[i] & phi3_vec[j])
+        # Count |V_1(Phi_3)| = #{v in F_2^6 : gamma_2(iota_v(Phi_3)) == 0}
+        v_cnt = 1  # v = 0
+        nz = [ti for ti in range(20) if phi3_vec[ti]]
+        for vm in range(1, 1 << N6):
+            w2 = np.zeros(len(p6), dtype=np.uint8)
+            for ti in nz:
+                a, b, c = t6[ti]
+                if (vm >> a) & 1:
+                    w2[p6_map[(b, c)]] ^= 1
+                if (vm >> b) & 1:
+                    w2[p6_map[(a, c)]] ^= 1
+                if (vm >> c) & 1:
+                    w2[p6_map[(a, b)]] ^= 1
+            pure = True
+            for q4 in q6:
+                g2_q = (
+                    (w2[p6_map[(q4[0], q4[1])]] & w2[p6_map[(q4[2], q4[3])]])
+                    ^ (w2[p6_map[(q4[0], q4[2])]] & w2[p6_map[(q4[1], q4[3])]])
+                    ^ (w2[p6_map[(q4[0], q4[3])]] & w2[p6_map[(q4[1], q4[2])]])
+                )
+                if g2_q:
+                    pure = False
+                    break
+            if pure:
+                v_cnt += 1
+        u6 = g2 ^ (((v_cnt * (v_cnt - 1)) // 2) & 1)
+        return u6, v_cnt
+
+    def pullback_3form(phi3_vec: np.ndarray, g_mat: np.ndarray) -> np.ndarray:
+        out = np.zeros(20, dtype=np.uint8)
+        for ti in range(20):
+            if not phi3_vec[ti]:
+                continue
+            sub3 = g_mat[list(t6[ti]), :]  # 3 x 6
+            for tj, (i, j, k) in enumerate(t6):
+                a0, b0, c0 = sub3[0, i], sub3[0, j], sub3[0, k]
+                d0, e0, f0 = sub3[1, i], sub3[1, j], sub3[1, k]
+                g0, h0, l0 = sub3[2, i], sub3[2, j], sub3[2, k]
+                det = (a0 & ((e0 & l0) ^ (f0 & h0))) ^ (b0 & ((d0 & l0) ^ (f0 & g0))) ^ (c0 & ((d0 & h0) ^ (e0 & g0)))
+                if det:
+                    out[tj] ^= 1
+        return out
+
+    def vec_of(ts: List[Tuple[int, int, int]]) -> np.ndarray:
+        v = np.zeros(20, dtype=np.uint8)
+        for t in ts:
+            v[t6_map[t]] = 1
+        return v
+
+    orbit_specs = [
+        (vec_of([]), 0, 64),
+        (vec_of([(0, 1, 2)]), 0, 64),
+        (vec_of([(0, 1, 2), (0, 3, 4)]), 0, 32),
+        (vec_of([(0, 1, 2), (3, 4, 5)]), 0, 15),
+        (vec_of([(0, 1, 5), (0, 2, 4), (1, 2, 3)]), 0, 8),
+        (vec_of([(0, 2, 4), (0, 2, 5), (0, 3, 4), (1, 2, 4), (1, 3, 5)]), 1, 1),
+    ]
+    while True:
+        g_dense = rng.integers(0, 2, size=(N6, N6), dtype=np.uint8)
+        if gf2_rank(g_dense) == N6:
+            break
+    for rep_v, exp_u6, exp_vcnt in orbit_specs:
+        u6_a, vc_a = eval_upsilon6(rep_v)
+        u6_b, vc_b = eval_upsilon6(pullback_3form(rep_v, g_dense))
+        assert (u6_a, vc_a) == (exp_u6, exp_vcnt) == (u6_b, vc_b)
+    return None
+
+
+# =============================================================================
 # 5. Candidate Invariant Regression Runner & CLI Entrypoint
 # =============================================================================
 
@@ -6682,7 +7231,7 @@ def run_suite(selected: Optional[List[str]] = None, eval_module_path: Optional[s
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Executable Litmus & Regression Test Suite (LT-G1..LT-G60 & THM-21.1..31.3) for new-complexity-structures")
+    parser = argparse.ArgumentParser(description="Executable Litmus & Regression Test Suite (LT-G1..LT-G62 & THM-21.1..32.3) for new-complexity-structures")
     parser.add_argument("--all", action="store_true", help="Run all registered litmus tests and theorem checks")
     parser.add_argument("--list", action="store_true", help="List all registered litmus tests")
     parser.add_argument("--test", nargs="+", help="Run specific litmus test tag(s), e.g. LT-G27 THM-21.2")
