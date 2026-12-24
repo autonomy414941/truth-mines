@@ -1,7 +1,6 @@
 module
 
 public import TruthMines.Core.Geometry.Hodge.HKR.EnvelopeCoefficientSquare
-public import Mathlib.CategoryTheory.Preadditive.Injective.Preserves
 
 /-! # Exact passage from affine-envelope module diagrams to actual geometric sheaves
 
@@ -82,11 +81,5 @@ instance : (geometricEnvelopeSheafification f).Additive :=
 
 instance : (geometricEnvelopeSections f).Additive :=
   (geometricEnvelopeSheafificationAdj f).right_adjoint_additive
-
-/-- Ordinary sheaf-injective coefficients become injective affine-envelope
-presheaves. This does not assert exactness of the section functor. -/
-instance : (geometricEnvelopeSections f).PreservesInjectiveObjects :=
-  Functor.preservesInjectiveObjects_of_adjunction_of_preservesMonomorphisms
-    (geometricEnvelopeSheafificationAdj f)
 
 end TruthMines.Core.Geometry.Hodge.Hochschild.GlobalHKR

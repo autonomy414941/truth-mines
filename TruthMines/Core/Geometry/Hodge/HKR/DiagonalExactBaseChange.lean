@@ -37,28 +37,6 @@ theorem coefficientStalkMap_id {X : TopCat.{u}} {R S : X.Sheaf CommRingCat.{u}}
   rw [Functor.map_comp, Category.assoc, stalkPushforward.id, ← Functor.map_comp]
   simp
 
-/-- The flat base change from the tensor envelope to the actual
-diagonal germs is exact even for non-quasi-coherent modules. -/
-theorem geometricEnvelopeScalarExtension_exact {X S : Scheme.{u}} (R : CommRingCat.{u})
-    (e : Spec R ≅ S) (f : X ⟶ S) :
-    (coefficientPullback (𝟙 (X : TopCat)) (scalarMapOverId (envelopeToDiagonalGerms f))).PreservesHomology := by
-  apply flatModulePullback_preservesHomology
-  intro x
-  rw [coefficientStalkMap_id]
-  exact (geometricEnvelope_stalk_flat_epi R e f x).1
-
-/-- Restricting from a scheme to its inverse-image structure ring
-is an exact functor on all module sheaves. -/
-theorem inverseImageGermPullback_exact {X Y : Scheme.{u}} (s : X ⟶ Y) :
-    (coefficientPullback s.base
-      ((TopCat.Sheaf.pullbackPushforwardAdjunction CommRingCat s.base).unit.app Y.sheaf)).PreservesHomology := by
-  apply flatModulePullback_preservesHomology
-  intro x
-  change ((stalkFunctor CommRingCat (s x)).map _ ≫
-    stalkPushforward CommRingCat s.base (inverseImageStructureRing s).obj x).hom.Flat
-  rw [← inverseImageStructureRingStalkIso_hom]
-  exact RingHom.Flat.of_bijective ((inverseImageStructureRingStalkIso s x).commRingCatIsoToRingEquiv.bijective)
-
 local instance modulesHasExt {X : TopCat.{u}} (R : X.Sheaf CommRingCat.{u}) :
     HasExt.{u} (ringModules R) := IsGrothendieckAbelian.hasExt _
 
