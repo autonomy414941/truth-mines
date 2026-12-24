@@ -731,7 +731,31 @@ one-variable Laplace transforms.
   Osterwalder and Schrader, *Axioms for Euclidean Green's Functions II*,
   Commun. Math. Phys. **42** (1975), 281--305, Section 4.
 
-Locality and clustering from the primitive Euclidean hypotheses remain
-separate steps. This is the classical analytic reconstruction stage;
-it does not construct Yang–Mills continuum data or prove a physical
-mass gap.
+* [SchwingerSpatialTranslation](SchwingerSpatialTranslation.lean) constructs
+  the genuine unitary action of a spatial displacement on the original
+  reflected OS Hilbert space: translation preserves the positive-word
+  chamber and its reflected Gram, and the existing dense Gram extension
+  gives a surjective isometry. This action commutes with the actual
+  time semigroup, including its complex and imaginary boundary.
+  [SchwingerSpatialCluster](SchwingerSpatialCluster.lean) states E4 on
+  the primitive collision-flat reflected tests, identifies it with the
+  true Euclidean Gram coefficients and extends the cluster limit to
+  weak mixing on **all** original Hilbert vectors by uniform isometry.
+* [NativeSpatialPackets](Wightman/EuclideanAnalytic/BochnerTube/NativeSpatialPackets.lean)
+  transports the same spatial action through normalized positive masks,
+  actual real packets, their Hilbert-valued holomorphic continuation,
+  regulated Minkowski points and full Schwartz Bochner integrals.
+  [ClusterBoundary](Wightman/EuclideanAnalytic/BochnerTube/ClusterBoundary.lean)
+  proves `primitive_OS_wightman_cluster`: corrected Euclidean E4
+  implies the genuine distributional cluster condition at all spacelike
+  displacements, for arbitrary full Schwartz tests. Strong word limits
+  identify the actual translated vectors before taking the large-distance
+  limit; no interchange of a Wick cutoff and the large translation is
+  asserted. Proper Lorentz covariance and the actual spacelike-to-spatial
+  boost extend the resulting spatial identity to every spacelike
+  direction. This is the cluster step of the classical
+  Osterwalder–Schrader reconstruction (OS I E4 and OS II).
+
+Locality from primitive Euclidean permutation symmetry (E3) remains
+a separate step. This is the classical reconstruction stage; it does
+not construct Yang–Mills continuum data or prove a physical mass gap.
