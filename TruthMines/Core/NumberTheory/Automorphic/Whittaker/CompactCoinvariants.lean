@@ -18,6 +18,22 @@ set_option autoImplicit false
 
 namespace TruthMines.Core.NumberTheory.Automorphic.Whittaker
 
+open Filter Representation in
+/-- Eventually invariant evaluations eventually kill the coinvariant kernel. -/
+theorem eventually_zero_of_mem_coinvariant_ker {A G V : Type*}
+    [Group G] [AddCommGroup V] [Module ℂ V]
+    (l : Filter A) (ρ : Representation ℂ G V) (f : A → V →ₗ[ℂ] ℂ)
+    (h : ∀ g v, ∀ᶠ a in l, f a (ρ g v) = f a v)
+    {v : V} (hv : v ∈ Coinvariants.ker ρ) : ∀ᶠ a in l, f a v = 0 := by
+  refine Submodule.span_induction (p := fun w _ => ∀ᶠ a in l, f a w = 0) ?_ ?_ ?_ ?_ hv
+  · rintro _ ⟨⟨g,w⟩,rfl⟩
+    exact (h g w).mono fun a ha => by rw [map_sub, ha, sub_self]
+  · exact Eventually.of_forall fun a => (f a).map_zero
+  · intro x y _ _ hx hy
+    exact (hx.and hy).mono fun a ha => by rw [map_add, ha.1, ha.2, add_zero]
+  · intro c x _ hx
+    exact hx.mono fun a ha => by rw [map_smul, ha, smul_zero]
+
 section
 
 namespace CompactAveraging

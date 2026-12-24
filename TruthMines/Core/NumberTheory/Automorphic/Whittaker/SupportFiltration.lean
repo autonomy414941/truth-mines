@@ -197,10 +197,9 @@ theorem flagScore_smul (u : U) (q : X) : flagScore (u • q) = flagScore q := by
 
 def scoreAtLeast (r : ℕ) : Set X := {q | r ≤ flagScore q}
 
-theorem flagSupport_inter_cell_isCompact (r : ℕ) (f : Vπ)
-    (hf : flagSupport v α f ⊆ scoreAtLeast v r) (w : W)
-    (hw : permutationScore w = r) :
-    IsCompact ((Subtype.val : ↥(flagCell (F := Fv) w) → X) ⁻¹' flagSupport v α f) := by
+theorem compact_support_inter_cell (r : ℕ) {S : Set X} (hS : IsCompact S)
+    (hf : S ⊆ scoreAtLeast v r) (w : W) (hw : permutationScore w = r) :
+    IsCompact ((Subtype.val : ↥(flagCell (F := Fv) w) → X) ⁻¹' S) := by
   rw [Subtype.isCompact_iff,Set.image_preimage_eq_inter_range,Subtype.range_coe]
   let D : Set X := ⋂ a : P, {q | flagRank q a.1.val a.2.val ≤ southwestPermCount w a.1.val a.2.val}
   have hD : IsClosed D := by
@@ -211,7 +210,7 @@ theorem flagSupport_inter_cell_isCompact (r : ℕ) (f : Vπ)
         {q | southwestPermCount w a.1.val a.2.val + 1 ≤ flagRank q a.1.val a.2.val} := by
       ext q; simp
     rw [he]; exact flagRank_open_superlevel _ _ _
-  have he : flagSupport v α f ∩ flagCell (F := Fv) w = flagSupport v α f ∩ D := by
+  have he : S ∩ flagCell (F := Fv) w = S ∩ D := by
     ext q
     constructor
     · rintro ⟨hs,hc⟩
@@ -224,8 +223,7 @@ theorem flagSupport_inter_cell_isCompact (r : ℕ) (f : Vπ)
           ⟨a,Finset.mem_univ _,lt_of_not_ge hne⟩
       exact (not_lt_of_ge (hf hs)) (hw ▸ hlt)
   rw [he]
-  exact (flagSupport_isCompact v α f).inter_right hD
-
+  exact hS.inter_right hD
 
 private theorem eval_zero_of_span_translates (ψ : U →* ℂˣ) (J : Subgroup U) (f z : Vπ)
     (hz : z ∈ Submodule.span ℂ (Set.range fun u : J => (twistedSeries v α ψ) u.val f)) (g : Gv)
@@ -239,19 +237,22 @@ private theorem eval_zero_of_span_translates (ψ : U →* ℂˣ) (J : Subgroup U
     rw [twistedSeries_value,hf u,mul_zero]
   exact hker hz
 
-/-- One complete rank-filtration step. The resulting vector has the
-same genuine twisted coinvariant class, with every cell at the old level
-removed in one compact average. -/
-theorem exists_higher_supported (ψ : U →* ℂˣ) (hψ : SmoothGeneric ψ) (r : ℕ) (hr : r < reverseScore n)
-    (f : Vπ) (hf : flagSupport v α f ⊆ scoreAtLeast v r) :
-    ∃ z : Vπ, Coinvariants.mk (twistedSeries v α ψ) z = Coinvariants.mk (twistedSeries v α ψ) f ∧
-      flagSupport v α z ⊆ scoreAtLeast v (r+1) := by
+/-- One compact averaging level covers the relevant part of a flag cell
+and contains a stabilizer with nontrivial character. -/
+abbrev levelCoversFlagCell (ψ : U →* ℂˣ) (S : Set X) (w : W) (m : ℕ) : Prop :=
+  (∀ q : ↥(flagCell (F := Fv) w), q.val ∈ S →
+    ∃ u : U, u ∈ unipotentLevel v m ∧ u • cellBase (F := Fv) w = q) ∧
+  ∃ u : U, u ∈ unipotentLevel v m ∧ ψ u ≠ 1 ∧
+    Gn.perm Fv w * u.val * (Gn.perm Fv w)⁻¹ ∈ upperBorel (F := Fv) n
+
+/-- One level works for every vector whose flag support is contained in
+the same compact set at the indicated rank. -/
+theorem exists_level_covering_compact_support (ψ : U →* ℂˣ) (hψ : SmoothGeneric ψ)
+    (r : ℕ) (hr : r < reverseScore n) {S : Set X} (hS : IsCompact S)
+    (hf : S ⊆ scoreAtLeast v r) :
+    ∃ M : ℕ, ∀ w : W, permutationScore w = r → levelCoversFlagCell v ψ S w M := by
   classical
-  let coverCell (w : W) (m : ℕ) : Prop :=
-    (∀ q : ↥(flagCell (F := Fv) w), q.val ∈ flagSupport v α f →
-      ∃ u : U, u ∈ unipotentLevel v m ∧ u • cellBase (F := Fv) w = q) ∧
-    ∃ u : U, u ∈ unipotentLevel v m ∧ ψ u ≠ 1 ∧
-      Gn.perm Fv w * u.val * (Gn.perm Fv w)⁻¹ ∈ upperBorel (F := Fv) n
+  let coverCell (w : W) (m : ℕ) := levelCoversFlagCell v ψ S w m
   have hcover (w : W) : ∃ m, permutationScore w = r → coverCell w m := by
     by_cases hw : permutationScore w = r
     · have hne : w ≠ L := by
@@ -259,7 +260,7 @@ theorem exists_higher_supported (ψ : U →* ℂˣ) (hψ : SmoothGeneric ψ) (r 
         subst w
         exact (ne_of_gt hr) hw
       obtain ⟨i,hi⟩ := exists_stage_of_compactCell v w
-        (flagSupport_inter_cell_isCompact v α r f hf w hw)
+        (compact_support_inter_cell v r hS hf w hw)
       obtain ⟨u,hu,huc⟩ := exists_generic_stabilizer_nonlongest ψ hψ w hne
       obtain ⟨j,hj⟩ := (eventually_mem_unipotentLevel v u).exists
       exact ⟨max i j,fun _ => ⟨fun q hq => by
@@ -269,11 +270,24 @@ theorem exists_higher_supported (ψ : U →* ℂˣ) (hψ : SmoothGeneric ψ) (r 
     · exact ⟨0,fun he => (hw he).elim⟩
   choose m hm using hcover
   let M := Finset.univ.sup m
-  let J : Subgroup U := (unipotentLevel v M).toSubgroup
   have hM (w : W) : m w ≤ M := Finset.le_sup (Finset.mem_univ w)
-  obtain ⟨z,hspan,hmk,hfix⟩ := exists_compact_average (G := U) (V := Vπ) (twistedSeries v α ψ) (twistedSeries_smooth v α ψ hψ.1) J
-    (unipotentLevel_isCompact v M) f
-  refine ⟨z,hmk,?_⟩
+  refine ⟨M,fun w hw => ?_⟩
+  obtain ⟨hc,u,hu,hn,hconj⟩ := hm w hw
+  refine ⟨fun q hq => ?_,u,unipotentLevel_monotone v (hM w) hu,hn,hconj⟩
+  obtain ⟨t,ht,he⟩ := hc q hq
+  exact ⟨t,unipotentLevel_monotone v (hM w) ht,he⟩
+
+/-- The fixed average raises flag support uniformly for every vector
+in the same compact support bound and at the same chosen level. -/
+theorem higher_support_of_fixed_span (ψ : U →* ℂˣ)
+    (r M : ℕ) {S : Set X} (hS : S ⊆ scoreAtLeast v r)
+    (hCover : ∀ w : W, permutationScore w = r → levelCoversFlagCell v ψ S w M)
+    (f z : Vπ) (hf : flagSupport v α f ⊆ S)
+    (hspan : z ∈ Submodule.span ℂ (Set.range fun u : (unipotentLevel v M).toSubgroup =>
+      (twistedSeries v α ψ) u.val f))
+    (hfix : ∀ u : (unipotentLevel v M).toSubgroup, (twistedSeries v α ψ) u.val z = z) :
+    flagSupport v α z ⊆ scoreAtLeast v (r+1) := by
+  let J : Subgroup U := (unipotentLevel v M).toSubgroup
   intro q hq
   obtain ⟨g,rfl⟩ := leftFlag_surjective q
   have hz : value v α (g) (z) ≠ 0 := (leftFlag_mem_flagSupport v α z g).mp hq
@@ -283,7 +297,7 @@ theorem exists_higher_supported (ψ : U →* ℂˣ) (hψ : SmoothGeneric ψ) (r 
     apply eval_zero_of_span_translates v α ψ J f z hspan g
     intro t
     by_contra hn
-    have hge := hf ((leftFlag_mem_flagSupport v α f _).mpr hn)
+    have hge := hS (hf ((leftFlag_mem_flagSupport v α f _).mpr hn))
     have hqeq : leftFlag (g * (t.val : U).val) = (t.val : U)⁻¹ • leftFlag g := by
       rw [upperUnipotent_smul_leftFlag,Subgroup.coe_inv,inv_inv]
     change r ≤ flagScore (leftFlag (g * (t.val : U).val)) at hge
@@ -294,8 +308,7 @@ theorem exists_higher_supported (ψ : U →* ℂˣ) (hψ : SmoothGeneric ψ) (r 
   have heq : flagScore (leftFlag g) = r := by omega
   obtain ⟨w,hw⟩ := flagCell_cover (leftFlag g)
   have hs : permutationScore w = r := (flagScore_of_mem_cell v w hw).symm.trans heq
-  obtain ⟨hcell,u,hu,hne,hconj⟩ := hm w hs
-  have huM : u ∈ J := unipotentLevel_monotone v (hM w) hu
+  obtain ⟨hcell,u,huM,hne,hconj⟩ := hCover w hs
   let q : ↥(flagCell (F := Fv) w) := ⟨leftFlag g,hw⟩
   have hqJ : ∃ t : J, t.val • cellBase (F := Fv) w = q := by
     by_contra hnot
@@ -309,8 +322,8 @@ theorem exists_higher_supported (ψ : U →* ℂˣ) (hψ : SmoothGeneric ψ) (r 
       rw [hqeq]
       exact smul_mem_flagCell w _ hw
     let q' : ↥(flagCell (F := Fv) w) := ⟨_,hw'⟩
-    obtain ⟨b,hb,hab⟩ := hcell q' ((leftFlag_mem_flagSupport v α f _).mpr hne')
-    let b' : J := ⟨b,unipotentLevel_monotone v (hM w) hb⟩
+    obtain ⟨b,hb,hab⟩ := hcell q' (hf ((leftFlag_mem_flagSupport v α f _).mpr hne'))
+    let b' : J := ⟨b,hb⟩
     have hqq : (a.val : U)⁻¹ • q = q' := Subtype.ext hqeq.symm
     apply hnot
     refine ⟨a*b',?_⟩
@@ -329,6 +342,21 @@ theorem exists_higher_supported (ψ : U →* ℂˣ) (hψ : SmoothGeneric ψ) (r 
     rw [upperUnipotent_smul_leftFlag] at hh
     exact hh
   exact (value_ne_zero_iff_leftFlag_eq v α z hflag).mpr hz hout
+
+/-- One complete rank-filtration step. The resulting vector has the
+same genuine twisted coinvariant class, with every cell at the old level
+removed in one compact average. -/
+theorem exists_higher_supported (ψ : U →* ℂˣ) (hψ : SmoothGeneric ψ) (r : ℕ) (hr : r < reverseScore n)
+    (f : Vπ) (hf : flagSupport v α f ⊆ scoreAtLeast v r) :
+    ∃ z : Vπ, Coinvariants.mk (twistedSeries v α ψ) z = Coinvariants.mk (twistedSeries v α ψ) f ∧
+      flagSupport v α z ⊆ scoreAtLeast v (r+1) := by
+  classical
+  obtain ⟨M,hCover⟩ := exists_level_covering_compact_support v ψ hψ r hr
+    (flagSupport_isCompact v α f) hf
+  let J : Subgroup U := (unipotentLevel v M).toSubgroup
+  obtain ⟨z,hspan,hmk,hfix⟩ := exists_compact_average (G := U) (V := Vπ) (twistedSeries v α ψ) (twistedSeries_smooth v α ψ hψ.1) J
+    (unipotentLevel_isCompact v M) f
+  exact ⟨z,hmk,higher_support_of_fixed_span v α ψ r M hf hCover f z (Subset.rfl) hspan hfix⟩
 
 /-- Every twisted coinvariant class has a representative supported in the
 actual open Bruhat cell. -/

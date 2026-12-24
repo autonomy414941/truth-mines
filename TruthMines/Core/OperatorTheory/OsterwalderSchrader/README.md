@@ -1,6 +1,6 @@
 # Osterwalder–Schrader quantization
 
-This module formalizes classical operator quantization, not the Yang–Mills mass gap or continuum Wightman reconstruction. It belongs to the approved `yang-mills-gauge-qft` foundation track.
+This module formalizes classical operator quantization, not the construction of a Yang–Mills continuum limit or its mass gap. It belongs to the approved `yang-mills-gauge-qft` foundation track.
 
 * `Completion` equips a type copy of a complex module with the seminorm given by a Mathlib positive semidefinite Hermitian form, then completes it. The canonical linear map is dense and its kernel consists exactly of null vectors.
 * `BoundedOrbit` proves that a symmetric operator on a possibly nonseparated pre-Hilbert space whose forward orbits are individually bounded is contractive, with no continuity or operator bound assumed.
@@ -183,3 +183,47 @@ supplies the actual finite-volume transfer, vacuum and integrals.
 ### Observation on only part of real time
 
 [WickTwoConstants](WickTwoConstants.lean) proves the two-constants estimate with the actual product Cauchy harmonic measure: if the real-time error is bounded by ε on a measurable patch of mass p and by M off it, the error inside the tube is at most εᵖM¹⁻ᵖ. The [Wilson application](../../../YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/PartialTimeReconstruction.md) identifies all original positive-gap measurements and the unique unitary matching the vacuum, transfer and every compressed field from almost-everywhere agreement on any set of positive Lebesgue measure for each ordered field word.
+
+
+## Scalar Wightman reconstruction (relativistic distributions to fields)
+
+[Wightman/Reconstruction.lean](Wightman/Reconstruction.lean) proves the
+classical neutral scalar reconstruction theorem of A. S. Wightman,
+[Quantum Field Theory in Terms of Vacuum Expectation Values,
+Phys. Rev. 101 (1956), 860–866](https://doi.org/10.1103/PhysRev.101.860).
+The standard spacelike cluster axiom supplies the uniqueness of the vacuum.
+The inputs are the actual tempered distributions on the full (4n)-dimensional
+Mathlib Schwartz spaces; normalization, Hermiticity, simultaneous Poincaré
+covariance, Wightman positivity, adjacent spacelike locality, the full
+suffix-translation momentum cone condition and spacelike clustering are
+stated on these distributions.
+
+The proof reuses the existing full Schwinger test operations,
+[Completion](Completion.lean) and [CyclicGram](CyclicGram.lean).
+It constructs the radical-invariant common dense domain, with no boundedness
+assumption on the fields. Separated Schwartz test products determine all
+tempered distributions by compact convolution and smooth cutoff limits
+([TensorDensity](Wightman/TensorDensity.lean)); consequently the vacuum is
+cyclic for the ordinary single-argument smeared fields. The test maps are
+complex-linear, and jointly smeared word vectors are continuous in the full
+Schwartz topology. [SchwartzIntegration](SchwartzIntegration/) supplies the
+finite weighted-jet Bochner interchange, cutoff and separability arguments
+needed here. The Poincaré action on the completed Hilbert space is strongly
+continuous, and locality holds on the actual invariant domain.
+[The spectrum theorem](Wightman/Spectrum.lean) tests actual Hilbert translations
+against the four-dimensional Fourier transform of every Schwartz function
+supported outside the closed Minkowski forward cone. This is the
+partial-momentum test convention (suffix momenta). The finite Schwartz
+seminorm growth estimates prove integrability of every full distribution
+spectral pairing, not just elementary products. The normalization of
+the Fourier transform by $2\pi$ and its spatial sign convention leave
+the forward cone unchanged. The assertion is not merely positivity of
+the time generator. Spacelike clustering implies
+the unique translation-invariant vacuum ray, and matching Gram matrices
+and dense polynomial ranges give the unique cyclic unitary identification.
+
+This is the distribution-to-field part of the relativistic reconstruction
+chain. It neither assumes nor proves the separate corrected OS II
+analytic continuation and boundary-value theorem from Euclidean Schwinger
+distributions, nor existence of a nontrivial Wilson scaling limit or a
+physical Yang–Mills mass gap.

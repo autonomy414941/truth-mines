@@ -85,7 +85,8 @@ theorem swap_lt_iff (h : IsSimpleRoot i j) (a b : Fin n) :
         · rw [Equiv.swap_apply_of_ne_of_ne hai haj, Equiv.swap_apply_of_ne_of_ne hbi hbj]
           simp [Prod.mk.injEq, hai, haj]
 
-private theorem swapPair_mem_erase (h : IsSimpleRoot i j) (p : Fin n × Fin n) :
+/-- Adjacent reflection reindexes the positive roots other than its simple root. -/
+theorem swapPair_mem_erase (h : IsSimpleRoot i j) (p : Fin n × Fin n) :
     (Equiv.swap i j p.1, Equiv.swap i j p.2) ∈ (positiveRootPairs n).erase (i,j) ↔
       p ∈ (positiveRootPairs n).erase (i,j) := by
   rcases p with ⟨a,b⟩

@@ -882,3 +882,47 @@ injective resolutions. This is the additive decomposition of
 [Weibel, Proposition 1.3 and Corollary 1.4](https://sites.math.rutgers.edu/~weibel/archive/papers-dir/hodge%2Bhc.pdf).
 No comparison with underlying abelian-sheaf hypercohomology, derived
 diagonal pullback, cyclic operations, or Todd-twisted products is asserted.
+
+### Global cohomological HKR from the geometric diagonal
+
+[GlobalHochschildExtDecomposition.lean](HKR/GlobalHochschildExtDecomposition.lean)
+proves the exterior-Ext form of global Hochschild–Kostant–Rosenberg.
+For a smooth, separated, quasi-compact scheme over a characteristic-zero
+field, every module sheaf `M` (not necessarily quasi-coherent), and every
+natural degree `i`, `GlobalHKR.geometricDiagonalExtDecomposition` gives
+
+$$
+\operatorname{Ext}_{X\times_k X}^i(\Delta_*\mathcal O_X,\Delta_*M)
+\simeq
+\bigoplus_{q=0}^{d}\operatorname{Ext}_X^{i-q}(\Omega^q_{X/k},M).
+$$
+
+Both sides are ordinary Ext of sheaves of modules. The finite bound is
+obtained from quasi-compactness, and negative degrees are zero.
+The proof identifies the stalks of the inverse-image envelope with actual
+localizations at the diagonal prime. On the affine site it takes a projective
+resolution of the diagonal module in the presheaf category and compares
+that resolution with the two-sided bar. The bar terms are proved projective
+after evaluation on each chart, not as presheaves. An injective resolution
+of the coefficients then computes derived Hom before the global exterior
+splitting. Sheafification need not preserve projectivity.
+
+This is the additive exterior-Ext formulation of the decomposition in
+[Yekutieli, *The Continuous Hochschild Cochain Complex of a Scheme*,
+Corollary 2.9 and Theorem 4.5](https://arxiv.org/abs/math/0111094). The explicit identification of
+the summands with cohomology of polyvector fields tensored with `M`
+and coefficient naturality are provided by the following companion theorem.
+
+[GeometricGlobalHKR.lean](HKR/GeometricGlobalHKR.lean) proves the
+characteristic-zero field form of [Yekutieli, Corollary 4.7](https://arxiv.org/html/math/0111094v1#S4).
+`GlobalHKR.geometricGlobalHKR` identifies the summand of exterior
+degree `q` with ordinary sheaf cohomology
+\(H^{i-q}(X,(\Omega^q_{X/k})^\vee\otimes_{\mathcal O_X}M)\).
+The dual is taken after forming the geometric exterior power, and the
+tensor product is a tensor product of sheaves, not of their global sections.
+`geometricGlobalHKR_postcomp` proves naturality for every coefficient map:
+postcomposition with its diagonal pushforward induces the ordinary
+derived-sections map of the tensor with that coefficient map.
+No quasi-coherence, chosen global frame, or invertibility of the
+coefficient map is required. Neither theorem asserts a cup-product,
+Gerstenhaber-bracket, or Todd-corrected comparison.

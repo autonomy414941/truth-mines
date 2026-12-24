@@ -1,0 +1,576 @@
+module
+
+public import Mathlib.Analysis.CStarAlgebra.CStarMatrix
+public import Mathlib.Analysis.CStarAlgebra.Hom
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Mathlib.Data.Matrix.Composition
+public import Mathlib.LinearAlgebra.Matrix.Block
+public import Mathlib.LinearAlgebra.Matrix.Reindex
+public import Mathlib.Topology.Connected.PathConnected
+
+import Mathlib.Topology.Algebra.Star.Unitary
+import Mathlib.Topology.Instances.Matrix
+
+/-!
+# Matrix algebras, block sums, and rotations
+
+Basic matrix infrastructure over complex (unital and non-unital) C*-algebras for `K₀` and `K₁`:
+
+* `Mat n A := Matrix (Fin n) (Fin n) A`, paired with Mathlib's `CStarMatrix.ofMatrixStarAlgEquiv`
+  and `CStarMatrix.ofMatrixL` where C*-algebra norms or functional calculus are needed.
+* Block-diagonal direct sum `diagSum`, stabilization embeddings `unitaryEmbed`, size casts
+  `castMat`, entrywise functoriality `mapMat` / `mapMatNU`, and block flattening `matMulEquiv`.
+* Rotation path `rotPath n t` in `unitary (Mat (n + n) A)` from `1` to `[[0, -1], [1, 0]]`,
+  yielding Whitehead's lemma (`whitehead_joined`) and block-swap homotopies.
+
+## References
+
+* M. Rørdam, F. Larsen, N. J. Laustsen, *An Introduction to K-Theory for C*-Algebras*,
+  Cambridge University Press, 2000, Ch. 2 and Ch. 8.
+* B. Blackadar, *K-Theory for Operator Algebras*, 2nd ed., Cambridge University Press, 1998,
+  Ch. III–IV.
+-/
+
+@[expose] public section
+
+open scoped Matrix ComplexConjugate
+
+namespace TruthMines.Core.OperatorTheory.OperatorAlgebras.CStarKTheory
+
+/-- `n × n` matrices with entries in `A`. -/
+abbrev Mat (n : ℕ) (A : Type*) := Matrix (Fin n) (Fin n) A
+
+/-- Entrywise application of a unital `⋆`-homomorphism to matrices. -/
+def mapMat {A B : Type*} [Ring A] [StarRing A] [Algebra ℂ A]
+    [Ring B] [StarRing B] [Algebra ℂ B]
+    (n : ℕ) (φ : A →⋆ₐ[ℂ] B) : Mat n A →⋆ₐ[ℂ] Mat n B :=
+  { AlgHom.mapMatrix φ.toAlgHom with
+    map_star' := fun _ => Matrix.conjTranspose_map φ (map_star φ) }
+
+@[simp]
+lemma mapMat_apply {A B : Type*} [Ring A] [StarRing A] [Algebra ℂ A]
+    [Ring B] [StarRing B] [Algebra ℂ B]
+    {n : ℕ} (φ : A →⋆ₐ[ℂ] B) (M : Mat n A) (i j : Fin n) :
+    mapMat n φ M i j = φ (M i j) := rfl
+
+lemma mapMat_comp {A B C : Type*} [Ring A] [StarRing A] [Algebra ℂ A]
+    [Ring B] [StarRing B] [Algebra ℂ B] [Ring C] [StarRing C] [Algebra ℂ C]
+    (n : ℕ) (ψ : B →⋆ₐ[ℂ] C) (φ : A →⋆ₐ[ℂ] B) :
+    mapMat n (ψ.comp φ) = (mapMat n ψ).comp (mapMat n φ) := by
+  ext M i j; rfl
+
+lemma mapMat_injective {A B : Type*} [Ring A] [StarRing A] [Algebra ℂ A]
+    [Ring B] [StarRing B] [Algebra ℂ B]
+    (n : ℕ) {φ : A →⋆ₐ[ℂ] B} (hφ : Function.Injective φ) :
+    Function.Injective (mapMat n φ) :=
+  Matrix.map_injective hφ
+
+/-- Entrywise application of a non-unital `⋆`-homomorphism to matrices, adapted from Mathlib's
+`CStarMatrix.mapₙₐ`. -/
+def mapMatNU {A B : Type*} [NonUnitalRing A] [StarRing A] [Module ℂ A]
+    [NonUnitalRing B] [StarRing B] [Module ℂ B]
+    (n : ℕ) (φ : A →⋆ₙₐ[ℂ] B) : Mat n A →⋆ₙₐ[ℂ] Mat n B :=
+  let f := CStarMatrix.mapₙₐ (n := Fin n) φ
+  { toFun := fun M => CStarMatrix.ofMatrix.symm (f (CStarMatrix.ofMatrix M))
+    map_mul' := fun M N => congrArg CStarMatrix.ofMatrix.symm
+      (map_mul f (CStarMatrix.ofMatrix M) (CStarMatrix.ofMatrix N))
+    map_zero' := congrArg CStarMatrix.ofMatrix.symm (map_zero f)
+    map_add' := fun M N => congrArg CStarMatrix.ofMatrix.symm
+      (map_add f (CStarMatrix.ofMatrix M) (CStarMatrix.ofMatrix N))
+    map_smul' := fun c M => congrArg CStarMatrix.ofMatrix.symm
+      (map_smul f c (CStarMatrix.ofMatrix M))
+    map_star' := fun M => congrArg CStarMatrix.ofMatrix.symm
+      (map_star f (CStarMatrix.ofMatrix M)) }
+
+@[simp]
+lemma mapMatNU_apply {A B : Type*} [NonUnitalRing A] [StarRing A] [Module ℂ A]
+    [NonUnitalRing B] [StarRing B] [Module ℂ B]
+    {n : ℕ} (φ : A →⋆ₙₐ[ℂ] B) (M : Mat n A) (i j : Fin n) :
+    mapMatNU n φ M i j = φ (M i j) := rfl
+
+lemma continuous_mapMat_eval {X A B : Type*} [TopologicalSpace X]
+    [TopologicalSpace A] [TopologicalSpace B]
+    [Ring A] [StarRing A] [Algebra ℂ A] [Ring B] [StarRing B] [Algebra ℂ B]
+    {n : ℕ} (H : X → A →⋆ₐ[ℂ] B) (hH : ∀ a, Continuous fun x => H x a) (M : Mat n A) :
+    Continuous fun x => mapMat n (H x) M := by
+  refine continuous_pi fun i => continuous_pi fun j => ?_
+  simpa using hH (M i j)
+
+/-- Reindex a square matrix along an equivalence `Fin m ≃ Fin n` as a `⋆`-algebra equivalence.
+Extends Mathlib's `Matrix.reindexAlgEquiv` (pinned Mathlib `v4.35.0` has no `Matrix.reindexStarAlgEquiv`). -/
+def reindexStarAlgEquiv {A : Type*} [Ring A] [StarRing A] [Algebra ℂ A] {m n : ℕ}
+    (e : Fin m ≃ Fin n) : Mat m A ≃⋆ₐ[ℂ] Mat n A :=
+  { Matrix.reindexAlgEquiv ℂ A e with
+    map_smul' := fun _ _ => rfl
+    map_star' := fun M => Matrix.conjTranspose_reindex e e M }
+
+/-- Reindex a square matrix along an equality of sizes. -/
+def castMat {A : Type*} [Ring A] [StarRing A] [Algebra ℂ A] {m n : ℕ} (h : m = n) :
+    Mat m A ≃⋆ₐ[ℂ] Mat n A :=
+  reindexStarAlgEquiv (finCongr h)
+
+@[simp]
+lemma castMat_apply {A : Type*} [Ring A] [StarRing A] [Algebra ℂ A] {m n : ℕ} (h : m = n)
+    (M : Mat m A) (i j : Fin n) :
+    castMat h M i j = M (finCongr h.symm i) (finCongr h.symm j) := rfl
+
+lemma continuous_castMat {A : Type*} [Ring A] [StarRing A] [Algebra ℂ A] [TopologicalSpace A]
+    {m n : ℕ} (h : m = n) : Continuous (castMat (A := A) h) :=
+  continuous_id.matrix_reindex (finCongr h) (finCongr h)
+
+/-- Reindexing along `finSumFinEquiv` preserves matrix multiplication. -/
+lemma reindex_finSumFinEquiv_mul {A : Type*} [NonUnitalNonAssocSemiring A] {m n : ℕ}
+    (X Y : Matrix (Fin m ⊕ Fin n) (Fin m ⊕ Fin n) A) :
+    X.reindex finSumFinEquiv finSumFinEquiv * Y.reindex finSumFinEquiv finSumFinEquiv =
+      (X * Y).reindex finSumFinEquiv finSumFinEquiv :=
+  Matrix.submatrix_mul_equiv X Y finSumFinEquiv.symm finSumFinEquiv.symm finSumFinEquiv.symm
+
+/-- Reindexing along `finSumFinEquiv` preserves `1`. -/
+lemma reindex_finSumFinEquiv_one {A : Type*} [Zero A] [One A] {m n : ℕ} :
+    (1 : Matrix (Fin m ⊕ Fin n) (Fin m ⊕ Fin n) A).reindex finSumFinEquiv finSumFinEquiv = 1 :=
+  Matrix.submatrix_one_equiv finSumFinEquiv.symm
+
+/-- Rectangular block-diagonal direct sum of matrices. -/
+def rectDiagSum {A : Type*} [Zero A] {m₁ n₁ m₂ n₂ : ℕ}
+    (v : Matrix (Fin n₁) (Fin m₁) A) (w : Matrix (Fin n₂) (Fin m₂) A) :
+    Matrix (Fin (n₁ + n₂)) (Fin (m₁ + m₂)) A :=
+  (Matrix.fromBlocks v 0 0 w).reindex finSumFinEquiv finSumFinEquiv
+
+lemma rectDiagSum_conjTranspose {A : Type*} [AddMonoid A] [StarAddMonoid A] {m₁ n₁ m₂ n₂ : ℕ}
+    (v : Matrix (Fin n₁) (Fin m₁) A) (w : Matrix (Fin n₂) (Fin m₂) A) :
+    (rectDiagSum v w)ᴴ = rectDiagSum vᴴ wᴴ := by
+  rw [rectDiagSum, Matrix.conjTranspose_reindex, Matrix.fromBlocks_conjTranspose]
+  simp [rectDiagSum]
+
+lemma rectDiagSum_mul {A : Type*} [NonUnitalNonAssocSemiring A] {m₁ k₁ n₁ m₂ k₂ n₂ : ℕ}
+    (u₁ : Matrix (Fin n₁) (Fin k₁) A) (u₂ : Matrix (Fin n₂) (Fin k₂) A)
+    (v₁ : Matrix (Fin k₁) (Fin m₁) A) (v₂ : Matrix (Fin k₂) (Fin m₂) A) :
+    rectDiagSum u₁ u₂ * rectDiagSum v₁ v₂ = rectDiagSum (u₁ * v₁) (u₂ * v₂) := by
+  simp only [rectDiagSum, Matrix.reindex_apply]
+  rw [Matrix.submatrix_mul_equiv _ _ finSumFinEquiv.symm finSumFinEquiv.symm finSumFinEquiv.symm,
+    Matrix.fromBlocks_multiply]
+  simp
+
+/-- Block-diagonal direct sum `a ⊕ b` in `Mat (m + n) A`, specialized from `rectDiagSum`. -/
+def diagSum {A : Type*} [Zero A] {m n : ℕ} (a : Mat m A) (b : Mat n A) : Mat (m + n) A :=
+  rectDiagSum a b
+
+section DiagSumProps
+variable {A B : Type*} [Ring A] [StarRing A] [Algebra ℂ A]
+  [Ring B] [StarRing B] [Algebra ℂ B]
+
+omit [StarRing A] [Algebra ℂ A] in
+lemma diagSum_apply_castAdd {m n : ℕ} (a : Mat m A) (b : Mat n A) (i j : Fin m) :
+    diagSum a b (Fin.castAdd n i) (Fin.castAdd n j) = a i j := by
+  simp [diagSum, rectDiagSum, Matrix.reindex_apply, finSumFinEquiv_symm_apply_castAdd]
+
+omit [StarRing A] [Algebra ℂ A] in
+lemma diagSum_apply_natAdd {m n : ℕ} (a : Mat m A) (b : Mat n A) (i j : Fin n) :
+    diagSum a b (Fin.natAdd m i) (Fin.natAdd m j) = b i j := by
+  simp [diagSum, rectDiagSum, Matrix.reindex_apply, finSumFinEquiv_symm_apply_natAdd]
+
+omit [StarRing A] [Algebra ℂ A] in
+lemma diagSum_apply_castAdd_natAdd {m n : ℕ} (a : Mat m A) (b : Mat n A) (i : Fin m) (j : Fin n) :
+    diagSum a b (Fin.castAdd n i) (Fin.natAdd m j) = 0 := by
+  simp [diagSum, rectDiagSum, Matrix.reindex_apply, finSumFinEquiv_symm_apply_castAdd,
+    finSumFinEquiv_symm_apply_natAdd]
+
+omit [StarRing A] [Algebra ℂ A] in
+lemma diagSum_apply_natAdd_castAdd {m n : ℕ} (a : Mat m A) (b : Mat n A) (i : Fin n) (j : Fin m) :
+    diagSum a b (Fin.natAdd m i) (Fin.castAdd n j) = 0 := by
+  simp [diagSum, rectDiagSum, Matrix.reindex_apply, finSumFinEquiv_symm_apply_castAdd,
+    finSumFinEquiv_symm_apply_natAdd]
+
+omit [StarRing A] [Algebra ℂ A] in
+@[simp]
+lemma diagSum_one {m n : ℕ} : diagSum (1 : Mat m A) (1 : Mat n A) = 1 := by
+  rw [diagSum, rectDiagSum, Matrix.fromBlocks_one, reindex_finSumFinEquiv_one]
+
+omit [StarRing A] [Algebra ℂ A] in
+lemma diagSum_mul {m n : ℕ} (a₁ a₂ : Mat m A) (b₁ b₂ : Mat n A) :
+    diagSum (a₁ * a₂) (b₁ * b₂) = diagSum a₁ b₁ * diagSum a₂ b₂ :=
+  (rectDiagSum_mul a₁ b₁ a₂ b₂).symm
+
+omit [Algebra ℂ A] in
+lemma diagSum_star {m n : ℕ} (a : Mat m A) (b : Mat n A) :
+    star (diagSum a b) = diagSum (star a) (star b) :=
+  rectDiagSum_conjTranspose a b
+
+omit [StarRing A] [Algebra ℂ A] in
+lemma trace_diagSum {m n : ℕ} (a : Mat m A) (b : Mat n A) :
+    (diagSum a b).trace = a.trace + b.trace := by
+  rw [Matrix.trace, Matrix.trace, Matrix.trace, Fin.sum_univ_add]
+  simp [Matrix.diag, diagSum_apply_castAdd, diagSum_apply_natAdd]
+
+lemma diagSum_mapMatNU {C D : Type*} [NonUnitalRing C] [StarRing C] [Module ℂ C]
+    [NonUnitalRing D] [StarRing D] [Module ℂ D]
+    {m n : ℕ} (φ : C →⋆ₙₐ[ℂ] D) (a : Mat m C) (b : Mat n C) :
+    mapMatNU (m + n) φ (diagSum a b) = diagSum (mapMatNU m φ a) (mapMatNU n φ b) := by
+  ext i j
+  have h := congrFun (congrFun (Matrix.fromBlocks_map a (0 : Matrix (Fin m) (Fin n) C)
+    (0 : Matrix (Fin n) (Fin m) C) b φ) (finSumFinEquiv.symm i)) (finSumFinEquiv.symm j)
+  simpa [diagSum, rectDiagSum, Matrix.reindex_apply, Matrix.map_zero φ (map_zero φ),
+    show mapMatNU m φ a = a.map φ from rfl, show mapMatNU n φ b = b.map φ from rfl] using h
+
+lemma diagSum_mapMat {m n : ℕ} (φ : A →⋆ₐ[ℂ] B) (a : Mat m A) (b : Mat n A) :
+    mapMat (m + n) φ (diagSum a b) = diagSum (mapMat m φ a) (mapMat n φ b) :=
+  diagSum_mapMatNU φ.toNonUnitalStarAlgHom a b
+
+omit [Algebra ℂ A] in
+lemma diagSum_mem_unitary {m n : ℕ} {u : Mat m A} {v : Mat n A}
+    (hu : u ∈ unitary (Mat m A)) (hv : v ∈ unitary (Mat n A)) :
+    diagSum u v ∈ unitary (Mat (m + n) A) := by
+  rw [Unitary.mem_iff] at hu hv ⊢
+  rw [diagSum_star, ← diagSum_mul, ← diagSum_mul, hu.1, hv.1, hu.2, hv.2, diagSum_one]
+  exact ⟨rfl, rfl⟩
+
+omit [StarRing A] [Algebra ℂ A] in
+lemma continuous_diagSum [TopologicalSpace A] {m n : ℕ} :
+    Continuous fun p : Mat m A × Mat n A => diagSum p.1 p.2 :=
+  (continuous_fst.matrix_fromBlocks continuous_const continuous_const continuous_snd).matrix_reindex
+    finSumFinEquiv finSumFinEquiv
+
+/-- Unitary direct sum `u ⊕ v` in `unitary (Mat (m + n) A)`. -/
+def unitaryDiagSum {m n : ℕ} (u : unitary (Mat m A)) (v : unitary (Mat n A)) :
+    unitary (Mat (m + n) A) :=
+  ⟨diagSum u.1 v.1, diagSum_mem_unitary u.2 v.2⟩
+
+omit [Algebra ℂ A] in
+@[simp]
+lemma coe_unitaryDiagSum {m n : ℕ} (u : unitary (Mat m A)) (v : unitary (Mat n A)) :
+    (unitaryDiagSum u v : Mat (m + n) A) = diagSum u.1 v.1 := rfl
+
+omit [Algebra ℂ A] in
+lemma unitaryDiagSum_mul {m n : ℕ} (u₁ u₂ : unitary (Mat m A)) (v₁ v₂ : unitary (Mat n A)) :
+    unitaryDiagSum (u₁ * u₂) (v₁ * v₂) = unitaryDiagSum u₁ v₁ * unitaryDiagSum u₂ v₂ :=
+  Subtype.ext (diagSum_mul u₁.1 u₂.1 v₁.1 v₂.1)
+
+omit [Algebra ℂ A] in
+lemma unitaryDiagSum_one {m n : ℕ} :
+    unitaryDiagSum (1 : unitary (Mat m A)) (1 : unitary (Mat n A)) = 1 :=
+  Subtype.ext diagSum_one
+
+/-- Stabilization embedding `u ↦ u ⊕ 1_n` of unitary groups. -/
+def unitaryEmbed (m n : ℕ) : unitary (Mat m A) →* unitary (Mat (m + n) A) where
+  toFun u := unitaryDiagSum u (1 : unitary (Mat n A))
+  map_one' := unitaryDiagSum_one
+  map_mul' u v := by
+    have := unitaryDiagSum_mul u v (1 : unitary (Mat n A)) (1 : unitary (Mat n A))
+    simpa [mul_one] using this
+
+omit [Algebra ℂ A] in
+lemma continuous_unitaryDiagSum [TopologicalSpace A] {m n : ℕ} :
+    Continuous fun p : unitary (Mat m A) × unitary (Mat n A) => unitaryDiagSum p.1 p.2 :=
+  Continuous.subtype_mk
+    (continuous_diagSum.comp (continuous_subtype_val.prodMap continuous_subtype_val)) _
+
+omit [Algebra ℂ A] in
+lemma continuous_unitaryEmbed [TopologicalSpace A] (m n : ℕ) :
+    Continuous (unitaryEmbed (A := A) m n) :=
+  continuous_unitaryDiagSum.comp (continuous_id.prodMk continuous_const)
+
+/-- Unitary group isomorphism induced by a size equality `m = n`. -/
+def unitaryCast {m n : ℕ} (h : m = n) : unitary (Mat m A) ≃* unitary (Mat n A) :=
+  (Unitary.mapEquiv { (castMat (A := A) h).toMulEquiv with map_star' := map_star (castMat (A := A) h) }).toMulEquiv
+
+lemma continuous_unitaryCast [TopologicalSpace A] {m n : ℕ} (h : m = n) :
+    Continuous (unitaryCast (A := A) h) :=
+  Continuous.subtype_mk ((continuous_castMat h).comp continuous_subtype_val) _
+
+/-- Unitary group homomorphism induced by a unital `⋆`-algebra homomorphism. -/
+def unitaryMapMat {n : ℕ} (φ : A →⋆ₐ[ℂ] B) : unitary (Mat n A) →* unitary (Mat n B) :=
+  (Unitary.map (.ofClass (mapMat n φ))).toMonoidHom
+
+@[simp]
+lemma coe_unitaryMapMat {n : ℕ} (φ : A →⋆ₐ[ℂ] B) (u : unitary (Mat n A)) :
+    (unitaryMapMat φ u : Mat n B) = mapMat n φ u.1 := rfl
+
+lemma unitaryMapMat_unitaryDiagSum {m n : ℕ} (φ : A →⋆ₐ[ℂ] B)
+    (u : unitary (Mat m A)) (v : unitary (Mat n A)) :
+    unitaryMapMat φ (unitaryDiagSum u v) =
+      unitaryDiagSum (unitaryMapMat φ u) (unitaryMapMat φ v) :=
+  Subtype.ext (diagSum_mapMat φ u.1 v.1)
+
+/-- Block flattening equivalence `Mat m (Mat n A) ≃⋆ₐ[ℂ] Mat (m * n) A`.
+Uses `finProdFinEquiv`, which preserves block-diagonal sums strictly on the nose. -/
+def matMulEquiv (m n : ℕ) : Mat m (Mat n A) ≃⋆ₐ[ℂ] Mat (m * n) A :=
+  { (Matrix.compAlgEquiv (Fin m) (Fin n) A ℂ).trans
+      (Matrix.reindexAlgEquiv ℂ A finProdFinEquiv) with
+    map_smul' := fun _ _ => rfl
+    map_star' := fun _ => rfl }
+
+@[simp]
+lemma matMulEquiv_apply {m n : ℕ} (M : Mat m (Mat n A)) (i j : Fin (m * n)) :
+    matMulEquiv m n M i j =
+      M (finProdFinEquiv.symm i).1 (finProdFinEquiv.symm j).1
+        (finProdFinEquiv.symm i).2 (finProdFinEquiv.symm j).2 := rfl
+
+lemma continuous_matMulEquiv [TopologicalSpace A] (m n : ℕ) :
+    Continuous (matMulEquiv (A := A) m n) := by
+  refine continuous_pi fun i => continuous_pi fun j => ?_
+  let p := finProdFinEquiv.symm i
+  let q := finProdFinEquiv.symm j
+  exact (continuous_apply q.2).comp <| (continuous_apply p.2).comp <|
+    (continuous_apply q.1).comp (continuous_apply p.1)
+
+lemma continuous_matMulEquiv_symm [TopologicalSpace A] (m n : ℕ) :
+    Continuous (matMulEquiv (A := A) m n).symm := by
+  refine continuous_pi fun i₁ => continuous_pi fun j₁ => continuous_pi fun i₂ =>
+    continuous_pi fun j₂ => ?_
+  exact (continuous_apply (finProdFinEquiv (j₁, j₂))).comp
+    (continuous_apply (finProdFinEquiv (i₁, i₂)))
+
+lemma matMulEquiv_diagSum {m₁ m₂ n : ℕ} (a : Mat m₁ (Mat n A)) (b : Mat m₂ (Mat n A)) :
+    matMulEquiv (m₁ + m₂) n (diagSum a b) =
+      castMat (Nat.add_mul m₁ m₂ n).symm (diagSum (matMulEquiv m₁ n a) (matMulEquiv m₂ n b)) := by
+  ext i j
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · exact Fin.elim0 (by simpa using i)
+  · simp only [matMulEquiv_apply, castMat_apply]
+    simp only [finProdFinEquiv_symm_apply, Fin.divNat, Fin.modNat]
+    by_cases hi : i.val < m₁ * n <;> by_cases hj : j.val < m₁ * n
+    · have hi' : i.val / n < m₁ := (Nat.div_lt_iff_lt_mul hn).mpr hi
+      have hj' : j.val / n < m₁ := (Nat.div_lt_iff_lt_mul hn).mpr hj
+      have h1 : (⟨i.val / n, (Nat.div_lt_iff_lt_mul hn).mpr i.isLt⟩ : Fin (m₁ + m₂)) =
+          Fin.castAdd m₂ ⟨i.val / n, hi'⟩ := rfl
+      have h2 : (⟨j.val / n, (Nat.div_lt_iff_lt_mul hn).mpr j.isLt⟩ : Fin (m₁ + m₂)) =
+          Fin.castAdd m₂ ⟨j.val / n, hj'⟩ := rfl
+      have h3 : finCongr (Nat.add_mul m₁ m₂ n).symm.symm i =
+          Fin.castAdd (m₂ * n) ⟨i.val, hi⟩ := rfl
+      have h4 : finCongr (Nat.add_mul m₁ m₂ n).symm.symm j =
+          Fin.castAdd (m₂ * n) ⟨j.val, hj⟩ := rfl
+      rw [h1, h2, h3, h4, diagSum_apply_castAdd, diagSum_apply_castAdd]
+      simp only [matMulEquiv_apply, finProdFinEquiv_symm_apply, Fin.divNat, Fin.modNat]
+    · have hi' : i.val / n < m₁ := (Nat.div_lt_iff_lt_mul hn).mpr hi
+      have hj_ge : m₁ * n ≤ j.val := Nat.le_of_not_lt hj
+      have hj' : m₁ ≤ j.val / n := (Nat.le_div_iff_mul_le hn).mpr hj_ge
+      have h1 : (⟨i.val / n, (Nat.div_lt_iff_lt_mul hn).mpr i.isLt⟩ : Fin (m₁ + m₂)) =
+          Fin.castAdd m₂ ⟨i.val / n, hi'⟩ := rfl
+      have h2 : (⟨j.val / n, (Nat.div_lt_iff_lt_mul hn).mpr j.isLt⟩ : Fin (m₁ + m₂)) =
+          Fin.natAdd m₁ ⟨j.val / n - m₁, by
+            have := (Nat.div_lt_iff_lt_mul hn).mpr j.isLt; omega⟩ := by ext; simp; omega
+      have h3 : finCongr (Nat.add_mul m₁ m₂ n).symm.symm i =
+          Fin.castAdd (m₂ * n) ⟨i.val, hi⟩ := rfl
+      have h4 : finCongr (Nat.add_mul m₁ m₂ n).symm.symm j =
+          Fin.natAdd (m₁ * n) ⟨j.val - m₁ * n, Nat.sub_lt_left_of_lt_add hj_ge (by simpa only [Nat.add_mul] using j.isLt)⟩ := by
+        ext; simp; omega
+      rw [h1, h2, h3, h4, diagSum_apply_castAdd_natAdd, diagSum_apply_castAdd_natAdd]
+      rfl
+    · have hi_ge : m₁ * n ≤ i.val := Nat.le_of_not_lt hi
+      have hi' : m₁ ≤ i.val / n := (Nat.le_div_iff_mul_le hn).mpr hi_ge
+      have hj' : j.val / n < m₁ := (Nat.div_lt_iff_lt_mul hn).mpr hj
+      have h1 : (⟨i.val / n, (Nat.div_lt_iff_lt_mul hn).mpr i.isLt⟩ : Fin (m₁ + m₂)) =
+          Fin.natAdd m₁ ⟨i.val / n - m₁, by
+            have := (Nat.div_lt_iff_lt_mul hn).mpr i.isLt; omega⟩ := by ext; simp; omega
+      have h2 : (⟨j.val / n, (Nat.div_lt_iff_lt_mul hn).mpr j.isLt⟩ : Fin (m₁ + m₂)) =
+          Fin.castAdd m₂ ⟨j.val / n, hj'⟩ := rfl
+      have h3 : finCongr (Nat.add_mul m₁ m₂ n).symm.symm i =
+          Fin.natAdd (m₁ * n) ⟨i.val - m₁ * n, Nat.sub_lt_left_of_lt_add hi_ge (by simpa only [Nat.add_mul] using i.isLt)⟩ := by
+        ext; simp; omega
+      have h4 : finCongr (Nat.add_mul m₁ m₂ n).symm.symm j =
+          Fin.castAdd (m₂ * n) ⟨j.val, hj⟩ := rfl
+      rw [h1, h2, h3, h4, diagSum_apply_natAdd_castAdd, diagSum_apply_natAdd_castAdd]
+      rfl
+    · have hi_ge : m₁ * n ≤ i.val := Nat.le_of_not_lt hi
+      have hj_ge : m₁ * n ≤ j.val := Nat.le_of_not_lt hj
+      have hi' : m₁ ≤ i.val / n := (Nat.le_div_iff_mul_le hn).mpr hi_ge
+      have hj' : m₁ ≤ j.val / n := (Nat.le_div_iff_mul_le hn).mpr hj_ge
+      have h1 : (⟨i.val / n, (Nat.div_lt_iff_lt_mul hn).mpr i.isLt⟩ : Fin (m₁ + m₂)) =
+          Fin.natAdd m₁ ⟨i.val / n - m₁, by have := (Nat.div_lt_iff_lt_mul hn).mpr i.isLt; omega⟩ := by ext; simp; omega
+      have h2 : (⟨j.val / n, (Nat.div_lt_iff_lt_mul hn).mpr j.isLt⟩ : Fin (m₁ + m₂)) =
+          Fin.natAdd m₁ ⟨j.val / n - m₁, by
+            have := (Nat.div_lt_iff_lt_mul hn).mpr j.isLt; omega⟩ := by ext; simp; omega
+      have h3 : finCongr (Nat.add_mul m₁ m₂ n).symm.symm i =
+          Fin.natAdd (m₁ * n) ⟨i.val - m₁ * n, Nat.sub_lt_left_of_lt_add hi_ge (by simpa only [Nat.add_mul] using i.isLt)⟩ := by
+        ext; simp; omega
+      have h4 : finCongr (Nat.add_mul m₁ m₂ n).symm.symm j =
+          Fin.natAdd (m₁ * n) ⟨j.val - m₁ * n, Nat.sub_lt_left_of_lt_add hj_ge (by simpa only [Nat.add_mul] using j.isLt)⟩ := by
+        ext; simp; omega
+      rw [h1, h2, h3, h4, diagSum_apply_natAdd, diagSum_apply_natAdd]
+      simp only [matMulEquiv_apply, finProdFinEquiv_symm_apply, Fin.divNat, Fin.modNat]
+      congr 1
+      · apply Fin.ext; dsimp
+        have hd : i.val - m₁ * n = n * (i.val / n - m₁) + i.val % n := by
+          have hdm := Nat.div_add_mod i.val n
+          have hle : n * m₁ ≤ n * (i.val / n) := Nat.mul_le_mul_left n hi'
+          rw [Nat.mul_sub, Nat.mul_comm m₁ n]; omega
+        rw [hd, Nat.mul_add_div hn, Nat.div_eq_of_lt (Nat.mod_lt _ hn), add_zero]
+      · apply Fin.ext; dsimp
+        have hd : j.val - m₁ * n = n * (j.val / n - m₁) + j.val % n := by
+          have hdm := Nat.div_add_mod j.val n
+          have hle : n * m₁ ≤ n * (j.val / n) := Nat.mul_le_mul_left n hj'
+          rw [Nat.mul_sub, Nat.mul_comm m₁ n]; omega
+        rw [hd, Nat.mul_add_div hn, Nat.div_eq_of_lt (Nat.mod_lt _ hn), add_zero]
+      · apply Fin.ext; dsimp
+        have hd : i.val - m₁ * n = n * (i.val / n - m₁) + i.val % n := by
+          have hdm := Nat.div_add_mod i.val n
+          have hle : n * m₁ ≤ n * (i.val / n) := Nat.mul_le_mul_left n hi'
+          rw [Nat.mul_sub, Nat.mul_comm m₁ n]; omega
+        rw [hd, Nat.mul_add_mod, Nat.mod_eq_of_lt (Nat.mod_lt _ hn)]
+      · apply Fin.ext; dsimp
+        have hd : j.val - m₁ * n = n * (j.val / n - m₁) + j.val % n := by
+          have hdm := Nat.div_add_mod j.val n
+          have hle : n * m₁ ≤ n * (j.val / n) := Nat.mul_le_mul_left n hj'
+          rw [Nat.mul_sub, Nat.mul_comm m₁ n]; omega
+        rw [hd, Nat.mul_add_mod, Nat.mod_eq_of_lt (Nat.mod_lt _ hn)]
+
+end DiagSumProps
+
+section Rotation
+variable {A : Type*} [Ring A] [StarRing A] [Algebra ℂ A] [StarModule ℂ A]
+
+/-- Standard rotation matrix `[[c·1, -s·1], [s·1, c·1]]` in `Mat (n + n) A`. -/
+noncomputable def rotMat (n : ℕ) (θ : ℝ) : Mat (n + n) A :=
+  (Matrix.fromBlocks
+    (((Real.cos θ : ℝ) : ℂ) • (1 : Mat n A))
+    (-(((Real.sin θ : ℝ) : ℂ) • (1 : Mat n A)))
+    (((Real.sin θ : ℝ) : ℂ) • (1 : Mat n A))
+    (((Real.cos θ : ℝ) : ℂ) • (1 : Mat n A))).reindex finSumFinEquiv finSumFinEquiv
+
+lemma rotMat_mem_unitary (n : ℕ) (θ : ℝ) : rotMat (A := A) n θ ∈ unitary (Mat (n + n) A) := by
+  have hcs : ((Real.cos θ : ℝ) : ℂ) * ((Real.cos θ : ℝ) : ℂ) +
+      ((Real.sin θ : ℝ) : ℂ) * ((Real.sin θ : ℝ) : ℂ) = 1 := by
+    norm_cast
+    simpa [sq] using Real.cos_sq_add_sin_sq θ
+  have hmul : ∀ (c s : ℂ), c * c + s * s = 1 →
+      Matrix.fromBlocks (c • (1 : Mat n A)) (-(s • (1 : Mat n A)))
+        (s • (1 : Mat n A)) (c • (1 : Mat n A)) *
+      Matrix.fromBlocks (c • (1 : Mat n A)) (s • (1 : Mat n A))
+        (-(s • (1 : Mat n A))) (c • (1 : Mat n A)) = 1 := by
+    intro c s h
+    rw [Matrix.fromBlocks_multiply]
+    have h11 : c • (1 : Mat n A) * (c • 1) + -(s • 1) * -(s • 1) = 1 := by
+      simp [smul_smul, ← add_smul, h]
+    have h12 : c • (1 : Mat n A) * (s • 1) + -(s • 1) * (c • 1) = 0 := by
+      simp [smul_smul, mul_comm c s]
+    have h21 : s • (1 : Mat n A) * (c • 1) + c • 1 * -(s • 1) = 0 := by
+      simp [smul_smul, mul_comm s c]
+    have h22 : s • (1 : Mat n A) * (s • 1) + c • 1 * (c • 1) = 1 := by
+      simp [smul_smul, ← add_smul, add_comm, h]
+    rw [h11, h12, h21, h22, Matrix.fromBlocks_one]
+  have hsm_ct : ∀ r : ℝ, ((((r : ℝ) : ℂ) • (1 : Mat n A))ᴴ) = ((r : ℝ) : ℂ) • (1 : Mat n A) := by
+    intro r
+    rw [Matrix.conjTranspose_smul, Matrix.conjTranspose_one, Complex.star_def, Complex.conj_ofReal]
+  have hstar : star (rotMat (A := A) n θ) =
+      (Matrix.fromBlocks
+        (((Real.cos θ : ℝ) : ℂ) • (1 : Mat n A))
+        (((Real.sin θ : ℝ) : ℂ) • (1 : Mat n A))
+        (-(((Real.sin θ : ℝ) : ℂ) • (1 : Mat n A)))
+        (((Real.cos θ : ℝ) : ℂ) • (1 : Mat n A))).reindex finSumFinEquiv finSumFinEquiv := by
+    rw [Matrix.star_eq_conjTranspose, rotMat, Matrix.conjTranspose_reindex,
+      Matrix.fromBlocks_conjTranspose, Matrix.conjTranspose_neg, hsm_ct, hsm_ct]
+  rw [Unitary.mem_iff, hstar, rotMat, reindex_finSumFinEquiv_mul, reindex_finSumFinEquiv_mul]
+  constructor
+  · have h' := hmul ((Real.cos θ : ℝ) : ℂ) (-((Real.sin θ : ℝ) : ℂ)) (by simpa using hcs)
+    simp only [neg_smul, neg_neg] at h'
+    rw [h', reindex_finSumFinEquiv_one]
+  · rw [hmul _ _ hcs, reindex_finSumFinEquiv_one]
+
+/-- Continuous rotation path `t ↦ rotMat n (πt/2)` in `unitary (Mat (n + n) A)`. -/
+noncomputable def rotPath (n : ℕ) (t : unitInterval) : unitary (Mat (n + n) A) :=
+  ⟨rotMat n (Real.pi / 2 * (t : ℝ)), rotMat_mem_unitary n _⟩
+
+lemma rotPath_zero (n : ℕ) : rotPath (A := A) n 0 = 1 := by
+  apply Subtype.ext
+  change rotMat n (Real.pi / 2 * 0) = 1
+  simp only [mul_zero, rotMat, Real.cos_zero, Real.sin_zero, Complex.ofReal_one,
+    Complex.ofReal_zero, one_smul, zero_smul, neg_zero]
+  rw [Matrix.fromBlocks_one, reindex_finSumFinEquiv_one]
+
+omit [StarModule ℂ A] in
+lemma rotMat_pi_div_two_conj_diagSum {n : ℕ} (a b : Mat n A) :
+    rotMat n (Real.pi / 2) * diagSum a b * star (rotMat n (Real.pi / 2)) = diagSum b a := by
+  have hstar : star (rotMat (A := A) n (Real.pi / 2)) =
+      (Matrix.fromBlocks (0 : Mat n A) 1 (-1) 0).reindex finSumFinEquiv finSumFinEquiv := by
+    rw [Matrix.star_eq_conjTranspose, rotMat, Real.cos_pi_div_two, Real.sin_pi_div_two,
+      Matrix.conjTranspose_reindex, Matrix.fromBlocks_conjTranspose]
+    simp
+  have hrot : rotMat (A := A) n (Real.pi / 2) =
+      (Matrix.fromBlocks (0 : Mat n A) (-1) 1 0).reindex finSumFinEquiv finSumFinEquiv := by
+    ext i j
+    cases h1 : finSumFinEquiv.symm i <;> cases h2 : finSumFinEquiv.symm j <;>
+      simp [rotMat, Real.cos_pi_div_two, Real.sin_pi_div_two, Matrix.reindex_apply, h1, h2]
+  rw [hstar, hrot, diagSum, diagSum, rectDiagSum, rectDiagSum, reindex_finSumFinEquiv_mul, reindex_finSumFinEquiv_mul]
+  congr 1
+  rw [Matrix.fromBlocks_multiply, Matrix.fromBlocks_multiply]
+  simp
+
+lemma rotPath_one_conj_diagSum {n : ℕ} (a b : Mat n A) :
+    (rotPath (A := A) n 1 : Mat (n + n) A) * diagSum a b *
+      star (rotPath (A := A) n 1 : Mat (n + n) A) = diagSum b a := by
+  change rotMat n (Real.pi / 2 * 1) * diagSum a b * star (rotMat n (Real.pi / 2 * 1)) = diagSum b a
+  rw [mul_one]
+  exact rotMat_pi_div_two_conj_diagSum a b
+
+lemma continuous_rotPath [TopologicalSpace A] [ContinuousSMul ℂ A] [ContinuousNeg A] (n : ℕ) :
+    Continuous (rotPath (A := A) n) := by
+  have hc : Continuous fun t : unitInterval =>
+      ((Real.cos (Real.pi / 2 * (t : ℝ)) : ℝ) : ℂ) :=
+    Complex.continuous_ofReal.comp
+      (Real.continuous_cos.comp (continuous_const.mul continuous_subtype_val))
+  have hs : Continuous fun t : unitInterval =>
+      ((Real.sin (Real.pi / 2 * (t : ℝ)) : ℝ) : ℂ) :=
+    Complex.continuous_ofReal.comp
+      (Real.continuous_sin.comp (continuous_const.mul continuous_subtype_val))
+  exact Continuous.subtype_mk
+    (((hc.smul continuous_const).matrix_fromBlocks
+      (hs.smul continuous_const).neg
+      (hs.smul continuous_const)
+      (hc.smul continuous_const)).matrix_reindex finSumFinEquiv finSumFinEquiv) _
+
+/-- Whitehead's lemma: `u ⊕ u⁻¹` lies in the path component of `1` in `unitary (Mat (n + n) A)`. -/
+theorem whitehead_joined [TopologicalSpace A] [IsTopologicalRing A] [ContinuousStar A]
+    [ContinuousSMul ℂ A] {n : ℕ} (u : unitary (Mat n A)) :
+    Joined (unitaryDiagSum u u⁻¹) (1 : unitary (Mat (n + n) A)) := by
+  have hcont_inv : Continuous (fun t : unitInterval => (rotPath (A := A) n t)⁻¹) :=
+    (continuous_rotPath n).inv
+  refine ⟨{
+    toFun := fun t => unitaryDiagSum u 1 * rotPath n t * unitaryDiagSum 1 u⁻¹ * (rotPath n t)⁻¹
+    continuous_toFun :=
+      ((continuous_const.mul (continuous_rotPath n)).mul continuous_const).mul hcont_inv
+    source' := by
+      simp [rotPath_zero, ← unitaryDiagSum_mul]
+    target' := by
+      apply Subtype.ext
+      simp only [Submonoid.coe_mul, coe_unitaryDiagSum, OneMemClass.coe_one]
+      change diagSum u.1 (1 : Mat n A) * (rotPath (A := A) n 1 : Mat (n + n) A) *
+            diagSum 1 (star u.1) * star (rotPath (A := A) n 1 : Mat (n + n) A) =
+          (1 : Mat (n + n) A)
+      rw [show diagSum u.1 (1 : Mat n A) * (rotPath (A := A) n 1 : Mat (n + n) A) *
+            diagSum 1 (star u.1) * star (rotPath (A := A) n 1 : Mat (n + n) A) =
+          diagSum u.1 1 * ((rotPath (A := A) n 1 : Mat (n + n) A) * diagSum 1 (star u.1) *
+            star (rotPath (A := A) n 1 : Mat (n + n) A)) by simp only [mul_assoc]]
+      rw [rotPath_one_conj_diagSum, ← diagSum_mul, (Unitary.mem_iff.mp u.2).2, one_mul, diagSum_one] }⟩
+
+/-- Conjugating `u ⊕ v` to `v ⊕ u` in `unitary (Mat (n + n) A)` by the rotation path. -/
+theorem unitaryDiagSum_comm_joined [TopologicalSpace A] [IsTopologicalRing A] [ContinuousStar A]
+    [ContinuousSMul ℂ A] {n : ℕ} (u v : unitary (Mat n A)) :
+    Joined (unitaryDiagSum u v) (unitaryDiagSum v u) := by
+  have hcont_inv : Continuous (fun t : unitInterval => (rotPath (A := A) n t)⁻¹) :=
+    (continuous_rotPath n).inv
+  refine ⟨{
+    toFun := fun t => rotPath n t * unitaryDiagSum u v * (rotPath n t)⁻¹
+    continuous_toFun := ((continuous_rotPath n).mul continuous_const).mul hcont_inv
+    source' := by simp [rotPath_zero]
+    target' := by
+      apply Subtype.ext
+      change (rotPath (A := A) n 1 : Mat (n + n) A) * diagSum u.1 v.1 *
+        star (rotPath (A := A) n 1 : Mat (n + n) A) =
+        diagSum v.1 u.1
+      exact rotPath_one_conj_diagSum u.1 v.1 }⟩
+
+/-- `u * v ⊕ 1` is joined by a continuous path to `u ⊕ v` in `unitary (Mat (n + n) A)`. -/
+theorem unitaryDiagSum_mul_one_joined [TopologicalSpace A] [IsTopologicalRing A] [ContinuousStar A]
+    [ContinuousSMul ℂ A] {n : ℕ} (u v : unitary (Mat n A)) :
+    Joined (unitaryDiagSum (u * v) (1 : unitary (Mat n A))) (unitaryDiagSum u v) := by
+  have h1 : unitaryDiagSum (u * v) (1 : unitary (Mat n A)) =
+      unitaryDiagSum u 1 * unitaryDiagSum v 1 := by
+    rw [← unitaryDiagSum_mul, mul_one]
+  have h2 : unitaryDiagSum u v = unitaryDiagSum u 1 * unitaryDiagSum 1 v := by
+    rw [← unitaryDiagSum_mul, mul_one, one_mul]
+  rw [h1, h2]
+  exact (Joined.refl (unitaryDiagSum u 1)).mul (unitaryDiagSum_comm_joined v 1)
+
+end Rotation
+
+end TruthMines.Core.OperatorTheory.OperatorAlgebras.CStarKTheory
