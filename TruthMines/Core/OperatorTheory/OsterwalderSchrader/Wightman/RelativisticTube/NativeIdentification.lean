@@ -92,9 +92,9 @@ theorem relativisticTubeValue_native_absolute {T : TimeTubeFamily} {U : Distribu
   let D : 𝓢(Flat (k+1),ℂ)→L[ℂ]ℂ := flatMomentumDistribution U (k+1)
   have hw : w∈forwardTube k := nativeSliceGaps_mem k hs r
   obtain ⟨C,hC⟩ := exists_forwardConeChart hw
-  obtain ⟨q,hq,_,hq1⟩ := exists_schwartz_one_on_compact
+  obtain ⟨q,hq,_,hq1⟩ := exists_schwartz_mask
     (K:=({0}:Set (Flat (k+1)))) isCompact_singleton isOpen_univ (subset_univ _)
-  have hq0 : q 0=1 := hq1 _ rfl
+  have hq0 : q 0=1 := hq1 (by simp)
   let G (n : ℕ) := pointPacket q hq x (packetRadius n) (packetRadius_pos n)
   have hG (n : ℕ) : HasCompactSupport (G n:Flat (k+1)→ℂ) := pointPacket_compact _ _ _ _ _
   let f := C.packet w

@@ -113,13 +113,13 @@ theorem native_cutoff_compact_packet {T : TimeTubeFamily} {U : DistributionFamil
     absolutePair T k s (unflattenTest (k+1) (𝓕 G))=
       flatMomentumDistribution U (k+1) (compactExp G hG (temporalPhase k s) 1) := by
   let L := temporalLift k
-  obtain ⟨g,hg,_,hg1⟩ := exists_schwartz_one_on_compact
+  obtain ⟨g,hg,_,hg1⟩ := exists_schwartz_mask
     (hG.image L.adjoint.continuous) isOpen_univ (subset_univ _)
   have hgG : adjointMultiplier L g G=G := by
     ext p
     rw [adjointMultiplier_apply]
     by_cases hp : p∈tsupport (G:Flat (k+1)→ℂ)
-    · rw [hg1 _ (mem_image_of_mem _ hp),one_mul]
+    · rw [hg1 (mem_image_of_mem _ hp),one_mul]
     · simp [image_eq_zero_of_notMem_tsupport hp]
   have hR : adjointMultiplier L (compactExp g hg (transportMultiplier (jointTimeLift k s)) (-1)) G=
       compactExp G hG (temporalPhase k s) 1 := by
@@ -129,7 +129,7 @@ theorem native_cutoff_compact_packet {T : TimeTubeFamily} {U : DistributionFamil
       G p*Complex.exp ((1:ℝ) • temporalPhase k s p)
     rw [neg_one_smul,one_smul]
     by_cases hp : p∈tsupport (G:Flat (k+1)→ℂ)
-    · rw [hg1 _ (mem_image_of_mem _ hp),one_mul,mul_comm]
+    · rw [hg1 (mem_image_of_mem _ hp),one_mul,mul_comm]
       rfl
     · simp [image_eq_zero_of_notMem_tsupport hp]
   have h := (hU.joint k (unflattenTest (k+1) (𝓕 G))).laplace s hs g hg

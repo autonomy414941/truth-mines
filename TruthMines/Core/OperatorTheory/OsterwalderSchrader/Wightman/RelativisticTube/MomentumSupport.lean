@@ -2,7 +2,6 @@ module
 
 public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.RelativisticTube.FourierMultiplier
 public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.RelativisticSpectrum
-public import Mathlib.Geometry.Manifold.PartitionOfUnity
 
 /-! Genuine flattened absolute momentum support from all of the actual
 smeared suffix spectral conditions. -/
@@ -20,38 +19,6 @@ namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.Relativist
 
 variable {A : Type*} [NormedAddCommGroup A] [InnerProductSpace ℝ A]
   [FiniteDimensional ℝ A] [MeasurableSpace A] [BorelSpace A]
-
-/-- A compact subset of an open set has an actual compact Schwartz
-multiplier supported in the open set and equal to one on the subset. -/
-theorem exists_schwartz_one_on_compact {K O : Set A} (hK : IsCompact K)
-    (hO : IsOpen O) (hKO : K⊆O) :
-    ∃ g : 𝓢(A,ℂ),HasCompactSupport (g:A→ℂ) ∧ tsupport (g:A→ℂ)⊆O ∧
-      ∀ x∈K,g x=1 := by
-  obtain ⟨R,hR⟩ := hK.isBounded.subset_ball (0:A)
-  let U := O ∩ Metric.ball (0:A) R
-  have hU : IsOpen U := hO.inter Metric.isOpen_ball
-  have hKU : K⊆U := subset_inter hKO hR
-  obtain ⟨V,hVo,hKV,hVU⟩ := hK.exists_isOpen_closure_subset (hU.mem_nhdsSet.2 hKU)
-  obtain ⟨f,hf,hf01,hfs,hf1⟩ := exists_contDiff_support_eq_eq_one_iff (n:=⊤)
-    hVo hK.isClosed hKV
-  let g : A→ℂ := fun x=>(f x:ℂ)
-  have hgC : ContDiff ℝ ∞ g := Complex.ofRealCLM.contDiff.comp hf
-  have hgs : support g=V := by
-    ext x
-    change ((f x : ℂ) ≠ 0) ↔ x∈V
-    exact (not_congr Complex.ofReal_eq_zero).trans (Set.ext_iff.mp hfs x)
-  have hgt : tsupport g=closure V := by rw [tsupport,hgs]
-  have hg : HasCompactSupport g := by
-    change IsCompact (tsupport g)
-    rw [hgt]
-    exact (isCompact_closedBall (0:A) R).of_isClosed_subset isClosed_closure
-      (hVU.trans (inter_subset_right.trans Metric.ball_subset_closedBall))
-  refine ⟨hg.toSchwartzMap hgC,?_,?_,?_⟩
-  · exact hg
-  · exact hgt.trans_le (hVU.trans inter_subset_left)
-  · intro x hx
-    change (f x:ℂ)=1
-    simp [(hf1 x).mp hx]
 
 private theorem boundary_shift_nonzero {T : TimeTubeFamily} {U : DistributionFamily}
     (hU : FourierLaplaceBoundary T U) {n : ℕ} (hn : 0<n)
@@ -82,12 +49,12 @@ theorem flat_fourier_vanishing_of_translated {T : TimeTubeFamily} {U : Distribut
   let K := L.adjoint '' tsupport (G:Flat n→ℂ)
   have hK : IsCompact K := hGc.image L.adjoint.continuous
   have hKO : K⊆O := by rintro _ ⟨p,hp,rfl⟩; exact hGs hp
-  obtain ⟨g,hgc,hgs,h1⟩ := exists_schwartz_one_on_compact hK hO hKO
+  obtain ⟨g,hgc,hgs,h1⟩ := exists_schwartz_mask hK hO hKO
   have hM : adjointMultiplier L g G=G := by
     ext p
     rw [adjointMultiplier_apply]
     by_cases hp : p∈tsupport (G:Flat n→ℂ)
-    · rw [h1 _ ⟨p,hp,rfl⟩,one_mul]
+    · rw [h1 (show L.adjoint p∈K from ⟨p,hp,rfl⟩),one_mul]
     · rw [image_eq_zero_of_notMem_tsupport hp,mul_zero]
   rw [flatMomentumDistribution,←hM,←boundary_shift_nonzero hU hn L G g]
   exact hV G g hgs

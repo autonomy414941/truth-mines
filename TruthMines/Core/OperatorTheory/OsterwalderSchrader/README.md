@@ -774,7 +774,7 @@ one-variable Laplace transforms.
   Fourier--Laplace analyticity step of the classical spectral argument:
   see Osterwalder--Schrader, *Axioms for Euclidean Green's Functions II*,
   Section 4, and V. S. Vladimirov, [*Holomorphic Functions with
-  Nonnegative Imaginary Part in a Tubular Domain over a Cone*](https://www.mathnet.ru/links/90ba595bf9bb3b20609438b5f3e9483f/sm3582_eng.pdf),
+  Nonnegative Imaginary Part in a Tubular Domain over a Cone*](https://www.mathnet.ru/eng/sm3582),
   Math. USSR Sbornik **8** (1969), Section 2, for the distributional
   Fourier--Laplace mechanism. We assert the holomorphic continuation,
   its exact native time boundary and real Lorentz covariance, not the

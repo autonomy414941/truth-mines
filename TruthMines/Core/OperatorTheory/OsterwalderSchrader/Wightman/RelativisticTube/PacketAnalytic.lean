@@ -9,6 +9,7 @@ set_option autoImplicit false
 noncomputable section
 open Set Filter Complex Function Asymptotics
 open scoped Topology BigOperators ContDiff SchwartzMap
+open TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.TimeTube
 
 namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.RelativisticTube
 
@@ -33,31 +34,22 @@ theorem localLaplacePacket_eval
   classical
   simp [localLaplacePacket,hw]
 
-private def linearizedPacket (P : F →L[ℝ] (E →L[ℝ] ℂ))
-    (f : 𝓢(E,ℂ)) (h : F) : 𝓢(E,ℂ) :=
-  SchwartzMap.smulLeftCLM ℂ (P h : E→ℂ) f
-
-private theorem linearizedPacket_apply (P : F →L[ℝ] (E →L[ℝ] ℂ))
-    (f : 𝓢(E,ℂ)) (h : F) (p : E) :
-    linearizedPacket P f h p=P h p*f p := by
-  rw [linearizedPacket,SchwartzMap.smulLeftCLM_apply_apply (P h).hasTemperateGrowth,smul_eq_mul]
-
 private def laplaceDerivative (P : F →L[ℝ] (E →L[ℝ] ℂ))
     (hcomplex : ∀ (c : ℂ) (w : F) (p : E),P (c • w) p=c*P w p)
     (D : 𝓢(E,ℂ)→L[ℂ]ℂ) (f : 𝓢(E,ℂ)) : F →L[ℂ] ℂ :=
-  ({ toFun := fun h=>D (linearizedPacket P f h)
+  ({ toFun := fun h=>D (exponentialVariation f (P h))
      map_add' := by
        intro h g
        rw [←map_add]
        congr 1
        ext p
-       simp [linearizedPacket_apply,add_mul]
+       simp [exponentialVariation_apply,add_mul]
      map_smul' := by
        intro c h
        simp only [RingHom.id_apply,←map_smul]
        congr 1
        ext p
-       simp [linearizedPacket_apply,hcomplex,smul_eq_mul,mul_assoc] } : F →ₗ[ℂ] ℂ).toContinuousLinearMap
+       simp [exponentialVariation_apply,hcomplex,smul_eq_mul,mul_assoc] } : F →ₗ[ℂ] ℂ).toContinuousLinearMap
 
 /-- Distributional Fourier--Laplace evaluations are jointly holomorphic
 on every open domain with a uniform positive exponential reserve. -/
@@ -74,7 +66,7 @@ theorem localLaplace_differentiableOn (P : F →L[ℝ] (E →L[ℝ] ℂ))
   change DifferentiableWithinAt ℂ (fun w=>D (q w)) O w
   suffices h : HasFDerivAt (fun w=>D (q w)) D' w from h.differentiableAt.differentiableWithinAt
   rw [hasFDerivAt_iff_isLittleO_nhds_zero]
-  let r (h : F) : 𝓢(E,ℂ) := q (w+h)-q w-linearizedPacket P (q w) h
+  let r (h : F) : 𝓢(E,ℂ) := q (w+h)-q w-exponentialVariation (q w) (P h)
   have he (h : F) : D (q (w+h))-D (q w)-D' h=D (r h) := by
     simp [D',laplaceDerivative,r]
   simp_rw [he]
@@ -101,7 +93,7 @@ theorem localLaplace_differentiableOn (P : F →L[ℝ] (E →L[ℝ] ℂ))
   obtain ⟨hwh,hMh,hMhb⟩ := hh
   have hr (p : E) : r h p=(χ p*Complex.exp (P w p))*(Complex.exp (P h p)-1-P h p) := by
     simp only [r,SchwartzMap.sub_apply,q,localLaplacePacket_eval P χ hχ O A a ha hm hw,
-      localLaplacePacket_eval P χ hχ O A a ha hm hwh,linearizedPacket_apply,
+      localLaplacePacket_eval P χ hχ O A a ha hm hwh,exponentialVariation_apply,
       map_add,ContinuousLinearMap.add_apply,Complex.exp_add]
     ring
   have hS : ∑ i∈S,schwartzSeminormFamily ℂ E ℂ i (r h)≤(∑ i∈S,C i)*‖P h‖^2 := by
