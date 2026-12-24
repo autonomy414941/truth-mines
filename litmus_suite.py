@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Executable Litmus & Regression Test Suite (LT-G1..LT-G62 & THM-21.1..32.3) for new-complexity-structures.
+"""Executable Litmus & Regression Test Suite (LT-G1..LT-G63 & THM-21.1..32.4) for new-complexity-structures.
 
 Constructs concrete counterexample circuits, tensors, and boundary conditions for all
-general-circuit litmus tests LT-G1..LT-G62 (plus Turn 21–32 asymptotic structure checks),
+general-circuit litmus tests LT-G1..LT-G63 (plus Turn 21–32 asymptotic structure checks),
 and provides a plug-in regression harness (`--eval-module`) to test candidate circuit
 lower-bound invariants against every low-complexity killer construction in one command.
 
@@ -7180,6 +7180,221 @@ def test_thm_32_3() -> None:
     return None
 
 
+def _lt_g63_matrices() -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    from itertools import permutations
+    perms3 = list(permutations(range(3)))
+    m, r = 6, 12
+    rng = np.random.default_rng(3263)
+    while True:
+        G_mix = rng.integers(0, 2, size=(m, m), dtype=np.uint8)
+        if gf2_rank(G_mix) == m:
+            break
+
+    A1 = np.zeros((r, m), dtype=np.uint8)
+    B3 = np.zeros((r, m), dtype=np.uint8)
+    L21 = np.zeros((r, r), dtype=np.uint8)
+    for b in range(3):
+        p = G_mix[2 * b]
+        q = G_mix[2 * b + 1]
+        A1[4 * b + 0] = p;     B3[4 * b + 0] = q
+        A1[4 * b + 1] = q;     B3[4 * b + 1] = p ^ q
+        A1[4 * b + 2] = p ^ q; B3[4 * b + 2] = p
+        A1[4 * b + 3] = p;     B3[4 * b + 3] = p
+        L21[4 * b : 4 * (b + 1), 4 * b : 4 * (b + 1)] = np.array([
+            [0, 1, 1, 0],
+            [1, 0, 0, 1],
+            [0, 1, 0, 1],
+            [1, 0, 1, 0],
+        ], dtype=np.uint8)
+
+    n_vars = r * r
+    rows = []
+    for u in range(r):
+        row = np.zeros(n_vars, dtype=np.uint8)
+        row[u * r + u] = 1
+        rows.append(row)
+    for tu, tv, tw in combinations(range(r), 3):
+        tup = (tu, tv, tw)
+        for j, k in combinations(range(m), 2):
+            row = np.zeros(n_vars, dtype=np.uint8)
+            for p3, p2, p1 in perms3:
+                i3, i2, i1 = tup[p3], tup[p2], tup[p1]
+                if L21[i2, i1] and ((B3[i3, j] & A1[i1, k]) ^ (B3[i3, k] & A1[i1, j])):
+                    row[i3 * r + i2] ^= 1
+            if np.any(row):
+                rows.append(row)
+    for u, v in combinations(range(r), 2):
+        for j, k in combinations(range(m), 2):
+            row = np.zeros(n_vars, dtype=np.uint8)
+            if L21[v, u] and ((B3[u, j] & A1[u, k]) ^ (B3[u, k] & A1[u, j])):
+                row[u * r + v] ^= 1
+            if L21[u, v] and ((B3[v, j] & A1[v, k]) ^ (B3[v, k] & A1[v, j])):
+                row[v * r + u] ^= 1
+            if np.any(row):
+                rows.append(row)
+
+    M = np.array(rows, dtype=np.uint8)
+    pivs: Dict[int, int] = {}
+    rr = 0
+    for col in range(n_vars):
+        pv = next((i for i in range(rr, M.shape[0]) if M[i, col]), -1)
+        if pv < 0:
+            continue
+        M[[rr, pv]] = M[[pv, rr]]
+        for i in range(M.shape[0]):
+            if i != rr and M[i, col]:
+                M[i] ^= M[rr]
+        pivs[col] = rr
+        rr += 1
+    free_cols = [c for c in range(n_vars) if c not in pivs]
+    vec = np.zeros(n_vars, dtype=np.uint8)
+    for fc in free_cols:
+        vec[fc] ^= 1
+        for pc, pr in pivs.items():
+            if M[pr, fc]:
+                vec[pc] ^= 1
+    L32 = vec.reshape((r, r))
+    return A1, B3, L21, L32
+
+
+@register_litmus(
+    "LT-G63",
+    "All-x-symmetric y-depth-3 repeated-multiplier cubic-gradient deg_y=1 circuit (n=18, s=42, full cubic rank 6/6; compiled via zero-cross-term pivot projection in THM-32.4)",
+)
+def test_lt_g63() -> XorAndCircuit:
+    A1, B3, L21, L32 = _lt_g63_matrices()
+    r, m = A1.shape  # r=12, m=6
+    cb = CircuitBuilder("LT-G63_Depth3_CubicGradient_SymOp", r + m)
+    xw = [cb.inp(i) for i in range(r)]
+    yw = [cb.inp(r + j) for j in range(m)]
+
+    h1 = []
+    for i1 in range(r):
+        ay = cb.const(0)
+        for j in range(m):
+            if A1[i1, j]:
+                ay = cb.xor(ay, yw[j])
+        h1.append(cb.mul(xw[i1], ay))
+
+    h2 = []
+    for i2 in range(r):
+        lh = cb.const(0)
+        for i1 in range(r):
+            if L21[i2, i1]:
+                lh = cb.xor(lh, h1[i1])
+        h2.append(cb.mul(xw[i2], lh))
+
+    h3 = []
+    for i3 in range(r):
+        lh2 = cb.const(0)
+        for i2 in range(r):
+            if L32[i3, i2]:
+                lh2 = cb.xor(lh2, h2[i2])
+        h3.append(cb.mul(xw[i3], lh2))
+
+    out = cb.const(0)
+    for j in range(m):
+        bh = cb.const(0)
+        for i3 in range(r):
+            if B3[i3, j]:
+                bh = cb.xor(bh, h3[i3])
+        out = cb.xor(out, cb.mul(yw[j], bh))
+
+    circ = cb.build([out])
+    assert circ.n == 18 and circ.s == 42 and circ.m == 1
+
+    # Verify deg_y(F) <= 1 and full degree-3 cubic gradient rank 6/6 across all 4096 x-inputs via batch evaluation!
+    X_all = np.array([[(px >> i) & 1 for i in range(r)] for px in range(1 << r)], dtype=np.uint8)
+    rng = np.random.default_rng(32630)
+    Y_samp = rng.integers(0, 2, size=(32, m), dtype=np.uint8)
+    # Check linearity in y: F(x, y1 ^ y2) == F(x, y1) ^ F(x, y2) (since F(x, 0) == 0)!
+    for s_i in range(16):
+        y1 = Y_samp[2 * s_i]
+        y2 = Y_samp[2 * s_i + 1]
+        y12 = y1 ^ y2
+        f1 = circ.eval_batch(np.hstack([X_all, np.broadcast_to(y1[None, :], (1 << r, m))]))[:, 0]
+        f2 = circ.eval_batch(np.hstack([X_all, np.broadcast_to(y2[None, :], (1 << r, m))]))[:, 0]
+        f12 = circ.eval_batch(np.hstack([X_all, np.broadcast_to(y12[None, :], (1 << r, m))]))[:, 0]
+        assert np.array_equal(f1 ^ f2, f12)
+
+    grad_table = np.zeros((1 << r, m), dtype=np.uint8)
+    for j in range(m):
+        ej = np.zeros(m, dtype=np.uint8)
+        ej[j] = 1
+        grad_table[:, j] = circ.eval_batch(np.hstack([X_all, np.broadcast_to(ej[None, :], (1 << r, m))]))[:, 0]
+    anf_x = grad_table.copy()
+    for b in range(r):
+        st = 1 << b
+        for i in range(0, 1 << r, 2 * st):
+            anf_x[i + st : i + 2 * st, :] ^= anf_x[i : i + st, :]
+    cubic_rows = [px for px in range(1 << r) if px.bit_count() == 3 and np.any(anf_x[px])]
+    assert len(cubic_rows) == 9 and gf2_rank(anf_x[cubic_rows].T) == 6
+    return circ
+
+
+@register_litmus(
+    "THM-32.4",
+    "Depth-3-in-y Local 2-Plane Collapse, Zero-Cross-Term Pivot-Projection O(s) Compiler on LT-G63 & Schur-Homogeneity Meta-Barrier (|lambda|+|mu|=d)",
+)
+def test_thm_32_4() -> None:
+    A1, B3, L21, L32 = _lt_g63_matrices()
+    r, m = A1.shape
+
+    # Compile diag(B3^T D_x L32 D_x L21 D_x A1) using Theorem 32.4 Zero-Cross-Term Pivot-Projection Compiler!
+    # Because M_U(x) is symmetric on each 2-plane U_{i2}, Theorem 30.3a forces diag(M_U(x)) in U_{i2},
+    # and in RREF basis E_bas of U_{i2}, (E_bas[0] & E_bas[1])[pcols] == (0, 0) eliminates ALL Hadamard cross-terms!
+    cb = CircuitBuilder("Thm32_4_ZeroCrossTerm_PivotProj", r)
+    xw = [cb.inp(i) for i in range(r)]
+    out_w = [cb.const(0) for _ in range(m)]
+
+    for i2 in range(r):
+        u_idx = [i3 for i3 in range(r) if L32[i3, i2] and np.any(B3[i3])]
+        v_idx = [i1 for i1 in range(r) if L21[i2, i1] and np.any(A1[i1])]
+        if not u_idx or not v_idx:
+            continue
+        all_vecs = np.vstack([B3[u_idx], A1[v_idx]]).astype(np.uint8)
+        Mc = all_vecs.copy()
+        pcols: List[int] = []
+        d_loc = 0
+        for c in range(m):
+            pv = next((i for i in range(d_loc, Mc.shape[0]) if Mc[i, c]), -1)
+            if pv < 0:
+                continue
+            Mc[[d_loc, pv]] = Mc[[pv, d_loc]]
+            for i in range(Mc.shape[0]):
+                if i != d_loc and Mc[i, c]:
+                    Mc[i] ^= Mc[d_loc]
+            pcols.append(c)
+            d_loc += 1
+        assert d_loc <= 2  # Local 2-plane collapse at every active middle vertex!
+        E_bas = Mc[:d_loc]
+        for a_i, pc in enumerate(pcols):
+            aw = cb.const(0)
+            for i3 in u_idx:
+                if B3[i3, pc]:
+                    aw = cb.xor(aw, xw[i3])
+            bw = cb.const(0)
+            for i1 in v_idx:
+                if A1[i1, pc]:
+                    bw = cb.xor(bw, xw[i1])
+            prod = cb.mul(cb.mul(xw[i2], aw), bw)
+            for j in range(m):
+                if E_bas[a_i, j]:
+                    out_w[j] = cb.xor(out_w[j], prod)
+
+    comp = cb.build(out_w)
+    assert comp.s <= 42  # <= 4*r (independent of m -> inf!)
+
+    tt = comp.truth_table()
+    for px in range(1 << r):
+        xv = np.array([(px >> i) & 1 for i in range(r)], dtype=np.uint8)
+        K3 = ((xv[:, None] & L32) @ (xv[:, None] & L21 & xv[None, :])) & 1
+        M3 = (B3.T @ K3 @ A1) & 1
+        assert np.array_equal(M3, M3.T)
+        assert np.array_equal(tt[px], np.diag(M3) & 1)
+    return None
+
+
 # =============================================================================
 # 5. Candidate Invariant Regression Runner & CLI Entrypoint
 # =============================================================================
@@ -7231,7 +7446,7 @@ def run_suite(selected: Optional[List[str]] = None, eval_module_path: Optional[s
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Executable Litmus & Regression Test Suite (LT-G1..LT-G62 & THM-21.1..32.3) for new-complexity-structures")
+    parser = argparse.ArgumentParser(description="Executable Litmus & Regression Test Suite (LT-G1..LT-G63 & THM-21.1..32.4) for new-complexity-structures")
     parser.add_argument("--all", action="store_true", help="Run all registered litmus tests and theorem checks")
     parser.add_argument("--list", action="store_true", help="List all registered litmus tests")
     parser.add_argument("--test", nargs="+", help="Run specific litmus test tag(s), e.g. LT-G27 THM-21.2")
