@@ -22,9 +22,9 @@ set_option backward.isDefEq.respectTransparency.types false
 theorem classicalBarTermProjective {k : Type u} [Field k] (A : CommAlgCat.{u} k) (n : ℕ) :
     Projective ((classicalHochschildComplex A).X n) := by
   let G := SignedBar.envelopeExtension A
-  letI : (ModuleCat.restrictScalars.{u} (envelopeMultiplication A)).PreservesEpimorphisms :=
+  let : (ModuleCat.restrictScalars.{u} (envelopeMultiplication A)).PreservesEpimorphisms :=
     { preserves := fun f h => by rw [ModuleCat.epi_iff_surjective] at h ⊢; exact h }
-  letI : G.PreservesProjectiveObjects :=
+  let : G.PreservesProjectiveObjects :=
     Functor.preservesProjectiveObjects_of_adjunction_of_preservesEpimorphisms (ModuleCat.extendRestrictScalarsAdj _)
   exact Projective.of_iso (scalarBarLevelIso A n) (G.projective_obj_of_projective (barDegreeProjective A n))
 

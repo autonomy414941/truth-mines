@@ -27,10 +27,7 @@ def zeroRowInclusion : K.X 0 ⟶ K.total upZ where
       K.d₁_eq upZ (i₁ := (0 : ℤ)) (i₁' := (1 : ℤ)) rfl i j (by change 1+i=j; change i+1=j at hij; omega),
       K.d₂_eq upZ 0 hij j (zeroPlusDegree j)]
     have h₁ : (K.d 0 1).f i = 0 := (hK 1 (by decide) i).eq_of_tgt _ _
-    have h₂ : ComplexShape.ε₂ upZ upZ upZ (0,i) = 1 := by
-      change (0 : ℤ).negOnePow = 1
-      simp
-    simp [h₁, h₂]
+    simp [h₁]
 
 def zeroRowProjectionDegree (n : ℤ) : (K.total upZ).X n ⟶ (K.X 0).X n :=
   K.totalDesc (fun p q hpq => if hp : p = 0 then

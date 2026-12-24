@@ -21,7 +21,7 @@ variable {X S : Scheme.{u}} (f : X ⟶ S)
 
 instance ordinaryChartSections_additive (Y : Scheme.{u}) : (ordinaryChartSections Y).Additive := by
   let E := ordinaryModuleEquiv Y
-  letI : E.inverse.Additive := E.inverse.additive_of_preserves_binary_products
+  let : E.inverse.Additive := E.inverse.additive_of_preserves_binary_products
   constructor
   intro A B g k
   change (E.inverse.map (g+k)).val = (E.inverse.map g).val + (E.inverse.map k).val
