@@ -27,7 +27,7 @@ namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanA
 
 private theorem continuous_absoluteNativeSpace (k : ℕ) :
     Continuous (absoluteNativeSpace : AbsoluteTuple (k+1)→PacketSpace k) := by
-  have hFirst : Continuous (fun x : AbsoluteTuple (k+1)=>firstSpace (x 0)) :=
+  have hFirst : Continuous (fun x : AbsoluteTuple (k+1)=>spatialPart (x 0)) :=
     (PiLp.continuous_toLp 2 (fun _ : Fin 3=>ℝ)).comp
       (continuous_pi fun i => (PiLp.continuous_apply 2 _ i.succ).comp (continuous_apply 0))
   exact hFirst.prodMk (continuous_snd.comp (absoluteRead k).continuous)
