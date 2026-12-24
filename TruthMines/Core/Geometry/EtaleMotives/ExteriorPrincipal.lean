@@ -36,7 +36,9 @@ theorem pureFieldDimension_product_integral :
   rw [product_component_pointTranscendenceDegree f g η.val η.property,
     Cardinal.toNat_add (pointTranscendenceDegree_lt_aleph0 _ _) (pointTranscendenceDegree_lt_aleph0 _ _)]
 
-private theorem principal_mem_top_sub_one (q : X.functionField) :
+/-- The principal cycle of a rational function on an integral scheme lies
+in degree one below its actual generic dimension. -/
+theorem principal_mem_top_sub_one (q : X.functionField) :
     principalCycle q ∈ degreeCycles (.ofField f) ((genericFieldDimension f : ℤ)-1) := by
   intro x hx
   have h := dimension_order_support (.ofField f) q (show X.ord q x ≠ 0 from hx)

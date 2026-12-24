@@ -46,7 +46,9 @@ theorem integralExteriorCycle_factors_of_ne_zero (f : X ⟶ Spec (.of K)) (g : Y
     exact (congrArg (fun a ↦ (a : pullback (A.inclusion ≫ f) (B.inclusion ≫ g) ⟶ Y) t) h).trans
       (congrArg B.inclusion hR)
 
-private theorem evaluate_single_support {T : Scheme.{u}} [CompactSpace T] {G H : Type*}
+/-- An evaluation on the linear extension of point cycles sees exactly one
+basis coefficient if all other point evaluations vanish. -/
+theorem evaluate_single_support {T : Scheme.{u}} [CompactSpace T] {G H : Type*}
     [AddCommGroup G] [AddCommGroup H] (e : G →+ H) (a : AlgebraicCycle T ℤ) (v : T → G)
     (t : T) (zero : ∀ s, s ≠ t → e (v s) = 0) :
     e (extendPointCycles v a) = a t • e (v t) := by
