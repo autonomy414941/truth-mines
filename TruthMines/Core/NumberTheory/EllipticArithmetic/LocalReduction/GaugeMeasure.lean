@@ -1,4 +1,5 @@
 module
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction.FiniteFieldPoints
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction.SmoothSpecialization
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.LFunction.LocalEulerMass
 public import Mathlib.MeasureTheory.Group.Measure
@@ -356,13 +357,6 @@ private theorem nativeSmoothFiberVolume_eq_inverse_card (W : WeierstrassCurve K)
     nativeSmoothFiberVolume W μ q = (Nat.card (ResidueField O) : ENNReal)⁻¹ := by
   obtain ⟨hc,hv⟩ := nativeSmoothFiberChartSet_mass W μ hμ hm q
   exact (nativeSmoothChartDensity_lintegral W μ q hc Subset.rfl).trans hv
-
-scoped instance nativeAffinePointFinite {A : Type*} [Field A] [Finite A]
-    (V : WeierstrassCurve A) : Finite V.toAffine.Point := by
-  let : Fintype {xy : A × A // V.toAffine.Nonsingular xy.1 xy.2} := Fintype.ofFinite _
-  let : Fintype (WithZero {xy : A × A // V.toAffine.Nonsingular xy.1 xy.2}) :=
-    inferInstanceAs (Fintype (Option {xy : A × A // V.toAffine.Nonsingular xy.1 xy.2}))
-  exact Finite.of_injective _ V.toAffine.nonsingularPointEquiv.injective
 
 def nativeSmoothChartVolume (W : WeierstrassCurve K) [W.IsMinimal O] (μ : Measure O) :
     ENNReal :=
