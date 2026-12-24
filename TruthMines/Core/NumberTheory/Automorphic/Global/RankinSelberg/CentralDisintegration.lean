@@ -174,7 +174,7 @@ def fullCenterAutomorphicMeasure (hn : 0 < n) (μ : Measure (normOneGL n K)) :
 
 instance fullCenter_measurableConstSMul : MeasurableConstSMul (AdelicGL n K) (fullCenterQuotient n K) where
   measurable_const_smul g := QuotientGroup.measurable_from_quotient.mpr
-    (QuotientGroup.measurable_coe.comp (measurable_const.mul measurable_id))
+    (QuotientGroup.measurable_coe.comp ((measurable_const (a := g)).mul measurable_id))
 
 instance fullCenterAutomorphicMeasure_openPos (hn : 0 < n) (μ : Measure (normOneGL n K)) [μ.IsHaarMeasure] :
     (fullCenterAutomorphicMeasure hn μ).IsOpenPosMeasure := by
