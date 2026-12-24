@@ -26,6 +26,15 @@ Claims:
   `alphaPlus γ = (√(16 - 3γ²) - 2)/6` for `s ≤ √7 - 1` and
   `alphaPlus γ = √((2 - s)(s² + 3s - 6)/(3(s - 1)))/2` for `√7 - 1 ≤ s ≤ 2`.
 * `quasiconvex_iff`: the same region characterizes quasiconvexity.
+
+Planned proof:
+* rank-one convexity reduces, by left-rotation invariance, to positivity of a `4 × 4` pencil
+  `M(θ) = M₀ + 2α'(cos θ N₁ + sin θ N₂)` for all `θ`; `det M` is quadratic in `cos θ`, which
+  yields the two regimes of `alphaPlus`;
+* quasiconvexity reduces, by convexity in `α` and the symmetries `α ↦ -α` (right rotation by
+  `π/4`) and `γ ↦ -γ` (right reflection), to the boundary forms `f_{γ, alphaPlus γ}`; these are
+  certified by componentwise heat-flow monotonicity with a null-Lagrangian correction whose
+  multiplier depends algebraically on the boundary point.
 -/
 
 open Matrix MeasureTheory
