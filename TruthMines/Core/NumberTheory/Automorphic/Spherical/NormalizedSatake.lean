@@ -34,12 +34,12 @@ theorem satakeNormalizationUnit_val (v : FinPlace K) (i : Fin n) :
       (residueCardSqrt v : ℂ) ^ ((n-i.val)*((n+1)-(n-i.val))) := by
   simp [satakeNormalizationUnit]
 
-def normalizedSatake (v : FinPlace K) [Fact (HasUniformizerCartan (n+1) v)] :
+def normalizedSatake (v : FinPlace K) :
     LocalHecke (n+1) v ≃ₐ[ℂ] SymmetricLaurent (n+1) :=
   (minusculePresentation v).symm.trans
     ((exponentScale (satakeNormalizationUnit v)).trans (exponentSymmetricLaurentEquiv n))
 
-theorem normalizedSatake_central (v : FinPlace K) [Fact (HasUniformizerCartan (n+1) v)] (m : ℤ) :
+theorem normalizedSatake_central (v : FinPlace K) (m : ℤ) :
     normalizedSatake v (cartanOperator v (constantCartanWeight (n+1) m)) =
       uniformLaurent (n+1) m := by
   change exponentSymmetricLaurentEquiv n
@@ -48,7 +48,7 @@ theorem normalizedSatake_central (v : FinPlace K) [Fact (HasUniformizerCartan (n
   rw [← minusculePresentation_central,AlgEquiv.symm_apply_apply,exponentScale_central]
   exact exponentToSymmetricLaurent_central n m
 
-theorem normalizedSatake_noncentral (v : FinPlace K) [Fact (HasUniformizerCartan (n+1) v)]
+theorem normalizedSatake_noncentral (v : FinPlace K)
     (i : Fin n) :
     normalizedSatake v (cartanOperator v (jumpCartanWeight i)) =
       (satakeNormalizationUnit v i : ℂ) • elementaryLaurent (n+1) (n-i.val) := by
@@ -64,22 +64,6 @@ theorem normalizedSatake_noncentral (v : FinPlace K) [Fact (HasUniformizerCartan
           (AddMonoidAlgebra.single ((Pi.single i 1,0) : SatakeExponents n) 1) := by
       rw [← map_smul,AddMonoidAlgebra.smul_single,smul_eq_mul,mul_one]
     _ = _ := by rw [exponentToSymmetricLaurent_noncentral]
-
-/-- The same transform on the existing Mathlib carrier, not a substitute
-double-coset type. Its multiplication is the actual finite convolution. -/
-def normalizedSatakeMathlib (v : FinPlace K) [Fact (HasUniformizerCartan (n+1) v)] :
-    HeckeRing (⊤ : Submonoid (FinitePlaceGL (n+1) v)) (Hyperspecial (n+1) v) ℂ ≃
-      SymmetricLaurent (n+1) :=
-  (mathlibHeckeCoordinates (Hyperspecial (n+1) v) (sphericalCosetSupport_finite v)).symm.trans
-    (normalizedSatake v).toEquiv
-
-theorem normalizedSatakeMathlib_mul (v : FinPlace K) [Fact (HasUniformizerCartan (n+1) v)]
-    (s t : HeckeRing (⊤ : Submonoid (FinitePlaceGL (n+1) v)) (Hyperspecial (n+1) v) ℂ) :
-    normalizedSatakeMathlib v
-      (mathlibConvolution (Hyperspecial (n+1) v) (sphericalCosetSupport_finite v) s t) =
-      normalizedSatakeMathlib v s * normalizedSatakeMathlib v t := by
-  simp only [normalizedSatakeMathlib,Equiv.trans_apply,mathlibConvolution,Equiv.symm_apply_apply]
-  exact map_mul (normalizedSatake v) _ _
 
 theorem minusculeTail_card {r : ℕ} (hr : r ≤ n) :
     (Finset.univ.filter (fun (i : Fin n) => n-r ≤ i.val)).card = r := by

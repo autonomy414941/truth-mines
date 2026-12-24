@@ -125,17 +125,6 @@ theorem cartanOperator_constant_add (v : FinPlace K) (m k : ℤ) :
   exact congrArg (cosetRepresentation ℂ (Hyperspecial n v))
     (uniformizerDiagonal_add v (fun _ : Fin n => k) (fun _ => m)).symm
 
-def constantCartanHom (n : ℕ) (v : FinPlace K) : Multiplicative ℤ →* LocalHecke n v where
-  toFun m := cartanOperator v (constantCartanWeight n m.toAdd)
-  map_one' := cartanOperator_constant_zero v
-  map_mul' m k := (cartanOperator_constant_add v m.toAdd k.toAdd).symm
-
-def constantCartanUnit (n : ℕ) (v : FinPlace K) (m : ℤ) : (LocalHecke n v)ˣ :=
-  (constantCartanHom n v).toHomUnits (Multiplicative.ofAdd m)
-
-@[simp] theorem constantCartanUnit_val (v : FinPlace K) (m : ℤ) :
-    (constantCartanUnit n v m).val = cartanOperator v (constantCartanWeight n m) := rfl
-
 end
 
 end TruthMines.Core.NumberTheory.Automorphic.Spherical

@@ -157,6 +157,49 @@ def exponentSymmetricLaurentEquiv (n : ℕ) :
     SatakeExponentAlgebra n ≃ₐ[ℂ] SymmetricLaurent (n+1) :=
   AlgEquiv.ofBijective (exponentToSymmetricLaurent n) (exponentToSymmetricLaurent_bijective n)
 
+private theorem uniformLaurent_natPow (n m : ℕ) :
+    uniformLaurent n (m : ℤ) = uniformLaurent n 1 ^ m := by
+  induction m with
+  | zero => exact uniformLaurent_zero n
+  | succ m ih => rw [Nat.cast_succ, uniformLaurent_add, ih, pow_succ]
+
+theorem symmetricLaurent_ext_esymm {D : Type*} [Semiring D] [Algebra ℂ D]
+    {n : ℕ} (A B : SymmetricLaurent (n + 1) →ₐ[ℂ] D)
+    (h : ∀ i : Fin (n + 1), A (elementaryLaurent (n + 1) (i.val + 1)) =
+      B (elementaryLaurent (n + 1) (i.val + 1))) : A = B := by
+  let E := ordinaryEsymm (n + 1)
+  have hE (i : Fin (n + 1)) : symmetricPolynomialToLaurent (n + 1) (E (MvPolynomial.X i)) =
+      elementaryLaurent (n + 1) (i.val + 1) := by
+    rw [show E (MvPolynomial.X i) = _ from ordinaryEsymm_X i]
+    rfl
+  let J := (symmetricPolynomialToLaurent (n + 1)).comp E.toAlgHom
+  have hpoly : A.comp J = B.comp J := by
+    apply MvPolynomial.algHom_ext
+    intro i
+    simp only [J, AlgHom.comp_apply, AlgEquiv.coe_toAlgHom, hE]
+    exact h i
+  have hOrd (p : MvPolynomial.symmetricSubalgebra (Fin (n + 1)) ℂ) :
+      A (symmetricPolynomialToLaurent (n + 1) p) =
+        B (symmetricPolynomialToLaurent (n + 1) p) := by
+    obtain ⟨q, rfl⟩ := E.surjective p
+    exact congrArg (fun F : MvPolynomial (Fin (n + 1)) ℂ →ₐ[ℂ] D => F q) hpoly
+  have hcentral : A (uniformLaurent (n + 1) 1) = B (uniformLaurent (n + 1) 1) := by
+    rw [← elementaryLaurent_top]
+    exact h (Fin.last n)
+  have hpowers (m : ℕ) : A (uniformLaurent (n + 1) (m : ℤ)) =
+      B (uniformLaurent (n + 1) (m : ℤ)) := by
+    rw [uniformLaurent_natPow, map_pow, map_pow, hcentral]
+  ext f : 1
+  obtain ⟨m, p, hp⟩ := symmetricLaurent_clear f
+  have he : A (uniformLaurent (n + 1) (m : ℤ)) * A f =
+      A (uniformLaurent (n + 1) (m : ℤ)) * B f := by
+    rw [← map_mul, ← hp, hOrd p, hp, map_mul, hpowers]
+  have hu : A (uniformLaurent (n + 1) (-(m : ℤ))) *
+      A (uniformLaurent (n + 1) (m : ℤ)) = 1 := by
+    rw [← map_mul, ← uniformLaurent_add, neg_add_cancel, uniformLaurent_zero, map_one]
+  have hh := congrArg (A (uniformLaurent (n + 1) (-(m : ℤ))) * ·) he
+  simpa only [← mul_assoc, hu, one_mul] using hh
+
 end
 
 end TruthMines.Core.NumberTheory.Automorphic.Spherical

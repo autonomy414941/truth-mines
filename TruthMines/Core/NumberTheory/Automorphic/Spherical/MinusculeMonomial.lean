@@ -22,19 +22,19 @@ noncomputable section
 
 variable {K : Type*} [Field K] [NumberField K] {n : ℕ}
 
-local instance localHeckeCommSemiring (v : FinPlace K) [Fact (HasUniformizerCartan n v)] :
+local instance localHeckeCommSemiring (v : FinPlace K) :
     CommSemiring (LocalHecke n v) :=
   { (inferInstance : Semiring (LocalHecke n v)) with
-    mul_comm := localHecke_mul_comm v Fact.out }
+    mul_comm := localHecke_mul_comm v }
 
 private def multipleWeight (a : ℕ) (ell : AscendingWeight n) : AscendingWeight n :=
   ⟨fun i => (a : ℤ) * ell.val i,fun _ _ h =>
     mul_le_mul_of_nonneg_left (ell.property h) (Int.natCast_nonneg a)⟩
 
-private theorem hasLeadingWeight_mul_pow (v : FinPlace K) (hC : HasUniformizerCartan n v)
-    (t : LocalHecke n v) (ell eta : AscendingWeight n) (h : HasLeadingWeight v hC t ell)
+private theorem hasLeadingWeight_mul_pow (v : FinPlace K)
+    (t : LocalHecke n v) (ell eta : AscendingWeight n) (h : HasLeadingWeight v t ell)
     (d : ℕ) :
-    HasLeadingWeight v hC (t * cartanOperator v eta ^ d) (addWeight ell (multipleWeight d eta)) := by
+    HasLeadingWeight v (t * cartanOperator v eta ^ d) (addWeight ell (multipleWeight d eta)) := by
   induction d with
   | zero =>
     have he : addWeight ell (multipleWeight 0 eta) = ell := by
@@ -52,7 +52,7 @@ private theorem hasLeadingWeight_mul_pow (v : FinPlace K) (hC : HasUniformizerCa
       push_cast
       ring
     rw [pow_succ,← mul_assoc,← he]
-    exact hasLeadingWeight_mul_operator v hC _ _ eta ih
+    exact hasLeadingWeight_mul_operator v _ _ eta ih
 
 private def partialWeight (S : Finset (Fin n)) (exps : Fin n → ℕ) (central : ℤ) :
     AscendingWeight (n+1) :=
@@ -87,30 +87,30 @@ private theorem partialWeight_insert (S : Finset (Fin n)) {i : Fin n} (hi : i �
     ac_rfl
   · simp [hj]
 
-def minusculeMonomial (v : FinPlace K) [Fact (HasUniformizerCartan (n+1) v)]
+def minusculeMonomial (v : FinPlace K)
     (exps : Fin n → ℕ) (central : ℤ) : LocalHecke (n+1) v :=
   cartanOperator v (constantCartanWeight (n+1) central) *
     ∏ j, cartanOperator v (jumpCartanWeight j) ^ exps j
 
-theorem minusculeMonomial_hasLeadingWeight (v : FinPlace K) [hc : Fact (HasUniformizerCartan (n+1) v)]
+theorem minusculeMonomial_hasLeadingWeight (v : FinPlace K)
     (exps : Fin n → ℕ) (central : ℤ) :
-    HasLeadingWeight v hc.out (minusculeMonomial v exps central) (weightOfExponents exps central) := by
+    HasLeadingWeight v (minusculeMonomial v exps central) (weightOfExponents exps central) := by
   let a := cartanOperator v (constantCartanWeight (n+1) central)
   let b (i : Fin n) := cartanOperator v (jumpCartanWeight i) ^ exps i
   have hPart (s : Finset (Fin n)) :
-      HasLeadingWeight v hc.out (a * (∏ j ∈ s, b j)) (partialWeight s exps central) := by
+      HasLeadingWeight v (a * (∏ j ∈ s, b j)) (partialWeight s exps central) := by
     induction s using Finset.induction_on with
     | empty =>
       rw [Finset.prod_empty,mul_one,partialWeight_empty]
-      exact cartanOperator_hasLeadingWeight v hc.out _
+      exact cartanOperator_hasLeadingWeight v _
     | @insert i s hi ih =>
       rw [Finset.prod_insert hi,partialWeight_insert s hi]
       have he : a * (b i * (∏ j ∈ s, b j)) = (a * (∏ j ∈ s, b j)) * b i := by ac_rfl
       rw [he]
-      exact hasLeadingWeight_mul_pow v hc.out _ _ _ ih (exps i)
+      exact hasLeadingWeight_mul_pow v _ _ _ ih (exps i)
   exact hPart Finset.univ
 
-def minusculeMonomialHom (n : ℕ) (v : FinPlace K) [Fact (HasUniformizerCartan (n+1) v)] :
+def minusculeMonomialHom (n : ℕ) (v : FinPlace K) :
     Multiplicative ((Fin n → ℕ) × ℤ) →* LocalHecke (n+1) v where
   toFun a := minusculeMonomial v a.toAdd.1 a.toAdd.2
   map_one' := by simp [minusculeMonomial,cartanOperator_constant_zero]
@@ -120,12 +120,12 @@ def minusculeMonomialHom (n : ℕ) (v : FinPlace K) [Fact (HasUniformizerCartan 
     simp only [minusculeMonomial, ← cartanOperator_constant_add,Pi.add_apply,pow_add,Finset.prod_mul_distrib]
     ac_rfl
 
-theorem minusculeMonomial_zeroNoncentral (v : FinPlace K) [Fact (HasUniformizerCartan (n+1) v)]
+theorem minusculeMonomial_zeroNoncentral (v : FinPlace K)
     (m : ℤ) :
     minusculeMonomial v (0 : Fin n → ℕ) m = cartanOperator v (constantCartanWeight (n+1) m) := by
   simp [minusculeMonomial]
 
-theorem minusculeMonomial_singleNoncentral (v : FinPlace K) [Fact (HasUniformizerCartan (n+1) v)]
+theorem minusculeMonomial_singleNoncentral (v : FinPlace K)
     (i : Fin n) :
     minusculeMonomial v (Pi.single i 1) 0 = cartanOperator v (jumpCartanWeight i) := by
   unfold minusculeMonomial

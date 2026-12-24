@@ -29,14 +29,14 @@ theorem cartanPrefix_add (ell eta : AscendingWeight n) (k : Fin (n+1)) :
     cartanPrefix (addWeight ell eta) k = cartanPrefix ell k + cartanPrefix eta k := by
   simp [cartanPrefix,prefixSum,addWeight,Finset.sum_add_distrib]
 
-def HasLeadingWeight (v : FinPlace K) (hC : HasUniformizerCartan n v)
+def HasLeadingWeight (v : FinPlace K)
     (t : LocalHecke n v) (ell : AscendingWeight n) : Prop :=
-  cartanCoefficients v hC t ell ≠ 0 ∧
-    ∀ nu, cartanCoefficients v hC t nu ≠ 0 →
+  cartanCoefficients v t ell ≠ 0 ∧
+    ∀ nu, cartanCoefficients v t nu ≠ 0 →
       weightDegree nu = weightDegree ell ∧ ∀ k, cartanPrefix ell k ≤ cartanPrefix nu k
 
-theorem cartanOperator_hasLeadingWeight (v : FinPlace K) (hC : HasUniformizerCartan n v)
-    (ell : AscendingWeight n) : HasLeadingWeight v hC (cartanOperator v ell) ell := by
+theorem cartanOperator_hasLeadingWeight (v : FinPlace K)
+    (ell : AscendingWeight n) : HasLeadingWeight v (cartanOperator v ell) ell := by
   classical
   unfold HasLeadingWeight
   rw [cartanCoefficients_operator]
@@ -47,45 +47,45 @@ theorem cartanOperator_hasLeadingWeight (v : FinPlace K) (hC : HasUniformizerCar
   subst nu
   exact ⟨rfl,fun _ => le_rfl⟩
 
-private theorem cartanExpansion (v : FinPlace K) (hC : HasUniformizerCartan n v) (t : LocalHecke n v) :
-    (∑ i ∈ (cartanCoefficients v hC t).support, cartanCoefficients v hC t i • cartanOperator v i) = t := by
+private theorem cartanExpansion (v : FinPlace K) (t : LocalHecke n v) :
+    (∑ i ∈ (cartanCoefficients v t).support, cartanCoefficients v t i • cartanOperator v i) = t := by
   classical
-  apply (cartanCoefficients v hC).injective
+  apply (cartanCoefficients v).injective
   rw [map_sum]
   calc
-    _ = ∑ i ∈ (cartanCoefficients v hC t).support, Finsupp.single i (cartanCoefficients v hC t i) :=
+    _ = ∑ i ∈ (cartanCoefficients v t).support, Finsupp.single i (cartanCoefficients v t i) :=
       Finset.sum_congr rfl (fun i _ => by simp [map_smul,cartanCoefficients_operator,Finsupp.smul_single])
     _ = _ := Finsupp.sum_single _
 
-private theorem cartanCoefficients_mul_operator (v : FinPlace K) (hC : HasUniformizerCartan n v)
+private theorem cartanCoefficients_mul_operator (v : FinPlace K)
     (t : LocalHecke n v) (eta nu : AscendingWeight n) :
-    cartanCoefficients v hC (t * cartanOperator v eta) nu =
-      ∑ i ∈ (cartanCoefficients v hC t).support, cartanCoefficients v hC t i *
-        cartanCoefficients v hC (cartanOperator v i * cartanOperator v eta) nu := by
+    cartanCoefficients v (t * cartanOperator v eta) nu =
+      ∑ i ∈ (cartanCoefficients v t).support, cartanCoefficients v t i *
+        cartanCoefficients v (cartanOperator v i * cartanOperator v eta) nu := by
   classical
-  conv_lhs => rw [← cartanExpansion v hC t]
+  conv_lhs => rw [← cartanExpansion v t]
   rw [Finset.sum_mul,map_sum,Finsupp.finsetSum_apply]
   refine Finset.sum_congr rfl (fun i _ => ?_)
   rw [smul_mul_assoc,map_smul,Finsupp.smul_apply,smul_eq_mul]
 
-theorem hasLeadingWeight_mul_operator (v : FinPlace K) (hC : HasUniformizerCartan n v)
-    (t : LocalHecke n v) (ell eta : AscendingWeight n) (ht : HasLeadingWeight v hC t ell) :
-    HasLeadingWeight v hC (t * cartanOperator v eta) (addWeight ell eta) := by
+theorem hasLeadingWeight_mul_operator (v : FinPlace K)
+    (t : LocalHecke n v) (ell eta : AscendingWeight n) (ht : HasLeadingWeight v t ell) :
+    HasLeadingWeight v (t * cartanOperator v eta) (addWeight ell eta) := by
   classical
   constructor
   · rw [cartanCoefficients_mul_operator]
     have hEq :
-        (∑ i ∈ (cartanCoefficients v hC t).support, cartanCoefficients v hC t i *
-          cartanCoefficients v hC (cartanOperator v i * cartanOperator v eta) (addWeight ell eta)) =
-        cartanCoefficients v hC t ell *
-          cartanCoefficients v hC (cartanOperator v ell * cartanOperator v eta) (addWeight ell eta) := by
+        (∑ i ∈ (cartanCoefficients v t).support, cartanCoefficients v t i *
+          cartanCoefficients v (cartanOperator v i * cartanOperator v eta) (addWeight ell eta)) =
+        cartanCoefficients v t ell *
+          cartanCoefficients v (cartanOperator v ell * cartanOperator v eta) (addWeight ell eta) := by
       apply Finset.sum_eq_single ell
       · intro i hi hne
-        have he : cartanCoefficients v hC
+        have he : cartanCoefficients v
             (cartanOperator v i * cartanOperator v eta) (addWeight ell eta) = 0 := by
           by_contra hp
           have hiAll := ht.2 i (Finsupp.mem_support_iff.mp hi)
-          have hpAll := (cartanCoefficients_product_bound v hC i eta (addWeight ell eta) hp).2
+          have hpAll := (cartanCoefficients_product_bound v i eta (addWeight ell eta) hp).2
           apply hne
           apply Subtype.ext
           apply eq_of_all_prefixSums_eq
@@ -100,21 +100,21 @@ theorem hasLeadingWeight_mul_operator (v : FinPlace K) (hC : HasUniformizerCarta
       · intro hn
         exact (hn (Finsupp.mem_support_iff.mpr ht.1)).elim
     rw [hEq]
-    exact mul_ne_zero ht.1 (cartanCoefficients_product_highest v hC ell eta)
+    exact mul_ne_zero ht.1 (cartanCoefficients_product_highest v ell eta)
   · intro nu hn
     rw [cartanCoefficients_mul_operator] at hn
-    have hTerm : ∃ i ∈ (cartanCoefficients v hC t).support,
-        cartanCoefficients v hC t i *
-          cartanCoefficients v hC (cartanOperator v i * cartanOperator v eta) nu ≠ 0 := by
+    have hTerm : ∃ i ∈ (cartanCoefficients v t).support,
+        cartanCoefficients v t i *
+          cartanCoefficients v (cartanOperator v i * cartanOperator v eta) nu ≠ 0 := by
       by_contra h
       push Not at h
       exact hn (Finset.sum_eq_zero h)
     obtain ⟨i,hi,hz⟩ := hTerm
     have hit := ht.2 i (Finsupp.mem_support_iff.mp hi)
-    have hik : cartanCoefficients v hC (cartanOperator v i * cartanOperator v eta) nu ≠ 0 := by
+    have hik : cartanCoefficients v (cartanOperator v i * cartanOperator v eta) nu ≠ 0 := by
       by_contra he
       exact hz (by simp [he])
-    have hProd := cartanCoefficients_product_bound v hC i eta nu hik
+    have hProd := cartanCoefficients_product_bound v i eta nu hik
     constructor
     · rw [weightDegree_add,hProd.1,hit.1]
     · intro k
@@ -123,9 +123,9 @@ theorem hasLeadingWeight_mul_operator (v : FinPlace K) (hC : HasUniformizerCarta
 
 /-- Coefficients outside the leading label are strictly lower in the
 well-founded dominance height, for the actual convolution basis. -/
-theorem hasLeadingWeight_height (v : FinPlace K) (hC : HasUniformizerCartan n v)
-    (t : LocalHecke n v) (ell nu : AscendingWeight n) (h : HasLeadingWeight v hC t ell)
-    (hne : nu ≠ ell) (hcoeff : cartanCoefficients v hC t nu ≠ 0) :
+theorem hasLeadingWeight_height (v : FinPlace K)
+    (t : LocalHecke n v) (ell nu : AscendingWeight n) (h : HasLeadingWeight v t ell)
+    (hne : nu ≠ ell) (hcoeff : cartanCoefficients v t nu ≠ 0) :
     dominanceHeight nu < dominanceHeight ell :=
   dominanceHeight_lt ell nu (h.2 nu hcoeff).1 (h.2 nu hcoeff).2 hne
 

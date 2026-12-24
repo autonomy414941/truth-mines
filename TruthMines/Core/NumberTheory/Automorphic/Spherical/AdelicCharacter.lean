@@ -56,6 +56,6 @@ theorem existsUnique_adelicHeckeCharacter (ρ : AdelicGL n K →* (E →L[ℂ] E
           (χ t) :=
   existsUnique_factorHeckeCharacter ρ (placeGLEmbed n (.fin v)) (Hyperspecial n v) hu hρ
     (exists_single_place_commuting_factor (.fin v)) (sphericalCosetSupport_finite v)
-    (localHecke_mul_comm v (finitePlace_hasUniformizerCartan n v))
+    (localHecke_mul_comm v)
 
 end TruthMines.Core.NumberTheory.Automorphic.Spherical

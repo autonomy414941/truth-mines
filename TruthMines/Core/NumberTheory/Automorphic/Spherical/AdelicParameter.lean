@@ -19,7 +19,7 @@ namespace TruthMines.Core.NumberTheory.Automorphic.Spherical
 open CompactOpenHecke TruthMines.Core.NumberTheory.Arith
 
 variable {K E : Type*} [Field K] [NumberField K] [NormedAddCommGroup E]
-  [InnerProductSpace ℂ E] [CompleteSpace E] {n : ℕ}
+  [InnerProductSpace ℂ E] {n : ℕ}
 
 /-- The native unordered parameter produces the true action of every local
 spherical convolution operator on the entire single-place fixed space. -/
@@ -29,6 +29,39 @@ def IsAdelicSatakeParameter (ρ : AdelicGL (n+1) K →* (E →L[ℂ] E))
       (underlyingRepresentation (ρ.comp (placeGLEmbed (n+1) (.fin v)))) t =
       algebraMap ℂ (Module.End ℂ (hilbertFixed (ρ.comp (placeGLEmbed (n+1) (.fin v)))
         (Hyperspecial (n+1) v))) (parameterCharacter a (finitePlaceNormalizedSatake n v t))
+
+/-- The minuscule double-coset operators recover the signed coefficients of
+the local Euler polynomial on the entire adelic hyperspecial-fixed space. -/
+theorem IsAdelicSatakeParameter.minuscule_eulerCoefficient
+    {ρ : AdelicGL (n+1) K →* (E →L[ℂ] E)} {v : FinPlace K} {a : SatakeParameter (n+1)}
+    (ha : IsAdelicSatakeParameter ρ v a) (i : Fin n) :
+    fixedAction (Hyperspecial (n+1) v)
+      (underlyingRepresentation (ρ.comp (placeGLEmbed (n+1) (.fin v))))
+      (cartanOperator v (jumpCartanWeight i)) =
+      algebraMap ℂ (Module.End ℂ (hilbertFixed (ρ.comp (placeGLEmbed (n+1) (.fin v)))
+        (Hyperspecial (n+1) v))) ((satakeNormalizationUnit v i : ℂ) *
+          ((-1 : ℂ) ^ (n - i.val) * a.eulerPolynomial.coeff (n - i.val))) := by
+  obtain ⟨α,rfl⟩ := exists_inducing_values (n+1) a
+  rw [ha, finitePlaceNormalizedSatake_minuscule, parameterCharacter_ofInducingValues,
+    map_smul, evaluateSymmetricLaurent_elementary]
+  rfl
+
+/-- The determinant double coset recovers the highest signed Euler coefficient;
+together with the elementary operators this gives every degree. -/
+theorem IsAdelicSatakeParameter.central_eulerCoefficient
+    {ρ : AdelicGL (n+1) K →* (E →L[ℂ] E)} {v : FinPlace K} {a : SatakeParameter (n+1)}
+    (ha : IsAdelicSatakeParameter ρ v a) :
+    fixedAction (Hyperspecial (n+1) v)
+      (underlyingRepresentation (ρ.comp (placeGLEmbed (n+1) (.fin v))))
+      (cartanOperator v (constantCartanWeight (n+1) 1)) =
+      algebraMap ℂ (Module.End ℂ (hilbertFixed (ρ.comp (placeGLEmbed (n+1) (.fin v)))
+        (Hyperspecial (n+1) v))) ((-1 : ℂ) ^ (n+1) * a.eulerPolynomial.coeff (n+1)) := by
+  obtain ⟨α,rfl⟩ := exists_inducing_values (n+1) a
+  rw [ha, finitePlaceNormalizedSatake_central, ← elementaryLaurent_top,
+    parameterCharacter_ofInducingValues, evaluateSymmetricLaurent_elementary]
+  rfl
+
+variable [CompleteSpace E]
 
 /-- At each hyperspecial-unramified finite place of an irreducible unitary
 adelic GL representation there exists exactly one unordered Satake parameter;

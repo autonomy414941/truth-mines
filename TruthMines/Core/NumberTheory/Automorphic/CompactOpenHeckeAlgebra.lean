@@ -4,7 +4,6 @@ module
 public import TruthMines.Core.NumberTheory.Automorphic.CompactOpenHecke
 public import Mathlib.RepresentationTheory.Intertwining
 public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
-public import Mathlib.NumberTheory.HeckeRing.Defs
 
 /-!
 # The compact-open Hecke algebra from the genuine coset representation
@@ -228,9 +227,6 @@ def symbol (H : Subgroup G) (t : NativeHecke R H) :
 
 theorem symbol_injective (H : Subgroup G) : Function.Injective (symbol (R := R) H) :=
   fun _ _ h => MulOpposite.unop_injective ((evaluateEquiv H _).injective h)
-
-theorem symbol_surjective (H : Subgroup G) : Function.Surjective (symbol (R := R) H) :=
-  fun f => ⟨MulOpposite.op (orbitIntertwiner H _ f),evaluate_orbit H _ f⟩
 
 theorem regular_coeff (H : Subgroup G) (g : G) (u : MonoidAlgebra R (G ⧸ H)) (d : G ⧸ H) :
     (cosetRepresentation R H g u).coeff d = u.coeff (g⁻¹ • d) := by
@@ -609,35 +605,6 @@ theorem doubleCosetProduct_count_pos [Nontrivial R] (H : Subgroup G) (a b : G)
 
 
 
-
-
-/-- At the full group, Mathlib's Hecke cosets are the actual double cosets. -/
-def topHeckeCosetEquiv (H : Subgroup G) :
-    HeckeCoset (⊤ : Submonoid G) H H ≃ DoubleIndex H :=
-  Quotient.congr Submonoid.topEquiv.toEquiv (fun _ _ => Iff.rfl)
-
-/-- Use the Mathlib Hecke ring carrier, with its sanctioned Finsupp constructor. -/
-def mathlibHeckeCoordinates (H : Subgroup G) (hF : ∀ a : G, (doubleCosetSupport H a).Finite) :
-    NativeHecke R H ≃ HeckeRing (⊤ : Submonoid G) H R :=
-  MulOpposite.opEquiv.symm.trans
-    ((evaluateEquiv H (cosetRepresentation R H)).toEquiv.trans
-      ((doubleCoefficientEquiv H hF).toEquiv.trans
-        ((Finsupp.domLCongr (R := R) (M := R) (topHeckeCosetEquiv H).symm).toEquiv.trans
-          HeckeCosetModule.of)))
-
-/-- The convolution operation on the existing Mathlib carrier.  The pinned
-Mathlib exposes the carrier but not its multiplication, so keep this
-operation explicit rather than defining an incompatible global instance. -/
-def mathlibConvolution (H : Subgroup G) (hF : ∀ a : G, (doubleCosetSupport H a).Finite)
-    (s t : HeckeRing (⊤ : Submonoid G) H R) : HeckeRing (⊤ : Submonoid G) H R :=
-  let E := mathlibHeckeCoordinates H hF
-  E (E.symm s * E.symm t)
-
-theorem mathlibConvolution_assoc (H : Subgroup G) (hF : ∀ a : G, (doubleCosetSupport H a).Finite)
-    (s t u : HeckeRing (⊤ : Submonoid G) H R) :
-    mathlibConvolution H hF (mathlibConvolution H hF s t) u =
-      mathlibConvolution H hF s (mathlibConvolution H hF t u) := by
-  simp [mathlibConvolution,mul_assoc]
 
 
 end

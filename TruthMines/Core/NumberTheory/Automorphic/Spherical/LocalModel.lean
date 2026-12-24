@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
+public import TruthMines.Core.NumberTheory.Automorphic.Cartan
 public import TruthMines.Core.NumberTheory.Automorphic.CompactOpenHeckeAlgebra
 public import TruthMines.Core.NumberTheory.Automorphic.Spherical.CartanFiltration
 public import TruthMines.Core.NumberTheory.Automorphic.Minuscule.Theorem
@@ -37,6 +38,14 @@ def HasUniformizerCartan (n : ℕ) (v : FinPlace K) : Prop :=
   ∀ g : FinitePlaceGL n v, ∃ ell : AscendingWeight n, ∃ U V : Hyperspecial n v,
     g = U.val * uniformizerDiagonal v ell.val * V.val
 
+/-- The existing ordered Cartan decomposition in uniformizer coordinates. -/
+theorem finitePlace_hasUniformizerCartan (n : ℕ) (v : FinPlace K) :
+    HasUniformizerCartan n v := by
+  intro g
+  obtain ⟨ell, hell, U, V, h⟩ :=
+    normalizedCoordinates_of_orderedCartan v g (finitePlace_cartan n v g)
+  exact ⟨⟨ell, hell⟩, U, V, h⟩
+
 def cartanDoubleCoset (v : FinPlace K) (ell : AscendingWeight n) : DoubleIndex (Hyperspecial n v) :=
   DoubleCoset.mk (Hyperspecial n v) (Hyperspecial n v) (uniformizerDiagonal v ell.val)
 
@@ -51,17 +60,17 @@ theorem cartanDoubleCoset_injective (v : FinPlace K) :
   exact Subtype.ext (diagonal_exponents_unique v ell.val eta.val ell.property eta.property
     ⟨a,ha⟩ ⟨b,hb⟩ hM)
 
-theorem cartanDoubleCoset_surjective (v : FinPlace K) (hC : HasUniformizerCartan n v) :
+theorem cartanDoubleCoset_surjective (v : FinPlace K) :
     Function.Surjective (cartanDoubleCoset (n := n) v) := by
   intro q
-  obtain ⟨ell,a,b,he⟩ := hC q.out
+  obtain ⟨ell,a,b,he⟩ := finitePlace_hasUniformizerCartan n v q.out
   exact ⟨ell,(DoubleCoset.eq.mpr ⟨a.val,a.property,b.val,b.property,he⟩).trans
     (DoubleCoset.out_eq' q)⟩
 
-def cartanLabels (v : FinPlace K) (hC : HasUniformizerCartan n v) :
+def cartanLabels (v : FinPlace K) :
     AscendingWeight n ≃ DoubleIndex (Hyperspecial n v) :=
   Equiv.ofBijective (cartanDoubleCoset v) ⟨cartanDoubleCoset_injective v,
-    cartanDoubleCoset_surjective v hC⟩
+    cartanDoubleCoset_surjective v⟩
 
 def cartanOperator (v : FinPlace K) (ell : AscendingWeight n) : LocalHecke n v :=
   trueDoubleCoset ℂ (Hyperspecial n v) (uniformizerDiagonal v ell.val)
@@ -116,11 +125,11 @@ private theorem tinv_inv_uniformizerDiagonal (v : FinPlace K) (ell : Fin n → �
   change ((Gn.tinv (uniformizerDiagonal v ell))⁻¹).val = (uniformizerDiagonal v ell).val
   rw [← map_inv,Gn.val_tinv,inv_inv,uniformizerDiagonal_matrix,Matrix.diagonal_transpose]
 
-theorem transpose_fixes_doubleCosets (v : FinPlace K) (hC : HasUniformizerCartan n v)
+theorem transpose_fixes_doubleCosets (v : FinPlace K)
     (g : FinitePlaceGL n v) :
     DoubleCoset.mk (Hyperspecial n v) (Hyperspecial n v) ((Gn.tinv g)⁻¹) =
       DoubleCoset.mk (Hyperspecial n v) (Hyperspecial n v) g := by
-  obtain ⟨ell,U,V,hg⟩ := hC g
+  obtain ⟨ell,U,V,hg⟩ := finitePlace_hasUniformizerCartan n v g
   have hx : (Gn.tinv g)⁻¹ =
       (Gn.tinv V.val)⁻¹ * uniformizerDiagonal v ell.val * (Gn.tinv U.val)⁻¹ := by
     simp only [hg,map_mul,_root_.mul_inv_rev,tinv_inv_uniformizerDiagonal,mul_assoc]
@@ -131,12 +140,12 @@ theorem transpose_fixes_doubleCosets (v : FinPlace K) (hC : HasUniformizerCartan
       _,(Hyperspecial n v).inv_mem (tinv_mem_integral v U.property),hx⟩
   exact h₁.symm.trans (DoubleCoset.eq.mpr ⟨U.val,U.property,V.val,V.property,hg⟩)
 
-theorem localHecke_mul_comm (v : FinPlace K) (hC : HasUniformizerCartan n v) (s t : LocalHecke n v) :
+theorem localHecke_mul_comm (v : FinPlace K) (s t : LocalHecke n v) :
     s*t = t*s :=
   commutative_of_coefficient_involution (Hyperspecial n v) Gn.tinv Gn.tinv_tinv
     (fun _ h => tinv_mem_integral v h)
     (fun u g => invariant_coeff_of_doubleClass_eq (Hyperspecial n v) u
-      (transpose_fixes_doubleCosets v hC g)) s t
+      (transpose_fixes_doubleCosets v g)) s t
 
 open scoped Classical in
 def minusculeTail {n : ℕ} (r : ℕ) : AscendingWeight n :=
@@ -165,17 +174,6 @@ theorem cartanHeckeAction_eq (v : FinPlace K) (g : FinitePlaceGL n v)
   apply LinearMap.ext
   intro w
   exact trueDoubleCoset_acts (Hyperspecial n v) g (sphericalCosetSupport_finite v g) ρ w
-
-set_option maxHeartbeats 600000 in
-theorem cartanOperator_minuscule_action (v : FinPlace K) (α : Fin n → ℂˣ)
-    (I : Finset (Fin n)) (w : UnramifiedSphericalSpace v α) :
-    fixedAction (R := ℂ) (V := UnramifiedPrincipalSeriesSpace v α)
-      (Hyperspecial n v) (unramifiedPrincipalSeries v α)
-      (trueDoubleCoset ℂ (Hyperspecial n v) (minusculeDiagonal v I)
-        (sphericalCosetSupport_finite v _)) w =
-      ((residueCardSqrt v : ℂ)^(I.card*(n-I.card)) * minusculeEulerCoefficient α I.card) • w := by
-  rw [cartanHeckeAction_eq]
-  exact sphericalHeckeOperator_minuscule_apply v α I w
 
 end
 

@@ -54,9 +54,6 @@ theorem positivePresentationExponents_mem_range {n : ℕ} (a : SatakeExponents n
 def polynomialToExponents (n : ℕ) : MvPolynomial (Fin (n+1)) ℂ →ₐ[ℂ] SatakeExponentAlgebra n :=
   AddMonoidAlgebra.mapDomainAlgHom ℂ ℂ (positivePresentationExponents n)
 
-theorem polynomialToExponents_injective (n : ℕ) : Function.Injective (polynomialToExponents n) :=
-  AddMonoidAlgebra.mapDomain_injective (positivePresentationExponents_injective n)
-
 def centralExponentMonomial (n : ℕ) (m : ℤ) : SatakeExponentAlgebra n :=
   AddMonoidAlgebra.single (0,m) 1
 

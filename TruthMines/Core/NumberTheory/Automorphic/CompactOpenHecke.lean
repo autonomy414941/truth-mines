@@ -124,32 +124,6 @@ def doubleCosetOperator (H : Subgroup G) (a : G) (hF : (doubleCosetSupport H a).
     apply Subtype.ext
     simp [Finset.smul_sum]
 
-/-- Evaluate the actual fixed-space operator with an explicit parametrization
-of its right-coset representatives. No choice of transversal enters the result. -/
-theorem doubleCosetOperator_eval_of_equiv {ι W : Type*} [Fintype ι]
-    [AddCommGroup W] [Module R W] (H : Subgroup G) (a : G)
-    (hF : (doubleCosetSupport H a).Finite) (ρ : Representation R G V)
-    (w : Representation.invariants (ρ.comp H.subtype)) (L : V →ₗ[R] W)
-    (e : ι ≃ doubleCosetSupport H a) (x : ι → G)
-    (hx : ∀ t, QuotientGroup.mk (s := H) (x t) = (e t).val) :
-    L (doubleCosetOperator H a hF ρ w).val = ∑ t, L (ρ (x t) w.val) := by
-  classical
-  let : Fintype (doubleCosetSupport H a) := hF.fintype
-  change L (∑ c ∈ hF.toFinset, ρ (Quotient.out c) w.val) = _
-  rw [map_sum]
-  calc
-    _ = ∑ c : doubleCosetSupport H a, L (ρ (Quotient.out c.val) w.val) :=
-      Finset.sum_subtype _ (by intro c; simp only [Set.Finite.mem_toFinset]) _
-    _ = ∑ t : ι, L (ρ (Quotient.out (e t).val) w.val) :=
-      (e.sum_comp (fun c => L (ρ (Quotient.out c.val) w.val))).symm
-    _ = _ := by
-      apply Finset.sum_congr rfl
-      intro t _
-      have hq : QuotientGroup.mk (s := H) (Quotient.out (e t).val) = (e t).val :=
-        Quotient.out_eq _
-      exact congrArg L (subgroupAction_eq_of_coset_eq H ρ w (hq.trans (hx t).symm))
-
-
 end
 
 end TruthMines.Core.NumberTheory.Automorphic

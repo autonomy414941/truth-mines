@@ -163,26 +163,6 @@ private theorem existsUnique_scalar_character {A B : Type*} [Semiring A] [Algebr
   ext a
   exact hinj ((hψ a).symm.trans (hc a))
 
-/-- A nonzero compact-fixed subspace of an irreducible unitary Gelfand-pair
-representation has one intrinsic spherical Hecke character, even before
-using admissibility or a restricted tensor-product decomposition. -/
-theorem existsUnique_hilbertHeckeCharacter (ρ : G →* (E →L[ℂ] E))
-    (hu : ∀ g, (ρ g).adjoint = ρ g⁻¹) (H : Subgroup G)
-    [Nontrivial (hilbertFixed ρ H)]
-    (hρ : ∀ x : E, x ≠ 0 →
-      (Submodule.span ℂ (Set.range fun g : G => ρ g x)).topologicalClosure = ⊤)
-    (hfinite : ∀ g, (doubleCosetSupport H g).Finite)
-    (hcomm : ∀ s t : NativeHecke ℂ H, s * t = t * s) :
-    ∃! χ : NativeHecke ℂ H →ₐ[ℂ] ℂ, ∀ t, fixedAction H (underlyingRepresentation ρ) t =
-      algebraMap ℂ (Module.End ℂ (hilbertFixed ρ H)) (χ t) := by
-  apply existsUnique_scalar_character
-  intro t
-  obtain ⟨z, hz⟩ := compressed_eq_scalar ρ hu (hilbertFixed ρ H) hρ
-    (hilbertHeckeOperator ρ H t) (hecke_commute_orbitCompression ρ hu H hfinite hcomm t)
-  refine ⟨z, LinearMap.ext fun x => ?_⟩
-  rw [← hilbertHeckeOperator_apply, hz]
-  rfl
-
 section CommutingFactors
 
 variable {L : Type*} [Group L] (ρ : G →* (E →L[ℂ] E)) (j : L →* G) (H : Subgroup L)

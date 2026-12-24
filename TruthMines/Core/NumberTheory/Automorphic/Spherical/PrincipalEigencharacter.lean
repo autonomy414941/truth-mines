@@ -71,76 +71,48 @@ private theorem principalHeckeAction_central_one (v : FinPlace K) (α : Fin n �
   rw [localHeckeAction_cartan,hD,sphericalHeckeOperator_minuscule_apply]
   simp [minusculeEulerCoefficient_top]
 
-private theorem centralExponent_natPow (n m : ℕ) :
-    centralExponentMonomial n (m:ℤ) = centralExponentMonomial n 1 ^ m := by
-  induction m with
-  | zero => exact centralExponentMonomial_zero n
-  | succ m ih =>
-    rw [Nat.cast_succ,centralExponentMonomial_add,ih,pow_succ]
-
-private def predictedAction (v : FinPlace K) [Fact (HasUniformizerCartan (n+1) v)]
+private def predictedAction (v : FinPlace K)
     (α : Fin (n+1) → ℂˣ) :
     LocalHecke (n+1) v →ₐ[ℂ] Module.End ℂ (UnramifiedSphericalSpace v α) :=
   (Algebra.ofId ℂ (Module.End ℂ (UnramifiedSphericalSpace v α))).comp
     ((evaluateSymmetricLaurent α).comp (normalizedSatake v).toAlgHom)
 
 private theorem localHeckeHom_ext_generators (v : FinPlace K)
-    [Fact (HasUniformizerCartan (n+1) v)] {D : Type*} [Semiring D] [Algebra ℂ D]
+    {D : Type*} [Semiring D] [Algebra ℂ D]
     (A₀ B₀ : LocalHecke (n+1) v →ₐ[ℂ] D)
     (h₀ : A₀ (cartanOperator v (constantCartanWeight (n+1) 1)) =
       B₀ (cartanOperator v (constantCartanWeight (n+1) 1)))
     (h₁ : ∀ i : Fin n, A₀ (cartanOperator v (jumpCartanWeight i)) =
       B₀ (cartanOperator v (jumpCartanWeight i))) : A₀ = B₀ := by
-  let A := A₀.comp (minusculePresentation v).toAlgHom
-  let B := B₀.comp (minusculePresentation v).toAlgHom
-  have hp : A.comp (polynomialToExponents n) = B.comp (polynomialToExponents n) := by
-    apply MvPolynomial.algHom_ext
-    intro j
-    refine Fin.lastCases ?_ (fun i => ?_) j
-    · simp only [A,B,AlgHom.comp_apply,polynomialToExponents_X_last]
-      change A₀ (minusculePresentation v (AddMonoidAlgebra.single ((0,1) : SatakeExponents n) 1)) =
-        B₀ (minusculePresentation v (AddMonoidAlgebra.single ((0,1) : SatakeExponents n) 1))
-      rw [minusculePresentation_central]
-      exact h₀
-    · simp only [A,B,AlgHom.comp_apply,polynomialToExponents_X_castSucc]
-      change A₀ (minusculePresentation v (AddMonoidAlgebra.single ((Pi.single i.rev 1,0) : SatakeExponents n) 1)) =
-        B₀ (minusculePresentation v (AddMonoidAlgebra.single ((Pi.single i.rev 1,0) : SatakeExponents n) 1))
-      rw [minusculePresentation_noncentral]
-      exact h₁ i.rev
-  have hPoly (p : MvPolynomial (Fin (n+1)) ℂ) : A (polynomialToExponents n p) =
-      B (polynomialToExponents n p) :=
-    congrArg (fun f : MvPolynomial (Fin (n+1)) ℂ →ₐ[ℂ] D =>
-      f p) hp
-  have hUnit (m : ℕ) : A (centralExponentMonomial n (m:ℤ)) = B (centralExponentMonomial n (m:ℤ)) := by
-    have h := hPoly (MvPolynomial.X (Fin.last n))
-    rw [polynomialToExponents_X_last] at h
-    rw [centralExponent_natPow,map_pow,map_pow,h]
-  have hAB (t : SatakeExponentAlgebra n) : A t = B t := by
-    obtain ⟨m,p,hm⟩ := exponentAlgebra_clear t
-    have hmul : A (centralExponentMonomial n (m:ℤ)) * A t =
-        A (centralExponentMonomial n (m:ℤ)) * B t := by
-      calc
-        _ = A (polynomialToExponents n p) := by rw [hm,map_mul]
-        _ = B (polynomialToExponents n p) := hPoly p
-        _ = B (centralExponentMonomial n (m:ℤ)) * B t := by rw [hm,map_mul]
-        _ = _ := by rw [hUnit m]
-    have hInv : A (centralExponentMonomial n (-(m:ℤ))) *
-        A (centralExponentMonomial n (m:ℤ)) = 1 := by
-      rw [← map_mul,← centralExponentMonomial_add,neg_add_cancel,centralExponentMonomial_zero,map_one]
-    calc
-      A t = A (centralExponentMonomial n (-(m:ℤ))) * (A (centralExponentMonomial n (m:ℤ)) * A t) := by
-        rw [← mul_assoc,hInv,one_mul]
-      _ = A (centralExponentMonomial n (-(m:ℤ))) * (A (centralExponentMonomial n (m:ℤ)) * B t) := by
-        rw [hmul]
-      _ = B t := by rw [← mul_assoc,hInv,one_mul]
-  apply AlgHom.ext
-  intro s
-  obtain ⟨t,rfl⟩ := (minusculePresentation v).surjective s
-  exact hAB t
+  let e := normalizedSatake (n := n) v
+  let A := A₀.comp e.symm.toAlgHom
+  let B := B₀.comp e.symm.toAlgHom
+  have transfer (t : LocalHecke (n+1) v) (ht : A₀ t = B₀ t) : A (e t) = B (e t) := by
+    simpa only [A, B, AlgHom.comp_apply, AlgEquiv.coe_toAlgHom, AlgEquiv.symm_apply_apply] using ht
+  have he : A = B := by
+    apply symmetricLaurent_ext_esymm
+    intro i
+    refine Fin.lastCases ?_ (fun j => ?_) i
+    · change A (elementaryLaurent (n+1) (n+1)) = B (elementaryLaurent (n+1) (n+1))
+      simpa only [elementaryLaurent_top, e, normalizedSatake_central] using transfer _ h₀
+    · have h := transfer _ (h₁ j.rev)
+      change A (normalizedSatake v _) = B (normalizedSatake v _) at h
+      rw [normalizedSatake_noncentral, map_smul, map_smul] at h
+      have h' := congrArg ((↑((satakeNormalizationUnit v j.rev)⁻¹) : ℂ) • ·) h
+      have hj : n - j.rev.val = j.val + 1 := by
+        rw [Fin.val_rev]; omega
+      have hUnit : (↑((satakeNormalizationUnit v j.rev)⁻¹) : ℂ) *
+          ↑(satakeNormalizationUnit v j.rev) = 1 := by
+        change (↑((satakeNormalizationUnit v j.rev)⁻¹ * satakeNormalizationUnit v j.rev) : ℂ) = 1
+        simp
+      simpa only [smul_smul, hUnit, one_smul, hj, Fin.val_castSucc] using h'
+  ext t : 1
+  simpa only [A, B, AlgHom.comp_apply, AlgEquiv.coe_toAlgHom, AlgEquiv.symm_apply_apply] using
+    DFunLike.congr_fun he (e t)
 
 set_option maxHeartbeats 600000 in
 private theorem principalHeckeAction_eq_predicted (v : FinPlace K)
-    [Fact (HasUniformizerCartan (n+1) v)] (α : Fin (n+1) → ℂˣ) :
+    (α : Fin (n+1) → ℂˣ) :
     principalHeckeAction v α = predictedAction v α := by
   apply localHeckeHom_ext_generators v
   · apply LinearMap.ext
@@ -161,7 +133,7 @@ private theorem principalHeckeAction_eq_predicted (v : FinPlace K)
 
 /-- In the actual normalized unramified principal series, every spherical
 operator acts by evaluation of its normalized Satake Laurent polynomial. -/
-theorem principalHeckeAction_normalizedSatake (v : FinPlace K) [Fact (HasUniformizerCartan (n+1) v)]
+theorem principalHeckeAction_normalizedSatake (v : FinPlace K)
     (α : Fin (n+1) → ℂˣ) (t : LocalHecke (n+1) v) (w : UnramifiedSphericalSpace v α) :
     principalHeckeAction v α t w =
       evaluateSymmetricLaurent α (normalizedSatake v t) • w := by
