@@ -457,7 +457,7 @@ theorem tendstoUniformlyOn_mayerSeries_div (hΦ : Φ.IsStable B) (hμ : Φ.IsReg
 
 /-- **The pressure is the limit of `log Ξ / |Λ|`** along van Hove families. For complex `z` the
 limit is the real part of the pressure. For `z ≥ 0` the partition function is positive, by
-`grandPartition_ofReal`. -/
+`grandPartition_ofReal` and `grandPartition_ne_zero`. -/
 theorem tendsto_log_norm_grandPartition_div (hΦ : Φ.IsStable B) (hμ : Φ.IsRegular μ β)
     (hβ : 0 < β) (hz : Real.exp (2 * β * B + 1) * Φ.mayerIntegral μ β * ‖z‖ ≤ 1)
     {ι : Type*} {l : Filter ι} {Λ : ι → Set E} (hΛ : IsVanHove μ l Λ) :

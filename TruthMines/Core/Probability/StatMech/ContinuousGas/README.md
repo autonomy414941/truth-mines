@@ -33,18 +33,19 @@ Suppose that `Φ` is stable and regular, and that `β > 0`. Results 1–4 hold f
 1. **Finite volume.** The partition function has no zeros (`grandPartition_ne_zero`), and it is the
    exponential of the Mayer series (`exp_mayerSeries`, `differentiableOn_mayerSeries`).
 2. **The pressure.** Along every van Hove family of volumes, the logarithm of the partition function
-   divided by the volume converges to the pressure, uniformly in `z`
+   divided by the volume converges to the pressure multiplied by `β`, uniformly in `z`
    (`tendstoUniformlyOn_mayerSeries_div`, `tendsto_log_norm_grandPartition_div`). For example, the
-   volumes can be balls with radii tending to infinity (`isVanHove_closedBall`). The pressure `p`
-   is analytic, and `z p'(z)` is the density (`hasDerivAt_pressure`). The coefficient of `z ^ n` in
-   `p` is at most `n ^ (n - 2) / n! · C(β) ^ (n - 1) · exp (2 β B (n - 2))` for `n ≥ 2`
-   (`abs_mayerCoeff_le`).
-3. **The correlation functions.** They converge if the volumes increase to the whole space
+   volumes can be balls with radii tending to infinity (`isVanHove_closedBall`). The limit `p` (the
+   function `pressure`) is analytic, and `z p'(z)` is the density (`hasDerivAt_pressure`). The
+   coefficient of `z ^ n` in `p` is at most
+   `n ^ (n - 2) / n! · C(β) ^ (n - 1) · exp (2 β B (n - 2))` for `n ≥ 2` (`abs_mayerCoeff_le`).
+3. **The correlation functions.** They converge along every sequence of measurable volumes of finite
+   measure which eventually contain each point, for example along increasing volumes with union `E`
    (`tendstoUniformlyOn_correlation`). The limits are analytic in `z`
    (`differentiableOn_infiniteCorrelation`), invariant under translations
    (`infiniteCorrelation_add_right`), and at most `(exp (2 β B + 1) |z|) ^ n` for `n` particles
-   (`norm_infiniteCorrelation_le`), as in every finite volume (`norm_correlation_le`). They satisfy the Kirkwood–Salsburg equations
-   (`hasSum_infiniteCorrelation_cons`).
+   (`norm_infiniteCorrelation_le`), as in every finite volume (`norm_correlation_le`). They satisfy
+   the Kirkwood–Salsburg equations (`hasSum_infiniteCorrelation_cons`).
 4. **Decay of correlations.** If `Φ` tends to zero at infinity, the correlation function of two
    groups of particles converges to the product of the two correlation functions when the groups are
    moved apart (`tendsto_infiniteCorrelation_append`).
@@ -60,11 +61,15 @@ Suppose that `Φ` is stable and regular, and that `β > 0`. Results 1–4 hold f
    the ball whose radius is the diameter of the spheres (`isStable_hardSphere`,
    `isRegular_hardSphere`).
 7. **Polymer systems.** The polymer systems of [`ClusterExpansion/`](../ClusterExpansion/README.md)
-   are gases on a discrete space, with a hard-core interaction of incompatible polymers. In a finite
-   set of polymers the partition function of the gas is `polymerPartition`, for all complex
-   activities (`fixedPartition_hardCoreFactor`), and the coefficients of its Mayer series are the
-   sums of the weights of the clusters (`logCoeff_hardCoreFactor`). For the counting measure on the
-   vertices of a graph this is the hard-core lattice gas (`fixedPartition_hardCoreFactor_count`).
+   on a countable type whose weights have the form `z m(x)`, with `m(x) ≥ 0` and one complex number
+   `z`, are gases on a discrete space with the activity `z` and a hard-core interaction of
+   incompatible polymers. In a finite set of polymers the partition function of the gas is
+   `polymerPartition` for the weights `z m(x)`, for every complex `z`
+   (`fixedPartition_hardCoreFactor`). The coefficient of `z ^ n` in its Mayer series is the sum of
+   the weights of the clusters of `n` polymers for the weights `m(x)` (`logCoeff_hardCoreFactor`).
+   General weights `w : P → ℂ` are not covered, so `ClusterExpansion/` is not a special case. For
+   the counting measure on the vertices of a graph this is the hard-core lattice gas
+   (`fixedPartition_hardCoreFactor_count`).
 
 ## Modules
 
@@ -79,7 +84,8 @@ Suppose that `Φ` is stable and regular, and that `β > 0`. Results 1–4 hold f
 - [`Pressure.lean`](Pressure.lean): van Hove families and the pressure.
 - [`PairPotential.lean`](PairPotential.lean): the results for pair potentials.
 - [`LennardJones.lean`](LennardJones.lean): potentials of Lennard-Jones type, and hard spheres.
-- [`PolymerSystems.lean`](PolymerSystems.lean): polymer systems as gases on a discrete space.
+- [`PolymerSystems.lean`](PolymerSystems.lean): polymer systems with the weights `z m(x)` as
+  gases on a discrete space.
 
 The first six modules treat the Boltzmann factors `g x y` of a pair interaction on a measure space,
 which is a normed space with an interaction invariant under translations in `Pressure.lean`. In

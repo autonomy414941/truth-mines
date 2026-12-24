@@ -220,8 +220,9 @@ small complex activities the pressure exists along van Hove families
 converge in the thermodynamic limit and factorize for distant groups of particles
 (`PairPotential.tendsto_infiniteCorrelation_append`). It applies to potentials of Lennard-Jones type
 at every temperature (`PairPotential.IsLennardJonesType.exists_pressure`). The polymer systems of
-`ClusterExpansion/` are gases of this kind on a discrete space (`fixedPartition_hardCoreFactor`,
-`logCoeff_hardCoreFactor`).
+`ClusterExpansion/` on a countable type with weights of the form `z m(x)`, where `m(x) ≥ 0` and `z`
+is one complex number, are gases on a discrete space (`fixedPartition_hardCoreFactor`,
+`logCoeff_hardCoreFactor`). General complex weights are not of this form.
 
 ## The phase transition on `ℤ^d`
 

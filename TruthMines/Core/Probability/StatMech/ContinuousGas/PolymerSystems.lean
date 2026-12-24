@@ -7,18 +7,21 @@ public import TruthMines.Core.Probability.StatMech.ContinuousGas.Activity
 /-!
 # Polymer systems as gases on a discrete space
 
-The polymer systems of `ClusterExpansion` are gases in the sense of `Activity`. The space is the
-type `P` of polymers. Two incompatible polymers have the Boltzmann factor `0`, and all other pairs
-have the factor `1` (`hardCoreFactor`). The weight of a polymer `x` is the activity times the
-measure of `{x}`. Let `Λ` be a finite set of polymers.
+The polymer systems of `ClusterExpansion` on a countable type `P` whose weights have the form
+`z * m x`, with `m x ≥ 0` and one complex number `z`, are gases in the sense of `Activity`. The
+space is `P` with the measure for which `{x}` has the mass `m x`, and `z` is the activity. Two
+incompatible polymers have the Boltzmann factor `0`, and all other pairs have the factor `1`
+(`hardCoreFactor`). General weights `w : P → ℂ`, for example weights with different signs, are not
+of this form, and `ClusterExpansion` is more general in this respect. Let `Λ` be a finite set of
+polymers.
 
-* `fixedPartition_hardCoreFactor`: the partition function of this gas in `Λ` is `polymerPartition`.
-  For the counting measure it is the partition function of the hard-core lattice gas
-  (`fixedPartition_hardCoreFactor_count`).
+* `fixedPartition_hardCoreFactor`: the partition function of this gas in `Λ` is `polymerPartition`
+  for the weights `z * m x`. For the counting measure it is the partition function of the hard-core
+  lattice gas (`fixedPartition_hardCoreFactor_count`).
 * `logCoeff_hardCoreFactor`: the coefficients of the Mayer series of this gas are the sums of the
-  weights of the clusters in `Λ`, with the Ursell functions of the cluster expansion.
+  weights of the clusters in `Λ` for `z = 1`, with the Ursell functions of the cluster expansion.
 
-The first statement holds for all complex activities, and the second one is an identity between
+The first statement holds for all complex activities `z`, and the second one is an identity between
 coefficients, so neither needs a small activity. The Mayer series is obtained from the recursive
 definition of `clusterCoeff`, which does not mention graphs. The second statement identifies it with
 the expansion of `ClusterExpansion`, which is a sum over connected graphs.
@@ -114,9 +117,9 @@ theorem volumeCoeff_hardCoreFactor (n : ℕ) :
   simp only [measureReal_def]
   split_ifs <;> push_cast <;> rfl
 
-/-- **Polymer systems are gases with a hard-core interaction.** The partition function of the gas in
-a finite set of polymers is the partition function of the polymer system, for every complex
-activity. -/
+/-- **Polymer systems with the weights `z * μ {x}` are gases with a hard-core interaction.** The
+partition function of the gas in a finite set of polymers is the partition function of the polymer
+system with these weights, for every complex activity `z`. -/
 theorem fixedPartition_hardCoreFactor (z : ℂ) :
     fixedPartition (hardCoreFactor G) (μ.restrict Λ) z [] =
       polymerPartition G Λ fun x ↦ z * (μ.real {x} : ℂ) := by
@@ -132,9 +135,9 @@ theorem fixedPartition_hardCoreFactor_count (z : ℂ) :
       polymerPartition G Λ fun _ ↦ z := by
   simp [fixedPartition_hardCoreFactor, measureReal_def]
 
-/-- **The Mayer series of a polymer system is its cluster expansion.** The coefficient of `z ^ n` in
-the logarithm of the partition function of the gas is the sum of the weights of the clusters of `n`
-polymers in `Λ`. -/
+/-- **The Mayer series of a polymer system with the weights `z * μ {x}` is its cluster expansion.**
+The coefficient of `z ^ n` in the logarithm of the partition function of the gas is the sum over the
+clusters of `n` polymers in `Λ` of their weights for `z = 1`. -/
 theorem logCoeff_hardCoreFactor (n : ℕ) :
     (logCoeff (hardCoreFactor G) (μ.restrict Λ) n : ℂ) =
       ∑ s ∈ Fintype.piFinset fun _ : Fin n ↦ Λ,

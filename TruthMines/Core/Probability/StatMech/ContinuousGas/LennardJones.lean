@@ -278,23 +278,12 @@ theorem IsLennardJonesType.exists_isStable (h : Φ.IsLennardJonesType) :
       mul_le_mul_of_nonneg_left h₁ (by positivity)
     linarith [sum_nonneg hpos]
 
-theorem abs_exp_sub_one_le_mul_exp (u : ℝ) : |Real.exp u - 1| ≤ |u| * Real.exp |u| := by
-  have h₁ : 1 ≤ Real.exp |u| := Real.one_le_exp (abs_nonneg u)
-  have h₂ := Real.add_one_le_exp u
-  have h₃ := Real.add_one_le_exp (-u)
-  have h₄ : Real.exp (-u) * Real.exp u = 1 := by rw [← Real.exp_add]; simp
-  have h₅ := Real.exp_pos u
-  have h₆ : Real.exp u ≤ Real.exp |u| := Real.exp_le_exp.2 (le_abs_self u)
-  have h₇ := le_abs_self u
-  have h₈ := neg_abs_le u
-  have h₉ : |u| ≤ |u| * Real.exp |u| := le_mul_of_one_le_right (abs_nonneg u) h₁
-  rw [abs_le]
-  constructor
-  · linarith
-  · have h₁₀ : Real.exp u - 1 ≤ u * Real.exp u := by nlinarith
-    have h₁₁ : u * Real.exp u ≤ |u| * Real.exp |u| :=
-      mul_le_mul h₇ h₆ h₅.le (abs_nonneg u)
-    linarith
+private theorem abs_exp_sub_one_le_mul_exp (u : ℝ) : |Real.exp u - 1| ≤ |u| * Real.exp |u| := by
+  have h := Complex.norm_exp_sub_sum_le_norm_mul_exp u 1
+  rw [Complex.norm_real, Real.norm_eq_abs, pow_one] at h
+  rwa [← Real.norm_eq_abs (Real.exp u - 1), ← Complex.norm_real, Complex.ofReal_sub,
+    Complex.ofReal_exp, Complex.ofReal_one, ← show ∑ m ∈ range 1, (u : ℂ) ^ m / m.factorial = 1 by
+      simp]
 
 /-- **Potentials of Lennard-Jones type are regular** at every temperature. -/
 theorem IsLennardJonesType.isRegular (h : Φ.IsLennardJonesType) (μ : Measure E)
