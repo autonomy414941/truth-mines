@@ -25,6 +25,10 @@ from the right endpoint; the output retains the left endpoint action. -/
 def coefficientKernel (M : ModuleCat.{u} R) : ModuleCat.{u} E ⥤ ModuleCat.{u} R :=
   MonoidalCategory.tensorRight ((ModuleCat.extendScalars r).obj M) ⋙ ModuleCat.restrictScalars l
 
+instance coefficientKernel_additive (M : ModuleCat.{u} R) : (coefficientKernel l r M).Additive := by
+  dsimp [coefficientKernel]
+  infer_instance
+
 def diagonalRestrictIso (i : R →+* E) (hi : μ.comp i = RingHom.id R) (N : ModuleCat.{u} R) :
     (ModuleCat.restrictScalars i).obj ((ModuleCat.restrictScalars μ).obj N) ≅ N :=
   ((ModuleCat.restrictScalarsComp' i μ (RingHom.id R) hi.symm).app N).symm ≪≫
