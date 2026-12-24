@@ -124,7 +124,7 @@ end
 variable {k K : Type*} [Field k] [Fintype k] [Field K] [Finite K] [Algebra k K]
 
 omit [Fintype k] [Finite K] in
-/-- The finite-field case is the field-extension reflection for actual
+/-- The field-extension reflection theorem applies to actual
 matrix units. The finite-ring theorem above still covers non-field rings. -/
 theorem isConj_generalLinear_of_isConj_map {n : ℕ} (A B : GeneralLinearGroup (Fin n) k)
     (h : IsConj (GeneralLinearGroup.map (algebraMap k K) A)

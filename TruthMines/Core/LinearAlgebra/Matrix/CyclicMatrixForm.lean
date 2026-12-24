@@ -195,15 +195,6 @@ private theorem exists_listMatrix {κ : Type*} [Fintype κ] [DecidableEq κ]
   exact ⟨l,hl,e,(isConj_iff_matrixModuleEquiv _ _).mpr
     ⟨g.trans (listModuleEquiv l hl e).symm⟩⟩
 
-private theorem isConj_map_forward {κ : Type*} [Fintype κ] [DecidableEq κ]
-    (f : K →+* L) {A B : Matrix κ κ K} (h : IsConj A B) :
-    IsConj (A.map f) (B.map f) := by
-  obtain ⟨g,hg⟩ := h
-  let F : Matrix κ κ K →+* Matrix κ κ L := f.mapMatrix
-  refine ⟨Units.map F.toMonoidHom g,?_⟩
-  change F g.val * F A = F B * F g.val
-  rw [← F.map_mul,← F.map_mul,hg.eq]
-
 private theorem ordered_map (f : K →+* L) (l : List K[X]) (hl : Ordered l) :
     Ordered (l.map (Polynomial.map f)) := by
   refine ⟨?_,List.pairwise_map.mpr (hl.2.imp ?_)⟩
@@ -248,7 +239,7 @@ theorem isConj_map_iff {κ : Type*} [Fintype κ] [DecidableEq κ]
   · intro h
     obtain ⟨l,hl,e,he⟩ := exists_listMatrix A
     obtain ⟨k,hk,g,hg⟩ := exists_listMatrix B
-    have h' := (isConj_map_forward f he).symm.trans (h.trans (isConj_map_forward f hg))
+    have h' := (f.mapMatrix.toMonoidHom.map_isConj he).symm.trans (h.trans (f.mapMatrix.toMonoidHom.map_isConj hg))
     obtain ⟨u⟩ := (isConj_iff_matrixModuleEquiv _ _).mp h'
     obtain ⟨v⟩ := mappedList_module l hl e f
     obtain ⟨w⟩ := mappedList_module k hk g f
@@ -260,7 +251,7 @@ theorem isConj_map_iff {κ : Type*} [Fintype κ] [DecidableEq κ]
       (isConj_iff_matrixModuleEquiv _ _).mpr ⟨(listModuleEquiv l hl e).trans
         (listModuleEquiv l hl g).symm⟩
     exact he.trans (hh.trans hg.symm)
-  · exact isConj_map_forward f
+  · intro h; exact f.mapMatrix.toMonoidHom.map_isConj h
 
 /-- The ordinary conjugacy relation on matrix units agrees with
 ordinary conjugacy in the matrix ring. -/
@@ -317,7 +308,7 @@ theorem exists_conj_of_invariant_class {κ : Type*} [Fintype κ] [DecidableEq κ
     ∃ B : Matrix κ κ K, IsConj A (B.map f) := by
   classical
   obtain ⟨l,hl,e,he⟩ := exists_listMatrix A
-  have hh := he.symm.trans (h.trans (isConj_map_forward σ he))
+  have hh := he.symm.trans (h.trans (σ.mapMatrix.toMonoidHom.map_isConj he))
   obtain ⟨g⟩ := (isConj_iff_matrixModuleEquiv _ _).mp hh
   obtain ⟨g'⟩ := mappedList_module l hl e σ
   have hEq := orderedBlocks_unique _ _ hl (ordered_map σ l hl)

@@ -3,6 +3,7 @@ module
 
 public import TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.RationalNorm
 public import TruthMines.Core.NumberTheory.Automorphic.Shintani.FiniteMatrixConjDescent
+public import TruthMines.Core.NumberTheory.Automorphic.Shintani.FiniteCentralizers
 
 /-! # Compatibility of the rational norm with the finite Shintani bijection -/
 
@@ -33,6 +34,17 @@ theorem cyclicTwistedSetoid_frobenius (n : ℕ) :
       residueTwistedSetoid k K n := by
   ext a b
   rw [cyclicTwistedSetoid_iff,residueTwistedSetoid_iff]
+
+/-- The rational and finite Shintani constructions use exactly the same
+Frobenius-twisted centralizer subgroup. -/
+theorem twistedCentralizer_frobenius (n : ℕ) (a : GeneralLinearGroup (Fin n) K) :
+    twistedCentralizer (FiniteField.frobeniusAlgEquivOfAlgebraic k K) n a =
+      finiteTwistedCentralizer k a := by
+  ext g
+  rw [mem_twistedCentralizer_iff]
+  change _ ↔ (MulAut.conj a * glFrobenius k K n) g = g
+  rw [MulAut.mul_apply,MulAut.conj_apply]
+  exact mul_inv_eq_iff_eq_mul.symm
 
 /-- On each residue-field class the rational representative gives the
 very same class as Core's established finite Shintani bijection. -/

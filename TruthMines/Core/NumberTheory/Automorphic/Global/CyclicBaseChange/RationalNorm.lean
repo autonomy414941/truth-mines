@@ -2,6 +2,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.Automorphic.Shintani.MatrixHilbert90
+public import TruthMines.Core.NumberTheory.Automorphic.Shintani.Centralizer
 public import TruthMines.Core.LinearAlgebra.Matrix.CyclicMatrixForm
 public import Mathlib.FieldTheory.Galois.Basic
 import Mathlib.Algebra.Polynomial.Roots
@@ -419,11 +420,17 @@ theorem rationalNormClasses_extension [FiniteDimensional F E] [IsGalois F E] [In
 /-- The actual stabilizer of the twisted conjugation orbit. -/
 def twistedCentralizer (σ : Gal(E/F)) (n : ℕ)
     (a : GeneralLinearGroup (Fin n) E) : Subgroup (GeneralLinearGroup (Fin n) E) :=
-  fixedGroup (MulAut.conj a * glCoefficients n σ)
+  Shintani.twistedCentralizer (glCoefficients n σ) (orderOf σ) (cyclicNormAsFixed σ n a)
+
+theorem twistedCentralizer_eq_fixedGroup (σ : Gal(E/F)) (n : ℕ)
+    (a : GeneralLinearGroup (Fin n) E) :
+    twistedCentralizer σ n a = fixedGroup (MulAut.conj a * glCoefficients n σ) :=
+  Shintani.twistedCentralizer_of_period _ _ (coeff_cycle σ n) _
 
 theorem mem_twistedCentralizer_iff {σ : Gal(E/F)} {n : ℕ}
     {a g : GeneralLinearGroup (Fin n) E} :
     g ∈ twistedCentralizer σ n a ↔ a * glCoefficients n σ g = g * a := by
+  rw [twistedCentralizer_eq_fixedGroup]
   change (MulAut.conj a * glCoefficients n σ) g = g ↔ _
   rw [MulAut.mul_apply,MulAut.conj_apply]
   exact mul_inv_eq_iff_eq_mul
@@ -523,36 +530,6 @@ private theorem norm_commutes_of_twistedFixed {σ : Gal(E/F)} {n : ℕ}
   rw [hm] at he
   rw [← mul_one ((cyclicNorm σ n a).val * t),
     ← Units.inv_mul (cyclicNorm σ n a),← mul_assoc,← he]
-
-/-- The twisted centralizer algebra, viewed over the base field, spans
-the entire ordinary norm centralizer after extension of scalars. This
-is the semilinear fixed-algebra statement used in AC I.1.1(ii). -/
-theorem twistedCentralizerAlgebra_span [FiniteDimensional F E]
-    (σ : Gal(E/F)) (n : ℕ) (a : GeneralLinearGroup (Fin n) E) :
-    Submodule.span E (twistedCentralizerAlgebra σ n a : Set (Matrix (Fin n) (Fin n) E)) =
-      (Subalgebra.centralizer E ({(cyclicNorm σ n a).val} : Set _)).toSubmodule := by
-  let W := intertwiner (cyclicNorm σ n a) (cyclicNorm σ n a)
-  let T := twistedEnd σ a a
-  have hspan := span_fixed_eq_top_of_cyclic_semilinear σ T (orderOf σ) (orderOf_pos σ)
-    (fun i j h => Fin.ext (pow_injOn_Iio_orderOf i.isLt j.isLt h))
-    (twistedEnd_scalar σ a a) (twistedEnd_cycle σ a a)
-  have hset : (W.subtype : W → Matrix (Fin n) (Fin n) E) '' {t : W | T t = t} =
-      (twistedCentralizerAlgebra σ n a : Set (Matrix (Fin n) (Fin n) E)) := by
-    ext t
-    constructor
-    · rintro ⟨s,hs,rfl⟩
-      exact mem_twistedCentralizerAlgebra_iff.mpr (congrArg Subtype.val hs)
-    · intro ht
-      have he := mem_twistedCentralizerAlgebra_iff.mp ht
-      refine ⟨⟨t,norm_commutes_of_twistedFixed he⟩,Subtype.ext he,rfl⟩
-  have hmap := congrArg (Submodule.map W.subtype) hspan
-  rw [Submodule.map_span,hset,Submodule.map_top,Submodule.range_subtype] at hmap
-  refine hmap.trans ?_
-  ext t
-  change (cyclicNorm σ n a).val * t = t * (cyclicNorm σ n a).val ↔
-    t ∈ Subalgebra.centralizer E ({(cyclicNorm σ n a).val} : Set _)
-  simp [Subalgebra.mem_centralizer_iff, Set.mem_singleton_iff, eq_comm]
-
 
 /-- The actual twisted centralizer algebra is an E/F-form of the ordinary
 norm centralizer. Scalar extension gives a genuine E-algebra equivalence,
@@ -657,8 +634,9 @@ theorem twistedCentralizerAlgebra_baseChange
 
 theorem mem_twistedCentralizerAlgebra_of_unit {σ : Gal(E/F)} {n : ℕ}
     {a g : GeneralLinearGroup (Fin n) E} (h : g ∈ twistedCentralizer σ n a) :
-    g.val ∈ twistedCentralizerAlgebra σ n a :=
-  mem_twistedCentralizerAlgebra_iff.mpr (congrArg Units.val (show
+    g.val ∈ twistedCentralizerAlgebra σ n a := by
+  rw [twistedCentralizer_eq_fixedGroup] at h
+  exact mem_twistedCentralizerAlgebra_iff.mpr (congrArg Units.val (show
     (MulAut.conj a * glCoefficients n σ) g = g from h))
 
 /-- The rational points of the twisted centralizer are the units of its
@@ -668,6 +646,7 @@ def twistedCentralizerUnitsEquiv (σ : Gal(E/F)) (n : ℕ)
     (twistedCentralizerAlgebra σ n a)ˣ ≃* twistedCentralizer σ n a where
   toFun z := ⟨Units.map (twistedCentralizerAlgebra σ n a).subtype.toMonoidHom z,
     by
+      rw [twistedCentralizer_eq_fixedGroup]
       change (MulAut.conj a * glCoefficients n σ) _ = _
       exact Units.ext (mem_twistedCentralizerAlgebra_iff.mp z.val.property)⟩
   invFun g :=

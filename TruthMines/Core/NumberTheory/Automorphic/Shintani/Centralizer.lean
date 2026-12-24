@@ -24,6 +24,15 @@ variable {G : Type*} [Group G]
 def twistedCentralizer (F : MulAut G) (m : ℕ) (x : fixedGroup (F ^ m)) : Subgroup G :=
   fixedGroup (F ^ m) ⊓ ((MulAut.conj (x : G) * F).toMonoidHom.eqLocus (MonoidHom.id G))
 
+/-- A full-period twisted stabilizer is the fixed group of the twisted automorphism. -/
+theorem twistedCentralizer_of_period (F : MulAut G) (m : ℕ) (hF : F ^ m = 1)
+    (x : fixedGroup (F ^ m)) :
+    twistedCentralizer F m x = fixedGroup (MulAut.conj (x : G) * F) := by
+  ext z
+  change ((F ^ m) z = z ∧ _) ↔ _
+  simp only [hF, MulAut.one_apply, true_and]
+  rfl
+
 /-- Ordinary centralizer in the base fixed group, embedded in the full
 group. -/
 def fixedCentralizer (F : MulAut G) (y : fixedGroup F) : Subgroup G :=

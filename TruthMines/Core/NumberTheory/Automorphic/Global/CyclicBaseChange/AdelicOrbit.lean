@@ -36,10 +36,18 @@ variable {F E : Type*} [Field F] [Field E] [NumberField E] [Algebra F E]
 /-- Actual twisted stabilizer in adelic GL, for the field Galois action. -/
 def adelicTwistedCentralizer (σ : Gal(E/F)) (n : ℕ) (a : AdelicGL n E) :
     Subgroup (AdelicGL n E) :=
-  fixedGroup (MulAut.conj a * adelicGalois n σ)
+  Shintani.twistedCentralizer (adelicGalois n σ) (orderOf σ)
+    ⟨a,by
+      have hp : adelicGalois n σ ^ orderOf σ = 1 := by
+        rw [← map_pow,pow_orderOf_eq_one,map_one]
+      change (adelicGalois n σ ^ orderOf σ) a = a
+      rw [hp,MulAut.one_apply]⟩
 
 theorem mem_adelicTwistedCentralizer_iff {σ : Gal(E/F)} {n : ℕ} {a g : AdelicGL n E} :
     g ∈ adelicTwistedCentralizer σ n a ↔ a * adelicGalois n σ g = g * a := by
+  have hp : adelicGalois n σ ^ orderOf σ = 1 := by
+    rw [← map_pow,pow_orderOf_eq_one,map_one]
+  rw [adelicTwistedCentralizer,Shintani.twistedCentralizer_of_period _ _ hp]
   change (MulAut.conj a * adelicGalois n σ) g = g ↔ _
   rw [MulAut.mul_apply,MulAut.conj_apply]
   exact mul_inv_eq_iff_eq_mul
@@ -199,6 +207,7 @@ theorem adelicGalois_preservesHaar [FiniteDimensional F E] (σ : Gal(E/F)) (n : 
   finiteAction_preservesHaar (adelicGalois n) (fun τ => continuous_adelicGalois τ n) σ μ
 
 open TruthMines.Core.MeasureTheory.DiscreteQuotient
+open TruthMines.Core.MeasureTheory.CompactOpenWeil
 
 /-- The genuine measure of the automorphic quotient of adelic GL by its
 discrete rational subgroup, with counting measure on the rational fibers.
@@ -225,20 +234,20 @@ theorem automorphicMeasure_eq_map_restrict (n : ℕ) (μ : Measure (AdelicGL n E
 
 /-- The Weil formula for the true adelic automorphic quotient, with
 counting measure on the rational fibers and the given ambient Haar
-measure. This is the orbital summation measure used in the geometric
-side of the twisted trace formula. -/
+measure. This full-quotient measure is an ingredient of the geometric
+side of the twisted trace formula; no finite-volume central reduction is asserted. -/
 theorem automorphicMeasure_Weil (n : ℕ) (μ : Measure (AdelicGL n E))
     [μ.IsHaarMeasure] {f : AdelicGL n E → ℝ≥0∞} (hf : Measurable f) :
-    (∫⁻ q, orbitSum (rationalGL n E).range f q ∂automorphicMeasure n μ) =
+    (∫⁻ q, leftAverage (rationalGL n E).range Measure.count f q ∂automorphicMeasure n μ) =
       ∫⁻ g, f g ∂μ := by
   let H := (rationalGL n E).range
   let : SecondCountableTopology H := Topology.IsInducing.subtypeVal.secondCountableTopology
   let : Countable H := countable_of_Lindelof_of_discrete
-  exact lintegral_orbitSum H μ hf
+  exact lintegral_count_leftAverage H μ hf
 
 /-- The actual Galois action preserves the counting-normalized Haar
-measure of the automorphic quotient. This is the measure on which the
-global automorphic representation and the twisted trace act. -/
+measure of the full automorphic quotient, an ingredient of the global
+automorphic representation and twisted trace constructions. -/
 theorem galQuotientAction_preservesMeasure [FiniteDimensional F E]
     (σ : Gal(E/F)) (n : ℕ) (μ : Measure (AdelicGL n E)) [μ.IsHaarMeasure] :
     (automorphicMeasure n μ).map (galQuotientAction n σ) =

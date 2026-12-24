@@ -101,14 +101,6 @@ theorem twistedCentralizer_eq_fixedCentralizer_of_commuting_norm
     rw [hu, (hc u hy).eq]
     group
 
-private theorem twistedCentralizer_of_period (F : MulAut G) (m : ℕ) (hF : F ^ m = 1)
-    (x : fixedGroup (F ^ m)) :
-    twistedCentralizer F m x = fixedGroup (MulAut.conj (x : G) * F) := by
-  ext z
-  change ((F ^ m) z = z ∧ _) ↔ _
-  simp only [hF, MulAut.one_apply, true_and]
-  rfl
-
 private theorem twistedCentralizerRelatedEquiv (F : MulAut G) (m : ℕ) (hF : F ^ m = 1)
     {x y : fixedGroup (F ^ m)} (h : TwistedRelated F m x y) :
     Nonempty (twistedCentralizer F m x ≃* twistedCentralizer F m y) := by

@@ -26,7 +26,9 @@ namespace TruthMines.Core.NumberTheory.Automorphic
 
 variable {E : Type*} [Field E] [NumberField E]
 
-/-- Canonical Borel sigma algebra of the unit topology on adelic GL. -/
+/-- Borel sigma algebra for the native unit topology, including inversion.
+The field-local construction via a matrix value embedding does not directly
+apply to the adelic ring. This definition uses the unit topology itself. -/
 instance adelicGLMeasurableSpace (n : ℕ) : MeasurableSpace (AdelicGL n E) := borel _
 
 instance adelicGLBorel (n : ℕ) : BorelSpace (AdelicGL n E) := ⟨rfl⟩
@@ -44,8 +46,7 @@ instance adelicGLLocallyCompact (n : ℕ) : LocallyCompactSpace (AdelicGL n E) :
 
 instance adelicGLSecondCountable (n : ℕ) : SecondCountableTopology (AdelicGL n E) := by
   let M := Matrix (Fin n) (Fin n) (Adele E)
-  let : SecondCountableTopology M :=
-    inferInstanceAs (SecondCountableTopology (Fin n → Fin n → Adele E))
+  let : SecondCountableTopology M := adelicMatrixSecondCountable n
   let : SecondCountableTopology Mᵐᵒᵖ := MulOpposite.opHomeomorph.symm.secondCountableTopology
   let : SecondCountableTopology (M × Mᵐᵒᵖ) := inferInstance
   exact Units.isEmbedding_embedProduct.secondCountableTopology

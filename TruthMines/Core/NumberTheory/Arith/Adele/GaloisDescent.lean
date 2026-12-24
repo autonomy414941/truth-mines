@@ -114,9 +114,6 @@ def mapRingEquiv (e : K ≃+* L) : Adele K ≃+* Adele L where
       RingHom.ext e.apply_symm_apply,mapRing_id]
     rfl
 
-theorem continuous_mapRingEquiv (e : K ≃+* L) : Continuous (mapRingEquiv e) :=
-  continuous_mapRing e.toRingHom
-
 variable [Algebra K L]
 
 /-- The Galois action on the actual adele ring. -/

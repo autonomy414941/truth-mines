@@ -501,8 +501,8 @@ Fourier theory:
   representative itself is an ordered norm of a commuting element, not
   just conjugate to one. It is not an arithmetic norm-solvability test.
   [FiniteCompatibility](Global/CyclicBaseChange/FiniteCompatibility.lean)
-  identifies the finite Frobenius classes and rational representative
-  with the existing residue Shintani norm; the existing finite-field
+  identifies the finite Frobenius twisted setoid, centralizer subgroup,
+  and rational representative with the existing Shintani constructions; the existing finite-field
   conjugacy descent now invokes the general reflection theorem while
   the stronger finite-ring descent remains intact. No first-formalization claim
   is made: compare the field-level theorems in
@@ -531,15 +531,16 @@ Fourier theory:
   [AdelicGroup/Measure](AdelicGroup/Measure.lean) instances use the actual
   locally compact, second-countable unit topology and its Borel sigma
   algebra. [DiscreteQuotient](../../MeasureTheory/DiscreteQuotient.lean)
-  constructs exact Borel domains for discrete subgroup actions from
-  the local quotient covering. On the actual rational automorphic
+  uses the common tiling theorem for exact Borel domains and the
+  existing fiber average with counting measure. On the actual rational automorphic
   quotient, `automorphicMeasure` is independent of the fundamental
   domain; `automorphicMeasure_Weil` gives the counting-fiber Weil
   integral, and `galQuotientAction_preservesMeasure` proves the Galois
   action preserves this actual quotient measure. These results establish
   the algebraic and measured ambient-group geometry entering the global
-  twisted trace calculation; they do not assert the local-global norm criterion
-  of I §2, orbital-integral matching, the twisted trace identity, or
+  twisted trace calculation (on the full rational quotient, not a finite-volume
+  central reduction); they do not assert the local-global norm criterion
+  of I §1, Lemma 1.2, the elliptic criteria of Lemmas 1.3–1.4, orbital-integral matching, the twisted trace identity, or
   global automorphic induction or descent.
 - [Global/RationalLattice.lean](Global/RationalLattice.lean) defines the
   diagonal rational embedding `rationalGL n K : GeneralLinearGroup (Fin n) K →* AdelicGL n K`

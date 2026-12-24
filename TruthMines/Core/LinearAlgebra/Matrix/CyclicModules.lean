@@ -34,17 +34,6 @@ variable {K : Type*} [Field K]
 
 local instance : DecidableEq K := Classical.decEq K
 
-local instance : StrongNormalizationMonoid K where
-  normUnit a := if h : a = 0 then 1 else (Units.mk0 a h)⁻¹
-  normUnit_zero := by simp
-  normUnit_mul ha hb := by
-    apply Units.ext
-    simp [ha,hb,mul_ne_zero ha hb,mul_comm]
-  normUnit_coe_units u := by
-    apply Units.ext
-    simp [u.ne_zero]
-
-
 /-- A polynomial cyclic module, using the existing ideal quotient. -/
 abbrev Block (p : K[X]) := K[X] ⧸ Ideal.span {p}
 
