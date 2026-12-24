@@ -12,11 +12,13 @@ A genuine exceptional zero, if one exists, is fixed once for the entire
 family of primitive real characters. Positivity for the four-function
 Dirichlet product and a small-power bound for its auxiliary character
 give the usual ineffective constant. If no such zero exists, positivity
-for the two-function product suffices. No zero hypothesis is imposed. The ERH-dependent route already excludes
-real zeros above one half on the main branch; the present proof has no
-import of that hypothesis or the PrimeProgressions package.
+for the two-function product suffices. No zero hypothesis is imposed. On main, the formally established
+`dedekindZeta_criticalLine` theorem in `ExtendedRiemannHypothesis.Main`
+already yields a stronger zero-free region through PrimeProgressions.
+The point here is an independent classical proof, with neither module
+in its dependency closure.
 
-Reference: classical Siegel theorem as in [Strömbergsson](https://www2.math.uu.se/~ast10761/analtalt23/lecture_notes.pdf),
+Reference: classical Siegel theorem as in [Strömbergsson](https://www2.math.uu.se/~ast10761/analtalt08/www_notes.pdf#page=232),
 *Analytic Number Theory* (lecture notes based on Davenport), §16.
 The closest prior formalization is `quadratic_siegel` in
 openai/math at commit 25d68c071b4859f800ddbe07a3d51f37830104d2.
