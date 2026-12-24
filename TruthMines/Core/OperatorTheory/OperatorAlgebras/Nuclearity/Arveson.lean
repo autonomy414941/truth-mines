@@ -335,24 +335,17 @@ theorem arveson_extension_matrix (S : OperatorSystem A) (n : ℕ)
     rw [← hrew]
     exact hquad
   obtain ⟨s, hs_ext⟩ := exists_positiveLinearMap_extension (S.matrix n) s₀ hs₀_pos
+  let Elin : Fin n → Fin n → (A →ₗ[ℂ] CStarMatrix (Fin n) (Fin n) A) := fun i j =>
+    (CStarMatrix.ofMatrixₗ (R := ℂ) (m := Fin n) (n := Fin n) (A := A)).comp
+      (Matrix.singleLinearMap ℂ i j)
   let Φlin : A →ₗ[ℂ] CStarMatrix (Fin n) (Fin n) ℂ :=
-    { toFun := fun a => CStarMatrix.ofMatrix fun i j =>
-        s (CStarMatrix.ofMatrix (Matrix.single i j a))
+    { toFun := fun a => CStarMatrix.ofMatrix fun i j => s (Elin i j a)
       map_add' := fun a b => by
-        ext i j
-        have h : CStarMatrix.ofMatrix (Matrix.single i j (a + b)) =
-            CStarMatrix.ofMatrix (Matrix.single i j a) +
-            CStarMatrix.ofMatrix (Matrix.single i j b) := by
-          ext p q; simp [Matrix.single_apply]; split_ifs <;> simp
-        change s _ = s _ + s _
-        rw [h, map_add]
+        ext i j; change s (Elin i j (a + b)) = s (Elin i j a) + s (Elin i j b)
+        rw [map_add, map_add]
       map_smul' := fun c a => by
-        ext i j
-        have h : CStarMatrix.ofMatrix (Matrix.single i j (c • a)) =
-            c • CStarMatrix.ofMatrix (Matrix.single i j a) := by
-          ext p q; simp [Matrix.single_apply]
-        change s _ = c * s _
-        rw [h, map_smul, smul_eq_mul] }
+        ext i j; change s (Elin i j (c • a)) = c * s (Elin i j a)
+        rw [map_smul, map_smul, smul_eq_mul] }
   have hΦ_cp : ∀ (k : ℕ) (M : CStarMatrix (Fin k) (Fin k) A), 0 ≤ M → 0 ≤ M.map Φlin := by
     intro k M hM
     let e := cstarMatrixNestedEquiv k n ℂ
@@ -388,23 +381,22 @@ theorem arveson_extension_matrix (S : OperatorSystem A) (n : ℕ)
           ∑ p : Fin k, ∑ q : Fin k, (star (z (p, i)) * z (q, j)) • N p q) =
           ∑ i : Fin n, ∑ j : Fin n, ∑ p : Fin k, ∑ q : Fin k,
             (star (z (p, i)) * z (q, j)) • CStarMatrix.ofMatrix (Matrix.single i j (N p q)) := by
-        ext r t
-        refine Eq.symm ?_
-        change (∑ i, ∑ j, ∑ p, ∑ q, (star (z (p, i)) * z (q, j)) •
-            CStarMatrix.ofMatrix (Matrix.single i j (N p q))) r t =
-          ∑ p, ∑ q, (star (z (p, r)) * z (q, t)) • N p q
-        simp only [cstarMatrix_sum_apply, CStarMatrix.smul_apply]
-        rw [Finset.sum_eq_single r]
-        · rw [Finset.sum_eq_single t]
-          · simp
-          · intro j _ hj
-            exact Finset.sum_eq_zero fun p _ => Finset.sum_eq_zero fun q _ => by
-              simp [hj]
-          · intro h; exact absurd (Finset.mem_univ t) h
-        · intro i _ hi
-          exact Finset.sum_eq_zero fun j _ => Finset.sum_eq_zero fun p _ =>
-            Finset.sum_eq_zero fun q _ => by simp [hi]
-        · intro h; exact absurd (Finset.mem_univ r) h
+        let X : CStarMatrix (Fin n) (Fin n) A := CStarMatrix.ofMatrix fun i j =>
+          ∑ p : Fin k, ∑ q : Fin k, (star (z (p, i)) * z (q, j)) • N p q
+        have hmat : X = ∑ i : Fin n, ∑ j : Fin n, Elin i j (X i j) := by
+          have h := congr_arg
+            (CStarMatrix.ofMatrixₗ (R := ℂ) (m := Fin n) (n := Fin n) (A := A))
+            (Matrix.matrix_eq_sum_single (CStarMatrix.ofMatrix.symm X))
+          simp only [map_sum] at h
+          exact h
+        change X = _
+        rw [hmat]
+        refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
+        have hXij : X i j = ∑ p : Fin k, ∑ q : Fin k, (star (z (p, i)) * z (q, j)) • N p q :=
+          congr_fun CStarMatrix.ofMatrix_apply j
+        rw [hXij]
+        simp only [map_sum, map_smul]
+        rfl
       rw [hs_eq, map_sum]
       simp_rw [map_sum, map_smul, smul_eq_mul, Fintype.sum_prod_type]
       calc ∑ p : Fin k, ∑ i : Fin n, ∑ q : Fin k, ∑ j : Fin n,
@@ -701,56 +693,31 @@ theorem arveson_extension (S : OperatorSystem A)
     sub_eq_zero.mp <| hB_eq_zero_of_ev
       ((continuous_apply _).sub (continuous_const.mul (continuous_apply _)))
       (Eventually.of_forall fun F => by simp [g, map_smul])
-  -- Build `Φ a : H →L[ℂ] H` from `B (a, ·, ·)` via Riesz representation.
-  let dualInv := (InnerProductSpace.toDual ℂ H).symm
-  let form : A → H → (H →L[ℂ] ℂ) := fun a y =>
-    LinearMap.mkContinuous
-      { toFun := fun x => starRingEnd ℂ (B (a, x, y))
-        map_add' := fun x₁ x₂ => by rw [hB_add_l, map_add]
-        map_smul' := fun c x => by rw [hB_smul_l, map_mul, RingHomCompTriple.comp_apply, RingHom.id_apply]; rfl }
-      (C * ‖a‖ * ‖y‖) fun x => by
-        change ‖starRingEnd ℂ (B (a, x, y))‖ ≤ C * ‖a‖ * ‖y‖ * ‖x‖
-        rw [Complex.norm_conj]
-        calc ‖B (a, x, y)‖ ≤ C * ‖a‖ * ‖x‖ * ‖y‖ := hbound a x y
-          _ = C * ‖a‖ * ‖y‖ * ‖x‖ := by ring
+  -- Build `Φ a : H →L[ℂ] H` from `B (a, ·, ·)` via `mkContinuous₂` and `continuousLinearMapOfBilin`.
+  let form : A → H →L⋆[ℂ] H →L[ℂ] ℂ := fun a =>
+    LinearMap.mkContinuous₂
+      (LinearMap.mk₂'ₛₗ (starRingEnd ℂ) (RingHom.id ℂ)
+        (fun x y => B (a, x, y)) (hB_add_l a) (hB_smul_l a) (hB_add_r a)
+        (fun c x y => hB_smul_r a x c y))
+      (C * ‖a‖) (hbound a)
+  let Φfun : A → (H →L[ℂ] H) := fun a => (InnerProductSpace.continuousLinearMapOfBilin (form a)).adjoint
+  have hΦ_inner : ∀ a x y, ⟪x, Φfun a y⟫_ℂ = B (a, x, y) := fun a x y => by
+    rw [ContinuousLinearMap.adjoint_inner_right, InnerProductSpace.continuousLinearMapOfBilin_apply]
+    rfl
   let Φlin : A →ₗ[ℂ] (H →L[ℂ] H) :=
-    { toFun := fun a =>
-        LinearMap.mkContinuous
-          { toFun := fun y => dualInv (form a y)
-            map_add' := fun y₁ y₂ => by
-              have hf : form a (y₁ + y₂) = form a y₁ + form a y₂ := by
-                ext x; simp [form, hB_add_r]
-              rw [hf, map_add]
-            map_smul' := fun c y => by
-              have hf : form a (c • y) = starRingEnd ℂ c • form a y := by
-                ext x; simp [form, hB_smul_r]
-              rw [hf, map_smulₛₗ, RingHomCompTriple.comp_apply, RingHom.id_apply] }
-          (C * ‖a‖) fun y => by
-            change ‖dualInv (form a y)‖ ≤ C * ‖a‖ * ‖y‖
-            rw [LinearIsometryEquiv.norm_map]
-            exact LinearMap.mkContinuous_norm_le _ (by positivity) _
+    { toFun := Φfun
       map_add' := fun a₁ a₂ => by
-        ext y
-        have hf : form (a₁ + a₂) y = form a₁ y + form a₂ y := by
-          ext x; simp [form, hB_add_a]
-        change dualInv (form (a₁ + a₂) y) = dualInv (form a₁ y) + dualInv (form a₂ y)
-        rw [hf, map_add]
+        ext y; apply ext_inner_left ℂ; intro x
+        change ⟪x, Φfun (a₁ + a₂) y⟫_ℂ = ⟪x, Φfun a₁ y + Φfun a₂ y⟫_ℂ
+        rw [inner_add_right, hΦ_inner, hΦ_inner, hΦ_inner, hB_add_a]
       map_smul' := fun c a => by
-        ext y
-        have hf : form (c • a) y = starRingEnd ℂ c • form a y := by
-          ext x; simp [form, hB_smul_a]
-        change dualInv (form (c • a) y) = c • dualInv (form a y)
-        rw [hf, map_smulₛₗ, RingHomCompTriple.comp_apply, RingHom.id_apply] }
-  have hΦ_inner : ∀ a x y, ⟪x, Φlin a y⟫_ℂ = B (a, x, y) := fun a x y => by
-    rw [← inner_conj_symm]
-    change starRingEnd ℂ ⟪dualInv (form a y), x⟫_ℂ = B (a, x, y)
-    rw [InnerProductSpace.toDual_symm_apply]
-    change starRingEnd ℂ (starRingEnd ℂ (B (a, x, y))) = B (a, x, y)
-    simp
+        ext y; apply ext_inner_left ℂ; intro x
+        change ⟪x, Φfun (c • a) y⟫_ℂ = ⟪x, c • Φfun a y⟫_ℂ
+        rw [inner_smul_right, hΦ_inner, hΦ_inner, hB_smul_a] }
   have hΦ_cp : IsCompletelyPositive Φlin := by
     rw [isCompletelyPositive_iff_sum_inner_nonneg]
     intro k a v
-    simp_rw [hΦ_inner]
+    simp_rw [show ∀ b x y, ⟪x, Φlin b y⟫_ℂ = B (b, x, y) from hΦ_inner]
     let fsum : (A × H × H → ℂ) → ℂ := fun q =>
       ∑ i : Fin k, ∑ j : Fin k, q (star (a i) * a j, v i, v j)
     have hfsum_cont : Continuous fsum :=
@@ -767,7 +734,7 @@ theorem arveson_extension (S : OperatorSystem A)
   ext y
   apply ext_inner_left ℂ
   intro x
-  change ⟪x, Φlin a y⟫_ℂ = ⟪x, φ a y⟫_ℂ
+  change ⟪x, Φfun a y⟫_ℂ = ⟪x, φ a y⟫_ℂ
   rw [hΦ_inner]
   refine sub_eq_zero.mp (hB_eq_zero_of_ev ((continuous_apply _).sub continuous_const) ?_)
   let F0 : ι := ⟨Submodule.span ℂ ({x, y} : Set H),

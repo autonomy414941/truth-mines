@@ -98,11 +98,12 @@ All modules build directly on Mathlib's `CStarAlgebra`, `CStarMatrix`, `Complete
     `WeakBilin.instIsScalarTower`, `Subtype.semilatticeSup`, `Directed.finite_le`,
     `convex_Ici`, `Convex.inter`, `convex_closedBall`, `cauchySeq_shift`,
     `spectrum.add_mem_add_iff`, `spectrum.singleton_sub_eq`, `CStarMatrix.map_injective`,
-    `Equicontinuous.isClosed_setOfPred_tendsto`, `Metric.equicontinuousAt_iff`,
+    `Equicontinuous.isClosed_setOfPred_tendsto`, `NormedSpace.equicontinuous_TFAE`,
     `CFC.sqrt_eq_real_sqrt`, `CFC.sqrt_mul_sqrt_self`, `CFC.norm_sqrt`, `map_continuous`,
     `WithConv`, `ContinuousLinearMap.IntrinsicStar.isSelfAdjoint_iff_map_star`,
     `NonUnitalStarSubalgebra.comap`, `NonUnitalStarSubalgebra.copy`,
-    `NonUnitalStarAlgebra.mem_bot`,
+    `NonUnitalStarAlgebra.mem_bot`, `Matrix.singleLinearMap`, `LinearMap.mkContinuous₂`,
+    `InnerProductSpace.continuousLinearMapOfBilin`, `Pi.single_star`,
     `exists_extension_norm_eq`, `ContinuousLinearMap.monotone_iff_opNorm_eq_map_one`,
     `exists_clusterPt_of_compactSpace`, `InnerProductSpace.toDual`,
     `isCompletelyPositive_iff_sum_inner_nonneg`, `PartitionOfUnity.exists_isSubordinate`,
@@ -120,6 +121,8 @@ Not covered in this package:
   any surjective unital `*`-homomorphism `π : B →⋆ₐ[ℂ] Q`).
 - `exists_quasicentral_approx` gives the finite-set, `ε`-form of Arveson's theorem for ideals of
   the form `kerIdeal π`, rather than constructing an increasing quasicentral approximate-unit net.
+- `arveson_extension` into `H →L[ℂ] H` is a standalone theorem in this package; the permanence
+  results use only the matrix-codomain form via `arveson_extension_matrix_of_subalgebra`.
 
 ## References
 

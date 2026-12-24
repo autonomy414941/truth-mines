@@ -5,7 +5,6 @@ public import TruthMines.Core.OperatorTheory.OperatorAlgebras.CStarGNS.GNS
 public import Mathlib.Analysis.CStarAlgebra.ApproximateUnit
 public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Range
 public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Isometric
-public import Mathlib.Topology.MetricSpace.Equicontinuity
 public import Mathlib.Topology.UniformSpace.Equicontinuity
 public import Mathlib.Topology.Algebra.Star.LinearMap
 public import Mathlib.Analysis.LocallyConvex.Separation
@@ -434,23 +433,17 @@ theorem tendsto_commutator_approximateUnit (π : B →⋆ₐ[ℂ] Q)
         rintro _ ⟨j, v, rfl⟩
         exact htend_gen j v
       have hclosed_S : IsClosed (Ssub : Set ω.GNS) := by
-        let F : kerIdeal π → ω.GNS → ω.GNS := fun u w => if ‖(u : B)‖ ≤ 1 then ρ (u : B) w else 0
-        have hF_eq : Equicontinuous F := by
-          intro w
-          rw [Metric.equicontinuousAt_iff]
-          intro ε hε
-          refine ⟨ε, hε, fun w' hw' u => ?_⟩
+        let F : kerIdeal π → ω.GNS →L[ℂ] ω.GNS :=
+          fun u => if ‖(u : B)‖ ≤ 1 then ρ (u : B) else 0
+        have hbdd : ∃ C : ℝ, ∀ u : kerIdeal π, ‖F u‖ ≤ C := ⟨1, fun u => by
           by_cases hu : ‖(u : B)‖ ≤ 1
-          · have hρu : ‖ρ (u : B)‖ ≤ 1 :=
-              (NonUnitalStarAlgHom.norm_apply_le ρ.toNonUnitalStarAlgHom (u : B)).trans hu
-            simp only [F, hu, ite_true, dist_eq_norm, ← map_sub]
-            calc ‖ρ (u : B) (w - w')‖ ≤ ‖ρ (u : B)‖ * ‖w - w'‖ :=
-                  ContinuousLinearMap.le_opNorm _ _
-              _ ≤ 1 * ‖w - w'‖ := mul_le_mul_of_nonneg_right hρu (norm_nonneg _)
-              _ < ε := by simpa [dist_eq_norm, norm_sub_rev] using hw'
-          · simpa [F, hu] using hε
+          · simp only [F, hu, ite_true]
+            exact (NonUnitalStarAlgHom.norm_apply_le ρ.toNonUnitalStarAlgHom (u : B)).trans hu
+          · simp [F, hu]⟩
+        have hF_eq : Equicontinuous ((↑) ∘ F) :=
+          ((NormedSpace.equicontinuous_TFAE F).out 6 2).mp hbdd
         have hset : (Ssub : Set ω.GNS) =
-            {w | Tendsto (F · w) (CStarAlgebra.approximateUnit (kerIdeal π)) (𝓝 w)} := by
+            {w | Tendsto (fun u => F u w) (CStarAlgebra.approximateUnit (kerIdeal π)) (𝓝 w)} := by
           ext w
           exact Filter.tendsto_congr' <| hAU.eventually_norm.mono fun u hu => by
             have huB : ‖(u : B)‖ ≤ 1 := hu

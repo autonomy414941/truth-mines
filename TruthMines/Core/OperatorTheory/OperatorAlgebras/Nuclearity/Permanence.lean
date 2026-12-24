@@ -178,11 +178,7 @@ private theorem cstarMatrix_pi_nonneg_of_forall {ι : Type*} [Fintype ι] [Decid
       map_zero' := Pi.single_zero i
       map_add' := Pi.single_add i
       map_smul' := Pi.single_smul i
-      map_star' := fun a => by
-        funext j
-        by_cases hj : j = i
-        · subst hj; simp
-        · simp [Pi.single_eq_of_ne hj] }
+      map_star' := fun a => Pi.single_star i a }
   let emb : ∀ i : ι, CStarMatrix (Fin k) (Fin k) (B i) →⋆ₙₐ[ℂ]
       CStarMatrix (Fin k) (Fin k) (∀ j : ι, B j) := fun i =>
     CStarMatrix.mapₙₐ (piSingleHom i)
