@@ -46,37 +46,40 @@ private theorem affine_deriv {x : ℝ → E} {t : ℝ} (h : ContDiffAt ℝ ∞ x
   rw [fe] at d
   simpa using d
 
-/-- In the actual controlled chart an affine future-axis displacement yields
-a strictly timelike lift, with arbitrary fixed parameter in the interval.
-The length restriction depends only on the local metric Lipschitz constant,
-the compact-piece velocity bound and the genuine cone separation. -/
-theorem FutureChartControl.affine_perturbation {G : LorentzianMetric I₀ M} {T : TimeOrientation G}
+/-- A sufficiently small affine future-axis displacement of a causal
+coordinate curve is an actual strictly timelike coordinate curve in the
+controlled chart. The starting displacement need not be zero. -/
+theorem FutureChartControl.affine_perturbation_data {G : LorentzianMetric I₀ M} {T : TimeOrientation G}
     {e : OpenPartialHomeomorph M E} {y : E} (C : FutureChartControl T e y)
-    {a b c ε V : ℝ} (ab : a < b) (hc : c ∈ Icc a b) (ep : 0 < ε)
-    (width : ε*(b-a)*‖C.axis‖ < C.radius/2)
-    (short : (C.slope : ℝ)*(b-a)*‖C.axis‖*V ≤ C.sep)
+    {a b c ε V L : ℝ} (ep : 0 < ε)
+    (offset : ∀ t ∈ Icc a b, |t-c| ≤ L)
+    (width : ε*L*‖C.axis‖ < C.radius/2)
+    (short : (C.slope : ℝ)*L*‖C.axis‖*V ≤ C.sep)
     (x : ℝ → E) (smooth : ∀ t ∈ Icc a b, ContDiffAt ℝ ∞ x t)
     (inside : ∀ t ∈ Icc a b, x t ∈ Metric.ball y (C.radius/2))
     (speed : ∀ t ∈ Icc a b, ‖deriv x t‖ ≤ V)
     (causal : ∀ t ∈ Icc a b, G.FutureCausalAt (T.field (e.symm (x t)))
       (mfderiv I₀ I₀ e.symm (x t) (deriv x t))) :
-    T.TimelikePiece (e.symm (x a + (ε*(a-c)) • C.axis))
-      (e.symm (x b + (ε*(b-c)) • C.axis)) := by
+    let z : ℝ → E := fun t => x t + (ε*(t-c)) • C.axis
+    let B := AtlasChart.metricInChart G.toPseudoRiemannianMetric e
+    (∀ t ∈ Icc a b, z t ∈ Metric.ball y C.radius) ∧
+      (∀ t ∈ Icc a b, B (z t) (deriv z t) (deriv z t) < 0 ∧
+        B (z t) C.axis (deriv z t) < 0) := by
   let z : ℝ → E := fun t => x t + (ε*(t-c)) • C.axis
   let B := AtlasChart.metricInChart G.toPseudoRiemannianMetric e
   have xball (t : ℝ) (ht : t ∈ Icc a b) : x t ∈ Metric.ball y C.radius :=
     Metric.ball_subset_ball (by linarith [C.radius_pos]) (inside t ht)
   have move (t : ℝ) (ht : t ∈ Icc a b) :
-      ‖z t-x t‖ ≤ ε*(b-a)*‖C.axis‖ := by
-    have h : |t-c| ≤ b-a := abs_le.2 ⟨by linarith [ht.1,hc.2],by linarith [ht.2,hc.1]⟩
+      ‖z t-x t‖ ≤ ε*L*‖C.axis‖ := by
+    have h : |t-c| ≤ L := offset t ht
     have eq : z t-x t = (ε*(t-c)) • C.axis := by simp [z,add_sub_cancel_left]
     rw [eq,norm_smul,Real.norm_eq_abs,abs_mul,abs_of_pos ep]
     exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left h ep.le) (norm_nonneg _)
   have zball (t : ℝ) (ht : t ∈ Icc a b) : z t ∈ Metric.ball y C.radius := by
-    have distb : dist (z t) (x t) ≤ ε*(b-a)*‖C.axis‖ := by simpa only [dist_eq_norm] using move t ht
+    have distb : dist (z t) (x t) ≤ ε*L*‖C.axis‖ := by simpa only [dist_eq_norm] using move t ht
     have mid : dist (x t) y < C.radius/2 := inside t ht
     exact Metric.mem_ball.2 ((dist_triangle _ _ _).trans_lt (by linarith))
-  apply C.lift_piece ab z (fun t ht => affine_smooth (smooth t ht) c ε C.axis) zball
+  refine ⟨zball,?_⟩
   intro t ht
   let v := deriv x t
   let w := z t
@@ -91,16 +94,17 @@ theorem FutureChartControl.affine_perturbation {G : LorentzianMetric I₀ M} {T 
   have dm : dist (B w) (B (x t)) ≤ (C.slope : ℝ)*‖w-x t‖ := by
     rw [←dist_eq_norm w (x t)]
     exact C.metric_lipschitz.dist_le_mul w (zball t ht) (x t) (xball t ht)
-  have dm' : dist (B w) (B (x t)) ≤ (C.slope : ℝ)*(ε*(b-a)*‖C.axis‖) :=
+  have dm' : dist (B w) (B (x t)) ≤ (C.slope : ℝ)*(ε*L*‖C.axis‖) :=
     dm.trans (mul_le_mul_of_nonneg_left (move t ht) C.slope.coe_nonneg)
-  have smallv : (C.slope : ℝ)*(b-a)*‖C.axis‖*‖v‖ ≤ C.sep :=
+  have Ln : 0 ≤ L := (abs_nonneg _).trans (offset t ht)
+  have smallv : (C.slope : ℝ)*L*‖C.axis‖*‖v‖ ≤ C.sep :=
     (mul_le_mul_of_nonneg_left (speed t ht) (by positivity)).trans short
   have err : B w v v-B (x t) v v ≤ ε*C.sep*‖v‖ := by
     calc
       B w v v-B (x t) v v ≤ dist (B w) (B (x t))*‖v‖*‖v‖ := bilinear_eval_dist (B w) (B (x t)) v v
-      _ ≤ ((C.slope : ℝ)*(ε*(b-a)*‖C.axis‖))*‖v‖*‖v‖ :=
+      _ ≤ ((C.slope : ℝ)*(ε*L*‖C.axis‖))*‖v‖*‖v‖ :=
         mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right dm' (norm_nonneg _)) (norm_nonneg _)
-      _ = ε*((C.slope : ℝ)*(b-a)*‖C.axis‖*‖v‖)*‖v‖ := by ring
+      _ = ε*((C.slope : ℝ)*L*‖C.axis‖*‖v‖)*‖v‖ := by ring
       _ ≤ ε*C.sep*‖v‖ :=
         mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left smallv ep.le) (norm_nonneg _)
   have qbound : B w v v ≤ ε*C.sep*‖v‖ := by
@@ -123,5 +127,27 @@ theorem FutureChartControl.affine_perturbation {G : LorentzianMetric I₀ M} {T 
   have neg := mul_neg_of_pos_of_neg ep qaxis
   have sep : -C.sep*‖v‖ ≤ 0 := mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr C.sep_pos.le) (norm_nonneg _)
   linarith only [cross,neg,sep]
+
+
+/-- In the actual controlled chart an affine future-axis displacement yields
+a strictly timelike lift, with arbitrary fixed parameter in the interval.
+The length restriction depends only on the local metric Lipschitz constant,
+the compact-piece velocity bound and the genuine cone separation. -/
+theorem FutureChartControl.affine_perturbation {G : LorentzianMetric I₀ M} {T : TimeOrientation G}
+    {e : OpenPartialHomeomorph M E} {y : E} (C : FutureChartControl T e y)
+    {a b c ε V : ℝ} (ab : a < b) (hc : c ∈ Icc a b) (ep : 0 < ε)
+    (width : ε*(b-a)*‖C.axis‖ < C.radius/2)
+    (short : (C.slope : ℝ)*(b-a)*‖C.axis‖*V ≤ C.sep)
+    (x : ℝ → E) (smooth : ∀ t ∈ Icc a b, ContDiffAt ℝ ∞ x t)
+    (inside : ∀ t ∈ Icc a b, x t ∈ Metric.ball y (C.radius/2))
+    (speed : ∀ t ∈ Icc a b, ‖deriv x t‖ ≤ V)
+    (causal : ∀ t ∈ Icc a b, G.FutureCausalAt (T.field (e.symm (x t)))
+      (mfderiv I₀ I₀ e.symm (x t) (deriv x t))) :
+    T.TimelikePiece (e.symm (x a + (ε*(a-c)) • C.axis))
+      (e.symm (x b + (ε*(b-c)) • C.axis)) := by
+  have offset (t : ℝ) (ht : t ∈ Icc a b) : |t-c| ≤ b-a :=
+    abs_le.2 ⟨by linarith [ht.1,hc.2],by linarith [ht.2,hc.1]⟩
+  obtain ⟨ball,future⟩ := C.affine_perturbation_data ep offset width short x smooth inside speed causal
+  exact C.lift_piece ab _ (fun t ht => affine_smooth (smooth t ht) c ε C.axis) ball future
 
 end TruthMines.Core.Geometry.Lorentzian.CausalRelations

@@ -174,17 +174,14 @@ private theorem finite_xRep_fiber (r : Fin 2 → F) :
     exact Set.mem_insert_iff.mpr (Point.eq_or_eq_neg_of_xRep_eq_xRep he)
   · exact Set.finite_empty.subset (fun Q hQ => (h ⟨Q,Set.mem_singleton_iff.mp hQ⟩).elim)
 
-/-- It suffices to show that multiplication hits all but finitely many affine
-abscissae: the image is a subgroup stable under negation, so both points over
-each of those abscissae are already in the image. -/
-theorem nsmul_surjective_of_cofinite_x_image (n : ℕ) {S : Set F} (hS : S.Finite)
-    (h : ∀ x ∉ S, ∃ P : W.Point, (n • P).xRep = ![x, 1]) :
-    Function.Surjective (fun P : W.Point => n • P) := by
+/-- Any group endomorphism of `W(F)` over an infinite algebraically closed field whose image
+hits all but finitely many affine abscissae is surjective: its image is an additive subgroup
+stable under negation, so both points over every non-exceptional abscissa lie in the image. -/
+theorem hom_surjective_of_cofinite_x_image (fn : W.Point →+ W.Point)
+    {S : Set F} (hS : S.Finite)
+    (h : ∀ x ∉ S, ∃ P : W.Point, (fn P).xRep = ![x, 1]) :
+    Function.Surjective fn := by
   have : Infinite W.Point := infinite_points W
-  let fn : W.Point →+ W.Point := {
-    toFun := fun P => n • P
-    map_zero' := nsmul_zero n
-    map_add' := fun P Q => nsmul_add P Q n }
   let H := fn.range
   let T : Set (Fin 2 → F) := (fun x => ![x,1]) '' S
   have hT : T.Finite := hS.image _
@@ -198,8 +195,8 @@ theorem nsmul_surjective_of_cofinite_x_image (n : ℕ) {S : Set F} (hS : S.Finit
         by_cases hx : x ∈ S
         · exact ⟨x,hx,rfl⟩
         · obtain ⟨Q,hQ⟩ := h x hx
-          have hq : n • Q ∈ H := ⟨Q,rfl⟩
-          have he : (Point.some x y hy).xRep = (n • Q).xRep := hQ.symm
+          have hq : fn Q ∈ H := ⟨Q,rfl⟩
+          have he : (Point.some x y hy).xRep = (fn Q).xRep := hQ.symm
           rcases Point.eq_or_eq_neg_of_xRep_eq_xRep he with he | he
           · exact (hP (he.symm ▸ hq)).elim
           · exact (hP (he.symm ▸ H.neg_mem hq)).elim)
@@ -207,6 +204,14 @@ theorem nsmul_surjective_of_cofinite_x_image (n : ℕ) {S : Set F} (hS : S.Finit
   intro P
   have hp : P ∈ H := ht.symm ▸ AddSubgroup.mem_top P
   exact (show ∃ Q, fn Q = P from hp)
+
+/-- It suffices to show that multiplication hits all but finitely many affine
+abscissae: the image is a subgroup stable under negation, so both points over
+each of those abscissae are already in the image. -/
+theorem nsmul_surjective_of_cofinite_x_image (n : ℕ) {S : Set F} (hS : S.Finite)
+    (h : ∀ x ∉ S, ∃ P : W.Point, (n • P).xRep = ![x, 1]) :
+    Function.Surjective (fun P : W.Point => n • P) :=
+  hom_surjective_of_cofinite_x_image W (nsmulAddMonoidHom n) hS h
 
 end
 

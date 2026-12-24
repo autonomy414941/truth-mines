@@ -132,7 +132,7 @@ theorem absolute_read_lift (k : ℕ) (v : Fin k→ℝ) :
     change (0:ℝ)-(0:ℝ)=0
     exact sub_self _
 
-private theorem absolute_gap_read_norm (k : ℕ) : ‖absoluteRead k‖ ≤ 2 := by
+theorem absolute_gap_read_norm (k : ℕ) : ‖absoluteRead k‖ ≤ 2 := by
   apply ContinuousLinearMap.opNorm_le_bound _ (by norm_num)
   intro X
   change ‖((fun i : Fin k=>-(X i.succ 0-X i.castSucc 0)),spaceGaps X)‖ ≤ _

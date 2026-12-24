@@ -3,7 +3,7 @@ module
 
 public import TruthMines.Core.NumberTheory.Arith.Thesis.Measure
 import TruthMines.Core.NumberTheory.Arith.Thesis.Poisson
-import TruthMines.Core.NumberTheory.Arith.Thesis.Standard
+public import TruthMines.Core.NumberTheory.Arith.Thesis.Standard
 
 /-!
 # Self-dual additive adelic covolume
@@ -82,6 +82,11 @@ private theorem standard_one_at_zero (v : Place K) :
     have hmem : (0 : (Place.fin w).Completion) ∈ {x : (Place.fin w).Completion | ‖x‖ ≤ 1} := by
       simp
     rw [Set.indicator_of_mem hmem, Complex.one_re]
+
+/-- The local standard Tate test for the trivial character takes value one at zero. -/
+theorem standard_one_apply_zero (v : Place K) : (1 : CFT.Hecke K).standard v 0 = 1 := by
+  rw [(standard_one_eq_ofReal_nonneg v 0).1, standard_one_at_zero]
+  norm_num
 
 private theorem traceSum_standard_one_ne_zero :
     Thesis.traceSum (1 : CFT.Hecke K).standard ≠ 0 := by

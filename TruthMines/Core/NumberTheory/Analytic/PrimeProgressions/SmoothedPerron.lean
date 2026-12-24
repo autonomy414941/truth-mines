@@ -1,7 +1,9 @@
 module
 
+public import TruthMines.Core.Analysis.ContourShift
 public import Mathlib.Analysis.Calculus.FDeriv.Defs
 public import Mathlib.NumberTheory.LSeries.Basic
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Analysis.Complex.CauchyIntegral
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.MellinInversion
@@ -60,10 +62,15 @@ private theorem integrable_inv_norm_sq {c : ℝ} (hc : 0 < c) :
     sub_zero, add_im, mul_im, zero_add, add_zero]
   nlinarith [min_le_left (c ^ 2) 1, min_le_right (c ^ 2) 1, sq_nonneg t]
 
+/-- The Mellin transform of the normalized order-k Riesz weight. -/
+noncomputable def rieszMellinKernel (k : ℕ) (s : ℂ) : ℂ :=
+  k ! / ∏ j ∈ Finset.range (k+1), (s + (j:ℂ))
+
 /-- Mellin inversion for `(1 - u)₊ᵏ`, whose Mellin transform is `k! / (s (s + 1) ⋯ (s + k))`. -/
-private theorem integral_kernel {k : ℕ} (hk : 1 ≤ k) {c y : ℝ} (hc : 0 < c) (hy : 0 < y) :
+theorem riesz_mellin_inversion {k : ℕ} (hk : 1 ≤ k) {c y : ℝ} (hc : 0 < c) (hy : 0 < y) :
     1 / (2 * π) * ∫ t : ℝ, (y : ℂ) ^ (-(c + t * I)) *
-      (k ! / ∏ j ∈ Finset.range (k + 1), (c + t * I + j)) = ((max (1 - y) 0) ^ k : ℝ) := by
+      rieszMellinKernel k (c + t * I) = ((max (1 - y) 0) ^ k : ℝ) := by
+  unfold rieszMellinKernel
   let kern : ℝ → ℂ := fun u => ((max (1 - u) 0) ^ k : ℝ)
   have hkern : Continuous kern := by fun_prop
   have hind (s : ℂ) : (fun t : ℝ => (t : ℂ) ^ (s - 1) • kern t) =
@@ -123,49 +130,50 @@ private theorem integral_kernel {k : ℕ} (hk : 1 ≤ k) {c y : ℝ} (hc : 0 < c
 
 /-- Integrals over two vertical lines agree when the integrand is holomorphic on the closed strip
 and decays like `|Im s| ^ (-3 / 2)` there. -/
-private theorem integral_line_eq {G : ℂ → ℂ} {σ τ L : ℝ} (hστ : σ ≤ τ)
+theorem integral_line_eq {G : ℂ → ℂ} {σ τ L : ℝ} (hστ : σ ≤ τ)
     (hG : DifferentiableOn ℂ G {s | σ ≤ s.re ∧ s.re ≤ τ})
     (hb : ∀ s : ℂ, σ ≤ s.re → s.re ≤ τ → ‖G s‖ ≤ L * (1 + |s.im|) ^ (-(3 / 2) : ℝ)) :
     Integrable (fun t : ℝ => G (σ + t * I)) ∧ ∫ t : ℝ, G (σ + t * I) = ∫ t : ℝ, G (τ + t * I) := by
-  have hint (x : ℝ) (h1 : σ ≤ x) (h2 : x ≤ τ) : Integrable (fun t : ℝ => G (x + t * I)) := by
+  have hint (x : ℝ) (h1 : σ ≤ x) (h2 : x ≤ τ) :
+      Integrable (fun t : ℝ => G (x + t * I)) := by
     refine Integrable.mono' ((integrable_one_add_norm (E := ℝ) (μ := volume) (r := 3 / 2)
       (by norm_num)).const_mul L) ?_ (Eventually.of_forall fun t => ?_)
-    · refine Continuous.aestronglyMeasurable ?_
-      exact hG.continuousOn.comp_continuous (by fun_prop) fun t => by simp [h1, h2]
+    · exact (hG.continuousOn.comp_continuous (by fun_prop) fun t => by simp [h1, h2]).aestronglyMeasurable
     · simpa using hb (x + t * I) (by simpa using h1) (by simpa using h2)
-  refine ⟨hint σ le_rfl hστ, ?_⟩
-  have hlim (x : ℝ) (h1 : σ ≤ x) (h2 : x ≤ τ) :
-      Tendsto (fun T : ℝ => ∫ t in (-T)..T, G (x + t * I)) atTop (𝓝 (∫ t : ℝ, G (x + t * I))) :=
-    intervalIntegral_tendsto_integral (hint x h1 h2) tendsto_neg_atTop_atBot tendsto_id
-  have hdec : Tendsto (fun T : ℝ => L * (1 + |T|) ^ (-(3 / 2) : ℝ) * |τ - σ|) atTop (𝓝 0) := by
-    have h1 : Tendsto (fun T : ℝ => 1 + |T|) atTop atTop :=
+  refine ⟨hint σ le_rfl hστ,?_⟩
+  let f : ℂ→ℂ := fun z => G ((τ:ℂ)+z*I)
+  have hMap : MapsTo (fun z : ℂ => (τ:ℂ)+z*I) {z | z.im∈Icc 0 (τ-σ)}
+      {s | σ≤s.re ∧ s.re≤τ} := by
+    intro z hz
+    change σ≤((τ:ℂ)+z*I).re ∧ ((τ:ℂ)+z*I).re≤τ
+    simp only [Complex.add_re,Complex.ofReal_re,Complex.mul_re,Complex.I_re,Complex.I_im,mul_zero,mul_one,zero_sub]
+    exact ⟨by linarith [hz.2],by linarith [hz.1]⟩
+  have hf : DifferentiableOn ℂ f {z | z.im∈Icc 0 (τ-σ)} :=
+    hG.comp (by fun_prop) hMap
+  have he (t v : ℝ) : (τ:ℂ)+((t:ℂ)+v*I)*I=((τ-v:ℝ):ℂ)+t*I := by
+    apply Complex.ext <;> simp [Complex.mul_re,Complex.mul_im] <;> ring
+  have h0 : Integrable (fun t : ℝ => f (t:ℂ)) := hint τ hστ le_rfl
+  have h1 : Integrable (fun t : ℝ => f ((t:ℂ)+((τ-σ:ℝ):ℂ)*I)) := by
+    simp only [f,← Complex.ofReal_sub,he,sub_sub_cancel]
+    exact hint σ le_rfl hστ
+  let M (t : ℝ) := L*(1+|t|)^(-(3/2):ℝ)
+  have hB (t v : ℝ) (hv : v∈Icc 0 (τ-σ)) : ‖f (t+v*I)‖≤M t := by
+    change ‖G ((τ:ℂ)+((t:ℂ)+v*I)*I)‖≤_
+    rw [he]
+    simpa only [M,Complex.add_im,Complex.ofReal_im,Complex.mul_im,Complex.ofReal_re,
+      Complex.I_im,Complex.I_re,mul_one,mul_zero,add_zero,zero_add] using
+      hb (((τ-v:ℝ):ℂ)+t*I) (by simpa using (show σ≤τ-v by linarith [hv.2]))
+        (by simpa using (show τ-v≤τ by linarith [hv.1]))
+  have hpos : Tendsto M atTop (𝓝 0) := by
+    have ht : Tendsto (fun t : ℝ => 1+|t|) atTop atTop :=
       tendsto_atTop_add_const_left _ _ tendsto_abs_atTop_atTop
-    simpa using (((tendsto_rpow_neg_atTop (show (0 : ℝ) < 3 / 2 by norm_num)).comp h1).const_mul
-      L).mul_const |τ - σ|
-  have hedge (T : ℝ) : ‖∫ x in σ..τ, G (x + T * I)‖ ≤ L * (1 + |T|) ^ (-(3 / 2) : ℝ) * |τ - σ| := by
-    refine intervalIntegral.norm_integral_le_of_norm_le_const fun x hx => ?_
-    rw [uIoc_of_le hστ] at hx
-    simpa using hb (x + T * I) (by simpa using hx.1.le) (by simpa using hx.2)
-  have hedge1 : Tendsto (fun T : ℝ => ∫ x in σ..τ, G (x + T * I)) atTop (𝓝 0) :=
-    squeeze_zero_norm hedge hdec
-  have hedge2 : Tendsto (fun T : ℝ => ∫ x in σ..τ, G (x + (-T : ℝ) * I)) atTop (𝓝 0) :=
-    squeeze_zero_norm (fun T => by simpa only [abs_neg] using hedge (-T)) hdec
-  have hrect (T : ℝ) : I * (∫ t in (-T)..T, G (τ + t * I)) - I * (∫ t in (-T)..T, G (σ + t * I)) =
-      (∫ x in σ..τ, G (x + T * I)) - ∫ x in σ..τ, G (x + (-T : ℝ) * I) := by
-    have h := integral_boundary_rect_eq_zero_of_differentiableOn G (σ + (-T : ℝ) * I) (τ + T * I)
-      (hG.mono fun s hs => by
-        have h1 := (mem_reProdIm.mp hs).1
-        simp only [add_re, ofReal_re, mul_re, I_re, mul_zero, ofReal_im, I_im, mul_one, sub_self,
-          add_zero, uIcc_of_le hστ] at h1
-        exact h1)
-    simp only [add_re, ofReal_re, mul_re, I_re, mul_zero, ofReal_im, I_im, mul_one, sub_self,
-      add_zero, add_im, mul_im, zero_add, smul_eq_mul] at h
-    linear_combination h
-  have h1 := ((hlim τ hστ le_rfl).const_mul I).sub ((hlim σ le_rfl hστ).const_mul I)
-  have h2 := (hedge1.sub hedge2).congr fun T => (hrect T).symm
-  have h3 := tendsto_nhds_unique h1 h2
-  rw [sub_zero, ← mul_sub, mul_eq_zero, or_iff_right I_ne_zero, sub_eq_zero] at h3
-  exact h3.symm
+    simpa only [M,Function.comp_def,mul_zero] using
+      (((tendsto_rpow_neg_atTop (show (0:ℝ)<3/2 by norm_num)).comp ht).const_mul L)
+  have hneg : Tendsto M atBot (𝓝 0) := by
+    refine (hpos.comp tendsto_neg_atBot_atTop).congr (fun t => ?_)
+    simp [M,Function.comp_def]
+  have H := TruthMines.Core.Analysis.ContourShift.horizontal_contour_shift f (sub_nonneg.mpr hστ) hf h0 h1 M hB hpos hneg
+  simpa only [f,← Complex.ofReal_sub,he,sub_sub_cancel] using H.symm
 
 /-! ## The smoothed formula on `Re s = 2` -/
 
@@ -181,13 +189,19 @@ private theorem cpow_div_neg {n X : ℝ} (hn : 0 < n) (hX : 0 < X) (s : ℂ) :
     cpow_neg, inv_inv]
 
 /-- The kernel `X ^ (s + 1) / (s (s + 1))`. -/
-private noncomputable def rieszKernel (X : ℝ) (s : ℂ) : ℂ := (X : ℂ) ^ (s + 1) / (s * (s + 1))
+private noncomputable def rieszKernel (X : ℝ) (s : ℂ) : ℂ :=
+  (X : ℂ) ^ (s + 1) * rieszMellinKernel 1 s
+
+private theorem rieszKernel_eq (X : ℝ) (s : ℂ) :
+    rieszKernel X s = (X : ℂ) ^ (s + 1) / (s * (s + 1)) := by
+  simp only [rieszKernel,rieszMellinKernel,Finset.prod_range_succ,Finset.prod_range_zero,
+    Nat.factorial_one,Nat.cast_one,Nat.cast_zero,add_zero,one_mul,div_eq_mul_inv]
 
 private theorem norm_rieszKernel_le {X : ℝ} (hX : 0 < X) {s : ℂ} (hs : 0 < s.re) :
     ‖rieszKernel X s‖ ≤ X ^ (s.re + 1) * (‖s‖ ^ 2)⁻¹ := by
   have h1 : 0 < ‖s‖ := hs.trans_le (Complex.re_le_norm s)
   have h2 : ‖s‖ ≤ ‖s + 1‖ := by simpa using norm_add_natCast_ge hs 1
-  rw [rieszKernel, norm_div, norm_cpow_eq_rpow_re_of_pos hX, norm_mul, div_eq_mul_inv, sq]
+  rw [rieszKernel_eq, norm_div, norm_cpow_eq_rpow_re_of_pos hX, norm_mul, div_eq_mul_inv, sq]
   simp only [add_re, one_re]
   gcongr
 
@@ -195,7 +209,8 @@ private theorem integrable_rieszKernel {X : ℝ} (hX : 0 < X) :
     Integrable fun t : ℝ => rieszKernel X (lineTwo t) := by
   refine ((integrable_inv_norm_sq two_pos).const_mul (X ^ (3 : ℝ))).mono' ?_
     (Eventually.of_forall fun t => ?_)
-  · unfold rieszKernel lineTwo
+  · simp_rw [rieszKernel_eq]
+    unfold lineTwo
     exact (Measurable.aestronglyMeasurable (by fun_prop))
   · have h := norm_rieszKernel_le hX (s := lineTwo t) (by rw [lineTwo_re]; norm_num)
     rw [lineTwo_re] at h
@@ -205,7 +220,8 @@ private theorem integrable_rieszKernel {X : ℝ} (hX : 0 < X) :
 private theorem integral_cpow_mul_rieszKernel {n X : ℝ} (hn : 0 < n) (hX : 0 < X) :
     1 / (2 * π) * ∫ t : ℝ, (n : ℂ) ^ (-lineTwo t) * rieszKernel X (lineTwo t) =
       (max (X - n) 0 : ℝ) := by
-  have h := integral_kernel (k := 1) le_rfl two_pos (div_pos hn hX)
+  have h := riesz_mellin_inversion (k := 1) le_rfl two_pos (div_pos hn hX)
+  unfold rieszMellinKernel at h
   have hX' : (X : ℂ) ≠ 0 := ofReal_ne_zero.mpr hX.ne'
   have hmax : max (X - n) 0 = X * (max (1 - n / X) 0) ^ 1 := by
     rw [pow_one, mul_max_of_nonneg _ _ hX.le, mul_zero, mul_sub, mul_one, mul_div_cancel₀ _ hX.ne']
@@ -213,7 +229,7 @@ private theorem integral_cpow_mul_rieszKernel {n X : ℝ} (hn : 0 < n) (hX : 0 <
       X * (((n / X : ℝ) : ℂ) ^ (-((2 : ℝ) + t * I : ℂ)) *
         ((1 ! : ℕ) / ∏ j ∈ Finset.range (1 + 1), ((2 : ℝ) + t * I + j : ℂ))) := by
     simp only [ofReal_ofNat]
-    rw [cpow_div_neg hn hX, rieszKernel, cpow_add _ _ hX', cpow_one]
+    rw [cpow_div_neg hn hX, rieszKernel_eq, cpow_add _ _ hX', cpow_one]
     simp only [Finset.prod_range_succ, Finset.prod_range_zero, Nat.factorial_one, Nat.cast_one,
       Nat.cast_zero, add_zero, one_mul, lineTwo]
     ring
@@ -224,7 +240,8 @@ private theorem integral_pole_mul_rieszKernel {X : ℝ} (hX : 1 ≤ X) :
     1 / (2 * π) * ∫ t : ℝ, 1 / (lineTwo t - 1) * rieszKernel X (lineTwo t) =
       ((X - 1) ^ 2 / 2 : ℝ) := by
   have hX0 : 0 < X := by linarith
-  have h := integral_kernel (k := 2) one_le_two one_pos (div_pos one_pos hX0)
+  have h := riesz_mellin_inversion (k := 2) one_le_two one_pos (div_pos one_pos hX0)
+  unfold rieszMellinKernel at h
   have hX' : (X : ℂ) ≠ 0 := ofReal_ne_zero.mpr hX0.ne'
   have hmax : (X - 1) ^ 2 / 2 = X ^ 2 / 2 * (max (1 - 1 / X) 0) ^ 2 := by
     rw [max_eq_left (by rw [sub_nonneg, div_le_one hX0]; exact hX)]
@@ -233,7 +250,7 @@ private theorem integral_pole_mul_rieszKernel {X : ℝ} (hX : 1 ≤ X) :
       ((X ^ 2 / 2 : ℝ) : ℂ) * (((1 / X : ℝ) : ℂ) ^ (-((1 : ℝ) + t * I : ℂ)) *
         ((2 ! : ℕ) / ∏ j ∈ Finset.range (2 + 1), ((1 : ℝ) + t * I + j : ℂ))) := by
     have hs : lineTwo t = 1 + (1 + t * I) := by simp only [lineTwo]; ring
-    rw [cpow_div_neg one_pos hX0, rieszKernel, hs, ofReal_one, one_cpow]
+    rw [cpow_div_neg one_pos hX0, rieszKernel_eq, hs, ofReal_one, one_cpow]
     have hpow : (X : ℂ) ^ (1 + (1 + t * I) + 1) = X ^ 2 * (X : ℂ) ^ (1 + t * I) := by
       rw [show (1 + (1 + t * I) + 1 : ℂ) = 2 + (1 + t * I) by ring, cpow_add _ _ hX']
       norm_num
@@ -361,7 +378,7 @@ private theorem norm_stepKernel_le_inv {x h : ℝ} (hx : 1 ≤ x) (hh : 0 ≤ h)
       rw [norm_mul, norm_cpow_eq_rpow_re_of_pos hu0]
       gcongr
       linarith [hu.2]
-  rw [stepKernel, rieszKernel, rieszKernel, ← sub_div, norm_div, norm_mul,
+  rw [stepKernel, rieszKernel_eq, rieszKernel_eq, ← sub_div, norm_div, norm_mul,
     div_le_iff₀ (by have := norm_pos_iff.mpr hs1; positivity)]
   refine hmv.trans (le_of_eq ?_)
   rw [add_sub_cancel_left, Real.norm_of_nonneg hh]
@@ -479,6 +496,7 @@ private theorem differentiableAt_stepKernel {x h : ℝ} (hx : 0 < x) (hh : 0 ≤
     simp at hr
     linarith
   have hX (X : ℝ) (hX : 0 < X) : DifferentiableAt ℂ (rieszKernel X) s := by
+    rw [show rieszKernel X = fun s => (X:ℂ)^(s+1)/(s*(s+1)) from funext (rieszKernel_eq X)]
     refine DifferentiableAt.div ?_ (by fun_prop) (mul_ne_zero hs0 hs1)
     exact (differentiableAt_id.add_const 1).const_cpow (.inl (ofReal_ne_zero.mpr hX.ne'))
   exact (hX (x+h) (by linarith)).sub (hX x hx)

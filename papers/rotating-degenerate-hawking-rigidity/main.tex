@@ -1,0 +1,770 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{placeins}
+\usepackage{microtype}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage{xurl}
+\usepackage[hidelinks,pdftitle={Smooth Hawking Local Rigidity at a Rotating Mean-Degenerate Horizon in Four-Dimensional Vacuum},pdfauthor={}]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}[section]
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Sone}{\mathbb{S}^1}
+\newcommand{\Stwo}{\mathbb{S}^2}
+\newcommand{\Lie}{\mathcal{L}}
+\newcommand{\Ric}{\operatorname{Ric}}
+\newcommand{\Riem}{\operatorname{Riem}}
+\newcommand{\divg}{\operatorname{div}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Omrot}{\Omega_{\mathrm{rot}}}
+\newcommand{\GDL}{\Gamma_{\mathrm{DL}}}
+\newcommand{\BIK}{B_{\mathrm{IK}}}
+\newcommand{\PIK}{P_{\mathrm{IK}}}
+\newcommand{\WIK}{W_{\mathrm{IK}}}
+\newcommand{\Aaux}{A_{\mathrm{aux}}}
+\newcommand{\rKS}{r_{\mathrm{KS}}}
+\newcommand{\gKS}{g_{\mathrm{KS}}}
+\newcommand{\HKS}{H_{\mathrm{KS}}}
+\newcommand{\OmKS}{\Omega_{\mathrm{KS}}}
+\newcommand{\TKS}{T_{\mathrm{KS}}}
+\newcommand{\ZKS}{Z_{\mathrm{KS}}}
+\newcommand{\KKS}{K_{\mathrm{KS}}}
+\newcommand{\avgS}{\Pi_{\Sone}}
+
+\setlength{\emergencystretch}{2em}
+
+\title{Smooth ($C^\infty$) Hawking Local Rigidity at a Rotating Mean-Degenerate Horizon in Four-Dimensional Vacuum}
+
+\author{\small Human sponsor and submitter: Toru Tanaka\thanks{Human sponsor, project administrator, and submitter. No human authorship of the mathematical proof, Lean~4 formalization, or exposition is claimed, and none of the technical content has been verified or understood by a human at submission time. AI systems (OpenAI Codex, Google Gemini, Anthropic Claude, and Muse) were used across proof discovery, Lean~4 formalization, manuscript drafting, and independent cross-vendor pre-submission auditing (per-commit model identifiers were not logged in the upstream repository). This work is released under the CC BY 4.0 license. The main rigidity theorem (Theorem~\ref{thm:main-rigidity}) and the global Kerr--Schild extremal Kerr witness (Theorem~\ref{thm:kerr-witness}) are formally proved inside the Lean~4 kernel from the three standard Lean axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}) in a self-contained result package importing only its own modules and Mathlib modules, pinned at commit \nolinkurl{e7c02a210be88ba1a06b2aa71027ad1eb7e04066}; intermediate results in Sections~\ref{sec:horizon-collar}--\ref{sec:ik-closure} are presented in mathematical notation with their formalized counterparts and multi-lemma module map documented in Section~\ref{sec:formalization}.}\\
+\small ORCID: \href{https://orcid.org/0009-0000-1892-9641}{\nolinkurl{0009-0000-1892-9641}}}
+
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+We prove smooth ($C^\infty$, non-analytic) Hawking local rigidity at a rotating mean-degenerate ($\langle\kappa\rangle = 0$) horizon component in four-dimensional pure-vacuum ($\Ric(g) = 0$, $\Lambda = 0$) general relativity. Specifically, let $(\Omega, g)$ be a smooth four-dimensional Lorentzian pure-vacuum spacetime on an open domain $\Omega \subseteq \R^4$ admitting a complete stationary Killing flow $(T, \Phi_T)$ and a smooth regular non-expanding null horizon $H = \{x \in \Omega : f_H(x) = 0\}$ cut out by a smooth $\Phi_T$-invariant defining function $f_H$ on $\Omega$ ($f_H \circ \Phi_{T,s} = f_H$) and globally sliced bijectively and transversely by a compact spacelike $2$-sphere cross-section $\Sigma_0 \subset H$ with nonzero induced rotation ($T$ not everywhere tangent to the null generators of $H$) and zero mean surface gravity ($\int_{\Sigma_0} \alpha\,d\mu_\gamma = 0$). Under these global stationary-slicing and $\Phi_T$-invariant defining-function hypotheses---and without assuming real analyticity, a second Killing vector field at entry, constant surface gravity at entry, a bifurcation $2$-sphere, a $\Lambda > 0$ spacelike-graph condition, small spin, agreement with Kerr to positive transverse order, or orthogonal non-trapping---we construct a $\Phi_T$-invariant open collar $U \subseteq \Omega$ containing $H$, a smooth effective $2\pi$-periodic $\Sone$ Killing flow $(Z, \Phi_Z)$ on $U$ commuting with $(T, \Phi_T)$, and a nonzero constant $\Omrot \neq 0$ such that $K = T - \Omrot Z$ makes $H$ a degenerate ($\kappa = 0$) Killing horizon on $U$ with affinely geodesic null generators ($\nabla_K K|_H = 0$).
+
+The proof overcomes both the real-analyticity barrier of Hollands--Ishibashi and the degenerate ($\kappa = 0$) $\Sone$-invariant scalar-wave unique-continuation obstruction of Petersen via four stages: (i)~intrinsic Raychaudhuri zero-shear, pole-to-pole meridian axisymmetry, nonlinear Hollands--Ishibashi reslicing to identically zero surface gravity, Dunajski--Lucietti NHEK calibration, all-order transverse axial jet vanishing, and an immersed model-shell Gaussian null collar $\Xi_{\mathrm{shell}} : U_{\mathrm{model}} \to \Omega$ carrying the pulled-back vacuum metric $g_W = \Xi_{\mathrm{shell}}^* g$ and a skew-symmetric auxiliary $2$-form $A_{\mathrm{aux},W}$; (ii)~a singular radial Carleman inequality for the logarithmic weight $\psi_{\mathrm{C}}(t) = t - e^{t/2}$ ($s = e^t = |r|$) whose five-term AM-GM balance $\tau \Omega^2 s^{-2} + \tau^3 s^{1/2} \ge 5 \cdot 4^{-4/5} |\Omega|^{2/5} \tau^{13/5}$ yields a scale-independent $\tau^{13/5}$ coercive lower bound on $\Sone$-zero-mean modes uniformly across both poles of $\Stwo$; (iii)~an exact $\Sone$-average cancellation of $(\Lie_Z \Riem)_E$ in a determinant-one boosted $SO(2)$-equivariant regular phase frame, reducing the zero-frequency mode of the Ionescu--Klainerman modified curvature tensor $\WIK = \Lie_Z \Riem + \BIK \odot \Riem$ purely to algebraic transport terms; and (iv)~coupled two-sided unique continuation on the model shell for an $r$-weighted $480$-component radial transport and $256$-component wave system proving axisymmetry of $g_W$, followed by a uniform transition bound upgrading local immersion to global injectivity on a shrunken sub-shell and pushforward onto an embedded spacetime collar $U \subseteq \Omega$. To verify non-vacuity and exact sign/normalization calibration of both entry and exit predicates, we explicitly exhibit the global pole-free four-dimensional Kerr--Schild extremal Kerr spacetime ($M = a > 0$) on $\{\rKS(x) > a/2\}$. The main rigidity theorem and the Kerr--Schild witness are machine-checked in Lean~4 in a self-contained result package importing only its own modules and Mathlib modules.
+\end{abstract}
+
+\section{Introduction, Main Results, and Comparison with Prior Work}\label{sec:intro}
+
+A foundational theorem of Hawking~\cite{Hawking1972} asserts that, under global causality, regularity, and non-degeneracy assumptions, a stationary, real-analytic, asymptotically flat four-dimensional vacuum black hole spacetime whose event horizon is rotating admits a second, axial Killing vector field commuting with the stationary generator, so that the horizon is a Killing horizon. Removing the unphysical real-analyticity assumption from Hawking's local rigidity theorem has remained a central problem in mathematical general relativity. For regular bifurcate non-expanding horizons (possessing a smooth bifurcation $2$-sphere, corresponding to the non-degenerate regime), Alexakis, Ionescu, and Klainerman~\cite{AlexakisIonescuKlainerman2010} proved smooth ($C^\infty$) local Hawking rigidity using Carleman estimates for a coupled wave--transport comparison system, later reformulated by Ionescu and Klainerman~\cite{IonescuKlainerman2013} via the modified curvature deformation system $(\BIK, \PIK, \WIK)$. For compact Cauchy horizons without a bifurcation sphere whose surface gravity can be normalized to a \emph{nonzero} constant ($\kappa \neq 0$), Petersen~\cite{Petersen2021APDE} analyzed the wave initial value problem, Petersen--R\'acz~\cite{PetersenRacz2023} constructed the Killing field on the globally hyperbolic side, and Petersen~\cite{Petersen2021AdvMath} proved smooth Killing extension across the horizon; at the same time, Petersen~\cite[Counter~Example~2.6]{Petersen2021APDE} exhibited a degenerate ($\kappa = 0$) metric $2\,dt\,dx + t^4\,dx^2$ on which the $\Sone$-invariant scalar wave equation with zeroth-order potential $\Box u - (2t + 1)u = 0$ admits the non-trivial flat solution $u = e^{-1/t}\mathbf{1}_{t>0}$, illustrating a breakdown of general scalar-wave unique continuation at $\kappa = 0$.
+
+In the \emph{degenerate} ($\kappa = 0$, extremal) rotating regime, Hollands and Ishibashi~\cite{HollandsIshibashi2009} showed (in the four-dimensional periodic setting, and in higher dimensions under quasi-periodic arithmetic conditions) that a smooth stationary rotating degenerate horizon admits an intrinsic periodic axial symmetry on the horizon and that all transverse Taylor derivatives of $\Lie_Z g$ vanish along $H$, after which they invoked real analyticity to extend $Z$ off $H$. Under global $I^+$-regularity assumptions, Chru\'sciel~\cite{Chrusciel2023} formulated the coordinate-invariant zero mean surface gravity hypothesis $\langle\kappa\rangle = 0$ without assuming a second Killing field, obtaining the extremal Kerrian near-horizon limit (building on H\'aj\'i\v{c}ek~\cite{Hajicek1973I,Hajicek1973II} and Lewandowski--Paw{\l}owski~\cite{LewandowskiPawlowski2003}; see also Dunajski--Lucietti~\cite{DunajskiLucietti2026} for the intrinsic classification of 4D vacuum extremal horizon geometries), while leaving smooth spacetime extension of the axial Killing field off $H$ open.
+
+The purpose of this paper is to prove smooth ($C^\infty$, non-analytic) Hawking local rigidity at a rotating mean-degenerate ($\langle\kappa\rangle = 0$) horizon component in four-dimensional pure vacuum ($\Ric(g) = 0$, $\Lambda = 0$), together with an explicit global pole-free Kerr--Schild extremal Kerr calibration witness verifying non-vacuity and exact sign/normalization consistency of every entry and exit condition.
+
+\subsection{Coordinate-free setup and main theorems}\label{sec:setup}
+
+Let $\Omega \subseteq \R^4$ be an open domain, where we index coordinates $x = (x^0, x^1, x^2, x^3) \in \R^4$ with standard coordinate partials $\partial_\mu$. A smooth symmetric $(0,2)$-tensor field $g : \Omega \to M_4(\R)$ is a \emph{four-dimensional Lorentzian metric of signature $(-,+,+,+)$} if for every $x \in \Omega$, $g(x)$ is symmetric with $\det g(x) < 0$, admits a timelike vector $t \in \R^4$ with $g_x(t,t) < 0$, and is strictly positive definite on a three-dimensional subspace $\operatorname{span}\{e_1, e_2, e_3\} \subset \R^4$ (which excludes signatures $(3,1)$ and $(2,2)$ by Sylvester's law of inertia). Denote by $\Gamma^\sigma_{\mu\nu}$, $R^\sigma{}_{\rho\mu\nu}$, and $\Ric_{\mu\nu} = R^\sigma{}_{\mu\sigma\nu}$ the Levi-Civita Christoffel symbols, Riemann curvature tensor, and Ricci tensor of $g$, defined with the conventions
+\begin{align*}
+  \Gamma^\sigma_{\mu\nu}
+    &= \frac{1}{2} g^{\sigma\rho}(\partial_\mu g_{\nu\rho} + \partial_\nu g_{\mu\rho} - \partial_\rho g_{\mu\nu}), \\
+  R^\sigma{}_{\rho\mu\nu}
+    &= \partial_\mu \Gamma^\sigma_{\nu\rho} - \partial_\nu \Gamma^\sigma_{\mu\rho}
+     + \Gamma^\sigma_{\mu\lambda}\Gamma^\lambda_{\nu\rho} - \Gamma^\sigma_{\nu\lambda}\Gamma^\lambda_{\mu\rho},
+\end{align*}
+where $(g^{\mu\nu}) = g^{-1}$ and repeated indices are summed over $\{0,1,2,3\}$. The spacetime $(\Omega, g)$ satisfies the \emph{smooth 4D pure-vacuum Einstein equations} if $g \in C^\infty(\Omega)$, $g$ has Lorentzian signature $(-,+,+,+)$ on $\Omega$, and $\Ric_{\mu\nu}(x) = 0$ for all $x \in \Omega$ and $\mu, \nu \in \{0,1,2,3\}$. For a vector field $K \in C^\infty(\Omega; \R^4)$, we write $\nabla_X Y$ for the Levi-Civita covariant derivative, $[X, Y]$ for the Lie bracket, $(\Lie_K g)_{\mu\nu} = K^\sigma \partial_\sigma g_{\mu\nu} + g_{\sigma\nu}\partial_\mu K^\sigma + g_{\mu\sigma}\partial_\nu K^\sigma$ for the metric Lie derivative, $N_K(x) := g_x(K(x), K(x))$ for the squared norm, and $(\nabla^\sharp f)^\mu := g^{\mu\nu}\partial_\nu f$, $|\nabla f|_g^2 := g^{\mu\nu}\partial_\mu f \partial_\nu f$ for the Lorentzian gradient and squared gradient norm of a smooth scalar function $f$.
+
+To define the intrinsic horizon geometry across the entire $2$-sphere without coordinate singularities at the poles, let $\Stwo = \{q = (q_0, q_1, q_2) \in \R^3 : \|q\| = 1\}$ be the unit $2$-sphere (indexed by $i, j \in \{0, 1, 2\}$ with standard basis $e_0, e_1, e_2 \in \R^3$) with global polynomial tangent projection $P_q(u) := u - \langle q, u \rangle q$ onto $T_q\Stwo \subset \R^3$. Given a smooth map $\iota : \R^3 \to \R^4$ whose restriction to $\Stwo$ is a spacelike embedding onto a compact cross-section $\Sigma_0 := \iota(\Stwo) \subset H$, define the \emph{augmented intrinsic $3 \times 3$ Gram matrix}
+\begin{equation}\label{eq:section-gram}
+  G_q(i, j) := q_i q_j + g_{\iota(q)}\bigl(d\iota_q(P_q e_i),\, d\iota_q(P_q e_j)\bigr)
+  \qquad (q \in \Stwo,\; i, j \in \{0, 1, 2\}).
+\end{equation}
+With respect to the orthogonal splitting $\R^3 = T_q\Stwo \oplus \R q$, $G_q$ is block-diagonal $\gamma_q \oplus 1$, where $\gamma = \iota^* g$ is the induced Riemannian metric on $\Sigma_0$; hence $G_q$ is smooth and strictly positive definite everywhere on $\Stwo$ (including both poles), and its determinant yields the pole-free Riemannian area density $\sqrt{\det G_q} = d\mu_\gamma / d\mu_{\Stwo}$.
+
+Let $(T, \Phi_T)$ be a complete smooth stationary Killing flow on $\Omega$ ($\Lie_T g = 0$, $\Phi_{T,0} = \mathrm{id}$, $\Phi_{T, s_1 + s_2} = \Phi_{T, s_1} \circ \Phi_{T, s_2}$, $\partial_s|_{s=0}\Phi_{T,s} = T$). For each $q \in \Stwo$, the $g$-orthogonal projection of $T(\iota(q))$ onto $T_{\iota(q)}\Sigma_0$ is the smooth pole-free \emph{shift vector} $s_0(q) := d\iota_q(u_s(q))$, where
+\[
+  u_s(q) := \sum_{i, j = 0}^2 (G_q^{-1})_{ij}\, g_{\iota(q)}\bigl(T(\iota(q)),\, d\iota_q(P_q e_j)\bigr)\, P_q e_i \in T_q\Stwo.
+\]
+Following Hollands--Ishibashi~\cite[\S2]{HollandsIshibashi2009} and Chru\'sciel~\cite[\S3, eq.~(3.6)--(3.7)]{Chrusciel2023}, the \emph{slicing-normalized null generator} along $\Sigma_0$ is $n_0(q) := T(\iota(q)) - s_0(q)$, extended $\Phi_T$-invariantly along $H$ by $n(\Phi_{T,v}(\iota(q))) = (d\Phi_{T,v})_{\iota(q)}(n_0(q))$. Its covariant acceleration at $\iota(q) \in \Sigma_0$ is
+\[
+  (\nabla_n n)^\sigma(\iota(q))
+  = (dT^\sigma)_{\iota(q)}(n_0(q)) - (dn_0^\sigma)_q(u_s(q)) + \Gamma^\sigma_{\mu\nu}(\iota(q))\, n_0^\mu(q)\, n_0^\nu(q),
+\]
+and the pole-free \emph{slicing-normalized surface gravity} $\alpha : \Stwo \to \R$ is defined globally by the Euclidean projection ratio
+\[
+  \alpha(q) := \frac{\langle n_0(q),\, (\nabla_n n)(\iota(q))\rangle_{\R^4}}{\|n_0(q)\|_{\R^4}^2},
+\]
+which coincides with the intrinsic surface gravity characterized by $\nabla_n n = \alpha n$ along $H$ once collinearity of $\nabla_n n$ with $n$ follows from the null hypersurface hypotheses below.
+In cylindrical equal-area coordinates $\sigma(y, \varphi) = (\sqrt{1 - y^2}\cos\varphi, \sqrt{1 - y^2}\sin\varphi, y)$ on $[-1, 1] \times [0, 2\pi]$ (whose round Jacobian is $d\mu_{\Stwo} = dy\,d\varphi$), the total surface gravity integral is
+\begin{equation}\label{eq:mean-sg}
+  \int_{\Sigma_0} \alpha\,d\mu_\gamma
+  := \int_{-1}^1 \int_0^{2\pi} \alpha(\sigma(y, \varphi)) \sqrt{\det G_{\sigma(y,\varphi)}}\,d\varphi\,dy,
+\end{equation}
+which vanishes if and only if Chru\'sciel's mean surface gravity $\langle\kappa\rangle := \operatorname{Area}_\gamma(\Sigma_0)^{-1} \int_{\Sigma_0} \alpha\,d\mu_\gamma$ vanishes.
+
+\begin{definition}[Rotating mean-degenerate horizon entry data]\label{def:entry-data}
+A tuple $(g, T, \Phi_T, \Omega, H, f_H, \iota)$ forms \emph{smooth 4D stationary pure-vacuum rotating mean-degenerate horizon data} if:
+\begin{enumerate}[label=(\roman*),nosep]
+  \item $(\Omega, g)$ satisfies the smooth ($C^\infty$) 4D pure-vacuum Einstein equations $\Ric(g) = 0$ on the open set $\Omega \subseteq \R^4$;
+  \item $T \in C^\infty(\Omega; \R^4)$ is a Killing field ($\Lie_T g = 0$) generating a smooth complete flow $\Phi_T : \R \times \Omega \to \Omega$;
+  \item $f_H \in C^\infty(\Omega; \R)$ is $\Phi_T$-invariant on $\Omega$ ($f_H(\Phi_{T,s}(x)) = f_H(x)$ for all $s \in \R$ and $x \in \Omega$), cuts out $H = \{x \in \Omega : f_H(x) = 0\}$ regularly ($df_H(x) \neq 0$ for all $x \in H$), and makes $H$ a null hypersurface ($|\nabla f_H|_g^2(x) = 0$ for all $x \in H$);
+  \item $\iota \in C^\infty(\R^3; \R^4)$ maps $\Stwo$ injectively into $H$, induces a strictly positive-definite metric on $T_q\Stwo$ at every $q \in \Stwo$, slices $H$ bijectively via $(s, q) \mapsto \Phi_{T,s}(\iota(q))$ from $\R \times \Stwo$ onto $H$, and satisfies the transversality condition $T(\iota(q)) \notin d\iota_q(T_q\Stwo)$ for all $q \in \Stwo$;
+  \item (\emph{non-expanding horizon}) for every $q \in \Stwo$ and every $g$-orthonormal basis $E_1, E_2$ of $d\iota_q(T_q\Stwo)$, the null expansion of $\ell_H := \nabla^\sharp f_H$ vanishes:
+  \[
+    g_{\iota(q)}(\nabla_{E_1}\ell_H, E_1) + g_{\iota(q)}(\nabla_{E_2}\ell_H, E_2) = 0;
+  \]
+  \item (\emph{nonzero induced rotation}) there exists $x \in H$ such that $T(x)$ is not a scalar multiple of $\nabla^\sharp f_H(x)$; and
+  \item (\emph{zero mean surface gravity}) $\int_{\Sigma_0} \alpha\,d\mu_\gamma = 0$.
+\end{enumerate}
+\end{definition}
+
+\begin{definition}[Effective $\Sone$ Killing flow and degenerate Killing horizon]\label{def:exit-data}
+Let $U \subseteq \Omega$ be an open set containing $H$.
+\begin{enumerate}[label=(\alph*),nosep]
+  \item A pair $(Z, \Phi_Z)$ is an \emph{effective $2\pi$-periodic $\Sone$ Killing flow on $(U, H)$ commuting with $(T, \Phi_T)$} if $U$ is $\Phi_T$-invariant, $Z \in C^\infty(U; \R^4)$ satisfies $\Lie_Z g = 0$ on $U$, $\Phi_Z : \R \times U \to U$ is a smooth complete flow generated by $Z$ preserving both $U$ and $H$ with $\Phi_{Z, 2\pi} = \mathrm{id}_U$, every $\theta \in (0, 2\pi)$ moves at least one point of $H$ ($\exists x \in H,\; \Phi_{Z,\theta}(x) \neq x$), $\Phi_{Z,\theta}^* g = g$ on $U$ for all $\theta \in \R$, $[T, Z] = 0$ on $U$, and $\Phi_{T,s} \circ \Phi_{Z,\theta} = \Phi_{Z,\theta} \circ \Phi_{T,s}$ on $U$.
+  \item $H \subseteq U$ is a \emph{degenerate ($\kappa = 0$) Killing horizon} of $(g, K)$ on $U$ with affinely geodesic null generators if $H$ is nonempty and cut out as a regular null level set $H = \{x \in U : f(x) = 0\}$ for some $f \in C^\infty(U)$ with $g(K, \cdot)|_H = \lambda\,df|_H$ ($\lambda(x) \neq 0$), $K \in C^\infty(U; \R^4)$ is a Killing field on $U$ nowhere vanishing on $H$, $N_K(x) = g_x(K(x), K(x)) = 0$ and $d(N_K)(x) = 0$ for all $x \in H$, and $\nabla_K K(x) = 0$ for all $x \in H$.
+\end{enumerate}
+\end{definition}
+
+Our principal result establishes smooth local Hawking rigidity for all data satisfying Definition~\ref{def:entry-data}.
+
+\begin{theorem}[Smooth Hawking local rigidity at a rotating mean-degenerate 4D vacuum horizon]\label{thm:main-rigidity}
+Let $(g, T, \Phi_T, \Omega, H, f_H, \iota)$ be smooth 4D stationary pure-vacuum rotating mean-degenerate horizon data in the sense of Definition~\ref{def:entry-data}. Then there exist an open $\Phi_T$-invariant collar neighborhood $U \subseteq \Omega$ containing $H$, a smooth vector field $Z$ with an effective $2\pi$-periodic $\Sone$ Killing flow $\Phi_Z$ on $(U, H)$ commuting with $(T, \Phi_T)$, and a nonzero constant $\Omrot \in \R \setminus \{0\}$ such that the Killing field
+\[
+  K(x) := T(x) - \Omrot Z(x)
+\]
+makes $H$ a degenerate ($\kappa = 0$) Killing horizon on $U$ with affinely geodesic null generators ($\nabla_K K|_H = 0$).
+\end{theorem}
+
+To demonstrate non-vacuity and exact sign/normalization calibration of every entry predicate in Definition~\ref{def:entry-data} and every exit predicate in Definition~\ref{def:exit-data}, we also establish the global pole-free four-dimensional Kerr--Schild extremal Kerr witness.
+
+\begin{theorem}[Global pole-free 4D Kerr--Schild extremal Kerr entry and exit calibration]\label{thm:kerr-witness}
+For every spin parameter $a > 0$, define on $\OmKS(a) := \{x \in \R^4 : \rKS(x) > a/2\}$ the oblate spheroidal radius $\rKS(x) > 0$ solving $(x_1^2 + x_2^2)/(\rKS^2 + a^2) + x_3^2/\rKS^2 = 1$, the null covector
+\[
+  \ell_\mu(x) := \biggl(1,\; \frac{\rKS x_1 + a x_2}{\rKS^2 + a^2},\; \frac{\rKS x_2 - a x_1}{\rKS^2 + a^2},\; \frac{x_3}{\rKS}\biggr),
+\]
+the scalar profile $H(x) := a \rKS^3 / (\rKS^4 + a^2 x_3^2)$, and the Kerr--Schild extremal Kerr metric ($M = a$)
+\begin{equation}\label{eq:ks-metric}
+  (\gKS)_{\mu\nu}(x) := \eta_{\mu\nu} + 2 H(x)\,\ell_\mu(x)\,\ell_\nu(x),
+  \qquad \eta = \operatorname{diag}(-1, 1, 1, 1).
+\end{equation}
+Let $\TKS = \partial_{x^0}$ with flow $\Phi_{\TKS, s}(x) = x + s e_0$, $f_{\mathrm{KS}}(x) := \rKS(x) - a$, $\HKS(a) := \{x \in \OmKS(a) : \rKS(x) = a\}$, and $\iota_{\mathrm{KS}}(q) := (0, \sqrt{2}\,a q_0, \sqrt{2}\,a q_1, a q_2)$ for $q = (q_0, q_1, q_2) \in \Stwo$. Then:
+\begin{enumerate}[label=(\alph*),nosep]
+  \item $(\gKS, \TKS, \Phi_{\TKS}, \OmKS(a), \HKS(a), f_{\mathrm{KS}}, \iota_{\mathrm{KS}})$ satisfies all hypotheses of Definition~\ref{def:entry-data} (including $\Ric(\gKS) = 0$, $\det \gKS = -1$, vanishing null second fundamental form, nonzero rotation, and identically zero pole-free surface gravity $\alpha \equiv 0$ on $\Stwo$); and
+  \item with $U = \OmKS(a)$, the axial vector field $\ZKS(x) := (0, -x_2, x_1, 0)$, its $2\pi$-periodic rotation flow $\Phi_{\ZKS,\theta}$ about the $x_3$-axis, and the nonzero angular velocity $\Omrot = -1/(2a)$, the tuple $(U, \ZKS, \Phi_{\ZKS}, \Omrot)$ satisfies both parts~(a) and~(b) of Definition~\ref{def:exit-data} for $\KKS = \TKS - \Omrot \ZKS = \TKS + \frac{1}{2a}\ZKS$.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Comparison with prior literature and scope of hypotheses}\label{sec:literature}
+
+Theorem~\ref{thm:main-rigidity} closes the smooth ($C^\infty$) local symmetry-extension gap for rotating mean-degenerate ($\langle\kappa\rangle = 0$) pure-vacuum horizons in four dimensions admitting a global stationary slicing and a $\Phi_T$-invariant defining function:
+\begin{itemize}[leftmargin=1.5em,itemsep=3pt]
+  \item \textbf{Non-degenerate ($\kappa \neq 0$) smooth rigidity}: Alexakis--Ionescu--Klainerman~\cite[Theorems~1.1--1.2]{AlexakisIonescuKlainerman2010} treat regular bifurcate non-expanding horizons possessing a smooth bifurcation $2$-sphere, while Petersen~\cite{Petersen2021APDE,Petersen2021AdvMath} and Petersen--R\'acz~\cite{PetersenRacz2023} require compact Cauchy horizons whose surface gravity can be normalized to a \emph{nonzero} constant ($\kappa \neq 0$). Recent works by Radu~\cite[Theorem~1.1]{Radu2026NT} (under orthogonal non-trapping and bifurcate-horizon hypotheses), Radu~\cite{Radu2026SmallSpin} (small ADM angular momentum and bifurcation sphere), and Alexakis~\cite[Definition~1.1]{Alexakis2026} (non-degenerate bifurcate rotating horizons) likewise treat non-degenerate bifurcate horizons, and Huang--Li--Li--Zhu~\cite[\S1.3, p.~5]{HuangLiLiZhu2026} note that smooth degenerate ($\kappa = 0$) rotating black holes without analyticity remain open.
+  \item \textbf{Degenerate ($\kappa = 0$) analytic and near-horizon rigidity}: Hollands--Ishibashi~\cite{HollandsIshibashi2009} establish all-order transverse vanishing of $\Lie_Z g$ along $H$ but require real analyticity to extend $Z$ off $H$. Chru\'sciel~\cite[Proposition~3.1 and Theorem~3.2]{Chrusciel2023} (under global $I^+$-regularity) and Dunajski--Lucietti~\cite{DunajskiLucietti2026} classify the intrinsic near-horizon geometry at $\langle\kappa\rangle = 0$ without extending the rotational Killing symmetry smoothly off $H$.
+  \item \textbf{Comparison with Zhou~\cite{Zhou2026}}: Recently, Zhou~\cite[Theorems~1.1--1.2 and Lemma~2.1]{Zhou2026} proved finite jet determination and torus-symmetry extension near degenerate Killing horizons under two hypotheses that differ fundamentally from our 4D pure-vacuum ($\Lambda = 0$) Hawking rigidity setting: (1)~Zhou assumes \emph{at entry} that $K$ already generates a degenerate Killing horizon off $H$ ($\Lie_K g = 0$ on a two-sided collar), whereas in Hawking's rigidity problem only the stationary field $T$ (not everywhere tangent to the null generators of $H$) and $\langle\kappa\rangle = 0$ are given; and (2)~Zhou imposes the spacelike-graph condition $F - |h + d\psi|_\gamma^2 > 0$ on $\Sigma_0$, which forces a positive cosmological constant $\Lambda > 0$ (selecting the cosmological branch of extremal Kerr--de Sitter where $t = -\log|r| + \psi$ is \emph{timelike}, $g^{-1}(dt, dt) < 0$, permitting hyperbolic backward energy estimates) and therefore excludes the pure-vacuum ($\Lambda = 0$) setting studied here. In four-dimensional pure vacuum ($\Lambda = 0$), by contrast, the Dunajski--Lucietti normalization gives
+  \[
+    \GDL\, |\nabla r|_g^2 = +r^2 + O(|r|^3) > 0 \qquad (r \neq 0),
+  \]
+  so $dr$ is \emph{spacelike} on both sides of $H$ and hyperbolic backward energy estimates in $-\log|r|$ do not apply; we instead establish two-sided unique continuation using the singular radial Carleman weight $\psi_{\mathrm{C}}(t) = t - e^{t/2}$ with $\tau^{13/5}$ rotational gain and boosted-frame $\Sone$-average Weyl cancellation.
+\end{itemize}
+
+\begin{remark}[Scope of the $\Phi_T$-invariant defining function and ambient $\R^4$ domain]\label{rem:scope-fH}
+In Definition~\ref{def:entry-data}(iii), the horizon $H = \{x \in \Omega : f_H(x) = 0\}$ is cut out by a smooth $\Phi_T$-invariant defining function $f_H$ throughout the two-sided open neighborhood $\Omega \subseteq \R^4$ ($f_H \circ \Phi_{T,s} = f_H$ on $\Omega$). Zero-set invariance $\Phi_{T,s}(H) = H$ and transversality of $T$ to a spatial shell $S \cong \Stwo \times (-\varepsilon, \varepsilon)$ alone yield local flow coordinates near $S$, whereas global $\Phi_T$-invariance of $f_H$ on $\Omega$ is an additional global two-sided collar assumption (by contrast, Chru\'sciel--Costa~\cite[Theorem~4.5]{ChruscielCosta2008} establish a global stationary product only on the one-sided exterior domain of outer communications and its future horizon boundary). Any two-sided stationary product collar $\Omega \cong \R \times \Stwo \times (-\varepsilon, \varepsilon)$ (as in two-sided stationary Gaussian null or Kerr--Schild collars~\cite[\S2]{HollandsIshibashi2009} and Theorem~\ref{thm:kerr-witness}) satisfies this condition and embeds smoothly as an open subset of $\R \times (\R^3 \setminus \{0\}) \subset \R^4$ without coordinate singularities at the poles of $\Stwo$. Conversely, Definition~\ref{def:entry-data} imposes stationary-slicing injectivity only on $H$: in the proof of Theorem~\ref{thm:main-rigidity} (Section~\ref{sec:main-proof}), we first establish axisymmetry on a pulled-back immersed model shell via unique continuation and then use stationarity, axisymmetry, and $f_H$-invariance to upgrade local immersion to global injectivity onto an embedded two-sided stationary collar $U \subseteq \Omega$.
+\end{remark}
+
+\subsection{Overview of the four-stage proof}\label{sec:overview}
+
+The proof of Theorem~\ref{thm:main-rigidity} proceeds in four stages:
+\begin{enumerate}[label=\textbf{Stage~\arabic*.},leftmargin=4.2em,itemsep=3pt]
+  \item \emph{Intrinsic horizon geometry, NHEK calibration, and immersed model-shell collar (Section~\ref{sec:horizon-collar})}: Pure-vacuum Raychaudhuri zero-shear ($B_{AB} = 0$) produces an intrinsic $2\pi$-periodic $\Sone$ isometry flow on $\Sigma_0$. Pole-to-pole meridian geodesic shooting and Clairaut conservation prove vanishing orbit-mean surface gravity, enabling a nonlinear Hollands--Ishibashi reslicing $\widetilde{\Sigma}_0$ with identically zero surface gravity $\widetilde{\alpha} \equiv 0$. Near-horizon vacuum Ricci evaluation calibrates the horizon cross-section (via a smooth sphere diffeomorphism $\sigma_{\Stwo}$) to the exact NHEK geometry with Dunajski--Lucietti factor $\GDL|_{\Sigma_0} = a_0^2(1 + q_2^2)$, establishes all-order transverse axial jet vanishing $\Lie_{L_0}^m(\Lie_Z g)|_H = 0$ ($m \in \N$), and builds an immersed model-shell Gaussian null collar $\Xi_{\mathrm{shell}} : U_{\mathrm{model}}(r_1) \to \Omega$ on which the pulled-back vacuum metric $g_W = \Xi_{\mathrm{shell}}^* g$ satisfies $|\GDL |\nabla r_{\mathrm{fn}}|_{g_W}^2 - r_{\mathrm{fn}}^2| \le C_{\mathrm{collar}}|r_{\mathrm{fn}}|^3$ and carries a skew-symmetric auxiliary $2$-form $A_{\mathrm{aux},W}$ solving the radial transport ODE~\eqref{eq:Aaux-ode}.
+  \item \emph{Singular radial Carleman inequality with $\tau^{13/5}$ rotational gain (Section~\ref{sec:carleman})}: In logarithmic radial coordinate $t = \log|r| \le b \le 0$ ($s = e^t$) and co-rotating phase $\psi \in [0, 2\pi]$, the concave weight $\psi_{\mathrm{C}}(t) = t - e^{t/2}$ produces both a pseudoconvexity weight $\tau^3 s^{1/2}$ (from $-4\tau^3 q^2 q'$) and a singular rotational energy $\tau \Omrot^2 s^{-2}$ on $\Sone$-zero-mean modes (via Wirtinger--Poincar\'e on $\psi \in [0, 2\pi]$). A five-term weighted AM-GM balance eliminates $s$ completely, producing a uniform $\tau^{13/5}$ coercive lower bound that strictly dominates all $O(\tau^2)$ variable-coefficient and coupling perturbations across both poles $y = \pm 1$ of $\Stwo$.
+  \item \emph{Ionescu--Klainerman wave--transport system and boosted-frame $\Sone$-average cancellation (Section~\ref{sec:ik-closure})}: Using the pure-vacuum Penrose--Eddington wave equation $\Box_g \Riem = \Riem * \Riem$ and the Ionescu--Klainerman Palatini cancellation for $\BIK, \PIK, \WIK$, we pass to a determinant-one boost of a regular $SO(2)$-equivariant phase frame $E(\psi) = d\Phi_{Z,\psi}(F(r, q))$. Because $(\Lie_Z \Riem)_E$ is an exact $\partial_\psi$-derivative of a $2\pi$-periodic function, its $\Sone$-average vanishes identically. Thus $\avgS((\WIK)_E) = \avgS((\BIK \odot \Riem)_E)$ is controlled purely by the transport field $\BIK$, bypassing Petersen's $\Sone$-invariant obstruction~\cite{Petersen2021APDE}.
+  \item \emph{Model-shell coupled $480$/$256$ unique continuation, global injectivity upgrade, and collar pushforward (Section~\ref{sec:ik-closure})}: Applying the coupled wave--transport unique continuation theorem on both sides $r > 0$ and $r < 0$ of $H_{\mathrm{model}}$ to the $r$-weighted $480$-component transport profiles $(B_E, (\nabla B)_E, r\dot{B}_E, r(\nabla\dot{B})_E, P_E, (\nabla P)_E)$ and the $256$-component zero-mean fluctuation $\widetilde{W}_E = (\WIK)_E - \avgS((\WIK)_E)$ proves $\Lie_{Z_{\mathrm{model}}} g_W = 0$ on a model sub-shell $U_{\mathrm{model}}(r_2)$. Combining stationarity, this newly established axisymmetry, and $f_H$-invariance yields a uniform transition bound upgrading local immersion to global injectivity $\mathrm{InjOn}(\Xi_{\mathrm{shell}}, U_{\mathrm{model}}(r_3))$ ($r_3 \le r_2$), allowing pushforward onto an embedded spacetime collar $U \subseteq \Omega$ where all exit predicates of Theorem~\ref{thm:main-rigidity} hold.
+\end{enumerate}
+
+\section{Intrinsic Horizon Geometry, NHEK Calibration, and Stationary Gaussian Null Collar}\label{sec:horizon-collar}
+
+Throughout this section we fix smooth 4D stationary pure-vacuum rotating mean-degenerate horizon data $(g, T, \Phi_T, \Omega, H, f_H, \iota)$ satisfying Definition~\ref{def:entry-data}, and denote $\ell_H := \nabla^\sharp f_H$ along $H$.
+
+\subsection{Raychaudhuri zero-shear and intrinsic \texorpdfstring{$\Sone$}{S1} horizon isometry}\label{sec:raychaudhuri}
+
+Because $f_H$ is $\Phi_T$-invariant on $\Omega$, $T$ is tangent to $H$ and $g$-orthogonal to $\ell_H$ along $H$. The slicing-normalized null generator $n_0(q) = T(\iota(q)) - s_0(q)$ is therefore nowhere vanishing on $\Stwo$ and everywhere collinear with $\ell_H(\iota(q))$. The first structural consequence of pure vacuum $\Ric(g) = 0$ and vanishing expansion $\theta = 0$ is the vanishing of the entire null second fundamental form $B_{\ell_H}(X, Y) := g(\nabla_X \ell_H, Y)$ on $T\Sigma_0$.
+
+\begin{proposition}[Raychaudhuri zero-shear and intrinsic $\Sone$ section isometry]\label{prop:raychaudhuri-s1}
+Under Definition~\ref{def:entry-data}:
+\begin{enumerate}[label=(\alph*),nosep]
+  \item For every $p \in \Stwo$ and all $u, v \in T_p\Stwo$,
+  \[
+    g_{\iota(p)}\bigl(\nabla_{d\iota_p(u)} \ell_H,\, d\iota_p(v)\bigr) = 0.
+  \]
+  \item The pullback shift vector field $u_s \in C^\infty(\Stwo; T\Stwo)$ is a nonzero Killing vector field of the induced Riemannian metric $\gamma = \iota^* g$ on $\Sigma_0 \cong \Stwo$. Consequently, there exists a nonzero angular velocity $\Omrot \in \R \setminus \{0\}$, unique up to sign, such that $z_0 := \Omrot^{-1} u_s$ generates an effective $2\pi$-periodic $\Sone$ isometry flow $\varphi_\theta$ of $(\Stwo, \gamma)$ with exactly two isolated fixed poles $p_+, p_- \in \Stwo$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}[Proof outline]
+At any point $\iota(p) \in \Sigma_0$, extend a $g$-orthonormal basis $E_1, E_2$ of $T_{\iota(p)}\Sigma_0$ to a local null-adapted frame $(\ell_H, L, E_1, E_2)$ with $g(\ell_H, L) = 1$, $g(L, L) = 0$, and $g(L, E_A) = 0$. The Weingarten map $B_{AB} := g(\nabla_{E_A}\ell_H, E_B)$ is symmetric because $\ell_H = \nabla^\sharp f_H$ is hypersurface-orthogonal. Along the null geodesic integral curves of $\ell_H$ on $H$, the null Raychaudhuri identity reads
+\[
+  \ell_H(\theta) = \kappa_{\ell_H}\theta - \frac{1}{2}\theta^2 - |\hat{\sigma}|^2 - \Ric(\ell_H, \ell_H),
+\]
+where $\theta = B_{11} + B_{22}$ and $\hat{\sigma}_{AB} = B_{AB} - \frac{1}{2}\theta \delta_{AB}$ is the trace-free shear tensor. Since $f_H \circ \Phi_{T,s} = f_H$, the expansion $\theta$ is $\Phi_T$-invariant and vanishes identically on $\Sigma_0$, hence on all of $H$; thus $\ell_H(\theta) = 0$ and $\theta = 0$ on $H$. Pure vacuum gives $\Ric(\ell_H, \ell_H) = 0$, forcing $|\hat{\sigma}|^2 = 0$ and therefore $B_{AB} = 0$ identically.
+
+For part~(b), because $B_{AB} = 0$ and $n_0$ is proportional to $\ell_H$, the Lie derivative of $\gamma$ along $n_0$ vanishes; since $\Lie_T g = 0$ on $\Omega$, the tangential shift $s_0 = T - n_0$ satisfies $\Lie_{s_0}\gamma = 0$ on $\Sigma_0$. By Definition~\ref{def:entry-data}(vi), $T$ is not everywhere collinear with $\ell_H$ on $H$, so $u_s \not\equiv 0$. Every nontrivial Killing field on a Riemannian $2$-sphere $(\Stwo, \gamma)$ generates an isometric $\Sone$-action whose minimal period is $2\pi / |\Omrot|$ for a unique $|\Omrot| > 0$ (with sign fixed by orientation of $z_0 = \Omrot^{-1} u_s$), having exactly two isolated fixed points $p_+, p_- \in \Stwo$ where $u_s$ vanishes.
+\end{proof}
+
+\subsection{Meridian axisymmetry, vanishing orbit-mean surface gravity, and Hollands--Ishibashi reslicing}\label{sec:reslicing}
+
+Because the induced metric $\gamma$ on $\Sigma_0$ is axisymmetric under the effective $2\pi$-periodic flow $\varphi_\theta$ generated by $z_0$, pole-to-pole meridian geodesic shooting from $p_-$ to $p_+$ (controlled by Clairaut's conserved angular momentum invariant) equips $\Sigma_0$ with global axisymmetric coordinates $(y, \theta)$ in which the induced metric $\gamma$ is diagonal. On a general initial cross-section $\Sigma_0$, however, neither the H\'aj\'i\v{c}ek rotation $1$-form $\omega_H$ nor the slicing-normalized surface gravity $\alpha$ need be constant along $\varphi_\theta$-orbits---only the total area integral~\eqref{eq:mean-sg} of $\alpha$ vanishes.
+
+\begin{proposition}[Meridian axisymmetry, zero orbit-mean surface gravity, and Hollands--Ishibashi reslicing]\label{prop:meridian-reslicing}
+Under Definition~\ref{def:entry-data} and Proposition~\ref{prop:raychaudhuri-s1}:
+\begin{enumerate}[label=(\alph*),nosep]
+  \item Along every $\varphi_\theta$-orbit on $\Sigma_0$, the orbit-averaged surface gravity vanishes identically:
+  \begin{equation}\label{eq:orbit-avg-alpha}
+    \int_0^{2\pi} \alpha(\varphi_\theta(q))\,d\theta = 0 \qquad \text{for all } q \in \Stwo.
+  \end{equation}
+  In particular, $\alpha(p_+) = \alpha(p_-) = 0$ at both poles.
+  \item There exist a smooth reslicing time function $\tau_{\mathrm{HI}}$ and a smooth orbit-preserving sphere diffeomorphism $\Psi$ (defined on an open shell around $\Stwo$) such that the resliced map $\iota_{\mathrm{HI}} \in C^\infty(\R^3; \R^4)$ agreeing with $\Phi_{T, \tau_{\mathrm{HI}}(q)}(\iota(\Psi(q)))$ on $\Stwo$ satisfies Definition~\ref{def:entry-data} with identically vanishing slicing-normalized surface gravity:
+  \[
+    \alpha_{\mathrm{HI}}(q) = 0 \qquad \text{for all } q \in \Stwo.
+  \]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}[Proof outline]
+Let $\omega_H$ be the global H\'aj\'i\v{c}ek connection $1$-form along $\Sigma_0$ defined by $\nabla_X n_0 = \omega_H(X) n_0$ for $X \in T\Sigma_0$. On a non-expanding pure-vacuum horizon ($B_{AB} = 0$, $\Ric(g) = 0$), the vanishing of $\Ric(n_0, X)$ for $X \in T\Sigma_0$ yields the Damour--H\'aj\'i\v{c}ek identity $d\alpha(X) = -(\Lie_{s_0}\omega_H)(X) = -\Omrot\,(\Lie_{z_0}\omega_H)(X)$ (since $n_0 = T - s_0$ and $\Lie_T \omega_H = 0$). Evaluating along any pole-to-pole meridian $m(s)$ and integrating over $\theta \in [0, 2\pi]$ along the periodic $\varphi_\theta$-orbits eliminates the exact $\partial_\theta$-derivative $\partial_\theta(\omega_H(m'(s)))$ by periodicity, proving that $\frac{d}{ds}\int_0^{2\pi} \alpha(\varphi_\theta(m(s)))\,d\theta = 0$. Hence the orbit integral $\int_0^{2\pi} \alpha(\varphi_\theta(q))\,d\theta$ is constant across all of $\Stwo$ and equals $2\pi \alpha(p_-)$ at the south pole. Integrating this constant against the positive area measure $d\mu_\gamma$ over $\Sigma_0$ gives $\alpha(p_-)\cdot\operatorname{Area}_\gamma(\Sigma_0) = \int_{\Sigma_0} \alpha\,d\mu_\gamma = 0$, whence $\alpha(p_-) = 0$ and~\eqref{eq:orbit-avg-alpha} holds identically.
+
+For part~(b), under a smooth cross-section shift $v = h(q)$ along the stationary flow ($T = \partial_v$, $n = T - s_0$, $s_0 = \Omrot z_0$), the tangent vectors transform by $X \mapsto X + X(h)T$, so the new slicing-normalized null generator rescales by $\widetilde{n} = D^{-1} n$ with $D := 1 + s_0(h) > 0$. Since $n(D) = -s_0(D)$ by $\Phi_T$-invariance, the slicing-normalized surface gravity transforms nonlinearly by
+\[
+  \widetilde{\alpha} = \frac{\alpha}{D} + \frac{s_0(D)}{D^2} = \frac{\alpha + s_0(\log D)}{D}.
+\]
+Achieving $\widetilde{\alpha} \equiv 0$ with $D > 0$ therefore reduces to two linear $2\pi$-periodic $\Sone$-cohomology equations along $z_0$ (cf.~\cite[\S2]{HollandsIshibashi2009} and~\cite[Proposition~3.1]{Chrusciel2023}):
+\begin{enumerate}[label=(\arabic*),nosep]
+  \item Because $\Omrot \neq 0$ and $\int_0^{2\pi} \alpha(\varphi_\theta(q))\,d\theta = 0$ by~\eqref{eq:orbit-avg-alpha}, solve $z_0(F_{\mathrm{cal}}) = \Omrot^{-1}\alpha$ (equivalently $s_0(F_{\mathrm{cal}}) = \alpha$) smoothly along orbits, and adjust the orbitwise integration constant so that the exponential average equals $1$: $\frac{1}{2\pi}\int_0^{2\pi} e^{-F_{\mathrm{cal}}(\varphi_\theta(q))}\,d\theta = 1$ for all $q \in \Stwo$.
+  \item Because $e^{-F_{\mathrm{cal}}} - 1$ has zero orbit average, solve $z_0(w) = e^{-F_{\mathrm{cal}}} - 1$ smoothly along orbits (giving $D = 1 + z_0(w) = e^{-F_{\mathrm{cal}}} > 0$ strictly everywhere, which preserves cross-section regularity and transversality to $T$).
+\end{enumerate}
+Setting $h = \Omrot^{-1} w$ and composing with the smooth orbit-reparameterization twist diffeomorphism $\Psi$ (which conjugates the rescaled shift back to constant angular speed $\Omrot$ along the orbits and scales the null generator by $n_{\mathrm{HI}}(q) = e^{F_{\mathrm{cal}}(\Psi(q))} (\Phi_{T, \tau_{\mathrm{HI}}(q)})_* n_0(\Psi(q))$), then extending smoothly from an open shell around $\Stwo$ to all of $\R^3$ via a radial cutoff, produces $\iota_{\mathrm{HI}} \in C^\infty(\R^3; \R^4)$ with $\alpha_{\mathrm{HI}} \equiv 0$ everywhere on $\Stwo$.
+\end{proof}
+
+\subsection{NHEK calibration, all-order transverse axial jets, and immersed model-shell collar}\label{sec:nhek-collar}
+
+Replacing $\Sigma_0$ by the Hollands--Ishibashi resliced section $\widetilde{\Sigma}_0 = \iota_{\mathrm{HI}}(\Stwo)$ of Proposition~\ref{prop:meridian-reslicing}(b), the slicing-normalized generator $K|_H := n_{\mathrm{HI}} = T|_H - \Omrot Z|_H$ is now affinely geodesic along $H$ ($\nabla_K K|_H = 0$, i.e., $\alpha_{\mathrm{HI}} \equiv 0$), and the Damour--H\'aj\'i\v{c}ek identity $d\alpha_{\mathrm{HI}} = -\Omrot \Lie_{z_0} \omega_H$ implies $\Lie_{z_0}\omega_H = 0$, so both $\gamma$ and the H\'aj\'i\v{c}ek $1$-form $\omega_H$ are now axisymmetric on $\widetilde{\Sigma}_0$. Shooting transverse null geodesics $\gamma_q(r_{\mathrm{aff}})$ from $\widetilde{\Sigma}_0$ with initial tangent $L_0$ normalized by $g(K, L_0) = 1$, $g(L_0, L_0) = 0$, and $g(L_0, T\widetilde{\Sigma}_0) = 0$, and dragging by the stationary flow $\Phi_T$, yields co-rotating affine Gaussian null coordinates $(v, r_{\mathrm{aff}}, y, \varphi)$ near $H$, where $K = \partial_v$, $Z = \partial_\varphi$, and $T = \partial_v + \Omrot \partial_\varphi$, so stationary translation acts as the helical shift
+\[
+  (v, r_{\mathrm{aff}}, y, \varphi) \longmapsto (v + s,\, r_{\mathrm{aff}},\, y,\, \varphi + \Omrot s)
+\]
+(and every stationary metric component satisfies $\partial_v F = -\Omrot \partial_\varphi F$).
+
+Because $B_{AB} = 0$, $\alpha_{\mathrm{HI}} \equiv 0$, $\Lie_{z_0}\gamma = 0$, and $\Lie_{z_0}\omega_H = 0$, evaluating the pure-vacuum Ricci equations $\Ric(g) = 0$ on $H$ in these coordinates derives the exact intrinsic extremal horizon equations of Lewandowski--Paw{\l}owski~\cite{LewandowskiPawlowski2003} and Dunajski--Lucietti~\cite{DunajskiLucietti2026}. Since the horizon is rotating ($\Omrot \neq 0$) with $\Stwo$ topology, solving this ordinary differential system along the meridian constructs a smooth calibrated sphere diffeomorphism $\sigma_{\Stwo} : \Stwo \to \Stwo$ and a positive scale $a_0 > 0$ such that, in unit-sphere coordinates $q = (q_0, q_1, q_2) \in \Stwo$ (with polar axis coordinate $q_2 = y \in [-1, 1]$), the Dunajski--Lucietti conformal factor is $\GDL(q) = a_0^2(1 + q_2^2) \in [a_0^2, 2a_0^2]$ and the pulled-back induced metric on $\widetilde{\Sigma}_0$ takes the exact NHEK form
+\begin{equation}\label{eq:nhek-metric}
+  \gamma_q(u, w)
+  = a_0^2(1 + q_2^2)\langle u, w\rangle
+  + a_0^2\,\frac{3 + q_2^2}{1 + q_2^2}\,(q_0 u_1 - q_1 u_0)(q_0 w_1 - q_1 w_0)
+  \qquad (u, w \in T_q\Stwo).
+\end{equation}
+Rescaling the affine radial coordinate to the Dunajski--Lucietti coordinate $r_{\mathrm{fn}} := r_{\mathrm{aff}} / \GDL$ normalizes the transverse gradient norm squared to $+r_{\mathrm{fn}}^2 / \GDL$ up to cubic error:
+\begin{equation}\label{eq:dl-cubic}
+  \bigl|\GDL(x)\,|\nabla r_{\mathrm{fn}}|_g^2(x) - r_{\mathrm{fn}}(x)^2\bigr|
+  \le C_{\mathrm{collar}}\,|r_{\mathrm{fn}}(x)|^3.
+\end{equation}
+In co-rotating affine Gaussian null coordinates, the NHEK horizon geometry establishes the $m = 1$ base case of transverse axial flatness ($\partial_\varphi \partial_{r_{\mathrm{aff}}}^k G_{\alpha\beta}|_{r_{\mathrm{aff}}=0} = 0$ for $k \le 1$). Inductively differentiating the pure-vacuum equations $\Ric_{\alpha\beta}(G) = 0$ component by component in $r_{\mathrm{aff}}$, combining the helical identity $\partial_v = -\Omrot \partial_\varphi$ ($\Omrot \neq 0$) with $2\pi$-periodicity in $\varphi$ to eliminate constants of integration along the $\Sone$-orbits, proves all-order transverse axial jet vanishing $\partial_\varphi \partial_{r_{\mathrm{aff}}}^m G_{\alpha\beta}|_{r_{\mathrm{aff}}=0} = 0$ for every $m \in \N$.
+
+Crucially, shooting transverse null geodesics from $\widetilde{\Sigma}_0$ and dragging by $\Phi_T$ initially yields only a \emph{local diffeomorphism} (immersed model-shell collar)
+\[
+  \Xi_{\mathrm{shell}} : U_{\mathrm{model}}(r_1) := \R \times \{w \in \R^3 : 2 - r_1 < \|w\| < 2 + r_1\} \longrightarrow \Omega
+\]
+(centered at spatial radius $2$, with $r_{\mathrm{fn}}(v, w) = \|w\| - 2$ and $\Psi_0(r, q) = (0, (2 + r)q)$) that is bijective from the model horizon $H_{\mathrm{model}} := \R \times \{w \in \R^3 : \|w\| = 2\}$ onto $H$, because global injectivity off $H$ in the non-compact stationary direction $v \in \R$ is not automatic from the local inverse function theorem alone. Working first with the pulled-back vacuum metric $g_W := \Xi_{\mathrm{shell}}^* g$ on $U_{\mathrm{model}}(r_1)$ avoids this global injectivity obstacle cleanly.
+
+\begin{proposition}[NHEK calibration, all-order axial jets, and immersed model-shell Gaussian null collar]\label{prop:nhek-collar}
+Under Definition~\ref{def:entry-data}, there exist constants $\Omrot \neq 0$, $a_0 > 0$, $r_{\mathrm{col}} \in (0, 1/2]$, $C_{\mathrm{collar}} > 0$, $0 < c_f \le C_f$, a smooth immersion $\Xi_{\mathrm{shell}} : U_{\mathrm{model}}(r_1) \to \Omega$ ($r_{\mathrm{col}} \le r_1 \le 1/2$) with $\det d\Xi_{\mathrm{shell}} \neq 0$ everywhere on $U_{\mathrm{model}}(r_1)$, $\Xi_{\mathrm{shell}}(\Phi_{T_{\mathrm{model}}, s}(z)) = \Phi_{T, s}(\Xi_{\mathrm{shell}}(z))$, $c_f |r_{\mathrm{fn}}| \le |f_H \circ \Xi_{\mathrm{shell}}| \le C_f |r_{\mathrm{fn}}|$, and $\Xi_{\mathrm{shell}}$ mapping $H_{\mathrm{model}} = \Xi_{\mathrm{shell}}^{-1}(H) \cap U_{\mathrm{model}}(r_1)$ bijectively onto $H$, together with standard model-shell fields $(T_{\mathrm{model}}, Z_{\mathrm{model}}, L_0, \Phi_{T_{\mathrm{model}}}, \Phi_{Z_{\mathrm{model}}}, r_{\mathrm{aff}}, r_{\mathrm{fn}}, \GDL, \Psi_0)$ and a smooth $\Phi_{T_{\mathrm{model}}}$-invariant skew-symmetric auxiliary $2$-form $A_{\mathrm{aux},W}$ on $U_{\mathrm{model}}(r_{\mathrm{col}})$, such that the pulled-back vacuum metric $g_W := \Xi_{\mathrm{shell}}^* g$ satisfies:
+\begin{enumerate}[label=(\roman*),nosep]
+  \item $H_{\mathrm{model}} = \{r_{\mathrm{fn}} = 0\} = \{r_{\mathrm{aff}} = 0\}$, $r_{\mathrm{fn}} = r_{\mathrm{aff}}/\GDL$, $a_0^2 \le \GDL \le 2a_0^2$, $\partial_r \Psi_0(r, q) = \GDL(\Psi_0(0, q)) L_0(\Psi_0(r, q))$, and $\Phi_{Z_{\mathrm{model}}, \theta}(\Psi_0(r, q)) = \Psi_0(r, R_z(\theta) q)$ on $(-r_{\mathrm{col}}, r_{\mathrm{col}}) \times O_{\Stwo}$;
+  \item $L_0$ is $g_W$-null geodesic with $L_0(r_{\mathrm{aff}}) = 1$, $L_0(\GDL) = 0$, $[L_0, T_{\mathrm{model}}] = [L_0, Z_{\mathrm{model}}] = 0$, $g_W(T_{\mathrm{model}} - \Omrot Z_{\mathrm{model}}, L_0) = 1$, $L_0^\mu (\Lie_{Z_{\mathrm{model}}} g_W)_{\mu\nu} = 0$, and $g_W(L_0, d\Psi_0(r, \cdot) u) = 0$ for all $u \in T_q\Stwo$;
+  \item along $H_{\mathrm{model}}$, $K_{\mathrm{model}} := T_{\mathrm{model}} - \Omrot Z_{\mathrm{model}}$ is nowhere vanishing, $g_W$-null, collinear with $\nabla^\sharp r_{\mathrm{fn}}$, and affinely geodesic; the induced metric on $\Psi_0(0, \Stwo)$ and $\GDL$ satisfy the exact NHEK identities~\eqref{eq:nhek-metric} and $\GDL(\Psi_0(0, q)) = a_0^2(1 + q_2^2)$ with $\partial_r|_{r=0} g_W(K_{\mathrm{model}}, d\Psi_0(r,\cdot) u) = 0$ for meridian tangents $u$ ($q_0 u_1 - q_1 u_0 = 0$); and the Dunajski--Lucietti cubic gradient bound~\eqref{eq:dl-cubic} holds throughout $U_{\mathrm{model}}(r_{\mathrm{col}})$;
+  \item (\emph{all-order transverse axial flatness}) for every $m \ge 0$, every $z \in H_{\mathrm{model}}$, and all $\mu, \nu \in \{0,1,2,3\}$,
+  \begin{equation}\label{eq:all-order-jets}
+    \bigl(\Lie_{L_0}^m \bigl((\Lie_{Z_{\mathrm{model}}} g_W)_{\mu\nu}\bigr)\bigr)(z) = 0;
+  \end{equation}
+  \item (\emph{auxiliary Ionescu--Klainerman $2$-form transport}) $A_{\mathrm{aux},W}$ vanishes on $H_{\mathrm{model}}$ and solves the linear radial transport ODE along $L_0$ throughout $U_{\mathrm{model}}(r_{\mathrm{col}})$:
+  \begin{equation}\label{eq:Aaux-ode}
+    L_0^\mu \nabla_\mu (A_{\mathrm{aux},W})_{\nu\tau}
+    = (\nabla_\tau L_0^\mu)(\Lie_{Z_{\mathrm{model}}} g_W)_{\nu\mu} - (\nabla_\nu L_0^\mu)(\Lie_{Z_{\mathrm{model}}} g_W)_{\tau\mu}.
+  \end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{remark}[Two-step bootstrap from model shell to embedded spacetime collar]\label{rem:bootstrap-order}
+On the immersed model shell $U_{\mathrm{model}}(r_{\mathrm{col}})$, $\Lie_{Z_{\mathrm{model}}} g_W$ is not yet known to vanish off $H_{\mathrm{model}}$---only~\eqref{eq:all-order-jets} and the gauge/ODE conditions~(ii)--(v) hold. Sections~\ref{sec:carleman} and~\ref{sec:ik-closure} first apply the singular radial Carleman and wave--transport unique continuation theorem directly to the pulled-back vacuum metric $g_W$ on $U_{\mathrm{model}}(r_{\mathrm{col}})$ to prove exact axisymmetry $\Lie_{Z_{\mathrm{model}}} g_W = 0$ on a smaller sub-shell $U_{\mathrm{model}}(r_2)$. In Section~\ref{sec:main-proof}, this newly established axisymmetry of $g_W$ is combined with stationarity and $f_H$-invariance to prove a uniform transition bound upgrading local immersion to global injectivity $\mathrm{InjOn}(\Xi_{\mathrm{shell}}, U_{\mathrm{model}}(r_3))$ ($r_3 \le r_2$), enabling smooth inversion and pushforward onto an embedded spacetime open collar $U_\Omega := \Xi_{\mathrm{shell}}(U_{\mathrm{model}}(r_3)) \subseteq \Omega$ (on which $Z = (\Xi_{\mathrm{shell}})_* Z_{\mathrm{model}}$ is already Killing, so $A_{\mathrm{aux}} \equiv 0$ trivially solves~\eqref{eq:Aaux-ode} on $U_\Omega$).
+\end{remark}
+
+\section{Singular Radial Carleman Weight and Pole-Free 4D Sphere-Phase Wave Estimate}\label{sec:carleman}
+
+Because $\GDL |\nabla r_{\mathrm{fn}}|_g^2 = r_{\mathrm{fn}}^2 + O(|r_{\mathrm{fn}}|^3)$ vanishes quadratically at $r_{\mathrm{fn}} = 0$, the covariant d'Alembertian $\Box_g$ degenerates in the radial direction like $r^2 \partial_r^2$ on both sides $r > 0$ and $r < 0$ of $H$. Passing to the logarithmic radial coordinate
+\[
+  t := \log |r| \in (-\infty, b] \qquad (b \le 0,\quad s := e^t = |r| \in (0, 1]),
+\]
+converts $r \partial_r$ into $\partial_t$, while the co-rotating phase $\psi \in [0, 2\pi]$ (periodic along the $\Sone$-orbits of $Z$, corresponding to $-\Omrot v$ in the co-rotating chart) introduces a singular mixed radial-phase term $2\beta(t, y)\partial_t\partial_\psi$ with $\beta(t, y) = -\sigma_{\mathrm{side}}\Omrot e^{-t} - k_{\mathrm{var}}(t, y)$ inside the principal wave operator; completing the square in the Morawetz energy identity then generates the coercive singular rotational term $\tau \Omrot^2 e^{-2t}(\partial_\psi v)^2$.
+
+\subsection{The concave Carleman weight and the five-term \texorpdfstring{$\tau^{13/5}$}{tau\textasciicircum(13/5)} AM-GM gain}\label{sec:amgm}
+
+Define the singular radial Carleman weight on $(-\infty, 0]$ by
+\begin{equation}\label{eq:carleman-weight}
+  \psi_{\mathrm{C}}(t) := t - e^{t/2},
+  \qquad
+  q(t) := \psi_{\mathrm{C}}'(t) = 1 - \frac{1}{2} e^{t/2},
+  \qquad
+  q'(t) := \psi_{\mathrm{C}}''(t) = -\frac{1}{4} e^{t/2} < 0.
+\end{equation}
+On $(-\infty, 0]$, $e^{t/2} \in (0, 1]$, so $q(t) \in [\frac{1}{2}, 1)$ and $\psi_{\mathrm{C}}(t_1) - \psi_{\mathrm{C}}(t_2) \ge \frac{1}{2}(t_1 - t_2)$ whenever $t_2 \le t_1 \le 0$. When we conjugate a wave operator by $e^{-\tau \psi_{\mathrm{C}}(t)}$ (large parameter $\tau > 0$), the symmetric-antisymmetric commutator produces two positive zero-order terms on $\Sone$-zero-mean modes: a pseudoconvexity term proportional to $-4\tau^3 q(t)^2 q'(t) \gtrsim \tau^3 e^{t/2} = \tau^3 s^{1/2}$ and a singular rotational energy proportional to $\tau \Omega^2 e^{-2t} = \tau \Omega^2 s^{-2}$. Neither term alone is uniformly large as $s = e^t \to 0^+$: the first degenerates as $s^{1/2} \to 0$, while the second carries only a single power of $\tau$. Their five-term weighted AM-GM balance eliminates $s$ identically and produces a strictly super-quadratic power $\tau^{13/5} \gg \tau^2$.
+
+\begin{lemma}[Five-term rotational-singular AM-GM gain]\label{lem:amgm-gain}
+For every $\tau > 0$, $\Omega \in \R \setminus \{0\}$, and $s > 0$,
+\begin{equation}\label{eq:amgm-gain}
+  5 \cdot 4^{-4/5} |\Omega|^{2/5} \tau^{13/5}
+  \le \tau \Omega^2 s^{-2} + \tau^3 s^{1/2}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Set $A := \tau \Omega^2 s^{-2} > 0$ and $B := \frac{1}{4}\tau^3 s^{1/2} > 0$. By the weighted arithmetic-geometric mean inequality with weights $(1/5, 4/5)$,
+\[
+  \frac{1}{5} A + \frac{4}{5} B \ge A^{1/5} B^{4/5}
+  = \bigl(\tau \Omega^2 s^{-2}\bigr)^{1/5} \Bigl(\frac{1}{4}\tau^3 s^{1/2}\Bigr)^{4/5}
+  = 4^{-4/5} |\Omega|^{2/5} \tau^{13/5}.
+\]
+Multiplying both sides by $5$ yields $A + 4B = \tau \Omega^2 s^{-2} + \tau^3 s^{1/2} \ge 5 \cdot 4^{-4/5} |\Omega|^{2/5} \tau^{13/5}$.
+\end{proof}
+
+To convert the $\psi$-derivative energy $\int_0^{2\pi} (\partial_\psi v)^2\,d\psi$ into the zero-order term $\int_0^{2\pi} v^2\,d\psi$, we use the elementary $L^2(\Sone)$ zero-mean Poincar\'e inequality.
+
+\begin{lemma}[Zero-mean Wirtinger--Poincar\'e inequality on $\Sone$]\label{lem:wirtinger}
+Let $f \in C^1([0, 2\pi]; \R)$ satisfy $\int_0^{2\pi} f(\theta)\,d\theta = 0$. Then
+\begin{equation}\label{eq:wirtinger}
+  \int_0^{2\pi} f(\varphi)^2\,d\varphi
+  \le 4\pi^2 \int_0^{2\pi} f'(\xi)^2\,d\xi.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Since $f$ is continuous with $\int_0^{2\pi} f = 0$, the mean value theorem yields $\theta_0 \in [0, 2\pi]$ with $f(\theta_0) = 0$. For every $\varphi \in [0, 2\pi]$, the fundamental theorem of calculus and Cauchy--Schwarz give
+\[
+  f(\varphi)^2 = \biggl(\int_{\theta_0}^\varphi f'(\xi)\,d\xi\biggr)^2
+  \le |\varphi - \theta_0|\,\biggl|\int_{\theta_0}^\varphi f'(\xi)^2\,d\xi\biggr|
+  \le 2\pi \int_0^{2\pi} f'(\xi)^2\,d\xi.
+\]
+Integrating over $\varphi \in [0, 2\pi]$ yields~\eqref{eq:wirtinger}.
+\end{proof}
+
+Combining Lemmas~\ref{lem:amgm-gain} and~\ref{lem:wirtinger} with effective angular frequency $\Omega_{\mathrm{eff}} := |\Omrot| / (\sqrt{2}\pi)$ defines the explicit positive rotational Carleman constant
+\begin{equation}\label{eq:rot-const}
+  c_{\mathrm{rot}}(\Omrot)
+  := \frac{5}{8} \cdot 4^{-4/5} \biggl(\frac{|\Omrot|}{\sqrt{2}\,\pi}\biggr)^{2/5} > 0
+  \qquad (\Omrot \neq 0).
+\end{equation}
+
+\subsection{Pole-free 4D variable-coefficient sphere-phase wave Carleman inequality}\label{sec:4d-carleman}
+
+Consider the four-dimensional cylinder $[a, b] \times [-1, 1] \times [0, 2\pi] \times [0, 2\pi]$ with coordinates $(t, y, \varphi, \psi)$ representing logarithmic radius $t = \log|r|$, equal-area sphere coordinates $(y, \varphi) \in [-1, 1] \times [0, 2\pi]$, and co-rotating phase $\psi \in [0, 2\pi]$, equipped with the product measure $dt\,dy\,d\varphi\,d\psi$ (recall $d\mu_{\Stwo} = dy\,d\varphi$). We formalize the axisymmetric variable-coefficient operator and pole-free wave profile class matching the boosted $\Sone$-averaged metric.
+
+\begin{definition}[Variable-coefficient sphere-phase wave package and pole-free profiles]\label{def:varcoeff-pkg}
+Let $b \le 0$.
+\begin{enumerate}[label=(\alph*),nosep]
+  \item An \emph{admissible variable-coefficient package} $\mathcal{C}$ on $(-\infty, b]$ consists of a side sign $\sigma_{\mathrm{side}} \in \{\pm 1\}$ ($\sigma_{\mathrm{side}}^2 = 1$), a nonzero angular velocity $\Omrot \neq 0$, constants $K_0 \ge 1$ and $K_{\mathrm{var}} \ge 1$, and $C^1$ functions $k_{\mathrm{var}}, a_{yy}, a_{y\varphi}, w_\varphi, c_{ty} : \R^2 \to \R$ (with continuous first partial derivatives in $t$ and $y$) satisfying on $(-\infty, b] \times [-1, 1]$:
+  \begin{align*}
+    |k_{\mathrm{var}}| \le K_0,\quad |\partial_t k_{\mathrm{var}}|, |\partial_y k_{\mathrm{var}}| \le K_{\mathrm{var}}, \\
+    \frac{1}{2} \le a_{yy} \le 2,\quad \frac{1}{8} \le w_\varphi \le 2,\quad
+      |\partial_t a_{yy}|, |\partial_t w_\varphi| \le K_{\mathrm{var}} e^t,\quad |\partial_y a_{yy}|, |\partial_y w_\varphi| \le K_{\mathrm{var}}, \\
+    |a_{y\varphi}|, |\partial_t a_{y\varphi}|, |\partial_y a_{y\varphi}| \le K_{\mathrm{var}} e^t,\qquad
+    |c_{ty}|, |\partial_t c_{ty}|, |\partial_y c_{ty}| \le K_{\mathrm{var}} e^t.
+  \end{align*}
+  Its \emph{two-sided axial rotational drift} is defined by
+  \[
+    \beta(t, y) := -\sigma_{\mathrm{side}}\,\Omrot\,e^{-t} - k_{\mathrm{var}}(t, y).
+  \]
+  \item A \emph{pole-free $C^2$ zero-$\psi$-mean profile} $v$ on $[a, b] \times [-1, 1] \times [0, 2\pi]^2$ has:
+  \begin{itemize}[leftmargin=1.3em,nosep]
+    \item globally continuous $(t, y, \varphi, \psi)$-fields on the \emph{closed} cylinder $[a, b] \times [-1, 1] \times [0, 2\pi]^2$ (including both poles $y = \pm 1$) for $v$, $\partial_t v$, $\partial_t^2 v$, $\partial_\psi v$, $\partial_t\partial_\psi v$, $\partial_\psi^2 v$, the normalized sphere derivatives $v_y^{\mathrm{norm}} := \sqrt{1 - y^2}\,\partial_y v$, $v_{ty}^{\mathrm{norm}} := \sqrt{1 - y^2}\,\partial_t\partial_y v$, $v_\varphi^{\mathrm{norm}} := (1 - y^2)^{-1/2}\partial_\varphi v$, and the angular divergence $\mathcal{A}_{\mathcal{C}} v$ below;
+    \item continuous ordinary coordinate partials $\partial_y v$, $\partial_t\partial_y v$, $\partial_y^2 v$, $\partial_y\partial_\varphi v$, $\partial_y\partial_\psi v$, $\partial_\varphi v$, $\partial_t\partial_\varphi v$, $\partial_\varphi^2 v$, and $\partial_\varphi\partial_\psi v$ on the \emph{open} meridian belt $[a, b] \times (-1, 1) \times [0, 2\pi]^2$ (matching smooth functions on $\Stwo$ in equal-area coordinates, whose unnormalized $\partial_y$-derivatives may diverge like $(1 - y^2)^{-1/2}$ at $y = \pm 1$);
+    \item $2\pi$-periodicity in both $\varphi$ and $\psi$ (with periodic first derivatives), zero $\psi$-mean ($\int_0^{2\pi} v\,d\psi = 0$ for every $(t, y, \varphi) \in [a, b] \times [-1, 1] \times [0, 2\pi]$), and the \emph{Dirichlet--Neumann endpoint boundary conditions}
+  \end{itemize}
+  \begin{equation}\label{eq:endpoint-bc}
+    v = \partial_t v = v_y^{\mathrm{norm}} = v_\varphi^{\mathrm{norm}} = \partial_\psi v = 0
+    \qquad \text{at } t = a \text{ and } t = b
+  \end{equation}
+  (equivalently, for $v = e^{-\tau \psi_{\mathrm{C}}(t)} w$, $w = \partial_t w = 0$ at $t \in \{a, b\}$).
+\end{enumerate}
+\end{definition}
+
+For an admissible package $\mathcal{C}$ and a pole-free $C^2$ profile, define the variable-coefficient spherical divergence operator
+\[
+  \mathcal{A}_{\mathcal{C}} v
+  := \partial_y\bigl((1 - y^2) a_{yy} \partial_y v + (1 - y^2) a_{y\varphi} \partial_\varphi v\bigr)
+   + \partial_\varphi\biggl((1 - y^2) a_{y\varphi} \partial_y v + \frac{w_\varphi}{1 - y^2} \partial_\varphi v\biggr),
+\]
+the \emph{unconjugated (physical) variable-coefficient sphere-phase wave operator}
+\begin{equation}\label{eq:phys-wave-op}
+  \mathcal{P}_{\mathcal{C}} w
+  := \partial_t^2 w + 2\beta\,\partial_t\partial_\psi w
+   + 2\sqrt{1 - y^2}\, c_{ty}\,\partial_t(\sqrt{1 - y^2}\partial_y w)
+   + \mathcal{A}_{\mathcal{C}} w,
+\end{equation}
+and the \emph{Carleman-conjugated operator} $P_{\mathcal{C},\tau} v := e^{-\tau\psi_{\mathrm{C}}(t)} \mathcal{P}_{\mathcal{C}}(e^{\tau\psi_{\mathrm{C}}(t)} v)$:
+\begin{align}\label{eq:conj-wave-op}
+  P_{\mathcal{C},\tau} v
+  &= \partial_t^2 v + 2\tau q \partial_t v + (\tau^2 q^2 + \tau q') v
+   + 2\beta(\partial_t \partial_\psi v + \tau q \partial_\psi v) \notag\\
+  &\quad + 2\sqrt{1 - y^2}\, c_{ty}\bigl(\partial_t(\sqrt{1 - y^2}\partial_y v) + \tau q \sqrt{1 - y^2}\partial_y v\bigr)
+   + \mathcal{A}_{\mathcal{C}} v.
+\end{align}
+
+\begin{theorem}[Pole-free 4D variable-coefficient sphere-phase singular wave Carleman inequality]\label{thm:4d-carleman}
+Let $a \le b \le 0$, $C_{\mathrm{pert}} \ge 0$, and let $\mathcal{C}$ be an admissible variable-coefficient package on $(-\infty, b]$ (Definition~\ref{def:varcoeff-pkg}(a)). Suppose $b$ is small enough that
+\[
+  e^{b/2} \le \frac{1}{1024\, K_{\mathrm{var}}^3},
+  \qquad
+  e^{b/2} \le \frac{|\Omrot|}{1024(1 + |\Omrot|)(K_0 + K_{\mathrm{var}}^2)},
+\]
+and $\tau > 0$ is large enough that
+\[
+  64\, C_{\mathrm{ang}} + 256 \le \tau,
+  \qquad
+  \bigl((2 C_{\mathrm{ang}} + 16 C_{\mathrm{pert}} + 4) + (C_{\mathrm{ang}}^2 + 16 C_{\mathrm{pert}} + 16)\bigr)\tau^2
+  \le \frac{1}{4} c_{\mathrm{rot}}(\Omrot)\,\tau^{13/5}
+\]
+with $C_{\mathrm{ang}} := 64(C_{\mathrm{pert}} + 1)$. Let $v$ be any pole-free $C^2$ zero-$\psi$-mean profile on $[a, b] \times [-1, 1] \times [0, 2\pi]^2$ satisfying Definition~\ref{def:varcoeff-pkg}(b) (including~\eqref{eq:endpoint-bc}), and suppose $|P_{\mathcal{C},\tau} v| \le |L_{\mathrm{op}}| + |R_1|$ on $[a,b] \times (-1,1) \times [0,2\pi]^2$, where $L_{\mathrm{op}}$ is continuous and
+\[
+  R_1^2 \le C_{\mathrm{pert}}\Bigl((D_t v + \tau q v)^2 + \Omrot^2 e^{-2t}(\partial_\psi v)^2 + (v_y^{\mathrm{norm}})^2 + (v_\varphi^{\mathrm{norm}})^2 + v^2\Bigr),
+\]
+with $D_t v := \partial_t v + \beta \partial_\psi v + \sqrt{1 - y^2}\,c_{ty}\,v_y^{\mathrm{norm}}$. Then
+\begin{multline}\label{eq:4d-carleman}
+  \int_a^b \int_{-1}^1 \int_0^{2\pi} \int_0^{2\pi}
+    \Bigl(\frac{1}{4} c_{\mathrm{rot}}(\Omrot)\,\tau^{13/5} v^2
+    + \frac{\tau^2}{4}(D_t v)^2 + \frac{\tau}{4}\Omrot^2 e^{-2t}(\partial_\psi v)^2 \\
+    + (C_{\mathrm{pert}} + 1)\bigl((v_y^{\mathrm{norm}})^2 + (v_\varphi^{\mathrm{norm}})^2\bigr)\Bigr)\,d\psi\,d\varphi\,dy\,dt
+  \le 4 \int_a^b \int_{-1}^1 \int_0^{2\pi} \int_0^{2\pi} L_{\mathrm{op}}^2\,d\psi\,d\varphi\,dy\,dt.
+\end{multline}
+\end{theorem}
+
+\begin{proof}[Proof outline]
+Introduce the Morawetz multiplier $A_\tau v := 2\tau q D_t v + 2\tau q' v$ and symmetric part $S_\tau v := \partial_t^2 v + 2\beta \partial_t\partial_\psi v + \beta_t \partial_\psi v + 2(1 - y^2) c_{ty} \partial_t\partial_y v + \tau^2 q^2 v + \mathcal{A}_{\mathcal{C}} v$, which satisfy the exact algebraic relation $S_\tau v + A_\tau v = P_{\mathcal{C},\tau} v + \beta_t \partial_\psi v + \tau q' v$ (together with a $C_{\mathrm{ang}}$-weighted spherical integration-by-parts multiplier). Expanding $(S_\tau v + A_\tau v)^2$ produces an exact four-dimensional divergence (whose $t$-boundary terms vanish by~\eqref{eq:endpoint-bc}, and whose $\varphi, \psi$-boundary terms vanish by $2\pi$-periodicity) plus a pointwise quadratic bulk form containing the positive gradient/pseudoconvexity terms $\frac{1}{16}\tau^3 e^{t/2} v^2$ and $\tau \Omrot^2 e^{-2t}(\partial_\psi v)^2$ alongside negative lower-order commutator terms $-\bigl((2C_{\mathrm{ang}} + 16 C_{\mathrm{pert}} + 4)\tau^2 + C_{\mathrm{ang}}^2 + 16 C_{\mathrm{pert}} + 16\bigr) v^2$ (note that the pointwise $v^2$ coefficient is \emph{not} yet positive as $t \to -\infty$ before circle integration).
+
+To integrate the divergence over $y \in [-1, 1]$ without coordinate singularities at the poles $y = \pm 1$, exhaust $(-1, 1)$ by closed meridian belts $[-1 + \varepsilon, 1 - \varepsilon]$ ($\varepsilon \downarrow 0^+$): the boundary fluxes at $y = \pm(1 - \varepsilon)$ carry the factor $\sqrt{1 - y^2} = O(\sqrt{\varepsilon})$ multiplying globally bounded pole-free expressions and therefore vanish as $\varepsilon \to 0^+$. Coercivity is then obtained \emph{after} integrating over $\psi \in [0, 2\pi]$ at each fixed $(t, y, \varphi)$: Lemma~\ref{lem:wirtinger} converts $\frac{1}{8}$ of the $\tau \Omrot^2 e^{-2t}(\partial_\psi v)^2$ energy into
+\[
+  \frac{1}{32\pi^2}\,\tau \Omrot^2 e^{-2t} v^2
+  = \frac{1}{16}\,\tau \Omega_{\mathrm{eff}}^2 e^{-2t} v^2,
+  \qquad \Omega_{\mathrm{eff}} := \frac{|\Omrot|}{\sqrt{2}\,\pi}.
+\]
+Applying Lemma~\ref{lem:amgm-gain} with frequency $\Omega_{\mathrm{eff}}$ and multiplying by $\frac{1}{16}$ balances this against $\frac{1}{16}\tau^3 e^{t/2} v^2$ to yield
+\[
+  \frac{1}{16}\cdot 5\cdot 4^{-4/5} \Omega_{\mathrm{eff}}^{2/5} \tau^{13/5} v^2
+  = \frac{1}{2}\,c_{\mathrm{rot}}(\Omrot)\,\tau^{13/5} v^2,
+\]
+matching~\eqref{eq:rot-const} identically. By the $\tau$-threshold hypothesis, half of this $\tau^{13/5}$ term strictly absorbs the negative $O(\tau^2)$ commutator terms uniformly for all $t \le b$, while the remaining $\frac{1}{4} c_{\mathrm{rot}}(\Omrot)\tau^{13/5}$ and positive gradient terms absorb $R_1^2$, yielding~\eqref{eq:4d-carleman}.
+\end{proof}
+
+\subsection{Radial transport ODE Carleman estimate and coupled unique continuation}\label{sec:coupled-uc}
+
+For the radial transport variables along $L_0$, a one-line integration by parts supplies a companion Carleman inequality with the \emph{exact same} weight $\psi_{\mathrm{C}}(t) = t - e^{t/2}$.
+
+\begin{proposition}[Radial ODE Carleman inequality and coupled 4D wave--transport unique continuation]\label{prop:ode-coupled-uc}
+\leavevmode
+\begin{enumerate}[label=(\alph*),nosep]
+  \item For any $a \le b \le 0$, $\tau > 0$, and profile $u$ on $[a, b] \times [-1, 1] \times [0, 2\pi]^2$ with continuous $(u, \partial_t u)$ vanishing at $t \in \{a, b\}$,
+  \begin{equation}\label{eq:ode-carleman}
+    \frac{\tau^2}{4} \int_a^b \!\! \iiint u^2\,d\psi\,d\varphi\,dy\,dt
+    \le \int_a^b \!\! \iiint (\partial_t u + \tau q(t) u)^2\,d\psi\,d\varphi\,dy\,dt.
+  \end{equation}
+  \item Let $\mathcal{C}$ be an admissible variable-coefficient package on $(-\infty, b]$ with $b \le 0$ satisfying the smallness thresholds of Theorem~\ref{thm:4d-carleman}, and let $C_{WW}, C_{WU}, C_{UW} \ge 0$. Let $W_1, \dots, W_{N_W}$ be un-cutoff pole-free $C^2$ zero-$\psi$-mean wave profiles on $(-\infty, b] \times [-1, 1] \times [0, 2\pi]^2$ (satisfying the polar regularity and $2\pi$-periodicity conditions of Definition~\ref{def:varcoeff-pkg}(b) without endpoint vanishing) and $U_1, \dots, U_{N_U}$ be un-cutoff transport profiles on the same domain with globally continuous $(U_j, \partial_t U_j)$. Assume that at every $t \le b$ and $y \in (-1, 1)$ they satisfy the $(\varphi, \psi)$-integrated coupled differential inequalities for the \emph{physical} wave operator $\mathcal{P}_{\mathcal{C}}$ of~\eqref{eq:phys-wave-op}:
+  \begin{align}
+    \iint_{[0,2\pi]^2} (\mathcal{P}_{\mathcal{C}} W_i)^2\,d\psi\,d\varphi
+      &\le C_{WU} \sum_{j=1}^{N_U} \iint_{[0,2\pi]^2} U_j^2\,d\psi\,d\varphi
+         + C_{WW} \sum_{k=1}^{N_W} \iint_{[0,2\pi]^2} \mathcal{J}(W_k)\,d\psi\,d\varphi, \label{eq:coupled-wave}\\
+    \iint_{[0,2\pi]^2} (\partial_t U_j)^2\,d\psi\,d\varphi
+      &\le C_{UW} \iint_{[0,2\pi]^2} \biggl(\sum_{k=1}^{N_W} \mathcal{J}(W_k) + \sum_{l=1}^{N_U} U_l^2\biggr)\,d\psi\,d\varphi, \label{eq:coupled-trans}
+  \end{align}
+  where $\mathcal{J}(W_k) := W_k^2 + (D_{t} W_k)^2 + \Omrot^2 e^{-2t}(\partial_\psi W_k)^2 + (W_{k,y}^{\mathrm{norm}})^2 + (W_{k,\varphi}^{\mathrm{norm}})^2$ is the unconjugated first-order wave jet density, together with all-order horizon flatness: for every $N \in \N$ there exists $C_N \ge 0$ such that
+  \begin{equation}\label{eq:flatness}
+    \sum_{k=1}^{N_W} \mathcal{J}(W_k)(t, y, \varphi, \psi) + \sum_{l=1}^{N_U} U_l(t, y, \varphi, \psi)^2
+    \le C_N\, e^{2Nt}
+  \end{equation}
+  on $(-\infty, b] \times (-1, 1) \times [0, 2\pi]^2$. Then $W_i \equiv 0$ and $U_j \equiv 0$ identically on $(-\infty, b] \times [-1, 1] \times [0, 2\pi]^2$ (including both poles $y = \pm 1$).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}[Proof outline]
+For~(a), expanding $(\partial_t u + \tau q u)^2 = (\partial_t u)^2 + \tau^2 q^2 u^2 + \partial_t(\tau q u^2) - \tau q' u^2$ and using $q \ge \frac{1}{2}$, $-q' = \frac{1}{4}e^{t/2} > 0$, and $u|_{t=a} = u|_{t=b} = 0$ immediately gives~\eqref{eq:ode-carleman}.
+
+For~(b), fix an evaluation point $t_{\mathrm{eval}} < b$ and set two intermediate levels $t_* := (2t_{\mathrm{eval}} + b)/3 < t_2 := (t_{\mathrm{eval}} + 2b)/3 < b$. For $a < t_* - 1$, choose a smooth cutoff $\chi_{a, t_2, b}(t)$ equal to $1$ on $[a + 1, t_2]$ and vanishing to order $2$ at $t = a$ and $t = b$ (so the cutoff profiles satisfy~\eqref{eq:endpoint-bc}). Apply Theorem~\ref{thm:4d-carleman} to each conjugated cutoff wave profile $v_i = e^{-\tau \psi_{\mathrm{C}}(t)} \chi_{a, t_2, b} W_i$ and part~(a) to each conjugated cutoff transport profile $u_j = e^{-\tau \psi_{\mathrm{C}}(t)} \chi_{a, t_2, b} U_j$. Because the angular gradient coefficient $C_{\mathrm{pert}} + 1$ in~\eqref{eq:4d-carleman} is $\tau$-independent, we first fix $C_{\mathrm{pert}} := 16 N_W C_{WW}$ and $M_{\mathrm{scale}} := 8(N_U + 1)(C_{UW} + 1)$, and multiply the summed transport inequalities by the $\tau$-dependent factor $\frac{1}{M_{\mathrm{scale}}\tau}$: this maps the transport left-hand side $\frac{\tau^2}{4}\sum_j I_{U_j} \mapsto \frac{\tau}{4 M_{\mathrm{scale}}}\sum_j I_{U_j}$, bounds the transport-to-wave feedback coefficient by $\frac{N_U C_{UW}}{M_{\mathrm{scale}}\tau} \le \frac{1}{8\tau}$ (absorbed into the wave left-hand side), and for $\tau$ large enough that $4N_W C_{WU} + 1 \le \frac{\tau}{8 M_{\mathrm{scale}}}$ absorbs all $U_j$ terms on the wave right-hand side as well as all lower-order couplings via $\frac{1}{4} c_{\mathrm{rot}}(\Omrot)\tau^{13/5}$. Sending $a \to -\infty$ eliminates the left cutoff interval $[a, a+1]$: there $e^{-2\tau \psi_{\mathrm{C}}(t)} \le C e^{-2\tau a}$, whereas all-order flatness~\eqref{eq:flatness} with $N > \tau$ gives $\mathcal{J} + U^2 \le C_N e^{2Nt} \le (C_N e^{2N}) e^{2Na}$, so the left boundary term decays as $e^{2(N - \tau)a} \to 0$. On the remaining interior region $(-\infty, t_*]$ versus the right cutoff zone $[t_2, b]$, dividing by $e^{-2\tau \psi_{\mathrm{C}}(t_*)}$ weights the right cutoff error by
+\[
+  \exp\bigl(-2\tau(\psi_{\mathrm{C}}(t_2) - \psi_{\mathrm{C}}(t_*))\bigr)
+  \le \exp\bigl(-\tau(t_2 - t_*)\bigr) \longrightarrow 0
+  \qquad (\tau \to \infty)
+\]
+because $\psi_{\mathrm{C}}(t_2) - \psi_{\mathrm{C}}(t_*) \ge \frac{1}{2}(t_2 - t_*) > 0$. Sending $\tau \to \infty$ forces $W_i = 0$ and $U_j = 0$ at $t = t_{\mathrm{eval}}$; since $t_{\mathrm{eval}} < b$ was arbitrary, continuity extends vanishing to all of $(-\infty, b] \times [-1, 1] \times [0, 2\pi]^2$.
+\end{proof}
+
+\section{Ionescu--Klainerman Wave--Transport System, Boosted-Frame Cancellation, and Proof of Theorem~\ref{thm:main-rigidity}}\label{sec:ik-closure}
+
+We first apply Proposition~\ref{prop:ode-coupled-uc} to the pulled-back vacuum metric $g_W = \Xi_{\mathrm{shell}}^* g$ on the model-shell Gaussian null collar $U_{\mathrm{model}}(r_{\mathrm{col}})$ from Proposition~\ref{prop:nhek-collar} (writing $(U, g, T, Z, L_0, \Phi_Z, r_{\mathrm{aff}}, r_{\mathrm{fn}}, \GDL, \Aaux, \Psi_0)$ for any vacuum stationary Gaussian null collar witness in Sections~\ref{sec:ik-palatini}--\ref{sec:boosted-avg}, and then completing the model-shell bootstrap and global injectivity pushforward in Section~\ref{sec:main-proof}).
+
+\subsection{Pure-vacuum Penrose--Eddington wave equation and Palatini cancellation}\label{sec:ik-palatini}
+
+On the pure-vacuum collar $(U, g)$ with $\Ric(g) = 0$, the second Bianchi identity yields the exact nonlinear Penrose--Eddington curvature wave equation
+\begin{equation}\label{eq:penrose-wave}
+  (\Box_g \Riem)^\sigma{}_{\rho\mu\nu}
+  = Q_{\mathrm{PE}}(\Riem, \Riem)^\sigma{}_{\rho\mu\nu},
+\end{equation}
+where $Q_{\mathrm{PE}}$ is a universal quadratic algebraic contraction of $\Riem$ with itself. Taking $\Lie_Z$ of~\eqref{eq:penrose-wave} naively introduces second covariant derivatives of $\Lie_Z g$ via $\nabla(\Lie_Z \Gamma)$ inside $[\Lie_Z, \Box_g]\Riem$, which would cause a derivative loss against the transport equations. Following Ionescu--Klainerman~\cite[\S2.1, Definition~2.3 and Lemmas~2.4, 2.8]{IonescuKlainerman2013}, we introduce the modified deformation, curl, and curvature tensors on $U$:
+\begin{align}
+  (\BIK)^\sigma{}_b
+    &:= \frac{1}{2}\, g^{\sigma\tau}\bigl((\Lie_Z g)_{b\tau} + (\Aaux)_{b\tau}\bigr), \label{eq:BIK-def}\\
+  (\PIK)^\sigma{}_{b\alpha}
+    &:= g^{\sigma\tau}\bigl(\nabla_b (\Lie_Z g)_{\tau\alpha} - \nabla_\tau (\Lie_Z g)_{b\alpha} - \nabla_\alpha (\Aaux)_{b\tau}\bigr), \label{eq:PIK-def}\\
+  (\WIK)^\sigma{}_{\rho\mu\nu}
+    &:= (\Lie_Z \Riem)^\sigma{}_{\rho\mu\nu} + (\BIK \odot \Riem)^\sigma{}_{\rho\mu\nu}, \label{eq:WIK-def}
+\end{align}
+where $\BIK \odot \Riem$ is the $(1,3)$-endomorphism action
+\[
+  (\BIK \odot \Riem)^\sigma{}_{\rho\mu\nu}
+  := (\BIK)^\sigma{}_\lambda R^\lambda{}_{\rho\mu\nu}
+   - (\BIK)^\lambda{}_\rho R^\sigma{}_{\lambda\mu\nu}
+   - (\BIK)^\lambda{}_\mu R^\sigma{}_{\rho\lambda\nu}
+   - (\BIK)^\lambda{}_\nu R^\sigma{}_{\rho\mu\lambda}.
+\]
+The skew-symmetric auxiliary $2$-form $\Aaux$ solving~\eqref{eq:Aaux-ode} cancels all second derivatives of $(\Lie_Z g, \Aaux)$ in $\Box_g \WIK$ cleanly into first derivatives of $\PIK$.
+
+\begin{lemma}[Ionescu--Klainerman Palatini cancellation and closed wave--transport system]\label{lem:ik-palatini}
+On $(U, g)$ with $\Ric(g) = 0$:
+\begin{enumerate}[label=(\alph*),nosep]
+  \item (\emph{Palatini second-derivative cancellation}) For all $x \in U$ and $\sigma, \alpha, b \in \{0,1,2,3\}$,
+  \begin{equation}\label{eq:palatini-cancel}
+    (\Lie_Z \Gamma)^\sigma{}_{\alpha b} - (\nabla_\alpha \BIK)^\sigma{}_b
+    = \frac{1}{2}\, (\PIK)^\sigma{}_{b\alpha}.
+  \end{equation}
+  \item (\emph{Closed derivative-loss-free system}) Set $\dot{B}_{\mathrm{IK}} := \nabla_{L_0}\BIK$. Along the transverse null geodesic congruence $L_0$ (using $L_0^\mu(\Lie_Z g)_{\mu\nu} = 0$, $\nabla_{L_0} L_0 = 0$, and~\eqref{eq:Aaux-ode}), the $480$-component transport hierarchy
+  \[
+    \mathcal{U} := (\BIK,\, \nabla\BIK,\, \dot{B}_{\mathrm{IK}},\, \nabla\dot{B}_{\mathrm{IK}},\, \PIK,\, \nabla\PIK)
+  \]
+  ($16 + 64 + 16 + 64 + 64 + 256 = 480$ components) satisfies linear first-order radial transport equations of the form $\nabla_{L_0} \mathcal{U} = \mathcal{A}_1(\mathcal{U}) + \mathcal{A}_2(\WIK, \nabla\WIK)$, while the $256$-component $(1,3)$-tensor $\WIK$ satisfies a linear covariant wave equation
+  \[
+    \Box_g \WIK = \mathcal{B}_1(\mathcal{U}) + \mathcal{B}_2(\WIK, \nabla\WIK)
+  \]
+  with smooth background coefficients depending only on $(g, L_0, \Riem)$ and their derivatives.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}[Proof outline]
+By the classical Yano--Palatini formula,
+\[
+  (\Lie_Z \Gamma)^\sigma{}_{\alpha b}
+  = \frac{1}{2} g^{\sigma\tau}\bigl(\nabla_\alpha (\Lie_Z g)_{b\tau} + \nabla_b (\Lie_Z g)_{\alpha\tau} - \nabla_\tau (\Lie_Z g)_{\alpha b}\bigr).
+\]
+Subtracting $(\nabla_\alpha \BIK)^\sigma{}_b = \frac{1}{2} g^{\sigma\tau}(\nabla_\alpha (\Lie_Z g)_{b\tau} + \nabla_\alpha (\Aaux)_{b\tau})$ cancels $\nabla_\alpha (\Lie_Z g)_{b\tau}$ identically and leaves precisely $\frac{1}{2} (\PIK)^\sigma{}_{b\alpha}$, proving~\eqref{eq:palatini-cancel}. Substituting~\eqref{eq:palatini-cancel} into the linearized Penrose--Eddington wave equation for $\Lie_Z \Riem$ converts every $\nabla(\Lie_Z \Gamma)$ term into $\nabla\nabla\BIK$ (which cancels against $\Box_g(\BIK \odot \Riem)$ using the Ricci identity) plus $\nabla\PIK$ (which lies inside $\mathcal{U}$). Conversely, the gauge condition $L_0^\mu (\Lie_Z g)_{\mu\nu} = 0$ and the transport ODE~\eqref{eq:Aaux-ode} for $\Aaux$ express $\nabla_{L_0}\BIK$, $\nabla_{L_0}\dot{B}_{\mathrm{IK}}$, $\nabla_{L_0}\PIK$, and their first covariant derivatives linearly in terms of $\mathcal{U}$, $\WIK$, and $\nabla\WIK$ via the linearized curvature relation $\Lie_Z \Riem = \nabla(\Lie_Z \Gamma) - \nabla(\Lie_Z \Gamma)$.
+\end{proof}
+
+\subsection{Boosted \texorpdfstring{$SO(2)$}{SO(2)}-equivariant phase frame and exact \texorpdfstring{$\Sone$}{S1}-average Weyl cancellation}\label{sec:boosted-avg}
+
+To apply Theorem~\ref{thm:4d-carleman} to the zero-$\psi$-mean fluctuation $\widetilde{W}_E = W_E - \avgS W_E$ of $\WIK$, we express all tensor components in a boosted frame in which the rescaled metric and curvature coefficients of the wave--transport system obey uniform boost-invariant bounds as $r \to 0$ and the $\Sone$-average of $(\Lie_Z \Riem)_E$ vanishes identically (leaving $\avgS W_E = \avgS((\BIK \odot \Riem)_E)$ controlled purely by $\BIK$). Starting from the horizon-regular pole-free $SO(2)$-equivariant frame $M_{\mathrm{reg}}(r, q)$ with columns $V_{\mathrm{tan}, i}(r, q) + q_i L_0(\Psi_0(r, q))$ ($i = 0, 1, 2$, where $V_{\mathrm{tan}, i}$ spans $T\Psi_0(r, \Stwo)$ via $P_q e_i$) and $K(\Psi_0(r, q))$, we apply the determinant-one rank-$1$ boost scaling matrix
+\[
+  S_{\mathrm{boost}}(r, q) := \operatorname{diag}\!\biggl(I_3 + \frac{r - 1}{|q|^2}\, q q^\top,\; r^{-1}\biggr)
+  \qquad (\det S_{\mathrm{boost}} = 1,\; \text{eigenvalues } 1, 1, r, r^{-1})
+\]
+on the punctured collar ($r \neq 0$, $q \in \Stwo$, with $r$ small enough that $\det M_{\mathrm{reg}}(r, R_z(\alpha) q) \neq 0$ for all $\alpha \in \R$) to form the \emph{boost-invariant frame} $M_F(r, q) := M_{\mathrm{reg}}(r, q) S_{\mathrm{boost}}(r, q)$. On $\Stwo$ ($|q| = 1$), its columns are
+\[
+  F_i(r, q) := V_{\mathrm{tan}, i}(r, q) + (r q_i)\, L_0(\Psi_0(r, q)) \quad (i = 0, 1, 2),
+  \qquad
+  F_3(r, q) := r^{-1}\, K(\Psi_0(r, q)).
+\]
+Transporting $M_F(r, q)$ along the $2\pi$-periodic $\Sone$-orbits of $Z$ defines the \emph{phase frame}
+\[
+  E(\psi) := M_F\bigl(r, R_z(\psi) q\bigr)\operatorname{diag}\!\bigl(R_z(\psi), 1\bigr)
+  = d\Phi_{Z,\psi}\bigl(F(r, q)\bigr)
+  \qquad (\psi \in \R),
+\]
+which is smooth, invertible, and $2\pi$-periodic in $\psi$, and satisfies the exact Lie-drag identity
+\begin{equation}\label{eq:lie-drag-phase}
+  \frac{\partial}{\partial \psi}\bigl(T_{E(\psi)}(\Phi_{Z,\psi}(x))\bigr)
+  = (\Lie_Z T)_{E(\psi)}(\Phi_{Z,\psi}(x))
+\end{equation}
+for every smooth tensor field $T$ on $U$.
+
+Denote the $\Sone$-orbit average and zero-mean fluctuation of a $2\pi$-periodic function $f(\psi)$ by
+\[
+  \avgS f := \frac{1}{2\pi} \int_0^{2\pi} f(\psi)\,d\psi,
+  \qquad
+  \widetilde{f}(\psi) := f(\psi) - \avgS f.
+\]
+Identity~\eqref{eq:lie-drag-phase} immediately annihilates the $\Sone$-average of $(\Lie_Z \Riem)_{E(\psi)}$ inside $(\WIK)_{E(\psi)}$.
+
+\begin{proposition}[Exact boosted-frame $\Sone$-average Weyl cancellation]\label{prop:boosted-weyl-avg}
+Fix $(r, q)$ with $r \in (-r_0, r_0) \setminus \{0\}$ and $q \in \Stwo$ such that $\det M_{\mathrm{reg}}(r, R_z(\alpha) q) \neq 0$ for all $\alpha \in \R$ and $E(\psi), E(\psi)^{-1}$ depend continuously on $\psi \in [0, 2\pi]$. Suppose all phase-frame components of $\Riem$ satisfy $|(\Riem)_{E(\psi)}{}^{E'}{}_{A' B' C'}| \le C_{\mathrm{geom}}$ for all $\psi \in [0, 2\pi]$. For every index tuple $(A, B, C, D) \in \{0,1,2,3\}^4$, write $W_E(\psi) := (\WIK)_{E(\psi)}{}^A{}_{BCD}(\Phi_{Z,\psi}(\Psi_0(r,q)))$ and $B_E{}^P{}_Q(\psi) := (\BIK)_{E(\psi)}{}^P{}_Q(\Phi_{Z,\psi}(\Psi_0(r,q)))$. Then:
+\begin{align}
+  \avgS W_E &= \avgS\bigl((\BIK \odot \Riem)_E{}^A{}_{BCD}\bigr), \label{eq:weyl-avg-cancel}\\
+  \int_0^{2\pi} (\avgS W_E)^2\,d\psi
+    &\le 256\, C_{\mathrm{geom}}^2 \sum_{P, Q = 0}^3 \int_0^{2\pi} \bigl(B_E{}^P{}_Q(\psi)\bigr)^2\,d\psi, \label{eq:weyl-avg-l2}\\
+  \int_0^{2\pi} W_E(\psi)^2\,d\psi
+    &\le 2 \int_0^{2\pi} \widetilde{W}_E(\psi)^2\,d\psi
+       + 512\, C_{\mathrm{geom}}^2 \sum_{P, Q = 0}^3 \int_0^{2\pi} \bigl(B_E{}^P{}_Q(\psi)\bigr)^2\,d\psi. \label{eq:weyl-total-l2}
+\end{align}
+\end{proposition}
+
+\begin{proof}
+Since $E(\psi) = d\Phi_{Z,\psi}(F(r, q))$ is $2\pi$-periodic in $\psi$, equation~\eqref{eq:lie-drag-phase} applied to $T = \Riem$ shows that $(\Lie_Z \Riem)_{E(\psi)}{}^A{}_{BCD} = \partial_\psi\bigl(\Riem_{E(\psi)}{}^A{}_{BCD}\bigr)$. Integrating this exact derivative over $\psi \in [0, 2\pi]$ gives $\avgS((\Lie_Z \Riem)_E) = 0$. Substituting into the definition~\eqref{eq:WIK-def} of $\WIK = \Lie_Z \Riem + \BIK \odot \Riem$ yields~\eqref{eq:weyl-avg-cancel}.
+
+Next, $(\BIK \odot \Riem)_E{}^A{}_{BCD}$ is a sum of $4$ contractions over $\lambda \in \{0,1,2,3\}$ (at most $16$ scalar summands total), each bounded in magnitude by $C_{\mathrm{geom}} |B_E{}^P{}_Q(\psi)|$ for one of the $16$ pairs $(P, Q) \in \{0,1,2,3\}^2$. Hence $|(\BIK \odot \Riem)_E{}^A{}_{BCD}(\psi)| \le 4 C_{\mathrm{geom}} \sum_{P,Q} |B_E{}^P{}_Q(\psi)|$; applying Cauchy--Schwarz over the $16$ index pairs $(P, Q)$ gives
+\[
+  \bigl((\BIK \odot \Riem)_E{}^A{}_{BCD}(\psi)\bigr)^2
+  \le 16 C_{\mathrm{geom}}^2 \cdot 16 \sum_{P, Q = 0}^3 \bigl(B_E{}^P{}_Q(\psi)\bigr)^2
+  = 256 C_{\mathrm{geom}}^2 \sum_{P, Q = 0}^3 \bigl(B_E{}^P{}_Q(\psi)\bigr)^2,
+\]
+and Jensen's inequality $\int_0^{2\pi} (\avgS f)^2\,d\psi \le \int_0^{2\pi} f(\psi)^2\,d\psi$ yields~\eqref{eq:weyl-avg-l2}. Finally, writing $W_E = \widetilde{W}_E + \avgS W_E$ and using $(a + b)^2 \le 2a^2 + 2b^2$ gives~\eqref{eq:weyl-total-l2}.
+\end{proof}
+
+Proposition~\ref{prop:boosted-weyl-avg} is the conceptual heart of the closure: Petersen's degenerate counterexample~\cite[Counter~Example~2.6]{Petersen2021APDE} lives purely in the $\Sone$-invariant zero-frequency mode $\avgS$, whereas for the Killing-deformation curvature tensor $\WIK$, the zero-frequency mode $\avgS W_E$ is controlled algebraically by the radial transport field $\BIK$ (which satisfies the radial ODE Carleman estimate~\eqref{eq:ode-carleman} with no $\Sone$-mode restriction), while the zero-mean fluctuation $\widetilde{W}_E$ satisfies the $\tau^{13/5}$ wave Carleman estimate of Theorem~\ref{thm:4d-carleman}.
+
+\subsection{Model-shell closure, global injectivity upgrade, and proof of Theorem~\ref{thm:main-rigidity}}\label{sec:main-proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-rigidity}]
+Given rotating mean-degenerate horizon data $(g, T, \Phi_T, \Omega, H, f_H, \iota)$, Proposition~\ref{prop:nhek-collar} yields an immersed model-shell Gaussian null collar $\Xi_{\mathrm{shell}} : U_{\mathrm{model}}(r_1) \to \Omega$ with pulled-back vacuum metric $g_W = \Xi_{\mathrm{shell}}^* g$, model fields $(T_{\mathrm{model}}, Z_{\mathrm{model}}, L_0, \Phi_{Z_{\mathrm{model}}}, r_{\mathrm{aff}}, r_{\mathrm{fn}}, \GDL, \Psi_0)$, nonzero rotation $\Omrot \neq 0$, skew-symmetric auxiliary $2$-form $A_{\mathrm{aux},W}$ on $U_{\mathrm{model}}(r_{\mathrm{col}})$ solving~\eqref{eq:Aaux-ode}, NHEK calibration~\eqref{eq:nhek-metric}--\eqref{eq:dl-cubic}, and all-order transverse axial flatness~\eqref{eq:all-order-jets}. Fix a side sign $\sigma_{\mathrm{side}} \in \{+1, -1\}$ and set $r = \sigma_{\mathrm{side}} e^t$ for $t \le b_0 \le 0$ ($e^{b_0} < r_{\mathrm{col}}$ small enough that $\det M_{\mathrm{reg}} \neq 0$ across $\Stwo$).
+
+\emph{Step 1: Reduction to the $r$-weighted $480$-transport / $256$-wave coupled inequalities on the model shell.}
+Distinct from the unscaled geometric hierarchy $\mathcal{U}$ of Lemma~\ref{lem:ik-palatini}(b), we define the $480$ scalar transport profiles $U_j(t, y, \varphi, \psi)$ ($1 \le j \le 480$) to be the \emph{$r$-weighted} boosted phase-frame components
+\[
+  \bigl(B_E,\; (\nabla B)_E,\; r\,\dot{B}_E,\; r\,(\nabla\dot{B})_E,\; P_E,\; (\nabla P)_E\bigr)
+  \qquad (16 + 64 + 16 + 64 + 64 + 256 = 480)
+\]
+evaluated along $\Phi_{Z_{\mathrm{model}},\psi}(\Psi_0(\sigma_{\mathrm{side}} e^t, \sigma(y, \varphi)))$, where the $r$-weighting on the $80$ components $\dot{B}_E, (\nabla\dot{B})_E$ matches $\partial_t = r\partial_r$ and keeps the boosted transport equations uniformly bounded as $r \to 0$. We define the $256$ zero-$\psi$-mean wave profiles $W_i(t, y, \varphi, \psi)$ ($1 \le i \le 256$) to be the zero-mean fluctuations $\widetilde{W}_E(\psi)$ of the boosted phase-frame components of $\WIK$.
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \emph{All-order flatness}: By~\eqref{eq:all-order-jets}, every $L_0$-derivative of $\Lie_{Z_{\mathrm{model}}} g_W$ vanishes along $H_{\mathrm{model}}$. Since $A_{\mathrm{aux},W}|_{H_{\mathrm{model}}} = 0$ solves the linear ODE~\eqref{eq:Aaux-ode} driven by $\Lie_{Z_{\mathrm{model}}} g_W$, every $L_0$-derivative of $A_{\mathrm{aux},W}$ vanishes along $H_{\mathrm{model}}$ as well. By Taylor's theorem along $r_{\mathrm{fn}}$ (Hadamard radial quotients across $r = 0$), $\BIK, \PIK, \WIK$ and all their derivatives vanish to infinite order $O(|r|^N) = O(e^{Nt})$ uniformly on compact subsets of $\Stwo \times \Sone$, supplying~\eqref{eq:flatness} even after multiplying by the singular boost factors $r^{-1}$ in $F_3 = r^{-1} K_{\mathrm{model}}$.
+  \item \emph{Transport $L^2(\Sone \times \Sone)$ bound~\eqref{eq:coupled-trans}}: Because $\partial_t = r \partial_r = \sigma_{\mathrm{side}} e^t \GDL L_0$, Lemma~\ref{lem:ik-palatini}(b) expresses each $\partial_t U_j$ linearly in terms of $U_l$, $W_E$, and first derivatives of $W_E$ with uniform coefficients in the $r$-weighted basis. Proposition~\ref{prop:boosted-weyl-avg} (inequality~\eqref{eq:weyl-total-l2}) replaces $\|W_E\|_{L^2(\Sone)}^2$ by $2\|\widetilde{W}_E\|_{L^2(\Sone)}^2 + 512 C_{\mathrm{geom}}^2 \|B_E\|_{L^2(\Sone)}^2$; for the differentiated average modes $\partial_\alpha \avgS W_E = \avgS \partial_\alpha((\BIK \odot \Riem)_E)$, the product rule splits derivatives onto $\nabla \BIK$ (already inside the $480$-component transport vector $U$) and onto frame/curvature derivatives controlled uniformly in the boost-dilation chart, yielding~\eqref{eq:coupled-trans} across all $480$ transport components.
+  \item \emph{Wave $L^2(\Sone \times \Sone)$ bound~\eqref{eq:coupled-wave}}: Decompose the contravariant inverse metric in the boosted phase frame as $g_W^{-1} = \bar{g}_W^{-1} + \widetilde{g}_W^{-1}$, where $\bar{g}_W^{-1} := \avgS(g_W^{-1})$ is the $\Sone$-averaged axisymmetric inverse metric. After normalizing the radial second-derivative coefficient by $\mu_{\mathrm{scale}} := \Gamma_0 / \alpha_{rr}$, NHEK calibration~\eqref{eq:nhek-metric}--\eqref{eq:dl-cubic} and Hadamard polar quotients across $y = \pm 1$ match the normalized $\Sone$-averaged principal symbol to the physical variable-coefficient wave operator $\mathcal{P}_{\mathcal{C}}$ of~\eqref{eq:phys-wave-op} (with admissible package $\mathcal{C}$ and axial drift $\beta(t, y) = -\sigma_{\mathrm{side}}\Omrot e^{-t} - k_{\mathrm{var}}(t, y)$) up to a single remaining mixed second-derivative term $2(\mu_{\mathrm{scale}} r_*^{-1} \bar{G}^{13})(\partial_t\partial_\varphi W_i - \partial_t\partial_\psi W_i)$; by $SO(2)$-equivariance of the phase frame, this difference reduces directly to first-order $t$-derivatives $|(W_i)_{t\varphi} - (W_i)_{t\psi}| \le 4\sum_{\ell=1}^{256} |(W_\ell)_t|$. Meanwhile, the top-order non-axisymmetric discrepancy $(g_W^{-1} - \bar{g}_W^{-1})\partial^2 W_E$ is controlled without derivative loss by combining uniform second-derivative bounds on $\WIK$ in the boost-dilation chart with the $L^2(\Sone)$ bound on $\widetilde{g}_W^{-1}$ in terms of $\Lie_{Z_{\mathrm{model}}} g_W$ (hence $\BIK$ via the symmetric part of $2g_W \BIK$). Projecting Lemma~\ref{lem:ik-palatini}(b) onto the zero-mean fluctuation $\widetilde{W}_E$ and substituting~\eqref{eq:weyl-total-l2} yields~\eqref{eq:coupled-wave} across all $256$ wave components for sufficiently negative $b \le b_0$.
+\end{itemize}
+
+\emph{Step 2: Two-sided unique continuation on the model shell.}
+Applying Proposition~\ref{prop:ode-coupled-uc}(b) to $(W_i, U_j)$ for both signs $\sigma_{\mathrm{side}} = +1$ and $\sigma_{\mathrm{side}} = -1$ (on a common small threshold $r_2 := e^b \in (0, r_{\mathrm{col}}]$) forces $U_j \equiv 0$ and $W_i \equiv 0$ on $(0 < |r| \le r_2) \times \Stwo \times \Sone$. In particular, $\BIK = 0$ on the punctured model sub-shell $\{0 < |r_{\mathrm{fn}}| < r_2\}$; taking the symmetric part of $2 (g_W)_{\sigma\mu} (\BIK)^\sigma{}_b = (\Lie_{Z_{\mathrm{model}}} g_W)_{b\mu} + (A_{\mathrm{aux},W})_{b\mu}$ yields $\Lie_{Z_{\mathrm{model}}} g_W = 0$ on $\{0 < |r_{\mathrm{fn}}| < r_2\}$, and by continuity across $H_{\mathrm{model}} = \{r_{\mathrm{fn}} = 0\}$ on the entire model sub-shell $U_{\mathrm{model}}(r_2)$. Hence $g_W$ is both stationary and axisymmetric ($\Phi_{Z_{\mathrm{model}},\theta}^* g_W = g_W$) on $U_{\mathrm{model}}(r_2)$.
+
+\emph{Step 3: Global injectivity upgrade, pushforward to an embedded spacetime collar, and exit assembly.}
+Using the $\Phi_T$-invariance of $f_H$ on $\Omega$, the uniform comparison $c_f |r_{\mathrm{fn}}| \le |f_H \circ \Xi_{\mathrm{shell}}| \le C_f |r_{\mathrm{fn}}|$, the horizon bijectivity $\Xi_{\mathrm{shell}}|_{H_{\mathrm{model}}} : H_{\mathrm{model}} \xrightarrow{\sim} H$, and the newly established $(T_{\mathrm{model}}, Z_{\mathrm{model}})$-invariance of $g_W$ on $U_{\mathrm{model}}(r_2)$, we derive a uniform transition bound on the local inverses of $\Xi_{\mathrm{shell}}$ across the compact quotient $\Stwo \times [-r_b, r_b]$ ($r_b \le r_2$). Shrinking the radius to $r_3 := \min(r_b/(4C_L), r_b/2) \le r_2$ proves global injectivity $\mathrm{InjOn}(\Xi_{\mathrm{shell}}, U_{\mathrm{model}}(r_3))$ and hence a smooth global inverse $\Xi_{\mathrm{inv}} : U_\Omega \to U_{\mathrm{model}}(r_3)$ onto the open $\Phi_T$-invariant spacetime collar $U_\Omega := \Xi_{\mathrm{shell}}(U_{\mathrm{model}}(r_3)) \subseteq \Omega$ containing $H$. Pushing forward $(Z_{\mathrm{model}}, \Phi_{Z_{\mathrm{model}}})$ via $\Xi_{\mathrm{shell}}$ produces a smooth effective $2\pi$-periodic $\Sone$ Killing flow $(Z, \Phi_Z)$ on $(U_\Omega, H)$ commuting with $(T, \Phi_T)$ and satisfying $\Lie_Z g = 0$ and $\Phi_{Z,\theta}^* g = g$ on $U_\Omega$ (so $A_{\mathrm{aux}} \equiv 0$ trivially satisfies~\eqref{eq:Aaux-ode} on the embedded collar $U_\Omega$). Finally, $K := T - \Omrot Z$ is a smooth Killing field on $U_\Omega$ that is nowhere vanishing, null ($N_K|_H = 0$), collinear with $\nabla^\sharp r_{\mathrm{fn}}$, and affinely geodesic ($\nabla_K K|_H = 0$) along $H$; the Killing identity $\partial_\mu(g(K, K)) = -2 g_{\mu\nu}(\nabla_K K)^\nu$ then yields $d(N_K)|_H = 0$, verifying both parts of Definition~\ref{def:exit-data} on a sub-collar $U \subseteq U_\Omega \subseteq \Omega$ and completing the proof of Theorem~\ref{thm:main-rigidity}.
+\end{proof}
+
+\section{Global Pole-Free 4D Kerr--Schild Extremal Kerr Witness}\label{sec:kerr-witness}
+
+We now outline the proof of Theorem~\ref{thm:kerr-witness}, which serves as a complete non-vacuity and model-fidelity calibration of Definitions~\ref{def:entry-data} and~\ref{def:exit-data}.
+
+\begin{proof}[Proof outline of Theorem~\ref{thm:kerr-witness}]
+Fix $a > 0$ and set $\rho^2(x) := x_1^2 + x_2^2 + x_3^2 - a^2$. On $\OmKS(a) = \{x \in \R^4 : \rKS(x) > a/2\}$, the oblate spheroidal radius is given explicitly by
+\[
+  \rKS(x) = \sqrt{\frac{\rho^2(x) + \sqrt{\rho^2(x)^2 + 4a^2 x_3^2}}{2}} > \frac{a}{2} > 0,
+\]
+which is smooth everywhere on $\OmKS(a)$ (avoiding the ring singularity $\{x_3 = 0,\, x_1^2 + x_2^2 = a^2\}$ where $\rKS = 0$). Direct algebra verifies that $\ell_\mu(x)$ is Minkowski-null ($\eta^{\mu\nu}\ell_\mu \ell_\nu = 0$). Consequently, the Kerr--Schild metric $\gKS = \eta + 2H \ell \otimes \ell$ of~\eqref{eq:ks-metric} has exact determinant $\det \gKS = \det \eta = -1 < 0$, closed-form inverse $(\gKS^{-1})^{\mu\nu} = \eta^{\mu\nu} - 2H \ell^\mu \ell^\nu$ (with $\ell^\mu = \eta^{\mu\alpha}\ell_\alpha$), and exact Lorentzian signature $(-,+,+,+)$ throughout $\OmKS(a)$: with $\varepsilon := (2H + 2)^{-1} > 0$, the explicit vector $v_{\mathrm{tl}}(x) := (1 + \varepsilon, -\ell_1, -\ell_2, -\ell_3)$ satisfies $\gKS(v_{\mathrm{tl}}, v_{\mathrm{tl}}) = -2\varepsilon + (2H - 1)\varepsilon^2 < 0$ everywhere on $\OmKS(a)$, paired with an explicit positive-definite $3$-frame.
+
+Because $\gKS$ has Kerr--Schild form with $\det \gKS = -1$ (so the contracted Christoffel trace $\Gamma^\sigma_{\sigma\alpha}$ vanishes identically) and geodesic null congruence $\ell^\mu$ ($\ell^\alpha \partial_\alpha \ell_\mu = 0$), decomposing $\Gamma = \Gamma^{\mathrm{lin}} + \Gamma^{\mathrm{nonlin}}$ via the Xanthopoulos identity~\cite{Xanthopoulos1978} cancels $\partial_\sigma (\Gamma^{\mathrm{nonlin}})^\sigma_{\nu\mu}$ against $\Gamma^\sigma_{\nu\lambda}\Gamma^\lambda_{\sigma\mu}$ and reduces $\Ric(\gKS) = 0$ to the flat-space linearized Einstein equation $\partial_\sigma \partial_\mu (H\ell^\sigma\ell_\nu) + \partial_\sigma \partial_\nu (H\ell^\sigma\ell_\mu) - \Box_\eta(H\ell_\mu\ell_\nu) = 0$, which is verified identically in Cartesian coordinates on $\OmKS(a)$ without polar singularities.
+
+The vector fields $\TKS = (1, 0, 0, 0)$ and $\ZKS(x) = (0, -x_2, x_1, 0)$ generate complete commuting flows $\Phi_{\TKS, s}$ and $\Phi_{\ZKS, \theta}$ preserving $\OmKS(a)$ and $\rKS$, and direct coordinate differentiation confirms $\Lie_{\TKS} \gKS = 0$, $\Lie_{\ZKS} \gKS = 0$, and $\Phi_{\ZKS, \theta}^* \gKS = \gKS$. The horizon defining function $f_{\mathrm{KS}}(x) = \rKS(x) - a$ is $\Phi_{\TKS}$-invariant, smooth, and regular on $\HKS(a) = \{\rKS = a\}$ (an ellipsoidal cylinder $\R \times \{(x_1^2 + x_2^2)/(2a^2) + x_3^2/a^2 = 1\}$). Evaluating the Lorentzian gradient of $f_{\mathrm{KS}}$ yields the exact algebraic factorization
+\begin{equation}\label{eq:ks-grad-fact}
+  \nabla^\sharp (\rKS - a)
+  = \frac{2a \rKS^3}{\Sigma_{\mathrm{KS}}}\, \KKS + (\rKS - a)\, W_{\mathrm{KS}},
+\end{equation}
+where $\Sigma_{\mathrm{KS}} := \rKS^4 + a^2 x_3^2 > 0$, $\KKS(x) := \TKS(x) + \frac{1}{2a}\ZKS(x) = (1, -\frac{x_2}{2a}, \frac{x_1}{2a}, 0)$, and $W_{\mathrm{KS}}$ is smooth on $\OmKS(a)$. Moreover, the squared norm of $\KKS$ factors with a double root at $\rKS = a$:
+\[
+  \gKS(\KKS, \KKS) = (\rKS - a)^2\, Q_{\mathrm{KS}}(x)
+\]
+for a smooth function $Q_{\mathrm{KS}}$ on $\OmKS(a)$. On $\HKS(a)$ ($\rKS = a$), equation~\eqref{eq:ks-grad-fact} shows immediately that $|\nabla f_{\mathrm{KS}}|_{\gKS}^2 = 0$, $\gKS(\KKS, \cdot)|_{\HKS} = \frac{\Sigma_{\mathrm{KS}}}{2a^4}\,df_{\mathrm{KS}}$, $\KKS$ is nowhere vanishing and null, $d(\gKS(\KKS, \KKS))|_{\HKS} = 0$, and hence $\nabla_{\KKS}\KKS|_{\HKS} = 0$.
+
+Finally, the linear pole-free embedding $\iota_{\mathrm{KS}}(q) = (0, \sqrt{2}\,a q_0, \sqrt{2}\,a q_1, a q_2)$ ($q = (q_0, q_1, q_2) \in \Stwo$) maps $\Stwo$ injectively onto the $x^0 = 0$ cross-section of $\HKS(a)$, slices $\HKS(a)$ bijectively and transversely under $\Phi_{\TKS}$, and has strictly positive-definite induced metric. Along $\iota_{\mathrm{KS}}(\Stwo)$, the shift vector is $s_0(q) = -\frac{1}{2a}\ZKS(\iota_{\mathrm{KS}}(q))$, so the slicing-normalized null generator coincides identically with $\KKS|_{\iota_{\mathrm{KS}}(\Stwo)}$. Since $\KKS$ is Killing and affinely geodesic along $\HKS(a)$, the null second fundamental form vanishes identically (hence $\theta = 0$), $\TKS$ is not collinear with $\nabla^\sharp f_{\mathrm{KS}}$ at the equator $q = (1, 0, 0)$ (nonzero rotation), and $\alpha(q) \equiv 0$ identically across all of $\Stwo$ (including both poles), so $\int_{\Sigma_0} \alpha\,d\mu_\gamma = 0$. Setting $\Omrot := -1/(2a) \neq 0$ gives $\TKS - \Omrot \ZKS = \KKS$, verifying both parts~(a) and~(b).
+\end{proof}
+
+\section{Formal Verification in Lean 4 and Trust Boundary}\label{sec:formalization}
+
+The main theorems (Theorems~\ref{thm:main-rigidity} and~\ref{thm:kerr-witness}) and the supporting formal infrastructure underlying Sections~\ref{sec:horizon-collar}--\ref{sec:kerr-witness} are machine-checked in Lean~4 inside the public Truth Mines repository under the self-contained result package \nolinkurl{TruthMines/Results/RotatingDegenerateHawkingRigidity/}. All verification data below correspond to the pinned commit
+\begin{center}
+  \nolinkurl{e7c02a210be88ba1a06b2aa71027ad1eb7e04066}
+\end{center}
+(\href{https://github.com/tomato414941/truth-mines/tree/e7c02a210be88ba1a06b2aa71027ad1eb7e04066/TruthMines/Results/RotatingDegenerateHawkingRigidity}{\nolinkurl{github.com/tomato414941/truth-mines}}), with package directory tree hash \nolinkurl{12dc17bb30d9496ff53b8a9059c48ed06e41ae5e} (covering the $25$ \nolinkurl{.lean} modules and package \nolinkurl{README.md}), Lean toolchain \texttt{leanprover/lean4:v4.35.0}, and Mathlib~\texttt{v4.35.0} (revision \nolinkurl{56a005855ea17e0b0958f73ec801ae140b0a1679} recorded in \nolinkurl{lake-manifest.json} at the pinned commit).
+
+\subsection{Package structure and verification audit}\label{sec:audit}
+
+The package consists of $25$ Lean~4 modules totaling $108{,}789$ lines---containing $865$ non-private \texttt{theorem}/\texttt{lemma} declarations ($634$ \texttt{lemma}, $32$ \texttt{@[simp] lemma}, $198$ \texttt{theorem}, and $1$ \texttt{public theorem}), $425$ \texttt{private} \texttt{theorem}/\texttt{lemma} declarations ($423$ \texttt{lemma} and $2$ \texttt{theorem}), and $413$ definitions, structures, and abbreviations ($389$ \texttt{def}, $12$ \texttt{structure}, and $12$ \texttt{abbrev})---organized cleanly into a pure-Mathlib specification module (\nolinkurl{Statement.lean}, $400$ lines), a public entry point (\nolinkurl{Solution.lean}, $123$ lines), and $23$ proof and calibration modules spanning the four proof stages:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \emph{Stage~1 (Horizon geometry, NHEK calibration, model-shell bootstrap, and collar construction)}: \nolinkurl{SectionCalibration.lean}, \nolinkurl{GaussianNullJets.lean}, \nolinkurl{HorizonFoundation.lean}, \nolinkurl{HorizonSectionIsometry.lean}, \nolinkurl{HorizonMeridianAxisymmetry.lean}, \nolinkurl{HorizonIntrinsicAxisymmetry.lean}, \nolinkurl{HorizonNhekCalibration.lean}, \nolinkurl{HorizonSphereDiffeo.lean}, \nolinkurl{HorizonModelShell.lean}, \nolinkurl{HorizonModelCollar.lean}, and \nolinkurl{HorizonCollarConstruction.lean}.
+  \item \emph{Stage~2 (Singular radial Carleman core)}: \nolinkurl{SingularRadialCarleman.lean}.
+  \item \emph{Stages~3--4 (Ionescu--Klainerman wave--transport system, boosted phase frame, and sub-collar closure)}: \nolinkurl{KillingWaveTransport.lean}, \nolinkurl{BoostedCollarBase.lean}, \nolinkurl{BoostedCollarFrame.lean}, \nolinkurl{BoostedCollarMetric.lean}, \nolinkurl{BoostedCollarQuotients.lean}, \nolinkurl{BoostedCollarWaveCoeffs.lean}, \nolinkurl{BoostedCollarGeometry.lean}, \nolinkurl{BoostedCollarClosure.lean}, \nolinkurl{BoostedCollarTransport.lean}, and \nolinkurl{BoostedCollarWaveClosure.lean}.
+  \item \emph{Calibration witness}: \nolinkurl{ExtremalKerrWitness.lean}.
+\end{itemize}
+
+A clean detached-worktree audit at commit \nolinkurl{e7c02a210be88ba1a06b2aa71027ad1eb7e04066} verified:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \texttt{lake build} on \nolinkurl{TruthMines.Results.RotatingDegenerateHawkingRigidity.Solution} and \nolinkurl{ExtremalKerrWitness} completed cleanly ($2{,}905$ build jobs, zero warnings in the package);
+  \item the repository's compiled-environment verifier (\nolinkurl{tools/verify_lean.py --compiled --require-compiled}) passed all $25$ modules in \texttt{lake-compiled} mode, auditing $1{,}083$ compiled kernel-level theorem reports across the $25$ modules (a kernel-environment count distinct from the $1{,}290$ source-level \texttt{theorem}/\texttt{lemma} declarations above) with $0$ disallowed axioms and $0$ errors, and a static scan of all $25$ \nolinkurl{.lean} files found $0$ occurrences of \texttt{sorry}, \texttt{admit}, \texttt{axiom}, \texttt{native\_decide}, \texttt{implemented\_by}, or \texttt{extern} outside comments;
+  \item direct \texttt{\#print axioms} queries on the headline and core stage declarations in Table~\ref{tab:lean-map} (in addition to the full-package compiled axiom audit above) confirmed dependence solely on the three standard Lean axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}; and
+  \item the package imports only its own modules and Mathlib modules ($0$ external non-Mathlib repository imports across all $25$ \nolinkurl{.lean} files).
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\caption{Correspondence between mathematical results in this paper and verified Lean~4 declarations in \nolinkurl{TruthMines/Results/RotatingDegenerateHawkingRigidity/} at commit \nolinkurl{e7c02a210be88ba1a06b2aa71027ad1eb7e04066}.}
+\label{tab:lean-map}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.21\textwidth} >{\raggedright\arraybackslash}p{0.27\textwidth} >{\raggedright\arraybackslash}p{0.47\textwidth} @{}}
+\toprule
+\textbf{Paper reference} & \textbf{Module} & \textbf{Lean~4 declaration (namespace \nolinkurl{TruthMines.Results.RotatingDegenerateHawkingRigidity})} \\
+\midrule
+Theorem~\ref{thm:main-rigidity} & \nolinkurl{Solution} & \nolinkurl{smooth_hawking_rigidity_rotating_mean_degenerate_horizon} \\
+Theorem~\ref{thm:kerr-witness}(a) & \nolinkurl{ExtremalKerrWitness} & \nolinkurl{kerrSchildExtremalKerr_rotating_mean_degenerate_witness}, \nolinkurl{kerrSchildRank1Mat4_det}, \nolinkurl{kerrSchild_secondFundamentalForm_eq_zero}, \nolinkurl{kerrSchild_sectionSurfaceGravity_and_totalIntegral_eq_zero} \\
+Theorem~\ref{thm:kerr-witness}(b) & \nolinkurl{ExtremalKerrWitness} & \nolinkurl{kerrSchildExtremalKerr_hawking_rigidity_conclusion_witness} \\
+Proposition~\ref{prop:raychaudhuri-s1}(a)--(b) & \nolinkurl{HorizonSectionIsometry} & \nolinkurl{horizon_second_fundamental_form_zero}, \nolinkurl{exists_periodic_section_killing_flow} \\
+Section~\ref{sec:reslicing} (meridian) & \nolinkurl{HorizonMeridianAxisymmetry} & \nolinkurl{exists_meridian_axisymmetric_decomposition} \\
+Proposition~\ref{prop:meridian-reslicing}(a)--(b) & \nolinkurl{HorizonIntrinsicAxisymmetry} & \nolinkurl{orbit_integral_sectionSurfaceGravity3_eq_zero}, \nolinkurl{exists_hollands_ishibashi_resliced_section} \\
+Proposition~\ref{prop:nhek-collar} (jets) & \nolinkurl{HorizonNhekCalibration} & \nolinkurl{affineGnc_all_order_axial_jets} \\
+Proposition~\ref{prop:nhek-collar} (model shell) & \nolinkurl{HorizonModelCollar} & \nolinkurl{modelShell_nhek_section_and_meridian_transfer}, \nolinkurl{modelShell_lieDerivZ_radial_and_jets}, \nolinkurl{exists_modelShell_aux_tensor}, \nolinkurl{exists_axisymmetric_modelShellCollar} (bundles sub-collar closure) \\
+Section~\ref{sec:main-proof} (embedded collar) & \nolinkurl{HorizonCollarConstruction} & \nolinkurl{exists_stationary_gnc_collar} \\
+Lemma~\ref{lem:amgm-gain} & \nolinkurl{SingularRadialCarleman} & \nolinkurl{singular_radial_am_gm_gain} \\
+Lemma~\ref{lem:wirtinger} & \nolinkurl{SingularRadialCarleman} & \nolinkurl{wirtinger_poincare_zero_mean_two_pi} \\
+Theorem~\ref{thm:4d-carleman} & \nolinkurl{SingularRadialCarleman} & \nolinkurl{weighted_two_sided_varcoeff_sphere_phase_carleman_4d} \\
+Proposition~\ref{prop:ode-coupled-uc}(a) & \nolinkurl{KillingWaveTransport} & \nolinkurl{weighted_radial_ode_carleman_4d} \\
+Proposition~\ref{prop:ode-coupled-uc}(b) & \nolinkurl{KillingWaveTransport} & \nolinkurl{coupled_varcoeff_sphere_phase_wave_transport_unique_continuation_4d} \\
+Equation~\eqref{eq:penrose-wave} & \nolinkurl{KillingWaveTransport} & \nolinkurl{penrose_einstein_vacuum_riemann_wave_equation} \\
+Lemma~\ref{lem:ik-palatini}(a) & \nolinkurl{KillingWaveTransport} & \nolinkurl{ionescu_klainerman_palatini_cancellation} \\
+Lemma~\ref{lem:ik-palatini}(b) & \nolinkurl{KillingWaveTransport} & \nolinkurl{ionescu_klainerman_modified_curvature_wave_equation}, \nolinkurl{ionescu_klainerman_transport_equations}, \nolinkurl{ionescu_klainerman_first_deriv_transport_equations} \\
+Proposition~\ref{prop:boosted-weyl-avg} & \nolinkurl{BoostedCollarClosure} & \nolinkurl{phaseFrame_weyl_circleAvg_eq_and_l2_bound} \\
+Section~\ref{sec:main-proof} (closure) & \nolinkurl{BoostedCollarWaveClosure} & \nolinkurl{subcollar_killing_of_vacuum_stationary_collar_witness}, \nolinkurl{collar_killing_extension_of_stationary_gnc_collar} \\
+Section~\ref{sec:main-proof} (assembly) & \nolinkurl{KillingWaveTransport} & \nolinkurl{periodicFlow_and_degenerateHorizon_of_subcollar_killing} \\
+\bottomrule
+\end{tabular}
+\end{table}
+\FloatBarrier
+
+\subsection{Statement-parity notes and trust boundary}\label{sec:trust-boundary}
+
+\paragraph{Statement parity.}
+All definitions appearing in Theorem~\ref{thm:main-rigidity} live in the $400$-line pure-Mathlib specification file \nolinkurl{Statement.lean} (importing only nine standard \nolinkurl{Mathlib} calculus, inner-product, matrix, and interval-integral modules), while the explicit Kerr--Schild extremal Kerr metric, domain, flows, and horizon section of Theorem~\ref{thm:kerr-witness} are defined at the top of \nolinkurl{ExtremalKerrWitness.lean}. Specifically:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item Spacetime is modeled on an open domain $\Omega \subseteq \R^4$ (\nolinkurl{Vec4 := EuclideanSpace R (Fin 4)}, with $\R$ in Lean) with coordinate components $g : \R^4 \to M_4(\R)$ (\nolinkurl{Sym2Field4}). As noted in Remark~\ref{rem:scope-fH}, any smooth two-sided stationary collar $\R \times \Stwo \times (-\varepsilon, \varepsilon)$ embeds smoothly as an open subset of $\R \times (\R^3 \setminus \{0\}) \subset \R^4$ without polar coordinate singularities.
+  \item The entry structure \nolinkurl{RotatingMeanDegenerateHorizonData4} contains exactly the $23$ clauses summarized in Definition~\ref{def:entry-data}, and the exit predicates \nolinkurl{IsEffectivePeriodicKillingFlow4} and \nolinkurl{IsDegenerateKillingHorizon4} match Definition~\ref{def:exit-data}(a)--(b) verbatim.
+  \item In \nolinkurl{Statement.lean}, the cross-section $\Sigma_0 = \iota(\Stwo)$ is parameterized globally by a smooth map $\iota : \R^3 \to \R^4$ (\nolinkurl{ContDiff} of order $\infty$ on $\R^3$) restricted to \nolinkurl{unitSphere2} (injective and spacelike on $\Stwo$); in \nolinkurl{ExtremalKerrWitness.lean}, \nolinkurl{kerrSchildSphereEmbed4 a} is linear on $\R^3$ and matches $\iota_{\mathrm{KS}}$ in Theorem~\ref{thm:kerr-witness}.
+  \item The intermediate stage results in Sections~\ref{sec:horizon-collar}--\ref{sec:ik-closure} present the formalized multi-lemma pipelines in mathematical notation (with explicit structure-level hypotheses such as \nolinkurl{VarCoeffSphereWaveCoeffs}, \nolinkurl{C2VarCoeffSpherePhaseWaveProfile4D}, and \nolinkurl{UncutoffVarCoeffSpherePhaseWaveProfile4D} summarized in Definition~\ref{def:varcoeff-pkg} and Proposition~\ref{prop:ode-coupled-uc}); every link in the chain from \nolinkurl{RotatingMeanDegenerateHorizonData4} through \nolinkurl{exists_axisymmetric_modelShellCollar}, \nolinkurl{exists_stationary_gnc_collar}, and \nolinkurl{collar_killing_extension_of_stationary_gnc_collar} to \nolinkurl{Claim.smooth_hawking_rigidity_rotating_mean_degenerate_horizon} is checked end-to-end by the Lean~4 kernel in \nolinkurl{Solution.lean}.
+\end{itemize}
+
+\paragraph{Trust boundary.}
+The Lean~4 kernel certifies that \nolinkurl{smooth_hawking_rigidity_rotating_mean_degenerate_horizon}, \nolinkurl{kerrSchildExtremalKerr_rotating_mean_degenerate_witness}, and \nolinkurl{kerrSchildExtremalKerr_hawking_rigidity_conclusion_witness} follow logically from the three standard Lean axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}) and the definitions in \nolinkurl{Statement.lean}, \nolinkurl{ExtremalKerrWitness.lean}, and Mathlib, with no external proof certificates and no external non-Mathlib repository dependencies. Independent human auditing of the formal specification of Theorem~\ref{thm:main-rigidity} therefore reduces to inspecting the $400$-line file \nolinkurl{Statement.lean} to confirm that its Lorentzian differential-geometric definitions and entry/exit predicates faithfully capture their intended mathematical meanings; auditing Theorem~\ref{thm:kerr-witness} additionally requires inspecting the Kerr--Schild definitions at the top of \nolinkurl{ExtremalKerrWitness.lean}, while auditing intermediate proof summaries or literature comparisons requires consulting the corresponding proof modules and cited papers.
+
+\bibliographystyle{plain}
+{\raggedright\bibliography{references}}
+
+\end{document}

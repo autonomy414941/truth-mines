@@ -910,17 +910,12 @@ private lemma integral_nullPair_trigPoly_eq_zero (r : Fin 11) (A : Mat2) (t : �
   change (∫ x in unitSquare, evalNullPair P (X x) (D₁ x) (D₂ x)) = 0
   rw [hdiff, MeasureTheory.integral_sub hint_H0 hint_H1, hint0, hint1, sub_self]
 
-private lemma integral_sum_nullGen_trigPoly_eq_zero (α γ : ℝ) (A : Mat2) (t : ℝ)
+private lemma integral_sum_nullPair_trigPoly_eq_zero (coeff : Fin 11 → ℝ) (A : Mat2) (t : ℝ)
     (L : List TrigMode2D) :
-    (∫ x in unitSquare, ∑ j : Fin 7, certMultiplier α γ j *
-      nullGen j (A + jacTrigPoly t L x) (d0JacTrigPoly t L x) (d1JacTrigPoly t L x)) = 0 := by
-  have hrewrite : (fun x => ∑ j : Fin 7, certMultiplier α γ j *
-      nullGen j (A + jacTrigPoly t L x) (d0JacTrigPoly t L x) (d1JacTrigPoly t L x)) =
-      fun x => ∑ r : Fin 11, pairCoeff α γ r *
-        evalNullPair (anisoNullPair r)
-          (A + jacTrigPoly t L x) (d0JacTrigPoly t L x) (d1JacTrigPoly t L x) := by
-    ext x; exact sum_nullGen_eq_sum_nullPair α γ _ _ _
-  rw [hrewrite, MeasureTheory.integral_finsetSum]
+    (∫ x in unitSquare, ∑ r : Fin 11, coeff r *
+      evalNullPair (anisoNullPair r)
+        (A + jacTrigPoly t L x) (d0JacTrigPoly t L x) (d1JacTrigPoly t L x)) = 0 := by
+  rw [MeasureTheory.integral_finsetSum]
   · refine Finset.sum_eq_zero fun r _ => ?_
     rw [MeasureTheory.integral_const_mul, integral_nullPair_trigPoly_eq_zero, mul_zero]
   · intro r _
@@ -930,7 +925,7 @@ private lemma integral_sum_nullGen_trigPoly_eq_zero (α γ : ℝ) (A : Mat2) (t 
       continuous_mat_of_entries fun i j => (continuous_trigPoly_entries t L i j).2.1
     have hD2 : Continuous (d1JacTrigPoly t L) :=
       continuous_mat_of_entries fun i j => (continuous_trigPoly_entries t L i j).2.2.1
-    have hcont : Continuous (fun x => pairCoeff α γ r * evalNullPair (anisoNullPair r)
+    have hcont : Continuous (fun x => coeff r * evalNullPair (anisoNullPair r)
         (A + jacTrigPoly t L x) (d0JacTrigPoly t L x) (d1JacTrigPoly t L x)) :=
       continuous_const.mul
         ((((continuous_nullPair_dΦ r).comp (hX.prodMk hD1)).mul
@@ -940,21 +935,27 @@ private lemma integral_sum_nullGen_trigPoly_eq_zero (α γ : ℝ) (A : Mat2) (t 
     exact (hcont.continuousOn.integrableOn_compact isCompact_closedUnitSquare).mono_set
       unitSquare_subset_closedUnitSquare
 
-private def trigIntegrand (α γ : ℝ) (A : Mat2) (L : List TrigMode2D) (t : ℝ)
+private def genTrigIntegrand (f : Mat2 → ℝ) (A : Mat2) (L : List TrigMode2D) (t : ℝ)
     (x : Fin 2 → ℝ) : ℝ :=
-  anisoDM α γ (A + jacTrigPoly t L x)
+  f (A + jacTrigPoly t L x)
 
-private def trigIntegrandDeriv (α γ : ℝ) (A : Mat2) (L : List TrigMode2D) (t : ℝ)
+private def genTrigIntegrandDeriv (df : Mat2 → Mat2 → ℝ) (A : Mat2) (L : List TrigMode2D) (t : ℝ)
     (x : Fin 2 → ℝ) : ℝ :=
-  anisoDMDeriv α γ (A + jacTrigPoly t L x) (d00JacTrigPoly t L x + d11JacTrigPoly t L x)
+  df (A + jacTrigPoly t L x) (d00JacTrigPoly t L x + d11JacTrigPoly t L x)
 
-private def trigEnergy (α γ : ℝ) (A : Mat2) (L : List TrigMode2D) (t : ℝ) : ℝ :=
-  ∫ x in unitSquare, trigIntegrand α γ A L t x
+private def genTrigEnergy (f : Mat2 → ℝ) (A : Mat2) (L : List TrigMode2D) (t : ℝ) : ℝ :=
+  ∫ x in unitSquare, genTrigIntegrand f A L t x
 
-private lemma hasDerivAt_trigEnergy
-    (α γ : ℝ) (A : Mat2) (L : List TrigMode2D) (t₀ : ℝ) :
-    HasDerivAt (trigEnergy α γ A L)
-      (∫ x in unitSquare, trigIntegrandDeriv α γ A L t₀ x) t₀ := by
+private lemma hasDerivAt_genTrigEnergy
+    {f : Mat2 → ℝ} {df : Mat2 → Mat2 → ℝ}
+    (hf_cont : Continuous f)
+    (hdf_cont : Continuous (fun p : Mat2 × Mat2 => df p.1 p.2))
+    (hdf_chain : ∀ {Y : ℝ → Mat2} {V : Mat2} {s₀ : ℝ},
+      (∀ i j : Fin 2, HasDerivAt (fun s => Y s i j) (V i j) s₀) →
+        HasDerivAt (fun s => f (Y s)) (df (Y s₀) V) s₀)
+    (A : Mat2) (L : List TrigMode2D) (t₀ : ℝ) :
+    HasDerivAt (genTrigEnergy f A L)
+      (∫ x in unitSquare, genTrigIntegrandDeriv df A L t₀ x) t₀ := by
   have hJ_joint : Continuous (fun p : ℝ × (Fin 2 → ℝ) => A + jacTrigPoly p.1 L p.2) := by
     refine continuous_const.add (continuous_mat_of_entries fun i j => ?_)
     simp only [jacTrigPoly, sumMatModes_apply]
@@ -988,40 +989,47 @@ private lemma hasDerivAt_trigEnergy
         continuous_const).mul continuous_const).mul
         ((continuous_const.mul (Real.continuous_cos.comp hp)).add
           (continuous_const.mul (Real.continuous_sin.comp hp)))
-  have hF'_joint : Continuous (fun p : ℝ × (Fin 2 → ℝ) => trigIntegrandDeriv α γ A L p.1 p.2) :=
-    continuous_comp2 (continuous_anisoDMDeriv α γ) hJ_joint hLap_joint
-  have hF_cont : ∀ t : ℝ, Continuous (trigIntegrand α γ A L t) := fun t =>
-    (continuous_anisoDM α γ).comp (continuous_const.add
+  have hF'_joint : Continuous (fun p : ℝ × (Fin 2 → ℝ) => genTrigIntegrandDeriv df A L p.1 p.2) :=
+    continuous_comp2 hdf_cont hJ_joint hLap_joint
+  have hF_cont : ∀ t : ℝ, Continuous (genTrigIntegrand f A L t) := fun t =>
+    hf_cont.comp (continuous_const.add
       (continuous_mat_of_entries fun i j => (continuous_trigPoly_entries t L i j).1))
-  have hF'_cont : ∀ t : ℝ, Continuous (trigIntegrandDeriv α γ A L t) := fun t =>
+  have hF'_cont : ∀ t : ℝ, Continuous (genTrigIntegrandDeriv df A L t) := fun t =>
     continuous_comp2 hF'_joint continuous_const continuous_id
   have hs_nhds : Set.Icc (t₀ - 1) (t₀ + 1) ∈ 𝓝 t₀ := Icc_mem_nhds (by linarith) (by linarith)
   obtain ⟨B, hB⟩ := (isCompact_Icc.prod isCompact_closedUnitSquare).exists_bound_of_continuousOn
-    (f := fun p : ℝ × (Fin 2 → ℝ) => trigIntegrandDeriv α γ A L p.1 p.2) hF'_joint.continuousOn
+    (f := fun p : ℝ × (Fin 2 → ℝ) => genTrigIntegrandDeriv df A L p.1 p.2) hF'_joint.continuousOn
   have hbound : ∀ᵐ x ∂(volume.restrict unitSquare),
-      ∀ t ∈ Set.Icc (t₀ - 1) (t₀ + 1), ‖trigIntegrandDeriv α γ A L t x‖ ≤ B := by
+      ∀ t ∈ Set.Icc (t₀ - 1) (t₀ + 1), ‖genTrigIntegrandDeriv df A L t x‖ ≤ B := by
     have hmeas_sq : MeasurableSet unitSquare := MeasurableSet.univ_pi fun _ => measurableSet_Ioo
     rw [ae_restrict_iff' hmeas_sq]
     exact Eventually.of_forall fun x hx t ht =>
       hB (t, x) ⟨ht, unitSquare_subset_closedUnitSquare hx⟩
   have hdiff_pt : ∀ᵐ x ∂(volume.restrict unitSquare),
       ∀ t ∈ Set.Icc (t₀ - 1) (t₀ + 1),
-        HasDerivAt (fun s => trigIntegrand α γ A L s x) (trigIntegrandDeriv α γ A L t x) t :=
+        HasDerivAt (fun s => genTrigIntegrand f A L s x) (genTrigIntegrandDeriv df A L t x) t :=
     Eventually.of_forall fun x t _ =>
-      hasDerivAt_anisoDM α γ fun i j =>
-        (hasDerivAt_jacTrigPoly_t t L x i j).const_add (A i j)
-  have hF0_int : Integrable (trigIntegrand α γ A L t₀) (volume.restrict unitSquare) :=
+      hdf_chain fun i j => (hasDerivAt_jacTrigPoly_t t L x i j).const_add (A i j)
+  have hF0_int : Integrable (genTrigIntegrand f A L t₀) (volume.restrict unitSquare) :=
     ((hF_cont t₀).continuousOn.integrableOn_compact isCompact_closedUnitSquare).mono_set
       unitSquare_subset_closedUnitSquare
   exact (hasDerivAt_integral_of_dominated_loc_of_deriv_le hs_nhds
     (Eventually.of_forall fun t => (hF_cont t).aestronglyMeasurable)
     hF0_int (hF'_cont t₀).aestronglyMeasurable hbound (integrable_const B) hdiff_pt).2
 
-private lemma integral_trigIntegrandDeriv_nonpos
-    {α γ : ℝ} (hα0 : 0 ≤ α) (hα1 : α ≤ 1)
-    (hbd : 3 * γ ^ 2 + 2 * α * γ + 4 * α - 4 ≤ 0)
+private lemma integral_genTrigIntegrandDeriv_nonpos
+    {df hfq : Mat2 → Mat2 → ℝ} (coeff : Fin 11 → ℝ)
+    (hdf_cont : Continuous (fun p : Mat2 × Mat2 => df p.1 p.2))
+    (hdf_add : ∀ X V₁ V₂ : Mat2, df X (V₁ + V₂) = df X V₁ + df X V₂)
+    (hhfq_cont : Continuous (fun p : Mat2 × Mat2 => hfq p.1 p.2))
+    (hdf_self : ∀ {Y W : ℝ → Mat2} {W' : Mat2} {s₀ : ℝ},
+      (∀ i j : Fin 2, HasDerivAt (fun s => Y s i j) (W s₀ i j) s₀) →
+      (∀ i j : Fin 2, HasDerivAt (fun s => W s i j) (W' i j) s₀) →
+        HasDerivAt (fun s => df (Y s) (W s)) (hfq (Y s₀) (W s₀) + df (Y s₀) W') s₀)
+    (hcal : ∀ X D₁ D₂ : Mat2, IsCurlFreeJet D₁ D₂ →
+      0 ≤ hfq X D₁ + hfq X D₂ + ∑ r : Fin 11, coeff r * evalNullPair (anisoNullPair r) X D₁ D₂)
     (A : Mat2) (L : List TrigMode2D) (t₀ : ℝ) :
-    (∫ x in unitSquare, trigIntegrandDeriv α γ A L t₀ x) ≤ 0 := by
+    (∫ x in unitSquare, genTrigIntegrandDeriv df A L t₀ x) ≤ 0 := by
   let X : (Fin 2 → ℝ) → Mat2 := fun x => A + jacTrigPoly t₀ L x
   let D₁ : (Fin 2 → ℝ) → Mat2 := d0JacTrigPoly t₀ L
   let D₂ : (Fin 2 → ℝ) → Mat2 := d1JacTrigPoly t₀ L
@@ -1037,42 +1045,35 @@ private lemma integral_trigIntegrandDeriv_nonpos
     continuous_mat_of_entries fun i j => (continuous_trigPoly_entries t₀ L i j).2.2.2.1
   have hD22_c : Continuous D₂₂ :=
     continuous_mat_of_entries fun i j => (continuous_trigPoly_entries t₀ L i j).2.2.2.2.1
-  let G₀ : (Fin 2 → ℝ) → ℝ := fun x => anisoDMDeriv α γ (X x) (D₁ x)
-  let G₀' : (Fin 2 → ℝ) → ℝ := fun x =>
-    anisoDMHessQuad α γ (X x) (D₁ x) + anisoDMDeriv α γ (X x) (D₁₁ x)
-  let G₁ : (Fin 2 → ℝ) → ℝ := fun x => anisoDMDeriv α γ (X x) (D₂ x)
-  let G₁' : (Fin 2 → ℝ) → ℝ := fun x =>
-    anisoDMHessQuad α γ (X x) (D₂ x) + anisoDMDeriv α γ (X x) (D₂₂ x)
+  let G₀ : (Fin 2 → ℝ) → ℝ := fun x => df (X x) (D₁ x)
+  let G₀' : (Fin 2 → ℝ) → ℝ := fun x => hfq (X x) (D₁ x) + df (X x) (D₁₁ x)
+  let G₁ : (Fin 2 → ℝ) → ℝ := fun x => df (X x) (D₂ x)
+  let G₁' : (Fin 2 → ℝ) → ℝ := fun x => hfq (X x) (D₂ x) + df (X x) (D₂₂ x)
   have hG0'_c : Continuous G₀' :=
-    (continuous_comp2 (continuous_anisoDMHessQuad α γ) hX_c hD1_c).add
-      (continuous_comp2 (continuous_anisoDMDeriv α γ) hX_c hD11_c)
+    (continuous_comp2 hhfq_cont hX_c hD1_c).add (continuous_comp2 hdf_cont hX_c hD11_c)
   have hG1'_c : Continuous G₁' :=
-    (continuous_comp2 (continuous_anisoDMHessQuad α γ) hX_c hD2_c).add
-      (continuous_comp2 (continuous_anisoDMDeriv α γ) hX_c hD22_c)
+    (continuous_comp2 hhfq_cont hX_c hD2_c).add (continuous_comp2 hdf_cont hX_c hD22_c)
   have hintG0 : (∫ x in unitSquare, G₀' x) = 0 := by
     refine integral_partial0_eq_zero G₀ G₀' hG0'_c (fun x₀ x₁ => ?_) (fun x₁ => ?_)
-    · exact hasDerivAt_anisoDMDeriv_self α γ
+    · exact hdf_self
         (fun i j => (hasDerivAt_trigPoly_x0 t₀ L x₀ x₁ i j).1.const_add (A i j))
         (fun i j => (hasDerivAt_trigPoly_x0 t₀ L x₀ x₁ i j).2.1)
     · obtain ⟨hJ, h1, _⟩ := trigPoly_per0 t₀ L x₁
       dsimp only [G₀, X, D₁]; rw [hJ, h1]
   have hintG1 : (∫ x in unitSquare, G₁' x) = 0 := by
     refine integral_partial1_eq_zero G₁ G₁' hG1'_c (fun x₀ x₁ => ?_) (fun x₀ => ?_)
-    · exact hasDerivAt_anisoDMDeriv_self α γ
+    · exact hdf_self
         (fun i j => (hasDerivAt_trigPoly_x1 t₀ L x₀ x₁ i j).1.const_add (A i j))
         (fun i j => (hasDerivAt_trigPoly_x1 t₀ L x₀ x₁ i j).2.1)
     · obtain ⟨hJ, _, h2⟩ := trigPoly_per1 t₀ L x₀
       dsimp only [G₁, X, D₂]; rw [hJ, h2]
-  let Diss : (Fin 2 → ℝ) → ℝ := fun x =>
-    anisoDMHessQuad α γ (X x) (D₁ x) + anisoDMHessQuad α γ (X x) (D₂ x)
+  let Diss : (Fin 2 → ℝ) → ℝ := fun x => hfq (X x) (D₁ x) + hfq (X x) (D₂ x)
   have hDiss_c : Continuous Diss :=
-    (continuous_comp2 (continuous_anisoDMHessQuad α γ) hX_c hD1_c).add
-      (continuous_comp2 (continuous_anisoDMHessQuad α γ) hX_c hD2_c)
-  have hF'_eq : trigIntegrandDeriv α γ A L t₀ = fun x => G₀' x + G₁' x - Diss x := by
+    (continuous_comp2 hhfq_cont hX_c hD1_c).add (continuous_comp2 hhfq_cont hX_c hD2_c)
+  have hF'_eq : genTrigIntegrandDeriv df A L t₀ = fun x => G₀' x + G₁' x - Diss x := by
     ext x
-    simp only [trigIntegrandDeriv, G₀', G₁', Diss, X, D₁, D₂, D₁₁, D₂₂,
-      anisoDMDeriv, anisoQuadBilin, detBilin,
-      divTrace, curlSkew, shearDiag, shearOff, Matrix.add_apply]
+    dsimp only [genTrigIntegrandDeriv, G₀', G₁', Diss, X, D₁, D₂, D₁₁, D₂₂]
+    rw [hdf_add]
     ring
   have hint_G0 : IntegrableOn G₀' unitSquare volume :=
     (hG0'_c.continuousOn.integrableOn_compact isCompact_closedUnitSquare).mono_set
@@ -1083,52 +1084,59 @@ private lemma integral_trigIntegrandDeriv_nonpos
   have hint_Diss : IntegrableOn Diss unitSquare volume :=
     (hDiss_c.continuousOn.integrableOn_compact isCompact_closedUnitSquare).mono_set
       unitSquare_subset_closedUnitSquare
-  have hE'_eq : (∫ x in unitSquare, trigIntegrandDeriv α γ A L t₀ x) =
+  have hE'_eq : (∫ x in unitSquare, genTrigIntegrandDeriv df A L t₀ x) =
       -(∫ x in unitSquare, Diss x) := by
     have hint_G01 : IntegrableOn (fun x => G₀' x + G₁' x) unitSquare volume :=
       hint_G0.add hint_G1
     rw [hF'_eq, MeasureTheory.integral_sub hint_G01 hint_Diss,
       MeasureTheory.integral_add hint_G0 hint_G1, hintG0, hintG1]
     ring
-  have hNull0 := integral_sum_nullGen_trigPoly_eq_zero α γ A t₀ L
-  have hNull_c : Continuous (fun x => ∑ j : Fin 7,
-      certMultiplier α γ j * nullGen j (X x) (D₁ x) (D₂ x)) := by
-    have hrw : (fun x => ∑ j : Fin 7, certMultiplier α γ j * nullGen j (X x) (D₁ x) (D₂ x)) =
-        fun x => ∑ r : Fin 11, pairCoeff α γ r *
-          evalNullPair (anisoNullPair r) (X x) (D₁ x) (D₂ x) := by
-      ext x; exact sum_nullGen_eq_sum_nullPair α γ _ _ _
-    rw [hrw]
-    refine continuous_finsetSum _ fun r _ => continuous_const.mul
+  have hNull0 := integral_sum_nullPair_trigPoly_eq_zero coeff A t₀ L
+  have hNull_c : Continuous (fun x => ∑ r : Fin 11,
+      coeff r * evalNullPair (anisoNullPair r) (X x) (D₁ x) (D₂ x)) :=
+    continuous_finsetSum _ fun r _ => continuous_const.mul
       ((((continuous_nullPair_dΦ r).comp (hX_c.prodMk hD1_c)).mul
         ((continuous_nullPair_dΨ r).comp (hX_c.prodMk hD2_c))).sub
        (((continuous_nullPair_dΦ r).comp (hX_c.prodMk hD2_c)).mul
         ((continuous_nullPair_dΨ r).comp (hX_c.prodMk hD1_c))))
   have hint_Null : IntegrableOn
-      (fun x => ∑ j : Fin 7, certMultiplier α γ j * nullGen j (X x) (D₁ x) (D₂ x))
+      (fun x => ∑ r : Fin 11, coeff r * evalNullPair (anisoNullPair r) (X x) (D₁ x) (D₂ x))
       unitSquare volume :=
     (hNull_c.continuousOn.integrableOn_compact isCompact_closedUnitSquare).mono_set
       unitSquare_subset_closedUnitSquare
   have hCal_nn : 0 ≤ ∫ x in unitSquare,
-      (Diss x + ∑ j : Fin 7, certMultiplier α γ j * nullGen j (X x) (D₁ x) (D₂ x)) := by
+      (Diss x + ∑ r : Fin 11, coeff r * evalNullPair (anisoNullPair r) (X x) (D₁ x) (D₂ x)) := by
     refine MeasureTheory.setIntegral_nonneg
       (MeasurableSet.univ_pi fun _ => measurableSet_Ioo) fun x _ => ?_
-    exact pointwise_calibrated_dissipation_nonneg hα0 hα1 hbd (X x) (D₁ x) (D₂ x)
-      (isCurlFreeJet_trigPoly t₀ L x)
+    exact hcal (X x) (D₁ x) (D₂ x) (isCurlFreeJet_trigPoly t₀ L x)
   rw [MeasureTheory.integral_add hint_Diss hint_Null, hNull0, add_zero] at hCal_nn
   linarith
 
-private lemma trigEnergy_le_zero
-    {α γ : ℝ} (hα0 : 0 ≤ α) (hα1 : α ≤ 1)
-    (hbd : 3 * γ ^ 2 + 2 * α * γ + 4 * α - 4 ≤ 0)
+private lemma genTrigEnergy_le_zero
+    {f : Mat2 → ℝ} {df hfq : Mat2 → Mat2 → ℝ} (coeff : Fin 11 → ℝ)
+    (hf_cont : Continuous f)
+    (hdf_cont : Continuous (fun p : Mat2 × Mat2 => df p.1 p.2))
+    (hdf_add : ∀ X V₁ V₂ : Mat2, df X (V₁ + V₂) = df X V₁ + df X V₂)
+    (hdf_chain : ∀ {Y : ℝ → Mat2} {V : Mat2} {s₀ : ℝ},
+      (∀ i j : Fin 2, HasDerivAt (fun s => Y s i j) (V i j) s₀) →
+        HasDerivAt (fun s => f (Y s)) (df (Y s₀) V) s₀)
+    (hhfq_cont : Continuous (fun p : Mat2 × Mat2 => hfq p.1 p.2))
+    (hdf_self : ∀ {Y W : ℝ → Mat2} {W' : Mat2} {s₀ : ℝ},
+      (∀ i j : Fin 2, HasDerivAt (fun s => Y s i j) (W s₀ i j) s₀) →
+      (∀ i j : Fin 2, HasDerivAt (fun s => W s i j) (W' i j) s₀) →
+        HasDerivAt (fun s => df (Y s) (W s)) (hfq (Y s₀) (W s₀) + df (Y s₀) W') s₀)
+    (hcal : ∀ X D₁ D₂ : Mat2, IsCurlFreeJet D₁ D₂ →
+      0 ≤ hfq X D₁ + hfq X D₂ + ∑ r : Fin 11, coeff r * evalNullPair (anisoNullPair r) X D₁ D₂)
     (A : Mat2) (L : List TrigMode2D) {T : ℝ} (hT : 0 ≤ T) :
-    trigEnergy α γ A L T ≤ trigEnergy α γ A L 0 := by
-  have hdiff : Differentiable ℝ (trigEnergy α γ A L) := fun t =>
-    (hasDerivAt_trigEnergy α γ A L t).differentiableAt
-  have hanti : AntitoneOn (trigEnergy α γ A L) (Set.Icc 0 T) :=
+    genTrigEnergy f A L T ≤ genTrigEnergy f A L 0 := by
+  have hdiff : Differentiable ℝ (genTrigEnergy f A L) := fun t =>
+    (hasDerivAt_genTrigEnergy hf_cont hdf_cont hdf_chain A L t).differentiableAt
+  have hanti : AntitoneOn (genTrigEnergy f A L) (Set.Icc 0 T) :=
     antitoneOn_of_deriv_nonpos (convex_Icc 0 T) hdiff.continuous.continuousOn
       hdiff.differentiableOn fun t _ => by
-        rw [(hasDerivAt_trigEnergy α γ A L t).deriv]
-        exact integral_trigIntegrandDeriv_nonpos hα0 hα1 hbd A L t
+        rw [(hasDerivAt_genTrigEnergy hf_cont hdf_cont hdf_chain A L t).deriv]
+        exact integral_genTrigIntegrandDeriv_nonpos coeff hdf_cont hdf_add hhfq_cont
+          hdf_self hcal A L t
   exact hanti ⟨le_refl 0, hT⟩ ⟨hT, le_refl T⟩ hT
 
 private def matToVec4 (M : Mat2) : Fin 4 → ℝ :=
@@ -1157,17 +1165,18 @@ private lemma continuous_vec4ToMat : Continuous vec4ToMat := by
   · simpa [vec4ToMat] using continuous_apply (2 : Fin 4)
   · simpa [vec4ToMat] using continuous_apply (3 : Fin 4)
 
-private lemma tendsto_unitSquare_anisoDM_of_unif {ι : Type*} {l : Filter ι}
-    (α γ : ℝ) (A : Mat2) {J : (Fin 2 → ℝ) → Mat2} {Jk : ι → (Fin 2 → ℝ) → Mat2}
+private lemma tendsto_unitSquare_of_unif {ι : Type*} {l : Filter ι}
+    {f : Mat2 → ℝ} (hf_cont : Continuous f) (A : Mat2)
+    {J : (Fin 2 → ℝ) → Mat2} {Jk : ι → (Fin 2 → ℝ) → Mat2}
     (hJ_cont : Continuous J) (hJk_cont : ∀ k, Continuous (Jk k))
     (hunif : ∀ δ > 0, ∀ᶠ k in l, ∀ x ∈ closedUnitSquare, ∀ i j : Fin 2,
       |Jk k x i j - J x i j| ≤ δ) :
-    Tendsto (fun k => ∫ x in unitSquare, anisoDM α γ (A + Jk k x)) l
-      (𝓝 (∫ x in unitSquare, anisoDM α γ (A + J x))) := by
+    Tendsto (fun k => ∫ x in unitSquare, f (A + Jk k x)) l
+      (𝓝 (∫ x in unitSquare, f (A + J x))) := by
   rw [Metric.tendsto_nhds]
   intro ε hε
-  let F4 : (Fin 4 → ℝ) → ℝ := fun v => anisoDM α γ (vec4ToMat v)
-  have hF4_c : Continuous F4 := (continuous_anisoDM α γ).comp continuous_vec4ToMat
+  let F4 : (Fin 4 → ℝ) → ℝ := fun v => f (vec4ToMat v)
+  have hF4_c : Continuous F4 := hf_cont.comp continuous_vec4ToMat
   obtain ⟨R, hR⟩ := isCompact_closedUnitSquare.exists_bound_of_continuousOn
     (continuous_matToVec4.comp (continuous_const.add hJ_cont)).continuousOn
   have hK : IsCompact (Metric.closedBall (0 : Fin 4 → ℝ) (|R| + 2)) :=
@@ -1179,7 +1188,7 @@ private lemma tendsto_unitSquare_anisoDM_of_unif {ι : Type*} {l : Filter ι}
   have hδ_pos : 0 < δ := lt_min (half_pos hδ₀_pos) zero_lt_one
   filter_upwards [hunif δ hδ_pos] with k hk
   have hpt : ∀ x ∈ unitSquare,
-      ‖anisoDM α γ (A + Jk k x) - anisoDM α γ (A + J x)‖ ≤ ε / 2 := by
+      ‖f (A + Jk k x) - f (A + J x)‖ ≤ ε / 2 := by
     intro x hx
     have hxc : x ∈ closedUnitSquare := unitSquare_subset_closedUnitSquare hx
     have hdist_le : dist (matToVec4 (A + Jk k x)) (matToVec4 (A + J x)) ≤ δ := by
@@ -1211,14 +1220,14 @@ private lemma tendsto_unitSquare_anisoDM_of_unif {ι : Type*} {l : Filter ι}
     rw [vec4ToMat_matToVec4, vec4ToMat_matToVec4, Real.dist_eq] at hd_f
     rw [Real.norm_eq_abs]
     exact le_of_lt hd_f
-  have hint_k : IntegrableOn (fun x => anisoDM α γ (A + Jk k x)) unitSquare volume :=
-    (((continuous_anisoDM α γ).comp (continuous_const.add (hJk_cont k))).continuousOn.integrableOn_compact
+  have hint_k : IntegrableOn (fun x => f (A + Jk k x)) unitSquare volume :=
+    ((hf_cont.comp (continuous_const.add (hJk_cont k))).continuousOn.integrableOn_compact
       isCompact_closedUnitSquare).mono_set unitSquare_subset_closedUnitSquare
-  have hint_0 : IntegrableOn (fun x => anisoDM α γ (A + J x)) unitSquare volume :=
-    (((continuous_anisoDM α γ).comp (continuous_const.add hJ_cont)).continuousOn.integrableOn_compact
+  have hint_0 : IntegrableOn (fun x => f (A + J x)) unitSquare volume :=
+    ((hf_cont.comp (continuous_const.add hJ_cont)).continuousOn.integrableOn_compact
       isCompact_closedUnitSquare).mono_set unitSquare_subset_closedUnitSquare
   rw [Real.dist_eq, ← MeasureTheory.integral_sub hint_k hint_0, ← Real.norm_eq_abs]
-  have hnorm_le : ‖∫ x in unitSquare, (anisoDM α γ (A + Jk k x) - anisoDM α γ (A + J x))‖ ≤
+  have hnorm_le : ‖∫ x in unitSquare, (f (A + Jk k x) - f (A + J x))‖ ≤
       (ε / 2) * (volume unitSquare).toReal := by
     have hr := MeasureTheory.norm_setIntegral_le_of_norm_le_const
       volume_unitSquare_ne_top.lt_top hpt
@@ -1273,11 +1282,23 @@ private lemma mode_bound_exp_decay (M : TrigMode2D) {t : ℝ} (ht : 0 ≤ t)
           exact mul_le_mul h1 htrig_le (abs_nonneg _) (by positivity)
       _ = (|modeFreq M j| * (|M.b i| + |M.a i|)) * Real.exp (-(4 * Real.pi ^ 2) * t) := by ring
 
-private lemma anisoDM_le_trigEnergy_zero
-    {α γ : ℝ} (hα0 : 0 ≤ α) (hα1 : α ≤ 1)
-    (hbd : 3 * γ ^ 2 + 2 * α * γ + 4 * α - 4 ≤ 0)
+private lemma le_genTrigEnergy_zero
+    {f : Mat2 → ℝ} {df hfq : Mat2 → Mat2 → ℝ} (coeff : Fin 11 → ℝ)
+    (hf_cont : Continuous f)
+    (hdf_cont : Continuous (fun p : Mat2 × Mat2 => df p.1 p.2))
+    (hdf_add : ∀ X V₁ V₂ : Mat2, df X (V₁ + V₂) = df X V₁ + df X V₂)
+    (hdf_chain : ∀ {Y : ℝ → Mat2} {V : Mat2} {s₀ : ℝ},
+      (∀ i j : Fin 2, HasDerivAt (fun s => Y s i j) (V i j) s₀) →
+        HasDerivAt (fun s => f (Y s)) (df (Y s₀) V) s₀)
+    (hhfq_cont : Continuous (fun p : Mat2 × Mat2 => hfq p.1 p.2))
+    (hdf_self : ∀ {Y W : ℝ → Mat2} {W' : Mat2} {s₀ : ℝ},
+      (∀ i j : Fin 2, HasDerivAt (fun s => Y s i j) (W s₀ i j) s₀) →
+      (∀ i j : Fin 2, HasDerivAt (fun s => W s i j) (W' i j) s₀) →
+        HasDerivAt (fun s => df (Y s) (W s)) (hfq (Y s₀) (W s₀) + df (Y s₀) W') s₀)
+    (hcal : ∀ X D₁ D₂ : Mat2, IsCurlFreeJet D₁ D₂ →
+      0 ≤ hfq X D₁ + hfq X D₂ + ∑ r : Fin 11, coeff r * evalNullPair (anisoNullPair r) X D₁ D₂)
     (A : Mat2) (L : List TrigMode2D) :
-    anisoDM α γ A ≤ trigEnergy α γ A L 0 := by
+    f A ≤ genTrigEnergy f A L 0 := by
   let C : ℝ := (L.map (fun M =>
     (|modeFreq M 0| + |modeFreq M 1|) * (|M.b 0| + |M.a 0| + |M.b 1| + |M.a 1|))).sum
   have hbound_L : ∀ {t : ℝ}, 0 ≤ t → ∀ x : Fin 2 → ℝ, ∀ i j : Fin 2,
@@ -1356,16 +1377,17 @@ private lemma anisoDM_le_trigEnergy_zero
     rw [Real.dist_eq, sub_zero] at hn
     simp only [Matrix.zero_apply, sub_zero]
     exact (hbound_L (Nat.cast_nonneg n) x i j).trans ((le_abs_self _).trans hn.le)
-  have htendE : Tendsto (fun n : ℕ => trigEnergy α γ A L (n : ℝ)) atTop
-      (𝓝 (∫ x in unitSquare, anisoDM α γ (A + 0))) :=
-    tendsto_unitSquare_anisoDM_of_unif α γ A continuous_const
+  have htendE : Tendsto (fun n : ℕ => genTrigEnergy f A L (n : ℝ)) atTop
+      (𝓝 (∫ x in unitSquare, f (A + 0))) :=
+    tendsto_unitSquare_of_unif hf_cont A continuous_const
       (fun n => continuous_mat_of_entries fun i j => (continuous_trigPoly_entries (n : ℝ) L i j).1)
       hunif
-  have hconst_int : (∫ x in unitSquare, anisoDM α γ (A + 0)) = anisoDM α γ A := by
+  have hconst_int : (∫ x in unitSquare, f (A + 0)) = f A := by
     simp [add_zero, Measure.real, volume_unitSquare_toReal]
   rw [hconst_int] at htendE
   exact le_of_tendsto htendE (Eventually.of_forall fun n =>
-    trigEnergy_le_zero hα0 hα1 hbd A L (Nat.cast_nonneg n))
+    genTrigEnergy_le_zero coeff hf_cont hdf_cont hdf_add hdf_chain hhfq_cont hdf_self hcal
+      A L (Nat.cast_nonneg n))
 
 /-! ### 4. Cosine-power trigonometric convolution and uniform `C¹` Jacobian approximation -/
 
@@ -2512,20 +2534,56 @@ private lemma tendsto_unif_jacTrigPoly_convTrigModes {φ : (Fin 2 → ℝ) → (
   · exact h10 x hx
   · exact h11 x hx
 
-private lemma threshold_imp_quasiconvex_nonneg
-    {α γ : ℝ} (hα0 : 0 ≤ α) (hα1 : α ≤ 1)
-    (hbd : 3 * γ ^ 2 + 2 * α * γ + 4 * α - 4 ≤ 0) :
-    Quasiconvex (anisoDM α γ) := by
+/-- General periodic heat-flow and null-Lagrangian calibration bridge to Morrey quasiconvexity on
+`ℝ^{2×2}`: any continuous integrand `f : Mat2 → ℝ` with continuous first and second directional
+derivatives `df, hfq` whose heat-flow dissipation `hfq X D₁ + hfq X D₂` is nonnegative on curl-free
+1-jets modulo a linear combination of the 11 cubic-linear Jacobian null Lagrangians `anisoNullPair`
+is Morrey quasiconvex on `ℝ^{2×2}`. -/
+theorem quasiconvex_of_anisoNullPair_heatFlow
+    {f : Mat2 → ℝ} {df hfq : Mat2 → Mat2 → ℝ} (coeff : Fin 11 → ℝ)
+    (hf_cont : Continuous f)
+    (hdf_cont : Continuous (fun p : Mat2 × Mat2 => df p.1 p.2))
+    (hdf_add : ∀ X V₁ V₂ : Mat2, df X (V₁ + V₂) = df X V₁ + df X V₂)
+    (hdf_chain : ∀ {Y : ℝ → Mat2} {V : Mat2} {s₀ : ℝ},
+      (∀ i j : Fin 2, HasDerivAt (fun s => Y s i j) (V i j) s₀) →
+        HasDerivAt (fun s => f (Y s)) (df (Y s₀) V) s₀)
+    (hhfq_cont : Continuous (fun p : Mat2 × Mat2 => hfq p.1 p.2))
+    (hdf_self : ∀ {Y W : ℝ → Mat2} {W' : Mat2} {s₀ : ℝ},
+      (∀ i j : Fin 2, HasDerivAt (fun s => Y s i j) (W s₀ i j) s₀) →
+      (∀ i j : Fin 2, HasDerivAt (fun s => W s i j) (W' i j) s₀) →
+        HasDerivAt (fun s => df (Y s) (W s)) (hfq (Y s₀) (W s₀) + df (Y s₀) W') s₀)
+    (hcal : ∀ X D₁ D₂ : Mat2, IsCurlFreeJet D₁ D₂ →
+      0 ≤ hfq X D₁ + hfq X D₂ + ∑ r : Fin 11, coeff r * evalNullPair (anisoNullPair r) X D₁ D₂) :
+    Quasiconvex f := by
   intro A φ hφ hsupp
-  have htend : Tendsto (fun N : ℕ => trigEnergy α γ A (convTrigModes φ N) 0) atTop
-      (𝓝 (∫ x in unitSquare, anisoDM α γ (A + jac φ x))) :=
-    tendsto_unitSquare_anisoDM_of_unif α γ A
+  have htend : Tendsto (fun N : ℕ => genTrigEnergy f A (convTrigModes φ N) 0) atTop
+      (𝓝 (∫ x in unitSquare, f (A + jac φ x))) :=
+    tendsto_unitSquare_of_unif hf_cont A
       (continuous_mat_of_entries fun i j => continuous_jac_entry hφ i j)
       (fun N => continuous_mat_of_entries fun i j =>
         (continuous_trigPoly_entries 0 (convTrigModes φ N) i j).1)
       (tendsto_unif_jacTrigPoly_convTrigModes hφ hsupp)
   exact ge_of_tendsto htend (Eventually.of_forall fun N =>
-    anisoDM_le_trigEnergy_zero hα0 hα1 hbd A (convTrigModes φ N))
+    le_genTrigEnergy_zero coeff hf_cont hdf_cont hdf_add hdf_chain hhfq_cont hdf_self hcal
+      A (convTrigModes φ N))
+
+private lemma threshold_imp_quasiconvex_nonneg
+    {α γ : ℝ} (hα0 : 0 ≤ α) (hα1 : α ≤ 1)
+    (hbd : 3 * γ ^ 2 + 2 * α * γ + 4 * α - 4 ≤ 0) :
+    Quasiconvex (anisoDM α γ) := by
+  refine quasiconvex_of_anisoNullPair_heatFlow (pairCoeff α γ)
+    (continuous_anisoDM α γ)
+    (continuous_anisoDMDeriv α γ)
+    (fun X V₁ V₂ => by
+      simp only [anisoDMDeriv, anisoQuadBilin, detBilin, divTrace, curlSkew, shearDiag, shearOff,
+        Matrix.add_apply]
+      ring)
+    (fun hY => hasDerivAt_anisoDM α γ hY)
+    (continuous_anisoDMHessQuad α γ)
+    (fun hY hW => hasDerivAt_anisoDMDeriv_self α γ hY hW)
+    (fun X D₁ D₂ hcf => ?_)
+  rw [← sum_nullGen_eq_sum_nullPair α γ X D₁ D₂]
+  exact pointwise_calibrated_dissipation_nonneg hα0 hα1 hbd X D₁ D₂ hcf
 
 /-! ### 5. Sign-flip reduction from `0 ≤ α ≤ 1` to all `|α| ≤ 1` -/
 

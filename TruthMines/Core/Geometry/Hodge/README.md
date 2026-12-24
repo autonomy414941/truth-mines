@@ -463,7 +463,7 @@ compares both arrows with the genuine ambient conormal sequence on the
 affine basis, with sign `da ↦ a ⊗ 1 − 1 ⊗ a`. This is the order-one
 geometric case of the [representing theorem](https://stacks.math.columbia.edu/tag/0G3S)
 and [principal-parts exact sequence](https://stacks.math.columbia.edu/tag/0G3V);
-higher-order operators and the exponential/Chern-character identity are not claimed.
+this principal-parts package does not treat higher-order operators or Chern characters. Its canonical scalar extension is used by the [degreewise Atiyah–HKR comparison below](#normalized-geometric-atiyah-powers-under-hkr).
 
 ## Polynomial Hochschild–Kostant–Rosenberg
 
@@ -967,3 +967,110 @@ derived-sections map of the tensor with that coefficient map.
 No quasi-coherence, chosen global frame, or invertibility of the
 coefficient map is required. Neither theorem asserts a cup-product,
 Gerstenhaber-bracket, or Todd-corrected comparison.
+
+### Normalized geometric Atiyah powers under HKR
+
+For a smooth separated scheme over a characteristic-zero field,
+[AtiyahPowerProjection](HKR/AtiyahPowerProjection.lean) proves the degreewise
+form of [Căldăraru, *The Mukai pairing II*, Definition 4.3 and Proposition 4.4](https://people.math.wisc.edu/~caldararu/publications/Mukai2.pdf#page=22),
+with the explicit sign of the native connecting and cochain-shift conventions.
+
+On the geometric square the zero power is the diagonal unit
+(`squareOrderedJetPower_zero`). In degree one
+[`squareOrderedJetPower_one_canonical`](HKR/AtiyahCanonicalFirstPower.lean)
+identifies the extension with the already constructed conormal sequence:
+the morphism of short complexes is the identity on the first-neighborhood
+structure module, and identifies *both* geometric arrows on all opens.
+Further steps are genuine Yoneda products with right-endpoint jets
+(`squareOrderedJetPower_succ`). Their ordered differential coefficients are
+the sheafifications of the affine-site tensor powers; the final projection
+is to ordinary exterior forms and divides by the factorial **once**.
+
+The previously constructed geometric HKR map takes the result in degree
+`n` to the exterior projection multiplied by `(-1)^(n*(n+1)/2)`
+(`squareOrderedJetPower_hkr` and `jetSign_closed`). Connecting maps
+contribute the sign `(-1)^(n+1)` at each successor. This is equality of
+global derived morphisms, not a chartwise comparison of Ext classes. It is
+a degreewise formula, not an assembled map into a direct sum. Comparing
+the Hochschild Chern character of arbitrary perfect complexes still needs a derived trace, not merely the universal diagonal formula. The next section treats ordinary vector bundles.
+
+
+### The scheme Hochschild character of a vector bundle
+
+[SchemeAtiyahCharacter](HKR/SchemeAtiyahCharacter.lean) gives the
+vector-bundle case of [Buchweitz–Flenner, §§5.1 and 6.2](https://arxiv.org/abs/math/0606730).
+For a smooth scheme over an affine characteristic-zero field base, let
+the coefficient be a Cartesian module sheaf that is finite projective on
+every affine chart. It need not be globally free. In each degree
+`schemeBundleCharacter_eq_expAtiyah` computes the Hochschild
+character in ordinary sheaf cohomology as the trace of
+`(-1)^n At(P)^n / n!`, with the ordered tensor factors sent to exterior
+forms. The new cotangent factor is placed on the left, with the
+output-minus-coefficient convention for the conormal differential.
+
+The Hochschild side starts with a diagonal adjunction-unit bar roof in
+the derived category of all scheme module sheaves. It is defined without
+inverting HKR or consulting a jet class.
+[`geometricCharacteristic_comparison`](HKR/GeometricBundleCharacter.lean)
+identifies that entire arrow with the sheafified basis roof before taking
+a component. The Atiyah side composes tensor translates of the given
+bundle's own first principal-parts extension. A negative Yoneda boundary
+square changes the successive jets of different tensor coefficients into
+these genuine powers: its sign is `(-1)^(n choose 2)`, distinct from the
+chain-to-cochain normalization `(-1)^(n*(n+1)/2)`. Their product is
+`(-1)^n`; the factorial occurs only in the exterior projection.
+[`bundleExtTrace_mk₀` and `bundleExtTrace_identity_rank`](HKR/BundleTraceNormalization.lean)
+identify the degree-zero duality trace with ordinary contraction and, for
+the identity on a free chart, with the rank.
+
+This is a degreewise bundle theorem. It does not assert a simultaneous
+direct-sum formula, a trace for all locally perfect complexes, the
+Serre-adjoint Mukai-pairing characterization, or the Hodge conjecture.
+
+### The geometric HKR–Atiyah exponential for all derived coefficients
+
+[DerivedAtiyahExponential](HKR/DerivedAtiyahExponential.lean) proves the
+smooth characteristic-zero scheme case of [Buchweitz–Flenner, §5.1,
+Thm. 5.1.3](https://arxiv.org/pdf/math/0606730#page=24). For a smooth
+morphism to the spectrum of a characteristic-zero field, and **any**
+object of the unbounded derived category of ordinary module sheaves,
+the true diagonal Hochschild character becomes `exp(−At)` under HKR.
+In each exterior degree this is the ordered power of the original
+coefficient's own first principal-parts class, followed by exterior
+projection, multiplied by the sign and inverse factorial. The
+[degreewise theorem](HKR/IntrinsicHochschildCharacter.lean) does not
+require quasi-compactness. If the scheme is quasi-compact, the exterior
+degree is uniformly bounded by smoothness: `derivedHKRCharacter_at`
+identifies the entire arrow with one finite sum.
+`derivedHKRCharacter_eq_exponential` gives the same result on **any**
+representative, without termwise flatness or a global vector-bundle model.
+
+The one-call theorem evaluates at the localization's chosen complex;
+the arbitrary-representative theorem proves equality with the same
+intrinsic characteristic, not naturality of its separate summands.
+The tensor convention places each new cotangent on the left and uses
+the output-minus-coefficient conormal differential. Moving successive
+degree-one boundaries past shifts contributes `(-1)^(n choose 2)`;
+the signed bar transgression contributes `(-1)^(n(n+1)/2)`. Their
+product is `(-1)^n`. The décalage reads the symmetric power of
+degree-one shifted forms as the ordered exterior word shifted by n;
+the wedge is followed by exactly one inverse factorial.
+[`ordinaryExteriorActionValue`](HKR/ExteriorRowExact.lean) identifies
+the coefficient functor with the ordinary sheaf tensor Ωⁿ ⊗ M. The
+older bundle coordinates use M ⊗ Ωⁿ via the symmetry in
+[`coefficientExteriorTarget`](HKR/BundleHochschildComponents.lean).
+[`complexSchemeCharacteristic_atSingle`](HKR/SingleSchemeCharacteristic.lean)
+identifies the two unprojected characteristic arrows for every sheaf
+in degree zero, before any HKR coordinate or trace is chosen. Using
+the old coordinates then recovers the previous Ext class in every
+degree; no identification of the two projection conventions is assumed.
+The Hochschild action is defined by the diagonal bar unit before HKR;
+it is not constructed from jets. The comparison uses the actual
+short exact rows, a signed shift/graded interchange in the localized
+category, and a chain-level finite partition of the identity. Thus the
+global equality is not inferred by gluing equalities in local Ext
+groups. This is the operator-valued character of §5.1, not its trace.
+The [bundle result](HKR/SchemeAtiyahCharacter.lean) above remains the
+available traced case; §6.2 for locally perfect complexes, singular
+cotangent-complex HKR, and the Serre-adjoint Mukai pairing are not
+asserted.

@@ -790,6 +790,37 @@ Fourier theory:
   central reduction); they do not assert the local-global norm criterion
   of I §1, Lemma 1.2, orbital-integral matching, the twisted trace identity, or
   global automorphic induction or descent.
+- [Global/CyclicBaseChange/UnramifiedUnitTransfer.lean](Global/CyclicBaseChange/UnramifiedUnitTransfer.lean)
+  proves the **regular semisimple unit-element unramified cyclic
+  fundamental lemma** for
+  the actual finite-place `GL_n` groups (Kottwitz, *Base change for unit
+  elements of Hecke algebras*, Compositio Math. 60 (1986), p. 239 (which
+  cites the already-known GL case via Kottwitz's earlier Lemma 8.8);
+  Arthur–Clozel, Chapter I §4, p. 32, with the orbital normalization of §3).
+  For every unramified extension of the chosen completions, every
+  generator of its decomposition group, and every regular semisimple
+  rational norm class, `unit_fundamental_lemma_complex_for_compatible_transport` identifies the
+  normalized, absolutely convergent hyperspecial unit orbital integrals.
+  `unit_fundamental_lemma_complex` constructs a norm conjugator and identifies the ordinary centralizer with
+  the actual twisted centralizer by scalar extension and conjugation;
+  the latter Haar is precisely the pushforward of the former.
+  Regular-centralizer commutativity makes the matching independent of
+  the chosen norm conjugator. `unit_fundamental_lemma_for_regular_twisted`
+  also supplies a rational representative of any regular norm. The
+  explicit nonnorm clause `ordinaryUnitOrbital_complex_zero_of_not_norm`
+  gives an absolutely convergent zero ordinary orbital integral.
+  The existing finite-depth polynomial norm theorem is strengthened to
+  expose both unit and inverse coefficients, then compactness lifts the
+  exact norm to the complete integer ring. Integral Galois descent and
+  the genuine lattice/coset correspondence identify the supported
+  ordinary and twisted double cosets, with exact stabilizer Haar weights
+  in [WeilDoubleCoset](../../MeasureTheory/WeilDoubleCoset.lean). Closed
+  semisimple orbit convergence gives genuine Bochner integrability.
+  This covers the regular semisimple unit test only. The extension to
+  singular semisimple classes (part of Kottwitz’s theorem), the full
+  spherical base-change fundamental lemma (Arthur–Clozel I Theorem 4.5),
+  and global automorphic-induction/base-change existence remain open in
+  this development. No new or first formalization claim is made.
 - [Global/RationalLattice.lean](Global/RationalLattice.lean) defines the
   diagonal rational embedding `rationalGL n K : GeneralLinearGroup (Fin n) K →* AdelicGL n K`
   and the continuous single-place inclusion `placeGLEmbed n v : PlaceGL n v →* AdelicGL n K`
@@ -913,3 +944,35 @@ and its kernel is canonically identified with compact induction of the
 actual theta-coinvariants, naturally in the representation. This neither adds a second local field or
 representation model nor assumes the GL-to-mirabolic restriction
 injectivity theorem.
+
+## Global mirabolic Eisenstein series
+
+[The global functional equation](Global/MirabolicEisenstein/FunctionalEquation.lean)
+identifies the adelic Eisenstein series with that of the Fourier-transformed
+vector test on the transpose inverse, inverse character, and complementary
+parameter. It agrees on the initial half-plane with the actual Mellin
+integral of the nonzero-rational-vector theta series. This holds for all
+number fields, positive ranks and arbitrary finite-order central Hecke characters ω: no
+rank-th root of ω is required. Translation by a scalar idèle c contributes ω(c)⁻¹.
+For ω(t)|t|^(iτ), τ real, the actual shifted Mellin integral and contragredient
+functional equation are also proved. General infinite-order characters on the norm-one
+idèle class group are not included. The
+[constant residue](Global/MirabolicEisenstein/Residue.lean) at the trivial
+character is independent of the adelic matrix; an [explicit standard
+test](Global/MirabolicEisenstein/StandardTest.lean) gives a simple pole
+at one. For every scalar Tate test tensor, including the existing Hecke standard
+test, rank one at the identity equals the original `Thesis.Z` on the whole plane. The
+rank-n residue at one is Φ̂(0)/n times the rank-one residue for
+`standardVectorTest` (whose Fourier value at zero is one); the residue at zero is the negative of the same constant times Φ(0)/n.
+The proof generalizes the [existing Tate inversion argument](../Arith/Thesis/Functional.lean)
+to integral weights while retaining its weight-one specialization. The underlying [matrix Fourier covariance](Global/MirabolicEisenstein/RowFourier.lean)
+and [theta transformation and rapid decay](Global/MirabolicEisenstein/Theta.lean)
+use the shared self-dual vector measure and determinant modulus. This
+Eisenstein result is analytic input for an integral pairing; it is not yet
+the completed Euler product of a pair of cuspidal representations.
+
+References: [Jacquet and Shalika, *On Euler products and the classification
+of automorphic representations I*](https://www.math.columbia.edu/~hj/On%20Euler%20products%20I.pdf)
+and Jacquet's [classical Gaussian Epstein zeta integral](https://mathweb.tifr.res.in/Documents/Publications/Studies/SM_10-Automorphi-Forms-Representation-Theory-and-Arithmetic.pdf#page=188).
+The analytic proof is adapted from the
+[MIT-licensed source](https://github.com/autonomy414941/truth-mines/blob/3c6fb717cd2b2e3564ee78ec2c31c21de7f97818/TruthMines/Core/NumberTheory/Automorphic/Global/MirabolicEisenstein.lean).

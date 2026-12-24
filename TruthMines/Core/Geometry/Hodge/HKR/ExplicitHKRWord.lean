@@ -68,13 +68,18 @@ section CharacteristicZero
 
 variable {K : Type u} [Field K] [CharZero K] (B : CommAlgCat.{u} K)
 
+/-- The canonical factorial normalization on the actual coefficient forms,
+shared by the signed word map and the exponential of the jet class. -/
+def inverseFactorialForms (n : ℕ) :
+    ModuleCat.of B (differentialWordForms B n) ⟶ ModuleCat.of B (differentialWordForms B n) :=
+  let u : Kˣ := Units.mk0 (n.factorial : K) (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n))
+  ModuleCat.ofHom (algebraMap K B (u⁻¹ : Kˣ) •
+    (LinearMap.id : differentialWordForms B n →ₗ[B] differentialWordForms B n))
+
 /-- The factorial-normalized classical Hochschild-to-forms map on a term. -/
 def normalizedDifferentialWordEvaluation (n : ℕ) :
     (classicalHochschildComplex B).X n ⟶ ModuleCat.of B (differentialWordForms B n) :=
-  let u : Kˣ := Units.mk0 (n.factorial : K) (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n))
-  rawDifferentialWordEvaluation B n ≫
-    ModuleCat.ofHom (algebraMap K B (u⁻¹ : Kˣ) •
-      (LinearMap.id : differentialWordForms B n →ₗ[B] differentialWordForms B n))
+  rawDifferentialWordEvaluation B n ≫ inverseFactorialForms B n
 
 /-- Literal tensor words have the classical coefficient and factorial. -/
 theorem normalizedDifferentialWordEvaluation_word (n : ℕ) (a : Fin (n + 1) → B) :
@@ -172,10 +177,14 @@ def omittedTerm {n : ℕ} (c : A) (y : Fin (n + 1) → A) (i : Fin (n + 1)) :
     differentialWordForms A n :=
   (c * y i) • exteriorPower.ιMulti A n (omittedDifferential A y i)
 
-theorem omitted_middle {n : ℕ} (c : A) (y : Fin (n + 1) → A) (j : Fin n) :
-    c • exteriorPower.ιMulti A n
-      (fun i => KaehlerDifferential.D k A (Fin.contractNth j.castSucc (· * ·) y i)) =
-      omittedTerm A c y j.castSucc + omittedTerm A c y j.succ := by
+/-- Interior bar faces obey the same Leibniz formula before passing from tensor
+powers to exterior powers. In particular alternation plays no role here. -/
+theorem omitted_middle_multilinear {n : ℕ} {M : Type u} [AddCommGroup M] [Module A M]
+    (m : MultilinearMap A (fun _ : Fin n => Ω[A⁄k]) M)
+    (c : A) (y : Fin (n + 1) → A) (j : Fin n) :
+    c • m (fun i => KaehlerDifferential.D k A (Fin.contractNth j.castSucc (· * ·) y i)) =
+      (c * y j.castSucc) • m (omittedDifferential A y j.castSucc) +
+      (c * y j.succ) • m (omittedDifferential A y j.succ) := by
   let D := KaehlerDifferential.D k A
   let w := omittedDifferential A y j.castSucc
   let z := omittedDifferential A y j.succ
@@ -204,12 +213,16 @@ theorem omitted_middle {n : ℕ} (c : A) (y : Fin (n + 1) → A) (j : Fin n) :
       exact congrArg (fun l => D l)
         (Fin.contractNth_apply_of_ne j.castSucc (· * ·) y i (by
           exact fun he => hh (Fin.ext he.symm)))
-  let m : MultilinearMap A (fun _ : Fin n => Ω[A⁄k]) (differentialWordForms A n) :=
-    (exteriorPower.ιMulti A n).toMultilinearMap
   change c • m (fun i => D (Fin.contractNth j.castSucc (· * ·) y i)) =
     (c * y j.castSucc) • m w + (c * y j.succ) • m z
   rw [hl, m.map_update_add, m.map_update_smul, m.map_update_smul, Function.update_eq_self, hq,
     smul_add, smul_smul, smul_smul]
+
+theorem omitted_middle {n : ℕ} (c : A) (y : Fin (n + 1) → A) (j : Fin n) :
+    c • exteriorPower.ιMulti A n
+      (fun i => KaehlerDifferential.D k A (Fin.contractNth j.castSucc (· * ·) y i)) =
+      omittedTerm A c y j.castSucc + omittedTerm A c y j.succ :=
+  omitted_middle_multilinear A (exteriorPower.ιMulti A n).toMultilinearMap c y j
 
 theorem word_boundary_vanishes {n : ℕ} (a : Fin (n + 2) → A) :
     rawDifferentialWordEvaluation A n
