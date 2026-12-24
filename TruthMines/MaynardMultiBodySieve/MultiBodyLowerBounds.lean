@@ -15,6 +15,8 @@ set_option autoImplicit false
 
 open TruthMines.TwinPrimeActiveTubeBounds
 
+open TruthMines.Core.NumberTheory.Sieve
+
 namespace TruthMines.MaynardMultiBodySieve
 
 /-- Rational pole scale `A = 175` of the `k = 53` 4-body trial witness `witness_multibody53.json`. -/

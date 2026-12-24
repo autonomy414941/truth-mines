@@ -5,33 +5,43 @@ public import Mathlib.MeasureTheory.Integral.Prod
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.Data.Fin.SuccPred
 
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
+import Mathlib.MeasureTheory.Function.LocallyIntegrable
+import Mathlib.Topology.Compactness.Compact
 
 /-!
-# Maynard–Tao Continuous Variational Functional and Asymptotic Lower Bound
+# Maynard–Tao Variational Functional and Asymptotic Lower Bound
 
-Formalizes the continuous variational optimization problem on the standard simplex
-$\Delta_k = \{t \in \mathbb{R}_{\ge 0}^k : \sum_{i=1}^k t_i \le 1\}$ from Maynard (2015,
-*Small gaps between primes*, Ann. of Math. 181, §§4 & 7):
+Canonical definitions and theorems for the continuous variational optimization problem on the
+standard simplex $\Delta_k = \{t \in \mathbb{R}_{\ge 0}^k : \sum_{i=1}^k t_i \le 1\}$ from
+Maynard (2015, *Small gaps between primes*, Ann. of Math. 181, Propositions 4.2–4.3 and §7;
+equation (7.1) defines the supremum, and §7 proves the logarithmic lower bound):
 
-* Energy functional `maynardEnergyI`, marginal fiber integral `maynardFiber`, marginal energy
-  `maynardEnergyJ`, total marginal energy `totalMaynardEnergyJ`, admissible class
-  `IsAdmissibleMaynardTest` (continuous functions on $\Delta_{k+1}$ with strictly positive $L^2$
-  energy), and variational constant `maynardConstant k` ($= M_{k+1}$).
-* Upper bound (`bddAbove_maynardConstantSet`: $M_{k+1} \le k + 1$) via fiberwise Cauchy–Schwarz
-  and Fubini's theorem.
-* Coordinate-symmetry reduction (`maynardConstant_ge_of_coordSymmetric`).
-* Unconditional proof of Maynard's Proposition 7.1 lower bound
-  (`maynardConstant_gt_log_sub_two_log_log_sub_two`):
-  for every $k$ with $k + 1 \ge 105$,
+* Canonical simplex and functional definitions shared with `TruthMines/TwinPrimeActiveTubeBounds/`
+  and `TruthMines/MaynardMultiBodySieve/`: `dilatedSimplex`, `standardSimplex`, `deletedCoord`,
+  `deletedSum`, `activeTubeSet`, `simplexEnergy`, `standardSimplexEnergy`, `marginalFiberIntegral`,
+  `truncatedMarginalEnergy`, `totalTruncatedMarginalEnergy`, `standardMarginalEnergy`,
+  `totalStandardMarginalEnergy`, `IsAdmissibleSimplexTest` ($L^2$-integrable, $L^1$-integrable,
+  and strictly positive $L^2$ energy, compared with Maynard's Riemann-integrable tests with nonzero
+  marginal energies), and `standardMaynardConstant k` ($= M_{k+1}$).
+* Continuous test-function bridge (`isAdmissibleSimplexTest_of_continuousOn`), upper bound
+  (`bddAbove_standardMaynardSet`: $M_{k+1} \le k + 1$) via fiberwise Cauchy–Schwarz and Fubini's
+  theorem, and coordinate-symmetry reduction (`standardMaynardConstant_ge_of_coordSymmetric`).
+* Unconditional proof of the logarithmic lower bound
+  (`exists_continuousOn_standardSimplex_ratio_gt` and
+  `standardMaynardConstant_gt_log_sub_two_log_log_sub_two`): for every $k$ with $k + 1 \ge 105$,
   $$M_{k+1} > \log(k + 1) - 2 \log\log(k + 1) - 2,$$
-  proved via the continuous ramp-smoothed trial function
-  $g_\delta(u) = (1 + A u)^{-1} \max(0, \min(1, (T - u)/\delta))$ with
+  proved via the continuous coordinate-symmetric ramp-smoothed trial function
+  $g_\delta(u) = (1 + A \max(0, u))^{-1} \max(0, \min(1, (T - u)/\delta))$ with
   $A = \log n - 2 \log\log n$ and $T = (e^A - 1)/A$, together with elementary variance
-  (Chebyshev) truncation on $[0, T]^{n-1}$.
-* Divergence corollary (`tendsto_maynardConstant_atTop`): $M_{k+1} \to +\infty$ as $k \to \infty$.
+  (Chebyshev) truncation on $[0, T]^{n-1}$. Unlike Maynard's Proposition 4.3 (stated for
+  sufficiently large $k$, alongside a separate proof of $M_{105} > 4$ in Proposition 4.2), this
+  formalization proves the logarithmic inequality explicitly for all $k + 1 \ge 105$.
+* Divergence corollary (`tendsto_standardMaynardConstant_atTop`): $M_{k+1} \to +\infty$ as
+  $k \to \infty$.
 -/
 
 set_option autoImplicit false
@@ -43,81 +53,620 @@ namespace TruthMines.Core.NumberTheory.Sieve
 
 public noncomputable section
 
-/-- The closed standard `k`-dimensional Maynard–Tao simplex
-`Δ_k = {t ∈ ℝ^k : (∀ i, 0 ≤ t i) ∧ ∑ i, t i ≤ 1}`. -/
-@[expose] def maynardSimplex (k : ℕ) : Set (Fin k → ℝ) :=
-  {t | (∀ i, 0 ≤ t i) ∧ ∑ i, t i ≤ 1}
+/-- The closed dilated `k`-dimensional simplex
+`scale • R_k = {t ∈ [0, ∞)^k : ∑ i, t i ≤ scale}`. -/
+@[expose] def dilatedSimplex (k : ℕ) (scale : ℝ) : Set (Fin k → ℝ) :=
+  {t | (∀ i : Fin k, 0 ≤ t i) ∧ ∑ i : Fin k, t i ≤ scale}
 
-theorem isClosed_maynardSimplex (k : ℕ) : IsClosed (maynardSimplex k) := by
-  have heq : maynardSimplex k = (⋂ i : Fin k, {t : Fin k → ℝ | 0 ≤ t i}) ∩
-      {t : Fin k → ℝ | ∑ i : Fin k, t i ≤ 1} := by
-    ext t; simp [maynardSimplex]
-  rw [heq]
-  exact (isClosed_iInter fun i : Fin k ↦
-    isClosed_le continuous_const (continuous_apply i)).inter
-    (isClosed_le (continuous_finsetSum Finset.univ fun i _ ↦ continuous_apply i) continuous_const)
+/-- The standard `k`-dimensional Maynard-Tao simplex `R_k = dilatedSimplex k 1`. -/
+@[expose] def standardSimplex (k : ℕ) : Set (Fin k → ℝ) :=
+  dilatedSimplex k 1
 
-theorem maynardSimplex_subset_unitCube (k : ℕ) :
-    maynardSimplex k ⊆ Set.univ.pi fun _ : Fin k ↦ Set.Icc (0 : ℝ) 1 := fun _ ⟨h0, hs⟩ i _ ↦
+/-- Coordinate deletion `t_{-i} ∈ ℝ^k` obtained by omitting coordinate `i` from `t ∈ ℝ^{k+1}`. -/
+@[expose] def deletedCoord {k : ℕ} (i : Fin (k + 1)) (t : Fin (k + 1) → ℝ) : Fin k → ℝ :=
+  i.removeNth t
+
+/-- Sum of all coordinates of `t ∈ ℝ^{k+1}` other than coordinate `i`. -/
+@[expose] def deletedSum {k : ℕ} (i : Fin (k + 1)) (t : Fin (k + 1) → ℝ) : ℝ :=
+  ∑ j : Fin k, deletedCoord i t j
+
+/-- The `i`-th active tube `{t ∈ scale • R_{k+1} : S_{-i}(t) ≤ trunc}` inside `scale • R_{k+1}`. -/
+@[expose] def activeTubeSet {k : ℕ} (scale trunc : ℝ) (i : Fin (k + 1)) : Set (Fin (k + 1) → ℝ) :=
+  {t ∈ dilatedSimplex (k + 1) scale | deletedSum i t ≤ trunc}
+
+/-- Union `⋃ i, activeTubeSet scale trunc i` of all active marginal tubes in `scale • R_{k+1}`. -/
+def activeTubeUnion (k : ℕ) (scale trunc : ℝ) : Set (Fin (k + 1) → ℝ) :=
+  {t ∈ dilatedSimplex (k + 1) scale | ∃ i : Fin (k + 1), deletedSum i t ≤ trunc}
+
+/-- The `L^2` denominator functional `I_{k, scale}(F) = ∫_{scale • R_k} F(t)^2 dt`. -/
+@[expose] def simplexEnergy (k : ℕ) (scale : ℝ) (F : (Fin k → ℝ) → ℝ) : ℝ :=
+  ∫ t in dilatedSimplex k scale, (F t) ^ 2
+
+/-- Standard-simplex `L^2` energy `I(F) = ∫_{R_k} F(t)^2 dt`. -/
+@[expose] def standardSimplexEnergy (k : ℕ) (F : (Fin k → ℝ) → ℝ) : ℝ :=
+  simplexEnergy k 1 F
+
+/-- One-dimensional marginal fiber integral `∫_0^{scale - ∑ s} F(insertNth i u s) du`. -/
+@[expose] def marginalFiberIntegral {k : ℕ} (scale : ℝ) (i : Fin (k + 1))
+    (F : (Fin (k + 1) → ℝ) → ℝ) (s : Fin k → ℝ) : ℝ :=
+  ∫ u in (0 : ℝ)..(scale - ∑ j : Fin k, s j), F (i.insertNth u s)
+
+/-- Polymath `ε`-truncated `i`-th marginal functional
+`J_{i, 1 - ε}(F) = ∫_{(1 - ε) • R_k} (∫_0^{1 + ε - ∑ s} F(insertNth i u s) du)^2 ds`. -/
+@[expose] def truncatedMarginalEnergy {k : ℕ} (eps : ℝ) (i : Fin (k + 1))
+    (F : (Fin (k + 1) → ℝ) → ℝ) : ℝ :=
+  ∫ s in dilatedSimplex k (1 - eps), (marginalFiberIntegral (1 + eps) i F s) ^ 2
+
+/-- Total `ε`-enlarged Maynard-Tao-Polymath numerator `∑_{i=1}^{k+1} J_{i, 1 - ε}(F)`. -/
+@[expose] def totalTruncatedMarginalEnergy {k : ℕ} (eps : ℝ)
+    (F : (Fin (k + 1) → ℝ) → ℝ) : ℝ :=
+  ∑ i : Fin (k + 1), truncatedMarginalEnergy eps i F
+
+/-- Standard-simplex `i`-th marginal functional `J_i(F) = J_{i, 1}(F)`. -/
+@[expose] def standardMarginalEnergy {k : ℕ} (i : Fin (k + 1))
+    (F : (Fin (k + 1) → ℝ) → ℝ) : ℝ :=
+  truncatedMarginalEnergy 0 i F
+
+/-- Total standard-simplex Maynard-Tao numerator `∑_{i=1}^{k+1} J_i(F)`. -/
+@[expose] def totalStandardMarginalEnergy {k : ℕ}
+    (F : (Fin (k + 1) → ℝ) → ℝ) : ℝ :=
+  totalTruncatedMarginalEnergy 0 F
+
+/-- Admissible square-integrable test functions on `scale • R_k` with strictly positive `L^2` norm. -/
+@[expose] def IsAdmissibleSimplexTest (k : ℕ) (scale : ℝ) (F : (Fin k → ℝ) → ℝ) : Prop :=
+  IntegrableOn (fun t => (F t) ^ 2) (dilatedSimplex k scale) volume ∧
+    IntegrableOn F (dilatedSimplex k scale) volume ∧
+    0 < simplexEnergy k scale F
+
+/-- Standard-simplex Maynard-Tao variational constant
+`M_{k+1} = sup { (∑_i J_i(F)) / I(F) : F admissible on R_{k+1} }`. -/
+@[expose] def standardMaynardConstant (k : ℕ) : ℝ :=
+  sSup {r : ℝ | ∃ F : (Fin (k + 1) → ℝ) → ℝ,
+    IsAdmissibleSimplexTest (k + 1) 1 F ∧
+      r = totalStandardMarginalEnergy F / standardSimplexEnergy (k + 1) F}
+
+lemma measurableSet_dilatedSimplex (k : ℕ) (scale : ℝ) :
+    MeasurableSet (dilatedSimplex k scale) := by
+  unfold dilatedSimplex
+  have hcoord : MeasurableSet {t : Fin k → ℝ | ∀ i : Fin k, 0 ≤ t i} := by
+    have : {t : Fin k → ℝ | ∀ i : Fin k, 0 ≤ t i} =
+        ⋂ i : Fin k, {t : Fin k → ℝ | 0 ≤ t i} := by
+      ext t; simp
+    rw [this]
+    exact MeasurableSet.iInter (fun i => measurableSet_le measurable_const (measurable_pi_apply i))
+  have hsum : MeasurableSet {t : Fin k → ℝ | ∑ i : Fin k, t i ≤ scale} :=
+    measurableSet_le (Finset.measurable_sum Finset.univ (fun i _ => measurable_pi_apply i))
+      measurable_const
+  exact hcoord.inter hsum
+
+lemma measurableSet_standardSimplex (k : ℕ) :
+    MeasurableSet (standardSimplex k) :=
+  measurableSet_dilatedSimplex k 1
+
+lemma deletedCoord_insertNth {k : ℕ} (i : Fin (k + 1)) (u : ℝ) (s : Fin k → ℝ) :
+    deletedCoord i (i.insertNth u s) = s := by
+  ext j
+  simp [deletedCoord, Fin.removeNth]
+
+lemma deletedSum_insertNth {k : ℕ} (i : Fin (k + 1)) (u : ℝ) (s : Fin k → ℝ) :
+    deletedSum i (i.insertNth u s) = ∑ j : Fin k, s j := by
+  simp [deletedSum, deletedCoord_insertNth]
+
+lemma sum_eq_add_deletedSum {k : ℕ} (i : Fin (k + 1)) (t : Fin (k + 1) → ℝ) :
+    ∑ j : Fin (k + 1), t j = t i + deletedSum i t := by
+  simpa [deletedSum, deletedCoord, Fin.removeNth] using Fin.sum_univ_succAbove t i
+
+lemma measurableSet_activeTubeSet {k : ℕ} (scale trunc : ℝ) (i : Fin (k + 1)) :
+    MeasurableSet (activeTubeSet scale trunc i) := by
+  unfold activeTubeSet
+  refine (measurableSet_dilatedSimplex (k + 1) scale).inter ?_
+  have hdel : Measurable (fun t : Fin (k + 1) → ℝ => deletedSum i t) :=
+    Finset.measurable_sum Finset.univ (fun j _ => measurable_pi_apply (i.succAbove j))
+  exact measurableSet_le hdel measurable_const
+
+lemma insertNth_mem_dilatedSimplex_iff {k : ℕ} (scale : ℝ) (i : Fin (k + 1))
+    (u : ℝ) (s : Fin k → ℝ) :
+    i.insertNth u s ∈ dilatedSimplex (k + 1) scale ↔
+      (0 ≤ u ∧ ∀ j : Fin k, 0 ≤ s j) ∧ u + ∑ j : Fin k, s j ≤ scale := by
+  constructor
+  · rintro ⟨hnonneg, hsum⟩
+    refine ⟨⟨?_, ?_⟩, ?_⟩
+    · simpa using hnonneg i
+    · intro j
+      simpa using hnonneg (i.succAbove j)
+    · rw [sum_eq_add_deletedSum i (i.insertNth u s), Fin.insertNth_apply_same,
+        deletedSum_insertNth] at hsum
+      exact hsum
+  · rintro ⟨⟨hu, hs⟩, hsum⟩
+    refine ⟨?_, ?_⟩
+    · intro j
+      refine Fin.succAboveCases i ?_ ?_ j
+      · simpa using hu
+      · intro l
+        simpa using hs l
+    · rw [sum_eq_add_deletedSum i (i.insertNth u s), Fin.insertNth_apply_same,
+        deletedSum_insertNth]
+      exact hsum
+
+lemma insertNth_mem_activeTubeSet_iff {k : ℕ} (scale trunc : ℝ)
+    (_htrunc : trunc ≤ scale) (i : Fin (k + 1)) (u : ℝ) (s : Fin k → ℝ) :
+    i.insertNth u s ∈ activeTubeSet scale trunc i ↔
+      s ∈ dilatedSimplex k trunc ∧ u ∈ Set.Icc (0 : ℝ) (scale - ∑ j : Fin k, s j) := by
+  change (i.insertNth u s ∈ dilatedSimplex (k + 1) scale ∧
+      deletedSum i (i.insertNth u s) ≤ trunc) ↔ _
+  rw [insertNth_mem_dilatedSimplex_iff, deletedSum_insertNth]
+  simp only [dilatedSimplex, Set.mem_Icc]
+  constructor
+  · rintro ⟨⟨⟨hu, hs⟩, hsum⟩, hdel⟩
+    exact ⟨⟨hs, hdel⟩, ⟨hu, by linarith⟩⟩
+  · rintro ⟨⟨hs, hdel⟩, ⟨hu, hu_hi⟩⟩
+    exact ⟨⟨⟨hu, hs⟩, by linarith⟩, hdel⟩
+
+/-- Coordinate-slicing Fubini identity on an active tube: integrating any integrable function
+over `{t ∈ scale • R_{k+1} : S_{-i}(t) ≤ trunc}` (with `trunc ≤ scale`) equals iterating the base
+integral over `s ∈ trunc • R_k` and the fiber interval integral `u ∈ 0..(scale - ∑ s)`. -/
+theorem setIntegral_activeTubeSet_eq_iterated {k : ℕ} (scale trunc : ℝ)
+    (htrunc : trunc ≤ scale) (i : Fin (k + 1)) (G : (Fin (k + 1) → ℝ) → ℝ)
+    (hInt : IntegrableOn G (activeTubeSet scale trunc i) volume) :
+    ∫ t in activeTubeSet scale trunc i, G t =
+      ∫ s in dilatedSimplex k trunc,
+        ∫ u in (0 : ℝ)..(scale - ∑ j : Fin k, s j), G (i.insertNth u s) := by
+  let e : (Fin (k + 1) → ℝ) ≃ᵐ ℝ × (Fin k → ℝ) :=
+    MeasurableEquiv.piFinSuccAbove (fun _ : Fin (k + 1) => ℝ) i
+  have hmp : MeasurePreserving e volume volume :=
+    volume_preserving_piFinSuccAbove (fun _ : Fin (k + 1) => ℝ) i
+  let T : Set (ℝ × (Fin k → ℝ)) :=
+    {p | p.2 ∈ dilatedSimplex k trunc ∧ p.1 ∈ Set.Icc (0 : ℝ) (scale - ∑ j : Fin k, p.2 j)}
+  have hsymm_eq : ∀ p : ℝ × (Fin k → ℝ), e.symm p = i.insertNth p.1 p.2 := fun _ => rfl
+  have hpre : e ⁻¹' T = activeTubeSet scale trunc i := by
+    ext t
+    have hrt : i.insertNth (e t).1 (e t).2 = t := by
+      rw [← hsymm_eq (e t), e.symm_apply_apply]
+    change (e t ∈ T) ↔ t ∈ activeTubeSet scale trunc i
+    conv_rhs => rw [← hrt]
+    exact (insertNth_mem_activeTubeSet_iff scale trunc htrunc i (e t).1 (e t).2).symm
+  have hG_comp : ((fun p : ℝ × (Fin k → ℝ) => G (e.symm p)) ∘ e) = G := by
+    funext t
+    simp [Function.comp]
+  have htrans : ∫ t in activeTubeSet scale trunc i, G t =
+      ∫ p in T, G (e.symm p) := by
+    conv_lhs => rw [← hpre, ← hG_comp]
+    exact hmp.setIntegral_preimage_emb e.measurableEmbedding (fun p => G (e.symm p)) T
+  rw [htrans]
+  have hT_meas : MeasurableSet T := by
+    have hbase : MeasurableSet {p : ℝ × (Fin k → ℝ) | p.2 ∈ dilatedSimplex k trunc} :=
+      (measurableSet_dilatedSimplex k trunc).preimage measurable_snd
+    have hlo : MeasurableSet {p : ℝ × (Fin k → ℝ) | (0 : ℝ) ≤ p.1} :=
+      measurableSet_le measurable_const measurable_fst
+    have hhi : MeasurableSet {p : ℝ × (Fin k → ℝ) | p.1 ≤ scale - ∑ j : Fin k, p.2 j} :=
+      measurableSet_le measurable_fst
+        (measurable_const.sub (Finset.measurable_sum Finset.univ
+          (fun j _ => (measurable_pi_apply j).comp measurable_snd)))
+    have hTeq : T = {p : ℝ × (Fin k → ℝ) | p.2 ∈ dilatedSimplex k trunc} ∩
+        ({p : ℝ × (Fin k → ℝ) | (0 : ℝ) ≤ p.1} ∩
+          {p : ℝ × (Fin k → ℝ) | p.1 ≤ scale - ∑ j : Fin k, p.2 j}) := by
+      ext p; simp [T, Set.Icc]
+    rw [hTeq]
+    exact hbase.inter (hlo.inter hhi)
+  have hIntT : IntegrableOn (fun p : ℝ × (Fin k → ℝ) => G (e.symm p)) T volume := by
+    rw [← hpre, ← hG_comp] at hInt
+    exact (hmp.integrableOn_comp_preimage e.measurableEmbedding).mp hInt
+  have hInd : Integrable (T.indicator (fun p : ℝ × (Fin k → ℝ) => G (e.symm p)))
+      (volume.prod volume) := by
+    simpa [Measure.volume_eq_prod] using (integrable_indicator_iff hT_meas).mpr hIntT
+  rw [← integral_indicator hT_meas]
+  change ∫ p : ℝ × (Fin k → ℝ), T.indicator (fun p => G (e.symm p)) p ∂(volume.prod volume) = _
+  rw [MeasureTheory.integral_prod_symm _ hInd]
+  rw [← integral_indicator (measurableSet_dilatedSimplex k trunc)]
+  refine integral_congr_ae (Filter.Eventually.of_forall (fun s => ?_))
+  by_cases hs : s ∈ dilatedSimplex k trunc
+  · rw [Set.indicator_of_mem hs]
+    have hle : (0 : ℝ) ≤ scale - ∑ j : Fin k, s j := by
+      have := hs.2; linarith
+    rw [intervalIntegral.integral_of_le hle, ← integral_Icc_eq_integral_Ioc,
+      ← integral_indicator measurableSet_Icc]
+    refine integral_congr_ae (Filter.Eventually.of_forall (fun u => ?_))
+    dsimp only
+    by_cases hu : u ∈ Set.Icc (0 : ℝ) (scale - ∑ j : Fin k, s j)
+    · have hm : (u, s) ∈ T := ⟨hs, hu⟩
+      rw [Set.indicator_of_mem hm, Set.indicator_of_mem hu, hsymm_eq]
+    · have hm : (u, s) ∉ T := fun h => hu h.2
+      rw [Set.indicator_of_notMem hm, Set.indicator_of_notMem hu]
+  · rw [Set.indicator_of_notMem hs]
+    have hzero : (fun u : ℝ => T.indicator (fun p => G (e.symm p)) (u, s)) = fun _ => 0 := by
+      ext u
+      have hm : (u, s) ∉ T := fun h => hs h.1
+      exact Set.indicator_of_notMem hm _
+    simp [hzero]
+
+/-- Specializing `setIntegral_activeTubeSet_eq_iterated` to `trunc = scale` slices the full dilated
+simplex `scale • R_{k+1}` along any coordinate `i`. -/
+theorem setIntegral_dilatedSimplex_eq_iterated {k : ℕ} (scale : ℝ)
+    (i : Fin (k + 1)) (G : (Fin (k + 1) → ℝ) → ℝ)
+    (hInt : IntegrableOn G (dilatedSimplex (k + 1) scale) volume) :
+    ∫ t in dilatedSimplex (k + 1) scale, G t =
+      ∫ s in dilatedSimplex k scale,
+        ∫ u in (0 : ℝ)..(scale - ∑ j : Fin k, s j), G (i.insertNth u s) := by
+  have heq : activeTubeSet scale scale i = dilatedSimplex (k + 1) scale := by
+    ext t
+    simp only [activeTubeSet, Set.mem_sep_iff, and_iff_left_iff_imp]
+    intro ht
+    have hsum := ht.2
+    have hnonneg := ht.1 i
+    rw [sum_eq_add_deletedSum i t] at hsum
+    linarith
+  rw [← heq] at hInt ⊢
+  exact setIntegral_activeTubeSet_eq_iterated scale scale le_rfl i G hInt
+
+/-- Coordinate-permutation invariance of a function on `ℝ^n`. -/
+@[expose] def IsCoordSymmetric {n : ℕ} (φ : (Fin n → ℝ) → ℝ) : Prop :=
+  ∀ (σ : Equiv.Perm (Fin n)) (x : Fin n → ℝ), φ (x ∘ σ) = φ x
+
+/-- Canonical equivalence `Option (Fin n) ≃ Fin (n + 1)` sending `none ↦ p` and
+`some l ↦ p.succAbove l`. -/
+@[expose] def insertIdxEquiv {n : ℕ} (p : Fin (n + 1)) : Option (Fin n) ≃ Fin (n + 1) where
+  toFun
+    | none => p
+    | some l => p.succAbove l
+  invFun := Fin.succAboveCases p none (fun l => some l)
+  left_inv o := by
+    cases o with
+    | none => simp
+    | some l => simp
+  right_inv r := by
+    induction r using p.succAboveCases with
+    | x => simp
+    | p l => simp
+
+/-- Coordinate permutation sending pivot `p` to pivot `q` and `p.succAbove l` to `q.succAbove l`. -/
+@[expose] def swapInsertPerm {n : ℕ} (p q : Fin (n + 1)) : Equiv.Perm (Fin (n + 1)) :=
+  (insertIdxEquiv p).symm.trans (insertIdxEquiv q)
+
+lemma insertNth_comp_swapInsertPerm {n : ℕ} (p q : Fin (n + 1))
+    (u : ℝ) (v : Fin n → ℝ) :
+    (q.insertNth u v) ∘ swapInsertPerm p q = p.insertNth u v := by
+  ext r
+  induction r using p.succAboveCases with
+  | x => simp [swapInsertPerm, insertIdxEquiv]
+  | p l => simp [swapInsertPerm, insertIdxEquiv]
+
+lemma isClosed_dilatedSimplex (k : ℕ) (scale : ℝ) :
+    IsClosed (dilatedSimplex k scale) := by
+  unfold dilatedSimplex
+  have hcoord : IsClosed {t : Fin k → ℝ | ∀ i : Fin k, 0 ≤ t i} := by
+    have : {t : Fin k → ℝ | ∀ i : Fin k, 0 ≤ t i} =
+        ⋂ i : Fin k, {t : Fin k → ℝ | 0 ≤ t i} := by
+      ext t; simp
+    rw [this]
+    exact isClosed_iInter (fun i => isClosed_le continuous_const (continuous_apply i))
+  have hsum : IsClosed {t : Fin k → ℝ | ∑ i : Fin k, t i ≤ scale} :=
+    isClosed_le (continuous_finsetSum Finset.univ (fun i _ => continuous_apply i)) continuous_const
+  exact hcoord.inter hsum
+
+lemma isCompact_dilatedSimplex (k : ℕ) {scale : ℝ} (_hscale : 0 ≤ scale) :
+    IsCompact (dilatedSimplex k scale) := by
+  let box : Set (Fin k → ℝ) := Set.pi Set.univ (fun _ : Fin k => Set.Icc (0 : ℝ) scale)
+  have hbox : IsCompact box := isCompact_univ_pi (fun _ => isCompact_Icc)
+  refine hbox.of_isClosed_subset (isClosed_dilatedSimplex k scale) ?_
+  intro t ht i _
+  refine ⟨ht.1 i, ?_⟩
+  calc t i ≤ ∑ j : Fin k, t j :=
+        Finset.single_le_sum (fun j _ => ht.1 j) (Finset.mem_univ i)
+    _ ≤ scale := ht.2
+
+lemma isCompact_standardSimplex (k : ℕ) :
+    IsCompact (standardSimplex k) :=
+  isCompact_dilatedSimplex k zero_le_one
+
+/-- Weighted `L^2` Cauchy-Schwarz inequality on any measurable set `s` via non-negative quadratic
+discriminant: `(∫_s f)^2 ≤ (∫_s g) (∫_s f^2 / g)` for `g > 0` on `s`. -/
+lemma sq_setIntegral_le_mul_setIntegral_div {α : Type*} [MeasurableSpace α]
+    {μ : Measure α} {s : Set α} (hs : MeasurableSet s)
+    {f g : α → ℝ} (hf : IntegrableOn f s μ) (hg : IntegrableOn g s μ)
+    (hfg : IntegrableOn (fun x => (f x) ^ 2 / g x) s μ)
+    (hg_pos : ∀ x ∈ s, 0 < g x) :
+    (∫ x in s, f x ∂μ) ^ 2 ≤
+      (∫ x in s, g x ∂μ) * (∫ x in s, (f x) ^ 2 / g x ∂μ) := by
+  let A : ℝ := ∫ x in s, g x ∂μ
+  let B : ℝ := ∫ x in s, f x ∂μ
+  let C : ℝ := ∫ x in s, (f x) ^ 2 / g x ∂μ
+  have hA_nonneg : 0 ≤ A :=
+    setIntegral_nonneg hs (fun x hx => (hg_pos x hx).le)
+  have hquad : ∀ r : ℝ, 0 ≤ C - 2 * r * B + r ^ 2 * A := by
+    intro r
+    have hnonneg : 0 ≤ ∫ x in s, (f x - r * g x) ^ 2 / g x ∂μ :=
+      setIntegral_nonneg hs (fun x hx => div_nonneg (sq_nonneg _) (hg_pos x hx).le)
+    have hcongr : ∫ x in s, (f x - r * g x) ^ 2 / g x ∂μ =
+        ∫ x in s, (((f x) ^ 2 / g x - (2 * r) * f x) + r ^ 2 * g x) ∂μ := by
+      refine setIntegral_congr_fun hs (fun x hx => ?_)
+      have hg0 : g x ≠ 0 := (hg_pos x hx).ne'
+      field_simp [hg0]; ring
+    rw [hcongr] at hnonneg
+    have hint1 : IntegrableOn (fun x => (f x) ^ 2 / g x - (2 * r) * f x) s μ :=
+      hfg.sub (hf.const_mul (2 * r))
+    have hint2 : IntegrableOn (fun x => r ^ 2 * g x) s μ :=
+      hg.const_mul (r ^ 2)
+    rw [integral_add hint1 hint2, integral_sub hfg (hf.const_mul (2 * r)),
+      integral_const_mul, integral_const_mul] at hnonneg
+    dsimp [A, B, C]
+    linarith
+  rcases eq_or_lt_of_le hA_nonneg with hA0 | hA_pos
+  · have hB0 : B = 0 := by
+      by_contra hBne
+      have hq := hquad ((C + 1) / (2 * B))
+      rw [← hA0, mul_zero, add_zero] at hq
+      have hmul : 2 * ((C + 1) / (2 * B)) * B = C + 1 := by
+        field_simp [hBne]
+      linarith
+    dsimp [A, B] at hA0 hB0
+    rw [hB0, ← hA0]; norm_num
+  · have hq := hquad (B / A)
+    have hmul := mul_le_mul_of_nonneg_left hq hA_pos.le
+    rw [mul_zero] at hmul
+    have hident : A * (C - 2 * (B / A) * B + (B / A) ^ 2 * A) = A * C - B ^ 2 := by
+      field_simp [hA_pos.ne']; ring
+    rw [hident] at hmul
+    dsimp [A, B, C] at hmul
+    linarith
+
+lemma sq_intervalIntegral_le_mul_intervalIntegral_div {b : ℝ} (hb : 0 ≤ b)
+    {f g : ℝ → ℝ} (hf : IntervalIntegrable f volume 0 b)
+    (hg : IntervalIntegrable g volume 0 b)
+    (hfg : IntervalIntegrable (fun u => (f u) ^ 2 / g u) volume 0 b)
+    (hg_pos : ∀ u ∈ Set.Icc (0 : ℝ) b, 0 < g u) :
+    (∫ u in (0 : ℝ)..b, f u) ^ 2 ≤
+      (∫ u in (0 : ℝ)..b, g u) * (∫ u in (0 : ℝ)..b, (f u) ^ 2 / g u) := by
+  rw [intervalIntegral.integral_of_le hb, intervalIntegral.integral_of_le hb,
+    intervalIntegral.integral_of_le hb]
+  rw [intervalIntegrable_iff_integrableOn_Ioc_of_le hb] at hf hg hfg
+  exact sq_setIntegral_le_mul_setIntegral_div measurableSet_Ioc hf hg hfg
+    (fun u hu => hg_pos u (Set.Ioc_subset_Icc_self hu))
+
+/-- Fubini extraction on `activeTubeSet scale trunc i`: any `IntegrableOn` function `G` on the tube
+has almost-everywhere `IntervalIntegrable` fibers AND an `IntegrableOn` marginal fiber integral over
+`dilatedSimplex k trunc`. -/
+lemma fubini_fiber_activeTubeSet {k : ℕ}
+    {scale trunc : ℝ} (htrunc : trunc ≤ scale) (i : Fin (k + 1))
+    {G : (Fin (k + 1) → ℝ) → ℝ}
+    (hInt : IntegrableOn G (activeTubeSet scale trunc i) volume) :
+    (∀ᵐ s ∂(volume.restrict (dilatedSimplex k trunc)),
+      IntervalIntegrable (fun u => G (i.insertNth u s)) volume 0 (scale - ∑ j : Fin k, s j)) ∧
+    IntegrableOn (fun s => ∫ u in (0 : ℝ)..(scale - ∑ j : Fin k, s j), G (i.insertNth u s))
+      (dilatedSimplex k trunc) volume := by
+  let e : (Fin (k + 1) → ℝ) ≃ᵐ ℝ × (Fin k → ℝ) :=
+    MeasurableEquiv.piFinSuccAbove (fun _ : Fin (k + 1) => ℝ) i
+  have hmp : MeasurePreserving e volume volume :=
+    volume_preserving_piFinSuccAbove (fun _ : Fin (k + 1) => ℝ) i
+  let T : Set (ℝ × (Fin k → ℝ)) :=
+    {p | p.2 ∈ dilatedSimplex k trunc ∧ p.1 ∈ Set.Icc (0 : ℝ) (scale - ∑ j : Fin k, p.2 j)}
+  have hsymm_eq : ∀ p : ℝ × (Fin k → ℝ), e.symm p = i.insertNth p.1 p.2 := fun _ => rfl
+  have hpre : e ⁻¹' T = activeTubeSet scale trunc i := by
+    ext t
+    have hrt : i.insertNth (e t).1 (e t).2 = t := by
+      rw [← hsymm_eq (e t), e.symm_apply_apply]
+    change (e t ∈ T) ↔ t ∈ activeTubeSet scale trunc i
+    conv_rhs => rw [← hrt]
+    exact (insertNth_mem_activeTubeSet_iff scale trunc htrunc i (e t).1 (e t).2).symm
+  have hG_comp : ((fun p : ℝ × (Fin k → ℝ) => G (e.symm p)) ∘ e) = G := by
+    funext t; simp [Function.comp]
+  have hT_meas : MeasurableSet T := by
+    have hbase : MeasurableSet {p : ℝ × (Fin k → ℝ) | p.2 ∈ dilatedSimplex k trunc} :=
+      (measurableSet_dilatedSimplex k trunc).preimage measurable_snd
+    have hlo : MeasurableSet {p : ℝ × (Fin k → ℝ) | (0 : ℝ) ≤ p.1} :=
+      measurableSet_le measurable_const measurable_fst
+    have hhi : MeasurableSet {p : ℝ × (Fin k → ℝ) | p.1 ≤ scale - ∑ j : Fin k, p.2 j} :=
+      measurableSet_le measurable_fst
+        (measurable_const.sub (Finset.measurable_sum Finset.univ
+          (fun j _ => (measurable_pi_apply j).comp measurable_snd)))
+    have hTeq : T = {p : ℝ × (Fin k → ℝ) | p.2 ∈ dilatedSimplex k trunc} ∩
+        ({p : ℝ × (Fin k → ℝ) | (0 : ℝ) ≤ p.1} ∩
+          {p : ℝ × (Fin k → ℝ) | p.1 ≤ scale - ∑ j : Fin k, p.2 j}) := by
+      ext p; simp [T, Set.Icc]
+    rw [hTeq]
+    exact hbase.inter (hlo.inter hhi)
+  have hIntT : IntegrableOn (fun p : ℝ × (Fin k → ℝ) => G (e.symm p)) T volume := by
+    rw [← hpre, ← hG_comp] at hInt
+    exact (hmp.integrableOn_comp_preimage e.measurableEmbedding).mp hInt
+  have hInd : Integrable (T.indicator (fun p : ℝ × (Fin k → ℝ) => G (e.symm p)))
+      (volume.prod volume) := by
+    simpa [Measure.volume_eq_prod] using (integrable_indicator_iff hT_meas).mpr hIntT
+  constructor
+  · have hae_all := hInd.prod_left_ae
+    rw [ae_restrict_iff' (measurableSet_dilatedSimplex k trunc)]
+    filter_upwards [hae_all] with s hs_int hs
+    have hb : 0 ≤ scale - ∑ j : Fin k, s j := by have := hs.2; linarith
+    rw [intervalIntegrable_iff_integrableOn_Ioc_of_le hb]
+    have hIcc_eq : (Set.Icc (0 : ℝ) (scale - ∑ j : Fin k, s j)).indicator
+        (fun u => G (i.insertNth u s)) =
+        fun u => T.indicator (fun p => G (e.symm p)) (u, s) := by
+      ext u
+      by_cases hu : u ∈ Set.Icc (0 : ℝ) (scale - ∑ j : Fin k, s j)
+      · have hm : (u, s) ∈ T := ⟨hs, hu⟩
+        rw [Set.indicator_of_mem hu, Set.indicator_of_mem hm, hsymm_eq]
+      · have hm : (u, s) ∉ T := fun h => hu h.2
+        rw [Set.indicator_of_notMem hu, Set.indicator_of_notMem hm]
+    have hIntIcc : IntegrableOn (fun u => G (i.insertNth u s))
+        (Set.Icc (0 : ℝ) (scale - ∑ j : Fin k, s j)) volume := by
+      rw [← integrable_indicator_iff measurableSet_Icc, hIcc_eq]
+      exact hs_int
+    exact hIntIcc.mono_set Set.Ioc_subset_Icc_self
+  · have hbase_all := hInd.integral_prod_right
+    refine (hbase_all.integrableOn).congr_fun ?_ (measurableSet_dilatedSimplex k trunc)
+    intro s hs
+    dsimp only
+    have hb : (0 : ℝ) ≤ scale - ∑ j : Fin k, s j := by have := hs.2; linarith
+    rw [intervalIntegral.integral_of_le hb, ← integral_Icc_eq_integral_Ioc,
+      ← integral_indicator measurableSet_Icc]
+    refine integral_congr_ae (Filter.Eventually.of_forall (fun u => ?_))
+    dsimp only
+    by_cases hu : u ∈ Set.Icc (0 : ℝ) (scale - ∑ j : Fin k, s j)
+    · have hm : (u, s) ∈ T := ⟨hs, hu⟩
+      rw [Set.indicator_of_mem hm, Set.indicator_of_mem hu, hsymm_eq]
+    · have hm : (u, s) ∉ T := fun h => hu h.2
+      rw [Set.indicator_of_notMem hm, Set.indicator_of_notMem hu]
+
+/-- For any coordinate-symmetric function `F : (Fin (k + 1) → ℝ) → ℝ`, the `i`-th marginal fiber
+integral equals the `0`-th marginal fiber integral pointwise at every `s : Fin k → ℝ`. -/
+theorem marginalFiberIntegral_eq_zero_of_coordSymmetric {k : ℕ} (scale : ℝ)
+    (i : Fin (k + 1)) {F : (Fin (k + 1) → ℝ) → ℝ} (hSym : IsCoordSymmetric F)
+    (s : Fin k → ℝ) :
+    marginalFiberIntegral scale i F s = marginalFiberIntegral scale 0 F s := by
+  unfold marginalFiberIntegral
+  refine intervalIntegral.integral_congr (fun u _ => ?_)
+  rw [← insertNth_comp_swapInsertPerm i 0 u s]
+  exact hSym (swapInsertPerm i 0) ((0 : Fin (k + 1)).insertNth u s)
+
+/-- Coordinate symmetry equates every `ε`-truncated marginal energy `J_{i, 1 - ε}(F)` to `J_{0, 1 - ε}(F)`. -/
+theorem truncatedMarginalEnergy_eq_zero_of_coordSymmetric {k : ℕ} (eps : ℝ)
+    (i : Fin (k + 1)) {F : (Fin (k + 1) → ℝ) → ℝ} (hSym : IsCoordSymmetric F) :
+    truncatedMarginalEnergy eps i F = truncatedMarginalEnergy eps 0 F := by
+  unfold truncatedMarginalEnergy
+  simp_rw [marginalFiberIntegral_eq_zero_of_coordSymmetric (1 + eps) i hSym]
+
+/-- Coordinate symmetry equates every standard marginal energy `J_i(F)` to `J_0(F)`. -/
+theorem standardMarginalEnergy_eq_zero_of_coordSymmetric {k : ℕ}
+    (i : Fin (k + 1)) {F : (Fin (k + 1) → ℝ) → ℝ} (hSym : IsCoordSymmetric F) :
+    standardMarginalEnergy i F = standardMarginalEnergy 0 F :=
+  truncatedMarginalEnergy_eq_zero_of_coordSymmetric 0 i hSym
+
+/-- For any coordinate-symmetric `F` on `R_{k+1}`, the total standard marginal energy equals
+`(k + 1) * standardMarginalEnergy 0 F`. -/
+theorem totalStandardMarginalEnergy_eq_mul_zero_of_coordSymmetric {k : ℕ}
+    {F : (Fin (k + 1) → ℝ) → ℝ} (hSym : IsCoordSymmetric F) :
+    totalStandardMarginalEnergy F = ((k : ℝ) + 1) * standardMarginalEnergy 0 F := by
+  unfold totalStandardMarginalEnergy totalTruncatedMarginalEnergy
+  have hterm : ∀ i : Fin (k + 1),
+      truncatedMarginalEnergy 0 i F = standardMarginalEnergy 0 F :=
+    fun i => truncatedMarginalEnergy_eq_zero_of_coordSymmetric 0 i hSym
+  simp_rw [hterm]
+  rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+  push_cast
+  rfl
+
+/-- Unweighted Cauchy–Schwarz bound `J_i(F) ≤ I_{k+1}(F)` for each coordinate `i : Fin (k + 1)`. -/
+private lemma truncatedMarginalEnergy_zero_le_simplexEnergy {k : ℕ} (i : Fin (k + 1))
+    {F : (Fin (k + 1) → ℝ) → ℝ}
+    (hF2 : IntegrableOn (fun t => (F t) ^ 2) (dilatedSimplex (k + 1) 1) volume)
+    (hF1 : IntegrableOn F (dilatedSimplex (k + 1) 1) volume) :
+    truncatedMarginalEnergy 0 i F ≤ standardSimplexEnergy (k + 1) F := by
+  unfold truncatedMarginalEnergy standardSimplexEnergy simplexEnergy
+  simp only [sub_zero, add_zero]
+  have htube_eq : activeTubeSet 1 1 i = dilatedSimplex (k + 1) 1 := by
+    ext t
+    simp only [activeTubeSet, dilatedSimplex, Set.mem_ofPred_eq, and_iff_left_iff_imp]
+    rintro ⟨ht0, htsum⟩
+    have hti : 0 ≤ t i := ht0 i
+    have hsplit := sum_eq_add_deletedSum i t
+    linarith
+  have hF_fub := fubini_fiber_activeTubeSet (le_rfl : (1 : ℝ) ≤ 1) i (G := F)
+    (by rwa [htube_eq])
+  have hF2_fub := fubini_fiber_activeTubeSet (le_rfl : (1 : ℝ) ≤ 1) i
+    (G := fun t => (F t) ^ 2) (by rwa [htube_eq])
+  rw [setIntegral_dilatedSimplex_eq_iterated 1 i (fun t => (F t) ^ 2) hF2]
+  have hae1 := hF_fub.1
+  have hae2 := hF2_fub.1
+  rw [ae_restrict_iff' (measurableSet_dilatedSimplex k 1)] at hae1 hae2
+  have hae_le : ∀ᵐ s ∂(volume.restrict (dilatedSimplex k 1)),
+      (marginalFiberIntegral 1 i F s) ^ 2 ≤
+        ∫ u in (0 : ℝ)..(1 - ∑ j : Fin k, s j), (F (i.insertNth u s)) ^ 2 := by
+    rw [ae_restrict_iff' (measurableSet_dilatedSimplex k 1)]
+    filter_upwards [hae1, hae2] with s hFi hF2i hs
+    have hb0 : 0 ≤ 1 - ∑ j : Fin k, s j := by linarith [hs.2]
+    have hsum_nn : 0 ≤ ∑ j : Fin k, s j := Finset.sum_nonneg (fun j _ => hs.1 j)
+    have hb1 : 1 - ∑ j : Fin k, s j ≤ 1 := by linarith
+    have h1_int : IntervalIntegrable (fun _ : ℝ => (1 : ℝ)) volume 0 (1 - ∑ j : Fin k, s j) :=
+      continuous_const.intervalIntegrable 0 _
+    have hdiv_eq : (fun u : ℝ => (F (i.insertNth u s)) ^ 2 / (1 : ℝ)) =
+        fun u => (F (i.insertNth u s)) ^ 2 := by
+      ext u; exact div_one _
+    have hcs := sq_intervalIntegral_le_mul_intervalIntegral_div hb0 (hFi hs) h1_int
+      (by rw [hdiv_eq]; exact hF2i hs) (fun _ _ => zero_lt_one)
+    rw [hdiv_eq] at hcs
+    simp only [intervalIntegral.integral_const, sub_zero, smul_eq_mul, mul_one] at hcs
+    have hint_nn : 0 ≤ ∫ u in (0 : ℝ)..(1 - ∑ j : Fin k, s j), (F (i.insertNth u s)) ^ 2 :=
+      intervalIntegral.integral_nonneg hb0 (fun _ _ => sq_nonneg _)
+    unfold marginalFiberIntegral
+    nlinarith
+  have hsq_int : IntegrableOn (fun s => (marginalFiberIntegral 1 i F s) ^ 2)
+      (dilatedSimplex k 1) volume := by
+    refine Integrable.mono' hF2_fub.2
+      ((continuous_pow 2).comp_aestronglyMeasurable hF_fub.2.aestronglyMeasurable) ?_
+    filter_upwards [hae_le] with s hs_le
+    rw [Real.norm_of_nonneg (sq_nonneg _)]
+    exact hs_le
+  exact integral_mono_ae hsq_int hF2_fub.2 hae_le
+
+/-- The set of Maynard–Tao Rayleigh quotients on `R_{k+1}` is bounded above (by `k + 1`) for every `k : ℕ`. -/
+lemma bddAbove_standardMaynardSet (k : ℕ) :
+    BddAbove {r : ℝ | ∃ F : (Fin (k + 1) → ℝ) → ℝ,
+      IsAdmissibleSimplexTest (k + 1) 1 F ∧
+        r = totalStandardMarginalEnergy F / standardSimplexEnergy (k + 1) F} := by
+  refine ⟨(k : ℝ) + 1, ?_⟩
+  rintro r ⟨F, ⟨hF2, hF1, hFpos⟩, rfl⟩
+  have hFpos' : 0 < standardSimplexEnergy (k + 1) F := hFpos
+  rw [div_le_iff₀ hFpos']
+  unfold totalStandardMarginalEnergy totalTruncatedMarginalEnergy
+  calc
+    ∑ i : Fin (k + 1), truncatedMarginalEnergy 0 i F
+        ≤ ∑ _i : Fin (k + 1), standardSimplexEnergy (k + 1) F :=
+      Finset.sum_le_sum (fun i _ => truncatedMarginalEnergy_zero_le_simplexEnergy i hF2 hF1)
+    _ = ((k : ℝ) + 1) * standardSimplexEnergy (k + 1) F := by
+      rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+      push_cast
+      rfl
+
+/-- **Coordinate-Symmetric Standard-Simplex Rayleigh Lower Bound**:
+Every coordinate-symmetric admissible test function `F` on `R_{k+1}` satisfies
+$$M_{k+1} \;\ge\; \frac{(k + 1) \, J_0(F)}{I_{k+1}(F)}.$$ -/
+theorem standardMaynardConstant_ge_of_coordSymmetric {k : ℕ}
+    {F : (Fin (k + 1) → ℝ) → ℝ}
+    (hSym : IsCoordSymmetric F) (hAdm : IsAdmissibleSimplexTest (k + 1) 1 F) :
+    (((k : ℝ) + 1) * standardMarginalEnergy 0 F) / standardSimplexEnergy (k + 1) F ≤
+      standardMaynardConstant k := by
+  rw [← totalStandardMarginalEnergy_eq_mul_zero_of_coordSymmetric hSym]
+  exact le_csSup (bddAbove_standardMaynardSet k) ⟨F, hAdm, rfl⟩
+
+
+theorem standardSimplex_subset_unitCube (k : ℕ) :
+    standardSimplex k ⊆ Set.univ.pi fun _ : Fin k ↦ Set.Icc (0 : ℝ) 1 := fun _ ⟨h0, hs⟩ i _ ↦
   ⟨h0 i, (Finset.single_le_sum (fun j _ ↦ h0 j) (Finset.mem_univ i)).trans hs⟩
 
-theorem isCompact_maynardSimplex (k : ℕ) : IsCompact (maynardSimplex k) :=
-  (isCompact_univ_pi fun _ ↦ isCompact_Icc).of_isClosed_subset
-    (isClosed_maynardSimplex k) (maynardSimplex_subset_unitCube k)
-
-theorem measurableSet_maynardSimplex (k : ℕ) : MeasurableSet (maynardSimplex k) :=
-  (isClosed_maynardSimplex k).measurableSet
-
-/-- Standard-simplex `L²` energy `I_k(F) = ∫_{Δ_k} F(t)² dt`. -/
-@[expose] def maynardEnergyI (k : ℕ) (F : (Fin k → ℝ) → ℝ) : ℝ :=
-  ∫ t in maynardSimplex k, (F t) ^ 2
-
-/-- Marginal fiber integral `∫_0^{1 - ∑_j t_j} F(insertNth i s t) ds`. -/
-@[expose] def maynardFiber {k : ℕ} (i : Fin (k + 1)) (F : (Fin (k + 1) → ℝ) → ℝ)
-    (t : Fin k → ℝ) : ℝ :=
-  ∫ s in Set.Icc (0 : ℝ) (1 - ∑ j, t j), F (i.insertNth s t)
-
-/-- Marginal energy `J_{k+1}^{(i)}(F) = ∫_{Δ_k} (maynardFiber i F t)² dt`. -/
-@[expose] def maynardEnergyJ {k : ℕ} (i : Fin (k + 1)) (F : (Fin (k + 1) → ℝ) → ℝ) : ℝ :=
-  ∫ t in maynardSimplex k, (maynardFiber i F t) ^ 2
-
-/-- Total marginal energy `∑_{i : Fin (k+1)} J_{k+1}^{(i)}(F)`. -/
-@[expose] def totalMaynardEnergyJ {k : ℕ} (F : (Fin (k + 1) → ℝ) → ℝ) : ℝ :=
-  ∑ i : Fin (k + 1), maynardEnergyJ i F
-
-/-- Continuous admissible test functions on `Δ_k` with strictly positive `L²` energy. -/
-@[expose] def IsAdmissibleMaynardTest (k : ℕ) (F : (Fin k → ℝ) → ℝ) : Prop :=
-  ContinuousOn F (maynardSimplex k) ∧ 0 < maynardEnergyI k F
-
-/-- The Maynard–Tao variational constant `M_{k+1}` over continuous test functions on `Δ_{k+1}`. -/
-@[expose] def maynardConstant (k : ℕ) : ℝ :=
-  sSup {r : ℝ | ∃ F : (Fin (k + 1) → ℝ) → ℝ,
-    IsAdmissibleMaynardTest (k + 1) F ∧ r = totalMaynardEnergyJ F / maynardEnergyI (k + 1) F}
-
-theorem insertNth_mem_maynardSimplex_iff {k : ℕ} (i : Fin (k + 1)) (s : ℝ) (t : Fin k → ℝ) :
-    i.insertNth (α := fun _ ↦ ℝ) s t ∈ maynardSimplex (k + 1) ↔
-      t ∈ maynardSimplex k ∧ s ∈ Set.Icc (0 : ℝ) (1 - ∑ j, t j) := by
-  simp only [maynardSimplex, Set.mem_ofPred_eq, Set.mem_Icc]
-  have hsum : ∑ l : Fin (k + 1), i.insertNth (α := fun _ ↦ ℝ) s t l = s + ∑ j : Fin k, t j := by
-    rw [Fin.sum_univ_succAbove _ i, Fin.insertNth_apply_same]
-    congr 1
-    exact Finset.sum_congr rfl fun j _ ↦ Fin.insertNth_apply_succAbove (α := fun _ ↦ ℝ) i s t j
-  have hnn : (∀ l : Fin (k + 1), 0 ≤ i.insertNth (α := fun _ ↦ ℝ) s t l) ↔
-      0 ≤ s ∧ ∀ j : Fin k, 0 ≤ t j := by
-    constructor
-    · intro h
-      refine ⟨by simpa using h i, fun j ↦ ?_⟩
-      simpa using h (i.succAbove j)
-    · rintro ⟨hs, ht⟩ l
-      refine i.succAboveCases ?_ (fun j ↦ ?_) l
-      · simpa using hs
-      · simpa using ht j
-  rw [hsum, hnn]
+theorem insertNth_mem_standardSimplex_iff {k : ℕ} (i : Fin (k + 1)) (s : ℝ) (t : Fin k → ℝ) :
+    i.insertNth (α := fun _ ↦ ℝ) s t ∈ standardSimplex (k + 1) ↔
+      t ∈ standardSimplex k ∧ s ∈ Set.Icc (0 : ℝ) (1 - ∑ j, t j) := by
+  change i.insertNth (α := fun _ ↦ ℝ) s t ∈ dilatedSimplex (k + 1) 1 ↔
+    t ∈ dilatedSimplex k 1 ∧ s ∈ Set.Icc (0 : ℝ) (1 - ∑ j, t j)
+  rw [insertNth_mem_dilatedSimplex_iff]
+  simp only [dilatedSimplex, Set.mem_ofPred_eq, Set.mem_Icc]
   constructor
-  · rintro ⟨⟨hs, ht⟩, hle⟩
-    exact ⟨⟨ht, by linarith⟩, hs, by linarith⟩
-  · rintro ⟨⟨ht, _⟩, hs, hle⟩
-    exact ⟨⟨hs, ht⟩, by linarith⟩
+  · rintro ⟨⟨hs, ht⟩, hsum⟩; exact ⟨⟨ht, by linarith⟩, hs, by linarith⟩
+  · rintro ⟨⟨ht, _⟩, hs, hhi⟩; exact ⟨⟨hs, ht⟩, by linarith⟩
+
+/-- Every function continuous on `standardSimplex k` with strictly positive `L²` energy is
+admissible under `IsAdmissibleSimplexTest k 1`. -/
+theorem isAdmissibleSimplexTest_of_continuousOn {k : ℕ} {F : (Fin k → ℝ) → ℝ}
+    (hcont : ContinuousOn F (standardSimplex k))
+    (hpos : 0 < standardSimplexEnergy k F) :
+    IsAdmissibleSimplexTest k 1 F :=
+  ⟨(hcont.pow 2).integrableOn_compact (isCompact_standardSimplex k),
+   hcont.integrableOn_compact (isCompact_standardSimplex k),
+   hpos⟩
+
+/-- For `s ∈ standardSimplex k`, the interval integral `marginalFiberIntegral 1 i F s` equals the
+set integral over `Set.Icc 0 (1 - ∑ j, s j)`. -/
+theorem marginalFiberIntegral_one_eq_setIntegral_Icc {k : ℕ} (i : Fin (k + 1))
+    (F : (Fin (k + 1) → ℝ) → ℝ) {s : Fin k → ℝ} (hs : s ∈ standardSimplex k) :
+    marginalFiberIntegral 1 i F s =
+      ∫ u in Set.Icc (0 : ℝ) (1 - ∑ j : Fin k, s j), F (i.insertNth u s) := by
+  rw [marginalFiberIntegral, intervalIntegral.integral_of_le (sub_nonneg.mpr hs.2),
+    MeasureTheory.integral_Icc_eq_integral_Ioc]
+
+/-- Unfolded formula for `standardMarginalEnergy` over `standardSimplex k`. -/
+theorem standardMarginalEnergy_eq {k : ℕ} (i : Fin (k + 1)) (F : (Fin (k + 1) → ℝ) → ℝ) :
+    standardMarginalEnergy i F =
+      ∫ s in standardSimplex k, (marginalFiberIntegral 1 i F s) ^ 2 := by
+  simp only [standardMarginalEnergy, truncatedMarginalEnergy, sub_zero, add_zero, standardSimplex]
+
 
 private lemma continuous_insertNth_left {k : ℕ} (i : Fin (k + 1)) (t : Fin k → ℝ) :
     Continuous (fun s : ℝ ↦ i.insertNth (α := fun _ ↦ ℝ) s t) :=
@@ -144,36 +693,37 @@ private lemma volume_preserving_insertNth {k : ℕ} (i : Fin (k + 1)) :
     MeasurePreserving (insertNthEquiv i) (volume.prod volume) volume :=
   (MeasureTheory.volume_preserving_piFinSuccAbove (fun _ : Fin (k + 1) ↦ ℝ) i).symm
 
-theorem continuousOn_maynardFiber {k : ℕ} {F : (Fin (k + 1) → ℝ) → ℝ}
-    (hF : ContinuousOn F (maynardSimplex (k + 1))) (i : Fin (k + 1)) :
-    ContinuousOn (maynardFiber i F) (maynardSimplex k) := by
-  obtain ⟨M, hM⟩ := (isCompact_maynardSimplex (k + 1)).exists_bound_of_continuousOn hF
+
+theorem continuousOn_marginalFiberIntegral {k : ℕ} {F : (Fin (k + 1) → ℝ) → ℝ}
+    (hF : ContinuousOn F (standardSimplex (k + 1))) (i : Fin (k + 1)) :
+    ContinuousOn (marginalFiberIntegral 1 i F) (standardSimplex k) := by
+  obtain ⟨M, hM⟩ := (isCompact_standardSimplex (k + 1)).exists_bound_of_continuousOn hF
   have hM0 : 0 ≤ M := by
-    have h0 : (0 : Fin (k + 1) → ℝ) ∈ maynardSimplex (k + 1) :=
+    have h0 : (0 : Fin (k + 1) → ℝ) ∈ standardSimplex (k + 1) :=
       ⟨fun _ ↦ le_rfl, by simp⟩
     exact (norm_nonneg _).trans (hM 0 h0)
-  have heq : ∀ t ∈ maynardSimplex k,
-      maynardFiber i F t =
+  have heq : ∀ t ∈ standardSimplex k,
+      marginalFiberIntegral 1 i F t =
         ∫ s in Set.Icc (0 : ℝ) 1,
-          (maynardSimplex (k + 1)).indicator F (i.insertNth s t) := fun t ht ↦ by
-    rw [maynardFiber]
+          (standardSimplex (k + 1)).indicator F (i.insertNth s t) := fun t ht ↦ by
+    rw [marginalFiberIntegral_one_eq_setIntegral_Icc i F ht]
     have hsub : Set.Icc (0 : ℝ) (1 - ∑ j, t j) ⊆ Set.Icc 0 1 :=
       Set.Icc_subset_Icc_right (by linarith [Finset.sum_nonneg (s := Finset.univ) fun j _ ↦ ht.1 j])
     rw [← MeasureTheory.integral_indicator measurableSet_Icc,
       ← MeasureTheory.integral_indicator measurableSet_Icc]
     congr 1; ext s
     by_cases hs : s ∈ Set.Icc (0 : ℝ) (1 - ∑ j, t j)
-    · have hmem : i.insertNth s t ∈ maynardSimplex (k + 1) :=
-        (insertNth_mem_maynardSimplex_iff i s t).mpr ⟨ht, hs⟩
+    · have hmem : i.insertNth s t ∈ standardSimplex (k + 1) :=
+        (insertNth_mem_standardSimplex_iff i s t).mpr ⟨ht, hs⟩
       simp [hs, hsub hs, hmem]
-    · have hnot : i.insertNth s t ∉ maynardSimplex (k + 1) := fun h ↦
-        hs ((insertNth_mem_maynardSimplex_iff i s t).mp h).2
+    · have hnot : i.insertNth s t ∉ standardSimplex (k + 1) := fun h ↦
+        hs ((insertNth_mem_standardSimplex_iff i s t).mp h).2
       by_cases h1 : s ∈ Set.Icc (0 : ℝ) 1 <;> simp [hs, h1, hnot]
   refine ContinuousOn.congr ?_ heq
   rw [Metric.continuousOn_iff]
   intro t₀ ht₀ ε hε
   obtain ⟨δ, hδ, huc⟩ := Metric.uniformContinuousOn_iff.mp
-    ((isCompact_maynardSimplex (k + 1)).uniformContinuousOn_of_continuous hF)
+    ((isCompact_standardSimplex (k + 1)).uniformContinuousOn_of_continuous hF)
     (ε / 2) (by linarith)
   let δ' := min δ (ε / (4 * (M + 1) * (k + 1)))
   have hδ' : 0 < δ' := lt_min hδ (by positivity)
@@ -192,14 +742,14 @@ theorem continuousOn_maynardFiber {k : ℕ} {F : (Fin (k + 1) → ℝ) → ℝ}
   have hmin_eq : min (1 - ∑ j, t j) (1 - ∑ j, t₀ j) ≥ 0 := le_min hLt hL0
   let Lmin := min (1 - ∑ j, t j) (1 - ∑ j, t₀ j)
   let Lmax := max (1 - ∑ j, t j) (1 - ∑ j, t₀ j)
-  have hsplit : ∀ (u : Fin k → ℝ), u ∈ maynardSimplex k → Lmin ≤ 1 - ∑ j, u j →
+  have hsplit : ∀ (u : Fin k → ℝ), u ∈ standardSimplex k → Lmin ≤ 1 - ∑ j, u j →
       1 - ∑ j, u j ≤ Lmax →
       ∫ s in Set.Icc (0 : ℝ) (1 - ∑ j, u j), F (i.insertNth s u) =
         (∫ s in (0 : ℝ)..Lmin, F (i.insertNth s u)) +
         ∫ s in Lmin..(1 - ∑ j, u j), F (i.insertNth s u) := fun u hu hlo hhi ↦ by
     have hcu : ContinuousOn (fun s : ℝ ↦ F (i.insertNth s u)) (Set.Icc 0 (1 - ∑ j, u j)) :=
       hF.comp (continuous_insertNth_left i u).continuousOn
-        fun s hs ↦ (insertNth_mem_maynardSimplex_iff i s u).mpr ⟨hu, hs⟩
+        fun s hs ↦ (insertNth_mem_standardSimplex_iff i s u).mpr ⟨hu, hs⟩
     rw [MeasureTheory.integral_Icc_eq_integral_Ioc,
       ← intervalIntegral.integral_of_le (by linarith [hu.2])]
     exact (intervalIntegral.integral_add_adjacent_intervals
@@ -208,18 +758,18 @@ theorem continuousOn_maynardFiber {k : ℕ} {F : (Fin (k + 1) → ℝ) → ℝ}
   have h1 : |∫ s in (0 : ℝ)..Lmin, (F (i.insertNth s t) - F (i.insertNth s t₀))| ≤ ε / 2 := by
     have hct : ContinuousOn (fun s : ℝ ↦ F (i.insertNth s t)) (Set.Icc 0 Lmin) :=
       hF.comp (continuous_insertNth_left i _).continuousOn
-        fun s hs ↦ (insertNth_mem_maynardSimplex_iff i s t).mpr
+        fun s hs ↦ (insertNth_mem_standardSimplex_iff i s t).mpr
           ⟨ht, hs.1, hs.2.trans (min_le_left _ _)⟩
     have hct0 : ContinuousOn (fun s : ℝ ↦ F (i.insertNth s t₀)) (Set.Icc 0 Lmin) :=
       hF.comp (continuous_insertNth_left i _).continuousOn
-        fun s hs ↦ (insertNth_mem_maynardSimplex_iff i s t₀).mpr
+        fun s hs ↦ (insertNth_mem_standardSimplex_iff i s t₀).mpr
           ⟨ht₀, hs.1, hs.2.trans (min_le_right _ _)⟩
     have hbound : ∀ s ∈ Set.Icc (0 : ℝ) Lmin,
         ‖F (i.insertNth s t) - F (i.insertNth s t₀)‖ ≤ ε / 2 := fun s hs ↦ by
-      have hm1 : i.insertNth s t ∈ maynardSimplex (k + 1) :=
-        (insertNth_mem_maynardSimplex_iff i s t).mpr ⟨ht, hs.1, hs.2.trans (min_le_left _ _)⟩
-      have hm2 : i.insertNth s t₀ ∈ maynardSimplex (k + 1) :=
-        (insertNth_mem_maynardSimplex_iff i s t₀).mpr ⟨ht₀, hs.1, hs.2.trans (min_le_right _ _)⟩
+      have hm1 : i.insertNth s t ∈ standardSimplex (k + 1) :=
+        (insertNth_mem_standardSimplex_iff i s t).mpr ⟨ht, hs.1, hs.2.trans (min_le_left _ _)⟩
+      have hm2 : i.insertNth s t₀ ∈ standardSimplex (k + 1) :=
+        (insertNth_mem_standardSimplex_iff i s t₀).mpr ⟨ht₀, hs.1, hs.2.trans (min_le_right _ _)⟩
       have hdp : dist (i.insertNth (α := fun _ ↦ ℝ) s t) (i.insertNth (α := fun _ ↦ ℝ) s t₀) < δ := by
         refine (dist_pi_lt_iff hδ).mpr fun l ↦ ?_
         refine i.succAboveCases ?_ (fun j ↦ ?_) l
@@ -237,15 +787,15 @@ theorem continuousOn_maynardFiber {k : ℕ} {F : (Fin (k + 1) → ℝ) → ℝ}
       _ = ε / 2 * Lmin := by rw [sub_zero, abs_of_nonneg hmin_eq]
       _ ≤ ε / 2 * 1 := mul_le_mul_of_nonneg_left hLmin_le (by linarith)
       _ = ε / 2 := mul_one _
-  have htail : ∀ (u : Fin k → ℝ), u ∈ maynardSimplex k → Lmin ≤ 1 - ∑ j, u j →
+  have htail : ∀ (u : Fin k → ℝ), u ∈ standardSimplex k → Lmin ≤ 1 - ∑ j, u j →
       |∫ s in Lmin..(1 - ∑ j, u j), F (i.insertNth s u)| ≤ M * ((1 - ∑ j, u j) - Lmin) :=
     fun u hu hlo ↦ by
       have hnorm := intervalIntegral.norm_integral_le_of_norm_le_const (a := Lmin)
         (b := 1 - ∑ j, u j) (C := M) fun s hs ↦ by
           rw [Set.uIoc_of_le hlo] at hs
-          exact hM _ ((insertNth_mem_maynardSimplex_iff i s u).mpr ⟨hu, hmin_eq.trans hs.1.le, hs.2⟩)
+          exact hM _ ((insertNth_mem_standardSimplex_iff i s u).mpr ⟨hu, hmin_eq.trans hs.1.le, hs.2⟩)
       simpa [Real.norm_eq_abs, abs_of_nonneg (sub_nonneg.mpr hlo)] using hnorm
-  rw [← heq t ht, ← heq t₀ ht₀, maynardFiber, maynardFiber,
+  rw [← heq t ht, ← heq t₀ ht₀, marginalFiberIntegral_one_eq_setIntegral_Icc i F ht, marginalFiberIntegral_one_eq_setIntegral_Icc i F ht₀,
     hsplit t ht (min_le_left _ _) (le_max_left _ _),
     hsplit t₀ ht₀ (min_le_right _ _) (le_max_right _ _)]
   have hsub_eq :
@@ -254,11 +804,11 @@ theorem continuousOn_maynardFiber {k : ℕ} {F : (Fin (k + 1) → ℝ) → ℝ}
       ∫ s in (0 : ℝ)..Lmin, (F (i.insertNth s t) - F (i.insertNth s t₀)) := by
     have hct : ContinuousOn (fun s : ℝ ↦ F (i.insertNth s t)) (Set.Icc 0 Lmin) :=
       hF.comp (continuous_insertNth_left i _).continuousOn
-        fun s hs ↦ (insertNth_mem_maynardSimplex_iff i s t).mpr
+        fun s hs ↦ (insertNth_mem_standardSimplex_iff i s t).mpr
           ⟨ht, hs.1, hs.2.trans (min_le_left _ _)⟩
     have hct0 : ContinuousOn (fun s : ℝ ↦ F (i.insertNth s t₀)) (Set.Icc 0 Lmin) :=
       hF.comp (continuous_insertNth_left i _).continuousOn
-        fun s hs ↦ (insertNth_mem_maynardSimplex_iff i s t₀).mpr
+        fun s hs ↦ (insertNth_mem_standardSimplex_iff i s t₀).mpr
           ⟨ht₀, hs.1, hs.2.trans (min_le_right _ _)⟩
     exact (intervalIntegral.integral_sub
       (hct.intervalIntegrable_of_Icc hmin_eq)
@@ -309,182 +859,6 @@ theorem continuousOn_maynardFiber {k : ℕ} {F : (Fin (k + 1) → ℝ) → ℝ}
       _ < ε := by linarith
   exact htri
 
-private lemma maynardEnergyI_eq_integral_fiber {k : ℕ} {F : (Fin (k + 1) → ℝ) → ℝ}
-    (hF : ContinuousOn F (maynardSimplex (k + 1))) (i : Fin (k + 1)) :
-    maynardEnergyI (k + 1) F =
-      ∫ t in maynardSimplex k,
-        ∫ s in Set.Icc (0 : ℝ) (1 - ∑ j, t j), (F (i.insertNth s t)) ^ 2 := by
-  have hint : Integrable ((maynardSimplex (k + 1)).indicator fun x ↦ (F x) ^ 2) volume :=
-    (integrable_indicator_iff (measurableSet_maynardSimplex (k + 1))).mpr
-      ((hF.pow 2).integrableOn_compact (isCompact_maynardSimplex (k + 1)))
-  have hmp := volume_preserving_insertNth i
-  have hint_prod : Integrable
-      (fun p : ℝ × (Fin k → ℝ) ↦
-        (maynardSimplex (k + 1)).indicator (fun x ↦ (F x) ^ 2) (insertNthEquiv i p))
-      (volume.prod volume) := hmp.integrable_comp_of_integrable hint
-  rw [maynardEnergyI, ← MeasureTheory.integral_indicator (measurableSet_maynardSimplex (k + 1)),
-    ← hmp.integral_comp' (g := (maynardSimplex (k + 1)).indicator fun x ↦ (F x) ^ 2),
-    MeasureTheory.integral_prod_symm _ hint_prod,
-    ← MeasureTheory.integral_indicator (measurableSet_maynardSimplex k)]
-  refine MeasureTheory.integral_congr_ae (Filter.Eventually.of_forall fun t ↦ ?_)
-  by_cases ht : t ∈ maynardSimplex k
-  · rw [Set.indicator_of_mem ht, ← MeasureTheory.integral_indicator measurableSet_Icc]
-    refine MeasureTheory.integral_congr_ae (Filter.Eventually.of_forall fun s ↦ ?_)
-    have hiff := insertNth_mem_maynardSimplex_iff i s t
-    have happ : insertNthEquiv i (s, t) = i.insertNth s t := insertNthEquiv_apply i s t
-    dsimp only; rw [happ]
-    by_cases hs : s ∈ Set.Icc (0 : ℝ) (1 - ∑ j, t j)
-    · simp [hs, hiff.mpr ⟨ht, hs⟩]
-    · simp [hs, mt (fun h ↦ (hiff.mp h).2) hs]
-  · rw [Set.indicator_of_notMem ht]
-    refine MeasureTheory.integral_eq_zero_of_ae (Filter.Eventually.of_forall fun s ↦ ?_)
-    have happ : insertNthEquiv i (s, t) = i.insertNth s t := insertNthEquiv_apply i s t
-    have hnot : i.insertNth s t ∉ maynardSimplex (k + 1) := fun h ↦
-      ht ((insertNth_mem_maynardSimplex_iff i s t).mp h).1
-    dsimp only; rw [happ]; exact Set.indicator_of_notMem hnot _
-
-private lemma sq_integral_Icc_le_mul_integral_sq {a b : ℝ} (hab : a ≤ b) {f : ℝ → ℝ}
-    (hf : ContinuousOn f (Set.Icc a b)) :
-    (∫ s in Set.Icc a b, f s) ^ 2 ≤ (b - a) * ∫ s in Set.Icc a b, (f s) ^ 2 := by
-  have hint1 : IntegrableOn f (Set.Icc a b) volume := hf.integrableOn_compact isCompact_Icc
-  have hint2 : IntegrableOn (fun s ↦ (f s) ^ 2) (Set.Icc a b) volume :=
-    (hf.pow 2).integrableOn_compact isCompact_Icc
-  by_cases hL : a = b
-  · subst hL; simp
-  · have hpos : 0 < b - a := sub_pos.mpr (lt_of_le_of_ne hab hL)
-    let c := (∫ s in Set.Icc a b, f s) / (b - a)
-    have hnn : 0 ≤ ∫ s in Set.Icc a b, (f s - c) ^ 2 :=
-      MeasureTheory.setIntegral_nonneg measurableSet_Icc fun _ _ ↦ sq_nonneg _
-    have hexp : ∫ s in Set.Icc a b, (f s - c) ^ 2 =
-        (∫ s in Set.Icc a b, (f s) ^ 2) - 2 * c * (∫ s in Set.Icc a b, f s) + c ^ 2 * (b - a) := by
-      have h1 : (fun s ↦ (f s - c) ^ 2) = fun s ↦ ((f s) ^ 2 - (2 * c) * f s) + c ^ 2 := by
-        ext s; ring
-      have h12 : IntegrableOn (fun s ↦ (f s) ^ 2 - (2 * c) * f s) (Set.Icc a b) volume :=
-        hint2.sub (hint1.const_mul _)
-      rw [h1, MeasureTheory.integral_add h12 (integrableOn_const (hs := measure_Icc_lt_top.ne)),
-        MeasureTheory.integral_sub hint2 (hint1.const_mul _),
-        MeasureTheory.integral_const_mul,
-        MeasureTheory.setIntegral_const, Measure.real, Real.volume_Icc,
-        ENNReal.toReal_ofReal hpos.le, smul_eq_mul]
-      ring
-    have halg : (b - a) * ((∫ s in Set.Icc a b, (f s) ^ 2) - 2 * c * (∫ s in Set.Icc a b, f s) +
-        c ^ 2 * (b - a)) =
-        (b - a) * (∫ s in Set.Icc a b, (f s) ^ 2) - (∫ s in Set.Icc a b, f s) ^ 2 := by
-      dsimp only [c]; field_simp [hpos.ne']; ring
-    rw [hexp] at hnn
-    linarith [mul_nonneg hpos.le hnn, halg]
-
-theorem maynardEnergyJ_le_maynardEnergyI {k : ℕ} {F : (Fin (k + 1) → ℝ) → ℝ}
-    (hF : ContinuousOn F (maynardSimplex (k + 1))) (i : Fin (k + 1)) :
-    maynardEnergyJ i F ≤ maynardEnergyI (k + 1) F := by
-  rw [maynardEnergyI_eq_integral_fiber hF i, maynardEnergyJ]
-  have hint_lhs : IntegrableOn (fun t ↦ (maynardFiber i F t) ^ 2) (maynardSimplex k) volume :=
-    ((continuousOn_maynardFiber hF i).pow 2).integrableOn_compact (isCompact_maynardSimplex k)
-  have hint_rhs : IntegrableOn
-      (fun t ↦ ∫ s in Set.Icc (0 : ℝ) (1 - ∑ j, t j), (F (i.insertNth s t)) ^ 2)
-      (maynardSimplex k) volume := by
-    have hint : Integrable ((maynardSimplex (k + 1)).indicator fun x ↦ (F x) ^ 2) volume :=
-      (integrable_indicator_iff (measurableSet_maynardSimplex (k + 1))).mpr
-        ((hF.pow 2).integrableOn_compact (isCompact_maynardSimplex (k + 1)))
-    have hint_prod := (volume_preserving_insertNth i).integrable_comp_of_integrable hint
-    refine (hint_prod.integral_prod_right.integrableOn).congr_fun (fun t ht ↦ ?_)
-      (measurableSet_maynardSimplex k)
-    rw [← MeasureTheory.integral_indicator measurableSet_Icc]
-    refine MeasureTheory.integral_congr_ae (Filter.Eventually.of_forall fun s ↦ ?_)
-    have hiff := insertNth_mem_maynardSimplex_iff i s t
-    have happ : insertNthEquiv i (s, t) = i.insertNth s t := insertNthEquiv_apply i s t
-    simp only [Function.comp_apply, happ]
-    by_cases hs : s ∈ Set.Icc (0 : ℝ) (1 - ∑ j, t j)
-    · simp [hs, hiff.mpr ⟨ht, hs⟩]
-    · simp [hs, mt (fun h ↦ (hiff.mp h).2) hs]
-  refine MeasureTheory.setIntegral_mono_on hint_lhs hint_rhs (measurableSet_maynardSimplex k)
-    fun t ht ↦ ?_
-  have hL0 : 0 ≤ 1 - ∑ j, t j := sub_nonneg.mpr ht.2
-  have hL1 : 1 - ∑ j, t j ≤ 1 := by linarith [Finset.sum_nonneg (s := Finset.univ) fun j _ ↦ ht.1 j]
-  have hct : ContinuousOn (fun s : ℝ ↦ F (i.insertNth s t)) (Set.Icc 0 (1 - ∑ j, t j)) :=
-    hF.comp (continuous_insertNth_left i t).continuousOn
-      fun s hs ↦ (insertNth_mem_maynardSimplex_iff i s t).mpr ⟨ht, hs⟩
-  calc (maynardFiber i F t) ^ 2
-      ≤ (1 - ∑ j, t j - 0) * ∫ s in Set.Icc (0 : ℝ) (1 - ∑ j, t j), (F (i.insertNth s t)) ^ 2 :=
-        sq_integral_Icc_le_mul_integral_sq hL0 hct
-    _ ≤ 1 * ∫ s in Set.Icc (0 : ℝ) (1 - ∑ j, t j), (F (i.insertNth s t)) ^ 2 :=
-        mul_le_mul_of_nonneg_right (by linarith)
-          (MeasureTheory.setIntegral_nonneg measurableSet_Icc fun _ _ ↦ sq_nonneg _)
-    _ = _ := one_mul _
-
-theorem bddAbove_maynardConstantSet (k : ℕ) :
-    BddAbove {r : ℝ | ∃ F : (Fin (k + 1) → ℝ) → ℝ,
-      IsAdmissibleMaynardTest (k + 1) F ∧
-      r = totalMaynardEnergyJ F / maynardEnergyI (k + 1) F} := by
-  refine ⟨(k + 1 : ℝ), ?_⟩
-  rintro r ⟨F, ⟨hcont, hpos⟩, rfl⟩
-  rw [div_le_iff₀ hpos, totalMaynardEnergyJ]
-  calc ∑ i : Fin (k + 1), maynardEnergyJ i F
-      ≤ ∑ _i : Fin (k + 1), maynardEnergyI (k + 1) F :=
-        Finset.sum_le_sum fun i _ ↦ maynardEnergyJ_le_maynardEnergyI hcont i
-    _ = (k + 1 : ℝ) * maynardEnergyI (k + 1) F := by simp
-
-theorem maynardConstant_ge_of_coordSymmetric {k : ℕ} {F : (Fin (k + 1) → ℝ) → ℝ}
-    (hF : IsAdmissibleMaynardTest (k + 1) F)
-    (hsym : ∀ (σ : Equiv.Perm (Fin (k + 1))) (t : Fin (k + 1) → ℝ), F (t ∘ σ) = F t) :
-    ((k + 1 : ℝ) * maynardEnergyJ 0 F) / maynardEnergyI (k + 1) F ≤ maynardConstant k := by
-  have heq : ∀ i : Fin (k + 1), maynardEnergyJ i F = maynardEnergyJ 0 F := fun i ↦ by
-    let σ : Equiv.Perm (Fin (k + 1)) := Equiv.swap 0 i
-    let f_fwd : Fin k → Fin k := fun j ↦
-      Fin.pred (σ (i.succAbove j)) fun h0 ↦ by
-        have : i.succAbove j = i := σ.injective (by simpa [σ] using h0)
-        exact Fin.succAbove_ne i j this
-    have hf_inj : Function.Injective f_fwd := fun j₁ j₂ h ↦ by
-      have h1 : (0 : Fin (k + 1)).succAbove (f_fwd j₁) = (0 : Fin (k + 1)).succAbove (f_fwd j₂) :=
-        congrArg _ h
-      simp only [Fin.succAbove_zero, f_fwd, Fin.succ_pred] at h1
-      exact Fin.succAbove_right_injective (σ.injective h1)
-    let e : Fin k ≃ Fin k := Equiv.ofBijective f_fwd (Finite.injective_iff_bijective.mp hf_inj)
-    have hfib : ∀ (t : Fin k → ℝ), maynardFiber i F t = maynardFiber 0 F (t ∘ e.symm) := fun t ↦ by
-      have hsum : ∑ j, (t ∘ e.symm) j = ∑ j, t j := Equiv.sum_comp e.symm t
-      rw [maynardFiber, maynardFiber, hsum]
-      refine MeasureTheory.setIntegral_congr_fun measurableSet_Icc fun s _ ↦ ?_
-      rw [← hsym σ (i.insertNth s t)]
-      congr 1; ext l
-      refine (0 : Fin (k + 1)).succAboveCases ?_ (fun j ↦ ?_) l
-      · simp [σ]
-      · simp only [Fin.insertNth_apply_succAbove, Function.comp_apply]
-        have hσj : σ ((0 : Fin (k + 1)).succAbove j) = i.succAbove (e.symm j) := by
-          have h0 : σ (i.succAbove (e.symm j)) ≠ 0 := fun h0 ↦
-            Fin.succAbove_ne i (e.symm j) (σ.injective (by simpa [σ] using h0))
-          have hp : (σ (i.succAbove (e.symm j))).pred h0 = j := by
-            have he := e.apply_symm_apply j
-            change f_fwd (e.symm j) = j at he
-            exact he
-          have h1 : σ (i.succAbove (e.symm j)) = (0 : Fin (k + 1)).succAbove j := by
-            rw [Fin.succAbove_zero]; exact ((congrArg Fin.succ hp).symm.trans (Fin.succ_pred _ _)).symm
-          have h2 : σ (σ (i.succAbove (e.symm j))) = σ ((0 : Fin (k + 1)).succAbove j) :=
-            congrArg σ h1
-          simpa [σ] using h2.symm
-        rw [hσj, Fin.insertNth_apply_succAbove]
-    rw [maynardEnergyJ, maynardEnergyJ]
-    have hmp := MeasureTheory.measurePreserving_piCongrLeft (fun _ : Fin k ↦ (volume : Measure ℝ)) e
-    have heq_set : ∀ t, (t ∘ e.symm) ∈ maynardSimplex k ↔ t ∈ maynardSimplex k := fun t ↦ by
-      simp only [maynardSimplex, Set.mem_ofPred_eq, Function.comp_apply, Equiv.sum_comp e.symm]
-      exact ⟨fun ⟨h1, h2⟩ ↦ ⟨fun j ↦ by simpa using h1 (e j), h2⟩,
-        fun ⟨h1, h2⟩ ↦ ⟨fun j ↦ h1 (e.symm j), h2⟩⟩
-    rw [← MeasureTheory.integral_indicator (measurableSet_maynardSimplex k),
-      ← MeasureTheory.integral_indicator (measurableSet_maynardSimplex k)]
-    change ∫ x, (maynardSimplex k).indicator (fun t ↦ (maynardFiber i F t) ^ 2) x ∂(Measure.pi fun _ : Fin k ↦ (volume : Measure ℝ)) =
-      ∫ y, (maynardSimplex k).indicator (fun u ↦ (maynardFiber 0 F u) ^ 2) y ∂(Measure.pi fun _ : Fin k ↦ (volume : Measure ℝ))
-    rw [← hmp.integral_comp' (g := (maynardSimplex k).indicator fun u ↦ (maynardFiber 0 F u) ^ 2)]
-    refine MeasureTheory.integral_congr_ae (Filter.Eventually.of_forall fun t ↦ ?_)
-    have hfun : (MeasurableEquiv.piCongrLeft (fun _ : Fin k ↦ ℝ) e t) = t ∘ e.symm := by
-      funext j; simp [MeasurableEquiv.piCongrLeft, Equiv.piCongrLeft]
-    dsimp only; rw [hfun]
-    by_cases ht : t ∈ maynardSimplex k
-    · simp [ht, (heq_set t).mpr ht, hfib t]
-    · simp [ht, mt (heq_set t).mp ht]
-  refine le_csSup (bddAbove_maynardConstantSet k) ⟨F, hF, ?_⟩
-  rw [totalMaynardEnergyJ]
-  simp [heq]
-
-/-! ### Maynard Proposition 7.1: $M_{k+1} > \log(k+1) - 2 \log\log(k+1) - 2$ for $k + 1 \ge 105$ -/
 
 private lemma integral_setPi_Icc_prod {n : ℕ} {T : ℝ} {f : ℝ → ℝ} :
     ∫ u in Set.univ.pi (fun _ : Fin n ↦ Set.Icc (0 : ℝ) T), ∏ i, f (u i) =
@@ -924,11 +1298,11 @@ private lemma maynard_param_ineq {n : ℕ} (hn : 105 ≤ n) :
     nlinarith
   exact ⟨hA_pos, hT_pos, hα_pos, hΔ_pos, hmain⟩
 
-/-- Maynard (2015, Proposition 7.1): for every `k` with `k + 1 ≥ 105`,
-`M_{k+1} > log(k + 1) - 2 log log(k + 1) - 2`. -/
-private lemma maynardEnergyI_pos_of_pos_zero {n : ℕ} (hn : 0 < n) {F : (Fin n → ℝ) → ℝ}
+/-- Auxiliary positivity lemma for `standardSimplexEnergy` when a continuous test function is
+strictly positive at the origin. -/
+private lemma standardSimplexEnergy_pos_of_pos_zero {n : ℕ} (hn : 0 < n) {F : (Fin n → ℝ) → ℝ}
     (hF_cont : Continuous F) (hF0 : 0 < F 0) :
-    0 < maynardEnergyI n F := by
+    0 < standardSimplexEnergy n F := by
   have hn_pos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn
   have hF0_sq : 0 < (F 0) ^ 2 / 2 := by positivity
   have hcont_sq : Continuous fun t : Fin n → ℝ ↦ (F t) ^ 2 := hF_cont.pow 2
@@ -937,7 +1311,7 @@ private lemma maynardEnergyI_pos_of_pos_zero {n : ℕ} (hn : 0 < n) {F : (Fin n 
   let η := min (ε / 2) (1 / (n : ℝ))
   have hη_pos : 0 < η := lt_min (by positivity) (by positivity)
   let box : Set (Fin n → ℝ) := Set.univ.pi fun _ ↦ Set.Icc (0 : ℝ) η
-  have hbox_sub : box ⊆ maynardSimplex n := fun t ht ↦
+  have hbox_sub : box ⊆ standardSimplex n := fun t ht ↦
     ⟨fun i ↦ (ht i (Set.mem_univ i)).1,
       calc ∑ i : Fin n, t i ≤ ∑ _i : Fin n, η := Finset.sum_le_sum fun i _ ↦ (ht i (Set.mem_univ i)).2
         _ = (n : ℝ) * η := by simp
@@ -966,8 +1340,8 @@ private lemma maynardEnergyI_pos_of_pos_zero {n : ℕ} (hn : 0 < n) {F : (Fin n 
               exact hi.2.trans_lt ((min_le_left _ _).trans_lt (by linarith))
             have := hball hdist
             rw [Real.dist_eq] at this; linarith [(abs_lt.mp this).1]
-    _ ≤ maynardEnergyI n F := MeasureTheory.setIntegral_mono_set
-        (hcont_sq.continuousOn.integrableOn_compact (isCompact_maynardSimplex n))
+    _ ≤ standardSimplexEnergy n F := MeasureTheory.setIntegral_mono_set
+        (hcont_sq.continuousOn.integrableOn_compact (isCompact_standardSimplex n))
         (Filter.Eventually.of_forall fun _ ↦ sq_nonneg _)
         (Filter.Eventually.of_forall hbox_sub)
 
@@ -980,7 +1354,11 @@ private lemma maynard_truncated_profile_bound {k : ℕ} {A T α m1 m2 : ℝ}
     (hα_eq : ∫ u in Set.Icc (0 : ℝ) T, ((1 + A * u)⁻¹) ^ 2 = α)
     (hm1_eq : ∫ u in Set.Icc (0 : ℝ) T, u * ((1 + A * u)⁻¹) ^ 2 = α * m1)
     (hm2_le : ∫ u in Set.Icc (0 : ℝ) T, u ^ 2 * ((1 + A * u)⁻¹) ^ 2 ≤ α * m2) :
-    A - 2 < maynardConstant k := by
+    ∃ F : (Fin (k + 1) → ℝ) → ℝ,
+      IsCoordSymmetric F ∧
+      ContinuousOn F (standardSimplex (k + 1)) ∧
+      0 < standardSimplexEnergy (k + 1) F ∧
+      A - 2 < totalStandardMarginalEnergy F / standardSimplexEnergy (k + 1) F := by
   let n : ℕ := k + 1
   let g : ℝ → ℝ := fun u ↦ (1 + A * u)⁻¹
   have hn_pos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast Nat.succ_pos k
@@ -1158,22 +1536,22 @@ private lemma maynard_truncated_profile_bound {k : ℕ} {A T α m1 m2 : ℝ}
   -- Helper for scaling by n
   let Qn : Set (Fin n → ℝ) := Set.univ.pi fun _ ↦ Set.Icc (0 : ℝ) T
   let Qk : Set (Fin k → ℝ) := Set.univ.pi fun _ ↦ Set.Icc (0 : ℝ) T
-  have hI_ub : maynardEnergyI n F ≤ (n : ℝ)⁻¹ ^ n * αδ ^ n := by
+  have hI_ub : standardSimplexEnergy n F ≤ (n : ℝ)⁻¹ ^ n * αδ ^ n := by
     have hcomp := MeasureTheory.Measure.integral_comp_smul volume
       (Qn.indicator fun u ↦ ∏ i, (gδ (u i)) ^ 2) (n : ℝ)
     have hdet : |((n : ℝ) ^ Module.finrank ℝ (Fin n → ℝ))⁻¹| = (n : ℝ)⁻¹ ^ n := by
       simp [abs_of_pos hn_pos, inv_pow]
-    calc maynardEnergyI n F
+    calc standardSimplexEnergy n F
         ≤ ∫ t : Fin n → ℝ, Qn.indicator (fun u ↦ ∏ i, (gδ (u i)) ^ 2) ((n : ℝ) • t) := by
-          rw [maynardEnergyI, ← MeasureTheory.integral_indicator (measurableSet_maynardSimplex n)]
+          rw [standardSimplexEnergy, simplexEnergy, show dilatedSimplex n 1 = standardSimplex n from rfl, ← MeasureTheory.integral_indicator (measurableSet_standardSimplex n)]
           refine MeasureTheory.integral_mono
-            ((integrable_indicator_iff (measurableSet_maynardSimplex n)).mpr
-              ((hF_cont.pow 2).continuousOn.integrableOn_compact (isCompact_maynardSimplex n)))
+            ((integrable_indicator_iff (measurableSet_standardSimplex n)).mpr
+              ((hF_cont.pow 2).continuousOn.integrableOn_compact (isCompact_standardSimplex n)))
             (((integrable_indicator_iff (MeasurableSet.univ_pi fun _ ↦ measurableSet_Icc)).mpr
               ((continuous_finsetProd Finset.univ fun i _ ↦ (hgδ_cont.comp (continuous_apply i)).pow 2).continuousOn.integrableOn_compact
                 (isCompact_univ_pi fun _ ↦ isCompact_Icc))).comp_smul hn_pos.ne')
             fun t ↦ by
-              by_cases ht : t ∈ maynardSimplex n
+              by_cases ht : t ∈ standardSimplex n
               · rw [Set.indicator_of_mem ht]
                 by_cases hu : (n : ℝ) • t ∈ Qn
                 · rw [Set.indicator_of_mem hu]
@@ -1195,7 +1573,7 @@ private lemma maynard_truncated_profile_bound {k : ℕ} {A T α m1 m2 : ℝ}
           rw [integral_setPi_Icc_prod (f := fun s ↦ (gδ s) ^ 2)]
   have hJ_lb : (n : ℝ)⁻¹ ^ (k + 2) * βδ ^ 2 *
       (1 - (k : ℝ) * (α * m2 / (α - δ)) / ((n : ℝ) - T - (k : ℝ) * (α * m1 / (α - δ))) ^ 2) *
-      αδ ^ k ≤ maynardEnergyJ 0 F := by
+      αδ ^ k ≤ standardMarginalEnergy 0 F := by
     let S : Set (Fin k → ℝ) := {u | ∑ j, u j ≤ (n : ℝ) - T}
     have hS_meas : MeasurableSet S :=
       (isClosed_le (continuous_finsetSum Finset.univ fun j _ ↦ continuous_apply j) continuous_const).measurableSet
@@ -1237,8 +1615,8 @@ private lemma maynard_truncated_profile_bound {k : ℕ} {A T α m1 m2 : ℝ}
               (Qk ∩ S).indicator (fun u : Fin k → ℝ ↦ ∏ j, (gδ (u j)) ^ 2) ((n : ℝ) • t) := by
           rw [MeasureTheory.integral_const_mul, hcomp_k, hdet_k, smul_eq_mul,
             MeasureTheory.integral_indicator (hQk_meas.inter hS_meas)]; ring
-      _ ≤ maynardEnergyJ 0 F := by
-          rw [maynardEnergyJ, ← MeasureTheory.integral_indicator (measurableSet_maynardSimplex k)]
+      _ ≤ standardMarginalEnergy 0 F := by
+          rw [standardMarginalEnergy_eq, ← MeasureTheory.integral_indicator (measurableSet_standardSimplex k)]
           have hmem_Qk : ∀ (u : Fin k → ℝ), u ∈ Qk → ∀ j, 0 ≤ u j ∧ u j ≤ T :=
             fun u hu j ↦ hu j (Set.mem_univ j)
           have hmem_S : ∀ (u : Fin k → ℝ), u ∈ S → ∑ j, u j ≤ (n : ℝ) - T := fun _ h ↦ h
@@ -1251,15 +1629,15 @@ private lemma maynard_truncated_profile_bound {k : ℕ} {A T α m1 m2 : ℝ}
                 (isCompact_univ_pi fun _ ↦ isCompact_Icc)).mono_set Set.inter_subset_left)).comp_smul
               hn_pos.ne').const_mul _
           have hint_r : Integrable
-              ((maynardSimplex k).indicator fun t ↦ (maynardFiber 0 F t) ^ 2) volume :=
-            (integrable_indicator_iff (measurableSet_maynardSimplex k)).mpr
-              (((continuousOn_maynardFiber hF_cont.continuousOn 0).pow 2).integrableOn_compact
-                (isCompact_maynardSimplex k))
+              ((standardSimplex k).indicator fun t ↦ (marginalFiberIntegral 1 0 F t) ^ 2) volume :=
+            (integrable_indicator_iff (measurableSet_standardSimplex k)).mpr
+              (((continuousOn_marginalFiberIntegral hF_cont.continuousOn 0).pow 2).integrableOn_compact
+                (isCompact_standardSimplex k))
           refine MeasureTheory.integral_mono hint_l hint_r fun t ↦ by
               by_cases hu : (n : ℝ) • t ∈ Qk ∩ S
               · have hu1 := hmem_Qk ((n : ℝ) • t) hu.1
                 have hu2 := hmem_S ((n : ℝ) • t) hu.2
-                have ht_mem : t ∈ maynardSimplex k := ⟨fun j ↦ by
+                have ht_mem : t ∈ standardSimplex k := ⟨fun j ↦ by
                     have h0 : 0 ≤ (n : ℝ) * t j := (hu1 j).1
                     exact nonneg_of_mul_nonneg_right h0 hn_pos,
                   by
@@ -1267,7 +1645,7 @@ private lemma maynard_truncated_profile_bound {k : ℕ} {A T α m1 m2 : ℝ}
                       simpa only [Pi.smul_apply, smul_eq_mul, Finset.mul_sum] using hu2
                     have hmul : (n : ℝ) * ∑ j, t j ≤ (n : ℝ) * 1 := by linarith
                     exact le_of_mul_le_mul_left hmul hn_pos⟩
-                rw [Set.indicator_of_mem hu, Set.indicator_of_mem ht_mem, maynardFiber]
+                rw [Set.indicator_of_mem hu, Set.indicator_of_mem ht_mem, marginalFiberIntegral_one_eq_setIntegral_Icc 0 F ht_mem]
                 calc ((n : ℝ)⁻¹ * βδ) ^ 2 * ∏ j, (gδ (((n : ℝ) • t) j)) ^ 2
                     = ((n : ℝ)⁻¹ * βδ * ∏ j, gδ ((n : ℝ) * t j)) ^ 2 := by
                       simp [Finset.prod_pow]; ring
@@ -1310,17 +1688,17 @@ private lemma maynard_truncated_profile_bound {k : ℕ} {A T α m1 m2 : ℝ}
                   hinner' 2
               · rw [Set.indicator_of_notMem hu, mul_zero]
                 exact Set.indicator_nonneg (fun _ _ ↦ sq_nonneg _) _
-  have hI_pos : 0 < maynardEnergyI n F := by
-    refine maynardEnergyI_pos_of_pos_zero (Nat.succ_pos k) hF_cont ?_
+  have hI_pos : 0 < standardSimplexEnergy n F := by
+    refine standardSimplexEnergy_pos_of_pos_zero (Nat.succ_pos k) hF_cont ?_
     dsimp only [F]
     refine Finset.prod_pos fun _ _ ↦ ?_
     simp only [Pi.zero_apply, mul_zero, hgδ_eq_g 0 ⟨le_rfl, by linarith⟩, g, add_zero, inv_one, one_pos]
-  have hLδ_le : Lfun δ ≤ ((n : ℝ) * maynardEnergyJ 0 F) / maynardEnergyI n F := by
+  have hLδ_le : Lfun δ ≤ ((n : ℝ) * standardMarginalEnergy 0 F) / standardSimplexEnergy n F := by
     let br : ℝ := 1 - (k : ℝ) * (α * m2 / (α - δ)) /
       ((n : ℝ) - T - (k : ℝ) * (α * m1 / (α - δ))) ^ 2
     have hL_eq : Lfun δ = ((1 - δ) ^ 2 / α) * br := rfl
     by_cases hbr : 0 ≤ br
-    · have hnum : Lfun δ * ((n : ℝ)⁻¹ ^ n * αδ ^ n) ≤ (n : ℝ) * maynardEnergyJ 0 F := by
+    · have hnum : Lfun δ * ((n : ℝ)⁻¹ ^ n * αδ ^ n) ≤ (n : ℝ) * standardMarginalEnergy 0 F := by
         have hstep1 : Lfun δ * ((n : ℝ)⁻¹ ^ n * αδ ^ n) ≤
             (n : ℝ) * ((n : ℝ)⁻¹ ^ (k + 2) * βδ ^ 2 * br * αδ ^ k) := by
           have h1 : (1 - δ) ^ 2 / α ≤ βδ ^ 2 / αδ :=
@@ -1343,18 +1721,26 @@ private lemma maynard_truncated_profile_bound {k : ℕ} {A T α m1 m2 : ℝ}
     · push Not at hbr
       have hL_neg : Lfun δ ≤ 0 := hL_eq ▸ mul_nonpos_of_nonneg_of_nonpos
         (div_nonneg (sq_nonneg _) hα_pos.le) hbr.le
-      exact hL_neg.trans (div_nonneg (mul_nonneg hn_pos.le
-        (MeasureTheory.setIntegral_nonneg (measurableSet_maynardSimplex k) fun _ _ ↦ sq_nonneg _))
+      exact hL_neg.trans (div_nonneg (mul_nonneg hn_pos.le (by
+        rw [standardMarginalEnergy_eq]
+        exact MeasureTheory.setIntegral_nonneg (measurableSet_standardSimplex k) fun _ _ ↦ sq_nonneg _))
         hI_pos.le)
-  calc A - 2 < Lfun δ := hδ_L
-    _ ≤ ((n : ℝ) * maynardEnergyJ 0 F) / maynardEnergyI n F := hLδ_le
-    _ ≤ maynardConstant k := by
-        simpa only [n, Nat.cast_add, Nat.cast_one] using
-          maynardConstant_ge_of_coordSymmetric ⟨hF_cont.continuousOn, hI_pos⟩ hF_sym
+  refine ⟨F, hF_sym, hF_cont.continuousOn, hI_pos, ?_⟩
+  rw [totalStandardMarginalEnergy_eq_mul_zero_of_coordSymmetric hF_sym]
+  simpa only [n, Nat.cast_add, Nat.cast_one] using hδ_L.trans_le hLδ_le
 
-theorem maynardConstant_gt_log_sub_two_log_log_sub_two {k : ℕ} (hk : 105 ≤ k + 1) :
-    Real.log ((k + 1 : ℕ) : ℝ) - 2 * Real.log (Real.log ((k + 1 : ℕ) : ℝ)) - 2 <
-      maynardConstant k := by
+/-- Maynard (2015, Propositions 4.2–4.3 and §7): explicit continuous coordinate-symmetric witness
+achieving `J(F) / I(F) > log(k + 1) - 2 log log(k + 1) - 2` for every `k` with `k + 1 ≥ 105`.
+(Maynard's Proposition 4.3 states the asymptotic inequality for sufficiently large `k`, and
+Proposition 4.2 separately records `M_105 > 4`; this formalization establishes the explicit
+threshold `k + 1 ≥ 105` via a ramp-smoothed cutoff profile.) -/
+theorem exists_continuousOn_standardSimplex_ratio_gt {k : ℕ} (hk : 105 ≤ k + 1) :
+    ∃ F : (Fin (k + 1) → ℝ) → ℝ,
+      IsCoordSymmetric F ∧
+      ContinuousOn F (standardSimplex (k + 1)) ∧
+      0 < standardSimplexEnergy (k + 1) F ∧
+      Real.log ((k + 1 : ℕ) : ℝ) - 2 * Real.log (Real.log ((k + 1 : ℕ) : ℝ)) - 2 <
+        totalStandardMarginalEnergy F / standardSimplexEnergy (k + 1) F := by
   let n : ℕ := k + 1
   let A : ℝ := Real.log (n : ℝ) - 2 * Real.log (Real.log (n : ℝ))
   let T : ℝ := (Real.exp A - 1) / A
@@ -1451,8 +1837,65 @@ theorem maynardConstant_gt_log_sub_two_log_log_sub_two {k : ℕ} (hk : 105 ≤ k
   -- Continuous ramp smoothing g_δ(u) = (1 + A * max 0 u)⁻¹ * max 0 (min 1 ((T - u) / δ))
   exact maynard_truncated_profile_bound hA_pos hT_pos hα_pos hΔ_pos hmain hβ_eq hα_eq hm1_eq hm2_le
 
+/-- Maynard (2015, Propositions 4.2–4.3 and §7; explicit threshold `k + 1 ≥ 105`):
+for every `k` with `k + 1 ≥ 105`,
+`log(k + 1) - 2 log log(k + 1) - 2 < standardMaynardConstant k`.
+Unlike Maynard's Proposition 4.3 (stated for sufficiently large `k`, alongside a separate
+`M_105 > 4` in Proposition 4.2), this formalization proves the explicit threshold `k + 1 ≥ 105`. -/
+theorem standardMaynardConstant_gt_log_sub_two_log_log_sub_two {k : ℕ} (hk : 105 ≤ k + 1) :
+    Real.log ((k + 1 : ℕ) : ℝ) - 2 * Real.log (Real.log ((k + 1 : ℕ) : ℝ)) - 2 <
+      standardMaynardConstant k := by
+  obtain ⟨F, _, hcont, hpos, hgt⟩ := exists_continuousOn_standardSimplex_ratio_gt hk
+  exact hgt.trans_le (le_csSup (bddAbove_standardMaynardSet k)
+    ⟨F, isAdmissibleSimplexTest_of_continuousOn hcont hpos, rfl⟩)
+
+/-- For every real threshold `B`, there exist a dimension `k + 1` and a continuous
+coordinate-symmetric test function on `standardSimplex (k + 1)` with strictly positive `L²` energy
+whose Rayleigh quotient exceeds `B`. -/
+theorem exists_continuousOn_standardSimplex_ratio_gt_bound (B : ℝ) :
+    ∃ (k : ℕ) (F : (Fin (k + 1) → ℝ) → ℝ),
+      IsCoordSymmetric F ∧
+      ContinuousOn F (standardSimplex (k + 1)) ∧
+      0 < standardSimplexEnergy (k + 1) F ∧
+      B < totalStandardMarginalEnergy F / standardSimplexEnergy (k + 1) F := by
+  have hlog : Tendsto (fun x : ℝ ↦ x - 2 * Real.log x - 2) atTop atTop := by
+    have h1 : Tendsto (fun x : ℝ ↦ Real.log x / x) atTop (𝓝 0) := by
+      have hsq : Tendsto (fun x : ℝ ↦ 2 / Real.sqrt x) atTop (𝓝 0) := by
+        simpa [div_eq_mul_inv] using (tendsto_inv_atTop_zero.comp Real.tendsto_sqrt_atTop).const_mul (2 : ℝ)
+      refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hsq ?_ ?_
+      · filter_upwards [eventually_ge_atTop (1 : ℝ)] with x hx
+        exact div_nonneg (Real.log_nonneg hx) (by linarith)
+      · filter_upwards [eventually_ge_atTop (1 : ℝ)] with x hx
+        have hpos : 0 < x := by linarith
+        have hspos : 0 < Real.sqrt x := Real.sqrt_pos.mpr hpos
+        have hle : Real.log x ≤ 2 * Real.sqrt x := by
+          have h1' : Real.log (Real.sqrt x) ≤ Real.sqrt x - 1 :=
+            Real.log_le_sub_one_of_pos hspos
+          rw [Real.log_sqrt hpos.le] at h1'
+          linarith
+        calc Real.log x / x ≤ 2 * Real.sqrt x / x :=
+              div_le_div_of_nonneg_right hle hpos.le
+          _ = 2 / Real.sqrt x := by
+              have hsqeq : Real.sqrt x * Real.sqrt x = x := Real.mul_self_sqrt hpos.le
+              field_simp [hpos.ne', hspos.ne']; linarith
+    have h2 : Tendsto (fun x : ℝ ↦ x * (1 - 2 * (Real.log x / x)) - 2) atTop atTop := by
+      refine (Tendsto.atTop_mul_pos (by norm_num : (0 : ℝ) < 1) tendsto_id ?_).atTop_add
+        tendsto_const_nhds
+      simpa using tendsto_const_nhds.sub (h1.const_mul 2)
+    refine h2.congr' ?_
+    filter_upwards [eventually_gt_atTop (0 : ℝ)] with x hx
+    field_simp [hx.ne']
+  have hcomp : Tendsto (fun k : ℕ ↦ Real.log ((k + 1 : ℕ) : ℝ) -
+      2 * Real.log (Real.log ((k + 1 : ℕ) : ℝ)) - 2) atTop atTop :=
+    hlog.comp (Real.tendsto_log_atTop.comp
+      (tendsto_natCast_atTop_atTop.comp (tendsto_add_atTop_nat 1)))
+  obtain ⟨K, hK⟩ := (tendsto_atTop_atTop.mp hcomp) B
+  let k := max K 104
+  obtain ⟨F, hsym, hcont, hpos, hgt⟩ := exists_continuousOn_standardSimplex_ratio_gt (k := k) (by omega)
+  exact ⟨k, F, hsym, hcont, hpos, (hK k (le_max_left K 104)).trans_lt hgt⟩
+
 /-- The Maynard–Tao variational constants diverge: `M_{k+1} → +∞` as `k → ∞`. -/
-theorem tendsto_maynardConstant_atTop : Tendsto maynardConstant atTop atTop := by
+theorem tendsto_standardMaynardConstant_atTop : Tendsto standardMaynardConstant atTop atTop := by
   refine tendsto_atTop_atTop.mpr fun B ↦ ?_
   have hlog : Tendsto (fun x : ℝ ↦ x - 2 * Real.log x - 2) atTop atTop := by
     have h1 : Tendsto (fun x : ℝ ↦ Real.log x / x) atTop (𝓝 0) := by
@@ -1488,7 +1931,7 @@ theorem tendsto_maynardConstant_atTop : Tendsto maynardConstant atTop atTop := b
   obtain ⟨K, hK⟩ := (tendsto_atTop_atTop.mp hcomp) B
   refine ⟨max K 104, fun k hk ↦ ?_⟩
   exact (hK k ((le_max_left K 104).trans hk)).trans
-    (maynardConstant_gt_log_sub_two_log_log_sub_two (by omega)).le
+    (standardMaynardConstant_gt_log_sub_two_log_log_sub_two (by omega)).le
 
 end
 

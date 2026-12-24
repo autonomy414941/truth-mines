@@ -1,41 +1,49 @@
-# TruthMines.Core.NumberTheory.Sieve
+# Selberg $\Lambda^2$ Sieve and Maynard–Tao Multidimensional Sieve
 
-Shared sieve-theoretic infrastructure for **Track 8 (`analytic-sieve-lfunctions`), item 2** of
-[FOUNDATIONS.md](../../FOUNDATIONS.md): the general multiplicative Selberg $\Lambda^2$ upper-bound
-sieve and the Maynard–Tao multidimensional sieve lower-bound framework for admissible $k$-tuples.
+Shared Track 8.2 foundation infrastructure under `TruthMines/Core/NumberTheory/Sieve/`, extending
+Mathlib's `BoundingSieve` and `SelbergLinearForms` with:
 
-All modules reside under namespace `TruthMines.Core.NumberTheory.Sieve`, depend only on standard
-Lean 4 kernel axioms (`propext`, `Classical.choice`, `Quot.sound`), and avoid any GRH/ERH or
-`PrimeProgressions` imports. Distribution-level hypotheses enter strictly as explicit theorem
-arguments (`HasLevelOfDistribution θ`).
+1. **General multiplicative Selberg $\Lambda^2$ upper-bound sieve** (`SelbergSieve.lean`,
+   Halberstam–Richert Ch. 3 & Theorem 5.7; Friedlander–Iwaniec *Opera de Cribro* Ch. 7),
+   including exact diagonalization, optimal-weight lower bound and uniqueness on divisors
+   `d ∣ P` with `d ≤ z`, the `3^ω(d)` remainder bound, and the unconditional `k`-linear-form
+   prime upper bound with truncated Hardy–Littlewood singular series factor.
+2. **Maynard–Tao continuous variational problem and asymptotic lower bound**
+   (`MaynardVariational.lean`, Maynard 2015, *Small gaps between primes*, Ann. of Math. 181,
+   Propositions 4.2–4.3 and §7; eq. (7.1) defines the supremum, and §7 proves the logarithmic bound),
+   consolidating the canonical simplex definitions (`standardSimplex`, `standardSimplexEnergy`,
+   `marginalFiberIntegral`, `standardMarginalEnergy`, `totalStandardMarginalEnergy`,
+   `IsAdmissibleSimplexTest`, `standardMaynardConstant`, `bddAbove_standardMaynardSet`,
+   `standardMaynardConstant_ge_of_coordSymmetric`) previously spread across
+   `TruthMines/TwinPrimeActiveTubeBounds/` and `TruthMines/MaynardMultiBodySieve/`.
+   Proves `standardMaynardConstant k > log(k + 1) - 2 log log(k + 1) - 2` explicitly for all
+   `k + 1 ≥ 105` (distinguished from Maynard's Proposition 4.3 for sufficiently large `k` alongside
+   Proposition 4.2's separate `M_105 > 4`), and `standardMaynardConstant k → +∞`.
+3. **Maynard–Tao multidimensional sieve criterion and bounded prime gaps conditional on an
+   explicit level-of-distribution hypothesis** (`MaynardTaoSieve.lean`). No Bombieri–Vinogradov or
+   Elliott–Halberstam theorem is proved or assumed here: `HasLevelOfDistribution θ` is passed as an
+   explicit `Prop` hypothesis to every theorem that invokes it.
 
-## Modules
+## Key Declarations
 
-| File | Lines | Scope |
-| :--- | ---: | :--- |
-| `DivisorHarmonicBounds.lean` | 177 | Existing harmonic and distinct-prime-factor sum bounds (`log_add_one_le_sum_inv`, `sum_inv_le_log`, `sum_inv_le_log_real`, `sum_pow_cardDistinctFactors_div_self_le_log_pow`, `sum_pow_cardDistinctFactors_le_self_mul_log_pow`). |
-| `SelbergLinearForms.lean` | 1,394 | Existing `BoundingSieve` Selberg weights (`selbergSum`, `selbergWeight`, `one_le_selbergSum`, `abs_selbergWeight_le_one`, `siftedSum_le_div_selbergSum_add`) and linear-form sifting (`linearFormSolutionCount`, `linearFormsSiftedCount`, `linearFormsBoundingSieve`, `linearFormsPrimeCount_one_le_of_cutoff`, `twoLinearFormsPrimeCount_le`). Minimal visibility patch exposes `selbergWeight_one`, `selbergWeight_eq_zero_of_lt`, `sum_divisors_ite_dvd_nu_mul_selbergWeight`, `mainSum_lambdaSquared_selbergWeight`, `@[expose]` on `linearFormSolutionCount` / `linearFormsSiftedCount`, and adds `linearFormsBoundingSieve_totalMass`. |
-| `SelbergSieve.lean` | 1,712 | General multiplicative Selberg $\Lambda^2$ diagonalization, quadratic optimality and uniqueness, $\tau_3$-weighted remainder bounds, and simultaneous $k$-linear-form upper bound. |
-| `MaynardVariational.lean` | 1,495 | Maynard simplex geometry, continuous energies $I_k(F)$ and $J_k^{(m)}(F)$, variational supremum `maynardConstant`, Maynard's explicit lower bound $M_k > \log k - 2\log\log k - 2$ for $k \ge 105$, and $M_k \to \infty$. |
-| `MaynardTaoSieve.lean` | 8,251 | Admissible $k$-tuples, multidimensional Möbius transform and $S_1$/$S_2^{(m)}$ diagonalization, explicit error bounds, discrete-to-Riemann-sum comparison via Chebyshev effective bounds, the Maynard–Tao criterion, and bounded prime gaps under explicit `HasLevelOfDistribution θ`. |
+### `SelbergLinearForms.lean` (additions/exports)
 
-## Key Theorems
+- `sum_inv_primeFactors_subset_le`: exposed public bound reused directly by `SelbergSieve.lean`.
 
-### General Multiplicative Selberg $\Lambda^2$ Sieve (`SelbergSieve.lean`)
+### General Selberg Sieve (`SelbergSieve.lean`)
 
-Builds directly on Mathlib's `BoundingSieve` and `SelbergLinearForms` (reusing `abs_selbergWeight_le_one`,
-`selbergSum`, and `selbergWeight`):
-
-- `selbergTransform_eq_mul_selbergDualWeight`, `mainSum_lambdaSquared_eq_sum_selbergDualWeight_sq`:
-  exact diagonalization
+- `card_primeFactors_eq_omega`: `n.primeFactors.card = ω n` (shared with `MaynardTaoSieve.lean`).
+- `selbergTransform`, `selbergDualWeight`, `selbergTransform_eq_mul_selbergDualWeight`,
+  `mainSum_lambdaSquared_eq_sum_selbergDualWeight_sq`: exact Selberg $\Lambda^2$ diagonalization
   `BoundingSieve.mainSum (BoundingSieve.lambdaSquared w) = ∑ l ∈ s.prodPrimes.divisors, BoundingSieve.selbergTerms l * selbergDualWeight s w l ^ 2`.
 - `selbergWeight_eq_sum_moebius_div_nu`, `sum_moebius_mul_selbergTransform_eq_apply_one`:
   Möbius inversion formulas connecting sieve weights and transformed weights.
 - `mainSum_lambdaSquared_sub_inv_selbergSum_eq`, `inv_selbergSum_le_mainSum_lambdaSquared`,
   `mainSum_lambdaSquared_eq_inv_selbergSum_iff`: exact completion of squares, lower bound
   `(selbergSum s z)⁻¹ ≤ BoundingSieve.mainSum (BoundingSieve.lambdaSquared w)` for all weights
-  with `w 1 = 1` and `w d = 0` for `z < d`, and iff characterization of the unique optimal weights
-  `selbergWeight s z`.
+  with `w 1 = 1` and `w d = 0` for `z < d`, and iff characterization of the optimal weights
+  `selbergWeight s z` **on divisors `d ∣ P` with `d ≤ z`** (changing a weight at a nondivisor
+  below `z` preserves optimality).
 - `card_lcm_eq_eq_three_pow_omega`: `|{d₁, d₂ : [d₁, d₂] = d}| = 3 ^ ω(d)` for squarefree `d`.
 - `siftedSum_le_mainSum_add_weighted`, `siftedSum_le_div_selbergSum_add_three_pow_omega`,
   `siftedSum_le_div_selbergSum_add_of_rem_le`: general Selberg upper bounds with `3 ^ ω(d)`
@@ -46,15 +54,31 @@ Builds directly on Mathlib's `BoundingSieve` and `SelbergLinearForms` (reusing `
 
 ### Maynard Variational Problem (`MaynardVariational.lean`)
 
-- `maynardSimplex`, `isClosed_maynardSimplex`, `maynardSimplex_subset_unitCube`,
-  `isCompact_maynardSimplex`, `measurableSet_maynardSimplex`, `insertNth_mem_maynardSimplex_iff`.
-- `maynardEnergyI`, `maynardFiber`, `continuousOn_maynardFiber`, `maynardEnergyJ`,
-  `totalMaynardEnergyJ`, `IsAdmissibleMaynardTest`, `maynardConstant`,
-  `maynardEnergyJ_le_maynardEnergyI`, `bddAbove_maynardConstantSet`,
-  `maynardConstant_ge_of_coordSymmetric`.
-- `maynardConstant_gt_log_sub_two_log_log_sub_two`: for `105 ≤ k + 1`,
-  `Real.log (k + 1) - 2 * Real.log (Real.log (k + 1)) - 2 < maynardConstant k`.
-- `tendsto_maynardConstant_atTop`: `Filter.Tendsto maynardConstant Filter.atTop Filter.atTop`.
+- Canonical definitions shared with `TruthMines/TwinPrimeActiveTubeBounds/` and
+  `TruthMines/MaynardMultiBodySieve/`: `dilatedSimplex`, `standardSimplex`, `deletedCoord`,
+  `deletedSum`, `activeTubeSet`, `simplexEnergy`, `standardSimplexEnergy`, `marginalFiberIntegral`,
+  `truncatedMarginalEnergy`, `totalTruncatedMarginalEnergy`, `standardMarginalEnergy`,
+  `totalStandardMarginalEnergy`, `IsAdmissibleSimplexTest` (`IntegrableOn F²`, `IntegrableOn F`,
+  and `0 < simplexEnergy k scale F`, contrasted with Maynard's Riemann-integrable tests with
+  nonzero marginal energies), `standardMaynardConstant`, `IsCoordSymmetric`, `insertIdxEquiv`,
+  `swapInsertPerm`, `insertNth_comp_swapInsertPerm`, `sq_setIntegral_le_mul_setIntegral_div`,
+  `sq_intervalIntegral_le_mul_intervalIntegral_div`, `fubini_fiber_activeTubeSet`.
+- Symmetry and upper-bound theorems: `marginalFiberIntegral_eq_zero_of_coordSymmetric`,
+  `truncatedMarginalEnergy_eq_zero_of_coordSymmetric`,
+  `standardMarginalEnergy_eq_zero_of_coordSymmetric`,
+  `totalStandardMarginalEnergy_eq_mul_zero_of_coordSymmetric`, `bddAbove_standardMaynardSet`,
+  `standardMaynardConstant_ge_of_coordSymmetric`.
+- Continuous-test bridges: `isAdmissibleSimplexTest_of_continuousOn`,
+  `marginalFiberIntegral_one_eq_setIntegral_Icc`, `standardMarginalEnergy_eq`,
+  `continuousOn_marginalFiberIntegral`.
+- `exists_continuousOn_standardSimplex_ratio_gt` and
+  `standardMaynardConstant_gt_log_sub_two_log_log_sub_two`: for every `k` with `105 ≤ k + 1`,
+  `Real.log (k + 1) - 2 * Real.log (Real.log (k + 1)) - 2 < standardMaynardConstant k`,
+  attained by an explicit continuous coordinate-symmetric ramp-smoothed profile. (Maynard 2015
+  Propositions 4.2–4.3 and §7 prove the logarithmic bound for sufficiently large `k` and separately
+  prove `M_105 > 4`; this formalization establishes the explicit threshold `k + 1 ≥ 105`.)
+- `exists_continuousOn_standardSimplex_ratio_gt_bound` and
+  `tendsto_standardMaynardConstant_atTop`: `Filter.Tendsto standardMaynardConstant Filter.atTop Filter.atTop`.
 
 ### Maynard–Tao Multidimensional Sieve (`MaynardTaoSieve.lean`)
 
@@ -63,11 +87,16 @@ Builds directly on Mathlib's `BoundingSieve` and `SelbergLinearForms` (reusing `
   `isAdmissibleTuple_of_primes_gt`, `exists_isAdmissibleTuple`.
 - `maynardSupportFinset`, `maynardLambda`, `maynardY_eq_sum_maynardLambda`, `maynardWeight`,
   `maynardS1`, `maynardS2m`, `maynardS2`, `maynardSum`,
-  `exists_prime_tuple_count_ge_of_maynardSum_pos` (pigeonhole criterion: `0 < maynardSum` implies
-  some `n ∈ (N, 2N]` with `n ≡ v₀ (mod W)` has at least `⌊ρ⌋₊ + 1` prime shifts `n + h m`).
-- Arithmetic helpers: `g2`, `sum_divisors_g2_eq_totient`, `primorial`,
-  `self_div_totient_le_two_pow_omega`, `sum_tail_inv_mul_sqrt_le`,
-  `sum_sqfree_gt_one_inv_g2_sq_le`, `sum_sqfree_inv_g2_sq_le_two`,
+  `exists_prime_tuple_count_ge_of_maynardSum_pos` (pigeonhole criterion: assuming **`0 ≤ ρ`**,
+  `0 < maynardSum` implies some `n ∈ (N, 2N]` with `n ≡ v₀ (mod W)` has at least `⌊ρ⌋₊ + 1` prime
+  shifts `n + h m`; `0 ≤ ρ` is necessary, since a negative `ρ` makes `S(N, ρ) > 0` even when all
+  eligible integers are composite).
+- Arithmetic helpers (reusing Mathlib's `primorial` / `D#`, `primorial_pos`, `squarefree_primorial`,
+  `UniqueFactorizationMonoid.radical`, `UniqueFactorizationMonoid.squarefree_radical`,
+  `Nat.totient_eq_div_primeFactors_mul`, and `SelbergSieve.card_primeFactors_eq_omega`): `g2`,
+  `sum_divisors_g2_eq_totient`, `gt_of_prime_dvd_coprime_primorial`, `odd_of_coprime_primorial`,
+  `totient_eq_prod_primeFactors_of_squarefree`, `self_div_totient_le_two_pow_omega`,
+  `sum_tail_inv_mul_sqrt_le`, `sum_sqfree_gt_one_inv_g2_sq_le`, `sum_sqfree_inv_g2_sq_le_two`,
   `sum_sqfree_inv_totient_sq_le_two`, `sum_sqfree_inv_g2_le_two_mul`,
   `sum_sqfree_self_div_totient_sq_le_two_mul`, `abs_sum_sqfree_inv_totient_sub_le`,
   `chebyshev_primes_Ioc_bounds` (via `TruthMines.Core.NumberTheory.ExplicitPrimeBounds.ChebyshevEffective`).
@@ -79,10 +108,14 @@ Builds directly on Mathlib's `BoundingSieve` and `SelbergLinearForms` (reusing `
 - Explicit distribution hypothesis and main theorems:
   - `HasLevelOfDistribution θ` (explicit `Prop` hypothesis; never assumed as an axiom or hidden field).
   - `maynard_tao_criterion_of_levelOfDistribution`: given injective admissible `h : Fin (k + 1) → ℕ`,
-    `0 < θ < 1`, `HasLevelOfDistribution θ`, `0 ≤ ρ`, `IsAdmissibleMaynardTest (k + 1) F`, and
-    `4 * ρ / θ < totalMaynardEnergyJ F / maynardEnergyI (k + 1) F`, for every `N₀` there exists
-    `n ≥ N₀` with `⌊ρ⌋₊ + 1 ≤ {m | Nat.Prime (n + h m)}.card`. (The factor `4` reflects the explicit
-    dyadic Chebyshev bounds used in `chebyshev_primes_Ioc_bounds` rather than the Prime Number Theorem.)
+    `0 < θ < 1`, `HasLevelOfDistribution θ`, `0 ≤ ρ`, `ContinuousOn F (standardSimplex (k + 1))`
+    with `0 < standardSimplexEnergy (k + 1) F` (hence `IsAdmissibleSimplexTest (k + 1) 1 F`), and
+    `4 * ρ / θ < totalStandardMarginalEnergy F / standardSimplexEnergy (k + 1) F`, for every `N₀`
+    there exists `n ≥ N₀` with `⌊ρ⌋₊ + 1 ≤ {m | Nat.Prime (n + h m)}.card`. This is a **weaker
+    constant variant** than Maynard's sharp `2 * ρ / θ` criterion (Maynard 2015, Propositions
+    4.1–4.2), arising from the explicit dyadic Chebyshev bounds used in `chebyshev_primes_Ioc_bounds`
+    rather than the Prime Number Theorem; it suffices for qualitative bounded gaps, while
+    quantitative `H_1`-type records require the sharp constant `2 * ρ / θ`.
   - `exists_bounded_prime_gaps_of_levelOfDistribution`: under `0 < θ < 1` and
     `HasLevelOfDistribution θ`, for every `m : ℕ` there exists `H : ℕ` such that for every `N₀`,
     some `n ≥ N₀` satisfies `m + 1 ≤ (Finset.filter Nat.Prime (Finset.Icc n (n + H))).card`.

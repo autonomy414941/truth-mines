@@ -37,41 +37,11 @@ set_option autoImplicit false
 open scoped BigOperators Pointwise
 open MeasureTheory
 
+open TruthMines.Core.NumberTheory.Sieve
 namespace TruthMines.TwinPrimeActiveTubeBounds
 
 /-! ## Section 1: Coordinate symmetry and two-index deletion identities -/
 
-/-- Coordinate-permutation invariance of a function on `ℝ^n`. -/
-def IsCoordSymmetric {n : ℕ} (φ : (Fin n → ℝ) → ℝ) : Prop :=
-  ∀ (σ : Equiv.Perm (Fin n)) (x : Fin n → ℝ), φ (x ∘ σ) = φ x
-
-/-- Canonical equivalence `Option (Fin n) ≃ Fin (n + 1)` sending `none ↦ p` and
-`some l ↦ p.succAbove l`. -/
-def insertIdxEquiv {n : ℕ} (p : Fin (n + 1)) : Option (Fin n) ≃ Fin (n + 1) where
-  toFun
-    | none => p
-    | some l => p.succAbove l
-  invFun := Fin.succAboveCases p none (fun l => some l)
-  left_inv o := by
-    cases o with
-    | none => simp
-    | some l => simp
-  right_inv r := by
-    induction r using p.succAboveCases with
-    | x => simp
-    | p l => simp
-
-/-- Coordinate permutation sending pivot `p` to pivot `q` and `p.succAbove l` to `q.succAbove l`. -/
-def swapInsertPerm {n : ℕ} (p q : Fin (n + 1)) : Equiv.Perm (Fin (n + 1)) :=
-  (insertIdxEquiv p).symm.trans (insertIdxEquiv q)
-
-lemma insertNth_comp_swapInsertPerm {n : ℕ} (p q : Fin (n + 1))
-    (u : ℝ) (v : Fin n → ℝ) :
-    (q.insertNth u v) ∘ swapInsertPerm p q = p.insertNth u v := by
-  ext r
-  induction r using p.succAboveCases with
-  | x => simp [swapInsertPerm, insertIdxEquiv]
-  | p l => simp [swapInsertPerm, insertIdxEquiv]
 
 /-- Deleting coordinate `i.succAbove k` from `i.insertNth u s` yields `deletedCoord k s` with `u`
 inserted at relative rank `k.predAbove i`. -/
@@ -130,33 +100,6 @@ lemma coordSymmetric_deletedCoord_succAbove_insertNth_div {m : ℕ}
 
 /-! ## Section 2: Compactness, dilation rescaling, Fubini base integrability, and Cauchy-Schwarz -/
 
-lemma isClosed_dilatedSimplex (k : ℕ) (scale : ℝ) :
-    IsClosed (dilatedSimplex k scale) := by
-  unfold dilatedSimplex
-  have hcoord : IsClosed {t : Fin k → ℝ | ∀ i : Fin k, 0 ≤ t i} := by
-    have : {t : Fin k → ℝ | ∀ i : Fin k, 0 ≤ t i} =
-        ⋂ i : Fin k, {t : Fin k → ℝ | 0 ≤ t i} := by
-      ext t; simp
-    rw [this]
-    exact isClosed_iInter (fun i => isClosed_le continuous_const (continuous_apply i))
-  have hsum : IsClosed {t : Fin k → ℝ | ∑ i : Fin k, t i ≤ scale} :=
-    isClosed_le (continuous_finsetSum Finset.univ (fun i _ => continuous_apply i)) continuous_const
-  exact hcoord.inter hsum
-
-lemma isCompact_dilatedSimplex (k : ℕ) {scale : ℝ} (_hscale : 0 ≤ scale) :
-    IsCompact (dilatedSimplex k scale) := by
-  let box : Set (Fin k → ℝ) := Set.pi Set.univ (fun _ : Fin k => Set.Icc (0 : ℝ) scale)
-  have hbox : IsCompact box := isCompact_univ_pi (fun _ => isCompact_Icc)
-  refine hbox.of_isClosed_subset (isClosed_dilatedSimplex k scale) ?_
-  intro t ht i _
-  refine ⟨ht.1 i, ?_⟩
-  calc t i ≤ ∑ j : Fin k, t j :=
-        Finset.single_le_sum (fun j _ => ht.1 j) (Finset.mem_univ i)
-    _ ≤ scale := ht.2
-
-lemma isCompact_standardSimplex (k : ℕ) :
-    IsCompact (standardSimplex k) :=
-  isCompact_dilatedSimplex k zero_le_one
 
 lemma integrableOn_of_measurable_bounded_on_compact {X : Type*}
     [TopologicalSpace X] [T2Space X] [MeasurableSpace X] [OpensMeasurableSpace X]
@@ -214,56 +157,6 @@ theorem setIntegral_dilatedSimplex_div_of_pos (k : ℕ) {R : ℝ} (hR : 0 < R)
           rw [← mul_assoc, mul_inv_cancel₀ hpow_ne, one_mul]
     _ = R ^ k * ∫ u in standardSimplex k, G u := by rw [← hhaar]
 
-/-- Weighted `L^2` Cauchy-Schwarz inequality on any measurable set `s` via non-negative quadratic
-discriminant: `(∫_s f)^2 ≤ (∫_s g) (∫_s f^2 / g)` for `g > 0` on `s`. -/
-lemma sq_setIntegral_le_mul_setIntegral_div {α : Type*} [MeasurableSpace α]
-    {μ : Measure α} {s : Set α} (hs : MeasurableSet s)
-    {f g : α → ℝ} (hf : IntegrableOn f s μ) (hg : IntegrableOn g s μ)
-    (hfg : IntegrableOn (fun x => (f x) ^ 2 / g x) s μ)
-    (hg_pos : ∀ x ∈ s, 0 < g x) :
-    (∫ x in s, f x ∂μ) ^ 2 ≤
-      (∫ x in s, g x ∂μ) * (∫ x in s, (f x) ^ 2 / g x ∂μ) := by
-  let A : ℝ := ∫ x in s, g x ∂μ
-  let B : ℝ := ∫ x in s, f x ∂μ
-  let C : ℝ := ∫ x in s, (f x) ^ 2 / g x ∂μ
-  have hA_nonneg : 0 ≤ A :=
-    setIntegral_nonneg hs (fun x hx => (hg_pos x hx).le)
-  have hquad : ∀ r : ℝ, 0 ≤ C - 2 * r * B + r ^ 2 * A := by
-    intro r
-    have hnonneg : 0 ≤ ∫ x in s, (f x - r * g x) ^ 2 / g x ∂μ :=
-      setIntegral_nonneg hs (fun x hx => div_nonneg (sq_nonneg _) (hg_pos x hx).le)
-    have hcongr : ∫ x in s, (f x - r * g x) ^ 2 / g x ∂μ =
-        ∫ x in s, (((f x) ^ 2 / g x - (2 * r) * f x) + r ^ 2 * g x) ∂μ := by
-      refine setIntegral_congr_fun hs (fun x hx => ?_)
-      have hg0 : g x ≠ 0 := (hg_pos x hx).ne'
-      field_simp [hg0]; ring
-    rw [hcongr] at hnonneg
-    have hint1 : IntegrableOn (fun x => (f x) ^ 2 / g x - (2 * r) * f x) s μ :=
-      hfg.sub (hf.const_mul (2 * r))
-    have hint2 : IntegrableOn (fun x => r ^ 2 * g x) s μ :=
-      hg.const_mul (r ^ 2)
-    rw [integral_add hint1 hint2, integral_sub hfg (hf.const_mul (2 * r)),
-      integral_const_mul, integral_const_mul] at hnonneg
-    dsimp [A, B, C]
-    linarith
-  rcases eq_or_lt_of_le hA_nonneg with hA0 | hA_pos
-  · have hB0 : B = 0 := by
-      by_contra hBne
-      have hq := hquad ((C + 1) / (2 * B))
-      rw [← hA0, mul_zero, add_zero] at hq
-      have hmul : 2 * ((C + 1) / (2 * B)) * B = C + 1 := by
-        field_simp [hBne]
-      linarith
-    dsimp [A, B] at hA0 hB0
-    rw [hB0, ← hA0]; norm_num
-  · have hq := hquad (B / A)
-    have hmul := mul_le_mul_of_nonneg_left hq hA_pos.le
-    rw [mul_zero] at hmul
-    have hident : A * (C - 2 * (B / A) * B + (B / A) ^ 2 * A) = A * C - B ^ 2 := by
-      field_simp [hA_pos.ne']; ring
-    rw [hident] at hmul
-    dsimp [A, B, C] at hmul
-    linarith
 
 /-- Unweighted `L^2` Cauchy-Schwarz inequality `(∫_s u v)^2 ≤ (∫_s u^2) (∫_s v^2)` valid for
 arbitrary (possibly sign-changing) square-integrable functions `u, v`. -/
@@ -313,101 +206,6 @@ lemma sq_setIntegral_mul_le_mul_setIntegral_sq {α : Type*} [MeasurableSpace α]
     dsimp [A, B, C] at hmul
     linarith
 
-lemma sq_intervalIntegral_le_mul_intervalIntegral_div {b : ℝ} (hb : 0 ≤ b)
-    {f g : ℝ → ℝ} (hf : IntervalIntegrable f volume 0 b)
-    (hg : IntervalIntegrable g volume 0 b)
-    (hfg : IntervalIntegrable (fun u => (f u) ^ 2 / g u) volume 0 b)
-    (hg_pos : ∀ u ∈ Set.Icc (0 : ℝ) b, 0 < g u) :
-    (∫ u in (0 : ℝ)..b, f u) ^ 2 ≤
-      (∫ u in (0 : ℝ)..b, g u) * (∫ u in (0 : ℝ)..b, (f u) ^ 2 / g u) := by
-  rw [intervalIntegral.integral_of_le hb, intervalIntegral.integral_of_le hb,
-    intervalIntegral.integral_of_le hb]
-  rw [intervalIntegrable_iff_integrableOn_Ioc_of_le hb] at hf hg hfg
-  exact sq_setIntegral_le_mul_setIntegral_div measurableSet_Ioc hf hg hfg
-    (fun u hu => hg_pos u (Set.Ioc_subset_Icc_self hu))
-
-/-- Fubini extraction on `activeTubeSet scale trunc i`: any `IntegrableOn` function `G` on the tube
-has almost-everywhere `IntervalIntegrable` fibers AND an `IntegrableOn` marginal fiber integral over
-`dilatedSimplex k trunc`. -/
-lemma fubini_fiber_activeTubeSet {k : ℕ}
-    {scale trunc : ℝ} (htrunc : trunc ≤ scale) (i : Fin (k + 1))
-    {G : (Fin (k + 1) → ℝ) → ℝ}
-    (hInt : IntegrableOn G (activeTubeSet scale trunc i) volume) :
-    (∀ᵐ s ∂(volume.restrict (dilatedSimplex k trunc)),
-      IntervalIntegrable (fun u => G (i.insertNth u s)) volume 0 (scale - ∑ j : Fin k, s j)) ∧
-    IntegrableOn (fun s => ∫ u in (0 : ℝ)..(scale - ∑ j : Fin k, s j), G (i.insertNth u s))
-      (dilatedSimplex k trunc) volume := by
-  let e : (Fin (k + 1) → ℝ) ≃ᵐ ℝ × (Fin k → ℝ) :=
-    MeasurableEquiv.piFinSuccAbove (fun _ : Fin (k + 1) => ℝ) i
-  have hmp : MeasurePreserving e volume volume :=
-    volume_preserving_piFinSuccAbove (fun _ : Fin (k + 1) => ℝ) i
-  let T : Set (ℝ × (Fin k → ℝ)) :=
-    {p | p.2 ∈ dilatedSimplex k trunc ∧ p.1 ∈ Set.Icc (0 : ℝ) (scale - ∑ j : Fin k, p.2 j)}
-  have hsymm_eq : ∀ p : ℝ × (Fin k → ℝ), e.symm p = i.insertNth p.1 p.2 := fun _ => rfl
-  have hpre : e ⁻¹' T = activeTubeSet scale trunc i := by
-    ext t
-    have hrt : i.insertNth (e t).1 (e t).2 = t := by
-      rw [← hsymm_eq (e t), e.symm_apply_apply]
-    change (e t ∈ T) ↔ t ∈ activeTubeSet scale trunc i
-    conv_rhs => rw [← hrt]
-    exact (insertNth_mem_activeTubeSet_iff scale trunc htrunc i (e t).1 (e t).2).symm
-  have hG_comp : ((fun p : ℝ × (Fin k → ℝ) => G (e.symm p)) ∘ e) = G := by
-    funext t; simp [Function.comp]
-  have hT_meas : MeasurableSet T := by
-    have hbase : MeasurableSet {p : ℝ × (Fin k → ℝ) | p.2 ∈ dilatedSimplex k trunc} :=
-      (measurableSet_dilatedSimplex k trunc).preimage measurable_snd
-    have hlo : MeasurableSet {p : ℝ × (Fin k → ℝ) | (0 : ℝ) ≤ p.1} :=
-      measurableSet_le measurable_const measurable_fst
-    have hhi : MeasurableSet {p : ℝ × (Fin k → ℝ) | p.1 ≤ scale - ∑ j : Fin k, p.2 j} :=
-      measurableSet_le measurable_fst
-        (measurable_const.sub (Finset.measurable_sum Finset.univ
-          (fun j _ => (measurable_pi_apply j).comp measurable_snd)))
-    have hTeq : T = {p : ℝ × (Fin k → ℝ) | p.2 ∈ dilatedSimplex k trunc} ∩
-        ({p : ℝ × (Fin k → ℝ) | (0 : ℝ) ≤ p.1} ∩
-          {p : ℝ × (Fin k → ℝ) | p.1 ≤ scale - ∑ j : Fin k, p.2 j}) := by
-      ext p; simp [T, Set.Icc]
-    rw [hTeq]
-    exact hbase.inter (hlo.inter hhi)
-  have hIntT : IntegrableOn (fun p : ℝ × (Fin k → ℝ) => G (e.symm p)) T volume := by
-    rw [← hpre, ← hG_comp] at hInt
-    exact (hmp.integrableOn_comp_preimage e.measurableEmbedding).mp hInt
-  have hInd : Integrable (T.indicator (fun p : ℝ × (Fin k → ℝ) => G (e.symm p)))
-      (volume.prod volume) := by
-    simpa [Measure.volume_eq_prod] using (integrable_indicator_iff hT_meas).mpr hIntT
-  constructor
-  · have hae_all := hInd.prod_left_ae
-    rw [ae_restrict_iff' (measurableSet_dilatedSimplex k trunc)]
-    filter_upwards [hae_all] with s hs_int hs
-    have hb : 0 ≤ scale - ∑ j : Fin k, s j := by have := hs.2; linarith
-    rw [intervalIntegrable_iff_integrableOn_Ioc_of_le hb]
-    have hIcc_eq : (Set.Icc (0 : ℝ) (scale - ∑ j : Fin k, s j)).indicator
-        (fun u => G (i.insertNth u s)) =
-        fun u => T.indicator (fun p => G (e.symm p)) (u, s) := by
-      ext u
-      by_cases hu : u ∈ Set.Icc (0 : ℝ) (scale - ∑ j : Fin k, s j)
-      · have hm : (u, s) ∈ T := ⟨hs, hu⟩
-        rw [Set.indicator_of_mem hu, Set.indicator_of_mem hm, hsymm_eq]
-      · have hm : (u, s) ∉ T := fun h => hu h.2
-        rw [Set.indicator_of_notMem hu, Set.indicator_of_notMem hm]
-    have hIntIcc : IntegrableOn (fun u => G (i.insertNth u s))
-        (Set.Icc (0 : ℝ) (scale - ∑ j : Fin k, s j)) volume := by
-      rw [← integrable_indicator_iff measurableSet_Icc, hIcc_eq]
-      exact hs_int
-    exact hIntIcc.mono_set Set.Ioc_subset_Icc_self
-  · have hbase_all := hInd.integral_prod_right
-    refine (hbase_all.integrableOn).congr_fun ?_ (measurableSet_dilatedSimplex k trunc)
-    intro s hs
-    dsimp only
-    have hb : (0 : ℝ) ≤ scale - ∑ j : Fin k, s j := by have := hs.2; linarith
-    rw [intervalIntegral.integral_of_le hb, ← integral_Icc_eq_integral_Ioc,
-      ← integral_indicator measurableSet_Icc]
-    refine integral_congr_ae (Filter.Eventually.of_forall (fun u => ?_))
-    dsimp only
-    by_cases hu : u ∈ Set.Icc (0 : ℝ) (scale - ∑ j : Fin k, s j)
-    · have hm : (u, s) ∈ T := ⟨hs, hu⟩
-      rw [Set.indicator_of_mem hm, Set.indicator_of_mem hu, hsymm_eq]
-    · have hm : (u, s) ∉ T := fun h => hu h.2
-      rw [Set.indicator_of_notMem hm, Set.indicator_of_notMem hu]
 
 /-- Non-emptiness of admissible simplex test functions on `scale • R_{k+1}` for `scale > 0`. -/
 lemma exists_admissibleSimplexTest (k : ℕ) {scale : ℝ} (hscale : 0 < scale) :

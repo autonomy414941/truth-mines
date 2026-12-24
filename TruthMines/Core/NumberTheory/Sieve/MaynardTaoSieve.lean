@@ -13,6 +13,7 @@ public import TruthMines.Core.NumberTheory.ExplicitPrimeBounds.ChebyshevEffectiv
 
 import Mathlib.Data.Nat.Prime.Infinite
 import Mathlib.Analysis.MeanInequalitiesPow
+import Mathlib.RingTheory.Radical.NatInt
 import Mathlib.Tactic.Positivity
 import Mathlib.Analysis.Complex.ExponentialBounds
 
@@ -205,9 +206,6 @@ lemma dvd_mem_maynardSupport {k : ℕ} {R : ℝ} {W : ℕ} {d s : Fin k → ℕ}
       ∑ r ∈ maynardSupportFinset k R W,
         if (∀ i, d i ∣ r i) then y r / ∏ i : Fin k, (Nat.totient (r i) : ℝ) else 0
   else 0
-
-private lemma card_primeFactors_eq_omega (n : ℕ) : n.primeFactors.card = ω n := by
-  rw [ArithmeticFunction.cardDistinctFactors_apply, Nat.primeFactors, List.card_toFinset]
 
 private lemma moebius_apply_of_squarefree_pf {n : ℕ} (hn : Squarefree n) :
     μ n = (-1 : ℤ) ^ n.primeFactors.card := by
@@ -509,32 +507,11 @@ theorem sum_divisors_g2_eq_totient {n : ℕ} (hn : Squarefree n) (_hodd : Odd n)
       rw [g2, Nat.primeFactors_prod fun p hp ↦ Nat.prime_of_mem_primeFactors (ht hp)]
   exact hsub_eq.symm
 
-@[expose] def primorial (D : ℕ) : ℕ :=
-  ∏ p ∈ (Finset.Icc 1 D).filter Nat.Prime, p
-
-lemma primorial_pos (D : ℕ) : 0 < primorial D :=
-  Finset.prod_pos fun _ hp ↦ (Finset.mem_filter.mp hp).2.pos
-
-lemma squarefree_primorial (D : ℕ) : Squarefree (primorial D) := by
-  have h : ∀ S : Finset ℕ, (∀ p ∈ S, p.Prime) → Squarefree (∏ p ∈ S, p) := fun S ↦ by
-    induction S using Finset.induction_on with
-    | empty => intro _; simp
-    | @insert p T hpT ih =>
-      intro hS
-      have hp := hS p (Finset.mem_insert_self p T)
-      have hT := fun q hq ↦ hS q (Finset.mem_insert_of_mem hq)
-      rw [Finset.prod_insert hpT]
-      exact Nat.squarefree_mul_iff.mpr
-        ⟨Nat.coprime_prod_right_iff.mpr fun q hq ↦
-          (Nat.coprime_primes hp (hT q hq)).mpr fun h ↦ hpT (h ▸ hq),
-          hp.squarefree, ih hT⟩
-  exact h _ fun _ hp ↦ (Finset.mem_filter.mp hp).2
-
 lemma gt_of_prime_dvd_coprime_primorial {D n p : ℕ} (hcop : n.Coprime (primorial D))
     (hp : p.Prime) (hpn : p ∣ n) : D < p := by
   by_contra hle; push Not at hle
   have hpW : p ∣ primorial D := Finset.dvd_prod_of_mem id
-    (Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨hp.one_le, hle⟩, hp⟩)
+    (Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (Nat.lt_succ_of_le hle), hp⟩)
   exact hp.not_dvd_one (hcop.gcd_eq_one ▸ Nat.dvd_gcd hpn hpW)
 
 lemma odd_of_coprime_primorial {D n : ℕ} (hD : 2 ≤ D) (hcop : n.Coprime (primorial D)) :
@@ -547,24 +524,12 @@ lemma odd_of_coprime_primorial {D n : ℕ} (hD : 2 ≤ D) (hcop : n.Coprime (pri
 
 lemma totient_eq_prod_primeFactors_of_squarefree {n : ℕ} (hn : Squarefree n) :
     (Nat.totient n : ℝ) = ∏ p ∈ n.primeFactors, ((p : ℝ) - 1) := by
-  have hmul : ∀ S : Finset ℕ, (∀ p ∈ S, p.Prime) →
-      Nat.totient (∏ p ∈ S, p) = ∏ p ∈ S, (p - 1) := fun S ↦ by
-    induction S using Finset.induction_on with
-    | empty => intro _; simp
-    | @insert p T hpT ih =>
-      intro hS
-      have hp := hS p (Finset.mem_insert_self p T)
-      have hT := fun q hq ↦ hS q (Finset.mem_insert_of_mem hq)
-      rw [Finset.prod_insert hpT, Finset.prod_insert hpT,
-        Nat.totient_mul (Nat.coprime_prod_right_iff.mpr fun q hq ↦
-          (Nat.coprime_primes hp (hT q hq)).mpr fun h ↦ hpT (h ▸ hq)),
-        Nat.totient_prime hp, ih hT]
-  have hcast : (Nat.totient n : ℝ) = ∏ p ∈ n.primeFactors, ((p - 1 : ℕ) : ℝ) := by
-    rw [← Nat.cast_prod]
-    exact congrArg (Nat.cast : ℕ → ℝ) (by
-      conv_lhs => rw [← Nat.prod_primeFactors_of_squarefree hn]
-      exact hmul _ fun p hp ↦ Nat.prime_of_mem_primeFactors hp)
-  rw [hcast]
+  have hnat : Nat.totient n = ∏ p ∈ n.primeFactors, (p - 1) := by
+    have h := Nat.totient_eq_div_primeFactors_mul n
+    rw [Nat.prod_primeFactors_of_squarefree hn, Nat.div_self (Nat.pos_of_ne_zero hn.ne_zero),
+      one_mul] at h
+    exact h
+  rw [hnat, Nat.cast_prod]
   exact Finset.prod_congr rfl fun p hp ↦ by
     rw [Nat.cast_sub (Nat.prime_of_mem_primeFactors hp).one_le, Nat.cast_one]
 
@@ -2339,22 +2304,6 @@ theorem maynardYm_eq_sum_y {k : ℕ} {R : ℝ} {W : ℕ} (y : (Fin k → ℕ) �
 
 /-! ### 3. Elementary Dirichlet-convolution Mertens asymptotic -/
 
-private def rad (q : ℕ) : ℕ := ∏ p ∈ q.primeFactors, p
-
-private lemma squarefree_rad (q : ℕ) : Squarefree (rad q) := by
-  have h : ∀ T : Finset ℕ, (∀ p ∈ T, p.Prime) → Squarefree (∏ p ∈ T, p) := fun T ↦ by
-    induction T using Finset.induction_on with
-    | empty => intro _; simp
-    | @insert p S hpS ih =>
-      intro hS; rw [Finset.prod_insert hpS]
-      exact Nat.squarefree_mul_iff.mpr
-        ⟨Nat.coprime_prod_right_iff.mpr fun r hr ↦
-          (Nat.coprime_primes (hS p (Finset.mem_insert_self p S))
-            (hS r (Finset.mem_insert_of_mem hr))).mpr fun heq ↦ hpS (heq ▸ hr),
-          (hS p (Finset.mem_insert_self p S)).squarefree,
-          ih fun r hr ↦ hS r (Finset.mem_insert_of_mem hr)⟩
-  exact h _ fun p hp ↦ Nat.prime_of_mem_primeFactors hp
-
 private lemma four_pow_omega_le_const_mul_rpow (m : ℕ) (hm : 1 ≤ m) :
     (4 : ℝ) ^ ω m ≤ (4 : ℝ) ^ (255 : ℕ) * Real.sqrt (Real.sqrt (m : ℝ)) := by
   have hsplit : m.primeFactors =
@@ -2407,51 +2356,56 @@ private lemma log_le_four_mul_sqrt_sqrt {x : ℝ} (hx : 1 ≤ x) :
 
 private lemma sum_sqfree_inv_totient_conv {q n : ℕ} (hq : 1 ≤ q) (hn : 1 ≤ n) :
     (if Squarefree n ∧ n.Coprime q then (n : ℝ) / (Nat.totient n : ℝ) else 0) =
-      ∑ w ∈ (rad q).divisors, ∑ m ∈ (Finset.Icc 1 n).filter (fun m ↦ Squarefree m ∧ m.Coprime q),
+      ∑ w ∈ (UniqueFactorizationMonoid.radical q).divisors, ∑ m ∈ (Finset.Icc 1 n).filter (fun m ↦ Squarefree m ∧ m.Coprime q),
         ∑ v ∈ m.divisors,
           if w * m * v ∣ n then
             (μ w : ℝ) * (μ v : ℝ) * (v : ℝ) / (Nat.totient m : ℝ)
           else 0 := by
-  have hcop_part : ∑ w ∈ (rad q).divisors, (if w ∣ n then (μ w : ℝ) else 0) =
+  have hcop_part : ∑ w ∈ (UniqueFactorizationMonoid.radical q).divisors, (if w ∣ n then (μ w : ℝ) else 0) =
       if n.Coprime q then 1 else 0 := by
     rw [← Finset.sum_filter]
-    have heq : (rad q).divisors.filter (fun w ↦ w ∣ n) = (Nat.gcd (rad q) n).divisors := by
+    have heq : (UniqueFactorizationMonoid.radical q).divisors.filter (fun w ↦ w ∣ n) = (Nat.gcd (UniqueFactorizationMonoid.radical q) n).divisors := by
       ext w; simp only [Finset.mem_filter, Nat.mem_divisors]
       constructor
       · rintro ⟨⟨h1, _⟩, h2⟩
         exact ⟨Nat.dvd_gcd h1 h2, (Nat.gcd_pos_of_pos_right _ (by omega)).ne'⟩
       · rintro ⟨h1, _⟩
-        exact ⟨⟨h1.trans (Nat.gcd_dvd_left _ _), (squarefree_rad q).ne_zero⟩,
+        exact ⟨⟨h1.trans (Nat.gcd_dvd_left _ _), (UniqueFactorizationMonoid.squarefree_radical (a := q)).ne_zero⟩,
           h1.trans (Nat.gcd_dvd_right _ _)⟩
     rw [heq, sum_moebius_divisors_eq]
-    have hiff : Nat.gcd (rad q) n = 1 ↔ n.Coprime q := by
+    have hiff : Nat.gcd (UniqueFactorizationMonoid.radical q) n = 1 ↔ n.Coprime q := by
       rw [Nat.coprime_iff_gcd_eq_one, Nat.gcd_comm]
       constructor
       · intro h; by_contra hne
         obtain ⟨p, hp, hpg⟩ := Nat.exists_prime_and_dvd hne
-        have hpq : p ∣ rad q := Finset.dvd_prod_of_mem id
-          (Nat.mem_primeFactors.mpr ⟨hp, hpg.trans (Nat.gcd_dvd_right _ _), by omega⟩)
+        have hpq : p ∣ UniqueFactorizationMonoid.radical q := by
+          rw [Nat.radical_eq_prod_primeFactors]
+          exact Finset.dvd_prod_of_mem id
+            (Nat.mem_primeFactors.mpr ⟨hp, hpg.trans (Nat.gcd_dvd_right _ _), by omega⟩)
         have hpn : p ∣ n := hpg.trans (Nat.gcd_dvd_left _ _)
         exact hp.not_dvd_one (h ▸ Nat.dvd_gcd hpn hpq)
       · intro h; by_contra hne
         obtain ⟨p, hp, hpg⟩ := Nat.exists_prime_and_dvd hne
         have hpq : p ∣ q := by
-          have hp_rad : p ∣ rad q := hpg.trans (Nat.gcd_dvd_right n (rad q))
+          have hp_rad : p ∣ UniqueFactorizationMonoid.radical q :=
+            hpg.trans (Nat.gcd_dvd_right n (UniqueFactorizationMonoid.radical q))
+          rw [Nat.radical_eq_prod_primeFactors] at hp_rad
           rcases (Prime.dvd_finsetProd_iff hp.prime id).mp hp_rad with ⟨p', hp', hpp'⟩
           have heq := ((Nat.prime_of_mem_primeFactors hp').dvd_iff_eq hp.ne_one).mp hpp'
           exact heq ▸ Nat.dvd_of_mem_primeFactors hp'
-        exact hp.not_dvd_one (h ▸ Nat.dvd_gcd (hpg.trans (Nat.gcd_dvd_left n (rad q))) hpq)
+        exact hp.not_dvd_one (h ▸ Nat.dvd_gcd (hpg.trans (Nat.gcd_dvd_left n (UniqueFactorizationMonoid.radical q))) hpq)
     by_cases hc : n.Coprime q
     · rw [ite_eq_left (hiff.mpr hc), ite_eq_left hc]
     · rw [ite_eq_right (mt hiff.mp hc), ite_eq_right hc]
-  have hfactor : ∀ (w m v : ℕ), w ∣ rad q → m.Coprime q → v ∣ m →
+  have hfactor : ∀ (w m v : ℕ), w ∣ UniqueFactorizationMonoid.radical q → m.Coprime q → v ∣ m →
       (w * m * v ∣ n ↔ w ∣ n ∧ m * v ∣ n) := fun w m v hw hmq hvm ↦ by
     have hwc : w.Coprime (m * v) := by
       have hwq : w.Coprime m := by
         rw [Nat.coprime_iff_gcd_eq_one]
         by_contra hne
         obtain ⟨p, hp, hpg⟩ := Nat.exists_prime_and_dvd hne
-        have hp_rad : p ∣ rad q := (hpg.trans (Nat.gcd_dvd_left _ _)).trans hw
+        have hp_rad : p ∣ UniqueFactorizationMonoid.radical q := (hpg.trans (Nat.gcd_dvd_left _ _)).trans hw
+        rw [Nat.radical_eq_prod_primeFactors] at hp_rad
         rcases (Prime.dvd_finsetProd_iff hp.prime id).mp hp_rad with ⟨p', hp', hpp'⟩
         have heq := ((Nat.prime_of_mem_primeFactors hp').dvd_iff_eq hp.ne_one).mp hpp'
         have hpq : p ∣ q := heq ▸ Nat.dvd_of_mem_primeFactors hp'
@@ -2464,10 +2418,10 @@ private lemma sum_sqfree_inv_totient_conv {q n : ℕ} (hq : 1 ≤ q) (hn : 1 ≤
       exact ⟨(dvd_mul_of_dvd_left (dvd_mul_right w m) v).trans h, h2.trans h⟩
     · rintro ⟨h1, h2⟩; rw [mul_assoc]; exact hwc.mul_dvd_of_dvd_of_dvd h1 h2
   have hsplit :
-      ∑ w ∈ (rad q).divisors, ∑ m ∈ (Finset.Icc 1 n).filter (fun m ↦ Squarefree m ∧ m.Coprime q),
+      ∑ w ∈ (UniqueFactorizationMonoid.radical q).divisors, ∑ m ∈ (Finset.Icc 1 n).filter (fun m ↦ Squarefree m ∧ m.Coprime q),
         ∑ v ∈ m.divisors,
           (if w * m * v ∣ n then (μ w : ℝ) * (μ v : ℝ) * (v : ℝ) / (Nat.totient m : ℝ) else 0) =
-      (∑ w ∈ (rad q).divisors, if w ∣ n then (μ w : ℝ) else 0) *
+      (∑ w ∈ (UniqueFactorizationMonoid.radical q).divisors, if w ∣ n then (μ w : ℝ) else 0) *
       (∑ m ∈ (Finset.Icc 1 n).filter (fun m ↦ Squarefree m ∧ m.Coprime q),
         ∑ v ∈ m.divisors,
           if m * v ∣ n then (μ v : ℝ) * (v : ℝ) / (Nat.totient m : ℝ) else 0) := by
@@ -2491,20 +2445,20 @@ private lemma sum_sqfree_inv_totient_conv {q n : ℕ} (hq : 1 ≤ q) (hn : 1 ≤
         ∑ m ∈ (Finset.Icc 1 n).filter (fun m ↦ Squarefree m ∧ m.Coprime q),
           ∑ v ∈ m.divisors,
             (if m * v ∣ n then (μ v : ℝ) * (v : ℝ) / (Nat.totient m : ℝ) else 0) =
-        ∑ m ∈ (rad n).divisors,
+        ∑ m ∈ (UniqueFactorizationMonoid.radical n).divisors,
           (Nat.totient m : ℝ)⁻¹ *
             ∑ v ∈ m.divisors, (if m * v ∣ n then (μ v : ℝ) * (v : ℝ) else 0) := by
-      have hsub : (rad n).divisors =
+      have hsub : (UniqueFactorizationMonoid.radical n).divisors =
           ((Finset.Icc 1 n).filter (fun m ↦ Squarefree m ∧ m.Coprime q)).filter (fun m ↦ m ∣ n) := by
         ext m; simp only [Nat.mem_divisors, Finset.mem_filter, Finset.mem_Icc]
         constructor
         · rintro ⟨hm_rad, _⟩
-          have hmn : m ∣ n := hm_rad.trans (Nat.prod_primeFactors_dvd n)
+          have hmn : m ∣ n := hm_rad.trans UniqueFactorizationMonoid.radical_dvd_self
           exact ⟨⟨⟨Nat.pos_of_dvd_of_pos hmn (by omega), Nat.le_of_dvd (by omega) hmn⟩,
-              (squarefree_rad n).squarefree_of_dvd hm_rad, hcn.coprime_dvd_left hmn⟩, hmn⟩
+              (UniqueFactorizationMonoid.squarefree_radical (a := n)).squarefree_of_dvd hm_rad, hcn.coprime_dvd_left hmn⟩, hmn⟩
         · rintro ⟨⟨⟨hm1, _⟩, hsq, _⟩, hmn⟩
-          refine ⟨?_, (squarefree_rad n).ne_zero⟩
-          rw [← Nat.prod_primeFactors_of_squarefree hsq, rad]
+          refine ⟨?_, (UniqueFactorizationMonoid.squarefree_radical (a := n)).ne_zero⟩
+          rw [← Nat.prod_primeFactors_of_squarefree hsq, Nat.radical_eq_prod_primeFactors]
           exact Finset.prod_dvd_prod_of_subset _ _ id
             (Nat.primeFactors_mono hmn (by omega))
       rw [hsub]
@@ -2521,11 +2475,11 @@ private lemma sum_sqfree_inv_totient_conv {q n : ℕ} (hq : 1 ≤ q) (hn : 1 ≤
             exact Finset.sum_eq_zero fun v _ ↦ by
               rw [ite_eq_right]; exact fun h ↦ hnd ((dvd_mul_right m v).trans h)
     rw [hmv_eq]
-    have hinner : ∀ m ∈ (rad n).divisors,
+    have hinner : ∀ m ∈ (UniqueFactorizationMonoid.radical n).divisors,
         ∑ v ∈ m.divisors, (if m * v ∣ n then (μ v : ℝ) * (v : ℝ) else 0) =
           ∏ p ∈ m.primeFactors, (if p ^ 2 ∣ n then (1 - (p : ℝ)) else 1) := fun m hm ↦ by
-      have hm_sq : Squarefree m := (squarefree_rad n).squarefree_of_dvd (Nat.dvd_of_mem_divisors hm)
-      have hm_dvd : m ∣ n := (Nat.dvd_of_mem_divisors hm).trans (Nat.prod_primeFactors_dvd n)
+      have hm_sq : Squarefree m := (UniqueFactorizationMonoid.squarefree_radical (a := n)).squarefree_of_dvd (Nat.dvd_of_mem_divisors hm)
+      have hm_dvd : m ∣ n := (Nat.dvd_of_mem_divisors hm).trans UniqueFactorizationMonoid.radical_dvd_self
       have hdiv_iff : ∀ v ∈ m.divisors, m * v ∣ n ↔ ∀ p ∈ v.primeFactors, p ^ 2 ∣ n := fun v hv ↦ by
         have hv_sq : Squarefree v := hm_sq.squarefree_of_dvd (Nat.dvd_of_mem_divisors hv)
         have hv_dvd_m : v ∣ m := Nat.dvd_of_mem_divisors hv
@@ -2627,7 +2581,7 @@ private lemma sum_sqfree_inv_totient_conv {q n : ℕ} (hq : 1 ≤ q) (hn : 1 ≤
           Finset.prod_congr rfl fun p hp ↦ by simp [g, hall p hp]
         rw [hmu_v, hv_cast, hg_eq, Finset.prod_neg]
     have hsum_eq :
-        ∑ m ∈ (rad n).divisors, (Nat.totient m : ℝ)⁻¹ *
+        ∑ m ∈ (UniqueFactorizationMonoid.radical n).divisors, (Nat.totient m : ℝ)⁻¹ *
             ∑ v ∈ m.divisors, (if m * v ∣ n then (μ v : ℝ) * (v : ℝ) else 0) =
         ∏ p ∈ n.primeFactors, (if p ^ 2 ∣ n then (0 : ℝ) else (p : ℝ) / ((p : ℝ) - 1)) := by
       let h : ℕ → ℝ := fun p ↦ (if p ^ 2 ∣ n then (1 - (p : ℝ)) else 1) / ((p : ℝ) - 1)
@@ -2639,16 +2593,12 @@ private lemma sum_sqfree_inv_totient_conv {q n : ℕ} (hq : 1 ≤ q) (hn : 1 ≤
       rw [← hprod_eq, Finset.prod_one_add]
       refine Finset.sum_bij (fun m _ ↦ m.primeFactors) ?_ ?_ ?_ ?_
       · intro m hm
-        have hrad_pf : (rad n).primeFactors = n.primeFactors := by
-          ext p; simp only [Nat.mem_primeFactors, ne_eq]
-          constructor
-          · rintro ⟨hp, hpd, _⟩; exact ⟨hp, hpd.trans (Nat.prod_primeFactors_dvd n), by omega⟩
-          · rintro ⟨hp, hpd, _⟩; exact ⟨hp, Finset.dvd_prod_of_mem id (Nat.mem_primeFactors.mpr ⟨hp, hpd, by omega⟩), (squarefree_rad n).ne_zero⟩
+        have hrad_pf : (UniqueFactorizationMonoid.radical n).primeFactors = n.primeFactors := Nat.primeFactors_radical n
         rw [← hrad_pf]
-        exact Finset.mem_powerset.mpr (Nat.primeFactors_mono (Nat.dvd_of_mem_divisors hm) (squarefree_rad n).ne_zero)
+        exact Finset.mem_powerset.mpr (Nat.primeFactors_mono (Nat.dvd_of_mem_divisors hm) (UniqueFactorizationMonoid.squarefree_radical (a := n)).ne_zero)
       · intro m₁ hm₁ m₂ hm₂ heq
-        have hs1 := (squarefree_rad n).squarefree_of_dvd (Nat.dvd_of_mem_divisors hm₁)
-        have hs2 := (squarefree_rad n).squarefree_of_dvd (Nat.dvd_of_mem_divisors hm₂)
+        have hs1 := (UniqueFactorizationMonoid.squarefree_radical (a := n)).squarefree_of_dvd (Nat.dvd_of_mem_divisors hm₁)
+        have hs2 := (UniqueFactorizationMonoid.squarefree_radical (a := n)).squarefree_of_dvd (Nat.dvd_of_mem_divisors hm₂)
         rw [← Nat.prod_primeFactors_of_squarefree hs1, ← Nat.prod_primeFactors_of_squarefree hs2, heq]
       · intro T hT
         have hT_sub := Finset.mem_powerset.mp hT
@@ -2667,8 +2617,8 @@ private lemma sum_sqfree_inv_totient_conv {q n : ℕ} (hq : 1 ≤ q) (hn : 1 ≤
                   (hS p (Finset.mem_insert_self p S)).squarefree,
                   ih fun r hr ↦ hS r (Finset.mem_insert_of_mem hr)⟩
           exact this T hT_prime
-        refine ⟨m, Nat.mem_divisors.mpr ⟨Finset.prod_dvd_prod_of_subset _ _ id hT_sub,
-          (squarefree_rad n).ne_zero⟩, ?_⟩
+        refine ⟨m, Nat.mem_divisors.mpr ⟨by rw [Nat.radical_eq_prod_primeFactors]; exact Finset.prod_dvd_prod_of_subset _ _ id hT_sub,
+          (UniqueFactorizationMonoid.squarefree_radical (a := n)).ne_zero⟩, ?_⟩
         ext p; simp only [Nat.mem_primeFactors, ne_eq, hm_sq.ne_zero, not_false_eq_true, and_true]
         constructor
         · rintro ⟨hp, hpd⟩
@@ -2676,7 +2626,7 @@ private lemma sum_sqfree_inv_totient_conv {q n : ℕ} (hq : 1 ≤ q) (hn : 1 ≤
           exact ((hT_prime p' hp').dvd_iff_eq hp.ne_one).mp hpp' ▸ hp'
         · intro hp; exact ⟨hT_prime p hp, Finset.dvd_prod_of_mem id hp⟩
       · intro m hm
-        have hm_sq := (squarefree_rad n).squarefree_of_dvd (Nat.dvd_of_mem_divisors hm)
+        have hm_sq := (UniqueFactorizationMonoid.squarefree_radical (a := n)).squarefree_of_dvd (Nat.dvd_of_mem_divisors hm)
         rw [hinner m hm, totient_eq_prod_primeFactors_of_squarefree hm_sq,
           ← Finset.prod_inv_distrib, ← Finset.prod_mul_distrib]
         exact Finset.prod_congr rfl fun p _ ↦ by dsimp only [h]; ring
@@ -2720,7 +2670,7 @@ theorem abs_sum_sqfree_inv_totient_sub_le (q : ℕ) (hq : 1 ≤ q) :
   -- Step 1: rewrite the sum using `sum_sqfree_inv_totient_conv`
   have hrew :
       ∑ n ∈ Mset, (Nat.totient n : ℝ)⁻¹ =
-      ∑ w ∈ (rad q).divisors, (μ w : ℝ) / (w : ℝ) *
+      ∑ w ∈ (UniqueFactorizationMonoid.radical q).divisors, (μ w : ℝ) / (w : ℝ) *
         ∑ m ∈ Mset, ((m : ℝ) * (Nat.totient m : ℝ))⁻¹ *
           ∑ v ∈ m.divisors, (μ v : ℝ) *
             ∑ t ∈ Finset.Icc 1 ⌊x / ((w * m * v : ℕ) : ℝ)⌋₊, (t : ℝ)⁻¹ := by
@@ -2733,7 +2683,7 @@ theorem abs_sum_sqfree_inv_totient_sub_le (q : ℕ) (hq : 1 ≤ q) :
           have hn1 : 1 ≤ n := (Finset.mem_Icc.mp (Finset.mem_filter.mp hn).1).1
           have hn0 : (n : ℝ) ≠ 0 := by exact_mod_cast (by omega : n ≠ 0)
           field_simp [hn0]
-      _ = ∑ n ∈ Finset.Icc 1 N, ∑ w ∈ (rad q).divisors, ∑ m ∈ Mset, ∑ v ∈ m.divisors,
+      _ = ∑ n ∈ Finset.Icc 1 N, ∑ w ∈ (UniqueFactorizationMonoid.radical q).divisors, ∑ m ∈ Mset, ∑ v ∈ m.divisors,
             if w * m * v ∣ n then
               (μ w : ℝ) * (μ v : ℝ) * (v : ℝ) / ((Nat.totient m : ℝ) * (n : ℝ))
             else 0 := by
@@ -2766,7 +2716,7 @@ theorem abs_sum_sqfree_inv_totient_sub_le (q : ℕ) (hq : 1 ≤ q) :
                 calc m = 1 * m * 1 := by ring
                   _ ≤ w * m * v := Nat.mul_le_mul (Nat.mul_le_mul_right m hw1) hv1
               omega
-      _ = ∑ w ∈ (rad q).divisors, ∑ m ∈ Mset, ∑ v ∈ m.divisors,
+      _ = ∑ w ∈ (UniqueFactorizationMonoid.radical q).divisors, ∑ m ∈ Mset, ∑ v ∈ m.divisors,
             ∑ n ∈ Finset.Icc 1 N,
               if w * m * v ∣ n then
                 (μ w : ℝ) * (μ v : ℝ) * (v : ℝ) / ((Nat.totient m : ℝ) * (n : ℝ))
@@ -2830,8 +2780,8 @@ theorem abs_sum_sqfree_inv_totient_sub_le (q : ℕ) (hq : 1 ≤ q) :
             have hv0 : (v : ℝ) ≠ 0 := by exact_mod_cast hv_pos.ne'
             have hphi0 : (Nat.totient m : ℝ) ≠ 0 := by exact_mod_cast (Nat.totient_pos.mpr hm_pos).ne'
             rw [← hn_eq]; field_simp [hw0, hm0, hv0, ht0, hphi0]
-  -- Step 2: Euler product identity `∑_{w ∣ rad q} μ(w)/w = φ(q)/q`
-  have hphi_q : ∑ w ∈ (rad q).divisors, (μ w : ℝ) / (w : ℝ) = (Nat.totient q : ℝ) / (q : ℝ) := by
+  -- Step 2: Euler product identity `∑_{w ∣ UniqueFactorizationMonoid.radical q} μ(w)/w = φ(q)/q`
+  have hphi_q : ∑ w ∈ (UniqueFactorizationMonoid.radical q).divisors, (μ w : ℝ) / (w : ℝ) = (Nat.totient q : ℝ) / (q : ℝ) := by
     have hprod : ∏ p ∈ q.primeFactors, (1 - (p : ℝ)⁻¹) = (Nat.totient q : ℝ) / (q : ℝ) := by
       have hnat : (Nat.totient q : ℝ) = (q : ℝ) * ∏ p ∈ q.primeFactors, (1 - (p : ℝ)⁻¹) := by
         have h := congrArg (Rat.cast : ℚ → ℝ) (Nat.totient_eq_mul_prod_factors q)
@@ -2843,16 +2793,12 @@ theorem abs_sum_sqfree_inv_totient_sub_le (q : ℕ) (hq : 1 ≤ q) :
       Finset.prod_one_add]
     refine Finset.sum_bij (fun (w : ℕ) _ ↦ w.primeFactors) ?_ ?_ ?_ ?_
     · intro w hw
-      have hrad_pf : (rad q).primeFactors = q.primeFactors := by
-        ext p; simp only [Nat.mem_primeFactors, ne_eq]
-        constructor
-        · rintro ⟨hp, hpd, _⟩; exact ⟨hp, hpd.trans (Nat.prod_primeFactors_dvd q), by omega⟩
-        · rintro ⟨hp, hpd, _⟩; exact ⟨hp, Finset.dvd_prod_of_mem id (Nat.mem_primeFactors.mpr ⟨hp, hpd, by omega⟩), (squarefree_rad q).ne_zero⟩
+      have hrad_pf : (UniqueFactorizationMonoid.radical q).primeFactors = q.primeFactors := Nat.primeFactors_radical q
       rw [← hrad_pf]
-      exact Finset.mem_powerset.mpr (Nat.primeFactors_mono (Nat.dvd_of_mem_divisors hw) (squarefree_rad q).ne_zero)
+      exact Finset.mem_powerset.mpr (Nat.primeFactors_mono (Nat.dvd_of_mem_divisors hw) (UniqueFactorizationMonoid.squarefree_radical (a := q)).ne_zero)
     · intro w₁ hw₁ w₂ hw₂ heq
-      have hs1 := (squarefree_rad q).squarefree_of_dvd (Nat.dvd_of_mem_divisors hw₁)
-      have hs2 := (squarefree_rad q).squarefree_of_dvd (Nat.dvd_of_mem_divisors hw₂)
+      have hs1 := (UniqueFactorizationMonoid.squarefree_radical (a := q)).squarefree_of_dvd (Nat.dvd_of_mem_divisors hw₁)
+      have hs2 := (UniqueFactorizationMonoid.squarefree_radical (a := q)).squarefree_of_dvd (Nat.dvd_of_mem_divisors hw₂)
       rw [← Nat.prod_primeFactors_of_squarefree hs1, ← Nat.prod_primeFactors_of_squarefree hs2, heq]
     · intro T hT
       have hT_sub := Finset.mem_powerset.mp hT
@@ -2871,8 +2817,8 @@ theorem abs_sum_sqfree_inv_totient_sub_le (q : ℕ) (hq : 1 ≤ q) :
                 (hS p (Finset.mem_insert_self p S)).squarefree,
                 ih fun r hr ↦ hS r (Finset.mem_insert_of_mem hr)⟩
         exact this T hT_prime
-      refine ⟨w, Nat.mem_divisors.mpr ⟨Finset.prod_dvd_prod_of_subset _ _ id hT_sub,
-        (squarefree_rad q).ne_zero⟩, ?_⟩
+      refine ⟨w, Nat.mem_divisors.mpr ⟨by rw [Nat.radical_eq_prod_primeFactors]; exact Finset.prod_dvd_prod_of_subset _ _ id hT_sub,
+        (UniqueFactorizationMonoid.squarefree_radical (a := q)).ne_zero⟩, ?_⟩
       ext p; simp only [Nat.mem_primeFactors, ne_eq, hw_sq.ne_zero, not_false_eq_true, and_true]
       constructor
       · rintro ⟨hp, hpd⟩
@@ -2880,7 +2826,7 @@ theorem abs_sum_sqfree_inv_totient_sub_le (q : ℕ) (hq : 1 ≤ q) :
         exact ((hT_prime p' hp').dvd_iff_eq hp.ne_one).mp hpp' ▸ hp'
       · intro hp; exact ⟨hT_prime p hp, Finset.dvd_prod_of_mem id hp⟩
     · intro w hw
-      have hw_sq := (squarefree_rad q).squarefree_of_dvd (Nat.dvd_of_mem_divisors hw)
+      have hw_sq := (UniqueFactorizationMonoid.squarefree_radical (a := q)).squarefree_of_dvd (Nat.dvd_of_mem_divisors hw)
       have hmu_w : (μ w : ℝ) = (-1 : ℝ) ^ w.primeFactors.card := by
         have : μ w = (-1 : ℤ) ^ w.primeFactors.card := by
           rw [moebius_apply_of_squarefree_pf hw_sq]
@@ -2895,15 +2841,15 @@ theorem abs_sum_sqfree_inv_totient_sub_le (q : ℕ) (hq : 1 ≤ q) :
     refine ⟨?_, sum_inv_le_log_real y hy⟩
     have hlt : y < ((⌊y⌋₊ + 1 : ℕ) : ℝ) := by push_cast; exact Nat.lt_floor_add_one y
     exact (Real.log_le_log (by linarith) hlt.le).trans (log_add_one_le_sum_inv ⌊y⌋₊)
-  -- Step 4: bound the difference for each `w ∣ rad q`
-  have hsum_w_bound : ∀ w ∈ (rad q).divisors,
+  -- Step 4: bound the difference for each `w ∣ UniqueFactorizationMonoid.radical q`
+  have hsum_w_bound : ∀ w ∈ (UniqueFactorizationMonoid.radical q).divisors,
       |(∑ m ∈ Mset, ((m : ℝ) * (Nat.totient m : ℝ))⁻¹ *
           ∑ v ∈ m.divisors, (μ v : ℝ) *
             ∑ t ∈ Finset.Icc 1 ⌊x / ((w * m * v : ℕ) : ℝ)⌋₊, (t : ℝ)⁻¹) -
         Real.log x| ≤ Real.log (q : ℝ) + 1 + K := fun w hw ↦ by
     have hw_pos : 0 < w := Nat.pos_of_mem_divisors hw
     have hw_le_q : w ≤ q := Nat.le_of_dvd (by omega)
-      ((Nat.dvd_of_mem_divisors hw).trans (Nat.prod_primeFactors_dvd q))
+      ((Nat.dvd_of_mem_divisors hw).trans UniqueFactorizationMonoid.radical_dvd_self)
     have h1M : 1 ∈ Mset := Finset.mem_filter.mpr
       ⟨Finset.mem_Icc.mpr ⟨le_rfl, hN1⟩, squarefree_one, Nat.coprime_one_left q⟩
     rw [← Finset.add_sum_erase Mset _ h1M]
@@ -3106,27 +3052,27 @@ theorem abs_sum_sqfree_inv_totient_sub_le (q : ℕ) (hq : 1 ≤ q) :
         _ ≤ K := by simp only [Real.sqrt_one, div_one, K]; linarith
     rw [show ∀ a b c : ℝ, (a + b) - c = (a - c) + b from fun _ _ _ ↦ by ring]
     exact (abs_add_le _ _).trans (by linarith)
-  -- Step 5: combine over `w ∣ rad q`
-  have hsum_inv_w : ∑ w ∈ (rad q).divisors, (w : ℝ)⁻¹ ≤ (q : ℝ) := by
-    have hcard : ((rad q).divisors.card : ℝ) ≤ (q : ℝ) := by
-      exact_mod_cast (Finset.card_le_card (show (rad q).divisors ⊆ Finset.Icc 1 q from fun w hw ↦
+  -- Step 5: combine over `w ∣ UniqueFactorizationMonoid.radical q`
+  have hsum_inv_w : ∑ w ∈ (UniqueFactorizationMonoid.radical q).divisors, (w : ℝ)⁻¹ ≤ (q : ℝ) := by
+    have hcard : ((UniqueFactorizationMonoid.radical q).divisors.card : ℝ) ≤ (q : ℝ) := by
+      exact_mod_cast (Finset.card_le_card (show (UniqueFactorizationMonoid.radical q).divisors ⊆ Finset.Icc 1 q from fun w hw ↦
         Finset.mem_Icc.mpr ⟨Nat.pos_of_mem_divisors hw,
-          Nat.le_of_dvd (by omega) ((Nat.dvd_of_mem_divisors hw).trans (Nat.prod_primeFactors_dvd q))⟩)).trans
+          Nat.le_of_dvd (by omega) ((Nat.dvd_of_mem_divisors hw).trans UniqueFactorizationMonoid.radical_dvd_self)⟩)).trans
         (by simp)
-    calc ∑ w ∈ (rad q).divisors, (w : ℝ)⁻¹
-        ≤ ∑ _w ∈ (rad q).divisors, (1 : ℝ) := Finset.sum_le_sum fun w hw ↦
+    calc ∑ w ∈ (UniqueFactorizationMonoid.radical q).divisors, (w : ℝ)⁻¹
+        ≤ ∑ _w ∈ (UniqueFactorizationMonoid.radical q).divisors, (1 : ℝ) := Finset.sum_le_sum fun w hw ↦
           inv_le_one_of_one_le₀ (by exact_mod_cast Nat.pos_of_mem_divisors hw)
-      _ = ((rad q).divisors.card : ℝ) := by simp
+      _ = ((UniqueFactorizationMonoid.radical q).divisors.card : ℝ) := by simp
       _ ≤ (q : ℝ) := hcard
   rw [hrew, ← hphi_q, Finset.sum_mul, ← Finset.sum_sub_distrib]
-  calc |∑ w ∈ (rad q).divisors, _|
-      ≤ ∑ w ∈ (rad q).divisors, |(μ w : ℝ) / (w : ℝ)| *
+  calc |∑ w ∈ (UniqueFactorizationMonoid.radical q).divisors, _|
+      ≤ ∑ w ∈ (UniqueFactorizationMonoid.radical q).divisors, |(μ w : ℝ) / (w : ℝ)| *
           |(∑ m ∈ Mset, ((m : ℝ) * (Nat.totient m : ℝ))⁻¹ *
               ∑ v ∈ m.divisors, (μ v : ℝ) *
                 ∑ t ∈ Finset.Icc 1 ⌊x / ((w * m * v : ℕ) : ℝ)⌋₊, (t : ℝ)⁻¹) - Real.log x| :=
         (Finset.abs_sum_le_sum_abs _ _).trans
           (Finset.sum_le_sum fun w _ ↦ by rw [← mul_sub, abs_mul])
-    _ ≤ ∑ w ∈ (rad q).divisors, (w : ℝ)⁻¹ * (Real.log (q : ℝ) + 1 + K) :=
+    _ ≤ ∑ w ∈ (UniqueFactorizationMonoid.radical q).divisors, (w : ℝ)⁻¹ * (Real.log (q : ℝ) + 1 + K) :=
         Finset.sum_le_sum fun w hw ↦ by
           have hmu_le : |(μ w : ℝ) / (w : ℝ)| ≤ (w : ℝ)⁻¹ := by
             rw [abs_div, abs_of_nonneg (a := (w : ℝ)) (Nat.cast_nonneg w), div_eq_mul_inv]
@@ -3134,7 +3080,7 @@ theorem abs_sum_sqfree_inv_totient_sub_le (q : ℕ) (hq : 1 ≤ q) :
               (by have := ArithmeticFunction.abs_moebius_le_one (n := w); exact_mod_cast this)
               (by positivity)).trans_eq (one_mul _)
           exact mul_le_mul hmu_le (hsum_w_bound w hw) (abs_nonneg _) (by positivity)
-    _ = (∑ w ∈ (rad q).divisors, (w : ℝ)⁻¹) * (Real.log (q : ℝ) + 1 + K) :=
+    _ = (∑ w ∈ (UniqueFactorizationMonoid.radical q).divisors, (w : ℝ)⁻¹) * (Real.log (q : ℝ) + 1 + K) :=
         (Finset.sum_mul _ _ _).symm
     _ ≤ C := mul_le_mul_of_nonneg_right hsum_inv_w (by positivity)
 
@@ -5544,7 +5490,9 @@ private lemma exists_residue_coprime_primorial {k D₀ : ℕ} {h : Fin k → ℕ
     rw [primorial] at hp_W
     obtain ⟨q, hq, hpq⟩ := (Prime.dvd_finsetProd_iff hp.prime id).mp hp_W
     have hqp : p = q := (Nat.prime_dvd_prime_iff_eq hp (Finset.mem_filter.mp hq).2).mp hpq
-    rwa [hqp]
+    have hq_range := Finset.mem_filter.mp hq
+    exact Finset.mem_filter.mpr
+      ⟨Finset.mem_Icc.mpr ⟨hp.one_le, hqp ▸ Nat.lt_succ_iff.mp (Finset.mem_range.mp hq_range.1)⟩, hp⟩
   have hmod_eq : v₀ % p = r p % p := hv₀ p hp_mem
   have hadd_mod : (v₀ + h i) % p = (r p + h i) % p := by
     rw [Nat.add_mod, hmod_eq, ← Nat.add_mod]
@@ -6001,8 +5949,8 @@ private lemma volume_gridCube_inter_eq_zero {m L : ℕ} {a b : Fin m → Fin L} 
   rw [ite_eq_left rfl, Real.volume_Icc, ENNReal.ofReal_eq_zero]
   linarith
 
-private lemma gridCube_subset_maynardSimplex {m L : ℕ} (hL : 1 ≤ L) {a : Fin m → Fin L}
-    (ha : a ∈ intGrid m L) : gridCube m L a ⊆ maynardSimplex m := fun t ht ↦ by
+private lemma gridCube_subset_standardSimplex {m L : ℕ} (hL : 1 ≤ L) {a : Fin m → Fin L}
+    (ha : a ∈ intGrid m L) : gridCube m L a ⊆ standardSimplex m := fun t ht ↦ by
   have hL_pos : (0 : ℝ) < (L : ℝ) := by exact_mod_cast hL
   refine ⟨fun i ↦ (div_nonneg (Nat.cast_nonneg _) hL_pos.le).trans (ht i (Set.mem_univ _)).1, ?_⟩
   calc ∑ i : Fin m, t i ≤ ∑ i : Fin m, (((a i : ℕ) + 1 : ℝ) / (L : ℝ)) :=
@@ -6013,8 +5961,8 @@ private lemma gridCube_subset_maynardSimplex {m L : ℕ} (hL : 1 ≤ L) {a : Fin
         (by exact_mod_cast (Finset.mem_filter.mp ha).2) hL_pos.le
     _ = 1 := div_self hL_pos.ne'
 
-private lemma maynardSimplex_subset_biUnion_outGrid {m L : ℕ} (hL : 1 ≤ L) :
-    maynardSimplex m ⊆ ⋃ a ∈ outGrid m L, gridCube m L a := fun t ⟨h0, hsum⟩ ↦ by
+private lemma standardSimplex_subset_biUnion_outGrid {m L : ℕ} (hL : 1 ≤ L) :
+    standardSimplex m ⊆ ⋃ a ∈ outGrid m L, gridCube m L a := fun t ⟨h0, hsum⟩ ↦ by
   have hL_pos : (0 : ℝ) < (L : ℝ) := by exact_mod_cast hL
   let a : Fin m → Fin L := fun i ↦ ⟨min (L - 1) ⌊t i * (L : ℝ)⌋₊, by omega⟩
   have hlo : ∀ i : Fin m, ((a i : ℕ) : ℝ) / (L : ℝ) ≤ t i := fun i ↦ by
@@ -6173,16 +6121,16 @@ private lemma maynardS1Diag_riemann_upper {k L W : ℕ} {R γ η M δ η_uc : �
     {G : (Fin (k + 1) → ℝ) → ℝ}
     (hL1 : 1 ≤ L) (hR1 : 1 < R) (hγ_pos : 0 < γ) (hη_pos : 0 < η) (hM_nn : 0 ≤ M)
     (hδ_pos : 0 < δ) (hη_uc_pos : 0 < η_uc) (hL_uc : 1 / (L : ℝ) < η_uc)
-    (hG_cont : ContinuousOn G (maynardSimplex (k + 1)))
-    (hG_nn : ∀ t, 0 ≤ G t) (hG_le : ∀ t ∈ maynardSimplex (k + 1), G t ≤ M)
-    (huc : ∀ x ∈ maynardSimplex (k + 1), ∀ y ∈ maynardSimplex (k + 1),
+    (hG_cont : ContinuousOn G (standardSimplex (k + 1)))
+    (hG_nn : ∀ t, 0 ≤ G t) (hG_le : ∀ t ∈ standardSimplex (k + 1), G t ≤ M)
+    (huc : ∀ x ∈ standardSimplex (k + 1), ∀ y ∈ standardSimplex (k + 1),
       dist x y < η_uc → dist (G x) (G y) < δ)
     (hSφ_le_2γ : ∑ r ∈ (Finset.Icc 1 ⌊R⌋₊).filter (fun r ↦ Squarefree r ∧ r.Coprime W),
       (Nat.totient r : ℝ)⁻¹ ≤ 2 * γ)
     (hslice_hi : ∀ j : Fin L, ∑ r ∈ sliceSet W R L j, (Nat.totient r : ℝ)⁻¹ ≤ (1 + η) * (γ / (L : ℝ))) :
     let pt : (Fin (k + 1) → ℕ) → (Fin (k + 1) → ℝ) := fun r i ↦ Real.log (r i : ℝ) / Real.log R
     let y : (Fin (k + 1) → ℕ) → ℝ := fun r ↦ G (pt r)
-    let I : ℝ := maynardEnergyI (k + 1) G
+    let I : ℝ := standardSimplexEnergy (k + 1) G
     ∑ r ∈ maynardSupportFinset (k + 1) R W, (y r) ^ 2 / ∏ i : Fin (k + 1), (Nat.totient (r i) : ℝ) ≤
       γ ^ (k + 1) * ((1 + η) ^ (k + 1) * (I + 2 * M * δ + δ ^ 2 + M ^ 2 * ((k + 1 : ℕ) : ℝ) / (L : ℝ)) +
         ((k + 1 : ℕ) : ℝ) * M ^ 2 * (2 : ℝ) ^ k / γ) := by
@@ -6193,7 +6141,7 @@ private lemma maynardS1Diag_riemann_upper {k L W : ℕ} {R γ η M δ η_uc : �
   have hL_pos : (0 : ℝ) < (L : ℝ) := by exact_mod_cast hL1
   have hlogR_pos : 0 < Real.log R := Real.log_pos hR1
   have hSφ_nn : 0 ≤ Sφ := Finset.sum_nonneg fun _ _ ↦ inv_nonneg.mpr (Nat.cast_nonneg _)
-  have hpt_mem : ∀ r ∈ S, pt r ∈ maynardSimplex (k + 1) := fun r hr ↦ by
+  have hpt_mem : ∀ r ∈ S, pt r ∈ standardSimplex (k + 1) := fun r hr ↦ by
     rcases mem_maynardSupportFinset_iff.mp hr with ⟨h1, hle, _, _⟩
     refine ⟨fun i ↦ div_nonneg (Real.log_nonneg (by exact_mod_cast h1 i)) hlogR_pos.le, ?_⟩
     rw [← Finset.sum_div, div_le_one hlogR_pos]
@@ -6325,7 +6273,7 @@ private lemma maynardS1Diag_riemann_upper {k L W : ℕ} {R γ η M δ η_uc : �
         ((1 + η) * γ) ^ (k + 1) *
           ((∫ t in gridCube (k + 1) L a, (G t) ^ 2) + (2 * M * δ + δ ^ 2) * (1 / (L : ℝ)) ^ (k + 1)) :=
       fun a ha ↦ by
-        have hsub_simplex := gridCube_subset_maynardSimplex hL1 ha
+        have hsub_simplex := gridCube_subset_standardSimplex hL1 ha
         have hpt_sq_le : ∀ r ∈ S_ge2 ∩ box a,
             (y r) ^ 2 * (1 / (L : ℝ)) ^ (k + 1) ≤
             (∫ t in gridCube (k + 1) L a, (G t) ^ 2) + (2 * M * δ + δ ^ 2) * (1 / (L : ℝ)) ^ (k + 1) :=
@@ -6409,9 +6357,9 @@ private lemma maynardS1Diag_riemann_upper {k L W : ℕ} {R γ η M δ η_uc : �
           (MeasureTheory.integrableOn_const (hs := by rw [MeasureTheory.volume_pi_pi]; simp))
           (Filter.Eventually.of_forall fun _ ↦ zero_le_one)
           (Filter.Eventually.of_forall fun t ht ↦
-            maynardSimplex_subset_unitCube (k + 1)
+            standardSimplex_subset_unitCube (k + 1)
               (by obtain ⟨a, ha, hta⟩ := Set.mem_iUnion₂.mp ht
-                  exact gridCube_subset_maynardSimplex hL1 ha hta))
+                  exact gridCube_subset_standardSimplex hL1 ha hta))
       have h3 : ∫ _t in Set.univ.pi (fun _ : Fin (k + 1) ↦ Set.Icc (0 : ℝ) 1), (1 : ℝ) = 1 := by
         rw [MeasureTheory.setIntegral_const, MeasureTheory.Measure.real, MeasureTheory.volume_pi_pi]; simp
       simpa using h1.le.trans (h2.trans_eq h3)
@@ -6429,13 +6377,13 @@ private lemma maynardS1Diag_riemann_upper {k L W : ℕ} {R γ η M δ η_uc : �
               refine mul_le_mul_of_nonneg_left ?_ (by positivity)
               have hbiU_le : ∑ a ∈ intGrid (k + 1) L, ∫ t in gridCube (k + 1) L a, (G t) ^ 2 ≤ I := by
                 rw [← setIntegral_biUnion_gridCube (f := fun t ↦ (G t) ^ 2) _ fun a ha ↦
-                  (hG_cont.mono (gridCube_subset_maynardSimplex hL1 ha)).pow 2]
+                  (hG_cont.mono (gridCube_subset_standardSimplex hL1 ha)).pow 2]
                 exact MeasureTheory.setIntegral_mono_set
-                  ((hG_cont.pow 2).integrableOn_compact (isCompact_maynardSimplex (k + 1)))
+                  ((hG_cont.pow 2).integrableOn_compact (isCompact_standardSimplex (k + 1)))
                   (Filter.Eventually.of_forall fun _ ↦ sq_nonneg _)
                   (Filter.Eventually.of_forall fun t ht ↦ by
                     obtain ⟨a, ha, hta⟩ := Set.mem_iUnion₂.mp ht
-                    exact gridCube_subset_maynardSimplex hL1 ha hta)
+                    exact gridCube_subset_standardSimplex hL1 ha hta)
               nlinarith only [hbiU_le, hvol_int, show 0 ≤ 2 * M * δ + δ ^ 2 by positivity]
     have hsum_bdy : ∑ a ∈ outGrid (k + 1) L \ intGrid (k + 1) L,
         ∑ r ∈ S_ge2 ∩ box a, (y r) ^ 2 / ∏ i : Fin (k + 1), (Nat.totient (r i) : ℝ) ≤
@@ -6481,21 +6429,21 @@ private lemma maynardS1Diag_riemann_upper {k L W : ℕ} {R γ η M δ η_uc : �
     _ = _ := by ring
 
 
-private lemma maynardEnergyJ_riemann_upper {k L : ℕ} {M δ η_uc : ℝ}
+private lemma standardMarginalEnergy_riemann_upper {k L : ℕ} {M δ η_uc : ℝ}
     {G : (Fin (k + 1) → ℝ) → ℝ} (m : Fin (k + 1))
     (hL1 : 1 ≤ L) (hM_nn : 0 ≤ M) (hδ_pos : 0 < δ) (hη_uc_pos : 0 < η_uc)
     (hL_uc : 1 / (L : ℝ) < η_uc)
-    (hG_cont : ContinuousOn G (maynardSimplex (k + 1)))
-    (hG_nn : ∀ t, 0 ≤ G t) (hG_le : ∀ t ∈ maynardSimplex (k + 1), G t ≤ M)
-    (hfib_le : ∀ t ∈ maynardSimplex k, 0 ≤ maynardFiber m G t ∧ maynardFiber m G t ≤ M)
-    (huc : ∀ x ∈ maynardSimplex (k + 1), ∀ y ∈ maynardSimplex (k + 1),
+    (hG_cont : ContinuousOn G (standardSimplex (k + 1)))
+    (hG_nn : ∀ t, 0 ≤ G t) (hG_le : ∀ t ∈ standardSimplex (k + 1), G t ≤ M)
+    (hfib_le : ∀ t ∈ standardSimplex k, 0 ≤ marginalFiberIntegral 1 m G t ∧ marginalFiberIntegral 1 m G t ≤ M)
+    (huc : ∀ x ∈ standardSimplex (k + 1), ∀ y ∈ standardSimplex (k + 1),
       dist x y < η_uc → dist (G x) (G y) < δ) :
     let bmax : (Fin k → Fin L) → ℕ := fun a ↦ L - ∑ j : Fin k, ((a j : ℕ) + 1)
     let α : (Fin k → Fin L) → ℝ := fun a ↦
       ∫ s in Set.Icc (0 : ℝ) ((bmax a : ℝ) / (L : ℝ)),
         G (m.insertNth s fun j ↦ ((a j : ℕ) : ℝ) / (L : ℝ))
     (∀ a ∈ intGrid k L, 0 ≤ α a ∧ α a ≤ M) →
-    maynardEnergyJ m G - (2 * M * (2 * δ + M * (k : ℝ) / (L : ℝ)) + M ^ 2 * (k : ℝ) / (L : ℝ)) ≤
+    standardMarginalEnergy m G - (2 * M * (2 * δ + M * (k : ℝ) / (L : ℝ)) + M ^ 2 * (k : ℝ) / (L : ℝ)) ≤
       ∑ a ∈ intGrid k L, (max 0 (α a - δ)) ^ 2 / (L : ℝ) ^ k := by
   intro bmax α hα_le_M
   have hL_pos : (0 : ℝ) < (L : ℝ) := by exact_mod_cast (show 0 < L by omega)
@@ -6512,19 +6460,19 @@ private lemma maynardEnergyJ_riemann_upper {k L : ℕ} {M δ η_uc : ℝ}
         (MeasureTheory.integrableOn_const (hs := by rw [MeasureTheory.volume_pi_pi]; simp))
         (Filter.Eventually.of_forall fun _ ↦ zero_le_one)
         (Filter.Eventually.of_forall fun t ht ↦
-          maynardSimplex_subset_unitCube k
+          standardSimplex_subset_unitCube k
             (by obtain ⟨a, ha, hta⟩ := Set.mem_iUnion₂.mp ht
-                exact gridCube_subset_maynardSimplex hL1 ha hta))
+                exact gridCube_subset_standardSimplex hL1 ha hta))
     have h3 : ∫ _t in Set.univ.pi (fun _ : Fin k ↦ Set.Icc (0 : ℝ) 1), (1 : ℝ) = 1 := by
       rw [MeasureTheory.setIntegral_const, MeasureTheory.Measure.real, MeasureTheory.volume_pi_pi]; simp
     simpa using h1.le.trans (h2.trans_eq h3)
   have hcube_mf : ∀ a ∈ intGrid k L,
-      ∫ t in gridCube k L a, (maynardFiber m G t) ^ 2 ≤
+      ∫ t in gridCube k L a, (marginalFiberIntegral 1 m G t) ^ 2 ≤
       ((max 0 (α a - δ)) ^ 2 + 2 * M * (2 * δ + M * (k : ℝ) / (L : ℝ))) / (L : ℝ) ^ k :=
     fun a ha ↦ by
-      have hsub_s := gridCube_subset_maynardSimplex hL1 ha
+      have hsub_s := gridCube_subset_standardSimplex hL1 ha
       let ta : Fin k → ℝ := fun j ↦ ((a j : ℕ) : ℝ) / (L : ℝ)
-      have hta_mem : ta ∈ maynardSimplex k :=
+      have hta_mem : ta ∈ standardSimplex k :=
         ⟨fun _ ↦ div_nonneg (Nat.cast_nonneg _) hL_pos.le, by
           calc ∑ j : Fin k, ta j ≤ ∑ j : Fin k, (((a j : ℕ) + 1 : ℝ) / (L : ℝ)) :=
                 Finset.sum_le_sum fun _ _ ↦ div_le_div_of_nonneg_right (by linarith) hL_pos.le
@@ -6533,7 +6481,7 @@ private lemma maynardEnergyJ_riemann_upper {k L : ℕ} {M δ η_uc : ℝ}
             _ ≤ 1 := (div_le_one hL_pos).mpr (by exact_mod_cast (Finset.mem_filter.mp ha).2)⟩
       have hα_bounds := hα_le_M a ha
       have hpt_mf : ∀ t ∈ gridCube k L a,
-          (maynardFiber m G t) ^ 2 ≤ (max 0 (α a - δ)) ^ 2 + 2 * M * (2 * δ + M * (k : ℝ) / (L : ℝ)) :=
+          (marginalFiberIntegral 1 m G t) ^ 2 ≤ (max 0 (α a - δ)) ^ 2 + 2 * M * (2 * δ + M * (k : ℝ) / (L : ℝ)) :=
         fun t ht ↦ by
           have ht_s := hsub_s ht
           have hb_eq : (bmax a : ℝ) / (L : ℝ) + ((∑ j : Fin k, ((a j : ℕ) + 1) : ℕ) : ℝ) / (L : ℝ) = 1 := by
@@ -6555,11 +6503,11 @@ private lemma maynardEnergyJ_riemann_upper {k L : ℕ} {M δ η_uc : ℝ}
           have hcu_t : ContinuousOn (fun s : ℝ ↦ G (m.insertNth s t))
               (Set.Icc (0 : ℝ) (1 - ∑ j : Fin k, t j)) :=
             hG_cont.comp (continuous_insertNth_real m _).continuousOn
-              fun s hs ↦ (insertNth_mem_maynardSimplex_iff m s t).mpr ⟨ht_s, hs⟩
-          have hsplit_mf : maynardFiber m G t =
+              fun s hs ↦ (insertNth_mem_standardSimplex_iff m s t).mpr ⟨ht_s, hs⟩
+          have hsplit_mf : marginalFiberIntegral 1 m G t =
               (∫ s in Set.Icc (0 : ℝ) ((bmax a : ℝ) / (L : ℝ)), G (m.insertNth s t)) +
               (∫ s in Set.Icc ((bmax a : ℝ) / (L : ℝ)) (1 - ∑ j : Fin k, t j), G (m.insertNth s t)) := by
-            unfold maynardFiber
+            rw [marginalFiberIntegral_one_eq_setIntegral_Icc m G ht_s]
             rw [MeasureTheory.integral_Icc_eq_integral_Ioc, MeasureTheory.integral_Icc_eq_integral_Ioc,
               MeasureTheory.integral_Icc_eq_integral_Ioc,
               ← intervalIntegral.integral_of_le (by linarith [ht_s.2]),
@@ -6572,7 +6520,7 @@ private lemma maynardEnergyJ_riemann_upper {k L : ℕ} {M δ η_uc : ℝ}
             have hcu_ta : ContinuousOn (fun s : ℝ ↦ G (m.insertNth s ta))
                 (Set.Icc (0 : ℝ) ((bmax a : ℝ) / (L : ℝ))) :=
               hG_cont.comp (continuous_insertNth_real m _).continuousOn
-                fun s hs ↦ (insertNth_mem_maynardSimplex_iff m s ta).mpr ⟨hta_mem, hs.1, by
+                fun s hs ↦ (insertNth_mem_standardSimplex_iff m s ta).mpr ⟨hta_mem, hs.1, by
                   have hsum_ta : ∑ j : Fin k, ta j ≤ ((∑ j : Fin k, ((a j : ℕ) + 1) : ℕ) : ℝ) / (L : ℝ) := by
                     push_cast; rw [Finset.sum_div]
                     exact Finset.sum_le_sum fun _ _ ↦ div_le_div_of_nonneg_right (by linarith) hL_pos.le
@@ -6597,8 +6545,8 @@ private lemma maynardEnergyJ_riemann_upper {k L : ℕ} {M δ η_uc : ℝ}
                         · have : (((a j : ℕ) : ℝ) + 1) / (L : ℝ) = ((a j : ℕ) : ℝ) / (L : ℝ) + 1 / (L : ℝ) := add_div _ _ _
                           linarith [hj.2, this]
                       rw [Real.dist_eq]; exact hd.trans_lt hL_uc
-                  have h1 := (insertNth_mem_maynardSimplex_iff m s t).mpr ⟨ht_s, hs.1, hs.2.trans hb_le_len⟩
-                  have h2 := (insertNth_mem_maynardSimplex_iff m s ta).mpr ⟨hta_mem, hs.1, by
+                  have h1 := (insertNth_mem_standardSimplex_iff m s t).mpr ⟨ht_s, hs.1, hs.2.trans hb_le_len⟩
+                  have h2 := (insertNth_mem_standardSimplex_iff m s ta).mpr ⟨hta_mem, hs.1, by
                     have hsum_ta : ∑ j : Fin k, ta j ≤ ((∑ j : Fin k, ((a j : ℕ) + 1) : ℕ) : ℝ) / (L : ℝ) := by
                       push_cast; rw [Finset.sum_div]
                       exact Finset.sum_le_sum fun _ _ ↦ div_le_div_of_nonneg_right (by linarith) hL_pos.le
@@ -6619,59 +6567,59 @@ private lemma maynardEnergyJ_riemann_upper {k L : ℕ} {M δ η_uc : ℝ}
                   MeasureTheory.setIntegral_mono_on
                     ((hcu_t.mono (Set.Icc_subset_Icc_left (by positivity))).integrableOn_compact isCompact_Icc)
                     (MeasureTheory.integrableOn_const (hs := measure_Icc_lt_top.ne)) measurableSet_Icc
-                    fun s hs ↦ hG_le _ ((insertNth_mem_maynardSimplex_iff m s t).mpr
+                    fun s hs ↦ hG_le _ ((insertNth_mem_standardSimplex_iff m s t).mpr
                       ⟨ht_s, (by positivity : (0 : ℝ) ≤ (bmax a : ℝ) / (L : ℝ)).trans hs.1, hs.2⟩)
               _ = M * ((1 - ∑ j : Fin k, t j) - (bmax a : ℝ) / (L : ℝ)) := by
                   rw [MeasureTheory.setIntegral_const, MeasureTheory.Measure.real, Real.volume_Icc,
                     ENNReal.toReal_ofReal (by linarith), smul_eq_mul, mul_comm]
               _ ≤ M * ((k : ℝ) / (L : ℝ)) := mul_le_mul_of_nonneg_left htail_len hM_nn
               _ = M * (k : ℝ) / (L : ℝ) := by ring
-          have hmf_ub : maynardFiber m G t ≤ max 0 (α a - δ) + (2 * δ + M * (k : ℝ) / (L : ℝ)) := by
+          have hmf_ub : marginalFiberIntegral 1 m G t ≤ max 0 (α a - δ) + (2 * δ + M * (k : ℝ) / (L : ℝ)) := by
             have := le_max_right 0 (α a - δ)
             linarith [hsplit_mf, hpart1, hpart2]
           have hmf_b := hfib_le t ht_s
           have hmax_b : 0 ≤ max 0 (α a - δ) ∧ max 0 (α a - δ) ≤ M :=
             ⟨le_max_left _ _, max_le hM_nn (by linarith [hα_bounds.2])⟩
           nlinarith only [hmf_ub, hmf_b.1, hmf_b.2, hmax_b.1, hmax_b.2, show 0 ≤ 2 * δ + M * (k : ℝ) / (L : ℝ) by positivity]
-      calc ∫ t in gridCube k L a, (maynardFiber m G t) ^ 2
+      calc ∫ t in gridCube k L a, (marginalFiberIntegral 1 m G t) ^ 2
           ≤ ∫ _t in gridCube k L a,
               ((max 0 (α a - δ)) ^ 2 + 2 * M * (2 * δ + M * (k : ℝ) / (L : ℝ))) :=
             MeasureTheory.setIntegral_mono_on
-              (((continuousOn_maynardFiber hG_cont m).mono hsub_s).pow 2 |>.integrableOn_compact
+              (((continuousOn_marginalFiberIntegral hG_cont m).mono hsub_s).pow 2 |>.integrableOn_compact
                 (isCompact_univ_pi fun _ ↦ isCompact_Icc))
               (MeasureTheory.integrableOn_const (hs := ((volume_gridCube k L a).symm ▸ ENNReal.ofReal_lt_top).ne))
               ((isCompact_univ_pi fun _ ↦ isCompact_Icc).isClosed.measurableSet) hpt_mf
         _ = ((max 0 (α a - δ)) ^ 2 + 2 * M * (2 * δ + M * (k : ℝ) / (L : ℝ))) / (L : ℝ) ^ k := by
             rw [MeasureTheory.setIntegral_const, MeasureTheory.Measure.real, volume_gridCube,
               ENNReal.toReal_ofReal (by positivity), smul_eq_mul, one_div, inv_pow, mul_comm, div_eq_inv_mul]; ring
-  have hJ_split : maynardEnergyJ m G ≤
-      (∑ a ∈ intGrid k L, ∫ t in gridCube k L a, (maynardFiber m G t) ^ 2) +
+  have hJ_split : standardMarginalEnergy m G ≤
+      (∑ a ∈ intGrid k L, ∫ t in gridCube k L a, (marginalFiberIntegral 1 m G t) ^ 2) +
       M ^ 2 * (k : ℝ) / (L : ℝ) := by
-    have hint_mf : MeasureTheory.IntegrableOn (fun t ↦ (maynardFiber m G t) ^ 2)
-        (maynardSimplex k) MeasureTheory.volume :=
-      ((continuousOn_maynardFiber hG_cont m).pow 2).integrableOn_compact (isCompact_maynardSimplex k)
-    have hsub_u : maynardSimplex k ⊆
+    have hint_mf : MeasureTheory.IntegrableOn (fun t ↦ (marginalFiberIntegral 1 m G t) ^ 2)
+        (standardSimplex k) MeasureTheory.volume :=
+      ((continuousOn_marginalFiberIntegral hG_cont m).pow 2).integrableOn_compact (isCompact_standardSimplex k)
+    have hsub_u : standardSimplex k ⊆
         (⋃ a ∈ intGrid k L, gridCube k L a) ∪
-        (⋃ a ∈ outGrid k L \ intGrid k L, gridCube k L a ∩ maynardSimplex k) := fun t ht ↦ by
-      obtain ⟨a, ha, hta⟩ := Set.mem_iUnion₂.mp (maynardSimplex_subset_biUnion_outGrid hL1 ht)
+        (⋃ a ∈ outGrid k L \ intGrid k L, gridCube k L a ∩ standardSimplex k) := fun t ht ↦ by
+      obtain ⟨a, ha, hta⟩ := Set.mem_iUnion₂.mp (standardSimplex_subset_biUnion_outGrid hL1 ht)
       by_cases hi : a ∈ intGrid k L
       · exact Or.inl (Set.mem_biUnion hi hta)
       · exact Or.inr (Set.mem_biUnion (Finset.mem_sdiff.mpr ⟨ha, hi⟩) ⟨hta, ht⟩)
-    have hint_int : MeasureTheory.IntegrableOn (fun t ↦ (maynardFiber m G t) ^ 2)
+    have hint_int : MeasureTheory.IntegrableOn (fun t ↦ (marginalFiberIntegral 1 m G t) ^ 2)
         (⋃ a ∈ intGrid k L, gridCube k L a) MeasureTheory.volume :=
       hint_mf.mono_set fun t ht ↦ by
         obtain ⟨a, ha, hta⟩ := Set.mem_iUnion₂.mp ht
-        exact gridCube_subset_maynardSimplex hL1 ha hta
-    have hint_bdy : MeasureTheory.IntegrableOn (fun t ↦ (maynardFiber m G t) ^ 2)
-        (⋃ a ∈ outGrid k L \ intGrid k L, gridCube k L a ∩ maynardSimplex k) MeasureTheory.volume :=
+        exact gridCube_subset_standardSimplex hL1 ha hta
+    have hint_bdy : MeasureTheory.IntegrableOn (fun t ↦ (marginalFiberIntegral 1 m G t) ^ 2)
+        (⋃ a ∈ outGrid k L \ intGrid k L, gridCube k L a ∩ standardSimplex k) MeasureTheory.volume :=
       hint_mf.mono_set fun t ht ↦ by
         obtain ⟨_, _, _, ht'⟩ := Set.mem_iUnion₂.mp ht; exact ht'
-    have hbdy_int : ∫ t in ⋃ a ∈ outGrid k L \ intGrid k L, gridCube k L a ∩ maynardSimplex k,
-        (maynardFiber m G t) ^ 2 ≤ M ^ 2 * (k : ℝ) / (L : ℝ) := by
+    have hbdy_int : ∫ t in ⋃ a ∈ outGrid k L \ intGrid k L, gridCube k L a ∩ standardSimplex k,
+        (marginalFiberIntegral 1 m G t) ^ 2 ≤ M ^ 2 * (k : ℝ) / (L : ℝ) := by
       have hvol_bdy : MeasureTheory.volume
-          (⋃ a ∈ outGrid k L \ intGrid k L, gridCube k L a ∩ maynardSimplex k) ≤
+          (⋃ a ∈ outGrid k L \ intGrid k L, gridCube k L a ∩ standardSimplex k) ≤
           ENNReal.ofReal ((k : ℝ) / (L : ℝ)) := by
-        calc _ ≤ ∑ a ∈ outGrid k L \ intGrid k L, MeasureTheory.volume (gridCube k L a ∩ maynardSimplex k) :=
+        calc _ ≤ ∑ a ∈ outGrid k L \ intGrid k L, MeasureTheory.volume (gridCube k L a ∩ standardSimplex k) :=
               MeasureTheory.measure_biUnion_finset_le _ _
           _ ≤ ∑ a ∈ outGrid k L \ intGrid k L, MeasureTheory.volume (gridCube k L a) :=
               Finset.sum_le_sum fun _ _ ↦ MeasureTheory.measure_mono Set.inter_subset_left
@@ -6692,43 +6640,44 @@ private lemma maynardEnergyJ_riemann_upper {k L : ℕ} {M δ η_uc : ℝ}
                       have hk1 : (L : ℝ) ^ k = (L : ℝ) ^ (k - 1) * (L : ℝ) := by
                         rw [← pow_succ, Nat.sub_add_cancel (Nat.pos_of_ne_zero hk0)]
                       rw [one_div, inv_pow, hk1]; field_simp [hL_pos.ne']
-      calc _ ≤ ∫ _t in ⋃ a ∈ outGrid k L \ intGrid k L, gridCube k L a ∩ maynardSimplex k, M ^ 2 :=
+      calc _ ≤ ∫ _t in ⋃ a ∈ outGrid k L \ intGrid k L, gridCube k L a ∩ standardSimplex k, M ^ 2 :=
             MeasureTheory.setIntegral_mono_on hint_bdy
               (MeasureTheory.integrableOn_const (hs := (hvol_bdy.trans_lt ENNReal.ofReal_lt_top).ne))
               (MeasurableSet.biUnion (outGrid k L \ intGrid k L).countable_toSet fun _ _ ↦
                 ((isCompact_univ_pi fun _ ↦ isCompact_Icc).isClosed.measurableSet).inter
-                  (measurableSet_maynardSimplex k))
+                  (measurableSet_standardSimplex k))
               fun t ht ↦ by
                 obtain ⟨_, _, _, hts⟩ := Set.mem_iUnion₂.mp ht
                 have hb := hfib_le t hts; nlinarith only [hb.1, hb.2]
         _ = M ^ 2 * (MeasureTheory.volume
-              (⋃ a ∈ outGrid k L \ intGrid k L, gridCube k L a ∩ maynardSimplex k)).toReal := by
+              (⋃ a ∈ outGrid k L \ intGrid k L, gridCube k L a ∩ standardSimplex k)).toReal := by
             rw [MeasureTheory.setIntegral_const, MeasureTheory.Measure.real, smul_eq_mul, mul_comm]
         _ ≤ M ^ 2 * (k : ℝ) / (L : ℝ) := by
             rw [mul_div_assoc]
             exact mul_le_mul_of_nonneg_left
               (ENNReal.toReal_le_of_le_ofReal (by positivity) hvol_bdy) (sq_nonneg M)
-    calc maynardEnergyJ m G
-        ≤ ∫ t in (⋃ a ∈ intGrid k L, gridCube k L a) ∪
-            (⋃ a ∈ outGrid k L \ intGrid k L, gridCube k L a ∩ maynardSimplex k),
-            (maynardFiber m G t) ^ 2 :=
+    calc standardMarginalEnergy m G
+        = ∫ t in standardSimplex k, (marginalFiberIntegral 1 m G t) ^ 2 := standardMarginalEnergy_eq m G
+      _ ≤ ∫ t in (⋃ a ∈ intGrid k L, gridCube k L a) ∪
+            (⋃ a ∈ outGrid k L \ intGrid k L, gridCube k L a ∩ standardSimplex k),
+            (marginalFiberIntegral 1 m G t) ^ 2 :=
           MeasureTheory.setIntegral_mono_set (hint_int.union hint_bdy)
             (Filter.Eventually.of_forall fun _ ↦ sq_nonneg _)
             (Filter.Eventually.of_forall hsub_u)
-      _ ≤ (∫ t in ⋃ a ∈ intGrid k L, gridCube k L a, (maynardFiber m G t) ^ 2) +
-          (∫ t in ⋃ a ∈ outGrid k L \ intGrid k L, gridCube k L a ∩ maynardSimplex k,
-            (maynardFiber m G t) ^ 2) :=
+      _ ≤ (∫ t in ⋃ a ∈ intGrid k L, gridCube k L a, (marginalFiberIntegral 1 m G t) ^ 2) +
+          (∫ t in ⋃ a ∈ outGrid k L \ intGrid k L, gridCube k L a ∩ standardSimplex k,
+            (marginalFiberIntegral 1 m G t) ^ 2) :=
           setIntegral_union_le_of_nonneg hint_int hint_bdy
             (MeasurableSet.biUnion (intGrid k L).countable_toSet fun _ _ ↦
               (isCompact_univ_pi fun _ ↦ isCompact_Icc).isClosed.measurableSet)
             (MeasurableSet.biUnion (outGrid k L \ intGrid k L).countable_toSet fun _ _ ↦
               ((isCompact_univ_pi fun _ ↦ isCompact_Icc).isClosed.measurableSet).inter
-                (measurableSet_maynardSimplex k))
+                (measurableSet_standardSimplex k))
             fun _ ↦ sq_nonneg _
-      _ ≤ (∑ a ∈ intGrid k L, ∫ t in gridCube k L a, (maynardFiber m G t) ^ 2) +
+      _ ≤ (∑ a ∈ intGrid k L, ∫ t in gridCube k L a, (marginalFiberIntegral 1 m G t) ^ 2) +
           M ^ 2 * (k : ℝ) / (L : ℝ) := by
-          rw [setIntegral_biUnion_gridCube (f := fun t ↦ (maynardFiber m G t) ^ 2) _ fun a ha ↦
-            ((continuousOn_maynardFiber hG_cont m).mono (gridCube_subset_maynardSimplex hL1 ha)).pow 2]
+          rw [setIntegral_biUnion_gridCube (f := fun t ↦ (marginalFiberIntegral 1 m G t) ^ 2) _ fun a ha ↦
+            ((continuousOn_marginalFiberIntegral hG_cont m).mono (gridCube_subset_standardSimplex hL1 ha)).pow 2]
           linarith
   have hsum_mf := Finset.sum_le_sum hcube_mf
   simp_rw [add_div, Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul] at hsum_mf
@@ -6750,10 +6699,10 @@ private lemma maynardS2mDiag_riemann_lower {k L D₀ : ℕ} {R γ η M δ η_uc 
     (hL1 : 1 ≤ L) (hD6 : 6 ≤ D₀) (hR1 : 1 < R) (hγ_pos : 0 < γ) (hη_pos : 0 < η)
     (hη_le_half : η ≤ 1 / 2) (hM_nn : 0 ≤ M) (hδ_pos : 0 < δ) (hη_uc_pos : 0 < η_uc)
     (hL_uc : 1 / (L : ℝ) < η_uc)
-    (hG_cont : ContinuousOn G (maynardSimplex (k + 1)))
-    (hG_nn : ∀ t, 0 ≤ G t) (hG_le : ∀ t ∈ maynardSimplex (k + 1), G t ≤ M)
-    (hfib_le : ∀ t ∈ maynardSimplex k, 0 ≤ maynardFiber m G t ∧ maynardFiber m G t ≤ M)
-    (huc : ∀ x ∈ maynardSimplex (k + 1), ∀ y ∈ maynardSimplex (k + 1),
+    (hG_cont : ContinuousOn G (standardSimplex (k + 1)))
+    (hG_nn : ∀ t, 0 ≤ G t) (hG_le : ∀ t ∈ standardSimplex (k + 1), G t ≤ M)
+    (hfib_le : ∀ t ∈ standardSimplex k, 0 ≤ marginalFiberIntegral 1 m G t ∧ marginalFiberIntegral 1 m G t ≤ M)
+    (huc : ∀ x ∈ standardSimplex (k + 1), ∀ y ∈ standardSimplex (k + 1),
       dist x y < η_uc → dist (G x) (G y) < δ)
     (hSφ_le_2γ : ∑ r ∈ (Finset.Icc 1 ⌊R⌋₊).filter (fun r ↦ Squarefree r ∧ r.Coprime (primorial D₀)),
       (Nat.totient r : ℝ)⁻¹ ≤ 2 * γ)
@@ -6765,7 +6714,7 @@ private lemma maynardS2mDiag_riemann_lower {k L D₀ : ℕ} {R γ η M δ η_uc 
     let pt : (Fin (k + 1) → ℕ) → (Fin (k + 1) → ℝ) := fun r i ↦ Real.log (r i : ℝ) / Real.log R
     let y : (Fin (k + 1) → ℕ) → ℝ := fun r ↦ G (pt r)
     γ ^ (k + 2) * ((1 - η) ^ (k + 2) *
-      (maynardEnergyJ m G - (2 * M * (2 * δ + M * (k : ℝ) / (L : ℝ)) + M ^ 2 * (k : ℝ) / (L : ℝ))) -
+      (standardMarginalEnergy m G - (2 * M * (2 * δ + M * (k : ℝ) / (L : ℝ)) + M ^ 2 * (k : ℝ) / (L : ℝ))) -
       M ^ 2 * (2 : ℝ) ^ (k + 2) * (((k * k : ℕ) : ℝ) * (2 / (D₀ : ℝ))) -
       2 * M ^ 2 * (k : ℝ) * (2 : ℝ) ^ (k + 2) * (2 / (D₀ : ℝ))) ≤
     ∑ r ∈ S.filter (fun r ↦ r m = 1),
@@ -6875,7 +6824,7 @@ private lemma maynardS2mDiag_riemann_lower {k L D₀ : ℕ} {R γ η M δ η_uc 
     let I_all : ℝ := ∑ tm ∈ innerSlice a, y (m.insertNth tm r0) / (Nat.totient tm : ℝ)
     let I_cop : ℝ := ∑ tm ∈ (innerSlice a).filter (fun tm ↦ tm.Coprime (∏ j : Fin k, r0 j)),
       y (m.insertNth tm r0) / (Nat.totient tm : ℝ)
-    have hpt_in_simplex : ∀ tm ∈ innerSlice a, pt (m.insertNth tm r0) ∈ maynardSimplex (k + 1) :=
+    have hpt_in_simplex : ∀ tm ∈ innerSlice a, pt (m.insertNth tm r0) ∈ standardSimplex (k + 1) :=
       fun tm htm ↦ by
         obtain ⟨b, hb_lt, hb⟩ := Finset.mem_biUnion.mp htm
         have hti := (mem_sliceSet_iff hR1 hL1 b).mp hb
@@ -7011,7 +6960,7 @@ private lemma maynardS2mDiag_riemann_lower {k L D₀ : ℕ} {R γ η M δ η_uc 
       · rw [max_eq_left (by linarith), mul_zero]; exact hI_all_nn
       · rw [max_eq_right (by linarith)]
         let ta : Fin k → ℝ := fun j ↦ ((a j : ℕ) : ℝ) / (L : ℝ)
-        have hta_mem : ta ∈ maynardSimplex k :=
+        have hta_mem : ta ∈ standardSimplex k :=
           ⟨fun _ ↦ div_nonneg (Nat.cast_nonneg _) hL_pos.le, by
             calc ∑ j : Fin k, ((a j : ℕ) : ℝ) / (L : ℝ)
                 ≤ ∑ j : Fin k, (((a j : ℕ) + 1 : ℝ) / (L : ℝ)) :=
@@ -7029,8 +6978,8 @@ private lemma maynardS2mDiag_riemann_lower {k L D₀ : ℕ} {R γ η M δ η_uc 
                 G (m.insertNth s ta)) - δ / (L : ℝ)) ≤ y (m.insertNth tm r0) := fun tm htm ↦ by
             have htm_i := (mem_sliceSet_iff hR1 hL1 b).mp htm
             have hmem_s : ∀ s ∈ Set.Icc (((b : ℕ) : ℝ) / (L : ℝ)) (((b : ℕ) + 1 : ℝ) / (L : ℝ)),
-                m.insertNth s ta ∈ maynardSimplex (k + 1) := fun s hs ↦
-              (insertNth_mem_maynardSimplex_iff m s ta).mpr ⟨hta_mem,
+                m.insertNth s ta ∈ standardSimplex (k + 1) := fun s hs ↦
+              (insertNth_mem_standardSimplex_iff m s ta).mpr ⟨hta_mem,
                 (div_nonneg (Nat.cast_nonneg _) hL_pos.le).trans hs.1, by
                   have h3 : (b : ℕ) + 1 + ∑ j : Fin k, ((a j : ℕ) + 1) ≤ L := by
                     have := (Finset.mem_filter.mp ha).2; dsimp [bmax] at hb_val; omega
@@ -7040,7 +6989,7 @@ private lemma maynardS2mDiag_riemann_lower {k L D₀ : ℕ} {R γ η M δ η_uc 
                   have hb_le : ((b : ℕ) + 1 : ℝ) / (L : ℝ) + ((∑ j : Fin k, ((a j : ℕ) + 1) : ℕ) : ℝ) / (L : ℝ) ≤ 1 := by
                     rw [← add_div, div_le_one hL_pos]; exact_mod_cast h3
                   linarith [hs.2]⟩
-            have hmem_pt : pt (m.insertNth tm r0) ∈ maynardSimplex (k + 1) :=
+            have hmem_pt : pt (m.insertNth tm r0) ∈ standardSimplex (k + 1) :=
               hpt_in_simplex tm (Finset.mem_biUnion.mpr ⟨b, hb, htm⟩)
             have hpoint : ∀ s ∈ Set.Icc (((b : ℕ) : ℝ) / (L : ℝ)) (((b : ℕ) + 1 : ℝ) / (L : ℝ)),
                 G (m.insertNth s ta) ≤ y (m.insertNth tm r0) + δ := fun s hs ↦ by
@@ -7108,7 +7057,7 @@ private lemma maynardS2mDiag_riemann_lower {k L D₀ : ℕ} {R γ η M δ η_uc 
           have hcu : ContinuousOn (fun s : ℝ ↦ G (m.insertNth s ta))
               (Set.Icc (0 : ℝ) ((bmax a : ℝ) / (L : ℝ))) :=
             hG_cont.comp (continuous_insertNth_real m _).continuousOn
-              fun s hs ↦ (insertNth_mem_maynardSimplex_iff m s ta).mpr ⟨hta_mem, hs.1, by
+              fun s hs ↦ (insertNth_mem_standardSimplex_iff m s ta).mpr ⟨hta_mem, hs.1, by
                 have hsum_ta : ∑ j : Fin k, ta j ≤ ((∑ j : Fin k, ((a j : ℕ) + 1) : ℕ) : ℝ) / (L : ℝ) := by
                   push_cast; rw [Finset.sum_div]
                   exact Finset.sum_le_sum fun _ _ ↦ div_le_div_of_nonneg_right (by linarith) hL_pos.le
@@ -7388,7 +7337,7 @@ private lemma maynardS2mDiag_riemann_lower {k L D₀ : ℕ} {R γ η M δ η_uc 
             Finset.sum_congr rfl fun r _ ↦ (Finset.prod_inv_distrib (f := fun j ↦ (Nat.totient (r j) : ℝ))).symm.symm
   have hα_le_M : ∀ a ∈ intGrid k L, 0 ≤ α a ∧ α a ≤ M := fun a ha ↦ by
     let ta : Fin k → ℝ := fun j ↦ ((a j : ℕ) : ℝ) / (L : ℝ)
-    have hta_mem : ta ∈ maynardSimplex k :=
+    have hta_mem : ta ∈ standardSimplex k :=
       ⟨fun _ ↦ div_nonneg (Nat.cast_nonneg _) hL_pos.le, by
         calc ∑ j : Fin k, ta j ≤ ∑ j : Fin k, (((a j : ℕ) + 1 : ℝ) / (L : ℝ)) :=
               Finset.sum_le_sum fun _ _ ↦ div_le_div_of_nonneg_right (by linarith) hL_pos.le
@@ -7398,8 +7347,8 @@ private lemma maynardS2mDiag_riemann_lower {k L D₀ : ℕ} {R γ η M δ η_uc 
     have hb1 : (bmax a : ℝ) / (L : ℝ) ≤ 1 := by
       rw [div_le_one hL_pos]; exact_mod_cast (Nat.sub_le L _)
     have hmem_s : ∀ s ∈ Set.Icc (0 : ℝ) ((bmax a : ℝ) / (L : ℝ)),
-        m.insertNth s ta ∈ maynardSimplex (k + 1) := fun s hs ↦
-      (insertNth_mem_maynardSimplex_iff m s ta).mpr ⟨hta_mem, hs.1, by
+        m.insertNth s ta ∈ standardSimplex (k + 1) := fun s hs ↦
+      (insertNth_mem_standardSimplex_iff m s ta).mpr ⟨hta_mem, hs.1, by
         have hb_eq : (bmax a : ℝ) / (L : ℝ) + ((∑ j : Fin k, ((a j : ℕ) + 1) : ℕ) : ℝ) / (L : ℝ) = 1 := by
           rw [← add_div, div_eq_one_iff_eq hL_pos.ne']
           exact_mod_cast (by have := (Finset.mem_filter.mp ha).2; dsimp [bmax]; omega :
@@ -7420,7 +7369,7 @@ private lemma maynardS2mDiag_riemann_lower {k L D₀ : ℕ} {R γ η M δ η_uc 
             ENNReal.toReal_ofReal (by positivity), smul_eq_mul, mul_comm]
       _ ≤ M * 1 := mul_le_mul_of_nonneg_left hb1 hM_nn
       _ = M := mul_one M
-  have hRiem_J := maynardEnergyJ_riemann_upper m hL1 hM_nn hδ_pos hη_uc_pos hL_uc
+  have hRiem_J := standardMarginalEnergy_riemann_upper m hL1 hM_nn hδ_pos hη_uc_pos hL_uc
     hG_cont hG_nn hG_le hfib_le huc hα_le_M
   have hterm1 : ∑ a ∈ intGrid k L, ∑ r0 ∈ goodBox a,
       ((1 - η) * γ * max 0 (α a - δ)) ^ 2 / ∏ j : Fin k, (Nat.totient (r0 j) : ℝ) =
@@ -7488,7 +7437,7 @@ private lemma maynardS2mDiag_riemann_lower {k L D₀ : ℕ} {R γ η M δ η_uc 
       _ = _ := by rw [mul_pow]; ring
   have hbox_main :
       γ ^ (k + 2) * ((1 - η) ^ (k + 2) *
-        (maynardEnergyJ m G - (2 * M * (2 * δ + M * (k : ℝ) / (L : ℝ)) + M ^ 2 * (k : ℝ) / (L : ℝ)))) ≤
+        (standardMarginalEnergy m G - (2 * M * (2 * δ + M * (k : ℝ) / (L : ℝ)) + M ^ 2 * (k : ℝ) / (L : ℝ)))) ≤
       ∑ a ∈ intGrid k L, ((1 - η) * γ * max 0 (α a - δ)) ^ 2 *
         ∑ r0 ∈ boxk a, (∏ j : Fin k, (Nat.totient (r0 j) : ℝ))⁻¹ := by
     calc _ ≤ γ ^ (k + 2) * ((1 - η) ^ (k + 2) *
@@ -7738,42 +7687,60 @@ private lemma exists_criterion_eta (k : ℕ) {ρ I J ε₀ : ℝ}
   obtain ⟨η, ⟨h1, h2, h3, h4⟩, hp⟩ := (hev.and self_mem_nhdsWithin).exists
   exact ⟨η, hp, h1, h2, h3, h4⟩
 
-/-- **Maynard–Tao Sieve Criterion**: under an explicit level-of-distribution hypothesis `θ ∈ (0, 1)`
-and an admissible continuous test function `F` on `Δ_{k+1}` satisfying
-`4 ρ / θ < totalMaynardEnergyJ F / maynardEnergyI (k + 1) F`, every injective admissible
-`(k + 1)`-tuple `h` contains at least `⌊ρ⌋₊ + 1` primes at arbitrarily large shifts `n`. -/
+/-- **Maynard–Tao Sieve Criterion (weaker constant `4ρ/θ` variant)**: under an explicit
+level-of-distribution hypothesis `θ ∈ (0, 1)`, `0 ≤ ρ`, and a test function `F` continuous on
+`standardSimplex (k + 1)` with `0 < standardSimplexEnergy (k + 1) F` (hence satisfying
+`IsAdmissibleSimplexTest (k + 1) 1 F` via `isAdmissibleSimplexTest_of_continuousOn`) and
+`4 * ρ / θ < totalStandardMarginalEnergy F / standardSimplexEnergy (k + 1) F`, every injective
+admissible `(k + 1)`-tuple `h` contains at least `⌊ρ⌋₊ + 1` primes at arbitrarily large shifts `n`.
+
+This is a weaker constant variant than Maynard's sharp `2ρ/θ` threshold (Maynard 2015,
+*Small gaps between primes*, Propositions 4.1–4.2), arising from the explicit dyadic Chebyshev
+bounds in `chebyshev_primes_Ioc_bounds` instead of the Prime Number Theorem; it suffices for
+qualitative bounded gaps (`exists_bounded_prime_gaps_of_levelOfDistribution`), whereas quantitative
+`H_1`-type records require the sharp constant `2ρ/θ`. -/
 theorem maynard_tao_criterion_of_levelOfDistribution {k : ℕ} {h : Fin (k + 1) → ℕ}
     (hh_inj : Function.Injective h) (hadm : IsAdmissibleTuple h)
     {θ : ℝ} (hθ0 : 0 < θ) (hθ1 : θ < 1) (hdist : HasLevelOfDistribution θ)
     {ρ : ℝ} (hρ : 0 ≤ ρ)
-    {F : (Fin (k + 1) → ℝ) → ℝ} (hF : IsAdmissibleMaynardTest (k + 1) F)
-    (hratio : 4 * ρ / θ < totalMaynardEnergyJ F / maynardEnergyI (k + 1) F) :
+    {F : (Fin (k + 1) → ℝ) → ℝ} (hF_cont : ContinuousOn F (standardSimplex (k + 1)))
+    (hF_pos : 0 < standardSimplexEnergy (k + 1) F)
+    (hratio : 4 * ρ / θ < totalStandardMarginalEnergy F / standardSimplexEnergy (k + 1) F) :
     ∀ N₀ : ℕ, ∃ n : ℕ, N₀ ≤ n ∧
       ⌊ρ⌋₊ + 1 ≤ (Finset.univ.filter fun m : Fin (k + 1) ↦ (n + h m).Prime).card := by
   -- Step 1: Replace F by G = |F| ≥ 0 (preserves I and can only increase J).
   let G : (Fin (k + 1) → ℝ) → ℝ := fun t ↦ |F t|
-  have hG_cont : ContinuousOn G (maynardSimplex (k + 1)) := hF.1.abs
+  have hG_cont : ContinuousOn G (standardSimplex (k + 1)) := hF_cont.abs
   have hG_nn : ∀ t, 0 ≤ G t := fun t ↦ abs_nonneg _
-  have hI_eq : maynardEnergyI (k + 1) G = maynardEnergyI (k + 1) F := by
-    unfold maynardEnergyI; congr 1; ext t; dsimp [G]; exact sq_abs (F t)
-  have hI_pos : 0 < maynardEnergyI (k + 1) G := hI_eq.symm ▸ hF.2
-  have hJ_ge : totalMaynardEnergyJ F ≤ totalMaynardEnergyJ G := by
+  have hI_eq : standardSimplexEnergy (k + 1) G = standardSimplexEnergy (k + 1) F := by
+    unfold standardSimplexEnergy simplexEnergy; congr 1; ext t; dsimp [G]; exact sq_abs (F t)
+  have hI_pos : 0 < standardSimplexEnergy (k + 1) G := hI_eq.symm ▸ hF_pos
+  have hJ_ge : totalStandardMarginalEnergy F ≤ totalStandardMarginalEnergy G := by
+    unfold totalStandardMarginalEnergy totalTruncatedMarginalEnergy
     refine Finset.sum_le_sum fun m _ ↦ ?_
+    change standardMarginalEnergy m F ≤ standardMarginalEnergy m G
+    rw [standardMarginalEnergy_eq, standardMarginalEnergy_eq]
     refine MeasureTheory.setIntegral_mono_on
-      (((continuousOn_maynardFiber hF.1 m).pow 2).integrableOn_compact (isCompact_maynardSimplex k))
-      (((continuousOn_maynardFiber hG_cont m).pow 2).integrableOn_compact (isCompact_maynardSimplex k))
-      (measurableSet_maynardSimplex k) fun t _ ↦ ?_
-    have hle_abs : |maynardFiber m F t| ≤ maynardFiber m G t := by
-      unfold maynardFiber
+      (((continuousOn_marginalFiberIntegral hF_cont m).pow 2).integrableOn_compact (isCompact_standardSimplex k))
+      (((continuousOn_marginalFiberIntegral hG_cont m).pow 2).integrableOn_compact (isCompact_standardSimplex k))
+      (measurableSet_standardSimplex k) fun t ht ↦ ?_
+    have hle_abs : |marginalFiberIntegral 1 m F t| ≤ marginalFiberIntegral 1 m G t := by
+      rw [marginalFiberIntegral_one_eq_setIntegral_Icc m F ht,
+        marginalFiberIntegral_one_eq_setIntegral_Icc m G ht]
       exact MeasureTheory.abs_integral_le_integral_abs
         (f := fun s : ℝ ↦ F (m.insertNth s t))
     exact (sq_le_sq₀ (abs_nonneg _) ((abs_nonneg _).trans hle_abs)).mpr hle_abs |>
       fun hsq ↦ by rwa [sq_abs] at hsq
-  let I : ℝ := maynardEnergyI (k + 1) G
-  let J : ℝ := totalMaynardEnergyJ G
+  let I : ℝ := standardSimplexEnergy (k + 1) G
+  let J : ℝ := totalStandardMarginalEnergy G
   have hI_nn : 0 ≤ I := hI_pos.le
-  have hJ_nn : 0 ≤ J := Finset.sum_nonneg fun m _ ↦
-    MeasureTheory.setIntegral_nonneg (measurableSet_maynardSimplex k) fun _ _ ↦ sq_nonneg _
+  have hJ_nn : 0 ≤ J := by
+    dsimp only [J]
+    unfold totalStandardMarginalEnergy totalTruncatedMarginalEnergy
+    refine Finset.sum_nonneg fun m _ ↦ ?_
+    change 0 ≤ standardMarginalEnergy m G
+    rw [standardMarginalEnergy_eq]
+    exact MeasureTheory.setIntegral_nonneg (measurableSet_standardSimplex k) fun _ _ ↦ sq_nonneg _
   have hgap : 0 < (θ / 4) * J - ρ * I := by
     have h1 : 4 * ρ / θ < J / I :=
       hratio.trans_le (by rw [← hI_eq]; exact div_le_div_of_nonneg_right hJ_ge hI_pos.le)
@@ -7783,30 +7750,31 @@ theorem maynard_tao_criterion_of_levelOfDistribution {k : ℕ} {h : Fin (k + 1) 
   let ε₀ : ℝ := ((θ / 4) * J - ρ * I) / 12
   have hε₀ : 0 < ε₀ := by dsimp [ε₀]; linarith
   -- Bound G on the compact simplex.
-  obtain ⟨M, hM_bound⟩ := (isCompact_maynardSimplex (k + 1)).exists_bound_of_continuousOn hG_cont
-  have h0_mem : (0 : Fin (k + 1) → ℝ) ∈ maynardSimplex (k + 1) := by simp [maynardSimplex]
+  obtain ⟨M, hM_bound⟩ := (isCompact_standardSimplex (k + 1)).exists_bound_of_continuousOn hG_cont
+  have h0_mem : (0 : Fin (k + 1) → ℝ) ∈ standardSimplex (k + 1) := by simp [standardSimplex, dilatedSimplex]
   have hM_nn : 0 ≤ M := (norm_nonneg _).trans (hM_bound 0 h0_mem)
-  have hG_le : ∀ t ∈ maynardSimplex (k + 1), G t ≤ M := fun t ht ↦ by
+  have hG_le : ∀ t ∈ standardSimplex (k + 1), G t ≤ M := fun t ht ↦ by
     simpa [Real.norm_eq_abs, abs_of_nonneg (hG_nn t)] using hM_bound t ht
-  have hfib_le : ∀ (m : Fin (k + 1)) (t : Fin k → ℝ), t ∈ maynardSimplex k →
-      0 ≤ maynardFiber m G t ∧ maynardFiber m G t ≤ M := fun m t ht ↦ by
+  have hfib_le : ∀ (m : Fin (k + 1)) (t : Fin k → ℝ), t ∈ standardSimplex k →
+      0 ≤ marginalFiberIntegral 1 m G t ∧ marginalFiberIntegral 1 m G t ≤ M := fun m t ht ↦ by
+    rw [marginalFiberIntegral_one_eq_setIntegral_Icc m G ht]
     refine ⟨MeasureTheory.setIntegral_nonneg measurableSet_Icc fun _ _ ↦ hG_nn _, ?_⟩
-    calc maynardFiber m G t
+    calc ∫ s in Set.Icc (0 : ℝ) (1 - ∑ j : Fin k, t j), G (m.insertNth s t)
         ≤ ∫ _s in Set.Icc (0 : ℝ) (1 - ∑ j, t j), M := by
           refine MeasureTheory.setIntegral_mono_on ?_
             (MeasureTheory.integrableOn_const (hs := measure_Icc_lt_top.ne))
-            measurableSet_Icc fun s hs ↦ hG_le _ ((insertNth_mem_maynardSimplex_iff m s t).mpr ⟨ht, hs⟩)
+            measurableSet_Icc fun s hs ↦ hG_le _ ((insertNth_mem_standardSimplex_iff m s t).mpr ⟨ht, hs⟩)
           have hmap : Continuous (fun s : ℝ ↦ m.insertNth (α := fun _ ↦ ℝ) s t) := continuous_insertNth_real m t
           exact (hG_cont.comp hmap.continuousOn fun s hs ↦
-            (insertNth_mem_maynardSimplex_iff m s t).mpr ⟨ht, hs⟩).integrableOn_compact isCompact_Icc
+            (insertNth_mem_standardSimplex_iff m s t).mpr ⟨ht, hs⟩).integrableOn_compact isCompact_Icc
       _ = M * (1 - ∑ j, t j) := by
           rw [MeasureTheory.setIntegral_const, MeasureTheory.Measure.real, Real.volume_Icc, sub_zero,
             ENNReal.toReal_ofReal (by linarith [ht.2]), smul_eq_mul, mul_comm]
       _ ≤ M * 1 := mul_le_mul_of_nonneg_left (by linarith [Finset.sum_nonneg (s := Finset.univ) fun j _ ↦ ht.1 j]) hM_nn
       _ = M := mul_one M
   -- Uniform continuity of G on Δ_{k+1}.
-  have huc : UniformContinuousOn G (maynardSimplex (k + 1)) :=
-    (isCompact_maynardSimplex (k + 1)).uniformContinuousOn_of_continuous hG_cont
+  have huc : UniformContinuousOn G (standardSimplex (k + 1)) :=
+    (isCompact_standardSimplex (k + 1)).uniformContinuousOn_of_continuous hG_cont
   -- Step 2: Choose δ > 0 and L ≥ 1.
   let δ : ℝ := min 1 (ε₀ / (16 * (ρ + 1 + (k + 1 : ℝ)) * (M + 1)))
   have hδ_pos : 0 < δ := lt_min one_pos (by positivity)
@@ -7979,7 +7947,7 @@ theorem maynard_tao_criterion_of_levelOfDistribution {k : ℕ} {h : Fin (k + 1) 
   -- Define discrete test weights y.
   let pt : (Fin (k + 1) → ℕ) → (Fin (k + 1) → ℝ) := fun r i ↦ Real.log (r i : ℝ) / Real.log R
   let y : (Fin (k + 1) → ℕ) → ℝ := fun r ↦ G (pt r)
-  have hpt_mem : ∀ r ∈ S, pt r ∈ maynardSimplex (k + 1) := fun r hr ↦ by
+  have hpt_mem : ∀ r ∈ S, pt r ∈ standardSimplex (k + 1) := fun r hr ↦ by
     rcases mem_maynardSupportFinset_iff.mp hr with ⟨h1, hle, _, _⟩
     refine ⟨fun i ↦ div_nonneg (Real.log_nonneg (by exact_mod_cast h1 i)) hlogR_pos.le, ?_⟩
     rw [← Finset.sum_div, div_le_one hlogR_pos]
@@ -8058,9 +8026,9 @@ theorem maynard_tao_criterion_of_levelOfDistribution {k : ℕ} {h : Fin (k + 1) 
       (by linarith only [hη_up]) hη_pow2 hδ_s1 hL_s1 hbdy_le hD_s1 hS1err_le hS1_main_err hS1_diag_err hS1_diag_hi
   -- Step 8: Lower bound on S₂^{(m)} / Λ for each m.
   have hS2m_lb : ∀ m : Fin (k + 1),
-      Λ * ((θ / 4) * maynardEnergyJ m G -
-        Real.log (W : ℝ) / (4 * Real.log (N : ℝ)) * maynardEnergyJ m G -
-        (1 - (1 - η) ^ (k + 2)) * maynardEnergyJ m G -
+      Λ * ((θ / 4) * standardMarginalEnergy m G -
+        Real.log (W : ℝ) / (4 * Real.log (N : ℝ)) * standardMarginalEnergy m G -
+        (1 - (1 - η) ^ (k + 2)) * standardMarginalEnergy m G -
         (2 * M * (2 * δ + M * (k : ℝ) / (L : ℝ)) + M ^ 2 * (k : ℝ) / (L : ℝ)) -
         ((2 : ℝ) ^ (4 * k + 2) * M ^ 2 * (2 * (((k + 1) * (k + 1) : ℕ) : ℝ) * (2 / Real.sqrt (D₀ : ℝ))) +
          2 * (2 * ((k + 1 : ℕ) : ℝ) / (D₀ : ℝ) + 4 * ((k + 1 : ℕ) : ℝ) / Real.sqrt (D₀ : ℝ)) *
@@ -8069,8 +8037,9 @@ theorem maynard_tao_criterion_of_levelOfDistribution {k : ℕ} {h : Fin (k + 1) 
          2 * M ^ 2 * (k : ℝ) * (2 : ℝ) ^ (k + 2) * (2 / (D₀ : ℝ))) -
         C_m m * (W : ℝ) / (Real.log (N : ℝ)) ^ 2) ≤
       maynardS2m h R W v₀ lam N m := fun m ↦ by
-    have hJm_nn : 0 ≤ maynardEnergyJ m G :=
-      MeasureTheory.setIntegral_nonneg (measurableSet_maynardSimplex k) fun _ _ ↦ sq_nonneg _
+    have hJm_nn : 0 ≤ standardMarginalEnergy m G := by
+      rw [standardMarginalEnergy_eq]
+      exact MeasureTheory.setIntegral_nonneg (measurableSet_standardSimplex k) fun _ _ ↦ sq_nonneg _
     have h1 := hCm m N (by omega) y hy_bound
     have h2 : |maynardS2mMain (k + 1) R W N lam m - maynardS2mDiag (k + 1) R W N y m| ≤
         πN / (Nat.totient W : ℝ) * ((2 : ℝ) ^ k * M * Sφ) ^ 2 * (2 * Sφ) ^ k *
@@ -8102,7 +8071,7 @@ theorem maynard_tao_criterion_of_levelOfDistribution {k : ℕ} {h : Fin (k + 1) 
     -- Main quadratic fiber sum lower bound.
     have hfib_sum_lb :
         γ ^ (k + 2) * ((1 - η) ^ (k + 2) *
-          (maynardEnergyJ m G - (2 * M * (2 * δ + M * (k : ℝ) / (L : ℝ)) + M ^ 2 * (k : ℝ) / (L : ℝ))) -
+          (standardMarginalEnergy m G - (2 * M * (2 * δ + M * (k : ℝ) / (L : ℝ)) + M ^ 2 * (k : ℝ) / (L : ℝ))) -
           M ^ 2 * (2 : ℝ) ^ (k + 2) * (((k * k : ℕ) : ℝ) * (2 / (D₀ : ℝ))) -
           2 * M ^ 2 * (k : ℝ) * (2 : ℝ) ^ (k + 2) * (2 / (D₀ : ℝ))) ≤
         ∑ r ∈ S.filter (fun r ↦ r m = 1),
@@ -8112,14 +8081,14 @@ theorem maynard_tao_criterion_of_levelOfDistribution {k : ℕ} {h : Fin (k + 1) 
         hG_cont hG_nn hG_le (hfib_le m) hη_uc hSφ_le_2γ hslice_lo
     have hdiag_lb :
         Λ * ((πN * Real.log R / (N : ℝ)) * ((1 - η) ^ (k + 2) *
-          (maynardEnergyJ m G - (2 * M * (2 * δ + M * (k : ℝ) / (L : ℝ)) + M ^ 2 * (k : ℝ) / (L : ℝ))) -
+          (standardMarginalEnergy m G - (2 * M * (2 * δ + M * (k : ℝ) / (L : ℝ)) + M ^ 2 * (k : ℝ) / (L : ℝ))) -
           M ^ 2 * (2 : ℝ) ^ (k + 2) * (((k * k : ℕ) : ℝ) * (2 / (D₀ : ℝ))) -
           2 * M ^ 2 * (k : ℝ) * (2 : ℝ) ^ (k + 2) * (2 / (D₀ : ℝ))) -
           2 * εD * M ^ 2 * (2 : ℝ) ^ (2 * k + 2)) ≤
         maynardS2mDiag (k + 1) R W N y m := by
       have h1' : πN / (Nat.totient W : ℝ) *
           (γ ^ (k + 2) * ((1 - η) ^ (k + 2) *
-            (maynardEnergyJ m G - (2 * M * (2 * δ + M * (k : ℝ) / (L : ℝ)) + M ^ 2 * (k : ℝ) / (L : ℝ))) -
+            (standardMarginalEnergy m G - (2 * M * (2 * δ + M * (k : ℝ) / (L : ℝ)) + M ^ 2 * (k : ℝ) / (L : ℝ))) -
             M ^ 2 * (2 : ℝ) ^ (k + 2) * (((k * k : ℕ) : ℝ) * (2 / (D₀ : ℝ))) -
             2 * M ^ 2 * (k : ℝ) * (2 : ℝ) ^ (k + 2) * (2 / (D₀ : ℝ)))) -
           Λ * (2 * εD * M ^ 2 * (2 : ℝ) ^ (2 * k + 2)) ≤
@@ -8136,7 +8105,7 @@ theorem maynard_tao_criterion_of_levelOfDistribution {k : ℕ} {h : Fin (k + 1) 
         linarith only [hstep, h3', herr_eps]
       calc _ = (πN / (Nat.totient W : ℝ) * γ ^ (k + 2)) *
               ((1 - η) ^ (k + 2) *
-                (maynardEnergyJ m G - (2 * M * (2 * δ + M * (k : ℝ) / (L : ℝ)) + M ^ 2 * (k : ℝ) / (L : ℝ))) -
+                (standardMarginalEnergy m G - (2 * M * (2 * δ + M * (k : ℝ) / (L : ℝ)) + M ^ 2 * (k : ℝ) / (L : ℝ))) -
                 M ^ 2 * (2 : ℝ) ^ (k + 2) * (((k * k : ℕ) : ℝ) * (2 / (D₀ : ℝ))) -
                 2 * M ^ 2 * (k : ℝ) * (2 : ℝ) ^ (k + 2) * (2 / (D₀ : ℝ))) -
               Λ * (2 * εD * M ^ 2 * (2 : ℝ) ^ (2 * k + 2)) := by rw [hpref_eq]; ring
@@ -8186,9 +8155,9 @@ theorem maynard_tao_criterion_of_levelOfDistribution {k : ℕ} {h : Fin (k + 1) 
                 ((k + 1 : ℕ) : ℝ) * (2 * M ^ 2 * (k : ℝ) / (L : ℝ) + M ^ 2 * (k : ℝ) / (L : ℝ)) := by ring
             linarith only [heq, hδ_s2, hL_s2]
           linarith only [hlogW', hη', hδL', hD_s2, hS2err_le]
-      _ = ∑ m : Fin (k + 1), Λ * ((θ / 4) * maynardEnergyJ m G -
-            Real.log (W : ℝ) / (4 * Real.log (N : ℝ)) * maynardEnergyJ m G -
-            (1 - (1 - η) ^ (k + 2)) * maynardEnergyJ m G -
+      _ = ∑ m : Fin (k + 1), Λ * ((θ / 4) * standardMarginalEnergy m G -
+            Real.log (W : ℝ) / (4 * Real.log (N : ℝ)) * standardMarginalEnergy m G -
+            (1 - (1 - η) ^ (k + 2)) * standardMarginalEnergy m G -
             (2 * M * (2 * δ + M * (k : ℝ) / (L : ℝ)) + M ^ 2 * (k : ℝ) / (L : ℝ)) -
             ((2 : ℝ) ^ (4 * k + 2) * M ^ 2 * (2 * (((k + 1) * (k + 1) : ℕ) : ℝ) * (2 / Real.sqrt (D₀ : ℝ))) +
              2 * (2 * ((k + 1 : ℕ) : ℝ) / (D₀ : ℝ) + 4 * ((k + 1 : ℕ) : ℝ) / Real.sqrt (D₀ : ℝ)) *
@@ -8218,23 +8187,13 @@ theorem exists_bounded_prime_gaps_of_levelOfDistribution
     (m : ℕ) :
     ∃ H : ℕ, ∀ N₀ : ℕ, ∃ n : ℕ, N₀ ≤ n ∧
       m + 1 ≤ ((Finset.Icc n (n + H)).filter Nat.Prime).card := by
-  obtain ⟨k, hk⟩ := (Filter.tendsto_atTop_atTop.mp tendsto_maynardConstant_atTop) (4 * (m : ℝ) / θ + 1)
-  have hlt_sup : 4 * (m : ℝ) / θ < maynardConstant k := by linarith [hk k le_rfl]
-  let S := {r : ℝ | ∃ F : (Fin (k + 1) → ℝ) → ℝ,
-    IsAdmissibleMaynardTest (k + 1) F ∧ r = totalMaynardEnergyJ F / maynardEnergyI (k + 1) F}
-  have hSne : S.Nonempty := by
-    by_contra hemp
-    rw [Set.not_nonempty_iff_eq_empty] at hemp
-    have : maynardConstant k = 0 := by
-      unfold maynardConstant; change sSup S = 0; rw [hemp, Real.sSup_empty]
-    have hnn : 0 ≤ 4 * (m : ℝ) / θ := by positivity
-    linarith
-  obtain ⟨r, ⟨F, hF, rfl⟩, hr⟩ := exists_lt_of_lt_csSup hSne hlt_sup
+  obtain ⟨k, F, _, hF_cont, hF_pos, hr⟩ :=
+    exists_continuousOn_standardSimplex_ratio_gt_bound (4 * (m : ℝ) / θ)
   obtain ⟨h, hh_inj, hadm⟩ := exists_isAdmissibleTuple (k + 1)
   let H : ℕ := Finset.univ.sup h
   refine ⟨H, fun N₀ ↦ ?_⟩
   obtain ⟨n, hn, hcard⟩ := maynard_tao_criterion_of_levelOfDistribution hh_inj hadm hθ0 hθ1 hdist
-    (Nat.cast_nonneg m) hF hr N₀
+    (Nat.cast_nonneg m) hF_cont hF_pos hr N₀
   refine ⟨n, hn, ?_⟩
   rw [Nat.floor_natCast] at hcard
   have hinj : Set.InjOn (fun i : Fin (k + 1) ↦ n + h i)

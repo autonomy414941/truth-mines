@@ -45,7 +45,7 @@ namespace TruthMines.Core.NumberTheory.Sieve
 
 /-! ### 0. Small local helpers -/
 
-private lemma card_primeFactors_eq_omega (n : ℕ) : n.primeFactors.card = ω n := by
+lemma card_primeFactors_eq_omega (n : ℕ) : n.primeFactors.card = ω n := by
   rw [ArithmeticFunction.cardDistinctFactors_apply, ← Nat.toFinset_factors,
     List.card_toFinset]
 
@@ -1034,79 +1034,6 @@ private lemma kDivisorCount_sqfree_mul_le {k L w : ℕ} (hL : Squarefree L) (hw 
   rw [Nat.prod_primeFactors_of_squarefree hL, card_primeFactors_eq_omega] at h
   exact h
 
-private lemma sum_inv_primeFactors_subset_le_prod {S : Finset ℕ} (hS : ∀ q ∈ S, q.Prime) (M : ℕ) :
-    ∑ u ∈ (Finset.Icc 1 M).filter (fun u : ℕ ↦ u.primeFactors ⊆ S), (u : ℝ)⁻¹ ≤
-      ∏ q ∈ S, (1 - (q : ℝ)⁻¹)⁻¹ := by
-  classical
-  induction S using Finset.induction_on generalizing M with
-  | empty =>
-    rw [Finset.prod_empty]
-    have hsub : (Finset.Icc 1 M).filter (fun u : ℕ ↦ u.primeFactors ⊆ ∅) ⊆ {1} := fun u hu ↦ by
-      rcases Finset.mem_filter.mp hu with ⟨huM, hpf⟩
-      have hu1 : u ≠ 0 := Nat.ne_of_gt (Finset.mem_Icc.mp huM).1
-      have : u.primeFactors = ∅ := Finset.subset_empty.mp hpf
-      rw [Nat.primeFactors_eq_empty] at this
-      exact Finset.mem_singleton.mpr (this.resolve_left hu1)
-    exact (Finset.sum_le_sum_of_subset_of_nonneg hsub fun _ _ _ ↦ by positivity).trans (by simp)
-  | @insert p T hpT ih =>
-    have hp : p.Prime := hS p (Finset.mem_insert_self p T)
-    have hT : ∀ q ∈ T, q.Prime := fun q hq ↦ hS q (Finset.mem_insert_of_mem hq)
-    have hsub : (Finset.Icc 1 M).filter (fun u : ℕ ↦ u.primeFactors ⊆ insert p T) ⊆
-        ((Finset.range (M + 1)) ×ˢ ((Finset.Icc 1 M).filter (fun v : ℕ ↦ v.primeFactors ⊆ T))).image
-          (fun x ↦ p ^ x.1 * x.2) := fun u hu ↦ by
-      rcases Finset.mem_filter.mp hu with ⟨huM, hpf⟩
-      rcases Finset.mem_Icc.mp huM with ⟨hu1, hu_le⟩
-      let e := u.factorization p
-      let v := u / p ^ e
-      have hpe_dvd : p ^ e ∣ u := Nat.ordProj_dvd u p
-      have hmul : p ^ e * v = u := Nat.mul_div_cancel' hpe_dvd
-      have hv_pos : 1 ≤ v := Nat.pos_of_ne_zero fun hv0 ↦ by rw [hv0, mul_zero] at hmul; omega
-      have he_le : e < M + 1 := by
-        have h1 : e < p ^ e := Nat.lt_pow_self hp.one_lt
-        have h2 : p ^ e ≤ u := Nat.le_of_dvd hu1 hpe_dvd
-        omega
-      have hv_pf : v.primeFactors ⊆ T := fun q hq ↦ by
-        have hq' := Nat.mem_primeFactors.mp hq
-        have hqu : q ∣ u := hq'.2.1.trans (hmul ▸ dvd_mul_left v (p ^ e))
-        rcases Finset.mem_insert.mp (hpf (Nat.mem_primeFactors.mpr ⟨hq'.1, hqu, by omega⟩)) with
-          rfl | hqT
-        · exfalso
-          have hpow : q ^ (e + 1) ∣ u := by
-            rw [pow_succ, ← hmul]; exact mul_dvd_mul_left (q ^ e) hq'.2.1
-          exact Nat.pow_succ_factorization_not_dvd (Nat.pos_iff_ne_zero.mp hu1) hp hpow
-        · exact hqT
-      exact Finset.mem_image.mpr ⟨(e, v), Finset.mem_product.mpr
-        ⟨Finset.mem_range.mpr he_le, Finset.mem_filter.mpr
-          ⟨Finset.mem_Icc.mpr ⟨hv_pos, (Nat.div_le_self u (p ^ e)).trans hu_le⟩, hv_pf⟩⟩, hmul⟩
-    have hgeom : ∑ e ∈ Finset.range (M + 1), ((p : ℝ)⁻¹) ^ e ≤ (1 - (p : ℝ)⁻¹)⁻¹ := by
-      have hp1 : (p : ℝ)⁻¹ < 1 := inv_lt_one_of_one_lt₀ (by exact_mod_cast hp.one_lt)
-      have hpos : 0 < 1 - (p : ℝ)⁻¹ := sub_pos.mpr hp1
-      rw [geom_sum_eq hp1.ne,
-        show (((p : ℝ)⁻¹) ^ (M + 1) - 1) / ((p : ℝ)⁻¹ - 1) =
-          (1 - ((p : ℝ)⁻¹) ^ (M + 1)) / (1 - (p : ℝ)⁻¹) by
-          field_simp [hpos.ne', (show (p : ℝ)⁻¹ - 1 ≠ 0 by linarith)]; ring, div_eq_mul_inv]
-      exact mul_le_of_le_one_left (inv_nonneg.mpr hpos.le) (by linarith [pow_nonneg (show 0 ≤ (p : ℝ)⁻¹ by positivity) (M + 1)])
-    rw [Finset.prod_insert hpT]
-    calc ∑ u ∈ (Finset.Icc 1 M).filter (fun u : ℕ ↦ u.primeFactors ⊆ insert p T), (u : ℝ)⁻¹
-        ≤ ∑ u ∈ ((Finset.range (M + 1)) ×ˢ
-            ((Finset.Icc 1 M).filter (fun v : ℕ ↦ v.primeFactors ⊆ T))).image
-            (fun x : ℕ × ℕ ↦ p ^ x.1 * x.2), (u : ℝ)⁻¹ :=
-          Finset.sum_le_sum_of_subset_of_nonneg hsub fun _ _ _ ↦ by positivity
-      _ ≤ ∑ x ∈ (Finset.range (M + 1)) ×ˢ
-            ((Finset.Icc 1 M).filter (fun v : ℕ ↦ v.primeFactors ⊆ T)),
-            ((p ^ x.1 * x.2 : ℕ) : ℝ)⁻¹ :=
-          Finset.sum_image_le_of_nonneg (f := fun u : ℕ ↦ (u : ℝ)⁻¹) fun _ _ ↦ by positivity
-      _ = (∑ e ∈ Finset.range (M + 1), ((p : ℝ)⁻¹) ^ e) *
-            ∑ v ∈ (Finset.Icc 1 M).filter (fun v : ℕ ↦ v.primeFactors ⊆ T), (v : ℝ)⁻¹ := by
-          rw [Finset.sum_product, Finset.sum_mul]
-          refine Finset.sum_congr rfl fun e _ ↦ ?_
-          rw [Finset.mul_sum]
-          exact Finset.sum_congr rfl fun v _ ↦ by push_cast; rw [mul_inv, inv_pow]
-      _ ≤ (1 - (p : ℝ)⁻¹)⁻¹ * ∏ q ∈ T, (1 - (q : ℝ)⁻¹)⁻¹ :=
-          mul_le_mul hgeom (ih hT M)
-            (Finset.sum_nonneg fun _ _ ↦ by positivity)
-            (inv_nonneg.mpr (sub_pos.mpr (inv_lt_one_of_one_lt₀ (by exact_mod_cast hp.one_lt))).le)
-
 private lemma sum_kDivisorCount_div_primeFactors_subset_le {k : ℕ} {S : Finset ℕ}
     (hS : ∀ q ∈ S, q.Prime) (M : ℕ) :
     ∑ u ∈ (Finset.Icc 1 M).filter (fun u : ℕ ↦ u.primeFactors ⊆ S),
@@ -1154,7 +1081,7 @@ private lemma sum_kDivisorCount_div_primeFactors_subset_le {k : ℕ} {S : Finset
           Finset.prod_const, Finset.card_fin]
     _ ≤ (∏ q ∈ S, (1 - (q : ℝ)⁻¹)⁻¹) ^ k :=
         pow_le_pow_left₀ (Finset.sum_nonneg fun _ _ ↦ by positivity)
-          (sum_inv_primeFactors_subset_le_prod hS M) k
+          (sum_inv_primeFactors_subset_le hS M) k
     _ = ∏ q ∈ S, ((1 - (q : ℝ)⁻¹)⁻¹) ^ k := (Finset.prod_pow _ _ _).symm
 
 /-- General Selberg $\Lambda^2$ upper bound for arbitrary `k ≥ 1` admissible integer linear forms

@@ -705,7 +705,7 @@ theorem linearFormsSiftedCount_le_div_selbergSum_add (g : ℕ) (a b : Fin g → 
 
 /-! ### 4. Single-linear-form Selberg Brun--Titchmarsh bounds -/
 
-private lemma sum_inv_primeFactors_subset_le {S : Finset ℕ} (hS : ∀ p ∈ S, p.Prime) (z : ℕ) :
+lemma sum_inv_primeFactors_subset_le {S : Finset ℕ} (hS : ∀ p ∈ S, p.Prime) (z : ℕ) :
     (∑ u ∈ (Finset.Icc 1 z).filter (fun u : ℕ ↦ u.primeFactors ⊆ S), (u : ℝ)⁻¹) ≤
       ∏ p ∈ S, (1 - (p : ℝ)⁻¹)⁻¹ := by
   classical
