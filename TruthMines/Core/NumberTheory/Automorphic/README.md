@@ -943,3 +943,35 @@ and its kernel is canonically identified with compact induction of the
 actual theta-coinvariants, naturally in the representation. This neither adds a second local field or
 representation model nor assumes the GL-to-mirabolic restriction
 injectivity theorem.
+
+## Global mirabolic Eisenstein series
+
+[The global functional equation](Global/MirabolicEisenstein/FunctionalEquation.lean)
+identifies the adelic Eisenstein series with that of the Fourier-transformed
+vector test on the transpose inverse, inverse character, and complementary
+parameter. It agrees on the initial half-plane with the actual Mellin
+integral of the nonzero-rational-vector theta series. This holds for all
+number fields, positive ranks and arbitrary finite-order central Hecke characters ω: no
+rank-th root of ω is required. Translation by a scalar idèle c contributes ω(c)⁻¹.
+For ω(t)|t|^(iτ), τ real, the actual shifted Mellin integral and contragredient
+functional equation are also proved. General infinite-order characters on the norm-one
+idèle class group are not included. The
+[constant residue](Global/MirabolicEisenstein/Residue.lean) at the trivial
+character is independent of the adelic matrix; an [explicit standard
+test](Global/MirabolicEisenstein/StandardTest.lean) gives a simple pole
+at one. For every scalar Tate test tensor, including the existing Hecke standard
+test, rank one at the identity equals the original `Thesis.Z` on the whole plane. The
+rank-n residue at one is Φ̂(0)/n times the rank-one residue for
+`standardVectorTest` (whose Fourier value at zero is one); the residue at zero is the negative of the same constant times Φ(0)/n.
+The proof generalizes the [existing Tate inversion argument](../Arith/Thesis/Functional.lean)
+to integral weights while retaining its weight-one specialization. The underlying [matrix Fourier covariance](Global/MirabolicEisenstein/RowFourier.lean)
+and [theta transformation and rapid decay](Global/MirabolicEisenstein/Theta.lean)
+use the shared self-dual vector measure and determinant modulus. This
+Eisenstein result is analytic input for an integral pairing; it is not yet
+the completed Euler product of a pair of cuspidal representations.
+
+References: [Jacquet and Shalika, *On Euler products and the classification
+of automorphic representations I*](https://www.math.columbia.edu/~hj/On%20Euler%20products%20I.pdf)
+and Jacquet's [classical Gaussian Epstein zeta integral](https://mathweb.tifr.res.in/Documents/Publications/Studies/SM_10-Automorphi-Forms-Representation-Theory-and-Arithmetic.pdf#page=188).
+The analytic proof is adapted from the
+[MIT-licensed source](https://github.com/autonomy414941/truth-mines/blob/3c6fb717cd2b2e3564ee78ec2c31c21de7f97818/TruthMines/Core/NumberTheory/Automorphic/Global/MirabolicEisenstein.lean).
