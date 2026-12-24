@@ -9,10 +9,10 @@ public import TruthMines.DegenerateErgoregionKillingExtension.LocalKillingCarlem
 public import TruthMines.DegenerateErgoregionKillingExtension.PeriodicKillingGluing4
 
 /-!
-# Circularity, Geroch Quotient & Optical Metrics, and Uniform Complete-Orbit Bounds under `NT`
+# Temporal Function Causal Bounds, Geroch Quotient Metric, and Axis-Evaluated Circularity
 
-Formalizes Section 3 (together with Geroch quotient formulas `(2.15)–(2.21)`) of Radu
-(`arXiv:2609.23872v3`, pages 10–11 and 22–30) on any smooth (`C^∞`, non-analytic) 4D stationary
+Formalizes Section 3.1 (pages 22–26) together with Geroch quotient formulas `(2.15)–(2.21)`
+(pages 10–11) of Radu (`arXiv:2609.23872v3`) on any smooth (`C^∞`, non-analytic) 4D stationary
 Einstein pure-vacuum exterior `S : RotatingDegenerateVacuumExterior4` carrying a validated
 degenerate (`κ = 0`) collar convexity package `P : DegenerateCollarConvexityPackage4 S`:
 
@@ -23,17 +23,16 @@ degenerate (`κ = 0`) collar convexity package `P : DegenerateCollarConvexityPac
 2. **Geroch's Conformally Rescaled Quotient Metric `h` on `Q_+ = {q ∈ S.Q | g(T, T)(0, q) > 0}`**:
    `(π^* h)(X, Y) = g(T, T) g(X, Y) - g(T, X) g(T, Y)` has 3D Lorentzian signature `(-, +, +)` on
    `Q_+`, satisfies `h(Z_3, Z_3) = -W[T, Z]`, equates stationary `T`-orthogonal null Hessians
-   `D²(f_3 ∘ π)(X, X) = Hess_h f_3(dπ X, dπ X)` (`(2.18)`), and identifies `T`-orthogonal null
-   geodesics in `ℝ × Q_+` with reparametrized `h`-null geodesics in `Q_+` (`(2.19)–(2.20)`).
+   `D²(f_3 ∘ π)(X, X) = Hess_h f_3(dπ X, dπ X)` for tangent null directions satisfying
+   `X(f_3 ∘ π) = 0` (`covHessian4_stationary_eq_covHessian3_quotientMetric3`, eq. `(2.18)`), and
+   identifies `T`-orthogonal null geodesics in `ℝ × Q_+` with reparametrized `h`-null geodesics
+   in `Q_+` (`(2.19)–(2.20)`).
 3. **Axis-Evaluated Circularity, Nonvanishing Orbit Area `W[T, Z] > 0`, and Axis Exclusion**
    (Radu Lemma 3.1): On any connected open `W ⊆ S.Q` containing `P.C_plus` with an effective
    `2π`-periodic `T`-commuting Killing flow `(Z, Φ)` agreeing with `S.Z_col` on `ℝ × P.C_plus`,
    both Papapetrou–Carter circularity 4-forms vanish, `Z(ψ) = 0`, `g(Z, Z) > 0` and `W[T, Z] > 0`
    wherever `Z ≠ 0`, `{Z = 0} ∩ {g(T, T) > 0} = ∅`, and `∇^h_X Z_3 = (X log ρ) Z_3 -
-   h(X, Z_3) ∇^h log ρ` (`(3.34)`).
-4. **Euclidean-Arclength `T`-Orthogonal Null Geodesic Continuation and Compact Length Bound**
-   (Radu Lemma 3.3) and **Uniform `C¹` Complete-Orbit Bounds on `Z_3 / ρ` and `d log ρ`**
-   (Radu Proposition 3.4).
+   h(X, Z_3) ∇^h log ρ` (`admissible_ext_quotient_covDeriv3`, eq. `(3.34)`).
 -/
 
 @[expose] public section

@@ -7,14 +7,16 @@ public import Mathlib.MeasureTheory.Integral.DivergenceTheorem
 public import TruthMines.DegenerateErgoregionKillingExtension.LocalKillingExtension4
 
 /-!
-# 4D `T`-Conditional Carleman Uniqueness and Compact Stationary Slice Gluing
+# 4D `T`-Conditional Carleman Estimates and Local Pseudoconvex Killing Continuation
 
-Implements Sections 3 and 4 of the local smooth (`C^∞`, non-analytic) Killing unique continuation
-and gluing pipeline (Ionescu–Klainerman `Invent. Math.` 175 (2009) Proposition 3.3,
-`J. Amer. Math. Soc.` 26 (2013) Lemmas 2.10–2.11, Alexakis–Ionescu–Klainerman `Comm. Math. Phys.`
-299 (2010) Lemmas 5.5–5.8, and Radu `arXiv:2609.23872v3` Proposition 2.8 & Lemma 2.9), consuming
-the closed wave-transport system `exists_closed_wave_transport_killing_system` from
-`LocalKillingExtension4.lean`.
+Proves the smooth (`C^∞`, non-analytic) `T`-conditional Carleman energy inequality and local Killing
+extension theorem (`local_killing_extension_of_strict_T_null_convex`, Ionescu–Klainerman
+`Invent. Math.` 175 (2009) Proposition 3.3 & `J. Amer. Math. Soc.` 26 (2013) Proposition 2.9 &
+Lemmas 2.10–2.11; Alexakis–Ionescu–Klainerman `Comm. Math. Phys.` 299 (2010) Lemmas 5.5–5.8;
+Radu `arXiv:2609.23872v3` Proposition 2.8) under `IsStrictlyTNullConvexAt4`, consuming the closed
+wave–transport system `exists_closed_wave_transport_killing_system` from
+`LocalKillingExtension4.lean` (and feeding into compact-slice `2π`-periodic gluing in
+`PeriodicKillingGluing4.lean`).
 -/
 
 @[expose] public section

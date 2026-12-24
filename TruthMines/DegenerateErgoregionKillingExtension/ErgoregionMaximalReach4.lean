@@ -3,9 +3,10 @@ module
 public import TruthMines.DegenerateErgoregionKillingExtension.ErgoregionCompleteOrbits4
 
 /-!
-# Maximal Rotational Extension Domain, Positive Local Euclidean Reach, and Semiconvex Boundary Graphs
+# Maximal Rotational Extension Domain, Federer Exterior Normal Cones, and Boundary Unit-Timelike Flow
 
-Formalizes Subsections 4.1 and 4.2 of Radu (`arXiv:2609.23872v3`, pages 30–39) on any smooth
+Formalizes Subsection 4.1 and the Subsection 4.2 geometric foundations of Radu
+(`arXiv:2609.23872v3`, pages 30–36) on any smooth
 (`C^∞`, non-analytic) 4D stationary pure-vacuum exterior `S : RotatingDegenerateVacuumExterior4`
 equipped with a validated degenerate (`κ = 0`) collar convexity package
 `P : DegenerateCollarConvexityPackage4 S`:

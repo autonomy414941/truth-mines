@@ -24,8 +24,7 @@ Foundational 4D differential-geometric and ODE lemmas on `Vec4 = Fin 4 → ℝ`:
 * Diffeomorphism pullback invariance of `christoffel4`, `riemann4`, and `ricci4`
   (`ricci4_pullback_on`).
 * Lowered self-acceleration identity `(∇_K K)♭ = -½ d(g(K, K))` for Killing vector fields.
-* Covariant-to-Hamiltonian geodesic reduction and Picard–Lindelöf maximal affine geodesic global
-  parameterization (`maximal_geodesic_eq_univ_of_compact_spatial_and_vel_bound`).
+* Covariant-to-Hamiltonian geodesic ODE reduction (`hamilton_eq_of_isAffineGeodesicOn4`).
 -/
 
 @[expose] public section

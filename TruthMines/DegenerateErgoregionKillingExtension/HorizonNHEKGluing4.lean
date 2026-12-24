@@ -3,14 +3,24 @@ module
 public import TruthMines.DegenerateErgoregionKillingExtension.HorizonNHEKProfiles4
 
 /-!
-# Corotating Geodesic-Jet Pullback, Global Clopen NHEK Gluing, and Exact `κ = 0` Horizon Profiles
+# Quadratic Transverse Geodesic Jets, Horizon Twist & Redshift Invariants, and Meridional Flowboxes
 
-Connects the local Kunduri–Lucietti ODE integration and corotating horizon Ricci jet evaluation in
-`HorizonNHEKProfiles4` to the ambient pure-vacuum equation `Ric(g) = 0` of any smooth (`C^∞`,
-non-analytic) 4D stationary exterior `S : RotatingDegenerateVacuumExterior4`, gluing the resulting
-polynomial profiles across the path-connected regular horizon locus `S.regSphere3` and determining
-all parameters at the south and north Bochner poles to establish exact Near-Horizon Extremal Kerr
-(`NHEK`) horizon profiles across all of `unitSphere3`.
+Constructs the local transverse and meridional coordinate charts on any smooth (`C^∞`, non-analytic)
+4D stationary pure-vacuum exterior `S : RotatingDegenerateVacuumExterior4` consumed by the global
+NHEK gluing and pole determination in `HorizonNHEKDetermination4.lean`:
+
+1. **Local Smooth Inverse-Function Theorem (`exists_smooth_local_inverse3`) & Quadratic Transverse
+   Geodesic-Jet Map (`transverseJet4`)**: Builds the `C^∞` `S¹`-equivariant second-order outward
+   null geodesic-jet map `S.transverseJet4` with vanishing `R = 0` geodesic acceleration
+   (`geodesicAccel4_transverseJet4_zero`).
+2. **`S¹`-Invariant Horizon Redshift and Twist Profiles (`horizonRedshiftCoeff3`,
+   `horizonTwistForm3`, `horizonTwistMeridional3`, `horizonTwistAxial3`)**: Defines and proves
+   smoothness and `S.sphereFlow3`-invariance of the second-order horizon generator norm coefficient
+   and meridional/axial twist components on `S.regSphere3`.
+3. **Local Meridional Flowbox Charts (`exists_local_meridional_curve`,
+   `exists_local_meridional_flowbox`)**: Constructs local orthogonal `(y, φ)` flowbox coordinates
+   around every `w₀ ∈ S.regSphere3` preparing the corotating Ricci pullback in
+   `HorizonNHEKDetermination4.lean`.
 -/
 
 @[expose] public section

@@ -10,12 +10,15 @@ public import TruthMines.DegenerateErgoregionKillingExtension.GeodesicCompletene
 # Spatial Quotient Topology, Lorentzian Null-Orthogonal Geometry, and Ergosurface Nondegeneracy
 
 Shared four-dimensional pure-vacuum (`Ric(g) = 0`) and stationary quotient (`Vec3 = Fin 3 → ℝ`)
-infrastructure used across both `CollarNullConvexity.lean` and `ErgoregionContinuation.lean`:
+infrastructure used across `TwistPotentialAndCircularity4.lean`, `CollarNullConvexity.lean`, and
+`ErgoregionContinuation.lean`:
 
 1. **Spatial Quotient Calculus, Connectedness, and Shell Compactness**:
-   Openness, connectedness, and path-connectedness of `unitSphere3`, `exteriorBall3 R`, `S.Ω₃`,
-   and `S.Q`, together with compactness of `{q ∈ S.Q | g(T, T)(0, q) ≥ 0} \ (U ∩ S.Q)` for every
-   open horizon neighborhood `U ⊇ S.horizonSection3`.
+   Compactness and path-connectedness of `unitSphere3` (`isCompact_unitSphere3`,
+   `isPathConnected_unitSphere3`), openness, connectedness, and path-connectedness of the exterior
+   domains `exteriorBall3 R`, `S.Ω₃`, and `S.Q`, and compactness of
+   `{q ∈ S.Q | g(T, T)(0, q) ≥ 0} \ (U ∩ S.Q)` for every open horizon neighborhood
+   `U ⊇ S.horizonSection3`.
 2. **Lorentzian Null-Orthogonal Cauchy–Schwarz & Adapted Null Tetrad**:
    On any Lorentzian `4 × 4` inner-product space `(ℝ⁴, M)` and any nonzero null vector `k`,
    every `M`-orthogonal vector `w` satisfies `M(w, w) ≥ 0` with `M(w, w) = 0 ↔ ∃ c, w = c • k`,
@@ -25,12 +28,6 @@ infrastructure used across both `CollarNullConvexity.lean` and `ErgoregionContin
    `|d[g(T, T)]|_g² > 0` on `S.ergosurface` via stationary-orbit affine null reparametrization
    against `S.orthogonal_nontrapping`, and strict `T`-null convexity of `-g(T, T)` on
    `S.ergosurface` (Radu `arXiv:2609.23872v3`, Lemma 2.2 & eq. `(2.52)`).
-4. **Kostant Killing Curvature Identity, Ernst Twist 1-Form, Global Twist Potential `ψ`, and
-   Axis-Evaluated Papapetrou–Carter Circularity**:
-   Vanishing curl `∂_u ω^X_v = ∂_v ω^X_u` for every Killing field `X` on a 4D pure-vacuum domain,
-   axis-evaluated Papapetrou–Carter circularity (`Lemma 3.1`), global `C^∞` Poincaré integration of
-   `ψ` on `exteriorBall3 S.r_in` and `S.Ω₃`, and absence of local maxima of `ψ` on the spatial
-   ergosurface `{q ∈ S.Q | g(T, T)(0, q) = 0}`.
 -/
 
 @[expose] public section

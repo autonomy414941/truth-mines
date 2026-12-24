@@ -8,13 +8,23 @@ public import TruthMines.DegenerateErgoregionKillingExtension.TwistPotentialAndC
 public import TruthMines.DegenerateErgoregionKillingExtension.CollarTubularChart4
 
 /-!
-# Local `T`-Conditional Pseudoconvex Killing Unique Continuation and Compact Stationary Gluing
+# Smooth Parametric ODE Flows, Transverse Geodesic Killing Candidates, and Closed Wave–Transport System
 
-Proves the smooth (`C^∞`, non-analytic) local Killing unique continuation theorem under strict
-`T`-null convexity (`IsStrictlyTNullConvexAt4`, Ionescu–Klainerman `Invent. Math.` 175 (2009)
-Proposition 3.3 & `J. Amer. Math. Soc.` 26 (2013) §2.1 Proposition 2.9; Alexakis–Ionescu–Klainerman
-`Comm. Math. Phys.` 299 (2010) Lemma 5.5; Radu `arXiv:2609.23872v3` Definition 2.7 & Proposition 2.8)
-together with compact stationary slice gluing and `2π`-periodicity propagation (Radu Lemma 2.9).
+Establishes the differential-geometric PDE and ODE reduction underlying smooth (`C^∞`, non-analytic)
+local Killing continuation (Ionescu–Klainerman `Invent. Math.` 175 (2009) §2 & `J. Amer. Math. Soc.`
+26 (2013) Lemmas 2.5–2.7; Alexakis–Ionescu–Klainerman `Comm. Math. Phys.` 299 (2010) §5.1),
+consumed by `LocalKillingCarleman4.lean` and `PeriodicKillingGluing4.lean`:
+
+1. **Smooth Parametric ODE Flows (`exists_smooth_ode_flow`,
+   `exists_smooth_linear_ode_fundamental_fin`)**: `C^∞` joint smoothness of autonomous and linear
+   ODE flows on `Fin d → ℝ`.
+2. **Transverse Geodesic Killing Candidate Construction
+   (`exists_transverse_geodesic_killing_extension_candidates`)**: Integrates the Kostant Killing
+   transport system along transverse geodesics from a smooth hypersurface to produce `[T, Z] = 0`
+   candidate vector fields and Killing-obstruction tensors vanishing on the initial domain.
+3. **Closed Wave–Transport Killing-Obstruction System (`exists_closed_wave_transport_killing_system`)**:
+   Derives the closed Ricci-commuted homogeneous wave–transport differential inequalities satisfied
+   by `ikWaveField4` and `ikTransField4` on 4D pure-vacuum (`Ric(g) = 0`) stationary domains.
 -/
 
 @[expose] public section

@@ -4,11 +4,11 @@ public import Mathlib.Analysis.Calculus.MeanValue
 public import TruthMines.DegenerateErgoregionKillingExtension.HorizonNHEKStructure4
 
 /-!
-# Horizon Area Moment Map, Kunduri–Lucietti Vacuum Integration, and Global NHEK Profiles at `κ = 0`
+# Horizon Area Moment Map, Kunduri–Lucietti Vacuum ODE Integration, and Corotating Horizon Ricci Jets
 
-Establishes the global Near-Horizon Extremal Kerr (`NHEK`) horizon profiles on the `S¹`-invariant
-horizon cross-section `unitSphere3` of any smooth (`C^∞`, non-analytic) 4D stationary pure-vacuum
-exterior spacetime `S : RotatingDegenerateVacuumExterior4`:
+Establishes the global area moment map and local corotating horizon Ricci-ODE reduction on the
+`S¹`-invariant horizon cross-section `unitSphere3` of any smooth (`C^∞`, non-analytic) 4D stationary
+pure-vacuum exterior spacetime `S : RotatingDegenerateVacuumExterior4`:
 
 1. **Global Smooth Area Moment Map `U_H : S² → [0, U_tot]` (`U_tot > 0`) and Bochner Pole Limits**:
    Proves `S.sphereFlow3`-invariance of the Riemannian area 2-form on `unitSphere3`, establishes
@@ -16,10 +16,11 @@ exterior spacetime `S : RotatingDegenerateVacuumExterior4`:
    `S.horizonMomentOneForm3` across `exteriorBall3 (1 / 2)`, integrates it globally via
    `exists_smooth_potential_on_exteriorBall3`, and evaluates the Bochner pole limits `±2` at the
    global extrema `u_south` (`U_H = 0`) and `u_north` (`U_H = U_tot > 0`).
-2. **Kunduri–Lucietti Local Vacuum ODE Integration & Corotating Horizon Metric Algebra**:
+2. **Kunduri–Lucietti Local Vacuum ODE Integration & Corotating Horizon Ricci Jet Evaluation**:
    Integrates the degenerate (`κ = 0`) 4D pure-vacuum horizon ODE system (`kunduri_lucietti_local_ode`)
    to quadratic polynomials `G` and `Q = G P` with `2 G G'' - (G')² = c₀²` and
-   `G Q'' + Q G'' - G' Q' = 0`, and establishes the corotating orthogonal horizon metric matrices.
+   `G Q'' + Q G'' - G' Q' = 0`, and evaluates the corotating orthogonal horizon Ricci jets
+   (`ricci4_corot_horizon_jet`).
 -/
 
 @[expose] public section
