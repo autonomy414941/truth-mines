@@ -1,7 +1,7 @@
-# Étale site, étale cohomology, and the Kummer exact sequence
+# Étale cohomology, algebraic cycles, and integral Chow groups
 
 Maintainer-approved Core foundation track: `padic-hodge-and-motives`
-(Track 12, item 2 in [FOUNDATIONS.md](../../FOUNDATIONS.md)).
+(Track 12, items 2–3 in [FOUNDATIONS.md](../../FOUNDATIONS.md)).
 
 ## Scope
 
@@ -96,6 +96,10 @@ continuous Galois set site equipped with jointly surjective covers.
 The finite Galois refinements and automorphisms from FieldCohomology are
 compatible with this geometric fibre.
 
+## Continuous absolute Galois comparison for Kummer coefficients
+
+[GaloisKummerComparison.lean](GaloisKummerComparison.lean) compares the existing field Kummer isomorphism with the native continuous-cohomology isomorphism for the actual Galois action on roots of unity, using the same quotient by powers. It sends the existing étale connecting class to the Galois connecting class. At integral coefficient level [GaloisTateComparison.lean](GaloisTateComparison.lean) identifies the compatible roots representation with muTateGlobal over the separable closure, respecting automorphisms via muTateGlobalMap. See [the continuous Galois Kummer package](../../NumberTheory/PadicHodge/README.md#continuous-galois-kummer-theory-track-122) for the integral continuous H¹ theorem. These are Kummer-coefficient comparisons, not a general comparison theorem for all sheaves.
+
 ## Adic cohomology and geometric Galois actions
 
 The next stage, described in [AdicCohomology.md](AdicCohomology.md), provides
@@ -110,8 +114,8 @@ invariant submodule at the representation level.
 
 ## What is not yet included
 
-The classical finite-level inverse-system comparison, rationalization,
-proper and smooth base change, Poincaré duality for smooth projective
+For general geometric cohomology, the classical finite-level inverse-system
+comparison, rationalization, proper and smooth base change, Poincaré duality for smooth projective
 varieties, continuity of higher geometric Galois actions, and the
 l-adic cycle-class map remain separate goals.
 
@@ -123,3 +127,29 @@ l-adic cycle-class map remain separate goals.
     Tag 03PH (Lemma 59.27.2), Tag 03PI (Definition 59.27.3).
   - Tag 03PK (Section 59.28), Tag 03PL (Lemma 59.28.1).
   - Tag 03QU (Lemma 59.59.2), Tag 03QV (Example 59.59.3).
+
+### Integral Chow groups and closed–open localization
+
+`FieldChowLocalization.lean` proves Fulton's localization sequence
+`CHₖ(Z) → CHₖ(X) → CHₖ(U) → 0` for every integer degree and every finite type
+scheme over a field, including nonreduced and nonequidimensional schemes. No
+dimension function is an input: the construction uses the transcendence
+degree of the actual point residue field, and verifies its change by one at
+every immediate specialization using Noether normalization, going-down and
+the height-one hypersurface calculation. Closed and open restrictions agree
+with their intrinsic gradings. The more general Noetherian version with a
+chosen dimension function is `ChowLocalization.lean`. These groups quotient
+native integral cycles by full principal divisors on integral closed
+subschemes. No intersection product, cycle-class map or numerical quotient
+is claimed here.
+
+Two checks exercise different parts of this definition:
+`chowPointEquivInt` computes CH₀(Spec K) as ℤ for every field, whereas
+`dvr_chowZero_subsingleton` computes CH₀(Spec R) as zero for every discrete
+valuation ring (so its closed pushforward is provably not injective): the true principal cycle of a uniformizer is the single
+closed point with coefficient one. On a pure-dimensional field scheme,
+`mem_degreeCycles_iff_codimension` identifies degree d−r with support in
+actual Krull codimension r. `ChowGroup.existsUnique_factor_iff` gives the
+precise principal-divisor condition for a cycle map to factor uniquely
+through the quotient. The field localization maps use the source and
+target's own residue-field gradings, without caller-supplied casts.
