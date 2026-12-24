@@ -584,7 +584,7 @@ private theorem ofComplex_imaginaryPoint {t : ℝ} (ht : 0 < t) :
   change Complex.I * (t : ℂ) = (t : ℂ) * Complex.I
   ring
 
-private theorem axis_reflection_from_slash {D : ℕ} [NeZero D] {F G : ℍ → ℂ} {η : ℂ}
+theorem axis_reflection_from_slash {D : ℕ} [NeZero D] {F G : ℍ → ℂ} {η : ℂ}
     (h : F ∣[(2 : ℤ)] (fricke D).toGL = η • G) (t : ℝ) (ht : 0 < t) :
     F (ofComplex (Complex.I * (((D : ℝ) * t)⁻¹ : ℝ))) =
       (-η * (D : ℂ)) * (t : ℂ)^2 * G (ofComplex (Complex.I * (t : ℂ))) := by

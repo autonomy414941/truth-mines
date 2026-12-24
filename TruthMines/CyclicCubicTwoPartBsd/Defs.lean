@@ -13,6 +13,7 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Set
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Complex
 public import TruthMines.Core.NumberTheory.SingleFold.QuadraticHeight
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction.TamagawaIndex
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.LFunction.HasseWeilContinuation
 
 /-!
 # Canonical Definitions for Weak and `p`-Part Strong BSD Over Number Fields and Cyclic Cubic Fields
@@ -311,12 +312,8 @@ section BsdPredicates
 
 variable {K : Type} [Field K] [NumberField K]
 
-/-- `L_an : ℂ → ℂ` is an entire analytic continuation of Mathlib's number-field Hasse–Weil
-`L`-series `W.LSeries` (defined in `Mathlib.AlgebraicGeometry.EllipticCurve.LFunction` via local
-minimal Euler factors across all `HeightOneSpectrum (𝓞 K)`) if `L_an` is analytic on all of `ℂ`
-and agrees with `W.LSeries s` on the Hasse absolute-convergence half-plane `{3 / 2 < s.re}`. -/
-def HasEntireNumberFieldHasseWeilL (W : WeierstrassCurve K) (L_an : ℂ → ℂ) : Prop :=
-  AnalyticOnNhd ℂ L_an Set.univ ∧ ∀ s : ℂ, (3 : ℝ) / 2 < s.re → L_an s = W.LSeries s
+export TruthMines.Core.NumberTheory.EllipticArithmetic.LFunction
+  (HasEntireNumberFieldHasseWeilL)
 
 /-- **The Weak Birch–Swinnerton-Dyer Conjecture for `W : WeierstrassCurve K`** (`[W.IsElliptic]`):
 Asserts that `W(K)` has a finite `ℤ`-basis `P : Fin r → W.toAffine.Point` modulo torsion and finite

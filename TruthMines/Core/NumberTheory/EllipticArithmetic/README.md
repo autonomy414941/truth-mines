@@ -694,17 +694,67 @@ in `LFunction.RationalEuler`. The original Sprung definition
 `EulerBounds.globalCoeff` and theorem `WeierstrassSigned.local_product`
 remain in `SprungChromaticConjectures/EllipticModularLFunctionBridge.lean`;
 the latter now invokes these two Core results. The shared p-adic
-integer residue cardinality used by both this bridge and the existing
-Sprung Hasse inequality is transported from `Core.NumberTheory.Arith.Local.card_res_qp`
+integer residue cardinality used by both this bridge and the rational
+`ℤ_[p]` minimal-model reduction trace in `SprungChromaticConjectures`
+is transported from `Core.NumberTheory.Arith.Local.card_res_qp`
 via the canonical `equivZp`. Finiteness of the set of places
 with bounded residue-field size is obtained from Mathlib's
 Northcott instance for absolute ideal norms, via the quotient equivalence
 induced by `𝓞 ℚ ≃+* ℤ`.
 
-These coefficient results are unconditional and import no Sprung module.
-They do not provide analytic continuation or assume equality to the
-Fourier coefficients of a modular form; that hypothesis remains with
-signed interpolation.
+`RationalEulerCoefficients.lean` itself remains purely algebraic and
+imports no Sprung module; number-field Hasse–Weil `L`-series convergence
+and modular `Γ₀(N)` continuation are developed separately below.
+
+### Finite-field Hasse bound, number-field Hasse–Weil L-series, and modular analytic-order parity
+
+[LocalReduction/HasseBound.lean](LocalReduction/HasseBound.lean) proves
+Hasse's bound `((#F : ℤ) + 1 - #W₀(F))² ≤ 4 * #F` (`hasse_bound_finiteField`)
+for any elliptic Weierstrass curve over any finite field `F` in arbitrary
+characteristic (including `2` and `3`) via the projective `F[X]` height
+parallelogram law on Frobenius-anti-invariant function-field points
+([Hasse 1936](https://doi.org/10.1515/crll.1936.175.193); Silverman, GTM 106,
+Theorem V.1.1), together with `four_mul_prime_ne_sq` and
+`hasse_bound_primeField_strict`, without real or complex analysis imports.
+Both `SprungChromaticConjectures` and `CyclicCubicTwoPartBsd` now import
+this Core module directly.
+
+[LFunction/HasseWeilLSeries.lean](LFunction/HasseWeilLSeries.lean) deduces
+the uniform local Euler power-series bound
+`|((W_loc.localPowerSeries R).coeff k : ℝ)| ≤ (k + 1) * (√q)^k` over any
+discrete valuation ring `R` with finite residue field of size `q` across all
+reduction types, and reciprocity with
+`eval z ((W_loc.localPolynomial R).map (Int.castRingHom ℂ))` on the Hasse disk
+`‖z‖ < (√q)⁻¹`. Globally, for any Weierstrass curve `W` over any number
+field `K`, it establishes adic-completion residue-field cardinality and
+Northcott finiteness across `HeightOneSpectrum (𝓞 K)`, multiplicativity and
+prime-power place-product extraction of `W.LFunction`, the Deligne/Hasse
+coefficient bound
+`|(W.LFunction n : ℝ)| ≤ ((ArithmeticFunction.zeta ^ (2 * Module.finrank ℚ K)) n : ℝ) * √n`
+(specializing to `n.divisors.card * √n` over `ℚ`), `LSeriesSummable` and
+`AnalyticOnNhd` of `W.LSeries` on `{3 / 2 < s.re}`, summability of
+`‖numberFieldEulerFactor W s v - 1‖`, the convergent Euler-product identity
+`HasProd (numberFieldEulerFactor W s) (W.LSeries s)`, and non-vanishing
+`W.LSeries s ≠ 0` on `{3 / 2 < s.re}`.
+
+[LFunction/HasseWeilContinuation.lean](LFunction/HasseWeilContinuation.lean)
+defines `HasEntireNumberFieldHasseWeilL W L_an` (entire continuation of
+`W.LSeries` agreeing on `{3 / 2 < s.re}`), proving uniqueness and
+`analyticOrderAt L_an s₀ ≠ ⊤` at every `s₀ ∈ ℂ`. For weight-`2` cusp forms
+`f ∈ S₂(Γ₀(N))`, it consolidates `modularHasseWeilL N f`, proves
+`modularHasseWeilL N f = 0 ↔ f = 0` and
+`analyticOrderAt (modularHasseWeilL N f) s₀ ≠ ⊤` for `f ≠ 0`, and shows that
+an explicit positive Fourier-coefficient match with `W.LFunction` (modularity
+taken as a hypothesis, forcing `f ≠ 0` via `a_1 = 1`) yields
+`HasEntireNumberFieldHasseWeilL W (modularHasseWeilL N f)`. Using
+`WeightTwoPrimitiveTwist.FrickeCompanion.frickeMate`, it proves the untwisted
+completed functional equation `Λ(f, s) = -N^(1 - s) Λ(frickeMate f, 2 - s)`,
+connects `frickeMate f = ε • f` (`ε ∈ {1, -1}`) to
+`IsFrickeEigenAlongImagAxis N f (-ε)`, and proves the root-number parity law
+`(-1) ^ analyticOrderNatAt (modularHasseWeilL N f) 1 = w_E`
+(`Even ↔ w_E = 1`, `Odd ↔ w_E = -1`) for every nonzero `f ≠ 0`. This theorem
+governs the analytic order of vanishing at `s = 1`, not Mordell–Weil rank
+parity.
 
 ### Real gauge measure and the real period
 
