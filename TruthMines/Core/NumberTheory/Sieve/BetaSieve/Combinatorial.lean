@@ -50,7 +50,7 @@ noncomputable def failureSum (bad : Finset ℕ → Prop) (A P : Finset ℕ) (g :
   ∑ S ∈ P.powerset, if critical bad A S then
     signedProduct g S * ∏ p ∈ P.filter (fun p => p < leastPrime S), (1-g p) else 0
 
-theorem upperPrefix_insert_top {S : Finset ℕ} {p : ℕ} (hlt : ∀ q ∈ S, q < p) :
+private theorem upperPrefix_insert_top {S : Finset ℕ} {p : ℕ} (hlt : ∀ q ∈ S, q < p) :
     upperPrefix (insert p S) p = {p} := by
   ext q
   simp only [upperPrefix,mem_filter,mem_insert,mem_singleton]
@@ -62,7 +62,7 @@ theorem upperPrefix_insert_top {S : Finset ℕ} {p : ℕ} (hlt : ∀ q ∈ S, q 
   · rintro rfl
     exact ⟨Or.inl rfl,le_rfl⟩
 
-theorem upperPrefix_insert_of_le {S : Finset ℕ} {p q : ℕ} (h : q ≤ p) :
+private theorem upperPrefix_insert_of_le {S : Finset ℕ} {p q : ℕ} (h : q ≤ p) :
     upperPrefix (insert p S) q = insert p (upperPrefix S q) := by
   ext r
   simp only [upperPrefix,mem_filter,mem_insert]
@@ -236,7 +236,8 @@ private theorem failureSum_insert (bad:Finset ℕ→Prop) (A P:Finset ℕ) (g:�
       split_ifs <;> ring
 
 /-- Exact combinatorial stopped-prefix inclusion-exclusion, including the
-signed first-failure correction. Specializing the prefix tests by parity
+signed first-failure correction (the depth-one case is the ordered
+Buchstab identity, `Finset.prod_one_sub_ordered`). Specializing the prefix tests by parity
 gives the two classical combinatorial sieves. -/
 theorem truncated_prefix_sum_eq (bad:Finset ℕ→Prop) (g:ℕ→ℝ) (A P:Finset ℕ) :
     survivingSum bad A P g = (∏ p∈P, (1-g p))-failureSum bad A P g := by
