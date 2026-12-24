@@ -42,15 +42,16 @@ theorem polynomial_prime_quotient_trdeg_lt {n : ℕ} (I : Ideal (MvPolynomial (F
     rw [Algebra.adjoin_range_eq_range_aeval]
     change (MvPolynomial.aeval (fun i => Ideal.Quotient.mk I (X i))).range = ⊤
     rw [quotient_aeval_variables]
-    exact AlgHom.range_eq_top.mpr (Ideal.Quotient.mkₐ_surjective K I)
+    exact (AlgHom.range_eq_top _).mpr (Ideal.Quotient.mkₐ_surjective K I)
   have : Algebra.IsAlgebraic (Algebra.adjoin K (Set.range x)) (MvPolynomial (Fin n) K ⧸ I) := by
     rw [hgen]
-    apply Algebra.IsIntegral.isAlgebraic
-    exact Algebra.isIntegral_of_surjective fun a => ⟨⟨a, Subalgebra.mem_top⟩, rfl⟩
+    let : Algebra.IsIntegral (⊤ : Subalgebra K (MvPolynomial (Fin n) K ⧸ I)) (MvPolynomial (Fin n) K ⧸ I) :=
+      Algebra.isIntegral_of_surjective fun a => ⟨⟨a,by trivial⟩,rfl⟩
+    infer_instance
   by_contra! hn
   have hb := Algebra.IsAlgebraic.isTranscendenceBasis_of_lift_le_trdeg_of_finite K x
     (by simpa using hn)
-  have hinj := hb.1.aeval_injective
+  have hinj := hb.1
   change Function.Injective (MvPolynomial.aeval (fun i => Ideal.Quotient.mk I (X i))) at hinj
   rw [quotient_aeval_variables] at hinj
   apply hI
@@ -75,15 +76,15 @@ theorem hypersurface_other_coordinates_independent {n : ℕ} (f : MvPolynomial (
   have hmem : rename i.succAbove p ∈ I := Ideal.Quotient.eq_zero_iff_mem.1 hp
   obtain ⟨q, hq⟩ := Ideal.mem_span_singleton.1 hmem
   by_contra hn
-  have hp' : rename i.succAbove p ≠ 0 := (map_ne_zero_of_injective
-    (rename_injective _ Fin.succAbove_right_injective) hn)
-  have hf : f ≠ 0 := by rintro rfl; simpa using hi
+  have hp' : rename i.succAbove p ≠ 0 := fun hz => hn
+    (rename_injective _ Fin.succAbove_right_injective (hz.trans (map_zero _).symm))
+  have hf : f ≠ 0 := by rintro rfl; simp at hi
   have hq' : q ≠ 0 := fun hz => hp' (by simpa [hz] using hq)
   have hzero : (rename i.succAbove p).degreeOf i = 0 := by
     by_contra h
     obtain ⟨l, _, hl⟩ := mem_vars_rename i.succAbove p (mem_vars_iff_degreeOf_ne_zero.2 h)
     exact i.succAbove_ne l hl
-  rw [hq, degreeOf_mul_eq _ hf hq'] at hzero
+  rw [hq, degreeOf_mul_eq hf hq'] at hzero
   exact (mem_vars_iff_degreeOf_ne_zero.1 hi) (by omega)
 
 /-- The prime hypersurface of a nonconstant equation in affine `(n+1)`-space
@@ -96,7 +97,7 @@ theorem hypersurface_trdeg {n : ℕ} (f : MvPolynomial (Fin (n+1)) K)
     intro hz
     have hm : f ∈ (⊥ : Ideal (MvPolynomial (Fin (n+1)) K)) := hz ▸ Ideal.mem_span_singleton_self f
     have h0 : f = 0 := hm
-    simpa [h0] using hi
+    simp [h0] at hi
   have hu := polynomial_prime_quotient_trdeg_lt K _ hn
   have hl : (n : Cardinal.{u}) ≤ Algebra.trdeg K (MvPolynomial (Fin (n+1)) K ⧸ Ideal.span {f}) := by
     simpa using (hypersurface_other_coordinates_independent K f hi).lift_cardinalMk_le_trdeg
