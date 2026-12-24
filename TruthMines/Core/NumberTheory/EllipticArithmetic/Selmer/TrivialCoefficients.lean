@@ -17,13 +17,16 @@ unramified outside `s`.
 ## Main statements
 
 * `card_unramifiedOutside_le_of_injective`: the bound `C ^ #ι` for an embedding `A ↪ (ℤ/n)^ι`.
-* `exists_injective_pi_zmod`: a finite abelian group `A` killed by `n` embeds into `(ℤ/n)^ι` for
-  some finite `ι` with `2 ^ #ι ≤ #A`.
-* `card_unramifiedOutside_le_of_trivial`: the bound `C ^ d` whenever `#A ≤ 2 ^ d`.
+* `exists_injective_pi_zmod`: if `p` is the least prime factor of `n`, a finite abelian group `A`
+  killed by `n` with `#A ≤ p ^ d` embeds into `(ℤ/n)^ι` for some finite `ι` with `#ι ≤ d`.
+* `card_unramifiedOutside_le_of_trivial`: the bound `C ^ d` whenever `#A ≤ p ^ d`.
+
+For prime `n = p` and `A ≅ (ℤ/p)²` this gives the exponent `2`.
 
 ## References
 
-* J. H. Silverman, *The Arithmetic of Elliptic Curves*, 2nd ed., Section VIII.1 and Section X.1.
+* J. H. Silverman, *The Arithmetic of Elliptic Curves*, 2nd ed., Section VIII.1, Lemma X.4.3,
+  Corollary X.4.4 and Example X.4.5.1.
 -/
 
 @[expose] public section
@@ -115,12 +118,13 @@ theorem card_unramifiedOutside_le_of_injective (A : Rep ℤ (GK K)) [Finite A]
       ≤ Nat.card (ι → X) := Nat.card_le_card_of_injective φ hinj
     _ = Nat.card X ^ Nat.card ι := Nat.card_fun
 
-/-- **Embedding a finite group of exponent dividing `n`.** A finite abelian group `A` killed by a
-positive integer `n` embeds into `(ℤ/n)^ι` for some finite type `ι` with `2 ^ #ι ≤ #A`. -/
+/-- **Embedding a finite group of exponent dividing `n`.** Let `p` be the least prime factor of a
+positive integer `n`. A finite abelian group `A` killed by `n` with at most `p ^ d` elements embeds
+into `(ℤ/n)^ι` for some finite type `ι` with `#ι ≤ d`. -/
 theorem exists_injective_pi_zmod (A : Type*) [AddCommGroup A] [Finite A] {n : ℕ} [NeZero n]
-    (hn : ∀ a : A, n • a = 0) :
+    (hn : ∀ a : A, n • a = 0) {d : ℕ} (hd : Nat.card A ≤ n.minFac ^ d) :
     ∃ (ι : Type) (_ : Finite ι) (f : A →+ (ι → ZMod n)),
-      Function.Injective f ∧ 2 ^ Nat.card ι ≤ Nat.card A := by
+      Function.Injective f ∧ Nat.card ι ≤ d := by
   classical
   obtain ⟨ι, _, m, hm, ⟨e⟩⟩ := AddCommGroup.equiv_directSum_zmod_of_finite' A
   have : ∀ i, NeZero (m i) := fun i ↦ ⟨(zero_lt_one.trans (hm i)).ne'⟩
@@ -159,20 +163,26 @@ theorem exists_injective_pi_zmod (A : Type*) [AddCommGroup A] [Finite A] {n : �
   have hf : Function.Injective f := fun a b hab ↦ e.injective (DFinsupp.ext fun i ↦
     hg i (congrFun hab i))
   refine ⟨ι, inferInstance, f, hf, ?_⟩
+  -- each cyclic factor has at least `max 2 p` elements
   have hcard : Nat.card A = ∏ i, m i := by
     rw [Nat.card_congr (e.toEquiv.trans DFinsupp.equivFunOnFintype), Nat.card_pi]
     simp only [Nat.card_zmod]
-  rw [hcard, Nat.card_eq_fintype_card, ← Finset.card_univ]
-  exact Finset.pow_card_le_prod _ _ _ fun i _ ↦ hm i
+  have hq : ∀ i, max 2 n.minFac ≤ m i := fun i ↦
+    max_le (hm i) (Nat.minFac_le_of_dvd (hm i) ⟨c i, hc i⟩)
+  have h1 : max 2 n.minFac ^ Nat.card ι ≤ Nat.card A := by
+    rw [hcard, Nat.card_eq_fintype_card, ← Finset.card_univ]
+    exact Finset.pow_card_le_prod _ _ _ fun i _ ↦ hq i
+  exact (Nat.pow_le_pow_iff_right (one_lt_two.trans_le (le_max_left _ _))).mp
+    (h1.trans (hd.trans (Nat.pow_le_pow_left (le_max_right _ _) d)))
 
 /-- **Classes with trivial coefficients of exponent `n`.** Let `G_K` act trivially on a finite
-module `A` killed by a positive integer `n` with at most `2 ^ d` elements, and let `s` be a finite
-set of primes. The classes in `H¹(G_K, A)` unramified outside `s` are at most `C ^ d`, where `C` is
-the number of Galois characters `χ` with `χ ^ n = 1` unramified at every finite place above a prime
-outside `s`. -/
+module `A` killed by a positive integer `n` with at most `p ^ d` elements, where `p` is the least
+prime factor of `n`, and let `s` be a finite set of primes. The classes in `H¹(G_K, A)` unramified
+outside `s` are at most `C ^ d`, where `C` is the number of Galois characters `χ` with `χ ^ n = 1`
+unramified at every finite place above a prime outside `s`. -/
 theorem card_unramifiedOutside_le_of_trivial (A : Rep ℤ (GK K)) [Finite A]
     (hA : ∀ (g : GK K) (a : A), A.ρ g a = a) {n : ℕ} [NeZero n] (hn : ∀ a : A, n • a = 0)
-    {d : ℕ} (hd : Nat.card A ≤ 2 ^ d) {s : Set Nat.Primes} (hs : s.Finite) :
+    {d : ℕ} (hd : Nat.card A ≤ n.minFac ^ d) {s : Set Nat.Primes} (hs : s.Finite) :
     Nat.card (unramifiedOutside A s) ≤
       Nat.card {χ : GalChar K // χ ^ n = 1 ∧
         ∀ v : FinPlace K, v.resPrime ∉ s → χ.IsUnramified v} ^ d := by
@@ -182,9 +192,8 @@ theorem card_unramifiedOutside_le_of_trivial (A : Rep ℤ (GK K)) [Finite A]
   have : Nonempty {χ : GalChar K // χ ^ n = 1 ∧
       ∀ v : FinPlace K, v.resPrime ∉ s → χ.IsUnramified v} :=
     ⟨⟨1, one_pow n, fun _ _ _ _ ↦ rfl⟩⟩
-  obtain ⟨ι, _, f, hf, hι⟩ := exists_injective_pi_zmod A hn
+  obtain ⟨ι, _, f, hf, hι⟩ := exists_injective_pi_zmod A hn hd
   exact (card_unramifiedOutside_le_of_injective A hA f hf hs).trans
-    (Nat.pow_le_pow_right Nat.card_pos
-      ((Nat.pow_le_pow_iff_right one_lt_two).mp (hι.trans hd)))
+    (Nat.pow_le_pow_right Nat.card_pos hι)
 
 end TruthMines.Core.NumberTheory.EllipticArithmetic.Selmer
