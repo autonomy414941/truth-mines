@@ -21,7 +21,7 @@ namespace TruthMines.Core.NumberTheory.Arith
 section NormOneIdeleCompactness
 
 /-- Subgroup `𝕀_E^1 = ker(Idele.moduleCharacter) ≤ Idele E` of norm-`1` idèles of `E`. -/
-def IdeleNormOne (E : Type*) [Field E] [NumberField E] : Subgroup (Idele E) :=
+abbrev IdeleNormOne (E : Type*) [Field E] [NumberField E] : Subgroup (Idele E) :=
   (Idele.moduleCharacter (K := E)).ker
 
 lemma isClosed_ideleNormOne (E : Type*) [Field E] [NumberField E] :
@@ -40,7 +40,7 @@ lemma diagNormOne_injective (E : Type*) [Field E] [NumberField E] :
   exact Idele.diag_injective (congrArg Subtype.val h)
 
 /-- Principal subgroup `Eˣ ≤ IdeleNormOne E`. -/
-def principalNormOne (E : Type*) [Field E] [NumberField E] : Subgroup (IdeleNormOne E) :=
+abbrev principalNormOne (E : Type*) [Field E] [NumberField E] : Subgroup (IdeleNormOne E) :=
   (diagNormOne E).range
 
 instance discreteTopology_principalNormOne (E : Type*) [Field E] [NumberField E] :

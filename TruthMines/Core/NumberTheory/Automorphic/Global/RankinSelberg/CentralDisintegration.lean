@@ -172,6 +172,66 @@ theorem integral_centerOrbitAverage (μ : Measure (normOneGL n K)) [μ.IsHaarMea
 def fullCenterAutomorphicMeasure (hn : 0 < n) (μ : Measure (normOneGL n K)) :
     Measure (fullCenterQuotient n K) := (normOneAutomorphicMeasure n μ).map (normOneToFullCenter hn)
 
+/-- Right translation by every adelic general linear matrix preserves the full
+central quotient measure. Its split central part acts trivially. -/
+theorem fullCenterAutomorphicMeasure_smul (hn : 0 < n) (μ : Measure (normOneGL n K)) [μ.IsHaarMeasure]
+    (g : AdelicGL n K) :
+    (fullCenterAutomorphicMeasure hn μ).map (g • ·) = fullCenterAutomorphicMeasure hn μ := by
+  let g₁ := normOneProjection hn g
+  have he : (g • ·) ∘ normOneToFullCenter hn = normOneToFullCenter hn ∘ (g₁ • ·) := by
+    funext q
+    obtain ⟨x,rfl⟩ := inverseCoset_surj (rationalNormOneGL n K).range q
+    have h := normOneToFullCenter_projection hn (x.val * g⁻¹)
+    rw [map_mul,normOneProjection_normOne,map_inv] at h
+    simpa only [Function.comp_apply,normOneToFullCenter_inverseCoset,inverseCoset_mul,inv_inv,g₁] using h.symm
+  unfold fullCenterAutomorphicMeasure
+  rw [Measure.map_map (measurable_const_smul g) (measurable_normOneToFullCenter hn),he,
+    ← Measure.map_map (measurable_normOneToFullCenter hn) (measurable_const_smul g₁),
+    normOneAutomorphicMeasure_smul]
+
+instance fullCenterAutomorphicMeasure_invariant (hn : 0 < n) (μ : Measure (normOneGL n K)) [μ.IsHaarMeasure] :
+    SMulInvariantMeasure (AdelicGL n K) (fullCenterQuotient n K) (fullCenterAutomorphicMeasure hn μ) :=
+  ⟨fun g _ h => measure_preimage_of_map_eq_self (fullCenterAutomorphicMeasure_smul hn μ g)
+    (measurable_const_smul g).aemeasurable h.nullMeasurableSet⟩
+
+private theorem isOpenMap_normOneToFullCenter (hn : 0 < n) :
+    IsOpenMap (normOneToFullCenter (K := K) hn) := by
+  apply (fullCenterQuotientHomeomorph hn).isOpenMap.comp
+  apply (QuotientGroup.isOpenQuotientMap_mk (N := (rationalNormOneGL n K).range)).isOpenMap_iff.mpr
+  exact QuotientGroup.isOpenMap_coe
+
+/-- Local finiteness of the invariant full-center measure: the inverse image of
+a neighborhood can be bounded by the translates of one compact set by the actual
+compact norm-one idele class group. No finite total volume assumption is used. -/
+instance fullCenterAutomorphicMeasure_locallyFinite (hn : 0 < n) (μ : Measure (normOneGL n K)) [μ.IsHaarMeasure] :
+    IsLocallyFiniteMeasure (fullCenterAutomorphicMeasure hn μ) := by
+  classical
+  let p := normOneToFullCenter (K := K) hn
+  let ν := normOneAutomorphicMeasure n μ
+  constructor
+  intro y
+  obtain ⟨g,rfl⟩ := inverseCoset_surj (rationalFullCenter n K) y
+  let x := inverseCoset (rationalNormOneGL n K).range (normOneProjection hn g)
+  have hx : p x = inverseCoset (rationalFullCenter n K) g := normOneToFullCenter_projection hn g
+  obtain ⟨C,hC,hxC⟩ := exists_compact_mem_nhds x
+  let U := p '' interior C
+  have ho : IsOpen U := isOpenMap_normOneToFullCenter hn _ isOpen_interior
+  have hm : MeasurableSet U := by
+    change MeasurableSet (QuotientGroup.mk (N := rationalFullCenter n K) ⁻¹' U)
+    exact (ho.preimage QuotientGroup.continuous_mk).measurableSet
+  have hy : inverseCoset (rationalFullCenter n K) g ∈ U := hx ▸ mem_image_of_mem p (mem_interior_iff_mem_nhds.mpr hxC)
+  refine ⟨U,ho.mem_nhds hy,?_⟩
+  change ν.map p U < ⊤
+  rw [Measure.map_apply (measurable_normOneToFullCenter hn) hm]
+  let A : Set (normOneAutomorphicQuotient n K) :=
+    (fun v : normOneIdeleClass K × normOneAutomorphicQuotient n K => compactCenterTranslate n v.1 v.2) ''
+      (Set.univ ×ˢ C)
+  have hA : IsCompact A := (isCompact_univ.prod hC).image continuous_compactCenterTranslate
+  apply lt_of_le_of_lt (measure_mono (t := A) ?_) hA.measure_lt_top
+  rintro z ⟨z₀,hz₀,he⟩
+  obtain ⟨c,hc⟩ := (centerFiber_eq_iff_translate hn z₀ z).mp he
+  exact ⟨(c,z₀),⟨Set.mem_univ _,interior_subset hz₀⟩,hc⟩
+
 /-- The rational norm-one class of the split-normalized representative. -/
 def centerRepr (hn : 0 < n) (g : AdelicGL n K) : normOneAutomorphicQuotient n K :=
   inverseCoset (rationalNormOneGL n K).range (normOneProjection hn g⁻¹)

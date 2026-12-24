@@ -216,7 +216,7 @@ def mirabolicUnitaryShift (n : ℕ) (τ : ℝ) : ℂ := ((τ : ℂ) * Complex.I)
   push_cast
   ring
 
-@[simp] lemma mirabolicUnitaryShift_re (n : ℕ) (τ : ℝ) :
+@[simp] private lemma mirabolicUnitaryShift_re (n : ℕ) (τ : ℝ) :
     (mirabolicUnitaryShift n τ).re = 0 := by
   simp [mirabolicUnitaryShift, Complex.div_re, Complex.mul_re]
 
