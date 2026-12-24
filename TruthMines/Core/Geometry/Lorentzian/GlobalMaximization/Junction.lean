@@ -60,11 +60,11 @@ theorem maximizing_junction_tangents
     (maximum : ∀ P : T.CausalChainWithin univ p q, P.length ≤ c.properTime G+e.properTime G) :
     ∃ s : ℝ, 0 < s ∧ (curveVelocity (I := I₀) e.curve e.start : E) =
       s • (curveVelocity (I := I₀) c.curve c.finish : E) := by
-  obtain ⟨chart,δ,atlas,_,_,sub,oW,hW,_,⟨F⟩⟩ :=
+  obtain ⟨chart,δ,atlas,_,_,sub,_,hW,_,⟨F⟩⟩ :=
     whitehead_convex_normal_neighborhood D hreg r isOpen_univ (mem_univ r)
   let R : ConvexNormalRegion D := ⟨chart,Metric.ball (chart r) δ,atlas,Metric.isOpen_ball,sub,F⟩
-  obtain ⟨t,ht,ct⟩ := c.exists_terminal_cut oW hW
-  obtain ⟨u,hu,eu⟩ := e.exists_initial_cut oW hW
+  obtain ⟨t,ht,ct⟩ := c.exists_terminal_cut R.isOpen_region hW
+  obtain ⟨u,hu,eu⟩ := e.exists_initial_cut R.isOpen_region hW
   let x : R.region := ⟨c.curve t,ct ⟨le_rfl,ht.2.le⟩⟩
   let z : R.region := ⟨e.curve u,eu ⟨hu.1.le,le_rfl⟩⟩
   obtain ⟨N,_,hN,_⟩ := R.normalChart_vector met tor x

@@ -73,10 +73,10 @@ region and the smaller endpoint region are genuine open manifold sets. -/
 theorem exists_cell (strong : T.StronglyCausal)
     (hreg : ∀ U : Set M, IsOpen U → ContMDiffCovariantDerivativeOn E ∞ D.toFun U)
     (x : M) : ∃ C : NormalCell D T, x ∈ C.inner := by
-  obtain ⟨c,r,atlas,_,rp,sub,oW,hW,_,⟨F⟩⟩ :=
+  obtain ⟨c,r,atlas,_,rp,sub,_,hW,_,⟨F⟩⟩ :=
     whitehead_convex_normal_neighborhood D hreg x isOpen_univ (mem_univ x)
   let R : ConvexNormalRegion D := ⟨c,Metric.ball (c x) r,atlas,Metric.isOpen_ball,sub,F⟩
-  obtain ⟨V,oV,hV,Vs,capture⟩ := strong x R.region oW hW
+  obtain ⟨V,oV,hV,Vs,capture⟩ := strong x R.region R.isOpen_region hW
   let : LocallyCompactSpace M := ChartedSpace.locallyCompactSpace E M
   obtain ⟨K,kn,kclosed,ks⟩ := exists_mem_nhds_isClosed_subset (oV.mem_nhds hV)
   let U := interior K
