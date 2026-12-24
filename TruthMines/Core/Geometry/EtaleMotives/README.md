@@ -124,6 +124,17 @@ These are sheaf-level theorems in the same coefficient category used by
 the native adic cohomology, not a claim that higher cohomology commutes
 with those limits or colimits.
 
+## Genuine geometric Tate coefficients and the cyclotomic comparison
+
+[GeometricTateCoefficients.md](GeometricTateCoefficients.md) identifies
+the actual roots-of-unity kernels with finite geometric constant sheaves,
+and their true inverse limit and rationalized sheaf with integral and
+rational adic coefficients using a compatible primitive root basis.
+The geometric scheme pullback on the actual roots has the native
+cyclotomic factor. The resulting comparison identifies the
+cohomology of the true rational Tate sheaf in every degree with the
+existing scalar-twisted model for twist one, including fixed classes.
+
 ## What is not yet included
 
 For general geometric cohomology, the classical finite-level inverse-system
