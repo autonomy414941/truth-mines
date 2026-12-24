@@ -499,6 +499,12 @@ theorem primeHeckeMatrix_some (p : ℕ) [Fact p.Prime] (b : ZMod p) :
   unfold primeHeckeMatrix heckeAt
   rfl
 
+/-- `primeTrace` is the sum of the rational degree-zero actions of `primeHeckeMatrix`. -/
+theorem primeTrace_eq_sum_rationalDegreeZeroRep (p : ℕ) [Fact p.Prime] :
+    primeTrace p = ∑ i : Option (ZMod p), rationalDegreeZeroRep (primeHeckeMatrix p i) := by
+  unfold primeTrace primeHeckeMatrix primeMatAct matrixAct
+  rfl
+
 /-- The cusp action of the standard prime Hecke representatives: the matrix
 diag(p,1) at none, and with rows (1,b),(0,p) at some b. -/
 @[no_expose] def primeHeckeCusp (p : ℕ) [Fact p.Prime] (i : Option (ZMod p)) (x : ManinCusps) :
@@ -528,7 +534,7 @@ theorem weightTwoHeckePrime_edge (N p : ℕ) [Fact p.Prime]
   simp only [primeTrace, LinearMap.sum_apply, map_sum]
   apply Finset.sum_congr rfl
   intro i _
-  change cuspQ N (rationalDegreeZeroRep (ratGL (heckeAt p i) (heckeAt_det_ne_zero p i))
+  change cuspQ N (rationalDegreeZeroRep (primeHeckeMatrix p i)
       (cuspDivisorFromInfty y - cuspDivisorFromInfty x)) = _
   rw [rationalDegreeZeroRep_edge]
   rfl

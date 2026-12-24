@@ -262,15 +262,9 @@ private theorem diag_mul_upper_smul (p : ℕ) [Fact p.Prime] (b : ZMod p) (z : �
 
 private theorem integral_translation_apply (N : ℕ) (f : CuspForm (Gamma0 N) 2) (b : ℤ) (z : ℍ) :
     f ((ModularGroup.T ^ b) • z) = f z := by
-  let t : SL(2,ℤ) := ModularGroup.T ^ b
-  have hT : t ∈ Gamma0 N := by simp [t,ModularGroup.coe_T_zpow]
-  have hs := congrFun (SlashInvariantFormClass.slash_action_eq f (mapGL ℝ t) ⟨t,hT,rfl⟩) z
-  change ((f : ℍ → ℂ) ∣[(2 : ℤ)] t) z = f z at hs
-  rw [ModularForm.SL_slash_apply] at hs
-  have hdenom : UpperHalfPlane.denom t z = 1 := by
-    change ((((t 1 0 : ℤ) : ℝ) : ℂ) * (z : ℂ) + (((t 1 1 : ℤ) : ℝ) : ℂ)) = 1
-    simp [t,ModularGroup.coe_T_zpow]
-  simpa only [hdenom,_root_.one_zpow,mul_one] using hs
+  rw [modular_T_zpow_smul]
+  exact SlashInvariantForm.vAdd_apply_of_mem_strictPeriods f z
+    (by rw [strictPeriods_Gamma0]; exact ⟨b, by simp⟩)
 
 private theorem diag_mul_upper_slash (N p : ℕ) [Fact p.Prime] (f : CuspForm (Gamma0 N) 2)
     (b : ZMod p) (z : ℍ) :
@@ -605,11 +599,7 @@ private theorem levelDilate_hecke (N p n : ℕ) [NeZero N] [Fact p.Prime] (hn : 
   apply Finset.sum_congr rfl
   intro i _
   let T : SL(2,ℤ) := ModularGroup.T ^ ((p*i.2.val / i.1.val : ℕ) : ℤ)
-  have ht : T ∈ Gamma0 N := by
-    apply Gamma0_mem.mpr
-    change ((((ModularGroup.T ^ ((p*i.2.val / i.1.val : ℕ) : ℤ)).val 1 0 : ℤ)) : ZMod N) = 0
-    rw [ModularGroup.coe_T_zpow]
-    simp
+  have ht : T ∈ Gamma0 N := Gamma0_mem.mpr (by simp only [T, ModularGroup.coe_T_zpow]; simp)
   have hfT : (f : ℍ → ℂ) ∣[(2 : ℤ)] mapGL ℝ T = f :=
     SlashInvariantFormClass.slash_action_eq f _ ⟨T,ht,rfl⟩
   rw [← SlashAction.slash_mul, diag_mul_hecke p n hn hpn i]

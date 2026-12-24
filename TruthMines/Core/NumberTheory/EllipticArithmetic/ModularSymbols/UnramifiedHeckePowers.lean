@@ -412,7 +412,7 @@ theorem weightTwoHecke_edge (N n : ℕ) (hn : 0 < n) (hcop : Nat.Coprime N n) (x
   simp only [fullHeckeTrace, LinearMap.sum_apply, map_sum]
   apply Finset.sum_congr rfl
   intro i _
-  change cuspQ N (rationalDegreeZeroRep (ratGL (unramifiedHeckeRepresentative n i) (unramifiedHeckeRepresentative_det_ne_zero n hn i))
+  change cuspQ N (rationalDegreeZeroRep (unramifiedHeckeMatrix n hn i)
     (cuspDivisorFromInfty y - cuspDivisorFromInfty x)) = _
   rw [rationalDegreeZeroRep_edge]
   rfl
@@ -641,31 +641,6 @@ theorem weightTwoHeckePrime_mul_primePower (N p r : ℕ) [Fact p.Prime] (hcop : 
     fullTrace_power, fullTrace_power, fullTrace_power]
   exact cuspQ_primeTrace_mul_powerTrace N p r x
 
-
-private theorem powerTrace_one (p : ℕ) [Fact p.Prime] : powerTrace p 1 = primeTrace p := by
-  rw [primeTrace_split, powerTrace_split p 0]
-  have hd : initPowerAct p 1 = diagAct p := by
-    rw [initPowerAct, powerMatAct, diagAct]
-    apply matrixAct_eq
-    simp [powerHeckeAt, upperInt, heckeD]
-  rw [hd, Fin.sum_univ_one]
-  congr 1
-  let e : ZMod p ≃ Fin (p^((0 : Fin 1).succ.val)) :=
-    (ZMod.finEquiv p).symm.toEquiv.trans (finCongr (pow_one p).symm)
-  calc
-    _ = ∑ b : ZMod p, powerMatAct p 1 (0 : Fin 1).succ (e b) :=
-      (Equiv.sum_comp e (powerMatAct p 1 (0 : Fin 1).succ)).symm
-    _ = _ := by
-      apply Finset.sum_congr rfl
-      intro b _
-      have hv : (e b).val = b.val := by
-        cases p with
-        | zero => exact (Fact.out : Nat.Prime 0).ne_zero rfl |>.elim
-        | succ p => rfl
-      rw [powerMatAct, upperAct]
-      apply matrixAct_eq
-      simp [powerHeckeAt, upperInt, heckeU, hv]
-
 /-- For determinant p the uniform construction agrees with the existing
 prime Hecke operator, including its integral effect on torsion. -/
 theorem weightTwoHecke_prime (N p : ℕ) [Fact p.Prime] (hcop : Nat.Coprime N p) :
@@ -679,7 +654,9 @@ theorem weightTwoHecke_prime (N p : ℕ) [Fact p.Prime] (hcop : Nat.Coprime N p)
     weightTwoHeckePrime N p hZ (cuspQ N x)
   rw [weightTwoHecke_mk, weightTwoHeckePrime_mk]
   have he : fullHeckeTrace p (Fact.out : Nat.Prime p).pos = primeTrace p := by
-    simpa only [pow_one] using (fullTrace_power p 1).trans (powerTrace_one p)
+    rw [primeTrace_eq_sum_rationalDegreeZeroRep, ← sum_unramifiedHeckeMatrix_prime p rationalDegreeZeroRep]
+    unfold fullHeckeTrace unramifiedHeckeRepresentativeAct unramifiedHeckeMatrix matrixAct
+    rfl
   rw [he]
 
 private theorem powerTrace_zero (p : ℕ) [Fact p.Prime] : powerTrace p 0 = 1 := by
