@@ -82,17 +82,7 @@ theorem returnBlockEval_chainNorm (σ : Gal(E/F)) (n m : ℕ) (w : Place E)
     (g : AdelicGL n E) :
     chainNorm m (returnBlockEval σ n m w g) =
       adelicGLEval n w (twistedNorm (adelicGalois n σ) (m+1) g) := by
-  have hprod : ∀ k : ℕ, ∀ x : Fin (k+1) → PlaceGL n w,
-      chainNorm k x = (List.ofFn x).prod := by
-    intro k
-    induction k with
-    | zero => intro x; simp [chainNorm,List.ofFn_succ]
-    | succ k ih =>
-      intro x
-      rw [chainNorm,ih]
-      conv_rhs => rw [List.ofFn_succ]
-      rfl
-  rw [hprod,adelicGLEval_twistedNorm]
+  rw [chainNorm_eq_listProd,adelicGLEval_twistedNorm]
   have he : List.ofFn (returnBlockEval σ n m w g) =
       (List.range (m+1)).map (fun j =>
         GeneralLinearGroup.map (Place.map (σ^j).toRingHom rfl)
@@ -184,23 +174,8 @@ theorem returnBlockEval_surjective (σ : Gal(E/F)) (n m : ℕ) (w : Place E)
 open scoped Matrix.Norms.Operator
 local instance (n : ℕ) (w : Place E) : SecondCountableTopology (PlaceGL n w) :=
   generalLinearGroup_secondCountable n
-local instance (n : ℕ) (w : Place E) : LocallyCompactSpace (PlaceGL n w) := by
-  let : LocallyCompactSpace (Matrix (Fin n) (Fin n) w.Completion) :=
-    inferInstanceAs (LocallyCompactSpace (Fin n → Fin n → w.Completion))
-  have hE := generalLinearGroup_val_isEmbedding (F:=w.Completion) n
-  have hR : Set.range (fun g : PlaceGL n w => g.val) =
-      {a : Matrix (Fin n) (Fin n) w.Completion | a.det ≠ 0} := by
-    ext a
-    constructor
-    · rintro ⟨g,rfl⟩
-      exact isUnit_iff_ne_zero.mp ((Matrix.isUnit_iff_isUnit_det g.val).mp g.isUnit)
-    · intro ha
-      have hU : IsUnit a := (Matrix.isUnit_iff_isUnit_det a).mpr (isUnit_iff_ne_zero.mpr ha)
-      exact ⟨hU.unit,hU.unit_spec⟩
-  have ho : IsOpen (Set.range (fun g : PlaceGL n w => g.val)) := by
-    rw [hR]
-    exact isOpen_ne.preimage continuous_id.matrix_det
-  exact (show Topology.IsOpenEmbedding (fun g : PlaceGL n w => g.val) from ⟨hE,ho⟩).locallyCompactSpace
+local instance (n : ℕ) (w : Place E) : LocallyCompactSpace (PlaceGL n w) :=
+  generalLinearGroup_locallyCompact n
 
 theorem continuous_placeGalois_actual (σ : Gal(E/F)) (n : ℕ) (w : Place E)
     (h : w.comap σ.toRingHom = w) : Continuous (placeGalois σ n w h) := by
@@ -208,30 +183,6 @@ theorem continuous_placeGalois_actual (σ : Gal(E/F)) (n : ℕ) (w : Place E)
   exact Units.continuous_map (continuous_id.matrix_map (Place.continuous_map _ _))
 
 open TruthMines.Core.MeasureTheory.Weil
-
-/-- The non-inert complex orbital integral identity on genuine
-completion matrix groups, normalized by compatible Haar measures.
-The return block is the actual global Galois orbit of the place
-whenever the stated positive return is the first one. -/
-theorem integral_returnBlockOrbital (σ : Gal(E/F)) (n m : ℕ) (w : Place E)
-    (hfix : w.comap (σ^(m+1)).toRingHom = w)
-    (a : AdelicGL n E) (μ : Measure (PlaceGL n w)) [μ.IsHaarMeasure]
-    (η : Measure (chainCentralizer m (placeGalois (σ^(m+1)) n w hfix)
-      (returnBlockEval σ n m w a))) [η.IsHaarMeasure] [η.IsMulRightInvariant]
-    (f : Fin (m+1) → PlaceGL n w → ℂ) (hf : ∀ i, Measurable (f i)) :
-    let τ := placeGalois (σ^(m+1)) n w hfix
-    let δ := returnBlockEval σ n m w a
-    let ht := continuous_placeGalois_actual (σ^(m+1)) n w hfix
-    let QH := quotientMeasureLCSC (cycleCentralizer m τ δ) (Measure.pi fun _ : Fin (m+1) => μ)
-      (cycleCentralizerMeasure m τ δ η) (cycleCentralizer_closed m τ ht δ)
-    let QC := quotientMeasureLCSC (chainCentralizer m τ δ) μ η (chainCentralizer_closed m τ ht δ)
-    Integrable (cycleOrbitalFunction m τ δ f) QH →
-    Integrable (chainOrbitalComplex m τ δ μ f) QC ∧
-      (∫ q,cycleOrbitalFunction m τ δ f q ∂QH) =
-      ∫ q, chainOrbitalComplex m τ δ μ f q ∂QC := by
-  intro τ δ ht QH QC hI
-  exact integral_cycleOrbitalComplex m τ ht δ μ η f hf hI
-
 
 section ActualTensor
 
@@ -407,57 +358,62 @@ theorem returnBlockTensorGLEquiv_galois (σ : Gal(E/F)) (n m : ℕ) (v : Place F
 
 
 
-omit [FiniteDimensional F E] in
-/-- Semisimplicity of the genuine local return norm gives convergence
-without an orbital-integrability hypothesis. The norm uses exactly the
-decomposition-group power at the chosen place. -/
-theorem integral_returnBlockOrbitalCompact (σ : Gal(E/F)) (n m : ℕ)
+
+/-- Exact class transfer from the actual completed tensor matrix group
+to the one-component return norm. This is the algebraic half of
+Arthur--Clozel I §5, as opposed to a comparison of abstract labels. -/
+theorem tensorTwistedConj_iff_chainNorm (σ : Gal(E/F)) (n m : ℕ)
     (v : Place F) (w : Place E)
-    (hw : w.comap (algebraMap F E) = v)
+    (hw : w.comap (algebraMap F E) = v) (hσ : Subgroup.zpowers σ = ⊤)
     (hfix : w.comap (σ^(m+1)).toRingHom = w)
-    (a : AdelicGL n E) (μ : Measure (PlaceGL n w)) [μ.IsHaarMeasure]
-    (η : Measure (chainCentralizer m (placeGalois (σ^(m+1)) n w hfix)
-      (returnBlockEval σ n m w a))) [η.IsHaarMeasure] [η.IsMulRightInvariant]
-    (P : w.Completion[X]) (hP : P.Separable)
-    (hsemi : aeval (twistedNorm (placeGalois (σ^(m+1)) n w hfix)
-      (orderOf (σ^(m+1))) (chainNorm m (returnBlockEval σ n m w a))).val P = 0)
-    (f : Fin (m+1) → PlaceGL n w → ℂ)
-    (hf : ∀ i, Continuous (f i)) (hfs : ∀ i, HasCompactSupport (f i)) :
-    let τ := placeGalois (σ^(m+1)) n w hfix
-    let δ := returnBlockEval σ n m w a
-    let ht := continuous_placeGalois_actual (σ^(m+1)) n w hfix
-    let QH := quotientMeasureLCSC (cycleCentralizer m τ δ)
-      (Measure.pi fun _ : Fin (m+1) => μ)
-      (cycleCentralizerMeasure m τ δ η) (cycleCentralizer_closed m τ ht δ)
-    let QC := quotientMeasureLCSC (chainCentralizer m τ δ) μ η
-      (chainCentralizer_closed m τ ht δ)
-    Integrable (chainOrbitalComplex m τ δ μ f) QC ∧
-      (∫ q, cycleOrbitalFunction m τ δ f q ∂QH) =
-      ∫ q, chainOrbitalComplex m τ δ μ f q ∂QC := by
-  intro τ δ ht QH QC
-  let T : MulAction.stabilizer Gal(E/F) w :=
-    ⟨σ^(m+1),(Place.smul_eq_iff ..).mpr hfix⟩
+    (hno : ∀ j : ℕ, 0 < j → j < m+1 → w.comap (σ^j).toRingHom ≠ w)
+    (a b : GeneralLinearGroup (Fin n) (v.Completion ⊗[F] E)) :
+    (∃ g, g⁻¹*a*TensorNorm.tensorMatrixAut F E v.Completion σ n g=b) ↔
+    ∃ c : PlaceGL n w, c⁻¹ *
+      chainNorm m (returnBlockTensorGLEquiv σ n m v w hw hσ hfix hno a) *
+      placeGalois (σ^(m+1)) n w hfix c =
+      chainNorm m (returnBlockTensorGLEquiv σ n m v w hw hσ hfix hno b) := by
+  let T := returnBlockTensorGLEquiv σ n m v w hw hσ hfix hno
+  let τ := placeGalois (σ^(m+1)) n w hfix
+  have he (x : GeneralLinearGroup (Fin n) (v.Completion ⊗[F] E)) :
+      T (x⁻¹*a*TensorNorm.tensorMatrixAut F E v.Completion σ n x) =
+        (T x)⁻¹*T a*cycleShift m τ (T x) := by
+    rw [map_mul,map_mul,map_inv,returnBlockTensorGLEquiv_galois σ n m v w hw hσ hfix hno]
+  rw [← cycleTwistedConj_iff_chainNorm m τ (T a) (T b)]
+  constructor
+  · rintro ⟨x,hx⟩
+    exact ⟨T x,(he x).symm.trans (congrArg T hx)⟩
+  · rintro ⟨x,hx⟩
+    obtain ⟨g,rfl⟩ := T.surjective x
+    exact ⟨g,T.injective ((he g).trans hx)⟩
+
+omit [FiniteDimensional F E] in
+/-- Closed orbit of the actual local decomposition-group automorphism
+when its genuine ordered norm has a separable annihilator. -/
+theorem isClosed_placeTwistedOrbit (σ : Gal(E/F)) (n : ℕ)
+    (v : Place F) (w : Place E)
+    (hw : w.comap (algebraMap F E) = v) (hfix : w.comap σ.toRingHom = w)
+    (a : PlaceGL n w) (P : w.Completion[X]) (hP : P.Separable)
+    (hsemi : aeval (twistedNorm (placeGalois σ n w hfix) (orderOf σ) a).val P = 0) :
+    IsClosed {y | ∃ c : PlaceGL n w, c⁻¹*a*placeGalois σ n w hfix c=y} := by
+  let D : MulAction.stabilizer Gal(E/F) w := ⟨σ,(Place.smul_eq_iff ..).mpr hfix⟩
   let := Place.mapAlgebra (algebraMap F E) hw
   let : FiniteDimensional v.Completion w.Completion := Place.mapAlgebra_finite _ hw
-  let θ := Place.stabilizerEquiv hw T
-  have hθ : Continuous θ := Place.continuous_map _ (Place.stabilizer_comap T)
-  have hτ : glCoefficients n θ = τ := by
+  let θ := Place.stabilizerEquiv hw D
+  have hθ : Continuous θ := Place.continuous_map _ (Place.stabilizer_comap D)
+  have hτ : glCoefficients n θ = placeGalois σ n w hfix := by
     apply MulEquiv.ext
     intro g
     apply Units.ext
     ext i j
-    exact Place.stabilizerEquiv_apply hw T (g i j)
-  have horder : orderOf T = orderOf (σ^(m+1)) := by
-    exact Subgroup.orderOf_coe T |>.symm
-  have hN : cyclicNorm θ n (chainNorm m δ) =
-      twistedNorm τ (orderOf (σ^(m+1))) (chainNorm m δ) := by
-    rw [completionCyclicNorm_eq_placeNorm hw T, horder]
-  have hp : aeval (cyclicNorm θ n (chainNorm m δ)).val P = 0 := by
-    rw [hN]
+    exact Place.stabilizerEquiv_apply hw D (g i j)
+  have horder : orderOf D = orderOf σ := (Subgroup.orderOf_coe D).symm
+  have hp : aeval (cyclicNorm θ n a).val P = 0 := by
+    rw [completionCyclicNorm_eq_placeNorm hw D,horder]
     exact hsemi
-  have hc := SemisimpleOrbital.isClosed_matrix_twistedOrbit θ n hθ (chainNorm m δ) P hP hp
+  have hc := SemisimpleOrbital.isClosed_matrix_twistedOrbit θ n hθ a P hP hp
   rw [hτ] at hc
-  exact integral_cycleOrbitalCompact m τ ht δ hc μ η f hf hfs
+  exact hc
 
 end ActualTensor
 

@@ -126,19 +126,15 @@ theorem integrable_cycleOrbitMap (m : ℕ) (τ : MulAut G) (hτ : Continuous τ)
     exact subset_tsupport f hq
   exact (hf.comp he.continuous).integrable_of_hasCompactSupport hs
 
-theorem integral_cycleOrbitalCompact (m : ℕ) (τ : MulAut G) (hτ : Continuous τ)
+theorem integrable_cycleOrbitalCompact (m : ℕ) (τ : MulAut G) (hτ : Continuous τ)
     (δ : (Fin (m+1) → G)) (hc : IsClosed {y | ∃ c : G, c⁻¹*chainNorm m δ*τ c=y})
     (μ : Measure G) [μ.IsHaarMeasure]
     (η : Measure (chainCentralizer m τ δ)) [η.IsHaarMeasure] [η.IsMulRightInvariant]
     (f : Fin (m+1) → G → ℂ) (hf : ∀ i, Continuous (f i))
     (hfs : ∀ i, HasCompactSupport (f i)) :
-    Integrable (chainOrbitalComplex m τ δ μ f) (quotientMeasureLCSC
-      (chainCentralizer m τ δ) μ η (chainCentralizer_closed m τ hτ δ)) ∧
-    (∫ q, cycleOrbitalFunction m τ δ f q ∂quotientMeasureLCSC
+    Integrable (cycleOrbitalFunction m τ δ f) (quotientMeasureLCSC
       (cycleCentralizer m τ δ) (Measure.pi fun _ : Fin (m+1) => μ)
-      (cycleCentralizerMeasure m τ δ η) (cycleCentralizer_closed m τ hτ δ)) =
-      ∫ q, chainOrbitalComplex m τ δ μ f q ∂quotientMeasureLCSC
-      (chainCentralizer m τ δ) μ η (chainCentralizer_closed m τ hτ δ) := by
+      (cycleCentralizerMeasure m τ δ η) (cycleCentralizer_closed m τ hτ δ)) := by
   let F : (Fin (m+1) → G) → ℂ := fun x => ∏ i, f i (x i)
   have hF : Continuous F := continuous_finsetProd _ fun i _ => (hf i).comp (continuous_apply i)
   have hFs : HasCompactSupport F := by
@@ -155,6 +151,22 @@ theorem integral_cycleOrbitalCompact (m : ℕ) (τ : MulAut G) (hτ : Continuous
     obtain ⟨x,rfl⟩ := inverseCoset_surj (cycleCentralizer m τ δ) q
     simp [cycleOrbitMap,cycleOrbitalFunction,F,descend_inverseCoset]
   rw [he] at hI
+  exact hI
+
+theorem integral_cycleOrbitalCompact (m : ℕ) (τ : MulAut G) (hτ : Continuous τ)
+    (δ : (Fin (m+1) → G)) (hc : IsClosed {y | ∃ c : G, c⁻¹*chainNorm m δ*τ c=y})
+    (μ : Measure G) [μ.IsHaarMeasure]
+    (η : Measure (chainCentralizer m τ δ)) [η.IsHaarMeasure] [η.IsMulRightInvariant]
+    (f : Fin (m+1) → G → ℂ) (hf : ∀ i, Continuous (f i))
+    (hfs : ∀ i, HasCompactSupport (f i)) :
+    Integrable (chainOrbitalComplex m τ δ μ f) (quotientMeasureLCSC
+      (chainCentralizer m τ δ) μ η (chainCentralizer_closed m τ hτ δ)) ∧
+    (∫ q, cycleOrbitalFunction m τ δ f q ∂quotientMeasureLCSC
+      (cycleCentralizer m τ δ) (Measure.pi fun _ : Fin (m+1) => μ)
+      (cycleCentralizerMeasure m τ δ η) (cycleCentralizer_closed m τ hτ δ)) =
+      ∫ q, chainOrbitalComplex m τ δ μ f q ∂quotientMeasureLCSC
+      (chainCentralizer m τ δ) μ η (chainCentralizer_closed m τ hτ δ) := by
+  have hI := integrable_cycleOrbitalCompact m τ hτ δ hc μ η f hf hfs
   exact integral_cycleOrbitalComplex m τ hτ δ μ η f (fun i => (hf i).measurable) hI
 
 end TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.ProductOrbital

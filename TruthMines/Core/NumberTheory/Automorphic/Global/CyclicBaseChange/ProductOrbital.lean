@@ -35,6 +35,15 @@ def chainNorm : ∀ m : ℕ, (Fin (m+1) → G) → G
   | 0, δ => δ 0
   | m+1, δ => δ 0 * chainNorm m (Fin.tail δ)
 
+theorem chainNorm_eq_listProd (m : ℕ) (x : Fin (m+1) → G) :
+    chainNorm m x = (List.ofFn x).prod := by
+  induction m with
+  | zero => simp [chainNorm,List.ofFn_succ]
+  | succ m ih =>
+    rw [chainNorm,ih]
+    conv_rhs => rw [List.ofFn_succ]
+    rfl
+
 section PathIntegration
 variable [MeasurableSpace G] [MeasurableMul₂ G] [MeasurableInv G]
 
