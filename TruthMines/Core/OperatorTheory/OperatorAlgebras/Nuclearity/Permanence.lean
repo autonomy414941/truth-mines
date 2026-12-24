@@ -18,9 +18,9 @@ approximation property (`HasCPAP` / `HasUCPAP`):
 - **Finite direct sums**: `hasCPAP_pi`, `hasUCPAP_pi`, `hasCPAP_prod`, `hasUCPAP_prod`, and
   `hasUCPAP_pi_matrix` (every finite direct sum of matrix algebras).
 - **Commutative C*-algebras** (Brown–Ozawa Proposition 2.4.2): `hasUCPAP_continuousMap` for every
-  compact Hausdorff space `X` (via `PartitionOfUnity.exists_isSubordinate`), and
-  `hasUCPAP_of_commCStarAlgebra` for every unital commutative C*-algebra `A` (via Mathlib's
-  `gelfandStarTransform`).
+  compact Hausdorff space `X` (derived from `hasCPAP_continuousMap_of_hasCPAP` and
+  `CStarMatrix.toOneByOne`), and `hasUCPAP_of_commCStarAlgebra` for every unital commutative
+  C*-algebra `A` (via Mathlib's `gelfandStarTransform`).
 - **Matrix amplifications**: `hasCPAP_matrix_amplification` (`M_k(A)` inherits CPAP from `A`).
 - **Directed unions / AF-type inductive limits**: `hasCPAP_of_dense_directed_union` (any unital
   C*-algebra containing a dense directed union of closed unital `*`-subalgebras with CPAP has
@@ -425,190 +425,6 @@ theorem hasCPAP_prod {A B : Type*}
 
 end FiniteDirectSums
 
-section Commutative
-
-/-- For any compact Hausdorff space `X` and `C(X, ℂ)` with its C*-order, nonnegative real-valued
-continuous functions are nonnegative in `C(X, ℂ)`. -/
-private theorem continuousMap_ofReal_nonneg {X : Type*} [TopologicalSpace X] [CompactSpace X]
-    [PartialOrder C(X, ℂ)] [StarOrderedRing C(X, ℂ)]
-    (h : X → ℝ) (hcont : Continuous h) (hnn : ∀ x, 0 ≤ h x) :
-    0 ≤ (⟨fun x => (h x : ℂ), Complex.continuous_ofReal.comp hcont⟩ : C(X, ℂ)) := by
-  let g : C(X, ℂ) := ⟨fun x => (Real.sqrt (h x) : ℂ),
-    Complex.continuous_ofReal.comp (Real.continuous_sqrt.comp hcont)⟩
-  have heq : (⟨fun x => (h x : ℂ), Complex.continuous_ofReal.comp hcont⟩ : C(X, ℂ)) =
-      star g * g := by
-    ext x
-    change (h x : ℂ) = star (Real.sqrt (h x) : ℂ) * (Real.sqrt (h x) : ℂ)
-    rw [Complex.star_def, Complex.conj_ofReal, ← Complex.ofReal_mul, Real.mul_self_sqrt (hnn x)]
-  rw [heq]
-  exact star_mul_self_nonneg g
-
-/-- **Commutative C*-algebras have CPAP** (Brown–Ozawa Proposition 2.4.2): for every compact
-Hausdorff space `X`, `C(X, ℂ)` satisfies `HasUCPAP`, proved using a continuous partition of unity
-subordinate to a finite open cover. -/
-theorem hasUCPAP_continuousMap (X : Type*) [TopologicalSpace X] [CompactSpace X] [T2Space X]
-    [PartialOrder C(X, ℂ)] [StarOrderedRing C(X, ℂ)] :
-    HasUCPAP C(X, ℂ) := by
-  classical
-  intro F ε hε
-  by_cases hX : IsEmpty X
-  · have : Subsingleton C(X, ℂ) :=
-      ⟨fun f g => ContinuousMap.ext fun x => hX.elim x⟩
-    have : Subsingleton (CStarMatrix (Fin 0) (Fin 0) ℂ) :=
-      ⟨fun M N => CStarMatrix.ext fun i _ => i.elim0⟩
-    refine ⟨0, cpZero _ _, cpZero _ _, Subsingleton.elim _ _, Subsingleton.elim _ _, ?_⟩
-    intro f _; rw [Subsingleton.elim (cpZero _ _ _ - f) 0, norm_zero]; exact hε
-  have : Nonempty X := not_isEmpty_iff.mp hX
-  let U : X → Set X := fun x => {y : X | ∀ f ∈ F, ‖f y - f x‖ < ε / 2}
-  have hU_open : ∀ x : X, IsOpen (U x) := fun x => by
-    have : U x = ⋂ f ∈ F, {y : X | ‖f y - f x‖ < ε / 2} := by ext y; simp [U]
-    rw [this]
-    exact isOpen_biInter_finset fun f _ =>
-      isOpen_lt ((f.continuous.sub continuous_const).norm) continuous_const
-  have hU_mem : ∀ x : X, x ∈ U x := fun x f _ => by
-    simp only [sub_self, norm_zero]; positivity
-  obtain ⟨t, ht_cov⟩ := isCompact_univ.elim_finite_subcover U hU_open
-    (fun x _ => Set.mem_iUnion.mpr ⟨x, hU_mem x⟩)
-  let n : ℕ := t.card
-  let e : Fin n ≃ t := (Fintype.equivFinOfCardEq (Fintype.card_coe t)).symm
-  have hcov : (Set.univ : Set X) ⊆ ⋃ i : Fin n, U (e i).1 := by
-    intro y hy
-    obtain ⟨x, hxt, hyx⟩ := Set.mem_iUnion₂.mp (ht_cov hy)
-    exact Set.mem_iUnion.mpr ⟨e.symm ⟨x, hxt⟩, by simpa using hyx⟩
-  obtain ⟨ρ, hρ_sub⟩ := PartitionOfUnity.exists_isSubordinate isClosed_univ
-    (fun i : Fin n => U (e i).1) (fun i => hU_open (e i).1) hcov
-  let φ_hom : C(X, ℂ) →⋆ₐ[ℂ] CStarMatrix (Fin n) (Fin n) ℂ :=
-    { toFun := fun f => CStarMatrix.ofMatrix (Matrix.diagonal fun i => f (e i).1)
-      map_one' := by
-        ext i j
-        change Matrix.diagonal (fun _ => (1 : ℂ)) i j = (1 : CStarMatrix (Fin n) (Fin n) ℂ) i j
-        simp [Matrix.diagonal_apply, CStarMatrix.one_apply]
-      map_mul' := fun f g => by
-        ext i j
-        change Matrix.diagonal (fun k => f (e k).1 * g (e k).1) i j =
-          ∑ k : Fin n, Matrix.diagonal (fun l => f (e l).1) i k *
-            Matrix.diagonal (fun l => g (e l).1) k j
-        rw [Finset.sum_eq_single i]
-        · simp [Matrix.diagonal_apply]
-        · intro k _ hk; simp [Matrix.diagonal_apply, Ne.symm hk]
-        · intro h; exact absurd (Finset.mem_univ i) h
-      map_zero' := by ext i j; simp
-      map_add' := fun f g => by
-        ext i j; by_cases hij : i = j <;> simp [hij]
-      commutes' := fun c => by
-        ext i j
-        change Matrix.diagonal (fun _ => c) i j =
-          (algebraMap ℂ (CStarMatrix (Fin n) (Fin n) ℂ) c) i j
-        simp [Matrix.diagonal_apply, CStarMatrix.algebraMap_apply]
-      map_star' := fun f => by
-        ext i j
-        change Matrix.diagonal (fun k => star (f (e k).1)) i j =
-          star (Matrix.diagonal (fun k => f (e k).1) j i)
-        simp [Matrix.diagonal_apply]
-        by_cases hij : i = j
-        · subst hij; simp
-        · simp [hij, Ne.symm hij] }
-  let hfun : Fin n → C(X, ℂ) := fun i =>
-    ⟨fun y => (ρ i y : ℂ), Complex.continuous_ofReal.comp (ρ i).continuous⟩
-  have hh_nonneg : ∀ i : Fin n, 0 ≤ hfun i := fun i =>
-    continuousMap_ofReal_nonneg (ρ i) (ρ i).continuous (ρ.nonneg i)
-  let ψ_fin : Fin n → CStarMatrix (Fin n) (Fin n) ℂ →CP C(X, ℂ) := fun i =>
-    cpRankOne (diagState i) (hh_nonneg i)
-  let ψlin : CStarMatrix (Fin n) (Fin n) ℂ →ₗ[ℂ] C(X, ℂ) :=
-    ∑ i : Fin n, (ψ_fin i).toLinearMap
-  let ψ : CStarMatrix (Fin n) (Fin n) ℂ →CP C(X, ℂ) :=
-    { toLinearMap := ψlin
-      map_cstarMatrix_nonneg' := fun k M hM => by
-        have hsum : M.map ψlin = ∑ i : Fin n, M.map (ψ_fin i).toLinearMap := by
-          ext p q y
-          change (∑ i : Fin n, (ψ_fin i).toLinearMap) (M p q) y =
-            (∑ i : Fin n, M.map (ψ_fin i).toLinearMap) p q y
-          rw [LinearMap.sum_apply]
-          have hev_mat : ∀ (s : Finset (Fin n)),
-              (∑ i ∈ s, ψ_fin i (M p q)) y = (∑ i ∈ s, M.map (ψ_fin i).toLinearMap) p q y := by
-            intro s
-            induction s using Finset.cons_induction with
-            | empty => rfl
-            | cons a s ha ih =>
-              rw [Finset.sum_cons, Finset.sum_cons, ContinuousMap.add_apply, ih]
-              rfl
-          exact hev_mat Finset.univ
-        rw [hsum]
-        exact Finset.sum_nonneg fun i _ => (ψ_fin i).map_cstarMatrix_nonneg' k M hM }
-  have hψ_apply : ∀ (M : CStarMatrix (Fin n) (Fin n) ℂ) (y : X),
-      ψ M y = ∑ i : Fin n, (ρ i y : ℂ) * M i i := by
-    intro M y
-    change (∑ i : Fin n, (ψ_fin i).toLinearMap) M y = _
-    rw [LinearMap.sum_apply]
-    have hsum_ev : (∑ i : Fin n, (ψ_fin i).toLinearMap M) y = ∑ i : Fin n, ψ_fin i M y := by
-      induction (Finset.univ : Finset (Fin n)) using Finset.cons_induction with
-      | empty => rfl
-      | cons a s ha ih =>
-        rw [Finset.sum_cons, Finset.sum_cons, ContinuousMap.add_apply, ih]
-        rfl
-    rw [hsum_ev]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    change M i i * (ρ i y : ℂ) = (ρ i y : ℂ) * M i i
-    ring
-  have hψ_ucp : IsUCP ψ := by
-    ext y
-    rw [hψ_apply]
-    have hsum1 : ∑ i : Fin n, ρ i y = 1 := by
-      rw [← finsum_eq_sum_of_fintype]
-      exact ρ.sum_eq_one (Set.mem_univ y)
-    simp only [CStarMatrix.one_apply_eq, mul_one]
-    change (∑ i : Fin n, (ρ i y : ℂ)) = 1
-    exact_mod_cast hsum1
-  refine ⟨n, cpOfStarAlgHom φ_hom, ψ, IsUCP.ofStarAlgHom _, hψ_ucp, fun f hf => ?_⟩
-  have hle : ‖ψ (cpOfStarAlgHom φ_hom f) - f‖ ≤ ε / 2 := by
-    rw [ContinuousMap.norm_le _ (by positivity)]
-    intro y
-    rw [ContinuousMap.sub_apply, hψ_apply]
-    have hsum1 : ∑ i : Fin n, ρ i y = 1 := by
-      rw [← finsum_eq_sum_of_fintype]
-      exact ρ.sum_eq_one (Set.mem_univ y)
-    have hrew : (∑ i : Fin n, (ρ i y : ℂ) * φ_hom f i i) - f y =
-        ∑ i : Fin n, (ρ i y : ℂ) * (f (e i).1 - f y) := by
-      have hdiag : ∀ i : Fin n, φ_hom f i i = f (e i).1 := fun i => by
-        simp [φ_hom]
-      simp_rw [hdiag, mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul]
-      have hsum1c : ∑ i : Fin n, (ρ i y : ℂ) = 1 := by exact_mod_cast hsum1
-      rw [hsum1c, one_mul]
-    change ‖(∑ i : Fin n, (ρ i y : ℂ) * φ_hom f i i) - f y‖ ≤ ε / 2
-    rw [hrew]
-    calc ‖∑ i : Fin n, (ρ i y : ℂ) * (f (e i).1 - f y)‖
-        ≤ ∑ i : Fin n, ‖(ρ i y : ℂ) * (f (e i).1 - f y)‖ := norm_sum_le _ _
-      _ = ∑ i : Fin n, ρ i y * ‖f (e i).1 - f y‖ := by
-          refine Finset.sum_congr rfl fun i _ => ?_
-          rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (ρ.nonneg i y)]
-      _ ≤ ∑ i : Fin n, ρ i y * (ε / 2) := by
-          refine Finset.sum_le_sum fun i _ => ?_
-          by_cases hpos : ρ i y = 0
-          · simp [hpos]
-          · have hmem : y ∈ U (e i).1 := hρ_sub i (subset_tsupport _ (Function.mem_support.mpr hpos))
-            have hlt : ‖f y - f (e i).1‖ < ε / 2 := hmem f hf
-            rw [norm_sub_rev] at hlt
-            exact mul_le_mul_of_nonneg_left hlt.le (ρ.nonneg i y)
-      _ = (∑ i : Fin n, ρ i y) * (ε / 2) := (Finset.sum_mul _ _ _).symm
-      _ = ε / 2 := by rw [hsum1, one_mul]
-  linarith
-
-/-- Every unital commutative C*-algebra satisfies `HasUCPAP`, via Gelfand duality
-(`gelfandStarTransform`) and `hasUCPAP_continuousMap`. -/
-theorem hasUCPAP_of_commCStarAlgebra (A : Type*) [CommCStarAlgebra A]
-    [PartialOrder A] [StarOrderedRing A] : HasUCPAP A := by
-  let : PartialOrder C(WeakDual.characterSpace ℂ A, ℂ) := CStarAlgebra.spectralOrder _
-  let : StarOrderedRing C(WeakDual.characterSpace ℂ A, ℂ) := CStarAlgebra.spectralOrderedRing _
-  exact hasUCPAP_of_starAlgEquiv (gelfandStarTransform A).symm
-    (hasUCPAP_continuousMap (WeakDual.characterSpace ℂ A))
-
-/-- Every unital commutative C*-algebra satisfies `HasCPAP`. -/
-theorem hasCPAP_of_commCStarAlgebra (A : Type*) [CommCStarAlgebra A]
-    [PartialOrder A] [StarOrderedRing A] : HasCPAP A :=
-  (hasUCPAP_of_commCStarAlgebra A).hasCPAP
-
-end Commutative
-
 section MatrixAmplification
 
 /-- Matrix amplification preserves `HasCPAP`: if `A` has CPAP, then `M_k(A)` has CPAP for every
@@ -915,5 +731,33 @@ theorem hasCPAP_continuousMap_of_hasCPAP (X : Type*) [TopologicalSpace X] [Compa
   linarith
 
 end ContinuousMapAlgebra
+
+section Commutative
+
+/-- **Commutative C*-algebras have CPAP** (Brown–Ozawa Proposition 2.4.2): for every compact
+Hausdorff space `X`, `C(X, ℂ)` satisfies `HasUCPAP`, deduced from
+`hasCPAP_continuousMap_of_hasCPAP` and `ℂ ≃⋆ₐ[ℂ] M₁(ℂ)` (`CStarMatrix.toOneByOne`). -/
+theorem hasUCPAP_continuousMap (X : Type*) [TopologicalSpace X] [CompactSpace X] [T2Space X]
+    [PartialOrder C(X, ℂ)] [StarOrderedRing C(X, ℂ)] :
+    HasUCPAP C(X, ℂ) :=
+  hasCPAP_iff_hasUCPAP.mp <|
+    hasCPAP_continuousMap_of_hasCPAP X
+      (hasCPAP_of_starAlgEquiv (CStarMatrix.toOneByOne (Fin 1) ℂ ℂ).symm (hasCPAP_matrix 1))
+
+/-- Every unital commutative C*-algebra satisfies `HasUCPAP`, via Mathlib's Gelfand transform
+`gelfandStarTransform`. -/
+theorem hasUCPAP_of_commCStarAlgebra (A : Type*) [CommCStarAlgebra A]
+    [PartialOrder A] [StarOrderedRing A] : HasUCPAP A := by
+  let : PartialOrder C(WeakDual.characterSpace ℂ A, ℂ) := CStarAlgebra.spectralOrder _
+  let : StarOrderedRing C(WeakDual.characterSpace ℂ A, ℂ) := CStarAlgebra.spectralOrderedRing _
+  exact hasUCPAP_of_starAlgEquiv (gelfandStarTransform A).symm
+    (hasUCPAP_continuousMap (WeakDual.characterSpace ℂ A))
+
+/-- Every unital commutative C*-algebra satisfies `HasCPAP`. -/
+theorem hasCPAP_of_commCStarAlgebra (A : Type*) [CommCStarAlgebra A]
+    [PartialOrder A] [StarOrderedRing A] : HasCPAP A :=
+  (hasUCPAP_of_commCStarAlgebra A).hasCPAP
+
+end Commutative
 
 end TruthMines.Core.OperatorTheory.OperatorAlgebras.Nuclearity

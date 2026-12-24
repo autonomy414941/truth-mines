@@ -876,29 +876,17 @@ theorem norm_sqrt_one_sub_mul_le (π : B →⋆ₐ[ℂ] Q) (x : B) {δ : ℝ} (h
     linarith
   have hstep1 : star (s * x * s) * (s * x * s) ≤ s * a * s := by
     rw [← sub_nonneg]
-    obtain ⟨c, hc⟩ := CStarAlgebra.nonneg_iff_eq_star_mul_self.mp he0
-    have heq : s * a * s - star (s * x * s) * (s * x * s) =
-        star (c * x * s) * (c * x * s) := by
+    have heq : s * a * s - star (s * x * s) * (s * x * s) = star (x * s) * (e : B) * (x * s) := by
       simp only [a, star_mul, hs_sa, mul_assoc]
       calc s * (star x * (x * s)) - s * (star x * (s * (s * (x * s))))
           = s * (star x * (x * s)) - s * (star x * ((1 - (e : B)) * (x * s))) := by
             rw [← mul_assoc s s, hs_sq]
         _ = s * (star x * ((e : B) * (x * s))) := by noncomm_ring
-        _ = s * (star x * (star c * (c * (x * s)))) := by
-          rw [hc]
-          exact congrArg (fun t => s * (star x * t)) (mul_assoc _ _ _)
     rw [heq]
-    exact star_mul_self_nonneg _
+    exact star_left_conjugate_nonneg (show (0 : B) ≤ (e : B) from he0) (x * s)
   have hstep2 : s * a * s ≤ M • (1 : B) + s * ((j₀ : B) * (j₀ : B)) * s := by
-    have hconj : s * a * s ≤ s * (M • (1 : B) + (j₀ : B) * (j₀ : B)) * s := by
-      rw [← sub_nonneg]
-      obtain ⟨d, hd⟩ := CStarAlgebra.nonneg_iff_eq_star_mul_self.mp (sub_nonneg.mpr ha_le)
-      have heq : s * (M • (1 : B) + (j₀ : B) * (j₀ : B)) * s - s * a * s =
-          star (d * s) * (d * s) := by
-        rw [← sub_mul, ← mul_sub, hd, star_mul, hs_sa]
-        noncomm_ring
-      rw [heq]
-      exact star_mul_self_nonneg _
+    have hconj : s * a * s ≤ s * (M • (1 : B) + (j₀ : B) * (j₀ : B)) * s :=
+      (show IsSelfAdjoint s from hs_sa).conjugate_le_conjugate ha_le
     have hMss : s * (M • (1 : B)) * s ≤ M • (1 : B) := by
       rw [mul_smul_comm, smul_mul_assoc, mul_one, hs_sq]
       rw [← sub_nonneg, ← smul_sub, sub_sub_cancel]

@@ -8,7 +8,7 @@ public import TruthMines.Core.OperatorTheory.OperatorAlgebras.Nuclearity.Quasice
 # The Choi–Effros Lifting Theorem
 
 This module proves the Choi–Effros lifting theorem (Choi–Effros 1976, Theorem 3.10;
-Arveson 1977, Theorem 6; Brown–Ozawa, Theorem C.3) for separable unital C*-algebras with the
+Arveson 1977, Theorem 6; Brown–Ozawa, Lemma C.2 & Theorem C.3) for separable unital C*-algebras with the
 completely positive approximation property (`HasCPAP`), with respect to any surjective unital
 `*`-homomorphism `π : B →⋆ₐ[ℂ] Q` between unital C*-algebras.
 
@@ -354,17 +354,9 @@ theorem choi_effros_lift_matrix_ucp {n : ℕ} (π : B →⋆ₐ[ℂ] Q) (hπ : F
   let h : B := d + rpos
   have hh_ge_one : (1 : B) ≤ h :=
     sub_le_iff_le_add'.mp (CFC.le_posPart hr_sa)
-  have hh_spec : ∀ t ∈ spectrum ℝ h, 1 ≤ t := fun t ht => by
-    have hmem : t - 1 ∈ spectrum ℝ (h - 1) := by
-      rw [spectrum.mem_iff] at ht ⊢
-      have heq : algebraMap ℝ B (t - 1) - (h - 1) = algebraMap ℝ B t - h := by
-        simp only [Algebra.algebraMap_eq_smul_one, sub_smul, one_smul]
-        abel
-      rwa [heq]
-    have hnn := (StarOrderedRing.nonneg_iff_spectrum_nonneg (R := ℝ) (h - 1) (sub_nonneg.mpr hh_ge_one).isSelfAdjoint).mp
-      (sub_nonneg.mpr hh_ge_one) (t - 1) hmem
-    linarith
   have hh0 : 0 ≤ h := zero_le_one.trans hh_ge_one
+  have hh_spec : ∀ t ∈ spectrum ℝ h, 1 ≤ t :=
+    (CFC.one_le_iff h hh0.isSelfAdjoint).mp hh_ge_one
   let f : ℝ → ℝ := posNormalize
   have hf_cont : Continuous f := continuous_posNormalize
   let c : B := cfc f h
@@ -374,23 +366,11 @@ theorem choi_effros_lift_matrix_ucp {n : ℕ} (π : B →⋆ₐ[ℂ] Q) (hπ : F
     rcases subsingleton_or_nontrivial Q with _ | _
     · exact Subsingleton.elim _ _
     change π (cfc f h) = 1
-    rw [π.map_cfc f h (hf := hf_cont.continuousOn) (ha := hh0.isSelfAdjoint) (hφa := by rw [hπh]; exact IsSelfAdjoint.one Q), hπh]
-    have hcongr : cfc f (1 : Q) = cfc (fun _ : ℝ => (1 : ℝ)) (1 : Q) :=
-      cfc_congr fun t ht => by
-        have ht1 : t = 1 := by
-          rw [spectrum.mem_iff] at ht
-          by_contra hne
-          apply ht
-          rw [show algebraMap ℝ Q t - 1 = algebraMap ℝ Q (t - 1) by rw [map_sub, map_one]]
-          exact (isUnit_iff_ne_zero.mpr (sub_ne_zero.mpr hne)).map (algebraMap ℝ Q)
-        simp [f, posNormalize, ht1]
-    rw [hcongr, cfc_const_one ℝ (1 : Q)]
-  have hc_rpos_nonneg : 0 ≤ star c * rpos * c := by
-    obtain ⟨s, hs⟩ := CStarAlgebra.nonneg_iff_eq_star_mul_self.mp hrpos0
-    have heq : star c * rpos * c = star (s * c) * (s * c) := by
-      rw [hs, star_mul]; noncomm_ring
-    rw [heq]
-    exact star_mul_self_nonneg _
+    rw [π.map_cfc f h (hf := hf_cont.continuousOn) (ha := hh0.isSelfAdjoint)
+      (hφa := by rw [hπh]; exact IsSelfAdjoint.one Q), hπh, cfc_apply_one]
+    simp [f, posNormalize]
+  have hc_rpos_nonneg : 0 ≤ star c * rpos * c :=
+    star_left_conjugate_nonneg hrpos0 c
   let θ₁ : CStarMatrix (Fin (n + 1)) (Fin (n + 1)) ℂ →CP B :=
     cpAdd (cpConj c θ₀) (cpRankOne (normTraceState n) hc_rpos_nonneg)
   refine ⟨θ₁, ?_, fun M => ?_⟩
@@ -427,7 +407,7 @@ variable {A B Q : Type*}
   [CStarAlgebra B] [PartialOrder B] [StarOrderedRing B]
   [CStarAlgebra Q] [PartialOrder Q] [StarOrderedRing Q]
 
-/-- Arveson's telescopic lifting engine (Arveson 1977, Theorem 6): for a separable unital
+/-- Arveson's telescopic lifting engine (Arveson 1977, Theorem 6; Brown–Ozawa, Lemma C.2): for a separable unital
 C*-algebra `A` and a surjective unital `*`-homomorphism `π : B →⋆ₐ[ℂ] Q`, any CPC map `φ : A →CP Q`
 in the pointwise-norm closure of CPC-liftable (resp. UCP-liftable) maps admits a global CPC (resp.
 UCP) lift `Φ : A →CP B` with `π (Φ a) = φ a` for all `a : A`. -/
@@ -534,26 +514,18 @@ private theorem choi_effros_lift_of_approx
       rcases subsingleton_or_nontrivial Q with _ | _
       · exact Subsingleton.elim _ _
       change π (cfc g1 (e : B)) = 1
-      rw [π.map_cfc g1 (e : B) (ha := he0B.isSelfAdjoint) (hφa := by rw [show π (e : B) = 0 from e.2]; exact IsSelfAdjoint.zero Q), show π (e : B) = 0 from e.2]
-      have hcongr : cfc g1 (0 : Q) = cfc (fun _ : ℝ => (1 : ℝ)) (0 : Q) :=
-        cfc_congr fun u hu => by
-          have : u = 0 := by
-            rw [spectrum.zero_eq] at hu
-            exact Set.mem_singleton_iff.mp hu
-          simp [g1, this]
-      rw [hcongr, cfc_const_one ℝ (0 : Q)]
+      rw [π.map_cfc g1 (e : B) (ha := he0B.isSelfAdjoint)
+        (hφa := by rw [show π (e : B) = 0 from e.2]; exact IsSelfAdjoint.zero Q),
+        show π (e : B) = 0 from e.2, cfc_apply_zero]
+      simp [g1]
     have hπt : π t = 0 := by
       rcases subsingleton_or_nontrivial Q with _ | _
       · exact Subsingleton.elim _ _
       change π (cfc g2 (e : B)) = 0
-      rw [π.map_cfc g2 (e : B) (ha := he0B.isSelfAdjoint) (hφa := by rw [show π (e : B) = 0 from e.2]; exact IsSelfAdjoint.zero Q), show π (e : B) = 0 from e.2]
-      have hcongr : cfc g2 (0 : Q) = cfc (fun _ : ℝ => (0 : ℝ)) (0 : Q) :=
-        cfc_congr fun u hu => by
-          have : u = 0 := by
-            rw [spectrum.zero_eq] at hu
-            exact Set.mem_singleton_iff.mp hu
-          simp [g2, this]
-      rw [hcongr, cfc_const_zero]
+      rw [π.map_cfc g2 (e : B) (ha := he0B.isSelfAdjoint)
+        (hφa := by rw [show π (e : B) = 0 from e.2]; exact IsSelfAdjoint.zero Q),
+        show π (e : B) = 0 from e.2, cfc_apply_zero]
+      simp [g2]
     let ρnext : A →CP B := cpAdd (cpConj s (ψ (m + 1))) (cpConj t ρm)
     have hρnext_prop : if unital then IsUCP ρnext else IsCPC ρnext := by
       cases hu : unital
@@ -561,18 +533,10 @@ private theorem choi_effros_lift_of_approx
         have h1 : ψ (m + 1) 1 ≤ 1 := (isCPC_iff_map_one_le_one _).mp (by have h := hψ_prop (m + 1); rw [hu] at h; exact h)
         have h2 : ρm 1 ≤ 1 := (isCPC_iff_map_one_le_one _).mp (by have h := hρm_prop; rw [hu] at h; exact h)
         change star s * ψ (m + 1) 1 * s + star t * ρm 1 * t ≤ 1
-        have hle1 : star s * ψ (m + 1) 1 * s ≤ star s * (1 : B) * s := by
-          rw [← sub_nonneg]
-          obtain ⟨c, hc⟩ := CStarAlgebra.nonneg_iff_eq_star_mul_self.mp (sub_nonneg.mpr h1)
-          rw [show star s * 1 * s - star s * ψ (m + 1) 1 * s = star (c * s) * (c * s) by
-            rw [← sub_mul, ← mul_sub, hc, star_mul]; noncomm_ring]
-          exact star_mul_self_nonneg _
-        have hle2 : star t * ρm 1 * t ≤ star t * (1 : B) * t := by
-          rw [← sub_nonneg]
-          obtain ⟨c, hc⟩ := CStarAlgebra.nonneg_iff_eq_star_mul_self.mp (sub_nonneg.mpr h2)
-          rw [show star t * 1 * t - star t * ρm 1 * t = star (c * t) * (c * t) by
-            rw [← sub_mul, ← mul_sub, hc, star_mul]; noncomm_ring]
-          exact star_mul_self_nonneg _
+        have hle1 : star s * ψ (m + 1) 1 * s ≤ star s * (1 : B) * s :=
+          star_left_conjugate_le_conjugate h1 s
+        have hle2 : star t * ρm 1 * t ≤ star t * (1 : B) * t :=
+          star_left_conjugate_le_conjugate h2 t
         calc star s * ψ (m + 1) 1 * s + star t * ρm 1 * t
             ≤ star s * 1 * s + star t * 1 * t := add_le_add hle1 hle2
           _ = s * s + t * t := by rw [hs_sa, ht_sa, mul_one, mul_one]

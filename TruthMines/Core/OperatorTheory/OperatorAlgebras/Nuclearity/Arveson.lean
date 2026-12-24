@@ -63,11 +63,6 @@ namespace OperatorSystem
 
 variable {A : Type*} [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
 
-instance : SetLike (OperatorSystem A) A where
-  coe S := S.toSubmodule
-  coe_injective S T h := by
-    cases S; cases T; congr; exact SetLike.coe_injective h
-
 theorem one_mem (S : OperatorSystem A) : (1 : A) ∈ S.toSubmodule := S.one_mem'
 
 theorem star_mem (S : OperatorSystem A) {a : A} (ha : a ∈ S.toSubmodule) :
@@ -757,24 +752,7 @@ theorem arveson_extension (S : OperatorSystem A)
       have h1 := ClusterPt.map hclust hcontK.continuousAt Filter.tendsto_map
       rw [Filter.map_map] at h1
       exact h1
-    have ht : Filter.map (fun F => f (g F)) Filter.atTop ≤ 𝓝 0 := by
-      have : (fun F => f (g F)) =ᶠ[Filter.atTop] fun _ => (0 : ℂ) := hev
-      exact tendsto_const_nhds.congr' (this.mono fun _ h => h.symm)
-    by_contra hne
-    have hdisj : Metric.ball (f B) (‖f B‖ / 2) ∩ Metric.ball (0 : ℂ) (‖f B‖ / 2) = ∅ := by
-      ext z
-      simp only [Set.mem_inter_iff, Metric.mem_ball, Set.mem_empty_iff_false, iff_false, not_and]
-      intro h1 h2
-      have := dist_triangle (f B) z 0
-      rw [dist_zero_right, dist_comm (f B) z] at this
-      linarith
-    have hmem1 : Metric.ball (f B) (‖f B‖ / 2) ∈ 𝓝 (f B) :=
-      Metric.ball_mem_nhds _ (by positivity)
-    have hmem2 : Metric.ball (0 : ℂ) (‖f B‖ / 2) ∈ Filter.map (fun F => f (g F)) Filter.atTop :=
-      ht (Metric.ball_mem_nhds _ (by positivity))
-    have hne_inter := hmap.neBot.nonempty_of_mem (Filter.inter_mem_inf hmem1 hmem2)
-    rw [hdisj] at hne_inter
-    exact Set.not_nonempty_empty hne_inter
+    exact isClosed_singleton.mem_of_mapClusterPt hmap hev
   have hB_add_r : ∀ a x y₁ y₂, B (a, x, y₁ + y₂) = B (a, x, y₁) + B (a, x, y₂) := fun a x y₁ y₂ =>
     sub_eq_zero.mp <| hB_eq_zero_of_ev
       ((continuous_apply _).sub ((continuous_apply _).add (continuous_apply _)))

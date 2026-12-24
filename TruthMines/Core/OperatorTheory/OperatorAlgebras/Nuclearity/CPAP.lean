@@ -6,6 +6,7 @@ public import Mathlib.Analysis.CStarAlgebra.CStarMatrix
 public import Mathlib.Analysis.CStarAlgebra.Hom
 public import Mathlib.Analysis.InnerProductSpace.GramMatrix
 public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Data.Matrix.Composition
 public import TruthMines.Core.OperatorTheory.OperatorAlgebras.CStarGNS.CompletePositivity
 public import TruthMines.Core.OperatorTheory.OperatorAlgebras.CStarGNS.Representation
 public import TruthMines.Core.OperatorTheory.OperatorAlgebras.CStarGNS.States
@@ -27,8 +28,9 @@ This module builds directly on Mathlib's `CompletelyPositiveMap` (`A →CP B`), 
   (`cpNorm_apply_le_norm_one_mul`), via `universalGNSRep` and Stinespring's bound.
 - Completely positive contractive (`IsCPC`) and unital completely positive (`IsUCP`) predicates,
   with `isCPC_iff_norm_one_le_one` and `isCPC_iff_map_one_le_one`.
-- Nested matrix `*`-isomorphism (`cstarMatrixNestedEquiv`, generalizing the complex-matrix
-  `cstarBlockStarAlgEquiv` in `InformationTheory.Quantum.ChoiKraus` to arbitrary C*-algebra entries)
+- Nested matrix `*`-isomorphism (`cstarMatrixNestedEquiv`, generalizing the entries of
+  `cstarBlockStarAlgEquiv` in `InformationTheory.Quantum.ChoiKraus` to arbitrary C*-algebras while
+  specializing the index types to `Fin m` and `Fin k`)
   and matrix amplification
   (`cpMapMatrix k φ : CStarMatrix (Fin k) (Fin k) A →CP CStarMatrix (Fin k) (Fin k) B`),
   with `IsCPC.mapMatrix`.
@@ -131,8 +133,11 @@ theorem cstarMatrix_complex_nonneg_iff {k : ℕ} (M : CStarMatrix (Fin k) (Fin k
     ring
   rw [heq]
 
-/-- Compose a `CompletelyPositiveMap` with a unital `*`-representation into bounded Hilbert-space
-operators. -/
+
+
+/-- Compose a `CompletelyPositiveMap` with a unital `*`-representation into `H →L[ℂ] H`
+(kept separate from `cpComp (cpOfStarAlgHom π) φ` because `universalGNSRep` uses
+`ContinuousLinearMap.semiring`/`instStarId` rather than `CStarAlgebra`'s projected instances). -/
 def cpCompRep {A B H : Type*}
     [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
     [CStarAlgebra B] [PartialOrder B] [StarOrderedRing B]
@@ -449,34 +454,16 @@ section MatrixAPI
 def cstarMatrixNestedEquiv (m k : ℕ) (A : Type*)
     [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A] :
     CStarMatrix (Fin m) (Fin m) (CStarMatrix (Fin k) (Fin k) A) ≃⋆ₐ[ℂ]
-      CStarMatrix (Fin m × Fin k) (Fin m × Fin k) A where
-  toFun M := CStarMatrix.ofMatrix fun p q => M p.1 q.1 p.2 q.2
-  invFun N := CStarMatrix.ofMatrix fun i j => CStarMatrix.ofMatrix fun r s => N (i, r) (j, s)
-  left_inv M := by ext i j r s; rfl
-  right_inv N := by ext ⟨i, r⟩ ⟨j, s⟩; rfl
-  map_mul' M N := by
-    refine CStarMatrix.ext fun ⟨i, r⟩ ⟨j, s⟩ => ?_
-    have hlhs : (CStarMatrix.ofMatrix fun p q : Fin m × Fin k => (M * N) p.1 q.1 p.2 q.2)
-        (i, r) (j, s) = ∑ l : Fin m, ∑ t : Fin k, M i l r t * N l j t s := by
-      have h1 : (CStarMatrix.ofMatrixRingEquiv (n := Fin k) (A := A)).symm
-            (∑ l : Fin m, M i l * N l j) =
-          ∑ l : Fin m, (CStarMatrix.ofMatrixRingEquiv (n := Fin k) (A := A)).symm
-            (M i l * N l j) := map_sum _ _ _
-      have h2 := congr_fun (congr_fun h1 r) s
-      rw [Matrix.sum_apply] at h2
-      have hmul : (M * N) i j = ∑ l : Fin m, M i l * N l j := CStarMatrix.mul_apply
-      change ((CStarMatrix.ofMatrixRingEquiv (n := Fin k) (A := A)).symm ((M * N) i j)) r s = _
-      rw [hmul]
-      exact h2.trans (Finset.sum_congr rfl fun l _ => CStarMatrix.mul_apply)
-    have hrhs : ((CStarMatrix.ofMatrix fun p q : Fin m × Fin k => M p.1 q.1 p.2 q.2) *
-        (CStarMatrix.ofMatrix fun p q : Fin m × Fin k => N p.1 q.1 p.2 q.2)) (i, r) (j, s) =
-        ∑ l : Fin m, ∑ t : Fin k, M i l r t * N l j t s := by
-      rw [CStarMatrix.mul_apply, Fintype.sum_prod_type]
-      rfl
-    exact hlhs.trans hrhs.symm
-  map_add' M N := by ext ⟨i, r⟩ ⟨j, s⟩; rfl
-  map_smul' c M := by ext ⟨i, r⟩ ⟨j, s⟩; rfl
-  map_star' M := by ext ⟨i, r⟩ ⟨j, s⟩; rfl
+      CStarMatrix (Fin m × Fin k) (Fin m × Fin k) A :=
+  let e : CStarMatrix (Fin m) (Fin m) (CStarMatrix (Fin k) (Fin k) A) ≃ₐ[ℂ]
+      CStarMatrix (Fin m × Fin k) (Fin m × Fin k) A :=
+    (CStarMatrix.ofMatrixStarAlgEquiv (n := Fin m) (A := CStarMatrix (Fin k) (Fin k) A)).symm.toAlgEquiv.trans <|
+      ((CStarMatrix.ofMatrixStarAlgEquiv (n := Fin k) (A := A)).symm.toAlgEquiv.mapMatrix).trans <|
+        (Matrix.compAlgEquiv (Fin m) (Fin k) A ℂ).trans
+          (CStarMatrix.ofMatrixStarAlgEquiv (n := Fin m × Fin k) (A := A)).toAlgEquiv
+  { e with
+    map_smul' := fun _ _ => by ext ⟨i, r⟩ ⟨j, s⟩; rfl
+    map_star' := fun _ => by ext ⟨i, r⟩ ⟨j, s⟩; rfl }
 
 /-- Matrix amplification `φ^{(k)} : M_k(A) →CP M_k(B)` of a completely positive map `φ : A →CP B`. -/
 def cpMapMatrix (k : ℕ) {A B : Type*}
