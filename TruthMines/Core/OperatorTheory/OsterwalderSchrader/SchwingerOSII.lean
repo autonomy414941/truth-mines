@@ -30,13 +30,31 @@ def CollisionFlat {n : ℕ} (f : Test n) : Prop :=
 
 private abbrev Slots (n : ℕ) := Fin n → Euclidean4
 
-private noncomputable def reflectedSlots (m n : ℕ) : Slots (m+n) →L[ℝ] Slots m :=
+/-- The reflected, reversed left block of an actual Euclidean tuple. -/
+noncomputable def reflectedSlots (m n : ℕ) : (Fin (m+n) → Euclidean4) →L[ℝ] (Fin m → Euclidean4) :=
   ContinuousLinearMap.pi fun i =>
     timeFlip.toContinuousLinearEquiv.toContinuousLinearMap.comp
       (ContinuousLinearMap.proj (Fin.castAdd n i.rev))
 
-private def forwardSlots (m n : ℕ) : Slots (m+n) →L[ℝ] Slots n :=
+/-- The forward right block of an actual Euclidean tuple. -/
+def forwardSlots (m n : ℕ) : (Fin (m+n) → Euclidean4) →L[ℝ] (Fin n → Euclidean4) :=
   ContinuousLinearMap.pi fun j => ContinuousLinearMap.proj (Fin.natAdd m j)
+
+theorem reflectedSlots_norm (m n : ℕ) : ‖reflectedSlots m n‖ ≤ 1 := by
+  apply ContinuousLinearMap.opNorm_le_bound _ zero_le_one
+  intro x
+  rw [one_mul,pi_norm_le_iff_of_nonneg (norm_nonneg x)]
+  intro i
+  change ‖timeFlip (x (Fin.castAdd n i.rev))‖ ≤ ‖x‖
+  rw [LinearIsometryEquiv.norm_map]
+  exact norm_le_pi_norm x _
+
+theorem forwardSlots_norm (m n : ℕ) : ‖forwardSlots m n‖ ≤ 1 := by
+  apply ContinuousLinearMap.opNorm_le_bound _ zero_le_one
+  intro x
+  rw [one_mul,pi_norm_le_iff_of_nonneg (norm_nonneg x)]
+  intro i
+  exact norm_le_pi_norm x (Fin.natAdd m i)
 
 private theorem cut_chambers_disjoint_at_collision {m n : ℕ} {x : Slots (m + n)}
     (hcoll : ∃ i j : Fin (m+n), i ≠ j ∧ x i = x j) :
