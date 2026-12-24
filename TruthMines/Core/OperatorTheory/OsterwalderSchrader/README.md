@@ -553,9 +553,8 @@ and flat collision boundaries.
 first positive angular continuation of the original collision-flat
 scalar Schwinger data from OS II's real-stage assumptions (E0-prime,
 E1 and E2). It realizes the Malgrange–Zerner degenerate tube construction
-(V.1, p. 292, including (5.8)) and the bounded Bochner continuation in the
-positive angular coordinates (V.2, pp. 293–296), with the actual
-quantitative regulator from the reflected Gram data.
+(V.1, p. 292, including (5.8)) in the first positive angular
+coordinates, with the actual quantitative regulator from reflected Gram data.
 
 * [FourierShift](Wightman/EuclideanAnalytic/BochnerTube/FourierShift.lean)
   proves the Gaussian-regulated multidimensional contour shift by
@@ -566,12 +565,14 @@ quantitative regulator from the reflected Gram data.
   constructs the bounded canonical Fourier–Laplace lift over the
   interior of the convex hull of the union of angular bases, preserving
   the exact original real trace, the uniform bound and joint external
-  parameter continuity. The sharp bound is proved by extending the
+  parameter continuity. Its joint Laplace power series uses the same
+  local exponential-margin theorem as the existing entire Whittaker
+  transform. The sharp bound is proved by extending the
   reciprocal of the seed minus a putative out-of-range value and using
   the identity theorem; it is not assumed on the hull.
 * [AngularEnvelope](Wightman/EuclideanAnalytic/BochnerTube/AngularEnvelope.lean)
-  proves the exact degenerate coordinate-strip envelope and bounded
-  overlapping open cut envelope in principal-log coordinates. For every
+  proves the exact degenerate coordinate-strip envelope in
+  principal-log coordinates. For every
   positive arity the initial physical angle domain is precisely
   `Re zᵢ > 0, ∑ᵢ |arg zᵢ| < π/2`, not merely a neighborhood of zero.
 * [Regulator](Wightman/EuclideanAnalytic/BochnerTube/Regulator.lean) removes

@@ -15,8 +15,6 @@ open TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.TimeTube
 
 namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.BochnerTube
 
-def realPoint {d : ℕ} (x : Fin d → ℝ) : Fin d → ℂ := fun i => (x i : ℂ)
-
 def physicalVertical {d : ℕ} (z : Fin d → ℂ) (t : ℂ) : Fin d → ℂ :=
   (fun i => ((z i).re:ℂ)) + t • fun i => ((z i).im:ℂ)
 
@@ -27,9 +25,9 @@ private theorem vertical_analytic {d : ℕ} (z : Fin d → ℂ) (t : ℂ) :
   exact analyticAt_const.add (X.analyticAt t)
 
 private theorem vertical_real {d : ℕ} (z : Fin d → ℂ) (t : ℝ) :
-    physicalVertical z (t:ℂ) = realPoint (fun i => (z i).re + t*(z i).im) := by
+    physicalVertical z (t:ℂ) = realVectorCutoff (fun i => (z i).re + t*(z i).im) := by
   funext i
-  simp [physicalVertical,realPoint]
+  simp [physicalVertical,realVectorCutoff]
 
 @[simp] private theorem vertical_I {d : ℕ} (z : Fin d → ℂ) : physicalVertical z I = z := by
   funext i
@@ -43,7 +41,7 @@ suffices for the exact identity theorem, also with Hilbert-valued germs. -/
 theorem eq_of_real_along_physical_vertical {d : ℕ} {H : Type*} [NormedAddCommGroup H]
     [NormedSpace ℂ H] [CompleteSpace H] {D : Set (Fin d → ℂ)} (hD : IsOpen D)
     {F G : (Fin d → ℂ) → H} (hF : DifferentiableOn ℂ F D) (hG : DifferentiableOn ℂ G D)
-    (hEq : ∀ x : Fin d → ℝ, realPoint x ∈ D → F (realPoint x) = G (realPoint x))
+    (hEq : ∀ x : Fin d → ℝ, realVectorCutoff x ∈ D → F (realVectorCutoff x) = G (realVectorCutoff x))
     {z : Fin d → ℂ} (hLine : ∀ t ∈ Icc (0:ℝ) 1, physicalVertical z ((t:ℂ)*I) ∈ D) :
     F z = G z := by
   let p := physicalVertical z
@@ -83,7 +81,7 @@ theorem eq_of_real_along_physical_vertical {d : ℕ} {H : Type*} [NormedAddCommG
   have hCl : (0:ℂ) ∈ closure ({t | (F ∘ p) t = (G ∘ p) t} \ {0}) := by
     apply mem_closure_of_tendsto hS
     filter_upwards [hS.eventually_mem (hV.mem_nhds h0V)] with n hn
-    have he : p (s n) = realPoint (fun i => (z i).re + (1/((n:ℝ)+1))*(z i).im) :=
+    have he : p (s n) = realVectorCutoff (fun i => (z i).re + (1/((n:ℝ)+1))*(z i).im) :=
       vertical_real z _
     refine ⟨?_,?_⟩
     · change F (p (s n)) = G (p (s n))
@@ -95,16 +93,12 @@ theorem eq_of_real_along_physical_vertical {d : ℕ} {H : Type*} [NormedAddCommG
     (hGa.analyticOnNhd hVC) isPreconnected_connectedComponentIn h0C hCl hIC
   simpa only [Function.comp_apply,p,vertical_I] using hh
 def rightArgumentDomain {k : ℕ} (A : Set (Fin k → ℝ)) : Set (Fin k → ℂ) :=
-  {z | (∀ i, 0 < (z i).re) ∧ (fun i => (z i).arg) ∈ A}
+  {z | z∈positiveProductTube k ∧ (fun i => (z i).arg) ∈ A}
 
 private theorem rightArgumentDomain_open {k : ℕ} {A : Set (Fin k → ℝ)} (hA : IsOpen A) :
     IsOpen (rightArgumentDomain A) := by
-  let P : Set (Fin k → ℂ) := {z | ∀ i, 0 < (z i).re}
-  have hP : IsOpen P := by
-    change IsOpen {z : Fin k → ℂ | ∀ i, 0 < (z i).re}
-    rw [show {z : Fin k → ℂ | ∀ i, 0 < (z i).re} =
-      ⋂ i, {z : Fin k → ℂ | 0 < (z i).re} from by ext z; simp]
-    exact isOpen_iInter_of_finite fun i => isOpen_lt continuous_const (Complex.continuous_re.comp (continuous_apply i))
+  let P : Set (Fin k → ℂ) := positiveProductTube k
+  have hP : IsOpen P := positiveProductTube_open k
   rw [isOpen_iff_mem_nhds]
   intro z hz
   have hZ : z ∈ P := hz.1
@@ -171,7 +165,7 @@ private theorem physical_vertical_add_common {d : ℕ} (z : Fin d→ℂ) (a t : 
     addCommonRealGap a (physicalVertical z ((t:ℂ)*I)) =
       physicalVertical (addCommonRealGap a z) ((t:ℂ)*I) := by
   funext i
-  simp only [addCommonRealGap,physicalVertical,realPoint,Pi.add_apply,Pi.smul_apply,smul_eq_mul,
+  simp only [addCommonRealGap,physicalVertical,realVectorCutoff,Pi.add_apply,Pi.smul_apply,smul_eq_mul,
     Complex.add_re,Complex.ofReal_re,Complex.add_im,Complex.ofReal_im,add_zero,Complex.ofReal_add]
   ring
 
@@ -214,7 +208,7 @@ theorem actual_common_regulator_gluing {d : ℕ} {P : Type*} [TopologicalSpace P
     (hG : ∀ ε,0<ε → ∀ p, AnalyticOnNhd ℂ (G ε p) (shiftedRegulatedChart A ε))
     (hC : ∀ ε,0<ε → ContinuousOn (fun w : P×(Fin d→ℂ) => G ε w.1 w.2)
       ((univ : Set P) ×ˢ shiftedRegulatedChart A ε))
-    (hR : ∀ ε,0<ε → ∀ p x, realPoint x∈shiftedRegulatedChart A ε → G ε p (realPoint x)=R p x) :
+    (hR : ∀ ε,0<ε → ∀ p x, realVectorCutoff x∈shiftedRegulatedChart A ε → G ε p (realVectorCutoff x)=R p x) :
     ∃ W : P→(Fin d→ℂ)→ℂ,
       (∀ p, AnalyticOnNhd ℂ (W p) (rightArgumentDomain A)) ∧
       ContinuousOn (fun w : P×(Fin d→ℂ) => W w.1 w.2) ((univ : Set P) ×ˢ rightArgumentDomain A) ∧
@@ -295,13 +289,13 @@ theorem actual_stage_from_normalized_envelopes {k : ℕ} {P : Type*} [Topologica
     (hG : ∀ ε,0<ε → ∀ p, AnalyticOnNhd ℂ (G ε p) (rightArgumentDomain A))
     (hC : ∀ ε,0<ε → ContinuousOn (fun w : P×(Fin k→ℂ) => G ε w.1 w.2)
       ((univ : Set P) ×ˢ rightArgumentDomain A))
-    (hReal : ∀ ε,0<ε → ∀ p x, realPoint x∈shiftedRegulatedChart A ε →
-      stageHolFactor M ε (s p) (realPoint x)*G ε p (addCommonRealGap (-ε) (realPoint x))=R p x)
+    (hReal : ∀ ε,0<ε → ∀ p x, realVectorCutoff x∈shiftedRegulatedChart A ε →
+      stageHolFactor M ε (s p) (realVectorCutoff x)*G ε p (addCommonRealGap (-ε) (realVectorCutoff x))=R p x)
     {C : ℝ} (hBound : ∀ ε,0<ε → ∀ p z, z∈rightArgumentDomain A → ‖G ε p z‖≤C) :
     ∃ W : P→(Fin k→ℂ)→ℂ,
       (∀ p, AnalyticOnNhd ℂ (W p) (rightArgumentDomain A)) ∧
       ContinuousOn (fun w : P×(Fin k→ℂ) => W w.1 w.2) ((univ : Set P) ×ˢ rightArgumentDomain A) ∧
-      (∀ p x, realPoint x∈rightArgumentDomain A → W p (realPoint x)=R p x) ∧
+      (∀ p x, realVectorCutoff x∈rightArgumentDomain A → W p (realVectorCutoff x)=R p x) ∧
       ∀ ε,0<ε → ∀ p z, z∈rightArgumentDomain A →
         ‖W p (addCommonRealGap ε z)‖ ≤ C *
           (‖(1+∑ i,addCommonRealGap ε z i)/(k:ℂ)‖*((k:ℝ)⁻¹+ε⁻¹)*s p)^(M*k) := by
@@ -365,11 +359,11 @@ private theorem firstAngleBase_solid (k : ℕ) : ∀ x ∈ firstAngleBase k,
   intro x hx y hy
   exact (Finset.sum_le_sum fun i _ => hy i).trans_lt hx
 
-theorem realPoint_firstAngularDomain {k : ℕ} (t : Fin k→ℝ)
-    (ht : ∀ i,0<t i) : realPoint t ∈ firstAngularDomain k := by
+theorem realVectorCutoff_firstAngularDomain {k : ℕ} (t : Fin k→ℝ)
+    (ht : ∀ i,0<t i) : realVectorCutoff t ∈ firstAngularDomain k := by
   refine ⟨ht,?_⟩
-  change ∑ i, |(realPoint t i).arg| < Real.pi/2
-  have he (i : Fin k) : (realPoint t i).arg=0 := Complex.arg_ofReal_of_nonneg (ht i).le
+  change ∑ i, |(realVectorCutoff t i).arg| < Real.pi/2
+  have he (i : Fin k) : (realVectorCutoff t i).arg=0 := Complex.arg_ofReal_of_nonneg (ht i).le
   simp only [he,abs_zero,Finset.sum_const_zero]
   positivity
 
@@ -378,7 +372,7 @@ by its restriction to the positive real gaps. -/
 theorem firstAngularDomain_unique {k : ℕ} {F G : (Fin k→ℂ)→ℂ}
     (hF : AnalyticOnNhd ℂ F (firstAngularDomain k))
     (hG : AnalyticOnNhd ℂ G (firstAngularDomain k))
-    (hReal : ∀ t : Fin k→ℝ,(∀ i,0<t i) → F (realPoint t)=G (realPoint t)) :
+    (hReal : ∀ t : Fin k→ℝ,(∀ i,0<t i) → F (realVectorCutoff t)=G (realVectorCutoff t)) :
     EqOn F G (firstAngularDomain k) := by
   intro z hz
   exact eq_of_real_along_physical_vertical (firstAngularDomain_open k)
@@ -392,27 +386,27 @@ theorem first_OS_stage_from_normalized_axes {k : ℕ} (hk : 0<k) {P : Type*}
     (A : ℝ→Fin k→P→RealLog k→ℂ→ℂ) {C : ℝ} (hC : 0≤C)
     (hReal : ∀ e,0<e → ∀ i p (x : RealLog k),
       A e i p x (x i:ℂ)=R p (fun j => Real.exp (x j)+e) /
-        stageHolFactor M e (s p) (realPoint (fun j => Real.exp (x j)+e)))
+        stageHolFactor M e (s p) (realVectorCutoff (fun j => Real.exp (x j)+e)))
     (hIgnore : ∀ e,0<e → ∀ i p x y z,(∀ j : Fin k,j≠i → x j=y j) → A e i p x z=A e i p y z)
     (hA : ∀ e,0<e → ∀ i p x,DifferentiableOn ℂ (A e i p x) {z | |z.im|<Real.pi/2})
     (hCont : ∀ e,0<e → ∀ (i : Fin k) (p : P) (a : ℝ), |a|<Real.pi/2 →
       Continuous (fun x : RealLog k => A e i p x ((x i:ℂ)+(a:ℂ)*I)))
     (hG : ∀ e,0<e → ∀ x : RealLog k,
       Continuous (fun p => R p (fun j => Real.exp (x j)+e) /
-        stageHolFactor M e (s p) (realPoint (fun j => Real.exp (x j)+e))))
+        stageHolFactor M e (s p) (realVectorCutoff (fun j => Real.exp (x j)+e))))
     (hNorm : ∀ e,0<e → ∀ i p x z, |z.im|<Real.pi/2 → ‖A e i p x z‖≤C) :
     let U := firstAngleBase k
     ∃ W : P→(Fin k→ℂ)→ℂ,
       (∀ p,AnalyticOnNhd ℂ (W p) (rightArgumentDomain U)) ∧
       ContinuousOn (fun w : P×(Fin k→ℂ) => W w.1 w.2) ((univ : Set P) ×ˢ rightArgumentDomain U) ∧
-      (∀ p x,realPoint x∈rightArgumentDomain U → W p (realPoint x)=R p x) ∧
+      (∀ p x,realVectorCutoff x∈rightArgumentDomain U → W p (realVectorCutoff x)=R p x) ∧
       ∀ e,0<e → ∀ p z,z∈rightArgumentDomain U →
         ‖W p (addCommonRealGap e z)‖≤C*
           (‖(1+∑ i,addCommonRealGap e z i)/(k:ℂ)‖*((k:ℝ)⁻¹+e⁻¹)*s p)^(M*k) := by
   classical
   let U := firstAngleBase k
   let g (e : ℝ) (p : P) (x : RealLog k) := R p (fun j => Real.exp (x j)+e) /
-    stageHolFactor M e (s p) (realPoint (fun j => Real.exp (x j)+e))
+    stageHolFactor M e (s p) (realVectorCutoff (fun j => Real.exp (x j)+e))
   have hV (e : ℝ) (he : 0<e) : ∃ V : P→(Fin k→ℂ)→ℂ,
       (∀ p,AnalyticOnNhd ℂ (V p) (rightArgumentDomain U)) ∧
       ContinuousOn (fun w : P×(Fin k→ℂ) => V w.1 w.2) ((univ : Set P) ×ˢ rightArgumentDomain U) ∧
@@ -436,19 +430,20 @@ theorem first_OS_stage_from_normalized_axes {k : ℕ} (hk : 0<k) {P : Type*}
     exact hWj _
   · intro e he p x hx
     let t : RealLog k := WithLp.toLp 2 (fun i : Fin k => Real.log (x i-e))
-    have hxq : addCommonRealGap (-e) (realPoint x)∈rightArgumentDomain U := hx
+    have hxq : addCommonRealGap (-e) (realVectorCutoff x)∈rightArgumentDomain U := hx
     have hX (i : Fin k) : 0<x i-e := by
       have hh := hxq.1 i
-      simpa [addCommonRealGap,realPoint,sub_eq_add_neg] using hh
+      change 0<(addCommonRealGap (-e) (realVectorCutoff x) i).re at hh
+      simpa [addCommonRealGap,realVectorCutoff,sub_eq_add_neg] using hh
     have ht (i : Fin k) : Real.exp (t i)=x i-e := Real.exp_log (hX i)
-    have hShiftEq : addCommonRealGap (-e) (realPoint x) = fun i => ((Real.exp (t i):ℝ):ℂ) := by
+    have hShiftEq : addCommonRealGap (-e) (realVectorCutoff x) = fun i => ((Real.exp (t i):ℝ):ℂ) := by
       funext i
       rw [ht]
-      simp [addCommonRealGap,realPoint,sub_eq_add_neg]
+      simp [addCommonRealGap,realVectorCutoff,sub_eq_add_neg]
     have hEq : (fun i => Real.exp (t i)+e)=x := by
       funext i
       simp only [ht,sub_add_cancel]
-    have hxP (i : Fin k) : 0<(realPoint x i).re := by
+    have hxP (i : Fin k) : 0<(realVectorCutoff x i).re := by
       change 0<x i
       linarith [hX i]
     rw [hG₁ e he,hShiftEq,hWr ⟨e,he⟩ p t]

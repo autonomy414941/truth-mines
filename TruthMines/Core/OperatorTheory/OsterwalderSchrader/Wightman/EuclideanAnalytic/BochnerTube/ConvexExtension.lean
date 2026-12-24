@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.BochnerTube.FourierShift
+public import TruthMines.Core.Analysis.LaplaceAnalytic
 
 /-! Canonical Fourier–Laplace continuation with exact bounded convex tube extension and joint parameter continuity. -/
 
@@ -14,36 +15,13 @@ namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanA
 
 section MomentPowerSeries
 
+open TruthMines.Core.Analysis.LaplaceAnalytic
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace E]
   [BorelSpace E] [SecondCountableTopology E]
 variable {H : Type*} [NormedAddCommGroup H] [NormedSpace ℂ H]
 
-private def frequencyMonomial (n : ℕ) (L : H →L[ℂ] ℂ) :
-    ContinuousMultilinearMap ℂ (fun _ : Fin n => H) ℂ :=
-  (ContinuousMultilinearMap.mkPiAlgebra ℂ (Fin n) ℂ).compContinuousLinearMap (fun _ => L)
-
-private theorem continuous_frequencyMonomial (n : ℕ) :
-    Continuous (frequencyMonomial (H := H) n) :=
-  (ContinuousMultilinearMap.compContinuousLinearMapLRight
-    (ContinuousMultilinearMap.mkPiAlgebra ℂ (Fin n) ℂ)).cont.comp
-      (continuous_pi (fun _ => continuous_id))
-
-private theorem norm_frequencyMonomial_le (n : ℕ) (L : H →L[ℂ] ℂ) :
-    ‖frequencyMonomial n L‖ ≤ ‖L‖^n := by
-  simpa only [frequencyMonomial,ContinuousMultilinearMap.norm_mkPiAlgebra,
-    Finset.prod_const,Finset.card_univ,Fintype.card_fin,one_mul] using
-    (ContinuousMultilinearMap.norm_compContinuousLinearMap_le
-      (ContinuousMultilinearMap.mkPiAlgebra ℂ (Fin n) ℂ)
-      (fun _ : Fin n => L))
-
-private theorem frequencyMonomial_diagonal (n : ℕ) (L : H →L[ℂ] ℂ) (h : H) :
-    frequencyMonomial n L (fun _ => h) = (L h)^n := by
-  simp only [frequencyMonomial,ContinuousMultilinearMap.compContinuousLinearMap_apply,
-    ContinuousMultilinearMap.mkPiAlgebra_apply,Finset.prod_const,Finset.card_univ,Fintype.card_fin]
-
 /-- The actual inverse Fourier integral is jointly analytic whenever
-there is a genuine exponential margin. Its coefficients are the Bochner
-integrals of the full multilinear moments on the complex gap space. -/
+there is a genuine exponential margin. -/
 theorem tube_inverse_analytic_at (μ : Measure E) [μ.HasTemperateGrowth]
     (L : E → H →L[ℂ] ℂ) (hL : Continuous L) (f : E → ℂ)
     (hf : AEStronglyMeasurable f μ) (z₀ : H)
@@ -62,115 +40,28 @@ theorem tube_inverse_analytic_at (μ : Measure E) [μ.HasTemperateGrowth]
     nlinarith
   let a (x : E) := f x*Complex.exp (L x z₀)
   let g (x : E) := M * Real.exp (-((δ/2)*‖x‖))
-  have hg : Integrable g μ := by
-    have h := (integrable_exp_neg_mul_norm μ (show 0<δ/2 by positivity)).const_mul M
-    simpa only [g] using h
+  have hg : Integrable g μ := (integrable_exp_neg_mul_norm μ (show 0<δ/2 by positivity)).const_mul M
   have hEva (z : H) : Continuous (fun x : E => L x z) :=
     (ContinuousLinearMap.apply ℂ ℂ z).continuous.comp hL
   have hA : AEStronglyMeasurable a μ :=
     hf.mul (Complex.continuous_exp.comp (hEva z₀)).aestronglyMeasurable
-  let J (n : ℕ) (x : E) : ContinuousMultilinearMap ℂ (fun _ : Fin n => H) ℂ :=
-    (a x/(n.factorial:ℂ)) • frequencyMonomial n (L x)
-  have hJmeas (n : ℕ) : AEStronglyMeasurable (J n) μ := by
-    change AEStronglyMeasurable (fun x : E => (a x/(n.factorial:ℂ)) • frequencyMonomial n (L x)) μ
-    simp only [div_eq_mul_inv]
-    exact (hA.mul aestronglyMeasurable_const).smul
-      ((continuous_frequencyMonomial n).comp hL).aestronglyMeasurable
-  have hWeighted (n : ℕ) : ∀ᵐ x ∂μ, ‖J n x‖*(r:ℝ)^n ≤ g x := by
+  have hInt : Integrable (fun x => ‖a x‖*Real.exp ((r:ℝ)*‖L x‖)) μ := by
+    refine hg.mono' (hA.norm.mul (Real.continuous_exp.comp
+      (hL.norm.const_mul (r:ℝ))).aestronglyMeasurable) ?_
     filter_upwards [hB] with x hx
-    have hLin : ‖L x‖*(r:ℝ) ≤ (δ/2)*‖x‖ := by
+    rw [Real.norm_of_nonneg (by positivity)]
+    have hLin : (r:ℝ)*‖L x‖ ≤ (δ/2)*‖x‖ := by
       calc
-        _ ≤ (D*‖x‖)*(r:ℝ) := mul_le_mul_of_nonneg_right (hN x) hr.le
+        _ ≤ (r:ℝ)*(D*‖x‖) := mul_le_mul_of_nonneg_left (hN x) hr.le
         _ = (D*(r:ℝ))*‖x‖ := by ring
         _ ≤ _ := mul_le_mul_of_nonneg_right hrD (norm_nonneg _)
-    have hPow := pow_le_pow_left₀ (mul_nonneg (norm_nonneg (L x)) hr.le) hLin n
-    rw [mul_pow] at hPow
-    have hExp := Real.pow_div_factorial_le_exp _ (show 0 ≤ (δ/2)*‖x‖ by positivity) n
-    have hAq : ‖a x‖ ≤ M*Real.exp (-(δ*‖x‖)) := hx
-    change ‖(a x/(n.factorial:ℂ)) • frequencyMonomial n (L x)‖*(r:ℝ)^n ≤ g x
-    rw [norm_smul,norm_div,Complex.norm_natCast,mul_assoc]
     calc
-      _ ≤ (‖a x‖/(n.factorial:ℝ))*(‖L x‖^n*(r:ℝ)^n) := by
-        exact mul_le_mul_of_nonneg_left
-          (mul_le_mul_of_nonneg_right (norm_frequencyMonomial_le n (L x)) (pow_nonneg hr.le _))
-          (by positivity)
-      _ ≤ (‖a x‖/(n.factorial:ℝ))*(((δ/2)*‖x‖)^n) :=
-        mul_le_mul_of_nonneg_left hPow (by positivity)
-      _ = ‖a x‖*(((δ/2)*‖x‖)^n/(n.factorial:ℝ)) := by ring
-      _ ≤ ‖a x‖*Real.exp ((δ/2)*‖x‖) := mul_le_mul_of_nonneg_left hExp (norm_nonneg _)
+      _ ≤ (M*Real.exp (-(δ*‖x‖)))*Real.exp ((r:ℝ)*‖L x‖) :=
+        mul_le_mul_of_nonneg_right hx (Real.exp_pos _).le
       _ ≤ (M*Real.exp (-(δ*‖x‖)))*Real.exp ((δ/2)*‖x‖) :=
-        mul_le_mul_of_nonneg_right hAq (Real.exp_pos _).le
-      _ = g x := by
-        rw [mul_assoc,← Real.exp_add]
-        congr 2
-        ring
-  have hJint (n : ℕ) : Integrable (J n) μ := by
-    refine (hg.div_const ((r:ℝ)^n)).mono' (hJmeas n) ?_
-    filter_upwards [hWeighted n] with q hq
-    exact (le_div_iff₀ (pow_pos hr _)).2 hq
-  let p : FormalMultilinearSeries ℂ H ℂ := fun n => ∫ x, J n x ∂μ
-  let A₀ : ℝ := ∫ x, g x ∂μ
-  have hRadius : (r : ℝ≥0∞) ≤ p.radius := by
-    apply p.le_radius_of_bound A₀
-    intro n
-    calc
-      _ ≤ (∫ x, ‖J n x‖ ∂μ)*(r:ℝ)^n :=
-        mul_le_mul_of_nonneg_right (norm_integral_le_integral_norm _) (pow_nonneg hr.le _)
-      _ = ∫ x, ‖J n x‖*(r:ℝ)^n ∂μ := (integral_mul_const _ _).symm
-      _ ≤ A₀ := integral_mono_ae ((hJint n).norm.mul_const _) hg (hWeighted n)
-  refine ⟨p, (r:ℝ≥0∞),⟨hRadius,ENNReal.coe_pos.mpr (NNReal.coe_pos.mp hr),?_⟩⟩
-  intro h hh
-  have hh' : ‖h‖ < (r:ℝ) := by
-    simpa only [Metric.eball_coe,Metric.mem_ball,dist_zero_right] using hh
-  let s := ‖h‖/(r:ℝ)
-  have hs₀ : 0 ≤ s := div_nonneg (norm_nonneg _) hr.le
-  have hs₁ : s < 1 := (div_lt_one hr).2 hh'
-  let T (n : ℕ) (x : E) : ℂ := J n x (fun _ => h)
-  have hTval (n : ℕ) (x : E) :
-      T n x = a x*((L x h)^n/(n.factorial:ℂ)) := by
-    simp only [T,J,ContinuousMultilinearMap.smul_apply,frequencyMonomial_diagonal,smul_eq_mul]
-    ring
-  have hTint (n : ℕ) : Integrable (T n) μ := by
-    exact (ContinuousMultilinearMap.apply ℂ (fun _ : Fin n => H) ℂ (fun _ => h)).integrable_comp
-      (hJint n)
-  have hScale (n : ℕ) : (r:ℝ)^n*s^n = ‖h‖^n := by
-    rw [← mul_pow]
-    have he : (r:ℝ)*s = ‖h‖ := by dsimp [s]; field_simp [hr.ne']
-    rw [he]
-  have hTBound (n : ℕ) : ∀ᵐ x ∂μ, ‖T n x‖ ≤ g x*s^n := by
-    filter_upwards [hWeighted n] with q hq
-    calc
-      _ ≤ ‖J n q‖ * ‖h‖^n := by
-        simpa only [T,Finset.prod_const,Finset.card_univ,Fintype.card_fin] using
-          ((J n q).le_opNorm (fun _ => h))
-      _ = (‖J n q‖*(r:ℝ)^n)*s^n := by rw [mul_assoc,hScale]
-      _ ≤ _ := mul_le_mul_of_nonneg_right hq (pow_nonneg hs₀ _)
-  have hTsum : Summable (fun n => ∫ x, ‖T n x‖ ∂μ) := by
-    apply ((summable_geometric_of_lt_one hs₀ hs₁).mul_left A₀).of_norm_bounded
-    intro n
-    rw [Real.norm_of_nonneg (integral_nonneg fun _ => norm_nonneg _)]
-    calc
-      _ ≤ ∫ x, g x*s^n ∂μ := integral_mono_ae (hTint n).norm (hg.mul_const _) (hTBound n)
-      _ = A₀*s^n := integral_mul_const _ _
-  have hTerm (n : ℕ) : (p n fun _ => h) = ∫ x, T n x ∂μ :=
-    ContinuousMultilinearMap.integral_apply (hJint n) _
-  have hSumz (x : E) :
-      HasSum (fun n => T n x) (f x*Complex.exp (L x (z₀+h))) := by
-    simp only [hTval]
-    rw [map_add,Complex.exp_add,← mul_assoc]
-    apply HasSum.mul_left
-    rw [Complex.exp_eq_exp_ℂ]
-    exact NormedSpace.expSeries_div_hasSum_exp _
-  have hS := hasSum_integral_of_summable_integral_norm hTint hTsum
-  have heq : (∫ x, ∑' n, T n x ∂μ) = ∫ x, f x*Complex.exp (L x (z₀+h)) ∂μ := by
-    exact integral_congr_ae (Eventually.of_forall fun x => (hSumz x).tsum_eq)
-  rw [heq] at hS
-  have heqTerm : (fun n : ℕ => ∫ x, T n x ∂μ) =
-      (fun n : ℕ => p n (fun _ : Fin n => h)) := by
-    funext n
-    exact (hTerm n).symm
-  rw [heqTerm] at hS
-  exact hS
+        mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr hLin) (by positivity)
+      _ = g x := by rw [mul_assoc,← Real.exp_add]; congr 2; ring
+  exact analyticAt_laplace_of_integrable_exp_margin μ L hL.aestronglyMeasurable f hf z₀ hr hInt
 
 end MomentPowerSeries
 

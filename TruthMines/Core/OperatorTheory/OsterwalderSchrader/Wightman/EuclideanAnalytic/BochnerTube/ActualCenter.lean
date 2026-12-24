@@ -274,23 +274,23 @@ private theorem axisRight_off_middle {k : ℕ} (j : TimeCut k) (i : Fin j.right)
   omega
 
 def centerAxisTime {k : ℕ} (j : TimeCut k) (p : Fin k→ℝ) (c : ℂ) : Fin k→ℂ :=
-  Function.update (realPoint p) (axisMiddle j) c
+  Function.update (realVectorCutoff p) (axisMiddle j) c
 
 private theorem centerAxisTime_assemble {m n : ℕ} (p : Fin (m+(n+1))→ℝ) (c : ℂ) :
     let j : TimeCut (m+(n+1)) := ⟨m,n,rfl⟩
-    independentCutTime (realPoint (axisLeft j p)) c (realPoint (axisRight j p))=centerAxisTime j p c := by
+    independentCutTime (realVectorCutoff (axisLeft j p)) c (realVectorCutoff (axisRight j p))=centerAxisTime j p c := by
   classical
   let j : TimeCut (m+(n+1)) := ⟨m,n,rfl⟩
   funext i
   refine Fin.addCases (fun a => ?_) (fun b => ?_) i
   · have hn : Fin.castAdd (n+1) a≠axisMiddle j := by simpa [j] using axisLeft_off_middle j a.rev
-    simp only [independentCutTime,Fin.append_left,realPoint,Complex.conj_ofReal,centerAxisTime,
+    simp only [independentCutTime,Fin.append_left,realVectorCutoff,Complex.conj_ofReal,centerAxisTime,
       Function.update_of_ne hn,axisLeft,Fin.rev_rev,Fin.cast_eq_self,j]
     exact Complex.conj_ofReal _
   · refine Fin.cases ?_ (fun b => ?_) b
     · simp [independentCutTime,centerAxisTime,axisMiddle,j]
     · have hn : Fin.natAdd m b.succ≠axisMiddle j := axisRight_off_middle j b
-      simp only [independentCutTime,Fin.append_right,Fin.cons_succ,realPoint,centerAxisTime,
+      simp only [independentCutTime,Fin.append_right,Fin.cons_succ,realVectorCutoff,centerAxisTime,
         Function.update_of_ne hn,axisRight,Fin.cast_eq_self,j]
 
 private theorem exp_re_pos_on_axis {w : ℂ} (hw : |w.im|<Real.pi/2) : 0<(Complex.exp w).re := by
@@ -361,14 +361,14 @@ theorem actual_first_axis_budget_from_real {F : ScalarFamily} (h : ReflectedOSTi
     {e : ℝ} (he : 0<e) (l : Fin m→ℝ) (r : Fin n→ℝ) {c : ℂ} (hc : 0<c.re)
     (hl : ∀ i,0<l i) (hr : ∀ i,0<r i) :
     let k := m+(n+1)
-    let Z := addCommonRealGap e (independentCutTime (realPoint l) c (realPoint r))
+    let Z := addCommonRealGap e (independentCutTime (realVectorCutoff l) c (realVectorCutoff r))
     ‖fullGap h (fun a => u a (fun i => l i+e)) (fun a => v a (fun i => r i+e)) (c+(e:ℂ))‖ ≤
       stageEnvelope C B k 1 *
         (‖(1+∑ i,Z i)/(k:ℂ)‖*regulator k e*(1+‖independentCutSpace x cₓ y‖))^(M*k) := by
   let p := m+(m+1)
   let q := n+(n+1)
   let k := m+(n+1)
-  let Z := addCommonRealGap e (independentCutTime (realPoint l) c (realPoint r))
+  let Z := addCommonRealGap e (independentCutTime (realVectorCutoff l) c (realVectorCutoff r))
   let X := independentCutSpace x cₓ y
   let L (i : Fin m) := l i+e
   let V (i : Fin n) := r i+e
@@ -435,7 +435,7 @@ theorem actual_first_axis_budget_from_real {F : ScalarFamily} (h : ReflectedOSTi
     unfold Z
     rw [Fin.sum_univ_add,Fin.sum_univ_succ]
     simp only [addCommonRealGap,independentCutTime,Fin.append_left,Fin.append_right,
-      Fin.cons_zero,Fin.cons_succ,Complex.add_re,Complex.ofReal_re,stage_star_re,realPoint]
+      Fin.cons_zero,Fin.cons_succ,Complex.add_re,Complex.ofReal_re,stage_star_re,realVectorCutoff]
     change (∑ i : Fin m,L i.rev)+((c.re+e)+∑ i : Fin n,V i)=_
     rw [hRevL,hcE]
     ring
@@ -489,7 +489,7 @@ private theorem centerAxisTime_continuous {k : ℕ} (j : TimeCut k) :
   · subst i
     simpa only [centerAxisTime,Function.update_self] using
       (continuous_snd : Continuous (Prod.snd : (Fin k→ℝ) × ℂ → ℂ))
-  · simpa only [centerAxisTime,Function.update_of_ne hi,realPoint,Function.comp_def] using
+  · simpa only [centerAxisTime,Function.update_of_ne hi,realVectorCutoff,Function.comp_def] using
       Complex.continuous_ofReal.comp ((continuous_apply i).comp
         (continuous_fst : Continuous (Prod.fst : (Fin k→ℝ) × ℂ → (Fin k→ℝ))))
 
@@ -500,15 +500,16 @@ theorem centerAxisTime_mem_firstAngularDomain {k : ℕ} (j : TimeCut k)
     centerAxisTime j t c∈firstAngularDomain k := by
   classical
   refine ⟨fun i => ?_,?_⟩
-  · by_cases hi : i=axisMiddle j
+  · change 0<(centerAxisTime j t c i).re
+    by_cases hi : i=axisMiddle j
     · subst i; simpa only [centerAxisTime,Function.update_self] using hc
-    · simpa only [centerAxisTime,Function.update_of_ne hi,realPoint,Complex.ofReal_re] using ht i
+    · simpa only [centerAxisTime,Function.update_of_ne hi,realVectorCutoff,Complex.ofReal_re] using ht i
   · change ∑ i, |(centerAxisTime j t c i).arg| < Real.pi/2
     rw [Finset.sum_eq_single (axisMiddle j)]
     · rw [centerAxisTime,Function.update_self]
       exact Complex.abs_arg_lt_pi_div_two_iff.2 (Or.inl hc)
     · intro i _ hi
-      simp only [centerAxisTime,Function.update_of_ne hi,realPoint,
+      simp only [centerAxisTime,Function.update_of_ne hi,realVectorCutoff,
         Complex.arg_ofReal_of_nonneg (ht i).le,abs_zero]
     · simp
 
@@ -528,7 +529,7 @@ theorem actual_first_axis_trace {F : ScalarFamily} (h : ReflectedOSTimeData F)
           (Fin.append (fun i : Fin m => t i.rev) (Fin.cons (2*(a:ℝ)) v)))
     {k : ℕ} (J : (Fin k→SpatialGap)→(Fin k→ℂ)→ℂ)
     (hJa : ∀ x, AnalyticOnNhd ℂ (J x) (firstAngularDomain k))
-    (hJr : ∀ x t,(∀ i,0<t i) → J x (realPoint t)=R k x t)
+    (hJr : ∀ x t,(∀ i,0<t i) → J x (realVectorCutoff t)=R k x t)
     (j : TimeCut k) (p : Fin k→SpatialGap) (t : Fin k→ℝ) (ht : ∀ i,0<t i)
     {c : ℂ} (hc : 0<c.re) :
     J p (centerAxisTime j t c) =
@@ -552,7 +553,7 @@ theorem actual_first_axis_trace {F : ScalarFamily} (h : ReflectedOSTimeData F)
       simp only [centerAxisTime,Function.update_self]
       exact differentiableAt_id
     · simpa only [centerAxisTime,Function.update_of_ne hi] using
-        (differentiableAt_const (c := realPoint t i) : DifferentiableAt ℂ (fun _ : ℂ => realPoint t i) z)
+        (differentiableAt_const (c := realVectorCutoff t i) : DifferentiableAt ℂ (fun _ : ℂ => realVectorCutoff t i) z)
   have hf : DifferentiableOn ℂ f openHalf :=
     (hJa p).differentiableOn.comp hCenter.differentiableOn
       (fun z hz => centerAxisTime_mem_firstAngularDomain j t ht hz)
@@ -563,11 +564,11 @@ theorem actual_first_axis_trace {F : ScalarFamily} (h : ReflectedOSTimeData F)
       by_cases hi : i=axisMiddle j
       · subst i; simpa [t'] using hr
       · simpa [t',Function.update_of_ne hi] using ht i
-    have hT : realPoint t'=centerAxisTime j t (r:ℂ) := by
+    have hT : realVectorCutoff t'=centerAxisTime j t (r:ℂ) := by
       funext i
       by_cases hi : i=axisMiddle j
-      · subst i; simp [t',centerAxisTime,realPoint]
-      · simp [t',centerAxisTime,realPoint,Function.update_of_ne hi]
+      · subst i; simp [t',centerAxisTime,realVectorCutoff]
+      · simp [t',centerAxisTime,realVectorCutoff,Function.update_of_ne hi]
     have hL : axisLeft j t'=axisLeft j t := by
       funext i
       simp [axisLeft,t',Function.update_of_ne (axisLeft_off_middle j i)]
@@ -615,7 +616,7 @@ theorem actual_OS_first_stage_from_real {F : ScalarFamily} (h : ReflectedOSTimeD
       (∀ x,AnalyticOnNhd ℂ (J x) (firstAngularDomain k)) ∧
       ContinuousOn (fun w : (Fin k→SpatialGap)×(Fin k→ℂ) => J w.1 w.2)
         ((univ : Set (Fin k→SpatialGap)) ×ˢ firstAngularDomain k) ∧
-      (∀ x t,(∀ i,0<t i) → J x (realPoint t)=R k x t) ∧
+      (∀ x t,(∀ i,0<t i) → J x (realVectorCutoff t)=R k x t) ∧
       (∀ x (e : ℝ),0<e → ∀ z,z∈firstAngularDomain k →
         ‖J x (addCommonRealGap e z)‖≤stageEnvelope C B k 1*
           (‖(1+∑ i,addCommonRealGap e z i)/(k:ℂ)‖*regulator k e*(1+‖x‖))^(M*k)) ∧
@@ -647,27 +648,27 @@ theorem actual_OS_first_stage_from_real {F : ScalarFamily} (h : ReflectedOSTimeD
     unfold Z centerAxisTime addCommonRealGap
     by_cases hi : i=axisMiddle j
     · subst i; rw [Function.update_self,Complex.add_re,Complex.ofReal_re]; positivity
-    · simp only [Function.update_of_ne hi,realPoint,Complex.add_re,Complex.ofReal_re]
+    · simp only [Function.update_of_ne hi,realVectorCutoff,Complex.add_re,Complex.ofReal_re]
       exact add_pos (ht i) he
   have hReal (e : ℝ) (he : 0<e) (i : Fin k) (p : Fin k→SpatialGap) (x : RealLog k) :
       A e i p x (x i:ℂ)=R k p (fun j => Real.exp (x j)+e) /
-        stageHolFactor M e (s p) (realPoint (fun j => Real.exp (x j)+e)) := by
+        stageHolFactor M e (s p) (realVectorCutoff (fun j => Real.exp (x j)+e)) := by
     let j := TimeCut.ofIndex i
     let t : Fin k→ℝ := fun i' => E x i'+e
     have ht (i' : Fin k) : 0<t i' := add_pos (Real.exp_pos _) he
     have hw : Complex.exp (x i:ℂ)=(E x i:ℂ) := by rw [←Complex.ofReal_exp]
-    have hz : Z e j (E x) (E x i:ℂ)=realPoint t := by
+    have hz : Z e j (E x) (E x i:ℂ)=realVectorCutoff t := by
       funext q
       by_cases hq : q=i
-      · subst q; simp [Z,centerAxisTime,axisMiddle_index,j,addCommonRealGap,realPoint,t]
-      · simp [Z,centerAxisTime,axisMiddle_index,j,addCommonRealGap,realPoint,t,hq]
+      · subst q; simp [Z,centerAxisTime,axisMiddle_index,j,addCommonRealGap,realVectorCutoff,t]
+      · simp [Z,centerAxisTime,axisMiddle_index,j,addCommonRealGap,realVectorCutoff,t,hq]
     have hMiddle : ((E x i:ℝ):ℂ)+(e:ℂ)=(t (axisMiddle j):ℂ) := by
       simp [axisMiddle_index,j,t]
     change Q e j p (E x) (Complex.exp (x i:ℂ))=_
     rw [hw]
     unfold Q
     rw [hz,hMiddle]
-    apply congrArg (fun z => z / stageHolFactor M e (s p) (realPoint t))
+    apply congrArg (fun z => z / stageHolFactor M e (s p) (realVectorCutoff t))
     exact nativeAxisRaw_real h R u hAdvance hG j p t ht
   have hIgnore (e : ℝ) (_he : 0<e) (i : Fin k) (p : Fin k→SpatialGap) (x y : RealLog k) (w : ℂ)
       (hxy : ∀ j : Fin k,j≠i → x j=y j) : A e i p x w=A e i p y w := by
@@ -684,7 +685,7 @@ theorem actual_OS_first_stage_from_real {F : ScalarFamily} (h : ReflectedOSTimeD
       funext a
       by_cases ha : a=axisMiddle j
       · subst a; simp [centerAxisTime]
-      · simp [centerAxisTime,ha,realPoint,heq a ha]
+      · simp [centerAxisTime,ha,realVectorCutoff,heq a ha]
     change Q e j p (E x) (Complex.exp w)=Q e j p (E y) (Complex.exp w)
     unfold Q U V
     rw [hZ,hL,hR']
@@ -712,7 +713,7 @@ theorem actual_OS_first_stage_from_real {F : ScalarFamily} (h : ReflectedOSTimeD
       by_cases hq : q=axisMiddle j
       · subst q
         simpa only [Z,addCommonRealGap,centerAxisTime,Function.update_self] using hW
-      · simp only [Z,addCommonRealGap,centerAxisTime,Function.update_of_ne hq,realPoint]
+      · simp only [Z,addCommonRealGap,centerAxisTime,Function.update_of_ne hq,realVectorCutoff]
         exact differentiableAt_const _
     have hFac := (stageHolFactor_analytic M e (s p) (Z e j (E x) (Complex.exp w))).differentiableAt.comp w hZ
     exact (hRaw.fun_div hFac (stageHolFactor_ne_zero hk M he (hs p) (hRe e he j (E x) ht _ (exp_re_pos_on_axis hw)))).differentiableWithinAt
@@ -792,13 +793,13 @@ theorem actual_OS_first_stage_from_real {F : ScalarFamily} (h : ReflectedOSTimeD
     exact hraw
   have hSeed (e : ℝ) (he : 0<e) (x : RealLog k) :
       Continuous (fun p => R k p (fun j => Real.exp (x j)+e) /
-        stageHolFactor M e (s p) (realPoint (fun j => Real.exp (x j)+e))) := by
+        stageHolFactor M e (s p) (realVectorCutoff (fun j => Real.exp (x j)+e))) := by
     have ht (q : Fin k) : 0<Real.exp (x q)+e := add_pos (Real.exp_pos _) he
     let t : Fin k→ℝ := fun q => Real.exp (x q)+e
-    let d : ℂ := (1+∑ i,realPoint t i)/(k:ℂ)
-    have hPos : ∀ q,0<(realPoint t q).re := ht
+    let d : ℂ := (1+∑ i,realVectorCutoff t i)/(k:ℂ)
+    have hPos : ∀ q,0<(realVectorCutoff t q).re := ht
     have hZ : Continuous (fun p => (((k:ℝ)⁻¹+e⁻¹)*s p : ℝ)) := continuous_const.mul hsc
-    have hFac : Continuous (fun p => stageHolFactor M e (s p) (realPoint t)) :=
+    have hFac : Continuous (fun p => stageHolFactor M e (s p) (realVectorCutoff t)) :=
       ((continuous_const : Continuous (fun _ : Fin k→SpatialGap => d)).mul
         (Complex.continuous_ofReal.comp hZ)).pow (M*k)
     exact (hR k t ht).div hFac (fun p => stageHolFactor_ne_zero hk M he (hs p) hPos)
@@ -806,7 +807,7 @@ theorem actual_OS_first_stage_from_real {F : ScalarFamily} (h : ReflectedOSTimeD
     first_OS_stage_from_normalized_axes hk M s hsc hs (R k) A hC' hReal hIgnore hAnal hCont hSeed
       (fun e he i p x w hw => hNorm e he (TimeCut.ofIndex i) p (E x)
         (fun _ => Real.exp_pos _) _ (exp_re_pos_on_axis hw))
-  have hRealTrace p t (ht : ∀ i,0<t i) := hJr p t (realPoint_firstAngularDomain t ht)
+  have hRealTrace p t (ht : ∀ i,0<t i) := hJr p t (realVectorCutoff_firstAngularDomain t ht)
   refine ⟨J,hJa,hJc,hRealTrace,?_,?_⟩
   · intro p e he z hz
     simpa only [C',s,regulator,mul_assoc] using hJb e he p z hz
@@ -824,7 +825,7 @@ structure FirstAngularArityData {F : ScalarFamily} (h : ScalarOSAnalyticInput F)
   analytic : ∀ x, AnalyticOnNhd ℂ (J x) (firstAngularDomain k)
   joint : ContinuousOn (fun w : (Fin k→SpatialGap)×(Fin k→ℂ) => J w.1 w.2)
     ((univ : Set (Fin k→SpatialGap)) ×ˢ firstAngularDomain k)
-  trace : ∀ x t,(∀ i,0<t i) → J x (realPoint t)=actualRealSchwinger h t x
+  trace : ∀ x t,(∀ i,0<t i) → J x (realVectorCutoff t)=actualRealSchwinger h t x
   bound : ∀ x e,0<e → ∀ z,z∈firstAngularDomain k →
     ‖J x (addCommonRealGap e z)‖≤stageEnvelope C B k 1*
       (‖(1+∑ i,addCommonRealGap e z i)/(k:ℂ)‖*regulator k e*(1+‖x‖))^(M*k)
@@ -834,7 +835,7 @@ structure FirstAngularArityData {F : ScalarFamily} (h : ScalarOSAnalyticInput F)
         (fun a => realSharpPacket h V a (0,j.leftSpace p) (axisLeft j t))
         (fun a => realSharpPacket h V a (j.middleSpace p,j.rightSpace p) (axisRight j t)) c
   unique : ∀ x (G : (Fin k→ℂ)→ℂ), AnalyticOnNhd ℂ G (firstAngularDomain k) →
-    (∀ t,(∀ i,0<t i) → G (realPoint t)=actualRealSchwinger h t x) →
+    (∀ t,(∀ i,0<t i) → G (realVectorCutoff t)=actualRealSchwinger h t x) →
     EqOn (J x) G (firstAngularDomain k)
 
 private theorem native_real_advance {F : ScalarFamily} (h : ScalarOSAnalyticInput F)
