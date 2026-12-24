@@ -59,7 +59,7 @@ theorem derivedHKRCharacter_eq_exponential (Y : DerivedCategory X.Modules)
              change e.inv ≫ (geometricDerivedCharacter f).app (Q.obj M) ≫ _ = _
              rw [geometricDerivedCharacter_onComplex, geometricHKR_eq_AtiyahExponential, Category.assoc]
 
-/-- A representative-free call, using the localization's canonical
+/-- A one-call formula evaluated at the localization's canonical
 choice; the preceding theorem allows replacement by any other model. -/
 theorem derivedHKRCharacter_at (Y : DerivedCategory X.Modules) :
     let P := (Q : CochainComplex X.Modules ℤ ⥤ DerivedCategory X.Modules)

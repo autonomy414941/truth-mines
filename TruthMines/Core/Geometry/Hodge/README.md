@@ -945,6 +945,20 @@ identifies the entire arrow with one finite sum.
 `derivedHKRCharacter_eq_exponential` gives the same result on **any**
 representative, without termwise flatness or a global vector-bundle model.
 
+The one-call theorem evaluates at the localization's chosen complex;
+the arbitrary-representative theorem proves equality with the same
+intrinsic characteristic, not naturality of its separate summands.
+The tensor convention places each new cotangent on the left and uses
+the output-minus-coefficient conormal differential. Moving successive
+degree-one boundaries past shifts contributes `(-1)^(n choose 2)`;
+the signed bar transgression contributes `(-1)^(n(n+1)/2)`. Their
+product is `(-1)^n`. The décalage reads the symmetric power of
+degree-one shifted forms as the ordered exterior word shifted by n;
+the wedge is followed by exactly one inverse factorial.
+[`ordinaryExteriorActionValue`](HKR/ExteriorRowExact.lean) identifies
+the coefficient functor with the ordinary sheaf tensor Ωⁿ ⊗ M. The
+older bundle coordinates use M ⊗ Ωⁿ via the symmetry in
+[`coefficientExteriorTarget`](HKR/BundleHochschildComponents.lean).
 The Hochschild action is defined by the diagonal bar unit before HKR;
 it is not constructed from jets. The comparison uses the actual
 short exact rows, a signed shift/graded interchange in the localized

@@ -46,11 +46,28 @@ private theorem excludedHodgeRow (a : ℤ) (ha : a ∉ hodgeIndices f) :
 theorem hodgeIdentity_partition :
     (∑ n ∈ Finset.range (exteriorBound f + 1), hodgeProjection f M n ≫ hodgeInclusion f M n) = 𝟙 _ := by
   classical
-  have h := finiteTotal_identity (ordinaryExteriorDouble f M) (ordinaryExteriorDouble_zero f M)
-    (hodgeIndices f) (excludedHodgeRow f M)
-  unfold hodgeIndices at h
-  rw [Finset.sum_image (by intro i _ j _ hij; simpa using hij)] at h
-  simpa only [hodgeProjector] using h
+  let K := ordinaryExteriorDouble f M
+  let hd := ordinaryExteriorDouble_zero f M
+  have h (a : ℤ) : hodgeRowIn f M a ≫
+      (∑ n ∈ Finset.range (exteriorBound f + 1), hodgeProjection f M n ≫ hodgeInclusion f M n) =
+      hodgeRowIn f M a := by
+    by_cases ha : a ∈ hodgeIndices f
+    · obtain ⟨n, hn, rfl⟩ := Finset.mem_image.mp ha
+      rw [Preadditive.comp_sum, Finset.sum_eq_single n]
+      · change hodgeRowIn f M _ ≫ hodgeProjection f M n ≫ inv (hodgeRowIdentification f M n) ≫ _ = _
+        rw [← Category.assoc]
+        exact IsIso.hom_inv_id_assoc (hodgeRowIdentification f M n) _
+      · intro k _ hkn
+        have hdif : -(n : ℤ) ≠ -(k : ℤ) := by omega
+        rw [← Category.assoc, hodgeRowIn_other f M _ k hdif, zero_comp]
+      · exact fun hnot => (hnot hn).elim
+    · exact (excludedHodgeRow f M a ha).eq_of_src _ _
+  apply (cancel_epi (splitHorizontalTotalIso K hd).hom).mp
+  apply Sigma.hom_ext
+  intro a
+  change Sigma.ι _ a ≫ Sigma.desc (rowToTotal K hd) ≫ _ = Sigma.ι _ a ≫ Sigma.desc (rowToTotal K hd) ≫ 𝟙 _
+  rw [Sigma.ι_comp_desc_assoc, Sigma.ι_comp_desc_assoc, Category.comp_id]
+  exact h a
 
 def returnedHodgeInclusion (n : ℕ) :
     (Q.obj (((ordinaryExteriorAction f n).mapHomologicalComplex upZ).obj M))⟦(n : ℤ)⟧ ⟶

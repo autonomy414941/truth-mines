@@ -47,9 +47,18 @@ instance (M : PresheafOfModulesOfCommRing.{u} R) :
     ((reducedActionBifunctor μ).obj M).PreservesZeroMorphisms :=
   inferInstanceAs (diagramExtension μ ⋙ tensorRight M).PreservesZeroMorphisms
 
-/-- The total indices follow the physical tensor order: kernel first,
-coefficient second. Its second differential therefore has the native
-Koszul sign of the kernel degree, with no implicit unsigned flip. -/
+/-- The two-ended diagonal unit, natural in both complex variables. -/
+def coefficientDoubleUnit {I₁ I₂ : Type*} {c₁ : ComplexShape I₁} {c₂ : ComplexShape I₂}
+    (P : HomologicalComplex (PresheafOfModulesOfCommRing.{u} E) c₁)
+    (M : HomologicalComplex (PresheafOfModulesOfCommRing.{u} R) c₂) :
+    (((coefficientActionBifunctor l r).flip.mapBifunctorHomologicalComplex c₁ c₂).obj P).obj M ⟶
+      (((reducedActionBifunctor μ).flip.mapBifunctorHomologicalComplex c₁ c₂).obj P).obj M :=
+  HomologicalComplex₂.homMk
+    (fun i => (coefficientDiagonalUnit l r μ hl hr (M.X i.2)).app (P.X i.1))
+    (fun i i' j _ => ((coefficientDiagonalUnit l r μ hl hr (M.X j)).naturality (P.d i i')).symm)
+    (fun i j j' _ => (coefficientDiagonalUnit_natural_coefficient l r μ hl hr (M.d j j') (P.X i)).symm)
+
+/-- Kernel first, coefficient second: totalization supplies the Koszul sign. -/
 def coefficientTotalUnit {I₁ I₂ J : Type*} {c₁ : ComplexShape I₁} {c₂ : ComplexShape I₂}
     (c : ComplexShape J) [TotalComplexShape c₁ c₂ c] [DecidableEq J]
     (P : HomologicalComplex (PresheafOfModulesOfCommRing.{u} E) c₁)
@@ -58,11 +67,6 @@ def coefficientTotalUnit {I₁ I₂ J : Type*} {c₁ : ComplexShape I₁} {c₂ 
     [HasMapBifunctor P M (reducedActionBifunctor μ).flip c] :
     mapBifunctor P M (coefficientActionBifunctor l r).flip c ⟶
       mapBifunctor P M (reducedActionBifunctor μ).flip c :=
-  HomologicalComplex₂.total.map (HomologicalComplex₂.homMk
-    (K := (((coefficientActionBifunctor l r).flip.mapBifunctorHomologicalComplex c₁ c₂).obj P |>.obj M))
-    (L := (((reducedActionBifunctor μ).flip.mapBifunctorHomologicalComplex c₁ c₂).obj P |>.obj M))
-    (fun i => (coefficientDiagonalUnit l r μ hl hr (M.X i.2)).app (P.X i.1))
-    (fun i i' j _ => ((coefficientDiagonalUnit l r μ hl hr (M.X j)).naturality (P.d i i')).symm)
-    (fun i j j' _ => (coefficientDiagonalUnit_natural_coefficient l r μ hl hr (M.d j j') (P.X i)).symm)) c
+  HomologicalComplex₂.total.map (coefficientDoubleUnit l r μ hl hr P M) c
 
 end TruthMines.Core.Geometry.Hodge.Hochschild.KernelAction

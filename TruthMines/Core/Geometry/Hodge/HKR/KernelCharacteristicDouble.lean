@@ -23,14 +23,8 @@ abbrev rawKernelDouble := kernelDouble (siteEnvelopeLeft f) (siteEnvelopeRight f
 abbrev foldedKernelDouble := ((((reducedActionBifunctor (siteFoldRings f)).flip).mapBifunctorHomologicalComplex
   upZ upZ).obj (siteBarKernel f)).obj N
 
-def kernelDoubleUnit : rawKernelDouble f N ⟶ foldedKernelDouble f N :=
-  HomologicalComplex₂.homMk
-    (fun i => (coefficientDiagonalUnit _ _ _ (envelopeLeft_fold f) (envelopeRight_fold f) (N.X i.2)).app
-      ((siteBarKernel f).X i.1))
-    (fun i j q _ => ((coefficientDiagonalUnit _ _ _ (envelopeLeft_fold f) (envelopeRight_fold f)
-      (N.X q)).naturality ((siteBarKernel f).d i j)).symm)
-    (fun p i j _ => (coefficientDiagonalUnit_natural_coefficient _ _ _ (envelopeLeft_fold f) (envelopeRight_fold f)
-      (N.d i j) ((siteBarKernel f).X p)).symm)
+abbrev kernelDoubleUnit : rawKernelDouble f N ⟶ foldedKernelDouble f N :=
+  coefficientDoubleUnit _ _ _ (envelopeLeft_fold f) (envelopeRight_fold f) (siteBarKernel f) N
 
 variable [Fact (IsField (baseGlobalSections S))] [CharZero (baseGlobalSections S)] [IsAffine S] [Smooth f]
 

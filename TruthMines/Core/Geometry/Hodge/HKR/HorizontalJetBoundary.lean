@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.Geometry.Hodge.HKR.HorizontalCocycle
+public import TruthMines.Core.Geometry.Hodge.HKR.SplitHorizontalTotal
 public import TruthMines.Core.Geometry.Hodge.HKR.AtiyahConnectingCocycle
 
 /-! # Transgression of an entire vertical complex in a coproduct total

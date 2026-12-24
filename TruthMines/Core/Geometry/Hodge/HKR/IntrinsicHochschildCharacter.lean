@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.Geometry.Hodge.HKR.IntrinsicAtiyahPowers
+public import TruthMines.Core.Geometry.Hodge.HKR.CharacterWedgeCoordinates
 public import TruthMines.Core.Geometry.Hodge.HKR.AtiyahCharacterComparison
 
 /-! # The geometric Hochschild character is exp(−At) in every degree
@@ -27,7 +27,8 @@ variable (M : CochainComplex X.Modules ℤ)
 
 def normalizedWordProjection (n : ℕ) : tensorIter (intrinsicCotangentAction f) (Q.obj M) n ⟶
     Q.obj (((ordinaryExteriorAction f n).mapHomologicalComplex upZ).obj M) :=
-  (tensorWordCoordinates f M n).inv ≫ Q.map (exteriorJetProjection f M n)
+  (wordToOrdinaryTensor f M n).hom ≫
+    Q.map (tensorFormsMap M (siteExteriorProjection f n ≫ siteInverseFactorial f n))
 
 /-- The normalized exterior image of the original object's own
 ordered Atiyah power; inverse factorial is contained in the projection. -/
@@ -42,7 +43,10 @@ theorem hochschildCharacter_eq_originalAtiyah (n : ℕ) :
   let v := normalizedWordProjection f M n
   let z := complexOrderedJetPower f M n
   let s := Q.map (globalJetAugmentation f M)
-  have hv : e.hom ≫ v = Q.map (exteriorJetProjection f M n) := e.hom_inv_id_assoc _
+  have hv : e.hom ≫ v = Q.map (exteriorJetProjection f M n) := by
+    change e.hom ≫ (wordToOrdinaryTensor f M n).hom ≫ _ = _
+    rw [wordProjection_inJetCoordinates]
+    exact e.hom_inv_id_assoc _
   have hs : (jetSign n : ℤ) • projectedGeometricCharacteristic f M n =
       ((-1 : ℤ)^n.choose 2) • originalExteriorAtiyahPower f M n := by
     calc _ = inv s ≫ z ≫ (Q.map (exteriorJetProjection f M n))⟦(n : ℤ)⟧' := by

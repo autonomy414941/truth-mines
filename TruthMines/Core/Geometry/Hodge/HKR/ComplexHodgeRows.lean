@@ -39,16 +39,4 @@ abbrev geometricHodgeRow (M : CochainComplex X.Modules ℤ) (p : ℤ) :=
   ((ordinaryModuleSheafification X).mapHomologicalComplex upZ).obj
     (horizontalRow (siteExteriorTensorDouble f (complexChartCoefficient M)) p)
 
-def schemeExteriorRowsIso (M : CochainComplex X.Modules ℤ) :
-    complexSchemeExterior f M ≅ ∐ geometricHodgeRow f M := by
-  let V := (ordinaryModuleSheafification X).mapHomologicalComplex upZ
-  let K := siteExteriorTensorDouble f (complexChartCoefficient M)
-  exact V.mapIso (splitHorizontalTotalIso K (exteriorTensorDouble_horizontal_zero f _)).symm ≪≫
-    PreservesCoproduct.iso V (horizontalRow K)
-
-/-- The actual derived module-theoretic comparison, not just an equality of dimensions. -/
-def schemeHochschildHodgeSumIso (M : CochainComplex X.Modules ℤ) :
-    Q.obj (complexReducedBar f M) ≅ Q.obj (∐ geometricHodgeRow f M) :=
-  complexSchemeHKRIso f M ≪≫ Q.mapIso (schemeExteriorRowsIso f M)
-
 end TruthMines.Core.Geometry.Hodge.Hochschild.KernelAction

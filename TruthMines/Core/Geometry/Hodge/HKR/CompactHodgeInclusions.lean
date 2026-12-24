@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.Geometry.Hodge.HKR.CompactHodgeProjectors
+public import TruthMines.Core.Geometry.Hodge.HKR.SplitHorizontalTotal
 public import TruthMines.Core.Geometry.Hodge.HKR.UnboundedCharacteristicComponents
 
 /-! # Canonical inclusions matching the actual geometric Hodge projections -/
@@ -54,24 +54,5 @@ instance hodgeRowIdentification_isIso (n : ℕ) : IsIso (hodgeRowIdentification 
   infer_instance
 
 abbrev hodgeInclusion (n : ℕ) := inv (hodgeRowIdentification f M n) ≫ hodgeRowIn f M (-(n : ℤ))
-
-theorem hodgeProjector (n : ℕ) :
-    hodgeProjection f M n ≫ hodgeInclusion f M n =
-      totalRowProjection _ (ordinaryExteriorDouble_zero f M) (-(n : ℤ)) ≫ hodgeRowIn f M (-(n : ℤ)) := by
-  let K := ordinaryExteriorDouble f M
-  let hd := ordinaryExteriorDouble_zero f M
-  apply (cancel_epi (splitHorizontalTotalIso K hd).hom).mp
-  apply Sigma.hom_ext
-  intro a
-  change Sigma.ι _ a ≫ Sigma.desc (rowToTotal K hd) ≫ _ = Sigma.ι _ a ≫ Sigma.desc (rowToTotal K hd) ≫ _
-  rw [Sigma.ι_comp_desc_assoc, Sigma.ι_comp_desc_assoc]
-  by_cases ha : a = -(n : ℤ)
-  · subst a
-    change hodgeRowIn f M _ ≫ hodgeProjection f M n ≫ inv (hodgeRowIdentification f M n) ≫ _ =
-      rowToTotal K hd _ ≫ totalRowProjection K hd _ ≫ _
-    rw [reassoc_of% (totalRow_same K hd (-(n : ℤ))), ← Category.assoc]
-    exact IsIso.hom_inv_id_assoc (hodgeRowIdentification f M n) _
-  · rw [reassoc_of% (hodgeRowIn_other f M a n ha), reassoc_of% (totalRow_other K hd a _ ha)]
-    simp only [zero_comp]
 
 end TruthMines.Core.Geometry.Hodge.Hochschild.KernelAction
