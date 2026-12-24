@@ -13,6 +13,7 @@ public import Mathlib.LinearAlgebra.Dimension.Finrank
 public import Mathlib.RepresentationTheory.Homological.GroupCohomology.LowDegree
 public import Mathlib.RingTheory.Frobenius
 import Mathlib.Algebra.BigOperators.Intervals
+import Mathlib.GroupTheory.Coset.Basic
 import Mathlib.RepresentationTheory.Homological.GroupCohomology.FiniteCyclic
 import TruthMines.Core.NumberTheory.Arith.Local.Frob
 import TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.FiniteCompatibility
@@ -112,13 +113,12 @@ variable (k Ω : Type*) [Field k] [Finite k] [Field Ω] [IsAlgClosed Ω] [Decida
 private theorem finite_preimage_of_finite_ker {G H : Type*} [AddCommGroup G] [AddCommGroup H]
     (f : G →+ H) (hker : (f.ker : Set G).Finite) {T : Set H} (hT : T.Finite) :
     (f ⁻¹' T).Finite := by
+  have _ : Finite f.ker := hker.to_subtype
   refine hT.preimage' fun t _ => ?_
   by_cases ht : ∃ g₀ : G, f g₀ = t
   · obtain ⟨g₀, rfl⟩ := ht
-    refine (hker.image fun u => g₀ + u).subset fun g hg => ?_
-    refine ⟨-g₀ + g, ?_, by abel_nf⟩
-    rw [SetLike.mem_coe, AddMonoidHom.mem_ker, map_add, map_neg]
-    exact neg_add_eq_zero.mpr (Set.mem_singleton_iff.mp hg).symm
+    have _ : Finite (f ⁻¹' {f g₀}) := Finite.of_equiv f.ker (f.fiberEquivKer g₀).symm
+    exact Set.toFinite (f ⁻¹' {f g₀})
   · refine Set.finite_empty.subset fun g hg => ?_
     exact (ht ⟨g, Set.mem_singleton_iff.mp hg⟩).elim
 

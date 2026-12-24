@@ -108,26 +108,6 @@ private def nativeConjMap (A : Rep ℤ G) (N : Subgroup G) [N.Normal] (g₀ : G)
     nativeH1 (Rep.res N.subtype A) ⟶ nativeH1 (Rep.res N.subtype A) :=
   _root_.ContinuousCohomology.map (conjGroupHom N g₀) (discreteTopHom (conjCoeffHom A N g₀)) 1
 
-private theorem nativeConjMap_one (A : Rep ℤ G)
-    (hA : ∀ a : A, IsLocallyConstant (fun g : G => A.ρ g a))
-    (N : Subgroup G) [N.Normal] (x : nativeH1 (Rep.res N.subtype A)) :
-    nativeConjMap A N 1 x = x := by
-  let hAN := restricted_orbit_locallyConstant A N hA
-  apply (discreteH1Comparison (Rep.res N.subtype A) hAN).injective
-  apply Subtype.ext
-  unfold nativeConjMap
-  have hmap := discreteH1Comparison_map (conjGroupHom N (1 : G)) (conjCoeffHom A N 1) hAN hAN x
-  obtain ⟨z, _, hz⟩ := (mem_continuousClasses_iff _ _).mp
-    (discreteH1Comparison (Rep.res N.subtype A) hAN x).prop
-  rw [congrArg Subtype.val hmap]
-  change (groupCohomology.map (conjGroupHom N (1 : G) : N →* N) (conjCoeffHom A N 1) 1)
-    ((discreteH1Comparison (Rep.res N.subtype A) hAN x).val) = _
-  rw [← hz, H1π_comp_map_apply]
-  congr 1
-  ext n
-  change A.ρ (1 : G) (z (conjGroupHom N 1 n)) = z n
-  rw [conjGroupHom_one, map_one, Module.End.one_apply]
-
 private theorem nativeConjMap_mul (A : Rep ℤ G)
     (hA : ∀ a : A, IsLocallyConstant (fun g : G => A.ρ g a))
     (N : Subgroup G) [N.Normal] (g₁ g₂ : G) (x : nativeH1 (Rep.res N.subtype A)) :
@@ -1333,16 +1313,41 @@ private theorem isOpen_ker_localFixingHom {E₀ E₁ : Type} [Field E₀] [Field
   rw [hker]
   exact f.fieldRange.fixingSubgroup_isOpen.preimage hcΨ
 
-set_option maxHeartbeats 600000 in
-/-- If a global class `y ∈ H¹(F, W)` vanishes locally at `v = w.comap (inc hFL)`, then its
-restriction `fullH1Restrict hFL W y ∈ H¹(L, W_L)` vanishes locally at `w`. -/
-private theorem placePointH1Map_fullH1Restrict_eq_zero_of_eq_zero
+private theorem localFixingHom_ker_fixes_base {E₀ E₁ : Type} [Field E₀] [Field E₁] [Algebra E₀ E₁]
+    [FiniteDimensional E₀ E₁] [IsGalois E₀ E₁]
+    (n : (localFixingHom (E₀ := E₀) (E₁ := E₁)).ker) (c : E₁) :
+    conjugateKrull (localClosureEquiv (E₀ := E₀) (E₁ := E₁)) n.val
+        (algebraMap E₁ (AlgebraicClosure E₁) c) =
+      algebraMap E₁ (AlgebraicClosure E₁) c := by
+  let τ₁ := conjugateKrull (localClosureEquiv (E₀ := E₀) (E₁ := E₁)) n.val
+  have hn_ker : AlgEquiv.restrictNormalHom E₁ τ₁ = 1 := n.prop
+  have hcomm := (AlgEquiv.restrictNormal_commutes τ₁ E₁ c).symm
+  have h1 : τ₁.restrictNormal E₁ c = c :=
+    congrArg (fun f : Gal(E₁ / E₀) => f c) hn_ker
+  exact hcomm.trans (congrArg (algebraMap E₁ (AlgebraicClosure E₁)) h1)
+
+private theorem exists_placeClosureCompat
     {F L : IntermediateField ℚ ℂ} [NumberField F] [NumberField L]
-    (hFL : F ≤ L) (W : WeierstrassCurve F)
-    {v : Place F} {w : Place L} (hw : w.comap (inc hFL) = v)
-    {y : nativeH1 (pointRep W)} (hy : placePointH1Map F v W y = 0) :
+    (hFL : F ≤ L) {v : Place F} {w : Place L} (hw : w.comap (inc hFL) = v) :
     letI := incAlg hFL
-    placePointH1Map L w (W.baseChange L) (fullH1Restrict hFL W y) = 0 := by
+    letI : NormedAlgebra v.Completion w.Completion := Place.mapAlgebra (inc hFL) hw
+    haveI : FiniteDimensional v.Completion w.Completion := Place.mapAlgebra_finite (inc hFL) hw
+    letI : Algebra F (AlgebraicClosure w.Completion) :=
+      ((algebraMap L (AlgebraicClosure w.Completion)).comp (inc hFL)).toAlgebra
+    ∃ (Ψ_F : AlgebraicClosure v.Completion ≃ₐ[F] AlgebraicClosure w.Completion) (u : GK F),
+      (∀ ω : AlgebraicClosure v.Completion,
+        (Ψ_F ω : AlgebraicClosure w.Completion) =
+          localClosureEquiv (E₀ := v.Completion) (E₁ := w.Completion) ω) ∧
+      (∀ x : qbar, Ψ_F (placeQbarMap F v ((u : GQ) x)) = placeQbarMap L w x) ∧
+      (∀ (σ₀ : Field.absoluteGaloisGroup v.Completion)
+          (σ₁ : Field.absoluteGaloisGroup w.Completion),
+        (∀ ω : AlgebraicClosure v.Completion,
+          Ψ_F ((show AlgebraicClosure v.Completion ≃ₐ[v.Completion]
+            AlgebraicClosure v.Completion from σ₀) ω) =
+          (show AlgebraicClosure w.Completion ≃ₐ[w.Completion]
+            AlgebraicClosure w.Completion from σ₁) (Ψ_F ω)) →
+        u * (gkRelHomeo hFL (gkPlaceRestriction L w σ₁)).val =
+          gkPlaceRestriction F v σ₀ * u) := by
   let := incAlg hFL
   let : NormedAlgebra v.Completion w.Completion := Place.mapAlgebra (inc hFL) hw
   have : FiniteDimensional v.Completion w.Completion := Place.mapAlgebra_finite (inc hFL) hw
@@ -1365,8 +1370,43 @@ private theorem placePointH1Map_fullH1Restrict_eq_zero_of_eq_zero
     rw [hFv, Ψ_F.commutes a, hLw]
     rfl
   obtain ⟨u, hu⟩ := exists_gk_comp F ι₂ ι₁ hι_F
-  have hΨ_u (x : qbar) : Ψ_F (placeQbarMap F v ((u : GQ) x)) = placeQbarMap L w x :=
-    hu x
+  have hΨ_u (x : qbar) : Ψ_F (placeQbarMap F v ((u : GQ) x)) = placeQbarMap L w x := hu x
+  refine ⟨Ψ_F, u, hΨ_F, hΨ_u, fun σ₀ σ₁ hΨ_σ => ?_⟩
+  let σ₁_aut : AlgebraicClosure w.Completion ≃ₐ[w.Completion] AlgebraicClosure w.Completion := σ₁
+  let σ₀_aut : AlgebraicClosure v.Completion ≃ₐ[v.Completion] AlgebraicClosure v.Completion := σ₀
+  let gL : GK F := (gkRelHomeo hFL (gkPlaceRestriction L w σ₁)).val
+  let gF : GK F := gkPlaceRestriction F v σ₀
+  apply Subtype.ext
+  apply AlgEquiv.ext
+  intro x
+  apply (placeQbarMap F v).injective
+  apply Ψ_F.injective
+  change Ψ_F (placeQbarMap F v ((u : GQ) ((gL : GQ) x))) =
+    Ψ_F (placeQbarMap F v ((gF : GQ) ((u : GQ) x)))
+  rw [hΨ_u ((gL : GQ) x)]
+  have hc₁ := AlgHom.congr_fun (placeQbarMap_commutes L w σ₁) x
+  change placeQbarMap L w ((gL : GQ) x) = σ₁_aut (placeQbarMap L w x) at hc₁
+  have hc₀ := AlgHom.congr_fun (placeQbarMap_commutes F v σ₀) ((u : GQ) x)
+  change placeQbarMap F v ((gF : GQ) ((u : GQ) x)) =
+    σ₀_aut (placeQbarMap F v ((u : GQ) x)) at hc₀
+  rw [hc₁, hc₀, hΨ_σ, hΨ_u]
+
+set_option maxHeartbeats 600000 in
+/-- If a global class `y ∈ H¹(F, W)` vanishes locally at `v = w.comap (inc hFL)`, then its
+restriction `fullH1Restrict hFL W y ∈ H¹(L, W_L)` vanishes locally at `w`. -/
+private theorem placePointH1Map_fullH1Restrict_eq_zero_of_eq_zero
+    {F L : IntermediateField ℚ ℂ} [NumberField F] [NumberField L]
+    (hFL : F ≤ L) (W : WeierstrassCurve F)
+    {v : Place F} {w : Place L} (hw : w.comap (inc hFL) = v)
+    {y : nativeH1 (pointRep W)} (hy : placePointH1Map F v W y = 0) :
+    letI := incAlg hFL
+    placePointH1Map L w (W.baseChange L) (fullH1Restrict hFL W y) = 0 := by
+  let := incAlg hFL
+  let : NormedAlgebra v.Completion w.Completion := Place.mapAlgebra (inc hFL) hw
+  have : FiniteDimensional v.Completion w.Completion := Place.mapAlgebra_finite (inc hFL) hw
+  let : Algebra F (AlgebraicClosure w.Completion) :=
+    ((algebraMap L (AlgebraicClosure w.Completion)).comp (inc hFL)).toAlgebra
+  obtain ⟨Ψ_F, u, hΨ_F, hΨ_u, hconj_u⟩ := exists_placeClosureCompat hFL hw
   let hF_lc := locallyConstant_pointOrbit W
   let hL_lc := locallyConstant_pointOrbit (W.baseChange L)
   obtain ⟨z, _, hz⟩ := (mem_continuousClasses_iff _ _).mp (discreteH1Comparison _ hF_lc y).prop
@@ -1399,21 +1439,7 @@ private theorem placePointH1Map_fullH1Restrict_eq_zero_of_eq_zero
     exact absRestrict_closureEmbedding v.Completion w.Completion σ₁ ω
   let gL : GK F := (gkRelHomeo hFL (gkPlaceRestriction L w σ₁)).val
   let gF : GK F := gkPlaceRestriction F v σ₀
-  have hconj_g : u * gL = gF * u := by
-    apply Subtype.ext
-    apply AlgEquiv.ext
-    intro x
-    apply (placeQbarMap F v).injective
-    apply Ψ_F.injective
-    change Ψ_F (placeQbarMap F v ((u : GQ) ((gL : GQ) x))) =
-      Ψ_F (placeQbarMap F v ((gF : GQ) ((u : GQ) x)))
-    rw [hΨ_u ((gL : GQ) x)]
-    have hc₁ := AlgHom.congr_fun (placeQbarMap_commutes L w σ₁) x
-    change placeQbarMap L w ((gL : GQ) x) = σ₁_aut (placeQbarMap L w x) at hc₁
-    have hc₀ := AlgHom.congr_fun (placeQbarMap_commutes F v σ₀) ((u : GQ) x)
-    change placeQbarMap F v ((gF : GQ) ((u : GQ) x)) =
-      σ₀_aut (placeQbarMap F v ((u : GQ) x)) at hc₀
-    rw [hc₁, hc₀, hΨ_σ, hΨ_u]
+  have hconj_g : u * gL = gF * u := hconj_u σ₀ σ₁ hΨ_σ
   have e₁ := (mem_cocycles₁_iff z).mp z.prop u gL
   have e₂ := (mem_cocycles₁_iff z).mp z.prop gF u
   rw [hconj_g] at e₁
@@ -1518,25 +1544,7 @@ private theorem nativeRestriction_localFixingHom_eq_zero_of_fullH1Restrict
   let N₀ := (localFixingHom (E₀ := v.Completion) (E₁ := w.Completion)).ker
   let : Algebra F (AlgebraicClosure w.Completion) :=
     ((algebraMap L (AlgebraicClosure w.Completion)).comp (inc hFL)).toAlgebra
-  obtain ⟨Ψ_F, hΨ_F⟩ := exists_localClosureEquivOver (E₀ := v.Completion) (E₁ := w.Completion)
-    (inc hFL) (fun a => Place.map_algebraMap (inc hFL) hw a) (fun _ => rfl)
-  let ι₁ : qbar →+* AlgebraicClosure w.Completion := (placeQbarMap L w).toRingHom
-  let ι₂ : qbar →+* AlgebraicClosure w.Completion :=
-    Ψ_F.toRingEquiv.toRingHom.comp (placeQbarMap F v).toRingHom
-  have hι_F (a : F) : ι₂ (inclAlg F a) = ι₁ (inclAlg F a) := by
-    change Ψ_F (placeQbarMap F v (inclAlg F a)) = placeQbarMap L w (inclAlg F a)
-    have hFv : placeQbarMap F v (inclAlg F a) = algebraMap F (AlgebraicClosure v.Completion) a := by
-      let : Algebra F qbar := qbAlg F
-      exact (placeQbarMap F v).commutes a
-    have hLw : placeQbarMap L w (inclAlg F a) =
-        algebraMap L (AlgebraicClosure w.Completion) (inc hFL a) := by
-      let : Algebra L qbar := qbAlg L
-      exact (placeQbarMap L w).commutes (inc hFL a)
-    rw [hFv, Ψ_F.commutes a, hLw]
-    rfl
-  obtain ⟨u, hu⟩ := exists_gk_comp F ι₂ ι₁ hι_F
-  have hΨ_u (x : qbar) : Ψ_F (placeQbarMap F v ((u : GQ) x)) = placeQbarMap L w x :=
-    hu x
+  obtain ⟨Ψ_F, u, hΨ_F, hΨ_u, hconj_u⟩ := exists_placeClosureCompat hFL hw
   let hF_lc := locallyConstant_pointOrbit W
   let hL_lc := locallyConstant_pointOrbit (W.baseChange L)
   let hv_lc := absPointRep_locallyConstant F v.Completion W
@@ -1579,16 +1587,9 @@ private theorem nativeRestriction_localFixingHom_eq_zero_of_fullH1Restrict
   let n_aut : AlgebraicClosure v.Completion ≃ₐ[v.Completion] AlgebraicClosure v.Completion := n.val
   let τ₁ : AlgebraicClosure w.Completion ≃ₐ[v.Completion] AlgebraicClosure w.Completion :=
     conjugateKrull (localClosureEquiv (E₀ := v.Completion) (E₁ := w.Completion)) n.val
-  have hτ₁_fix (c : w.Completion) :
-      τ₁ (algebraMap w.Completion (AlgebraicClosure w.Completion) c) =
-        algebraMap w.Completion (AlgebraicClosure w.Completion) c := by
-    have hn_ker : AlgEquiv.restrictNormalHom w.Completion τ₁ = 1 := n.prop
-    have hcomm := (AlgEquiv.restrictNormal_commutes τ₁ w.Completion c).symm
-    have h1 : τ₁.restrictNormal w.Completion c = c :=
-      congrArg (fun f : Gal(w.Completion / v.Completion) => f c) hn_ker
-    rw [hcomm, h1]
   let σ₁ : Field.absoluteGaloisGroup w.Completion :=
-    AlgEquiv.ofRingEquiv (f := τ₁.toRingEquiv) hτ₁_fix
+    AlgEquiv.ofRingEquiv (f := τ₁.toRingEquiv)
+      (localFixingHom_ker_fixes_base (E₀ := v.Completion) (E₁ := w.Completion) n)
   let σ₁_aut : AlgebraicClosure w.Completion ≃ₐ[w.Completion] AlgebraicClosure w.Completion := σ₁
   have hΨ_n (ω : AlgebraicClosure v.Completion) : Ψ_F (n_aut ω) = σ₁_aut (Ψ_F ω) := by
     change Ψ_F (n_aut ω) = τ₁ (Ψ_F ω)
@@ -1602,21 +1603,7 @@ private theorem nativeRestriction_localFixingHom_eq_zero_of_fullH1Restrict
     rw [AlgEquiv.apply_symm_apply, hΨ_n (Ψ_F.symm ω), AlgEquiv.apply_symm_apply]
   let gL : GK F := (gkRelHomeo hFL (gkPlaceRestriction L w σ₁)).val
   let gF : GK F := gkPlaceRestriction F v n.val
-  have hconj_g : u * gL = gF * u := by
-    apply Subtype.ext
-    apply AlgEquiv.ext
-    intro x
-    apply (placeQbarMap F v).injective
-    apply Ψ_F.injective
-    change Ψ_F (placeQbarMap F v ((u : GQ) ((gL : GQ) x))) =
-      Ψ_F (placeQbarMap F v ((gF : GQ) ((u : GQ) x)))
-    rw [hΨ_u ((gL : GQ) x)]
-    have hc₁ := AlgHom.congr_fun (placeQbarMap_commutes L w σ₁) x
-    change placeQbarMap L w ((gL : GQ) x) = σ₁_aut (placeQbarMap L w x) at hc₁
-    have hc₀ := AlgHom.congr_fun (placeQbarMap_commutes F v n.val) ((u : GQ) x)
-    change placeQbarMap F v ((gF : GQ) ((u : GQ) x)) =
-      n_aut (placeQbarMap F v ((u : GQ) x)) at hc₀
-    rw [hc₁, hc₀, hΨ_n, hΨ_u]
+  have hconj_g : u * gL = gF * u := hconj_u n.val σ₁ hΨ_n
   have e₁ := (mem_cocycles₁_iff z).mp z.prop u gL
   have e₂ := (mem_cocycles₁_iff z).mp z.prop gF u
   rw [hconj_g] at e₁
@@ -1825,14 +1812,6 @@ private theorem nonempty_localKerEquivH1 {F L : IntermediateField ℚ ℂ}
       (absBasePointsEquivInvariants E₀ E₁ V₀ Q).val
     refine ⟨T_from P₁, fun n => ?_⟩
     let n_aut : AlgebraicClosure E₀ ≃ₐ[E₀] AlgebraicClosure E₀ := n.val
-    let τ₁ : AlgebraicClosure E₁ ≃ₐ[E₀] AlgebraicClosure E₁ := conjugateKrull Ψ n.val
-    have hτ₁_fix (c : E₁) :
-        τ₁ (algebraMap E₁ (AlgebraicClosure E₁) c) = algebraMap E₁ (AlgebraicClosure E₁) c := by
-      have hn_ker : AlgEquiv.restrictNormalHom E₁ τ₁ = 1 := n.prop
-      have hcomm := (AlgEquiv.restrictNormal_commutes τ₁ E₁ c).symm
-      have h1 : τ₁.restrictNormal E₁ c = c :=
-        congrArg (fun f : Gal(E₁ / E₀) => f c) hn_ker
-      rw [hcomm, h1]
     change Point.map (W' := W.toAffine) (absAutOver F E₀ n.val).toAlgHom
         (T_from ((absBasePointsEquivInvariants E₀ E₁ V₀ Q).val)) =
       T_from ((absBasePointsEquivInvariants E₀ E₁ V₀ Q).val)
@@ -1847,12 +1826,12 @@ private theorem nonempty_localKerEquivH1 {F L : IntermediateField ℚ ℂ}
         change Ψ (n_aut (Ψ.symm (algebraMap E₁ (AlgebraicClosure E₁) a))) =
           Ψ (Ψ.symm (algebraMap E₁ (AlgebraicClosure E₁) a))
         rw [AlgEquiv.apply_symm_apply]
-        exact hτ₁_fix a
+        exact localFixingHom_ker_fixes_base (E₀ := E₀) (E₁ := E₁) n a
       · apply Ψ.injective
         change Ψ (n_aut (Ψ.symm (algebraMap E₁ (AlgebraicClosure E₁) b))) =
           Ψ (Ψ.symm (algebraMap E₁ (AlgebraicClosure E₁) b))
         rw [AlgEquiv.apply_symm_apply]
-        exact hτ₁_fix b
+        exact localFixingHom_ker_fixes_base (E₀ := E₀) (E₁ := E₁) n b
   have h_left_mod (x : A₀.quotientToInvariants N₀) : baseToInv (invToBase x) = x := by
     apply Subtype.ext
     have hsymm := (absBasePointsEquivInvariants E₀ E₁ V₀).apply_symm_apply
@@ -1943,9 +1922,9 @@ private theorem primaryH1Conj_one {F L : IntermediateField ℚ ℂ}
     primaryH1Conj hFL W p 1 x = x := by
   let := incAlg hFL
   dsimp [primaryH1Conj]
-  rw [nativeConjMap_one (primaryPointRep (pointRep W) p)
+  rw [nativeConjMap_mem_eq_self (primaryPointRep (pointRep W) p)
       (primaryPointRep_locallyConstant (pointRep W) p (locallyConstant_pointOrbit W))
-      (GKrel F L),
+      (GKrel F L) (GKrel F L).one_mem,
     AddEquiv.symm_apply_apply]
 
 private theorem primaryH1Conj_mul {F L : IntermediateField ℚ ℂ}
@@ -2067,6 +2046,22 @@ private theorem primaryH1Restrict_conj_eq_self {F L : IntermediateField ℚ ℂ}
       (primaryPointRep_locallyConstant (pointRep W) p (locallyConstant_pointOrbit W))
       (GKrel F L) g]
 
+private def restrictSubgroupToSelmerInvariants {F L : IntermediateField ℚ ℂ}
+    [NumberField F] [NumberField L] (hFL : F ≤ L) [(GKrel F L).Normal]
+    (W : WeierstrassCurve F) (p : ℕ)
+    (H : AddSubgroup (pointPrimaryH1 F W p))
+    (hH : letI := incAlg hFL;
+      ∀ x : H, primaryH1Restrict hFL W p x.val ∈ pointPrimarySelmer L (W.baseChange L) p) :
+    letI := incAlg hFL
+    H →+ primarySelmerGalInvariants hFL W p :=
+  letI := incAlg hFL
+  (((primaryH1Restrict hFL W p).domRestrict H).codRestrict
+      (pointPrimarySelmer L (W.baseChange L) p) hH).codRestrict
+    (primarySelmerGalInvariants hFL W p) fun x σ => Subtype.ext <| by
+      obtain ⟨g, rfl⟩ := restrictRel_surjective hFL σ
+      rw [primarySelmerGalAct_coe_eq]
+      exact primaryH1Restrict_conj_eq_self hFL W p g x.val
+
 /-- The natural restriction homomorphism
 `pointPrimarySelmer F W p →+ primarySelmerGalInvariants hFL W p`. -/
 def primarySelmerRestrict {F L : IntermediateField ℚ ℂ}
@@ -2074,14 +2069,8 @@ def primarySelmerRestrict {F L : IntermediateField ℚ ℂ}
     (W : WeierstrassCurve F) (p : ℕ) :
     letI := incAlg hFL
     pointPrimarySelmer F W p →+ primarySelmerGalInvariants hFL W p :=
-  letI := incAlg hFL
-  (((primaryH1Restrict hFL W p).domRestrict (pointPrimarySelmer F W p)).codRestrict
-      (pointPrimarySelmer L (W.baseChange L) p) fun x =>
-        primaryH1Restrict_mem_pointPrimarySelmer hFL W p x.prop).codRestrict
-    (primarySelmerGalInvariants hFL W p) fun x σ => Subtype.ext <| by
-      obtain ⟨g, rfl⟩ := restrictRel_surjective hFL σ
-      rw [primarySelmerGalAct_coe_eq]
-      exact primaryH1Restrict_conj_eq_self hFL W p g x.val
+  restrictSubgroupToSelmerInvariants hFL W p (pointPrimarySelmer F W p) fun x =>
+    primaryH1Restrict_mem_pointPrimarySelmer hFL W p x.prop
 
 private theorem finite_primaryQuotientInvariants {F L : IntermediateField ℚ ℂ}
     [NumberField F] [NumberField L] (hFL : F ≤ L) [(GKrel F L).Normal]
@@ -2121,7 +2110,8 @@ private theorem finite_primaryQuotientInvariants {F L : IntermediateField ℚ �
       rw [map_nsmul, map_zero]
       have hk' : p ^ k • (show GeometricPoints WL from PL.val) = 0 := hk
       change p ^ k • (basePointsEquivInvariants WL Q).val = 0
-      rwa [hsymm]
+      rw [hsymm]
+      exact hk'
     exact ⟨⟨Q, hQ_tors⟩, hsymm⟩
   choose toTors h_toTors using h_exists
   refine Finite.of_injective toTors fun x y h => ?_
@@ -2168,7 +2158,8 @@ private theorem subsingleton_primaryQuotientInvariants_of_pGroup {F L : Intermed
       have hsymm := (basePointsEquivInvariants W).apply_symm_apply ⟨x.val.val, hinv⟩
       have hk' : p ^ k • (show GeometricPoints W from x.val.val) = 0 := hk
       change p ^ k • (basePointsEquivInvariants W P_B).val = 0
-      rwa [congrArg Subtype.val hsymm]
+      rw [congrArg Subtype.val hsymm]
+      exact hk'
     have hPF_pk : (p ^ k) • e_baseF P_B = 0 := by
       rw [← map_nsmul, hPB_pk, map_zero]
     have hPF0 : e_baseF P_B = 0 :=
@@ -2516,14 +2507,8 @@ private def pullbackSelmerRestrict {F L : IntermediateField ℚ ℂ}
     (W : WeierstrassCurve F) (p : ℕ) :
     letI := incAlg hFL
     pullbackSelmerSubgroup hFL W p →+ primarySelmerGalInvariants hFL W p :=
-  letI := incAlg hFL
-  (((primaryH1Restrict hFL W p).domRestrict (pullbackSelmerSubgroup hFL W p)).codRestrict
-      (pointPrimarySelmer L (W.baseChange L) p) fun u =>
-        (mem_pullbackSelmerSubgroup_iff hFL W p).mp u.prop).codRestrict
-    (primarySelmerGalInvariants hFL W p) fun u σ => Subtype.ext <| by
-      obtain ⟨g, rfl⟩ := restrictRel_surjective hFL σ
-      rw [primarySelmerGalAct_coe_eq]
-      exact primaryH1Restrict_conj_eq_self hFL W p g u.val
+  restrictSubgroupToSelmerInvariants hFL W p (pullbackSelmerSubgroup hFL W p) fun u =>
+    (mem_pullbackSelmerSubgroup_iff hFL W p).mp u.prop
 
 private theorem primarySelmerRestrict_range_le_pullback {F L : IntermediateField ℚ ℂ}
     [NumberField F] [NumberField L] (hFL : F ≤ L) [(GKrel F L).Normal]

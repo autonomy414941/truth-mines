@@ -428,7 +428,8 @@ private theorem pplace_finite_quotient_nsmul_integral
       rw [hsub_iso, show nativeZ W P'.val - nativeZ W (pick c).val =
           (nativeZ W P'.val - c) + -(nativeZ W (pick c).val - c) by ring]
       refine (IsUltrametricDist.norm_add_le_max _ _).trans_lt (max_lt hdist ?_)
-      rwa [norm_neg]
+      rw [norm_neg]
+      exact hpick_spec
     have hmem_Hn : P - (pick c).val ∈ Hn := hsubdisc_in_Hn (P' - pick c) hdiff_z
     have hπ_eq : π P = π (pick c).val := by
       rw [← sub_eq_zero, ← map_sub]
@@ -439,7 +440,7 @@ private theorem pplace_finite_quotient_nsmul_integral
   have _ : Finite (W.toAffine.Point ⧸ E₁) :=
     nativeInftyCoset_finiteQuotient W E₁ (fun _ h => h)
   have hQ_sub : E₁ ≤ K₀.comap π := fun x hx => ⟨x, hx, rfl⟩
-  have hQ_fin : Finite ((W.toAffine.Point ⧸ Hn) ⧸ K₀) :=
+  have _ : Finite ((W.toAffine.Point ⧸ Hn) ⧸ K₀) :=
     Finite.of_surjective
       (QuotientAddGroup.map E₁ K₀ π hQ_sub)
       (QuotientAddGroup.map_surjective_of_surjective E₁ K₀ π
@@ -745,7 +746,6 @@ private theorem pplace_unramifiedGoodReduction_H1_primaryTorsion_eq_zero
     ∀ c : groupCohomology.H1 (localCompletionPointRep hwp W),
       (p ^ k) • c = 0 → c = 0 := by
   classical
-  let v := vp.val
   let w := wp.val
   let _ : NormedAlgebra vp.place.Completion wp.place.Completion :=
     Place.mapAlgebra _ hwp
@@ -1077,9 +1077,6 @@ private theorem pplace_unramifiedGoodReduction_H1_primaryTorsion_eq_zero
       change Point.map (W' := (V_v.reduction O_v).toAffine) (barAlg τ) qbar_pt - qbar_pt =
         π_A ((z : G → A) τ) at hτ
       rw [hτ, sub_self]
-    have hz₁_disc (τ : G) : ((z₁ : G → A) τ : V_w.toAffine.Point) ∈
-        placeNativeFormalDisc wp V_w :=
-      (hπ_w_ker _).mp (hz₁_ker τ)
     rw [hz_eq_z₁] at hc ⊢
     rw [← map_nsmul, H1π_eq_zero_iff] at hc
     obtain ⟨B_raw, hB⟩ := hc
