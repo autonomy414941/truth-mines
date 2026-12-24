@@ -124,14 +124,16 @@ theorem elliptic_exact_norm_iff_det {n : ℕ}
         obtain ⟨r,rfl⟩ := hsurj a
         rw [← IsScalarTower.algebraMap_apply,e.commutes,f.commutes]
         rfl
-      let t := galTransport f.toRingEquiv e.toRingEquiv he
-      have ht := galTransport_generator f.toRingEquiv e.toRingEquiv he σ hσ
+      let s : TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Square _ _ _ _ :=
+        ⟨f.toRingEquiv,e.toRingEquiv,RingHom.ext fun a => (he a).symm⟩
+      let t := s.gal
+      have ht := square_gal_generator s σ hσ
       let u' := GeneralLinearGroup.map f.toRingEquiv.toRingHom u
       let : Fact (Irreducible u'.val.charpoly) :=
         ⟨irreducible_charpoly_of_ringEquiv f.toRingEquiv u hu⟩
-      exact (exactNorm_transport_iff f.toRingEquiv e.toRingEquiv he σ u).trans
+      exact (exactNorm_transport_iff s σ u).trans
         ((real_complex_elliptic_exact_norm_iff_det u' (t σ) ht).trans
-          (determinantNorm_transport_iff f.toRingEquiv e.toRingEquiv he u).symm)
+          (determinantNorm_transport_iff s u).symm)
   · obtain ⟨f⟩ := hF
     rcases Real.nonempty_algEquiv_or E with hE | hE
     · obtain ⟨e⟩ := hE

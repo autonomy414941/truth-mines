@@ -3,7 +3,7 @@ module
 
 public import TruthMines.Core.NumberTheory.Arith.CFT.BaseChange
 public import TruthMines.Core.NumberTheory.Arith.CFT.FieldLocal
-public import TruthMines.Core.NumberTheory.Arith.Prime.Chebotarev
+public import TruthMines.Core.NumberTheory.Arith.CFT.NormCharacter
 public import TruthMines.Core.NumberTheory.Arith.Local.Place
 import TruthMines.Core.NumberTheory.Arith.CFT.Lower
 import Mathlib.RingTheory.RootsOfUnity.EnoughRootsOfUnity
@@ -13,7 +13,7 @@ import Mathlib.Topology.Algebra.ClopenNhdofOne
 # Local norm compatibility from native class field theory
 
 The reciprocity consequences in this shared arithmetic layer use the
-existing `CFT.Full` interface; clients supply the already-proved class
+existing `CFT.Reciprocity` interface; clients supply the already-proved class
 field theorem without importing an application package into Arith.
 The local norm group for the kernel extension of a finite-order Galois
 character is the kernel of its true local Hecke component. Globalization
@@ -43,7 +43,7 @@ namespace LocalNormCompatibility
 
 variable {K L : IntermediateField ℚ ℂ} [NumberField K] [NumberField L]
 
-theorem component_ker_index [CFT.Full] (χ : GalChar K) {p : ℕ} [Fact p.Prime] (ι : qbar →+* Qpbar p) :
+theorem component_ker_index [CFT.Reciprocity] (χ : GalChar K) {p : ℕ} [Fact p.Prime] (ι : qbar →+* Qpbar p) :
     (χ.hecke.component (fin (finPlace K ι))).ker.index =
       (finPlace χ.H ι).place.relDeg (inc χ.le_H) := by
   let ψ := χ.hecke
@@ -77,7 +77,7 @@ theorem component_ker_index [CFT.Full] (χ : GalChar K) {p : ℕ} [Fact p.Prime]
 
 /-- The actual finite-place norm group of the kernel field equals the
 kernel of the corresponding local Hecke character, including ramification. -/
-theorem component_ker_eq_norm [CFT.Full] (χ : GalChar K) {p : ℕ} [Fact p.Prime] (ι : qbar →+* Qpbar p) :
+theorem component_ker_eq_norm [CFT.Reciprocity] (χ : GalChar K) {p : ℕ} [Fact p.Prime] (ι : qbar →+* Qpbar p) :
     (χ.hecke.component (fin (finPlace K ι))).ker =
       (normMap (inc_over χ.le_H ι)).range := by
   let ψ := χ.hecke
@@ -102,7 +102,7 @@ theorem component_ker_eq_norm [CFT.Full] (χ : GalChar K) {p : ℕ} [Fact p.Prim
 
 /-- Local norm reciprocity under arbitrary number-field base change. The
 upper kernel field is the actual compositum and every finite place is allowed. -/
-theorem local_norm_baseChange_iff [CFT.Full] (χ : GalChar K) (h : K ≤ L)
+theorem local_norm_baseChange_iff [CFT.Reciprocity] (χ : GalChar K) (h : K ≤ L)
     {p : ℕ} [Fact p.Prime] (ι : qbar →+* Qpbar p)
     (x : (fin (finPlace L ι)).Completionˣ) :
     x ∈ (normMap (inc_over (χ.baseChange h).le_H ι)).range ↔
@@ -382,7 +382,7 @@ theorem completionEquiv_normRange_iff (ι : qbar →+* Qpbar p) (h : K ≤ L)
   · rintro ⟨y,rfl⟩
     exact ⟨Units.map (Local.completionEquiv L ι).toMonoidHom y,(completionEquiv_norm ι h y).symm⟩
 
-theorem localNorm_baseChange [CFT.Full] (ι : qbar →+* Qpbar p) (χ : GalChar K) (h : K ≤ L)
+theorem localNorm_baseChange [CFT.Reciprocity] (ι : qbar →+* Qpbar p) (χ : GalChar K) (h : K ≤ L)
     (x : (localField L ι)ˣ) :
     x ∈ (localNorm (localField_monotone ι (χ.baseChange h).le_H)).range ↔
       localNorm (localField_monotone ι h) x ∈ (localNorm (localField_monotone ι χ.le_H)).range := by
@@ -399,7 +399,7 @@ theorem localNorm_range_congr {F E E' : IntermediateField ℚ_[p] (Qpbar p)}
 /-- Scalar norm principle for every finite p-adic subfield triple in the
 actual fixed algebraic closure: E/F cyclic, T/F arbitrary, no restriction
 on ramification or residue characteristic. -/
-theorem norm_compositum_iff [CFT.Full] (ι : qbar →+* Qpbar p)
+theorem norm_compositum_iff [CFT.Reciprocity] (ι : qbar →+* Qpbar p)
     (F E T : IntermediateField ℚ_[p] (Qpbar p)) (hFE : F ≤ E) (hFT : F ≤ T)
     [FiniteDimensional ℚ_[p] F] [FiniteDimensional ℚ_[p] E] [FiniteDimensional ℚ_[p] T]
     [letI := (IntermediateField.inclusion hFE).toRingHom.toAlgebra; IsGalois F E]

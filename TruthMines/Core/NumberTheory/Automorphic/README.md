@@ -542,11 +542,14 @@ Fourier theory:
   [LocalNormReciprocity](../Arith/CFT/LocalNormReciprocity.lean)
   derives local norm compatibility from the existing class field
   theory and globalization of finite-order local Galois characters.
-  Its arithmetic interface is parameterized by the existing `CFT.Full`;
+  Its arithmetic interface is parameterized by the existing `CFT.Reciprocity`;
   `PadicEllipticNorm` instantiates it with the already proved class field
   theory when establishing the unconditional local criterion.
   [FieldTransport](Global/CyclicBaseChange/FieldTransport.lean) transports
-  ordered matrix norms and scalar norms along compatible field isomorphisms.
+  ordered matrix norms and scalar norms along compatible field isomorphisms,
+  directly using the universe-polymorphic existing
+  [`Square.gal`](../ExtendedRiemannHypothesis/LFunction/Galois.lean)
+  and `Square.gal_apply_top` from the Artin infrastructure.
   [PadicEllipticNorm](Global/CyclicBaseChange/PadicEllipticNorm.lean) and
   [ArchimedeanEllipticNorm](Global/CyclicBaseChange/ArchimedeanEllipticNorm.lean)
   prove the regular elliptic Lemma 1.4 for arbitrary abstract finite extensions of a p-adic field

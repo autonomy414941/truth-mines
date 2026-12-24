@@ -268,17 +268,19 @@ theorem elliptic_exact_norm_iff_det {n : ℕ}
   have he (a : F) : e (algebraMap F E a) = algebraMap F' E' (f a) := Subtype.ext rfl
   let : IsGalois F' E' := IsGalois.of_equiv_equiv (f:=f.toRingEquiv) (g:=e.toRingEquiv)
     (RingHom.ext fun a => (he a).symm)
-  let t := galTransport f.toRingEquiv e.toRingEquiv he
+  let s : TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Square _ _ _ _ :=
+    ⟨f.toRingEquiv,e.toRingEquiv,RingHom.ext fun a => (he a).symm⟩
+  let t := s.gal
   let : IsCyclic Gal(E'/F') := isCyclic_of_surjective t t.surjective
-  have ht := galTransport_generator f.toRingEquiv e.toRingEquiv he σ hσ
+  have ht := square_gal_generator s σ hσ
   let u' := GeneralLinearGroup.map f.toRingEquiv.toRingHom u
   have hu' : Irreducible u'.val.charpoly :=
     irreducible_charpoly_of_ringEquiv f.toRingEquiv u Fact.out
   let : Fact (Irreducible u'.val.charpoly) := ⟨hu'⟩
-  exact (exactNorm_transport_iff f.toRingEquiv e.toRingEquiv he σ u).trans
+  exact (exactNorm_transport_iff s σ u).trans
     ((PadicSubfieldEllipticNorm.elliptic_exact_norm_iff_det F' E'
       u' (t σ) ht).trans
-      (determinantNorm_transport_iff f.toRingEquiv e.toRingEquiv he u).symm)
+      (determinantNorm_transport_iff s u).symm)
 
 end PadicEllipticNorm
 
