@@ -130,86 +130,40 @@ private def blockDiagHom {ι : Type*} [Fintype ι] [DecidableEq ι] (n : ι → 
     (e : Fin (Fintype.card (Σ i : ι, Fin (n i))) ≃ Σ i : ι, Fin (n i)) :
     (∀ i : ι, CStarMatrix (Fin (n i)) (Fin (n i)) ℂ) →⋆ₐ[ℂ]
       CStarMatrix (Fin (Fintype.card (Σ i : ι, Fin (n i))))
-        (Fin (Fintype.card (Σ i : ι, Fin (n i)))) ℂ where
-  toFun M := CStarMatrix.ofMatrix fun p q =>
-    if h : (e p).1 = (e q).1 then M (e p).1 (e p).2 (h ▸ (e q).2) else 0
-  map_one' := by
-    ext p q
-    change (if h : (e p).1 = (e q).1 then
-      (1 : CStarMatrix (Fin (n (e p).1)) (Fin (n (e p).1)) ℂ) (e p).2 (h ▸ (e q).2) else 0) =
-      (1 : CStarMatrix _ _ ℂ) p q
-    rw [CStarMatrix.one_apply]
-    by_cases hpq : p = q
-    · subst hpq; simp
-    · rw [ite_eq_right hpq]
-      split_ifs with h
-      · rw [CStarMatrix.one_apply, ite_eq_right]
-        intro h2
-        have hsig : ∀ (x y : Σ i : ι, Fin (n i)) (h1 : x.1 = y.1) (h2 : x.2 = h1 ▸ y.2),
-            x = y := by
-          rintro ⟨ix, rx⟩ ⟨iy, ry⟩ h1 h2; dsimp only at h1 h2; subst h1; subst h2; rfl
-        exact hpq (e.injective (hsig (e p) (e q) h h2))
-      · rfl
-  map_mul' M N := by
-    ext p q
-    change (if h : (e p).1 = (e q).1 then
-      ∑ r : Fin (n (e p).1), M (e p).1 (e p).2 r * N (e p).1 r (h ▸ (e q).2) else 0) =
-      ∑ t, (if h1 : (e p).1 = (e t).1 then M (e p).1 (e p).2 (h1 ▸ (e t).2) else 0) *
-        (if h2 : (e t).1 = (e q).1 then N (e t).1 (e t).2 (h2 ▸ (e q).2) else 0)
-    rw [← Equiv.sum_comp e.symm]
-    rw [Fintype.sum_sigma]
-    rw [Finset.sum_eq_single (e p).1]
-    · split_ifs with h
-      · refine Finset.sum_congr rfl fun r _ => ?_
-        have hstep : ∀ (t : Σ j : ι, Fin (n j)), t = ⟨(e p).1, r⟩ →
-            M (e p).1 (e p).2 r * N (e p).1 r (h ▸ (e q).2) =
-              (if h1 : (e p).1 = t.1 then M (e p).1 (e p).2 (h1 ▸ t.2) else 0) *
-              (if h2 : t.1 = (e q).1 then N t.1 t.2 (h2 ▸ (e q).2) else 0) := by
-          rintro _ rfl; simp [h]
-        exact hstep _ (e.apply_symm_apply _)
-      · refine (Finset.sum_eq_zero fun r _ => ?_).symm
-        have hbad : (e (e.symm ⟨(e p).1, r⟩)).1 ≠ (e q).1 := by
-          rw [e.apply_symm_apply]; exact h
-        rw [dite_eq_right hbad, mul_zero]
-    · intro j _ hj
-      exact Finset.sum_eq_zero fun r _ => by simp [Ne.symm hj]
-    · intro h; exact absurd (Finset.mem_univ _) h
-  map_zero' := by ext p q; change (if _ then (0 : ℂ) else 0) = 0; simp
-  map_add' M N := by
-    ext p q
-    change (if h : (e p).1 = (e q).1 then (M + N) (e p).1 (e p).2 (h ▸ (e q).2) else 0) =
-      (if h : (e p).1 = (e q).1 then M (e p).1 (e p).2 (h ▸ (e q).2) else 0) +
-      (if h : (e p).1 = (e q).1 then N (e p).1 (e p).2 (h ▸ (e q).2) else 0)
-    split_ifs <;> simp
-  commutes' c := by
-    ext p q
-    change (if h : (e p).1 = (e q).1 then
-      (algebraMap ℂ (CStarMatrix (Fin (n (e p).1)) (Fin (n (e p).1)) ℂ) c)
-        (e p).2 (h ▸ (e q).2) else 0) =
-      (algebraMap ℂ (CStarMatrix _ _ ℂ) c) p q
-    rw [CStarMatrix.algebraMap_apply]
-    by_cases hpq : p = q
-    · subst hpq; simp [CStarMatrix.algebraMap_apply]
-    · rw [ite_eq_right hpq]
-      split_ifs with h
-      · rw [CStarMatrix.algebraMap_apply, ite_eq_right]
-        intro h2
-        have hsig : ∀ (x y : Σ i : ι, Fin (n i)) (h1 : x.1 = y.1) (h2 : x.2 = h1 ▸ y.2),
-            x = y := by
-          rintro ⟨ix, rx⟩ ⟨iy, ry⟩ h1 h2; dsimp only at h1 h2; subst h1; subst h2; rfl
-        exact hpq (e.injective (hsig (e p) (e q) h h2))
-      · rfl
-  map_star' M := by
-    ext p q
-    change (if h : (e p).1 = (e q).1 then star (M (e p).1 (h ▸ (e q).2) (e p).2) else 0) =
-      star (if h : (e q).1 = (e p).1 then M (e q).1 (e q).2 (h ▸ (e p).2) else 0)
-    by_cases h : (e p).1 = (e q).1
-    · rw [dite_eq_left h, dite_eq_left h.symm]
-      have hsym : ∀ (x y : Σ i : ι, Fin (n i)) (hxy : x.1 = y.1),
-          star (M x.1 (hxy ▸ y.2) x.2) = star (M y.1 y.2 (hxy.symm ▸ x.2)) := by
-        rintro ⟨ix, rx⟩ ⟨iy, ry⟩ hxy; dsimp only at hxy; subst hxy; rfl
-      exact hsym (e p) (e q) h
-    · rw [dite_eq_right h, dite_eq_right (Ne.symm h), star_zero]
+        (Fin (Fintype.card (Σ i : ι, Fin (n i)))) ℂ :=
+  let toMat : (∀ i : ι, CStarMatrix (Fin (n i)) (Fin (n i)) ℂ) →⋆ₐ[ℂ]
+      (∀ i : ι, Matrix (Fin (n i)) (Fin (n i)) ℂ) :=
+    { toFun := fun M i => (CStarMatrix.ofMatrixStarAlgEquiv (n := Fin (n i)) (A := ℂ)).symm (M i)
+      map_one' := funext fun i => map_one _
+      map_mul' := fun M N => funext fun i => map_mul _ (M i) (N i)
+      map_zero' := funext fun i => map_zero _
+      map_add' := fun M N => funext fun i => map_add _ (M i) (N i)
+      commutes' := fun c => funext fun i =>
+        AlgEquiv.commutes (CStarMatrix.ofMatrixStarAlgEquiv (n := Fin (n i)) (A := ℂ)).symm.toAlgEquiv c
+      map_star' := fun M => funext fun i => map_star _ (M i) }
+  let bdMat : (∀ i : ι, Matrix (Fin (n i)) (Fin (n i)) ℂ) →⋆ₐ[ℂ]
+      Matrix (Σ i : ι, Fin (n i)) (Σ i : ι, Fin (n i)) ℂ :=
+    { Matrix.blockDiagonal'RingHom (fun i => Fin (n i)) ℂ with
+      commutes' := fun c => by
+        simp only [Algebra.algebraMap_eq_smul_one]
+        change Matrix.blockDiagonal' (c • (1 : ∀ i : ι, Matrix (Fin (n i)) (Fin (n i)) ℂ)) =
+          c • (1 : Matrix (Σ i : ι, Fin (n i)) (Σ i : ι, Fin (n i)) ℂ)
+        rw [Matrix.blockDiagonal'_smul, Matrix.blockDiagonal'_one]
+      map_star' := fun M => (Matrix.blockDiagonal'_conjTranspose M).symm }
+  (CStarMatrix.reindexₐ ℂ ℂ e.symm).toStarAlgHom.comp
+    ((CStarMatrix.ofMatrixStarAlgEquiv (n := Σ i : ι, Fin (n i)) (A := ℂ)).toStarAlgHom.comp
+      (bdMat.comp toMat))
+
+private theorem blockDiagHom_apply_symm {ι : Type*} [Fintype ι] [DecidableEq ι] (n : ι → ℕ)
+    (e : Fin (Fintype.card (Σ i : ι, Fin (n i))) ≃ Σ i : ι, Fin (n i))
+    (M : ∀ i : ι, CStarMatrix (Fin (n i)) (Fin (n i)) ℂ) (i : ι) (r s : Fin (n i)) :
+    blockDiagHom n e M (e.symm ⟨i, r⟩) (e.symm ⟨i, s⟩) = M i r s := by
+  change Matrix.blockDiagonal'
+    (fun j => (CStarMatrix.ofMatrixStarAlgEquiv (n := Fin (n j)) (A := ℂ)).symm (M j))
+    (e (e.symm ⟨i, r⟩)) (e (e.symm ⟨i, s⟩)) = M i r s
+  rw [e.apply_symm_apply, e.apply_symm_apply]
+  exact Matrix.blockDiagonal'_apply_eq
+    (fun j => (CStarMatrix.ofMatrixStarAlgEquiv (n := Fin (n j)) (A := ℂ)).symm (M j)) i r s
 
 /-- Helper: a matrix over a finite product of C*-algebras is nonnegative when each coordinate
 matrix is nonnegative. -/
@@ -284,75 +238,26 @@ private def blockCompressCP {ι : Type*} [Fintype ι] [DecidableEq ι] (n : ι �
       map_smul' := fun c M => by funext i; ext r s; rfl }
   map_cstarMatrix_nonneg' k M hM := by
     refine cstarMatrix_pi_nonneg_of_forall _ fun i => ?_
-    let e_nest := cstarMatrixNestedEquiv k (n i) ℂ
-    let peq_i := (cstarMatrixProdEquiv k (n i)).symm
-    let e_N := cstarMatrixNestedEquiv k (Fintype.card (Σ j : ι, Fin (n j))) ℂ
-    let peq_N := (cstarMatrixProdEquiv k (Fintype.card (Σ j : ι, Fin (n j)))).symm
-    rw [← NonUnitalStarAlgHom.map_le_map_iff (peq_i.toStarAlgHom.comp e_nest.toStarAlgHom)
-      (peq_i.injective.comp e_nest.injective), map_zero, cstarMatrix_complex_nonneg_iff]
-    intro z'
-    let z : Fin k × Fin (n i) → ℂ := fun p => z' (finProdFinEquiv p)
-    let N := e_N M
-    have hN : 0 ≤ peq_N N := map_nonneg (peq_N.toStarAlgHom.comp e_N.toStarAlgHom) hM
-    let w : Fin k × Fin (Fintype.card (Σ j : ι, Fin (n j))) → ℂ := fun p =>
-      if h : (e p.2).1 = i then z (p.1, h ▸ (e p.2).2) else 0
-    let w' : Fin (k * Fintype.card (Σ j : ι, Fin (n j))) → ℂ := fun a =>
-      w (finProdFinEquiv.symm a)
-    have hquad := (cstarMatrix_complex_nonneg_iff (peq_N N)).mp hN w'
-    have hquad' : 0 ≤ ∑ p : Fin k × Fin (Fintype.card (Σ j : ι, Fin (n j))),
-        ∑ q : Fin k × Fin (Fintype.card (Σ j : ι, Fin (n j))),
-          star (w p) * N p q * w q := by
-      have hre : ∑ a, ∑ b, star (w' a) * peq_N N a b * w' b =
-          ∑ p, ∑ q, star (w p) * N p q * w q := by
-        rw [← Equiv.sum_comp finProdFinEquiv]
-        refine Finset.sum_congr rfl fun p _ => ?_
-        rw [← Equiv.sum_comp finProdFinEquiv]
-        refine Finset.sum_congr rfl fun q _ => ?_
-        change star (w (finProdFinEquiv.symm (finProdFinEquiv p))) *
-            N (finProdFinEquiv.symm (finProdFinEquiv p)) (finProdFinEquiv.symm (finProdFinEquiv q)) *
-            w (finProdFinEquiv.symm (finProdFinEquiv q)) = star (w p) * N p q * w q
-        simp
-      exact hre ▸ hquad
-    let X := CStarMatrix.ofMatrix fun a b : Fin k =>
-      CStarMatrix.ofMatrix fun r s : Fin (n i) => M a b (e.symm ⟨i, r⟩) (e.symm ⟨i, s⟩)
-    have hrew : ∑ p : Fin k × Fin (Fintype.card (Σ j : ι, Fin (n j))),
-        ∑ q : Fin k × Fin (Fintype.card (Σ j : ι, Fin (n j))),
-          star (w p) * N p q * w q =
-        ∑ p : Fin k × Fin (n i), ∑ q : Fin k × Fin (n i),
-          star (z p) * e_nest X p q * z q := by
-      simp only [Fintype.sum_prod_type]
-      refine Finset.sum_congr rfl fun a _ => ?_
-      have hsum_single : ∀ (f : Fin (Fintype.card (Σ j : ι, Fin (n j))) → ℂ),
-          (∀ t, (e t).1 ≠ i → f t = 0) →
-          ∑ t, f t = ∑ r : Fin (n i), f (e.symm ⟨i, r⟩) := fun f hf => by
-        rw [← Equiv.sum_comp e.symm]
-        simp_rw [Fintype.sum_sigma]
-        rw [Finset.sum_eq_single i]
-        · intro j _ hj
-          exact Finset.sum_eq_zero fun r _ => hf _ (by simp [hj])
-        · intro h; exact absurd (Finset.mem_univ i) h
-      rw [hsum_single _ (fun t ht =>
-        Finset.sum_eq_zero fun b _ => Finset.sum_eq_zero fun u _ => by simp [w, ht])]
-      refine Finset.sum_congr rfl fun r _ => Finset.sum_congr rfl fun b _ => ?_
-      rw [hsum_single _ (fun u hu => by simp [w, hu])]
-      refine Finset.sum_congr rfl fun s _ => ?_
-      have hterm : ∀ (x y : Σ j : ι, Fin (n j)), x = ⟨i, r⟩ → y = ⟨i, s⟩ →
-          star (if hx : x.1 = i then z (a, hx ▸ x.2) else 0) *
-            M a b (e.symm ⟨i, r⟩) (e.symm ⟨i, s⟩) *
-            (if hy : y.1 = i then z (b, hy ▸ y.2) else 0) =
-          star (z (a, r)) * M a b (e.symm ⟨i, r⟩) (e.symm ⟨i, s⟩) * z (b, s) := by
-        rintro _ _ rfl rfl; simp
-      exact hterm (e (e.symm ⟨i, r⟩)) (e (e.symm ⟨i, s⟩)) (e.apply_symm_apply _) (e.apply_symm_apply _)
-    have hfin : ∑ a, ∑ b, star (z' a) * peq_i (e_nest X) a b * z' b =
-        ∑ p, ∑ q, star (z p) * e_nest X p q * z q := by
-      rw [← Equiv.sum_comp finProdFinEquiv]
-      refine Finset.sum_congr rfl fun p _ => ?_
-      rw [← Equiv.sum_comp finProdFinEquiv]
-      refine Finset.sum_congr rfl fun q _ => ?_
-      change star (z p) * e_nest X (finProdFinEquiv.symm (finProdFinEquiv p))
-          (finProdFinEquiv.symm (finProdFinEquiv q)) * z q = star (z p) * e_nest X p q * z q
-      simp
-    exact hfin.symm ▸ hrew ▸ hquad'
+    open scoped MatrixOrder in
+    let N := Fintype.card (Σ j : ι, Fin (n j))
+    let flatN : CStarMatrix (Fin k) (Fin k) (CStarMatrix (Fin N) (Fin N) ℂ) →⋆ₐ[ℂ]
+        Matrix (Fin k × Fin N) (Fin k × Fin N) ℂ :=
+      (CStarMatrix.ofMatrixStarAlgEquiv (n := Fin k × Fin N) (A := ℂ)).symm.toStarAlgHom.comp
+        (cstarMatrixNestedEquiv k N ℂ).toStarAlgHom
+    let unflatI : Matrix (Fin k × Fin (n i)) (Fin k × Fin (n i)) ℂ →⋆ₐ[ℂ]
+        CStarMatrix (Fin k) (Fin k) (CStarMatrix (Fin (n i)) (Fin (n i)) ℂ) :=
+      (cstarMatrixNestedEquiv k (n i) ℂ).symm.toStarAlgHom.comp
+        (CStarMatrix.ofMatrixStarAlgEquiv (n := Fin k × Fin (n i)) (A := ℂ)).toStarAlgHom
+    let idx : Fin k × Fin (n i) → Fin k × Fin N := fun p => (p.1, e.symm ⟨i, p.2⟩)
+    have hX_eq : unflatI ((flatN M).submatrix idx idx) =
+        CStarMatrix.ofMatrix fun p q =>
+          CStarMatrix.ofMatrix fun r s => M p q (e.symm ⟨i, r⟩) (e.symm ⟨i, s⟩) := by
+      ext p q r s; rfl
+    have hpsd : (flatN M).PosSemidef :=
+      Matrix.nonneg_iff_posSemidef.mp (map_nonneg flatN hM)
+    have hnn : 0 ≤ unflatI ((flatN M).submatrix idx idx) :=
+      map_nonneg unflatI (Matrix.nonneg_iff_posSemidef.mpr (hpsd.submatrix idx))
+    rwa [hX_eq] at hnn
 
 /-- Any finite product of unital C*-algebras with `HasUCPAP` has `HasUCPAP`. -/
 theorem hasUCPAP_pi {ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -414,13 +319,7 @@ theorem hasUCPAP_pi {ι : Type*} [Fintype ι] [DecidableEq ι]
       blockDiagHom n e (fun j => φ j (a j)) (e.symm ⟨i, r⟩) (e.symm ⟨i, s⟩)) = _
     congr 1
     ext r s
-    change (if h : (e (e.symm ⟨i, r⟩)).1 = (e (e.symm ⟨i, s⟩)).1 then
-      φ (e (e.symm ⟨i, r⟩)).1 (a (e (e.symm ⟨i, r⟩)).1)
-        (e (e.symm ⟨i, r⟩)).2 (h ▸ (e (e.symm ⟨i, s⟩)).2) else 0) = φ i (a i) r s
-    have hr := e.apply_symm_apply ⟨i, r⟩
-    have hs := e.apply_symm_apply ⟨i, s⟩
-    rw [hr, hs]
-    simp
+    exact blockDiagHom_apply_symm n e (fun j => φ j (a j)) i r s
   change ‖Ψ (Φ a) i - a i‖ < ε
   rw [hcoord]
   exact happ i a ha
@@ -476,47 +375,9 @@ theorem hasUCPAP_prod {A B : Type*}
           ψB.map_cstarMatrix_nonneg' k (CStarMatrix.ofMatrix fun p q => M p q false)
             (map_nonneg (cstarMatrixMapStarAlgHom k (Pi.evalStarAlgHom ℂ _ false)) hM)
         let emb1 : CStarMatrix (Fin k) (Fin k) A →⋆ₙₐ[ℂ] CStarMatrix (Fin k) (Fin k) (A × B) :=
-          { toFun := fun X => CStarMatrix.ofMatrix fun p q => (X p q, 0)
-            map_mul' := fun X Y => by
-              ext p q
-              · change ∑ r : Fin k, X p r * Y r q = (∑ r : Fin k, ((X p r, (0 : B)) * (Y r q, (0 : B)))).1
-                simp [Prod.fst_sum]
-              · change (0 : B) = (∑ r : Fin k, ((X p r, (0 : B)) * (Y r q, (0 : B)))).2
-                simp [Prod.snd_sum]
-            map_zero' := by ext p q <;> rfl
-            map_add' := fun X Y => by
-              ext p q
-              · rfl
-              · change (0 : B) = 0 + 0; simp
-            map_smul' := fun c X => by
-              ext p q
-              · rfl
-              · change (0 : B) = c • 0; simp
-            map_star' := fun X => by
-              ext p q
-              · rfl
-              · change (0 : B) = star 0; simp }
+          CStarMatrix.mapₙₐ (NonUnitalStarAlgHom.inl ℂ A B)
         let emb2 : CStarMatrix (Fin k) (Fin k) B →⋆ₙₐ[ℂ] CStarMatrix (Fin k) (Fin k) (A × B) :=
-          { toFun := fun X => CStarMatrix.ofMatrix fun p q => (0, X p q)
-            map_mul' := fun X Y => by
-              ext p q
-              · change (0 : A) = (∑ r : Fin k, (((0 : A), X p r) * ((0 : A), Y r q))).1
-                simp [Prod.fst_sum]
-              · change ∑ r : Fin k, X p r * Y r q = (∑ r : Fin k, (((0 : A), X p r) * ((0 : A), Y r q))).2
-                simp [Prod.snd_sum]
-            map_zero' := by ext p q <;> rfl
-            map_add' := fun X Y => by
-              ext p q
-              · change (0 : A) = 0 + 0; simp
-              · rfl
-            map_smul' := fun c X => by
-              ext p q
-              · change (0 : A) = c • 0; simp
-              · rfl
-            map_star' := fun X => by
-              ext p q
-              · change (0 : A) = star 0; simp
-              · rfl }
+          CStarMatrix.mapₙₐ (NonUnitalStarAlgHom.inr ℂ A B)
         have heq : M.map (fun f => (ψA (f true), ψB (f false))) = emb1 M1 + emb2 M2 := by
           ext p q
           · change ψA (M p q true) = ψA (M p q true) + 0; simp
@@ -547,12 +408,7 @@ theorem hasUCPAP_prod {A B : Type*}
   have hcomp : ∀ b : Bool, (CStarMatrix.ofMatrix fun r s : Fin (n b) =>
       blockDiagHom n e (pairToPi p) (e.symm ⟨b, r⟩) (e.symm ⟨b, s⟩)) = pairToPi p b := fun b => by
     ext r s
-    change (if h : (e (e.symm ⟨b, r⟩)).1 = (e (e.symm ⟨b, s⟩)).1 then
-      pairToPi p (e (e.symm ⟨b, r⟩)).1 (e (e.symm ⟨b, r⟩)).2 (h ▸ (e (e.symm ⟨b, s⟩)).2) else 0) =
-      pairToPi p b r s
-    have hr := e.apply_symm_apply ⟨b, r⟩
-    have hs := e.apply_symm_apply ⟨b, s⟩
-    rw [hr, hs]; simp
+    exact blockDiagHom_apply_symm n e (pairToPi p) b r s
   change max ‖ψA (CStarMatrix.ofMatrix fun r s : Fin (n true) =>
       blockDiagHom n e (pairToPi p) (e.symm ⟨true, r⟩) (e.symm ⟨true, s⟩)) - p.1‖
     ‖ψB (CStarMatrix.ofMatrix fun r s : Fin (n false) =>

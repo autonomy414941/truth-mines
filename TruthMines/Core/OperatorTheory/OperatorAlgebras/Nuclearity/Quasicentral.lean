@@ -329,8 +329,9 @@ private theorem exists_two_positive_of_hermitian {B : Type*}
   rw [← hmul]
   simp only [scalePosFunctional_apply, toPositiveLinearMap_apply, Complex.ofReal_mul, mul_assoc]
 
-/-- **Jordan decomposition**: every continuous linear functional `f : B →L[ℂ] ℂ` on a unital
-C*-algebra is a linear combination `φ₁ - φ₂ + i (φ₃ - φ₄)` of four positive linear functionals. -/
+/-- Every continuous linear functional `f : B →L[ℂ] ℂ` on a unital C*-algebra is a linear
+combination `φ₁ - φ₂ + i (φ₃ - φ₄)` of four positive linear functionals. (Unlike the classical
+Jordan decomposition of a Hermitian functional, norm additivity and uniqueness are not claimed.) -/
 theorem exists_four_positive_decomposition {B : Type*}
     [CStarAlgebra B] [PartialOrder B] [StarOrderedRing B] (f : B →L[ℂ] ℂ) :
     ∃ φ₁ φ₂ φ₃ φ₄ : B →ₚ[ℂ] ℂ,
@@ -648,31 +649,11 @@ theorem exists_quasicentral_approx (π : B →⋆ₐ[ℂ] Q)
     have hL_tend : Tendsto (fun u : kerIdeal π => L (comm u))
         (CStarAlgebra.approximateUnit (kerIdeal π)) (𝓝 0) := by
       classical
-      let emb : F → B →L[ℝ] (F → B) := fun b =>
-        LinearMap.mkContinuous
-          { toFun := fun y => (Pi.single b y : F → B)
-            map_add' := fun y₁ y₂ => by
-              ext c; by_cases hcb : c = b <;> simp [hcb]
-            map_smul' := fun r y => by
-              ext c; by_cases hcb : c = b <;> simp [hcb] }
-          1 fun y => by
-            change ‖(Pi.single b y : F → B)‖ ≤ 1 * ‖y‖
-            rw [one_mul, pi_norm_le_iff_of_nonneg (norm_nonneg y)]
-            intro c; by_cases hcb : c = b <;> simp [hcb]
-      have hdecomp : ∀ x : F → B, L x = ∑ b : F, (L.comp (emb b)) (x b) := by
-        intro x
-        have hx : x = ∑ b : F, Pi.single b (x b) := by
-          ext b; rw [Finset.sum_apply, Finset.sum_eq_single b]
-          · simp
-          · intro c _ hcb; simp [Pi.single_eq_of_ne hcb.symm]
-          · intro hb; exact absurd (Finset.mem_univ b) hb
-        conv_lhs => rw [hx]
-        rw [map_sum]
-        rfl
       have hterm : ∀ b : F,
-          Tendsto (fun u : kerIdeal π => (L.comp (emb b)) (comm u b))
+          Tendsto (fun u : kerIdeal π =>
+            (L.comp (ContinuousLinearMap.single ℝ (fun _ : F => B) b)) (comm u b))
             (CStarAlgebra.approximateUnit (kerIdeal π)) (𝓝 0) := fun b => by
-        let lR : B →L[ℝ] ℝ := L.comp (emb b)
+        let lR : B →L[ℝ] ℝ := L.comp (ContinuousLinearMap.single ℝ (fun _ : F => B) b)
         let lC : B →L[ℂ] ℂ := StrongDual.extendRCLike (𝕜 := ℂ) lR
         have hre : ∀ y : B, (lC y).re = lR y := fun y => by
           simp [lC, StrongDual.extendRCLike_apply]
@@ -680,7 +661,7 @@ theorem exists_quasicentral_approx (π : B →⋆ₐ[ℂ] Q)
         have := Complex.continuous_re.continuousAt.tendsto.comp htend
         simpa [Function.comp_def, hre, comm, lR, map_sub] using this
       have hsum := tendsto_finsetSum Finset.univ fun b _ => hterm b
-      simpa only [Finset.sum_const_zero, hdecomp] using hsum
+      simpa only [Finset.sum_const_zero, ContinuousLinearMap.sum_comp_single] using hsum
     have hev_lt : ∀ᶠ u : kerIdeal π in CStarAlgebra.approximateUnit (kerIdeal π), L (comm u) < r :=
       hL_tend.eventually (Iio_mem_nhds hr_pos)
     obtain ⟨u, huS, hult⟩ := Filter.Eventually.exists (Filter.inter_mem hS_in_AU hev_lt)
@@ -802,6 +783,25 @@ theorem cfc_commutator_lt (b : B) {g : ℝ → ℝ} (hg : ContinuousOn g (Set.Ic
     _ < 2 * ε / 3 + ε / 3 := add_lt_add h2 h3
     _ = ε := by ring
 
+/-- For a contraction `0 ≤ a ≤ 1` in a unital C*-algebra, `(√(1 - a))² = 1 - a`. -/
+theorem cfc_sqrt_one_sub_sq {B : Type*} [CStarAlgebra B] [PartialOrder B] [StarOrderedRing B]
+    {a : B} (ha0 : 0 ≤ a) (ha1 : ‖a‖ ≤ 1) :
+    cfc (fun t : ℝ => Real.sqrt (1 - t)) a * cfc (fun t : ℝ => Real.sqrt (1 - t)) a = 1 - a := by
+  rcases subsingleton_or_nontrivial B with _ | _
+  · exact Subsingleton.elim _ _
+  have hspec : spectrum ℝ a ⊆ Set.Icc 0 1 := fun t ht =>
+    ⟨(StarOrderedRing.nonneg_iff_spectrum_nonneg (R := ℝ) a ha0.isSelfAdjoint).mp ha0 t ht,
+      (le_abs_self t).trans <| by
+        simpa [Real.norm_eq_abs] using (spectrum.norm_le_norm_of_mem ht).trans ha1⟩
+  have hf1_cont : Continuous (fun t : ℝ => Real.sqrt (1 - t)) := by fun_prop
+  rw [← cfc_mul _ _ a hf1_cont.continuousOn hf1_cont.continuousOn]
+  have hcongr : cfc (fun t : ℝ => Real.sqrt (1 - t) * Real.sqrt (1 - t)) a =
+      cfc (fun t : ℝ => 1 - t) a :=
+    cfc_congr fun t ht => Real.mul_self_sqrt (sub_nonneg.mpr (hspec ht).2)
+  rw [hcongr, cfc_sub (fun _ : ℝ => (1 : ℝ)) (fun t : ℝ => t) a
+    continuousOn_const continuousOn_id,
+    cfc_const_one ℝ a (ha := ha0.isSelfAdjoint), cfc_id' ℝ a (ha := ha0.isSelfAdjoint)]
+
 omit [PartialOrder Q] [StarOrderedRing Q] in
 /-- Quotient-norm bound along an approximate unit of `kerIdeal π`: for any `x : B` and `δ > 0`,
 there exist `j₀ ∈ kerIdeal π` and `η > 0` such that
@@ -846,26 +846,10 @@ theorem norm_sqrt_one_sub_mul_le (π : B →⋆ₐ[ℂ] Q) (x : B) {δ : ℝ} (h
   let η : ℝ := δ ^ 2 / (1 + ‖(j₀ : B)‖)
   refine ⟨j₀, η, by positivity, fun e he0 he1 hej => ?_⟩
   let f1 : ℝ → ℝ := fun t => Real.sqrt (1 - t)
-  have hf1_cont : Continuous f1 := by fun_prop
   let s : B := cfc f1 (e : B)
-  have hspec_e : spectrum ℝ (e : B) ⊆ Set.Icc 0 1 := fun t ht =>
-    ⟨(StarOrderedRing.nonneg_iff_spectrum_nonneg (R := ℝ) (e : B)).mp he0 t ht,
-      (le_abs_self t).trans <| by
-        simpa [Real.norm_eq_abs] using (spectrum.norm_le_norm_of_mem ht).trans he1⟩
   have hs_sa : star s = s := by
     change star (cfc f1 (e : B)) = cfc f1 (e : B); rw [← cfc_star]; simp
-  have hs_sq : s * s = 1 - (e : B) := by
-    dsimp only [s]
-    rw [← cfc_mul f1 f1 (e : B) hf1_cont.continuousOn hf1_cont.continuousOn]
-    have hcongr : cfc (fun t : ℝ => f1 t * f1 t) (e : B) =
-        cfc (fun t : ℝ => 1 - t) (e : B) :=
-      cfc_congr fun t ht => Real.mul_self_sqrt (sub_nonneg.mpr (hspec_e ht).2)
-    have hsub : cfc (fun t : ℝ => 1 - t) (e : B) =
-        cfc (fun _ : ℝ => (1 : ℝ)) (e : B) - cfc (fun t : ℝ => t) (e : B) :=
-      cfc_sub (fun _ : ℝ => (1 : ℝ)) (fun t : ℝ => t) (e : B)
-        continuousOn_const continuousOn_id
-    have he_sa : IsSelfAdjoint (e : B) := (show (0 : B) ≤ (e : B) from he0).isSelfAdjoint
-    rw [hcongr, hsub, cfc_const_one ℝ (e : B) (ha := he_sa), cfc_id' ℝ (e : B) (ha := he_sa)]
+  have hs_sq : s * s = 1 - (e : B) := cfc_sqrt_one_sub_sq he0 he1
   have ha_le : a ≤ M • (1 : B) + (j₀ : B) * (j₀ : B) := by
     rw [← sub_nonneg]
     have hj_sq : (j₀ : B) * (j₀ : B) = cfc (fun t : ℝ => max 0 (t - M)) a := by

@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.InformationTheory.Quantum.ChoiKraus
 public import TruthMines.Core.OperatorTheory.OperatorAlgebras.Nuclearity.CPAP
 public import TruthMines.Core.OperatorTheory.OperatorAlgebras.Nuclearity.Quasicentral
 
@@ -65,60 +66,19 @@ private theorem exists_cp_lift_matrix {n : ℕ} (π : B →⋆ₐ[ℂ] Q) (hπ :
   let E : CStarMatrix (Fin n) (Fin n) (CStarMatrix (Fin n) (Fin n) ℂ) :=
     CStarMatrix.ofMatrix fun i j => CStarMatrix.ofMatrix (Matrix.single i j (1 : ℂ))
   have hE_nonneg : 0 ≤ E := by
-    let e := cstarMatrixNestedEquiv n n ℂ
-    let peq := (cstarMatrixProdEquiv n n).symm
-    rw [← NonUnitalStarAlgHom.map_le_map_iff (peq.toStarAlgHom.comp e.toStarAlgHom)
-      (peq.injective.comp e.injective), map_zero, cstarMatrix_complex_nonneg_iff]
-    intro z'
-    let z : Fin n × Fin n → ℂ := fun p => z' (finProdFinEquiv p)
-    have hre : ∑ a : Fin (n * n), ∑ b : Fin (n * n),
-        star (z' a) * peq (e E) a b * z' b =
-        ∑ p : Fin n × Fin n, ∑ q : Fin n × Fin n,
-          star (z p) * e E p q * z q := by
-      rw [← Equiv.sum_comp finProdFinEquiv]
-      refine Finset.sum_congr rfl fun p _ => ?_
-      rw [← Equiv.sum_comp finProdFinEquiv]
-      refine Finset.sum_congr rfl fun q _ => ?_
-      change star (z p) * e E (finProdFinEquiv.symm (finProdFinEquiv p))
-          (finProdFinEquiv.symm (finProdFinEquiv q)) * z q =
-        star (z p) * e E p q * z q
-      simp
-    have hsum : ∑ p : Fin n × Fin n, ∑ q : Fin n × Fin n,
-        star (z p) * (e E) p q * z q =
-        star (∑ i : Fin n, z (i, i)) * (∑ j : Fin n, z (j, j)) := by
-      rw [Fintype.sum_prod_type]
-      have hinner : ∀ i r : Fin n,
-          ∑ q : Fin n × Fin n, star (z (i, r)) * (e E) (i, r) q * z q =
-          if i = r then ∑ j : Fin n, star (z (i, i)) * z (j, j) else 0 := fun i r => by
-        rw [Fintype.sum_prod_type]
-        by_cases hir : i = r
-        · subst hir
-          rw [ite_eq_left rfl]
-          refine Finset.sum_congr rfl fun j _ => ?_
-          rw [Finset.sum_eq_single j]
-          · change star (z (i, i)) * Matrix.single i j (1 : ℂ) i j * z (j, j) = _
-            simp
-          · intro s _ hsj
-            change star (z (i, i)) * Matrix.single i j (1 : ℂ) i s * z (j, s) = 0
-            simp [Matrix.single, hsj.symm]
-          · intro hj; exact absurd (Finset.mem_univ j) hj
-        · rw [ite_eq_right hir]
-          refine Finset.sum_eq_zero fun j _ => Finset.sum_eq_zero fun s _ => ?_
-          change star (z (i, r)) * Matrix.single i j (1 : ℂ) r s * z (j, s) = 0
-          simp [Matrix.single, hir]
-      calc ∑ i : Fin n, ∑ r : Fin n, ∑ q : Fin n × Fin n,
-              star (z (i, r)) * (e E) (i, r) q * z q
-          = ∑ i : Fin n, ∑ r : Fin n,
-              if i = r then ∑ j : Fin n, star (z (i, i)) * z (j, j) else 0 :=
-            Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun r _ => hinner i r
-        _ = ∑ i : Fin n, ∑ j : Fin n, star (z (i, i)) * z (j, j) :=
-            Finset.sum_congr rfl fun i _ => by simp
-        _ = star (∑ i : Fin n, z (i, i)) * (∑ j : Fin n, z (j, j)) := by
-            rw [star_sum, Finset.sum_mul]
-            exact Finset.sum_congr rfl fun i _ => (Finset.mul_sum _ _ _).symm
-    change 0 ≤ ∑ a : Fin (n * n), ∑ b : Fin (n * n), star (z' a) * peq (e E) a b * z' b
-    rw [hre, hsum]
-    exact star_mul_self_nonneg _
+    open scoped MatrixOrder in
+    let fromMat :=
+      (cstarMatrixNestedEquiv n n ℂ).symm.toStarAlgHom.comp
+        (CStarMatrix.ofMatrixStarAlgEquiv (n := Fin n × Fin n) (A := ℂ)).toStarAlgHom
+    have hE_eq : fromMat (InformationTheory.Quantum.maxEntProj (Fin n)) = E := by
+      ext i j r s
+      change InformationTheory.Quantum.blockSlice
+          (InformationTheory.Quantum.maxEntProj (Fin n)) i j r s =
+        Matrix.single i j (1 : ℂ) r s
+      rw [InformationTheory.Quantum.blockSlice_maxEntProj]
+    rw [← hE_eq]
+    exact map_nonneg fromMat
+      (Matrix.nonneg_iff_posSemidef.mpr InformationTheory.Quantum.maxEntProj_posSemidef)
   let C : CStarMatrix (Fin n) (Fin n) Q := E.map θ
   have hC_nonneg : 0 ≤ C := θ.map_cstarMatrix_nonneg E hE_nonneg
   have hcp_gram : ∀ y : CStarMatrix (Fin n) (Fin n) B,
@@ -275,31 +235,41 @@ private theorem exists_cp_lift_matrix {n : ℕ} (π : B →⋆ₐ[ℂ] Q) (hπ :
   refine ⟨θ₀, fun M => ?_⟩
   rw [hθ₀ M]
   have hM_sum : M = ∑ i : Fin n, ∑ j : Fin n, M i j • E i j := by
-    ext p q
-    have hsum_pq : ∀ (s : Finset (Fin n)) (f : Fin n → CStarMatrix (Fin n) (Fin n) ℂ),
-        (∑ i ∈ s, f i) p q = ∑ i ∈ s, f i p q := fun s f => by
-      induction s using Finset.cons_induction with
-      | empty => rfl
-      | cons a s ha ih =>
-        rw [Finset.sum_cons, Finset.sum_cons]
-        exact congr_arg ((f a p q) + ·) ih
-    rw [hsum_pq]
-    simp_rw [hsum_pq]
-    rw [Finset.sum_eq_single p]
-    · rw [Finset.sum_eq_single q]
-      · change M p q = M p q * Matrix.single p q (1 : ℂ) p q; simp
-      · intro j _ hj
-        change M p j * Matrix.single p j (1 : ℂ) p q = 0; simp [Matrix.single, hj]
-      · intro h; exact absurd (Finset.mem_univ q) h
-    · intro i _ hi
-      exact Finset.sum_eq_zero fun j _ => by
-        change M i j * Matrix.single i j (1 : ℂ) p q = 0; simp [Matrix.single, hi]
-    · intro h; exact absurd (Finset.mem_univ p) h
+    have hmat := Matrix.matrix_eq_sum_single (CStarMatrix.ofMatrixStarAlgEquiv.symm M)
+    have hlin := congr_arg (CStarMatrix.ofMatrixStarAlgEquiv (n := Fin n) (A := ℂ)) hmat
+    rw [StarAlgEquiv.apply_symm_apply, map_sum] at hlin
+    simp_rw [map_sum] at hlin
+    conv_lhs => rw [hlin]
+    refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
+    change CStarMatrix.ofMatrixStarAlgEquiv (Matrix.single i j (M i j)) =
+      M i j • CStarMatrix.ofMatrixStarAlgEquiv (Matrix.single i j (1 : ℂ))
+    rw [← map_smul, Matrix.smul_single, smul_eq_mul, mul_one]
   calc ∑ i : Fin n, ∑ j : Fin n, M i j • C i j
       = ∑ i : Fin n, ∑ j : Fin n, M i j • θ (E i j) := rfl
     _ = θ (∑ i : Fin n, ∑ j : Fin n, M i j • E i j) := by
         simp only [map_sum, map_smul]
     _ = θ M := by rw [← hM_sum]
+
+/-- Normalization function `t ↦ (√(max t 1))⁻¹` used to contract lifted images in matrix lifting. -/
+private def posNormalize (t : ℝ) : ℝ := (Real.sqrt (max t 1))⁻¹
+
+private theorem continuous_posNormalize : Continuous posNormalize :=
+  Continuous.inv₀ (by fun_prop) fun t =>
+    ne_of_gt (Real.sqrt_pos.mpr (lt_of_lt_of_le zero_lt_one (le_max_right t 1)))
+
+private theorem cfc_posNormalize_mul_self_mul {A : Type*}
+    [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A] {a : A} (ha : IsSelfAdjoint a) :
+    cfc posNormalize a * a * cfc posNormalize a =
+      cfc (fun t : ℝ => posNormalize t * t * posNormalize t) a := by
+  have h1 : cfc posNormalize a * a = cfc (fun t : ℝ => posNormalize t * t) a := by
+    calc cfc posNormalize a * a = cfc posNormalize a * cfc (id : ℝ → ℝ) a := by rw [cfc_id ℝ a]
+      _ = cfc (fun t : ℝ => posNormalize t * t) a :=
+          (cfc_mul posNormalize id a continuous_posNormalize.continuousOn
+            continuous_id.continuousOn).symm
+  rw [h1]
+  exact (cfc_mul (fun t : ℝ => posNormalize t * t) posNormalize a
+    (continuous_posNormalize.mul continuous_id).continuousOn
+    continuous_posNormalize.continuousOn).symm
 
 /-- **Matrix CPC lifting**: every CPC map `θ : CStarMatrix (Fin n) (Fin n) ℂ →CP Q` lifts to a
 CPC map into `B` along any surjective unital `*`-homomorphism `π : B →⋆ₐ[ℂ] Q`. -/
@@ -314,10 +284,8 @@ theorem choi_effros_lift_matrix_cpc {n : ℕ} (π : B →⋆ₐ[ℂ] Q) (hπ : F
     rw [hθ₀ 1]
     exact (isCPC_iff_map_one_le_one θ).mp hθ
   have hπd0 : 0 ≤ π d := map_nonneg π hd0
-  let f : ℝ → ℝ := fun t => (Real.sqrt (max t 1))⁻¹
-  have hf_cont : Continuous f := by
-    refine Continuous.inv₀ (by fun_prop) fun t => ?_
-    exact ne_of_gt (Real.sqrt_pos.mpr (lt_of_lt_of_le zero_lt_one (le_max_right t 1)))
+  let f : ℝ → ℝ := posNormalize
+  have hf_cont : Continuous f := continuous_posNormalize
   let c : B := cfc f d
   have hc_sa : star c = c := by change star (cfc f d) = cfc f d; rw [← cfc_star]; simp
   have hπc : π c = 1 := by
@@ -332,21 +300,15 @@ theorem choi_effros_lift_matrix_cpc {n : ℕ} (π : B →⋆ₐ[ℂ] Q) (hπ : F
             rw [← Real.norm_eq_abs]
             exact (spectrum.norm_le_norm_of_mem ht).trans
               ((CStarAlgebra.norm_le_one_iff_of_nonneg (π d) hπd0).mpr hπd_le)
-        simp [f, max_eq_right ht1]
+        simp [f, posNormalize, max_eq_right ht1]
     rw [hcongr, cfc_const_one ℝ (π d)]
   let θ₁ : CStarMatrix (Fin n) (Fin n) ℂ →CP B := cpConj c θ₀
   refine ⟨θ₁, ?_, fun M => ?_⟩
   · rw [isCPC_iff_map_one_le_one]
     have heq : θ₁ 1 = cfc (fun t : ℝ => f t * t * f t) d := by
-      have hid : cfc (id : ℝ → ℝ) d = d := cfc_id ℝ d
-      have h1 : c * d = cfc (fun t : ℝ => f t * t) d := by
-        calc c * d = cfc f d * cfc (id : ℝ → ℝ) d := by rw [hid]
-          _ = cfc (fun t : ℝ => f t * t) d :=
-            (cfc_mul f id d hf_cont.continuousOn continuous_id.continuousOn).symm
       change star c * d * c = _
-      rw [hc_sa, h1]
-      exact (cfc_mul (fun t : ℝ => f t * t) f d
-        (hf_cont.mul continuous_id).continuousOn hf_cont.continuousOn).symm
+      rw [hc_sa]
+      exact cfc_posNormalize_mul_self_mul hd0.isSelfAdjoint
     rw [heq, ← sub_nonneg, ← cfc_const_one ℝ d,
       ← cfc_sub (fun _ : ℝ => (1 : ℝ)) (fun t : ℝ => f t * t * f t) d
         continuous_const.continuousOn ((hf_cont.mul continuous_id).mul hf_cont).continuousOn]
@@ -354,7 +316,7 @@ theorem choi_effros_lift_matrix_cpc {n : ℕ} (π : B →⋆ₐ[ℂ] Q) (hπ : F
     have ht0 : 0 ≤ t := (StarOrderedRing.nonneg_iff_spectrum_nonneg (R := ℝ) d hd0.isSelfAdjoint).mp hd0 t ht
     have hmax_pos : 0 < max t 1 := lt_of_lt_of_le zero_lt_one (le_max_right t 1)
     have hsq : f t * f t = (max t 1)⁻¹ := by
-      dsimp only [f]
+      dsimp only [f, posNormalize]
       rw [← mul_inv, Real.mul_self_sqrt hmax_pos.le]
     have hprod : f t * t * f t = t * (max t 1)⁻¹ := by
       calc f t * t * f t = t * (f t * f t) := by ring
@@ -380,42 +342,18 @@ theorem choi_effros_lift_matrix_ucp {n : ℕ} (π : B →⋆ₐ[ℂ] Q) (hπ : F
   let r : B := 1 - d
   have hr_sa : IsSelfAdjoint r := (IsSelfAdjoint.one B).sub hd0.isSelfAdjoint
   have hπr : π r = 0 := by change π (1 - d) = 0; rw [map_sub, map_one, hπd, sub_self]
-  let rpos : B := cfc (fun t : ℝ => max t 0) r
-  let rneg : B := cfc (fun t : ℝ => max (-t) 0) r
-  have hrpos0 : 0 ≤ rpos := cfc_nonneg fun t _ => le_max_right t 0
-  have hrneg0 : 0 ≤ rneg := cfc_nonneg fun t _ => le_max_right (-t) 0
+  let rpos : B := r⁺
+  have hrpos0 : 0 ≤ rpos := CFC.posPart_nonneg r
   have hπrpos : π rpos = 0 := by
     rcases subsingleton_or_nontrivial Q with _ | _
     · exact Subsingleton.elim _ _
-    change π (cfc (fun t : ℝ => max t 0) r) = 0
-    rw [π.map_cfc (fun t : ℝ => max t 0) r (ha := hr_sa) (hφa := by rw [hπr]; exact IsSelfAdjoint.zero Q), hπr]
-    have hcongr : cfc (fun t : ℝ => max t 0) (0 : Q) = cfc (fun _ : ℝ => (0 : ℝ)) (0 : Q) :=
-      cfc_congr fun t ht => by
-        have ht0 : t = 0 := by
-          rw [spectrum.zero_eq] at ht
-          exact Set.mem_singleton_iff.mp ht
-        simp [ht0]
-    rw [hcongr, cfc_const_zero]
+    change π r⁺ = 0
+    rw [CFC.posPart_def, cfcₙ_eq_cfc,
+      π.map_cfc (·⁺ : ℝ → ℝ) r (ha := hr_sa) (hφa := by rw [hπr]; exact IsSelfAdjoint.zero Q),
+      hπr, ← cfcₙ_eq_cfc, ← CFC.posPart_def, CFC.posPart_zero]
   let h : B := d + rpos
-  have hh_ge_one : (1 : B) ≤ h := by
-    have hdiff : rpos - r = rneg := by
-      have hrew : cfc (fun t : ℝ => max t 0) r - r =
-          cfc (fun t : ℝ => max t 0) r - cfc (id : ℝ → ℝ) r := by
-        rw [cfc_id ℝ r]
-      change cfc (fun t : ℝ => max t 0) r - r = cfc (fun t : ℝ => max (-t) 0) r
-      rw [hrew, ← cfc_sub (fun t : ℝ => max t 0) id r
-        (continuous_id.max continuous_const).continuousOn continuous_id.continuousOn]
-      refine cfc_congr fun t _ => ?_
-      change max t 0 - t = max (-t) 0
-      rcases le_total t 0 with ht | ht
-      · rw [max_eq_right ht, max_eq_left (by linarith)]; ring
-      · rw [max_eq_left ht, max_eq_right (by linarith)]; ring
-    have heq : h - 1 = rneg := by
-      dsimp only [h, r] at hdiff ⊢
-      calc d + rpos - 1 = rpos - (1 - d) := by abel
-        _ = rneg := hdiff
-    rw [← sub_nonneg, heq]
-    exact hrneg0
+  have hh_ge_one : (1 : B) ≤ h :=
+    sub_le_iff_le_add'.mp (CFC.le_posPart hr_sa)
   have hh_spec : ∀ t ∈ spectrum ℝ h, 1 ≤ t := fun t ht => by
     have hmem : t - 1 ∈ spectrum ℝ (h - 1) := by
       rw [spectrum.mem_iff] at ht ⊢
@@ -427,10 +365,8 @@ theorem choi_effros_lift_matrix_ucp {n : ℕ} (π : B →⋆ₐ[ℂ] Q) (hπ : F
       (sub_nonneg.mpr hh_ge_one) (t - 1) hmem
     linarith
   have hh0 : 0 ≤ h := zero_le_one.trans hh_ge_one
-  let f : ℝ → ℝ := fun t => (Real.sqrt (max t 1))⁻¹
-  have hf_cont : Continuous f := by
-    refine Continuous.inv₀ (by fun_prop) fun t => ?_
-    exact ne_of_gt (Real.sqrt_pos.mpr (lt_of_lt_of_le zero_lt_one (le_max_right t 1)))
+  let f : ℝ → ℝ := posNormalize
+  have hf_cont : Continuous f := continuous_posNormalize
   let c : B := cfc f h
   have hc_sa : star c = c := by change star (cfc f h) = cfc f h; rw [← cfc_star]; simp
   have hπh : π h = 1 := by change π (d + rpos) = 1; rw [map_add, hπd, hπrpos, add_zero]
@@ -447,7 +383,7 @@ theorem choi_effros_lift_matrix_ucp {n : ℕ} (π : B →⋆ₐ[ℂ] Q) (hπ : F
           apply ht
           rw [show algebraMap ℝ Q t - 1 = algebraMap ℝ Q (t - 1) by rw [map_sub, map_one]]
           exact (isUnit_iff_ne_zero.mpr (sub_ne_zero.mpr hne)).map (algebraMap ℝ Q)
-        simp [f, ht1]
+        simp [f, posNormalize, ht1]
     rw [hcongr, cfc_const_one ℝ (1 : Q)]
   have hc_rpos_nonneg : 0 ≤ star c * rpos * c := by
     obtain ⟨s, hs⟩ := CStarAlgebra.nonneg_iff_eq_star_mul_self.mp hrpos0
@@ -462,21 +398,14 @@ theorem choi_effros_lift_matrix_ucp {n : ℕ} (π : B →⋆ₐ[ℂ] Q) (hπ : F
     rw [(isState_normTraceState n).map_one, one_smul]
     have hsum : star c * d * c + star c * rpos * c = star c * h * c := by
       dsimp only [h]; rw [mul_add, add_mul]
-    have hmul_eq : c * h * c = cfc (fun t : ℝ => f t * t * f t) h := by
-      have hid : cfc (id : ℝ → ℝ) h = h := cfc_id ℝ h
-      have h1 : c * h = cfc (fun t : ℝ => f t * t) h := by
-        calc c * h = cfc f h * cfc (id : ℝ → ℝ) h := by rw [hid]
-          _ = cfc (fun t : ℝ => f t * t) h :=
-            (cfc_mul f id h hf_cont.continuousOn continuous_id.continuousOn).symm
-      rw [h1]
-      exact (cfc_mul (fun t : ℝ => f t * t) f h
-        (hf_cont.mul continuous_id).continuousOn hf_cont.continuousOn).symm
+    have hmul_eq : c * h * c = cfc (fun t : ℝ => f t * t * f t) h :=
+      cfc_posNormalize_mul_self_mul hh0.isSelfAdjoint
     rw [hsum, hc_sa, hmul_eq]
     have hcongr : cfc (fun t : ℝ => f t * t * f t) h = cfc (fun _ : ℝ => (1 : ℝ)) h :=
       cfc_congr fun t ht => by
         have ht1 : 1 ≤ t := hh_spec t ht
         have ht_pos : 0 < t := lt_of_lt_of_le zero_lt_one ht1
-        dsimp only [f]
+        dsimp only [f, posNormalize]
         rw [max_eq_left ht1]
         have hsq : (Real.sqrt t)⁻¹ * (Real.sqrt t)⁻¹ = t⁻¹ := by
           rw [← mul_inv, Real.mul_self_sqrt ht_pos.le]
@@ -583,19 +512,10 @@ private theorem choi_effros_lift_of_approx
       ⟨(StarOrderedRing.nonneg_iff_spectrum_nonneg (R := ℝ) (e : B) he0B.isSelfAdjoint).mp he0B u hu,
         (le_abs_self u).trans <| by
           simpa [Real.norm_eq_abs] using (spectrum.norm_le_norm_of_mem hu).trans he1⟩
-    have hg1_cont' : Continuous g1 := by fun_prop
     have hg2_cont' : Continuous g2 := by fun_prop
     have hs_sa : star s = s := by change star (cfc g1 (e : B)) = cfc g1 (e : B); rw [← cfc_star]; simp
     have ht_sa : star t = t := by change star (cfc g2 (e : B)) = cfc g2 (e : B); rw [← cfc_star]; simp
-    have hs_sq : s * s = 1 - (e : B) := by
-      have h1 : cfc g1 (e : B) * cfc g1 (e : B) = cfc (fun u : ℝ => g1 u * g1 u) (e : B) :=
-        (cfc_mul g1 g1 (e : B) hg1_cont'.continuousOn hg1_cont'.continuousOn).symm
-      have h2 : cfc (fun u : ℝ => g1 u * g1 u) (e : B) = cfc (fun u : ℝ => (1 : ℝ) - id u) (e : B) :=
-        cfc_congr fun u hu => Real.mul_self_sqrt (sub_nonneg.mpr (hspec_e hu).2)
-      calc s * s = cfc (fun u : ℝ => (1 : ℝ) - id u) (e : B) := h1.trans h2
-        _ = cfc (fun _ : ℝ => (1 : ℝ)) (e : B) - cfc (id : ℝ → ℝ) (e : B) :=
-            cfc_sub (fun _ : ℝ => (1 : ℝ)) id (e : B) continuous_const.continuousOn continuous_id.continuousOn
-        _ = 1 - (e : B) := by rw [cfc_const_one ℝ (e : B) (ha := he0B.isSelfAdjoint), cfc_id ℝ (e : B) (ha := he0B.isSelfAdjoint)]
+    have hs_sq : s * s = 1 - (e : B) := cfc_sqrt_one_sub_sq he0B he1
     have ht_sq : t * t = (e : B) := by
       have h1 : cfc g2 (e : B) * cfc g2 (e : B) = cfc (fun u : ℝ => g2 u * g2 u) (e : B) :=
         (cfc_mul g2 g2 (e : B) hg2_cont'.continuousOn hg2_cont'.continuousOn).symm

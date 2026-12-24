@@ -4,6 +4,8 @@ public import Mathlib.Analysis.CStarAlgebra.CompletelyPositiveMap
 public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 public import Mathlib.Analysis.CStarAlgebra.CStarMatrix
 public import Mathlib.Analysis.CStarAlgebra.Hom
+public import Mathlib.Analysis.InnerProductSpace.GramMatrix
+public import Mathlib.Analysis.Matrix.Order
 public import TruthMines.Core.OperatorTheory.OperatorAlgebras.CStarGNS.CompletePositivity
 public import TruthMines.Core.OperatorTheory.OperatorAlgebras.CStarGNS.Representation
 public import TruthMines.Core.OperatorTheory.OperatorAlgebras.CStarGNS.States
@@ -243,24 +245,10 @@ def cpRankOne (f : A →ₚ[ℂ] ℂ) {b : B} (hb : 0 ≤ b) : A →CP B :=
   cpOfUniversalKernel φlin fun k a v => by
       obtain ⟨c, rfl⟩ := CStarAlgebra.nonneg_iff_eq_star_mul_self.mp hb
       let w : Fin k → UniversalGNSSpace B := fun i => universalGNSRep B c (v i)
-      let G : CStarMatrix (Fin k) (Fin k) ℂ := CStarMatrix.ofMatrix fun i j => ⟪w i, w j⟫_ℂ
+      let G : CStarMatrix (Fin k) (Fin k) ℂ := CStarMatrix.ofMatrix (Matrix.gram ℂ w)
       have hG : 0 ≤ G := by
-        rw [cstarMatrix_complex_nonneg_iff]
-        intro z
-        have hsum : ∑ i : Fin k, ∑ j : Fin k, star (z i) * G i j * z j =
-            ⟪∑ i : Fin k, z i • w i, ∑ j : Fin k, z j • w j⟫_ℂ := by
-          rw [sum_inner]
-          refine Finset.sum_congr rfl fun i _ => ?_
-          rw [inner_sum]
-          refine Finset.sum_congr rfl fun j _ => ?_
-          change starRingEnd ℂ (z i) * ⟪w i, w j⟫_ℂ * z j = ⟪z i • w i, z j • w j⟫_ℂ
-          rw [inner_smul_left, inner_smul_right]
-          ring
-        rw [hsum, inner_self_eq_norm_sq_to_K,
-          show ((RCLike.ofReal ‖∑ i : Fin k, z i • w i‖ : ℂ) ^ 2) =
-            ((‖∑ i : Fin k, z i • w i‖ ^ 2 : ℝ) : ℂ) by
-              rw [RCLike.ofReal_eq_complex_ofReal, Complex.ofReal_pow]]
-        exact Complex.zero_le_real.mpr (sq_nonneg _)
+        open scoped MatrixOrder in
+        exact map_nonneg CStarMatrix.ofMatrixStarAlgEquiv (Matrix.posSemidef_gram ℂ w).nonneg
       have hcl : G ∈ AddSubmonoid.closure
           (Set.range fun R : CStarMatrix (Fin k) (Fin k) ℂ => star R * R) :=
         StarOrderedRing.nonneg_iff.mp hG
@@ -555,17 +543,8 @@ theorem cstarMatrix_norm_le_sum_norm {k : ℕ} {A : Type*}
     ‖M‖ ≤ ∑ i : Fin k, ∑ j : Fin k, ‖M i j‖ := by
   have heq : M = ∑ i : Fin k, ∑ j : Fin k, CStarMatrix.ofMatrix (Matrix.single i j (M i j)) := by
     have hmat : CStarMatrix.ofMatrix.symm M =
-        ∑ i : Fin k, ∑ j : Fin k, Matrix.single i j (M i j) := by
-      ext r s
-      simp only [Matrix.sum_apply]
-      rw [Finset.sum_eq_single r]
-      · rw [Finset.sum_eq_single s]
-        · simp [CStarMatrix.ofMatrix]; rfl
-        · intro j _ hj; simp [hj]
-        · intro h; exact absurd (Finset.mem_univ s) h
-      · intro i _ hi
-        exact Finset.sum_eq_zero fun j _ => by simp [hi]
-      · intro h; exact absurd (Finset.mem_univ r) h
+        ∑ i : Fin k, ∑ j : Fin k, Matrix.single i j (M i j) :=
+      Matrix.matrix_eq_sum_single (CStarMatrix.ofMatrix.symm M)
     have hlin := congr_arg (CStarMatrix.ofMatrixₗ (R := ℂ) (m := Fin k) (n := Fin k) (A := A)) hmat
     simp only [map_sum] at hlin
     exact hlin
