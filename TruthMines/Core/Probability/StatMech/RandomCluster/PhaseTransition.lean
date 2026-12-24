@@ -93,6 +93,19 @@ theorem randomClusterTheta_eq_zero_of_lt (hq : 1 ≤ q) (hξ : ξ = ∅ ∨ ξ =
   exact h₀ (le_antisymm ((randomClusterTheta_mono hq hξ x (Subtype.coe_le_coe.1 hp.le)).trans_eq
     hp') measureReal_nonneg)
 
+/-- The percolation probability is invariant under automorphisms of the graph. -/
+theorem randomClusterTheta_automorphism (hq : 1 ≤ q) (hξ : ξ = ∅ ∨ ξ = G.edgeSet) (φ : G ≃g G)
+    (x : V) (p : I) : randomClusterTheta G ξ (φ x) p q = randomClusterTheta G ξ x p q := by
+  rw [randomClusterTheta, randomClusterTheta,
+    ← infiniteRandomCluster_automorphism hq p hξ φ (measurableSet_infinite_cluster x)]
+  congr 1
+  ext ω
+  have h : cluster G (Sym2.map φ ⁻¹' ω) x = φ ⁻¹' cluster G ω (φ x) :=
+    Set.ext fun y ↦ (mem_cluster_map φ).symm
+  simp only [Set.mem_ofPred_eq, h]
+  exact (Set.infinite_coe_iff.symm.trans
+    ((φ.toEquiv.subtypeEquiv fun _ ↦ Iff.rfl).infinite_iff.trans Set.infinite_coe_iff)).symm
+
 theorem randomClusterTheta_free_le_wired (hq : 1 ≤ q) (x : V) (p : I) :
     randomClusterTheta G ∅ x p q ≤ randomClusterTheta G G.edgeSet x p q :=
   infiniteRandomCluster_le_of_le le_rfl hq le_rfl (.inl rfl) (.inr rfl) (Set.empty_subset _)

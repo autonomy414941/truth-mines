@@ -61,6 +61,66 @@ theorem SpacelikeMarking.NormalCoordinatesOn.normal_axis
   rw [back] at inv
   exact (congrArg (fun q : M => mfderiv Iₘ Iₚ e q n) along).symm.trans inv
 
+/-- Convert the true initial derivative of any smooth product chart, in
+an ambient atlas member, to the intrinsic normal-coordinate interface.
+This applies equally to affine collars and geodesic normal collars. -/
+theorem SpacelikeMarking.normalCoordinatesOn_of_chartJet (m : SpacelikeMarking G X S)
+    (u : OpenPartialHomeomorph S X) (c : OpenPartialHomeomorph M V)
+    (k : OpenPartialHomeomorph (ℝ × X) V)
+    (hu : u ∈ IsManifold.maximalAtlas Iₛ ∞ S) (hc : c ∈ IsManifold.maximalAtlas Iₘ ∞ M)
+    {D : Set X} (oD : IsOpen D)
+    (sk : ContDiffOn ℝ ∞ (k : ℝ × X → V) k.source)
+    (si : ContDiffOn ℝ ∞ (k.symm : V → ℝ × X) k.target)
+    (slice : ∀ y ∈ D, y ∈ u.target ∧ m.map (u.symm y) ∈ c.source ∧ (0,y) ∈ k.source ∧
+      k (0,y) = m.parameter u c y ∧ fderiv ℝ k (0,y) =
+        SpacelikeCollar.collarTangent (fderiv ℝ (m.parameter u c) y) (m.normalCoordinates u c y)) :
+    m.NormalCoordinatesOn u (c.trans k.symm) D := by
+  let e := c.trans k.symm
+  refine ⟨oD,?_,?_,?_⟩
+  · intro x hx
+    have hx1 : x ∈ c.source := hx.1
+    have hx2 : c x ∈ k.target := hx.2
+    exact (((si.contDiffAt (k.open_target.mem_nhds hx2)).contMDiffAt).comp x
+      (contMDiffAt_of_mem_maximalAtlas hc hx1)).contMDiffWithinAt
+  · intro z hz
+    have hz1 : z ∈ k.source := hz.1
+    have hz2 : k z ∈ c.target := hz.2
+    exact ((contMDiffAt_symm_of_mem_maximalAtlas hc hz2).comp z
+      (sk.contDiffAt (k.open_source.mem_nhds hz1)).contMDiffAt).contMDiffWithinAt
+  intro y hy
+  obtain ⟨uy,mc,yk,ky',j⟩ := slice y hy
+  have ky : k (0,y) = c (m.map (u.symm y)) := ky'
+  have cy : k (0,y) ∈ c.target := ky ▸ c.map_source mc
+  refine ⟨uy,⟨yk,cy⟩,?_,?_⟩
+  · change c.symm (k (0,y)) = _
+    rw [ky,c.left_inv mc]
+  intro v
+  let z := m.map (u.symm y)
+  let d := mvfderiv Iₘ c z
+  let b := mfderiv Iₛ Iₘ m.map (u.symm y) (mfderiv Iₛ Iₛ u.symm y v.2)
+  let n := m.normal (u.symm y)
+  have kk : mfderiv Iₚ Iₘ k (0,y) v = d b + v.1 • d n := by
+    rw [mfderiv_eq_fderiv]
+    change fderiv ℝ k (0,y) v = d b + v.1 • d n
+    rw [j]
+    change fderiv ℝ (m.parameter u c) y v.2 + v.1 • m.normalCoordinates u c y = _
+    rw [(m.coordinates_smooth u c hu hc uy mc).2.2]
+    rfl
+  have cc : c.MDifferentiable Iₘ Iₘ :=
+    ⟨fun q hq => (contMDiffAt_of_mem_maximalAtlas hc hq).mdifferentiableAt (by simp) |>.mdifferentiableWithinAt,
+      fun q hq => (contMDiffAt_symm_of_mem_maximalAtlas hc hq).mdifferentiableAt (by simp) |>.mdifferentiableWithinAt⟩
+  have cancel (w : TangentSpace Iₘ z) : mfderiv Iₘ Iₘ c.symm (c z) (d w) = w :=
+    (cc.mfderiv mc).left_inv w
+  have chain := mfderiv_comp_apply (g := (c.symm : V → M)) (f := (k : ℝ × X → V)) (0,y)
+    ((contMDiffAt_symm_of_mem_maximalAtlas hc cy).mdifferentiableAt (by simp))
+    ((sk.contDiffAt (k.open_source.mem_nhds yk)).differentiableAt (by simp)).mdifferentiableAt v
+  change mfderiv Iₚ Iₘ ((c.symm : V → M) ∘ (k : ℝ × X → V)) (0,y) v = b + v.1 • n
+  let back : V →L[ℝ] V := mfderiv Iₘ Iₘ c.symm (c z)
+  rw [chain,kk,ky]
+  change back (d b + v.1 • d n) = _
+  rw [map_add,map_smul]
+  exact congrArg₂ (· + ·) (cancel b) (congrArg (v.1 • ·) (cancel n))
+
 /-- Construct adapted coordinates from the genuine spacelike collar, without
 assuming Gaussian coordinates, a temporal function or a prescribed light speed. -/
 theorem SpacelikeMarking.exists_normalCoordinatesOn (m : SpacelikeMarking G X S)
@@ -74,49 +134,10 @@ theorem SpacelikeMarking.exists_normalCoordinatesOn (m : SpacelikeMarking G X S)
   obtain ⟨W,k,oW,py,bounds,_,k0,_,_,sk,si,j⟩ := m.local_collar dim u c hu hc hp pc
   let e := c.trans k.symm
   let D := W ∩ (fun y : X => ((0:ℝ),y)) ⁻¹' k.source
-  refine ⟨e,D,⟨py,k0⟩,oW.inter (k.open_source.preimage (continuous_const.prodMk continuous_id)),?_,?_,?_⟩
-  · intro x hx
-    have hx1 : x ∈ c.source := hx.1
-    have hx2 : c x ∈ k.target := hx.2
-    exact (((si.contDiffAt (k.open_target.mem_nhds hx2)).contMDiffAt).comp x
-      (contMDiffAt_of_mem_maximalAtlas hc hx1)).contMDiffWithinAt
-  · intro z hz
-    have hz1 : z ∈ k.source := hz.1
-    have hz2 : k z ∈ c.target := hz.2
-    exact ((contMDiffAt_symm_of_mem_maximalAtlas hc hz2).comp z
-      (sk.contDiffAt (k.open_source.mem_nhds hz1)).contMDiffAt).contMDiffWithinAt
+  refine ⟨e,D,⟨py,k0⟩,m.normalCoordinatesOn_of_chartJet u c k hu hc
+    (oW.inter (k.open_source.preimage (continuous_const.prodMk continuous_id))) sk si ?_⟩
   intro y hy
-  have uy : y ∈ u.target := (bounds y hy.1).1
-  have mc := (bounds y hy.1).2
-  have ky : k (0,y) = c (m.map (u.symm y)) := (j y hy.1).1
-  have cy : k (0,y) ∈ c.target := ky ▸ c.map_source mc
-  refine ⟨uy,⟨hy.2,cy⟩,?_,?_⟩
-  · change c.symm (k (0,y)) = _
-    rw [ky,c.left_inv mc]
-  intro v
-  let z := m.map (u.symm y)
-  let d := mvfderiv Iₘ c z
-  let b := mfderiv Iₛ Iₘ m.map (u.symm y) (mfderiv Iₛ Iₛ u.symm y v.2)
-  let n := m.normal (u.symm y)
-  have kk : mfderiv Iₚ Iₘ k (0,y) v = d b + v.1 • d n := by
-    rw [mfderiv_eq_fderiv]
-    change fderiv ℝ k (0,y) v = d b + v.1 • d n
-    rw [(j y hy.1).2]
-    change fderiv ℝ (m.parameter u c) y v.2 + v.1 • m.normalCoordinates u c y = _
-    rw [(m.coordinates_smooth u c hu hc uy mc).2.2]
-    rfl
-  have cc : c.MDifferentiable Iₘ Iₘ := mdifferentiable_chart (m.map p)
-  have cancel (w : TangentSpace Iₘ z) : mfderiv Iₘ Iₘ c.symm (c z) (d w) = w :=
-    (cc.mfderiv mc).left_inv w
-  have chain := mfderiv_comp_apply (g := (c.symm : V → M)) (f := (k : ℝ × X → V)) (0,y)
-    ((contMDiffAt_symm_of_mem_maximalAtlas hc cy).mdifferentiableAt (by simp))
-    ((sk.contDiffAt (k.open_source.mem_nhds hy.2)).differentiableAt (by simp)).mdifferentiableAt v
-  change mfderiv Iₚ Iₘ ((c.symm : V → M) ∘ (k : ℝ × X → V)) (0,y) v = b + v.1 • n
-  let back : V →L[ℝ] V := mfderiv Iₘ Iₘ c.symm (c z)
-  rw [chain,kk,ky]
-  change back (d b + v.1 • d n) = _
-  rw [map_add,map_smul]
-  exact congrArg₂ (· + ·) (cancel b) (congrArg (v.1 • ·) (cancel n))
+  exact ⟨(bounds y hy.1).1,(bounds y hy.1).2,hy.2,(j y hy.1).1,(j y hy.1).2⟩
 
 end
 end TruthMines.Core.Geometry.Lorentzian

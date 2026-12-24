@@ -3,6 +3,7 @@ module
 public import TruthMines.Core.MeasureTheory.GaugeTheory.CompactGroupPositiveType
 public import TruthMines.Core.MeasureTheory.GaugeTheory.CompactKernelIntegral
 public import TruthMines.Core.MeasureTheory.GaugeTheory.CompactGroupConvolutionAction
+public import TruthMines.Core.OperatorTheory.OperatorAlgebras.CStarGNS.States
 
 /-!
 # Positive type and the actual Haar Fourier multipliers
@@ -23,21 +24,7 @@ open scoped InnerProductSpace ComplexOrder ComplexConjugate ENNReal
 namespace TruthMines.Core.MeasureTheory.GaugeTheory.CompactHarmonic
 
 open CompactGraph
-
-private theorem isPositive_iff_inner_right {H : Type*}
-    [NormedAddCommGroup H] [InnerProductSpace ℂ H] (T : H →L[ℂ] H) :
-    T.IsPositive ↔ ∀ v, 0 ≤ ⟪v, T v⟫_ℂ := by
-  refine ⟨fun h v => h.inner_nonneg_right v, ?_⟩
-  rw [ContinuousLinearMap.isPositive_iff_complex]
-  intro h v
-  have hv := Complex.nonneg_iff.mp (h v)
-  refine ⟨Complex.ext rfl ?_, ?_⟩
-  · change (0 : ℝ) = (⟪T v, v⟫_ℂ).im
-    have hi : (⟪T v, v⟫_ℂ).im = -(⟪v, T v⟫_ℂ).im :=
-      inner_im_symm (𝕜 := ℂ) (T v) v
-    rw [hi, ← hv.2, neg_zero]
-  · rw [inner_re_symm]
-    exact hv.1
+open TruthMines.Core.OperatorTheory.OperatorAlgebras (isPositive_iff_inner_right)
 
 variable {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G]
   [MeasurableSpace G] [BorelSpace G]

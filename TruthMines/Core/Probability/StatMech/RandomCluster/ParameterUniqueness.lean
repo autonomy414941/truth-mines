@@ -15,14 +15,14 @@ random-cluster measure in infinite volume are equal (`countable_free_ne_wired`).
 same critical probability (`randomClusterCriticalProbability_free_eq_wired`). The graph `ℤ^d` is an
 example.
 
-Proof. Let `p₁ < p₂`, and let `E` be the set of edges which meet `Λ`. The numbers of clusters for
-the free and the wired boundary condition on `E` differ by at most the number `K` of vertices in the
-outer boundary of `Λ`. By `1 + x ≤ exp x`, the mean number of open edges for the wired measure at
-`p₁` exceeds that for the free measure at `p₂` by at most `K log q / t`, where `exp t` is the ratio
-of the odds of `p₂` and `p₁` (`mul_sum_sub_sum_le`). So in infinite volume, the mean number of open
-edges at a vertex satisfies `H¹(p₁) ≤ H⁰(p₂)` (`openDegree_wired_le_free`). At every point where the
-increasing function `H⁰` is continuous, `H⁰ = H¹`. There every edge has the same probability for
-both measures. One of the measures dominates the other one, so they are equal.
+Proof. Let `0 < p₁ < p₂ < 1`, and let `E` be the set of edges which meet `Λ`. The numbers of
+clusters for the free and the wired boundary condition on `E` differ by at most the number `K` of
+vertices in the outer boundary of `Λ`. By `1 + x ≤ exp x`, the mean number of open edges for the
+wired measure at `p₁` exceeds that for the free measure at `p₂` by at most `K log q / t`, where `exp
+t` is the ratio of the odds of `p₂` and `p₁` (`mul_sum_sub_sum_le`). So in infinite volume, the mean
+number of open edges at a vertex satisfies `H¹(p₁) ≤ H⁰(p₂)` (`openDegree_wired_le_free`). At every
+point where the increasing function `H⁰` is continuous, `H⁰ = H¹`. There every edge has the same
+probability for both measures. One of the measures dominates the other one, so they are equal.
 
 The classical proof uses the differentiability of the convex pressure function at the same points.
 
@@ -253,7 +253,7 @@ section Degree
 
 variable [G.LocallyFinite]
 
-private theorem isUpperSet_mem (e : Sym2 V) : IsUpperSet {ω : Set (Sym2 V) | e ∈ ω} :=
+theorem isUpperSet_mem (e : Sym2 V) : IsUpperSet {ω : Set (Sym2 V) | e ∈ ω} :=
   fun _ _ h he ↦ h he
 
 variable (G) in
@@ -403,6 +403,26 @@ section Uniqueness
 
 variable [Countable V] [G.LocallyFinite]
 
+omit [G.LocallyFinite] in
+/-- If every edge is open with the same probability for the free and the wired random-cluster
+measure, the two measures are equal. -/
+theorem infiniteRandomCluster_free_eq_wired_of_forall_mem (hq : 1 ≤ q)
+    (h : ∀ e ∈ G.edgeSet, (infiniteRandomCluster G p q G.edgeSet).real {ω | e ∈ ω} ≤
+      (infiniteRandomCluster G p q ∅).real {ω | e ∈ ω}) :
+    infiniteRandomCluster G p q ∅ = infiniteRandomCluster G p q G.edgeSet := by
+  have := (isInfiniteVolumeLimit (G := G) hq p (.inl rfl)).isProbabilityMeasure
+  have := (isInfiniteVolumeLimit (G := G) hq p (.inr rfl)).isProbabilityMeasure
+  have hdom {A : Set (Set (Sym2 V))} (hAm : MeasurableSet A) (hA : IsUpperSet A) :
+      (infiniteRandomCluster G p q ∅).real A ≤ (infiniteRandomCluster G p q G.edgeSet).real A :=
+    infiniteRandomCluster_le_of_le le_rfl hq le_rfl (.inl rfl) (.inr rfl) (Set.empty_subset _)
+      hAm hA
+  refine measure_eq_of_le_of_forall_mem (fun F A hAF hA ↦ hdom (measurableSet_of_dependsOn hAF) hA)
+    fun e ↦ ?_
+  by_cases he : e ∈ G.edgeSet
+  · exact (hdom (measurableSet_of_dependsOn (dependsOn_mem e)) (isUpperSet_mem e)).antisymm (h e he)
+  · rw [infiniteRandomCluster_mem_eq_zero hq p (.inl rfl) he,
+      infiniteRandomCluster_mem_eq_zero hq p (.inr rfl) he]
+
 /-- **Uniqueness of the random-cluster measure for all but countably many `p`.** On an amenable,
 vertex-transitive, locally finite graph and for `q ≥ 1`, the free and the wired random-cluster
 measure in infinite volume are equal for all `p` outside a countable set. -/
@@ -427,28 +447,18 @@ theorem countable_free_ne_wired (htrans : ∀ x y : V, ∃ φ : G ≃g G, φ x =
     refine ge_of_tendsto hlim ?_
     filter_upwards [Ioo_mem_nhdsGT hp₁'] with r hr
     exact openDegree_wired_le_free htrans hG hq hp₀' hr.1 hr.2 o
-  have h₀ := isInfiniteVolumeLimit (G := G) hq p (.inl rfl)
-  have h₁ := isInfiniteVolumeLimit (G := G) hq p (.inr rfl)
-  have := h₀.isProbabilityMeasure
-  have := h₁.isProbabilityMeasure
-  have hdom {A : Set (Set (Sym2 V))} (hAm : MeasurableSet A) (hA : IsUpperSet A) :
-      (infiniteRandomCluster G p q ∅).real A ≤ (infiniteRandomCluster G p q G.edgeSet).real A :=
+  have hdom (e : Sym2 V) : (infiniteRandomCluster G p q ∅).real {ω | e ∈ ω} ≤
+      (infiniteRandomCluster G p q G.edgeSet).real {ω | e ∈ ω} :=
     infiniteRandomCluster_le_of_le le_rfl hq le_rfl (.inl rfl) (.inr rfl) (Set.empty_subset _)
-      hAm hA
-  refine measure_eq_of_le_of_forall_mem (fun F A hAF hA ↦ hdom (measurableSet_of_dependsOn hAF) hA)
-    fun e ↦ ?_
-  by_cases he : e ∈ G.edgeSet
-  · obtain ⟨x, hx⟩ : ∃ x, x ∈ e := ⟨_, e.out_fst_mem⟩
-    obtain ⟨φ, rfl⟩ := htrans o x
-    have hsum : openDegree G ∅ (φ o) p q = openDegree G G.edgeSet (φ o) p q := by
-      refine le_antisymm (Finset.sum_le_sum fun e _ ↦ hdom (measurableSet_of_dependsOn
-        (dependsOn_mem e)) (isUpperSet_mem e)) ?_
-      rwa [openDegree_map hq (.inl rfl), openDegree_map hq (.inr rfl)]
-    exact (Finset.sum_eq_sum_iff_of_le fun e _ ↦ hdom (measurableSet_of_dependsOn
-      (dependsOn_mem e)) (isUpperSet_mem e)).1 hsum e
-        (SimpleGraph.mem_incidenceFinset.2 ⟨he, hx⟩)
-  · rw [infiniteRandomCluster_mem_eq_zero hq p (.inl rfl) he,
-      infiniteRandomCluster_mem_eq_zero hq p (.inr rfl) he]
+      (measurableSet_of_dependsOn (dependsOn_mem e)) (isUpperSet_mem e)
+  refine infiniteRandomCluster_free_eq_wired_of_forall_mem hq fun e he ↦ ?_
+  obtain ⟨x, hx⟩ : ∃ x, x ∈ e := ⟨_, e.out_fst_mem⟩
+  obtain ⟨φ, rfl⟩ := htrans o x
+  have hsum : openDegree G ∅ (φ o) p q = openDegree G G.edgeSet (φ o) p q := by
+    refine le_antisymm (Finset.sum_le_sum fun e _ ↦ hdom e) ?_
+    rwa [openDegree_map hq (.inl rfl), openDegree_map hq (.inr rfl)]
+  exact ((Finset.sum_eq_sum_iff_of_le fun e _ ↦ hdom e).1 hsum e
+    (SimpleGraph.mem_incidenceFinset.2 ⟨he, hx⟩)).ge
 
 /-- On an amenable, vertex-transitive, locally finite graph, the free and the wired random-cluster
 measure have the same critical probability. -/

@@ -49,4 +49,12 @@ already implements the finite-level Kummer/Selmer/Sha exact sequence.
 The finite layer here is integrated directly with the existing Core
 point Kummer maps as part of the p-primary comparison, not a mathematical
 novelty or an independent finite-level submission. No dependency change,
-finiteness of Sha, or Cassels–Tate pairing is claimed.
+finiteness of the whole Tate–Shafarevich group, or Cassels–Tate pairing is
+claimed.
+
+[Unramified.lean](Unramified.lean) proves that the finite-level groups
+`Sel_n(W/F)` and `Ш(W/F)[n]` are finite for `n ≠ 0` (Silverman, Theorem
+X.4.2(b)). [KummerBound.lean](KummerBound.lean) and
+[TwoSelmerBound.lean](TwoSelmerBound.lean) bound `#Sel_2(W/F)` and
+`#Ш(W/F)[2]` explicitly for curves with full rational two-torsion; see the
+[package README](../README.md).

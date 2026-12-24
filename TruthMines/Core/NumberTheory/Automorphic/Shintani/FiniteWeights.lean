@@ -36,7 +36,8 @@ variable {G : Type*} [Group G]
     rw [map_mul, _root_.mul_inv_rev]
     group
 
-private def frobOrbit (F : MulAut G) (x : G) : Set G :=
+/-- The ordinary finite Frobenius-twisted orbit, before taking the class quotient. -/
+def frobOrbit (F : MulAut G) (x : G) : Set G :=
   {y | ∃ u : G, u⁻¹ * x * F u = y}
 
 private theorem card_frobOrbit_mul_card_eqLocus (F : MulAut G) (x : G) :
@@ -75,6 +76,25 @@ private theorem card_class_mul_card_centralizer (y : G) :
   rw [← ho, ← hc]
   exact card_frobOrbit_mul_card_eqLocus 1 y
 
+/-- Matching stabilizers identify the normalized orbit masses, even when
+the ambient groups have different orders. -/
+theorem normalized_frobOrbit_of_centralizerEquiv {H : Type*} [Group H] [Finite G] [Finite H]
+    (F : MulAut G) (x : G) (y : H)
+    (e : fixedGroup (MulAut.conj x * F) ≃* Subgroup.centralizer ({y} : Set H)) :
+    (Nat.card (frobOrbit F x) : ℚ) / Nat.card G =
+      (Nat.card (ConjClasses.mk y).carrier : ℚ) / Nat.card H := by
+  have hc := Nat.card_congr e.toEquiv
+  have hG := card_frobOrbit_mul_card_eqLocus F x
+  have hH := card_class_mul_card_centralizer y
+  have h : Nat.card (frobOrbit F x) * Nat.card H =
+      Nat.card (ConjClasses.mk y).carrier * Nat.card G := by
+    rw [← hG, ← hH, hc]
+    ac_rfl
+  have hG0 : (Nat.card G : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr Nat.card_pos.ne'
+  have hH0 : (Nat.card H : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr Nat.card_pos.ne'
+  apply (div_eq_div_iff hG0 hH0).mpr
+  exact_mod_cast h
+
 end Weights
 
 variable {k K : Type*} [Field k] [Fintype k] [Field K] [Finite K] [Algebra k K]
@@ -89,21 +109,6 @@ theorem residueShintaniNorm_normalized_class_sizes (n : ℕ) (X : GeneralLinearG
   rw [hY]
   have ho := Nat.card_congr (Equiv.subtypeEquivRight (fun Z ↦ residueTwistedSetoid_iff (k := k) n X Z))
   rw [ho]
-  have hc := Nat.card_congr e.toEquiv
-  have hK := card_frobOrbit_mul_card_eqLocus (glFrobenius k K n) X
-  change Nat.card (frobOrbit (glFrobenius k K n) X) * Nat.card (finiteTwistedCentralizer k X) =
-    Nat.card (GeneralLinearGroup (Fin n) K) at hK
-  have hk := card_class_mul_card_centralizer Y
-  have h :
-      Nat.card (frobOrbit (glFrobenius k K n) X) * Nat.card (GeneralLinearGroup (Fin n) k) =
-        Nat.card (ConjClasses.mk Y).carrier * Nat.card (GeneralLinearGroup (Fin n) K) := by
-    rw [← hK, ← hk, hc]
-    ac_rfl
-  have hk0 : (Nat.card (GeneralLinearGroup (Fin n) k) : ℚ) ≠ 0 :=
-    Nat.cast_ne_zero.mpr Nat.card_pos.ne'
-  have hK0 : (Nat.card (GeneralLinearGroup (Fin n) K) : ℚ) ≠ 0 :=
-    Nat.cast_ne_zero.mpr Nat.card_pos.ne'
-  apply (div_eq_div_iff hK0 hk0).mpr
-  exact_mod_cast h
+  exact normalized_frobOrbit_of_centralizerEquiv (glFrobenius k K n) X Y e
 
 end TruthMines.Core.NumberTheory.Automorphic.Shintani

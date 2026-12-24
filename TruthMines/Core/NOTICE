@@ -37,6 +37,16 @@ The field-level coordinate echelon projection is extracted unchanged from
 which was adapted from OpenAI, *Math*, commit 0a7d702b as above. Both
 modules retain the Apache-2.0 headers and the original declaration names.
 
+## Ultrametric compact support and adelic matrix Poisson summation (Apache-2.0 portions)
+
+`Analysis/UltrametricCompactSupport.lean` generalizes the compactly supported
+locally constant test-function induction from `NumberTheory/Arith/Thesis/Fourier.lean`.
+In `NumberTheory/Automorphic/GodementJacquet/AdelicPoisson/`,
+`BlockIntegration.lean`, `Growth.lean`, and `Lattice.lean` adapt the
+corresponding integration, growth, and lattice proofs from the same
+`Arith/Thesis/` development. The named modules retain Apache-2.0 and
+reference the OpenAI *Math* revision above in their headers.
+
 ## `TruthMines/Core/NumberTheory/ExplicitPrimeBounds/` (Apache-2.0)
 
 Adapted from [Google DeepMind, *Formal Papers* (`PaperLib`), commit 6fbdced1be](https://github.com/google-deepmind/formal-papers/tree/6fbdced1be1cb1154052f19f5ca64052e32dc819/PaperLib/NumberTheory/PrimeCounting)
@@ -573,3 +583,14 @@ and partial derivative arguments from
 under the [Apache License 2.0](LICENSE-APACHE). For a minimal dependent
 family it obtains one equation with all partial derivatives nonzero
 at the point, and it allows arbitrary universes.
+
+## `NumberTheory/Analytic/LargeSieve/Hybrid` (Apache-2.0)
+
+The Fourier window, height localization, and logarithmic support diameter proofs in
+[Hybrid.lean](NumberTheory/Analytic/LargeSieve/Hybrid.lean) and its companion modules adapt
+parts of [Ostmann](https://github.com/openai/math/tree/25d68c071b4859f800ddbe07a3d51f37830104d2/lean/OAI/NumberTheory/Ostmann)
+(Arithmetic/ScaledPoisson, Construction/LogWindowDiameter and PositiveFourierCutoff,
+Quadratic/QuadraticLogTranslation, and the DensityHybrid and DensityWindow modules)
+under the [Apache License 2.0](LICENSE-APACHE). The present proof uses the existing Core
+weighted multiplicative sieve on translated integer intervals, preserves the arithmetic
+weight through localization, and states the result for ordinary Dirichlet complex powers.

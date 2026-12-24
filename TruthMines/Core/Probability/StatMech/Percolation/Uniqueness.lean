@@ -40,6 +40,16 @@ variable (G) in
 def distinctInfinite (x y : V) : Set (Set (Sym2 V)) :=
   {ω | (cluster G ω x).Infinite ∧ (cluster G ω y).Infinite ∧ y ∉ cluster G ω x}
 
+/-- Automorphisms map distinct infinite clusters to distinct infinite clusters. -/
+theorem mem_distinctInfinite_map (φ : G ≃g G) {ω : Set (Sym2 V)} :
+    ω ∈ distinctInfinite G (φ x) (φ y) ↔ Sym2.map φ ⁻¹' ω ∈ distinctInfinite G x y := by
+  have hc (z : V) : (cluster G ω (φ z)).Infinite ↔ (cluster G (Sym2.map φ ⁻¹' ω) z).Infinite := by
+    rw [← Set.infinite_image_iff (s := cluster G (Sym2.map φ ⁻¹' _) z) φ.injective.injOn]
+    refine iff_of_eq (congrArg _ (Set.ext fun a ↦ ?_))
+    obtain ⟨a, rfl⟩ := φ.surjective a
+    rw [mem_cluster_map, φ.injective.mem_set_image]
+  exact and_congr (hc x) (and_congr (hc y) (not_congr (mem_cluster_map φ)))
+
 section LocallyFinite
 
 variable [G.LocallyFinite]
@@ -125,14 +135,7 @@ private theorem measure_distinctInfinite_map (φ : G ≃g G) (x y : V) (p : I) :
     ext e
     simp only [Set.mem_preimage, Set.mem_sdiff, Set.mem_singleton_iff, ← Sym2.map_mk,
       (Sym2.map.injective φ.injective).eq_iff]
-  have hc (z : V) : (cluster G (ω \ {s(φ x, φ y)}) (φ z)).Infinite ↔
-      (cluster G (Sym2.map φ ⁻¹' ω \ {s(x, y)}) z).Infinite := by
-    rw [← hω, ← Set.infinite_image_iff (s := cluster G (Sym2.map φ ⁻¹' _) z) φ.injective.injOn]
-    refine iff_of_eq (congrArg _ (Set.ext fun a ↦ ?_))
-    obtain ⟨a, rfl⟩ := φ.surjective a
-    rw [mem_cluster_map, φ.injective.mem_set_image]
-  change _ ∧ _ ∧ _ ↔ _ ∧ _ ∧ _
-  rw [hc, hc, mem_cluster_map, hω]
+  exact (mem_distinctInfinite_map φ).trans (by rw [hω]; rfl)
 
 /-- On an amenable vertex-transitive graph the endpoints of an edge almost surely do not lie in
 distinct infinite clusters after the edge is closed. -/
@@ -280,7 +283,7 @@ theorem ae_cluster_eq_of_infinite (hconn : G.Connected)
 
 omit [G.LocallyFinite] in
 /-- Opening finitely many edges does not create an infinite cluster if there was none. -/
-private theorem finite_cluster_union {ω D : Set (Sym2 V)} (hD : D.Finite)
+theorem finite_cluster_union {ω D : Set (Sym2 V)} (hD : D.Finite)
     (h : ∀ x, (cluster G ω x).Finite) : ∀ x, (cluster G (D ∪ ω) x).Finite := by
   induction D, hD using Set.Finite.induction_on with
   | empty => simpa using h
@@ -323,37 +326,46 @@ end LocallyFinite
 variable {ι : Type*} [Fintype ι]
 
 /-- The outer boundary of a large box in `ℤ^d` is small compared with the box. -/
-theorem integerLattice_exists_outerBoundary_le {ε : ℝ} (hε : 0 < ε) : ∃ Λ : Finset (ι → ℤ),
-    Λ.Nonempty ∧ (outerBoundary (integerLattice ι) Λ).card ≤ ε * Λ.card := by
+theorem tendsto_card_outerBoundary_cube_div : Filter.Tendsto
+    (fun n ↦ ((outerBoundary (integerLattice ι) (cube ι n)).card / (cube ι n).card : ℝ))
+      Filter.atTop (nhds 0) := by
   classical
-  have hlim : Filter.Tendsto (fun n : ℕ ↦ (1 + 2 * (1 / ((2 * n : ℕ) + 1 : ℝ))) ^ Fintype.card ι)
-      Filter.atTop (nhds 1) := by
+  have hlim : Filter.Tendsto
+      (fun n : ℕ ↦ (1 + 2 * (1 / ((2 * n : ℕ) + 1 : ℝ))) ^ Fintype.card ι - 1)
+      Filter.atTop (nhds 0) := by
     have h := (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).comp
       (Filter.tendsto_id.const_mul_atTop' two_pos)
-    simpa using ((h.const_mul 2).const_add 1).pow (Fintype.card ι)
-  obtain ⟨n, hn⟩ := (hlim.eventually_lt_const (by linarith : (1 : ℝ) < 1 + ε)).exists
+    simpa using (((h.const_mul 2).const_add 1).pow (Fintype.card ι)).sub_const 1
+  refine squeeze_zero (fun n ↦ by positivity) (fun n ↦ ?_) hlim
   have hsub : cube ι n ⊆ cube ι (n + 1) := cube_mono n.le_succ
   have hbd : outerBoundary (integerLattice ι) (cube ι n) ⊆ cube ι (n + 1) \ cube ι n := by
     intro y hy
     obtain ⟨hy, x, hx, hxy⟩ := mem_outerBoundary.1 hy
     exact Finset.mem_sdiff.2 ⟨mem_cube_succ_of_adj hxy hx, hy⟩
-  refine ⟨cube ι n, ⟨0, by simp⟩, ?_⟩
   have h₁ : ((outerBoundary (integerLattice ι) (cube ι n)).card : ℝ) ≤
       (cube ι (n + 1)).card - (cube ι n).card := by
     rw [← Nat.cast_sub (Finset.card_le_card hsub), ← Finset.card_sdiff_of_subset hsub]
     exact_mod_cast Finset.card_le_card hbd
-  have h₂ : ((cube ι (n + 1)).card : ℝ) ≤ (1 + ε) * (cube ι n).card := by
+  have h₂ : ((cube ι (n + 1)).card : ℝ) =
+      (1 + 2 * (1 / ((2 * n : ℕ) + 1 : ℝ))) ^ Fintype.card ι * (cube ι n).card := by
     rw [card_cube, card_cube]
-    push_cast at hn ⊢
-    calc (2 * ((n : ℝ) + 1) + 1) ^ Fintype.card ι
-        = (1 + 2 * (1 / (2 * (n : ℝ) + 1))) ^ Fintype.card ι *
-            (2 * (n : ℝ) + 1) ^ Fintype.card ι := by
-          rw [← mul_pow]
-          congr 1
-          field_simp
-          ring
-      _ ≤ _ := mul_le_mul_of_nonneg_right hn.le (by positivity)
+    push_cast
+    rw [← mul_pow]
+    congr 1
+    field_simp
+    ring
+  have hpos : (0 : ℝ) < (cube ι n).card := by
+    exact_mod_cast Finset.card_pos.2 ⟨0, by simp⟩
+  rw [div_le_iff₀ hpos]
   linarith
+
+/-- The lattice `ℤ^d` is amenable: it has finite sets whose outer boundary is small compared with
+their size. -/
+theorem integerLattice_exists_outerBoundary_le {ε : ℝ} (hε : 0 < ε) : ∃ Λ : Finset (ι → ℤ),
+    Λ.Nonempty ∧ (outerBoundary (integerLattice ι) Λ).card ≤ ε * Λ.card := by
+  obtain ⟨n, hn⟩ := ((tendsto_card_outerBoundary_cube_div (ι := ι)).eventually_le_const hε).exists
+  have hne : (cube ι n).Nonempty := ⟨0, by simp⟩
+  exact ⟨cube ι n, hne, (div_le_iff₀ (by exact_mod_cast hne.card_pos)).1 hn⟩
 
 /-- **Uniqueness of the infinite cluster on `ℤ^d`.** For every `d` and every `p`, two infinite
 open clusters of Bernoulli bond percolation on `ℤ^d` are almost surely equal. -/

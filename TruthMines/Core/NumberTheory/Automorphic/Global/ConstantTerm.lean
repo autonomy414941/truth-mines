@@ -2,10 +2,11 @@
 module
 
 public import TruthMines.Core.NumberTheory.Automorphic.Global.RationalLattice
-public import TruthMines.Core.NumberTheory.Arith.Thesis.Measure
+public import TruthMines.Core.NumberTheory.Automorphic.ParabolicPattern
+public import TruthMines.Core.NumberTheory.Automorphic.UnipotentCoordinates
+public import TruthMines.Core.NumberTheory.Arith.Thesis.SelfDualCovolume
 public import Mathlib.RepresentationTheory.Basic
-import TruthMines.Core.NumberTheory.Arith.Thesis.Poisson
-import TruthMines.Core.NumberTheory.Arith.Thesis.Standard
+import TruthMines.Core.NumberTheory.Arith.Thesis.Unfold
 import Mathlib.MeasureTheory.Constructions.Pi
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.LinearAlgebra.Matrix.Adjugate
@@ -13,9 +14,9 @@ import Mathlib.LinearAlgebra.Matrix.Adjugate
 /-!
 # Adelic covolume one, unipotent Haar measures, and parabolic constant terms
 
-1. Proves `adele_dx_domain_eq_one` (`Adele.dx K s = 1` for every additive
-   fundamental domain `s` of `K` in `𝔸_K`) via Tate's standard Gaussian-indicator
-   test tensor and adelic Poisson summation, and deduces unimodularity of
+1. Uses `adele_dx_domain_eq_one` (`Adele.dx K s = 1` for every additive
+   fundamental domain `s` of `K` in `𝔸_K`) from the shared additive normalization module,
+   and deduces unimodularity of
    multiplication by `α ∈ Kˣ` on `(𝔸_K, dx)`.
 2. Equips every root-pattern unipotent group `r.grp (Adele K) ≤ AdelicGL n K`
    with its canonical left- and right-invariant Haar measure
@@ -47,135 +48,6 @@ open TruthMines.Core.NumberTheory.Transcendence
 open scoped ENNReal
 
 variable {K : Type*} [Field K] [NumberField K]
-
-private theorem standard_one_eq_ofReal_nonneg (v : Place K) (y : v.Completion) :
-    (1 : CFT.Hecke K).standard v y = (((1 : CFT.Hecke K).standard v y).re : ℂ) ∧
-      0 ≤ ((1 : CFT.Hecke K).standard v y).re := by
-  cases v with
-  | inf w =>
-    rcases w.isReal_or_isComplex with hw | hw
-    · rw [CFT.Hecke.standard_real 1 hw, CFT.Hecke.parityBit_one]
-      let r : ℝ := Wave.G 0 0 (Place.Infinity.equivReal hw y)
-      have hr : Place.Infinity.wave hw 0 0 y = (r : ℂ) := rfl
-      have hpos : 0 ≤ r := by
-        dsimp [r, Wave.G, Wave.gaussian]
-        rw [Wave.H_zero, one_mul]
-        positivity
-      rw [hr, Complex.ofReal_re]
-      exact ⟨rfl, hpos⟩
-    · rw [CFT.Hecke.standard_complex 1 hw]
-      let r : ℝ := Real.exp (-(2 * Real.pi) * ‖Place.Infinity.equivComplex hw y‖ ^ 2)
-      change (r : ℂ) = (((r : ℂ).re : ℝ) : ℂ) ∧ 0 ≤ (r : ℂ).re
-      rw [Complex.ofReal_re]
-      exact ⟨rfl, by dsimp [r]; positivity⟩
-  | fin w =>
-    have hfun : (1 : CFT.Hecke K).standard (.fin w) = (Place.fin w).basic := by
-      simp [CFT.Hecke.standard]
-    rw [hfun]
-    dsimp [Place.basic]
-    by_cases hy : ‖y‖ ≤ 1
-    · have hmem : y ∈ {x : (Place.fin w).Completion | ‖x‖ ≤ 1} := hy
-      rw [Set.indicator_of_mem hmem]
-      simp
-    · have hnot : y ∉ {x : (Place.fin w).Completion | ‖x‖ ≤ 1} := hy
-      rw [Set.indicator_of_notMem hnot]
-      simp
-
-private theorem standard_one_at_zero (v : Place K) :
-    ((1 : CFT.Hecke K).standard v 0).re = 1 := by
-  cases v with
-  | inf w =>
-    rcases w.isReal_or_isComplex with hw | hw
-    · rw [CFT.Hecke.standard_real 1 hw, CFT.Hecke.parityBit_one]
-      change ((Wave.G 0 0 (Place.Infinity.equivReal hw 0) : ℂ)).re = 1
-      rw [Complex.ofReal_re, map_zero]
-      simp [Wave.G, Wave.H_zero, Wave.gaussian]
-    · rw [CFT.Hecke.standard_complex 1 hw, Complex.ofReal_re, map_zero]
-      simp
-  | fin w =>
-    have hfun : (1 : CFT.Hecke K).standard (.fin w) = (Place.fin w).basic := by
-      simp [CFT.Hecke.standard]
-    rw [hfun]
-    dsimp [Place.basic]
-    have hmem : (0 : (Place.fin w).Completion) ∈ {x : (Place.fin w).Completion | ‖x‖ ≤ 1} := by
-      simp
-    rw [Set.indicator_of_mem hmem, Complex.one_re]
-
-private theorem traceSum_standard_one_ne_zero :
-    Thesis.traceSum (1 : CFT.Hecke K).standard ≠ 0 := by
-  let f : Thesis.Tests K := (1 : CFT.Hecke K).standard
-  have hf : Thesis.Test f := (1 : CFT.Hecke K).test_standard
-  let r : ∀ v : Place K, v.Completion → ℝ := fun v y => (f v y).re
-  let R : K → ℝ := fun x => ∏ᶠ v : Place K, r v (algebraMap K (Adele K) x v)
-  have htensor : ∀ x : K, Thesis.tensor f (algebraMap K (Adele K) x) = (R x : ℂ) := by
-    intro x
-    let z : Adele K := algebraMap K (Adele K) x
-    have hfin : Function.HasFiniteMulSupport (fun v : Place K => r v (z v)) := by
-      refine (hf.finite z).subset ?_
-      intro v hv
-      rw [Function.mem_mulSupport] at hv ⊢
-      intro h1
-      apply hv
-      dsimp only [r]
-      rw [h1, Complex.one_re]
-    change (∏ᶠ v : Place K, f v (z v)) = ((∏ᶠ v : Place K, r v (z v) : ℝ) : ℂ)
-    have hpt : (fun v : Place K => f v (z v)) =
-        (fun v : Place K => Complex.ofRealHom (r v (z v))) :=
-      funext fun v => (standard_one_eq_ofReal_nonneg v (z v)).1
-    rw [hpt]
-    exact (map_finprod Complex.ofRealHom hfin).symm
-  have hR_nonneg : ∀ x : K, 0 ≤ R x :=
-    fun x => finprod_nonneg fun v => (standard_one_eq_ofReal_nonneg v _).2
-  have hR_zero : R 0 = 1 := by
-    have h0 : (fun v : Place K => r v (algebraMap K (Adele K) 0 v)) = fun _ => 1 := by
-      funext v
-      dsimp only [r, f]
-      rw [map_zero]
-      exact standard_one_at_zero v
-    dsimp only [R]
-    rw [h0]
-    exact finprod_one
-  have hsum_C : Summable (fun x : K => (R x : ℂ)) :=
-    hf.summable.congr htensor
-  have hsum_R : Summable R :=
-    (Complex.reCLM.summable hsum_C).congr fun x => Complex.ofReal_re (R x)
-  have hre_ge : (1 : ℝ) ≤ (Thesis.traceSum f).re := by
-    have htr : Thesis.traceSum f = ∑' x : K, (R x : ℂ) := by
-      dsimp [Thesis.traceSum]
-      exact tsum_congr htensor
-    have hre : (Thesis.traceSum f).re = ∑' x : K, R x := by
-      rw [htr]
-      change Complex.reCLM (∑' x : K, (R x : ℂ)) = ∑' x : K, R x
-      rw [Complex.reCLM.map_tsum hsum_C]
-      exact tsum_congr fun x => Complex.ofReal_re (R x)
-    rw [hre, ← hR_zero]
-    exact hsum_R.le_tsum 0 fun x _ => hR_nonneg x
-  intro hzero
-  rw [hzero, Complex.zero_re] at hre_ge
-  linarith
-
-/-- Every additive fundamental domain for `K` in `𝔸_K` has normalized Haar volume `1`. -/
-theorem adele_dx_domain_eq_one {s : Set (Adele K)}
-    (hs : IsAddFundamentalDomain (principal K) s (dx K)) :
-    dx K s = 1 := by
-  obtain ⟨s₀, hs₀, hvol₀⟩ := exists_domain K
-  have hhat := Thesis.traceSum_hat hs₀ hvol₀ (1 : CFT.Hecke K).test_standard
-  rw [← Thesis.poisson (1 : CFT.Hecke K).test_standard] at hhat
-  have hrealC : ((dx K).real s₀ : ℂ) = 1 := by
-    apply mul_right_cancel₀ (traceSum_standard_one_ne_zero (K := K))
-    rw [one_mul]
-    exact hhat.symm
-  have hreal : (dx K).real s₀ = 1 := by exact_mod_cast hrealC
-  have hs₀_one : dx K s₀ = 1 := by
-    rw [Measure.real] at hreal
-    exact (ENNReal.toReal_eq_one_iff (dx K s₀)).mp hreal
-  rw [hs.measure_eq hs₀, hs₀_one]
-
-/-- Real-valued Haar covolume `1` for every additive fundamental domain of `K` in `𝔸_K`. -/
-theorem adele_dx_domain_real_eq_one {s : Set (Adele K)}
-    (hs : IsAddFundamentalDomain (principal K) s (dx K)) :
-    (dx K).real s = 1 := by
-  rw [Measure.real, adele_dx_domain_eq_one hs, ENNReal.toReal_one]
 
 /-- Exact measurable fundamental domain for `K` in `𝔸_K` contained in a compact set. -/
 theorem exists_compact_exact_adele_domain (K : Type*) [Field K] [NumberField K] :
@@ -308,219 +180,7 @@ open TruthMines.Core.LinearAlgebra.GeneralLinear
 open TruthMines.Core.NumberTheory.Arith
 open scoped ENNReal Classical
 
-section TriangularShear
 
-private theorem measurePreserving_coordShear
-    {ι : Type*} [Fintype ι] [DecidableEq ι]
-    {K : Type*} [Field K] [NumberField K]
-    (i₀ : ι) (δ : (ι → Adele K) → Adele K)
-    (hδ_meas : Measurable δ)
-    (hδ_indep : ∀ (x : ι → Adele K) (a : Adele K), δ (Function.update x i₀ a) = δ x) :
-    MeasurePreserving (fun x : ι → Adele K => Function.update x i₀ (x i₀ + δ x))
-      (Measure.pi fun _ : ι => Adele.dx K) (Measure.pi fun _ : ι => Adele.dx K) := by
-  let μ : Measure (Adele K) := Adele.dx K
-  let πμ : Measure (ι → Adele K) := Measure.pi fun _ : ι => μ
-  let P : ι → Prop := fun i => i = i₀
-  let _ : Fintype (Subtype P) := Subtype.fintype P
-  let _ : Fintype {i : ι // ¬ P i} := Subtype.fintype fun i => ¬ P i
-  let e := MeasurableEquiv.piEquivPiSubtypeProd (fun _ : ι => Adele K) P
-  have hmp_e := measurePreserving_piEquivPiSubtypeProd (fun _ : ι => μ) P
-  let μ₁ : Measure (Subtype P → Adele K) := Measure.pi fun _ => μ
-  let μ₂ : Measure ({i : ι // ¬ P i} → Adele K) := Measure.pi fun _ => μ
-  let δ₂ : ({i : ι // ¬ P i} → Adele K) → (Subtype P → Adele K) :=
-    fun w _ => δ (e.symm (0, w))
-  have hδ₂_meas : Measurable δ₂ :=
-    Measurable.of_eval fun _ =>
-      hδ_meas.comp (e.symm.measurable.comp (measurable_const.prodMk measurable_id))
-  let Φ : ((Subtype P → Adele K) × ({i : ι // ¬ P i} → Adele K)) →
-      ((Subtype P → Adele K) × ({i : ι // ¬ P i} → Adele K)) :=
-    fun p => (p.1 + δ₂ p.2, p.2)
-  have hΦ_meas : Measurable Φ :=
-    (measurable_fst.add (hδ₂_meas.comp measurable_snd)).prodMk measurable_snd
-  have hΦ_mp : MeasurePreserving Φ (μ₁.prod μ₂) (μ₁.prod μ₂) := by
-    refine ⟨hΦ_meas, ?_⟩
-    symm
-    refine Measure.prod_eq fun s t hs ht => ?_
-    rw [Measure.map_apply hΦ_meas (hs.prod ht), Measure.prod_apply_symm (hΦ_meas (hs.prod ht))]
-    have hslice : ∀ w : {i : ι // ¬ P i} → Adele K,
-        μ₁ ((Prod.mk · w) ⁻¹' (Φ ⁻¹' (s ×ˢ t))) =
-          t.indicator (fun _ => μ₁ s) w := by
-      intro w
-      by_cases hw : w ∈ t
-      · rw [Set.indicator_of_mem hw]
-        have hpre : ((Prod.mk · w) ⁻¹' (Φ ⁻¹' (s ×ˢ t))) = (· + δ₂ w) ⁻¹' s := by
-          ext u
-          change (u + δ₂ w ∈ s ∧ w ∈ t) ↔ u + δ₂ w ∈ s
-          exact and_iff_left hw
-        rw [hpre, measure_preimage_add_right]
-      · rw [Set.indicator_of_notMem hw]
-        have hpre : ((Prod.mk · w) ⁻¹' (Φ ⁻¹' (s ×ˢ t))) = ∅ := by
-          ext u
-          change (u + δ₂ w ∈ s ∧ w ∈ t) ↔ False
-          exact ⟨fun h => hw h.2, False.elim⟩
-        rw [hpre, measure_empty]
-    rw [lintegral_congr hslice, lintegral_indicator_const ht, mul_comm]
-  have hcomp : (fun x : ι → Adele K => Function.update x i₀ (x i₀ + δ x)) =
-      (e.symm ∘ Φ ∘ e) := by
-    funext x
-    have hupd : e.symm (0, (e x).2) = Function.update x i₀ 0 := by
-      funext i
-      by_cases hi : i = i₀
-      · subst hi
-        have hP : P i := rfl
-        change (if h : P i then (0 : Subtype P → Adele K) ⟨i, h⟩ else ((e x).2) ⟨i, h⟩) =
-          Function.update x i 0 i
-        rw [dite_eq_left hP, Function.update_self]
-        rfl
-      · have hP : ¬ P i := hi
-        change (if h : P i then (0 : Subtype P → Adele K) ⟨i, h⟩ else ((e x).2) ⟨i, h⟩) =
-          Function.update x i₀ 0 i
-        rw [dite_eq_right hP, Function.update_of_ne hi]
-        rfl
-    have hδx : δ (e.symm (0, (e x).2)) = δ x := by
-      rw [hupd, hδ_indep x 0]
-    funext i
-    by_cases hi : i = i₀
-    · subst hi
-      have hP : P i := rfl
-      change Function.update x i (x i + δ x) i =
-        (if h : P i then ((Φ (e x)).1) ⟨i, h⟩ else ((Φ (e x)).2) ⟨i, h⟩)
-      rw [Function.update_self, dite_eq_left hP]
-      change x i + δ x = x i + δ (e.symm (0, (e x).2))
-      rw [hδx]
-    · have hP : ¬ P i := hi
-      change Function.update x i₀ (x i₀ + δ x) i =
-        (if h : P i then ((Φ (e x)).1) ⟨i, h⟩ else ((Φ (e x)).2) ⟨i, h⟩)
-      rw [Function.update_of_ne hi, dite_eq_right hP]
-      rfl
-  rw [hcomp]
-  exact hmp_e.symm.comp (hΦ_mp.comp hmp_e)
-
-open Classical in
-private theorem measurePreserving_triangular_shear
-    {ι : Type*} [Fintype ι] [DecidableEq ι]
-    {K : Type*} [Field K] [NumberField K]
-    (weight : ι → ℕ)
-    (δ : ι → (ι → Adele K) → Adele K)
-    (hδ_meas : ∀ i : ι, Measurable (δ i))
-    (hδ_strict : ∀ (i : ι) (x y : ι → Adele K),
-      (∀ j : ι, weight i < weight j → x j = y j) → δ i x = δ i y) :
-    MeasurePreserving (fun x : ι → Adele K => fun i : ι => x i + δ i x)
-      (Measure.pi fun _ : ι => Adele.dx K) (Measure.pi fun _ : ι => Adele.dx K) := by
-  let πμ : Measure (ι → Adele K) := Measure.pi fun _ : ι => Adele.dx K
-  let partialMap : Finset ι → (ι → Adele K) → (ι → Adele K) :=
-    fun S x i => if i ∈ S then x i + δ i x else x i
-  let stepSet : ℕ → Finset ι := fun k =>
-    Nat.rec ∅ (fun _ S =>
-      if h : (Finset.univ \ S).Nonempty then
-        insert (Classical.choose (Finset.exists_min_image (Finset.univ \ S) weight h)) S
-      else S) k
-  have hstep : ∀ k : ℕ,
-      (∀ a ∈ stepSet k, ∀ b : ι, b ∉ stepSet k → weight a ≤ weight b) ∧
-      MeasurePreserving (partialMap (stepSet k)) πμ πμ ∧
-      min k (Fintype.card ι) ≤ (stepSet k).card := by
-    intro k
-    induction k with
-    | zero =>
-      refine ⟨by simp [stepSet], ?_, by simp [stepSet]⟩
-      have hid : partialMap (stepSet 0) = id := by
-        funext x i
-        simp [partialMap, stepSet]
-      rw [hid]
-      exact MeasurePreserving.id πμ
-    | succ k ih =>
-      rcases ih with ⟨hord, hmp, hcard⟩
-      have hdef : stepSet (k + 1) =
-          if h : (Finset.univ \ stepSet k).Nonempty then
-            insert (Classical.choose (Finset.exists_min_image (Finset.univ \ stepSet k) weight h))
-              (stepSet k)
-          else stepSet k := rfl
-      by_cases hne : (Finset.univ \ stepSet k).Nonempty
-      · have hnext : stepSet (k + 1) =
-            insert (Classical.choose (Finset.exists_min_image (Finset.univ \ stepSet k) weight hne))
-              (stepSet k) := by
-          rw [hdef, dite_eq_left_of_eq_true (eq_true hne)]
-        rw [hnext]
-        let i₀ := Classical.choose (Finset.exists_min_image (Finset.univ \ stepSet k) weight hne)
-        have hi₀_spec := Classical.choose_spec
-          (Finset.exists_min_image (Finset.univ \ stepSet k) weight hne)
-        have hi₀_not : i₀ ∉ stepSet k := (Finset.mem_sdiff.mp hi₀_spec.1).2
-        have hi₀_min : ∀ b : ι, b ∉ stepSet k → weight i₀ ≤ weight b :=
-          fun b hb => hi₀_spec.2 b (Finset.mem_sdiff.mpr ⟨Finset.mem_univ b, hb⟩)
-        refine ⟨?_, ?_, ?_⟩
-        · intro a ha b hb
-          have hb_not_S : b ∉ stepSet k := fun hbs => hb (Finset.mem_insert_of_mem hbs)
-          rcases Finset.mem_insert.mp ha with rfl | haS
-          · exact hi₀_min b hb_not_S
-          · exact hord a haS b hb_not_S
-        · have hδ_indep : ∀ (x : ι → Adele K) (a : Adele K),
-              δ i₀ (Function.update x i₀ a) = δ i₀ x := by
-            intro x a
-            refine hδ_strict i₀ _ _ fun j hj => ?_
-            have hne_ji : j ≠ i₀ := fun h => hj.ne (congrArg weight h).symm
-            exact Function.update_of_ne hne_ji a x
-          have hshear := measurePreserving_coordShear i₀ (δ i₀) (hδ_meas i₀) hδ_indep
-          have hcomp : partialMap (insert i₀ (stepSet k)) =
-              ((fun y : ι → Adele K => Function.update y i₀ (y i₀ + δ i₀ y)) ∘
-                partialMap (stepSet k)) := by
-            funext x j
-            dsimp only [Function.comp_apply]
-            by_cases hji : j = i₀
-            · rw [hji, Function.update_self]
-              have hδ_eq : δ i₀ (partialMap (stepSet k) x) = δ i₀ x := by
-                refine hδ_strict i₀ _ _ fun l hl => ?_
-                have hl_not : l ∉ stepSet k := fun hls => hl.not_ge (hord l hls i₀ hi₀_not)
-                dsimp only [partialMap]
-                simp [hl_not]
-              rw [hδ_eq]
-              have hmem_ins : i₀ ∈ insert i₀ (stepSet k) := Finset.mem_insert_self i₀ (stepSet k)
-              dsimp only [partialMap]
-              simp [hmem_ins, hi₀_not]
-            · rw [Function.update_of_ne hji]
-              dsimp only [partialMap]
-              have hmem_iff : (j ∈ insert i₀ (stepSet k)) ↔ (j ∈ stepSet k) := by
-                rw [Finset.mem_insert]
-                exact or_iff_right hji
-              rcases Classical.em (j ∈ stepSet k) with hjS | hjS
-              · have h1 : j ∈ insert i₀ (stepSet k) := hmem_iff.mpr hjS
-                simp only [h1, hjS, ↓reduceIte]
-              · have h1 : j ∉ insert i₀ (stepSet k) := mt hmem_iff.mp hjS
-                simp only [h1, hjS, ↓reduceIte]
-          rw [hcomp]
-          exact hshear.comp hmp
-        · rw [Finset.card_insert_of_notMem hi₀_not]
-          have hlt : (stepSet k).card < Fintype.card ι := by
-            have hsub : stepSet k ⊂ Finset.univ := by
-              rw [Finset.ssubset_iff_of_subset (Finset.subset_univ (stepSet k))]
-              obtain ⟨w, hw⟩ := hne
-              exact ⟨w, Finset.mem_univ w, (Finset.mem_sdiff.mp hw).2⟩
-            simpa using Finset.card_lt_card hsub
-          omega
-      · have hnext : stepSet (k + 1) = stepSet k := by
-          rw [hdef, dite_eq_right_of_eq_false (eq_false hne)]
-        rw [hnext]
-        have hS_univ : stepSet k = Finset.univ :=
-          Finset.Subset.antisymm (Finset.subset_univ _)
-            (Finset.sdiff_eq_empty_iff_subset.mp (Finset.not_nonempty_iff_eq_empty.mp hne))
-        refine ⟨?_, hmp, ?_⟩
-        · intro a _ b hb
-          rw [hS_univ] at hb
-          exact (hb (Finset.mem_univ b)).elim
-        · rw [hS_univ, Finset.card_univ]
-          exact min_le_right _ _
-  obtain ⟨-, hmp_full, hcard_full⟩ := hstep (Fintype.card ι)
-  have hfull_univ : stepSet (Fintype.card ι) = Finset.univ := by
-    apply Finset.eq_univ_of_card
-    have hle : (stepSet (Fintype.card ι)).card ≤ Fintype.card ι := Finset.card_le_univ _
-    have hge : Fintype.card ι ≤ (stepSet (Fintype.card ι)).card := by simpa using hcard_full
-    omega
-  have hmap_eq : partialMap (stepSet (Fintype.card ι)) =
-      (fun x : ι → Adele K => fun i : ι => x i + δ i x) := by
-    funext x i
-    simp [partialMap, hfull_univ]
-  rwa [← hmap_eq]
-
-end TriangularShear
 
 namespace PatternUnipotent
 
@@ -533,85 +193,10 @@ section PatternUnipotentHaar
 
 variable {n : ℕ} (r : Pattern n)
 
-/-- Strictly ordered root coordinates `(i, j)` of a unipotent pattern `r`. -/
-abbrev Index : Type := {ij : Fin n × Fin n // r.lt ij.1 ij.2}
-
-open Classical in
-noncomputable instance : Fintype (Index r) := Subtype.fintype _
-
-open Classical in
-/-- Assemble a unitriangular matrix fitting `r` from its root coordinates. -/
-def matrixOfCoords {R : Type*} [CommRing R] (x : Index r → R) :
-    Matrix (Fin n) (Fin n) R :=
-  fun i j => if h : r.lt i j then x ⟨(i, j), h⟩ else (1 : Matrix (Fin n) (Fin n) R) i j
-
-theorem fits_matrixOfCoords {R : Type*} [CommRing R] (x : Index r → R) :
-    r.Fits (matrixOfCoords r x) := by
-  intro i j hij
-  simp [matrixOfCoords, hij]
-
-/-- Assemble an element of `r.grp R` from its root coordinates using `det = 1` and `adjugate`. -/
-def grpOfCoords {R : Type*} [CommRing R] (x : Index r → R) : r.grp R :=
-  let A := matrixOfCoords r x
-  have ha : r.Fits A := fits_matrixOfCoords r x
-  ⟨⟨A, A.adjugate,
-    by rw [Matrix.mul_adjugate, ha.det, one_smul],
-    by rw [Matrix.adjugate_mul, ha.det, one_smul]⟩, ha⟩
-
-@[simp] theorem grpOfCoords_apply_of_lt {R : Type*} [CommRing R]
-    (x : Index r → R) {i j : Fin n} (hij : r.lt i j) :
-    (grpOfCoords r x).val i j = x ⟨(i, j), hij⟩ := by
-  change matrixOfCoords r x i j = _
-  simp [matrixOfCoords, hij]
-
-/-- Extract root coordinates from an element of `r.grp R`. -/
-def coordsOfGrp {R : Type*} [CommRing R] (u : r.grp R) (ij : Index r) : R :=
-  u.val ij.1.1 ij.1.2
-
-/-- Coordinate bijection between `r.grp R` and `Index r → R`. -/
-def equivCoords (R : Type*) [CommRing R] : r.grp R ≃ (Index r → R) where
-  toFun := coordsOfGrp r
-  invFun := grpOfCoords r
-  left_inv u := by
-    apply Subtype.ext
-    apply Units.ext
-    exact (fits_matrixOfCoords r (coordsOfGrp r u)).ext_mat u.property fun i j hij => by
-      simp [matrixOfCoords, hij, coordsOfGrp]
-  right_inv x := by
-    funext ⟨⟨i, j⟩, hij⟩
-    simp [coordsOfGrp, hij]
-
-/-- Homeomorphism between the adelic unipotent group `r.grp (Adele K)` and `Index r → Adele K`. -/
+/-- Adelic specialization of the common root-entry homeomorphism. -/
 def homeomorphCoords (K : Type*) [Field K] [NumberField K] :
-    r.grp (Adele K) ≃ₜ (Index r → Adele K) where
-  toEquiv := equivCoords r (Adele K)
-  continuous_toFun := by
-    refine continuous_pi fun ij => ?_
-    have hval : Continuous (fun u : r.grp (Adele K) => (u.val.val : Matrix (Fin n) (Fin n) (Adele K))) :=
-      (Units.continuous_val : Continuous fun g : AdelicGL n K => g.val).comp continuous_subtype_val
-    exact (continuous_apply ij.1.2).comp ((continuous_apply ij.1.1).comp hval)
-  continuous_invFun := by
-    apply continuous_induced_rng.mpr
-    have hmat : Continuous (fun x : Index r → Adele K => matrixOfCoords r x) := by
-      refine continuous_matrix fun i j => ?_
-      classical
-      by_cases hij : r.lt i j
-      · have heq : (fun x : Index r → Adele K => matrixOfCoords r x i j) =
-            fun x => x (⟨(i, j), hij⟩ : Index r) := by
-          funext x
-          simp [matrixOfCoords, hij]
-        rw [heq]
-        exact continuous_apply (⟨(i, j), hij⟩ : Index r)
-      · have heq : (fun x : Index r → Adele K => matrixOfCoords r x i j) =
-            fun _ => (1 : Matrix (Fin n) (Fin n) (Adele K)) i j := by
-          funext x
-          simp [matrixOfCoords, hij]
-        rw [heq]
-        exact continuous_const
-    apply Units.continuous_iff.mpr
-    constructor
-    · exact hmat
-    · exact hmat.matrix_adjugate
+    r.grp (Adele K) ≃ₜ (Index r → Adele K) :=
+  homeomorphCoordsRing r (Adele K)
 
 instance (K : Type*) [Field K] [NumberField K] : MeasurableSpace (r.grp (Adele K)) := borel _
 instance (K : Type*) [Field K] [NumberField K] : BorelSpace (r.grp (Adele K)) :=
@@ -631,133 +216,16 @@ instance sigmaFinite_adelicHaar (K : Type*) [Field K] [NumberField K] :
   (homeomorphCoords r K).symm.toMeasurableEquiv.sigmaFinite_map
 
 instance isMulLeftInvariant_adelicHaar (K : Type*) [Field K] [NumberField K] :
-    (adelicHaar r K).IsMulLeftInvariant := by
-  classical
-  refine ⟨fun v => ?_⟩
-  let e := homeomorphCoords r K
-  let πμ : Measure (Index r → Adele K) := Measure.pi fun _ : Index r => Adele.dx K
-  let δ (ij : Index r) (x : Index r → Adele K) : Adele K :=
-    v.val ij.1.1 ij.1.2 +
-      ∑ k ∈ (r.between ij.1.1 ij.1.2).attach,
-        v.val ij.1.1 k.1 * x ⟨(k.1, ij.1.2), ((r.mem_between ij.1.1 ij.1.2 k.1).mp k.2).2⟩
-  have hδ_meas : ∀ ij : Index r, Measurable (δ ij) := by
-    intro ij
-    refine measurable_const.add ?_
-    refine Finset.measurable_sum _ fun k _ => measurable_const.mul ?_
-    exact (continuous_apply _).measurable
-  have hδ_strict : ∀ (ij : Index r) (x y : Index r → Adele K),
-      (∀ kl : Index r, r.rank ij.1.1 < r.rank kl.1.1 → x kl = y kl) → δ ij x = δ ij y := by
-    intro ij x y hxy
-    dsimp [δ]
-    congr 1
-    refine Finset.sum_congr rfl fun k _ => ?_
-    have hk := (r.mem_between ij.1.1 ij.1.2 k.1).mp k.2
-    rw [hxy ⟨(k.1, ij.1.2), hk.2⟩ (r.rank_lt hk.1)]
-  have hmp_L := measurePreserving_triangular_shear (fun ij : Index r => r.rank ij.1.1)
-    δ hδ_meas hδ_strict
-  have hcomp : ((v * ·) ∘ e.symm) = (e.symm ∘ fun x : Index r → Adele K => fun ij => x ij + δ ij x) := by
-    funext x
-    dsimp only [Function.comp_apply]
-    apply e.injective
-    rw [e.apply_symm_apply]
-    funext ⟨⟨i, j⟩, hij⟩
-    change (v.val.val * (e.symm x).val.val) i j = x ⟨(i, j), hij⟩ + δ ⟨(i, j), hij⟩ x
-    rw [v.property.mul_apply_of_lt (e.symm x).property hij]
-    have hxij : (e.symm x).val i j = x ⟨(i, j), hij⟩ :=
-      congrFun (e.apply_symm_apply x) ⟨(i, j), hij⟩
-    rw [hxij]
-    dsimp [δ]
-    rw [← Finset.sum_attach (r.between i j)]
-    have hsum : (∑ k ∈ (r.between i j).attach, v.val i k.1 * (e.symm x).val k.1 j) =
-        ∑ k ∈ (r.between i j).attach,
-          v.val i k.1 * x ⟨(k.1, j), ((r.mem_between i j k.1).mp k.2).2⟩ := by
-      refine Finset.sum_congr rfl fun k _ => ?_
-      have hxk : (e.symm x).val k.1 j = x ⟨(k.1, j), ((r.mem_between i j k.1).mp k.2).2⟩ :=
-        congrFun (e.apply_symm_apply x) ⟨(k.1, j), ((r.mem_between i j k.1).mp k.2).2⟩
-      rw [hxk]
-    rw [hsum]
-    abel
-  change Measure.map (v * ·) (Measure.map e.symm πμ) = Measure.map e.symm πμ
-  rw [Measure.map_map (measurable_const_mul v) e.symm.continuous.measurable, hcomp,
-    ← Measure.map_map e.symm.continuous.measurable hmp_L.measurable, hmp_L.map_eq]
+    (adelicHaar r K).IsMulLeftInvariant :=
+  coordinateMeasure_isMulLeftInvariant r (Adele.dx K)
 
 instance isMulRightInvariant_adelicHaar (K : Type*) [Field K] [NumberField K] :
-    (adelicHaar r K).IsMulRightInvariant := by
-  classical
-  refine ⟨fun v => ?_⟩
-  let e := homeomorphCoords r K
-  let πμ : Measure (Index r → Adele K) := Measure.pi fun _ : Index r => Adele.dx K
-  let δ (ij : Index r) (x : Index r → Adele K) : Adele K :=
-    v.val ij.1.1 ij.1.2 +
-      ∑ k ∈ (r.between ij.1.1 ij.1.2).attach,
-        x ⟨(ij.1.1, k.1), ((r.mem_between ij.1.1 ij.1.2 k.1).mp k.2).1⟩ * v.val k.1 ij.1.2
-  have hδ_meas : ∀ ij : Index r, Measurable (δ ij) := by
-    intro ij
-    refine measurable_const.add ?_
-    refine Finset.measurable_sum _ fun k _ => ?_
-    exact ((continuous_apply _).measurable).mul measurable_const
-  have hrank_le : ∀ i : Fin n, r.rank i ≤ n := by
-    intro i
-    dsimp [Pattern.rank]
-    exact (Set.ncard_le_ncard (Set.subset_univ _)).trans_eq (by simp)
-  have hδ_strict : ∀ (ij : Index r) (x y : Index r → Adele K),
-      (∀ kl : Index r, n - r.rank ij.1.2 < n - r.rank kl.1.2 → x kl = y kl) → δ ij x = δ ij y := by
-    intro ij x y hxy
-    dsimp [δ]
-    congr 1
-    refine Finset.sum_congr rfl fun k _ => ?_
-    have hk := (r.mem_between ij.1.1 ij.1.2 k.1).mp k.2
-    have hlt : r.rank k.1 < r.rank ij.1.2 := r.rank_lt hk.2
-    have hle : r.rank ij.1.2 ≤ n := hrank_le ij.1.2
-    have hle_k : r.rank k.1 ≤ n := hrank_le k.1
-    have hsub_lt : n - r.rank ij.1.2 < n - r.rank k.1 := by omega
-    exact congrArg (· * v.val k.1 ij.1.2) (hxy ⟨(ij.1.1, k.1), hk.1⟩ hsub_lt)
-  have hmp_R := measurePreserving_triangular_shear (fun ij : Index r => n - r.rank ij.1.2)
-    δ hδ_meas hδ_strict
-  have hcomp : ((· * v) ∘ e.symm) = (e.symm ∘ fun x : Index r → Adele K => fun ij => x ij + δ ij x) := by
-    funext x
-    dsimp only [Function.comp_apply]
-    apply e.injective
-    rw [e.apply_symm_apply]
-    funext ⟨⟨i, j⟩, hij⟩
-    change ((e.symm x).val.val * v.val.val) i j = x ⟨(i, j), hij⟩ + δ ⟨(i, j), hij⟩ x
-    rw [(e.symm x).property.mul_apply_of_lt v.property hij]
-    have hxij : (e.symm x).val i j = x ⟨(i, j), hij⟩ :=
-      congrFun (e.apply_symm_apply x) ⟨(i, j), hij⟩
-    rw [hxij]
-    dsimp [δ]
-    rw [← Finset.sum_attach (r.between i j)]
-    have hsum : (∑ k ∈ (r.between i j).attach, (e.symm x).val i k.1 * v.val k.1 j) =
-        ∑ k ∈ (r.between i j).attach,
-          x ⟨(i, k.1), ((r.mem_between i j k.1).mp k.2).1⟩ * v.val k.1 j := by
-      refine Finset.sum_congr rfl fun k _ => ?_
-      have hxk : (e.symm x).val i k.1 = x ⟨(i, k.1), ((r.mem_between i j k.1).mp k.2).1⟩ :=
-        congrFun (e.apply_symm_apply x) ⟨(i, k.1), ((r.mem_between i j k.1).mp k.2).1⟩
-      rw [hxk]
-    rw [hsum]
-    abel
-  change Measure.map (· * v) (Measure.map e.symm πμ) = Measure.map e.symm πμ
-  rw [Measure.map_map (measurable_mul_const v) e.symm.continuous.measurable, hcomp,
-    ← Measure.map_map e.symm.continuous.measurable hmp_R.measurable, hmp_R.map_eq]
+    (adelicHaar r K).IsMulRightInvariant :=
+  coordinateMeasure_isMulRightInvariant r (Adele.dx K)
 
 instance isHaarMeasure_adelicHaar (K : Type*) [Field K] [NumberField K] :
-    (adelicHaar r K).IsHaarMeasure := by
-  classical
-  let e := homeomorphCoords r K
-  let πμ : Measure (Index r → Adele K) := Measure.pi fun _ : Index r => Adele.dx K
-  have hfin : IsFiniteMeasureOnCompacts (adelicHaar r K) :=
-    ⟨fun C hC => by
-      dsimp [adelicHaar]
-      rw [Measure.map_apply e.symm.continuous.measurable hC.isClosed.measurableSet]
-      exact (e.symm.isCompact_preimage.mpr hC).measure_lt_top⟩
-  have hopen : (adelicHaar r K).IsOpenPosMeasure :=
-    ⟨fun U hU hn => by
-      dsimp [adelicHaar]
-      rw [Measure.map_apply e.symm.continuous.measurable hU.measurableSet]
-      exact (hU.preimage e.symm.continuous).measure_ne_zero πμ (hn.preimage e.symm.surjective)⟩
-  exact { toIsFiniteMeasureOnCompacts := hfin,
-          toIsOpenPosMeasure := hopen,
-          toIsMulLeftInvariant := inferInstance }
+    (adelicHaar r K).IsHaarMeasure :=
+  coordinateMeasure_isHaar r (Adele.dx K)
 
 /-- Diagonal embedding of `r.grp K` into `r.grp (Adele K)`. -/
 def embedRational (K : Type*) [Field K] [NumberField K] :
@@ -1053,45 +521,6 @@ open TruthMines.Core.NumberTheory.Arith
 section ParabolicCuspidality
 
 variable {K : Type*} [Field K] [NumberField K]
-
-/-- A function `f : Fin n → ℕ` defines the unipotent radical of a proper standard
-parabolic subgroup of `GL_n` when it is monotone and non-constant (`∃ i j, f i < f j`). -/
-def IsProperParabolicBlockFn {n : ℕ} (f : Fin n → ℕ) : Prop :=
-  Monotone f ∧ ∃ i j : Fin n, f i < f j
-
-/-- Block step function of the `(p, n - p)` standard maximal parabolic subgroup. -/
-def maximalParabolicBlockFn (n p : ℕ) (i : Fin n) : ℕ :=
-  if i.val < p then 0 else 1
-
-/-- Unipotent radical pattern of the `(p, n - p)` standard maximal parabolic subgroup. -/
-def maximalParabolicPattern (n p : ℕ) : Pattern n :=
-  Pattern.ofLT (maximalParabolicBlockFn n p)
-
-@[simp] theorem maximalParabolicPattern_lt {n p : ℕ} (i j : Fin n) :
-    (maximalParabolicPattern n p).lt i j ↔ i.val < p ∧ p ≤ j.val := by
-  simp only [maximalParabolicPattern, Pattern.ofLT_lt, maximalParabolicBlockFn]
-  by_cases hi : i.val < p
-  · by_cases hj : j.val < p
-    · simp [hi, hj]
-    · simp [hi, hj]
-      omega
-  · by_cases hj : j.val < p
-    · simp [hi, hj]
-    · simp [hi, hj]
-
-theorem isProperParabolicBlockFn_maximal {n p : ℕ} (hp1 : 1 ≤ p) (hpn : p < n) :
-    IsProperParabolicBlockFn (maximalParabolicBlockFn n p) := by
-  refine ⟨?_, ⟨⟨0, by omega⟩, ⟨p, hpn⟩, ?_⟩⟩
-  · intro i j hij
-    dsimp [maximalParabolicBlockFn]
-    have hij_val : i.val ≤ j.val := hij
-    by_cases hi : i.val < p
-    · by_cases hj : j.val < p <;> simp [hi, hj]
-    · have hj : ¬ j.val < p := by omega
-      simp [hi, hj]
-  · dsimp [maximalParabolicBlockFn]
-    have h0 : (0 : ℕ) < p := by omega
-    simp [h0]
 
 /-- Left invariance under the closed discrete rational subgroup `GL_n(K) ≤ AdelicGL n K`. -/
 def IsLeftRationalGLInvariant {n : ℕ} (φ : AdelicGL n K → ℂ) : Prop :=

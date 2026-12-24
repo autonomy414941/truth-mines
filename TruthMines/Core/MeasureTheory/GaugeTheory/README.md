@@ -727,9 +727,52 @@ comparisons are checked by kernel reduction.
 
 This is the one-plaquette character series, not the separate physical
 transfer-eigenvalue series or a continuum mass-gap assertion. It uses the
-canonical SU(2) Haar/Wilson data and the Weyl character polynomials; it
-does not identify those polynomials with traces in an abstract
-representation-theory API.
+canonical SU(2) Haar/Wilson data and the Weyl character polynomials.
+[UnitaryDual](SU2WilsonBessel/UnitaryDual.lean) identifies those polynomials
+with the characters of all genuine continuous irreducible unitary classes,
+without repetition: spin `m/2` has dimension `m+1`. The relative coefficient
+of each actual representation is the modified Bessel ratio above.
+[SurfaceAmplitude](SU2WilsonBessel/SurfaceAmplitude.lean) applies this
+identification to a one-face Wilson lattice surface: for any genus and fixed
+boundary holonomy, the normalized amplitude is the sum of the Bessel-weighted
+spin characters with one inverse dimension squared per handle. This uses
+the full product Haar measure on the handle variables; it does not identify
+a continuum heat-kernel measure.
+
+### Exact spin-foam partition on the four-dimensional torus
+
+Import [WilsonPartition](WilsonSpinFoam/WilsonPartition.lean) and use
+`WilsonSpinFoam.wilson_spin_foam_duality` for the unnormalized native
+`partitionFunction 2 L β`, at any positive coupling and any nonzero side
+lengths. Its absolutely convergent series runs over all actual SU(2) spin
+labels on the plaquettes. Each summand is a product of explicit modified
+Bessel weights and a finite contraction of orthogonal link projectors.
+These project onto the invariants of the oriented incident tensors;
+coincident links on a thin torus remain separate tensor factors. No
+plaquette-independence assumption, continuum limit or mass-gap claim is made.
+The underlying [contraction](WilsonSpinFoam/PlaquetteContraction.lean)
+works on arbitrary finite quadrangle data for second-countable compact groups with normalized
+two-sided Haar measure. The classical source is
+[Oeckl–Pfeiffer, equation (3.8) in the proof of Theorem 3.1](https://arxiv.org/abs/hep-th/0008095).
+For the final site-factorized Theorem 3.1, equation (3.12), import
+[SiteLocal](WilsonSpinFoam/SiteLocal.lean) and use
+`WilsonSpinFoam.SiteLocal.wilson_site_duality`. Each link now carries one
+orthonormal intertwiner label. Each site factor contains only a finite sum
+over corners at that site. With the native action the unnormalized character
+coefficient has an extra factor exp(−β) per plaquette compared to a Wilson
+action without the additive constant.
+
+For the normalized expectation of an **arbitrary spin network**, import
+[NetworkDuality](WilsonSpinFoam/NetworkDuality.lean).
+`WilsonSpinFoam.Network.wilson_network_site_duality` implements
+[Oeckl–Pfeiffer, Theorem 3.3, equations (3.17)–(3.19)](https://arxiv.org/abs/hep-th/0008095).
+The inserted link representation is tensored into the incidence representation
+*before* taking its invariant subspace. Each external site intertwiner is
+contracted with only the magnetic indices at that site. The outer series
+converges absolutely after the finite intertwiner contractions. The native
+orthonormal spin network differs from the source's unscaled observable by
+the product of square roots of its link-representation dimensions; see
+`Network.spinTensorObservable_eq`.
 
 ### Wilson boundary Schwinger sampling
 
@@ -768,3 +811,53 @@ trace-zero chart, cubic log-linear error, chart independence, and
 two-sided equivariance. The native Wilson rectangular Stokes word gives
 the small-curvature condition for its averaged contours and proves
 covariance under the existing site gauge transformation.
+
+### Oriented surface holonomy
+
+[`SurfaceHolonomy.lean`](SurfaceHolonomy.lean) gives the compact-group Frobenius
+surface-word formula for every genus. The holonomy is the ordered product
+of commutators of independent pairs of Haar edges. For an irreducible unitary
+representation of dimension `d`, averaging its matrix at the holonomy times
+a fixed boundary element multiplies its boundary matrix by `d^(-2g)`.
+`SurfaceHolonomy.frobenius_surface_integral` integrates any absolutely
+summable normalized-character expansion directly over all Haar handles.
+This is an exact group integration identity, not a claim about a continuum limit.
+
+## Twisted partition functions and static fundamental charges
+
+[CenterFlux](CenterFlux/README.md) relates the odd electric-flux sector of the
+periodic SU(2) Wilson measure to two winding Polyakov lines, using genuine
+center twists and reflection positivity. The finite-volume criterion does not
+estimate the vortex free energy or imply an unconditional continuum mass gap.
+
+### Static charges and contractible Wilson loops
+
+[The static-charge comparison](StaticCharge/README.md) relates the actual two winding traces of the electric-sector criterion to single rectangular Wilson traces at every temporal size up to half the winding period.
+
+### Strong-coupling center electric flux
+
+[The vortex condensation package](Vortex/README.md) bounds the actual
+four-dimensional periodic SU(2) Wilson odd electric sector exponentially in
+normal area, with an explicit strong-coupling strip and transverse prefactor.
+It also gives a macroscopic area bound for single contractible rectangles
+using the static-charge comparison. No weak-coupling result is assumed or claimed.
+
+### Ginibre center-vortex domination
+
+[The all-coupling comparison package](Ginibre/README.md) uses the finite
+two-replica signed-coupling inequality and the actual SU(2) center-link
+changes of variables to bound the physical vortex free energy by its
+ferromagnetic Z2 gauge counterpart. It includes arbitrary real adjoint
+coupling and directly uses the existing center-vortex observables.
+The same finite comparison also dominates all normalized Wilson link-word
+expectations by their Z2 counterparts.
+
+### Exact Z2 Wegner duality
+
+[The all-sector Wegner package](Wegner/README.md) proves the exact finite-volume
+Fourier relation for all 64 magnetic flux sectors of the existing Z2
+center-comparison model on the periodic four-dimensional lattice. The proof
+uses the physical link-to-plaquette incidence, exact cubical cohomology,
+complementary-cell translation, and finite character orthogonality. It
+includes the full scalar normalization and all positive periods, including
+period one. It is not a non-Abelian SU(2) duality or continuum mass-gap claim.
