@@ -5,6 +5,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.NumberTheory.Chebyshev
 import TruthMines.Core.NumberTheory.Analytic.PrimeProgressions.LogDerivBound
 import TruthMines.Core.NumberTheory.Analytic.PrimeProgressions.SmoothedPerron
+import TruthMines.Core.NumberTheory.Analytic.PrimeProgressions.CharacterSumsCommon
 
 /-!
 # Primes in arithmetic progressions with a square-root error term
@@ -31,72 +32,6 @@ namespace TruthMines.Core.NumberTheory.Analytic
 
 open Complex Finset DirichletCharacter
 open scoped Classical
-
-/-- `∑ χ(n) Λ(n) n⁻ˢ` for `Re s > 1` in terms of the pole-free `L`-function. -/
-private theorem lseries_twist_eq {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N) {s : ℂ}
-    (hs : 1 < s.re) :
-    LSeries (fun n => χ n * (ArithmeticFunction.vonMangoldt n : ℂ)) s =
-      -logDeriv (poleFreeLFunction χ) s + (if χ = 1 then 1 else 0) * (1 / (s - 1)) := by
-  have h := LSeries_twist_vonMangoldt_eq χ hs
-  rw [← deriv_LFunction_eq_deriv_LSeries χ hs, ← LFunction_eq_LSeries χ hs] at h
-  have hs1 : s ≠ 1 := by rintro rfl; simp at hs
-  have hs2 : s - 1 ≠ 0 := sub_ne_zero.mpr hs1
-  have hL : LFunction χ s ≠ 0 := LFunction_ne_zero_of_one_le_re χ (.inr hs1) hs.le
-  change LSeries ((fun n : ℕ => χ n) * fun n => (ArithmeticFunction.vonMangoldt n : ℂ)) s = _
-  rw [h, logDeriv_apply]
-  by_cases hχ : χ = 1
-  · subst hχ
-    simp only [poleFreeLFunction, ite_true]
-    rw [deriv_LFunctionTrivChar₁_apply_of_ne_one N hs1, LFunctionTrivChar₁,
-      Function.update_of_ne hs1]
-    change -deriv (LFunctionTrivChar N) s / LFunctionTrivChar N s = _
-    have hL' : LFunctionTrivChar N s ≠ 0 := hL
-    field_simp
-    ring
-  · simp only [poleFreeLFunction, hχ, ite_false]
-    ring
-
-/-- Removing the smoothing weights: `n ↦ (x + h - n)₊ - (x - n)₊` equals `h` for `n ≤ x`, lies in
-`[0, h]` for `x < n ≤ x + h` and vanishes afterwards. -/
-private theorem norm_tsum_step_sub_le {a : ℕ → ℂ} (ha0 : a 0 = 0) {x h : ℝ} (hx : 1 ≤ x)
-    (hh : 0 < h)
-    (ha : ∀ n : ℕ, (n : ℝ) ≤ x + h → ‖a n‖ ≤ Real.log (x + h)) :
-    ‖∑' n : ℕ, a n * ((max (x + h - n) 0 - max (x - n) 0 : ℝ) : ℂ) -
-        h * ∑ n ∈ Ioc 0 ⌊x⌋₊, a n‖ ≤ h * ((h + 1) * Real.log (x + h)) := by
-  have hxh : 0 ≤ x + h := by linarith
-  have hlog : 0 ≤ Real.log (x + h) := Real.log_nonneg (by linarith)
-  have hfl : ⌊x⌋₊ ≤ ⌊x + h⌋₊ := Nat.floor_mono (by linarith)
-  have hw0 (n : ℕ) (hn : n ∈ Ioc 0 ⌊x⌋₊) : max (x + h - n) 0 - max (x - n) 0 = h := by
-    have : (n : ℝ) ≤ x := (Nat.le_floor_iff (by linarith)).mp (mem_Ioc.mp hn).2
-    rw [max_eq_left (by linarith), max_eq_left (by linarith)]
-    ring
-  have htsum : ∑' n : ℕ, a n * ((max (x + h - n) 0 - max (x - n) 0 : ℝ) : ℂ) =
-      ∑ n ∈ Ioc 0 ⌊x + h⌋₊, a n * ((max (x + h - n) 0 - max (x - n) 0 : ℝ) : ℂ) := by
-    refine tsum_eq_sum fun n hn => ?_
-    rcases Nat.eq_zero_or_pos n with rfl | hn0
-    · rw [ha0, zero_mul]
-    · have : x + h < n := by
-        by_contra hle
-        exact hn (mem_Ioc.mpr ⟨hn0, Nat.le_floor (not_lt.mp hle)⟩)
-      rw [max_eq_right (by linarith), max_eq_right (by linarith)]
-      simp
-  have hsplit : Ioc 0 ⌊x + h⌋₊ = Ioc 0 ⌊x⌋₊ ∪ Ioc ⌊x⌋₊ ⌊x + h⌋₊ :=
-    (Ioc_union_Ioc_eq_Ioc (Nat.zero_le _) hfl).symm
-  rw [htsum, hsplit, sum_union (Ioc_disjoint_Ioc_of_le le_rfl), mul_sum,
-    sum_congr rfl fun n hn => by rw [hw0 n hn, mul_comm], add_sub_cancel_left]
-  have hcard : (#(Ioc ⌊x⌋₊ ⌊x + h⌋₊) : ℝ) ≤ h + 1 := by
-    rw [Nat.card_Ioc, Nat.cast_sub hfl]
-    linarith [Nat.floor_le hxh, Nat.lt_floor_add_one x]
-  calc _ ≤ ∑ _n ∈ Ioc ⌊x⌋₊ ⌊x + h⌋₊, Real.log (x + h) * h := by
-        refine norm_sum_le_of_le _ fun n hn => ?_
-        have h1 : (n : ℝ) ≤ x + h := (Nat.le_floor_iff hxh).mp (mem_Ioc.mp hn).2
-        have h2 : x < n := (Nat.floor_lt (by linarith)).mp (mem_Ioc.mp hn).1
-        rw [norm_mul, norm_real, max_eq_left (by linarith), max_eq_right (by linarith), sub_zero,
-          Real.norm_of_nonneg (by linarith)]
-        exact mul_le_mul (ha n h1) (by linarith) (by linarith) hlog
-    _ = #(Ioc ⌊x⌋₊ ⌊x + h⌋₊) * (Real.log (x + h) * h) := by rw [sum_const, nsmul_eq_mul]
-    _ ≤ (h + 1) * (Real.log (x + h) * h) := by gcongr
-    _ = _ := by ring
 
 /-- **Prime sums twisted by a Dirichlet character, with a square-root error term.** Uniformly in the
 modulus `N`, the character `χ` and `x ≥ 1`,
@@ -226,16 +161,6 @@ theorem norm_sum_character_mul_vonMangoldt_sub_le {N : ℕ} [NeZero N] (χ : Dir
           nlinarith
   exact le_of_mul_le_mul_left hfinal (by linarith)
 
-/-- `∑_{n ≤ x, n ≡ a (N)} Λ(n)` is an average of twisted prime sums. -/
-private theorem sum_residueClass_eq {N : ℕ} [NeZero N] {a : ZMod N} (ha : IsUnit a) (x : ℝ) :
-    ((∑ n ∈ Ioc 0 ⌊x⌋₊, ArithmeticFunction.vonMangoldt.residueClass a n : ℝ) : ℂ) =
-      (N.totient : ℂ)⁻¹ * ∑ χ : DirichletCharacter ℂ N,
-        χ a⁻¹ * ∑ n ∈ Ioc 0 ⌊x⌋₊, χ n * (ArithmeticFunction.vonMangoldt n : ℂ) := by
-  rw [ofReal_sum]
-  simp only [ArithmeticFunction.vonMangoldt.residueClass_apply ha, ← mul_sum]
-  rw [sum_comm]
-  simp only [mul_sum, mul_assoc]
-
 /-- **The prime number theorem in arithmetic progressions with a square-root error term.** Uniformly
 in the modulus `N ≥ 1`, the class `a` coprime to `N` and `x ≥ 1`,
 `∑_{n ≤ x, n ≡ a (N)} Λ(n) = x / φ(N) + O(√x (1 + log (N x))⁴)`.
@@ -244,29 +169,6 @@ theorem abs_sum_residueClass_sub_le {N : ℕ} [NeZero N] {a : ZMod N} (ha : IsUn
     (hx : 1 ≤ x) :
     |∑ n ∈ Ioc 0 ⌊x⌋₊, ArithmeticFunction.vonMangoldt.residueClass a n - x / N.totient| ≤
       130000 * √x * (1 + Real.log (N * x)) ^ 4 := by
-  have hφ : (0 : ℝ) < N.totient := by exact_mod_cast Nat.totient_pos.mpr (NeZero.pos N)
-  have hφ' : (N.totient : ℂ) ≠ 0 := by exact_mod_cast hφ.ne'
-  have ha' : IsUnit a⁻¹ := isUnit_of_dvd_one ⟨a, (ZMod.inv_mul_of_unit a ha).symm⟩
-  set E : ℝ := 130000 * √x * (1 + Real.log (N * x)) ^ 4
-  have h1 : ((∑ n ∈ Ioc 0 ⌊x⌋₊, ArithmeticFunction.vonMangoldt.residueClass a n -
-      x / N.totient : ℝ) : ℂ) = (N.totient : ℂ)⁻¹ * ∑ χ : DirichletCharacter ℂ N, χ a⁻¹ *
-        (∑ n ∈ Ioc 0 ⌊x⌋₊, χ n * (ArithmeticFunction.vonMangoldt n : ℂ) -
-          (if χ = 1 then (x : ℂ) else 0)) := by
-    simp only [mul_sub, sum_sub_distrib]
-    rw [ofReal_sub, sum_residueClass_eq ha]
-    congr 1
-    simp only [mul_ite, mul_zero, sum_ite_eq', mem_univ, ite_true, MulChar.one_apply ha', one_mul]
-    push_cast
-    field_simp
-  rw [← Real.norm_eq_abs, ← norm_real, h1, norm_mul, norm_inv, norm_natCast,
-    inv_mul_le_iff₀ hφ]
-  calc _ ≤ ∑ _χ : DirichletCharacter ℂ N, E := by
-        refine norm_sum_le_of_le _ fun χ _ => ?_
-        rw [norm_mul]
-        refine (mul_le_of_le_one_left (norm_nonneg _) (χ.norm_le_one _)).trans ?_
-        exact norm_sum_character_mul_vonMangoldt_sub_le χ hx
-    _ = N.totient * E := by
-        rw [sum_const, card_univ, nsmul_eq_mul, ← Nat.card_eq_fintype_card,
-          DirichletCharacter.card_eq_totient_of_hasEnoughRootsOfUnity]
+  exact abs_sum_residueClass_sub_le_of_character_bound ha (fun χ => norm_sum_character_mul_vonMangoldt_sub_le χ hx)
 
 end TruthMines.Core.NumberTheory.Analytic
