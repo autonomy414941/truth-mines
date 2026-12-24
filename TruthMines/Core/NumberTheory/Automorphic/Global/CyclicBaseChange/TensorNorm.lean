@@ -184,32 +184,38 @@ theorem norm_range_of_product_equiv {ι : Type*} [Fintype ι] [Nonempty ι]
 
 end ProductNorm
 
-/-- Evaluation of the two factors of the split cyclic étale algebra. -/
-def splitEvaluation : (E ⊗[F] E) →ₐ[E] (Gal(E/F) → E) :=
-  AlgHom.pi fun τ => tensorEvaluation (F:=F) (E:=E) (T:=E) (M:=E) τ
+section SplitExtension
+variable [Algebra E T] [IsScalarTower F E T]
+
+/-- Evaluation of a Galois algebra after scalar extension to a field
+which contains the Galois field. -/
+def splitEvaluation : (T ⊗[F] E) →ₐ[T] (Gal(E/F) → T) :=
+  AlgHom.pi fun τ => tensorEvaluation (F:=F) (E:=E) (T:=T) (M:=T) τ
 
 theorem splitEvaluation_bijective [DecidableEq Gal(E/F)] :
-    Function.Bijective (splitEvaluation F E) := by
-  have hi : Function.Injective (splitEvaluation F E) :=
-    eval_all_injective (F:=F) (E:=E) (T:=E) (M:=E)
-  have hd : Module.finrank E (E ⊗[F] E) = Module.finrank E (Gal(E/F) → E) := by
+    Function.Bijective (splitEvaluation F E T) := by
+  have hi : Function.Injective (splitEvaluation F E T) :=
+    eval_all_injective (F:=F) (E:=E) (T:=T) (M:=T)
+  have hd : Module.finrank T (T ⊗[F] E) = Module.finrank T (Gal(E/F) → T) := by
     rw [Module.finrank_baseChange,Module.finrank_fintype_fun_eq_card,
       ← Nat.card_eq_fintype_card,IsGalois.card_aut_eq_finrank F E]
   exact ⟨hi,(LinearMap.injective_iff_surjective_of_finrank_eq_finrank
-    (f:=(splitEvaluation F E).toLinearMap) hd).mp hi⟩
+    (f:=(splitEvaluation F E T).toLinearMap) hd).mp hi⟩
 
-/-- The actual étale algebra splits over its Galois field. -/
+/-- The actual étale algebra splits over any field containing its Galois field. -/
 def splitEquiv [DecidableEq Gal(E/F)] :
-    E ⊗[F] E ≃ₐ[E] (Gal(E/F) → E) :=
-  AlgEquiv.ofBijective (splitEvaluation F E) (splitEvaluation_bijective F E)
+    T ⊗[F] E ≃ₐ[T] (Gal(E/F) → T) :=
+  AlgEquiv.ofBijective (splitEvaluation F E T) (splitEvaluation_bijective F E T)
 
-theorem norm_tensor_self_surjective [DecidableEq Gal(E/F)] (u : Eˣ) :
-    ∃ x : (E ⊗[F] E)ˣ, Algebra.norm E x.val = u.val := by
-  have hu : u ∈ (Units.map (Algebra.norm E (S:=E ⊗[F] E))).range := by
-    rw [norm_range_of_product_equiv (splitEquiv F E)]
+theorem norm_tensor_split_surjective [DecidableEq Gal(E/F)] (u : Tˣ) :
+    ∃ x : (T ⊗[F] E)ˣ, Algebra.norm T x.val = u.val := by
+  have hu : u ∈ (Units.map (Algebra.norm T (S:=T ⊗[F] E))).range := by
+    rw [norm_range_of_product_equiv (splitEquiv F E T)]
     exact ⟨u,Units.ext (by rw [Algebra.norm_self]; rfl)⟩
   obtain ⟨x,hx⟩ := hu
   exact ⟨x,congrArg Units.val hx⟩
+
+end SplitExtension
 
 end TensorNorm
 

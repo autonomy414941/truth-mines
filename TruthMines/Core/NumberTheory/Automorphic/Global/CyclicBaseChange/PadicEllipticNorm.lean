@@ -2,7 +2,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.EllipticNorm
-public import TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.LocalNormReciprocity
+public import TruthMines.Core.NumberTheory.Arith.CFT.LocalNormReciprocity
 public import TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.FieldTransport
 import Mathlib.FieldTheory.IntermediateField.Adjoin.Algebra
 
@@ -15,7 +15,8 @@ of the actual p-adic compositum, so local norm compatibility equates
 the exact ordered matrix norm condition with the scalar determinant
 norm condition. The final theorem uses arbitrary abstract finite
 extensions of the p-adic field, not a selected polynomial model or
-residue-field approximation.
+residue-field approximation. This is the characteristic-zero local
+case of AC I §1 (pp. 8–9); positive-characteristic local fields are not claimed.
 -/
 
 @[expose] public section
@@ -35,6 +36,7 @@ open IntermediateField TruthMines.Core.NumberTheory.Arith
 open TruthMines.Core.NumberTheory
 open TruthMines.Core.NumberTheory.Transcendence
 open TruthMines.Core.NumberTheory.Arith.Local
+open TruthMines.Core.NumberTheory.Arith.CFT
 open TensorCompositum
 
 variable {p : ℕ} [Fact p.Prime]
@@ -205,11 +207,12 @@ an actual regular elliptic matrix is a cyclic norm exactly when its
 determinant is a field norm. No primeness or unramified restriction on
 the field extension. -/
 theorem elliptic_exact_norm_iff_det (ι : qbar →+* Qpbar p)
-    [IsGalois F E] [IsCyclic Gal(E/F)]
+    [IsGalois F E]
     (u : GeneralLinearGroup (Fin n) F) [Fact (Irreducible u.val.charpoly)]
     (σ : Gal(E/F)) (hσ : Subgroup.zpowers σ = ⊤) :
     (∃ a : GeneralLinearGroup (Fin n) E, cyclicNorm σ n a = GeneralLinearGroup.map (algebraMap F E) u) ↔
     ∃ y : Eˣ, Algebra.norm F y.val = u.val.det := by
+  let : IsCyclic Gal(E/F) := isCyclic_iff_exists_zpowers_eq_top.mpr ⟨σ,hσ⟩
   let : FiniteDimensional F (AdjoinRoot u.val.charpoly) :=
     (AdjoinRoot.powerBasis' u.val.charpoly_monic).finite
   let z := ellipticRootUnit u
@@ -217,19 +220,6 @@ theorem elliptic_exact_norm_iff_det (ι : qbar →+* Qpbar p)
   exact (norm_tensor_abstractThird F E ι (AdjoinRoot u.val.charpoly) z).trans (by
     rw [show z.val = AdjoinRoot.root u.val.charpoly from rfl,norm_root_charpoly])
 
-
-/-- The norm-class criterion does not require choosing a global
-embedding into the p-adic algebraic closure as an input. -/
-theorem elliptic_norm_class_iff_det
-    [IsGalois F E] [IsCyclic Gal(E/F)]
-    (u : GeneralLinearGroup (Fin n) F) [Fact (Irreducible u.val.charpoly)]
-    (σ : Gal(E/F)) (hσ : Subgroup.zpowers σ = ⊤) :
-    ConjClasses.mk u ∈ Set.range (rationalNormClasses σ hσ n) ↔
-    ∃ y : Eˣ, Algebra.norm F y.val = u.val.det := by
-  rw [rationalNormClasses_mem_range_iff_exactRepresentative,
-    ← elliptic_exact_norm_iff_det F E (IsAlgClosed.lift (R:=ℚ)).toRingHom u σ hσ]
-  exact ⟨fun ⟨a,ha⟩ => ⟨a.val,ha⟩,
-    fun ⟨a,ha⟩ => ⟨⟨a,mem_rationalNorm_centralizer ha⟩,ha⟩⟩
 
 end PadicSubfieldEllipticNorm
 
@@ -246,7 +236,7 @@ variable {p : ℕ} [hp : Fact p.Prime]
 variable {F E : Type*} [Field F] [Field E]
   [aF : Algebra ℚ_[p] F] [aE : Algebra ℚ_[p] E] [Algebra F E] [tw : IsScalarTower ℚ_[p] F E]
   [dF : FiniteDimensional ℚ_[p] F] [dE : FiniteDimensional ℚ_[p] E]
-  [IsGalois F E] [IsCyclic Gal(E/F)]
+  [IsGalois F E]
 
 include hp aF aE tw dF dE in
 /-- Arthur–Clozel I §1 Lemma 1.4 for all abstract finite extensions of
@@ -256,6 +246,7 @@ theorem elliptic_exact_norm_iff_det {n : ℕ}
     (σ : Gal(E/F)) (hσ : Subgroup.zpowers σ = ⊤) :
     (∃ a : GeneralLinearGroup (Fin n) E, cyclicNorm σ n a = GeneralLinearGroup.map (algebraMap F E) u) ↔
     ∃ y : Eˣ, Algebra.norm F y.val = u.val.det := by
+  let : IsCyclic Gal(E/F) := isCyclic_iff_exists_zpowers_eq_top.mpr ⟨σ,hσ⟩
   let j : E →ₐ[ℚ_[p]] Qpbar p := IsAlgClosed.lift
   let i : F →ₐ[ℚ_[p]] Qpbar p := j.comp (IsScalarTower.toAlgHom ℚ_[p] F E)
   let F' := i.fieldRange

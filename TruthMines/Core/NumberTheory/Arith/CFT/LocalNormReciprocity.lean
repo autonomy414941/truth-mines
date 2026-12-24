@@ -34,7 +34,7 @@ open TruthMines.Core.NumberTheory.Arith.CFT
 open NumberField Place Local IntermediateField
 open scoped Topology
 
-namespace TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange
+namespace TruthMines.Core.NumberTheory.Arith.CFT
 
 namespace LocalNormCompatibility
 
@@ -426,4 +426,4 @@ theorem norm_compositum_iff (ι : qbar →+* Qpbar p)
 
 end LocalNormTransport
 
-end TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange
+end TruthMines.Core.NumberTheory.Arith.CFT

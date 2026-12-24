@@ -534,11 +534,12 @@ Fourier theory:
   and its actual group of units is identified by `ellipticCentralizerUnitsEquiv`.
   The specified matrix has an exact ordered cyclic norm preimage precisely
   when the characteristic root is a tensor-algebra norm; if the characteristic
-  field is isomorphic to the extension, such a preimage exists.
+  field contains the extension by an F-embedding, such a preimage exists;
+  in particular the isomorphism hypothesis stated in Lemma 1.3(ii), p. 8, suffices.
   [TensorNorm](Global/CyclicBaseChange/TensorNorm.lean) compares the actual
   determinant norm with the ordered Galois product, and decomposes the
   scalar-extension algebra into the compositum factors via normal bases.
-  [LocalNormReciprocity](Global/CyclicBaseChange/LocalNormReciprocity.lean)
+  [LocalNormReciprocity](../Arith/CFT/LocalNormReciprocity.lean)
   derives local norm compatibility from the existing class field
   theory and globalization of finite-order local Galois characters.
   [FieldTransport](Global/CyclicBaseChange/FieldTransport.lean) transports
@@ -547,8 +548,10 @@ Fourier theory:
   [ArchimedeanEllipticNorm](Global/CyclicBaseChange/ArchimedeanEllipticNorm.lean)
   prove Lemma 1.4 for arbitrary abstract finite extensions of a p-adic field
   and of the real field respectively, including ramified and non-disjoint
-  characteristic fields. In each case an actual matrix is an exact ordered
+  characteristic fields (characteristic-zero local fields only). In each case an actual matrix is an exact ordered
   norm if and only if its determinant is an actual scalar field norm.
+  For norm classes use the existing `rationalNormClasses_mem_range_iff_exactRepresentative`
+  directly with these exact criteria, without a second class-map interface.
   These are classical local results (also compare the regular tensor and
   elliptic criteria of [Langlands-lib, revision 20124de5](https://github.com/math-yiluo/Langlands-lib/tree/20124de54138ba3e96c8689cdaaf934ff299d2ba/Langlands/BaseChange));
   this implementation connects them through independent proofs to the

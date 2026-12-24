@@ -11,7 +11,7 @@ import Mathlib.RingTheory.Norm.Defs
 /-!
 # Actual regular elliptic cyclic matrix norms
 
-Arthur–Clozel, Simple Algebras, Base Change, I §1 Lemma 1.3. For an
+Arthur–Clozel, Simple Algebras, Base Change, I §1 Lemma 1.3 (p. 8). For an
 invertible matrix with irreducible characteristic polynomial, the genuine
 centralizer algebra over the extension is its characteristic field tensor
 product. We identify its actual matrix units, compare the cyclic product
@@ -350,14 +350,9 @@ theorem cyclicProduct_tensorNorm (D : Type*) [Field D] [Algebra F D]
       algebraMap D (D ⊗[F] E) (Algebra.norm D x.val) := by
   classical
   rw [cyclicProduct_tensorUnits, norm_tensor_eq_prod_galois]
-  let e : Fin (orderOf σ) ≃ Gal(E/F) := Equiv.ofBijective (fun i => σ^i.val) (by
-    constructor
-    · intro i j h
-      exact Fin.ext (pow_injOn_Iio_orderOf i.isLt j.isLt h)
-    · intro g
-      have hg : g ∈ Subgroup.zpowers σ := hσ.symm ▸ Subgroup.mem_top _
-      obtain ⟨i,hi,he⟩ := Finset.mem_image.mp (mem_zpowers_iff_mem_range_orderOf.mp hg)
-      exact ⟨⟨i,Finset.mem_range.mp hi⟩,he⟩)
+  let e : Fin (orderOf σ) ≃ Gal(E/F) :=
+    (finEquivZPowers (isOfFinOrder_of_finite σ)).trans
+      ((MulEquiv.subgroupCongr hσ).toEquiv.trans Subgroup.topEquiv.toEquiv)
   rw [← Fin.prod_univ_eq_prod_range (fun i : ℕ => tensorRightAut (A:=D) (σ^i) x.val)]
   exact Fintype.prod_equiv e _ _ (fun i => rfl)
 
@@ -421,33 +416,15 @@ theorem elliptic_exact_norm_iff (u : GeneralLinearGroup (Fin n) F)
 
 
 
-/-- On the rational conjugacy class, the same exact criterion uses the
-existing injection of twisted classes. -/
-theorem elliptic_norm_iff (u : GeneralLinearGroup (Fin n) F)
-    [Fact (Irreducible u.val.charpoly)] [Infinite F]
-    (σ : Gal(E/F)) (hσ : Subgroup.zpowers σ = ⊤) :
-    ConjClasses.mk u ∈ Set.range (rationalNormClasses σ hσ n) ↔
-      ∃ x : (T u.val ⊗[F] E)ˣ, Algebra.norm (T u.val) x.val = AdjoinRoot.root u.val.charpoly := by
-  rw [rationalNormClasses_mem_range_iff_exactRepresentative,← elliptic_exact_norm_iff u σ hσ]
-  exact ⟨fun ⟨a,ha⟩ => ⟨a.val,ha⟩, fun ⟨a,ha⟩ => ⟨⟨a,mem_rationalNorm_centralizer ha⟩,ha⟩⟩
-
-/-- Splitting along an isomorphism of the elliptic field with E makes the
-actual determinant norm on the whole tensor algebra surjective on units. -/
-theorem tensorNorm_surj_of_equiv (D : Type*) [Field D] [Algebra F D]
-    (e : D ≃ₐ[F] E) (z : Dˣ) :
+/-- A Galois field embedding into the characteristic field splits the
+actual tensor algebra, and its unit norm is onto. -/
+theorem tensorNorm_surj_of_embedding (D : Type*) [Field D] [Algebra F D]
+    (e : E →ₐ[F] D) (z : Dˣ) :
     ∃ x : (D ⊗[F] E)ˣ, Algebra.norm D x.val = z.val := by
   classical
-  let g : D ⊗[F] E ≃ₐ[F] E ⊗[F] E :=
-    Algebra.TensorProduct.congr (S:=F) e (.refl : E ≃ₐ[F] E)
-  obtain ⟨y,hy⟩ := norm_tensor_self_surjective F E
-    (Units.map e.toMonoidHom z)
-  let x := Units.map g.symm.toMonoidHom y
-  have hx : g x.val = y.val := g.apply_symm_apply _
-  have h := Algebra.norm_eq_of_equiv_equiv e.toRingEquiv g.toRingEquiv
-    (by ext a; rfl) x.val
-  change Algebra.norm D x.val = e.symm (Algebra.norm E (g x.val)) at h
-  rw [hx,hy] at h
-  exact ⟨x,by simpa using h⟩
+  let : Algebra E D := e.toRingHom.toAlgebra
+  let : IsScalarTower F E D := IsScalarTower.of_algebraMap_eq (fun x => (e.commutes x).symm)
+  exact norm_tensor_split_surjective F E D z
 
 
 /-- Determinant of an actual matrix equals the field-algebra norm of the
@@ -472,16 +449,26 @@ def ellipticRootUnit (u : GeneralLinearGroup (Fin n) F)
     change u.val.det = 0
     rw [← norm_root_charpoly u.val,h,Algebra.norm_zero])
 
-/-- Lemma I.1.3(ii): if the elliptic field is F-isomorphic to the cyclic
-extension, the specified rational class is an actual cyclic norm. -/
+/-- The more general split case: the Galois field embeds into the actual
+characteristic field of the rational elliptic matrix. -/
+theorem elliptic_norm_of_field_embedding (u : GeneralLinearGroup (Fin n) F)
+    [Fact (Irreducible u.val.charpoly)]
+    (σ : Gal(E/F)) (hσ : Subgroup.zpowers σ = ⊤)
+    (e : E →ₐ[F] Algebra.adjoin F ({u.val} : Set _)) :
+    ∃ a : GeneralLinearGroup (Fin n) E, cyclicNorm σ n a = GeneralLinearGroup.map (algebraMap F E) u := by
+  let eT := (rationalGeneratedFieldEquiv u.val (Fact.out (p:=Irreducible u.val.charpoly))).symm.toAlgHom.comp e
+  obtain ⟨x,hx⟩ := tensorNorm_surj_of_embedding (E:=E) (T u.val) eT (ellipticRootUnit u)
+  exact (elliptic_exact_norm_iff u σ hσ).mpr ⟨x,hx⟩
+
+/-- Arthur–Clozel I §1 Lemma 1.3(ii), p. 8: the characteristic field is
+isomorphic to the cyclic extension over F. The embedding version above
+includes this precise source statement. -/
 theorem elliptic_norm_of_field_equiv (u : GeneralLinearGroup (Fin n) F)
     [Fact (Irreducible u.val.charpoly)]
     (σ : Gal(E/F)) (hσ : Subgroup.zpowers σ = ⊤)
     (e : Algebra.adjoin F ({u.val} : Set _) ≃ₐ[F] E) :
-    ∃ a : GeneralLinearGroup (Fin n) E, cyclicNorm σ n a = GeneralLinearGroup.map (algebraMap F E) u := by
-  let eT := (rationalGeneratedFieldEquiv u.val (Fact.out (p:=Irreducible u.val.charpoly))).trans e
-  obtain ⟨x,hx⟩ := tensorNorm_surj_of_equiv (E:=E) (T u.val) eT (ellipticRootUnit u)
-  exact (elliptic_exact_norm_iff u σ hσ).mpr ⟨x,hx⟩
+    ∃ a : GeneralLinearGroup (Fin n) E, cyclicNorm σ n a = GeneralLinearGroup.map (algebraMap F E) u :=
+  elliptic_norm_of_field_embedding u σ hσ e.symm.toAlgHom
 
 end EllipticNorm
 

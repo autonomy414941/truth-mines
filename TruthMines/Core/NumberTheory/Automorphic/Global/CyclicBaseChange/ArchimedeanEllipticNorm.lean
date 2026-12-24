@@ -68,7 +68,7 @@ theorem real_complex_tensorNorm_iff (D : Type*) [Field D] [Algebra ℝ D]
       rw [g.apply_symm_apply,hy,hz]
   · obtain ⟨e⟩ := h
     exact ⟨fun _ => ⟨Units.map e.toMonoidHom z,Algebra.norm_eq_of_algEquiv e z.val⟩,
-      fun _ => tensorNorm_surj_of_equiv D e z⟩
+      fun _ => tensorNorm_surj_of_embedding D e.symm.toAlgHom z⟩
 
 /-- Arthur–Clozel I §1 Lemma 1.4 for the actual archimedean nonsplit
 extension ℂ/ℝ. -/
