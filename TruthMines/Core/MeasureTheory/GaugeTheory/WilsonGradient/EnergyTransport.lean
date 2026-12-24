@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.MeasureTheory.GaugeTheory.WilsonGradient.GlobalFlow
+public import TruthMines.Core.MeasureTheory.GaugeTheory.PlaquetteIncidence
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Algebra.BigOperators.Fin
@@ -58,11 +59,6 @@ private theorem frobenius_norm_sq {N : ℕ} (A : Mat N) :
     ‖frobeniusVector A‖ ^ 2 = (Aᴴ * A).trace.re := by
   rw [norm_sq_eq_re_inner (𝕜 := ℂ)]
   exact re_inner_frobenius A A
-
-/-- The four link occurrences of an oriented plaquette (including multiplicity on thin tori). -/
-def plaquetteEdge {L : Fin 4 → ℕ} (p : Plaquette4D L) (i : Fin 4) : Link4D L :=
-  ![(p.1.1, p.1.2.1), (shiftSite p.1.1 p.1.2.1, p.1.2.2),
-    (shiftSite p.1.1 p.1.2.2, p.1.2.1), (p.1.1, p.1.2.2)] i
 
 private def slotOrientation (i : Fin 4) : ℝ := ![1, 1, -1, -1] i
 
@@ -269,54 +265,10 @@ private theorem plaquetteEnergy_hasDerivAt {N : ℕ} {L : Fin 4 → ℕ}
   ring
 
 
-private abbrev Slot (L : Fin 4 → ℕ) := Plaquette4D L × Fin 4
-
-private def slotLink {L : Fin 4 → ℕ} (q : Slot L) : Link4D L := plaquetteEdge q.1 q.2
-
-private def incidentSlots {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] (e : Link4D L) :
-    Finset (Slot L) := Finset.univ.filter fun q => slotLink q = e
-
 private theorem slotLink_sum_fiberwise {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
     {A : Type*} [AddCommMonoid A] (f : Slot L → A) :
     (∑ e, ∑ q ∈ incidentSlots e, f q) = ∑ q, f q :=
   Finset.univ.sum_fiberwise slotLink f
-
-private theorem shiftSite_injective_forTransport {L : Fin 4 → ℕ} (μ : Fin 4) :
-    Function.Injective (fun x : Site4D L => shiftSite x μ) := by
-  intro x y he
-  funext ν
-  have hv := congrFun he ν
-  by_cases h : ν = μ
-  · subst ν
-    simpa [shiftSite] using hv
-  · simpa [shiftSite, Function.update_of_ne h] using hv
-
-private abbrev Orientation := {r : Fin 4 × Fin 4 // r.1 < r.2}
-
-private theorem incidentSlots_card_le {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] (e : Link4D L) :
-    (incidentSlots e).card ≤ 24 := by
-  let code (q : Slot L) : Orientation × Fin 4 := (⟨q.1.1.2, q.1.2⟩, q.2)
-  have h : (incidentSlots e).card ≤ (Finset.univ : Finset (Orientation × Fin 4)).card := by
-    refine Finset.card_le_card_of_injOn code (fun _ _ => Finset.mem_univ _) ?_
-    rintro ⟨⟨⟨x,a,b⟩,hab⟩,i⟩ hi ⟨⟨⟨y,c,d⟩,hcd⟩,j⟩ hj he
-    have ha : a = c := congrArg (fun k : Orientation × Fin 4 => k.1.1.1) he
-    have hb : b = d := congrArg (fun k : Orientation × Fin 4 => k.1.1.2) he
-    have hij : i = j := congrArg Prod.snd he
-    subst c; subst d; subst j
-    have hE : plaquetteEdge (L := L) ⟨(x,a,b),hab⟩ i =
-        plaquetteEdge (L := L) ⟨(y,a,b),hcd⟩ i := by
-      exact (Finset.mem_filter.1 hi).2.trans (Finset.mem_filter.1 hj).2.symm
-    have hxy : x = y := by
-      have hsites := congrArg Prod.fst hE
-      fin_cases i
-      · exact hsites
-      · exact shiftSite_injective_forTransport a hsites
-      · exact shiftSite_injective_forTransport b hsites
-      · exact hsites
-    subst y
-    rfl
-  have hc : (Finset.univ : Finset (Orientation × Fin 4)).card = 24 := by decide
-  exact h.trans_eq hc
 
 private theorem sum_slot_force_in_Lie {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
     (hN : 0 < N) (A : WilsonMatrixConfig N L) (e : Link4D L) :
@@ -445,7 +397,7 @@ private theorem wilsonGradientFlow_weightedEnergy_derivative_le {N : ℕ} {L : F
         rw [show slotLink q = e from (Finset.mem_filter.1 hq).2]
     rw [hf, hEq]
     exact local_weighted_transport_le (incidentSlots e) g (fun q => w q.1) (b e) ε 24
-      (hb e) (incidentSlots_card_le e) fun q hq => by
+      (hb e) ((incidentSlots_card_le_six e).trans (by decide : 6 ≤ 24)) fun q hq => by
         have h₁ : slotLink q = e := (Finset.mem_filter.1 hq).2
         simpa only [h₁] using hw q
   have hw₀ (p : Plaquette4D L) : 0 ≤ w p := (hb (slotLink (p,0))).le.trans (hw (p,0)).1

@@ -833,3 +833,11 @@ estimate the vortex free energy or imply an unconditional continuum mass gap.
 ### Static charges and contractible Wilson loops
 
 [The static-charge comparison](StaticCharge/README.md) relates the actual two winding traces of the electric-sector criterion to single rectangular Wilson traces at every temporal size up to half the winding period.
+
+### Strong-coupling center electric flux
+
+[The vortex condensation package](Vortex/README.md) bounds the actual
+four-dimensional periodic SU(2) Wilson odd electric sector exponentially in
+normal area, with an explicit strong-coupling strip and transverse prefactor.
+It also gives a macroscopic area bound for single contractible rectangles
+using the static-charge comparison. No weak-coupling result is assumed or claimed.
