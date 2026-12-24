@@ -1,0 +1,17 @@
+# Refutation of Merikoski and Virtanen's Product-Coefficient Conjectures (F_m) for All m >= 4
+
+## Overview
+
+In *On elementary symmetric functions of the eigenvalues of the sum and product of normal matrices*, *Czechoslovak Mathematical Journal* **42** (117) (1992), no. 2, 193-198 ([DML-CZ 128332](https://dml.cz/handle/10338.dmlcz/128332)), p. 193, J. K. Merikoski and A. Virtanen posed the product-coefficient conjectures `(F_m)` (`1 <= m <= n`) and their unitarily equivalent diagonal-orbit forms `(F'_m)`: for `n x n` complex normal matrices `A' = diag(a)` and `U B' U*` (`B' = diag(b)`, `U` unitary), does the `m`-th elementary symmetric function `E_m(A' U B' U*)` of the eigenvalues of their product always lie in the real convex hull of `{ e_m(a_1 b_{sigma(1)}, ..., a_n b_{sigma(n)}) | sigma in S_n }`?
+
+Merikoski and Virtanen noted that `(F_1)` holds by Horn (1954) / de Oliveira (1982), `(F_n)` holds trivially by multiplicativity of the determinant, and proved `(F_{n-1})` in Section 6 (pp. 196-197). Thus `(F_m)` is true whenever `n in {m, m + 1}`—including at the exact dimension `N = m + 1` where the additive conjecture `(E_m)` fails (`TruthMines/MerikoskiVirtanenFourthCoefficient`). We found no earlier counterexample to `(F_m)` or `(F'_m)` in the sources checked. In Section 7 (p. 197), Merikoski and Virtanen proved the implication `(P_m) => (F'_m)` for the compound-matrix convex-hull condition `(P_m)` (`|U^{(m)}|^2` in the convex hull of `|P_{sigma}^{(m)}|^2`) and reported that S. W. Drury (*Linear Algebra Appl.* **168** (1992), 251-257) disproved `(P_m)` for `n >= 4` and `2 <= m <= n - 2` (already at `m = 2, n = 4`). Note that failure of `(P_m)` only rules out spectrum-independent convex weights across the entire compound matrix `|U^{(m)}|^2` and does not by itself separate any single rank-one elementary coefficient `E_m(A B)` with spectrum-dependent weights.
+
+This package proves `Claim.allHigherProductOrdersFail` (`Statement.lean` / `Solution.lean`): for every fixed order `m >= 4`, `ProductCoefficientConjecture m (3 * m - 1)` is false. No claim is made about `(F_2)`, `(F_3)`, or the ordinary Marcus-de Oliveira determinant conjecture `(E_n)`.
+
+## Module Structure
+
+- `Statement.lean`: Pure Mathlib specification defining `esymm`, `elemCoeff`, `ProductCoefficientConjecture`, and `Claim.allHigherProductOrdersFail`.
+- `Filter.lean`: Arbitrary-core polynomial filter `coefficient_filter`, degree-`m` homogeneity `elemCoeff_smul` (valid for non-normal products), root-of-unity factorization `mul_spectPoly`, and block-diagonal extraction `elemCoeff_blockLift_smul` appending two copies of every non-identity `m`-th root of unity (`(m + 1) + 2(m - 1) = 3m - 1`).
+- `SpectatorExposure.lean`: Root-class label `classLabel m z = z (1 - z)^{m - 1}`, injectivity on `m`-th roots of unity, exact polynomial identity `x_i e_{m-1}(x_{!= i}) = classLabel m x_i`, complex derivative at `0`, and Stage-1 selection (`exists_common_delta`) of a common `delta > 0` strictly separating all class-breaking permutations at `t = 0`.
+- `Transfer.lean`: Hahn-Banach extraction of a strict complex multiplier `eta` from the merged `(m + 1) x (m + 1)` additive counterexample, choice of `h` with `h^m = eta`, Stage-2 selection of a common `rho > 0` (`t = rho h`, `delta` fixed) separating all `(3m - 1)!` permutations simultaneously, and reindexing to `Fin (3 * m - 1)`.
+- `Solution.lean`: Exports `public theorem allHigherProductOrdersFail : Claim.allHigherProductOrdersFail`.
