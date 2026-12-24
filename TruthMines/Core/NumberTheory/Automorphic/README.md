@@ -821,6 +821,29 @@ Fourier theory:
   spherical base-change fundamental lemma (Arthur–Clozel I Theorem 4.5),
   and global automorphic-induction/base-change existence remain open in
   this development. No new or first formalization claim is made.
+- [Global/CyclicBaseChange/NonInertTransport.lean](Global/CyclicBaseChange/NonInertTransport.lean)
+  proves Arthur–Clozel I §5, pp. 48–50, the actual non-inert cyclic
+  orbital-integral reduction (equations (5.1)–(5.2)). The first-return
+  block of the cyclic place action is exactly the set of all places
+  above the base place. The established completed-tensor extension
+  decomposes as their actual completion product, and scalar transport
+  intertwines coefficient action with a cyclic shift and its return
+  automorphism. The centralizers, Haar factors (normalized hyperspecial
+  at finite places, existing real Haar, a common complex Haar), and
+  canonical Weil quotient measures are transported without assumed
+  measure compatibility. [ProductOrbital](Global/CyclicBaseChange/ProductOrbital.lean)
+  identifies the product-group orbital integral of a tensor of tests
+  with the one-component orbital integral of their ordered convolution.
+  Its complex identity includes the exact absolute-integrability
+  criterion. [NonInertTransport.integral_aboveOrbitalCompact](Global/CyclicBaseChange/NonInertTransport.lean)
+  gives both absolute convergences and exact equality for continuous
+  compactly supported tensor tests and true semisimple return norm,
+  using a separable annihilator of that norm and the prescribed
+  bi-invariant centralizer Haar. The result is on the genuine
+  completion groups and actual above-place product, not a finite-level
+  group or merely a formal orbital label. It does not assert transfer
+  for arbitrary nonfactorizable tests, inert full spherical matching,
+  or global spectral trace and automorphic-induction existence.
 - [Global/RationalLattice.lean](Global/RationalLattice.lean) defines the
   diagonal rational embedding `rationalGL n K : GeneralLinearGroup (Fin n) K →* AdelicGL n K`
   and the continuous single-place inclusion `placeGLEmbed n v : PlaceGL n v →* AdelicGL n K`
