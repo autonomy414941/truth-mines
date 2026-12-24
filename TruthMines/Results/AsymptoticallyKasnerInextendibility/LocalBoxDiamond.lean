@@ -53,14 +53,6 @@ lemma norm_joinTimeSpatial4_le (y₀ : ℝ) (y' : Vec3) :
   have hprod : 0 ≤ |y₀| * ‖y'‖ := mul_nonneg (abs_nonneg y₀) (norm_nonneg y')
   nlinarith [sq_abs y₀]
 
-lemma abs_apply_le_norm4 (y : Vec4) (a : Fin 4) : |y a| ≤ ‖y‖ := by
-  rw [← Real.sqrt_sq_eq_abs, ← Real.sqrt_sq (norm_nonneg y)]
-  apply Real.sqrt_le_sqrt
-  rw [EuclideanSpace.norm_sq_eq]
-  have h1 : ‖y a‖ ^ 2 ≤ ∑ i : Fin 4, ‖y i‖ ^ 2 :=
-    Finset.single_le_sum (fun i _ => sq_nonneg ‖y i‖) (Finset.mem_univ a)
-  simpa [Real.norm_eq_abs, sq_abs] using h1
-
 lemma abs_apply_le_norm3 (x : Vec3) (i : Fin 3) : |x i| ≤ ‖x‖ := by
   rw [← Real.sqrt_sq_eq_abs, ← Real.sqrt_sq (norm_nonneg x)]
   apply Real.sqrt_le_sqrt
@@ -481,20 +473,6 @@ lemma LocalCollarBox4.isOpen_openBox
     (isOpen_Ioo.preimage contDiff_coord0_vec4.continuous).inter
       (Metric.isOpen_ball.preimage continuous_spatialProj4)
   have heq : B.openBox = C.chart.source ∩ C.chart ⁻¹' U_y := rfl
-  rw [heq]
-  exact C.chart.continuousOn.isOpen_inter_preimage C.chart.open_source hUy_open
-
-lemma LocalCollarBox4.isOpen_innerBox
-    {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
-    {g : LorentzianMetric I₄ M} {T : TimeOrientation g}
-    {C : AsymptoticallyKasnerCollar4 g T} {x_star : Vec3}
-    (B : LocalCollarBox4 C x_star) : IsOpen B.innerBox := by
-  let U_y : Set Vec4 :=
-    {y : Vec4 | y 0 ∈ Set.Ioo 0 B.T₁ ∧ spatialProj4 y ∈ Metric.ball x_star (B.R_star / 2)}
-  have hUy_open : IsOpen U_y :=
-    (isOpen_Ioo.preimage contDiff_coord0_vec4.continuous).inter
-      (Metric.isOpen_ball.preimage continuous_spatialProj4)
-  have heq : B.innerBox = C.chart.source ∩ C.chart ⁻¹' U_y := rfl
   rw [heq]
   exact C.chart.continuousOn.isOpen_inter_preimage C.chart.open_source hUy_open
 

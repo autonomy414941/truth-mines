@@ -1338,12 +1338,6 @@ def localIPlus4
     (g : LorentzianMetric I₄ M) (T : TimeOrientation g) (U : Set M) (p : M) : Set M :=
   {q : M | localChrono4 g T U p q}
 
-/-- Local chronological past `I⁻(q, U)`. -/
-def localIMinus4
-    {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
-    (g : LorentzianMetric I₄ M) (T : TimeOrientation g) (U : Set M) (q : M) : Set M :=
-  {p : M | localChrono4 g T U p q}
-
 lemma localChrono4_mono
     {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
     {g : LorentzianMetric I₄ M} {T : TimeOrientation g}

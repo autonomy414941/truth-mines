@@ -2027,21 +2027,7 @@ def gowdyKasnerCollar :
             Real.exp (2 * gowdyPsiRem τ)
         rw [Real.rpow_def_of_pos hτ_pos, ← Real.exp_add]
         congr 1; ring
-  htime_orient y _hy := by
-    let p := gowdyDiagData.chart.symm y
-    let u_vec : Vec4 := -basisVec4 0
-    let w_vec : Vec4 := AtlasChart.field gowdyDiagData.chart (basisVec4 0) p
-    have hw : w_vec = (dsigmaCollar 2 (p 0))⁻¹ • basisVec4 0 := by
-      have h := gowdyDiagData.chart_field_eq_vec 0 p
-      simp only [↓reduceIte] at h
-      exact h
-    change gowdyDiagData.formAt p u_vec (-w_vec) < 0
-    rw [gowdyDiagData.formAt_eval, hw]
-    simp only [u_vec, Fin.sum_univ_four, Fin.isValue, PiLp.neg_apply, PiLp.smul_apply,
-      smul_eq_mul, basisVec4_apply, ↓reduceIte, Fin.reduceEq, mul_zero, mul_one]
-    have h1 : gowdyDiagData.modelScale 0 p < 0 := gowdyDiagData.modelScale_zero_neg p
-    have h2 : 0 < (dsigmaCollar 2 (p 0))⁻¹ := inv_pos.mpr (dsigmaCollar_pos two_pos (p 0))
-    nlinarith [mul_neg_of_neg_of_pos h1 h2]
+  htime_orient _y hy := gowdyDiagData.chart_time_orient hy
   hexp_locLip x_star _ := by
     let M := |x_star 1| + 1
     have hM_ge1 : 1 ≤ M := by dsimp [M]; linarith [abs_nonneg (x_star 1)]
@@ -2227,9 +2213,6 @@ def gowdyKasnerCollar :
     simp only [Fin.sum_univ_three, Real.norm_eq_abs, sq_abs, gowdyA0, Fin.isValue,
       Fin.reduceEq, ↓reduceIte]
     linarith
-  hA₀_block _ _ i j hne := by
-    have hij : i ≠ j := fun h => hne (h ▸ rfl)
-    simp [gowdyA0, hij]
   hboundary_collar seq x_lim p hseq h0 hsp hx :=
     global_chart_hboundary_collar gowdyDiagData.chart rfl (fun _ hy => hy.1.1)
       seq x_lim p hseq h0 hsp hx

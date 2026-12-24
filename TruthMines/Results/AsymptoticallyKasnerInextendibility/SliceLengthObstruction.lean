@@ -26,7 +26,7 @@ spacetimes:
    `s_* ∈ (0, 1)` the expanding `0`-th collar velocity component equals `2 δ_x`, forcing
    `g(σ'(s_*), σ'(s_*)) ≥ 4 δ_x² B.lam_min ε^{2 B.α_neg_max}` while the `(1 / 500)`-nearly-Minkowski
    boundary chart bounds `g(σ'(s_*), σ'(s_*)) ≤ 2 G.r_sp²`, contradicting `ε^{2 B.α_neg_max} → +∞`
-   as `ε → 0⁺` without needing Cauchy hypersurfaces, spatial isometries, or `hA₀_block`.
+   as `ε → 0⁺` without needing Cauchy hypersurfaces, spatial isometries, or exponent block-commutation.
 2. **Global Non-Compact `(0, T₀) × ℝ³` `C⁰`-Inextendibility
    (`not_isFutureC0Extendible4_of_globalAsymptoticallyKasner`):**
    Integrable coordinate speed envelopes (`M_speed`, `M_R ∈ L¹(0, T₀)`) confine every exiting
@@ -1794,9 +1794,6 @@ def fournodavlosLukToAsymptoticallyKasnerCollar4
     simp only [Real.norm_eq_abs, sq_abs]
     norm_num
     nlinarith [sq_nonneg (ξ 0), sq_nonneg (ξ 1), sq_nonneg (ξ 2), h0, h1, h2]
-  hA₀_block := fun _ _ i j hne => by
-    have hij : i ≠ j := fun h => hne (h ▸ rfl)
-    simp [hij]
   hboundary_collar := F.hboundary_collar
 
 /-- Global Fournodavlos–Luk `(0, T₀) × ℝ³` structure implies global asymptotically Kasner-like

@@ -83,17 +83,6 @@ lemma norm_sq_vec4_split (y : Vec4) :
   rw [EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq, Fin.sum_univ_succ]
   simp [Real.norm_eq_abs, sq_abs]
 
-lemma norm_spatialProj4_le (y : Vec4) : ‖spatialProj4 y‖ ≤ ‖y‖ := by
-  have h : ‖spatialProj4 y‖ ^ 2 ≤ ‖y‖ ^ 2 := by
-    rw [norm_sq_vec4_split]; nlinarith [sq_nonneg (y 0)]
-  nlinarith [norm_nonneg (spatialProj4 y), norm_nonneg y]
-
-lemma abs_time_le_norm_vec4 (y : Vec4) : |y 0| ≤ ‖y‖ := by
-  have h : (y 0) ^ 2 ≤ ‖y‖ ^ 2 := by
-    rw [norm_sq_vec4_split]; nlinarith [sq_nonneg ‖spatialProj4 y‖]
-  have h2 : |y 0| ^ 2 ≤ ‖y‖ ^ 2 := by rwa [sq_abs]
-  nlinarith [abs_nonneg (y 0), norm_nonneg y]
-
 lemma contDiff_spatialProj4 : ContDiff ℝ (⊤ : ℕ∞) spatialProj4 := by
   let L : Vec4 →ₗ[ℝ] Vec3 :=
     { toFun := spatialProj4
@@ -145,10 +134,6 @@ def cylSet4 (ε₀ ε₁ : ℝ) : Set Vec4 :=
 lemma isOpen_cylSet4 (ε₀ ε₁ : ℝ) : IsOpen (cylSet4 ε₀ ε₁) :=
   (isOpen_lt (contDiff_coord0_vec4.continuous.abs) continuous_const).inter
     (isOpen_lt (continuous_spatialProj4.norm) continuous_const)
-
-lemma zero_mem_cylSet4 {ε₀ ε₁ : ℝ} (h₀ : 0 < ε₀) (h₁ : 0 < ε₁) :
-    (0 : Vec4) ∈ cylSet4 ε₀ ε₁ := by
-  simp [cylSet4, h₀, h₁]
 
 lemma cylSet4_subset_ball {ε₀ ε₁ R₀ : ℝ} (_h₀ : 0 < ε₀) (_h₁ : 0 < ε₁)
     (hsum : ε₀ ^ 2 + ε₁ ^ 2 ≤ R₀ ^ 2) (hR : 0 < R₀) :
@@ -250,22 +235,6 @@ lemma continuousMetric_timelike_same_cone
   have h2' : α ^ 2 * g_ext.form x w₂ w₂ < α ^ 2 * (-β ^ 2 * g_ext.form x v₁ v₁) :=
     mul_lt_mul_of_pos_left (by linarith [hv₂, hw2_eq]) (sq_pos_of_pos hα_pos)
   nlinarith [hscaled, h1', h2', hprod_eq, mul_pos hα_pos hβ_pos]
-
-/-- Smooth Lorentzian same-cone transitivity on `(M, g)`. -/
-lemma smoothMetric_timelike_same_cone
-    {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold I₄ ∞ M]
-    (g : LorentzianMetric I₄ M) {x : M}
-    {t v₁ v₂ : TangentSpace I₄ x}
-    (ht : g.form x t t < 0) (hv₁ : g.form x v₁ v₁ < 0) (hv₂ : g.form x v₂ v₂ < 0)
-    (htv₁ : g.form x t v₁ < 0) (hv₁v₂ : g.form x v₁ v₂ < 0) :
-    g.form x t v₂ < 0 := by
-  let g_c : ContinuousLorentzianMetric4 M :=
-    { form := g.form
-      continuous_form := (g.smooth_form).continuous
-      symmetric := g.symmetric
-      nondegenerate := g.nondegenerate
-      index_one := g.index_one }
-  exact continuousMetric_timelike_same_cone g_c ht hv₁ hv₂ htv₁ hv₁v₂
 
 lemma exists_continuousObserverBasis4
     {M_ext : Type*} [TopologicalSpace M_ext] [ChartedSpace Vec4 M_ext] [IsManifold I₄ ∞ M_ext]
@@ -624,47 +593,6 @@ lemma mfderiv_ι_field_pullbackChart4
   change J.toContinuousLinearMap _ = J.toContinuousLinearMap _
   rw [hJ]; unfold mvfderiv; simp only [ContinuousLinearMap.comp_apply]
   congr 1; rw [hpush_c]; exact hpush_cp
-
-/-- Curve velocity decomposition in any smooth maximal-atlas chart `c`: for a differentiable curve
-`α : ℝ → X` with `α s ∈ c.source`, `curveVelocity α s = ∑ μ, ((c ∘ α)' s μ) • field c e_μ (α s)`. -/
-lemma curveVelocity_eq_sum_chartField
-    {X : Type*} [TopologicalSpace X] [ChartedSpace Vec4 X] [IsManifold I₄ ∞ X]
-    (c : OpenPartialHomeomorph X Vec4) (hc : c ∈ IsManifold.maximalAtlas I₄ ∞ X)
-    {α : ℝ → X} {s : ℝ} (hα : MDifferentiableAt 𝓘(ℝ, ℝ) I₄ α s)
-    (hs : α s ∈ c.source) :
-    curveVelocity (I := I₄) α s =
-      ∑ μ : Fin 4, deriv (fun u => c (α u) μ) s •
-        AtlasChart.field c (basisVec4 μ) (α s) := by
-  have hc_md : MDifferentiableAt I₄ I₄ c (α s) :=
-    (contMDiffAt_of_mem_maximalAtlas hc hs).mdifferentiableAt (by simp)
-  obtain ⟨J, hJ⟩ := AtlasConnection.mvfderiv_chart_isInvertible c hc hs
-  apply J.injective
-  change J.toContinuousLinearMap _ = J.toContinuousLinearMap _
-  rw [hJ]
-  unfold mvfderiv
-  simp only [ContinuousLinearMap.comp_apply, map_sum, map_smul]
-  have hpush : ∀ μ : Fin 4,
-      mfderiv I₄ I₄ c (α s) (AtlasChart.field c (basisVec4 μ) (α s)) = basisVec4 μ :=
-    fun μ => AtlasChart.push_field c hc (basisVec4 μ) hs
-  simp_rw [hpush]
-  have hcomp_md : MDifferentiableAt 𝓘(ℝ, ℝ) I₄ (c ∘ α) s := hc_md.comp s hα
-  have hcomp_diff : DifferentiableAt ℝ (c ∘ α) s := hcomp_md.differentiableAt
-  have hvel : mfderiv I₄ I₄ c (α s) (curveVelocity (I := I₄) α s) = deriv (c ∘ α) s := by
-    unfold curveVelocity
-    rw [← ContinuousLinearMap.comp_apply, ← mfderiv_comp s hc_md hα, mfderiv_eq_fderiv]
-    rfl
-  rw [hvel]
-  have hcoord_deriv : ∀ ν : Fin 4, deriv (fun u => c (α u) ν) s = deriv (c ∘ α) s ν := by
-    intro ν
-    have hproj : HasFDerivAt (fun w : Vec4 => w ν) (coordCLM4 ν) ((c ∘ α) s) :=
-      (coordCLM4 ν).hasFDerivAt
-    exact (hproj.comp_hasDerivAt s hcomp_diff.hasDerivAt).deriv
-  simp_rw [hcoord_deriv]
-  change (deriv (c ∘ α) s : Vec4) =
-    ∑ μ : Fin 4, (deriv (c ∘ α) s μ) • basisVec4 μ
-  ext ν
-  rw [Fin.sum_univ_four]
-  fin_cases ν <;> simp [basisVec4_apply]
 
 /-! ### 3. Axis-Aligned `(1 / 500)`-Nearly-Minkowski Chart Disjoint from `K_avoid` -/
 
@@ -1306,25 +1234,5 @@ lemma nearlyMinkowski_causal_slope_le_six_fifths
   have b3 : |w 3| ≤ ‖spatialProj4 w‖ := hw_bound 2
   change G 0 0 * w 0 + G 0 1 * w 1 + G 0 2 * w 2 + G 0 3 * w 3 < 0 at h0
   linarith
-
-/-- If `|G - η| ≤ 1 / 500` and `0 ≤ ∑_{a,b} G_{ab} w_a w_b` for `w = joinTimeSpatial4 a (basisVec3 i)`
-(a tangent vector `(∂_i h) ∂_0 + ∂_i` to a spacelike graph), then `|a| ≤ 2`. -/
-lemma nearlyMinkowski_spacelike_graph_slope_le_two
-    (G : Matrix (Fin 4) (Fin 4) ℝ)
-    (hG : ∀ a b : Fin 4, |G a b - minkowskiMat4 a b| ≤ 1 / 500)
-    (a : ℝ) (i : Fin 3)
-    (hsp : 0 ≤ ∑ μ : Fin 4, ∑ ν : Fin 4,
-      G μ ν * joinTimeSpatial4 a (basisVec3 i) μ * joinTimeSpatial4 a (basisVec3 i) ν) :
-    |a| ≤ 2 := by
-  let w := joinTimeSpatial4 a (basisVec3 i)
-  have hw0 : w 0 = a := rfl
-  have hwnorm : ‖spatialProj4 w‖ ^ 2 = 1 := by
-    rw [spatialProj4_joinTimeSpatial4, EuclideanSpace.norm_sq_eq]
-    fin_cases i <;> simp [basisVec3]
-  have hpert := (abs_le.mp (nearlyMinkowski_quad_perturbation_bound G hG w)).2
-  rw [hw0, hwnorm] at hpert
-  have ha_sq : a ^ 2 ≤ 4 := by nlinarith [hsp, hpert]
-  have habs_sq : |a| ^ 2 ≤ 2 ^ 2 := by rw [sq_abs]; norm_num; exact ha_sq
-  nlinarith [abs_nonneg a]
 
 end TruthMines.Results.AsymptoticallyKasnerInextendibility

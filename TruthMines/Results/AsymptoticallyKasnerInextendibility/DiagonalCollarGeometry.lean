@@ -207,11 +207,6 @@ def collarChartDerivCLM4 (T₀ : ℝ) (p : Vec4) : Vec4 →L[ℝ] Vec4 :=
   (dsigmaCollar T₀ (p 0)) • ((coordCLM4 0).smulRight (basisVec4 0)) +
     ∑ i : Fin 3, (coordCLM4 i.succ).smulRight (basisVec4 i.succ)
 
-lemma vec4_eq_sum_basisVec4 (v : Vec4) :
-    v = ∑ μ : Fin 4, v μ • basisVec4 μ := by
-  ext ν
-  fin_cases ν <;> simp [Fin.sum_univ_four, basisVec4_apply]
-
 lemma hasFDerivAt_collarChart4 (T₀ : ℝ) (hT₀ : 0 < T₀) (p : Vec4) :
     HasFDerivAt (collarChart4 T₀ hT₀) (collarChartDerivCLM4 T₀ p) p := by
   have hrew : (collarChart4 T₀ hT₀ : Vec4 → Vec4) =
