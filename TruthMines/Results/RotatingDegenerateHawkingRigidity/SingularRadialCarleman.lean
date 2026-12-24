@@ -11,7 +11,7 @@ public import Mathlib.Analysis.MeanInequalities
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-public import TruthMines.RotatingDegenerateHawkingRigidity.Defs
+public import TruthMines.Results.RotatingDegenerateHawkingRigidity.Statement
 
 /-!
 # Singular Radial Carleman Weight, `τ^{13/5}` Rotational Gain, and 4D Variable-Coefficient Sphere-Phase Wave Carleman Inequality
@@ -46,7 +46,7 @@ noncomputable section
 open Filter Finset intervalIntegral MeasureTheory Real Set
 open scoped ContDiff Real Topology
 
-namespace TruthMines.RotatingDegenerateHawkingRigidity
+namespace TruthMines.Results.RotatingDegenerateHawkingRigidity
 
 /-! ### 1. Singular radial Carleman weight `ψ(t) = t - e^{t / 2}` -/
 
@@ -498,7 +498,7 @@ theorem triple_integral_divergence_eq_zero {a b : ℝ}
   simp_rw [hmid]
   exact h_int_t
 
-/-! ### 6. Two-Sided (`σ_side² = 1`) 3D Perturbed Singular Wave Carleman Estimate -/
+/-! ### 6. Two-Sided (`σ_side² = 1`) 4D Perturbed Singular Wave Carleman Estimate -/
 
 /-- Second derivative `q''(t) = -(1 / 8) e^{t / 2}` of `carlemanWeightQ`. -/
 def carlemanWeightQpp (t : ℝ) : ℝ :=
@@ -4762,4 +4762,4 @@ theorem weighted_two_sided_varcoeff_sphere_phase_carleman_4d {a b : ℝ}
     dsimp [M_tot]; ring
   exact carleman_belt_combine_pure hG3_full_le hMG_eps h_belt_mono hFy_int_lb hLop_belt_le hMtot_expand
 
-end TruthMines.RotatingDegenerateHawkingRigidity
+end TruthMines.Results.RotatingDegenerateHawkingRigidity

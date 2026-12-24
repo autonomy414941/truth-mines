@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.RotatingDegenerateHawkingRigidity.HorizonModelCollar
+public import TruthMines.Results.RotatingDegenerateHawkingRigidity.HorizonModelCollar
 
 /-!
 # Step 1C-3: Global Injectivity of the Axisymmetric Model Shell Collar, Smooth Inverse Diffeomorphism, and Pushforward Construction of `StationaryGaussianNullCollar4`
@@ -37,7 +37,7 @@ set_option relaxedAutoImplicit false
 
 noncomputable section
 
-namespace TruthMines.RotatingDegenerateHawkingRigidity
+namespace TruthMines.Results.RotatingDegenerateHawkingRigidity
 
 open Filter Finset Function Matrix Metric Set Topology
 open scoped ContDiff Matrix Real Topology
@@ -10479,4 +10479,4 @@ theorem exists_stationary_gnc_collar
     StationaryGaussianNullCollarWitness4.mk (And.intro hOpenUΩ (And.intro hUΩ_sub (And.intro hH_sub (And.intro hΩ_ne (And.intro ha₀ (And.intro hr₃_pos (And.intro hC_pos (And.intro hΦT_maps_UΩ (And.intro c09 (And.intro c10 (And.intro c11 (And.intro c12 (And.intro c13 (And.intro c14 (And.intro c15 (And.intro c16 (And.intro c17 (And.intro c18 (And.intro c19 (And.intro c20 (And.intro c21 (And.intro c22 (And.intro c23 (And.intro c24 (And.intro c25 (And.intro c26 (And.intro c27 (And.intro c28 (And.intro c29 (And.intro hΦZ_maps_UΩ (And.intro c31 (And.intro c32 (And.intro c33 (And.intro c34 (And.intro c35 (And.intro c36 (And.intro c37 (And.intro c38 (And.intro c39 (And.intro c40 (And.intro c41 (And.intro c42 (And.intro c43 (And.intro c44 (And.intro c45 (And.intro c46 (And.intro c47 (And.intro c48 (And.intro c49 (And.intro c50 (And.intro w_open_OS2 (And.intro w_S2_sub (And.intro w_rot_OS2 (And.intro c54 (And.intro c55 (And.intro c56 (And.intro c57 (And.intro c58 (And.intro c59 (And.intro c60 (And.intro c61 (And.intro c62 (And.intro c63 (And.intro c64 (And.intro c65 (And.intro c66 (And.intro c67 (And.intro c68 (And.intro c69 (c70))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
   exact hWitness.toStationaryGaussianNullCollar4
 
-end TruthMines.RotatingDegenerateHawkingRigidity
+end TruthMines.Results.RotatingDegenerateHawkingRigidity

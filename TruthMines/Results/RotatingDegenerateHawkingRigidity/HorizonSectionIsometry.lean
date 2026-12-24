@@ -1,7 +1,7 @@
 module
 
-public import TruthMines.RotatingDegenerateHawkingRigidity.BoostedCollarGeometry
-public import TruthMines.RotatingDegenerateHawkingRigidity.HorizonFoundation
+public import TruthMines.Results.RotatingDegenerateHawkingRigidity.BoostedCollarGeometry
+public import TruthMines.Results.RotatingDegenerateHawkingRigidity.HorizonFoundation
 
 /-!
 # Step 1B-1: Pure-Vacuum Horizon Raychaudhuri Zero-Shear, Intrinsic Shift Isometry Flow, and `2π`-Periodic Horizon Rotation
@@ -37,7 +37,7 @@ noncomputable section
 open Filter Finset Function intervalIntegral Matrix MeasureTheory Metric Set
 open scoped ContDiff NNReal Pointwise Real Topology
 
-namespace TruthMines.RotatingDegenerateHawkingRigidity
+namespace TruthMines.Results.RotatingDegenerateHawkingRigidity
 
 /-! ### Part 1: `C^∞` Radial-Tangent Shift Vector Field and Complete Norm-Preserving Flow -/
 
@@ -5118,4 +5118,4 @@ theorem exists_periodic_section_killing_flow
     hpe₁, hpe₂, he₁_sq, he₂_sq, he₁₂, hdf_Φ_e₁, hdf_Φ_e₂,
     hΦ_period, hΦ_add_2pi, hΦ_minimal⟩
 
-end TruthMines.RotatingDegenerateHawkingRigidity
+end TruthMines.Results.RotatingDegenerateHawkingRigidity

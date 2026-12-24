@@ -1,8 +1,8 @@
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-public import TruthMines.RotatingDegenerateHawkingRigidity.BoostedCollarGeometry
-public import TruthMines.RotatingDegenerateHawkingRigidity.BoostedCollarWaveCoeffs
+public import TruthMines.Results.RotatingDegenerateHawkingRigidity.BoostedCollarGeometry
+public import TruthMines.Results.RotatingDegenerateHawkingRigidity.BoostedCollarWaveCoeffs
 
 /-!
 # Step 4E: Coupled 4D Variable-Coefficient Boosted-Frame Wave–Transport Unique Continuation Closure
@@ -22,7 +22,7 @@ noncomputable section
 open Filter Finset intervalIntegral Matrix MeasureTheory Set
 open scoped ContDiff Real Topology
 
-namespace TruthMines.RotatingDegenerateHawkingRigidity
+namespace TruthMines.Results.RotatingDegenerateHawkingRigidity
 
 /-! ### Part 1: Nonzero `SO(2)`-Invariant Sphere Shell and Diffeomorphism Pullback Naturality -/
 
@@ -10209,4 +10209,4 @@ theorem phaseFrame_covDeriv_weyl_l2_bound
   dsimp only [C_dW, J_int, r_star, q] at hint_mono hI1_mul hI3_le ⊢
   linarith
 
-end TruthMines.RotatingDegenerateHawkingRigidity
+end TruthMines.Results.RotatingDegenerateHawkingRigidity

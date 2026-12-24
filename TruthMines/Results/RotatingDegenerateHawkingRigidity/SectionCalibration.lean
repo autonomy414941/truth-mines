@@ -6,18 +6,16 @@ public import Mathlib.Analysis.Calculus.Deriv.Mul
 public import Mathlib.Analysis.Calculus.Deriv.Pow
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
-public import TruthMines.RotatingDegenerateHawkingRigidity.Defs
+public import TruthMines.Results.RotatingDegenerateHawkingRigidity.Statement
 
 /-!
-# Pole-Free `S²` Section Calibration and Spherical-Chart Equivalence
+# Pole-Free `S²` Section Regularity and `sphereChart2` Calculus
 
-Establishes full geometric consistency, pole-free regularity, and spherical-chart equivalence for
-the intrinsic `S²` horizon section definitions in `Defs.lean`:
+Establishes pole-free regularity and coordinate calculus for the intrinsic `S²` horizon section
+definitions in `Statement.lean`:
 
-1. **`RotatingMeanDegenerateHorizonData4.horizon_subset_domain`, `section_mapsTo_domain`,
-   `horizonChart4_zero_eq`, `horizonChartDv4_zero_eq`**:
-   `Σ₀ = ι '' unitSphere2 ⊆ H ⊆ Ω`, so `ΦT 0 (ι q) = ι q ∈ H` and `∂_v Ψ_H(0, y, φ) = T(ι q)`
-   hold unconditionally on `[-1, 1] × ℝ`.
+1. **`RotatingMeanDegenerateHorizonData4.horizon_subset_domain` and `section_mapsTo_domain`**:
+   `Σ₀ = ι '' unitSphere2 ⊆ H ⊆ Ω`.
 2. **`sectionGramMat3_det_pos`**:
    for every `q ∈ unitSphere2` (including both poles `q = (0, 0, ±1)`), `sectionGramMat3 g ι q` is
    symmetric with strictly positive determinant `0 < (sectionGramMat3 g ι q).det` and strictly
@@ -26,13 +24,9 @@ the intrinsic `S²` horizon section definitions in `Defs.lean`:
    for every `q ∈ unitSphere2` (including both poles), `sectionShiftVec4 g T ι q ∈ T_{ι(q)} Σ₀`,
    `sectionGeneratorVec4 g T ι q` is `g`-orthogonal to `T_{ι(q)} Σ₀`, and
    `sectionGeneratorVec4 g T ι q ≠ 0` (so `‖n₀(q)‖² > 0` never vanishes on `unitSphere2`).
-4. **`sectionMetricDet2_eq_sectionGramMat3_det` & `slicingGeneratorChart4_eq_sectionGeneratorVec4`**
-   (*deliberate definition-calibration theorems*):
-   retained as standalone specification-calibration results verifying that everywhere away from the
-   two measure-zero poles (`y ∈ (-1, 1)`, `φ ∈ ℝ`), the classical `(y, φ)`-chart area determinant
-   `sectionMetricDet2` and generator `slicingGeneratorChart4` agree identically with the pole-free
-   definitions `(sectionGramMat3 g ι (sphereChart2 y φ)).det` and
-   `sectionGeneratorVec4 g T ι (sphereChart2 y φ)`.
+4. **`hasDerivAt_sphereChart2_y`, `hasDerivAt_sphereChart2_phi`, `hasDerivAt_vec3_of_coords`,
+   `hasDerivAt_vec4_coord`**:
+   coordinate derivative identities for `sphereChart2`, `Vec3`, and `Vec4`.
 -/
 
 @[expose] public section
@@ -42,9 +36,22 @@ noncomputable section
 open Finset Matrix MeasureTheory Set
 open scoped ContDiff Real
 
-namespace TruthMines.RotatingDegenerateHawkingRigidity
+namespace TruthMines.Results.RotatingDegenerateHawkingRigidity
 
-/-! ### 1. Basic `ℝ³` inner-product, unit-sphere, and domain membership lemmas -/
+/-! ### 1. Basic `ℝ³` / `ℝ⁴` coordinate helpers, unit-sphere, and domain membership lemmas -/
+
+/-- Explicit constructor `(x₀, x₁, x₂, x₃) ∈ ℝ⁴`. -/
+def mkVec4 (x₀ x₁ x₂ x₃ : ℝ) : Vec4 :=
+  (WithLp.equiv 2 (Fin 4 → ℝ)).symm ![x₀, x₁, x₂, x₃]
+
+@[simp] lemma mkVec4_zero (x₀ x₁ x₂ x₃ : ℝ) : mkVec4 x₀ x₁ x₂ x₃ 0 = x₀ := rfl
+@[simp] lemma mkVec4_one (x₀ x₁ x₂ x₃ : ℝ) : mkVec4 x₀ x₁ x₂ x₃ 1 = x₁ := rfl
+@[simp] lemma mkVec4_two (x₀ x₁ x₂ x₃ : ℝ) : mkVec4 x₀ x₁ x₂ x₃ 2 = x₂ := rfl
+@[simp] lemma mkVec4_three (x₀ x₁ x₂ x₃ : ℝ) : mkVec4 x₀ x₁ x₂ x₃ 3 = x₃ := rfl
+
+@[simp] lemma mkVec3_zero (u₀ u₁ u₂ : ℝ) : mkVec3 u₀ u₁ u₂ 0 = u₀ := rfl
+@[simp] lemma mkVec3_one (u₀ u₁ u₂ : ℝ) : mkVec3 u₀ u₁ u₂ 1 = u₁ := rfl
+@[simp] lemma mkVec3_two (u₀ u₁ u₂ : ℝ) : mkVec3 u₀ u₁ u₂ 2 = u₂ := rfl
 
 lemma vec3_inner_eq_sum (x y : Vec3) :
     @inner ℝ Vec3 _ x y = ∑ i : Fin 3, x i * y i := by
@@ -105,31 +112,6 @@ theorem RotatingMeanDegenerateHorizonData4.section_mapsTo_domain
     (hData : RotatingMeanDegenerateHorizonData4 g T ΦT Ω H f_H ι) :
     MapsTo ι unitSphere2 Ω :=
   hData.section_mapsTo.mono_right hData.horizon_subset_domain
-
-theorem RotatingMeanDegenerateHorizonData4.horizonChart4_zero_eq
-    {g : Sym2Field4} {T : VecField4} {ΦT : ℝ → Vec4 → Vec4}
-    {Ω H : Set Vec4} {f_H : Vec4 → ℝ} {ι : Vec3 → Vec4}
-    (hData : RotatingMeanDegenerateHorizonData4 g T ΦT Ω H f_H ι)
-    {y : ℝ} (hy : y ∈ Icc (-1 : ℝ) 1) (φ : ℝ) :
-    horizonChart4 ΦT ι 0 y φ = ι (sphereChart2 y φ) ∧
-      horizonChart4 ΦT ι 0 y φ ∈ H := by
-  have hq := sphereChart2_mem_unitSphere2 hy φ
-  have hH : ι (sphereChart2 y φ) ∈ H := hData.section_mapsTo hq
-  have hΩ : ι (sphereChart2 y φ) ∈ Ω := hData.horizon_subset_domain hH
-  have h0 : horizonChart4 ΦT ι 0 y φ = ι (sphereChart2 y φ) :=
-    hData.flow_zero _ hΩ
-  exact ⟨h0, h0.symm ▸ hH⟩
-
-theorem RotatingMeanDegenerateHorizonData4.horizonChartDv4_zero_eq
-    {g : Sym2Field4} {T : VecField4} {ΦT : ℝ → Vec4 → Vec4}
-    {Ω H : Set Vec4} {f_H : Vec4 → ℝ} {ι : Vec3 → Vec4}
-    (hData : RotatingMeanDegenerateHorizonData4 g T ΦT Ω H f_H ι)
-    {y : ℝ} (hy : y ∈ Icc (-1 : ℝ) 1) (φ : ℝ) :
-    horizonChartDv4 ΦT ι 0 y φ = T (ι (sphereChart2 y φ)) := by
-  have hq := sphereChart2_mem_unitSphere2 hy φ
-  have hΩ : ι (sphereChart2 y φ) ∈ Ω := hData.section_mapsTo_domain hq
-  ext σ
-  exact (hData.flow_generator (ι (sphereChart2 y φ)) hΩ σ).deriv
 
 /-! ### 2. Pole-free positivity of `sectionGramMat3` and uniqueness of `sectionGeneratorVec4` -/
 
@@ -535,7 +517,7 @@ theorem sectionGeneratorVec4_orthog_and_ne_zero
     unfold sectionGeneratorVec4 at hzero
     exact (sub_eq_zero.mp hzero).symm
 
-/-! ### 3. Spherical-chart equivalence on `(-1, 1) × ℝ` -/
+/-! ### 3. Coordinate derivative helpers for `sphereChart2`, `Vec3`, and `Vec4` -/
 
 lemma hasDerivAt_sphereChart2_y {y : ℝ} (hy : y ∈ Ioo (-1 : ℝ) 1) (φ : ℝ) :
     let s := Real.sqrt (1 - y ^ 2)
@@ -604,324 +586,5 @@ lemma hasDerivAt_vec4_coord {g_fn : ℝ → Vec4} {w : Vec4} {t : ℝ}
   let proj : Vec4 →L[ℝ] ℝ := EuclideanSpace.proj σ
   exact proj.hasFDerivAt.comp_hasDerivAt t hg
 
-lemma horizonChartDy4_zero_eq {g : Sym2Field4} {T : VecField4} {ΦT : ℝ → Vec4 → Vec4}
-    {Ω H : Set Vec4} {f_H : Vec4 → ℝ} {ι : Vec3 → Vec4}
-    (hData : RotatingMeanDegenerateHorizonData4 g T ΦT Ω H f_H ι)
-    {y : ℝ} (hy : y ∈ Ioo (-1 : ℝ) 1) (φ : ℝ) :
-    let s := Real.sqrt (1 - y ^ 2)
-    horizonChartDy4 ΦT ι 0 y φ =
-      (1 / s) • fderiv ℝ ι (sphereChart2 y φ)
-        (mkVec3 (-y * Real.cos φ) (-y * Real.sin φ) s) := by
-  intro s
-  have heq : ∀ᶠ z in nhds y, horizonChart4 ΦT ι 0 z φ = ι (sphereChart2 z φ) := by
-    filter_upwards [Ioo_mem_nhds hy.1 hy.2] with z hz
-    exact (hData.horizonChart4_zero_eq ⟨hz.1.le, hz.2.le⟩ φ).1
-  have hchart : HasDerivAt (fun z => sphereChart2 z φ)
-      ((1 / s) • mkVec3 (-y * Real.cos φ) (-y * Real.sin φ) s) y :=
-    hasDerivAt_vec3_of_coords (hasDerivAt_sphereChart2_y hy φ)
-  have hcomp : HasDerivAt (fun z => ι (sphereChart2 z φ))
-      (fderiv ℝ ι (sphereChart2 y φ)
-        ((1 / s) • mkVec3 (-y * Real.cos φ) (-y * Real.sin φ) s)) y :=
-    (hData.smooth_section.differentiable (by decide)).differentiableAt.hasFDerivAt.comp_hasDerivAt
-      y hchart
-  rw [map_smul] at hcomp
-  ext σ
-  change deriv (fun z => horizonChart4 ΦT ι 0 z φ σ) y = _
-  have heq_σ : (fun z => horizonChart4 ΦT ι 0 z φ σ) =ᶠ[nhds y]
-      (fun z => ι (sphereChart2 z φ) σ) := heq.mono fun z hz => congr_arg (fun v => v σ) hz
-  rw [heq_σ.deriv_eq]
-  exact (hasDerivAt_vec4_coord hcomp σ).deriv
 
-lemma horizonChartDphi4_zero_eq {g : Sym2Field4} {T : VecField4} {ΦT : ℝ → Vec4 → Vec4}
-    {Ω H : Set Vec4} {f_H : Vec4 → ℝ} {ι : Vec3 → Vec4}
-    (hData : RotatingMeanDegenerateHorizonData4 g T ΦT Ω H f_H ι)
-    {y : ℝ} (hy : y ∈ Icc (-1 : ℝ) 1) (φ : ℝ) :
-    let s := Real.sqrt (1 - y ^ 2)
-    horizonChartDphi4 ΦT ι 0 y φ =
-      s • fderiv ℝ ι (sphereChart2 y φ) (mkVec3 (-Real.sin φ) (Real.cos φ) 0) := by
-  intro s
-  have h0 : ∀ ψ : ℝ, horizonChart4 ΦT ι 0 y ψ = ι (sphereChart2 y ψ) :=
-    fun ψ => (hData.horizonChart4_zero_eq hy ψ).1
-  have hchart : HasDerivAt (fun ψ => sphereChart2 y ψ)
-      (s • mkVec3 (-Real.sin φ) (Real.cos φ) 0) φ :=
-    hasDerivAt_vec3_of_coords (hasDerivAt_sphereChart2_phi y φ)
-  have hcomp : HasDerivAt (fun ψ => ι (sphereChart2 y ψ))
-      (fderiv ℝ ι (sphereChart2 y φ) (s • mkVec3 (-Real.sin φ) (Real.cos φ) 0)) φ :=
-    (hData.smooth_section.differentiable (by decide)).differentiableAt.hasFDerivAt.comp_hasDerivAt
-      φ hchart
-  rw [map_smul] at hcomp
-  ext σ
-  change deriv (fun ψ => horizonChart4 ΦT ι 0 y ψ σ) φ = _
-  simp_rw [h0]
-  exact (hasDerivAt_vec4_coord hcomp σ).deriv
-
-/-- **Exact spherical-chart area equivalence**: everywhere away from the poles
-(`y ∈ (-1, 1)`, `φ ∈ ℝ`), `sectionMetricDet2 g ΦT ι y φ = (sectionGramMat3 g ι (sphereChart2 y φ)).det`. -/
-theorem sectionMetricDet2_eq_sectionGramMat3_det
-    {g : Sym2Field4} {T : VecField4} {ΦT : ℝ → Vec4 → Vec4}
-    {Ω H : Set Vec4} {f_H : Vec4 → ℝ} {ι : Vec3 → Vec4}
-    (hData : RotatingMeanDegenerateHorizonData4 g T ΦT Ω H f_H ι)
-    {y : ℝ} (hy : y ∈ Ioo (-1 : ℝ) 1) (φ : ℝ) :
-    sectionMetricDet2 g ΦT ι y φ =
-      (sectionGramMat3 g ι (sphereChart2 y φ)).det := by
-  have hy_icc : y ∈ Icc (-1 : ℝ) 1 := ⟨hy.1.le, hy.2.le⟩
-  have hq : sphereChart2 y φ ∈ unitSphere2 := sphereChart2_mem_unitSphere2 hy_icc φ
-  have hp_eq : horizonChart4 ΦT ι 0 y φ = ι (sphereChart2 y φ) :=
-    (hData.horizonChart4_zero_eq hy_icc φ).1
-  have hΩ : ι (sphereChart2 y φ) ∈ Ω := hData.section_mapsTo_domain hq
-  have hSymm : (g (ι (sphereChart2 y φ))).IsSymm := (hData.vacuum.lorentzian _ hΩ).isSymm
-  let s := Real.sqrt (1 - y ^ 2)
-  have hy2_pos : 0 < 1 - y ^ 2 := by nlinarith [hy.1, hy.2]
-  have hs_pos : 0 < s := Real.sqrt_pos.mpr hy2_pos
-  have hs_sq : s ^ 2 = 1 - y ^ 2 := Real.sq_sqrt hy2_pos.le
-  let u₁ := mkVec3 (-y * Real.cos φ) (-y * Real.sin φ) s
-  let u₂ := mkVec3 (-Real.sin φ) (Real.cos φ) 0
-  have hu₁ : @inner ℝ Vec3 _ u₁ u₁ = 1 := by
-    rw [vec3_inner_eq_sum]; simp only [Fin.sum_univ_three, u₁, mkVec3_zero, mkVec3_one, mkVec3_two]
-    calc (-y * Real.cos φ) * (-y * Real.cos φ) + (-y * Real.sin φ) * (-y * Real.sin φ) + s * s
-        = y ^ 2 * (Real.cos φ ^ 2 + Real.sin φ ^ 2) + s ^ 2 := by ring
-      _ = y ^ 2 * 1 + (1 - y ^ 2) := by rw [Real.cos_sq_add_sin_sq, hs_sq]
-      _ = 1 := by ring
-  have hu₂ : @inner ℝ Vec3 _ u₂ u₂ = 1 := by
-    rw [vec3_inner_eq_sum]; simp only [Fin.sum_univ_three, u₂, mkVec3_zero, mkVec3_one, mkVec3_two]
-    calc (-Real.sin φ) * (-Real.sin φ) + Real.cos φ * Real.cos φ + 0 * 0
-        = Real.cos φ ^ 2 + Real.sin φ ^ 2 := by ring
-      _ = 1 := Real.cos_sq_add_sin_sq φ
-  have hqu₁ : @inner ℝ Vec3 _ (sphereChart2 y φ) u₁ = 0 := by
-    rw [vec3_inner_eq_sum]
-    simp only [Fin.sum_univ_three, sphereChart2, u₁, mkVec3_zero, mkVec3_one, mkVec3_two]
-    calc s * Real.cos φ * (-y * Real.cos φ) + s * Real.sin φ * (-y * Real.sin φ) + y * s
-        = -y * s * (Real.cos φ ^ 2 + Real.sin φ ^ 2) + y * s := by ring
-      _ = 0 := by rw [Real.cos_sq_add_sin_sq]; ring
-  have hqu₂ : @inner ℝ Vec3 _ (sphereChart2 y φ) u₂ = 0 := by
-    rw [vec3_inner_eq_sum]
-    simp only [Fin.sum_univ_three, sphereChart2, u₂, mkVec3_zero, mkVec3_one, mkVec3_two]
-    ring
-  have hu₁₂ : @inner ℝ Vec3 _ u₁ u₂ = 0 := by
-    rw [vec3_inner_eq_sum]
-    simp only [Fin.sum_univ_three, u₁, u₂, mkVec3_zero, mkVec3_one, mkVec3_two]
-    ring
-  rw [sectionGramMat3_det_eq_orthog_frame hq hSymm hu₁ hu₂ hqu₁ hqu₂ hu₁₂]
-  unfold sectionMetricDet2
-  dsimp only
-  rw [hp_eq, horizonChartDy4_zero_eq hData hy φ, horizonChartDphi4_zero_eq hData hy_icc φ]
-  dsimp only [u₁, u₂, s]
-  simp only [quadForm4, bilinForm4_smul_left, bilinForm4_smul_right]
-  field_simp [hs_pos.ne']
-
-/-- **Exact spherical-chart generator equivalence**: everywhere away from the poles
-(`y ∈ (-1, 1)`, `φ ∈ ℝ`), `slicingGeneratorChart4 g ΦT ι 0 y φ = sectionGeneratorVec4 g T ι (sphereChart2 y φ)`. -/
-theorem slicingGeneratorChart4_eq_sectionGeneratorVec4
-    {g : Sym2Field4} {T : VecField4} {ΦT : ℝ → Vec4 → Vec4}
-    {Ω H : Set Vec4} {f_H : Vec4 → ℝ} {ι : Vec3 → Vec4}
-    (hData : RotatingMeanDegenerateHorizonData4 g T ΦT Ω H f_H ι)
-    {y : ℝ} (hy : y ∈ Ioo (-1 : ℝ) 1) (φ : ℝ) :
-    slicingGeneratorChart4 g ΦT ι 0 y φ =
-      sectionGeneratorVec4 g T ι (sphereChart2 y φ) := by
-  have hy_icc : y ∈ Icc (-1 : ℝ) 1 := ⟨hy.1.le, hy.2.le⟩
-  let q := sphereChart2 y φ
-  have hq : q ∈ unitSphere2 := sphereChart2_mem_unitSphere2 hy_icc φ
-  have hΩ : ι q ∈ Ω := hData.section_mapsTo_domain hq
-  have hSymm : (g (ι q)).IsSymm := (hData.vacuum.lorentzian _ hΩ).isSymm
-  have hp_eq : horizonChart4 ΦT ι 0 y φ = ι q := (hData.horizonChart4_zero_eq hy_icc φ).1
-  have hEv_eq : horizonChartDv4 ΦT ι 0 y φ = T (ι q) := hData.horizonChartDv4_zero_eq hy_icc φ
-  let s := Real.sqrt (1 - y ^ 2)
-  have hy2_pos : 0 < 1 - y ^ 2 := by nlinarith [hy.1, hy.2]
-  have hs_pos : 0 < s := Real.sqrt_pos.mpr hy2_pos
-  have hs_sq : s ^ 2 = 1 - y ^ 2 := Real.sq_sqrt hy2_pos.le
-  let u₁ := mkVec3 (-y * Real.cos φ) (-y * Real.sin φ) s
-  let u₂ := mkVec3 (-Real.sin φ) (Real.cos φ) 0
-  have hqu₁ : @inner ℝ Vec3 _ q u₁ = 0 := by
-    rw [vec3_inner_eq_sum]
-    simp only [Fin.sum_univ_three, q, sphereChart2, u₁, mkVec3_zero, mkVec3_one, mkVec3_two]
-    calc s * Real.cos φ * (-y * Real.cos φ) + s * Real.sin φ * (-y * Real.sin φ) + y * s
-        = -y * s * (Real.cos φ ^ 2 + Real.sin φ ^ 2) + y * s := by ring
-      _ = 0 := by rw [Real.cos_sq_add_sin_sq]; ring
-  have hqu₂ : @inner ℝ Vec3 _ q u₂ = 0 := by
-    rw [vec3_inner_eq_sum]
-    simp only [Fin.sum_univ_three, q, sphereChart2, u₂, mkVec3_zero, mkVec3_one, mkVec3_two]
-    ring
-  have hEy : horizonChartDy4 ΦT ι 0 y φ = (1 / s) • fderiv ℝ ι q u₁ :=
-    horizonChartDy4_zero_eq hData hy φ
-  have hEp : horizonChartDphi4 ΦT ι 0 y φ = s • fderiv ℝ ι q u₂ :=
-    horizonChartDphi4_zero_eq hData hy_icc φ
-  have hdet_pos : 0 < sectionMetricDet2 g ΦT ι y φ := by
-    rw [sectionMetricDet2_eq_sectionGramMat3_det hData hy φ]
-    exact sectionGramMat3_det_pos hq hSymm (hData.section_spacelike q hq)
-  let sc := slicingShiftCoords2 g ΦT ι y φ
-  let Ey := horizonChartDy4 ΦT ι 0 y φ
-  let Ep := horizonChartDphi4 ΦT ι 0 y φ
-  let u_chart : Vec3 := (sc.1 * (1 / s)) • u₁ + (sc.2 * s) • u₂
-  have hu_chart_orth : @inner ℝ Vec3 _ q u_chart = 0 := by
-    dsimp [u_chart]
-    rw [inner_add_right, real_inner_smul_right, real_inner_smul_right, hqu₁, hqu₂]
-    ring
-  have hL_uchart : fderiv ℝ ι q u_chart = sc.1 • Ey + sc.2 • Ep := by
-    dsimp [u_chart, Ey, Ep]
-    rw [hEy, hEp, map_add, map_smul, map_smul, smul_smul, smul_smul]
-  -- Both n_chart and n_intr differ from T(ι q) by dι(u) with u ∈ T_q S² and are orthogonal to Ey, Ep
-  have horth_intr := (sectionGeneratorVec4_orthog_and_ne_zero hq hSymm
-    (hData.section_spacelike q hq) (hData.slicing_transverse q hq))
-  let diff_u : Vec3 := sectionShiftParam3 g T ι q - u_chart
-  have hdiff_orth : @inner ℝ Vec3 _ q diff_u = 0 := by
-    dsimp [diff_u]
-    rw [inner_sub_right, horth_intr.1, hu_chart_orth, sub_zero]
-  have hgen_sub : slicingGeneratorChart4 g ΦT ι 0 y φ - sectionGeneratorVec4 g T ι q =
-      fderiv ℝ ι q diff_u := by
-    unfold slicingGeneratorChart4 sectionGeneratorVec4 sectionShiftVec4
-    dsimp [sc, Ey, Ep, diff_u]
-    rw [hEv_eq, map_sub, hL_uchart]
-    abel
-  -- Show diff_u = 0 by checking g-orthogonality against Ey and Ep (hence all of T_q S²)
-  have hden_ne :
-      quadForm4 (g (ι q)) Ey * quadForm4 (g (ι q)) Ep - (bilinForm4 (g (ι q)) Ey Ep) ^ 2 ≠ 0 := by
-    have hd := hdet_pos
-    unfold sectionMetricDet2 at hd
-    dsimp only at hd
-    rw [hp_eq] at hd
-    exact hd.ne'
-  have hchart_orth_Ey :
-      bilinForm4 (g (ι q)) (slicingGeneratorChart4 g ΦT ι 0 y φ) Ey = 0 := by
-    unfold slicingGeneratorChart4 slicingShiftCoords2
-    dsimp only [Ey, Ep] at hden_ne ⊢
-    rw [hp_eq, hEv_eq]
-    have hsym_yp : bilinForm4 (g (ι q)) Ep Ey = bilinForm4 (g (ι q)) Ey Ep :=
-      bilinForm4_symm hSymm Ep Ey
-    rw [bilinForm4_sub_left, bilinForm4_sub_left, bilinForm4_smul_left, bilinForm4_smul_left,
-        hsym_yp]
-    change bilinForm4 (g (ι q)) (T (ι q)) Ey -
-      ((quadForm4 (g (ι q)) Ep * bilinForm4 (g (ι q)) (T (ι q)) Ey -
-        bilinForm4 (g (ι q)) Ey Ep * bilinForm4 (g (ι q)) (T (ι q)) Ep) /
-        (quadForm4 (g (ι q)) Ey * quadForm4 (g (ι q)) Ep - (bilinForm4 (g (ι q)) Ey Ep) ^ 2)) *
-        quadForm4 (g (ι q)) Ey -
-      ((quadForm4 (g (ι q)) Ey * bilinForm4 (g (ι q)) (T (ι q)) Ep -
-        bilinForm4 (g (ι q)) Ey Ep * bilinForm4 (g (ι q)) (T (ι q)) Ey) /
-        (quadForm4 (g (ι q)) Ey * quadForm4 (g (ι q)) Ep - (bilinForm4 (g (ι q)) Ey Ep) ^ 2)) *
-        bilinForm4 (g (ι q)) Ey Ep = 0
-    rw [div_mul_eq_mul_div, div_mul_eq_mul_div, sub_sub, ← add_div, sub_eq_zero,
-        eq_div_iff hden_ne]
-    ring
-  have hchart_orth_Ep :
-      bilinForm4 (g (ι q)) (slicingGeneratorChart4 g ΦT ι 0 y φ) Ep = 0 := by
-    unfold slicingGeneratorChart4 slicingShiftCoords2
-    dsimp only [Ey, Ep] at hden_ne ⊢
-    rw [hp_eq, hEv_eq]
-    rw [bilinForm4_sub_left, bilinForm4_sub_left, bilinForm4_smul_left, bilinForm4_smul_left]
-    change bilinForm4 (g (ι q)) (T (ι q)) Ep -
-      ((quadForm4 (g (ι q)) Ep * bilinForm4 (g (ι q)) (T (ι q)) Ey -
-        bilinForm4 (g (ι q)) Ey Ep * bilinForm4 (g (ι q)) (T (ι q)) Ep) /
-        (quadForm4 (g (ι q)) Ey * quadForm4 (g (ι q)) Ep - (bilinForm4 (g (ι q)) Ey Ep) ^ 2)) *
-        bilinForm4 (g (ι q)) Ey Ep -
-      ((quadForm4 (g (ι q)) Ey * bilinForm4 (g (ι q)) (T (ι q)) Ep -
-        bilinForm4 (g (ι q)) Ey Ep * bilinForm4 (g (ι q)) (T (ι q)) Ey) /
-        (quadForm4 (g (ι q)) Ey * quadForm4 (g (ι q)) Ep - (bilinForm4 (g (ι q)) Ey Ep) ^ 2)) *
-        quadForm4 (g (ι q)) Ep = 0
-    rw [div_mul_eq_mul_div, div_mul_eq_mul_div, sub_sub, ← add_div, sub_eq_zero,
-        eq_div_iff hden_ne]
-    ring
-  have hdiff_u1 : bilinForm4 (g (ι q)) (fderiv ℝ ι q diff_u) (fderiv ℝ ι q u₁) = 0 := by
-    have hEy_map : Ey = fderiv ℝ ι q ((1 / s) • u₁) := by
-      dsimp only [Ey]; rw [hEy, map_smul]
-    have h1 : bilinForm4 (g (ι q)) (fderiv ℝ ι q diff_u) Ey = 0 := by
-      rw [← hgen_sub, bilinForm4_sub_left, hchart_orth_Ey, hEy_map,
-          horth_intr.2.1 ((1 / s) • u₁)
-            (by rw [real_inner_smul_right, hqu₁, mul_zero]),
-          sub_self]
-    dsimp only [Ey] at h1
-    rw [hEy, bilinForm4_smul_right] at h1
-    have h1s : (1 : ℝ) / s ≠ 0 := one_div_ne_zero hs_pos.ne'
-    exact (mul_eq_zero.mp h1).resolve_left h1s
-  have hdiff_u2 : bilinForm4 (g (ι q)) (fderiv ℝ ι q diff_u) (fderiv ℝ ι q u₂) = 0 := by
-    have hEp_map : Ep = fderiv ℝ ι q (s • u₂) := by
-      dsimp only [Ep]; rw [hEp, map_smul]
-    have h1 : bilinForm4 (g (ι q)) (fderiv ℝ ι q diff_u) Ep = 0 := by
-      rw [← hgen_sub, bilinForm4_sub_left, hchart_orth_Ep, hEp_map,
-          horth_intr.2.1 (s • u₂)
-            (by rw [real_inner_smul_right, hqu₂, mul_zero]),
-          sub_self]
-    dsimp only [Ep] at h1
-    rw [hEp, bilinForm4_smul_right] at h1
-    exact (mul_eq_zero.mp h1).resolve_left hs_pos.ne'
-  -- Expand diff_u in the orthonormal basis (q, u₁, u₂) of ℝ³: since ⟨q, diff_u⟩ = 0,
-  -- diff_u = ⟨u₁, diff_u⟩ • u₁ + ⟨u₂, diff_u⟩ • u₂
-  have hdiff_span : diff_u = (@inner ℝ Vec3 _ u₁ diff_u) • u₁ +
-      (@inner ℝ Vec3 _ u₂ diff_u) • u₂ := by
-    let f : Fin 3 → Vec3 := ![q, u₁, u₂]
-    let Q : Matrix (Fin 3) (Fin 3) ℝ := fun i a => f a i
-    have hqq : @inner ℝ Vec3 _ q q = 1 := unitSphere2_inner_self hq
-    have hu₁ : @inner ℝ Vec3 _ u₁ u₁ = 1 := by
-      rw [vec3_inner_eq_sum]; simp only [Fin.sum_univ_three, u₁, mkVec3_zero, mkVec3_one, mkVec3_two]
-      calc (-y * Real.cos φ) * (-y * Real.cos φ) + (-y * Real.sin φ) * (-y * Real.sin φ) + s * s
-          = y ^ 2 * (Real.cos φ ^ 2 + Real.sin φ ^ 2) + s ^ 2 := by ring
-        _ = y ^ 2 * 1 + (1 - y ^ 2) := by rw [Real.cos_sq_add_sin_sq, hs_sq]
-        _ = 1 := by ring
-    have hu₂ : @inner ℝ Vec3 _ u₂ u₂ = 1 := by
-      rw [vec3_inner_eq_sum]; simp only [Fin.sum_univ_three, u₂, mkVec3_zero, mkVec3_one, mkVec3_two]
-      calc (-Real.sin φ) * (-Real.sin φ) + Real.cos φ * Real.cos φ + 0 * 0
-          = Real.cos φ ^ 2 + Real.sin φ ^ 2 := by ring
-        _ = 1 := Real.cos_sq_add_sin_sq φ
-    have hu₁₂ : @inner ℝ Vec3 _ u₁ u₂ = 0 := by
-      rw [vec3_inner_eq_sum]
-      simp only [Fin.sum_univ_three, u₁, u₂, mkVec3_zero, mkVec3_one, mkVec3_two]
-      ring
-    have hQtQ : Q.transpose * Q = 1 := by
-      ext a b
-      have hsum : ∑ i : Fin 3, f a i * f b i = @inner ℝ Vec3 _ (f a) (f b) :=
-        (vec3_inner_eq_sum (f a) (f b)).symm
-      change ∑ i : Fin 3, f a i * f b i = (1 : Matrix (Fin 3) (Fin 3) ℝ) a b
-      rw [hsum]
-      fin_cases a <;> fin_cases b <;> dsimp [f]
-      · simpa using hqq
-      · simpa using hqu₁
-      · simpa using hqu₂
-      · rw [real_inner_comm]; simpa using hqu₁
-      · simpa using hu₁
-      · simpa using hu₁₂
-      · rw [real_inner_comm]; simpa using hqu₂
-      · rw [real_inner_comm]; simpa using hu₁₂
-      · simpa using hu₂
-    have hQQt : Q * Q.transpose = 1 := mul_eq_one_comm.mp hQtQ
-    ext i
-    have hi : ∑ j : Fin 3, (Q * Q.transpose) i j * diff_u j = diff_u i := by
-      rw [hQQt]
-      simp [Matrix.one_apply]
-    rw [← hi]
-    simp only [Matrix.mul_apply, Matrix.transpose_apply, vec3_inner_eq_sum]
-    have hqd : ∑ j : Fin 3, q j * diff_u j = 0 := by
-      simpa [vec3_inner_eq_sum] using hdiff_orth
-    calc ∑ j : Fin 3, (∑ a : Fin 3, Q i a * Q j a) * diff_u j
-        = ∑ a : Fin 3, Q i a * (∑ j : Fin 3, f a j * diff_u j) := by
-            dsimp [Q]; simp only [Fin.sum_univ_three]; ring
-      _ = q i * (∑ j : Fin 3, q j * diff_u j) +
-            (∑ j : Fin 3, u₁ j * diff_u j) * u₁ i +
-            (∑ j : Fin 3, u₂ j * diff_u j) * u₂ i := by
-            dsimp [Q, f]
-            simp only [Fin.sum_univ_three, Matrix.cons_val_zero, Matrix.cons_val_one,
-              Matrix.cons_val, Fin.isValue]
-            ring
-      _ = ((∑ j : Fin 3, u₁ j * diff_u j) • u₁ + (∑ j : Fin 3, u₂ j * diff_u j) • u₂) i := by
-            rw [hqd, mul_zero, zero_add]; simp [smul_eq_mul]
-  have hquad_zero : quadForm4 (g (ι q)) (fderiv ℝ ι q diff_u) = 0 := by
-    unfold quadForm4
-    have h2 : fderiv ℝ ι q diff_u =
-        (@inner ℝ Vec3 _ u₁ diff_u) • fderiv ℝ ι q u₁ +
-        (@inner ℝ Vec3 _ u₂ diff_u) • fderiv ℝ ι q u₂ := by
-      conv_lhs => rw [hdiff_span]
-      rw [map_add, map_smul, map_smul]
-    calc bilinForm4 (g (ι q)) (fderiv ℝ ι q diff_u) (fderiv ℝ ι q diff_u)
-        = bilinForm4 (g (ι q)) (fderiv ℝ ι q diff_u)
-            ((@inner ℝ Vec3 _ u₁ diff_u) • fderiv ℝ ι q u₁ +
-             (@inner ℝ Vec3 _ u₂ diff_u) • fderiv ℝ ι q u₂) := by
-            conv_lhs => rhs; rw [h2]
-      _ = 0 := by
-            rw [bilinForm4_add_right, bilinForm4_smul_right, bilinForm4_smul_right,
-                hdiff_u1, hdiff_u2]
-            ring
-  have hdiff_zero : diff_u = 0 := by
-    by_contra hne
-    have hpos := hData.section_spacelike q hq diff_u hdiff_orth hne
-    linarith
-  rw [hdiff_zero, map_zero] at hgen_sub
-  exact sub_eq_zero.mp hgen_sub
-
-end TruthMines.RotatingDegenerateHawkingRigidity
+end TruthMines.Results.RotatingDegenerateHawkingRigidity

@@ -36,8 +36,10 @@ rotating mean-degenerate (`⟨κ⟩ = 0`) horizon component in 4D pure-vacuum ge
   single connected horizon component `H ≅ ℝ × S²` embeds smoothly as an open subset `Ω ⊆ ℝ⁴`
   (embedding `S² × (-ε, ε)` as an open spherical shell in `ℝ³ \ {0}`), formulating the local collar
   rigidity theorem on an open domain `Ω ⊆ ℝ⁴` captures full `4`-manifold generality.
-* Explicit pole-free 4D Kerr–Schild extremal Kerr spacetime (`kerrSchildExtremalKerrMetric4`,
-  `M = a > 0`) serving as the global entry and exit non-vacuity and model-fidelity witness.
+* Explicit specification `Claim.smooth_hawking_rigidity_rotating_mean_degenerate_horizon` of
+  smooth Hawking local rigidity at a rotating mean-degenerate horizon component (with pole-free 4D
+  Kerr–Schild extremal Kerr non-vacuity and exit-fidelity calibration proved on the proof side in
+  `ExtremalKerrWitness.lean` and `Solution.lean`).
 -/
 
 @[expose] public section
@@ -47,7 +49,7 @@ noncomputable section
 open Finset intervalIntegral Matrix MeasureTheory Set
 open scoped ContDiff Real
 
-namespace TruthMines.RotatingDegenerateHawkingRigidity
+namespace TruthMines.Results.RotatingDegenerateHawkingRigidity
 
 /-! ### 1. Ambient 4D and 3D Euclidean coordinate spaces -/
 
@@ -61,15 +63,6 @@ abbrev Vec3 : Type := EuclideanSpace ℝ (Fin 3)
 def basisVec4 (μ : Fin 4) : Vec4 :=
   EuclideanSpace.single μ (1 : ℝ)
 
-/-- Explicit constructor `(x₀, x₁, x₂, x₃) ∈ ℝ⁴`. -/
-def mkVec4 (x₀ x₁ x₂ x₃ : ℝ) : Vec4 :=
-  (WithLp.equiv 2 (Fin 4 → ℝ)).symm ![x₀, x₁, x₂, x₃]
-
-@[simp] lemma mkVec4_zero (x₀ x₁ x₂ x₃ : ℝ) : mkVec4 x₀ x₁ x₂ x₃ 0 = x₀ := rfl
-@[simp] lemma mkVec4_one (x₀ x₁ x₂ x₃ : ℝ) : mkVec4 x₀ x₁ x₂ x₃ 1 = x₁ := rfl
-@[simp] lemma mkVec4_two (x₀ x₁ x₂ x₃ : ℝ) : mkVec4 x₀ x₁ x₂ x₃ 2 = x₂ := rfl
-@[simp] lemma mkVec4_three (x₀ x₁ x₂ x₃ : ℝ) : mkVec4 x₀ x₁ x₂ x₃ 3 = x₃ := rfl
-
 /-- Standard `i`-th coordinate basis vector `e_i` in `ℝ³`. -/
 def basisVec3 (i : Fin 3) : Vec3 :=
   EuclideanSpace.single i (1 : ℝ)
@@ -77,10 +70,6 @@ def basisVec3 (i : Fin 3) : Vec3 :=
 /-- Explicit constructor `(u₀, u₁, u₂) ∈ ℝ³`. -/
 def mkVec3 (u₀ u₁ u₂ : ℝ) : Vec3 :=
   (WithLp.equiv 2 (Fin 3 → ℝ)).symm ![u₀, u₁, u₂]
-
-@[simp] lemma mkVec3_zero (u₀ u₁ u₂ : ℝ) : mkVec3 u₀ u₁ u₂ 0 = u₀ := rfl
-@[simp] lemma mkVec3_one (u₀ u₁ u₂ : ℝ) : mkVec3 u₀ u₁ u₂ 1 = u₁ := rfl
-@[simp] lemma mkVec3_two (u₀ u₁ u₂ : ℝ) : mkVec3 u₀ u₁ u₂ 2 = u₂ := rfl
 
 /-- Unit `2`-sphere `S² = {q ∈ ℝ³ | ‖q‖ = 1}`. -/
 def unitSphere2 : Set Vec3 :=
@@ -314,70 +303,6 @@ def sectionSurfaceGravity3 (g : Sym2Field4) (T : VecField4) (ι : Vec3 → Vec4)
 def sphereChart2 (y φ : ℝ) : Vec3 :=
   mkVec3 (Real.sqrt (1 - y ^ 2) * Real.cos φ) (Real.sqrt (1 - y ^ 2) * Real.sin φ) y
 
-/-- Stationary horizon chart `(v, y, φ) ↦ ΦT v (ι (sphereChart2 y φ))` along `H`. -/
-def horizonChart4 (ΦT : ℝ → Vec4 → Vec4) (ι : Vec3 → Vec4) (v y φ : ℝ) : Vec4 :=
-  ΦT v (ι (sphereChart2 y φ))
-
-/-- Tangent vector `∂_v Ψ_H(v, y, φ)` along the stationary flow on `H`. -/
-def horizonChartDv4 (ΦT : ℝ → Vec4 → Vec4) (ι : Vec3 → Vec4) (v y φ : ℝ) : Vec4 :=
-  (WithLp.equiv 2 (Fin 4 → ℝ)).symm fun σ =>
-    deriv (fun s => horizonChart4 ΦT ι s y φ σ) v
-
-/-- Tangent vector `∂_y Ψ_H(v, y, φ)` along a horizon cross-section `Σ_v` (retained for
-calibrating the pole-free definitions against the `(y, φ)` spherical chart in
-`SectionCalibration.lean`). -/
-def horizonChartDy4 (ΦT : ℝ → Vec4 → Vec4) (ι : Vec3 → Vec4) (v y φ : ℝ) : Vec4 :=
-  (WithLp.equiv 2 (Fin 4 → ℝ)).symm fun σ =>
-    deriv (fun z => horizonChart4 ΦT ι v z φ σ) y
-
-/-- Tangent vector `∂_φ Ψ_H(v, y, φ)` along a horizon cross-section `Σ_v` (retained for
-calibrating the pole-free definitions against the `(y, φ)` spherical chart in
-`SectionCalibration.lean`). -/
-def horizonChartDphi4 (ΦT : ℝ → Vec4 → Vec4) (ι : Vec3 → Vec4) (v y φ : ℝ) : Vec4 :=
-  (WithLp.equiv 2 (Fin 4 → ℝ)).symm fun σ =>
-    deriv (fun ψ => horizonChart4 ΦT ι v y ψ σ) φ
-
-/-- Determinant `Δ_γ(y, φ) = γ_{yy} γ_{φφ} - γ_{yφ}²` of the induced 2D Riemannian metric on
-`Σ₀ = ι '' unitSphere2` in `(y, φ)` coordinates (retained as a spherical-chart calibration target
-and proved in `SectionCalibration.lean` to equal
-`(sectionGramMat3 g ι (sphereChart2 y φ)).det` everywhere on `(-1, 1) × ℝ`). -/
-def sectionMetricDet2 (g : Sym2Field4) (ΦT : ℝ → Vec4 → Vec4) (ι : Vec3 → Vec4)
-    (y φ : ℝ) : ℝ :=
-  let p := horizonChart4 ΦT ι 0 y φ
-  let Ey := horizonChartDy4 ΦT ι 0 y φ
-  let Ep := horizonChartDphi4 ΦT ι 0 y φ
-  let g11 := quadForm4 (g p) Ey
-  let g22 := quadForm4 (g p) Ep
-  let g12 := bilinForm4 (g p) Ey Ep
-  g11 * g22 - g12 ^ 2
-
-/-- Coordinates `(s^y(y, φ), s^φ(y, φ))` of the canonical `g`-orthogonal projection `s` of `T`
-onto `T Σ_v` away from the poles `y = ±1` (retained for spherical-chart calibration in
-`SectionCalibration.lean`). -/
-def slicingShiftCoords2 (g : Sym2Field4) (ΦT : ℝ → Vec4 → Vec4) (ι : Vec3 → Vec4)
-    (y φ : ℝ) : ℝ × ℝ :=
-  let p := horizonChart4 ΦT ι 0 y φ
-  let Ev := horizonChartDv4 ΦT ι 0 y φ
-  let Ey := horizonChartDy4 ΦT ι 0 y φ
-  let Ep := horizonChartDphi4 ΦT ι 0 y φ
-  let g11 := quadForm4 (g p) Ey
-  let g22 := quadForm4 (g p) Ep
-  let g12 := bilinForm4 (g p) Ey Ep
-  let detG := g11 * g22 - g12 ^ 2
-  let b1 := bilinForm4 (g p) Ev Ey
-  let b2 := bilinForm4 (g p) Ev Ep
-  ((g22 * b1 - g12 * b2) / detG, (g11 * b2 - g12 * b1) / detG)
-
-/-- Coordinate expression `n(v, y, φ) = ∂_v Ψ_H - s^y ∂_y Ψ_H - s^φ ∂_φ Ψ_H` of the
-slicing-normalized null generator away from the poles `y = ±1` (retained as a spherical-chart
-calibration target and proved in `SectionCalibration.lean` to agree identically at `v = 0` with
-`sectionGeneratorVec4 g T ι (sphereChart2 y φ)` on `(-1, 1) × ℝ`). -/
-def slicingGeneratorChart4 (g : Sym2Field4) (ΦT : ℝ → Vec4 → Vec4) (ι : Vec3 → Vec4)
-    (v y φ : ℝ) : Vec4 :=
-  let sc := slicingShiftCoords2 g ΦT ι y φ
-  horizonChartDv4 ΦT ι v y φ - sc.1 • horizonChartDy4 ΦT ι v y φ -
-    sc.2 • horizonChartDphi4 ΦT ι v y φ
-
 /-- Intrinsic Riemannian surface integral `∫_{Σ₀} α dμ_γ` of the pole-free slicing-normalized
 generator acceleration `α` over `Σ₀ = ι '' unitSphere2` (numerator of Chruściel's mean surface
 gravity `⟨κ⟩ = (1 / A) ∫_{Σ₀} α dμ_γ`, `arXiv:2305.07329`, eq. (3.7)). Because both
@@ -397,9 +322,10 @@ mean-degenerate horizon component `H ⊆ Ω` with compact `S²` cross-sections `
 * smooth complete stationary Killing flow `(T, ΦT)` on `Ω`,
 * smooth embedded regular non-expanding null horizon `H = {x ∈ Ω | f_H x = 0}` cut out by a smooth
   `ΦT`-invariant defining function `f_H` on `Ω` (`fH_stationary : ∀ s, ∀ x ∈ Ω, f_H (ΦT s x) = f_H x`;
-  on any stationary black hole horizon collar `Ω ≅ ℝ × (Σ ∩ Ω)` admitting a `T`-transverse partial
-  Cauchy slice `Σ`, dragging a smooth spatial defining function of `H ∩ Σ` in `Σ` along `ΦT`
-  furnishes such a `ΦT`-invariant `f_H`, as realized globally by `kerrSchildHorizonDefFn4`),
+  this holds on any two-sided horizon collar `Ω` already admitting a global stationary product
+  decomposition `(s, p) ↦ ΦT s p` over a `T`-transverse shell `S² × (-ε, ε)`, as in two-sided
+  stationary horizon collars such as Hollands–Ishibashi `arXiv:0809.2659`, §2, and our global
+  Kerr–Schild witness `kerrSchildHorizonDefFn4`),
 * smooth compact spacelike `S²` cross-section `Σ₀ = ι '' unitSphere2 ⊆ H` (`section_mapsTo`)
   globally slicing `H` transversely under `ΦT` (smooth across both poles of `S²`),
 * **nonzero induced rotation** (`T` is not everywhere tangent to the null generators of `H`), and
@@ -448,78 +374,24 @@ structure RotatingMeanDegenerateHorizonData4
   rotating : ∃ x ∈ H, ¬ ∃ c : ℝ, T x = c • lorentzGrad4 g f_H x
   zero_mean_surface_gravity : totalSurfaceGravityIntegral4 g T ι = 0
 
-/-- Standard Minkowski metric `η = diag(-1, 1, 1, 1)` on `ℝ⁴`. -/
-def minkowskiMat4 : Matrix (Fin 4) (Fin 4) ℝ :=
-  Matrix.diagonal ![-1, 1, 1, 1]
+/-- **Headline Claim — Smooth (`C^∞`) Hawking Local Rigidity at a Rotating Mean-Degenerate
+4D Pure-Vacuum Horizon**:
+Without assuming real analyticity, a second Killing field, constant surface gravity at entry, a
+bifurcation `2`-sphere, a `Λ > 0` spacelike-graph condition, small spin, finite-order Kerr
+closeness, or orthogonal non-trapping, every smooth 4D stationary pure-vacuum (`Ric(g) = 0`)
+rotating mean-degenerate `S²` horizon component `H = {x ∈ Ω | f_H x = 0}` cut out by a smooth
+`ΦT`-invariant defining function `f_H` on `Ω` (`RotatingMeanDegenerateHorizonData4`) admits a
+`T`-invariant open collar `U ⊆ Ω` carrying an effective `2π`-periodic `S¹` Killing flow `(Z, ΦZ)`
+commuting with `(T, ΦT)` and a nonzero constant `Ω_rot ≠ 0` such that `K = T - Ω_rot • Z` makes
+`H` a degenerate (`κ = 0`) Killing horizon with affinely geodesic null generators (`∇_K K|_H = 0`). -/
+def Claim.smooth_hawking_rigidity_rotating_mean_degenerate_horizon : Prop :=
+  ∀ (g : Sym2Field4) (T : VecField4) (ΦT : ℝ → Vec4 → Vec4)
+    (Ω H : Set Vec4) (f_H : Vec4 → ℝ) (ι : Vec3 → Vec4),
+    RotatingMeanDegenerateHorizonData4 g T ΦT Ω H f_H ι →
+    ∃ (U : Set Vec4) (Z : VecField4) (ΦZ : ℝ → Vec4 → Vec4) (Ω_rot : ℝ),
+      U ⊆ Ω ∧
+      Ω_rot ≠ 0 ∧
+      IsEffectivePeriodicKillingFlow4 g T ΦT Z ΦZ U H ∧
+      IsDegenerateKillingHorizon4 g (fun x => T x - Ω_rot • Z x) U H
 
-/-! ### 4. Explicit global pole-free 4D Kerr–Schild extremal Kerr witness (`M = a > 0`) -/
-
-/-- Oblate spheroidal Kerr–Schild radius `r_KS(x)` solving
-`(x₁² + x₂²) / (r² + a²) + x₃² / r² = 1` outside the ring singularity `{x₃ = 0, x₁² + x₂² = a²}`:
-`2 r_KS² = (|x⃗|² - a²) + √((|x⃗|² - a²)² + 4 a² x₃²)`. -/
-def kerrSchildRadiusSq4 (a : ℝ) (x : Vec4) : ℝ :=
-  let ρ2 := (x 1) ^ 2 + (x 2) ^ 2 + (x 3) ^ 2 - a ^ 2
-  (ρ2 + Real.sqrt (ρ2 ^ 2 + 4 * a ^ 2 * (x 3) ^ 2)) / 2
-
-/-- Positive Kerr–Schild radius `r_KS(x) = √(kerrSchildRadiusSq4 a x)`. -/
-def kerrSchildRadius4 (a : ℝ) (x : Vec4) : ℝ :=
-  Real.sqrt (kerrSchildRadiusSq4 a x)
-
-/-- Kerr–Schild null covector `ℓ_μ(x) = (1, (r x₁ + a x₂)/(r² + a²), (r x₂ - a x₁)/(r² + a²), x₃/r)`
-satisfying `η^{μν} ℓ_μ ℓ_ν = 0`. -/
-def kerrSchildNullCov4 (a : ℝ) (x : Vec4) : Fin 4 → ℝ :=
-  let r := kerrSchildRadius4 a x
-  ![1,
-    (r * x 1 + a * x 2) / (r ^ 2 + a ^ 2),
-    (r * x 2 - a * x 1) / (r ^ 2 + a ^ 2),
-    (x 3) / r]
-
-/-- Kerr–Schild scalar profile `H(x) = a r³ / (r⁴ + a² x₃²)` for extremal Kerr (`M = a > 0`). -/
-def kerrSchildProfile4 (a : ℝ) (x : Vec4) : ℝ :=
-  let r := kerrSchildRadius4 a x
-  a * r ^ 3 / (r ^ 4 + a ^ 2 * (x 3) ^ 2)
-
-/-- Exact 4D Kerr–Schild extremal Kerr metric `g_{μν} = η_{μν} + 2 H ℓ_μ ℓ_ν` (`M = a > 0`),
-smooth and pole-free across the entire exterior and horizon collar `{r_KS(x) > a / 2} ⊆ ℝ⁴`. -/
-def kerrSchildExtremalKerrMetric4 (a : ℝ) (x : Vec4) : Matrix (Fin 4) (Fin 4) ℝ :=
-  let H := kerrSchildProfile4 a x
-  let l := kerrSchildNullCov4 a x
-  fun μ ν => minkowskiMat4 μ ν + 2 * H * l μ * l ν
-
-/-- Open collar-plus-exterior domain `Ω_KS(a) = {x ∈ ℝ⁴ | a / 2 < r_KS(x)}` containing both the
-degenerate horizon `H_KS(a) = {r_KS(x) = a}` and the asymptotically flat exterior `r_KS → ∞`. -/
-def kerrSchildDomain4 (a : ℝ) : Set Vec4 :=
-  {x : Vec4 | a / 2 < kerrSchildRadius4 a x}
-
-/-- Horizon defining function `f_KS(x) = r_KS(x) - a` on `Ω_KS(a)`. -/
-def kerrSchildHorizonDefFn4 (a : ℝ) (x : Vec4) : ℝ :=
-  kerrSchildRadius4 a x - a
-
-/-- Future event horizon `H_KS(a) = {x ∈ Ω_KS(a) | r_KS(x) - a = 0}` of Kerr–Schild extremal Kerr
-(the smooth cylinder `ℝ × {(x₁² + x₂²)/(2a²) + x₃²/a² = 1}`). -/
-def kerrSchildHorizon4 (a : ℝ) : Set Vec4 :=
-  {x ∈ kerrSchildDomain4 a | kerrSchildHorizonDefFn4 a x = 0}
-
-/-- Stationary time-translation Killing field `T_KS = ∂_t = e₀` and its complete flow `ΦT_KS`. -/
-def kerrSchildStationaryVec4 : VecField4 :=
-  fun _ => basisVec4 0
-
-/-- Complete stationary translation flow `ΦT_KS s x = x + s • e₀`. -/
-def kerrSchildStationaryFlow4 (s : ℝ) (x : Vec4) : Vec4 :=
-  x + s • basisVec4 0
-
-/-- Rotational Killing vector field `Z_KS(x) = (0, -x₂, x₁, 0)` and its `2π`-periodic flow. -/
-def kerrSchildAxialVec4 : VecField4 :=
-  fun x => mkVec4 0 (-x 2) (x 1) 0
-
-/-- `2π`-periodic axial rotation flow `ΦZ_KS θ (t, x₁, x₂, x₃)` around the `x₃`-axis. -/
-def kerrSchildAxialFlow4 (θ : ℝ) (x : Vec4) : Vec4 :=
-  mkVec4 (x 0) (Real.cos θ * x 1 - Real.sin θ * x 2)
-    (Real.sin θ * x 1 + Real.cos θ * x 2) (x 3)
-
-/-- Global pole-free linear embedding `ι_KS(a) : S² → Σ₀ ⊂ H_KS(a)`,
-`q ↦ (0, √2 a q₁, √2 a q₂, a q₃)`, parameterizing the `t = 0` ellipsoidal horizon cross-section. -/
-def kerrSchildSphereEmbed4 (a : ℝ) (q : Vec3) : Vec4 :=
-  mkVec4 0 (Real.sqrt 2 * a * q 0) (Real.sqrt 2 * a * q 1) (a * q 2)
-
-end TruthMines.RotatingDegenerateHawkingRigidity
+end TruthMines.Results.RotatingDegenerateHawkingRigidity

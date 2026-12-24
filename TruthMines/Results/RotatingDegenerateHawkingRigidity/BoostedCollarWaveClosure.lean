@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.RotatingDegenerateHawkingRigidity.BoostedCollarTransport
+public import TruthMines.Results.RotatingDegenerateHawkingRigidity.BoostedCollarTransport
 
 /-!
 # Step 4E (Parts 4D & 4E): Boosted Phase-Frame Modified Curvature Wave `L²` Closure and Subcollar Killing Unique Continuation
@@ -26,7 +26,7 @@ noncomputable section
 open Filter Finset intervalIntegral Matrix MeasureTheory Set
 open scoped ContDiff Real Topology
 
-namespace TruthMines.RotatingDegenerateHawkingRigidity
+namespace TruthMines.Results.RotatingDegenerateHawkingRigidity
 
 /-! ### Section 1: Boosted Phase-Frame Contraction Bound for `(□_g W_IK)_E` -/
 
@@ -8640,4 +8640,4 @@ theorem collar_killing_extension_of_stationary_gnc_collar
     fun _ hx => hW.2.1 hx.1
   exact ⟨boostedSubcollar4 U r_fn r₁, Z, ΦZ, Ω_rot, hSub_U, hW.2.2.2.1, hFlowZ, hDegH⟩
 
-end TruthMines.RotatingDegenerateHawkingRigidity
+end TruthMines.Results.RotatingDegenerateHawkingRigidity

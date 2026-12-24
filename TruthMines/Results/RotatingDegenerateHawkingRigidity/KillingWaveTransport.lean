@@ -13,8 +13,8 @@ public import Mathlib.Analysis.Calculus.MeanValue
 public import Mathlib.Analysis.InnerProductSpace.Calculus
 public import Mathlib.LinearAlgebra.Matrix.Adjugate
 public import Mathlib.Topology.Order.IntermediateValue
-public import TruthMines.RotatingDegenerateHawkingRigidity.GaussianNullJets
-public import TruthMines.RotatingDegenerateHawkingRigidity.SingularRadialCarleman
+public import TruthMines.Results.RotatingDegenerateHawkingRigidity.GaussianNullJets
+public import TruthMines.Results.RotatingDegenerateHawkingRigidity.SingularRadialCarleman
 
 /-!
 # Step 4: Circle-Average Curvature Cancellation and Scaled Ionescu–Klainerman Unique Continuation
@@ -51,7 +51,7 @@ noncomputable section
 open Filter Finset intervalIntegral Matrix MeasureTheory Set
 open scoped ContDiff Real Topology
 
-namespace TruthMines.RotatingDegenerateHawkingRigidity
+namespace TruthMines.Results.RotatingDegenerateHawkingRigidity
 
 /-- **Exact `S¹`-average Lie-derivative cancellation**: the integral over `[0, 2π]`
 of the derivative `F'` of any `2π`-periodic `C¹` profile `F : ℝ → ℝ` vanishes identically. -/
@@ -501,7 +501,7 @@ theorem circle_projection_variable_coeff_commutator_l2 {M : ℕ}
     show (M : ℝ) * C_W ^ 2 * (4 * Real.pi ^ 2 * ∑ m : Fin M, ∫ φ in (0 : ℝ)..(2 * Real.pi), (c' m φ) ^ 2) =
       4 * Real.pi ^ 2 * (M : ℝ) * C_W ^ 2 * ∑ m : Fin M, ∫ φ in (0 : ℝ)..(2 * Real.pi), (c' m φ) ^ 2 by ring]
 
-/-! ### 5. Coupled 3D Wave–Transport Carleman Absorption and All-Order Unique Continuation Closure -/
+/-! ### 5. Coupled 4D Wave–Transport Carleman Absorption and All-Order Unique Continuation Closure -/
 
 /-- **Inner-cutoff Carleman limit from all-order horizon jet flatness**:
 At any fixed Carleman parameter `τ > 0`, if `I_in(a)` decays faster than every power of
@@ -7476,7 +7476,7 @@ theorem ionescu_klainerman_first_deriv_transport_equations
     linarith [hmergeBR]
   linarith [hcov_RHSP]
 
-/-! ### 14. Two-Sided Quintic Hermite `C²` Radial Carleman Cutoff and 3D Coupled Singular Wave–Transport Unique Continuation -/
+/-! ### 14. Two-Sided Quintic Hermite `C²` Radial Carleman Cutoff and 4D Coupled Singular Wave–Transport Unique Continuation -/
 
 /-- Quintic Hermite `C²` step function `0` on `(-∞, 0]`, `10 s³ - 15 s⁴ + 6 s⁵` on `(0, 1)`, and
 `1` on `[1, ∞)`. -/
@@ -10907,4 +10907,4 @@ theorem coupled_varcoeff_sphere_phase_wave_transport_unique_continuation_4d
           (continuous_snd.comp continuous_snd)))))
       hEUj0 y hy φ hφ ψ hψ
 
-end TruthMines.RotatingDegenerateHawkingRigidity
+end TruthMines.Results.RotatingDegenerateHawkingRigidity

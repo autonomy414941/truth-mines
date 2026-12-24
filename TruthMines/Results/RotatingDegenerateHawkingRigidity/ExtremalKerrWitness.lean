@@ -3,7 +3,7 @@ module
 public import Mathlib.Analysis.Calculus.ContDiff.Operations
 public import Mathlib.Analysis.Calculus.Deriv.Inv
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
-public import TruthMines.RotatingDegenerateHawkingRigidity.KillingWaveTransport
+public import TruthMines.Results.RotatingDegenerateHawkingRigidity.KillingWaveTransport
 
 /-!
 # Global Pole-Free 4D Kerr–Schild Extremal Kerr Non-Vacuity and Model-Fidelity Witness
@@ -36,7 +36,82 @@ noncomputable section
 open Finset Matrix Set
 open scoped ContDiff Real
 
-namespace TruthMines.RotatingDegenerateHawkingRigidity
+namespace TruthMines.Results.RotatingDegenerateHawkingRigidity
+
+/-- Standard Minkowski metric `η = diag(-1, 1, 1, 1)` on `ℝ⁴`. -/
+def minkowskiMat4 : Matrix (Fin 4) (Fin 4) ℝ :=
+  Matrix.diagonal ![-1, 1, 1, 1]
+
+/-! ### 4. Explicit global pole-free 4D Kerr–Schild extremal Kerr witness (`M = a > 0`) -/
+
+/-- Oblate spheroidal Kerr–Schild radius `r_KS(x)` solving
+`(x₁² + x₂²) / (r² + a²) + x₃² / r² = 1` outside the ring singularity `{x₃ = 0, x₁² + x₂² = a²}`:
+`2 r_KS² = (|x⃗|² - a²) + √((|x⃗|² - a²)² + 4 a² x₃²)`. -/
+def kerrSchildRadiusSq4 (a : ℝ) (x : Vec4) : ℝ :=
+  let ρ2 := (x 1) ^ 2 + (x 2) ^ 2 + (x 3) ^ 2 - a ^ 2
+  (ρ2 + Real.sqrt (ρ2 ^ 2 + 4 * a ^ 2 * (x 3) ^ 2)) / 2
+
+/-- Positive Kerr–Schild radius `r_KS(x) = √(kerrSchildRadiusSq4 a x)`. -/
+def kerrSchildRadius4 (a : ℝ) (x : Vec4) : ℝ :=
+  Real.sqrt (kerrSchildRadiusSq4 a x)
+
+/-- Kerr–Schild null covector `ℓ_μ(x) = (1, (r x₁ + a x₂)/(r² + a²), (r x₂ - a x₁)/(r² + a²), x₃/r)`
+satisfying `η^{μν} ℓ_μ ℓ_ν = 0`. -/
+def kerrSchildNullCov4 (a : ℝ) (x : Vec4) : Fin 4 → ℝ :=
+  let r := kerrSchildRadius4 a x
+  ![1,
+    (r * x 1 + a * x 2) / (r ^ 2 + a ^ 2),
+    (r * x 2 - a * x 1) / (r ^ 2 + a ^ 2),
+    (x 3) / r]
+
+/-- Kerr–Schild scalar profile `H(x) = a r³ / (r⁴ + a² x₃²)` for extremal Kerr (`M = a > 0`). -/
+def kerrSchildProfile4 (a : ℝ) (x : Vec4) : ℝ :=
+  let r := kerrSchildRadius4 a x
+  a * r ^ 3 / (r ^ 4 + a ^ 2 * (x 3) ^ 2)
+
+/-- Exact 4D Kerr–Schild extremal Kerr metric `g_{μν} = η_{μν} + 2 H ℓ_μ ℓ_ν` (`M = a > 0`),
+smooth and pole-free across the entire exterior and horizon collar `{r_KS(x) > a / 2} ⊆ ℝ⁴`. -/
+def kerrSchildExtremalKerrMetric4 (a : ℝ) (x : Vec4) : Matrix (Fin 4) (Fin 4) ℝ :=
+  let H := kerrSchildProfile4 a x
+  let l := kerrSchildNullCov4 a x
+  fun μ ν => minkowskiMat4 μ ν + 2 * H * l μ * l ν
+
+/-- Open collar-plus-exterior domain `Ω_KS(a) = {x ∈ ℝ⁴ | a / 2 < r_KS(x)}` containing both the
+degenerate horizon `H_KS(a) = {r_KS(x) = a}` and the asymptotically flat exterior `r_KS → ∞`. -/
+def kerrSchildDomain4 (a : ℝ) : Set Vec4 :=
+  {x : Vec4 | a / 2 < kerrSchildRadius4 a x}
+
+/-- Horizon defining function `f_KS(x) = r_KS(x) - a` on `Ω_KS(a)`. -/
+def kerrSchildHorizonDefFn4 (a : ℝ) (x : Vec4) : ℝ :=
+  kerrSchildRadius4 a x - a
+
+/-- Future event horizon `H_KS(a) = {x ∈ Ω_KS(a) | r_KS(x) - a = 0}` of Kerr–Schild extremal Kerr
+(the smooth cylinder `ℝ × {(x₁² + x₂²)/(2a²) + x₃²/a² = 1}`). -/
+def kerrSchildHorizon4 (a : ℝ) : Set Vec4 :=
+  {x ∈ kerrSchildDomain4 a | kerrSchildHorizonDefFn4 a x = 0}
+
+/-- Stationary time-translation Killing field `T_KS = ∂_t = e₀` and its complete flow `ΦT_KS`. -/
+def kerrSchildStationaryVec4 : VecField4 :=
+  fun _ => basisVec4 0
+
+/-- Complete stationary translation flow `ΦT_KS s x = x + s • e₀`. -/
+def kerrSchildStationaryFlow4 (s : ℝ) (x : Vec4) : Vec4 :=
+  x + s • basisVec4 0
+
+/-- Rotational Killing vector field `Z_KS(x) = (0, -x₂, x₁, 0)` and its `2π`-periodic flow. -/
+def kerrSchildAxialVec4 : VecField4 :=
+  fun x => mkVec4 0 (-x 2) (x 1) 0
+
+/-- `2π`-periodic axial rotation flow `ΦZ_KS θ (t, x₁, x₂, x₃)` around the `x₃`-axis. -/
+def kerrSchildAxialFlow4 (θ : ℝ) (x : Vec4) : Vec4 :=
+  mkVec4 (x 0) (Real.cos θ * x 1 - Real.sin θ * x 2)
+    (Real.sin θ * x 1 + Real.cos θ * x 2) (x 3)
+
+/-- Global pole-free linear embedding `ι_KS(a) : S² → Σ₀ ⊂ H_KS(a)`,
+`q ↦ (0, √2 a q₁, √2 a q₂, a q₃)`, parameterizing the `t = 0` ellipsoidal horizon cross-section. -/
+def kerrSchildSphereEmbed4 (a : ℝ) (q : Vec3) : Vec4 :=
+  mkVec4 0 (Real.sqrt 2 * a * q 0) (Real.sqrt 2 * a * q 1) (a * q 2)
+
 
 /-- Closed-form Kerr–Schild rank-1 matrix `M_{μν} = η_{μν} + 2 H ℓ_μ ℓ_ν`. -/
 def kerrSchildRank1Mat4 (H : ℝ) (l : Fin 4 → ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
@@ -4928,4 +5003,43 @@ theorem kerrSchildExtremalKerr_hawking_rigidity_conclusion {a : ℝ} (ha : 0 < a
     hΦZ_sm hΦZ_H hΦZ_zero hΦZ_add hΦZ_per hΦZ_eff hΦZ_gen hTZ hFlows
     hK_ne hK_null hK_norm hK_geod hKillZ
 
-end TruthMines.RotatingDegenerateHawkingRigidity
+
+/-- **Entry Non-Vacuity & Model-Fidelity Calibration Theorem**:
+For every spin parameter `a > 0`, the exact global pole-free 4D Kerr–Schild extremal Kerr spacetime
+(`M = a`) on `kerrSchildDomain4 a = {x ∈ ℝ⁴ | a / 2 < r_KS(x)}` satisfies
+`RotatingMeanDegenerateHorizonData4`. -/
+theorem kerrSchildExtremalKerr_rotating_mean_degenerate_witness {a : ℝ} (ha : 0 < a) :
+    RotatingMeanDegenerateHorizonData4
+      (kerrSchildExtremalKerrMetric4 a)
+      kerrSchildStationaryVec4
+      kerrSchildStationaryFlow4
+      (kerrSchildDomain4 a)
+      (kerrSchildHorizon4 a)
+      (kerrSchildHorizonDefFn4 a)
+      (kerrSchildSphereEmbed4 a) :=
+  kerrSchildExtremalKerr_horizonData ha
+
+/-- **Explicit Exit-Conclusion Model-Fidelity Calibration Theorem**:
+For every spin parameter `a > 0`, the exact global pole-free 4D Kerr–Schild extremal Kerr spacetime
+(`M = a`) on `U = kerrSchildDomain4 a` with explicit axial Killing data
+`(Z, ΦZ) = (kerrSchildAxialVec4, kerrSchildAxialFlow4)` and explicit nonzero horizon angular
+velocity `Ω_rot = -1 / (2 * a) ≠ 0` satisfies both `IsEffectivePeriodicKillingFlow4` and
+`IsDegenerateKillingHorizon4` for `T - (-1 / (2 * a)) • Z`. -/
+theorem kerrSchildExtremalKerr_hawking_rigidity_conclusion_witness {a : ℝ} (ha : 0 < a) :
+    (-1 / (2 * a) : ℝ) ≠ 0 ∧
+    IsEffectivePeriodicKillingFlow4
+      (kerrSchildExtremalKerrMetric4 a)
+      kerrSchildStationaryVec4
+      kerrSchildStationaryFlow4
+      kerrSchildAxialVec4
+      kerrSchildAxialFlow4
+      (kerrSchildDomain4 a)
+      (kerrSchildHorizon4 a) ∧
+    IsDegenerateKillingHorizon4
+      (kerrSchildExtremalKerrMetric4 a)
+      (fun x => kerrSchildStationaryVec4 x - (-1 / (2 * a) : ℝ) • kerrSchildAxialVec4 x)
+      (kerrSchildDomain4 a)
+      (kerrSchildHorizon4 a) :=
+  kerrSchildExtremalKerr_hawking_rigidity_conclusion ha
+
+end TruthMines.Results.RotatingDegenerateHawkingRigidity

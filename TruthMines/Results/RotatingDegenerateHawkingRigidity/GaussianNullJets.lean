@@ -8,7 +8,7 @@ public import Mathlib.Analysis.Calculus.MeanValue
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 public import Mathlib.Topology.Order.Compact
-public import TruthMines.RotatingDegenerateHawkingRigidity.SectionCalibration
+public import TruthMines.Results.RotatingDegenerateHawkingRigidity.SectionCalibration
 
 /-!
 # Boosted Gaussian Null Matrix Algebra and Horizon Null-Normal Collinearity Foundations
@@ -50,7 +50,7 @@ noncomputable section
 open Finset intervalIntegral Matrix MeasureTheory Set
 open scoped ContDiff Real
 
-namespace TruthMines.RotatingDegenerateHawkingRigidity
+namespace TruthMines.Results.RotatingDegenerateHawkingRigidity
 
 /-- Iterated directional derivative `(D_L)^m f (x)` of a scalar field `f : Vec4 → ℝ` along a vector
 field `L : VecField4` on `ℝ⁴`. -/
@@ -1044,4 +1044,4 @@ theorem exists_nonzero_sectionShiftVec4_of_rotating
   rw [hΦ_eq] at hx_coll
   exact hx_not_coll ⟨c, hx_coll⟩
 
-end TruthMines.RotatingDegenerateHawkingRigidity
+end TruthMines.Results.RotatingDegenerateHawkingRigidity

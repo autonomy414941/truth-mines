@@ -1,7 +1,7 @@
 module
 
-public import TruthMines.RotatingDegenerateHawkingRigidity.HorizonSphereDiffeo
-public import TruthMines.RotatingDegenerateHawkingRigidity.BoostedCollarClosure
+public import TruthMines.Results.RotatingDegenerateHawkingRigidity.HorizonSphereDiffeo
+public import TruthMines.Results.RotatingDegenerateHawkingRigidity.BoostedCollarClosure
 
 /-!
 # Step 1C-2 (Part 1): 4D Model Shell Collar Geometry, Non-Pole Factorization, and Pullback Einstein Vacuum Metric
@@ -37,7 +37,7 @@ noncomputable section
 open Filter Finset Function Matrix MeasureTheory Metric Set
 open scoped ContDiff Real Topology
 
-namespace TruthMines.RotatingDegenerateHawkingRigidity
+namespace TruthMines.Results.RotatingDegenerateHawkingRigidity
 
 /-! ### 1. 4D Model Spherical Shell Coordinates, Vector Fields, and Flows -/
 
@@ -2888,4 +2888,4 @@ theorem exists_nonsingular_modelShellCollar
   exact ⟨r₁, c_f, C_f, hr₁_pos, hr₁_half, hr₁_fn, hcf_pos, hcf_le_Cf,
     hΞ1_sm, hΞ1_maps, hdet_r1, hfH_psi, hfH_shell, hpre_H, hbij_H, hVac_W⟩
 
-end TruthMines.RotatingDegenerateHawkingRigidity
+end TruthMines.Results.RotatingDegenerateHawkingRigidity

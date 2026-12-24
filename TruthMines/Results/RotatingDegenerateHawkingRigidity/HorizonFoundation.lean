@@ -6,7 +6,7 @@ public import Mathlib.Analysis.Normed.Module.Connected
 public import Mathlib.Analysis.ODE.ExistUnique
 public import Mathlib.MeasureTheory.Function.Jacobian
 public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
-public import TruthMines.RotatingDegenerateHawkingRigidity.BoostedCollarMetric
+public import TruthMines.Results.RotatingDegenerateHawkingRigidity.BoostedCollarMetric
 
 /-!
 # Step 1A Foundation: `C^∞` Parametric ODE Flows, Parametric `2π`-Integrals, Sphere Zeros, and 1D Near-Horizon Einstein ODE Classification
@@ -41,7 +41,7 @@ noncomputable section
 open Filter Finset Function intervalIntegral Matrix MeasureTheory Metric Set
 open scoped ContDiff NNReal Pointwise Real Topology
 
-namespace TruthMines.RotatingDegenerateHawkingRigidity
+namespace TruthMines.Results.RotatingDegenerateHawkingRigidity
 
 /-! ### Part 1: Banach Inverse Function Theorem & `C^∞` Parametric ODE Flows -/
 
@@ -2607,4 +2607,4 @@ lemma near_horizon_extremal_kerr_radial_calibration {a₀ σ y : ℝ}
   · field_simp [ha₀, h1y2]
     ring
 
-end TruthMines.RotatingDegenerateHawkingRigidity
+end TruthMines.Results.RotatingDegenerateHawkingRigidity

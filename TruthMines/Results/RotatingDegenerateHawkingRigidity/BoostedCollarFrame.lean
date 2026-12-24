@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.RotatingDegenerateHawkingRigidity.BoostedCollarBase
+public import TruthMines.Results.RotatingDegenerateHawkingRigidity.BoostedCollarBase
 
 /-!
 # Step 4B: Boost-Invariant Regular Collar Frame and `SO(2)` Equivariance
@@ -20,7 +20,7 @@ noncomputable section
 open Filter Finset intervalIntegral Matrix MeasureTheory Set
 open scoped ContDiff Real Topology
 
-namespace TruthMines.RotatingDegenerateHawkingRigidity
+namespace TruthMines.Results.RotatingDegenerateHawkingRigidity
 
 /-! ### Section C1: Boost-Invariant Regular Collar Frame and `SO(2)` Equivariance -/
 
@@ -1035,4 +1035,4 @@ lemma boostFrameMat4_rotZ3_equivariant
         hΨ₀_sm hΨ₀_U hΨ₀_deriv hΨ₀_eq hrot_O θ hr hq,
       Matrix.mul_assoc, ← boostScaleMat4_rotZ3_comm θ r q, ← Matrix.mul_assoc]
 
-end TruthMines.RotatingDegenerateHawkingRigidity
+end TruthMines.Results.RotatingDegenerateHawkingRigidity

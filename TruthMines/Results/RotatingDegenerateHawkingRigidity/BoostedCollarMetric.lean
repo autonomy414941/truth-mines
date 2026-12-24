@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.RotatingDegenerateHawkingRigidity.BoostedCollarFrame
+public import TruthMines.Results.RotatingDegenerateHawkingRigidity.BoostedCollarFrame
 
 /-!
 # Step 4C: Stationary Gaussian Null Collar Handoff, Two-Sided MVT Quotients, Corotating GNC Inverse Metric Factorization, and Global `C¹(ℝ × ℝ)` Sphere Profile Lifting
@@ -26,7 +26,7 @@ noncomputable section
 open Filter Finset intervalIntegral Matrix MeasureTheory Set
 open scoped ContDiff Real Topology
 
-namespace TruthMines.RotatingDegenerateHawkingRigidity
+namespace TruthMines.Results.RotatingDegenerateHawkingRigidity
 
 /-! ### Section C2: Stationary Gaussian Null Collar Handoff, Hadamard Quotients, and GNC Inverse Metric Factorization -/
 
@@ -1724,4 +1724,4 @@ theorem even_sphere_profile_to_C1_on_R2
     rw [hfy_eq]
     exact ⟨hf_le, hmvt_y⟩
 
-end TruthMines.RotatingDegenerateHawkingRigidity
+end TruthMines.Results.RotatingDegenerateHawkingRigidity

@@ -2,7 +2,7 @@
 
 This directory formalizes smooth (`C^∞`, non-analytic) Hawking local rigidity at a rotating
 mean-degenerate (`⟨κ⟩ = 0`) horizon component in four-dimensional pure-vacuum (`Ric(g) = 0`,
-`Λ = 0`) general relativity (`TruthMines.RotatingDegenerateHawkingRigidity`).
+`Λ = 0`) general relativity (`TruthMines.Results.RotatingDegenerateHawkingRigidity`).
 
 ## Problem Context and Closest Known Literature
 
@@ -65,21 +65,22 @@ is a central open problem in mathematical general relativity:
 
 In `RotatingMeanDegenerateHorizonData4`, the horizon `H = {x ∈ Ω | f_H x = 0}` is cut out by a
 smooth **`ΦT`-invariant defining function** `f_H` on `Ω` (`fH_stationary : ∀ s, ∀ x ∈ Ω,
-f_H (ΦT s x) = f_H x`). Preservation of the zero set `ΦT_s(H) = H` alone need not extend to an
-invariant defining function on a general `ΦT`-invariant collar if `ΦT` has recurrent orbits off `H`.
-However, in every stationary black hole horizon collar admitting a `T`-transverse partial Cauchy
-slice `Σ` (including every `I^+`-regular asymptotically flat stationary black hole exterior,
-Chruściel–Costa *Astérisque* **321** (2008), Theorem 4.5; Huang–Li–Li–Zhu `arXiv:2611.16853v1`,
-Definition 1.1; Hollands–Ishibashi `arXiv:0809.2659`, §2; and our global Kerr–Schild witness
-`kerrSchildHorizonDefFn4`), flowing a transverse spatial shell `Σ ∩ Ω ≅ S² × (-ε, ε)` along the
-complete `T`-flow `ΦT` yields a product collar `Ω ≅ ℝ × S² × (-ε, ε)` on which pulling back a
-smooth spatial defining function of `H ∩ Σ` in `Σ` along the `ΦT`-projection automatically supplies
-a smooth `ΦT`-invariant defining function `f_H ∘ ΦT_s = f_H`. Because `S² × (-ε, ε)` embeds
-smoothly as an open spherical shell `{x ∈ ℝ³ | 2 - ε < ‖x‖ < 2 + ε} ⊂ ℝ³ \ {0}`, any such collar
+f_H (ΦT s x) = f_H x`). Preservation of the zero set `ΦT_s(H) = H` and transversality of `T` to a
+spatial shell `S ≅ S² × (-ε, ε)` alone give local flow coordinates near `S`, whereas global
+`ΦT`-invariance throughout a two-sided open neighborhood `Ω` of `H` additionally requires global
+non-recurrence (injectivity of `(s, p) ↦ ΦT_s(p)`) across the two-sided shell `ℝ × S` (by contrast,
+Chruściel–Costa *Astérisque* **321** (2008), Theorem 4.5, establishes a global stationary product
+only on the one-sided exterior domain of outer communications and its future horizon boundary).
+Accordingly, `RotatingMeanDegenerateHorizonData4` applies to two-sided horizon collars `Ω` that
+already admit such a global stationary product decomposition `Ω ≅ ℝ × S² × (-ε, ε)`—or equivalently
+a globally `ΦT`-invariant regular defining function `f_H` on `Ω` (as in two-sided stationary
+Gaussian null / Kerr–Schild horizon collars; cf. Hollands–Ishibashi `arXiv:0809.2659`, §2, and our
+global Kerr–Schild witness `kerrSchildHorizonDefFn4`). Because `S² × (-ε, ε)` embeds smoothly as an
+open spherical shell `{x ∈ ℝ³ | 2 - ε < ‖x‖ < 2 + ε} ⊂ ℝ³ \ {0}`, any such collar
 `ℝ × S² × (-ε, ε)` embeds smoothly as an open subset `Ω ⊆ ℝ × ℝ³ = ℝ⁴` (`Vec4`) without coordinate
 singularities at the poles of `S²`.
 
-## Main Theorem and Calibration (`Main.lean`)
+## Main Theorem and Calibration (`Solution.lean`)
 
 1. **`smooth_hawking_rigidity_rotating_mean_degenerate_horizon`**:
    For any smooth (`C^∞`) 4D pure-vacuum (`Ric(g) = 0`) spacetime `(Ω, g)` admitting a complete
@@ -105,17 +106,14 @@ singularities at the poles of `S²`.
 
 ## Proof Architecture and Module Layout
 
-- `Defs.lean` — 4D Lorentzian pure-vacuum differential geometry on `ℝ⁴`, degenerate Killing
+- `Statement.lean` — 4D Lorentzian pure-vacuum differential geometry on `ℝ⁴`, degenerate Killing
   horizons, effective `2π`-periodic `S¹` Killing flows, pole-free intrinsic `S²` section geometry
   (`sectionGramMat3`, `sectionAreaDensity3`, `sectionGeneratorVec4`, `sectionGeneratorAccel4`,
-  `sectionSurfaceGravity3`, `totalSurfaceGravityIntegral4`), entry data
-  `RotatingMeanDegenerateHorizonData4`, and exact Kerr–Schild extremal Kerr definitions.
+  `sectionSurfaceGravity3`, `totalSurfaceGravityIntegral4`), entry data `RotatingMeanDegenerateHorizonData4`, and `Claim.smooth_hawking_rigidity_rotating_mean_degenerate_horizon`.
 - `SectionCalibration.lean` — Pole-free positivity of `det(sectionGramMat3)` across all of
   `unitSphere2` (including both poles), `g`-orthogonality and non-vanishing of
-  `sectionGeneratorVec4`, global continuity of `sphereChart2`, plus the deliberate
-  definition-calibration theorems (`sectionMetricDet2_eq_sectionGramMat3_det`,
-  `slicingGeneratorChart4_eq_sectionGeneratorVec4`) equating the pole-free definitions with the
-  classical `(y, φ)` spherical chart on `(-1, 1) × ℝ`.
+  `sectionGeneratorVec4`, and global continuity and coordinate derivative identities of
+  `sphereChart2`.
 - `GaussianNullJets.lean` — Algebraic and horizon-kinematic helpers consumed by Steps 1 and 4:
   closed-form `4 × 4` boosted Gaussian null matrix inverse (`boostedGncMat4_inv_eq`), smoothness of
   iterated directional Lie derivatives, periodic constant-rate vanishing, `g`-orthogonality of `T`
@@ -162,5 +160,5 @@ singularities at the poles of `S²`.
   closed-form inverse, `det = -1`, Lorentzian signature, Xanthopoulos–Newman–Janis proof of
   `Ric(g_KS) = 0`, all 23 fields of `RotatingMeanDegenerateHorizonData4`, and full exit conclusion
   (`kerrSchildExtremalKerr_hawking_rigidity_conclusion`).
-- `Main.lean` — Public headline theorem (`smooth_hawking_rigidity_rotating_mean_degenerate_horizon`)
+- `Solution.lean` — Public headline theorem (`smooth_hawking_rigidity_rotating_mean_degenerate_horizon`)
   and complete entry + explicit exit Kerr–Schild extremal Kerr calibration theorems.

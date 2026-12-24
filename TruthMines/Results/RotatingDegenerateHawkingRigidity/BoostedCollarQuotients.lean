@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.RotatingDegenerateHawkingRigidity.BoostedCollarMetric
+public import TruthMines.Results.RotatingDegenerateHawkingRigidity.BoostedCollarMetric
 
 /-!
 # Step 4C-2: Smooth Parametric Interval Integrals and Hadamard Quotients in `r` and `q₀`
@@ -21,7 +21,7 @@ noncomputable section
 open Filter Finset intervalIntegral Matrix MeasureTheory Set
 open scoped ContDiff Real Topology
 
-namespace TruthMines.RotatingDegenerateHawkingRigidity
+namespace TruthMines.Results.RotatingDegenerateHawkingRigidity
 
 /-! ### Section C2B: Smooth Parametric Interval Integrals, Hadamard Quotients in `r` and `q₀`, and Global `S¹`-Averaged Wave Coefficients -/
 
@@ -1439,4 +1439,4 @@ theorem exists_open_meridian_evenQ0SqQuot
   dsimp [g0] at heq0
   rwa [clampLat1_eq_of_mem hy] at heq0
 
-end TruthMines.RotatingDegenerateHawkingRigidity
+end TruthMines.Results.RotatingDegenerateHawkingRigidity

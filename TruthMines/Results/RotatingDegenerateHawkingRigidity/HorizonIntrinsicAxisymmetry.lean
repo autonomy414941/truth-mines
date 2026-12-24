@@ -7,7 +7,7 @@ public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.MeasureTheory.Function.Jacobian
 public import Mathlib.MeasureTheory.Integral.Prod
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
-public import TruthMines.RotatingDegenerateHawkingRigidity.HorizonMeridianAxisymmetry
+public import TruthMines.Results.RotatingDegenerateHawkingRigidity.HorizonMeridianAxisymmetry
 
 /-!
 # Step 1B-2B: Pure-Vacuum Orbit-Mean Surface-Gravity Vanishing and Intrinsic Hollands–Ishibashi Horizon Reslicing
@@ -45,7 +45,7 @@ noncomputable section
 open Filter Finset Function intervalIntegral Matrix MeasureTheory Metric Set
 open scoped ContDiff Real Topology
 
-namespace TruthMines.RotatingDegenerateHawkingRigidity
+namespace TruthMines.Results.RotatingDegenerateHawkingRigidity
 
 /-! ### Part 1: General `2π`-Periodic `SO(2)` Cohomology Operator and Twisted Diffeomorphism Inversion -/
 
@@ -5578,4 +5578,4 @@ theorem exists_hollands_ishibashi_resliced_section
       rw [hchrist_eq (m s) hms_S2 k i j]
     rwa [hsum_eq]
 
-end TruthMines.RotatingDegenerateHawkingRigidity
+end TruthMines.Results.RotatingDegenerateHawkingRigidity

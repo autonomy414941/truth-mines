@@ -1,7 +1,7 @@
 module
 
-public import TruthMines.RotatingDegenerateHawkingRigidity.HorizonNhekCalibration
-public import TruthMines.RotatingDegenerateHawkingRigidity.BoostedCollarMetric
+public import TruthMines.Results.RotatingDegenerateHawkingRigidity.HorizonNhekCalibration
+public import TruthMines.Results.RotatingDegenerateHawkingRigidity.BoostedCollarMetric
 
 /-!
 # Step 1C-1 (Part 4): Global Pole-Free `C^∞` NHEK `S²` Diffeomorphism and Horizon Cross-Section Calibration
@@ -30,7 +30,7 @@ noncomputable section
 open Filter Function intervalIntegral Matrix MeasureTheory Metric Set
 open scoped ContDiff Real Topology
 
-namespace TruthMines.RotatingDegenerateHawkingRigidity
+namespace TruthMines.Results.RotatingDegenerateHawkingRigidity
 
 /-! ### 1. Closed-Form Polar Kernel `nhekPolarKernel` and `C^∞` Smoothness on `(-4/5, 4/5)` -/
 
@@ -2604,4 +2604,4 @@ lemma bijOn_nhekSphereMap3_unitSphere2
   have hp_A1 : σ_S2 q₂ ∈ A_1 := hS2_sub_A1 (hσ_S2 q₂ (unitSphere2_subset_shellO_S2 hq₂))
   exact hp_A1.2 q₁ hq₁ q₂ hq₂ hEq rfl
 
-end TruthMines.RotatingDegenerateHawkingRigidity
+end TruthMines.Results.RotatingDegenerateHawkingRigidity

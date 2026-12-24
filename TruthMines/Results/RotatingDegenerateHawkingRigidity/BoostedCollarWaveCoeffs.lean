@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.RotatingDegenerateHawkingRigidity.BoostedCollarQuotients
+public import TruthMines.Results.RotatingDegenerateHawkingRigidity.BoostedCollarQuotients
 
 /-!
 # Step 4D: Regular Contravariant `S¹`-Averaged Metric, Meridian Adapter Factorization, and Global `VarCoeffSphereWaveCoeffs` Package
@@ -21,7 +21,7 @@ noncomputable section
 open Filter Finset intervalIntegral Matrix MeasureTheory Set
 open scoped ContDiff Real Topology
 
-namespace TruthMines.RotatingDegenerateHawkingRigidity
+namespace TruthMines.Results.RotatingDegenerateHawkingRigidity
 
 /-! ### Section C2C: Regular Contravariant `S¹`-Averaged Metric, Meridian Adapter Factorization, and Global `VarCoeffSphereWaveCoeffs` Extraction -/
 
@@ -3198,4 +3198,4 @@ theorem exists_varCoeffSphereWaveCoeffs_of_regFrame_shell
     (hVal_k t hti y hy_cc) (hVal_ayy t hti y hy_cc) (hVal_wp t hti y hy_cc)
     (hVal_ayp t hti y hy_cc) (hVal_cty t hti y hy_cc)
 
-end TruthMines.RotatingDegenerateHawkingRigidity
+end TruthMines.Results.RotatingDegenerateHawkingRigidity

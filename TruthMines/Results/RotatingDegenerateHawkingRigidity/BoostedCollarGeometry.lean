@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.RotatingDegenerateHawkingRigidity.BoostedCollarWaveCoeffs
+public import TruthMines.Results.RotatingDegenerateHawkingRigidity.BoostedCollarWaveCoeffs
 
 /-!
 # Step 4D: Universal Boosted Collar Curvature, Connection, and Null-Generator Bounds
@@ -21,7 +21,7 @@ noncomputable section
 open Filter Finset intervalIntegral Matrix MeasureTheory Set
 open scoped ContDiff Real Topology
 
-namespace TruthMines.RotatingDegenerateHawkingRigidity
+namespace TruthMines.Results.RotatingDegenerateHawkingRigidity
 
 /-! ### Part 1: Iterated Partial Derivatives `iterPderiv4` on `Vec4` and Universal Intrinsic Curvature Bounds -/
 
@@ -7267,4 +7267,4 @@ theorem exists_uniform_boosted_collar_geometry_bounds
       _ = (4 * C_chart) ^ 3 * C_chart := by simp; ring
       _ ≤ C_geom := hpow_le 3 (by norm_num)
 
-end TruthMines.RotatingDegenerateHawkingRigidity
+end TruthMines.Results.RotatingDegenerateHawkingRigidity

@@ -1,7 +1,7 @@
 module
 
-public import TruthMines.RotatingDegenerateHawkingRigidity.HorizonModelShell
-public import TruthMines.RotatingDegenerateHawkingRigidity.BoostedCollarWaveClosure
+public import TruthMines.Results.RotatingDegenerateHawkingRigidity.HorizonModelShell
+public import TruthMines.Results.RotatingDegenerateHawkingRigidity.BoostedCollarWaveClosure
 
 /-!
 # Axisymmetric Model Shell Collar Witness and Subcollar Killing Closure
@@ -23,7 +23,7 @@ set_option relaxedAutoImplicit false
 
 noncomputable section
 
-namespace TruthMines.RotatingDegenerateHawkingRigidity
+namespace TruthMines.Results.RotatingDegenerateHawkingRigidity
 
 open Filter Set Topology
 open scoped Matrix Topology
@@ -4516,4 +4516,4 @@ theorem exists_axisymmetric_modelShellCollar
     hKZ_deriv,
     hWit2⟩
 
-end TruthMines.RotatingDegenerateHawkingRigidity
+end TruthMines.Results.RotatingDegenerateHawkingRigidity

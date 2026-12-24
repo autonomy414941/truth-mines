@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.RotatingDegenerateHawkingRigidity.HorizonSectionIsometry
+public import TruthMines.Results.RotatingDegenerateHawkingRigidity.HorizonSectionIsometry
 
 /-!
 # Step 1B-2A: Intrinsic Cylindrical Geodesic Flow, Pole-to-Pole Meridian Shooting, and Axisymmetric Sphere Decomposition
@@ -36,7 +36,7 @@ noncomputable section
 open Filter Finset Function intervalIntegral Matrix MeasureTheory Metric Set
 open scoped ContDiff NNReal Pointwise Real Topology
 
-namespace TruthMines.RotatingDegenerateHawkingRigidity
+namespace TruthMines.Results.RotatingDegenerateHawkingRigidity
 
 /-! ### Part 1: Open Spherical Shell `shellO_S2`, Radial Projection `radProjS2`, and 3D Cylindrical Metric `cylMetricMat3` -/
 
@@ -2524,6 +2524,42 @@ lemma spherePerp3_equivariant_of_connected_isometry_flow
   rw [hκ_eq_one, one_smul] at hexp_θ
   exact hexp_θ
 
+private lemma local_vec3_sphere_surj_coords
+    {Ξ : Vec3 → Vec3} {W₀ : Set Vec3} {w q : Vec3} {ε : ℝ}
+    (hε : 0 < ε) (hw_W : w ∈ W₀) (hw_ball : ‖w‖ < min (1 / 2) ε)
+    (hΞw : Ξ w = q) (hq_S2 : q ∈ unitSphere2)
+    (hΞ_rad : ∀ u ∈ W₀, |u 0| < 1 / 2 → ∃ z ∈ unitSphere2, Ξ u = (1 + u 0) • z) :
+    ∃ w₁ w₂ : ℝ, w₁ ∈ Ioo (-ε) ε ∧ w₂ ∈ Ioo (-ε) ε ∧
+      w₁ ^ 2 + w₂ ^ 2 < ε ^ 2 ∧ Ξ (mkVec3 0 w₁ w₂) = q := by
+  have hw_coord_norm : (w 0) ^ 2 + (w 1) ^ 2 + (w 2) ^ 2 = ‖w‖ ^ 2 := by
+    rw [← real_inner_self_eq_norm_sq, vec3_inner_eq_sum]
+    simp only [Fin.sum_univ_three]; ring
+  have hw_norm_lt_half : ‖w‖ < 1 / 2 := lt_of_lt_of_le hw_ball (min_le_left _ _)
+  have hw_norm_lt_ε : ‖w‖ < ε := lt_of_lt_of_le hw_ball (min_le_right _ _)
+  have hw0_abs : |w 0| < 1 / 2 := by
+    have h1 : |w 0| ^ 2 < (1 / 2 : ℝ) ^ 2 := by
+      rw [sq_abs]
+      nlinarith [hw_coord_norm, hw_norm_lt_half, norm_nonneg w, sq_nonneg (w 1), sq_nonneg (w 2)]
+    nlinarith [abs_nonneg (w 0)]
+  rcases hΞ_rad w hw_W hw0_abs with ⟨z, hz_S2, hΞw_rad⟩
+  have hw0_zero : w 0 = 0 := by
+    have hn_eq : ‖Ξ w‖ = 1 := by rw [hΞw]; exact hq_S2
+    have hz_norm : ‖z‖ = 1 := hz_S2
+    rw [hΞw_rad, norm_smul, Real.norm_eq_abs, hz_norm, mul_one] at hn_eq
+    rcases abs_lt.mp hw0_abs with ⟨hlo, _⟩
+    rw [abs_of_pos (by linarith)] at hn_eq
+    linarith
+  have hw_mk : w = mkVec3 0 (w 1) (w 2) := by
+    ext i; fin_cases i <;> simp [mkVec3, hw0_zero]
+  have hw12_sq : (w 1) ^ 2 + (w 2) ^ 2 < ε ^ 2 := by
+    rw [hw0_zero] at hw_coord_norm
+    nlinarith [hw_coord_norm, hw_norm_lt_ε, norm_nonneg w]
+  have hw1_lu : -ε < w 1 ∧ w 1 < ε :=
+    abs_lt_of_sq_lt_sq' (by linarith [hw12_sq, sq_nonneg (w 2)]) hε.le
+  have hw2_lu : -ε < w 2 ∧ w 2 < ε :=
+    abs_lt_of_sq_lt_sq' (by linarith [hw12_sq, sq_nonneg (w 1)]) hε.le
+  exact ⟨w 1, w 2, hw1_lu, hw2_lu, hw12_sq, by rw [← hw_mk]; exact hΞw⟩
+
 /-- **Shared `Vec3` Local Inverse-Function-Theorem Sphere Surjectivity Helper**:
 If `Ξ : Vec3 → Vec3` is `C^∞` on an open neighborhood `W₀` of `0`, maps `0 ↦ p_* ∈ unitSphere2`,
 takes the radial-spherical form `Ξ w = (1 + w 0) • z(w)` with `z(w) ∈ unitSphere2` for `w ∈ W₀`,
@@ -2674,38 +2710,7 @@ lemma local_vec3_sphere_surj_of_orthogonal_deriv
     exact ⟨e.symm q, hw_src.2.1, by simpa [mem_ball_zero_iff] using hw_src.2.2, e.right_inv hq_tgt⟩
   refine ⟨V₀, hOpenV, hp_V, fun q hq_tgt hq_S2 => ?_⟩
   rcases hV_pre q hq_tgt with ⟨w, hw_W, hw_ball, hΞw⟩
-  have hw_coord_norm : (w 0) ^ 2 + (w 1) ^ 2 + (w 2) ^ 2 = ‖w‖ ^ 2 := by
-    rw [← real_inner_self_eq_norm_sq, vec3_inner_eq_sum]
-    simp only [Fin.sum_univ_three]; ring
-  have hδ1 : δ_r ≤ 1 / 2 := min_le_left _ _
-  have hδ2 : δ_r ≤ ε := min_le_right _ _
-  have hw_norm_lt_half : ‖w‖ < 1 / 2 := lt_of_lt_of_le hw_ball hδ1
-  have hw_norm_lt_ε : ‖w‖ < ε := lt_of_lt_of_le hw_ball hδ2
-  have hw0_abs : |w 0| < 1 / 2 := by
-    have h1 : |w 0| ^ 2 < (1 / 2 : ℝ) ^ 2 := by
-      rw [sq_abs]
-      nlinarith [hw_coord_norm, hw_norm_lt_half, norm_nonneg w, sq_nonneg (w 1), sq_nonneg (w 2)]
-    nlinarith [abs_nonneg (w 0)]
-  rcases hΞ_rad w hw_W hw0_abs with ⟨z, hz_S2, hΞw_rad⟩
-  have hw0_zero : w 0 = 0 := by
-    have hn_eq : ‖Ξ w‖ = 1 := by rw [hΞw]; exact hq_S2
-    have hz_norm : ‖z‖ = 1 := hz_S2
-    rw [hΞw_rad, norm_smul, Real.norm_eq_abs, hz_norm, mul_one] at hn_eq
-    rcases abs_lt.mp hw0_abs with ⟨hlo, _⟩
-    rw [abs_of_pos (by linarith)] at hn_eq
-    linarith
-  have hw_mk : w = mkVec3 0 (w 1) (w 2) := by
-    ext i; fin_cases i <;> simp [mkVec3, hw0_zero]
-  have hw12_sq : (w 1) ^ 2 + (w 2) ^ 2 < ε ^ 2 := by
-    rw [hw0_zero] at hw_coord_norm
-    nlinarith [hw_coord_norm, hw_norm_lt_ε, norm_nonneg w]
-  have hw1_abs : |w 1| < ε := abs_lt.mpr
-    ⟨by nlinarith [hw12_sq, sq_nonneg (w 1 + ε), sq_nonneg (w 2), hε],
-     by nlinarith [hw12_sq, sq_nonneg (w 1 - ε), sq_nonneg (w 2), hε]⟩
-  have hw2_abs : |w 2| < ε := abs_lt.mpr
-    ⟨by nlinarith [hw12_sq, sq_nonneg (w 2 + ε), sq_nonneg (w 1), hε],
-     by nlinarith [hw12_sq, sq_nonneg (w 2 - ε), sq_nonneg (w 1), hε]⟩
-  exact ⟨w 1, w 2, abs_lt.mp hw1_abs, abs_lt.mp hw2_abs, hw12_sq, by rwa [← hw_mk]⟩
+  exact local_vec3_sphere_surj_coords hε hw_W hw_ball hΞw hq_S2 hΞ_rad
 
 /-- **Global Radial `2π`-Periodic `SO(2)` Killing Flow `Φ_tilde` on `shellO_S2`**:
 Lifts `exists_periodic_section_killing_flow` from `unitSphere2` to the entire open spherical shell
@@ -5560,4 +5565,4 @@ theorem exists_meridian_axisymmetric_decomposition
     fun s => ⟨(hodd_minus s).1, (hodd_minus s).2.2⟩, hodd_plus,
     hEm_sm, hEp_sm, hEm_00, hEp_00, hE_S2, hE_polar, hsurj_S2⟩
 
-end TruthMines.RotatingDegenerateHawkingRigidity
+end TruthMines.Results.RotatingDegenerateHawkingRigidity

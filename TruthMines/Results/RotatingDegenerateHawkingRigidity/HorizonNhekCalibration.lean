@@ -1,7 +1,7 @@
 module
 
-public import TruthMines.RotatingDegenerateHawkingRigidity.BoostedCollarClosure
-public import TruthMines.RotatingDegenerateHawkingRigidity.HorizonIntrinsicAxisymmetry
+public import TruthMines.Results.RotatingDegenerateHawkingRigidity.BoostedCollarClosure
+public import TruthMines.Results.RotatingDegenerateHawkingRigidity.HorizonIntrinsicAxisymmetry
 
 /-!
 # Step 1C-1: Pole-Free Transverse Null Geodesic Shooting, Near-Horizon Vacuum Ricci Evaluation, NHEK Identification, and All-Order Transverse Jet Induction
@@ -30,7 +30,7 @@ noncomputable section
 open Filter Finset Function intervalIntegral Matrix MeasureTheory Metric Set
 open scoped ContDiff Real Topology
 
-namespace TruthMines.RotatingDegenerateHawkingRigidity
+namespace TruthMines.Results.RotatingDegenerateHawkingRigidity
 
 /-! ### Part 1: Pole-Free Transverse Null Section Field and Affine Null Geodesic Shooting -/
 
@@ -7682,4 +7682,4 @@ theorem exists_calibrated_affine_gnc_horizon_data
     hsh.1, hsh.2.1, hsh.2.2.1, hsh.2.2.2,
     hrc.1, hrc.2⟩
 
-end TruthMines.RotatingDegenerateHawkingRigidity
+end TruthMines.Results.RotatingDegenerateHawkingRigidity

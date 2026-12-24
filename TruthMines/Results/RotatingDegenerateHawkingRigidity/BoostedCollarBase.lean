@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.RotatingDegenerateHawkingRigidity.KillingWaveTransport
+public import TruthMines.Results.RotatingDegenerateHawkingRigidity.KillingWaveTransport
 
 /-!
 # Step 4A: 4D Pole-Free `ℝ × Vec3 × ℝ` Carleman Lift, Stationary Isometry Propagation, and Uniform Collar Jet Flatness
@@ -24,7 +24,7 @@ noncomputable section
 open Filter Finset intervalIntegral Matrix MeasureTheory Set
 open scoped ContDiff Real Topology
 
-namespace TruthMines.RotatingDegenerateHawkingRigidity
+namespace TruthMines.Results.RotatingDegenerateHawkingRigidity
 
 /-! ### 4D Pole-Free `ℝ × Vec3 × ℝ` Lifting Constructors -/
 
@@ -1844,4 +1844,4 @@ theorem uniform_collar_jet_flatness_on_sphere
     rw [pow_zero, one_mul]
   rwa [h1] at h0
 
-end TruthMines.RotatingDegenerateHawkingRigidity
+end TruthMines.Results.RotatingDegenerateHawkingRigidity

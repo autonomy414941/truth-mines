@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.RotatingDegenerateHawkingRigidity.BoostedCollarClosure
+public import TruthMines.Results.RotatingDegenerateHawkingRigidity.BoostedCollarClosure
 
 /-!
 # Step 4E (Part 4C-3): Boosted Phase-Frame Radial Transport Hierarchy `L²` Bounds
@@ -25,7 +25,7 @@ noncomputable section
 open Filter Finset intervalIntegral Matrix MeasureTheory Set
 open scoped ContDiff Real Topology
 
-namespace TruthMines.RotatingDegenerateHawkingRigidity
+namespace TruthMines.Results.RotatingDegenerateHawkingRigidity
 
 /-! ### Section 1: Pure `Fin 4` Frame Contraction Algebra & Linearity -/
 
@@ -3461,5 +3461,5 @@ theorem collarTransportProfiles_l2_radial_deriv_bound
     ((continuous_const.mul hRHS_cont).intervalIntegrable 0 (2 * Real.pi))
     fun φ _ => hslice_φ φ
 
-end TruthMines.RotatingDegenerateHawkingRigidity
+end TruthMines.Results.RotatingDegenerateHawkingRigidity
 
