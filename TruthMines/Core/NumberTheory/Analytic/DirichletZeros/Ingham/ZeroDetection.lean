@@ -20,19 +20,6 @@ namespace TruthMines.Core.NumberTheory.Analytic
 open Complex DirichletCharacter MeasureTheory Set Filter
 open DirichletAFE
 
-private theorem one_sub_pow_le_mul {u:ℝ} (hu:0≤u) (hu1:u≤1) (n:ℕ) :
-    1-u^n≤n*(1-u) := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [Nat.cast_succ,pow_succ]
-    have h : 0≤1-u^n := sub_nonneg.mpr (pow_le_one₀ hu hu1)
-    calc
-      _ = (1-u)+u*(1-u^n) := by ring
-      _ ≤ (1-u)+1*(n*(1-u)) := by
-        gcongr
-      _ = _ := by ring
-
 private theorem correctedRiesz_unit_bound {D Y:ℝ} (hD:1≤D) (hY:80*(1+D)≤Y)
     {d:ℂ} (hd:‖d‖≤D) :
     ‖(1-20*d)*((1-1/Y)^20:ℝ)+20*d*((1-1/Y)^19:ℝ)-1‖≤1/4 := by
@@ -40,7 +27,7 @@ private theorem correctedRiesz_unit_bound {D Y:ℝ} (hD:1≤D) (hY:80*(1+D)≤Y)
   let u:=1-1/Y
   have hu:0≤u := by unfold u; rw [sub_nonneg,div_le_iff₀ hY0,one_mul]; linarith
   have hu1:u≤1 := by unfold u; exact sub_le_self _ (by positivity)
-  have h20 := one_sub_pow_le_mul hu hu1 20
+  have h20 := one_add_mul_sub_le_pow (show -1≤u by linarith) 20
   norm_num at h20
   have h19: u^19≤1 := pow_le_one₀ hu hu1
   have hdiff : 0≤u^19-u^20 := by
@@ -162,7 +149,7 @@ theorem exists_ingham_zero_detector :
     have hleft (v:ℝ) : ‖J v‖ ≤ (8*D*inghamRieszConstant*L)*Y^(α-ρ.re)*
           (inghamWeight v*‖LFunction χ ((α:ℂ)+((ρ.im+v:ℝ):ℂ)*I)*
             moebiusMollifier χ X ((α:ℂ)+((ρ.im+v:ℝ):ℂ)*I)‖) := by
-      have h:=norm_mollifiedRiesz_left_le χ X hD hY1 hL hdn hρ' hα hα' hc hcδ v
+      have h:=norm_mollifiedRiesz_left_le χ X hD hY1 hL hdn hρ' hα' hc hcδ v
       have he : ρ+((α-ρ.re:ℝ)+(v:ℂ)*I)= (α:ℂ)+((ρ.im+v:ℝ):ℂ)*I := by
         apply Complex.ext <;> simp
       rw [he] at h

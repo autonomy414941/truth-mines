@@ -18,8 +18,9 @@ Theorem 1 (the logarithmic power there is 13). The source states that
 branch on the interval [1/2,4/5] for T at least 2. We give its weaker
 extension through 1 and include 1 ≤ T < 2 by using T+1.
 The stronger second branch (5), Huxley's later exponent, and the
-density hypothesis are not claimed. The logarithmic power is
-deliberately not optimized.
+density hypothesis are not claimed. The proof gives logarithmic power
+7, and the literature-matching theorem with power 13 follows directly.
+No claim of optimality or novelty is made.
 
 ## References
 
@@ -29,7 +30,7 @@ deliberately not optimized.
   **14** (1970), no. 5, p. 133, displays both formulae (4) and (5)
   with logarithmic power 13: <https://www.mathnet.ru/eng/mat564>.
 * A. E. Ingham, *On the estimation of N(\sigma,T)*, Quarterly
-  Journal of Mathematics, Oxford Series **11** (1940), 291--292.
+  Journal of Mathematics, Oxford Series **11** (1940), 201--202, DOI: 10.1093/qmath/os-11.1.201.
 -/
 
 @[expose] public section
@@ -39,7 +40,7 @@ namespace TruthMines.Core.NumberTheory.Analytic
 open Complex DirichletCharacter MeasureTheory Set
 
 private theorem inghamRiesz_length_props {A:ℝ} (hA:2≤A) {Q:ℕ} {T σ:ℝ}
-    (hQ:1≤Q) (hT:1≤T) (_hσ:1/2≤σ) (hσ1:σ≤1) :
+    (hQ:1≤Q) (hT:1≤T) (hσ1:σ≤1) :
     A≤ inghamRieszLength A Q T σ ∧
     1+Real.log (inghamRieszLength A Q T σ)≤(3+Real.log A)*inghamLog Q T := by
   let B:=inghamScale Q T
@@ -83,7 +84,7 @@ private theorem ingham_count_from_moments {A P Cd Ch B L σ α R U Y:ℝ}
     (hY1:1≤Y) (hYeq:Y=A*B^(3/(4-2*σ)))
     (hmain:R≤P*L^7*Y^(2-2*σ)+(Cd*L*Y^(α-σ))*U)
     (hU4:U^4≤Ch*R*B^3*L^9) :
-    R≤(2*P*A+(1+(2*Cd)^4*Ch))*B^(3*(1-σ)/(2-σ))*L^13 := by
+    R≤(2*P*A+(1+(2*Cd)^4*Ch))*B^(3*(1-σ)/(2-σ))*L^7 := by
   let H:=1+(2*Cd)^4*Ch
   have hH:1≤H := by unfold H; linarith [show 0≤(2*Cd)^4*Ch by positivity]
   have hbal : Y^(2-2*σ)≤A*B^(3*(1-σ)/(2-σ)) ∧
@@ -97,13 +98,12 @@ private theorem ingham_count_from_moments {A P Cd Ch B L σ α R U Y:ℝ}
       _ ≤ _ := hsmall
       _ ≤ 2*P*L^7*(A*Z) := by
         exact mul_le_mul_of_nonneg_left hbal.1 (by positivity)
-      _ ≤ (2*P*A+H)*Z*L^13 := by
-        have hlpow : L^7≤L^13 := pow_le_pow_right₀ hL (by norm_num : 7≤(13:ℕ))
+      _ ≤ (2*P*A+H)*Z*L^7 := by
         calc
           _ = (2*P*A)*Z*L^7 := by ring
-          _ ≤ (2*P*A+H)*Z*L^13 :=
+          _ ≤ (2*P*A+H)*Z*L^7 :=
             mul_le_mul (mul_le_mul_of_nonneg_right (le_add_of_nonneg_right (by linarith : 0≤H)) hZ)
-              hlpow (by positivity) (by positivity)
+              le_rfl (by positivity) (by positivity)
   · have hRpos:0<R := lt_of_le_of_lt (by positivity : 0≤2*P*L^7*Y^(2-2*σ)) (lt_of_not_ge hsmall)
     have hU : R≤2*Cd*L*Y^(α-σ)*U := by linarith only [hmain,lt_of_not_ge hsmall]
     have hR4 := pow_le_pow_left₀ hR hU 4
@@ -134,22 +134,22 @@ private theorem ingham_count_from_moments {A P Cd Ch B L σ α R U Y:ℝ}
       _ ≤ _ := hr
       _ = H*L^5*(B*Y^((2-4*σ)/3)) := by ring
       _ ≤ H*L^5*Z := mul_le_mul_of_nonneg_left hbal.2 (by positivity)
-      _ ≤ (2*P*A+H)*Z*L^13 := by
-        have hlpow : L^5≤L^13 := pow_le_pow_right₀ hL (by norm_num : 5≤(13:ℕ))
+      _ ≤ (2*P*A+H)*Z*L^7 := by
+        have hlpow : L^5≤L^7 := pow_le_pow_right₀ hL (by norm_num : 5≤(7:ℕ))
         calc
           _ = H*Z*L^5 := by ring
           _ ≤ _ := mul_le_mul (mul_le_mul_of_nonneg_right (le_add_of_nonneg_left (by positivity : 0≤2*P*A)) hZ)
               hlpow (by positivity) (by positivity)
 
 
-/-- **Montgomery--Ingham zero-density theorem.** Uniform in the
+/-- **Montgomery--Ingham zero-density estimate with logarithmic power seven.** Uniform in the
 conductor cutoff, height, and real-part cutoff. The count is the
 native primitive-character family count with analytic multiplicity. -/
-theorem montgomery_ingham_density :
+theorem montgomery_ingham_density_log_seven :
     ∃ C:ℝ,0<C ∧ ∀ (Q:ℕ) (σ T:ℝ),1≤Q→1≤T→1/2≤σ→σ≤1→
       dirichletFamilyZeroCount Q σ T≤
         C*((Q:ℝ)^2*(T+1))^(3*(1-σ)/(2-σ))*
-          (1+Real.log ((Q:ℝ)^2*(T+1)))^13 := by
+          (1+Real.log ((Q:ℝ)^2*(T+1)))^7 := by
   obtain ⟨A,K,Cd,hA,hK,hCd,hdetect⟩:=exists_ingham_zero_detector
   obtain ⟨Cp,hCp,hpmean⟩:=exists_ingham_typeI_mean
   obtain ⟨Ch,hCh,hholder⟩:=exists_ingham_typeII_holder hK
@@ -178,7 +178,7 @@ theorem montgomery_ingham_density :
   have hδ:=inghamDelta_bounds hQ hT
   have hδ0:0<δ := hδ.1
   have hα:=inghamAlpha_bounds hQ hT
-  have hY:=inghamRiesz_length_props hA hQ hT hσ hσ1
+  have hY:=inghamRiesz_length_props hA hQ hT hσ1
   have hY1:1≤Y := by linarith [hY.1]
   have hlogY:0≤Real.log Y := Real.log_nonneg hY1
   have hR:0≤R := by
@@ -262,5 +262,19 @@ theorem montgomery_ingham_density :
   exact ingham_count_from_moments (A:=A) (P:=P) (Cd:=Cd) (Ch:=Ch) (B:=B) (L:=L)
     (σ:=σ) (α:=α) (R:=R) (U:=U) (Y:=Y) (by linarith) hP (by linarith) hCh (by linarith) hL
     hσ hσ1 hα.2.le hR hY1 rfl hmain (hholder Q σ T hQ hT)
+
+/-- **Montgomery--Ingham zero-density theorem**, with the logarithmic
+power thirteen in Montgomery (1969), Theorem 1, (4). -/
+theorem montgomery_ingham_density :
+    ∃ C:ℝ,0<C ∧ ∀ (Q:ℕ) (σ T:ℝ),1≤Q→1≤T→1/2≤σ→σ≤1→
+      dirichletFamilyZeroCount Q σ T≤
+        C*((Q:ℝ)^2*(T+1))^(3*(1-σ)/(2-σ))*
+          (1+Real.log ((Q:ℝ)^2*(T+1)))^13 := by
+  obtain ⟨C,hC,h⟩ := montgomery_ingham_density_log_seven
+  refine ⟨C,hC,?_⟩
+  intro Q σ T hQ hT hσ hσ1
+  refine (h Q σ T hQ hT hσ hσ1).trans ?_
+  exact mul_le_mul_of_nonneg_left
+    (pow_le_pow_right₀ (inghamLog_ge_one hQ hT) (by norm_num : 7≤(13:ℕ))) (by positivity)
 
 end TruthMines.Core.NumberTheory.Analytic

@@ -66,7 +66,7 @@ private theorem exists_tail_rectangle_mean :
       _ ≤ C*(∑ n∈Icc 1 N,((n:ℝ)+B)*‖a n‖^2*(n:ℝ)^(-2*x)) :=
         hmean N Q hQ (T+1) (by linarith) a x
       _ ≤ D := by
-        have hE := ingham_tail_energy (X:=X) (B:=B) (Y:=Y) hB hX hY hσ hσ1 (Set.mem_Icc.mp hx).1 k j
+        have hE := ingham_tail_energy (X:=X) (B:=B) (Y:=Y) hX hY hσ1 (Set.mem_Icc.mp hx).1 k j
         exact (mul_le_mul_of_nonneg_left hE hC.le).trans_eq (by unfold D; ring)
   have hmono := setIntegral_mono_on hGi
     (integrableOn_const (by simp : volume (Icc σ (1+δ)) ≠ ⊤)) measurableSet_Icc hG
@@ -133,7 +133,7 @@ theorem exists_ingham_typeI_mean :
     have hW (t:ℝ) (ht:|t|≤T+1) :
         (∑ z∈S with |z.im-t|≤1,m z)≤C₂*L :=
       hlocal Q T hQ hT q (Finset.mem_Icc.mp hq).2 χ hχ σ t ht S (Finset.Subset.rfl)
-    have hsum (j:ℕ) := weighted_rectangle_means_le χ hδ hδ1 S (Finset.Subset.rfl)
+    have hsum (j:ℕ) := weighted_rectangle_means_le χ hδ1 S (Finset.Subset.rfl)
       hW (F q χ j) (hcont q χ j)
     rw [zeroWeightedSum_eq]
     calc

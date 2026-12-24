@@ -79,6 +79,11 @@ theorem norm_inghamTailCoeff_le (X:ℕ) {Y:ℝ} (hY:0<Y) (k n:ℕ) :
       (norm_mollifiedCoefficient_le X n)
   · simp [inghamTailCoeff,h]
 
+/-- The standard primitive-conductor weight is at least one for positive levels. -/
+theorem ingham_conductor_weight_ge_one {q:ℕ} (hq:1≤q) : (1:ℝ)≤(q:ℝ)/q.totient := by
+  rw [le_div_iff₀ (by exact_mod_cast Nat.totient_pos.mpr (Nat.zero_lt_one.trans_le hq)),one_mul]
+  exact_mod_cast Nat.totient_le q
+
 /-- The unweighted primitive hybrid mean for an actual complex
 Dirichlet polynomial on a vertical line. -/
 theorem exists_ingham_polynomial_mean :
@@ -100,10 +105,6 @@ theorem exists_ingham_polynomial_mean :
       exact_mod_cast (show n≠0 by have:=(mem_Icc.mp hn).1; omega)
     rw [neg_add,cpow_add _ _ hn',neg_mul]
     ring
-  have hqweight (q:ℕ) (hq:q∈Icc 1 Q) : (1:ℝ)≤(q:ℝ)/q.totient := by
-    have hq0 : 0<q := Nat.zero_lt_one.trans_le (mem_Icc.mp hq).1
-    rw [le_div_iff₀ (by exact_mod_cast Nat.totient_pos.mpr hq0),one_mul]
-    exact_mod_cast Nat.totient_le q
   have hb : (∑ n∈Icc 1 N,((n:ℝ)+(Q:ℝ)^2*T)*‖b n‖^2)=
       ∑ n∈Icc 1 N,((n:ℝ)+(Q:ℝ)^2*T)*‖a n‖^2*(n:ℝ)^(-2*x) := by
     apply sum_congr rfl
@@ -119,15 +120,15 @@ theorem exists_ingham_polynomial_mean :
           ∫ t in Set.Icc (-T) T,‖∑ n∈Icc 1 N,b n*χ (n:ZMod q)*(n:ℂ)^(-(t:ℂ)*I)‖^2 := by
       refine sum_le_sum fun q hq=>?_
       simp_rw [he]
-      exact le_mul_of_one_le_left (sum_nonneg fun _ _=>integral_nonneg fun _=>sq_nonneg _) (hqweight q hq)
+      exact le_mul_of_one_le_left (sum_nonneg fun _ _=>integral_nonneg fun _=>sq_nonneg _) (ingham_conductor_weight_ge_one (mem_Icc.mp hq).1)
     _ ≤ _ := hmean N Q hQ T hT b
     _ = _ := by rw [hb]
 
 /-- The harmonic divisor estimate controls the large-sieve energy of
 either Riesz polynomial simultaneously throughout the critical strip.
 No dyadic cutoff or endpoint loss is necessary. -/
-theorem ingham_tail_energy {X:ℕ} {B Y σ x:ℝ} (_hB:1≤B) (hXB:B≤X) (hY:1≤Y)
-    (_hσ:1/2≤σ) (hσ1:σ≤1) (hx:σ≤x) (k j:ℕ) :
+theorem ingham_tail_energy {X:ℕ} {B Y σ x:ℝ} (hXB:B≤X) (hY:1≤Y)
+    (hσ1:σ≤1) (hx:σ≤x) (k j:ℕ) :
     (∑ n∈Icc 1 ⌊Y⌋₊,((n:ℝ)+B)*‖inghamTailCoeff X Y k n*(-(Real.log n:ℂ))^j‖^2*
       (n:ℝ)^(-2*x))≤
       4*(1+Real.log Y)^4*Y^(2-2*σ)*(Real.log Y)^(2*j) := by

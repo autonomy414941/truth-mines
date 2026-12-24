@@ -57,10 +57,6 @@ theorem continuous_inghamMValue {q:ℕ} (χ:DirichletCharacter ℂ q) (X:ℕ) (�
     Continuous (inghamMValue χ X α) :=
   (differentiable_moebiusMollifier χ X).continuous.comp (by fun_prop)
 
-private theorem conductor_weight_ge_one {q:ℕ} (hq:1≤q) : (1:ℝ)≤(q:ℝ)/q.totient := by
-  rw [le_div_iff₀ (by exact_mod_cast Nat.totient_pos.mpr (Nat.zero_lt_one.trans_le hq)),one_mul]
-  exact_mod_cast Nat.totient_le q
-
 private theorem exists_ingham_fourth_mean {K:ℝ} (hK:1≤K) :
     ∃ C:ℝ,0<C ∧ ∀ (Q:ℕ) (T v:ℝ),1≤Q→1≤T→
       |v|≤K*(inghamScale Q T)^3+1→
@@ -96,7 +92,7 @@ private theorem exists_ingham_fourth_mean {K:ℝ} (hK:1≤K) :
       rw [DirichletMoments.primitiveFourthMoment_eq,DirichletMoments.primitiveMomentOn]
       simp_rw [inghamLValue_eq]
       exact le_mul_of_one_le_left (Finset.sum_nonneg fun _ _=>integral_nonneg fun _=>by positivity)
-        (conductor_weight_ge_one (Finset.mem_Icc.mp hq).1)
+        (ingham_conductor_weight_ge_one (Finset.mem_Icc.mp hq).1)
     _ ≤ _ := hweighted
     _ ≤ C*(Q:ℝ)^2*H*(D*L)^4 := by gcongr
     _ = _ := by ring
@@ -141,9 +137,7 @@ private theorem exists_ingham_mollifier_mean :
       apply Real.exp_le_exp.mpr
       rw [mul_one_div,div_le_iff₀ (by positivity),one_mul]
       exact hlogn
-    have hμ : ‖(ArithmeticFunction.moebius n:ℂ)‖≤1 := by
-      rw [Complex.norm_intCast]
-      exact_mod_cast ArithmeticFunction.abs_moebius_le_one (n:=n)
+    have hμ := ingham_norm_moebius_complex_le n
     have he : -2*α= -1+1/(2*L) := by unfold α inghamAlpha inghamDelta L; field_simp; ring
     rw [he,Real.rpow_add hn0,Real.rpow_neg_one]
     calc

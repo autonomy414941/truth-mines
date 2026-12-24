@@ -50,7 +50,8 @@ theorem mollifiedCoefficient_small {X n:ℕ} (hn:1<n) (hnX:n≤X) :
   rw [ArithmeticFunction.coe_mul_zeta_apply,ArithmeticFunction.one_apply,ite_eq_right (by omega : n≠1)] at h
   simpa only [ArithmeticFunction.intCoe_apply] using h
 
-private theorem norm_moebius_complex_le (n:ℕ) : ‖(ArithmeticFunction.moebius n:ℂ)‖≤1 := by
+/-- The native Möbius coefficients have complex norm at most one. -/
+theorem ingham_norm_moebius_complex_le (n:ℕ) : ‖(ArithmeticFunction.moebius n:ℂ)‖≤1 := by
   rw [Complex.norm_intCast]
   exact_mod_cast ArithmeticFunction.abs_moebius_le_one (n:=n)
 
@@ -58,7 +59,7 @@ theorem norm_mollifiedCoefficient_le (X n:ℕ) : ‖mollifiedCoefficient X n‖�
   unfold mollifiedCoefficient
   calc
     _ ≤ ∑ d∈n.divisors with d≤X,‖(ArithmeticFunction.moebius d:ℂ)‖ := norm_sum_le _ _
-    _ ≤ ∑ _d∈n.divisors with _d≤X,(1:ℝ) := sum_le_sum fun d _=>norm_moebius_complex_le d
+    _ ≤ ∑ _d∈n.divisors with _d≤X,(1:ℝ) := sum_le_sum fun d _=>ingham_norm_moebius_complex_le d
     _ ≤ _ := by
       rw [sum_const,nsmul_eq_mul,mul_one]
       exact_mod_cast card_filter_le (s:=n.divisors) (p:=fun d=>d≤X)
@@ -87,7 +88,7 @@ theorem norm_moebiusMollifier_le {q:ℕ} [NeZero q] (χ:DirichletCharacter ℂ q
         rw [← Complex.ofReal_natCast,Complex.norm_cpow_eq_rpow_re_of_pos hn0,Complex.neg_re]
         exact Real.rpow_le_one_of_one_le_of_nonpos hn1 (by linarith)
       rw [norm_mul,norm_mul]
-      exact (mul_le_mul (mul_le_mul (norm_moebius_complex_le n) (χ.norm_le_one _) (norm_nonneg _) (by norm_num))
+      exact (mul_le_mul (mul_le_mul (ingham_norm_moebius_complex_le n) (χ.norm_le_one _) (norm_nonneg _) (by norm_num))
         hp (norm_nonneg _) (by positivity)).trans_eq (by norm_num)
     _ = _ := by simp [Nat.card_Icc]
 

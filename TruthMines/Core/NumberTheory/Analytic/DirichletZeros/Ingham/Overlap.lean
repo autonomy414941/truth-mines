@@ -104,7 +104,7 @@ private theorem integral_rect (f:ℂ→ℂ) (hf:Continuous f) (a b c d:ℝ) :
 /-- Summing the rectangle means at a finite set of zeros costs only the
 multiplicity-weighted short-window bound. -/
 theorem weighted_rectangle_means_le {q:ℕ} [NeZero q] (χ:DirichletCharacter ℂ q)
-    {σ T δ C:ℝ} (_hδ:0<δ) (hδ1:δ≤1) (S:Finset ℂ) (hS:S⊆dirichletZeroBox χ σ T)
+    {σ T δ C:ℝ} (hδ1:δ≤1) (S:Finset ℂ) (hS:S⊆dirichletZeroBox χ σ T)
     (hW:∀ t:ℝ,|t|≤T+1→
       (∑ z∈S with |z.im-t|≤1,(analyticOrderNatAt (poleFreeLFunction χ) z:ℝ))≤C)
     (f:ℂ→ℂ) (hf:Continuous f) :

@@ -32,7 +32,7 @@ center. -/
 theorem norm_mollifiedRiesz_left_le {q:ℕ} [NeZero q] (χ:DirichletCharacter ℂ q)
     (X:ℕ) {D Y L:ℝ} (hD:1≤D) (hY:1≤Y) (hL:1≤L) {ρ:ℂ}
     (hd:‖mollifierPoleCorrection χ ρ‖≤D) (hρ:ρ≠1)
-    {α:ℝ} (_hα:1/4≤α) (hα':α≤1/2) (hc:-3/4≤α-ρ.re)
+    {α:ℝ} (hα':α≤1/2) (hc:-3/4≤α-ρ.re)
     (hcδ:α-ρ.re≤ -(1/(4*L))) (v:ℝ) :
     ‖mollifiedRieszNumerator χ X Y ρ ((α-ρ.re:ℝ)+(v:ℂ)*I)/((α-ρ.re:ℝ)+(v:ℂ)*I)‖≤
       (8*D*inghamRieszConstant*L)*Y^(α-ρ.re)*inghamWeight v*

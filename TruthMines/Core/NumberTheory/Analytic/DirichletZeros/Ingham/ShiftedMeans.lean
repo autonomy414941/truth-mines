@@ -105,7 +105,7 @@ theorem ingham_integrable_shifted_section_swap {F:ℝ→ℝ} (hF:Continuous F) (
   exact hh
 
 private theorem weighted_shifted_mean_char {q:ℕ} [NeZero q] (χ:DirichletCharacter ℂ q)
-    {σ T V C:ℝ} (hV:0≤V) (_hC:0≤C) (_hT:0≤T)
+    {σ T V C:ℝ} (hV:0≤V)
     (hW:∀ t:ℝ,|t|≤T+1→
       (∑ z∈dirichletZeroBox χ σ T with |z.im-t|≤1,(analyticOrderNatAt (poleFreeLFunction χ) z:ℝ))≤C)
     (F:ℝ→ℝ) (hF:Continuous F) (hF0:∀ x,0≤F x) :
@@ -193,7 +193,7 @@ theorem exists_ingham_weighted_zero_mean :
       zeroWeightedSum χ σ T (fun z=>∫ v in Icc (-V) V,inghamWeight v*F q χ (z.im+v))≤
         9*(C*L)*(∫ v in W,G q χ v) := by
     let : NeZero q := ⟨by have := (Finset.mem_Icc.mp hq).1; omega⟩
-    exact weighted_shifted_mean_char χ hV (by positivity) (by linarith)
+    exact weighted_shifted_mean_char χ hV
       (fun t ht=>hlocal Q T hQ hT q (Finset.mem_Icc.mp hq).2 χ hχ σ t ht _ Finset.Subset.rfl)
       _ (hFc q hq χ hχ) (hF0 q hq χ hχ)
   have he := Finset.sum_le_sum (s:=Finset.Icc 1 Q) (fun q hq=>
