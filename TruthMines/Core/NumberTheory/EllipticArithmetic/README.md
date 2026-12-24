@@ -237,14 +237,17 @@ For `n ≠ 0`:
   with `p ∤ n` such that the given equation has integral coefficients and
   unit discriminant at the place of `F` defined by `ι`. Every class of
   `Sel_n(W/F)` restricts to zero on the inertia subgroup at `ι` (Silverman,
-  Proposition VIII.1.5(b));
+  Corollary X.4.4 and the proof of Theorem X.4.2(b); Proposition VIII.1.5(b)
+  is the analogous argument for the points of `[n]⁻¹ W(F)`);
 - `pointSelmerN_le_unramifiedOutside`: `Sel_n(W/F)` lies in
   `unramifiedOutside (WTorsion W n) s` for every `s` that contains the prime
   divisors of `n` and the primes below the places where the equation is not
   integral with unit discriminant;
 - `finite_pointSelmerN` and `finite_pointShaN`: `Sel_n(W/F)` and
   `Ш(W/F)[n]` are finite;
-- `pow_finrank_le_card_pointSelmerN`: `n^r ≤ #Sel_n(W/F)`.
+- `pow_finrank_mul_card_ker_le_card_pointSelmerN_of_ne_zero` and
+  `pow_finrank_le_card_pointSelmerN`: `n^r · #W(F)[n] ≤ #Sel_n(W/F)` and
+  `n^r ≤ #Sel_n(W/F)`, with no finiteness hypothesis.
 
 The local condition of the Selmer package lives on an abstract algebraic
 closure of the completion `F_v`, while `unramifiedOutside` uses the embeddings

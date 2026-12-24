@@ -23,7 +23,8 @@ Let `W` be an elliptic curve over a number field `F` and `n ≠ 0`. The classes 
   set of primes that contains the prime divisors of `n` and the primes below the places where
   the equation is not integral with unit discriminant.
 * `finite_pointSelmerN`, `finite_pointShaN`: `Sel_n(W/F)` and `Ш(W/F)[n]` are finite.
-* `pow_finrank_le_card_pointSelmerN`: `n ^ r ≤ #Sel_n(W/F)` for the rank `r` of `W(F)`.
+* `pow_finrank_mul_card_ker_le_card_pointSelmerN_of_ne_zero`, `pow_finrank_le_card_pointSelmerN`:
+  `n ^ r · #W(F)[n] ≤ #Sel_n(W/F)` and `n ^ r ≤ #Sel_n(W/F)` for the rank `r` of `W(F)`.
 
 ## Proof
 
@@ -45,8 +46,9 @@ of the set of places where the equation is not integral with unit discriminant.
 
 ## References
 
-* J. H. Silverman, *The Arithmetic of Elliptic Curves*, 2nd ed., Proposition VIII.1.5(b) and
-  Theorem X.4.2(b).
+* J. H. Silverman, *The Arithmetic of Elliptic Curves*, 2nd ed., Theorem X.4.2(b) and
+  Corollary X.4.4. Proposition VIII.1.5(b) is the analogous argument for the points of
+  `[n]⁻¹ W(F)`.
 -/
 
 @[expose] public section
@@ -107,7 +109,7 @@ private theorem exists_coboundary_of_mem_pointSelmerN (W : WeierstrassCurve F) [
 /-- **Selmer classes are unramified at good places prime to `n`.** Let `ι : ℚ̄ → ℚ̄_p` be an
 embedding with `p ∤ n`, at whose place of `F` the given equation has integral coefficients and
 unit discriminant. Every class of `Sel_n(W/F)` restricts to zero on the inertia subgroup at
-`ι`. -/
+`ι` (Silverman, Corollary X.4.4). -/
 theorem nativeRestriction_inertiaAt_eq_zero (W : WeierstrassCurve F) [W.IsElliptic] {n : ℕ}
     {p : ℕ} [Fact p.Prime] (hpn : ¬p ∣ n) (ι : qbar →+* Qpbar p)
     (hW : integralGoodModelAt W (PPlace.ofHom p (ι.comp (inclAlg F))).place)
@@ -220,7 +222,7 @@ theorem nativeRestriction_inertiaAt_eq_zero (W : WeierstrassCurve F) [W.IsEllipt
 /-- **`n`-Selmer classes are unramified outside a finite set.** If `s` contains every prime
 dividing `n` and every prime below a finite place where the given equation does not have
 integral coefficients and unit discriminant, every class of `Sel_n(W/F)` is unramified outside
-`s`. -/
+`s` (Silverman, Corollary X.4.4). -/
 theorem pointSelmerN_le_unramifiedOutside (W : WeierstrassCurve F) [W.IsElliptic] {n : ℕ}
     {s : Set Nat.Primes} (hn : ∀ p : Nat.Primes, p ∉ s → ¬(p : ℕ) ∣ n)
     (hW : ∀ w : FinPlace F, w.resPrime ∉ s → integralGoodModelAt W (Place.fin w)) :
@@ -251,13 +253,20 @@ theorem finite_pointShaN (W : WeierstrassCurve F) [W.IsElliptic] {n : ℕ} (hn :
     Finite (pointShaN F W n) :=
   (finite_pointSelmerN_iff F W hn).mp (finite_pointSelmerN F W hn)
 
+/-- **The `n`-descent bound.** For the rank `r` of `W(F)`, `n ^ r · #W(F)[n] ≤ #Sel_n(W/F)`. -/
+theorem pow_finrank_mul_card_ker_le_card_pointSelmerN_of_ne_zero (W : WeierstrassCurve F)
+    [W.IsElliptic] {n : ℕ} (hn : n ≠ 0) :
+    n ^ finrank ℤ (BasePoints W) * Nat.card (nsmulAddMonoidHom (α := BasePoints W) n).ker ≤
+      Nat.card (pointSelmerN F W n) := by
+  have := finite_pointSelmerN F W hn
+  exact pow_finrank_mul_card_ker_le_card_pointSelmerN F W hn
+
 /-- **The `n`-descent bound on the rank.** For the rank `r` of `W(F)`, `n ^ r ≤ #Sel_n(W/F)`. -/
 theorem pow_finrank_le_card_pointSelmerN (W : WeierstrassCurve F) [W.IsElliptic] {n : ℕ}
     (hn : n ≠ 0) : n ^ finrank ℤ (BasePoints W) ≤ Nat.card (pointSelmerN F W n) := by
-  have := finite_pointSelmerN F W hn
   have hker : 0 < Nat.card (nsmulAddMonoidHom (α := BasePoints W) n).ker :=
     Nat.card_pos_iff.mpr ⟨⟨⟨0, zero_mem _⟩⟩, finite_ker_nsmul (W.baseChange F) hn⟩
   exact (Nat.le_mul_of_pos_right _ hker).trans
-    (pow_finrank_mul_card_ker_le_card_pointSelmerN F W hn)
+    (pow_finrank_mul_card_ker_le_card_pointSelmerN_of_ne_zero F W hn)
 
 end TruthMines.Core.NumberTheory.EllipticArithmetic.Selmer
