@@ -4,6 +4,7 @@ module
 public import TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.NonInertOrbital
 public import TruthMines.Core.NumberTheory.Automorphic.LocalHaarTransport
 public import TruthMines.Core.MeasureTheory.WeilProductTransport
+public import TruthMines.Core.LinearAlgebra.Matrix.RegularCentralizer
 
 /-! # Non-inert orbital transfer on the actual distinct-place product
 
@@ -275,6 +276,62 @@ theorem aboveCentralizerMeasure_right (a : AboveGL (E:=E) v n)
   exact IsMulRightInvariant.comap ν (f:=e.toMulEquiv.toMonoidHom) M.measurableEmbedding
 
 
+/-- A regular return norm makes the actual return centralizer commutative.
+Consequently every Haar on it is right invariant; no bi-invariance
+hypothesis is needed in the regular transfer theorem. -/
+theorem regularReturnCentralizer_haar_rightInvariant (a : AdelicGL n E)
+    (η : Measure (chainCentralizer m (placeGalois (σ^(m+1)) n w hfix)
+      (aboveReturnTransport σ n m v w hw hσ hfix hno (aboveEval n v a))))
+    [η.IsHaarMeasure]
+    (hreg : (twistedNorm (placeGalois (σ^(m+1)) n w hfix)
+      (orderOf (σ^(m+1)))
+        (adelicGLEval n w (twistedNorm (adelicGalois n σ) (m+1) a))).val.charpoly.Separable) :
+    IsMulRightInvariant η := by
+  let T := aboveReturnTransport σ n m v w hw hσ hfix hno
+  let δ := T (aboveEval n v a)
+  let τ := placeGalois (σ^(m+1)) n w hfix
+  let r := orderOf (σ^(m+1))
+  let N := twistedNorm τ r (chainNorm m δ)
+  let C := chainCentralizer m τ δ
+  have hr : N.val.charpoly.Separable := by
+    change (twistedNorm τ r (chainNorm m (T (aboveEval n v a)))).val.charpoly.Separable
+    rw [aboveReturnTransport_eval σ n m v w hw hσ hfix hno,
+      returnBlockEval_chainNorm]
+    exact hreg
+  let D : MulAction.stabilizer Gal(E/F) w := ⟨σ^(m+1),(Place.smul_eq_iff ..).mpr hfix⟩
+  let := Place.mapAlgebra (algebraMap F E) hw
+  let : FiniteDimensional v.Completion w.Completion := Place.mapAlgebra_finite _ hw
+  let θ := Place.stabilizerEquiv hw D
+  have hθ : glCoefficients n θ = τ := by
+    apply MulEquiv.ext
+    intro g
+    apply Units.ext
+    ext i j
+    exact Place.stabilizerEquiv_apply hw D (g i j)
+  have horder : orderOf θ = r :=
+    ((Place.stabilizerEquiv hw).orderOf_eq D).trans (Subgroup.orderOf_coe D).symm
+  have hperiod : τ^r = 1 := by rw [← hθ,← horder,← map_pow,pow_orderOf_eq_one,map_one]
+  have hmem (g : C) : Commute g.val N := by
+    have he := (mem_chainCentralizer_iff τ δ g.val).mp g.prop
+    have htw : g.val⁻¹ * chainNorm m δ * τ g.val = chainNorm m δ := by
+      rw [mul_assoc,he,inv_mul_cancel_left]
+    have hN := orderedNorm_twisted_conjugate τ g.val (chainNorm m δ) r
+    rw [htw,hperiod,MulAut.one_apply] at hN
+    change g.val * N = N * g.val
+    calc
+      _ = g.val * (g.val⁻¹ * N * g.val) := congrArg (g.val * ·) hN
+      _ = _ := by group
+  have hcomm (g h : C) : g*h = h*g := by
+    apply Subtype.ext
+    apply Units.ext
+    exact (TruthMines.Core.LinearAlgebra.Matrix.RegularCentralizer.commute_matrix_of_charpoly_separable
+      N.val g.val.val h.val.val hr
+      (congrArg Units.val (hmem g).eq) (congrArg Units.val (hmem h).eq)).eq
+  constructor
+  intro g
+  rw [show (fun x : C => x*g) = (fun x : C => g*x) from funext fun x => hcomm x g,
+    map_mul_left_eq_self]
+
 /-- The actual local orbital-integral identity at all above-place
 factors, with standard factor Haar measures and the canonical
 centralizer normalization. Semisimplicity gives convergence. -/
@@ -360,6 +417,45 @@ theorem integral_aboveOrbitalCompact (a : AdelicGL n E)
         exact (integral_map hQ.measurable.aemeasurable
           (hQ.map_eq.symm ▸ hI'.aestronglyMeasurable)).symm
       _ = _ := hred.2
+
+/-- Complete regular semisimple transfer with any chosen left Haar on
+the actual return centralizer; right invariance is derived. -/
+theorem integral_aboveOrbitalCompact_regular (a : AdelicGL n E)
+    (μC : Measure (GeneralLinearGroup (Fin n) ℂ)) [μC.IsHaarMeasure]
+    (η : Measure (chainCentralizer m (placeGalois (σ^(m+1)) n w hfix)
+      (aboveReturnTransport σ n m v w hw hσ hfix hno (aboveEval n v a))))
+    [η.IsHaarMeasure]
+    (hreg : (twistedNorm (placeGalois (σ^(m+1)) n w hfix)
+      (orderOf (σ^(m+1)))
+        (adelicGLEval n w (twistedNorm (adelicGalois n σ) (m+1) a))).val.charpoly.Separable)
+    (f : ∀ z : Place.Above (algebraMap F E) v, PlaceGL n z.val → ℂ)
+    (hf : ∀ z, Continuous (f z)) (hfs : ∀ z, HasCompactSupport (f z)) :
+    let T := aboveReturnTransport σ n m v w hw hσ hfix hno
+    let α := aboveEval n v a
+    let τ := placeGalois (σ^(m+1)) n w hfix
+    let δ := T α
+    let ht := continuous_placeGalois_actual (σ^(m+1)) n w hfix
+    let μ := placeGLHaar n μC w
+    let μA := Measure.pi fun z : Place.Above (algebraMap F E) v => placeGLHaar n μC z.val
+    let _ : η.IsMulRightInvariant := regularReturnCentralizer_haar_rightInvariant
+      σ n m v w hw hσ hfix hno a η hreg
+    let ηA := aboveCentralizerMeasure σ n m v w hw hσ hfix hno α η
+    let _ : ηA.IsHaarMeasure := aboveCentralizerMeasure_haar σ n m v w hw hσ hfix hno α η
+    let _ : ηA.IsMulRightInvariant := aboveCentralizerMeasure_right σ n m v w hw hσ hfix hno α η
+    let QA := quotientMeasureLCSC (aboveCentralizer σ n v α) μA ηA
+      (aboveCentralizer_closed σ n m v w hw hσ hfix hno α)
+    let QC := quotientMeasureLCSC (chainCentralizer m τ δ) μ η
+      (chainCentralizer_closed m τ ht δ)
+    let fT := transportedTest σ n m v w hw hσ hfix hno f
+    Integrable (aboveOrbitalFunction σ n v α f) QA ∧
+      Integrable (chainOrbitalComplex m τ δ μ fT) QC ∧
+      (∫ q, aboveOrbitalFunction σ n v α f q ∂QA) =
+      ∫ q, chainOrbitalComplex m τ δ μ fT q ∂QC := by
+  let : η.IsMulRightInvariant := regularReturnCentralizer_haar_rightInvariant
+    σ n m v w hw hσ hfix hno a η hreg
+  exact integral_aboveOrbitalCompact σ n m v w hw hσ hfix hno a μC η _ hreg
+    (Matrix.aeval_self_charpoly _) f hf hfs
+
 
 end AboveOrbital
 

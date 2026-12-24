@@ -839,7 +839,10 @@ Fourier theory:
   gives both absolute convergences and exact equality for continuous
   compactly supported tensor tests and true semisimple return norm,
   using a separable annihilator of that norm and the prescribed
-  bi-invariant centralizer Haar. The result is on the genuine
+  bi-invariant centralizer Haar. For a regular semisimple return norm,
+  `integral_aboveOrbitalCompact_regular` derives the right invariance
+  of any chosen left Haar from actual centralizer commutativity,
+  so no right-invariance hypothesis remains. The result is on the genuine
   completion groups and actual above-place product, not a finite-level
   group or merely a formal orbital label. It does not assert transfer
   for arbitrary nonfactorizable tests, inert full spherical matching,
