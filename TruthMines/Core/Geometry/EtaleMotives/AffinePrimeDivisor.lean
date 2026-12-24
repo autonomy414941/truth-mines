@@ -18,7 +18,7 @@ namespace TruthMines.Core.Geometry.EtaleMotives
 universe u
 variable (R : CommRingCat.{u}) [IsDomain R] [IsNoetherianRing R]
 
-private theorem length_residue_one (A : Type u) [CommRing A] [IsLocalRing A] :
+theorem length_residue_one (A : Type u) [CommRing A] [IsLocalRing A] :
     length A (A ⧸ maximalIdeal A) = 1 := by
   rw [Module.length_eq_one_iff,
     isSimpleModule_iff_isSimpleModule_of_algebraMap_surjective (S := A ⧸ maximalIdeal A)
