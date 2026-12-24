@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.Analytic.LargeSieve.InducedGauss
+public import TruthMines.Core.NumberTheory.Analytic.LargeSieve.ConductorIndex
 public import TruthMines.Core.NumberTheory.Sieve.SelbergLinearForms
 
 /-! # Gallagher's pre-sifted large sieve
@@ -156,44 +157,14 @@ private theorem cofactor_weight_le {Q q : ℕ} (hq : 1 ≤ q) (hqQ : q ≤ Q) :
   refine (Real.log_le_log (div_pos hQR hqR) hlt).trans ?_
   exact log_add_one_le_squarefree_totient_sum hq (Q/q)
 
-private noncomputable def liftIndex (i : Σ q : ℕ, Σ _ : ℕ, DirichletCharacter ℂ q) :
-    Σ m : ℕ, DirichletCharacter ℂ m :=
-  ⟨i.1 * i.2.1, i.2.2.changeLevel (dvd_mul_right _ _)⟩
-
 private theorem liftIndex_injective_on (Q : ℕ) :
     Set.InjOn liftIndex
       ↑((Icc 1 Q).sigma (fun q => (cofactorSet Q q).sigma (fun _ => primitiveSet q))) := by
-  classical
-  rintro ⟨q,r,χ⟩ hx ⟨q',r',χ'⟩ hy h
-  have hx' := mem_sigma.mp (show (⟨q,⟨r,χ⟩⟩ : Σ q : ℕ, Σ _ : ℕ, DirichletCharacter ℂ q) ∈ _ from hx)
-  have hy' := mem_sigma.mp (show (⟨q',⟨r',χ'⟩⟩ : Σ q : ℕ, Σ _ : ℕ, DirichletCharacter ℂ q) ∈ _ from hy)
-  dsimp only at hx' hy'
-  have hq0 : q ≠ 0 := by have := (mem_Icc.mp hx'.1).1; omega
-  have hq'0 : q' ≠ 0 := by have := (mem_Icc.mp hy'.1).1; omega
-  have hr0 : r ≠ 0 := Nat.ne_of_gt (mem_cofactorSet.mp (mem_sigma.mp hx'.2).1).1.1
-  have hr'0 : r' ≠ 0 := Nat.ne_of_gt (mem_cofactorSet.mp (mem_sigma.mp hy'.2).1).1.1
-  let _ : NeZero (q*r) := ⟨mul_ne_zero hq0 hr0⟩
-  let _ : NeZero (q'*r') := ⟨mul_ne_zero hq'0 hr'0⟩
-  have hqχ : (χ.changeLevel (dvd_mul_right q r)).conductor = q := by
-    rw [conductor_changeLevel]
-    exact mem_primitiveSet.mp (mem_sigma.mp hx'.2).2
-  have hqχ' : (χ'.changeLevel (dvd_mul_right q' r')).conductor = q' := by
-    rw [conductor_changeLevel]
-    exact mem_primitiveSet.mp (mem_sigma.mp hy'.2).2
-  have hcon := congrArg (fun y : Σ m : ℕ, DirichletCharacter ℂ m => y.2.conductor) h
-  dsimp [liftIndex] at hcon
-  have hqq : q = q' := hqχ.symm.trans (hcon.trans hqχ')
-  subst q'
-  have hlev := congrArg Sigma.fst h
-  change q*r = q*r' at hlev
-  have hrr : r = r' := mul_left_cancel₀ hq0 hlev
-  subst r'
-  have hchar : χ.changeLevel (dvd_mul_right q r) = χ'.changeLevel (dvd_mul_right q r) := by
-    have hh := (Sigma.mk.inj_iff.mp h).2
-    exact eq_of_heq hh
-  have he := changeLevel_injective (dvd_mul_right q r) hchar
-  subst χ'
-  rfl
+  apply liftIndex_injOn_primitive.mono
+  intro i hi
+  obtain ⟨hq,hrχ⟩ := mem_sigma.mp (show i ∈ _ from hi)
+  obtain ⟨hr,hχ⟩ := mem_sigma.mp hrχ
+  exact ⟨(mem_Icc.mp hq).1,(mem_cofactorSet.mp hr).1.1,mem_primitiveSet.mp hχ⟩
 
 private theorem weighted_primitive_le_farey (Q : ℕ) (S : Finset ℤ) (a : ℤ → ℂ)
     (hS : ∀ n ∈ S, a n ≠ 0 → ∀ m : ℕ, 1 ≤ m → m ≤ Q → IsCoprime n (m:ℤ)) :
