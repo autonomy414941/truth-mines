@@ -38,7 +38,7 @@ two-sided `*`-ideal `kerIdeal π`).
 * M.-D. Choi and E. G. Effros, *The completely positive lifting problem for C*-algebras*,
   Ann. of Math. (2) 104 (1976), 585–609.
 * W. Arveson, *Notes on extensions of C*-algebras*, Duke Math. J. 44 (1977), 329–355.
-* N. P. Brown and N. Ozawa, *C*-Algebras and Finite-Dimensional Approximations*, Theorem C.3.
+* N. P. Brown and N. Ozawa, *C*-Algebras and Finite-Dimensional Approximations*, Lemma C.2 & Theorem C.3.
 -/
 
 @[expose] public section
@@ -196,42 +196,24 @@ private theorem exists_cp_lift_matrix {n : ℕ} (π : B →⋆ₐ[ℂ] Q) (hπ :
       ∃ θ₀ : CStarMatrix (Fin n) (Fin n) ℂ →CP B,
         ∀ M : CStarMatrix (Fin n) (Fin n) ℂ,
           π (θ₀ M) = ∑ i : Fin n, ∑ j : Fin n, M i j • X i j := fun X hX => by
-    have hcl := StarOrderedRing.nonneg_iff.mp hX
-    clear hX
-    induction hcl using AddSubmonoid.closure_induction with
-    | mem _ hmem =>
-      obtain ⟨x, rfl⟩ := hmem
-      have hy_ex : ∀ i j : Fin n, ∃ b : B, π b = x i j := fun i j => hπ (x i j)
-      choose y_fn hy_fn using hy_ex
-      let y : CStarMatrix (Fin n) (Fin n) B := CStarMatrix.ofMatrix y_fn
-      obtain ⟨θ₀, hθ₀_eq⟩ := hcp_gram y
-      refine ⟨θ₀, fun M => ?_⟩
-      rw [hθ₀_eq M, map_sum]
-      refine Finset.sum_congr rfl fun i _ => ?_
-      rw [map_sum]
-      refine Finset.sum_congr rfl fun j _ => ?_
-      rw [map_smul]
-      congr 1
-      change π ((star y * y) i j) = (star x * x) i j
-      rw [CStarMatrix.mul_apply, CStarMatrix.mul_apply, map_sum]
-      refine Finset.sum_congr rfl fun l _ => ?_
-      rw [CStarMatrix.star_apply, CStarMatrix.star_apply, map_mul, map_star]
-      change star (π (y_fn l i)) * π (y_fn l j) = star (x l i) * x l j
-      rw [hy_fn l i, hy_fn l j]
-    | zero =>
-      exact ⟨cpZero _ B, fun _ => by simp⟩
-    | add X₁ X₂ _ _ h1 h2 =>
-      obtain ⟨θ₁, hθ₁⟩ := h1
-      obtain ⟨θ₂, hθ₂⟩ := h2
-      refine ⟨cpAdd θ₁ θ₂, fun M => ?_⟩
-      change π (θ₁ M + θ₂ M) = _
-      rw [map_add, hθ₁ M, hθ₂ M]
-      rw [← Finset.sum_add_distrib]
-      refine Finset.sum_congr rfl fun i _ => ?_
-      rw [← Finset.sum_add_distrib]
-      refine Finset.sum_congr rfl fun j _ => ?_
-      change M i j • X₁ i j + M i j • X₂ i j = M i j • (X₁ i j + X₂ i j)
-      rw [smul_add]
+    obtain ⟨x, rfl⟩ := eq_star_mul_self_of_nonneg hX
+    have hy_ex : ∀ i j : Fin n, ∃ b : B, π b = x i j := fun i j => hπ (x i j)
+    choose y_fn hy_fn using hy_ex
+    let y : CStarMatrix (Fin n) (Fin n) B := CStarMatrix.ofMatrix y_fn
+    obtain ⟨θ₀, hθ₀_eq⟩ := hcp_gram y
+    refine ⟨θ₀, fun M => ?_⟩
+    rw [hθ₀_eq M, map_sum]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [map_sum]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    rw [map_smul]
+    congr 1
+    change π ((star y * y) i j) = (star x * x) i j
+    rw [CStarMatrix.mul_apply, CStarMatrix.mul_apply, map_sum]
+    refine Finset.sum_congr rfl fun l _ => ?_
+    rw [CStarMatrix.star_apply, CStarMatrix.star_apply, map_mul, map_star]
+    change star (π (y_fn l i)) * π (y_fn l j) = star (x l i) * x l j
+    rw [hy_fn l i, hy_fn l j]
   obtain ⟨θ₀, hθ₀⟩ := hlift C hC_nonneg
   refine ⟨θ₀, fun M => ?_⟩
   rw [hθ₀ M]

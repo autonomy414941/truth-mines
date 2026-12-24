@@ -378,9 +378,6 @@ theorem arveson_extension_matrix (S : OperatorSystem A) (n : ℕ)
           simp
         rw [hmat]
       exact hre.symm ▸ hgoal
-    have hcl : M ∈ AddSubmonoid.closure
-        (Set.range fun R : CStarMatrix (Fin k) (Fin k) A => star R * R) :=
-      StarOrderedRing.nonneg_iff.mp hM
     have hrew_sum : ∀ N : CStarMatrix (Fin k) (Fin k) A,
         ∑ p : Fin k × Fin n, ∑ q : Fin k × Fin n,
           star (z p) * e (N.map Φlin) p q * z q =
@@ -428,76 +425,53 @@ theorem arveson_extension_matrix (S : OperatorSystem A) (n : ℕ)
     rw [hrew_sum M]
     refine map_nonneg s ?_
     let i0 : Fin n := ⟨0, Nat.pos_of_ne_zero hn⟩
-    clear hM
-    induction hcl using AddSubmonoid.closure_induction with
-    | mem _ hmem =>
-      obtain ⟨R, rfl⟩ := hmem
-      let Crow : Fin k → CStarMatrix (Fin n) (Fin n) A := fun l =>
-        CStarMatrix.ofMatrix fun r i =>
-          if r = i0 then ∑ p : Fin k, z (p, i) • R l p else 0
-      have hmat : CStarMatrix.ofMatrix (fun i j : Fin n =>
-          ∑ p : Fin k, ∑ q : Fin k, (star (z (p, i)) * z (q, j)) • (star R * R) p q) =
-          ∑ l : Fin k, star (Crow l) * Crow l := by
-        ext i j
-        have hlhs : (CStarMatrix.ofMatrix (fun i j : Fin n =>
-            ∑ p : Fin k, ∑ q : Fin k, (star (z (p, i)) * z (q, j)) • (star R * R) p q)) i j =
-            ∑ p : Fin k, ∑ q : Fin k, (star (z (p, i)) * z (q, j)) • (star R * R) p q :=
-          congr_fun CStarMatrix.ofMatrix_apply j
-        rw [hlhs]
-        rw [cstarMatrix_sum_apply]
-        have hterm : ∀ l : Fin k,
-            (star (Crow l) * Crow l) i j =
-            ∑ p : Fin k, ∑ q : Fin k,
-              (star (z (p, i)) * z (q, j)) • (star (R l p) * R l q) := by
-          intro l
-          rw [CStarMatrix.mul_apply, Finset.sum_eq_single i0]
-          · change star (if i0 = i0 then ∑ p : Fin k, z (p, i) • R l p else 0) *
-              (if i0 = i0 then ∑ q : Fin k, z (q, j) • R l q else 0) = _
-            simp only [ite_true, star_sum, Finset.sum_mul, Finset.mul_sum, star_smul,
-              smul_mul_assoc, mul_smul_comm]
-            simp_rw [Finset.smul_sum, smul_smul]
-            rw [Finset.sum_comm]
-            refine Finset.sum_congr rfl fun p _ => Finset.sum_congr rfl fun q _ => ?_
-            rw [mul_comm]
-          · intro r _ hr
-            change star (if r = i0 then _ else 0) * (if r = i0 then _ else 0) = 0
-            simp [hr]
-          · intro h; exact absurd (Finset.mem_univ i0) h
-        simp_rw [hterm]
-        have hmul : ∀ p q : Fin k, (star R * R) p q = ∑ l : Fin k, star (R l p) * R l q :=
-          fun p q => by
-            rw [CStarMatrix.mul_apply]
-            exact Finset.sum_congr rfl fun l _ => by rw [CStarMatrix.star_apply]
-        simp_rw [hmul, Finset.smul_sum]
-        calc ∑ p : Fin k, ∑ q : Fin k, ∑ l : Fin k,
-              (star (z (p, i)) * z (q, j)) • (star (R l p) * R l q)
-            = ∑ p : Fin k, ∑ l : Fin k, ∑ q : Fin k,
-              (star (z (p, i)) * z (q, j)) • (star (R l p) * R l q) :=
-              Finset.sum_congr rfl fun _ _ => Finset.sum_comm
-          _ = ∑ l : Fin k, ∑ p : Fin k, ∑ q : Fin k,
-              (star (z (p, i)) * z (q, j)) • (star (R l p) * R l q) := Finset.sum_comm
-      rw [hmat]
-      exact Finset.sum_nonneg fun l _ => star_mul_self_nonneg _
-    | zero =>
-      have : CStarMatrix.ofMatrix (fun i j : Fin n =>
-          ∑ p : Fin k, ∑ q : Fin k, (star (z (p, i)) * z (q, j)) • (0 : CStarMatrix (Fin k) (Fin k) A) p q) = 0 := by
-        ext i j; change ∑ p : Fin k, ∑ q : Fin k,
-          (star (z (p, i)) * z (q, j)) • (0 : A) = 0; simp
-      rw [this]
-    | add X Y _ _ hX hY =>
-      have hadd : CStarMatrix.ofMatrix (fun i j : Fin n =>
-          ∑ p : Fin k, ∑ q : Fin k, (star (z (p, i)) * z (q, j)) • (X + Y) p q) =
-          CStarMatrix.ofMatrix (fun i j : Fin n =>
-            ∑ p : Fin k, ∑ q : Fin k, (star (z (p, i)) * z (q, j)) • X p q) +
-          CStarMatrix.ofMatrix (fun i j : Fin n =>
-            ∑ p : Fin k, ∑ q : Fin k, (star (z (p, i)) * z (q, j)) • Y p q) := by
-        ext i j
-        change ∑ p : Fin k, ∑ q : Fin k, (star (z (p, i)) * z (q, j)) • (X p q + Y p q) =
-          (∑ p : Fin k, ∑ q : Fin k, (star (z (p, i)) * z (q, j)) • X p q) +
-          (∑ p : Fin k, ∑ q : Fin k, (star (z (p, i)) * z (q, j)) • Y p q)
-        simp [smul_add, Finset.sum_add_distrib]
-      rw [hadd]
-      exact add_nonneg hX hY
+    obtain ⟨R, rfl⟩ := eq_star_mul_self_of_nonneg hM
+    let Crow : Fin k → CStarMatrix (Fin n) (Fin n) A := fun l =>
+      CStarMatrix.ofMatrix fun r i =>
+        if r = i0 then ∑ p : Fin k, z (p, i) • R l p else 0
+    have hmat : CStarMatrix.ofMatrix (fun i j : Fin n =>
+        ∑ p : Fin k, ∑ q : Fin k, (star (z (p, i)) * z (q, j)) • (star R * R) p q) =
+        ∑ l : Fin k, star (Crow l) * Crow l := by
+      ext i j
+      have hlhs : (CStarMatrix.ofMatrix (fun i j : Fin n =>
+          ∑ p : Fin k, ∑ q : Fin k, (star (z (p, i)) * z (q, j)) • (star R * R) p q)) i j =
+          ∑ p : Fin k, ∑ q : Fin k, (star (z (p, i)) * z (q, j)) • (star R * R) p q :=
+        congr_fun CStarMatrix.ofMatrix_apply j
+      rw [hlhs]
+      rw [cstarMatrix_sum_apply]
+      have hterm : ∀ l : Fin k,
+          (star (Crow l) * Crow l) i j =
+          ∑ p : Fin k, ∑ q : Fin k,
+            (star (z (p, i)) * z (q, j)) • (star (R l p) * R l q) := by
+        intro l
+        rw [CStarMatrix.mul_apply, Finset.sum_eq_single i0]
+        · change star (if i0 = i0 then ∑ p : Fin k, z (p, i) • R l p else 0) *
+            (if i0 = i0 then ∑ q : Fin k, z (q, j) • R l q else 0) = _
+          simp only [ite_true, star_sum, Finset.sum_mul, Finset.mul_sum, star_smul,
+            smul_mul_assoc, mul_smul_comm]
+          simp_rw [Finset.smul_sum, smul_smul]
+          rw [Finset.sum_comm]
+          refine Finset.sum_congr rfl fun p _ => Finset.sum_congr rfl fun q _ => ?_
+          rw [mul_comm]
+        · intro r _ hr
+          change star (if r = i0 then _ else 0) * (if r = i0 then _ else 0) = 0
+          simp [hr]
+        · intro h; exact absurd (Finset.mem_univ i0) h
+      simp_rw [hterm]
+      have hmul : ∀ p q : Fin k, (star R * R) p q = ∑ l : Fin k, star (R l p) * R l q :=
+        fun p q => by
+          rw [CStarMatrix.mul_apply]
+          exact Finset.sum_congr rfl fun l _ => by rw [CStarMatrix.star_apply]
+      simp_rw [hmul, Finset.smul_sum]
+      calc ∑ p : Fin k, ∑ q : Fin k, ∑ l : Fin k,
+            (star (z (p, i)) * z (q, j)) • (star (R l p) * R l q)
+          = ∑ p : Fin k, ∑ l : Fin k, ∑ q : Fin k,
+            (star (z (p, i)) * z (q, j)) • (star (R l p) * R l q) :=
+            Finset.sum_congr rfl fun _ _ => Finset.sum_comm
+        _ = ∑ l : Fin k, ∑ p : Fin k, ∑ q : Fin k,
+            (star (z (p, i)) * z (q, j)) • (star (R l p) * R l q) := Finset.sum_comm
+    rw [hmat]
+    exact Finset.sum_nonneg fun l _ => star_mul_self_nonneg _
   refine ⟨{ toLinearMap := Φlin, map_cstarMatrix_nonneg' := hΦ_cp }, fun x => ?_⟩
   ext i j
   change s (CStarMatrix.ofMatrix (Matrix.single i j x.1)) = φ x i j

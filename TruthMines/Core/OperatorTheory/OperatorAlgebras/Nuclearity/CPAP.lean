@@ -78,6 +78,15 @@ theorem cstarMatrixMapStarAlgHom_apply (k : ℕ)
     (π : A →⋆ₐ[ℂ] B) (M : CStarMatrix (Fin k) (Fin k) A) (i j : Fin k) :
     cstarMatrixMapStarAlgHom k π M i j = π (M i j) := rfl
 
+/-- Factor a nonnegative element of a unital C*-algebra as `star y * y` via
+`CStarAlgebra.nonneg_iff_eq_star_mul_self`. Abstracting over `B` avoids the `Module ℝ`
+instance diamond on `CStarMatrix` between `CStarMatrix.instModule` and
+`NormedSpace.complexToReal`. -/
+theorem eq_star_mul_self_of_nonneg {B : Type*}
+    [CStarAlgebra B] [PartialOrder B] [StarOrderedRing B]
+    {x : B} (hx : 0 ≤ x) : ∃ y : B, x = star y * y :=
+  CStarAlgebra.nonneg_iff_eq_star_mul_self.mp hx
+
 /-- An injective unital `*`-representation `π : B →⋆ₐ[ℂ] (H →L[ℂ] H)` detects matrix positivity. -/
 theorem cstarMatrix_nonneg_iff_of_injective_rep (k : ℕ)
     {B H : Type*} [CStarAlgebra B] [PartialOrder B] [StarOrderedRing B]

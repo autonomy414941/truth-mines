@@ -7,6 +7,7 @@ public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Range
 public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Isometric
 public import Mathlib.Topology.MetricSpace.Equicontinuity
 public import Mathlib.Topology.UniformSpace.Equicontinuity
+public import Mathlib.Topology.Algebra.Star.LinearMap
 public import Mathlib.Analysis.LocallyConvex.Separation
 public import Mathlib.Analysis.LocallyConvex.WeakDual
 public import Mathlib.Topology.ContinuousMap.Weierstrass
@@ -69,37 +70,6 @@ private theorem scalePosFunctional_apply {B : Type*}
     [CStarAlgebra B] [PartialOrder B] [StarOrderedRing B]
     (r : ℝ) (hr : 0 ≤ r) (φ : B →ₚ[ℂ] ℂ) (b : B) :
     scalePosFunctional r hr φ b = (r : ℂ) * φ b := rfl
-
-/-- Self-adjoint (Hermitian) part of a continuous linear functional `f : B →L[ℂ] ℂ`:
-`rePartFunctional f b = (f b + star (f (star b))) / 2`. -/
-private noncomputable def rePartFunctional {B : Type*} [CStarAlgebra B] (f : B →L[ℂ] ℂ) :
-    B →L[ℂ] ℂ :=
-  let L : B →ₗ[ℂ] ℂ :=
-    { toFun := fun b => (2⁻¹ : ℂ) * (f b + star (f (star b)))
-      map_add' := fun a b => by simp only [map_add, star_add]; ring
-      map_smul' := fun c a => by
-        simp only [map_smul, star_smul, smul_eq_mul, RingHom.id_apply]
-        ring_nf
-        simp }
-  L.mkContinuous ‖f‖ fun b => by
-    change ‖(2⁻¹ : ℂ) * (f b + star (f (star b)))‖ ≤ ‖f‖ * ‖b‖
-    calc ‖(2⁻¹ : ℂ) * (f b + star (f (star b)))‖
-        = (2⁻¹ : ℝ) * ‖f b + star (f (star b))‖ := by
-          rw [norm_mul, norm_inv, show ‖(2 : ℂ)‖ = 2 by norm_num]
-      _ ≤ (2⁻¹ : ℝ) * (‖f b‖ + ‖star (f (star b))‖) :=
-          mul_le_mul_of_nonneg_left (norm_add_le _ _) (by positivity)
-      _ = (2⁻¹ : ℝ) * (‖f b‖ + ‖f (star b)‖) := by rw [norm_star]
-      _ ≤ (2⁻¹ : ℝ) * (‖f‖ * ‖b‖ + ‖f‖ * ‖star b‖) :=
-          mul_le_mul_of_nonneg_left (add_le_add (f.le_opNorm b) (f.le_opNorm (star b)))
-            (by positivity)
-      _ = ‖f‖ * ‖b‖ := by rw [norm_star]; ring
-
-private theorem rePartFunctional_star {B : Type*} [CStarAlgebra B] (f : B →L[ℂ] ℂ) (b : B) :
-    rePartFunctional f (star b) = star (rePartFunctional f b) := by
-  change (2⁻¹ : ℂ) * (f (star b) + star (f (star (star b)))) =
-    star ((2⁻¹ : ℂ) * (f b + star (f (star b))))
-  simp only [star_star, star_mul', star_add, star_inv₀, show star (2 : ℂ) = 2 by norm_num]
-  ring
 
 /-- Decomposition of a bounded Hermitian functional into two positive linear functionals via
 weak-* Hahn–Banach separation on the compact convex set `{s • φ - t • ψ | s, t ≥ 0, s + t ≤ 1}`. -/
@@ -328,19 +298,16 @@ theorem exists_four_positive_decomposition {B : Type*}
     [CStarAlgebra B] [PartialOrder B] [StarOrderedRing B] (f : B →L[ℂ] ℂ) :
     ∃ φ₁ φ₂ φ₃ φ₄ : B →ₚ[ℂ] ℂ,
       ∀ b : B, f b = φ₁ b - φ₂ b + Complex.I * (φ₃ b - φ₄ b) := by
-  let fR := rePartFunctional f
-  let fI := rePartFunctional ((-Complex.I) • f)
-  obtain ⟨φ₁, φ₂, h12⟩ := exists_two_positive_of_hermitian fR (rePartFunctional_star f)
-  obtain ⟨φ₃, φ₄, h34⟩ := exists_two_positive_of_hermitian fI (rePartFunctional_star _)
+  let fw : WithConv (B →L[ℂ] ℂ) := WithConv.toConv f
+  obtain ⟨φ₁, φ₂, h12⟩ := exists_two_positive_of_hermitian (realPart fw).1.ofConv
+    ((ContinuousLinearMap.IntrinsicStar.isSelfAdjoint_iff_map_star _).mp (realPart fw).2)
+  obtain ⟨φ₃, φ₄, h34⟩ := exists_two_positive_of_hermitian (imaginaryPart fw).1.ofConv
+    ((ContinuousLinearMap.IntrinsicStar.isSelfAdjoint_iff_map_star _).mp (imaginaryPart fw).2)
   refine ⟨φ₁, φ₂, φ₃, φ₄, fun b => ?_⟩
+  have hdec := congr_arg (fun g : WithConv (B →L[ℂ] ℂ) => g.ofConv b)
+    (realPart_add_I_smul_imaginaryPart fw)
   rw [← h12 b, ← h34 b]
-  change f b = (2⁻¹ : ℂ) * (f b + star (f (star b))) +
-    Complex.I * ((2⁻¹ : ℂ) * ((-Complex.I) * f b + star ((-Complex.I) * f (star b))))
-  simp only [star_mul', star_neg, Complex.star_def, Complex.conj_I]
-  have hI2 : Complex.I * Complex.I = -1 := Complex.I_mul_I
-  ring_nf
-  rw [show Complex.I ^ 2 = -1 by rw [sq, hI2]]
-  ring
+  exact hdec.symm
 
 end JordanDecomposition
 
@@ -352,17 +319,11 @@ variable {B Q : Type*}
 
 /-- The kernel of a unital `*`-homomorphism `π : B →⋆ₐ[ℂ] Q` as a closed two-sided `*`-ideal
 (`NonUnitalStarSubalgebra ℂ B`). -/
-def kerIdeal (π : B →⋆ₐ[ℂ] Q) : NonUnitalStarSubalgebra ℂ B where
-  carrier := {b : B | π b = 0}
-  mul_mem' ha hb := by
-    change π (_ * _) = 0; rw [map_mul, ha, hb, mul_zero]
-  add_mem' ha hb := by
-    change π (_ + _) = 0; rw [map_add, ha, hb, add_zero]
-  zero_mem' := map_zero π
-  smul_mem' c _ ha := by
-    change π (c • _) = 0; rw [map_smul, ha, smul_zero]
-  star_mem' ha := by
-    change π (star _) = 0; rw [map_star, ha, star_zero]
+def kerIdeal (π : B →⋆ₐ[ℂ] Q) : NonUnitalStarSubalgebra ℂ B :=
+  (NonUnitalStarSubalgebra.comap π.toNonUnitalStarAlgHom ⊥).copy {b : B | π b = 0} <| by
+    ext b
+    change π b = 0 ↔ π b ∈ (⊥ : NonUnitalStarSubalgebra ℂ Q)
+    exact NonUnitalStarAlgebra.mem_bot.symm
 
 omit [PartialOrder B] [StarOrderedRing B] [PartialOrder Q] [StarOrderedRing Q] in
 @[simp]

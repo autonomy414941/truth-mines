@@ -589,35 +589,29 @@ theorem hasCPAP_continuousMap_of_hasCPAP (X : Type*) [TopologicalSpace X] [Compa
                 ext p q y; change (ρ i y : ℂ) • (c • N p q) = c • ((ρ i y : ℂ) • N p q); rw [smul_comm] }
           have hscale_pos : ∀ Y : CStarMatrix (Fin k) (Fin k) A, 0 ≤ Y → 0 ≤ scale Y := by
             intro Y hX
-            have hcl := StarOrderedRing.nonneg_iff.mp hX
-            clear hX
-            induction hcl using AddSubmonoid.closure_induction with
-            | mem _ hm =>
-              obtain ⟨R, rfl⟩ := hm
-              let S : CStarMatrix (Fin k) (Fin k) C(X, A) :=
-                CStarMatrix.ofMatrix fun p q =>
-                  ⟨fun y => (Real.sqrt (ρ i y) : ℂ) • R p q,
-                    (Complex.continuous_ofReal.comp (Real.continuous_sqrt.comp (ρ i).continuous)).smul
-                      continuous_const⟩
-              have heq : scale (star R * R) = star S * S := by
-                ext p q y
-                rw [CStarMatrix.mul_apply]
-                change (ρ i y : ℂ) • (star R * R) p q =
-                  (∑ l : Fin k, star (S l p) * S l q) y
-                have hsum_y : (∑ l : Fin k, star (S l p) * S l q) y =
-                    ∑ l : Fin k, star ((Real.sqrt (ρ i y) : ℂ) • R l p) *
-                      ((Real.sqrt (ρ i y) : ℂ) • R l q) := by
-                  rw [ContinuousMap.coe_sum, Finset.sum_apply]
-                  exact Finset.sum_congr rfl fun l _ => rfl
-                rw [hsum_y, CStarMatrix.mul_apply, Finset.smul_sum]
-                refine Finset.sum_congr rfl fun l _ => ?_
-                rw [star_smul, Complex.star_def, Complex.conj_ofReal, smul_mul_assoc, mul_smul_comm,
-                  smul_smul, ← Complex.ofReal_mul, Real.mul_self_sqrt (ρ.nonneg i y)]
-                rfl
-              rw [heq]
-              exact star_mul_self_nonneg S
-            | zero => rw [map_zero]
-            | add _ _ _ _ h1 h2 => rw [map_add]; exact add_nonneg h1 h2
+            obtain ⟨R, rfl⟩ := eq_star_mul_self_of_nonneg hX
+            let S : CStarMatrix (Fin k) (Fin k) C(X, A) :=
+              CStarMatrix.ofMatrix fun p q =>
+                ⟨fun y => (Real.sqrt (ρ i y) : ℂ) • R p q,
+                  (Complex.continuous_ofReal.comp (Real.continuous_sqrt.comp (ρ i).continuous)).smul
+                    continuous_const⟩
+            have heq : scale (star R * R) = star S * S := by
+              ext p q y
+              rw [CStarMatrix.mul_apply]
+              change (ρ i y : ℂ) • (star R * R) p q =
+                (∑ l : Fin k, star (S l p) * S l q) y
+              have hsum_y : (∑ l : Fin k, star (S l p) * S l q) y =
+                  ∑ l : Fin k, star ((Real.sqrt (ρ i y) : ℂ) • R l p) *
+                    ((Real.sqrt (ρ i y) : ℂ) • R l q) := by
+                rw [ContinuousMap.coe_sum, Finset.sum_apply]
+                exact Finset.sum_congr rfl fun l _ => rfl
+              rw [hsum_y, CStarMatrix.mul_apply, Finset.smul_sum]
+              refine Finset.sum_congr rfl fun l _ => ?_
+              rw [star_smul, Complex.star_def, Complex.conj_ofReal, smul_mul_assoc, mul_smul_comm,
+                smul_smul, ← Complex.ofReal_mul, Real.mul_self_sqrt (ρ.nonneg i y)]
+              rfl
+            rw [heq]
+            exact star_mul_self_nonneg S
           exact hscale_pos _ (hM_i i)
         have hsum_eq : M.map liftLin =
             ∑ i : Fin m, CStarMatrix.ofMatrix (fun p q : Fin k =>
