@@ -9,6 +9,9 @@ The exact functor map on Ext, precomposition and postcomposition in degree
 zero, and their coherence are the categorical ingredients used by the
 pro-étale cohomology pullback. Working in arbitrary abelian categories
 keeps the large sheaf-category presentations out of these calculations.
+The endpoint maps need not be isomorphisms. In contrast to the specialized
+HKR bundle trace and extension transports, both endpoint maps and the
+exact functor are arbitrary here.
 -/
 
 @[expose] public section
@@ -45,6 +48,20 @@ theorem extMapEndpoints_postcomp (c : P ⟶ L.obj A) (d : L.obj B ⟶ Q)
       (extMapEndpoints L c d n x).comp (Ext.mk₀ t) (add_zero n) := by
   simp only [extMapEndpoints_apply, Ext.mapExactFunctor_comp, Ext.mapExactFunctor_mk₀,
     Ext.comp_assoc_of_third_deg_zero, Ext.mk₀_comp_mk₀, h]
+
+/-- Naturality in degree-zero maps of the final coefficient object. -/
+theorem extMapEndpoints_change (c : P ⟶ L.obj A) (d : L.obj B ⟶ Q)
+    {B' : C} {Q' : D} (d' : L.obj B' ⟶ Q') (s : B ⟶ B') (t : Q ⟶ Q')
+    (h : L.map s ≫ d' = d ≫ t) {n : ℕ} (x : Ext.{w} A B n) :
+    extMapEndpoints L c d' n (x.comp (Ext.mk₀ s) (add_zero n)) =
+      (extMapEndpoints L c d n x).comp (Ext.mk₀ t) (add_zero n) := by
+  simp only [extMapEndpoints_apply, Ext.mapExactFunctor_comp, Ext.mapExactFunctor_mk₀,
+    Ext.comp_assoc_of_third_deg_zero, Ext.mk₀_comp_mk₀, h]
+
+/-- The endpoint transport in degree zero is ordinary composition of morphisms. -/
+theorem extMapEndpoints_mk₀ (c : P ⟶ L.obj A) (d : L.obj B ⟶ Q) (h : A ⟶ B) :
+    extMapEndpoints L c d 0 (Ext.mk₀ h) = Ext.mk₀ (c ≫ L.map h ≫ d) := by
+  simp only [extMapEndpoints_apply, Ext.mapExactFunctor_mk₀, Ext.mk₀_comp_mk₀, Category.assoc]
 
 theorem extMapEndpoints_iso
     {M : C ⥤ D} [M.Additive] [PreservesFiniteLimits M] [PreservesFiniteColimits M]

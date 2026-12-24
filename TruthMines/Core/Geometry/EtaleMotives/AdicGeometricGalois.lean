@@ -1,8 +1,9 @@
 module
 
-public import TruthMines.Core.Geometry.EtaleMotives.AdicCohomologyFunctor
+public import TruthMines.Core.Geometry.EtaleMotives.AdicDegreeZero
+public import TruthMines.Core.Geometry.EtaleMotives.AdicChangeCoefficients
 public import TruthMines.Core.Geometry.EtaleMotives.FiniteEtaleSchemes
-public import Mathlib.RepresentationTheory.Basic
+public import Mathlib.RepresentationTheory.Invariants
 public import Mathlib.NumberTheory.Cyclotomic.CyclotomicCharacter
 public import Mathlib.RingTheory.RootsOfUnity.AlgebraicallyClosed
 
@@ -106,13 +107,8 @@ lemma geometricAutomorphism_mul (σ τ : Ω ≃ₐ[K] Ω) :
     simp only [Category.assoc, geometricAutomorphism_snd, geometricAutomorphism_snd_assoc,
       specAutomorphism_mul]
 
-instance (σ : Ω ≃ₐ[K] Ω) : IsIso (geometricAutomorphism K Ω f σ) := by
-  refine ⟨⟨geometricAutomorphism K Ω f σ⁻¹, ?_, ?_⟩⟩
-  · rw [← geometricAutomorphism_mul, mul_inv_cancel, geometricAutomorphism_one]
-  · rw [← geometricAutomorphism_mul, inv_mul_cancel, geometricAutomorphism_one]
-
-/-- A geometric point over the ground field has a unique lift over the
-separable-closure factor of the actual fibre product. -/
+/-- A point over the ground field has its canonical lift over the
+extension-field factor of the actual fibre product. -/
 def liftGeometricPoint {A : Over (Spec (CommRingCat.of K))}
     (x : geometricPoint K Ω ⟶ A) : Spec (CommRingCat.of Ω) ⟶ geometricScheme K Ω A.hom :=
   pullback.lift x.left (𝟙 _) (by simp)
@@ -162,13 +158,51 @@ def geometricCohomologyRepresentation (n : ℕ) :
         (cohomPullback R (geometricAutomorphism K Ω f τ) n x)
     rw [geometricAutomorphism_mul, cohomPullback_comp]
 
+/-- Degree-zero cohomology on the geometric base change evaluated at a
+finite étale Galois fibre has the expected permutation-action convention.
+The reparametrized point lies over the action of the field automorphism. -/
+theorem finiteGaloisFiber_degreeZero [IsSepClosure K Ω] (A : FiniteEtaleScheme K)
+    (σ : Ω ≃ₐ[K] Ω)
+    (b : ((finiteEtaleSchemeGaloisEquivalence K Ω).functor.obj A).obj.V)
+    (x : CoeffCohomology R (geometricScheme K Ω A.obj.hom) 0) (p : Spec (CommRingCat.of Ω)) :
+    cohomZeroEquiv R (geometricScheme K Ω A.obj.hom)
+      (geometricCohomologyRepresentation K Ω A.obj.hom R 0 σ x)
+      (liftGeometricPoint K Ω (schemePointsEquiv K Ω A (σ • b)) p) =
+    cohomZeroEquiv R (geometricScheme K Ω A.obj.hom) x
+      (liftGeometricPoint K Ω (schemePointsEquiv K Ω A b) p) := by
+  change cohomZeroEquiv R (geometricScheme K Ω A.obj.hom)
+    (cohomPullback R (geometricAutomorphism K Ω A.obj.hom σ) 0 x) _ = _
+  rw [cohomZeroEquiv_natural]
+  have hw := finiteGaloisFiber_baseChange K Ω A σ b
+  have hp : specAutomorphism K Ω σ p = p := Subsingleton.elim _ _
+  let c := cohomZeroEquiv R (geometricScheme K Ω A.obj.hom) x
+  have h := congrArg (fun m : Spec (CommRingCat.of Ω) ⟶ geometricScheme K Ω A.obj.hom => c (m p)) hw
+  change c (liftGeometricPoint K Ω (schemePointsEquiv K Ω A b)
+    (specAutomorphism K Ω σ p)) =
+      c (geometricAutomorphism K Ω A.obj.hom σ
+        (liftGeometricPoint K Ω (schemePointsEquiv K Ω A (σ • b)) p)) at h
+  rw [hp] at h
+  exact h.symm
+
 variable (l : ℕ) [Fact l.Prime]
 
-/-- The native cyclotomic character restricted to the algebra automorphism group. -/
-def geometricCyclotomicCharacter : (Ω ≃ₐ[K] Ω) →* ℤ_[l]ˣ :=
+/-- The actual integral-to-rational map is Galois equivariant. -/
+theorem integralToRational_geometric (n : ℕ) (σ : Ω ≃ₐ[K] Ω)
+    (x : (geometricScheme K Ω f).EllAdicCohomology l n) :
+    integralToRational l (geometricScheme K Ω f) n
+      (geometricCohomologyRepresentation K Ω f ℤ_[l] n σ x) =
+    geometricCohomologyRepresentation K Ω f ℚ_[l] n σ
+      (integralToRational l (geometricScheme K Ω f) n x) :=
+  integralToRational_natural l (geometricAutomorphism K Ω f σ) n x
+
+/-- The native cyclotomic character on a separable closure with the
+coefficient prime invertible. Outside this domain Mathlib's unrestricted
+character has a fallback when primitive roots are missing; the present
+interface always has the requisite roots. -/
+def geometricCyclotomicCharacter [IsSepClosure K Ω] [NeZero (l : Ω)] : (Ω ≃ₐ[K] Ω) →* ℤ_[l]ˣ :=
   (cyclotomicCharacter Ω l).comp (MulSemiringAction.toRingAut (Ω ≃ₐ[K] Ω) Ω)
 
-theorem geometricCyclotomicCharacter_continuous :
+theorem geometricCyclotomicCharacter_continuous [IsSepClosure K Ω] [NeZero (l : Ω)] :
     Continuous (geometricCyclotomicCharacter K Ω l) :=
   cyclotomicCharacter.continuous l K Ω
 
@@ -181,7 +215,7 @@ lemma geometricCyclotomicCharacter_spec [IsSepClosure K Ω] [NeZero (l : Ω)]
   exact cyclotomicCharacter.spec l σ.toRingEquiv ζ hζ
 
 /-- Rational scalar form of the cyclotomic character. -/
-def rationalCyclotomicCharacter : (Ω ≃ₐ[K] Ω) →* ℚ_[l]ˣ :=
+def rationalCyclotomicCharacter [IsSepClosure K Ω] [NeZero (l : Ω)] : (Ω ≃ₐ[K] Ω) →* ℚ_[l]ˣ :=
   (Units.map (algebraMap ℤ_[l] ℚ_[l]).toMonoidHom).comp
     (geometricCyclotomicCharacter K Ω l)
 
@@ -199,13 +233,32 @@ def twistedGeometricCohomology [IsSepClosure K Ω] [NeZero (l : Ω)] (n : ℕ) (
     simp [mul_zpow, mul_smul]
     exact smul_comm _ _ _
 
-/-- The fixed submodule of the Tate-twisted action, the target in geometric
-cycle-class problems. This does not assert a cycle-class comparison. -/
-def geometricTateInvariants [IsSepClosure K Ω] [NeZero (l : Ω)] (n : ℕ) (r : ℤ) :
-    Submodule ℚ_[l] (RationalEllAdicCohomology (geometricScheme K Ω f) l n) where
-  carrier := { x | ∀ σ : Ω ≃ₐ[K] Ω, twistedGeometricCohomology K Ω f l n r σ x = x }
-  zero_mem' := by intro σ; simp
-  add_mem' := by intro x y hx hy σ; rw [map_add, hx σ, hy σ]
-  smul_mem' := by intro s x hx σ; rw [map_smul, hx σ]
+/-- The untwisted representation is the zero Tate twist. -/
+@[simp] theorem twistedGeometricCohomology_zero [IsSepClosure K Ω] [NeZero (l : Ω)] (n : ℕ) :
+    twistedGeometricCohomology K Ω f l n 0 = geometricCohomologyRepresentation K Ω f ℚ_[l] n := by
+  ext σ x
+  change (((rationalCyclotomicCharacter K Ω l σ) ^ (0 : ℤ) : ℚ_[l]ˣ) : ℚ_[l]) •
+      geometricCohomologyRepresentation K Ω f ℚ_[l] n σ x =
+    geometricCohomologyRepresentation K Ω f ℚ_[l] n σ x
+  rw [zpow_zero, Units.val_one, one_smul]
+
+/-- Addition of Tate twists adds the exponents of the scalar character. -/
+theorem twistedGeometricCohomology_add_apply [IsSepClosure K Ω] [NeZero (l : Ω)]
+    (n : ℕ) (r s : ℤ) (σ : Ω ≃ₐ[K] Ω)
+    (x : RationalEllAdicCohomology (geometricScheme K Ω f) l n) :
+    twistedGeometricCohomology K Ω f l n (r+s) σ x =
+      (((rationalCyclotomicCharacter K Ω l σ) ^ r : ℚ_[l]ˣ) : ℚ_[l]) •
+        twistedGeometricCohomology K Ω f l n s σ x := by
+  change (((rationalCyclotomicCharacter K Ω l σ) ^ (r+s) : ℚ_[l]ˣ) : ℚ_[l]) •
+      geometricCohomologyRepresentation K Ω f ℚ_[l] n σ x =
+    (((rationalCyclotomicCharacter K Ω l σ) ^ r : ℚ_[l]ˣ) : ℚ_[l]) •
+      ((((rationalCyclotomicCharacter K Ω l σ) ^ s : ℚ_[l]ˣ) : ℚ_[l]) •
+        geometricCohomologyRepresentation K Ω f ℚ_[l] n σ x)
+  rw [zpow_add, Units.val_mul, mul_smul]
+
+/-- Native invariant submodule of the Tate-twisted representation. -/
+abbrev geometricTateInvariants [IsSepClosure K Ω] [NeZero (l : Ω)] (n : ℕ) (r : ℤ) :
+    Submodule ℚ_[l] (RationalEllAdicCohomology (geometricScheme K Ω f) l n) :=
+  (twistedGeometricCohomology K Ω f l n r).invariants
 
 end TruthMines.Core.Geometry.EtaleMotives
