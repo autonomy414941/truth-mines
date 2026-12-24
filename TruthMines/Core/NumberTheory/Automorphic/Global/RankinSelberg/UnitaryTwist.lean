@@ -1,7 +1,6 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.NumberTheory.Automorphic.Global.RankinSelberg.CuspPoleCriterion
 public import TruthMines.Core.NumberTheory.Automorphic.Global.RankinSelberg.FullCenterPairing
 
 /-! # Unitary norm twists and translated spectral poles

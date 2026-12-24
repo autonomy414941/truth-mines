@@ -3,7 +3,7 @@ module
 
 public import TruthMines.Core.NumberTheory.Automorphic.Global.MirabolicEisenstein.StandardTest
 
-/-! # Adelic matrix height and the uniform rational lattice estimate -/
+/-! # Adelic matrix height and its bound on translated Schwartz–Bruhat functions -/
 
 @[expose] public section
 noncomputable section

@@ -2,15 +2,16 @@
 module
 
 public import TruthMines.Core.NumberTheory.Automorphic.Global.RankinSelberg.PairingContinuation
-public import TruthMines.Core.NumberTheory.Automorphic.Global.RankinSelberg.SimplePoleCriterion
+public import TruthMines.Core.Analysis.Meromorphic.SimplePoleCriterion
 import Mathlib.Topology.UrysohnsLemma
 
-/-! # The pole of the diagonal cuspidal Petersson integral and removable orthogonal pairs -/
+/-! # Both residues of the global integral and removable orthogonal pairs -/
 
 @[expose] public section
 noncomputable section
 set_option autoImplicit false
 
+open TruthMines.Core.Analysis.Meromorphic
 open scoped InnerProductSpace ComplexConjugate
 open Filter Topology MeasureTheory MeasureTheory.Measure Set Matrix NumberField
 open TruthMines.Core.NumberTheory.Arith

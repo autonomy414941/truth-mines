@@ -11,7 +11,7 @@ public import Mathlib.Analysis.Calculus.Deriv.Slope
 set_option autoImplicit false
 open Filter Topology
 noncomputable section
-namespace TruthMines.Core.NumberTheory.Automorphic.Global
+namespace TruthMines.Core.Analysis.Meromorphic
 
 /-- The first-order coefficient of a quotient germ whose denominator has a simple zero. -/
 theorem tendsto_residue_of_quotient_germ {f N D : ℂ → ℂ} {a d : ℂ}
@@ -78,4 +78,4 @@ theorem order_eq_neg_one_iff_residue_ne_zero {f : ℂ → ℂ} {a c : ℂ}
   rw [hp] at hord
   exact (by decide : ¬ (0 : ℤ) ≤ -1) (WithTop.coe_le_coe.mp hord)
 
-end TruthMines.Core.NumberTheory.Automorphic.Global
+end TruthMines.Core.Analysis.Meromorphic

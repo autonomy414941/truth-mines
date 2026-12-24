@@ -1,10 +1,8 @@
 # The global equal-rank integral and its poles
 
-**Reference.** H. Jacquet and J. A. Shalika,
-[On Euler products and the classification of automorphic representations I,
-§§4.3–4.4](https://www.math.columbia.edu/~hj/On%20Euler%20products%20I.pdf#page=51).
-All ranks are positive, and the ground field is an arbitrary number field.
-This is a theorem about the global integral, not an Euler factorization.
+**Theorem.** Over every number field and in every positive rank, the equal-rank integral of two rationally invariant functions with all square height moments continues meromorphically, satisfies the Fourier functional equation, and has explicit signed residues at zero and one. It is not an Euler factorization.
+
+**Reference.** H. Jacquet and J. A. Shalika, [On Euler products and the classification of automorphic representations I, §4, (4.1)–(4.4)](https://www.math.columbia.edu/~hj/On%20Euler%20products%20I.pdf#page=51): the Eisenstein kernel at one, the full-center integral, and its Petersson pole criterion in the right half-plane. The two-sided continuation, functional equation and residue at zero here follow from adelic Poisson summation for that kernel. We treat finite-order characters times imaginary powers of the norm, not every unitary Hecke character.
 
 * [FullCenterPairing](FullCenterPairing.lean) identifies the meromorphic
   pairing away from its possible poles with integration over
@@ -43,12 +41,7 @@ This is a theorem about the global integral, not an Euler factorization.
 * [UnitaryTwist](UnitaryTwist.lean) also permits any real imaginary-norm
   parameter. It identifies the twist with the actual shifted Mellin kernel.
   Its poles are characterized at every spectral parameter by the two translated boundary points, the Petersson form and the two test values. This does not recover an arbitrarily assigned central character from the norm-one restriction.
-* [CuspPoleCriterion](CuspPoleCriterion.lean) gives a conditional corollary
-  for rapidly decreasing vectors of two irreducible constituents in the same
-  split-central realization: a pole of the **integral** gives a nonzero inner
-  product, and Schur then gives a unitary intertwiner. Neither equality of
-  independently chosen split characters nor the converse is inferred.
-  Two vectors in one irreducible constituent can be orthogonal.
+For cuspidal vectors in rank at least two the Petersson corollaries assume the stated decay; no nonzero cuspidal witness is constructed in that range. A pole criterion for equivalence of two independently given representations is not asserted.
 
 The compact-vector averaging is expressed separately from the analytic
 kernel. Full global Whittaker unfolding (§4.5), Euler products, general
