@@ -17,10 +17,9 @@ exact sequence `0 → W(F)/n W(F) → Sel_n(W/F) → Ш(W/F)[n] → 0`, and the 
 * `pow_finrank_mul_card_ker_le_card_pointSelmerN`: if `Sel_n(W/F)` is finite, then
   `n ^ r · #W(F)[n] ≤ #Sel_n(W/F)`, the form in which `n`-descent bounds the rank.
 
-Cardinalities are `Nat.card`, which is `0` for an infinite type. Finiteness of `Sel_n(W/F)` is a
-theorem (Silverman X.4.2(b)) that is **not** proved here; until it is, `card_pointSelmerN` reads
-`0 = 0` in the case that both groups are infinite, and the rank bound keeps finiteness as a
-hypothesis.
+Cardinalities are `Nat.card`, which is `0` for an infinite type. Finiteness of `Sel_n(W/F)`
+(Silverman X.4.2(b)) is proved in `Selmer/Unramified.lean` (`finite_pointSelmerN`), which imports
+this file; the rank bound here keeps finiteness as a hypothesis.
 
 ## References
 
