@@ -54,14 +54,30 @@ theorem sum_coprime_fourierChar_eq_ramanujanSum {q : ℕ} (hq : 0 < q) (n : ℕ)
       (Complex.isPrimitiveRoot_iff z q hq.ne').1 ((mem_primitiveRoots hq).1 hz)
     exact ⟨b, mem_filter.2 ⟨mem_range.2 hbq, hb⟩, rfl⟩
 
-/-- Partial summation against `e(β n)`: if the partial sums of `c` up to `N` are at most `K`, the
-twisted sum is at most `K (1 + 2 π |β| N)`. -/
-theorem norm_sum_mul_fourierChar_le {c : ℕ → ℂ} {N : ℕ} {K : ℝ}
-    (hc : ∀ M ≤ N, ‖∑ n ∈ Ioc 0 M, c n‖ ≤ K) (β : ℝ) :
-    ‖∑ n ∈ Ioc 0 N, c n * (𝐞 (β * n) : ℂ)‖ ≤ K * (1 + 2 * Real.pi * |β| * N) := by
-  have h1 : ∀ M : ℕ, ∑ n ∈ Ioc 0 M, c n * (𝐞 (β * n) : ℂ) =
-      (∑ n ∈ Ioc 0 M, c n) * (𝐞 (β * M) : ℂ) -
-        ∑ m ∈ range M, (∑ n ∈ Ioc 0 m, c n) * ((𝐞 (β * (m + 1 : ℕ)) : ℂ) - 𝐞 (β * m)) := by
+/-- The standard Fourier character is Lipschitz on the real line. -/
+theorem norm_fourierChar_sub_le (u v : ℝ) :
+    ‖(𝐞 u : ℂ) - 𝐞 v‖ ≤ 2 * Real.pi * |u - v| := by
+  have he : (𝐞 u : ℂ) - 𝐞 v = 𝐞 v * ((𝐞 (u - v) : ℂ) - 1) := by
+    rw [mul_sub, mul_one, ← Circle.coe_mul, ← AddChar.map_add_eq_mul]
+    congr 3
+    ring
+  have h : (𝐞 (u - v) : ℂ) = Complex.exp (Complex.I * (2 * Real.pi * (u - v) : ℝ)) := by
+    rw [Real.fourierChar_apply, mul_comm]
+  rw [he, norm_mul, Circle.norm_coe, one_mul, h]
+  refine Real.norm_exp_I_mul_ofReal_sub_one_le.trans (le_of_eq ?_)
+  rw [Real.norm_eq_abs, abs_mul, abs_of_pos Real.two_pi_pos]
+
+/-- Partial summation against a monotone phase: a bound on the partial sums
+of c controls the twisted sum by the total variation of the phase. -/
+theorem norm_sum_mul_fourierChar_monotone_le {c : ℕ → ℂ} {N : ℕ} {K : ℝ}
+    (hc : ∀ M ≤ N, ‖∑ n ∈ Ioc 0 M, c n‖ ≤ K) (β : ℝ)
+    (f : ℕ → ℝ) (hf : Monotone f) :
+    ‖∑ n ∈ Ioc 0 N, c n * (𝐞 (β * f n) : ℂ)‖ ≤
+      K * (1 + 2 * Real.pi * |β| * (f N - f 0)) := by
+  have h1 : ∀ M : ℕ, ∑ n ∈ Ioc 0 M, c n * (𝐞 (β * f n) : ℂ) =
+      (∑ n ∈ Ioc 0 M, c n) * (𝐞 (β * f M) : ℂ) -
+        ∑ m ∈ range M, (∑ n ∈ Ioc 0 m, c n) *
+          ((𝐞 (β * f (m + 1)) : ℂ) - 𝐞 (β * f m)) := by
     intro M
     induction M with
     | zero => simp
@@ -69,29 +85,32 @@ theorem norm_sum_mul_fourierChar_le {c : ℕ → ℂ} {N : ℕ} {K : ℝ}
       rw [← Finset.insert_Ioc_right_eq_Ioc_add_one (Nat.zero_le M), sum_insert (by simp),
         sum_insert (by simp), sum_range_succ, ih]
       ring
-  have h2 : ∀ m : ℕ, ‖(𝐞 (β * (m + 1 : ℕ)) : ℂ) - 𝐞 (β * m)‖ ≤ 2 * Real.pi * |β| := by
-    intro m
-    have h3 : (𝐞 (β * (m + 1 : ℕ)) : ℂ) - 𝐞 (β * m) = 𝐞 (β * m) * ((𝐞 β : ℂ) - 1) := by
-      rw [mul_sub, mul_one, ← Circle.coe_mul, ← AddChar.map_add_eq_mul]
-      congr 3
-      push_cast
-      ring
-    have h4 : (𝐞 β : ℂ) = Complex.exp (Complex.I * (2 * Real.pi * β : ℝ)) := by
-      rw [Real.fourierChar_apply, mul_comm]
-    rw [h3, norm_mul, Circle.norm_coe, one_mul, h4]
-    refine Real.norm_exp_I_mul_ofReal_sub_one_le.trans (le_of_eq ?_)
-    rw [Real.norm_eq_abs, abs_mul, abs_of_pos Real.two_pi_pos]
+  have h2 (m : ℕ) : ‖(𝐞 (β * f (m + 1)) : ℂ) - 𝐞 (β * f m)‖ ≤
+      2 * Real.pi * |β| * (f (m + 1) - f m) := by
+    refine (norm_fourierChar_sub_le _ _).trans_eq ?_
+    rw [← mul_sub, abs_mul, abs_of_nonneg (sub_nonneg.mpr (hf (Nat.le_succ _)))]
+    ring
   have hK : 0 ≤ K := (norm_nonneg _).trans (hc 0 (Nat.zero_le N))
   rw [h1]
-  calc _ ≤ K + ∑ _m ∈ range N, K * (2 * Real.pi * |β|) := by
-        refine (norm_sub_le _ _).trans (add_le_add ?_ (norm_sum_le_of_le _ fun m hm ↦ ?_))
-        · rw [norm_mul, Circle.norm_coe, mul_one]
-          exact hc N le_rfl
-        · rw [norm_mul]
-          exact mul_le_mul (hc m (mem_range.1 hm).le) (h2 m) (norm_nonneg _) hK
+  calc
+    _ ≤ K + ∑ m ∈ range N, K * (2 * Real.pi * |β| * (f (m + 1) - f m)) := by
+      refine (norm_sub_le _ _).trans (add_le_add ?_ (norm_sum_le_of_le _ fun m hm ↦ ?_))
+      · rw [norm_mul, Circle.norm_coe, mul_one]
+        exact hc N le_rfl
+      · rw [norm_mul]
+        exact mul_le_mul (hc m (mem_range.1 hm).le) (h2 m) (norm_nonneg _) hK
     _ = _ := by
-        rw [sum_const, card_range, nsmul_eq_mul]
-        ring
+      simp_rw [← mul_assoc]
+      rw [← mul_sum, sum_range_sub]
+      ring
+
+/-- Partial summation against the linear character, preserving the existing
+interface as the linear instance of monotone-phase partial summation. -/
+theorem norm_sum_mul_fourierChar_le {c : ℕ → ℂ} {N : ℕ} {K : ℝ}
+    (hc : ∀ M ≤ N, ‖∑ n ∈ Ioc 0 M, c n‖ ≤ K) (β : ℝ) :
+    ‖∑ n ∈ Ioc 0 N, c n * (𝐞 (β * n) : ℂ)‖ ≤ K * (1 + 2 * Real.pi * |β| * N) := by
+  simpa using norm_sum_mul_fourierChar_monotone_le hc β (fun n ↦ (n : ℝ))
+    (fun a b h ↦ show (a : ℝ) ≤ b from by exact_mod_cast h)
 
 private theorem residueClass_natCast (q b n : ℕ) :
     vonMangoldt.residueClass (b : ZMod q) n = if n ≡ b [MOD q] then Λ n else 0 := by

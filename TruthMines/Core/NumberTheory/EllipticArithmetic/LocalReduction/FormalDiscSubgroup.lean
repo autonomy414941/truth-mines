@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction.AffineTranslation
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction.GaugeMeasure
-import TruthMines.Core.NumberTheory.EllipticArithmetic.AffinePointBaseChange
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.AffinePointBaseChange
 import Mathlib.NumberTheory.Padics.Complex
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
@@ -119,7 +119,7 @@ private theorem nativeAffineParameter_injectiveOn (W : WeierstrassCurve K) [W.Is
     rfl
 
 omit [CompleteSpace K] in
-private theorem formalParameter_small (W : WeierstrassCurve K) [W.IsIntegral O]
+theorem formalParameter_small (W : WeierstrassCurve K) [W.IsIntegral O]
     {P : W.toAffine.Point} (h : nativeProjectiveSpecializesInfinity W P) : ‖nativeZ W P‖ < 1 :=
   (nativeChart_small_fixed W ((nativeProjectiveSpecializesInfinity_iff W P).mp h)).1
 
@@ -357,6 +357,69 @@ open WeierstrassCurve
 open scoped Padic Classical
 open TruthMines.Core.NumberTheory.Arith.Local (integers mem_integers)
 
+/-- An isometric ring homomorphism between ultrametric fields preserves `WeierstrassCurve.IsIntegral`
+on the unit-ball valuation subring `integers`. -/
+theorem isIntegral_baseChange_of_isometry
+    {K F : Type*} [NontriviallyNormedField K] [IsUltrametricDist K]
+    [NontriviallyNormedField F] [IsUltrametricDist F]
+    (f : K →+* F) (hnorm : ∀ x, ‖f x‖ = ‖x‖) (W : WeierstrassCurve K)
+    [W.IsIntegral (integers K)] :
+    letI : Algebra K F := f.toAlgebra
+    (W.baseChange F).IsIntegral (integers F) := by
+  let : Algebra K F := f.toAlgebra
+  have lift_coeff (x : K) (hx : ‖x‖ ≤ 1) : ∃ r : integers F, algebraMap (integers F) F r = f x :=
+    ⟨⟨f x, mem_integers.mpr ((hnorm x).trans_le hx)⟩, rfl⟩
+  have hW := normIntegral_of_isIntegral W
+  exact isIntegral_of_exists_lift (integers F)
+    (lift_coeff W.a₁ hW.norm_a₁) (lift_coeff W.a₂ hW.norm_a₂)
+    (lift_coeff W.a₃ hW.norm_a₃) (lift_coeff W.a₄ hW.norm_a₄)
+    (lift_coeff W.a₆ hW.norm_a₆)
+
+/-- Identity-fiber specialization is preserved and reflected under base change along any
+isometric ring homomorphism between ultrametric fields. -/
+theorem nativeProjectiveSpecializesInfinity_baseChange_iff
+    {K F : Type*} [NontriviallyNormedField K] [IsUltrametricDist K] [DecidableEq K]
+    [NontriviallyNormedField F] [IsUltrametricDist F] [DecidableEq F]
+    (f : K →+* F) (hnorm : ∀ x, ‖f x‖ = ‖x‖) (W : WeierstrassCurve K)
+    (A : W.toAffine.Point) :
+    letI : Algebra K F := f.toAlgebra
+    nativeProjectiveSpecializesInfinity (W.baseChange F) (baseChangePointHom F W A) ↔
+      nativeProjectiveSpecializesInfinity W A := by
+  let : Algebra K F := f.toAlgebra
+  rw [nativeProjectiveSpecializesInfinity_iff, nativeProjectiveSpecializesInfinity_iff]
+  cases A with
+  | zero =>
+    change nativeReducesInfinity (W.baseChange F) (baseChangePointHom F W 0) ↔
+      nativeReducesInfinity W 0
+    rw [map_zero]
+    rfl
+  | some x y ha =>
+    obtain ⟨ha', hφ⟩ := baseChangePointHom_some F W ha
+    rw [hφ]
+    calc
+      _ ↔ (1 < ‖f y‖ ∧ ‖f x‖ < ‖f y‖) := reduces_infinity_affine_iff
+      _ ↔ (1 < ‖y‖ ∧ ‖x‖ < ‖y‖) := by rw [hnorm x, hnorm y]
+      _ ↔ _ := reduces_infinity_affine_iff.symm
+
+/-- The formal parameter `z = -x / y` commutes with base change along a field homomorphism. -/
+theorem nativeZ_baseChangePointHom
+    {K F : Type*} [NontriviallyNormedField K] [DecidableEq K]
+    [NontriviallyNormedField F] [DecidableEq F]
+    (f : K →+* F) (W : WeierstrassCurve K) (A : W.toAffine.Point) :
+    letI : Algebra K F := f.toAlgebra
+    nativeZ (W.baseChange F) (baseChangePointHom F W A) = f (nativeZ W A) := by
+  let : Algebra K F := f.toAlgebra
+  cases A with
+  | zero =>
+    change nativeZ (W.baseChange F) (baseChangePointHom F W 0) = f (nativeZ W 0)
+    rw [map_zero]
+    exact (map_zero f).symm
+  | some x y ha =>
+    obtain ⟨ha', hφ⟩ := baseChangePointHom_some F W ha
+    rw [hφ]
+    change -(f x / f y) = f (-(x / y))
+    rw [map_neg, map_div₀]
+
 /-- The native formal disc over a field with an isometric embedding into an
 algebraically closed complete field of characteristic zero. -/
 theorem nativeFormalDisc_add_isometry_of_algClosed
@@ -379,12 +442,7 @@ theorem nativeFormalDisc_add_isometry_of_algClosed
     infer_instance
   let φ : W.toAffine.Point →+ V.toAffine.Point := baseChangePointHom F W
   let O := integers F
-  have lift_coeff (x : K) (hx : ‖x‖ ≤ 1) : ∃ r : O, algebraMap O F r = f x :=
-    ⟨⟨f x, mem_integers.mpr ((hnorm x).trans_le hx)⟩, rfl⟩
-  have hW := normIntegral_of_isIntegral W
-  have : V.IsIntegral O :=
-    isIntegral_of_exists_lift O (lift_coeff W.a₁ hW.norm_a₁) (lift_coeff W.a₂ hW.norm_a₂)
-      (lift_coeff W.a₃ hW.norm_a₃) (lift_coeff W.a₄ hW.norm_a₄) (lift_coeff W.a₆ hW.norm_a₆)
+  have : V.IsIntegral O := isIntegral_baseChange_of_isometry f hnorm W
   let V₀ := V.integralModel O
   have hV : V₀.map (algebraMap O F) = V := baseChange_integralModel_eq O V
   obtain ⟨X,Y,hQ,hU⟩ := exists_integral_smooth_affinePoint_of_algClosed V₀
@@ -397,33 +455,10 @@ theorem nativeFormalDisc_add_isometry_of_algClosed
   obtain ⟨useX,hu⟩ := hu
   have h := formalDisc_add_isometry_of_smoothAffine V X Y hn useX hu
   have hcompat (A : W.toAffine.Point) : nativeProjectiveSpecializesInfinity V (φ A) ↔
-      nativeProjectiveSpecializesInfinity W A := by
-    rw [nativeProjectiveSpecializesInfinity_iff, nativeProjectiveSpecializesInfinity_iff]
-    cases A with
-    | zero =>
-      change nativeReducesInfinity V (φ 0) ↔ nativeReducesInfinity W 0
-      rw [map_zero]
-      rfl
-    | some x y ha =>
-      obtain ⟨ha', hφ⟩ := baseChangePointHom_some F W ha
-      change φ (Affine.Point.some x y ha) = Affine.Point.some (f x) (f y) ha' at hφ
-      rw [hφ]
-      calc
-        _ ↔ (1 < ‖f y‖ ∧ ‖f x‖ < ‖f y‖) := reduces_infinity_affine_iff
-        _ ↔ (1 < ‖y‖ ∧ ‖x‖ < ‖y‖) := by rw [hnorm x, hnorm y]
-        _ ↔ _ := reduces_infinity_affine_iff.symm
-  have hparam (A : W.toAffine.Point) : nativeZ V (φ A) = f (nativeZ W A) := by
-    cases A with
-    | zero =>
-      change nativeZ V (φ 0) = f (nativeZ W 0)
-      rw [map_zero]
-      exact (map_zero f).symm
-    | some x y ha =>
-      obtain ⟨ha', hφ⟩ := baseChangePointHom_some F W ha
-      change φ (Affine.Point.some x y ha) = Affine.Point.some (f x) (f y) ha' at hφ
-      rw [hφ]
-      change -(f x / f y) = f (-(x / y))
-      rw [map_neg, map_div₀]
+      nativeProjectiveSpecializesInfinity W A :=
+    nativeProjectiveSpecializesInfinity_baseChange_iff f hnorm W A
+  have hparam (A : W.toAffine.Point) : nativeZ V (φ A) = f (nativeZ W A) :=
+    nativeZ_baseChangePointHom f W A
   refine ⟨?_, ?_, ?_⟩
   · intro A B hA hB
     apply (hcompat (A + B)).mp

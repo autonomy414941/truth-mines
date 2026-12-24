@@ -131,7 +131,7 @@ theorem integral_fourierChar_mul_int (k : ℤ) :
     rw [h2]
     simp
 
-private lemma coe_fourierChar_sum {ι : Type*} (s : Finset ι) (f : ι → ℝ) :
+lemma coe_fourierChar_sum {ι : Type*} (s : Finset ι) (f : ι → ℝ) :
     (𝐞 (∑ i ∈ s, f i) : ℂ) = ∏ i ∈ s, (𝐞 (f i) : ℂ) := by
   classical
   induction s using Finset.induction_on with
