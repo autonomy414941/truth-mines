@@ -33,14 +33,10 @@ abbrev Hyperspecial (n : ℕ) (v : FinPlace K) := finitePlaceIntegralSubgroup n 
 
 abbrev LocalHecke (n : ℕ) (v : FinPlace K) := NativeHecke ℂ (Hyperspecial n v)
 
-/-- Canonical uniformizer diagonal form of the local Cartan existence theorem. -/
-def HasUniformizerCartan (n : ℕ) (v : FinPlace K) : Prop :=
-  ∀ g : FinitePlaceGL n v, ∃ ell : AscendingWeight n, ∃ U V : Hyperspecial n v,
-    g = U.val * uniformizerDiagonal v ell.val * V.val
-
-/-- The existing ordered Cartan decomposition in uniformizer coordinates. -/
+/-- Ordered Cartan decomposition in coordinates of the chosen local uniformizer. -/
 theorem finitePlace_hasUniformizerCartan (n : ℕ) (v : FinPlace K) :
-    HasUniformizerCartan n v := by
+    ∀ g : FinitePlaceGL n v, ∃ ell : AscendingWeight n, ∃ U V : Hyperspecial n v,
+      g = U.val * uniformizerDiagonal v ell.val * V.val := by
   intro g
   obtain ⟨ell, hell, U, V, h⟩ :=
     normalizedCoordinates_of_orderedCartan v g (finitePlace_cartan n v g)

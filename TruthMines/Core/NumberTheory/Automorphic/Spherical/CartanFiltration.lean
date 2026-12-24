@@ -6,7 +6,7 @@ public import TruthMines.Core.NumberTheory.Automorphic.Minuscule.IntegralMatrix
 public import TruthMines.Core.LinearAlgebra.GeneralLinear.Basic
 public import TruthMines.Core.NumberTheory.Arith.Place.RelativeLemmas
 
-import TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.GLMeasureBridge
+import TruthMines.Core.NumberTheory.Automorphic.LocalIntegralDeterminant
 
 /-!
 # Determinantal dominance for finite-place Cartan classes
@@ -307,11 +307,6 @@ theorem normalizedCoordinates_of_orderedCartan (v : FinPlace K) (g : FinitePlace
   change g = a * uniformizerDiagonal v ell * (u.val*b)
   rw [hg,hu]
   simp only [mul_assoc]
-
-
-
-
-
 
 end
 

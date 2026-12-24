@@ -9,7 +9,10 @@ public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 # The compact-open Hecke algebra from the genuine coset representation
 
 Finite support on the true quotient realizes convolution without a choice
-of Haar normalization beyond assigning the subgroup volume one.
+of Haar normalization beyond assigning the subgroup volume one. The pinned
+Mathlib Hecke ring supplies a coset module, not the multiplication needed here.
+Here multiplication is composition (opposite order) on actual equivariant
+endomorphisms, and yields the fixed-space action and finite convolution.
 -/
 
 @[expose] public section
@@ -599,13 +602,6 @@ theorem doubleCosetProduct_count_pos [Nontrivial R] (H : Subgroup G) (a b : G)
   have hc : c ∈ P := Finset.mem_filter.mpr
     ⟨(hA.mem_toFinset).mpr ⟨a,DoubleCoset.mem_doubleCoset_self H H a,rfl⟩, hIdx⟩
   exact ⟨P.card,Finset.card_pos.mpr ⟨c,hc⟩,doubleCosetProduct_count H a b hA hB _⟩
-
-
-
-
-
-
-
 
 end
 

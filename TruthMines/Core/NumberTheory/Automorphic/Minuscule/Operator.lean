@@ -34,20 +34,6 @@ theorem sphericalAction_eq_of_coset_eq (v : Arith.FinPlace K)
   subgroupAction_eq_of_coset_eq (G := FinitePlaceGL n v) (V := V)
     (finitePlaceIntegralSubgroup n v) ρ w h
 
-/-- Left multiplication by an integral element preserves the spherical support. -/
-theorem sphericalCosetSupport_smul_mem (v : Arith.FinPlace K) (a : FinitePlaceGL n v)
-    (k : finitePlaceIntegralSubgroup n v) {c : FinitePlaceGL n v ⧸ finitePlaceIntegralSubgroup n v}
-    (hc : c ∈ sphericalCosetSupport v a) : k.val • c ∈ sphericalCosetSupport v a :=
-  doubleCosetSupport_smul_mem (finitePlaceIntegralSubgroup n v) a k hc
-
-/-- Summing the true coset representatives preserves the hyperspecial fixed space. -/
-theorem sphericalHeckeSum_mem_invariants (v : Arith.FinPlace K) (a : FinitePlaceGL n v)
-    (ρ : Representation ℂ (FinitePlaceGL n v) V) (w : sphericalInvariants v ρ) :
-    (∑ c ∈ (sphericalCosetSupport_finite v a).toFinset, ρ (Quotient.out c) w.val) ∈
-      sphericalInvariants v ρ :=
-  doubleCosetSum_mem_invariants (V := V) (finitePlaceIntegralSubgroup n v) a
-    (sphericalCosetSupport_finite v a) ρ w
-
 /-- The unnormalized spherical double-coset operator, with the integer
 subgroup of volume one. -/
 def sphericalHeckeOperator (v : Arith.FinPlace K) (a : FinitePlaceGL n v)

@@ -34,13 +34,15 @@ theorem satakeNormalizationUnit_val (v : FinPlace K) (i : Fin n) :
       (residueCardSqrt v : ℂ) ^ ((n-i.val)*((n+1)-(n-i.val))) := by
   simp [satakeNormalizationUnit]
 
-def normalizedSatake (v : FinPlace K) :
+/-- The normalized spherical isomorphism in every positive rank and finite place. -/
+def finitePlaceNormalizedSatake (n : ℕ) (v : FinPlace K) :
     LocalHecke (n+1) v ≃ₐ[ℂ] SymmetricLaurent (n+1) :=
   (minusculePresentation v).symm.trans
     ((exponentScale (satakeNormalizationUnit v)).trans (exponentSymmetricLaurentEquiv n))
 
-theorem normalizedSatake_central (v : FinPlace K) (m : ℤ) :
-    normalizedSatake v (cartanOperator v (constantCartanWeight (n+1) m)) =
+/-- Central uniformizer classes give determinant powers. -/
+theorem finitePlaceNormalizedSatake_central (n : ℕ) (v : FinPlace K) (m : ℤ) :
+    finitePlaceNormalizedSatake n v (cartanOperator v (constantCartanWeight (n+1) m)) =
       uniformLaurent (n+1) m := by
   change exponentSymmetricLaurentEquiv n
     (exponentScale (satakeNormalizationUnit v) ((minusculePresentation v).symm
@@ -48,9 +50,10 @@ theorem normalizedSatake_central (v : FinPlace K) (m : ℤ) :
   rw [← minusculePresentation_central,AlgEquiv.symm_apply_apply,exponentScale_central]
   exact exponentToSymmetricLaurent_central n m
 
-theorem normalizedSatake_noncentral (v : FinPlace K)
+/-- Elementary minuscule classes give residue-normalized elementary symmetric polynomials. -/
+theorem finitePlaceNormalizedSatake_minuscule (n : ℕ) (v : FinPlace K)
     (i : Fin n) :
-    normalizedSatake v (cartanOperator v (jumpCartanWeight i)) =
+    finitePlaceNormalizedSatake n v (cartanOperator v (jumpCartanWeight i)) =
       (satakeNormalizationUnit v i : ℂ) • elementaryLaurent (n+1) (n-i.val) := by
   change exponentSymmetricLaurentEquiv n
     (exponentScale (satakeNormalizationUnit v) ((minusculePresentation v).symm

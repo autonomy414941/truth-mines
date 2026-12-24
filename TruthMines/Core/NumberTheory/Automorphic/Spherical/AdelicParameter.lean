@@ -22,9 +22,10 @@ variable {K E : Type*} [Field K] [NumberField K] [NormedAddCommGroup E]
   [InnerProductSpace ℂ E] {n : ℕ}
 
 /-- The native unordered parameter produces the true action of every local
-spherical convolution operator on the entire single-place fixed space. -/
+spherical convolution operator on the entire **nonzero** single-place fixed space. -/
 def IsAdelicSatakeParameter (ρ : AdelicGL (n+1) K →* (E →L[ℂ] E))
     (v : FinPlace K) (a : SatakeParameter (n+1)) : Prop :=
+    Nontrivial (hilbertFixed (ρ.comp (placeGLEmbed (n+1) (.fin v))) (Hyperspecial (n+1) v)) ∧
     ∀ t, fixedAction (Hyperspecial (n+1) v)
       (underlyingRepresentation (ρ.comp (placeGLEmbed (n+1) (.fin v)))) t =
       algebraMap ℂ (Module.End ℂ (hilbertFixed (ρ.comp (placeGLEmbed (n+1) (.fin v)))
@@ -42,7 +43,7 @@ theorem IsAdelicSatakeParameter.minuscule_eulerCoefficient
         (Hyperspecial (n+1) v))) ((satakeNormalizationUnit v i : ℂ) *
           ((-1 : ℂ) ^ (n - i.val) * a.eulerPolynomial.coeff (n - i.val))) := by
   obtain ⟨α,rfl⟩ := exists_inducing_values (n+1) a
-  rw [ha, finitePlaceNormalizedSatake_minuscule, parameterCharacter_ofInducingValues,
+  rw [ha.2, finitePlaceNormalizedSatake_minuscule, parameterCharacter_ofInducingValues,
     map_smul, evaluateSymmetricLaurent_elementary]
   rfl
 
@@ -57,7 +58,7 @@ theorem IsAdelicSatakeParameter.central_eulerCoefficient
       algebraMap ℂ (Module.End ℂ (hilbertFixed (ρ.comp (placeGLEmbed (n+1) (.fin v)))
         (Hyperspecial (n+1) v))) ((-1 : ℂ) ^ (n+1) * a.eulerPolynomial.coeff (n+1)) := by
   obtain ⟨α,rfl⟩ := exists_inducing_values (n+1) a
-  rw [ha, finitePlaceNormalizedSatake_central, ← elementaryLaurent_top,
+  rw [ha.2, finitePlaceNormalizedSatake_central, ← elementaryLaurent_top,
     parameterCharacter_ofInducingValues, evaluateSymmetricLaurent_elementary]
   rfl
 
@@ -78,11 +79,11 @@ theorem existsUnique_adelicSatakeParameter (ρ : AdelicGL (n+1) K →* (E →L[�
   let ψ := χ.comp e.symm.toAlgHom
   let a := (parameterCharacterEquiv n).symm ψ
   have ha : parameterCharacter a = ψ := (parameterCharacterEquiv n).apply_symm_apply ψ
-  refine ⟨a, fun t => ?_, ?_⟩
+  refine ⟨a, ⟨inferInstance, fun t => ?_⟩, ?_⟩
   · rw [ha]
     simpa only [ψ, AlgHom.comp_apply, AlgEquiv.coe_toAlgHom, e, AlgEquiv.symm_apply_apply] using hχ t
   · intro b hb
-    have he : (parameterCharacter b).comp e.toAlgHom = χ := hUnique _ hb
+    have he : (parameterCharacter b).comp e.toAlgHom = χ := hUnique _ hb.2
     apply (parameterCharacterEquiv n).injective
     change parameterCharacter b = parameterCharacter a
     rw [ha]
@@ -90,5 +91,48 @@ theorem existsUnique_adelicSatakeParameter (ρ : AdelicGL (n+1) K →* (E →L[�
     intro f
     simpa only [ψ, AlgHom.comp_apply, AlgEquiv.coe_toAlgHom, AlgEquiv.apply_symm_apply] using
       DFunLike.congr_fun he (e.symm f)
+
+/-- Calibration without any irreducibility or continuity assumptions to supply:
+the trivial complex Hilbert representation at every finite place has a unique
+parameter, and its value on each true double coset is the number of right cosets. -/
+theorem existsUnique_trivialAdelicSatakeParameter (n : ℕ) (v : FinPlace K) :
+    ∃! a : SatakeParameter (n+1), IsAdelicSatakeParameter
+      (1 : AdelicGL (n+1) K →* (ℂ →L[ℂ] ℂ)) v a ∧
+      ∀ g : FinitePlaceGL (n+1) v,
+        parameterCharacter a (finitePlaceNormalizedSatake n v
+          (trueDoubleCoset ℂ (Hyperspecial (n+1) v) g (sphericalCosetSupport_finite v g))) =
+          ((sphericalCosetSupport_finite v g).toFinset.card : ℂ) := by
+  classical
+  let ρ : AdelicGL (n+1) K →* (ℂ →L[ℂ] ℂ) := 1
+  let j := placeGLEmbed (n+1) (.fin v)
+  let H := Hyperspecial (n+1) v
+  let W := hilbertFixed (ρ.comp j) H
+  let w : W := ⟨1, fun _ => rfl⟩
+  let : Nontrivial W := ⟨⟨w, 0, fun hw => one_ne_zero (congrArg Subtype.val hw)⟩⟩
+  have hu (g : AdelicGL (n+1) K) : (ρ g).adjoint = ρ g⁻¹ := by
+    exact ContinuousLinearMap.adjoint_one
+  have hirr (x : ℂ) (hx : x ≠ 0) :
+      (Submodule.span ℂ (Set.range fun g : AdelicGL (n+1) K => ρ g x)).topologicalClosure = ⊤ := by
+    apply top_unique
+    intro y _
+    apply Submodule.le_topologicalClosure
+    have h : x ∈ Submodule.span ℂ (Set.range fun g : AdelicGL (n+1) K => ρ g x) :=
+      Submodule.subset_span ⟨1,rfl⟩
+    simpa [smul_eq_mul, div_mul_cancel₀ _ hx] using Submodule.smul_mem _ (y / x) h
+  obtain ⟨a, ha, unique⟩ := existsUnique_adelicSatakeParameter ρ hu hirr v
+  refine ⟨a, ⟨ha, fun g => ?_⟩, fun b hb => unique b hb.1⟩
+  let F := sphericalCosetSupport_finite v g
+  let t := trueDoubleCoset ℂ H g F
+  have h := DFunLike.congr_fun (ha.2 t) w
+  change fixedAction H (underlyingRepresentation (ρ.comp j)) t w =
+    (parameterCharacter a (finitePlaceNormalizedSatake n v t)) • w at h
+  rw [show fixedAction H (underlyingRepresentation (ρ.comp j)) t w =
+    doubleCosetOperator H g F (underlyingRepresentation (ρ.comp j)) w from
+      trueDoubleCoset_acts H g F _ w] at h
+  have hv := congrArg Subtype.val h
+  change (∑ c ∈ F.toFinset, (1 : ℂ)) =
+    parameterCharacter a (finitePlaceNormalizedSatake n v t) * 1 at hv
+  simpa using hv.symm
+
 
 end TruthMines.Core.NumberTheory.Automorphic.Spherical

@@ -159,7 +159,7 @@ full normalized isomorphism below; it does not prove global multiplicity one.
 
 ## Normalized spherical Satake isomorphism
 
-[Spherical/Satake.lean](Spherical/Satake.lean) gives
+[Spherical/NormalizedSatake.lean](Spherical/NormalizedSatake.lean) gives
 `Spherical.finitePlaceNormalizedSatake`: for every positive rank and every
 finite place of a number field, the complex spherical Hecke algebra for
 the actual standard integral subgroup is isomorphic to the algebra of
@@ -171,7 +171,8 @@ hypothesis is required from callers: the proof applies the existing
 sum with the existing minuscule operators. The opposite endomorphism
 algebra of Mathlib's coset representation realizes finite convolution;
 evaluation at the identity coset gives finitely supported coefficients on
-true double cosets. Valuations of the exterior minors bound the Cartan labels of
+true double cosets. The pinned Mathlib `HeckeRing` supplies the coset module,
+not a convolution algebra. Valuations of the exterior minors bound the Cartan labels of
 products; their top coefficient is a nonzero coset count. Induction in
 the dominance filtration then identifies monomials of the minuscule
 operators and the invertible central operator with a triangular basis.
@@ -180,7 +181,7 @@ A minuscule operator of degree `r` maps to `(√q)^(r(n-r)) e_r`; the
 central uniformizer class maps to the product of the torus variables.
 This is the normalization of
 [Gross, Proposition 3.6 and (3.14)](https://people.math.harvard.edu/~gross/preprints/sat.pdf).
-The theorem `finitePlaceNormalizedSatake_eigenvalue` identifies evaluation
+[Spherical/Satake.lean](Spherical/Satake.lean)'s `finitePlaceNormalizedSatake_eigenvalue` identifies evaluation
 of the transform at the existing unramified inducing values with the
 action of **every** convolution operator on the normalized
 principal-series fixed line, not just the minuscule generators. This is
@@ -195,6 +196,10 @@ nonzero hyperspecial-fixed space has a unique unordered Core
 the eigenvalue of **every** spherical Hecke operator on the **entire**
 fixed space. The minuscule and determinant double cosets give every signed
 coefficient of its Euler polynomial, including the leading coefficient.
+The predicate explicitly requires a nonzero fixed space. As a calibration,
+`existsUnique_trivialAdelicSatakeParameter` proves in every rank that the
+trivial representation on the complex line satisfies the hypotheses and
+that every true double-coset eigenvalue is its right-coset count.
 The **local** character-to-parameter correspondence is
 [Gross, §6, (6.1)–(6.3)](https://people.math.harvard.edu/~gross/preprints/sat.pdf#page=11);
 the adelic assertion follows separately by the direct argument below.
