@@ -61,7 +61,6 @@ theorem norm_sum_character_mul_vonMangoldt_sub_le {N : ℕ} [NeZero N] (χ : Dir
     rw [hδdef]; exact one_div_le_one_div_of_le two_pos (by linarith)
   let a : ℕ → ℂ := fun n => χ n * (ArithmeticFunction.vonMangoldt n : ℂ)
   let ε : ℂ := if χ = 1 then 1 else 0
-  have hε : ‖ε‖ ≤ 1 := by simp only [ε]; split_ifs <;> simp
   have ha0 : a 0 = 0 := by simp [a]
   have hsum : LSeriesSummable a 2 := LSeriesSummable_twist_vonMangoldt χ (by norm_num)
   have hdiff :
@@ -79,15 +78,6 @@ theorem norm_sum_character_mul_vonMangoldt_sub_le {N : ℕ} [NeZero N] (χ : Dir
     have h1 : Real.log (x + h) ≤ Real.log (2 * x) := Real.log_le_log (by positivity) (by linarith)
     rw [Real.log_mul two_ne_zero hx0.ne'] at h1
     linarith [Real.log_two_lt_d9]
-  have hstep := norm_tsum_step_sub_le (a := a) ha0 hx (by linarith : 0 < h) fun n hn => by
-    rcases Nat.eq_zero_or_pos n with rfl | hn0
-    · rw [ha0, norm_zero]; exact Real.log_nonneg (by linarith)
-    · simp only [a]
-      rw [norm_mul, norm_real, Real.norm_of_nonneg ArithmeticFunction.vonMangoldt_nonneg]
-      calc _ ≤ 1 * ArithmeticFunction.vonMangoldt n :=
-            mul_le_mul_of_nonneg_right (χ.norm_le_one _) ArithmeticFunction.vonMangoldt_nonneg
-        _ ≤ Real.log n := by rw [one_mul]; exact ArithmeticFunction.vonMangoldt_le_log
-        _ ≤ Real.log (x + h) := Real.log_le_log (by exact_mod_cast hn0) hn
   -- the size of the main error term
   have hpow : (2 * x) ^ (1 / 2 + δ) * (4 * x) ^ (2 * δ) ≤ 12 * h := by
     have h1 : (2 * x) ^ (1 / 2 + δ) = √2 * h * Real.exp (Real.log (2 * x) * δ) := by
@@ -126,40 +116,17 @@ theorem norm_sum_character_mul_vonMangoldt_sub_le {N : ℕ} [NeZero N] (χ : Dir
           (60 / δ ^ 2 * (1 + Real.log N + 3 / δ) / δ) := by ring
       _ ≤ 3 * h * (12 * h) * (3360 * ℓ ^ 4) := by gcongr
       _ = _ := by ring
-  have hpole : ‖ε * (((x + h - 1) ^ 2 - (x - 1) ^ 2) / 2 : ℝ) - h * (ε * x)‖ ≤ h * h := by
-    have h1 : ε * (((x + h - 1) ^ 2 - (x - 1) ^ 2) / 2 : ℝ) - h * (ε * x) =
-        ε * ((h * (h / 2 - 1) : ℝ) : ℂ) := by push_cast; ring
-    rw [h1, norm_mul, norm_real, Real.norm_eq_abs, abs_mul, abs_of_nonneg (by linarith : 0 ≤ h)]
-    have h2 : |h / 2 - 1| ≤ h := abs_le.mpr ⟨by linarith, by linarith⟩
-    calc _ ≤ 1 * (h * h) := by gcongr
-      _ = _ := one_mul _
-  have hεx : (if χ = 1 then (x : ℂ) else 0) = ε * x := by simp only [ε]; split_ifs <;> simp
-  rw [hεx]
-  have hfinal : h * ‖∑ n ∈ Ioc 0 ⌊x⌋₊, a n - ε * x‖ ≤ h * (130000 * h * ℓ ^ 4) := by
-    have h1 : (h : ℂ) * (∑ n ∈ Ioc 0 ⌊x⌋₊, a n - ε * x) =
-        (∑' n : ℕ, a n * ((max (x + h - n) 0 - max (x - n) 0 : ℝ) : ℂ) -
-          ε * (((x + h - 1) ^ 2 - (x - 1) ^ 2) / 2 : ℝ)) -
-        (∑' n : ℕ, a n * ((max (x + h - n) 0 - max (x - n) 0 : ℝ) : ℂ) -
-          h * ∑ n ∈ Ioc 0 ⌊x⌋₊, a n) +
-        (ε * (((x + h - 1) ^ 2 - (x - 1) ^ 2) / 2 : ℝ) - h * (ε * x)) := by ring
-    have h2 : h * ‖∑ n ∈ Ioc 0 ⌊x⌋₊, a n - ε * x‖ =
-        ‖(h : ℂ) * (∑ n ∈ Ioc 0 ⌊x⌋₊, a n - ε * x)‖ := by
-      rw [norm_mul, norm_real, Real.norm_of_nonneg (by linarith)]
-    have h3 : (h + 1) * Real.log (x + h) ≤ 2 * h * ℓ :=
-      mul_le_mul (by linarith) hlog2x (Real.log_nonneg (by linarith)) (by linarith)
-    have h4 : ℓ ≤ ℓ ^ 4 := le_self_pow₀ hℓ1 (by norm_num)
-    have h5 : 1 ≤ ℓ ^ 4 := one_le_pow₀ hℓ1
-    rw [h2, h1]
-    calc _ ≤ h * (120960 * h * ℓ ^ 4) + h * (2 * h * ℓ) + h * h :=
-          (norm_add_le _ _).trans (add_le_add ((norm_sub_le _ _).trans
-            (add_le_add (hmain.trans hmain') (hstep.trans (by gcongr)))) hpole)
-      _ ≤ h * (120960 * h * ℓ ^ 4) + h * (2 * h * ℓ ^ 4) + h * (h * ℓ ^ 4) := by
-          gcongr
-          exact le_mul_of_one_le_right (by linarith) h5
-      _ ≤ h * (130000 * h * ℓ ^ 4) := by
-          have : 0 ≤ h * (h * ℓ ^ 4) := by positivity
-          nlinarith
-  exact le_of_mul_le_mul_left hfinal (by linarith)
+  have hcombined := norm_character_sum_sub_le_of_smoothed_bound χ hx hh1 (hmain.trans hmain')
+  calc _ ≤ 120960 * h * ℓ^4 + (h+1)*Real.log (x+h)+h := hcombined
+    _ ≤ 120960 * h * ℓ^4 + 2*h*ℓ + h := by
+      have hrem : (h+1)*Real.log (x+h) ≤ 2*h*ℓ :=
+        mul_le_mul (by linarith) hlog2x (Real.log_nonneg (by linarith)) (by linarith)
+      simpa only [add_assoc] using (add_le_add (le_refl (120960*h*ℓ^4)) (add_le_add hrem (le_refl h)))
+    _ ≤ 130000 * h * ℓ^4 := by
+      have h4 : ℓ ≤ ℓ^4 := le_self_pow₀ hℓ1 (by norm_num)
+      have h5 : 1 ≤ ℓ^4 := one_le_pow₀ hℓ1
+      nlinarith [mul_le_mul_of_nonneg_left h4 (show 0 ≤ h by linarith),
+        mul_le_mul_of_nonneg_left h5 (show 0 ≤ h by linarith)]
 
 /-- **The prime number theorem in arithmetic progressions with a square-root error term.** Uniformly
 in the modulus `N ≥ 1`, the class `a` coprime to `N` and `x ≥ 1`,

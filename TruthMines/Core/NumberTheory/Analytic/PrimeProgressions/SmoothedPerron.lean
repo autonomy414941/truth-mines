@@ -18,6 +18,13 @@ For coefficients `a n` whose Dirichlet series is `D s + ε / (s - 1)`, the diffe
 the line of integration moves to `Re s = 1 / 2 + δ`, and `norm_tsum_smoothed_sub_le` bounds the
 result explicitly.
 
+The finite-height version `norm_tsum_smoothed_sub_le_finite` first moves
+to a line in the right strip and then moves only the bounded vertical
+segment across a zero-free rectangle. Its explicit three error terms
+bound the left line, the tail remaining on the right line, and the two
+horizontal edges. This requires no infinite zero-free strip to the left
+of the right line.
+
 Nothing here is specific to `L`-functions. The kernel identity comes from Mathlib's Mellin inversion
 theorem and Beta integral, and the change of contour from Cauchy's theorem on rectangles.
 

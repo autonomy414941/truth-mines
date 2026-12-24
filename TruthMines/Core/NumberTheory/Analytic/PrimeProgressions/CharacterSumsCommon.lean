@@ -125,4 +125,53 @@ theorem abs_sum_residueClass_sub_le_of_character_bound {N : ℕ} [NeZero N]
         rw [sum_const, card_univ, nsmul_eq_mul, ← Nat.card_eq_fintype_card,
           DirichletCharacter.card_eq_totient_of_hasEnoughRootsOfUnity]
 
+/-- A smoothed von Mangoldt bound transfers to the actual twisted prime
+sum, with the explicit loss from removing the smoothing and subtracting
+the principal pole contribution. No zero-location input is required. -/
+theorem norm_character_sum_sub_le_of_smoothed_bound {N : ℕ} [NeZero N]
+    (χ : DirichletCharacter ℂ N) {x h E : ℝ} (hx : 1 ≤ x) (hh1 : 1 ≤ h)
+    (hmain : ‖∑' n : ℕ, (χ n * (ArithmeticFunction.vonMangoldt n : ℂ)) *
+        ((max (x+h-n) 0 - max (x-n) 0 : ℝ):ℂ) -
+      (if χ=1 then 1 else 0) * (((x+h-1)^2-(x-1)^2)/2:ℝ)‖ ≤ h*E) :
+    ‖∑ n ∈ Ioc 0 ⌊x⌋₊, χ n * (ArithmeticFunction.vonMangoldt n : ℂ) -
+      (if χ=1 then (x:ℂ) else 0)‖ ≤ E+(h+1)*Real.log (x+h)+h := by
+  let a : ℕ → ℂ := fun n => χ n * (ArithmeticFunction.vonMangoldt n : ℂ)
+  let ε : ℂ := if χ=1 then 1 else 0
+  have hε : ‖ε‖ ≤ 1 := by simp only [ε]; split_ifs <;> simp
+  have ha0 : a 0 = 0 := by simp [a]
+  have hstep := norm_tsum_step_sub_le (a := a) ha0 hx (by linarith : 0 < h) fun n hn => by
+    rcases Nat.eq_zero_or_pos n with rfl | hn0
+    · rw [ha0, norm_zero]; exact Real.log_nonneg (by linarith)
+    · simp only [a]
+      rw [norm_mul, norm_real, Real.norm_of_nonneg ArithmeticFunction.vonMangoldt_nonneg]
+      calc _ ≤ 1 * ArithmeticFunction.vonMangoldt n :=
+            mul_le_mul_of_nonneg_right (χ.norm_le_one _) ArithmeticFunction.vonMangoldt_nonneg
+        _ ≤ Real.log n := by rw [one_mul]; exact ArithmeticFunction.vonMangoldt_le_log
+        _ ≤ Real.log (x + h) := Real.log_le_log (by exact_mod_cast hn0) hn
+  have hpole : ‖ε * (((x + h - 1) ^ 2 - (x - 1) ^ 2) / 2 : ℝ) - h * (ε * x)‖ ≤ h * h := by
+    have h1 : ε * (((x + h - 1) ^ 2 - (x - 1) ^ 2) / 2 : ℝ) - h * (ε * x) =
+        ε * ((h * (h / 2 - 1) : ℝ) : ℂ) := by push_cast; ring
+    rw [h1, norm_mul, norm_real, Real.norm_eq_abs, abs_mul, abs_of_nonneg (by linarith : 0 ≤ h)]
+    have h2 : |h / 2 - 1| ≤ h := abs_le.mpr ⟨by linarith, by linarith⟩
+    calc _ ≤ 1 * (h * h) := by gcongr
+      _ = _ := one_mul _
+  have hεx : (if χ = 1 then (x : ℂ) else 0) = ε * x := by simp only [ε]; split_ifs <;> simp
+  rw [hεx]
+  have hfinal : h * ‖∑ n ∈ Ioc 0 ⌊x⌋₊, a n - ε * x‖ ≤ h * (E+(h+1)*Real.log (x+h)+h) := by
+    have h1 : (h : ℂ) * (∑ n ∈ Ioc 0 ⌊x⌋₊, a n - ε * x) =
+        (∑' n : ℕ, a n * ((max (x + h - n) 0 - max (x - n) 0 : ℝ) : ℂ) -
+          ε * (((x + h - 1) ^ 2 - (x - 1) ^ 2) / 2 : ℝ)) -
+        (∑' n : ℕ, a n * ((max (x + h - n) 0 - max (x - n) 0 : ℝ) : ℂ) -
+          h * ∑ n ∈ Ioc 0 ⌊x⌋₊, a n) +
+        (ε * (((x + h - 1) ^ 2 - (x - 1) ^ 2) / 2 : ℝ) - h * (ε * x)) := by ring
+    have h2 : h * ‖∑ n ∈ Ioc 0 ⌊x⌋₊, a n - ε * x‖ =
+        ‖(h : ℂ) * (∑ n ∈ Ioc 0 ⌊x⌋₊, a n - ε * x)‖ := by
+      rw [norm_mul, norm_real, Real.norm_of_nonneg (by linarith)]
+    rw [h2,h1]
+    calc _ ≤ h*E+h*((h+1)*Real.log (x+h))+h*h :=
+          (norm_add_le _ _).trans (add_le_add ((norm_sub_le _ _).trans
+            (add_le_add hmain hstep)) hpole)
+      _ = _ := by ring
+  exact le_of_mul_le_mul_left hfinal (by linarith)
+
 end TruthMines.Core.NumberTheory.Analytic
