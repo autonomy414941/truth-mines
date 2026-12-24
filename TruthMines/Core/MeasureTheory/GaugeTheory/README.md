@@ -841,3 +841,13 @@ four-dimensional periodic SU(2) Wilson odd electric sector exponentially in
 normal area, with an explicit strong-coupling strip and transverse prefactor.
 It also gives a macroscopic area bound for single contractible rectangles
 using the static-charge comparison. No weak-coupling result is assumed or claimed.
+
+### Ginibre center-vortex domination
+
+[The all-coupling comparison package](Ginibre/README.md) uses the finite
+two-replica signed-coupling inequality and the actual SU(2) center-link
+changes of variables to bound the physical vortex free energy by its
+ferromagnetic Z2 gauge counterpart. It includes arbitrary real adjoint
+coupling and directly uses the existing center-vortex observables.
+The same finite comparison also dominates all normalized Wilson link-word
+expectations by their Z2 counterparts.
