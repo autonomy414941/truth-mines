@@ -178,7 +178,8 @@ theorem fullCenterAutomorphicMeasure_smul (hn : 0 < n) (μ : Measure (normOneGL 
     (g : AdelicGL n K) :
     (fullCenterAutomorphicMeasure hn μ).map (g • ·) = fullCenterAutomorphicMeasure hn μ := by
   let g₁ := normOneProjection hn g
-  have he : (g • ·) ∘ normOneToFullCenter hn = normOneToFullCenter hn ∘ (g₁ • ·) := by
+  have he : (fun y : fullCenterQuotient n K => g • y) ∘ normOneToFullCenter hn =
+      normOneToFullCenter hn ∘ (fun x : normOneAutomorphicQuotient n K => g₁ • x) := by
     funext q
     obtain ⟨x,rfl⟩ := inverseCoset_surj (rationalNormOneGL n K).range q
     have h := normOneToFullCenter_projection hn (x.val * g⁻¹)
@@ -191,7 +192,7 @@ theorem fullCenterAutomorphicMeasure_smul (hn : 0 < n) (μ : Measure (normOneGL 
 
 instance fullCenterAutomorphicMeasure_invariant (hn : 0 < n) (μ : Measure (normOneGL n K)) [μ.IsHaarMeasure] :
     SMulInvariantMeasure (AdelicGL n K) (fullCenterQuotient n K) (fullCenterAutomorphicMeasure hn μ) :=
-  ⟨fun g _ h => measure_preimage_of_map_eq_self (fullCenterAutomorphicMeasure_smul hn μ g)
+  ⟨fun g _ h => Measure.measure_preimage_of_map_eq_self (fullCenterAutomorphicMeasure_smul hn μ g)
     (measurable_const_smul g).aemeasurable h.nullMeasurableSet⟩
 
 private theorem isOpenMap_normOneToFullCenter (hn : 0 < n) :
@@ -217,7 +218,7 @@ instance fullCenterAutomorphicMeasure_locallyFinite (hn : 0 < n) (μ : Measure (
   let U := p '' interior C
   have ho : IsOpen U := isOpenMap_normOneToFullCenter hn _ isOpen_interior
   have hm : MeasurableSet U := by
-    change MeasurableSet (QuotientGroup.mk (N := rationalFullCenter n K) ⁻¹' U)
+    change MeasurableSet (QuotientGroup.mk (s := rationalFullCenter n K) ⁻¹' U)
     exact (ho.preimage QuotientGroup.continuous_mk).measurableSet
   have hy : inverseCoset (rationalFullCenter n K) g ∈ U := hx ▸ mem_image_of_mem p (mem_interior_iff_mem_nhds.mpr hxC)
   refine ⟨U,ho.mem_nhds hy,?_⟩

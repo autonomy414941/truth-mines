@@ -15,7 +15,11 @@ This is a theorem about the global integral, not an Euler factorization.
   In particular a common central character need not have finite order.
   [CentralDisintegration](CentralDisintegration.lean) normalizes the
   norm-one idele class fiber to have Haar probability one and proves the
-  disintegration; it does not identify the two quotient spaces.
+  disintegration. The measure on the full-center quotient is locally finite
+  and invariant under translation by every adelic general linear matrix.
+  The two quotient spaces are not identified. The compact fiber uses the
+  [arithmetic norm-one idele class theorem](../../../Arith/NormOneIdeleClass.lean),
+  also used by the toric compactification.
 * [PairingContinuation](PairingContinuation.lean) proves meromorphic
   continuation, entire continuation for nontrivial finite-order character,
   and the inverse-transpose/Fourier functional equation. The analytic input
@@ -39,10 +43,12 @@ This is a theorem about the global integral, not an Euler factorization.
 * [UnitaryTwist](UnitaryTwist.lean) also permits any real imaginary-norm
   parameter. It identifies the twist with the actual shifted Mellin kernel.
   Its poles are characterized at every spectral parameter by the two translated boundary points, the Petersson form and the two test values. This does not recover an arbitrarily assigned central character from the norm-one restriction.
-* [CuspPoleCriterion](CuspPoleCriterion.lean) shows that a pole for vectors
-  in actual irreducible cuspidal constituents forces unitary equivalence
-  intertwining the adelic action. The converse is not asserted for arbitrary
-  pairs of vectors: two vectors in one constituent can be orthogonal.
+* [CuspPoleCriterion](CuspPoleCriterion.lean) gives a conditional corollary
+  for rapidly decreasing vectors of two irreducible constituents in the same
+  split-central realization: a pole of the **integral** gives a nonzero inner
+  product, and Schur then gives a unitary intertwiner. Neither equality of
+  independently chosen split characters nor the converse is inferred.
+  Two vectors in one irreducible constituent can be orthogonal.
 
 The compact-vector averaging is expressed separately from the analytic
 kernel. Full global Whittaker unfolding (§4.5), Euler products, general
