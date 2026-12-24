@@ -125,9 +125,8 @@ def positiveRealCutoffs (k : ℕ) : Set (Fin k → ℝ) := {s | ∀ i, 0<s i}
 
 def smallCutoffCube (k : ℕ) : Set (Fin k → ℝ) := {s | ∀ i, s i ∈ Ioc (0:ℝ) (1/2)}
 
-def iteratedTimeTests {k : ℕ} (K : Regulator k E) (f : 𝓢(E,ℂ)) : ℕ → 𝓢(E,ℂ)
-  | 0 => f
-  | j+1 => timeGradient (K.lift (fun _ => 1)) (iteratedTimeTests K f j)
+abbrev iteratedTimeTests {k : ℕ} (K : Regulator k E) (f : 𝓢(E,ℂ)) (j : ℕ) : 𝓢(E,ℂ) :=
+  LineDeriv.iteratedLineDerivOpCLM ℂ 𝓢(E,ℂ) (fun _ : Fin j => K.lift (fun _ => 1)) f
 
 private def commonRay {k : ℕ} (K : Regulator k E) (s : Fin k → ℝ) (f : 𝓢(E,ℂ)) (t : ℝ) :=
   testedPair K f (rayCutoff (realVectorCutoff s) (fun _ => 1) (t:ℂ))
@@ -170,7 +169,9 @@ private theorem commonRay_iteratedDeriv {k : ℕ} (K : Regulator k E) (s : Fin k
       filter_upwards [Ioi_mem_nhds ht] with v hv
       exact (ih v hv).symm
     have h := ((commonRay_deriv K s hs (iteratedTimeTests K f j) ht).const_mul (I^j)).congr_of_eventuallyEq hN.symm
-    simpa only [iteratedDeriv_succ,iteratedTimeTests,pow_succ,mul_assoc] using h.deriv
+    have hj : iteratedTimeTests K f (j+1) =
+        timeGradient (K.lift (fun _ => 1)) (iteratedTimeTests K f j) := rfl
+    simpa only [iteratedDeriv_succ,hj,pow_succ,mul_assoc] using h.deriv
 
 def cutoffCoefficient {k : ℕ} (K : Regulator k E) : ℝ :=
   K.coefficient * 3^K.timeOrder * (1+(k:ℝ))^K.timeOrder
@@ -300,14 +301,10 @@ theorem cube_uniform_bound {k : ℕ} (K : Regulator k E) :
   obtain ⟨b,hbc,hb0,hb⟩ := weightedSchwartzL1_continuous_bound K.spaceOrder (E:=E)
   let p := K.timeOrder
   let J (f : 𝓢(E,ℂ)) := ∑ j ∈ Finset.range (p+2), b (iteratedTimeTests K f j)
-  have htc (j : ℕ) : Continuous (fun f : 𝓢(E,ℂ) => iteratedTimeTests K f j) := by
-    induction j with
-    | zero => exact continuous_id
-    | succ j ih => exact (timeGradient (K.lift (fun _=>1))).continuous.comp ih
-  have ht0 (j : ℕ) : iteratedTimeTests K (0:𝓢(E,ℂ)) j=0 := by
-    induction j with
-    | zero => rfl
-    | succ j ih => simp only [iteratedTimeTests,ih,map_zero]
+  have htc (j : ℕ) : Continuous (fun f : 𝓢(E,ℂ) => iteratedTimeTests K f j) :=
+    (LineDeriv.iteratedLineDerivOpCLM ℂ 𝓢(E,ℂ) (fun _ : Fin j => K.lift (fun _ => 1))).continuous
+  have ht0 (j : ℕ) : iteratedTimeTests K (0:𝓢(E,ℂ)) j=0 :=
+    map_zero (LineDeriv.iteratedLineDerivOpCLM ℂ 𝓢(E,ℂ) (fun _ : Fin j => K.lift (fun _ => 1)))
   have hbN (f : 𝓢(E,ℂ)) : 0≤b f := (integral_nonneg (fun _ => by positivity)).trans (hb f)
   have hJ0 (f : 𝓢(E,ℂ)) : 0≤J f := Finset.sum_nonneg fun _ _ => hbN _
   let B (f : 𝓢(E,ℂ)) := ((p+2:ℕ):ℝ)*cutoffCoefficient K*J f
