@@ -36,7 +36,8 @@ private theorem invGammaFactor_analytic (N : ℕ) (χ : DirichletCharacter ℂ N
   · simpa [gammaFactor, h, Function.comp_def] using
       (differentiable_Gammaℝ_inv.comp (differentiable_id.add_const (1 : ℂ))).analyticAt s
 
-private theorem gammaFactor_ne_of_re_pos {N : ℕ} (χ : DirichletCharacter ℂ N) {s : ℂ}
+/-- The native archimedean gamma factor has no zeros on the positive half-plane. -/
+theorem gammaFactor_ne_of_re_pos {N : ℕ} (χ : DirichletCharacter ℂ N) {s : ℂ}
     (h : 0 < s.re) : gammaFactor χ s ≠ 0 := by
   classical
   unfold gammaFactor

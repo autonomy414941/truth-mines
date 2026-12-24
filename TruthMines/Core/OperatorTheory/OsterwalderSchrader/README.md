@@ -319,3 +319,115 @@ of its Fourier--Laplace boundary. It does not construct the
 analytic tube from primitive Euclidean axioms, establish the remaining
 positivity, locality, or cluster axioms, or assert a continuum
 construction or mass gap.
+
+## Native corrected Euclidean cut continuation
+
+[SchwingerCutCauchy](SchwingerCutCauchy.lean) proves
+`Schwinger.Cut.primitive_OS_compact_cut`, the native positive-time
+central-gap analytic continuation of
+[Osterwalder--Schrader I (1973), section 4.1, (4.10)--(4.11)](https://doi.org/10.1007/BF01645738),
+on the corrected collision-flat test domain of
+[OS II (1975), sections II, IV.1 (4.1), and IV.2](https://doi.org/10.1007/BF01608978).
+For every pair of block lengths, including empty blocks, and every
+compact subset of the genuine reflected ordered chart, the advanced
+Euclidean distribution extends to a unique tested holomorphic family
+on the right half-plane, continuous on the closed half-plane.
+The family is continuous linear on the **full** jointly supported
+Schwartz subspace, not only on separated products. One fixed continuous
+Schwartz cost bounds all its half-plane values and hence all Cauchy
+derivatives at positive real gap centers.
+
+* [SchwingerOSII](SchwingerOSII.lean) uses the actual collision-flat
+  Schwartz subspace and primitive normalized scalar Euclidean data,
+  including the corrected factorial growth, true Euclidean covariance,
+  and reflection positivity. The all-degree growth and rotations are
+  retained for the later joint continuation (the compact-gap construction
+  uses each individual tempered order and reflected-pair translations).
+  Hahn--Banach supplies ambient tempered
+  representatives, with no assumption on their contact-term values.
+  The vacuum family witnesses that the primitive axioms are inhabited.
+* [SchwingerTimeSemigroup](SchwingerTimeSemigroup.lean) derives the native
+  positive self-adjoint contraction semigroup with translation covariance
+  only on the actual reflected tests; the original full-test API and
+  its operators are retained. [SchwingerIntrinsicWick](SchwingerIntrinsicWick.lean)
+  identifies the positive-real samples of its complex continuation with
+  the native matrix coefficients.
+* [SchwingerCutFourier](SchwingerCutFourier.lean) and
+  [SchwingerPhysicalCut](SchwingerPhysicalCut.lean) give an absolutely
+  convergent Fourier-box expansion in the actual reflected Schwartz
+  pairs, with the weighted seminorm control needed for arbitrary
+  nonseparated compact joint tests. The existing OS Hilbert norm
+  and Wick-semigroup bound are applied before summing.
+* The final continuation has an exact real trace on the primitive
+  collision-flat domain. Real advances preserve strict chronology and
+  opposite time sides, so all choices of ambient representative yield
+  the same trace and holomorphic extension. The identity theorem
+  proves uniqueness and the classical Cauchy inequality gives the
+  quantitative derivative bounds.
+
+This is the compact central-gap stage, not yet the analytic density on
+the entire chronological chamber or the joint multitime global growth
+theorem needed to construct the input to
+`TimeTube.relativistic_time_tube_boundary`. It does not assert a
+relativistic field construction from the primitive Euclidean axioms
+alone, a Wilson continuum limit, or a mass gap.
+
+## Corrected chronological analytic density
+
+[EuclideanAnalytic/ChronologicalDensity](Wightman/EuclideanAnalytic/ChronologicalDensity.lean)
+proves `Wightman.EuclideanAnalytic.primitive_OS_A0` and
+`primitive_OS_A0_unique`, the scalar chronological analytic-density
+stage of [Osterwalder--Schrader II (1975), Theorem 4.1 (A0),
+section V.1](https://doi.org/10.1007/BF01608978).
+The input is the same primitive collision-flat Schwinger family as
+the compact-cut continuation, without an assumed analytic family,
+ambient extension, or Euclidean density. In every degree, the
+chronological function is jointly real analytic in the **actual**
+adjacent spacetime differences and extends holomorphically to an
+open complex neighborhood of the full strict real chronological
+domain. Every compact jointly supported chronological Schwartz test
+recovers the original primitive functional by the actual absolute
+tuple Lebesgue integral. The real relative density is unique on
+that domain and the holomorphic germ is unique along its real slice.
+
+* [Cutoffs](Wightman/EuclideanAnalytic/Cutoffs.lean) constructs
+  finite-order Ehrenpreis cutoffs by repeated bounded-interval
+  averaging, with one fixed fundamental-cell plateau. The derivative
+  envelope uses Mathlib's finite-product derivative theorem and
+  multinomial identity. The actual Schwartz directional derivatives
+  are compared to the Fréchet derivatives using Mathlib's
+  iterated-line-derivative theorem and finite tuple append.
+* [FourierSeed](Wightman/EuclideanAnalytic/FourierSeed.lean) converts
+  the fixed-support Cauchy bounds into summable Fourier moments and
+  actual analytic representatives. The inverse-polynomial estimate
+  reuses the shared integer Fourier weights and the same lattice
+  denominator bound as the original cut Fourier proof.
+* [TestedTranslations](Wightman/EuclideanAnalytic/TestedTranslations.lean),
+  [RotatedCharts](Wightman/EuclideanAnalytic/RotatedCharts.lean), and
+  [AbsoluteDensity](Wightman/EuclideanAnalytic/AbsoluteDensity.lean)
+  obtain simultaneous translation and all proper-rotated suffix
+  derivative bounds from the actual positive-time cut. The
+  independent physical directions from a common rotated chart
+  yield an analytic density in every spacetime direction, not
+  merely one positive time variable.
+* [DistributionGluing](Wightman/EuclideanAnalytic/DistributionGluing.lean)
+  identifies the actual product Lebesgue measure with canonical
+  Euclidean coordinates, glues local representations to every
+  compact Schwartz test by a finite smooth partition of unity,
+  and uses distribution-test uniqueness on the open chamber.
+  [RelativeCoordinates](Wightman/EuclideanAnalytic/RelativeCoordinates.lean)
+  accumulates actual positive gaps using the native partial sums,
+  with a different sign from the spectral momentum convention.
+* [ComplexGerms](Wightman/EuclideanAnalytic/ComplexGerms.lean)
+  extends the convergent real multilinear Taylor coefficients to
+  complex coordinates with explicit positive-radius control.
+  Overlapping real-centered polydiscs agree by successive
+  one-variable identity theorems; neither separately analytic
+  one-gap restrictions nor a several-variable accumulation-point
+  identity is assumed.
+
+This A0 result supplies one joint analytic chronological representative
+and its locally exact distributional trace; it does not assert the
+global all-Schwartz growth and integrability estimate (TE0), the
+multitime tube continuation (OS II Theorems 4.2--4.3), the remaining
+Wightman axiom transfer, or the Yang--Mills continuum limit or mass gap.

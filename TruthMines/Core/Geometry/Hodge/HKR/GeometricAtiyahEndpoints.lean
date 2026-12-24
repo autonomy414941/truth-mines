@@ -73,4 +73,44 @@ theorem leftGermJet (V : X.Opens) :
     (diagonalLeftGerm f ≫ germToSourceJetRing f).hom.app (op V) = leftScalars f V :=
   germJet_retraction f (pullback.fst f f) (pullback.diagonal_fst f) V (firstJet_preimages_eq f V).ge
 
+theorem rightGermJet (V : X.Opens) :
+    (diagonalRightGerm f ≫ germToSourceJetRing f).hom.app (op V) = rightScalars f V := by
+  exact (germJet_retraction f (pullback.snd f f) (pullback.diagonal_snd f) V le_rfl).trans
+    ((firstJetRight f).app_eq_appLE (U := V)).symm
+
+/-- The genuine closed immersion ring map, restricted to the affine basis,
+is the quotient by the square of the diagonal ideal, as a map of the *full*
+enveloping-ring diagrams. -/
+theorem siteEnvelope_ambientJet [IsAffine S] :
+    siteEnvelopeUnit f ≫ whiskerLeft (basisOpposite X)
+      ((envelopeToDiagonalGerms f ≫ germToSourceJetRing f).hom) ≫ (siteGeometricJetsIso f).hom =
+        siteJetQuotientRings f := by
+  apply (siteEnvelopeNativePushout f).hom_ext
+  · rw [← Category.assoc (siteEnvelopeLeft f), siteLeft_unit]
+    apply NatTrans.ext
+    funext U
+    apply CommRingCat.hom_ext
+    apply RingHom.ext
+    intro a
+    let V := U.unop.toOpens
+    have h : (sheafLeft f ≫ envelopeToDiagonalGerms f ≫ germToSourceJetRing f).hom.app (op V) =
+        leftScalars f V := by
+      rw [left_envelopeToDiagonalGerms_assoc]
+      exact leftGermJet f V
+    exact (congrArg (fun t => (siteJetChart f U.unop).hom t)
+      (ConcreteCategory.congr_hom h a)).trans (siteJetChart_left f U.unop a)
+  · rw [← Category.assoc (siteEnvelopeRight f), siteRight_unit]
+    apply NatTrans.ext
+    funext U
+    apply CommRingCat.hom_ext
+    apply RingHom.ext
+    intro a
+    let V := U.unop.toOpens
+    have h : (sheafRight f ≫ envelopeToDiagonalGerms f ≫ germToSourceJetRing f).hom.app (op V) =
+        rightScalars f V := by
+      rw [right_envelopeToDiagonalGerms_assoc]
+      exact rightGermJet f V
+    exact (congrArg (fun t => (siteJetChart f U.unop).hom t)
+      (ConcreteCategory.congr_hom h a)).trans (siteJetChart_right f U.unop a)
+
 end TruthMines.Core.Geometry.Hodge.Hochschild.Atiyah
