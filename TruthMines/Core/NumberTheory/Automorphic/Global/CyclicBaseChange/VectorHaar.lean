@@ -200,9 +200,11 @@ theorem map_vectorEquiv (g : G) :
         vecFourier (Fin n) K Φ
           (TruthMines.Core.NumberTheory.Automorphic.Global.rowScaleRight
             (1 : Idele K)⁻¹ (Gn.tinv (Gn.tinv g⁻¹)) 0) at hScale
+  have hd : determinantModulus n K (Gn.tinv g⁻¹) = determinantModulus n K g := by
+    rw [TruthMines.Core.NumberTheory.Automorphic.Global.determinantModulus_tinv,
+      (determinantModulus n K).map_inv, inv_inv]
   rw [TruthMines.Core.NumberTheory.Automorphic.Global.rowScaleRight_zero,hF,map_one,
-    one_pow,one_mul,TruthMines.Core.NumberTheory.Automorphic.Global.determinantModulus_tinv,
-    map_inv,inv_inv,mul_one,← heq,vecFourier_zero_eq_integral] at hScale
+    one_pow,one_mul,hd,mul_one,← heq,vecFourier_zero_eq_integral] at hScale
   rw [vecFourier_zero_eq_integral] at hF
   exact map_vectorEquiv_of_normalized_test n g Φ hF hScale
 
