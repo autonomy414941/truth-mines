@@ -2,6 +2,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.Automorphic.Global.MirabolicEisenstein.FunctionalEquation
+public import TruthMines.Core.Analysis.Meromorphic.SimplePoleCriterion
 
 /-! # The constant residue of the global mirabolic Eisenstein series -/
 
@@ -11,6 +12,7 @@ noncomputable section
 
 set_option autoImplicit false
 
+open TruthMines.Core.Analysis.Meromorphic
 open Filter Topology MeasureTheory MeasureTheory.Measure Set Matrix NumberField
 open TruthMines.Core.LinearAlgebra.GeneralLinear
 open TruthMines.Core.NumberTheory.Arith
@@ -480,6 +482,29 @@ theorem hasDerivAt_mirabolicDenom_one_at_one {K : Type*} [Field K] [NumberField 
     rw [hexp_neg_n]
     simp
 
+/-- Extract the residue of any numerator over the canonical mirabolic denominator.
+Pointwise Eisenstein and globally integrated numerators have the same shell normalization. -/
+theorem mirabolic_residue_of_numerator {n : ℕ} {K : Type*} [Field K] [NumberField K]
+    (hn : 1 ≤ n) {f N : ℂ → ℂ} {v : ℂ} (hN : ContinuousAt N 1)
+    (hval : N 1 = (1 - ((Real.exp 1 ^ n : ℝ) : ℂ)⁻¹) *
+      ((Idele.classSlice K).real (ideleShell (mirabolicBaseIdele K)) : ℂ) * v)
+    (h : f =ᶠ[𝓝[≠] (1 : ℂ)] fun s => N s / mirabolicDenom n 1 (mirabolicBaseIdele K) s) :
+    Tendsto (fun s => (s-1)*f s) (𝓝[≠] (1:ℂ))
+      (𝓝 ((((Idele.classSlice K).real (ideleShell (mirabolicBaseIdele K)) / (n:ℝ) : ℝ) : ℂ) * v)) := by
+  obtain ⟨hD,hD'⟩ := hasDerivAt_mirabolicDenom_one_at_one (K := K) n
+  have hc : (1 - ((Real.exp 1 ^ n : ℝ) : ℂ)⁻¹) ≠ 0 := by
+    have ht := inv_lt_one_of_one_lt₀ (one_lt_pow₀ (Real.one_lt_exp_iff.mpr zero_lt_one)
+      (by omega : n ≠ 0))
+    intro h0
+    have e := congrArg Complex.re h0
+    simp only [Complex.sub_re, Complex.one_re, ← Complex.ofReal_inv, Complex.ofReal_re, Complex.zero_re] at e
+    linarith
+  have hd : (1 - ((Real.exp 1 ^ n : ℝ) : ℂ)⁻¹) * (n:ℂ) ≠ 0 :=
+    mul_ne_zero hc (Nat.cast_ne_zero.mpr (by omega))
+  have ht := tendsto_residue_of_quotient_germ hN hD' hD hd h
+  rw [hval, mul_assoc (1 - ((Real.exp 1 ^ n : ℝ) : ℂ)⁻¹), mul_div_mul_left _ _ hc] at ht
+  simpa only [Complex.ofReal_div,Complex.ofReal_natCast,div_mul_eq_mul_div] using ht
+
 /-- Constant residue formula for the global rank-`n` Mirabolic Eisenstein series at `s = 1`:
 `lim_{s → 1, s ≠ 1} (s - 1) E(g; Φ, 1, s) = (μ(ideleShell a₀) / n) · Φ̂(0)`. -/
 theorem mirabolicEisenstein_residue_tendsto_at_one {n : ℕ} {K : Type*} [Field K] [NumberField K]
@@ -488,56 +513,10 @@ theorem mirabolicEisenstein_residue_tendsto_at_one {n : ℕ} {K : Type*} [Field 
     Tendsto (fun s : ℂ => (s - 1) * mirabolicEisenstein Φ 1 g s) (𝓝[≠] (1 : ℂ))
       (𝓝 ((((Idele.classSlice K).real (ideleShell (mirabolicBaseIdele K)) / (n : ℝ) : ℝ) : ℂ) *
         vecFourier (Fin n) K Φ 0)) := by
-  let a₀ := mirabolicBaseIdele K
-  have ha₀_ne : Idele.moduleCharacter a₀ ≠ 1 :=
-    (one_lt_mirabolicBaseIdele_moduleCharacter K).ne'
-  obtain ⟨hden1, hden_deriv⟩ := hasDerivAt_mirabolicDenom_one_at_one (K := K) n
-  have h1_sub_ne : (1 - ((Real.exp 1 ^ n : ℝ) : ℂ)⁻¹) ≠ 0 := by
-    have hlt : (Real.exp 1 ^ n)⁻¹ < (1 : ℝ) := by
-      refine inv_lt_one_of_one_lt₀ ?_
-      exact one_lt_pow₀ (Real.one_lt_exp_iff.mpr zero_lt_one) (by omega)
-    intro h0
-    have hre := congrArg Complex.re h0
-    simp only [Complex.sub_re, Complex.one_re, ← Complex.ofReal_inv, Complex.ofReal_re,
-      Complex.zero_re] at hre
-    linarith
-  have hn_ne : (n : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-  have hderiv_ne : (1 - ((Real.exp 1 ^ n : ℝ) : ℂ)⁻¹) * (n : ℂ) ≠ 0 :=
-    mul_ne_zero h1_sub_ne hn_ne
-  have hslope : Tendsto (fun s : ℂ => mirabolicDenom n 1 a₀ s / (s - 1)) (𝓝[≠] (1 : ℂ))
-      (𝓝 ((1 - ((Real.exp 1 ^ n : ℝ) : ℂ)⁻¹) * (n : ℂ))) := by
-    have hs := hasDerivAt_iff_tendsto_slope.mp hden_deriv
-    refine hs.congr' (eventually_nhdsWithin_iff.mpr (.of_forall fun s _ => ?_))
-    dsimp only [a₀]
-    simp [slope_def_field, hden1]
-  have hnum_tend : Tendsto (mirabolicCompletedNum Φ 1 g a₀) (𝓝[≠] (1 : ℂ))
-      (𝓝 ((1 - ((Real.exp 1 ^ n : ℝ) : ℂ)⁻¹) *
-        ((Idele.classSlice K).real (ideleShell a₀) : ℂ) * vecFourier (Fin n) K Φ 0)) := by
-    rw [← mirabolicCompletedNum_one_at_one hΦ g]
-    exact (analyticAt_mirabolicCompletedNum hΦ 1 g a₀ 1).continuousAt.tendsto.mono_left
-      nhdsWithin_le_nhds
-  have hquot_tend := hnum_tend.div hslope hderiv_ne
-  have hval_eq :
-      ((1 - ((Real.exp 1 ^ n : ℝ) : ℂ)⁻¹) *
-          ((Idele.classSlice K).real (ideleShell a₀) : ℂ) * vecFourier (Fin n) K Φ 0) /
-        ((1 - ((Real.exp 1 ^ n : ℝ) : ℂ)⁻¹) * (n : ℂ)) =
-      (((Idele.classSlice K).real (ideleShell a₀) / (n : ℝ) : ℝ) : ℂ) *
-        vecFourier (Fin n) K Φ 0 := by
-    rw [Complex.ofReal_div, Complex.ofReal_natCast, mul_assoc (1 - ((Real.exp 1 ^ n : ℝ) : ℂ)⁻¹),
-      mul_div_mul_left _ _ h1_sub_ne, div_mul_eq_mul_div]
-  rw [hval_eq] at hquot_tend
-  have hev_eis := mirabolicEisenstein_eventuallyEq_raw hn hΦ 1 g ha₀_ne 1
-  have hev_fn : (fun s : ℂ =>
-      mirabolicCompletedNum Φ 1 g a₀ s / (mirabolicDenom n 1 a₀ s / (s - 1))) =ᶠ[𝓝[≠] (1 : ℂ)]
-      fun s : ℂ => (s - 1) * mirabolicEisenstein Φ 1 g s := by
-    refine hev_eis.mono fun s hs => ?_
-    dsimp only
-    by_cases hsub : s - 1 = 0
-    · rw [hsub, zero_mul, div_zero, div_zero]
-    · rw [hs]
-      unfold mirabolicRaw
-      rw [div_div_eq_mul_div, mul_comm _ (s - 1), mul_div_assoc]
-  exact hquot_tend.congr' hev_fn
+  exact mirabolic_residue_of_numerator hn
+    (analyticAt_mirabolicCompletedNum hΦ 1 g (mirabolicBaseIdele K) 1).continuousAt
+    (mirabolicCompletedNum_one_at_one hΦ g)
+    (mirabolicEisenstein_eventuallyEq_raw hn hΦ 1 g (one_lt_mirabolicBaseIdele_moduleCharacter K).ne' 1)
 
 /-- Exact simple pole (`meromorphicOrderAt = -1`) of `mirabolicEisenstein Φ 1 g` at `s = 1`
 with strictly nonvanishing residue whenever `Φ̂(0) ≠ 0`. -/
@@ -555,80 +534,9 @@ theorem mirabolicEisenstein_meromorphicOrderAt_one {n : ℕ} {K : Type*} [Field 
   have hn_pos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast (lt_of_lt_of_le zero_lt_one hn)
   have hR_ne : R ≠ 0 :=
     mul_ne_zero (Complex.ofReal_ne_zero.mpr (div_pos hvol_pos hn_pos).ne') hΦ_hat0
-  refine ⟨hR_ne, ?_⟩
-  have htend := mirabolicEisenstein_residue_tendsto_at_one hn hΦ g
-  have hnf := mirabolicEisenstein_meromorphicNFOn Φ 1 g (Set.mem_univ (1 : ℂ))
-  have hnhds : Filter.NeBot (𝓝[≠] (1 : ℂ)) := inferInstance
-  rcases hnf with hzero | ⟨m, g_reg, hg_an, hg_ne, hgev⟩
-  · exfalso
-    have h0_tend : Tendsto (fun s : ℂ => (s - 1) * mirabolicEisenstein Φ 1 g s)
-        (𝓝[≠] (1 : ℂ)) (𝓝 (0 : ℂ)) := by
-      refine tendsto_const_nhds.congr' ?_
-      refine (Filter.Eventually.filter_mono nhdsWithin_le_nhds hzero).mono fun s hs => ?_
-      change (0 : ℂ) = (s - 1) * mirabolicEisenstein Φ 1 g s
-      rw [show mirabolicEisenstein Φ 1 g s = 0 from hs, mul_zero]
-    exact hR_ne (tendsto_nhds_unique htend h0_tend)
-  · have hm_eq : m = -1 := by
-      by_cases hm_nonneg : 0 ≤ m
-      · exfalso
-        lift m to ℕ using hm_nonneg
-        have hsub_tend : Tendsto (fun s : ℂ => (s - 1) ^ (m + 1) * g_reg s)
-            (𝓝[≠] (1 : ℂ)) (𝓝 (0 : ℂ)) := by
-          have hc : ContinuousAt (fun s : ℂ => (s - 1) ^ (m + 1) * g_reg s) 1 :=
-            ((continuousAt_id.sub continuousAt_const).pow (m + 1)).mul hg_an.continuousAt
-          have hval : ((1 : ℂ) - 1) ^ (m + 1) * g_reg 1 = 0 := by simp
-          simpa [hval] using hc.tendsto.mono_left nhdsWithin_le_nhds
-        have hev_m : (fun s : ℂ => (s - 1) ^ (m + 1) * g_reg s) =ᶠ[𝓝[≠] (1 : ℂ)]
-            fun s : ℂ => (s - 1) * mirabolicEisenstein Φ 1 g s := by
-          refine (Filter.Eventually.filter_mono nhdsWithin_le_nhds hgev).mono fun s hs => ?_
-          dsimp only
-          have hs' : mirabolicEisenstein Φ 1 g s = (s - 1) ^ (m : ℤ) * g_reg s := hs
-          rw [hs', zpow_natCast, pow_succ', mul_assoc]
-        exact hR_ne (tendsto_nhds_unique htend (hsub_tend.congr' hev_m))
-      · by_cases hm_neg1 : m = -1
-        · exact hm_neg1
-        · exfalso
-          have hm_le_neg2 : m ≤ -2 := by omega
-          let k : ℕ := (-m - 1).toNat
-          have hk_cast : (k : ℤ) = -m - 1 := Int.toNat_of_nonneg (by omega)
-          have hk_ne0 : k ≠ 0 := by
-            intro hk0
-            rw [hk0] at hk_cast
-            omega
-          have hpow_zero : Tendsto (fun s : ℂ => (s - 1) ^ k) (𝓝[≠] (1 : ℂ)) (𝓝 (0 : ℂ)) := by
-            have hc : ContinuousAt (fun s : ℂ => (s - 1) ^ k) 1 :=
-              (continuousAt_id.sub continuousAt_const).pow k
-            have hval : ((1 : ℂ) - 1) ^ k = 0 := by
-              rw [sub_self]
-              exact zero_pow hk_ne0
-            have ht : Tendsto (fun s : ℂ => (s - 1) ^ k) (𝓝[≠] (1 : ℂ)) (𝓝 (((1 : ℂ) - 1) ^ k)) :=
-              hc.tendsto.mono_left nhdsWithin_le_nhds
-            rwa [hval] at ht
-          have hprod_zero : Tendsto
-              (fun s : ℂ => (s - 1) ^ k * ((s - 1) * mirabolicEisenstein Φ 1 g s))
-              (𝓝[≠] (1 : ℂ)) (𝓝 (0 : ℂ)) := by
-            simpa using hpow_zero.mul htend
-          have hev_g : (fun s : ℂ => (s - 1) ^ k * ((s - 1) * mirabolicEisenstein Φ 1 g s)) =ᶠ[𝓝[≠] (1 : ℂ)]
-              g_reg := by
-            refine (eventually_mem_nhdsWithin.and
-              (Filter.Eventually.filter_mono nhdsWithin_le_nhds hgev)).mono fun s ⟨hs_ne, hs_ev⟩ => ?_
-            dsimp only
-            have hsub_ne : s - 1 ≠ 0 := sub_ne_zero.mpr hs_ne
-            have hs' : mirabolicEisenstein Φ 1 g s = (s - 1) ^ m * g_reg s := hs_ev
-            rw [hs', ← mul_assoc, ← mul_assoc, ← zpow_natCast (s - 1) k, hk_cast]
-            have hz : (s - 1) ^ (-m - 1) * (s - 1) * (s - 1) ^ m = 1 := by
-              rw [← zpow_add_one₀ hsub_ne, sub_add_cancel, ← zpow_add₀ hsub_ne,
-                neg_add_cancel, zpow_zero]
-            rw [hz, one_mul]
-          have hg_tend : Tendsto g_reg (𝓝[≠] (1 : ℂ)) (𝓝 (g_reg 1)) :=
-            hg_an.continuousAt.tendsto.mono_left nhdsWithin_le_nhds
-          exact hg_ne (tendsto_nhds_unique (hg_tend.congr' hev_g.symm) hprod_zero)
-    subst hm_eq
-    have hmero : MeromorphicAt (mirabolicEisenstein Φ 1 g) 1 :=
-      (mirabolicEisenstein_meromorphicNFOn Φ 1 g (Set.mem_univ (1 : ℂ))).meromorphicAt
-    rw [meromorphicOrderAt_eq_int_iff hmero]
-    exact ⟨g_reg, hg_an, hg_ne, Filter.Eventually.filter_mono nhdsWithin_le_nhds hgev⟩
-
+  exact ⟨hR_ne, order_eq_neg_one_of_nonzero_residue
+    (mirabolicEisenstein_meromorphicNFOn Φ 1 g (Set.mem_univ _)).meromorphicAt hR_ne
+    (mirabolicEisenstein_residue_tendsto_at_one hn hΦ g)⟩
 
 /-- At zero the functional equation gives the opposite scalar residue times the value
 of the original test at the origin, with precisely the same idèlic measure. -/
