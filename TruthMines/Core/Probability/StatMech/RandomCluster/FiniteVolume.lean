@@ -137,6 +137,31 @@ theorem partitionFunction_pos (hq : 0 < q) : 0 < partitionFunction G E p q ξ :=
     (pow_pos hq _).ne'] at h₂
   exact zero_ne_one h₂
 
+/-- Opening an edge in `E`. -/
+theorem merge_insert [DecidableEq (Sym2 V)] {e : Sym2 V} (he : e ∈ E) (s : Finset (Sym2 V)) :
+    merge E (insert e s : Finset (Sym2 V)) ξ = insert e (merge E s ξ) := by
+  ext a
+  by_cases ha : a = e
+  · simp [merge, ha, he]
+  · simp [merge, ha]
+
+open Classical in
+/-- The change of the weight of a configuration if a closed edge `e ∈ E` is opened. -/
+theorem mul_clusterWeight_eq_insert [DecidableEq (Sym2 V)] {e : Sym2 V} (he : e ∈ E)
+    {s : Finset (Sym2 V)} (hes : e ∉ s) :
+    p * clusterWeight G E p q ξ s =
+      (1 - p) * q ^ (if JoinsClusters G (merge E s ξ) e then 1 else 0) *
+        clusterWeight G E p q ξ (insert e s) := by
+  have h : p * traceWeight E s p = (1 - p) * traceWeight E (insert e s) p := by
+    rw [traceWeight, traceWeight, ← Finset.mul_prod_erase E _ he, ← Finset.mul_prod_erase E _ he,
+      ite_eq_right hes, ite_eq_left (Finset.mem_insert_self e s), mul_left_comm]
+    congr 2
+    refine Finset.prod_congr rfl fun a ha ↦ ?_
+    simp [Finset.ne_of_mem_erase ha]
+  rw [clusterWeight, clusterWeight, merge_insert he, ← mul_assoc, h, clusterCount_eq_insert_add
+    (endpoints_finite E) (fun x hx ↦ ⟨e, he, hx⟩) (merge E s ξ), pow_add]
+  ring
+
 /-- The configurations on `E` which, with `ξ` off `E`, lie in `A`. -/
 def boundaryEvent (E : Finset (Sym2 V)) (ξ : Set (Sym2 V)) (A : Set (Set (Sym2 V))) :
     Set (Finset (Sym2 V)) := {s | merge E s ξ ∈ A}
@@ -313,6 +338,12 @@ private theorem clusterWeight_mul_le' (hs : s ⊆ E) (hq₁ : 0 < q₁) (hq : q�
         gcongr
     _ = _ := by ring
 
+/-- **The FKG lattice condition** for the weights of the random-cluster model with `q ≥ 1`. -/
+theorem clusterWeight_mul_le_inter_union {p : I} {ξ : Set (Sym2 V)} (hq : 1 ≤ q) (hs : s ⊆ E)
+    (t : Finset (Sym2 V)) : clusterWeight G E p q ξ s * clusterWeight G E p q ξ t ≤
+      clusterWeight G E p q ξ (s ∩ t) * clusterWeight G E p q ξ (s ∪ t) :=
+  clusterWeight_mul_le hs le_rfl (one_pos.trans_le hq) le_rfl hq subset_rfl
+
 end Compare
 
 private theorem merge_mono (hξ : ξ₁ ⊆ ξ₂) {ω₁ ω₂ : Set (Sym2 V)} (hω : ω₁ ⊆ ω₂) :
@@ -362,7 +393,7 @@ theorem randomCluster_fkg (hq : 1 ≤ q) (hAm : MeasurableSet A) (hBm : Measurab
   have hup {C : Set (Set (Sym2 V))} (hC : IsUpperSet C) : IsUpperSet (boundaryEvent E ξ C) :=
     fun s t hst ↦ hC (merge_mono subset_rfl (Finset.coe_subset.2 hst))
   have h := sum_mul_sum_le_of_fkg (E := E) (clusterWeight_nonneg (G := G) (E := E) (p := p)
-    (ξ := ξ) hq₀) (fun s hs t _ ↦ clusterWeight_mul_le hs le_rfl hq₀ le_rfl hq subset_rfl)
+    (ξ := ξ) hq₀) (fun s hs t _ ↦ clusterWeight_mul_le_inter_union hq hs t)
     (hup hA) (hup hB)
   rw [measureReal_randomCluster hq₀ hAm, measureReal_randomCluster hq₀ hBm,
     measureReal_randomCluster hq₀ (hAm.inter hBm), div_mul_div_comm, div_le_div_iff₀

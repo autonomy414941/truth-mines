@@ -157,6 +157,13 @@ by the existing fixed-line theorem. The package does not use or claim
 the whole Satake isomorphism, arbitrary spherical irreducibles, or a
 global multiplicity-one theorem.
 
+## Unramified Casselman–Shalika
+
+[Casselman–Shalika](Whittaker/Spherical/CasselmanShalika.lean) proves the
+Haar-normalized formula at every finite place and positive rank, including
+repeated parameters and off-chamber vanishing
+([Theorem 5.4 and Lemma 5.1](https://numdam.org/item/CM_1980__41_2_207_0.pdf#page=22)).
+
 ## Spherical Godement–Jacquet integral
 
 [GodementJacquet/SphericalIntegral.lean](GodementJacquet/SphericalIntegral.lean)
@@ -178,6 +185,12 @@ See [Godement–Jacquet, Lemma 6.10](https://doi.org/10.1007/BFb0070263) and
 [Humphries, Eq. (1.1) and its spherical discussion](https://arxiv.org/pdf/1903.02031#page=1).
 No ramified formula, completed global integral, or converse theorem is
 claimed here.
+
+## Finite-place Iwasawa integration
+
+[The normalized unipotent quotient formula](RankinSelberg/README.md#finite-place-iwasawa-orbit-formula)
+gives the full integer Iwasawa orbit partition and its explicit residue-cardinality
+weights, for both nonnegative and Bochner integrals.
 
 ## Real Iwasawa factorization and Haar integration
 
@@ -211,15 +224,26 @@ for the same Haar normalization. For a left orthogonal-invariant integrand,
 The absolute determinant of multiplication
 on the full matrix space is the same on both sides. The result uses the
 probability compact-factor convention, not unscaled determinant-weighted
-matrix Lebesgue measure. Transport to a real Core place uses
-`Infinity.equivReal`, consistently with `Thesis.Place.dx_real`;
-this place transport is not part of the package.
+matrix Lebesgue measure. The [real completion interface below](#real-completions-matrix-fourier-transform-and-normalization)
+uses `Place.Infinity.equivReal` and `Place.dx_real`.
 
 This is the real case of
 [Humphries, *Archimedean Newform Theory for GL(n)*, §2.1.4](https://www.cambridge.org/core/journals/journal-of-the-institute-of-mathematics-of-jussieu/article/archimedean-newform-theory-for-operatorname-mathrm-gln/5B8EF22457D0AAB4E6282B6ABEAC5032).
 It supplies the measure normalization for subsequent archimedean
 Godement–Jacquet and Whittaker/Stade integrals; it does not evaluate those
 integrals or assert a global functional equation.
+
+## The real spherical Jacquet integral
+
+[Real spherical Whittaker functions](RealWhittaker/README.md) gives the
+Gaussian radial formula for the actual Jacquet integral, its absolute
+convergence on the strict chamber, and its joint entire continuation
+at every real invertible matrix.
+
+[`realGroupStade`](RealWhittaker/GroupStade.lean) evaluates the true
+equal- and adjacent-rank real spherical Rankin–Selberg integrals on
+the unipotent quotient, including their absolute convergence, the
+simple-root-coordinate formulas and the full product of real gamma factors.
 
 ## The real spherical Godement–Jacquet integral
 
@@ -242,12 +266,84 @@ the exponent s + aᵢ − 1 on each positive diagonal. The off-diagonal
 Gaussians integrate to one. Finally, an absolutely integrable compact
 average gives the normalized matrix coefficient identity. The argument
 does not claim the nonspherical or complex-place case, or a global
-functional equation. To integrate this factor into the adelic API, the next
-step is to transport it through the existing real completion equivalence
-and compare its Haar normalization with the additive measure in
-[Arith/Thesis/LocalHaar.lean](../Arith/Thesis/LocalHaar.lean).
-The Fourier transform can use the Euclidean Frobenius coordinates; the
-exported matrix Schwartz function uses the operator norm.
+functional equation.
+
+### Real completions, matrix Fourier transform, and normalization
+
+[GodementJacquet/RealCompletion.lean](GodementJacquet/RealCompletion.lean)
+transports the spherical integral to each real completion of a number field,
+on the same local type used by the adelic restricted product. It uses
+the existing real-place equivalence, additive Haar, module character, and
+standard additive character from [Arith](../Arith). It places the Gaussian
+in the actual Schwartz space over the completion.
+
+On real matrices,
+[GodementJacquet/RealMatrixFourier.lean](GodementJacquet/RealMatrixFourier.lean)
+proves that the singular locus has zero entry Lebesgue measure and that
+the normalized Gaussian is fixed by Fourier transform for the trace
+pairing. The singular-locus argument slices along the identity; every
+slice is the zero set of a monic characteristic polynomial. The
+Fourier proof uses the existing scalar Gaussian transform in each entry
+and the exact matrix trace identity.
+
+[GodementJacquet/RealHaarDensity.lean](GodementJacquet/RealHaarDensity.lean)
+identifies the real Iwasawa Haar with the determinant-density measure
+on the actual group, with explicit scale
+∏_{j=1}ⁿ Γℝ(j). The density is |det X|⁻ⁿ relative to entrywise self-dual
+additive Haar. To compute the scale, the trivial spherical coefficient
+and an exact Gaussian determinant moment cancel the density. This is
+compatible with the probability Haar on the compact factor, not a claim
+that the orthogonal subgroup has full-group Haar mass one.
+The Iwasawa Haar follows [Humphries, §§2.1.2–4](https://arxiv.org/abs/2008.12406).
+The matrix Fourier character in §2.4.4 there uses the entrywise pairing,
+equivalently the trace pairing with the second argument transposed.
+Our pairing is Tr(XY), and transposition fixes this Gaussian. The
+scalar in the matrix density formula is derived from Humphries,
+Theorem 4.23, at the trivial inducing section. The same scalar follows
+from the square QR Jacobian and the orthogonal-group volume in
+[Edelman, §3](https://math.mit.edu/~edelman/publications/eigenvalues_and_condition_numbers.pdf#page=32):
+the probability Haar factor compares the geometric frame volume
+2ⁿ/∏ Γℝ(j) with the positive-torus measure factor 2ⁿ.
+
+The self-dual entry measure uses the scalar arithmetic additive Haar in
+every coordinate. At a finite place the existing spherical zeta measure
+instead uses additive Haar with integer-ring mass one; the two entry
+measures need not agree at places dividing the different. The
+completion-level zeta theorem transports the already evaluated real
+spherical integral. See [adelic matrix Poisson summation](#adelic-matrix-poisson-summation)
+for the use of the same trace kernel on translated Schwartz–Bruhat tests.
+
+## Adelic matrix Poisson summation
+
+[GodementJacquet/AdelicPoisson/Poisson.lean](GodementJacquet/AdelicPoisson/Poisson.lean)
+proves `AdelicPoisson.matrix_poisson` over every Core number field and in every
+rank: the two sums over the full rational matrix lattice agree and both
+converge absolutely. The transform is the actual Bochner integral on the
+matrix adele space, with character `ψ(-Tr(XY))` and the product of the
+self-dual additive entry measures. Its local factors use the same
+[arithmetic matrix transform](GodementJacquet/ArithmeticMatrixFourier.lean)
+as the real-place normalization above, not the finite spherical measure with
+integer-ring mass one.
+
+The test space is the finite span of restricted tensors with one joint
+archimedean Schwartz factor and arbitrary locally constant, compactly
+supported finite factors. At almost every finite place the factor is the
+indicator of the integral matrices. The infinite-place factor is not
+required to separate across entries or embeddings.
+[Translated.lean](GodementJacquet/AdelicPoisson/Translated.lean) applies the
+formula to actual left and right adelic general-linear translates of any
+such test. The theorem uses the Fourier transform of the translated test;
+it does not yet rewrite it as a dual translate times a determinant factor.
+Elimination of singular-rank terms and the completed zeta functional equation
+are not claimed.
+
+This is the matrix Poisson input of
+[Godement–Jacquet, *Global Theory*](https://doi.org/10.1007/BFb0070265);
+see also
+[Strassberg, Prop. 3.5, pp. 27–28](https://gdz.sub.uni-goettingen.de/download/pdf/PPN235181684_0245/PPN235181684_0245.pdf#page=35),
+where the formula for translated tests precedes the removal of singular
+matrices. The scalar arithmetic normalization comes from
+[Core's Tate theory](../Arith/Thesis/Poisson.lean).
 
 ## Unramified Hecke automorphic induction and its Galois-orbit fiber
 
@@ -367,6 +463,23 @@ finite residue input to Track 1.3, not Shintani's irreducible character
 lifting theorem, an identity of local-field orbital integrals, or
 Arthur–Clozel's automorphic base change theorem.
 
+## The principal-congruence Shintani norm
+
+[Shintani/Congruence](Shintani/Congruence/README.md) gives the cyclic norm
+bijection for every positive congruence depth at an actual unramified
+finite place of a Galois number-field extension. It identifies
+stabilizers and normalized class weights and commutes with reduction
+between levels. The quotient is the principal congruence quotient of the
+existing finite-place integral group.
+
+## The Shintani norm for integral orders
+
+[Shintani/Order](Shintani/Order/README.md) treats arbitrary finite-index
+two-sided ideals of integral matrix orders at unramified finite places.
+It proves intrinsic norm and stabilizer matching on the native quotients,
+compatibility with all finite reductions of the compact order norm, and
+equality of normalized Haar coset averages for finite-quotient class tests.
+
 ## Closed discrete rational subgroup, parabolic constant terms, and rank-two Whittaker periodization
 
 The `Global/` subpackage builds the global adelic `GL_n(𝔸_K)` closed discrete
@@ -389,9 +502,10 @@ Fourier theory:
   `lastAdjacentSwap` for all `n ≥ 2` (`mirabolic_and_lastSwap_closure_eq_top`),
   and at rank two by `P_2(F)` and `weylElement2 F = ((0, 1), (-1, 0))`
   (`mirabolic2_and_weyl2_closure_eq_top`).
-- [Global/ConstantTerm.lean](Global/ConstantTerm.lean) proves covolume-one
-  normalization `adele_dx_domain_eq_one` for every additive fundamental domain of
-  `K` in `𝔸_K`, existence of compactly bounded exact fundamental domains
+- [Arith/Thesis/SelfDualCovolume.lean](../Arith/Thesis/SelfDualCovolume.lean) proves
+  covolume-one normalization `adele_dx_domain_eq_one` for every additive fundamental
+  domain of `K` in `𝔸_K`. [Global/ConstantTerm.lean](Global/ConstantTerm.lean) uses
+  this normalization to prove existence of compactly bounded exact fundamental domains
   `exists_compact_exact_adele_domain`, and `Kˣ`-dilation Haar invariance
   `adele_measurePreserving_mul_rationalUnit` (by comparing covolume-one fundamental
   domains under `Kˣ`-scaling). For every upper-unitriangular root pattern

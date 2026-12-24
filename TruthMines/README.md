@@ -6,7 +6,7 @@ Each problem lives in its own topic-named directory (`TruthMines/<Topic>/`) with
 
 ## Shared theory foundations
 
-All reusable mathematical theories and pure-kernel verification engines are cataloged in [`Core/README.md`](Core/README.md), organized by subject (`Algebra/`, `Analysis/`, `Automata/`, `Combinatorics/`, `Distributed/`, `FieldTheory/`, `GameTheory/`, `Geometry/`, `InformationTheory/`, `LinearAlgebra/`, `MeasureTheory/`, `NumberTheory/`, `OperatorTheory/`, `Probability/`, `RingTheory/`, and `Verification/`), together with a public entry-point map for the large `NumberTheory/` libraries and third-party license attributions in [`Core/NOTICE`](Core/NOTICE).
+All reusable mathematical theories and pure-kernel verification engines are cataloged in [`Core/README.md`](Core/README.md), organized by subject (`Algebra/`, `Analysis/`, `Automata/`, `Combinatorics/`, `Complexity/`, `Distributed/`, `FieldTheory/`, `GameTheory/`, `Geometry/`, `InformationTheory/`, `LinearAlgebra/`, `MeasureTheory/`, `NumberTheory/`, `OperatorTheory/`, `Probability/`, `RingTheory/`, and `Verification/`), together with a public entry-point map for the large `NumberTheory/` libraries in [`Core/NumberTheory/README.md`](Core/NumberTheory/README.md) and third-party license attributions in [`Core/NOTICE`](Core/NOTICE).
 
 | Directory / Module | Role |
 | --- | --- |

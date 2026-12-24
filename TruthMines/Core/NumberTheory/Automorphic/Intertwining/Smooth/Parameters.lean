@@ -211,6 +211,24 @@ theorem rightLevel_polynomial_evaluation (U : OpenSubgroup Kv)
   rw [he,Polynomial.eval_finsetSum]
   simp [term,Polynomial.smul_eq_C_mul]
 
+/-- Polynomial coordinates of the parameter curve, without a nonzero-input
+restriction. The unit-valued curve agrees with these coordinates away from zero. -/
+def parameterCurveComplex (a : Fin n → ℂ) (e : Fin n → ℕ) (t : ℂ) (i : Fin n) : ℂ :=
+  a i * t ^ e i
+
+theorem parameterCurveComplex_ratio_eq (a : Fin n → ℂ) (e : Fin n → ℕ)
+    {t : ℂ} (ht : t ≠ 0) {i j : Fin n} (h : e j ≤ e i) :
+    parameterCurveComplex a e t i / parameterCurveComplex a e t j =
+      (a i / a j) * t ^ (e i - e j) := by
+  simp only [parameterCurveComplex]
+  rw [← div_mul_div_comm]
+  have he : e i = (e i - e j) + e j := by omega
+  have hpow : t ^ e i / t ^ e j = t ^ (e i - e j) := by
+    calc
+      _ = (t ^ (e i - e j) * t ^ e j) / t ^ e j := by congr 1; rw [← pow_add, ← he]
+      _ = _ := mul_div_cancel_right₀ _ (pow_ne_zero _ ht)
+  rw [hpow]
+
 /-- Build the one-variable curve through any given torus point. -/
 def parameterCurve (α : Fin n → ℂˣ) (e : Fin n → ℕ) (t : ℂ) (i : Fin n) : ℂˣ := by
   classical
@@ -221,12 +239,18 @@ def parameterCurve (α : Fin n → ℂˣ) (e : Fin n → ℕ) (t : ℂ) (i : Fin
   funext i
   simp [parameterCurve]
 
+/-- The old torus curve keeps its value at zero; this identity is punctured. -/
+theorem parameterCurve_coe_eq_complex (α : Fin n → ℂˣ) (e : Fin n → ℕ)
+    {t : ℂ} (ht : t ≠ 0) (i : Fin n) :
+    (parameterCurve α e t i : ℂ) = parameterCurveComplex (fun j => (α j : ℂ)) e t i := by
+  simp [parameterCurve, parameterCurveComplex, ht, Units.val_pow_eq_pow_val]
+
 theorem parameterCurve_coordinate (S : Set ℂ) (hS : ∀ t ∈ S, t ≠ 0)
     (α : Fin n → ℂˣ) (e : Fin n → ℕ) (i : Fin n) :
     RationalOn S (fun t => (parameterCurve α e t i : ℂ)) := by
   apply ((RationalOn.const (D := S) (α i : ℂ)).mul ((RationalOn.id (D := S)).pow (e i))).congr
   intro t ht
-  simp [parameterCurve,hS t ht,Units.val_pow_eq_pow_val]
+  exact (parameterCurve_coe_eq_complex α e (hS t ht) i).symm
 
 theorem parameterCurve_ratio (S : Set ℂ) (hS : ∀ t ∈ S, t ≠ 0)
     (α : Fin n → ℂˣ) (e : Fin n → ℕ) (i j : Fin n) :
@@ -266,14 +290,8 @@ private theorem parameterCurve_ratio_eq (α : Fin n → ℂˣ) (e : Fin n → �
     (t : ℂ) (ht : t ≠ 0) {i j : Fin n} (h : e j ≤ e i) :
     (parameterCurve α e t i : ℂ)/parameterCurve α e t j =
       ((α i : ℂ)/α j) * t^(e i-e j) := by
-  simp only [parameterCurve,dite_eq_left ht,Units.val_mul,Units.val_pow_eq_pow_val,Units.val_mk0]
-  rw [← div_mul_div_comm]
-  have he : e i = (e i-e j)+e j := by omega
-  have hcc : t^e i / t^e j = t^(e i-e j) := by
-    calc
-      t^e i / t^e j = (t^(e i-e j)*t^e j)/t^e j := by congr 1; rw [← pow_add,← he]
-      _ = _ := mul_div_cancel_right₀ _ (pow_ne_zero _ ht)
-  rw [hcc]
+  rw [parameterCurve_coe_eq_complex α e ht i, parameterCurve_coe_eq_complex α e ht j]
+  exact parameterCurveComplex_ratio_eq _ e ht h
 
 /-- The same punctured disc enters every increasing-root chamber and avoids both
 split pole hyperplanes on every ordered pair. -/

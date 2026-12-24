@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
+public import TruthMines.Core.NumberTheory.Automorphic.LocalSpectralParameter
 public import TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.MatrixKernel
 public import TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.TrailingBlock
 
@@ -19,18 +20,7 @@ variable {K : Type*} [Field K] [NumberField K] {n : ℕ} (v : FinPlace K)
 local notation "Fv" => Place.Completion (Place.fin v)
 
 private theorem residueCard_ne_zero : (v.asIdeal.absNorm : ℂ) ≠ 0 := by
-  exact_mod_cast (Nat.zero_lt_one.trans (NumberField.HeightOneSpectrum.one_lt_absNorm v)).ne'
-
-/-- The nonzero spectral variable of the actual Tate module. -/
-def spectralUnit (s : ℂ) : ℂˣ :=
-  Units.mk0 ((v.asIdeal.absNorm : ℂ) ^ (-s)) (by
-    have hq : (v.asIdeal.absNorm : ℂ) ≠ 0 := by
-      exact_mod_cast (Nat.zero_lt_one.trans (NumberField.HeightOneSpectrum.one_lt_absNorm v)).ne'
-    rw [Complex.cpow_def_of_ne_zero hq]
-    exact Complex.exp_ne_zero _)
-
-@[simp] theorem spectralUnit_val (s : ℂ) :
-    ((spectralUnit v s : ℂˣ) : ℂ) = (v.asIdeal.absNorm : ℂ) ^ (-s) := rfl
+  exact_mod_cast (finitePlaceResidueCard_pos v).ne'
 
 /-- The unramified spectral weight after applying the matrix Haar density.
 This uses integer powers of units so the rank recursion is algebraic. -/

@@ -18,6 +18,22 @@ set_option autoImplicit false
 
 namespace TruthMines.Core.NumberTheory.Automorphic.Whittaker
 
+open Filter Representation in
+/-- Eventually invariant evaluations eventually kill the coinvariant kernel. -/
+theorem eventually_zero_of_mem_coinvariant_ker {A G V : Type*}
+    [Group G] [AddCommGroup V] [Module ℂ V]
+    (l : Filter A) (ρ : Representation ℂ G V) (f : A → V →ₗ[ℂ] ℂ)
+    (h : ∀ g v, ∀ᶠ a in l, f a (ρ g v) = f a v)
+    {v : V} (hv : v ∈ Coinvariants.ker ρ) : ∀ᶠ a in l, f a v = 0 := by
+  refine Submodule.span_induction (p := fun w _ => ∀ᶠ a in l, f a w = 0) ?_ ?_ ?_ ?_ hv
+  · rintro _ ⟨⟨g,w⟩,rfl⟩
+    exact (h g w).mono fun a ha => by rw [map_sub, ha, sub_self]
+  · exact Eventually.of_forall fun a => (f a).map_zero
+  · intro x y _ _ hx hy
+    exact (hx.and hy).mono fun a ha => by rw [map_add, ha.1, ha.2, add_zero]
+  · intro c x _ hx
+    exact hx.mono fun a ha => by rw [map_smul, ha, smul_zero]
+
 section
 
 namespace CompactAveraging
@@ -186,7 +202,9 @@ open CompactAveraging
 
 namespace SmoothAveraging
 
-variable {G V : Type*} [Group G] [AddCommGroup V] [Module ℂ V]
+universe uV
+
+variable {G : Type*} {V : Type uV} [Group G] [AddCommGroup V] [Module ℂ V]
 
 /-- Twist by the inverse character; ordinary coinvariants are the twisted
 Jacquet quotient. -/
@@ -220,14 +238,16 @@ theorem isSmooth_inverseCharacterTwist (ψ : G →* ℂˣ) (ρ : Representation 
   change inverseCharacterTwist ψ ρ g v = v
   simp [hg,hr]
 
-/-- The adopted compact fixed-vector theorem applied to the span of
-the actual compact orbit and its image in the ambient coinvariants. -/
-theorem exists_compact_average (ρ : Representation ℂ G V) (hρ : IsSmooth ρ)
-    (U : Subgroup G) (hU : IsCompact (U : Set G)) (v : V) :
+/-- A linear map constant on a smooth compact orbit has the same value
+on a fixed point of the linear span of that orbit. -/
+theorem exists_compact_average_linearMap
+    {W : Type uV} [AddCommGroup W] [Module ℂ W]
+    (ρ : Representation ℂ G V) (hρ : IsSmooth ρ)
+    (U : Subgroup G) (hU : IsCompact (U : Set G)) (v : V)
+    (f : V →ₗ[ℂ] W) (hf : ∀ u : U, f (ρ u.val v) = f v) :
     ∃ z : V,
       z ∈ Submodule.span ℂ (Set.range fun u : U => ρ u.val v) ∧
-      Coinvariants.mk ρ z = Coinvariants.mk ρ v ∧
-      ∀ u : U, ρ u.val z = z := by
+      f z = f v ∧ ∀ u : U, ρ u.val z = z := by
   let _ : CompactSpace U := isCompact_iff_compactSpace.mp hU
   let S := Submodule.span ℂ (Set.range fun u : U => ρ u.val v)
   let τ : Representation ℂ U V := ρ.comp U.subtype
@@ -248,21 +268,39 @@ theorem exists_compact_average (ρ : Representation ℂ G V) (hρ : IsSmooth ρ)
       exact ⟨fun h => congrArg Subtype.val h,fun h => Subtype.ext h⟩
     rw [he]
     exact (hρ z.val).preimage continuous_subtype_val
-  let W := Coinvariants ρ
   let W0 : Representation ℂ U W := Representation.trivial ℂ U W
   let m : τS.IntertwiningMap W0 :=
-    ⟨Coinvariants.mk ρ ∘ₗ S.subtype,fun u => LinearMap.ext fun z =>
-      Coinvariants.mk_self_apply ρ u.val z.val⟩
+    ⟨f ∘ₗ S.subtype, fun u => LinearMap.ext fun z => by
+      change f (ρ u.val z.val) = f z.val
+      have hle : S ≤ LinearMap.ker (f ∘ₗ ρ u.val - f) := by
+        apply Submodule.span_le.mpr
+        rintro _ ⟨k, rfl⟩
+        change f (ρ u.val (ρ k.val v)) - f (ρ k.val v) = 0
+        rw [← Module.End.mul_apply, ← map_mul]
+        exact sub_eq_zero.mpr ((hf (u * k)).trans (hf k).symm)
+      exact sub_eq_zero.mp (hle z.property)⟩
   have hvS : v ∈ S := Submodule.subset_span ⟨1,by simp⟩
   let y : Representation.invariants (W0.comp (⊤ : Subgroup U).subtype) :=
-    ⟨Coinvariants.mk ρ v,fun _ => rfl⟩
+    ⟨f v, fun _ => rfl⟩
   have htop : IsCompact ((⊤ : Subgroup U) : Set U) := by
     simpa only [Subgroup.coe_top] using (isCompact_univ : IsCompact (Set.univ : Set U))
-  obtain ⟨z,hz⟩ := exists_fixed_preimage (⊤ : Subgroup U) htop m hτS y ⟨v,hvS⟩ rfl
+  have hy0 : m ⟨v, hvS⟩ = y.val := rfl
+  obtain ⟨z, hz⟩ := exists_fixed_preimage (ρ := τS) (σ := W0)
+    (⊤ : Subgroup U) htop m hτS y ⟨v, hvS⟩ hy0
   have hm := congrArg Subtype.val hz
   rw [fixedVectorMap_apply_val] at hm
   refine ⟨z.val.val,z.val.property,hm,fun u => ?_⟩
   exact congrArg Subtype.val (z.property ⟨u,trivial⟩)
+
+/-- Compact averaging preserves the image in the ambient coinvariants. -/
+theorem exists_compact_average (ρ : Representation ℂ G V) (hρ : IsSmooth ρ)
+    (U : Subgroup G) (hU : IsCompact (U : Set G)) (v : V) :
+    ∃ z : V,
+      z ∈ Submodule.span ℂ (Set.range fun u : U => ρ u.val v) ∧
+      Coinvariants.mk ρ z = Coinvariants.mk ρ v ∧
+      ∀ u : U, ρ u.val z = z :=
+  exists_compact_average_linearMap ρ hρ U hU v (Coinvariants.mk ρ)
+    (fun u => Coinvariants.mk_self_apply ρ u.val v)
 
 end SmoothAveraging
 

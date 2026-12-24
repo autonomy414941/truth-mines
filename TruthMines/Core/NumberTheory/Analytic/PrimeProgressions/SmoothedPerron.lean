@@ -18,6 +18,13 @@ For coefficients `a n` whose Dirichlet series is `D s + ε / (s - 1)`, the diffe
 the line of integration moves to `Re s = 1 / 2 + δ`, and `norm_tsum_smoothed_sub_le` bounds the
 result explicitly.
 
+The finite-height version `norm_tsum_smoothed_sub_le_finite` first moves
+to a line in the right strip and then moves only the bounded vertical
+segment across a zero-free rectangle. Its explicit three error terms
+bound the left line, the tail remaining on the right line, and the two
+horizontal edges. This requires no infinite zero-free strip to the left
+of the right line.
+
 Nothing here is specific to `L`-functions. The kernel identity comes from Mathlib's Mellin inversion
 theorem and Beta integral, and the change of contour from Cauchy's theorem on rectangles.
 
@@ -360,6 +367,11 @@ private theorem norm_stepKernel_le_inv {x h : ℝ} (hx : 1 ≤ x) (hh : 0 ≤ h)
   rw [add_sub_cancel_left, Real.norm_of_nonneg hh]
   field_simp
 
+private theorem line_norm_lower {s : ℂ} (hs : 1/2 ≤ s.re) : (1 + |s.im|) / 3 ≤ ‖s‖ := by
+    rcases le_total |s.im| (1 / 2) with h1 | h1
+    · linarith [Complex.re_le_norm s]
+    · linarith [Complex.abs_im_le_norm s]
+
 /-- Interpolation between the two bounds for the step kernel. -/
 private theorem norm_stepKernel_le {x h η : ℝ} (hx : 1 ≤ x) (hh : 1 ≤ h) (hhx : h ≤ x) (hη : 0 ≤ η)
     (hη1 : η ≤ 1) {s : ℂ} (hs : 1 / 2 ≤ s.re) :
@@ -381,10 +393,7 @@ private theorem norm_stepKernel_le {x h η : ℝ} (hx : 1 ≤ x) (hh : 1 ≤ h) 
       have h2 : 1 ≤ (4 * x / ‖s‖) ^ η := Real.one_le_rpow ((one_le_div hs0).mpr hle) hη
       exact h1.trans (le_mul_of_one_le_right (by positivity) h2)
   have hT : 0 < 1 + |s.im| := by positivity
-  have hsT : (1 + |s.im|) / 3 ≤ ‖s‖ := by
-    rcases le_total |s.im| (1 / 2) with h1 | h1
-    · linarith [Complex.re_le_norm s]
-    · linarith [Complex.abs_im_le_norm s]
+  have hsT := line_norm_lower hs
   have h3 : ‖s‖ ^ (-(1 + η)) ≤ 9 * (1 + |s.im|) ^ (-(1 + η)) := by
     calc ‖s‖ ^ (-(1 + η)) ≤ ((1 + |s.im|) / 3) ^ (-(1 + η)) :=
           Real.rpow_le_rpow_of_nonpos (by positivity) hsT (by linarith)
@@ -432,21 +441,13 @@ private theorem integral_one_add_abs_rpow {α : ℝ} (hα : 0 < α) :
   rw [integral_comp_abs (f := fun t => (1 + t) ^ (-(1 + α))), h1]
   ring
 
-/-- **Smoothed Perron estimate.** Let `a` have Dirichlet series `D s + ε / (s - 1)` on `Re s = 2`,
-where `D` is holomorphic for `Re s > 1 / 2` and `|D s| ≤ A (B + log (|Im s| + 2))` for
-`1 / 2 + δ ≤ Re s ≤ 2`. Then the sum of `a n ((x + h - n)₊ - (x - n)₊)` differs from
-`ε ((x + h - 1)² - (x - 1)²) / 2` by at most
-`3 h (2 x) ^ (1 / 2 + δ) (4 x) ^ (2 δ) A (B + 3 / δ) / δ`. -/
-theorem norm_tsum_smoothed_sub_le {a : ℕ → ℂ} {D : ℂ → ℂ} {ε : ℂ} (ha0 : a 0 = 0)
-    (ha : LSeriesSummable a 2)
+private theorem smoothed_identity_lineTwo {a : ℕ → ℂ} {D : ℂ → ℂ} {ε : ℂ}
+    (ha0 : a 0 = 0) (ha : LSeriesSummable a 2)
     (hD : ∀ s : ℂ, s.re = 2 → LSeries a s = D s + ε * (1 / (s - 1)))
-    (hDd : DifferentiableOn ℂ D {s | 1 / 2 < s.re}) {x h δ A B : ℝ} (hx : 1 ≤ x) (hh : 1 ≤ h)
-    (hhx : h ≤ x) (hδ : 0 < δ) (hδ1 : δ ≤ 1 / 2) (hA : 0 ≤ A) (hB : 0 ≤ B)
-    (hb : ∀ s : ℂ, 1 / 2 + δ ≤ s.re → s.re ≤ 2 → ‖D s‖ ≤ A * (B + Real.log (|s.im| + 2))) :
-    ‖∑' n : ℕ, a n * ((max (x + h - n) 0 - max (x - n) 0 : ℝ) : ℂ) -
-        ε * (((x + h - 1) ^ 2 - (x - 1) ^ 2) / 2 : ℝ)‖ ≤
-      3 * h * (2 * x) ^ (1 / 2 + δ) * (4 * x) ^ (2 * δ) * (A * (B + 3 / δ)) / δ := by
-  have hx0 : 0 < x := by linarith
+    {x h : ℝ} (hx : 1 ≤ x) (hh : 0 ≤ h) :
+    ∑' n : ℕ, a n * ((max (x + h - n) 0 - max (x - n) 0 : ℝ) : ℂ) -
+      ε * (((x + h - 1) ^ 2 - (x - 1) ^ 2) / 2 : ℝ) =
+        1 / (2 * π) * ∫ t : ℝ, D ((2:ℝ)+t*I) * stepKernel x h ((2:ℝ)+t*I) := by
   obtain ⟨hi1, hs1⟩ := hasSum_riesz ha0 ha (fun t => hD _ (lineTwo_re t)) (X := x + h) (by linarith)
   obtain ⟨hi2, hs2⟩ := hasSum_riesz ha0 ha (fun t => hD _ (lineTwo_re t)) hx
   let G : ℂ → ℂ := fun s => D s * stepKernel x h s
@@ -468,15 +469,40 @@ theorem norm_tsum_smoothed_sub_le {a : ℕ → ℂ} {D : ℂ → ℂ} {ε : ℂ}
     rw [h1, h3]
     push_cast
     ring
-  have hGd : DifferentiableOn ℂ G {s | 1 / 2 + δ ≤ s.re ∧ s.re ≤ 2} := by
-    refine (hDd.mono fun s hs => show 1 / 2 < s.re by linarith [hs.1]).mul fun s hs => ?_
-    have hs0 : s ≠ 0 := by rintro rfl; have := hs.1; simp at this; linarith
-    have hs1 : s + 1 ≠ 0 := fun h => by
-      have := congrArg re h; simp at this; linarith [hs.1]
-    have hX (X : ℝ) (hX : 0 < X) : DifferentiableAt ℂ (rieszKernel X) s := by
-      refine DifferentiableAt.div ?_ (by fun_prop) (mul_ne_zero hs0 hs1)
-      exact (differentiableAt_id.add_const 1).const_cpow (.inl (ofReal_ne_zero.mpr hX.ne'))
-    exact ((hX _ (by linarith)).sub (hX _ hx0)).differentiableWithinAt
+  exact hsum
+
+private theorem differentiableAt_stepKernel {x h : ℝ} (hx : 0 < x) (hh : 0 ≤ h)
+    {s : ℂ} (hs : 0 < s.re) : DifferentiableAt ℂ (stepKernel x h) s := by
+  have hs0 : s ≠ 0 := by rintro rfl; norm_num at hs
+  have hs1 : s+1 ≠ 0 := fun he => by
+    have hr := congrArg re he
+    simp at hr
+    linarith
+  have hX (X : ℝ) (hX : 0 < X) : DifferentiableAt ℂ (rieszKernel X) s := by
+    refine DifferentiableAt.div ?_ (by fun_prop) (mul_ne_zero hs0 hs1)
+    exact (differentiableAt_id.add_const 1).const_cpow (.inl (ofReal_ne_zero.mpr hX.ne'))
+  exact (hX (x+h) (by linarith)).sub (hX x hx)
+
+/-- **Smoothed Perron estimate.** Let `a` have Dirichlet series `D s + ε / (s - 1)` on `Re s = 2`,
+where `D` is holomorphic for `Re s > 1 / 2` and `|D s| ≤ A (B + log (|Im s| + 2))` for
+`1 / 2 + δ ≤ Re s ≤ 2`. Then the sum of `a n ((x + h - n)₊ - (x - n)₊)` differs from
+`ε ((x + h - 1)² - (x - 1)²) / 2` by at most
+`3 h (2 x) ^ (1 / 2 + δ) (4 x) ^ (2 δ) A (B + 3 / δ) / δ`. -/
+theorem norm_tsum_smoothed_sub_le {a : ℕ → ℂ} {D : ℂ → ℂ} {ε : ℂ} (ha0 : a 0 = 0)
+    (ha : LSeriesSummable a 2)
+    (hD : ∀ s : ℂ, s.re = 2 → LSeries a s = D s + ε * (1 / (s - 1)))
+    (hDd : DifferentiableOn ℂ D {s | 1 / 2 < s.re}) {x h δ A B : ℝ} (hx : 1 ≤ x) (hh : 1 ≤ h)
+    (hhx : h ≤ x) (hδ : 0 < δ) (hδ1 : δ ≤ 1 / 2) (hA : 0 ≤ A) (hB : 0 ≤ B)
+    (hb : ∀ s : ℂ, 1 / 2 + δ ≤ s.re → s.re ≤ 2 → ‖D s‖ ≤ A * (B + Real.log (|s.im| + 2))) :
+    ‖∑' n : ℕ, a n * ((max (x + h - n) 0 - max (x - n) 0 : ℝ) : ℂ) -
+        ε * (((x + h - 1) ^ 2 - (x - 1) ^ 2) / 2 : ℝ)‖ ≤
+      3 * h * (2 * x) ^ (1 / 2 + δ) * (4 * x) ^ (2 * δ) * (A * (B + 3 / δ)) / δ := by
+  let G : ℂ → ℂ := fun s => D s * stepKernel x h s
+  have hsum := smoothed_identity_lineTwo ha0 ha hD hx (by linarith : 0≤h)
+  have hGd : DifferentiableOn ℂ G {s | 1 / 2 + δ ≤ s.re ∧ s.re ≤ 2} :=
+    (hDd.mono fun s hs => show 1 / 2 < s.re by linarith [hs.1]).mul
+      (fun s hs => (differentiableAt_stepKernel (by linarith : 0<x) (by linarith : 0≤h)
+        (by linarith [hs.1])).differentiableWithinAt)
   have hGb (s : ℂ) (h1 : 1 / 2 + δ ≤ s.re) (h2 : s.re ≤ 2) {η α : ℝ} (hη : 0 ≤ η) (hη1 : η ≤ 1)
       (hα : 0 < α) (hα1 : α ≤ 1) : ‖G s‖ ≤
         9 * h * (2 * x) ^ s.re * (4 * x) ^ η * (A * (B + 3 / α)) *
@@ -516,5 +542,216 @@ theorem norm_tsum_smoothed_sub_le {a : ℕ → ℂ} {D : ℂ → ℂ} {ε : ℂ}
           (2 / δ)) := by
         gcongr
     _ = _ := by field_simp; ring
+
+
+/-- Finite-height smoothed Perron estimate. The right half-strip is used
+only to move the absolute-convergence line to b. Holomorphy to the left
+of b and the bound M are needed only on the finite rectangle of height T.
+The three terms account for the left line, the right-line tail, and both
+horizontal edges respectively. -/
+theorem norm_tsum_smoothed_sub_le_finite {a : ℕ → ℂ} {D : ℂ → ℂ} {ε : ℂ}
+    (ha0 : a 0 = 0) (ha : LSeriesSummable a 2)
+    (hD : ∀ s : ℂ, s.re = 2 → LSeries a s = D s + ε * (1 / (s - 1)))
+    {x h σ b T η A B M : ℝ} (hx : 1 ≤ x) (hh : 1 ≤ h) (hhx : h ≤ x)
+    (hσ : 1/2 ≤ σ) (hσb : σ ≤ b) (hb2 : b ≤ 2) (hT : 1 ≤ T)
+    (hη : 0 < η) (hη1 : η ≤ 1) (hA : 0 ≤ A) (hB : 0 ≤ B) (hM : 0 ≤ M)
+    (hDright : DifferentiableOn ℂ D {s | b ≤ s.re ∧ s.re ≤ 2})
+    (hDrect : DifferentiableOn ℂ D {s | σ ≤ s.re ∧ s.re ≤ b ∧ |s.im| ≤ T})
+    (hRight : ∀ s : ℂ, b ≤ s.re → s.re ≤ 2 → ‖D s‖ ≤ A*(B+Real.log (|s.im|+2)))
+    (hRect : ∀ s : ℂ, σ ≤ s.re → s.re ≤ b → |s.im| ≤ T → ‖D s‖ ≤ M) :
+    ‖∑' n : ℕ, a n * ((max (x + h - n) 0 - max (x - n) 0 : ℝ) : ℂ) -
+      ε * (((x + h - 1) ^ 2 - (x - 1) ^ 2) / 2 : ℝ)‖ ≤
+      18*h*(2*x)^σ*(4*x)^η*M/η +
+      72*(2*x)^(b+1)*A*(B+12)*T^(-1/4:ℝ) +
+      4*M*(2*x)^(b+1)*(b-σ)/T^2 := by
+  let G : ℂ → ℂ := fun s => D s * stepKernel x h s
+  let V : ℝ → ℂ := fun r => ∫ t in (-T)..T, G (r+t*I)
+  let H : ℝ → ℂ := fun t => ∫ r in σ..b, G (r+t*I)
+  have hT0 : 0 < T := by linarith
+  have hx0 : 0 < x := by linarith
+  have hgRight : DifferentiableOn ℂ G {s | b ≤ s.re ∧ s.re ≤ 2} :=
+    hDright.mul (fun s hs => (differentiableAt_stepKernel hx0 (by linarith : 0≤h)
+      (by linarith [hs.1])).differentiableWithinAt)
+  have hgRect : DifferentiableOn ℂ G {s | σ ≤ s.re ∧ s.re ≤ b ∧ |s.im| ≤ T} :=
+    hDrect.mul (fun s hs => (differentiableAt_stepKernel hx0 (by linarith : 0≤h)
+      (by linarith [hs.1])).differentiableWithinAt)
+  have hrightPoint (s : ℂ) (hsb : b ≤ s.re) (hs2 : s.re ≤ 2) :
+      ‖G s‖ ≤ 18*(2*x)^(s.re+1)*A*(B+12)*(1+|s.im|)^(-7/4:ℝ) := by
+    have hs : 1/2 ≤ s.re := by linarith
+    have hLo := line_norm_lower hs
+    have hsn : 0 < ‖s‖ := (by linarith : 0 < s.re).trans_le (Complex.re_le_norm s)
+    have hInv : (‖s‖^2)⁻¹ ≤ 9*(1+|s.im|)^(-2:ℝ) := calc
+      _ = ‖s‖^(-2:ℝ) := by rw [Real.rpow_neg hsn.le,show ‖s‖^(2:ℝ)=‖s‖^(2:ℕ) from Real.rpow_natCast _ 2]
+      _ ≤ ((1+|s.im|)/3)^(-2:ℝ) :=
+          Real.rpow_le_rpow_of_nonpos (by positivity) hLo (by norm_num)
+      _ = _ := by
+        rw [Real.div_rpow (by positivity) (by norm_num : (0:ℝ)≤3)]
+        norm_num [Real.rpow_neg]
+        ring
+    have hd := (hRight s hsb hs2).trans
+      (mul_le_mul_of_nonneg_left (add_log_add_two_le (t := s.im)
+        (by norm_num : (0:ℝ)<1/4) (by norm_num) hB) hA)
+    have hk := (norm_stepKernel_le_sq hx (by linarith) hhx (by linarith : 0<s.re)).trans
+      (mul_le_mul_of_nonneg_left hInv (by positivity))
+    calc ‖G s‖ = ‖D s‖*‖stepKernel x h s‖ := norm_mul _ _
+      _ ≤ (A*((B+3/(1/4:ℝ))*(1+|s.im|)^(1/4:ℝ)))*
+          (2*(2*x)^(s.re+1)*(9*(1+|s.im|)^(-2:ℝ))) :=
+        mul_le_mul hd hk (norm_nonneg _) (by positivity)
+      _ = _ := by
+        rw [show (3/(1/4:ℝ))=12 by norm_num,show (-7/4:ℝ)=1/4+(-2) by ring,
+          Real.rpow_add (by positivity : 0<1+|s.im|)]
+        ring
+  have hrightDecay (s : ℂ) (hsb : b ≤ s.re) (hs2 : s.re ≤ 2) :
+      ‖G s‖ ≤ (18*(2*x)^(3:ℝ)*A*(B+12))*(1+|s.im|)^(-3/2:ℝ) := by
+    have hp := hrightPoint s hsb hs2
+    have hp1 : (2*x)^(s.re+1) ≤ (2*x)^(3:ℝ) :=
+      Real.rpow_le_rpow_of_exponent_le (by linarith only [hx]) (by linarith only [hs2])
+    have hp2 : (1+|s.im|)^(-7/4:ℝ) ≤ (1+|s.im|)^(-3/2:ℝ) :=
+      Real.rpow_le_rpow_of_exponent_le (by linarith [abs_nonneg s.im]) (by norm_num)
+    have hc := mul_le_mul_of_nonneg_right
+      (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hp1 (by norm_num : (0:ℝ)≤18)) hA)
+      (show 0≤B+12 by linarith)
+    exact hp.trans (mul_le_mul hc hp2 (by positivity) (by positivity))
+  obtain ⟨hint,hshift⟩ := integral_line_eq (L := 18*(2*x)^(3:ℝ)*A*(B+12)) hb2 hgRight
+    (fun w hw1 hw2 => by simpa only [show (-3/2:ℝ)=-(3/2) by ring] using hrightDecay w hw1 hw2)
+  have hsum := smoothed_identity_lineTwo ha0 ha hD hx (by linarith : 0≤h)
+  have hleft : ‖V σ‖ ≤ 18*h*(2*x)^σ*(4*x)^η*M/η := by
+    let C := 9*h*(2*x)^σ*(4*x)^η*M
+    have hI := integral_one_add_abs_rpow hη
+    have he : 18*h*(2*x)^σ*(4*x)^η*M/η = C*(2/η) := by dsimp [C]; ring
+    rw [he,←hI.2,←integral_const_mul]
+    unfold V
+    rw [intervalIntegral.integral_of_le (by linarith : -T ≤ T),
+      ←integral_indicator measurableSet_Ioc]
+    apply norm_integral_le_of_norm_le (hI.1.const_mul C)
+    filter_upwards with t
+    by_cases ht : t ∈ Ioc (-T) T
+    · rw [Set.indicator_of_mem ht]
+      have him : |t| ≤ T := abs_le.mpr ⟨ht.1.le,ht.2⟩
+      have hDb : ‖D ((σ:ℝ)+t*I)‖ ≤ M :=
+        hRect _ (by simp) (by simpa using hσb) (by simpa using him)
+      have hk := norm_stepKernel_le hx hh hhx hη.le hη1
+        (s := (σ:ℝ)+t*I) (by simpa using hσ)
+      simp only [Complex.add_re,ofReal_re,Complex.mul_re,I_re,mul_zero,ofReal_im,I_im,
+        sub_zero,add_zero,Complex.add_im,Complex.mul_im,mul_one,zero_add] at hk
+      calc ‖G ((σ:ℝ)+t*I)‖ = ‖D ((σ:ℝ)+t*I)‖ * ‖stepKernel x h ((σ:ℝ)+t*I)‖ := norm_mul _ _
+        _ ≤ M*(9*h*(2*x)^σ*(4*x)^η*(1+|t|)^(-(1+η))) :=
+          mul_le_mul hDb hk (norm_nonneg _) hM
+        _ = _ := by dsimp [C]; ring
+    · rw [Set.indicator_of_notMem ht,norm_zero]
+      dsimp [C]
+      positivity
+  let S : Set ℝ := Ioc (-T) T
+  have hsMeas : MeasurableSet S := measurableSet_Ioc
+  let J : ℝ → ℂ := fun t => G (b+t*I)
+  let tail : ℂ := ∫ t : ℝ, Sᶜ.indicator J t
+  have hsplit : (∫ t : ℝ, J t) = V b+tail := by
+    have hi : Integrable J := hint
+    have heq : J = S.indicator J + Sᶜ.indicator J := by
+      funext t
+      by_cases ht : t∈S <;> simp [ht]
+    rw [heq]
+    change (∫ t : ℝ, S.indicator J t + Sᶜ.indicator J t) = V b + tail
+    rw [integral_add (hi.indicator hsMeas) (hi.indicator hsMeas.compl)]
+    dsimp [V,tail,J,S]
+    rw [intervalIntegral.integral_of_le (by linarith : -T≤T),integral_indicator measurableSet_Ioc]
+  have htail : ‖tail‖ ≤ 72*(2*x)^(b+1)*A*(B+12)*T^(-1/4:ℝ) := by
+    let C := 18*(2*x)^(b+1)*A*(B+12)*T^(-1/4:ℝ)
+    have hI := integral_one_add_abs_rpow (by norm_num : (0:ℝ)<1/2)
+    have he : 72*(2*x)^(b+1)*A*(B+12)*T^(-1/4:ℝ) = C*(2/(1/2:ℝ)) := by dsimp [C]; ring
+    rw [he,←hI.2,←integral_const_mul]
+    unfold tail
+    apply norm_integral_le_of_norm_le (hI.1.const_mul C)
+    filter_upwards with t
+    by_cases ht : t∈S
+    · rw [Set.indicator_of_notMem (by simpa using ht),norm_zero]
+      dsimp [C]
+      positivity
+    · rw [Set.indicator_of_mem ht]
+      have hTt : T ≤ |t| := by
+        by_contra! hn
+        exact ht ⟨(abs_lt.mp hn).1,(abs_lt.mp hn).2.le⟩
+      have hk := hrightPoint ((b:ℝ)+t*I) (by simp) (by simpa using hb2)
+      simp only [Complex.add_re,ofReal_re,Complex.mul_re,I_re,mul_zero,ofReal_im,I_im,
+        sub_zero,add_zero,Complex.add_im,Complex.mul_im,mul_one,zero_add] at hk
+      dsimp [J,C]
+      calc _ ≤ _ := hk
+        _ = (18*(2*x)^(b+1)*A*(B+12))*((1+|t|)^(-1/4:ℝ))*((1+|t|)^(-3/2:ℝ)) := by
+          have he : (1+|t|)^(-7/4:ℝ) = (1+|t|)^(-1/4:ℝ)*(1+|t|)^(-3/2:ℝ) := by
+            rw [←Real.rpow_add (by positivity)]
+            congr 1
+            ring
+          rw [he]
+          ring
+        _ ≤ _ := by
+          rw [show (-(1+1/2):ℝ) = -3/2 by ring]
+          have hhpow : (1+|t|)^(-1/4:ℝ) ≤ T^(-1/4:ℝ) :=
+            Real.rpow_le_rpow_of_nonpos hT0 (by linarith only [hTt]) (by norm_num)
+          exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hhpow (by positivity)) (by positivity)
+  have hedge (t : ℝ) (ht : |t|=T) :
+      ‖H t‖ ≤ 2*M*(2*x)^(b+1)*(b-σ)/T^2 := by
+    have h0 : 0 ≤ 2*M*(2*x)^(b+1)*(T^2)⁻¹ := by positivity
+    have hbound : ‖∫ r in σ..b,G (r+t*I)‖ ≤
+        (2*M*(2*x)^(b+1)*(T^2)⁻¹)*|b-σ| := by
+      apply intervalIntegral.norm_integral_le_of_norm_le_const
+      intro r hr
+      rw [uIoc_of_le hσb] at hr
+      have hd := hRect ((r:ℝ)+t*I) (by simpa using hr.1.le) (by simpa using hr.2) (by simp [ht])
+      have hk := norm_stepKernel_le_sq hx (by linarith) hhx
+        (s := (r:ℝ)+t*I) (by simpa using (show 0<r by linarith [hr.1]))
+      have hnorm : T ≤ ‖(r:ℝ)+t*I‖ := by
+        have h := Complex.abs_im_le_norm ((r:ℝ)+t*I)
+        simpa [ht] using h
+      have hinv : (‖(r:ℝ)+t*I‖^2)⁻¹ ≤ (T^2)⁻¹ := by
+        simpa only [one_div] using one_div_le_one_div_of_le (by positivity : 0<T^2)
+          (pow_le_pow_left₀ hT0.le hnorm 2)
+      have hpow : (2*x)^(r+1) ≤ (2*x)^(b+1) :=
+        Real.rpow_le_rpow_of_exponent_le (by linarith) (by linarith [hr.2])
+      calc ‖G ((r:ℝ)+t*I)‖ = ‖D ((r:ℝ)+t*I)‖*‖stepKernel x h ((r:ℝ)+t*I)‖ := norm_mul _ _
+        _ ≤ M*(2*(2*x)^(r+1)*(‖(r:ℝ)+t*I‖^2)⁻¹) := by
+          apply mul_le_mul hd _ (norm_nonneg _) hM
+          simpa using hk
+        _ ≤ M*(2*(2*x)^(b+1)*(T^2)⁻¹) := by gcongr
+        _ = _ := by ring
+    dsimp [H]
+    refine hbound.trans_eq ?_
+    rw [abs_of_nonneg (sub_nonneg.mpr hσb)]
+    ring
+  have hrectangle : I*(V b - V σ) = H T - H (-T) := by
+    have hc := integral_boundary_rect_eq_zero_of_differentiableOn G
+      ((σ:ℝ)+(-T:ℝ)*I) ((b:ℝ)+T*I)
+      (hgRect.mono fun s hs => by
+        obtain ⟨hre,him⟩ := mem_reProdIm.mp hs
+        simp only [Complex.add_re,ofReal_re,Complex.mul_re,I_re,mul_zero,ofReal_im,I_im,
+          zero_mul,sub_zero,add_zero,uIcc_of_le hσb] at hre
+        simp only [Complex.add_im,ofReal_im,Complex.mul_im,ofReal_re,I_im,mul_one,I_re,
+          zero_mul,add_zero,zero_add,uIcc_of_le (by linarith : -T≤T)] at him
+        exact ⟨hre.1,hre.2,abs_le.mpr him⟩)
+    simp only [Complex.add_re,ofReal_re,Complex.mul_re,I_re,mul_zero,ofReal_im,I_im,
+      mul_one,sub_zero,add_zero,Complex.add_im,Complex.mul_im,zero_add,smul_eq_mul] at hc
+    dsimp [V,H]
+    linear_combination hc
+  have hVb : ‖V b‖ ≤ 18*h*(2*x)^σ*(4*x)^η*M/η +
+      4*M*(2*x)^(b+1)*(b-σ)/T^2 := by
+    have hnorm := congrArg norm hrectangle
+    rw [norm_mul,norm_I,one_mul] at hnorm
+    calc ‖V b‖ ≤ ‖V σ‖+‖V b-V σ‖ := norm_le_norm_add_norm_sub' _ _
+      _ ≤ _ := by
+        rw [hnorm]
+        have h1 := (norm_sub_le (H T) (H (-T))).trans
+          (add_le_add (hedge T (abs_of_pos hT0)) (hedge (-T) (by rw [abs_neg,abs_of_pos hT0])))
+        exact (add_le_add hleft h1).trans_eq (by ring)
+  rw [hsum]
+  change ‖(1/(2*π):ℂ) * ∫ t : ℝ, G ((2:ℝ)+t*I)‖ ≤ _
+  rw [←hshift,norm_mul]
+  change ‖(1/(2*π):ℂ)‖ * ‖∫ t : ℝ, J t‖ ≤ _
+  rw [hsplit]
+  have hπ : ‖(1/(2*π):ℂ)‖ ≤ 1 := by
+    rw [show (1/(2*π):ℂ) = ((1/(2*π):ℝ):ℂ) by push_cast; rfl,norm_real,Real.norm_of_nonneg (by positivity)]
+    exact (div_le_one (by positivity)).mpr (by linarith [Real.pi_gt_three])
+  calc _ ≤ ‖V b+tail‖ := mul_le_of_le_one_left (norm_nonneg _) hπ
+    _ ≤ ‖V b‖+‖tail‖ := norm_add_le _ _
+    _ ≤ _ := (add_le_add hVb htail).trans_eq (by ring)
+
 
 end TruthMines.Core.NumberTheory.Analytic
