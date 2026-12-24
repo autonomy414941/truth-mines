@@ -32,7 +32,32 @@ open WeightedJet CompactCutoff
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [FiniteDimensional ℝ E] [HasContDiffBump E]
 
-abbrev SupportedTests (K : Set E) := {f : 𝓢(E,ℂ) // tsupport (f : E → ℂ) ⊆ K}
+/-- The actual carrier of the fixed-support Schwartz tests. -/
+abbrev supportedTestsSet (K : Set E) : Set 𝓢(E,ℂ) :=
+  {f | tsupport (f : E → ℂ) ⊆ K}
+
+abbrev SupportedTests (K : Set E) := ↥(supportedTestsSet K)
+
+/-- On a closed support the same carrier is a complex submodule.
+This is used for continuous-linear tested analytic cut distributions. -/
+def supportedTestsSubmodule (K : Set E) (hK : IsClosed K) : Submodule ℂ (𝓢(E,ℂ)) where
+  carrier := supportedTestsSet K
+  zero_mem' := by
+    apply closure_minimal ?_ hK
+    simp
+  add_mem' {a b} ha hb := by
+    apply closure_minimal ?_ hK
+    intro x hx
+    by_contra hk
+    have h₁ : a x = 0 := image_eq_zero_of_notMem_tsupport (fun h => hk (ha h))
+    have h₂ : b x = 0 := image_eq_zero_of_notMem_tsupport (fun h => hk (hb h))
+    exact hx (by change a x+b x=0; rw [h₁,h₂,add_zero])
+  smul_mem' c x hx := by
+    apply closure_minimal ?_ hK
+    intro t ht
+    by_contra hnot
+    have h0 : x t = 0 := image_eq_zero_of_notMem_tsupport (fun hb => hnot (hx hb))
+    exact ht (by change c • x t = 0; rw [h0,smul_zero])
 
 private def compactJets (K : Set E) (f : SupportedTests K) :
     ∀ i : ℕ×ℕ, BoundedContinuousFunction K (Jet E i.2) :=
@@ -98,7 +123,7 @@ private theorem supportedTests_secondCountable (K : Set E) (hK : IsCompact K) :
 
 /-- The actual finite-dimensional Schwartz Fréchet space is separable. -/
 theorem schwartz_separable : SeparableSpace 𝓢(E,ℂ) := by
-  let S (j : ℕ) : Set 𝓢(E,ℂ) := {f | tsupport (f : E→ℂ) ⊆ Metric.closedBall 0 (j:ℝ)}
+  let S (j : ℕ) : Set 𝓢(E,ℂ) := supportedTestsSet (Metric.closedBall 0 (j:ℝ))
   have hS (j : ℕ) : IsSeparable (S j) := by
     letI : SecondCountableTopology (S j) := supportedTests_secondCountable _ (isCompact_closedBall (0:E) (j:ℝ))
     exact IsSeparable.of_subtype _
