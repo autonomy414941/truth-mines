@@ -125,6 +125,15 @@ theorem geometricDiagonalExtToDerivedExterior_postcomp (R : CommRingCat.{u}) (eS
   let I' := InjectiveResolution.of N
   let J := InjectiveResolution.of (F.obj M)
   let J' := InjectiveResolution.of (F.obj N)
+  have : I.cochainComplex.IsKInjective := inferInstanceAs
+    (CochainComplex.IsKInjective (I.cocomplex.extend ComplexShape.embeddingUpNat))
+  have : I'.cochainComplex.IsKInjective := inferInstanceAs
+    (CochainComplex.IsKInjective (I'.cocomplex.extend ComplexShape.embeddingUpNat))
+  have : J.cochainComplex.IsKInjective := inferInstanceAs
+    (CochainComplex.IsKInjective (J.cocomplex.extend ComplexShape.embeddingUpNat))
+  have : J'.cochainComplex.IsKInjective := inferInstanceAs
+    (CochainComplex.IsKInjective (J'.cocomplex.extend ComplexShape.embeddingUpNat))
+  have := modulePresheaf_enoughProjectives (siteTensorEnvelope f ⋙ forget₂ CommRingCat RingCat)
   let u : I.Hom I' k := ⟨InjectiveResolution.desc k I' I,
     InjectiveResolution.desc_commutes_zero k I' I⟩
   let v : J.Hom J' (F.map k) := ⟨InjectiveResolution.desc (F.map k) J' J,
@@ -136,8 +145,13 @@ theorem geometricDiagonalExtToDerivedExterior_postcomp (R : CommRingCat.{u}) (eS
   simp only [geometricDiagonalExtToDerivedExterior, AddEquiv.trans_apply,
     Abelian.Ext.homAddEquiv_apply, geometricDiagonalExtOverEnvelope_postcomp,
     ← Abelian.Ext.hom_comp_singleFunctor_map_shift]
-  rw [homCongr_postcomp _ _ _ p₁, resolvedAdjointHomEquiv_postcomp,
-    homCongr_postcomp _ _ _ p₂, resolvedAdjointHomEquiv_symm_postcomp,
-    homCongr_postcomp _ _ _ p₃]
+  rw [homCongr_postcomp _ ((shiftFunctor _ (i : ℤ)).mapIso (injectiveDerivedSingleIso J).symm)
+        ((shiftFunctor _ (i : ℤ)).mapIso (injectiveDerivedSingleIso J').symm) p₁,
+    resolvedAdjointHomEquiv_postcomp,
+    homCongr_postcomp _ ((shiftFunctor _ (i : ℤ)).mapIso (derivedCoefficientSectionIso f Fact.out M I J))
+        ((shiftFunctor _ (i : ℤ)).mapIso (derivedCoefficientSectionIso f Fact.out N I' J')) p₂,
+    resolvedAdjointHomEquiv_symm_postcomp,
+    homCongr_postcomp _ ((shiftFunctor _ (i : ℤ)).mapIso (injectiveDerivedSingleIso I))
+        ((shiftFunctor _ (i : ℤ)).mapIso (injectiveDerivedSingleIso I')) p₃]
 
 end TruthMines.Core.Geometry.Hodge.Hochschild.GlobalHKR

@@ -14,7 +14,8 @@ set_option backward.isDefEq.respectTransparency.types false
 set_option backward.defeqAttrib.useBackward true
 set_option maxHeartbeats 800000
 
-private theorem extChangeFirst_natural {C : Type u} [Category.{v} C] [Abelian C] [HasExt.{w} C]
+/-- Changing the first Ext argument by an isomorphism commutes with postcomposition. -/
+theorem extChangeFirst_natural {C : Type u} [Category.{v} C] [Abelian C] [HasExt.{w} C]
     {A B M N : C} (e : A ≅ B) (g : M ⟶ N) (j : ℕ) (y : Ext.{w} B M j) :
     (((extFunctor.{w} (C := C) j).mapIso e.op).app N).addCommGroupIsoToAddEquiv
       (y.comp (Ext.mk₀ g) (add_zero j)) =
@@ -24,7 +25,8 @@ private theorem extChangeFirst_natural {C : Type u} [Category.{v} C] [Abelian C]
     ((Ext.mk₀ e.hom).comp y (zero_add j)).comp (Ext.mk₀ g) (add_zero j)
   exact (Ext.comp_assoc_of_third_deg_zero _ _ _ _).symm
 
-private theorem extChangeSecond_natural {C : Type u} [Category.{v} C] [Abelian C] [HasExt.{w} C]
+/-- Changing the second Ext argument along a commuting square of isomorphisms commutes with postcomposition. -/
+theorem extChangeSecond_natural {C : Type u} [Category.{v} C] [Abelian C] [HasExt.{w} C]
     {A B B' D D' : C} (b : B ≅ B') (d : D ≅ D') (g : B ⟶ D) (g' : B' ⟶ D')
     (h : g ≫ d.hom = b.hom ≫ g') (j : ℕ) (y : Ext.{w} A B j) :
     ((extFunctorObj.{w} A j).mapIso d).addCommGroupIsoToAddEquiv (y.comp (Ext.mk₀ g) (add_zero j)) =

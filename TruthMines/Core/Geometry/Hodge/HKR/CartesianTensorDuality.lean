@@ -34,9 +34,8 @@ private lemma chartEval_res (B : PresheafOfModulesOfCommRing R) {U V : Cᵒᵖ}
     (e : U ⟶ V) (z : (tObj (dualPresheaf P h) B).obj U) (p : P.obj U) :
     chartEval P B V ((tObj (dualPresheaf P h) B).map e z) (P.map e p) =
       B.map e (chartEval P B U z p) := by
-  letI : IsIso (comparison P e) := h e
-  induction z using TensorProduct.induction_on with
-  | zero => simp [chartEval]
+  let : IsIso (comparison P e) := h e
+  induction z using TensorProduct.inductionOn with
   | add x y hx hy => simp only [map_add, LinearMap.add_apply, hx, hy]
   | tmul x y =>
     change Module.Dual (R.obj U) (P.obj U) at x
@@ -68,7 +67,7 @@ private def presheafTranspose {N B : PresheafOfModulesOfCommRing R}
     (transposeOnChart P h s U)
   naturality := by
     intro U V e
-    letI : IsIso (comparison P e) := h e
+    let : IsIso (comparison P e) := h e
     apply ModuleCat.hom_ext
     apply LinearMap.ext
     intro x
@@ -121,12 +120,12 @@ for a cartesian finite projective factor, using its actual chart dual. -/
     intro p
     exact eval_transpose P h (presheafUntranspose P h g) U x p
 
+omit [∀ U, Module.Finite (R.obj U) (P.obj U)] [∀ U, Module.Projective (R.obj U) (P.obj U)] in
 private lemma chartEval_post {B D : PresheafOfModulesOfCommRing R} (g : B ⟶ D)
     (U : Cᵒᵖ) (z : (tObj (dualPresheaf P h) B).obj U) (p : P.obj U) :
     chartEval P D U (((tensorLeft (dualPresheaf P h)).map g).app U z) p =
       g.app U (chartEval P B U z p) := by
-  induction z using TensorProduct.induction_on with
-  | zero => simp only [map_zero, LinearMap.zero_apply]
+  induction z using TensorProduct.inductionOn with
   | add x y hx hy => simp only [map_add, LinearMap.add_apply, hx, hy]
   | tmul x y =>
     change Module.Dual (R.obj U) (P.obj U) at x

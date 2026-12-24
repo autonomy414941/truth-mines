@@ -59,8 +59,8 @@ restrictions on both duals. -/
   PresheafOfModulesOfCommRing.isoMk (fun U => (Module.evalEquiv (R.obj U) (P.obj U)).toModuleIso)
     (by
       intro U V e
-      letI : IsIso (comparison P e) := h e
-      letI : IsIso (comparison (dualPresheaf P h) e) := hd e
+      let : IsIso (comparison P e) := h e
+      let : IsIso (comparison (dualPresheaf P h) e) := hd e
       apply ModuleCat.hom_ext
       apply LinearMap.ext
       intro x

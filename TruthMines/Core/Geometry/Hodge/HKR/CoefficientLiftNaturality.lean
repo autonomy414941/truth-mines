@@ -28,7 +28,7 @@ theorem injectiveLift_homotopic {D : Type u} [Category.{v} D] [Abelian D]
     {T B J : CochainComplex D ℕ} [∀ n, Injective (J.X n)]
     (b : T ⟶ B) [QuasiIso b] {m m' : B ⟶ J} (h : Homotopy (b ≫ m) (b ≫ m')) :
     Nonempty (Homotopy m m') := by
-  letI := HasDerivedCategory.standard D
+  let := HasDerivedCategory.standard D
   let e := ComplexShape.embeddingUpNat
   let E := e.extendFunctor D
   let H := HomotopyCategory.quotient D (ComplexShape.up ℤ)

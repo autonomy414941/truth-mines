@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Core.Geometry.Hodge.HKR.CartesianTensorSheaves
 public import TruthMines.Core.Geometry.Hodge.HKR.GlobalSectionsAsExt
+public import TruthMines.Core.Geometry.Hodge.HKR.GeometricExtCoefficientNaturality
 public import Mathlib.Algebra.Homology.DerivedCategory.Ext.MapAdjunction
 
 /-! # Cohomology with coefficients dual to the differential forms
@@ -155,5 +156,43 @@ exterior forms tensored with that module sheaf. -/
     t.trans <| (adj.extEquiv (X := E.inverse.obj U) (Y := N) (n := n)).trans <|
     (E.symm.toAdjunction.extEquiv (X := U) (Y := B.obj N) (n := n)).trans <|
     c.trans (structureSheafExtGlobalSections _ n)
+
+set_option maxHeartbeats 750000 in
+/-- The Ext-to-polyvector-cohomology comparison respects genuine, possibly
+noninvertible coefficient maps. Its target map is obtained by first
+sheafifying the ordinary tensor map and then taking derived sections. -/
+theorem exteriorSheafExtToCohomology_postcomp (q : ℕ) {M N : X.Modules} (k : M ⟶ N)
+    (n : ℕ) (x : Abelian.Ext.{u} (ordinaryForms f q) M n) :
+    exteriorSheafExtToCohomology f q N n (x.comp (Abelian.Ext.mk₀ k) (add_zero n)) =
+      ((ordinaryGlobalSections X).rightDerived n).map
+        (DenseModuleSite.sheafTensorMap X.sheaf (𝟙 (ordinaryPolyDual f q)) k)
+        (exteriorSheafExtToCohomology f q M n x) := by
+  let E := ordinaryModuleEquiv X
+  let : E.functor.Additive := Functor.additive_of_preserves_binary_products E.functor
+  let : E.inverse.Additive := Functor.additive_of_preserves_binary_products E.inverse
+  let : E.symm.functor.Additive := Functor.additive_of_preserves_binary_products E.symm.functor
+  let : E.symm.inverse.Additive := Functor.additive_of_preserves_binary_products E.symm.inverse
+  let A := formTensor f q
+  let B := polyTensor f q
+  let a : A ⊣ B := formPolyAdj f q
+  let b : B ⊣ A := polyFormAdj f q
+  let := a.isLeftAdjoint
+  let := a.isRightAdjoint
+  let := b.isLeftAdjoint
+  let := b.isRightAdjoint
+  let : A.Additive := Functor.additive_of_preserves_binary_products A
+  let : B.Additive := Functor.additive_of_preserves_binary_products B
+  let v := DenseModuleSite.sheafTensorMap X.sheaf (𝟙 (ordinaryPolyDual f q)) k
+  let g := E.functor.map (B.map (E.inverse.map k))
+  have sq : g ≫ (polyTensorComparison f q N).hom = (polyTensorComparison f q M).hom ≫ v :=
+    polyTensorComparison_natural f q k
+  simp only [exteriorSheafExtToCohomology, AddEquiv.trans_apply]
+  erw [Adjunction.extEquiv_naturality_right₀.{u,u} E.toAdjunction (X := formsZariskiSheaf f q) x k]
+  erw [extChangeFirst_natural (formTensorUnit f q) (E.inverse.map k) n]
+  erw [Adjunction.extEquiv_naturality_right₀.{u,u} a (X := E.inverse.obj (SheafOfModules.unit X.ringCatSheaf))]
+  erw [Adjunction.extEquiv_naturality_right₀.{u,u} E.symm.toAdjunction (X := SheafOfModules.unit X.ringCatSheaf)]
+  erw [extChangeSecond_natural (polyTensorComparison f q M) (polyTensorComparison f q N)
+    _ _ sq, structureSheafExtGlobalSections_postcomp]
+  rfl
 
 end TruthMines.Core.Geometry.Hodge.Hochschild.GlobalHKR

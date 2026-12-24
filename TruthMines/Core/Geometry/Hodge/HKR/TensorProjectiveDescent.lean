@@ -40,8 +40,7 @@ private lemma tensMove_natural {A U V : Cᵒᵖ} (e : A ⟶ U) (g : U ⟶ V)
     (a : P.obj A ⟶ Q.obj A) (z : (tens P T).obj U) :
     (tens Q T).map g (tensMove P Q T e a z) =
       tensMove P Q T (e ≫ g) a ((tens P T).map g z) := by
-  induction z using TensorProduct.induction_on with
-  | zero => simp only [map_zero]
+  induction z using TensorProduct.inductionOn with
   | add x y hx hy => simp only [map_add, hx, hy]
   | tmul x y =>
     change (Q.map g (extensionAt P Q e a x)) ⊗ₜ[R.obj V] (T.map g y) =
@@ -52,8 +51,7 @@ private lemma tensMove_split {A U : Cᵒᵖ} (e : A ⟶ U)
     [IsIso (comparison P e)] [IsIso (comparison Q e)]
     (a : P.obj A ⟶ Q.obj A) (b : Q.obj A ⟶ P.obj A) (h : a ≫ b = 𝟙 _)
     (z : (tens P T).obj U) : tensMove Q P T e b (tensMove P Q T e a z) = z := by
-  induction z using TensorProduct.induction_on with
-  | zero => simp only [map_zero]
+  induction z using TensorProduct.inductionOn with
   | add x y hx hy => simp only [map_add, hx, hy]
   | tmul x y => rw [tensMove_tmul, tensMove_tmul, extensionAt_split P Q e a b h x]
 
@@ -72,8 +70,7 @@ private lemma powerTensorIso_natural (n : ℕ) {U V : Cᵒᵖ} (g : U ⟶ V)
     (z : (tens (powerModules n) T).obj U) (j : Fin n) :
     powerTensorIso T n V ((tens (powerModules n) T).map g z) j =
       T.map g (powerTensorIso T n U z j) := by
-  induction z using TensorProduct.induction_on with
-  | zero => simp only [map_zero, Pi.zero_apply]
+  induction z using TensorProduct.inductionOn with
   | add x y hx hy => simp only [map_add, Pi.add_apply, hx, hy]
   | tmul x y =>
     change powerTensorIso T n V ((powerModules n).map g x ⊗ₜ[R.obj V] T.map g y) j = _
@@ -99,8 +96,8 @@ theorem tensor_isSheaf_of_projective (J : GrothendieckTopology C)
   let := hp' (op X)
   obtain ⟨n, a, b, hab⟩ := exists_chartPowerRetract P (op X)
   let Q : PresheafOfModulesOfCommRing R := powerModules n
-  letI (U V : Cᵒᵖ) (e : U ⟶ V) : IsIso (comparison P e) := hP e
-  letI (U V : Cᵒᵖ) (e : U ⟶ V) : IsIso (comparison Q e) := powerModules_comparison_iso n e
+  let (U V : Cᵒᵖ) (e : U ⟶ V) : IsIso (comparison P e) := hP e
+  let (U V : Cᵒᵖ) (e : U ⟶ V) : IsIso (comparison Q e) := powerModules_comparison_iso n e
   refine isSheafFor_ofOverRetract (isSheafFor_pointwisePower (hN.isSheafFor S hS) (Fin n))
     (fun {_} e z => powerTensorIso T n _ (tensMove P Q T e.op a z))
     (fun {_} e z => tensMove Q P T e.op b ((powerTensorIso T n _).symm z)) ?_ ?_ ?_
