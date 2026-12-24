@@ -919,23 +919,6 @@ canonical interval series `C` to `mallowsColoring q t` under Mallows `k`-depende
 def phi (k : ℕ) (t : ℝ) (n : ℕ) : ℝ :=
   (qInt k t)⁻¹ ^ (n + 1) * qBinom t (n + k) (k - 1)
 
-@[simp] theorem phi_zero {k : ℕ} (hk : 1 ≤ k) {t : ℝ} (ht0 : 0 < t) :
-    phi k t 0 = 1 := by
-  obtain ⟨k', rfl⟩ : ∃ k', k = k' + 1 := ⟨k - 1, by omega⟩
-  unfold phi
-  simp only [zero_add, pow_one, Nat.add_sub_cancel]
-  have h1 := qBinom_mul_qFac t (r := k' + 1) (s := k') (by omega)
-  rw [Nat.add_sub_cancel_left] at h1
-  have hfac1 : qFac t 1 = 1 := by simp [qFac]
-  rw [hfac1, mul_one] at h1
-  have hfk : qFac t k' ≠ 0 := (qFac_pos ht0 k').ne'
-  have hqb : qBinom t (k' + 1) k' = qInt (k' + 1) t := by
-    apply mul_right_cancel₀ hfk
-    rw [h1, mul_comm]
-    rfl
-  rw [hqb]
-  exact inv_mul_cancel₀ (qInt_pos (Nat.succ_pos k') ht0).ne'
-
 /-- Under the Mallows `k`-dependent tuning equation, `cf C w = phi k p.t w.length * mallowsColoring q p.t w`. -/
 theorem cf_solves_mallows {k q : ℕ} (hk : 1 ≤ k) (_hq : 3 ≤ q)
     (p : Tuning q)
@@ -1119,29 +1102,6 @@ private theorem expand_mPref_k_gap_left {k q : ℕ} (hk : 1 ≤ k) (hq : 3 ≤ q
   rw [hser]
   unfold expand
   rw [subst_smul, cf_smul]
-
-theorem cf_expand_mallows_k_gap {k q : ℕ} (hk : 1 ≤ k) (hq : 3 ≤ q)
-    {t : ℝ} (ht0 : 0 < t) (ht1 : t < 1)
-    (htune : (q : ℝ) * t * qInt k t = (1 + t) * qInt (k + 1) t)
-    (w₁ w₂ : List (Option (Fin q))) :
-    cf (expand (make (mallowsColoring q t))) (w₁ ++ List.replicate k none ++ w₂) =
-      cf (expand (make (mallowsColoring q t))) w₁ *
-        cf (expand (make (mallowsColoring q t))) w₂ := by
-  suffices h : ∀ (x : List (Fin q)) (u : List (Option (Fin q))),
-      cf (expand (mPref q t x)) (u ++ List.replicate k none ++ w₂) =
-        cf (expand (mPref q t x)) u * cf (expand (make (mallowsColoring q t))) w₂ by
-    simpa [mPref_nil] using h [] w₁
-  intro x u
-  induction u generalizing x with
-  | nil =>
-    rw [List.nil_append, expand_mPref_nil]
-    exact expand_mPref_k_gap_left hk hq ht0 ht1 htune x w₂
-  | cons o v ih =>
-    rcases o with _ | c
-    · simp only [List.cons_append, expand_mPref_none_cons, Finset.sum_mul]
-      exact Finset.sum_congr rfl fun c _ => ih (x ++ [c])
-    · simp only [List.cons_append, expand_mPref_some_cons]
-      exact ih (x ++ [c])
 
 theorem cf_expand_solves_mallows {k q : ℕ} (hk : 1 ≤ k) (hq : 3 ≤ q)
     (p : Tuning q)

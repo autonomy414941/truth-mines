@@ -2,13 +2,16 @@ module
 
 public import TruthMines.Results.CycleColoring.Statement
 import TruthMines.Results.CycleColoring.Positivity
+import TruthMines.Results.CycleColoring.KGap
 
 /-!
-# The one-dependent case of the cycle coloring problem
+# Symmetric finitely dependent cycle colorings and the Mallows cycle analogue
 
-An affirmative answer for `(1, q)`, every `q ≥ 5`, in Holroyd, Hutchcroft and
-Levy, *Finitely dependent cycle coloring*, §6(i), Electron. Commun. Probab. 23
-(2018), Paper No. 64, `arXiv:1707.09374`.
+Full affirmative resolution of Holroyd, Hutchcroft and Levy, *Finitely dependent
+cycle coloring* (Electron. Commun. Probab. **23** (2018), Paper No. 64,
+`arXiv:1707.09374`), §6, Open Problem 1: both the `(1, q)` case (`q ≥ 5`) and the
+general Mallows `(k, q)` cycle analogue for all `k ≥ 1`, `q ≥ 3` with
+`2 (k + 1) < q * k` (including `(1, 5)`, `(2, 4)`, `(3, 3)`, and all larger pairs).
 -/
 
 namespace TruthMines.Results.CycleColoring
@@ -51,5 +54,18 @@ public theorem one_dependent_cycles : Claim.one_dependent_cycles := by
           ← Finset.sum_mul, t.sum_cyc_cyclicSeries hcard hc w]
         rw [mul_comm (t.mult (w.length + 1)) (cf C w),
           mul_inv_cancel_right₀ (t.mult_pos hcard hlen).ne'] }
+
+/-- Full affirmative resolution of Holroyd, Hutchcroft and Levy (`arXiv:1707.09374`, §6,
+Open Problem 1): for every `k ≥ 1` and `q ≥ 3` with `2 (k + 1) < q * k`—including `(1, 5)`,
+`(2, 4)`, `(3, 3)`, and all larger `(k, q)`—there exist `t ∈ (0, 1)` solving the Mallows
+tuning equation `q * t * [k]_t = (1 + t) * [k + 1]_t` and dihedral- and color-symmetric
+`k`-dependent proper `q`-colorings of all cycles (`n ≥ 2`, hence all `n ≥ 3`) whose
+interval marginals agree with the Mallows coloring law `P^{col}_{t, q}`. -/
+public theorem mallows_k_dependent_cycles : Claim.mallows_k_dependent_cycles := by
+  intro k q hk hq hbound
+  obtain ⟨t, ht0, ht1, htune⟩ := exists_mallows_tuning hk hq hbound
+  let p : Tuning q := ⟨t, ht0, ht1⟩
+  obtain ⟨C, hc⟩ := p.solve p.alphabet
+  exact ⟨t, ht0, ht1, htune, mallows_k_cycle_laws hk hq p htune hc⟩
 
 end TruthMines.Results.CycleColoring
