@@ -1914,17 +1914,17 @@ private theorem mem_pointPrimarySelmer_iff {K : IntermediateField ℚ ℂ} [Numb
         placePointH1Map K v W (nativeCoeffMap (primaryInclude (pointRep W) p) x) = 0 :=
   Iff.rfl
 
-private theorem primaryH1Conj_one {F L : IntermediateField ℚ ℂ}
+private theorem primaryH1Conj_mem_eq_self {F L : IntermediateField ℚ ℂ}
     [NumberField F] [NumberField L] (hFL : F ≤ L) [(GKrel F L).Normal]
-    (W : WeierstrassCurve F) (p : ℕ)
+    (W : WeierstrassCurve F) (p : ℕ) {g : GK F} (hg : g ∈ GKrel F L)
     (x : letI := incAlg hFL; pointPrimaryH1 L (W.baseChange L) p) :
     letI := incAlg hFL
-    primaryH1Conj hFL W p 1 x = x := by
+    primaryH1Conj hFL W p g x = x := by
   let := incAlg hFL
   dsimp [primaryH1Conj]
   rw [nativeConjMap_mem_eq_self (primaryPointRep (pointRep W) p)
       (primaryPointRep_locallyConstant (pointRep W) p (locallyConstant_pointOrbit W))
-      (GKrel F L) (GKrel F L).one_mem,
+      (GKrel F L) hg,
     AddEquiv.symm_apply_apply]
 
 private theorem primaryH1Conj_mul {F L : IntermediateField ℚ ℂ}
@@ -1941,34 +1941,33 @@ private theorem primaryH1Conj_mul {F L : IntermediateField ℚ ℂ}
       (primaryPointRep_locallyConstant (pointRep W) p (locallyConstant_pointOrbit W))
       (GKrel F L)]
 
-private theorem primaryH1Conj_eq_of_restrictRel_eq {F L : IntermediateField ℚ ℂ}
-    [NumberField F] [NumberField L] (hFL : F ≤ L) [(GKrel F L).Normal]
-    (W : WeierstrassCurve F) (p : ℕ) {g₁ g₂ : GK F}
-    (h : restrictRel hFL g₁ = restrictRel hFL g₂)
-    (x : letI := incAlg hFL; pointPrimaryH1 L (W.baseChange L) p) :
-    letI := incAlg hFL
-    primaryH1Conj hFL W p g₁ x = primaryH1Conj hFL W p g₂ x := by
-  let := incAlg hFL
-  have hmem : g₁⁻¹ * g₂ ∈ GKrel F L := by
-    rw [← ker_restrictRel hFL, MonoidHom.mem_ker, map_mul, map_inv, h, inv_mul_cancel]
-  have hg₂ : g₂ = g₁ * (g₁⁻¹ * g₂) := (mul_inv_cancel_left g₁ g₂).symm
-  rw [hg₂, ← primaryH1Conj_mul]
-  dsimp [primaryH1Conj]
-  rw [nativeConjMap_mem_eq_self (primaryPointRep (pointRep W) p)
-      (primaryPointRep_locallyConstant (pointRep W) p (locallyConstant_pointOrbit W))
-      (GKrel F L) hmem,
-    AddEquiv.symm_apply_apply]
-
 private def primarySelmerConjEnd {F L : IntermediateField ℚ ℂ}
     [NumberField F] [NumberField L] (hFL : F ≤ L) [(GKrel F L).Normal]
-    (W : WeierstrassCurve F) (p : ℕ) (g₀ : GK F) :
+    (W : WeierstrassCurve F) (p : ℕ) :
     letI := incAlg hFL
-    Module.End ℤ (pointPrimarySelmer L (W.baseChange L) p) :=
+    GK F →* Module.End ℤ (pointPrimarySelmer L (W.baseChange L) p) :=
   letI := incAlg hFL
-  (((primaryH1Conj hFL W p g₀).domRestrict
-      (pointPrimarySelmer L (W.baseChange L) p)).codRestrict
-    (pointPrimarySelmer L (W.baseChange L) p) fun x =>
-      primaryH1Conj_mem_pointPrimarySelmer hFL W p g₀ x.prop).toIntLinearMap
+  { toFun := fun g₀ =>
+      (((primaryH1Conj hFL W p g₀).domRestrict
+          (pointPrimarySelmer L (W.baseChange L) p)).codRestrict
+        (pointPrimarySelmer L (W.baseChange L) p) fun x =>
+          primaryH1Conj_mem_pointPrimarySelmer hFL W p g₀ x.prop).toIntLinearMap
+    map_one' := by
+      ext x
+      exact primaryH1Conj_mem_eq_self hFL W p (GKrel F L).one_mem x.val
+    map_mul' := fun g₁ g₂ => by
+      ext x
+      exact (primaryH1Conj_mul hFL W p g₁ g₂ x.val).symm }
+
+private theorem primarySelmerConjEnd_mem_ker {F L : IntermediateField ℚ ℂ}
+    [NumberField F] [NumberField L] (hFL : F ≤ L) [(GKrel F L).Normal]
+    (W : WeierstrassCurve F) (p : ℕ) {g : GK F} (hg : g ∈ GKrel F L) :
+    letI := incAlg hFL
+    g ∈ (primarySelmerConjEnd hFL W p).ker := by
+  let := incAlg hFL
+  rw [MonoidHom.mem_ker]
+  ext x
+  exact primaryH1Conj_mem_eq_self hFL W p hg x.val
 
 /-- Covariant `ℤ`-linear Galois representation of `Gal(L / F)` on the `p`-primary Selmer group
 `pointPrimarySelmer L (W.baseChange L) p`. -/
@@ -1976,28 +1975,11 @@ def primarySelmerGalAct {F L : IntermediateField ℚ ℂ}
     [NumberField F] [NumberField L] (hFL : F ≤ L) [(GKrel F L).Normal]
     (W : WeierstrassCurve F) (p : ℕ) :
     letI := incAlg hFL
-    Representation ℤ Gal(L / F) (pointPrimarySelmer L (W.baseChange L) p) := by
+    Representation ℤ Gal(L / F) (pointPrimarySelmer L (W.baseChange L) p) :=
   letI := incAlg hFL
-  refine {
-    toFun := fun σ =>
-      primarySelmerConjEnd hFL W p (Classical.choose (restrictRel_surjective hFL σ))
-    map_one' := by
-      ext x
-      exact (primaryH1Conj_eq_of_restrictRel_eq hFL W p
-        ((Classical.choose_spec (restrictRel_surjective hFL 1)).trans (map_one _).symm) x.val).trans
-        (primaryH1Conj_one hFL W p x.val)
-    map_mul' := fun σ τ => by
-      ext x
-      let gσ := Classical.choose (restrictRel_surjective hFL σ)
-      let gτ := Classical.choose (restrictRel_surjective hFL τ)
-      let gστ := Classical.choose (restrictRel_surjective hFL (σ * τ))
-      have heq : restrictRel hFL gστ = restrictRel hFL (gσ * gτ) := by
-        rw [Classical.choose_spec (restrictRel_surjective hFL (σ * τ)), map_mul,
-          Classical.choose_spec (restrictRel_surjective hFL σ),
-          Classical.choose_spec (restrictRel_surjective hFL τ)]
-      exact (primaryH1Conj_eq_of_restrictRel_eq hFL W p heq x.val).trans
-        (primaryH1Conj_mul hFL W p gσ gτ x.val).symm
-  }
+  (QuotientGroup.lift (GKrel F L) (primarySelmerConjEnd hFL W p)
+    fun _ hg => primarySelmerConjEnd_mem_ker hFL W p hg).comp
+    (galRelEquiv hFL).symm.toMulEquiv.toMonoidHom
 
 private theorem primarySelmerGalAct_coe_eq {F L : IntermediateField ℚ ℂ}
     [NumberField F] [NumberField L] (hFL : F ≤ L) [(GKrel F L).Normal]
@@ -2007,8 +1989,11 @@ private theorem primarySelmerGalAct_coe_eq {F L : IntermediateField ℚ ℂ}
     (primarySelmerGalAct hFL W p (restrictRel hFL g) x).val =
       primaryH1Conj hFL W p g x.val := by
   let := incAlg hFL
-  exact primaryH1Conj_eq_of_restrictRel_eq hFL W p
-    (Classical.choose_spec (restrictRel_surjective hFL (restrictRel hFL g))) x.val
+  change (QuotientGroup.lift (GKrel F L) (primarySelmerConjEnd hFL W p)
+    (fun _ hg => primarySelmerConjEnd_mem_ker hFL W p hg)
+    ((galRelEquiv hFL).symm (restrictRel hFL g)) x).val = _
+  rw [← galRelEquiv_mk hFL, ContinuousMulEquiv.symm_apply_apply]
+  rfl
 
 /-- The `Gal(L / F)`-invariant subgroup of `pointPrimarySelmer L (W.baseChange L) p`. -/
 @[expose] def primarySelmerGalInvariants {F L : IntermediateField ℚ ℂ}

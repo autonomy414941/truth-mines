@@ -783,38 +783,22 @@ private theorem pplace_unramifiedGoodReduction_H1_primaryTorsion_eq_zero
   have hGood_w : V_w.HasGoodReduction O_w :=
     completionGoodReduction_of_integral_norm_one wp V_w hΔ_w
   have _ : V_w.IsMinimal O_w := hGood_w.toIsMinimal
-  have hmem_v (P : V_v.toAffine.Point) : P ∈ placeNativeSmoothReductionSubgroup vp V_v := by
-    cases P with
-    | zero => exact (placeNativeSmoothReductionSubgroup vp V_v).zero_mem
-    | some _ _ h =>
-      exact some_mem_placeNativeSmoothReductionSubgroup_of_goodReduction vp V_v hGood_v h
   have hmem_w (P : V_w.toAffine.Point) : P ∈ placeNativeSmoothReductionSubgroup wp V_w := by
     cases P with
     | zero => exact (placeNativeSmoothReductionSubgroup wp V_w).zero_mem
     | some _ _ h =>
       exact some_mem_placeNativeSmoothReductionSubgroup_of_goodReduction wp V_w hGood_w h
-  let red_v : V_v.toAffine.Point →+ (V_v.reduction O_v).toAffine.Point :=
-    { toFun := fun P => placeNativeSmoothReductionHom vp V_v ⟨P, hmem_v P⟩
-      map_zero' := map_zero (placeNativeSmoothReductionHom vp V_v)
-      map_add' := fun P Q => map_add (placeNativeSmoothReductionHom vp V_v)
-        ⟨P, hmem_v P⟩ ⟨Q, hmem_v Q⟩ }
   let red_w : V_w.toAffine.Point →+ (V_w.reduction O_w).toAffine.Point :=
     { toFun := fun P => placeNativeSmoothReductionHom wp V_w ⟨P, hmem_w P⟩
       map_zero' := map_zero (placeNativeSmoothReductionHom wp V_w)
       map_add' := fun P Q => map_add (placeNativeSmoothReductionHom wp V_w)
         ⟨P, hmem_w P⟩ ⟨Q, hmem_w Q⟩ }
-  have hred_v_surj : Function.Surjective red_v := fun Q => by
-    obtain ⟨P, hP⟩ := (placeNativeSmoothReduction_shortExact vp V_v).2.2 Q
-    exact ⟨P.val, hP⟩
   have hred_w_surj : Function.Surjective red_w := fun Q => by
     obtain ⟨P, hP⟩ := (placeNativeSmoothReduction_shortExact wp V_w).2.2 Q
     exact ⟨P.val, hP⟩
   have hred_w_spec (P : V_w.toAffine.Point) :
       nativeSmoothSpecializes V_w P (red_w P) :=
     (⟨P, hmem_w P⟩ : NativeSmoothDomain V_w).property.choose_spec
-  have hred_v_spec (P : V_v.toAffine.Point) :
-      nativeSmoothSpecializes V_v P (red_v P) :=
-    (⟨P, hmem_v P⟩ : NativeSmoothDomain V_v).property.choose_spec
   have hred_w_ker (P : V_w.toAffine.Point) :
       red_w P = 0 ↔ P ∈ placeNativeFormalDisc wp V_w :=
     nativeSmoothReduction_eq_zero_iff V_w ⟨P, hmem_w P⟩
@@ -951,17 +935,19 @@ private theorem pplace_unramifiedGoodReduction_H1_primaryTorsion_eq_zero
     baseChangePointHom wp.place.Completion V_v
   let bc_red : (V_v.reduction O_v).toAffine.Point →+ ((V_v.reduction O_v).toAffine⁄k_w).Point :=
     baseChangePointHom k_w (V_v.reduction O_v)
-  have hπ_w_baseChange (Q : V_v.toAffine.Point) :
-      π_w (bc_vw Q) = bc_red (red_v Q) := by
-    have hspecQ := hred_v_spec Q
+  have hπ_w_baseChange (Q : V_v.toAffine.Point) (R : (V_v.reduction O_v).toAffine.Point)
+      (hspecQ : nativeSmoothSpecializes V_v Q R) :
+      π_w (bc_vw Q) = bc_red R := by
     cases Q with
     | zero =>
-      change π_w (bc_vw 0) = bc_red (red_v 0)
-      rw [map_zero, map_zero, map_zero, map_zero]
+      cases R with
+      | zero =>
+        change π_w (bc_vw 0) = bc_red 0
+        rw [map_zero, map_zero, map_zero]
+      | some _ _ _ => exact hspecQ.elim
     | some x y hns =>
       obtain ⟨hns', hmapQ⟩ := baseChangePointHom_some wp.place.Completion V_v hns
       rw [hmapQ]
-      generalize hRQ : red_v (Point.some x y hns) = R at hspecQ ⊢
       cases R with
       | zero =>
         have hinf : nativeProjectiveSpecializesInfinity V_v (Point.some x y hns) := hspecQ
@@ -1093,7 +1079,7 @@ private theorem pplace_unramifiedGoodReduction_H1_primaryTorsion_eq_zero
       rw [hact_σ, ← map_sub, hB_eq σ, map_nsmul, hz₁_ker σ, nsmul_zero]
     rw [langPointEndo_ker, ← baseChangePointHom_range_eq k_w (V_v.reduction O_v)] at hB_lang
     obtain ⟨q₀, hq₀⟩ := hB_lang
-    obtain ⟨B₀, hB₀⟩ := hred_v_surj q₀
+    obtain ⟨B₀, hB₀⟩ := nativeSmoothSpecializes_surjective V_v q₀
     let B₀_A : A := bc_vw B₀
     let B₁ : A := B - B₀_A
     have hB₀_fix (τ : G) : A.ρ τ B₀_A = B₀_A := by
@@ -1114,11 +1100,8 @@ private theorem pplace_unramifiedGoodReduction_H1_primaryTorsion_eq_zero
     have hB₁_disc : (B₁ : V_w.toAffine.Point) ∈ placeNativeFormalDisc wp V_w := by
       apply (hπ_w_ker _).mp
       change π_A (B - B₀_A) = 0
-      rw [map_sub]
-      have hbc_red : π_A B₀_A = bc_red q₀ := by
-        rw [← hB₀]
-        exact hπ_w_baseChange B₀
-      rw [hbc_red, hq₀, sub_self]
+      have hbc_red : π_A B₀_A = bc_red q₀ := hπ_w_baseChange B₀ q₀ hB₀
+      rw [map_sub, hbc_red, hq₀, sub_self]
     have hndvd : ¬ ℓ ∣ p ^ k := by
       intro hdvd
       have hprime_ℓ : Nat.Prime ℓ := Fact.out
