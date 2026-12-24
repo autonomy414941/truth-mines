@@ -29,7 +29,8 @@ abbrev affineRatFunction (A : CommRingCat.{u}) [IsDomain A] (z : FractionRing A)
   (FractionRing.algEquiv A (Spec A).functionField) z
 
 omit [IsNoetherianRing A] in
-private theorem stalk_fraction_tower (p : Spec A) (a : A) :
+/-- Passage from affine functions through any stalk to the generic stalk. -/
+theorem stalk_fraction_tower (p : Spec A) (a : A) :
     algebraMap ((Spec A).presheaf.stalk p) (Spec A).functionField
       ((StructureSheaf.toStalk A p) a) = algebraMap A (Spec A).functionField a := by
   exact ConcreteCategory.congr_hom (StructureSheaf.toStalk_stalkSpecializes
