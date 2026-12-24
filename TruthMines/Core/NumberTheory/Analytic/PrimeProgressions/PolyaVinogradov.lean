@@ -58,31 +58,10 @@ private theorem stdAddChar_nat_mul_eq {q : ℕ} [NeZero q] (n a : ℕ) :
   push_cast
   ring
 
-private theorem gauss_fourier_interval {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
-    (hχ : χ.IsPrimitive) (A B : ℕ) :
-    gaussSum χ⁻¹ ZMod.stdAddChar * (∑ n ∈ Ioc A B, χ (n : ZMod q)) =
-      ∑ a : (ZMod q)ˣ, χ⁻¹ (a : ZMod q) *
-        ∑ n ∈ Ioc A B, ZMod.stdAddChar ((n : ZMod q) * (a : ZMod q)) := by
-  have hinv : (χ⁻¹).IsPrimitive := by
-    rw [DirichletCharacter.isPrimitive_def, DirichletCharacter.conductor_inv]
-    exact hχ
-  calc
-    _ = ∑ n ∈ Ioc A B, gaussSum χ⁻¹ (ZMod.stdAddChar.mulShift (n : ZMod q)) := by
-      rw [mul_sum]
-      exact sum_congr rfl fun n _ => by
-        rw [gaussSum_mulShift_of_isPrimitive _ hinv, inv_inv, mul_comm]
-    _ = ∑ a : ZMod q, χ⁻¹ a *
-        ∑ n ∈ Ioc A B, ZMod.stdAddChar ((n : ZMod q) * a) := by
-      simp only [gaussSum, AddChar.mulShift_apply, mul_sum]
-      rw [sum_comm]
-    _ = _ := LargeSieve.sum_zmod_eq_sum_units_of_nonunit_zero
-      (fun a ha => by rw [(χ⁻¹).map_nonunit ha, zero_mul])
-
 private theorem unit_recip_sum_le {q : ℕ} [NeZero q] (hq : 1 < q) :
     ∑ a : (ZMod q)ˣ, recipBound q ((a : ZMod q).val / q) ≤
       12 * q * (1 + Real.log q) := by
   classical
-  have hqr : (0 : ℝ) < q := by exact_mod_cast (show 0 < q by omega)
   have hsum :
       (∑ a : (ZMod q)ˣ, recipBound q ((a : ZMod q).val / q)) =
       ∑ b ∈ range q with b.Coprime q, recipBound q (b / q) := by
@@ -116,7 +95,7 @@ private theorem unit_recip_sum_le {q : ℕ} [NeZero q] (hq : 1 < q) :
 
 /-- **Pólya–Vinogradov inequality:** a primitive complex Dirichlet character of conductor
 greater than one has interval sums bounded by an absolute constant times the square root
-of the conductor times one plus its logarithm, uniformly in both endpoints. -/
+of the conductor times one plus its logarithm, uniformly in both natural endpoints. -/
 theorem norm_primitive_character_interval_le {q : ℕ} [NeZero q]
     (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) (hq : 1 < q) (A B : ℕ) :
     ‖∑ n ∈ Ioc A B, χ (n : ZMod q)‖ ≤ 12 * Real.sqrt q * (1 + Real.log q) := by
@@ -131,7 +110,10 @@ theorem norm_primitive_character_interval_le {q : ℕ} [NeZero q]
   have hb :
       Real.sqrt q * ‖∑ n ∈ Ioc A B, χ (n : ZMod q)‖ ≤
         12 * q * (1 + Real.log q) := by
-    rw [← hg, ← norm_mul, gauss_fourier_interval χ hχ]
+    have hgauss := LargeSieve.primitive_gauss_transform hχ (Ioc A B)
+      (fun n : ℕ => (n : ZMod q)) (fun _ => (1:ℂ))
+    simp only [one_mul] at hgauss
+    rw [← hg, ← norm_mul, hgauss]
     refine (norm_sum_le _ _).trans ((sum_le_sum fun a _ => ?_).trans (unit_recip_sum_le hq))
     rw [norm_mul]
     have hu : ‖χ⁻¹ (a : ZMod q)‖ = 1 := (χ⁻¹).unit_norm_eq_one a
