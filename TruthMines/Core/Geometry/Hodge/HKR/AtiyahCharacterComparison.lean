@@ -51,6 +51,7 @@ theorem ordinaryJetIso_right (n : ℕ) :
 
 variable [IsAffine S] [Smooth f]
 
+omit [IsAffine S] [Smooth f] in
 theorem orderedPower_eq_ordinaryTower (n : ℕ) :
     (coefficientOrderedPower f M n).comp (Ext.mk₀ (targetToObject f M n).hom) (add_zero _) =
       coefficientJetTower f M n := by
