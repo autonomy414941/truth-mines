@@ -21,16 +21,12 @@ open TruthMines.Core.MeasureTheory.InverseCoset
 namespace TruthMines.Core.NumberTheory.Automorphic.Global
 variable {K : Type*} [Field K] [NumberField K] {n : ℕ}
 
-theorem continuous_unitIdeleScalar (n : ℕ) : Continuous (unitIdeleScalar (K := K) n) :=
-  ((continuous_scalar_units n).comp
-    (Idele.continuous_unitsEquiv.comp continuous_subtype_val)).subtype_mk _
-
 instance principalNormOne_closed :
-    IsClosed ((principalNormOneIdele K).range : Set (Idele.moduleCharacter (K := K)).ker) := by
-  have e : ((principalNormOneIdele K).range : Set (Idele.moduleCharacter (K := K)).ker) =
+    IsClosed ((principalNormOne K) : Set (Idele.moduleCharacter (K := K)).ker) := by
+  have e : ((principalNormOne K) : Set (Idele.moduleCharacter (K := K)).ker) =
       (unitIdeleScalar 1) ⁻¹' ((rationalNormOneGL 1 K).range : Set _) := by
     ext t
-    change t ∈ (principalNormOneIdele K).range ↔ unitIdeleScalar 1 t ∈ (rationalNormOneGL 1 K).range
+    change t ∈ (principalNormOne K) ↔ unitIdeleScalar 1 t ∈ (rationalNormOneGL 1 K).range
     rw [unitIdeleScalar_mem_rational_iff (by decide : 0 < 1)]
     exact ⟨fun ⟨a,ha⟩ => ⟨a,congrArg Subtype.val ha⟩,fun ⟨a,ha⟩ => ⟨a,Subtype.ext ha⟩⟩
   rw [e]
@@ -52,22 +48,22 @@ def compactCenterTranslate (n : ℕ) (c : normOneIdeleClass K)
   Quotient.liftOn' c (fun t => unitIdeleScalar n t • x) (fun u v h => by
     have hp := QuotientGroup.leftRel_apply.mp h
     obtain ⟨a,ha⟩ := hp
-    have hpr : unitIdeleScalar n (principalNormOneIdele K a) ∈
+    have hpr : unitIdeleScalar n (diagNormOne K a) ∈
         (rationalNormOneGL n K).range := by
       refine ⟨Gn.scalar n a,Subtype.ext ?_⟩
       change Gn.map (algebraMap K (Adele K)) (Gn.scalar n a) =
         Gn.scalar n (Idele.unitsEquiv (Idele.diag a))
       rw [Gn.map_scalar]; rfl
     have hfix (q : normOneAutomorphicQuotient n K) :
-        unitIdeleScalar n (principalNormOneIdele K a) • q = q := by
+        unitIdeleScalar n (diagNormOne K a) • q = q := by
       induction q using Quotient.ind' with | _ g =>
-        let z := unitIdeleScalar n (principalNormOneIdele K a)
+        let z := unitIdeleScalar n (diagNormOne K a)
         change QuotientGroup.mk (z * g) = QuotientGroup.mk g
         apply QuotientGroup.eq.mpr
         have hc : Commute z g := Subtype.ext (GeneralLinearGroup.scalar_commute _ _)
         rw [hc.eq,_root_.mul_inv_rev,mul_assoc,inv_mul_cancel,mul_one]
         exact (rationalNormOneGL n K).range.inv_mem hpr
-    have hv : v = u * principalNormOneIdele K a := by rw [ha,mul_inv_cancel_left]
+    have hv : v = u * diagNormOne K a := by rw [ha,mul_inv_cancel_left]
     rw [hv,map_mul,mul_smul,hfix])
 
 @[simp] theorem compactCenterTranslate_mk (t : (Idele.moduleCharacter (K := K)).ker)
@@ -77,7 +73,7 @@ def compactCenterTranslate (n : ℕ) (c : normOneIdeleClass K)
 theorem continuous_compactCenterTranslate :
     Continuous (fun p : normOneIdeleClass K × normOneAutomorphicQuotient n K =>
       compactCenterTranslate n p.1 p.2) := by
-  let P := (principalNormOneIdele K).range
+  let P := (principalNormOne K)
   have hc := QuotientGroup.isOpenQuotientMap_mk (N := P)
   apply (hc.prodMap IsOpenQuotientMap.id).isQuotientMap.continuous_iff.mpr
   exact ((continuous_unitIdeleScalar n).comp continuous_fst).smul continuous_snd
@@ -120,7 +116,7 @@ instance compactCenterSecond : SecondCountableTopology (normOneIdeleClass K) :=
   QuotientGroup.isOpenQuotientMap_mk.secondCountableTopology
 
 section HaarDisintegration
-variable [CompactSpace (normOneIdeleClass K)]
+
 
 /-- On the compact norm-one idele class fiber the averaging Haar has mass exactly one. -/
 def compactCenterHaar : Measure (normOneIdeleClass K) :=

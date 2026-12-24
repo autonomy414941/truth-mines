@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
+public import TruthMines.Core.NumberTheory.Arith.NormOneIdeleClass
 public import TruthMines.Core.NumberTheory.Automorphic.Global.CuspidalPetersson
 public import TruthMines.Core.NumberTheory.Automorphic.Global.MirabolicEisenstein.RowAction
 
@@ -216,49 +217,37 @@ def normOneIdeleDet (n : ℕ) :
   map_one' := Subtype.ext (map_one _)
   map_mul' _ _ := Subtype.ext (map_mul _ _ _)
 
-def principalNormOneIdele : Kˣ →* (Idele.moduleCharacter (K := K)).ker :=
-  Idele.diag.codRestrict _ (fun x => Idele.moduleCharacter_diag x)
+abbrev normOneIdeleClass := IdeleNormOne K ⧸ principalNormOne K
 
-abbrev normOneIdeleClass := (Idele.moduleCharacter (K := K)).ker ⧸ (principalNormOneIdele K).range
+theorem continuous_unitIdeleScalar (n : ℕ) : Continuous (unitIdeleScalar (K := K) n) :=
+  ((continuous_scalar_units n).comp
+    (Idele.continuous_unitsEquiv.comp continuous_subtype_val)).subtype_mk _
 
-theorem continuous_normOneIdeleDet (n : ℕ) : Continuous (normOneIdeleDet K n) :=
-  ((Idele.continuous_unitsEquiv_symm.comp GeneralLinearGroup.continuous_det).comp
-      continuous_subtype_val).subtype_mk _
+theorem scalar_ideleDet_rankOne (g : AdelicGL 1 K) :
+    scalarAdelicGL 1 (ideleDet K 1 g) = g := by
+  change GeneralLinearGroup.scalar (Fin 1) (Idele.unitsEquiv (Idele.unitsEquiv.symm (GeneralLinearGroup.det g))) = g
+  rw [MulEquiv.apply_symm_apply]
+  apply Units.ext
+  ext i j
+  have hi : i = 0 := Subsingleton.elim _ _
+  have hj : j = 0 := Subsingleton.elim _ _
+  subst i; subst j
+  simp [GeneralLinearGroup.coe_scalar,GeneralLinearGroup.val_det_apply]
 
-theorem normOneIdeleDet_rankOne_surjective : Function.Surjective (normOneIdeleDet K 1) := by
-  intro t
-  let g : normOneGL 1 K := ⟨scalarAdelicGL 1 t.val, by
-    change determinantModulus 1 K (GeneralLinearGroup.scalar (Fin 1) (Idele.unitsEquiv t.val)) = 1
-    rw [determinantModulus_scalar]
-    rw [pow_one]; exact t.property⟩
-  exact ⟨g, Subtype.ext (ideleDet_scalar_rankOne K t.val)⟩
-
-/-- No compactness input beyond the actual rank-one automorphic quotient. -/
-theorem compactSpace_normOneIdeleClass_of_rankOne
-    [CompactSpace (normOneAutomorphicQuotient 1 K)] : CompactSpace (normOneIdeleClass K) := by
-  let H := (rationalNormOneGL 1 K).range
-  let P := (principalNormOneIdele K).range
-  let F : normOneGL 1 K → normOneIdeleClass K := inverseCoset P ∘ normOneIdeleDet K 1
-  have hF : Continuous F := (continuous_inverseCoset P).comp (continuous_normOneIdeleDet K 1)
-  have hInv (u : H) (x : normOneGL 1 K) : F (u.val*x) = F x := by
-    obtain ⟨γ,hγ⟩ := u.property
-    have hmem : normOneIdeleDet K 1 u.val ∈ P := by
-      refine ⟨GeneralLinearGroup.det γ,?_⟩
-      apply Subtype.ext
-      rw [← hγ]
-      exact (ideleDet_rational K 1 γ).symm
-    change inverseCoset P (normOneIdeleDet K 1 (u.val*x)) = _
-    rw [map_mul, inverseCoset_subgroup_mul P ⟨_,hmem⟩]; rfl
-  let f := descend H F hInv
-  have he (g : normOneGL 1 K) : f (inverseCoset H g) = F g := descend_inverseCoset H F hInv g
-  have hq : Topology.IsQuotientMap (inverseCoset H) :=
-    (isOpenMap_inverseCoset H).isQuotientMap (continuous_inverseCoset H) (inverseCoset_surj H)
-  have hc : Continuous f := hq.continuous_iff.mpr (by simpa only [Function.comp_def,he] using hF)
-  have hsurj : Function.Surjective f := by
-    intro q
-    obtain ⟨t,rfl⟩ := inverseCoset_surj P q
-    obtain ⟨g,rfl⟩ := normOneIdeleDet_rankOne_surjective K t
-    exact ⟨inverseCoset H g,he g⟩
-  exact hsurj.compactSpace hc
+/-- In rank one actual determinant and scalar are inverse even on the rational
+quotients. Compactness follows from the shared norm-one idele class theorem. -/
+instance compactSpace_normOneAutomorphicQuotient_one : CompactSpace (normOneAutomorphicQuotient 1 K) := by
+  let J := (rationalNormOneGL 1 K).range
+  have hP : principalNormOne K ≤ J.comap (unitIdeleScalar 1) := by
+    rintro t ⟨a,rfl⟩
+    exact (unitIdeleScalar_mem_rational_iff (by decide : 0 < 1) _).mpr ⟨a,rfl⟩
+  let F := mapCosets (principalNormOne K) J (unitIdeleScalar 1) hP
+  have hc : Continuous F := continuous_mapCosets _ _ _ _ (continuous_unitIdeleScalar 1)
+  apply Function.Surjective.compactSpace (f := F) hc
+  intro q
+  obtain ⟨g,rfl⟩ := QuotientGroup.mk_surjective q
+  refine ⟨QuotientGroup.mk (normOneIdeleDet K 1 g),?_⟩
+  change QuotientGroup.mk (unitIdeleScalar 1 (normOneIdeleDet K 1 g)) = QuotientGroup.mk g
+  exact congrArg QuotientGroup.mk (Subtype.ext (scalar_ideleDet_rankOne K g.val))
 
 end TruthMines.Core.NumberTheory.Automorphic.Global

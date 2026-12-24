@@ -85,7 +85,7 @@ private theorem rsNormOneIntegrand_meas_int (hn : 0 < n) (hΦ : Φ ∈ SchwartzB
   simpa only [IntegrableOn,Function.comp_def,rsNormOneIntegrand,descend_inverseCoset] using hi
 
 /-- The full central quotient integrand, normalized by the true compact idele class. -/
-def rsFullCenterIntegrand [CompactSpace (normOneIdeleClass K)] (hn : 0 < n) :
+def rsFullCenterIntegrand (hn : 0 < n) :
     fullCenterQuotient n K → ℂ := fullCenterAverage hn (rsNormOneIntegrand Φ ω f h s)
 
 omit [μ.IsHaarMeasure] in
@@ -103,7 +103,7 @@ private theorem rsCenterProduct_scalar (hn : 0 < n)
     _ = _ := by rw [hc,mul_inv_cancel₀ (show (ω t : ℂ) ≠ 0 by exact_mod_cast ω.ne_zero t),one_mul]
 
 omit [μ.IsHaarMeasure] in
-private theorem rsFullCenterIntegrand_eq_normOneExtension [CompactSpace (normOneIdeleClass K)]
+private theorem rsFullCenterIntegrand_eq_normOneExtension
     (hn : 0 < n)
     (F : AdelicGL n K → ℂ)
     (hF : ∀ g : normOneGL n K, F g.val = rsCenterProduct Φ ω f h s g.val)
@@ -125,7 +125,7 @@ omit [μ.IsHaarMeasure] in
 /-- A central-invariant extension of the determinant-one-modulus integrand is the
 classical full quotient integrand on every representative. Both the ordinary and
 imaginary-norm twisted integrals use this same compact-fiber descent. -/
-private theorem rsFullCenterIntegrand_eq_extension [CompactSpace (normOneIdeleClass K)] (hn : 0 < n)
+private theorem rsFullCenterIntegrand_eq_extension (hn : 0 < n)
     (F : AdelicGL n K → ℂ)
     (hF : ∀ g : normOneGL n K, F g.val = rsCenterProduct Φ ω f h s g.val)
     (hcentral : ∀ t g, F (scalarAdelicGL n t * g) = F g)
@@ -144,7 +144,7 @@ private theorem rsFullCenterIntegrand_eq_extension [CompactSpace (normOneIdeleCl
 /-- The meromorphic pairing agrees, away from the possible poles, with integration
 on the actual full central adelic quotient. With the compatible central characters
 the integrand is precisely the classical product on representatives. -/
-private theorem globalRankinSelberg_eq_fullCenter_average [CompactSpace (normOneIdeleClass K)]
+private theorem globalRankinSelberg_eq_fullCenter_average
     (hn : 0 < n) (hΦ : Φ ∈ SchwartzBruhat (Fin n) K) (hs : ω = 1 → s ≠ 0 ∧ s ≠ 1) :
     globalRankinSelberg Φ ω f h s =
       ∫ z, rsFullCenterIntegrand Φ ω f h s hn z ∂fullCenterAutomorphicMeasure hn μ := by
@@ -157,7 +157,7 @@ private theorem globalRankinSelberg_eq_fullCenter_average [CompactSpace (normOne
 
 /-- Integrate a central-invariant pointwise extension of the norm-one product over
 the full quotient. The value is independent of the displayed representative. -/
-theorem globalRankinSelberg_eq_fullCenter_extension [CompactSpace (normOneIdeleClass K)]
+theorem globalRankinSelberg_eq_fullCenter_extension
     (hn : 0 < n) (hΦ : Φ ∈ SchwartzBruhat (Fin n) K) (hs : ω = 1 → s ≠ 0 ∧ s ≠ 1)
     (F : AdelicGL n K → ℂ)
     (hF : ∀ g : normOneGL n K, F g.val = rsCenterProduct Φ ω f h s g.val)
@@ -173,7 +173,7 @@ theorem globalRankinSelberg_eq_fullCenter_extension [CompactSpace (normOneIdeleC
 /-- Jacquet–Shalika's integral on the genuine full-center quotient. With matching
 central characters the integrand is the ordinary product on representatives, not
 a separately specified average or an arbitrary test on the full quotient. -/
-theorem globalRankinSelberg_eq_fullCenter_integral [CompactSpace (normOneIdeleClass K)]
+theorem globalRankinSelberg_eq_fullCenter_integral
     (hn : 0 < n) (hΦ : Φ ∈ SchwartzBruhat (Fin n) K) (hs : ω = 1 → s ≠ 0 ∧ s ≠ 1)
     (ω₁ ω₂ : Idele K →* Circle)
     (hf : ∀ t g, f.toFun (scalarAdelicGL n t * g) = (ω₁ t : ℂ) * f.toFun g)

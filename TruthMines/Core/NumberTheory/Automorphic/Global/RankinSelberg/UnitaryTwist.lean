@@ -4,7 +4,7 @@ module
 public import TruthMines.Core.NumberTheory.Automorphic.Global.RankinSelberg.CuspPoleCriterion
 public import TruthMines.Core.NumberTheory.Automorphic.Global.RankinSelberg.FullCenterPairing
 
-/-! # Unitary norm twists and detection of the split central character
+/-! # Unitary norm twists and translated spectral poles
 A finite-order central character may be multiplied by any imaginary power of the
 idèle norm. The actual twisted Mellin kernel, not a new meromorphic axiom, gives the
 spectral displacement, and the two translated pole criteria retain the actual
@@ -77,7 +77,7 @@ theorem mirabolicEisensteinUnitaryTwist_scalarAdelicGL (hn : 1 ≤ n)
 
 /-- The twisted integral on the true full central quotient is the product of
 the actual two automorphic functions and the actual unitary-twisted kernel. -/
-theorem globalRankinSelbergUnitary_eq_fullCenter_integral [CompactSpace (normOneIdeleClass K)]
+theorem globalRankinSelbergUnitary_eq_fullCenter_integral
     (hn : 1 ≤ n) {Φ : (Fin n → Adele K) → ℂ} (hΦ : Φ ∈ SchwartzBruhat (Fin n) K)
     (ω : CFT.Hecke K) (τ : ℝ) (f h : GlobalRapidInput μ) (s : ℂ)
     (hs : ω = 1 → s + mirabolicUnitaryShift n τ ≠ 0 ∧ s + mirabolicUnitaryShift n τ ≠ 1)

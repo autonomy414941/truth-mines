@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
+public import TruthMines.Core.NumberTheory.Automorphic.Global.RankinSelberg.CentralQuotient
 public import TruthMines.Core.NumberTheory.Automorphic.Global.RankinSelberg.QuotientHeight
 
 /-! # Height-moment inputs to the actual Petersson integral -/
@@ -105,7 +106,7 @@ def GlobalRapidInput.ofPointwiseRapidCusp (μ : Measure (normOneGL n K)) [μ.IsH
 /-- In rank one, compactness of the norm-one idele class quotient makes
 all height moments automatic for every square-integrable cuspidal input. -/
 def GlobalRapidInput.ofRankOneCusp (μ : Measure (normOneGL 1 K)) [μ.IsHaarMeasure]
-    [CompactSpace (normOneAutomorphicQuotient 1 K)] (f : squareIntegrableCusp μ) :
+    (f : squareIntegrableCusp μ) :
     GlobalRapidInput μ :=
   ofCusp μ f (hasQuotientHeightMoments_of_supportedLift μ f.val.val
     (f.val.property.continuous.comp continuous_subtype_val) (descentCusp f.val)

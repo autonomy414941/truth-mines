@@ -5,6 +5,8 @@ public import TruthMines.Core.NumberTheory.Arith.Adele.Ideal
 public import TruthMines.Core.NumberTheory.Arith.Place.Infinity
 public import TruthMines.Core.NumberTheory.Arith.Place.LocalGlobal
 public import TruthMines.Core.NumberTheory.Arith.SUnitDirichlet
+public import TruthMines.Core.NumberTheory.Arith.Thesis.Global
+public import TruthMines.Core.NumberTheory.Arith.Thesis.LocalHaar
 
 /-! # Compactness of the norm-one idele class group
 For every number field, Dirichlet's unit theorem and finiteness of the ideal class

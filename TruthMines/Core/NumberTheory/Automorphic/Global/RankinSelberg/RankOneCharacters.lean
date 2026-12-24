@@ -35,7 +35,6 @@ def squareCuspDetTwist {n : ℕ} {μ : Measure (normOneGL n K)} [μ.IsHaarMeasur
       rw [norm_mul,norm_heckeDetCharacter,one_mul])⟩
 
 variable (μ : Measure (normOneGL 1 K)) [μ.IsHaarMeasure]
-variable [CompactSpace (normOneAutomorphicQuotient 1 K)]
 
 /-- The constant cuspidal vector on the genuine rank-one quotient. -/
 def rankOneUnitCusp : squareIntegrableCusp μ := by
@@ -53,19 +52,6 @@ def rankOneHeckeCusp (η : CFT.Hecke K) : squareIntegrableCusp μ :=
   change (η (ideleDet K 1 g) : ℂ) * 1 = _
   exact mul_one _
 
-omit [CompactSpace (normOneAutomorphicQuotient 1 K)] in
-private theorem scalar_ideleDet_rankOne (g : AdelicGL 1 K) :
-    scalarAdelicGL 1 (ideleDet K 1 g) = g := by
-  change GeneralLinearGroup.scalar (Fin 1) (Idele.unitsEquiv (Idele.unitsEquiv.symm (GeneralLinearGroup.det g))) = g
-  rw [MulEquiv.apply_symm_apply]
-  apply Units.ext
-  ext i j
-  have hi : i = 0 := Subsingleton.elim _ _
-  have hj : j = 0 := Subsingleton.elim _ _
-  subst i; subst j
-  simp [GeneralLinearGroup.coe_scalar,GeneralLinearGroup.val_det_apply]
-
-omit [CompactSpace (normOneAutomorphicQuotient 1 K)] in
 private theorem star_hecke_apply (η : CFT.Hecke K) (t : Idele K) :
     starRingEnd ℂ (η t : ℂ) = (η t : ℂ)⁻¹ := by
   have hn : (η t : ℂ) ≠ 0 := by exact_mod_cast η.ne_zero t
@@ -129,7 +115,7 @@ theorem rankOneHecke_pairing_eq_tate {Φ : (Fin 1 → Adele K) → ℂ}
     constructor <;> rintro rfl <;> norm_num at hz'
   simpa only [V,Pi.smul_apply,smul_eq_mul,Complex.real_smul] using rankOneHecke_pairing_eq_tate_regular μ hΦ η ξ hs
 
-/-- For every two genuine idele-class characters the character-normalized rank-one
+/-- For every two finite-order idele-class characters the character-normalized rank-one
 pairing with the standard test has a simple pole at one exactly for equal characters. -/
 theorem rankOneHecke_simplePole_iff (η ξ : CFT.Hecke K) :
     meromorphicOrderAt (globalRankinSelberg (standardVectorTest 1 K).eval (η/ξ)
