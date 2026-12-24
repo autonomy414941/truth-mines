@@ -1,0 +1,65 @@
+module
+
+public import TruthMines.Core.Geometry.Hodge.HKR.GeometricDiagonalDerivedHKR
+
+/-! # The global finite exterior summands for arbitrary coefficients
+
+The splitting happens before taking Hom; the summands are actual derived
+maps from the geometric exterior powers positioned in degrees `-q`.
+-/
+
+@[expose] public noncomputable section
+
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry HomologicalComplex DerivedCategory
+
+namespace TruthMines.Core.Geometry.Hodge.Hochschild.GlobalHKR
+
+open ZariskiHKR
+universe u
+
+attribute [local instance] HasDerivedCategory.standard
+
+private def homFromFiniteSum {C : Type*} [Category* C] [Preadditive C]
+    {J : Type*} [Fintype J] (A : J → C) [HasBiproduct A] (T : C) :
+    (biproduct A ⟶ T) ≃+ (∀ j, A j ⟶ T) where
+  toFun a j := biproduct.ι A j ≫ a
+  invFun a := biproduct.desc a
+  left_inv _ := by ext; simp
+  right_inv _ := by funext; simp
+  map_add' _ _ := by funext; simp
+
+variable {X S : Scheme.{u}} (f : X ⟶ S) [Fact (IsField (baseGlobalSections S))]
+  [CharZero (baseGlobalSections S)] [IsAffine S] [Smooth f] [IsSeparated f]
+
+set_option backward.isDefEq.respectTransparency false in
+set_option backward.isDefEq.respectTransparency.types false in
+/-- The separated smooth geometric diagonal Ext is the finite product of
+the derived maps out of the individual geometric exterior powers. All
+coefficient modules and all degrees are allowed. -/
+@[no_expose] def geometricDiagonalExtExteriorSummands (R : CommRingCat.{u}) (eS : Spec R ≅ S)
+    (M : X.Modules) (i d : ℕ) (hd : ∀ p : ℕ, d < p → IsZero (ordinaryForms f p)) :
+    diagonalHochschildExt f M i ≃+ (∀ p : Fin (d + 1),
+      ShiftedHom ((DerivedCategory.singleFunctor X.Modules (-(p.val : ℤ))).obj (ordinaryForms f p.val))
+        ((DerivedCategory.singleFunctor X.Modules 0).obj M) (i : ℤ)) := by
+  let H := DerivedCategory.Plus.Q ⋙ DerivedCategory.Plus.ι (C := X.Modules)
+  have : H.Additive := by dsimp [H]; infer_instance
+  let A := fun p : Fin (d + 1) =>
+    (DerivedCategory.singleFunctor X.Modules (-(p.val : ℤ))).obj (ordinaryForms f p.val)
+  let D := ordinaryExteriorPlus f d hd
+  let b := mapOrdinaryExteriorSplit f H d hd
+  let s (p : Fin (d + 1)) := singlePlus (ordinaryForms f p.val) (-(p.val : ℤ))
+  let e (p : Fin (d + 1)) : H.obj (s p) ≅ A p :=
+    (DerivedCategory.Plus.QCompιIso X.Modules).app (s p) ≪≫
+      (singleFunctorIsoCompQ X.Modules (-(p.val : ℤ))).symm.app (ordinaryForms f p.val)
+  let t : Q.obj (ordinaryExteriorCochain f) ≅ biproduct A :=
+    ((DerivedCategory.Plus.QCompιIso X.Modules).app D).symm ≪≫ b ≪≫ biproduct.mapIso e
+  exact (geometricDiagonalExtToDerivedExterior f R eS M i).trans <|
+    (Linear.homCongr ℤ t (Iso.refl _)).toAddEquiv.trans (homFromFiniteSum A _)
+
+/-- Quasi-compactness supplies its own finite range; the exterior cutoff
+does not require a user-supplied bound. -/
+@[no_expose] def geometricDiagonalExtBoundedSummands [CompactSpace X]
+    (R : CommRingCat.{u}) (eS : Spec R ≅ S) (M : X.Modules) (i : ℕ) :=
+  geometricDiagonalExtExteriorSummands f R eS M i (exteriorBound f) (exteriorBound_spec f)
+
+end TruthMines.Core.Geometry.Hodge.Hochschild.GlobalHKR
