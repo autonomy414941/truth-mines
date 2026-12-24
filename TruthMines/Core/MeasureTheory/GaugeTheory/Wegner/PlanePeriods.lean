@@ -31,6 +31,7 @@ def shiftEquiv (i : Fin 4) : Site4D L ≃ Site4D L where
   left_inv x := by simp [shiftSite]
   right_inv x := by simp [shiftSite]
 
+omit [∀ i, NeZero (L i)] in
 @[simp] theorem shiftEquiv_apply (i : Fin 4) (x : Site4D L) :
     shiftEquiv i x = shiftSite x i := rfl
 
@@ -86,7 +87,7 @@ theorem planeEval_sectorForm (a : Finset (Fin 4) → Bool) (I : Finset (Fin 4)) 
         omega
       · simpa [c,corner,hi] using x.2 i hi
     unfold sectorForm
-    rw [if_neg hn]
+    rw [ite_eq_right hn]
   · simp
 
 /-- Every closed homogeneous cochain is a coboundary plus its canonical

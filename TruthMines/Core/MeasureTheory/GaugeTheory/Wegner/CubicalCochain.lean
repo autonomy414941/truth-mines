@@ -117,7 +117,7 @@ theorem delta_contract (i : Fin 4) (f : Form L) :
   funext I x
   change delta (contract i f) I x + contract i (delta f) I x = f I x + axisProject i f I x
   by_cases hi : i ∈ I
-  · rw [contract,if_pos hi,add_zero,axisProject,if_pos hi,delta]
+  · rw [contract,ite_eq_left hi,add_zero,axisProject,ite_eq_left hi,delta]
     rw [Finset.sum_eq_single i]
     · simp only [axisDiff,contract,Finset.notMem_erase,ite_false,Finset.insert_erase hi]
       exact axisDiff_primitive i (f I) x
@@ -125,7 +125,7 @@ theorem delta_contract (i : Fin 4) (f : Form L) :
       have hm : i ∈ I.erase j := Finset.mem_erase.mpr ⟨Ne.symm hji,hi⟩
       simp [axisDiff,contract,hm]
     · exact fun h => (h hi).elim
-  · rw [contract,if_neg hi,axisProject,if_neg hi,delta]
+  · rw [contract,ite_eq_right hi,axisProject,ite_eq_right hi,delta]
     have hmem (j : Fin 4) (hj : j ∈ I) : i ≠ j := fun e => hi (e ▸ hj)
     have e1 : (∑ j ∈ I, axisDiff j (contract i f (I.erase j)) x) =
         ∑ j ∈ I, axisPrimitive i (axisDiff j (f ((insert i I).erase j))) x := by

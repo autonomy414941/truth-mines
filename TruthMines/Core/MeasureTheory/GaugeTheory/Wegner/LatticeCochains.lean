@@ -60,8 +60,8 @@ def plaquette (x : Site4D L) (p : PlaneAxes) : Plaquette4D L :=
 def plaquetteEquiv : Plaquette4D L ≃ Site4D L × PlaneAxes where
   toFun p := (p.1.1,⟨p.1.2,p.2⟩)
   invFun q := plaquette q.1 q.2
-  left_inv p := rfl
-  right_inv q := rfl
+  left_inv _ := rfl
+  right_inv _ := rfl
 
 theorem card_planeAxes : Fintype.card PlaneAxes = 6 := by decide
 
@@ -154,7 +154,6 @@ theorem faceForm_zero : faceForm (0 : Plaquette4D L → Bool) = 0 := by
 theorem faceForm_add (u v : Plaquette4D L → Bool) : faceForm (u+v) = faceForm u+faceForm v := by
   apply homogeneous_face_eq (homogeneous_faceForm _)
   · intro I x h
-    change _ = _
     rw [Pi.add_apply,Pi.add_apply,homogeneous_faceForm _ _ _ h,homogeneous_faceForm _ _ _ h,add_zero]
   · intro x p
     simp only [faceForm_plane,Pi.add_apply]

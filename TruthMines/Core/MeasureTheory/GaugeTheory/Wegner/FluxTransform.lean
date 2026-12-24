@@ -77,6 +77,7 @@ theorem dualFace_prod {R : Type*} [CommMonoid R] (F : Bool → R) (u : Plaquette
 noncomputable def fluxPair (a b : FluxLabel) : Bool :=
   ∑ p : PlaneAxes, a p * b (complementPlane p)
 
+omit [∀ i, NeZero (L i)] in
 private theorem faceSector_eval (a : FluxLabel) (x : Site4D L) (p : PlaneAxes) :
     faceSector a (plaquette x p) =
       if ∀ i ∈ planeAxesSet p, (x i).val+1=L i then a p else 0 := by
@@ -116,8 +117,8 @@ theorem cellPair_sector (a b : FluxLabel) :
         intro hi
         simp [translateAxes,Finset.mem_compl.mp hi]
       by_cases hq : ∀ i ∈ (planeAxesSet p)ᶜ, (x i).val+1=L i
-      · rw [if_pos (he.mpr hq),if_pos (by rwa [complementPlane_set])]
-      · rw [if_neg (fun h' => hq (he.mp h')),if_neg (by rwa [complementPlane_set])]
+      · rw [ite_eq_left (he.mpr hq),ite_eq_left (by rwa [complementPlane_set])]
+      · rw [ite_eq_right (fun h' => hq (he.mp h')),ite_eq_right (by rwa [complementPlane_set])]
     rw [h]
     by_cases h1 : ∀ i ∈ planeAxesSet p, (x i).val+1=L i
     · by_cases h2 : ∀ i ∈ (planeAxesSet p)ᶜ, (x i).val+1=L i
@@ -125,14 +126,14 @@ theorem cellPair_sector (a b : FluxLabel) :
           by_cases hi : i ∈ planeAxesSet p
           · exact h1 i hi
           · exact h2 i (Finset.mem_compl.mpr hi)
-        rw [if_pos h1,if_pos h2,if_pos ht]
-      · rw [if_pos h1,if_neg h2,mul_zero,if_neg (fun h' => h2 (fun i _ => h' i))]
-    · rw [if_neg h1,zero_mul,if_neg (fun h' => h1 (fun i _ => h' i))]
+        rw [ite_eq_left h1,ite_eq_left h2,ite_eq_left ht]
+      · rw [ite_eq_left h1,ite_eq_right h2,mul_zero,ite_eq_right (fun h' => h2 (fun i _ => h' i))]
+    · rw [ite_eq_right h1,zero_mul,ite_eq_right (fun h' => h1 (fun i _ => h' i))]
   change (∑ x : Site4D L, faceSector a (plaquette x p) *
     dualCells (sectorForm (faceLabel b)) (planeAxesSet p) x) = _
   simp_rw [e]
   rw [Finset.sum_eq_single (corner (L:=L) Finset.univ)]
-  · rw [if_pos (fun i => corner_seam (L:=L) Finset.univ (Finset.mem_univ i))]
+  · rw [ite_eq_left (fun i => corner_seam (L:=L) Finset.univ (Finset.mem_univ i))]
   · intro x _ hx
     have hn : ¬ ∀ i, (x i).val+1=L i := by
       intro h
@@ -142,7 +143,7 @@ theorem cellPair_sector (a b : FluxLabel) :
       have := corner_seam (L:=L) Finset.univ (Finset.mem_univ i)
       have := h i
       omega
-    rw [if_neg hn]
+    rw [ite_eq_right hn]
   · simp
 
 /-- The unique six-bit sector of a closed dual plaquette field. -/

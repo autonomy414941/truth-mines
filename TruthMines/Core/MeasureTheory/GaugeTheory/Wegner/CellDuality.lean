@@ -31,14 +31,14 @@ private theorem translateAxes_delete {I : Finset (Fin 4)} {i : Fin 4} (hi : i �
   funext j
   by_cases hj : j=i
   · subst hj; simp [translateAxes,hi,shiftSite]
-  · simp [translateAxes,shiftSite,Finset.mem_erase,hj,Function.update_of_ne hj]
+  · simp [translateAxes,shiftSite,Finset.mem_erase,hj]
 
 private theorem translateAxes_delete' {I : Finset (Fin 4)} {i : Fin 4} (hi : i ∈ I)
     (x : Site4D L) : translateAxes I x = shiftSite (translateAxes (I.erase i) x) i := by
   funext j
   by_cases hj : j=i
   · subst hj; simp [translateAxes,shiftSite,hi]
-  · simp [translateAxes,shiftSite,Finset.mem_erase,hj,Function.update_of_ne hj]
+  · simp [translateAxes,shiftSite,Finset.mem_erase,hj]
 
 private theorem compl_erase_erase {I : Finset (Fin 4)} {i : Fin 4} (hi : i ∈ I) :
     ((I.erase i)ᶜ).erase i = Iᶜ := by
@@ -83,10 +83,6 @@ variable [∀ i, NeZero (L i)]
 in all degrees. Homogeneous cochains pair in complementary degrees. -/
 noncomputable def cellPair (f g : Form L) : Bool :=
   ∑ I : Finset (Fin 4), ∑ x : Site4D L, f I x * g Iᶜ (translateAxes I x)
-
-theorem cellPair_add_left (f g h : Form L) :
-    cellPair (f+g) h = cellPair f h+cellPair g h := by
-  simp [cellPair,add_mul,Finset.sum_add_distrib]
 
 theorem cellPair_add_right (f g h : Form L) :
     cellPair f (g+h) = cellPair f g+cellPair f h := by
@@ -151,14 +147,17 @@ def dualCells (f : Form L) : Form L :=
 def primalCells (f : Form L) : Form L :=
   fun I x => f Iᶜ ((translateAxes Iᶜ).symm x)
 
+omit [∀ i, NeZero (L i)] in
 theorem primal_dualCells (f : Form L) : primalCells (dualCells f)=f := by
   funext I x
   simp [primalCells,dualCells]
 
+omit [∀ i, NeZero (L i)] in
 theorem dual_primalCells (f : Form L) : dualCells (primalCells f)=f := by
   funext I x
   simp [primalCells,dualCells]
 
+omit [∀ i, NeZero (L i)] in
 theorem homogeneous_dualCells {f : Form L} (hf : homogeneous 2 f) :
     homogeneous 2 (dualCells f) := by
   intro I x h
@@ -169,6 +168,7 @@ theorem homogeneous_dualCells {f : Form L} (hf : homogeneous 2 f) :
     omega
   exact hf _ _ hc
 
+omit [∀ i, NeZero (L i)] in
 theorem homogeneous_primalCells {f : Form L} (hf : homogeneous 2 f) :
     homogeneous 2 (primalCells f) := by
   intro I x h
@@ -183,6 +183,7 @@ theorem homogeneous_primalCells {f : Form L} (hf : homogeneous 2 f) :
 def readFace (f : Form L) : Plaquette4D L → Bool :=
   fun p => f (planeAxesSet (plaquetteEquiv p).2) p.1.1
 
+omit [∀ i, NeZero (L i)] in
 private theorem faceForm_readFace {f : Form L} (hf : homogeneous 2 f) :
     faceForm (readFace f) = f := by
   apply homogeneous_face_eq (homogeneous_faceForm _) hf
@@ -203,15 +204,11 @@ def dualFaceEquiv : (Plaquette4D L → Bool) ≃ (Plaquette4D L → Bool) where
     rw [faceForm_readFace (homogeneous_primalCells (homogeneous_faceForm _)),
       faceForm_readFace (homogeneous_dualCells (homogeneous_faceForm _)),primal_dualCells]
 
+omit [∀ i, NeZero (L i)] in
 theorem faceForm_dualFace (u : Plaquette4D L → Bool) :
     faceForm (dualFaceEquiv u) = primalCells (faceForm u) := by
   change faceForm (readFace (primalCells (faceForm u))) = primalCells (faceForm u)
   exact faceForm_readFace (homogeneous_primalCells (homogeneous_faceForm u))
-
-theorem faceForm_primalFace (v : Plaquette4D L → Bool) :
-    faceForm ((dualFaceEquiv (L:=L)).symm v) = dualCells (faceForm v) := by
-  change faceForm (readFace (dualCells (faceForm v))) = dualCells (faceForm v)
-  exact faceForm_readFace (homogeneous_dualCells (homogeneous_faceForm v))
 
 /-- Evaluate the complementary pairing in the actual link index type. -/
 theorem cellPair_link (u : Link4D L → Bool) (g : Form L) :

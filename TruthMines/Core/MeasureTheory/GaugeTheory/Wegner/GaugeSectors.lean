@@ -36,6 +36,7 @@ private theorem linkLabel_singleton (a : Fin 4 → Bool) (i : Fin 4) :
 def linkSector (a : Fin 4 → Bool) : Link4D L → Bool :=
   fun p => if (p.1 p.2).val+1=L p.2 then a p.2 else 0
 
+omit [∀ i, NeZero (L i)] in
 theorem linkForm_linkSector (a : Fin 4 → Bool) :
     linkForm (linkSector a : Link4D L → Bool) = sectorForm (linkLabel a) := by
   apply homogeneous_link_eq (homogeneous_linkForm _)
@@ -46,16 +47,19 @@ theorem linkForm_linkSector (a : Fin 4 → Bool) :
     rw [linkForm_singleton]
     simp [linkSector,sectorForm,linkLabel_singleton]
 
+omit [∀ i, NeZero (L i)] in
 theorem boundary_linkSector (a : Fin 4 → Bool) :
     boundarySign (linkSector a : Link4D L → Bool)=0 := by
   apply faceForm_injective
   rw [← delta_linkForm,linkForm_linkSector,delta_sectorForm,faceForm_zero]
 
+omit [∀ i, NeZero (L i)] in
 theorem boundary_add (u v : Link4D L → Bool) :
     boundarySign (u+v)=boundarySign u + boundarySign v := by
   funext p
   exact boundary_xor u v p
 
+omit [∀ i, NeZero (L i)] in
 private theorem homogeneous_vertex_eq {f : Form L} (hf : homogeneous 0 f) :
     vertexForm (L:=L) (f ∅) = f := by
   funext I x
@@ -64,6 +68,7 @@ private theorem homogeneous_vertex_eq {f : Form L} (hf : homogeneous 0 f) :
   · have hn : I.card ≠ 0 := fun e => h (Finset.card_eq_zero.mp e)
     simp [vertexForm,h,hf _ _ hn]
 
+omit [∀ i, NeZero (L i)] in
 private theorem vertexDiff_add (v w : Site4D L → Bool) :
     vertexDiff (v+w) = vertexDiff v+vertexDiff w := by
   funext p
@@ -71,6 +76,7 @@ private theorem vertexDiff_add (v w : Site4D L → Bool) :
     (v (shiftSite p.1 p.2)+v p.1)+(w (shiftSite p.1 p.2)+w p.1)
   ac_rfl
 
+omit [∀ i, NeZero (L i)] in
 private theorem vertexDiff_normalize (v : Site4D L → Bool) :
     vertexDiff (fun x => v x + v (fun _ => 0)) = vertexDiff v := by
   funext p
@@ -191,6 +197,7 @@ intersection of the two wrapping links in its plane. -/
 def faceSector (a : FluxLabel) : Plaquette4D L → Bool :=
   fun p => sectorForm (faceLabel a) (planeAxesSet (plaquetteEquiv p).2) p.1.1
 
+omit [∀ i, NeZero (L i)] in
 theorem faceForm_faceSector (a : FluxLabel) :
     faceForm (faceSector a : Plaquette4D L → Bool) = sectorForm (faceLabel a) := by
   apply homogeneous_face_eq (homogeneous_faceForm _)
@@ -227,6 +234,7 @@ theorem closedFace_split (u : ClosedFace L) :
     have e := congrFun (congrFun he (planeAxesSet p)) x
     simpa [sectorForm,faceLabel_plane] using e
 
+omit [∀ i, NeZero (L i)] in
 theorem faceSector_boundary_closed (a : FluxLabel) (v : Link4D L → Bool) :
     delta (faceForm (faceSector a+boundarySign v))=0 := by
   rw [faceForm_add,delta_add,faceForm_faceSector,delta_sectorForm,←delta_linkForm,delta_delta,add_zero]

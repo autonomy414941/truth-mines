@@ -28,6 +28,7 @@ def cycleSum (f : ZMod n → Bool) : Bool :=
 def primitive (f : ZMod n → Bool) (z : ZMod n) : Bool :=
   ∑ j ∈ Finset.range z.val, f (j : ZMod n)
 
+omit [NeZero n] in
 private theorem sum_difference (f : ZMod n → Bool) (k : ℕ) :
     (∑ j ∈ Finset.range k, (f ((j : ZMod n)+1)+f (j : ZMod n))) =
       f (k : ZMod n) + f 0 := by
@@ -39,12 +40,6 @@ private theorem sum_difference (f : ZMod n → Bool) (k : ℕ) :
       _ = (f (k : ZMod n) + f (k : ZMod n)) +
           (f ((k : ZMod n)+1)+f 0) := by ac_rfl
       _ = _ := by simp [BooleanRing.add_self]
-
-/-- The sum of a periodic forward difference is zero. -/
-theorem cycleSum_difference (f : ZMod n → Bool) :
-    cycleSum (fun z => f (z+1)+f z) = 0 := by
-  rw [cycleSum,sum_difference,ZMod.natCast_self]
-  exact BooleanRing.add_self _
 
 /-- Integrating a forward difference recovers the function relative to its
 value at the anchor. -/
@@ -59,7 +54,7 @@ theorem difference_primitive (f : ZMod n → Bool) (z : ZMod n) :
   have hc : z+1 = (((z.val+1 : ℕ) : ZMod n)) := by simp
   by_cases h : z.val+1=n
   · have hz : z+1 = 0 := by rw [hc,h,ZMod.natCast_self]
-    rw [hz,if_pos h]
+    rw [hz,ite_eq_left h]
     have hsum : cycleSum f = primitive f z + f z := by
       unfold cycleSum primitive
       rw [show Finset.range n = Finset.range (z.val+1) by rw [h],Finset.sum_range_succ,ZMod.natCast_zmod_val]
@@ -71,7 +66,7 @@ theorem difference_primitive (f : ZMod n → Bool) (z : ZMod n) :
       _ = _ := by simp [BooleanRing.add_self]
   · have hl : z.val+1<n := by have := ZMod.val_lt z; omega
     have hz : (z+1).val = z.val+1 := by rw [hc,ZMod.val_natCast_of_lt hl]
-    rw [primitive,primitive,hz,Finset.sum_range_succ,ZMod.natCast_zmod_val,if_neg h]
+    rw [primitive,primitive,hz,Finset.sum_range_succ,ZMod.natCast_zmod_val,ite_eq_right h]
     calc
       _ = ((∑ j ∈ Finset.range z.val, f (j : ZMod n))+
           (∑ j ∈ Finset.range z.val, f (j : ZMod n))) + f z := by ac_rfl
@@ -124,22 +119,6 @@ theorem axisDiff_primitive (i : Fin 4) (f : Site4D L → Bool) (x : Site4D L) :
   simp_rw [e]
   rw [show (shiftSite x i) i = x i+1 by simp [shiftSite], difference_primitive]
   simp
-
-theorem axisSum_diff (i : Fin 4) (f : Site4D L → Bool) (x : Site4D L) :
-    axisSum i (axisDiff i f) x = 0 := by
-  unfold axisSum axisDiff
-  have e (z : ZMod (L i)) : shiftSite (Function.update x i z) i = Function.update x i (z+1) := by
-    simp [shiftSite]
-  rw [show (fun z => f (shiftSite (Function.update x i z) i) + f (Function.update x i z)) =
-      (fun z => f (Function.update x i (z+1)) + f (Function.update x i z)) from
-        funext (fun z => congrArg (fun y => f y + f (Function.update x i z)) (e z)),
-      cycleSum_difference (fun z => f (Function.update x i z))]
-
-omit [∀ i, NeZero (L i)] in
-theorem axisPrimitive_add (i : Fin 4) (f g : Site4D L → Bool) (x : Site4D L) :
-    axisPrimitive i (fun y => f y+g y) x = axisPrimitive i f x + axisPrimitive i g x := by
-  unfold axisPrimitive primitive
-  rw [Finset.sum_add_distrib]
 
 omit [∀ i, NeZero (L i)] in
 theorem axisPrimitive_sum {A : Type*} (s : Finset A) (i : Fin 4)

@@ -130,8 +130,9 @@ def sectorForm (a : Finset (Fin 4) → Bool) : Form L :=
 theorem sectorForm_corner (a : Finset (Fin 4) → Bool) (I : Finset (Fin 4)) :
     sectorForm (L:=L) a I (corner I) = a I := by
   unfold sectorForm
-  rw [if_pos (fun i hi => corner_seam (L:=L) I hi)]
+  rw [ite_eq_left (fun i hi => corner_seam (L:=L) I hi)]
 
+omit [∀ i, NeZero (L i)] in
 theorem delta_sectorForm (a : Finset (Fin 4) → Bool) :
     delta (sectorForm (L:=L) a) = 0 := by
   funext I x
@@ -147,16 +148,16 @@ theorem delta_sectorForm (a : Finset (Fin 4) → Bool) :
       simp [shiftSite,Function.update_of_ne (Finset.mem_erase.mp hj).1]
   unfold axisDiff sectorForm
   by_cases hw : ∀ j ∈ I.erase i, (x j).val+1 = L j
-  · rw [if_pos (h.mpr hw),if_pos hw]
+  · rw [ite_eq_left (h.mpr hw),ite_eq_left hw]
     exact BooleanRing.add_self _
-  · rw [if_neg (fun h' => hw (h.mp h')),if_neg hw,add_zero]
+  · rw [ite_eq_right (fun h' => hw (h.mp h')),ite_eq_right hw,add_zero]
 
 private theorem normal_sector_eq (f : Form L) (hf : ∀ i, normalAxis i f) :
     f = sectorForm (fun I => f I (corner I)) := by
   funext I x
   by_cases h : ∀ i ∈ I, (x i).val+1 = L i
   · unfold sectorForm
-    rw [if_pos h]
+    rw [ite_eq_left h]
     have he (J : Finset (Fin 4)) :
         f I (fun j => if j ∈ J then corner I j else x j) = f I x := by
       induction J using Finset.induction_on with
@@ -167,7 +168,7 @@ private theorem normal_sector_eq (f : Form L) (hf : ∀ i, normalAxis i f) :
           funext j
           by_cases hj : j=i
           · subst hj; simp
-          · simp [Finset.mem_insert,hj,Function.update_of_ne hj]
+          · simp [Finset.mem_insert,hj]
         rw [eu]
         by_cases hm : i ∈ I
         · have e : (fun j => if j ∈ J then corner I j else x j) i = corner I i := by
@@ -176,7 +177,7 @@ private theorem normal_sector_eq (f : Form L) (hf : ∀ i, normalAxis i f) :
         · rw [(hf i).2 I _ _ hm,ih]
     simpa using (he Finset.univ).symm
   · unfold sectorForm
-    rw [if_neg h]
+    rw [ite_eq_right h]
     push Not at h
     obtain ⟨i,hi,hx⟩ := h
     exact (hf i).1 I x hi hx
