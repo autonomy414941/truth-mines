@@ -192,9 +192,10 @@ classical neutral scalar reconstruction theorem of A. S. Wightman,
 [Quantum Field Theory in Terms of Vacuum Expectation Values,
 Phys. Rev. 101 (1956), 860–866](https://doi.org/10.1103/PhysRev.101.860).
 The standard spacelike cluster axiom supplies the uniqueness of the vacuum.
-The inputs are the actual tempered distributions on the full (4n)-dimensional
-Mathlib Schwartz spaces; normalization, Hermiticity, simultaneous Poincaré
-covariance, Wightman positivity, adjacent spacelike locality, the full
+The inputs are the actual tempered distributions on Mathlib Schwartz spaces
+over the full (4n)-dimensional spacetime coordinate spaces; normalization,
+Hermiticity, simultaneous Poincaré covariance, Wightman positivity,
+adjacent spacelike locality, the full
 suffix-translation momentum cone condition and spacelike clustering are
 stated on these distributions.
 
@@ -227,3 +228,50 @@ chain. It neither assumes nor proves the separate corrected OS II
 analytic continuation and boundary-value theorem from Euclidean Schwinger
 distributions, nor existence of a nontrivial Wilson scaling limit or a
 physical Yang–Mills mass gap.
+
+
+## Joint time-tube tempered Fourier--Laplace boundary (OS II)
+
+[Wightman/TimeTube/BoundaryTheorem.lean](Wightman/TimeTube/BoundaryTheorem.lean)
+proves `TimeTube.tempered_time_tube_boundary`, the multitime distributional
+boundary step of
+[Osterwalder--Schrader, Axioms for Euclidean Green's Functions II (1975),
+Section IV.2, (4.6)--(4.7)](https://doi.org/10.1007/BF01608978), using the
+classical Fourier--Laplace boundary theorem of Vladimirov (see also
+[Kravchuk--Qiao--Rychkov, Theorem 4.1 and Section 9.2.4](https://arxiv.org/abs/2104.02090)). The input
+is a jointly holomorphic time tube with actual real spatial gaps and
+the polynomial inverse-distance estimate of linear arity order. In the
+notation of the implemented input, the estimate is
+$A\exp(Bk^2)[(1+\lVert x\rVert)(1+\sum_i|z_i|)
+(1+\sum_i(\operatorname{Re}z_i)^{-1})]^{mk}$. This is the
+post-continuation tube estimate, not the original factorial growth
+condition on the Euclidean distributions. A constant tube family
+(evaluation $1$, $m=B=0$, $A=1$) already satisfies the analytic input.
+
+There is a unique actual absolute tempered distribution family, with
+the normalized zero-point entry and the full simultaneous limit as
+all positive time gaps' real cutoffs tend to zero independently. The
+common-ray Taylor bound and Cauchy--Riemann derivative transfer give
+uniform control of the **entire** small positive cutoff cube, and the
+radial Haar estimate gives the original `osGrowthNorm` linear-in-arity
+order with an exponential-in-arity-square coefficient. This works on
+the full absolute Schwartz test, not only separated products or
+one-gap marginals.
+
+The joint temporal-momentum distribution is paired against the
+Euclidean Fourier transform (including its actual factor $2\pi$)
+of every Schwartz test of all successive physical time shifts. Compact
+exponential packet transport gives the exact Fourier--Laplace pairing
+for real positive cutoffs and compactly supported frequency tests,
+and the distribution vanishes on every test supported outside the
+closed nonnegative time-momentum orthant. Both regulated and boundary
+pairings are true integrals. The original spacetime family and the
+frequency pairing use the same signed absolute gap chart.
+
+The input is the analytic tube data, not the primitive corrected
+Euclidean axioms. The construction does not assert the preceding
+Euclidean-to-holomorphic continuation or the subsequent full
+relativistic forward-cone, covariance, positivity, locality and cluster
+axioms required for the adopted scalar Wightman reconstruction. It
+does not establish a Wilson continuum limit, nontriviality or a
+physical Yang--Mills mass gap.

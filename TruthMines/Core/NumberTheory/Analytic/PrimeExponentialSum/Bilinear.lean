@@ -32,7 +32,8 @@ private lemma sum_Ico_log_sub (M : ℕ) (hM : 1 ≤ M) :
   | base => simp
   | succ M hM ih => rw [sum_Ico_succ_top hM, ih]; ring
 
-private lemma norm_sum_log_mul_le (g : ℕ → ℂ) {R : ℝ} (M : ℕ)
+/-- Abel summation with logarithmic weights from a uniform bound on suffix sums. -/
+theorem norm_sum_log_mul_le (g : ℕ → ℂ) {R : ℝ} (M : ℕ)
     (hg : ∀ A, ‖∑ m ∈ Ioc A M, g m‖ ≤ R) :
     ‖∑ m ∈ Ioc 0 M, (Real.log m : ℂ) * g m‖ ≤ Real.log M * R := by
   rcases Nat.eq_zero_or_pos M with rfl | hM
