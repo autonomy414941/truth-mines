@@ -32,10 +32,13 @@ rotating mean-degenerate (`⟨κ⟩ = 0`) horizon component in 4D pure-vacuum ge
   real analyticity, **no** bifurcation sphere, **no** small-spin or near-Kerr closeness, and **no**
   non-trapping hypothesis, following P. T. Chruściel (`arXiv:2305.07329`, §3, eq. (3.7) and
   Proposition 3.1) and S. Hollands and A. Ishibashi (*Commun. Math. Phys.* **291** (2009),
-  443–471, `arXiv:0809.2659`, §2). Because any smooth tubular collar `ℝ × S² × (-ε, ε)` around a
-  single connected horizon component `H ≅ ℝ × S²` embeds smoothly as an open subset `Ω ⊆ ℝ⁴`
-  (embedding `S² × (-ε, ε)` as an open spherical shell in `ℝ³ \ {0}`), formulating the local collar
-  rigidity theorem on an open domain `Ω ⊆ ℝ⁴` captures full `4`-manifold generality.
+  443–471, `arXiv:0809.2659`, §2). The horizon `H = {x ∈ Ω | f_H x = 0}` is cut out by a smooth
+  `ΦT`-invariant regular defining function `f_H` on `Ω` (`fH_stationary`). Any smooth two-sided
+  stationary product collar `ℝ × S² × (-ε, ε)` around `H ≅ ℝ × S²` supplies such a `ΦT`-invariant
+  defining function and embeds smoothly as an open subset `Ω ⊆ ℝ⁴` (embedding `S² × (-ε, ε)` as an
+  open spherical shell in `ℝ³ \ {0}`), while conversely `RotatingMeanDegenerateHorizonData4`
+  yields a smooth injective stationary product decomposition after shrinking `Ω` to a smaller
+  `ΦT`-invariant open collar around `H`.
 * Explicit specification `Claim.smooth_hawking_rigidity_rotating_mean_degenerate_horizon` of
   smooth Hawking local rigidity at a rotating mean-degenerate horizon component (with pole-free 4D
   Kerr–Schild extremal Kerr non-vacuity and exit-fidelity calibration proved on the proof side in

@@ -36,16 +36,18 @@ four-dimensional pure-vacuum (`Ric(g) = 0`, `Λ = 0`) general relativity:
    `4`-manifold embedding**:
    Zero-set invariance `ΦT_s(H) = H` and transversality of `T` to a spatial shell `S ≅ S² × (-ε, ε)`
    alone give local flow coordinates near `S`, whereas global `ΦT`-invariance `f_H ∘ ΦT_s = f_H`
-   throughout a two-sided open neighborhood `Ω` of `H` additionally requires global non-recurrence
-   (injectivity of `(s, p) ↦ ΦT_s(p)`) across the two-sided shell `ℝ × S` (by contrast,
-   Chruściel–Costa *Astérisque* **321** (2008), Theorem 4.5, establishes a global stationary product
-   only on the one-sided exterior domain of outer communications and its future horizon boundary).
-   Accordingly, `RotatingMeanDegenerateHorizonData4` applies to two-sided horizon collars `Ω` that
-   already admit such a global stationary product decomposition `Ω ≅ ℝ × S² × (-ε, ε)`—or
-   equivalently a globally `ΦT`-invariant regular defining function `f_H` on `Ω` (as in two-sided
-   stationary Gaussian null / Kerr–Schild horizon collars; cf. Hollands–Ishibashi `arXiv:0809.2659`,
-   §2, and our global Kerr–Schild witness `kerrSchildHorizonDefFn4`)—and any such product collar
-   `ℝ × S² × (-ε, ε)` embeds smoothly as an open subset `Ω ⊆ ℝ × (ℝ³ \ {0}) ⊂ ℝ⁴`.
+   throughout a two-sided open neighborhood `Ω` of `H` is an additional global collar assumption
+   (by contrast, Chruściel–Costa *Astérisque* **321** (2008), Theorem 4.5, establishes a global
+   stationary product only on the one-sided exterior domain of outer communications and its future
+   horizon boundary). A global two-sided stationary product decomposition `Ω ≅ ℝ × S² × (-ε, ε)` is
+   a **sufficient** condition for `fH_stationary` on `Ω` (as in two-sided stationary Gaussian null
+   or Kerr–Schild horizon collars; cf. Hollands–Ishibashi `arXiv:0809.2659`, §2, and our global
+   Kerr–Schild witness `kerrSchildHorizonDefFn4`, with `ℝ × S² × (-ε, ε)` embedding smoothly as an
+   open subset `Ω ⊆ ℝ × (ℝ³ \ {0}) ⊂ ℝ⁴`). Conversely, `fH_stationary` on `Ω` does not require the
+   unshrunk domain `Ω` itself to be globally `ℝ × S² × (-ε, ε)` (`RotatingMeanDegenerateHorizonData4`
+   imposes stationary-slicing injectivity only on `H`), and `exists_stationary_gnc_collar` in
+   `HorizonCollarConstruction.lean` establishes a smooth injective stationary product decomposition
+   after shrinking `Ω` to a smaller `ΦT`-invariant open neighborhood of `H`.
 
    This resolves the smooth (`C^∞`) local symmetry-extension gap for such 4D rotating
    mean-degenerate (`κ = 0`) pure-vacuum black hole horizons left open by:

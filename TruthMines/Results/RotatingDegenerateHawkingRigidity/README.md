@@ -56,10 +56,12 @@ is a central open problem in mathematical general relativity:
        `ψ(t) = t - e^{t/2}` with rotational `τ^{13/5}` gain plus boosted regular-frame `S¹`-average
        curvature cancellation is required.
   - Y. Huang, J. Li, J. Li, and X.-P. Zhu ([`arXiv:2611.16853v1`](https://arxiv.org/abs/2611.16853),
-    Nov 2026, §1.3, p. 5) and A. F. Radu ([`arXiv:2609.23872v3`](https://arxiv.org/abs/2609.23872),
-    [`arXiv:2610.09729v1`](https://arxiv.org/abs/2610.09729), Oct 2026) treat connected
-    non-degenerate (`κ > 0`) bifurcate black holes and leave smooth (`C^∞`) degenerate (`κ = 0`)
-    rotating black holes without analyticity open.
+    Nov 2026, §1.3, p. 5) note that smooth (`C^∞`) degenerate (`κ = 0`) rotating black holes
+    without analyticity remain of interest, while A. F. Radu
+    ([`arXiv:2609.23872v3`](https://arxiv.org/abs/2609.23872),
+    [`arXiv:2610.09729v1`](https://arxiv.org/abs/2610.09729), Oct 2026) and S. Alexakis
+    ([`arXiv:2612.32747v1`](https://arxiv.org/abs/2612.32747), Dec 2026) assume non-degenerate
+    (`κ > 0`) bifurcate horizons and do not treat the smooth degenerate (`κ = 0`) case.
 
 ## Scope of `fH_stationary` and Local `4`-Manifold Embedding on `Ω ⊆ ℝ⁴`
 
@@ -67,18 +69,20 @@ In `RotatingMeanDegenerateHorizonData4`, the horizon `H = {x ∈ Ω | f_H x = 0}
 smooth **`ΦT`-invariant defining function** `f_H` on `Ω` (`fH_stationary : ∀ s, ∀ x ∈ Ω,
 f_H (ΦT s x) = f_H x`). Preservation of the zero set `ΦT_s(H) = H` and transversality of `T` to a
 spatial shell `S ≅ S² × (-ε, ε)` alone give local flow coordinates near `S`, whereas global
-`ΦT`-invariance throughout a two-sided open neighborhood `Ω` of `H` additionally requires global
-non-recurrence (injectivity of `(s, p) ↦ ΦT_s(p)`) across the two-sided shell `ℝ × S` (by contrast,
-Chruściel–Costa *Astérisque* **321** (2008), Theorem 4.5, establishes a global stationary product
-only on the one-sided exterior domain of outer communications and its future horizon boundary).
-Accordingly, `RotatingMeanDegenerateHorizonData4` applies to two-sided horizon collars `Ω` that
-already admit such a global stationary product decomposition `Ω ≅ ℝ × S² × (-ε, ε)`—or equivalently
-a globally `ΦT`-invariant regular defining function `f_H` on `Ω` (as in two-sided stationary
-Gaussian null / Kerr–Schild horizon collars; cf. Hollands–Ishibashi `arXiv:0809.2659`, §2, and our
-global Kerr–Schild witness `kerrSchildHorizonDefFn4`). Because `S² × (-ε, ε)` embeds smoothly as an
-open spherical shell `{x ∈ ℝ³ | 2 - ε < ‖x‖ < 2 + ε} ⊂ ℝ³ \ {0}`, any such collar
-`ℝ × S² × (-ε, ε)` embeds smoothly as an open subset `Ω ⊆ ℝ × ℝ³ = ℝ⁴` (`Vec4`) without coordinate
-singularities at the poles of `S²`.
+`ΦT`-invariance throughout a two-sided open neighborhood `Ω` of `H` is an additional global collar
+hypothesis (by contrast, Chruściel–Costa *Astérisque* **321** (2008), Theorem 4.5, establishes a
+global stationary product only on the one-sided exterior domain of outer communications and its
+future horizon boundary). A global two-sided stationary product decomposition
+`Ω ≅ ℝ × S² × (-ε, ε)` is a **sufficient** condition for `fH_stationary` on `Ω` (as in two-sided
+stationary Gaussian null / Kerr–Schild horizon collars; cf. Hollands–Ishibashi `arXiv:0809.2659`,
+§2, and our global Kerr–Schild witness `kerrSchildHorizonDefFn4`), and because `S² × (-ε, ε)`
+embeds smoothly as an open spherical shell `{x ∈ ℝ³ | 2 - ε < ‖x‖ < 2 + ε} ⊂ ℝ³ \ {0}`, any such
+product collar embeds smoothly as an open subset `Ω ⊆ ℝ × ℝ³ = ℝ⁴` (`Vec4`) without coordinate
+singularities at the poles of `S²`. Conversely, `fH_stationary` on `Ω` does not require the
+unshrunk open set `Ω` itself to be globally `ℝ × S² × (-ε, ε)` (`RotatingMeanDegenerateHorizonData4`
+requires stationary-slicing injectivity only on `H`), and `exists_stationary_gnc_collar` in
+`HorizonCollarConstruction.lean` proves a smooth injective stationary product decomposition after
+shrinking `Ω` to a smaller `ΦT`-invariant open collar around `H`.
 
 ## Main Theorem and Calibration (`Solution.lean`)
 
