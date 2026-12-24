@@ -69,14 +69,14 @@ end Coefficients
 
 variable {k L : Type*} [Field k] [Field L] [Algebra k L]
 
-private def semilinearMatrix (n : ℕ) (σ : Gal(L/k)) (A : GeneralLinearGroup (Fin n) L) :
+def semilinearMatrix (n : ℕ) (σ : Gal(L/k)) (A : GeneralLinearGroup (Fin n) L) :
     (Fin n → L) →+ (Fin n → L) :=
   (Matrix.mulVecLin (↑A : Matrix (Fin n) (Fin n) L)).toAddMonoidHom.comp
     { toFun := fun v i ↦ σ (v i)
       map_zero' := funext fun _ ↦ map_zero σ
       map_add' := fun v w ↦ funext fun i ↦ map_add σ (v i) (w i) }
 
-private theorem semilinearMatrix_scalar (n : ℕ) (σ : Gal(L/k)) (A : GeneralLinearGroup (Fin n) L)
+theorem semilinearMatrix_scalar (n : ℕ) (σ : Gal(L/k)) (A : GeneralLinearGroup (Fin n) L)
     (c : L) (v : Fin n → L) : semilinearMatrix n σ A (c • v) = σ c • semilinearMatrix n σ A v := by
   change Matrix.mulVecLin (↑A : Matrix (Fin n) (Fin n) L) (fun i ↦ σ ((c • v) i)) =
     σ c • Matrix.mulVecLin (↑A : Matrix (Fin n) (Fin n) L) (fun i ↦ σ (v i))
@@ -85,7 +85,7 @@ private theorem semilinearMatrix_scalar (n : ℕ) (σ : Gal(L/k)) (A : GeneralLi
     exact map_mul σ c (v i)
   rw [h, map_smul]
 
-private theorem iterate_semilinearMatrix (n : ℕ) (σ : Gal(L/k))
+theorem iterate_semilinearMatrix (n : ℕ) (σ : Gal(L/k))
     (A : GeneralLinearGroup (Fin n) L) (m : ℕ) (v : Fin n → L) :
     (semilinearMatrix n σ A : (Fin n → L) → (Fin n → L))^[m] v =
       (↑(twistedNorm (glCoefficients n σ) m A) : Matrix (Fin n) (Fin n) L) *ᵥ
