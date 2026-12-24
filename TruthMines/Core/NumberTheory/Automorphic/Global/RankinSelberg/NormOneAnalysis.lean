@@ -3,7 +3,7 @@ module
 
 public import TruthMines.Core.NumberTheory.Automorphic.Global.CuspidalPetersson
 public import TruthMines.Core.NumberTheory.Automorphic.Global.MirabolicEisenstein.RowAction
-public import Mathlib.MeasureTheory.Measure.Haar.Unique
+public import Mathlib.MeasureTheory.Measure.Haar.MulEquivHaarChar
 
 /-! # Inverse-transpose and Petersson measure on the genuine norm-one quotient -/
 
@@ -25,26 +25,17 @@ namespace TruthMines.Core.NumberTheory.Automorphic.Global
 
 variable {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
   [LocallyCompactSpace G] [SecondCountableTopology G] [MeasurableSpace G] [BorelSpace G]
-theorem map_involutive_group_haar (μ : Measure G) [μ.IsHaarMeasure] (e : G ≃ₜ* G)
+private theorem map_involutive_group_haar (μ : Measure G) [μ.IsHaarMeasure] (e : G ≃ₜ* G)
     (h : Function.Involutive e) : μ.map e = μ := by
-  have he : Measurable e := e.continuous.measurable
-  let ν := μ.map e
-  have hinv : ν.map e = μ := by
-    rw [show ν = μ.map e from rfl, Measure.map_map he he,
-      show e ∘ e = id from funext h, Measure.map_id]
-  have hh := haarScalarFactor_map ν μ e
-  simp only [hinv] at hh
-  have H := haarScalarFactor_eq_mul μ ν μ
-  rw [haarScalarFactor_self] at H
-  change haarScalarFactor μ ν = haarScalarFactor ν μ at hh
-  rw [hh] at H
-  have hc : haarScalarFactor ν μ = 1 := by
-    apply NNReal.eq
-    have hsq := congrArg NNReal.toReal H
-    simp only [NNReal.coe_one, NNReal.coe_mul] at hsq
-    change (haarScalarFactor ν μ : ℝ) = 1
-    exact mul_self_inj_of_nonneg (haarScalarFactor ν μ).coe_nonneg zero_le_one |>.mp (by simpa using hsq.symm)
-  simpa only [hc,one_smul] using isMulLeftInvariant_eq_smul ν μ
+  letI : μ.Regular := by
+    rw [isMulLeftInvariant_eq_smul μ haar]
+    infer_instance
+  have he : e.trans e = ContinuousMulEquiv.refl G := by ext x; exact h x
+  have hsq : mulEquivHaarChar e * mulEquivHaarChar e = 1 := by
+    rw [← mulEquivHaarChar_trans, he, mulEquivHaarChar_refl]
+  have hc : mulEquivHaarChar e = 1 :=
+    (mul_self_inj_of_nonneg (zero_le _) zero_le_one).mp (by simpa using hsq)
+  simpa only [hc,one_smul] using mulEquivHaarChar_smul_map μ e
 
 variable {K : Type*} [Field K] [NumberField K] {n : ℕ}
 /-- The canonical inverse-transpose is continuous in the adelic unit-group topology. -/

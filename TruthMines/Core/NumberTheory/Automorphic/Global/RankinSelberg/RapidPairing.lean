@@ -115,7 +115,7 @@ def normOneInner {n : ℕ} {K : Type*} [Field K] [NumberField K]
 
 /-- On a diagonal compact quotient test the Petersson form is exactly the
 nonnegative integral of its squared modulus on the genuine automorphic quotient. -/
-theorem normOneInner_ofQuotientTest (hn : 0 < n) (μ : Measure (normOneGL n K)) [μ.IsHaarMeasure]
+theorem normOneInner_ofQuotientTest {K : Type*} [Field K] [NumberField K] {n : ℕ} (hn : 0 < n) (μ : Measure (normOneGL n K)) [μ.IsHaarMeasure]
     (F : C(normOneAutomorphicQuotient n K, ℂ)) (hK : HasCompactSupport F) :
     normOneInner (GlobalRapidInput.ofQuotientTest hn μ F hK)
       (GlobalRapidInput.ofQuotientTest hn μ F hK) =
