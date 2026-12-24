@@ -27,12 +27,16 @@ open TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalyt
 def cutMaskJet (m p : ℕ) (τ : ℝ) : ℝ :=
   max 1 (32*((m*4:ℕ):ℝ)*(((m*4:ℕ):ℝ)+1)*(((m+m)*p:ℕ)+1:ℝ)/(τ/4))
 
+/-- E0' mode cost of the actual calibrated positive-time cutoff. -/
+def physicalCutModeBudget (m p : ℕ) (A b R τ : ℝ) : ℝ :=
+  physicalModeBudget p m A b (3*R+1) (cutMaskJet m p τ)
+
 def cutFourierBudget (m n p : ℕ) (A b R τ : ℝ)
     (L : Eucl ((m+n)*4) ≃L[ℝ] Eucl ((m+n)*4)) : ℝ :=
   let j := ‖((joined (m := m) (n := n)).symm.trans (flat (m+n))).toContinuousLinearMap.adjoint‖
   let k := ‖((L.trans (cutCoordEquiv (m+n)).symm).symm.toContinuousLinearMap.adjoint)‖
-  let B₁ := physicalModeBudget p m A b (3*R+1) (cutMaskJet m p τ)
-  let B₂ := physicalModeBudget p n A b (3*R+1) (cutMaskJet n p τ)
+  let B₁ := physicalCutModeBudget m p A b R τ
+  let B₂ := physicalCutModeBudget n p A b R τ
   ((B₁*(1+j*k)^(m*p))*(B₂*(1+j*k)^(n*p))) *
     (∑' j : KVec ((m+n)*4), ∏ i, intWeight (j i))
 
@@ -114,8 +118,8 @@ theorem corrected_E0_rotated_suffix_calibrated {F : ScalarFamily} (h : ScalarOSA
       ‖iteratedFDeriv ℝ j (r : Tuples (n+1) → ℂ) x‖ ≤ (cutMaskJet (n+1) p τ)^j := by
     refine (hrJ j hj x).trans (pow_le_pow_left₀ (by positivity) ?_ _)
     exact le_max_right _ _
-  have hPL := quantitative_mode_envelope_from_E0 h hA.le (@hExact) l hl (3*R+1) _ hRad (hJet _) hll hBoundL
-  have hPR := quantitative_mode_envelope_from_E0 h hA.le (@hExact) r hr (3*R+1) _ hRad (hJet _) hrr hBoundR
+  have hPL := quantitative_mode_envelope_from_E0 h (@hExact) l hl (3*R+1) _ hRad (hJet _) hll hBoundL
+  have hPR := quantitative_mode_envelope_from_E0 h (@hExact) r hr (3*R+1) _ hRad (hJet _) hrr hBoundR
   have hE := compact_physical_gap_explicit h.reflectedTimeData K l r hl hr hplateau L α hCell
     ((m+1)*p) ((n+1)*p) (physicalModeBudget p (m+1) A b (3*R+1) (cutMaskJet (m+1) p τ))
     (physicalModeBudget p (n+1) A b (3*R+1) (cutMaskJet (n+1) p τ))

@@ -49,14 +49,14 @@ private theorem normalized_cell_adjoint_bound {n : ℕ}
 by the same E0' data and a linear-degree scale factor. -/
 theorem calibrated_budget_le {m n p : ℕ} {A b R τ : ℝ} (hτ : 0 < τ) (hR : 0 ≤ R)
     (L : Eucl ((m+n)*4) ≃L[ℝ] Eucl ((m+n)*4))
-    (hL : ‖L.symm.toContinuousLinearMap‖ ≤ (τ/4)⁻¹) (hS : Summable intWeight) :
+    (hL : ‖L.symm.toContinuousLinearMap‖ ≤ (τ/4)⁻¹) :
     cutFourierBudget m n p A b R τ L ≤
       (physicalModeBudget p m A b (3*R+1) (cutMaskJet m p τ) *
         physicalModeBudget p n A b (3*R+1) (cutMaskJet n p τ)) *
         ((1+(τ/4)⁻¹)^((m+n)*p)*(∑' z : ℤ, intWeight z)^((m+n)*4)) := by
-  unfold cutFourierBudget
+  unfold cutFourierBudget physicalCutModeBudget
   dsimp only
-  rw [grid_weight_factorizes hS]
+  rw [grid_weight_factorizes]
   have hA := join_adjoint_norm_le_one m n
   have hW := normalized_cell_adjoint_bound L (by positivity) hL
   have hAB :
@@ -288,12 +288,12 @@ theorem weightedTorusCost_affine_from_unitJet {E : Type*} [NormedAddCommGroup E]
         (pow_le_pow_right₀ hL hj)) (by positivity) hM)
   have hm : 0 ≤ M*L^(m+2*d) := by positivity
   have h₀ := unitCell_direction_integral_bound g 0 0 (by simp) hg _
-    hm (he 0 (Nat.zero_le _))
+    (he 0 (Nat.zero_le _))
   simp only [Function.iterate_zero, id_eq] at h₀
   apply weightedTorusCost_from_coordinate_integrals hd m g _ hm h₀
   intro i
   exact unitCell_direction_integral_bound g (EuclideanSpace.single i (1:ℝ)) _
-    (by simp [EuclideanSpace.single,PiLp.norm_single]) hg _ hm (he _ le_rfl)
+    (by simp [EuclideanSpace.single,PiLp.norm_single]) hg _ (he _ le_rfl)
 
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.NormBudget
 
@@ -305,18 +305,21 @@ open TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger
 open TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger.Cut
 open TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.AbsoluteNormalization TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.ForwardAtlas TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.NormBudget TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.QuantifiedCellMeasures
 
-def cutNumericalCoefficient (m n p : ℕ) (A b R τ : ℝ) : ℝ :=
-  (physicalModeBudget p m A b (3*R+1) (cutMaskJet m p τ) *
-    physicalModeBudget p n A b (3*R+1) (cutMaskJet n p τ)) *
-    ((1+(τ/4)⁻¹)^((m+n)*p)*(∑' z : ℤ, intWeight z)^((m+n)*4))
+/-- The calibrated cut budget with its one-dimensional Fourier mass
+left variable for the arithmetic estimate. -/
+def cutNumericalCoefficientWithMass (m n p : ℕ) (A b R τ S : ℝ) : ℝ :=
+  (physicalCutModeBudget m p A b R τ * physicalCutModeBudget n p A b R τ) *
+    ((1+(τ/4)⁻¹)^((m+n)*p)*S^((m+n)*4))
+
+abbrev cutNumericalCoefficient (m n p : ℕ) (A b R τ : ℝ) : ℝ :=
+  cutNumericalCoefficientWithMass m n p A b R τ (∑' z : ℤ, intWeight z)
 
 def packedJetCoefficient (N p : ℕ) (L : ℝ) : ℝ :=
   (2*L)^(N*p+2*(N*4))*(1+((((N*4:ℕ):ℝ)+1)/(2*Real.pi))^(N*p+2*(N*4)))
 
 /-- A single genuine physical cut with all Fourier costs discharged
 against jets in the common source chart. The test remains nonseparated. -/
-theorem corrected_E0_rotated_affine_cauchy {F : ScalarFamily} (h : ScalarOSAnalyticInput F)
-    (hSum : Summable intWeight) :
+theorem corrected_E0_rotated_affine_cauchy {F : ScalarFamily} (h : ScalarOSAnalyticInput F) :
     ∃ (p : ℕ) (A b : ℝ), 0 < A ∧ 0 ≤ b ∧
     ∀ {m n : ℕ} (X : Tuples ((m+1)+(n+1))) (Q : Euclidean4 ≃ₗᵢ[ℝ] Euclidean4)
       (hQ : LinearMap.det Q.toLinearEquiv.toLinearMap = 1) {τ R : ℝ}
@@ -359,7 +362,7 @@ theorem corrected_E0_rotated_affine_cauchy {F : ScalarFamily} (h : ScalarOSAnaly
     dsimp only [P,packedJetCoefficient]
     rw [mul_pow]
     ring
-  have hB := calibrated_budget_le hτ hR D hInv hSum (m := m+1) (n := n+1) (p := p)
+  have hB := calibrated_budget_le hτ hR D hInv (m := m+1) (n := n+1) (p := p)
     (A := A) (b := b) (R := R)
   have hB' : cutFourierBudget (m+1) (n+1) p A b R τ D ≤ B := hB
   have hBpos : 0 ≤ B := by

@@ -93,7 +93,7 @@ private theorem cut_norm_jet {E G : Type*} [NormedAddCommGroup E] [NormedAddComm
   exact mul_le_of_le_one_right (norm_nonneg _) (pow_le_one₀ (norm_nonneg _) hL)
 
 theorem reflected_pair_jet_envelope {m n k : ℕ} (a : Test m) (b : Test n) (B D : ℝ)
-    (hB : 0 ≤ B) (_hD : 0 ≤ D)
+    (hB : 0 ≤ B)
     (ha : ∀ j ≤ k, ∀ x, ‖iteratedFDeriv ℝ j (a : Tuples m → ℂ) x‖ ≤ B^j)
     (hb : ∀ j ≤ k, ∀ x, ‖iteratedFDeriv ℝ j (b : Tuples n → ℂ) x‖ ≤ D^j) :
     ∀ j ≤ k, ∀ x, ‖iteratedFDeriv ℝ j (reflectedTestPair timeFlip a b :
@@ -161,7 +161,7 @@ theorem reflected_pair_growth_envelope {m n k : ℕ} (a : Test m) (b : Test n) (
       ((((m+n:ℕ):ℝ)+1)*R*(B+D))^k :=
   osGrowthNorm_compact_jet_envelope _ R (B+D) hR (by linarith)
     (reflected_pair_radial_support a b (by positivity) hsa hsb)
-    (reflected_pair_jet_envelope a b B D (by positivity) (by positivity) ha hb)
+    (reflected_pair_jet_envelope a b B D (by positivity) ha hb)
 
 
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger.Cut
@@ -229,7 +229,7 @@ theorem flat_layout_norm_le (n : ℕ) : ‖(flat n).toContinuousLinearMap‖ ≤
       exact mul_le_mul_of_nonneg_right (by nlinarith) (by positivity)
 
 theorem actual_mode_jet_envelope {n k : ℕ} (a : Test n) (w : Flat n) (B : ℝ)
-    (_hB : 0 ≤ B) (hD : ∀ j ≤ k, ∀ x, ‖iteratedFDeriv ℝ j (a : Tuples n → ℂ) x‖ ≤ B^j) :
+    (hD : ∀ j ≤ k, ∀ x, ‖iteratedFDeriv ℝ j (a : Tuples n → ℂ) x‖ ≤ B^j) :
     ∀ j ≤ k, ∀ x, ‖iteratedFDeriv ℝ j (physicalMode a w : Tuples n → ℂ) x‖ ≤
       (B + 2*Real.pi*‖w‖*((n:ℝ)*4+1))^j := by
   let f := phase w ∘ flat n
@@ -261,8 +261,8 @@ theorem actual_mode_jet_envelope {n k : ℕ} (a : Test n) (w : Flat n) (B : ℝ)
     (mul_le_mul (hjet i x) (hD (j-i) ((Nat.sub_le _ _).trans hj) x)
       (norm_nonneg _) (pow_nonneg hD₀ _)) (by positivity)
 
-/-- A fixed-frequency diagonal vector for the actual Wilson/OS Hilbert
-space, with E0′ controlling its entire squared norm at order 2 n s. -/
+/-- A fixed-frequency diagonal vector in the OS Hilbert space of a corrected scalar
+Schwinger family, with E0′ controlling its entire squared norm at order 2 n s. -/
 theorem corrected_quantized_mode_explicit {F : ScalarFamily} (h : ScalarOSAnalyticInput F) :
     ∃ (s : ℕ) (A b : ℝ), 0 < s ∧ 0 < A ∧ 0 ≤ b ∧
       ∀ {n : ℕ} (a : Test n) (w : Flat n) (R B : ℝ),
@@ -283,7 +283,7 @@ theorem corrected_quantized_mode_explicit {F : ScalarFamily} (h : ScalarOSAnalyt
     exact hB.trans (le_add_of_nonneg_right (by positivity))
   have ha : ∀ x ∈ tsupport (physicalMode a w : Tuples p.degree → ℂ), ‖x‖ ≤ R :=
     fun x hx => hS x (support_actual_mode a w hx)
-  have hj := actual_mode_jet_envelope a w B (show 0 ≤ B by linarith) hjet
+  have hj := actual_mode_jet_envelope a w B hjet
   have hOS : osGrowthNorm ((p.degree+p.degree)*s) (reflectedTestPair timeFlip p.test p.test) ≤
       U^((p.degree+p.degree)*s) := by
     rw [ht',show U = ((((p.degree+p.degree:ℕ):ℝ)+1)*R*(D+D)) by dsimp only [U]; ring]
@@ -309,7 +309,7 @@ def physicalModeBudget (s n : ℕ) (A b R B : ℝ) : ℝ :=
 /-- Reuse the calibrated E0′ mode estimate to obtain a uniform all-mode
 bound for one actual compact mask, with exponent exactly n*s. -/
 theorem quantitative_mode_envelope_from_E0 {F : ScalarFamily} (h : ScalarOSAnalyticInput F)
-    {s : ℕ} {A b : ℝ} (_hA : 0 ≤ A)
+    {s : ℕ} {A b : ℝ}
     (hExact : ∀ {n : ℕ} (a : Test n) (w : Flat n) (R B : ℝ),
       1 ≤ R → 1 ≤ B → (∀ x ∈ tsupport (a : Tuples n → ℂ), ‖x‖ ≤ R) →
       (∀ j ≤ (n+n)*s, ∀ x, ‖iteratedFDeriv ℝ j (a : Tuples n → ℂ) x‖ ≤ B^j) →

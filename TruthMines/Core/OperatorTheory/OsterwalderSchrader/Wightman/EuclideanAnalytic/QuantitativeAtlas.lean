@@ -302,16 +302,20 @@ open TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalyt
 theorem cutNumericalCoefficient_nonneg {m n p : ℕ} {A b R τ : ℝ}
     (hτ : 0 < τ) (hR : 0 ≤ R) : 0 ≤ cutNumericalCoefficient m n p A b R τ := by
   have hg : 0 ≤ ∑' i : ℤ, intWeight i := tsum_nonneg (fun _ => TruthMines.Core.Analysis.integerFourierWeight_nonneg _)
-  unfold cutNumericalCoefficient physicalModeBudget cutMaskJet
+  unfold cutNumericalCoefficient cutNumericalCoefficientWithMass physicalCutModeBudget physicalModeBudget cutMaskJet
   positivity
 
-def degreeCutCeiling (N p : ℕ) (A b R τ : ℝ) :=
-  ∑ m ∈ Finset.range (N+1), ∑ n ∈ Finset.range (N+1), cutNumericalCoefficient m n p A b R τ
+def degreeCutCeilingWithMass (N p : ℕ) (A b R τ S : ℝ) :=
+  ∑ m ∈ Finset.range (N+1), ∑ n ∈ Finset.range (N+1),
+    cutNumericalCoefficientWithMass m n p A b R τ S
+
+abbrev degreeCutCeiling (N p : ℕ) (A b R τ : ℝ) :=
+  degreeCutCeilingWithMass N p A b R τ (∑' z : ℤ, intWeight z)
 
 private theorem numericalCut_le_degreeCeiling {m n N p : ℕ} {A b R τ : ℝ}
     (hm : m ≤ N) (hn : n ≤ N) (hτ : 0 < τ) (hR : 0 ≤ R) :
     cutNumericalCoefficient m n p A b R τ ≤ degreeCutCeiling N p A b R τ := by
-  unfold degreeCutCeiling
+  unfold degreeCutCeiling degreeCutCeilingWithMass
   have h1 : cutNumericalCoefficient m n p A b R τ ≤
       ∑ j ∈ Finset.range (N+1), cutNumericalCoefficient m j p A b R τ :=
     Finset.single_le_sum (f := fun j => cutNumericalCoefficient m j p A b R τ)
@@ -324,8 +328,7 @@ private theorem numericalCut_le_degreeCeiling {m n N p : ℕ} {A b R τ : ℝ}
 /-- Uniform-order tested Cauchy control in the common physical source
 cell, including translation columns and order zero. The input is the
 original OS distribution and output tests are arbitrary Schwartz tests. -/
-theorem corrected_OS_common_source_Cauchy {F : ScalarFamily} (h : ScalarOSAnalyticInput F)
-    (hSum : Summable intWeight) :
+theorem corrected_OS_common_source_Cauchy {F : ScalarFamily} (h : ScalarOSAnalyticInput F) :
     ∃ (p : ℕ) (A b : ℝ), 0 < A ∧ 0 ≤ b ∧
     ∀ {n : ℕ} (hn : 2 ≤ n) (X : Tuples n) {τ R : ℝ}
       (hτ : 0 < τ) (hτ₁ : τ ≤ 1) (hR : 0 ≤ R)
@@ -344,7 +347,7 @@ theorem corrected_OS_common_source_Cauchy {F : ScalarFamily} (h : ScalarOSAnalyt
           (∀ j ≤ n*p+2*(n*4), ∀ y, ‖iteratedFDeriv ℝ j (f : Eucl (n*4) → ℂ) y‖ ≤ M) →
             ‖T (((fun g : 𝓢(Eucl (n*4),ℂ) => ∂_{EuclideanSpace.single i (1:ℝ)} g)^[q]) f)‖ ≤
               (q.factorial:ℝ)*C*M := by
-  obtain ⟨p,A,b,hA,hb,hCut⟩ := corrected_E0_rotated_affine_cauchy h hSum
+  obtain ⟨p,A,b,hA,hb,hCut⟩ := corrected_E0_rotated_affine_cauchy h
   refine ⟨p,A,b,hA,hb,?_⟩
   intro n hn X τ R hτ hτ₁ hR hX hGap r
   obtain ⟨Q,E,a,hQ,hQGap,hE,hInv,hCell,hXCell⟩ := quantitative_common_source_cell X hτ hτ₁ hR hX hGap

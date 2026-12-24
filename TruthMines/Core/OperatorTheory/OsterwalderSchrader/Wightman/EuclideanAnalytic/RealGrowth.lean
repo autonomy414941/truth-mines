@@ -22,22 +22,12 @@ open TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalyt
 open TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.RotatedCut TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.ForwardAtlas TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.QuantifiedCellMeasures TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.RelativeCoordinates
 open TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.RealGeometryArithmetic
 
-private theorem native_real_density_budget_eq_checked (n p : ℕ) (A b R τ : ℝ)
-    (hτ : 0<τ) (hS : Summable intWeight) :
+private theorem native_real_density_budget_eq_checked (n p : ℕ) (A b R τ : ℝ) :
     explicitRealDensityBudget n p A b R τ =
-      TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.RealGeometryArithmetic.budget n p A b R τ (∑' z : ℤ, intWeight z)
-        (TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.RealGeometryArithmetic.seedDegreeFactor n p (∑' z : ℤ, intWeight z)) := by
-  have hI : explicitInverseBudget n τ R = TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.RealGeometryArithmetic.I n R τ := by
-    unfold explicitInverseBudget TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.RealGeometryArithmetic.I TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.RealGeometryArithmetic.K
-    have hp : (((n*4:ℕ):ℝ)+1) ≠ 0 := by positivity
-    field_simp [hτ.ne',hp] <;> ring
-  unfold explicitRealDensityBudget TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.RealGeometryArithmetic.budget TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.RealGeometryArithmetic.L
-  rw [hI]
-  unfold degreeCutCeiling TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.RealGeometryArithmetic.ceil cutNumericalCoefficient
-    TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.RealGeometryArithmetic.cut physicalModeBudget TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.RealGeometryArithmetic.mode cutMaskJet
-    TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.RealGeometryArithmetic.mask packedJetCoefficient TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.RealGeometryArithmetic.pack
-    explicitSeedFactor TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.RealGeometryArithmetic.seedDegreeFactor
-  rw [grid_weight_factorizes hS]
+      explicitRealDensityBudgetWithMass n p A b R τ (∑' z : ℤ, intWeight z)
+        (seedDegreeFactor n p (∑' z : ℤ, intWeight z)) := by
+  unfold explicitRealDensityBudget explicitSeedFactor seedDegreeFactor
+  rw [grid_weight_factorizes]
 
 private theorem canonical_density_point_le {F : ScalarFamily}
     {n : ℕ} {x : Eucl (n*4)} (hx : x ∈ canonicalChronological n)
@@ -105,8 +95,7 @@ theorem corrected_OS_relative_real_growth {F : ScalarFamily} (h : ScalarOSAnalyt
           ‖g (canonicalAbsoluteCoords k (relativeIncrement t x))‖ ≤
             A*C^k*(k.factorial:ℝ)^B*(relativeActualGrowthFactor t x)^(M*k) := by
   classical
-  let hs := TruthMines.Core.Analysis.summable_integerFourierWeight
-  obtain ⟨p,A,b,hA,hb,hBound⟩ := corrected_OS_canonical_quantitative_density h hs
+  obtain ⟨p,A,b,hA,hb,hBound⟩ := corrected_OS_canonical_quantitative_density h
   choose u hu hU using fun n => canonical_OS_all_compact_density h n
   let S := ∑' z : ℤ, intWeight z
   have hS0 : 0≤S := tsum_nonneg (fun z => TruthMines.Core.Analysis.integerFourierWeight_nonneg z)
@@ -154,10 +143,10 @@ theorem corrected_OS_relative_real_growth {F : ScalarFamily} (h : ScalarOSAnalyt
     obtain ⟨hτ,ht1,hR,hX,hGap,hW⟩ := relative_actual_packet_geometry t x ht
     change (1+R)/τ ≤ ((k:ℝ)+1)*H at hW
     have hH : 1≤H := relativeActualGrowthFactor_ge_one t x ht
-    have hW' : RealGeometryArithmetic.W R τ ≤ RealGeometryArithmetic.Q (k+1)*H := by
+    have hW' : RealGeometryArithmetic.inverseGapGrowthScale R τ ≤ RealGeometryArithmetic.degreeScale (k+1)*H := by
       apply hW.trans
       apply mul_le_mul_of_nonneg_right _ (zero_le_one.trans hH)
-      unfold RealGeometryArithmetic.Q
+      unfold RealGeometryArithmetic.degreeScale
       push_cast
       linarith
     obtain ⟨V,v,hV,hXV,hvc,hva,hVB,hVRep⟩ :=
@@ -178,7 +167,7 @@ theorem corrected_OS_relative_real_growth {F : ScalarFamily} (h : ScalarOSAnalyt
     have hVal := canonical_density_point_le hAbs (hu (k+1)).continuousOn (hU (k+1))
       hV hXV hvc hVB hVRep
     have hR' := hRaw (k+1) (Nat.succ_pos k) hτ ht1 hR hH hW'
-    rw [native_real_density_budget_eq_checked (k+1) p A b R τ hτ hs] at hVal
+    rw [native_real_density_budget_eq_checked (k+1) p A b R τ] at hVal
     have hFin := exact_factorial_succ_bound hC.le hH hk' B d
     exact (hVal.trans hR').trans (hFin.trans (by
       gcongr

@@ -22,30 +22,56 @@ open TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger.Cut
 open TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.RotatedCut TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.ForwardAtlas TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.NormBudget TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.CellCutoff TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.ActualAnalyticSeed
 open TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.QuantifiedCellMeasures
 
-def explicitSeedFactor (d s : ℕ) : ℝ :=
+/-- The zeroth jet bound of the shared analytic seed, parametrized
+by the full Fourier lattice mass. -/
+def explicitSeedFactorWithMass (d s : ℕ) (Z : ℝ) : ℝ :=
   let b := 10*((d:ℝ)+1)
   let aπ := 1+2*Real.pi
   let J := max 1 (((d:ℝ)+2)/(2*Real.pi))
   let L := J * max 1 (b*Real.exp 1)
   let t := s+2*d
   (((d:ℝ)+1)*(2*b)*aπ)^s * Real.exp ((s:ℝ)+1) *
-    ((((t:ℝ)+s+1)^(s+t)*L^t)) * (∑' j : KVec d, ∏ i, intWeight (j i))
+    ((((t:ℝ)+s+1)^(s+t)*L^t)) * Z
 
-def explicitInverseBudget (n : ℕ) (τ R : ℝ) : ℝ :=
-  (((n*4:ℕ):ℝ)+1)*(160*(1+R)/τ)*((τ/512)/(2*(((n*4:ℕ):ℝ)+1)^2))⁻¹
+abbrev explicitSeedFactor (d s : ℕ) : ℝ :=
+  explicitSeedFactorWithMass d s (∑' j : KVec d, ∏ i, intWeight (j i))
 
-def explicitRealDensityBudget (n p : ℕ) (A b R τ : ℝ) : ℝ :=
-  let I := explicitInverseBudget n τ R
-  let L := max 1 ((τ/16)*I)
-  (((n*4).factorial:ℝ)*I^(n*4)) *
-    (degreeCutCeiling n p A b R (τ/4) * packedJetCoefficient n p L *
-      explicitSeedFactor (n*4) (n*p+2*(n*4)))
+/-- The same seed factor at degree n with the factorized Fourier mass. -/
+abbrev seedDegreeFactor (n p : ℕ) (S : ℝ) : ℝ :=
+  explicitSeedFactorWithMass (n*4) (n*p+2*(n*4)) (S^(n*4))
+
+def inverseBudgetDegreeCoefficient (n : ℕ) : ℝ :=
+  163840*(((n*4:ℕ):ℝ)+1)^3
+
+/-- The exact source-chart inverse bound in multiplicative normal form. -/
+def explicitInverseBudget (n : ℕ) (R τ : ℝ) : ℝ :=
+  inverseBudgetDegreeCoefficient n*(1+R)*(τ⁻¹)^2
+
+theorem explicitInverseBudget_eq_source (n : ℕ) (R : ℝ) {τ : ℝ} (hτ : 0<τ) :
+    explicitInverseBudget n R τ =
+      (((n*4:ℕ):ℝ)+1)*(160*(1+R)/τ)*((τ/512)/(2*(((n*4:ℕ):ℝ)+1)^2))⁻¹ := by
+  unfold explicitInverseBudget inverseBudgetDegreeCoefficient
+  have hp : (((n*4:ℕ):ℝ)+1) ≠ 0 := by positivity
+  field_simp [hτ.ne',hp] <;> ring
+
+def explicitAffineJetBudget (n : ℕ) (R τ : ℝ) : ℝ :=
+  max 1 ((τ/16)*explicitInverseBudget n R τ)
+
+/-- The actual density estimate with its Fourier masses variable for
+the common algebraic bounds; there is no second budget definition. -/
+def explicitRealDensityBudgetWithMass (n p : ℕ) (A b R τ S G : ℝ) : ℝ :=
+  (((n*4).factorial:ℝ)*explicitInverseBudget n R τ^(n*4)) *
+    (degreeCutCeilingWithMass n p A b R (τ/4) S *
+      packedJetCoefficient n p (explicitAffineJetBudget n R τ) * G)
+
+abbrev explicitRealDensityBudget (n p : ℕ) (A b R τ : ℝ) : ℝ :=
+  explicitRealDensityBudgetWithMass n p A b R τ (∑' z : ℤ, intWeight z)
+    (explicitSeedFactor (n*4) (n*p+2*(n*4)))
 
 /-- The normalized value of the original real OS distribution has an
 explicit uniform-degree bound on every genuinely ordered configuration.
 The normalization uses the true affine Jacobian, not a point functional. -/
-theorem corrected_OS_canonical_quantitative_density {F : ScalarFamily} (h : ScalarOSAnalyticInput F)
-    (hSum : Summable intWeight) :
+theorem corrected_OS_canonical_quantitative_density {F : ScalarFamily} (h : ScalarOSAnalyticInput F) :
     ∃ (p : ℕ) (A b : ℝ), 0 < A ∧ 0 ≤ b ∧
     ∀ {n : ℕ} (hn : 2 ≤ n) (X : Tuples n) {τ R : ℝ}
       (hτ : 0 < τ) (hτ₁ : τ ≤ 1) (hR : 0 ≤ R)
@@ -56,11 +82,15 @@ theorem corrected_OS_canonical_quantitative_density {F : ScalarFamily} (h : Scal
         ‖g (canonicalAbsoluteCoords n X)‖ ≤ explicitRealDensityBudget n p A b R τ ∧
         ∀ f : 𝓢(Eucl (n*4),ℂ), tsupport (f : Eucl (n*4) → ℂ) ⊆ U →
           canonicalAbsoluteDistribution F n f = ∫ y, g y*f y := by
-  obtain ⟨p,A,b,hA,hb,hSource⟩ := corrected_OS_common_source_Cauchy h hSum
+  obtain ⟨p,A,b,hA,hb,hSource⟩ := corrected_OS_common_source_Cauchy h
   refine ⟨p,A,b,hA,hb,?_⟩
   intro n hn X τ R hτ hτ₁ hR hX hGap
-  obtain ⟨E,a,hI,hCell,hXCell,hE⟩ := hSource hn X hτ hτ₁ hR hX hGap
-  let I0 := explicitInverseBudget n τ R
+  obtain ⟨E,a,hIraw,hCell,hXCell,hE⟩ := hSource hn X hτ hτ₁ hR hX hGap
+  let I0 := explicitInverseBudget n R τ
+  have hI : ‖E.symm.toContinuousLinearMap‖ ≤ I0 := by
+    dsimp only [I0]
+    rw [explicitInverseBudget_eq_source n R hτ]
+    exact hIraw
   let L0 := max 1 ((τ/16)*I0)
   let C := degreeCutCeiling n p A b R (τ/4)*packedJetCoefficient n p L0
   let T := (F n (fun _ => PUnit.unit)).comp (affinePull E.symm (-E.symm a))
@@ -128,7 +158,7 @@ theorem corrected_OS_canonical_quantitative_density {F : ScalarFamily} (h : Scal
       have hAeq : (10*(((n*4:ℕ):ℝ)+1) * ((s:ℝ)+1))/B = (s:ℝ)+1 := by
         change (B*((s:ℝ)+1))/B = _
         field_simp [hB0.ne']
-      dsimp only [explicitSeedFactor]
+      dsimp only [explicitSeedFactor,explicitSeedFactorWithMass]
       have hOne : (10*(((n*4:ℕ):ℝ)+1))/B = 1 := div_self hB0.ne'
       rw [hAeq,hOne] at h
       exact h.trans_eq (by dsimp only [B]; ring)

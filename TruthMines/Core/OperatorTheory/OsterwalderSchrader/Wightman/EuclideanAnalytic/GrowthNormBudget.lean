@@ -68,7 +68,7 @@ theorem volume_openCell (d : ℕ) : volume (openCell d) = 1 := by
 coordinate derivatives is bounded by the genuine supremum of the jets. -/
 theorem unitCell_direction_integral_bound {d : ℕ} (f : 𝓢(Eucl d,ℂ)) (v : Eucl d) (j : ℕ)
     (hv : ‖v‖ ≤ 1) (hf : tsupport (f : Eucl d → ℂ) ⊆ openCell d)
-    (M : ℝ) (_hM : 0 ≤ M) (hD : ∀ x, ‖iteratedFDeriv ℝ j (f : Eucl d → ℂ) x‖ ≤ M) :
+    (M : ℝ) (hD : ∀ x, ‖iteratedFDeriv ℝ j (f : Eucl d → ℂ) x‖ ≤ M) :
     (∫ x, ‖((fun g : 𝓢(Eucl d,ℂ) => ∂_{v} g)^[j]) f x‖) ≤ M := by
   let g := ((fun f : 𝓢(Eucl d,ℂ) => ∂_{v} f)^[j]) f
   have hgs : tsupport (g : Eucl d → ℂ) ⊆ openCell d := by
@@ -95,7 +95,7 @@ theorem unitCell_direction_integral_bound {d : ℕ} (f : 𝓢(Eucl d,ℂ)) (v : 
   rw [integral_indicator_const _ (openCell_measurable d)]
   simp [measureReal_def, volume_openCell]
 
-theorem grid_weight_factorizes (_h : Summable intWeight) (d : ℕ) :
+theorem grid_weight_factorizes (d : ℕ) :
     (∑' j : KVec d, ∏ i, intWeight (j i)) = (∑' k : ℤ, intWeight k)^d := by
   have hs : Summable (fun n : ℤ => ‖intWeight n‖) :=
     TruthMines.Core.Analysis.summable_integerFourierWeight.congr (fun n =>
