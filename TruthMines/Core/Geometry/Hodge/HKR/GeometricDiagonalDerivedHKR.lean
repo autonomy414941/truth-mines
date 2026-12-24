@@ -1,6 +1,8 @@
 module
 
-public import TruthMines.Core.Geometry.Hodge.HKR.GeometricDerivedCoefficientChange
+public import TruthMines.Core.Geometry.Hodge.HKR.DerivedCoefficientSectionNaturality
+public import TruthMines.Core.Geometry.Hodge.HKR.GeometricExtCoefficientNaturality
+import Mathlib.Algebra.Homology.DerivedCategory.Ext.ExactSequences
 
 /-! # The global all-coefficient derived diagonal comparison
 
@@ -27,6 +29,25 @@ private def injectiveDerivedSingleIso {C : Type u} [Category.{v} C] [Abelian C] 
     (I : InjectiveResolution M) :
     Q.obj I.cochainComplex ≅ (DerivedCategory.singleFunctor C 0).obj M :=
   (asIso (Q.map I.ι')).symm ≪≫ (singleFunctorIsoCompQ C 0).symm.app M
+
+private theorem injectiveDerivedSingleIso_natural {C : Type u} [Category.{v} C] [Abelian C]
+    {M N : C} {k : M ⟶ N} {I : InjectiveResolution M} {J : InjectiveResolution N}
+    (φ : I.Hom J k) :
+    CommSq (Q.map φ.hom') (injectiveDerivedSingleIso I).hom (injectiveDerivedSingleIso J).hom
+      ((DerivedCategory.singleFunctor C 0).map k) := by
+  let S := CochainComplex.singleFunctor C 0
+  let e := (singleFunctorIsoCompQ C 0).symm
+  have p : CommSq (Q.map (S.map k)) (asIso (Q.map I.ι')).hom (asIso (Q.map J.ι')).hom
+      (Q.map φ.hom') := Q.map_commSq ⟨φ.ι'_comp_hom'.symm⟩
+  exact p.vert_inv.vert_comp (show CommSq _ _ _ _ from ⟨e.hom.naturality k⟩)
+
+private theorem homCongr_postcomp {C : Type*} [Category* C] [Preadditive C]
+    {A A' B B' D D' : C} (a : A ≅ A') (b : B ≅ B') (d : D ≅ D')
+    {v : B ⟶ D} {w : B' ⟶ D'} (s : CommSq v b.hom d.hom w) (z : A ⟶ B) :
+    (Linear.homCongr ℤ a d).toAddEquiv (z ≫ v) =
+      (Linear.homCongr ℤ a b).toAddEquiv z ≫ w := by
+  change (a.inv ≫ z ≫ v) ≫ d.hom = ((a.inv ≫ z) ≫ b.hom) ≫ w
+  simp only [Category.assoc, s.w]
 
 variable {X S : Scheme.{u}} (f : X ⟶ S)
 
@@ -78,29 +99,59 @@ hypothesis or an alternative definition of either side. -/
     (CochainComplex.IsKInjective (I.cocomplex.extend ComplexShape.embeddingUpNat))
   let n := (i : ℤ)
   let Z := P.cochainComplex
-  let L := geometricEnvelopeSheafification f
-  let G := geometricEnvelopeSections f
-  let V := diagonalCoefficientExtension f
-  let W := diagonalCoefficientSections f
-  let c := ComplexShape.up ℤ
   let O := SheafOfModules.unit X.ringCatSheaf
-  let hJ := resolvedCoefficientHomAddEquiv ((L.mapHomologicalComplex c).obj Z) J.cochainComplex n
-    (Or.inr inferInstance)
-  let hP := resolvedCoefficientHomAddEquiv Z ((G.mapHomologicalComplex c).obj J.cochainComplex) n
-    (Or.inl inferInstance)
-  let hP' := resolvedCoefficientHomAddEquiv Z ((W.mapHomologicalComplex c).obj I.cochainComplex) n
-    (Or.inl inferInstance)
-  let hI := resolvedCoefficientHomAddEquiv ((V.mapHomologicalComplex c).obj Z) I.cochainComplex n
-    (Or.inr inferInstance)
   let hC := derivedCoefficientSectionIso f (Fact.out : IsField (baseGlobalSections S)) M I J
   let hD := geometricDiagonalExtOverEnvelope R eS f O M i
   exact hD.trans <| Abelian.Ext.homAddEquiv.trans <|
     (Linear.homCongr ℤ (geometricResolutionUnitIso f P).symm
       ((shiftFunctor _ n).mapIso (injectiveDerivedSingleIso J).symm)).toAddEquiv.trans <|
-    hJ.symm.trans <| (adjointHomCohomology (geometricEnvelopeSheafificationAdj f) Z J.cochainComplex n).trans <|
-    hP.trans <| (Linear.homCongr ℤ (Iso.refl (Q.obj Z)) ((shiftFunctor _ n).mapIso hC)).toAddEquiv.trans <|
-    hP'.symm.trans <| (adjointHomCohomology (diagonalCoefficientAdj f) Z I.cochainComplex n).symm.trans <|
-    hI.trans <| (Linear.homCongr ℤ (geometricResolutionExteriorIso f P)
+    (resolvedAdjointHomEquiv (geometricEnvelopeSheafificationAdj f) Z J.cochainComplex n).trans <|
+    (Linear.homCongr ℤ (Iso.refl (Q.obj Z)) ((shiftFunctor _ n).mapIso hC)).toAddEquiv.trans <|
+    (resolvedAdjointHomEquiv (diagonalCoefficientAdj f) Z I.cochainComplex n).symm.trans <|
+    (Linear.homCongr ℤ (geometricResolutionExteriorIso f P)
       ((shiftFunctor _ n).mapIso (injectiveDerivedSingleIso I))).toAddEquiv
+
+set_option maxHeartbeats 1500000 in
+/-- The global exterior comparison is covariant for the genuine geometric
+pushforward of every coefficient morphism, in every cohomological degree. -/
+theorem geometricDiagonalExtToDerivedExterior_postcomp (R : CommRingCat.{u}) (eS : Spec R ≅ S)
+    [IsSeparated f] {M N : X.Modules} (k : M ⟶ N) (i : ℕ) (x : diagonalHochschildExt f M i) :
+    geometricDiagonalExtToDerivedExterior f R eS N i
+      (x.comp (Abelian.Ext.mk₀ ((diagonalPushforward f).map k)) (add_zero i)) =
+    geometricDiagonalExtToDerivedExterior f R eS M i x ≫
+      ((DerivedCategory.singleFunctor X.Modules 0).map k)⟦(i : ℤ)⟧' := by
+  let F := envelopeRestriction f
+  let I := InjectiveResolution.of M
+  let I' := InjectiveResolution.of N
+  let J := InjectiveResolution.of (F.obj M)
+  let J' := InjectiveResolution.of (F.obj N)
+  have : I.cochainComplex.IsKInjective := inferInstanceAs
+    (CochainComplex.IsKInjective (I.cocomplex.extend ComplexShape.embeddingUpNat))
+  have : I'.cochainComplex.IsKInjective := inferInstanceAs
+    (CochainComplex.IsKInjective (I'.cocomplex.extend ComplexShape.embeddingUpNat))
+  have : J.cochainComplex.IsKInjective := inferInstanceAs
+    (CochainComplex.IsKInjective (J.cocomplex.extend ComplexShape.embeddingUpNat))
+  have : J'.cochainComplex.IsKInjective := inferInstanceAs
+    (CochainComplex.IsKInjective (J'.cocomplex.extend ComplexShape.embeddingUpNat))
+  have := modulePresheaf_enoughProjectives (siteTensorEnvelope f ⋙ forget₂ CommRingCat RingCat)
+  let u : I.Hom I' k := ⟨InjectiveResolution.desc k I' I,
+    InjectiveResolution.desc_commutes_zero k I' I⟩
+  let v : J.Hom J' (F.map k) := ⟨InjectiveResolution.desc (F.map k) J' J,
+    InjectiveResolution.desc_commutes_zero (F.map k) J' J⟩
+  have p₁ := (shiftFunctor _ (i : ℤ)).map_commSq (injectiveDerivedSingleIso_natural v).vert_inv
+  have p₂ := (shiftFunctor _ (i : ℤ)).map_commSq (show CommSq _ _ _ _ from
+    ⟨derivedCoefficientSectionIso_natural f Fact.out k u v⟩)
+  have p₃ := (shiftFunctor _ (i : ℤ)).map_commSq (injectiveDerivedSingleIso_natural u)
+  simp only [geometricDiagonalExtToDerivedExterior, AddEquiv.trans_apply,
+    Abelian.Ext.homAddEquiv_apply, geometricDiagonalExtOverEnvelope_postcomp,
+    ← Abelian.Ext.hom_comp_singleFunctor_map_shift]
+  rw [homCongr_postcomp _ ((shiftFunctor _ (i : ℤ)).mapIso (injectiveDerivedSingleIso J).symm)
+        ((shiftFunctor _ (i : ℤ)).mapIso (injectiveDerivedSingleIso J').symm) p₁,
+    resolvedAdjointHomEquiv_postcomp,
+    homCongr_postcomp _ ((shiftFunctor _ (i : ℤ)).mapIso (derivedCoefficientSectionIso f Fact.out M I J))
+        ((shiftFunctor _ (i : ℤ)).mapIso (derivedCoefficientSectionIso f Fact.out N I' J')) p₂,
+    resolvedAdjointHomEquiv_symm_postcomp,
+    homCongr_postcomp _ ((shiftFunctor _ (i : ℤ)).mapIso (injectiveDerivedSingleIso I))
+        ((shiftFunctor _ (i : ℤ)).mapIso (injectiveDerivedSingleIso I')) p₃]
 
 end TruthMines.Core.Geometry.Hodge.Hochschild.GlobalHKR

@@ -28,6 +28,32 @@ namespace TruthMines.Core.NumberTheory.Analytic.LargeSieve
 open MeasureTheory Set Hybrid
 open scoped BigOperators SchwartzMap FourierTransform Classical
 
+/-- Integrate a pointwise coefficient-energy estimate on logarithmic windows. -/
+theorem density_integrated_localized_of_bound (N Q : ℕ)
+    (W : 𝓢(ℝ, ℂ)) (h : ℝ) (hh : 0 < h) (a : ℕ → ℂ)
+    (w B : ℕ → ℝ) (hw : ∀ q ∈ Finset.Icc 1 Q, 0 ≤ w q)
+    (hl : ∀ x : ℝ, (∑ q ∈ Finset.Icc 1 Q, w q *
+      ∑ χ : DirichletCharacter ℂ q with χ.IsPrimitive,
+      ‖∑ n ∈ Finset.Icc 1 N, a n * W ((x - Real.log n) / h) * χ (n : ZMod q)‖ ^ 2) ≤
+        ∑ n ∈ Finset.Icc 1 N, B n * ‖a n * W ((x - Real.log n) / h)‖ ^ 2) :
+    (∫ x : ℝ, ∑ q ∈ Finset.Icc 1 Q, w q *
+      ∑ χ : DirichletCharacter ℂ q with χ.IsPrimitive,
+      ‖∑ n ∈ Finset.Icc 1 N, a n * W ((x - Real.log n) / h) * χ (n : ZMod q)‖ ^ 2) ≤
+        h * (∫ x : ℝ, ‖W x‖ ^ 2) * ∑ n ∈ Finset.Icc 1 N, B n * ‖a n‖ ^ 2 := by
+  have hi : Integrable (fun x : ℝ => ∑ n ∈ Finset.Icc 1 N,
+      B n * ‖a n * W ((x - Real.log n) / h)‖ ^ 2) := by
+    apply integrable_finsetSum
+    intro n _
+    apply Integrable.const_mul
+    simpa only [norm_mul, mul_pow] using
+      (density_shifted_window_integrable W h hh (Real.log n)).const_mul (‖a n‖ ^ 2)
+  have hm := integral_mono_of_nonneg
+    (Filter.Eventually.of_forall (fun x => Finset.sum_nonneg (fun q hq =>
+      mul_nonneg (hw q hq) (Finset.sum_nonneg (fun _ _ => sq_nonneg _))))) hi
+    (Filter.Eventually.of_forall hl)
+  rw [density_window_energy_integral _ W h hh] at hm
+  simpa only [mul_assoc] using hm
+
 private theorem density_integrated_localized_sieve (N Q : ℕ)
     (W : 𝓢(ℝ, ℂ)) (h : ℝ) (hh : 0 < h) (hsmall : h ≤ 1)
     (hW : ∀ y, 1 ≤ |y| → W y = 0) (a : ℕ → ℂ) :
@@ -36,30 +62,25 @@ private theorem density_integrated_localized_sieve (N Q : ℕ)
       ‖∑ n ∈ Finset.Icc 1 N, a n * W ((x - Real.log n) / h) * χ (n : ZMod q)‖ ^ 2) ≤
         h * (∫ x : ℝ, ‖W x‖ ^ 2) *
           ∑ n ∈ Finset.Icc 1 N, (2 * Real.exp 2 * n * h + (Q : ℝ) ^ 2 + 2) * ‖a n‖ ^ 2 := by
-  have hi : Integrable (fun x : ℝ => ∑ n ∈ Finset.Icc 1 N,
-      (2 * Real.exp 2 * n * h + (Q : ℝ) ^ 2 + 2) * ‖a n * W ((x - Real.log n) / h)‖ ^ 2) := by
-    apply integrable_finsetSum
-    intro n _
-    apply Integrable.const_mul
-    simpa only [norm_mul, mul_pow] using
-      (density_shifted_window_integrable W h hh (Real.log n)).const_mul (‖a n‖ ^ 2)
-  have hm := integral_mono_of_nonneg
-    (Filter.Eventually.of_forall (fun x => Finset.sum_nonneg (fun q _ =>
-      mul_nonneg (by positivity) (Finset.sum_nonneg (fun _ _ => sq_nonneg _))))) hi
-    (Filter.Eventually.of_forall (fun x => localized_multiplicative_sieve N Q x h hh hsmall W hW a))
-  rw [density_window_energy_integral _ W h hh] at hm
-  simpa only [mul_assoc] using hm
+  exact density_integrated_localized_of_bound N Q W h hh a
+    (fun q => q / q.totient) (fun n => 2 * Real.exp 2 * n * h + (Q : ℝ) ^ 2 + 2)
+    (fun _ _ => by positivity) (fun x => localized_multiplicative_sieve N Q x h hh hsmall W hW a)
 
-private theorem density_hybrid_window (N Q : ℕ)
-    (W : 𝓢(ℝ, ℂ)) (c h T : ℝ) (hc : 0 < c) (hh : 0 < h) (hsmall : h ≤ 1)
-    (hwindow : h * T ≤ 1) (hW : ∀ y, 1 ≤ |y| → W y = 0)
-    (hWlower : ∀ t, |t| ≤ 1 → c ≤ ‖𝓕 W t‖) (a : ℕ → ℂ) :
-    h ^ 2 * c ^ 2 * (∑ q ∈ Finset.Icc 1 Q, (q / q.totient : ℝ) *
+/-- Transfer an integrated local logarithmic-window bound to the corresponding finite
+Dirichlet-polynomial height average, retaining any nonnegative conductor weights. -/
+theorem density_hybrid_window_of_bound (N Q : ℕ)
+    (W : 𝓢(ℝ, ℂ)) (c h T : ℝ) (hc : 0 < c) (hh : 0 < h)
+    (hwindow : h * T ≤ 1) (hWlower : ∀ t, |t| ≤ 1 → c ≤ ‖𝓕 W t‖)
+    (a : ℕ → ℂ) (w B : ℕ → ℝ) (hw : ∀ q ∈ Finset.Icc 1 Q, 0 ≤ w q)
+    (hb : (∫ x : ℝ, ∑ q ∈ Finset.Icc 1 Q, w q *
+      ∑ χ : DirichletCharacter ℂ q with χ.IsPrimitive,
+      ‖∑ n ∈ Finset.Icc 1 N, a n * W ((x - Real.log n) / h) * χ (n : ZMod q)‖ ^ 2) ≤
+        h * (∫ x : ℝ, ‖W x‖ ^ 2) * ∑ n ∈ Finset.Icc 1 N, B n * ‖a n‖ ^ 2) :
+    h ^ 2 * c ^ 2 * (∑ q ∈ Finset.Icc 1 Q, w q *
       ∑ χ : DirichletCharacter ℂ q with χ.IsPrimitive,
       ∫ t in Icc (-T) T, ‖∑ n ∈ Finset.Icc 1 N,
         a n * χ (n : ZMod q) * (Real.fourierChar (-(Real.log n * t)) : ℂ)‖ ^ 2) ≤
-      h * (∫ x : ℝ, ‖W x‖ ^ 2) *
-        ∑ n ∈ Finset.Icc 1 N, (2 * Real.exp 2 * n * h + (Q : ℝ) ^ 2 + 2) * ‖a n‖ ^ 2 := by
+      h * (∫ x : ℝ, ‖W x‖ ^ 2) * ∑ n ∈ Finset.Icc 1 N, B n * ‖a n‖ ^ 2 := by
   have hint (q : ℕ) (χ : DirichletCharacter ℂ q) :
       Integrable (fun x : ℝ => ‖∑ n ∈ Finset.Icc 1 N,
         a n * χ (n : ZMod q) * W ((x - Real.log n) / h)‖ ^ 2) :=
@@ -83,33 +104,47 @@ private theorem density_hybrid_window (N Q : ℕ)
       a n * χ (n : ZMod q) * W ((x - Real.log n) / h))
   simp only [he1, he2] at hpoint
   let F := fun q : ℕ => Finset.univ.filter (fun χ : DirichletCharacter ℂ q => χ.IsPrimitive)
-  let w := fun q : ℕ => (q / q.totient : ℝ)
   let K := h ^ 2 * c ^ 2
   let A := fun (q : ℕ) (χ : DirichletCharacter ℂ q) => ∫ t in Icc (-T) T,
     ‖∑ n ∈ Finset.Icc 1 N, a n * χ (n : ZMod q) * (Real.fourierChar (-(Real.log n * t)) : ℂ)‖ ^ 2
-  let B := fun (q : ℕ) (χ : DirichletCharacter ℂ q) (x : ℝ) =>
+  let P := fun (q : ℕ) (χ : DirichletCharacter ℂ q) (x : ℝ) =>
     ‖∑ n ∈ Finset.Icc 1 N, a n * W ((x - Real.log n) / h) * χ (n : ZMod q)‖ ^ 2
-  have hi (q : ℕ) (χ : DirichletCharacter ℂ q) : Integrable (B q χ) := by
-    simpa only [B, mul_right_comm] using hint q χ
-  have hp (q : ℕ) (χ : DirichletCharacter ℂ q) : K * A q χ ≤ ∫ x, B q χ x := by
-    simpa only [K, A, B, mul_right_comm] using hpoint q χ
+  have hi (q : ℕ) (χ : DirichletCharacter ℂ q) : Integrable (P q χ) := by
+    simpa only [P, mul_right_comm] using hint q χ
+  have hp (q : ℕ) (χ : DirichletCharacter ℂ q) : K * A q χ ≤ ∫ x, P q χ x := by
+    simpa only [K, A, P, mul_right_comm] using hpoint q χ
   calc
     K * (∑ q ∈ Finset.Icc 1 Q, w q * ∑ χ ∈ F q, A q χ) ≤
-        ∑ q ∈ Finset.Icc 1 Q, w q * ∑ χ ∈ F q, ∫ x, B q χ x := by
+        ∑ q ∈ Finset.Icc 1 Q, w q * ∑ χ ∈ F q, ∫ x, P q χ x := by
       rw [Finset.mul_sum]
       apply Finset.sum_le_sum
-      intro q _
+      intro q hq
       rw [mul_left_comm K, Finset.mul_sum]
       exact mul_le_mul_of_nonneg_left (Finset.sum_le_sum (fun χ _ => hp q χ))
-        (by dsimp [w]; positivity)
-    _ = ∫ x, ∑ q ∈ Finset.Icc 1 Q, w q * ∑ χ ∈ F q, B q χ x := by
+        (hw q hq)
+    _ = ∫ x, ∑ q ∈ Finset.Icc 1 Q, w q * ∑ χ ∈ F q, P q χ x := by
       rw [integral_finsetSum]
       · apply Finset.sum_congr rfl
         intro q _
         rw [integral_const_mul, integral_finsetSum _ (fun χ _ => hi q χ)]
       · intro q _
         exact (integrable_finsetSum _ (fun χ _ => hi q χ)).const_mul _
-    _ ≤ _ := density_integrated_localized_sieve N Q W h hh hsmall hW a
+    _ ≤ _ := hb
+
+private theorem density_hybrid_window (N Q : ℕ)
+    (W : 𝓢(ℝ, ℂ)) (c h T : ℝ) (hc : 0 < c) (hh : 0 < h) (hsmall : h ≤ 1)
+    (hwindow : h * T ≤ 1) (hW : ∀ y, 1 ≤ |y| → W y = 0)
+    (hWlower : ∀ t, |t| ≤ 1 → c ≤ ‖𝓕 W t‖) (a : ℕ → ℂ) :
+    h ^ 2 * c ^ 2 * (∑ q ∈ Finset.Icc 1 Q, (q / q.totient : ℝ) *
+      ∑ χ : DirichletCharacter ℂ q with χ.IsPrimitive,
+      ∫ t in Icc (-T) T, ‖∑ n ∈ Finset.Icc 1 N,
+        a n * χ (n : ZMod q) * (Real.fourierChar (-(Real.log n * t)) : ℂ)‖ ^ 2) ≤
+      h * (∫ x : ℝ, ‖W x‖ ^ 2) *
+        ∑ n ∈ Finset.Icc 1 N, (2 * Real.exp 2 * n * h + (Q : ℝ) ^ 2 + 2) * ‖a n‖ ^ 2 := by
+  exact density_hybrid_window_of_bound N Q W c h T hc hh hwindow hWlower a
+    (fun q => q / q.totient) (fun n => 2 * Real.exp 2 * n * h + (Q : ℝ) ^ 2 + 2)
+    (fun _ _ => by positivity)
+    (density_integrated_localized_sieve N Q W h hh hsmall hW a)
 
 /-- The weighted hybrid large sieve in Fourier-frequency units, uniformly for all cutoffs. -/
 private theorem hybrid_fourier :
@@ -157,7 +192,7 @@ private theorem hybrid_fourier :
 
 /-- Conversion between the harmonic-analysis frequency and the Dirichlet height.
 The slightly larger height interval costs only the fixed factor 2π. -/
-private theorem height_rescale {T : ℝ} (hT : 0 ≤ T) (N : ℕ) (b : ℕ → ℂ) :
+theorem height_rescale {T : ℝ} (hT : 0 ≤ T) (N : ℕ) (b : ℕ → ℂ) :
     (∫ t in Icc (-T) T, ‖∑ n ∈ Finset.Icc 1 N, b n * (n : ℂ) ^ (-(t : ℂ) * Complex.I)‖ ^ 2) ≤
     (2 * Real.pi) * ∫ t in Icc (-T) T, ‖∑ n ∈ Finset.Icc 1 N,
       b n * (Real.fourierChar (-(Real.log n * t)) : ℂ)‖ ^ 2 := by
