@@ -33,13 +33,16 @@ arbitrary signature `(r₁, r₂)`) on the complete `Aut_{K̄}(E) ≠ {±1}` CM 
    Fields (`transcendental_numberFieldBsdRegulator_of_j_zero_or_1728`,
    `transcendental_mordellWeilRegulator_of_j_zero_or_1728`,
    `transcendental_numberFieldNeronTateHeight_of_j_zero_or_1728`)**:
-   Resolves J. H. Silverman's canonical-height transcendence conjecture (MathOverflow #56331, 2011)
-   and the elliptic-regulator transcendence question posed on MathOverflow #291723 (`user19475`,
-   2018) on the `j ∈ {0, 1728}` locus across all number fields:
+   Resolves J. H. Silverman's canonical-height transcendence conjecture (MathOverflow #56331, 2011
+   discussion / December 2013 conjecture) and the elliptic-regulator transcendence question posed on
+   MathOverflow #291723 (`user19475`, 2018) on the `j ∈ {0, 1728}` locus across all number fields:
    for every number field `K` and every `K`-curve `E : WeierstrassCurve K` (`[E.IsElliptic]`) with
    `E.j = 0 ∨ E.j = 1728` (including intrinsic `K`-sextic and `K`-quartic twists that do not descend
-   to quadratic twists of any rational curve), `numberFieldBsdRegulator E P`,
-   `mordellWeilRegulator E`, and `numberFieldNeronTateHeight E P` are transcendental over `ℚ`.
+   to quadratic twists of any rational curve), `numberFieldBsdRegulator E P` is transcendental over
+   `ℚ` for every nonempty `ℤ`-linearly independent tuple `P : Fin r → E.toAffine.Point` (`0 < r`),
+   `mordellWeilRegulator E` is transcendental over `ℚ` whenever
+   `0 < Module.finrank ℤ E.toAffine.Point`, and `numberFieldNeronTateHeight E P` is transcendental
+   over `ℚ` for every non-torsion point `P : E.toAffine.Point` (`¬ IsOfFinAddOrder P`).
 -/
 
 @[expose] public section
@@ -1530,9 +1533,10 @@ theorem transcendental_mordellWeilRegulator_of_j_zero_or_1728
   transcendental_numberFieldBsdRegulator_of_j_zero_or_1728
     E hj hrk (exists_basis_modTorsion E).choose_spec.1
 
-/-- **Transcendence of Silverman's Canonical Néron–Tate Height `numberFieldNeronTateHeight` for All
-`j ∈ {0, 1728}` Curves Over Arbitrary Number Fields `K`** (J. H. Silverman, MathOverflow #56331,
-2011; cf. MathOverflow #291723, 2018):
+/-- **Silverman's Height-Transcendence Conjecture for the Canonical Néron–Tate Height
+`numberFieldNeronTateHeight` on All `j ∈ {0, 1728}` Curves Over Arbitrary Number Fields `K`**
+(J. H. Silverman, MathOverflow #56331, 2011 discussion / December 2013 conjecture; cf. MathOverflow
+#291723, 2018):
 
 For every number field `K`, every elliptic curve `E : WeierstrassCurve K` (`[E.IsElliptic]`) with
 `E.j = 0 ∨ E.j = 1728`, and every non-torsion `K`-rational point `P : E.toAffine.Point`

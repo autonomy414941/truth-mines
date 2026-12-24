@@ -925,8 +925,10 @@ theorem cmQbarEndo_quad (isJ0 : Bool) {L : IntermediateField ℚ ℂ} [NumberFie
 
 set_option maxHeartbeats 1400000 in
 /-- **Cartan-Field Bashmakov–Sah Arbitrary-Level Kummer Target Realization Over `GK L`**:
-On a `j ∈ {0, 1728}` CM curve over any Galois number field `L ⊇ ℚ(i, ω₃)` and any `F_CM`-independent
-tuple `B_pts : Fin R_CM → E_L.toAffine.Point` (`0 < R_CM`), realizes arbitrary torsion-shift tuples
+On a `j ∈ {0, 1728}` CM curve over any Galois number field `L ⊇ ℚ(i, ω₃)` and any tuple
+`B_pts : Fin R_CM → E_L.toAffine.Point` (`0 < R_CM`) satisfying modulo-`ℓ` `𝔽_ℓ[ζ]`-independence
+`hB_cm_mod` in `E(L) / ℓ E(L)` (which holds at all primes `ℓ` above the Mordell–Weil index cutoff
+when `cmDouble φ_L B_pts` is `ℤ`-linearly independent), realizes arbitrary torsion-shift tuples
 `target : Fin R_CM → (Fin 2 → ZMod (ellLvl ℓ n))` at all levels `ellLvl ℓ n = ℓ ^ (n + 1)` inside
 `ker(ρ_{E, ellLvl ℓ n}) ≤ GK L` using only a single non-scalar Cartan element `σ_ns ∈ GK L`
 (`ρ₀(σ_ns) = c_ns I₂ + d_ns J₀`, `d_ns ≠ 0`) and a `-I₂` power tower `σ₁ ^ (ℓ ^ n) ∈ GK L`. -/

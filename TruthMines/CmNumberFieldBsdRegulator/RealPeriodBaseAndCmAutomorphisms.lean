@@ -267,11 +267,10 @@ private theorem linearIndependent_fin_one_of_not_tors
   exact hP (isOfFinAddOrder_iff_nsmul_eq_zero.mpr
     ⟨(g 0).natAbs, Int.natAbs_pos.mpr hg0, hnsmul⟩)
 
-/-- Internal base step establishing `AlgebraicIndependent ℚ ![realPeriod W, Real.pi]` for every
-elliptic curve `W : WeierstrassCurve ℚ` (`[W.IsElliptic]`, including rank-`0` and non-CM curves,
-extending Chudnovsky's classical CM period–`π` theorem via a positive rank-`≥ 1` quadratic twist,
-projection of `algebraicIndependent_realPeriod_pi_bsdRegulator`, and quadratic-twist `realPeriod`
-rescaling). -/
+/-- Internal base helper establishing `AlgebraicIndependent ℚ ![realPeriod W, Real.pi]` for every
+elliptic curve `W : WeierstrassCurve ℚ` (`[W.IsElliptic]`, including rank-`0` curves) by selecting a
+positive rank-`≥ 1` quadratic twist, projecting `algebraicIndependent_realPeriod_pi_bsdRegulator`
+from `UniversalBsdRegulatorAndPeriods`, and rescaling `realPeriod`. -/
 theorem algebraicIndependent_realPeriod_pi
     (W : WeierstrassCurve ℚ) [hEll : W.IsElliptic] :
     AlgebraicIndependent ℚ ![realPeriod W, Real.pi] := by
