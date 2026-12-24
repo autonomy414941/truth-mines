@@ -7,6 +7,7 @@ public import TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.A
 public import TruthMines.Core.NumberTheory.Arith.Place.BaseField
 public import TruthMines.Core.NumberTheory.Arith.Place.LocalGlobal
 public import TruthMines.Core.NumberTheory.Automorphic.Shintani.CycleNorm
+import Mathlib.Dynamics.PeriodicPts.Defs
 
 /-!
 # Regular elliptic norm criteria on actual number-field completions
@@ -155,5 +156,85 @@ theorem infinityPlace_elliptic_norm_iff_det
   simp_rw [← completionCyclicNorm_eq_placeNorm h σ n]
   exact ArchimedeanEllipticNorm.elliptic_exact_norm_iff_det u hu
     (Place.stabilizerEquiv h σ) (completionGenerator h σ hσ)
+
+open MulAction in
+omit [IsGalois K L] in
+/-- The first return of a cyclic generator at a place gives the generator
+of its decomposition group and the factorization of the full cycle length. -/
+private theorem exists_firstReturn (σ : Gal(L/K)) (hσ : Subgroup.zpowers σ = ⊤)
+    (w : Place L) :
+    ∃ (r : ℕ) (τ : stabilizer Gal(L/K) w),
+      0 < r ∧ τ.val = σ ^ r ∧
+      (∀ j : ℕ, 0 < j → j < r → w.comap (σ^j).toRingHom ≠ w) ∧
+      Subgroup.zpowers τ = ⊤ ∧ orderOf σ = r * orderOf τ := by
+  classical
+  let r := Function.minimalPeriod (σ • ·) w
+  have ho : 0 < orderOf σ := orderOf_pos σ
+  have hd : r ∣ orderOf σ := MulAction.pow_smul_eq_iff_minimalPeriod_dvd.mp (by simp)
+  have hr : 0 < r := Nat.pos_of_ne_zero (fun h => ho.ne' (by simpa [h] using hd))
+  have ht : σ^r ∈ stabilizer Gal(L/K) w :=
+    MulAction.pow_smul_eq_iff_minimalPeriod_dvd.mpr dvd_rfl
+  let τ : stabilizer Gal(L/K) w := ⟨σ^r,ht⟩
+  refine ⟨r,τ,hr,rfl,?_,?_,?_⟩
+  · intro j hj hjr h
+    have hdj : r ∣ j := MulAction.pow_smul_eq_iff_minimalPeriod_dvd.mp
+      ((Place.smul_eq_iff (σ^j) w w).mpr h)
+    exact hjr.not_ge (Nat.le_of_dvd hj hdj)
+  · apply top_unique
+    intro t ht'
+    have hmem : t.val ∈ Subgroup.zpowers σ := by rw [hσ]; trivial
+    obtain ⟨j,hj⟩ := (isOfFinOrder_of_finite σ).mem_powers_iff_mem_zpowers.mpr hmem
+    change σ^j = t.val at hj
+    have hdj : r ∣ j := MulAction.pow_smul_eq_iff_minimalPeriod_dvd.mp
+      (by rw [hj]; exact t.property)
+    obtain ⟨a,ha⟩ := hdj
+    have he : τ^a = t := by
+      apply Subtype.ext
+      change (σ^r)^a = t.val
+      rw [← pow_mul,← ha,hj]
+    rw [← he]
+    exact ⟨(a:ℤ),by simp⟩
+  · have horder : orderOf τ = orderOf (σ^r) :=
+      (orderOf_injective (stabilizer Gal(L/K) w).subtype Subtype.coe_injective τ).symm
+    rw [horder,orderOf_pow_of_dvd hr.ne' hd,Nat.mul_div_cancel' hd]
+
+/-- The actual determinant criterion for the image of the full ambient
+adelic norm on a finite completion component. The global generator's
+place period is accounted for, so split and partially split finite
+places are included. The target matrix is regular elliptic over the
+base completion. -/
+theorem adelic_padicComponent_norm_iff_det {p : ℕ} [Fact p.Prime]
+    {v : PPlace K p} {w : PPlace L p} (h : w.place.comap (algebraMap K L) = v.place)
+    (σ : Gal(L/K)) (hσ : Subgroup.zpowers σ = ⊤)
+    {n : ℕ} (u : PlaceGL n v.place) (hu : Irreducible u.val.charpoly) :
+    (∃ a : AdelicGL n L, adelicGLEval n w.place
+      (twistedNorm (adelicGalois n σ) (orderOf σ) a) =
+        GeneralLinearGroup.map (Place.map (algebraMap K L) h) u) ↔
+    ∃ y : w.place.Completionˣ, (Place.normMap h y).val = u.val.det := by
+  obtain ⟨r,τ,hr,hτ,hno,hgen,hord⟩ := exists_firstReturn σ hσ w.place
+  have hfix : w.place.comap (σ^r).toRingHom = w.place := by
+    rw [← hτ]
+    exact Place.stabilizer_comap τ
+  rw [hord,adelicGLEval_twistedNorm_range_iff σ n r (orderOf τ) w.place hr hfix hno]
+  simpa only [← hτ] using padicPlace_elliptic_norm_iff_det h τ hgen u hu
+
+/-- The full ambient ordered norm's component criterion at every
+infinite place of a cyclic number-field extension, including split
+real and complex places. -/
+theorem adelic_infinityComponent_norm_iff_det
+    {v : InfinitePlace K} {w : InfinitePlace L}
+    (h : (Place.inf w).comap (algebraMap K L) = Place.inf v)
+    (σ : Gal(L/K)) (hσ : Subgroup.zpowers σ = ⊤)
+    {n : ℕ} (u : PlaceGL n (Place.inf v)) (hu : Irreducible u.val.charpoly) :
+    (∃ a : AdelicGL n L, adelicGLEval n (Place.inf w)
+      (twistedNorm (adelicGalois n σ) (orderOf σ) a) =
+        GeneralLinearGroup.map (Place.map (algebraMap K L) h) u) ↔
+    ∃ y : (Place.inf w).Completionˣ, (Place.normMap h y).val = u.val.det := by
+  obtain ⟨r,τ,hr,hτ,hno,hgen,hord⟩ := exists_firstReturn σ hσ (Place.inf w)
+  have hfix : (Place.inf w).comap (σ^r).toRingHom = Place.inf w := by
+    rw [← hτ]
+    exact Place.stabilizer_comap τ
+  rw [hord,adelicGLEval_twistedNorm_range_iff σ n r (orderOf τ) (Place.inf w) hr hfix hno]
+  simpa only [← hτ] using infinityPlace_elliptic_norm_iff_det h τ hgen u hu
 
 end TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange

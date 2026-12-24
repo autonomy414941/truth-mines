@@ -549,18 +549,23 @@ Fourier theory:
   ordered matrix norms and scalar norms along compatible field isomorphisms.
   [PadicEllipticNorm](Global/CyclicBaseChange/PadicEllipticNorm.lean) and
   [ArchimedeanEllipticNorm](Global/CyclicBaseChange/ArchimedeanEllipticNorm.lean)
-  prove Lemma 1.4 for arbitrary abstract finite extensions of a p-adic field
+  prove the regular elliptic Lemma 1.4 for arbitrary abstract finite extensions of a p-adic field
   and of the real field respectively, including ramified and non-disjoint
   characteristic fields (characteristic-zero local fields only). In each case an actual matrix is an exact ordered
   norm if and only if its determinant is an actual scalar field norm.
   [CompletionEllipticNorm](Global/CyclicBaseChange/CompletionEllipticNorm.lean)
   applies the criterion to the actual `PlaceGL` and scalar `Place.normMap`
   at every finite and infinite number-field place, using the canonical
-  decomposition-group equivalence. It also identifies the exact image
-  of the ambient adelic ordered norm on a chosen component at its first
-  return (including split and partially split places); the witness is
-  embedded at that place in the genuine restricted product. It does
-  not assert simultaneous rational norm membership at all places.
+  decomposition-group equivalence. It also proves the determinant characterization
+  of the image of the full ambient adelic ordered norm on any regular
+  elliptic completion component, including split and partially split
+  places (`adelic_padicComponent_norm_iff_det`,
+  `adelic_infinityComponent_norm_iff_det`). The first return of the
+  global generator yields its decomposition-group generator; the witness
+  is embedded at that place in the genuine restricted product. These
+  results are for cyclic extensions (or for a cyclic decomposition group
+  in the local criteria), not simultaneous rational norm membership at
+  all places.
   For norm classes use the existing `rationalNormClasses_mem_range_iff_exactRepresentative`
   directly with these exact criteria, without a second class-map interface.
   These are classical local results (also compare the regular tensor and

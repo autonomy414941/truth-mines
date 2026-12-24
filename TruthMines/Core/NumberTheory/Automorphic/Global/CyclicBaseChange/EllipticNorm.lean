@@ -256,12 +256,21 @@ def rep (u : Matrix (Fin n) (Fin n) F) :
 theorem rep_injective_range (u : Matrix (Fin n) (Fin n) F) (hu : Irreducible u.charpoly) :
     Function.Injective (rep (E:=E) u) ∧
       Set.range (rep (E:=E) u) = {a | Commute a (u.map (algebraMap F E))} := by
-  have h := extensionRep_injective_range (E:=E) u hu
-  let e := Algebra.TensorProduct.comm F (characteristicField u) E
-  refine ⟨h.1.comp e.injective,?_⟩
-  change Set.range (extensionRep E u ∘ e) = _
-  rw [Set.range_comp, Set.range_eq_univ.mpr e.surjective,Set.image_univ]
-  exact h.2
+  let C := Subalgebra.centralizer E ({u.map (algebraMap F E)} : Set _)
+  let e := (Algebra.TensorProduct.comm F (characteristicField u) E).trans
+    ((extensionCentralizerEquiv (E:=E) u hu).restrictScalars F)
+  have he : (rep (E:=E) u : characteristicField u ⊗[F] E → _) =
+      Subtype.val ∘ e := rfl
+  refine ⟨?_,?_⟩
+  · rw [he]
+    exact Subtype.val_injective.comp e.injective
+  · rw [he,Set.range_comp,Set.range_eq_univ.mpr e.surjective,Set.image_univ]
+    ext a
+    have hmem : a ∈ C ↔ Commute a (u.map (algebraMap F E)) := by
+      simp [C,Subalgebra.mem_centralizer_iff,Set.mem_singleton_iff,Commute,SemiconjBy,eq_comm]
+    change (∃ x : C, x.val = a) ↔ Commute a (u.map (algebraMap F E))
+    rw [← hmem]
+    exact ⟨fun ⟨x,hx⟩ => hx ▸ x.property, fun ha => ⟨⟨a,ha⟩,rfl⟩⟩
 
 def repUnits (u : Matrix (Fin n) (Fin n) F) :
     (characteristicField u ⊗[F] E)ˣ →* GeneralLinearGroup (Fin n) E :=
