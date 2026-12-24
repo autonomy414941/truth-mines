@@ -214,4 +214,9 @@ def rationalLocalizationIsColimit : IsColimit (rationalLocalizationCocone l X) :
   (Sheaf.isColimitSheafifyCocone _ (boundedLocalizationIsColimit l X)).ofIsoColimit
     (Cocone.ext (boundedFractionSheafIso l X) (fun _ => rfl))
 
+/-- The canonical sheaf-localization isomorphism. -/
+def rationalLocalizationIso :
+    colimit (integralLocalizationDiagram l X) ≅ adicCoeff ℚ_[l] X :=
+  colimit.isoColimitCocone ⟨rationalLocalizationCocone l X, rationalLocalizationIsColimit l X⟩
+
 end TruthMines.Core.Geometry.EtaleMotives

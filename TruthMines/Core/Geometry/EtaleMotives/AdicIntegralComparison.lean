@@ -2,7 +2,8 @@ module
 
 public import TruthMines.Core.Geometry.EtaleMotives.AdicConstantComparison
 public import Mathlib.Topology.Instances.ZMod
-public import Mathlib.NumberTheory.Padics.RingHoms
+public import TruthMines.Core.NumberTheory.PadicHodge.PadicResidueLimit
+public import TruthMines.Core.NumberTheory.PadicHodge.TateIntegralScalars
 public import Mathlib.CategoryTheory.Sites.Limits
 
 /-!
@@ -102,9 +103,6 @@ def compatibleFiniteSections (g : ∀ n : ℕ, C(T, ZMod (l ^ n))) : Prop :=
   ∀ m n : ℕ, ∀ h : m ≤ n, ∀ x : T,
     ZMod.castHom (pow_dvd_pow l h) (ZMod (l ^ m)) (g n x) = g m x
 
-variable (hex : ∀ a : ∀ n : ℕ, ZMod (l ^ n),
-  (∀ m n : ℕ, ∀ h : m ≤ n, ZMod.castHom (pow_dvd_pow l h) (ZMod (l ^ m)) (a n) = a m) →
-    ∃ z : ℤ_[l], ∀ n : ℕ, PadicInt.toZModPow n z = a n)
 
 /-- Compatible continuous finite sections lift to a continuous integral section.
 Continuity follows from equality of one finite reduction in a neighborhood
@@ -112,9 +110,9 @@ and the actual p-adic norm description of its kernel. -/
 def integralSectionLift (g : ∀ n : ℕ, C(T, ZMod (l ^ n)))
     (hg : compatibleFiniteSections l T g) : C(T, ℤ_[l]) := by
   let z : T → ℤ_[l] := fun x =>
-    (hex (fun n => g n x) (fun m n h => hg m n h x)).choose
+    (TruthMines.Core.NumberTheory.PadicHodge.exists_of_compatible_residues l (fun n => g n x) (fun m n h => hg m n h x)).choose
   have hz : ∀ x n, PadicInt.toZModPow n (z x) = g n x :=
-    fun x n => (hex (fun n => g n x) (fun m n h => hg m n h x)).choose_spec n
+    fun x n => (TruthMines.Core.NumberTheory.PadicHodge.exists_of_compatible_residues l (fun n => g n x) (fun m n h => hg m n h x)).choose_spec n
   refine ⟨z, ?_⟩
   apply continuous_iff_continuousAt.mpr
   intro x
@@ -134,36 +132,36 @@ def integralSectionLift (g : ∀ n : ℕ, C(T, ZMod (l ^ n)))
 
 theorem integralSectionLift_spec (g : ∀ n : ℕ, C(T, ZMod (l ^ n)))
     (hg : compatibleFiniteSections l T g) (x : T) (n : ℕ) :
-    PadicInt.toZModPow n (integralSectionLift l T hex g hg x) = g n x :=
-  (hex (fun n => g n x) (fun m n h => hg m n h x)).choose_spec n
+    PadicInt.toZModPow n (integralSectionLift l T g hg x) = g n x :=
+  (TruthMines.Core.NumberTheory.PadicHodge.exists_of_compatible_residues l (fun n => g n x) (fun m n h => hg m n h x)).choose_spec n
 
 end ContinuousSections
 
 section Integral
 
-variable (hred : ∀ n : ℕ, Continuous (PadicInt.toZModPow n : ℤ_[l] →+* ZMod (l ^ n)))
+/-- Native continuity of reduction, using the already proved local constancy. -/
+lemma integralReductionContinuous (n : ℕ) :
+    Continuous (PadicInt.toZModPow n : ℤ_[l] →+* ZMod (l ^ n)) :=
+  (TruthMines.Core.NumberTheory.PadicHodge.toZModPow_locallyConstant l n).continuous
 
 /-- The integral coefficient sheaf maps to the finite coefficient tower
 by actual residue reductions. -/
 def integralAdicCone : Cone (finiteAdicDiagram l X) where
   pt := adicCoeff ℤ_[l] X
   π :=
-    { app n := coefficientChange (PadicInt.toZModPow n.unop) (hred n.unop) X
+    { app n := coefficientChange (PadicInt.toZModPow n.unop) (integralReductionContinuous l n.unop) X
       naturality {m n} f := by
         have h : (finiteAdicReduction l f).comp (PadicInt.toZModPow m.unop) =
             PadicInt.toZModPow n.unop :=
           PadicInt.zmod_cast_comp_toZModPow n.unop m.unop (leOfHom f.unop)
-        change 𝟙 _ ≫ coefficientChange (PadicInt.toZModPow n.unop) (hred n.unop) X =
-          coefficientChange (PadicInt.toZModPow m.unop) (hred m.unop) X ≫
+        change 𝟙 _ ≫ coefficientChange (PadicInt.toZModPow n.unop) (integralReductionContinuous l n.unop) X =
+          coefficientChange (PadicInt.toZModPow m.unop) (integralReductionContinuous l m.unop) X ≫
             coefficientChange (finiteAdicReduction l f) continuous_of_discreteTopology X
         rw [Category.id_comp, ← coefficientChange_comp]
         simp [h] }
 
 section Pointwise
 
-variable (hex : ∀ a : ∀ n : ℕ, ZMod (l ^ n),
-  (∀ m n : ℕ, ∀ h : m ≤ n, ZMod.castHom (pow_dvd_pow l h) (ZMod (l ^ m)) (a n) = a m) →
-    ∃ z : ℤ_[l], ∀ n : ℕ, PadicInt.toZModPow n z = a n)
 variable (U : X.ProEtᵒᵖ)
 
 abbrev finiteAdicDiagramAt : ℕᵒᵖ ⥤ Ab.{u+1} :=
@@ -172,7 +170,7 @@ abbrev finiteAdicDiagramAt : ℕᵒᵖ ⥤ Ab.{u+1} :=
 
 abbrev integralAdicConeAt : Cone (finiteAdicDiagramAt l X U) :=
   ((evaluation X.ProEtᵒᵖ Ab.{u+1}).obj U).mapCone
-    ((sheafToPresheaf _ _).mapCone (integralAdicCone l X hred))
+    ((sheafToPresheaf _ _).mapCone (integralAdicCone l X))
 
 variable (s : Cone (finiteAdicDiagramAt l X U))
 
@@ -206,9 +204,9 @@ lemma finiteSectionsOf_add (a b : s.pt) (n : ℕ) :
   rfl
 
 /-- The genuine integral continuous lift of a cone at any site object. -/
-def integralLiftFromCone : s.pt ⟶ (integralAdicConeAt l X hred U).pt :=
+def integralLiftFromCone : s.pt ⟶ (integralAdicConeAt l X U).pt :=
   AddCommGrpCat.ofHom
-    { toFun := fun a => ULift.up (integralSectionLift l U.unop.left hex
+    { toFun := fun a => ULift.up (integralSectionLift l U.unop.left
         (finiteSectionsOf l X U s a) (finiteSectionsOf_compatible l X U s a))
       map_zero' := by
         apply ULift.ext
@@ -217,7 +215,7 @@ def integralLiftFromCone : s.pt ⟶ (integralAdicConeAt l X hred U).pt :=
         apply PadicInt.ext_of_toZModPow.mp
         intro n
         change PadicInt.toZModPow n
-          (integralSectionLift l U.unop.left hex (finiteSectionsOf l X U s 0)
+          (integralSectionLift l U.unop.left (finiteSectionsOf l X U s 0)
             (finiteSectionsOf_compatible l X U s 0) x) =
           PadicInt.toZModPow n 0
         rw [integralSectionLift_spec, finiteSectionsOf_zero, map_zero]
@@ -229,26 +227,26 @@ def integralLiftFromCone : s.pt ⟶ (integralAdicConeAt l X hred U).pt :=
         apply PadicInt.ext_of_toZModPow.mp
         intro n
         change PadicInt.toZModPow n
-          (integralSectionLift l U.unop.left hex (finiteSectionsOf l X U s (a+b))
+          (integralSectionLift l U.unop.left (finiteSectionsOf l X U s (a+b))
             (finiteSectionsOf_compatible l X U s (a+b)) x) =
           PadicInt.toZModPow n
-            (integralSectionLift l U.unop.left hex (finiteSectionsOf l X U s a)
+            (integralSectionLift l U.unop.left (finiteSectionsOf l X U s a)
                 (finiteSectionsOf_compatible l X U s a) x +
-              integralSectionLift l U.unop.left hex (finiteSectionsOf l X U s b)
+              integralSectionLift l U.unop.left (finiteSectionsOf l X U s b)
                 (finiteSectionsOf_compatible l X U s b) x)
         rw [map_add, integralSectionLift_spec, integralSectionLift_spec,
           integralSectionLift_spec, finiteSectionsOf_add]
         rfl }
 
 /-- The pointwise universal property of the actual integral coefficient cone. -/
-def integralAdicIsLimitAt : IsLimit (integralAdicConeAt l X hred U) where
-  lift := integralLiftFromCone l X hred hex U
+def integralAdicIsLimitAt : IsLimit (integralAdicConeAt l X U) where
+  lift := integralLiftFromCone l X U
   fac s n := by
     ext a
     apply ULift.ext
     apply ContinuousMap.ext
     intro x
-    exact integralSectionLift_spec l U.unop.left hex (finiteSectionsOf l X U s a)
+    exact integralSectionLift_spec l U.unop.left (finiteSectionsOf l X U s a)
       (finiteSectionsOf_compatible l X U s a) x n.unop
   uniq s m w := by
     ext a
@@ -260,28 +258,31 @@ def integralAdicIsLimitAt : IsLimit (integralAdicConeAt l X hred U) where
     have e := congrArg
       (fun k : s.pt ⟶ AddCommGrpCat.of (ULift.{u+1} C(U.unop.left, ZMod (l ^ n))) =>
         (k.hom a).down x) (w (op n))
-    exact e.trans (integralSectionLift_spec l U.unop.left hex
+    exact e.trans (integralSectionLift_spec l U.unop.left
       (finiteSectionsOf l X U s a) (finiteSectionsOf_compatible l X U s a) x n).symm
 
 end Pointwise
 
-variable (hex : ∀ a : ∀ n : ℕ, ZMod (l ^ n),
-  (∀ m n : ℕ, ∀ h : m ≤ n, ZMod.castHom (pow_dvd_pow l h) (ZMod (l ^ m)) (a n) = a m) →
-    ∃ z : ℤ_[l], ∀ n : ℕ, PadicInt.toZModPow n z = a n)
 
 /-- The integral native coefficient sheaf has the limit property on the
 topological finite coefficient tower. -/
-def integralAdicIsLimitOf : IsLimit (integralAdicCone l X hred) :=
+def integralAdicIsLimit : IsLimit (integralAdicCone l X) :=
   isLimitOfReflects (sheafToPresheaf _ _)
-    (evaluationJointlyReflectsLimits _ (integralAdicIsLimitAt l X hred hex))
+    (evaluationJointlyReflectsLimits _ (integralAdicIsLimitAt l X))
 
 /-- The same cone transported to the actual constant finite coefficient tower. -/
 def integralConstantCone :=
-  (Cone.postcompose (finiteConstantDiagramIso l X).inv).obj (integralAdicCone l X hred)
+  (Cone.postcompose (finiteConstantDiagramIso l X).inv).obj (integralAdicCone l X)
 
-def integralConstantIsLimitOf : IsLimit (integralConstantCone l X hred) :=
+def integralConstantIsLimit : IsLimit (integralConstantCone l X) :=
   (IsLimit.postcomposeHomEquiv (finiteConstantDiagramIso l X).symm _).2
-    (integralAdicIsLimitOf l X hred hex)
+    (integralAdicIsLimit l X)
+
+/-- Canonical identification with the limit of the finite constant sheaf
+tower, on the same lifted native coefficient category as adic cohomology. -/
+def integralFiniteConstantIso :
+    adicCoeff ℤ_[l] X ≅ limit (finiteConstantDiagram l X) :=
+  (limit.isoLimitCone ⟨integralConstantCone l X, integralConstantIsLimit l X⟩).symm
 
 end Integral
 
