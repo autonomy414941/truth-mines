@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Core.NumberTheory.Analytic.Waring.Asymptotic
 public import TruthMines.Core.NumberTheory.Analytic.Waring.SingularSeriesPositive
+public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-!
 # Hilbert–Waring from the complete classical asymptotic
@@ -44,12 +45,13 @@ theorem waring_large_representation (k s : ℕ) (hk : 2 ≤ k) (hs : 2^k+1 ≤ s
     ∃ N : ℕ, ∀ n ≥ N, ∃ x : Fin s → ℕ, (∀ i, 0 < x i) ∧ ∑ i, x i ^ k = n := by
   obtain ⟨C,δ,c,B,hC,hδ,hc,hB,hseries,hbound⟩ := waring_asymptotic_real k s hk hs
   let G := Real.Gamma (1+1/(k:ℝ))^s / Real.Gamma ((s:ℝ)/k)
+  have hs0 : 0<s := (Nat.succ_pos (2^k)).trans_le hs
   have hG : 0 < G := by
     dsimp [G]
     apply div_pos (pow_pos (Real.Gamma_pos_of_pos (by positivity)) _)
     exact Real.Gamma_pos_of_pos (by positivity)
   have hlim : Tendsto (fun n : ℕ ↦ (n:ℝ)^δ) atTop atTop :=
-    (Real.tendsto_rpow_atTop hδ).comp tendsto_natCast_atTop_atTop
+    (tendsto_rpow_atTop hδ).comp tendsto_natCast_atTop_atTop
   obtain ⟨M,hM⟩ := eventually_atTop.mp (hlim.eventually (eventually_gt_atTop (C/(c*G))))
   refine ⟨max 1 M,?_⟩
   intro n hn
@@ -58,7 +60,7 @@ theorem waring_large_representation (k s : ℕ) (hk : 2 ≤ k) (hs : 2^k+1 ≤ s
   have hmain : C*(n:ℝ)^((s:ℝ)/k-1-δ) < c*(G*(n:ℝ)^((s:ℝ)/k-1)) := by
     have h := hM n ((le_max_right _ _).trans hn)
     have ht : C < (n:ℝ)^δ*(c*G) := (div_lt_iff₀ (by positivity)).mp h
-    rw [Real.rpow_sub hn0, mul_div_assoc, div_lt_iff₀ (by positivity)]
+    rw [Real.rpow_sub hn0, ← mul_div_assoc, div_lt_iff₀ (by positivity)]
     nlinarith [mul_lt_mul_of_pos_right ht (show 0<(n:ℝ)^((s:ℝ)/k-1) by positivity)]
   have hcount : 0 < (waringRepresentationCount k s n : ℝ) := by
     have hlow := (hseries n).1
@@ -70,7 +72,7 @@ theorem waring_large_representation (k s : ℕ) (hk : 2 ≤ k) (hs : 2^k+1 ≤ s
   have hcount' : 0 < waringRepresentationCount k s n := by exact_mod_cast hcount
   rw [waringRepresentationCount, Fintype.card_pos_iff] at hcount'
   obtain ⟨⟨x,hx⟩⟩ := hcount'
-  refine ⟨fun i ↦ (x i).val+1,fun i ↦ by omega,?_⟩
+  refine ⟨fun i ↦ (x i).val+1,fun i ↦ Nat.succ_pos ((x i).val),?_⟩
   unfold waringTupleValue at hx
   exact_mod_cast hx
 
@@ -88,6 +90,6 @@ theorem hilbert_waring (k : ℕ) (hk : 2 ≤ k) :
     rw [Fin.sum_univ_add]
     simp [Fin.append,zero_pow (show k≠0 by omega),hxsum]
   · refine ⟨fun i ↦ if i.val<n then 1 else 0,?_⟩
-    exact sum_ones (show 0<k by omega) (show n≤s+N by omega)
+    exact sum_ones (show 0<k by omega) (show n≤s+N from (le_of_lt (lt_of_not_ge hn)).trans (Nat.le_add_left N s))
 
 end TruthMines.Core.NumberTheory.Analytic

@@ -32,7 +32,8 @@ theorem norm_polynomialPhaseSum_le (p : ℝ[X]) (L : ℕ) :
   unfold polynomialPhaseSum
   exact (norm_sum_le _ _).trans_eq (by simp)
 
-/-- The forward difference of a native polynomial under translation by h. -/
+/-- Polynomial-level forward difference under translation by h. Unlike a function-only forward
+  difference, this retains the coefficients needed for Weyl differencing with varying shifts. -/
 noncomputable def weylForwardDiff {R : Type*} [Ring R] (h : R) (p : R[X]) : R[X] :=
   p.taylor h - p
 

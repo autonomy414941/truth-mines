@@ -172,7 +172,7 @@ private theorem fourier_powerConvolution {k : ℕ} (hk : 0 < k) {X : ℝ}
       (integrable_powerDensity hr (pow_nonneg hX k))
       (integrable_powerConvolution hr (pow_nonneg hX k) j), fourier_powerDensity hk hX, ih]
     exact (pow_succ' _ _).symm
- 
+
 
 theorem continuous_waringIntegral {k : ℕ} (hk : 0 < k) {X : ℝ} (hX : 0 ≤ X) :
     Continuous (waringIntegral k X) := by

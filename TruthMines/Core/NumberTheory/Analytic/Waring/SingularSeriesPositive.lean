@@ -19,30 +19,30 @@ open scoped ArithmeticFunction.Moebius Topology
 
 namespace TruthMines.Core.NumberTheory.Analytic
 
-private noncomputable def realCoeff (k s n : ℕ) : ArithmeticFunction ℝ :=
+noncomputable def waringRealCoefficient (k s n : ℕ) : ArithmeticFunction ℝ :=
   waringLocalDensity k s n * (μ : ArithmeticFunction ℝ)
 
-private theorem realCoeff_multiplicative (k s n : ℕ) : (realCoeff k s n).IsMultiplicative :=
+private theorem realCoeff_multiplicative (k s n : ℕ) : (waringRealCoefficient k s n).IsMultiplicative :=
   (waringLocalDensity_multiplicative k s n).mul isMultiplicative_moebius.intCast
 
 private theorem ofReal_realCoeff (k s n q : ℕ) :
-    (realCoeff k s n q : ℂ) = waringCoefficient k s n q :=
+    (waringRealCoefficient k s n q : ℂ) = waringCoefficient k s n q :=
   (waringCoefficient_eq_moebius k s n q).symm
 
 private theorem summable_norm_realCoeff {k s : ℕ} (hk : 2 ≤ k) (hs : 2^k+1 ≤ s) (n : ℕ) :
-    Summable (fun q ↦ ‖realCoeff k s n q‖) := by
+    Summable (fun q ↦ ‖waringRealCoefficient k s n q‖) := by
   simpa only [← ofReal_realCoeff, Complex.norm_real] using summable_norm_waringCoefficient hk hs n
 
 /-- The real value of the standard singular series; no alternative
 regularization or local model is involved. -/
-noncomputable def waringRealSingularSeries (k s n : ℕ) : ℝ := ∑' q, realCoeff k s n q
+noncomputable def waringRealSingularSeries (k s n : ℕ) : ℝ := ∑' q, waringRealCoefficient k s n q
 
 theorem waringSingularSeries_real (k s n : ℕ) :
     waringSingularSeries k s n = (waringRealSingularSeries k s n : ℂ) := by
   simp only [waringSingularSeries, waringRealSingularSeries, Complex.ofReal_tsum, ofReal_realCoeff]
 
 private noncomputable def realLocalFactor (k s n p : ℕ) : ℝ :=
-  ∑' j : ℕ, realCoeff k s n (p^j)
+  ∑' j : ℕ, waringRealCoefficient k s n (p^j)
 
 private theorem realLocalFactor_pos_uniform {k j : ℕ} (hk : 2 ≤ k) (hj : 2^k ≤ j)
     (p : Nat.Primes) :
@@ -51,15 +51,17 @@ private theorem realLocalFactor_pos_uniform {k j : ℕ} (hk : 2 ≤ k) (hj : 2^k
     (p : ℕ) p.2.ne_one
   let γ := waringLiftDepth p τ
   let c : ℝ := 1 / ((p : ℝ)^γ)^j
+  have hpR : 0<(p:ℝ) := by exact_mod_cast p.2.pos
   refine ⟨c,by dsimp [c]; positivity,?_⟩
   intro n
-  have hf := (summable_norm_realCoeff hk (Nat.succ_le_succ hj) n).of_norm.comp_injective
+  have hf : Summable (fun a : ℕ ↦ waringRealCoefficient k (j+1) n ((p:ℕ)^a)) :=
+    (summable_norm_realCoeff hk (Nat.succ_le_succ hj) n).of_norm.comp_injective
     (Nat.pow_right_injective p.2.two_le)
-  apply le_of_tendsto hf.hasSum.tendsto_sum_nat
+  apply ge_of_tendsto hf.hasSum.tendsto_sum_nat
   filter_upwards [eventually_ge_atTop (γ+1)] with l hl
   obtain ⟨h,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (show l≠0 by omega)
   have hγ : γ ≤ h := by omega
-  have hpart : ∑ a ∈ range (h+1), realCoeff k (j+1) n ((p:ℕ)^a) =
+  have hpart : ∑ a ∈ range (h+1), waringRealCoefficient k (j+1) n ((p:ℕ)^a) =
       waringLocalDensity k (j+1) n ((p:ℕ)^h) := by
     apply Complex.ofReal_injective
     push_cast
@@ -86,21 +88,22 @@ private theorem realLocalFactor_tail {k s : ℕ} (hk : 2 ≤ k) (hs : 2^k+1 ≤ 
   have htt : t ≤ (2:ℝ)^a :=
     Real.rpow_le_rpow_of_nonpos (by norm_num) hp2 (by linarith)
   have ht1 : t < 1 := htt.trans_lt h2
-  have hsum := (summable_norm_realCoeff hk hs n).of_norm.comp_injective
+  have hsum : Summable (fun a : ℕ ↦ waringRealCoefficient k s n ((p:ℕ)^a)) :=
+    (summable_norm_realCoeff hk hs n).of_norm.comp_injective
     (Nat.pow_right_injective p.2.two_le)
-  have hone : realCoeff k s n ((p:ℕ)^0)=1 := by rw [pow_zero,(realCoeff_multiplicative k s n).map_one]
+  have hone : waringRealCoefficient k s n ((p:ℕ)^0)=1 := by rw [pow_zero,(realCoeff_multiplicative k s n).map_one]
   rw [realLocalFactor, ← hsum.sum_add_tsum_nat_add 1, sum_range_one, hone, add_sub_cancel_left,
     ← Real.norm_eq_abs]
   have hgeo := (hasSum_geometric_of_lt_one ht.le ht1).mul_left (C*t)
   have hsum' : HasSum (fun l : ℕ ↦ C*t^(l+1)) (C*t/(1-t)) := by
     simpa only [pow_succ', mul_assoc, div_eq_mul_inv] using hgeo
-  have hbound' : ‖∑' l : ℕ, realCoeff k s n ((p:ℕ)^(l+1))‖ ≤ C*t/(1-t) := by
+  have hbound' : ‖∑' l : ℕ, waringRealCoefficient k s n ((p:ℕ)^(l+1))‖ ≤ C*t/(1-t) := by
     apply tsum_of_norm_bounded hsum'
     intro l
     rw [← Complex.norm_real, ofReal_realCoeff]
     refine (hbound n _).trans_eq ?_
     change C * (((p:ℕ)^(l+1) : ℕ):ℝ)^a = C*t^(l+1)
-    rw [Nat.cast_pow, ← Real.rpow_natCast_mul hpR.le, mul_comm, Real.rpow_mul_natCast hpR.le]
+    rw [Nat.cast_pow, ← Real.rpow_natCast_mul hpR.le, mul_comm (((l+1 : ℕ):ℝ)) a, Real.rpow_mul_natCast hpR.le]
   calc
     _ ≤ C*t/(1-t) := hbound'
     _ ≤ C*t/(1-(2:ℝ)^a) :=
@@ -129,7 +132,7 @@ independent of the integer represented. -/
 theorem waring_singular_series_uniform_positive {k s : ℕ} (hk : 2 ≤ k) (hs : 2^k+1 ≤ s) :
     ∃ c : ℝ, 0 < c ∧ ∀ n, c ≤ waringRealSingularSeries k s n := by
   classical
-  obtain ⟨j,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (show s≠0 by omega)
+  obtain ⟨j,rfl⟩ := Nat.exists_eq_succ_of_ne_zero ((Nat.succ_pos (2^k)).trans_le hs).ne'
   have hj : 2^k ≤ j := by omega
   choose c hc hlow using fun p : Nat.Primes ↦ realLocalFactor_pos_uniform hk hj p
   obtain ⟨D,a,hD,ha,herr⟩ := realLocalFactor_tail hk hs
@@ -143,9 +146,10 @@ theorem waring_singular_series_uniform_positive {k s : ℕ} (hk : 2 ≤ k) (hs :
   refine ⟨C,hC,?_⟩
   intro n
   have hProd : HasProd (fun p : Nat.Primes ↦ realLocalFactor k (j+1) n p)
-      (waringRealSingularSeries k (j+1) n) :=
-    (realCoeff_multiplicative k (j+1) n).eulerProduct_hasProd (summable_norm_realCoeff hk hs n)
-  apply le_of_tendsto hProd
+      (waringRealSingularSeries k (j+1) n) := by
+    simpa only [realLocalFactor,waringRealSingularSeries] using
+      (realCoeff_multiplicative k (j+1) n).eulerProduct_hasProd (summable_norm_realCoeff hk hs n)
+  apply ge_of_tendsto hProd
   filter_upwards [eventually_ge_atTop F] with t ht
   have hsumT : ∑ p ∈ t\F,e p ≤ 1/2 := by
     have h := hsum.sum_le_tsum t (fun p _ ↦ he p)
@@ -157,7 +161,7 @@ theorem waring_singular_series_uniform_positive {k s : ℕ} (hk : 2 ≤ k) (hs :
       _ ≤ ∏ p ∈ t\F,(1-e p) := one_sub_sum_le_prod_one_sub e he _
         (hsumT.trans (by norm_num))
       _ ≤ _ := by
-        refine prod_le_prod (fun p hp ↦ ?_) (fun p _ ↦ ?_)
+        refine Finset.prod_le_prod₀ (fun p hp ↦ ?_) (fun p _ ↦ ?_)
         · have hpE := single_le_sum (fun p _ ↦ he p) hp
           linarith
         · have hh := (abs_le.mp (herr n p)).1
@@ -165,7 +169,7 @@ theorem waring_singular_series_uniform_positive {k s : ℕ} (hk : 2 ≤ k) (hs :
           linarith
   rw [← prod_sdiff ht]
   have hpF : (∏ p ∈ F,c p) ≤ ∏ p ∈ F, realLocalFactor k (j+1) n p :=
-    prod_le_prod (fun p _ ↦ (hc p).le) (fun p _ ↦ hlow p n)
+    Finset.prod_le_prod₀ (fun p _ ↦ (hc p).le) (fun p _ ↦ hlow p n)
   dsimp [C]
   have hprod := mul_le_mul hpT hpF (prod_nonneg (fun p _ ↦ (hc p).le))
     ((by norm_num : (0:ℝ)≤1/2).trans hpT)

@@ -26,8 +26,10 @@ noncomputable def waringRepresentationCount (k s n : ℕ) : ℕ :=
   Fintype.card {x : Fin s → Fin n // waringTupleValue k x = (n : ℤ)}
 
 private theorem tuple_coordinate_le {k s N : ℕ} (x : Fin s → Fin N) (i : Fin s) :
-    (((x i).val : ℤ)+1)^k ≤ waringTupleValue k x :=
-  Finset.single_le_sum (fun _ _ ↦ by positivity) (mem_univ i)
+    (((x i).val : ℤ)+1)^k ≤ waringTupleValue k x := by
+  unfold waringTupleValue
+  exact Finset.single_le_sum (f := fun a : Fin s ↦ (((x a).val : ℤ)+1)^k)
+    (fun _ _ ↦ by positivity) (mem_univ i)
 
 private theorem count_cutoff {k s n N : ℕ} (hk : 0 < k) (hN : n < N^k) :
     waringRepresentationCount k s n =
@@ -48,7 +50,7 @@ private theorem count_cutoff {k s n N : ℕ} (hk : 0 < k) (hN : n < N^k) :
     rw [x.property] at hle
     have hpow : (((x.val i).val : ℤ)+1) ≤ (((x.val i).val : ℤ)+1)^k := by
       conv_lhs => rw [← pow_one (((x.val i).val : ℤ)+1)]
-      exact pow_le_pow_right₀ (by positivity) hk
+      exact pow_le_pow_right₀ (by omega) hk
     have hh := hpow.trans hle
     exact (Nat.succ_le_iff.mp (by exact_mod_cast hh))
   apply Fintype.card_congr
@@ -109,7 +111,9 @@ private theorem power_saving_at_cutoff (k s : ℕ) (hk : 2 ≤ k) (hs : 2^k+1 �
   have hη₂ : η ≤ 1/2 := (min_le_right _ _).trans (min_le_left _ _)
   have hη₃ : η ≤ u*(r-1) := (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _))
   have hη₄ : η ≤ u*δ := (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_right _ _))
-  have hηsk : η ≤ (s : ℝ)-k := by have h : (k:ℝ)+1 ≤ s := by exact_mod_cast hsk; linarith
+  have hηsk : η ≤ (s : ℝ)-k := by
+    have h : (k:ℝ)+1 ≤ s := by exact_mod_cast hsk
+    linarith
   let G := gammaConstant k s
   have hG : 0 < G := gammaConstant_pos (by omega) (by omega)
   let D : ℝ := 2*3^s/(r-1)
@@ -131,12 +135,12 @@ private theorem power_saving_at_cutoff (k s : ℕ) (hk : 2 ≤ k) (hs : 2^k+1 �
     linarith
   have hPN : 2*P^3 < (N:ℝ)^k := by
     have hN2 : 2 ≤ (N:ℝ) := by exact_mod_cast hN
-    have hP3 : P^3 = (N:ℝ)^(3*u) := by dsimp [P]; rw [←Real.rpow_mul_natCast hNr.le]; congr 1; norm_num; ring
+    have hP3 : P^3 = (N:ℝ)^(3*u) := by dsimp [P]; rw [←Real.rpow_mul_natCast hNr.le]; congr 1; norm_num
     rw [hP3, ← Real.rpow_natCast]
     calc
       _ ≤ N * (N:ℝ)^(3*u) := mul_le_mul_of_nonneg_right hN2 (by positivity)
       _ = (N:ℝ)^(1+3*u) := by rw [Real.rpow_add hNr, Real.rpow_one]
-      _ < _ := Real.rpow_lt_rpow_of_exponent_lt (by linarith) (by dsimp [u]; norm_num; exact_mod_cast hk)
+      _ < _ := Real.rpow_lt_rpow_of_exponent_lt (by linarith) (by dsimp [u]; linarith [show (2:ℝ)≤k by exact_mod_cast hk])
   let T := P/(N:ℝ)^k
   let S := ∑ q ∈ Ioc 0 Q, waringCoefficient k s n q
   let J := ∫ β in -T..T, waringIntegral k N β ^ s * (𝐞 (-(β*n)) : ℂ)
@@ -152,10 +156,13 @@ private theorem power_saving_at_cutoff (k s : ℕ) (hk : 2 ≤ k) (hs : 2^k+1 �
     rw [count_integral (by omega) hnN]
     change (∫ α in Set.Ioc 0 1, f α) = _
     unfold waringMinorArcs
+    have hset : Set.Ioc (0:ℝ) 1 ∩ majorArcs (N^k) P ∪
+        (Set.Ioc 0 1 \ majorArcs (N^k) P) = Set.Ioc 0 1 := by
+      ext x
+      simp only [Set.mem_union, Set.mem_inter_iff, Set.mem_sdiff]
+      tauto
     rw [← setIntegral_union (Set.disjoint_left.mpr fun x hx hx' ↦ hx'.2 hx.2)
-      (measurableSet_Ioc.diff hmeas) (hi.mono_set Set.inter_subset_left) (hi.mono_set Set.diff_subset)]
-    congr 1
-    ext x; by_cases h : x∈majorArcs (N^k) P <;> simp [h]
+      (measurableSet_Ioc.diff hmeas) (hi.mono_set Set.inter_subset_left) (hi.mono_set Set.sdiff_subset), hset]
   have h1 : ‖∫ α in waringMinorArcs k N P, f α‖ ≤ A*(N:ℝ)^((s:ℝ)-k-η) :=
     (hminor N n (by omega)).trans (mul_le_mul_of_nonneg_left
       (Real.rpow_le_rpow_of_exponent_le hN1 (by linarith)) hA.le)
@@ -163,13 +170,13 @@ private theorem power_saving_at_cutoff (k s : ℕ) (hk : 2 ≤ k) (hs : 2^k+1 �
       48*(s:ℝ)*(N:ℝ)^((s:ℝ)-k-η) := by
     obtain ⟨l,hl⟩ := Nat.exists_eq_succ_of_ne_zero (show s≠0 by omega)
     have hmajor := waring_major_arc_integral k l n (by omega) (by omega : 0<N) hP hPN
-    rw [← hl] at hmajor
+    rw [show l+1=s from hl.symm] at hmajor
     change ‖_ - S*J‖ ≤ _ at hmajor
     refine hmajor.trans ?_
     have hlR : (l:ℝ)+1 = s := by exact_mod_cast hl.symm
     rw [hlR, ← Real.rpow_natCast (N:ℝ) l, ← Real.rpow_natCast (N:ℝ) k,
       show P^5 = (N:ℝ)^(u*5) by dsimp [P]; rw [← Real.rpow_mul_natCast hNr.le]; norm_num,
-      mul_assoc (48*(s:ℝ)), ← Real.rpow_add hNr, ← mul_div_assoc,
+      mul_assoc (48*(s:ℝ)), ← Real.rpow_add hNr, mul_div_assoc,
       ← Real.rpow_sub hNr]
     exact mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hN1
       (by dsimp [u]; linarith)) (by positivity)
@@ -183,17 +190,18 @@ private theorem power_saving_at_cutoff (k s : ℕ) (hk : 2 ≤ k) (hs : 2^k+1 �
         (((continuous_waringIntegral (by omega) hNr.le).pow _).mul
           (Real.differentiable_fourierChar.continuous.comp ((continuous_id.mul continuous_const).neg))).aestronglyMeasurable ?_
       exact Filter.Eventually.of_forall (fun β ↦ by simp [g])
-    change (∫ β : ℝ,g β) = (M:ℂ) at hfull
+    have hfull' : (∫ β : ℝ,g β) = (M:ℂ) := by
+      simpa only [g,M,gammaConstant,r,neg_mul] using hfull
     have hT : 0<T := by dsimp [T]; positivity
     have hJ : J = ∫ β in Set.Icc (-T) T, g β := by
       unfold J g
       rw [intervalIntegral.integral_of_le (by linarith),integral_Icc_eq_integral_Ioc]
-    rw [hJ,←hfull,←integral_add_compl measurableSet_Icc hig]
+    rw [hJ,←hfull',←integral_add_compl measurableSet_Icc hig]
     rw [show (∫ β in Set.Icc (-T) T, g β) -
       ((∫ β in Set.Icc (-T) T, g β)+(∫ β in (Set.Icc (-T) T)ᶜ, g β)) =
         -(∫ β in (Set.Icc (-T) T)ᶜ, g β) by ring,norm_neg]
     have htail := waringIntegral_tail (by omega : 0<k) hsk hNr.le hT (n:ℝ)
-    refine htail.trans ?_
+    refine (by simpa only [neg_mul] using htail : ‖∫ β in (Set.Icc (-T) T)ᶜ,g β‖ ≤ _).trans ?_
     have hpow : T^(1-r) = (N:ℝ)^((s:ℝ)-k+u*(1-r)) := by
       dsimp [T,P]
       rw [Real.div_rpow (by positivity) (by positivity), ← Real.rpow_mul hNr.le,
@@ -203,9 +211,10 @@ private theorem power_saving_at_cutoff (k s : ℕ) (hk : 2 ≤ k) (hs : 2^k+1 �
       field_simp
       ring
     change 2*3^s*T^(1-r)/(r-1) ≤ _
-    rw [hpow, mul_div_assoc, mul_comm ((N:ℝ)^_), ←div_mul_eq_mul_div]
-    change D*(N:ℝ)^((s:ℝ)-k+u*(1-r)) ≤ _
-    exact mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hN1 (by linarith)) hD.le
+    rw [hpow]
+    calc
+      _ = D*(N:ℝ)^((s:ℝ)-k+u*(1-r)) := by dsimp [D]; ring
+      _ ≤ _ := mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hN1 (by linarith)) hD.le
   obtain ⟨hSerr,hS⟩ := hseries n Q hQ
   have hM : ‖(M:ℂ)‖ ≤ G*(N:ℝ)^((s:ℝ)-k) := by
     rw [Complex.norm_real, Real.norm_eq_abs,abs_of_nonneg (by dsimp [M]; positivity)]
@@ -214,7 +223,7 @@ private theorem power_saving_at_cutoff (k s : ℕ) (hk : 2 ≤ k) (hs : 2^k+1 �
     calc
       _ ≤ G*((N:ℝ)^k)^(r-1) := mul_le_mul_of_nonneg_left
         (Real.rpow_le_rpow (by positivity) hnR (by linarith)) hG.le
-      _ = _ := by rw [← Real.rpow_natCast_mul hNr.le]; congr 2; dsimp [r]; field_simp; ring
+      _ = _ := by rw [← Real.rpow_natCast_mul hNr.le]; congr 2; dsimp [r]; field_simp
   have h4 : ‖(S-waringSingularSeries k s n)*(M:ℂ)‖ ≤
       B*2^δ*G*(N:ℝ)^((s:ℝ)-k-η) := by
     have hSerr' : ‖S-waringSingularSeries k s n‖ ≤ B*2^δ*(N:ℝ)^(-u*δ) := by
@@ -225,8 +234,10 @@ private theorem power_saving_at_cutoff (k s : ℕ) (hk : 2 ≤ k) (hs : 2^k+1 �
       calc
         _ ≤ B/(P/2)^δ := div_le_div_of_nonneg_left hB.le (by positivity) hQbound
         _ = _ := by
-          rw [Real.div_rpow hP0.le (by norm_num), div_div_eq_mul_div, Real.rpow_neg hNr.le,
-            ← Real.rpow_mul hNr.le, neg_mul]; dsimp [P]; ring
+          rw [Real.div_rpow hP0.le (by norm_num), div_div_eq_mul_div,
+            show -u*δ = -(u*δ) by ring, Real.rpow_neg hNr.le, Real.rpow_mul hNr.le]
+          dsimp [P]
+          ring
     rw [norm_mul]
     calc
       _ ≤ (B*2^δ*(N:ℝ)^(-u*δ))*(G*(N:ℝ)^((s:ℝ)-k)) :=
@@ -247,12 +258,10 @@ private theorem power_saving_at_cutoff (k s : ℕ) (hk : 2 ≤ k) (hs : 2^k+1 �
         ((norm_add_le _ _).trans (add_le_add_left (norm_add_le _ _) _)) _)
     _ ≤ A*(N:ℝ)^((s:ℝ)-k-η)+48*(s:ℝ)*(N:ℝ)^((s:ℝ)-k-η)+
       B*(D*(N:ℝ)^((s:ℝ)-k-η))+B*2^δ*G*(N:ℝ)^((s:ℝ)-k-η) := by
-      gcongr
-      · exact h1
-      · exact h2
-      · rw [norm_mul]
+      have hSJ : ‖S*(J-(M:ℂ))‖ ≤ B*(D*(N:ℝ)^((s:ℝ)-k-η)) := by
+        rw [norm_mul]
         exact mul_le_mul hS h3 (norm_nonneg _) hB.le
-      · exact h4
+      exact add_le_add (add_le_add (add_le_add h1 h2) hSJ) h4
     _ = _ := by dsimp [C]; ring
 
 /-- The classical Hardy–Littlewood asymptotic for every degree k≥2 and
@@ -277,7 +286,7 @@ theorem waring_asymptotic (k s : ℕ) (hk : 2 ≤ k) (hs : 2^k+1 ≤ s) :
   have hxN : x < N := by dsimp [N]; push_cast; exact Nat.lt_floor_add_one x
   have hN2 : (N:ℝ) ≤ 2*x := by dsimp [N]; push_cast; linarith [Nat.floor_le (by positivity : 0≤x)]
   have hxp : x^k=(n:ℝ) := by
-    dsimp [x]; rw [← Real.rpow_mul_natCast hnR.le, one_div_mul_cancel₀ hkR.ne', Real.rpow_one]
+    dsimp [x]; rw [← Real.rpow_mul_natCast hnR.le, show (1/(k:ℝ))*(k:ℝ)=1 by field_simp, Real.rpow_one]
   have hnN : n<N^k := by
     have h := pow_lt_pow_left₀ hxN (by positivity : 0≤x) (show k≠0 by omega)
     rw [hxp] at h
@@ -293,7 +302,6 @@ theorem waring_asymptotic (k s : ℕ) (hk : 2 ≤ k) (hs : 2^k+1 ≤ s) :
         rw [←Real.rpow_mul hnR.le, mul_assoc]
         congr 2
         dsimp [a]
-        field_simp
-        ring)
+        field_simp)
 
 end TruthMines.Core.NumberTheory.Analytic
