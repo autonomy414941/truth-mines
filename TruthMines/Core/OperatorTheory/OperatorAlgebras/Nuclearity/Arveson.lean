@@ -4,7 +4,6 @@ public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.Analysis.InnerProductSpace.Dual
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.InnerProductSpace.Projection.Submodule
-public import Mathlib.Analysis.InnerProductSpace.Spectrum
 public import Mathlib.Analysis.Normed.Module.HahnBanach
 public import TruthMines.Core.OperatorTheory.OperatorAlgebras.Nuclearity.CPAP
 
@@ -140,44 +139,23 @@ private theorem isPositiveOnSystem_map_star {S : OperatorSystem A}
     {f : S.toSubmodule →ₗ[ℂ] ℂ} (hf : IsPositiveOnSystem S f) (x : S.toSubmodule) :
     f ⟨star (x : A), S.star_mem x.2⟩ = star (f x) := by
   let xs : S.toSubmodule := ⟨star (x : A), S.star_mem x.2⟩
-  let h1 : S.toSubmodule := ((2⁻¹ : ℝ) : ℂ) • (x + xs)
-  let h2 : S.toSubmodule := ((-Complex.I * (2⁻¹ : ℝ)) : ℂ) • (x - xs)
-  have hh1_sa : IsSelfAdjoint (h1 : A) := by
-    rw [IsSelfAdjoint]
-    change star (((2⁻¹ : ℝ) : ℂ) • ((x : A) + star (x : A))) =
-      ((2⁻¹ : ℝ) : ℂ) • ((x : A) + star (x : A))
-    rw [star_smul, star_add, star_star, add_comm]
-    simp
-  have hh2_sa : IsSelfAdjoint (h2 : A) := by
-    rw [IsSelfAdjoint]
-    change star (((-Complex.I * (2⁻¹ : ℝ)) : ℂ) • ((x : A) - star (x : A))) =
-      ((-Complex.I * (2⁻¹ : ℝ)) : ℂ) • ((x : A) - star (x : A))
-    rw [star_smul, star_sub, star_star]
-    simp [sub_eq_add_neg]; abel
-  have hx_eq : x = h1 + Complex.I • h2 := by
-    apply Subtype.ext
-    change (x : A) = ((2⁻¹ : ℝ) : ℂ) • ((x : A) + star (x : A)) +
-      Complex.I • (((-Complex.I * (2⁻¹ : ℝ)) : ℂ) • ((x : A) - star (x : A)))
-    rw [smul_smul]
-    have hc : Complex.I * (-Complex.I * (2⁻¹ : ℝ)) = ((2⁻¹ : ℝ) : ℂ) := by
-      rw [← mul_assoc, mul_neg, Complex.I_mul_I, neg_neg, one_mul]
-    rw [hc, ← smul_add]
-    have hadd : ((x : A) + star (x : A)) + ((x : A) - star (x : A)) = (2 : ℂ) • (x : A) := by
-      rw [two_smul]; abel
-    rw [hadd, smul_smul]
-    norm_num
+  let h1 : S.toSubmodule := ⟨(realPart (x : A) : A), by
+    rw [realPart_apply_coe, ← Complex.coe_smul]
+    exact S.toSubmodule.smul_mem _ (S.toSubmodule.add_mem x.2 (S.star_mem x.2))⟩
+  let h2 : S.toSubmodule := ⟨(imaginaryPart (x : A) : A), by
+    rw [imaginaryPart_apply_coe, ← Complex.coe_smul]
+    exact S.toSubmodule.smul_mem _
+      (S.toSubmodule.smul_mem _ (S.toSubmodule.sub_mem x.2 (S.star_mem x.2)))⟩
+  have hh1_sa : IsSelfAdjoint (h1 : A) := (realPart (x : A)).2
+  have hh2_sa : IsSelfAdjoint (h2 : A) := (imaginaryPart (x : A)).2
+  have hx_eq : x = h1 + Complex.I • h2 :=
+    Subtype.ext (realPart_add_I_smul_imaginaryPart (x : A)).symm
   have hxs_eq : xs = h1 - Complex.I • h2 := by
     apply Subtype.ext
-    change star (x : A) = ((2⁻¹ : ℝ) : ℂ) • ((x : A) + star (x : A)) -
-      Complex.I • (((-Complex.I * (2⁻¹ : ℝ)) : ℂ) • ((x : A) - star (x : A)))
-    rw [smul_smul]
-    have hc : Complex.I * (-Complex.I * (2⁻¹ : ℝ)) = ((2⁻¹ : ℝ) : ℂ) := by
-      rw [← mul_assoc, mul_neg, Complex.I_mul_I, neg_neg, one_mul]
-    rw [hc, ← smul_sub]
-    have hsub : ((x : A) + star (x : A)) - ((x : A) - star (x : A)) = (2 : ℂ) • star (x : A) := by
-      rw [two_smul]; abel
-    rw [hsub, smul_smul]
-    norm_num
+    have h := congr_arg star (congr_arg Subtype.val hx_eq)
+    change star (x : A) = star ((h1 : A) + Complex.I • (h2 : A)) at h
+    simpa [star_add, star_smul, Complex.star_def, hh1_sa.star_eq, hh2_sa.star_eq,
+      sub_eq_add_neg] using h
   have h1_im := (isPositiveOnSystem_selfAdjoint_real hf h1 hh1_sa).1
   have h2_im := (isPositiveOnSystem_selfAdjoint_real hf h2 hh2_sa).1
   have h1_star : star (f h1) = f h1 := Complex.conj_eq_iff_im.mpr h1_im
@@ -208,27 +186,28 @@ private theorem norm_map_le_of_isPositiveOnSystem {S : OperatorSystem A}
       rw [sq, mul_div_cancel_right₀ _ hne]
     let y : S.toSubmodule := θ • x
     let ys : S.toSubmodule := ⟨star (y : A), S.star_mem y.2⟩
-    let h : S.toSubmodule := ((2⁻¹ : ℝ) : ℂ) • (y + ys)
-    have hh_sa : IsSelfAdjoint (h : A) := by
-      rw [IsSelfAdjoint]
-      change star (((2⁻¹ : ℝ) : ℂ) • ((y : A) + star (y : A))) =
-        ((2⁻¹ : ℝ) : ℂ) • ((y : A) + star (y : A))
-      rw [star_smul, star_add, star_star, add_comm]
-      simp
+    let h : S.toSubmodule := ⟨(realPart (y : A) : A), by
+      rw [realPart_apply_coe, ← Complex.coe_smul]
+      exact S.toSubmodule.smul_mem _ (S.toSubmodule.add_mem y.2 (S.star_mem y.2))⟩
+    have hh_sa : IsSelfAdjoint (h : A) := (realPart (y : A)).2
+    have hh_eq : h = ((2⁻¹ : ℝ) : ℂ) • (y + ys) := Subtype.ext <| by
+      change (realPart (y : A) : A) = ((2⁻¹ : ℝ) : ℂ) • ((y : A) + star (y : A))
+      rw [realPart_apply_coe, Complex.coe_smul]
     have hfh : f h = (‖f x‖ : ℂ) := by
       have hfy : f y = (‖f x‖ : ℂ) := by
         simp only [y, map_smul, smul_eq_mul, hθ_mul]
       have hfys : f ys = (‖f x‖ : ℂ) := by
         rw [isPositiveOnSystem_map_star hf y, hfy]
         simp
-      simp only [h, map_smul, map_add, smul_eq_mul, hfy, hfys]
+      rw [hh_eq]
+      simp only [map_smul, map_add, smul_eq_mul, hfy, hfys]
       push_cast; ring
     have hh_norm : ‖(h : A)‖ ≤ ‖(x : A)‖ := by
       have hy_norm : ‖(y : A)‖ = ‖(x : A)‖ := by
         change ‖θ • (x : A)‖ = ‖(x : A)‖
         rw [norm_smul, hθ_norm, one_mul]
-      change ‖((2⁻¹ : ℝ) : ℂ) • ((y : A) + star (y : A))‖ ≤ ‖(x : A)‖
-      rw [norm_smul, Complex.norm_real, Real.norm_of_nonneg (by positivity)]
+      change ‖(realPart (y : A) : A)‖ ≤ ‖(x : A)‖
+      rw [realPart_apply_coe, norm_smul, Real.norm_of_nonneg (by positivity)]
       calc (2⁻¹ : ℝ) * ‖(y : A) + star (y : A)‖
           ≤ (2⁻¹ : ℝ) * (‖(y : A)‖ + ‖star (y : A)‖) :=
             mul_le_mul_of_nonneg_left (norm_add_le _ _) (by positivity)
@@ -413,19 +392,11 @@ theorem arveson_extension_matrix (S : OperatorSystem A) (n : ℕ)
           ∑ i : Fin n, ∑ j : Fin n, ∑ p : Fin k, ∑ q : Fin k,
             (star (z (p, i)) * z (q, j)) • CStarMatrix.ofMatrix (Matrix.single i j (N p q)) := by
         ext r t
-        have hsum_mat : ∀ {ι : Type} (S : Finset ι) (f : ι → CStarMatrix (Fin n) (Fin n) A),
-            (∑ x ∈ S, f x) r t = ∑ x ∈ S, f x r t := by
-          intro ι S f
-          induction S using Finset.cons_induction with
-          | empty => rfl
-          | cons a S ha ih =>
-            rw [Finset.sum_cons, Finset.sum_cons]
-            exact congr_arg (f a r t + ·) ih
         refine Eq.symm ?_
         change (∑ i, ∑ j, ∑ p, ∑ q, (star (z (p, i)) * z (q, j)) •
             CStarMatrix.ofMatrix (Matrix.single i j (N p q))) r t =
           ∑ p, ∑ q, (star (z (p, r)) * z (q, t)) • N p q
-        simp only [hsum_mat, CStarMatrix.smul_apply]
+        simp only [cstarMatrix_sum_apply, CStarMatrix.smul_apply]
         rw [Finset.sum_eq_single r]
         · rw [Finset.sum_eq_single t]
           · simp
@@ -473,14 +444,7 @@ theorem arveson_extension_matrix (S : OperatorSystem A) (n : ℕ)
             ∑ p : Fin k, ∑ q : Fin k, (star (z (p, i)) * z (q, j)) • (star R * R) p q :=
           congr_fun CStarMatrix.ofMatrix_apply j
         rw [hlhs]
-        have hsum_rhs : (∑ l : Fin k, star (Crow l) * Crow l) i j =
-            ∑ l : Fin k, (star (Crow l) * Crow l) i j := by
-          induction (Finset.univ : Finset (Fin k)) using Finset.cons_induction with
-          | empty => rfl
-          | cons a S ha ih =>
-            rw [Finset.sum_cons, Finset.sum_cons]
-            exact congr_arg ((star (Crow a) * Crow a) i j + ·) ih
-        rw [hsum_rhs]
+        rw [cstarMatrix_sum_apply]
         have hterm : ∀ l : Fin k,
             (star (Crow l) * Crow l) i j =
             ∑ p : Fin k, ∑ q : Fin k,
@@ -645,27 +609,20 @@ private theorem finiteDimExtension (S : OperatorSystem A)
     rfl
   obtain ⟨ΦF, hΦF_ext⟩ := arveson_extension_matrix S d φF hφF_cp
   let Ψ : A →CP (H →L[ℂ] H) :=
-    { toLinearMap :=
-        { toFun := fun a => V.comp ((complexMatrixToCLM d (ΦF a)).comp V.adjoint)
-          map_add' := fun a b => by ext w; simp
-          map_smul' := fun c a => by ext w; simp }
-      map_cstarMatrix_nonneg' := fun k M hM => by
-        rw [cstarMatrix_clm_nonneg_iff]
-        intro v
-        have h1 : 0 ≤ cstarMatrixMapStarAlgHom k (complexMatrixToCLM d).toStarAlgHom (M.map ΦF) :=
-          map_nonneg _ (ΦF.map_cstarMatrix_nonneg' k M hM)
-        have hquad := (cstarMatrix_clm_nonneg_iff _).mp h1 (fun i => V.adjoint (v i))
-        convert hquad using 2 with i
-        refine Finset.sum_congr rfl fun j _ => ?_
-        change ⟪v i, V ((complexMatrixToCLM d (ΦF (M i j))) (V.adjoint (v j)))⟫_ℂ =
-          ⟪V.adjoint (v i), (complexMatrixToCLM d (ΦF (M i j))) (V.adjoint (v j))⟫_ℂ
-        exact (ContinuousLinearMap.adjoint_inner_left V _ (v i)).symm }
+    cpComp
+      (cpMapOfDilation (StarAlgHom.id ℂ (EuclideanSpace ℂ (Fin d) →L[ℂ] EuclideanSpace ℂ (Fin d)))
+        V.adjoint)
+      (cpCompRep (complexMatrixToCLM d).toStarAlgHom ΦF)
+  have hΨ_apply : ∀ a : A, Ψ a = V.comp ((complexMatrixToCLM d (ΦF a)).comp V.adjoint) := by
+    intro a
+    change V.adjoint.adjoint.comp ((complexMatrixToCLM d (ΦF a)).comp V.adjoint) = _
+    rw [ContinuousLinearMap.adjoint_adjoint]
   refine ⟨Ψ, ?_, ?_⟩
   · intro a
     have h1 := cpMap_norm_apply_le_norm_one_mul Ψ a
     have hΨ1_norm : ‖Ψ 1‖ ≤ ‖φ ⟨1, S.one_mem⟩‖ := by
       have hΨ1 : Ψ 1 = V.comp (V.adjoint.comp ((φ ⟨1, S.one_mem⟩).comp (V.comp V.adjoint))) := by
-        change V.comp ((complexMatrixToCLM d (ΦF 1)).comp V.adjoint) = _
+        rw [hΨ_apply]
         rw [hΦF_ext ⟨1, S.one_mem⟩]
         change V.comp (((complexMatrixToCLM d) ((complexMatrixToCLM d).symm _)).comp V.adjoint) = _
         rw [(complexMatrixToCLM d).apply_symm_apply]
@@ -687,6 +644,7 @@ private theorem finiteDimExtension (S : OperatorSystem A)
         _ = ‖φ ⟨1, S.one_mem⟩‖ := by ring
     exact h1.trans (mul_le_mul_of_nonneg_right hΨ1_norm (norm_nonneg a))
   · intro a x y hx hy
+    rw [hΨ_apply]
     change ⟪x, V ((complexMatrixToCLM d (ΦF a.1)) (V.adjoint y))⟫_ℂ = ⟪x, φ a y⟫_ℂ
     rw [hΦF_ext a]
     change ⟪x, V (((complexMatrixToCLM d) ((complexMatrixToCLM d).symm _)) (V.adjoint y))⟫_ℂ = _
@@ -838,14 +796,7 @@ theorem arveson_extension (S : OperatorSystem A)
       exact h1
     have hnonneg : ∀ F : ι, fsum (g F) ∈ {z : ℂ | 0 ≤ z} := fun F =>
       cpMap_sum_inner_nonneg (Ψ F) k a v
-    have hclosed : IsClosed {z : ℂ | 0 ≤ z} := by
-      have : {z : ℂ | 0 ≤ z} = (Complex.re ⁻¹' Set.Ici 0) ∩ (Complex.im ⁻¹' {0}) := by
-        ext z; simp [Complex.nonneg_iff, eq_comm]
-      rw [this]
-      exact (isClosed_Ici.preimage Complex.continuous_re).inter
-        (isClosed_singleton.preimage Complex.continuous_im)
-    exact hclosed.mem_of_mapClusterPt (by
-      exact hmap) (Eventually.of_forall hnonneg)
+    exact CStarAlgebra.isClosed_nonneg.mem_of_mapClusterPt hmap (Eventually.of_forall hnonneg)
   refine ⟨{ toLinearMap := Φlin, map_cstarMatrix_nonneg' := hΦ_cp }, fun a => ?_⟩
   ext y
   apply ext_inner_left ℂ

@@ -172,52 +172,24 @@ private theorem cstarMatrix_pi_nonneg_of_forall {ι : Type*} [Fintype ι] [Decid
     [∀ i, StarOrderedRing (B i)] {k : ℕ}
     (X : CStarMatrix (Fin k) (Fin k) (∀ i : ι, B i))
     (hX : ∀ i : ι, 0 ≤ CStarMatrix.ofMatrix fun p q : Fin k => X p q i) : 0 ≤ X := by
-  let emb : ∀ i : ι, CStarMatrix (Fin k) (Fin k) (B i) →⋆ₙₐ[ℂ]
-      CStarMatrix (Fin k) (Fin k) (∀ j : ι, B j) := fun i =>
-    { toFun := fun M => CStarMatrix.ofMatrix fun p q => Pi.single i (M p q)
-      map_mul' := fun M N => by
-        ext p q j
-        rw [CStarMatrix.mul_apply]
-        change Pi.single i ((M * N) p q) j = (∑ r : Fin k, Pi.single i (M p r) * Pi.single i (N r q)) j
-        rw [Finset.sum_apply, CStarMatrix.mul_apply]
-        by_cases hj : j = i
-        · subst hj; simp
-        · simp [Pi.single_eq_of_ne hj]
-      map_zero' := by
-        ext p q j
-        change Pi.single i (0 : B i) j = 0
-        simp
-      map_add' := fun M N => by
-        ext p q j
-        change Pi.single i (M p q + N p q) j = Pi.single i (M p q) j + Pi.single i (N p q) j
-        by_cases hj : j = i
-        · subst hj; simp
-        · simp [Pi.single_eq_of_ne hj]
-      map_smul' := fun c M => by
-        ext p q j
-        change Pi.single i (c • M p q) j = c • Pi.single i (M p q) j
-        by_cases hj : j = i
-        · subst hj; simp
-        · simp [Pi.single_eq_of_ne hj]
-      map_star' := fun M => by
-        ext p q j
-        change Pi.single i (star (M q p)) j = star (Pi.single i (M q p) j)
+  let piSingleHom : ∀ i : ι, B i →⋆ₙₐ[ℂ] (∀ j : ι, B j) := fun i =>
+    { toFun := Pi.single i
+      map_mul' := Pi.single_mul i
+      map_zero' := Pi.single_zero i
+      map_add' := Pi.single_add i
+      map_smul' := Pi.single_smul i
+      map_star' := fun a => by
+        funext j
         by_cases hj : j = i
         · subst hj; simp
         · simp [Pi.single_eq_of_ne hj] }
+  let emb : ∀ i : ι, CStarMatrix (Fin k) (Fin k) (B i) →⋆ₙₐ[ℂ]
+      CStarMatrix (Fin k) (Fin k) (∀ j : ι, B j) := fun i =>
+    CStarMatrix.mapₙₐ (piSingleHom i)
   have hsum : X = ∑ i : ι, emb i (CStarMatrix.ofMatrix fun p q => X p q i) := by
     ext p q j
     change X p q j = (∑ i : ι, emb i (CStarMatrix.ofMatrix fun r s => X r s i)) p q j
-    have hsum_apply : ∀ S : Finset ι,
-        (∑ i ∈ S, emb i (CStarMatrix.ofMatrix fun r s => X r s i)) p q j =
-          ∑ i ∈ S, (emb i (CStarMatrix.ofMatrix fun r s => X r s i)) p q j := by
-      intro S
-      induction S using Finset.cons_induction with
-      | empty => rfl
-      | cons a S ha ih =>
-        rw [Finset.sum_cons, Finset.sum_cons]
-        exact congr_arg ((emb a _ p q j) + ·) ih
-    rw [hsum_apply, Finset.sum_eq_single j]
+    rw [cstarMatrix_sum_apply, Finset.sum_apply, Finset.sum_eq_single j]
     · change X p q j = Pi.single j (X p q j) j; simp
     · intro i _ hi
       change Pi.single i (X p q i) j = 0
@@ -671,12 +643,8 @@ theorem hasCPAP_continuousMap_of_hasCPAP (X : Type*) [TopologicalSpace X] [Compa
                 (Complex.continuous_ofReal.comp (ρ i).continuous).smul continuous_const⟩ :
                 C(X, A))) := by
           ext p q y
-          change ∑ i : Fin m, (ρ i y : ℂ) • M p q i = _
-          induction (Finset.univ : Finset (Fin m)) using Finset.cons_induction with
-          | empty => rfl
-          | cons a s ha ih =>
-            rw [Finset.sum_cons, Finset.sum_cons]
-            exact congr_arg ((ρ a y : ℂ) • M p q a + ·) ih
+          rw [cstarMatrix_sum_apply, ContinuousMap.coe_sum, Finset.sum_apply]
+          rfl
         rw [hsum_eq]
         exact Finset.sum_nonneg fun i _ => hterm i }
   have hlift_ucp : IsUCP liftCP := by

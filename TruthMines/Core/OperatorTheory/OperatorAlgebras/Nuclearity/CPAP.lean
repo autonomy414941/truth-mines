@@ -34,7 +34,7 @@ This module builds directly on Mathlib's `CompletelyPositiveMap` (`A →CP B`), 
   and matrix amplification
   (`cpMapMatrix k φ : CStarMatrix (Fin k) (Fin k) A →CP CStarMatrix (Fin k) (Fin k) B`),
   with `IsCPC.mapMatrix`.
-- Matrix diagonal vector states (`diagState`, `normTraceState`).
+- Matrix diagonal vector states and normalized trace states (`diagState`, `normTraceState`).
 - The completely positive approximation property (`HasCPAP`) and its unital version (`HasUCPAP`)
   for unital C*-algebras, together with their unconditional equivalence `hasCPAP_iff_hasUCPAP`.
 
@@ -132,8 +132,6 @@ theorem cstarMatrix_complex_nonneg_iff {k : ℕ} (M : CStarMatrix (Fin k) (Fin k
     simp [ι, Algebra.algebraMap_eq_smul_one, RCLike.inner_apply]
     ring
   rw [heq]
-
-
 
 /-- Compose a `CompletelyPositiveMap` with a unital `*`-representation into `H →L[ℂ] H`
 (kept separate from `cpComp (cpOfStarAlgHom π) φ` because `universalGNSRep` uses
@@ -430,15 +428,7 @@ def cpOfTendsto {φ : ℕ → A →CP B} {f : A → B}
       have hge : ∀ m, 0 ≤ ∑ i : Fin k, ∑ j : Fin k,
           ⟪v i, universalGNSRep B (φ m (star (a i) * a j)) (v j)⟫_ℂ := fun m =>
         cpMap_sum_inner_nonneg (cpCompRep (universalGNSRep B) (φ m)) k a v
-      have hre : 0 ≤ (∑ i : Fin k, ∑ j : Fin k,
-          ⟪v i, universalGNSRep B (f (star (a i) * a j)) (v j)⟫_ℂ).re :=
-        ge_of_tendsto (Complex.continuous_re.continuousAt.tendsto.comp ht)
-          (Eventually.of_forall fun m => (Complex.nonneg_iff.mp (hge m)).1)
-      have him : (∑ i : Fin k, ∑ j : Fin k,
-          ⟪v i, universalGNSRep B (f (star (a i) * a j)) (v j)⟫_ℂ).im = 0 :=
-        tendsto_nhds_unique (Complex.continuous_im.continuousAt.tendsto.comp ht)
-          (tendsto_const_nhds.congr fun m => (Complex.nonneg_iff.mp (hge m)).2)
-      exact Complex.nonneg_iff.mpr ⟨hre, him.symm⟩
+      exact CStarAlgebra.isClosed_nonneg.mem_of_tendsto ht (Eventually.of_forall hge)
 
 @[simp]
 theorem cpOfTendsto_apply {φ : ℕ → A →CP B} {f : A → B}
@@ -464,6 +454,15 @@ def cstarMatrixNestedEquiv (m k : ℕ) (A : Type*)
   { e with
     map_smul' := fun _ _ => by ext ⟨i, r⟩ ⟨j, s⟩; rfl
     map_star' := fun _ => by ext ⟨i, r⟩ ⟨j, s⟩; rfl }
+
+/-- Entrywise evaluation of a finite sum of `CStarMatrix` elements, transporting
+`Matrix.sum_apply` through `CStarMatrix.ofMatrixₗ`. -/
+theorem cstarMatrix_sum_apply {m n α A : Type*} [AddCommMonoid A]
+    (s : Finset α) (g : α → CStarMatrix m n A) (i : m) (j : n) :
+    (∑ c ∈ s, g c) i j = ∑ c ∈ s, g c i j := by
+  change (CStarMatrix.ofMatrixₗ (R := ℕ)).symm (∑ c ∈ s, g c) i j = _
+  rw [map_sum, Matrix.sum_apply]
+  rfl
 
 /-- Matrix amplification `φ^{(k)} : M_k(A) →CP M_k(B)` of a completely positive map `φ : A →CP B`. -/
 def cpMapMatrix (k : ℕ) {A B : Type*}
@@ -496,24 +495,24 @@ theorem IsCPC.mapMatrix (k : ℕ) {A B : Type*}
     {φ : A →CP B} (hφ : IsCPC φ) : IsCPC (cpMapMatrix k φ) := by
   rw [isCPC_iff_map_one_le_one] at hφ ⊢
   obtain ⟨c, hc⟩ := CStarAlgebra.nonneg_iff_eq_star_mul_self.mp (sub_nonneg.mpr hφ)
-  let D : CStarMatrix (Fin k) (Fin k) B := CStarMatrix.ofMatrix (Matrix.diagonal fun _ => c)
+  let Dmat : Matrix (Fin k) (Fin k) B := Matrix.diagonal fun _ => c
+  let D : CStarMatrix (Fin k) (Fin k) B := CStarMatrix.ofMatrixStarAlgEquiv Dmat
   have hdiff : (1 : CStarMatrix (Fin k) (Fin k) B) - cpMapMatrix k φ 1 = star D * D := by
+    have hstar : star D * D =
+        CStarMatrix.ofMatrixStarAlgEquiv (Matrix.diagonal fun _ : Fin k => star c * c) := by
+      rw [← map_star, ← map_mul]
+      congr 1
+      change Dmat.conjTranspose * Dmat = Matrix.diagonal fun _ : Fin k => star c * c
+      simp [Dmat, Matrix.diagonal_conjTranspose, Matrix.diagonal_mul_diagonal]
+    rw [hstar]
     ext i j
-    change (1 : CStarMatrix (Fin k) (Fin k) B) i j - φ ((1 : CStarMatrix (Fin k) (Fin k) A) i j) =
-      ∑ l : Fin k, star (D l i) * D l j
-    rw [CStarMatrix.one_apply, CStarMatrix.one_apply]
+    change (1 : CStarMatrix (Fin k) (Fin k) B) i j -
+        φ ((1 : CStarMatrix (Fin k) (Fin k) A) i j) =
+      Matrix.diagonal (fun _ : Fin k => star c * c) i j
+    rw [CStarMatrix.one_apply, CStarMatrix.one_apply, Matrix.diagonal_apply]
     by_cases hij : i = j
-    · subst hij
-      rw [ite_eq_left rfl, ite_eq_left rfl, hc]
-      rw [Finset.sum_eq_single i]
-      · simp [D]
-      · intro l _ hl; simp [D, hl]
-      · intro h; exact absurd (Finset.mem_univ i) h
-    · rw [ite_eq_right hij, ite_eq_right hij, map_zero, sub_zero]
-      refine (Finset.sum_eq_zero fun l _ => ?_).symm
-      by_cases hli : l = i
-      · subst hli; simp [D, hij]
-      · simp [D, hli]
+    · subst hij; simp [hc]
+    · simp [hij]
   rw [← sub_nonneg, hdiff]
   exact star_mul_self_nonneg D
 
@@ -588,16 +587,11 @@ def diagState {n : ℕ} (i : Fin n) : CStarMatrix (Fin n) (Fin n) ℂ →ₚ[ℂ
   monotone' M N hMN := by
     change M i i ≤ N i i
     rw [← sub_nonneg]
-    have h0 := (cstarMatrix_complex_nonneg_iff (N - M)).mp (sub_nonneg.mpr hMN)
-      (Pi.single i (1 : ℂ))
-    rw [Finset.sum_eq_single i] at h0
-    · rw [Finset.sum_eq_single i] at h0
-      · simpa [Pi.single_eq_same] using h0
-      · intro j _ hj; simp [Pi.single_eq_of_ne hj]
-      · intro h; exact absurd (Finset.mem_univ i) h
-    · intro r _ hr
-      exact Finset.sum_eq_zero fun j _ => by simp [Pi.single_eq_of_ne hr]
-    · intro h; exact absurd (Finset.mem_univ i) h
+    open scoped MatrixOrder in
+    have hpsd : (CStarMatrix.ofMatrixStarAlgEquiv.symm (N - M)).PosSemidef :=
+      Matrix.nonneg_iff_posSemidef.mp
+        (map_nonneg CStarMatrix.ofMatrixStarAlgEquiv.symm (sub_nonneg.mpr hMN))
+    exact hpsd.diag_nonneg
 
 theorem isState_diagState {n : ℕ} (i : Fin n) : IsState (diagState i) := by
   change (1 : CStarMatrix (Fin n) (Fin n) ℂ) i i = 1

@@ -221,15 +221,14 @@ private theorem exists_two_positive_of_hermitian {B : Type*}
     have hL_eq : ∀ ψ : WeakDual ℂ B, (L ψ).re = (ψ x).re := fun ψ => by
       have h := congr_arg (fun T : StrongDual ℂ (WeakDual ℂ B) => T ψ) hx
       exact congr_arg Complex.re h.symm
-    let h : B := (2⁻¹ : ℂ) • (x + star x)
-    have hh_sa : IsSelfAdjoint h := by
-      change star ((2⁻¹ : ℂ) • (x + star x)) = (2⁻¹ : ℂ) • (x + star x)
-      simp only [star_smul, star_add, star_star, star_inv₀, show star (2 : ℂ) = 2 by norm_num]
-      rw [add_comm]
+    let h : B := (realPart x : B)
+    have hh_sa : IsSelfAdjoint h := (realPart x).2
+    have hh_coe : h = (2⁻¹ : ℂ) • (x + star x) := by
+      change (realPart x : B) = (2⁻¹ : ℂ) • (x + star x)
+      rw [realPart_apply_coe, ← Complex.coe_smul]
+      simp
     have hgh : (g₀ h).re = (L (StrongDual.toWeakDual g₀)).re := by
-      rw [hL_eq (StrongDual.toWeakDual g₀)]
-      change (g₀ ((2⁻¹ : ℂ) • (x + star x))).re = (g₀ x).re
-      rw [map_smul, map_add, hg₀_herm x, smul_eq_mul]
+      rw [hL_eq (StrongDual.toWeakDual g₀), hh_coe, map_smul, map_add, hg₀_herm x, smul_eq_mul]
       simp [Complex.mul_re, Complex.add_re]
       ring
     have hg_le : (g₀ h).re ≤ ‖h‖ := by
@@ -242,8 +241,7 @@ private theorem exists_two_positive_of_hermitian {B : Type*}
       have hφ_herm : φ (star x) = star (φ x) := map_star (toPositiveLinearMap hφ.1) x
       have hφ_eq : (φ h).re = (L (StrongDual.toWeakDual φ)).re := by
         rw [hL_eq (StrongDual.toWeakDual φ)]
-        change (φ ((2⁻¹ : ℂ) • (x + star x))).re = (φ x).re
-        rw [map_smul, map_add, hφ_herm, smul_eq_mul]
+        rw [hh_coe, map_smul, map_add, hφ_herm, smul_eq_mul]
         simp [Complex.mul_re, Complex.add_re]
         ring
       rw [hφ_eq, abs_lt]
