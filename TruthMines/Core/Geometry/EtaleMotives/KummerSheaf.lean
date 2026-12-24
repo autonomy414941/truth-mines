@@ -9,6 +9,7 @@ public import Mathlib.AlgebraicGeometry.Morphisms.Etale
 public import Mathlib.AlgebraicGeometry.Sites.Etale
 public import Mathlib.CategoryTheory.Limits.FunctorCategory.Basic
 public import Mathlib.CategoryTheory.Sites.Limits
+import Mathlib.FieldTheory.KummerPolynomial
 public import Mathlib.RingTheory.Etale.StandardEtale
 public import Mathlib.RingTheory.RootsOfUnity.Basic
 public import TruthMines.Core.Geometry.EtaleMotives.EtaleSite
@@ -368,28 +369,19 @@ instance surjective_spec_kummerStandardEtalePair (R : Type u) [CommRing R] (n : 
     exact_mod_cast hn_pos.ne'
   let B := AdjoinRoot q
   have : Nontrivial B := AdjoinRoot.nontrivial q hq_deg
-  obtain ⟨m, hm⟩ := Ideal.exists_maximal B
   have hmap : P.HasMap (AdjoinRoot.root q) := by
     refine ⟨?_, ?_⟩
     · change aeval (AdjoinRoot.root q) (X ^ n - C (u : R)) = 0
-      rw [map_sub, map_pow, aeval_X, aeval_C, sub_eq_zero]
-      have hroot : Polynomial.eval₂ (algebraMap κ B) (AdjoinRoot.root q) q = 0 :=
-        AdjoinRoot.eval₂_root q
-      rw [Polynomial.eval₂_sub, Polynomial.eval₂_X_pow, Polynomial.eval₂_C, sub_eq_zero] at hroot
-      exact hroot.trans (IsScalarTower.algebraMap_apply R κ B (u : R)).symm
+      rw [map_sub, map_pow, aeval_X, aeval_C, sub_eq_zero,
+        root_X_pow_sub_C_pow n (algebraMap R κ (u : R))]
+      exact (IsScalarTower.algebraMap_apply R κ B (u : R)).symm
     · change IsUnit (aeval (AdjoinRoot.root q) (1 : R[X]))
       simp
   let φ : P.Ring →ₐ[R] B := P.lift (AdjoinRoot.root q) hmap
-  refine ⟨⟨m.comap φ.toRingHom, hm.isPrime.comap φ.toRingHom⟩, ?_⟩
-  apply PrimeSpectrum.ext
-  change (m.comap φ.toRingHom).comap (algebraMap R P.Ring) = p'.asIdeal
-  rw [Ideal.comap_comap, show φ.toRingHom.comp (algebraMap R P.Ring) = algebraMap R B from
-    φ.comp_algebraMap]
-  rw [IsScalarTower.algebraMap_eq R κ B, ← Ideal.comap_comap]
-  have hbot : m.comap (algebraMap κ B) = ⊥ :=
-    (Ideal.eq_bot_or_top _).resolve_right (Ideal.IsPrime.ne_top (hm.isPrime.comap _))
-  rw [hbot]
-  exact p'.asIdeal.ker_algebraMap_residueField
+  let ψ : TensorProduct R κ P.Ring →ₐ[R] B :=
+    Algebra.TensorProduct.lift (IsScalarTower.toAlgHom R κ B) φ (fun _ _ ↦ Commute.all _ _)
+  have : Nontrivial (TensorProduct R κ P.Ring) := ψ.toRingHom.domain_nontrivial
+  exact (PrimeSpectrum.nontrivial_iff_mem_rangeComap p').mp this
 
 /-! ### The Kummer short exact sequence and long exact sequence -/
 

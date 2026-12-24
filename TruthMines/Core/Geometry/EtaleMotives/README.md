@@ -79,12 +79,14 @@ works directly on Mathlib's universe-polymorphic `smallEtaleTopology` and
     (`isPrimitiveRoot_tiltRootsEquivMuTateGlobal`), generic-fiber pushforward
     connecting to `kummerShortComplex_shortExact` and `kummerConnecting`
     (`exists_compatible_primitive_mu_sections_genericFiber`), and concrete
-    `ℂ_[p]` instantiation (`exists_compatible_primitive_mu_sections_padicComplex`).
+    `ℂ_[p]` instantiation (`exists_compatible_primitive_mu_sections_padicComplex`);
+    over algebraically closed `C`, short exactness and `kummerConnecting = 0` hold
+    automatically, so `tiltRootsEquivMuTateGlobal` is the main bridge theorem.
 
 ## What is not yet included
 
 Later Track 12.2 PRs will build `ℤ_ℓ` / `ℚ_ℓ` coefficients (complementing
-Mathlib's pro-étale `AlgebraicGeometry.Scheme.ElladicCohomology`), proper and
+Mathlib's pro-étale `AlgebraicGeometry.Scheme.EllAdicCohomology`), proper and
 smooth base change, Poincaré duality for smooth projective varieties, and the
 `ℓ`-adic cycle-class map.
 

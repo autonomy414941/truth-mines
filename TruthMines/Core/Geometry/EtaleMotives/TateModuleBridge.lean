@@ -25,7 +25,9 @@ small étale sheaves `muSheaf` introduced in Track 12.2:
   ultrametric extension `C` of `ℚ_[p]`, the Kummer sequence for `p ^ n` is short exact on
   `Spec C`, and `PadicHodge.exists_isTateGenerator` produces a compatible system of global sections
   of `μ_{p^n}` over `Spec C` whose `n`-th member is a primitive `p ^ n`-th root of unity in `C`
-  and lies in the kernel of `kummerConnecting`.
+  and lies in the kernel of `kummerConnecting` (note that over algebraically closed `C`, short
+  exactness and vanishing of `kummerConnecting` hold automatically; the substantive bridge result
+  is `tiltRootsEquivMuTateGlobal`).
 -/
 
 @[expose] public section
