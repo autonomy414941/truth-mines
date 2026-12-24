@@ -9,6 +9,8 @@ public import Mathlib.LinearAlgebra.Matrix.Rank
 public import TruthMines.Core.LinearAlgebra.Unitary
 public import TruthMines.Core.OperatorTheory.OperatorAlgebras.CStarKTheory.K1
 
+import Mathlib.Analysis.Matrix.HermitianFunctionalCalculus
+
 /-!
 # K-theory of `ℂ` and path-connectedness of `U(n, ℂ)`
 
@@ -18,7 +20,9 @@ This file proves the fundamental computations for the complex numbers `ℂ`:
   continuous path in `unitary (Mat n ℂ)` to `1` (via unitary diagonalization and
   `t ↦ W * diag(exp(i t arg λ_j)) * W⋆`).
 * `vMonoidComplexEquiv : VMonoid ℂ ≃+ ℕ`: via `Matrix.rank` and `Matrix.trace` together with
-  Mathlib's `Matrix.IsHermitian.spectral_theorem`.
+  Mathlib's `isStarProjection_iff_spectrum_subset_and_isSelfAdjoint`,
+  `Matrix.IsHermitian.eigenvalues_mem_spectrum_real`, and
+  `Matrix.IsHermitian.conjStarAlgAut_star_eigenvectorUnitary`.
 * `k0UnitalComplexEquiv : K0Unital ℂ ≃+ ℤ` and `k0ComplexEquiv : K0 ℂ ≃+ ℤ`.
 * `Subsingleton (K1Unital ℂ)`, `Subsingleton (K1 ℂ)`, and `k1ComplexEquiv : K1 ℂ ≃+ Unit`.
 * `K1.equivK1Unital : K1 A ≃+ K1Unital A` for any unital C*-algebra `A` (using
@@ -307,44 +311,10 @@ lemma proj_complex_eigenvalues_zero_or_one {n : ℕ} {p : Mat n ℂ}
     let hH : p.IsHermitian := hp.isSelfAdjoint.star_eq
     ∀ i : Fin n, hH.eigenvalues i = 0 ∨ hH.eigenvalues i = 1 := by
   intro hH i
-  let U := hH.eigenvectorUnitary
-  have hspec : p = U.1 * Matrix.diagonal (fun j => (hH.eigenvalues j : ℂ)) * star U.1 :=
-    hH.spectral_theorem
-  have hsq : Matrix.diagonal (fun j => (hH.eigenvalues j : ℂ) ^ 2) =
-      Matrix.diagonal (fun j => (hH.eigenvalues j : ℂ)) := by
-    have h1 : p * p = U.1 * Matrix.diagonal (fun j => (hH.eigenvalues j : ℂ) ^ 2) * star U.1 := by
-      have hU : star U.1 * U.1 = 1 := (Unitary.mem_iff.mp U.2).1
-      calc p * p
-          = (U.1 * Matrix.diagonal (fun j => (hH.eigenvalues j : ℂ)) * star U.1) *
-            (U.1 * Matrix.diagonal (fun j => (hH.eigenvalues j : ℂ)) * star U.1) := by
-                exact congrArg₂ (· * ·) hspec hspec
-        _ = U.1 * (Matrix.diagonal (fun j => (hH.eigenvalues j : ℂ)) * (star U.1 * U.1) *
-              Matrix.diagonal (fun j => (hH.eigenvalues j : ℂ))) * star U.1 := by
-                simp only [mul_assoc]
-        _ = U.1 * Matrix.diagonal (fun j => (hH.eigenvalues j : ℂ) ^ 2) * star U.1 := by
-                rw [hU, mul_one, Matrix.diagonal_mul_diagonal]
-                congr 2; ext j k; simp [sq]
-    have h1' : U.1 * Matrix.diagonal (fun j => (hH.eigenvalues j : ℂ)) * star U.1 =
-        U.1 * Matrix.diagonal (fun j => (hH.eigenvalues j : ℂ) ^ 2) * star U.1 := by
-      calc U.1 * Matrix.diagonal (fun j => (hH.eigenvalues j : ℂ)) * star U.1
-          = p := hspec.symm
-        _ = p * p := hp.isIdempotentElem.eq.symm
-        _ = U.1 * Matrix.diagonal (fun j => (hH.eigenvalues j : ℂ) ^ 2) * star U.1 := h1
-    have h1 := h1'
-    have hU1 : star U.1 * U.1 = 1 := (Unitary.mem_iff.mp U.2).1
-    have h2 := congrArg (fun M => star U.1 * M * U.1) h1
-    have hsimp : ∀ D : Mat n ℂ, star U.1 * (U.1 * D * star U.1) * U.1 = D := fun D => by
-      calc star U.1 * (U.1 * D * star U.1) * U.1
-          = (star U.1 * U.1) * D * (star U.1 * U.1) := by simp only [mul_assoc]
-        _ = D := by rw [hU1, one_mul, mul_one]
-    have h3 : star U.1 * (U.1 * Matrix.diagonal (fun j => (hH.eigenvalues j : ℂ) ^ 2) * star U.1) * U.1 =
-        star U.1 * (U.1 * Matrix.diagonal (fun j => (hH.eigenvalues j : ℂ)) * star U.1) * U.1 := h2.symm
-    rwa [hsimp, hsimp] at h3
-  have hi := congrArg Complex.re (congrFun (congrFun hsq i) i)
-  simp only [Matrix.diagonal_apply_eq, ← Complex.ofReal_pow, Complex.ofReal_re] at hi
-  have hmul : hH.eigenvalues i * (hH.eigenvalues i - 1) = 0 := by
-    rw [mul_sub, mul_one, ← sq, hi, sub_self]
-  exact (mul_eq_zero.mp hmul).imp id sub_eq_zero.mp
+  have hsub : spectrum ℝ p ⊆ {0, 1} :=
+    (isStarProjection_iff_spectrum_subset_and_isSelfAdjoint.mp hp).1
+  simpa only [Set.mem_insert_iff, Set.mem_singleton_iff] using
+    hsub (hH.eigenvalues_mem_spectrum_real i)
 
 lemma proj_complex_trace_eq_rank {n : ℕ} {p : Mat n ℂ} (hp : IsStarProjection p) :
     p.trace = (p.rank : ℂ) := by
@@ -447,15 +417,9 @@ lemma exists_unitary_conj_eq_stdProjℂ {N : ℕ} {q : Mat N ℂ} (hq : IsStarPr
     · simp [S, h0]
     · simp [S, h1]
   have hconjU : star U.1 * q * U.1 = Matrix.diagonal (fun j => if j ∈ S then (1 : ℂ) else 0) := by
-    have hU : star U.1 * U.1 = 1 := (Unitary.mem_iff.mp U.2).1
-    calc star U.1 * q * U.1
-        = star U.1 * (U.1 * Matrix.diagonal (fun j => (hH.eigenvalues j : ℂ)) * star U.1) * U.1 := by
-          congr 1; congr 1
-          simpa [U, Unitary.conjStarAlgAut_apply, Function.comp_def] using hH.spectral_theorem
-      _ = (star U.1 * U.1) * Matrix.diagonal (fun j => (hH.eigenvalues j : ℂ)) *
-          (star U.1 * U.1) := by simp only [mul_assoc]
-      _ = Matrix.diagonal (fun j => if j ∈ S then (1 : ℂ) else 0) := by
-          rw [hU, one_mul, mul_one, hD]
+    have hu := hH.conjStarAlgAut_star_eigenvectorUnitary
+    rw [Unitary.conjStarAlgAut_apply, Unitary.coe_star, star_star] at hu
+    exact hu.trans hD
   have hstep : (P * star U).1 * q * star (P * star U).1 =
       P.1 * Matrix.diagonal (fun j => if j ∈ S then (1 : ℂ) else 0) * star P.1 := by
     change (P.1 * star U.1) * q * star (P.1 * star U.1) = _

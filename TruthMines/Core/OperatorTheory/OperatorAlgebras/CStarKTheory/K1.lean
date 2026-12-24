@@ -24,7 +24,7 @@ Using the block-diagonal direct sums and Whitehead rotation paths from `MatrixBa
 ## References
 
 * M. Rørdam, F. Larsen, N. J. Laustsen, *An Introduction to K-Theory for C*-Algebras*,
-  Cambridge University Press, 2000, Ch. 8 (Section 8.1).
+  Cambridge University Press, 2000, Ch. 8 (Sections 8.1–8.2).
 * B. Blackadar, *K-Theory for Operator Algebras*, 2nd ed., Cambridge University Press, 1998,
   Ch. VIII.
 * N. E. Wegge-Olsen, *K-Theory and C*-Algebras*, Oxford University Press, 1993, Ch. 7.
@@ -1036,7 +1036,7 @@ def ofStarAlgEquiv [TopologicalSpace A] [IsTopologicalRing A] [ContinuousStar A]
         ext b; exact e.right_inv b
       simp only [h, map_id])
 
-/-- **Homotopy invariance of `K₁` for unital C*-algebras** (Rørdam Section 8.1). -/
+/-- **Homotopy invariance of `K₁` for unital C*-algebras** (Rørdam Section 8.2). -/
 theorem map_eq_of_homotopic {D E : Type*} [CStarAlgebra D] [CStarAlgebra E]
     {φ ψ : D →⋆ₐ[ℂ] E} (h : K0Unital.StarAlgHomHomotopic φ ψ) :
     map φ (map_continuous φ) = map ψ (map_continuous ψ) := by
@@ -1291,7 +1291,7 @@ noncomputable def ofNonUnitalStarAlgEquiv (e : A ≃⋆ₐ[ℂ] B) : K1 A ≃+ K
           NonUnitalStarAlgHom.id ℂ B := by ext b; exact e.right_inv b
       rw [h, map_id])
 
-/-- **Homotopy invariance of `K₁` for general C*-algebras** (Rørdam Section 8.1). -/
+/-- **Homotopy invariance of `K₁` for general C*-algebras** (Rørdam Section 8.2). -/
 theorem map_eq_of_homotopic {φ ψ : A →⋆ₙₐ[ℂ] B}
     (h : K0.NonUnitalStarAlgHomHomotopic φ ψ) :
     map φ = map ψ :=

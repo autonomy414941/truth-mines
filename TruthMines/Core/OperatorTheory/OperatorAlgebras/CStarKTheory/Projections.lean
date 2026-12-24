@@ -1,11 +1,11 @@
 module
 
 public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Commute
-public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Continuity
 public import Mathlib.Analysis.CStarAlgebra.Projection
-public import Mathlib.Analysis.Normed.Algebra.Spectrum
 public import Mathlib.Topology.Compactness.Compact
 public import TruthMines.Core.OperatorTheory.OperatorAlgebras.CStarKTheory.MatrixBasic
+
+import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Isometric
 
 /-!
 # Projections, Murray–von Neumann equivalence, unitary equivalence, and homotopy
@@ -150,55 +150,16 @@ theorem exists_unitary_pathComponentOne_conj_of_norm_sub_lt_one [CStarAlgebra B]
     (hzt_unit t).star.mul (hzt_unit t)
   have hzt_pos_nonneg : ∀ t : unitInterval, 0 ≤ star (zt t) * zt t := fun t =>
     star_mul_self_nonneg (zt t)
-  let st : unitInterval → B := fun t => cfc Real.sqrt (star (zt t) * zt t)
-  have hst_sq : ∀ t : unitInterval, st t * st t = star (zt t) * zt t := by
-    intro t
-    have hnn : ∀ x ∈ spectrum ℝ (star (zt t) * zt t), 0 ≤ x :=
-      fun x hx => spectrum_nonneg_of_nonneg (hzt_pos_nonneg t) hx
-    calc cfc Real.sqrt (star (zt t) * zt t) * cfc Real.sqrt (star (zt t) * zt t)
-        = cfc (fun x => Real.sqrt x * Real.sqrt x) (star (zt t) * zt t) :=
-            (cfc_mul Real.sqrt Real.sqrt (star (zt t) * zt t)
-              Real.continuous_sqrt.continuousOn Real.continuous_sqrt.continuousOn).symm
-      _ = cfc id (star (zt t) * zt t) := cfc_congr fun x hx => Real.mul_self_sqrt (hnn x hx)
-      _ = star (zt t) * zt t := cfc_id ℝ _ (IsSelfAdjoint.star_mul_self (zt t))
+  let st : unitInterval → B := fun t => CFC.sqrt (star (zt t) * zt t)
+  have hst_sq : ∀ t : unitInterval, st t * st t = star (zt t) * zt t := fun t =>
+    CFC.sqrt_mul_sqrt_self (star (zt t) * zt t) (hzt_pos_nonneg t)
   have hst_sa : ∀ t : unitInterval, IsSelfAdjoint (st t) := fun t =>
-    cfc_predicate Real.sqrt (star (zt t) * zt t)
-  have hst_unit : ∀ t : unitInterval, IsUnit (st t) := by
-    intro t
-    have hsq_u : IsUnit (st t * st t) := by rw [hst_sq t]; exact hzt_pos_unit t
-    obtain ⟨w, hw⟩ := hsq_u
-    have hcomm : Commute (st t) (↑w⁻¹ : B) := by
-      have hcw : Commute (st t) (w : B) := by
-        show st t * w = w * st t
-        rw [hw]; simp [mul_assoc]
-      exact hcw.units_inv_right
-    exact ⟨⟨st t, st t * ↑w⁻¹,
-      by rw [← mul_assoc, ← hw, Units.mul_inv],
-      by rw [hcomm.eq, mul_assoc, ← hw, Units.inv_mul]⟩, rfl⟩
-  have hst_cont : Continuous st := by
-    set M : ℝ := (1 + r) ^ 2
-    have hspec : ∀ t : unitInterval, spectrum ℝ (star (zt t) * zt t) ⊆ Set.Icc 0 M := by
-      intro t x hx
-      refine ⟨spectrum_nonneg_of_nonneg (hzt_pos_nonneg t) hx, ?_⟩
-      have hnorm_zt : ‖zt t‖ ≤ 1 + r := by
-        calc ‖1 - (t : ℝ) • (1 - z)‖
-            ≤ ‖(1 : B)‖ + ‖(t : ℝ) • (1 - z)‖ := norm_sub_le _ _
-          _ ≤ 1 + (t : ℝ) * ‖1 - z‖ := by
-              gcongr
-              · exact (IsStarProjection.one B).norm_le
-              · rw [norm_smul, Real.norm_of_nonneg t.2.1]
-          _ ≤ 1 + 1 * r := by gcongr; exact t.2.2
-          _ = 1 + r := by ring
-      have hnorm_prod : ‖star (zt t) * zt t‖ ≤ M := by
-        rw [CStarRing.norm_star_mul_self, ← sq]
-        exact pow_le_pow_left₀ (norm_nonneg _) hnorm_zt 2
-      have hle : ‖x‖ ≤ ‖star (zt t) * zt t‖ := spectrum.norm_le_norm_of_mem hx
-      exact (le_abs_self x).trans (by simpa [Real.norm_eq_abs] using hle.trans hnorm_prod)
-    exact Continuous.cfc' isCompact_Icc Real.sqrt
-      (by fun_prop)
-      hspec
-      Real.continuous_sqrt.continuousOn
-      (fun t => IsSelfAdjoint.star_mul_self (zt t))
+    (CFC.sqrt_nonneg (star (zt t) * zt t)).isSelfAdjoint
+  have hst_unit : ∀ t : unitInterval, IsUnit (st t) := fun t =>
+    (CFC.isUnit_sqrt_iff (star (zt t) * zt t) (hzt_pos_nonneg t)).mpr (hzt_pos_unit t)
+  have hst_cont : Continuous st :=
+    CFC.continuousOn_sqrt.comp_continuous ((continuous_star.comp hzt_cont).mul hzt_cont)
+      hzt_pos_nonneg
   let stInv : unitInterval → B := fun t => Ring.inverse (st t)
   have hstInv_cont : Continuous stInv := by
     refine continuous_iff_continuousAt.mpr fun t => ?_
@@ -254,9 +215,10 @@ theorem exists_unitary_pathComponentOne_conj_of_norm_sub_lt_one [CStarAlgebra B]
         _ = star (z * p) * z := by rw [hzp]
         _ = p * (star z * z) := by simp [star_mul, hp.isSelfAdjoint.star_eq, mul_assoc]
     have hcomm_sp : Commute (st 1) p := by
-      have hs1 : st 1 = cfc Real.sqrt (star z * z) := by simp [st, hz1]
+      have hs1 : st 1 = cfc NNReal.sqrt (star z * z) := by
+        simp [st, hz1, CFC.sqrt_eq_cfc]
       rw [hs1]
-      exact hcomm_zzp.cfc_real Real.sqrt
+      exact hcomm_zzp.cfc_nnreal NNReal.sqrt
     have hcomm_sinvp : Commute (stInv 1) p := by
       change stInv 1 * p = p * stInv 1
       calc stInv 1 * p = stInv 1 * p * (st 1 * stInv 1) := by rw [hst_mul_stInv 1, mul_one]
