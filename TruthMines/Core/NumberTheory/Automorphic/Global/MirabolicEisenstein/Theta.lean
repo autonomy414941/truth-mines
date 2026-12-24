@@ -2,20 +2,8 @@
 module
 
 public import TruthMines.Core.NumberTheory.Automorphic.Global.MirabolicEisenstein.Height
-public import TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.AdelicPoisson.Translated
-public import TruthMines.Core.NumberTheory.Automorphic.Global.ConstantTerm
-public import TruthMines.Core.NumberTheory.Arith.Thesis.Zeta
-public import TruthMines.Core.NumberTheory.Arith.Thesis.Standard
-import TruthMines.Core.NumberTheory.Arith.Thesis.LTheory
-public import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
-import Mathlib.LinearAlgebra.Matrix.Transvection
-import Mathlib.MeasureTheory.Integral.Marginal
-import Mathlib.MeasureTheory.Group.LIntegral
 
-/-! # Poisson inversion and rapid decay for the full mirabolic theta kernel
-
-Recovered from the number-field mirabolic Eisenstein development. The adelic
-determinant modulus and scalar center below are the canonical Core and Mathlib ones. -/
+/-! # Poisson inversion and rapid decay for the full mirabolic theta kernel -/
 
 @[expose] public section
 
@@ -313,7 +301,7 @@ theorem mirabolicTheta_bound_le_one {n : ℕ} {K : Type*} [Field K] [NumberField
   obtain ⟨C₁, hC₁_nn, hdual_bd⟩ :=
     mirabolicTheta_rapid_decay_ge_one hΦ_hat (Gn.tinv g) 0
   have hdet_pos0 : 0 < (Global.determinantModulus _ _) g :=
-    Idele.moduleCharacter_pos (adelicGLDetIdele g)
+    determinantModulus_pos g
   have hdet_pos : 0 < ((Global.determinantModulus _ _) g)⁻¹ := inv_pos.mpr hdet_pos0
   let C_tot : ℝ := ‖Φ 0‖ + ((Global.determinantModulus _ _) g)⁻¹ * (C₁ + ‖vecFourier (Fin n) K Φ 0‖)
   refine ⟨C_tot, by positivity, fun t ht => ?_⟩

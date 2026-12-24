@@ -2,20 +2,8 @@
 module
 
 public import TruthMines.Core.NumberTheory.Automorphic.Global.MirabolicEisenstein.Continuation
-public import TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.AdelicPoisson.Translated
-public import TruthMines.Core.NumberTheory.Automorphic.Global.ConstantTerm
-public import TruthMines.Core.NumberTheory.Arith.Thesis.Zeta
-public import TruthMines.Core.NumberTheory.Arith.Thesis.Standard
-import TruthMines.Core.NumberTheory.Arith.Thesis.LTheory
-public import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
-import Mathlib.LinearAlgebra.Matrix.Transvection
-import Mathlib.MeasureTheory.Integral.Marginal
-import Mathlib.MeasureTheory.Group.LIntegral
 
-/-! # The global functional equation for mirabolic Eisenstein series
-
-Recovered from the number-field mirabolic Eisenstein development. The adelic
-determinant modulus and scalar center below are the canonical Core and Mathlib ones. -/
+/-! # The global functional equation for mirabolic Eisenstein series -/
 
 @[expose] public section
 
@@ -229,7 +217,7 @@ theorem mirabolicEisenstein_rationalGL_left {n : ℕ} {K : Type*} [Field K] [Num
   unfold mirabolicEisenstein
   rw [hraw]
 
-/-- Strict `Z_n(𝔸_K)`-invariance of `mirabolicEisenstein Φ χ` across all of `ℂ`. -/
+/-- Central-character transformation law for the analytically continued series. -/
 theorem mirabolicEisenstein_scalarAdelicGL {n : ℕ} {K : Type*} [Field K] [NumberField K]
     (hn : 1 ≤ n) {Φ : (Fin n → Adele K) → ℂ} (hΦ : Φ ∈ SchwartzBruhat (Fin n) K)
     (χ : CFT.Hecke K) (c : Idele K) (g : AdelicGL n K) (s : ℂ) :
@@ -284,5 +272,29 @@ theorem mirabolicEisenstein_scalarAdelicGL {n : ℕ} {K : Type*} [Field K] [Numb
     (mirabolicEisenstein_meromorphicNFOn Φ χ (scalarAdelicGL n c * g))
     (fun y hy => (mirabolicEisenstein_meromorphicNFOn Φ χ g hy).smul_const (s := (χ c : ℂ)⁻¹)) hev) s
 
+
+/-- In rank one and at the identity the normalized continuation is exactly the existing
+scalar Tate continuation.  In particular the Haar normalization is not an independent one. -/
+theorem mirabolicEisenstein_rankOne_eq_tate {K : Type*} [Field K] [NumberField K]
+    {Φ : (Fin 1 → Adele K) → ℂ} (hΦ : Φ ∈ SchwartzBruhat (Fin 1) K) (χ : CFT.Hecke K) :
+    mirabolicEisenstein Φ χ 1 = Thesis.Tate.completed (mirabolicTheta Φ 1) χ := by
+  let a : Idele K := (Thesis.Tate.exists_mc_ne K).choose
+  have ha : Idele.moduleCharacter a ≠ 1 := (Thesis.Tate.exists_mc_ne K).choose_spec
+  have hraw : mirabolicRaw Φ χ 1 a = Thesis.Tate.raw (mirabolicTheta Φ 1) χ a := by
+    funext z
+    simp [mirabolicRaw, mirabolicCompletedNum, mirabolicZeta, mirabolicCentered, mirabolicDenom,
+      Thesis.Tate.raw, Thesis.Tate.centered, Thesis.Tate.denom]
+  have hm := meromorphicOn_mirabolicRaw hΦ χ (1 : AdelicGL 1 K) a
+  rw [hraw] at hm
+  have hle : 𝓝[≠] (2 : ℂ) ≤ Filter.codiscreteWithin Set.univ := by
+    rw [Filter.codiscreteWithin]
+    have hset : (Set.univ \ {(2 : ℂ)} : Set ℂ) = {(2 : ℂ)}ᶜ := by ext y; simp
+    rw [← hset]
+    exact le_biSup (fun x : ℂ => 𝓝[Set.univ \ {x}] x) (Set.mem_univ (2 : ℂ))
+  apply Thesis.meroNF_ext (mirabolicEisenstein_meromorphicNFOn Φ χ 1)
+    (Thesis.Tate.completed_nf _ _)
+  have h := mirabolicEisenstein_eventuallyEq_raw (by decide : 1 ≤ 1) hΦ χ 1 ha 2
+  rw [hraw] at h
+  exact h.trans ((toMeromorphicNFOn_eqOn_codiscrete hm).filter_mono hle)
 
 end TruthMines.Core.NumberTheory.Automorphic.Global

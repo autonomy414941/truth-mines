@@ -2,20 +2,8 @@
 module
 
 public import TruthMines.Core.NumberTheory.Automorphic.Global.MirabolicEisenstein.RowAction
-public import TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.AdelicPoisson.Translated
-public import TruthMines.Core.NumberTheory.Automorphic.Global.ConstantTerm
-public import TruthMines.Core.NumberTheory.Arith.Thesis.Zeta
-public import TruthMines.Core.NumberTheory.Arith.Thesis.Standard
-import TruthMines.Core.NumberTheory.Arith.Thesis.LTheory
-public import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
-import Mathlib.LinearAlgebra.Matrix.Transvection
-import Mathlib.MeasureTheory.Integral.Marginal
-import Mathlib.MeasureTheory.Group.LIntegral
 
-/-! # The adelic vector Fourier transform under matrix row actions
-
-Recovered from the number-field mirabolic Eisenstein development. The adelic
-determinant modulus and scalar center below are the canonical Core and Mathlib ones. -/
+/-! # The adelic vector Fourier transform under matrix row actions -/
 
 @[expose] public section
 

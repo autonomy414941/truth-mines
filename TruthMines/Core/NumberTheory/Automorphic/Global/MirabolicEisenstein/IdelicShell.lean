@@ -2,20 +2,11 @@
 module
 
 public import TruthMines.Core.NumberTheory.Automorphic.Global.MirabolicEisenstein.Theta
-public import TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.AdelicPoisson.Translated
-public import TruthMines.Core.NumberTheory.Automorphic.Global.ConstantTerm
-public import TruthMines.Core.NumberTheory.Arith.Thesis.Zeta
+public import TruthMines.Core.NumberTheory.Arith.Thesis.LTheory
 public import TruthMines.Core.NumberTheory.Arith.Thesis.Standard
-import TruthMines.Core.NumberTheory.Arith.Thesis.LTheory
-public import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
-import Mathlib.LinearAlgebra.Matrix.Transvection
-import Mathlib.MeasureTheory.Integral.Marginal
 import Mathlib.MeasureTheory.Group.LIntegral
 
-/-! # Integrability and positive volume of idelic shells
-
-Recovered from the number-field mirabolic Eisenstein development. The adelic
-determinant modulus and scalar center below are the canonical Core and Mathlib ones. -/
+/-! # Integrability and positive volume of idelic shells -/
 
 @[expose] public section
 

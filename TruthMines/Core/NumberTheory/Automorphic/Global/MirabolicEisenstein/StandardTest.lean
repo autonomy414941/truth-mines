@@ -2,20 +2,9 @@
 module
 
 public import TruthMines.Core.NumberTheory.Automorphic.Global.MirabolicEisenstein.Residue
-public import TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.AdelicPoisson.Translated
-public import TruthMines.Core.NumberTheory.Automorphic.Global.ConstantTerm
-public import TruthMines.Core.NumberTheory.Arith.Thesis.Zeta
-public import TruthMines.Core.NumberTheory.Arith.Thesis.Standard
-import TruthMines.Core.NumberTheory.Arith.Thesis.LTheory
 public import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
-import Mathlib.LinearAlgebra.Matrix.Transvection
-import Mathlib.MeasureTheory.Integral.Marginal
-import Mathlib.MeasureTheory.Group.LIntegral
 
-/-! # Nonvanishing of the simple pole with the standard vector test
-
-Recovered from the number-field mirabolic Eisenstein development. The adelic
-determinant modulus and scalar center below are the canonical Core and Mathlib ones. -/
+/-! # Nonvanishing of the simple pole with the standard vector test -/
 
 @[expose] public section
 
@@ -118,5 +107,28 @@ theorem mirabolicEisenstein_standardTest_pole {n : ℕ} {K : Type*} [Field K] [N
     meromorphicOrderAt (mirabolicEisenstein (standardVectorTest n K).eval 1 g) 1 = (-1 : ℤ) :=
   (mirabolicEisenstein_meromorphicOrderAt_one hn (standardVectorTest_mem_schwartzBruhat n K)
     (by rw [vecFourier_standardVectorTest_zero]; exact one_ne_zero) g).2
+
+/-- The rank-`n` residue in *the existing scalar Tate normalization*: subtract the scalar
+Tate continuation of the standard rank-one theta test with coefficient `Φ̂(0)/n`; the
+residue is zero. No independently scaled Haar measure or unspecified proportionality remains. -/
+theorem mirabolicEisenstein_residue_eq_scalarTate {n : ℕ} {K : Type*} [Field K] [NumberField K]
+    (hn : 1 ≤ n) {Φ : (Fin n → Adele K) → ℂ} (hΦ : Φ ∈ SchwartzBruhat (Fin n) K)
+    (g : AdelicGL n K) :
+    Tendsto (fun s : ℂ => (s - 1) * (mirabolicEisenstein Φ 1 g s -
+        (vecFourier (Fin n) K Φ 0 / n) *
+          Thesis.Tate.completed (mirabolicTheta (standardVectorTest 1 K).eval 1) 1 s))
+      (𝓝[≠] (1 : ℂ)) (𝓝 0) := by
+  have ht := standardVectorTest_mem_schwartzBruhat 1 K
+  rw [← mirabolicEisenstein_rankOne_eq_tate ht]
+  have hs := mirabolicEisenstein_residue_tendsto_at_one (by decide : 1 ≤ 1) ht 1
+  simp only [vecFourier_standardVectorTest_zero, Nat.cast_one, div_one, mul_one] at hs
+  have h := (mirabolicEisenstein_residue_tendsto_at_one hn hΦ g).sub
+    (hs.const_mul (vecFourier (Fin n) K Φ 0 / n))
+  push_cast at h
+  convert h using 1
+  · ext s
+    ring
+  · congr 1
+    ring
 
 end TruthMines.Core.NumberTheory.Automorphic.Global

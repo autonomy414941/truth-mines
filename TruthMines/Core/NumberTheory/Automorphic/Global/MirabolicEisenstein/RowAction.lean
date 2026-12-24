@@ -3,21 +3,11 @@ module
 
 public import TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.AdelicPoisson.Translated
 public import TruthMines.Core.NumberTheory.Automorphic.Global.ConstantTerm
-public import TruthMines.Core.NumberTheory.Arith.Thesis.Zeta
-public import TruthMines.Core.NumberTheory.Arith.Thesis.Standard
-import TruthMines.Core.NumberTheory.Arith.Thesis.LTheory
-public import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
-import Mathlib.LinearAlgebra.Matrix.Transvection
-import Mathlib.MeasureTheory.Integral.Marginal
-import Mathlib.MeasureTheory.Group.LIntegral
 public import TruthMines.Core.NumberTheory.Automorphic.Global.NormOne
 public import TruthMines.Core.LinearAlgebra.GeneralLinear.Basic
 public import TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.LocalRowJacobian
 
-/-! # Local Haar Jacobians for adelic matrix rows
-
-Recovered from the number-field mirabolic Eisenstein development. The adelic
-determinant modulus and scalar center below are the canonical Core and Mathlib ones. -/
+/-! # Local Haar Jacobians for adelic matrix rows -/
 
 @[expose] public section
 
@@ -33,17 +23,6 @@ open TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.AdelicPoisson
 open scoped Classical BigOperators NNReal ENNReal Pointwise RestrictedProduct SchwartzMap
 
 namespace TruthMines.Core.NumberTheory.Automorphic.Global
-
-/-- Exact dot-product duality between right multiplication by `g` and right multiplication
-by `Gn.tinv g`. -/
-theorem dot_vecMul_tinv {n : ℕ} {R : Type*} [CommRing R]
-    (g : Matrix.GeneralLinearGroup (Fin n) R) (y x : Fin n → R) :
-    (∑ j : Fin n, (y ᵥ* (Gn.tinv g).val) j * (x ᵥ* g.val) j) =
-      ∑ i : Fin n, y i * x i := by
-  change (y ᵥ* (Gn.tinv g).val) ⬝ᵥ (x ᵥ* g.val) = y ⬝ᵥ x
-  rw [Gn.val_tinv, Matrix.vecMul_transpose, dotProduct_comm _ (x ᵥ* g.val),
-    Matrix.dotProduct_mulVec, Matrix.vecMul_vecMul, Units.mul_inv, Matrix.vecMul_one,
-    dotProduct_comm]
 
 /-- Idelic determinant `det g ∈ Idele K` of an adelic matrix `g ∈ AdelicGL n K`. -/
 def adelicGLDetIdele {n : ℕ} {K : Type*} [Field K] [NumberField K] :
@@ -67,28 +46,10 @@ def adelicGLDetIdele {n : ℕ} {K : Type*} [Field K] [NumberField K] :
   rw [Gn.det_tinv, map_inv, map_inv]
   rfl
 
-@[simp] theorem adelicGLDetIdele_rationalGL {n : ℕ} {K : Type*} [Field K] [NumberField K]
-    (γ : Matrix.GeneralLinearGroup (Fin n) K) :
-    adelicGLDetIdele (rationalGL n K γ) =
-      Idele.diag (Matrix.GeneralLinearGroup.det γ) := by
-  apply Idele.ext
-  intro v
-  apply Units.ext
-  rw [adelicGLDetIdele_val_place, Idele.diag_apply_val]
-  change (adelicGLEval n v (rationalGL n K γ)).val.det =
-    (algebraMap K v.Completion) γ.val.det
-  rw [adelicGLEval_rationalGL]
-  exact (RingHom.map_det (algebraMap K v.Completion) γ.val).symm
-
 /-- Center embedding `c ↦ c • I_n` from `Idele K` into `AdelicGL n K`. -/
 def scalarAdelicGL (n : ℕ) {K : Type*} [Field K] [NumberField K] :
     Idele K →* AdelicGL n K :=
   (GeneralLinearGroup.scalar (Fin n)).comp Idele.unitsEquiv.toMonoidHom
-
-@[simp] theorem adelicGLDetIdele_scalarAdelicGL (n : ℕ) {K : Type*} [Field K] [NumberField K]
-    (c : Idele K) :
-    adelicGLDetIdele (scalarAdelicGL n c) = c ^ n := by
-  simp [adelicGLDetIdele, scalarAdelicGL, GeneralLinearGroup.det_scalar]
 
 @[simp] theorem adelicGLDetMod_scalarAdelicGL (n : ℕ) {K : Type*} [Field K] [NumberField K]
     (c : Idele K) :

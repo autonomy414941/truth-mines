@@ -2,20 +2,8 @@
 module
 
 public import TruthMines.Core.NumberTheory.Automorphic.Global.MirabolicEisenstein.IdelicShell
-public import TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.AdelicPoisson.Translated
-public import TruthMines.Core.NumberTheory.Automorphic.Global.ConstantTerm
-public import TruthMines.Core.NumberTheory.Arith.Thesis.Zeta
-public import TruthMines.Core.NumberTheory.Arith.Thesis.Standard
-import TruthMines.Core.NumberTheory.Arith.Thesis.LTheory
-public import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
-import Mathlib.LinearAlgebra.Matrix.Transvection
-import Mathlib.MeasureTheory.Integral.Marginal
-import Mathlib.MeasureTheory.Group.LIntegral
 
-/-! # Centering the idelic Mellin integral of mirabolic theta
-
-Recovered from the number-field mirabolic Eisenstein development. The adelic
-determinant modulus and scalar center below are the canonical Core and Mathlib ones. -/
+/-! # Centering the idelic Mellin integral of mirabolic theta -/
 
 @[expose] public section
 
@@ -70,11 +58,13 @@ def mirabolicRaw {n : ℕ} {K : Type*} [Field K] [NumberField K]
 
 /-- Canonical base idele `a₀ ∈ 𝔸_K^×` with `|a₀|_{𝔸_K} = exp 1 > 1`. -/
 def mirabolicBaseIdele (K : Type*) [Field K] [NumberField K] : Idele K :=
-  (Thesis.Tate.exists_exp (1 : CFT.Hecke K) 1).choose
+  realCenterIdele ((Module.finrank ℚ K : ℝ)⁻¹)
 
 theorem mirabolicBaseIdele_moduleCharacter (K : Type*) [Field K] [NumberField K] :
     Idele.moduleCharacter (mirabolicBaseIdele K) = Real.exp 1 :=
-  (Thesis.Tate.exists_exp (1 : CFT.Hecke K) 1).choose_spec.1
+  by
+    rw [mirabolicBaseIdele, moduleCharacter_realCenterIdele, inv_mul_cancel₀]
+    exact_mod_cast (Module.finrank_pos (R := ℚ) (M := K)).ne'
 
 theorem one_lt_mirabolicBaseIdele_moduleCharacter (K : Type*) [Field K] [NumberField K] :
     1 < Idele.moduleCharacter (mirabolicBaseIdele K) := by
@@ -242,10 +232,8 @@ theorem integrable_mirabolicTheta_twist {n : ℕ} {K : Type*} [Field K] [NumberF
 
 theorem periodic_mirabolicTwist {K : Type*} [Field K] [NumberField K]
     {F : Idele K → ℂ} (hF : Idele.Periodic F) (n : ℕ) (χ : CFT.Hecke K) (s : ℂ) :
-    Idele.Periodic (Thesis.Tate.twist F χ ((n : ℂ) * s)) := by
-  intro t x
-  unfold Thesis.Tate.twist
-  rw [hF t x, map_mul, CFT.Hecke.zetaTwist_diag, mul_one]
+    Idele.Periodic (Thesis.Tate.twist F χ ((n : ℂ) * s)) :=
+  Thesis.Tate.periodic_twist_of_periodic χ hF _
 
 private lemma integrable_diff_mirabolicTwist {K : Type*} [Field K] [NumberField K]
     {F : Idele K → ℂ} (hF : Idele.Periodic F) {n : ℕ} {χ : CFT.Hecke K} {s : ℂ}
@@ -254,45 +242,8 @@ private lemma integrable_diff_mirabolicTwist {K : Type*} [Field K] [NumberField 
     Integrable (Thesis.Tate.twist (Thesis.Tate.diff F a k) χ ((n : ℂ) * s))
       (Idele.classSlice K) ∧
       mirabolicZeta n (Thesis.Tate.diff F a k) χ s =
-        (1 - k * (χ.zetaTwist ((n : ℂ) * s)) a⁻¹) * mirabolicZeta n F χ s := by
-  have hper := periodic_mirabolicTwist hF n χ s
-  obtain ⟨hsh_int, hsh_eq⟩ := Idele.Periodic.shift hper a
-  have hsh_int' : Integrable
-      (fun t => Thesis.Tate.twist F χ ((n : ℂ) * s) (a * t))
-      (Idele.classSlice K) := hsh_int.mpr hint
-  have hpt : (fun t => F (a * t) * (χ.zetaTwist ((n : ℂ) * s)) t) =
-      fun t => ((χ.zetaTwist ((n : ℂ) * s)) a⁻¹) *
-        Thesis.Tate.twist F χ ((n : ℂ) * s) (a * t) := by
-    funext t
-    unfold Thesis.Tate.twist
-    have hmul : (χ.zetaTwist ((n : ℂ) * s)) t =
-        (χ.zetaTwist ((n : ℂ) * s)) a⁻¹ *
-          (χ.zetaTwist ((n : ℂ) * s)) (a * t) := by
-      rw [← map_mul, inv_mul_cancel_left]
-    rw [hmul]
-    ring
-  have h2_int : Integrable
-      (fun t => k * (F (a * t) * (χ.zetaTwist ((n : ℂ) * s)) t))
-      (Idele.classSlice K) := by
-    simp_rw [congrFun hpt]
-    exact (hsh_int'.const_mul _).const_mul k
-  have hdiff_eq : Thesis.Tate.twist (Thesis.Tate.diff F a k) χ ((n : ℂ) * s) =
-      fun t => Thesis.Tate.twist F χ ((n : ℂ) * s) t -
-        k * (F (a * t) * (χ.zetaTwist ((n : ℂ) * s)) t) := by
-    funext t
-    unfold Thesis.Tate.twist Thesis.Tate.diff
-    ring
-  refine ⟨by rw [hdiff_eq]; exact hint.sub h2_int, ?_⟩
-  unfold mirabolicZeta Thesis.Tate.zeta
-  rw [hdiff_eq, integral_sub hint h2_int]
-  have hint_shift_val :
-      (∫ t, k * (F (a * t) * (χ.zetaTwist ((n : ℂ) * s)) t) ∂Idele.classSlice K) =
-        (k * (χ.zetaTwist ((n : ℂ) * s)) a⁻¹) *
-          ∫ t, Thesis.Tate.twist F χ ((n : ℂ) * s) t ∂Idele.classSlice K := by
-    simp_rw [congrFun hpt]
-    rw [integral_const_mul, integral_const_mul, hsh_eq, mul_assoc]
-  rw [hint_shift_val]
-  ring
+        (1 - k * (χ.zetaTwist ((n : ℂ) * s)) a⁻¹) * mirabolicZeta n F χ s :=
+  Thesis.Tate.zeta_diff_of_integrable χ hF hint a k
 
 theorem mirabolicZeta_centered {n : ℕ} {K : Type*} [Field K] [NumberField K]
     (hn : 1 ≤ n) {Φ : (Fin n → Adele K) → ℂ} (hΦ : Φ ∈ SchwartzBruhat (Fin n) K)
@@ -344,5 +295,36 @@ theorem mirabolicZeta_centered {n : ℕ} {K : Type*} [Field K] [NumberField K]
   unfold mirabolicDenom
   ring
 
+
+theorem periodic_mirabolicCentered {n : ℕ} {K : Type*} [Field K] [NumberField K]
+    {F : Idele K → ℂ} (hF : Idele.Periodic F) (a : Idele K) :
+    Idele.Periodic (mirabolicCentered n F a) := by
+  intro t x
+  dsimp only [mirabolicCentered, Thesis.Tate.diff]
+  rw [← mul_assoc a t, ← mul_assoc a (a * t), hF t x, hF (a * t) x, hF (a * (a * t)) x]
+
+theorem mirabolicCentered_halfPlane {n : ℕ} {K : Type*} [Field K] [NumberField K]
+    (hn : 1 ≤ n) {Φ : (Fin n → Adele K) → ℂ} (hΦ : Φ ∈ SchwartzBruhat (Fin n) K)
+    (χ : CFT.Hecke K) (g : AdelicGL n K) (a : Idele K) (z : ℂ) (hz : (n : ℝ) < z.re) :
+    Integrable (Thesis.Tate.twist (mirabolicCentered n (mirabolicTheta Φ g) a) χ z)
+      (Idele.classSlice K) := by
+  let s := z / (n : ℂ)
+  have hn' : 0 < (n : ℝ) := by exact_mod_cast hn
+  have hs : 1 < s.re := by
+    change 1 < (z / (↑(n : ℝ) : ℂ)).re
+    rw [Complex.div_ofReal_re]
+    exact (one_lt_div hn').mpr hz
+  have he : (n : ℂ) * s = z := by
+    change (n : ℂ) * (z / (n : ℂ)) = z
+    field_simp [show (n : ℂ) ≠ 0 by exact_mod_cast Nat.ne_of_gt hn]
+  have hper := mirabolicTheta_periodic Φ g
+  have hint := integrable_mirabolicTheta_twist hn hΦ χ g hs
+  have h₁ := (integrable_diff_mirabolicTwist hper hint a 1).1
+  have hper' : Idele.Periodic (Thesis.Tate.diff (mirabolicTheta Φ g) a 1) := by
+    intro t x
+    dsimp only [Thesis.Tate.diff]
+    rw [← mul_assoc, hper t x, hper (a * t) x]
+  have h₂ := (integrable_diff_mirabolicTwist hper' h₁ a (((Idele.moduleCharacter a)^n : ℝ) : ℂ)).1
+  simpa only [mirabolicCentered, he] using h₂
 
 end TruthMines.Core.NumberTheory.Automorphic.Global

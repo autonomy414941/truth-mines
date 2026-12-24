@@ -2,20 +2,8 @@
 module
 
 public import TruthMines.Core.NumberTheory.Automorphic.Global.MirabolicEisenstein.FunctionalEquation
-public import TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.AdelicPoisson.Translated
-public import TruthMines.Core.NumberTheory.Automorphic.Global.ConstantTerm
-public import TruthMines.Core.NumberTheory.Arith.Thesis.Zeta
-public import TruthMines.Core.NumberTheory.Arith.Thesis.Standard
-import TruthMines.Core.NumberTheory.Arith.Thesis.LTheory
-public import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
-import Mathlib.LinearAlgebra.Matrix.Transvection
-import Mathlib.MeasureTheory.Integral.Marginal
-import Mathlib.MeasureTheory.Group.LIntegral
 
-/-! # The constant residue of the global mirabolic Eisenstein series
-
-Recovered from the number-field mirabolic Eisenstein development. The adelic
-determinant modulus and scalar center below are the canonical Core and Mathlib ones. -/
+/-! # The constant residue of the global mirabolic Eisenstein series -/
 
 @[expose] public section
 
@@ -426,7 +414,7 @@ theorem mirabolicCompletedNum_one_at_one {n : ℕ} {K : Type*} [Field K] [Number
   rw [hzeta_val, Complex.cpow_one]
   have hD_cancel : (((Global.determinantModulus _ _) g : ℝ) : ℂ) * D = 1 :=
     mul_inv_cancel₀ (Complex.ofReal_ne_zero.mpr
-      (Idele.moduleCharacter_pos (adelicGLDetIdele g)).ne')
+      (determinantModulus_pos g).ne')
   have hA_eq : A = ((Real.exp 1 ^ n : ℝ) : ℂ) := by
     dsimp only [A]
     rw [ha₀_mod]
@@ -641,5 +629,26 @@ theorem mirabolicEisenstein_meromorphicOrderAt_one {n : ℕ} {K : Type*} [Field 
     rw [meromorphicOrderAt_eq_int_iff hmero]
     exact ⟨g_reg, hg_an, hg_ne, Filter.Eventually.filter_mono nhdsWithin_le_nhds hgev⟩
 
+
+/-- At zero the functional equation gives the opposite scalar residue times the value
+of the original test at the origin, with precisely the same idèlic measure. -/
+theorem mirabolicEisenstein_residue_tendsto_at_zero {n : ℕ} {K : Type*} [Field K] [NumberField K]
+    (hn : 1 ≤ n) {Φ : (Fin n → Adele K) → ℂ} (hΦ : Φ ∈ SchwartzBruhat (Fin n) K)
+    (g : AdelicGL n K) :
+    Tendsto (fun s : ℂ => s * mirabolicEisenstein Φ 1 g s) (𝓝[≠] (0 : ℂ))
+      (𝓝 (-((((Idele.classSlice K).real (ideleShell (mirabolicBaseIdele K)) / (n : ℝ) : ℝ) : ℂ) *
+        Φ 0))) := by
+  have hsub : Tendsto (fun s : ℂ => 1 - s) (𝓝[≠] (0 : ℂ)) (𝓝[≠] (1 : ℂ)) := by
+    refine tendsto_nhdsWithin_iff.mpr ⟨?_, ?_⟩
+    · have hc : Continuous (fun z : ℂ => 1-z) := continuous_const.sub continuous_id
+      simpa only [sub_zero] using (hc.tendsto 0).mono_left nhdsWithin_le_nhds
+    · exact eventually_nhdsWithin_iff.mpr (.of_forall fun z hz => by simpa using hz)
+  have h := ((mirabolicEisenstein_residue_tendsto_at_one hn (vecFourier_mem hΦ) (Gn.tinv g)).comp hsub).neg
+  rw [vecFourier_inversion hΦ] at h
+  simp only [neg_zero] at h
+  refine h.congr' (.of_forall fun s => ?_)
+  simp only [Function.comp_apply]
+  rw [mirabolicEisenstein_functional_equation hn hΦ 1 g s, inv_one]
+  ring
 
 end TruthMines.Core.NumberTheory.Automorphic.Global

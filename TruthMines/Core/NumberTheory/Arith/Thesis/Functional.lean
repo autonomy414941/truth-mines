@@ -39,9 +39,13 @@ def Pair (f g : Idele K → ℂ) (u v : ℂ) : Prop :=
 
 variable {f g : Idele K → ℂ} {u v : ℂ} (ψ : Hecke K)
 
-lemma Regular.periodic_twist (hf : Regular f) (s) : Periodic (twist f ψ s) := by
+lemma periodic_twist_of_periodic (hf : Periodic f) (s : ℂ) :
+    Periodic (twist f ψ s) := by
   intro t x
-  simp [twist, hf.periodic t x]
+  simp [twist, hf t x]
+
+lemma Regular.periodic_twist (hf : Regular f) (s) : Periodic (twist f ψ s) :=
+  periodic_twist_of_periodic ψ hf.periodic s
 
 lemma mc_ne (t : Idele K) : (moduleCharacter t : ℂ) ≠ 0 := by
   exact_mod_cast (moduleCharacter_pos t).ne'
@@ -50,35 +54,38 @@ lemma Pair.symm (hp : Pair f g u v) : Pair g f v u := by
   intro t
   rw [hp, inv_inv, map_inv, Complex.ofReal_inv, inv_inv, inv_mul_cancel_left₀ (mc_ne _)]
 
-lemma twist_invert (s) (t) :
-    ψ⁻¹.zetaTwist (1-s) t⁻¹ = (moduleCharacter t : ℂ)⁻¹ * ψ.zetaTwist s t := by
+/-- A centered idelic Mellin pair may have integral weight other than one.
+Rank one recovers the usual Tate transform; vector theta inversion has
+weight the dimension of the row. -/
+def CenteredPair (w : ℕ) (f g : Idele K → ℂ) : Prop :=
+  ∀ t, f t = ((moduleCharacter t : ℂ) ^ w)⁻¹ * g t⁻¹
+
+lemma twist_invert_weight (w : ℕ) (s : ℂ) (t : Idele K) :
+    ψ⁻¹.zetaTwist ((w : ℂ)-s) t⁻¹ =
+      ((moduleCharacter t : ℂ)^w)⁻¹ * ψ.zetaTwist s t := by
   rw [map_inv, Hecke.zetaTwist_apply, Hecke.zetaTwist_apply, Hecke.inv_apply,
-    Complex.cpow_sub _ _ (mc_ne _), Complex.cpow_one]
+    Complex.cpow_sub _ _ (mc_ne _), Complex.cpow_natCast]
   simp [div_eq_mul_inv]
   ring
 
-lemma Pair.center_twist (hp : Pair f g 0 0) (s) :
-    twist f ψ s = fun t => twist g ψ⁻¹ (1-s) t⁻¹ := by
+lemma CenteredPair.twist_eq {w : ℕ} (hp : CenteredPair w f g) (s : ℂ) :
+    twist f ψ s = fun t => twist g ψ⁻¹ ((w : ℂ)-s) t⁻¹ := by
   funext t
-  have h := hp t
-  simp only [add_zero] at h
-  rw [twist, twist, twist_invert, h]
+  rw [twist, twist, twist_invert_weight, hp t]
   ring
 
-lemma Pair.center_zeta (hp : Pair f g 0 0) (hg : Regular g) (s) :
-    zeta f ψ s = zeta g ψ⁻¹ (1-s) := by
-  rw [zeta, hp.center_twist]
-  exact (hg.periodic_twist ψ⁻¹ _).invert.2
-
-lemma Pair.center_integrable (hp : Pair f g 0 0) (hf : Regular f) (hg : Regular g) (s) :
-    Integrable (twist f ψ s) (classSlice K) := by
-  obtain ⟨r, hr⟩ := exists_gt (max 1 |s.re|)
-  have hr1 := (le_max_left ..).trans_lt hr
+lemma CenteredPair.integrable {w : ℕ} (hp : CenteredPair w f g) (period : Periodic g)
+    (hf : ∀ (z : ℂ), (w : ℝ) < z.re → Integrable (twist f ψ z) (classSlice K))
+    (hg : ∀ (z : ℂ), (w : ℝ) < z.re → Integrable (twist g ψ⁻¹ z) (classSlice K))
+    (s : ℂ) : Integrable (twist f ψ s) (classSlice K) := by
+  obtain ⟨r, hr⟩ := exists_gt (max (w : ℝ) |s.re|)
+  have hr1 : (w : ℝ) < r := lt_of_le_of_lt (le_max_left _ _) hr
+  have hr0 : 0 < r := lt_of_le_of_lt (Nat.cast_nonneg w) hr1
   have ⟨hm, hp'⟩ := abs_lt.mp ((le_max_right ..).trans_lt hr)
-  have i₁ : Integrable (twist f ψ r) (classSlice K) := hf.int _ (by simpa)
+  have i₁ : Integrable (twist f ψ r) (classSlice K) := hf _ (by simpa)
   have i₂ : Integrable (twist f ψ (-r)) (classSlice K) := by
-    rw [hp.center_twist, (hg.periodic_twist ψ⁻¹ _).invert.1]
-    exact hg.int _ (by simp; linarith)
+    rw [hp.twist_eq, (periodic_twist_of_periodic ψ⁻¹ period _).invert.1]
+    exact hg _ (by simp; linarith)
   refine (i₁.norm.add i₂.norm).mono' ?_ (.of_forall fun t => ?_)
   · have he : twist f ψ s =
         fun t => (twist f ψ r t * ψ.zetaTwist r t⁻¹) * ψ.zetaTwist s t := by
@@ -95,6 +102,33 @@ lemma Pair.center_integrable (hp : Pair f g 0 0) (hf : Regular f) (hg : Regular 
   rcases le_total 1 (moduleCharacter t) with h | h
   · exact le_add_of_le_of_nonneg (Real.rpow_le_rpow_of_exponent_le h hp'.le) (by positivity)
   · exact le_add_of_nonneg_of_le (by positivity) (Real.rpow_le_rpow_of_exponent_ge ht h hm.le)
+
+lemma CenteredPair.zeta_eq {w : ℕ} (hp : CenteredPair w f g) (hg : Periodic g) (s : ℂ) :
+    zeta f ψ s = zeta g ψ⁻¹ ((w : ℂ)-s) := by
+  rw [zeta, hp.twist_eq]
+  exact (periodic_twist_of_periodic ψ⁻¹ hg _).invert.2
+
+private lemma Pair.toCenteredPair (hp : Pair f g 0 0) : CenteredPair 1 f g := by
+  intro t
+  simpa only [add_zero, pow_one] using hp t
+
+lemma twist_invert (s) (t) :
+    ψ⁻¹.zetaTwist (1-s) t⁻¹ = (moduleCharacter t : ℂ)⁻¹ * ψ.zetaTwist s t := by
+  simpa only [Nat.cast_one, pow_one] using twist_invert_weight ψ 1 s t
+
+lemma Pair.center_twist (hp : Pair f g 0 0) (s) :
+    twist f ψ s = fun t => twist g ψ⁻¹ (1-s) t⁻¹ := by
+  simpa only [Nat.cast_one] using hp.toCenteredPair.twist_eq ψ s
+
+lemma Pair.center_zeta (hp : Pair f g 0 0) (hg : Regular g) (s) :
+    zeta f ψ s = zeta g ψ⁻¹ (1-s) := by
+  simpa only [Nat.cast_one] using hp.toCenteredPair.zeta_eq ψ hg.periodic s
+
+lemma Pair.center_integrable (hp : Pair f g 0 0) (hf : Regular f) (hg : Regular g) (s) :
+    Integrable (twist f ψ s) (classSlice K) := by
+  exact hp.toCenteredPair.integrable ψ hg.periodic
+    (fun _ hz => hf.int _ (by simpa only [Nat.cast_one] using hz))
+    (fun _ hz => hg.int _ (by simpa only [Nat.cast_one] using hz)) s
 
 lemma Pair.center_analytic (hp : Pair f g 0 0) (hf : Regular f) (hg : Regular g) (s) :
     AnalyticAt ℂ (zeta f ψ) s := by
@@ -125,22 +159,28 @@ lemma twist_diff (f : Idele K → ℂ) (a : Idele K) (k : ℂ) (s) :
   rw [mul_mul_mul_comm k, ← map_mul, inv_mul_cancel_left]
   exact sub_mul ..
 
+/-- Finite difference of an idèle-periodic Mellin transform at any integrable parameter. -/
+lemma zeta_diff_of_integrable (hf : Periodic f) {s : ℂ}
+    (hi : Integrable (twist f ψ s) (classSlice K)) (a : Idele K) (k : ℂ) :
+    Integrable (twist (diff f a k) ψ s) (classSlice K) ∧
+      zeta (diff f a k) ψ s = (1 - k * ψ.zetaTwist s a⁻¹) * zeta f ψ s := by
+  have hp := (periodic_twist_of_periodic ψ hf s).shift a
+  have hi' := (hp.1.mpr hi).const_mul (k * ψ.zetaTwist s a⁻¹)
+  constructor
+  · rw [twist_diff]
+    exact hi.sub hi'
+  · rw [zeta, twist_diff, integral_sub hi hi', integral_const_mul, hp.2, sub_mul, one_mul]
+    rfl
+
 lemma Regular.diff (hf : Regular f) (a : Idele K) (k : ℂ) : Regular (diff f a k) where
   periodic t x := by
     unfold Tate.diff
     rw [← mul_assoc, hf.periodic, hf.periodic]
-  int φ s hs := by
-    rw [twist_diff]
-    have hi := hf.int φ hs
-    exact hi.sub ((((hf.periodic_twist φ s).shift a).1.mpr hi).const_mul _)
+  int φ _ hs := (zeta_diff_of_integrable φ hf.periodic (hf.int φ hs) a k).1
 
 lemma Regular.zeta_diff (hf : Regular f) (a : Idele K) (k : ℂ) {s : ℂ} (hs : 1 < s.re) :
-    zeta (Tate.diff f a k) ψ s = (1 - k * ψ.zetaTwist s a⁻¹) * zeta f ψ s := by
-  have hp := (hf.periodic_twist ψ s).shift a
-  have hi := hf.int ψ hs
-  rw [zeta, twist_diff, integral_sub hi ((hp.1.mpr hi).const_mul _), integral_const_mul, hp.2,
-    sub_mul, one_mul]
-  rfl
+    zeta (Tate.diff f a k) ψ s = (1 - k * ψ.zetaTwist s a⁻¹) * zeta f ψ s :=
+  (zeta_diff_of_integrable ψ hf.periodic (hf.int ψ hs) a k).2
 
 def centered (f : Idele K → ℂ) (a : Idele K) :=
   diff (diff f a 1) a (moduleCharacter a)
