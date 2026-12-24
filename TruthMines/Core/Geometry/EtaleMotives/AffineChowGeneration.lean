@@ -2,6 +2,7 @@
 module
 
 public import TruthMines.Core.Geometry.EtaleMotives.ChowPullGeneration
+public import TruthMines.Core.Geometry.EtaleMotives.AffineLineChowPullback
 public import TruthMines.Core.Geometry.EtaleMotives.AffineSpaceLineTower
 
 /-! # Integral Chow classes on relative affine space, in every finite rank -/

@@ -17,7 +17,8 @@ universe u
 variable {X Y Z : Scheme.{u}}
 
 /-- Untruncated length of a geometric fibre at a point, written in the
-ambient local ring; infinite values mean the point is not component-generic. -/
+ambient local ring. On a Noetherian fibre the length is infinite precisely
+when the point is not component-generic in that fibre. -/
 def fiberMultiplicityLength (j : X ⟶ Y) (x : X) : ℕ∞ :=
   length (X.presheaf.stalk x) (X.presheaf.stalk x ⧸
     (maximalIdeal (Y.presheaf.stalk (j x))).map (j.stalkMap x).hom)
@@ -54,16 +55,6 @@ theorem fiberPullCycle_comp (j : X ⟶ Y) [LocallyOfFiniteType j] [QuasiCompact 
   change _ = a (g (j x)) * ((fiberMultiplicityLength g (j x)).toNat : ℤ) *
     ((fiberMultiplicityLength j x).toNat : ℤ)
   rw [fiberMultiplicityLength_comp,ENat.toNat_mul,Nat.cast_mul,Scheme.Hom.comp_apply,mul_assoc]
-
-theorem fundamentalCycle_length (X : Scheme.{u}) [AlgebraicGeometry.IsNoetherian X] (x : X) :
-    fundamentalCycle X x = ((length (X.presheaf.stalk x) (X.presheaf.stalk x)).toNat : ℤ) := by
-  classical
-  rw [fundamentalCycle_apply]
-  split_ifs with h
-  · rfl
-  · have ht : length (X.presheaf.stalk x) (X.presheaf.stalk x) = ⊤ :=
-      Classical.byContradiction (fun hn ↦ h (generic_of_stalk_length_finite x hn))
-    simp [ht]
 
 /-- Flat pullback preserves the complete fundamental cycle with the actual
 multiplicities of both schemes, whether or not they are reduced. -/

@@ -1,7 +1,8 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.Geometry.EtaleMotives.AffineLineChowPullback
+public import TruthMines.Core.Geometry.EtaleMotives.ChowPullImage
+public import TruthMines.Core.Geometry.EtaleMotives.FlatPullComposition
 
 /-! # Functorial generation by flat Chow pullback
 

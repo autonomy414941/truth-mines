@@ -58,16 +58,38 @@ theorem chowGenerated_of_finite_affineCharts (m : ℕ)
     have hU := HasAffineSpaceChart.generated n j O (h 0) (O.ι ≫ f)
     exact ChowGenerated.closed_open (IsPullback.of_hasPullback j i) (IsPullback.of_hasPullback j O.ι) f hcompl hr hZ hU
 
+/-- The local affine-space charts themselves force the asserted dimension
+of every generic component over its real residue field. -/
+theorem pureDimension_affineBundle (j : T ⟶ Y) [LocallyOfFiniteType j]
+    (charts : ∀ y : Y, ∃ U : Y.Opens, y ∈ U ∧ HasAffineSpaceChart n j U) :
+    FibersOfPureDimension j (Nat.card n) := by
+  intro y v
+  obtain ⟨U,hy,l,H⟩ := charts y
+  obtain ⟨z,hz⟩ : y ∈ Set.range U.ι := U.range_ι.symm ▸ hy
+  subst y
+  let F := fiberComparison H z
+  have hF : IsIso F := fiberComparison_isIso H z
+  let e := asIso F
+  let w := e.inv v.val
+  have he : F w = v.val := congrArg (fun a : j.fiber (U.ι z) ⟶ _ ↦ a v.val) e.inv_hom_id
+  have hgen : w ∈ genericPoints _ := (mem_genericPoints_iff_coheight_zero _).mpr
+    ((coheight_zero_image_iff e.inv v.val).mpr (coheight_eq_zero_of_component_generic v.property))
+  have h := fieldDimension_fiber_square H z w
+  rw [show fiberComparison H z w = v.val from he] at h
+  exact h.trans (affineBundle_pureDimension n U.toScheme z ⟨w,hgen⟩)
+
 /-- Stacks 42.32.1: in every integer dimension, true flat inverse image
 on integral Chow groups is surjective for Zariski-locally trivial affine
 space bundles over finite-type schemes over any field. -/
 theorem chowAffineBundlePull_surjective [AlgebraicGeometry.IsNoetherian T] [AlgebraicGeometry.IsNoetherian Y]
     (j : T ⟶ Y) [LocallyOfFiniteType j] [QuasiCompact j] [AlgebraicGeometry.Flat j]
-    (f : Y ⟶ Spec (.of k)) [LocallyOfFiniteType f] (hr : FibersOfPureDimension j (Nat.card n))
+    (f : Y ⟶ Spec (.of k)) [LocallyOfFiniteType f]
     (charts : ∀ y : Y, ∃ U : Y.Opens, y ∈ U ∧ HasAffineSpaceChart n j U) (p : ℤ) :
-    Function.Surjective (chowFlatPull j f hr p) := by
+    Function.Surjective (chowFlatPull j f (pureDimension_affineBundle n j charts) p) := by
   classical
-  choose U hy h using charts
+  let hr := pureDimension_affineBundle n j charts
+  have ch := charts
+  choose U hy h using ch
   obtain ⟨s,hs⟩ := isCompact_univ.elim_finite_subcover (fun y ↦ (U y : Set Y))
     (fun y ↦ (U y).isOpen) (fun y _ ↦ Set.mem_iUnion.mpr ⟨y,hy y⟩)
   let E := Fintype.equivFin s

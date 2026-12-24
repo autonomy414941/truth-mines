@@ -17,16 +17,6 @@ namespace TruthMines.Core.Geometry.EtaleMotives
 universe u
 variable {T X Z P : Scheme.{u}}
 
-private abbrev fiberComparison {l : P ⟶ T} {s : P ⟶ Z} {j : T ⟶ X} {i : Z ⟶ X}
-    (sq : IsPullback l s j i) (z : Z) : s.fiber z ⟶ j.fiber (i z) :=
-  pullback.map _ _ _ _ l (Spec.map (i.residueFieldMap z)) i sq.w.symm (by simp)
-
-private theorem fiberComparison_isIso {l : P ⟶ T} {s : P ⟶ Z} {j : T ⟶ X} {i : Z ⟶ X}
-    (sq : IsPullback l s j i) [SurjectiveOnStalks i] (z : Z) : IsIso (fiberComparison sq z) := by
-  have : IsIso (i.residueFieldMap z) :=
-    (ConcreteCategory.isIso_iff_bijective _).mpr (residueFieldMap_bijective i z)
-  exact (isPullback_fiberToSpecResidueField_of_isPullback sq z).isIso_fst_of_isIso
-
 private theorem changeField_iso {K L : Type u} [Field K] [Field L]
     (φ : CommRingCat.of K ⟶ .of L) (hφ : Function.Surjective φ) {S : Scheme.{u}}
     (g : S ⟶ Spec (.of L)) (z : S) :
@@ -35,6 +25,28 @@ private theorem changeField_iso {K L : Type u} [Field K] [Field L]
   have : Module.Finite K L := Module.Finite.of_surjective (Algebra.linearMap K L) hφ
   have he := pointTranscendenceDegree_restrictBase φ g z
   exact he.trans (by rw [trdeg_eq_zero (R := K) (A := L),zero_add])
+
+set_option backward.isDefEq.respectTransparency.types false in
+/-- Residue-field degree on corresponding point fibres, including
+nonclosed points and transports of the scalar structures. -/
+theorem fieldDimension_fiber_square {l : P ⟶ T} {s : P ⟶ Z} {j : T ⟶ X} {i : Z ⟶ X}
+    (sq : IsPullback l s j i) [SurjectiveOnStalks i] [LocallyOfFiniteType j] [LocallyOfFiniteType s]
+    (z : Z) (w : s.fiber z) :
+    (@CycleDimensionFunction.ofField (X.residueField (i z)) _ _ (j.fiberToSpecResidueField (i z))
+      (fiber_locallyOfFiniteType j (i z))).dim (fiberComparison sq z w) =
+    (@CycleDimensionFunction.ofField (Z.residueField z) _ _ (s.fiberToSpecResidueField z)
+      (fiber_locallyOfFiniteType s z)).dim w := by
+  let F := fiberComparison sq z
+  have hF : IsIso F := fiberComparison_isIso sq z
+  let a := s.fiberToSpecResidueField z
+  let b := j.fiberToSpecResidueField (i z)
+  let φ := i.residueFieldMap z
+  have hs : F ≫ b = a ≫ Spec.map φ := pullback.lift_snd ..
+  have he : pointTranscendenceDegree b (F w) = pointTranscendenceDegree a w :=
+    (pointTranscendenceDegree_open F b w).trans
+      ((congrArg (fun g ↦ pointTranscendenceDegree g w) hs).trans
+        (changeField_iso φ (residueFieldMap_bijective i z).2 a w))
+  exact congrArg (fun c : Cardinal ↦ (c.toNat : ℤ)) he
 
 set_option backward.isDefEq.respectTransparency.types false in
 /-- Relative pure dimension is unchanged when the base is restricted through
@@ -49,15 +61,7 @@ theorem FibersOfPureDimension.of_closed_square {l : P ⟶ T} {s : P ⟶ Z} {j : 
   have hg : F w.val ∈ genericPoints _ :=
     (mem_genericPoints_iff_coheight_zero _).mpr ((coheight_zero_image_iff F w.val).mpr
       (coheight_eq_zero_of_component_generic w.prop))
-  let a := s.fiberToSpecResidueField z
-  let b := j.fiberToSpecResidueField (i z)
-  let φ := i.residueFieldMap z
-  have hs : F ≫ b = a ≫ Spec.map φ := pullback.lift_snd ..
-  have he : pointTranscendenceDegree b (F w.val) = pointTranscendenceDegree a w.val :=
-    (pointTranscendenceDegree_open F b w.val).trans
-      ((congrArg (fun g ↦ pointTranscendenceDegree g w.val) hs).trans
-        (changeField_iso φ (residueFieldMap_bijective i z).2 a w.val))
-  exact (congrArg (fun c : Cardinal ↦ (c.toNat : ℤ)) he.symm).trans (hr (i z) ⟨_,hg⟩)
+  exact (fieldDimension_fiber_square sq z w.val).symm.trans (hr (i z) ⟨_,hg⟩)
 
 set_option backward.isDefEq.respectTransparency.types false in
 theorem fiberPointCycle_square {l : P ⟶ T} {s : P ⟶ Z} {j : T ⟶ X} {i : Z ⟶ X}

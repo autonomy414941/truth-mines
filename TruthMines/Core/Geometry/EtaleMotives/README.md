@@ -217,3 +217,31 @@ coefficient one; in particular the real product of two complex points has
 two points. These checks use actual scheme points and local rings. Internal
 intersections (diagonal Gysin), numerical equivalence and motives are not
 asserted by this construction.
+
+### Flat pullback and affine bundles
+
+For a flat finite-type morphism of pure relative dimension `r`,
+`chowFlatPull` maps the integral group `CH_p(Y)` to `CH_(p+r)(X)` by the
+fundamental cycles of its actual scheme fibres. This includes nonreduced
+fibres and nonnormal bases. It descends through the divisors of rational
+functions on *all* integral closed subschemes. The comparison with the
+existing exterior product is `fiberPullCycle_eq_exterior_fundamental`.
+For composition and commutative diagrams, `fieldFlatChowPull` lets the
+caller specify the target scheme's structure map and degree without casts.
+It agrees with the existing open restriction and commutes with closed
+pushforward in a Cartesian square.
+
+Over an arbitrary field, `chowAffineBundlePull_surjective` proves that
+every class on a Zariski-locally trivial affine-space bundle comes from
+the base in the correct degree, with **integer** coefficients. Its charts
+are Cartesian with actual relative affine schemes. They need not be global
+or have linear transition maps, and the relative dimension is derived
+from them. On ordinary affine space, `chowAffineSpaceTopEquivInt` gives
+the integers in top dimension, and `chowAffineSpace_subsingleton`
+gives zero in all other dimensions. We do not assert injectivity on
+arbitrary relative bundles, a zero-section or diagonal Gysin map, or an
+internal intersection product.
+
+References: Fulton, *Intersection Theory*, §1.7; Stacks Project,
+[flat pullback](https://stacks.math.columbia.edu/tag/02S0) and
+[affine bundles](https://stacks.math.columbia.edu/tag/02TS).

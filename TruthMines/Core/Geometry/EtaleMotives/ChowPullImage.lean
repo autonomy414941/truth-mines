@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.Geometry.EtaleMotives.AffineVerticalCycle
+public import TruthMines.Core.Geometry.EtaleMotives.ChowFlatPull
 
 /-! # Representing Chow classes by pulled-back cycles
 These auxiliary statements work with the unaltered finite-support cycles

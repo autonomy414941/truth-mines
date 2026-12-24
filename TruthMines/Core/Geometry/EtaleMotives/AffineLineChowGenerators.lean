@@ -2,6 +2,7 @@
 module
 
 public import TruthMines.Core.Geometry.EtaleMotives.ChowPullImage
+public import TruthMines.Core.Geometry.EtaleMotives.AffineVerticalCycle
 public import TruthMines.Core.Geometry.EtaleMotives.AffineHorizontalDivisor
 
 /-! # Horizontal Chow generators on the relative affine line

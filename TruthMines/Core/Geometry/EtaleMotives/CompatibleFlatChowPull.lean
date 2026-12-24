@@ -3,6 +3,7 @@ module
 
 public import TruthMines.Core.Geometry.EtaleMotives.ChowPullGeneration
 public import TruthMines.Core.Geometry.EtaleMotives.FieldChowLocalization
+public import TruthMines.Core.Geometry.EtaleMotives.FlatFiberComposition
 
 /-! # Pullback on intrinsically graded Chow groups
 
@@ -49,8 +50,8 @@ def fieldFlatChowPull (j : T ⟶ X) [LocallyOfFiniteType j] [QuasiCompact j] [Al
 theorem fieldFlatChowPull_comp (j : T ⟶ X) [LocallyOfFiniteType j] [QuasiCompact j] [AlgebraicGeometry.Flat j]
     (i : X ⟶ Y) [LocallyOfFiniteType i] [QuasiCompact i] [AlgebraicGeometry.Flat i]
     (f : Y ⟶ Spec (.of k)) [LocallyOfFiniteType f] {r s : ℕ} (hi : FibersOfPureDimension i r)
-    (hj : FibersOfPureDimension j s) (hc : FibersOfPureDimension (j ≫ i) (r+s)) (p : ℤ) :
-    fieldFlatChowPull (j ≫ i) f (j ≫ i ≫ f) (Category.assoc ..) hc p (p+(r+s : ℕ)) rfl =
+    (hj : FibersOfPureDimension j s) (p : ℤ) :
+    fieldFlatChowPull (j ≫ i) f (j ≫ i ≫ f) (Category.assoc ..) (FibersOfPureDimension.comp j i hi hj) p (p+(r+s : ℕ)) rfl =
       (fieldFlatChowPull j (i ≫ f) (j ≫ i ≫ f) rfl hj (p+r) (p+(r+s : ℕ)) (by push_cast; abel)).comp
       (fieldFlatChowPull i f (i ≫ f) rfl hi p (p+r) rfl) := by
   apply AddMonoidHom.ext; intro a

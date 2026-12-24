@@ -2,7 +2,8 @@
 module
 
 public import TruthMines.Core.Geometry.EtaleMotives.FlatPullCycles
-public import TruthMines.Core.Geometry.EtaleMotives.ExteriorPrincipal
+public import TruthMines.Core.Geometry.EtaleMotives.FlatComponentDivisor
+public import TruthMines.Core.Geometry.EtaleMotives.ChowCodimension
 
 /-! # Flat inverse image of a principal divisor
 The fibre cycle of a principal divisor on an integral scheme is the sum
@@ -36,26 +37,17 @@ theorem pureFieldDimension_flat_integral [IsIntegral X]
     (CycleDimensionFunction.ofField f).dim (genericPoint X) + r
   simpa only [w,Scheme.Hom.fiberι_asFiber,hgen] using hd
 
-include f in
-/-- Pullback of an arbitrary nonzero rational function's full divisor.
-No smoothness, geometric reducedness or normality assumption is made. -/
-theorem fiberPullCycle_principal [IsIntegral X] [AlgebraicGeometry.IsNoetherian X]
+/-- Codimension form used for comparing the general flat pullback theorem with existing exterior products. -/
+theorem fiberPullCycle_principal_of_degree [IsIntegral X] [AlgebraicGeometry.IsNoetherian X]
     [AlgebraicGeometry.IsNoetherian T] [QuasiCompact j]
-    {r : ℕ} (hr : FibersOfPureDimension j r) (q : X.functionField) (hq : q ≠ 0) :
+    {d : ℕ} (hp : PureFieldDimension (j ≫ f) d) (q : X.functionField) (hq : q ≠ 0)
+    (he' : fiberPullCycle j (principalCycle q) ∈ degreeCycles (.ofField (j ≫ f)) ((d : ℤ)-1)) :
     fiberPullCycle j (principalCycle q) = flatComponentDivisor j q := by
-  let d := genericFieldDimension f + r
-  have hp : PureFieldDimension (j ≫ f) d := pureFieldDimension_flat_integral j f hr
   have hd (η : genericPoints T) :
       (CycleDimensionFunction.ofField (j ≫ f)).dim η.val = (d : ℤ) - 1 + 1 := by
     rw [sub_add_cancel]
     exact hp η
   obtain ⟨s,hs,_⟩ := flatComponentDivisor_is_relation j (.ofField (j ≫ f)) ((d:ℤ)-1) hd q hq
-  have he := fiberPullCycle_mem_degree j f hr ((genericFieldDimension f : ℤ) - 1)
-    ⟨principalCycle q,principal_mem_top_sub_one f q⟩
-  have he' : fiberPullCycle j (principalCycle q) ∈ degreeCycles (.ofField (j ≫ f)) ((d : ℤ) - 1) := by
-    convert he using 2
-    dsimp only [d]
-    omega
   have ha := (mem_degreeCycles_iff_codimension (j ≫ f) hp 1 _).mp he'
   have hb := (mem_degreeCycles_iff_codimension (j ≫ f) hp 1 _).mp s.property
   ext z
@@ -74,5 +66,22 @@ theorem fiberPullCycle_principal [IsIntegral X] [AlgebraicGeometry.IsNoetherian 
   · have h₁ : fiberPullCycle j (principalCycle q) z = 0 := Classical.byContradiction (fun hn ↦ hz (ha z hn))
     have h₂ : s.val z = 0 := Classical.byContradiction (fun hn ↦ hz (hb z hn))
     rw [h₁,← hs,h₂]
+
+include f in
+/-- Pullback of an arbitrary nonzero rational function's full divisor.
+No smoothness, geometric reducedness or normality assumption is made. -/
+theorem fiberPullCycle_principal [IsIntegral X] [AlgebraicGeometry.IsNoetherian X]
+    [AlgebraicGeometry.IsNoetherian T] [QuasiCompact j]
+    {r : ℕ} (hr : FibersOfPureDimension j r) (q : X.functionField) (hq : q ≠ 0) :
+    fiberPullCycle j (principalCycle q) = flatComponentDivisor j q := by
+  let d := genericFieldDimension f + r
+  have hp : PureFieldDimension (j ≫ f) d := pureFieldDimension_flat_integral j f hr
+  have he := fiberPullCycle_mem_degree j f hr ((genericFieldDimension f : ℤ) - 1)
+    ⟨principalCycle q,principal_mem_top_sub_one f q⟩
+  have he' : fiberPullCycle j (principalCycle q) ∈ degreeCycles (.ofField (j ≫ f)) ((d : ℤ) - 1) := by
+    convert he using 2
+    dsimp only [d]
+    omega
+  exact fiberPullCycle_principal_of_degree j f hp q hq he'
 
 end TruthMines.Core.Geometry.EtaleMotives

@@ -39,13 +39,6 @@ theorem fiberPullCycle_point_of_integral (j : X ⟶ Y) [LocallyOfFiniteType j] [
   rw [fundamentalCycle_eq_pointBasisOne]
   exact cycleExtend_pointBasisOne _ _
 
-private theorem dim_lt_generic [IsIntegral X] (δ : CycleDimensionFunction X) (x : X) (hx : x ≠ genericPoint X) :
-    δ.dim x < δ.dim (genericPoint X) := by
-  have h : x ≤ genericPoint X := Scheme.le_iff_specializes.mpr ((genericPoint_spec X).specializes (Set.mem_univ x))
-  apply δ.strictMono (lt_of_le_not_ge h ?_)
-  intro hh
-  exact hx ((Scheme.le_iff_specializes.mp hh).antisymm (Scheme.le_iff_specializes.mp h)).eq
-
 variable (n : Type u) [Unique n]
 
 private theorem pureLine (S : Scheme.{u}) : FibersOfPureDimension (𝔸(n; S) ↘ S) 1 := by
@@ -62,7 +55,7 @@ private theorem degree_zero_of_nongeneric_fiber (y : X) (w : (𝔸(n; X) ↘ X).
   let e := genericPoint (j.fiber y)
   have he : e ∈ genericPoints (j.fiber y) := by simp [e,genericPoints_eq_singleton]
   have h1 : δ.dim e = 1 := pureLine n X y ⟨e,he⟩
-  have hlt := dim_lt_generic δ w hw
+  have hlt := δ.dim_lt_generic w hw
   have hnn : 0 ≤ δ.dim w := Int.natCast_nonneg _
   change δ.dim w = 0
   change δ.dim (genericPoint _) = 1 at h1
@@ -85,7 +78,7 @@ theorem affineLine_vertical_full_fiber [IsIntegral X] (f : X ⟶ Spec (.of k)) [
   rw [hc] at he
   have he' : (1 : ℕ) = ((d+1 : ℕ) - Δ.dim t : ℤ).toNat := by exact_mod_cast he
   have hdim : Δ.dim t = (d : ℤ) := by push_cast at he'; omega
-  have hlt : δ.dim y < (d : ℤ) := dim_lt_generic δ y hv
+  have hlt : δ.dim y < (d : ℤ) := δ.dim_lt_generic y hv
   have hw : w = genericPoint (j.fiber y) := by
     by_contra hn
     have h0 := degree_zero_of_nongeneric_fiber n y w hn

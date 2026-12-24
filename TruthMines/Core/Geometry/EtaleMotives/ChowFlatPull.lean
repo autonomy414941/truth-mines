@@ -3,7 +3,7 @@ module
 
 public import TruthMines.Core.Geometry.EtaleMotives.FlatPullPrincipal
 public import TruthMines.Core.Geometry.EtaleMotives.FlatPullBaseChange
-public import TruthMines.Core.Geometry.EtaleMotives.ExteriorDescentLeft
+public import TruthMines.Core.Geometry.EtaleMotives.ChowRelationCycles
 
 /-! # Flat pullback on genuine homogeneous Chow groups
 

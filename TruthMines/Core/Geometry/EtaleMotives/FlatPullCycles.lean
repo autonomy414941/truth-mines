@@ -2,7 +2,7 @@
 module
 
 public import TruthMines.Core.Geometry.EtaleMotives.FiberCycleDimension
-public import TruthMines.Core.Geometry.EtaleMotives.IntegralExteriorFiber
+public import TruthMines.Core.Geometry.EtaleMotives.PointCycleExpansion
 
 /-! # Fibre pullback on integer cycles and its degree
 
@@ -46,12 +46,7 @@ theorem fiberPointCycle_at (j : X ⟶ Y) [LocallyOfFiniteType j] [QuasiCompact j
   let := fiber_noetherian j y
   refine (cycleExtend_apply_image (X := j.fiber y) (Y := X)
     ⟨j.fiberι y,(j.fiberι y).isEmbedding.injective⟩ (fundamentalCycle _) w).trans ?_
-  rw [fundamentalCycle_apply]
-  split_ifs with h
-  · rfl
-  · have htop : length ((j.fiber y).presheaf.stalk w) ((j.fiber y).presheaf.stalk w) = ⊤ :=
-      Classical.byContradiction (fun hn ↦ h (generic_of_stalk_length_finite w hn))
-    simp [htop]
+  exact fundamentalCycle_length _ _
 
 /-- Linear pullback by the cycles of the actual point fibres. -/
 def fiberPullCycle (j : X ⟶ Y) [LocallyOfFiniteType j] [QuasiCompact j] [CompactSpace X] [CompactSpace Y] :
