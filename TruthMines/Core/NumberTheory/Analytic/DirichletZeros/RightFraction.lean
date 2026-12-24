@@ -48,6 +48,49 @@ noncomputable def dirichletRightDiskZeros {N : ℕ} [NeZero N] (χ : DirichletCh
     (t : ℝ) : Finset ℂ :=
   zerosInClosedDisc (poleFreeLFunction χ) (dirichletZeroCenter t) (7/4)
 
+/-- Conductor-uniform analytic remainder on the right-hand disc, including multiplicity
+mass. The same remainder controls all derivatives at points with a fixed interior margin. -/
+theorem poleFree_disc_analytic_remainder_right {N : ℕ} [NeZero N]
+    (χ : DirichletCharacter ℂ N) (t : ℝ) :
+    ∃ R : ℂ → ℂ, AnalyticOnNhd ℂ R (ball (dirichletZeroCenter t) (7/4)) ∧
+      (∀ z, ‖z-dirichletZeroCenter t‖ ≤ 3/2 →
+        ‖R z‖ ≤ 224*(dirichletWindowLog N t +
+          (∑ w ∈ dirichletRightDiskZeros χ t,
+            (analyticOrderNatAt (poleFreeLFunction χ) w:ℝ))*Real.log 14)) ∧
+      (∀ z ∈ ball (dirichletZeroCenter t) (7/4), poleFreeLFunction χ z ≠ 0 →
+        logDeriv (poleFreeLFunction χ) z = R z +
+          ∑ w ∈ dirichletRightDiskZeros χ t,
+            (analyticOrderNatAt (poleFreeLFunction χ) w:ℂ)/(z-w)) ∧
+      (∑ w ∈ dirichletRightDiskZeros χ t,
+        (analyticOrderNatAt (poleFreeLFunction χ) w:ℝ)) ≤
+          dirichletWindowLog N t/Real.log (30/29) := by
+  classical
+  let d := Real.log (30/29 : ℝ)
+  let c := dirichletZeroCenter t
+  let f := poleFreeLFunction χ
+  let S := dirichletRightDiskZeros χ t
+  let m := analyticOrderNatAt f
+  let B := dirichletWindowLog N t
+  have hb : 0 < B := lt_of_lt_of_le zero_lt_one (dirichletWindowLog_one_le N t)
+  have hc : f c ≠ 0 := poleFreeLFunction_ne_zero_of_one_le_re χ (by simp [c])
+  have hs (w) : w ∈ S ↔ w ∈ closedBall c (7/4) ∧ f w = 0 :=
+    mem_zerosInClosedDisc (differentiable_poleFreeLFunction χ) hc
+  have houter (w) (hw : w ∈ sphere c (15/8)) : ‖f w‖ ≤ Real.exp B * ‖f c‖ := by
+    have hG := dirichlet_jensen_disc_growth χ t (le_of_eq (mem_sphere_iff_norm.mp hw))
+    have hH := half_le_norm_poleFreeLFunction χ (dirichletZeroCenter_re t)
+    have hN : (0:ℝ) < N := by exact_mod_cast NeZero.pos N
+    change _ ≤ Real.exp (Real.log (48*N*(|t|+5)^2))*‖poleFreeLFunction χ (dirichletZeroCenter t)‖
+    rw [Real.exp_log (by positivity)]
+    exact hG.trans (by nlinarith [mul_le_mul_of_nonneg_left hH (by positivity : 0 ≤ 48*(N:ℝ)*(|t|+5)^2)])
+  obtain ⟨R,hRa,hRb,hReq⟩ := exists_logDeriv_disk_remainder
+    (differentiable_poleFreeLFunction χ) hb hc S hs houter
+  have hSm : (∑ w ∈ S, (m w:ℝ)) ≤ B/d := by
+    have hi := sum_analyticOrderNat_le_disc (differentiable_poleFreeLFunction χ) c (29/16) S
+      (fun w hw => closedBall_subset_closedBall (by norm_num : (7/4:ℝ) ≤ 29/16) ((hs w).1 hw).1)
+    exact (by exact_mod_cast hi : (∑ w ∈ S, (m w:ℝ)) ≤ ((∑ᶠ w, divisor f (closedBall c (29/16)) w : ℤ):ℝ))
+      |>.trans (dirichlet_jensen_local_mass χ t)
+  exact ⟨R,hRa,hRb,hReq,hSm⟩
+
 /-- The quantitative disc expansion and divisor-mass bound before replacing the disc by an
 ordinate window. This holds for all characters, including imprimitive ones. -/
 theorem poleFree_disc_fraction_right {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N)
@@ -61,35 +104,15 @@ theorem poleFree_disc_fraction_right {N : ℕ} [NeZero N] (χ : DirichletCharact
     (∑ w ∈ dirichletRightDiskZeros χ s.im,
       (analyticOrderNatAt (poleFreeLFunction χ) w:ℝ)) ≤
       dirichletWindowLog N s.im/Real.log (30/29) := by
-  classical
-  let d := Real.log (30/29 : ℝ)
-  let t := s.im
-  let c := dirichletZeroCenter t
-  let f := poleFreeLFunction χ
-  let S := dirichletRightDiskZeros χ t
-  let m := analyticOrderNatAt f
-  let B := dirichletWindowLog N t
-  have hb : 0 < B := lt_of_lt_of_le zero_lt_one (dirichletWindowLog_one_le N t)
-  have hc : f c ≠ 0 := poleFreeLFunction_ne_zero_of_one_le_re χ (by simp [c])
-  have hs (w) : w ∈ S ↔ w ∈ closedBall c (7/4) ∧ f w = 0 :=
-    mem_zerosInClosedDisc (differentiable_poleFreeLFunction χ) hc
-  have hsc : ‖s-c‖ ≤ 3/2 := by
-    have he : s-c = ((s.re-2 : ℝ) : ℂ) := by apply Complex.ext <;> simp [c,t]
-    rw [he,Complex.norm_real,Real.norm_eq_abs,abs_of_nonpos (by linarith)]; linarith
-  have houter (w) (hw : w ∈ sphere c (15/8)) : ‖f w‖ ≤ Real.exp B * ‖f c‖ := by
-    have hG := dirichlet_jensen_disc_growth χ t (le_of_eq (mem_sphere_iff_norm.mp hw))
-    have hH := half_le_norm_poleFreeLFunction χ (dirichletZeroCenter_re t)
-    have hN : (0:ℝ) < N := by exact_mod_cast NeZero.pos N
-    change _ ≤ Real.exp (Real.log (48*N*(|t|+5)^2))*‖poleFreeLFunction χ (dirichletZeroCenter t)‖
-    rw [Real.exp_log (by positivity)]
-    exact hG.trans (by nlinarith [mul_le_mul_of_nonneg_left hH (by positivity : 0 ≤ 48*(N:ℝ)*(|t|+5)^2)])
-  have hloc := norm_logDeriv_sub_disk_poles (differentiable_poleFreeLFunction χ) hb hc hfs hsc S hs houter
-  have hSm : (∑ w ∈ S, (m w:ℝ)) ≤ B/d := by
-    have hi := sum_analyticOrderNat_le_disc (differentiable_poleFreeLFunction χ) c (29/16) S
-      (fun w hw => closedBall_subset_closedBall (by norm_num : (7/4:ℝ) ≤ 29/16) ((hs w).1 hw).1)
-    exact (by exact_mod_cast hi : (∑ w ∈ S, (m w:ℝ)) ≤ ((∑ᶠ w, divisor f (closedBall c (29/16)) w : ℤ):ℝ))
-      |>.trans (dirichlet_jensen_local_mass χ t)
-  exact ⟨hloc,hSm⟩
+  obtain ⟨R,_,hR,heq,hmass⟩ := poleFree_disc_analytic_remainder_right χ s.im
+  have hsc : ‖s-dirichletZeroCenter s.im‖ ≤ 3/2 := by
+    have he : s-dirichletZeroCenter s.im = ((s.re-2 : ℝ) : ℂ) := by
+      apply Complex.ext <;> simp [dirichletZeroCenter]
+    rw [he,Complex.norm_real,Real.norm_eq_abs,abs_of_nonpos (by linarith)]
+    linarith
+  refine ⟨?_,hmass⟩
+  rw [heq s (mem_ball_iff_norm.mpr (by linarith)) hfs,add_sub_cancel_right]
+  exact hR s hsc
 
 /-- Normalized right-half expansion, valid even at low heights, because the principal pole has
 been removed. The local sum still uses the zeros of the ordinary L-function. -/
