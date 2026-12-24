@@ -363,7 +363,7 @@ compares both arrows with the genuine ambient conormal sequence on the
 affine basis, with sign `da ↦ a ⊗ 1 − 1 ⊗ a`. This is the order-one
 geometric case of the [representing theorem](https://stacks.math.columbia.edu/tag/0G3S)
 and [principal-parts exact sequence](https://stacks.math.columbia.edu/tag/0G3V);
-higher-order operators and the exponential/Chern-character identity are not claimed.
+this principal-parts package does not treat higher-order operators or Chern characters. Its canonical scalar extension is used by the [degreewise Atiyah–HKR comparison below](#normalized-geometric-atiyah-powers-under-hkr).
 
 ## Polynomial Hochschild–Kostant–Rosenberg
 
@@ -867,3 +867,31 @@ derived-sections map of the tensor with that coefficient map.
 No quasi-coherence, chosen global frame, or invertibility of the
 coefficient map is required. Neither theorem asserts a cup-product,
 Gerstenhaber-bracket, or Todd-corrected comparison.
+
+### Normalized geometric Atiyah powers under HKR
+
+For a smooth separated scheme over a characteristic-zero field,
+[AtiyahPowerProjection](HKR/AtiyahPowerProjection.lean) proves the degreewise
+form of [Căldăraru, *The Mukai pairing II*, Definition 4.3 and Proposition 4.4](https://people.math.wisc.edu/~caldararu/publications/Mukai2.pdf#page=22),
+with the explicit sign of the native connecting and cochain-shift conventions.
+
+On the geometric square the zero power is the diagonal unit
+(`squareOrderedJetPower_zero`). In degree one
+[`squareOrderedJetPower_one_canonical`](HKR/AtiyahCanonicalFirstPower.lean)
+identifies the extension with the already constructed conormal sequence:
+the morphism of short complexes is the identity on the first-neighborhood
+structure module, and identifies *both* geometric arrows on all opens.
+Further steps are genuine Yoneda products with right-endpoint jets
+(`squareOrderedJetPower_succ`). Their ordered differential coefficients are
+the sheafifications of the affine-site tensor powers; the final projection
+is to ordinary exterior forms and divides by the factorial **once**.
+
+The previously constructed geometric HKR map takes the result in degree
+`n` to the exterior projection multiplied by `(-1)^(n*(n+1)/2)`
+(`squareOrderedJetPower_hkr` and `jetSign_closed`). Connecting maps
+contribute the sign `(-1)^(n+1)` at each successor. This is equality of
+global derived morphisms, not a chartwise comparison of Ext classes. It is
+a degreewise formula, not an assembled map into a direct sum. Comparing
+the Hochschild Chern character of a perfect complex still needs its kernel
+action and trace; no Chern character, Todd-corrected product or Hodge
+conjecture is claimed here.
