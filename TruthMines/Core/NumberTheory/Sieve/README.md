@@ -26,7 +26,12 @@ Mathlib's `BoundingSieve` and `SelbergLinearForms` with:
 3. **Maynard–Tao multidimensional sieve criterion and bounded prime gaps conditional on an
    explicit level-of-distribution hypothesis** (`MaynardTaoSieve.lean`). No Bombieri–Vinogradov or
    Elliott–Halberstam theorem is proved or assumed here: `HasLevelOfDistribution θ` is passed as an
-   explicit `Prop` hypothesis to every theorem that invokes it.
+   explicit `Prop` hypothesis to every theorem that invokes it (note that `main` separately
+   provides `classical_bombieri_vinogradov_prime_count` in
+   `TruthMines/Core/NumberTheory/Analytic/PrimeProgressions/PrimeCountingMean.lean` and the prime
+   number theorem ratio `primes_ratio` in
+   `TruthMines/Core/NumberTheory/Arith/Prime/PrimeCounting.lean`, enabling future unconditional
+   and sharp-constant follow-ups).
 
 ## Key Declarations
 
@@ -81,8 +86,9 @@ Mathlib's `BoundingSieve` and `SelbergLinearForms` with:
   `truncatedMarginalEnergy`, `totalTruncatedMarginalEnergy`, `standardMarginalEnergy`,
   `totalStandardMarginalEnergy`, `IsAdmissibleSimplexTest` (`IntegrableOn F²`, `IntegrableOn F`,
   and `0 < simplexEnergy k scale F`, contrasted with Maynard's Riemann-integrable tests with
-  nonzero marginal energies), `standardMaynardConstant`, `IsCoordSymmetric`, `insertIdxEquiv`,
-  `swapInsertPerm`, `insertNth_comp_swapInsertPerm`, `sq_setIntegral_le_mul_setIntegral_div`,
+  nonzero marginal energies), `standardMaynardConstant`, `IsCoordSymmetric`, `swapInsertPerm`
+  (via Mathlib's `finSuccEquiv'`), `insertNth_comp_swapInsertPerm`,
+  `sq_setIntegral_le_mul_setIntegral_div`,
   `sq_intervalIntegral_le_mul_intervalIntegral_div`, `fubini_fiber_activeTubeSet`.
 - Symmetry and upper-bound theorems: `marginalFiberIntegral_eq_zero_of_coordSymmetric`,
   `truncatedMarginalEnergy_eq_zero_of_coordSymmetric`,
@@ -123,7 +129,9 @@ Mathlib's `BoundingSieve` and `SelbergLinearForms` with:
   `integral_fintype_prod_eq_pow`, `integral_fintype_prod_eq_prod`,
   `Nat.chineseRemainderOfFinset`,
   `Finset.prod_dvd_of_coprime`, `Finset.prod_primes_dvd`,
-  `Nat.factorization_eq_one_of_squarefree`, `sum_Ioo_inv_sq_le`,
+  `Nat.factorization_eq_one_of_squarefree`, `Nat.factorization_lcm`,
+  `Nat.squarefree_iff_factorization_le_one`, `Finset.squarefree_prod_of_pairwise_isCoprime`,
+  `sum_Ioo_inv_sq_le`,
   `Continuous.finInsertNth` (in `MaynardVariational.lean`), `Nat.Ioc_filter_modEq_card`,
   `BetaSieve.prime_product_squarefree`, `SelbergLinearForms.sum_tail_inv_mul_sqrt_le`, and
   `SelbergSieve.card_primeFactors_eq_omega`): `g2`,

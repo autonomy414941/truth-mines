@@ -314,33 +314,17 @@ theorem setIntegral_dilatedSimplex_eq_iterated {k : ℕ} (scale : ℝ)
 @[expose] def IsCoordSymmetric {n : ℕ} (φ : (Fin n → ℝ) → ℝ) : Prop :=
   ∀ (σ : Equiv.Perm (Fin n)) (x : Fin n → ℝ), φ (x ∘ σ) = φ x
 
-/-- Canonical equivalence `Option (Fin n) ≃ Fin (n + 1)` sending `none ↦ p` and
-`some l ↦ p.succAbove l`. -/
-@[expose] def insertIdxEquiv {n : ℕ} (p : Fin (n + 1)) : Option (Fin n) ≃ Fin (n + 1) where
-  toFun
-    | none => p
-    | some l => p.succAbove l
-  invFun := Fin.succAboveCases p none (fun l => some l)
-  left_inv o := by
-    cases o with
-    | none => simp
-    | some l => simp
-  right_inv r := by
-    induction r using p.succAboveCases with
-    | x => simp
-    | p l => simp
-
 /-- Coordinate permutation sending pivot `p` to pivot `q` and `p.succAbove l` to `q.succAbove l`. -/
 @[expose] def swapInsertPerm {n : ℕ} (p q : Fin (n + 1)) : Equiv.Perm (Fin (n + 1)) :=
-  (insertIdxEquiv p).symm.trans (insertIdxEquiv q)
+  (finSuccEquiv' p).trans (finSuccEquiv' q).symm
 
 lemma insertNth_comp_swapInsertPerm {n : ℕ} (p q : Fin (n + 1))
     (u : ℝ) (v : Fin n → ℝ) :
     (q.insertNth u v) ∘ swapInsertPerm p q = p.insertNth u v := by
   ext r
   induction r using p.succAboveCases with
-  | x => simp [swapInsertPerm, insertIdxEquiv]
-  | p l => simp [swapInsertPerm, insertIdxEquiv]
+  | x => simp [swapInsertPerm]
+  | p l => simp [swapInsertPerm]
 
 lemma isClosed_dilatedSimplex (k : ℕ) (scale : ℝ) :
     IsClosed (dilatedSimplex k scale) := by

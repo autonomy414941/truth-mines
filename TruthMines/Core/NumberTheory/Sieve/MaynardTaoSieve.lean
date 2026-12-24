@@ -1197,20 +1197,16 @@ private lemma sum_dvd_moebius_prod_eq_coprime {k : ℕ} {R : ℝ} {W : ℕ}
             |>.coprime_dvd_right (hdvd e₂).2
         · exact (coprime_coords_of_mem_maynardSupport hd₁ h1).coprime_dvd_left (hdvd e₁).1
             |>.coprime_dvd_right (hdvd e₂).1
-      have hsq_prod : ∀ T : Finset P, Squarefree (∏ e ∈ T, a e) := fun T ↦ by
-        induction T using Finset.induction_on with
-        | empty => simp
-        | @insert e T heT ih =>
-          rw [Finset.prod_insert heT]
-          exact Nat.squarefree_mul_iff.mpr
-            ⟨Nat.coprime_prod_right_iff.mpr fun e' he' ↦ hcop_pairs e e' (fun h ↦ heT (h ▸ he')),
-              (squarefree_coord_of_mem_maynardSupport hd₁ e.val.1).squarefree_of_dvd (hdvd e).1, ih⟩
+      have hsq_prod : Squarefree (∏ e : P, a e) :=
+        Finset.squarefree_prod_of_pairwise_isCoprime
+          (fun e₁ _ e₂ _ hne ↦ Nat.coprime_iff_isRelPrime.mp (hcop_pairs e₁ e₂ hne))
+          fun e _ ↦ (squarefree_coord_of_mem_maynardSupport hd₁ e.val.1).squarefree_of_dvd (hdvd e).1
       have hcopW : (∏ e : P, a e).Coprime W :=
         Nat.coprime_prod_left_iff.mpr fun e _ ↦
           (coprime_W_coord_of_mem_maynardSupport hd₁ e.val.1).coprime_dvd_left (hdvd e).1
       exact Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr
         ⟨Fintype.mem_piFinset.mpr fun e ↦ Finset.mem_Icc.mpr ⟨ha1 e, haR e⟩,
-          hsq_prod Finset.univ, hcopW⟩, hdvd⟩
+          hsq_prod, hcopW⟩, hdvd⟩
     · rcases Finset.mem_filter.mp ha with ⟨_, hdvd⟩
       refine ⟨a, Fintype.mem_piFinset.mpr fun e ↦ Nat.mem_divisors.mpr
         ⟨Nat.dvd_gcd (hdvd e).1 (hdvd e).2,
@@ -3242,20 +3238,9 @@ theorem abs_maynardS2m_sub_main_of_levelOfDistribution {k D₀ : ℕ} {h : Fin k
   have hR_lt_N : R < (N : ℝ) := by
     have : R ^ 2 < (N : ℝ) ^ 2 := by nlinarith
     nlinarith
-  have hsqfree_prod_primes : ∀ U : Finset ℕ, (∀ p ∈ U, p.Prime) → Squarefree (∏ p ∈ U, p) := fun U ↦ by
-    induction U using Finset.induction_on with
-    | empty => intro _; simp
-    | @insert p U hpU ih =>
-      intro hU; rw [Finset.prod_insert hpU]
-      exact Nat.squarefree_mul_iff.mpr
-        ⟨Nat.coprime_prod_right_iff.mpr fun r hr ↦
-          (Nat.coprime_primes (hU p (Finset.mem_insert_self p U))
-            (hU r (Finset.mem_insert_of_mem hr))).mpr fun heq ↦ hpU (heq ▸ hr),
-          (hU p (Finset.mem_insert_self p U)).squarefree,
-          ih fun r hr ↦ hU r (Finset.mem_insert_of_mem hr)⟩
   have hSφ_le : Sφ ≤ (3 * Real.log (N : ℝ)) ^ 2 := by
     let P := ∏ p ∈ (Finset.Icc 1 ⌊R⌋₊).filter Nat.Prime, p
-    have hP_sq : Squarefree P := hsqfree_prod_primes _ fun p hp ↦ (Finset.mem_filter.mp hp).2
+    have hP_sq : Squarefree P := BetaSieve.prime_product_squarefree _ fun p hp ↦ (Finset.mem_filter.mp hp).2
     have hsub : (Finset.Icc 1 ⌊R⌋₊).filter (fun r ↦ Squarefree r ∧ r.Coprime W) ⊆
         P.divisors.filter (fun r ↦ (r : ℝ) ≤ (N : ℝ)) := fun r hr ↦ by
       rcases Finset.mem_filter.mp hr with ⟨hrI, hrsq, _⟩
@@ -3286,7 +3271,7 @@ theorem abs_maynardS2m_sub_main_of_levelOfDistribution {k D₀ : ℕ} {h : Fin k
   have hbase := abs_maynardS2m_sub_main_le lam N m hR_nn hR_lt_N hh_inj hh_le hv₀
   let Qset := (Finset.Icc 1 (⌊R⌋₊ ^ 2)).filter fun q' ↦ Squarefree q' ∧ q'.Coprime W
   let Pq := ∏ p ∈ (Finset.Icc 1 (⌊R⌋₊ ^ 2)).filter Nat.Prime, p
-  have hPq_sq : Squarefree Pq := hsqfree_prod_primes _ fun p hp ↦ (Finset.mem_filter.mp hp).2
+  have hPq_sq : Squarefree Pq := BetaSieve.prime_product_squarefree _ fun p hp ↦ (Finset.mem_filter.mp hp).2
   have hQ_sub : Qset ⊆ Pq.divisors.filter (fun q' ↦ (q' : ℝ) ≤ (N : ℝ) ^ θ) := fun q' hq' ↦ by
     rcases Finset.mem_filter.mp hq' with ⟨hqI, hqsq, _⟩
     have hqle : q' ≤ ⌊R⌋₊ ^ 2 := (Finset.mem_Icc.mp hqI).2
@@ -3321,61 +3306,19 @@ theorem abs_maynardS2m_sub_main_of_levelOfDistribution {k D₀ : ℕ} {h : Fin k
           ((hcop j i hij.symm).symm.mul_right (coprime_coords_of_mem_maynardSupport h2S hij)))
           |>.coprime_dvd_left (Nat.lcm_dvd_mul _ _) |>.coprime_dvd_right (Nat.lcm_dvd_mul _ _)
       have hl_sq : ∀ i, Squarefree (l i) := fun i ↦ by
-        have h1sq := squarefree_coord_of_mem_maynardSupport h1S i
-        have h2sq := squarefree_coord_of_mem_maynardSupport h2S i
-        rw [Nat.squarefree_iff_prime_squarefree]
-        intro pr hpr hpp
-        have hpr_dvd : pr ∣ p.1 i ∨ pr ∣ p.2 i :=
-          hpr.dvd_mul.mp (((dvd_mul_right pr pr).trans hpp).trans (Nat.lcm_dvd_mul _ _))
-        have hdiv_gcd : pr ∣ Nat.gcd (p.1 i) (p.2 i) := by
-          have hmul : l i * Nat.gcd (p.1 i) (p.2 i) = p.1 i * p.2 i := Nat.lcm_mul_gcd _ _
-          by_cases hc1 : pr ∣ p.1 i
-          · by_cases hc2 : pr ∣ p.2 i
-            · exact Nat.dvd_gcd hc1 hc2
-            · exfalso
-              have hsq1 : ¬pr * pr ∣ p.1 i := fun hd ↦ hpr.not_isUnit (h1sq pr hd)
-              have hd_mul : pr * pr ∣ p.1 i * p.2 i := hpp.trans (by rw [← hmul]; exact dvd_mul_right _ _)
-              obtain ⟨a, ha⟩ := hc1
-              have hpa : ¬pr ∣ a := fun ha' ↦ hsq1 (ha ▸ mul_dvd_mul_left pr ha')
-              have hpr_ap : pr ∣ a * p.2 i := by
-                rw [ha, mul_assoc] at hd_mul
-                exact (mul_dvd_mul_iff_left hpr.ne_zero).mp hd_mul
-              exact (hpr.dvd_mul.mp hpr_ap).elim hpa hc2
-          · have hc2 : pr ∣ p.2 i := hpr_dvd.resolve_left hc1
-            exfalso
-            have hsq2 : ¬pr * pr ∣ p.2 i := fun hd ↦ hpr.not_isUnit (h2sq pr hd)
-            have hd_mul : pr * pr ∣ p.1 i * p.2 i := hpp.trans (by rw [← hmul]; exact dvd_mul_right _ _)
-            obtain ⟨a, ha⟩ := hc2
-            have hpa : ¬pr ∣ a := fun ha' ↦ hsq2 (ha ▸ mul_dvd_mul_left pr ha')
-            have hpr_ap : pr ∣ p.1 i * a := by
-              rw [ha, show p.1 i * (pr * a) = pr * (p.1 i * a) by ring] at hd_mul
-              exact (mul_dvd_mul_iff_left hpr.ne_zero).mp hd_mul
-            exact (hpr.dvd_mul.mp hpr_ap).elim hc1 hpa
-        have h1eq : p.1 i = pr * (p.1 i / pr) := (Nat.mul_div_cancel' (hdiv_gcd.trans (Nat.gcd_dvd_left _ _))).symm
-        have h2eq : p.2 i = pr * (p.2 i / pr) := (Nat.mul_div_cancel' (hdiv_gcd.trans (Nat.gcd_dvd_right _ _))).symm
-        have hd1' : ¬pr ∣ p.1 i / pr := fun h ↦ hpr.not_isUnit (h1sq pr (h1eq ▸ mul_dvd_mul_left pr h))
-        have hd2' : ¬pr ∣ p.2 i / pr := fun h ↦ hpr.not_isUnit (h2sq pr (h2eq ▸ mul_dvd_mul_left pr h))
-        have hl_dvd : l i ∣ pr * ((p.1 i / pr) * (p.2 i / pr)) :=
-          Nat.lcm_dvd
-            (by
-              conv_lhs => rw [h1eq]
-              exact mul_dvd_mul_left pr (dvd_mul_right _ _))
-            (by
-              conv_lhs => rw [h2eq]
-              exact mul_dvd_mul_left pr (dvd_mul_left _ _))
-        have hpr2 : pr ∣ (p.1 i / pr) * (p.2 i / pr) :=
-          (mul_dvd_mul_iff_left hpr.ne_zero).mp (hpp.trans hl_dvd)
-        exact (hpr.dvd_mul.mp hpr2).elim hd1' hd2'
-      have hqsq : Squarefree (qmap p) := by
-        have hgen : ∀ U : Finset (Fin k), Squarefree (∏ i ∈ U, l i) := fun U ↦ by
-          induction U using Finset.induction_on with
-          | empty => simp
-          | @insert i U hiU ih =>
-            rw [Finset.prod_insert hiU]
-            exact Nat.squarefree_mul_iff.mpr
-              ⟨Nat.coprime_prod_right_iff.mpr fun j hj ↦ hl_cop i j (fun heq ↦ hiU (heq ▸ hj)),
-                hl_sq i, ih⟩
-        exact hgen _
+        have h1pos : p.1 i ≠ 0 := Nat.ne_zero_of_lt ((mem_maynardSupportFinset_iff.mp h1S).1 i)
+        have h2pos : p.2 i ≠ 0 := Nat.ne_zero_of_lt ((mem_maynardSupportFinset_iff.mp h2S).1 i)
+        have h1le := (Nat.squarefree_iff_factorization_le_one h1pos).mp
+          (squarefree_coord_of_mem_maynardSupport h1S i)
+        have h2le := (Nat.squarefree_iff_factorization_le_one h2pos).mp
+          (squarefree_coord_of_mem_maynardSupport h2S i)
+        exact (Nat.squarefree_iff_factorization_le_one (Nat.lcm_ne_zero h1pos h2pos)).mpr fun pr ↦ by
+          rw [Nat.factorization_lcm h1pos h2pos, Finsupp.sup_apply]
+          exact max_le (h1le pr) (h2le pr)
+      have hqsq : Squarefree (qmap p) :=
+        Finset.squarefree_prod_of_pairwise_isCoprime
+          (fun i _ j _ hij ↦ Nat.coprime_iff_isRelPrime.mp (hl_cop i j hij))
+          fun i _ ↦ hl_sq i
       have hqpos : 1 ≤ qmap p := Finset.prod_pos fun i _ ↦
         Nat.lcm_pos ((mem_maynardSupportFinset_iff.mp h1S).1 i) ((mem_maynardSupportFinset_iff.mp h2S).1 i)
       have hqle : qmap p ≤ ⌊R⌋₊ ^ 2 := by
@@ -3724,16 +3667,10 @@ theorem abs_maynardS2mMain_sub_diag_le {k D₀ : ℕ} {R : ℝ} (hD : 6 ≤ D₀
               |>.coprime_dvd_left (hd e₁).2 |>.coprime_dvd_right (hd e₂).2
           · exact (coprime_coords_of_mem_maynardSupport h1 h1eq)
               |>.coprime_dvd_left (hd e₁).1 |>.coprime_dvd_right (hd e₂).1
-        have hsq_p : Squarefree (∏ e : P, a e) := by
-          have hgen : ∀ U : Finset P, Squarefree (∏ e ∈ U, a e) := fun U ↦ by
-            induction U using Finset.induction_on with
-            | empty => simp
-            | @insert e U heU ih =>
-              rw [Finset.prod_insert heU]
-              exact Nat.squarefree_mul_iff.mpr
-                ⟨Nat.coprime_prod_right_iff.mpr fun e' he' ↦ hcop_e e e' (fun h ↦ heU (h ▸ he')),
-                  hsq_e e, ih⟩
-          exact hgen _
+        have hsq_p : Squarefree (∏ e : P, a e) :=
+          Finset.squarefree_prod_of_pairwise_isCoprime
+            (fun e₁ _ e₂ _ hne_e ↦ Nat.coprime_iff_isRelPrime.mp (hcop_e e₁ e₂ hne_e))
+            fun e _ ↦ hsq_e e
         have ha_mem : a ∈ Aset.filter (fun a ↦ ∀ e : P, a e ∣ d₁ e.val.1 ∧ a e ∣ d₂ e.val.2) :=
           Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr
             ⟨Fintype.mem_piFinset.mpr fun e ↦ Finset.mem_Icc.mpr
@@ -3776,9 +3713,6 @@ theorem abs_maynardS2mMain_sub_diag_le {k D₀ : ℕ} {R : ℝ} (hD : 6 ≤ D₀
       have hs1 := squarefree_coord_of_mem_maynardSupport h1 i
       have hs2 := squarefree_coord_of_mem_maynardSupport h2 i
       have hg_sq : Squarefree (Nat.gcd (d₁ i) (d₂ i)) := hs1.squarefree_of_dvd (Nat.gcd_dvd_left _ _)
-      have hg_odd : Odd (Nat.gcd (d₁ i) (d₂ i)) :=
-        odd_of_coprime_primorial (by omega)
-          ((coprime_W_coord_of_mem_maynardSupport h1 i).coprime_dvd_left (Nat.gcd_dvd_left _ _))
       have hphi_id : Nat.totient (Nat.lcm (d₁ i) (d₂ i)) * Nat.totient (Nat.gcd (d₁ i) (d₂ i)) =
           Nat.totient (d₁ i) * Nat.totient (d₂ i) := by
         have hpos1 := (mem_maynardSupportFinset_iff.mp h1).1 i

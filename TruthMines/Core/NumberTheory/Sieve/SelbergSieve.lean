@@ -5,6 +5,7 @@ public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Analysis.MeanInequalitiesPow
 public import Mathlib.Data.Finset.NatDivisors
 import Mathlib.NumberTheory.ArithmeticFunction.Moebius
+import TruthMines.Core.NumberTheory.Sieve.BetaSieve.Weights
 public import TruthMines.Core.NumberTheory.Sieve.DivisorHarmonicBounds
 public import TruthMines.Core.NumberTheory.Sieve.SelbergLinearForms
 
@@ -281,7 +282,7 @@ theorem mainSum_lambdaSquared_eq_inv_selbergSum_iff (s : BoundingSieve) {w : ℕ
 /-! ### 2. Sharp $\tau_3(d) = 3^{\omega(d)}$ remainder bound on `BoundingSieve` -/
 
 /-- Sharp Selberg $\Lambda^2$-sieve upper bound with $\tau_3(d) = 3^{\omega(d)}$ remainder
-multiplicity (Halberstam–Richert Theorem 3.1 / Friedlander–Iwaniec Theorem 7.1). -/
+multiplicity (Halberstam–Richert Ch. 3 / Friedlander–Iwaniec Theorem 7.1). -/
 theorem siftedSum_le_div_selbergSum_add_three_pow_omega (s : BoundingSieve) {z : ℕ} (hz : 1 ≤ z) :
     s.siftedSum ≤ s.totalMass / selbergSum s z +
       ∑ d ∈ s.prodPrimes.divisors.filter (fun d ↦ d ≤ z ^ 2),
@@ -868,11 +869,8 @@ theorem linearFormsPrimeCount_le_of_cutoff {k : ℕ} (hk : 1 ≤ k) (a b : Fin k
   have hP_prod : P = ∏ p ∈ E_set ∪ P_set, p := (Finset.prod_union hdisj).symm
   have hP_sq : Squarefree P := by
     rw [hP_prod]
-    exact Finset.squarefree_prod_of_pairwise_isCoprime
-      (fun p hp q hq hne ↦ Nat.coprime_iff_isRelPrime.mp ((Nat.coprime_primes
-        ((Finset.mem_union.mp hp).elim (hE_set_prime p) (hP_set_prime p))
-        ((Finset.mem_union.mp hq).elim (hE_set_prime q) (hP_set_prime q))).mpr hne))
-      fun p hp ↦ ((Finset.mem_union.mp hp).elim (hE_set_prime p) (hP_set_prime p)).squarefree
+    exact BetaSieve.prime_product_squarefree _ fun p hp ↦
+      (Finset.mem_union.mp hp).elim (hE_set_prime p) (hP_set_prime p)
   have hE'_sq : Squarefree E' := hP_sq.squarefree_of_dvd (dvd_mul_right E' P')
   have hP'_sq : Squarefree P' := hP_sq.squarefree_of_dvd (dvd_mul_left P' E')
   have hcop_EP : E'.Coprime P' := (Nat.squarefree_mul_iff.mp hP_sq).1
