@@ -301,12 +301,13 @@ anticommutation relations (`torusDolbeaultInterior_holoWedge_zero`,
 [HKR/ExteriorPolyvectorAction.lean](HKR/ExteriorPolyvectorAction.lean)
 provides the shared `Prod`-based algebraic exterior HKR polyvector action
 `pairHochschildAction` over any commutative ring `K`, its basis-free
-Künneth multiplication equivalence `prodExteriorEquiv`, its pure-tangent
-restriction `pairHochschildAction_inl_inl` to `leftDualExteriorAction`,
-and the coordinate specialization `coordHochschildAction`,
-`coordHochschildContraction`, and `coordHochschildContractionRank` /
-`coordHochschildContractionRank2` (shared directly with
-`TruthMines.QuarticCMHochschildRank`).
+Künneth multiplication equivalence `prodExteriorEquiv` (via Mathlib's
+`CliffordAlgebra.prodEquiv` and `GradedTensorProduct.of` at zero quadratic
+forms), its pure-tangent restriction `pairHochschildAction_inl_inl` to
+`leftDualExteriorAction`, and the coordinate specialization
+`coordHochschildAction`, `coordHochschildContraction`, and
+`coordHochschildContractionRank` / `coordHochschildContractionRank2`
+(shared directly with `TruthMines.QuarticCMHochschildRank`).
 
 [ComplexTori/HochschildContraction.lean](ComplexTori/HochschildContraction.lean)
 lifts the smooth Dolbeault operations to the left `ℂ`-algebra action
@@ -338,7 +339,8 @@ tangent polyvectors to `leftDualExteriorAction`
 (`torusModelHochschildAction_inl_inl`, `torusHochschildAction_inl_holo`),
 and proves the Koszul reversal sign formula `(-1)^(i(i-1)/2)`
 (`leftDualExteriorAction_eq_signed_exteriorContraction`,
-`torusHochschildAction_inl_eq_signed_exteriorContraction`) comparing the
+`torusHochschildAction_inl_eq_signed_exteriorContraction`, specialized to
+spaces in `Type` to match `Hochschild.exteriorContraction`) comparing the
 left algebra-homomorphism convention (`(u₁ * u₂) • α = u₁ • (u₂ • α)`)
 with `Hochschild.exteriorContraction` in `HKR/SmoothAffineCap.lean`. No
 derived-category `Ext^*_{X × X}(𝒪_Δ, 𝒪_Δ)` comparison, singular or sheaf

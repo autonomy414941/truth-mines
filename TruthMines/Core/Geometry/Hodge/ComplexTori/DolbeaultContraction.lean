@@ -1,7 +1,9 @@
 module
 
+public import TruthMines.Core.Geometry.Hodge.ChernWeil.BundleCovectorGluing
 public import TruthMines.Core.Geometry.Hodge.ComplexTori.DolbeaultDeRham
 public import TruthMines.Core.Geometry.Hodge.ComplexTori.LefschetzWedge
+import TruthMines.Core.Geometry.Hodge.ComplexTori.DeRhamAveraging
 import Mathlib.Analysis.Calculus.FDeriv.ContinuousAlternatingMap
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Linarith
@@ -61,15 +63,6 @@ public theorem holomorphicInterior_eq {k : ℕ} (z : E) (a : Alt (k + 1) E) :
     holomorphicInterior z a =
       (1 / 2 : ℂ) • (a.curryLeft z - Complex.I • a.curryLeft (Complex.I • z)) :=
   DerivativeTypes.plusPart_apply a.curryLeft z
-
-/-- Decomposition of full real interior contraction into holomorphic `(1, 0)` and antiholomorphic
-`(0, 1)` parts. -/
-public theorem holomorphicInterior_add_antiInterior {k : ℕ} (z : E) (a : Alt (k + 1) E) :
-    holomorphicInterior z a + antiInterior z a = a.curryLeft z := by
-  ext v
-  simp only [holomorphicInterior_eq, antiInterior, ContinuousAlternatingMap.add_apply,
-    ContinuousAlternatingMap.smul_apply, ContinuousAlternatingMap.sub_apply, smul_eq_mul]
-  ring
 
 /-- `holomorphicInterior` is complex-linear in the tangent vector `z : E`. -/
 @[simp]
@@ -152,24 +145,6 @@ public theorem holomorphicInteriorCLM_apply (k : ℕ) (z : E) (a : Alt (k + 1) E
     holomorphicInteriorCLM k z a = holomorphicInterior z a := by
   unfold holomorphicInteriorCLM
   rfl
-
-omit [IsScalarTower ℝ ℂ E] in
-private theorem eval_curry_rotate {k : ℕ} (a : Alt (k + 1) E) (s : ℂ)
-    (ha : ∀ (v : Fin (k + 1) → E) (t : ℝ),
-      a (rotateSlots v t) = Complex.exp (t • s) * a v)
-    (z : E) (v : Fin k → E) (t : ℝ) :
-    a.curryLeft z (rotateSlots v t) =
-      Complex.exp (t • s) * a.curryLeft (Complex.exp ((-t) • Complex.I) • z) v := by
-  have hcancel : Complex.exp (t • Complex.I) * Complex.exp ((-t) • Complex.I) = 1 := by
-    rw [← Complex.exp_add, ← add_smul, add_neg_cancel, zero_smul, Complex.exp_zero]
-  have h : rotateSlots (Matrix.vecCons (Complex.exp ((-t) • Complex.I) • z) v) t =
-      Matrix.vecCons z (rotateSlots v t) := by
-    funext i
-    refine Fin.cases ?_ (fun j => ?_) i
-    · simp only [rotateSlots, Matrix.cons_val_zero, smul_smul, hcancel, one_smul]
-    · simp only [rotateSlots, Matrix.cons_val_succ]
-  simpa only [ContinuousAlternatingMap.curryLeft_apply_apply, h] using
-    ha (Matrix.vecCons (Complex.exp ((-t) • Complex.I) • z) v) t
 
 private theorem holomorphicInterior_rotationCharacter {k : ℕ} (a : Alt (k + 1) E) (s : ℂ)
     (ha : ∀ (v : Fin (k + 1) → E) (t : ℝ),
@@ -512,38 +487,7 @@ private def curryLeftEvalCLM {k : ℕ} (u : E) : Alt (k + 1) E →L[ℝ] Alt k E
 
 variable [FiniteDimensional ℝ E]
 
-omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
-/-- Flat Cartan magic formula on `E` along a constant tangent vector `u : E`:
-`d (ι_u f) + ι_u (d f) = ∂_u f`. -/
-private theorem extDeriv_curryLeft_add {k : ℕ} (f : E → Alt (k + 1) E)
-    (hf : Differentiable ℝ f) (u x : E) :
-    extDeriv (fun y => (f y).curryLeft u) x + (extDeriv f x).curryLeft u =
-      fderiv ℝ f x u := by
-  classical
-  let b := Module.finBasis ℝ E
-  let C₀ := curryLeftEvalCLM (k := k) u
-  let C₁ := curryLeftEvalCLM (k := k + 1) u
-  have hfun : (⇑C₀ ∘ f) = fun y => (f y).curryLeft u := rfl
-  have hd : HasFDerivAt (fun y => (f y).curryLeft u) (C₀.comp (fderiv ℝ f x)) x := by
-    rw [← hfun]
-    exact C₀.hasFDerivAt.comp x (hf x).hasFDerivAt
-  rw [extDeriv_in_real_basis b, extDeriv_in_real_basis b, hd.fderiv]
-  have hsum_curry :
-      (∑ i, leftWedge (coordinate b i) (fderiv ℝ f x (b i))).curryLeft u =
-        ∑ i, (leftWedge (coordinate b i) (fderiv ℝ f x (b i))).curryLeft u := by
-    change C₁ (∑ i, leftWedge (coordinate b i) (fderiv ℝ f x (b i))) =
-      ∑ i, C₁ (leftWedge (coordinate b i) (fderiv ℝ f x (b i)))
-    exact map_sum C₁ _ _
-  rw [hsum_curry, ← Finset.sum_add_distrib]
-  have hterm (i : Fin (Module.finrank ℝ E)) :
-      leftWedge (coordinate b i) ((C₀.comp (fderiv ℝ f x)) (b i)) +
-        (leftWedge (coordinate b i) (fderiv ℝ f x (b i))).curryLeft u =
-      (coordinate b i u) • fderiv ℝ f x (b i) :=
-    (add_comm _ _).trans (leftWedge_curryLeft (coordinate b i) (fderiv ℝ f x (b i)) u)
-  simp_rw [hterm]
-  have hexp := ContinuousLinearMap.ext_iff.1 (mat_expansion b (fderiv ℝ f x)) u
-  simpa only [_root_.sum_apply, ContinuousLinearMap.smulRight_apply] using hexp.symm
-
+omit [FiniteDimensional ℝ E] in
 /-- Holomorphic flat Cartan formula on `E`:
 `d (ι^{1,0}_z f) + ι^{1,0}_z (d f) = ∂^{1,0}_z f = plusPart (fderiv ℝ f x) z`. -/
 public theorem extDeriv_holomorphicInterior_add {k : ℕ} (f : E → Alt (k + 1) E)
@@ -581,8 +525,8 @@ public theorem extDeriv_holomorphicInterior_add {k : ℕ} (f : E → Alt (k + 1)
     intro i _
     ring
   rw [hext, holomorphicInterior_eq z (extDeriv f x), DerivativeTypes.plusPart_apply]
-  have hc₁ := extDeriv_curryLeft_add f hf z x
-  have hc₂ := extDeriv_curryLeft_add f hf (Complex.I • z) x
+  have hc₁ := DeRham.flat_cartan f z x (hf x)
+  have hc₂ := DeRham.flat_cartan f (Complex.I • z) x (hf x)
   calc
     (1 / 2 : ℂ) • (extDeriv g₁ x - Complex.I • extDeriv g₂ x) +
         (1 / 2 : ℂ) • ((extDeriv f x).curryLeft z -
@@ -596,6 +540,7 @@ public theorem extDeriv_holomorphicInterior_add {k : ℕ} (f : E → Alt (k + 1)
     _ = (1 / 2 : ℂ) • (fderiv ℝ f x z - Complex.I • fderiv ℝ f x (Complex.I • z)) := by
         rw [hc₁, hc₂]
 
+omit [FiniteDimensional ℝ E] in
 /-- **Basis-free `∂̄`-anticommutation of holomorphic interior contraction** on actual smooth pure
 `(p + 1, q)`-forms on `ComplexTorus L`:
 `∂̄ (ι_z η) = (-1 : ℂ) • ι_z (∂̄ η)`. -/
@@ -683,6 +628,7 @@ private theorem castForm_wedgeOneForm {k₁ k₂ : ℕ} (h : k₁ = k₂) (l : E
   cases h
   simp only [TorusSmoothForm.castForm_rfl]
 
+omit [FiniteDimensional ℝ E] in
 private theorem closedInterior_mem (p q : ℕ) (z : E)
     (a : torusDolbeaultClosed L (p + 1) q) :
     holomorphicInteriorForm L z
@@ -720,6 +666,7 @@ public def torusDolbeaultClosedInterior (p q : ℕ) (z : E) :
       c • holomorphicInteriorForm L z (TorusSmoothForm.castForm L _ a.val)
     rw [map_smul, map_smul]
 
+omit [FiniteDimensional ℝ E] in
 @[simp]
 public theorem torusDolbeaultClosedInterior_val (p q : ℕ) (z : E)
     (a : torusDolbeaultClosed L (p + 1) q) :
@@ -728,6 +675,7 @@ public theorem torusDolbeaultClosedInterior_val (p q : ℕ) (z : E)
         (TorusSmoothForm.castForm L (Nat.add_right_comm p 1 q) a.val) := by
   rfl
 
+omit [FiniteDimensional ℝ E] in
 private theorem torusDolbeaultClosedInterior_exact (p q : ℕ) (z : E) :
     torusDolbeaultExact L (p + 1) q ≤
       (torusDolbeaultExact L p q).comap (torusDolbeaultClosedInterior L p q z) := by
@@ -772,6 +720,7 @@ public def torusDolbeaultInterior (p q : ℕ) (z : E) :
   (torusDolbeaultExact L (p + 1) q).mapQ (torusDolbeaultExact L p q)
     (torusDolbeaultClosedInterior L p q z) (torusDolbeaultClosedInterior_exact L p q z)
 
+omit [FiniteDimensional ℝ E] in
 @[simp]
 public theorem torusDolbeaultInterior_mkQ (p q : ℕ) (z : E)
     (a : torusDolbeaultClosed L (p + 1) q) :
@@ -844,23 +793,44 @@ public theorem torusDolbeaultInterior_self_zero (p q : ℕ) (z : E)
 section AntiHolomorphicOneFormWedge
 
 omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] [FiniteDimensional ℝ E] in
-/-- Convert an `Alt 1 E` covector to a continuous real-linear functional `E →L[ℝ] ℂ`. -/
+/-- Convert an `Alt 1 E` covector to a continuous real-linear functional `E →L[ℝ] ℂ` via
+`(WeightedBundleCharts.oneCovector).symm` (`ContinuousAlternatingMap.ofSubsingletonLIE`). -/
 public def oneCovectorToCLM (c : Alt 1 E) : E →L[ℝ] ℂ :=
-  (LinearMap.mkContinuous
-    { toFun := fun f : Alt 0 E => f (0 : Fin 0 → E)
-      map_add' := fun _ _ => rfl
-      map_smul' := fun _ _ => rfl }
-    1
-    (fun f => by simpa using f.le_opNorm (0 : Fin 0 → E))).comp c.curryLeft
+  (WeightedBundleCharts.oneCovector (E := E)).symm c
 
 omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] [FiniteDimensional ℝ E] in
 @[simp]
 public theorem oneCovectorToCLM_apply (c : Alt 1 E) (w : E) :
     oneCovectorToCLM c w = c (fun _ => w) := by
-  change c (Matrix.vecCons w (0 : Fin 0 → E)) = c (fun _ => w)
-  congr 1
-  funext i
-  exact Fin.cases rfl (fun j => Fin.elim0 j) i
+  unfold oneCovectorToCLM
+  rfl
+
+omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] [FiniteDimensional ℝ E] in
+/-- `ℂ`-linear upgrade of `WeightedBundleCharts.oneCovector`
+(`ContinuousAlternatingMap.ofSubsingletonLIE (0 : Fin 1)`), inverse to `oneCovectorToCLM`. -/
+public def clmToOneCovector : (E →L[ℝ] ℂ) →ₗ[ℂ] Alt 1 E where
+  toFun l := WeightedBundleCharts.oneCovector l
+  map_add' l₁ l₂ := (WeightedBundleCharts.oneCovector (E := E)).map_add l₁ l₂
+  map_smul' _ _ := by ext _; rfl
+
+omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] [FiniteDimensional ℝ E] in
+@[simp]
+public theorem clmToOneCovector_apply (l : E →L[ℝ] ℂ) (v : Fin 1 → E) :
+    clmToOneCovector l v = l (v 0) := by
+  unfold clmToOneCovector
+  rfl
+
+omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] [FiniteDimensional ℝ E] in
+@[simp]
+public theorem oneCovectorToCLM_clmToOneCovector (l : E →L[ℝ] ℂ) :
+    oneCovectorToCLM (clmToOneCovector l) = l :=
+  (WeightedBundleCharts.oneCovector (E := E)).symm_apply_apply l
+
+omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] [FiniteDimensional ℝ E] in
+@[simp]
+public theorem clmToOneCovector_oneCovectorToCLM (c : Alt 1 E) :
+    clmToOneCovector (oneCovectorToCLM c) = c :=
+  (WeightedBundleCharts.oneCovector (E := E)).apply_symm_apply c
 
 omit [FiniteDimensional ℝ E] in
 public theorem oneCovectorToCLM_anti_of_pure (ξ : torusPureCovectors (E := E) 0 1) (w : E) :

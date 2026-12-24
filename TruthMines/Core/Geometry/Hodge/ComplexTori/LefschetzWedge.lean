@@ -94,7 +94,7 @@ theorem mat_expansion {ι : Type*} [Fintype ι] (b : Module.Basis ι ℝ E)
     hcast, ← _root_.map_smul A]
   rw [← _root_.map_sum, Module.Basis.sum_equivFun]
 
-public theorem extDeriv_in_real_basis {ι : Type*} [Fintype ι] (b : Module.Basis ι ℝ E)
+private theorem extDeriv_in_real_basis {ι : Type*} [Fintype ι] (b : Module.Basis ι ℝ E)
     (f : E → Alt k E) (x : E) :
     extDeriv f x = ∑ i, leftWedge (coordinate b i) (fderiv ℝ f x (b i)) := by
   classical

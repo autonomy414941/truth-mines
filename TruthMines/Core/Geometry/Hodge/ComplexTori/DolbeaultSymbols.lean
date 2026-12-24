@@ -192,7 +192,7 @@ theorem phase_conj_neg (t : ℝ) :
   simp [Complex.real_smul]
 
 omit [IsScalarTower ℝ ℂ E] in
-theorem eval_curry_rotate (a : Alt (k+1) E) (s : ℂ)
+public theorem eval_curry_rotate (a : Alt (k+1) E) (s : ℂ)
     (ha : ∀ (v : Fin (k+1) → E) (t : ℝ), a (rotateSlots v t) =
       Complex.exp (t • s) * a v) (z : E) (v : Fin k → E) (t : ℝ) :
     a.curryLeft z (rotateSlots v t) =

@@ -435,13 +435,13 @@ variable (S V : Type u) [CommRing S] [AddCommGroup V] [Module S V]
     [Module.Finite S V] [Module.Projective S V]
 
 omit [Module.Finite S V] [Module.Projective S V] in
-private theorem exteriorGrade_cast_value {a b : ℕ} (h : a = b) (x : ⋀[S]^a V) :
+theorem exteriorGrade_cast_value {a b : ℕ} (h : a = b) (x : ⋀[S]^a V) :
     ((h ▸ x : ⋀[S]^b V) : ExteriorAlgebra S V) = x := by
   subst b
   rfl
 
 omit [Module.Finite S V] [Module.Projective S V] in
-private theorem exteriorGrade_cast_pairing {a b : ℕ} (h : a = b)
+theorem exteriorGrade_cast_pairing {a b : ℕ} (h : a = b)
     (x : ⋀[S]^a (Module.Dual S V)) (w : ⋀[S]^a V) :
     exteriorPower.pairingDual S V b (h ▸ x) (h ▸ w) =
       exteriorPower.pairingDual S V a x w := by
