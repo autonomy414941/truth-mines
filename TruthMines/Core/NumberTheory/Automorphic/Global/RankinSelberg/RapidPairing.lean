@@ -113,6 +113,20 @@ def normOneInner {n : ℕ} {K : Type*} [Field K] [NumberField K]
   ∫ g in exactDomain (rationalNormOneGL n K).range,
     φ₁.toFun g.val * starRingEnd ℂ (φ₂.toFun g.val) ∂μ
 
+/-- On a diagonal compact quotient test the Petersson form is exactly the
+nonnegative integral of its squared modulus on the genuine automorphic quotient. -/
+theorem normOneInner_ofQuotientTest (hn : 0 < n) (μ : Measure (normOneGL n K)) [μ.IsHaarMeasure]
+    (F : C(normOneAutomorphicQuotient n K, ℂ)) (hK : HasCompactSupport F) :
+    normOneInner (GlobalRapidInput.ofQuotientTest hn μ F hK)
+      (GlobalRapidInput.ofQuotientTest hn μ F hK) =
+      ((∫ q, ‖F q‖ ^ 2 ∂normOneAutomorphicMeasure n μ : ℝ) : ℂ) := by
+  rw [← integral_complex_ofReal (μ := normOneAutomorphicMeasure n μ) (f := fun q => ‖F q‖ ^ 2)]
+  change _ = ∫ q, ((‖F q‖ ^ 2 : ℝ) : ℂ) ∂(μ.restrict _).map (inverseCoset (rationalNormOneGL n K).range)
+  rw [integral_map (f := fun q : normOneAutomorphicQuotient n K => ((‖F q‖^2 : ℝ) : ℂ)) (measurable_inverseCoset _).aemeasurable
+    (Complex.continuous_ofReal.comp (F.continuous.norm.pow 2)).aestronglyMeasurable]
+  unfold normOneInner
+  simp_rw [GlobalRapidInput.ofQuotientTest_apply,Complex.mul_conj,Complex.normSq_eq_norm_sq]
+
 /-- Contragredient invariance of the global `L²` inner product on `GL_n(K) \ G¹`:
 `⟨φ̃₁, φ̃₂⟩_{G¹} = ⟨φ₁, φ₂⟩_{G¹}`. -/
 theorem normOneInner_contragredient {n : ℕ} {K : Type*} [Field K] [NumberField K]

@@ -3,6 +3,7 @@ module
 
 public import TruthMines.Core.NumberTheory.Automorphic.Global.RankinSelberg.PairingContinuation
 public import TruthMines.Core.NumberTheory.Automorphic.Global.RankinSelberg.SimplePoleCriterion
+import Mathlib.Topology.UrysohnsLemma
 
 /-! # The pole of the diagonal cuspidal Petersson integral and removable orthogonal pairs -/
 
@@ -21,6 +22,7 @@ open scoped Classical BigOperators NNReal ENNReal Pointwise RestrictedProduct
 open TruthMines.Core.MeasureTheory.DiscreteQuotient TruthMines.Core.MeasureTheory.InverseCoset
 
 namespace TruthMines.Core.NumberTheory.Automorphic.Global
+variable {K : Type*} [Field K] [NumberField K] {n : ℕ}
 
 theorem globalRankinSelbergNum_at_one
     {n : ℕ} {K : Type*} [Field K] [NumberField K]
@@ -122,6 +124,46 @@ theorem globalRankinSelberg_simplePoles_iff
   constructor
   · simpa only [mul_ne_zero_iff,residueConstant_ne K hn,true_and] using h₁'
   · simpa only [neg_ne_zero,mul_ne_zero_iff,residueConstant_ne K hn,true_and] using h₀'
+
+/-- Every positive rank and number field admit a genuine nonzero analytic input.
+The quotient is not assumed compact, and the witness is not asserted cuspidal. -/
+private theorem exists_globalRapidInput_nondegenerate (hn : 0 < n) (μ : Measure (normOneGL n K)) [μ.IsHaarMeasure] :
+    ∃ f : GlobalRapidInput μ, f.toFun 1 = 1 ∧ normOneInner f f ≠ 0 := by
+  let q := inverseCoset (rationalNormOneGL n K).range (1 : normOneGL n K)
+  obtain ⟨F,h1,_,hK,_⟩ := exists_continuous_one_zero_of_isCompact
+    (s := {q}) (t := ∅) isCompact_singleton isClosed_empty (disjoint_empty _)
+  let G : C(normOneAutomorphicQuotient n K, ℂ) := ⟨fun x => (F x : ℂ),Complex.continuous_ofReal.comp F.continuous⟩
+  have hs : HasCompactSupport G := HasCompactSupport.comp_left (g := fun r : ℝ => (r : ℂ)) hK (by simp)
+  have hG : G q = 1 := by change (F q : ℂ) = 1; simp [h1 (mem_singleton q)]
+  refine ⟨GlobalRapidInput.ofQuotientTest hn μ G hs,?_,?_⟩
+  · change (GlobalRapidInput.ofQuotientTest hn μ G hs).toFun (1 : normOneGL n K).val = 1
+    rw [GlobalRapidInput.ofQuotientTest_apply]
+    exact hG
+  · rw [normOneInner_ofQuotientTest,Complex.ofReal_ne_zero]
+    apply ne_of_gt
+    have hk2 : HasCompactSupport (fun x : normOneAutomorphicQuotient n K => ‖G x‖ ^ 2) :=
+      HasCompactSupport.comp_left (g := fun z : ℂ => ‖z‖ ^ 2) hs (by simp)
+    have hq2 : ‖G q‖ ^ 2 ≠ 0 := by rw [hG]; norm_num
+    exact Continuous.integral_pos_of_hasCompactSupport_nonneg_nonzero
+      (μ := normOneAutomorphicMeasure n μ) (f := fun x => ‖G x‖ ^ 2)
+      (G.continuous.norm.pow 2) hk2 (fun x => sq_nonneg _) hq2
+
+/-- Nonvacuity at every positive rank over every number field, without any
+finite-volume, compact-quotient or cuspidality assumption. A genuine compactly
+supported quotient test gives a pole for the standard Schwartz–Bruhat test at one
+and for its Fourier transform at zero. These two assertions are linked by the
+functional equation; this does not construct a cuspidal representation. -/
+theorem exists_globalRankinSelberg_simple_poles (hn : 1 ≤ n) (μ : Measure (normOneGL n K)) [μ.IsHaarMeasure] :
+    ∃ f : GlobalRapidInput μ, f.toFun 1 = 1 ∧
+      meromorphicOrderAt (globalRankinSelberg (standardVectorTest n K).eval 1 f f) 1 = (-1 : ℤ) ∧
+      meromorphicOrderAt (globalRankinSelberg (vecFourier (Fin n) K (standardVectorTest n K).eval)
+        1 f f) 0 = (-1 : ℤ) := by
+  obtain ⟨f,hf,hi⟩ := exists_globalRapidInput_nondegenerate hn μ
+  have hΦ := standardVectorTest_mem_schwartzBruhat n K
+  have htest : vecFourier (Fin n) K (standardVectorTest n K).eval 0 ≠ 0 := by
+    rw [vecFourier_standardVectorTest_zero]; exact one_ne_zero
+  exact ⟨f,hf,(globalRankinSelberg_simplePoles_iff hn hΦ f f).1.mpr ⟨htest,hi⟩,
+    (globalRankinSelberg_simplePoles_iff hn (vecFourier_mem hΦ) f f).2.mpr ⟨htest,hi⟩⟩
 
 /-- A true cuspidal Petersson residue, with an explicit moment assumption on the two
 cuspidal inputs. The pairing convention is conjugate in the first Hilbert argument. -/

@@ -30,7 +30,7 @@ This is a theorem about the global integral, not an Euler factorization.
   coefficient for $f\overline h$ uses $\langle h,f\rangle$. For arbitrary
   Schwartz–Bruhat test, its Fourier value at zero and this inner product
   decide whether the pole is present. A nonzero diagonal Petersson vector
-  with the standard test has a simple pole. Orthogonal pairs are entire.
+  with the standard test has a simple pole. Over every number field and in every positive rank, a compactly supported automorphic quotient test realizes nonzero residues at one and at the Fourier-dual zero boundary; such a test is not asserted cuspidal. Orthogonal pairs are entire.
 * [DeterminantTwistPole](DeterminantTwistPole.lean) uses the actual character
   of the adelic determinant. A common finite-order twist of both forms
   preserves the whole normalized integral.
