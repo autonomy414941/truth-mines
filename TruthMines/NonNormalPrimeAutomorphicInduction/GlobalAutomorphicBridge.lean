@@ -7,9 +7,13 @@ public import TruthMines.Core.NumberTheory.Arith.Thesis.Standard
 import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
 import Mathlib.Analysis.Calculus.Deriv.Star
 import Mathlib.Analysis.Complex.CauchyIntegral
+import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
+import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
+import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
+import Mathlib.Analysis.Normed.Group.Tannery
 
 /-!
-# Global Automorphic Bridge: Unconditional Mackey Functional Equation, Schwarz Reflection, Bad-Place Inversion, Archimedean `W_ℝ` Parity, and Twisted `L`-Functions
+# Global Automorphic Bridge: Unconditional Mackey Functional Equation, Schwarz Reflection, Bad-Place Inversion, General Complex-Shift Archimedean Stirling Ratio, and Master 4-Family Descent
 
 This module closes every analytic, local, archimedean, and Galois/CFT bridge between
 `MackeyDenominatorL.lean` / `GlobalMetacyclicDescent.lean` and global cuspidal
@@ -1409,9 +1413,9 @@ end CriticalLineSchwarzAndBadPlaces
 
 
 
-/-! ## Part III: Real Weil Group `W_ℝ` `{0, 1}`-Parity Splitting and Unconditional Mackey Archimedean & Critical-Line Functional Equation -/
+/-! ## Part III: General Complex-Shift Archimedean `Gammaℝ` Stirling Ratio and Unconditional Mackey Archimedean & Critical-Line Functional Equation -/
 
-section WeilGroupRealParityAndMackeyArchFE
+section ArchimedeanComplexShiftAndMackeyFE
 
 /-- Complex conjugation as an involutive multiplicative homomorphism on `ℂˣ`. -/
 def conjUnits : ℂˣ →* ℂˣ :=
@@ -1423,201 +1427,659 @@ def conjUnits : ℂˣ →* ℂˣ :=
   apply Units.ext
   simp [conjUnits]
 
-@[simp] lemma conjUnits_neg_one : conjUnits (-1 : ℂˣ) = -1 := by
-  apply Units.ext
-  simp [conjUnits]
+private lemma c_log_div_of_re_pos {u v : ℂ} (hu : 0 < u.re) (hv : 0 < v.re) :
+    Complex.log (u / v) = Complex.log u - Complex.log v := by
+  have hu0 : u ≠ 0 := by intro h; rw [h] at hu; simp at hu
+  have hv0 : v ≠ 0 := by intro h; rw [h] at hv; simp at hv
+  have hau : |u.arg| < Real.pi / 2 := Complex.abs_arg_lt_pi_div_two_iff.mpr (.inl hu)
+  have hav : |v.arg| < Real.pi / 2 := Complex.abs_arg_lt_pi_div_two_iff.mpr (.inl hv)
+  have hv_npi : v.arg ≠ Real.pi := by linarith [(abs_lt.mp hav).2, Real.pi_pos]
+  have harg_inv : (v⁻¹).arg = -v.arg := by
+    rw [Complex.arg_inv, ite_eq_right hv_npi]
+  rw [div_eq_mul_inv, Complex.log_mul hu0 (inv_ne_zero hv0)]
+  · rw [Complex.log_inv v hv_npi, sub_eq_add_neg]
+  · rw [harg_inv, Set.mem_Ioc]
+    have h1 := abs_lt.mp hau
+    have h2 := abs_lt.mp hav
+    constructor <;> linarith
 
-/-- Concrete group model of the real Weil group `W_ℝ = ℂˣ ∪ ℂˣ · j` with fundamental relations
-`j^2 = -1 ∈ ℂˣ` and `j z j⁻¹ = conj z` for all `z ∈ ℂˣ`. -/
-@[ext]
-structure WeilGroupReal where
-  /-- `ℂˣ` coordinate in the decomposition `g = z · j^{isJ}`. -/
-  z : ℂˣ
-  /-- Coset indicator in `W_ℝ / ℂˣ ≅ Gal(ℂ/ℝ) ≅ {±1}`. -/
-  isJ : Bool
+/-- Vertical complex Stirling ratio theorem for `Complex.Gamma`:
+For any fixed `σ > 0` and any complex shift `a ∈ ℂ`,
+`lim_{τ → +∞} Γ(σ + i τ + a) / (Γ(σ + i τ) * (σ + i τ)^a) = 1`. -/
+theorem tendsto_gamma_shift_div_cpow_vertical
+    {σ : ℝ} (hσ : 0 < σ) (a : ℂ) :
+    Tendsto
+      (fun τ : ℝ =>
+        let w : ℂ := (σ : ℂ) + (τ : ℂ) * Complex.I
+        Complex.Gamma (w + a) / (Complex.Gamma w * w ^ a))
+      atTop (𝓝 (1 : ℂ)) := by
+  let τ₀ : ℝ := 2 * (‖a‖ + 2)
+  have hτ₀_pos : 4 ≤ τ₀ := by dsimp [τ₀]; linarith [norm_nonneg a]
+  let w : ℝ → ℂ := fun τ => (σ : ℂ) + (τ : ℂ) * Complex.I
+  let g : ℕ → ℝ → ℂ := fun k τ =>
+    a * Complex.log (1 + (w τ + (k : ℂ))⁻¹) -
+      Complex.log (1 + a * (w τ + (k : ℂ))⁻¹)
+  let B : ℕ → ℝ := fun k => (‖a‖ + ‖a‖ ^ 2) / ((σ + (k : ℝ)) ^ 2 + 1)
+  have hB_sum : Summable B := by
+    have hpow2 : Summable (fun k : ℕ => ((k : ℝ) ^ 2)⁻¹) := by
+      exact (Real.summable_nat_rpow_inv.mpr (by norm_num : (1 : ℝ) < 2)).congr
+        (fun k => by norm_cast)
+    have hbase : Summable (fun k : ℕ => ((k : ℝ) ^ 2 + 1)⁻¹) := by
+      refine Summable.of_nonneg_of_le (fun _ => by positivity) (fun k => ?_)
+        (hpow2.add (hasSum_ite_eq (0 : ℕ) (1 : ℝ)).summable)
+      by_cases hk : k = 0
+      · subst hk; simp
+      · simp only [hk, ↓reduceIte, add_zero]
+        exact inv_anti₀ (by positivity) (by linarith)
+    have hcomp : Summable (fun k : ℕ => (‖a‖ + ‖a‖ ^ 2) * ((k : ℝ) ^ 2 + 1)⁻¹) :=
+      hbase.mul_left _
+    refine Summable.of_nonneg_of_le (fun k => by dsimp [B]; positivity) (fun k => ?_) hcomp
+    dsimp [B]
+    rw [div_eq_mul_inv]
+    refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+    exact inv_anti₀ (by positivity) (by nlinarith [Nat.cast_nonneg (α := ℝ) k])
+  have hnorm_wk : ∀ (k : ℕ) {τ : ℝ}, τ₀ ≤ τ →
+      max τ (Real.sqrt ((σ + (k : ℝ)) ^ 2 + 1)) ≤ ‖w τ + (k : ℂ)‖ := by
+    intro k τ hτ
+    have hw_eq : w τ + (k : ℂ) = ((σ + (k : ℝ) : ℝ) : ℂ) + (τ : ℂ) * Complex.I := by
+      dsimp [w]; push_cast; ring
+    have hsq : ‖w τ + (k : ℂ)‖ ^ 2 = (σ + (k : ℝ)) ^ 2 + τ ^ 2 := by
+      rw [hw_eq, Complex.sq_norm, Complex.normSq_apply]
+      simp; ring
+    have h1 : τ ≤ ‖w τ + (k : ℂ)‖ := by
+      have hτ_nn : 0 ≤ τ := by linarith
+      nlinarith [norm_nonneg (w τ + (k : ℂ)), sq_nonneg (σ + (k : ℝ))]
+    have h2 : Real.sqrt ((σ + (k : ℝ)) ^ 2 + 1) ≤ ‖w τ + (k : ℂ)‖ := by
+      rw [← Real.sqrt_sq (norm_nonneg _)]
+      refine Real.sqrt_le_sqrt ?_
+      rw [hsq]
+      have : 1 ≤ τ ^ 2 := by nlinarith
+      linarith
+    exact max_le h1 h2
+  have hg_bound : ∀ (k : ℕ) {τ : ℝ}, τ₀ ≤ τ → ‖g k τ‖ ≤ B k := by
+    intro k τ hτ
+    let z : ℂ := (w τ + (k : ℂ))⁻¹
+    have hwk_ge : max τ (Real.sqrt ((σ + (k : ℝ)) ^ 2 + 1)) ≤ ‖w τ + (k : ℂ)‖ :=
+      hnorm_wk k hτ
+    have hwk_τ : τ ≤ ‖w τ + (k : ℂ)‖ := le_trans (le_max_left _ _) hwk_ge
+    have hwk_pos : 0 < ‖w τ + (k : ℂ)‖ := by linarith
+    have hz_le_half : ‖z‖ ≤ 1 / 2 := by
+      dsimp [z]; rw [norm_inv]
+      rw [inv_le_iff_one_le_mul₀ hwk_pos]
+      linarith
+    have haz_le_half : ‖a * z‖ ≤ 1 / 2 := by
+      dsimp [z]; rw [norm_mul, norm_inv, ← div_eq_mul_inv]
+      rw [div_le_iff₀ hwk_pos]
+      have : 2 * ‖a‖ ≤ τ₀ := by dsimp [τ₀]; linarith
+      linarith
+    have hz_lt1 : ‖z‖ < 1 := by linarith
+    have haz_lt1 : ‖a * z‖ < 1 := by linarith
+    have heq_g : g k τ =
+        a * (Complex.log (1 + z) - z) - (Complex.log (1 + a * z) - a * z) := by
+      dsimp [g, z]; ring
+    rw [heq_g]
+    have hb1 := Complex.norm_log_one_add_sub_self_le hz_lt1
+    have hb2 := Complex.norm_log_one_add_sub_self_le haz_lt1
+    have hinv1 : (1 - ‖z‖)⁻¹ ≤ 2 := by
+      rw [inv_le_iff_one_le_mul₀ (by linarith)]; linarith
+    have hinv2 : (1 - ‖a * z‖)⁻¹ ≤ 2 := by
+      rw [inv_le_iff_one_le_mul₀ (by linarith)]; linarith
+    have hb1' : ‖Complex.log (1 + z) - z‖ ≤ ‖z‖ ^ 2 := by
+      calc ‖Complex.log (1 + z) - z‖ ≤ ‖z‖ ^ 2 * (1 - ‖z‖)⁻¹ / 2 := hb1
+        _ ≤ ‖z‖ ^ 2 * 2 / 2 := by gcongr
+        _ = ‖z‖ ^ 2 := by ring
+    have hb2' : ‖Complex.log (1 + a * z) - a * z‖ ≤ ‖a‖ ^ 2 * ‖z‖ ^ 2 := by
+      calc ‖Complex.log (1 + a * z) - a * z‖ ≤ ‖a * z‖ ^ 2 * (1 - ‖a * z‖)⁻¹ / 2 := hb2
+        _ ≤ ‖a * z‖ ^ 2 * 2 / 2 := by gcongr
+        _ = ‖a‖ ^ 2 * ‖z‖ ^ 2 := by rw [norm_mul]; ring
+    have hz_sq : ‖z‖ ^ 2 ≤ ((σ + (k : ℝ)) ^ 2 + 1)⁻¹ := by
+      dsimp [z]; rw [norm_inv, inv_pow]
+      refine inv_anti₀ (by positivity) ?_
+      have h2 : Real.sqrt ((σ + (k : ℝ)) ^ 2 + 1) ≤ ‖w τ + (k : ℂ)‖ :=
+        le_trans (le_max_right _ _) hwk_ge
+      have hsq2 := mul_self_le_mul_self (Real.sqrt_nonneg _) h2
+      rwa [Real.mul_self_sqrt (by positivity), ← sq] at hsq2
+    calc ‖a * (Complex.log (1 + z) - z) - (Complex.log (1 + a * z) - a * z)‖
+        ≤ ‖a * (Complex.log (1 + z) - z)‖ + ‖Complex.log (1 + a * z) - a * z‖ :=
+          norm_sub_le _ _
+      _ ≤ ‖a‖ * ‖z‖ ^ 2 + ‖a‖ ^ 2 * ‖z‖ ^ 2 := by
+          rw [norm_mul]
+          exact add_le_add (mul_le_mul_of_nonneg_left hb1' (norm_nonneg a)) hb2'
+      _ = (‖a‖ + ‖a‖ ^ 2) * ‖z‖ ^ 2 := by ring
+      _ ≤ (‖a‖ + ‖a‖ ^ 2) * ((σ + (k : ℝ)) ^ 2 + 1)⁻¹ :=
+          mul_le_mul_of_nonneg_left hz_sq (by positivity)
+      _ = B k := by dsimp [B]; rw [div_eq_mul_inv]
+  have hc_log1 : ContinuousAt Complex.log (1 : ℂ) :=
+    (Complex.differentiableAt_log (by simp [Complex.mem_slitPlane_iff])).continuousAt
+  have hpoint : ∀ {τ : ℝ}, τ₀ ≤ τ →
+      Complex.Gamma (w τ + a) / (Complex.Gamma (w τ) * w τ ^ a) =
+        Complex.exp (∑' k : ℕ, g k τ) := by
+    intro τ hτ
+    have hw_re : 0 < (w τ).re := by dsimp [w]; simp [hσ]
+    have hw_ne : w τ ≠ 0 := by intro h0; rw [h0] at hw_re; simp at hw_re
+    have hwa_ne : w τ ^ a ≠ 0 := Complex.cpow_ne_zero_iff.mpr (.inl hw_ne)
+    have hGw_ne : Complex.Gamma (w τ) ≠ 0 := Complex.Gamma_ne_zero_of_re_pos hw_re
+    have hseq_lhs : Tendsto
+        (fun n : ℕ => (w τ + a).GammaSeq n / ((w τ).GammaSeq n * w τ ^ a))
+        atTop (𝓝 (Complex.Gamma (w τ + a) / (Complex.Gamma (w τ) * w τ ^ a))) :=
+      (Complex.GammaSeq_tendsto_Gamma (w τ + a)).div
+        ((Complex.GammaSeq_tendsto_Gamma (w τ)).mul tendsto_const_nhds)
+        (mul_ne_zero hGw_ne hwa_ne)
+    have hg_sum_τ : Summable (fun k : ℕ => g k τ) :=
+      Summable.of_norm_bounded hB_sum (fun k => hg_bound k hτ)
+    have hseq_rhs : Tendsto
+        (fun n : ℕ =>
+          (((n : ℂ) ^ a / (w τ + (n : ℂ) + 1) ^ a) *
+            Complex.exp (∑ k ∈ Finset.range (n + 1), g k τ)))
+        atTop (𝓝 (Complex.exp (∑' k : ℕ, g k τ))) := by
+      have hexp_lim : Tendsto
+          (fun n : ℕ => Complex.exp (∑ k ∈ Finset.range (n + 1), g k τ))
+          atTop (𝓝 (Complex.exp (∑' k : ℕ, g k τ))) :=
+        (Complex.continuous_exp.tendsto _).comp
+          (hg_sum_τ.hasSum.tendsto_sum_nat.comp (tendsto_add_atTop_nat 1))
+      have hrat_lim : Tendsto
+          (fun n : ℕ => (n : ℂ) ^ a / (w τ + (n : ℂ) + 1) ^ a)
+          atTop (𝓝 (1 : ℂ)) := by
+        have hlog_diff : ∀ᶠ n : ℕ in atTop,
+            (n : ℂ) ^ a / (w τ + (n : ℂ) + 1) ^ a =
+              Complex.exp (-a * Complex.log (1 + (w τ + 1) / (n : ℂ))) := by
+          filter_upwards [eventually_gt_atTop 0] with n hn
+          have hn_pos : (0 : ℝ) < (n : ℝ) := Nat.cast_pos.mpr hn
+          have hn_cne : (n : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hn.ne'
+          have hn_re : 0 < ((n : ℂ)).re := by simpa using hn_pos
+          have hwn_re : 0 < (w τ + (n : ℂ) + 1).re := by
+            have : (w τ + (n : ℂ) + 1).re = σ + (n : ℝ) + 1 := by dsimp [w]; simp
+            rw [this]; positivity
+          have hwn_ne : w τ + (n : ℂ) + 1 ≠ 0 := by
+            intro h0; rw [h0] at hwn_re; simp at hwn_re
+          rw [Complex.cpow_def_of_ne_zero hn_cne, Complex.cpow_def_of_ne_zero hwn_ne,
+            ← Complex.exp_sub]
+          congr 1
+          have hdiv_eq : (w τ + (n : ℂ) + 1) / (n : ℂ) = 1 + (w τ + 1) / (n : ℂ) := by
+            field_simp [hn_cne]; ring
+          have hlog_eq := c_log_div_of_re_pos hwn_re hn_re
+          rw [hdiv_eq] at hlog_eq
+          rw [hlog_eq]; ring
+        refine Tendsto.congr' (hlog_diff.mono fun _ h => h.symm) ?_
+        have hdiv0 : Tendsto (fun n : ℕ => (w τ + 1) / (n : ℂ)) atTop (𝓝 (0 : ℂ)) := by
+          have hinv : Tendsto (fun n : ℕ => ((n : ℂ))⁻¹) atTop (𝓝 (0 : ℂ)) := by
+            have hr : Tendsto (fun n : ℕ => ((n : ℝ))⁻¹) atTop (𝓝 (0 : ℝ)) :=
+              tendsto_inv_atTop_zero.comp tendsto_natCast_atTop_atTop
+            have hc : Tendsto (Complex.ofReal ∘ fun n : ℕ => ((n : ℝ))⁻¹)
+                atTop (𝓝 ((0 : ℝ) : ℂ)) :=
+              (Complex.continuous_ofReal.tendsto 0).comp hr
+            exact (hc.congr fun n => by simp).trans (by simp)
+          simpa [div_eq_mul_inv] using tendsto_const_nhds.mul hinv
+        have h1 : Tendsto (fun n : ℕ => (1 : ℂ) + (w τ + 1) / (n : ℂ)) atTop (𝓝 (1 : ℂ)) := by
+          simpa using tendsto_const_nhds.add hdiv0
+        have hlog0 : Tendsto (fun n : ℕ => Complex.log (1 + (w τ + 1) / (n : ℂ)))
+            atTop (𝓝 (0 : ℂ)) := by
+          have hc : Tendsto (Complex.log ∘ fun n : ℕ => (1 : ℂ) + (w τ + 1) / (n : ℂ))
+              atTop (𝓝 (Complex.log 1)) := hc_log1.tendsto.comp h1
+          rwa [Complex.log_one] at hc
+        have hmul0 : Tendsto (fun n : ℕ => -a * Complex.log (1 + (w τ + 1) / (n : ℂ)))
+            atTop (𝓝 (0 : ℂ)) := by
+          simpa using (tendsto_const_nhds (x := -a)).mul hlog0
+        have hexp1 : Tendsto (Complex.exp ∘ fun n : ℕ => -a * Complex.log (1 + (w τ + 1) / (n : ℂ)))
+            atTop (𝓝 (Complex.exp 0)) := (Complex.continuous_exp.tendsto 0).comp hmul0
+        rwa [Complex.exp_zero] at hexp1
+      simpa using hrat_lim.mul hexp_lim
+    have hseq_eq : ∀ᶠ n : ℕ in atTop,
+        (w τ + a).GammaSeq n / ((w τ).GammaSeq n * w τ ^ a) =
+          ((n : ℂ) ^ a / (w τ + (n : ℂ) + 1) ^ a) *
+            Complex.exp (∑ k ∈ Finset.range (n + 1), g k τ) := by
+      filter_upwards [eventually_gt_atTop 0] with n hn
+      have hn_cne : (n : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hn.ne'
+      have hfact_ne : ((n.factorial : ℂ)) ≠ 0 :=
+        Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n)
+      have htele : ∑ k ∈ Finset.range (n + 1), Complex.log (1 + (w τ + (k : ℂ))⁻¹) =
+          Complex.log (w τ + (n : ℂ) + 1) - Complex.log (w τ) := by
+        have hterm : ∀ k : ℕ,
+            Complex.log (1 + (w τ + (k : ℂ))⁻¹) =
+              Complex.log (w τ + ((k + 1 : ℕ) : ℂ)) - Complex.log (w τ + (k : ℂ)) := by
+          intro k
+          have hre_k : 0 < (w τ + (k : ℂ)).re := by
+            have : (w τ + (k : ℂ)).re = σ + (k : ℝ) := by dsimp [w]; simp
+            rw [this]; positivity
+          have hre_k1 : 0 < (w τ + ((k + 1 : ℕ) : ℂ)).re := by
+            have : (w τ + ((k + 1 : ℕ) : ℂ)).re = σ + (k : ℝ) + 1 := by
+              dsimp [w]; simp; ring
+            rw [this]; positivity
+          have hk_ne : w τ + (k : ℂ) ≠ 0 := by intro h0; rw [h0] at hre_k; simp at hre_k
+          have h1 : 1 + (w τ + (k : ℂ))⁻¹ =
+              (w τ + ((k + 1 : ℕ) : ℂ)) / (w τ + (k : ℂ)) := by
+            push_cast; field_simp [hk_ne]; ring
+          rw [h1, c_log_div_of_re_pos hre_k1 hre_k]
+        simp_rw [hterm]
+        rw [Finset.sum_range_sub (fun k => Complex.log (w τ + (k : ℂ)))]
+        push_cast; simp [add_assoc]
+      have hexp_g : Complex.exp (∑ k ∈ Finset.range (n + 1), g k τ) =
+          ((w τ + (n : ℂ) + 1) ^ a / w τ ^ a) *
+            ∏ k ∈ Finset.range (n + 1), (1 + a * (w τ + (k : ℂ))⁻¹)⁻¹ := by
+        dsimp [g]
+        rw [Finset.sum_sub_distrib, ← Finset.mul_sum, htele, Complex.exp_sub]
+        have hnum : Complex.exp (a * (Complex.log (w τ + (n : ℂ) + 1) - Complex.log (w τ))) =
+            (w τ + (n : ℂ) + 1) ^ a / w τ ^ a := by
+          have hwn_re : 0 < (w τ + (n : ℂ) + 1).re := by
+            have : (w τ + (n : ℂ) + 1).re = σ + (n : ℝ) + 1 := by dsimp [w]; simp
+            rw [this]; positivity
+          have hwn_ne : w τ + (n : ℂ) + 1 ≠ 0 := by
+            intro h0; rw [h0] at hwn_re; simp at hwn_re
+          rw [mul_sub, Complex.exp_sub, mul_comm a (Complex.log (w τ + (n : ℂ) + 1)),
+            mul_comm a (Complex.log (w τ)),
+            ← Complex.cpow_def_of_ne_zero hwn_ne, ← Complex.cpow_def_of_ne_zero hw_ne]
+        have hden : Complex.exp (∑ k ∈ Finset.range (n + 1),
+              Complex.log (1 + a * (w τ + (k : ℂ))⁻¹)) =
+            ∏ k ∈ Finset.range (n + 1), (1 + a * (w τ + (k : ℂ))⁻¹) := by
+          rw [Complex.exp_sum]
+          refine Finset.prod_congr rfl fun k _ => ?_
+          have hwk_ge := hnorm_wk k hτ
+          have hwk_τ : τ ≤ ‖w τ + (k : ℂ)‖ := le_trans (le_max_left _ _) hwk_ge
+          have hwk_pos : 0 < ‖w τ + (k : ℂ)‖ := by linarith
+          have haz_lt1 : ‖a * (w τ + (k : ℂ))⁻¹‖ < 1 := by
+            rw [norm_mul, norm_inv, ← div_eq_mul_inv, div_lt_iff₀ hwk_pos]
+            have : 2 * ‖a‖ < τ₀ := by dsimp [τ₀]; linarith [norm_nonneg a]
+            linarith
+          have h1_ne : 1 + a * (w τ + (k : ℂ))⁻¹ ≠ 0 := by
+            intro h0
+            have : a * (w τ + (k : ℂ))⁻¹ = -1 := eq_neg_of_add_eq_zero_right h0
+            have := congrArg Norm.norm this
+            rw [norm_neg, norm_one] at this
+            linarith
+          exact Complex.exp_log h1_ne
+        rw [hnum, hden, div_eq_mul_inv, Finset.prod_inv_distrib]
+      rw [hexp_g]
+      have hwn_re : 0 < (w τ + (n : ℂ) + 1).re := by
+        have : (w τ + (n : ℂ) + 1).re = σ + (n : ℝ) + 1 := by dsimp [w]; simp
+        rw [this]; positivity
+      have hwn_ne : w τ + (n : ℂ) + 1 ≠ 0 := by
+        intro h0; rw [h0] at hwn_re; simp at hwn_re
+      have hwn_a_ne : (w τ + (n : ℂ) + 1) ^ a ≠ 0 := Complex.cpow_ne_zero_iff.mpr (.inl hwn_ne)
+      have hcancel_wn : ((n : ℂ) ^ a / (w τ + (n : ℂ) + 1) ^ a) *
+          (((w τ + (n : ℂ) + 1) ^ a / w τ ^ a) *
+            ∏ k ∈ Finset.range (n + 1), (1 + a * (w τ + (k : ℂ))⁻¹)⁻¹) =
+          ((n : ℂ) ^ a / w τ ^ a) *
+            ∏ k ∈ Finset.range (n + 1), ((w τ + (k : ℂ)) / (w τ + a + (k : ℂ))) := by
+        have hprod_eq :
+            (∏ k ∈ Finset.range (n + 1), (1 + a * (w τ + (k : ℂ))⁻¹)⁻¹) =
+              ∏ k ∈ Finset.range (n + 1), ((w τ + (k : ℂ)) / (w τ + a + (k : ℂ))) := by
+          refine Finset.prod_congr rfl fun k _ => ?_
+          have hre_k : 0 < (w τ + (k : ℂ)).re := by
+            have : (w τ + (k : ℂ)).re = σ + (k : ℝ) := by dsimp [w]; simp
+            rw [this]; positivity
+          have hk_ne : w τ + (k : ℂ) ≠ 0 := by intro h0; rw [h0] at hre_k; simp at hre_k
+          have h1 : 1 + a * (w τ + (k : ℂ))⁻¹ =
+              (w τ + a + (k : ℂ)) / (w τ + (k : ℂ)) := by
+            field_simp [hk_ne]; ring
+          rw [h1, inv_div]
+        rw [hprod_eq]
+        field_simp [hwn_a_ne, hwa_ne]
+      rw [hcancel_wn]
+      unfold Complex.GammaSeq
+      have hna : (n : ℂ) ^ (w τ + a) = (n : ℂ) ^ (w τ) * (n : ℂ) ^ a :=
+        Complex.cpow_add _ _ hn_cne
+      have hnw_ne : (n : ℂ) ^ (w τ) ≠ 0 := Complex.cpow_ne_zero_iff.mpr (.inl hn_cne)
+      have hprod_wk_ne : (∏ j ∈ Finset.range (n + 1), (w τ + (j : ℂ))) ≠ 0 := by
+        refine Finset.prod_ne_zero_iff.mpr fun j _ => ?_
+        have hre_j : 0 < (w τ + (j : ℂ)).re := by
+          have : (w τ + (j : ℂ)).re = σ + (j : ℝ) := by dsimp [w]; simp
+          rw [this]; positivity
+        intro h0; rw [h0] at hre_j; simp at hre_j
+      have hprod_wak_ne : (∏ j ∈ Finset.range (n + 1), (w τ + a + (j : ℂ))) ≠ 0 := by
+        refine Finset.prod_ne_zero_iff.mpr fun j _ => ?_
+        have him_j : 0 < (w τ + a + (j : ℂ)).im := by
+          have : (w τ + a + (j : ℂ)).im = τ + a.im := by dsimp [w]; simp
+          rw [this]
+          have : |a.im| ≤ ‖a‖ := Complex.abs_im_le_norm a
+          have : -‖a‖ ≤ a.im := neg_le_of_abs_le this
+          dsimp [τ₀] at hτ
+          linarith
+        intro h0; rw [h0] at him_j; simp at him_j
+      rw [hna, Finset.prod_div_distrib]
+      field_simp [hnw_ne, hfact_ne, hprod_wk_ne, hprod_wak_ne, hwa_ne]
+    exact tendsto_nhds_unique (hseq_lhs.congr' hseq_eq) hseq_rhs
+  have hg_tend0 : ∀ k : ℕ, Tendsto (fun τ : ℝ => g k τ) atTop (𝓝 (0 : ℂ)) := by
+    intro k
+    have hinv0 : Tendsto (fun τ : ℝ => (w τ + (k : ℂ))⁻¹) atTop (𝓝 (0 : ℂ)) := by
+      rw [Metric.tendsto_atTop]
+      intro ε hε
+      refine ⟨max τ₀ (1 / ε + 1), fun τ hτ => ?_⟩
+      have hτ0 : τ₀ ≤ τ := le_of_max_le_left hτ
+      have hτ1 : 1 / ε + 1 ≤ τ := le_of_max_le_right hτ
+      have hwk_τ : τ ≤ ‖w τ + (k : ℂ)‖ := le_trans (le_max_left _ _) (hnorm_wk k hτ0)
+      rw [dist_zero_right, norm_inv]
+      have hτ_pos : 0 < τ := by linarith
+      rw [inv_lt_iff_one_lt_mul₀ (by linarith)]
+      have : 1 < ε * (1 / ε + 1) := by
+        rw [mul_add, mul_one_div_cancel hε.ne', mul_one]
+        linarith
+      nlinarith
+    have hl1 : Tendsto (fun τ : ℝ => Complex.log (1 + (w τ + (k : ℂ))⁻¹))
+        atTop (𝓝 (0 : ℂ)) := by
+      have h1 : Tendsto (fun τ : ℝ => (1 : ℂ) + (w τ + (k : ℂ))⁻¹) atTop (𝓝 (1 : ℂ)) := by
+        simpa using tendsto_const_nhds.add hinv0
+      have hc : Tendsto (Complex.log ∘ fun τ : ℝ => (1 : ℂ) + (w τ + (k : ℂ))⁻¹)
+          atTop (𝓝 (Complex.log 1)) := hc_log1.tendsto.comp h1
+      rwa [Complex.log_one] at hc
+    have hl2 : Tendsto (fun τ : ℝ => Complex.log (1 + a * (w τ + (k : ℂ))⁻¹))
+        atTop (𝓝 (0 : ℂ)) := by
+      have h2 : Tendsto (fun τ : ℝ => (1 : ℂ) + a * (w τ + (k : ℂ))⁻¹) atTop (𝓝 (1 : ℂ)) := by
+        simpa using tendsto_const_nhds.add (tendsto_const_nhds.mul hinv0)
+      have hc : Tendsto (Complex.log ∘ fun τ : ℝ => (1 : ℂ) + a * (w τ + (k : ℂ))⁻¹)
+          atTop (𝓝 (Complex.log 1)) := hc_log1.tendsto.comp h2
+      rwa [Complex.log_one] at hc
+    simpa [g] using (tendsto_const_nhds.mul hl1).sub hl2
+  have htsum0 : Tendsto (fun τ : ℝ => ∑' k : ℕ, g k τ) atTop (𝓝 (0 : ℂ)) := by
+    have hdom := tendsto_tsum_of_dominated_convergence (f := fun τ k => g k τ)
+      (g := fun _ : ℕ => (0 : ℂ)) hB_sum hg_tend0
+      (by filter_upwards [eventually_ge_atTop τ₀] with τ hτ k; exact hg_bound k hτ)
+    simpa using hdom
+  have hexp_lim : Tendsto (fun τ : ℝ => Complex.exp (∑' k : ℕ, g k τ)) atTop (𝓝 (1 : ℂ)) := by
+    have hc : Tendsto (Complex.exp ∘ fun τ : ℝ => ∑' k : ℕ, g k τ)
+        atTop (𝓝 (Complex.exp 0)) := (Complex.continuous_exp.tendsto 0).comp htsum0
+    rwa [Complex.exp_zero] at hc
+  refine hexp_lim.congr' ?_
+  filter_upwards [eventually_ge_atTop τ₀] with τ hτ
+  exact (hpoint hτ).symm
 
-namespace WeilGroupReal
-
-instance : One WeilGroupReal := ⟨⟨1, false⟩⟩
-
-@[simp] lemma one_z : (1 : WeilGroupReal).z = 1 := rfl
-@[simp] lemma one_isJ : (1 : WeilGroupReal).isJ = false := rfl
-
-instance : Mul WeilGroupReal where
-  mul a b :=
-    ⟨a.z * (if a.isJ then conjUnits b.z else b.z) *
-        (if a.isJ && b.isJ then (-1 : ℂˣ) else 1),
-      xor a.isJ b.isJ⟩
-
-@[simp] lemma mul_z (a b : WeilGroupReal) :
-    (a * b).z =
-      a.z * (if a.isJ then conjUnits b.z else b.z) *
-        (if a.isJ && b.isJ then (-1 : ℂˣ) else 1) := rfl
-
-@[simp] lemma mul_isJ (a b : WeilGroupReal) :
-    (a * b).isJ = xor a.isJ b.isJ := rfl
-
-instance : Inv WeilGroupReal where
-  inv a :=
-    if a.isJ then ⟨-(conjUnits a.z)⁻¹, true⟩ else ⟨a.z⁻¹, false⟩
-
-@[simp] lemma inv_z (a : WeilGroupReal) :
-    (a⁻¹).z = if a.isJ then -(conjUnits a.z)⁻¹ else a.z⁻¹ := by
-  change (if a.isJ then (⟨-(conjUnits a.z)⁻¹, true⟩ : WeilGroupReal) else ⟨a.z⁻¹, false⟩).z = _
-  cases a.isJ <;> rfl
-
-@[simp] lemma inv_isJ (a : WeilGroupReal) :
-    (a⁻¹).isJ = a.isJ := by
-  change (if a.isJ then (⟨-(conjUnits a.z)⁻¹, true⟩ : WeilGroupReal) else ⟨a.z⁻¹, false⟩).isJ = _
-  cases a.isJ <;> rfl
-
-instance : Group WeilGroupReal where
-  mul_assoc a b c := by
-    rcases a with ⟨z₁, b₁⟩
-    rcases b with ⟨z₂, b₂⟩
-    rcases c with ⟨z₃, b₃⟩
-    apply WeilGroupReal.ext
-    · cases b₁ <;> cases b₂ <;> cases b₃ <;> apply Units.ext <;>
-        simp [mul_z, conjUnits] <;> ring
-    · cases b₁ <;> cases b₂ <;> cases b₃ <;> rfl
-  one_mul a := by
-    rcases a with ⟨z, b⟩
-    apply WeilGroupReal.ext
-    · cases b <;> simp [mul_z]
-    · cases b <;> rfl
-  mul_one a := by
-    rcases a with ⟨z, b⟩
-    apply WeilGroupReal.ext
-    · cases b <;> simp [mul_z]
-    · cases b <;> rfl
-  inv_mul_cancel a := by
-    rcases a with ⟨z, b⟩
-    apply WeilGroupReal.ext
-    · cases b
-      · simp [mul_z]
-      · apply Units.ext
-        simp only [mul_z, inv_z, inv_isJ, Bool.and_self, ↓reduceIte, one_z,
-          Units.val_mul, Units.val_neg, Units.val_one]
-        have hcz : (conjUnits z : ℂ) ≠ 0 := (conjUnits z).ne_zero
-        rw [Units.val_inv_eq_inv_val (conjUnits z)]
-        field_simp [hcz]
-    · cases b <;> rfl
-
-/-- Canonical index-`2` subgroup embedding `W_ℂ = ℂˣ ↪ W_ℝ`. -/
-def embed : ℂˣ →* WeilGroupReal where
-  toFun z := ⟨z, false⟩
-  map_one' := rfl
-  map_mul' a b := by
-    apply WeilGroupReal.ext
-    · simp [mul_z]
+/-- **General Complex-Shift Archimedean `Gammaℝ` Critical-Line Ratio Asymptotic**:
+For ANY finite multiset `ν_N : Multiset ℂ` of complex shifts whose sum is real
+(`(ν_N.sum).im = 0`, which holds automatically whenever `ν_N` is self-conjugate or of the
+Rankin–Selberg form `{μ_j + conj μ_k}`), along `s(t) = 1/2 + i t`, as `t → +∞`, the normalized
+ratio against `(Gammaℝ (1 - s(t)) / Gammaℝ (s(t))) ^ ν_N.card` converges to the unit-modulus
+constant `exp (-i (π / 2) * (ν_N.sum).re)`. -/
+theorem tendsto_general_complex_shift_gammaR_ratio
+    (ν_N : Multiset ℂ) (hν_im : (ν_N.sum).im = 0) :
+    let c_arch : ℂ := Complex.exp (↑(-(Real.pi / 2 * (ν_N.sum).re)) * Complex.I)
+    ‖c_arch‖ = 1 ∧
+      Tendsto
+        (fun t : ℝ =>
+          let s : ℂ := (1 / 2 : ℂ) + (t : ℂ) * Complex.I
+          (((ν_N.map (fun ν => Complex.Gammaℝ (1 - s + conj ν))).prod /
+              (ν_N.map (fun ν => Complex.Gammaℝ (s + ν))).prod) /
+            (Complex.Gammaℝ (1 - s) / Complex.Gammaℝ s) ^ ν_N.card))
+        atTop (𝓝 c_arch) := by
+  intro c_arch
+  refine ⟨Complex.norm_exp_ofReal_mul_I _, ?_⟩
+  let w : ℝ → ℂ := fun t => (1 / 4 : ℂ) + ((t / 2 : ℝ) : ℂ) * Complex.I
+  have hsingle : ∀ ν : ℂ,
+      Tendsto
+        (fun t : ℝ =>
+          let s : ℂ := (1 / 2 : ℂ) + (t : ℂ) * Complex.I
+          Complex.Gammaℝ (s + ν) /
+            (Complex.Gammaℝ s * (Real.pi : ℂ) ^ (-ν / 2) * (w t) ^ (ν / 2)))
+        atTop (𝓝 (1 : ℂ)) := by
+    intro ν
+    have hτ : Tendsto (fun t : ℝ => t / 2) atTop atTop :=
+      Filter.Tendsto.atTop_div_const (by norm_num : (0 : ℝ) < 2) tendsto_id
+    have hstirl := (tendsto_gamma_shift_div_cpow_vertical
+      (by norm_num : (0 : ℝ) < 1 / 4) (ν / 2)).comp hτ
+    refine hstirl.congr' ?_
+    filter_upwards [eventually_gt_atTop (0 : ℝ)] with t _
+    let s : ℂ := (1 / 2 : ℂ) + (t : ℂ) * Complex.I
+    let wt : ℂ := (1 / 4 : ℂ) + ((t / 2 : ℝ) : ℂ) * Complex.I
+    have hwt_eq : ((1 / 4 : ℝ) : ℂ) + ((t / 2 : ℝ) : ℂ) * Complex.I = wt := by
+      dsimp [wt]; norm_num
+    change Complex.Gamma ((((1 / 4 : ℝ) : ℂ) + ((t / 2 : ℝ) : ℂ) * Complex.I) + ν / 2) /
+        (Complex.Gamma (((1 / 4 : ℝ) : ℂ) + ((t / 2 : ℝ) : ℂ) * Complex.I) *
+          (((1 / 4 : ℝ) : ℂ) + ((t / 2 : ℝ) : ℂ) * Complex.I) ^ (ν / 2)) =
+      Complex.Gammaℝ (s + ν) / (Complex.Gammaℝ s * (Real.pi : ℂ) ^ (-ν / 2) * wt ^ (ν / 2))
+    rw [hwt_eq]
+    have hs_div : s / 2 = wt := by dsimp [s, wt]; push_cast; ring
+    have hsν_div : (s + ν) / 2 = wt + ν / 2 := by dsimp [s, wt]; push_cast; ring
+    have hpi_ne : (Real.pi : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
+    have hpi_add : (Real.pi : ℂ) ^ (-(s + ν) / 2) =
+        (Real.pi : ℂ) ^ (-s / 2) * (Real.pi : ℂ) ^ (-ν / 2) := by
+      rw [show -(s + ν) / 2 = (-s / 2) + (-ν / 2) by ring,
+        Complex.cpow_add _ _ hpi_ne]
+    have hpi_s_ne : (Real.pi : ℂ) ^ (-s / 2) ≠ 0 := Complex.cpow_ne_zero_iff.mpr (.inl hpi_ne)
+    have hpi_ν_ne : (Real.pi : ℂ) ^ (-ν / 2) ≠ 0 := Complex.cpow_ne_zero_iff.mpr (.inl hpi_ne)
+    rw [Complex.Gammaℝ_def (s + ν), Complex.Gammaℝ_def s, hs_div, hsν_div, hpi_add]
+    have hmul_cancel :
+        ((Real.pi : ℂ) ^ (-s / 2) * (Real.pi : ℂ) ^ (-ν / 2) * Complex.Gamma (wt + ν / 2)) /
+          (((Real.pi : ℂ) ^ (-s / 2) * Complex.Gamma wt) *
+            (Real.pi : ℂ) ^ (-ν / 2) * wt ^ (ν / 2)) =
+        (((Real.pi : ℂ) ^ (-s / 2) * (Real.pi : ℂ) ^ (-ν / 2)) * Complex.Gamma (wt + ν / 2)) /
+          (((Real.pi : ℂ) ^ (-s / 2) * (Real.pi : ℂ) ^ (-ν / 2)) *
+            (Complex.Gamma wt * wt ^ (ν / 2))) := by ring
+    rw [hmul_cancel, mul_div_mul_left _ _ (mul_ne_zero hpi_s_ne hpi_ν_ne)]
+  let R_prod : ℝ → ℂ := fun t =>
+    let s : ℂ := (1 / 2 : ℂ) + (t : ℂ) * Complex.I
+    (ν_N.map (fun ν =>
+      Complex.Gammaℝ (s + ν) /
+        (Complex.Gammaℝ s * (Real.pi : ℂ) ^ (-ν / 2) * (w t) ^ (ν / 2)))).prod
+  have hR_tend1 : Tendsto R_prod atTop (𝓝 (1 : ℂ)) := by
+    have hgen : ∀ M : Multiset ℂ,
+        Tendsto (fun t : ℝ =>
+          let s : ℂ := (1 / 2 : ℂ) + (t : ℂ) * Complex.I
+          (M.map (fun ν =>
+            Complex.Gammaℝ (s + ν) /
+              (Complex.Gammaℝ s * (Real.pi : ℂ) ^ (-ν / 2) * (w t) ^ (ν / 2)))).prod)
+          atTop (𝓝 (1 : ℂ)) := by
+      intro M
+      induction M using Multiset.induction_on with
+      | empty => simp
+      | cons ν M' ih =>
+        simp only [Multiset.map_cons, Multiset.prod_cons]
+        simpa using (hsingle ν).mul ih
+    exact hgen ν_N
+  let α : ℝ := (ν_N.sum).re
+  have hsum_eq : ν_N.sum = (α : ℂ) := by
+    apply Complex.ext
     · rfl
-
-@[simp] lemma embed_z (z : ℂˣ) : (embed z).z = z := rfl
-@[simp] lemma embed_isJ (z : ℂˣ) : (embed z).isJ = false := rfl
-
-/-- Canonical non-trivial coset generator `j ∈ W_ℝ \ ℂˣ`. -/
-def j : WeilGroupReal := ⟨1, true⟩
-
-@[simp] lemma j_z : j.z = 1 := rfl
-@[simp] lemma j_isJ : j.isJ = true := rfl
-
-/-- Fundamental non-split extension relation `j^2 = -1 ∈ ℂˣ` inside `W_ℝ`. -/
-theorem j_mul_j : j * j = embed (-1 : ℂˣ) := by
-  apply WeilGroupReal.ext <;> simp
-
-/-- Fundamental semidirect conjugation relation `j · embed(z) · j⁻¹ = embed(conj z)` inside `W_ℝ`. -/
-theorem j_conj_embed (z : ℂˣ) : j * embed z * j⁻¹ = embed (conjUnits z) := by
-  apply WeilGroupReal.ext <;> simp
-
-/-- Coset factorization `g = embed(g.z) · j^{g.isJ}` in `W_ℝ`. -/
-theorem eq_embed_mul_j (g : WeilGroupReal) :
-    g = embed g.z * (if g.isJ then j else 1) := by
-  rcases g with ⟨z, b⟩
-  cases b <;> (apply WeilGroupReal.ext <;> simp)
-
-end WeilGroupReal
-
-/-- **Unconditional Real-to-Complex `W_ℝ` `{0, 1}`-Parity Splitting Theorem**:
-Every finite-dimensional complex representation `ρ : WeilGroupReal →* (V →ₗ[ℂ] V)` trivial on
-`W_ℂ = ℂˣ` splits into `+1` and `-1` eigenspaces `V_+ ⊕ V_-` of `ρ j` (`a + b = finrank ℂ V`),
-giving `(a^2 + b^2)` shift-`0` factors and `2 a b` shift-`1` factors in `V ⊗ V^∨`. -/
-theorem weilGroupReal_parity_splitting
-    {V : Type*} [AddCommGroup V] [Module ℂ V] [FiniteDimensional ℂ V]
-    (ρ : WeilGroupReal →* (V →ₗ[ℂ] V))
-    (h_triv : ∀ z : ℂˣ, ρ (WeilGroupReal.embed z) = 1) :
-    let J : V →ₗ[ℂ] V := ρ WeilGroupReal.j
-    let V_plus : Submodule ℂ V := LinearMap.ker (J - LinearMap.id)
-    let V_minus : Submodule ℂ V := LinearMap.ker (J + LinearMap.id)
-    let a : ℕ := Module.finrank ℂ V_plus
-    let b : ℕ := Module.finrank ℂ V_minus
-    J * J = 1 ∧
-      IsCompl V_plus V_minus ∧
-      a + b = Module.finrank ℂ V ∧
-      (∀ v ∈ V_plus, ∀ g : WeilGroupReal, ρ g v = v) ∧
-      (∀ v ∈ V_minus, ∀ g : WeilGroupReal, ρ g v = (if g.isJ then (-1 : ℂ) else 1) • v) ∧
-      (a ^ 2 + b ^ 2) + 2 * a * b = (Module.finrank ℂ V) ^ 2 := by
-  intro J V_plus V_minus a b
-  have hJ_sq : J * J = 1 := by
-    change ρ WeilGroupReal.j * ρ WeilGroupReal.j = 1
-    rw [← map_mul, WeilGroupReal.j_mul_j]
-    exact h_triv (-1 : ℂˣ)
-  have hJ_apply : ∀ v : V, J (J v) = v := fun v => by
-    change (J * J) v = v
-    rw [hJ_sq]; rfl
-  have hcompl : IsCompl V_plus V_minus := by
-    refine IsCompl.of_eq ?_ ?_
-    · rw [eq_bot_iff]
-      intro v hv
-      rcases hv with ⟨hp, hm⟩
-      have hp' : J v = v := sub_eq_zero.mp (LinearMap.mem_ker.mp hp)
-      have hm' : J v + v = 0 := LinearMap.mem_ker.mp hm
-      rw [hp'] at hm'
-      have h2 : (2 : ℂ) • v = 0 := by
-        calc (2 : ℂ) • v = ((1 : ℂ) + (1 : ℂ)) • v := by norm_num
-          _ = v + v := by rw [add_smul, one_smul]
-          _ = 0 := hm'
-      exact (smul_eq_zero.mp h2).resolve_left two_ne_zero
-    · rw [eq_top_iff]
-      intro v _
-      let vp : V := (1 / 2 : ℂ) • (v + J v)
-      let vm : V := (1 / 2 : ℂ) • (v - J v)
-      have hvp : vp ∈ V_plus := by
-        show vp ∈ LinearMap.ker (J - LinearMap.id)
-        rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.id_apply]
-        dsimp [vp]
-        rw [map_smul, map_add, hJ_apply, add_comm (J v) v, sub_self]
-      have hvm : vm ∈ V_minus := by
-        show vm ∈ LinearMap.ker (J + LinearMap.id)
-        rw [LinearMap.mem_ker, LinearMap.add_apply, LinearMap.id_apply]
-        dsimp [vm]
-        rw [map_smul, map_sub, hJ_apply, ← smul_add, sub_add_sub_cancel', sub_self, smul_zero]
-      have hsum : vp + vm = v := by
-        dsimp [vp, vm]
-        rw [← smul_add, add_add_sub_cancel, ← two_smul ℂ v, smul_smul]
-        norm_num
-      rw [← hsum]
-      exact Submodule.add_mem_sup hvp hvm
-  have hfinrank : a + b = Module.finrank ℂ V :=
-    (Submodule.finrank_sup_add_finrank_inf_eq V_plus V_minus).symm.trans
-      (by rw [hcompl.sup_eq_top, hcompl.inf_eq_bot, finrank_top, finrank_bot, add_zero])
-  have hact_plus : ∀ v ∈ V_plus, ∀ g : WeilGroupReal, ρ g v = v := by
-    intro v hv g
-    have hJv : J v = v := sub_eq_zero.mp (LinearMap.mem_ker.mp hv)
-    rw [g.eq_embed_mul_j, map_mul, h_triv g.z, one_mul]
-    cases g.isJ
-    · simp
-    · simpa using hJv
-  have hact_minus : ∀ v ∈ V_minus, ∀ g : WeilGroupReal,
-      ρ g v = (if g.isJ then (-1 : ℂ) else 1) • v := by
-    intro v hv g
-    have hJv : J v = -v := eq_neg_of_add_eq_zero_left (LinearMap.mem_ker.mp hv)
-    rw [g.eq_embed_mul_j, map_mul, h_triv g.z, one_mul]
-    cases g.isJ
-    · simp
-    · simpa using hJv
-  have hsq : (a ^ 2 + b ^ 2) + 2 * a * b = (Module.finrank ℂ V) ^ 2 := by
-    rw [← hfinrank]; ring
-  exact ⟨hJ_sq, hcompl, hfinrank, hact_plus, hact_minus, hsq⟩
+    · simpa using hν_im
+  have harg_tend : Tendsto (fun t : ℝ => (w t).arg) atTop (𝓝 (Real.pi / 2)) := by
+    have him_div : Tendsto (fun t : ℝ => (w t).im / ‖w t‖) atTop (𝓝 (1 : ℝ)) := by
+      have heq : ∀ᶠ t : ℝ in atTop,
+          (w t).im / ‖w t‖ = (Real.sqrt ((4 * t ^ 2)⁻¹ + 1))⁻¹ := by
+        filter_upwards [eventually_gt_atTop (0 : ℝ)] with t ht
+        have hw_im : (w t).im = t / 2 := by dsimp [w]; simp
+        have hw_norm : ‖w t‖ = (t / 2) * Real.sqrt ((4 * t ^ 2)⁻¹ + 1) := by
+          have hsq : ‖w t‖ ^ 2 = ((t / 2) * Real.sqrt ((4 * t ^ 2)⁻¹ + 1)) ^ 2 := by
+            rw [Complex.sq_norm, Complex.normSq_apply]
+            have h1 : (w t).re = 1 / 4 := by dsimp [w]; simp
+            rw [h1, hw_im, mul_pow, Real.sq_sqrt (by positivity)]
+            field_simp [ht.ne']; ring
+          have hnn : 0 ≤ (t / 2) * Real.sqrt ((4 * t ^ 2)⁻¹ + 1) := by positivity
+          nlinarith [norm_nonneg (w t)]
+        rw [hw_im, hw_norm]
+        field_simp [ht.ne']
+      refine Tendsto.congr' (heq.mono fun _ h => h.symm) ?_
+      have h0 : Tendsto (fun t : ℝ => (4 * t ^ 2)⁻¹) atTop (𝓝 (0 : ℝ)) := by
+        have hsq : Tendsto (fun t : ℝ => 4 * t ^ 2) atTop atTop :=
+          Filter.Tendsto.const_mul_atTop (by norm_num : (0 : ℝ) < 4)
+            (Filter.tendsto_pow_atTop (by norm_num : 2 ≠ 0))
+        exact tendsto_inv_atTop_zero.comp hsq
+      have h1 : Tendsto (fun t : ℝ => (4 * t ^ 2)⁻¹ + 1) atTop (𝓝 (1 : ℝ)) := by
+        simpa using h0.add tendsto_const_nhds
+      have hsqrt : Tendsto (fun t : ℝ => Real.sqrt ((4 * t ^ 2)⁻¹ + 1)) atTop (𝓝 (1 : ℝ)) := by
+        have hc : Tendsto (Real.sqrt ∘ fun t : ℝ => (4 * t ^ 2)⁻¹ + 1) atTop (𝓝 (Real.sqrt 1)) :=
+          (Real.continuous_sqrt.tendsto 1).comp h1
+        rwa [Real.sqrt_one] at hc
+      simpa using hsqrt.inv₀ one_ne_zero
+    have harg_eq : ∀ t : ℝ, (w t).arg = Real.arcsin ((w t).im / ‖w t‖) := fun t =>
+      Complex.arg_of_re_nonneg (by dsimp [w]; norm_num)
+    simp_rw [harg_eq]
+    have hlim : Tendsto (Real.arcsin ∘ fun t : ℝ => (w t).im / ‖w t‖)
+        atTop (𝓝 (Real.arcsin 1)) :=
+      (Real.continuous_arcsin.tendsto 1).comp him_div
+    rwa [Real.arcsin_one] at hlim
+  have hphase_tend : Tendsto
+      (fun t : ℝ => Complex.exp (↑(-(α * (w t).arg)) * Complex.I))
+      atTop (𝓝 c_arch) := by
+    have h1 : Tendsto (fun t : ℝ => -(α * (w t).arg)) atTop (𝓝 (-(Real.pi / 2 * α))) := by
+      have hm := (tendsto_const_nhds (x := α).mul harg_tend).neg
+      simpa [mul_comm] using hm
+    have h2 : Tendsto (fun t : ℝ => (↑(-(α * (w t).arg)) : ℂ) * Complex.I)
+        atTop (𝓝 ((↑(-(Real.pi / 2 * α)) : ℂ) * Complex.I)) := by
+      have hc : Tendsto (fun t : ℝ => (↑(-(α * (w t).arg)) : ℂ))
+          atTop (𝓝 (↑(-(Real.pi / 2 * α)) : ℂ)) :=
+        (Complex.continuous_ofReal.tendsto _).comp h1
+      exact hc.mul tendsto_const_nhds
+    exact (Complex.continuous_exp.tendsto _).comp h2
+  have hcomb : Tendsto
+      (fun t : ℝ =>
+        Complex.exp (↑(-(α * (w t).arg)) * Complex.I) * (conj (R_prod t) / R_prod t))
+      atTop (𝓝 c_arch) := by
+    have hR_conj : Tendsto (fun t : ℝ => conj (R_prod t)) atTop (𝓝 (1 : ℂ)) := by
+      have hc : Tendsto (conj ∘ R_prod) atTop (𝓝 (conj (1 : ℂ))) :=
+        (Complex.continuous_conj.tendsto (1 : ℂ)).comp hR_tend1
+      rwa [map_one] at hc
+    simpa using hphase_tend.mul (hR_conj.div hR_tend1 one_ne_zero)
+  have hmax_im : ∃ T₀ : ℝ, 0 < T₀ ∧ ∀ ν ∈ ν_N, |ν.im| < T₀ := by
+    refine ⟨(ν_N.map (fun ν => ‖ν‖)).sum + 1, ?_, fun ν hν => ?_⟩
+    · have hnn : 0 ≤ (ν_N.map (fun ν => ‖ν‖)).sum :=
+        Multiset.sum_nonneg fun x hx => by
+          rcases Multiset.mem_map.mp hx with ⟨u, _, rfl⟩; exact norm_nonneg u
+      linarith
+    · have hle : ‖ν‖ ≤ (ν_N.map (fun u => ‖u‖)).sum :=
+        Multiset.single_le_sum (fun x hx => by
+          rcases Multiset.mem_map.mp hx with ⟨u, _, rfl⟩; exact norm_nonneg u)
+          _ (Multiset.mem_map_of_mem _ hν)
+      linarith [Complex.abs_im_le_norm ν]
+  rcases hmax_im with ⟨T₀, hT₀_pos, hT₀⟩
+  refine hcomb.congr' ?_
+  filter_upwards [eventually_gt_atTop T₀] with t ht
+  let s : ℂ := (1 / 2 : ℂ) + (t : ℂ) * Complex.I
+  change Complex.exp (↑(-(α * (w t).arg)) * Complex.I) *
+      (conj (R_prod t) / R_prod t) =
+    (((ν_N.map (fun ν => Complex.Gammaℝ (1 - s + conj ν))).prod /
+        (ν_N.map (fun ν => Complex.Gammaℝ (s + ν))).prod) /
+      (Complex.Gammaℝ (1 - s) / Complex.Gammaℝ s) ^ ν_N.card)
+  have ht_pos : 0 < t := lt_trans hT₀_pos ht
+  have hw_re : 0 < (w t).re := by dsimp [w]; norm_num
+  have hw_ne : w t ≠ 0 := by intro h0; rw [h0] at hw_re; simp at hw_re
+  have hpi_ne : (Real.pi : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
+  have hGammaR_conj : ∀ z : ℂ, Complex.Gammaℝ (conj z) = conj (Complex.Gammaℝ z) := by
+    intro z
+    rw [Complex.Gammaℝ_def, Complex.Gammaℝ_def, map_mul]
+    congr 1
+    · have hpi_pos : (0 : ℝ) < Real.pi := Real.pi_pos
+      rw [Complex.cpow_def_of_ne_zero hpi_ne, Complex.cpow_def_of_ne_zero hpi_ne,
+        ← Complex.exp_conj, ← Complex.ofReal_log hpi_pos.le]
+      congr 1
+      rw [map_mul, Complex.conj_ofReal]
+      congr 1
+      rw [map_div₀, map_neg, map_ofNat]
+    · rw [← Complex.Gamma_conj]
+      congr 1
+      rw [map_div₀, map_ofNat]
+  have h1s_eq : 1 - s = conj s := by
+    dsimp [s]; apply Complex.ext <;> (simp; try ring)
+  have hnum_conj :
+      (ν_N.map (fun ν => Complex.Gammaℝ (1 - s + conj ν))).prod =
+        conj ((ν_N.map (fun ν => Complex.Gammaℝ (s + ν))).prod) := by
+    have hmap : ν_N.map (fun ν => Complex.Gammaℝ (1 - s + conj ν)) =
+        (ν_N.map (fun ν => Complex.Gammaℝ (s + ν))).map conj := by
+      rw [Multiset.map_map]
+      refine Multiset.map_congr rfl fun ν _ => ?_
+      dsimp [Function.comp]
+      rw [h1s_eq, ← map_add, hGammaR_conj]
+    rw [hmap]
+    induction (ν_N.map (fun ν => Complex.Gammaℝ (s + ν))) using Multiset.induction_on with
+    | empty => simp
+    | cons x M ih => simp [ih]
+  have hGammaR_ne_of_im : ∀ z : ℂ, z.im ≠ 0 → Complex.Gammaℝ z ≠ 0 := by
+    intro z hz
+    rw [Complex.Gammaℝ_def]
+    refine mul_ne_zero (Complex.cpow_ne_zero_iff.mpr (.inl hpi_ne)) (Complex.Gamma_ne_zero ?_)
+    intro k hk
+    have him := congrArg Complex.im hk
+    simp at him
+    exact hz him
+  have hGs_ne : Complex.Gammaℝ s ≠ 0 := hGammaR_ne_of_im s (by dsimp [s]; simpa using ht_pos.ne')
+  have hGν_ne : ∀ ν ∈ ν_N, Complex.Gammaℝ (s + ν) ≠ 0 := by
+    intro ν hν
+    refine hGammaR_ne_of_im (s + ν) ?_
+    have : (s + ν).im = t + ν.im := by dsimp [s]; simp
+    rw [this]
+    have hlt := hT₀ ν hν
+    have : -T₀ < ν.im := (abs_lt.mp hlt).1
+    linarith
+  have hprod_R :
+      (ν_N.map (fun ν => Complex.Gammaℝ (s + ν))).prod =
+        (Complex.Gammaℝ s) ^ ν_N.card *
+          (Real.pi : ℂ) ^ (-ν_N.sum / 2) *
+          (w t) ^ (ν_N.sum / 2) *
+          R_prod t := by
+    dsimp [R_prod]
+    have hhelper : ∀ M : Multiset ℂ,
+        (M.map (fun ν => Complex.Gammaℝ (s + ν))).prod =
+          (Complex.Gammaℝ s) ^ M.card *
+            (Real.pi : ℂ) ^ (-M.sum / 2) *
+            (w t) ^ (M.sum / 2) *
+            (M.map (fun ν =>
+              Complex.Gammaℝ (s + ν) /
+                (Complex.Gammaℝ s * (Real.pi : ℂ) ^ (-ν / 2) * (w t) ^ (ν / 2)))).prod := by
+      intro M
+      induction M using Multiset.induction_on with
+      | empty => simp
+      | cons ν M' ih =>
+        simp only [Multiset.map_cons, Multiset.prod_cons, Multiset.card_cons, Multiset.sum_cons,
+          pow_succ]
+        have hp1 : (Real.pi : ℂ) ^ (-(ν + M'.sum) / 2) =
+            (Real.pi : ℂ) ^ (-ν / 2) * (Real.pi : ℂ) ^ (-M'.sum / 2) := by
+          rw [show -(ν + M'.sum) / 2 = (-ν / 2) + (-M'.sum / 2) by ring,
+            Complex.cpow_add _ _ hpi_ne]
+        have hw1 : (w t) ^ ((ν + M'.sum) / 2) =
+            (w t) ^ (ν / 2) * (w t) ^ (M'.sum / 2) := by
+          rw [add_div, Complex.cpow_add _ _ hw_ne]
+        have hp_ne : (Real.pi : ℂ) ^ (-ν / 2) ≠ 0 := Complex.cpow_ne_zero_iff.mpr (.inl hpi_ne)
+        have hwt_ne : (w t) ^ (ν / 2) ≠ 0 := Complex.cpow_ne_zero_iff.mpr (.inl hw_ne)
+        let P' : ℂ := (M'.map (fun ν =>
+          Complex.Gammaℝ (s + ν) /
+            (Complex.Gammaℝ s * (Real.pi : ℂ) ^ (-ν / 2) * (w t) ^ (ν / 2)))).prod
+        change Complex.Gammaℝ (s + ν) * (M'.map (fun ν => Complex.Gammaℝ (s + ν))).prod =
+          (Complex.Gammaℝ s) ^ M'.card * Complex.Gammaℝ s *
+            (Real.pi : ℂ) ^ (-(ν + M'.sum) / 2) *
+            (w t) ^ ((ν + M'.sum) / 2) *
+            ((Complex.Gammaℝ (s + ν) /
+              (Complex.Gammaℝ s * (Real.pi : ℂ) ^ (-ν / 2) * (w t) ^ (ν / 2))) * P')
+        change (M'.map (fun ν => Complex.Gammaℝ (s + ν))).prod =
+          (Complex.Gammaℝ s) ^ M'.card * (Real.pi : ℂ) ^ (-M'.sum / 2) *
+            (w t) ^ (M'.sum / 2) * P' at ih
+        rw [ih, hp1, hw1]
+        field_simp [hGs_ne, hp_ne, hwt_ne]
+    exact hhelper ν_N
+  have hprod_Gν_ne : (ν_N.map (fun ν => Complex.Gammaℝ (s + ν))).prod ≠ 0 := by
+    intro h0
+    rcases Multiset.prod_eq_zero_iff.mp h0 with hmem
+    rcases Multiset.mem_map.mp hmem with ⟨ν, hν, h0'⟩
+    exact hGν_ne ν hν h0'
+  have hGs_pow_ne : (Complex.Gammaℝ s) ^ ν_N.card ≠ 0 := pow_ne_zero _ hGs_ne
+  have hGs_conj_ne : conj (Complex.Gammaℝ s) ≠ 0 := by
+    intro h0; exact hGs_ne (by simpa using congrArg conj h0)
+  have hGs_conj_pow_ne : (conj (Complex.Gammaℝ s)) ^ ν_N.card ≠ 0 :=
+    pow_ne_zero _ hGs_conj_ne
+  rw [hsum_eq] at hprod_R
+  have hpi_real : (Real.pi : ℂ) ^ (-(α : ℂ) / 2) = ((Real.pi ^ (-(α / 2)) : ℝ) : ℂ) := by
+    have : -(α : ℂ) / 2 = ((-(α / 2) : ℝ) : ℂ) := by push_cast; ring
+    rw [this, Complex.ofReal_cpow Real.pi_pos.le]
+  have hpi_r_ne : ((Real.pi ^ (-(α / 2)) : ℝ) : ℂ) ≠ 0 :=
+    Complex.ofReal_ne_zero.mpr (Real.rpow_pos_of_pos Real.pi_pos _).ne'
+  rw [hpi_real] at hprod_R
+  have hw_pow_ne : (w t) ^ ((α : ℂ) / 2) ≠ 0 := Complex.cpow_ne_zero_iff.mpr (.inl hw_ne)
+  have hR_ne : R_prod t ≠ 0 := by
+    intro h0
+    rw [h0, mul_zero] at hprod_R
+    exact hprod_Gν_ne hprod_R
+  have hw_phase :
+      conj ((w t) ^ ((α : ℂ) / 2)) / (w t) ^ ((α : ℂ) / 2) =
+        Complex.exp (↑(-(α * (w t).arg)) * Complex.I) := by
+    rw [Complex.cpow_def_of_ne_zero hw_ne, ← Complex.exp_conj, ← Complex.exp_sub]
+    congr 1
+    have hlog : Complex.log (w t) = ↑(Real.log ‖w t‖) + ↑((w t).arg) * Complex.I := rfl
+    rw [hlog, map_mul, map_div₀, Complex.conj_ofReal, map_ofNat, map_add,
+      Complex.conj_ofReal, map_mul, Complex.conj_ofReal, Complex.conj_I]
+    push_cast; ring
+  have h1s_G : Complex.Gammaℝ (1 - s) = conj (Complex.Gammaℝ s) := by
+    rw [h1s_eq, hGammaR_conj]
+  rw [hnum_conj, h1s_G, div_pow, hprod_R]
+  simp only [map_mul, map_pow, Complex.conj_ofReal]
+  have hw_conj_ne : conj ((w t) ^ ((α : ℂ) / 2)) ≠ 0 := by
+    intro h0; exact hw_pow_ne (by simpa using congrArg conj h0)
+  rw [← hw_phase]
+  field_simp [hGs_pow_ne, hGs_conj_pow_ne, hpi_r_ne, hw_pow_ne, hw_conj_ne, hR_ne]
 
 open scoped Classical in
 /-- Shift-`1` count in the Deligne `Gammaℝ` decomposition of `heckeArchFactor ψ`. -/
@@ -2210,7 +2672,7 @@ theorem mackeyDenominatorL_criticalLine_fe
 
 end MetacyclicTower
 
-end WeilGroupRealParityAndMackeyArchFE
+end ArchimedeanComplexShiftAndMackeyFE
 
 
 /-! ## Part IV: Coboundary Order Characterizations (`m = 2, 3`) and Unconditional Entirety & Functional Equation of All `GL_p × GL_1` Hecke Twists -/
@@ -2530,15 +2992,28 @@ theorem twistHecke_tensor_twistHecke_conj
   exact CFT.Hecke.norm_coe_component _ _ _
 
 /-- Completed self-Rankin–Selberg analytic package for an unramified local Satake family
-`B : ∀ v : FinPlace M, v.resPrime ∉ S_bad → SatakeParameter p` on a number field `M`:
-- `N` is meromorphic on `{s | 1/2 - η < s.re}` (`η > 0`), analytic on `{s | 1/2 < s.re ∧ s ≠ 1}`
-  with a simple pole at `s = 1`, and equals the Euler product of
+`B : ∀ v : FinPlace M, v.resPrime ∉ S_bad → SatakeParameter p` of a unitary cuspidal automorphic
+representation `Π` of `GL_p(𝔸_M)` over a number field `M`:
+- `N` (`= L^{S_bad}(s, Π × Π^∨)`) is meromorphic on `{s | 1/2 - η < s.re}` (`η > 0`), analytic on
+  `{s | 1/2 < s.re ∧ s ≠ 1}` with a simple pole at `s = 1`, and equals the Euler product of
   `(((B v hv).tensor (B v hv).conj).eulerDen v s)⁻¹` on `{s | σ₁ < s.re}` (`1 ≤ σ₁`);
-- On the critical line `s = 1/2 + i t`, `N` satisfies the completed `(0, 1)`-parity functional
-  equation with total `Gammaℝ` count `p^2 * [M : ℚ]`, shift-`1` count `e_N`, root number `W_N`
-  (`‖W_N‖ = 1`), exponential drift `b_N`, and finite bad-place linear factors `(q_N, f_N, u_N)`
-  with `q_N j ∈ S_bad` and `0 < f_N j` (same sign convention as `hecke_L_criticalLine_fe` and
-  `mackeyDenominatorL_criticalLine_fe`). -/
+- On the critical line `s = 1/2 + i t`, `N` satisfies the classical completed Rankin–Selberg
+  functional equation with **arbitrary** complex archimedean `Gammaℝ` shifts `ν_N : Multiset ℂ`
+  of total degree `ν_N.card = p^2 * [M : ℚ]` and `(ν_N.sum).im = 0` (no Galois-type `{0, 1}`-parity
+  or integrality assumption on `Π_∞`; `(ν_N.sum).im = 0` holds automatically for any self-conjugate
+  shift multiset such as `{μ_j + conj μ_k}`), root number `W_N` (`‖W_N‖ = 1`), exponential drift
+  `b_N`, and finite bad-place linear factors `(q_N, f_N, u_N)` with `q_N j ∈ S_bad` and `0 < f_N j`.
+
+Discharged for any unitary cuspidal `Π` on `GL_p(𝔸_M)` by the classical Track 1 (`gln-automorphic`
+Item 2) Rankin–Selberg theorems:
+1. Meromorphic continuation & completed functional equation of `Λ(s, Π × Π^∨)` (Jacquet,
+   Piatetski-Shapiro & Shalika, *Amer. J. Math.* **105** (1983), 367–464; since `(L_∞(s))⁻¹` and
+   the finite bad-place JPSS inverse-polynomial generators `P_v(q_v^{-s})` of
+   `RankinSelberg.existsUnique_equalRank_LFactor` are entire on `ℂ`, dividing `Λ` by them preserves
+   analyticity on `ℂ \ {0, 1}`);
+2. Simple pole at `s = 1` for unitary cuspidal self-convolutions (Jacquet & Shalika, *Amer. J.
+   Math.* **103** (1981), §4; Moeglin & Waldspurger, *Ann. Sci. Éc. Norm. Sup.* **22** (1989),
+   605–674). -/
 structure CompletedSelfRSData
     {M : Type*} [Field M] [NumberField M]
     (S_bad : Finset Nat.Primes) {p : ℕ}
@@ -2560,7 +3035,9 @@ structure CompletedSelfRSData
   W_N : ℂ
   hW_N : ‖W_N‖ = 1
   b_N : ℝ
-  e_N : ℕ
+  ν_N : Multiset ℂ
+  hν_card : ν_N.card = p ^ 2 * Module.finrank ℚ M
+  hν_im : (ν_N.sum).im = 0
   J_N : ℕ
   q_N : Fin J_N → Nat.Primes
   hq_N : ∀ j : Fin J_N, q_N j ∈ S_bad
@@ -2569,12 +3046,12 @@ structure CompletedSelfRSData
   u_N : Fin J_N → ℂ
   hN_fe : ∀ᵐ (t : ℝ) ∂volume,
     let s : ℂ := (1 / 2 : ℂ) + (t : ℂ) * Complex.I
-    N s *
+    (ν_N.map (fun ν => Complex.Gammaℝ (s + ν))).prod *
+      N s *
       (∏ j : Fin J_N, (1 - u_N j *
         Complex.exp (↑((f_N j : ℝ) * Real.log ((q_N j).val : ℝ) * t) * Complex.I))) =
     W_N * Complex.exp (↑(b_N * t) * Complex.I) *
-      (Complex.Gammaℝ (1 - s) / Complex.Gammaℝ s) ^ (p ^ 2 * Module.finrank ℚ M) *
-      (gammaRShiftFERatio 1 t) ^ e_N *
+      (ν_N.map (fun ν => Complex.Gammaℝ (1 - s + conj ν))).prod *
       N (1 - s) *
       (∏ j : Fin J_N, (1 - conj (u_N j) *
         Complex.exp (↑(-(f_N j : ℝ) * Real.log ((q_N j).val : ℝ) * t) * Complex.I)))
@@ -2609,7 +3086,9 @@ def CompletedSelfRSData.twistHecke
     W_N := rs.W_N
     hW_N := rs.hW_N
     b_N := rs.b_N
-    e_N := rs.e_N
+    ν_N := rs.ν_N
+    hν_card := rs.hν_card
+    hν_im := rs.hν_im
     J_N := rs.J_N
     q_N := rs.q_N
     hq_N := rs.hq_N
@@ -2796,28 +3275,48 @@ theorem completedSelfRS_rigidity_package
         1 - u_bad l *
           Complex.exp (↑((f_bad l : ℝ) * Real.log ((q_bad l).val : ℝ) * t) * Complex.I) ≠ 0 :=
     fun l _ => ae_one_sub_unit_mul_cexp_ne_zero (q_bad l) (hf_bad l) (u_bad l)
-  -- Archimedean limit `(E_arch, c₀, b₀)`
+  -- Archimedean limit `(E_arch, c₀, b₀)` for arbitrary complex shifts `rs.ν_N`
   have hc_N_norm : ∀ j : Fin rs.J_N, ‖c_N j‖ = 1 := fun j =>
     (badPlace_reciprocal_linear_factor_uniform (rs.u_N j)
       ((rs.f_N j : ℝ) * Real.log ((rs.q_N j).val : ℝ))).1
-  let Δe : ℤ := (rs.e_N : ℤ) - (T.mackeyShiftOneCount χ : ℤ)
   let c_pref : ℂ := (rs.W_N / W_D) / (∏ j : Fin rs.J_N, c_N j)
   have hc_pref_norm : ‖c_pref‖ = 1 := by
     dsimp [c_pref]
     rw [norm_div, norm_div, rs.hW_N, hW_D, div_one, norm_prod,
       Finset.prod_eq_one (fun j _ => hc_N_norm j), div_one]
-  let E_arch : ℝ → ℂ := fun t => c_pref * (gammaRShiftFERatio 1 t) ^ Δe
-  let c₀ : ℂ := c_pref * (-Complex.I) ^ Δe
+  let c_arch_N : ℂ := Complex.exp (↑(-(Real.pi / 2 * (rs.ν_N.sum).re)) * Complex.I)
+  obtain ⟨hc_arch_N_norm, hlim_arch_N⟩ :=
+    tendsto_general_complex_shift_gammaR_ratio rs.ν_N rs.hν_im
+  let E_arch : ℝ → ℂ := fun t =>
+    let s : ℂ := (1 / 2 : ℂ) + (t : ℂ) * Complex.I
+    c_pref *
+      ((((rs.ν_N.map (fun ν => Complex.Gammaℝ (1 - s + conj ν))).prod /
+          (rs.ν_N.map (fun ν => Complex.Gammaℝ (s + ν))).prod) /
+        (Complex.Gammaℝ (1 - s) / Complex.Gammaℝ s) ^ (p ^ 2 * Module.finrank ℚ M)) /
+      (gammaRShiftFERatio 1 t) ^ (T.mackeyShiftOneCount χ))
+  let c₀ : ℂ := c_pref * (c_arch_N / (-Complex.I) ^ (T.mackeyShiftOneCount χ))
   let b₀ : ℝ := rs.b_N - b_D - ∑ j : Fin rs.J_N, β_N j
   have hc₀_norm : ‖c₀‖ = 1 := by
     dsimp [c₀]
-    rw [norm_mul, hc_pref_norm, one_mul, norm_zpow, norm_neg, Complex.norm_I, one_zpow]
+    rw [norm_mul, hc_pref_norm, one_mul, norm_div, hc_arch_N_norm,
+      norm_pow, norm_neg, Complex.norm_I, one_pow, div_one]
   have hE_arch : Tendsto E_arch atTop (𝓝 c₀) := by
     dsimp [E_arch, c₀]
-    have hI_ne : (-Complex.I) ≠ 0 := neg_ne_zero.mpr Complex.I_ne_zero
-    have hlim1 : Tendsto (gammaRShiftFERatio 1) atTop (𝓝 (-Complex.I)) := by
-      simpa using tendsto_gammaRShiftFERatio 1
-    exact tendsto_const_nhds.mul (hlim1.zpow₀ Δe (Or.inl hI_ne))
+    have hI_pow_ne : (-Complex.I) ^ (T.mackeyShiftOneCount χ) ≠ 0 :=
+      pow_ne_zero _ (neg_ne_zero.mpr Complex.I_ne_zero)
+    have hlim1 : Tendsto (fun t => (gammaRShiftFERatio 1 t) ^ (T.mackeyShiftOneCount χ))
+        atTop (𝓝 ((-Complex.I) ^ (T.mackeyShiftOneCount χ))) :=
+      (show Tendsto (gammaRShiftFERatio 1) atTop (𝓝 (-Complex.I)) by
+        simpa using tendsto_gammaRShiftFERatio 1).pow (T.mackeyShiftOneCount χ)
+    have hlim_N' : Tendsto
+        (fun t : ℝ =>
+          let s : ℂ := (1 / 2 : ℂ) + (t : ℂ) * Complex.I
+          (((rs.ν_N.map (fun ν => Complex.Gammaℝ (1 - s + conj ν))).prod /
+              (rs.ν_N.map (fun ν => Complex.Gammaℝ (s + ν))).prod) /
+            (Complex.Gammaℝ (1 - s) / Complex.Gammaℝ s) ^ (p ^ 2 * Module.finrank ℚ M)))
+        atTop (𝓝 c_arch_N) := by
+      simpa only [← rs.hν_card] using hlim_arch_N
+    exact tendsto_const_nhds.mul (hlim_N'.div hlim1 hI_pow_ne)
   refine ⟨U, L_bad, q_bad, f_bad, u_bad, E_arch, c₀, b₀,
     hU_mero, hU_ana, hU_exp, hq_bad, hae_nz, hc₀_norm, hE_arch, ?_⟩
   -- Critical-line a.e. assembly
@@ -2953,9 +3452,36 @@ theorem completedSelfRS_rigidity_package
         Complex.exp (↑((rs.f_N j : ℝ) * Real.log ((rs.q_N j).val : ℝ) * t) * Complex.I) ≠ 0 :=
     eventually_all.mpr fun j =>
       ae_one_sub_unit_mul_cexp_ne_zero (rs.q_N j) (rs.hf_N j) (w_N j)
+  have hae_arch_ne : ∀ᵐ (t : ℝ) ∂volume,
+      (rs.ν_N.map (fun ν : ℂ =>
+        Complex.Gammaℝ (((1 / 2 : ℂ) + (t : ℂ) * Complex.I) + ν))).prod ≠ 0 := by
+    classical
+    let S_im : Finset ℝ := rs.ν_N.toFinset.image (fun ν : ℂ => -ν.im)
+    have hnull : volume (S_im : Set ℝ) = 0 := S_im.finite_toSet.countable.measure_zero volume
+    have hev : ∀ᵐ (t : ℝ) ∂volume, t ∉ (S_im : Set ℝ) := by
+      rw [ae_iff]; simpa using hnull
+    filter_upwards [hev] with t ht
+    intro h0
+    rcases Multiset.prod_eq_zero_iff.mp h0 with hmem
+    rcases Multiset.mem_map.mp hmem with ⟨ν, hν, hG0⟩
+    have ht_ne : t + ν.im ≠ 0 := by
+      intro heq
+      apply ht
+      rw [Finset.mem_coe, Finset.mem_image]
+      exact ⟨ν, Multiset.mem_toFinset.mpr hν, by linarith⟩
+    have hpi_ne : (Real.pi : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
+    have hG_ne : Complex.Gammaℝ (((1 / 2 : ℂ) + (t : ℂ) * Complex.I) + ν) ≠ 0 := by
+      rw [Complex.Gammaℝ_def]
+      refine mul_ne_zero (Complex.cpow_ne_zero_iff.mpr (.inl hpi_ne)) (Complex.Gamma_ne_zero ?_)
+      intro k hk
+      have him := congrArg Complex.im hk
+      simp at him
+      exact ht_ne him
+    exact hG_ne hG0
   -- 4. Pointwise algebraic combination on the full-measure intersection
-  filter_upwards [rs.hN_fe, hae_N_ana, hae_N_ana_neg, hae_D_ne, hae_N_ne, hae_j_ne, hae_w_ne]
-    with t hN_fe_t hN_ana_t hN_ana_neg_t hD_ne_t hN_ne_t hj_ne_t hw_ne_t
+  filter_upwards [rs.hN_fe, hae_N_ana, hae_N_ana_neg, hae_D_ne, hae_N_ne, hae_j_ne, hae_w_ne,
+      hae_arch_ne]
+    with t hN_fe_t hN_ana_t hN_ana_neg_t hD_ne_t hN_ne_t hj_ne_t hw_ne_t harch_ne_t
   let s : ℂ := (1 / 2 : ℂ) + (t : ℂ) * Complex.I
   change (U s / conj (U s)) *
       (∏ l : Fin (rs.J_N + L_D),
@@ -2988,8 +3514,9 @@ theorem completedSelfRS_rigidity_package
     have h3 := hN_nf_crit_conj t
     change N_nf (1 - s) = conj (N_nf s) at h3
     rwa [h1, h2] at h3
-  dsimp only at hN_fe_t
-  change rs.N s * _ = _ * rs.N (1 - s) * _ at hN_fe_t
+  dsimp only at hN_fe_t harch_ne_t
+  change (rs.ν_N.map (fun ν => Complex.Gammaℝ (s + ν))).prod * rs.N s * _ =
+    _ * (rs.ν_N.map (fun ν => Complex.Gammaℝ (1 - s + conj ν))).prod * rs.N (1 - s) * _ at hN_fe_t
   rw [hN_conj_t] at hN_fe_t
   -- Nonvanishing of all factors
   change rs.N s ≠ 0 at hN_ne_t
@@ -3141,8 +3668,6 @@ theorem completedSelfRS_rigidity_package
   dsimp only at hD_fe_t
   change D s * _ = _ * ((Complex.Gammaℝ (1 - s) / Complex.Gammaℝ s) ^ (p ^ 2 * Module.finrank ℚ M)) *
     _ * conj (D s) * _ at hD_fe_t
-  change rs.N s * _ = _ * ((Complex.Gammaℝ (1 - s) / Complex.Gammaℝ s) ^ (p ^ 2 * Module.finrank ℚ M)) *
-    _ * conj (rs.N s) * _ at hN_fe_t
   have hN_ratio :
       (rs.N s / conj (rs.N s)) *
         ((∏ j : Fin rs.J_N, (1 - rs.u_N j *
@@ -3150,10 +3675,43 @@ theorem completedSelfRS_rigidity_package
           (∏ j : Fin rs.J_N, (1 - conj (rs.u_N j) *
             Complex.exp (↑(-(rs.f_N j : ℝ) * Real.log ((rs.q_N j).val : ℝ) * t) * Complex.I)))) =
       rs.W_N * Complex.exp (↑(rs.b_N * t) * Complex.I) *
-        (Complex.Gammaℝ (1 - s) / Complex.Gammaℝ s) ^ (p ^ 2 * Module.finrank ℚ M) *
-        (gammaRShiftFERatio 1 t) ^ rs.e_N := by
-    rw [div_mul_div_comm, hN_fe_t, mul_assoc _ (conj (rs.N s)) _,
-      mul_div_cancel_right₀ _ (mul_ne_zero hcN_ne_t hN_rhs_prod_ne)]
+        ((rs.ν_N.map (fun ν => Complex.Gammaℝ (1 - s + conj ν))).prod /
+          (rs.ν_N.map (fun ν => Complex.Gammaℝ (s + ν))).prod) := by
+    rw [div_mul_div_comm]
+    have hmul_eq : rs.N s *
+        (∏ j : Fin rs.J_N, (1 - rs.u_N j *
+          Complex.exp (↑((rs.f_N j : ℝ) * Real.log ((rs.q_N j).val : ℝ) * t) * Complex.I))) =
+        (rs.W_N * Complex.exp (↑(rs.b_N * t) * Complex.I) *
+          ((rs.ν_N.map (fun ν => Complex.Gammaℝ (1 - s + conj ν))).prod /
+            (rs.ν_N.map (fun ν => Complex.Gammaℝ (s + ν))).prod)) *
+        (conj (rs.N s) *
+          (∏ j : Fin rs.J_N, (1 - conj (rs.u_N j) *
+            Complex.exp (↑(-(rs.f_N j : ℝ) * Real.log ((rs.q_N j).val : ℝ) * t) * Complex.I)))) := by
+      apply mul_left_cancel₀ harch_ne_t
+      calc (rs.ν_N.map (fun ν => Complex.Gammaℝ (s + ν))).prod *
+            (rs.N s * (∏ j : Fin rs.J_N, (1 - rs.u_N j *
+              Complex.exp (↑((rs.f_N j : ℝ) * Real.log ((rs.q_N j).val : ℝ) * t) * Complex.I))))
+          = (rs.ν_N.map (fun ν => Complex.Gammaℝ (s + ν))).prod * rs.N s *
+              (∏ j : Fin rs.J_N, (1 - rs.u_N j *
+                Complex.exp (↑((rs.f_N j : ℝ) * Real.log ((rs.q_N j).val : ℝ) * t) * Complex.I))) := by
+            ring
+        _ = rs.W_N * Complex.exp (↑(rs.b_N * t) * Complex.I) *
+              (rs.ν_N.map (fun ν => Complex.Gammaℝ (1 - s + conj ν))).prod * conj (rs.N s) *
+              (∏ j : Fin rs.J_N, (1 - conj (rs.u_N j) *
+                Complex.exp (↑(-(rs.f_N j : ℝ) * Real.log ((rs.q_N j).val : ℝ) * t) * Complex.I))) :=
+            hN_fe_t
+        _ = (rs.ν_N.map (fun ν => Complex.Gammaℝ (s + ν))).prod *
+              ((rs.W_N * Complex.exp (↑(rs.b_N * t) * Complex.I) *
+                ((rs.ν_N.map (fun ν => Complex.Gammaℝ (1 - s + conj ν))).prod /
+                  (rs.ν_N.map (fun ν => Complex.Gammaℝ (s + ν))).prod)) *
+              (conj (rs.N s) *
+                (∏ j : Fin rs.J_N, (1 - conj (rs.u_N j) *
+                  Complex.exp (↑(-(rs.f_N j : ℝ) * Real.log ((rs.q_N j).val : ℝ) * t) * Complex.I))))) := by
+            have hG : (rs.ν_N.map (fun ν => Complex.Gammaℝ (s + ν))).prod ≠ 0 := harch_ne_t
+            exact (fun (G W A C P : ℂ) (h : G ≠ 0) =>
+              show W * A * C * P = G * ((W * (A / G)) * (C * P)) by field_simp [h])
+              _ _ _ _ _ hG
+    rw [hmul_eq, mul_div_cancel_right₀ _ (mul_ne_zero hcN_ne_t hN_rhs_prod_ne)]
   have hD_ratio :
       (D s / conj (D s)) *
         ((∏ k : Fin L_D, (1 - u_D k *
@@ -3179,8 +3737,7 @@ theorem completedSelfRS_rigidity_package
   rw [halg_gen (rs.N s) (D s) (conj (rs.N s)) (conj (D s)) _ _ _ _ _
     hD_ne_t hcD_ne_t hcN_ne_t hN_rhs_prod_ne hD_lhs_prod_ne hD_rhs_prod_ne hpref_ne,
     hN_ratio, hD_ratio]
-  dsimp [E_arch, c_pref, Δe, b₀]
-  rw [zpow_sub₀ hshift1_ne, zpow_natCast, zpow_natCast]
+  dsimp [E_arch, c_pref, b₀]
   have hexp_diff :
       Complex.exp (↑((rs.b_N - b_D - ∑ j : Fin rs.J_N, β_N j) * t) * Complex.I) =
         Complex.exp (↑(rs.b_N * t) * Complex.I) /
@@ -3191,13 +3748,13 @@ theorem completedSelfRS_rigidity_package
   rw [hexp_diff]
   have hshift_D_ne : (gammaRShiftFERatio 1 t) ^ (T.mackeyShiftOneCount χ) ≠ 0 :=
     pow_ne_zero _ hshift1_ne
-  have hfin_alg : ∀ (WN eN WD eD GR sN sD P eB : ℂ),
+  have hfin_alg : ∀ (WN eN GN WD eD GR sD P eB : ℂ),
       WD ≠ 0 → GR ≠ 0 → sD ≠ 0 → P ≠ 0 → eD ≠ 0 → eB ≠ 0 →
-      ((WN * eN * GR * sN) / (WD * eD * GR * sD)) / (P * eB) =
-        ((WN / WD) / P) * (sN / sD) * ((eN / eD) / eB) := by
-    intros WN eN WD eD GR sN sD P eB hWD hGR hsD hP heD heB
+      ((WN * eN * GN) / (WD * eD * GR * sD)) / (P * eB) =
+        (((WN / WD) / P) * ((GN / GR) / sD)) * ((eN / eD) / eB) := by
+    intros WN eN GN WD eD GR sD P eB hWD hGR hsD hP heD heB
     field_simp [hWD, hGR, hsD, hP, heD, heB]
-  exact hfin_alg rs.W_N _ W_D _ _ _ _ _ _
+  exact hfin_alg rs.W_N _ _ W_D _ _ _ _ _
     hWD_ne hGR_pow_ne hshift_D_ne hprod_c_ne
     (Complex.exp_ne_zero _) (Complex.exp_ne_zero _)
 
