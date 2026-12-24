@@ -37,7 +37,7 @@ path-connectedness of `U(n, ℂ)` and the explicit K-group isomorphisms `K₀(�
 * M. Rørdam, F. Larsen, N. J. Laustsen, *An Introduction to K-Theory for C*-Algebras*,
   Cambridge University Press, 2000, Ch. 3 (Section 3.3), Ch. 8 (Section 8.1).
 * B. Blackadar, *K-Theory for Operator Algebras*, 2nd ed., Cambridge University Press, 1998,
-  Ch. V, VIII.
+  Ch. III–IV.
 * N. E. Wegge-Olsen, *K-Theory and C*-Algebras*, Oxford University Press, 1993, Ch. 6–7.
 -/
 
@@ -48,21 +48,6 @@ open scoped Matrix ComplexOrder CStarAlgebra
 namespace TruthMines.Core.OperatorTheory.OperatorAlgebras.CStarKTheory
 
 section UnitaryConnected
-
-private lemma unitary_complex_col_norm {n : ℕ} (u : unitary (Mat n ℂ)) (v : Fin n → ℂ) :
-    ∑ i, ‖(u.1 *ᵥ v) i‖ ^ 2 = ∑ i, ‖v i‖ ^ 2 := by
-  have h1 : star (u.1 *ᵥ v) ⬝ᵥ (u.1 *ᵥ v) = star v ⬝ᵥ v := by
-    rw [Matrix.star_mulVec, Matrix.dotProduct_mulVec, Matrix.vecMul_vecMul,
-      show u.1ᴴ * u.1 = 1 from (Unitary.mem_iff.mp u.2).1, Matrix.vecMul_one]
-  have hsum : ∀ w : Fin n → ℂ, (star w ⬝ᵥ w).re = ∑ i, ‖w i‖ ^ 2 := by
-    intro w
-    simp only [dotProduct, Pi.star_apply, Complex.re_sum]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    have : star (w i) * w i = ((‖w i‖ ^ 2 : ℝ) : ℂ) := by
-      rw [Complex.star_def, mul_comm, Complex.mul_conj, Complex.normSq_eq_norm_sq]
-    rw [this, Complex.ofReal_re]
-  have := congrArg Complex.re h1
-  rwa [hsum, hsum] at this
 
 private lemma exists_unitary_diag_complex :
     ∀ {n : ℕ} (u : unitary (Mat n ℂ)),
@@ -92,17 +77,6 @@ private lemma exists_unitary_diag_complex :
         simpa [T, Matrix.toLin'_apply] using this
       change u.1 *ᵥ eE (((‖v‖⁻¹ : ℝ) : ℂ) • v) = μ • eE (((‖v‖⁻¹ : ℝ) : ℂ) • v)
       rw [map_smul, Matrix.mulVec_smul, hTv, smul_comm]
-    have hμ_norm : ‖μ‖ = 1 := by
-      have hnorm := unitary_complex_col_norm u (eE e₀)
-      have hv_sq : ∑ i, ‖eE e₀ i‖ ^ 2 = 1 := by
-        have : ‖e₀‖ ^ 2 = ∑ i, ‖eE e₀ i‖ ^ 2 := EuclideanSpace.norm_sq_eq e₀
-        rw [← this, he₀_norm, one_pow]
-      have hlhs : ∑ i, ‖(u.1 *ᵥ eE e₀) i‖ ^ 2 = ‖μ‖ ^ 2 * ∑ i, ‖eE e₀ i‖ ^ 2 := by
-        rw [he₀_eig, Finset.mul_sum]
-        refine Finset.sum_congr rfl fun i _ => ?_
-        simp [Pi.smul_apply, mul_pow]
-      rw [hlhs, hv_sq, mul_one] at hnorm
-      nlinarith [norm_nonneg μ]
     have hon : Orthonormal ℂ (({0} : Set (Fin (n + 1))).domRestrict (fun _ => e₀)) := by
       refine ⟨fun ⟨i, _⟩ => by simp [he₀_norm], ?_⟩
       rintro ⟨i, hi⟩ ⟨j, hj⟩ hij
@@ -136,6 +110,13 @@ private lemma exists_unitary_diag_complex :
         rw [hmul_col k]; ring
       rw [hrewrite, show U₁.1ᴴ * U₁.1 = 1 from (Unitary.mem_iff.mp U₁.2).1, Matrix.one_apply]
       split_ifs <;> ring
+    have hμ_norm : ‖μ‖ = 1 := by
+      have hcol : ∑ i : Fin (n + 1), ‖M.1 i 0‖ ^ 2 = 1 :=
+        TruthMines.Core.unitary_col_normSq_sum M.2 0
+      have hsum : ∑ i : Fin (n + 1), ‖M.1 i 0‖ ^ 2 = ‖μ‖ ^ 2 := by
+        simp [hM_col0, apply_ite norm]
+      rw [hsum] at hcol
+      nlinarith [norm_nonneg μ]
     have hM_row0 : ∀ j : Fin (n + 1), M.1 0 j = if j = 0 then μ else 0 := by
       have hrow : ∑ j : Fin (n + 1), ‖M.1 0 j‖ ^ 2 = 1 :=
         TruthMines.Core.unitary_row_normSq_sum M.2 0

@@ -27,7 +27,7 @@ Using Mathlib's `Unitization ℂ A` and `K0Unital`, this file constructs:
 * M. Rørdam, F. Larsen, N. J. Laustsen, *An Introduction to K-Theory for C*-Algebras*,
   Cambridge University Press, 2000, Ch. 4 (Sections 4.1–4.3).
 * B. Blackadar, *K-Theory for Operator Algebras*, 2nd ed., Cambridge University Press, 1998,
-  Ch. V.
+  Ch. III (§5).
 * N. E. Wegge-Olsen, *K-Theory and C*-Algebras*, Oxford University Press, 1993, Ch. 6.
 -/
 

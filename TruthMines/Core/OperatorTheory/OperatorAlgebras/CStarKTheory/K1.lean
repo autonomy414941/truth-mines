@@ -10,7 +10,7 @@ Using the block-diagonal direct sums and Whitehead rotation paths from `MatrixBa
 
 * `UInf A := Σ n : ℕ, unitary (Mat n A)` and stabilized path-component equivalence `UOneEq`.
 * `K1Unital A := Quotient (uOneSetoid A)` with its `AddCommGroup` structure (via the Whitehead
-  lemma `whitehead_joined` and block-swap homotopy `unitaryDiagSum_comm_joined`).
+  lemma `whitehead_joined` and block-swap homotopy `unitaryDiagSum_comm_joined_gen`).
 * Product-to-sum identity `K1Unital.classOf_mul : classOf (u * v) = classOf u + classOf v`
   (via `unitaryDiagSum_mul_one_joined`).
 * Functoriality `K1Unital.map`, `K1Unital.map_id`, `K1Unital.map_comp`, isomorphism
@@ -26,7 +26,7 @@ Using the block-diagonal direct sums and Whitehead rotation paths from `MatrixBa
 * M. Rørdam, F. Larsen, N. J. Laustsen, *An Introduction to K-Theory for C*-Algebras*,
   Cambridge University Press, 2000, Ch. 8 (Sections 8.1–8.2).
 * B. Blackadar, *K-Theory for Operator Algebras*, 2nd ed., Cambridge University Press, 1998,
-  Ch. VIII.
+  Ch. IV (§8).
 * N. E. Wegge-Olsen, *K-Theory and C*-Algebras*, Oxford University Press, 1993, Ch. 7.
 -/
 

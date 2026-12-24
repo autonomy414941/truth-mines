@@ -25,7 +25,7 @@ matrices `M_n(A)`:
 * M. Rørdam, F. Larsen, N. J. Laustsen, *An Introduction to K-Theory for C*-Algebras*,
   Cambridge University Press, 2000, Ch. 4 (Section 4.3), Ch. 8 (Section 8.2).
 * B. Blackadar, *K-Theory for Operator Algebras*, 2nd ed., Cambridge University Press, 1998,
-  Ch. V, VIII.
+  Ch. III–IV.
 * N. E. Wegge-Olsen, *K-Theory and C*-Algebras*, Oxford University Press, 1993, Ch. 6–7.
 -/
 

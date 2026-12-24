@@ -25,7 +25,7 @@ Using Mathlib's `Algebra.GrothendieckAddGroup`, this file constructs:
 * M. Rørdam, F. Larsen, N. J. Laustsen, *An Introduction to K-Theory for C*-Algebras*,
   Cambridge University Press, 2000, Ch. 3 (Sections 3.1–3.2), Ch. 4 (Section 4.1).
 * B. Blackadar, *K-Theory for Operator Algebras*, 2nd ed., Cambridge University Press, 1998,
-  Ch. V.
+  Ch. III (§5).
 -/
 
 @[expose] public section
