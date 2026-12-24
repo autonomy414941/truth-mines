@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.PadicHodge.RationalTateRepresentation
-public import Mathlib.Analysis.Normed.Group.Bounded
+public import TruthMines.Core.NumberTheory.PadicHodge.PadicUniformDenominator
 
 /-!
 # The integral lattice in the rational Tate space
@@ -72,23 +72,15 @@ theorem rationalTate_uniform_denominator {D : Type} [TopologicalSpace D] [Compac
     ∃ s : (ℤ_[ℓ])⁰, ∀ g, ∃ x : T, j x = (algebraMap ℤ_[ℓ] ℚ_[ℓ] (s : ℤ_[ℓ])) • f g := by
   let c := rationalTateCoordinate K L ℓ e.toLinearEquiv
   have hc : Continuous (fun g => c (f g)) := c.continuous.comp hf
-  obtain ⟨C,hC⟩ := (isCompact_range hc).isBounded.exists_norm_le
-  let B := max C 1
-  have hB : 0 < B := lt_of_lt_of_le zero_lt_one (le_max_right _ _)
-  obtain ⟨n,hn⟩ := exists_pow_lt_of_lt_one (one_div_pos.mpr hB)
-    (Padic.norm_p_lt_one (p := ℓ))
+  obtain ⟨n,hn⟩ := padicUniformPower ℓ (fun g => c (f g)) hc
   have hne : ((ℓ : ℤ_[ℓ])^n) ≠ 0 := pow_ne_zero _ (Nat.cast_ne_zero.mpr (Fact.out : ℓ.Prime).ne_zero)
   let s : (ℤ_[ℓ])⁰ := ⟨(ℓ : ℤ_[ℓ])^n, mem_nonZeroDivisors_iff_ne_zero.mpr hne⟩
   refine ⟨s,fun g => ?_⟩
   apply (mem_rationalTateInclusion_range_iff K L ℓ e _).2
-  rw [map_smul, norm_smul]
-  change ‖algebraMap ℤ_[ℓ] ℚ_[ℓ] ((ℓ : ℤ_[ℓ])^n)‖ * ‖c (f g)‖ ≤ 1
-  rw [map_pow, map_natCast, norm_pow]
-  have hbound : ‖c (f g)‖ ≤ B := (hC _ ⟨g,rfl⟩).trans (le_max_left _ _)
-  calc
-    ‖(ℓ : ℚ_[ℓ])‖^n * ‖c (f g)‖ ≤ ‖(ℓ : ℚ_[ℓ])‖^n * B :=
-      mul_le_mul_of_nonneg_left hbound (pow_nonneg (norm_nonneg _) _)
-    _ ≤ 1 := (lt_div_iff₀ hB).1 hn |>.le
+  rw [map_smul]
+  change ‖(algebraMap ℤ_[ℓ] ℚ_[ℓ] ((ℓ : ℤ_[ℓ])^n)) • c (f g)‖ ≤ 1
+  rw [map_pow, map_natCast, smul_eq_mul]
+  exact hn g
 
 /-- Every individual rational coefficient vector has an integral
 multiple by a nonzero scalar. -/
