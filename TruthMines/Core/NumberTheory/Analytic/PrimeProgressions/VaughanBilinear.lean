@@ -126,7 +126,7 @@ theorem vaughan_convolution_block_le (Q X u M N : ℕ)
   have h' := sqrt_rectangle_le (X := (X:ℝ)) (Q := (Q:ℝ)) (u := (u:ℝ))
     (M := (M:ℝ)) (N := (N:ℝ)) (by positivity) hu'
     (by exact_mod_cast hM) (by exact_mod_cast hN) (by exact_mod_cast hMN)
-  simp_rw [convolution_block_eq hm1 (hY _ _)] 
+  simp_rw [convolution_block_eq hm1 (hY _ _)]
   calc
     _ ≤ 4*((Nat.clog 2 M:ℝ)+1)*((Nat.clog 2 N:ℝ)+1)*Real.sqrt (P*U*V) := h
     _ ≤ 16*L^2*(C*L^2*Real.sqrt (P*M*N)) := by
