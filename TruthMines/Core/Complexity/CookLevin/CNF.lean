@@ -167,21 +167,6 @@ lemma isCanonBits_encodeNat (n : ℕ) : isCanonBits (encodeNat n) = true := by
   | zero => rfl
   | pos p => exact isCanonBits_encodePosNum p
 
-private lemma posNum_nat_cast_eq (p : PosNum) : ((p : ℕ) : Num) = Num.pos p := by
-  have h : ((((p : ℕ) : Num) : ℕ)) = (p : ℕ) := Num.to_of_nat (p : ℕ)
-  cases hc : ((p : ℕ) : Num) with
-  | zero =>
-      rw [hc] at h
-      have hp : 0 < (p : ℕ) := PosNum.cast_pos p
-      change 0 = (p : ℕ) at h; omega
-  | pos q =>
-      rw [hc] at h
-      have hqp : (q : ℕ) = (p : ℕ) := h
-      have hcmp := PosNum.cmp_to_nat q p
-      have : q = p := by
-        cases hco : PosNum.cmp q p <;> rw [hco] at hcmp <;> dsimp at hcmp <;> [omega; exact hcmp; omega]
-      subst this; rfl
-
 lemma encodeNat_decodeNat_of_isCanon {bs : List Bool} (h : isCanonBits bs = true) :
     encodeNat (decodeNat bs) = bs := by
   have hpos : ∀ l : List Bool, l ≠ [] → isCanonBits l = true →
@@ -214,7 +199,7 @@ lemma encodeNat_decodeNat_of_isCanon {bs : List Bool} (h : isCanonBits bs = true
         unfold decodeNat decodeNum
         simp only [List.cons_ne_nil, ↓reduceIte]
         have h0 : (((decodePosNum (b :: rest) : PosNum) : Num) : ℕ) = (decodePosNum (b :: rest) : ℕ) := by simp
-        exact (congrArg (fun n : ℕ => (n : Num)) h0).trans (posNum_nat_cast_eq _)
+        exact (congrArg (fun n : ℕ => (n : Num)) h0).trans (PosNum.of_to_nat _)
       change encodeNum (decodeNat (b :: rest) : Num) = b :: rest
       rw [hnum]
       exact hpos (b :: rest) (List.cons_ne_nil _ _) h
@@ -241,7 +226,7 @@ lemma encodeNat_mul_two (v : ℕ) :
           have hbit : ((PosNum.bit0 p : PosNum) : ℕ) = 2 * (p : ℕ) := by
             rw [PosNum.cast_bit0]; omega
           rw [← hbit]
-          exact posNum_nat_cast_eq (PosNum.bit0 p)
+          exact PosNum.of_to_nat (PosNum.bit0 p)
         change encodeNum ((2 * v : ℕ) : Num) = false :: encodeNum (v : Num)
         rw [h2, h]
         rfl
@@ -262,7 +247,7 @@ lemma encodeNat_mul_two_add_one (v : ℕ) :
         rw [PosNum.cast_bit1]; omega
       have h2 : ((2 * v + 1 : ℕ) : Num) = Num.pos (PosNum.bit1 p) := by
         rw [hv_nat, ← hbit]
-        exact posNum_nat_cast_eq (PosNum.bit1 p)
+        exact PosNum.of_to_nat (PosNum.bit1 p)
       change encodeNum ((2 * v + 1 : ℕ) : Num) = true :: encodeNum (v : Num)
       rw [h2, h]
       rfl

@@ -101,14 +101,13 @@ private abbrev prepΓ : PrepStk → Type
 private structure PrepState where
   tri : Option TriBool
   b : Option Bool
-  u : Option Unit
   pt : Option PrepTok
   deriving DecidableEq
 
 private instance : Fintype PrepState :=
-  Fintype.ofEquiv (Option TriBool × Option Bool × Option Unit × Option PrepTok)
-    { toFun := fun ⟨t, b, u, p⟩ => ⟨t, b, u, p⟩
-      invFun := fun s => (s.tri, s.b, s.u, s.pt)
+  Fintype.ofEquiv (Option TriBool × Option Bool × Option PrepTok)
+    { toFun := fun ⟨t, b, p⟩ => ⟨t, b, p⟩
+      invFun := fun s => (s.tri, s.b, s.pt)
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl }
 
@@ -155,7 +154,7 @@ private abbrev prepFinTM2 (c₁ d : ℕ) : FinTM2 where
   Λ := PrepLbl
   main := .read
   σ := PrepState
-  initialState := ⟨none, none, none, none⟩
+  initialState := ⟨none, none, none⟩
   m := prepProg c₁ d
 
 private lemma prep_emitLen_evals (c₁ d : ℕ) :
@@ -195,7 +194,7 @@ private lemma prep_emitLen_evals (c₁ d : ℕ) :
 private lemma prep_read_evals (c₁ d Lmax : ℕ) :
     ∀ (inp : List TriBool) (xr : List Bool) (pr : List Unit) (cnt : ℕ)
       (v : PrepState) (S : ∀ k, List (prepΓ k)),
-      v.tri = none → v.b = none → v.u = none → v.pt = none →
+      v.tri = none → v.b = none → v.pt = none →
       cnt + inp.length ≤ Lmax →
       xr.length + pr.length + inp.length ≤ Lmax →
       S .inp = inp → S .xRev = xr → S .pOut = pr →
@@ -210,7 +209,7 @@ private lemma prep_read_evals (c₁ d Lmax : ℕ) :
               List.replicate (c₁ + d * (encodeNat (cnt + (inp.filterMap (fun | .inl b => some b | _ => none)).length)).length) .bZero)) := by
   intro inp; induction inp with
   | nil =>
-      intro xr pr cnt v S htri hb hu hpt hmax hxp hI hX hP hL hLT hO
+      intro xr pr cnt v S htri hb hpt hmax hxp hI hX hP hL hLT hO
       have hlen_le : (encodeNat cnt).length ≤ Lmax :=
         (encodeNat_length_le cnt).trans (by simp at hmax; omega)
       let v1 : PrepState := { v with tri := none }
@@ -255,7 +254,7 @@ private lemma prep_read_evals (c₁ d Lmax : ℕ) :
         dsimp only [haltList, Turing.haltList] at hS_eq ⊢
         rw [hv_eq]; exact congrArg (Turing.TM2.Cfg.mk none _) hS_eq)
   | cons a rest ih =>
-      intro xr pr cnt v S htri hb hu hpt hmax hxp hI hX hP hL hLT hO
+      intro xr pr cnt v S htri hb hpt hmax hxp hI hX hP hL hLT hO
       cases a with
       | inl b =>
           let v1 : PrepState := { v with tri := none }
@@ -271,7 +270,7 @@ private lemma prep_read_evals (c₁ d Lmax : ℕ) :
           rw [binIncUnbounded_encodeNat] at hi
           simp only [Equiv.refl_symm, Equiv.coe_refl, List.map_id] at hi
           let S2 := Function.update S1 .len (encodeNat (cnt + 1))
-          rcases ih (b :: xr) pr (cnt + 1) v1 S2 rfl hb hu hpt
+          rcases ih (b :: xr) pr (cnt + 1) v1 S2 rfl hb hpt
             (by simp only [List.length_cons] at hmax ⊢; omega) (by simp only [List.length_cons] at hxp ⊢; omega)
             (by simp [S2, S1]) (by simp [S2, S1]) (by simp [S2, S1, hP])
             (by simp [S2]) (by simp [S2, S1, hLT]) (by simp [S2, S1, hO])
@@ -294,7 +293,7 @@ private lemma prep_read_evals (c₁ d Lmax : ℕ) :
               have h0 : Turing.TM2.step (prepProg c₁ d) ⟨some .read, v, S⟩ = some ⟨some .read, v1, S1⟩ := by
                 change some (Turing.TM2.stepAux (prepProg c₁ d .read) v S) = _
                 simp [prepProg, Turing.TM2.stepAux, hI, v1, S1]
-              rcases ih xr pr cnt v1 S1 rfl hb hu hpt
+              rcases ih xr pr cnt v1 S1 rfl hb hpt
                 (by simp only [List.length_cons] at hmax ⊢; omega) (by simp only [List.length_cons] at hxp ⊢; omega)
                 (by simp [S1]) (by simp [S1, hX]) (by simp [S1, hP])
                 (by simp [S1, hL]) (by simp [S1, hLT]) (by simp [S1, hO])
@@ -310,7 +309,7 @@ private lemma prep_read_evals (c₁ d Lmax : ℕ) :
               have h0 : Turing.TM2.step (prepProg c₁ d) ⟨some .read, v, S⟩ = some ⟨some .read, v1, S1⟩ := by
                 change some (Turing.TM2.stepAux (prepProg c₁ d .read) v S) = _
                 simp [prepProg, Turing.TM2.stepAux, hI, hP, v1, S1]
-              rcases ih xr (() :: pr) cnt v1 S1 rfl hb hu hpt
+              rcases ih xr (() :: pr) cnt v1 S1 rfl hb hpt
                 (by simp only [List.length_cons] at hmax ⊢; omega)
                 (by simp only [List.length_cons] at hxp ⊢; omega)
                 (by simp [S1]) (by simp [S1, hX]) (by simp [S1])
@@ -340,8 +339,8 @@ private noncomputable def prepFromTriTM2 (c₁ d : ℕ) :
     let c₀ := initList (prepFinTM2 c₁ d) (inp.map (Equiv.refl TriBool).invFun)
     have hS0 : ∀ k, k ≠ .inp → c₀.stk k = [] := fun k hk => by
       simp [c₀, initList, Turing.initList, hk]
-    have hex := prep_read_evals c₁ d inp.length inp [] [] 0 ⟨none, none, none, none⟩ c₀.stk
-      rfl rfl rfl rfl (by simp) (by simp)
+    have hex := prep_read_evals c₁ d inp.length inp [] [] 0 ⟨none, none, none⟩ c₀.stk
+      rfl rfl rfl (by simp) (by simp)
       (by simp [c₀, initList, Turing.initList])
       (by simp [hS0]) (by simp [hS0]) (by simp [hS0]; rfl) (by simp [hS0]) (by simp [hS0])
     refine ⟨⟨Classical.choose hex, ?_⟩, ?_⟩
@@ -349,7 +348,7 @@ private noncomputable def prepFromTriTM2 (c₁ d : ℕ) :
       simp only [List.reverse_nil, List.nil_append] at h2
       simp only [FinTM2.step, Option.map_some, id_eq, Equiv.invFun_as_coe, Equiv.refl_symm,
         Equiv.coe_refl, List.map_id]
-      have hc₀ : initList (prepFinTM2 c₁ d) inp = ⟨some .read, ⟨none, none, none, none⟩, c₀.stk⟩ := by
+      have hc₀ : initList (prepFinTM2 c₁ d) inp = ⟨some .read, ⟨none, none, none⟩, c₀.stk⟩ := by
         dsimp only [c₀]
         simp only [Equiv.invFun_as_coe, Equiv.refl_symm, Equiv.coe_refl, List.map_id]
         rfl
@@ -805,12 +804,6 @@ private noncomputable abbrev emitFinTM2 (spec : TableauSpec) : FinTM2 where
   m := emitProg spec
 
 /-! ### Helper evaluation lemmas for `emitProg` -/
-
-private lemma natToBitsLSB_one {B : ℕ} (hB : 1 ≤ B) :
-    natToBitsLSB B 1 = true :: List.replicate (B - 1) false := by
-  cases B with
-  | zero => omega
-  | succ B => simp [natToBitsLSB, natToBitsLSB_zero]
 
 private lemma emit_dupZB0_evals (spec : TableauSpec) (B : ℕ) (v : EmitState)
     (S : ∀ k, List (emitΓ k)) (hb : v.b = none)

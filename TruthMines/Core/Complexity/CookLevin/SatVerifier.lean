@@ -226,9 +226,7 @@ lemma pass1Go_sound_aux (exact3 : Bool) :
       lastBit = (match revBits.head? with | none => true | some b => b) →
       clLen = (match revClause.length with | 0 => some 0 | 1 => some 1 | 2 => some 2 | 3 => some 3 | _ => none) →
       (∃ φ, decodeCNFGo revBits revClause revForm ts = some φ) ∧
-      ((exact3 = true → ∀ c ∈ revForm, c.length = 3) →
-      ∀ (φ : CNF), decodeCNFGo revBits revClause revForm ts = some φ →
-        (exact3 = true → φ.IsExactThreeCNF) ∧
+      (∀ (φ : CNF), decodeCNFGo revBits revClause revForm ts = some φ →
         w.length + revClause.length = cnfNumLits (φ.drop revForm.length)) := by
   intro ts
   induction ts with
@@ -253,29 +251,22 @@ lemma pass1Go_sound_aux (exact3 : Bool) :
                     | cons _ tl3 => cases tl3 <;> simp at h
           subst hrb hrc
           refine ⟨⟨revForm.reverse, by simp [decodeCNFGo]⟩, ?_⟩
-          intro hrf φ hφ
+          intro φ hφ
           simp [decodeCNFGo] at hφ; subst hφ
-          constructor
-          · intro he3 c hc
-            exact hrf he3 c (List.mem_reverse.mp hc)
-          · have hdrop : revForm.reverse.drop revForm.length = [] :=
-              List.drop_eq_nil_of_le (by simp)
-            simp [hdrop, cnfNumLits, cnfLits]
+          have hdrop : revForm.reverse.drop revForm.length = [] :=
+            List.drop_eq_nil_of_le (by simp)
+          simp [hdrop, cnfNumLits, cnfLits]
   | cons t rest ih =>
       intro w revBits revClause revForm inVar lastBit clauseSat clLen h hinv hlb hlen
       cases t with
       | bit0 =>
           have := ih w (false :: revBits) revClause revForm true false clauseSat clLen
             h (by simp) rfl hlen
-          refine ⟨this.1, ?_⟩
-          intro hrf φ hφ
-          exact this.2 hrf φ (by simpa [decodeCNFGo] using hφ)
+          refine ⟨this.1, fun φ hφ => this.2 φ (by simpa [decodeCNFGo] using hφ)⟩
       | bit1 =>
           have := ih w (true :: revBits) revClause revForm true true clauseSat clLen
             h (by simp) rfl hlen
-          refine ⟨this.1, ?_⟩
-          intro hrf φ hφ
-          exact this.2 hrf φ (by simpa [decodeCNFGo] using hφ)
+          refine ⟨this.1, fun φ hφ => this.2 φ (by simpa [decodeCNFGo] using hφ)⟩
       | litPos =>
           cases w with
           | nil => simp [pass1Go] at h
@@ -297,10 +288,9 @@ lemma pass1Go_sound_aux (exact3 : Bool) :
                 have hrec := ih wt [] (⟨decodeNat revBits.reverse, true⟩ :: revClause) revForm
                   false true (clauseSat || b) (incCap3 clLen) h (by simp) rfl hlen'
                 refine ⟨by rcases hrec.1 with ⟨φ, hφ⟩; exact ⟨φ, by simp [decodeCNFGo, hcanon, hφ]⟩, ?_⟩
-                intro hrf φ hφ
+                intro φ hφ
                 simp only [decodeCNFGo, hcanon, ↓reduceIte] at hφ
-                rcases hrec.2 hrf φ hφ with ⟨he3, hwl⟩
-                refine ⟨he3, ?_⟩
+                have hwl := hrec.2 φ hφ
                 simp only [List.length_cons] at hwl ⊢; omega
               · simp [hlbT] at h
       | litNeg =>
@@ -324,10 +314,9 @@ lemma pass1Go_sound_aux (exact3 : Bool) :
                 have hrec := ih wt [] (⟨decodeNat revBits.reverse, false⟩ :: revClause) revForm
                   false true (clauseSat || !b) (incCap3 clLen) h (by simp) rfl hlen'
                 refine ⟨by rcases hrec.1 with ⟨φ, hφ⟩; exact ⟨φ, by simp [decodeCNFGo, hcanon, hφ]⟩, ?_⟩
-                intro hrf φ hφ
+                intro φ hφ
                 simp only [decodeCNFGo, hcanon, ↓reduceIte] at hφ
-                rcases hrec.2 hrf φ hφ with ⟨he3, hwl⟩
-                refine ⟨he3, ?_⟩
+                have hwl := hrec.2 φ hφ
                 simp only [List.length_cons] at hwl ⊢; omega
               · simp [hlbT] at h
       | endClause =>
@@ -337,29 +326,12 @@ lemma pass1Go_sound_aux (exact3 : Bool) :
           have hrb : revBits = [] := by
             rw [hinv] at hcond; cases revBits <;> simp at hcond ⊢
           subst hrb
-          have hlen3 : exact3 = true → revClause.length = 3 := by
-            intro he3
-            have := hcond.2.resolve_left (by simp [he3])
-            rw [hlen] at this
-            match hl : revClause.length with
-            | 0 => simp [hl] at this
-            | 1 => simp [hl] at this
-            | 2 => simp [hl] at this
-            | 3 => rfl
-            | _ + 4 => simp [hl] at this
           have hrec := ih w [] [] (revClause.reverse :: revForm) false true false (some 0)
             h (by simp) rfl rfl
           refine ⟨by rcases hrec.1 with ⟨φ, hφ⟩; exact ⟨φ, by simp [decodeCNFGo, hφ]⟩, ?_⟩
-          intro hrf φ hφ
+          intro φ hφ
           simp only [decodeCNFGo, List.isEmpty_nil, ↓reduceIte] at hφ
-          have hrf' : exact3 = true → ∀ c ∈ revClause.reverse :: revForm, c.length = 3 := by
-            intro he3 c hc
-            simp only [List.mem_cons] at hc
-            rcases hc with rfl | hc
-            · simpa using hlen3 he3
-            · exact hrf he3 c hc
-          rcases hrec.2 hrf' φ hφ with ⟨he3, hwl⟩
-          refine ⟨he3, ?_⟩
+          have hwl := hrec.2 φ hφ
           simp only [List.length_nil, Nat.add_zero, List.length_cons] at hwl
           -- `φ` starts with `revForm.reverse ++ [revClause.reverse]`
           have hdrop_eq : ∀ (rF : CNF) (rc : Clause) (rT : List CNFToken) (ψ : CNF),
@@ -409,7 +381,6 @@ one occurrence if `pass1Go` accepts the clause. -/
 private lemma pass1Go_decode_clause_sat (exact3 : Bool) :
     ∀ (φ : CNF) (ws : List Bool),
       pass1Go exact3 false true false (some 0) (encodeCNF φ) ws = true →
-      ws.length = cnfNumLits φ ∧
       (exact3 = true → φ.IsExactThreeCNF) ∧
       ∀ (α : ℕ → Bool),
         (∀ p ∈ List.zip (tokLits (encodeCNF φ)) ws,
@@ -421,15 +392,15 @@ private lemma pass1Go_decode_clause_sat (exact3 : Bool) :
   | nil =>
       intro ws h
       cases ws with
-      | nil => simp [cnfNumLits, cnfLits, CNF.IsExactThreeCNF, CNF.eval]
+      | nil => simp [CNF.IsExactThreeCNF, CNF.eval]
       | cons _ _ => simp [encodeCNF, pass1Go] at h
   | cons c rs ih =>
       intro ws h
       have hlen_all : ws.length = c.length + cnfNumLits rs := by
         have haux := (pass1Go_sound_aux exact3 (encodeCNF (c :: rs)) ws [] [] [] false true false
-          (some 0) h rfl rfl rfl).2 (by intro _ _ hc; cases hc) (c :: rs)
+          (some 0) h rfl rfl rfl).2 (c :: rs)
           (decodeCNFTokens_encodeCNF (c :: rs))
-        simpa [cnfNumLits, cnfLits] using haux.2
+        simpa [cnfNumLits, cnfLits] using haux
       let wc := ws.take c.length
       let wr := ws.drop c.length
       have hws_eq : ws = wc ++ wr := (List.take_append_drop c.length ws).symm
@@ -467,8 +438,8 @@ private lemma pass1Go_decode_clause_sat (exact3 : Bool) :
       simp only [Bool.false_or] at h
       split_ifs at h with hcond
       simp only [Bool.and_eq_true, Bool.or_eq_true, Bool.not_eq_true', beq_iff_eq] at hcond
-      rcases ih wr h with ⟨hwr_len, hrs_e3, hrs_sat⟩
-      refine ⟨by simpa [cnfNumLits, cnfLits] using hlen_all, ?_, ?_⟩
+      rcases ih wr h with ⟨hrs_e3, hrs_sat⟩
+      refine ⟨?_, ?_⟩
       · intro he3 d hd
         simp only [List.mem_cons] at hd
         rcases hd with rfl | hd
@@ -587,7 +558,7 @@ lemma satVerFn_sound {exact3 : Bool} {s w : List Bool} (h : satVerFn exact3 (s, 
       rcases hdec_ex with ⟨φ, hφ⟩
       have hts_eq : ts = encodeCNF φ := (encodeCNFTokens_of_decodeCNFTokens hφ).symm
       rw [hts_eq] at hp1 hp2
-      rcases pass1Go_decode_clause_sat exact3 φ w hp1 with ⟨_, he3, hsat⟩
+      rcases pass1Go_decode_clause_sat exact3 φ w hp1 with ⟨he3, hsat⟩
       refine ⟨φ, by rw [decodeCNFBits, hdt]; dsimp; exact hφ, he3, ?_⟩
       let zipLW := List.zip (tokLits (encodeCNF φ)) w
       let α : ℕ → Bool := fun v =>

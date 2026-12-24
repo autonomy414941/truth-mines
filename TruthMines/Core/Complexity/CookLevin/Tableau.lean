@@ -853,10 +853,8 @@ private lemma eval_cellLitT {B : ℕ} (hB : 1 ≤ B) {α : ℕ → Bool}
         (match ts with
         | .zero => 0 | .last => 2 ^ B - 1 | .t => t | .t1 => t1)) == pol) := by
   have hzero : List.replicate B false = natToBitsLSB B 0 := (natToBitsLSB_zero B).symm
-  have hone : true :: List.replicate (B - 1) false = natToBitsLSB B 1 := by
-    cases B with
-    | zero => omega
-    | succ B => simp [natToBitsLSB, natToBitsLSB_zero]
+  have hone : true :: List.replicate (B - 1) false = natToBitsLSB B 1 :=
+    (natToBitsLSB_one hB).symm
   have hlast : List.replicate B true = natToBitsLSB B (2 ^ B - 1) :=
     (natToBitsLSB_replicate_true B).symm
   cases ps with

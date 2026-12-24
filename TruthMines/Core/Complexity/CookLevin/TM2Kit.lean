@@ -94,6 +94,12 @@ lemma natToBitsLSB_zero (B : ℕ) : natToBitsLSB B 0 = List.replicate B false :=
   | zero => rfl
   | succ B ih => simp [natToBitsLSB, ih, List.replicate_succ]
 
+lemma natToBitsLSB_one {B : ℕ} (hB : 1 ≤ B) :
+    natToBitsLSB B 1 = true :: List.replicate (B - 1) false := by
+  cases B with
+  | zero => omega
+  | succ B => simp [natToBitsLSB, natToBitsLSB_zero]
+
 lemma natToBitsLSB_replicate_true (B : ℕ) :
     natToBitsLSB B (2 ^ B - 1) = List.replicate B true := by
   induction B with

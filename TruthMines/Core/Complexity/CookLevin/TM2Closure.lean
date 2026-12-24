@@ -621,6 +621,17 @@ noncomputable def mapFstFinStackTM2 {αΓ βΓ : Type}
 
 abbrev TriBool := Bool ⊕ Bool ⊕ Bool
 
+lemma triBool_filterMap_length_sum (l : List TriBool) :
+    (l.filterMap (fun | .inl b => some b | _ => none)).length +
+    (l.filterMap (fun | .inr (.inl b) => some b | _ => none)).length +
+    (l.filterMap (fun | .inr (.inr b) => some b | _ => none)).length = l.length := by
+  induction l with
+  | nil => simp
+  | cons hd tl ih =>
+      cases hd with
+      | inl _ => simp; omega
+      | inr r => cases r <;> (simp; omega)
+
 inductive HornerLbl : Type
   | split | pushC | outer | copy1 | copy2 | emitA | emitW | emitX | halt
 deriving DecidableEq
@@ -956,17 +967,7 @@ noncomputable def hornerStepCarryFinStackTM2 (c : ℕ) :
         simp only [Polynomial.eval_add, Polynomial.eval_mul,
           Polynomial.eval_C, Polynomial.eval_X, id_eq, sq]
         dsimp only [evalsTo_seq, EvalsTo.trans, ev1, ev2, ev3, ev4, ev5, ev6, ev7]
-        have hpart : ∀ l : List TriBool,
-            (l.filterMap (fun | .inl b => some b | _ => none)).length +
-            (l.filterMap (fun | .inr (.inl b) => some b | _ => none)).length +
-            (l.filterMap (fun | .inr (.inr b) => some b | _ => none)).length = l.length := by
-          intro l; induction l with
-          | nil => simp
-          | cons hd tl ih =>
-              cases hd with
-              | inl _ => simp; omega
-              | inr r => cases r <;> (simp; omega)
-        have hxyz : x.length + w.length + a.length = s.length := hpart s
+        have hxyz : x.length + w.length + a.length = s.length := triBool_filterMap_length_sum s
         have hmul : x.length * a.length ≤ s.length * s.length := Nat.mul_le_mul hx_le ha_le
         have ha_expand : a.length * (2 * x.length + 3) = 2 * (x.length * a.length) + 3 * a.length := by ring
         omega }
@@ -1413,17 +1414,7 @@ noncomputable def cmpLenTagFinStackTM2 :
           refine ⟨evalsTo_seq (evalsTo_seq (evalsTo_seq (evalsTo_seq (evalsTo_seq
             (evalsTo_seq (evalsTo_seq ev1 ev2) ev3) ev4) ev5) ev6) ev7) ev8, ?_⟩
           simp only [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X, id_eq]
-          have hpart : ∀ l : List TriBool,
-              (l.filterMap (fun | .inl b => some b | _ => none)).length +
-              (l.filterMap (fun | .inr (.inl b) => some b | _ => none)).length +
-              (l.filterMap (fun | .inr (.inr b) => some b | _ => none)).length = l.length := by
-            intro l; induction l with
-            | nil => simp
-            | cons hd tl ih =>
-                cases hd with
-                | inl _ => simp; omega
-                | inr r => cases r <;> (simp; omega)
-          have hxyz : y.length + w.length + a.length = s.length := hpart s
+          have hxyz : y.length + w.length + a.length = s.length := triBool_filterMap_length_sum s
           dsimp only [evalsTo_seq, EvalsTo.trans, ev1, ev2, ev3, ev4, ev5, ev6, ev7, ev8]; omega }
   stkAlphabetFin
     | .s0 => inferInstance
