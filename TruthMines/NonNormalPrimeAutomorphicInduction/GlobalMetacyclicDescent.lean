@@ -738,8 +738,10 @@ theorem global_prime_step_satake_rigidity
       ∀ᵐ (t : ℝ) ∂volume,
         1 - u_bad l *
           Complex.exp (↑((f_bad l : ℝ) * Real.log (q_bad l : ℝ) * t) * Complex.I) ≠ 0)
-    (c₀ : ℂ) (hc₀ : ‖c₀‖ = 1) (b₀ : ℝ)
-    (hFE_exact : ∀ᵐ (t : ℝ) ∂volume,
+    (E_arch : ℝ → ℂ) (c₀ : ℂ) (hc₀ : ‖c₀‖ = 1)
+    (hE_arch : Tendsto E_arch atTop (𝓝 c₀))
+    (b₀ : ℝ)
+    (hFE_arch : ∀ᵐ (t : ℝ) ∂volume,
       (U ((1 / 2 : ℂ) + (t : ℂ) * Complex.I) /
         starRingEnd ℂ (U ((1 / 2 : ℂ) + (t : ℂ) * Complex.I))) *
         (∏ l : Fin L_bad,
@@ -747,7 +749,7 @@ theorem global_prime_step_satake_rigidity
               Complex.exp (↑(-(f_bad l : ℝ) * Real.log (q_bad l : ℝ) * t) * Complex.I)) /
             (1 - u_bad l *
               Complex.exp (↑((f_bad l : ℝ) * Real.log (q_bad l : ℝ) * t) * Complex.I))) =
-        c₀ * Complex.exp (↑(b₀ * t) * Complex.I)) :
+        E_arch t * Complex.exp (↑(b₀ * t) * Complex.I)) :
     (∀ (v : FinPlace M) (hv : v.resPrime ∉ S_bad), B v hv = A v hv) ∧
       (∀ s : ℂ, 1 / 2 - η < s.re → U s = 1) := by
   have hB_unit : ∀ (v : FinPlace M) (hv : v.resPrime ∉ S_bad),
@@ -793,9 +795,9 @@ theorem global_prime_step_satake_rigidity
   obtain ⟨hC₀, ha_zero, ha_bad, ha_nonneg, ha_bound⟩ :=
     saturatedGoodPrimeLogCoeff_bounds S_bad A B hdom_all hB_unit
   obtain ⟨ha_all_zero, hU_one⟩ :=
-    meromorphic_nonneg_dirichlet_eulerFactor_rigidity hη hσ₁ hC₀ U hU_mero hU_ana
+    meromorphic_nonneg_dirichlet_archimedean_eulerFactor_rigidity hη hσ₁ hC₀ U hU_mero hU_ana
       (saturatedGoodPrimeLogCoeff S_bad A B) ha_zero ha_nonneg ha_bound S_bad ha_bad hU_exp
-      q_bad hq_bad f_bad u_bad hae_nz c₀ hc₀ b₀ hFE_exact
+      q_bad hq_bad f_bad u_bad hae_nz E_arch c₀ hc₀ hE_arch b₀ hFE_arch
   refine ⟨fun v hv => ?_, hU_one⟩
   let q : Nat.Primes := v.resPrime
   have hq_not_bad : q ∉ S_bad := hv
@@ -862,6 +864,8 @@ theorem global_descent_satake_eq_dihedral_quadratic
     (hχ : ∀ (v : FinPlace M), v.resPrime ∉ S_bad →
       ∀ u ∈ Artin.above T.eME v, χ.Unramified u)
     (σ₀ : letI := incAlg T.eKL; Gal(L/K)) (hσ₀_ne : σ₀ ≠ 1)
+    (_hχ_nontriv : letI := incAlg T.eKL
+      (χ.baseChange (inc T.eEL)).baseChange σ₀.toRingHom ≠ χ.baseChange (inc T.eEL))
     (hrel2 : letI := incAlg T.eKL
       let χL := χ.baseChange (inc T.eEL)
       ((χL.baseChange σ₀.toRingHom) * χL⁻¹) ^ 2 = 1)
@@ -887,8 +891,10 @@ theorem global_descent_satake_eq_dihedral_quadratic
       ∀ᵐ (t : ℝ) ∂volume,
         1 - u_bad l *
           Complex.exp (↑((f_bad l : ℝ) * Real.log (q_bad l : ℝ) * t) * Complex.I) ≠ 0)
-    (c₀ : ℂ) (hc₀ : ‖c₀‖ = 1) (b₀ : ℝ)
-    (hFE_exact : ∀ᵐ (t : ℝ) ∂volume,
+    (E_arch : ℝ → ℂ) (c₀ : ℂ) (hc₀ : ‖c₀‖ = 1)
+    (hE_arch : Tendsto E_arch atTop (𝓝 c₀))
+    (b₀ : ℝ)
+    (hFE_arch : ∀ᵐ (t : ℝ) ∂volume,
       (U ((1 / 2 : ℂ) + (t : ℂ) * Complex.I) /
         starRingEnd ℂ (U ((1 / 2 : ℂ) + (t : ℂ) * Complex.I))) *
         (∏ l : Fin L_bad,
@@ -896,7 +902,7 @@ theorem global_descent_satake_eq_dihedral_quadratic
               Complex.exp (↑(-(f_bad l : ℝ) * Real.log (q_bad l : ℝ) * t) * Complex.I)) /
             (1 - u_bad l *
               Complex.exp (↑((f_bad l : ℝ) * Real.log (q_bad l : ℝ) * t) * Complex.I))) =
-        c₀ * Complex.exp (↑(b₀ * t) * Complex.I)) :
+        E_arch t * Complex.exp (↑(b₀ * t) * Complex.I)) :
     (∀ (v : FinPlace M) (hv : v.resPrime ∉ S_bad),
       B v hv = T.targetSatake χ v (hdegL v hv) (hχ v hv)) ∧
       (∀ s : ℂ, 1 / 2 - η < s.re → U s = 1) := by
@@ -910,7 +916,7 @@ theorem global_descent_satake_eq_dihedral_quadratic
     (fun v hv v_K hv_K hr₂ hpow hdet_v =>
       T.inert_dominance_and_rigidity_relF_two_quadratic v (hdegL v hv) _ hv_K hr₂
         χ (hχ v hv) σ₀ hσ₀_ne hrel2 (B v hv) hpow hdet_v)
-    hη hσ₁ U hU_mero hU_ana hU_exp q_bad hq_bad f_bad u_bad hae_nz c₀ hc₀ b₀ hFE_exact
+    hη hσ₁ U hU_mero hU_ana hU_exp q_bad hq_bad f_bad u_bad hae_nz E_arch c₀ hc₀ hE_arch b₀ hFE_arch
 
 /-- **End-to-End Global Satake Equality — Family 1B (`d = 2, G ≅ D_{2p}, m = 3`, all odd primes `p ≥ 5`)**. -/
 theorem global_descent_satake_eq_dihedral_cubic
@@ -923,6 +929,8 @@ theorem global_descent_satake_eq_dihedral_cubic
     (hχ : ∀ (v : FinPlace M), v.resPrime ∉ S_bad →
       ∀ u ∈ Artin.above T.eME v, χ.Unramified u)
     (σ₀ : letI := incAlg T.eKL; Gal(L/K)) (hσ₀_ne : σ₀ ≠ 1)
+    (_hχ_nontriv : letI := incAlg T.eKL
+      (χ.baseChange (inc T.eEL)).baseChange σ₀.toRingHom ≠ χ.baseChange (inc T.eEL))
     (hrel3 : letI := incAlg T.eKL
       let χL := χ.baseChange (inc T.eEL)
       ((χL.baseChange σ₀.toRingHom) * χL⁻¹) ^ 3 = 1)
@@ -948,8 +956,10 @@ theorem global_descent_satake_eq_dihedral_cubic
       ∀ᵐ (t : ℝ) ∂volume,
         1 - u_bad l *
           Complex.exp (↑((f_bad l : ℝ) * Real.log (q_bad l : ℝ) * t) * Complex.I) ≠ 0)
-    (c₀ : ℂ) (hc₀ : ‖c₀‖ = 1) (b₀ : ℝ)
-    (hFE_exact : ∀ᵐ (t : ℝ) ∂volume,
+    (E_arch : ℝ → ℂ) (c₀ : ℂ) (hc₀ : ‖c₀‖ = 1)
+    (hE_arch : Tendsto E_arch atTop (𝓝 c₀))
+    (b₀ : ℝ)
+    (hFE_arch : ∀ᵐ (t : ℝ) ∂volume,
       (U ((1 / 2 : ℂ) + (t : ℂ) * Complex.I) /
         starRingEnd ℂ (U ((1 / 2 : ℂ) + (t : ℂ) * Complex.I))) *
         (∏ l : Fin L_bad,
@@ -957,7 +967,7 @@ theorem global_descent_satake_eq_dihedral_cubic
               Complex.exp (↑(-(f_bad l : ℝ) * Real.log (q_bad l : ℝ) * t) * Complex.I)) /
             (1 - u_bad l *
               Complex.exp (↑((f_bad l : ℝ) * Real.log (q_bad l : ℝ) * t) * Complex.I))) =
-        c₀ * Complex.exp (↑(b₀ * t) * Complex.I)) :
+        E_arch t * Complex.exp (↑(b₀ * t) * Complex.I)) :
     (∀ (v : FinPlace M) (hv : v.resPrime ∉ S_bad),
       B v hv = T.targetSatake χ v (hdegL v hv) (hχ v hv)) ∧
       (∀ s : ℂ, 1 / 2 - η < s.re → U s = 1) := by
@@ -971,7 +981,7 @@ theorem global_descent_satake_eq_dihedral_cubic
     (fun v hv v_K hv_K hr₂ hpow hdet_v =>
       T.inert_dominance_and_rigidity_relF_two_cubic v (hdegL v hv) _ hv_K hr₂
         χ (hχ v hv) σ₀ hσ₀_ne hrel3 (B v hv) hpow hdet_v)
-    hη hσ₁ U hU_mero hU_ana hU_exp q_bad hq_bad f_bad u_bad hae_nz c₀ hc₀ b₀ hFE_exact
+    hη hσ₁ U hU_mero hU_ana hU_exp q_bad hq_bad f_bad u_bad hae_nz E_arch c₀ hc₀ hE_arch b₀ hFE_arch
 
 /-- **End-to-End Global Satake Equality — Family 2 (`d = 3, G ≅ C_p ⋊ C_3, m = 2`, all primes `p ≡ 1 (mod 3)`)**. -/
 theorem global_descent_satake_eq_metacyclic_cubic_quadratic
@@ -984,6 +994,8 @@ theorem global_descent_satake_eq_metacyclic_cubic_quadratic
     (hχ : ∀ (v : FinPlace M), v.resPrime ∉ S_bad →
       ∀ u ∈ Artin.above T.eME v, χ.Unramified u)
     (σ₀ : letI := incAlg T.eKL; Gal(L/K)) (hσ₀_ne : σ₀ ≠ 1)
+    (_hχ_nontriv : letI := incAlg T.eKL
+      (χ.baseChange (inc T.eEL)).baseChange σ₀.toRingHom ≠ χ.baseChange (inc T.eEL))
     (hrel2 : letI := incAlg T.eKL
       let χL := χ.baseChange (inc T.eEL)
       ((χL.baseChange σ₀.toRingHom) * χL⁻¹) ^ 2 = 1)
@@ -1009,8 +1021,10 @@ theorem global_descent_satake_eq_metacyclic_cubic_quadratic
       ∀ᵐ (t : ℝ) ∂volume,
         1 - u_bad l *
           Complex.exp (↑((f_bad l : ℝ) * Real.log (q_bad l : ℝ) * t) * Complex.I) ≠ 0)
-    (c₀ : ℂ) (hc₀ : ‖c₀‖ = 1) (b₀ : ℝ)
-    (hFE_exact : ∀ᵐ (t : ℝ) ∂volume,
+    (E_arch : ℝ → ℂ) (c₀ : ℂ) (hc₀ : ‖c₀‖ = 1)
+    (hE_arch : Tendsto E_arch atTop (𝓝 c₀))
+    (b₀ : ℝ)
+    (hFE_arch : ∀ᵐ (t : ℝ) ∂volume,
       (U ((1 / 2 : ℂ) + (t : ℂ) * Complex.I) /
         starRingEnd ℂ (U ((1 / 2 : ℂ) + (t : ℂ) * Complex.I))) *
         (∏ l : Fin L_bad,
@@ -1018,7 +1032,7 @@ theorem global_descent_satake_eq_metacyclic_cubic_quadratic
               Complex.exp (↑(-(f_bad l : ℝ) * Real.log (q_bad l : ℝ) * t) * Complex.I)) /
             (1 - u_bad l *
               Complex.exp (↑((f_bad l : ℝ) * Real.log (q_bad l : ℝ) * t) * Complex.I))) =
-        c₀ * Complex.exp (↑(b₀ * t) * Complex.I)) :
+        E_arch t * Complex.exp (↑(b₀ * t) * Complex.I)) :
     (∀ (v : FinPlace M) (hv : v.resPrime ∉ S_bad),
       B v hv = T.targetSatake χ v (hdegL v hv) (hχ v hv)) ∧
       (∀ s : ℂ, 1 / 2 - η < s.re → U s = 1) := by
@@ -1032,7 +1046,7 @@ theorem global_descent_satake_eq_metacyclic_cubic_quadratic
     (fun v hv v_K hv_K hr₃ hpow hdet_v =>
       T.inert_dominance_and_rigidity_relF_three_quadratic v (hdegL v hv) _ hv_K hr₃
         χ (hχ v hv) σ₀ hσ₀_ne hrel2 (B v hv) hpow hdet_v)
-    hη hσ₁ U hU_mero hU_ana hU_exp q_bad hq_bad f_bad u_bad hae_nz c₀ hc₀ b₀ hFE_exact
+    hη hσ₁ U hU_mero hU_ana hU_exp q_bad hq_bad f_bad u_bad hae_nz E_arch c₀ hc₀ hE_arch b₀ hFE_arch
 
 /-- **End-to-End Global Satake Equality — Family 3A (`p = 5, d = 4, G = F_{20}, m = 2`, quadratic step `K_0 → M`)**. -/
 theorem global_descent_satake_eq_frobenius20_quadratic
@@ -1049,6 +1063,8 @@ theorem global_descent_satake_eq_frobenius20_quadratic
     (hχ : ∀ (v : FinPlace M), v.resPrime ∉ S_bad →
       ∀ u ∈ Artin.above T.eME v, χ.Unramified u)
     (σ₀ : letI := incAlg T.eKL; Gal(L/K)) (hσ₀_ne : σ₀ ≠ 1)
+    (_hχ_nontriv : letI := incAlg T.eKL
+      (χ.baseChange (inc T.eEL)).baseChange σ₀.toRingHom ≠ χ.baseChange (inc T.eEL))
     (hrel2 : letI := incAlg T.eKL
       let χL := χ.baseChange (inc T.eEL)
       ((χL.baseChange σ₀.toRingHom) * χL⁻¹) ^ 2 = 1)
@@ -1074,8 +1090,10 @@ theorem global_descent_satake_eq_frobenius20_quadratic
       ∀ᵐ (t : ℝ) ∂volume,
         1 - u_bad l *
           Complex.exp (↑((f_bad l : ℝ) * Real.log (q_bad l : ℝ) * t) * Complex.I) ≠ 0)
-    (c₀ : ℂ) (hc₀ : ‖c₀‖ = 1) (b₀ : ℝ)
-    (hFE_exact : ∀ᵐ (t : ℝ) ∂volume,
+    (E_arch : ℝ → ℂ) (c₀ : ℂ) (hc₀ : ‖c₀‖ = 1)
+    (hE_arch : Tendsto E_arch atTop (𝓝 c₀))
+    (b₀ : ℝ)
+    (hFE_arch : ∀ᵐ (t : ℝ) ∂volume,
       (U ((1 / 2 : ℂ) + (t : ℂ) * Complex.I) /
         starRingEnd ℂ (U ((1 / 2 : ℂ) + (t : ℂ) * Complex.I))) *
         (∏ l : Fin L_bad,
@@ -1083,7 +1101,7 @@ theorem global_descent_satake_eq_frobenius20_quadratic
               Complex.exp (↑(-(f_bad l : ℝ) * Real.log (q_bad l : ℝ) * t) * Complex.I)) /
             (1 - u_bad l *
               Complex.exp (↑((f_bad l : ℝ) * Real.log (q_bad l : ℝ) * t) * Complex.I))) =
-        c₀ * Complex.exp (↑(b₀ * t) * Complex.I)) :
+        E_arch t * Complex.exp (↑(b₀ * t) * Complex.I)) :
     (∀ (v : FinPlace M) (hv : v.resPrime ∉ S_bad),
       B v hv = T.targetSatake χ v (hdegL v hv) (hχ v hv)) ∧
       (∀ s : ℂ, 1 / 2 - η < s.re → U s = 1) := by
@@ -1096,7 +1114,7 @@ theorem global_descent_satake_eq_frobenius20_quadratic
     (fun v hv v₀ hv₀ hr₂ hpow hdet_v =>
       T.inert_dominance_and_rigidity_frobenius20_quadratic eMK₀ eK₀K v (hdegL v hv) _ hv₀ hr₂
         χ (hχ v hv) σ₀ hσ₀_ne hrel2 (B v hv) hpow hdet_v)
-    hη hσ₁ U hU_mero hU_ana hU_exp q_bad hq_bad f_bad u_bad hae_nz c₀ hc₀ b₀ hFE_exact
+    hη hσ₁ U hU_mero hU_ana hU_exp q_bad hq_bad f_bad u_bad hae_nz E_arch c₀ hc₀ hE_arch b₀ hFE_arch
 
 /-- **End-to-End Global Satake Equality — Family 3B (`p = 5, d = 4, G = F_{20}, m = 3`, quadratic step `K_0 → M`)**. -/
 theorem global_descent_satake_eq_frobenius20_cubic
@@ -1113,6 +1131,8 @@ theorem global_descent_satake_eq_frobenius20_cubic
     (hχ : ∀ (v : FinPlace M), v.resPrime ∉ S_bad →
       ∀ u ∈ Artin.above T.eME v, χ.Unramified u)
     (σ₀ : letI := incAlg T.eKL; Gal(L/K)) (hσ₀_ne : σ₀ ≠ 1)
+    (_hχ_nontriv : letI := incAlg T.eKL
+      (χ.baseChange (inc T.eEL)).baseChange σ₀.toRingHom ≠ χ.baseChange (inc T.eEL))
     (hrel3 : letI := incAlg T.eKL
       let χL := χ.baseChange (inc T.eEL)
       ((χL.baseChange σ₀.toRingHom) * χL⁻¹) ^ 3 = 1)
@@ -1138,8 +1158,10 @@ theorem global_descent_satake_eq_frobenius20_cubic
       ∀ᵐ (t : ℝ) ∂volume,
         1 - u_bad l *
           Complex.exp (↑((f_bad l : ℝ) * Real.log (q_bad l : ℝ) * t) * Complex.I) ≠ 0)
-    (c₀ : ℂ) (hc₀ : ‖c₀‖ = 1) (b₀ : ℝ)
-    (hFE_exact : ∀ᵐ (t : ℝ) ∂volume,
+    (E_arch : ℝ → ℂ) (c₀ : ℂ) (hc₀ : ‖c₀‖ = 1)
+    (hE_arch : Tendsto E_arch atTop (𝓝 c₀))
+    (b₀ : ℝ)
+    (hFE_arch : ∀ᵐ (t : ℝ) ∂volume,
       (U ((1 / 2 : ℂ) + (t : ℂ) * Complex.I) /
         starRingEnd ℂ (U ((1 / 2 : ℂ) + (t : ℂ) * Complex.I))) *
         (∏ l : Fin L_bad,
@@ -1147,7 +1169,7 @@ theorem global_descent_satake_eq_frobenius20_cubic
               Complex.exp (↑(-(f_bad l : ℝ) * Real.log (q_bad l : ℝ) * t) * Complex.I)) /
             (1 - u_bad l *
               Complex.exp (↑((f_bad l : ℝ) * Real.log (q_bad l : ℝ) * t) * Complex.I))) =
-        c₀ * Complex.exp (↑(b₀ * t) * Complex.I)) :
+        E_arch t * Complex.exp (↑(b₀ * t) * Complex.I)) :
     (∀ (v : FinPlace M) (hv : v.resPrime ∉ S_bad),
       B v hv = T.targetSatake χ v (hdegL v hv) (hχ v hv)) ∧
       (∀ s : ℂ, 1 / 2 - η < s.re → U s = 1) := by
@@ -1160,7 +1182,7 @@ theorem global_descent_satake_eq_frobenius20_cubic
     (fun v hv v₀ hv₀ hr₂ hpow hdet_v =>
       T.inert_dominance_and_rigidity_frobenius20_cubic eMK₀ eK₀K v (hdegL v hv) _ hv₀ hr₂
         χ (hχ v hv) σ₀ hσ₀_ne hrel3 (B v hv) hpow hdet_v)
-    hη hσ₁ U hU_mero hU_ana hU_exp q_bad hq_bad f_bad u_bad hae_nz c₀ hc₀ b₀ hFE_exact
+    hη hσ₁ U hU_mero hU_ana hU_exp q_bad hq_bad f_bad u_bad hae_nz E_arch c₀ hc₀ hE_arch b₀ hFE_arch
 
 /-- **End-to-End Global Satake Equality — Family 4 (`p = 7, d = 6, G = AGL_1(𝔽_7), m = 2`, quadratic step `K_1 = K^{C_3} → M`)**. -/
 theorem global_descent_satake_eq_agl1Seven_quadratic
@@ -1178,6 +1200,8 @@ theorem global_descent_satake_eq_agl1Seven_quadratic
     (hχ : ∀ (v : FinPlace M), v.resPrime ∉ S_bad →
       ∀ u ∈ Artin.above T.eME v, χ.Unramified u)
     (σ₀ : letI := incAlg T.eKL; Gal(L/K)) (hσ₀_ne : σ₀ ≠ 1)
+    (_hχ_nontriv : letI := incAlg T.eKL
+      (χ.baseChange (inc T.eEL)).baseChange σ₀.toRingHom ≠ χ.baseChange (inc T.eEL))
     (hrel2 : letI := incAlg T.eKL
       let χL := χ.baseChange (inc T.eEL)
       ((χL.baseChange σ₀.toRingHom) * χL⁻¹) ^ 2 = 1)
@@ -1203,8 +1227,10 @@ theorem global_descent_satake_eq_agl1Seven_quadratic
       ∀ᵐ (t : ℝ) ∂volume,
         1 - u_bad l *
           Complex.exp (↑((f_bad l : ℝ) * Real.log (q_bad l : ℝ) * t) * Complex.I) ≠ 0)
-    (c₀ : ℂ) (hc₀ : ‖c₀‖ = 1) (b₀ : ℝ)
-    (hFE_exact : ∀ᵐ (t : ℝ) ∂volume,
+    (E_arch : ℝ → ℂ) (c₀ : ℂ) (hc₀ : ‖c₀‖ = 1)
+    (hE_arch : Tendsto E_arch atTop (𝓝 c₀))
+    (b₀ : ℝ)
+    (hFE_arch : ∀ᵐ (t : ℝ) ∂volume,
       (U ((1 / 2 : ℂ) + (t : ℂ) * Complex.I) /
         starRingEnd ℂ (U ((1 / 2 : ℂ) + (t : ℂ) * Complex.I))) *
         (∏ l : Fin L_bad,
@@ -1212,7 +1238,7 @@ theorem global_descent_satake_eq_agl1Seven_quadratic
               Complex.exp (↑(-(f_bad l : ℝ) * Real.log (q_bad l : ℝ) * t) * Complex.I)) /
             (1 - u_bad l *
               Complex.exp (↑((f_bad l : ℝ) * Real.log (q_bad l : ℝ) * t) * Complex.I))) =
-        c₀ * Complex.exp (↑(b₀ * t) * Complex.I)) :
+        E_arch t * Complex.exp (↑(b₀ * t) * Complex.I)) :
     (∀ (v : FinPlace M) (hv : v.resPrime ∉ S_bad),
       B v hv = T.targetSatake χ v (hdegL v hv) (hχ v hv)) ∧
       (∀ s : ℂ, 1 / 2 - η < s.re → U s = 1) := by
@@ -1225,7 +1251,7 @@ theorem global_descent_satake_eq_agl1Seven_quadratic
     (fun v hv v₁ hv₁ hr₂ hpow hdet_v =>
       T.inert_dominance_and_rigidity_agl1Seven_quadratic eMK₁ eK₁K hfinrank_K₁K v (hdegL v hv) _
         hv₁ hr₂ χ (hχ v hv) σ₀ hσ₀_ne hrel2 (B v hv) hpow hdet_v)
-    hη hσ₁ U hU_mero hU_ana hU_exp q_bad hq_bad f_bad u_bad hae_nz c₀ hc₀ b₀ hFE_exact
+    hη hσ₁ U hU_mero hU_ana hU_exp q_bad hq_bad f_bad u_bad hae_nz E_arch c₀ hc₀ hE_arch b₀ hFE_arch
 
 /-! ### Section 5: Intermediate-Step `Gal(M'/M)`-Invariance for Two-Step Metacyclic Towers -/
 
@@ -1743,133 +1769,6 @@ theorem tendsto_archimedean_deligne_product
     exact (tendsto_gammaCShiftFERatio (nC j)).zpow₀ (eC j) (Or.inl hbase_ne)
   exact hlimR.mul hlimC
 
-/-- **Asymptotic-Archimedean Master Prime-Step Local-to-Global Satake Rigidity Theorem**:
-Upgrades `global_prime_step_satake_rigidity` to accept **any** archimedean phase function
-`E_arch : ℝ → ℂ` converging to a unit-modulus constant `c₀` (`‖c₀‖ = 1`) as `t → +∞`
-(including any Deligne `Gammaℝ`/`Gammaℂ` shift product from `tendsto_archimedean_deligne_product`
-at real-to-complex ramified infinite places). -/
-theorem global_prime_step_archimedean_satake_rigidity
-    {M M' : IntermediateField ℚ ℂ} [NumberField M] [NumberField M']
-    (eMM' : M ≤ M') [letI := incAlg eMM'; IsGalois M M']
-    {p ℓ : ℕ} (hℓ : Nat.Prime ℓ)
-    (hfinrank : letI := incAlg eMM'; Module.finrank M M' = ℓ)
-    (S_bad : Finset Nat.Primes)
-    (A B : ∀ v : FinPlace M, v.resPrime ∉ S_bad → SatakeParameter p)
-    (hdegM' : ∀ (v : FinPlace M), v.resPrime ∉ S_bad →
-      (letI := incAlg eMM'
-        ∑ v' ∈ Artin.above eMM' v, v'.relF (inc eMM') = Module.finrank M M'))
-    (hA_unit : ∀ (v : FinPlace M) (hv : v.resPrime ∉ S_bad),
-      ∀ α ∈ (A v hv).eigenvalues, ‖(α : ℂ)‖ = 1)
-    (hbc : ∀ (v : FinPlace M) (hv : v.resPrime ∉ S_bad),
-      ∀ v' ∈ Artin.above eMM' v,
-        (B v hv).baseChange (inc eMM') v' = (A v hv).baseChange (inc eMM') v')
-    (hdet : ∀ (v : FinPlace M) (hv : v.resPrime ∉ S_bad),
-      satakeDet (B v hv) = satakeDet (A v hv))
-    (hinert_dom_rig : ∀ (v : FinPlace M) (hv : v.resPrime ∉ S_bad),
-      ∀ v' ∈ Artin.above eMM' v, v'.relF (inc eMM') = ℓ →
-        (B v hv).pow ℓ = (A v hv).pow ℓ →
-        satakeDet (B v hv) = satakeDet (A v hv) →
-        (∀ j : ℕ, 1 ≤ j →
-          ‖satakePowerTrace (A v hv) j‖ ^ 2 ≤ ‖satakePowerTrace (B v hv) j‖ ^ 2) ∧
-        ((∀ j : ℕ, 1 ≤ j →
-          ‖satakePowerTrace (B v hv) j‖ ^ 2 = ‖satakePowerTrace (A v hv) j‖ ^ 2) ↔
-          B v hv = A v hv))
-    {η σ₁ : ℝ} (hη : 0 < η) (hσ₁ : 1 ≤ σ₁)
-    (U : ℂ → ℂ)
-    (hU_mero : MeromorphicNFOn U {s : ℂ | 1 / 2 - η < s.re})
-    (hU_ana : AnalyticOnNhd ℂ U {s : ℂ | 1 / 2 < s.re})
-    (hU_exp : ∀ s : ℂ, σ₁ < s.re →
-      U s = Complex.exp (∑' pk : Nat.Primes × ℕ,
-        (saturatedGoodPrimeLogCoeff S_bad A B pk.1 pk.2 : ℂ) *
-          Complex.exp (-(primePowLog pk : ℂ) * s)))
-    {L_bad : ℕ} (q_bad : Fin L_bad → Nat.Primes) (hq_bad : ∀ l, q_bad l ∈ S_bad)
-    (f_bad : Fin L_bad → ℕ) (u_bad : Fin L_bad → ℂ)
-    (hae_nz : ∀ l : Fin L_bad, ‖u_bad l‖ = 1 →
-      ∀ᵐ (t : ℝ) ∂volume,
-        1 - u_bad l *
-          Complex.exp (↑((f_bad l : ℝ) * Real.log (q_bad l : ℝ) * t) * Complex.I) ≠ 0)
-    (E_arch : ℝ → ℂ) (c₀ : ℂ) (hc₀ : ‖c₀‖ = 1)
-    (hE_arch : Tendsto E_arch atTop (𝓝 c₀))
-    (b₀ : ℝ)
-    (hFE_arch : ∀ᵐ (t : ℝ) ∂volume,
-      (U ((1 / 2 : ℂ) + (t : ℂ) * Complex.I) /
-        starRingEnd ℂ (U ((1 / 2 : ℂ) + (t : ℂ) * Complex.I))) *
-        (∏ l : Fin L_bad,
-          (1 - starRingEnd ℂ (u_bad l) *
-              Complex.exp (↑(-(f_bad l : ℝ) * Real.log (q_bad l : ℝ) * t) * Complex.I)) /
-            (1 - u_bad l *
-              Complex.exp (↑((f_bad l : ℝ) * Real.log (q_bad l : ℝ) * t) * Complex.I))) =
-        E_arch t * Complex.exp (↑(b₀ * t) * Complex.I)) :
-    (∀ (v : FinPlace M) (hv : v.resPrime ∉ S_bad), B v hv = A v hv) ∧
-      (∀ s : ℂ, 1 / 2 - η < s.re → U s = 1) := by
-  have hB_unit : ∀ (v : FinPlace M) (hv : v.resPrime ∉ S_bad),
-      ∀ α ∈ (B v hv).eigenvalues, ‖(α : ℂ)‖ ≤ 1 := by
-    intro v hv α hα
-    obtain ⟨v', hv'⟩ := exists_finPlace_above eMM' v
-    have hnorm1 : ‖(α : ℂ)‖ = 1 :=
-      norm_eigenvalues_eq_one_of_baseChange_eq (inc eMM') v' (hbc v hv v' hv')
-        (fun β hβ => by
-          obtain ⟨γ, hγ, rfl⟩ := Multiset.mem_map.mp hβ
-          rw [Units.val_pow_eq_pow_val, norm_pow, hA_unit v hv γ hγ, one_pow])
-        α hα
-    exact hnorm1.le
-  have hlocal_all : ∀ (v : FinPlace M) (hv : v.resPrime ∉ S_bad),
-      (∀ j : ℕ, 1 ≤ j →
-        ‖satakePowerTrace (A v hv) j‖ ^ 2 ≤ ‖satakePowerTrace (B v hv) j‖ ^ 2) ∧
-      ((∀ j : ℕ, 1 ≤ j →
-        ‖satakePowerTrace (B v hv) j‖ ^ 2 = ‖satakePowerTrace (A v hv) j‖ ^ 2) ↔
-        B v hv = A v hv) := by
-    intro v hv
-    obtain ⟨v', hv'⟩ := exists_finPlace_above eMM' v
-    rcases relF_eq_one_or_prime_of_prime_finrank eMM' hℓ hfinrank v (hdegM' v hv) hv' with
-      hr₁ | hr_inert
-    · have hBA : B v hv = A v hv :=
-        satake_eq_of_baseChange_relF_one (inc eMM') hr₁ (hbc v hv v' hv')
-      refine ⟨fun j _ => by rw [hBA], ?_⟩
-      constructor
-      · intro _; exact hBA
-      · intro hEq j _; rw [hEq]
-    · have hpow_ℓ : (B v hv).pow ℓ = (A v hv).pow ℓ := by
-        have h1 : (B v hv).baseChange (inc eMM') v' = (B v hv).pow ℓ := by
-          unfold SatakeParameter.baseChange; rw [hr_inert]
-        have h2 : (A v hv).baseChange (inc eMM') v' = (A v hv).pow ℓ := by
-          unfold SatakeParameter.baseChange; rw [hr_inert]
-        rw [← h1, ← h2]
-        exact hbc v hv v' hv'
-      exact hinert_dom_rig v hv v' hv' hr_inert hpow_ℓ (hdet v hv)
-  have hdom_all : ∀ (v : FinPlace M) (hv : v.resPrime ∉ S_bad), ∀ j : ℕ, 1 ≤ j →
-      ‖satakePowerTrace (A v hv) j‖ ^ 2 ≤ ‖satakePowerTrace (B v hv) j‖ ^ 2 :=
-    fun v hv => (hlocal_all v hv).1
-  obtain ⟨hC₀, ha_zero, ha_bad, ha_nonneg, ha_bound⟩ :=
-    saturatedGoodPrimeLogCoeff_bounds S_bad A B hdom_all hB_unit
-  obtain ⟨ha_all_zero, hU_one⟩ :=
-    meromorphic_nonneg_dirichlet_archimedean_eulerFactor_rigidity hη hσ₁ hC₀ U hU_mero hU_ana
-      (saturatedGoodPrimeLogCoeff S_bad A B) ha_zero ha_nonneg ha_bound S_bad ha_bad hU_exp
-      q_bad hq_bad f_bad u_bad hae_nz E_arch c₀ hc₀ hE_arch b₀ hFE_arch
-  refine ⟨fun v hv => ?_, hU_one⟩
-  let q : Nat.Primes := v.resPrime
-  have hq_not_bad : q ∉ S_bad := hv
-  have hv_pPlaces : v ∈ pPlaces M (q : ℕ) := mem_pPlaces.mpr rfl
-  have hk_zero : ∀ k : ℕ, 1 ≤ k →
-      rationalPrimeLogCoeff (pPlaces M (q : ℕ)).attach (fun w => w.1.f)
-        (fun w => A w.1 (by
-          have hwq : w.1.resPrime = q := Subtype.ext (mem_pPlaces.mp w.2)
-          rwa [hwq]))
-        (fun w => B w.1 (by
-          have hwq : w.1.resPrime = q := Subtype.ext (mem_pPlaces.mp w.2)
-          rwa [hwq]))
-        k = 0 := by
-    intro k _
-    rw [← saturatedGoodPrimeLogCoeff_eq_rationalPrimeLogCoeff S_bad A B hq_not_bad k]
-    exact ha_all_zero q k
-  have htr_eq_all :=
-    (rationalPrimeLogCoeff_eq_zero_iff (pPlaces M (q : ℕ)).attach (fun w => w.1.f)
-      (fun w _ => w.1.f_pos) _ _
-      (fun w _ j hj => hdom_all w.1 _ j hj)).mp hk_zero
-  have htr_v : ∀ j : ℕ, 1 ≤ j →
-      ‖satakePowerTrace (B v hv) j‖ ^ 2 = ‖satakePowerTrace (A v hv) j‖ ^ 2 :=
-    fun j hj => htr_eq_all ⟨v, hv_pPlaces⟩ (Finset.mem_attach _ _) j hj
-  exact (hlocal_all v hv).2.mp htr_v
 
 end TruthMines.NonNormalPrimeAutomorphicInduction
 

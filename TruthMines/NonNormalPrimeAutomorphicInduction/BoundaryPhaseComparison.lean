@@ -183,7 +183,7 @@ theorem fatou_dyadic_L2_boundary_transfer {T B : ℝ} (hB : 0 ≤ B)
 
 section CircleFourierContraction
 
-instance : Fact (0 < (1 : ℝ)) := ⟨zero_lt_one⟩
+local instance : Fact (0 < (1 : ℝ)) := ⟨zero_lt_one⟩
 
 /-- Lift a continuous `1`-periodic real phase `Θ : ℝ → ℝ` (`Θ (x + 1) = Θ x`, winding number `0`)
 to a bundled continuous map `C(AddCircle (1 : ℝ), ℂ)` defined by `[x] ↦ exp(i Θ(x))`. -/
