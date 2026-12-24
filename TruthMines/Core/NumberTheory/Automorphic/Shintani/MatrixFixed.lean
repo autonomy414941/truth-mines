@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Core.NumberTheory.Automorphic.Shintani.FrobeniusFields
 public import TruthMines.Core.NumberTheory.Automorphic.Shintani.MatrixHilbert90
+public import TruthMines.Core.LinearAlgebra.GeneralLinear.Basic
 
 /-!
 # Fixed matrices are the actual finite-field matrices
@@ -57,23 +58,9 @@ def matrixFixedGroupEquivOfScalar {n : ℕ}
       ∃ a : R, i a = A p q := by
     apply (hσ (A p q)).mp
     rw [← hentry, hA]
-  choose a ha using hfix x hx
-  choose b hb using hfix x⁻¹ hxi
-  let A : Matrix (Fin n) (Fin n) R := a
-  let B : Matrix (Fin n) (Fin n) R := b
-  have hA : i.mapMatrix A = x.val := Matrix.ext ha
-  have hB : i.mapMatrix B = x.inv := Matrix.ext hb
-  have hAB : A * B = 1 := by
-    apply Matrix.map_injective (f := i) hi
-    change i.mapMatrix (A * B) = i.mapMatrix 1
-    rw [map_mul, hA, hB, map_one]
-    exact x.val_inv
-  have hBA : B * A = 1 := by
-    apply Matrix.map_injective (f := i) hi
-    change i.mapMatrix (B * A) = i.mapMatrix 1
-    rw [map_mul, hA, hB, map_one]
-    exact x.inv_val
-  exact ⟨⟨A,B,hAB,hBA⟩, Subtype.ext (Units.ext hA)⟩
+  obtain ⟨A,hA⟩ := (TruthMines.Core.LinearAlgebra.GeneralLinear.Gn.mem_range_map i hi x).mpr
+    ⟨hfix x hx,hfix x⁻¹ hxi⟩
+  exact ⟨A, Subtype.ext hA⟩
 
 end FixedMatrices
 
