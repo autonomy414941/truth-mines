@@ -1115,5 +1115,6 @@ torsion (`archimedean_localCompletionH1_odd_torsion_eq_zero`), and vanishing
 of `p`-primary torsion in `H¹(Gal(L_w / K_v), W(L_w))` at every unramified
 finite place of residue characteristic prime to `p` where the given Weierstrass
 equation has integral coefficients and unit discriminant (`integralGoodModelAt`;
-`unramifiedGoodReduction_localCompletionH1_primaryTorsion_eq_zero`, Milne,
+`unramifiedGoodReduction_localCompletionH1_primaryTorsion_eq_zero`, Mazur,
+*Invent. Math.* 18 (1972), Proposition 4.3 and Corollary 4.4; Milne,
 *Arithmetic Duality Theorems*, Proposition I.3.8).

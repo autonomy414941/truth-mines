@@ -69,7 +69,8 @@ trivializes `W[n]`; see the [package README](../README.md).
 all-place `p`-primary Selmer group `pointPrimarySelmer` across any finite
 Galois extension `L / F` of Core number fields (Mazur, *Invent. Math.* 18
 (1972), §4–§6; Greenberg, *Iwasawa theory for elliptic curves*, LNM 1716
-(1999), §3, finite-layer analogues of Lemmas 3.1–3.5 and Proposition 3.8). It equips `Sel_{p^∞}(W/L)`
+(1999), §3, finite-layer analogues of Lemmas 3.1–3.3 and 3.5, the finiteness
+aspect of Lemma 3.4, and Proposition 3.8). It equips `Sel_{p^∞}(W/L)`
 with its covariant `Gal(L/F)` action (`primarySelmerGalAct`), constructs the
 restriction map
 `primarySelmerRestrict : Sel_{p^∞}(W/F) →+ Sel_{p^∞}(W/L)^{Gal(L/F)}`, and

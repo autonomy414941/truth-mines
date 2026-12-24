@@ -4,6 +4,7 @@ public import Mathlib.RepresentationTheory.Homological.ContCohomology.Functorial
 public import Mathlib.RepresentationTheory.Homological.GroupCohomology.Functoriality
 public import Mathlib.Topology.Algebra.Group.Quotient
 public import Mathlib.Topology.LocallyConstant.Basic
+import Mathlib.Topology.Algebra.OpenSubgroup
 
 /-!
 # Continuous first cohomology and inflation–restriction
@@ -787,6 +788,23 @@ theorem nativeRestriction_eq_zero_iff (A : Rep.{w,w,w} k G)
     nativeRestriction A N x = 0 ↔ ∃ a : A, ∀ g : N, z g = A.ρ g a - a :=
   nativeH1_map_eq_zero_iff ⟨N.subtype, continuous_subtype_val⟩ (𝟙 (Rep.res N.subtype A)) hA
     (fun a => (hA a).comp_continuous continuous_subtype_val) x z hz
+
+/-- The restriction of `H¹(G, A)` to an open normal subgroup `N` of a compact group `G` has finite
+kernel whenever the `N`-invariants `A.quotientToInvariants N` are finite. -/
+theorem finite_nativeRestriction_eq_zero_of_finite_invariants [CompactSpace G]
+    (A : Rep.{w,w,w} k G) (hA : ∀ a : A, IsLocallyConstant (fun g : G => A.ρ g a))
+    (N : Subgroup G) [N.Normal] (hN : IsOpen (N : Set G))
+    [Finite (A.quotientToInvariants N)] :
+    {x : nativeH1 A | nativeRestriction A N x = 0}.Finite := by
+  have : Finite (G ⧸ N) := N.quotient_finite_of_isOpen hN
+  let B := A.quotientToInvariants N
+  have hH1 : Finite (groupCohomology.H1 B) :=
+    Finite.of_surjective (fun z : groupCohomology.cocycles₁ B => groupCohomology.H1π B z)
+      fun x => groupCohomology.H1_induction_on x fun z => ⟨z, rfl⟩
+  have hdom : Finite (nativeH1 B) :=
+    Finite.of_injective _ (discreteH1Comparison B (quotient_orbit_locallyConstant A N hA)).injective
+  have hex := (native_inflation_restriction A N hA).2
+  exact (Set.finite_range (nativeInflation A N)).subset fun x hx => (hex x).mp hx
 
 end
 

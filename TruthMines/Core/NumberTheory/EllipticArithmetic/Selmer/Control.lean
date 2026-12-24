@@ -237,17 +237,6 @@ private theorem nativeConjMap_restriction (A : Rep ℤ G)
     _ = (A.ρ g₀ (z (g₀⁻¹ * n.val * g₀)) + z g₀) - z n.val - z g₀ := by rw [← heq]
     _ = A.ρ g₀ (z (g₀⁻¹ * n.val * g₀)) - z n.val := by abel
 
-private theorem finite_nativeH1_of_finite {H : Type} [Group H] [TopologicalSpace H]
-    [IsTopologicalGroup H] [Finite H] (B : Rep ℤ H)
-    (hB : ∀ b : B, IsLocallyConstant (fun h : H => B.ρ h b)) [Finite B] :
-    Finite (nativeH1 B) := by
-  have : Finite (locallyConstantCocycles B) :=
-    Finite.of_injective (fun z : locallyConstantCocycles B => (z.val : H → B))
-      (fun z₁ z₂ h => Subtype.ext (Subtype.ext h))
-  have : Finite (continuousClasses B) :=
-    Finite.of_surjective _ (continuousClassMk_surjective B)
-  exact Finite.of_equiv (continuousClasses B) (discreteH1Comparison B hB).symm.toEquiv
-
 private theorem subsingleton_nativeH1_of_subsingleton {H : Type} [Group H] [TopologicalSpace H]
     [IsTopologicalGroup H] (B : Rep ℤ H)
     (hB : ∀ b : B, IsLocallyConstant (fun h : H => B.ρ h b)) [Subsingleton B] :
@@ -258,25 +247,6 @@ private theorem subsingleton_nativeH1_of_subsingleton {H : Type} [Group H] [Topo
   have : Subsingleton (continuousClasses B) :=
     (continuousClassMk_surjective B).subsingleton
   exact (discreteH1Comparison B hB).toEquiv.subsingleton
-
-private theorem finite_ker_nativeRestriction [CompactSpace G] (A : Rep ℤ G)
-    (hA : ∀ a : A, IsLocallyConstant (fun g : G => A.ρ g a))
-    (N : Subgroup G) [N.Normal] (hN : IsOpen (N : Set G))
-    [Finite (A.quotientToInvariants N)] :
-    Finite ((nativeRestriction A N).hom.toLinearMap.toAddMonoidHom).ker := by
-  have : Finite (G ⧸ N) := N.quotient_finite_of_isOpen hN
-  have : Finite (nativeH1 (A.quotientToInvariants N)) :=
-    finite_nativeH1_of_finite (A.quotientToInvariants N) (quotient_orbit_locallyConstant A N hA)
-  have hexact := (native_inflation_restriction A N hA).2
-  let f : nativeH1 (A.quotientToInvariants N) →+
-      ((nativeRestriction A N).hom.toLinearMap.toAddMonoidHom).ker :=
-    ((nativeInflation A N).hom.toLinearMap.toAddMonoidHom).codRestrict _ (fun z =>
-      (hexact (nativeInflation A N z)).mpr ⟨z, rfl⟩)
-  have hf_surj : Function.Surjective f := by
-    rintro ⟨y, hy⟩
-    obtain ⟨z, rfl⟩ := (hexact y).mp hy
-    exact ⟨z, rfl⟩
-  exact Finite.of_surjective f hf_surj
 
 private theorem injective_nativeRestriction_of_subsingleton (A : Rep ℤ G)
     (hA : ∀ a : A, IsLocallyConstant (fun g : G => A.ρ g a))
@@ -665,19 +635,11 @@ private theorem surjective_nativeRestrictionToInvariants_of_subsingleton (A : Re
     Subsingleton.elim _ _
   exact (QuotientAddGroup.eq_zero_iff x).mp hmk
 
-private def cMulEquivToHom {H₁ H₂ : Type} [Group H₁] [TopologicalSpace H₁]
-    [Group H₂] [TopologicalSpace H₂] (φ : H₁ ≃ₜ* H₂) : H₁ →ₜ* H₂ :=
-  ⟨φ.toMulEquiv.toMonoidHom, φ.continuous_toFun⟩
-
-private def cMulEquivInvHom {H₁ H₂ : Type} [Group H₁] [TopologicalSpace H₁]
-    [Group H₂] [TopologicalSpace H₂] (φ : H₁ ≃ₜ* H₂) : H₂ →ₜ* H₁ :=
-  ⟨φ.symm.toMulEquiv.toMonoidHom, φ.continuous_invFun⟩
-
 private def repEquivHomForward {H₁ H₂ : Type} [Group H₁] [TopologicalSpace H₁]
     [Group H₂] [TopologicalSpace H₂]
     (φ : H₁ ≃ₜ* H₂) {A₁ : Rep ℤ H₁} {A₂ : Rep ℤ H₂} (e : A₁ ≃+ A₂)
     (he : ∀ g : H₁, ∀ a : A₁, e (A₁.ρ g a) = A₂.ρ (φ g) (e a)) :
-    Rep.res (cMulEquivInvHom φ : H₂ →* H₁) A₁ ⟶ A₂ :=
+    Rep.res ((φ.symm : H₂ →ₜ* H₁) : H₂ →* H₁) A₁ ⟶ A₂ :=
   Rep.ofHom ⟨e.toIntLinearEquiv.toLinearMap, fun h₂ => LinearMap.ext fun a => by
     change e (A₁.ρ (φ.symm h₂) a) = A₂.ρ h₂ (e a)
     rw [he (φ.symm h₂) a, ContinuousMulEquiv.apply_symm_apply]⟩
@@ -686,7 +648,7 @@ private def repEquivHomBackward {H₁ H₂ : Type} [Group H₁] [TopologicalSpac
     [Group H₂] [TopologicalSpace H₂]
     (φ : H₁ ≃ₜ* H₂) {A₁ : Rep ℤ H₁} {A₂ : Rep ℤ H₂} (e : A₁ ≃+ A₂)
     (he : ∀ g : H₁, ∀ a : A₁, e (A₁.ρ g a) = A₂.ρ (φ g) (e a)) :
-    Rep.res (cMulEquivToHom φ : H₁ →* H₂) A₂ ⟶ A₁ :=
+    Rep.res ((φ : H₁ →ₜ* H₂) : H₁ →* H₂) A₂ ⟶ A₁ :=
   Rep.ofHom ⟨e.symm.toIntLinearEquiv.toLinearMap, fun h₁ => LinearMap.ext fun a => by
     change e.symm (A₂.ρ (φ h₁) a) = A₁.ρ h₁ (e.symm a)
     apply e.injective
@@ -699,8 +661,8 @@ private def nativeH1Equiv {H₁ H₂ : Type} [Group H₁] [TopologicalSpace H₁
     (hA₂ : ∀ a : A₂, IsLocallyConstant (fun g : H₂ => A₂.ρ g a))
     (e : A₁ ≃+ A₂) (he : ∀ g : H₁, ∀ a : A₁, e (A₁.ρ g a) = A₂.ρ (φ g) (e a)) :
     nativeH1 A₁ ≃+ nativeH1 A₂ := by
-  let φ_inv := cMulEquivInvHom φ
-  let φ_to := cMulEquivToHom φ
+  let φ_inv : H₂ →ₜ* H₁ := φ.symm
+  let φ_to : H₁ →ₜ* H₂ := φ
   let f_to := repEquivHomForward φ e he
   let f_inv := repEquivHomBackward φ e he
   let toF := _root_.ContinuousCohomology.map φ_inv (discreteTopHom f_to) 1
@@ -763,7 +725,7 @@ private theorem nativeH1Equiv_natural {H₁ H₂ : Type}
     (x : nativeH1 A₁) :
     nativeH1Equiv φ hB₁ hB₂ eB heB (nativeCoeffMap ι₁ x) =
       nativeCoeffMap ι₂ (nativeH1Equiv φ hA₁ hA₂ eA heA x) := by
-  let φ_inv := cMulEquivInvHom φ
+  let φ_inv : H₂ →ₜ* H₁ := φ.symm
   let fA := repEquivHomForward φ eA heA
   let fB := repEquivHomForward φ eB heB
   apply (discreteH1Comparison B₂ hB₂).injective
@@ -816,8 +778,8 @@ private theorem nativeH1Equiv_conj_cocycle {H : Type} [Group H] [TopologicalSpac
             (nativeConjMap A N g₁
               (nativeH1Equiv φ hA₁ (restricted_orbit_locallyConstant A N hA) e he y)))).val := by
   let hAN := restricted_orbit_locallyConstant A N hA
-  let φ_inv := cMulEquivInvHom φ
-  let φ_to := cMulEquivToHom φ
+  let φ_inv : N →ₜ* H := φ.symm
+  let φ_to : H →ₜ* N := φ
   let f_to := repEquivHomForward φ e he
   let f_inv := repEquivHomBackward φ e he
   let z_rel := mapCocycles₁ (φ_inv : N →* H) f_to z
@@ -866,7 +828,7 @@ private theorem nativeH1Equiv_restrict_cocycle {H : Type} [Group H] [Topological
           ((nativeH1Equiv φ hA₁ (restricted_orbit_locallyConstant A N hA) e he).symm
             (nativeRestriction A N y))).val := by
   let hAN := restricted_orbit_locallyConstant A N hA
-  let φ_to := cMulEquivToHom φ
+  let φ_to : H →ₜ* N := φ
   let f_inv := repEquivHomBackward φ e he
   let z_res := mapCocycles₁ N.subtype (𝟙 (Rep.res N.subtype A)) z
   let zL := mapCocycles₁ (φ_to : H →* N) f_inv z_res
@@ -898,11 +860,6 @@ end ContinuousCohomologyControl
 section GlobalAndLocalCompatibility
 
 attribute [local instance] qbAlg
-
-private theorem primaryPointRep_locallyConstant {G : Type} [Group G] [TopologicalSpace G]
-    (A : Rep ℤ G) (p : ℕ) (hA : ∀ a : A, IsLocallyConstant (fun g : G => A.ρ g a)) :
-    ∀ b : primaryPointRep A p, IsLocallyConstant (fun g : G => (primaryPointRep A p).ρ g b) :=
-  fun b => IsLocallyConstant.desc _ Subtype.val (hA b.val) Subtype.val_injective
 
 private theorem pointRep_rho_some {K : IntermediateField ℚ ℂ} [NumberField K]
     (W : WeierstrassCurve K) (g : GK K) {x y : qbar}
@@ -1033,20 +990,14 @@ private def primaryH1RelEquiv {F L : IntermediateField ℚ ℂ} [NumberField F] 
     (primaryGeomPointEquiv hFL W p)
     (fun g P => Subtype.ext (geomPointEquiv_intertwines hFL W g P.val))
 
-private def resPrimaryInclude {F L : IntermediateField ℚ ℂ} [NumberField F]
-    (W : WeierstrassCurve F) (p : ℕ) :
-    Rep.res (GKrel F L).subtype (primaryPointRep (pointRep W) p) ⟶
-      Rep.res (GKrel F L).subtype (pointRep W) :=
-  Rep.ofHom ⟨(primaryInclude (pointRep W) p).hom.toLinearMap, fun _ =>
-    LinearMap.ext fun _ => rfl⟩
-
 private theorem pointH1RelEquiv_primaryInclude {F L : IntermediateField ℚ ℂ}
     [NumberField F] [NumberField L] (hFL : F ≤ L) (W : WeierstrassCurve F) (p : ℕ)
     (x : letI := incAlg hFL; pointPrimaryH1 L (W.baseChange L) p) :
     letI := incAlg hFL
     pointH1RelEquiv hFL W
         (nativeCoeffMap (primaryInclude (pointRep (W.baseChange L)) p) x) =
-      nativeCoeffMap (resPrimaryInclude (L := L) W p) (primaryH1RelEquiv hFL W p x) := by
+      nativeCoeffMap (Rep.resMap (GKrel F L).subtype (primaryInclude (pointRep W) p))
+        (primaryH1RelEquiv hFL W p x) := by
   let := incAlg hFL
   exact nativeH1Equiv_natural (gkRelHomeo hFL)
     (A₁ := primaryPointRep (pointRep (W.baseChange L)) p)
@@ -1064,7 +1015,7 @@ private theorem pointH1RelEquiv_primaryInclude {F L : IntermediateField ℚ ℂ}
     (geomPointEquiv hFL W)
     (fun g P => geomPointEquiv_intertwines hFL W g P)
     (primaryInclude (pointRep (W.baseChange L)) p)
-    (resPrimaryInclude (L := L) W p)
+    (Rep.resMap (GKrel F L).subtype (primaryInclude (pointRep W) p))
     (fun _ => rfl) x
 
 private def fullH1Restrict {F L : IntermediateField ℚ ℂ} [NumberField F] [NumberField L]
@@ -1098,7 +1049,7 @@ private theorem primaryInclude_primaryH1Restrict {F L : IntermediateField ℚ �
   dsimp [primaryH1Restrict, fullH1Restrict]
   rw [AddEquiv.apply_symm_apply, AddEquiv.apply_symm_apply]
   have hcomp : nativeRestriction (primaryPointRep (pointRep W) p) (GKrel F L) ≫
-      nativeCoeffMap (resPrimaryInclude (L := L) W p) =
+      nativeCoeffMap (Rep.resMap (GKrel F L).subtype (primaryInclude (pointRep W) p)) =
     nativeCoeffMap (primaryInclude (pointRep W) p) ≫
       nativeRestriction (pointRep W) (GKrel F L) := by
     unfold nativeRestriction nativeCoeffMap
@@ -1111,13 +1062,13 @@ private theorem nativeConjMap_resPrimaryInclude {F L : IntermediateField ℚ ℂ
     [NumberField F] [NumberField L] [(GKrel F L).Normal]
     (W : WeierstrassCurve F) (p : ℕ) (g₀ : GK F)
     (y : nativeH1 (Rep.res (GKrel F L).subtype (primaryPointRep (pointRep W) p))) :
-    nativeCoeffMap (resPrimaryInclude (L := L) W p)
+    nativeCoeffMap (Rep.resMap (GKrel F L).subtype (primaryInclude (pointRep W) p))
         (nativeConjMap (primaryPointRep (pointRep W) p) (GKrel F L) g₀ y) =
       nativeConjMap (pointRep W) (GKrel F L) g₀
-        (nativeCoeffMap (resPrimaryInclude (L := L) W p) y) := by
+        (nativeCoeffMap (Rep.resMap (GKrel F L).subtype (primaryInclude (pointRep W) p)) y) := by
   have hcomp : nativeConjMap (primaryPointRep (pointRep W) p) (GKrel F L) g₀ ≫
-      nativeCoeffMap (resPrimaryInclude (L := L) W p) =
-    nativeCoeffMap (resPrimaryInclude (L := L) W p) ≫
+      nativeCoeffMap (Rep.resMap (GKrel F L).subtype (primaryInclude (pointRep W) p)) =
+    nativeCoeffMap (Rep.resMap (GKrel F L).subtype (primaryInclude (pointRep W) p)) ≫
       nativeConjMap (pointRep W) (GKrel F L) g₀ := by
     unfold nativeConjMap nativeCoeffMap
     rw [← _root_.ContinuousCohomology.map_comp, ← _root_.ContinuousCohomology.map_comp]
@@ -1218,16 +1169,8 @@ private theorem pointH1Conj_mem_pointSha {F L : IntermediateField ℚ ℂ}
   intro w
   let σ₀ : Gal(L / F) := restrictRel hFL g₀
   let w' : Place L := w.comap σ₀.toRingHom
-  have hw' : w.comap σ₀.toRingHom = w' := rfl
-  let e_comp : w'.Completion ≃+* w.Completion :=
-    { toFun := Place.map σ₀.toRingHom hw'
-      invFun := Place.map σ₀.symm.toRingHom (Place.comap_symm_eq σ₀.toRingEquiv hw')
-      left_inv := Place.map_symm_apply_apply σ₀.toRingEquiv hw'
-      right_inv := fun c =>
-        Place.map_symm_apply_apply σ₀.toRingEquiv.symm
-          (Place.comap_symm_eq σ₀.toRingEquiv hw') c
-      map_mul' := map_mul _
-      map_add' := map_add _ }
+  have hw' : w.comap σ₀.toRingEquiv.toRingHom = w' := rfl
+  let e_comp : w'.Completion ≃+* w.Completion := Place.mapEquiv σ₀.toRingEquiv hw'
   have he_alg (a : L) :
       e_comp (algebraMap L w'.Completion a) = algebraMap L w.Completion (σ₀ a) :=
     Place.map_algebraMap σ₀.toRingHom hw' a
@@ -2377,10 +2320,10 @@ theorem finite_primarySelmerRestrict_ker {F L : IntermediateField ℚ ℂ}
   let hAp := primaryPointRep_locallyConstant (pointRep W) p (locallyConstant_pointOrbit W)
   have : Finite (A_p.quotientToInvariants (GKrel F L)) :=
     finite_primaryQuotientInvariants hFL W p
-  have : Finite ((nativeRestriction A_p (GKrel F L)).hom.toLinearMap.toAddMonoidHom).ker :=
-    finite_ker_nativeRestriction A_p hAp (GKrel F L) isOpen_GKrel
+  have : Finite {x : nativeH1 A_p | nativeRestriction A_p (GKrel F L) x = 0} :=
+    (finite_nativeRestriction_eq_zero_of_finite_invariants A_p hAp (GKrel F L) isOpen_GKrel).to_subtype
   let ι : (primarySelmerRestrict hFL W p).ker →
-      ((nativeRestriction A_p (GKrel F L)).hom.toLinearMap.toAddMonoidHom).ker :=
+      {x : nativeH1 A_p | nativeRestriction A_p (GKrel F L) x = 0} :=
     fun x => ⟨x.val.val, by
       have hx0 : primaryH1Restrict hFL W p x.val.val = 0 :=
         congrArg (fun u : primarySelmerGalInvariants hFL W p => u.val.val) x.prop
@@ -2478,20 +2421,20 @@ private theorem exists_pow_nsmul_eq_zero_of_pointPrimaryH1 {F : IntermediateFiel
   rw [hz0, map_zero]
   exact congrArg Subtype.val (discreteH1Comparison A_p hAp).map_zero |>.symm
 
-/-- At every non-exceptional place `v` of `F`, any global `p`-primary cohomology class
-`x ∈ pointPrimaryH1 F W p` whose restriction to `L` lies in `pointPrimarySelmer L (W.baseChange L) p`
-has vanishing local image at `v`. -/
-theorem placePointH1Map_eq_zero_of_not_exceptionalControlPlace {F L : IntermediateField ℚ ℂ}
-    [NumberField F] [NumberField L] (hFL : F ≤ L) [(GKrel F L).Normal]
-    (W : WeierstrassCurve F) [W.IsElliptic] (p : ℕ) [Fact p.Prime]
+private theorem placePointH1Map_primaryInclude_eq_zero_of_localVanishing
+    {F L : IntermediateField ℚ ℂ} [NumberField F] [NumberField L]
+    (hFL : F ≤ L) [(GKrel F L).Normal] (W : WeierstrassCurve F) (p : ℕ)
     {x : pointPrimaryH1 F W p}
     (hx : letI := incAlg hFL;
       primaryH1Restrict hFL W p x ∈ pointPrimarySelmer L (W.baseChange L) p)
-    {v : Place F} (hv : ¬ exceptionalControlPlace hFL W p v) :
+    {v : Place F} {w : Place L} (hw : w.comap (inc hFL) = v)
+    (hvan : ∀ (k : ℕ)
+      (c : letI := incAlg hFL; letI := Place.mapAlgebra (inc hFL) hw;
+        H1 (localCompletionPointRep hw W)),
+      (p ^ k) • c = 0 → c = 0) :
     placePointH1Map F v W (nativeCoeffMap (primaryInclude (pointRep W) p) x) = 0 := by
   let : Algebra F L := incAlg hFL
   have : IsGalois F L := galoisRel hFL
-  obtain ⟨w, hw⟩ := Place.comap_surjective (inc hFL) v
   let : NormedAlgebra v.Completion w.Completion := Place.mapAlgebra (inc hFL) hw
   have : FiniteDimensional v.Completion w.Completion := Place.mapAlgebra_finite (inc hFL) hw
   have : IsGalois v.Completion w.Completion := Place.mapAlgebra_isGalois hw
@@ -2517,9 +2460,27 @@ theorem placePointH1Map_eq_zero_of_not_exceptionalControlPlace {F L : Intermedia
           (localFixingHom (E₀ := v.Completion) (E₁ := w.Completion)).ker).hom.toLinearMap.toAddMonoidHom).ker) = 0 :=
       Subtype.ext hy_pk
     rw [hsub0, map_zero]
-  suffices hc0 : c = 0 by
-    have hker0 := eqv.injective (hc0.trans (map_zero eqv).symm)
-    exact congrArg Subtype.val hker0
+  have hc0 : c = 0 := hvan k c hc_pk
+  exact congrArg Subtype.val (eqv.injective (hc0.trans (map_zero eqv).symm))
+
+/-- At every non-exceptional place `v` of `F`, any global `p`-primary cohomology class
+`x ∈ pointPrimaryH1 F W p` whose restriction to `L` lies in `pointPrimarySelmer L (W.baseChange L) p`
+has vanishing local image at `v`. -/
+theorem placePointH1Map_eq_zero_of_not_exceptionalControlPlace {F L : IntermediateField ℚ ℂ}
+    [NumberField F] [NumberField L] (hFL : F ≤ L) [(GKrel F L).Normal]
+    (W : WeierstrassCurve F) [W.IsElliptic] (p : ℕ) [Fact p.Prime]
+    {x : pointPrimaryH1 F W p}
+    (hx : letI := incAlg hFL;
+      primaryH1Restrict hFL W p x ∈ pointPrimarySelmer L (W.baseChange L) p)
+    {v : Place F} (hv : ¬ exceptionalControlPlace hFL W p v) :
+    placePointH1Map F v W (nativeCoeffMap (primaryInclude (pointRep W) p) x) = 0 := by
+  let : Algebra F L := incAlg hFL
+  have : IsGalois F L := galoisRel hFL
+  obtain ⟨w, hw⟩ := Place.comap_surjective (inc hFL) v
+  refine placePointH1Map_primaryInclude_eq_zero_of_localVanishing hFL W p hx hw fun k c hc_pk => ?_
+  let : NormedAlgebra v.Completion w.Completion := Place.mapAlgebra (inc hFL) hw
+  have : FiniteDimensional v.Completion w.Completion := Place.mapAlgebra_finite (inc hFL) hw
+  have : IsGalois v.Completion w.Completion := Place.mapAlgebra_isGalois hw
   cases v with
   | fin v₀ =>
       cases w with
@@ -2685,6 +2646,24 @@ private theorem primarySelmerRestrict_range_le_pullback {F L : IntermediateField
     (primaryH1Restrict_mem_pointPrimarySelmer hFL W p x.prop)⟩,
     Subtype.ext (Subtype.ext rfl)⟩
 
+private theorem nativeConjMap_primaryH1RelEquiv_of_galInvariants
+    {F L : IntermediateField ℚ ℂ} [NumberField F] [NumberField L]
+    (hFL : F ≤ L) [(GKrel F L).Normal] (W : WeierstrassCurve F) (p : ℕ)
+    (s : primarySelmerGalInvariants hFL W p) (g : GK F) :
+    letI := incAlg hFL
+    nativeConjMap (primaryPointRep (pointRep W) p) (GKrel F L) g
+        (primaryH1RelEquiv hFL W p s.val.val) =
+      primaryH1RelEquiv hFL W p s.val.val := by
+  let := incAlg hFL
+  have hs_act : primarySelmerGalAct hFL W p (restrictRel hFL g) s.val = s.val :=
+    s.prop (restrictRel hFL g)
+  have hs : primaryH1Conj hFL W p g s.val.val = s.val.val := by
+    rw [← primarySelmerGalAct_coe_eq hFL W p g s.val, hs_act]
+  apply (primaryH1RelEquiv hFL W p).symm.injective
+  change primaryH1Conj hFL W p g s.val.val =
+    (primaryH1RelEquiv hFL W p).symm (primaryH1RelEquiv hFL W p s.val.val)
+  rw [hs, AddEquiv.symm_apply_apply]
+
 private theorem finite_galInvariants_quotient_pullbackRange {F L : IntermediateField ℚ ℂ}
     [NumberField F] [NumberField L] (hFL : F ≤ L) [(GKrel F L).Normal]
     (W : WeierstrassCurve F) [W.IsElliptic] (p : ℕ) [Fact p.Prime] :
@@ -2700,17 +2679,7 @@ private theorem finite_galInvariants_quotient_pullbackRange {F L : IntermediateF
   let H₂ := (pullbackSelmerRestrict hFL W p).range
   let C_inv := nativeRestrictionInvariants A_p (GKrel F L) ⧸
       (nativeRestrictionToInvariants A_p hAp (GKrel F L)).range
-  have h_toInv_mem (s : primarySelmerGalInvariants hFL W p) (g : GK F) :
-      nativeConjMap A_p (GKrel F L) g (primaryH1RelEquiv hFL W p s.val.val) =
-        primaryH1RelEquiv hFL W p s.val.val := by
-    have hs_act : primarySelmerGalAct hFL W p (restrictRel hFL g) s.val = s.val :=
-      s.prop (restrictRel hFL g)
-    have hs : primaryH1Conj hFL W p g s.val.val = s.val.val := by
-      rw [← primarySelmerGalAct_coe_eq hFL W p g s.val, hs_act]
-    apply (primaryH1RelEquiv hFL W p).symm.injective
-    change primaryH1Conj hFL W p g s.val.val =
-      (primaryH1RelEquiv hFL W p).symm (primaryH1RelEquiv hFL W p s.val.val)
-    rw [hs, AddEquiv.symm_apply_apply]
+  let h_toInv_mem := nativeConjMap_primaryH1RelEquiv_of_galInvariants hFL W p
   let f_raw : primarySelmerGalInvariants hFL W p → C_inv := fun s =>
     QuotientAddGroup.mk ⟨primaryH1RelEquiv hFL W p s.val.val, h_toInv_mem s⟩
   have hf_sub (s₁ s₂ : primarySelmerGalInvariants hFL W p) :
@@ -2820,18 +2789,8 @@ theorem primarySelmerRestrict_bijective {F L : IntermediateField ℚ ℂ}
     subsingleton_primaryQuotientInvariants_of_pGroup hFL W p hpg hWF
   have hsurj := surjective_nativeRestrictionToInvariants_of_subsingleton
     A_p hAp (GKrel F L) isOpen_GKrel
-  have hs_inv (g : GK F) :
-      nativeConjMap A_p (GKrel F L) g (primaryH1RelEquiv hFL W p s.val.val) =
-        primaryH1RelEquiv hFL W p s.val.val := by
-    have hs_act : primarySelmerGalAct hFL W p (restrictRel hFL g) s.val = s.val :=
-      s.prop (restrictRel hFL g)
-    have hs : primaryH1Conj hFL W p g s.val.val = s.val.val := by
-      rw [← primarySelmerGalAct_coe_eq hFL W p g s.val, hs_act]
-    apply (primaryH1RelEquiv hFL W p).symm.injective
-    change primaryH1Conj hFL W p g s.val.val =
-      (primaryH1RelEquiv hFL W p).symm (primaryH1RelEquiv hFL W p s.val.val)
-    rw [hs, AddEquiv.symm_apply_apply]
-  obtain ⟨x, hx⟩ := hsurj ⟨primaryH1RelEquiv hFL W p s.val.val, hs_inv⟩
+  obtain ⟨x, hx⟩ := hsurj ⟨primaryH1RelEquiv hFL W p s.val.val,
+    nativeConjMap_primaryH1RelEquiv_of_galInvariants hFL W p s⟩
   have hx_val : nativeRestriction A_p (GKrel F L) x = primaryH1RelEquiv hFL W p s.val.val :=
     congrArg Subtype.val hx
   have hres_x : primaryH1Restrict hFL W p x = s.val.val := by
@@ -2844,31 +2803,7 @@ theorem primarySelmerRestrict_bijective {F L : IntermediateField ℚ ℂ}
     intro v
     by_cases hv : exceptionalControlPlace hFL W p v
     · obtain ⟨w, hw, hvan⟩ := hloc v hv
-      let := Place.mapAlgebra (inc hFL) hw
-      have := Place.mapAlgebra_finite (inc hFL) hw
-      have := Place.mapAlgebra_isGalois hw
-      let y := nativeCoeffMap (primaryInclude (pointRep W) p) x
-      have hy_w : placePointH1Map L w (W.baseChange L) (fullH1Restrict hFL W y) = 0 := by
-        rw [← primaryInclude_primaryH1Restrict]
-        exact hx_L w
-      have hyv_ker :=
-        nativeRestriction_localFixingHom_eq_zero_of_fullH1Restrict hFL W hw hy_w
-      obtain ⟨k, hk⟩ := exists_pow_nsmul_eq_zero_of_pointPrimaryH1 x
-      have hy_pk : (p ^ k) • placePointH1Map F v W y = 0 := by
-        dsimp [y]
-        rw [← map_nsmul, ← map_nsmul, hk, map_zero, map_zero]
-      let eqv := Classical.choice (nonempty_localKerEquivH1 hFL W hw)
-      let c := eqv ⟨placePointH1Map F v W y, hyv_ker⟩
-      have hc_pk : (p ^ k) • c = 0 := by
-        dsimp [c]
-        rw [← map_nsmul]
-        have hsub0 : (p ^ k) • (⟨placePointH1Map F v W y, hyv_ker⟩ :
-            ((nativeRestriction (absPointRep F v.Completion W)
-              (localFixingHom (E₀ := v.Completion) (E₁ := w.Completion)).ker).hom.toLinearMap.toAddMonoidHom).ker) = 0 :=
-          Subtype.ext hy_pk
-        rw [hsub0, map_zero]
-      have hc0 := hvan k c hc_pk
-      exact congrArg Subtype.val (eqv.injective (hc0.trans (map_zero eqv).symm))
+      exact placePointH1Map_primaryInclude_eq_zero_of_localVanishing hFL W p hx_L hw hvan
     · exact placePointH1Map_eq_zero_of_not_exceptionalControlPlace hFL W p hx_L hv
   refine ⟨⟨x, hx_F⟩, ?_⟩
   apply Subtype.ext

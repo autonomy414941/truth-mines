@@ -38,8 +38,9 @@ of `p`-primary Selmer groups:
   extension `L / K` of number fields and every place `w | v`, `H¹(Gal(L_w / K_v), W(L_w))` is
   finite; its odd-order torsion vanishes at archimedean places; and its `p`-primary torsion
   vanishes at unramified finite places `v ∤ p` where `W` has an integral good model
-  (Mazur, *Invent. Math.* 18 (1972), Proposition 4.3; Milne, *Arithmetic Duality Theorems*,
-  Proposition I.3.8; finite-layer analogue of Greenberg, LNM 1716 (1999), Lemma 3.3).
+  (Mazur, *Invent. Math.* 18 (1972), Proposition 4.3 and Corollary 4.4; Milne,
+  *Arithmetic Duality Theorems*, Proposition I.3.8; finite-layer analogue of Greenberg, LNM 1716
+  (1999), Lemma 3.3).
 -/
 
 @[expose] public section
@@ -609,13 +610,7 @@ def localCompletionPointRep
     letI := Place.mapAlgebra _ hw
     Rep ℤ Gal(w.Completion / v.Completion) :=
   letI := Place.mapAlgebra _ hw
-  Rep.of {
-    toFun := fun σ =>
-      (Point.map (W' := (W.baseChange v.Completion).toAffine) σ.toAlgHom).toIntLinearMap
-    map_one' := LinearMap.ext fun P => Point.map_id P
-    map_mul' := fun σ τ => LinearMap.ext fun P =>
-      (Point.map_map τ.toAlgHom σ.toAlgHom P).symm
-  }
+  fieldExtPointRep v.Completion w.Completion (W.baseChange v.Completion).toAffine
 
 /-- **Unconditional finiteness of local Galois cohomology**:
 for every finite Galois extension `L / K` of number fields, every place `w | v`, and every
@@ -681,29 +676,18 @@ theorem finite_localCompletionH1
             have hnotC : ¬ w₀.IsComplex :=
               (NumberField.InfinitePlace.not_isComplex_iff_isReal).mpr hwR
             simp [hnotC]
+          have hsurj : Function.Surjective (nsmulAddMonoidHom (α := A) m) := fun x =>
+            ⟨x, by change m • x = x; rw [hm1, one_nsmul]⟩
           have _ : Subsingleton (A ⧸ (nsmulAddMonoidHom (α := A) m).range) :=
-            Subsingleton.intro fun q₁ q₂ => by
-              obtain ⟨x₁, rfl⟩ := QuotientAddGroup.mk'_surjective _ q₁
-              obtain ⟨x₂, rfl⟩ := QuotientAddGroup.mk'_surjective _ q₂
-              rw [← sub_eq_zero, ← map_sub]
-              apply (QuotientAddGroup.eq_zero_iff _).mpr
-              refine ⟨x₁ - x₂, ?_⟩
-              change m • (x₁ - x₂) = x₁ - x₂
-              rw [hm1, one_nsmul]
+            QuotientAddGroup.subsingleton_iff.mpr (AddMonoidHom.range_eq_top.mpr hsurj)
           infer_instance
         · let eC : (Place.inf w₀).Completion ≃+* ℂ := Place.Infinity.ringEquivComplex hwC
           have _ : IsAlgClosed (Place.inf w₀).Completion :=
             IsAlgClosed.of_ringEquiv ℂ (Place.inf w₀).Completion eC.symm
-          have hsurj : Function.Surjective (fun Q : V_w.toAffine.Point => m • Q) :=
+          have hsurj : Function.Surjective (nsmulAddMonoidHom (α := A) m) :=
             nsmul_surjective_algebraicallyClosed V_w.toAffine m hm_ne
           have _ : Subsingleton (A ⧸ (nsmulAddMonoidHom (α := A) m).range) :=
-            Subsingleton.intro fun q₁ q₂ => by
-              obtain ⟨x₁, rfl⟩ := QuotientAddGroup.mk'_surjective _ q₁
-              obtain ⟨x₂, rfl⟩ := QuotientAddGroup.mk'_surjective _ q₂
-              rw [← sub_eq_zero, ← map_sub]
-              apply (QuotientAddGroup.eq_zero_iff _).mpr
-              obtain ⟨Q, hQ⟩ := hsurj (x₁ - x₂)
-              exact ⟨(Q : A), hQ⟩
+            QuotientAddGroup.subsingleton_iff.mpr (AddMonoidHom.range_eq_top.mpr hsurj)
           infer_instance
   exact finite_groupCohomology_H1 A htors hquot
 
@@ -974,13 +958,11 @@ private theorem pplace_unramifiedGoodReduction_H1_primaryTorsion_eq_zero
       cases R with
       | zero =>
         have hinf : nativeProjectiveSpecializesInfinity V_v (Point.some x y hns) := hspecQ
-        have hxy := (reduces_infinity_affine_iff (x := x) (y := y)).mp
-          ((nativeProjectiveSpecializesInfinity_iff V_v (Point.some x y hns)).mp hinf)
         have hinf' : nativeProjectiveSpecializesInfinity V_w (Point.some _ _ hns') := by
-          rw [nativeProjectiveSpecializesInfinity_iff]
-          apply reduces_infinity_affine_iff.mpr
-          rw [norm_algebraMap', norm_algebraMap']
-          exact hxy
+          rw [← hmapQ]
+          exact (nativeProjectiveSpecializesInfinity_baseChange_iff
+            (algebraMap vp.place.Completion wp.place.Completion)
+            (norm_algebraMap' wp.place.Completion) V_v (Point.some x y hns)).mpr hinf
         have hred0 : red_w (Point.some _ _ hns') = 0 :=
           nativeSmoothSpecializes_unique V_w (hred_w_spec _) hinf'
         dsimp only [π_w, AddMonoidHom.comp_apply]
@@ -1189,8 +1171,9 @@ private theorem pplace_unramifiedGoodReduction_H1_primaryTorsion_eq_zero
     exact sub_eq_zero.mp hzero
 
 /-- **Unramified good-reduction prime-to-`ℓ` local `H¹` vanishing**
-(Mazur, *Invent. Math.* 18 (1972), Proposition 4.3; Milne, *Arithmetic Duality Theorems*,
-Proposition I.3.8; finite-layer analogue of Greenberg, LNM 1716 (1999), Lemma 3.3):
+(Mazur, *Invent. Math.* 18 (1972), Proposition 4.3 and Corollary 4.4; Milne,
+*Arithmetic Duality Theorems*, Proposition I.3.8; finite-layer analogue of Greenberg, LNM 1716
+(1999), Lemma 3.3):
 at any finite place `w | v` of a finite Galois extension `L / K` of number fields such that
 `L / K` is unramified at `w` (`w.relE = 1`), `W` has an integral good model at `v`, and the
 residue characteristic `v.resPrime` differs from the prime `p`, the `p`-primary torsion of

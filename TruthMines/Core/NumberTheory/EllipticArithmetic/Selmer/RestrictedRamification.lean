@@ -95,20 +95,9 @@ kernel when `A` is finite. -/
 theorem finite_nativeRestriction_eq_zero [CompactSpace G] (A : Rep k G) [Finite A]
     (hA : ∀ a : A, IsLocallyConstant fun g : G ↦ A.ρ g a) (N : Subgroup G) [N.Normal]
     (hN : IsOpen (N : Set G)) : {x : nativeH1 A | nativeRestriction A N x = 0}.Finite := by
-  have : DiscreteTopology (G ⧸ N) := QuotientGroup.discreteTopology_iff.mpr hN
-  have : Finite (G ⧸ N) := finite_of_compact_of_discrete
-  let B := A.quotientToInvariants N
-  have : Finite B := Finite.of_injective (β := A) Subtype.val Subtype.val_injective
-  have hH1 : Finite (H1 B) :=
-    Finite.of_surjective (fun z : cocycles₁ B ↦ H1π B z)
-      fun x ↦ H1_induction_on x fun z ↦ ⟨z, rfl⟩
-  have hB : ∀ b : B, IsLocallyConstant fun q : G ⧸ N ↦ B.ρ q b :=
-    fun b ↦ IsLocallyConstant.of_discrete _
-  have hdom : Finite (nativeH1 B) :=
-    Finite.of_injective _ (discreteH1Comparison B hB).injective
-  have hex := (native_inflation_restriction A N hA).2
-  refine (Set.finite_range (nativeInflation A N)).subset fun x hx ↦ ?_
-  exact (hex x).mp hx
+  have : Finite (A.quotientToInvariants N) :=
+    Finite.of_injective (β := A) Subtype.val Subtype.val_injective
+  exact finite_nativeRestriction_eq_zero_of_finite_invariants A hA N hN
 
 end Restriction
 

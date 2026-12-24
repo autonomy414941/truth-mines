@@ -349,32 +349,25 @@ private theorem frobPointEndo_iterate_some
     exact ⟨hxpow, hypow⟩
 
 private theorem cocycle_pow_eq_sum {G : Type} [Group G] (A : Rep ℤ G)
-    (z : G → A) (hz : ∀ g h : G, z (g * h) = A.ρ g (z h) + z g) (σ : G) :
+    (z : cocycles₁ A) (σ : G) :
     ∀ m : ℕ, z (σ ^ m) = ∑ j ∈ Finset.range m, A.ρ (σ ^ j) (z σ)
-  | 0 => by
-    have h1 := hz 1 1
-    rw [one_mul, map_one, Module.End.one_apply] at h1
-    have hz1 : z 1 = 0 := by
-      have : z 1 + z 1 = 0 + z 1 := by rw [zero_add, ← h1]
-      exact add_right_cancel this
-    simp [hz1]
+  | 0 => by simp
   | m + 1 => by
-    rw [pow_succ', hz, cocycle_pow_eq_sum A z hz σ m, map_sum, Finset.sum_range_succ']
+    rw [pow_succ', (mem_cocycles₁_iff z).mp z.prop, cocycle_pow_eq_sum A z σ m, map_sum,
+      Finset.sum_range_succ']
     simp only [pow_zero, map_one, Module.End.one_apply]
     congr 1
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [← Module.End.mul_apply, ← map_mul, ← pow_succ']
 
 private theorem cocycle_eq_coboundary_of_generator {G : Type} [Group G] (A : Rep ℤ G)
-    (z : G → A) (hz : ∀ g h : G, z (g * h) = A.ρ g (z h) + z g)
-    (σ : G) (hgen : Subgroup.zpowers σ = ⊤) (b : A) (hb : z σ = A.ρ σ b - b) :
+    (z : cocycles₁ A) (σ : G) (hgen : Subgroup.zpowers σ = ⊤) (b : A) (hb : z σ = A.ρ σ b - b) :
     ∀ g : G, z g = A.ρ g b - b := by
+  have hz := (mem_cocycles₁_iff z).mp z.prop
   have hnat : ∀ m : ℕ, z (σ ^ m) = A.ρ (σ ^ m) b - b := by
     intro m
     induction m with
-    | zero =>
-      have h1 := cocycle_pow_eq_sum A z hz σ 0
-      simpa using h1
+    | zero => simp
     | succ m ihm =>
       rw [pow_succ', hz, ihm, hb, map_sub, map_mul, Module.End.mul_apply]
       abel
@@ -385,17 +378,15 @@ private theorem cocycle_eq_coboundary_of_generator {G : Type} [Group G] (A : Rep
   | ofNat m =>
     simpa using hnat m
   | negSucc m =>
+    have hinv := cocycles₁_map_inv z (σ ^ (m + 1))
     rw [zpow_negSucc]
-    have hinv := hz ((σ ^ (m + 1))⁻¹) (σ ^ (m + 1))
-    have hz1 : z 1 = 0 := by simpa using cocycle_pow_eq_sum A z hz σ 0
-    rw [inv_mul_cancel, hz1, hnat (m + 1), map_sub, ← Module.End.mul_apply,
-      ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply] at hinv
-    have hadd : (A.ρ (σ ^ (m + 1))⁻¹ b - b) - z (σ ^ (m + 1))⁻¹ = 0 := by
-      calc (A.ρ (σ ^ (m + 1))⁻¹ b - b) - z (σ ^ (m + 1))⁻¹
-          = -((b - A.ρ (σ ^ (m + 1))⁻¹ b) + z (σ ^ (m + 1))⁻¹) := by abel
-        _ = -0 := by rw [← hinv]
-        _ = 0 := neg_zero
-    exact (sub_eq_zero.mp hadd).symm
+    calc z (σ ^ (m + 1))⁻¹
+        = A.ρ (σ ^ (m + 1))⁻¹ (A.ρ (σ ^ (m + 1)) (z (σ ^ (m + 1))⁻¹)) := by
+            rw [← Module.End.mul_apply, ← map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
+      _ = A.ρ (σ ^ (m + 1))⁻¹ (-z (σ ^ (m + 1))) := by rw [hinv]
+      _ = A.ρ (σ ^ (m + 1))⁻¹ b - b := by
+            rw [hnat (m + 1), neg_sub, map_sub, ← Module.End.mul_apply, ← map_mul,
+              inv_mul_cancel, map_one, Module.End.one_apply]
 
 /-- **Lang cohomology vanishing for cyclic Frobenius actions**:
 if `W` is an elliptic curve over a finite field `k`, `L / k` is a finite field extension
@@ -415,8 +406,6 @@ theorem frobCyclicH1_subsingleton
   induction x - y using H1_induction_on with
   | h z =>
     rw [H1π_eq_zero_iff]
-    have hz : ∀ g h : G, (z : G → A) (g * h) = A.ρ g (z h) + z g :=
-      (mem_cocycles₁_iff (z : G → A)).mp z.prop
     let Ω := AlgebraicClosure L
     let ιAlg : L →ₐ[k] Ω := IsScalarTower.toAlgHom k L Ω
     let ι : (W⁄L).Point →+ (W⁄Ω).Point := Point.map (W' := W) ιAlg
@@ -471,11 +460,7 @@ theorem frobCyclicH1_subsingleton
         rw [map_sum, map_sum]
         refine Finset.sum_congr rfl fun j _ => ?_
         rw [hι_iter, hact_iter]
-      rw [hsum, ← cocycle_pow_eq_sum A z hz σ d, hpow]
-      have hz1 : (z : G → A) 1 = 0 := by
-        have h0 := cocycle_pow_eq_sum A z hz σ 0
-        rwa [pow_zero, Finset.range_zero, Finset.sum_empty] at h0
-      rw [hz1, map_zero, map_zero]
+      rw [hsum, ← cocycle_pow_eq_sum A z σ d, hpow, cocycles₁_map_one, map_zero, map_zero]
     have hQd : (frobPointEndo k Ω W)^[d] QΩ = QΩ := sub_eq_zero.mp hQd_sub
     have hQΩ_in_L : ∃ Q : (W⁄L).Point, ι Q = QΩ := by
       cases QΩ with
@@ -501,16 +486,25 @@ theorem frobCyclicH1_subsingleton
       rw [map_sub, ← hι_frob]
       exact hQΩ.symm
     let b : A := e.symm Q
-    have hb : (z : G → A) σ = A.ρ σ b - b := by
+    have hb : z σ = A.ρ σ b - b := by
       apply e.injective
       rw [map_sub, hact, e.apply_symm_apply, hb_eq]
-    exact ⟨b, funext fun g => (cocycle_eq_coboundary_of_generator A z hz σ hgen b hb g).symm⟩
+    exact ⟨b, funext fun g => (cocycle_eq_coboundary_of_generator A z σ hgen b hb g).symm⟩
 
 end CyclicFrobeniusCohomology
 
 section FiniteFieldExtension
 
 open CategoryTheory Rep groupCohomology
+
+/-- The `ℤ`-representation of `Gal(L/K)` on `W(L)` for an arbitrary field extension `L / K`. -/
+def fieldExtPointRep (K L : Type) [Field K] [Field L] [DecidableEq L] [Algebra K L]
+    (W : WeierstrassCurve.Affine K) : Rep ℤ Gal(L/K) :=
+  Rep.of {
+    toFun σ := (Point.map (W' := W) σ.toAlgHom).toIntLinearMap
+    map_one' := LinearMap.ext fun P => Point.map_id P
+    map_mul' σ τ := LinearMap.ext fun P => (Point.map_map τ.toAlgHom σ.toAlgHom P).symm
+  }
 
 variable (k L : Type) [Field k] [Finite k] [Field L] [Finite L] [Algebra k L]
 
@@ -524,12 +518,8 @@ private theorem frobeniusAlgEquiv_toAlgHom_eq [Fintype k] :
 variable [DecidableEq L]
 
 /-- The `ℤ`-representation of `Gal(L/k)` on `W(L)` for an extension of finite fields `L / k`. -/
-def finiteFieldPointRep (W : WeierstrassCurve.Affine k) : Rep ℤ Gal(L/k) :=
-  Rep.of {
-    toFun σ := (Point.map (W' := W) σ.toAlgHom).toIntLinearMap
-    map_one' := LinearMap.ext fun P => Point.map_id P
-    map_mul' σ τ := LinearMap.ext fun P => (Point.map_map τ.toAlgHom σ.toAlgHom P).symm
-  }
+abbrev finiteFieldPointRep (W : WeierstrassCurve.Affine k) : Rep ℤ Gal(L/k) :=
+  fieldExtPointRep k L W
 
 /-- **Lang's `H¹` vanishing over finite fields**:
 for an elliptic curve `W` over a finite field `k` and any finite Galois extension `L / k`,
@@ -557,20 +547,20 @@ private theorem sum_galois_mem_baseChange_range (W : WeierstrassCurve.Affine k)
       (Point.baseChange (W' := W) k L).range := by
   let _ := Fintype.ofFinite k
   rw [← langPointEndo_ker, AddMonoidHom.mem_ker]
-  change frobPointEndo k L W (∑ τ : Gal(L/k), Point.map (W' := W) τ.toAlgHom P) -
-    (∑ τ : Gal(L/k), Point.map (W' := W) τ.toAlgHom P) = 0
-  rw [sub_eq_zero, map_sum]
+  unfold langPointEndo
+  rw [AddMonoidHom.sub_apply, AddMonoidHom.id_apply, sub_eq_zero]
   let σ₀ := FiniteField.frobeniusAlgEquivOfAlgebraic k L
-  have hact (Q : (W⁄L).Point) : frobPointEndo k L W Q = Point.map (W' := W) σ₀.toAlgHom Q := by
+  let ρ : Representation ℤ Gal(L/k) (W⁄L).Point := (finiteFieldPointRep k L W).ρ
+  have hsum : (∑ τ : Gal(L/k), Point.map (W' := W) τ.toAlgHom P) = ρ.norm P := by
+    change _ = (∑ τ : Gal(L/k), ρ τ) P
+    rw [LinearMap.coe_sum, Finset.sum_apply]
+    rfl
+  have hfrob (Q : (W⁄L).Point) : frobPointEndo k L W Q = ρ σ₀ Q := by
     unfold frobPointEndo
-    rw [frobeniusAlgEquiv_toAlgHom_eq k L]
-  calc ∑ τ : Gal(L/k), frobPointEndo k L W (Point.map (W' := W) τ.toAlgHom P)
-      = ∑ τ : Gal(L/k), Point.map (W' := W) (σ₀ * τ).toAlgHom P := by
-        refine Finset.sum_congr rfl fun τ _ => ?_
-        rw [hact]
-        exact Point.map_map τ.toAlgHom σ₀.toAlgHom P
-    _ = ∑ τ : Gal(L/k), Point.map (W' := W) τ.toAlgHom P :=
-        Fintype.sum_equiv (Equiv.mulLeft σ₀) _ _ fun _ => rfl
+    rw [← frobeniusAlgEquiv_toAlgHom_eq k L]
+    rfl
+  rw [hsum, hfrob]
+  exact ρ.self_norm_apply σ₀ P
 
 /-- The Galois trace homomorphism `Tr_{L/k} : W(L) →+ W(k)` for a finite Galois extension
 of finite fields `L / k`. -/
@@ -632,21 +622,19 @@ theorem finiteFieldPointTrace_surjective [IsGalois k L]
       rw [hact_endo]
       exact hQ
     · rintro ⟨Q, rfl⟩
+      let ρ : Representation ℤ Gal(L/k) (W⁄L).Point := (finiteFieldPointRep k L W).ρ
       apply Point.map_injective (Algebra.ofId k L)
       rw [map_zero, baseChange_finiteFieldPointTrace]
-      have hsub : ∑ τ : Gal(L/k), Point.map (W' := W) τ.toAlgHom (langPointEndo k L W Q) =
-          (∑ τ : Gal(L/k), Point.map (W' := W) (τ * σ₀).toAlgHom Q) -
-            (∑ τ : Gal(L/k), Point.map (W' := W) τ.toAlgHom Q) := by
-        rw [← Finset.sum_sub_distrib]
-        refine Finset.sum_congr rfl fun τ _ => ?_
-        change Point.map (W' := W) τ.toAlgHom (frobPointEndo k L W Q - Q) = _
-        rw [hact_endo, map_sub]
-        congr 1
-        exact Point.map_map σ₀.toAlgHom τ.toAlgHom Q
-      have hperm : (∑ τ : Gal(L/k), Point.map (W' := W) (τ * σ₀).toAlgHom Q) =
-          ∑ τ : Gal(L/k), Point.map (W' := W) τ.toAlgHom Q :=
-        Fintype.sum_equiv (Equiv.mulRight σ₀) _ _ fun _ => rfl
-      rw [hsub, hperm, sub_self]
+      have hsum (R : (W⁄L).Point) :
+          (∑ τ : Gal(L/k), Point.map (W' := W) τ.toAlgHom R) = ρ.norm R := by
+        change _ = (∑ τ : Gal(L/k), ρ τ) R
+        rw [LinearMap.coe_sum, Finset.sum_apply]
+        rfl
+      have hlang : langPointEndo k L W Q = ρ σ₀ Q - Q := by
+        unfold langPointEndo
+        rw [AddMonoidHom.sub_apply, AddMonoidHom.id_apply, hact_endo]
+        rfl
+      rw [hsum, hlang, map_sub, ρ.norm_self_apply, sub_self]
   have h1 := AddSubgroup.card_ker_mul_card_range (langPointEndo k L W)
   have h2 := AddSubgroup.card_ker_mul_card_range (finiteFieldPointTrace k L W)
   rw [hker_eq] at h2

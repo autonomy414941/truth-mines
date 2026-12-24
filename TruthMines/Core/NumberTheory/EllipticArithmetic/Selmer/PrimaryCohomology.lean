@@ -96,14 +96,18 @@ def finiteToPrimaryCoeff {G : Type} [Group G]
   intro x
   exact Subtype.ext rfl
 
+theorem primaryPointRep_locallyConstant {G : Type} [Group G] [TopologicalSpace G]
+    (A : Rep ℤ G) (p : ℕ) (hA : ∀ a : A, IsLocallyConstant (fun g : G => A.ρ g a)) :
+    ∀ b : primaryPointRep A p, IsLocallyConstant (fun g : G => (primaryPointRep A p).ρ g b) :=
+  fun b => IsLocallyConstant.desc _ Subtype.val (hA b.val) Subtype.val_injective
+
 theorem primary_nativeH1_from_finite {G : Type}
     [Group G] [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G]
     (A : Rep ℤ G) (p : ℕ)
     (hA : ∀ a : A, IsLocallyConstant (fun g : G => A.ρ g a)) (x : nativeH1 (primaryPointRep A p)) :
     ∃ n : ℕ, ∃ u : nativeH1 (repTorsion A (p^n)), nativeCoeffMap (finiteToPrimaryCoeff A p n) u = x := by
   let B := primaryPointRep A p
-  have hB : ∀ b : B, IsLocallyConstant (fun g : G => B.ρ g b) :=
-    fun b => IsLocallyConstant.desc _ Subtype.val (hA b.val) Subtype.val_injective
+  have hB := primaryPointRep_locallyConstant A p hA
   let e := discreteH1Comparison B hB
   obtain ⟨z,hz,he⟩ := (mem_continuousClasses_iff B (e x).val).1 (e x).prop
   obtain ⟨n,u,hu,huz⟩ := primaryCocycle_lifts A p z hz
@@ -203,8 +207,7 @@ theorem primary_nativeH1_eventually_zero {G : Type}
   let C := repTorsion A (p^r)
   let B := primaryPointRep A p
   have hC := repTorsion_locallyConstant A (p^r) hA
-  have hB : ∀ b : B, IsLocallyConstant (fun g : G => B.ρ g b) :=
-    fun b => IsLocallyConstant.desc _ Subtype.val (hA b.val) Subtype.val_injective
+  have hB := primaryPointRep_locallyConstant A p hA
   let eC := discreteH1Comparison C hC
   obtain ⟨z,_,hze⟩ := (mem_continuousClasses_iff C (eC x).val).1 (eC x).prop
   have hz := (nativeCoeff_zero_iff_boundary (finiteToPrimaryCoeff A p r) hC hB x z hze).1 hx
