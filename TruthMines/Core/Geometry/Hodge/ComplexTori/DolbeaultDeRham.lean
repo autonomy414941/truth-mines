@@ -677,13 +677,8 @@ private theorem torusDolbeaultClosedWedge_mem_exact_left (p₁ q₁ p₂ q₂ : 
     have h0b : TorusSmoothForm.wedge L α.val (0 : TorusSmoothForm L (p₂ + q₂ + 1)) = 0 := by
       simpa using TorusSmoothForm.wedge_smul_right L (0 : ℂ) α.val
         (0 : TorusSmoothForm L (p₂ + q₂ + 1))
-    rw [h0b, map_zero, smul_zero, add_zero]
-    apply TorusSmoothForm.ext_of_lift
-    funext x
-    apply ContinuousAlternatingMap.ext
-    intro v
-    simp only [TorusSmoothForm.lift_castForm_apply]
-    rfl
+    rw [h0b, map_zero, smul_zero, add_zero, TorusSmoothForm.castForm_trans]
+    exact TorusSmoothForm.castForm_trans L _ _ _
 
 private theorem torusDolbeaultClosedWedge_mem_exact_right (p₁ q₁ p₂ q₂ : ℕ)
     (a : torusDolbeaultClosed L p₁ q₁)
@@ -738,12 +733,7 @@ private theorem torusDolbeaultClosedWedge_mem_exact_right (p₁ q₁ p₂ q₂ :
       rw [← mul_pow]
       norm_num
     rw [hsign, one_smul]
-    apply TorusSmoothForm.ext_of_lift
-    funext x
-    apply ContinuousAlternatingMap.ext
-    intro v
-    simp only [TorusSmoothForm.lift_castForm_apply]
-    rfl
+    exact TorusSmoothForm.castForm_trans L _ _ _
 
 private theorem torusDolbeaultClosedWedge_add_left (p₁ q₁ p₂ q₂ : ℕ)
     (a₁ a₂ : torusDolbeaultClosed L p₁ q₁) (b : torusDolbeaultClosed L p₂ q₂) :
@@ -848,6 +838,16 @@ public theorem torusDolbeaultWedge_class (p₁ q₁ p₂ q₂ : ℕ)
   rw [TorusSmoothForm.lift_castForm_apply, TorusSmoothForm.wedge_constant,
     TorusSmoothForm.lift_constant, TorusSmoothForm.lift_constant, pureCovectorWedge_apply]
 
+omit [FiniteDimensional ℝ E] in
+/-- Bidegree-equality transport on `torusDolbeaultClosed L`. -/
+public theorem TorusSmoothForm.castForm_mem_dolbeaultClosed {p₁ p₂ q₁ q₂ : ℕ}
+    (hp : p₁ = p₂) (hq : q₁ = q₂) {a : TorusSmoothForm L (p₁ + q₁)}
+    (ha : a ∈ torusDolbeaultClosed L p₁ q₁) :
+    TorusSmoothForm.castForm L (by omega : p₁ + q₁ = p₂ + q₂) a ∈
+      torusDolbeaultClosed L p₂ q₂ := by
+  subst hp; subst hq
+  rwa [TorusSmoothForm.castForm_rfl]
+
 /-- Bidegree-equality transport on `TorusDolbeaultCohomology L`. -/
 @[expose]
 public def torusDolbeaultCastEquiv {p₁ p₂ q₁ q₂ : ℕ} (hp : p₁ = p₂) (hq : q₁ = q₂) :
@@ -860,11 +860,12 @@ public theorem torusDolbeaultCastEquiv_mkQ {p₁ p₂ q₁ q₂ : ℕ} (hp : p�
     (a : torusDolbeaultClosed L p₁ q₁) :
     torusDolbeaultCastEquiv L hp hq ((torusDolbeaultExact L p₁ q₁).mkQ a) =
       (torusDolbeaultExact L p₂ q₂).mkQ
-        ⟨TorusSmoothForm.castForm L (by omega) a.val, by
-          subst hp; subst hq
-          exact a.property⟩ := by
+        ⟨TorusSmoothForm.castForm L (by omega) a.val,
+          TorusSmoothForm.castForm_mem_dolbeaultClosed L hp hq a.property⟩ := by
   subst hp; subst hq
-  rfl
+  apply congrArg (torusDolbeaultExact L _ _).mkQ
+  apply Subtype.ext
+  exact (TorusSmoothForm.castForm_rfl L a.val).symm
 
 omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] [FiniteDimensional ℝ E] in
 private theorem wedgeCovector_lift_castForm_left {m₁ m₂ n : ℕ} (h : m₁ = m₂)
