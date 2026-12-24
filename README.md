@@ -25,7 +25,7 @@ Browse all Lean 4 packages under [`TruthMines/`](TruthMines/) (shared foundation
 | `TruthMines/` | Lean 4 formalizations built on Mathlib (`lean-toolchain`), discovered automatically via `lakefile.toml` globs, including shared foundations (`Core/`, `KroneckerSDP`), proofs, and refutations. See [TruthMines/README.md](TruthMines/README.md). |
 | `certificates/` | Declarative computational proof certificates and manifest-driven independent verifiers (`manifest.toml`). |
 | `papers/` | Standalone LaTeX manuscripts built from verified results in this repository. See [papers/README.md](papers/README.md). |
-| `tools/` | Kernel-level Lean axiom auditor (`verify_lean.py`), declarative certificate verifier (`verify_certificates.py`), external prior-art checker (`check_prior_art.py`), pre-merge submission gate (`check_submission.py`), and Formal Conjectures indexer (`index_formal_conjectures.py`). See [tools/README.md](tools/README.md). |
+| `tools/` | Kernel-level Lean axiom auditor (`verify_lean.py`), declarative certificate verifier (`verify_certificates.py`), pre-merge submission gate (`check_submission.py`), and Formal Conjectures indexer (`index_formal_conjectures.py`). See [tools/README.md](tools/README.md). |
 
 ## Verification
 
