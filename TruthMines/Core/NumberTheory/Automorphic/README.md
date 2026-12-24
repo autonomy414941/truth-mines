@@ -790,6 +790,36 @@ Fourier theory:
   central reduction); they do not assert the local-global norm criterion
   of I §1, Lemma 1.2, orbital-integral matching, the twisted trace identity, or
   global automorphic induction or descent.
+- [Global/CyclicBaseChange/UnramifiedUnitTransfer.lean](Global/CyclicBaseChange/UnramifiedUnitTransfer.lean)
+  proves the **regular semisimple unit-element unramified cyclic
+  fundamental lemma** for
+  the actual finite-place `GL_n` groups (Kottwitz, *Base change for unit
+  elements of Hecke algebras*, Compositio Math. 60 (1986); Arthur–Clozel,
+  Chapter I §4, p. 32, with the orbital normalization of §3).
+  For every unramified extension of the chosen completions, every
+  generator of its decomposition group, and every regular semisimple
+  rational norm class, `unit_fundamental_lemma_complex_for_compatible_transport` identifies the
+  normalized, absolutely convergent hyperspecial unit orbital integrals.
+  `unit_fundamental_lemma_complex` constructs a norm conjugator and identifies the ordinary centralizer with
+  the actual twisted centralizer by scalar extension and conjugation;
+  the latter Haar is precisely the pushforward of the former.
+  Regular-centralizer commutativity makes the matching independent of
+  the chosen norm conjugator. `unit_fundamental_lemma_for_regular_twisted`
+  also supplies a rational representative of any regular norm. The
+  explicit nonnorm clause `ordinaryUnitOrbital_complex_zero_of_not_norm`
+  gives an absolutely convergent zero ordinary orbital integral.
+  The existing finite-depth polynomial norm theorem is strengthened to
+  expose both unit and inverse coefficients, then compactness lifts the
+  exact norm to the complete integer ring. Integral Galois descent and
+  the genuine lattice/coset correspondence identify the supported
+  ordinary and twisted double cosets, with exact stabilizer Haar weights
+  in [WeilDoubleCoset](../../MeasureTheory/WeilDoubleCoset.lean). Closed
+  semisimple orbit convergence gives genuine Bochner integrability.
+  This covers the regular semisimple unit test only. The extension to
+  singular semisimple classes (part of Kottwitz’s theorem), the full
+  spherical base-change fundamental lemma (Arthur–Clozel I Theorem 4.5),
+  and global automorphic-induction/base-change existence remain open in
+  this development. No new or first formalization claim is made.
 - [Global/RationalLattice.lean](Global/RationalLattice.lean) defines the
   diagonal rational embedding `rationalGL n K : GeneralLinearGroup (Fin n) K →* AdelicGL n K`
   and the continuous single-place inclusion `placeGLEmbed n v : PlaceGL n v →* AdelicGL n K`
