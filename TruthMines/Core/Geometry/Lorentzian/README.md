@@ -69,3 +69,7 @@ the global black-hole boundary conditions.
 ## Null optical geometry
 
 [NullOptics/](NullOptics/README.md) gives the intrinsic null Raychaudhuri equation for a smooth affine irrotational null congruence and the sharp regular affine-time comparison under null Ricci convergence, with a calibrated contracting flat-spacetime example. It does not assert the global singularity theorem.
+
+## Manifold divergence and boundary-flux theorem
+
+* [ManifoldDivergence/](ManifoldDivergence/README.md) proves the global Riemannian and Lorentzian divergence / Stokes boundary-flux theorems on compact Hausdorff smooth manifolds with boundary (`𝓡∂ (m + 1)`) and without boundary, built directly on `PseudoRiemannianMetric`, `LorentzianMetric`, `ChartMetricGram`, `LeviCivitaChart`, `ChartFrame`, Mathlib's `SmoothPartitionOfUnity`, and `MeasureTheory.Integral.DivergenceTheorem`, together with a Levi-Civita `CovariantDerivative` divergence bridge (reusing `NullOptics.expansion` and `ConnectionCoefficients.differentiate_coefficients`) and non-vacuity witnesses on `[0, 1]`.
