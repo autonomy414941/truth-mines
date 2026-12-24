@@ -473,31 +473,22 @@ private theorem diagonalUniform_commute (z : ℤ) (g : Gv) :
   rw [h]
   exact (Matrix.GeneralLinearGroup.scalar_commute _ g).symm
 
-private theorem positiveRootOrderSum_uniform (m : Fin n → ℤ) (z : ℤ) :
-    positiveRootOrderSum (m + fun _ => z) = positiveRootOrderSum m := by
-  unfold positiveRootOrderSum
-  apply Finset.sum_congr rfl
-  intro p hp
-  simp only [Pi.add_apply]
-  omega
+private theorem borelHalfModulus_constant (z : ℤ) :
+    borelHalfModulus v n (diagonalInBorel (torusUnits v (fun _ : Fin n => z))) = 1 := by
+  rw [borelHalfModulus_eq_zpow, borel_diag_orders]
+  simp [positiveRootOrderSum]
 
 private theorem torusHalf_uniform (m : Fin n → ℤ) (z : ℤ) :
     torusHalf v (m + fun _ => z) = torusHalf v m := by
-  unfold torusHalf
-  rw [borelHalfModulus_eq_zpow,borelHalfModulus_eq_zpow,borel_diag_orders,borel_diag_orders,
-    positiveRootOrderSum_uniform]
+  rw [torusHalf_add]
+  simp [torusHalf, borelHalfModulus_constant]
 
 private theorem center_character (α : Fin n → ℂˣ) (z : ℤ) :
     (normalizedUnramifiedCharacter v α
       (diagonalInBorel (torusUnits v (fun _ : Fin n => z))) : ℂ) = centralMonomial α z := by
   let b := diagonalInBorel (torusUnits v (fun _ : Fin n => z))
   have horders := borel_diag_orders v (fun _ : Fin n => z)
-  have hHalf : borelHalfModulus v n b = 1 := by
-    rw [borelHalfModulus_eq_zpow]
-    change residueCardSqrt v ^ positiveRootOrderSum
-      (fun i => v.ord (upperBorelDiagonal n (diagonalInBorel (torusUnits v (fun _ : Fin n => z))) i)) = 1
-    rw [horders]
-    simp [positiveRootOrderSum]
+  have hHalf : borelHalfModulus v n b = 1 := borelHalfModulus_constant v z
   change (normalizedUnramifiedCharacter v α b : ℂ) = centralMonomial α z
   rw [show normalizedUnramifiedCharacter v α b =
     unramifiedBorelCharacter v α b * borelHalfModulus v n b from rfl,hHalf,mul_one]

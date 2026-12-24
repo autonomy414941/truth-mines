@@ -52,13 +52,9 @@ private theorem perm_conj_transvection (w : Equiv.Perm (Fin n))
   apply Units.ext
   ext a b
   rw [Gn.perm_mul_mul_inv]
-  change Matrix.transvection i j x (w.symm a) (w.symm b) = Matrix.transvection (w i) (w j) x a b
-  have h0 : w.symm a = w.symm b ↔ a = b := w.symm.injective.eq_iff
-  have h1 : i = w.symm a ↔ w i = a := by
-    rw [← w.injective.eq_iff, w.apply_symm_apply]
-  have h2 : j = w.symm b ↔ w j = b := by
-    rw [← w.injective.eq_iff, w.apply_symm_apply]
-  simp only [Matrix.transvection,Matrix.add_apply,Matrix.one_apply,Matrix.single_apply,h0,h1,h2]
+  let t : Matrix.TransvectionStruct (Fin n) F := ⟨i, j, h, x⟩
+  exact congrArg (fun M : Matrix (Fin n) (Fin n) F => M a b)
+    (Matrix.TransvectionStruct.toMatrix_reindexEquiv w t).symm
 
 theorem rev_simple_root {i j : Fin n} (h : IsSimpleRoot i j) :
     IsSimpleRoot (Fin.rev j) (Fin.rev i) := by

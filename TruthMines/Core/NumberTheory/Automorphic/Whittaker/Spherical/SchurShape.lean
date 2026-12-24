@@ -153,21 +153,13 @@ def torusHalf (m : Fin n → ℤ) : ℂ :=
 private theorem torusHalf_ne_zero (m : Fin n → ℤ) : torusHalf v m ≠ 0 :=
   (borelHalfModulus v n (diagonalInBorel (torusUnits v m))).ne_zero
 
-private theorem torusHalf_eq (m : Fin n → ℤ) :
-    torusHalf v m = (residueCardSqrt v : ℂ)^positiveRootOrderSum m := by
-  unfold torusHalf
-  rw [borelHalfModulus_eq_zpow,borel_diag_orders,Units.val_zpow_eq_zpow_val]
-
-private theorem torusHalf_add (m k : Fin n → ℤ) :
+/-- The spherical half modulus is multiplicative on the torus exponents. -/
+theorem torusHalf_add (m k : Fin n → ℤ) :
     torusHalf v (m+k) = torusHalf v m * torusHalf v k := by
-  rw [torusHalf_eq,torusHalf_eq,torusHalf_eq,← zpow_add₀ (residueCardSqrt v).ne_zero]
-  congr 1
-  unfold positiveRootOrderSum
-  rw [← Finset.sum_add_distrib]
-  apply Finset.sum_congr rfl
-  intro p _
-  simp only [Pi.add_apply]
-  ring
+  have h : torusUnits v (m+k) = torusUnits v m * torusUnits v k := by
+    funext i
+    exact zpow_add _ _ _
+  simp only [torusHalf, h, diagonalInBorel_mul, map_mul, Units.val_mul]
 
 private theorem torusHalf_step (I : Finset (Fin n)) :
     (v.asIdeal.absNorm : ℂ)^(minusculeFreePositions I).card * torusHalf v (stepTuple I) =
