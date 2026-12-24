@@ -325,6 +325,41 @@ theorem regularCentralizer_haar_rightInvariant (u : B) (hreg : u.val.charpoly.Se
   rw [show (fun c : C => c*g) = (fun c : C => g*c) from funext fun c => hc c g,
     map_mul_left_eq_self]
 
+/-- The regular norm centralizer map is independent of the norm conjugator.
+Thus compatibility of centralizer Haar does not depend on a choice of
+norm representative in its ordinary conjugacy class. -/
+theorem normConjugators_on_centralizer_eq (s : D) (u : B) (δ t t' : G)
+    (hreg : u.val.charpoly.Separable)
+    (ht : letI := Place.mapAlgebra (algebraMap K L) hw
+      cyclicNorm (Place.stabilizerEquiv hw s) n δ = t * φ u * t⁻¹)
+    (ht' : letI := Place.mapAlgebra (algebraMap K L) hw
+      cyclicNorm (Place.stabilizerEquiv hw s) n δ = t' * φ u * t'⁻¹)
+    (c : Subgroup.centralizer ({u}:Set B)) :
+    t * φ c.val * t⁻¹ = t' * φ c.val * t'⁻¹ := by
+  let := Place.mapAlgebra (algebraMap K L) hw
+  let U := φ u
+  have hReg : U.val.charpoly.Separable := by
+    change (u.val.map (algebraMap F E)).charpoly.Separable
+    rw [Matrix.charpoly_map]
+    exact hreg.map
+  have ha : Commute (t⁻¹*t') U := by
+    change (t⁻¹*t')*U=U*(t⁻¹*t')
+    calc
+      _ = t⁻¹*(t'*U*t'⁻¹)*t' := by group
+      _ = t⁻¹*(t*U*t⁻¹)*t' := by
+        have h : t'*U*t'⁻¹ = t*U*t⁻¹ := ht'.symm.trans ht
+        rw [h]
+      _ = _ := by group
+  have hb : Commute (φ c.val) U :=
+    (show Commute c.val u from Subgroup.mem_centralizer_singleton_iff.mp c.prop).map φ
+  have hab : Commute (t⁻¹*t') (φ c.val) := by
+    apply Units.ext
+    exact (commute_matrix_of_charpoly_separable U.val _ _ hReg
+      (congrArg Units.val ha.eq) (congrArg Units.val hb.eq)).eq
+  calc
+    _ = t * (φ c.val * (t⁻¹*t')) * (t⁻¹*t')⁻¹ * t⁻¹ := by group
+    _ = _ := by rw [←hab.eq]; group
+
 /-- Full regular unramified unit fundamental lemma, including arbitrary
 norm representatives. The compatible Haar is the actual scalar-extension
 centralizer map followed by the actual twisted-conjugation transport.
@@ -559,6 +594,39 @@ theorem unit_fundamental_lemma_complex (he : w.relE (algebraMap K L) = 1)
   refine ⟨t,e,ht,hcompat,hf,hg,?_⟩
   rw [unitTest_integral_eq_lintegral _ _ hf,unitTest_integral_eq_lintegral _ _ hg]
   exact congrArg (fun x : ℝ≥0∞ => (x.toReal : ℂ)) h
+
+/-- The matching identity holds for every compatible continuous centralizer
+isomorphism, not just the one constructed in the existence proof. -/
+theorem unit_fundamental_lemma_complex_for_compatible_transport
+    (he : w.relE (algebraMap K L) = 1) (s : D) (hs : Subgroup.zpowers s=⊤)
+    (u : B) (δ t : G) (hreg : u.val.charpoly.Separable)
+    (ht : letI := Place.mapAlgebra (algebraMap K L) hw
+      cyclicNorm (Place.stabilizerEquiv hw s) n δ = t * φ u * t⁻¹)
+    (e : letI := Place.mapAlgebra (algebraMap K L) hw
+      (Subgroup.centralizer ({u}:Set B)) ≃ₜ* twistedCentralizer (Place.stabilizerEquiv hw s) n δ)
+    (hcompat : letI := Place.mapAlgebra (algebraMap K L) hw
+      ∀ c, (e c : G) = t * φ c.val * t⁻¹)
+    (η₀ : Measure (Subgroup.centralizer ({u} : Set B))) [IsHaarMeasure η₀] :
+    letI := Place.mapAlgebra (algebraMap K L) hw
+    let f := fun q : B ⧸ Subgroup.centralizer ({u} : Set B) =>
+      if q.out⁻¹⁻¹*u*q.out⁻¹∈H₀ then (1:ℂ) else 0
+    let g := fun q : G ⧸ twistedCentralizer (Place.stabilizerEquiv hw s) n δ =>
+      if q.out⁻¹⁻¹*δ*localGLAction hw s q.out⁻¹∈H then (1:ℂ) else 0
+    let μ := quotientMeasure _ H₀ (finitePlaceSphericalHaar n v) η₀
+    let ν := quotientMeasure _ H (finitePlaceSphericalHaar n w) (η₀.map e)
+    Integrable f μ ∧ Integrable g ν ∧ (∫ q, f q ∂μ) = ∫ q, g q ∂ν := by
+  let := Place.mapAlgebra (algebraMap K L) hw
+  have hN : IsConj (cyclicNorm (Place.stabilizerEquiv hw s) n δ) (φ u) :=
+    isConj_iff.mpr ⟨t⁻¹, by rw [ht]; group⟩
+  obtain ⟨t',e',ht',hcompat',hh⟩ := unit_fundamental_lemma_complex hw he s hs u δ hreg hN η₀
+  have heq : e=e' := by
+    apply ContinuousMulEquiv.ext
+    intro c
+    apply Subtype.ext
+    rw [hcompat c,hcompat' c]
+    exact normConjugators_on_centralizer_eq hw s u δ t t' hreg ht ht' c
+  rw [heq]
+  exact hh
 
 /-- The other matching clause, absolute convergence and zero ordinary
 Bochner orbital integral for any regular semisimple nonnorm. -/

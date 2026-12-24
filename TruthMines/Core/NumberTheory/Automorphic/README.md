@@ -800,7 +800,10 @@ Fourier theory:
   normalized, absolutely convergent hyperspecial unit orbital integrals.
   The returned norm conjugator identifies the ordinary centralizer with
   the actual twisted centralizer by scalar extension and conjugation;
-  the latter Haar is precisely the pushforward of the former. The
+  the latter Haar is precisely the pushforward of the former.
+  `unit_fundamental_lemma_complex_for_compatible_transport` proves
+  the matching for every compatible transport; regular-centralizer
+  commutativity makes it independent of the chosen norm conjugator. The
   explicit nonnorm clause `ordinaryUnitOrbital_complex_zero_of_not_norm`
   gives an absolutely convergent zero ordinary orbital integral.
   The existing finite-depth polynomial norm theorem is strengthened to
