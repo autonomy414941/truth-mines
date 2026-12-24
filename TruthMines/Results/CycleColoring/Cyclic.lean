@@ -398,13 +398,13 @@ def cyclicSeries (c : Series (Fin q)) : Series (Fin q) :=
 def mult (n : ℕ) : ℝ :=
   (n : ℝ) * (1 - p.t ^ n) * (p.t⁻¹ ^ n + 2 + p.t ^ n - (q : ℝ))
 
-theorem mult_pos {n : ℕ} (hn : 2 ≤ n) : 0 < p.mult n := by
+theorem mult_pos (hcard : (q : ℝ) * p.t = (1 + p.t) ^ 2) {n : ℕ} (hn : 2 ≤ n) :
+    0 < p.mult n := by
   have ht_pos : 0 < p.t := p.pos
   have ht_ne : p.t ≠ 0 := p.tn
   have hq_eq : (q : ℝ) = p.t⁻¹ + 2 + p.t := by
-    have h1 : (q : ℝ) * p.t = (1 + p.t) ^ 2 := p.card
     field_simp [ht_ne]
-    linarith
+    linarith [hcard]
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 2 := ⟨n - 2, by omega⟩
   have hfac : p.t⁻¹ ^ (m + 2) + 2 + p.t ^ (m + 2) - (q : ℝ) =
       p.t⁻¹ ^ (m + 2) * (1 - p.t ^ (m + 1)) * (1 - p.t ^ (m + 3)) := by
@@ -643,25 +643,30 @@ private theorem cyc_elog_br_left (f : Series (Fin q)) (u : List (Fin q)) :
   simp only [List.length_cons, List.length_map, y, A, cf_letter_mul, ↓reduceIte]
   rw [embed, subst_map]
 
-theorem sum_cyc_cyclicSeries {C : Series (Fin q)} (hc : p.Solves letter C)
-    (u : List (Fin q)) :
-    (∑ i : Fin q, cyc (p.cyclicSeries C) (i :: u)) =
-      p.mult (u.length + 1) * cf C u := by
-  rw [← cyc_expand_none (p.cyclicSeries C) u]
+theorem cyc_expand_cyclicSeries_trans {C : Series (Fin q)} (hC_one : cf C [] = 1)
+    {C₀ : Series (Option (Fin q))} (hC₀_one : cf C₀ [] = 1)
+    (hexpC : expand C = trans (letter none) C₀)
+    (W : List (Option (Fin q))) :
+    cyc (expand (p.cyclicSeries C)) W =
+      (cyc (elog (scale p.t⁻¹ (p.D C₀))) W -
+       cyc (elog (scale p.t (p.D C₀))) W -
+       ∑ i : Fin q,
+         (cyc (elog (1 + letter (some i) * C₀)) W -
+          cyc (elog (1 + letter (some i) * p.shift C₀)) W)) +
+      (- cyc (elog (br (letter none) (p.back C₀))) W +
+       ((q : ℝ) - 1) * cyc (elog (br (letter none) C₀)) W -
+       ((q : ℝ) - 1) * cyc (elog (br (letter none) (p.shift C₀))) W +
+       cyc (elog (br (letter none) (p.shift (p.shift C₀)))) W) := by
   set y : Series (Option (Fin q)) := letter none
-  set C₀ : Series (Option (Fin q)) := embed C
-  set W : List (Option (Fin q)) := none :: u.map some
   have hy0 : cf y [] = 0 := letter_nil none
   have hyt : scale p.t y = p.t • y := scale_letter p.t none
   have hyt_inv : scale p.t⁻¹ y = p.t⁻¹ • y := scale_letter p.t⁻¹ none
-  have hC₀_one : cf C₀ [] = 1 := hc.one
-  have hexpC : expand C = trans y C₀ := p.expanded hc
   have hexpS : expand (p.shift C) = p.shift (trans y C₀) := by
-    simp only [shift, expand_smul, expand_scale, hexpC]
+    simp only [shift, expand_smul, expand_scale, hexpC, y]
   have hexpD : expand (p.D C) = p.D (trans y C₀) := by
-    simp only [D, map_sub, expand_smul, hexpC, hexpS]
-  have h1 : cf (scale p.t⁻¹ (p.D C)) [] = 1 := by simp [p.D_nil hc.one]
-  have h2 : cf (scale p.t (p.D C)) [] = 1 := by simp [p.D_nil hc.one]
+    simp only [D, map_sub, expand_smul, hexpC, hexpS, y]
+  have h1 : cf (scale p.t⁻¹ (p.D C)) [] = 1 := by simp [p.D_nil hC_one]
+  have h2 : cf (scale p.t (p.D C)) [] = 1 := by simp [p.D_nil hC_one]
   have h3 (i : Fin q) : cf (1 + letter i * C) [] = 1 := by simp
   have h4 (i : Fin q) : cf (1 + letter i * p.shift C) [] = 1 := by simp
   have hF : expand (p.cyclicSeries C) =
@@ -677,9 +682,7 @@ theorem sum_cyc_cyclicSeries {C : Series (Fin q)} (hc : p.Solves letter C)
     refine Finset.sum_congr rfl fun i _ => ?_
     rw [map_sub, expand_elog (h3 i), expand_elog (h4 i), map_add, map_add, map_one,
       map_mul, map_mul, expand_letter, hexpC, hexpS, p.shift_trans hy0 hyt]
-  change cyc (expand (p.cyclicSeries C)) W = _
   rw [hF, cyc_sub, cyc_sub, cyc_sum]
-  -- Term 1: scale t⁻¹ (D (trans y C₀))
   have hD_tr1 : scale p.t⁻¹ (p.D (trans y C₀)) =
       (br (p.back C₀) y)⁻¹ * scale p.t⁻¹ (p.D C₀) * (br y C₀)⁻¹ := by
     rw [p.D_trans hy0 hyt C₀, map_mul, map_mul,
@@ -689,19 +692,15 @@ theorem sum_cyc_cyclicSeries {C : Series (Fin q)} (hc : p.Solves letter C)
     have hb : p.t⁻¹ • scale p.t⁻¹ (p.shift C₀) = C₀ := p.back_shift C₀
     rw [hb]; rfl
   have hcyc1 : cyc (elog (scale p.t⁻¹ (p.D (trans y C₀)))) W =
-      - cyc (elog (br (p.back C₀) y)) W - cyc (elog (br y C₀)) W := by
+      cyc (elog (scale p.t⁻¹ (p.D C₀))) W -
+        cyc (elog (br y (p.back C₀))) W - cyc (elog (br y C₀)) W := by
     rw [hD_tr1,
       cyc_elog_mul (by simp [hy0, p.D_nil hC₀_one]) (cf_inv_nil (br_nil' hy0 C₀)),
       cyc_elog_mul (cf_inv_nil (br_nil hy0 (p.back C₀))) (by simp [p.D_nil hC₀_one]),
       cyc_elog_inv (br_nil hy0 (p.back C₀)),
-      cyc_elog_inv (br_nil' hy0 C₀)]
-    have hem1 : scale p.t⁻¹ (p.D C₀) = embed (scale p.t⁻¹ (p.D C)) := by
-      simp only [C₀, D, shift, map_sub, embed_smul, embed_scale]
-    have helog_em1 : elog (scale p.t⁻¹ (p.D C₀)) = embed (elog (scale p.t⁻¹ (p.D C))) := by
-      rw [hem1, embed_elog h1]
-    rw [helog_em1, cyc_embed_none]
+      cyc_elog_inv (br_nil' hy0 C₀),
+      cyc_elog_br_comm (p.back C₀) y hy0]
     ring
-  -- Term 2: scale t (D (trans y C₀))
   have hD_tr2 : scale p.t (p.D (trans y C₀)) =
       (br (p.shift C₀) y)⁻¹ * scale p.t (p.D C₀) * (br y (p.shift (p.shift C₀)))⁻¹ := by
     rw [p.D_trans hy0 hyt C₀, map_mul, map_mul,
@@ -710,51 +709,76 @@ theorem sum_cyc_cyclicSeries {C : Series (Fin q)} (hc : p.Solves letter C)
       scale_br p.t hyt C₀, scale_br' p.t hyt (p.shift C₀)]
     rfl
   have hcyc2 : cyc (elog (scale p.t (p.D (trans y C₀)))) W =
-      - cyc (elog (br (p.shift C₀) y)) W - cyc (elog (br y (p.shift (p.shift C₀)))) W := by
+      cyc (elog (scale p.t (p.D C₀))) W -
+        cyc (elog (br y (p.shift C₀))) W - cyc (elog (br y (p.shift (p.shift C₀)))) W := by
     rw [hD_tr2,
       cyc_elog_mul (by simp [hy0, p.D_nil hC₀_one]) (cf_inv_nil (br_nil' hy0 _)),
       cyc_elog_mul (cf_inv_nil (br_nil hy0 _)) (by simp [p.D_nil hC₀_one]),
       cyc_elog_inv (br_nil hy0 _),
-      cyc_elog_inv (br_nil' hy0 _)]
-    have hem2 : scale p.t (p.D C₀) = embed (scale p.t (p.D C)) := by
-      simp only [C₀, D, shift, map_sub, embed_smul, embed_scale]
-    have helog_em2 : elog (scale p.t (p.D C₀)) = embed (elog (scale p.t (p.D C))) := by
-      rw [hem2, embed_elog h2]
-    rw [helog_em2, cyc_embed_none]
+      cyc_elog_inv (br_nil' hy0 _),
+      cyc_elog_br_comm (p.shift C₀) y hy0]
     ring
-  -- Terms 3 & 4: 1 + (X_i + y) * trans y C₀ and 1 + (X_i + y) * trans y (shift C₀)
   have hcyc34 (i : Fin q) :
       cyc (elog (1 + (letter (some i) + y) * trans y C₀) -
            elog (1 + (letter (some i) + y) * trans y (p.shift C₀))) W =
-        - cyc (elog (br y C₀)) W + cyc (elog (br y (p.shift C₀))) W := by
+        (cyc (elog (1 + letter (some i) * C₀)) W -
+         cyc (elog (1 + letter (some i) * p.shift C₀)) W) +
+        (- cyc (elog (br y C₀)) W + cyc (elog (br y (p.shift C₀))) W) := by
     rw [cyc_sub, trans_factor hy0, trans_factor hy0,
       cyc_elog_mul (by simp) (cf_inv_nil (br_nil' hy0 C₀)),
       cyc_elog_mul (by simp) (cf_inv_nil (br_nil' hy0 (p.shift C₀))),
       cyc_elog_inv (br_nil' hy0 C₀),
       cyc_elog_inv (br_nil' hy0 (p.shift C₀))]
-    have hem3 : 1 + letter (some i) * C₀ = embed (1 + letter i * C) := by
-      simp only [C₀, map_add, map_one, map_mul, embed_letter]
-    have hem4 : 1 + letter (some i) * p.shift C₀ = embed (1 + letter i * p.shift C) := by
-      simp only [C₀, shift, map_add, map_one, map_mul, embed_letter, embed_smul, embed_scale]
-    have he3 : elog (1 + letter (some i) * C₀) = embed (elog (1 + letter i * C)) := by
-      rw [hem3, embed_elog (h3 i)]
-    have he4 : elog (1 + letter (some i) * p.shift C₀) =
-        embed (elog (1 + letter i * p.shift C)) := by
-      rw [hem4, embed_elog (h4 i)]
-    rw [he3, he4, cyc_embed_none, cyc_embed_none]
     ring
   simp_rw [hcyc34]
-  rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, hcyc1, hcyc2]
+  rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
+    nsmul_eq_mul, hcyc1, hcyc2]
+  ring
+
+theorem sum_cyc_cyclicSeries (hcard : (q : ℝ) * p.t = (1 + p.t) ^ 2)
+    {C : Series (Fin q)} (hc : p.Solves letter C) (u : List (Fin q)) :
+    (∑ i : Fin q, cyc (p.cyclicSeries C) (i :: u)) =
+      p.mult (u.length + 1) * cf C u := by
+  rw [← cyc_expand_none (p.cyclicSeries C) u]
+  set C₀ : Series (Option (Fin q)) := embed C
+  set W : List (Option (Fin q)) := none :: u.map some
+  have h1 : cf (scale p.t⁻¹ (p.D C)) [] = 1 := by simp [p.D_nil hc.one]
+  have h2 : cf (scale p.t (p.D C)) [] = 1 := by simp [p.D_nil hc.one]
+  have h3 (i : Fin q) : cf (1 + letter i * C) [] = 1 := by simp
+  have h4 (i : Fin q) : cf (1 + letter i * p.shift C) [] = 1 := by simp
+  rw [p.cyc_expand_cyclicSeries_trans hc.one hc.one (p.expanded hcard hc) W]
+  have hem1 : elog (scale p.t⁻¹ (p.D C₀)) = embed (elog (scale p.t⁻¹ (p.D C))) := by
+    have : scale p.t⁻¹ (p.D C₀) = embed (scale p.t⁻¹ (p.D C)) := by
+      dsimp only [C₀]; simp only [D, shift, map_sub, embed_smul, embed_scale]
+    rw [this, embed_elog h1]
+  have hem2 : elog (scale p.t (p.D C₀)) = embed (elog (scale p.t (p.D C))) := by
+    have : scale p.t (p.D C₀) = embed (scale p.t (p.D C)) := by
+      dsimp only [C₀]; simp only [D, shift, map_sub, embed_smul, embed_scale]
+    rw [this, embed_elog h2]
+  have hem34 (i : Fin q) :
+      cyc (elog (1 + letter (some i) * C₀)) W -
+        cyc (elog (1 + letter (some i) * p.shift C₀)) W = 0 := by
+    have he3 : elog (1 + letter (some i) * C₀) = embed (elog (1 + letter i * C)) := by
+      have : 1 + letter (some i) * C₀ = embed (1 + letter i * C) := by
+        dsimp only [C₀]; simp only [map_add, map_one, map_mul, embed_letter]
+      rw [this, embed_elog (h3 i)]
+    have he4 : elog (1 + letter (some i) * p.shift C₀) =
+        embed (elog (1 + letter i * p.shift C)) := by
+      have : 1 + letter (some i) * p.shift C₀ = embed (1 + letter i * p.shift C) := by
+        dsimp only [C₀]
+        simp only [shift, map_add, map_one, map_mul, embed_letter, embed_smul, embed_scale]
+      rw [this, embed_elog (h4 i)]
+    rw [he3, he4, cyc_embed_none _ u, cyc_embed_none _ u, sub_self]
+  rw [Finset.sum_eq_zero fun i _ => hem34 i, hem1, hem2,
+    cyc_embed_none _ u, cyc_embed_none _ u]
   have hb_em : p.back C₀ = embed (p.back C) := by
-    simp only [C₀, back, embed_smul, embed_scale]
+    dsimp only [C₀]; simp only [back, embed_smul, embed_scale]
   have hs1_em : p.shift C₀ = embed (p.shift C) := by
-    simp only [C₀, shift, embed_smul, embed_scale]
+    dsimp only [C₀]; simp only [shift, embed_smul, embed_scale]
   have hs2_em : p.shift (p.shift C₀) = embed (p.shift (p.shift C)) := by
-    simp only [C₀, shift, embed_smul, embed_scale]
-  rw [cyc_elog_br_comm (p.back C₀) y hy0,
-      cyc_elog_br_comm (p.shift C₀) y hy0,
-      hs2_em, hs1_em, hb_em]
-  dsimp only [C₀, W, y]
+    dsimp only [C₀]; simp only [shift, embed_smul, embed_scale]
+  rw [hs2_em, hs1_em, hb_em]
+  dsimp only [W]
   rw [cyc_elog_br_left (p.back C) u,
       cyc_elog_br_left C u,
       cyc_elog_br_left (p.shift C) u,
