@@ -10,6 +10,9 @@ public import TruthMines.Core.NumberTheory.Analytic.PrimeExponentialSum.Vinograd
 The maximal primitive-character mean is estimated using the exact Vaughan identity,
 Pólya–Vinogradov, Chebyshev, and a maximal bilinear large sieve. The cutoff choice balances
 all three conductor ranges and gives the classical exponent (5/6) and fifth logarithmic power.
+
+Reference: R. C. Vaughan, lecture notes on the Bombieri–Vinogradov theorem, p. 5 and
+pp. 20–22 (https://personal.science.psu.edu/rcv4/Bombieri.pdf).
 -/
 @[expose] public section
 
@@ -444,14 +447,14 @@ private theorem norm_short_moebius_le {q Q X : ℕ} [NeZero q]
     (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) (hq : 1<q)
     (hqQ : q≤Q) (hqX : q≤X) (u y : ℕ) (hy : y≤X) :
     ‖shortLinear χ u y (fun n=> (μ n:ℂ)) (fun n=> (Real.log n:ℂ))‖ ≤
-      24*u*Real.sqrt Q*(1+Real.log X)^2 := by
+      12*u*Real.sqrt Q*(1+Real.log X)^2 := by
   let L := 1+Real.log X
   have hL : 1≤L := by dsimp [L]; have := Real.log_natCast_nonneg X; linarith
   have hlogq : 1+Real.log q≤L := by dsimp [L]; linarith [log_nat_le hqX]
   have h := norm_filtered_short_le u y
     (fun m => (μ m:ℂ)*χ (m:ZMod q)*
       ∑ n ∈ Ioc 0 (y/m), (Real.log n:ℂ)*χ (n:ZMod q))
-    (B:=24*Real.sqrt Q*L^2) (by positivity) ?_
+    (B:=12*Real.sqrt Q*L^2) (by positivity) ?_
   · simpa [shortLinear,L,mul_assoc,mul_comm,mul_left_comm] using h
   · intro m hm
     have hmμ : ‖(μ m:ℂ)‖≤1 := by
@@ -461,10 +464,10 @@ private theorem norm_short_moebius_le {q Q X : ℕ} [NeZero q]
     have hlog : Real.log (y/m : ℕ)≤L := by dsimp [L]; linarith [log_nat_le ((Nat.div_le_self y m).trans hy)]
     rw [norm_mul,norm_mul]
     calc
-      _ ≤ 1*1*(24*Real.sqrt q*(1+Real.log q)*Real.log (y/m:ℕ)) := by
+      _ ≤ 1*1*(12*Real.sqrt q*(1+Real.log q)*Real.log (y/m:ℕ)) := by
         exact mul_le_mul (mul_le_mul hmμ (χ.norm_le_one _) (norm_nonneg _) (by norm_num)) hp
           (norm_nonneg _) (by norm_num)
-      _ ≤ 24*Real.sqrt Q*L*L := by
+      _ ≤ 12*Real.sqrt Q*L*L := by
         simp only [one_mul]
         gcongr
       _ = _ := by ring
@@ -578,13 +581,13 @@ private theorem small_Q_mean_le (Q X : ℕ) (hQ : 1≤Q) (hX : 2≤X)
       (C:=4) (by norm_num)
       (fun M hM hMX=>typeII_energy u X M (X/M) (hu.trans hM)
         (hMX.trans (Nat.div_le_self _ _)) (Nat.div_le_self _ _))
-  let K : ℝ := u*L+36*u*Real.sqrt Q*L^2
+  let K : ℝ := u*L+24*u*Real.sqrt Q*L^2
   have hK : 0≤K := by dsimp [K]; positivity
-  have hKQ : K*(Q:ℝ)^2≤X*L+36*Q*(X:ℝ)^(5/6:ℝ)*L^2 := by
+  have hKQ : K*(Q:ℝ)^2≤X*L+24*Q*(X:ℝ)^(5/6:ℝ)*L^2 := by
     have huQ' : (Q:ℝ)^2*u≤X := by exact_mod_cast huQ
     calc
-      _ = ((Q:ℝ)^2*u)*L+36*((Q:ℝ)^2*Real.sqrt Q*u)*L^2 := by dsimp [K]; ring
-      _ ≤ X*L+36*((Q:ℝ)*(X:ℝ)^(5/6:ℝ))*L^2 := by
+      _ = ((Q:ℝ)^2*u)*L+24*((Q:ℝ)^2*Real.sqrt Q*u)*L^2 := by dsimp [K]; ring
+      _ ≤ X*L+24*((Q:ℝ)*(X:ℝ)^(5/6:ℝ))*L^2 := by
         exact add_le_add (mul_le_mul_of_nonneg_right huQ' (by linarith))
           (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hpv (by norm_num)) (sq_nonneg _))
       _ = _ := by ring
@@ -611,9 +614,9 @@ private theorem small_Q_mean_le (Q X : ℕ) (hQ : 1≤Q) (hX : 2≤X)
         _ ≤ ‖I+J-H‖+‖V‖+‖W‖ := by gcongr; exact norm_sub_le _ _
         _ ≤ ‖I+J‖+‖H‖+‖V‖+‖W‖ := by gcongr; exact norm_sub_le _ _
         _ ≤ ‖I‖+‖J‖+‖H‖+‖V‖+‖W‖ := by gcongr; exact norm_add_le _ _
-        _ ≤ u*L+24*u*Real.sqrt Q*L^2+12*u*Real.sqrt Q*L^2+F q χ+G q χ := by
+        _ ≤ u*L+12*u*Real.sqrt Q*L^2+12*u*Real.sqrt Q*L^2+F q χ+G q χ := by
           have eI : ‖I‖≤u*L := hi
-          have eJ : ‖J‖≤24*u*Real.sqrt Q*L^2 := h1
+          have eJ : ‖J‖≤12*u*Real.sqrt Q*L^2 := h1
           have eH : ‖H‖≤12*u*Real.sqrt Q*L^2 := h2
           change _ ≤ _ + ‖V‖ + ‖W‖
           gcongr
@@ -635,13 +638,13 @@ private theorem small_Q_mean_le (Q X : ℕ) (hQ : 1≤Q) (hX : 2≤X)
       have hp := primitive_one_term_le Q hQ (c := (X:ℝ)*L) (by positivity)
       have hk := primitive_constant_le Q hK
       gcongr
-    _ ≤ X*L+(X*L+36*Q*(X:ℝ)^(5/6:ℝ)*L^2)+32*1*L^5*(6*S)+32*4*L^5*(6*S) := by gcongr
-    _ = 2*X*L+36*Q*(X:ℝ)^(5/6:ℝ)*L^2+960*S*L^5 := by ring
-    _ ≤ 2*S*L^5+36*S*L^5+960*S*L^5 := by
+    _ ≤ X*L+(X*L+24*Q*(X:ℝ)^(5/6:ℝ)*L^2)+32*1*L^5*(6*S)+32*4*L^5*(6*S) := by gcongr
+    _ = 2*X*L+24*Q*(X:ℝ)^(5/6:ℝ)*L^2+960*S*L^5 := by ring
+    _ ≤ 2*S*L^5+24*S*L^5+960*S*L^5 := by
       have e1 : 2*(X:ℝ)*L≤2*S*L^5 := by gcongr
-      have e2 : 36*Q*(X:ℝ)^(5/6:ℝ)*L^2≤36*S*L^5 := by
+      have e2 : 24*Q*(X:ℝ)^(5/6:ℝ)*L^2≤24*S*L^5 := by
         calc
-          _ = 36*((Q:ℝ)*(X:ℝ)^(5/6:ℝ))*L^2 := by ring
+          _ = 24*((Q:ℝ)*(X:ℝ)^(5/6:ℝ))*L^2 := by ring
           _ ≤ _ := by gcongr
       linarith
     _ ≤ 1200*L^5*S := by nlinarith [mul_nonneg hS (pow_nonneg hL0 5)]

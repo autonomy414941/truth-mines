@@ -22,11 +22,15 @@ private def selectedRows (D E : ℕ) (k : ℕ → ℕ) (p : ℕ × ℕ) : Finset
 
 private theorem selectedRows_convex {D E : ℕ} {k : ℕ → ℕ}
     (ha : AntitoneOn k (Ioc 0 (2^D) : Set ℕ)) (p : ℕ × ℕ) :
-    intervalConvex (selectedRows D E k p) := by
-  intro a b x ha' hb' hax hxb
+    Set.OrdConnected (selectedRows D E k p : Set ℕ) := by
+  constructor
+  intro a ha' b hb' x hx
+  obtain ⟨hax,hxb⟩ := hx
   obtain ⟨haGrid,haBlock⟩ := mem_filter.mp ha'
   obtain ⟨hbGrid,hbBlock⟩ := mem_filter.mp hb'
-  have hxGrid := intervalConvex_Ioc 0 (2^D) haGrid hbGrid hax hxb
+  have hxGrid : x ∈ Ioc 0 (2^D) := by
+    have hg : Set.OrdConnected ((Ioc 0 (2^D) : Finset ℕ) : Set ℕ) := by rw [coe_Ioc]; exact Set.ordConnected_Ioc
+    exact hg.out haGrid hbGrid ⟨hax,hxb⟩
   have hka := ha haGrid hxGrid hax
   have hkb := ha hxGrid hbGrid hxb
   obtain ⟨hpi,_,hu⟩ := mem_maximalDyadic_prefix.mp haBlock

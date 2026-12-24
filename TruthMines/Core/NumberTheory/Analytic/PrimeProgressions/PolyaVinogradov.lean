@@ -1,8 +1,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.Analytic.LargeSieve.Multiplicative
-public import TruthMines.Core.NumberTheory.Analytic.PrimeExponentialSum.ReciprocalSums
-import Mathlib.Algebra.BigOperators.Module
+public import TruthMines.Core.NumberTheory.Analytic.PrimeExponentialSum.Bilinear
 
 /-!
 # Pólya–Vinogradov inequality
@@ -140,55 +139,15 @@ theorem norm_primitive_character_interval_le {q : ℕ} [NeZero q]
     _ = Real.sqrt q * (12 * Real.sqrt q * (1 + Real.log q)) := by ring
 
 
-private theorem log_differences_sum (B : ℕ) :
-    ∑ i ∈ range B, (Real.log (i + 2 : ℕ) - Real.log (i + 1 : ℕ)) =
-      Real.log (B + 1 : ℕ) := by
-  induction B with
-  | zero => simp
-  | succ B ih =>
-    rw [sum_range_succ, ih]
-    ring
-
-/-- Log-weighted character sums, as used in Vaughan's identity. -/
+/-- Log-weighted character sums by the common Abel summation estimate. -/
 theorem norm_primitive_character_log_sum_le {q : ℕ} [NeZero q]
     (χ : DirichletCharacter ℂ q) (hχ : χ.IsPrimitive) (hq : 1 < q) (B : ℕ) :
     ‖∑ n ∈ Ioc 0 B, (Real.log n : ℂ) * χ (n : ZMod q)‖ ≤
-      24 * Real.sqrt q * (1 + Real.log q) * Real.log B := by
-  classical
-  by_cases hB : B = 0
-  · simp [hB]
-  let P := 12 * Real.sqrt q * (1 + Real.log q)
-  have hprefix (t : ℕ) :
-      ‖∑ i ∈ range t, χ ((i+1 : ℕ) : ZMod q)‖ ≤ P := by
-    rw [range_eq_Ico, sum_Ico_add' (fun i : ℕ => χ (i : ZMod q)) 0 t 1,
-      Ico_add_one_add_one_eq_Ioc]
-    exact norm_primitive_character_interval_le χ hχ hq 0 t
-  have hparts := sum_range_by_parts
-    (fun i : ℕ => (Real.log (i + 1 : ℕ) : ℂ))
-    (fun i : ℕ => χ ((i + 1 : ℕ) : ZMod q)) B
-  simp only [smul_eq_mul, show B - 1 + 1 = B by omega] at hparts
-  rw [← Ico_add_one_add_one_eq_Ioc,
-    ← sum_Ico_add' (fun n : ℕ => (Real.log n : ℂ) * χ (n : ZMod q)) 0 B 1,
-    ← range_eq_Ico, hparts]
-  have hlog : 0 ≤ Real.log B := Real.log_natCast_nonneg B
+      12 * Real.sqrt q * (1 + Real.log q) * Real.log B := by
   calc
-    _ ≤ ‖(Real.log B : ℂ) * ∑ i ∈ range B, χ ((i+1 : ℕ) : ZMod q)‖ +
-          ‖∑ i ∈ range (B-1), ((Real.log (i+1+1 : ℕ) : ℂ) -
-            (Real.log (i+1 : ℕ) : ℂ)) * ∑ j ∈ range (i+1), χ ((j+1 : ℕ) : ZMod q)‖ := by
-      exact norm_sub_le _ _
-    _ ≤ Real.log B * P +
-          ∑ i ∈ range (B-1), (Real.log (i+2 : ℕ) - Real.log (i+1 : ℕ)) * P := by
-      apply add_le_add
-      · rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hlog]
-        exact mul_le_mul_of_nonneg_left (hprefix B) hlog
-      · refine (norm_sum_le _ _).trans (sum_le_sum fun i _ => ?_)
-        have hd : 0 ≤ Real.log (i+2 : ℕ) - Real.log (i+1 : ℕ) :=
-          sub_nonneg.mpr (Real.log_le_log (by positivity) (by exact_mod_cast (show i+1 ≤ i+2 by omega)))
-        rw [norm_mul, ← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hd]
-        exact mul_le_mul_of_nonneg_left (hprefix (i+1)) hd
-    _ = _ := by
-      rw [← sum_mul, log_differences_sum, show B-1+1=B by omega]
-      dsimp [P]
-      ring
+    _ ≤ Real.log B * (12 * Real.sqrt q * (1 + Real.log q)) :=
+      norm_sum_log_mul_le (fun n => χ (n : ZMod q)) B
+        (fun A => norm_primitive_character_interval_le χ hχ hq A B)
+    _ = _ := by ring
 
 end TruthMines.Core.NumberTheory.Analytic

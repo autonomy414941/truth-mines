@@ -4,6 +4,7 @@ public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 public import Mathlib.Data.Nat.Log
 public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Order.Interval.Set.OrdConnected
 public import Mathlib.Data.Finset.Max
 public import Mathlib.Analysis.Complex.Basic
 
@@ -34,10 +35,6 @@ def dyadicParent (p : ℕ × ℕ) : ℕ × ℕ := (p.1+1,p.2/2)
 def maximalDyadic (D : ℕ) (J : Finset ℕ) : Finset (ℕ × ℕ) :=
   (dyadicIndices D).filter (fun p => dyadicBlock p ⊆ J ∧
     (p.1 = D ∨ ¬ dyadicBlock (dyadicParent p) ⊆ J))
-
-/-- Finite order convexity, including the empty interval. -/
-def intervalConvex (J : Finset ℕ) : Prop :=
-  ∀ ⦃a b x : ℕ⦄, a ∈ J → b ∈ J → a ≤ x → x ≤ b → x ∈ J
 
 private theorem pow_mul_split {s r : ℕ} (h : r ≤ s) :
     (2:ℕ)^r * 2^(s-r) = 2^s := by rw [← pow_add,Nat.add_sub_of_le h]
@@ -194,7 +191,7 @@ private theorem parent_odd {r i : ℕ} (hi : i % 2 = 1) :
       _ = _ := by rw [h2]
 
 private theorem maximal_parity_unique_aux {D r i j : ℕ} {J : Finset ℕ}
-    (hc : intervalConvex J) (hi : (r,i) ∈ maximalDyadic D J)
+    (hc : Set.OrdConnected (J : Set ℕ)) (hi : (r,i) ∈ maximalDyadic D J)
     (hj : (r,j) ∈ maximalDyadic D J) (hij : i < j) (hpar : i%2=j%2) : False := by
   obtain ⟨hii,his,him⟩ := mem_maximalDyadic.mp hi
   obtain ⟨hji,hjs,hjm⟩ := mem_maximalDyadic.mp hj
@@ -220,7 +217,7 @@ private theorem maximal_parity_unique_aux {D r i j : ℕ} {J : Finset ℕ}
       rw [parent_even hpar0]
       intro y hy'
       obtain ⟨ha,hb⟩ := mem_Ioc.mp hy'
-      exact hc hx hy (by omega) (hb.trans (Nat.mul_le_mul_right _ (by omega)))
+      exact hc.out hx hy ⟨by omega,hb.trans (Nat.mul_le_mul_right _ (by omega))⟩
     exact him.elim (fun h => by omega) (fun h => h hsub)
   · have hpar1 : j%2=1 := by omega
     have hsub : dyadicBlock (dyadicParent (r,j)) ⊆ J := by
@@ -228,11 +225,11 @@ private theorem maximal_parity_unique_aux {D r i j : ℕ} {J : Finset ℕ}
       intro y hy'
       obtain ⟨ha,hb⟩ := mem_Ioc.mp hy'
       have hm : i*2^r ≤ (j-1)*2^r := Nat.mul_le_mul_right _ (by omega)
-      exact hc hx hy (by omega) hb
+      exact hc.out hx hy ⟨by omega,hb⟩
     exact hjm.elim (fun h => by omega) (fun h => h hsub)
 
 private theorem maximal_parity_unique {D : ℕ} {J : Finset ℕ}
-    (hc : intervalConvex J) {p q : ℕ × ℕ} (hp : p ∈ maximalDyadic D J)
+    (hc : Set.OrdConnected (J : Set ℕ)) {p q : ℕ × ℕ} (hp : p ∈ maximalDyadic D J)
     (hq : q ∈ maximalDyadic D J) (hr : p.1=q.1) (hpar : p.2%2=q.2%2) : p=q := by
   rcases p with ⟨r,i⟩
   rcases q with ⟨s,j⟩
@@ -245,7 +242,7 @@ private theorem maximal_parity_unique {D : ℕ} {J : Finset ℕ}
     rfl
   · exact (maximal_parity_unique_aux hc hq hp h hpar.symm).elim
 
-theorem maximalDyadic_card_le {D : ℕ} {J : Finset ℕ} (hc : intervalConvex J) :
+theorem maximalDyadic_card_le {D : ℕ} {J : Finset ℕ} (hc : Set.OrdConnected (J : Set ℕ)) :
     (maximalDyadic D J).card ≤ 2*(D+1) := by
   have h := card_le_card_of_injOn (s := maximalDyadic D J)
     (t := range (D+1) ×ˢ range 2) (fun p => (p.1,p.2%2))
@@ -257,10 +254,6 @@ theorem maximalDyadic_card_le {D : ℕ} {J : Finset ℕ} (hc : intervalConvex J)
       change (p.1,p.2%2) = (q.1,q.2%2) at he
       exact maximal_parity_unique hc hp hq (Prod.mk.inj he).1 (Prod.mk.inj he).2)
   simpa [card_product, mul_comm] using h
-
-theorem intervalConvex_Ioc (a b : ℕ) : intervalConvex (Ioc a b) := by
-  intro i j x hi hj hx hy
-  exact mem_Ioc.mpr ⟨(mem_Ioc.mp hi).1.trans_le hx,hy.trans (mem_Ioc.mp hj).2⟩
 
 /-- Precisely the threshold test for a maximal block in a prefix. -/
 theorem mem_maximalDyadic_prefix {D k : ℕ} {p : ℕ × ℕ} :
@@ -301,7 +294,7 @@ private theorem maximal_prefix_even {D k : ℕ} {p : ℕ × ℕ}
 theorem maximalDyadic_prefix_unique {D k : ℕ} {p q : ℕ × ℕ}
     (hp : p ∈ maximalDyadic D (Ioc 0 k)) (hq : q ∈ maximalDyadic D (Ioc 0 k))
     (hr : p.1=q.1) : p=q :=
-  maximal_parity_unique (intervalConvex_Ioc 0 k) hp hq hr
+  maximal_parity_unique (by rw [coe_Ioc]; exact Set.ordConnected_Ioc) hp hq hr
     ((maximal_prefix_even hp).trans (maximal_prefix_even hq).symm)
 
 
@@ -351,7 +344,7 @@ theorem dyadicSquare_nonneg (D : ℕ) (a : ℕ → ℂ) : 0 ≤ dyadicSquare D a
   exact sum_nonneg fun _ _ => sq_nonneg _
 
 private theorem norm_interval_sum_sq_le {D : ℕ} {J : Finset ℕ}
-    (hJ : J ⊆ Ioc 0 (2^D)) (hc : intervalConvex J) (a : ℕ → ℂ) :
+    (hJ : J ⊆ Ioc 0 (2^D)) (hc : Set.OrdConnected (J : Set ℕ)) (a : ℕ → ℂ) :
     ‖∑ n ∈ J, a n‖^2 ≤ (2*(D+1):ℝ) *
       ∑ p ∈ maximalDyadic D J, ‖∑ n ∈ dyadicBlock p, a n‖^2 := by
   classical
@@ -374,7 +367,7 @@ private theorem norm_interval_sum_sq_le {D : ℕ} {J : Finset ℕ}
 theorem interval_family_sq_le {ι : Type*} (S : Finset ι) (J : ι → Finset ℕ)
     (D : ℕ) (a : ℕ → ℂ)
     (hJ : ∀ i ∈ S, J i ⊆ Ioc 0 (2^D))
-    (hc : ∀ i ∈ S, intervalConvex (J i))
+    (hc : ∀ i ∈ S, Set.OrdConnected (J i : Set ℕ))
     (hd : (S : Set ι).PairwiseDisjoint J) :
     ∑ i ∈ S, ‖∑ n ∈ J i, a n‖^2 ≤ (2*(D+1):ℝ)*dyadicSquare D a := by
   classical
