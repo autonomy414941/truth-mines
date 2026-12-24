@@ -100,7 +100,9 @@ theorem normalizedPower_eq_decalage (n : ℕ) :
     coefficientJetTower_eq_decalage]
   exact (Ext.postcomp (Ext.mk₀ p) M (add_zero n)).map_zsmul _ _
 
-private theorem diagonalSign_times_linear (n : ℕ) :
+/-- The sign of the bar-cone normalization times one minus per degree
+is the sign from reversing the order of the shifted boundaries. -/
+theorem diagonalSign_times_linear (n : ℕ) :
     (jetSign n : ℤ) * (-1)^n = (-1)^n.choose 2 := by
   have ht : n*(n+1)/2 = n+n.choose 2 := by
     calc n*(n+1)/2 = (n+1).choose 2 := by simp [Nat.choose_two_right, Nat.mul_comm]
