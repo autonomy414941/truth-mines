@@ -47,3 +47,6 @@ The compact-vector averaging is expressed separately from the analytic
 kernel. Full global Whittaker unfolding (§4.5), Euler products, general
 archimedean twists, the strong multiplicity-one theorem and converse
 theorems are not consequences of this package alone.
+
+The integrated numerator and initial height estimates are adapted from the
+[MIT-licensed formalization](https://github.com/autonomy414941/truth-mines/blob/3c6fb717cd2b2e3564ee78ec2c31c21de7f97818/TruthMines/Core/NumberTheory/Automorphic/Global/RankinSelberg.lean).
