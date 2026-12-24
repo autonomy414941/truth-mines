@@ -588,7 +588,7 @@ theorem actual_first_axis_trace {F : ScalarFamily} (h : ReflectedOSTimeData F)
     (hg.comp L.differentiable.differentiableOn hL)
     (fun x hx => hReal (x 0) hx)
     (z := fun _ => c)
-    (fun a _ => by simpa [D,physicalVertical,Complex.mul_re] using hc)
+    (fun a _ => by simpa [D,physicalVertical,rayCutoff,realVectorCutoff,Complex.mul_re] using hc)
   exact eq
 
 set_option maxHeartbeats 600000 in

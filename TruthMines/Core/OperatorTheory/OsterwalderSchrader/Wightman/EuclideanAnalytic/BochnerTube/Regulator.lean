@@ -16,7 +16,7 @@ open TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.TimeTube
 namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.BochnerTube
 
 def physicalVertical {d : ℕ} (z : Fin d → ℂ) (t : ℂ) : Fin d → ℂ :=
-  (fun i => ((z i).re:ℂ)) + t • fun i => ((z i).im:ℂ)
+  rayCutoff (realVectorCutoff (fun i => (z i).re)) (fun i => (z i).im) t
 
 private theorem vertical_analytic {d : ℕ} (z : Fin d → ℂ) (t : ℂ) :
     AnalyticAt ℂ (physicalVertical z) t := by
@@ -27,13 +27,13 @@ private theorem vertical_analytic {d : ℕ} (z : Fin d → ℂ) (t : ℂ) :
 private theorem vertical_real {d : ℕ} (z : Fin d → ℂ) (t : ℝ) :
     physicalVertical z (t:ℂ) = realVectorCutoff (fun i => (z i).re + t*(z i).im) := by
   funext i
-  simp [physicalVertical,realVectorCutoff]
+  simp [physicalVertical,rayCutoff,realVectorCutoff]
 
 @[simp] private theorem vertical_I {d : ℕ} (z : Fin d → ℂ) : physicalVertical z I = z := by
   funext i
   apply Complex.ext
-  · simp [physicalVertical,Complex.mul_re]
-  · simp [physicalVertical,Complex.mul_im,mul_comm]
+  · simp [physicalVertical,rayCutoff,realVectorCutoff,Complex.mul_re]
+  · simp [physicalVertical,rayCutoff,realVectorCutoff,Complex.mul_im,mul_comm]
 
 /-- An angular chart need not itself be convex in physical coordinates.
 A single contained path shrinking every imaginary coordinate together
@@ -131,14 +131,20 @@ theorem addCommonRealGap_analytic {d : ℕ} (a : ℝ) (z : Fin d → ℂ) :
 theorem addCommonRealGap_continuous {d : ℕ} (a : ℝ) :
     Continuous (addCommonRealGap (d := d) a) := continuous_id.add continuous_const
 
+private theorem addCommonRealGap_eq_rayCutoff {d : ℕ} (a : ℝ) (z : Fin d→ℂ) :
+    addCommonRealGap a z=rayCutoff z (fun _ => 1) (a:ℂ) := by
+  funext i
+  simp [addCommonRealGap,rayCutoff]
+
 private theorem addCommonRealGap_inv {d : ℕ} (a : ℝ) (z : Fin d → ℂ) :
     addCommonRealGap a (addCommonRealGap (-a) z) = z := by
-  funext i
-  simp [addCommonRealGap]
+  rw [addCommonRealGap_eq_rayCutoff,addCommonRealGap_eq_rayCutoff]
+  rw [rayCutoff_add]
+  simp only [Complex.ofReal_neg,neg_add_cancel,rayCutoff_zero]
 
 private theorem vertical_positive_re {d : ℕ} (z : Fin d → ℂ) (t : ℝ) (i : Fin d)
     (hz : 0 < (z i).re) : 0 < (physicalVertical z ((t:ℂ)*I) i).re := by
-  simpa [physicalVertical,Complex.mul_re,Complex.mul_im] using hz
+  simpa [physicalVertical,rayCutoff,realVectorCutoff,Complex.mul_re,Complex.mul_im] using hz
 
 
 private theorem rightArgumentDomain_vertical {k : ℕ} {A : Set (Fin k → ℝ)}
@@ -149,9 +155,9 @@ private theorem rightArgumentDomain_vertical {k : ℕ} {A : Set (Fin k → ℝ)}
   refine ⟨hp,hSolid _ hz.2 _ ?_⟩
   intro i
   have hre : (physicalVertical z ((t:ℂ)*I) i).re = (z i).re := by
-    simp [physicalVertical,Complex.mul_re,Complex.mul_im]
+    simp [physicalVertical,rayCutoff,realVectorCutoff,Complex.mul_re,Complex.mul_im]
   have him : (physicalVertical z ((t:ℂ)*I) i).im = t*(z i).im := by
-    simp [physicalVertical,Complex.mul_re,Complex.mul_im]
+    simp [physicalVertical,rayCutoff,realVectorCutoff,Complex.mul_re,Complex.mul_im]
   rw [← arctan_slope (hp i),← arctan_slope (hz.1 i),abs_arctan_eq,abs_arctan_eq,hre,him,
     mul_div_assoc,abs_mul,abs_of_nonneg ht.1]
   exact Real.arctan_mono (mul_le_of_le_one_left (abs_nonneg _) ht.2)
@@ -165,7 +171,7 @@ private theorem physical_vertical_add_common {d : ℕ} (z : Fin d→ℂ) (a t : 
     addCommonRealGap a (physicalVertical z ((t:ℂ)*I)) =
       physicalVertical (addCommonRealGap a z) ((t:ℂ)*I) := by
   funext i
-  simp only [addCommonRealGap,physicalVertical,realVectorCutoff,Pi.add_apply,Pi.smul_apply,smul_eq_mul,
+  simp only [addCommonRealGap,physicalVertical,rayCutoff,realVectorCutoff,Pi.add_apply,Pi.smul_apply,smul_eq_mul,
     Complex.add_re,Complex.ofReal_re,Complex.add_im,Complex.ofReal_im,add_zero,Complex.ofReal_add]
   ring
 
@@ -361,7 +367,7 @@ private theorem firstAngleBase_solid (k : ℕ) : ∀ x ∈ firstAngleBase k,
 
 theorem realVectorCutoff_firstAngularDomain {k : ℕ} (t : Fin k→ℝ)
     (ht : ∀ i,0<t i) : realVectorCutoff t ∈ firstAngularDomain k := by
-  refine ⟨ht,?_⟩
+  refine ⟨realVectorCutoff_mem ht,?_⟩
   change ∑ i, |(realVectorCutoff t i).arg| < Real.pi/2
   have he (i : Fin k) : (realVectorCutoff t i).arg=0 := Complex.arg_ofReal_of_nonneg (ht i).le
   simp only [he,abs_zero,Finset.sum_const_zero]
@@ -412,8 +418,8 @@ theorem first_OS_stage_from_normalized_axes {k : ℕ} (hk : 0<k) {P : Type*}
       ContinuousOn (fun w : P×(Fin k→ℂ) => V w.1 w.2) ((univ : Set P) ×ˢ rightArgumentDomain U) ∧
       (∀ p x,V p (fun i => ((Real.exp (x i):ℝ):ℂ))=g e p x) ∧
       ∀ p z,z∈rightArgumentDomain U→‖V p z‖≤C := by
-    obtain ⟨V,hV,hJ,hE,hB,_⟩ := actual_first_physical_center_envelope hk
-      (by positivity : 0 < Real.pi/2) le_rfl (A e) (g e) (hReal e he)
+    obtain ⟨V,hV,hJ,hE,hB⟩ := actual_first_physical_center_envelope hk
+      (by positivity : 0 < Real.pi/2) (A e) (g e) (hReal e he)
       (hIgnore e he) (hA e he) (hCont e he) (hG e he) hC (hNorm e he)
     exact ⟨V,hV,hJ,hE,hB⟩
   choose W hWa hWj hWr hWb using fun e : {e : ℝ // 0<e} => hV e.1 e.2

@@ -3,7 +3,7 @@ module
 public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.BochnerTube.ConvexExtension
 public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.TimeTube.Regulator
 
-/-! Exact degenerate and overlapping physical logarithmic angular envelopes for the OS II continuation. -/
+/-! Exact degenerate physical logarithmic angular envelope for the first OS II continuation. -/
 
 @[expose] public section
 set_option autoImplicit false
@@ -37,16 +37,6 @@ private theorem physicalLog_analytic {d : ℕ} {z : Fin d → ℂ}
     exact hlog.comp (Q.analyticAt z)
   have h : AnalyticAt ℂ (fun w : Fin d → ℂ => fun i => Complex.log (w i)) z := AnalyticAt.pi hcoord
   exact (J.analyticAt _).comp h
-
-private theorem physicalExp_log {d : ℕ} {z : Fin d → ℂ}
-    (hz : ∀ i, 0 < (z i).re) : physicalExp (physicalLog z) = z := by
-  funext i
-  change Complex.exp (Complex.log (z i)) = z i
-  apply Complex.exp_log
-  intro hn
-  have h := hz i
-  rw [hn,Complex.zero_re] at h
-  exact (lt_irrefl _ h)
 
 private theorem physical_log_realExp {d : ℕ} (x : RealLog d) :
     physicalLog (physicalExp (ofRealLog x)) = ofRealLog x := by
@@ -234,13 +224,6 @@ namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanA
 open Set Filter Complex
 open scoped Topology
 
-private theorem physicalLog_exp_in_angle_strip {d : ℕ} {w : ComplexLog d}
-    (h : ∀ i,|(w i).im|<Real.pi/2) : physicalLog (physicalExp w)=w := by
-  ext i
-  change Complex.log (Complex.exp (w i))=w i
-  have e := abs_lt.mp (h i)
-  exact Complex.log_exp (by linarith [e.1,Real.pi_pos]) (by linarith [e.2,Real.pi_pos])
-
 private theorem physicalExp_real_at {d : ℕ} (w : RealLog d) :
     physicalExp (ofRealLog w) = fun i => ((Real.exp (w i):ℝ):ℂ) := by
   funext i
@@ -365,120 +348,11 @@ namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanA
 open Set Filter Complex
 open scoped Topology BigOperators
 
-/-- The affine complex line in which exactly one physical log gap varies. -/
-def axisComplexPoint {d : ℕ} (i : Fin d) (x : RealLog d) (z : ℂ) : ComplexLog d :=
-  ofRealLog x+(z-(x i:ℂ)) • ofRealLog (PiLp.single 2 i 1)
-
-private theorem axisComplexPoint_at {d : ℕ} (i : Fin d) (x : RealLog d) (z : ℂ) :
-    axisComplexPoint i x z i=z := by
-  simp [axisComplexPoint,ofRealLog]
-
-private theorem axisComplexPoint_else {d : ℕ} {i j : Fin d} (hj : j≠i)
-    (x : RealLog d) (z : ℂ) : axisComplexPoint i x z j=(x j:ℂ) := by
-  simp [axisComplexPoint,ofRealLog,hj]
-
-/-- For all positive arities, the degenerate coordinate-strip theorem
-includes agreement with each original one-variable analytic continuation
-on its whole strip, not merely a common real trace. -/
-theorem actual_first_center_envelope_exact {d : ℕ} (hd : 0<d) {P : Type*}
-    [TopologicalSpace P] [FirstCountableTopology P]
-    {θ : ℝ} (hθ : 0<θ)
-    (A : Fin d→P→RealLog d→ℂ→ℂ) (g : P→RealLog d→ℂ)
-    (hReal : ∀ i p x, A i p x (x i:ℂ)=g p x)
-    (hIgnore : ∀ i p x y z,(∀ j : Fin d,j≠i → x j=y j) → A i p x z=A i p y z)
-    (hG : ∀ i p x,DifferentiableOn ℂ (A i p x) {z | |z.im|<θ})
-    (hC : ∀ (i : Fin d) (p : P) (s : ℝ), |s|<θ →
-      Continuous (fun x : RealLog d => A i p x ((x i:ℂ)+(s:ℂ)*I)))
-    (hParam : ∀ x : RealLog d, Continuous (fun p => g p x))
-    {M : ℝ} (hM : 0≤M)
-    (hB : ∀ i p x z, |z.im|<θ → ‖A i p x z‖≤M) :
-    ∃ F : P→ComplexLog d→ℂ,
-      (∀ p,AnalyticOnNhd ℂ (F p) (logTube (openAxisLogSeed θ d))) ∧
-      (∀ p x,F p (ofRealLog x)=g p x) ∧
-      (∀ p z,z∈logTube (openAxisLogSeed θ d) → ‖F p z‖≤M) ∧
-      ContinuousOn (fun w : P×ComplexLog d => F w.1 w.2)
-        ((univ : Set P) ×ˢ logTube (openAxisLogSeed θ d)) ∧
-      ∀ p i x z, |z.im|<θ → F p (axisComplexPoint i x z)=A i p x z := by
-  have hO : (0:RealLog d)∈interior (convexHull ℝ (openAxisLogSeed θ d)) := by
-    obtain ⟨h,hOpen⟩ := openAxisLog_hull_exact hd hθ
-    rw [h,hOpen.interior_eq]
-    simpa using hθ
-  obtain ⟨F,hA,hE,hN,hJ⟩ := first_center_from_seed hd hθ
-    hO A g hReal hIgnore hG hC hParam hM hθ.le
-    (fun y hy => openAxisLog_bound hy) hB
-  refine ⟨F,hA,hE,hN,hJ,?_⟩
-  intro p i x z hz
-  let D : Set ℂ := {z | |z.im|<θ}
-  have hD : IsOpen D := isOpen_lt Complex.continuous_im.abs continuous_const
-  have hCv : Convex ℝ D := by
-    have he : D = Complex.imCLM ⁻¹' Ioo (-θ) θ := by
-      ext w
-      change |w.im|<θ ↔ -θ<w.im ∧ w.im<θ
-      exact abs_lt
-    rw [he]
-    exact (convex_Ioo (𝕜:=ℝ) (-θ) θ).linear_preimage Complex.imCLM.toLinearMap
-  have h0 : (0:ℂ)∈D := by simpa only [D,mem_setOf_eq,Complex.zero_im,abs_zero] using hθ
-  have hP : Differentiable ℂ (axisComplexPoint i x) := by
-    unfold axisComplexPoint
-    fun_prop
-  have hMaps : MapsTo (axisComplexPoint i x) D (logTube (openAxisLogSeed θ d)) := by
-    intro w hw
-    obtain ⟨h,hOpen⟩ := openAxisLog_hull_exact hd hθ
-    change logIm (axisComplexPoint i x w)∈interior (convexHull ℝ (openAxisLogSeed θ d))
-    rw [h,hOpen.interior_eq]
-    change ∑ j, |(axisComplexPoint i x w j).im|<θ
-    rw [Finset.sum_eq_single i]
-    · rw [axisComplexPoint_at]
-      exact hw
-    · intro j _ hj
-      rw [axisComplexPoint_else hj,Complex.ofReal_im,abs_zero]
-    · simp
-  have hL : DifferentiableOn ℂ (F p ∘ axisComplexPoint i x) D :=
-    (hA p).differentiableOn.comp hP.differentiableOn hMaps
-  have hR : DifferentiableOn ℂ (A i p x) D := hG i p x
-  have hRealEq (r : ℝ) : (F p ∘ axisComplexPoint i x) (r:ℂ)=A i p x (r:ℂ) := by
-    let y : RealLog d := WithLp.toLp 2 (Function.update (fun j => x j) i r)
-    have he : axisComplexPoint i x r=ofRealLog y := by
-      ext j
-      by_cases hj : j=i
-      · subst j
-        rw [axisComplexPoint_at]
-        simp [ofRealLog,y]
-      · rw [axisComplexPoint_else hj]
-        simp [ofRealLog,y,Function.update_of_ne hj]
-    have hxy : ∀ j : Fin d,j≠i → x j=y j := by
-      intro j hj
-      simp [y,Function.update_of_ne hj]
-    have hy : y i=r := by simp [y]
-    change F p (axisComplexPoint i x r)=A i p x r
-    rw [he,hE,hIgnore i p x y r hxy,←hy,hReal]
-  let q (n : ℕ) : ℂ := ((1/((n:ℝ)+1):ℝ):ℂ)
-  have hq : Tendsto q atTop (𝓝 0) := by
-    have hh := (Complex.continuous_ofReal.tendsto (0:ℝ)).comp
-      (tendsto_one_div_add_atTop_nhds_zero_nat :
-        Tendsto (fun n : ℕ => (1:ℝ)/((n:ℝ)+1)) atTop (𝓝 0))
-    simpa only [q,Function.comp_def,Complex.ofReal_zero] using hh
-  have hCl : (0:ℂ)∈closure ({w | (F p ∘ axisComplexPoint i x) w=A i p x w} \ {0}) := by
-    apply mem_closure_of_tendsto hq
-    filter_upwards [] with n
-    exact ⟨hRealEq _,by
-      have hn : (0:ℝ)<1/((n:ℝ)+1) := by positivity
-      simpa only [q,mem_singleton_iff,Complex.ofReal_eq_zero] using hn.ne'⟩
-  exact (hL.analyticOnNhd hD).eqOn_of_preconnected_of_mem_closure
-    (hR.analyticOnNhd hD) hCv.isPreconnected h0 hCl hz
-
-end TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.BochnerTube
-
-namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.BochnerTube
-open Set Filter Complex
-open scoped Topology BigOperators
-
-/-- The actual first physical angular envelope, including the full
-open ℓ¹ angle bound, preservation of the real trace, the exact original
-bound and all source-axis coefficients. -/
+/-- The actual first physical angular envelope, on the precise open
+ℓ¹ angle domain, preserving the real trace, joint parameter continuity
+and the exact uniform seed norm bound. -/
 theorem actual_first_physical_center_envelope {d : ℕ} (hd : 0<d) {P : Type*}
     [TopologicalSpace P] [FirstCountableTopology P] {θ : ℝ} (hθ : 0<θ)
-    (hθmax : θ≤Real.pi/2)
     (A : Fin d→P→RealLog d→ℂ→ℂ) (g : P→RealLog d→ℂ)
     (hReal : ∀ i p x, A i p x (x i:ℂ)=g p x)
     (hIgnore : ∀ i p x y z,(∀ j : Fin d,j≠i → x j=y j) → A i p x z=A i p y z)
@@ -493,23 +367,17 @@ theorem actual_first_physical_center_envelope {d : ℕ} (hd : 0<d) {P : Type*}
       (∀ p,AnalyticOnNhd ℂ (W p) U) ∧
       ContinuousOn (fun a : P×(Fin d→ℂ) => W a.1 a.2) ((univ : Set P) ×ˢ U) ∧
       (∀ p x,W p (fun i => ((Real.exp (x i):ℝ):ℂ))=g p x) ∧
-      (∀ p z,z∈U → ‖W p z‖≤M) ∧
-      ∀ p i x z,|z.im|<θ → W p (physicalExp (axisComplexPoint i x z))=A i p x z := by
-  obtain ⟨F,hA,hE,hN,hJ,hAxis⟩ :=
-    actual_first_center_envelope_exact hd hθ A g hReal hIgnore hG hC hParam hM hB
+      ∀ p z,z∈U → ‖W p z‖≤M := by
+  have hO : (0:RealLog d)∈interior (convexHull ℝ (openAxisLogSeed θ d)) := by
+    obtain ⟨h,hOpen⟩ := openAxisLog_hull_exact hd hθ
+    rw [h,hOpen.interior_eq]
+    simpa using hθ
+  obtain ⟨F,hA,hE,hN,hJ⟩ := first_center_from_seed hd hθ
+    hO A g hReal hIgnore hG hC hParam hM hθ.le
+    (fun y hy => openAxisLog_bound hy) hB
   obtain ⟨hA',hJ',hE',hN'⟩ :=
     physical_time_envelope_transport (openAxisLogSeed θ d) F hA hJ g hE hN
   rw [rightGapChart_axis_exact hd hθ] at hA' hJ' hN'
-  refine ⟨fun p z => F p (physicalLog z),hA',hJ',hE',hN',?_⟩
-  intro p i x z hz
-  have hS (j : Fin d) : |(axisComplexPoint i x z j).im|<Real.pi/2 := by
-    by_cases hj : j=i
-    · subst j
-      rw [axisComplexPoint_at]
-      exact hz.trans_le hθmax
-    · rw [axisComplexPoint_else hj,Complex.ofReal_im,abs_zero]
-      positivity
-  change F p (physicalLog (physicalExp (axisComplexPoint i x z)))=A i p x z
-  rw [physicalLog_exp_in_angle_strip hS,hAxis p i x z hz]
+  exact ⟨fun p z => F p (physicalLog z),hA',hJ',hE',hN'⟩
 
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.BochnerTube

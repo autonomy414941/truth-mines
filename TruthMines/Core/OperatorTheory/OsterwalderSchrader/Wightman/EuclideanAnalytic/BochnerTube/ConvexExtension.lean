@@ -182,12 +182,6 @@ theorem logIm_continuous {d : ℕ} : Continuous (logIm (d := d)) :=
 private theorem logTube_open {d : ℕ} (B : Set (RealLog d)) : IsOpen (logTube B) :=
   isOpen_interior.preimage logIm_continuous
 
-theorem logIm_ofRealLog {d : ℕ} (x : RealLog d) :
-    logIm (ofRealLog x) = 0 := by
-  ext i
-  change ((x i : ℝ):ℂ).im = 0
-  exact Complex.ofReal_im _
-
 private def logVertical {d : ℕ} (z : ComplexLog d) (t : ℂ) : ComplexLog d :=
   ofRealLog (WithLp.toLp 2 (fun i => (z i).re))+t • (ofRealLog (logIm z))
 

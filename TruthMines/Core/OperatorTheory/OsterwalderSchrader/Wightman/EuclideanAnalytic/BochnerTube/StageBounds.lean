@@ -100,7 +100,7 @@ def stageEnvelope (A : ℝ) (B k N : ℕ) :=
   A^k*(k:ℝ)^(B*k)*(2:ℝ)^(B*k*N)
 
 /-- The induction cost of replacing two diagonal bounds by their geometric
-mean is exactly one angular step, with no >linear loss in k. -/
+mean is exactly one angular step, with only a linear exponent cost in k. -/
 theorem stage_geometric_mean {A : ℝ} (hA : 0 ≤ A) (B N : ℕ)
     {p q k : ℕ} (hk : p+q=2*k) :
     stageEnvelope A B p N * stageEnvelope A B q N ≤ (stageEnvelope A B k (N+1))^2 := by
