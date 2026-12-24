@@ -11,14 +11,12 @@ public import Mathlib.CategoryTheory.Sites.IsSheafFor
 public import Mathlib.FieldTheory.Galois.Basic
 public import Mathlib.FieldTheory.IsAlgClosed.Basic
 public import Mathlib.GroupTheory.QuotientGroup.Basic
-public import Mathlib.LinearAlgebra.Dimension.Constructions
-public import Mathlib.LinearAlgebra.Dual.Lemmas
-public import Mathlib.LinearAlgebra.LinearIndependent.Basic
 public import Mathlib.RepresentationTheory.Homological.GroupCohomology.Hilbert90
 public import Mathlib.RingTheory.Etale.Field
 public import Mathlib.RingTheory.TensorProduct.Maps
 public import TruthMines.Core.Geometry.EtaleMotives.EtaleSite
 public import TruthMines.Core.Geometry.EtaleMotives.KummerSheaf
+public import TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.TensorNorm
 
 /-!
 # Étale cohomology of fields, Hilbert's Theorem 90, and Kummer theory over fields
@@ -254,41 +252,22 @@ theorem etaleCover_exists_galois_mem (k : Type u) [Field k]
 /-! ### Part 3: Galois tensor isomorphism and Galois descent -/
 
 /-- For a finite Galois extension `L/k`, `L ⊗[k] L ≃ₐ[L] (Gal(L/k) → L)` via
-`a ⊗ₜ b ↦ fun σ ↦ a * σ b`. -/
+`a ⊗ₜ b ↦ fun σ ↦ a * σ b`, specializing
+`TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.TensorNorm.splitEquiv`. -/
 noncomputable def galoisTensorEquivPi (k L : Type u) [Field k] [Field L] [Algebra k L]
     [FiniteDimensional k L] [IsGalois k L] :
     (L ⊗[k] L) ≃ₐ[L] (Gal(L/k) → L) :=
   let _ : DecidableEq Gal(L/k) := Classical.decEq _
-  let ψ : (L ⊗[k] L) →ₐ[L] (Gal(L/k) → L) :=
-    Algebra.TensorProduct.lift (Algebra.ofId L (Gal(L/k) → L))
-      (AlgHom.pi (fun σ : Gal(L/k) ↦ σ.toAlgHom))
-      (fun _ _ ↦ Commute.all _ _)
-  have hli : LinearIndependent L (fun σ : Gal(L/k) ↦ (σ : L → L)) :=
-    (linearIndependent_monoidHom L L).comp (fun σ : Gal(L/k) ↦ (σ : L →* L))
-      (fun σ τ h ↦ AlgEquiv.ext fun x ↦ DFunLike.ext_iff.mp h x)
-  have hspan : Submodule.span L (Set.range (flip fun σ : Gal(L/k) ↦ (σ : L → L))) = ⊤ :=
-    span_flip_eq_top_iff_linearIndependent.mpr hli
-  have hsurj : Function.Surjective ψ.toLinearMap := by
-    rw [← LinearMap.range_eq_top, eq_top_iff, ← hspan, Submodule.span_le]
-    rintro _ ⟨y, rfl⟩
-    exact ⟨1 ⊗ₜ[k] y, by ext σ; simp [ψ, Algebra.TensorProduct.lift_tmul, flip]⟩
-  have hfinrank : Module.finrank L (L ⊗[k] L) = Module.finrank L (Gal(L/k) → L) := by
-    rw [Module.finrank_tensorProduct, Module.finrank_self, one_mul,
-      Module.finrank_pi_fintype, Finset.sum_const, Finset.card_univ, smul_eq_mul,
-      Module.finrank_self, mul_one]
-    exact (Fintype.card_eq_nat_card.trans (IsGalois.card_aut_eq_finrank k L)).symm
-  have hbij : Function.Bijective ψ :=
-    ⟨(LinearMap.injective_iff_surjective_of_finrank_eq_finrank hfinrank).mpr hsurj, hsurj⟩
-  AlgEquiv.ofBijective ψ hbij
+  TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.TensorNorm.splitEquiv k L L
 
 @[simp]
 lemma galoisTensorEquivPi_tmul (k L : Type u) [Field k] [Field L] [Algebra k L]
     [FiniteDimensional k L] [IsGalois k L] (a b : L) (σ : Gal(L/k)) :
     galoisTensorEquivPi k L (a ⊗ₜ[k] b) σ = a * σ b := by
-  change (Algebra.TensorProduct.lift (Algebra.ofId L (Gal(L/k) → L))
-    (AlgHom.pi (fun τ : Gal(L/k) ↦ τ.toAlgHom))
-    (fun _ _ ↦ Commute.all _ _) (a ⊗ₜ[k] b)) σ = a * σ b
-  simp [Algebra.TensorProduct.lift_tmul]
+  let _ : DecidableEq Gal(L/k) := Classical.decEq _
+  simp [galoisTensorEquivPi,
+    TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.TensorNorm.splitEquiv,
+    TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.TensorNorm.splitEvaluation]
 
 private lemma spec_eval_comp_tensorEquiv_includeLeft (k L : Type u) [Field k] [Field L]
     [Algebra k L] [FiniteDimensional k L] [IsGalois k L] (σ : Gal(L/k)) :
@@ -518,25 +497,25 @@ theorem subsingleton_etaleH1_gm_spec_field (k : Type u) [Field k] :
     exact (congrArg (S.f.hom.app (op Z)) hww).trans hw
   choose f hf using hex_cocycle
   let f_app : Additive (Γ(Z.left, ⊤)ˣ) →+ S.X₂.obj.obj (op Z) := (S.f.hom.app (op Z)).hom
+  have hσ_nat : ∀ (σ : Gal(L/k)) (a : Lˣ),
+      S.f.hom.app (op Z) (Additive.ofMul (unitEquivL (σ • a))) =
+        S.X₂.obj.map (galoisAutMor k L σ).op
+          (S.f.hom.app (op Z) (Additive.ofMul (unitEquivL a))) := by
+    intro σ a
+    have hnat : (S.f.hom.app (op Z))
+          (S.X₁.obj.map (galoisAutMor k L σ).op (Additive.ofMul (unitEquivL a))) =
+        (S.X₂.obj.map (galoisAutMor k L σ).op)
+          ((S.f.hom.app (op Z)) (Additive.ofMul (unitEquivL a))) :=
+      congrArg (fun φ ↦ φ.hom (Additive.ofMul (unitEquivL a)))
+        (S.f.hom.naturality (galoisAutMor k L σ).op)
+    rw [← hnat]
+    congr 1
+    exact congrArg Additive.ofMul (hunitEquivL_nat σ a).symm
   have hcocycle : groupCohomology.IsMulCocycle₁ f := by
     intro σ τ
     apply unitEquivL.injective
     apply Additive.ofMul.injective
     apply hf_inj
-    have hσ_nat : ∀ a : Lˣ,
-        S.f.hom.app (op Z) (Additive.ofMul (unitEquivL (σ • a))) =
-          S.X₂.obj.map (galoisAutMor k L σ).op
-            (S.f.hom.app (op Z) (Additive.ofMul (unitEquivL a))) := by
-      intro a
-      have hnat : (S.f.hom.app (op Z))
-            (S.X₁.obj.map (galoisAutMor k L σ).op (Additive.ofMul (unitEquivL a))) =
-          (S.X₂.obj.map (galoisAutMor k L σ).op)
-            ((S.f.hom.app (op Z)) (Additive.ofMul (unitEquivL a))) :=
-        congrArg (fun φ ↦ φ.hom (Additive.ofMul (unitEquivL a)))
-          (S.f.hom.naturality (galoisAutMor k L σ).op)
-      rw [← hnat]
-      congr 1
-      exact congrArg Additive.ofMul (hunitEquivL_nat σ a).symm
     have hmul_mor : galoisAutMor k L (σ * τ) = galoisAutMor k L σ ≫ galoisAutMor k L τ := by
       apply MorphismProperty.Over.Hom.ext
       show Spec.map (CommRingCat.ofHom (σ * τ).toRingHom) =
@@ -554,7 +533,7 @@ theorem subsingleton_etaleH1_gm_spec_field (k : Type u) [Field k] :
     change S.f.hom.app (op Z) (Additive.ofMul (unitEquivL (f (σ * τ)))) =
       S.f.hom.app (op Z) (Additive.ofMul (unitEquivL (σ • f τ))) +
       S.f.hom.app (op Z) (Additive.ofMul (unitEquivL (f σ)))
-    rw [h1, hσ_nat (f τ), hf τ, hf σ, map_sub,
+    rw [h1, hσ_nat σ (f τ), hf τ, hf σ, map_sub,
       ← CategoryTheory.Functor.map_comp_apply, ← op_comp, ← hmul_mor]
     abel
   obtain ⟨γ, hγ⟩ := groupCohomology.isMulCoboundary₁_of_isMulCocycle₁_of_aut_to_units f hcocycle
@@ -569,19 +548,7 @@ theorem subsingleton_etaleH1_gm_spec_field (k : Type u) [Field k] :
     intro σ
     apply sub_eq_zero.mp
     rw [map_sub]
-    have hσ_nat : S.X₂.obj.map (galoisAutMor k L σ).op
-        (S.f.hom.app (op Z) (Additive.ofMul (unitEquivL γ))) =
-        S.f.hom.app (op Z) (Additive.ofMul (unitEquivL (σ • γ))) := by
-      have hnat : (S.f.hom.app (op Z))
-            (S.X₁.obj.map (galoisAutMor k L σ).op (Additive.ofMul (unitEquivL γ))) =
-          (S.X₂.obj.map (galoisAutMor k L σ).op)
-            ((S.f.hom.app (op Z)) (Additive.ofMul (unitEquivL γ))) :=
-        congrArg (fun φ ↦ φ.hom (Additive.ofMul (unitEquivL γ)))
-          (S.f.hom.naturality (galoisAutMor k L σ).op)
-      rw [← hnat]
-      congr 1
-      exact congrArg Additive.ofMul (hunitEquivL_nat σ γ)
-    rw [hσ_nat]
+    rw [(hσ_nat σ γ).symm]
     have hdiff : S.X₂.obj.map (galoisAutMor k L σ).op z - z =
         f_app (Additive.ofMul (unitEquivL (σ • γ))) -
         f_app (Additive.ofMul (unitEquivL γ)) := by

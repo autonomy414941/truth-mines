@@ -52,7 +52,9 @@ works directly on Mathlib's universe-polymorphic `smallEtaleTopology` and
     `H^{q+1}_ét(Spec Ω, F) = 0`.
   - Finite Galois refinement of étale covers of `Spec k`
     (`etaleCover_exists_galois_mem`), the tensor-product isomorphism
-    `galoisTensorEquivPi : (L ⊗[k] L) ≃ₐ[L] (Gal(L/k) → L)`, and Galois descent
+    `galoisTensorEquivPi : (L ⊗[k] L) ≃ₐ[L] (Gal(L/k) → L)` (specializing Core's
+    [`TensorNorm.splitEquiv`](../../NumberTheory/Automorphic/Global/CyclicBaseChange/TensorNorm.lean)),
+    and Galois descent
     (`galois_descent_existsUnique`, `galois_descent_invariant`,
     `galois_descent_iff`).
   - Hilbert's Theorem 90 for étale cohomology
