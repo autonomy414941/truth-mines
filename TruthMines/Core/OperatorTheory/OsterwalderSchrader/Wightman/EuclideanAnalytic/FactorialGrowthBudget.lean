@@ -371,12 +371,7 @@ private theorem mode_plus_regulator {N m p : ℕ} (hm : m ≤ N) {A b c : ℝ}
   have hpoly : 17*B ≤ (c*degreeScale N)^4 :=
     (base_mode_poly hm p).trans (positive_scale hC' hc hq (by decide))
   have hfac : ((m+m).factorial:ℝ) ≤ ((N+N).factorial:ℝ) := by
-    have hf : Monotone Nat.factorial := monotone_nat_of_le_succ (fun n => by
-      rw [Nat.factorial_succ]
-      exact calc
-        n.factorial = 1*n.factorial := by simp
-        _ ≤ (n+1)*n.factorial := Nat.mul_le_mul_right _ (Nat.succ_le_succ (Nat.zero_le n)))
-    exact_mod_cast hf (Nat.add_le_add hm hm)
+    exact_mod_cast Nat.factorial_le (Nat.add_le_add hm hm)
   have hsqrt : Real.sqrt (A * ((m + m).factorial:ℝ)^b) ≤
       Real.sqrt (A * ((N + N).factorial:ℝ)^b) := by
     apply Real.sqrt_le_sqrt

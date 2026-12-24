@@ -175,34 +175,26 @@ open TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger.Cut
 
 namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.ExplicitCost
 
-private def multiplier {d : ℕ} (w v : Eucl d) : ℂ :=
-  (2*Real.pi*inner ℝ w v : ℝ)*Complex.I
-
 private theorem fourier_direction_eval {d : ℕ} (f : 𝓢(Eucl d,ℂ)) (w v : Eucl d) :
-    (𝓕 (∂_{v} f : 𝓢(Eucl d,ℂ))) w = multiplier w v * (𝓕 f) w := by
+    (𝓕 (∂_{v} f : 𝓢(Eucl d,ℂ))) w = phaseArgument w v * (𝓕 f) w := by
   have h : (inner ℝ · v).HasTemperateGrowth := ((innerSL ℝ).flip v).hasTemperateGrowth
   rw [SchwartzMap.fourier_lineDerivOp_eq, smul_apply, SchwartzMap.smulLeftCLM_apply h]
   change ((2:ℂ)*↑Real.pi*Complex.I) * ((inner ℝ w v : ℂ) * _) = _
-  dsimp only [multiplier]
+  rw [phaseArgument_apply]
   push_cast
   ring
 
 private theorem fourier_direction_power_eval {d : ℕ} (f : 𝓢(Eucl d,ℂ)) (w v : Eucl d)
     (k : ℕ) :
     (𝓕 (((fun g : 𝓢(Eucl d,ℂ) => ∂_{v} g)^[k]) f)) w =
-      (multiplier w v)^k * (𝓕 f) w := by
+      (phaseArgument w v)^k * (𝓕 f) w := by
   induction k with
   | zero => simp
   | succ k ih =>
     rw [Function.iterate_succ_apply',fourier_direction_eval,ih,pow_succ',mul_assoc]
 
-private theorem multiplier_norm {d : ℕ} (w v : Eucl d) :
-    ‖multiplier w v‖ = 2*Real.pi*|inner ℝ w v| := by
-  rw [multiplier,norm_mul,Complex.norm_real,Real.norm_eq_abs,Complex.norm_I,mul_one,abs_mul,
-    abs_of_nonneg (by positivity : (0:ℝ) ≤ 2*Real.pi)]
-
 private theorem dominant_coordinate {d : ℕ} (hd : 0 < d) (w : Eucl d) :
-    ∃ i : Fin d, ‖w‖ ≤ (((d:ℝ)+1)/(2*Real.pi)) * ‖multiplier w (EuclideanSpace.single i 1)‖ := by
+    ∃ i : Fin d, ‖w‖ ≤ (((d:ℝ)+1)/(2*Real.pi)) * ‖phaseArgument w (EuclideanSpace.single i 1)‖ := by
   classical
   obtain ⟨i,_,hi⟩ := Finset.exists_max_image (Finset.univ : Finset (Fin d))
     (fun i => ‖w i‖) ⟨⟨0,hd⟩,Finset.mem_univ _⟩
@@ -210,7 +202,7 @@ private theorem dominant_coordinate {d : ℕ} (hd : 0 < d) (w : Eucl d) :
   have hI : inner ℝ w (EuclideanSpace.single i 1) = w i := by
     rw [real_inner_comm,EuclideanSpace.inner_single_left]
     simp
-  rw [multiplier_norm,hI,← Real.norm_eq_abs]
+  rw [TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.CellCutoff.phaseArgument_norm,hI,← Real.norm_eq_abs]
   have hM : (((d:ℝ)+1)/(2*Real.pi))*(2*Real.pi*‖w i‖) = ((d:ℝ)+1)*‖w i‖ := by
     field_simp
   rw [hM,PiLp.norm_eq_of_L2]
@@ -250,9 +242,9 @@ theorem weightedTorusCost_from_coordinate_integrals {d : ℕ} (hd : 0 < d)
     change ‖(𝓕 (((fun g : 𝓢(Eucl d,ℂ) => ∂_{v} g)^[k]) f)) w‖ ≤ M at he
     rw [fourier_direction_power_eval,norm_mul,norm_pow] at he
     calc
-      _ ≤ (C*‖multiplier w v‖)^k*‖g w‖ :=
+      _ ≤ (C*‖phaseArgument w v‖)^k*‖g w‖ :=
         mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (norm_nonneg _) hi _) (norm_nonneg _)
-      _ = C^k*(‖multiplier w v‖^k*‖g w‖) := by rw [mul_pow,mul_assoc]
+      _ = C^k*(‖phaseArgument w v‖^k*‖g w‖) := by rw [mul_pow,mul_assoc]
       _ ≤ C^k*M := mul_le_mul_of_nonneg_left he (by positivity)
       _ = _ := mul_comm _ _
   change (2:ℝ)^k*(SchwartzMap.seminorm ℂ 0 0 g+SchwartzMap.seminorm ℂ k 0 g) ≤ (2:ℝ)^k*M*(1+C^k)

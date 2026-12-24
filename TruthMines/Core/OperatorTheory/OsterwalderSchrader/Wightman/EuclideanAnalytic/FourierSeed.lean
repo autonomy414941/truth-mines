@@ -410,7 +410,7 @@ private theorem comp_mask_tsupport {d : ℕ} (g : 𝓢(Eucl d,ℂ)) (w : Eucl d)
   intro x hx
   exact subset_tsupport g (fun he => hx (by simp only [maskedPhase_apply,he,mul_zero]))
 
-private theorem phaseArgument_norm {d : ℕ} (w v : Eucl d) :
+theorem phaseArgument_norm {d : ℕ} (w v : Eucl d) :
     ‖TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger.Cut.phaseArgument w v‖ =
       2*Real.pi*|inner ℝ w v| := by
   rw [TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger.Cut.phaseArgument_apply,
