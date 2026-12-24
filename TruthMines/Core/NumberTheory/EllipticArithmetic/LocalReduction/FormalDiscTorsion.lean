@@ -25,6 +25,9 @@ particular `g` fixes every point of order prime to the residue characteristic.
 
 * `norm_nativeZ_add_sub_le`: first-order additivity of the formal parameter on `E₁`, given an
   integral affine point with a unit partial derivative over the complete field `K`.
+* `nativeFormalDisc_add_approx_of_algClosed`, `nativeFormalDisc_nsmul_approx_of_algClosed`:
+  first-order additivity and `n`-fold multiplication approximations for the formal parameter on
+  `E₁` via an isometric embedding into a complete algebraically closed field.
 * `eq_zero_of_nsmul_eq_zero_of_specializesInfinity`: over a complete algebraically closed field of
   characteristic zero, a point of `E₁` killed by an integer of norm one is zero.
 * `map_eq_self_of_nsmul_sub_eq_zero`: under good reduction, a residually trivial isometric

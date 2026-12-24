@@ -211,10 +211,7 @@ each of those abscissae are already in the image. -/
 theorem nsmul_surjective_of_cofinite_x_image (n : ℕ) {S : Set F} (hS : S.Finite)
     (h : ∀ x ∉ S, ∃ P : W.Point, (n • P).xRep = ![x, 1]) :
     Function.Surjective (fun P : W.Point => n • P) :=
-  hom_surjective_of_cofinite_x_image W
-    { toFun := fun P => n • P
-      map_zero' := nsmul_zero n
-      map_add' := fun P Q => nsmul_add P Q n } hS h
+  hom_surjective_of_cofinite_x_image W (nsmulAddMonoidHom n) hS h
 
 end
 

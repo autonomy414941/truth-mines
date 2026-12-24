@@ -308,10 +308,7 @@ def nativeFormalDiscMulEquiv_of_algClosed
     nativeFormalDisc_of_algClosed f hnorm W ≃+ nativeFormalDisc_of_algClosed f hnorm W := by
   let E₁ := nativeFormalDisc_of_algClosed f hnorm W
   have hn_ne : (n : K) ≠ 0 := fun h0 => by simp [h0] at hn
-  let mulHom : E₁ →+ E₁ :=
-    { toFun := fun P => n • P
-      map_zero' := nsmul_zero n
-      map_add' := fun P Q => nsmul_add P Q n }
+  let mulHom : E₁ →+ E₁ := nsmulAddMonoidHom n
   refine AddEquiv.ofBijective mulHom ⟨?_, ?_⟩
   · intro P Q hPQ
     have hdiff : mulHom (P - Q) = 0 := by rw [map_sub, hPQ, sub_self]

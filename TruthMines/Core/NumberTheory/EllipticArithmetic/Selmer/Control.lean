@@ -4,6 +4,10 @@ public import TruthMines.Core.NumberTheory.EllipticArithmetic.Selmer.Primary
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction.PrimeToPDivisibility
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.MordellWeil.Invariants
 public import Mathlib.GroupTheory.PGroup
+import Mathlib.Algebra.Group.Action.Hom
+import Mathlib.Algebra.Group.Subgroup.Map
+import Mathlib.Algebra.GroupWithZero.Action.End
+import Mathlib.GroupTheory.GroupAction.ConjAct
 import TruthMines.Core.NumberTheory.Arith.Adelic.Often
 import TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology.FiniteInflation
 
@@ -76,18 +80,28 @@ section ContinuousCohomologyControl
 variable {G : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
 
 private def conjGroupHom (N : Subgroup G) [N.Normal] (g₀ : G) : N →ₜ* N where
-  toFun n := ⟨g₀⁻¹ * n.val * g₀, Subgroup.Normal.conj_mem' ‹_› n.val n.prop g₀⟩
-  map_one' := by ext; simp
-  map_mul' a b := by ext; simp [mul_assoc]
+  toMonoidHom := (MulAut.conjNormal (H := N) g₀⁻¹).toMonoidHom
   continuous_toFun :=
-    Continuous.subtype_mk
-      ((continuous_const.mul continuous_subtype_val).mul continuous_const) _
+    ((continuous_const.mul continuous_subtype_val).mul continuous_const).subtype_mk _
+
+private theorem conjGroupHom_coe (N : Subgroup G) [N.Normal] (g₀ : G) (n : N) :
+    (conjGroupHom N g₀ n : G) = g₀⁻¹ * n.val * g₀ := by
+  change (MulAut.conjNormal g₀⁻¹ n : G) = _
+  rw [MulAut.conjNormal_apply, inv_inv]
+
+@[simp] private theorem conjGroupHom_one (N : Subgroup G) [N.Normal] (n : N) :
+    conjGroupHom N (1 : G) n = n := by
+  ext; simp [conjGroupHom_coe]
+
+private theorem conjGroupHom_mul (N : Subgroup G) [N.Normal] (g₁ g₂ : G) (n : N) :
+    conjGroupHom N g₂ (conjGroupHom N g₁ n) = conjGroupHom N (g₁ * g₂) n := by
+  ext; simp [conjGroupHom_coe, mul_assoc]
 
 private def conjCoeffHom (A : Rep ℤ G) (N : Subgroup G) [N.Normal] (g₀ : G) :
     Rep.res (conjGroupHom N g₀ : N →* N) (Rep.res N.subtype A) ⟶ Rep.res N.subtype A :=
   Rep.ofHom ⟨A.ρ g₀, fun n => LinearMap.ext fun a => by
-    change A.ρ g₀ (A.ρ (g₀⁻¹ * n.val * g₀) a) = A.ρ n.val (A.ρ g₀ a)
-    rw [← Module.End.mul_apply, ← map_mul, ← Module.End.mul_apply, ← map_mul,
+    change A.ρ g₀ (A.ρ (conjGroupHom N g₀ n).val a) = A.ρ n.val (A.ρ g₀ a)
+    rw [conjGroupHom_coe, ← Module.End.mul_apply, ← map_mul, ← Module.End.mul_apply, ← map_mul,
       ← mul_assoc, mul_inv_cancel_left]⟩
 
 private def nativeConjMap (A : Rep ℤ G) (N : Subgroup G) [N.Normal] (g₀ : G) :
@@ -111,10 +125,8 @@ private theorem nativeConjMap_one (A : Rep ℤ G)
   rw [← hz, H1π_comp_map_apply]
   congr 1
   ext n
-  change A.ρ (1 : G) (z ⟨(1 : G)⁻¹ * n.val * 1, _⟩) = z n
-  have hn : (⟨(1 : G)⁻¹ * n.val * 1, Subgroup.Normal.conj_mem' ‹_› n.val n.prop 1⟩ : N) = n := by
-    ext; simp
-  rw [hn, map_one, Module.End.one_apply]
+  change A.ρ (1 : G) (z (conjGroupHom N 1 n)) = z n
+  rw [conjGroupHom_one, map_one, Module.End.one_apply]
 
 private theorem nativeConjMap_mul (A : Rep ℤ G)
     (hA : ∀ a : A, IsLocallyConstant (fun g : G => A.ρ g a))
@@ -149,13 +161,9 @@ private theorem nativeConjMap_mul (A : Rep ℤ G)
   rw [← hz, H1π_comp_map_apply, H1π_comp_map_apply, H1π_comp_map_apply]
   congr 1
   ext n
-  change A.ρ g₁ (A.ρ g₂ (z ⟨g₂⁻¹ * (g₁⁻¹ * n.val * g₁) * g₂, _⟩)) =
-    A.ρ (g₁ * g₂) (z ⟨(g₁ * g₂)⁻¹ * n.val * (g₁ * g₂), _⟩)
-  have hn : (⟨g₂⁻¹ * (g₁⁻¹ * n.val * g₁) * g₂,
-      Subgroup.Normal.conj_mem' ‹_› _ (Subgroup.Normal.conj_mem' ‹_› n.val n.prop g₁) g₂⟩ : N) =
-    ⟨(g₁ * g₂)⁻¹ * n.val * (g₁ * g₂), Subgroup.Normal.conj_mem' ‹_› n.val n.prop (g₁ * g₂)⟩ := by
-    ext; simp [mul_assoc]
-  rw [hn, map_mul, Module.End.mul_apply]
+  change A.ρ g₁ (A.ρ g₂ (z (conjGroupHom N g₂ (conjGroupHom N g₁ n)))) =
+    A.ρ (g₁ * g₂) (z (conjGroupHom N (g₁ * g₂) n))
+  rw [conjGroupHom_mul, map_mul, Module.End.mul_apply]
 
 private theorem nativeConjMap_mem_eq_self (A : Rep ℤ G)
     (hA : ∀ a : A, IsLocallyConstant (fun g : G => A.ρ g a))
@@ -180,8 +188,8 @@ private theorem nativeConjMap_mem_eq_self (A : Rep ℤ G)
   let n' : N := conjGroupHom N n₀ n
   have hcomm : m * n' = n * m := by
     ext
-    change n₀ * (n₀⁻¹ * n.val * n₀) = n.val * n₀
-    rw [← mul_assoc, mul_inv_cancel_left]
+    change n₀ * (conjGroupHom N n₀ n).val = n.val * n₀
+    rw [conjGroupHom_coe, ← mul_assoc, mul_inv_cancel_left]
   have e₁ := (mem_cocycles₁_iff z).mp z.prop m n'
   have e₂ := (mem_cocycles₁_iff z).mp z.prop n m
   rw [hcomm] at e₁
@@ -224,18 +232,20 @@ private theorem nativeConjMap_restriction (A : Rep ℤ G)
     (groupCohomology.map N.subtype (𝟙 (Rep.res N.subtype A)) 1) (discreteH1Comparison A hA y).val
   rw [← hz, H1π_comp_map_apply, H1π_comp_map_apply, H1π_eq_iff]
   refine ⟨z g₀, funext fun n => ?_⟩
-  have hcomm : g₀ * (g₀⁻¹ * n.val * g₀) = n.val * g₀ := by
-    rw [← mul_assoc, mul_inv_cancel_left]
-  have e₁ := (mem_cocycles₁_iff z).mp z.prop g₀ (g₀⁻¹ * n.val * g₀)
+  let ng : G := (conjGroupHom N g₀ n).val
+  have hcomm : g₀ * ng = n.val * g₀ := by
+    dsimp [ng]
+    rw [conjGroupHom_coe, ← mul_assoc, mul_inv_cancel_left]
+  have e₁ := (mem_cocycles₁_iff z).mp z.prop g₀ ng
   have e₂ := (mem_cocycles₁_iff z).mp z.prop n.val g₀
   rw [hcomm] at e₁
-  have heq : A.ρ g₀ (z (g₀⁻¹ * n.val * g₀)) + z g₀ = A.ρ n.val (z g₀) + z n.val :=
+  have heq : A.ρ g₀ (z ng) + z g₀ = A.ρ n.val (z g₀) + z n.val :=
     e₁.symm.trans e₂
-  change A.ρ n.val (z g₀) - z g₀ = A.ρ g₀ (z (g₀⁻¹ * n.val * g₀)) - z n.val
+  change A.ρ n.val (z g₀) - z g₀ = A.ρ g₀ (z ng) - z n.val
   calc A.ρ n.val (z g₀) - z g₀
       = (A.ρ n.val (z g₀) + z n.val) - z n.val - z g₀ := by abel
-    _ = (A.ρ g₀ (z (g₀⁻¹ * n.val * g₀)) + z g₀) - z n.val - z g₀ := by rw [← heq]
-    _ = A.ρ g₀ (z (g₀⁻¹ * n.val * g₀)) - z n.val := by abel
+    _ = (A.ρ g₀ (z ng) + z g₀) - z n.val - z g₀ := by rw [← heq]
+    _ = A.ρ g₀ (z ng) - z n.val := by abel
 
 private theorem subsingleton_nativeH1_of_subsingleton {H : Type} [Group H] [TopologicalSpace H]
     [IsTopologicalGroup H] (B : Rep ℤ H)
@@ -352,10 +362,7 @@ private theorem exists_injective_transgression (A : Rep ℤ G)
     dsimp [b_of]
     split_ifs with hq
     · subst hq
-      rw [hsec_one, map_one, Module.End.one_apply, map_zero, sub_zero]
-      have hn : conjGroupHom N (1 : G) n = n :=
-        Subtype.ext (by change (1 : G)⁻¹ * n.val * 1 = n.val; simp)
-      rw [hn, sub_self]
+      rw [hsec_one, map_one, Module.End.one_apply, map_zero, sub_zero, conjGroupHom_one, sub_self]
     · exact Classical.choose_spec (hb_ex ξ q) n
   let Z_of (ξ) (g : G) : A :=
     A.ρ (npart g).val (b_of ξ (QuotientGroup.mk (s := N) g)) + (z_of ξ) (npart g)
@@ -378,12 +385,7 @@ private theorem exists_injective_transgression (A : Rep ℤ G)
     filter_upwards [hq_ev, hb_ev, hz_ev] with g hq hb hz
     dsimp [Z_of]
     rw [hq, hb, hz]
-  let : DistribMulAction G A :=
-    { smul := fun g a => A.ρ g a
-      one_smul := fun a => congrArg (fun f : Module.End ℤ A => f a) (map_one A.ρ)
-      mul_smul := fun g h a => congrArg (fun f : Module.End ℤ A => f a) (map_mul A.ρ g h)
-      smul_zero := fun g => map_zero (A.ρ g)
-      smul_add := fun g a b => map_add (A.ρ g) a b }
+  let : DistribMulAction G A := DistribMulAction.compHom A A.ρ
   let c_of (ξ) : G × G → A := Cohomology.CochainDescent.delta (- Z_of ξ)
   have hc_of (ξ) : IsCocycle₂ (c_of ξ) :=
     Cohomology.CochainDescent.delta_isCocycle (G := G) (A := A) (- Z_of ξ)
@@ -415,7 +417,8 @@ private theorem exists_injective_transgression (A : Rep ℤ G)
     have hsn : s * n.val = n'.val * s := by dsimp [n']; group
     have hconj : conjGroupHom N s n' = n := by
       ext
-      change s⁻¹ * (s * n.val * s⁻¹) * s = n.val
+      rw [conjGroupHom_coe]
+      dsimp [n']
       group
     have hZ_s : Z_of ξ s = b_of ξ q := by
       change A.ρ (npart (sec q)).val (b_of ξ (QuotientGroup.mk (s := N) (sec q))) +
@@ -799,11 +802,7 @@ private theorem exists_gk_comp (K : IntermediateField ℚ ℂ) [NumberField K]
 
 private def gkRelHomeo {F L : IntermediateField ℚ ℂ} (hFL : F ≤ L) :
     GK L ≃ₜ* GKrel F L where
-  toFun g := ⟨⟨g.val, GK_antitone hFL g.prop⟩, g.prop⟩
-  invFun g := ⟨g.val.val, g.prop⟩
-  left_inv _ := rfl
-  right_inv _ := rfl
-  map_mul' _ _ := rfl
+  toMulEquiv := (Subgroup.subgroupOfEquivOfLe (GK_antitone hFL)).symm
   continuous_toFun :=
     Continuous.subtype_mk (Continuous.subtype_mk continuous_subtype_val _) _
   continuous_invFun :=
@@ -1169,6 +1168,13 @@ private theorem pointH1Conj_mem_pointSha {F L : IntermediateField ℚ ℂ}
           (conjGroupHom (GKrel F L) g₁
             (gkRelHomeo hFL (gkPlaceRestriction L w τ))) : GK L).val x) =
         (gkPlaceRestriction L w τ : GK L).val ((g₁ : GQ) x) := by
+        have hval : (((gkRelHomeo hFL).symm
+            (conjGroupHom (GKrel F L) g₁
+              (gkRelHomeo hFL (gkPlaceRestriction L w τ))) : GK L).val) =
+          (g₁ : GQ)⁻¹ * (gkPlaceRestriction L w τ : GK L).val * (g₁ : GQ) := by
+          have hc := conjGroupHom_coe (GKrel F L) g₁ (gkRelHomeo hFL (gkPlaceRestriction L w τ))
+          exact congrArg Subtype.val hc
+        rw [hval]
         let u₀ : GQ := (gkPlaceRestriction L w τ : GK L).val
         change ((g₁ : GQ) * ((g₁ : GQ)⁻¹ * u₀ * (g₁ : GQ))) x = (u₀ * (g₁ : GQ)) x
         rw [← mul_assoc (g₁ : GQ), mul_inv_cancel_left]
@@ -1735,9 +1741,7 @@ private theorem nonempty_localKerEquivH1 {F L : IntermediateField ℚ ℂ}
     exact ⟨dComp.symm ⟨(H1π _).hom z, z, IsLocallyConstant.of_discrete _, rfl⟩,
       congrArg Subtype.val (dComp.apply_symm_apply _)⟩
   let dHom : nativeH1 (A₀.quotientToInvariants N₀) →+ H1 (A₀.quotientToInvariants N₀) :=
-    { toFun := fun x => (dComp x).val
-      map_zero' := congrArg Subtype.val dComp.map_zero
-      map_add' := fun x y => congrArg Subtype.val (dComp.map_add x y) }
+    (continuousClasses (A₀.quotientToInvariants N₀)).subtype.toAddMonoidHom.comp dComp.toAddMonoidHom
   let e₂ : nativeH1 (A₀.quotientToInvariants N₀) ≃+ H1 (A₀.quotientToInvariants N₀) :=
     AddEquiv.ofBijective dHom he₂_bij
   -- Step 3: `H1 (A₀.quotientToInvariants N₀) ≃+ H1 (localCompletionPointRep hw W)`
@@ -1982,13 +1986,10 @@ private def primarySelmerConjEnd {F L : IntermediateField ℚ ℂ}
     letI := incAlg hFL
     Module.End ℤ (pointPrimarySelmer L (W.baseChange L) p) :=
   letI := incAlg hFL
-  ({ toFun := fun x => ⟨primaryH1Conj hFL W p g₀ x.val,
-        primaryH1Conj_mem_pointPrimarySelmer hFL W p g₀ x.prop⟩
-     map_zero' := Subtype.ext (map_zero (primaryH1Conj hFL W p g₀))
-     map_add' := fun x y =>
-       Subtype.ext (map_add (primaryH1Conj hFL W p g₀) x.val y.val) } :
-    pointPrimarySelmer L (W.baseChange L) p →+
-      pointPrimarySelmer L (W.baseChange L) p).toIntLinearMap
+  (((primaryH1Conj hFL W p g₀).domRestrict
+      (pointPrimarySelmer L (W.baseChange L) p)).codRestrict
+    (pointPrimarySelmer L (W.baseChange L) p) fun x =>
+      primaryH1Conj_mem_pointPrimarySelmer hFL W p g₀ x.prop).toIntLinearMap
 
 /-- Covariant `ℤ`-linear Galois representation of `Gal(L / F)` on the `p`-primary Selmer group
 `pointPrimarySelmer L (W.baseChange L) p`. -/
@@ -2072,19 +2073,15 @@ def primarySelmerRestrict {F L : IntermediateField ℚ ℂ}
     [NumberField F] [NumberField L] (hFL : F ≤ L) [(GKrel F L).Normal]
     (W : WeierstrassCurve F) (p : ℕ) :
     letI := incAlg hFL
-    pointPrimarySelmer F W p →+ primarySelmerGalInvariants hFL W p := by
+    pointPrimarySelmer F W p →+ primarySelmerGalInvariants hFL W p :=
   letI := incAlg hFL
-  refine {
-    toFun := fun x =>
-      ⟨⟨primaryH1Restrict hFL W p x.val, primaryH1Restrict_mem_pointPrimarySelmer hFL W p x.prop⟩,
-        fun σ => Subtype.ext <| by
-          obtain ⟨g, rfl⟩ := restrictRel_surjective hFL σ
-          rw [primarySelmerGalAct_coe_eq]
-          exact primaryH1Restrict_conj_eq_self hFL W p g x.val⟩
-    map_zero' := Subtype.ext (Subtype.ext (map_zero (primaryH1Restrict hFL W p)))
-    map_add' := fun x y =>
-      Subtype.ext (Subtype.ext (map_add (primaryH1Restrict hFL W p) x.val y.val))
-  }
+  (((primaryH1Restrict hFL W p).domRestrict (pointPrimarySelmer F W p)).codRestrict
+      (pointPrimarySelmer L (W.baseChange L) p) fun x =>
+        primaryH1Restrict_mem_pointPrimarySelmer hFL W p x.prop).codRestrict
+    (primarySelmerGalInvariants hFL W p) fun x σ => Subtype.ext <| by
+      obtain ⟨g, rfl⟩ := restrictRel_surjective hFL σ
+      rw [primarySelmerGalAct_coe_eq]
+      exact primaryH1Restrict_conj_eq_self hFL W p g x.val
 
 private theorem finite_primaryQuotientInvariants {F L : IntermediateField ℚ ℂ}
     [NumberField F] [NumberField L] (hFL : F ≤ L) [(GKrel F L).Normal]
@@ -2153,10 +2150,7 @@ private theorem subsingleton_primaryQuotientInvariants_of_pGroup {F L : Intermed
   have hQ_pg : IsPGroup p Q := hpg.of_equiv (galRelEquiv hFL).symm
   let M := (primaryPointRep (pointRep W) p).quotientToInvariants (GKrel F L)
   have : Finite M := finite_primaryQuotientInvariants hFL W p
-  let : MulAction Q M :=
-    { smul := fun q x => M.ρ q x
-      one_smul := fun x => by change M.ρ 1 x = x; rw [map_one]; rfl
-      mul_smul := fun q₁ q₂ x => by change M.ρ (q₁ * q₂) x = M.ρ q₁ (M.ρ q₂ x); rw [map_mul]; rfl }
+  let : MulAction Q M := MulAction.compHom M M.ρ
   have cEq_F : (W.toAffine ⁄ F) = W.toAffine := by ext <;> simp
   let e_baseF : BasePoints W ≃+ W.toAffine.Point := affineCurveEqPointEquiv cEq_F
   have hfix_zero (x : M) (hx : x ∈ MulAction.fixedPoints Q M) : x = 0 := by
@@ -2202,7 +2196,7 @@ private theorem subsingleton_primaryQuotientInvariants_of_pGroup {F L : Intermed
     exact dvd_pow_self p hn_pos.ne'
   obtain ⟨b, hb_fix, h0_ne_b⟩ :=
     hQ_pg.exists_fixed_point_of_prime_dvd_card_of_fixed_point M hp_dvd
-      (a := (0 : M)) (fun _ => map_zero _)
+      (a := (0 : M)) (fun q => map_zero (M.ρ q))
   exact h0_ne_b (hfix_zero b hb_fix).symm
 
 /-- **Unconditional finiteness of the `p`-primary Selmer restriction kernel** across any finite
@@ -2523,15 +2517,13 @@ private def pullbackSelmerRestrict {F L : IntermediateField ℚ ℂ}
     letI := incAlg hFL
     pullbackSelmerSubgroup hFL W p →+ primarySelmerGalInvariants hFL W p :=
   letI := incAlg hFL
-  { toFun := fun u =>
-      ⟨⟨primaryH1Restrict hFL W p u.val, (mem_pullbackSelmerSubgroup_iff hFL W p).mp u.prop⟩,
-        fun σ => Subtype.ext <| by
-          obtain ⟨g, rfl⟩ := restrictRel_surjective hFL σ
-          rw [primarySelmerGalAct_coe_eq]
-          exact primaryH1Restrict_conj_eq_self hFL W p g u.val⟩
-    map_zero' := Subtype.ext (Subtype.ext (map_zero (primaryH1Restrict hFL W p)))
-    map_add' := fun u₁ u₂ =>
-      Subtype.ext (Subtype.ext (map_add (primaryH1Restrict hFL W p) u₁.val u₂.val)) }
+  (((primaryH1Restrict hFL W p).domRestrict (pullbackSelmerSubgroup hFL W p)).codRestrict
+      (pointPrimarySelmer L (W.baseChange L) p) fun u =>
+        (mem_pullbackSelmerSubgroup_iff hFL W p).mp u.prop).codRestrict
+    (primarySelmerGalInvariants hFL W p) fun u σ => Subtype.ext <| by
+      obtain ⟨g, rfl⟩ := restrictRel_surjective hFL σ
+      rw [primarySelmerGalAct_coe_eq]
+      exact primaryH1Restrict_conj_eq_self hFL W p g u.val
 
 private theorem primarySelmerRestrict_range_le_pullback {F L : IntermediateField ℚ ℂ}
     [NumberField F] [NumberField L] (hFL : F ≤ L) [(GKrel F L).Normal]
