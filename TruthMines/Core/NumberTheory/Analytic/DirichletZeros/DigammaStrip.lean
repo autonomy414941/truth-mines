@@ -50,7 +50,7 @@ private lemma sum_inv_natCast_add_one (n : ℕ) :
   rfl
 
 /-- The partial sums of the series `∑ 1 / (m + 1)` are the harmonic numbers, real version. -/
-private lemma sum_inv_natCast_add_one_real (n : ℕ) :
+lemma sum_inv_natCast_add_one_real (n : ℕ) :
     ∑ m ∈ Finset.range n, ((m : ℝ) + 1)⁻¹ = ((harmonic n : ℚ) : ℝ) := by
   rw [harmonic]
   push_cast
@@ -65,7 +65,7 @@ private lemma inv_add_one_sub_inv_eq {z : ℂ} {m : ℕ} (hzm : z + m ≠ 0) :
 
 /-- The Weierstrass bound for the digamma series summand on a bounded substrip of the
 right half-plane. -/
-private lemma norm_inv_add_one_sub_inv_le {a R : ℝ} (ha : 0 < a) (ha1 : a ≤ 1) {z : ℂ}
+lemma norm_inv_add_one_sub_inv_le {a R : ℝ} (ha : 0 < a) (ha1 : a ≤ 1) {z : ℂ}
     (hza : a ≤ z.re) (hzR : ‖z‖ ≤ R) (m : ℕ) :
     ‖((m : ℂ) + 1)⁻¹ - (z + m)⁻¹‖ ≤ (R + 1) / (a * ((m : ℝ) + 1) ^ 2) := by
   have hm0 : (0 : ℝ) ≤ m := Nat.cast_nonneg m
@@ -111,7 +111,7 @@ private lemma norm_inv_add_one_sub_inv_le' {a : ℝ} (ha : 0 < a) (ha1 : a ≤ 1
         linarith
 
 /-- Summability of the comparison series `∑ 1 / (m + 1) ^ 2`. -/
-private lemma summable_one_div_natCast_add_one_sq :
+lemma summable_one_div_natCast_add_one_sq :
     Summable (fun m : ℕ => 1 / ((m : ℝ) + 1) ^ 2) := by
   have h := Real.summable_one_div_nat_pow.mpr (one_lt_two : (1 : ℕ) < 2)
   exact ((summable_nat_add_iff 1).mpr h).congr fun n => by push_cast; ring
@@ -130,7 +130,7 @@ private lemma hasSum_sub_succ_of_tendsto_zero {E : Type*} [AddCommGroup E] [Topo
   rwa [tendsto_nhds_unique h2.tendsto_sum_nat h1] at h2
 
 /-- The tail of the series `∑ 1 / (m + 1) ^ 2` past `N` is at most `1 / N`. -/
-private lemma tsum_one_div_natCast_add_add_one_sq_le {N : ℕ} (hN : 1 ≤ N) :
+lemma tsum_one_div_natCast_add_add_one_sq_le {N : ℕ} (hN : 1 ≤ N) :
     ∑' i : ℕ, 1 / (((i + N : ℕ) : ℝ) + 1) ^ 2 ≤ (N : ℝ)⁻¹ := by
   have hNR : (1 : ℝ) ≤ (N : ℝ) := by exact_mod_cast hN
   have hpos : ∀ i : ℕ, (0 : ℝ) < (i : ℝ) + N := fun i => by
@@ -330,7 +330,7 @@ private lemma exp_logGammaSeq {z : ℂ} (hz : 0 < z.re) {n : ℕ} (hn : n ≠ 0)
 /-! ## The series on the right half-plane -/
 
 /-- The digamma series on the right half-plane. -/
-private lemma hasSum_digamma_of_re_pos {z₀ : ℂ} (hz₀ : 0 < z₀.re) :
+lemma hasSum_digamma_of_re_pos {z₀ : ℂ} (hz₀ : 0 < z₀.re) :
     HasSum (fun m : ℕ => ((m : ℂ) + 1)⁻¹ - (z₀ + m)⁻¹)
       (digamma z₀ + Real.eulerMascheroniConstant) := by
   set a : ℝ := min (z₀.re / 2) 1 with ha_def
