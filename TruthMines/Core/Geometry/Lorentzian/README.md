@@ -51,7 +51,7 @@ the global black-hole boundary conditions.
 
 ## Intrinsic geodesics and exponential coordinates
 
-[GeodesicExponential/](GeodesicExponential/README.md) constructs actual smooth affine geodesics and the intrinsic local exponential map with identity differential; its joint endpoint inverse solves the short two-point problem in an open initial-velocity neighborhood. The proofs use the existing intrinsic covariant derivative, shared smooth ODE flow and real atlas transition law.
+[GeodesicExponential/](GeodesicExponential/README.md) constructs actual smooth affine geodesics and the intrinsic local exponential map with identity differential; its joint endpoint inverse solves the short two-point problem in an open initial-velocity neighborhood. The [Whitehead theorem](GeodesicExponential/Whitehead.lean) now constructs arbitrarily small convex normal neighborhoods, with smooth joint actual geodesics, a star-shaped normal exponential domain over every point, and uniqueness among all geodesic segments remaining in the neighborhood. The proofs use the existing intrinsic covariant derivative, shared smooth ODE flow and real atlas transition law.
 
 [GaussianNormal/](GaussianNormal/README.md) constructs true Gaussian normal coordinates from any smooth marked spacelike hypersurface with its prescribed unit normal, locally in a two-sided product neighborhood. The entire pulled-back metric has unit lapse, zero shift and positive spatial part, not just its initial slice; the time lines obey the actual affine geodesic equation. The smooth Levi–Civita connection is constructed, not assumed.
 
