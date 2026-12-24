@@ -172,6 +172,25 @@ theorem integral_centerOrbitAverage (μ : Measure (normOneGL n K)) [μ.IsHaarMea
 def fullCenterAutomorphicMeasure (hn : 0 < n) (μ : Measure (normOneGL n K)) :
     Measure (fullCenterQuotient n K) := (normOneAutomorphicMeasure n μ).map (normOneToFullCenter hn)
 
+instance fullCenter_measurableConstSMul : MeasurableConstSMul (AdelicGL n K) (fullCenterQuotient n K) where
+  measurable_const_smul g := QuotientGroup.measurable_from_quotient.mpr
+    (QuotientGroup.measurable_coe.comp (measurable_const.mul measurable_id))
+
+instance fullCenterAutomorphicMeasure_openPos (hn : 0 < n) (μ : Measure (normOneGL n K)) [μ.IsHaarMeasure] :
+    (fullCenterAutomorphicMeasure hn μ).IsOpenPosMeasure := by
+  constructor
+  intro U ho hne
+  have hm : MeasurableSet U := by
+    change MeasurableSet (QuotientGroup.mk (s := rationalFullCenter n K) ⁻¹' U)
+    exact (ho.preimage QuotientGroup.continuous_mk).measurableSet
+  rw [fullCenterAutomorphicMeasure,Measure.map_apply (measurable_normOneToFullCenter hn) hm]
+  have hc : Continuous (normOneToFullCenter (K := K) hn) :=
+    (fullCenterQuotientHomeomorph hn).continuous.comp (continuous_mapCosets _ _ _ _ continuous_id)
+  apply (ho.preimage hc).measure_ne_zero _
+  obtain ⟨y,hy⟩ := hne
+  obtain ⟨g,rfl⟩ := inverseCoset_surj (rationalFullCenter n K) y
+  exact ⟨_,(normOneToFullCenter_projection hn g).symm ▸ hy⟩
+
 /-- Right translation by every adelic general linear matrix preserves the full
 central quotient measure. Its split central part acts trivially. -/
 theorem fullCenterAutomorphicMeasure_smul (hn : 0 < n) (μ : Measure (normOneGL n K)) [μ.IsHaarMeasure]
