@@ -397,6 +397,62 @@ def IsTangentialVector (p : M) (v : TangentSpace I∂ p) : Prop :=
       (mfderiv I∂ 𝓘(ℝ, Euc) (e.extend I∂) p v).ofLp 0 = 0
 
 omit [IsManifold I∂ ∞ M] in
+/-- The actual transverse tangent coordinate transforms by the positive normal
+entry of the half-space chart transition at every boundary point. No metric
+or non-nullness assumption is needed. -/
+theorem chartCoordEquiv_normal_transform {e e₂ : OpenPartialHomeomorph M H∂}
+    (he : e ∈ IsManifold.maximalAtlas I∂ ∞ M)
+    (he₂ : e₂ ∈ IsManifold.maximalAtlas I∂ ∞ M) {p : M}
+    (hp : p ∈ e.source) (hp₂ : p ∈ e₂.source)
+    (hbd : I∂.IsBoundaryPoint p) (v : TangentSpace I∂ p) :
+    chartCoordEquiv he₂ hp₂ v 0 =
+      transitionJac I∂ e e₂ (e.extend I∂ p) 0 0 * chartCoordEquiv he hp v 0 := by
+  have hy : e.extend I∂ p ∈ (I∂.extendCoordChange e e₂).source := by
+    refine ⟨(e.extend I∂).map_source ((e.extend_source (I := I∂)).symm ▸ hp), ?_⟩
+    show (e.extend I∂).symm (e.extend I∂ p) ∈ (e₂.extend I∂).source
+    rw [(e.extend I∂).left_inv ((e.extend_source (I := I∂)).symm ▸ hp)]
+    exact (e₂.extend_source (I := I∂)).symm ▸ hp₂
+  have hy0 : e.extend I∂ p 0 = 0 := (isBoundaryPoint_iff_extend_zero he hp).mp hbd
+  have htr := mfderivWithin_transition_eq_comp he he₂ hy
+  have hlin : mfderiv I∂ 𝓘(ℝ, Euc) (e₂.extend I∂) p v =
+      fderivWithin ℝ (I∂.extendCoordChange e e₂) (range I∂) (e.extend I∂ p)
+        (chartCoordEquiv he hp v) := by
+    have hleft : (e.extend I∂).symm (e.extend I∂ p) = p :=
+      (e.extend I∂).left_inv ((e.extend_source (I := I∂)).symm ▸ hp)
+    rw [htr]
+    change _ = mfderiv I∂ 𝓘(ℝ, Euc) (e₂.extend I∂) ((e.extend I∂).symm (e.extend I∂ p))
+      (mfderiv[range I∂] (e.extend I∂).symm (e.extend I∂ p)
+        (mfderiv I∂ 𝓘(ℝ, Euc) (e.extend I∂) p v))
+    have he1 : e ∈ IsManifold.maximalAtlas I∂ 1 M :=
+      IsManifold.maximalAtlas_subset_of_le (by simp : (1 : ℕ∞ω) ≤ ∞) he
+    have hid := mfderivWithin_extend_symm_comp_mfderiv_extend' he1 hp
+    have harg : mfderiv[range I∂] (e.extend I∂).symm (e.extend I∂ p)
+        (mfderiv I∂ 𝓘(ℝ, Euc) (e.extend I∂) p v) = v :=
+      (congrArg (fun L => L v) hid).trans rfl
+    rw [harg, hleft]
+  change (mfderiv I∂ 𝓘(ℝ, Euc) (e₂.extend I∂) p v).ofLp 0 = _
+  rw [hlin]
+  have hexp : chartCoordEquiv he hp v =
+      ∑ j : Fin (m + 1), chartCoordEquiv he hp v j • EuclideanSpace.single j (1 : ℝ) := by
+    ext i
+    simp [EuclideanSpace.single, Pi.single_apply]
+  have hsum : (fderivWithin ℝ (I∂.extendCoordChange e e₂) (range I∂) (e.extend I∂ p)
+      (chartCoordEquiv he hp v)) 0 =
+      ∑ j : Fin (m + 1), chartCoordEquiv he hp v j *
+        transitionJac I∂ e e₂ (e.extend I∂ p) 0 j := by
+    conv_lhs => rw [hexp]
+    rw [map_sum, WithLp.ofLp_sum, Finset.sum_apply]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    rw [map_smul, transitionJac_apply]
+    rfl
+  rw [hsum, Fin.sum_univ_succ]
+  have hzero : (∑ j : Fin m, chartCoordEquiv he hp v j.succ *
+      transitionJac I∂ e e₂ (e.extend I∂ p) 0 j.succ) = 0 := by
+    refine Finset.sum_eq_zero fun j _ => ?_
+    rw [transitionJac_zero_succ he he₂ hy hy0 j, mul_zero]
+  rw [hzero, add_zero, mul_comm]
+
+omit [IsManifold I∂ ∞ M] in
 lemma isTangentialVector_iff_chart {e : OpenPartialHomeomorph M H∂}
     (he : e ∈ IsManifold.maximalAtlas I∂ ∞ M) {p : M} (hp : p ∈ e.source)
     (hbd : I∂.IsBoundaryPoint p) (v : TangentSpace I∂ p) :
@@ -405,50 +461,8 @@ lemma isTangentialVector_iff_chart {e : OpenPartialHomeomorph M H∂}
   · intro hv; exact hv.2 e he hp
   · intro hv0
     refine ⟨hbd, fun e₂ he₂ hp₂ => ?_⟩
-    have hy : e.extend I∂ p ∈ (I∂.extendCoordChange e e₂).source := by
-      refine ⟨(e.extend I∂).map_source ((e.extend_source (I := I∂)).symm ▸ hp), ?_⟩
-      show (e.extend I∂).symm (e.extend I∂ p) ∈ (e₂.extend I∂).source
-      rw [(e.extend I∂).left_inv ((e.extend_source (I := I∂)).symm ▸ hp)]
-      exact (e₂.extend_source (I := I∂)).symm ▸ hp₂
-    have hy0 : e.extend I∂ p 0 = 0 := (isBoundaryPoint_iff_extend_zero he hp).mp hbd
-    have htr := mfderivWithin_transition_eq_comp he he₂ hy
-    have hlin : mfderiv I∂ 𝓘(ℝ, Euc) (e₂.extend I∂) p v =
-        fderivWithin ℝ (I∂.extendCoordChange e e₂) (range I∂) (e.extend I∂ p)
-          (chartCoordEquiv he hp v) := by
-      have hleft : (e.extend I∂).symm (e.extend I∂ p) = p :=
-        (e.extend I∂).left_inv ((e.extend_source (I := I∂)).symm ▸ hp)
-      rw [htr]
-      change _ = mfderiv I∂ 𝓘(ℝ, Euc) (e₂.extend I∂) ((e.extend I∂).symm (e.extend I∂ p))
-        (mfderiv[range I∂] (e.extend I∂).symm (e.extend I∂ p)
-          (mfderiv I∂ 𝓘(ℝ, Euc) (e.extend I∂) p v))
-      have he1 : e ∈ IsManifold.maximalAtlas I∂ 1 M :=
-        IsManifold.maximalAtlas_subset_of_le (by simp : (1 : ℕ∞ω) ≤ ∞) he
-      have hid := mfderivWithin_extend_symm_comp_mfderiv_extend' he1 hp
-      have harg : mfderiv[range I∂] (e.extend I∂).symm (e.extend I∂ p)
-          (mfderiv I∂ 𝓘(ℝ, Euc) (e.extend I∂) p v) = v :=
-        (congrArg (fun L => L v) hid).trans rfl
-      rw [harg, hleft]
-    rw [hlin]
-    have hexp : chartCoordEquiv he hp v =
-        ∑ j : Fin m, chartCoordEquiv he hp v j.succ • EuclideanSpace.single j.succ (1 : ℝ) := by
-      ext i
-      refine Fin.cases ?_ ?_ i
-      · simp [hv0, EuclideanSpace.single, (Fin.succ_ne_zero _).symm]
-      · intro k
-        simp [EuclideanSpace.single, Pi.single_apply]
-    rw [hexp, map_sum]
-    have hsum0 : (∑ j : Fin m,
-        fderivWithin ℝ (I∂.extendCoordChange e e₂) (range I∂) (e.extend I∂ p)
-          (chartCoordEquiv he hp v j.succ • EuclideanSpace.single j.succ (1 : ℝ))) 0 =
-        ∑ j : Fin m, chartCoordEquiv he hp v j.succ *
-          transitionJac I∂ e e₂ (e.extend I∂ p) 0 j.succ := by
-      rw [WithLp.ofLp_sum, Finset.sum_apply]
-      refine Finset.sum_congr rfl fun j _ => ?_
-      rw [map_smul, transitionJac_apply]
-      rfl
-    rw [hsum0]
-    exact Finset.sum_eq_zero fun j _ => by
-      rw [transitionJac_zero_succ he he₂ hy hy0 j, mul_zero]
+    change chartCoordEquiv he₂ hp₂ v 0 = 0
+    rw [chartCoordEquiv_normal_transform he he₂ hp hp₂ hbd v, hv0, mul_zero]
 
 /-- Intrinsic condition that the boundary `∂M` is nowhere null for `g` (the induced metric on
 every tangent hyperplane `T_p ∂M` is nondegenerate). -/
