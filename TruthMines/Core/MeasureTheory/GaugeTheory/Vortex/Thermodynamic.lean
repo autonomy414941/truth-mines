@@ -1,0 +1,96 @@
+module
+
+public import TruthMines.Core.MeasureTheory.GaugeTheory.Vortex.WilsonArea
+public import Mathlib.Analysis.SpecificLimits.Normed
+
+/-!
+# Thermodynamic consequences of vortex condensation
+
+The finite-volume result implies a vanishing odd electric sector and a
+positive area-decay exponent for macroscopic half-period Wilson rectangles
+on growing tori with polynomially bounded transverse area. No uniqueness
+or existence of an infinite-volume continuum gauge field is used.
+-/
+
+@[expose] public section
+namespace TruthMines.Core.MeasureTheory.GaugeTheory.CenterFlux.Vortex
+
+open Filter StaticCharge
+open scoped Topology
+
+/-- Exact elementary range in which the geometric ratio in the estimate is less than one. -/
+theorem area_ratio_lt_one_iff (β : ℝ) :
+    576*(Real.exp (2*β)-1) < 1 ↔ β < Real.log (577/576)/2 := by
+  have e : Real.exp (2*β) < 577/576 ↔ 2*β < Real.log (577/576) :=
+    Real.lt_log_iff_exp_lt (by norm_num) |>.symm
+  constructor <;> intro h
+  · have := e.mp (by linarith)
+    linarith
+  · have := e.mpr (by linarith)
+    linarith
+
+variable {Λ : ℕ → Fin 4 → ℕ} [∀ n i, NeZero (Λ n i)]
+
+/-- Along arbitrary sequences with growing normal area and polynomially
+bounded transverse area, the physical odd electric sector tends to zero.
+Parity is used only in the reflection-positivity lower bound. -/
+theorem electricFlux_tendsto_zero (d : Fin 4) (hd : d ≠ 0) {β : ℝ} (hβ : 0 ≤ β)
+    (hsmall : β < Real.log (577/576)/2) (p : ℕ)
+    (he : ∀ n, ∃ M, Λ n 0 = 2*M)
+    (hg : Tendsto (fun n => Λ n d * Λ n 0) atTop atTop)
+    (ht : ∀ᶠ n in atTop, transverseArea (Λ n) d ≤ (Λ n d * Λ n 0)^p)
+    (v : (n : ℕ) → ZMod (Λ n d)) :
+    Tendsto (fun n => electricFlux (L := Λ n) β d (v n)) atTop (𝓝 0) := by
+  let k (n : ℕ) := Λ n d * Λ n 0
+  let ρ := 576*(Real.exp (2*β)-1)
+  have hρ : 0 ≤ ρ := mul_nonneg (by norm_num) (sub_nonneg.mpr (Real.one_le_exp (by linarith)))
+  have hlim := (tendsto_pow_const_mul_const_pow_of_lt_one p hρ
+    ((area_ratio_lt_one_iff β).mpr hsmall)).comp hg
+  apply squeeze_zero' _ _ hlim
+  · exact Filter.Eventually.of_forall fun n => by
+      obtain ⟨M,hM⟩ := he n
+      exact electricFlux_nonneg_even hM β d hd (v n)
+  · filter_upwards [ht] with n hn
+    obtain ⟨M,hM⟩ := he n
+    have hf := electricFlux_nonneg_even hM β d hd (v n)
+    have hh := electricFlux_le_area_rate (L := Λ n) hβ d hd (v n)
+    have hp : (transverseArea (Λ n) d : ℝ) ≤ (k n : ℝ)^p := by exact_mod_cast hn
+    exact (show electricFlux (L := Λ n) β d (v n) ≤ 2*electricFlux (L := Λ n) β d (v n)
+      by linarith).trans (hh.trans (mul_le_mul_of_nonneg_right hp (pow_nonneg hρ _)))
+
+/-- Every area rate strictly between the geometric ratio and one eventually
+bounds the fourth power of the actual winding half-period rectangle. This is
+a genuine exponential area bound, not a statement that assumes decay of
+the electric sector. -/
+theorem halfRectangle_eventually_area (d : Fin 4) (hd : d ≠ 0) {β η : ℝ} (hβ : 0 ≤ β)
+    (hη : 576*(Real.exp (2*β)-1) < η) (hη1 : η < 1) (p : ℕ)
+    (H M : ℕ → ℕ) (he : ∀ n, Λ n d = 2*H n) (hs : ∀ n, Λ n 0 = 2*M n)
+    (hg : Tendsto (fun n => Λ n d*Λ n 0) atTop atTop)
+    (ht : ∀ᶠ n in atTop, transverseArea (Λ n) d ≤ (Λ n d*Λ n 0)^p)
+    (x : (n : ℕ) → Site4D (Λ n)) :
+    Tendsto (fun n => η^(Λ n d*Λ n 0)) atTop (𝓝 0) ∧
+      ∀ᶠ n in atTop,
+      |rectangleMean β (x n) d 0 (H n) (M n)|^4 ≤ η^(Λ n d*Λ n 0) := by
+  let k (n : ℕ) := Λ n d*Λ n 0
+  let ρ := 576*(Real.exp (2*β)-1)
+  have hρ : 0 ≤ ρ := mul_nonneg (by norm_num) (sub_nonneg.mpr (Real.one_le_exp (by linarith)))
+  have hη0 : 0 < η := lt_of_le_of_lt hρ hη
+  refine ⟨(tendsto_pow_atTop_nhds_zero_of_lt_one hη0.le hη1).comp hg, ?_⟩
+  have hlim := (tendsto_pow_const_mul_const_pow_of_lt_one p (div_nonneg hρ hη0.le)
+    ((div_lt_one hη0).mpr hη)).comp hg
+  have small : ∀ᶠ n in atTop, 32*((k n : ℝ)^p*(ρ/η)^(k n)) ≤ 1 := by
+    have hz : Tendsto (fun n => 32*((k n : ℝ)^p*(ρ/η)^(k n))) atTop (𝓝 0) := by
+      simpa [k] using hlim.const_mul 32
+    exact (hz.eventually_lt_const (by norm_num : (0:ℝ) < 1)).mono fun _ h => h.le
+  filter_upwards [ht,small] with n hn hh
+  have hw := halfRectangle_area_law hd (he n) (hs n) hβ (x n)
+  rw [← he n, ← hs n] at hw
+  have hp : (transverseArea (Λ n) d : ℝ) ≤ (k n : ℝ)^p := by exact_mod_cast hn
+  have hnp : 0 < η^(k n) := pow_pos hη0 _
+  have hc : (32*(k n : ℝ)^p)*ρ^(k n) ≤ η^(k n) := by
+    apply (div_le_iff₀ hnp).mp
+    simpa only [div_pow, mul_div_assoc, mul_assoc, one_mul] using hh
+  exact hw.trans ((mul_le_mul_of_nonneg_right
+    (mul_le_mul_of_nonneg_left hp (by norm_num : (0:ℝ)≤32)) (pow_nonneg hρ _)).trans hc)
+
+end TruthMines.Core.MeasureTheory.GaugeTheory.CenterFlux.Vortex
