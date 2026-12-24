@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests for tools/verify_lean.py, tools/audit_env.lean, and tools/index_formal_conjectures.py."""
+"""Tests for tools/verify_lean.py and tools/audit_env.lean."""
 
 from __future__ import annotations
 
@@ -19,7 +19,6 @@ import time
 import unittest
 from unittest import mock
 
-import index_formal_conjectures as indexer
 import verify_lean as verifier
 
 
@@ -1691,331 +1690,387 @@ class RealLeanVerifierTests(unittest.TestCase):
             self.assertIn("sorryAx", mixed[2].disallowed_axioms.get("sneaky", []))
             self.assertTrue(mixed[3].passed)
 
+    @unittest.skipUnless(shutil.which("lake") is not None, "real Lake binary not installed")
+    def test_real_lean_results_spec_and_solution_audit(self) -> None:
+        files: dict[str, str] = {
+            "TruthMines/Core/Algebra/Base.lean": (
+                "module\n"
+                "@[expose] public section\n"
+                "namespace TruthMines.Core.Algebra\n"
+                "def CorePred (n : Nat) : Prop := n = n\n"
+                "end TruthMines.Core.Algebra\n"
+            ),
+            "TruthMines/LegacyPkg/Basic.lean": (
+                "namespace TruthMines.LegacyPkg\n"
+                "def LegacyPred : Prop := True\n"
+                "theorem legacy_ok : LegacyPred := trivial\n"
+                "end TruthMines.LegacyPkg\n"
+            ),
+            "TruthMines/LegacyPkg/Main.lean": (
+                "import TruthMines.LegacyPkg.Basic\n"
+                "namespace TruthMines.LegacyPkg\n"
+                "theorem main_ok : LegacyPred := legacy_ok\n"
+                "end TruthMines.LegacyPkg\n"
+            ),
+            # Other valid Results package referenced by SpecOk.
+            "TruthMines/Results/OtherSpec/Statement.lean": (
+                "module\n"
+                "@[expose] public section\n"
+                "namespace TruthMines.Results.OtherSpec\n"
+                "def OtherDef (n : Nat) : Prop := n = n\n"
+                "def Claim.other : Prop := OtherDef 0\n"
+                "end TruthMines.Results.OtherSpec\n"
+            ),
+            "TruthMines/Results/OtherSpec/Solution.lean": (
+                "module\n"
+                "public import TruthMines.Results.OtherSpec.Statement\n"
+                "namespace TruthMines.Results.OtherSpec\n"
+                "public theorem other : Claim.other := rfl\n"
+                "end TruthMines.Results.OtherSpec\n"
+            ),
+            # Valid full Results/SpecOk package with Statement/Vocab.lean, deriving DecidableEq,
+            # used helper theorem, mono + universe-polymorphic claims, Proof.lean, and Solution.lean.
+            "TruthMines/Results/SpecOk/Statement/Vocab.lean": (
+                "module\n"
+                "public import TruthMines.Core.Algebra.Base\n"
+                "public import TruthMines.Results.OtherSpec.Statement\n"
+                "@[expose] public section\n"
+                "namespace TruthMines.Results.SpecOk\n"
+                "structure Widget where\n"
+                "  val : Nat\n"
+                "  deriving DecidableEq\n"
+                "theorem helper_used : (0 : Nat) = 0 := rfl\n"
+                "def GoodWidget (w : Widget) : Prop :=\n"
+                "  TruthMines.Core.Algebra.CorePred w.val ∧\n"
+                "  TruthMines.Results.OtherSpec.OtherDef w.val ∧\n"
+                "  (helper_used = helper_used)\n"
+                "end TruthMines.Results.SpecOk\n"
+            ),
+            "TruthMines/Results/SpecOk/Statement.lean": (
+                "module\n"
+                "public import TruthMines.Results.SpecOk.Statement.Vocab\n"
+                "@[expose] public section\n"
+                "namespace TruthMines.Results.SpecOk\n"
+                "def Claim.mono : Prop := ∀ w : Widget, GoodWidget w\n"
+                "def Claim.poly.{u, v} : Prop := ∀ (α : Type u) (β : Type v), α → β → True\n"
+                "end TruthMines.Results.SpecOk\n"
+            ),
+            "TruthMines/Results/SpecOk/Proof.lean": (
+                "module\n"
+                "public import TruthMines.Results.SpecOk.Statement\n"
+                "namespace TruthMines.Results.SpecOk\n"
+                "public theorem prove_mono : Claim.mono := fun _ => ⟨rfl, rfl, rfl⟩\n"
+                "end TruthMines.Results.SpecOk\n"
+            ),
+            "TruthMines/Results/SpecOk/Solution.lean": (
+                "module\n"
+                "public import TruthMines.Results.SpecOk.Statement\n"
+                "import TruthMines.Results.SpecOk.Proof\n"
+                "namespace TruthMines.Results.SpecOk\n"
+                "public theorem mono : Claim.mono := prove_mono\n"
+                "public theorem poly.{u, v} : Claim.poly.{u, v} := fun _ _ _ _ => trivial\n"
+                "end TruthMines.Results.SpecOk\n"
+            ),
+            # Valid compat non-module Solution.lean importing module Statement.lean + legacy non-module proof.
+            "TruthMines/Results/CompatNonMod/Statement.lean": (
+                "module\n"
+                "@[expose] public section\n"
+                "namespace TruthMines.Results.CompatNonMod\n"
+                "def Claim.ok : Prop := True\n"
+                "end TruthMines.Results.CompatNonMod\n"
+            ),
+            "TruthMines/Results/CompatNonMod/Solution.lean": (
+                "import TruthMines.Results.CompatNonMod.Statement\n"
+                "import TruthMines.LegacyPkg.Basic\n"
+                "namespace TruthMines.Results.CompatNonMod\n"
+                "theorem ok : Claim.ok := TruthMines.LegacyPkg.legacy_ok\n"
+                "end TruthMines.Results.CompatNonMod\n"
+            ),
+            # Negative: no Claim.* in Statement.lean.
+            "TruthMines/Results/BadNoClaims/Statement.lean": (
+                "module\n@[expose] public section\nnamespace TruthMines.Results.BadNoClaims\n"
+                "def helper : Nat := 0\nend TruthMines.Results.BadNoClaims\n"
+            ),
+            # Negative: parameterized Claim.*.
+            "TruthMines/Results/BadParamClaim/Statement.lean": (
+                "module\n@[expose] public section\nnamespace TruthMines.Results.BadParamClaim\n"
+                "def Claim.bad (n : Nat) : Prop := n = n\nend TruthMines.Results.BadParamClaim\n"
+            ),
+            # Negative: private Claim.*.
+            "TruthMines/Results/BadPrivateClaim/Statement.lean": (
+                "module\n@[expose] public section\nnamespace TruthMines.Results.BadPrivateClaim\n"
+                "private def Claim.hidden : Prop := True\nend TruthMines.Results.BadPrivateClaim\n"
+            ),
+            # Negative: nested Claim.Sub.nested.
+            "TruthMines/Results/BadNestedClaim/Statement.lean": (
+                "module\n@[expose] public section\nnamespace TruthMines.Results.BadNestedClaim\n"
+                "def Claim.Sub.nested : Prop := True\nend TruthMines.Results.BadNestedClaim\n"
+            ),
+            # Negative: Claim.* declared inside Statement/Vocab.lean.
+            "TruthMines/Results/BadVocabClaim/Statement/Vocab.lean": (
+                "module\n@[expose] public section\nnamespace TruthMines.Results.BadVocabClaim\n"
+                "def Claim.misplaced : Prop := True\nend TruthMines.Results.BadVocabClaim\n"
+            ),
+            # Negative: opaque in Statement.lean.
+            "TruthMines/Results/BadOpaque/Statement.lean": (
+                "module\n@[expose] public section\nnamespace TruthMines.Results.BadOpaque\n"
+                "opaque secret : Nat := 0\n"
+                "def Claim.ok : Prop := secret = secret\nend TruthMines.Results.BadOpaque\n"
+            ),
+            # Negative: unreachable public theorem in Statement.lean.
+            "TruthMines/Results/BadUnusedPubThm/Statement.lean": (
+                "module\n@[expose] public section\nnamespace TruthMines.Results.BadUnusedPubThm\n"
+                "theorem unused_pub : True := trivial\n"
+                "def Claim.ok : Prop := True\nend TruthMines.Results.BadUnusedPubThm\n"
+            ),
+            # Negative: unreachable private theorem in Statement.lean.
+            "TruthMines/Results/BadUnusedPrivThm/Statement.lean": (
+                "module\n@[expose] public section\nnamespace TruthMines.Results.BadUnusedPrivThm\n"
+                "private theorem unused_priv : True := trivial\n"
+                "def Claim.ok : Prop := True\nend TruthMines.Results.BadUnusedPrivThm\n"
+            ),
+            # Negative: unreachable theorem in Statement/Vocab.lean.
+            "TruthMines/Results/BadUnusedVocabThm/Statement/Vocab.lean": (
+                "module\n@[expose] public section\nnamespace TruthMines.Results.BadUnusedVocabThm\n"
+                "theorem unused_vocab : True := trivial\n"
+                "def tag : Nat := 1\nend TruthMines.Results.BadUnusedVocabThm\n"
+            ),
+            "TruthMines/Results/BadUnusedVocabThm/Statement.lean": (
+                "module\npublic import TruthMines.Results.BadUnusedVocabThm.Statement.Vocab\n"
+                "@[expose] public section\nnamespace TruthMines.Results.BadUnusedVocabThm\n"
+                "def Claim.ok : Prop := tag = 1\nend TruthMines.Results.BadUnusedVocabThm\n"
+            ),
+            # Negative: Statement.lean referencing legacy non-Core/non-Results module.
+            "TruthMines/Results/BadLegacyDep/Statement.lean": (
+                "import TruthMines.LegacyPkg.Basic\n"
+                "namespace TruthMines.Results.BadLegacyDep\n"
+                "def Claim.ok : Prop := TruthMines.LegacyPkg.LegacyPred\n"
+                "end TruthMines.Results.BadLegacyDep\n"
+            ),
+            # Negative Solution cases sharing a valid Statement.lean each.
+            "TruthMines/Results/BadMissingThm/Statement.lean": (
+                "module\n@[expose] public section\nnamespace TruthMines.Results.BadMissingThm\n"
+                "def Claim.a : Prop := True\ndef Claim.b : Prop := True\nend TruthMines.Results.BadMissingThm\n"
+            ),
+            "TruthMines/Results/BadMissingThm/Solution.lean": (
+                "module\npublic import TruthMines.Results.BadMissingThm.Statement\n"
+                "namespace TruthMines.Results.BadMissingThm\n"
+                "public theorem a : Claim.a := trivial\nend TruthMines.Results.BadMissingThm\n"
+            ),
+            "TruthMines/Results/BadExtraThm/Statement.lean": (
+                "module\n@[expose] public section\nnamespace TruthMines.Results.BadExtraThm\n"
+                "def Claim.a : Prop := True\nend TruthMines.Results.BadExtraThm\n"
+            ),
+            "TruthMines/Results/BadExtraThm/Solution.lean": (
+                "module\npublic import TruthMines.Results.BadExtraThm.Statement\n"
+                "namespace TruthMines.Results.BadExtraThm\n"
+                "public theorem a : Claim.a := trivial\n"
+                "public theorem extra : True := trivial\nend TruthMines.Results.BadExtraThm\n"
+            ),
+            "TruthMines/Results/BadUnfolded/Statement.lean": (
+                "module\n@[expose] public section\nnamespace TruthMines.Results.BadUnfolded\n"
+                "def Claim.a : Prop := True\nend TruthMines.Results.BadUnfolded\n"
+            ),
+            "TruthMines/Results/BadUnfolded/Solution.lean": (
+                "module\npublic import TruthMines.Results.BadUnfolded.Statement\n"
+                "namespace TruthMines.Results.BadUnfolded\n"
+                "public theorem a : True := trivial\nend TruthMines.Results.BadUnfolded\n"
+            ),
+            "TruthMines/Results/BadUnivSpec/Statement.lean": (
+                "module\n@[expose] public section\nnamespace TruthMines.Results.BadUnivSpec\n"
+                "def Claim.poly.{u, v} : Prop := ∀ (α : Type u) (β : Type v), α → β → True\n"
+                "end TruthMines.Results.BadUnivSpec\n"
+            ),
+            "TruthMines/Results/BadUnivSpec/Solution.lean": (
+                "module\npublic import TruthMines.Results.BadUnivSpec.Statement\n"
+                "namespace TruthMines.Results.BadUnivSpec\n"
+                "public theorem poly : Claim.poly.{0, 0} := fun _ _ _ _ => trivial\n"
+                "end TruthMines.Results.BadUnivSpec\n"
+            ),
+            "TruthMines/Results/BadUnivDiag/Statement.lean": (
+                "module\n@[expose] public section\nnamespace TruthMines.Results.BadUnivDiag\n"
+                "def Claim.poly.{u, v} : Prop := ∀ (α : Type u) (β : Type v), α → β → True\n"
+                "end TruthMines.Results.BadUnivDiag\n"
+            ),
+            "TruthMines/Results/BadUnivDiag/Solution.lean": (
+                "module\npublic import TruthMines.Results.BadUnivDiag.Statement\n"
+                "namespace TruthMines.Results.BadUnivDiag\n"
+                "public theorem poly.{u} : Claim.poly.{u, u} := fun _ _ _ _ => trivial\n"
+                "end TruthMines.Results.BadUnivDiag\n"
+            ),
+            "TruthMines/Results/BadSpoofMod/Statement.lean": (
+                "module\n@[expose] public section\nnamespace TruthMines.Results.BadSpoofMod\n"
+                "def Claim.real : Prop := True\nend TruthMines.Results.BadSpoofMod\n"
+            ),
+            "TruthMines/Results/BadSpoofMod/Fake.lean": (
+                "module\n@[expose] public section\nnamespace TruthMines.Results.BadSpoofMod\n"
+                "def Claim.spoof : Prop := True\nend TruthMines.Results.BadSpoofMod\n"
+            ),
+            "TruthMines/Results/BadSpoofMod/Solution.lean": (
+                "module\npublic import TruthMines.Results.BadSpoofMod.Statement\n"
+                "public import TruthMines.Results.BadSpoofMod.Fake\n"
+                "namespace TruthMines.Results.BadSpoofMod\n"
+                "public theorem real : Claim.real := trivial\n"
+                "public theorem spoof : Claim.spoof := trivial\n"
+                "end TruthMines.Results.BadSpoofMod\n"
+            ),
+            "TruthMines/Results/BadNoImport/Statement.lean": (
+                "module\n@[expose] public section\nnamespace TruthMines.Results.BadNoImport\n"
+                "def Claim.a : Prop := True\nend TruthMines.Results.BadNoImport\n"
+            ),
+            "TruthMines/Results/BadNoImport/Proof.lean": (
+                "module\npublic import TruthMines.Results.BadNoImport.Statement\n"
+                "namespace TruthMines.Results.BadNoImport\n"
+                "public theorem helper : Claim.a := trivial\nend TruthMines.Results.BadNoImport\n"
+            ),
+            "TruthMines/Results/BadNoImport/Solution.lean": (
+                "module\npublic import TruthMines.Results.BadNoImport.Proof\n"
+                "namespace TruthMines.Results.BadNoImport\n"
+                "public theorem a : Claim.a := helper\nend TruthMines.Results.BadNoImport\n"
+            ),
+        }
 
-class IndexFormalConjecturesTests(unittest.TestCase):
-    def test_parses_multiline_attributes_examples_instances_filters_and_sorry(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)
-            erdos = root / "FormalConjectures" / "ErdosProblems" / "sample.lean"
-            erdos.parent.mkdir(parents=True)
-            erdos.write_text(
+            (root / "lakefile.toml").write_text(
                 textwrap.dedent(
                     """\
-                    module
-                    public import FormalConjecturesUtil
-                    @[expose] public section
-                    namespace Arxiv.«2211.10788»
+                    name = "truth_mines_spec_test"
+                    defaultTargets = ["TruthMines"]
 
-                    /--
-                    @[category research open, AMS 99]
-                    theorem inside_docstring : True := sorry
-                    -/
-                    @[category test, AMS 5]
-                    example : 1 + 1 = 2 := rfl
-
-                    theorem untagged_after_example : True := trivial
-
-                    @[category research open, question, AMS 11 5]
-                    theorem conjecture.part_a : True := by
-                      sorry
-
-                    @[category research solved,
-                      AMS 5,
-                      formal_proof using lean4 at "https://example.invalid/proof"]
-                    theorem already_settled : True := by
-                      trivial
-
-                    theorem unrelated_untagged : True := by
-                      sorry
-
-                    @[category research open, AMS 11]
-                    instance : Nonempty Nat := ⟨0⟩
-
-                    theorem untagged_after_instance : True := trivial
-
-                    @[category research open, AMS 11]
-                    theorem inline_open : True := by sorry
-
-                    end Arxiv.«2211.10788»
+                    [[lean_lib]]
+                    name = "TruthMines"
+                    globs = ["TruthMines.+"]
                     """
                 ),
                 encoding="utf-8",
             )
-            oeis = root / "FormalConjectures" / "OEIS" / "100.lean"
-            oeis.parent.mkdir(parents=True)
-            oeis.write_text(
-                "@[category research open, AMS 11] theorem z_inline : True := by sorry\n",
-                encoding="utf-8",
-            )
-
-            open_records = indexer.index_repository(root, category="research open")
-            self.assertEqual(
-                [r.declaration for r in open_records],
-                [
-                    "Arxiv.«2211.10788».conjecture.part_a",
-                    "Arxiv.«2211.10788».<instance:L29>",
-                    "Arxiv.«2211.10788».inline_open",
-                    "z_inline",
-                ],
-            )
-            self.assertEqual(open_records[0].source, "ErdosProblems")
-            self.assertTrue(open_records[0].is_question)
-            self.assertEqual(open_records[0].ams, (11, 5))
-            self.assertTrue(open_records[0].has_sorry)
-            self.assertFalse(open_records[1].has_sorry)
-
-            questions_only = indexer.index_repository(root, category="research open", questions_only=True)
-            self.assertEqual([r.declaration for r in questions_only], ["Arxiv.«2211.10788».conjecture.part_a"])
-
-            oeis_only = indexer.index_repository(root, category="research open", source="OEIS")
-            self.assertEqual([r.declaration for r in oeis_only], ["z_inline"])
-
-            all_records = indexer.index_repository(root, category="all")
-            self.assertEqual(len(all_records), 6)
-            self.assertNotIn("Arxiv.«2211.10788».untagged_after_example", [r.declaration for r in all_records])
-            self.assertNotIn("Arxiv.«2211.10788».untagged_after_instance", [r.declaration for r in all_records])
-            settled = [r for r in all_records if r.declaration == "Arxiv.«2211.10788».already_settled"][0]
-            self.assertFalse(settled.has_sorry)
-            self.assertEqual(settled.formal_proof, "https://example.invalid/proof")
-            self.assertIsNone(open_records[0].formal_proof)
-            self.assertEqual(all_records, sorted(all_records, key=lambda r: (r.path, r.line)))
-
-            ams11 = indexer.index_repository(root, category="all", ams_code=11)
-            self.assertEqual(len(ams11), 4)
-
-            summary = indexer.summarize(all_records)
-            self.assertEqual(summary["statements"], 6)
-            self.assertEqual(summary["files"], 2)
-
-            buf = io.StringIO()
-            with contextlib.redirect_stdout(buf):
-                rc = indexer.main(["--root", str(root), "--questions-only"])
-            self.assertEqual(rc, 0)
-            lines = [json.loads(line) for line in buf.getvalue().splitlines() if line.strip()]
-            self.assertEqual([item["declaration"] for item in lines], ["Arxiv.«2211.10788».conjecture.part_a"])
-
-    def test_records_upstream_repo_and_commit_provenance_from_git_tree(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            root = pathlib.Path(tmp)
-            target = root / "FormalConjectures" / "OEIS" / "251758.lean"
-            target.parent.mkdir(parents=True)
-            target.write_text(
-                "namespace OeisA251758\n"
-                "@[category research open, question, AMS 11]\n"
-                "theorem firstCommitClaim : True := by sorry\n"
-                "end OeisA251758\n",
-                encoding="utf-8",
-            )
-            subprocess.run(["git", "-C", str(root), "init", "-q"], check=True)
-            subprocess.run(["git", "-C", str(root), "config", "user.email", "test@example.invalid"], check=True)
-            subprocess.run(["git", "-C", str(root), "config", "user.name", "Test"], check=True)
-            subprocess.run(
-                [
-                    "git",
-                    "-C",
-                    str(root),
-                    "remote",
-                    "add",
-                    "origin",
-                    "https://token-user:secret-pass@github.com/google-deepmind/formal-conjectures.git",
-                ],
-                check=True,
-            )
-            subprocess.run(["git", "-C", str(root), "add", "."], check=True)
-            subprocess.run(["git", "-C", str(root), "commit", "-q", "-m", "first"], check=True)
-            first_sha = subprocess.check_output(
-                ["git", "-C", str(root), "rev-parse", "HEAD"], text=True
-            ).strip()
-
-            target.write_text(
-                "namespace OeisA251758\n"
-                "@[category research open, question, AMS 11]\n"
-                "theorem conjecture : True := by sorry\n"
-                "end OeisA251758\n",
-                encoding="utf-8",
-            )
-            subprocess.run(["git", "-C", str(root), "add", "."], check=True)
-            subprocess.run(["git", "-C", str(root), "commit", "-q", "-m", "second"], check=True)
-            head_sha = subprocess.check_output(
-                ["git", "-C", str(root), "rev-parse", "HEAD"], text=True
-            ).strip()
-
-            records = indexer.index_repository(root)
-            self.assertEqual([r.declaration for r in records], ["OeisA251758.conjecture"])
-            self.assertEqual(
-                records[0].source_repo,
-                "https://github.com/google-deepmind/formal-conjectures.git",
-            )
-            self.assertEqual(records[0].source_commit, head_sha)
-
-            # Specifying an earlier commit reads that exact commit's tree and sanitizes --source-repo.
-            from_first = indexer.index_repository(
-                root,
-                source_repo="https://user:pw@example.invalid/custom.git",
-                source_commit=first_sha,
-            )
-            self.assertEqual([r.declaration for r in from_first], ["OeisA251758.firstCommitClaim"])
-            self.assertEqual(from_first[0].source_repo, "https://example.invalid/custom.git")
-            self.assertEqual(from_first[0].source_commit, first_sha)
-
-            # Mutating the working tree without committing never attributes localClaim to HEAD.
-            target.write_text(
-                "namespace OeisA251758\n"
-                "@[category research open, question, AMS 11]\n"
-                "theorem localClaim : True := by sorry\n"
-                "end OeisA251758\n",
-                encoding="utf-8",
-            )
-            from_head = indexer.index_repository(root)
-            self.assertEqual([r.declaration for r in from_head], ["OeisA251758.conjecture"])
-            self.assertEqual(from_head[0].source_commit, head_sha)
-
-            from_worktree = indexer.index_repository(root, working_tree=True)
-            self.assertEqual([r.declaration for r in from_worktree], ["OeisA251758.localClaim"])
-            self.assertIsNone(from_worktree[0].source_commit)
-
-    def test_matches_upstream_github_prs_and_issues_without_prefix_collisions(self) -> None:
-        self.assertEqual(
-            indexer._parse_github_owner_repo("https://github.com/google-deepmind/formal-conjectures.git"),
-            ("google-deepmind", "formal-conjectures"),
-        )
-        self.assertEqual(
-            indexer._parse_github_owner_repo("git@github.com:google-deepmind/formal-conjectures.git"),
-            ("google-deepmind", "formal-conjectures"),
-        )
-        self.assertEqual(
-            indexer._parse_github_owner_repo("google-deepmind/formal-conjectures"),
-            ("google-deepmind", "formal-conjectures"),
-        )
-        self.assertIsNone(indexer._parse_github_owner_repo("https://example.invalid/a/b.git"))
-
-        with tempfile.TemporaryDirectory() as tmp:
-            root = pathlib.Path(tmp)
-            files = {
-                "FormalConjectures/OEIS/251758.lean": (
-                    "namespace OeisA251758\n"
-                    "@[category research open, question, AMS 11]\n"
-                    "theorem conjecture : True := by sorry\n"
-                    "end OeisA251758\n"
-                ),
-                "FormalConjectures/OEIS/25.lean": (
-                    "namespace OeisA25\n"
-                    "@[category research open, question, AMS 11]\n"
-                    "theorem conjecture : True := by sorry\n"
-                    "end OeisA25\n"
-                ),
-                "FormalConjectures/OEIS/224.lean": (
-                    "namespace OeisA224\n"
-                    "@[category research open, AMS 11]\n"
-                    "theorem conjecture : True := by sorry\n"
-                    "end OeisA224\n"
-                ),
-                "FormalConjectures/ErdosProblems/602.lean": (
-                    "namespace Erdos602\n"
-                    "@[category research open, AMS 5]\n"
-                    "theorem conjecture : True := by sorry\n"
-                    "end Erdos602\n"
-                ),
-                "FormalConjectures/ErdosProblems/60.lean": (
-                    "namespace Erdos60\n"
-                    "@[category research open, AMS 5]\n"
-                    "theorem conjecture : True := by sorry\n"
-                    "end Erdos60\n"
-                ),
-            }
-            for rel, content in files.items():
+            for rel, src in files.items():
                 p = root / rel
                 p.parent.mkdir(parents=True, exist_ok=True)
-                p.write_text(content, encoding="utf-8")
+                p.write_text(src, encoding="utf-8")
 
-            activity_path = root / "activity.json"
-            activity_items = [
-                indexer.UpstreamActivityItem(
-                    number=8297,
-                    kind="pr",
-                    state="open",
-                    title="feat(OEIS/251758): link Lean 4 formal proof of OeisA251758.conjecture",
-                    url="https://github.com/google-deepmind/formal-conjectures/pull/8297",
-                    files=("FormalConjectures/OEIS/251758.lean",),
-                    head_ref="feat/oeis-251758",
-                ),
-                indexer.UpstreamActivityItem(
-                    number=8766,
-                    kind="issue",
-                    state="open",
-                    title="OEIS A000224 (Ordowski): partial search",
-                    url="https://github.com/google-deepmind/formal-conjectures/issues/8766",
-                ),
-                indexer.UpstreamActivityItem(
-                    number=9001,
-                    kind="issue",
-                    state="open",
-                    title="Discussion of Erdős Problem #602",
-                    url="https://github.com/google-deepmind/formal-conjectures/issues/9001",
-                ),
+            build_mods = [
+                rel[:-5].replace("/", ".")
+                for rel in sorted(files)
             ]
-            indexer.save_github_activity(activity_path, activity_items, repo="google-deepmind/formal-conjectures")
-
-            # Without activity flags, upstream fields remain None (unchecked).
-            unchecked = indexer.index_repository(root)
-            self.assertTrue(all(r.upstream_prs is None and r.upstream_issues is None for r in unchecked))
-
-            # CLI with --github-activity-json attaches exact matches without prefix collisions.
-            buf = io.StringIO()
-            with contextlib.redirect_stdout(buf):
-                rc = indexer.main(["--root", str(root), "--github-activity-json", str(activity_path)])
-            self.assertEqual(rc, 0)
-            by_path = {
-                row["path"]: row
-                for row in (json.loads(line) for line in buf.getvalue().splitlines() if line.strip())
-            }
-            self.assertEqual([m["number"] for m in by_path["FormalConjectures/OEIS/251758.lean"]["upstream_prs"]], [8297])
-            self.assertIn("file_path", by_path["FormalConjectures/OEIS/251758.lean"]["upstream_prs"][0]["matched_by"])
-            self.assertEqual(by_path["FormalConjectures/OEIS/25.lean"]["upstream_prs"], [])
-            self.assertEqual(by_path["FormalConjectures/OEIS/25.lean"]["upstream_issues"], [])
-            self.assertEqual([m["number"] for m in by_path["FormalConjectures/OEIS/224.lean"]["upstream_issues"]], [8766])
-            self.assertEqual([m["number"] for m in by_path["FormalConjectures/ErdosProblems/602.lean"]["upstream_issues"]], [9001])
-            self.assertEqual(by_path["FormalConjectures/ErdosProblems/60.lean"]["upstream_issues"], [])
-
-            # --only-untouched keeps only records with zero matched PRs and issues.
-            buf_untouched = io.StringIO()
-            with contextlib.redirect_stdout(buf_untouched):
-                rc_u = indexer.main([
-                    "--root", str(root),
-                    "--github-activity-json", str(activity_path),
-                    "--only-untouched",
-                ])
-            self.assertEqual(rc_u, 0)
-            untouched_paths = [
-                json.loads(line)["path"]
-                for line in buf_untouched.getvalue().splitlines()
-                if line.strip()
-            ]
-            self.assertEqual(
-                untouched_paths,
-                ["FormalConjectures/ErdosProblems/60.lean", "FormalConjectures/OEIS/25.lean"],
+            proc = subprocess.run(
+                ["lake", "build", *build_mods],
+                cwd=root,
+                capture_output=True,
+                text=True,
+                timeout=180,
+                check=False,
             )
+            self.assertEqual(proc.returncode, 0, f"lake build failed:\n{proc.stdout}\n{proc.stderr}")
 
-            # --summary includes upstream activity counts when checked.
-            buf_sum = io.StringIO()
-            with contextlib.redirect_stdout(buf_sum):
-                rc_s = indexer.main([
-                    "--root", str(root),
-                    "--github-activity-json", str(activity_path),
-                    "--summary",
-                ])
-            self.assertEqual(rc_s, 0)
-            summary = json.loads(buf_sum.getvalue())
-            self.assertEqual(summary["with_upstream_pr"], 1)
-            self.assertEqual(summary["with_upstream_issue"], 2)
-            self.assertEqual(summary["with_upstream_activity"], 3)
-            self.assertEqual(summary["untouched_upstream"], 2)
+            expected_pass = [
+                "TruthMines/LegacyPkg/Main.lean",
+                "TruthMines/Results/OtherSpec/Statement.lean",
+                "TruthMines/Results/OtherSpec/Solution.lean",
+                "TruthMines/Results/SpecOk/Statement/Vocab.lean",
+                "TruthMines/Results/SpecOk/Statement.lean",
+                "TruthMines/Results/SpecOk/Proof.lean",
+                "TruthMines/Results/SpecOk/Solution.lean",
+                "TruthMines/Results/CompatNonMod/Statement.lean",
+                "TruthMines/Results/CompatNonMod/Solution.lean",
+            ]
+            expected_fail = [
+                "TruthMines/Results/BadNoClaims/Statement.lean",
+                "TruthMines/Results/BadParamClaim/Statement.lean",
+                "TruthMines/Results/BadPrivateClaim/Statement.lean",
+                "TruthMines/Results/BadNestedClaim/Statement.lean",
+                "TruthMines/Results/BadVocabClaim/Statement/Vocab.lean",
+                "TruthMines/Results/BadOpaque/Statement.lean",
+                "TruthMines/Results/BadUnusedPubThm/Statement.lean",
+                "TruthMines/Results/BadUnusedPrivThm/Statement.lean",
+                "TruthMines/Results/BadUnusedVocabThm/Statement.lean",
+                "TruthMines/Results/BadLegacyDep/Statement.lean",
+                "TruthMines/Results/BadMissingThm/Solution.lean",
+                "TruthMines/Results/BadExtraThm/Solution.lean",
+                "TruthMines/Results/BadUnfolded/Solution.lean",
+                "TruthMines/Results/BadUnivSpec/Solution.lean",
+                "TruthMines/Results/BadUnivDiag/Solution.lean",
+                "TruthMines/Results/BadSpoofMod/Solution.lean",
+                "TruthMines/Results/BadNoImport/Solution.lean",
+            ]
+            all_targets = expected_pass + expected_fail
 
-            # --only-untouched without activity input returns exit code 2.
-            err_buf = io.StringIO()
-            with contextlib.redirect_stderr(err_buf):
-                rc_bad = indexer.main(["--root", str(root), "--only-untouched"])
-            self.assertEqual(rc_bad, 2)
+            # 1. Compiled batch mode (--compiled --require-compiled).
+            compiled_results = verifier.verify_files(
+                [root / rel for rel in all_targets],
+                compiled=True,
+                require_compiled=True,
+                allow_no_theorems=True,
+                timeout_seconds=120,
+            )
+            comp_by_rel = dict(zip(all_targets, compiled_results, strict=True))
+
+            # 2. Single-file source mode parity on every target (parallelized for speed).
+            src_results = verifier.verify_files(
+                [root / rel for rel in all_targets],
+                compiled=False,
+                jobs=4,
+                allow_no_theorems=True,
+                timeout_seconds=120,
+            )
+            src_by_rel = dict(zip(all_targets, src_results, strict=True))
+
+            for mode_label, by_rel in (("compiled", comp_by_rel), ("source", src_by_rel)):
+                for rel in expected_pass:
+                    res = by_rel[rel]
+                    if mode_label == "compiled":
+                        self.assertEqual(res.mode, "lake-compiled", f"{rel}: {res.errors}")
+                    self.assertTrue(res.passed, f"[{mode_label}] expected PASS for {rel}, got errors={res.errors}")
+                for rel in expected_fail:
+                    res = by_rel[rel]
+                    if mode_label == "compiled":
+                        self.assertEqual(res.mode, "lake-compiled", f"{rel}: {res.errors}")
+                    self.assertFalse(res.passed, f"[{mode_label}] expected FAIL for {rel}, but passed")
+
+                # Verify private-name handling specifically catches private claims & private theorems.
+                self.assertTrue(
+                    any("must be public (not private)" in e for e in by_rel["TruthMines/Results/BadPrivateClaim/Statement.lean"].errors),
+                    f"[{mode_label}] BadPrivateClaim errors={by_rel['TruthMines/Results/BadPrivateClaim/Statement.lean'].errors}",
+                )
+                self.assertTrue(
+                    any("Unreachable theorem/lemma" in e for e in by_rel["TruthMines/Results/BadUnusedPrivThm/Statement.lean"].errors),
+                    f"[{mode_label}] BadUnusedPrivThm errors={by_rel['TruthMines/Results/BadUnusedPrivThm/Statement.lean'].errors}",
+                )
+                self.assertTrue(
+                    any("must directly import" in e for e in by_rel["TruthMines/Results/BadNoImport/Solution.lean"].errors),
+                    f"[{mode_label}] BadNoImport errors={by_rel['TruthMines/Results/BadNoImport/Solution.lean'].errors}",
+                )
+
+                # Audit view assertions on SpecOk/Statement.lean and SpecOk/Solution.lean.
+                for rel, expected_body_keys in (
+                    (
+                        "TruthMines/Results/SpecOk/Statement.lean",
+                        ("TruthMines.Results.SpecOk.Claim.mono", "TruthMines.Results.SpecOk.Claim.poly"),
+                    ),
+                    (
+                        "TruthMines/Results/SpecOk/Solution.lean",
+                        ("TruthMines.Results.SpecOk.mono", "TruthMines.Results.SpecOk.poly"),
+                    ),
+                ):
+                    res = by_rel[rel]
+                    for key in expected_body_keys:
+                        self.assertIn(key, res.claim_bodies, f"[{mode_label}] {rel} keys={list(res.claim_bodies)}")
+                    defs_by_name = {d["name"]: d for d in res.claim_definitions}
+                    for must_have in (
+                        "TruthMines.Results.SpecOk.GoodWidget",
+                        "TruthMines.Results.SpecOk.Widget",
+                        "TruthMines.Results.SpecOk.helper_used",
+                        "TruthMines.Results.OtherSpec.OtherDef",
+                    ):
+                        self.assertIn(must_have, defs_by_name, f"[{mode_label}] {rel} defs={set(defs_by_name)}")
+                    widget_ctors = {c["name"] for c in defs_by_name["TruthMines.Results.SpecOk.Widget"].get("ctors", [])}
+                    self.assertIn("TruthMines.Results.SpecOk.Widget.mk", widget_ctors)
+                    self.assertNotIn("TruthMines.Core.Algebra.CorePred", defs_by_name)
+                    self.assertNotIn("TruthMines.Results.SpecOk.Widget.mk.injEq", defs_by_name)
+                    other_ext = res.external_claim_deps.get("TruthMines.Results.OtherSpec.Statement", ())
+                    self.assertIn("TruthMines.Results.OtherSpec.OtherDef", other_ext)
+                    self.assertNotIn("TruthMines.Core.Algebra.Base", res.external_claim_deps)
 
 
 if __name__ == "__main__":

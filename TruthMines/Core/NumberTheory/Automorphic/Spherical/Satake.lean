@@ -76,7 +76,7 @@ private def predictedAction (v : FinPlace K)
   (Algebra.ofId ℂ (Module.End ℂ (UnramifiedSphericalSpace v α))).comp
     ((evaluateSymmetricLaurent α).comp (finitePlaceNormalizedSatake n v).toAlgHom)
 
-private theorem localHeckeHom_ext_generators (v : FinPlace K)
+theorem localHeckeHom_ext_generators (v : FinPlace K)
     {D : Type*} [Semiring D] [Algebra ℂ D]
     (A₀ B₀ : LocalHecke (n+1) v →ₐ[ℂ] D)
     (h₀ : A₀ (cartanOperator v (constantCartanWeight (n+1) 1)) =
