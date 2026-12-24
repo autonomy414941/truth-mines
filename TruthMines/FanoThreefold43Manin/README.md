@@ -17,9 +17,10 @@ $$X = \operatorname{Bl}_C\bigl(\mathbb{P}^1_{\mathbb{Q}} \times \mathbb{P}^1_{\m
   `h^{1,2}(X) = 0`, and connected automorphism group `Aut⁰(X_ℚ̄) ≅ 𝔾_m` of dimension `1 < 3`
   (complexity `2`). In particular, `X` is non-toric, non-spherical, not a product of lower-dimensional
   varieties, and not an equivariant compactification of any `3`-dimensional algebraic group.
-  *(Convention note: `Model.lean` writes `alphaPeyre = 5 / 24` for the raw `3D` effective-cone cross-section
-  integral prior to dividing by `(ρ(X) - 1)! = 3! = 6`, so `peyreConstant = (alphaPeyre / 6) * ...` uses
-  the standard Peyre/Batyrev–Tschinkel constant `α(X) = 5 / 144`.)*
+  *(Convention note: `Model.lean` sets `alphaPeyre = 5 / 24` for the `4D` dual-cone Laplace integral
+  `∫_{Eff(X)^∨} e^{-⟨-K_X, y⟩} dy` on `Eff(X) = ⟨H₁, H₂, H₃, E_C, D₁₂, D₁₃, D₂₃⟩`, and divides by
+  `(ρ(X) - 1)! = 3! = 6` to obtain the `3D` cross-section volume `alphaPeyre / 6 = 5 / 144` in
+  `peyreConstant`.)*
 * **Global Koszul blow-up presentation and `20`-section closed immersion `Ψ : X ↪ ℙ¹⁹_ℚ`**:
   Because `(F₁, F₂) = (x₀ y₁ - x₁ y₀, x₀ y₀ z₁ - x₁ y₁ z₀)` is a global regular sequence of
   tridegrees `(1, 1, 0)` and `(1, 1, 1)` cutting out `C ⊂ (ℙ¹_ℚ)³`, `X = Proj(⨁_{n ≥ 0} ℐ_C^n)` is
@@ -28,9 +29,9 @@ $$X = \operatorname{Bl}_C\bigl(\mathbb{P}^1_{\mathbb{Q}} \times \mathbb{P}^1_{\m
   exceptional divisor `E_C`. Evaluating the `20` integral monomial generators
   `{u₀ x_i y_j z_a z_b}` (`12` sections) and `{u₁ x_i y_j z_a}` (`8` sections) of
   `-K_X = 2 H₁ + 2 H₂ + 2 H₃ - E_C` (which span the `18`-dimensional space `H⁰(X, -K_X)` subject to
-  two linear Koszul relations, so the image lies in a `ℙ¹⁷ ⊂ ℙ¹⁹`) yields a globally injective
-  `ℤ`-saturated closed immersion `Ψ : X(ℚ) ↪ ℙ¹⁹(ℚ)` (`anticanonicalEmbedding_injective`,
-  `northcott_finite`) and projective `ℓ_∞` Weil height `anticanonicalHeight`.
+  two linear Koszul relations, so the geometric image spans a `ℙ¹⁷ ⊂ ℙ¹⁹`) yields a `ℤ`-saturated map
+  `Ψ : X(ℚ) → ℙ¹⁹(ℚ)` proved globally injective on `ℚ`-points (`anticanonicalEmbedding_injective`,
+  `northcott_finite`) and inducing the projective `ℓ_∞` Weil height `anticanonicalHeight`.
 * **Explicit thin set `InThinLST` and prose comparison with Gao's fibration analysis**:
   Under the third-factor projection `π₃ : X → ℙ¹_ℚ`:
   - Over the two branch points `[z₀ : z₁] ∈ {[1 : 0], [0 : 1]}` (`z₀ z₁ = 0`, already covered by
@@ -56,7 +57,8 @@ $$X = \operatorname{Bl}_C\bigl(\mathbb{P}^1_{\mathbb{Q}} \times \mathbb{P}^1_{\m
     splitting double cover `[s : t] ↦ [s² : t²]`.
   Accordingly, `Model.lean` defines the explicit thin predicate
   `Z_LST(X) = Z_a(X) ∪ { P ∈ X(ℚ) : IsSquare (z₀ z₁) }` (`InThinLST`), where
-  `Z_a(X) = E_C ∪ D₁₂ ∪ D₁₃ ∪ D₂₃` (`InHigherALocusCoord`) contains every `-K_X`-line on `X_ℚ̄`.
+  `Z_a(X) = E_C ∪ D₁₂ ∪ D₁₃ ∪ D₂₃` (`InHigherALocusCoord`) contains every `-K_X`-line on `X_ℚ̄`
+  (note that `D₁₃` and `D₂₃` already force `IsSquare (z₀ z₁)` and are thus subsumed by the square-fiber clause).
   All Lean theorems below count directly outside `InThinLST`; the identification of `InThinLST` with
   the abstract Lehmann–Sengupta–Tanimoto exceptional set of this split `ℚ`-model is argued in prose
   above and is not separately formalized in Lean.
@@ -69,10 +71,12 @@ $$X = \operatorname{Bl}_C\bigl(\mathbb{P}^1_{\mathbb{Q}} \times \mathbb{P}^1_{\m
      *The Manin–Peyre conjecture for smooth spherical Fano varieties of semisimple rank one*, *Forum
      Math. Sigma* **12** (2024), Paper No. e11, `arXiv:2004.09357`) establish Manin–Peyre for smooth
      **spherical** Fano threefolds (`dim Aut⁰ ≥ 3`), **including a thin-set asymptotic for `X₁`
-     (Mori–Mukai No. 2-29 / II.29, ambient Picard rank `ρ(X₁) = 2`)** after excising the thin set
-     `T₁ = {x₃₁ x₃₂ = -□}` of split quadric-surface fibers (which also have Picard rank `2 = ρ(X₁)`,
-     while BBDG note that the split quadratic form carries an additional logarithm; cf. Gao Table 1
-     row 2-29, Corollary 7.1, and Example 7.3).
+     (Mori–Mukai No. 2-29 / II.29, ambient Picard rank `ρ(X₁) = 2`, Theorem 1.1)** after excising the thin
+     exceptional set `T₁` defined in Cox coordinates by `x₃₁ x₃₂ = -□` **or** `x₁₁ x₁₂ x₂₁ x₃₁ x₃₂ x₃₃ = 0`
+     (removing both the Cox-coordinate boundary—which contains accumulating lines contributing `≍ B²`—and
+     the split quadric-surface fibers, which also have Picard rank `2 = ρ(X₁)` while BBDG note that the
+     split quadratic form carries an additional logarithm; cf. Gao Table 1 row 2-29, Corollary 7.1, and
+     Example 7.3).
    - **Bonolis, Browning, and Huang** (*Density of rational points on some quadric bundle threefolds*,
      *Math. Ann.* **390** (2024), 4123–4207, `arXiv:2204.09322`) prove the thin-set Manin–Peyre
      conjecture for a family of bidegree-`(1, 2)` smooth Fano threefolds in `ℙ¹ × ℙ³` (**Mori–Mukai
@@ -123,16 +127,16 @@ $$X = \operatorname{Bl}_C\bigl(\mathbb{P}^1_{\mathbb{Q}} \times \mathbb{P}^1_{\m
 
 | Module | Role |
 | :--- | :--- |
-| `Model.lean` | Global Koszul blow-up quotient `Fano43Point`, `20`-section closed immersion `anticanonicalEmbedding` (`anticanonicalEmbedding_injective`), projective `ℓ_∞` Weil height `anticanonicalHeight`, `InHigherALocusCoord`, `InThinLST`, `ContainsNonemptyZariskiOpen`, and `peyreConstant` (`alphaPeyre = 5 / 24`, `α(X) = alphaPeyre / 6 = 5 / 144`). |
+| `Model.lean` | Global Koszul blow-up quotient `Fano43Point`, `20`-section anticanonical map `anticanonicalEmbedding` (`anticanonicalEmbedding_injective` on `ℚ`-points), projective `ℓ_∞` Weil height `anticanonicalHeight`, `InHigherALocusCoord`, `InThinLST`, `ContainsNonemptyZariskiOpen`, and `peyreConstant` (`alphaPeyre = 5 / 24`, `alphaPeyre / 6 = 5 / 144`). |
 | `Torsor.lean` | Canonical primitive pairs `IsCanon2`, `20`-section `ℤ`-saturation `anticanonicalHeightNat_coordOfIntTriple`, Bézout GCD interchange `gcd_F1Int_F2Int_eq_sQuad_right`, global Northcott finiteness `northcott_finite`, and exact torsor bijection `ncard_thinComplementBoundedHeight_eq` (excluding `InThinLST`, including all square `z`-parameters). |
-| `PeyreConstant.lean` | Integrability and positivity `0 < omegaInfty`, exact `3D` folded effective-cone polytope volume `5 / 144 = α(X) / 3!` (`foldedConeIntegral_eq_alphaPeyre_div_six`), Euler-product convergence `0 < eulerProductAdic`, and `peyreConstant_pos_impl`. |
+| `PeyreConstant.lean` | Integrability and positivity `0 < omegaInfty`, exact `3D` folded effective-cone cross-section volume `5 / 144 = alphaPeyre / 6` (`foldedConeIntegral_eq_alphaPeyre_div_six`), Euler-product convergence `0 < eulerProductAdic`, and `peyreConstant_pos_impl`. |
 | `ThinFibers.lean` | Selection of a smooth split square fiber `S_{[a² : 1]}` (`a ≥ 1`) on which the witnessing polynomial of `ContainsNonemptyZariskiOpen U` does not vanish identically, and injective `6`-parameter toric lower bound `≥ 2 c_U B (log B)³` (`thin_split_fiber_zariski_open_lower_bound`) inside `U ∩ InThinLST`. |
 | `ZariskiComplement.lean` | Upper bound `O_U(B (log B)² (log log B)²)` (`thinComplement_zariskiClosed_le`) on `(X(ℚ) \ InThinLST) \ U` when `ContainsNonemptyZariskiOpen U`. |
 | `PolyaVinogradov.lean`, `FiberBounds.lean`, `SmallZSlab.lean` | Pólya–Vinogradov quadratic character bounds, reciprocal first-minimum sublattice bounds, and `O(B (log B)² (log log B)²)` control of the non-square fourth-power small-`z` slab `MaxNorm2 z ≤ (log B)⁴` (`card_small_z_openTriples_le`). |
 | `LatticeShaving.lean`, `ShavingAssembly.lean`, `MobiusReduction.lean` | Folded extended non-square small-`z` cutoff `MaxNorm2 z ≤ Z_cut B` (`card_small_z_cut_folded_le`), shaving of near-diagonal, near-parabola, small-`x`, and large-GCD boundary slivers, `(x, y)` symmetry folding, and truncated Möbius inversion. |
 | `YFiberIntegral.lean` | `SL₂(ℤ)` lattice-to-integral comparison along the `y`-fiber, replacing discrete `y`-lattice counts by continuous shaved `y`-area `contShavedYArea` weighted by `ySieveTruncFactor`. |
 | `XZSublattice.lean`, `XZQuadPartition.lean`, `XZHyperbola.lean` | Continuous `(x, z)` scale integral `yScaleIntegral`, exact quadratic congruence sublattice partition (`quadSublats`, `quadSublatWeight`), and hyperbolic boundary-variation geometry. |
-| `XZRegimeAssembly.lean`, `XZRegime2Inner.lean`, `XZRegime2Assembly.lean`, `XZRegime2Main.lean` | Two-regime `(x, z)` lattice-to-integral asymptotic (`m ≤ M_cut` direct sublattice geometry of numbers vs. `m > M_cut` dyadic split `X_lo ≤ Z_lo` and `Z_lo < X_lo` with quadratic character cancellation in `z` over non-square discriminants). |
+| `XZRegimeAssembly.lean`, `XZRegime2Inner.lean`, `XZRegime2Assembly.lean`, `XZRegime2Main.lean` | Dyadic `(x, z)` lattice-to-integral asymptotic dispatching directly on `X_lo ≤ Z_lo` versus `Z_lo < X_lo`, combining sublattice geometry of numbers with quadratic character cancellation in `z` over non-square discriminants. |
 | `XZLatticeCount.lean` | Eight local sieve states indexed by squarefree `(k, g, d)` divisibility choices and prime-by-prime local density factorization recovering `eulerProductAdic * shavedConeIntegral B + O(B (log B)² (log log B)²)`. |
-| `ConeAssembly.lean` | `7D` Tonelli half-plane polar coordinate transformation, exact `(Z, E)` scale integration, `5`-piece `O(1 / log B)` parameter tail bound, logarithmic cone evaluation `(α(X) / 6) ω_∞ B (log B)³`, and extension to all `B ≥ 3` (`fano43_thin_manin_peyre_error_impl`). |
+| `ConeAssembly.lean` | `7D` Tonelli half-plane polar coordinate transformation, exact `(Z, E)` scale integration, `5`-piece `O(1 / log B)` parameter tail bound, logarithmic cone evaluation `(alphaPeyre / 6) ω_∞ B (log B)³`, and extension to all `B ≥ 3` (`fano43_thin_manin_peyre_error_impl`). |
 | `Main.lean` | Final assembly of `peyreConstant_pos`, `fano43_thin_manin_peyre_error`, `fano43_thin_manin_peyre_asymptotic`, and `fano43_zariski_open_peyre_excess`. |
