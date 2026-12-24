@@ -207,12 +207,6 @@ public theorem dTypeMinus_eq_projection (p : ℕ) (a : TorusSmoothForm L k) :
 public def dTypePlus (p : ℕ) (a : TorusSmoothForm L k) : TorusSmoothForm L (k+1) :=
   formWeightPart (p+1) (TorusSmoothForm.exteriorD L k a)
 
-/-- The `(p + 1)`-weight projection characterization of `dTypePlus`. -/
-public theorem dTypePlus_eq_projection (p : ℕ) (a : TorusSmoothForm L k) :
-    dTypePlus p a = formWeightPart (p+1) (TorusSmoothForm.exteriorD L k a) := by
-  unfold dTypePlus
-  rfl
-
 theorem exteriorD_type_split (p : ℕ) (hp : p ≤ k) (a : TorusSmoothForm L k)
     (ha : OnWeight p a) :
     TorusSmoothForm.exteriorD L k a = dTypeMinus p a + dTypePlus p a := by

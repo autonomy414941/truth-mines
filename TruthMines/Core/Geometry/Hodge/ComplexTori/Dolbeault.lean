@@ -85,7 +85,6 @@ public abbrev TorusDolbeaultCohomology (p q : ℕ) :=
   (↥(torusDolbeaultClosed L p q)) ⧸ (torusDolbeaultExact L p q)
 
 /-- Pure translation-invariant alternating covectors in bidegree `(p,q)`. -/
-@[expose]
 public def torusPureCovectors (p q : ℕ) : Submodule ℂ (Alt (p+q) E) :=
   (K - weight (p+q) p • LinearMap.id).ker
 

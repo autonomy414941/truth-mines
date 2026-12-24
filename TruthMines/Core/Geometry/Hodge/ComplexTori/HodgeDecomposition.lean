@@ -225,6 +225,16 @@ public def torusHodgeDecomposition (k : ℕ) :
   LinearEquiv.ofBijective (DirectSum.coeLinearMap (fun p : Fin (k+1) =>
     torusPureClasses (k := k) L p.val)) (torusDeRham_isInternal L k)
 
+@[simp]
+public theorem torusHodgeDecomposition_lof (k : ℕ) (p : Fin (k + 1))
+    (z : ↥(torusPureClasses (k := k) L p.val)) :
+    torusHodgeDecomposition L k
+        (DirectSum.lof ℂ (Fin (k + 1))
+          (fun j : Fin (k + 1) => ↥(torusPureClasses (k := k) L j.val)) p z) =
+      z.val :=
+  DirectSum.coeLinearMap_lof (R := ℂ)
+    (fun j : Fin (k + 1) => torusPureClasses (k := k) L j.val) p z
+
 end Decomposition
 
 section Conjugation
@@ -354,6 +364,7 @@ section ConstantRepresentative
 
 variable [FiniteDimensional ℝ E] [IsZLattice ℝ L]
 
+omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
 /-- Complex conjugation of a class conjugates its invariant covector coefficientwise. -/
 public theorem torusDeRhamEquiv_symm_conj_apply (q : TorusDeRhamCohomology L k)
     (v : Fin k → E) :

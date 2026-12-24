@@ -253,53 +253,78 @@ Reference: Mumford, *Abelian Varieties*, Ch. I, §1(E), pp. 4–8 (the
 Fourier proof credited there to C. P. Ramanujam); see also
 [Schnell, *Lecture 3*, Lemma 3.2](https://www.math.stonybrook.edu/~cschnell/mat615/lectures/lecture3.pdf#page=2).
 
-## Smooth Dolbeault–de Rham comparison, exterior product, and Hochschild polyvector contraction
+## Smooth Dolbeault–de Rham comparison, exterior product, and polyvector contraction
 
 [ComplexTori/DolbeaultDeRham.lean](ComplexTori/DolbeaultDeRham.lean)
 identifies `d`-exactness and `∂̄`-exactness on `d`-closed pure `(p, q)`
 smooth forms on a compact complex torus
-(`torusClosedPure_mem_exact_iff_dolbeaultExact`) and constructs the
-canonical basis-free complex-linear equivalence
+(`torusClosedPure_mem_exact_iff_dolbeaultExact`) via the zero Fourier
+mode and constructs the canonical basis-free complex-linear equivalence
 `torusDolbeaultDeRhamEquiv` between `TorusDolbeaultCohomology L p q` and
-the `(p, q)` Hodge subspace `torusDeRhamType L (p + q) p` of smooth de
-Rham cohomology, mapping the Dolbeault class of any `d`-closed pure
-`(p, q)`-form directly to its de Rham class. Combining all bidegrees
-gives `torusDolbeaultHodgeDecomposition`. The same module lifts the
-two-argument covector shuffle product to smooth forms
-(`TorusSmoothForm.wedge`), proves the smooth exterior-derivative and
-pure `∂̄`-Leibniz rules (`TorusSmoothForm.exteriorD_wedge`,
+the `(p, q)` Hodge subspace `torusPureClasses (k := p + q) L p` of
+smooth de Rham cohomology, mapping the Dolbeault class of any `d`-closed
+pure `(p, q)`-form directly to its de Rham class. Combining all
+bidegrees gives `torusDolbeaultHodgeDecomposition`
+(`torusDolbeaultHodgeDecomposition_lof`,
+`torusDolbeaultHodgeDecomposition_lof_of_closed`). The same module lifts
+Core's covector exterior product (`wedgeCovector`) to smooth forms
+(`TorusSmoothForm.wedge`), proves compatibility with
+`Semiregularity.Torus.smoothEquiv` (`TorusSmoothForm.smoothEquiv_wedge`),
+associativity, graded commutativity, and the smooth `d`- and pure
+`∂̄`-Leibniz rules (`TorusSmoothForm.exteriorD_wedge`,
 `TorusDolbeault.dTypeMinus_wedge`), and descends exterior multiplication
-to `torusDolbeaultWedge` on `TorusDolbeaultCohomology`.
+to `torusDolbeaultWedge` and `torusDeRhamCup` with associativity, graded
+commutativity, unit laws, and de Rham cup compatibility
+(`torusDolbeaultDeRhamEquiv_wedge`).
 
 [ComplexTori/DolbeaultContraction.lean](ComplexTori/DolbeaultContraction.lean)
 constructs holomorphic `(1, 0)`-interior contraction
 (`holomorphicInterior`, `holomorphicInteriorForm`) dual to
 `antiInterior`, proves the flat holomorphic Cartan identity
-`extDeriv_holomorphicInterior_add` and the basis-free anticommutation
-`TorusDolbeault.dTypeMinus_holomorphicInteriorForm` on smooth pure
-`(p + 1, q)`-forms via Hodge-weight projection, and descends `(1, 0)`
-contraction together with `(0, 1)` and `(1, 0)` one-form exterior
-multiplication to `torusDolbeaultInterior`, `torusDolbeaultAntiWedge`,
-and `torusDolbeaultHoloWedge`, including the Koszul canonical
+`d(ι_z^{1,0} α) + ι_z^{1,0}(dα) = ∂_z^{1,0} α`
+(`extDeriv_holomorphicInterior_add`, where `∂_z^{1,0} α = plusPart (fderiv ℝ f x) z`
+has Hodge weight `p + 1` on a pure `(p + 1, q)`-form and therefore
+vanishes upon projecting to weight `p`), deduces the basis-free
+anticommutation `∂̄(ι_z^{1,0} α) + ι_z^{1,0}(∂̄α) = 0`
+(`TorusDolbeault.dTypeMinus_holomorphicInteriorForm_add_eq_zero`), and
+descends `(1, 0)` contraction together with `(0, 1)` and `(1, 0)`
+one-form exterior multiplication to `torusDolbeaultInterior`,
+`torusDolbeaultAntiWedge`, and `torusDolbeaultHoloWedge`, including
+agreement with `torusDolbeaultWedge` (`torusDolbeaultAntiWedge_eq_wedge`,
+`torusDolbeaultHoloWedge_eq_wedge`) and the Koszul canonical
 anticommutation relations (`torusDolbeaultInterior_holoWedge_zero`,
 `torusDolbeaultInterior_holoWedge_succ`).
 
 [ComplexTori/HochschildContraction.lean](ComplexTori/HochschildContraction.lean)
-lifts these operations to the geometric Hochschild polyvector action
-`torusHochschildAction` (and `torusIntrinsicHochschildAction` on
+lifts these operations to the left `ℂ`-algebra action
+`torusHochschildAction` of the harmonic polyvector exterior algebra
+`TorusHochschildPolyvectors E = ExteriorAlgebra ℂ (TorusHochschildGen E)`
+(with `TorusHochschildGen E = LinearPair E ↥(torusPureCovectors 0 1)`,
+and `torusIntrinsicHochschildAction` on
 `ExteriorAlgebra ℂ (E × TorusDolbeaultCohomology L 0 1)`) on total
-smooth Dolbeault cohomology `TorusTotalDolbeault L`, defines the
-degree-`k` contraction operator and rank
-(`torusHochschildContraction`, `torusHochschildContractionRank`),
-constructs the smooth Dolbeault polyvector complex and its harmonic
-cohomology equivalences (`TorusPolyvectorDolbeaultCohomology`,
-`torusPolyvectorDolbeaultTensorEquiv`, `torusPolyvectorDolbeaultEquiv`),
-and proves exact intertwining (`torusExteriorToDolbeault_intertwines_hochschildAction`,
-`torusCoordHKR_intertwines`) with `CliffordAlgebra.contractLeft` +
-`ExteriorAlgebra.ι` HKR contraction models in any complex basis of `E`.
-No derived-category `Ext^*_{X × X}(𝒪_Δ, 𝒪_Δ)` comparison, singular or
-sheaf cohomology comparison, or curved-manifold Duflo–Kontsevich twist
-is asserted.
+smooth Dolbeault cohomology `TorusTotalDolbeault L`, proves
+finite-dimensionality and `dim_ℂ H^{*,*}_{\bar\partial}(E ⧸ L) = 2^(2 dim_ℂ E)`
+(`torusTotalDolbeaultFinite`, `finrank_torusTotalDolbeault`), and shows
+that the basis-free and complex-basis realization maps are `ℂ`-linear
+equivalences (`torusExteriorToDolbeaultEquiv`, `coordDolbeaultEquiv`)
+intertwining `torusHochschildAction` with `CliffordAlgebra.contractLeft` +
+`ExteriorAlgebra.ι` HKR models and identifying the contraction-image
+rank `torusHochschildContractionRank` with the coordinate contraction
+rank (`torusHochschildContractionRank_eq_model`,
+`torusHochschildContractionRank_eq_coord`). It also constructs the
+smooth Dolbeault polyvector complex (`TorusPolyvectorDolbeaultCohomology`),
+its smooth-form contraction pairing `torusPolyvectorCap`
+(`HT^{p, q} → H^{r, s} → H^{r - q, s + p}`), and the degree-`k` and
+total equivalences `torusPolyvectorDegreeEquiv` and
+`torusPolyvectorToHochschildEquiv` intertwining `torusPolyvectorCap`
+with `torusHochschildAction` (`torusPolyvectorToHochschildEquiv_action`),
+together with the Koszul reversal sign formula `(-1)^(i(i-1)/2)`
+(`leftDualExteriorAction_eq_signed_exteriorContraction`) comparing the
+left algebra-homomorphism convention (`(u₁ * u₂) • α = u₁ • (u₂ • α)`)
+with `Hochschild.exteriorContraction` in `HKR/SmoothAffineCap.lean`. No
+derived-category `Ext^*_{X × X}(𝒪_Δ, 𝒪_Δ)` comparison, singular or sheaf
+cohomology comparison, or curved-manifold Duflo–Kontsevich twist is
+asserted.
 
 References: [Birkenhake and Lange, *Complex Abelian Varieties*, 2nd ed., §1.3–§1.4](https://doi.org/10.1007/978-3-662-06307-1_3),
 [Căldăraru, *The Mukai pairing, II: The Hochschild–Kostant–Rosenberg isomorphism*, Adv. Math. 191 (2005), 34–79](https://arxiv.org/abs/math/0308080),

@@ -3,9 +3,10 @@ module
 public import TruthMines.Core.Geometry.Hodge.ComplexTori.Dolbeault
 public import TruthMines.Core.Geometry.Hodge.ComplexTori.HodgeDecomposition
 public import TruthMines.Core.Geometry.Hodge.HodgeCovectorWedge
+public import TruthMines.Core.Geometry.Hodge.Semiregularity.TorusComparison
+public import TruthMines.Core.Geometry.Hodge.ChernWeil.DeRhamCup
 import TruthMines.Core.Geometry.Hodge.ComplexTori.DolbeaultHomotopy
 import TruthMines.Core.Geometry.Hodge.ComplexTori.TopIntegration
-import TruthMines.Core.Geometry.Hodge.ChernWeil.WedgeLeibniz
 
 /-!
 # Dolbeault–de Rham Hodge comparison and bigraded Dolbeault wedge on compact complex tori
@@ -79,16 +80,6 @@ public theorem constant_pureCovector_mem_dolbeaultClosed (p q : ℕ)
 
 variable [FiniteDimensional ℝ E] [IsZLattice ℝ L]
 
-private theorem formCoeff_exteriorD_zero {ι : Type*} [Fintype ι] (b : Module.Basis ι ℤ L)
-    {k : ℕ} (a : TorusSmoothForm L k) :
-    TorusFourierSynthesis.formCoeff L b (TorusSmoothForm.exteriorD L k a) (0 : ι → ℤ) = 0 := by
-  rw [TorusIntegration.exteriorD_formCoeff, TorusFourierSynthesis.modeLinear_zero]
-  apply ContinuousAlternatingMap.ext
-  intro v
-  rw [TorusDolbeaultSymbols.leftWedge_apply]
-  simp only [_root_.zero_apply, zero_mul, zsmul_eq_mul, mul_zero, Finset.sum_const_zero]
-  rfl
-
 private theorem formCoeff_dolbeaultExact_zero {ι : Type*} [Fintype ι] (b : Module.Basis ι ℤ L)
     (p q : ℕ) (a : torusDolbeaultClosed L p q) (ha : a ∈ torusDolbeaultExact L p q) :
     TorusFourierSynthesis.formCoeff L b a.val (0 : ι → ℤ) = 0 := by
@@ -109,76 +100,6 @@ private theorem formCoeff_dolbeaultExact_zero {ι : Type*} [Fintype ι] (b : Mod
     simp only [_root_.zero_apply, zero_mul, zsmul_eq_mul, mul_zero, Finset.sum_const_zero]
     rfl
 
-local instance : MeasureTheory.MeasureSpace UnitAddCircle := ⟨AddCircle.haarAddCircle⟩
-local instance : MeasureTheory.IsProbabilityMeasure
-    (MeasureTheory.volume : MeasureTheory.Measure UnitAddCircle) :=
-  inferInstanceAs (MeasureTheory.IsProbabilityMeasure AddCircle.haarAddCircle)
-
-omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
-private theorem formCoeff_mean_zero {ι : Type*} [Fintype ι] (b : Module.Basis ι ℤ L)
-    {k : ℕ} (a : TorusSmoothForm L k) :
-    TorusFourierSynthesis.formCoeff L b a (0 : ι → ℤ) =
-      ∫ x : UnitAddTorus ι,
-        (TorusFourierSynthesis.smoothCoverCoeff L a).toFun
-          ((TorusFourierCoordinates.fourierCoordinateEquiv L b).symm x) := by
-  change UnitAddTorus.mFourierCoeff
-    (fun q => (TorusFourierSynthesis.smoothCoverCoeff L a).toFun
-      ((TorusFourierCoordinates.fourierCoordinateEquiv L b).symm q)) 0 = _
-  unfold UnitAddTorus.mFourierCoeff
-  rw [show (NormedSpace.complexToReal : NormedSpace ℝ (Alt k E)) =
-    (inferInstance : NormedSpace ℝ (Alt k E)) from NormedSpace.restrictScalars_eq ℝ ℂ]
-  simp only [neg_zero, UnitAddTorus.mFourier_zero, ContinuousMap.one_apply, one_smul]
-
-omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
-private theorem formCoeff_sub_zero {ι : Type*} [Fintype ι] (b : Module.Basis ι ℤ L)
-    {k : ℕ} (a c : TorusSmoothForm L k) :
-    TorusFourierSynthesis.formCoeff L b (a - c) (0 : ι → ℤ) =
-      TorusFourierSynthesis.formCoeff L b a (0 : ι → ℤ) -
-        TorusFourierSynthesis.formCoeff L b c (0 : ι → ℤ) := by
-  let e := TorusFourierCoordinates.fourierCoordinateEquiv L b
-  have hc (d : TorusSmoothForm L k) :
-      Continuous (fun x : UnitAddTorus ι =>
-        (TorusFourierSynthesis.smoothCoverCoeff L d).toFun (e.symm x)) :=
-    (TorusDirectional.original_continuous L _
-      ((TorusFourierSynthesis.smoothCoverCoeff L d).smooth.of_le (by simp))).comp
-      (TorusFourierCoefficients.continuous_equiv_symm L b)
-  have hint (d : TorusSmoothForm L k) :
-      MeasureTheory.Integrable (fun x : UnitAddTorus ι =>
-        (TorusFourierSynthesis.smoothCoverCoeff L d).toFun (e.symm x)) MeasureTheory.volume :=
-    (hc d).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
-  rw [formCoeff_mean_zero, formCoeff_mean_zero, formCoeff_mean_zero,
-    ← MeasureTheory.integral_sub (hint a) (hint c)]
-  congr 1
-
-private theorem torusDeRhamEquiv_symm_eq_formCoeff_zero
-    {ι : Type*} [Fintype ι] (b : Module.Basis ι ℤ L) {k : ℕ} (a : torusClosedForms L k) :
-    (torusDeRhamEquiv L k).symm ((torusExactForms L k).mkQ a) =
-      TorusFourierSynthesis.formCoeff L b a.val (0 : ι → ℤ) := by
-  let c := (torusDeRhamEquiv L k).symm ((torusExactForms L k).mkQ a)
-  let c_closed : torusClosedForms L k :=
-    ⟨TorusSmoothForm.constant L k c,
-      (LinearMap.mem_ker).2 (TorusSmoothForm.exteriorD_constant L c)⟩
-  have hdiff : a - c_closed ∈ torusExactForms L k := by
-    apply (Submodule.Quotient.mk_eq_zero (torusExactForms L k)).1
-    change (torusExactForms L k).mkQ (a - c_closed) = 0
-    rw [LinearMap.map_sub]
-    have hc : (torusExactForms L k).mkQ c_closed = torusDeRhamEquiv L k c := by
-      rw [torusDeRhamEquiv_apply, torusDeRhamClass_eq_mkQ_constant]
-    rw [hc, LinearEquiv.apply_symm_apply, sub_self]
-  cases k with
-  | zero =>
-    rw [torusExactForms_zero] at hdiff
-    have h0 : a - c_closed = 0 := (Submodule.mem_bot ℂ).1 hdiff
-    have ha : a.val = TorusSmoothForm.constant L 0 c := congrArg Subtype.val (sub_eq_zero.1 h0)
-    rw [ha, TorusDolbeaultFourier.formCoeff_constant_zero]
-  | succ k =>
-    obtain ⟨γ, hγ⟩ := (mem_torusExactForms_succ_iff L (a - c_closed)).1 hdiff
-    have hval : TorusSmoothForm.exteriorD L k γ = a.val - TorusSmoothForm.constant L (k + 1) c :=
-      hγ
-    have hf := formCoeff_exteriorD_zero L b γ
-    rw [hval, formCoeff_sub_zero, TorusDolbeaultFourier.formCoeff_constant_zero] at hf
-    exact (sub_eq_zero.1 hf).symm
-
 private theorem torusDolbeaultEquiv_symm_eq_formCoeff_zero
     {ι : Type*} [Fintype ι] (b : Module.Basis ι ℤ L) (p q : ℕ)
     (a : torusDolbeaultClosed L p q) :
@@ -196,7 +117,7 @@ private theorem torusDolbeaultEquiv_symm_eq_formCoeff_zero
     rw [hc, LinearEquiv.apply_symm_apply, sub_self]
   have hf := formCoeff_dolbeaultExact_zero L b p q (a - c_closed) hdiff
   have hsub_val : (a - c_closed).val = a.val - TorusSmoothForm.constant L (p + q) c.val := rfl
-  rw [hsub_val, formCoeff_sub_zero, TorusDolbeaultFourier.formCoeff_constant_zero] at hf
+  rw [hsub_val, TorusIntegration.formCoeff_mean_sub, TorusDolbeaultFourier.formCoeff_constant_zero] at hf
   exact (sub_eq_zero.1 hf).symm
 
 /-- **Pure exactness equivalence on compact complex tori**: a `d`-closed smooth pure `(p, q)`-form
@@ -219,7 +140,7 @@ public theorem torusClosedPure_mem_exact_iff_dolbeaultExact (p q : ℕ)
   rw [← LinearEquiv.map_eq_zero_iff (torusDeRhamEquiv L (p + q)).symm,
     ← LinearEquiv.map_eq_zero_iff (torusDolbeaultEquiv L p q).symm,
     ← Subtype.coe_inj, Submodule.coe_zero,
-    torusDeRhamEquiv_symm_eq_formCoeff_zero L b a_dR,
+    ← TorusIntegration.mean_mkQ_eq_invariant L b a_dR,
     torusDolbeaultEquiv_symm_eq_formCoeff_zero L b p q a_dolb]
   rfl
 
@@ -305,14 +226,24 @@ public theorem torusDolbeaultDeRhamEquiv_mkQ_of_closed (p q : ℕ)
       ((torusExactForms L (p + q)).mkQ ⟨η, (LinearMap.mem_ker).2 hclosed⟩)
   rw [LinearEquiv.symm_apply_apply,
     torusDolbeaultEquiv_symm_eq_formCoeff_zero L b p q,
-    torusDeRhamEquiv_symm_eq_formCoeff_zero L b ⟨η, (LinearMap.mem_ker).2 hclosed⟩]
+    ← TorusIntegration.mean_mkQ_eq_invariant L b ⟨η, (LinearMap.mem_ker).2 hclosed⟩]
   rfl
 
+omit [FiniteDimensional ℝ E] [IsZLattice ℝ L] in
 /-- Degree-equality transport on `torusPureClasses`. -/
+@[expose]
 public def pureClassesCastEquiv {k₁ k₂ : ℕ} (hk : k₁ = k₂) (p : ℕ) :
     ↥(torusPureClasses (k := k₁) L p) ≃ₗ[ℂ] ↥(torusPureClasses (k := k₂) L p) := by
   subst hk
   exact LinearEquiv.refl ℂ _
+
+omit [FiniteDimensional ℝ E] [IsZLattice ℝ L] in
+@[simp]
+public theorem pureClassesCastEquiv_val {k₁ k₂ : ℕ} (hk : k₁ = k₂) (p : ℕ)
+    (x : ↥(torusPureClasses (k := k₁) L p)) :
+    (pureClassesCastEquiv L hk p x).val = cast (congrArg (TorusDeRhamCohomology L) hk) x.val := by
+  subst hk
+  rfl
 
 private def directSumCongrEquiv {ι : Type*} [DecidableEq ι]
     {M N : ι → Type*} [∀ i, AddCommMonoid (M i)] [∀ i, Module ℂ (M i)]
@@ -343,6 +274,43 @@ public def torusDolbeaultHodgeDecomposition (k : ℕ) :
     (torusDolbeaultDeRhamEquiv L p.val (k - p.val)).trans
       (pureClassesCastEquiv L (Nat.add_sub_of_le (Nat.le_of_lt_succ p.isLt)) p.val)).trans
     (torusHodgeDecomposition L k)
+
+/-- Evaluation of `torusDolbeaultHodgeDecomposition` on a single `(p, k - p)` summand. -/
+@[simp]
+public theorem torusDolbeaultHodgeDecomposition_lof (k : ℕ) (p : Fin (k + 1))
+    (α : TorusDolbeaultCohomology L p.val (k - p.val)) :
+    torusDolbeaultHodgeDecomposition L k
+        (DirectSum.lof ℂ (Fin (k + 1))
+          (fun i : Fin (k + 1) => TorusDolbeaultCohomology L i.val (k - i.val)) p α) =
+      (pureClassesCastEquiv L (Nat.add_sub_of_le (Nat.le_of_lt_succ p.isLt)) p.val
+        (torusDolbeaultDeRhamEquiv L p.val (k - p.val) α)).val := by
+  unfold torusDolbeaultHodgeDecomposition
+  change (torusHodgeDecomposition L k)
+    ((DirectSum.toModule ℂ (Fin (k + 1))
+      (⨁ i : Fin (k + 1), ↥(torusPureClasses (k := k) L i.val)) fun i =>
+        (DirectSum.lof ℂ (Fin (k + 1))
+          (fun j : Fin (k + 1) => ↥(torusPureClasses (k := k) L j.val)) i).comp
+          ((torusDolbeaultDeRhamEquiv L i.val (k - i.val)).trans
+            (pureClassesCastEquiv L (Nat.add_sub_of_le (Nat.le_of_lt_succ i.isLt)) i.val)).toLinearMap)
+      (DirectSum.lof ℂ (Fin (k + 1))
+        (fun j : Fin (k + 1) => TorusDolbeaultCohomology L j.val (k - j.val)) p α)) = _
+  rw [DirectSum.toModule_lof, LinearMap.comp_apply, LinearEquiv.coe_coe]
+  exact torusHodgeDecomposition_lof L k p _
+
+/-- Evaluation of `torusDolbeaultHodgeDecomposition` directly on a `d`-closed smooth pure
+`(p, k - p)`-form `η : TorusSmoothForm L (p.val + (k - p.val))`. -/
+public theorem torusDolbeaultHodgeDecomposition_lof_of_closed (k : ℕ) (p : Fin (k + 1))
+    (η : TorusSmoothForm L (p.val + (k - p.val))) (hpure : η ∈ torusPureForms L p.val)
+    (hclosed : TorusSmoothForm.exteriorD L (p.val + (k - p.val)) η = 0) :
+    torusDolbeaultHodgeDecomposition L k
+        (DirectSum.lof ℂ (Fin (k + 1))
+          (fun i : Fin (k + 1) => TorusDolbeaultCohomology L i.val (k - i.val)) p
+          ((torusDolbeaultExact L p.val (k - p.val)).mkQ
+            (torusClosedPureToDolbeault L p.val (k - p.val) η hpure hclosed))) =
+      cast (congrArg (TorusDeRhamCohomology L) (Nat.add_sub_of_le (Nat.le_of_lt_succ p.isLt)))
+        ((torusExactForms L (p.val + (k - p.val))).mkQ ⟨η, (LinearMap.mem_ker).2 hclosed⟩) := by
+  rw [torusDolbeaultHodgeDecomposition_lof, pureClassesCastEquiv_val,
+    torusDolbeaultDeRhamEquiv_mkQ_of_closed L p.val (k - p.val) η hpure hclosed]
 
 end Comparison
 
@@ -509,6 +477,68 @@ public theorem TorusSmoothForm.lift_wedge {k l : ℕ}
   unfold TorusSmoothForm.wedge
   exact congrFun (TorusSmoothForm.lift_ofPeriodic _ _ _) x
 
+section SmoothEquivBridge
+
+attribute [local instance] torusChartedSpace torus_isRealManifold
+
+omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
+/-- `Semiregularity.Torus.smoothEquiv` intertwines `SmoothForm.wedge` with
+`TorusSmoothForm.wedge`. -/
+public theorem TorusSmoothForm.smoothEquiv_wedge {k l : ℕ}
+    (a : SmoothForm E (ComplexTorus L) k) (b : SmoothForm E (ComplexTorus L) l) :
+    Semiregularity.Torus.smoothEquiv L (k + l) (a.wedge b) =
+      TorusSmoothForm.wedge L
+        (Semiregularity.Torus.smoothEquiv L k a)
+        (Semiregularity.Torus.smoothEquiv L l b) := by
+  apply TorusSmoothForm.ext_of_lift
+  funext x
+  rw [TorusSmoothForm.lift_wedge, TorusSmoothForm.lift_apply,
+    TorusSmoothForm.lift_apply, TorusSmoothForm.lift_apply]
+  exact SmoothForm.wedge_field a b (QuotientAddGroup.mk x)
+
+omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
+/-- Inverse form of `TorusSmoothForm.smoothEquiv_wedge`. -/
+public theorem TorusSmoothForm.smoothEquiv_symm_wedge {k l : ℕ}
+    (a : TorusSmoothForm L k) (b : TorusSmoothForm L l) :
+    ((Semiregularity.Torus.smoothEquiv L k).symm a).wedge
+        ((Semiregularity.Torus.smoothEquiv L l).symm b) =
+      (Semiregularity.Torus.smoothEquiv L (k + l)).symm (TorusSmoothForm.wedge L a b) := by
+  apply (Semiregularity.Torus.smoothEquiv L (k + l)).injective
+  rw [AddEquiv.apply_symm_apply, TorusSmoothForm.smoothEquiv_wedge,
+    AddEquiv.apply_symm_apply, AddEquiv.apply_symm_apply]
+
+end SmoothEquivBridge
+
+omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
+/-- Associativity of `TorusSmoothForm.wedge`. -/
+public theorem TorusSmoothForm.wedge_assoc {k l m : ℕ}
+    (a : TorusSmoothForm L k) (b : TorusSmoothForm L l) (c : TorusSmoothForm L m) :
+    TorusSmoothForm.castForm L (Nat.add_assoc k l m)
+        (TorusSmoothForm.wedge L (TorusSmoothForm.wedge L a b) c) =
+      TorusSmoothForm.wedge L a (TorusSmoothForm.wedge L b c) := by
+  apply TorusSmoothForm.ext_of_lift
+  funext x
+  apply ContinuousAlternatingMap.ext
+  intro v
+  simp only [TorusSmoothForm.lift_castForm_apply, TorusSmoothForm.lift_wedge]
+  exact wedgeCovector_assoc_eval (a.lift x) (b.lift x) (c.lift x) v
+
+omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
+/-- Graded commutativity of `TorusSmoothForm.wedge`. -/
+public theorem TorusSmoothForm.wedge_swap {k l : ℕ}
+    (a : TorusSmoothForm L k) (b : TorusSmoothForm L l) :
+    TorusSmoothForm.castForm L (Nat.add_comm l k) (TorusSmoothForm.wedge L b a) =
+      ((-1 : ℂ) ^ (k * l)) • TorusSmoothForm.wedge L a b := by
+  apply TorusSmoothForm.ext_of_lift
+  funext x
+  apply ContinuousAlternatingMap.ext
+  intro v
+  simp only [TorusSmoothForm.lift_castForm_apply, TorusSmoothForm.lift_wedge,
+    TorusSmoothForm.lift_smul, Pi.smul_apply]
+  rw [wedgeCovector_swap_eval (a.lift x) (b.lift x) v, Complex.real_smul]
+  push_cast
+  rfl
+
 omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
 @[simp]
 public theorem TorusSmoothForm.wedge_constant {k l : ℕ} (a : Alt k E) (b : Alt l E) :
@@ -649,25 +679,37 @@ public theorem TorusDolbeault.dTypeMinus_wedge {k₁ k₂ p₁ p₂ : ℕ} (hp�
 
 /-- Smooth wedge on `torusDolbeaultClosed`, reindexed along
 `(p₁ + q₁) + (p₂ + q₂) = (p₁ + p₂) + (q₁ + q₂)`. -/
+@[expose]
 public def torusDolbeaultClosedWedge (p₁ q₁ p₂ q₂ : ℕ)
     (a : torusDolbeaultClosed L p₁ q₁) (b : torusDolbeaultClosed L p₂ q₂) :
-    torusDolbeaultClosed L (p₁ + p₂) (q₁ + q₂) := by
-  obtain ⟨ha_pure, ha_dbar⟩ := (mem_torusDolbeaultClosed_iff L p₁ q₁ a.val).1 a.property
-  obtain ⟨hb_pure, hb_dbar⟩ := (mem_torusDolbeaultClosed_iff L p₂ q₂ b.val).1 b.property
-  let hdeg : (p₁ + q₁) + (p₂ + q₂) = (p₁ + p₂) + (q₁ + q₂) := Nat.add_add_add_comm p₁ q₁ p₂ q₂
-  refine ⟨TorusSmoothForm.castForm L hdeg (TorusSmoothForm.wedge L a.val b.val),
-    (mem_torusDolbeaultClosed_iff L (p₁ + p₂) (q₁ + q₂) _).2 ⟨?_, ?_⟩⟩
-  · exact TorusSmoothForm.castForm_mem_pure L hdeg
-      (TorusSmoothForm.wedge_mem_pure L ha_pure hb_pure)
-  · rw [TorusSmoothForm.dTypeMinus_castForm,
-      TorusDolbeault.dTypeMinus_wedge L (Nat.le_add_right p₁ q₁) (Nat.le_add_right p₂ q₂)
-        a.val ha_pure b.val hb_pure,
-      ha_dbar, hb_dbar]
-    have h0a : TorusSmoothForm.wedge L (0 : TorusSmoothForm L (p₁ + q₁ + 1)) b.val = 0 := by
-      simpa using TorusSmoothForm.wedge_smul_left L (0 : ℂ) (0 : TorusSmoothForm L (p₁ + q₁ + 1)) b.val
-    have h0b : TorusSmoothForm.wedge L a.val (0 : TorusSmoothForm L (p₂ + q₂ + 1)) = 0 := by
-      simpa using TorusSmoothForm.wedge_smul_right L (0 : ℂ) a.val (0 : TorusSmoothForm L (p₂ + q₂ + 1))
-    rw [h0a, h0b, map_zero, map_zero, smul_zero, add_zero, map_zero]
+    torusDolbeaultClosed L (p₁ + p₂) (q₁ + q₂) :=
+  ⟨TorusSmoothForm.castForm L (Nat.add_add_add_comm p₁ q₁ p₂ q₂)
+      (TorusSmoothForm.wedge L a.val b.val), by
+    obtain ⟨ha_pure, ha_dbar⟩ := (mem_torusDolbeaultClosed_iff L p₁ q₁ a.val).1 a.property
+    obtain ⟨hb_pure, hb_dbar⟩ := (mem_torusDolbeaultClosed_iff L p₂ q₂ b.val).1 b.property
+    let hdeg : (p₁ + q₁) + (p₂ + q₂) = (p₁ + p₂) + (q₁ + q₂) :=
+      Nat.add_add_add_comm p₁ q₁ p₂ q₂
+    refine (mem_torusDolbeaultClosed_iff L (p₁ + p₂) (q₁ + q₂) _).2 ⟨?_, ?_⟩
+    · exact TorusSmoothForm.castForm_mem_pure L hdeg
+        (TorusSmoothForm.wedge_mem_pure L ha_pure hb_pure)
+    · rw [TorusSmoothForm.dTypeMinus_castForm,
+        TorusDolbeault.dTypeMinus_wedge L (Nat.le_add_right p₁ q₁) (Nat.le_add_right p₂ q₂)
+          a.val ha_pure b.val hb_pure,
+        ha_dbar, hb_dbar]
+      have h0a : TorusSmoothForm.wedge L (0 : TorusSmoothForm L (p₁ + q₁ + 1)) b.val = 0 := by
+        simpa using TorusSmoothForm.wedge_smul_left L (0 : ℂ) (0 : TorusSmoothForm L (p₁ + q₁ + 1)) b.val
+      have h0b : TorusSmoothForm.wedge L a.val (0 : TorusSmoothForm L (p₂ + q₂ + 1)) = 0 := by
+        simpa using TorusSmoothForm.wedge_smul_right L (0 : ℂ) a.val (0 : TorusSmoothForm L (p₂ + q₂ + 1))
+      rw [h0a, h0b, map_zero, map_zero, smul_zero, add_zero, map_zero]⟩
+
+/-- Underlying smooth form of `torusDolbeaultClosedWedge`. -/
+@[simp]
+public theorem torusDolbeaultClosedWedge_val (p₁ q₁ p₂ q₂ : ℕ)
+    (a : torusDolbeaultClosed L p₁ q₁) (b : torusDolbeaultClosed L p₂ q₂) :
+    (torusDolbeaultClosedWedge L p₁ q₁ p₂ q₂ a b).val =
+      TorusSmoothForm.castForm L (Nat.add_add_add_comm p₁ q₁ p₂ q₂)
+        (TorusSmoothForm.wedge L a.val b.val) :=
+  rfl
 
 omit [FiniteDimensional ℝ E] in
 private theorem mem_dolbeaultExact_of_succ_eq {p q u : ℕ} (h : u = q + 1)
@@ -945,6 +987,403 @@ public theorem torusDolbeaultWedge_class (p₁ q₁ p₂ q₂ : ℕ)
     (TorusSmoothForm.constant L _ (pureCovectorWedge p₁ q₁ p₂ q₂ c₁ c₂).val).lift x v
   rw [TorusSmoothForm.lift_castForm_apply, TorusSmoothForm.wedge_constant,
     TorusSmoothForm.lift_constant, TorusSmoothForm.lift_constant, pureCovectorWedge_apply]
+
+/-- Bidegree-equality transport on `TorusDolbeaultCohomology L`. -/
+@[expose]
+public def torusDolbeaultCastEquiv {p₁ p₂ q₁ q₂ : ℕ} (hp : p₁ = p₂) (hq : q₁ = q₂) :
+    TorusDolbeaultCohomology L p₁ q₁ ≃ₗ[ℂ] TorusDolbeaultCohomology L p₂ q₂ := by
+  subst hp; subst hq
+  exact LinearEquiv.refl ℂ _
+
+omit [FiniteDimensional ℝ E] in
+public theorem torusDolbeaultCastEquiv_mkQ {p₁ p₂ q₁ q₂ : ℕ} (hp : p₁ = p₂) (hq : q₁ = q₂)
+    (a : torusDolbeaultClosed L p₁ q₁) :
+    torusDolbeaultCastEquiv L hp hq ((torusDolbeaultExact L p₁ q₁).mkQ a) =
+      (torusDolbeaultExact L p₂ q₂).mkQ
+        ⟨TorusSmoothForm.castForm L (by omega) a.val, by
+          subst hp; subst hq
+          exact a.property⟩ := by
+  subst hp; subst hq
+  rfl
+
+omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] [FiniteDimensional ℝ E] in
+private theorem wedgeCovector_lift_castForm_left {m₁ m₂ n : ℕ} (h : m₁ = m₂)
+    (u : TorusSmoothForm L m₁) (w : TorusSmoothForm L n) (x : E) (z : Fin (m₂ + n) → E) :
+    wedgeCovector ((TorusSmoothForm.castForm L h u).lift x) (w.lift x) z =
+      wedgeCovector (u.lift x) (w.lift x) (z ∘ finCongr (congrArg (· + n) h)) := by
+  cases h
+  rfl
+
+omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] [FiniteDimensional ℝ E] in
+private theorem wedgeCovector_lift_castForm_right {m n₁ n₂ : ℕ} (h : n₁ = n₂)
+    (u : TorusSmoothForm L m) (w : TorusSmoothForm L n₁) (x : E) (z : Fin (m + n₂) → E) :
+    wedgeCovector (u.lift x) ((TorusSmoothForm.castForm L h w).lift x) z =
+      wedgeCovector (u.lift x) (w.lift x) (z ∘ finCongr (congrArg (m + ·) h)) := by
+  cases h
+  rfl
+
+/-- Associativity of `torusDolbeaultWedge` on `TorusDolbeaultCohomology L`. -/
+public theorem torusDolbeaultWedge_assoc (p₁ q₁ p₂ q₂ p₃ q₃ : ℕ)
+    (α : TorusDolbeaultCohomology L p₁ q₁)
+    (β : TorusDolbeaultCohomology L p₂ q₂)
+    (γ : TorusDolbeaultCohomology L p₃ q₃) :
+    torusDolbeaultCastEquiv L (Nat.add_assoc p₁ p₂ p₃) (Nat.add_assoc q₁ q₂ q₃)
+        (torusDolbeaultWedge L (p₁ + p₂) (q₁ + q₂) p₃ q₃
+          (torusDolbeaultWedge L p₁ q₁ p₂ q₂ α β) γ) =
+      torusDolbeaultWedge L p₁ q₁ (p₂ + p₃) (q₂ + q₃)
+        α (torusDolbeaultWedge L p₂ q₂ p₃ q₃ β γ) := by
+  obtain ⟨a, rfl⟩ := (torusDolbeaultExact L p₁ q₁).mkQ_surjective α
+  obtain ⟨b, rfl⟩ := (torusDolbeaultExact L p₂ q₂).mkQ_surjective β
+  obtain ⟨c, rfl⟩ := (torusDolbeaultExact L p₃ q₃).mkQ_surjective γ
+  rw [torusDolbeaultWedge_mkQ, torusDolbeaultWedge_mkQ, torusDolbeaultWedge_mkQ,
+    torusDolbeaultWedge_mkQ, torusDolbeaultCastEquiv_mkQ]
+  congr 1
+  apply Subtype.ext
+  apply TorusSmoothForm.ext_of_lift
+  funext x
+  apply ContinuousAlternatingMap.ext
+  intro v
+  simp only [torusDolbeaultClosedWedge_val, TorusSmoothForm.lift_castForm_apply,
+    TorusSmoothForm.lift_wedge,
+    wedgeCovector_lift_castForm_left, wedgeCovector_lift_castForm_right]
+  have hassoc := wedgeCovector_assoc_eval (a.val.lift x) (b.val.lift x) (c.val.lift x)
+    (v ∘ finCongr (by omega : (p₁ + q₁) + ((p₂ + q₂) + (p₃ + q₃)) =
+      p₁ + (p₂ + p₃) + (q₁ + (q₂ + q₃))))
+  have hv₁ :
+      (((v ∘ finCongr (by omega : ((p₁ + p₂) + p₃) + ((q₁ + q₂) + q₃) =
+          p₁ + (p₂ + p₃) + (q₁ + (q₂ + q₃)))) ∘
+        finCongr (Nat.add_add_add_comm (p₁ + p₂) (q₁ + q₂) p₃ q₃)) ∘
+        finCongr (congrArg (· + (p₃ + q₃)) (Nat.add_add_add_comm p₁ q₁ p₂ q₂))) =
+      (v ∘ finCongr (by omega : (p₁ + q₁) + ((p₂ + q₂) + (p₃ + q₃)) =
+          p₁ + (p₂ + p₃) + (q₁ + (q₂ + q₃)))) ∘
+        finCongr (Nat.add_assoc (p₁ + q₁) (p₂ + q₂) (p₃ + q₃)) := by
+    funext i; apply congrArg v; ext; rfl
+  have hv₂ :
+      ((v ∘ finCongr (Nat.add_add_add_comm p₁ q₁ (p₂ + p₃) (q₂ + q₃))) ∘
+        finCongr (congrArg ((p₁ + q₁) + ·) (Nat.add_add_add_comm p₂ q₂ p₃ q₃))) =
+      v ∘ finCongr (by omega : (p₁ + q₁) + ((p₂ + q₂) + (p₃ + q₃)) =
+          p₁ + (p₂ + p₃) + (q₁ + (q₂ + q₃))) := by
+    funext i; apply congrArg v; ext; rfl
+  rw [hv₁, hv₂]
+  exact hassoc
+
+/-- Graded commutativity of `torusDolbeaultWedge` on `TorusDolbeaultCohomology L`. -/
+public theorem torusDolbeaultWedge_swap (p₁ q₁ p₂ q₂ : ℕ)
+    (α : TorusDolbeaultCohomology L p₁ q₁)
+    (β : TorusDolbeaultCohomology L p₂ q₂) :
+    torusDolbeaultCastEquiv L (Nat.add_comm p₂ p₁) (Nat.add_comm q₂ q₁)
+        (torusDolbeaultWedge L p₂ q₂ p₁ q₁ β α) =
+      ((-1 : ℂ) ^ ((p₁ + q₁) * (p₂ + q₂))) • torusDolbeaultWedge L p₁ q₁ p₂ q₂ α β := by
+  obtain ⟨a, rfl⟩ := (torusDolbeaultExact L p₁ q₁).mkQ_surjective α
+  obtain ⟨b, rfl⟩ := (torusDolbeaultExact L p₂ q₂).mkQ_surjective β
+  rw [torusDolbeaultWedge_mkQ, torusDolbeaultWedge_mkQ, torusDolbeaultCastEquiv_mkQ,
+    ← LinearMap.map_smul]
+  congr 1
+  apply Subtype.ext
+  apply TorusSmoothForm.ext_of_lift
+  funext x
+  apply ContinuousAlternatingMap.ext
+  intro v
+  simp only [torusDolbeaultClosedWedge_val, Submodule.coe_smul, TorusSmoothForm.lift_castForm_apply,
+    TorusSmoothForm.lift_wedge, TorusSmoothForm.lift_smul, Pi.smul_apply,
+    ContinuousAlternatingMap.smul_apply, smul_eq_mul]
+  have hswap := wedgeCovector_swap_eval (a.val.lift x) (b.val.lift x)
+    (v ∘ finCongr (Nat.add_add_add_comm p₁ q₁ p₂ q₂))
+  have hv :
+      ((v ∘ finCongr (by omega : p₂ + p₁ + (q₂ + q₁) = p₁ + p₂ + (q₁ + q₂))) ∘
+        finCongr (Nat.add_add_add_comm p₂ q₂ p₁ q₁)) =
+      (v ∘ finCongr (Nat.add_add_add_comm p₁ q₁ p₂ q₂)) ∘
+        finCongr (Nat.add_comm (p₂ + q₂) (p₁ + q₁)) := by
+    funext i
+    apply congrArg v
+    ext
+    rfl
+  rw [hv, hswap, Complex.real_smul]
+  push_cast
+  rfl
+
+/-- Constant unit `(0, 0)` covector `1` in `torusPureCovectors 0 0`. -/
+@[expose]
+public def torusPureUnitCovector : torusPureCovectors (E := E) 0 0 :=
+  ⟨ContinuousAlternatingMap.constOfIsEmpty ℝ E (Fin 0) (1 : ℂ), by
+    rw [mem_torusPureCovectors_iff]
+    ext v
+    rw [K_apply]
+    simp [weight]⟩
+
+/-- Unit `(0, 0)` Dolbeault cohomology class `[1]_{∂̄}`. -/
+@[expose]
+public def torusDolbeaultUnit : TorusDolbeaultCohomology L 0 0 :=
+  torusDolbeaultClass L 0 0 torusPureUnitCovector
+
+/-- Left unit law for `torusDolbeaultWedge`. -/
+public theorem torusDolbeaultWedge_one_left (p q : ℕ)
+    (α : TorusDolbeaultCohomology L p q) :
+    torusDolbeaultCastEquiv L (Nat.zero_add p) (Nat.zero_add q)
+        (torusDolbeaultWedge L 0 0 p q (torusDolbeaultUnit L) α) = α := by
+  obtain ⟨a, rfl⟩ := (torusDolbeaultExact L p q).mkQ_surjective α
+  rw [torusDolbeaultUnit,
+    torusDolbeaultClass_eq_mkQ_constant L 0 0 torusPureUnitCovector
+      (constant_pureCovector_mem_dolbeaultClosed L 0 0 torusPureUnitCovector),
+    torusDolbeaultWedge_mkQ, torusDolbeaultCastEquiv_mkQ]
+  congr 1
+  apply Subtype.ext
+  apply TorusSmoothForm.ext_of_lift
+  funext x
+  apply ContinuousAlternatingMap.ext
+  intro v
+  simp only [torusDolbeaultClosedWedge_val, TorusSmoothForm.lift_castForm_apply,
+    TorusSmoothForm.lift_wedge, TorusSmoothForm.lift_constant]
+  have h1 := wedgeCovector_degreeZero_eval torusPureUnitCovector.val (a.val.lift x) v
+  have hv : ((v ∘ finCongr (by omega : 0 + p + (0 + q) = p + q)) ∘
+      finCongr (Nat.add_add_add_comm 0 0 p q)) =
+      v ∘ finCongr (Nat.zero_add (p + q)) := by
+    funext i
+    apply congrArg v
+    ext
+    rfl
+  rw [hv, h1]
+  change (1 : ℂ) * a.val.lift x v = a.val.lift x v
+  exact one_mul _
+
+/-- Right unit law for `torusDolbeaultWedge`. -/
+public theorem torusDolbeaultWedge_one_right (p q : ℕ)
+    (α : TorusDolbeaultCohomology L p q) :
+    torusDolbeaultWedge L p q 0 0 α (torusDolbeaultUnit L) = α := by
+  obtain ⟨a, rfl⟩ := (torusDolbeaultExact L p q).mkQ_surjective α
+  rw [torusDolbeaultUnit,
+    torusDolbeaultClass_eq_mkQ_constant L 0 0 torusPureUnitCovector
+      (constant_pureCovector_mem_dolbeaultClosed L 0 0 torusPureUnitCovector),
+    torusDolbeaultWedge_mkQ]
+  congr 1
+  apply Subtype.ext
+  apply TorusSmoothForm.ext_of_lift
+  funext x
+  apply ContinuousAlternatingMap.ext
+  intro v
+  simp only [torusDolbeaultClosedWedge_val, TorusSmoothForm.lift_castForm_apply,
+    TorusSmoothForm.lift_wedge, TorusSmoothForm.lift_constant]
+  have hswap := wedgeCovector_swap_eval torusPureUnitCovector.val (a.val.lift x)
+    (v ∘ finCongr (Nat.zero_add (p + q)))
+  have hv :
+      (v ∘ finCongr (Nat.add_add_add_comm p q 0 0)) =
+        (v ∘ finCongr (Nat.zero_add (p + q))) ∘ finCongr (Nat.add_comm (p + q) 0) := by
+    funext i; apply congrArg v; ext; rfl
+  rw [hv, hswap, Nat.zero_mul, pow_zero, one_smul, wedgeCovector_degreeZero_eval]
+  change (1 : ℂ) * a.val.lift x v = a.val.lift x v
+  exact one_mul _
+
+section TorusDeRhamCup
+
+/-- Closed smooth de Rham wedge on `torusClosedForms L`. -/
+@[expose]
+public def torusClosedWedge (k l : ℕ)
+    (a : torusClosedForms L k) (b : torusClosedForms L l) :
+    torusClosedForms L (k + l) :=
+  ⟨TorusSmoothForm.wedge L a.val b.val, (LinearMap.mem_ker).2 (by
+    have ha : TorusSmoothForm.exteriorD L k a.val = 0 := a.property
+    have hb : TorusSmoothForm.exteriorD L l b.val = 0 := b.property
+    rw [TorusSmoothForm.exteriorD_wedge, ha, hb]
+    have h0a : TorusSmoothForm.wedge L (0 : TorusSmoothForm L (k + 1)) b.val = 0 := by
+      simpa using TorusSmoothForm.wedge_smul_left L (0 : ℂ) (0 : TorusSmoothForm L (k + 1)) b.val
+    have h0b : TorusSmoothForm.wedge L a.val (0 : TorusSmoothForm L (l + 1)) = 0 := by
+      simpa using TorusSmoothForm.wedge_smul_right L (0 : ℂ) a.val (0 : TorusSmoothForm L (l + 1))
+    rw [h0a, h0b, map_zero, map_zero, smul_zero, add_zero])⟩
+
+omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
+@[simp]
+public theorem torusClosedWedge_val (k l : ℕ)
+    (a : torusClosedForms L k) (b : torusClosedForms L l) :
+    (torusClosedWedge L k l a b).val = TorusSmoothForm.wedge L a.val b.val :=
+  rfl
+
+omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] [FiniteDimensional ℝ E] in
+private theorem mem_torusExactForms_of_cast {k₁ k₂ : ℕ} (h : k₁ = k₂)
+    (a : torusClosedForms L k₁) :
+    (⟨TorusSmoothForm.castForm L h a.val, by
+      subst h; exact a.property⟩ : torusClosedForms L k₂) ∈
+      torusExactForms L k₂ ↔ a ∈ torusExactForms L k₁ := by
+  subst h
+  rfl
+
+omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
+private theorem torusClosedWedge_mem_exact_left (k l : ℕ)
+    (a : torusClosedForms L k) (ha : a ∈ torusExactForms L k)
+    (b : torusClosedForms L l) :
+    torusClosedWedge L k l a b ∈ torusExactForms L (k + l) := by
+  have hb : TorusSmoothForm.exteriorD L l b.val = 0 := b.property
+  cases k with
+  | zero =>
+    rw [torusExactForms_zero] at ha
+    have ha0 : a = 0 := (Submodule.mem_bot ℂ).1 ha
+    subst ha0
+    have hw0 : torusClosedWedge L 0 l 0 b = 0 := by
+      apply Subtype.ext
+      change TorusSmoothForm.wedge L 0 b.val = 0
+      simpa using TorusSmoothForm.wedge_smul_left L (0 : ℂ) (0 : TorusSmoothForm L 0) b.val
+    rw [hw0]
+    exact Submodule.zero_mem _
+  | succ k =>
+    obtain ⟨u, hu⟩ := (mem_torusExactForms_succ_iff L a).1 ha
+    let hdeg : (k + 1) + l = (k + l) + 1 := Nat.add_right_comm k 1 l
+    apply (mem_torusExactForms_of_cast L hdeg (torusClosedWedge L (k + 1) l a b)).1
+    apply (mem_torusExactForms_succ_iff L _).2
+    refine ⟨TorusSmoothForm.wedge L u b.val, ?_⟩
+    rw [TorusSmoothForm.exteriorD_wedge, hu, hb]
+    have h0b : TorusSmoothForm.wedge L u (0 : TorusSmoothForm L (l + 1)) = 0 := by
+      simpa using TorusSmoothForm.wedge_smul_right L (0 : ℂ) u (0 : TorusSmoothForm L (l + 1))
+    rw [h0b, map_zero, smul_zero, add_zero]
+    rfl
+
+omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
+private theorem torusClosedWedge_mem_exact_right (k l : ℕ)
+    (a : torusClosedForms L k)
+    (b : torusClosedForms L l) (hb : b ∈ torusExactForms L l) :
+    torusClosedWedge L k l a b ∈ torusExactForms L (k + l) := by
+  have ha : TorusSmoothForm.exteriorD L k a.val = 0 := a.property
+  cases l with
+  | zero =>
+    rw [torusExactForms_zero] at hb
+    have hb0 : b = 0 := (Submodule.mem_bot ℂ).1 hb
+    subst hb0
+    have hw0 : torusClosedWedge L k 0 a 0 = 0 := by
+      apply Subtype.ext
+      change TorusSmoothForm.wedge L a.val 0 = 0
+      simpa using TorusSmoothForm.wedge_smul_right L (0 : ℂ) a.val (0 : TorusSmoothForm L 0)
+    rw [hw0]
+    exact Submodule.zero_mem _
+  | succ l =>
+    obtain ⟨u, hu⟩ := (mem_torusExactForms_succ_iff L b).1 hb
+    apply (mem_torusExactForms_succ_iff L (torusClosedWedge L k (l + 1) a b)).2
+    refine ⟨((-1 : ℂ) ^ k) • TorusSmoothForm.wedge L a.val u, ?_⟩
+    change TorusSmoothForm.exteriorD L (k + l) (((-1 : ℂ) ^ k) • TorusSmoothForm.wedge L a.val u) = _
+    rw [map_smul, TorusSmoothForm.exteriorD_wedge, ha, hu]
+    have h0a : TorusSmoothForm.wedge L (0 : TorusSmoothForm L (k + 1)) u = 0 := by
+      simpa using TorusSmoothForm.wedge_smul_left L (0 : ℂ) (0 : TorusSmoothForm L (k + 1)) u
+    rw [h0a, map_zero, zero_add, smul_smul]
+    have hsign : ((-1 : ℂ) ^ k) * ((-1 : ℂ) ^ k) = 1 := by
+      rw [← mul_pow]; norm_num
+    rw [hsign, one_smul]
+    apply TorusSmoothForm.ext_of_lift
+    funext x
+    apply ContinuousAlternatingMap.ext
+    intro v
+    simp only [torusClosedWedge_val, TorusSmoothForm.lift_castForm_apply]
+    rfl
+
+private def torusClosedWedgeRaw (k l : ℕ) :
+    torusClosedForms L k →ₗ[ℂ] torusClosedForms L l →ₗ[ℂ] TorusDeRhamCohomology L (k + l) :=
+  LinearMap.mk₂ ℂ
+    (fun a b => (torusExactForms L (k + l)).mkQ (torusClosedWedge L k l a b))
+    (fun a₁ a₂ b => by
+      rw [← LinearMap.map_add]; congr 1; apply Subtype.ext; exact TorusSmoothForm.wedge_add_left L _ _ _)
+    (fun z a b => by
+      rw [← LinearMap.map_smul]; congr 1; apply Subtype.ext; exact TorusSmoothForm.wedge_smul_left L _ _ _)
+    (fun a b₁ b₂ => by
+      rw [← LinearMap.map_add]; congr 1; apply Subtype.ext; exact TorusSmoothForm.wedge_add_right L _ _ _)
+    (fun z a b => by
+      rw [← LinearMap.map_smul]; congr 1; apply Subtype.ext; exact TorusSmoothForm.wedge_smul_right L _ _ _)
+
+private def torusDeRhamCupRightFn (k l : ℕ) (a : torusClosedForms L k) :
+    TorusDeRhamCohomology L l →ₗ[ℂ] TorusDeRhamCohomology L (k + l) :=
+  Submodule.liftQ (torusExactForms L l) (torusClosedWedgeRaw L k l a) fun b hb =>
+    (LinearMap.mem_ker).2 ((Submodule.Quotient.mk_eq_zero _).2
+      (torusClosedWedge_mem_exact_right L k l a b hb))
+
+omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
+private theorem torusDeRhamCupRightFn_mkQ (k l : ℕ)
+    (a : torusClosedForms L k) (b : torusClosedForms L l) :
+    torusDeRhamCupRightFn L k l a ((torusExactForms L l).mkQ b) =
+      (torusExactForms L (k + l)).mkQ (torusClosedWedge L k l a b) := by
+  unfold torusDeRhamCupRightFn
+  rw [Submodule.mkQ_apply, Submodule.liftQ_apply]
+  rfl
+
+private def torusDeRhamCupRight (k l : ℕ) :
+    torusClosedForms L k →ₗ[ℂ] TorusDeRhamCohomology L l →ₗ[ℂ] TorusDeRhamCohomology L (k + l) where
+  toFun := torusDeRhamCupRightFn L k l
+  map_add' a₁ a₂ := by
+    apply LinearMap.ext; intro y
+    obtain ⟨b, rfl⟩ := (torusExactForms L l).mkQ_surjective y
+    rw [LinearMap.add_apply, torusDeRhamCupRightFn_mkQ,
+      torusDeRhamCupRightFn_mkQ, torusDeRhamCupRightFn_mkQ, ← LinearMap.map_add]
+    congr 1; apply Subtype.ext; exact TorusSmoothForm.wedge_add_left L _ _ _
+  map_smul' z a := by
+    apply LinearMap.ext; intro y
+    obtain ⟨b, rfl⟩ := (torusExactForms L l).mkQ_surjective y
+    rw [LinearMap.smul_apply, RingHom.id_apply, torusDeRhamCupRightFn_mkQ,
+      torusDeRhamCupRightFn_mkQ, ← LinearMap.map_smul]
+    congr 1; apply Subtype.ext; exact TorusSmoothForm.wedge_smul_left L _ _ _
+
+/-- **`ℂ`-linear de Rham cup product** on `TorusDeRhamCohomology L`, descended directly from
+`TorusSmoothForm.wedge`. -/
+public def torusDeRhamCup (k l : ℕ) :
+    TorusDeRhamCohomology L k →ₗ[ℂ]
+      TorusDeRhamCohomology L l →ₗ[ℂ]
+        TorusDeRhamCohomology L (k + l) :=
+  Submodule.liftQ (torusExactForms L k) (torusDeRhamCupRight L k l) fun a ha => by
+    rw [LinearMap.mem_ker]
+    apply LinearMap.ext; intro y
+    obtain ⟨b, rfl⟩ := (torusExactForms L l).mkQ_surjective y
+    change torusDeRhamCupRightFn L k l a ((torusExactForms L l).mkQ b) = 0
+    rw [torusDeRhamCupRightFn_mkQ]
+    exact (Submodule.Quotient.mk_eq_zero _).2
+      (torusClosedWedge_mem_exact_left L k l a ha b)
+
+omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
+@[simp]
+public theorem torusDeRhamCup_mkQ (k l : ℕ)
+    (a : torusClosedForms L k) (b : torusClosedForms L l) :
+    torusDeRhamCup L k l ((torusExactForms L k).mkQ a) ((torusExactForms L l).mkQ b) =
+      (torusExactForms L (k + l)).mkQ (torusClosedWedge L k l a b) := by
+  unfold torusDeRhamCup
+  rw [Submodule.mkQ_apply, Submodule.liftQ_apply]
+  exact torusDeRhamCupRightFn_mkQ L k l a b
+
+omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
+@[simp]
+public theorem torusDeRhamCup_class (k l : ℕ) (c₁ : Alt k E) (c₂ : Alt l E) :
+    torusDeRhamCup L k l (torusDeRhamClass L k c₁) (torusDeRhamClass L l c₂) =
+      torusDeRhamClass L (k + l) (wedgeCovector c₁ c₂) := by
+  rw [torusDeRhamClass_eq_mkQ_constant, torusDeRhamClass_eq_mkQ_constant,
+    torusDeRhamClass_eq_mkQ_constant, torusDeRhamCup_mkQ]
+  congr 1
+  apply Subtype.ext
+  exact TorusSmoothForm.wedge_constant L c₁ c₂
+
+omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] [FiniteDimensional ℝ E] in
+@[simp]
+public theorem cast_torusDeRhamClass {k₁ k₂ : ℕ} (hk : k₁ = k₂) (c : Alt k₁ E) :
+    cast (congrArg (TorusDeRhamCohomology L) hk) (torusDeRhamClass L k₁ c) =
+      torusDeRhamClass L k₂ (cast (congrArg (fun n => Alt n E) hk) c) := by
+  cases hk
+  rfl
+
+/-- **`torusDolbeaultDeRhamEquiv` intertwines `torusDolbeaultWedge` with `torusDeRhamCup`**. -/
+public theorem torusDolbeaultDeRhamEquiv_wedge [IsZLattice ℝ L] (p₁ q₁ p₂ q₂ : ℕ)
+    (α : TorusDolbeaultCohomology L p₁ q₁) (β : TorusDolbeaultCohomology L p₂ q₂) :
+    (torusDolbeaultDeRhamEquiv L (p₁ + p₂) (q₁ + q₂)
+        (torusDolbeaultWedge L p₁ q₁ p₂ q₂ α β)).val =
+      cast (congrArg (TorusDeRhamCohomology L) (Nat.add_add_add_comm p₁ q₁ p₂ q₂))
+        (torusDeRhamCup L (p₁ + q₁) (p₂ + q₂)
+          (torusDolbeaultDeRhamEquiv L p₁ q₁ α).val
+          (torusDolbeaultDeRhamEquiv L p₂ q₂ β).val) := by
+  obtain ⟨c₁, rfl⟩ := (torusDolbeaultEquiv L p₁ q₁).surjective α
+  obtain ⟨c₂, rfl⟩ := (torusDolbeaultEquiv L p₂ q₂).surjective β
+  have h₁ : torusDolbeaultEquiv L p₁ q₁ c₁ = torusDolbeaultClass L p₁ q₁ c₁ :=
+    torusDolbeaultEquiv_apply L p₁ q₁ c₁
+  have h₂ : torusDolbeaultEquiv L p₂ q₂ c₂ = torusDolbeaultClass L p₂ q₂ c₂ :=
+    torusDolbeaultEquiv_apply L p₂ q₂ c₂
+  rw [h₁, h₂,
+    torusDolbeaultWedge_class,
+    torusDolbeaultDeRhamEquiv_class,
+    torusDolbeaultDeRhamEquiv_class,
+    torusDolbeaultDeRhamEquiv_class,
+    torusDeRhamEquiv_apply, torusDeRhamEquiv_apply, torusDeRhamEquiv_apply,
+    torusDeRhamCup_class, cast_torusDeRhamClass L (Nat.add_add_add_comm p₁ q₁ p₂ q₂)]
+  rfl
+
+end TorusDeRhamCup
 
 end FiniteDimWedge
 end BigradedWedge

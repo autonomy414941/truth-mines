@@ -42,7 +42,7 @@ theorem leftWedge_pair_shuffle (ξ η : E →L[ℝ] ℂ) (a : Alt k E) (v : Fin 
         AlternatingMap.alternatizeUncurryFin (ζ.toLinearMap.smulRight b.toAlternatingMap) := by
     ext u
     simp only [coe_toAlternatingMap, leftWedge_apply, AlternatingMap.alternatizeUncurryFin_apply,
-      LinearMap.smulRight_apply, ContinuousLinearMap.coe_coe, AlternatingMap.smul_apply, smul_eq_mul]
+      LinearMap.smulRight_apply, ContinuousLinearMap.coe_coe, _root_.smul_apply, smul_eq_mul]
   let G : E →ₗ[ℝ] E →ₗ[ℝ] E [⋀^Fin k]→ₗ[ℝ] ℂ :=
     ξ.toLinearMap.smulRight (η.toLinearMap.smulRight a.toAlternatingMap)
   have h : (AlternatingMap.alternatizeUncurryFinLM (n := k)).comp G =
@@ -53,8 +53,8 @@ theorem leftWedge_pair_shuffle (ξ η : E →L[ℝ] ℂ) (a : Alt k E) (v : Fin 
       AlternatingMap.alternatizeUncurryFinLM_apply, AlternatingMap.alternatizeUncurryFin_smul, hl]
   change (leftWedge ξ (leftWedge η a)).toAlternatingMap v = _
   rw [hl, ← h, AlternatingMap.alternatizeUncurryFin_alternatizeUncurryFinLM_comp_apply]
-  simp only [G, LinearMap.smulRight_apply, LinearMap.smul_apply, _root_.smul_apply, ContinuousLinearMap.coe_coe,
-    AlternatingMap.smul_apply, coe_toAlternatingMap, smul_eq_mul, sub_mul, mul_assoc]
+  simp only [G, LinearMap.smulRight_apply, LinearMap.smul_apply, _root_.smul_apply,
+    ContinuousLinearMap.coe_coe, coe_toAlternatingMap, smul_eq_mul, sub_mul, mul_assoc]
 
 private theorem leftWedge_flip (ξ η : E →L[ℝ] ℂ) (a : Alt k E) :
     leftWedge ξ (leftWedge η a) = -leftWedge η (leftWedge ξ a) := by
@@ -94,7 +94,7 @@ theorem mat_expansion {ι : Type*} [Fintype ι] (b : Module.Basis ι ℝ E)
     hcast, ← _root_.map_smul A]
   rw [← _root_.map_sum, Module.Basis.sum_equivFun]
 
-private theorem extDeriv_in_real_basis {ι : Type*} [Fintype ι] (b : Module.Basis ι ℝ E)
+public theorem extDeriv_in_real_basis {ι : Type*} [Fintype ι] (b : Module.Basis ι ℝ E)
     (f : E → Alt k E) (x : E) :
     extDeriv f x = ∑ i, leftWedge (coordinate b i) (fderiv ℝ f x (b i)) := by
   classical
@@ -137,6 +137,7 @@ def wedgeOneRaw (ξ : E →L[ℝ] ℂ) (a : TorusSmoothForm L k) :
   TorusSmoothForm.ofPeriodic (A ∘ a.lift) (A.contDiff.comp a.lift_contDiff)
     (fun v hv x => congrArg A (a.period v hv x))
 
+omit [FiniteDimensional ℝ E] in
 private theorem lift_wedgeOneRaw (ξ : E →L[ℝ] ℂ) (a : TorusSmoothForm L k) :
     (wedgeOneRaw L ξ a).lift = fun x => leftWedge ξ (a.lift x) := by
   unfold wedgeOneRaw
@@ -157,6 +158,7 @@ def wedgeOneForm (ξ : E →L[ℝ] ℂ) : TorusSmoothForm L k →ₗ[ℂ] TorusS
     funext x
     simp only [Pi.smul_apply, ← leftWedgeCLM_apply, map_smul]
 
+omit [FiniteDimensional ℝ E] in
 theorem lift_wedgeOneForm (ξ : E →L[ℝ] ℂ) (a : TorusSmoothForm L k) :
     (wedgeOneForm L ξ a).lift = fun x => leftWedge ξ (a.lift x) :=
   lift_wedgeOneRaw L ξ a
@@ -244,12 +246,14 @@ def cohomWedgePairs (k : ℕ) :
   (torusExactForms L k).mapQ (torusExactForms L (k+2)) (closedWedgePairs L ξ η k)
     (exact_wedgePairs L ξ η k)
 
+omit [FiniteDimensional ℝ E] in
 private theorem wedgeOne_constant (k : ℕ) (ζ : E →L[ℝ] ℂ) (c : Alt k E) :
     wedgeOneForm L ζ (TorusSmoothForm.constant L k c) =
       TorusSmoothForm.constant L (k+1) (leftWedge ζ c) := by
   apply TorusSmoothForm.ext_of_lift
   rw [lift_wedgeOneForm, TorusSmoothForm.lift_constant, TorusSmoothForm.lift_constant]
 
+omit [FiniteDimensional ℝ E] in
 theorem wedgePairs_constant (k : ℕ) (c : Alt k E) :
     wedgePairs L ξ η k (TorusSmoothForm.constant L k c) =
       TorusSmoothForm.constant L (k+2) (wedgePairsCovector ξ η k c) := by

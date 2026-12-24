@@ -294,21 +294,6 @@ public theorem holomorphicInterior_self_zero {k : ℕ} (z : E) (a : Alt (k + 2) 
   change (holomorphicInterior z (holomorphicInterior z a)) v = 0
   linear_combination hv / 2
 
-omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
-private theorem leftWedge_curryLeft_local {k : ℕ} (ξ : E →L[ℝ] ℂ) (a : Alt (k + 1) E) (z : E) :
-    (leftWedge ξ a).curryLeft z + leftWedge ξ (a.curryLeft z) = ξ z • a := by
-  ext v
-  simp only [ContinuousAlternatingMap.add_apply, ContinuousAlternatingMap.curryLeft_apply_apply,
-    leftWedge_apply, ContinuousAlternatingMap.smul_apply, smul_eq_mul]
-  rw [Fin.sum_univ_succ]
-  have hremove (i : Fin (k + 1)) :
-      i.succ.removeNth (Matrix.vecCons z v) = Matrix.vecCons z (i.removeNth v) :=
-    Fin.cons_comp_succ_succAbove z v i
-  simp only [Fin.val_zero, pow_zero, one_smul, Matrix.cons_val_zero, Fin.removeNth_zero,
-    Fin.tail_vecCons, Fin.val_succ, Matrix.cons_val_succ, hremove, pow_succ, mul_neg,
-    mul_one, neg_smul, Finset.sum_neg_distrib]
-  abel
-
 /-- Holomorphic `(1, 0)`-contraction anticommutes with left exterior multiplication by any
 `(0, 1)`-covector `ξ` (`∀ w, ξ (I • w) = -I * ξ w`). -/
 public theorem holomorphicInterior_leftWedge_anti {k : ℕ}
@@ -332,7 +317,7 @@ public theorem holomorphicInterior_leftWedge_anti {k : ℕ}
         simp only [A, B, smul_add]
         abel
       _ = ξ z • a - Complex.I • (ξ (Complex.I • z) • a) := by
-        rw [leftWedge_curryLeft_local, leftWedge_curryLeft_local]
+        rw [leftWedge_curryLeft, leftWedge_curryLeft]
   calc
     holomorphicInterior z (leftWedge ξ a) + leftWedge ξ (holomorphicInterior z a)
       = (1 / 2 : ℂ) • A + (1 / 2 : ℂ) • B := by rw [holomorphicInterior_eq, hW]
@@ -370,7 +355,7 @@ public theorem holomorphicInterior_leftWedge_holo {k : ℕ}
         simp only [A, B, smul_add]
         abel
       _ = ξ z • a - Complex.I • (ξ (Complex.I • z) • a) := by
-        rw [leftWedge_curryLeft_local, leftWedge_curryLeft_local]
+        rw [leftWedge_curryLeft, leftWedge_curryLeft]
   calc
     holomorphicInterior z (leftWedge ξ a) + leftWedge ξ (holomorphicInterior z a)
       = (1 / 2 : ℂ) • A + (1 / 2 : ℂ) • B := by rw [holomorphicInterior_eq, hW]
@@ -588,21 +573,6 @@ private def curryLeftEvalCLM {k : ℕ} (u : E) : Alt (k + 1) E →L[ℝ] Alt k E
 variable [FiniteDimensional ℝ E]
 
 omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
-private theorem extDeriv_in_real_basis_local {ι : Type*} [Fintype ι] (b : Module.Basis ι ℝ E)
-    {m : ℕ} (f : E → Alt m E) (x : E) :
-    extDeriv f x = ∑ i, leftWedge (coordinate b i) (fderiv ℝ f x (b i)) := by
-  classical
-  change ContinuousAlternatingMap.alternatizeUncurryFinCLM (n := m) ℝ E ℂ (fderiv ℝ f x) = _
-  calc
-    _ = ContinuousAlternatingMap.alternatizeUncurryFinCLM (n := m) ℝ E ℂ
-        (∑ i, (coordinate b i).smulRight (fderiv ℝ f x (b i))) :=
-      congrArg (ContinuousAlternatingMap.alternatizeUncurryFinCLM (n := m) ℝ E ℂ)
-        (mat_expansion b (fderiv ℝ f x))
-    _ = _ := by
-      rw [map_sum]
-      rfl
-
-omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
 /-- Flat Cartan magic formula on `E` along a constant tangent vector `u : E`:
 `d (ι_u f) + ι_u (d f) = ∂_u f`. -/
 private theorem extDeriv_curryLeft_add {k : ℕ} (f : E → Alt (k + 1) E)
@@ -617,7 +587,7 @@ private theorem extDeriv_curryLeft_add {k : ℕ} (f : E → Alt (k + 1) E)
   have hd : HasFDerivAt (fun y => (f y).curryLeft u) (C₀.comp (fderiv ℝ f x)) x := by
     rw [← hfun]
     exact C₀.hasFDerivAt.comp x (hf x).hasFDerivAt
-  rw [extDeriv_in_real_basis_local b, extDeriv_in_real_basis_local b, hd.fderiv]
+  rw [extDeriv_in_real_basis b, extDeriv_in_real_basis b, hd.fderiv]
   have hsum_curry :
       (∑ i, leftWedge (coordinate b i) (fderiv ℝ f x (b i))).curryLeft u =
         ∑ i, (leftWedge (coordinate b i) (fderiv ℝ f x (b i))).curryLeft u := by
@@ -629,7 +599,7 @@ private theorem extDeriv_curryLeft_add {k : ℕ} (f : E → Alt (k + 1) E)
       leftWedge (coordinate b i) ((C₀.comp (fderiv ℝ f x)) (b i)) +
         (leftWedge (coordinate b i) (fderiv ℝ f x (b i))).curryLeft u =
       (coordinate b i u) • fderiv ℝ f x (b i) :=
-    (add_comm _ _).trans (leftWedge_curryLeft_local (coordinate b i) (fderiv ℝ f x (b i)) u)
+    (add_comm _ _).trans (leftWedge_curryLeft (coordinate b i) (fderiv ℝ f x (b i)) u)
   simp_rw [hterm]
   have hexp := ContinuousLinearMap.ext_iff.1 (mat_expansion b (fderiv ℝ f x)) u
   simpa only [_root_.sum_apply, ContinuousLinearMap.smulRight_apply] using hexp.symm
@@ -765,7 +735,7 @@ public theorem TorusDolbeault.dTypeMinus_holomorphicInteriorForm {k p : ℕ} (hp
   simp only [ContinuousAlternatingMap.neg_apply, ContinuousAlternatingMap.smul_apply,
     smul_eq_mul, neg_mul, one_mul]
 
-omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
+omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] [FiniteDimensional ℝ E] in
 private theorem castForm_wedgeOneForm {k₁ k₂ : ℕ} (h : k₁ = k₂) (l : E →L[ℝ] ℂ)
     (a : TorusSmoothForm L k₁) :
     TorusSmoothForm.castForm L (congrArg (· + 1) h) (wedgeOneForm L l a) =
@@ -809,6 +779,14 @@ public def torusDolbeaultClosedInterior (p q : ℕ) (z : E) :
     change holomorphicInteriorForm L z (TorusSmoothForm.castForm L _ (c • a.val)) =
       c • holomorphicInteriorForm L z (TorusSmoothForm.castForm L _ a.val)
     rw [map_smul, map_smul]
+
+@[simp]
+public theorem torusDolbeaultClosedInterior_val (p q : ℕ) (z : E)
+    (a : torusDolbeaultClosed L (p + 1) q) :
+    (torusDolbeaultClosedInterior L p q z a).val =
+      holomorphicInteriorForm L z
+        (TorusSmoothForm.castForm L (Nat.add_right_comm p 1 q) a.val) := by
+  rfl
 
 private theorem torusDolbeaultClosedInterior_exact (p q : ℕ) (z : E) :
     torusDolbeaultExact L (p + 1) q ≤
@@ -1061,6 +1039,13 @@ public def torusDolbeaultClosedAntiWedge (p q : ℕ) (ξ : torusPureCovectors (E
   map_smul' c a := by
     rw [RingHom.id_apply]
     exact Subtype.ext ((wedgeOneForm L (oneCovectorToCLM ξ.val)).map_smul c a.val)
+
+@[simp]
+public theorem torusDolbeaultClosedAntiWedge_val (p q : ℕ) (ξ : torusPureCovectors (E := E) 0 1)
+    (a : torusDolbeaultClosed L p q) :
+    (torusDolbeaultClosedAntiWedge L p q ξ a).val =
+      wedgeOneForm L (oneCovectorToCLM ξ.val) a.val := by
+  rfl
 
 private theorem torusDolbeaultClosedAntiWedge_exact (p q : ℕ)
     (ξ : torusPureCovectors (E := E) 0 1) :
@@ -1362,6 +1347,14 @@ public def torusDolbeaultClosedHoloWedge (p q : ℕ) (ζ : torusPureCovectors (E
       c • TorusSmoothForm.castForm L _ (wedgeOneForm L _ a.val)
     rw [map_smul, map_smul]
 
+@[simp]
+public theorem torusDolbeaultClosedHoloWedge_val (p q : ℕ) (ζ : torusPureCovectors (E := E) 1 0)
+    (a : torusDolbeaultClosed L p q) :
+    (torusDolbeaultClosedHoloWedge L p q ζ a).val =
+      TorusSmoothForm.castForm L (Nat.add_right_comm p 1 q).symm
+        (wedgeOneForm L (oneCovectorToCLM ζ.val) a.val) := by
+  rfl
+
 private theorem torusDolbeaultClosedHoloWedge_exact (p q : ℕ)
     (ζ : torusPureCovectors (E := E) 1 0) :
     torusDolbeaultExact L p q ≤
@@ -1639,6 +1632,81 @@ public theorem torusDolbeaultInterior_holoWedge_succ (p q : ℕ) (z : E)
   rw [hsum, map_smul, ha_back]
 
 end HolomorphicOneFormWedge
+
+section OneFormWedgeBridge
+
+omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
+/-- Pointwise agreement of `wedgeOneForm` with `TorusSmoothForm.wedge` by a constant 1-form. -/
+public theorem wedgeOneForm_eq_castForm_wedge_constant {k : ℕ} (c : Alt 1 E)
+    (a : TorusSmoothForm L k) :
+    wedgeOneForm L (oneCovectorToCLM c) a =
+      TorusSmoothForm.castForm L (Nat.add_comm 1 k)
+        (TorusSmoothForm.wedge L (TorusSmoothForm.constant L 1 c) a) := by
+  apply TorusSmoothForm.ext_of_lift
+  funext x
+  rw [congrFun (lift_wedgeOneForm L (oneCovectorToCLM c) a) x]
+  apply ContinuousAlternatingMap.ext
+  intro v
+  rw [TorusSmoothForm.lift_castForm_apply, TorusSmoothForm.lift_wedge,
+    TorusSmoothForm.lift_constant,
+    TorusHodgeRiemann.wedgeCovector_one_eval c (a.lift x) v,
+    leftWedge_apply]
+  apply Finset.sum_congr rfl
+  intro i _
+  rw [oneCovectorToCLM_apply]
+  have hrem : i.removeNth v = v ∘ i.succAbove := rfl
+  rw [hrem]
+  simp only [zsmul_eq_mul, Int.cast_pow, Int.cast_neg, Int.cast_one]
+
+/-- **`torusDolbeaultAntiWedge` agrees with `torusDolbeaultWedge`** against the class of the
+constant `(0, 1)`-form `ξ`. -/
+public theorem torusDolbeaultAntiWedge_eq_wedge (p q : ℕ)
+    (ξ : torusPureCovectors (E := E) 0 1) (α : TorusDolbeaultCohomology L p q) :
+    torusDolbeaultAntiWedge L p q ξ α =
+      torusDolbeaultCastEquiv L (Nat.zero_add p) (Nat.add_comm 1 q)
+        (torusDolbeaultWedge L 0 1 p q (torusDolbeaultClass L 0 1 ξ) α) := by
+  obtain ⟨a, rfl⟩ := (torusDolbeaultExact L p q).mkQ_surjective α
+  rw [torusDolbeaultAntiWedge_mkQ,
+    torusDolbeaultClass_eq_mkQ_constant L 0 1 ξ
+      (constant_pureCovector_mem_dolbeaultClosed L 0 1 ξ),
+    torusDolbeaultWedge_mkQ, torusDolbeaultCastEquiv_mkQ]
+  congr 1
+  apply Subtype.ext
+  rw [torusDolbeaultClosedAntiWedge_val, wedgeOneForm_eq_castForm_wedge_constant L ξ.val a.val]
+  dsimp only
+  rw [torusDolbeaultClosedWedge_val]
+  apply TorusSmoothForm.ext_of_lift
+  funext x
+  apply ContinuousAlternatingMap.ext
+  intro v
+  simp only [TorusSmoothForm.lift_castForm_apply]
+  rfl
+
+/-- **`torusDolbeaultHoloWedge` agrees with `torusDolbeaultWedge`** against the class of the
+constant `(1, 0)`-form `ζ`. -/
+public theorem torusDolbeaultHoloWedge_eq_wedge (p q : ℕ)
+    (ζ : torusPureCovectors (E := E) 1 0) (α : TorusDolbeaultCohomology L p q) :
+    torusDolbeaultHoloWedge L p q ζ α =
+      torusDolbeaultCastEquiv L (Nat.add_comm 1 p) (Nat.zero_add q)
+        (torusDolbeaultWedge L 1 0 p q (torusDolbeaultClass L 1 0 ζ) α) := by
+  obtain ⟨a, rfl⟩ := (torusDolbeaultExact L p q).mkQ_surjective α
+  rw [torusDolbeaultHoloWedge_mkQ,
+    torusDolbeaultClass_eq_mkQ_constant L 1 0 ζ
+      (constant_pureCovector_mem_dolbeaultClosed L 1 0 ζ),
+    torusDolbeaultWedge_mkQ, torusDolbeaultCastEquiv_mkQ]
+  congr 1
+  apply Subtype.ext
+  rw [torusDolbeaultClosedHoloWedge_val, wedgeOneForm_eq_castForm_wedge_constant L ζ.val a.val]
+  dsimp only
+  rw [torusDolbeaultClosedWedge_val]
+  apply TorusSmoothForm.ext_of_lift
+  funext x
+  apply ContinuousAlternatingMap.ext
+  intro v
+  simp only [TorusSmoothForm.lift_castForm_apply]
+  rfl
+
+end OneFormWedgeBridge
 end CartanAndDolbeault
 end SmoothFormContraction
 

@@ -46,7 +46,7 @@ public theorem leftWedge_apply (ξ : E →L[ℝ] ℂ) (a : Alt k E) (v : Fin (k+
     ContinuousAlternatingMap.smul_apply, smul_eq_mul]
 
 omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
-theorem leftWedge_curryLeft (ξ : E →L[ℝ] ℂ) (a : Alt (k+1) E) (z : E) :
+public theorem leftWedge_curryLeft (ξ : E →L[ℝ] ℂ) (a : Alt (k+1) E) (z : E) :
     (leftWedge ξ a).curryLeft z + leftWedge ξ (a.curryLeft z) = ξ z • a := by
   ext v
   simp only [ContinuousAlternatingMap.add_apply, curryLeft_apply_apply, leftWedge_apply,
@@ -304,8 +304,9 @@ theorem smear_minusPart (l : E →L[ℝ] ℂ) (a : Alt k E) :
   intro v
   simp only [minusPart, _root_.smul_apply, _root_.add_apply,
     ContinuousLinearMap.comp_apply, ContinuousLinearMap.smulRight_apply, smul_add, add_smul,
-    smul_smul, smul_eq_mul, mul_add]
+    smul_smul, smul_eq_mul]
 
+omit [FiniteDimensional ℝ E] in
 /-- On a pure covector the projection of the symbol is wedge by its antiholomorphic part. -/
 public theorem boundedWeight_wedgeOne (p : ℕ) (hp : p ≤ k) (l : E →L[ℝ] ℂ)
     (a : Alt k E) (ha : K a = weight k p • a) :
@@ -356,6 +357,7 @@ theorem modeDirection_zero (b : Module.Basis ι ℝ E) :
     modeDirection b (0 : ι → ℤ) = 0 := by
   simp [modeDirection]
 
+omit [IsScalarTower ℝ ℂ E] in
 theorem contractionDirection_zero (b : Module.Basis ι ℝ E)
     (eta : (ι → ℤ) → E →L[ℝ] ℂ) :
     contractionDirection b eta (0 : ι → ℤ) = 0 := by
@@ -403,6 +405,7 @@ theorem squares_pos_of_ne_zero {m : ι → ℤ} (hm : m ≠ 0) : 0 < squares m :
   have hp : 0 < (m j : ℝ)^2 := sq_pos_of_ne_zero hj'
   exact hp.trans_le (Finset.single_le_sum (fun i _ => sq_nonneg (m i : ℝ)) (Finset.mem_univ _))
 
+omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
 -- Paper identity for the intended eta: im ((lambda + i lambda J)/2) = pi * coordinate pairing.
 theorem im_eta_modeDirection (b : Module.Basis ι ℝ E)
     (eta : (ι → ℤ) → E →L[ℝ] ℂ)
@@ -411,6 +414,7 @@ theorem im_eta_modeDirection (b : Module.Basis ι ℝ E)
     (eta m (modeDirection b m)).im = Real.pi * squares m := by
   simp only [hi, modeDirection_coord, squares, pow_two]
 
+omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
 theorem eta_modeDirection_ne_zero (b : Module.Basis ι ℝ E)
     (eta : (ι → ℤ) → E →L[ℝ] ℂ)
     (hi : ∀ m x, (eta m x).im = Real.pi * (∑ j, (m j : ℝ) * b.coord j x))
@@ -421,6 +425,7 @@ theorem eta_modeDirection_ne_zero (b : Module.Basis ι ℝ E)
   rw [h, Complex.zero_im] at him
   exact (ne_of_gt (mul_pos Real.pi_pos (squares_pos_of_ne_zero hm))) him.symm
 
+omit [IsScalarTower ℝ ℂ E] in
 theorem eta_contractionDirection_eq_one (b : Module.Basis ι ℝ E)
     (eta : (ι → ℤ) → E →L[ℝ] ℂ)
     (hi : ∀ m x, (eta m x).im = Real.pi * (∑ j, (m j : ℝ) * b.coord j x))
@@ -430,6 +435,7 @@ theorem eta_contractionDirection_eq_one (b : Module.Basis ι ℝ E)
   simp only [contractionDirection, ha, Complex.conj_conj]
   exact inv_mul_cancel₀ (eta_modeDirection_ne_zero b eta hi hm)
 
+omit [IsScalarTower ℝ ℂ E] in
 theorem norm_contractionDirection_le (b : Module.Basis ι ℝ E)
     (eta : (ι → ℤ) → E →L[ℝ] ℂ)
     (hi : ∀ m x, (eta m x).im = Real.pi * (∑ j, (m j : ℝ) * b.coord j x))
@@ -449,7 +455,7 @@ theorem norm_contractionDirection_le (b : Module.Basis ι ℝ E)
   calc
     ‖modeDirection b m‖ ≤ squares m * basisNormSum b := modeDirection_norm_le b m
     _ = basisNormSum b / Real.pi * (Real.pi * squares m) := by
-      field_simp [Real.pi_ne_zero] <;> ring
+      field_simp [Real.pi_ne_zero]
     _ ≤ basisNormSum b / Real.pi * ‖eta m (modeDirection b m)‖ :=
       mul_le_mul_of_nonneg_left he' (div_nonneg hB Real.pi_pos.le)
 
@@ -487,7 +493,8 @@ theorem etaMode_im (m : ι → ℤ) (x : E) :
     modeLinear_re, modeLinear_im, zero_mul, one_mul, zero_add, add_zero]
   rw [modeReal_apply]
   simp only [Module.Basis.equivFun_apply, Module.Basis.coord_apply]
-  norm_num [Complex.mul_re, Complex.mul_im, modeLinear_re] <;> ring
+  norm_num [Complex.mul_re, Complex.mul_im, modeLinear_re]
+  ring
 
 /-- The zero-frequency character has zero Dolbeault symbol. -/
 public theorem etaMode_zero : etaMode L b (0 : ι → ℤ) = 0 := by
