@@ -64,7 +64,7 @@ noncomputable def clusterSum [Fintype ι] [DecidableEq ι] (Λ : Finset P) (w : 
 open Classical in
 /-- The sum over all families of pairwise compatible polymers in `Λ` with index set `ι` of the
 weights. -/
-private noncomputable def compatibleSum (ι : Type*) [Fintype ι] [DecidableEq ι] (Λ : Finset P)
+noncomputable def compatibleSum (ι : Type*) [Fintype ι] [DecidableEq ι] (Λ : Finset P)
     (w : P → ℂ) : ℂ :=
   ∑ s ∈ Fintype.piFinset fun _ : ι ↦ Λ,
     (if incompatibilityGraph G s = ⊥ then 1 else 0) * ∏ i, w (s i)
@@ -156,7 +156,7 @@ private theorem compatibleSum_succ (n : ℕ) : compatibleSum G (Fin (n + 1)) Λ 
   rw [nsmul_eq_mul, Nat.add_sub_add_right, mul_assoc]
 
 /-- The derivatives at `0` of the partition function with the weights `t w`. -/
-private theorem iteratedDeriv_eq_compatibleSum (n : ℕ) :
+theorem iteratedDeriv_eq_compatibleSum (n : ℕ) :
     iteratedDeriv n (fun t : ℂ ↦ polymerPartition G Λ fun x ↦ t * w x) 0 =
       compatibleSum G (Fin n) Λ w := by
   classical

@@ -69,7 +69,8 @@ theorem polymerClusterWeight_mul (w r : P → ℂ) (c : Σ n, Fin n → P) :
     polymerClusterWeight G (fun x ↦ w x * r x) c = polymerClusterWeight G w c * ∏ i, r (c.2 i) := by
   rw [polymerClusterWeight, polymerClusterWeight, prod_mul_distrib, mul_assoc]
 
-private theorem clusterSum_div (Λ : Finset P) (w : P → ℂ) (n : ℕ) :
+/-- The sum of the weights of the clusters of `n` polymers in `Λ`. -/
+theorem clusterSum_div (Λ : Finset P) (w : P → ℂ) (n : ℕ) :
     clusterSum (ι := Fin n) G Λ w / n ! =
       ∑ s ∈ Fintype.piFinset fun _ : Fin n ↦ Λ, polymerClusterWeight G w ⟨n, s⟩ := by
   rw [clusterSum, sum_div]
