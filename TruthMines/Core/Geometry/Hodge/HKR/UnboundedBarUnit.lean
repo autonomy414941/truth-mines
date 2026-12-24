@@ -16,7 +16,7 @@ universe u
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
-private def tensorFirstEquiv {R : Type u} [CommRing R] {P Q : CochainComplex (ModuleCat.{u} R) ℤ}
+def tensorFirstHomotopyEquiv {R : Type u} [CommRing R] {P Q : CochainComplex (ModuleCat.{u} R) ℤ}
     (z : HomotopyEquiv P Q) (M : CochainComplex (ModuleCat.{u} R) ℤ) :
     HomotopyEquiv (mapBifunctor P M (curriedTensor _) upZ) (mapBifunctor Q M (curriedTensor _) upZ) := by
   let F := curriedTensor (ModuleCat.{u} R)
@@ -48,11 +48,11 @@ theorem siteTotalAugmentation_quasiIso : QuasiIso (siteTotalAugmentation f M) :=
   let N := ((chartEval (siteRings X) U).mapHomologicalComplex upZ).obj M
   let t := HomologicalComplex₂.total.map (rightDoubleArrow r U (siteBarKernel f) M a) upZ
   obtain ⟨z, hz⟩ := rightEvalBarHomotopy f U
-  have hzt : (tensorFirstEquiv z N).hom = t := by
+  have hzt : (tensorFirstHomotopyEquiv z N).hom = t := by
     change mapBifunctorMap z.hom (𝟙 N) (curriedTensor _) upZ = _
     rw [hz]
     simp [mapBifunctorMap, t, rightDoubleArrow, N, r, a]
-  have ht : QuasiIso t := hzt ▸ inferInstanceAs (QuasiIso (tensorFirstEquiv z N).hom)
+  have ht : QuasiIso t := hzt ▸ inferInstanceAs (QuasiIso (tensorFirstHomotopyEquiv z N).hom)
   let φ := siteTotalAugmentation f M
   have hv : QuasiIso (((coeffForget U).mapHomologicalComplex upZ).map φ) :=
     (quasiIso_iff_of_arrow_mk_iso ((H.mapHomologicalComplex upZ).map t) _ (Arrow.isoMk' _ _
