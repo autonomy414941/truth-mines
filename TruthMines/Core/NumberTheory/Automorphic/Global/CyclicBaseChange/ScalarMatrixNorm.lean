@@ -71,9 +71,6 @@ theorem scalar_pow_root_of_dvd {R : Type*} [CommRing R] [Nontrivial R]
       simp [h,h₁,h₂]
     · simp [h,h₂]
 
-local notation "tNorm" => TruthMines.Core.NumberTheory.Automorphic.Shintani.twistedNorm
-local notation "glCoeff" => TruthMines.Core.NumberTheory.Automorphic.Shintani.glCoefficients
-
 section ActualTensorMatrixNorm
 
 def tensorMatrixAut (σ : Gal(E/F)) (m : ℕ) :

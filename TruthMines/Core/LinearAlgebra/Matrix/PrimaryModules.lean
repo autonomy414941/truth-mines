@@ -2,6 +2,7 @@
 module
 
 public import TruthMines.Core.LinearAlgebra.Matrix.CyclicMatrixForm
+public import TruthMines.Core.Algebra.Polynomial.CoefficientAction
 public import Mathlib.LinearAlgebra.Pi
 public import Mathlib.RingTheory.Polynomial.Basic
 
@@ -18,6 +19,7 @@ compatible with the actual coefficient automorphisms.
 set_option autoImplicit false
 noncomputable section
 open Matrix Polynomial Module
+open TruthMines.Core.NumberTheory.Automorphic.Shintani.Congruence
 
 namespace TruthMines.Core.LinearAlgebra.CyclicModules.Primary
 variable {R : Type*} [Field R]
@@ -195,14 +197,15 @@ theorem coeffInvPairSymm : RingHomInvPair (Polynomial.mapEquiv σ).symm.toRingHo
 
 attribute [local instance] coeffInvPair coeffInvPairSymm
 
-def quotientAut (q : R[X]) (h : q.map σ = q) : Block q ≃+* Block q :=
-  AdjoinRoot.mapRingEquiv σ q q (by rw [h])
+/-- Reuse the common coefficient action with the primary block type
+explicitly selected, so its native polynomial-module scalar action
+remains the one inferred by the endomorphism construction. -/
+abbrev quotientAut (q : R[X]) (h : q.map σ = q) : Block q ≃+* Block q :=
+  monicCoefficientAut σ q (show q.map σ.toRingHom = q from h)
 
 @[simp] theorem quotientAut_mk (q : R[X]) (h : q.map σ = q) (r : R[X]) :
-    quotientAut σ q h (Ideal.Quotient.mk _ r) = Ideal.Quotient.mk _ (r.map σ) := by
-  change AdjoinRoot.map σ q q (by rw [h]) (AdjoinRoot.mk q r) = AdjoinRoot.mk q (r.map σ)
-  simp [AdjoinRoot.map,AdjoinRoot.lift_mk,← Polynomial.eval₂_map]
-  rw [← AdjoinRoot.algebraMap_eq,← Polynomial.aeval_def,AdjoinRoot.aeval_eq]
+    quotientAut σ q h (Ideal.Quotient.mk _ r) = Ideal.Quotient.mk _ (r.map σ) :=
+  monicCoefficientAut_mk σ q (show q.map σ.toRingHom = q from h) r
 
 def quotientSemi (q : R[X]) (h : q.map σ = q) :
     Block q ≃ₛₗ[(Polynomial.mapEquiv σ).toRingHom] Block q where

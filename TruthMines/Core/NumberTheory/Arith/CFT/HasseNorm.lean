@@ -11,7 +11,8 @@ import TruthMines.Core.NumberTheory.Arith.Place.LocalGlobal
 /-!
 # Hasse cyclic norm theorem
 
-The exact S-unit index factorization and the upper norm bound identify
+The finite prime-set and exact S-unit index lemmas from CFT/Lower,
+combined with the upper norm bound, identify
 the locally normable S-units with global norms. Exhausting the finite
 sets of places gives the actual local-global norm principle.
 -/
@@ -66,19 +67,11 @@ public theorem cyclic_norm_iff_idelic_norm [IsCyclic Gal(L/K)] (x : Kˣ) :
   · rintro ⟨y,rfl⟩
     exact ⟨Idele.diag y, Idele.normMap_diag K y⟩
   · intro hx
-    obtain ⟨k,hfk,hck⟩ := Idele.exists_clears K
-    obtain ⟨l,hfl,hcl⟩ := Idele.exists_clears L
     obtain ⟨t,hft,ht⟩ := Idele.exists_restricted (Idele.diag x)
-    let r := {w : FinPlace L | w.relE (algebraMap K L) ≠ 1}
-    have hr : r.Finite := FinPlace.eventually_relE _
-    let s := k ∪ l ∪ t ∪ FinPlace.resPrime '' r
-    have hs : s.Finite := ((hfk.union hfl).union hft).union (hr.image FinPlace.resPrime)
-    have hK : Idele.Clears K s := hck.mono (fun _ h ↦ .inl (.inl (.inl h)))
-    have hL : Idele.Clears L s := hcl.mono (fun _ h ↦ .inl (.inl (.inr h)))
-    have he (w : FinPlace L) (hw : w.resPrime ∉ s) : w.relE (algebraMap K L) = 1 :=
-      by_contra fun h ↦ hw (.inr ⟨w,h,rfl⟩)
+    obtain ⟨s,hts,hs,hK,hL,he⟩ := exists_norm_prime_set (K:=K) (L:=L) t hft
+      (Idele.exists_clears K) (Idele.exists_clears L)
     have hxS : x ∈ SUnits K s := (Idele.diag_mem_restricted s x).mp
-      ((Idele.restricted_mono (show t ⊆ s from fun _ h ↦ .inl (.inr h))) ht)
+      ((Idele.restricted_mono hts) ht)
     have hxJ : (⟨x,hxS⟩ : SUnits K s) ∈
         (Idele.normMap (algebraMap K L)).range.comap (Idele.diag.comp (SUnits K s).subtype) := hx
     rw [sUnit_idelicNorm_eq_norm hs hK hL he] at hxJ

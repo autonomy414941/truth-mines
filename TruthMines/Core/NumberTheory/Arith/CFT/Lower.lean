@@ -427,6 +427,26 @@ public lemma units_unramified_norm (v : FinPlace K) (w : FinPlace L)
   rw [norm_iff_unram_of_isCyclic h he x, Idele.mem_subgroup_ord.mpr hx]
   exact dvd_zero _
 
+omit [IsGalois K L] in
+/-- Enlarge a finite set of rational primes so it clears both class
+groups and contains every prime ramified in the extension. The same
+choice is used for the lower index bound and Hasse's norm theorem. -/
+public lemma exists_norm_prime_set (t : Set Nat.Primes) (ht : t.Finite)
+    (ck : ∃ s : Set Nat.Primes, s.Finite ∧ Idele.Clears K s)
+    (cl : ∃ s : Set Nat.Primes, s.Finite ∧ Idele.Clears L s) :
+    ∃ s : Set Nat.Primes, t ⊆ s ∧ s.Finite ∧ Idele.Clears K s ∧ Idele.Clears L s ∧
+      ∀ w : FinPlace L, w.resPrime ∉ s → w.relE (algebraMap K L) = 1 := by
+  obtain ⟨k,hfk,hck⟩ := ck
+  obtain ⟨l,hfl,hcl⟩ := cl
+  let r := {w : FinPlace L | w.relE (algebraMap K L) ≠ 1}
+  have hr : r.Finite := FinPlace.eventually_relE _
+  let s := k ∪ l ∪ t ∪ FinPlace.resPrime '' r
+  refine ⟨s,fun _ h ↦ .inl (.inr h),((hfk.union hfl).union ht).union (hr.image FinPlace.resPrime),
+    hck.mono (fun _ h ↦ .inl (.inl (.inl h))),hcl.mono (fun _ h ↦ .inl (.inl (.inr h))),?_⟩
+  intro w hw
+  by_contra h
+  exact hw (.inr ⟨w,h,rfl⟩)
+
 /-- Assembly from local inputs. -/
 public lemma lower_of_local
     (open_local : ∀ v w (h : (w : Place L).comap (algebraMap K L) = v),
@@ -441,14 +461,7 @@ public lemma lower_of_local
     (ck : ∃ s : Set Nat.Primes, s.Finite ∧ Idele.Clears K s)
     (cl : ∃ s : Set Nat.Primes, s.Finite ∧ Idele.Clears L s) :
     NormBoundAt K L := by
-  obtain ⟨k,hfk,hck⟩ := ck
-  obtain ⟨l,hfl,hcl⟩ := cl
-  let r := {w : FinPlace L | w.relE (algebraMap K L) ≠ 1}
-  have hr : r.Finite := FinPlace.eventually_relE _
-  let s := k ∪ l ∪ FinPlace.resPrime '' r
-  have hs := (hfk.union hfl).union (hr.image FinPlace.resPrime)
-  have he (w : FinPlace L) (hw : w.resPrime ∉ s) : w.relE (algebraMap K L) = 1 :=
-    by_contra fun h ↦ hw (.inr ⟨w,h,rfl⟩)
+  obtain ⟨s,_,hs,hck,hcl,he⟩ := exists_norm_prime_set (K:=K) (L:=L) ∅ Set.finite_empty ck cl
   let z (v) : Above (algebraMap K L) v := Classical.ofNonempty
   let U v := (normMap (z v).property).range
   have hu : (Idele.normMap (algebraMap K L)).range = Idele.box U := norm_idelic_box z
@@ -459,8 +472,7 @@ public lemma lower_of_local
     exact Idele.isOpen_box (fun v ↦ open_local _ _ _)
       ((places_finite hs).eventually_cofinite_notMem.mono ho)
   intro _
-  exact global_index hs (hck.mono (fun _ h ↦ .inl (.inl h)))
-    (hcl.mono (fun _ h ↦ .inl (.inr h))) he z U hu (fun v ↦ index_local _ _ _) ho
+  exact global_index hs hck hcl he z U hu (fun v ↦ index_local _ _ _) ho
 
 
 public theorem NormBound.assemblyStep : NormBound := by

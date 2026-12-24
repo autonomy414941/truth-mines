@@ -661,7 +661,9 @@ Fourier theory:
   the actual cyclic tensor algebra. The nilpotent lifting and scalar matrix
   criterion in [PrimaryLifting](Global/CyclicBaseChange/PrimaryLifting.lean)
   recover every positive primary length and multiplicity, including the
-  nonsemisimple part. The rational class version reuses the existing
+  nonsemisimple part. Both primary and Shintani polynomial algebras use
+  the extracted [coefficient action](../../Algebra/Polynomial/CoefficientAction.lean);
+  the tensor lifts use the existing relative-order unit reduction. The rational class version reuses the existing
   exact-representative equivalence. This is the prime-degree part of the
   classical local–global theorem, not its composite-degree generalization,
   orbital matching, or automorphic induction/descent existence.

@@ -3,6 +3,7 @@ module
 
 public import TruthMines.Core.LinearAlgebra.Matrix.PrimaryModules
 public import TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.RationalNorm
+public import TruthMines.Core.NumberTheory.Automorphic.Shintani.CyclicUnits
 public import Mathlib.RingTheory.Norm.Transitivity
 
 /-!
@@ -25,26 +26,19 @@ open TruthMines.Core.LinearAlgebra.CyclicModules TruthMines.Core.LinearAlgebra.C
 variable {K L β : Type*} [Field K] [Field L] [Algebra K L]
   [FiniteDimensional K L] [IsGalois K L] [Fintype β] [DecidableEq β]
 
-def fieldUnitAut (σ : Gal(L/K)) : MulAut Lˣ := Units.mapEquiv σ.toRingEquiv.toMulEquiv
-
-omit [FiniteDimensional K L] [IsGalois K L] in
-theorem fieldUnitAut_pow_val (σ : Gal(L/K)) (m : ℕ) (x : Lˣ) :
-    ((fieldUnitAut σ ^ m) x).val = (σ^m) x.val := by
-  induction m with
-  | zero => rfl
-  | succ m ih =>
-    rw [pow_succ',pow_succ',MulAut.mul_apply,AlgEquiv.mul_apply]
-    change σ (((fieldUnitAut σ ^ m) x).val) = σ ((σ^m) x.val)
-    rw [ih]
-
 theorem fieldUnit_norm_eq (σ : Gal(L/K)) (hσ : Subgroup.zpowers σ = ⊤) (y : Lˣ) :
-    (twistedNorm (fieldUnitAut σ) (orderOf σ) y).val = algebraMap K L (Algebra.norm K y.val) := by
+    (twistedNorm (coeffUnitsAut σ.toRingEquiv) (orderOf σ) y).val = algebraMap K L (Algebra.norm K y.val) := by
   classical
-  have hp (m : ℕ) : (twistedNorm (fieldUnitAut σ) m y).val =
+  have hp (m : ℕ) : (twistedNorm (coeffUnitsAut σ.toRingEquiv) m y).val =
       ∏ i ∈ Finset.range m, (σ^i) y.val := by
     induction m with
     | zero => simp [twistedNorm]
-    | succ m ih => rw [twistedNorm,Units.val_mul,ih,Finset.prod_range_succ,fieldUnitAut_pow_val]
+    | succ m ih =>
+      rw [twistedNorm,Units.val_mul,ih,Finset.prod_range_succ,coeffUnitsAut_pow_val]
+      let ρ := MulSemiringAction.toRingEquiv Gal(L/K) L
+      have hρ (τ : Gal(L/K)) : ρ τ = τ.toRingEquiv := by ext x; rfl
+      rw [← hρ σ,← map_pow, hρ]
+      rfl
   rw [hp,Algebra.norm_eq_prod_automorphisms,← Fin.prod_univ_eq_prod_range]
   let e : Fin (orderOf σ) ≃ Gal(L/K) :=
     (finEquivZPowers (isOfFinOrder_of_finite σ)).trans
@@ -56,7 +50,7 @@ theorem cyclicNorm_det_val (σ : Gal(L/K)) (hσ : Subgroup.zpowers σ = ⊤)
     (cyclicNorm σ n a).val.det = algebraMap K L (Algebra.norm K a.val.det) := by
   have hi (x : GeneralLinearGroup (Fin n) L) :
       GeneralLinearGroup.det (glCoefficients n σ x) =
-        fieldUnitAut σ (GeneralLinearGroup.det x) :=
+        coeffUnitsAut σ.toRingEquiv (GeneralLinearGroup.det x) :=
     GeneralLinearGroup.map_det σ.toRingHom x
   change (GeneralLinearGroup.det (twistedNorm (glCoefficients n σ) (orderOf σ) a)).val = _
   rw [twistedNorm_map_intertwining _ _ _ hi,fieldUnit_norm_eq σ hσ]

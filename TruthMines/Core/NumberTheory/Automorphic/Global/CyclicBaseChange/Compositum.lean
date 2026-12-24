@@ -14,7 +14,6 @@ finite intermediate fields and inherits Galoisness from a Galois factor.
 @[expose] public section
 set_option autoImplicit false
 noncomputable section
-set_option autoImplicit false
 open Matrix Module Algebra IntermediateField
 namespace TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.TensorCompositum
 section AbstractCompositum

@@ -6,8 +6,10 @@ public import TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.G
 /-!
 # The prime cyclic local-global matrix norm principle
 
-Arthur–Clozel I §1, Lemma 1.2 (prime-degree case), for the actual
+Arthur–Clozel I §1, Lemma 1.2 (pp. 4–8, prime-degree case), for the actual
 `GL_n` of arbitrary number fields, including all nonsemisimple matrices.
+The source section permits general cyclic degrees; this theorem covers
+the complete prime-degree specialization.
 The componentwise adelic criterion gives one simultaneous rational norm
 witness, and therefore also one simultaneous adelic witness. No claim
 about composite degrees, spectral trace identities, or automorphic
@@ -142,7 +144,8 @@ theorem prime_exact_norm_iff_adelic_components
 
 /-- The ordinary completion formulation of the same local-global
 principle. Each place uses the generator of its actual decomposition
-group obtained by first return of the global generator. This includes
+group obtained by first return of the global generator. The positive
+least-return conditions fix that return and its generator uniquely. This includes
 split places, rather than discarding them or requiring an inert place. -/
 theorem prime_exact_norm_iff_completion_norms
     (σ : Gal(E/F)) (hσ : Subgroup.zpowers σ = ⊤) (hd : (Module.finrank F E).Prime)

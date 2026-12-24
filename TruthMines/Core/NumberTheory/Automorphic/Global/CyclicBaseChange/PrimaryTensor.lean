@@ -16,6 +16,7 @@ with its root and the actual coefficient automorphism.
 set_option autoImplicit false
 noncomputable section
 open Polynomial Algebra
+open TruthMines.Core.NumberTheory.Automorphic.Shintani.Congruence
 open scoped TensorProduct
 open TruthMines.Core.NumberTheory.Automorphic.Shintani.Order
 namespace TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.TensorNorm
@@ -83,15 +84,14 @@ theorem rootBaseChange_mk (p q : F[X]) :
 
 def quotientCoefficients (p : F[X]) (σ : Gal(E/F)) :
     AdjoinRoot (p.map (algebraMap F E)) ≃+* AdjoinRoot (p.map (algebraMap F E)) :=
-  TruthMines.Core.LinearAlgebra.CyclicModules.Primary.quotientAut σ.toRingEquiv _ (by
-    rw [Polynomial.map_map]
-    have he : (σ.toRingEquiv : E →+* E).comp (algebraMap F E) = algebraMap F E := by ext x; simp
-    rw [he])
+  monicCoefficientAut σ.toRingEquiv _ (map_monicBase_fixed (algebraMap F E) σ.toRingEquiv
+    (fun a => σ.commutes a) p)
 
 theorem quotientCoefficients_mk (p : F[X]) (σ : Gal(E/F)) (q : E[X]) :
     quotientCoefficients p σ (AdjoinRoot.mk _ q) =
       AdjoinRoot.mk _ (q.map σ.toRingHom) :=
-  TruthMines.Core.LinearAlgebra.CyclicModules.Primary.quotientAut_mk _ _ _ _
+  monicCoefficientAut_mk σ.toRingEquiv _ (map_monicBase_fixed (algebraMap F E)
+    σ.toRingEquiv (fun a => σ.commutes a) p) q
 
 theorem rootBaseChange_galois (p : F[X]) (σ : Gal(E/F)) (x : AdjoinRoot p ⊗[F] E) :
     rootBaseChange p (tensorRightAut (A:=AdjoinRoot p) σ x) =
