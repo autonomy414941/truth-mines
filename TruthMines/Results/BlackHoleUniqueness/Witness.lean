@@ -9,11 +9,14 @@ public import Mathlib.Tactic.Ring
 public import TruthMines.Results.BlackHoleUniqueness.Statement
 
 /-!
-# Model-Fidelity and Non-Vacuity Witnesses for `TruthMines.Results.BlackHoleUniqueness`
+# Pointwise Kerr–Schild Model-Fidelity Calibration for `TruthMines.Results.BlackHoleUniqueness`
 
-Machine-verifies (`0 sorry`) the algebraic, causal, horizon, ergoregion, and parity properties of
-the unified pole-free 4D Cartesian Kerr–Schild target family in `Statement.lean` across the entire
-physical black-hole parameter triangle `0 < M_mass`, `|a_spin| ≤ M_mass`:
+Machine-verifies (`0 sorry`) the algebraic, causal, horizon, ergoregion, temporal-coordinate, and
+spin-parity properties of the unified pole-free 4D Cartesian Kerr–Schild target family in
+`Statement.lean` across the entire physical black-hole parameter triangle `0 < M_mass`,
+`|a_spin| ≤ M_mass` (complemented by full manifold `LorentzianMetric` vacuum realization, Kerr `NT`
+proofs, and a complete `SmoothStationaryVacuumBlackHole4` inhabitant in `KerrNontrapping.lean` and
+`Inhabitant.lean`):
 
 1. **Unified Parameter Coverage & Exclusion of Unphysical Regimes**:
    * Schwarzschild (`a_spin = 0`): `kerrHorizonRadius M 0 = 2 M`, `kerrSchildRadius 0 x = ‖spatialProj4 x‖`,
@@ -438,6 +441,69 @@ theorem kerrSchildBilin4_spatial_coercive {M_mass a_spin : ℝ} {x u : Vec4}
         (∑ μ : Fin 4, kerrSchildNullCovec4 a_spin x μ * u μ) ^ 2 := (sq _).symm
     nlinarith [sq_nonneg (∑ μ : Fin 4, kerrSchildNullCovec4 a_spin x μ * u μ)]
   linarith [sq (u 1), sq (u 2), sq (u 3)]
+
+/-- Global Kerr–Schild temporal-coordinate property: at every point of `{r_KS > 0}`, every
+future-directed causal vector `u` (`g_KS(u, u) ≤ 0` and `g_KS(V_fut, u) < 0`) satisfies `0 < u 0`
+(making `x ↦ x 0` a global smooth temporal function across the entire Kerr–Schild manifold,
+including the ergoregion and the event horizon). -/
+theorem kerrSchildBilin4_dx0_pos_of_futureCausal {M_mass a_spin : ℝ} {x u : Vec4}
+    (hM : 0 < M_mass) (hr : 0 < kerrSchildRadius a_spin x)
+    (hcausal : kerrSchildBilin4 M_mass a_spin x u u ≤ 0)
+    (hfut : kerrSchildBilin4 M_mass a_spin x (kerrFutureObserver4 M_mass a_spin x) u < 0) :
+    0 < u 0 := by
+  set H : ℝ := kerrSchildProfileH M_mass a_spin x
+  have hH : 0 < H := kerrSchildProfileH_pos hM hr
+  have h1H : 0 < 1 + H := by linarith
+  have hspatial := kerrSchildNullCovec4_spatial_sq_sum hr
+  set l1 : ℝ := kerrSchildNullCovec4 a_spin x 1
+  set l2 : ℝ := kerrSchildNullCovec4 a_spin x 2
+  set l3 : ℝ := kerrSchildNullCovec4 a_spin x 3
+  set s : ℝ := l1 * u 1 + l2 * u 2 + l3 * u 3
+  have hl0 : kerrSchildNullCovec4 a_spin x 0 = 1 := rfl
+  have hlu : ∑ μ : Fin 4, kerrSchildNullCovec4 a_spin x μ * u μ = u 0 + s := by
+    simp only [Fin.sum_univ_four, hl0, one_mul, l1, l2, l3, s]
+    ring
+  have hcausal' : -(u 0) ^ 2 + ((u 1) ^ 2 + (u 2) ^ 2 + (u 3) ^ 2) + H * (u 0 + s) ^ 2 ≤ 0 := by
+    have hq := hcausal
+    rw [kerrSchildBilin4_eq, hlu] at hq
+    linarith [hq, sq (u 0), sq (u 1), sq (u 2), sq (u 3), sq (u 0 + s)]
+  have hcs : s ^ 2 ≤ (u 1) ^ 2 + (u 2) ^ 2 + (u 3) ^ 2 := by
+    have hlag : (l1 ^ 2 + l2 ^ 2 + l3 ^ 2) * ((u 1) ^ 2 + (u 2) ^ 2 + (u 3) ^ 2) - s ^ 2 =
+        (l1 * u 2 - l2 * u 1) ^ 2 + (l2 * u 3 - l3 * u 2) ^ 2 + (l3 * u 1 - l1 * u 3) ^ 2 := by
+      dsimp only [s]; ring
+    have hnn : 0 ≤ (l1 * u 2 - l2 * u 1) ^ 2 + (l2 * u 3 - l3 * u 2) ^ 2 +
+        (l3 * u 1 - l1 * u 3) ^ 2 := by positivity
+    have hlsum : l1 ^ 2 + l2 ^ 2 + l3 ^ 2 = 1 := hspatial
+    nlinarith
+  have hs_le_u0 : s ^ 2 ≤ (u 0) ^ 2 := by
+    nlinarith [sq_nonneg (u 0 + s), hH]
+  have hV0 : kerrFutureObserver4 M_mass a_spin x 0 = 1 + 1 / (1 + H) := rfl
+  have hV1 : kerrFutureObserver4 M_mass a_spin x 1 = -l1 := rfl
+  have hV2 : kerrFutureObserver4 M_mass a_spin x 2 = -l2 := rfl
+  have hV3 : kerrFutureObserver4 M_mass a_spin x 3 = -l3 := rfl
+  have hlV : ∑ μ : Fin 4, kerrSchildNullCovec4 a_spin x μ *
+      (kerrFutureObserver4 M_mass a_spin x) μ = 1 / (1 + H) := by
+    simp only [Fin.sum_univ_four, hV0, hV1, hV2, hV3, hl0]
+    linarith [hspatial, sq l1, sq l2, sq l3]
+  have hfut' : -(2 * u 0 + s) / (1 + H) < 0 := by
+    have hf := hfut
+    rw [kerrSchildBilin4_eq, hlV, hlu] at hf
+    change -((1 + 1 / (1 + H)) * u 0) + -l1 * u 1 + -l2 * u 2 + -l3 * u 3 +
+        H * (1 / (1 + H)) * (u 0 + s) < 0 at hf
+    have h1H_ne : 1 + H ≠ 0 := ne_of_gt h1H
+    have hid : -((1 + 1 / (1 + H)) * u 0) + -l1 * u 1 + -l2 * u 2 + -l3 * u 3 +
+        H * (1 / (1 + H)) * (u 0 + s) = -(2 * u 0 + s) / (1 + H) := by
+      dsimp only [s]
+      field_simp [h1H_ne]
+      ring
+    linarith
+  by_contra! hu0_le
+  have hs_le : s ≤ -u 0 :=
+    (abs_le_of_sq_le_sq' (show s ^ 2 ≤ (-u 0) ^ 2 by linarith) (by linarith)).2
+  have hnum_nonneg : 0 ≤ -(2 * u 0 + s) := by linarith
+  have hquot_nonneg : 0 ≤ -(2 * u 0 + s) / (1 + H) := div_nonneg hnum_nonneg h1H.le
+  linarith
+
 /-- Exact stationary norm `g_KS(e_0, e_0) = -1 + H(M, a, x)`, witnessing both strict timelikeness
 outside `{r_KS > 2 M}` (`H < 1`) and the equatorial ergoregion (`H = 2 M / r_KS > 1` for
 `0 < r_KS < 2 M`, `x₃ = 0`, which intersects `kerrExteriorDomain4 M a` whenever `a ≠ 0`). -/

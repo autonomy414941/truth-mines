@@ -17,15 +17,19 @@ public import TruthMines.Core.Geometry.Lorentzian.MetricConnection
 public import TruthMines.Core.Geometry.Lorentzian.Vacuum
 
 /-!
-# Result Statement: Unconditional Uniqueness of Smooth (`C^∞`) 4D Stationary Vacuum Black Holes
+# Result Statement: Uniqueness of Smooth (`C^∞`) 4D `I⁺`-Regular Stationary Vacuum Black Holes
 
-Formalizes the **Smooth (`C^∞`) Four-Dimensional Stationary Asymptotically Flat Pure-Vacuum Black
-Hole Uniqueness Conjecture** (the pure-vacuum Kerr uniqueness / no-hair conjecture without real
-analyticity; P. T. Chruściel, J. Lopes Costa, and M. Heusler, *Stationary Black Holes: Uniqueness
-and Beyond*, *Living Rev. Relativ.* **15**:7 (2012), Definition 2.1 (`I⁺`-regularity) and
-Conjecture 3.4; P. T. Chruściel and J. Lopes Costa, *Astérisque* **321** (2008), 195–265,
-`arXiv:0806.0016`, §2–4; S. Alexakis, A. D. Ionescu, and S. Klainerman, *Ann. of Math.* **171**
-(2010), 2089–2153 & *Duke Math. J.* **163** (2014), 2603–2661) directly atop `TruthMines.Core`:
+Formalizes the **`I⁺`-regular, single-end, non-empty-horizon, pure-vacuum (`Ric(g) = 0`, `Λ = 0`)
+case of the Smooth (`C^∞`) Four-Dimensional Stationary Asymptotically Flat Black Hole Uniqueness
+Conjecture** (the smooth counterpart of the analytic classification Theorem 3.3 and the `I⁺`-regular
+pure-vacuum specialization of Conjecture 3.4 in P. T. Chruściel, J. Lopes Costa, and M. Heusler,
+*Stationary Black Holes: Uniqueness and Beyond*, *Living Rev. Relativ.* **15**:7 (2012),
+Definition 2.1 (`I⁺`-regularity, eq. `(2.23)`) and Conjecture 3.4, p. 18; P. T. Chruściel and
+J. Lopes Costa, *Astérisque* **321** (2008), 195–265, `arXiv:0806.0016`, §2–4; A. D. Ionescu and
+S. Klainerman, *Invent. Math.* **175** (2009), 35–102 & *Surv. Differ. Geom.* **20** (2015),
+123–156; S. Alexakis, A. D. Ionescu, and S. Klainerman, *Geom. Funct. Anal.* **20** (2010),
+845–869, *Commun. Math. Phys.* **299** (2010), 89–127 & *Duke Math. J.* **163** (2014),
+2603–2615) directly atop `TruthMines.Core`:
 
 > Every smooth (`C^∞`) four-dimensional, `I⁺`-regular, stationary, asymptotically flat pure-vacuum
 > (`Ric(g) = 0`, `Λ = 0`) black hole spacetime with a single asymptotically flat end and non-empty
@@ -36,28 +40,46 @@ Conjecture 3.4; P. T. Chruściel and J. Lopes Costa, *Astérisque* **321** (2008
 > encompassing Schwarzschild `a = 0`, subextremal Kerr `0 < |a| < M`, and extremal Kerr
 > `|a| = M`).
 
-## Absent Auxiliary Hypotheses (Full Unconditional Scope)
-In contrast to conditional uniqueness and rigidity results in the literature, the specification
-`SmoothStationaryVacuumBlackHole4` assumes **none** of the following:
-1. **No real analyticity (`C^ω`)**: the spacetime manifold `M`, Lorentzian metric `g`, and
-   stationary Killing vector field `T` are only `C^∞`-smooth.
-2. **No global or local axial symmetry**: neither a global rotational Killing field nor a local
-   axisymmetric horizon collar is assumed at entry.
-3. **No orthogonal non-trapping (`NT`) or ergoregion condition `(E)`**: no dynamical hypothesis is
-   imposed on `T`-orthogonal null geodesics or ergoregion islands (contrast A. F. Radu,
-   `arXiv:2609.23872v3`, and S. Alexakis, `arXiv:2612.32747v1`).
-4. **No horizon connectedness (`N = 1`) or spherical topology (`S²`)**: the compact future-horizon
-   cross-section `∂𝒮 = closure 𝒮 \ 𝒮 ⊂ ℰ⁺` is not assumed connected, smooth, or spherical at entry.
-5. **No non-degeneracy (`κ > 0`) or bifurcation `2`-sphere**: arbitrary degenerate (`κ = 0`),
-   non-degenerate (`κ > 0`), or mixed event-horizon components without bifurcation surfaces are
-   admitted (contrast Y. Huang, J. Li, J. Li, and X.-P. Zhu, `arXiv:2611.16853v1`).
-6. **No smallness or near-Kerr closeness**: no small spin `|a|/M ≪ 1` or Mars–Simon tensor
-   smallness is assumed.
+## Relation to Conjecture 3.4, Definition 2.1, and Recent Literature
+Compared to the general electro-vacuum Conjecture 3.4 of Chruściel–Lopes Costa–Heusler (2012,
+p. 18, which allows multiple ends, electromagnetic fields, Minkowski `∂𝒮 = ∅`, and asks only
+`∂𝒮 ⊆ M \ ⟨⟨M_ext⟩⟩`), `SmoothStationaryVacuumBlackHole4` restricts to pure vacuum (`Ric(g) = 0`),
+a single stationary asymptotically flat end normalized to `O_3(r⁻¹)` decay per eq. `(2.9)` of the
+survey, `∂𝒮 ≠ ∅` (excluding Minkowski), and Chruściel–Costa `I⁺`-regularity (Definition 2.1,
+`∂𝒮 ⊆ ℰ⁺` meeting each maximal generator of `ℰ⁺` once; see `Bridges.lean` for the implication from
+Conjecture 3.4's weaker `∂𝒮 ⊆ M \ ⟨⟨M_ext⟩⟩` formulation).
 
-## Anchor Branch Note
+Within that `I⁺`-regular pure-vacuum class, `SmoothStationaryVacuumBlackHole4` assumes **none** of
+the auxiliary hypotheses used in conditional or partial uniqueness theorems:
+1. **No real analyticity (`C^ω`)**: the spacetime manifold `M`, Lorentzian metric `g`, and
+   stationary Killing vector field `T` are only `C^∞`-smooth (contrast the analytic case settled by
+   Chruściel–Lopes Costa 2008, Chruściel–Nguyen 2010, Han–Khuri–Weinstein–Xiong `arXiv:2608.23325`,
+   and Huang–Li–Zhu `arXiv:2611.03766`).
+2. **No global or local axial symmetry**: neither a global rotational Killing field nor a local
+   axisymmetric horizon collar is assumed at entry (contrast axisymmetric multi-black-hole
+   exclusion in Han–Khuri–Weinstein–Xiong `arXiv:2608.23325`).
+3. **No orthogonal non-trapping (`NT`) or ergoregion condition `(E)`**: neither Radu's
+   `T`-orthogonal null-geodesic non-trapping hypothesis (`arXiv:2609.23872`, §1.1, Assumption `NT`)
+   nor Alexakis's non-degenerate ergosurface gradient condition `(E)` and "no islands of
+   ergoregion" hypothesis (`arXiv:2612.32747v1`) is imposed.
+4. **No horizon connectedness (`N = 1`) or spherical topology (`S²`)**: the compact future-horizon
+   cross-section `∂𝒮 = closure 𝒮 \ 𝒮 ⊆ ℰ⁺` may have arbitrarily many connected components of
+   unrestricted topology at entry.
+5. **No non-degeneracy (`κ > 0`), bifurcation `2`-sphere, or exterior maximal slice**: arbitrary
+   degenerate (`κ = 0`), non-degenerate (`κ > 0`), or mixed event-horizon components without
+   bifurcation spheres are admitted (contrast Y. Huang, J. Li, J. Li, and X.-P. Zhu,
+   `arXiv:2611.16853v1`, who prove `NT`-free uniqueness for a single rotating non-degenerate
+   black hole assuming a smooth bifurcation `2`-sphere and an exterior maximal slice, leaving open
+   smooth degenerate rotating horizons and smooth multi-component configurations; §1.3).
+6. **No smallness or near-Kerr closeness**: no small spin, small ADM angular momentum (Radu
+   `arXiv:2610.09729`), or Mars–Simon tensor smallness is assumed.
+
+## Companion Anchor Modules
 Recorded on the specification anchor branch `black-hole-uniqueness-target` (`0 sorry`, accompanied
-by Kerr-family non-vacuity/model-fidelity witnesses in `Witness.lean` and reduction bridges in
-`Bridges.lean`; not submitted as a definition-only PR to `upstream`).
+by pointwise Kerr–Schild calibration in `Witness.lean`, causality/fidelity/ergosurface-`(E)` and
+two-way `NT`-equivalence bridges in `Bridges.lean` and `KerrNontrapping.lean`, and a complete
+manifold `LorentzianMetric` + `SmoothStationaryVacuumBlackHole4` Schwarzschild inhabitant in
+`Inhabitant.lean`; not submitted as a definition-only PR to `upstream`).
 -/
 
 @[expose] public section
@@ -225,36 +247,51 @@ def IsGloballyHyperbolicDomain
         EndpointFreeOn γ J D →
         τ_cauchy '' (γ '' J) = Set.univ)
 
-/-- Maximal affinely parametrized future-directed null geodesic generator `γ : J → ℰ⁺` of the
-future event horizon `ℰ⁺ = ∂I⁻(M_ext) ∩ I⁺(M_ext)` (future-inextendible in `I⁺(M_ext)` and maximal
-among open parameter intervals mapped into `ℰ⁺`). -/
+/-- Maximal affinely parametrized future-directed null geodesic generator `(J_amb, J, γ)` of the
+future event horizon `ℰ⁺ = ∂I⁻(M_ext) ∩ I⁺(M_ext)`: `γ` is a smooth future-directed null geodesic on
+an open ambient interval `J_amb ⊆ ℝ`, `J ⊆ J_amb` is a nonempty order-connected parameter set open
+to the future (`∀ t ∈ J, ∃ ε > 0, Ico t (t + ε) ⊆ J`, admitting both past-inextendible generators
+`(a, b)` and generators `[a, b)` with a past endpoint `γ(a) ∈ ℰ⁺`, cf. Hawking–Ellis Prop. 6.3.1
+and Chruściel–Lopes Costa *Astérisque* **321** (2008), Theorem 4.11), `MapsTo γ J ℰ⁺`, `γ|_J` is
+future-inextendible in `I⁺(M_ext)`, and `J` is maximal among order-connected right-open parameter
+sets in `J_amb'` mapped into `ℰ⁺`. -/
 def IsFutureHorizonNullGenerator
     {M : Type} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold 𝓘(ℝ, Vec4) ∞ M]
     (g : LorentzianMetric 𝓘(ℝ, Vec4) M) (T_orient : TimeOrientation g)
-    (M_ext : Set M) (J : Set ℝ) (γ : ℝ → M) : Prop :=
+    (M_ext : Set M) (J_amb J : Set ℝ) (γ : ℝ → M) : Prop :=
   let E_plus : Set M := futureEventHorizon g T_orient M_ext
   ∃ D : CovariantDerivative 𝓘(ℝ, Vec4) Vec4 (TangentSpace 𝓘(ℝ, Vec4) : M → Type _),
     g.toPseudoRiemannianMetric.Compatible D ∧
     D.torsion = 0 ∧
-    J.Nonempty ∧ IsOpen J ∧ OrdConnected J ∧
-    ContMDiffOn 𝓘(ℝ, ℝ) 𝓘(ℝ, Vec4) ∞ γ J ∧
-    GeodesicExponential.IsGeodesicOn D γ J ∧
+    IsOpen J_amb ∧ OrdConnected J_amb ∧
+    J ⊆ J_amb ∧ J.Nonempty ∧ OrdConnected J ∧
+    (∀ t ∈ J, ∃ ε > 0, Ico t (t + ε) ⊆ J) ∧
+    ContMDiffOn 𝓘(ℝ, ℝ) 𝓘(ℝ, Vec4) ∞ γ J_amb ∧
+    GeodesicExponential.IsGeodesicOn D γ J_amb ∧
     MapsTo γ J E_plus ∧
-    (∀ t ∈ J,
+    (∀ t ∈ J_amb,
       g.form (γ t) (curveVelocity (I := 𝓘(ℝ, Vec4)) γ t)
         (curveVelocity (I := 𝓘(ℝ, Vec4)) γ t) = 0 ∧
       g.form (γ t) (T_orient.field (γ t))
         (curveVelocity (I := 𝓘(ℝ, Vec4)) γ t) < 0) ∧
     (∀ y ∈ T_orient.chronologicalFuture M_ext,
       ¬ Tendsto (fun t : J => γ t.1) atTop (𝓝 y)) ∧
-    (∀ (J' : Set ℝ) (γ' : ℝ → M),
-      IsOpen J' → OrdConnected J' → J ⊆ J' →
-      ContMDiffOn 𝓘(ℝ, ℝ) 𝓘(ℝ, Vec4) ∞ γ' J' →
-      GeodesicExponential.IsGeodesicOn D γ' J' →
+    (∀ (J_amb' J' : Set ℝ) (γ' : ℝ → M),
+      IsOpen J_amb' → OrdConnected J_amb' →
+      J' ⊆ J_amb' → OrdConnected J' →
+      (∀ t ∈ J', ∃ ε > 0, Ico t (t + ε) ⊆ J') →
+      J ⊆ J' →
+      ContMDiffOn 𝓘(ℝ, ℝ) 𝓘(ℝ, Vec4) ∞ γ' J_amb' →
+      GeodesicExponential.IsGeodesicOn D γ' J_amb' →
+      (∀ t ∈ J_amb',
+        g.form (γ' t) (curveVelocity (I := 𝓘(ℝ, Vec4)) γ' t)
+          (curveVelocity (I := 𝓘(ℝ, Vec4)) γ' t) = 0 ∧
+        g.form (γ' t) (T_orient.field (γ' t))
+          (curveVelocity (I := 𝓘(ℝ, Vec4)) γ' t) < 0) →
       MapsTo γ' J' E_plus →
       (∀ t ∈ J, γ' t = γ t) →
       J' = J)
-/-! ## 3. Chruściel–Costa `I⁺`-Regularity, Unconditional Black Hole Data, and Headline Claim -/
+/-! ## 3. Chruściel–Costa `I⁺`-Regularity, Black Hole Entry Data, and Headline Claim -/
 
 /-- Partial Cauchy slice `𝒮 ⊆ ⟨⟨M_ext⟩⟩` witnessing Chruściel–Costa `I⁺`-regularity (Chruściel–Lopes
 Costa–Heusler *Living Rev. Relativ.* **15**:7 (2012), Definition 2.1, eq. `(2.23)`, specialized to a
@@ -264,8 +301,8 @@ single asymptotically flat end `M_ext` with non-empty black hole event horizon):
   non-empty compact boundary `∂𝒮 = closure 𝒮 \ 𝒮 ⊆ ℰ⁺ = ∂I⁻(M_ext) ∩ I⁺(M_ext)`;
 * `closure 𝒮` consists of a compact interior region together with the single outer spatial end
   `{Φ_end(0, u) | ‖u‖ > R_slice}`; and
-* `ℰ⁺` is ruled by its future-inextendible null geodesic generators, each of which intersects
-  `∂𝒮 = closure 𝒮 \ 𝒮` at a unique parameter. -/
+* `ℰ⁺` is covered by its maximal future-inextendible null geodesic generators (allowing past
+  endpoints in `ℰ⁺`), each of which intersects `∂𝒮 = closure 𝒮 \ 𝒮` at a unique parameter. -/
 structure IsIPlusRegularSlice
     {M : Type} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold 𝓘(ℝ, Vec4) ∞ M]
     (g : LorentzianMetric 𝓘(ℝ, Vec4) M) (T_orient : TimeOrientation g)
@@ -308,20 +345,21 @@ structure IsIPlusRegularSlice
     closure 𝒮 \ 𝒮 ⊆ futureEventHorizon g T_orient M_ext
   future_horizon_covered_by_generators :
     ∀ p ∈ futureEventHorizon g T_orient M_ext,
-      ∃ (J : Set ℝ) (γ : ℝ → M),
-        IsFutureHorizonNullGenerator g T_orient M_ext J γ ∧ p ∈ γ '' J
+      ∃ (J_amb J : Set ℝ) (γ : ℝ → M),
+        IsFutureHorizonNullGenerator g T_orient M_ext J_amb J γ ∧ p ∈ γ '' J
   boundary_meets_each_generator_once :
-    ∀ (J : Set ℝ) (γ : ℝ → M),
-      IsFutureHorizonNullGenerator g T_orient M_ext J γ →
+    ∀ (J_amb J : Set ℝ) (γ : ℝ → M),
+      IsFutureHorizonNullGenerator g T_orient M_ext J_amb J γ →
         ∃! t, t ∈ J ∧ γ t ∈ closure 𝒮 \ 𝒮
 
-/-- **Unconditional Smooth (`C^∞`) 4D `I⁺`-Regular Stationary Asymptotically Flat Pure-Vacuum
-Black Hole Spacetime** (`Ric(g) = 0`, `Λ = 0`; Chruściel–Lopes Costa–Heusler *Living Rev. Relativ.*
-**15**:7 (2012), Definition 2.1 & Conjecture 3.4):
+/-- **Smooth (`C^∞`) 4D `I⁺`-Regular Stationary Asymptotically Flat Pure-Vacuum Black Hole
+Spacetime** (`Ric(g) = 0`, `Λ = 0`; Chruściel–Lopes Costa–Heusler *Living Rev. Relativ.* **15**:7
+(2012), Definition 2.1, eqs. `(2.9)` & `(2.23)`, and the single-end non-empty-horizon pure-vacuum
+case of Conjecture 3.4):
 imposes **no** real analyticity, **no** global or local axial symmetry, **no** orthogonal
-non-trapping (`NT`), **no** horizon connectedness (`N = 1`) or `S²` cross-section assumption,
-**no** non-degeneracy (`κ > 0`) or bifurcation `2`-sphere, and **no** small-spin or near-Kerr
-closeness. -/
+non-trapping (`NT`) or ergosurface condition `(E)`, **no** horizon connectedness (`N = 1`) or `S²`
+cross-section assumption, **no** non-degeneracy (`κ > 0`) or bifurcation `2`-sphere, and **no**
+small-spin or near-Kerr closeness. -/
 structure SmoothStationaryVacuumBlackHole4
     (M : Type) [TopologicalSpace M] [T2Space M] [SecondCountableTopology M]
     [ChartedSpace Vec4 M] [IsManifold 𝓘(ℝ, Vec4) ∞ M]
@@ -346,8 +384,10 @@ structure SmoothStationaryVacuumBlackHole4
       g.form (Φ_T s p)
         (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) (Φ_T s) p u)
         (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) (Φ_T s) p v) = g.form p u v
-  /-- Single stationary `C³_{-1}` asymptotically flat outer end `(R_end, M_ext, Φ_end, Φ_end_inv)`
-  where `T = dΦ_end(∂_0)` is future-directed timelike and unit-normalized at infinity. -/
+  /-- Single stationary `O_3(r⁻¹)` asymptotically flat outer end `(R_end, M_ext, Φ_end, Φ_end_inv)`
+  (normalized via stationary asymptotic coordinates per Chruściel–Lopes Costa–Heusler *Living Rev.
+  Relativ.* **15**:7 (2012), §2.3–2.4, eq. `(2.9)`), on which `T = dΦ_end(∂_0)` is everywhere
+  future-directed timelike (`T_timelike_on_end`) and unit-normalized at spatial infinity. -/
   R_end : ℝ
   R_end_pos : 0 < R_end
   M_ext : Set M
@@ -363,9 +403,10 @@ structure SmoothStationaryVacuumBlackHole4
   Φ_end_equivariant_T :
     ∀ (s : ℝ), ∀ x ∈ outerEndCylinder4 R_end,
       Φ_end (spacetimePoint4 (x 0 + s) (spatialProj4 x)) = Φ_T s (Φ_end x)
-  T_future_at_infinity :
-    ∃ R_fut ≥ R_end, ∀ x ∈ outerEndCylinder4 R_fut,
-      g.form (Φ_end x) (T_orient.field (Φ_end x)) (T (Φ_end x)) < 0
+  T_timelike_on_end :
+    ∀ p ∈ M_ext,
+      g.form p (T p) (T p) < 0 ∧
+      g.form p (T_orient.field p) (T p) < 0
   C_af : ℝ
   C_af_pos : 0 < C_af
   asymptotic_flatness_decay :
@@ -427,17 +468,18 @@ structure IsStationaryKerrExteriorIsometry4
         (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) F p u)
         (mfderiv 𝓘(ℝ, Vec4) 𝓘(ℝ, Vec4) F p v) = g.form p u v
 
-/-- **Headline Conjecture — Unconditional Uniqueness of Smooth (`C^∞`) 4D Stationary Asymptotically
+/-- **Headline Conjecture — Uniqueness of Smooth (`C^∞`) 4D `I⁺`-Regular Stationary Asymptotically
 Flat Pure-Vacuum Black Holes** (Chruściel–Lopes Costa–Heusler *Living Rev. Relativ.* **15**:7
-(2012), Conjecture 3.4 in pure vacuum `Ric(g) = 0`):
+(2012), Definition 2.1 and the `I⁺`-regular, single-end, non-empty-horizon, pure-vacuum case of
+Conjecture 3.4):
 Every smooth (`C^∞`) four-dimensional, `I⁺`-regular, stationary, asymptotically flat pure-vacuum
 black hole spacetime `(M, g, T_orient, T, Φ_T)` with a single asymptotically flat end and non-empty
 future event horizon—assuming neither real analyticity, nor global or local axial symmetry, nor
-orthogonal non-trapping (`NT`), nor horizon connectedness (`N = 1`), nor non-degeneracy (`κ > 0`) or
-a bifurcation `2`-sphere—has domain of outer communications `⟨⟨M_ext⟩⟩ = I⁺(M_ext) ∩ I⁻(M_ext)`
-globally `C^∞`-isometric (equivariantly with respect to `Φ_T` and future time orientation) to a
-single 4D Kerr black hole exterior with mass `M_mass > 0` and specific angular momentum
-`|a_spin| ≤ M_mass`. -/
+orthogonal non-trapping (`NT`) or ergosurface condition `(E)`, nor horizon connectedness (`N = 1`),
+nor non-degeneracy (`κ > 0`) or a bifurcation `2`-sphere—has domain of outer communications
+`⟨⟨M_ext⟩⟩ = I⁺(M_ext) ∩ I⁻(M_ext)` globally `C^∞`-isometric (equivariantly with respect to `Φ_T`
+and future time orientation) to a single 4D Kerr black hole exterior with mass `M_mass > 0` and
+specific angular momentum `|a_spin| ≤ M_mass`. -/
 def Claim.smooth_stationary_vacuum_black_hole_uniqueness : Prop :=
   ∀ (M : Type) [TopologicalSpace M] [T2Space M] [SecondCountableTopology M]
     [ChartedSpace Vec4 M] [IsManifold 𝓘(ℝ, Vec4) ∞ M]
