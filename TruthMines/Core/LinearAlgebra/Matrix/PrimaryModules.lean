@@ -19,7 +19,7 @@ compatible with the actual coefficient automorphisms.
 set_option autoImplicit false
 noncomputable section
 open Matrix Polynomial Module
-open TruthMines.Core.NumberTheory.Automorphic.Shintani.Congruence
+open TruthMines.Core.Algebra.PolynomialCoefficient
 
 namespace TruthMines.Core.LinearAlgebra.CyclicModules.Primary
 variable {R : Type*} [Field R]

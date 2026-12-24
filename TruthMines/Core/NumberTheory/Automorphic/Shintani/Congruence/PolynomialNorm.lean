@@ -24,6 +24,13 @@ open scoped BigOperators
 
 namespace TruthMines.Core.NumberTheory.Automorphic.Shintani.Congruence
 
+export TruthMines.Core.Algebra.PolynomialCoefficient
+  (adjoinRoot_map_mk monicScalarMap monicScalarMap_repr monicCoefficientAut
+   monicCoefficientAut_mk monicScalarMap_root monicCoefficientAut_of
+   monicCoefficientAut_scalarMap monicCoefficientAut_iterate_mk map_monicBase_fixed
+   monicCoefficientAut_apply_base monicUnitAut monicUnitMap)
+
+
 section NilpotentLifting
 
 variable {S L : Type*} [CommRing S] [Field L]

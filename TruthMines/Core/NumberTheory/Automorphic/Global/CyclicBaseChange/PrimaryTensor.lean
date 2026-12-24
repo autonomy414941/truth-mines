@@ -16,7 +16,7 @@ with its root and the actual coefficient automorphism.
 set_option autoImplicit false
 noncomputable section
 open Polynomial Algebra
-open TruthMines.Core.NumberTheory.Automorphic.Shintani.Congruence
+open TruthMines.Core.Algebra.PolynomialCoefficient
 open scoped TensorProduct
 open TruthMines.Core.NumberTheory.Automorphic.Shintani.Order
 namespace TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.TensorNorm

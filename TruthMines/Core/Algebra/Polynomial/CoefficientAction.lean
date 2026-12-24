@@ -9,9 +9,9 @@ import Mathlib.RingTheory.Adjoin.Polynomial.Basic
 # Coefficient actions on polynomial quotient algebras
 
 These coefficient maps are shared by the existing Shintani polynomial norm
-and the primary-module construction. The original fully qualified names
-are retained to preserve the existing API after moving the common algebra
-below its automorphic applications.
+and the primary-module construction. The original automorphic module reexports these declarations under its
+existing source API. The generic definitions now live in the algebra
+namespace, below their automorphic applications.
 -/
 
 @[expose] public section
@@ -19,7 +19,7 @@ set_option autoImplicit false
 noncomputable section
 open Polynomial
 
-namespace TruthMines.Core.NumberTheory.Automorphic.Shintani.Congruence
+namespace TruthMines.Core.Algebra.PolynomialCoefficient
 
 section MonicAlgebras
 
@@ -115,4 +115,4 @@ def monicUnitMap (i : R →+* S) (f : R[X]) : (AdjoinRoot f)ˣ →* (AdjoinRoot 
 
 end MonicAlgebras
 
-end TruthMines.Core.NumberTheory.Automorphic.Shintani.Congruence
+end TruthMines.Core.Algebra.PolynomialCoefficient
