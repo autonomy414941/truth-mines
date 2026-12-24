@@ -164,7 +164,7 @@ private theorem cuspUnitaryPoleParameters (hn : 1 ≤ n)
   globalRankinSelbergUnitary_pole_at_one_parameters (K := K) (n := n) (μ := μ) (Φ := Φ)
     hn hΦ ω τ (GlobalRapidInput.ofCusp μ f hf) (GlobalRapidInput.ofCusp μ h hh) hp
 
-set_option maxHeartbeats 35000 in
+set_option maxHeartbeats 85000 in
 /-- Jacquet–Shalika's pole-detection direction allows two different split-central
 realizations at the outset. The ratio of their split-central characters is specified
 on the actual common real split section. A pole at one forces those characters to
@@ -174,10 +174,8 @@ theorem cuspPair_unitary_pole_at_one_implies_equivalent (hn : 1 ≤ n)
     (S T : ClosedSubmodule ℂ (cuspHilbert μ)) [Nontrivial S]
     (hS : ∀ g v, v ∈ S → cuspHilbertAction μ hn χ₁ g v ∈ S)
     (hT : ∀ g v, v ∈ T → cuspHilbertAction μ hn χ₂ g v ∈ T)
-    (hIrS : ∀ x : S, x ≠ 0 → (Submodule.span ℂ
-      (Set.range fun g => closedAction (cuspHilbertAction μ hn χ₁) S hS g x)).topologicalClosure = ⊤)
-    (hIrT : ∀ x : T, x ≠ 0 → (Submodule.span ℂ
-      (Set.range fun g => closedAction (cuspHilbertAction μ hn χ₂) T hT g x)).topologicalClosure = ⊤)
+    (hIrS : HasDenseNonzeroOrbitSpan (closedAction (cuspHilbertAction μ hn χ₁) S hS))
+    (hIrT : HasDenseNonzeroOrbitSpan (closedAction (cuspHilbertAction μ hn χ₂) T hT))
     {Φ : (Fin n → Adele K) → ℂ} (hΦ : Φ ∈ SchwartzBruhat (Fin n) K)
     (ω : CFT.Hecke K) (f h : squareIntegrableCusp μ)
     (hf : HasQuotientHeightMoments μ f.val.val) (hh : HasQuotientHeightMoments μ h.val.val)
@@ -187,8 +185,8 @@ theorem cuspPair_unitary_pole_at_one_implies_equivalent (hn : 1 ≤ n)
     (hp : ¬ AnalyticAt ℂ (globalRankinSelbergUnitary Φ ω τ
       (GlobalRapidInput.ofCusp μ f hf) (GlobalRapidInput.ofCusp μ h hh)) 1) :
     ω = 1 ∧ τ = 0 ∧ χ₁ = χ₂ ∧
-      ∃ U : S ≃ₗᵢ[ℂ] T, ∀ g v, U (closedAction (cuspHilbertAction μ hn χ₁) S hS g v) =
-        closedAction (cuspHilbertAction μ hn χ₂) T hT g (U v) := by
+      HasUnitaryIntertwiner (closedAction (cuspHilbertAction μ hn χ₁) S hS)
+        (closedAction (cuspHilbertAction μ hn χ₂) T hT) := by
   have hpar : ω = 1 ∧ τ = 0 := cuspUnitaryPoleParameters (K := K) (n := n) (μ := μ) (Φ := Φ)
     hn hΦ ω τ f h hf hh hp
   have hω : ω = 1 := hpar.1

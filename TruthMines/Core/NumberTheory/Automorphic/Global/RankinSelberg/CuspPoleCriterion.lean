@@ -21,6 +21,15 @@ namespace TruthMines.Core.NumberTheory.Automorphic.Global
 variable {G E F : Type*} [Group G] [NormedAddCommGroup E] [InnerProductSpace ℂ E]
   [NormedAddCommGroup F] [InnerProductSpace ℂ F] [CompleteSpace E] [CompleteSpace F]
 
+/-- Topological irreducibility, expressed by the dense orbit span of each nonzero vector. -/
+def HasDenseNonzeroOrbitSpan (ρ : G →* (E →L[ℂ] E)) : Prop :=
+  ∀ x : E, x ≠ 0 → (Submodule.span ℂ (Set.range fun g => ρ g x)).topologicalClosure = ⊤
+
+/-- Unitary equivalence means existence of an actual surjective linear isometry
+intertwining every group element. -/
+def HasUnitaryIntertwiner (ρ : G →* (E →L[ℂ] E)) (π : G →* (F →L[ℂ] F)) : Prop :=
+  ∃ U : E ≃ₗᵢ[ℂ] F, ∀ g v, U (ρ g v) = π g (U v)
+
 private theorem full_commutant_scalar [Nontrivial E] (ρ : G →* (E →L[ℂ] E))
     (hu : ∀ g, (ρ g).adjoint = ρ g⁻¹)
     (hir : ∀ x : E, x ≠ 0 → (Submodule.span ℂ (Set.range fun g => ρ g x)).topologicalClosure = ⊤)
@@ -153,10 +162,8 @@ theorem cuspPair_not_analytic_implies_equivalent
     (S T : ClosedSubmodule ℂ (cuspHilbert μ)) [Nontrivial S]
     (hS : ∀ g v, v ∈ S → cuspHilbertAction μ hn χ g v ∈ S)
     (hT : ∀ g v, v ∈ T → cuspHilbertAction μ hn χ g v ∈ T)
-    (hIrS : ∀ x : S, x ≠ 0 → (Submodule.span ℂ
-      (Set.range fun g => closedAction (cuspHilbertAction μ hn χ) S hS g x)).topologicalClosure = ⊤)
-    (hIrT : ∀ x : T, x ≠ 0 → (Submodule.span ℂ
-      (Set.range fun g => closedAction (cuspHilbertAction μ hn χ) T hT g x)).topologicalClosure = ⊤)
+    (hIrS : HasDenseNonzeroOrbitSpan (closedAction (cuspHilbertAction μ hn χ) S hS))
+    (hIrT : HasDenseNonzeroOrbitSpan (closedAction (cuspHilbertAction μ hn χ) T hT))
     {Φ : (Fin n → Adele K) → ℂ} (hΦ : Φ ∈ SchwartzBruhat (Fin n) K)
     (ω : CFT.Hecke K) (f h : squareIntegrableCusp μ)
     (hf : HasQuotientHeightMoments μ f.val.val) (hh : HasQuotientHeightMoments μ h.val.val)
@@ -164,8 +171,8 @@ theorem cuspPair_not_analytic_implies_equivalent
     {s : ℂ} (hPole : ¬ AnalyticAt ℂ (globalRankinSelberg Φ ω
       (GlobalRapidInput.ofCusp μ f hf) (GlobalRapidInput.ofCusp μ h hh)) s) :
     ω = 1 ∧ (s = 0 ∨ s = 1) ∧
-      ∃ U : S ≃ₗᵢ[ℂ] T, ∀ g v, U (closedAction (cuspHilbertAction μ hn χ) S hS g v) =
-        closedAction (cuspHilbertAction μ hn χ) T hT g (U v) := by
+      HasUnitaryIntertwiner (closedAction (cuspHilbertAction μ hn χ) S hS)
+        (closedAction (cuspHilbertAction μ hn χ) T hT) := by
   have hloc : ¬ (ω = 1 → s ≠ 0 ∧ s ≠ 1) := fun he => hPole
     (analyticAt_globalRankinSelberg hn hΦ ω _ _ he)
   by_cases hω : ω = 1
