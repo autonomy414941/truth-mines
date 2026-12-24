@@ -77,9 +77,6 @@ variable {c d : Series α}
     cf (p.back c) w = p.t⁻¹ ^ (w.length+1) * cf c w := by
   simp [back, pow_succ]; ring
 
-@[simp] theorem shift_back (c : Series α) : p.shift (p.back c) = c := by
-  simp [shift, back, scale_scale, p.tn, smul_smul]
-
 @[simp] theorem back_shift (c : Series α) : p.back (p.shift c) = c := by
   simp [shift, back, scale_scale, p.tn, smul_smul]
 
@@ -106,25 +103,8 @@ structure Letters (X : Fin q → Series α) : Prop where
 
 variable {X : Fin q → Series α}
 
-theorem Letters.backward (h : p.Letters X) (i : Fin q) :
-    scale p.t⁻¹ (X i) = p.t⁻¹ • X i := by
-  have e := congrArg (scale p.t⁻¹) (h.linear i)
-  rw [scale_scale, inv_mul_cancel₀ p.tn, scale_one, scale_smul] at e
-  conv_rhs => rw [e, smul_smul, inv_mul_cancel₀ p.tn, one_smul]
-
-/-- The two equivalent placements of the letter x are useful on opposite
-sides of a matrix factorization. -/
+/-- Elementary rational factor `(1 + x * c)⁻¹ * x` entering the interval equation. -/
 def term (x c : Series α) : Series α := (1 + x * c)⁻¹ * x
-
-theorem term_alt {x : Series α} (hx : cf x [] = 0) (c : Series α) :
-    term x c = x * (1 + c * x)⁻¹ := by
-  have h : (1 + x * c) * x = x * (1 + c * x) := by
-    simp [add_mul, mul_add, mul_assoc]
-  have hc : cf (1 + x * c) [] = 1 := by simp [hx]
-  have hc' : cf (1 + c * x) [] = 1 := by simp [hx]
-  unfold term
-  conv_rhs => rw [← inv_mul_cancel hc (x * _), ← mul_assoc (1 + x * c), h,
-    mul_assoc x, mul_inv hc', mul_one]
 
 @[simp] theorem term_nil {x : Series α} (hx : cf x [] = 0) (c : Series α) :
     cf (term x c) [] = 0 := by simp [term, hx]

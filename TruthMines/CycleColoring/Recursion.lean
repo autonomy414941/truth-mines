@@ -32,9 +32,6 @@ def scale (t : ℝ) : Series α →+* Series α where
 @[simp] theorem cf_scale (t : ℝ) (f : Series α) (w) :
     cf (scale t f) w = t ^ w.length * cf f w := rfl
 
-@[simp] theorem cf_scale_nil (t : ℝ) (f : Series α) :
-    cf (scale t f) [] = cf f [] := by simp
-
 theorem scale_scale (s t : ℝ) (f : Series α) :
     scale s (scale t f) = scale (s * t) f := by
   ext; simp [mul_pow, mul_assoc]
@@ -75,13 +72,6 @@ theorem Agree.mul_diff (h : Agree n f g) (u : Series α) (w : List α) (hw : w.l
   · intro i hi
     have := Finset.mem_range.mp hi
     simp [h (w.drop (i+1)) (by simp; omega)]
-
-theorem Agree.product_diff (h : Agree n f g) (k : Agree n u v)
-    (w : List α) (hw : w.length ≤ n) :
-    cf (f * u) w - cf (g * v) w =
-      (cf f w - cf g w) * cf u [] + cf g [] * (cf u w - cf v w) := by
-  rw [← h.diff_mul u w hw, ← k.mul_diff g w hw, sub_mul, mul_sub, cf_sub, cf_sub]
-  ring
 
 /-- The diagonal of the system in each positive degree is a nonzero scalar. -/
 structure Triangular (R : Series α → Series α) (k : ℕ → ℝ) : Prop where
