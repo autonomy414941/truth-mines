@@ -279,75 +279,51 @@ theorem relativeCoordRead_chronological (k : ℕ) :
   change 0 < X i.succ 0-X i.castSucc 0
   exact sub_pos.mpr ((show strictChronological X from hx) (show i.castSucc < i.succ from Fin.castSucc_lt_succ))
 
-/-- A test representation in actual tuple volume also gives the
-canonical coordinate representation, with exactly the same density. -/
-private theorem absolute_test_to_canonical {F : ScalarFamily} {n : ℕ}
-    {g : Eucl (n*4) → ℂ}
-    (hG : ∀ f : Test n, HasCompactSupport (f : Tuples n → ℂ) →
-      tsupport (f : Tuples n → ℂ) ⊆ {x | strictChronological x} →
-      F n (fun _ => PUnit.unit) f = ∫ x : Tuples n, g (canonicalAbsoluteCoords n x)*f x)
-    (f : 𝓢(Eucl (n*4),ℂ)) (hc : HasCompactSupport (f : Eucl (n*4) → ℂ))
-    (hs : tsupport (f : Eucl (n*4) → ℂ) ⊆ canonicalChronological n) :
-    canonicalAbsoluteDistribution F n f = ∫ y, g y*f y := by
-  let Q := canonicalAbsoluteCoords n
-  let a := affinePull Q 0 f
-  have hc' : HasCompactSupport (a : Tuples n → ℂ) := affinePull_compact _ _ _ hc
-  have hs' : tsupport (a : Tuples n → ℂ) ⊆ {x | strictChronological x} := by
-    change tsupport (affinePull Q 0 f : Tuples n → ℂ) ⊆ _
-    rw [affinePull_tsupport]
-    intro x hx
-    have h := hs (by simpa only [mem_preimage,add_zero] using hx)
-    change strictChronological (Q.symm (Q x)) at h
-    rwa [ContinuousLinearEquiv.symm_apply_apply] at h
-  have hQ : MeasurePreserving Q := canonicalCoords_measurePreserving n
-  have he := hQ.integral_comp Q.toHomeomorph.toMeasurableEquiv.measurableEmbedding
-    (fun y => g y*f y)
-  calc
-    _ = ∫ x : Tuples n, g (Q x)*a x := hG a hc' hs'
-    _ = ∫ x : Tuples n, g (Q x)*f (Q x) := by
-      apply integral_congr_ae
-      filter_upwards [] with x
-      simp only [a,affinePull_apply,add_zero]
-    _ = _ := he
-
-/-- Uniqueness of the relative chronological function already follows
-from its tested values on the original compact joint Schwartz tests. -/
-theorem relative_density_unique {F : ScalarFamily} {k : ℕ} {g h : Eucl (k*4) → ℂ}
+/-- Uniqueness requires only equality of the compact chronological
+test integrals, independently of every OS axiom or ambient extension. -/
+theorem relative_density_unique {k : ℕ} {g h : Eucl (k*4) → ℂ}
     (hg : ContinuousOn g (relativeChronological k)) (hh : ContinuousOn h (relativeChronological k))
-    (hG : ∀ f : Test (k+1), HasCompactSupport (f : Tuples (k+1) → ℂ) →
+    (hEq : ∀ f : Test (k+1), HasCompactSupport (f : Tuples (k+1) → ℂ) →
       tsupport (f : Tuples (k+1) → ℂ) ⊆ {x | strictChronological x} →
-      F (k+1) (fun _ => PUnit.unit) f = ∫ x : Tuples (k+1),
-        g (canonicalAbsoluteCoords k (relativeIncrement (fun i => (timeGaps x i).re) (spaceGaps x)))*f x)
-    (hH : ∀ f : Test (k+1), HasCompactSupport (f : Tuples (k+1) → ℂ) →
-      tsupport (f : Tuples (k+1) → ℂ) ⊆ {x | strictChronological x} →
-      F (k+1) (fun _ => PUnit.unit) f = ∫ x : Tuples (k+1),
-        h (canonicalAbsoluteCoords k (relativeIncrement (fun i => (timeGaps x i).re) (spaceGaps x)))*f x) :
+      (∫ x : Tuples (k+1), g (canonicalAbsoluteCoords k
+        (relativeIncrement (fun i => (timeGaps x i).re) (spaceGaps x)))*f x) =
+      ∫ x : Tuples (k+1), h (canonicalAbsoluteCoords k
+        (relativeIncrement (fun i => (timeGaps x i).re) (spaceGaps x)))*f x) :
     EqOn g h (relativeChronological k) := by
   let R := relativeCoordRead k
-  have hR : ∀ X : Tuples (k+1), R (canonicalAbsoluteCoords (k+1) X) =
+  have hR (X : Tuples (k+1)) : R (canonicalAbsoluteCoords (k+1) X) =
       canonicalAbsoluteCoords k (relativeIncrement (fun i => (timeGaps X i).re) (spaceGaps X)) := by
-    intro X
     change canonicalAbsoluteCoords k (gapIncrement ((canonicalAbsoluteCoords (k+1)).symm
       ((canonicalAbsoluteCoords (k+1)) X))) = _
     rw [ContinuousLinearEquiv.symm_apply_apply,gapIncrement_time_space]
-  have hrep (q : Eucl (k*4) → ℂ)
-      (hq : ∀ f : Test (k+1), HasCompactSupport (f : Tuples (k+1) → ℂ) →
-        tsupport (f : Tuples (k+1) → ℂ) ⊆ {x | strictChronological x} →
-        F (k+1) (fun _ => PUnit.unit) f = ∫ x : Tuples (k+1),
-          q (canonicalAbsoluteCoords k (relativeIncrement (fun i => (timeGaps x i).re) (spaceGaps x)))*f x) :
-      ∀ f : 𝓢(Eucl ((k+1)*4),ℂ), HasCompactSupport (f : Eucl ((k+1)*4) → ℂ) →
-        tsupport (f : Eucl ((k+1)*4) → ℂ) ⊆ canonicalChronological (k+1) →
-        canonicalAbsoluteDistribution F (k+1) f = ∫ y, (q ∘ R) y * f y := by
-    apply absolute_test_to_canonical
-    intro f hc hs
-    rw [hq f hc hs]
-    apply integral_congr_ae
-    filter_upwards [] with X
-    rw [Function.comp_apply,hR]
   have hcont (q : Eucl (k*4) → ℂ) (hq : ContinuousOn q (relativeChronological k)) :
       ContinuousOn (q ∘ R) (canonicalChronological (k+1)) :=
     hq.comp (relativeCoordRead_continuous k).continuousOn (relativeCoordRead_chronological k)
-  have he := canonical_OS_density_unique (hcont g hg) (hcont h hh) (hrep g hG) (hrep h hH)
+  have he : EqOn (g ∘ R) (h ∘ R) (canonicalChronological (k+1)) := by
+    apply continuous_representatives_eqOn (canonicalChronological_isOpen (k+1)) (hcont g hg) (hcont h hh)
+    intro f hc hs
+    let Q := canonicalAbsoluteCoords (k+1)
+    let a := affinePull Q 0 f
+    have hc' : HasCompactSupport (a : Tuples (k+1) → ℂ) := affinePull_compact _ _ _ hc
+    have hs' : tsupport (a : Tuples (k+1) → ℂ) ⊆ {x | strictChronological x} := by
+      change tsupport (affinePull Q 0 f : Tuples (k+1) → ℂ) ⊆ _
+      rw [affinePull_tsupport]
+      intro x hx
+      have hX := hs (by simpa only [mem_preimage,add_zero] using hx)
+      change strictChronological (Q.symm (Q x)) at hX
+      rwa [ContinuousLinearEquiv.symm_apply_apply] at hX
+    have hQ : MeasurePreserving Q := canonicalCoords_measurePreserving (k+1)
+    have hI (q : Eucl (k*4) → ℂ) :
+        (∫ y, (q ∘ R) y * f y) =
+          ∫ x : Tuples (k+1), q (canonicalAbsoluteCoords k
+            (relativeIncrement (fun i => (timeGaps x i).re) (spaceGaps x)))*a x := by
+      rw [← hQ.integral_comp Q.toHomeomorph.toMeasurableEquiv.measurableEmbedding
+        (fun y => (q ∘ R) y*f y)]
+      apply integral_congr_ae
+      filter_upwards [] with x
+      simp only [Function.comp_apply,a,affinePull_apply,add_zero,Q,hR]
+    rw [hI g,hI h]
+    exact hEq a hc' hs'
   intro x hx
   have he' := he (show relativeCoordLift k x ∈ canonicalChronological (k+1) from hx)
   simpa only [Function.comp_apply,R,relativeCoordRead_lift] using he'
@@ -416,7 +392,7 @@ theorem primitive_OS_A0 {S : FlatScalarFamily} (h : FlatScalarOSAnalyticInput S)
 /-- The primitive data determine the real relative density uniquely.
 This comparison does not depend on which ambient tempered extension
 Hahn–Banach produced. -/
-theorem primitive_OS_A0_unique {S : FlatScalarFamily} (hS : FlatScalarOSAnalyticInput S) {k : ℕ}
+theorem primitive_OS_A0_unique {S : FlatScalarFamily} {k : ℕ}
     {g h : Eucl (k*4) → ℂ}
     (hg : ContinuousOn g (relativeChronological k)) (hh : ContinuousOn h (relativeChronological k))
     (hG : ∀ (f : Test (k+1)), HasCompactSupport (f : Tuples (k+1) → ℂ) →
@@ -430,13 +406,8 @@ theorem primitive_OS_A0_unique {S : FlatScalarFamily} (hS : FlatScalarOSAnalytic
           ∫ x : Tuples (k+1), h (canonicalAbsoluteCoords k
             (relativeIncrement (fun i => (timeGaps x i).re) (spaceGaps x)))*f x) :
     EqOn g h (relativeChronological k) := by
-  obtain ⟨F,hF,_⟩ := hS.exists_tempered_extension
-  apply relative_density_unique (F := F) hg hh
-  · intro f hc hs
-    rw [hF (k+1) (fun _ => PUnit.unit) ⟨f,collisionFlat_of_chronological_support f hs⟩]
-    exact hG f hc hs
-  · intro f hc hs
-    rw [hF (k+1) (fun _ => PUnit.unit) ⟨f,collisionFlat_of_chronological_support f hs⟩]
-    exact hH f hc hs
+  apply relative_density_unique hg hh
+  intro f hc hs
+  exact (hG f hc hs).symm.trans (hH f hc hs)
 
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic

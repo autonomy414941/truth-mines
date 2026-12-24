@@ -427,7 +427,69 @@ that domain and the holomorphic germ is unique along its real slice.
   identity is assumed.
 
 This A0 result supplies one joint analytic chronological representative
-and its locally exact distributional trace; it does not assert the
-global all-Schwartz growth and integrability estimate (TE0), the
-multitime tube continuation (OS II Theorems 4.2--4.3), the remaining
-Wightman axiom transfer, or the Yang--Mills continuum limit or mass gap.
+and the compact-test form of (4.4). Its qualitative analytic proof uses
+degree-wise temperedness, not the corrected linear-growth bound E0';
+the latter is used by the following TE0 theorem.
+
+## Corrected real chronological temperedness (TE0)
+
+[EuclideanAnalytic/RealGrowth](Wightman/EuclideanAnalytic/RealGrowth.lean)
+proves `Wightman.EuclideanAnalytic.AbsoluteNormalization.primitive_OS_TE0`,
+the uniform real-slice estimate in
+[Osterwalder--Schrader II (1975), Theorem 4.1 (TE0), equation (4.5),
+p. 288 and section VI.1](https://doi.org/10.1007/BF01608978).
+For the original primitive collision-flat scalar Schwinger distributions,
+there are positive constants $A,C$, a positive integer $M$ and an
+integer $B\geq 0$, all independent of arity, such that any continuous
+A0 density representing the same compact joint chronological tests
+satisfies
+$$
+ |S_k(t,x)|\le A C^k(k!)^B
+ \left[(1+\|x\|)\left(1+\sum_i t_i\right)
+ \left(1+\sum_i t_i^{-1}\right)\right]^{Mk}
+$$
+for every number of successive spacetime gaps $k$, every $t_i>0$ and
+arbitrary spatial gaps $x_i\in\mathbb R^3$. The finite tuple norm is the
+maximum norm over the Euclidean spatial slots. This is the genuine
+factorial growth and degree-linear physical exponent, including
+the zero-gap constant, not merely a bound by an arbitrary
+arity-dependent seminorm or a bound on separated test tensors.
+The original relative coordinate lift and canonical Haar-volume
+identification are unchanged. A0 uniqueness is now derived from
+equality of compact test integrals alone, without needing any OS axiom
+or ambient extension.
+
+* [GrowthModes](Wightman/EuclideanAnalytic/GrowthModes.lean) bounds the
+  reflected Hilbert word norm directly by the corrected E0' factorial
+  constant and the actual coordinate-weighted test norm.
+  The existing [SchwingerPhysicalCut](SchwingerPhysicalCut.lean)
+  proof is factored into its explicit prescribed-mask version and
+  its original qualitative compact-chart corollary, so both use
+  the same actual Fourier and semigroup expansion.
+* [CalibratedMasks](Wightman/EuclideanAnalytic/CalibratedMasks.lean)
+  and [CalibratedCuts](Wightman/EuclideanAnalytic/CalibratedCuts.lean)
+  choose genuine compact positive-time masks with explicit separation,
+  radius and jet bounds, giving a quantitative Cauchy estimate in each
+  proper-rotated suffix direction.
+* [GrowthNormBudget](Wightman/EuclideanAnalytic/GrowthNormBudget.lean),
+  [NormalizedCutCost](Wightman/EuclideanAnalytic/NormalizedCutCost.lean),
+  and [QuantitativeAtlas](Wightman/EuclideanAnalytic/QuantitativeAtlas.lean)
+  turn these into one common source chart with a controlled inverse norm
+  and an explicit Fourier-cost bound. The absolute Fubini formula uses
+  Core's existing finite product sum; the Jacobian uses Mathlib's
+  determinant bound.
+* [QuantitativeDensity](Wightman/EuclideanAnalytic/QuantitativeDensity.lean)
+  retains the pointwise estimate from the already adopted analytic
+  Fourier seed and transforms with the exact affine determinant.
+  [RelativeGrowthGeometry](Wightman/EuclideanAnalytic/RelativeGrowthGeometry.lean)
+  uses the same positive-gap lift and a harmonic inverse-gap scale.
+  [FactorialGrowthBudget](Wightman/EuclideanAnalytic/FactorialGrowthBudget.lean)
+  absorbs the explicit degree-polynomial and enlarged factorial factors
+  into one factorial-growth coefficient sequence. No hidden dependence
+  of the physical exponent on the degree or configuration remains.
+
+The compact-test form of (4.4) is now accompanied by the full TE0
+pointwise estimate. The full noncompact chronological Schwartz integral
+in (4.4), the joint multitime tube (OS II Theorems 4.2--4.3), and the
+remaining Wightman axiom transfer are separate subsequent classical
+stages. No Yang--Mills continuum limit or physical mass gap is claimed.

@@ -1,42 +1,5 @@
 module
 
-public import Mathlib.MeasureTheory.Group.Integral
-public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
-public import Mathlib.Analysis.Analytic.Linear
-public import Mathlib.Analysis.Analytic.Constructions
-public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerTestFunctions
-public import Mathlib.Analysis.Distribution.SchwartzSpace.Deriv
-public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
-public import Mathlib.Analysis.Calculus.Deriv.Slope
-public import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
-public import Mathlib.Analysis.Complex.RealDeriv
-public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerCutCauchy
-public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerOSII
-public import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
-public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-public import Mathlib.Algebra.Algebra.Bilinear
-public import Mathlib.MeasureTheory.Integral.DominatedConvergence
-public import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
-public import Mathlib.MeasureTheory.Measure.OpenPos
-public import Mathlib.Analysis.Calculus.TaylorIntegral
-public import Mathlib.Analysis.Analytic.Basic
-public import Mathlib.Analysis.SpecificLimits.Normed
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-public import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
-public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerCutFourier
-public import Mathlib.Analysis.Calculus.ContDiff.Bounds
-public import Mathlib.Analysis.Calculus.BumpFunction.Normed
-public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
-public import Mathlib.MeasureTheory.Integral.Prod
-public import Mathlib.Analysis.Normed.Ring.InfiniteSum
-public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
-public import Mathlib.Analysis.Normed.Lp.PiLp
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import Mathlib.Analysis.Real.Pi.Bounds
-public import Mathlib.Data.Nat.Choose.Bounds
-public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerPhysicalCut
-public import Mathlib.MeasureTheory.Constructions.Pi
 public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.TestedTranslations
 
 @[expose] public section
@@ -70,13 +33,13 @@ def chartPoint {m n : ℕ} (R : Euclidean4 ≃ₗᵢ[ℝ] Euclidean4) (a : Eucli
     (x : Tuples (m+n)) : Tuples (m+n) :=
   slotRotation (m+n) R x + ((fun _ => a) - shiftSecondBlock m n s)
 
-private theorem chartPoint_left_time {m n : ℕ} (R : Euclidean4 ≃ₗᵢ[ℝ] Euclidean4)
+theorem chartPoint_left_time {m n : ℕ} (R : Euclidean4 ≃ₗᵢ[ℝ] Euclidean4)
     (a : Euclidean4) (s : ℝ) (x : Tuples (m+n)) (i : Fin m) :
     chartPoint (m := m) (n := n) R a s x (Fin.castAdd n i) 0 =
       R (x (Fin.castAdd n i)) 0 + a 0 := by
   simp [chartPoint, slotRotation_apply, shiftSecondBlock, Fin.append_left]
 
-private theorem chartPoint_right_time {m n : ℕ} (R : Euclidean4 ≃ₗᵢ[ℝ] Euclidean4)
+theorem chartPoint_right_time {m n : ℕ} (R : Euclidean4 ≃ₗᵢ[ℝ] Euclidean4)
     (a : Euclidean4) (s : ℝ) (x : Tuples (m+n)) (i : Fin n) :
     chartPoint (m := m) (n := n) R a s x (Fin.natAdd m i) 0 =
       R (x (Fin.natAdd m i)) 0 + (a 0 - s) := by
@@ -86,33 +49,10 @@ theorem chartPoint_continuous {m n : ℕ} (R : Euclidean4 ≃ₗᵢ[ℝ] Euclide
     Continuous (chartPoint (m := m) (n := n) R a s) :=
   (slotRotation (m+n) R).continuous.add continuous_const
 
-def strictChronological {n : ℕ} (x : Tuples n) : Prop :=
-  StrictMono (fun i => x i 0)
-
-theorem strictChronological_open (n : ℕ) :
-    IsOpen {x : Tuples n | strictChronological x} := by
-  have ct (i : Fin n) : Continuous (fun x : Tuples n => x i 0) :=
-    (PiLp.continuous_apply 2 (fun _ : Fin 4 => ℝ) 0).comp (continuous_apply i)
-  have e : {x : Tuples n | strictChronological x} =
-      ⋂ i : Fin n, ⋂ j : Fin n, {x | i < j → x i 0 < x j 0} := by
-    ext x
-    simp only [strictChronological, mem_ofPred_eq, mem_iInter, StrictMono]
-  rw [e]
-  apply isOpen_iInter_of_finite
-  intro i
-  apply isOpen_iInter_of_finite
-  intro j
-  by_cases hij : i < j
-  · simpa only [hij, true_implies] using isOpen_lt (ct i) (ct j)
-  · simp [hij]
-
 theorem physicalCut_open (m n : ℕ) :
     IsOpen {x : Tuples (m+n) | PositiveTimeChamber (cutL x) ∧ PositiveTimeChamber (cutR x)} := by
-  have hL : Continuous (cutL (m := m) (n := n)) :=
-    continuous_pi fun i => timeFlip.continuous.comp (continuous_apply (Fin.castAdd n i.rev))
-  have hR : Continuous (cutR (m := m) (n := n)) :=
-    continuous_pi fun i => continuous_apply (Fin.natAdd m i)
-  exact ((positiveChamber_open m).preimage hL).inter ((positiveChamber_open n).preimage hR)
+  exact ((positiveChamber_open m).preimage cutL_cont).inter
+    ((positiveChamber_open n).preimage cutR_cont)
 
 /-- Choose an actual rotated strict cut at every time gap, with the right
 block first moved backward by one quarter of the central gap. -/
@@ -240,7 +180,7 @@ theorem chartTest_tsupport_subset {m n : ℕ} (R : Euclidean4 ≃ₗᵢ[ℝ] Euc
     rwa [← he, chartTest_at_chartPoint] at hy
   exact ⟨x, hφ (subset_tsupport _ hxy), he⟩
 
-private theorem chartTest_advances_to_centered {m n : ℕ} (R : Euclidean4 ≃ₗᵢ[ℝ] Euclidean4)
+theorem chartTest_advances_to_centered {m n : ℕ} (R : Euclidean4 ≃ₗᵢ[ℝ] Euclidean4)
     (a : Euclidean4) (s : ℝ) (φ : Test (m+n)) :
     (chartTest m n R a s φ).compSubConstCLM ℂ (shiftSecondBlock m n s) =
       translationTest (m+n) (-a) (rotateTest (m+n) R.symm φ) := by
@@ -260,7 +200,7 @@ private theorem direction_rotate {n : ℕ} (R : Euclidean4 ≃ₗᵢ[ℝ] Euclid
     ∂_{v} (rotateTest n R φ) = rotateTest n R (∂_{slotRotation n R v} φ) := by
   exact SchwartzMap.lineDerivOp_compCLMOfContinuousLinearEquiv ℂ v (slotRotation n R) φ
 
-private theorem chartTest_direction_powers {m n : ℕ} (R : Euclidean4 ≃ₗᵢ[ℝ] Euclidean4)
+theorem chartTest_direction_powers {m n : ℕ} (R : Euclidean4 ≃ₗᵢ[ℝ] Euclidean4)
     (a : Euclidean4) (s : ℝ) (v : Tuples (m+n)) (φ : Test (m+n)) (j : ℕ) :
     ((fun g : Test (m+n) => ∂_{v} g)^[j]) (chartTest m n R a s φ) =
       chartTest m n R a s
@@ -283,7 +223,7 @@ theorem collisionFlat_of_chronological_support {n : ℕ} (φ : Test n)
   refine ⟨image_eq_zero_of_notMem_tsupport hx', fun j => image_eq_zero_of_notMem_tsupport ?_⟩
   exact fun hj => hx' (tsupport_iteratedFDeriv_subset j hj)
 
-private theorem det_rotation_symm {R : Euclidean4 ≃ₗᵢ[ℝ] Euclidean4}
+theorem det_rotation_symm {R : Euclidean4 ≃ₗᵢ[ℝ] Euclidean4}
     (hR : LinearMap.det R.toLinearEquiv.toLinearMap = 1) :
     LinearMap.det R.symm.toLinearEquiv.toLinearMap = 1 := by
   have he : R.symm.toLinearEquiv.toLinearMap.comp R.toLinearEquiv.toLinearMap =
@@ -415,15 +355,15 @@ open TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalyt
 
 /-- An actual forward frame made of the old time axis and three nearby
 directions, rather than a neighbourhood in a dual parameter space. -/
-private def tilt (δ : ℝ) (j : Fin 4) : Euclidean4 :=
+def tilt (δ : ℝ) (j : Fin 4) : Euclidean4 :=
   timeVector 1 + (if j = 0 then 0 else δ • EuclideanSpace.single j 1)
 
-private theorem tilt_time (δ : ℝ) (j : Fin 4) : tilt δ j 0 = 1 := by
+theorem tilt_time (δ : ℝ) (j : Fin 4) : tilt δ j 0 = 1 := by
   by_cases hj : j = 0
   · simp [tilt,hj,timeVector,EuclideanSpace.single]
   · simp [tilt,hj,timeVector,EuclideanSpace.single,Ne.symm hj]
 
-private theorem tilt_space (δ : ℝ) (i j : Fin 4) (hi : i ≠ 0) :
+theorem tilt_space (δ : ℝ) (i j : Fin 4) (hi : i ≠ 0) :
     tilt δ j i = if i = j then δ else 0 := by
   by_cases hj : j = 0
   · simp [tilt,hj,hi,timeVector,EuclideanSpace.single]
@@ -457,7 +397,7 @@ private theorem tilt_independent {δ : ℝ} (hd : δ ≠ 0) :
     rwa [Finset.sum_eq_single 0 (fun j _ hj => hz j hj) (by simp)] at he
   · exact hz i hi
 
-private theorem inner_timeVector (x : Euclidean4) : inner ℝ (timeVector 1) x = x 0 := by
+theorem inner_timeVector (x : Euclidean4) : inner ℝ (timeVector 1) x = x 0 := by
   simp [timeVector,EuclideanSpace.inner_single_left]
 
 private theorem one_common_tilt {n : ℕ} (X : Tuples n) (hX : strictChronological X) :
@@ -486,7 +426,7 @@ private theorem one_common_tilt {n : ℕ} (X : Tuples n) (hX : strictChronologic
   refine ⟨r/2,by positivity,?_⟩
   simpa only [U,mem_iInter,mem_ofPred_eq,StrictMono] using hh
 
-private theorem direction_eq_norm_smul {R : Euclidean4 ≃ₗᵢ[ℝ] Euclidean4} {v : Euclidean4}
+theorem direction_eq_norm_smul {R : Euclidean4 ≃ₗᵢ[ℝ] Euclidean4} {v : Euclidean4}
     (hR : ∀ x : Euclidean4, R x 0 = ‖v‖⁻¹*inner ℝ v x) :
     R.symm (timeVector 1) = ‖v‖⁻¹ • v := by
   have he (x : Euclidean4) :

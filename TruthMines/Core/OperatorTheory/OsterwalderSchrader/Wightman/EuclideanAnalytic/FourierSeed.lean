@@ -1,42 +1,5 @@
 module
 
-public import Mathlib.MeasureTheory.Group.Integral
-public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
-public import Mathlib.Analysis.Analytic.Linear
-public import Mathlib.Analysis.Analytic.Constructions
-public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerTestFunctions
-public import Mathlib.Analysis.Distribution.SchwartzSpace.Deriv
-public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
-public import Mathlib.Analysis.Calculus.Deriv.Slope
-public import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
-public import Mathlib.Analysis.Complex.RealDeriv
-public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerCutCauchy
-public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerOSII
-public import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
-public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-public import Mathlib.Algebra.Algebra.Bilinear
-public import Mathlib.MeasureTheory.Integral.DominatedConvergence
-public import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
-public import Mathlib.MeasureTheory.Measure.OpenPos
-public import Mathlib.Analysis.Calculus.TaylorIntegral
-public import Mathlib.Analysis.Analytic.Basic
-public import Mathlib.Analysis.SpecificLimits.Normed
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-public import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
-public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerCutFourier
-public import Mathlib.Analysis.Calculus.ContDiff.Bounds
-public import Mathlib.Analysis.Calculus.BumpFunction.Normed
-public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
-public import Mathlib.MeasureTheory.Integral.Prod
-public import Mathlib.Analysis.Normed.Ring.InfiniteSum
-public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
-public import Mathlib.Analysis.Normed.Lp.PiLp
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import Mathlib.Analysis.Real.Pi.Bounds
-public import Mathlib.Data.Nat.Choose.Bounds
-public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerPhysicalCut
-public import Mathlib.MeasureTheory.Constructions.Pi
 public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.DistributionGluing
 public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.Cutoffs
 
@@ -820,7 +783,7 @@ open TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalyt
 /-- Local analytic regularity of an actual tempered distribution from
 the uniform pure-direction Cauchy estimate on compactly supported tests
 in a fixed cell. -/
-theorem analytic_cell_from_directional_bounds {d : ℕ} (T : 𝓢(Eucl d,ℂ) →L[ℂ] ℂ)
+theorem quantitative_density_from_directional_bounds {d : ℕ} (T : 𝓢(Eucl d,ℂ) →L[ℂ] ℂ)
     (s : ℕ) (A M : ℝ) (hA : 0 < A) (hM : 0 ≤ M)
     (hT : ∀ (i : Fin d) (g : 𝓢(Eucl d,ℂ)) (r : ℕ) (U : ℝ),
       tsupport (g : Eucl d → ℂ) ⊆ outerCube d →
@@ -829,22 +792,34 @@ theorem analytic_cell_from_directional_bounds {d : ℕ} (T : 𝓢(Eucl d,ℂ) �
         M*A^r*(r.factorial : ℝ)*U)
     (hT₀ : ∀ (g : 𝓢(Eucl d,ℂ)) (U : ℝ), tsupport (g : Eucl d → ℂ) ⊆ outerCube d →
       0 ≤ U → (∀ k ≤ s, ∀ l ≤ s, SchwartzMap.seminorm ℂ k l g ≤ U) → ‖T g‖ ≤ M*U) :
+    let R := (d:ℝ)+1
+    let b := 10*((d:ℝ)+1)
+    let aπ := 1+2*Real.pi
+    let J := max 1 (((d:ℝ)+2)/(2*Real.pi))
+    let L := J * max 1 (A*Real.exp (b/A))
+    let t := s+2*d
+    let Z := ∑' j : KVec d, ∏ i, intWeight (j i)
+    let C := M * (R*(2*b)*aπ)^s * Real.exp (b*((s:ℝ)+1)/A)
+    let C' := C * (((t:ℝ)+s+1)^(s+t)*L^t)
     ∃ g : Eucl d → ℂ, Continuous g ∧ AnalyticOnNhd ℝ g (innerCube d) ∧
+      (∀ x ∈ innerCube d, ‖g x‖ ≤ C'*Z) ∧
       ∀ f : 𝓢(Eucl d,ℂ), tsupport (f : Eucl d → ℂ) ⊆ innerCube d →
         T f = ∫ x, g x*f x := by
   classical
-  obtain ⟨r,hr⟩ := (outerCube_compact d).isBounded.subset_closedBall (0:Eucl d)
-  let R := max 1 r
-  have hR : 1 ≤ R := le_max_left _ _
-  let b := 10*((d:ℝ)+1)
-  let aπ := 1+2*Real.pi
-  let J := max 1 (((d:ℝ)+2)/(2*Real.pi))
-  let L := J * max 1 (A*Real.exp (b/A))
-  let t := s+2*d
-  let C := M * (R*(2*b)*aπ)^s * Real.exp (b*((s:ℝ)+1)/A)
-  let C' := C * (((t:ℝ)+s+1)^(s+t)*L^t)
+  intro R b aπ J L t Z C C'
+  have hR : 1 ≤ R := by dsimp [R]; linarith [show (0:ℝ) ≤ d by positivity]
+  have hr (x : Eucl d) (hx : x ∈ outerCube d) : x ∈ Metric.closedBall (0:Eucl d) R := by
+    rw [Metric.mem_closedBall,dist_zero_right]
+    apply (sq_le_sq₀ (norm_nonneg _) (by dsimp [R]; positivity)).mp
+    rw [PiLp.norm_sq_eq_of_L2]
+    calc
+      _ ≤ ∑ _i : Fin d, (1:ℝ)^2 := Finset.sum_le_sum (fun i _ => by
+        apply pow_le_pow_left₀ (norm_nonneg _) _ _
+        rw [Real.norm_eq_abs,abs_le]
+        have hi := abs_le.mp (hx i)
+        constructor <;> linarith)
+      _ ≤ _ := by dsimp [R]; simp; nlinarith [show 0 ≤ (d:ℝ) by positivity]
   let A' := aπ*((2:ℝ)^(s+t)*L)
-  let Z := ∑' j : KVec d, ∏ i, intWeight (j i)
   have haπ : 1 ≤ aπ := by dsimp only [aπ]; linarith [Real.pi_pos]
   have hL : 1 ≤ L := one_le_mul_of_one_le_of_one_le (le_max_left _ _) (le_max_left _ _)
   have hA' : 0 < A' := by dsimp only [A']; positivity
@@ -875,9 +850,9 @@ theorem analytic_cell_from_directional_bounds {d : ℕ} (T : 𝓢(Eucl d,ℂ) �
           C' * A'^q * (q.factorial : ℝ) * ∏ i, intWeight (j i) :=
       cauchy_cell_moment_pointwise T q s R A M hR hA hM a (outerCube d) haS
         (fun x hx => (by
-          have he := hr (haS hx)
+          have he := hr x (haS hx)
           simp only [Metric.mem_closedBall,dist_zero_right] at he
-          exact he.trans (le_max_right _ _))) hD hT hT₀ j
+          exact he)) hD hT hT₀ j
     let f := fun j : KVec d => C' * A'^q * (q.factorial : ℝ) * ∏ i, intWeight (j i)
     have hf : Summable f := (TruthMines.Core.Analysis.summable_integerFourierWeight_prod (Fin d)).mul_left _
     have hq (k : ℕ) (hk : k ≤ q) (j : KVec d) :
@@ -898,8 +873,26 @@ theorem analytic_cell_from_directional_bounds {d : ℕ} (T : 𝓢(Eucl d,ℂ) �
     rw [tsum_mul_left]
     change (C'*A'^q*(q.factorial:ℝ))*Z = _
     ring
-  obtain ⟨g,hg,ha,_,hRepr⟩ := analytic_seed_of_moment_bounds T
+  obtain ⟨g,hg,ha,hJ,hRepr⟩ := analytic_seed_of_moment_bounds T
     (show 0 ≤ C'*Z by positivity) hA' hMom
-  exact ⟨g,hg,ha,hRepr⟩
+  refine ⟨g,hg,ha,fun x hx => ?_,hRepr⟩
+  simpa only [norm_iteratedFDeriv_zero,pow_zero,Nat.factorial_zero,Nat.cast_one,mul_one] using hJ 0 x hx
+
+
+/-- The qualitative local density is the same bounded analytic representative. -/
+theorem analytic_cell_from_directional_bounds {d : ℕ} (T : 𝓢(Eucl d,ℂ) →L[ℂ] ℂ)
+    (s : ℕ) (A M : ℝ) (hA : 0 < A) (hM : 0 ≤ M)
+    (hT : ∀ (i : Fin d) (g : 𝓢(Eucl d,ℂ)) (r : ℕ) (U : ℝ),
+      tsupport (g : Eucl d → ℂ) ⊆ outerCube d →
+      0 ≤ U → (∀ k ≤ s, ∀ l ≤ s, SchwartzMap.seminorm ℂ k l g ≤ U) →
+      ‖T (((fun f : 𝓢(Eucl d,ℂ) => ∂_{EuclideanSpace.single i (1:ℝ)} f)^[r]) g)‖ ≤
+        M*A^r*(r.factorial : ℝ)*U)
+    (hT₀ : ∀ (g : 𝓢(Eucl d,ℂ)) (U : ℝ), tsupport (g : Eucl d → ℂ) ⊆ outerCube d →
+      0 ≤ U → (∀ k ≤ s, ∀ l ≤ s, SchwartzMap.seminorm ℂ k l g ≤ U) → ‖T g‖ ≤ M*U) :
+    ∃ g : Eucl d → ℂ, Continuous g ∧ AnalyticOnNhd ℝ g (innerCube d) ∧
+      ∀ f : 𝓢(Eucl d,ℂ), tsupport (f : Eucl d → ℂ) ⊆ innerCube d →
+        T f = ∫ x, g x*f x := by
+  obtain ⟨g,hg,ha,_,hr⟩ := quantitative_density_from_directional_bounds T s A M hA hM hT hT₀
+  exact ⟨g,hg,ha,hr⟩
 
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.ActualAnalyticSeed
