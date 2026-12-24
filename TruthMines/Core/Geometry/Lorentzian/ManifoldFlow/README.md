@@ -66,3 +66,5 @@ the module reuses the chart/tangent derivative interfaces in this
 geometry layer. Complete rescalings, boundary-tangent vector fields
 on manifolds with boundary, and smooth time-dependent maximal
 flows are not asserted here.
+
+[CompactEscape.lean](CompactEscape.lean) proves the finite-time escape lemma (Lee 9.19): a phase cluster point at a finite proposed missing time would extend the native maximal flow, so each compact set is eventually escaped. This is used by the [global geodesic completeness section](../GeodesicFlow/README.md).
