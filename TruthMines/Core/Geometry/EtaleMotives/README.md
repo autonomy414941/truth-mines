@@ -1,0 +1,113 @@
+# Étale site, étale cohomology, and the Kummer exact sequence
+
+Maintainer-approved Core foundation track: `padic-hodge-and-motives`
+(Track 12, item 2 in [FOUNDATIONS.md](../../FOUNDATIONS.md)).
+
+## Scope
+
+This package establishes the first stage of Track 12.2 directly on Mathlib's
+`AlgebraicGeometry.Scheme`, `Scheme.smallEtaleTopology`, `StandardEtalePair`,
+`CategoryTheory.Sheaf.H`, and `groupCohomology` (unlike Core's universe-0 pointed
+site [`EtSite`](../../NumberTheory/Transcendence/Deep/Et/Site.lean) and root-extraction
+API [`EtRoot`](../../NumberTheory/Transcendence/Deep/Lisse/EtGalois.lean), this package
+works directly on Mathlib's universe-polymorphic `smallEtaleTopology` and
+`StandardEtalePair`, reusing `Polynomial.separable_X_pow_sub_C_unit` in the same way):
+
+- [EtaleSite.lean](EtaleSite.lean):
+  - `etalePrecoverage_le_fppfPrecoverage` and `etaleTopology_le_fppfTopology`
+    (the big étale precoverage/topology is coarser than, i.e. contained in, fppf;
+    Tag 021L), and the `Scheme.etaleTopology.Subcanonical` instance.
+  - Terminal object `terminalEtale X` (`isTerminalEtale X`), covering criterion
+    `ofArrows_singleton_mem_smallEtaleTopology`, and continuity of the forgetful
+    functor `Scheme.Etale.forget X` (`isContinuous_etaleForget`).
+  - Abbreviation `etaleH X F q : Type u := CategoryTheory.Sheaf.H F q` for
+    degree-`q` étale sheaf cohomology of an abelian sheaf `F` on
+    `X.smallEtaleTopology` (via `IsGrothendieckAbelian`).
+- [KummerSheaf.lean](KummerSheaf.lean):
+  - Multiplicative group sheaf `gmSheaf X` (`U ↦ Γ(U, 𝒪_U)ˣ`, written
+    additively), shown to be an étale sheaf via representability by
+    `Spec (ULift ℤ)[T;T⁻¹]` and subcanonicity of `Scheme.etaleTopology`.
+  - The `n`-th power endomorphism `gmPowHom X n` and the sheaf of `n`-th roots
+    of unity `muSheaf X n` (`U ↦ rootsOfUnity n Γ(U, 𝒪_U)`), proved to be its
+    categorical kernel (`isLimitMuSheaf`).
+  - Standard étale Kummer covers `kummerStandardEtalePair` for
+    `Spec R[T]/(T^n - u) ⟶ Spec R` when `IsUnit (n : R)` and `0 < n`, proved
+    étale (`etale_spec_kummerStandardEtalePair`) and surjective
+    (`surjective_spec_kummerStandardEtalePair`).
+  - For any scheme `X : Scheme.{u}` and `n : ℕ` with `IsUnit (n : Γ(X, ⊤))`,
+    local surjectivity (`isLocallySurjective_gmPowHom`), epimorphism
+    (`epi_gmPowHom`), and short exactness (`kummerShortComplex_shortExact`) of
+    `0 → μ_n → 𝔾_m → 𝔾_m → 0` on `X.smallEtaleTopology` (note that for
+    `n = 0`, `IsUnit (0 : Γ(X, ⊤))` implies `X` is empty, where the empty cover
+    suffices).
+  - Resulting Kummer long exact sequence (`kummerLongSequence_exact`) and
+    low-degree exactness statements (`kummerConnecting`,
+    `kummerConnecting_eq_zero_iff`, `kummer_exact_at_H1_mu`,
+    `kummer_exact_at_H1_gm`).
+- [FieldCohomology.lean](FieldCohomology.lean):
+  - Acyclicity of separably closed fields
+    (`globalSections_surjective_of_epi_isSepClosed`,
+    `subsingleton_etaleH_succ_of_isSepClosed`): for any `[Field Ω] [IsSepClosed Ω]`,
+    `q : ℕ`, and étale abelian sheaf `F` on `Spec Ω`,
+    `H^{q+1}_ét(Spec Ω, F) = 0`.
+  - Finite Galois refinement of étale covers of `Spec k`
+    (`etaleCover_exists_galois_mem`), the tensor-product isomorphism
+    `galoisTensorEquivPi : (L ⊗[k] L) ≃ₐ[L] (Gal(L/k) → L)` (specializing Core's
+    [`TensorNorm.splitEquiv`](../../NumberTheory/Automorphic/Global/CyclicBaseChange/TensorNorm.lean)),
+    and Galois descent
+    (`galois_descent_existsUnique`, `galois_descent_invariant`,
+    `galois_descent_iff`).
+  - Hilbert's Theorem 90 for étale cohomology
+    (`subsingleton_etaleH1_gm_spec_field`): for every field `k : Type u`,
+    `H¹_ét(Spec k, 𝔾_m) = 0`.
+  - Kummer isomorphism over a field (`kummerFieldEquiv`, evaluated via
+    `kummerFieldEquiv_apply_mk`): for any field `k : Type u` and `n : ℕ` with
+    `(n : k) ≠ 0`,
+    `kˣ ⧸ (kˣ)^n ≃* Multiplicative (etaleH (Spec (.of k)) (muSheaf (Spec (.of k)) n) 1)`.
+  - Non-vacuous witness `nontrivial_etaleH1_mu_two_rat`
+    (`H¹_ét(Spec ℚ, μ₂)` is nontrivial, witnessed by `-1`) and vanishing witness
+    `subsingleton_etaleH1_mu_of_isSepClosed` (`H¹_ét(Spec Ω, μ_n) = 0` for all
+    `n : ℕ`).
+- [TateModuleBridge.lean](TateModuleBridge.lean) (Core integration with Track 12.1
+  [PadicHodge/TateGenerator.lean](../../NumberTheory/PadicHodge/TateGenerator.lean)):
+  - Power transition morphisms `muPowTransition X m d : muSheaf X (m * d) ⟶ muSheaf X m`
+    and the `p`-adic Tate module of global sections
+    `muTateGlobal X p` (defined over `terminalEtale X`; each factor agrees with
+    `etaleH X (muSheaf X (p ^ n)) 0` via Mathlib's `Sheaf.H.equiv₀`).
+  - Canonical isomorphism `tiltRootsEquivMuTateGlobal`: for any `p`-adically
+    complete commutative ring `R : Type u` with `¬IsUnit (p : R)`,
+    `Additive (unitsUntilt R p).ker ≃+ muTateGlobal (Spec (.of R)) p`.
+  - Compatibility with Tate generators
+    (`isPrimitiveRoot_tiltRootsEquivMuTateGlobal`), generic-fiber pushforward
+    connecting to `kummerShortComplex_shortExact` and `kummerConnecting`
+    (`exists_compatible_primitive_mu_sections_genericFiber`), and concrete
+    `ℂ_[p]` instantiation (`exists_compatible_primitive_mu_sections_padicComplex`);
+    over algebraically closed `C`, short exactness and `kummerConnecting = 0` hold
+    automatically, so `tiltRootsEquivMuTateGlobal` is the main bridge theorem.
+
+## Finite étale Galois theory
+
+The second stage of this package is documented in
+[FieldGalois.md](FieldGalois.md). It proves the finite étale Galois
+equivalence over arbitrary fields, identifies actual scheme geometric
+points with the Galois fibre and the native étale point, and identifies
+the affine étale site and abelian sheaves on it with those on the finite
+continuous Galois set site equipped with jointly surjective covers.
+The finite Galois refinements and automorphisms from FieldCohomology are
+compatible with this geometric fibre.
+
+## What is not yet included
+
+Later Track 12.2 PRs will build `ℤ_ℓ` / `ℚ_ℓ` coefficients (complementing
+Mathlib's pro-étale `AlgebraicGeometry.Scheme.EllAdicCohomology`), proper and
+smooth base change, Poincaré duality for smooth projective varieties, and the
+`ℓ`-adic cycle-class map.
+
+## References
+
+- J. S. Milne, *Étale Cohomology*, Ch. II, §1, §2 (II.2.18), and Ch. III, §§1, 4 (Prop. 4.9).
+- The Stacks Project:
+  - Tag 021L (Section 34.7), Tag 023Q (Lemma 35.13.7), Tag 03O4 (Remark 59.15.9),
+    Tag 03PH (Lemma 59.27.2), Tag 03PI (Definition 59.27.3).
+  - Tag 03PK (Section 59.28), Tag 03PL (Lemma 59.28.1).
+  - Tag 03QU (Lemma 59.59.2), Tag 03QV (Example 59.59.3).
