@@ -29,7 +29,10 @@ local notation "I₀" => 𝓘(ℝ,E)
 variable {G : LorentzianMetric 𝓘(ℝ,E) M} {p : M}
 variable (N : NormalChartAt G p) (T : TimeOrientation G)
 
-private theorem piece_chart_data {r q : M} (c : SmoothCurvePiece I₀ r q)
+/-- The actual coordinate logarithm of a smooth piece staying in a normal
+chart is smooth, lies in its tangent domain, and transports its derivative
+back to the native curve velocity. -/
+theorem piece_chart_data {r q : M} (c : SmoothCurvePiece I₀ r q)
     (into : MapsTo c.curve (Icc c.start c.finish) N.exp.target) :
     let x := (N.exp.symm : M → E) ∘ c.curve
     ∀ t ∈ Icc c.start c.finish, ContDiffAt ℝ ∞ x t ∧ x t ∈ N.exp.source ∧
