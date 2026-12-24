@@ -398,46 +398,4 @@ theorem finite_regularElliptic_classes {W : Type*} [Zero W] [TopologicalSpace W]
   exact (Quotient.sound ((cyclicTwistedSetoid_iff σ n a _).2 ⟨u,rfl⟩)).symm
 end
 
-section
-open NumberField Set Matrix _root_.MeasureTheory
-open scoped Classical
-open TruthMines.Core.NumberTheory.Arith
-open TruthMines.Core.NumberTheory.Automorphic
-open TruthMines.Core.NumberTheory.Automorphic.Global
-open TruthMines.Core.NumberTheory.Automorphic.Shintani
-open TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.AdelicPoisson
-open TruthMines.Core.MeasureTheory.InverseCoset
-
-/-- Compactness of the actual norm-one idele class quotient, the rank-one
-case of regular-elliptic compactness. -/
-theorem compactSpace_normOneAutomorphicQuotient_rankOne (K : Type*) [Field K] [NumberField K] :
-    CompactSpace (normOneAutomorphicQuotient 1 K) := by
-  let σ : Gal(K/K) := 1
-  have hσ : Subgroup.zpowers σ = ⊤ := by
-    apply top_unique
-    intro x _
-    have hx : x = 1 := by
-      ext y
-      simpa using x.commutes y
-    rw [hx]
-    exact Subgroup.one_mem _
-  let a : Matrix.GeneralLinearGroup (Fin 1) K := 1
-  have ha : regularEllipticNorm σ 1 hσ a := by
-    unfold regularEllipticNorm
-    apply Polynomial.irreducible_of_degree_eq_one
-    simp [Matrix.charpoly_degree_eq_dim]
-  obtain ⟨L,hL,hcover⟩ := regularElliptic_normOne_support_compact σ 1 hσ
-    (by decide) (isCompact_singleton (x:= (1 : normOneGL 1 K)))
-  have he : L = univ := Set.eq_univ_of_forall fun q => by
-    obtain ⟨g,rfl⟩ := inverseCoset_surj (MonoidHom.range (rationalNormOneGL 1 K)) q
-    apply hcover a ha g
-    have hg : galNormOne σ 1 g = g := by
-      apply Subtype.ext
-      change adelicGalois 1 σ g.val = g.val
-      rw [show σ = 1 from rfl,map_one,MulAut.one_apply]
-    simp [a,hg]
-  exact ⟨he ▸ hL⟩
-
-end
-
 end TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange

@@ -840,9 +840,7 @@ Fourier theory:
   `integral_regularEllipticKernel_ambient_compact` expresses the
   integral of the genuine diagonal kernel as the sum of those
   ambient orbital integrals times their actual rational covolumes,
-  using arbitrary compatible Haar normalizations. Its rank-one
-  compactness consequence `compactSpace_normOneAutomorphicQuotient_rankOne`
-  gives compactness of the actual norm-one idele class quotient.
+  using arbitrary compatible Haar normalizations.
   This is the regular-elliptic geometric term for compact continuous
   tests on the norm-one group, not the singular/general central-
   character trace formula, spectral trace identity or automorphic
