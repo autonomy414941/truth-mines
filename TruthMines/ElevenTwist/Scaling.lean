@@ -43,17 +43,14 @@ private theorem acts {A : Sq 6} (e : rootᵀ * A * root = (5 : ℤ) • A) :
   · rw [five]
   · rw [D,form_transformed,e,form_scale,Int.cast_ofNat]
 
-theorem trace_twists : Twists (form ℚ initial) (form ℚ target) D C B 5 := by
-  have h : RM (form ℚ initial) D 5 := by
-    apply acts
-    apply Entries.ext
-    rw [Entries.product_eval,Entries.product_eval]
-    decide +kernel
-  have k : RM (form ℚ target) D 5 := by
-    apply acts
-    apply Entries.ext
-    rw [Entries.product_eval,Entries.product_eval]
-    decide +kernel
+theorem twists_of_equations {a b : Sq 6}
+    (ha : rootᵀ * a * root = (5 : ℤ) • a)
+    (hb' : rootᵀ * b * root = (5 : ℤ) • b)
+    (l : downᵀ * b = (11 : ℤ) • a) (r : b * down = (11 : ℤ) • a)
+    (l' : upᵀ * a = (1 : ℤ) • b) (r' : a * up = (1 : ℤ) • b) :
+    Twists (form ℚ a) (form ℚ b) D C B 5 := by
+  have h := acts ha
+  have k := acts hb'
   have hc (z : Six) : C z = (4/11 : ℚ) • z + (-1/11 : ℚ) • D z := by
     rw [C,LinearMap.smul_apply,down,action_expansion,D,smul_add,smul_smul,smul_smul]
     norm_num
@@ -61,29 +58,13 @@ theorem trace_twists : Twists (form ℚ initial) (form ℚ target) D C B 5 := by
     rw [B,up,action_expansion,D]
     norm_num
   refine ⟨⟨h,k,⟨_,_,hc⟩,?_⟩,⟨k,h,⟨_,_,hb⟩,?_⟩,?_,?_,⟨_,_,hc,?_⟩,⟨_,_,hb,?_⟩⟩
-  · have l : downᵀ * target = (11 : ℤ) • initial := by
-      apply Entries.ext
-      rw [Entries.product_eval]
-      decide +kernel
-    have r : target * down = (11 : ℤ) • initial := by
-      apply Entries.ext
-      rw [Entries.product_eval]
-      decide +kernel
-    intro z
+  · intro z
     rw [C,LinearMap.smul_apply,← QuadraticMap.polarBilin_apply_apply,map_smul,
       LinearMap.smul_apply,QuadraticMap.polarBilin_apply_apply,matrix_polar l r,smul_eq_mul]
     push_cast
     ring
-  · have l : upᵀ * initial = (1 : ℤ) • target := by
-      apply Entries.ext
-      rw [Entries.product_eval]
-      decide +kernel
-    have r : initial * up = (1 : ℤ) • target := by
-      apply Entries.ext
-      rw [Entries.product_eval]
-      decide +kernel
-    intro z
-    rw [B,matrix_polar l r,Int.cast_one,mul_one]
+  · intro z
+    rw [B,matrix_polar l' r',Int.cast_one,mul_one]
   · intro z
     rw [hb,hc,map_add,map_smul,map_smul,five]
     module
@@ -97,23 +78,30 @@ theorem trace_twists : Twists (form ℚ initial) (form ℚ target) D C B 5 := by
     norm_num at ht ⊢
     nlinarith
 
-theorem initial_basis : Nonempty (SignatureBasis (form ℚ initial)) := by
-  obtain ⟨e⟩ := diagonalize ℚ
+theorem trace_twists : Twists (form ℚ initial) (form ℚ target) D C B 5 := by
+  apply twists_of_equations <;> apply Entries.ext <;>
+    simp only [Entries.product_eval] <;> decide +kernel
+
+theorem signature_of_normal {a : Sq 6} {m n : ℤ}
+    (hm : 0 < m) (hn : n < 0)
+    (he : Nonempty ((form ℚ (normal m n)).IsometryEquiv (form ℚ a))) :
+    Nonempty (SignatureBasis (form ℚ a)) := by
+  obtain ⟨e⟩ := he
   let b := (Pi.basisFun ℚ (Fin 6)).map e.toLinearEquiv
-  have hb (i : Fin 6) : form ℚ initial (b i) =
-      (![1,1,-2,-418,-55,-1] : Fin 6 → ℚ) i := by
-    change form ℚ initial (e (Pi.basisFun ℚ (Fin 6) i)) = _
+  have hb (i : Fin 6) : form ℚ a (b i) =
+      (![1,1,-2,-(m : ℚ),(n : ℚ),-1] : Fin 6 → ℚ) i := by
+    change form ℚ a (e (Pi.basisFun ℚ (Fin 6) i)) = _
     rw [e.map_app,normal,form_diagonal]
     fin_cases i <;> norm_num [Pi.basisFun_apply,Pi.single_apply,Fin.sum_univ_succ]
   refine ⟨⟨b,hb 0,hb 1,?_,?_⟩⟩
   · intro i hi hj
     rw [hb]
-    fin_cases i <;> norm_num at *
+    fin_cases i <;> norm_num at * <;> assumption
   · intro i j h
     let c := Pi.basisFun ℚ (Fin 6)
     rw [QuadraticMap.polarBilin_apply_apply,QuadraticMap.polar]
-    change form ℚ initial (e (c i) + e (c j)) - form ℚ initial (e (c i)) -
-      form ℚ initial (e (c j)) = 0
+    change form ℚ a (e (c i) + e (c j)) - form ℚ a (e (c i)) -
+      form ℚ a (e (c j)) = 0
     rw [← map_add,e.map_app,e.map_app,e.map_app,normal,form_diagonal,form_diagonal,
       form_diagonal,← Finset.sum_sub_distrib,← Finset.sum_sub_distrib]
     apply Finset.sum_eq_zero
@@ -122,6 +110,9 @@ theorem initial_basis : Nonempty (SignatureBasis (form ℚ initial)) := by
     · subst k
       simp [c,h]
     · simp [c,Pi.single_apply,he]
+
+theorem initial_basis : Nonempty (SignatureBasis (form ℚ initial)) :=
+  signature_of_normal (by norm_num) (by norm_num) (diagonalize ℚ)
 
 end
 
