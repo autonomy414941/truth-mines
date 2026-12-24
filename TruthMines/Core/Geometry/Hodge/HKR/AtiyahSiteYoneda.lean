@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Core.Geometry.Hodge.HKR.AtiyahSiteBarCocycle
-public import TruthMines.Core.Geometry.Hodge.HKR.AtiyahBarYoneda
+public import TruthMines.Core.Geometry.Hodge.HKR.AtiyahSignedBarNormalization
 public import TruthMines.Core.Geometry.Hodge.HKR.EnvelopeCoefficientDescent
 
 /-! # Yoneda powers and one global projective resolution -/
@@ -112,8 +112,5 @@ theorem siteUncontractedPower_onResolution (P : GlobalHKR.siteEnvelopeResolution
     rw [ih]
     exact extMk_postcomp_shortExact P (siteCoefficientSequence_shortExact f (siteOrderedForms f n))
       _ (hc n) a (hc (n+1)) b hb hd
-
--- The first two shifted mapping-cone signs use the native cochain convention.
-example : jetSign 1 = -1 ∧ jetSign 2 = -1 := by decide
 
 end TruthMines.Core.Geometry.Hodge.Hochschild.Atiyah

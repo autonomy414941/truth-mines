@@ -1,11 +1,12 @@
 module
 
+public import TruthMines.Core.Geometry.Hodge.HKR.AtiyahCanonicalFirstPower
 public import TruthMines.Core.Geometry.Hodge.HKR.AtiyahExactTransport
 public import TruthMines.Core.Geometry.Hodge.HKR.AtiyahPowerOnResolution
 public import TruthMines.Core.Geometry.Hodge.HKR.AtiyahProjectionOnResolution
 public import TruthMines.Core.Geometry.Hodge.HKR.AtiyahResolvedComparison
 
-/-! # The global Atiyah exponential and cohomological HKR
+/-! # Global normalized Atiyah powers under geometric HKR
 Normalize by the exterior factorial exactly once. The sign is the one
 induced by the connecting triangle and the change from homological to
 negative cohomological degrees, not a postulated normalization of Ext.
@@ -106,7 +107,7 @@ intrinsic modules on the geometric fiber square. -/
 theorem squareOrderedJetPower_hkr [IsSeparated f] (R : CommRingCat.{u}) (eS : Spec R ≅ S) (n : ℕ) :
     geometricDiagonalExtToDerivedExterior f R eS (ordinaryForms f n) n
       ((squareOrderedJetPower f n).comp (Ext.mk₀ (squareJetExteriorNormalization f n)) (add_zero n)) =
-      jetSign n • derivedExteriorProjection f n := by
-  rw [squareOrderedJetPower_normalization, geometricNormalizedPower_hkr]
+      ((-1 : ℤˣ) ^ (n*(n+1)/2)) • derivedExteriorProjection f n := by
+  rw [squareOrderedJetPower_normalization, geometricNormalizedPower_hkr, jetSign_closed]
 
 end TruthMines.Core.Geometry.Hodge.Hochschild.Atiyah

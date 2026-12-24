@@ -44,24 +44,6 @@ theorem extendMap_exteriorCoordinate {K : ChainComplex X.Modules ℕ}
   rw [HomologicalComplex.extendMap_f v ComplexShape.embeddingDownNat (i := n) (i' := -(n : ℤ)) rfl]
   simp only [ordinaryExteriorCoordinate, Iso.trans_hom, Category.assoc, Iso.inv_hom_id_assoc]
 
-/-- The component assertion is an actual cocycle equation, not just an
-agreement of induced maps on cohomology sheaves. -/
-theorem exteriorProjectionCocycle_precomp {K : ChainComplex X.Modules ℕ}
-    (v : K ⟶ ordinarySignedExterior f) (n : ℕ) :
-    ∃ hclosed, (exteriorProjectionCocycle f n).precomp (extendMap v ComplexShape.embeddingDownNat) =
-      Cocycle.toSingleMk
-        ((K.extendXIso ComplexShape.embeddingDownNat (i := n) (i' := -(n : ℤ)) rfl).hom ≫ v.f n ≫
-          (ordinarySignedExteriorTermIso f n).hom) (neg_add_cancel (n : ℤ)) (-(n : ℤ)-1) (by omega) hclosed := by
-  let g := extendMap v ComplexShape.embeddingDownNat
-  let z := (ordinaryExteriorCoordinate f n).hom
-  have hz : (ordinaryExteriorCochain f).d (-(n : ℤ)-1) (-(n : ℤ)) ≫ z = 0 := by
-    rw [ordinaryExteriorCochain_d, zero_comp]
-  have h := Cocycle.toSingleMk_precomp z (neg_add_cancel (n : ℤ)) (-(n : ℤ)-1) (by omega) hz g
-  have he := extendMap_exteriorCoordinate f v n
-  unfold g z at h
-  simp only [he] at h
-  exact ⟨_,h.symm⟩
-
 variable [Fact (IsField (baseGlobalSections S))] [CharZero (baseGlobalSections S)]
 
 /-- The actual comparison map from the global resolution used in geometric

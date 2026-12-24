@@ -66,9 +66,7 @@ def chartFactorial (n : ℕ) (U : X.AffineZariskiSite) :
     (siteFormsPresheaf f n).obj (op U) ⟶ (siteFormsPresheaf f n).obj (op U) :=
   letI : Field (baseGlobalSections S) := hfield.out.toField
   letI := siteGroundAlgebra f U
-  ModuleCat.ofHom ((algebraMap (baseGlobalSections S) (affineSectionRing U)
-    ((n.factorial : baseGlobalSections S)⁻¹)) •
-    (LinearMap.id : siteForms f n U →ₗ[affineSectionRing U] siteForms f n U))
+  inverseFactorialForms (barChartAlgebra f U) n
 
 /-- Global multiplication by the inverse factorial from the base field. -/
 def siteInverseFactorial (n : ℕ) : siteFormsPresheaf f n ⟶ siteFormsPresheaf f n :=
@@ -147,23 +145,5 @@ theorem siteNormalizedPower_onResolution (P : GlobalHKR.siteEnvelopeResolution f
   unfold siteNormalizedPower
   rw [hp, ProjectiveResolution.extMk_comp_mk₀]
   congr 1
-
-/-- On a smooth scheme over an affine characteristic-zero field, *one*
-global projective resolution simultaneously computes all normalized powers
-and gives the quasi-isomorphism with the genuine exterior sheaves. Neither a
-choice of local extensions nor the existence of any comparison is assumed. -/
-theorem exists_globalAtiyahComparison [IsAffine S] [Smooth f] :
-    ∃ (P : GlobalHKR.siteEnvelopeResolution f) (c : P.complex ⟶ diagramBarComplex (siteChartDiagram f)),
-      Nonempty (Homotopy (c ≫ diagramBarEpsilon (siteChartDiagram f)) P.π) ∧
-      QuasiIso (((ordinaryModuleSheafification X).mapHomologicalComplex (ComplexShape.down ℕ)).map
-        ((GlobalHKR.extendSiteDiagonal f).map c ≫ (siteScalarBarChainIso f).hom) ≫
-        ordinarySignedBarHKR f) ∧
-      ∀ n : ℕ, ∃ hclosed : P.complex.d (n+1) n ≫ (jetSign n • (c.f n ≫ siteNormalizedBarForm f n)) = 0,
-        siteNormalizedPower f n =
-          P.extMk (jetSign n • (c.f n ≫ siteNormalizedBarForm f n)) (n+1) rfl hclosed := by
-  have := GlobalHKR.modulePresheaf_enoughProjectives (siteTensorEnvelope f ⋙ forget₂ CommRingCat RingCat)
-  let P := ProjectiveResolution.of (diagramBimoduleAugmented (siteChartDiagram f)).right
-  obtain ⟨c, ⟨h⟩, hq⟩ := GlobalHKR.projectiveResolutionToOrdinaryExterior f P
-  exact ⟨P, c, ⟨h⟩, hq, siteNormalizedPower_onResolution f P c h⟩
 
 end TruthMines.Core.Geometry.Hodge.Hochschild.Atiyah

@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.Geometry.Hodge.HKR.AtiyahYonedaPowers
+public import TruthMines.Core.Geometry.Hodge.HKR.AtiyahAffineOrderedTensor
 
 /-! # Uncontracted bar representatives for the geometric Yoneda powers
 The calculation is on a genuine resolution over the enveloping algebra;
@@ -74,43 +74,6 @@ theorem barTensorCochain_bordered {n : ℕ} (l r : A) (y : Fin n → A) :
   change (Algebra.TensorProduct.lmul' k (S := A)).kerSquareLift
     (Ideal.Quotient.mk _ (l ⊗ₜ[k] r)) = l*r
   rw [AlgHom.kerSquareLift_mk, Algebra.TensorProduct.lmul'_apply_tmul]
-
-set_option backward.isDefEq.respectTransparency false in
-/-- The entire enveloping-module bar boundary lifts through the conormal
-arrow of the next coefficient jet extension, without exterior projection. -/
-theorem barToJetTensor_d (n : ℕ) :
-    (barComplex A).d (n+1) n ≫ barToJetTensor A n =
-      barTensorCochain A (n+1) ≫
-        (ModuleCat.restrictScalars (multiplication k A)).map
-          (ModuleCat.ofHom (prependTensor A n).symm.toLinearMap) ≫
-        coefficientConormal A (ModuleCat.of A (cotangentTensor A n)) := by
-  apply bar_bordered_ext
-  intro y
-  have hp : (prependTensor A n).symm (tensorDifferentials A y) =
-      KaehlerDifferential.D k A (y 0) ⊗ₜ[A] tensorDifferentials A (fun j => y j.succ) := by
-    apply (prependTensor A n).injective
-    rw [LinearEquiv.apply_symm_apply]
-    unfold tensorDifferentials
-    rw [prependTensor_tprod]
-    congr 1
-    funext i
-    exact Fin.cases rfl (fun _ => rfl) i
-  have hb := barTensorCochain_bordered A 1 1 y
-  simp only [one_mul, one_smul] at hb
-  change barToJetTensor A n ((barComplex A).d (n+1) n (bordered A (n+1) 1 1 y)) =
-    (rightConormal A).rTensor (cotangentTensor A n) ((prependTensor A n).symm
-      (show cotangentTensor A (n+1) from barTensorCochain A (n+1) (bordered A (n+1) 1 1 y)))
-  rw [barToJetTensor_boundary, hb, hp, LinearMap.rTensor_tmul]
-  rfl
-
-set_option backward.isDefEq.respectTransparency false in
-/-- Each uncontracted right-jet word is a cocycle, before applying
-any map to exterior forms. -/
-theorem barTensorCochain_closed (n : ℕ) :
-    (barComplex A).d (n+1) n ≫ barTensorCochain A n = 0 := by
-  unfold barTensorCochain
-  rw [← Category.assoc, barToJetTensor_d, Category.assoc, Category.assoc,
-    coefficientConormal_reduction, Limits.comp_zero, Limits.comp_zero]
 
 set_option backward.isDefEq.respectTransparency false in
 /-- Exterior projection of the tensor-jet cochain equals the adjoint of
