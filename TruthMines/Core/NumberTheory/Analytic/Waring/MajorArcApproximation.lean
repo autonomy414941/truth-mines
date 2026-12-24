@@ -106,7 +106,7 @@ private theorem sum_periodic_zero_prefix {q : ℕ} (c : ℕ → ℂ)
   intro n _
   rw [show M / q * q + n + 1 = M / q * q + (n + 1) by omega, hshift]
 
-private theorem norm_complete_mean_le_one (k : ℕ) {q : ℕ} (hq : 0 < q) (a : ℤ) :
+theorem norm_complete_mean_le_one (k : ℕ) {q : ℕ} (hq : 0 < q) (a : ℤ) :
     ‖waringCompleteSum k q a / (q : ℂ)‖ ≤ 1 := by
   rw [norm_div, Complex.norm_natCast, div_le_one (by exact_mod_cast hq)]
   exact norm_waringCompleteSum_le _ _ _

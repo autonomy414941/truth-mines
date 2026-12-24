@@ -1,4 +1,5 @@
 import TruthMines.DegreeTwoIndexTwoManin.TailTruncation
+import TruthMines.Core.NumberTheory.Sieve.DivisorSubpower
 
 /-!
 # 3D Congruence-Lattice Volume Approximation, Cusp Removal, and Adelic Sieve Completion
@@ -3967,7 +3968,7 @@ private lemma wGH_nonneg (d : ℤ) (p : ℕ × ℕ) : 0 ≤ wGH d p := by
 
 private lemma summable_wGH {d : ℤ} (hd : d ≠ 0) : Summable (wGH d) := by
   obtain ⟨C_div, hCdiv_ge1, hdiv_bd⟩ :=
-    card_divisors_le_rpow (by norm_num : (0 : ℝ) < 1 / 32)
+    TruthMines.Core.NumberTheory.Sieve.card_divisors_le_rpow (by norm_num : (0 : ℝ) < 1 / 32)
   have hM_sum := (summable_rpow_completedKDensity hd).mul_left C_div
   set C_ub : ℝ := ∑' M : ℕ, C_div * ((M : ℝ) ^ ((29 : ℝ) / 32) * completedKDensity d M)
   refine summable_of_sum_le (c := C_ub) (wGH_nonneg d) fun u => ?_

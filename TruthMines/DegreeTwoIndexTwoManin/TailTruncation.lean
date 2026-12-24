@@ -73,11 +73,6 @@ lemma moebius_sum_divisors_eq {n : ℕ} (_hn : 1 ≤ n) :
   push_cast at hcast
   simpa using hcast
 
-/-- The shared classical subpower divisor estimate, with the original interface. -/
-lemma card_divisors_le_rpow {ε : ℝ} (hε : 0 < ε) :
-    ∃ C : ℝ, 1 ≤ C ∧ ∀ n : ℕ, 1 ≤ n → (#(n.divisors) : ℝ) ≤ C * (n : ℝ) ^ ε :=
-  TruthMines.Core.NumberTheory.Sieve.card_divisors_le_rpow hε
-
 /-- Exponents `θ = 5/8 + 1/9600`, `α = (1 + 2θ)/3 = 3/4 + 1/14400`, `β = 2θ = 5/4 + 1/4800`
 used in the unified geometric-mean height bound. -/
 def coneExpAlpha : ℝ := 10801 / 14400
@@ -1912,7 +1907,7 @@ private lemma exists_outerFiberIndex_weight_bound :
           (1 / ((idx.2.2.1 : ℝ) ^ coneExpAlpha *
             ((max idx.2.2.1 idx.2.2.2.natAbs : ℕ) : ℝ) ^ coneExpBeta))) ≤ C := by
   obtain ⟨C₂, hC₂_ge1, hC₂⟩ := exists_sum_2d_cone_weight_bound
-  obtain ⟨C_u, hCu_ge1, hCu⟩ := card_divisors_le_rpow (ε := (1 : ℝ) / 360) (by norm_num)
+  obtain ⟨C_u, hCu_ge1, hCu⟩ := TruthMines.Core.NumberTheory.Sieve.card_divisors_le_rpow (ε := (1 : ℝ) / 360) (by norm_num)
   set q : ℝ := 14683 / 14400
   have hq_gt1 : 1 < q := by dsimp [q]; norm_num
   have hsum_l : Summable fun l : ℕ => ((l : ℝ) ^ q)⁻¹ :=
@@ -2016,7 +2011,7 @@ lemma tail_G_bound {d : ℤ} (hd : ¬ IsSquare d) :
         C * B ^ ((3 : ℝ) / 2 - 1 / 800) := by
   have hd_ne : d ≠ 0 := ne_zero_of_not_isSquare hd
   obtain ⟨C_out, hCout_ge1, hCout⟩ := exists_outerFiberIndex_weight_bound
-  obtain ⟨C_q, hCq_ge1, hCq⟩ := card_divisors_le_rpow (ε := (1 : ℝ) / 38400) (by norm_num)
+  obtain ⟨C_q, hCq_ge1, hCq⟩ := TruthMines.Core.NumberTheory.Sieve.card_divisors_le_rpow (ε := (1 : ℝ) / 38400) (by norm_num)
   set K_d : ℝ := ((1 + d.natAbs : ℕ) : ℝ) ^ 2
   have hKd_pos : 0 < K_d := by dsimp [K_d]; positivity
   set C_G : ℝ := 4 * ((d.natAbs ^ 2 : ℕ) : ℝ) * C_q * (K_d ^ ((1 : ℝ) / 38400)) * C_out
@@ -2301,7 +2296,7 @@ lemma tail_h_bound {d : ℤ} (hd : ¬ IsSquare d) :
         C * B ^ ((3 : ℝ) / 2 - 1 / 800) := by
   have hd_ne : d ≠ 0 := ne_zero_of_not_isSquare hd
   obtain ⟨C_out, hCout_ge1, hCout⟩ := exists_outerFiberIndex_weight_bound
-  obtain ⟨C_q, hCq_ge1, hCq⟩ := card_divisors_le_rpow (ε := (1 : ℝ) / 76800) (by norm_num)
+  obtain ⟨C_q, hCq_ge1, hCq⟩ := TruthMines.Core.NumberTheory.Sieve.card_divisors_le_rpow (ε := (1 : ℝ) / 76800) (by norm_num)
   set K_d : ℝ := ((1 + d.natAbs : ℕ) : ℝ) ^ 2
   have hKd_pos : 0 < K_d := by dsimp [K_d]; positivity
   set C_h : ℝ := 4 * ((d.natAbs ^ 2 : ℕ) : ℝ) * (C_q ^ 2) * (K_d ^ ((1 : ℝ) / 38400)) * C_out

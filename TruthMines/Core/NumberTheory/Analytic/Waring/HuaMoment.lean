@@ -29,7 +29,7 @@ def waringTupleValue {m N : ℕ} (k : ℕ) (x : Fin m → Fin N) : ℤ :=
     (𝐞 (α * (((n.val : ℝ) + 1) ^ k)) : ℂ)) from funext (waringExpSum_eq k N)]
   fun_prop
 
-private theorem waringExpSum_pow_eq (k N m : ℕ) (α : ℝ) :
+theorem waringExpSum_pow_eq (k N m : ℕ) (α : ℝ) :
     waringExpSum k N α ^ m =
       ∑ x : Fin m → Fin N, (𝐞 (α * (waringTupleValue k x : ℝ)) : ℂ) := by
   rw [waringExpSum_eq, Fintype.sum_pow]

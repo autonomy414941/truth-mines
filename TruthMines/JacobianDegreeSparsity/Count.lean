@@ -1,5 +1,5 @@
 import TruthMines.JacobianDegreeSparsity.Size
-import TruthMines.DegreeTwoIndexTwoManin.TailTruncation
+import TruthMines.Core.NumberTheory.Sieve.DivisorSubpower
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
@@ -17,7 +17,7 @@ theorem count_bound {ε : ℝ} (hε : 0 < ε) :
     ∃ C : ℝ, 0 < C ∧ ∀ N : ℕ, 0 < N →
       ((cover N).card : ℝ) ≤ C * (N : ℝ) ^ ((1 : ℝ)/2 + ε) := by
   obtain ⟨A,hA,hd⟩ :=
-    DegreeTwoIndexTwoManin.card_divisors_le_rpow (ε := ε/3) (by positivity)
+    TruthMines.Core.NumberTheory.Sieve.card_divisors_le_rpow (ε := ε/3) (by positivity)
   have ha : 0 < A := by linarith
   refine ⟨4*A^3,by positivity,fun N hN => ?_⟩
   have hv : 0 < (N : ℝ) := by exact_mod_cast hN
