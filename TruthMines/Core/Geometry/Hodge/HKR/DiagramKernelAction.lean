@@ -44,7 +44,7 @@ private lemma chartDiagonal_inv (M N : PresheafOfModulesOfCommRing.{u} R) (U : C
     (n : N.obj U) (m : M.obj U) :
     (chartDiagonal l r μ hl hr M N U).inv (n ⊗ₜ[R.obj U] m) =
       insertUnit l r μ M N U n m :=
-  diagonalKernelIso_inv_tmul .. 
+  diagonalKernelIso_inv_tmul ..
 
 private lemma insertUnit_res (M N : PresheafOfModulesOfCommRing.{u} R) {U V : Cᵒᵖ}
     (g : U ⟶ V) (n : N.obj U) (m : M.obj U) :
