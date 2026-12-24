@@ -5,9 +5,9 @@ public import TruthMines.Results.CycleColoring.MallowsPerm
 /-!
 # Consistency, partition function, and `k`-dependence of the Mallows coloring marginals
 
-Formalization of Propositions 15 and 17 and Lemma 16 of Holroyd, Hutchcroft and Levy,
+Formalization of Propositions 16 and 18 and Lemma 17 of Holroyd, Hutchcroft and Levy,
 *Mallows permutations and finite dependence* (Ann. Probab. **48** (2020), no. 1,
-343–379, `arXiv:1706.09526`), §3.
+343–379; `arXiv:1706.09526v1`, §3).
 -/
 
 @[expose] public noncomputable section
@@ -16,7 +16,7 @@ namespace TruthMines.Results.CycleColoring
 
 open scoped Classical
 
-/-- Right one-site sum of `buildingNumber` (`arXiv:1706.09526`, eq. (9)). -/
+/-- Right one-site sum of `buildingNumber` (`arXiv:1706.09526v1`, §3, eq. (13)). -/
 theorem sum_buildingNumber_snoc (q : ℕ) (t : ℝ) (w : List (Fin q)) :
     (∑ a : Fin q, buildingNumber t (w ++ [a])) =
       ((q : ℝ) * qInt (w.length + 1) t - (1 + t) * qInt w.length t) * buildingNumber t w := by
@@ -146,7 +146,7 @@ theorem sum_buildingNumber_snoc (q : ℕ) (t : ℝ) (w : List (Fin q)) :
           exact List.getElem_append_left hr
         rwa [hg1, hg2] at h1
 
-/-- Left one-site sum of `buildingNumber` (`arXiv:1706.09526`, Proposition 15). -/
+/-- Left one-site sum of `buildingNumber` (`arXiv:1706.09526v1`, §3, Proposition 16). -/
 theorem sum_buildingNumber_cons (q : ℕ) (t : ℝ) (w : List (Fin q)) :
     (∑ a : Fin q, buildingNumber t (a :: w)) =
       ((q : ℝ) * qInt (w.length + 1) t - (1 + t) * qInt w.length t) * buildingNumber t w := by
@@ -298,7 +298,7 @@ theorem mallowsPartition_pos {q : ℕ} (hq : 3 ≤ q) {t : ℝ} (ht0 : 0 < t) (h
       nlinarith
     · nlinarith
 
-/-- Holroyd–Hutchcroft–Levy Proposition 15 (`arXiv:1706.09526`, consistency). -/
+/-- Holroyd–Hutchcroft–Levy Proposition 16 (`arXiv:1706.09526v1`, §3, consistency). -/
 theorem sum_mallowsColoring_snoc {q : ℕ} (hq : 3 ≤ q) {t : ℝ} (ht0 : 0 < t) (ht1 : t < 1)
     (w : List (Fin q)) :
     (∑ a : Fin q, mallowsColoring q t (w ++ [a])) = mallowsColoring q t w := by
@@ -384,7 +384,7 @@ theorem sum_mallowsColoring_all {q : ℕ} (hq : 3 ≤ q) {t : ℝ} (ht0 : 0 < t)
     (∑ f : Fin n → Fin q, mallowsColoring q t (List.ofFn f)) = 1 := by
   simpa using sum_mallowsColoring_cons_gap hq ht0 ht1 n []
 
-/-- Holroyd–Hutchcroft–Levy Lemma 16, eq. (12) (`arXiv:1706.09526`, `\eqref{eqn:zkqPartition}`). -/
+/-- Holroyd–Hutchcroft–Levy Lemma 17, eq. (17) (`arXiv:1706.09526v1`, §3, `\eqref{eqn:zkqPartition}`). -/
 theorem mallowsPartition_tuned {k q : ℕ} {t : ℝ} (ht0 : 0 < t)
     (htune : (q : ℝ) * t * qInt k t = (1 + t) * qInt (k + 1) t) (n : ℕ) :
     mallowsPartition q t n =
@@ -492,7 +492,7 @@ private theorem partition_ratio_k {k q : ℕ} {t : ℝ} (ht0 : 0 < t)
   rw [hbin_symm, add_comm L k]
   exact hleft
 
-/-- Unnormalized `k`-hole building-number identity (`arXiv:1706.09526`, eq. (14)). -/
+/-- Unnormalized `k`-hole building-number identity (`arXiv:1706.09526v1`, §3, eq. (21)). -/
 theorem sum_buildingNumber_k_gap {k q : ℕ} (hk : 1 ≤ k) (hq : 3 ≤ q)
     {t : ℝ} (ht0 : 0 < t) (ht1 : t < 1)
     (htune : (q : ℝ) * t * qInt k t = (1 + t) * qInt (k + 1) t)
@@ -1203,7 +1203,7 @@ theorem sum_buildingNumber_k_gap {k q : ℕ} (hk : 1 ≤ k) (hq : 3 ≤ q)
             rw [show k' + 1 + 1 = k' + 2 by omega, hpas]
             ring
 
-/-- Holroyd–Hutchcroft–Levy Proposition 17 (`arXiv:1706.09526`, `k`-dependence on `ℤ`). -/
+/-- Holroyd–Hutchcroft–Levy Proposition 18 (`arXiv:1706.09526v1`, §3, `k`-dependence on `ℤ`). -/
 theorem sum_mallowsColoring_k_gap {k q : ℕ} (hk : 1 ≤ k) (hq : 3 ≤ q)
     {t : ℝ} (ht0 : 0 < t) (ht1 : t < 1)
     (htune : (q : ℝ) * t * qInt k t = (1 + t) * qInt (k + 1) t)

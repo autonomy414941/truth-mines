@@ -12,8 +12,8 @@ Self-contained proofs of:
 - existence of the Mallows tuning root `t ∈ (0, 1)` solving `q * t * [k]_t = (1 + t) * [k + 1]_t`
   whenever `2 * (k + 1) < q * k`;
 - Gaussian `t`-factorial and `t`-binomial identities;
-- constraint-graph equivalence for `IsProperBuilding` and Lemma 14 recurrences `(7)` and `(8)`
-  of Holroyd, Hutchcroft and Levy (`arXiv:1706.09526`, §3).
+- constraint-graph equivalence for `IsProperBuilding` and Lemma 15 recurrences `(10)` and `(11)`
+  of Holroyd, Hutchcroft and Levy (`arXiv:1706.09526v1`, §3).
 -/
 
 @[expose] public noncomputable section
@@ -105,7 +105,7 @@ theorem qFac_pos {t : ℝ} (ht : 0 < t) (n : ℕ) : 0 < qFac t n := by
   | zero => simp [qFac]
   | succ n ih => exact mul_pos ih (qInt_pos (Nat.succ_pos n) ht)
 
-/-- Gaussian `t`-binomial coefficient defined by Pascal's recursion (`arXiv:1706.09526`, eq. (13)). -/
+/-- Gaussian `t`-binomial coefficient defined by Pascal's recursion (`arXiv:1706.09526v1`, §3, eq. (20)). -/
 def qBinom (t : ℝ) : ℕ → ℕ → ℝ
   | _, 0 => 1
   | 0, _ + 1 => 0
@@ -202,7 +202,7 @@ section ConstraintGraph
 
 variable {α : Type}
 
-/-- Constraint-graph formulation of `σ ⊢ w` (`arXiv:1706.09526`, §2). -/
+/-- Constraint-graph formulation of `σ ⊢ w` (`arXiv:1706.09526v1`, §2). -/
 def IsConstraintColoring {n : ℕ} (σ : Equiv.Perm (Fin n)) (w : Fin n → α) : Prop :=
   ∀ i j : Fin n, i < j →
     (∀ r : Fin n, i < r → r < j → σ i < σ r ∧ σ j < σ r) → w i ≠ w j
@@ -711,7 +711,7 @@ private theorem buildingNumber_eq_ofFn {n : ℕ} (t : ℝ) (w : List α) (hw : w
   · have h' : ¬ IsConstraintColoring (eP σ) w.get := fun hc => h (hcc.mp hc)
     simp only [h, h', ↓reduceIte]
 
-/-- Holroyd–Hutchcroft–Levy Lemma 14, eq. (7) (`arXiv:1706.09526`, `\eqref{eq:Brecurrence}`). -/
+/-- Holroyd–Hutchcroft–Levy Lemma 15, eq. (10) (`arXiv:1706.09526v1`, §3, `\eqref{eq:Brecurrence}`). -/
 theorem buildingNumber_rec (t : ℝ) (w : List α) {n : ℕ} (hw : w.length = n + 1) :
     buildingNumber t w =
       if w.IsChain (· ≠ ·) then
@@ -774,7 +774,7 @@ theorem buildingNumber_eq_zero_of_not_isChain (t : ℝ) {w : List α}
     rw [buildingNumber_rec t (a :: ws) (n := ws.length) rfl]
     simp only [h, ↓reduceIte]
 
-/-- Holroyd–Hutchcroft–Levy Lemma 14, eq. (8) (`arXiv:1706.09526`, `\eqref{eq:Brecurrence2}`). -/
+/-- Holroyd–Hutchcroft–Levy Lemma 15, eq. (11) (`arXiv:1706.09526v1`, §3, `\eqref{eq:Brecurrence2}`). -/
 theorem buildingNumber_rec_sub (t : ℝ) (w : List α) {n : ℕ} (hw : w.length = n + 1) :
     buildingNumber t w =
       (∑ i : Fin (n + 1), t ^ (n - i.val) * buildingNumber t (w.eraseIdx i.val)) -

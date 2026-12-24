@@ -192,7 +192,7 @@ private theorem VanishK.letter_some_mul {q k : ℕ} (hk : 1 ≤ k) (i : Fin q)
     · exact hA v₁ v₂
     · rfl
 
-private theorem VanishK.mul_of_none_zero {q k : ℕ} (_hk : 1 ≤ k)
+private theorem VanishK.mul_of_none_zero {q k : ℕ}
     {X Y : Series (Option (Fin q))} (hX : VanishK k X) (hY : VanishK k Y)
     (hYnone : ∀ z, cf Y (none :: z) = 0) :
     VanishK k (X * Y) := by
@@ -306,14 +306,14 @@ private theorem VanishK.inv_one_add_letter_some {q k : ℕ} (hk : 1 ≤ k) (i : 
 
 private theorem cyc_elog_one_add_some_eq_zero {q k : ℕ} (hk : 1 ≤ k) (i : Fin q)
     {A : Series (Option (Fin q))} (hA : VanishK k A)
-    {u : List (Fin q)} (_hu : u ≠ []) :
+    (u : List (Fin q)) :
     cyc (elog (1 + letter (some i) * A)) (List.replicate k none ++ u.map some) = 0 := by
   set H := (1 + letter (some i) * A)⁻¹
   set Y := Series.euler (letter (some i) * A)
   have helog : elog (1 + letter (some i) * A) = H * Y := by
     simp [elog, H, Y]
   have hHY_vanish : VanishK k (H * Y) :=
-    VanishK.mul_of_none_zero hk (VanishK.inv_one_add_letter_some hk i hA)
+    VanishK.mul_of_none_zero (VanishK.inv_one_add_letter_some hk i hA)
       (VanishK.euler (VanishK.letter_some_mul hk i hA))
       (fun z => by simp [Y, cf_letter_mul])
   have hHY_none (z : List (Option (Fin q))) : cf (H * Y) (none :: z) = 0 := by
@@ -694,7 +694,7 @@ private theorem cyc_elog_D_Chat {k q : ℕ} (hk : 1 ≤ k) (hq : 3 ≤ q)
   have hE₀_van : VanishK k E₀ := VanishK.euler (VanishK.D p hC₀_van)
   have hterm_van (i : Fin q) : VanishK k (term (letter (some i)) S₀) := by
     unfold term
-    exact VanishK.mul_of_none_zero hk
+    exact VanishK.mul_of_none_zero
       (VanishK.inv_one_add_letter_some hk i hS₀_van)
       (VanishK.letter_some hk i)
       (fun z => by simp [cf_letter])
@@ -896,8 +896,8 @@ theorem sum_k_cyc_cyclicSeries_proportional {k q : ℕ} (hk : 1 ≤ k) (hq : 3 �
         (cyc (elog (1 + letter (some i) * C₀)) W -
          cyc (elog (1 + letter (some i) * p.shift C₀)) W) = 0 := by
     refine Finset.sum_eq_zero fun i _ => ?_
-    rw [cyc_elog_one_add_some_eq_zero hk i hC₀_van hu,
-      cyc_elog_one_add_some_eq_zero hk i (VanishK.shift p hC₀_van) hu, sub_self]
+    rw [cyc_elog_one_add_some_eq_zero hk i hC₀_van u,
+      cyc_elog_one_add_some_eq_zero hk i (VanishK.shift p hC₀_van) u, sub_self]
   rw [hsum0, sub_zero, elog_scale p.t⁻¹ hD₀_nil, elog_scale p.t hD₀_nil,
     cyc_scale, cyc_scale, hW_len, hδ u hu, hγ_b u hu, hγ_0 u hu, hγ_1 u hu, hγ_2 u hu]
   ring
@@ -1008,7 +1008,6 @@ private theorem kmarginal_interval {α : Type} [Fintype α] {k : ℕ} {c : List 
     simp [mul_assoc]
 
 private theorem kmarginal_cycle {α : Type} [Fintype α] {k : ℕ} {p c : List α → ℝ}
-    (_hc_nil : c [] = 1)
     (gap : ∀ {g : ℕ}, k ≤ g → ∀ u v, sumGap c g u v = c u * c v)
     (hole : ∀ {g : ℕ}, k ≤ g → ∀ v : List α, 2 ≤ g + v.length → sumGap p g [] v = c v)
     (blocks : List (ℕ × List α))
@@ -1153,7 +1152,7 @@ theorem mallows_k_cycle_laws {k q : ℕ} (hk : 1 ≤ k) (hq : 3 ≤ q)
         simp only [p_law, List.length_map, ← cyc_relabel e (p.cyclicSeries C) w,
           p.relabel_cyclicSeries hc e]
       independent := fun blocks hgap hlen =>
-        kmarginal_cycle (mallowsColoring_nil q p.t)
+        kmarginal_cycle
           (fun hg => sumGap_mallowsColoring hk hq p.pos p.lt htune hg)
           (fun hg => hhole hg)
           blocks hgap hlen }⟩

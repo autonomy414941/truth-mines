@@ -15,10 +15,10 @@ public import Mathlib.Data.List.OfFn
 
 Cylinder equations and Mallows building-number marginals for Holroyd, Hutchcroft
 and Levy, *Finitely dependent cycle coloring* (Electron. Commun. Probab. **23**
-(2018), Paper No. 64, `arXiv:1707.09374`), §6, Open Problem 1, together with the
-finite-interval Mallows coloring marginals of Holroyd, Hutchcroft and Levy,
-*Mallows permutations and finite dependence* (Ann. Probab. **48** (2020), no. 1,
-343–379, `arXiv:1706.09526`), §2–§3.
+(2018), Paper No. 64, §6, Problem 1, p. 11; `arXiv:1707.09374v1`, §6, Open
+Problem (i), p. 13), together with the finite-interval Mallows coloring marginals
+of Holroyd, Hutchcroft and Levy, *Mallows permutations and finite dependence*
+(Ann. Probab. **48** (2020), no. 1, 343–379; `arXiv:1706.09526v1`, §2–§3).
 
 The length of a word is the size of its cycle. While §6(i) is posed for cycle
 lengths `n ≥ 3`, the construction works uniformly for all `n ≥ 2`, where for
@@ -67,24 +67,24 @@ def qInt (m : ℕ) (t : ℝ) : ℝ :=
 def invCount {n : ℕ} (σ : Equiv.Perm (Fin n)) : ℕ :=
   ((Finset.univ : Finset (Fin n × Fin n)).filter fun p => p.1 < p.2 ∧ σ p.2 < σ p.1).card
 
-/-- Proper building relation `σ ⊢ w` of Holroyd–Hutchcroft–Levy (`arXiv:1706.09526`, §2):
+/-- Proper building relation `σ ⊢ w` of Holroyd–Hutchcroft–Levy (`arXiv:1706.09526v1`, §2):
 for every arrival threshold `m`, the subword `(w_i : σ(i) ≤ m)` has no adjacent equal colors. -/
 def IsProperBuilding {n : ℕ} (σ : Equiv.Perm (Fin n)) (w : Fin n → α) : Prop :=
   ∀ m : Fin n,
     (((List.finRange n).filter fun i => decide (σ i ≤ m)).map w).IsChain (· ≠ ·)
 
-/-- Building number `B_t(w) = ∑_{σ ∈ S_{|w|}} 1[σ ⊢ w] t^{inv(σ)}` (`arXiv:1706.09526`, §3). -/
+/-- Building number `B_t(w) = ∑_{σ ∈ S_{|w|}} 1[σ ⊢ w] t^{inv(σ)}` (`arXiv:1706.09526v1`, §3). -/
 noncomputable def buildingNumber (t : ℝ) (w : List α) : ℝ := by
   classical
   exact ∑ σ : Equiv.Perm (Fin w.length),
     if IsProperBuilding σ w.get then t ^ invCount σ else 0
 
-/-- Partition function `Z(t, q, n) = ∑_{w ∈ [q]^n} B_t(w)` (`arXiv:1706.09526`, §3). -/
+/-- Partition function `Z(t, q, n) = ∑_{w ∈ [q]^n} B_t(w)` (`arXiv:1706.09526v1`, §3). -/
 noncomputable def mallowsPartition (q : ℕ) (t : ℝ) (n : ℕ) : ℝ :=
   ∑ w : Fin n → Fin q, buildingNumber t (List.ofFn w)
 
 /-- Finite-interval marginal `P^{col}_{t, q}(w) = B_t(w) / Z(t, q, |w|)` of the
-Holroyd–Hutchcroft–Levy Mallows coloring process (`arXiv:1706.09526`, eq. (5)). -/
+Holroyd–Hutchcroft–Levy Mallows coloring process (`arXiv:1706.09526v1`, §3, eq. (8)). -/
 noncomputable def mallowsColoring (q : ℕ) (t : ℝ) (w : List (Fin q)) : ℝ :=
   buildingNumber t w / mallowsPartition q t w.length
 
@@ -121,12 +121,14 @@ structure KCycleLaws (k : ℕ) (p c : List α → ℝ) : Prop where
       (hlen : 2 ≤ cycleLength blocks) :
     kmarginal p [] blocks = (blocks.map fun b => c b.2).prod
 
-/-- Full affirmative resolution of Holroyd, Hutchcroft and Levy (`arXiv:1707.09374`, §6,
-Open Problem 1): for every `k ≥ 1` and `q ≥ 3` with `2 (k + 1) < q * k`—including `(1, 5)`,
-`(2, 4)`, `(3, 3)`, and all larger `(k, q)`—there exist `t ∈ (0, 1)` solving the Mallows
-tuning equation `q * t * [k]_t = (1 + t) * [k + 1]_t` and dihedral- and color-symmetric
-`k`-dependent proper `q`-colorings of all cycles (`n ≥ 2`, hence all `n ≥ 3`) whose
-interval marginals agree with the Mallows coloring law `P^{col}_{t, q}`. -/
+/-- Affirmative resolution of the Mallows cycle-analogue question in Holroyd, Hutchcroft
+and Levy (`arXiv:1707.09374v1`, §6, Open Problem (i), p. 13): for every `k ≥ 1` and
+`q ≥ 3` with `2 (k + 1) < q * k`—including `(1, 5)`, `(2, 4)`, `(3, 3)`, and all larger
+`(k, q)` in the Mallows regime—there exist `t ∈ (0, 1)` solving the Mallows tuning
+equation `q * t * [k]_t = (1 + t) * [k + 1]_t` (`arXiv:1706.09526v1`, §3, eq. (7)) and
+dihedral- and color-symmetric `k`-dependent proper `q`-colorings of all cycles (`n ≥ 2`,
+hence all `n ≥ 3`) whose contiguous-interval marginals agree with the Mallows coloring
+law `P^{col}_{t, q}` (`mallowsColoring q t`). -/
 def Claim.mallows_k_dependent_cycles : Prop :=
   ∀ (k q : ℕ), 1 ≤ k → 3 ≤ q → 2 * (k + 1) < q * k →
     ∃ t : ℝ, 0 < t ∧ t < 1 ∧

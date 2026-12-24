@@ -7,11 +7,13 @@ import TruthMines.Results.CycleColoring.KGap
 /-!
 # Symmetric finitely dependent cycle colorings and the Mallows cycle analogue
 
-Full affirmative resolution of Holroyd, Hutchcroft and Levy, *Finitely dependent
-cycle coloring* (Electron. Commun. Probab. **23** (2018), Paper No. 64,
-`arXiv:1707.09374`), §6, Open Problem 1: both the `(1, q)` case (`q ≥ 5`) and the
-general Mallows `(k, q)` cycle analogue for all `k ≥ 1`, `q ≥ 3` with
-`2 (k + 1) < q * k` (including `(1, 5)`, `(2, 4)`, `(3, 3)`, and all larger pairs).
+Symmetric finitely dependent cycle colorings and affirmative resolution of the
+Mallows cycle-analogue question in Holroyd, Hutchcroft and Levy, *Finitely dependent
+cycle coloring* (Electron. Commun. Probab. **23** (2018), Paper No. 64, §6,
+Problem 1, p. 11; `arXiv:1707.09374v1`, §6, Open Problem (i), p. 13): both the
+`(1, q)` existence theorem (`q ≥ 5`) and the general Mallows `(k, q)` cycle
+analogue with exact `mallowsColoring q t` interval marginals for all `k ≥ 1`,
+`q ≥ 3` satisfying `2 (k + 1) < q * k`.
 -/
 
 namespace TruthMines.Results.CycleColoring
@@ -55,12 +57,14 @@ public theorem one_dependent_cycles : Claim.one_dependent_cycles := by
         rw [mul_comm (t.mult (w.length + 1)) (cf C w),
           mul_inv_cancel_right₀ (t.mult_pos hcard hlen).ne'] }
 
-/-- Full affirmative resolution of Holroyd, Hutchcroft and Levy (`arXiv:1707.09374`, §6,
-Open Problem 1): for every `k ≥ 1` and `q ≥ 3` with `2 (k + 1) < q * k`—including `(1, 5)`,
-`(2, 4)`, `(3, 3)`, and all larger `(k, q)`—there exist `t ∈ (0, 1)` solving the Mallows
-tuning equation `q * t * [k]_t = (1 + t) * [k + 1]_t` and dihedral- and color-symmetric
-`k`-dependent proper `q`-colorings of all cycles (`n ≥ 2`, hence all `n ≥ 3`) whose
-interval marginals agree with the Mallows coloring law `P^{col}_{t, q}`. -/
+/-- Affirmative resolution of the Mallows cycle-analogue question in Holroyd, Hutchcroft
+and Levy (`arXiv:1707.09374v1`, §6, Open Problem (i), p. 13): for every `k ≥ 1` and
+`q ≥ 3` with `2 (k + 1) < q * k`—including `(1, 5)`, `(2, 4)`, `(3, 3)`, and all larger
+`(k, q)` in the Mallows regime—there exist `t ∈ (0, 1)` solving the Mallows tuning
+equation `q * t * [k]_t = (1 + t) * [k + 1]_t` (`arXiv:1706.09526v1`, §3, eq. (7)) and
+dihedral- and color-symmetric `k`-dependent proper `q`-colorings of all cycles (`n ≥ 2`,
+hence all `n ≥ 3`) whose contiguous-interval marginals agree with the Mallows coloring
+law `P^{col}_{t, q}` (`mallowsColoring q t`). -/
 public theorem mallows_k_dependent_cycles : Claim.mallows_k_dependent_cycles := by
   intro k q hk hq hbound
   obtain ⟨t, ht0, ht1, htune⟩ := exists_mallows_tuning hk hq hbound
