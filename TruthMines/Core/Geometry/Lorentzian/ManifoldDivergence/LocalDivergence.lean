@@ -49,12 +49,6 @@ lemma uniqueDiffOn_halfSpaceSet (m : ℕ) : UniqueDiffOn ℝ (halfSpaceSet m) :=
   rw [heq]
   exact (modelWithCornersEuclideanHalfSpace (m + 1)).uniqueDiffOn
 
-private lemma toLp_single {n : ℕ} (i : Fin n) :
-    (PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin n => ℝ)).symm (Pi.single i (1 : ℝ)) =
-      EuclideanSpace.single i (1 : ℝ) := by
-  ext j
-  simp [EuclideanSpace.single]
-
 /-- Coordinate divergence theorem on `ℝ^n` for a compactly supported `C¹` vector field. -/
 theorem integral_divergence_eq_zero_of_hasCompactSupport {n : ℕ}
     (F : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
@@ -146,7 +140,10 @@ theorem integral_halfSpace_divergence_of_hasCompactSupport {m : ℕ}
     intro x
     refine Finset.sum_congr rfl fun i _ => ?_
     change (df (e x) (e (Pi.single i 1))) i = (df (e x) (EuclideanSpace.single i 1)) i
-    exact congrArg (fun v => (df (e x) v) i) (toLp_single i)
+    have hsingle : e (Pi.single i 1) = EuclideanSpace.single i (1 : ℝ) := by
+      dsimp only [e]
+      rw [PiLp.coe_symm_continuousLinearEquiv, PiLp.toLp_single]
+    rw [hsingle]
   have hbox_int : IntegrableOn (fun x => ∑ i : Fin (m + 1), f' x (Pi.single i 1) i) (Icc a b) := by
     refine ContinuousOn.integrableOn_Icc ?_
     have heq_sum : (fun x => ∑ i : Fin (m + 1), f' x (Pi.single i 1) i) =
@@ -272,10 +269,9 @@ theorem integral_halfSpace_divergence_of_hasCompactSupport {m : ℕ}
       exact hzero_on ⟨hzH, hzO⟩
     have hxH' : e x ∈ halfSpaceSet m := hxH
     have hdf_zero : df (e x) = 0 := by
-      have hh : HasFDerivWithinAt F (0 : EuclideanSpace ℝ (Fin (m + 1)) →L[ℝ] EuclideanSpace ℝ (Fin (m + 1))) (halfSpaceSet m) (e x) :=
-        (hasFDerivWithinAt_const (0 : EuclideanSpace ℝ (Fin (m + 1))) (e x) (halfSpaceSet m)).congr_of_eventuallyEq
-          hnhds (hzero_on ⟨hxH', houtside⟩)
-      exact hh.fderivWithin (uniqueDiffOn_halfSpaceSet m (e x) hxH')
+      change fderivWithin ℝ F (halfSpaceSet m) (e x) = 0
+      rw [hnhds.fderivWithin_eq_of_mem hxH', show (0 : EuclideanSpace ℝ (Fin (m + 1)) → _) =
+        fun _ => (0 : EuclideanSpace ℝ (Fin (m + 1))) from rfl, fderivWithin_const_apply]
     simp [hdf_zero]
   rw [hlhs_change, hH_eq_box, ← hrhs]
   simpa only [hf'_eq] using hdiv_box

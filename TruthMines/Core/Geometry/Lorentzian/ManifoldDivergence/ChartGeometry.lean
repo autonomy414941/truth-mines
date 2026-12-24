@@ -180,11 +180,6 @@ lemma transitionJac_det (e₁ e₂ : OpenPartialHomeomorph M H) (y : Euc) :
       (fderivWithin ℝ (I.extendCoordChange e₁ e₂) (range I) y).det := by
   simp [transitionJac]
 
-private lemma mfderivWithin_self_eq_fderivWithin (f : Euc → Euc) (s : Set Euc) (y : Euc) :
-    mfderiv[s] f y = fderivWithin ℝ f s y := by
-  rw [mfderivWithin_eq_fderivWithin]
-  rfl
-
 omit [IsManifold I ∞ M] in
 lemma mfderivWithin_transition_eq_comp {e₁ e₂ : OpenPartialHomeomorph M H}
     (he₁ : e₁ ∈ IsManifold.maximalAtlas I ∞ M)
@@ -198,7 +193,8 @@ lemma mfderivWithin_transition_eq_comp {e₁ e₂ : OpenPartialHomeomorph M H}
   have he₂1 : e₂ ∈ IsManifold.maximalAtlas I 1 M :=
     IsManifold.maximalAtlas_subset_of_le (by simp : (1 : ℕ∞ω) ≤ ∞) he₂
   have he2s : (e₁.extend I).symm y ∈ e₂.source := (e₂.extend_source (I := I)) ▸ hy.2
-  rw [← mfderivWithin_self_eq_fderivWithin]
+  rw [← show mfderiv[range I] (I.extendCoordChange e₁ e₂) y =
+      fderivWithin ℝ (I.extendCoordChange e₁ e₂) (range I) y from mfderivWithin_eq_fderivWithin]
   exact mfderiv_comp_mfderivWithin y (e₂.mdifferentiableAt_extend he₂1 he2s)
     (mdifferentiableWithinAt_extend_symm he₁1 hy.1)
     (I.uniqueMDiffOn y (e₁.extend_target_subset_range hy.1))

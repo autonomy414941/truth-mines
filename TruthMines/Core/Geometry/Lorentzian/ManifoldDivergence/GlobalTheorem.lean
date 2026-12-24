@@ -273,9 +273,8 @@ theorem boundaryless_divergence_eq_zero [CompactSpace M] [T2Space M]
       metricDivergence g (fun q => ρ i q • X q) x = 0 :=
     fun x hx => metricDivergence_smul_eq_zero_of_notMem_tsupport g (ρ i) X hx
   have htsupp_div : tsupport (metricDivergence g (fun q => ρ i q • X q)) ⊆ (chartAt Euc i).source :=
-    (closure_mono fun x hx => by
-      by_contra hn; exact hx (hzero_out x hn)).trans
-      ((isClosed_tsupport (ρ i)).closure_eq.symm ▸ hsub i)
+    (closure_minimal (fun x hx => by by_contra hn; exact hx (hzero_out x hn))
+      (isClosed_tsupport (ρ i))).trans (hsub i)
   rw [metricVolumeMeasure_integral_eq_chartIntegral hadm g (IsManifold.chart_mem_maximalAtlas i)
     (metricDivergence_continuous hadm g (hX_i i hi)) htsupp_div]
   have hcongr : ∫ y in ((chartAt Euc i).extend I₀).target,
@@ -292,10 +291,7 @@ theorem boundaryless_divergence_eq_zero [CompactSpace M] [T2Space M]
       (((chartAt Euc i).extend_source (I := I₀)) ▸ ((chartAt Euc i).extend I₀).map_target hy)
   rw [hcongr]
   have htsupp_X : tsupport (fun q => ρ i q • X q) ⊆ (chartAt Euc i).source :=
-    (closure_mono fun x hx => by
-      by_contra hn
-      exact hx (by dsimp only; rw [image_eq_zero_of_notMem_tsupport hn, zero_smul]; rfl)).trans
-      ((isClosed_tsupport (ρ i)).closure_eq.symm ▸ hsub i)
+    (tsupport_smul_subset_left (f := fun q => ρ i q) (g := fun q => X q)).trans (hsub i)
   exact chart_divergence_integral_eq_zero_boundaryless g (IsManifold.chart_mem_maximalAtlas i)
     (hX_i i hi) (HasCompactSupport.of_compactSpace _) htsupp_X
 
@@ -538,8 +534,8 @@ theorem global_divergence_theorem [CompactSpace M] [T2Space M]
           fun x hx => metricDivergence_smul_eq_zero_of_notMem_tsupport g (ρ i) X hx
         have htsupp_div : tsupport (metricDivergence g (fun q => ρ i q • X q)) ⊆
             (chartAt H∂ i).source :=
-          (closure_mono fun x hx => by by_contra hn; exact hx (hzero_out x hn)).trans
-            ((isClosed_tsupport (ρ i)).closure_eq.symm ▸ hsub i)
+          (closure_minimal (fun x hx => by by_contra hn; exact hx (hzero_out x hn))
+            (isClosed_tsupport (ρ i))).trans (hsub i)
         rw [metricVolumeMeasure_integral_eq_chartIntegral hadm g (IsManifold.chart_mem_maximalAtlas i)
           (metricDivergence_continuous hadm g (hX_i i hi)) htsupp_div]
         have hcongr : ∫ y in ((chartAt H∂ i).extend I∂).target,
@@ -557,10 +553,7 @@ theorem global_divergence_theorem [CompactSpace M] [T2Space M]
             (((chartAt H∂ i).extend_source (I := I∂)) ▸ ((chartAt H∂ i).extend I∂).map_target hy)
         rw [hcongr]
         have htsupp_X : tsupport (fun q => ρ i q • X q) ⊆ (chartAt H∂ i).source :=
-          (closure_mono fun x hx => by
-            by_contra hn
-            exact hx (by dsimp only; rw [image_eq_zero_of_notMem_tsupport hn, zero_smul]; rfl)).trans
-            ((isClosed_tsupport (ρ i)).closure_eq.symm ▸ hsub i)
+          (tsupport_smul_subset_left (f := fun q => ρ i q) (g := fun q => X q)).trans (hsub i)
         rw [chart_divergence_integral_eq_boundary_flux g hnn (IsManifold.chart_mem_maximalAtlas i)
           (hX_i i hi) (HasCompactSupport.of_compactSpace _) htsupp_X]
         refine setIntegral_congr_fun (isOpen_boundaryDom _).measurableSet fun y' _ => ?_
@@ -645,8 +638,8 @@ theorem metricVolumeMeasure_boundary_eq_zero [CompactSpace M] [T2Space M]
         ((𝓡∂ (m + 1)).boundary M).indicator (fun x => ENNReal.ofReal (ρ i.1 x))
           (((chartAt H∂ i.1).extend I∂).symm y) = 0 := by
     rw [ae_restrict_iff' (measurableSet_extend_target (chartAt H∂ i.1))]
-    have hcompl : ∀ᵐ y ∂volume, y ∉ frontier (range I∂) := by
-      rw [ae_iff]; simpa using (𝓡∂ (m + 1)).convex_range.addHaar_frontier volume
+    have hcompl : ∀ᵐ y ∂volume, y ∉ frontier (range I∂) :=
+      compl_mem_ae_iff.mpr ((𝓡∂ (m + 1)).convex_range.addHaar_frontier volume)
     filter_upwards [hcompl] with y hynf hyt
     have hnb : ((chartAt H∂ i.1).extend I∂).symm y ∉ (𝓡∂ (m + 1)).boundary M := fun hb =>
       hynf (hsub_fr ⟨hyt, hb⟩)

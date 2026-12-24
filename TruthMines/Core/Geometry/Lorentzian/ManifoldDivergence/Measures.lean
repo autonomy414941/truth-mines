@@ -978,19 +978,13 @@ theorem chartDivergence_eq_of_mem_inter (hadm : AdmissibleModel I M)
     · exact hpos_case e₂ e₁ he₂ he₁ hq₂ hq₁ (sub_pos.mpr hlt)
     · exact hpos_case e₁ e₂ he₁ he₂ hq₁ hq₂ (sub_pos.mpr hgt)
   -- Extend from dense interior to all of `e₁.source ∩ e₂.source` by continuity.
-  by_contra hne
-  have hc1 : ContinuousAt (chartDivergence g e₁ X) p :=
-    (chartDivergence_continuousOn g he₁ hX).continuousAt (e₁.open_source.mem_nhds hp₁)
-  have hc2 : ContinuousAt (chartDivergence g e₂ X) p :=
-    (chartDivergence_continuousOn g he₂ hX).continuousAt (e₂.open_source.mem_nhds hp₂)
-  have hmem : {q | chartDivergence g e₁ X q ≠ chartDivergence g e₂ X q} ∈ 𝓝 p :=
-    Filter.mem_of_superset
-      ((hc1.sub hc2).preimage_mem_nhds (isOpen_ne.mem_nhds (sub_ne_zero.mpr hne)))
-      fun q hq => sub_ne_zero.mp hq
-  obtain ⟨V, hV_sub, hV_open, hpV⟩ := mem_nhds_iff.mp
-    (Filter.inter_mem hmem ((e₁.open_source.inter e₂.open_source).mem_nhds ⟨hp₁, hp₂⟩))
-  obtain ⟨q, hqi, hqV⟩ := hadm.dense_interior.exists_mem_open hV_open ⟨p, hpV⟩
-  exact (hV_sub hqV).1 (hint_eq q (hV_sub hqV).2.1 (hV_sub hqV).2.2 hqi)
+  exact Set.EqOn.of_subset_closure
+    (fun q hq => hint_eq q hq.1.1 hq.1.2 hq.2)
+    ((chartDivergence_continuousOn g he₁ hX).mono inter_subset_left)
+    ((chartDivergence_continuousOn g he₂ hX).mono inter_subset_right)
+    inter_subset_left
+    (hadm.dense_interior.open_subset_closure_inter (e₁.open_source.inter e₂.open_source))
+    ⟨hp₁, hp₂⟩
 
 /-- The canonical intrinsic metric divergence `div_g(X)` at `p : M`, evaluated in `chartAt H p`. -/
 def metricDivergence (g : PseudoRiemannianMetric I M)
@@ -1338,10 +1332,8 @@ theorem boundaryMeasure_integral_eq_sum_chartIntegral_on_boundary
   unfold boundaryMeasureFrom
   have hcomp_bd : IsCompact ((𝓡∂ (m + 1)).boundary M) := hs_closed.isCompact
   have hbound : ∃ C : ℝ, 0 ≤ C ∧ ∀ x ∈ (𝓡∂ (m + 1)).boundary M, ‖f x‖ ≤ C := by
-    rcases ((𝓡∂ (m + 1)).boundary M).eq_empty_or_nonempty with hemp | hne
-    · exact ⟨0, le_rfl, fun x hx => (hemp ▸ hx).elim⟩
-    · obtain ⟨x₀, hx₀, hmax⟩ := hcomp_bd.exists_isMaxOn hne hf_cont.norm
-      exact ⟨‖f x₀‖, norm_nonneg _, fun x hx => hmax hx⟩
+    obtain ⟨C, hC⟩ := hcomp_bd.exists_bound_of_continuousOn hf_cont
+    exact ⟨max C 0, le_max_right _ _, fun x hx => (hC x hx).trans (le_max_left _ _)⟩
   obtain ⟨C, hC_nn, hC⟩ := hbound
   have hf₀_bound : ∀ x : M, ‖f₀ x‖ ≤ C := fun x => by
     by_cases hx : x ∈ (𝓡∂ (m + 1)).boundary M
