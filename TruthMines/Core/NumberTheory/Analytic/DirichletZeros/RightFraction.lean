@@ -52,12 +52,15 @@ noncomputable def dirichletRightDiskZeros {N : ℕ} [NeZero N] (χ : DirichletCh
 ordinate window. This holds for all characters, including imprimitive ones. -/
 theorem poleFree_disc_fraction_right {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N)
     (s : ℂ) (hσ : 1/2 ≤ s.re) (hσ' : s.re ≤ 2) (hfs : poleFreeLFunction χ s ≠ 0) :
-    let S := dirichletRightDiskZeros χ s.im
-    let m := analyticOrderNatAt (poleFreeLFunction χ)
-    let B := dirichletWindowLog N s.im
-    ‖logDeriv (poleFreeLFunction χ) s - ∑ w ∈ S, (m w : ℂ)/(s-w)‖ ≤
-      224*(B+(∑ w ∈ S,(m w:ℝ))*Real.log 14) ∧
-    (∑ w ∈ S,(m w:ℝ)) ≤ B/Real.log (30/29) := by
+    ‖logDeriv (poleFreeLFunction χ) s -
+        ∑ w ∈ dirichletRightDiskZeros χ s.im,
+          (analyticOrderNatAt (poleFreeLFunction χ) w : ℂ)/(s-w)‖ ≤
+      224*(dirichletWindowLog N s.im +
+        (∑ w ∈ dirichletRightDiskZeros χ s.im,
+          (analyticOrderNatAt (poleFreeLFunction χ) w:ℝ))*Real.log 14) ∧
+    (∑ w ∈ dirichletRightDiskZeros χ s.im,
+      (analyticOrderNatAt (poleFreeLFunction χ) w:ℝ)) ≤
+      dirichletWindowLog N s.im/Real.log (30/29) := by
   classical
   let d := Real.log (30/29 : ℝ)
   let t := s.im
@@ -99,7 +102,6 @@ theorem poleFree_local_fraction_right :
   let d := Real.log (30/29 : ℝ)
   have hd : 0 < d := Real.log_pos (by norm_num)
   let A := 224 * (1 + Real.log 14 / d) + 12/d
-  have h14 : 0 < Real.log 14 := Real.log_pos (by norm_num)
   have hA : 0 < A := by dsimp [A]; positivity
   refine ⟨12*A,by positivity,?_⟩
   intro N _ χ hχ s hσ hσ' hfs

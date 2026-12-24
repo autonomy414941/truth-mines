@@ -1,6 +1,7 @@
 module
 
-public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.RealPart
+public import Mathlib.NumberTheory.LSeries.DirichletContinuation
+public import Mathlib.Analysis.Calculus.LogDeriv
 public import Mathlib.NumberTheory.LSeries.Dirichlet
 import Mathlib.NumberTheory.DirichletCharacter.Bounds
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
@@ -182,10 +183,13 @@ theorem dirichlet_quadratic_im_eq_zero {N : ℕ} {χ : DirichletCharacter ℂ N}
     (hχ : χ.IsQuadratic) (a : ZMod N) : (χ a).im = 0 := by
   rcases hχ a with h | h | h <;> simp [h]
 
+local instance {N M : ℕ} [NeZero N] [NeZero M] : NeZero (N.lcm M) :=
+  ⟨Nat.lcm_ne_zero (NeZero.ne N) (NeZero.ne M)⟩
+
 /-- Landau's four-function positivity inequality, for the actual native product character.
 The summand is a nonnegative multiple of `(1 + χ(n))(1 + ψ(n))`. -/
 theorem dirichlet_mangoldt_four_nonneg {N M : ℕ} [NeZero N] [NeZero M]
-    [NeZero (N.lcm M)] (χ : DirichletCharacter ℂ N) (ψ : DirichletCharacter ℂ M)
+    (χ : DirichletCharacter ℂ N) (ψ : DirichletCharacter ℂ M)
     (hχ : χ.IsQuadratic) (hψ : ψ.IsQuadratic) {σ : ℝ} (hσ : 1 < σ) :
     0 ≤ -(logDeriv (LFunction (1 : DirichletCharacter ℂ 1)) (σ:ℂ)).re -
       (logDeriv (LFunction χ) (σ:ℂ)).re - (logDeriv (LFunction ψ) (σ:ℂ)).re -
