@@ -756,6 +756,31 @@ one-variable Laplace transforms.
   direction. This is the cluster step of the classical
   Osterwalder–Schrader reconstruction (OS I E4 and OS II).
 
+* [RelativisticTube/Reconstruction](Wightman/RelativisticTube/Reconstruction.lean)
+  proves `primitive_OS_full_relativistic_tube`: the original native
+  joint time tube extends to the entire product of physical open
+  forward Lorentz cones in the consecutive complex four-vectors.
+  In the actual **absolute** Fourier variables, translation invariance
+  forces zero total momentum and the full spectrum condition constrains
+  each internal suffix momentum. Smooth angular cutoffs retain an
+  exponential reserve in every direction; their choice is removed
+  by these exact distributional support constraints. Full Schwartz
+  Taylor estimates prove joint complex Fréchet holomorphy.
+  Compact frequency tests and their approximate point limits identify
+  the extension with every native independent time height and arbitrary
+  real spatial/temporal gaps. The genuine dual Lorentz action proves
+  covariance on the entire complex tube. A complex affine line from a
+  native unit-height slice proves uniqueness. This is the forward-cone
+  Fourier--Laplace analyticity step of the classical spectral argument:
+  see Osterwalder--Schrader, *Axioms for Euclidean Green's Functions II*,
+  Section 4, and V. S. Vladimirov, [*Holomorphic Functions with
+  Nonnegative Imaginary Part in a Tubular Domain over a Cone*](https://www.mathnet.ru/eng/sm3582),
+  Math. USSR Sbornik **8** (1969), Section 2, for the distributional
+  Fourier--Laplace mechanism. We assert the holomorphic continuation,
+  its exact native time boundary and real Lorentz covariance, not the
+  full general cone-space isomorphism or a boundary limit along
+  arbitrary imaginary approaches.
+
 Locality from primitive Euclidean permutation symmetry (E3) remains
 a separate step. This is the classical reconstruction stage; it does
 not construct Yang–Mills continuum data or prove a physical mass gap.
