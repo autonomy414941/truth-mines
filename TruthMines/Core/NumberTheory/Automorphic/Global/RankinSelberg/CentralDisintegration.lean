@@ -32,9 +32,6 @@ instance principalNormOne_closed :
   rw [e]
   exact (rationalNormOneClosed 1).preimage (continuous_unitIdeleScalar K 1)
 
-instance normOneIdeles_secondCountable : SecondCountableTopology (Idele.moduleCharacter (K := K)).ker :=
-  Topology.IsInducing.subtypeVal.secondCountableTopology
-
 instance normOneIdeleClassBorel : BorelSpace (normOneIdeleClass K) := by
   have hclosed : IsClosed (((Idele.moduleCharacter (K := K)).ker : Subgroup _) : Set (Idele K)) :=
     isClosed_ideleNormOne K
@@ -107,9 +104,6 @@ theorem centerFiber_eq_iff_translate (hn : 0 < n) (x y : normOneAutomorphicQuoti
   · rintro ⟨c,hc⟩
     induction c using Quotient.ind' with | _ t =>
       exact ⟨t⁻¹,(compactCenterTranslate_inverseCoset t g).symm.trans hc⟩
-
-instance compactCenterSecond : SecondCountableTopology (normOneIdeleClass K) :=
-  QuotientGroup.isOpenQuotientMap_mk.secondCountableTopology
 
 section HaarDisintegration
 
