@@ -176,7 +176,8 @@ theorem integral_centerOrbitAverage (μ : Measure (normOneGL n K)) [μ.IsHaarMea
 def fullCenterAutomorphicMeasure (hn : 0 < n) (μ : Measure (normOneGL n K)) :
     Measure (fullCenterQuotient n K) := (normOneAutomorphicMeasure n μ).map (normOneToFullCenter hn)
 
-private def centerRepr (hn : 0 < n) (g : AdelicGL n K) : normOneAutomorphicQuotient n K :=
+/-- The rational norm-one class of the split-normalized representative. -/
+def centerRepr (hn : 0 < n) (g : AdelicGL n K) : normOneAutomorphicQuotient n K :=
   inverseCoset (rationalNormOneGL n K).range (normOneProjection hn g⁻¹)
 
 def fullCenterAverage (hn : 0 < n) (f : normOneAutomorphicQuotient n K → ℂ)

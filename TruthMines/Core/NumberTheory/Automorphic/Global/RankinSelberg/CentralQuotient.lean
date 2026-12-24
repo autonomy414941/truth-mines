@@ -21,7 +21,8 @@ open TruthMines.Core.MeasureTheory.InverseCoset
 
 namespace TruthMines.Core.NumberTheory.Automorphic.Global
 
-private def mapCosets {G L : Type*} [Group G] [Group L] (H : Subgroup G)
+/-- Functoriality of left coset spaces for possibly nonnormal subgroups. -/
+def mapCosets {G L : Type*} [Group G] [Group L] (H : Subgroup G)
     (J : Subgroup L) (f : G →* L) (hf : H ≤ J.comap f) :
     G ⧸ H → L ⧸ J :=
   Quotient.map' f (fun x y h => by
@@ -30,7 +31,7 @@ private def mapCosets {G L : Type*} [Group G] [Group L] (H : Subgroup G)
     change f (x⁻¹ * y) ∈ J at hh
     simpa only [map_inv, map_mul] using hh)
 
-private theorem continuous_mapCosets {G L : Type*} [Group G] [Group L]
+theorem continuous_mapCosets {G L : Type*} [Group G] [Group L]
     [TopologicalSpace G] [IsTopologicalGroup G] [TopologicalSpace L] [IsTopologicalGroup L]
     (H : Subgroup G) (J : Subgroup L) (f : G →* L) (hf : H ≤ J.comap f) (hc : Continuous f) :
     Continuous (mapCosets H J f hf) :=
@@ -54,7 +55,7 @@ private theorem splitCenter_mem_rationalFullCenter (n : ℕ) (t : ℝ) :
   (show (scalarAdelicGL n (K := K)).range ≤ rationalFullCenter n K from le_sup_right)
     ⟨_,rfl⟩
 
-private theorem projection_preserves_fullCenter (hn : 0 < n) :
+theorem projection_preserves_fullCenter (hn : 0 < n) :
     rationalFullCenter n K ≤ (restrictedFullCenter n K).comap (normOneProjection hn) := by
   intro g hg
   change g * (splitCenter (K := K) n (Real.log (determinantModulus n K g)))⁻¹ ∈ rationalFullCenter n K
@@ -79,7 +80,7 @@ def fullCenterQuotientHomeomorph (hn : 0 < n) :
     simpa only [_root_.mul_inv_rev,inv_inv,mul_assoc,inv_mul_cancel,mul_one]
       using splitCenter_mem_rationalFullCenter (K := K) n (Real.log (determinantModulus n K x))
 
-private theorem rational_le_restrictedFullCenter :
+theorem rational_le_restrictedFullCenter :
     (rationalNormOneGL n K).range ≤ restrictedFullCenter n K := by
   rintro _ ⟨γ,rfl⟩
   exact (show (rationalGL n K).range ≤ rationalFullCenter n K from le_sup_left) ⟨γ,rfl⟩

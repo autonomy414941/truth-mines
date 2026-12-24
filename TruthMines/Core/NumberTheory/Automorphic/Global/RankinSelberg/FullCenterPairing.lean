@@ -35,7 +35,7 @@ def rsCenterProduct (g : AdelicGL n K) : ℂ :=
   (f.toFun g * starRingEnd ℂ (h.toFun g)) * mirabolicEisenstein Φ ω g s
 
 omit [μ.IsHaarMeasure] in
-private theorem rsCenterProduct_invariant (u : (rationalNormOneGL n K).range) (g : normOneGL n K) :
+theorem rsCenterProduct_invariant (u : (rationalNormOneGL n K).range) (g : normOneGL n K) :
     rsCenterProduct Φ ω f h s ((u.val*g).val) = rsCenterProduct Φ ω f h s g.val := by
   obtain ⟨γ,hγ⟩ := u.property
   rw [← hγ]
