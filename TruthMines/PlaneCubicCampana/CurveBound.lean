@@ -2,6 +2,7 @@
 import TruthMines.PlaneCubicCampana.Model
 import TruthMines.PlaneCubicCampana.WeierstrassFibre.UniformWeierstrassPoints
 import TruthMines.Core.NumberTheory.SurfaceSieve.ShearedJacobian
+import TruthMines.Core.NumberTheory.Sieve.DivisorSubpower
 import Mathlib.Data.Nat.Factorization.Basic
 import Mathlib.NumberTheory.Divisors
 
@@ -1814,112 +1815,6 @@ lemma simple_tangent_int_factor {c₃ c₂ c₁ c₀ : ℤ}
 
 /-! ## Section 4: `m`-full arithmetic decompositions, divisor bounds, and Weierstrass twists -/
 
-private lemma finset_prod_rpow_local {α : Type*} [DecidableEq α] (s : Finset α)
-    (f : α → ℝ) (hf : ∀ a ∈ s, 0 ≤ f a) (r : ℝ) :
-    (∏ a ∈ s, f a) ^ r = ∏ a ∈ s, (f a) ^ r := by
-  induction s using Finset.induction_on with
-  | empty => simp
-  | @insert b t hbt ih =>
-    rw [prod_insert hbt, prod_insert hbt]
-    have hfb : 0 ≤ f b := hf b (mem_insert_self b t)
-    have hft : 0 ≤ ∏ a ∈ t, f a := prod_nonneg fun a ha => hf a (mem_insert_of_mem ha)
-    rw [Real.mul_rpow hfb hft, ih (fun a ha => hf a (mem_insert_of_mem ha))]
-
-private lemma card_divisors_le_rpow {θ : ℝ} (hθ : 0 < θ) :
-    ∃ C_div : ℝ, 1 ≤ C_div ∧ ∀ n : ℕ, 1 ≤ n →
-      (n.divisors.card : ℝ) ≤ C_div * (n : ℝ) ^ θ := by
-  have hlog2 : 0 < Real.log 2 := Real.log_pos one_lt_two
-  let η : ℝ := θ * Real.log 2
-  have hη : 0 < η := mul_pos hθ hlog2
-  let K_p : ℝ := 1 + 1 / η
-  have hK_ge1 : 1 ≤ K_p := by dsimp [K_p]; linarith [div_pos one_pos hη]
-  let P₀ : ℕ := ⌈Real.exp (Real.log 2 / θ)⌉₊ + 2
-  let C_div : ℝ := K_p ^ P₀
-  have hC_ge1 : 1 ≤ C_div := one_le_pow₀ hK_ge1
-  refine ⟨C_div, hC_ge1, fun n hn => ?_⟩
-  have hn_ne : n ≠ 0 := by omega
-  rw [Nat.card_divisors hn_ne, Nat.cast_prod]
-  have hfac_n : ∏ p ∈ n.primeFactors, p ^ n.factorization p = n :=
-    (Nat.prod_primeFactors_pow_factorization hn_ne).symm
-  have hterm (p : ℕ) (hp_mem : p ∈ n.primeFactors) :
-      ((n.factorization p + 1 : ℕ) : ℝ) ≤
-        (if p < P₀ then K_p else 1) * (((p ^ n.factorization p : ℕ) : ℝ) ^ θ) := by
-    have hp : p.Prime := Nat.prime_of_mem_primeFactors hp_mem
-    have hp2 : (2 : ℝ) ≤ (p : ℝ) := by exact_mod_cast hp.two_le
-    have hp_pos : (0 : ℝ) < (p : ℝ) := by linarith
-    let e : ℕ := n.factorization p
-    have hpow_rpow : (((p ^ e : ℕ) : ℝ) ^ θ) = Real.exp ((e : ℝ) * θ * Real.log (p : ℝ)) := by
-      rw [Nat.cast_pow, ← Real.rpow_natCast, ← Real.rpow_mul hp_pos.le,
-        Real.rpow_def_of_pos hp_pos]
-      ring_nf
-    rw [hpow_rpow]
-    by_cases hlt : p < P₀
-    · simp only [hlt, ite_true]
-      have h1 : ((e + 1 : ℕ) : ℝ) ≤ K_p * (1 + (e : ℝ) * η) := by
-        dsimp [K_p]
-        push_cast
-        have hcalc : (1 + 1 / η) * (1 + (e : ℝ) * η) =
-            ((e : ℝ) + 1) + (1 / η + (e : ℝ) * η) := by field_simp [hη.ne']; ring
-        rw [hcalc]
-        have hnn : 0 ≤ 1 / η + (e : ℝ) * η := by positivity
-        linarith only [hnn]
-      have h2 : 1 + (e : ℝ) * η ≤ Real.exp ((e : ℝ) * η) := by
-        have := Real.add_one_le_exp ((e : ℝ) * η)
-        linarith
-      have h3 : Real.exp ((e : ℝ) * η) ≤ Real.exp ((e : ℝ) * θ * Real.log (p : ℝ)) := by
-        apply Real.exp_le_exp.mpr
-        dsimp [η]
-        have hlog_le : Real.log 2 ≤ Real.log (p : ℝ) := Real.log_le_log (by norm_num) hp2
-        have heθ_nn : 0 ≤ (e : ℝ) * θ := by positivity
-        calc (e : ℝ) * (θ * Real.log 2) = ((e : ℝ) * θ) * Real.log 2 := by ring
-          _ ≤ ((e : ℝ) * θ) * Real.log (p : ℝ) := mul_le_mul_of_nonneg_left hlog_le heθ_nn
-      exact h1.trans (mul_le_mul_of_nonneg_left (h2.trans h3) (by positivity))
-    · simp only [hlt, ite_false, one_mul]
-      have hp_ge : Real.exp (Real.log 2 / θ) ≤ (p : ℝ) := by
-        have hceil : Real.exp (Real.log 2 / θ) ≤ (P₀ : ℝ) := by
-          dsimp [P₀]; push_cast
-          linarith [Nat.le_ceil (Real.exp (Real.log 2 / θ))]
-        have hP₀_le : (P₀ : ℝ) ≤ (p : ℝ) := by exact_mod_cast (not_lt.mp hlt)
-        exact hceil.trans hP₀_le
-      have hlog_p : Real.log 2 ≤ θ * Real.log (p : ℝ) := by
-        have h1 : Real.log 2 / θ ≤ Real.log (p : ℝ) := by
-          have := Real.log_le_log (Real.exp_pos _) hp_ge
-          rwa [Real.log_exp] at this
-        rwa [div_le_iff₀ hθ, mul_comm] at h1
-      have he1_le : e + 1 ≤ 2 ^ e := Nat.succ_le_of_lt Nat.lt_two_pow_self
-      have h2e : ((e + 1 : ℕ) : ℝ) ≤ Real.exp ((e : ℝ) * Real.log 2) := by
-        have hcast : ((e + 1 : ℕ) : ℝ) ≤ (2 : ℝ) ^ e := by exact_mod_cast he1_le
-        refine hcast.trans ?_
-        rw [← Real.rpow_natCast, Real.rpow_def_of_pos (by norm_num : (0 : ℝ) < 2), mul_comm]
-      refine h2e.trans (Real.exp_le_exp.mpr ?_)
-      have he_nn : 0 ≤ (e : ℝ) := Nat.cast_nonneg e
-      calc (e : ℝ) * Real.log 2 ≤ (e : ℝ) * (θ * Real.log (p : ℝ)) :=
-            mul_le_mul_of_nonneg_left hlog_p he_nn
-        _ = (e : ℝ) * θ * Real.log (p : ℝ) := by ring
-  calc
-    ∏ p ∈ n.primeFactors, ((n.factorization p + 1 : ℕ) : ℝ)
-        ≤ ∏ p ∈ n.primeFactors,
-            ((if p < P₀ then K_p else 1) * (((p ^ n.factorization p : ℕ) : ℝ) ^ θ)) := by
-          gcongr with p hp
-          exact hterm p hp
-    _ = (∏ p ∈ n.primeFactors, if p < P₀ then K_p else 1) *
-          (∏ p ∈ n.primeFactors, (((p ^ n.factorization p : ℕ) : ℝ) ^ θ)) := prod_mul_distrib
-    _ ≤ C_div * (n : ℝ) ^ θ := by
-          have hfirst : (∏ p ∈ n.primeFactors, if p < P₀ then K_p else 1) ≤ C_div := by
-            rw [← prod_filter]
-            simp only [prod_const]
-            have hsub : n.primeFactors.filter (· < P₀) ⊆ range P₀ := fun p hp =>
-              mem_range.mpr (mem_filter.mp hp).2
-            have hcard : #(n.primeFactors.filter (· < P₀)) ≤ P₀ := by
-              simpa using card_le_card hsub
-            exact pow_le_pow_right₀ hK_ge1 hcard
-          have hsecond : (∏ p ∈ n.primeFactors, (((p ^ n.factorization p : ℕ) : ℝ) ^ θ)) =
-              (n : ℝ) ^ θ := by
-            rw [← finset_prod_rpow_local _ _ (fun _ _ => Nat.cast_nonneg _) θ,
-              ← Nat.cast_prod, hfac_n]
-          rw [hsecond]
-          exact mul_le_mul_of_nonneg_right hfirst (by positivity)
-
 def sqCore (n : ℕ) : ℕ :=
   ∏ p ∈ n.primeFactors, p ^ (n.factorization p % 2)
 
@@ -2259,7 +2154,7 @@ private lemma card_threeFull_le {θ : ℝ} (hθ : 0 < θ) :
     ∃ C₃ : ℝ, 1 ≤ C₃ ∧ ∀ M : ℕ, 1 ≤ M →
       (#((Icc (1 : ℕ) M).filter fun n : ℕ => IsMFull 3 (n : ℤ)) : ℝ) ≤
         C₃ * (M : ℝ) ^ (1 / 3 + θ) := by
-  obtain ⟨C_div, hC_div1, hdiv⟩ := card_divisors_le_rpow hθ
+  obtain ⟨C_div, hC_div1, hdiv⟩ := TruthMines.Core.NumberTheory.Sieve.card_divisors_le_rpow hθ
   refine ⟨4 * C_div, by linarith, fun M hM => ?_⟩
   let S : Finset ℕ := (Icc (1 : ℕ) M).filter fun n : ℕ => IsMFull 3 (n : ℤ)
   let ψ (n : ℕ) : (ℕ × ℕ) × ℕ := ((threeFullA n * threeFullB n, threeFullA n), threeFullC n)
@@ -3000,7 +2895,7 @@ private lemma simple_tangent_line_bound {F : CubicForm} (h : F.IsHomogeneous 3)
             (#S : ℝ) ≤ C_tan * (B : ℝ) ^ ((3 : ℝ) / (m_orb : ℝ) + η) := by
   let θ : ℝ := η / 6
   have hθ : 0 < θ := div_pos hη (by norm_num)
-  obtain ⟨C_div, hCdiv1, hdiv⟩ := card_divisors_le_rpow hθ
+  obtain ⟨C_div, hCdiv1, hdiv⟩ := TruthMines.Core.NumberTheory.Sieve.card_divisors_le_rpow hθ
   obtain ⟨C₃, hC₃1, hthree⟩ := card_threeFull_le hθ
   let M_F : ℝ := ((cubicSumCoeff F + 1 : ℕ) : ℝ)
   have hMF_ge1 : 1 ≤ M_F := by dsimp [M_F]; exact_mod_cast Nat.succ_pos _
@@ -3205,7 +3100,7 @@ private lemma transversal_line_three_bound {F : CubicForm} (h : F.IsHomogeneous 
   let θ₂ : ℝ := η / 24
   have hθ₁ : 0 < θ₁ := div_pos hη (by norm_num)
   have hθ₂ : 0 < θ₂ := div_pos hη (by norm_num)
-  obtain ⟨C_div, hCdiv1, hdiv⟩ := card_divisors_le_rpow hθ₁
+  obtain ⟨C_div, hCdiv1, hdiv⟩ := TruthMines.Core.NumberTheory.Sieve.card_divisors_le_rpow hθ₁
   obtain ⟨C₁, hC₁1, hmord⟩ := mordell_twist_fiber_bound h hθ₂
   let M_F : ℝ := ((cubicSumCoeff F + 1 : ℕ) : ℝ)
   have hMF_ge1 : 1 ≤ M_F := by dsimp [M_F]; exact_mod_cast Nat.succ_pos _

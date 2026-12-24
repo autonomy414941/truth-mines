@@ -23,20 +23,20 @@ noncomputable section
 
 variable {I K : Type*} [Fintype I] [Field K] [NumberField K]
 
-private def localWeight (v : Place K) (x : I → v.Completion) : ℝ :=
-  ∏ i, (max 1 (v.moduleCharacter (x i))) ^ 3
+private def localWeight (k : ℕ) (v : Place K) (x : I → v.Completion) : ℝ :=
+  ∏ i, (max 1 (v.moduleCharacter (x i))) ^ k
 
-private lemma localWeight_nonneg (v : Place K) (x : I → v.Completion) :
-    0 ≤ localWeight v x :=
+private lemma localWeight_nonneg (k : ℕ) (v : Place K) (x : I → v.Completion) :
+    0 ≤ localWeight k v x :=
   Finset.prod_nonneg fun _ _ => pow_nonneg (zero_le_one.trans (le_max_left ..)) _
 
-private lemma localWeight_continuous (v : Place K) :
-    Continuous (localWeight (I := I) v) :=
+private lemma localWeight_continuous (k : ℕ) (v : Place K) :
+    Continuous (localWeight k (I := I) v) :=
   continuous_finsetProd _ fun i _ =>
     (continuous_const.max (v.continuous_moduleCharacter.comp (continuous_apply i))).pow _
 
-private lemma localWeight_of_integer (w : FinPlace K) (x : FiniteVector I w)
-    (hx : x ∈ integerVec I K (Place.fin w)) : localWeight (Place.fin w) x = 1 := by
+private lemma localWeight_of_integer (k : ℕ) (w : FinPlace K) (x : FiniteVector I w)
+    (hx : x ∈ integerVec I K (Place.fin w)) : localWeight k (Place.fin w) x = 1 := by
   have hi (i : I) : ‖x i‖ ≤ 1 :=
     (Place.mem_subring_fin w _).mp ((AddSubgroup.mem_pi _).mp hx i (Set.mem_univ _))
   unfold localWeight
@@ -44,24 +44,24 @@ private lemma localWeight_of_integer (w : FinPlace K) (x : FiniteVector I w)
   rw [Place.moduleCharacter_def, max_eq_left (pow_le_one₀ (norm_nonneg _) (hi i))]
   simp
 
-private lemma finite_weight_bound (w : FinPlace K) (f : FiniteVector I w → ℂ)
+private lemma finite_weight_bound (k : ℕ) (w : FinPlace K) (f : FiniteVector I w → ℂ)
     (hf : CompactLocallyConstant (Place.fin w) f) :
-    ∃ C ≥ 0, ∀ x, localWeight (Place.fin w) x * ‖f x‖ ≤ C := by
-  have hs : HasCompactSupport (fun x => localWeight (Place.fin w) x * ‖f x‖) :=
+    ∃ C ≥ 0, ∀ x, localWeight k (Place.fin w) x * ‖f x‖ ≤ C := by
+  have hs : HasCompactSupport (fun x => localWeight k (Place.fin w) x * ‖f x‖) :=
     hf.2.norm.mul_left
   obtain ⟨C,hC⟩ := hs.exists_bound_of_continuous
-    ((localWeight_continuous (I := I) (Place.fin w)).mul hf.1.continuous.norm)
+    ((localWeight_continuous k (I := I) (Place.fin w)).mul hf.1.continuous.norm)
   exact ⟨max 0 C, le_max_left .., fun x =>
     (le_abs_self _).trans ((hC x).trans (le_max_right ..))⟩
 
-private lemma arch_weight_bound (f : 𝓢(ArchVector I K, ℂ)) :
-    ∃ C ≥ 0, ∀ x, (∏ w : InfinitePlace K, localWeight (Place.inf w) (x w)) * ‖f x‖ ≤ C := by
-  let N := ∑ w : InfinitePlace K, ∑ _ : I, (Place.inf w).deg * 3
+private lemma arch_weight_bound (k : ℕ) (f : 𝓢(ArchVector I K, ℂ)) :
+    ∃ C ≥ 0, ∀ x, (∏ w : InfinitePlace K, localWeight k (Place.inf w) (x w)) * ‖f x‖ ≤ C := by
+  let N := ∑ w : InfinitePlace K, ∑ _ : I, (Place.inf w).deg * k
   obtain ⟨C₀,h₀⟩ : ∃ C : ℝ, ∀ x, ‖f x‖ ≤ C := by simpa using! f.decay' 0 0
   obtain ⟨C₁,h₁⟩ : ∃ C : ℝ, ∀ x, ‖x‖ ^ N * ‖f x‖ ≤ C := by simpa using! f.decay' N 0
   refine ⟨max 0 (max C₀ C₁), le_max_left .., fun x => ?_⟩
   let M := max 1 ‖x‖
-  have hw : (∏ w : InfinitePlace K, localWeight (Place.inf w) (x w)) ≤ M ^ N := by
+  have hw : (∏ w : InfinitePlace K, localWeight k (Place.inf w) (x w)) ≤ M ^ N := by
     simp only [N, ← Finset.prod_pow_eq_pow_sum, localWeight]
     apply Finset.prod_le_prod₀
     · exact fun w _ => Finset.prod_nonneg fun i _ =>
@@ -84,29 +84,29 @@ private lemma arch_weight_bound (f : 𝓢(ArchVector I K, ℂ)) :
     rw [max_eq_right (le_of_not_ge hx)]
     exact (h₁ x).trans ((le_max_right ..).trans (le_max_right ..))
 
-private def heightPow (x : I → Adele K) : ℝ := ∏ i, (x i).height ^ 3
+private def heightPow (k : ℕ) (x : I → Adele K) : ℝ := ∏ i, (x i).height ^ k
 
-private lemma joint_height (x : I → Adele K) :
-    heightPow x = (∏ w : InfinitePlace K, localWeight (Place.inf w) (fun i => x i (Place.inf w))) *
-      ∏ᶠ w : FinPlace K, localWeight (Place.fin w) (fun i => x i (Place.fin w)) := by
-  let a (i : I) (v : Place K) := (max 1 (v.moduleCharacter (x i v))) ^ 3
+private lemma joint_height (k : ℕ) (x : I → Adele K) :
+    heightPow k x = (∏ w : InfinitePlace K, localWeight k (Place.inf w) (fun i => x i (Place.inf w))) *
+      ∏ᶠ w : FinPlace K, localWeight k (Place.fin w) (fun i => x i (Place.fin w)) := by
+  let a (i : I) (v : Place K) := (max 1 (v.moduleCharacter (x i v))) ^ k
   have ha (i : I) : ∀ᶠ v : Place K in cofinite, a i v = 1 :=
     (show ∀ᶠ v : Place K in cofinite, max 1 (v.moduleCharacter (x i v)) = 1 from
       Adele.finite_height (x i)).mono fun v h => by simp [a,h]
   have hb : ∀ᶠ v : Place K in cofinite, (∏ i, a i v) = 1 :=
     (eventually_all.mpr ha).mono fun v h => Finset.prod_eq_one fun i _ => h i
-  have hx (i : I) : (x i).height ^ 3 = ∏ᶠ v, a i v := by
+  have hx (i : I) : (x i).height ^ k = ∏ᶠ v, a i v := by
     rw [Adele.height, finprod_pow (Adele.finite_height (x i))]
   simp only [heightPow, hx]
   rw [prod_finprod_comm Finset.univ a (fun i _ => ha i), Place.finprod_split hb]
   rfl
 
-private def vectorDecay (x : I → Adele K) : ℝ := ∏ i, (x i).decay
+private def vectorDecayPow (k : ℕ) (x : I → Adele K) : ℝ := ∏ i, ((x i).height ^ k)⁻¹
 
-private theorem RestrictedTest.decay (T : RestrictedTest I K) :
-    ∃ C ≥ 0, ∀ x : I → Adele K, ‖T.eval x‖ ≤ C * vectorDecay x := by
-  obtain ⟨D,hD,hArch⟩ := arch_weight_bound T.arch
-  choose C hC hFin using fun w => finite_weight_bound w (T.fin w) (T.finite_test w)
+private theorem RestrictedTest.decay (T : RestrictedTest I K) (k : ℕ) :
+    ∃ C ≥ 0, ∀ x : I → Adele K, ‖T.eval x‖ ≤ C * vectorDecayPow k x := by
+  obtain ⟨D,hD,hArch⟩ := arch_weight_bound k T.arch
+  choose C hC hFin using fun w => finite_weight_bound k w (T.fin w) (T.finite_test w)
   let B (w : FinPlace K) := if T.fin w = basicVec I w then 1 else C w
   have hB (w : FinPlace K) : 0 ≤ B w := by
     unfold B; split; exact zero_le_one; exact hC w
@@ -116,8 +116,8 @@ private theorem RestrictedTest.decay (T : RestrictedTest I K) :
   let z (w : FinPlace K) (i : I) := x i (Place.fin w)
   have zInt : ∀ᶠ w : FinPlace K in cofinite, z w ∈ integerVec I K (Place.fin w) :=
     Place.eventually_iff_fin.mp (toLocal I K x).2
-  have hweight : Function.HasFiniteMulSupport (fun w => localWeight (Place.fin w) (z w)) :=
-    zInt.mono fun w hw => localWeight_of_integer w (z w) hw
+  have hweight : Function.HasFiniteMulSupport (fun w => localWeight k (Place.fin w) (z w)) :=
+    zInt.mono fun w hw => localWeight_of_integer k w (z w) hw
   have htest : Function.HasFiniteMulSupport (fun w => T.fin w (z w)) := by
     filter_upwards [zInt, T.standard] with w hz hw
     change T.fin w (z w) = 1
@@ -127,30 +127,32 @@ private theorem RestrictedTest.decay (T : RestrictedTest I K) :
       fun w h => by change ‖T.fin w (z w)‖ = 1; rw [h, norm_one]
   have hn : ‖∏ᶠ w, T.fin w (z w)‖ = ∏ᶠ w, ‖T.fin w (z w)‖ :=
     map_finprod (normHom : ℂ →*₀ ℝ) htest
-  have hLocal (w : FinPlace K) : localWeight (Place.fin w) (z w) * ‖T.fin w (z w)‖ ≤ B w := by
+  have hLocal (w : FinPlace K) : localWeight k (Place.fin w) (z w) * ‖T.fin w (z w)‖ ≤ B w := by
     unfold B
     split
     · rename_i test
       rw [test, basicVec]
       by_cases h : z w ∈ integerVec I K (Place.fin w)
-      · rw [indicator_of_mem h, localWeight_of_integer w _ h]
+      · rw [indicator_of_mem h, localWeight_of_integer k w _ h]
         simp
       · rw [indicator_of_notMem h]
         simp
     · exact hFin w _
-  have hProd : heightPow x * ‖T.eval x‖ ≤ D * ∏ᶠ w, B w := by
-    rw [joint_height]
-    change (_ * ∏ᶠ w, localWeight (Place.fin w) (z w)) *
+  have hProd : heightPow k x * ‖T.eval x‖ ≤ D * ∏ᶠ w, B w := by
+    rw [joint_height k]
+    change (_ * ∏ᶠ w, localWeight k (Place.fin w) (z w)) *
       ‖T.arch (fun w i => x i (Place.inf w)) * ∏ᶠ w, T.fin w (z w)‖ ≤ _
     rw [norm_mul, hn, mul_mul_mul_comm, ← finprod_mul_distrib hweight hnorm]
     exact mul_le_mul (hArch _) (finprod_le_finprod₀ (hweight.mul hnorm)
-      (fun w => mul_nonneg (localWeight_nonneg _ _) (norm_nonneg _)) hBfin hLocal)
-      (finprod_nonneg (fun w => mul_nonneg (localWeight_nonneg _ _) (norm_nonneg _))) hD
-  have hp : 0 < heightPow x := Finset.prod_pos fun i _ => pow_pos (x i).height_pos _
-  change ‖T.eval x‖ ≤ (D * ∏ᶠ w, B w) * ∏ i, ((x i).height ^ 3)⁻¹
+      (fun w => mul_nonneg (localWeight_nonneg k _ _) (norm_nonneg _)) hBfin hLocal)
+      (finprod_nonneg (fun w => mul_nonneg (localWeight_nonneg k _ _) (norm_nonneg _))) hD
+  have hp : 0 < heightPow k x := Finset.prod_pos fun i _ => pow_pos (x i).height_pos _
+  change ‖T.eval x‖ ≤ (D * ∏ᶠ w, B w) * ∏ i, ((x i).height ^ k)⁻¹
   rw [Finset.prod_inv_distrib]
   simpa only [heightPow, div_eq_mul_inv] using
     (le_div_iff₀ hp).mpr (by simpa only [mul_comm] using hProd)
+
+private abbrev vectorDecay (x : I → Adele K) : ℝ := vectorDecayPow 3 x
 
 section LatticeSum
 
@@ -164,13 +166,13 @@ private theorem summable_vectorDecay :
     (ExtendedRiemannHypothesis.Activation.Arch.sum_pi_le f hf₀
       (fun _ => Adele.summable_decay K) (e := id) Function.injective_id)
 
-private theorem schwartzBruhat_growth {f : (I → Adele K) → ℂ} (hf : f ∈ SchwartzBruhat I K) :
-    Continuous f ∧ ∃ C ≥ 0, ∀ x : I → Adele K, ‖f x‖ ≤ C * vectorDecay x := by
+private theorem schwartzBruhat_growth_power (k : ℕ) {f : (I → Adele K) → ℂ} (hf : f ∈ SchwartzBruhat I K) :
+    Continuous f ∧ ∃ C ≥ 0, ∀ x : I → Adele K, ‖f x‖ ≤ C * vectorDecayPow k x := by
   refine Submodule.span_induction
-    (p := fun f _ => Continuous f ∧ ∃ C ≥ 0, ∀ x, ‖f x‖ ≤ C * vectorDecay x)
+    (p := fun f _ => Continuous f ∧ ∃ C ≥ 0, ∀ x, ‖f x‖ ≤ C * vectorDecayPow k x)
     ?_ ?_ ?_ ?_ hf
   · rintro _ ⟨T,rfl⟩
-    exact ⟨T.continuous, T.decay⟩
+    exact ⟨T.continuous, T.decay k⟩
   · exact ⟨continuous_const, 0, le_rfl, fun x => by simp⟩
   · rintro f g _ _ ⟨hf,C,hC,hbound⟩ ⟨hg,D,hD,hbound'⟩
     refine ⟨hf.add hg, C + D, add_nonneg hC hD, fun x => ?_⟩
@@ -181,11 +183,24 @@ private theorem schwartzBruhat_growth {f : (I → Adele K) → ℂ} (hf : f ∈ 
     simpa only [Pi.smul_apply, norm_smul, mul_assoc] using
       (mul_le_mul_of_nonneg_left (hbound x) (norm_nonneg c))
 
+/-- Every vector Schwartz–Bruhat function over a number field has arbitrary
+polynomial decay in the product of its scalar adelic heights. -/
+theorem schwartzBruhat_heightBound (k : ℕ) {f : (I → Adele K) → ℂ}
+    (hf : f ∈ SchwartzBruhat I K) :
+    ∃ C ≥ 0, ∀ x, (∏ i : I, (x i).height ^ k) * ‖f x‖ ≤ C := by
+  obtain ⟨_, C, hC, bound⟩ := schwartzBruhat_growth_power k hf
+  refine ⟨C,hC,fun x => ?_⟩
+  have h := bound x
+  have hp : 0 < ∏ i : I, (x i).height ^ k := Finset.prod_pos fun i _ => pow_pos (x i).height_pos _
+  change ‖f x‖ ≤ C * ∏ i : I, ((x i).height ^ k)⁻¹ at h
+  rw [Finset.prod_inv_distrib, ← div_eq_mul_inv] at h
+  simpa only [mul_comm] using (le_div_iff₀ hp).mp h
+
 /-- Full Schwartz–Bruhat tests have absolute rational lattice sums and continuous periodizations. -/
 theorem schwartzBruhat_summation {f : (I → Adele K) → ℂ} (hf : f ∈ SchwartzBruhat I K) :
     Continuous f ∧ Continuous (vecPeriod I K f) ∧
       Summable (fun x : I → K => ‖f (diagVec I K x)‖) := by
-  obtain ⟨hc, C, hC, h⟩ := schwartzBruhat_growth hf
+  obtain ⟨hc, C, hC, h⟩ := schwartzBruhat_growth_power 3 hf
   refine ⟨hc, ?_, ((summable_vectorDecay (I := I) (K := K)).mul_left C).of_nonneg_of_le
     (fun _ => norm_nonneg _) (fun x => h (diagVec I K x))⟩
   obtain ⟨A,hA,hAineq⟩ := Adele.decay_add_bound K
@@ -206,7 +221,7 @@ theorem schwartzBruhat_summation {f : (I → Adele K) → ℂ} (hf : f ∈ Schwa
   refine (h _).trans ?_
   rw [mul_assoc]
   apply mul_le_mul_of_nonneg_left _ hC
-  unfold vectorDecay D
+  unfold vectorDecay vectorDecayPow D
   rw [← Finset.prod_mul_distrib]
   apply Finset.prod_le_prod₀
   · exact fun i _ => (Adele.decay_nonneg _)

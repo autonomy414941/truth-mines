@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.AffinePointChange
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.LFunction.RationalEuler
 
 /-!
 # Base-change homomorphism of actual Weierstrass point groups
@@ -116,5 +117,74 @@ theorem exists_baseChangePoint_some_of_coordinate_range
     simpa only [Algebra.ofId_apply, ha, hb] using h
   refine ⟨Point.some a b hn, ?_⟩
   simp only [Point.baseChange, Point.map_some, Algebra.ofId_apply, ha, hb]
+
+/-- Additive equivalence on nonsingular affine points induced by a field equivalence `e : F ≃+* L`. -/
+def pointAddEquivOfFieldEquiv {F L : Type*} [Field F] [Field L] [DecidableEq F] [DecidableEq L]
+    (e : F ≃+* L) (V : WeierstrassCurve F) :
+    V.toAffine.Point ≃+ (V.map e.toRingHom).toAffine.Point where
+  __ := RationalEuler.weierstrassPointEquivOfRingEquiv e V
+  map_add' P Q := by
+    let : Algebra F L := e.toRingHom.toAlgebra
+    have hm (R : V.toAffine.Point) :
+        RationalEuler.weierstrassPointEquivOfRingEquiv e V R = baseChangePointHom L V R := by
+      cases R with
+      | zero => exact (map_zero (baseChangePointHom L V)).symm
+      | some x y h =>
+        obtain ⟨h', he⟩ := baseChangePointHom_some L V h
+        rw [he]
+        rfl
+    change RationalEuler.weierstrassPointEquivOfRingEquiv e V (P + Q) =
+      RationalEuler.weierstrassPointEquivOfRingEquiv e V P +
+        RationalEuler.weierstrassPointEquivOfRingEquiv e V Q
+    simp only [hm, map_add]
+    rfl
+
+/-- Additive equivalence `C₁.Point ≃+ C₂.Point` induced by an `F`-algebra equivalence
+`e : E₁ ≃ₐ[F] E₂` between extensions whose affine curves `C₁` and `C₂` agree with
+`(W.baseChange E₁).toAffine` and `(W.baseChange E₂).toAffine`. -/
+def baseChangeAlgEquivPointEquiv {F E₁ E₂ : Type*} [Field F] [Field E₁] [Field E₂]
+    [DecidableEq E₁] [DecidableEq E₂] [Algebra F E₁] [Algebra F E₂]
+    (W : WeierstrassCurve F) (e : E₁ ≃ₐ[F] E₂)
+    {C₁ : WeierstrassCurve.Affine E₁} {C₂ : WeierstrassCurve.Affine E₂}
+    (h₁ : C₁ = (W.baseChange E₁).toAffine) (h₂ : (W.baseChange E₂).toAffine = C₂) :
+    C₁.Point ≃+ C₂.Point :=
+  (affineCurveEqPointEquiv h₁).trans
+    ((pointAddEquivOfFieldEquiv e.toRingEquiv (W.baseChange E₁)).trans
+      (affineCurveEqPointEquiv <| by
+        have hmap : ((W.baseChange E₁).map e.toRingHom).toAffine =
+            (W.baseChange E₂).toAffine := by
+          ext <;> simp [WeierstrassCurve.baseChange, e.commutes]
+        exact hmap.trans h₂))
+
+theorem baseChangeAlgEquivPointEquiv_some {F E₁ E₂ : Type*} [Field F] [Field E₁] [Field E₂]
+    [DecidableEq E₁] [DecidableEq E₂] [Algebra F E₁] [Algebra F E₂]
+    (W : WeierstrassCurve F) (e : E₁ ≃ₐ[F] E₂)
+    {C₁ : WeierstrassCurve.Affine E₁} {C₂ : WeierstrassCurve.Affine E₂}
+    (h₁ : C₁ = (W.baseChange E₁).toAffine) (h₂ : (W.baseChange E₂).toAffine = C₂)
+    {x y : E₁} (h : C₁.Nonsingular x y) :
+    ∃ h' : C₂.Nonsingular (e x) (e y),
+      baseChangeAlgEquivPointEquiv W e h₁ h₂ (.some x y h) = .some (e x) (e y) h' :=
+  ⟨_, rfl⟩
+
+theorem baseChangeAlgEquivPointEquiv_comm_map
+    {F E₁ E₂ B₁ B₂ : Type*} [Field F] [Field E₁] [Field E₂] [CommRing B₁] [CommRing B₂]
+    [DecidableEq E₁] [DecidableEq E₂] [Algebra F E₁] [Algebra F E₂]
+    [Algebra B₁ E₁] [Algebra B₂ E₂]
+    (W : WeierstrassCurve F) (e : E₁ ≃ₐ[F] E₂)
+    {V₁ : WeierstrassCurve.Affine B₁} {V₂ : WeierstrassCurve.Affine B₂}
+    (h₁ : (V₁ ⁄ E₁) = (W.baseChange E₁).toAffine)
+    (h₂ : (W.baseChange E₂).toAffine = (V₂ ⁄ E₂))
+    (σ₁ : E₁ →ₐ[B₁] E₁) (σ₂ : E₂ →ₐ[B₂] E₂)
+    (hσ : ∀ x : E₁, e (σ₁ x) = σ₂ (e x)) (Q : (V₁ ⁄ E₁).Point) :
+    baseChangeAlgEquivPointEquiv W e h₁ h₂ (Point.map (W' := V₁) σ₁ Q) =
+      Point.map (W' := V₂) σ₂ (baseChangeAlgEquivPointEquiv W e h₁ h₂ Q) := by
+  cases Q with
+  | zero => rfl
+  | some x y h =>
+    rw [Point.map_some]
+    obtain ⟨_, hT₁⟩ := baseChangeAlgEquivPointEquiv_some W e h₁ h₂ _
+    obtain ⟨_, hT₂⟩ := baseChangeAlgEquivPointEquiv_some W e h₁ h₂ h
+    rw [hT₁, hT₂, Point.map_some]
+    exact (Point.some.injEq _ _ _ _ _ _).mpr ⟨hσ x, hσ y⟩
 
 end TruthMines.Core.NumberTheory.EllipticArithmetic
