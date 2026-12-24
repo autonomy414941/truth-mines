@@ -9,31 +9,46 @@ public import TruthMines.Core.MeasureTheory.GaugeTheory.TimeReflectionAction
 public import TruthMines.Results.YangMills4DMassGap.Statement
 
 /-!
-# Witnesses, Non-Vacuous Half-Torus Mass-Gap Bridge & Exclusions for `YangMills4DMassGap`
+# Witnesses, Subsequential Half-Torus Mass-Gap Bridges & Regression Lemmas for `YangMills4DMassGap`
 
-Machine-checked sanity and bridge theorems (`0 sorry`) accompanying
-`TruthMines.Results.YangMills4DMassGap.Statement`:
+Machine-checked sanity, bridge, positive-regression, and exclusion theorems (`0 sorry`)
+accompanying `TruthMines.Results.YangMills4DMassGap.Statement`:
 * `wilsonActionG_sun_eq`, `wilsonMeasureG_sun_eq`, `siteReflectConfigG_sun_eq`,
   `periodicLift_siteReflectConfig`, `oneLoopSlopeSUN_two_eq`, `latticeSchwinger_apply`:
   definitional agreement with `Core` on `SUN N`, intertwining of `siteReflectConfig` with
-  `reflection` under `periodicLift`, exact `SU(2)` 1-loop slope `11 / (3 π²)`, and public integral
+  `reflection` under `periodicLift`, exact `SU(2)` 1-loop slope `11 / (3 π²)`, and integral
   evaluation of `latticeSchwinger`.
-* `isTimeReflectionClosed_of_singleShift`, `plaquettePlaneRaw_reflection`,
-  `isTimeReflectionClosed_curvatureWitnessObs`, and `not_isTimeReflectionClosed_oppositeParityMix`:
-  positive satisfiability witnesses of `IsTimeReflectionClosed` across all 6 spacetime curvature
-  planes and the 6-plaquette scalar `plaquetteScalarRaw` channel, alongside constructive exclusion
-  of unclosed `0^{++} + Z_k · 0^{-+}` opposite-parity mixtures (`Theorem W8-125(a,b)`).
-* `wilson4D_continuum_os_mass_gap` & `wilson4D_continuum_os_mass_gap_of_wrapAround`: bridges uniform
-  half-torus (`2 * n ≤ L_k(0)`) or periodic wrap-around exponential decay of `latticePolyConnected`
-  under `periodicWilsonLaw` across any dense test-polynomial family (e.g. non-coincident positive-time
-  polynomials) to `HasOSTimeMassGap`, together with `periodicWrapAround_pos_and_halfTorus_decay`
-  (positive `L₀`-periodic satisfiability witness) and `periodic_eq_zero_of_all_nat_exp_decay`
-  (documenting why unrestricted all-`n` decay on a fixed periodic torus would force zero).
-* `isCompactSimpleGaugeGroup_sun2` & `witness_claim_sun2_of_su2`: positive satisfiability witness
-  for `IsCompactSimpleGaugeGroup (SUN 2)` and `SUN 2` realization of `Claim.yangMills4DMassGap`.
-* `not_isCompactSimpleGaugeGroup_of_comm`, `not_isCompactSimpleGaugeGroup_prod`, and
-  `elementaryGaussianWick_not_NotWickGaussianOffDiagonal`: exclusions of Abelian gauge groups,
-  direct-product gauge groups, and elementary / generalized-free Gaussian Wick fields.
+* `wilson4D_subseq_continuum_os_mass_gap`, `wilson4D_continuum_os_mass_gap`,
+  `wilson4D_continuum_os_mass_gap_of_wrapAround`, `reflectedTestPair_uniformlyNonCoincident`, and
+  `wilson4D_reflectedDouble_subseq_os_mass_gap`: bridges uniform half-torus (`2 * n ≤ L_{φ k}(0)`)
+  exponential decay of `latticePolyConnected` (or the physical reflected-double lattice pairing
+  `latticeReflectedPolyConnected`) along any strictly monotone subsequence `φ` across a dense
+  family of separated positive-time test polynomials directly to `HasOSTimeMassGap`, verifying that
+  every reflected pair of strictly positive-time non-coincident tests is automatically
+  `UniformlyNonCoincident` at all forward shifts `t ≥ 0`. Also includes the scalar periodic toy
+  model `periodicWrapAround_pos_and_halfTorus_decay` paired with
+  `periodic_eq_zero_of_all_nat_exp_decay` (showing why half-torus restriction `2 * n ≤ L₀` is
+  essential on periodic tori).
+* `hasReflectedDoubleOffDiagLimit_of_zeroShiftEq`,
+  `hasReflectedDoubleOffDiagLimit_of_partnerDefectZero`,
+  `hasReflectedDoubleOffDiagLimit_siteCenteredScalarUnit`,
+  `hasReflectedDoubleOffDiagLimit_siteCenteredMixedPlanes`,
+  `hasReflectedDoubleOffDiagLimit_scalarOnlyObs`, and
+  `hasReflectedDoubleOffDiagLimit_mixedPlaneObs`: positive regression lemmas verifying that
+  `HasReflectedDoubleOffDiagLimit` covers single-label `plaquetteScalarRaw` on `Unit`, all 6
+  curvature planes with arbitrary `k`-varying mixing ratio `Z₂(k)/Z₁(k)`, and planes with
+  independent centerings `c(k, p)` (unconditionally for site-centered stencils and under 1-lattice-step
+  electric time-shift vanishing for raw corner-anchored stencils).
+* `electricTimeDiffSU2`, `gaugeInvariant_electricTimeDiffSU2`,
+  `dependsOn_electricTimeDiffSU2`, `electricTimeDiffSU2_reflection`,
+  `exists_electricTimeDiffSU2_eq_two`, `not_hasReflectedDoubleOffDiagLimit_of_unbounded_odd`, and
+  `not_hasReflectedDoubleOffDiagLimit_sun2_electricTimeDiff`: concrete `SUN 2` gauge-invariant
+  7-link odd observable `P_{01}(0) - P_{01}(-e₀)` and machine-checked rejection of growing-`Z_k`
+  opposite-parity mixtures `Φ_even + Z_k · Φ_odd` whose reflected 2-point pairings diverge.
+* `isCompactSimpleGaugeGroup_sun2`, conditional implication `witness_claim_sun2_of_su2`,
+  `not_isCompactSimpleGaugeGroup_of_comm`, `not_isCompactSimpleGaugeGroup_prod`, and
+  `elementaryGaussianWick_not_NotWickGaussianOffDiagonal`: `SUN 2` group witness and exclusions of
+  Abelian groups, direct-product groups, and elementary / generalized-free Gaussian Wick fields.
 -/
 
 @[expose] public section
@@ -63,6 +78,8 @@ theorem oneLoopSlopeSUN_pos {N : ℕ} (hN : 2 ≤ N) : 0 < oneLoopSlopeSUN N := 
 theorem yangMills4DMassGapSU2_of_all_SUN (h : ∀ (N : ℕ) (hN : 2 ≤ N), YangMills4DMassGapSUN N hN) :
     Claim.yangMills4DMassGapSU2 := h 2 le_rfl
 
+/-- Conditional implication showing that a proof of `Claim.yangMills4DMassGapSU2` witnesses the
+`G = SUN 2` conclusion of `Claim.yangMills4DMassGap` (via `b₀ = oneLoopSlopeSUN 2`). -/
 theorem witness_claim_sun2_of_su2 (h : Claim.yangMills4DMassGapSU2) :
     ∃ (d : ℕ) (hd : 2 ≤ d) (ρ : SUN 2 →* Matrix.unitaryGroup (Fin d) ℂ) (hρ : Continuous ρ),
       Function.Injective ρ ∧ HasYangMills4DMassGapWithRep (SUN 2) d hd ρ hρ :=
@@ -80,7 +97,7 @@ theorem latticeSchwinger_apply {G Label : Type} [TopologicalSpace G] [CompactSpa
   filter_upwards [(latticeCorrelation_memLp μ O a w).coeFn_toLp] with x hx
   simp [hx, smul_eq_mul]
 
-/-! ## 1. Non-Vacuous Half-Torus `periodicWilsonLaw` Exponential Clustering → `HasOSTimeMassGap` -/
+/-! ## 1. Subsequential Half-Torus Exponential Clustering & Reflected-Double Bridge to `HasOSTimeMassGap` -/
 
 noncomputable def latticePolyConnected {G Label : Type} [TopologicalSpace G] [CompactSpace G]
     [MeasurableSpace G] (μ : Measure (LinkField G)) [IsProbabilityMeasure μ]
@@ -88,6 +105,70 @@ noncomputable def latticePolyConnected {G Label : Type} [TopologicalSpace G] [Co
   let S := latticeSchwinger μ O a; let vac := Finsupp.single (Schwinger.vacuumWord Label) (1 : ℂ)
   Schwinger.schwingerPair S p (Schwinger.advancePolynomial (Real.toNNReal (a * (n : ℝ))) p) -
     star (Schwinger.schwingerPair S vac p) * Schwinger.schwingerPair S vac p
+
+/-- Subsequential bridge (`φ : ℕ → ℕ`, `Tendsto φ atTop atTop`, e.g. any `StrictMono φ`) from
+uniform half-torus (`2 * n ≤ L_{φ k}(0)`) exponential decay of `periodicWilsonLaw` connected
+correlators at physical rate `Δ > 0` across a dense test-polynomial family to `HasOSTimeMassGap`. -/
+theorem wilson4D_subseq_continuum_os_mass_gap {G Label' J : Type} [Group G] [TopologicalSpace G]
+    [IsTopologicalGroup G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G] [SecondCountableTopology G]
+    {d : ℕ} (ρ : G →* Matrix.unitaryGroup (Fin d) ℂ) (hρ : Continuous ρ)
+    {a β : ℕ → ℝ} {L : ℕ → Fin 4 → ℕ} {b₀ : ℝ} (hTr : YangMillsScalingTrajectory a β L b₀)
+    {φ : ℕ → ℕ} (hφ : Tendsto φ atTop atTop)
+    (O' : ℕ → Label' → C(LinkField G, ℂ)) {F' : Schwinger.Family Label'}
+    (hOS' : Schwinger.ScalarOSTimeData F')
+    (q : J → Schwinger.TestPolynomial Label')
+    (hq : DenseRange (fun j => FormDomain.quantize (Schwinger.schwingerForm F' hOS'.reflected) (q j)))
+    {Δ : ℝ} (hΔ : 0 < Δ)
+    (hconv : let _ := hTr.neZero; let _ : Fact (Continuous ρ) := ⟨hρ⟩
+      ∀ (j : J) (t : ℝ≥0), Tendsto (fun k =>
+        latticePolyConnected (periodicWilsonLaw ρ (L (φ k)) (β (φ k))) (O' (φ k)) (a (φ k))
+          (q j) ⌊(t : ℝ) / a (φ k)⌋₊)
+        atTop (𝓝 (PhysicalScaleLimit.connected (Schwinger.intrinsicT hOS') (Schwinger.intrinsicVacuum hOS')
+          (FormDomain.quantize (Schwinger.schwingerForm F' hOS'.reflected) (q j)) t)))
+    (hdecay : let _ := hTr.neZero; let _ : Fact (Continuous ρ) := ⟨hρ⟩
+      ∀ j : J, ∃ C : ℝ, ∀ᶠ k in atTop, ∀ n : ℕ, 2 * n ≤ L (φ k) 0 →
+        ‖latticePolyConnected (periodicWilsonLaw ρ (L (φ k)) (β (φ k))) (O' (φ k)) (a (φ k)) (q j) n‖ ≤
+          C * Real.exp (-Δ * (a (φ k) * (n : ℝ)))) :
+    HasOSTimeMassGap hOS' Δ ∧
+      (∀ t : ℝ≥0, 0 < t → ‖vacuumRestriction (Schwinger.intrinsicT hOS' t) (Schwinger.intrinsicVacuum hOS')‖ < 1) := by
+  let _ := hTr.neZero; let _ : Fact (Continuous ρ) := ⟨hρ⟩
+  obtain ⟨h₀, hAdd, hPos, _, hΩunit, hΩ⟩ := Schwinger.intrinsic_time_semigroup_quantization hOS'
+  have hmesh_pos : ∀ k, 0 < a (φ k) := fun k => hTr.mesh_pos (φ k)
+  have hmesh_zero : Tendsto (fun k => a (φ k)) atTop (𝓝 0) := hTr.mesh_zero.comp hφ
+  have hvol0 : Tendsto (fun k => a (φ k) * (L (φ k) 0 : ℝ)) atTop atTop := (hTr.phys_vol 0).comp hφ
+  have hGap : HasOSTimeMassGap hOS' Δ := fun u => by
+    apply (vacuum_spectrum_iff_connected_decay (Schwinger.intrinsicT hOS' u) (hPos u).1
+      (Schwinger.intrinsicVacuum hOS') (hΩ u) hΩunit
+      (fun j => FormDomain.quantize (Schwinger.schwingerForm F' hOS'.reflected) (q j))
+      hq (Real.exp_pos _)).mpr
+    intro j
+    obtain ⟨C, hC⟩ := hdecay j
+    refine ⟨C, fun m => ?_⟩
+    let s : ℝ≥0 := m • u
+    have hhalf : ∀ᶠ k in atTop, 2 * ⌊(s : ℝ) / a (φ k)⌋₊ ≤ L (φ k) 0 := by
+      filter_upwards [(tendsto_atTop.mp hvol0) (2 * (s : ℝ))] with k hk
+      have hle := (PhysicalScaleLimit.latticeElapsed_interval (hmesh_pos k) s.property).1
+      unfold PhysicalScaleLimit.latticeElapsed at hle
+      have hmul : a (φ k) * ((2 * ⌊(s : ℝ) / a (φ k)⌋₊ : ℕ) : ℝ) ≤ a (φ k) * (L (φ k) 0 : ℝ) :=
+        calc a (φ k) * ((2 * ⌊(s : ℝ) / a (φ k)⌋₊ : ℕ) : ℝ)
+            = 2 * (a (φ k) * (⌊(s : ℝ) / a (φ k)⌋₊ : ℝ)) := by push_cast; ring
+          _ ≤ 2 * (s : ℝ) := mul_le_mul_of_nonneg_left hle zero_le_two
+          _ ≤ a (φ k) * (L (φ k) 0 : ℝ) := hk
+      exact Nat.cast_le.mp (le_of_mul_le_mul_left hmul (hmesh_pos k))
+    have hbd : ∀ᶠ k in atTop,
+        ‖latticePolyConnected (periodicWilsonLaw ρ (L (φ k)) (β (φ k))) (O' (φ k)) (a (φ k))
+          (q j) ⌊(s : ℝ) / a (φ k)⌋₊‖ ≤
+          C * Real.exp (-Δ * PhysicalScaleLimit.latticeElapsed (a (φ k)) (s : ℝ)) :=
+      (hC.and hhalf).mono fun k ⟨hkC, hkH⟩ => hkC _ hkH
+    have hlim := PhysicalScaleLimit.uniform_decay_passes hmesh_pos s.property hmesh_zero (hconv j s) hbd
+    rw [PhysicalScaleLimit.connected, PhysicalScaleLimit.time_semigroup_nsmul _ h₀ hAdd u m] at hlim
+    have hexp : -Δ * (s : ℝ) = (m : ℝ) * (-Δ * (u : ℝ)) := by
+      dsimp [s]; simp [nsmul_eq_mul, mul_left_comm]
+    calc
+      _ ≤ C * Real.exp (-Δ * (s : ℝ)) := hlim
+      _ = _ := by rw [hexp, Real.exp_nat_mul]
+  exact ⟨hGap, fun t ht => ((real_spectrum_subset_iff_norm_le _ ((hPos t).1.orthogonalProjectionOnto_comp _)
+    (Real.exp_pos _).le).mp (hGap t)).trans_lt (Real.exp_lt_one_iff.mpr (mul_neg_of_neg_of_pos (neg_neg_of_pos hΔ) ht))⟩
 
 theorem wilson4D_continuum_os_mass_gap {G Label J : Type} [Group G] [TopologicalSpace G]
     [IsTopologicalGroup G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G] [SecondCountableTopology G]
@@ -108,41 +189,8 @@ theorem wilson4D_continuum_os_mass_gap {G Label J : Type} [Group G] [Topological
         ‖latticePolyConnected (periodicWilsonLaw ρ (L k) (β k)) (O k) (a k) (q j) n‖ ≤
           C * Real.exp (-Δ * (a k * (n : ℝ)))) :
     HasOSTimeMassGap hOSTime Δ ∧
-      (∀ t : ℝ≥0, 0 < t → ‖vacuumRestriction (Schwinger.intrinsicT hOSTime t) (Schwinger.intrinsicVacuum hOSTime)‖ < 1) := by
-  let _ := hTr.neZero; let _ : Fact (Continuous ρ) := ⟨hρ⟩
-  obtain ⟨h₀, hAdd, hPos, _, hΩunit, hΩ⟩ := Schwinger.intrinsic_time_semigroup_quantization hOSTime
-  have hGap : HasOSTimeMassGap hOSTime Δ := fun u => by
-    apply (vacuum_spectrum_iff_connected_decay (Schwinger.intrinsicT hOSTime u) (hPos u).1
-      (Schwinger.intrinsicVacuum hOSTime) (hΩ u) hΩunit
-      (fun j => FormDomain.quantize (Schwinger.schwingerForm F hOSTime.reflected) (q j))
-      hq (Real.exp_pos _)).mpr
-    intro j
-    obtain ⟨C, hC⟩ := hdecay j
-    refine ⟨C, fun m => ?_⟩
-    let s : ℝ≥0 := m • u
-    have hhalf : ∀ᶠ k in atTop, 2 * ⌊(s : ℝ) / a k⌋₊ ≤ L k 0 := by
-      filter_upwards [(tendsto_atTop.mp (hTr.phys_vol 0)) (2 * (s : ℝ))] with k hk
-      have hle := (PhysicalScaleLimit.latticeElapsed_interval (hTr.mesh_pos k) s.property).1
-      unfold PhysicalScaleLimit.latticeElapsed at hle
-      have hmul : a k * ((2 * ⌊(s : ℝ) / a k⌋₊ : ℕ) : ℝ) ≤ a k * (L k 0 : ℝ) :=
-        calc a k * ((2 * ⌊(s : ℝ) / a k⌋₊ : ℕ) : ℝ)
-            = 2 * (a k * (⌊(s : ℝ) / a k⌋₊ : ℝ)) := by push_cast; ring
-          _ ≤ 2 * (s : ℝ) := mul_le_mul_of_nonneg_left hle zero_le_two
-          _ ≤ a k * (L k 0 : ℝ) := hk
-      exact Nat.cast_le.mp (le_of_mul_le_mul_left hmul (hTr.mesh_pos k))
-    have hbd : ∀ᶠ k in atTop,
-        ‖latticePolyConnected (periodicWilsonLaw ρ (L k) (β k)) (O k) (a k) (q j) ⌊(s : ℝ) / a k⌋₊‖ ≤
-          C * Real.exp (-Δ * PhysicalScaleLimit.latticeElapsed (a k) (s : ℝ)) :=
-      (hC.and hhalf).mono fun k ⟨hkC, hkH⟩ => hkC _ hkH
-    have hlim := PhysicalScaleLimit.uniform_decay_passes hTr.mesh_pos s.property hTr.mesh_zero (hconv j s) hbd
-    rw [PhysicalScaleLimit.connected, PhysicalScaleLimit.time_semigroup_nsmul _ h₀ hAdd u m] at hlim
-    have hexp : -Δ * (s : ℝ) = (m : ℝ) * (-Δ * (u : ℝ)) := by
-      dsimp [s]; simp [nsmul_eq_mul, mul_left_comm]
-    calc
-      _ ≤ C * Real.exp (-Δ * (s : ℝ)) := hlim
-      _ = _ := by rw [hexp, Real.exp_nat_mul]
-  exact ⟨hGap, fun t ht => ((real_spectrum_subset_iff_norm_le _ ((hPos t).1.orthogonalProjectionOnto_comp _)
-    (Real.exp_pos _).le).mp (hGap t)).trans_lt (Real.exp_lt_one_iff.mpr (mul_neg_of_neg_of_pos (neg_neg_of_pos hΔ) ht))⟩
+      (∀ t : ℝ≥0, 0 < t → ‖vacuumRestriction (Schwinger.intrinsicT hOSTime t) (Schwinger.intrinsicVacuum hOSTime)‖ < 1) :=
+  wilson4D_subseq_continuum_os_mass_gap ρ hρ hTr tendsto_id O hOSTime q hq hΔ hconv hdecay
 
 theorem wilson4D_continuum_os_mass_gap_of_wrapAround {G Label J : Type} [Group G] [TopologicalSpace G]
     [IsTopologicalGroup G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G] [SecondCountableTopology G]
@@ -176,6 +224,186 @@ theorem wilson4D_continuum_os_mass_gap_of_wrapAround {G Label J : Type} [Group G
       ≤ C * (Real.exp (-Δ * (a k * (n : ℝ))) + Real.exp (-Δ * (a k * ((L k 0 - n : ℕ) : ℝ)))) := hk n hnL
     _ ≤ 2 * C * Real.exp (-Δ * (a k * (n : ℝ))) := by nlinarith [hC0, hexp_le]
 
+/-- Every reflected product `reflectedTestPair timeFlip f (translationTest n (-timeVector t) g)` of
+strictly positive-time, internally non-coincident tests `f` and `g` is automatically
+`UniformlyNonCoincident` uniformly across all forward shifts `t ≥ 0` (so `HasReflectedDoubleOffDiagLimit`
+controls all separated OS pairings without touching coincident diagonals). -/
+theorem reflectedTestPair_uniformlyNonCoincident {m n : ℕ} (f : Schwinger.Test m)
+    (g : Schwinger.Test n) {δ : ℝ} (hδ : 0 < δ)
+    (hf_pos : ∀ x ∈ tsupport (f : _ → ℂ), ∀ i : Fin m, δ ≤ x i 0)
+    (hf_sep : ∀ x ∈ tsupport (f : _ → ℂ), ∀ i₁ i₂ : Fin m, i₁ ≠ i₂ → δ ≤ ‖x i₁ - x i₂‖)
+    (hg_pos : ∀ y ∈ tsupport (g : _ → ℂ), ∀ j : Fin n, δ ≤ y j 0)
+    (hg_sep : ∀ y ∈ tsupport (g : _ → ℂ), ∀ j₁ j₂ : Fin n, j₁ ≠ j₂ → δ ≤ ‖y j₁ - y j₂‖)
+    (t : ℝ≥0) :
+    UniformlyNonCoincident (Schwinger.reflectedTestPair Schwinger.timeFlip f
+      (Schwinger.translationTest n (-Schwinger.timeVector (t : ℝ)) g)) := by
+  let F := Schwinger.reflectedTestPair Schwinger.timeFlip f
+    (Schwinger.translationTest n (-Schwinger.timeVector (t : ℝ)) g)
+  let L₁ : (Fin (m + n) → Schwinger.Euclidean4) → (Fin m → Schwinger.Euclidean4) :=
+    fun X i => Schwinger.timeFlip (X (Fin.castAdd n i.rev))
+  let L₂ : (Fin (m + n) → Schwinger.Euclidean4) → (Fin n → Schwinger.Euclidean4) :=
+    fun X j => X (Fin.natAdd m j) + -Schwinger.timeVector (t : ℝ)
+  have hL₁_cont : Continuous L₁ := continuous_pi fun i =>
+    Schwinger.timeFlip.continuous.comp (continuous_apply _)
+  have hL₂_cont : Continuous L₂ := continuous_pi fun j =>
+    (continuous_apply (Fin.natAdd m j)).add continuous_const
+  have hsub₁ : tsupport (F : _ → ℂ) ⊆ L₁ ⁻¹' tsupport (f : _ → ℂ) := by
+    refine closure_minimal (fun X hX => subset_tsupport _ ?_) ((isClosed_tsupport _).preimage hL₁_cont)
+    rw [Function.mem_support] at hX ⊢
+    intro h0; apply hX
+    simp only [F, Schwinger.reflectedTestPair_apply, Schwinger.translationTest_apply]
+    change star (f (L₁ X)) * g (L₂ X) = 0
+    rw [h0, star_zero, zero_mul]
+  have hsub₂ : tsupport (F : _ → ℂ) ⊆ L₂ ⁻¹' tsupport (g : _ → ℂ) := by
+    refine closure_minimal (fun X hX => subset_tsupport _ ?_) ((isClosed_tsupport _).preimage hL₂_cont)
+    rw [Function.mem_support] at hX ⊢
+    intro h0; apply hX
+    simp only [F, Schwinger.reflectedTestPair_apply, Schwinger.translationTest_apply]
+    change star (f (L₁ X)) * g (L₂ X) = 0
+    rw [h0, mul_zero]
+  refine ⟨δ, hδ, fun X hX a b hab => ?_⟩
+  have hX₁ : L₁ X ∈ tsupport (f : _ → ℂ) := hsub₁ hX
+  have hX₂ : L₂ X ∈ tsupport (g : _ → ℂ) := hsub₂ hX
+  revert b hab
+  refine Fin.addCases (fun i₁ b => ?_) (fun j₁ b => ?_) a
+  · refine Fin.addCases (fun i₂ hab => ?_) (fun j₂ _ => ?_) b
+    · have hi : i₁.rev ≠ i₂.rev := fun h => hab (congrArg (Fin.castAdd n) (Fin.rev_injective h))
+      have hsep := hf_sep (L₁ X) hX₁ i₁.rev i₂.rev hi
+      have hnorm : ‖L₁ X i₁.rev - L₁ X i₂.rev‖ = ‖X (Fin.castAdd n i₁) - X (Fin.castAdd n i₂)‖ := by
+        dsimp [L₁]; rw [Fin.rev_rev, Fin.rev_rev, ← map_sub]; exact Schwinger.timeFlip.norm_map _
+      rwa [hnorm] at hsep
+    · have h1 := hf_pos (L₁ X) hX₁ i₁.rev
+      simp only [L₁, Fin.rev_rev, Schwinger.timeFlip_apply, ↓reduceIte] at h1
+      have h2 := hg_pos (L₂ X) hX₂ j₂
+      have h2' : L₂ X j₂ 0 = X (Fin.natAdd m j₂) 0 - (t : ℝ) := by
+        simp [L₂, Schwinger.timeVector, sub_eq_add_neg]
+      rw [h2'] at h2
+      have ht0 : (0 : ℝ) ≤ (t : ℝ) := t.property
+      have h0le : δ ≤ ‖(X (Fin.castAdd n i₁) - X (Fin.natAdd m j₂)) 0‖ := by
+        change δ ≤ ‖X (Fin.castAdd n i₁) 0 - X (Fin.natAdd m j₂) 0‖
+        rw [Real.norm_eq_abs, abs_of_neg (by linarith)]
+        linarith
+      exact h0le.trans (PiLp.norm_apply_le (X (Fin.castAdd n i₁) - X (Fin.natAdd m j₂)) 0)
+  · refine Fin.addCases (fun i₂ _ => ?_) (fun j₂ hab => ?_) b
+    · have h1 := hf_pos (L₁ X) hX₁ i₂.rev
+      simp only [L₁, Fin.rev_rev, Schwinger.timeFlip_apply, ↓reduceIte] at h1
+      have h2 := hg_pos (L₂ X) hX₂ j₁
+      have h2' : L₂ X j₁ 0 = X (Fin.natAdd m j₁) 0 - (t : ℝ) := by
+        simp [L₂, Schwinger.timeVector, sub_eq_add_neg]
+      rw [h2'] at h2
+      have ht0 : (0 : ℝ) ≤ (t : ℝ) := t.property
+      have h0le : δ ≤ ‖(X (Fin.natAdd m j₁) - X (Fin.castAdd n i₂)) 0‖ := by
+        change δ ≤ ‖X (Fin.natAdd m j₁) 0 - X (Fin.castAdd n i₂) 0‖
+        rw [Real.norm_eq_abs, abs_of_pos (by linarith)]
+        linarith
+      exact h0le.trans (PiLp.norm_apply_le (X (Fin.natAdd m j₁) - X (Fin.castAdd n i₂)) 0)
+    · have hj : j₁ ≠ j₂ := fun h => hab (congrArg (Fin.natAdd m) h)
+      have hsep := hg_sep (L₂ X) hX₂ j₁ j₂ hj
+      have heq : L₂ X j₁ - L₂ X j₂ = X (Fin.natAdd m j₁) - X (Fin.natAdd m j₂) := by
+        dsimp [L₂]; abel
+      rwa [heq] at hsep
+
+/-- Lift a `PositiveWord Label'` to `PositiveWord (Label' ⊕ Label')` via `Sum.inl` (`O'`). -/
+def inlPositiveWord {Label' : Type*} (w : Schwinger.PositiveWord Label') :
+    Schwinger.PositiveWord (Label' ⊕ Label') :=
+  ⟨w.degree, Sum.inl ∘ w.labels, w.test, w.future⟩
+
+/-- Lift a `PositiveWord Label'` to `PositiveWord (Label' ⊕ Label')` via `Sum.inr`
+(`reflectedPartnerObs O'`). -/
+def inrPositiveWord {Label' : Type*} (w : Schwinger.PositiveWord Label') :
+    Schwinger.PositiveWord (Label' ⊕ Label') :=
+  ⟨w.degree, Sum.inr ∘ w.labels, w.test, w.future⟩
+
+/-- Lift a `TestPolynomial Label'` to `Sum.inl` (`O'`) or `Sum.inr` (`reflectedPartnerObs O'`). -/
+noncomputable def inlTestPolynomial {Label' : Type*} :
+    Schwinger.TestPolynomial Label' →ₗ[ℂ] Schwinger.TestPolynomial (Label' ⊕ Label') :=
+  Schwinger.realizePolynomial (fun w => Finsupp.single (inlPositiveWord w) 1)
+
+noncomputable def inrTestPolynomial {Label' : Type*} :
+    Schwinger.TestPolynomial Label' →ₗ[ℂ] Schwinger.TestPolynomial (Label' ⊕ Label') :=
+  Schwinger.realizePolynomial (fun w => Finsupp.single (inrPositiveWord w) 1)
+
+/-- Physical reflected-double lattice connected correlator pairing `inrTestPolynomial p`
+(`reflectedPartnerObs O'`) on the reflected half-space with `inlTestPolynomial p` (`O'`) advanced
+by `n` lattice steps on the forward half-space. -/
+noncomputable def latticeReflectedPolyConnected {G Label' : Type} [Group G] [TopologicalSpace G]
+    [IsTopologicalGroup G] [CompactSpace G] [MeasurableSpace G]
+    (μ : Measure (LinkField G)) [IsProbabilityMeasure μ]
+    (O' : ℕ → Label' → C(LinkField G, ℂ)) (k : ℕ) (a : ℝ)
+    (p : Schwinger.TestPolynomial Label') (n : ℕ) : ℂ :=
+  let S₂ := latticeSchwinger μ (reflectedDoubleObs O' k) a
+  let vac₂ := Finsupp.single (Schwinger.vacuumWord (Label' ⊕ Label')) (1 : ℂ)
+  Schwinger.schwingerPair S₂ (inrTestPolynomial p)
+    (Schwinger.advancePolynomial (Real.toNNReal (a * (n : ℝ))) (inlTestPolynomial p)) -
+    star (Schwinger.schwingerPair S₂ vac₂ (inrTestPolynomial p)) *
+      Schwinger.schwingerPair S₂ vac₂ (inlTestPolynomial p)
+
+/-- Subsequential physical reflected-double mass-gap bridge: uniform half-torus exponential decay
+of `latticeReflectedPolyConnected` along `φ` (`StrictMono φ`) together with convergence to the
+continuum connected pairing across a dense family of positive-time polynomials yields
+`HasOSTimeMassGap hOS' Δ` (matching the universal clause of `HasYangMills4DMassGapWithSlope`). -/
+theorem wilson4D_reflectedDouble_subseq_os_mass_gap {G Label' J : Type} [Group G]
+    [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [MeasurableSpace G]
+    [BorelSpace G] [SecondCountableTopology G] {d : ℕ}
+    (ρ : G →* Matrix.unitaryGroup (Fin d) ℂ) (hρ : Continuous ρ)
+    {a β : ℕ → ℝ} {L : ℕ → Fin 4 → ℕ} {b₀ : ℝ} (hTr : YangMillsScalingTrajectory a β L b₀)
+    {φ : ℕ → ℕ} (hφ : StrictMono φ)
+    (O' : ℕ → Label' → C(LinkField G, ℂ)) {F' : Schwinger.Family Label'}
+    (hOS' : Schwinger.ScalarOSTimeData F')
+    (q : J → Schwinger.TestPolynomial Label')
+    (hq : DenseRange (fun j => FormDomain.quantize (Schwinger.schwingerForm F' hOS'.reflected) (q j)))
+    {Δ : ℝ} (_hΔ : 0 < Δ)
+    (hconv : let _ := hTr.neZero; let _ : Fact (Continuous ρ) := ⟨hρ⟩
+      ∀ (j : J) (t : ℝ≥0), Tendsto (fun k =>
+        latticeReflectedPolyConnected (periodicWilsonLaw ρ (L (φ k)) (β (φ k))) O' (φ k) (a (φ k))
+          (q j) ⌊(t : ℝ) / a (φ k)⌋₊)
+        atTop (𝓝 (PhysicalScaleLimit.connected (Schwinger.intrinsicT hOS') (Schwinger.intrinsicVacuum hOS')
+          (FormDomain.quantize (Schwinger.schwingerForm F' hOS'.reflected) (q j)) t)))
+    (hdecay : let _ := hTr.neZero; let _ : Fact (Continuous ρ) := ⟨hρ⟩
+      ∀ j : J, ∃ C : ℝ, ∀ᶠ k in atTop, ∀ n : ℕ, 2 * n ≤ L (φ k) 0 →
+        ‖latticeReflectedPolyConnected (periodicWilsonLaw ρ (L (φ k)) (β (φ k))) O' (φ k) (a (φ k))
+          (q j) n‖ ≤ C * Real.exp (-Δ * (a (φ k) * (n : ℝ)))) :
+    HasOSTimeMassGap hOS' Δ := by
+  let _ := hTr.neZero; let _ : Fact (Continuous ρ) := ⟨hρ⟩
+  obtain ⟨h₀, hAdd, hPos, _, hΩunit, hΩ⟩ := Schwinger.intrinsic_time_semigroup_quantization hOS'
+  have hmesh_pos : ∀ k, 0 < a (φ k) := fun k => hTr.mesh_pos (φ k)
+  have hmesh_zero : Tendsto (fun k => a (φ k)) atTop (𝓝 0) := hTr.mesh_zero.comp hφ.tendsto_atTop
+  have hvol0 : Tendsto (fun k => a (φ k) * (L (φ k) 0 : ℝ)) atTop atTop :=
+    (hTr.phys_vol 0).comp hφ.tendsto_atTop
+  intro u
+  apply (vacuum_spectrum_iff_connected_decay (Schwinger.intrinsicT hOS' u) (hPos u).1
+    (Schwinger.intrinsicVacuum hOS') (hΩ u) hΩunit
+    (fun j => FormDomain.quantize (Schwinger.schwingerForm F' hOS'.reflected) (q j))
+    hq (Real.exp_pos _)).mpr
+  intro j
+  obtain ⟨C, hC⟩ := hdecay j
+  refine ⟨C, fun m => ?_⟩
+  let s : ℝ≥0 := m • u
+  have hhalf : ∀ᶠ k in atTop, 2 * ⌊(s : ℝ) / a (φ k)⌋₊ ≤ L (φ k) 0 := by
+    filter_upwards [(tendsto_atTop.mp hvol0) (2 * (s : ℝ))] with k hk
+    have hle := (PhysicalScaleLimit.latticeElapsed_interval (hmesh_pos k) s.property).1
+    unfold PhysicalScaleLimit.latticeElapsed at hle
+    have hmul : a (φ k) * ((2 * ⌊(s : ℝ) / a (φ k)⌋₊ : ℕ) : ℝ) ≤ a (φ k) * (L (φ k) 0 : ℝ) :=
+      calc a (φ k) * ((2 * ⌊(s : ℝ) / a (φ k)⌋₊ : ℕ) : ℝ)
+          = 2 * (a (φ k) * (⌊(s : ℝ) / a (φ k)⌋₊ : ℝ)) := by push_cast; ring
+        _ ≤ 2 * (s : ℝ) := mul_le_mul_of_nonneg_left hle zero_le_two
+        _ ≤ a (φ k) * (L (φ k) 0 : ℝ) := hk
+    exact Nat.cast_le.mp (le_of_mul_le_mul_left hmul (hmesh_pos k))
+  have hbd : ∀ᶠ k in atTop,
+      ‖latticeReflectedPolyConnected (periodicWilsonLaw ρ (L (φ k)) (β (φ k))) O' (φ k) (a (φ k))
+        (q j) ⌊(s : ℝ) / a (φ k)⌋₊‖ ≤
+        C * Real.exp (-Δ * PhysicalScaleLimit.latticeElapsed (a (φ k)) (s : ℝ)) :=
+    (hC.and hhalf).mono fun k ⟨hkC, hkH⟩ => hkC _ hkH
+  have hlim := PhysicalScaleLimit.uniform_decay_passes hmesh_pos s.property hmesh_zero (hconv j s) hbd
+  rw [PhysicalScaleLimit.connected, PhysicalScaleLimit.time_semigroup_nsmul _ h₀ hAdd u m] at hlim
+  have hexp : -Δ * (s : ℝ) = (m : ℝ) * (-Δ * (u : ℝ)) := by
+    dsimp [s]; simp [nsmul_eq_mul, mul_left_comm]
+  calc
+    _ ≤ C * Real.exp (-Δ * (s : ℝ)) := hlim
+    _ = _ := by rw [hexp, Real.exp_nat_mul]
+
+/-- Scalar `L₀`-periodic wrap-around sample demonstrating non-contradiction of the half-torus
+restriction `2 * n ≤ L₀` (paired with `periodic_eq_zero_of_all_nat_exp_decay` below). -/
 noncomputable def periodicWrapAroundSample (Δ a : ℝ) (L₀ n : ℕ) : ℝ :=
   Real.exp (-Δ * (a * ((n % L₀ : ℕ) : ℝ))) + Real.exp (-Δ * (a * ((L₀ - n % L₀ : ℕ) : ℝ)))
 
@@ -418,6 +646,8 @@ theorem not_isCompactSimpleGaugeGroup_prod (G₁ G₂ : Type) [Group G₁] [Grou
   · exact (Set.infinite_univ.image (f := fun g : G₁ => (g, (1 : G₂)))
       fun _ _ _ _ h => congrArg Prod.fst h).not_finite (hfin.subset fun _ ⟨x, _, hx⟩ => hx ▸ (rfl : (x, (1 : G₂)) ∈ H))
 
+/-- Elementary and generalized-free Gaussian Wick fields (whose 3-point and 4-point correlations
+factor through 1-point and 2-point data) fail `NotWickGaussianOffDiagonal`. -/
 theorem elementaryGaussianWick_not_NotWickGaussianOffDiagonal (F : Schwinger.Family Unit)
     (μ : Schwinger.Test 1 → ℂ) (C : Schwinger.Test 1 → Schwinger.Test 1 → ℂ)
     (h1 : ∀ f, F 1 (fun _ => ()) f = μ f) (h2 : ∀ f g, F 2 (fun _ => ()) (Schwinger.combineTests f g) = C f g + μ f * μ g)
@@ -431,7 +661,7 @@ theorem elementaryGaussianWick_not_NotWickGaussianOffDiagonal (F : Schwinger.Fam
   · apply hne; unfold ursell3; simp only [h1, h2, h3]; ring
   · apply hne; unfold ursell4 ursell3 ursell2; simp only [h1, h2, h3, h4]; ring
 
-/-! ## 3. `siteReflectConfig` Intertwining, Curvature `IsTimeReflectionClosed` Witnesses & Opposite-Parity Exclusion -/
+/-! ## 3. `siteReflectConfig` Intertwining, `HasReflectedDoubleOffDiagLimit` Regressions & Concrete `SUN 2` Opposite-Parity Exclusion -/
 
 def siteReflectConfigG {G : Type} [Inv G] {L : Fin 4 → ℕ} (U : Link4D L → G) : Link4D L → G :=
   fun e => if e.2 = 0 then (U (reflectPartnerLink e))⁻¹ else U (reflectPartnerLink e)
@@ -462,16 +692,6 @@ theorem periodicLift_siteReflectConfigG {G : Type} [Inv G] {L : Fin 4 → ℕ} (
 theorem periodicLift_siteReflectConfig {N : ℕ} {L : Fin 4 → ℕ} (U : GaugeConfig N L) :
     periodicLift (siteReflectConfig U) = reflection (periodicLift U) :=
   periodicLift_siteReflectConfigG U
-
-theorem isTimeReflectionClosed_of_singleShift {G Label' : Type} [Inv G] [TopologicalSpace G]
-    (O' : ℕ → Label' → C(LinkField G, ℂ)) (reflLabel : Label' → Label') (shift : Label' → SiteZ4)
-    (h : ∀ k l u, star (O' k l (reflection u)) = O' k (reflLabel l) (latticeTranslate (shift l) u)) :
-    IsTimeReflectionClosed O' := by
-  classical
-  refine ⟨fun l => Finsupp.single (reflLabel l, shift l) 1, fun k l u => ?_⟩
-  have hsup : (Finsupp.single (reflLabel l, shift l) (1 : ℂ)).support = {(reflLabel l, shift l)} := by
-    ext q; simp [eq_comm]
-  rw [hsup, Finset.sum_singleton, Finsupp.single_eq_same, one_mul, h]
 
 theorem plaquettePlaneRaw_reflection {G : Type} [Group G] {d : ℕ}
     (ρ : G →* Matrix.unitaryGroup (Fin d) ℂ) {μ ν : Fin 4} (hμν : μ < ν) (u : LinkField G) :
@@ -543,7 +763,14 @@ theorem plaquettePlaneRaw_reflection {G : Type} [Group G] {d : ℕ}
       simp [plaquetteHolonomyZ4, reflection, hμ0, hν0, hr0, hrμ, hrν]
     simp [plaquettePlaneRaw, hhol]
 
-abbrev CurvaturePlaneLabel : Type := Option {p : Fin 4 × Fin 4 // p.1 < p.2}
+theorem plaquettePlaneRaw_shifted_reflection {G : Type} [Group G] {d : ℕ}
+    (ρ : G →* Matrix.unitaryGroup (Fin d) ℂ) {ν : Fin 4} (hν : (0 : Fin 4) < ν) (u : LinkField G) :
+    plaquettePlaneRaw ρ 0 ν (latticeTranslate (timeSite (-1) 0) (reflection u)) =
+      plaquettePlaneRaw ρ 0 ν u := by
+  have h := plaquettePlaneRaw_reflection ρ hν (reflection u)
+  simp only [↓reduceIte] at h
+  rw [reflection_involutive u] at h
+  exact h.symm
 
 lemma continuous_plaquettePlaneRaw {G : Type} [Group G] [TopologicalSpace G]
     [IsTopologicalGroup G] {d : ℕ} (ρ : G →* Matrix.unitaryGroup (Fin d) ℂ) (hρ : Continuous ρ)
@@ -555,117 +782,589 @@ lemma continuous_plaquettePlaneRaw {G : Type} [Group G] [TopologicalSpace G]
   unfold plaquettePlaneRaw plaquetteHolonomyZ4
   exact continuous_const.sub ((hcT.comp (hρ.comp (by fun_prop))).div_const _)
 
-noncomputable def curvatureWitnessObs {G : Type} [Group G] [TopologicalSpace G]
-    [IsTopologicalGroup G] {d : ℕ} (ρ : G →* Matrix.unitaryGroup (Fin d) ℂ) (hρ : Continuous ρ)
-    (Z c : ℕ → ℝ) (k : ℕ) : CurvaturePlaneLabel → C(LinkField G, ℂ)
-  | none =>
-      ⟨fun u => ((Z k * plaquetteScalarRaw ρ u - c k : ℝ) : ℂ), by
-        have hsc : Continuous (plaquetteScalarRaw ρ) := by
-          unfold plaquetteScalarRaw
-          refine continuous_finsetSum _ fun μ _ => continuous_finsetSum _ fun ν _ => ?_
-          by_cases h : μ < ν
-          · simpa [h] using continuous_plaquettePlaneRaw ρ hρ μ ν
-          · simpa [h] using continuous_const
-        exact Complex.continuous_ofReal.comp ((continuous_const.mul hsc).sub continuous_const)⟩
-  | some p =>
-      ⟨fun u => ((Z k * plaquettePlaneRaw ρ p.1.1 p.1.2 u - c k / 6 : ℝ) : ℂ),
-        Complex.continuous_ofReal.comp
-          ((continuous_const.mul (continuous_plaquettePlaneRaw ρ hρ p.1.1 p.1.2)).sub continuous_const)⟩
+lemma continuous_plaquetteScalarRaw {G : Type} [Group G] [TopologicalSpace G]
+    [IsTopologicalGroup G] {d : ℕ} (ρ : G →* Matrix.unitaryGroup (Fin d) ℂ) (hρ : Continuous ρ) :
+    Continuous (plaquetteScalarRaw ρ) := by
+  unfold plaquetteScalarRaw
+  refine continuous_finsetSum _ fun μ _ => continuous_finsetSum _ fun ν _ => ?_
+  by_cases h : μ < ν
+  · simpa [h] using continuous_plaquettePlaneRaw ρ hρ μ ν
+  · simpa [h] using continuous_const
 
-theorem isTimeReflectionClosed_curvatureWitnessObs {G : Type} [Group G] [TopologicalSpace G]
+/-- General partner-defect criterion for `HasReflectedDoubleOffDiagLimit`: if `O'` converges
+off-diagonally to `F'` along `φ` and replacing `Sum.inr l` (`reflectedPartnerObs O'`) by
+`O' (refl l)` introduces a vanishing off-diagonal defect as `k → ∞` (e.g. a 1-lattice-step
+translation `a_{φ k} → 0`), then `HasReflectedDoubleOffDiagLimit ρ hρ hTr O' φ F'` holds. -/
+theorem hasReflectedDoubleOffDiagLimit_of_partnerDefectZero {G Label' : Type} [Group G]
+    [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [MeasurableSpace G]
+    [BorelSpace G] [SecondCountableTopology G] {d : ℕ}
+    (ρ : G →* Matrix.unitaryGroup (Fin d) ℂ) (hρ : Continuous ρ)
+    {a β : ℕ → ℝ} {L : ℕ → Fin 4 → ℕ} {b₀ : ℝ} (hTr : YangMillsScalingTrajectory a β L b₀)
+    (O' : ℕ → Label' → C(LinkField G, ℂ)) (φ : ℕ → ℕ) (F' : Schwinger.Family Label')
+    (refl : Label' → Label')
+    (hlim : ∀ n (w : Fin n → Label') (f : Schwinger.Test n), UniformlyNonCoincident f →
+      let _ := hTr.neZero; let _ : Fact (Continuous ρ) := ⟨hρ⟩
+      Tendsto (fun k => latticeSchwinger (periodicWilsonLaw ρ (L (φ k)) (β (φ k)))
+        (O' (φ k)) (a (φ k)) n w f) atTop (𝓝 (F' n w f)))
+    (hdef : ∀ n (w : Fin n → Label' ⊕ Label') (f : Schwinger.Test n), UniformlyNonCoincident f →
+      let _ := hTr.neZero; let _ : Fact (Continuous ρ) := ⟨hρ⟩
+      Tendsto (fun k =>
+        latticeSchwinger (periodicWilsonLaw ρ (L (φ k)) (β (φ k)))
+          (reflectedDoubleObs O' (φ k)) (a (φ k)) n w f -
+        latticeSchwinger (periodicWilsonLaw ρ (L (φ k)) (β (φ k)))
+          (O' (φ k)) (a (φ k)) n (Sum.elim id refl ∘ w) f) atTop (𝓝 0)) :
+    HasReflectedDoubleOffDiagLimit ρ hρ hTr O' φ F' := by
+  refine ⟨fun n w => F' n (Sum.elim id refl ∘ w), fun _ _ _ _ => rfl, fun n w f hf => ?_⟩
+  let _ := hTr.neZero; let _ : Fact (Continuous ρ) := ⟨hρ⟩
+  simpa using (hdef n w f hf).add (hlim n (Sum.elim id refl ∘ w) f hf)
+
+/-- Zero-shift reflection covariance (`reflectedPartnerObs O' k l = O' k (refl l)`) unconditionally
+implies `HasReflectedDoubleOffDiagLimit` from off-diagonal convergence of `O'` alone. -/
+theorem hasReflectedDoubleOffDiagLimit_of_zeroShiftEq {G Label' : Type} [Group G]
+    [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [MeasurableSpace G]
+    [BorelSpace G] [SecondCountableTopology G] {d : ℕ}
+    (ρ : G →* Matrix.unitaryGroup (Fin d) ℂ) (hρ : Continuous ρ)
+    {a β : ℕ → ℝ} {L : ℕ → Fin 4 → ℕ} {b₀ : ℝ} (hTr : YangMillsScalingTrajectory a β L b₀)
+    (O' : ℕ → Label' → C(LinkField G, ℂ)) (φ : ℕ → ℕ) (F' : Schwinger.Family Label')
+    (refl : Label' → Label')
+    (hrefl : ∀ k l u, star (O' k l (reflection u)) = O' k (refl l) u)
+    (hlim : ∀ n (w : Fin n → Label') (f : Schwinger.Test n), UniformlyNonCoincident f →
+      let _ := hTr.neZero; let _ : Fact (Continuous ρ) := ⟨hρ⟩
+      Tendsto (fun k => latticeSchwinger (periodicWilsonLaw ρ (L (φ k)) (β (φ k)))
+        (O' (φ k)) (a (φ k)) n w f) atTop (𝓝 (F' n w f))) :
+    HasReflectedDoubleOffDiagLimit ρ hρ hTr O' φ F' := by
+  refine hasReflectedDoubleOffDiagLimit_of_partnerDefectZero ρ hρ hTr O' φ F' refl hlim
+    (fun n w f _ => ?_)
+  have heq (k : ℕ) : reflectedDoubleObs O' (φ k) = O' (φ k) ∘ Sum.elim id refl := by
+    funext s; cases s with
+    | inl l => rfl
+    | inr l => ext u; exact hrefl (φ k) l u
+  have hS (k : ℕ) :
+      let _ := hTr.neZero; let _ : Fact (Continuous ρ) := ⟨hρ⟩
+      latticeSchwinger (periodicWilsonLaw ρ (L (φ k)) (β (φ k)))
+        (reflectedDoubleObs O' (φ k)) (a (φ k)) n w f -
+      latticeSchwinger (periodicWilsonLaw ρ (L (φ k)) (β (φ k)))
+        (O' (φ k)) (a (φ k)) n (Sum.elim id refl ∘ w) f = 0 := by
+    let _ := hTr.neZero; let _ : Fact (Continuous ρ) := ⟨hρ⟩
+    rw [heq k]
+    change latticeSchwinger (periodicWilsonLaw ρ (L (φ k)) (β (φ k)))
+        (O' (φ k) ∘ Sum.elim id refl) (a (φ k)) n w f -
+      latticeSchwinger (periodicWilsonLaw ρ (L (φ k)) (β (φ k)))
+        (O' (φ k) ∘ Sum.elim id refl) (a (φ k)) n w f = 0
+    exact sub_self _
+  simp [hS]
+
+abbrev CurvaturePlaneIdx : Type := {p : Fin 4 × Fin 4 // p.1 < p.2}
+
+/-- Site-reflection-symmetric curvature plane stencil (`½(P_{0ν}(0) + P_{0ν}(-e₀))` on electric
+planes, `P_{μν}(0)` on magnetic planes), fixed identically at site `0` under `reflection`. -/
+noncomputable def siteCenteredPlaneRaw {G : Type} [Group G] {d : ℕ}
+    (ρ : G →* Matrix.unitaryGroup (Fin d) ℂ) (μ ν : Fin 4) (u : LinkField G) : ℝ :=
+  if μ = 0 then
+    (plaquettePlaneRaw ρ μ ν u + plaquettePlaneRaw ρ μ ν (latticeTranslate (timeSite (-1) 0) u)) / 2
+  else plaquettePlaneRaw ρ μ ν u
+
+theorem siteCenteredPlaneRaw_reflection {G : Type} [Group G] {d : ℕ}
+    (ρ : G →* Matrix.unitaryGroup (Fin d) ℂ) {μ ν : Fin 4} (hμν : μ < ν) (u : LinkField G) :
+    siteCenteredPlaneRaw ρ μ ν (reflection u) = siteCenteredPlaneRaw ρ μ ν u := by
+  by_cases hμ0 : μ = 0
+  · subst hμ0
+    simp only [siteCenteredPlaneRaw, ↓reduceIte, plaquettePlaneRaw_reflection ρ hμν u,
+      plaquettePlaneRaw_shifted_reflection ρ hμν u]
+    ring
+  · simp only [siteCenteredPlaneRaw, hμ0, ↓reduceIte, plaquettePlaneRaw_reflection ρ hμν u,
+      latticeTranslate_zero]
+
+noncomputable def siteCenteredScalarRaw {G : Type} [Group G] {d : ℕ}
+    (ρ : G →* Matrix.unitaryGroup (Fin d) ℂ) (u : LinkField G) : ℝ :=
+  ∑ p : CurvaturePlaneIdx, siteCenteredPlaneRaw ρ p.1.1 p.1.2 u
+
+lemma continuous_siteCenteredPlaneRaw {G : Type} [Group G] [TopologicalSpace G]
     [IsTopologicalGroup G] {d : ℕ} (ρ : G →* Matrix.unitaryGroup (Fin d) ℂ) (hρ : Continuous ρ)
-    (Z c : ℕ → ℝ) :
-    IsTimeReflectionClosed (curvatureWitnessObs ρ hρ Z c) := by
+    (μ ν : Fin 4) : Continuous (siteCenteredPlaneRaw ρ μ ν) := by
+  unfold siteCenteredPlaneRaw
+  by_cases h : μ = 0
+  · simp only [h, ↓reduceIte]
+    exact ((continuous_plaquettePlaneRaw ρ hρ 0 ν).add
+      ((continuous_plaquettePlaneRaw ρ hρ 0 ν).comp (continuous_latticeTranslate _))).div_const _
+  · simpa [h] using continuous_plaquettePlaneRaw ρ hρ μ ν
+
+noncomputable def siteCenteredScalarUnitObs {G : Type} [Group G] [TopologicalSpace G]
+    [IsTopologicalGroup G] {d : ℕ} (ρ : G →* Matrix.unitaryGroup (Fin d) ℂ) (hρ : Continuous ρ)
+    (Z c : ℕ → ℝ) (k : ℕ) (_ : Unit) : C(LinkField G, ℂ) :=
+  ⟨fun u => ((Z k * siteCenteredScalarRaw ρ u - c k : ℝ) : ℂ),
+    Complex.continuous_ofReal.comp ((continuous_const.mul
+      (continuous_finsetSum _ fun p _ => continuous_siteCenteredPlaneRaw ρ hρ p.1.1 p.1.2)).sub continuous_const)⟩
+
+/-- Positive Regression 1a (Unconditional): single-label site-centered `Tr F²` scalar curvature on
+`Label' = Unit` satisfies `HasReflectedDoubleOffDiagLimit` directly from its off-diagonal limit. -/
+theorem hasReflectedDoubleOffDiagLimit_siteCenteredScalarUnit {G : Type} [Group G]
+    [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [MeasurableSpace G]
+    [BorelSpace G] [SecondCountableTopology G] {d : ℕ}
+    (ρ : G →* Matrix.unitaryGroup (Fin d) ℂ) (hρ : Continuous ρ)
+    {a β : ℕ → ℝ} {L : ℕ → Fin 4 → ℕ} {b₀ : ℝ} (hTr : YangMillsScalingTrajectory a β L b₀)
+    (Z c : ℕ → ℝ) (φ : ℕ → ℕ) (F' : Schwinger.Family Unit)
+    (hlim : ∀ n (w : Fin n → Unit) (f : Schwinger.Test n), UniformlyNonCoincident f →
+      let _ := hTr.neZero; let _ : Fact (Continuous ρ) := ⟨hρ⟩
+      Tendsto (fun k => latticeSchwinger (periodicWilsonLaw ρ (L (φ k)) (β (φ k)))
+        (siteCenteredScalarUnitObs ρ hρ Z c (φ k)) (a (φ k)) n w f) atTop (𝓝 (F' n w f))) :
+    HasReflectedDoubleOffDiagLimit ρ hρ hTr (siteCenteredScalarUnitObs ρ hρ Z c) φ F' :=
+  hasReflectedDoubleOffDiagLimit_of_zeroShiftEq ρ hρ hTr _ φ F' id (fun k _ u => by
+    simp only [siteCenteredScalarUnitObs, ContinuousMap.coe_mk, Complex.star_def,
+      Complex.conj_ofReal]
+    congr 2; congr 1; unfold siteCenteredScalarRaw
+    exact Finset.sum_congr rfl fun p _ => siteCenteredPlaneRaw_reflection ρ p.2 u) hlim
+
+noncomputable def siteCenteredMixedPlaneObs {G : Type} [Group G] [TopologicalSpace G]
+    [IsTopologicalGroup G] {d : ℕ} (ρ : G →* Matrix.unitaryGroup (Fin d) ℂ) (hρ : Continuous ρ)
+    (Z₁ Z₂ c : ℕ → CurvaturePlaneIdx → ℝ) (k : ℕ) (p : CurvaturePlaneIdx) : C(LinkField G, ℂ) :=
+  ⟨fun u => ((Z₁ k p * siteCenteredPlaneRaw ρ p.1.1 p.1.2 u +
+      Z₂ k p * siteCenteredScalarRaw ρ u - c k p : ℝ) : ℂ),
+    Complex.continuous_ofReal.comp (((continuous_const.mul
+      (continuous_siteCenteredPlaneRaw ρ hρ p.1.1 p.1.2)).add (continuous_const.mul
+      (continuous_finsetSum _ fun q _ => continuous_siteCenteredPlaneRaw ρ hρ q.1.1 q.1.2))).sub continuous_const)⟩
+
+/-- Positive Regression 2a (Unconditional): all 6 curvature planes with arbitrary `k`-varying
+mixing ratios `Z₂(k, p) / Z₁(k, p)` and arbitrary independent centerings `c(k, p)` satisfy
+`HasReflectedDoubleOffDiagLimit` directly from their off-diagonal limit. -/
+theorem hasReflectedDoubleOffDiagLimit_siteCenteredMixedPlanes {G : Type} [Group G]
+    [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [MeasurableSpace G]
+    [BorelSpace G] [SecondCountableTopology G] {d : ℕ}
+    (ρ : G →* Matrix.unitaryGroup (Fin d) ℂ) (hρ : Continuous ρ)
+    {a β : ℕ → ℝ} {L : ℕ → Fin 4 → ℕ} {b₀ : ℝ} (hTr : YangMillsScalingTrajectory a β L b₀)
+    (Z₁ Z₂ c : ℕ → CurvaturePlaneIdx → ℝ) (φ : ℕ → ℕ) (F' : Schwinger.Family CurvaturePlaneIdx)
+    (hlim : ∀ n (w : Fin n → CurvaturePlaneIdx) (f : Schwinger.Test n), UniformlyNonCoincident f →
+      let _ := hTr.neZero; let _ : Fact (Continuous ρ) := ⟨hρ⟩
+      Tendsto (fun k => latticeSchwinger (periodicWilsonLaw ρ (L (φ k)) (β (φ k)))
+        (siteCenteredMixedPlaneObs ρ hρ Z₁ Z₂ c (φ k)) (a (φ k)) n w f) atTop (𝓝 (F' n w f))) :
+    HasReflectedDoubleOffDiagLimit ρ hρ hTr (siteCenteredMixedPlaneObs ρ hρ Z₁ Z₂ c) φ F' :=
+  hasReflectedDoubleOffDiagLimit_of_zeroShiftEq ρ hρ hTr _ φ F' id (fun k p u => by
+    simp only [siteCenteredMixedPlaneObs, ContinuousMap.coe_mk, Complex.star_def,
+      Complex.conj_ofReal, siteCenteredPlaneRaw_reflection ρ p.2 u]
+    have hsc : siteCenteredScalarRaw ρ (reflection u) = siteCenteredScalarRaw ρ u := by
+      unfold siteCenteredScalarRaw
+      exact Finset.sum_congr rfl fun q _ => siteCenteredPlaneRaw_reflection ρ q.2 u
+    rw [hsc]; rfl) hlim
+
+/-- Raw corner-anchored single-label `plaquetteScalarRaw` observable on `Label' = Unit`. -/
+noncomputable def scalarOnlyObs {G : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
+    {d : ℕ} (ρ : G →* Matrix.unitaryGroup (Fin d) ℂ) (hρ : Continuous ρ)
+    (Z c : ℕ → ℝ) (k : ℕ) (_ : Unit) : C(LinkField G, ℂ) :=
+  ⟨fun u => ((Z k * plaquetteScalarRaw ρ u - c k : ℝ) : ℂ),
+    Complex.continuous_ofReal.comp ((continuous_const.mul (continuous_plaquetteScalarRaw ρ hρ)).sub continuous_const)⟩
+
+private lemma plaquetteScalarRaw_eq_sum_idx {G : Type} [Group G] {d : ℕ}
+    (ρ : G →* Matrix.unitaryGroup (Fin d) ℂ) (u : LinkField G) :
+    plaquetteScalarRaw ρ u = ∑ p : CurvaturePlaneIdx, plaquettePlaneRaw ρ p.1.1 p.1.2 u := by
+  unfold plaquetteScalarRaw
+  rw [← Finset.sum_product', ← Finset.sum_filter,
+    ← Finset.sum_coe_sort (s := (Finset.univ ×ˢ Finset.univ).filter (fun q : Fin 4 × Fin 4 => q.1 < q.2))]
+  refine Finset.sum_bij (fun p _ => ⟨p.1, (Finset.mem_filter.mp p.2).2⟩) (fun _ _ => Finset.mem_univ _)
+    (fun a _ b _ h => Subtype.ext (congrArg (fun x : CurvaturePlaneIdx => x.1) h))
+    (fun b _ => ⟨⟨b.1, Finset.mem_filter.mpr ⟨Finset.mem_product.mpr ⟨Finset.mem_univ _, Finset.mem_univ _⟩, b.2⟩⟩,
+      Finset.mem_univ _, rfl⟩) (fun _ _ => rfl)
+
+/-- Exact 1-lattice-step electric time-shift difference for single-label `scalarOnlyObs` under
+reflection (independent of the centering constant `c k`). -/
+theorem reflectedPartnerObs_scalarOnlyObs_sub {G : Type} [Group G] [TopologicalSpace G]
+    [IsTopologicalGroup G] {d : ℕ} (ρ : G →* Matrix.unitaryGroup (Fin d) ℂ) (hρ : Continuous ρ)
+    (Z c : ℕ → ℝ) (k : ℕ) (u : LinkField G) :
+    reflectedPartnerObs (scalarOnlyObs ρ hρ Z c) k () u - scalarOnlyObs ρ hρ Z c k () u =
+      ((Z k * ∑ p : CurvaturePlaneIdx,
+        (plaquettePlaneRaw ρ p.1.1 p.1.2 (latticeTranslate (if p.1.1 = 0 then timeSite (-1) 0 else 0) u) -
+          plaquettePlaneRaw ρ p.1.1 p.1.2 u) : ℝ) : ℂ) := by
+  change star (scalarOnlyObs ρ hρ Z c k () (reflection u)) - scalarOnlyObs ρ hρ Z c k () u = _
+  simp only [scalarOnlyObs, ContinuousMap.coe_mk, Complex.star_def, Complex.conj_ofReal]
+  rw [plaquetteScalarRaw_eq_sum_idx ρ (reflection u), plaquetteScalarRaw_eq_sum_idx ρ u]
+  have hr : ∑ p : CurvaturePlaneIdx, plaquettePlaneRaw ρ p.1.1 p.1.2 (reflection u) =
+      ∑ p : CurvaturePlaneIdx,
+        plaquettePlaneRaw ρ p.1.1 p.1.2 (latticeTranslate (if p.1.1 = 0 then timeSite (-1) 0 else 0) u) :=
+    Finset.sum_congr rfl fun p _ => plaquettePlaneRaw_reflection ρ p.2 u
+  rw [hr, Finset.sum_sub_distrib]
+  push_cast; ring
+
+/-- Positive Regression 1b: raw corner-anchored `scalarOnlyObs` (`plaquetteScalarRaw` alone on
+`Label' = Unit`) satisfies `HasReflectedDoubleOffDiagLimit` whenever the 1-lattice-step electric
+time-shift defect vanishes off-diagonally as `a_{φ k} → 0`. -/
+theorem hasReflectedDoubleOffDiagLimit_scalarOnlyObs {G : Type} [Group G] [TopologicalSpace G]
+    [IsTopologicalGroup G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G]
+    [SecondCountableTopology G] {d : ℕ} (ρ : G →* Matrix.unitaryGroup (Fin d) ℂ) (hρ : Continuous ρ)
+    {a β : ℕ → ℝ} {L : ℕ → Fin 4 → ℕ} {b₀ : ℝ} (hTr : YangMillsScalingTrajectory a β L b₀)
+    (Z c : ℕ → ℝ) (φ : ℕ → ℕ) (F' : Schwinger.Family Unit)
+    (hlim : ∀ n (w : Fin n → Unit) (f : Schwinger.Test n), UniformlyNonCoincident f →
+      let _ := hTr.neZero; let _ : Fact (Continuous ρ) := ⟨hρ⟩
+      Tendsto (fun k => latticeSchwinger (periodicWilsonLaw ρ (L (φ k)) (β (φ k)))
+        (scalarOnlyObs ρ hρ Z c (φ k)) (a (φ k)) n w f) atTop (𝓝 (F' n w f)))
+    (hshift : ∀ n (w : Fin n → Unit ⊕ Unit) (f : Schwinger.Test n), UniformlyNonCoincident f →
+      let _ := hTr.neZero; let _ : Fact (Continuous ρ) := ⟨hρ⟩
+      Tendsto (fun k =>
+        latticeSchwinger (periodicWilsonLaw ρ (L (φ k)) (β (φ k)))
+          (reflectedDoubleObs (scalarOnlyObs ρ hρ Z c) (φ k)) (a (φ k)) n w f -
+        latticeSchwinger (periodicWilsonLaw ρ (L (φ k)) (β (φ k)))
+          (scalarOnlyObs ρ hρ Z c (φ k)) (a (φ k)) n (fun _ => ()) f) atTop (𝓝 0)) :
+    HasReflectedDoubleOffDiagLimit ρ hρ hTr (scalarOnlyObs ρ hρ Z c) φ F' :=
+  hasReflectedDoubleOffDiagLimit_of_partnerDefectZero ρ hρ hTr _ φ F' id hlim fun n w f hf => by
+    have hw : (Sum.elim id id ∘ w) = (fun _ : Fin n => ()) := funext fun _ => Subsingleton.elim _ _
+    rw [hw]; exact hshift n w f hf
+
+/-- Raw corner-anchored 6-plane curvature family matching `FixedStencilCurvatureLimit.all_planes`
+with arbitrary `k`-varying `Z₁(k, p), Z₂(k, p)` and arbitrary independent centerings `c(k, p)`. -/
+noncomputable def mixedPlaneObs {G : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
+    {d : ℕ} (ρ : G →* Matrix.unitaryGroup (Fin d) ℂ) (hρ : Continuous ρ)
+    (Z₁ Z₂ c : ℕ → CurvaturePlaneIdx → ℝ) (k : ℕ) (p : CurvaturePlaneIdx) : C(LinkField G, ℂ) :=
+  ⟨fun u => ((Z₁ k p * plaquettePlaneRaw ρ p.1.1 p.1.2 u +
+      Z₂ k p * plaquetteScalarRaw ρ u - c k p : ℝ) : ℂ),
+    Complex.continuous_ofReal.comp (((continuous_const.mul
+      (continuous_plaquettePlaneRaw ρ hρ p.1.1 p.1.2)).add (continuous_const.mul
+      (continuous_plaquetteScalarRaw ρ hρ))).sub continuous_const)⟩
+
+theorem reflectedPartnerObs_mixedPlaneObs_sub {G : Type} [Group G] [TopologicalSpace G]
+    [IsTopologicalGroup G] {d : ℕ} (ρ : G →* Matrix.unitaryGroup (Fin d) ℂ) (hρ : Continuous ρ)
+    (Z₁ Z₂ c : ℕ → CurvaturePlaneIdx → ℝ) (k : ℕ) (p : CurvaturePlaneIdx) (u : LinkField G) :
+    reflectedPartnerObs (mixedPlaneObs ρ hρ Z₁ Z₂ c) k p u - mixedPlaneObs ρ hρ Z₁ Z₂ c k p u =
+      ((Z₁ k p * (plaquettePlaneRaw ρ p.1.1 p.1.2 (latticeTranslate (if p.1.1 = 0 then timeSite (-1) 0 else 0) u) -
+          plaquettePlaneRaw ρ p.1.1 p.1.2 u) +
+        Z₂ k p * ∑ q : CurvaturePlaneIdx,
+          (plaquettePlaneRaw ρ q.1.1 q.1.2 (latticeTranslate (if q.1.1 = 0 then timeSite (-1) 0 else 0) u) -
+            plaquettePlaneRaw ρ q.1.1 q.1.2 u) : ℝ) : ℂ) := by
+  change star (mixedPlaneObs ρ hρ Z₁ Z₂ c k p (reflection u)) - mixedPlaneObs ρ hρ Z₁ Z₂ c k p u = _
+  simp only [mixedPlaneObs, ContinuousMap.coe_mk, Complex.star_def, Complex.conj_ofReal,
+    plaquettePlaneRaw_reflection ρ p.2 u]
+  rw [plaquetteScalarRaw_eq_sum_idx ρ (reflection u), plaquetteScalarRaw_eq_sum_idx ρ u]
+  have hr : ∑ q : CurvaturePlaneIdx, plaquettePlaneRaw ρ q.1.1 q.1.2 (reflection u) =
+      ∑ q : CurvaturePlaneIdx,
+        plaquettePlaneRaw ρ q.1.1 q.1.2 (latticeTranslate (if q.1.1 = 0 then timeSite (-1) 0 else 0) u) :=
+    Finset.sum_congr rfl fun q _ => plaquettePlaneRaw_reflection ρ q.2 u
+  rw [hr, Finset.sum_sub_distrib]
+  push_cast; ring
+
+/-- Positive Regression 2b: raw corner-anchored 6-plane curvature family `mixedPlaneObs` with
+arbitrary `k`-varying `Z₂(k, p)/Z₁(k, p)` and arbitrary independent centerings `c(k, p)` satisfies
+`HasReflectedDoubleOffDiagLimit` whenever 1-lattice-step electric shift defects vanish off-diagonally. -/
+theorem hasReflectedDoubleOffDiagLimit_mixedPlaneObs {G : Type} [Group G] [TopologicalSpace G]
+    [IsTopologicalGroup G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G]
+    [SecondCountableTopology G] {d : ℕ} (ρ : G →* Matrix.unitaryGroup (Fin d) ℂ) (hρ : Continuous ρ)
+    {a β : ℕ → ℝ} {L : ℕ → Fin 4 → ℕ} {b₀ : ℝ} (hTr : YangMillsScalingTrajectory a β L b₀)
+    (Z₁ Z₂ c : ℕ → CurvaturePlaneIdx → ℝ) (φ : ℕ → ℕ) (F' : Schwinger.Family CurvaturePlaneIdx)
+    (hlim : ∀ n (w : Fin n → CurvaturePlaneIdx) (f : Schwinger.Test n), UniformlyNonCoincident f →
+      let _ := hTr.neZero; let _ : Fact (Continuous ρ) := ⟨hρ⟩
+      Tendsto (fun k => latticeSchwinger (periodicWilsonLaw ρ (L (φ k)) (β (φ k)))
+        (mixedPlaneObs ρ hρ Z₁ Z₂ c (φ k)) (a (φ k)) n w f) atTop (𝓝 (F' n w f)))
+    (hshift : ∀ n (w : Fin n → CurvaturePlaneIdx ⊕ CurvaturePlaneIdx) (f : Schwinger.Test n),
+      UniformlyNonCoincident f →
+      let _ := hTr.neZero; let _ : Fact (Continuous ρ) := ⟨hρ⟩
+      Tendsto (fun k =>
+        latticeSchwinger (periodicWilsonLaw ρ (L (φ k)) (β (φ k)))
+          (reflectedDoubleObs (mixedPlaneObs ρ hρ Z₁ Z₂ c) (φ k)) (a (φ k)) n w f -
+        latticeSchwinger (periodicWilsonLaw ρ (L (φ k)) (β (φ k)))
+          (mixedPlaneObs ρ hρ Z₁ Z₂ c (φ k)) (a (φ k)) n (Sum.elim id id ∘ w) f) atTop (𝓝 0)) :
+    HasReflectedDoubleOffDiagLimit ρ hρ hTr (mixedPlaneObs ρ hρ Z₁ Z₂ c) φ F' :=
+  hasReflectedDoubleOffDiagLimit_of_partnerDefectZero ρ hρ hTr _ φ F' id hlim hshift
+
+/-! ### Concrete `SUN 2` Odd Local Observable & Growing-`Z_k` Opposite-Parity Exclusion -/
+
+theorem plaquettePlaneRaw_gaugeTransformZ4 {G : Type} [Group G] {d : ℕ}
+    (ρ : G →* Matrix.unitaryGroup (Fin d) ℂ) (μ ν : Fin 4) (g : SiteZ4 → G) (u : LinkField G) :
+    plaquettePlaneRaw ρ μ ν (gaugeTransformZ4 g u) = plaquettePlaneRaw ρ μ ν u := by
+  have hcomm : shiftSiteZ4 (shiftSiteZ4 0 μ) ν = shiftSiteZ4 (shiftSiteZ4 0 ν) μ := by
+    by_cases h : μ = ν
+    · subst h; rfl
+    · ext α
+      by_cases hαμ : α = μ
+      · subst hαμ; simp [shiftSiteZ4, Function.update_of_ne h]
+      · by_cases hαν : α = ν
+        · subst hαν; simp [shiftSiteZ4, Function.update_of_ne (Ne.symm h)]
+        · simp [shiftSiteZ4, Function.update_of_ne hαμ, Function.update_of_ne hαν]
+  have hhol : plaquetteHolonomyZ4 (gaugeTransformZ4 g u) 0 μ ν =
+      g 0 * plaquetteHolonomyZ4 u 0 μ ν * (g 0)⁻¹ := by
+    unfold plaquetteHolonomyZ4 gaugeTransformZ4
+    dsimp only
+    rw [hcomm]; group
+  have hmul_inv (x : G) : (ρ x⁻¹).1 * (ρ x).1 = 1 := by
+    have hx : ρ x⁻¹ * ρ x = 1 := by rw [← ρ.map_mul, inv_mul_cancel, ρ.map_one]
+    exact congrArg Subtype.val hx
+  have htr : ((ρ (g 0 * plaquetteHolonomyZ4 u 0 μ ν * (g 0)⁻¹)).1.trace).re =
+      ((ρ (plaquetteHolonomyZ4 u 0 μ ν)).1.trace).re := by
+    have hm : (ρ (g 0 * plaquetteHolonomyZ4 u 0 μ ν * (g 0)⁻¹)).1 =
+        (ρ (g 0)).1 * ((ρ (plaquetteHolonomyZ4 u 0 μ ν)).1 * (ρ (g 0)⁻¹).1) := by
+      simp [map_mul, Matrix.mul_assoc]
+    rw [hm, Matrix.trace_mul_comm, Matrix.mul_assoc, hmul_inv (g 0), Matrix.mul_one]
+  unfold plaquettePlaneRaw
+  rw [hhol, htr]
+
+/-- Concrete gauge-invariant 7-link `SUN 2` time-reflection-odd local observable
+`P_{01}(0) - P_{01}(-e₀)` (lattice time-difference of the `(0, 1)` electric plaquette). -/
+noncomputable def electricTimeDiffSU2 : C(LinkField (SUN 2), ℝ) :=
+  ⟨fun u => plaquettePlaneRaw (CompactGraph.sunUnitaryInclusion 2) 0 1 u -
+      plaquettePlaneRaw (CompactGraph.sunUnitaryInclusion 2) 0 1 (latticeTranslate (timeSite (-1) 0) u),
+    (continuous_plaquettePlaneRaw _ (CompactGraph.continuous_sunUnitaryInclusion 2) 0 1).sub
+      ((continuous_plaquettePlaneRaw _ (CompactGraph.continuous_sunUnitaryInclusion 2) 0 1).comp
+        (continuous_latticeTranslate _))⟩
+
+theorem gaugeInvariant_electricTimeDiffSU2 :
+    GaugeInvariant (fun u => (electricTimeDiffSU2 u : ℂ)) := by
+  intro g u
+  have htr_g : latticeTranslate (timeSite (-1) 0) (gaugeTransformZ4 g u) =
+      gaugeTransformZ4 (fun x => g (x + timeSite (-1) 0)) (latticeTranslate (timeSite (-1) 0) u) := by
+    funext ⟨x, μ⟩
+    simp [latticeTranslate, gaugeTransformZ4, shiftSiteZ4_add_offset]
+  simp only [electricTimeDiffSU2, ContinuousMap.coe_mk, htr_g,
+    plaquettePlaneRaw_gaugeTransformZ4]
+
+theorem dependsOn_electricTimeDiffSU2 :
+    ∃ supp : Finset LinkZ4, DependsOn (fun u => (electricTimeDiffSU2 u : ℂ)) (supp : Set LinkZ4) := by
   classical
-  let shiftOf (p : {p : Fin 4 × Fin 4 // p.1 < p.2}) : SiteZ4 :=
-    if p.1.1 = 0 then timeSite (-1) 0 else 0
-  let cMap : CurvaturePlaneLabel → Finsupp (CurvaturePlaneLabel × SiteZ4) ℂ
-    | some p => Finsupp.single (some p, shiftOf p) 1
-    | none => (Finset.univ : Finset {p : Fin 4 × Fin 4 // p.1 < p.2}).sum fun p =>
-        Finsupp.single (some p, shiftOf p) 1
-  refine ⟨cMap, fun k l u => ?_⟩
-  cases l with
-  | some p =>
-      have hsup : (cMap (some p)).support = {(some p, shiftOf p)} := by
-        ext q; simp [cMap, eq_comm]
-      rw [hsup, Finset.sum_singleton]
-      simp only [cMap, Finsupp.single_eq_same, one_mul, curvatureWitnessObs, ContinuousMap.coe_mk,
-        Complex.star_def, Complex.conj_ofReal, plaquettePlaneRaw_reflection ρ p.2 u, shiftOf]
-  | none =>
-      have hinj : Function.Injective (fun p : {p : Fin 4 × Fin 4 // p.1 < p.2} => (some p, shiftOf p)) :=
-        fun a b hab => Option.some_injective _ (congrArg Prod.fst hab)
-      let fPair (q : CurvaturePlaneLabel × SiteZ4) : ℂ :=
-        cMap none q * curvatureWitnessObs ρ hρ Z c k q.1 (latticeTranslate q.2 u)
-      have hsup : (cMap none).support ⊆
-          (Finset.univ : Finset {p : Fin 4 × Fin 4 // p.1 < p.2}).image (fun p => (some p, shiftOf p)) := by
-        intro q hq
-        rw [Finsupp.mem_support_iff] at hq
-        dsimp [cMap] at hq
-        rw [Finsupp.finsetSum_apply] at hq
-        obtain ⟨p, _, hp⟩ := Finset.exists_ne_zero_of_sum_ne_zero hq
-        have hp_eq : (some p, shiftOf p) = q := by
-          by_contra hne; exact hp (Finsupp.single_eq_of_ne (Ne.symm hne))
-        exact Finset.mem_image.mpr ⟨p, Finset.mem_univ _, hp_eq⟩
-      have hsum_eq : ∑ q ∈ (cMap none).support, fPair q =
-          ∑ p : {p : Fin 4 × Fin 4 // p.1 < p.2},
-            curvatureWitnessObs ρ hρ Z c k (some p) (latticeTranslate (shiftOf p) u) := by
-        rw [Finset.sum_subset hsup (fun q _ hnot => by
-          dsimp [fPair]; rw [Finsupp.notMem_support_iff.mp hnot, zero_mul]),
-          Finset.sum_image (fun a _ b _ h => hinj h)]
-        refine Finset.sum_congr rfl fun p _ => ?_
-        have hc1 : cMap none (some p, shiftOf p) = 1 := by
-          dsimp [cMap]; rw [Finsupp.finsetSum_apply]
-          rw [Finset.sum_eq_single p (fun b _ hb => Finsupp.single_eq_of_ne (fun h => hb (hinj h.symm)))
-            (fun h => (h (Finset.mem_univ p)).elim), Finsupp.single_eq_same]
-        dsimp [fPair]; rw [hc1, one_mul]
-      change star (curvatureWitnessObs ρ hρ Z c k none (reflection u)) = ∑ q ∈ (cMap none).support, fPair q
-      rw [hsum_eq]
-      simp only [curvatureWitnessObs, ContinuousMap.coe_mk, Complex.star_def, Complex.conj_ofReal]
-      have hcard : ((Finset.univ : Finset {p : Fin 4 × Fin 4 // p.1 < p.2}).card : ℝ) = 6 := by
-        have hc : (Finset.univ : Finset {p : Fin 4 × Fin 4 // p.1 < p.2}).card = 6 := by decide
-        exact_mod_cast hc
-      have hsc : plaquetteScalarRaw ρ (reflection u) =
-          ∑ p : {p : Fin 4 × Fin 4 // p.1 < p.2}, plaquettePlaneRaw ρ p.1.1 p.1.2 (latticeTranslate (shiftOf p) u) := by
-        unfold plaquetteScalarRaw
-        rw [← Finset.sum_product']
-        have hsub : ∑ q ∈ (Finset.univ ×ˢ Finset.univ : Finset (Fin 4 × Fin 4)),
-            (if q.1 < q.2 then plaquettePlaneRaw ρ q.1 q.2 (reflection u) else 0) =
-            ∑ p : {p : Fin 4 × Fin 4 // p.1 < p.2}, plaquettePlaneRaw ρ p.1.1 p.1.2 (reflection u) := by
-          rw [← Finset.sum_filter, ← Finset.sum_coe_sort (s := (Finset.univ ×ˢ Finset.univ).filter (fun q : Fin 4 × Fin 4 => q.1 < q.2))]
-          refine Finset.sum_bij (fun p _ => ⟨p.1, (Finset.mem_filter.mp p.2).2⟩) (fun _ _ => Finset.mem_univ _)
-            (fun a _ b _ h => Subtype.ext (congrArg (fun x : {p : Fin 4 × Fin 4 // p.1 < p.2} => x.1) h))
-            (fun b _ => ⟨⟨b.1, Finset.mem_filter.mpr ⟨Finset.mem_product.mpr ⟨Finset.mem_univ _, Finset.mem_univ _⟩, b.2⟩⟩,
-              Finset.mem_univ _, rfl⟩) (fun _ _ => rfl)
-        rw [hsub]
-        refine Finset.sum_congr rfl fun p _ => plaquettePlaneRaw_reflection ρ p.2 u
-      rw [hsc, ← Complex.ofReal_sum]
-      congr 1
-      rw [Finset.sum_sub_distrib, ← Finset.mul_sum, Finset.sum_const, nsmul_eq_mul, hcard]
-      ring
+  refine ⟨{(0, 0), (shiftSiteZ4 0 0, 1), (shiftSiteZ4 0 1, 0), (0, 1),
+    (0 + timeSite (-1) 0, 0), (shiftSiteZ4 0 0 + timeSite (-1) 0, 1),
+    (shiftSiteZ4 0 1 + timeSite (-1) 0, 0), (0 + timeSite (-1) 0, 1)}, ?_⟩
+  intro u v h
+  have hmem (e : LinkZ4) (he : e ∈ ({(0, 0), (shiftSiteZ4 0 0, 1), (shiftSiteZ4 0 1, 0), (0, 1),
+      (0 + timeSite (-1) 0, 0), (shiftSiteZ4 0 0 + timeSite (-1) 0, 1),
+      (shiftSiteZ4 0 1 + timeSite (-1) 0, 0), (0 + timeSite (-1) 0, 1)} : Finset LinkZ4)) :
+      u e = v e := h e he
+  have h1 : plaquetteHolonomyZ4 u 0 0 1 = plaquetteHolonomyZ4 v 0 0 1 := by
+    unfold plaquetteHolonomyZ4
+    rw [hmem (0, 0) (by simp), hmem (shiftSiteZ4 0 0, 1) (by simp),
+      hmem (shiftSiteZ4 0 1, 0) (by simp), hmem (0, 1) (by simp)]
+  have h2 : plaquetteHolonomyZ4 (latticeTranslate (timeSite (-1) 0) u) 0 0 1 =
+      plaquetteHolonomyZ4 (latticeTranslate (timeSite (-1) 0) v) 0 0 1 := by
+    unfold plaquetteHolonomyZ4 latticeTranslate
+    rw [hmem (0 + timeSite (-1) 0, 0) (by simp), hmem (shiftSiteZ4 0 0 + timeSite (-1) 0, 1) (by simp),
+      hmem (shiftSiteZ4 0 1 + timeSite (-1) 0, 0) (by simp), hmem (0 + timeSite (-1) 0, 1) (by simp)]
+  simp only [electricTimeDiffSU2, ContinuousMap.coe_mk, plaquettePlaneRaw, h1, h2]
 
-theorem not_isTimeReflectionClosed_oppositeParityMix {G : Type} [Group G] [TopologicalSpace G]
-    (Φeven Φodd : C(LinkField G, ℝ)) (Z : ℕ → ℝ) (hZ0 : Z 0 = 0) (hZ1 : Z 1 = 1)
-    (u₀ u₁ : LinkField G)
-    (h_tr0 : ∀ z : SiteZ4, latticeTranslate z u₀ = u₀) (h_ref0 : reflection u₀ = u₀)
-    (he0 : Φeven u₀ ≠ 0)
-    (h_tr1 : ∀ z : SiteZ4, latticeTranslate z u₁ = u₁)
-    (he1 : Φeven (reflection u₁) = Φeven u₁)
-    (ho1 : Φodd (reflection u₁) = -Φodd u₁) (ho1_ne : Φodd u₁ ≠ 0) :
-    ¬ IsTimeReflectionClosed (fun k (_ : Unit) =>
-      ⟨fun u => ((Φeven u + Z k * Φodd u : ℝ) : ℂ), by fun_prop⟩) := by
-  rintro ⟨c, hc⟩
-  let S : ℂ := ∑ p ∈ (c ()).support, c () p
-  have h0 := hc 0 () u₀
-  simp only [ContinuousMap.coe_mk, h_ref0, hZ0, zero_mul, add_zero, Complex.star_def,
-    Complex.conj_ofReal, h_tr0, ← Finset.sum_mul] at h0
-  have he0C : (Φeven u₀ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr he0
-  have hS1 : S = 1 := mul_right_cancel₀ he0C (by simpa [S, one_mul] using h0.symm)
-  have h1 := hc 1 () u₁
-  simp only [ContinuousMap.coe_mk, hZ1, one_mul, he1, ho1, Complex.star_def,
-    Complex.conj_ofReal, h_tr1, ← Finset.sum_mul] at h1
-  rw [show ∑ x ∈ (c ()).support, (c ()) x = S from rfl, hS1, one_mul] at h1
-  have hre := congrArg Complex.re h1
-  simp only [Complex.ofReal_re] at hre
-  exact ho1_ne (by linarith)
+theorem electricTimeDiffSU2_reflection (u : LinkField (SUN 2)) :
+    electricTimeDiffSU2 (reflection u) = -electricTimeDiffSU2 u := by
+  have h01 : (0 : Fin 4) < 1 := by decide
+  simp only [electricTimeDiffSU2, ContinuousMap.coe_mk,
+    plaquettePlaneRaw_reflection _ h01 u, ↓reduceIte,
+    plaquettePlaneRaw_shifted_reflection _ h01 u]
+  ring
+
+theorem exists_electricTimeDiffSU2_eq_two :
+    ∃ u₁ : LinkField (SUN 2), electricTimeDiffSU2 u₁ = 2 := by
+  classical
+  let u₁ : LinkField (SUN 2) := fun e => if e = (0, 0) then su2NegOne else 1
+  refine ⟨u₁, ?_⟩
+  have ne1 : ((shiftSiteZ4 0 0, (1 : Fin 4)) : LinkZ4) ≠ (0, 0) := fun h =>
+    absurd (congrArg Prod.snd h) (by decide)
+  have ne2 : ((shiftSiteZ4 0 1, (0 : Fin 4)) : LinkZ4) ≠ (0, 0) := fun h => by
+    have h1 := congrArg (fun p : LinkZ4 => p.1 1) h
+    simp [shiftSiteZ4] at h1
+  have ne3 : (((0 : SiteZ4), (1 : Fin 4)) : LinkZ4) ≠ (0, 0) := fun h =>
+    absurd (congrArg Prod.snd h) (by decide)
+  have nez0 : ((timeSite (-1) 0, (0 : Fin 4)) : LinkZ4) ≠ (0, 0) := fun h => by
+    have h0 := congrArg (fun p : LinkZ4 => p.1 0) h
+    simp [timeSite] at h0
+  have nez1 : ((shiftSiteZ4 0 0 + timeSite (-1) 0, (1 : Fin 4)) : LinkZ4) ≠ (0, 0) := fun h =>
+    absurd (congrArg Prod.snd h) (by decide)
+  have nez2 : ((shiftSiteZ4 0 1 + timeSite (-1) 0, (0 : Fin 4)) : LinkZ4) ≠ (0, 0) := fun h => by
+    have h1 := congrArg (fun p : LinkZ4 => p.1 1) h
+    simp [shiftSiteZ4, timeSite] at h1
+  have nez3 : ((timeSite (-1) 0, (1 : Fin 4)) : LinkZ4) ≠ (0, 0) := fun h =>
+    absurd (congrArg Prod.snd h) (by decide)
+  have hhol0 : plaquetteHolonomyZ4 u₁ 0 0 1 = su2NegOne := by
+    unfold plaquetteHolonomyZ4
+    simp [u₁, ne1, ne2, ne3]
+  have hholz : plaquetteHolonomyZ4 (latticeTranslate (timeSite (-1) 0) u₁) 0 0 1 = 1 := by
+    unfold plaquetteHolonomyZ4 latticeTranslate
+    simp [u₁, nez0, nez1, nez2, nez3]
+  have htr_neg : ((CompactGraph.sunUnitaryInclusion 2 su2NegOne).1.trace).re = -2 := by
+    simp [CompactGraph.sunUnitaryInclusion, Matrix.trace, su2NegOne]
+  have htr_one : ((CompactGraph.sunUnitaryInclusion 2 1).1.trace).re = 2 := by
+    simp [CompactGraph.sunUnitaryInclusion, Matrix.trace]
+  simp only [electricTimeDiffSU2, ContinuousMap.coe_mk, plaquettePlaneRaw, hhol0, hholz,
+    htr_neg, htr_one]
+  norm_num
+
+private lemma integrable_mul_latticeCorrelation {G Label : Type} [TopologicalSpace G]
+    [CompactSpace G] [MeasurableSpace G] (μ : Measure (LinkField G)) [IsProbabilityMeasure μ]
+    (O : Label → C(LinkField G, ℂ)) (a : ℝ) {n : ℕ} (w : Fin n → Label) (f : Schwinger.Test n) :
+    Integrable (fun x => f x * latticeCorrelation μ O a w x) volume := by
+  let _ := Schwinger.testVolumeHasTemperateGrowth n
+  refine (f.integrable.norm.mul_const (∏ j : Fin n, ‖O (w j)‖)).mono'
+    (f.continuous.aestronglyMeasurable.mul (latticeCorrelation_memLp μ O a w).aestronglyMeasurable)
+    (ae_of_all _ fun x => ?_)
+  rw [norm_mul]
+  refine mul_le_mul_of_nonneg_left ?_ (norm_nonneg _)
+  simpa [latticeCorrelation] using norm_integral_le_of_norm_le_const (μ := μ) (ae_of_all μ fun _ =>
+    (norm_prod _ _).le.trans <| Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _)
+      fun _ _ => ContinuousMap.norm_coe_le_norm _ _)
+
+/-- Growing-`Z_k` opposite-parity exclusion for `HasReflectedDoubleOffDiagLimit`: any mixture
+`O'_bad k () = Φeven k + Z k · Φodd` of a real reflection-even sequence `Φeven` and a real
+reflection-odd observable `Φodd` with `|Z (φ k)| → +∞` whose non-coincident 2-point `Φodd`
+pairing stays bounded away from zero (`0 < c ≤ ‖S_{φ k}(Φodd, Φodd)(f)‖`) cannot admit a
+reflected-double off-diagonal limit (its `Label' ⊕ Label'` alternating 2-point combination equals
+`4 Z_{φ k}² S_{φ k}(Φodd, Φodd)(f)` and diverges). -/
+theorem not_hasReflectedDoubleOffDiagLimit_of_unbounded_odd {G : Type} [Group G]
+    [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [MeasurableSpace G]
+    [BorelSpace G] [SecondCountableTopology G] {d : ℕ}
+    (ρ : G →* Matrix.unitaryGroup (Fin d) ℂ) (hρ : Continuous ρ)
+    {a β : ℕ → ℝ} {L : ℕ → Fin 4 → ℕ} {b₀ : ℝ} (hTr : YangMillsScalingTrajectory a β L b₀)
+    (Φeven : ℕ → C(LinkField G, ℝ)) (Φodd : C(LinkField G, ℝ))
+    (heven : ∀ k u, Φeven k (reflection u) = Φeven k u)
+    (hodd : ∀ u, Φodd (reflection u) = -Φodd u)
+    (Z : ℕ → ℝ) (φ : ℕ → ℕ) (hZ : Tendsto (fun k => |Z (φ k)|) atTop atTop)
+    (f : Schwinger.Test 2) (hf : UniformlyNonCoincident f)
+    {c : ℝ} (hc : 0 < c)
+    (hodd_lb : let _ := hTr.neZero; let _ : Fact (Continuous ρ) := ⟨hρ⟩
+      ∀ᶠ k in atTop, c ≤ ‖latticeSchwinger (periodicWilsonLaw ρ (L (φ k)) (β (φ k)))
+        (fun _ : Unit => ⟨fun u => (Φodd u : ℂ), Complex.continuous_ofReal.comp Φodd.continuous⟩)
+        (a (φ k)) 2 (fun _ => ()) f‖)
+    (F' : Schwinger.Family Unit) :
+    ¬ HasReflectedDoubleOffDiagLimit ρ hρ hTr
+      (fun k (_ : Unit) => ⟨fun u => ((Φeven k u + Z k * Φodd u : ℝ) : ℂ),
+        Complex.continuous_ofReal.comp ((Φeven k).continuous.add (continuous_const.mul Φodd.continuous))⟩)
+      φ F' := by
+  let _ := hTr.neZero; let _ : Fact (Continuous ρ) := ⟨hρ⟩
+  let Obad (k : ℕ) (_ : Unit) : C(LinkField G, ℂ) :=
+    ⟨fun u => ((Φeven k u + Z k * Φodd u : ℝ) : ℂ),
+      Complex.continuous_ofReal.comp ((Φeven k).continuous.add (continuous_const.mul Φodd.continuous))⟩
+  let Oodd (_ : Unit) : C(LinkField G, ℂ) :=
+    ⟨fun u => (Φodd u : ℂ), Complex.continuous_ofReal.comp Φodd.continuous⟩
+  let w2 (s₀ s₁ : Unit ⊕ Unit) : Fin 2 → Unit ⊕ Unit := fun i => if i = 0 then s₀ else s₁
+  let p : Unit ⊕ Unit := Sum.inl ()
+  let m : Unit ⊕ Unit := Sum.inr ()
+  rintro ⟨F₂, _, hlim₂⟩
+  have hcomb_lim : Tendsto (fun k =>
+      let μk := periodicWilsonLaw ρ (L (φ k)) (β (φ k))
+      let Dk := reflectedDoubleObs Obad (φ k)
+      latticeSchwinger μk Dk (a (φ k)) 2 (w2 p p) f -
+      latticeSchwinger μk Dk (a (φ k)) 2 (w2 p m) f -
+      latticeSchwinger μk Dk (a (φ k)) 2 (w2 m p) f +
+      latticeSchwinger μk Dk (a (φ k)) 2 (w2 m m) f) atTop
+      (𝓝 (F₂ 2 (w2 p p) f - F₂ 2 (w2 p m) f - F₂ 2 (w2 m p) f + F₂ 2 (w2 m m) f)) :=
+    (((hlim₂ 2 (w2 p p) f hf).sub (hlim₂ 2 (w2 p m) f hf)).sub (hlim₂ 2 (w2 m p) f hf)).add
+      (hlim₂ 2 (w2 m m) f hf)
+  have hcomb_eq (k : ℕ) :
+      let μk := periodicWilsonLaw ρ (L (φ k)) (β (φ k))
+      let Dk := reflectedDoubleObs Obad (φ k)
+      latticeSchwinger μk Dk (a (φ k)) 2 (w2 p p) f -
+      latticeSchwinger μk Dk (a (φ k)) 2 (w2 p m) f -
+      latticeSchwinger μk Dk (a (φ k)) 2 (w2 m p) f +
+      latticeSchwinger μk Dk (a (φ k)) 2 (w2 m m) f =
+      (((4 * (Z (φ k)) ^ 2 : ℝ) : ℂ)) *
+        latticeSchwinger (periodicWilsonLaw ρ (L (φ k)) (β (φ k))) Oodd (a (φ k)) 2 (fun _ => ()) f := by
+    set μk := periodicWilsonLaw ρ (L (φ k)) (β (φ k))
+    set Dk := reflectedDoubleObs Obad (φ k)
+    set ak := a (φ k)
+    have hcorr (x : Fin 2 → Schwinger.Euclidean4) :
+        latticeCorrelation μk Dk ak (w2 p p) x -
+        latticeCorrelation μk Dk ak (w2 p m) x -
+        latticeCorrelation μk Dk ak (w2 m p) x +
+        latticeCorrelation μk Dk ak (w2 m m) x =
+        (((4 * (Z (φ k)) ^ 2 : ℝ) : ℂ)) * latticeCorrelation μk Oodd ak (fun _ => ()) x := by
+      let prodOf (w : Fin 2 → Unit ⊕ Unit) (u : LinkField G) : ℂ :=
+        ∏ j : Fin 2, Dk (w j) (latticeTranslate (fun μ₀ => ⌊x j μ₀ / ak⌋) u)
+      have hi (w : Fin 2 → Unit ⊕ Unit) : Integrable (prodOf w) μk := by
+        have hc_prod : Continuous (prodOf w) := continuous_finsetProd _ fun j _ =>
+          (Dk (w j)).continuous.comp (continuous_latticeTranslate _)
+        exact hc_prod.integrable_of_hasCompactSupport (.of_compactSpace _)
+      unfold latticeCorrelation
+      change ∫ u, prodOf (w2 p p) u ∂μk - ∫ u, prodOf (w2 p m) u ∂μk -
+        ∫ u, prodOf (w2 m p) u ∂μk + ∫ u, prodOf (w2 m m) u ∂μk = _
+      have hs1 := integral_sub (hi (w2 p p)) (hi (w2 p m))
+      have hs2 := integral_sub ((hi (w2 p p)).sub (hi (w2 p m))) (hi (w2 m p))
+      have ha3 := integral_add (((hi (w2 p p)).sub (hi (w2 p m))).sub (hi (w2 m p))) (hi (w2 m m))
+      dsimp only [Pi.sub_apply, Pi.add_apply] at hs1 hs2 ha3
+      rw [← hs1, ← hs2, ← ha3, ← integral_const_mul]
+      refine integral_congr_ae (ae_of_all _ fun u => ?_)
+      dsimp [prodOf]
+      rw [Fin.prod_univ_two, Fin.prod_univ_two, Fin.prod_univ_two, Fin.prod_univ_two, Fin.prod_univ_two]
+      set u₀ := latticeTranslate (fun μ₀ => ⌊x 0 μ₀ / ak⌋) u
+      set u₁ := latticeTranslate (fun μ₀ => ⌊x 1 μ₀ / ak⌋) u
+      have hp (v : LinkField G) : Dk p v = ((Φeven (φ k) v + Z (φ k) * Φodd v : ℝ) : ℂ) := rfl
+      have hm (v : LinkField G) : Dk m v = ((Φeven (φ k) v - Z (φ k) * Φodd v : ℝ) : ℂ) := by
+        change star (Obad (φ k) () (reflection v)) = _
+        simp only [Obad, ContinuousMap.coe_mk, Complex.star_def, Complex.conj_ofReal,
+          heven (φ k) v, hodd v]
+        push_cast; ring
+      have h10 : (1 : Fin 2) ≠ 0 := by decide
+      simp only [w2, ↓reduceIte, h10, hp, hm, Oodd, ContinuousMap.coe_mk]
+      push_cast; ring
+    simp only [latticeSchwinger_apply]
+    have hI (w : Fin 2 → Unit ⊕ Unit) := integrable_mul_latticeCorrelation μk Dk ak w f
+    have hS1 := integral_sub (hI (w2 p p)) (hI (w2 p m))
+    have hS2 := integral_sub ((hI (w2 p p)).sub (hI (w2 p m))) (hI (w2 m p))
+    have hA3 := integral_add (((hI (w2 p p)).sub (hI (w2 p m))).sub (hI (w2 m p))) (hI (w2 m m))
+    dsimp only [Pi.sub_apply, Pi.add_apply] at hS1 hS2 hA3
+    change (∫ x, f x * latticeCorrelation μk Dk ak (w2 p p) x) -
+        (∫ x, f x * latticeCorrelation μk Dk ak (w2 p m) x) -
+        (∫ x, f x * latticeCorrelation μk Dk ak (w2 m p) x) +
+        (∫ x, f x * latticeCorrelation μk Dk ak (w2 m m) x) =
+      (((4 * (Z (φ k)) ^ 2 : ℝ) : ℂ)) * ∫ x, f x * latticeCorrelation μk Oodd ak (fun _ => ()) x
+    rw [← hS1, ← hS2, ← hA3, ← integral_const_mul]
+    refine integral_congr_ae (ae_of_all _ fun x => ?_)
+    have hx := congrArg (fun z => f x * z) (hcorr x)
+    linear_combination hx
+  let Llim := F₂ 2 (w2 p p) f - F₂ 2 (w2 p m) f - F₂ 2 (w2 m p) f + F₂ 2 (w2 m m) f
+  have hnorm_lim : Tendsto (fun k =>
+      ‖(((4 * (Z (φ k)) ^ 2 : ℝ) : ℂ)) *
+        latticeSchwinger (periodicWilsonLaw ρ (L (φ k)) (β (φ k))) Oodd (a (φ k)) 2 (fun _ => ()) f‖)
+      atTop (𝓝 ‖Llim‖) := by
+    refine (continuous_norm.tendsto Llim).comp (hcomb_lim.congr fun k => ?_)
+    exact hcomb_eq k
+  have hub : ∀ᶠ k in atTop,
+      ‖(((4 * (Z (φ k)) ^ 2 : ℝ) : ℂ)) *
+        latticeSchwinger (periodicWilsonLaw ρ (L (φ k)) (β (φ k))) Oodd (a (φ k)) 2 (fun _ => ()) f‖ <
+      ‖Llim‖ + 1 :=
+    hnorm_lim.eventually (Iio_mem_nhds (lt_add_one ‖Llim‖))
+  let B : ℝ := Real.sqrt ((‖Llim‖ + 1) / (4 * c)) + 1
+  have hB_pos : 0 < B := by unfold B; positivity
+  have hZ_large : ∀ᶠ k in atTop, B ≤ |Z (φ k)| := (tendsto_atTop.mp hZ) B
+  obtain ⟨k, ⟨hk_ub, hk_odd⟩, hk_Z⟩ := ((hub.and hodd_lb).and hZ_large).exists
+  have hnorm_prod :
+      4 * c * |Z (φ k)| ^ 2 ≤
+        ‖(((4 * (Z (φ k)) ^ 2 : ℝ) : ℂ)) *
+          latticeSchwinger (periodicWilsonLaw ρ (L (φ k)) (β (φ k))) Oodd (a (φ k)) 2 (fun _ => ()) f‖ := by
+    rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, sq_abs, abs_of_nonneg (by positivity)]
+    nlinarith [sq_nonneg (Z (φ k)), hk_odd]
+  have hsq_ge : B ^ 2 ≤ |Z (φ k)| ^ 2 :=
+    pow_le_pow_left₀ hB_pos.le hk_Z 2
+  have hB2_gt : (‖Llim‖ + 1) / (4 * c) < B ^ 2 := by
+    have hnn : 0 ≤ (‖Llim‖ + 1) / (4 * c) := by positivity
+    have hsq_rt : (Real.sqrt ((‖Llim‖ + 1) / (4 * c))) ^ 2 = (‖Llim‖ + 1) / (4 * c) :=
+      Real.sq_sqrt hnn
+    unfold B
+    nlinarith [Real.sqrt_nonneg ((‖Llim‖ + 1) / (4 * c)), hsq_rt]
+  have hmul_gt : ‖Llim‖ + 1 < 4 * c * |Z (φ k)| ^ 2 := by
+    have h1 : ‖Llim‖ + 1 < 4 * c * B ^ 2 := by
+      have := (div_lt_iff₀ (by positivity : (0 : ℝ) < 4 * c)).mp hB2_gt
+      linarith
+    nlinarith [hc, hsq_ge]
+  linarith [hnorm_prod, hk_ub, hmul_gt]
+
+/-- Concrete `SUN 2` specialization rejecting growing-`Z_k` opposite-parity mixtures of any real
+site-centered even observable (such as `siteCenteredScalarRaw`) with `k · electricTimeDiffSU2`
+whenever `electricTimeDiffSU2` has a non-vanishing 2-point off-diagonal pairing. -/
+theorem not_hasReflectedDoubleOffDiagLimit_sun2_electricTimeDiff
+    {a β : ℕ → ℝ} {L : ℕ → Fin 4 → ℕ} {b₀ : ℝ} (hTr : YangMillsScalingTrajectory a β L b₀)
+    (Φeven : ℕ → C(LinkField (SUN 2), ℝ)) (heven : ∀ k u, Φeven k (reflection u) = Φeven k u)
+    {φ : ℕ → ℕ} (hφ : StrictMono φ) (f : Schwinger.Test 2) (hf : UniformlyNonCoincident f)
+    {c : ℝ} (hc : 0 < c)
+    (hodd_lb : let _ := hTr.neZero
+      let _ : Fact (Continuous (CompactGraph.sunUnitaryInclusion 2)) :=
+        ⟨CompactGraph.continuous_sunUnitaryInclusion 2⟩
+      ∀ᶠ k in atTop, c ≤ ‖latticeSchwinger
+        (periodicWilsonLaw (CompactGraph.sunUnitaryInclusion 2) (L (φ k)) (β (φ k)))
+        (fun _ : Unit => ⟨fun u => (electricTimeDiffSU2 u : ℂ),
+          Complex.continuous_ofReal.comp electricTimeDiffSU2.continuous⟩)
+        (a (φ k)) 2 (fun _ => ()) f‖)
+    (F' : Schwinger.Family Unit) :
+    ¬ HasReflectedDoubleOffDiagLimit (CompactGraph.sunUnitaryInclusion 2)
+      (CompactGraph.continuous_sunUnitaryInclusion 2) hTr
+      (fun k (_ : Unit) => ⟨fun u => ((Φeven k u + (k : ℝ) * electricTimeDiffSU2 u : ℝ) : ℂ),
+        Complex.continuous_ofReal.comp ((Φeven k).continuous.add
+          (continuous_const.mul electricTimeDiffSU2.continuous))⟩)
+      φ F' := by
+  refine not_hasReflectedDoubleOffDiagLimit_of_unbounded_odd
+    (CompactGraph.sunUnitaryInclusion 2) (CompactGraph.continuous_sunUnitaryInclusion 2)
+    hTr Φeven electricTimeDiffSU2 heven electricTimeDiffSU2_reflection
+    (fun k => (k : ℝ)) φ ?_ f hf hc hodd_lb F'
+  have hcast : (fun k : ℕ => |(φ k : ℝ)|) = fun k : ℕ => (φ k : ℝ) :=
+    funext fun k => abs_of_nonneg (Nat.cast_nonneg _)
+  rw [hcast]
+  exact tendsto_natCast_atTop_atTop.comp hφ.tendsto_atTop
 
 end TruthMines.Results.YangMills4DMassGap
