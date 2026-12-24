@@ -121,9 +121,12 @@ theorem globalRankinSelberg_simplePoles_iff
     (by simpa only [sub_zero] using h₀)
   have h₁' := order_eq_neg_one_iff_residue_ne_zero
     (globalRankinSelberg_meromorphicNFOn Φ 1 f h (Set.mem_univ (1 : ℂ))) h₁
-  constructor
-  · simpa only [mul_ne_zero_iff,residueConstant_ne K hn,true_and] using h₁'
-  · simpa only [neg_ne_zero,mul_ne_zero_iff,residueConstant_ne K hn,true_and] using h₀'
+  simp only [mul_ne_zero_iff] at h₁'
+  simp only [neg_ne_zero,mul_ne_zero_iff] at h₀'
+  have simplifyC (a b : Prop) :
+      ((((((Idele.classSlice K).real (ideleShell (mirabolicBaseIdele K)) / n : ℝ) : ℂ) ≠ 0) ∧ a) ∧ b) ↔ a ∧ b :=
+    ⟨fun h => ⟨h.1.2,h.2⟩, fun h => ⟨⟨residueConstant_ne K hn,h.1⟩,h.2⟩⟩
+  exact ⟨h₁'.trans (simplifyC _ _), h₀'.trans (simplifyC _ _)⟩
 
 /-- Every positive rank and number field admit a genuine nonzero analytic input.
 The quotient is not assumed compact, and the witness is not asserted cuspidal. -/

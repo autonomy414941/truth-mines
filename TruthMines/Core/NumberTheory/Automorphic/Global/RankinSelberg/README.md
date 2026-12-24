@@ -31,9 +31,6 @@ This is a theorem about the global integral, not an Euler factorization.
   Schwartz–Bruhat test, its Fourier value at zero and this inner product
   decide whether the pole is present. A nonzero diagonal Petersson vector
   with the standard test has a simple pole. Over every number field and in every positive rank, a compactly supported automorphic quotient test realizes nonzero residues at one and at the Fourier-dual zero boundary; such a test is not asserted cuspidal. Orthogonal pairs are entire.
-* [DeterminantTwistPole](DeterminantTwistPole.lean) uses the actual character
-  of the adelic determinant. A common finite-order twist of both forms
-  preserves the whole normalized integral.
 * [RankOneCharacters](RankOneCharacters.lean) constructs the cuspidal vectors
   attached to any two finite-order idele-class characters. In rank one
   their normalized pairing is exactly Tate's scalar continuation on the

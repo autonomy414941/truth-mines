@@ -1,7 +1,9 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.NumberTheory.Automorphic.Global.RankinSelberg.DeterminantTwistPole
+public import TruthMines.Core.NumberTheory.Automorphic.Global.RankinSelberg.PeterssonResidue
+public import TruthMines.Core.NumberTheory.Automorphic.Global.HeckeDeterminantTwist
+import TruthMines.Core.NumberTheory.Arith.CFT.HeckeFinite
 public import TruthMines.Core.NumberTheory.Automorphic.Global.RankinSelberg.CentralQuotient
 
 /-! # Recovery of Tate's global integral at rank one
@@ -14,10 +16,24 @@ open NumberField MeasureTheory Matrix Filter Topology
 open TruthMines.Core.NumberTheory.Arith
 open TruthMines.Core.NumberTheory.Automorphic
 open TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.AdelicPoisson
-open TruthMines.Core.MeasureTheory.DiscreteQuotient
+open TruthMines.Core.MeasureTheory.DiscreteQuotient TruthMines.Core.MeasureTheory.InverseCoset
 open scoped ComplexConjugate
 namespace TruthMines.Core.NumberTheory.Automorphic.Global
 variable {K : Type*} [Field K] [NumberField K]
+private theorem norm_heckeDetCharacter {n : ℕ} (η : CFT.Hecke K) (g : AdelicGL n K) :
+    ‖(heckeDetCharacter n η g : ℂ)‖ = 1 :=
+  η.norm_coe_apply _
+
+/-- The existing determinant twist preserves square-integrable cuspidal functions. -/
+def squareCuspDetTwist {n : ℕ} {μ : Measure (normOneGL n K)} [μ.IsHaarMeasure] (η : CFT.Hecke K) (f : squareIntegrableCusp μ) :
+    squareIntegrableCusp μ :=
+  ⟨heckeDetTwist η f.val, f.property.congr_norm
+    (continuous_descentCusp _).aestronglyMeasurable (Filter.Eventually.of_forall fun q => by
+      obtain ⟨g,rfl⟩ := inverseCoset_surj (rationalNormOneGL n K).range q
+      simp only [descentCusp_inverseCoset]
+      change ‖f.val.val g.val‖ = ‖(heckeDetCharacter n η g.val : ℂ) * f.val.val g.val‖
+      rw [norm_mul,norm_heckeDetCharacter,one_mul])⟩
+
 variable (μ : Measure (normOneGL 1 K)) [μ.IsHaarMeasure]
 variable [CompactSpace (normOneAutomorphicQuotient 1 K)]
 
