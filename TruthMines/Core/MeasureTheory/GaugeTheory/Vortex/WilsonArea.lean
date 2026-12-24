@@ -27,7 +27,7 @@ theorem wilsonRectangle_strongCoupling {d : Fin 4} (hd : d ≠ 0) {H M : ℕ}
     (I J : ℕ) (hI : I ≤ H) (hJ : J ≤ M) :
     |rectangleMean β x d 0 I J|^((2*H)*(2*M)) ≤
       4^(I*(2*M)) * (2 * (transverseArea L d : ℝ) *
-        (576*(Real.exp (2*β)-1))^((2*H)*(2*M)))^(I*J) := by
+        (400*(Real.exp (2*β)-1))^((2*H)*(2*M)))^(I*J) := by
   have h := wilsonRectangle_electricFlux hd ht hs hβ x I J hI hJ
   have he := electricFlux_le_area_rate hβ d hd (0 : ZMod (L d))
   rw [show L d*L 0 = (2*H)*(2*M) by rw [ht,hs]] at he
@@ -39,13 +39,13 @@ theorem wilsonRectangle_strongCoupling {d : Fin 4} (hd : d ≠ 0) {H M : ℕ}
 /-- For a rectangle with both sides half of their periods the fourth
 power of its actual mean is bounded by a transverse-area prefactor times
 the full normal-area exponential. This exhibits an explicit positive
-area-decay rate as soon as `576*(exp(2β)-1)<1` and transverse volumes grow
+area-decay rate as soon as `400*(exp(2β)-1)<1` and transverse volumes grow
 subexponentially in normal area. -/
 theorem halfRectangle_area_law {d : Fin 4} (hd : d ≠ 0) {H M : ℕ}
     (ht : L d = 2*H) (hs : L 0 = 2*M) {β : ℝ} (hβ : 0 ≤ β) (x : Site4D L) :
     |rectangleMean β x d 0 H M|^4 ≤
-      32*(transverseArea L d : ℝ)*(576*(Real.exp (2*β)-1))^((2*H)*(2*M)) := by
-  let B := (transverseArea L d : ℝ)*(576*(Real.exp (2*β)-1))^((2*H)*(2*M))
+      32*(transverseArea L d : ℝ)*(400*(Real.exp (2*β)-1))^((2*H)*(2*M)) := by
+  let B := (transverseArea L d : ℝ)*(400*(Real.exp (2*β)-1))^((2*H)*(2*M))
   have he := wilsonRectangle_strongCoupling hd ht hs hβ x H M le_rfl le_rfl
   have hM : M ≠ 0 := by intro h; exact (NeZero.ne (L 0)) (by simp [hs,h])
   have hH : H ≠ 0 := by intro h; exact (NeZero.ne (L d)) (by simp [ht,h])

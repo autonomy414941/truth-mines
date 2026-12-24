@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.MeasureTheory.GaugeTheory.Vortex.WilsonArea
+public import TruthMines.Core.MeasureTheory.GaugeTheory.Vortex.FreeEnergy
 public import Mathlib.Analysis.SpecificLimits.Normed
 
 /-!
@@ -20,8 +21,8 @@ open scoped Topology
 
 /-- Exact elementary range in which the geometric ratio in the estimate is less than one. -/
 theorem area_ratio_lt_one_iff (β : ℝ) :
-    576*(Real.exp (2*β)-1) < 1 ↔ β < Real.log (577/576)/2 := by
-  have e : Real.exp (2*β) < 577/576 ↔ 2*β < Real.log (577/576) :=
+    400*(Real.exp (2*β)-1) < 1 ↔ β < Real.log (401/400)/2 := by
+  have e : Real.exp (2*β) < 401/400 ↔ 2*β < Real.log (401/400) :=
     Real.lt_log_iff_exp_lt (by norm_num) |>.symm
   constructor <;> intro h
   · have := e.mp (by linarith)
@@ -31,39 +32,71 @@ theorem area_ratio_lt_one_iff (β : ℝ) :
 
 variable {Λ : ℕ → Fin 4 → ℕ} [∀ n i, NeZero (Λ n i)]
 
-/-- Along arbitrary sequences with growing normal area and polynomially
-bounded transverse area, the physical odd electric sector tends to zero.
-Parity is used only in the reflection-positivity lower bound. -/
-theorem electricFlux_tendsto_zero (d : Fin 4) (hd : d ≠ 0) {β : ℝ} (hβ : 0 ≤ β)
-    (hsmall : β < Real.log (577/576)/2) (p : ℕ)
-    (he : ∀ n, ∃ M, Λ n 0 = 2*M)
+/-- The explicit transverse prefactor is absorbed by the exponential along
+any sequence whose two normal periods have growing product. -/
+theorem errorBudget_tendsto_zero (d : Fin 4) {β : ℝ} (hβ : 0 ≤ β)
+    (hsmall : β < Real.log (401/400)/2) (p : ℕ)
     (hg : Tendsto (fun n => Λ n d * Λ n 0) atTop atTop)
-    (ht : ∀ᶠ n in atTop, transverseArea (Λ n) d ≤ (Λ n d * Λ n 0)^p)
-    (v : (n : ℕ) → ZMod (Λ n d)) :
-    Tendsto (fun n => electricFlux (L := Λ n) β d (v n)) atTop (𝓝 0) := by
+    (ht : ∀ᶠ n in atTop, transverseArea (Λ n) d ≤ (Λ n d * Λ n 0)^p) :
+    Tendsto (fun n => errorBudget (L := Λ n) β d) atTop (𝓝 0) := by
   let k (n : ℕ) := Λ n d * Λ n 0
-  let ρ := 576*(Real.exp (2*β)-1)
+  let ρ := 400*(Real.exp (2*β)-1)
   have hρ : 0 ≤ ρ := mul_nonneg (by norm_num) (sub_nonneg.mpr (Real.one_le_exp (by linarith)))
   have hlim := (tendsto_pow_const_mul_const_pow_of_lt_one p hρ
     ((area_ratio_lt_one_iff β).mpr hsmall)).comp hg
   apply squeeze_zero' _ _ hlim
-  · exact Filter.Eventually.of_forall fun n => by
-      obtain ⟨M,hM⟩ := he n
-      exact electricFlux_nonneg_even hM β d hd (v n)
+  · exact Filter.Eventually.of_forall fun n =>
+      mul_nonneg (Nat.cast_nonneg _) (pow_nonneg hρ _)
   · filter_upwards [ht] with n hn
-    obtain ⟨M,hM⟩ := he n
-    have hf := electricFlux_nonneg_even hM β d hd (v n)
-    have hh := electricFlux_le_area_rate (L := Λ n) hβ d hd (v n)
     have hp : (transverseArea (Λ n) d : ℝ) ≤ (k n : ℝ)^p := by exact_mod_cast hn
-    exact (show electricFlux (L := Λ n) β d (v n) ≤ 2*electricFlux (L := Λ n) β d (v n)
-      by linarith).trans (hh.trans (mul_le_mul_of_nonneg_right hp (pow_nonneg hρ _)))
+    exact mul_le_mul_of_nonneg_right hp (pow_nonneg hρ _)
+
+/-- The ratio of the genuinely twisted and untwisted Wilson partitions tends
+to one, including for odd periodic side lengths. -/
+theorem twistRatio_tendsto_one (d : Fin 4) (hd : d ≠ 0) {β : ℝ} (hβ : 0 ≤ β)
+    (hsmall : β < Real.log (401/400)/2) (p : ℕ)
+    (hg : Tendsto (fun n => Λ n d * Λ n 0) atTop atTop)
+    (ht : ∀ᶠ n in atTop, transverseArea (Λ n) d ≤ (Λ n d * Λ n 0)^p) :
+    Tendsto (fun n => twistRatio (L := Λ n) β d) atTop (𝓝 1) := by
+  have he := errorBudget_tendsto_zero d hβ hsmall p hg ht
+  have lo : Tendsto (fun n => 1-errorBudget (L := Λ n) β d) atTop (𝓝 1) := by
+    simpa using (tendsto_const_nhds (x := (1:ℝ))).sub he
+  have hi := lo.inv₀ (by norm_num : (1:ℝ) ≠ 0)
+  have hs := he.eventually_lt_const (by norm_num : (0:ℝ)<1)
+  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' lo (by simpa using hi)
+  · exact hs.mono fun n hn => (twistRatio_bounds (L := Λ n) hβ d hd hn).1
+  · exact hs.mono fun n hn => (twistRatio_bounds (L := Λ n) hβ d hd hn).2
+
+/-- Vanishing of the actual vortex free-energy cost in the thermodynamic
+limit, without an even-period or infinite-volume-state hypothesis. -/
+theorem vortexFreeEnergy_tendsto_zero (d : Fin 4) (hd : d ≠ 0) {β : ℝ} (hβ : 0 ≤ β)
+    (hsmall : β < Real.log (401/400)/2) (p : ℕ)
+    (hg : Tendsto (fun n => Λ n d * Λ n 0) atTop atTop)
+    (ht : ∀ᶠ n in atTop, transverseArea (Λ n) d ≤ (Λ n d * Λ n 0)^p) :
+    Tendsto (fun n => vortexFreeEnergy (L := Λ n) β d) atTop (𝓝 0) := by
+  have h := (Real.continuousAt_log (by norm_num : (1:ℝ) ≠ 0)).tendsto.comp
+    (twistRatio_tendsto_one d hd hβ hsmall p hg ht)
+  simpa [vortexFreeEnergy, Function.comp_def] using h.neg
+
+/-- The physical odd electric sector tends to zero for any choice of
+translated center sheet, even or odd periods alike. -/
+theorem electricFlux_tendsto_zero (d : Fin 4) (hd : d ≠ 0) {β : ℝ} (hβ : 0 ≤ β)
+    (hsmall : β < Real.log (401/400)/2) (p : ℕ)
+    (hg : Tendsto (fun n => Λ n d * Λ n 0) atTop atTop)
+    (ht : ∀ᶠ n in atTop, transverseArea (Λ n) d ≤ (Λ n d * Λ n 0)^p)
+    (v : (n : ℕ) → ZMod (Λ n d)) :
+    Tendsto (fun n => electricFlux (L := Λ n) β d (v n)) atTop (𝓝 0) := by
+  have hr := twistRatio_tendsto_one d hd hβ hsmall p hg ht
+  have h := ((tendsto_const_nhds (x := (1:ℝ))).sub hr).div_const 2
+  simpa only [electricFlux_eq_zero_sheet β d hd, electricFlux, twistRatio,
+    sub_self, zero_div] using h
 
 /-- Every area rate strictly between the geometric ratio and one eventually
 bounds the fourth power of the actual winding half-period rectangle. This is
 a genuine exponential area bound, not a statement that assumes decay of
 the electric sector. -/
 theorem halfRectangle_eventually_area (d : Fin 4) (hd : d ≠ 0) {β η : ℝ} (hβ : 0 ≤ β)
-    (hη : 576*(Real.exp (2*β)-1) < η) (hη1 : η < 1) (p : ℕ)
+    (hη : 400*(Real.exp (2*β)-1) < η) (hη1 : η < 1) (p : ℕ)
     (H M : ℕ → ℕ) (he : ∀ n, Λ n d = 2*H n) (hs : ∀ n, Λ n 0 = 2*M n)
     (hg : Tendsto (fun n => Λ n d*Λ n 0) atTop atTop)
     (ht : ∀ᶠ n in atTop, transverseArea (Λ n) d ≤ (Λ n d*Λ n 0)^p)
@@ -72,7 +105,7 @@ theorem halfRectangle_eventually_area (d : Fin 4) (hd : d ≠ 0) {β η : ℝ} (
       ∀ᶠ n in atTop,
       |rectangleMean β (x n) d 0 (H n) (M n)|^4 ≤ η^(Λ n d*Λ n 0) := by
   let k (n : ℕ) := Λ n d*Λ n 0
-  let ρ := 576*(Real.exp (2*β)-1)
+  let ρ := 400*(Real.exp (2*β)-1)
   have hρ : 0 ≤ ρ := mul_nonneg (by norm_num) (sub_nonneg.mpr (Real.one_le_exp (by linarith)))
   have hη0 : 0 < η := lt_of_le_of_lt hρ hη
   refine ⟨(tendsto_pow_atTop_nhds_zero_of_lt_one hη0.le hη1).comp hg, ?_⟩

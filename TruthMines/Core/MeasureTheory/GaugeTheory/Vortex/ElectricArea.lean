@@ -33,56 +33,45 @@ private noncomputable def witnesses (d : Fin 4) (k n : ℕ) : Finset (Finset (Pl
   classical exact (roots d).biUnion fun r => (tours n k r).image fun w => w.support.toFinset
 
 private theorem card_witnesses (d : Fin 4) (n k : ℕ) :
-    (witnesses (L := L) d k n).card ≤ (roots (L := L) d).card * 24^n := by
+    (witnesses (L := L) d k n).card ≤ (roots (L := L) d).card * 20^n := by
   classical
   unfold witnesses
   calc
     _ ≤ ∑ r ∈ roots d, ((tours n k r).image fun w => w.support.toFinset).card :=
       Finset.card_biUnion_le
-    _ ≤ ∑ _r ∈ roots (L := L) d, 24^n := Finset.sum_le_sum fun r _ =>
+    _ ≤ ∑ _r ∈ roots (L := L) d, 20^n := Finset.sum_le_sum fun r _ =>
       Finset.card_image_le.trans ((Finset.card_filter_le _ _).trans
-        (walk_count_le (faceGraph L) 24 (fun u => degree_face_le u) n r r))
+        (walk_count_le (faceGraph L) 20 (fun u => degree_face_le u) n r r))
     _ = _ := by simp
 
-/-- Finite-volume vortex condensation: twice the normalized odd electric
-sector is exponentially small in the entire normal area, up to the number of
-plaquettes in the transverse stack. All positive periods are permitted. -/
-theorem electricFlux_strongCoupling_area {β : ℝ} (hβ : 0 ≤ β) (d : Fin 4) (hd : d ≠ 0) :
-    2 * electricFlux (L := L) β d 0 ≤
-      (roots (L := L) d).card * (24:ℝ)^(2*(L d*L 0-1)) *
-        (Real.exp (2*β)-1)^(L d*L 0) := by
+/-- Relative difference between either pair of sectors: on sheet-avoiding
+sets the weights agree, so the loss is charged to cylinders in the first
+sector. Applying this twice controls the ratio from both sides. -/
+theorem partition_difference_le {β : ℝ} (hβ : 0 ≤ β) (d : Fin 4)
+    (t u : Plaquette4D L → Bool)
+    (hgood : ∀ A, AvoidsSheet d A → weight β t A = weight β u A) :
+    twistedPartition β t - twistedPartition β u ≤
+      ((roots (L := L) d).card * (20:ℝ)^(2*(L d*L 0-1)) *
+        (Real.exp (2*β)-1)^(L d*L 0)) * twistedPartition β t := by
   classical
   let k := L d*L 0
   let n := 2*(k-1)
   let W := witnesses (L := L) d k n
-  let U := weight (L := L) β (fun _ => false)
-  let T := weight β (stack (L := L) d 0 0)
+  let U := weight β t
+  let T := weight β u
   let q := Real.exp (2*β)-1
   let Z := ∑ A, U A
   have hq : 0 ≤ q := sub_nonneg.mpr (Real.one_le_exp (by linarith))
   have hU (A) : 0 ≤ U A := weight_nonneg hβ _ A
   have hT (A) : 0 ≤ T A := weight_nonneg hβ _ A
-  have normP : 0 < normalization L β := Real.exp_pos _
-  have hz : partitionFunction 2 L β = normalization L β * Z := by
-    rw [← twistedPartition_false, partition_expansion]
-  have Zpos : 0 < Z := by
-    have hp := partitionFunction_pos 2 L β
-    rw [hz] at hp
-    exact (mul_pos_iff_of_pos_left normP).mp hp
-  have hflux : (2 * electricFlux β d (0 : ZMod (L d))) * Z = Z - ∑ A, T A := by
-    unfold electricFlux
-    rw [hz, partition_expansion]
-    field_simp [normP.ne', Zpos.ne']
-    ring
   have wsize (K) (hK : K ∈ W) : K.card = k := by
     obtain ⟨r,_,hr⟩ := Finset.mem_biUnion.mp hK
     obtain ⟨w,hw,rfl⟩ := Finset.mem_image.mp hr
     exact (Finset.mem_filter.mp hw).2
   have term (A) : U A - T A ≤ ∑ K ∈ W, if K ⊆ A then U A else 0 := by
     by_cases h : AvoidsSheet d A
-    · change U A - weight β (stack d 0 0) A ≤ _
-      rw [weight_eq_on_avoiding β d hd A h]
-      change U A - U A ≤ _
+    · have eq : U A = T A := hgood A h
+      rw [eq]
       simp only [sub_self]
       exact Finset.sum_nonneg fun K _ => by split <;> simp_all
     · obtain ⟨r,hr,w,hw,hc,hs⟩ := winding_witness d A h
@@ -95,17 +84,37 @@ theorem electricFlux_strongCoupling_area {β : ℝ} (hβ : 0 ≤ β) (d : Fin 4)
         (fun K _ => by split <;> simp_all) hk
       rw [ite_eq_left hs] at one
       exact (sub_le_self _ (hT A)).trans one
-  have bound : (2 * electricFlux β d (0 : ZMod (L d))) * Z ≤ W.card * q^k * Z := by
-    rw [hflux, ← Finset.sum_sub_distrib]
+  have bound : Z - ∑ A, T A ≤ W.card * q^k * Z := by
+    change (∑ A, U A) - (∑ A, T A) ≤ _
+    rw [← Finset.sum_sub_distrib]
     calc
       _ ≤ ∑ A, ∑ K ∈ W, if K ⊆ A then U A else 0 := Finset.sum_le_sum fun A _ => term A
       _ = ∑ K ∈ W, ∑ A with K ⊆ A, U A := by rw [Finset.sum_comm]; simp [Finset.sum_filter]
       _ ≤ ∑ _K ∈ W, q^k * Z := Finset.sum_le_sum fun K hK => by
-        simpa only [wsize K hK] using cylinder_bound hβ (fun _ : Plaquette4D L => false) K
+        simpa only [wsize K hK] using cylinder_bound hβ t K
       _ = _ := by simp [mul_assoc]
-  have wc : (W.card : ℝ) ≤ (roots (L := L) d).card * (24:ℝ)^n := by
+  have wc : (W.card : ℝ) ≤ (roots (L := L) d).card * (20:ℝ)^n := by
     exact_mod_cast card_witnesses (L := L) d n k
-  exact (le_of_mul_le_mul_right bound Zpos).trans
-    (mul_le_mul_of_nonneg_right wc (pow_nonneg hq k))
+  have zpos : 0 ≤ Z := Finset.sum_nonneg fun A _ => hU A
+  have full := bound.trans (mul_le_mul_of_nonneg_right
+    (mul_le_mul_of_nonneg_right wc (pow_nonneg hq k)) zpos)
+  rw [partition_expansion β t, partition_expansion β u, ← mul_sub, mul_left_comm]
+  exact mul_le_mul_of_nonneg_left full (Real.exp_pos _).le
 
+/-- Sharp counting form of the finite-volume flux bound on the canonical
+stack. No assumption on the signs of the electric sectors or on parity
+of the periods enters this upper bound. -/
+theorem electricFlux_strongCoupling_area {β : ℝ} (hβ : 0 ≤ β) (d : Fin 4) (hd : d ≠ 0) :
+    2 * electricFlux (L := L) β d 0 ≤
+      (roots (L := L) d).card * (20:ℝ)^(2*(L d*L 0-1)) *
+        (Real.exp (2*β)-1)^(L d*L 0) := by
+  have h := partition_difference_le (L := L) hβ d (fun _ => false) (stack d 0 0)
+    (fun A hA => (weight_eq_on_avoiding β d hd A hA).symm)
+  rw [twistedPartition_false] at h
+  have hZ := partitionFunction_pos 2 L β
+  apply (le_of_mul_le_mul_right _ hZ)
+  convert h using 1
+  unfold electricFlux
+  field_simp
+  <;> ring
 end TruthMines.Core.MeasureTheory.GaugeTheory.CenterFlux.Vortex

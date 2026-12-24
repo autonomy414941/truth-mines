@@ -21,23 +21,30 @@ open scoped BigOperators
 
 variable {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
 
-/-- Each face has four slots and each slot lies on at most six faces. -/
+/-- Each of the four boundary slots meets at most five other faces; erasing the face itself is valid also on one-site periods. -/
 theorem degree_face_le (p : Plaquette4D L) [DecidableRel (faceGraph L).Adj] :
-    (faceGraph L).degree p ≤ 24 := by
+    (faceGraph L).degree p ≤ 20 := by
   classical
-  let F (i : Fin 4) := (incidentSlots (plaquetteEdge p i)).image Prod.fst
+  let raw (i : Fin 4) := (incidentSlots (plaquetteEdge p i)).image Prod.fst
+  let F (i : Fin 4) := (raw i).erase p
+  have bound (i : Fin 4) : (F i).card ≤ 5 := by
+    have mem : p ∈ raw i := Finset.mem_image.mpr ⟨(p,i),Finset.mem_filter.mpr ⟨Finset.mem_univ _,rfl⟩,rfl⟩
+    have le : (raw i).card ≤ 6 := Finset.card_image_le.trans (incidentSlots_card_le_six _)
+    rw [show F i = (raw i).erase p by rfl, Finset.card_erase_of_mem mem]
+    omega
   have sub : (faceGraph L).neighborFinset p ⊆ Finset.univ.biUnion F := by
     intro q hq
-    obtain ⟨_,i,j,h⟩ := (SimpleGraph.mem_neighborFinset _ _ _).mp hq
+    obtain ⟨hne,i,j,h⟩ := (SimpleGraph.mem_neighborFinset _ _ _).mp hq
     refine Finset.mem_biUnion.mpr ⟨i, Finset.mem_univ _, ?_⟩
+    apply Finset.mem_erase.mpr
+    refine ⟨hne.symm,?_⟩
     exact Finset.mem_image.mpr ⟨(q,j), Finset.mem_filter.mpr ⟨Finset.mem_univ _,h.symm⟩,rfl⟩
-  change ((faceGraph L).neighborFinset p).card ≤ 24
+  change ((faceGraph L).neighborFinset p).card ≤ 20
   calc
     _ ≤ _ := Finset.card_le_card sub
     _ ≤ ∑ i : Fin 4, (F i).card := Finset.card_biUnion_le
-    _ ≤ ∑ _ : Fin 4, 6 := Finset.sum_le_sum fun i _ =>
-      Finset.card_image_le.trans (incidentSlots_card_le_six _)
-    _ = 24 := by decide
+    _ ≤ ∑ _ : Fin 4, 5 := Finset.sum_le_sum fun i _ => bound i
+    _ = 20 := by decide
 
 /-- Any failure of sheet avoidance has a canonical-stack root and an
 occupied tour through one normal area of distinct plaquettes. -/

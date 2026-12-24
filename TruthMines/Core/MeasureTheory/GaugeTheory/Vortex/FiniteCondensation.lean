@@ -59,24 +59,27 @@ theorem roots_card (d : Fin 4) (hd : d ≠ 0) :
     Equiv.subtypeEquivRight fun p => by simp [roots]
   simpa [transverseArea, Fintype.card_pi] using Fintype.card_congr (e.trans (rootEquiv d hd))
 
+/-- Suppress the inessential factor from rooting a closed tour, so the
+coefficient is a single geometric ratio in the normal area. -/
+theorem count_weight_le {β : ℝ} (hβ : 0 ≤ β) (S k : ℕ) :
+    (S:ℝ)*(20:ℝ)^(2*(k-1))*(Real.exp (2*β)-1)^k ≤ (S:ℝ)*(400*(Real.exp (2*β)-1))^k := by
+  have hh : (20:ℝ)^(2*(k-1)) ≤ 400^k := by
+    calc
+      _ ≤ (20:ℝ)^(2*k) := pow_le_pow_right₀ (by norm_num) (by omega)
+      _ = _ := by rw [pow_mul]; norm_num
+  rw [mul_pow, ← mul_assoc]
+  exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hh (by positivity))
+    (pow_nonneg (sub_nonneg.mpr (Real.one_le_exp (by linarith))) _)
+
 /-- Strong-coupling decay of the center flux, uniformly in every volume:
-the effective ratio is below one whenever `576*(exp(2β)-1)<1`. -/
+the effective ratio is below one whenever `400*(exp(2β)-1)<1`. -/
 theorem electricFlux_le_area_rate {β : ℝ} (hβ : 0 ≤ β) (d : Fin 4) (hd : d ≠ 0)
     (v : ZMod (L d)) :
     2 * electricFlux (L := L) β d v ≤
-      transverseArea L d * (576 * (Real.exp (2*β)-1))^(L d * L 0) := by
+      transverseArea L d * (400 * (Real.exp (2*β)-1))^(L d * L 0) := by
   rw [electricFlux_eq_zero_sheet β d hd v]
   have h := electricFlux_strongCoupling_area (L := L) hβ d hd
   rw [roots_card d hd] at h
-  let k := L d*L 0
-  have hh : (24:ℝ)^(2*(k-1)) ≤ 576^k := by
-    calc
-      _ ≤ (24:ℝ)^(2*k) := pow_le_pow_right₀ (by norm_num) (by omega)
-      _ = _ := by rw [pow_mul]; norm_num
-  rw [mul_pow]
-  exact h.trans (by
-    rw [← mul_assoc]
-    apply mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hh (by positivity))
-    exact pow_nonneg (sub_nonneg.mpr (Real.one_le_exp (by linarith))) _)
+  exact h.trans (count_weight_le hβ _ _)
 
 end TruthMines.Core.MeasureTheory.GaugeTheory.CenterFlux.Vortex
