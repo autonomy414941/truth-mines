@@ -31,6 +31,9 @@ parallel metric proxies or re-implemented partitions of unity:
   `LinearMap.BilinForm.apply_eq_dotProduct_toMatrix_mulVec`,
   `ContinuousLinearMap.toBilinForm`, `Matrix.IsSymm.dotProduct_mulVec_comm`,
   `fderiv_of_notMem_tsupport`, `tsupport_comp_subset`,
+  `notMem_tsupport_iff_eventuallyEq`, `mem_posTangentConeAt_of_segment_subset`,
+  `IsLocalMinOn.hasFDerivWithinAt_nonneg`,
+  `IsLocalMinOn.hasFDerivWithinAt_eq_zero`,
   `SmoothPartitionOfUnity`, `MeasureTheory.integral_divergence_of_hasFDerivAt_off_countable`,
   `MeasureTheory.IntegrableOn.of_forall_sdiff_eq_zero`,
   `ContinuousOn.measurable_piecewise`, `Continuous.matrix_det`,
@@ -161,6 +164,11 @@ matrix:
 * The boundary-flux theorems assume `HasNonNullBoundary g` so the induced
   boundary volume density and unit outward normal are well defined; null
   boundaries and manifolds with corners of codimension `≥ 2` are out of scope.
+* `AtlasConnection.existsCompatibleTorsionFree` (`MetricConnection.lean`)
+  currently proves existence of a compatible torsion-free connection for
+  boundaryless models `𝓘(ℝ, E)`, so `metricDivergence_eq_covDivergence` and
+  `global_divergence_theorem_of_leviCivita` quantify over any compatible
+  torsion-free `CovariantDerivative`.
 * All six Lean modules build with zero `sorry`, zero `native_decide`, zero
   warnings, and depend only on standard axioms (`propext`, `Classical.choice`,
   `Quot.sound`).

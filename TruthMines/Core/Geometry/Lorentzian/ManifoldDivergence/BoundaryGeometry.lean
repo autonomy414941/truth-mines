@@ -136,7 +136,8 @@ lemma isOpen_boundaryOverlap (e₁ e₂ : OpenPartialHomeomorph M H∂) :
   exact hcont.isOpen_inter_preimage (isOpen_boundaryDom e₁) e₂.open_source
 
 omit [IsManifold I∂ ∞ M] in
-private lemma isBoundaryPoint_iff_extend_zero_aux {e : OpenPartialHomeomorph M H∂}
+/-- Characterization of boundary points in any maximal-atlas chart. -/
+theorem isBoundaryPoint_iff_extend_zero {e : OpenPartialHomeomorph M H∂}
     (he : e ∈ IsManifold.maximalAtlas I∂ ∞ M) {p : M} (hp : p ∈ e.source) :
     I∂.IsBoundaryPoint p ↔ e.extend I∂ p 0 = 0 := by
   let φ : PartialDiffeomorph I∂ I∂ M H∂ ∞ :=
@@ -161,8 +162,8 @@ theorem transition_zero_iff {e₁ e₂ : OpenPartialHomeomorph M H∂}
   have hp₁ : (e₁.extend I∂).symm y ∈ e₁.source :=
     (e₁.extend_source (I := I∂)) ▸ (e₁.extend I∂).map_target hy.1
   have hp₂ : (e₁.extend I∂).symm y ∈ e₂.source := (e₂.extend_source (I := I∂)) ▸ hy.2
-  have h₁ := isBoundaryPoint_iff_extend_zero_aux he₁ hp₁
-  have h₂ := isBoundaryPoint_iff_extend_zero_aux he₂ hp₂
+  have h₁ := isBoundaryPoint_iff_extend_zero he₁ hp₁
+  have h₂ := isBoundaryPoint_iff_extend_zero he₂ hp₂
   rw [(e₁.extend I∂).right_inv hy.1] at h₁
   exact h₂.symm.trans h₁
 
@@ -176,11 +177,36 @@ theorem transition_zero_of_zero {e₁ e₂ : OpenPartialHomeomorph M H∂}
   (transition_zero_iff he₁ he₂ hy).mpr hy0
 
 omit [IsManifold I∂ ∞ M] in
-/-- Characterization of boundary points in any maximal-atlas chart. -/
-theorem isBoundaryPoint_iff_extend_zero {e : OpenPartialHomeomorph M H∂}
-    (he : e ∈ IsManifold.maximalAtlas I∂ ∞ M) {p : M} (hp : p ∈ e.source) :
-    I∂.IsBoundaryPoint p ↔ e.extend I∂ p 0 = 0 :=
-  isBoundaryPoint_iff_extend_zero_aux he hp
+private lemma transition_coord0_min_and_cone {e₁ e₂ : OpenPartialHomeomorph M H∂}
+    (he₁ : e₁ ∈ IsManifold.maximalAtlas I∂ ∞ M)
+    (he₂ : e₂ ∈ IsManifold.maximalAtlas I∂ ∞ M)
+    {y : Euc} (hy : y ∈ (I∂.extendCoordChange e₁ e₂).source) (hy0 : y 0 = 0) :
+    HasFDerivWithinAt (fun z => (I∂.extendCoordChange e₁ e₂ z).ofLp 0)
+        ((EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin (m + 1))).comp
+          (fderivWithin ℝ (I∂.extendCoordChange e₁ e₂) (range I∂) y))
+        (range I∂) y ∧
+      IsLocalMinOn (fun z => (I∂.extendCoordChange e₁ e₂ z).ofLp 0) (range I∂) y ∧
+      ∀ v : Euc, 0 ≤ v 0 → v ∈ posTangentConeAt (range I∂) y := by
+  have hΦ0 : I∂.extendCoordChange e₁ e₂ y 0 = 0 := transition_zero_of_zero he₁ he₂ hy hy0
+  refine ⟨?_, ?_, fun v hv => ?_⟩
+  · have hcd := (I∂.contDiffWithinAt_extendCoordChange he₁ he₂ hy).of_le (by simp : (1 : ℕ∞ω) ≤ ∞)
+    exact (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin (m + 1))).hasFDerivAt.comp_hasFDerivWithinAt y
+      (hcd.differentiableWithinAt one_ne_zero).hasFDerivWithinAt
+  · change ∀ᶠ z in 𝓝[range I∂] y,
+      (I∂.extendCoordChange e₁ e₂ y).ofLp 0 ≤ (I∂.extendCoordChange e₁ e₂ z).ofLp 0
+    rw [hΦ0]
+    filter_upwards [I∂.extendCoordChange_source_mem_nhdsWithin hy] with z hz
+    exact (range_modelWithCornersEuclideanHalfSpace (m + 1) ▸
+      e₂.extend_target_subset_range
+        (by rw [← I∂.extendCoordChange_symm]; exact (I∂.extendCoordChange e₁ e₂).map_source hz :
+          I∂.extendCoordChange e₁ e₂ z ∈ (I∂.extendCoordChange e₂ e₁).source).1 :
+      I∂.extendCoordChange e₁ e₂ z ∈ { w : Euc | 0 ≤ w.ofLp 0 })
+  · have hy_r : y ∈ range I∂ := e₁.extend_target_subset_range hy.1
+    have hyv_r : y + v ∈ range I∂ := by
+      rw [range_modelWithCornersEuclideanHalfSpace (m + 1)]
+      change 0 ≤ y 0 + v 0
+      linarith
+    exact mem_posTangentConeAt_of_segment_subset (I∂.convex_range.segment_subset hy_r hyv_r)
 
 omit [IsManifold I∂ ∞ M] in
 /-- At a boundary point, `transitionJac` has vanishing `(0, j+1)` entries. -/
@@ -189,43 +215,12 @@ theorem transitionJac_zero_succ {e₁ e₂ : OpenPartialHomeomorph M H∂}
     (he₂ : e₂ ∈ IsManifold.maximalAtlas I∂ ∞ M)
     {y : Euc} (hy : y ∈ (I∂.extendCoordChange e₁ e₂).source) (hy0 : y 0 = 0) (j : Fin m) :
     transitionJac I∂ e₁ e₂ y 0 j.succ = 0 := by
-  have hΦ0 : I∂.extendCoordChange e₁ e₂ y 0 = 0 := transition_zero_of_zero he₁ he₂ hy hy0
-  have hdiff : HasFDerivWithinAt (fun z => (I∂.extendCoordChange e₁ e₂ z).ofLp 0)
-      ((EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin (m + 1))).comp
-        (fderivWithin ℝ (I∂.extendCoordChange e₁ e₂) (range I∂) y))
-      (range I∂) y := by
-    have hcd := (I∂.contDiffWithinAt_extendCoordChange he₁ he₂ hy).of_le (by simp : (1 : ℕ∞ω) ≤ ∞)
-    exact (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin (m + 1))).hasFDerivAt.comp_hasFDerivWithinAt y
-      (hcd.differentiableWithinAt one_ne_zero).hasFDerivWithinAt
-  have hmaps : ∀ t : ℝ, y + t • EuclideanSpace.single j.succ (1 : ℝ) ∈ range I∂ := fun t => by
-    rw [range_modelWithCornersEuclideanHalfSpace (m + 1)]
-    show 0 ≤ (y + t • EuclideanSpace.single j.succ (1 : ℝ)) 0
-    simp [hy0, EuclideanSpace.single, (Fin.succ_ne_zero j).symm]
-  have hline : HasDerivAt (fun t : ℝ => y + t • EuclideanSpace.single j.succ (1 : ℝ))
-      (EuclideanSpace.single j.succ 1) 0 := by
-    simpa using ((hasDerivAt_id (0 : ℝ)).smul_const
-      (EuclideanSpace.single j.succ (1 : ℝ))).const_add y
-  have hdiff0 : HasFDerivWithinAt (fun z => (I∂.extendCoordChange e₁ e₂ z).ofLp 0)
-      ((EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin (m + 1))).comp (fderivWithin ℝ (I∂.extendCoordChange e₁ e₂) (range I∂) y))
-      (range I∂) (y + (0 : ℝ) • EuclideanSpace.single j.succ (1 : ℝ)) := by
-    simpa using hdiff
-  have hcurve_deriv := hdiff0.comp_hasDerivAt 0 hline (Filter.Eventually.of_forall hmaps)
-  have hmin : IsLocalMin
-      (fun t : ℝ => (I∂.extendCoordChange e₁ e₂ (y + t • EuclideanSpace.single j.succ 1)).ofLp 0) 0 := by
-    have hev := extendCoordChange_source_eventuallyEq_range (I := I∂) e₁ e₂ hy
-    have hcont : ContinuousAt (fun t : ℝ => y + t • EuclideanSpace.single j.succ (1 : ℝ)) 0 := by
-      fun_prop
-    have hev0 : (I∂.extendCoordChange e₁ e₂).source =ᶠ[𝓝 (y + (0 : ℝ) • EuclideanSpace.single j.succ (1 : ℝ))] range I∂ := by
-      simpa using hev
-    filter_upwards [hcont.preimage_mem_nhds hev0] with t ht
-    have hmem : y + t • EuclideanSpace.single j.succ (1 : ℝ) ∈ (I∂.extendCoordChange e₁ e₂).source :=
-      (show (y + t • EuclideanSpace.single j.succ (1 : ℝ) ∈ (I∂.extendCoordChange e₁ e₂).source) =
-        (y + t • EuclideanSpace.single j.succ (1 : ℝ) ∈ range I∂) from ht).symm ▸ hmaps t
-    simp only [zero_smul, add_zero, hΦ0]
-    exact (range_modelWithCornersEuclideanHalfSpace (m + 1) ▸
-      e₂.extend_target_subset_range (by rw [← I∂.extendCoordChange_symm]; exact (I∂.extendCoordChange e₁ e₂).map_source hmem : I∂.extendCoordChange e₁ e₂ _ ∈ (I∂.extendCoordChange e₂ e₁).source).1 :
-      I∂.extendCoordChange e₁ e₂ (y + t • EuclideanSpace.single j.succ (1 : ℝ)) ∈ { y | 0 ≤ y.ofLp 0 })
-  exact (transitionJac_apply e₁ e₂ y 0 j.succ).trans (hmin.hasDerivAt_eq_zero hcurve_deriv)
+  obtain ⟨hdiff, hmin, hcone⟩ := transition_coord0_min_and_cone he₁ he₂ hy hy0
+  have hv0 : (EuclideanSpace.single j.succ (1 : ℝ)) 0 = 0 := by
+    simp [EuclideanSpace.single, (Fin.succ_ne_zero j).symm]
+  exact (transitionJac_apply e₁ e₂ y 0 j.succ).trans <|
+    hmin.hasFDerivWithinAt_eq_zero hdiff (hcone _ (by rw [hv0]))
+      (hcone _ (by change 0 ≤ -(EuclideanSpace.single j.succ (1 : ℝ)) 0; rw [hv0, neg_zero]))
 
 omit [IsManifold I∂ ∞ M] in
 /-- At a boundary point, the normal-normal Jacobian entry `transitionJac 0 0` is strictly positive. -/
@@ -234,62 +229,11 @@ theorem transitionJac_zero_zero_pos {e₁ e₂ : OpenPartialHomeomorph M H∂}
     (he₂ : e₂ ∈ IsManifold.maximalAtlas I∂ ∞ M)
     {y : Euc} (hy : y ∈ (I∂.extendCoordChange e₁ e₂).source) (hy0 : y 0 = 0) :
     0 < transitionJac I∂ e₁ e₂ y 0 0 := by
-  have hΦ0 : I∂.extendCoordChange e₁ e₂ y 0 = 0 := transition_zero_of_zero he₁ he₂ hy hy0
+  obtain ⟨hdiff, hmin, hcone⟩ := transition_coord0_min_and_cone he₁ he₂ hy hy0
   have hnonneg : 0 ≤ transitionJac I∂ e₁ e₂ y 0 0 := by
-    have hdiff : HasFDerivWithinAt (fun z => (I∂.extendCoordChange e₁ e₂ z).ofLp 0)
-        ((EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin (m + 1))).comp
-          (fderivWithin ℝ (I∂.extendCoordChange e₁ e₂) (range I∂) y))
-        (range I∂) y := by
-      have hcd := (I∂.contDiffWithinAt_extendCoordChange he₁ he₂ hy).of_le (by simp : (1 : ℕ∞ω) ≤ ∞)
-      exact (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin (m + 1))).hasFDerivAt.comp_hasFDerivWithinAt y
-        (hcd.differentiableWithinAt one_ne_zero).hasFDerivWithinAt
-    have hline : HasDerivWithinAt
-        (fun t : ℝ => y + t • EuclideanSpace.single (0 : Fin (m + 1)) (1 : ℝ))
-        (EuclideanSpace.single 0 1) (Ici 0) 0 := by
-      simpa using (((hasDerivAt_id (0 : ℝ)).smul_const
-        (EuclideanSpace.single (0 : Fin (m + 1)) (1 : ℝ))).const_add y).hasDerivWithinAt
-    have hmaps : MapsTo (fun t : ℝ => y + t • EuclideanSpace.single (0 : Fin (m + 1)) (1 : ℝ))
-        (Ici 0) (range I∂) := by
-      intro t ht
-      rw [range_modelWithCornersEuclideanHalfSpace (m + 1)]
-      show 0 ≤ (y + t • EuclideanSpace.single (0 : Fin (m + 1)) (1 : ℝ)) 0
-      simpa [EuclideanSpace.single, Pi.single_apply, hy0] using ht
-    have hdiff0 : HasFDerivWithinAt (fun z => (I∂.extendCoordChange e₁ e₂ z).ofLp 0)
-        ((EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin (m + 1))).comp (fderivWithin ℝ (I∂.extendCoordChange e₁ e₂) (range I∂) y))
-        (range I∂) (y + (0 : ℝ) • EuclideanSpace.single (0 : Fin (m + 1)) (1 : ℝ)) := by
-      simpa using hdiff
-    have hcurve := hdiff0.comp_hasDerivWithinAt 0 hline hmaps
-    have hge : ∀ᶠ t in 𝓝[Ioi 0] 0,
-        0 ≤ t⁻¹ * ((I∂.extendCoordChange e₁ e₂ (y + t • EuclideanSpace.single 0 1)).ofLp 0 -
-          (I∂.extendCoordChange e₁ e₂ (y + (0 : ℝ) • EuclideanSpace.single 0 1)).ofLp 0) := by
-      have hev := extendCoordChange_source_eventuallyEq_range (I := I∂) e₁ e₂ hy
-      have hcont : ContinuousAt (fun t : ℝ => y + t • EuclideanSpace.single (0 : Fin (m + 1)) (1 : ℝ)) 0 := by
-        fun_prop
-      have hev0 : (I∂.extendCoordChange e₁ e₂).source =ᶠ[𝓝 (y + (0 : ℝ) • EuclideanSpace.single (0 : Fin (m + 1)) (1 : ℝ))] range I∂ := by
-        simpa using hev
-      filter_upwards [nhdsWithin_le_nhds (hcont.preimage_mem_nhds hev0),
-        self_mem_nhdsWithin] with t ht htpos
-      have hmem : y + t • EuclideanSpace.single (0 : Fin (m + 1)) (1 : ℝ) ∈ (I∂.extendCoordChange e₁ e₂).source :=
-        (show (y + t • EuclideanSpace.single (0 : Fin (m + 1)) (1 : ℝ) ∈ (I∂.extendCoordChange e₁ e₂).source) =
-          (y + t • EuclideanSpace.single (0 : Fin (m + 1)) (1 : ℝ) ∈ range I∂) from ht).symm ▸
-          hmaps (le_of_lt htpos)
-      have hr : 0 ≤ (I∂.extendCoordChange e₁ e₂ (y + t • EuclideanSpace.single 0 1)).ofLp 0 :=
-        (range_modelWithCornersEuclideanHalfSpace (m + 1) ▸
-          e₂.extend_target_subset_range (by rw [← I∂.extendCoordChange_symm]; exact (I∂.extendCoordChange e₁ e₂).map_source hmem : I∂.extendCoordChange e₁ e₂ _ ∈ (I∂.extendCoordChange e₂ e₁).source).1 :
-          I∂.extendCoordChange e₁ e₂ (y + t • EuclideanSpace.single 0 1) ∈ { y | 0 ≤ y.ofLp 0 })
-      simp only [zero_smul, add_zero, hΦ0, sub_zero]
-      exact mul_nonneg (inv_nonneg.mpr (le_of_lt htpos)) hr
-    have htend := hasDerivWithinAt_iff_tendsto_slope.mp (hcurve.mono Ioi_subset_Ici_self)
-    have hset : Ioi (0 : ℝ) \ {0} = Ioi 0 := Set.sdiff_singleton_eq_self (by simp)
-    rw [hset] at htend
-    have htend' : Tendsto (fun t : ℝ =>
-        t⁻¹ * ((I∂.extendCoordChange e₁ e₂ (y + t • EuclideanSpace.single 0 1)).ofLp 0 -
-          (I∂.extendCoordChange e₁ e₂ (y + (0 : ℝ) • EuclideanSpace.single 0 1)).ofLp 0))
-        (𝓝[Ioi 0] 0) (𝓝 (transitionJac I∂ e₁ e₂ y 0 0)) := by
-      rw [transitionJac_apply]
-      refine htend.congr fun t => ?_
-      simp only [slope_def_field, div_eq_inv_mul, sub_zero, zero_smul, add_zero, Function.comp_apply]
-    exact ge_of_tendsto htend' hge
+    rw [transitionJac_apply]
+    exact hmin.hasFDerivWithinAt_nonneg hdiff
+      (hcone _ (by simp [EuclideanSpace.single]))
   have hne : transitionJac I∂ e₁ e₂ y 0 0 ≠ 0 := by
     intro h0
     have hdet := det_blockLowerTriangular (transitionJac I∂ e₁ e₂ y)

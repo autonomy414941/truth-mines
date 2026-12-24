@@ -140,16 +140,7 @@ private lemma metricDivergence_smul_eq_zero_of_notMem_tsupport
       exact (congrArg (mfderiv I 𝓘(ℝ, Euc) (e.extend I) ((e.extend I).symm y))
         (by dsimp only; rw [h0, zero_smul])).trans (map_zero _)
     rw [hcv, PiLp.zero_apply, mul_zero]
-  have hval : chartVolumeDensity g e (e.extend I p) *
-      chartVecCoord e (fun q => φ q • X q) (e.extend I p) i = 0 := by
-    have h0 : φ ((e.extend I).symm (e.extend I p)) = 0 := by
-      rw [hleft]; exact image_eq_zero_of_notMem_tsupport hp
-    have hcv : chartVecCoord e (fun q => φ q • X q) (e.extend I p) = 0 := by
-      unfold chartVecCoord
-      exact (congrArg (mfderiv I 𝓘(ℝ, Euc) (e.extend I) ((e.extend I).symm (e.extend I p)))
-        (by dsimp only; rw [h0, zero_smul])).trans (map_zero _)
-    rw [hcv, PiLp.zero_apply, mul_zero]
-  rw [hev.fderivWithin_eq hval, fderivWithin_const_apply, zero_apply]
+  rw [hev.fderivWithin_eq_of_mem (mem_range_self _), fderivWithin_const_apply, zero_apply]
 
 private lemma integral_metricDivergence_eq_sum_partition {ι : Type*} [MeasurableSpace M] [BorelSpace M] [CompactSpace M] [T2Space M]
     (hadm : AdmissibleModel I M) (g : PseudoRiemannianMetric I M)
@@ -414,7 +405,7 @@ theorem chart_divergence_integral_eq_boundary_flux
         filter_upwards [hnb] with z hz
         rw [hF_mem z hz, PiLp.smul_apply, smul_eq_mul]
       rw [range_modelWithCornersEuclideanHalfSpace (m + 1), show { y : EucH | 0 ≤ y.ofLp 0 } = halfSpaceSet m from rfl,
-        hev.fderivWithin_eq (by rw [hF_mem y hyt, PiLp.smul_apply, smul_eq_mul])]
+        hev.fderivWithin_eq_of_mem (htarget_sub hyt)]
     · rw [Set.indicator_of_notMem hyt]
       by_cases hyh : y ∈ halfSpaceSet m
       · rw [Set.indicator_of_mem hyh]
@@ -423,8 +414,7 @@ theorem chart_divergence_integral_eq_boundary_flux
         have hev : (fun z => F z i) =ᶠ[𝓝[halfSpaceSet m] y] fun _ => (0 : ℝ) := by
           filter_upwards [nhdsWithin_le_nhds (hK_comp.isClosed.isOpen_compl.mem_nhds hny)] with z hz
           rw [hF_zero_out z hz, PiLp.zero_apply]
-        rw [hev.fderivWithin_eq (by rw [hF_zero_out y hny, PiLp.zero_apply]),
-          fderivWithin_const_apply, zero_apply]
+        rw [hev.fderivWithin_eq_of_mem hyh, fderivWithin_const_apply, zero_apply]
       · rw [Set.indicator_of_notMem hyh]
   have hrhs : -∫ y' : EucB, F (halfSpaceEmbedding m y') 0 ∂volume =
       ∫ y' in boundaryDom e,
@@ -832,9 +822,7 @@ theorem metricDivergence_eq_covDivergence (hadm : AdmissibleModel I M) [T2Space 
       filter_upwards [extend_target_mem_nhdsWithin_range e hp_t] with y hy
       change G (e.extend I ((e.extend I).symm y)) j k = G y j k
       rw [(e.extend I).right_inv hy]
-    have hval2 : G (e.extend I ((e.extend I).symm (e.extend I p))) j k = G (e.extend I p) j k := by
-      rw [hleft_p]
-    rw [hev2.fderivWithin_eq hval2]
+    rw [hev2.fderivWithin_eq_of_mem (mem_range_self _)]
   -- Christoffel symbols `Γ i j k = b.repr (cov (E_fld j) p (E_fld i p)) k`.
   let b := chartBasis he hp
   let Γ : Fin n → Fin n → Fin n → ℝ := fun i j k => b.repr (cov (E_fld j) p (E_fld i p)) k
@@ -964,10 +952,7 @@ theorem metricDivergence_eq_covDivergence (hadm : AdmissibleModel I M) [T2Space 
       filter_upwards [extend_target_mem_nhdsWithin_range e hp_t] with y hy
       change chartVecCoord e X (e.extend I ((e.extend I).symm y)) j = chartVecCoord e X y j
       rw [(e.extend I).right_inv hy]
-    have hval2 : chartVecCoord e X (e.extend I ((e.extend I).symm (e.extend I p))) j =
-        chartVecCoord e X (e.extend I p) j := by
-      rw [hleft_p]
-    rw [hev2.fderivWithin_eq hval2]
+    rw [hev2.fderivWithin_eq_of_mem (mem_range_self _)]
   -- Compute trace of `cov X p` in basis `b`.
   have hcov_div : NullOptics.expansion cov X p =
       ∑ i : Fin n, fderivWithin ℝ (fun y => chartVecCoord e X y i) (range I) (e.extend I p)
