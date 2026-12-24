@@ -1501,7 +1501,7 @@ private lemma isPathConnected_exteriorBall3 {c : ℝ} (hc : 0 ≤ c) :
       have hw1_abs : (w 1) ^ 2 ≤ R ^ 2 := by
         rw [← hw_normSq]; unfold euclidNormSq3; simp only [Fin.sum_univ_three]
         nlinarith [sq_nonneg (w 0), sq_nonneg (w 2)]
-      -- Wait: if w 0 < -R/2, could w 1 also be < -R/2? Join to (0, sgn_1 * 2 R, 0)!
+      -- Join `w` to `(0, ±2 R, 0)` according to the sign of `w 1`, then to `(4 R, 0, 0)`:
       by_cases hw1 : 0 ≤ w 1
       · have hj1 : JoinedIn (exteriorBall3 c) w q_mid :=
           hseg w q_mid R hR_2c (by linarith [hw_normSq]) (by linarith [hq_mid_sq]) (by

@@ -201,10 +201,7 @@ lemma kerrSchildRadius4_cmp_ellipsoid {a R : ℝ} (hR : 0 < R) {x : Vec4}
   have hRa2 : 0 < R ^ 2 + a ^ 2 := by positivity
   have hr2 : 0 < r ^ 2 := sq_pos_of_pos hr
   have hra2 : 0 < r ^ 2 + a ^ 2 := by positivity
-  -- Exact difference `(E_R - 1) * R² (R² + a²) = (r² - R²) * (r² R² + a² x₃²) / ...`!
-  -- Wait: multiply `(E_R - 1)` by `R² (R² + a²)`:
-  -- `(E_R - 1) * R² (R² + a²) = R² (x₁² + x₂²) + (R² + a²) x₃² - R² (R² + a²)`.
-  -- Subtract `0 = r² (x₁² + x₂²) + (r² + a²) x₃² - r² (r² + a²)`? Better: eliminate `x₁² + x₂²` by multiplying by `r²`!
+  -- Eliminate `x₁² + x₂²` between the `R`-ellipsoid definition `E_R` and the `r_KS` identity `hF`:
   have hkey :
       (E_R - 1) * (r ^ 2 * R ^ 2 * (R ^ 2 + a ^ 2)) =
         (r ^ 2 - R ^ 2) * (r ^ 2 * R ^ 2 + a ^ 2 * (x 3) ^ 2) := by

@@ -2258,9 +2258,7 @@ lemma bochner_pole_curve (S : RotatingDegenerateVacuumExterior4)
   have hpre_U : e_chart.symm ⁻¹' U_dom ∈ nhds (0 : Vec3) := by
     apply hsymm_contAt.preimage_mem_nhds
     rw [hsymm_0]; exact hU_dom_open.mem_nhds hu₀_ext
-  -- Also `e_chart.symm` is `ContDiffOn ℝ ⊤` on an open ball around `0`!
-  -- Wait: `hΨ_cd_at.to_localInverse` is `ContDiffAt` ONLY at `0` unless we use `OpenPartialHomeomorph.contDiffAt_symm` at EVERY `y ∈ T_inv` where `fderiv Ψ_B (e_chart.symm y)` is invertible!
-  -- Let's check `OpenPartialHomeomorph.contDiffAt_symm`!
+  -- Establish `ContDiffOn ℝ (⊤ : ℕ∞) e_chart.symm` on an open neighborhood of `0` via `contDiffAt_symm`:
   have hdet_L : ((L_equiv : Vec3 →L[ℝ] Vec3) : Vec3 →ₗ[ℝ] Vec3).det ≠ 0 :=
     L_equiv.toLinearEquiv.isUnit_det'.ne_zero
   let T_open : Set Vec3 :=

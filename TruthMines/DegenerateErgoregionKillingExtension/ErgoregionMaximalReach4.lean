@@ -3782,10 +3782,11 @@ set_option maxHeartbeats 1200000 in
 and `(4.33)–(4.34)`):
 in any invertible affine-linear chart `φ_L(x) = q₀ + L *ᵥ x` around `q₀ ∈ frontier H ∩
 S.openErgoregion3`, the pulled-back unit `h_L`-timelike generator `V_L(x) = L⁻¹ *ᵥ (ρ⁻¹ • Z₃)(φ_L x)`
-has uniform `C¹` bounds along complete `Φ`-orbits of `{φ_L ∈ U_amb} \ H_L`, and on every open
-Euclidean ball `euclidBall3 c R ⊆ euclidBall3 0 (2 * r₀) \ H_L` its flow extends continuously to
-boundary curves `p_flow(t) ∈ H_L` with quadratic Taylor expansion `p + t • V_p + O(t²)` and
-tangency `(c - p) · V_p = 0`. -/
+satisfies uniform `C¹` bounds (and `∂_j ρ / ρ` satisfies uniform `C⁰` bounds) on
+`{y | φ_L y ∈ U_amb} \ H_L`, and on every open Euclidean ball
+`euclidBall3 c R ⊆ euclidBall3 0 (2 * r₀) \ H_L` its flow extends continuously to boundary curves
+`p_flow(t) ∈ H_L` with explicit quadratic Taylor bound `‖p_flow(t) - (p + t • V_p)‖ ≤ 6 C₁² t²`
+for `|t| ≤ r₀ / (2 C₁)` and tangency `(c - p) · V_p = 0`. -/
 lemma maximal_ext_unit_flow_and_ball_limits
     {S : RotatingDegenerateVacuumExterior4} {P : DegenerateCollarConvexityPackage4 S}
     {ε₀ : ℝ} {H : Set Vec3} {Z : VecField4} {Φ : ℝ → Vec4 → Vec4}

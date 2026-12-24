@@ -6,7 +6,7 @@ public import TruthMines.DegenerateErgoregionKillingExtension.ErgoregionPhotonRi
 # Boundary Non-Support in the Open Ergoregion (Radu Proposition 4.9)
 
 Proves **Radu Proposition 4.9** (`maximal_ext_no_strict_T_null_convex_support4`,
-`arXiv:2609.23872v3`, Subsection 4.3, pages 44–48): for any Zorn-maximal extension
+`arXiv:2609.23872v3`, Subsection 4.3, pages 43–46): for any Zorn-maximal extension
 `(H, Z, Φ) ∈ ℱ` (`0 < ε₀`), the boundary `frontier H ∩ S.openErgoregion3` admits no smooth
 strictly `T`-null-convex supporting hypersurface (`¬ HasStrictTNullConvexSupportAt4 S H p`).
 
@@ -578,7 +578,7 @@ private lemma unpack_pack18 (x w y : Vec3) (J : Matrix (Fin 3) (Fin 3) ℝ) :
   · ext i; fin_cases i <;> rfl
   · ext i j; fin_cases i <;> fin_cases j <;> rfl
 
-/-- Step 1A of Radu Proposition 4.9 (`arXiv:2609.23872v3`, pages 44–45):
+/-- Step 1A of Radu Proposition 4.9 (`arXiv:2609.23872v3`, page 44):
 if `p ∈ frontier H ∩ S.openErgoregion3` admits a smooth strictly `T`-null-convex supporting
 function `(V_f, f₃)`, integrating the `18`-component straight-ray `quotientMetric3 S`-isometry-jet
 ODE from an interior basepoint `x_0 = p - ε_0 • ∇f₃(p) ∈ {f₃ < 0} ∩ U_amb` produces a globally
@@ -1685,7 +1685,7 @@ private lemma exists_periodic_boundary_isometry_family4
   exact ⟨I_ext, r_p, q_seq, hr_p_pos, hBp_Vf, hI_ext_cd, hI_ext_per, hI0_p, hIt_p_fr, hIt_supp,
     hq_seq_tendsto, hq_seq_props, hI_eq_φ⟩
 
-/-- Step 1B of Radu Proposition 4.9 (`arXiv:2609.23872v3`, page 45):
+/-- Step 1B of Radu Proposition 4.9 (`arXiv:2609.23872v3`, pages 44–45):
 combining `exists_periodic_boundary_isometry_family4`, Lemma 4.7
 (`no_strict_T_null_convex_support_of_isLineCone4`), `local_killing_extension_of_strict_T_null_convex`,
 `maximal_ext_boundary_jet_limit`, and `compact_slice_periodic_killing_extension` extends `(Z, Φ)`
@@ -4069,7 +4069,7 @@ private lemma exists_simple_spatial_orbit_transverse_coord4
     fun hr => hp_Tube hr,
     hu_coord_eq, hu_coord_inv, hu_coord_cd, hu_coord_p, hu_coord_Vf⟩
 
-/-- **Step 2 of Radu Proposition 4.9** (`arXiv:2609.23872v3`, pages 45–47): when the `2π`-periodic
+/-- **Step 2 of Radu Proposition 4.9** (`arXiv:2609.23872v3`, page 45, eqs. `(4.74)–(4.76)`): when the `2π`-periodic
 spatial orbit `θ ↦ Ψ₃ θ p` of `Z₃_ext` through `p ∈ frontier H ∩ S.openErgoregion3` is simple
 (`¬ ∃ θ ∈ Ioo 0 (2 * Real.pi), Ψ₃ θ p = p`), the `Ψ₃`-invariant modification `f_inv` of `f₃`
 off the transverse disk `σ(u) = p + u₀ E₀ + u₁ E₁` plus a small transverse quadratic term
@@ -5412,7 +5412,7 @@ private lemma so2_normal_block_of_quotient_isometry3
 /-- Minimal spatial subperiod `θ_min = 2π / m` (`2 ≤ m`) and nontrivial `SO(2)` normal rotation
 `A = jacMatrix3 (Ψ₃ θ_min) p` (`0 < (1 - c_θ)² + s_θ²`) when the `2π`-periodic spatial orbit
 `θ ↦ Ψ₃ θ p` of `p ∈ frontier H ∩ S.openErgoregion3` admits an interior return
-`∃ θ ∈ Ioo 0 (2 * Real.pi), Ψ₃ θ p = p` (Radu Proposition 4.9, Step 3, pages 47–48). -/
+`∃ θ ∈ Ioo 0 (2 * Real.pi), Ψ₃ θ p = p` (Radu Proposition 4.9, pages 45–46, eqs. `(4.71)–(4.73)`). -/
 private lemma subperiod_spatial_orbit_nontrivial_rotation4
     {S : RotatingDegenerateVacuumExterior4} {P : DegenerateCollarConvexityPackage4 S}
     {ε₀ : ℝ} {H : Set Vec3} {Z : VecField4} {Φ : ℝ → Vec4 → Vec4}
@@ -6332,7 +6332,7 @@ private lemma exists_transverse_isolation_of_subperiod_cone_symm4
     exact sq_eq_zero_iff.mp (le_antisymm (by linarith only [hSu_expand, sq_nonneg (u 0)])
       (sq_nonneg _))
 
-/-- **Step 3 of Radu Proposition 4.9** (`arXiv:2609.23872v3`, pages 47–48): when the `2π`-periodic
+/-- **Step 3 of Radu Proposition 4.9** (`arXiv:2609.23872v3`, pages 45–46, eqs. `(4.71)–(4.73)` and `(4.77)`): when the `2π`-periodic
 spatial orbit `θ ↦ Ψ₃ θ p` of `Z₃_ext` through `p ∈ frontier H ∩ S.openErgoregion3` admits an
 interior return `∃ θ ∈ Ioo 0 (2 * Real.pi), Ψ₃ θ p = p`, the nontrivial `SO(2)` normal rotation
 `A = jacMatrix3 (Ψ₃ θ_min) p` forces `extNormalCone3 H p` to be symmetric (`β ∈ C ⇒ -β ∈ C`).
@@ -6813,7 +6813,7 @@ private lemma maximal_ext_no_support_of_subperiod_spatial_orbit4
         simp only [Set.inter_empty, Set.sdiff_empty]
         exact (closure_minimal hH_Vopen_sub hKγ_cpt.isClosed).trans hKγ_sub_V)
 
-/-- **Radu Proposition 4.9** (`arXiv:2609.23872v3`, Subsection 4.3, pages 44–48):
+/-- **Radu Proposition 4.9** (`arXiv:2609.23872v3`, Subsection 4.3, pages 43–46):
 for any Zorn-maximal extension `(H, Z, Φ) ∈ ℱ` (`0 < ε₀`), no boundary point
 `p ∈ frontier H ∩ S.openErgoregion3` admits a smooth strictly `T`-null-convex supporting
 hypersurface (`¬ HasStrictTNullConvexSupportAt4 S H p`). -/

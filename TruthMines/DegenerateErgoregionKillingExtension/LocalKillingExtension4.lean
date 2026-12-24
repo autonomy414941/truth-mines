@@ -7261,8 +7261,7 @@ private lemma lieDeriv04_trace014
           · exact Finset.sum_congr rfl fun p _ => Finset.sum_congr rfl fun q _ =>
               Finset.sum_congr rfl fun ρ _ => Finset.sum_congr rfl fun σ _ => by
                 rw [his q p]; ring
-      -- Wait: outer two on RHS are `∑ p, ∑ q`, whereas `rw [Finset.sum_comm]` on `∑ ρ, ∑ q` gave `∑ q, ∑ ρ`, then `∑ q, ∑ p, ∑ ρ, ∑ σ`; one more `Finset.sum_comm` swaps `q` and `p`!
-    -- Even cleaner: prove `hπ_comb` directly by `Fin.sum_univ_four` on `(p, q, ρ, σ)`? Wait: 4^4 = 256 terms might take 5s, whereas two `Finset.sum_comm`s take 0ms! Let's finish the outer swap cleanly:
+      -- Swap the outer summation indices `q` and `p` via `Finset.sum_comm`:
     have h1 :
         (∑ p : Fin 4, ∑ q : Fin 4, (g x)⁻¹ p q *
           ∑ ρ : Fin 4, (∑ σ : Fin 4, (g x)⁻¹ ρ σ * covDerivCovec4 g Z x p σ) *

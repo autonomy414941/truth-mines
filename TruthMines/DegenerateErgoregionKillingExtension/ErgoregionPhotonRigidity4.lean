@@ -298,7 +298,7 @@ lemma neg_grad_mem_extNormalCone3_of_support4
     simp only [Fin.sum_univ_three]; ring
   linarith only [hint_le, hφ0, hφ1_nn, hdφ0_eq]
 
-/-- **Radu Lemma 4.8** (`arXiv:2609.23872v3`, pages 43–44):
+/-- **Radu Lemma 4.8** (`arXiv:2609.23872v3`, page 43):
 if `(H, Z, Φ) ∈ ℱ` (`0 < ε₀`), `p ∈ frontier H ∩ S.openErgoregion3`, and `extNormalCone3 H p`
 contains two distinct non-antipodal unit vectors `α, β` (`euclidSqFin 3 α = 1`,
 `euclidSqFin 3 β = 1`, `α + β ≠ 0`, `α - β ≠ 0`), then `H` admits a smooth quadratic strictly

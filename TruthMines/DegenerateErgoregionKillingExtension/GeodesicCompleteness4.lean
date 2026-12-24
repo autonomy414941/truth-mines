@@ -194,8 +194,7 @@ private lemma ode_stays_in_closedBall_right
       _ = R / 4 := by field_simp [ne_of_gt hM]
   have htri : ‖α th - z₀‖ ≤ ‖α th - α t₀‖ + ‖α t₀ - z₀‖ :=
     norm_sub_le_norm_sub_add_norm_sub (α th) (α t₀) z₀
-  -- Wait: `hth_eq` already contradicted `hth_mem.2`? No! `hth_mem.2` is `2 R / 3 ≤ ‖α th - z₀‖`!
-  -- Together with `htri`, `hmvt`, `hMε`, `hα0_norm`: `2 R / 3 ≤ R / 4 + R / 3 = 7 R / 12`, contradiction!
+  -- Combining `htri`, `hmvt`, `hMε`, and `hα0_norm` gives `2 R / 3 ≤ R / 4 + R / 3 = 7 R / 12`, contradicting `hth_mem.2`:
   linarith [hth_mem.2]
 
 /-- Two-sided trapped-ball lemma around `t₀`: if `α(t₀) ∈ closedBall z₀ (R / 3)` and

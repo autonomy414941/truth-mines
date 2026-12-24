@@ -5,7 +5,7 @@ public import TruthMines.DegenerateErgoregionKillingExtension.ErgoregionBoundary
 /-!
 # Smooth Timelike Photon-Surface Rigidity of `∂H ∩ {g(T, T) > 0}` (Radu Lemma 4.10 & Prop. 4.2)
 
-Completes Section 4 of Radu (`arXiv:2609.23872v3`, pages 46–49) for any Zorn-maximal rotational
+Completes Section 4 of Radu (`arXiv:2609.23872v3`, pages 46–48) for any Zorn-maximal rotational
 extension triple `(H, Z, Φ) ∈ ℱ` (`IsMaximalFamilyExt4 S P ε₀ H Z Φ`, `0 < ε₀`):
 
 * **`2D` Optical Geodesic Chord Rigidity (`one_sided_graph_smooth_optical_geodesic4`, Lemma 4.10)**:
@@ -1064,7 +1064,7 @@ private lemma strict_support_of_strict_subsolution_in_flow_chart4
     sub_pos.mpr hw_sub
   exact mul_neg_of_neg_of_pos hneg_sq hdiff_pos
 
-/-- **Radu Lemma 4.10** (`arXiv:2609.23872v3`, pages 46–48):
+/-- **Radu Lemma 4.10** (`arXiv:2609.23872v3`, pages 46–47):
 for any Zorn-maximal extension `(H, Z, Φ) ∈ ℱ` (`0 < ε₀`), any boundary point
 `q₀ ∈ frontier H ∩ S.openErgoregion3`, and any one-sided semiconvex boundary graph box
 `hbox : IsOneSidedSemiconvexGraphBox4 S P H q₀ L ρ_x δ_s C' K_lip v`, in the optical flow chart of
@@ -3775,7 +3775,8 @@ theorem maximal_ext_local_smooth_photon_surface4
 
 /-! ### 4. Boundary `T`-orthogonal null geodesic initiation & continuation (Radu Proposition 4.2) -/
 
-/-- **Radu Proposition 4.2** (`arXiv:2609.23872v3`, Subsection 4.1, page 37):
+/-- **Radu Proposition 4.2** (`arXiv:2609.23872v3`, Subsection 4.1, statement on page 32, proof on
+pages 47–48):
 for any Zorn-maximal extension `(H, Z, Φ) ∈ ℱ` (`0 < ε₀`):
 1. **Initiation**: Every boundary point `q₀ ∈ frontier H ∩ S.openErgoregion3` initiates a two-sided
    Euclidean-arclength `T`-orthogonal null geodesic segment `(γ, v)` on `[-η₄, η₄]` (`η₄ > 0`)

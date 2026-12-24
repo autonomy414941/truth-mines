@@ -20,11 +20,12 @@ for any smooth (`C^∞`, non-analytic) 4D stationary pure-vacuum exterior
    null geodesics continue smoothly past finite endpoints over compact `K ⊆ S.Q`, and under
    `S.orthogonal_nontrapping` every `T`-orthogonal null pregeodesic projecting into `K` has
    Euclidean length uniformly bounded by `C_K < ∞`.
-3. **Uniform Complete-Orbit `C¹` Bounds on `Z₃ / ρ` and `d log ρ` (Proposition 3.4)**:
+3. **Uniform Complete-Orbit `C¹` Bounds on `Z₃ / ρ` and `C⁰` Bounds on `d log ρ` (Proposition 3.4)**:
    Combining the Geroch quotient covariant derivative identities `(3.27)` and `(3.34)` with
-   Lemma 3.3(ii) yields a uniform `(W, Z)`-independent constant `C̃_K ≥ 1` bounding `Z₃ / ρ`,
-   `fderiv (Z₃ / ρ)`, and `d log ρ` along every complete `Z`-orbit projecting into a compact
-   subset `K ⊆ S.openErgoregion3`.
+   Lemma 3.3(ii) yields a uniform `(W, Z)`-independent constant `C̃_K ≥ 1` bounding `Z₃ / ρ`
+   together with its coordinate and `h`-covariant first derivatives (`C¹` bound) and the components
+   of `d log ρ` (`C⁰` bound `|∂_j ρ / ρ| ≤ C̃_K`) along every complete `Z`-orbit projecting into a
+   compact subset `K ⊆ S.openErgoregion3`.
 -/
 
 @[expose] public section
@@ -1879,7 +1880,7 @@ theorem euclidUnitTOrthNullGeod_length_bound_of_compact
   have hs_inv_left : ∀ s : ℝ, s_inv (τ_fn s) = s := Function.leftInverse_invFun hτ_mono.injective
   have hs_inv_right : ∀ y ∈ I_aff, τ_fn (s_inv y) = y := by
     rintro y ⟨s, rfl⟩; rw [hs_inv_left]
-  -- Local inverse theorem gives `IsOpen I_aff`, `ContDiffOn ℝ ⊤ s_inv I_aff`, and `HasDerivAt s_inv`
+  -- Local inverse theorem gives `IsOpen I_aff`, `ContDiffOn ℝ (⊤ : ℕ∞) s_inv I_aff`, and `HasDerivAt s_inv`
   have hloc_inv : ∀ s : ℝ,
       (∃ U_y ∈ 𝓝 (τ_fn s), U_y ⊆ I_aff) ∧
       ContDiffAt ℝ (⊤ : ℕ∞) s_inv (τ_fn s) ∧
@@ -4302,7 +4303,8 @@ set_option maxHeartbeats 1200000 in
 for every compact subset `K ⊆ S.openErgoregion3`, there exists a constant `C_K ≥ 1`, independent
 of the admissible periodic Killing extension `(W, Z, Φ)`, such that at every point `p ∈ W` whose
 complete `Z`-orbit projects into `K`, the unit `h`-timelike vector field `V_unit = (ρ)⁻¹ • Z₃`
-and logarithmic derivative `d log ρ` satisfy uniform Euclidean and `h`-covariant `C¹` bounds. -/
+satisfies uniform Euclidean and `h`-covariant `C¹` bounds while the logarithmic derivative
+components `∂_j ρ / ρ = (d log ρ)_j` satisfy a uniform `C⁰` bound `≤ C_K`. -/
 theorem admissible_ext_complete_orbit_C1_bound
     (S : RotatingDegenerateVacuumExterior4)
     (P : DegenerateCollarConvexityPackage4 S)

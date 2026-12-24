@@ -15,12 +15,13 @@ rotational extension triple `(H, Z, Φ) ∈ ℱ` (`IsMaximalFamilyExt4 S P ε₀
    for small open Euclidean balls in `h(q₀)`-orthonormal coordinates around any
    `q₀ ∈ ∂H ∩ S.openErgoregion3`, yielding Federer's positive-reach exterior normal-cone
    estimates `(4.14)` and `(4.26)–(4.27)`.
-2. **Uniform `C¹` Killing Jet Bounds, Spacelike Exterior Normals, and Unique Boundary Limits**
-   (Lemma 4.4, `maximal_ext_boundary_jet_limit`):
+2. **Uniform `C¹` Bounds on `Z` and on its Covariant Killing `1`-Jet, Spacelike Exterior Normals,
+   and Unique Boundary Limits** (Lemma 4.4, `maximal_ext_boundary_jet_limit`):
    Integrating the 20-component Kostant Killing transport system `∂_i U = M_i U` along exterior
-   normal rays yields uniform `C¹` bounds on `(Z, DZ)` and `c ≤ ρ ≤ c⁻¹` near compact subsets
+   normal rays yields uniform `C¹` bounds on `Z` and on `killingJetSlice3 S Z = (Z♭, D Z♭)` (so
+   `(Z, ∂Z)` is uniformly bounded in `C⁰`) together with `c ≤ ρ ≤ c⁻¹` near compact subsets
    `K ⊆ ∂H ∩ S.openErgoregion3`, strict `h⁻¹`-spacelikeness `h⁻¹(α, α) ≥ c |α|²` for all
-   `α ∈ N_H(p)`, and unique boundary jet limits `(Z, DZ)(p)` whenever `N_H(p)` is not a line.
+   `α ∈ N_H(p)`, and unique boundary jet limits `(Z♭, D Z♭)(p)` whenever `N_H(p)` is not a line.
 3. **Local Lipschitz Semiconvex Boundary Graph Representations** (Lemma 4.5,
    `maximal_ext_local_semiconvex_graph_pointed` & `maximal_ext_local_semiconvex_graph_line`):
    Represents `H` near `q₀ ∈ ∂H ∩ S.openErgoregion3` in rotated `h(q₀)`-orthonormal coordinates
@@ -2701,8 +2702,9 @@ lemma maximal_ext_stationary_Z
         (by simp)).differentiableAt one_ne_zero
     exact pderiv3_slice0_eq_pderiv4_succ hUW_open hx0 hdZ i
 set_option maxHeartbeats 1200000 in
-/-- Local `h(q₀)`-orthonormal chart Kostant `C¹` Killing jet bounds, `c ≤ ρ ≤ c⁻¹` bounds, and
-exterior-normal `h⁻¹`-spacelikeness `(4.28)–(4.29)` around `q₀ ∈ frontier H ∩ S.openErgoregion3`. -/
+/-- Local `h(q₀)`-orthonormal chart uniform `C¹` bounds on `Z` and on `killingJetSlice3 S Z`,
+`c ≤ ρ ≤ c⁻¹` bounds, and exterior-normal `h⁻¹`-spacelikeness `(4.28)–(4.29)` around
+`q₀ ∈ frontier H ∩ S.openErgoregion3`. -/
 lemma maximal_ext_chart_c1_and_spacelike_normals
     {S : RotatingDegenerateVacuumExterior4} {P : DegenerateCollarConvexityPackage4 S}
     {ε₀ : ℝ} (hε₀ : 0 < ε₀)
@@ -5298,8 +5300,9 @@ set_option maxHeartbeats 1000000 in
 for any compact subset `K ⊆ frontier H ∩ S.openErgoregion3` of `(H, Z, Φ) ∈ ℱ` (`0 < ε₀`),
 there exist an open neighborhood `O ⊆ S.openErgoregion3` of `K`, constants `C ≥ 1` and
 `0 < c ≤ 1`, and a boundary jet map `J_lim : Vec3 → KillJet4` such that:
-1. `(Z, DZ)` and `killingJetSlice3 S Z` have uniform `C¹` bound `C` and `c ≤ ρ ≤ c⁻¹` on
-   `O \ H = O ∩ extDomain3 S P H`;
+1. `Z` and the covariant Killing `1`-jet `killingJetSlice3 S Z = (Z♭, D Z♭)` satisfy uniform `C¹`
+   bounds `C` (with `killJetSq4 (killingJetSlice3 S Z) ≤ C²`, so `(Z, ∂Z)` is uniformly bounded in
+   `C⁰`) and `c ≤ ρ ≤ c⁻¹` on `O \ H = O ∩ extDomain3 S P H`;
 2. at every `p ∈ frontier H ∩ O`, every `α ∈ extNormalCone3 H p` is strictly `h⁻¹`-spacelike
    (`c * |α|² ≤ h⁻¹(α, α)`); and
 3. `J_lim` is continuous on `{p ∈ frontier H ∩ O | ¬ IsLineCone3 (extNormalCone3 H p)}`, where

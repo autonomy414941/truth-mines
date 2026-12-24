@@ -705,7 +705,7 @@ theorem exists_collar_tubular_diffeo (S : RotatingDegenerateVacuumExterior4) :
   have hmaps_inv : MapsTo Ξ_inv W_tub Sh := fun q hq => (hright_and_mem q hq).1
   have hright : ∀ q ∈ W_tub, S.collarTubularMap3 (Ξ_inv q) = q :=
     fun q hq => (hright_and_mem q hq).2
-  -- Local smooth inverse around every `q ∈ W_tub` proves `IsOpen W_tub` and `ContDiffOn ℝ ⊤ Ξ_inv`
+  -- Local smooth inverse around every `q ∈ W_tub` proves `IsOpen W_tub` and `ContDiffOn ℝ (⊤ : ℕ∞) Ξ_inv`
   have hloc_inv : ∀ q₀ ∈ W_tub, ∃ (V' : Set Vec3) (G : Vec3 → Vec3),
       IsOpen V' ∧ q₀ ∈ V' ∧ V' ⊆ W_tub ∧
       ContDiffOn ℝ (⊤ : ℕ∞) G V' ∧ ∀ y ∈ V', Ξ_inv y = G y := by
@@ -1591,10 +1591,11 @@ theorem exists_axis_point_in_collar (S : RotatingDegenerateVacuumExterior4)
     ⟨half_pos hδ_pos, half_lt_self hδ_pos⟩
   exact ⟨γ_ax (δ_ax / 2), ⟨(hball _ hmem_ball).1, hQ _ hmem_Ioo⟩, (hball _ hmem_ball).2⟩
 
-/-! ### 5. `S¹`-averaged NHEK collar function with compact sublevels and exact horizon radial jet -/
+/-! ### 5. `S¹`-averaged NHEK collar function with compact absolute-value sublevels and exact horizon radial jet -/
 
 /-- Constructs an `S¹`-invariant open horizon collar `W_inv ⊆ W_tub` and the `S¹`-averaged smooth
-NHEK-adapted collar function `σ_3 : Vec3 → ℝ` on `W_inv` with compact sublevel sets, exact sign
+NHEK-adapted collar function `σ_3 : Vec3 → ℝ` on `W_inv` with compact and closed absolute-value
+sublevel sets `{q ∈ W_inv | |σ_3 q| ≤ c}` for `0 ≤ c ≤ 2 * δ₀`, exact sign
 characterization of `S.Q` and `S.horizonSection3`, and exact first radial derivative
 `1 / (1 + y_S(w)²)` along `S.outwardNull4 w` on `unitSphere3`. -/
 theorem exists_averaged_collar_function (S : RotatingDegenerateVacuumExterior4)
