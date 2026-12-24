@@ -24,12 +24,13 @@ noncomputable section
 set_option autoImplicit false
 
 open Filter Topology MeasureTheory MeasureTheory.Measure Set Matrix NumberField
+open TruthMines.Core.LinearAlgebra.GeneralLinear
 open TruthMines.Core.NumberTheory.Arith
 open TruthMines.Core.NumberTheory.Automorphic
 open TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.AdelicPoisson
 open scoped Classical BigOperators NNReal ENNReal Pointwise RestrictedProduct SchwartzMap
 
-namespace TruthMines.Core.NumberTheory.Automorphic
+namespace TruthMines.Core.NumberTheory.Automorphic.Global
 theorem compactLocallyConstant_basicVec (n : ℕ) {K : Type*} [Field K] [NumberField K]
     (w : FinPlace K) :
     CompactLocallyConstant (Place.fin w) (basicVec (Fin n) w) := by
@@ -118,4 +119,4 @@ theorem mirabolicEisenstein_standardTest_pole {n : ℕ} {K : Type*} [Field K] [N
   (mirabolicEisenstein_meromorphicOrderAt_one hn (standardVectorTest_mem_schwartzBruhat n K)
     (by rw [vecFourier_standardVectorTest_zero]; exact one_ne_zero) g).2
 
-end TruthMines.Core.NumberTheory.Automorphic
+end TruthMines.Core.NumberTheory.Automorphic.Global

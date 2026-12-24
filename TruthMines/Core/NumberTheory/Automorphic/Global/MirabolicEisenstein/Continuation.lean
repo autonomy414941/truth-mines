@@ -24,12 +24,13 @@ noncomputable section
 set_option autoImplicit false
 
 open Filter Topology MeasureTheory MeasureTheory.Measure Set Matrix NumberField
+open TruthMines.Core.LinearAlgebra.GeneralLinear
 open TruthMines.Core.NumberTheory.Arith
 open TruthMines.Core.NumberTheory.Automorphic
 open TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.AdelicPoisson
 open scoped Classical BigOperators NNReal ENNReal Pointwise RestrictedProduct SchwartzMap
 
-namespace TruthMines.Core.NumberTheory.Automorphic
+namespace TruthMines.Core.NumberTheory.Automorphic.Global
 /-- Constant-free Poisson symmetry of the double-difference Mirabolic theta series:
 `(mirabolicCentered n Θ(Φ, g) a)(t) = (|t|^n |det g|)⁻¹ (mirabolicCentered n Θ(Φ̂, (g⁻¹)ᵀ) a⁻¹)(t⁻¹)`. -/
 theorem mirabolicCentered_poisson {n : ℕ} {K : Type*} [Field K] [NumberField K]
@@ -37,10 +38,10 @@ theorem mirabolicCentered_poisson {n : ℕ} {K : Type*} [Field K] [NumberField K
     (g : AdelicGL n K) (a t : Idele K) :
     mirabolicCentered n (mirabolicTheta Φ g) a t =
       (((Idele.moduleCharacter t) ^ n * (Global.determinantModulus _ _) g : ℝ) : ℂ)⁻¹ *
-        mirabolicCentered n (mirabolicTheta (vecFourier (Fin n) K Φ) (glContragredient g))
+        mirabolicCentered n (mirabolicTheta (vecFourier (Fin n) K Φ) (Gn.tinv g))
           a⁻¹ t⁻¹ := by
   let F := mirabolicTheta Φ g
-  let G := mirabolicTheta (vecFourier (Fin n) K Φ) (glContragredient g)
+  let G := mirabolicTheta (vecFourier (Fin n) K Φ) (Gn.tinv g)
   let u₀ := Φ 0
   let v₀ := vecFourier (Fin n) K Φ 0
   let D : ℂ := (((Global.determinantModulus _ _) g : ℝ) : ℂ)⁻¹
@@ -85,7 +86,7 @@ theorem integrable_mirabolicCentered_twist {n : ℕ} {K : Type*} [Field K] [Numb
     {Φ : (Fin n → Adele K) → ℂ} (hΦ : Φ ∈ SchwartzBruhat (Fin n) K)
     (χ : CFT.Hecke K) (g : AdelicGL n K) (a : Idele K) (s : ℂ) :
     Integrable (Thesis.Tate.twist (mirabolicCentered n (mirabolicTheta Φ g) a)
-      (χ ^ n) ((n : ℂ) * s)) (Idele.classSlice K) := by
+      χ ((n : ℂ) * s)) (Idele.classSlice K) := by
   let ha := Idele.moduleCharacter a
   have ha_pos : 0 < ha := Idele.moduleCharacter_pos a
   let R : ℝ := max 1 (max ha⁻¹ (ha ^ 2)⁻¹)
@@ -164,7 +165,7 @@ theorem integrable_mirabolicCentered_twist {n : ℕ} {K : Type*} [Field K] [Numb
   obtain ⟨M_sm, hM_sm⟩ := exists_nat_gt ((n : ℝ) - (n : ℝ) * s.re + 1)
   obtain ⟨C_lg, hC_lg_nn, hbd_lg⟩ := h_large_decay hΦ g a M_lg
   obtain ⟨C_sm0, hC_sm0_nn, hbd_sm0⟩ :=
-    h_large_decay (vecFourier_mem hΦ) (glContragredient g) a⁻¹ M_sm
+    h_large_decay (vecFourier_mem hΦ) (Gn.tinv g) a⁻¹ M_sm
   obtain ⟨B_le, hB_le_nn, hth_le⟩ := mirabolicTheta_bound_le_one hΦ g
   obtain ⟨B_ge, hB_ge_nn, hth_ge⟩ := mirabolicTheta_rapid_decay_ge_one hΦ g 0
   have htheta_mid : ∀ w : Idele K,
@@ -264,9 +265,9 @@ theorem integrable_mirabolicCentered_twist {n : ℕ} {K : Type*} [Field K] [Numb
     exact (hm0.sub (measurable_const.mul (hm0.comp hma))).sub
       (measurable_const.mul ((hm0.comp hma).sub (measurable_const.mul (hm0.comp (hma.comp hma)))))
   have hmeas : AEStronglyMeasurable
-      (Thesis.Tate.twist (mirabolicCentered n (mirabolicTheta Φ g) a) (χ ^ n) ((n : ℂ) * s))
+      (Thesis.Tate.twist (mirabolicCentered n (mirabolicTheta Φ g) a) χ ((n : ℂ) * s))
       (Idele.classSlice K) :=
-    (hmeas_cent.mul ((χ ^ n).continuous_zetaTwist ((n : ℂ) * s)).measurable).aestronglyMeasurable
+    (hmeas_cent.mul (χ.continuous_zetaTwist ((n : ℂ) * s)).measurable).aestronglyMeasurable
   refine hdom.mono' hmeas (.of_forall fun t => ?_)
   have ht_pos : 0 < Idele.moduleCharacter t := Idele.moduleCharacter_pos t
   have hdet_pos : 0 < (Global.determinantModulus _ _) g := Idele.moduleCharacter_pos (adelicGLDetIdele g)
@@ -375,9 +376,9 @@ theorem analyticAt_mirabolicCentered_zeta {n : ℕ} {K : Type*} [Field K] [Numbe
   have hm_meas : Measurable m := (Idele.continuous_moduleCharacter.pow n).measurable
   have hm_pos : ∀ t : Idele K, 0 < m t := fun t => pow_pos (Idele.moduleCharacter_pos t) n
   let f (t : Idele K) : ℂ :=
-    mirabolicCentered n (mirabolicTheta Φ g) a t * ↑((χ ^ n) t)
+    mirabolicCentered n (mirabolicTheta Φ g) a t * ↑(χ t)
   have htw_eq : ∀ z : ℂ,
-      Thesis.Tate.twist (mirabolicCentered n (mirabolicTheta Φ g) a) (χ ^ n) ((n : ℂ) * z) =
+      Thesis.Tate.twist (mirabolicCentered n (mirabolicTheta Φ g) a) χ ((n : ℂ) * z) =
         fun t => f t * ((m t : ℝ) : ℂ) ^ z := by
     intro z
     funext t
@@ -415,7 +416,7 @@ theorem analyticAt_mirabolicCompletedNum {n : ℕ} {K : Type*} [Field K] [Number
       exact Complex.cpow_def_of_ne_zero hdet_ne z
     rw [heq]
     exact (analyticAt_const.mul analyticAt_id).cexp
-  exact (analyticAt_const.mul hcpow).mul (analyticAt_mirabolicCentered_zeta hΦ χ g a s)
+  exact hcpow.mul (analyticAt_mirabolicCentered_zeta hΦ χ g a s)
 
 /-- Exact global functional equation of the entire numerator `mirabolicCompletedNum`:
 `mirabolicCompletedNum Φ χ g a s = mirabolicCompletedNum Φ̂ χ⁻¹ (g⁻¹)ᵀ a⁻¹ (1 - s)`
@@ -424,7 +425,7 @@ theorem mirabolicCompletedNum_functional_equation {n : ℕ} {K : Type*} [Field K
     {Φ : (Fin n → Adele K) → ℂ} (hΦ : Φ ∈ SchwartzBruhat (Fin n) K)
     (χ : CFT.Hecke K) (g : AdelicGL n K) (a : Idele K) (s : ℂ) :
     mirabolicCompletedNum Φ χ g a s =
-      mirabolicCompletedNum (vecFourier (Fin n) K Φ) χ⁻¹ (glContragredient g) a⁻¹ (1 - s) := by
+      mirabolicCompletedNum (vecFourier (Fin n) K Φ) χ⁻¹ (Gn.tinv g) a⁻¹ (1 - s) := by
   have hper_cent : Idele.Periodic (mirabolicCentered n (mirabolicTheta Φ g) a) := by
     intro t x
     have hp := mirabolicTheta_periodic Φ g
@@ -434,16 +435,10 @@ theorem mirabolicCompletedNum_functional_equation {n : ℕ} {K : Type*} [Field K
   have hint_eq := (Idele.Periodic.invert hper_tw).2
   unfold mirabolicCompletedNum mirabolicZeta Thesis.Tate.zeta
   rw [← hint_eq]
-  have hdet_cg : adelicGLDetIdele (glContragredient g) = (adelicGLDetIdele g)⁻¹ := by
-    simp [adelicGLDetIdele, det_glContragredient]
-  have hdet_chi : ((χ⁻¹ (adelicGLDetIdele (glContragredient g)) : _) : ℂ) =
-      (χ (adelicGLDetIdele g) : ℂ) := by
-    rw [hdet_cg, CFT.Hecke.inv_apply, map_inv χ, inv_inv]
-  rw [hdet_chi]
   have hdet_pos : 0 < (Global.determinantModulus _ _) g := Idele.moduleCharacter_pos (adelicGLDetIdele g)
-  have hdet_mod : (Global.determinantModulus _ _) (glContragredient g) = ((Global.determinantModulus _ _) g)⁻¹ := by
-    exact adelicGLDetMod_glContragredient g
-  have hdet_cpow : (((Global.determinantModulus _ _) (glContragredient g) : ℝ) : ℂ) ^ (1 - s) =
+  have hdet_mod : (Global.determinantModulus _ _) (Gn.tinv g) = ((Global.determinantModulus _ _) g)⁻¹ := by
+    exact determinantModulus_tinv g
+  have hdet_cpow : (((Global.determinantModulus _ _) (Gn.tinv g) : ℝ) : ℂ) ^ (1 - s) =
       (((Global.determinantModulus _ _) g : ℝ) : ℂ) ^ s * (((Global.determinantModulus _ _) g : ℝ) : ℂ)⁻¹ := by
     rw [hdet_mod, mirabolicReal_cpow_eq_exp (inv_pos.mpr hdet_pos),
       mirabolicReal_cpow_eq_exp hdet_pos, Real.log_inv, Complex.ofReal_neg]
@@ -459,16 +454,16 @@ theorem mirabolicCompletedNum_functional_equation {n : ℕ} {K : Type*} [Field K
       (((Global.determinantModulus _ _) g : ℝ) : ℂ)⁻¹ *
         (∫ t, Thesis.Tate.twist
           (mirabolicCentered n
-            (mirabolicTheta (vecFourier (Fin n) K Φ) (glContragredient g)) a⁻¹)
-          (χ⁻¹ ^ n) ((n : ℂ) * (1 - s)) t ∂Idele.classSlice K) =
+            (mirabolicTheta (vecFourier (Fin n) K Φ) (Gn.tinv g)) a⁻¹)
+          χ⁻¹ ((n : ℂ) * (1 - s)) t ∂Idele.classSlice K) =
       ∫ t, Thesis.Tate.twist (mirabolicCentered n (mirabolicTheta Φ g) a)
-        (χ ^ n) ((n : ℂ) * s) t⁻¹ ∂Idele.classSlice K := by
+        χ ((n : ℂ) * s) t⁻¹ ∂Idele.classSlice K := by
     rw [← integral_const_mul]
     refine integral_congr_ae (.of_forall fun t => ?_)
     dsimp only
     unfold Thesis.Tate.twist
     rw [mirabolicCentered_poisson hΦ g a t⁻¹, inv_inv, CFT.Hecke.zetaTwist_apply,
-      CFT.Hecke.zetaTwist_apply, inv_pow, CFT.Hecke.inv_apply, map_inv (χ ^ n),
+      CFT.Hecke.zetaTwist_apply, CFT.Hecke.inv_apply, map_inv χ,
       map_inv Idele.moduleCharacter]
     have ht_pos : 0 < Idele.moduleCharacter t := Idele.moduleCharacter_pos t
     have hcpow_t : ((((Idele.moduleCharacter t)⁻¹) ^ n * (Global.determinantModulus _ _) g : ℝ) : ℂ)⁻¹ *
@@ -505,22 +500,22 @@ theorem mirabolicCompletedNum_functional_equation {n : ℕ} {K : Type*} [Field K
       simpa [Complex.ofReal_inv] using hcpow_t
     calc (((Global.determinantModulus _ _) g : ℝ) : ℂ)⁻¹ *
             (mirabolicCentered n
-              (mirabolicTheta (vecFourier (Fin n) K Φ) (glContragredient g)) a⁻¹ t *
-            (↑(((χ ^ n) t)⁻¹) * ((Idele.moduleCharacter t : ℝ) : ℂ) ^ ((n : ℂ) * (1 - s))))
+              (mirabolicTheta (vecFourier (Fin n) K Φ) (Gn.tinv g)) a⁻¹ t *
+            (↑((χ t)⁻¹) * ((Idele.moduleCharacter t : ℝ) : ℂ) ^ ((n : ℂ) * (1 - s))))
         = mirabolicCentered n
-            (mirabolicTheta (vecFourier (Fin n) K Φ) (glContragredient g)) a⁻¹ t *
-          ↑(((χ ^ n) t)⁻¹) *
+            (mirabolicTheta (vecFourier (Fin n) K Φ) (Gn.tinv g)) a⁻¹ t *
+          ↑((χ t)⁻¹) *
           ((((Global.determinantModulus _ _) g : ℝ) : ℂ)⁻¹ *
             ((Idele.moduleCharacter t : ℝ) : ℂ) ^ ((n : ℂ) * (1 - s))) := by ring
       _ = mirabolicCentered n
-            (mirabolicTheta (vecFourier (Fin n) K Φ) (glContragredient g)) a⁻¹ t *
-          ↑(((χ ^ n) t)⁻¹) *
+            (mirabolicTheta (vecFourier (Fin n) K Φ) (Gn.tinv g)) a⁻¹ t *
+          ↑((χ t)⁻¹) *
           ((((Idele.moduleCharacter t)⁻¹ ^ n * (Global.determinantModulus _ _) g : ℝ) : ℂ)⁻¹ *
             ((((Idele.moduleCharacter t : ℝ) : ℂ)⁻¹) ^ ((n : ℂ) * s))) := by rw [← hcpow_t']
       _ = (((Idele.moduleCharacter t)⁻¹ ^ n * (Global.determinantModulus _ _) g : ℝ) : ℂ)⁻¹ *
             mirabolicCentered n
-              (mirabolicTheta (vecFourier (Fin n) K Φ) (glContragredient g)) a⁻¹ t *
-          (↑(((χ ^ n) t)⁻¹) *
+              (mirabolicTheta (vecFourier (Fin n) K Φ) (Gn.tinv g)) a⁻¹ t *
+          (↑((χ t)⁻¹) *
             ((((Idele.moduleCharacter t)⁻¹ : ℝ) : ℂ) ^ ((n : ℂ) * s))) := by
             rw [Complex.ofReal_inv]
             ring
@@ -528,4 +523,4 @@ theorem mirabolicCompletedNum_functional_equation {n : ℕ} {K : Type*} [Field K
   ring
 
 
-end TruthMines.Core.NumberTheory.Automorphic
+end TruthMines.Core.NumberTheory.Automorphic.Global

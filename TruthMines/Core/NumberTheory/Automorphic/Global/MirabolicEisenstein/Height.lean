@@ -24,12 +24,13 @@ noncomputable section
 set_option autoImplicit false
 
 open Filter Topology MeasureTheory MeasureTheory.Measure Set Matrix NumberField
+open TruthMines.Core.LinearAlgebra.GeneralLinear
 open TruthMines.Core.NumberTheory.Arith
 open TruthMines.Core.NumberTheory.Automorphic
 open TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.AdelicPoisson
 open scoped Classical BigOperators NNReal ENNReal Pointwise RestrictedProduct SchwartzMap
 
-namespace TruthMines.Core.NumberTheory.Automorphic
+namespace TruthMines.Core.NumberTheory.Automorphic.Global
 /-- Right row-scaling factors through idelic dilation followed by matrix action:
 `rowScaleRight t g x = rowScaleRight 1 g (rowScaleRight t 1 x)`. -/
 theorem rowScaleRight_decomp {n : ℕ} {K : Type*} [Field K] [NumberField K]
@@ -83,207 +84,6 @@ theorem rowScaleRight_scalarAdelicGL_mul {n : ℕ} {K : Type*} [Field K] [Number
   refine Finset.sum_congr rfl fun i _ => ?_
   ring
 
-/-- Arbitrary-degree global height decay for every `Φ ∈ SchwartzBruhat (Fin n) K`:
-for every `N : ℕ`, `(∏ i : Fin n, (x i).height ^ N) * ‖Φ x‖` is uniformly bounded on `(𝔸_K)^n`. -/
-theorem schwartzBruhat_arbitrary_height_bound {n : ℕ} {K : Type*} [Field K] [NumberField K]
-    {Φ : (Fin n → Adele K) → ℂ} (hΦ : Φ ∈ SchwartzBruhat (Fin n) K) (N : ℕ) :
-    ∃ C ≥ 0, ∀ x : Fin n → Adele K, (∏ i : Fin n, (x i).height ^ N) * ‖Φ x‖ ≤ C := by
-  refine Submodule.span_induction
-    (p := fun f _ => ∃ C ≥ 0, ∀ x : Fin n → Adele K,
-      (∏ i : Fin n, (x i).height ^ N) * ‖f x‖ ≤ C)
-    ?_ ?_ ?_ ?_ hΦ
-  · rintro _ ⟨T, rfl⟩
-    let F_fin (w : FinPlace K) (y : FiniteVector (Fin n) w) : ℝ :=
-      (∏ i : Fin n, max 1 ((Place.fin w).moduleCharacter (y i)) ^ N) * ‖T.fin w y‖
-    have hF_nonneg : ∀ w y, 0 ≤ F_fin w y := fun w y =>
-      mul_nonneg (Finset.prod_nonneg fun i _ =>
-        pow_nonneg (le_trans zero_le_one (le_max_left _ _)) _) (norm_nonneg _)
-    have hF_basic : ∀ w : FinPlace K, T.fin w = basicVec (Fin n) w →
-        ∀ y : FiniteVector (Fin n) w, F_fin w y ≤ 1 := by
-      intro w hw y
-      dsimp only [F_fin]
-      rw [hw]
-      by_cases hy : y ∈ integerVec (Fin n) K (Place.fin w)
-      · have hmc : ∀ i : Fin n, max 1 ((Place.fin w).moduleCharacter (y i)) = 1 := by
-          intro i
-          have hmem : y i ∈ (Place.fin w).subring :=
-            (AddSubgroup.mem_pi _).mp hy i (Set.mem_univ _)
-          have hle : ‖y i‖ ≤ 1 := (Place.mem_subring_fin w (y i)).mp hmem
-          exact max_eq_left (Place.mc_le_one (Place.fin w) hle)
-        have hb : basicVec (Fin n) w y = 1 := indicator_of_mem hy _
-        simp [hmc, hb]
-      · have hb : basicVec (Fin n) w y = 0 := indicator_of_notMem hy _
-        simp [hb]
-    have hF_bdd : ∀ w : FinPlace K, ∃ M ≥ 1, ∀ y : FiniteVector (Fin n) w, F_fin w y ≤ M := by
-      intro w
-      have hcs : HasCompactSupport (F_fin w) :=
-        ((T.finite_test w).2.norm).mul_left
-      have hcont : Continuous (F_fin w) := by
-        refine (continuous_finsetProd _ fun i _ => ?_).mul (T.finite_test w).1.continuous.norm
-        exact (continuous_const.max
-          ((Place.continuous_moduleCharacter (v := Place.fin w)).comp (continuous_apply i))).pow N
-      obtain ⟨C₀, hC₀⟩ := hcs.exists_bound_of_continuous hcont
-      refine ⟨max C₀ 1, le_max_right _ _, fun y => ?_⟩
-      exact le_trans (le_abs_self _) (le_trans (by simpa [Real.norm_eq_abs] using hC₀ y)
-        (le_max_left _ _))
-    have hS_fin : {w : FinPlace K | T.fin w ≠ basicVec (Fin n) w}.Finite := T.standard
-    let S : Finset (FinPlace K) := hS_fin.toFinset
-    let M_fin (w : FinPlace K) : ℝ := if w ∈ S then Classical.choose (hF_bdd w) else 1
-    have hM_ge_one : ∀ w : FinPlace K, 1 ≤ M_fin w := by
-      intro w
-      dsimp only [M_fin]
-      split_ifs with hw
-      · exact (Classical.choose_spec (hF_bdd w)).1
-      · exact le_rfl
-    have hF_le_M : ∀ (w : FinPlace K) (y : FiniteVector (Fin n) w), F_fin w y ≤ M_fin w := by
-      intro w y
-      dsimp only [M_fin]
-      split_ifs with hw
-      · exact (Classical.choose_spec (hF_bdd w)).2 y
-      · have heq : T.fin w = basicVec (Fin n) w := by
-          by_contra hne
-          exact hw (hS_fin.mem_toFinset.mpr hne)
-        exact hF_basic w heq y
-    let D : ℕ := n * ∑ w : InfinitePlace K, (Place.inf w).deg * N
-    let C_arch : ℝ :=
-      (2 : ℝ) ^ D * ((Finset.Iic (D, 0)).sup fun m => SchwartzMap.seminorm ℝ m.1 m.2) T.arch
-    have hC_arch_nn : 0 ≤ C_arch := by
-      have h0 := SchwartzMap.one_add_le_sup_seminorm_apply (𝕜 := ℝ) (m := (D, 0))
-        (k := D) (n := 0) le_rfl le_rfl T.arch 0
-      exact le_trans (mul_nonneg (pow_nonneg (by positivity) _) (norm_nonneg _)) h0
-    let C_tot : ℝ := C_arch * ∏ w ∈ S, M_fin w
-    refine ⟨C_tot, mul_nonneg hC_arch_nn
-      (Finset.prod_nonneg fun w _ => le_trans zero_le_one (hM_ge_one w)), fun x => ?_⟩
-    let x_arch : ArchVector (Fin n) K := fun w i => x i (Place.inf w)
-    have harch_bd :
-        (∏ i : Fin n, ∏ w : InfinitePlace K,
-            max 1 ((Place.inf w).moduleCharacter (x i (Place.inf w))) ^ N) *
-          ‖T.arch x_arch‖ ≤ C_arch := by
-      have hlocal : ∀ (i : Fin n) (w : InfinitePlace K),
-          max 1 ((Place.inf w).moduleCharacter (x i (Place.inf w))) ^ N ≤
-            (1 + ‖x_arch‖) ^ ((Place.inf w).deg * N) := by
-        intro i w
-        have h1 : 1 ≤ 1 + ‖x_arch‖ := le_add_of_nonneg_right (norm_nonneg _)
-        have hnorm : ‖x i (Place.inf w)‖ ≤ 1 + ‖x_arch‖ := by
-          have hw1 : ‖x_arch w i‖ ≤ ‖x_arch w‖ := norm_le_pi_norm (x_arch w) i
-          have hw2 : ‖x_arch w‖ ≤ ‖x_arch‖ := norm_le_pi_norm x_arch w
-          linarith [hw1, hw2]
-        have hmc : max 1 ((Place.inf w).moduleCharacter (x i (Place.inf w))) ≤
-            (1 + ‖x_arch‖) ^ (Place.inf w).deg := by
-          rw [Place.moduleCharacter_def]
-          exact max_le (one_le_pow₀ h1)
-            (pow_le_pow_left₀ (norm_nonneg _) hnorm _)
-        calc max 1 ((Place.inf w).moduleCharacter (x i (Place.inf w))) ^ N
-            ≤ ((1 + ‖x_arch‖) ^ (Place.inf w).deg) ^ N :=
-              pow_le_pow_left₀ (le_trans zero_le_one (le_max_left _ _)) hmc N
-          _ = (1 + ‖x_arch‖) ^ ((Place.inf w).deg * N) := (pow_mul _ _ _).symm
-      have hprod_le :
-          (∏ i : Fin n, ∏ w : InfinitePlace K,
-            max 1 ((Place.inf w).moduleCharacter (x i (Place.inf w))) ^ N) ≤
-            (1 + ‖x_arch‖) ^ D := by
-        calc (∏ i : Fin n, ∏ w : InfinitePlace K,
-              max 1 ((Place.inf w).moduleCharacter (x i (Place.inf w))) ^ N)
-            ≤ ∏ _i : Fin n, ∏ w : InfinitePlace K,
-                (1 + ‖x_arch‖) ^ ((Place.inf w).deg * N) := by
-              refine Finset.prod_le_prod₀ (s := Finset.univ) (fun i _ => Finset.prod_nonneg fun w _ =>
-                pow_nonneg (le_trans zero_le_one (le_max_left _ _)) _) fun i _ => ?_
-              exact Finset.prod_le_prod₀ (s := Finset.univ) (fun w _ =>
-                pow_nonneg (le_trans zero_le_one (le_max_left _ _)) _) fun w _ => hlocal i w
-          _ = ∏ _i : Fin n, (1 + ‖x_arch‖) ^ (∑ w : InfinitePlace K, (Place.inf w).deg * N) := by
-              refine Finset.prod_congr rfl fun _ _ => ?_
-              rw [Finset.prod_pow_eq_pow_sum]
-          _ = (1 + ‖x_arch‖) ^ D := by
-              rw [Finset.prod_const, Finset.card_fin, ← pow_mul, mul_comm]
-      have hsch := SchwartzMap.one_add_le_sup_seminorm_apply (𝕜 := ℝ) (m := (D, 0))
-        (k := D) (n := 0) le_rfl le_rfl T.arch x_arch
-      rw [norm_iteratedFDeriv_zero] at hsch
-      exact le_trans (mul_le_mul_of_nonneg_right hprod_le (norm_nonneg _)) hsch
-    have hsupp_h : ∀ i : Fin n, Function.HasFiniteMulSupport
-        (fun w : FinPlace K => max 1 ((Place.fin w).moduleCharacter (x i (Place.fin w)))) :=
-      fun i => Place.eventually_iff_fin.mp (Adele.finite_height (x i))
-    have hsupp_T : Function.HasFiniteMulSupport
-        (fun w : FinPlace K => T.fin w (fun i => x i (Place.fin w))) := by
-      have hx_int : ∀ᶠ w : FinPlace K in cofinite,
-          (fun i => x i (Place.fin w)) ∈ integerVec (Fin n) K (Place.fin w) :=
-        Place.eventually_iff_fin.mp (toLocal (Fin n) K x).2
-      show ∀ᶠ w : FinPlace K in cofinite, T.fin w (fun i => x i (Place.fin w)) = 1
-      filter_upwards [T.standard, hx_int] with w hw hx
-      rw [hw]
-      exact indicator_of_mem hx _
-    let U : Finset (FinPlace K) :=
-      S ∪ hsupp_T.toFinset ∪ Finset.univ.biUnion fun i : Fin n => (hsupp_h i).toFinset
-    have hS_sub : S ⊆ U := Finset.subset_union_left.trans Finset.subset_union_left
-    have hT_sub : Function.mulSupport
-        (fun w : FinPlace K => T.fin w (fun i => x i (Place.fin w))) ⊆ (U : Set (FinPlace K)) := by
-      intro w hw
-      have hw1 : w ∈ hsupp_T.toFinset := hsupp_T.mem_toFinset.mpr hw
-      exact Finset.mem_coe.mpr (Finset.subset_union_left (Finset.mem_union_right _ hw1))
-    have hh_sub : ∀ i : Fin n, Function.mulSupport
-        (fun w : FinPlace K => max 1 ((Place.fin w).moduleCharacter (x i (Place.fin w)))) ⊆
-          (U : Set (FinPlace K)) := by
-      intro i w hw
-      have hw1 : w ∈ (hsupp_h i).toFinset := (hsupp_h i).mem_toFinset.mpr hw
-      exact Finset.mem_coe.mpr (Finset.mem_union_right _
-        (Finset.mem_biUnion.mpr ⟨i, Finset.mem_univ i, hw1⟩))
-    have hheight_split : ∀ i : Fin n,
-        (x i).height ^ N =
-          (∏ w : InfinitePlace K,
-            max 1 ((Place.inf w).moduleCharacter (x i (Place.inf w))) ^ N) *
-          (∏ w ∈ U, max 1 ((Place.fin w).moduleCharacter (x i (Place.fin w))) ^ N) := by
-      intro i
-      change (∏ᶠ v : Place K, max 1 (v.moduleCharacter (x i v))) ^ N = _
-      rw [Place.finprod_split (Adele.finite_height (x i)),
-        finprod_eq_prod_of_mulSupport_subset _ (hh_sub i),
-        mul_pow, Finset.prod_pow, Finset.prod_pow]
-    have heval_norm : ‖T.eval x‖ =
-        ‖T.arch x_arch‖ * ∏ w ∈ U, ‖T.fin w (fun i => x i (Place.fin w))‖ := by
-      simp only [RestrictedTest.eval, restrictedTensor, toLocal_apply]
-      rw [finprod_eq_prod_of_mulSupport_subset _ hT_sub, norm_mul, norm_prod]
-    have hfin_bd :
-        (∏ i : Fin n, ∏ w ∈ U,
-            max 1 ((Place.fin w).moduleCharacter (x i (Place.fin w))) ^ N) *
-          (∏ w ∈ U, ‖T.fin w (fun i => x i (Place.fin w))‖) ≤ ∏ w ∈ S, M_fin w := by
-      rw [Finset.prod_comm, ← Finset.prod_mul_distrib]
-      calc ∏ w ∈ U, F_fin w (fun i => x i (Place.fin w))
-          ≤ ∏ w ∈ U, M_fin w :=
-            Finset.prod_le_prod₀ (s := U) (fun w _ => hF_nonneg w _) fun w _ => hF_le_M w _
-        _ = ∏ w ∈ S, M_fin w := by
-            symm
-            refine Finset.prod_subset hS_sub fun w _ hwS => ?_
-            simp [M_fin, hwS]
-    simp_rw [hheight_split]
-    rw [Finset.prod_mul_distrib, heval_norm]
-    calc ((∏ i : Fin n, ∏ w : InfinitePlace K,
-            max 1 ((Place.inf w).moduleCharacter (x i (Place.inf w))) ^ N) *
-          (∏ i : Fin n, ∏ w ∈ U,
-            max 1 ((Place.fin w).moduleCharacter (x i (Place.fin w))) ^ N)) *
-          (‖T.arch x_arch‖ * ∏ w ∈ U, ‖T.fin w (fun i => x i (Place.fin w))‖)
-        = ((∏ i : Fin n, ∏ w : InfinitePlace K,
-            max 1 ((Place.inf w).moduleCharacter (x i (Place.inf w))) ^ N) * ‖T.arch x_arch‖) *
-          ((∏ i : Fin n, ∏ w ∈ U,
-            max 1 ((Place.fin w).moduleCharacter (x i (Place.fin w))) ^ N) *
-            ∏ w ∈ U, ‖T.fin w (fun i => x i (Place.fin w))‖) := by ring
-      _ ≤ C_arch * ∏ w ∈ S, M_fin w :=
-          mul_le_mul harch_bd hfin_bd
-            (mul_nonneg (Finset.prod_nonneg fun _ _ => Finset.prod_nonneg fun _ _ =>
-              pow_nonneg (le_trans zero_le_one (le_max_left _ _)) _)
-              (Finset.prod_nonneg fun _ _ => norm_nonneg _))
-            hC_arch_nn
-  · exact ⟨0, le_rfl, fun x => by simp⟩
-  · rintro f₁ f₂ _ _ ⟨C₁, hC₁, hf₁⟩ ⟨C₂, hC₂, hf₂⟩
-    refine ⟨C₁ + C₂, add_nonneg hC₁ hC₂, fun x => ?_⟩
-    have hnn : 0 ≤ ∏ i : Fin n, (x i).height ^ N :=
-      Finset.prod_nonneg fun i _ => pow_nonneg (Adele.height_pos (x i)).le N
-    calc (∏ i : Fin n, (x i).height ^ N) * ‖(f₁ + f₂) x‖
-        ≤ (∏ i : Fin n, (x i).height ^ N) * (‖f₁ x‖ + ‖f₂ x‖) :=
-          mul_le_mul_of_nonneg_left (norm_add_le _ _) hnn
-      _ = (∏ i : Fin n, (x i).height ^ N) * ‖f₁ x‖ +
-            (∏ i : Fin n, (x i).height ^ N) * ‖f₂ x‖ := mul_add _ _ _
-      _ ≤ C₁ + C₂ := add_le_add (hf₁ x) (hf₂ x)
-  · rintro c f _ ⟨C, hC, hf⟩
-    refine ⟨‖c‖ * C, mul_nonneg (norm_nonneg c) hC, fun x => ?_⟩
-    rw [Pi.smul_apply, norm_smul, ← mul_assoc, mul_comm _ ‖c‖, mul_assoc]
-    exact mul_le_mul_of_nonneg_left (hf x) (norm_nonneg c)
 /-- For every idele `u : Idele K`, the adelic height of `Idele.toAdele u` dominates
 `Idele.moduleCharacter u`. -/
 theorem moduleCharacter_le_height_toAdele {K : Type*} [Field K] [NumberField K]
@@ -548,4 +348,4 @@ theorem tsum_adele_decay_idele_le (K : Type*) [Field K] [NumberField K] :
         tsum_mul_left
     _ ≤ H₀ * K_strict := mul_le_mul_of_nonneg_left htsum_at hH₀_nn
 
-end TruthMines.Core.NumberTheory.Automorphic
+end TruthMines.Core.NumberTheory.Automorphic.Global

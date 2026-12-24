@@ -24,12 +24,13 @@ noncomputable section
 set_option autoImplicit false
 
 open Filter Topology MeasureTheory MeasureTheory.Measure Set Matrix NumberField
+open TruthMines.Core.LinearAlgebra.GeneralLinear
 open TruthMines.Core.NumberTheory.Arith
 open TruthMines.Core.NumberTheory.Automorphic
 open TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.AdelicPoisson
 open scoped Classical BigOperators NNReal ENNReal Pointwise RestrictedProduct SchwartzMap
 
-namespace TruthMines.Core.NumberTheory.Automorphic
+namespace TruthMines.Core.NumberTheory.Automorphic.Global
 private theorem localRowScaleRight_preserves_integer {n : ℕ} {K : Type*} [Field K] [NumberField K]
     (w : FinPlace K) (a : (Place.fin w).Completionˣ) (g : PlaceGL n (Place.fin w))
     (ha : a ∈ (Place.fin w).subgroup) (hg : g ∈ placeGLSubgroup n (Place.fin w))
@@ -154,8 +155,8 @@ private theorem dot_localRowScaleRight_symm {n : ℕ} {K : Type*} [Field K] [Num
     (v : Place K) (a : v.Completionˣ) (g : PlaceGL n v)
     (y z : Fin n → v.Completion) :
     (∑ i : Fin n, y i * (localRowScaleRight v a g).symm z i) =
-      ∑ j : Fin n, localRowScaleRight v a⁻¹ (glContragredient g) y j * z j := by
-  simp only [localRowScaleRight_symm, localRowScaleRight_apply, glContragredient_val,
+      ∑ j : Fin n, localRowScaleRight v a⁻¹ (Gn.tinv g) y j * z j := by
+  simp only [localRowScaleRight_symm, localRowScaleRight_apply, Gn.val_tinv,
     Matrix.vecMul, dotProduct, Matrix.transpose_apply]
   simp only [Finset.mul_sum, Finset.sum_mul]
   rw [Finset.sum_comm]
@@ -168,9 +169,9 @@ private theorem localVecFourier_rowScaleRight {n : ℕ} {K : Type*} [Field K] [N
     (f : (Fin n → v.Completion) → ℂ) (y : Fin n → v.Completion) :
     localVecFourier v (f ∘ localRowScaleRight v a g) y =
       ((localRowScaleMod v a g : ℂ))⁻¹ *
-        localVecFourier v f (localRowScaleRight v a⁻¹ (glContragredient g) y) := by
+        localVecFourier v f (localRowScaleRight v a⁻¹ (Gn.tinv g) y) := by
   let e := (localRowScaleRight v a g).toHomeomorph.toMeasurableEquiv
-  let y' := localRowScaleRight v a⁻¹ (glContragredient g) y
+  let y' := localRowScaleRight v a⁻¹ (Gn.tinv g) y
   let F : (Fin n → v.Completion) → ℂ := fun z => f z * v.psi (-(∑ j : Fin n, y' j * z j))
   have hpt : ∀ x : Fin n → v.Completion,
       f (localRowScaleRight v a g x) * v.psi (-(∑ i : Fin n, y i * x i)) = F (e x) := by
@@ -216,11 +217,11 @@ private theorem archVectorFourier_rowScaleRight {n : ℕ} {K : Type*} [Field K] 
             (adelicGLEval n (Place.inf w) g) : ℝ) : ℂ)⁻¹ *
         archVectorFourier (Fin n) K A
           (fun w => localRowScaleRight (Place.inf w) (t (Place.inf w))⁻¹
-            (glContragredient (adelicGLEval n (Place.inf w) g)) (y w)) := by
+            (Gn.tinv (adelicGLEval n (Place.inf w) g)) (y w)) := by
   let e := (archRowScaleRight t g).toHomeomorph.toMeasurableEquiv
   let y' : ArchVector (Fin n) K := fun w =>
     localRowScaleRight (Place.inf w) (t (Place.inf w))⁻¹
-      (glContragredient (adelicGLEval n (Place.inf w) g)) (y w)
+      (Gn.tinv (adelicGLEval n (Place.inf w) g)) (y w)
   let F : ArchVector (Fin n) K → ℂ := fun z =>
     A z * Thesis.phase (-(∑ w : InfinitePlace K, ∑ j : Fin n,
       Place.Infinity.localTrace w (z w j * y' w j)))
@@ -345,13 +346,13 @@ private theorem finprod_localRowScaleMod {n : ℕ} {K : Type*} [Field K] [Number
   rfl
 
 /-- Exact global Fourier Jacobian on `SchwartzBruhat (Fin n) K` under `rowScaleRight t g`:
-`(Φ ∘ rowScaleRight t g)^∧ (y) = (|t|^n |det g|)⁻¹ Φ̂(rowScaleRight t⁻¹ (glContragredient g) y)`. -/
+`(Φ ∘ rowScaleRight t g)^∧ (y) = (|t|^n |det g|)⁻¹ Φ̂(rowScaleRight t⁻¹ (Gn.tinv g) y)`. -/
 theorem vecFourier_rowScaleRight {n : ℕ} {K : Type*} [Field K] [NumberField K]
     (t : Idele K) (g : AdelicGL n K)
     {Φ : (Fin n → Adele K) → ℂ} (hΦ : Φ ∈ SchwartzBruhat (Fin n) K) :
     vecFourier (Fin n) K (fun x => Φ (rowScaleRight t g x)) =
       fun y => (((Idele.moduleCharacter t) ^ n * (Global.determinantModulus _ _) g : ℝ) : ℂ)⁻¹ *
-        vecFourier (Fin n) K Φ (rowScaleRight t⁻¹ (glContragredient g) y) := by
+        vecFourier (Fin n) K Φ (rowScaleRight t⁻¹ (Gn.tinv g) y) := by
   have hadd : ∀ {f₁ f₂ : (Fin n → Adele K) → ℂ},
       Integrable f₁ (dxVec (Fin n) K) → Integrable f₂ (dxVec (Fin n) K) →
       vecFourier (Fin n) K (f₁ + f₂) = vecFourier (Fin n) K f₁ + vecFourier (Fin n) K f₂ := by
@@ -377,7 +378,7 @@ theorem vecFourier_rowScaleRight {n : ℕ} {K : Type*} [Field K] [NumberField K]
     (p := fun f _ =>
       vecFourier (Fin n) K (fun x => f (rowScaleRight t g x)) =
         fun y => (((Idele.moduleCharacter t) ^ n * (Global.determinantModulus _ _) g : ℝ) : ℂ)⁻¹ *
-          vecFourier (Fin n) K f (rowScaleRight t⁻¹ (glContragredient g) y))
+          vecFourier (Fin n) K f (rowScaleRight t⁻¹ (Gn.tinv g) y))
     ?_ ?_ ?_ ?_ hΦ
   · rintro _ ⟨T, rfl⟩
     funext y
@@ -404,16 +405,16 @@ theorem vecFourier_rowScaleRight {n : ℕ} {K : Type*} [Field K] [NumberField K]
         (fun w : FinPlace K =>
           localVecFourier (Place.fin w) (T.fin w)
             (localRowScaleRight (Place.fin w) (t (Place.fin w))⁻¹
-              (glContragredient (adelicGLEval n (Place.fin w) g))
+              (Gn.tinv (adelicGLEval n (Place.fin w) g))
               (fun i => y i (Place.fin w)))) := by
-      let y' := rowScaleRight t⁻¹ (glContragredient g) y
+      let y' := rowScaleRight t⁻¹ (Gn.tinv g) y
       have hy' : ∀ w : FinPlace K,
           localRowScaleRight (Place.fin w) (t (Place.fin w))⁻¹
-            (glContragredient (adelicGLEval n (Place.fin w) g))
+            (Gn.tinv (adelicGLEval n (Place.fin w) g))
             (fun i => y i (Place.fin w)) = fun i => y' i (Place.fin w) := by
         intro w
-        rw [← adelicGLEval_glContragredient]
-        exact (rowScaleRight_place t⁻¹ (glContragredient g) y (Place.fin w)).symm
+        rw [← adelicGLEval_tinv]
+        exact (rowScaleRight_place t⁻¹ (Gn.tinv g) y (Place.fin w)).symm
       simp_rw [hy']
       have hy'_int : ∀ᶠ w : FinPlace K in cofinite,
           (fun i => y' i (Place.fin w)) ∈ integerVec (Fin n) K (Place.fin w) :=
@@ -443,30 +444,30 @@ theorem vecFourier_rowScaleRight {n : ℕ} {K : Type*} [Field K] [NumberField K]
           (adelicGLEval n (Place.fin w) g)))⁻¹ = _
       rw [map_finprod Complex.ofRealHom hfin_real, finprod_inv_distrib]
       rfl
-    rw [hmod_split, T.fourier_eval (rowScaleRight t⁻¹ (glContragredient g) y)]
+    rw [hmod_split, T.fourier_eval (rowScaleRight t⁻¹ (Gn.tinv g) y)]
     have harch_y :
         (fun w : InfinitePlace K =>
           localRowScaleRight (Place.inf w) (t (Place.inf w))⁻¹
-            (glContragredient (adelicGLEval n (Place.inf w) g))
+            (Gn.tinv (adelicGLEval n (Place.inf w) g))
             (fun i => y i (Place.inf w))) =
-        fun w i => rowScaleRight t⁻¹ (glContragredient g) y i (Place.inf w) := by
+        fun w i => rowScaleRight t⁻¹ (Gn.tinv g) y i (Place.inf w) := by
       funext w
-      rw [← adelicGLEval_glContragredient]
-      exact (rowScaleRight_place t⁻¹ (glContragredient g) y (Place.inf w)).symm
+      rw [← adelicGLEval_tinv]
+      exact (rowScaleRight_place t⁻¹ (Gn.tinv g) y (Place.inf w)).symm
     have hfin_y :
         (∏ᶠ w : FinPlace K,
           localVecFourier (Place.fin w) (T.fin w)
             (localRowScaleRight (Place.fin w) (t (Place.fin w))⁻¹
-              (glContragredient (adelicGLEval n (Place.fin w) g))
+              (Gn.tinv (adelicGLEval n (Place.fin w) g))
               (fun i => y i (Place.fin w)))) =
         ∏ᶠ w : FinPlace K,
           localVecFourier (Place.fin w) (T.fin w)
-            (fun i => rowScaleRight t⁻¹ (glContragredient g) y i (Place.fin w)) := by
+            (fun i => rowScaleRight t⁻¹ (Gn.tinv g) y i (Place.fin w)) := by
       apply finprod_congr
       intro w
       congr 1
-      rw [← adelicGLEval_glContragredient]
-      exact (rowScaleRight_place t⁻¹ (glContragredient g) y (Place.fin w)).symm
+      rw [← adelicGLEval_tinv]
+      exact (rowScaleRight_place t⁻¹ (Gn.tinv g) y (Place.fin w)).symm
     rw [harch_y, hfin_y]
     ring
   · funext y
@@ -487,4 +488,4 @@ theorem vecFourier_rowScaleRight {n : ℕ} {K : Type*} [Field K] [NumberField K]
     dsimp only [smul_eq_mul]
     ring
 
-end TruthMines.Core.NumberTheory.Automorphic
+end TruthMines.Core.NumberTheory.Automorphic.Global

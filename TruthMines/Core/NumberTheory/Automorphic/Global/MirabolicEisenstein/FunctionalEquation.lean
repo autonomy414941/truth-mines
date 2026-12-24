@@ -24,12 +24,13 @@ noncomputable section
 set_option autoImplicit false
 
 open Filter Topology MeasureTheory MeasureTheory.Measure Set Matrix NumberField
+open TruthMines.Core.LinearAlgebra.GeneralLinear
 open TruthMines.Core.NumberTheory.Arith
 open TruthMines.Core.NumberTheory.Automorphic
 open TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.AdelicPoisson
 open scoped Classical BigOperators NNReal ENNReal Pointwise RestrictedProduct SchwartzMap
 
-namespace TruthMines.Core.NumberTheory.Automorphic
+namespace TruthMines.Core.NumberTheory.Automorphic.Global
 private lemma meromorphicOn_mirabolicRaw {n : ℕ} {K : Type*} [Field K] [NumberField K]
     {Φ : (Fin n → Adele K) → ℂ} (hΦ : Φ ∈ SchwartzBruhat (Fin n) K)
     (χ : CFT.Hecke K) (g : AdelicGL n K) (a : Idele K) :
@@ -45,19 +46,19 @@ theorem mirabolicRaw_eq_zeta {n : ℕ} {K : Type*} [Field K] [NumberField K]
     (χ : CFT.Hecke K) (g : AdelicGL n K) {a : Idele K}
     (ha : Idele.moduleCharacter a ≠ 1) {s : ℂ} (hs : 1 < s.re) :
     mirabolicRaw Φ χ g a s =
-      (χ (adelicGLDetIdele g) : ℂ) * (((Global.determinantModulus _ _) g : ℝ) : ℂ) ^ s *
+      (((Global.determinantModulus _ _) g : ℝ) : ℂ) ^ s *
         mirabolicZeta n (mirabolicTheta Φ g) χ s := by
   unfold mirabolicRaw mirabolicCompletedNum
   rw [mirabolicZeta_centered hn hΦ χ g a hs]
   have hden_ne := mirabolicDenom_ne_of_one_lt_re hn χ ha hs
-  calc (χ (adelicGLDetIdele g) : ℂ) * (((Global.determinantModulus _ _) g : ℝ) : ℂ) ^ s *
+  calc (((Global.determinantModulus _ _) g : ℝ) : ℂ) ^ s *
           (mirabolicDenom n χ a s * mirabolicZeta n (mirabolicTheta Φ g) χ s) /
           mirabolicDenom n χ a s
       = mirabolicDenom n χ a s *
-          ((χ (adelicGLDetIdele g) : ℂ) * (((Global.determinantModulus _ _) g : ℝ) : ℂ) ^ s *
+          ((((Global.determinantModulus _ _) g : ℝ) : ℂ) ^ s *
             mirabolicZeta n (mirabolicTheta Φ g) χ s) /
           mirabolicDenom n χ a s := by ring
-    _ = (χ (adelicGLDetIdele g) : ℂ) * (((Global.determinantModulus _ _) g : ℝ) : ℂ) ^ s *
+    _ = (((Global.determinantModulus _ _) g : ℝ) : ℂ) ^ s *
           mirabolicZeta n (mirabolicTheta Φ g) χ s :=
         mul_div_cancel_left₀ _ hden_ne
 
@@ -97,7 +98,7 @@ analytic on `ℂ \ {0, 1}` when `χ^n = 1`). -/
 theorem mirabolicEisenstein_analyticAt {n : ℕ} {K : Type*} [Field K] [NumberField K]
     (hn : 1 ≤ n) {Φ : (Fin n → Adele K) → ℂ} (hΦ : Φ ∈ SchwartzBruhat (Fin n) K)
     (χ : CFT.Hecke K) (g : AdelicGL n K) (s : ℂ)
-    (hs : χ ^ n = 1 → s ≠ 0 ∧ s ≠ 1) :
+    (hs : χ = 1 → s ≠ 0 ∧ s ≠ 1) :
     AnalyticAt ℂ (mirabolicEisenstein Φ χ g) s := by
   obtain ⟨a, ha_ne, hden_ne⟩ := exists_mirabolicDenom_ne hn χ s hs
   have han_raw : AnalyticAt ℂ (mirabolicRaw Φ χ g a) s :=
@@ -113,12 +114,12 @@ theorem mirabolicEisenstein_eq_on_re_gt_one {n : ℕ} {K : Type*} [Field K] [Num
     (hn : 1 ≤ n) {Φ : (Fin n → Adele K) → ℂ} (hΦ : Φ ∈ SchwartzBruhat (Fin n) K)
     (χ : CFT.Hecke K) (g : AdelicGL n K) {s : ℂ} (hs : 1 < s.re) :
     mirabolicEisenstein Φ χ g s =
-      (χ (adelicGLDetIdele g) : ℂ) * (((Global.determinantModulus _ _) g : ℝ) : ℂ) ^ s *
+      (((Global.determinantModulus _ _) g : ℝ) : ℂ) ^ s *
         mirabolicZeta n (mirabolicTheta Φ g) χ s := by
   let a₀ := mirabolicBaseIdele K
   have ha₀_ne : Idele.moduleCharacter a₀ ≠ 1 :=
     (one_lt_mirabolicBaseIdele_moduleCharacter K).ne'
-  have hs_ne : χ ^ n = 1 → s ≠ 0 ∧ s ≠ 1 := by
+  have hs_ne : χ = 1 → s ≠ 0 ∧ s ≠ 1 := by
     intro _
     refine ⟨?_, ?_⟩ <;>
     · intro h
@@ -164,7 +165,7 @@ theorem mirabolicEisenstein_functional_equation {n : ℕ} {K : Type*} [Field K] 
     (hn : 1 ≤ n) {Φ : (Fin n → Adele K) → ℂ} (hΦ : Φ ∈ SchwartzBruhat (Fin n) K)
     (χ : CFT.Hecke K) (g : AdelicGL n K) (s : ℂ) :
     mirabolicEisenstein Φ χ g s =
-      mirabolicEisenstein (vecFourier (Fin n) K Φ) χ⁻¹ (glContragredient g) (1 - s) := by
+      mirabolicEisenstein (vecFourier (Fin n) K Φ) χ⁻¹ (Gn.tinv g) (1 - s) := by
   let a₀ := mirabolicBaseIdele K
   have ha₀_ne : Idele.moduleCharacter a₀ ≠ 1 :=
     (one_lt_mirabolicBaseIdele_moduleCharacter K).ne'
@@ -172,17 +173,17 @@ theorem mirabolicEisenstein_functional_equation {n : ℕ} {K : Type*} [Field K] 
     rw [map_inv]
     exact inv_ne_one.mpr ha₀_ne
   have hraw_fe : ∀ z : ℂ, mirabolicRaw Φ χ g a₀ z =
-      mirabolicRaw (vecFourier (Fin n) K Φ) χ⁻¹ (glContragredient g) a₀⁻¹ (1 - z) := by
+      mirabolicRaw (vecFourier (Fin n) K Φ) χ⁻¹ (Gn.tinv g) a₀⁻¹ (1 - z) := by
     intro z
     unfold mirabolicRaw
     rw [mirabolicCompletedNum_functional_equation hΦ χ g a₀ z,
       mirabolicDenom_dual n χ a₀ z]
   have hev_lhs := mirabolicEisenstein_eventuallyEq_raw hn hΦ χ g ha₀_ne 2
   have hev_rhs_at := mirabolicEisenstein_eventuallyEq_raw hn (vecFourier_mem hΦ)
-    χ⁻¹ (glContragredient g) ha₀_inv_ne (-1 : ℂ)
+    χ⁻¹ (Gn.tinv g) ha₀_inv_ne (-1 : ℂ)
   have hev_rhs : (fun z : ℂ =>
-      mirabolicEisenstein (vecFourier (Fin n) K Φ) χ⁻¹ (glContragredient g) (1 - z)) =ᶠ[𝓝[≠] (2 : ℂ)]
-      fun z => mirabolicRaw (vecFourier (Fin n) K Φ) χ⁻¹ (glContragredient g) a₀⁻¹ (1 - z) := by
+      mirabolicEisenstein (vecFourier (Fin n) K Φ) χ⁻¹ (Gn.tinv g) (1 - z)) =ᶠ[𝓝[≠] (2 : ℂ)]
+      fun z => mirabolicRaw (vecFourier (Fin n) K Φ) χ⁻¹ (Gn.tinv g) a₀⁻¹ (1 - z) := by
     have htend : Tendsto (fun z : ℂ => 1 - z) (𝓝[≠] (2 : ℂ)) (𝓝[≠] (-1 : ℂ)) := by
       refine tendsto_nhdsWithin_iff.mpr ⟨?_, ?_⟩
       · have hc : Continuous (fun z : ℂ => 1 - z) := continuous_const.sub continuous_id
@@ -195,11 +196,11 @@ theorem mirabolicEisenstein_functional_equation {n : ℕ} {K : Type*} [Field K] 
         linear_combination -h1
     exact htend.eventually hev_rhs_at
   have hev_eq : mirabolicEisenstein Φ χ g =ᶠ[𝓝[≠] (2 : ℂ)]
-      fun z => mirabolicEisenstein (vecFourier (Fin n) K Φ) χ⁻¹ (glContragredient g) (1 - z) := by
+      fun z => mirabolicEisenstein (vecFourier (Fin n) K Φ) χ⁻¹ (Gn.tinv g) (1 - z) := by
     refine (hev_lhs.trans (.of_forall hraw_fe)).trans hev_rhs.symm
   have hfe_fun := Thesis.meroNF_ext (mirabolicEisenstein_meromorphicNFOn Φ χ g)
     (meromorphicNFOn_comp_one_sub
-      (mirabolicEisenstein_meromorphicNFOn (vecFourier (Fin n) K Φ) χ⁻¹ (glContragredient g)))
+      (mirabolicEisenstein_meromorphicNFOn (vecFourier (Fin n) K Φ) χ⁻¹ (Gn.tinv g)))
     hev_eq
   exact congrFun hfe_fun s
 /-- Left `GL_n(K)`-invariance of the entire Mirabolic Eisenstein numerator `mirabolicCompletedNum`. -/
@@ -208,18 +209,12 @@ theorem mirabolicCompletedNum_rationalGL_left {n : ℕ} {K : Type*} [Field K] [N
     (γ : Matrix.GeneralLinearGroup (Fin n) K) (g : AdelicGL n K) (a : Idele K) :
     mirabolicCompletedNum Φ χ (rationalGL n K γ * g) a = mirabolicCompletedNum Φ χ g a := by
   funext z
-  have hdet_id : adelicGLDetIdele (rationalGL n K γ * g) =
-      Idele.diag (Matrix.GeneralLinearGroup.det γ) * adelicGLDetIdele g := by
-    simp only [map_mul, adelicGLDetIdele_rationalGL]
-  have hchi : (χ (adelicGLDetIdele (rationalGL n K γ * g)) : ℂ) =
-      (χ (adelicGLDetIdele g) : ℂ) := by
-    rw [hdet_id, map_mul χ, CFT.Hecke.apply_diag, Submonoid.coe_mul, OneMemClass.coe_one, one_mul]
   have hmod : (Global.determinantModulus _ _) (rationalGL n K γ * g) = (Global.determinantModulus _ _) g := by
     simp only [map_mul, Global.determinantModulus_rational, one_mul]
   have hth : mirabolicTheta Φ (rationalGL n K γ * g) = mirabolicTheta Φ g :=
     funext (mirabolicTheta_rationalGL_left Φ γ g)
   unfold mirabolicCompletedNum
-  rw [hchi, hmod, hth]
+  rw [hmod, hth]
 
 /-- Left `GL_n(K)`-invariance of the global rank-`n` Mirabolic Eisenstein series across `ℂ`. -/
 theorem mirabolicEisenstein_rationalGL_left {n : ℕ} {K : Type*} [Field K] [NumberField K]
@@ -229,18 +224,8 @@ theorem mirabolicEisenstein_rationalGL_left {n : ℕ} {K : Type*} [Field K] [Num
   have hraw : mirabolicRaw Φ χ (rationalGL n K γ * g) (mirabolicBaseIdele K) =
       mirabolicRaw Φ χ g (mirabolicBaseIdele K) := by
     funext z
-    have hdet_id : adelicGLDetIdele (rationalGL n K γ * g) =
-        Idele.diag (Matrix.GeneralLinearGroup.det γ) * adelicGLDetIdele g := by
-      simp only [map_mul, adelicGLDetIdele_rationalGL]
-    have hchi : (χ (adelicGLDetIdele (rationalGL n K γ * g)) : ℂ) =
-        (χ (adelicGLDetIdele g) : ℂ) := by
-      rw [hdet_id, map_mul χ, CFT.Hecke.apply_diag, Submonoid.coe_mul, OneMemClass.coe_one, one_mul]
-    have hmod : (Global.determinantModulus _ _) (rationalGL n K γ * g) = (Global.determinantModulus _ _) g := by
-      simp only [map_mul, Global.determinantModulus_rational, one_mul]
-    have hth : mirabolicTheta Φ (rationalGL n K γ * g) = mirabolicTheta Φ g :=
-      funext (mirabolicTheta_rationalGL_left Φ γ g)
-    unfold mirabolicRaw mirabolicCompletedNum
-    rw [hchi, hmod, hth]
+    unfold mirabolicRaw
+    rw [mirabolicCompletedNum_rationalGL_left]
   unfold mirabolicEisenstein
   rw [hraw]
 
@@ -248,20 +233,16 @@ theorem mirabolicEisenstein_rationalGL_left {n : ℕ} {K : Type*} [Field K] [Num
 theorem mirabolicEisenstein_scalarAdelicGL {n : ℕ} {K : Type*} [Field K] [NumberField K]
     (hn : 1 ≤ n) {Φ : (Fin n → Adele K) → ℂ} (hΦ : Φ ∈ SchwartzBruhat (Fin n) K)
     (χ : CFT.Hecke K) (c : Idele K) (g : AdelicGL n K) (s : ℂ) :
-    mirabolicEisenstein Φ χ (scalarAdelicGL n c * g) s = mirabolicEisenstein Φ χ g s := by
+    mirabolicEisenstein Φ χ (scalarAdelicGL n c * g) s = (χ c : ℂ)⁻¹ * mirabolicEisenstein Φ χ g s := by
   have hev : mirabolicEisenstein Φ χ (scalarAdelicGL n c * g) =ᶠ[𝓝[≠] (2 : ℂ)]
-      mirabolicEisenstein Φ χ g := by
+      (fun z => (χ c : ℂ)⁻¹ * mirabolicEisenstein Φ χ g z) := by
     have hopen : IsOpen {z : ℂ | 1 < z.re} := isOpen_lt continuous_const Complex.continuous_re
     have hmem : (2 : ℂ) ∈ {z : ℂ | 1 < z.re} := by norm_num
     refine eventually_nhdsWithin_of_eventually_nhds
       (Filter.Eventually.mono (hopen.mem_nhds hmem) fun z hz => ?_)
+    change mirabolicEisenstein _ _ _ z = (χ c : ℂ)⁻¹ * mirabolicEisenstein _ _ _ z
     rw [mirabolicEisenstein_eq_on_re_gt_one hn hΦ χ (scalarAdelicGL n c * g) hz,
       mirabolicEisenstein_eq_on_re_gt_one hn hΦ χ g hz]
-    have hdet_id : adelicGLDetIdele (scalarAdelicGL n c * g) = c ^ n * adelicGLDetIdele g := by
-      rw [map_mul, adelicGLDetIdele_scalarAdelicGL]
-    have hchi : (χ (adelicGLDetIdele (scalarAdelicGL n c * g)) : ℂ) =
-        (((χ ^ n) c : _) : ℂ) * (χ (adelicGLDetIdele g) : ℂ) := by
-      rw [hdet_id, map_mul χ, map_pow χ, CFT.Hecke.pow_apply, Submonoid.coe_mul]
     have hc_pos : 0 < Idele.moduleCharacter c := Idele.moduleCharacter_pos c
     have hg_pos : 0 < Global.determinantModulus n K g := Global.determinantModulus_pos g
     have hmod_cpow : (((Global.determinantModulus _ _) (scalarAdelicGL n c * g) : ℝ) : ℂ) ^ z =
@@ -276,23 +257,23 @@ theorem mirabolicEisenstein_scalarAdelicGL {n : ℕ} {K : Type*} [Field K] [Numb
     have hper := periodic_mirabolicTwist (mirabolicTheta_periodic Φ g) n χ z
     have hsh_val := (Idele.Periodic.shift hper c).2
     have hzeta : mirabolicZeta n (mirabolicTheta Φ (scalarAdelicGL n c * g)) χ z =
-        (((χ ^ n).zetaTwist ((n : ℂ) * z)) c)⁻¹ *
+        ((χ.zetaTwist ((n : ℂ) * z)) c)⁻¹ *
           mirabolicZeta n (mirabolicTheta Φ g) χ z := by
       unfold mirabolicZeta Thesis.Tate.zeta
       have hpt : Thesis.Tate.twist (mirabolicTheta Φ (scalarAdelicGL n c * g))
-          (χ ^ n) ((n : ℂ) * z) =
-          fun t => (((χ ^ n).zetaTwist ((n : ℂ) * z)) c)⁻¹ *
-            Thesis.Tate.twist (mirabolicTheta Φ g) (χ ^ n) ((n : ℂ) * z) (c * t) := by
+          χ ((n : ℂ) * z) =
+          fun t => ((χ.zetaTwist ((n : ℂ) * z)) c)⁻¹ *
+            Thesis.Tate.twist (mirabolicTheta Φ g) χ ((n : ℂ) * z) (c * t) := by
         funext t
         unfold Thesis.Tate.twist
-        rw [mirabolicTheta_scalarAdelicGL, map_mul ((χ ^ n).zetaTwist ((n : ℂ) * z))]
-        have hne : ((χ ^ n).zetaTwist ((n : ℂ) * z)) c ≠ 0 := by
+        rw [mirabolicTheta_scalarAdelicGL, map_mul (χ.zetaTwist ((n : ℂ) * z))]
+        have hne : (χ.zetaTwist ((n : ℂ) * z)) c ≠ 0 := by
           rw [← norm_ne_zero_iff, CFT.Hecke.norm_zetaTwist]
           exact (Real.rpow_pos_of_pos hc_pos _).ne'
         field_simp [hne]
       rw [hpt, integral_const_mul, hsh_val]
-    rw [hchi, hmod_cpow, hzeta, CFT.Hecke.zetaTwist_apply]
-    have hne1 : (((χ ^ n) c : _) : ℂ) ≠ 0 := by
+    rw [hmod_cpow, hzeta, CFT.Hecke.zetaTwist_apply]
+    have hne1 : ((χ c : _) : ℂ) ≠ 0 := by
       rw [← norm_ne_zero_iff, CFT.Hecke.norm_coe_apply]
       exact one_ne_zero
     have hne2 : ((Idele.moduleCharacter c : ℝ) : ℂ) ^ ((n : ℂ) * z) ≠ 0 := by
@@ -301,7 +282,7 @@ theorem mirabolicEisenstein_scalarAdelicGL {n : ℕ} {K : Type*} [Field K] [Numb
     field_simp [hne1, hne2]
   exact congrFun (Thesis.meroNF_ext
     (mirabolicEisenstein_meromorphicNFOn Φ χ (scalarAdelicGL n c * g))
-    (mirabolicEisenstein_meromorphicNFOn Φ χ g) hev) s
+    (fun y hy => (mirabolicEisenstein_meromorphicNFOn Φ χ g hy).smul_const (s := (χ c : ℂ)⁻¹)) hev) s
 
 
-end TruthMines.Core.NumberTheory.Automorphic
+end TruthMines.Core.NumberTheory.Automorphic.Global

@@ -24,12 +24,13 @@ noncomputable section
 set_option autoImplicit false
 
 open Filter Topology MeasureTheory MeasureTheory.Measure Set Matrix NumberField
+open TruthMines.Core.LinearAlgebra.GeneralLinear
 open TruthMines.Core.NumberTheory.Arith
 open TruthMines.Core.NumberTheory.Automorphic
 open TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.AdelicPoisson
 open scoped Classical BigOperators NNReal ENNReal Pointwise RestrictedProduct SchwartzMap
 
-namespace TruthMines.Core.NumberTheory.Automorphic
+namespace TruthMines.Core.NumberTheory.Automorphic.Global
 /-- Telescoping idelic-shell evaluation of `mirabolicCompletedNum Φ 1 g a₀` at `s = 1`:
 `mirabolicCompletedNum Φ 1 g a₀ 1 = (1 - e^{-n}) · μ(ideleShell a₀) · Φ̂(0)`
 (independent of `g ∈ GL_n(𝔸_K)`). -/
@@ -45,7 +46,7 @@ theorem mirabolicCompletedNum_one_at_one {n : ℕ} {K : Type*} [Field K] [Number
   have ha₀_gt1 : 1 < Idele.moduleCharacter a₀ := one_lt_mirabolicBaseIdele_moduleCharacter K
   have ha₀_pos : 0 < Idele.moduleCharacter a₀ := lt_trans zero_lt_one ha₀_gt1
   let F := mirabolicTheta Φ g
-  let G := mirabolicTheta (vecFourier (Fin n) K Φ) (glContragredient g)
+  let G := mirabolicTheta (vecFourier (Fin n) K Φ) (Gn.tinv g)
   let D : ℂ := (((Global.determinantModulus _ _) g : ℝ) : ℂ)⁻¹
   let A : ℂ := (((Idele.moduleCharacter a₀) ^ n : ℝ) : ℂ)
   let H (t : Idele K) : ℂ :=
@@ -78,11 +79,11 @@ theorem mirabolicCompletedNum_one_at_one {n : ℕ} {K : Type*} [Field K] [Number
     have h1 := hpoiss_diff t
     have h2 := hpoiss_diff (a₀ * t)
     linear_combination h1 - h2
-  have htw_eq : Thesis.Tate.twist (mirabolicCentered n F a₀) ((1 : CFT.Hecke K) ^ n) ((n : ℂ) * 1) =
+  have htw_eq : Thesis.Tate.twist (mirabolicCentered n F a₀) (1 : CFT.Hecke K) ((n : ℂ) * 1) =
       fun t => H t - H (a₀ * t) := by
     funext t
     unfold Thesis.Tate.twist mirabolicCentered Thesis.Tate.diff
-    rw [one_pow, CFT.Hecke.zetaTwist_apply, CFT.Hecke.one_apply, OneMemClass.coe_one,
+    rw [CFT.Hecke.zetaTwist_apply, CFT.Hecke.one_apply, OneMemClass.coe_one,
       one_mul, mul_one]
     have ht_pos : 0 < Idele.moduleCharacter t := Idele.moduleCharacter_pos t
     have hpow : ((Idele.moduleCharacter t : ℝ) : ℂ) ^ (n : ℂ) =
@@ -120,7 +121,7 @@ theorem mirabolicCompletedNum_one_at_one {n : ℕ} {K : Type*} [Field K] [Number
       (Complex.continuous_ofReal.measurable.comp
         (Idele.continuous_moduleCharacter.pow n).measurable)
   have hHt_meas : Measurable H_tilde := by
-    have hmG := measurable_mirabolicTheta (vecFourier_mem hΦ) (glContragredient g)
+    have hmG := measurable_mirabolicTheta (vecFourier_mem hΦ) (Gn.tinv g)
     have hminv : Measurable (fun t : Idele K => t⁻¹) := continuous_inv.measurable
     have hma : Measurable (fun t : Idele K => a₀⁻¹ * t⁻¹) :=
       ((Homeomorph.mulLeft a₀⁻¹).continuous.comp continuous_inv).measurable
@@ -231,9 +232,9 @@ theorem mirabolicCompletedNum_one_at_one {n : ℕ} {K : Type*} [Field K] [Number
       ← integral_sub hH_ge_int hH_gea_int, hpt2]
   have hHt_lta_int : Integrable (I_lt_a.indicator H_tilde) (Idele.classSlice K) := by
     obtain ⟨C₁, hC₁_nn, hbd_ge⟩ :=
-      mirabolicTheta_rapid_decay_ge_one (vecFourier_mem hΦ) (glContragredient g) 1
+      mirabolicTheta_rapid_decay_ge_one (vecFourier_mem hΦ) (Gn.tinv g) 1
     obtain ⟨C₂, hC₂_nn, hbd_le⟩ :=
-      mirabolicTheta_bound_le_one (vecFourier_mem hΦ) (glContragredient g)
+      mirabolicTheta_bound_le_one (vecFourier_mem hΦ) (Gn.tinv g)
     let e_val : ℝ := Idele.moduleCharacter a₀
     let K_G : ℝ := max C₁ (C₂ * (e_val ^ 2) ^ n)
     have hK_G_nn : 0 ≤ K_G := le_trans hC₁_nn (le_max_left _ _)
@@ -316,7 +317,7 @@ theorem mirabolicCompletedNum_one_at_one {n : ℕ} {K : Type*} [Field K] [Number
       exact norm_nonneg _
   have hHt_lta_per : Idele.Periodic (I_lt_a.indicator H_tilde) := by
     intro t x
-    have hp := mirabolicTheta_periodic (vecFourier (Fin n) K Φ) (glContragredient g)
+    have hp := mirabolicTheta_periodic (vecFourier (Fin n) K Φ) (Gn.tinv g)
     have hmc : Idele.moduleCharacter (t * Idele.diag x) = Idele.moduleCharacter t := by
       rw [map_mul, Idele.moduleCharacter_diag, mul_one]
     have hHt_per : H_tilde (t * Idele.diag x) = H_tilde t := by
@@ -422,7 +423,7 @@ theorem mirabolicCompletedNum_one_at_one {n : ℕ} {K : Type*} [Field K] [Number
       setIntegral_const, Complex.real_smul]
     ring
   unfold mirabolicCompletedNum
-  rw [hzeta_val, CFT.Hecke.one_apply, OneMemClass.coe_one, one_mul, Complex.cpow_one]
+  rw [hzeta_val, Complex.cpow_one]
   have hD_cancel : (((Global.determinantModulus _ _) g : ℝ) : ℂ) * D = 1 :=
     mul_inv_cancel₀ (Complex.ofReal_ne_zero.mpr
       (Idele.moduleCharacter_pos (adelicGLDetIdele g)).ne')
@@ -449,10 +450,10 @@ theorem hasDerivAt_mirabolicDenom_one_at_one {K : Type*} [Field K] [NumberField 
   let a₀ := mirabolicBaseIdele K
   have ha₀_mod : Idele.moduleCharacter a₀ = Real.exp 1 := mirabolicBaseIdele_moduleCharacter K
   have hdelta_exp : ∀ w : ℂ,
-      Thesis.Tate.delta ((1 : CFT.Hecke K) ^ n) a₀ w = 1 - Complex.exp (-w) := by
+      Thesis.Tate.delta (1 : CFT.Hecke K) a₀ w = 1 - Complex.exp (-w) := by
     intro w
     unfold Thesis.Tate.delta
-    rw [one_pow, CFT.Hecke.zetaTwist_apply, CFT.Hecke.one_apply, OneMemClass.coe_one,
+    rw [CFT.Hecke.zetaTwist_apply, CFT.Hecke.one_apply, OneMemClass.coe_one,
       one_mul, map_inv, ha₀_mod,
       mirabolicReal_cpow_eq_exp (inv_pos.mpr (Real.exp_pos 1)),
       Real.log_inv, Real.log_exp, Complex.ofReal_neg, Complex.ofReal_one]
@@ -641,4 +642,4 @@ theorem mirabolicEisenstein_meromorphicOrderAt_one {n : ℕ} {K : Type*} [Field 
     exact ⟨g_reg, hg_an, hg_ne, Filter.Eventually.filter_mono nhdsWithin_le_nhds hgev⟩
 
 
-end TruthMines.Core.NumberTheory.Automorphic
+end TruthMines.Core.NumberTheory.Automorphic.Global

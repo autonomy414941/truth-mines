@@ -24,12 +24,13 @@ noncomputable section
 set_option autoImplicit false
 
 open Filter Topology MeasureTheory MeasureTheory.Measure Set Matrix NumberField
+open TruthMines.Core.LinearAlgebra.GeneralLinear
 open TruthMines.Core.NumberTheory.Arith
 open TruthMines.Core.NumberTheory.Automorphic
 open TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.AdelicPoisson
 open scoped Classical BigOperators NNReal ENNReal Pointwise RestrictedProduct SchwartzMap
 
-namespace TruthMines.Core.NumberTheory.Automorphic
+namespace TruthMines.Core.NumberTheory.Automorphic.Global
 private lemma single_le_prod_real {ι : Type*} (s : Finset ι) {f : ι → ℝ} {a : ι}
     (h1 : ∀ i ∈ s, 1 ≤ f i) (ha : a ∈ s) :
     f a ≤ ∏ i ∈ s, f i := by
@@ -82,12 +83,12 @@ theorem mirabolicTheta_poisson {n : ℕ} {K : Type*} [Field K] [NumberField K]
     (g : AdelicGL n K) (t : Idele K) :
     mirabolicTheta Φ g t + Φ 0 =
       (((Idele.moduleCharacter t) ^ n * (Global.determinantModulus _ _) g : ℝ) : ℂ)⁻¹ *
-        (mirabolicTheta (vecFourier (Fin n) K Φ) (glContragredient g) t⁻¹ +
+        (mirabolicTheta (vecFourier (Fin n) K Φ) (Gn.tinv g) t⁻¹ +
           vecFourier (Fin n) K Φ 0) := by
   rw [mirabolicTheta_add_zero hΦ g t,
     (vector_poisson (schwartzBruhat_rowScaleRight t g hΦ)).2.2,
     vecFourier_rowScaleRight t g hΦ,
-    mirabolicTheta_add_zero (vecFourier_mem hΦ) (glContragredient g) t⁻¹]
+    mirabolicTheta_add_zero (vecFourier_mem hΦ) (Gn.tinv g) t⁻¹]
   simp only [vecTraceSum, tsum_mul_left]
 
 /-- Left `GL_n(K)`-invariance of the rank-`n` Mirabolic theta series. -/
@@ -158,7 +159,7 @@ theorem mirabolicTheta_rapid_decay_ge_one {n : ℕ} {K : Type*} [Field K] [Numbe
       ‖mirabolicTheta Φ g t‖ ≤ C * ((Idele.moduleCharacter t) ^ M)⁻¹ := by
   let Ψ : (Fin n → Adele K) → ℂ := fun y => Φ (rowScaleRight 1 g y)
   have hΨ : Ψ ∈ SchwartzBruhat (Fin n) K := schwartzBruhat_rowScaleRight 1 g hΦ
-  obtain ⟨C₀, hC₀_nn, hΨ_bd⟩ := schwartzBruhat_arbitrary_height_bound hΨ (M + 3)
+  obtain ⟨C₀, hC₀_nn, hΨ_bd⟩ := schwartzBruhat_heightBound (M + 3) hΨ
   obtain ⟨K₀, hK₀_nn, hdecay_bd⟩ := tsum_adele_decay_idele_le K
   refine ⟨C₀ * K₀ ^ n, mul_nonneg hC₀_nn (pow_nonneg hK₀_nn n), fun t ht => ?_⟩
   rw [mirabolicTheta_decomp_one]
@@ -310,7 +311,7 @@ theorem mirabolicTheta_bound_le_one {n : ℕ} {K : Type*} [Field K] [NumberField
   have hΦ_hat : vecFourier (Fin n) K Φ ∈ SchwartzBruhat (Fin n) K :=
     vecFourier_mem hΦ
   obtain ⟨C₁, hC₁_nn, hdual_bd⟩ :=
-    mirabolicTheta_rapid_decay_ge_one hΦ_hat (glContragredient g) 0
+    mirabolicTheta_rapid_decay_ge_one hΦ_hat (Gn.tinv g) 0
   have hdet_pos0 : 0 < (Global.determinantModulus _ _) g :=
     Idele.moduleCharacter_pos (adelicGLDetIdele g)
   have hdet_pos : 0 < ((Global.determinantModulus _ _) g)⁻¹ := inv_pos.mpr hdet_pos0
@@ -323,22 +324,22 @@ theorem mirabolicTheta_bound_le_one {n : ℕ} {K : Type*} [Field K] [NumberField
   have hpoiss := mirabolicTheta_poisson hΦ g t
   have htheta_eq : mirabolicTheta Φ g t =
       (((Idele.moduleCharacter t) ^ n * (Global.determinantModulus _ _) g : ℝ) : ℂ)⁻¹ *
-        (mirabolicTheta (vecFourier (Fin n) K Φ) (glContragredient g) t⁻¹ +
+        (mirabolicTheta (vecFourier (Fin n) K Φ) (Gn.tinv g) t⁻¹ +
           vecFourier (Fin n) K Φ 0) - Φ 0 :=
     eq_sub_of_add_eq hpoiss
   have h1_le_inv : 1 ≤ ((Idele.moduleCharacter t) ^ n)⁻¹ :=
     one_le_inv₀ (pow_pos ht_pos n) |>.mpr (pow_le_one₀ ht_pos.le ht)
-  have hd_bd : ‖mirabolicTheta (vecFourier (Fin n) K Φ) (glContragredient g) t⁻¹‖ ≤ C₁ := by
+  have hd_bd : ‖mirabolicTheta (vecFourier (Fin n) K Φ) (Gn.tinv g) t⁻¹‖ ≤ C₁ := by
     simpa using hdual_bd t⁻¹ ht_inv_ge
   rw [htheta_eq]
   calc ‖(((Idele.moduleCharacter t) ^ n * (Global.determinantModulus _ _) g : ℝ) : ℂ)⁻¹ *
-          (mirabolicTheta (vecFourier (Fin n) K Φ) (glContragredient g) t⁻¹ +
+          (mirabolicTheta (vecFourier (Fin n) K Φ) (Gn.tinv g) t⁻¹ +
             vecFourier (Fin n) K Φ 0) - Φ 0‖
       ≤ ‖(((Idele.moduleCharacter t) ^ n * (Global.determinantModulus _ _) g : ℝ) : ℂ)⁻¹ *
-          (mirabolicTheta (vecFourier (Fin n) K Φ) (glContragredient g) t⁻¹ +
+          (mirabolicTheta (vecFourier (Fin n) K Φ) (Gn.tinv g) t⁻¹ +
             vecFourier (Fin n) K Φ 0)‖ + ‖Φ 0‖ := norm_sub_le _ _
     _ = ((Idele.moduleCharacter t) ^ n)⁻¹ * ((Global.determinantModulus _ _) g)⁻¹ *
-          ‖mirabolicTheta (vecFourier (Fin n) K Φ) (glContragredient g) t⁻¹ +
+          ‖mirabolicTheta (vecFourier (Fin n) K Φ) (Gn.tinv g) t⁻¹ +
             vecFourier (Fin n) K Φ 0‖ + ‖Φ 0‖ := by
         rw [norm_mul, norm_inv, Complex.norm_real,
           Real.norm_of_nonneg (mul_nonneg (pow_pos ht_pos n).le hdet_pos0.le),
@@ -355,4 +356,4 @@ theorem mirabolicTheta_bound_le_one {n : ℕ} {K : Type*} [Field K] [NumberField
         dsimp only [C_tot]
         ring
 
-end TruthMines.Core.NumberTheory.Automorphic
+end TruthMines.Core.NumberTheory.Automorphic.Global

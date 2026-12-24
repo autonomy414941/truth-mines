@@ -24,12 +24,13 @@ noncomputable section
 set_option autoImplicit false
 
 open Filter Topology MeasureTheory MeasureTheory.Measure Set Matrix NumberField
+open TruthMines.Core.LinearAlgebra.GeneralLinear
 open TruthMines.Core.NumberTheory.Arith
 open TruthMines.Core.NumberTheory.Automorphic
 open TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.AdelicPoisson
 open scoped Classical BigOperators NNReal ENNReal Pointwise RestrictedProduct SchwartzMap
 
-namespace TruthMines.Core.NumberTheory.Automorphic
+namespace TruthMines.Core.NumberTheory.Automorphic.Global
 private lemma standard_zeta_not_analyticAt_one (K : Type*) [Field K] [NumberField K] :
     ¬ AnalyticAt ℂ (Thesis.Z ((1 : CFT.Hecke K).standard) 1) 1 := by
   let : Thesis.LTheory := TruthMines.Core.NumberTheory.Arith.Thesis.assemblyStepLTheory
@@ -535,4 +536,4 @@ theorem ideleShell_measure_pos_and_lt_top {K : Type*} [Field K] [NumberField K]
   exact ⟨hpos, hlt_top, ENNReal.toReal_pos hpos.ne' hlt_top.ne⟩
 
 
-end TruthMines.Core.NumberTheory.Automorphic
+end TruthMines.Core.NumberTheory.Automorphic.Global

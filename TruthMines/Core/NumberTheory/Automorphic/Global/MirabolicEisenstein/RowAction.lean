@@ -11,6 +11,8 @@ import Mathlib.LinearAlgebra.Matrix.Transvection
 import Mathlib.MeasureTheory.Integral.Marginal
 import Mathlib.MeasureTheory.Group.LIntegral
 public import TruthMines.Core.NumberTheory.Automorphic.Global.NormOne
+public import TruthMines.Core.LinearAlgebra.GeneralLinear.Basic
+public import TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.LocalRowJacobian
 
 /-! # Local Haar Jacobians for adelic matrix rows
 
@@ -24,72 +26,22 @@ noncomputable section
 set_option autoImplicit false
 
 open Filter Topology MeasureTheory MeasureTheory.Measure Set Matrix NumberField
+open TruthMines.Core.LinearAlgebra.GeneralLinear
 open TruthMines.Core.NumberTheory.Arith
 open TruthMines.Core.NumberTheory.Automorphic
 open TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.AdelicPoisson
 open scoped Classical BigOperators NNReal ENNReal Pointwise RestrictedProduct SchwartzMap
 
-namespace TruthMines.Core.NumberTheory.Automorphic
-
-/-- Transpose of an invertible matrix in `GL_n(R)` over a commutative ring `R`. -/
-def glTranspose {n : ℕ} {R : Type*} [CommRing R]
-    (g : Matrix.GeneralLinearGroup (Fin n) R) : Matrix.GeneralLinearGroup (Fin n) R where
-  val := g.val.transpose
-  inv := (g⁻¹ : Matrix.GeneralLinearGroup (Fin n) R).val.transpose
-  val_inv := by rw [← Matrix.transpose_mul, Units.inv_mul, Matrix.transpose_one]
-  inv_val := by rw [← Matrix.transpose_mul, Units.mul_inv, Matrix.transpose_one]
-
-@[simp] theorem glTranspose_val {n : ℕ} {R : Type*} [CommRing R]
-    (g : Matrix.GeneralLinearGroup (Fin n) R) :
-    (glTranspose g).val = g.val.transpose := rfl
-
-/-- Contragredient automorphism `g ↦ (g⁻¹)ᵀ` on `GL_n(R)`. -/
-def glContragredient {n : ℕ} {R : Type*} [CommRing R] :
-    Matrix.GeneralLinearGroup (Fin n) R →* Matrix.GeneralLinearGroup (Fin n) R where
-  toFun g := glTranspose g⁻¹
-  map_one' := by
-    apply Units.ext
-    simp [glTranspose]
-  map_mul' g h := by
-    apply Units.ext
-    change ((g * h)⁻¹ : Matrix.GeneralLinearGroup (Fin n) R).val.transpose =
-      (g⁻¹ : Matrix.GeneralLinearGroup (Fin n) R).val.transpose *
-        (h⁻¹ : Matrix.GeneralLinearGroup (Fin n) R).val.transpose
-    rw [_root_.mul_inv_rev, Units.val_mul, Matrix.transpose_mul]
-
-@[simp] theorem glContragredient_val {n : ℕ} {R : Type*} [CommRing R]
-    (g : Matrix.GeneralLinearGroup (Fin n) R) :
-    (glContragredient g).val = (g⁻¹ : Matrix.GeneralLinearGroup (Fin n) R).val.transpose := rfl
-
-@[simp] theorem glContragredient_involutive {n : ℕ} {R : Type*} [CommRing R]
-    (g : Matrix.GeneralLinearGroup (Fin n) R) :
-    glContragredient (glContragredient g) = g := by
-  apply Units.ext
-  have hinv : ((glContragredient g)⁻¹ : Matrix.GeneralLinearGroup (Fin n) R).val =
-      g.val.transpose := by
-    have h1 : (glContragredient g).val * g.val.transpose = 1 := by
-      rw [glContragredient_val, ← Matrix.transpose_mul, Units.mul_inv, Matrix.transpose_one]
-    exact Units.inv_eq_of_mul_eq_one_right h1
-  rw [glContragredient_val, hinv, Matrix.transpose_transpose]
-
-@[simp] theorem det_glContragredient {n : ℕ} {R : Type*} [CommRing R]
-    (g : Matrix.GeneralLinearGroup (Fin n) R) :
-    Matrix.GeneralLinearGroup.det (glContragredient g) =
-      (Matrix.GeneralLinearGroup.det g)⁻¹ := by
-  apply Units.ext
-  change (glContragredient g).val.det =
-    (((Matrix.GeneralLinearGroup.det g)⁻¹ : Rˣ) : R)
-  rw [glContragredient_val, Matrix.det_transpose, ← map_inv]
-  rfl
+namespace TruthMines.Core.NumberTheory.Automorphic.Global
 
 /-- Exact dot-product duality between right multiplication by `g` and right multiplication
-by `glContragredient g`. -/
-theorem dot_vecMul_glContragredient {n : ℕ} {R : Type*} [CommRing R]
+by `Gn.tinv g`. -/
+theorem dot_vecMul_tinv {n : ℕ} {R : Type*} [CommRing R]
     (g : Matrix.GeneralLinearGroup (Fin n) R) (y x : Fin n → R) :
-    (∑ j : Fin n, (y ᵥ* (glContragredient g).val) j * (x ᵥ* g.val) j) =
+    (∑ j : Fin n, (y ᵥ* (Gn.tinv g).val) j * (x ᵥ* g.val) j) =
       ∑ i : Fin n, y i * x i := by
-  change (y ᵥ* (glContragredient g).val) ⬝ᵥ (x ᵥ* g.val) = y ⬝ᵥ x
-  rw [glContragredient_val, Matrix.vecMul_transpose, dotProduct_comm _ (x ᵥ* g.val),
+  change (y ᵥ* (Gn.tinv g).val) ⬝ᵥ (x ᵥ* g.val) = y ⬝ᵥ x
+  rw [Gn.val_tinv, Matrix.vecMul_transpose, dotProduct_comm _ (x ᵥ* g.val),
     Matrix.dotProduct_mulVec, Matrix.vecMul_vecMul, Units.mul_inv, Matrix.vecMul_one,
     dotProduct_comm]
 
@@ -108,11 +60,11 @@ def adelicGLDetIdele {n : ℕ} {K : Type*} [Field K] [NumberField K] :
     ((Adele.eval v).toRingHom.mapMatrix g.val).det
   exact RingHom.map_det (Adele.eval v).toRingHom g.val
 
-@[simp] theorem adelicGLDetMod_glContragredient {n : ℕ} {K : Type*} [Field K] [NumberField K]
+@[simp] theorem determinantModulus_tinv {n : ℕ} {K : Type*} [Field K] [NumberField K]
     (g : AdelicGL n K) :
-    (Global.determinantModulus _ _) (glContragredient g) = ((Global.determinantModulus _ _) g)⁻¹ := by
-  change Idele.moduleCharacter (Idele.unitsEquiv.symm (GeneralLinearGroup.det (glContragredient g))) = _
-  rw [det_glContragredient, map_inv, map_inv]
+    (Global.determinantModulus _ _) (Gn.tinv g) = ((Global.determinantModulus _ _) g)⁻¹ := by
+  change Idele.moduleCharacter (Idele.unitsEquiv.symm (Gn.det (Gn.tinv g))) = _
+  rw [Gn.det_tinv, map_inv, map_inv]
   rfl
 
 @[simp] theorem adelicGLDetIdele_rationalGL {n : ℕ} {K : Type*} [Field K] [NumberField K]
@@ -143,9 +95,9 @@ def scalarAdelicGL (n : ℕ) {K : Type*} [Field K] [NumberField K] :
     (Global.determinantModulus _ _) (scalarAdelicGL n c) = (Idele.moduleCharacter c) ^ n := by
   exact Global.determinantModulus_scalar n c
 
-@[simp] theorem adelicGLEval_glContragredient {n : ℕ} {K : Type*} [Field K] [NumberField K]
+@[simp] theorem adelicGLEval_tinv {n : ℕ} {K : Type*} [Field K] [NumberField K]
     (v : Place K) (g : AdelicGL n K) :
-    adelicGLEval n v (glContragredient g) = glContragredient (adelicGLEval n v g) := by
+    adelicGLEval n v (Gn.tinv g) = Gn.tinv (adelicGLEval n v g) := by
   apply Units.ext
   change ((g⁻¹ : AdelicGL n K).val.transpose).map (Adele.eval v).toRingHom =
     (((adelicGLEval n v g)⁻¹ : PlaceGL n v).val).transpose
@@ -205,95 +157,6 @@ private theorem localRowScaleRight_eq_toLin {n : ℕ} {K : Type*} [Field K] [Num
   refine Finset.sum_congr rfl fun i _ => ?_
   ring
 
-private theorem map_localVectorMeasure_diagonal {n : ℕ} {K : Type*} [Field K] [NumberField K]
-    (v : Place K) (D : Fin n → v.Completion) (hD : (Matrix.diagonal D).det ≠ 0) :
-    (localVectorMeasure (Fin n) K v).map (Matrix.toLin' (Matrix.diagonal D)) =
-      ENNReal.ofReal ((v.moduleCharacter (Matrix.diagonal D).det)⁻¹) •
-        localVectorMeasure (Fin n) K v := by
-  have hne (i : Fin n) : D i ≠ 0 :=
-    Finset.prod_ne_zero_iff.mp (by simpa [Matrix.det_diagonal] using hD) i (Finset.mem_univ i)
-  let a (i : Fin n) : v.Completionˣ := Units.mk0 (D i) (hne i)
-  have hpos : 0 < v.moduleCharacter (Matrix.diagonal D).det :=
-    v.moduleCharacter_pos (Units.mk0 _ hD)
-  have hnormal :
-      ENNReal.ofReal (v.moduleCharacter (Matrix.diagonal D).det) •
-        (localVectorMeasure (Fin n) K v).map (Matrix.toLin' (Matrix.diagonal D)) =
-      localVectorMeasure (Fin n) K v := by
-    unfold localVectorMeasure
-    refine (Measure.pi_eq fun S hS => ?_).symm
-    rw [Measure.smul_apply, smul_eq_mul,
-      Measure.map_apply (Matrix.toLin' (Matrix.diagonal D)).continuous_of_finiteDimensional.measurable
-        (MeasurableSet.univ_pi hS)]
-    have hpre : (Matrix.toLin' (Matrix.diagonal D)) ⁻¹' Set.univ.pi S =
-        Set.univ.pi fun i : Fin n => (D i * ·) ⁻¹' S i := by
-      ext x
-      simp [Matrix.diagonal_toLin']
-    rw [hpre, Measure.pi_pi, Matrix.det_diagonal, map_prod,
-      ENNReal.ofReal_prod_of_nonneg (fun i _ => v.moduleCharacter_nonneg (D i)),
-      ← Finset.prod_mul_distrib]
-    refine Finset.prod_congr rfl fun i _ => ?_
-    have hm := congrArg (fun μ : Measure v.Completion => μ (S i)) (v.map_mul_dx (a i))
-    change (Measure.map (D i * ·) v.dx) (S i) =
-      (ENNReal.ofReal ((v.moduleCharacter (D i))⁻¹) • v.dx) (S i) at hm
-    rw [Measure.map_apply (by fun_prop) (hS i), Measure.smul_apply, smul_eq_mul] at hm
-    have hunit : v.moduleCharacter (D i) ≠ 0 := (v.moduleCharacter_pos (a i)).ne'
-    rw [hm, ← mul_assoc, ← ENNReal.ofReal_mul (v.moduleCharacter_nonneg (D i)),
-      mul_inv_cancel₀ hunit, ENNReal.ofReal_one, one_mul]
-  have hcancel :
-      ENNReal.ofReal ((v.moduleCharacter (Matrix.diagonal D).det)⁻¹) *
-        ENNReal.ofReal (v.moduleCharacter (Matrix.diagonal D).det) = 1 := by
-    rw [← ENNReal.ofReal_mul (inv_nonneg.mpr hpos.le), inv_mul_cancel₀ hpos.ne', ENNReal.ofReal_one]
-  calc (localVectorMeasure (Fin n) K v).map (Matrix.toLin' (Matrix.diagonal D))
-      = ENNReal.ofReal ((v.moduleCharacter (Matrix.diagonal D).det)⁻¹) •
-          (ENNReal.ofReal (v.moduleCharacter (Matrix.diagonal D).det) •
-            (localVectorMeasure (Fin n) K v).map (Matrix.toLin' (Matrix.diagonal D))) := by
-        rw [smul_smul, hcancel, one_smul]
-    _ = _ := congrArg (ENNReal.ofReal ((v.moduleCharacter (Matrix.diagonal D).det)⁻¹) • ·) hnormal
-
-private theorem map_localVectorMeasure_transvection {n : ℕ} {K : Type*} [Field K] [NumberField K]
-    (v : Place K) (tr : Matrix.TransvectionStruct (Fin n) v.Completion) :
-    (localVectorMeasure (Fin n) K v).map (Matrix.toLin' tr.toMatrix) =
-      localVectorMeasure (Fin n) K v := by
-  have htr : Measurable (Matrix.toLin' tr.toMatrix) :=
-    (Matrix.toLin' tr.toMatrix).continuous_of_finiteDimensional.measurable
-  refine Measure.ext fun S hS => ?_
-  calc ((localVectorMeasure (Fin n) K v).map (Matrix.toLin' tr.toMatrix)) S
-      = ∫⁻ x, S.indicator (fun _ => (1 : ℝ≥0∞)) (Matrix.toLin' tr.toMatrix x)
-          ∂localVectorMeasure (Fin n) K v :=
-        (lintegral_indicator_one hS).symm.trans (lintegral_map (measurable_one.indicator hS) htr)
-    _ = ∫⁻ x, S.indicator (fun _ => (1 : ℝ≥0∞)) x ∂localVectorMeasure (Fin n) K v := by
-        unfold localVectorMeasure
-        let f := S.indicator fun _ => (1 : ℝ≥0∞)
-        have hf : Measurable f := measurable_one.indicator hS
-        change (∫⁻ x, (f ∘ Matrix.toLin' tr.toMatrix) x ∂Measure.pi (fun _ : Fin n => v.dx)) = _
-        refine lintegral_eq_of_lmarginal_eq {tr.i} (hf.comp htr) hf ?_
-        simp only [lmarginal_singleton, Function.comp_apply]
-        funext x
-        rcases tr with ⟨i, j, hij, c⟩
-        simp [Matrix.transvection, Matrix.single_mulVec, hij.symm, ← Function.update_add,
-          lintegral_add_right_eq_self (fun z => f (Function.update x i z))]
-        rfl
-    _ = (localVectorMeasure (Fin n) K v) S := lintegral_indicator_one hS
-
-private theorem map_localVectorMeasure_toLin {n : ℕ} {K : Type*} [Field K] [NumberField K]
-    (v : Place K) (M : Matrix (Fin n) (Fin n) v.Completion) (hM : M.det ≠ 0) :
-    (localVectorMeasure (Fin n) K v).map (Matrix.toLin' M) =
-      ENNReal.ofReal ((v.moduleCharacter M.det)⁻¹) • localVectorMeasure (Fin n) K v := by
-  refine Matrix.diagonal_transvection_induction_of_det_ne_zero
-    (fun A => (localVectorMeasure (Fin n) K v).map (Matrix.toLin' A) =
-      ENNReal.ofReal ((v.moduleCharacter A.det)⁻¹) • localVectorMeasure (Fin n) K v) M hM
-    (map_localVectorMeasure_diagonal v) ?_ ?_
-  · intro tr
-    rw [Matrix.TransvectionStruct.det, map_one, inv_one, ENNReal.ofReal_one, one_smul]
-    exact map_localVectorMeasure_transvection v tr
-  · intro A B _ _ hA hB
-    have hAm := (Matrix.toLin' A).continuous_of_finiteDimensional.measurable
-    have hBm := (Matrix.toLin' B).continuous_of_finiteDimensional.measurable
-    rw [Matrix.toLin'_mul, LinearMap.coe_comp, ← Measure.map_map hAm hBm, hB,
-      Measure.map_smul _ hAm.aemeasurable, hA, smul_smul, Matrix.det_mul, map_mul, mul_inv,
-      mul_comm (ENNReal.ofReal _) (ENNReal.ofReal _),
-      ← ENNReal.ofReal_mul (inv_nonneg.mpr (v.moduleCharacter_nonneg A.det))]
-
 /-- Local Haar scaling multiplier `(v.moduleCharacter a ^ n * v.moduleCharacter (det g))`
 for `localRowScaleRight v a g` at any place `v : Place K` (finite or archimedean). -/
 def localRowScaleMod {n : ℕ} {K : Type*} [Field K] [NumberField K]
@@ -320,9 +183,9 @@ theorem map_localVectorMeasure_rowScaleRight {n : ℕ} {K : Type*} [Field K] [Nu
     rw [hdet]
     exact mul_ne_zero (pow_ne_zero n a.ne_zero)
       (Matrix.GeneralLinearGroup.det g).ne_zero
-  rw [localRowScaleRight_eq_toLin, map_localVectorMeasure_toLin v M hM, hdet,
+  rw [localRowScaleRight_eq_toLin, map_vectorHaar_toLin v M hM, hdet,
     map_mul, map_pow]
   rfl
 
 
-end TruthMines.Core.NumberTheory.Automorphic
+end TruthMines.Core.NumberTheory.Automorphic.Global
