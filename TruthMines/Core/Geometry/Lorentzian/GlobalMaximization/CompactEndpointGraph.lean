@@ -90,15 +90,9 @@ theorem stronglyCausal_antisymm (strong : T.StronglyCausal) {p q : M}
     ((TimeOrientation.causalWithin_univ_iff T).2 hpq)
   obtain ⟨Q⟩ := TimeOrientation.causalWithin_iff_nonempty_chain.mp
     ((TimeOrientation.causalWithin_univ_iff T).2 hqp)
-  have member {r : M} (S : T.CausalChainWithin univ q r) : q ∈ (P.append S).image := by
-    induction S with
-    | nil _ => simpa only [TimeOrientation.CausalChainWithin.append] using P.finish_mem
-    | snoc S c hc hi ih =>
-      simp only [TimeOrientation.CausalChainWithin.append,TimeOrientation.CausalChainWithin.image]
-      exact Or.inl ih
   obtain ⟨V,_,hp,_,capture⟩ :=
     strong p ({q}ᶜ : Set M) isClosed_singleton.isOpen_compl (by simpa using neq)
-  have h := capture hp hp (P.append Q) (member Q)
+  have h := capture hp hp (P.append Q) (P.image_prefix_append Q P.finish_mem)
   exact h (mem_singleton q)
 
 /-- Upper semicontinuity of the extended time separation at each pair,
