@@ -15,21 +15,25 @@ public import TruthMines.Results.RotatingDegenerateHawkingRigidity.Statement
 
 Formalizes global smooth (`C^∞`, without real analyticity) extension of local horizon-collar
 axisymmetry across the entire closed ergoregion `{x ∈ E | g_x(T, T) ≥ 0}`—together with
-unconditional connectedness / island-freeness of the ergoregion, Papapetrou–Carter circularity,
+connectedness / island-freeness of the ergoregion (derived from Condition `(E)`, pure vacuum, and
+simple connectivity of `Q`), Papapetrou–Carter circularity,
 nonvanishing two-Killing orbit-area invariant `W[T, Z] > 0` on `{g_x(T, T) > 0}`, and local
 timelike Killing coverage throughout the exterior domain `E = ℝ × Q`—for smooth four-dimensional
 globally hyperbolic asymptotically flat stationary pure-vacuum (`Ric(g) = 0`, `Λ = 0`) black hole
-exteriors adjoined to a **geometric rotating mean-degenerate (`⟨κ⟩ = 0`) `S²` horizon** under
-pointwise exterior ergosurface gradient non-degeneracy (`Condition (E)`), **without** assuming
-orthogonal non-trapping (`NT`), absence of ergoregion islands, a pre-existing collar rotational
-Killing field, a bifurcation `2`-sphere, or real analyticity.
+domains of outer communications adjoined to a **geometric rotating mean-degenerate (`⟨κ⟩ = 0`) `S²`
+horizon** under pointwise exterior ergosurface gradient non-degeneracy (`Condition (E)`),
+**without** assuming orthogonal non-trapping (`NT`), an a priori `"no islands of ergoregion"`
+hypothesis, a pre-existing collar rotational Killing field, a bifurcation `2`-sphere, or real
+analyticity.
 
 ## External Literature Context and Exact Mathematical Delta
 * **S. Alexakis** (`arXiv:2612.32747v1`, Dec 2026, Theorems 1.1–1.2, pp. 4–7 & Observation 1,
-  p. 10) proves ergoregion rotational Killing extension without `NT` only for **non-degenerate
+  pp. 10–11) proves ergoregion rotational Killing extension without `NT` only for **non-degenerate
   bifurcate** (`κ_i ≠ 0`) event horizons under both Condition `(E)` (`g⁻¹(dX, dX) ≠ 0` on
-  `{X = 0} ∩ E` for `X = g(T, T)`) and an explicit `"no islands of ergoregion"` hypothesis, noting
-  that bifurcation-sphere geometry fails at `κ = 0` (Observation 1).
+  `{X = 0} ∩ E` for `X = g(T, T)`) and an explicit `"no islands of ergoregion"` hypothesis (in
+  Observation 1, p. 11, an assumed bifurcation sphere with `κ = 0` at a pole is ruled out because
+  a time-`2π/|ω|` map would fix the spacetime, rather than treating bifurcation-free degenerate
+  horizons).
 * **I. M. Radu** (`arXiv:2609.23872v3`, Oct–Dec 2026, Theorem 1.2 & Proposition 5.2) and the legacy
   repository package `TruthMines.DegenerateErgoregionKillingExtension` assume global **orthogonal
   non-trapping (`NT`)** (as well as a pre-existing `2π`-periodic collar rotational Killing field in
@@ -48,10 +52,11 @@ single-Killing geometric horizon data `RotatingMeanDegenerateHorizonData4` (nonz
 rotation and zero mean surface gravity `∫_{Σ₀} α dμ_γ = 0`, with **no** second Killing field
 assumed at entry), standard `O₂(r⁻¹)` stationary asymptotic flatness on a single outer end, global
 hyperbolicity of `(E = ℝ × Q, g)` via a stationary-equivariant temporal function `ϑ` (`T(ϑ) = 1`,
-`g⁻¹(dϑ, dϑ) < 0`) with compact causal diamonds, and pointwise exterior ergosurface gradient
-non-degeneracy (`Condition (E)`), proving both unconditional absence of detached ergoregion islands
-and global `2π`-periodic rotational Killing extension across a connected open neighborhood of the
-horizon and closed ergoregion without `NT`.
+`g⁻¹(dϑ, dϑ) < 0`) with compact causal diamonds, explicit domain-of-outer-communications two-way
+causal visibility between every `p ∈ E` and the asymptotic end `ℝ × Q_end`, and pointwise exterior
+ergosurface gradient non-degeneracy (`Condition (E)`), deriving absence of detached ergoregion
+islands from Condition `(E)` and proving global `2π`-periodic rotational Killing extension across a
+connected open neighborhood of the horizon and closed ergoregion without `NT`.
 -/
 
 @[expose] public section
@@ -176,9 +181,11 @@ satisfying pointwise exterior ergosurface gradient non-degeneracy (`Condition (E
   `Φ_end : exteriorBall3 R_end ↔ Q_end ⊆ Q` with stationary time-shift `τ_end` covering the outer
   region of `Q` and proper at infinity, on which `pullbackSym2_4 (stationaryEndMap4 τ_end Φ_end) g`
   decays to `minkowskiMat4` at rate `O₂(‖y‖⁻¹)`.
-* **Global hyperbolicity of `(E = ℝ × Q, g)`**: smooth stationary-equivariant temporal function
-  `ϑ` on `E` (`T(ϑ) = 1`, `g⁻¹(dϑ, dϑ) < 0`) for which every causal diamond
-  `causalDiamond4 g ϑ E p q` (`p, q ∈ E`) is compact in `E`.
+* **Global hyperbolicity & domain-of-outer-communications visibility of `(E = ℝ × Q, g)`**: smooth
+  stationary-equivariant temporal function `ϑ` on `E` (`T(ϑ) = 1`, `g⁻¹(dϑ, dϑ) < 0`) for which
+  every causal diamond `causalDiamond4 g ϑ E p q` (`p, q ∈ E`) is compact in `E`, and every `p ∈ E`
+  lies simultaneously to the future and to the past inside `E` of points in the outer asymptotic end
+  `ℝ × Q_end` (`exterior_in_doc`).
 * **Pointwise exterior ergosurface gradient non-degeneracy (`Condition (E)`)**:
   `g⁻¹(dX, dX) ≠ 0` at every point of `{x ∈ E | X(x) = 0}` for `X = g(T, T)` (Alexakis
   `arXiv:2612.32747v1`, Condition `(E)`, pp. 6–7).
@@ -251,6 +258,11 @@ structure NontrappingFreeRotatingDegenerateVacuumExterior4 where
   exterior_causal_diamonds_compact :
     ∀ p ∈ stationaryCylinder4 Q, ∀ q ∈ stationaryCylinder4 Q,
       IsCompact (causalDiamond4 g ϑ (stationaryCylinder4 Q) p q)
+  exterior_in_doc :
+    ∀ p ∈ stationaryCylinder4 Q,
+      ∃ a ∈ stationaryCylinder4 Q_end, ∃ b ∈ stationaryCylinder4 Q_end,
+        CausalIn4 g ϑ (stationaryCylinder4 Q) a p ∧
+        CausalIn4 g ϑ (stationaryCylinder4 Q) p b
   ergosurface_nondegenerate_gradient :
     ∀ x ∈ stationaryCylinder4 Q,
       killingNorm4 stationaryVec4 g x = 0 →
@@ -286,7 +298,8 @@ continuation across the inner horizon `H = ℝ × ∂Q` and the entire closed ex
 `{x ∈ E | g_x(T, T) ≥ 0}` of `S : NontrappingFreeRotatingDegenerateVacuumExterior4`:
 1. Both the open exterior ergoregion `S.openErgoregion` and the closed exterior ergoregion
    `S.closedErgoregion` are nonempty and **connected** (`S.closedErgoregion ⊆ closure S.openErgoregion`,
-   ruling out detached ergoregion islands in `E` unconditionally without assuming `"no islands"`).
+   deriving absence of detached ergoregion islands in `E` from Condition `(E)`, pure vacuum, and
+   simple connectivity of `Q` rather than assuming `"no islands"` at entry).
 2. There exist a connected open spatial domain `W_tot ⊆ S.Ω₃` containing both the horizon
    cross-section `S.horizonSection3 = ∂Q` and the spatial projection of the entire closed exterior
    ergoregion (`S.closedErgoregion ⊆ stationaryCylinder4 (W_tot ∩ S.Q)`), a nonzero constant
@@ -328,8 +341,7 @@ structure NontrappingFreeErgoregionKillingExtension4
   spacelike_and_orbit_area_pos_on_open_ergoregion :
     ∀ x ∈ S.openErgoregion,
       0 < killingNorm4 Z S.g x ∧
-      0 < orbitAreaInvariant4 stationaryVec4 Z S.g x ∧
-      Z x ≠ 0
+      0 < orbitAreaInvariant4 stationaryVec4 Z S.g x
   everywhere_locally_timelike_killing :
     ∀ p ∈ S.exteriorDomain,
       ∃ (V : Set Vec3) (K_p : VecField4),
