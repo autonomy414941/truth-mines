@@ -1187,5 +1187,132 @@ theorem cyc_cyclicSeries_proper {C : Series (Fin q)} (hc : p.Solves letter C)
     exact not_properPath_rot_dup i c u (Finset.mem_range.mp hr) (hnp.proper hne)
   rw [htr, mul_zero]
 
+private theorem exists_proper_cycle (hq : 3 ≤ q) :
+    ∀ {n : ℕ}, 2 ≤ n → ∃ w : List (Fin q), w.length = n ∧ ProperPath ⟨0, by omega⟩ ⟨0, by omega⟩ w
+  | 2, _ =>
+    ⟨[⟨0, by omega⟩, ⟨1, by omega⟩], rfl, rfl,
+      List.IsChain.cons_cons (by intro h; cases Fin.ext_iff.mp h)
+        (List.IsChain.cons_cons (by intro h; cases Fin.ext_iff.mp h)
+          (List.isChain_singleton _))⟩
+  | 3, _ =>
+    ⟨[⟨0, by omega⟩, ⟨1, by omega⟩, ⟨2, by omega⟩], rfl, rfl,
+      List.IsChain.cons_cons (by intro h; cases Fin.ext_iff.mp h)
+        (List.IsChain.cons_cons (by intro h; cases Fin.ext_iff.mp h)
+          (List.IsChain.cons_cons (by intro h; cases Fin.ext_iff.mp h)
+            (List.isChain_singleton _)))⟩
+  | n + 4, _ => by
+    obtain ⟨w, hlen, hw⟩ := exists_proper_cycle hq (n := n + 2) (by omega)
+    have h2 : ProperPath (⟨0, by omega⟩ : Fin q) ⟨0, by omega⟩ [⟨0, by omega⟩, ⟨1, by omega⟩] :=
+      ⟨rfl,
+        List.IsChain.cons_cons (by intro h; cases Fin.ext_iff.mp h)
+          (List.IsChain.cons_cons (by intro h; cases Fin.ext_iff.mp h)
+            (List.isChain_singleton _))⟩
+    refine ⟨[⟨0, by omega⟩, ⟨1, by omega⟩] ++ w, by simp [hlen], h2.append hw⟩
+
+private theorem cf_matPow_eulerMat_pos {C : Series (Fin q)} (hc : p.Solves letter C) :
+    ∀ (u : List (Fin q)) (c j : Fin q),
+      ProperPath c j (c :: u) →
+      0 < cf (matMul (matPow (p.Bmat C) u.length) (eulerMat (p.Bmat C)) c j) (c :: u)
+  | [], c, j, hpp => by
+    have hcj : c ≠ j := List.isChain_pair.mp hpp.2
+    rw [List.length_nil, matPow, matOne_mul]
+    rw [show cf (eulerMat (p.Bmat C) c j) [c] = cf (p.Bmat C c j) [c] by
+      simp [eulerMat]]
+    rw [p.cf_Bmat_singleton hc c j c]
+    simp only [hcj, ne_eq, not_false_eq_true, and_self, ↓reduceIte]
+    exact mul_pos p.spos p.apos
+  | d :: u', c, j, hpp => by
+    have hcd : c ≠ d := (List.isChain_cons_cons.mp hpp.2).1
+    have htail : ProperPath d j (d :: u') := ⟨rfl, (List.isChain_cons_cons.mp hpp.2).2⟩
+    have ih := cf_matPow_eulerMat_pos hc u' d j htail
+    rw [List.length_cons, matPow, matMul_assoc]
+    set N := matMul (matPow (p.Bmat C) u'.length) (eulerMat (p.Bmat C))
+    have hB := p.nonnegProper_Bmat hc
+    have hN := p.nonnegProper_matPow_eulerMat hc u'.length
+    have hprod_nn (k : Fin q) : 0 ≤ cf (p.Bmat C c k * N k j) (c :: d :: u') := by
+      rw [cf_mul]
+      exact Finset.sum_nonneg fun r _ =>
+        mul_nonneg (hB.nonneg c k ((c :: d :: u').take r)) (hN.nonneg k j ((c :: d :: u').drop r))
+    simp only [matMul, cf_sum]
+    refine lt_of_lt_of_le (b := cf (p.Bmat C c d * N d j) (c :: d :: u')) ?_
+      (Finset.single_le_sum (fun k _ => hprod_nn k) (Finset.mem_univ d))
+    rw [cf_mul]
+    have h1mem : 1 ∈ Finset.range ((c :: d :: u').length + 1) := by
+      simp only [Finset.mem_range, List.length_cons]; omega
+    have hcut_nn (r : ℕ) :
+        0 ≤ cf (p.Bmat C c d) ((c :: d :: u').take r) * cf (N d j) ((c :: d :: u').drop r) :=
+      mul_nonneg (hB.nonneg c d _) (hN.nonneg d j _)
+    refine lt_of_lt_of_le
+      (b := cf (p.Bmat C c d) ((c :: d :: u').take 1) * cf (N d j) ((c :: d :: u').drop 1)) ?_
+      (Finset.single_le_sum (fun r _ => hcut_nn r) h1mem)
+    change 0 < cf (p.Bmat C c d) [c] * cf (N d j) (d :: u')
+    rw [p.cf_Bmat_singleton hc c d c]
+    simp only [hcd, ne_eq, not_false_eq_true, and_self, ↓reduceIte]
+    exact mul_pos (mul_pos p.spos p.apos) ih
+
+theorem sum_cyc_cyclicSeries_pos {C : Series (Fin q)} (hc : p.Solves letter C)
+    (hq : 3 ≤ q) {n : ℕ} (hn : 2 ≤ n) :
+    0 < ∑ f : Fin n → Fin q, cyc (p.cyclicSeries C) (List.ofFn f) := by
+  obtain ⟨w, hlen, hpp⟩ := exists_proper_cycle hq hn
+  let f₀ : Fin n → Fin q := fun r => w.get (r.cast hlen.symm)
+  have hofFn : List.ofFn f₀ = w := by
+    apply List.ext_getElem (by simp [hlen])
+    intro m hm1 hm2
+    simp [f₀]
+  refine lt_of_lt_of_le (b := cyc (p.cyclicSeries C) (List.ofFn f₀)) ?_
+    (Finset.single_le_sum (fun f _ => p.cyc_cyclicSeries_nonneg hc (List.ofFn f))
+      (Finset.mem_univ f₀))
+  rw [hofFn]
+  rcases w with _ | ⟨c, u⟩
+  · simp at hlen; omega
+  have hc0 : (⟨0, by omega⟩ : Fin q) = c := by
+    have : some c = some ⟨0, by omega⟩ := hpp.1
+    exact (Option.some.inj this).symm
+  have hpp' : ProperPath c c (c :: u) := hc0 ▸ hpp
+  rw [p.cyc_cyclicSeries_eq hc (c :: u)]
+  have hterm_nonneg (k : ℕ) :
+      0 ≤ (p.t⁻¹ ^ (k + 1) + (-1 : ℝ) ^ k) *
+        cycTr (matMul (matPow (p.Bmat C) k) (eulerMat (p.Bmat C))) (c :: u) := by
+    have hw_pos : 0 < p.t⁻¹ ^ (k + 1) + (-1 : ℝ) ^ k := by
+      have hinv : 1 < p.t⁻¹ := (one_lt_inv₀ p.pos).mpr p.lt
+      have hpow : 1 < p.t⁻¹ ^ (k + 1) := one_lt_pow₀ hinv (Nat.succ_ne_zero k)
+      rcases Nat.even_or_odd k with hk | hk
+      · rw [hk.neg_one_pow]; linarith
+      · rw [hk.neg_one_pow]; linarith
+    have hnp := p.nonnegProper_matPow_eulerMat hc k
+    exact mul_nonneg hw_pos.le (Finset.sum_nonneg fun i _ =>
+      Finset.sum_nonneg fun r _ => hnp.nonneg i i _)
+  have humem : u.length ∈ Finset.range ((c :: u).length + 1) := by
+    simp only [Finset.mem_range, List.length_cons]; omega
+  refine lt_of_lt_of_le
+    (b := (p.t⁻¹ ^ (u.length + 1) + (-1 : ℝ) ^ u.length) *
+      cycTr (matMul (matPow (p.Bmat C) u.length) (eulerMat (p.Bmat C))) (c :: u)) ?_
+    (Finset.single_le_sum (fun k _ => hterm_nonneg k) humem)
+  have hw_pos : 0 < p.t⁻¹ ^ (u.length + 1) + (-1 : ℝ) ^ u.length := by
+    have hinv : 1 < p.t⁻¹ := (one_lt_inv₀ p.pos).mpr p.lt
+    have hpow : 1 < p.t⁻¹ ^ (u.length + 1) := one_lt_pow₀ hinv (Nat.succ_ne_zero _)
+    rcases Nat.even_or_odd u.length with hk | hk
+    · rw [hk.neg_one_pow]; linarith
+    · rw [hk.neg_one_pow]; linarith
+  refine mul_pos hw_pos ?_
+  have hnp := p.nonnegProper_matPow_eulerMat hc u.length
+  have hcyc_nn (i : Fin q) :
+      0 ≤ cyc (matMul (matPow (p.Bmat C) u.length) (eulerMat (p.Bmat C)) i i) (c :: u) :=
+    Finset.sum_nonneg fun r _ => hnp.nonneg i i (rot r (c :: u))
+  unfold cycTr
+  refine lt_of_lt_of_le
+    (b := cyc (matMul (matPow (p.Bmat C) u.length) (eulerMat (p.Bmat C)) c c) (c :: u)) ?_
+    (Finset.single_le_sum (fun i _ => hcyc_nn i) (Finset.mem_univ c))
+  unfold cyc
+  have h0mem : 0 ∈ Finset.range (c :: u).length := by
+    simp only [Finset.mem_range, List.length_cons]; omega
+  refine lt_of_lt_of_le
+    (b := cf (matMul (matPow (p.Bmat C) u.length) (eulerMat (p.Bmat C)) c c)
+      (rot 0 (c :: u))) ?_
+    (Finset.single_le_sum
+      (fun r _ => hnp.nonneg c c (rot r (c :: u))) h0mem)
+  rw [rot_zero]
+  exact p.cf_matPow_eulerMat_pos hc u c c hpp'
+
 end Tuning
 end TruthMines.Results.CycleColoring

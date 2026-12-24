@@ -1,43 +1,7 @@
 module
 
-public import Mathlib.MeasureTheory.Group.Integral
-public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
-public import Mathlib.Analysis.Analytic.Linear
-public import Mathlib.Analysis.Analytic.Constructions
-public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerTestFunctions
-public import Mathlib.Analysis.Distribution.SchwartzSpace.Deriv
-public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
-public import Mathlib.Analysis.Calculus.Deriv.Slope
-public import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
-public import Mathlib.Analysis.Complex.RealDeriv
-public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerCutCauchy
-public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerOSII
-public import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
-public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-public import Mathlib.Algebra.Algebra.Bilinear
-public import Mathlib.MeasureTheory.Integral.DominatedConvergence
-public import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
-public import Mathlib.MeasureTheory.Measure.OpenPos
-public import Mathlib.Analysis.Calculus.TaylorIntegral
-public import Mathlib.Analysis.Analytic.Basic
-public import Mathlib.Analysis.SpecificLimits.Normed
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-public import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
-public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerCutFourier
-public import Mathlib.Analysis.Calculus.ContDiff.Bounds
-public import Mathlib.Analysis.Calculus.BumpFunction.Normed
-public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
-public import Mathlib.MeasureTheory.Integral.Prod
-public import Mathlib.Analysis.Normed.Ring.InfiniteSum
-public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
-public import Mathlib.Analysis.Normed.Lp.PiLp
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import Mathlib.Analysis.Real.Pi.Bounds
-public import Mathlib.Data.Nat.Choose.Bounds
-public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerPhysicalCut
-public import Mathlib.MeasureTheory.Constructions.Pi
 public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.RotatedCharts
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.FourierSeed
 
 @[expose] public section
 
@@ -54,7 +18,7 @@ open scoped ContDiff Topology BigOperators RealInnerProductSpace SchwartzMap Fou
 open TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger
 open TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger.Cut
 open TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.RotatedCut
-private theorem direction_affinePull {E G : Type*} [NormedAddCommGroup E] [NormedAddCommGroup G]
+theorem direction_affinePull {E G : Type*} [NormedAddCommGroup E] [NormedAddCommGroup G]
     [NormedSpace ℝ E] [NormedSpace ℝ G]
     (L : G ≃L[ℝ] E) (a : E) (v : G) (f : 𝓢(E,ℂ)) (q : ℕ) :
     ((fun g : 𝓢(G,ℂ) => ∂_{v} g)^[q]) (affinePull L a f) =
@@ -68,7 +32,7 @@ private theorem direction_affinePull {E G : Type*} [NormedAddCommGroup E] [Norme
       simp only [affinePull,ContinuousLinearMap.comp_apply,
         SchwartzMap.lineDerivOp_compCLMOfContinuousLinearEquiv ℂ,TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.RotatedCut.direction_translate]]
 
-private theorem direction_scale {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+theorem direction_scale {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (r : ℝ) (v : E) (f : 𝓢(E,ℂ)) (q : ℕ) :
     ((fun g : 𝓢(E,ℂ) => ∂_{r•v} g)^[q]) f =
       (r:ℂ)^q • ((fun g : 𝓢(E,ℂ) => ∂_{v} g)^[q]) f := by
@@ -317,8 +281,7 @@ open TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalyt
 
 /-- Fix one Euclidean volume normalization for every absolute chart. -/
 def canonicalAbsoluteCoords (n : ℕ) : Tuples n ≃L[ℝ] Eucl (n*4) :=
-  (flat n).trans
-    (LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ finProdFinEquiv).toContinuousLinearEquiv
+  (flat n).trans (cutCoordEquiv n)
 
 def canonicalAbsoluteDistribution (F : ScalarFamily) (n : ℕ) : 𝓢(Eucl (n*4),ℂ) →L[ℂ] ℂ :=
   (F n (fun _ => PUnit.unit)).comp (affinePull (canonicalAbsoluteCoords n) 0)
