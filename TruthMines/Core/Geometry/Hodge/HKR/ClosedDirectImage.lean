@@ -1,33 +1,34 @@
 module
 
-public import Mathlib.AlgebraicGeometry.Morphisms.ClosedImmersion
 public import Mathlib.AlgebraicGeometry.Modules.Sheaf
 public import Mathlib.Topology.Sheaves.Abelian
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Colimits
-public import Mathlib.Algebra.Homology.DerivedCategory.Ext.Map
+public import Mathlib.Algebra.Homology.DerivedCategory.Ext.MapAdjunction
 
 /-!
-# Exact direct image of modules under a closed immersion
+# Exact direct image of modules under a closed embedding
 
-The direct image on structure modules is exact for arbitrary coefficients:
-the abelian stalks on the closed subset are the original stalks, and those
-off it vanish. No affine or quasi-coherent reduction is used.
+Direct image is exact for arbitrary sheaves of modules, with no
+quasi-coherence or flatness condition on the coefficient-ring map:
+on the closed subset the abelian stalks are unchanged, and off it they
+are zero. This applies also to the inverse-image ring of a geometric
+diagonal, not just to the structure sheaf on its source.
 -/
 
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits TopologicalSpace Opposite
 open TopCat.Presheaf
+open scoped AlgebraicGeometry
 
 namespace TruthMines.Core.Geometry.Hodge.Hochschild.GlobalHKR
 
 universe u
 
-/-- Forgetting the scalar action preserves finite colimits of scheme modules.
-Compute the colimit as the associated sheaf of the presheaf-module colimit. -/
-theorem forgetModuleSheaf_preservesFiniteColimits (X : Scheme.{u}) :
-    PreservesFiniteColimits (SheafOfModules.toSheaf.{u} X.ringCatSheaf) := by
-  let R := X.ringCatSheaf
+/-- Colimits of ringed-space modules are sheafified presheaf-module colimits;
+forgetting scalars preserves finite colimits. -/
+theorem forgetModuleSheaf_preservesFiniteColimits {X : TopCat.{u}} (R : X.Sheaf RingCat.{u}) :
+    PreservesFiniteColimits (SheafOfModules.toSheaf.{u} R) := by
   let A := PresheafOfModules.sheafification.{u} (𝟙 R.obj)
   let U := SheafOfModules.toSheaf.{u} R
   let B := SheafOfModules.forget.{u} R
@@ -47,73 +48,78 @@ theorem forgetModuleSheaf_preservesFiniteColimits (X : Scheme.{u}) :
   exact preservesColimit_of_iso_diagram U ((Functor.associator _ _ _) ≪≫
     Functor.isoWhiskerLeft K ce ≪≫ K.rightUnitor)
 
-variable {X Y : Scheme.{u}}
+variable {X Y : TopCat.{u}}
 
-private abbrev stalks (X : Scheme.{u}) (p : X) : X.Modules ⥤ Ab.{u} :=
-  Scheme.Modules.toPresheaf X ⋙ stalkFunctor Ab p
+private abbrev abStalk (X : TopCat.{u}) (p : X) : X.Sheaf Ab.{u} ⥤ Ab.{u} :=
+  TopCat.Sheaf.forget Ab X ⋙ stalkFunctor Ab p
 
 private def stalkPushMap (f : X ⟶ Y) (x : X) :
-    Scheme.Modules.pushforward f ⋙ stalks Y (f x) ⟶ stalks X x where
-  app M := M.presheaf.stalkPushforward Ab f.base x
+    TopCat.Sheaf.pushforward Ab f ⋙ abStalk Y (f x) ⟶ abStalk X x where
+  app M := M.obj.stalkPushforward Ab f x
   naturality {M N} h := by
     apply stalk_hom_ext
     intro V hxV
-    simp only [Functor.comp_map, Category.assoc]
-    change (((f.base _* M.presheaf).germ V (f x) hxV) ≫
-        (stalkFunctor Ab (f x)).map (((Scheme.Modules.pushforward f).map h).mapPresheaf) ≫
-          N.presheaf.stalkPushforward Ab f.base x) =
-      ((f.base _* M.presheaf).germ V (f x) hxV) ≫
-        M.presheaf.stalkPushforward Ab f.base x ≫ (stalkFunctor Ab x).map h.mapPresheaf
+    change ((f _* M.obj).germ V (f x) hxV) ≫
+        ((stalkFunctor Ab (f x)).map ((TopCat.Presheaf.pushforward Ab f).map h.hom) ≫
+          N.obj.stalkPushforward Ab f x) =
+      ((f _* M.obj).germ V (f x) hxV) ≫
+        (M.obj.stalkPushforward Ab f x ≫ (stalkFunctor Ab x).map h.hom)
     simp
 
-private theorem outsideStalkZero (f : X ⟶ Y) [IsClosedImmersion f]
-    (M : X.Modules) {y : Y} (hy : y ∉ Set.range f) :
-    IsZero ((stalks Y y).obj ((Scheme.Modules.pushforward f).obj M)) := by
-  let P := (Scheme.Modules.pushforward f).obj M
-  let O : Y.Opens := ⟨(Set.range f)ᶜ, f.isClosedEmbedding.isClosed_range.isOpen_compl⟩
+private theorem outsideStalkZero (f : X ⟶ Y) (hf : Topology.IsClosedEmbedding f)
+    (M : X.Sheaf Ab.{u}) {y : Y} (hy : y ∉ Set.range f) :
+    IsZero ((f _* M.obj).stalk y) := by
+  let P := f _* M.obj
+  let O : Opens Y := ⟨(Set.range f)ᶜ, hf.isClosed_range.isOpen_compl⟩
   rw [IsZero.iff_id_eq_zero]
   apply stalk_hom_ext
   intro V hyV
-  change P.presheaf.germ V y hyV ≫ 𝟙 _ = _ ≫ 0
+  change P.germ V y hyV ≫ 𝟙 _ = _ ≫ 0
   rw [Category.comp_id, comp_zero]
   let W := V ⊓ O
   have hyW : y ∈ W := ⟨hyV, hy⟩
-  have he : f ⁻¹ᵁ W = ⊥ := by
+  have he : (Opens.map f).obj W = ⊥ := by
     ext x
     change (f x ∈ V ∧ f x ∉ Set.range f) ↔ False
     simp
-  have hT := (TopCat.Sheaf.isTerminalOfEqEmpty
-    ((SheafOfModules.toSheaf X.ringCatSheaf).obj M) he)
-  have hz : IsZero (P.presheaf.obj (op W)) :=
-    (IsZero.iff_id_eq_zero _).2 (hT.hom_ext _ _)
-  rw [← P.presheaf.germ_res (homOfLE (inf_le_left : W ≤ V)) y hyW]
-  rw [hz.eq_of_src (P.presheaf.germ W y hyW) 0, comp_zero]
+  have hT := M.isTerminalOfEqEmpty he
+  have hz : IsZero (P.obj (op W)) := (IsZero.iff_id_eq_zero _).2 (hT.hom_ext _ _)
+  rw [← P.germ_res (homOfLE (inf_le_left : W ≤ V)) y hyW]
+  rw [hz.eq_of_src (P.germ W y hyW) 0, comp_zero]
 
-/-- Direct image along an actual closed immersion preserves exact complexes
-in the abelian category of all sheaves of modules. -/
-@[no_expose]
-theorem closedPushforward_preservesHomology (f : X ⟶ Y) [IsClosedImmersion f] :
-    (Scheme.Modules.pushforward f).PreservesHomology := by
-  let U (T : Scheme.{u}) := SheafOfModules.toSheaf.{u} T.ringCatSheaf
-  have h₁ := forgetModuleSheaf_preservesFiniteColimits X
-  have h₂ := forgetModuleSheaf_preservesFiniteColimits Y
-  apply ((Scheme.Modules.pushforward f).exact_tfae.out 1 2).mp
-  intro K hex
-  apply ((K.map (Scheme.Modules.pushforward f)).exact_map_iff_of_faithful (U Y)).mp
+private theorem abClosedPushforward_exact (f : X ⟶ Y) (hf : Topology.IsClosedEmbedding f)
+    (K : ShortComplex (X.Sheaf Ab.{u})) (hex : K.Exact) :
+    (K.map (TopCat.Sheaf.pushforward Ab f)).Exact := by
   apply (TopCat.Sheaf.exact_iff_stalkFunctor_map_exact _).mpr
   intro y
   by_cases h : y ∈ Set.range f
   · obtain ⟨x, rfl⟩ := h
     let α := stalkPushMap f x
-    have each (M : X.Modules) : IsIso (α.app M) :=
+    have each (M : X.Sheaf Ab.{u}) : IsIso (α.app M) :=
       TopCat.Presheaf.stalkPushforward.stalkPushforward_iso_of_isInducing
-        f.isClosedEmbedding.isInducing M.presheaf x
+        hf.isInducing M.obj x
     have : IsIso α := NatTrans.isIso_iff_isIso_app.mpr each
-    let e := asIso α
-    have h' := ((TopCat.Sheaf.exact_iff_stalkFunctor_map_exact (K.map (U X))).mp
-      (hex.map (U X))) x
-    exact ShortComplex.exact_of_iso (K.mapNatIso e.symm) h'
+    exact ShortComplex.exact_of_iso (K.mapNatIso (asIso α).symm)
+      ((TopCat.Sheaf.exact_iff_stalkFunctor_map_exact K).mp hex x)
   · apply ShortComplex.exact_of_isZero_X₂
-    exact outsideStalkZero f K.X₂ h
+    exact outsideStalkZero f hf K.X₂ h
+
+/-- Direct image on all sheaves of modules on a topologically closed
+embedded ringed subspace preserves homology. The sheaf of rings on the
+source need not be the restriction of the target sheaf of rings. -/
+@[no_expose]
+theorem closedPushforward_preservesHomology (f : X ⟶ Y) (hf : Topology.IsClosedEmbedding f)
+    {R : X.Sheaf RingCat.{u}} {S : Y.Sheaf RingCat.{u}}
+    (φ : S ⟶ (TopCat.Sheaf.pushforward RingCat f).obj R) :
+    (SheafOfModules.pushforward.{u} (F := Opens.map f) φ).PreservesHomology := by
+  let U := SheafOfModules.toSheaf.{u} R
+  let V := SheafOfModules.toSheaf.{u} S
+  have h₁ := forgetModuleSheaf_preservesFiniteColimits R
+  have h₂ := forgetModuleSheaf_preservesFiniteColimits S
+  let G := SheafOfModules.pushforward.{u} (F := Opens.map f) φ
+  apply (G.exact_tfae.out 1 2).mp
+  intro K hex
+  apply ((K.map G).exact_map_iff_of_faithful V).mp
+  exact abClosedPushforward_exact f hf (K.map U) (hex.map U)
 
 end TruthMines.Core.Geometry.Hodge.Hochschild.GlobalHKR
