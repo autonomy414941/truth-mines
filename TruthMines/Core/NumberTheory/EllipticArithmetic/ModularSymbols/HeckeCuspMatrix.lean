@@ -134,11 +134,6 @@ theorem ratGL_val (A : Mat2) (hA : A.det ≠ 0) :
   unfold ratGL ratMat
   rfl
 
-/-- The determinant agrees with the integral determinant after scalar extension. -/
-theorem ratGL_det_val (A : Mat2) (hA : A.det ≠ 0) : (ratGL A hA).det.val = (A.det : ℚ) := by
-  rw [val_det_apply, ratGL_val, ← RingHom.map_det]
-  rfl
-
 /-- An integral refactorization gives the same equality in rational GL₂. -/
 theorem ratGL_mul_refactor (A B : Mat2) (ha : A.det ≠ 0) (hb : B.det ≠ 0)
     (g z : SL(2, ℤ)) (h : A * (g : Mat2) = (z : Mat2) * B) :

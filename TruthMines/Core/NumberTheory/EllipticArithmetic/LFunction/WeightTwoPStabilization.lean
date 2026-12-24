@@ -159,12 +159,10 @@ private theorem diagLevel (N p : ℕ) [Fact p.Prime] :
     exact ratGL_mul_refactor _ _ _ _ g c hmat
   let D := (diagMatrix p).map (Rat.castHom ℝ)
   have hR : D * mapGL ℝ g = mapGL ℝ c * D := by
-    have hg' (a : SL(2,ℤ)) : (mapGL ℚ a).map (Rat.castHom ℝ) = mapGL ℝ a := by
-      apply Units.ext
-      ext i j
-      change (((a i j : ℤ) : ℚ) : ℝ) = (a i j : ℝ)
-      norm_cast
-    simpa only [map_mul,hg',D] using congrArg (Matrix.GeneralLinearGroup.map (Rat.castHom ℝ)) hq
+    have hg' (a : SL(2, ℤ)) : (mapGL ℚ a).map (Rat.castHom ℝ) = mapGL ℝ a :=
+      Matrix.SpecialLinearGroup.map_mapGL (S := ℚ) (T := ℝ) a
+    simpa only [map_mul, hg', D] using
+      congrArg (Matrix.GeneralLinearGroup.map (Rat.castHom ℝ)) hq
   rw [rationalLevel, Subgroup.mem_pointwise_smul_iff_inv_smul_mem]
   change (ConjAct.toConjAct D⁻¹)⁻¹ • (mapGL ℝ g) ∈ (Gamma0 N : Subgroup (GL (Fin 2) ℝ))
   rw [← ConjAct.toConjAct_inv,inv_inv,ConjAct.toConjAct_smul]

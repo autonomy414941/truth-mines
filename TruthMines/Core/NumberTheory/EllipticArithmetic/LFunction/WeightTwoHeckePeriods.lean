@@ -3,8 +3,6 @@ module
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.LFunction.WeightTwoComplexPeriods
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.ModularSymbols.UnramifiedHeckeAlgebra
 import TruthMines.Core.NumberTheory.EllipticArithmetic.LFunction.WeightTwoPrimitiveTransport
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
 /-!
@@ -38,13 +36,6 @@ open HeckeMatrix WeightTwoAdditiveTwist
 def heckeMatrixReal (n : ℕ) (hn : 0 < n) (i : UnramifiedHeckeIndex n) : GL (Fin 2) ℝ :=
   (unramifiedHeckeMatrix n hn i).map (Rat.castHom ℝ)
 
-private theorem mapGL_rat_real (γ : SL(2, ℤ)) :
-    (mapGL ℚ γ).map (Rat.castHom ℝ) = mapGL ℝ γ := by
-  apply Units.ext
-  ext i j
-  change (((γ i j : ℤ) : ℚ) : ℝ) = (γ i j : ℝ)
-  norm_cast
-
 private def matrixSlashSum {ι : Type*} [Fintype ι] (N : ℕ) (A : ι → Gq)
     (f : CuspForm (Gamma0 N) 2) : ℍ → ℂ :=
   ∑ i, (f : ℍ → ℂ) ∣[(2 : ℤ)] (A i).map (Rat.castHom ℝ)
@@ -65,7 +56,9 @@ private theorem matrixSlashSum_slash {ι : Type*} [Fintype ι] (N : ℕ) (A : ι
       obtain ⟨z,hz⟩ := hσ i
       have he : (A i).map (Rat.castHom ℝ) * mapGL ℝ a =
           mapGL ℝ z.val * (A (σ i)).map (Rat.castHom ℝ) := by
-        simpa only [map_mul, mapGL_rat_real] using
+        have hg (γ : SL(2, ℤ)) : (mapGL ℚ γ).map (Rat.castHom ℝ) = mapGL ℝ γ :=
+          Matrix.SpecialLinearGroup.map_mapGL (S := ℚ) (T := ℝ) γ
+        simpa only [map_mul, hg] using
           congrArg (Matrix.GeneralLinearGroup.map (Rat.castHom ℝ)) hz
       have hz' : mapGL ℝ z.val ∈ (Gamma0 N : Subgroup (GL (Fin 2) ℝ)) := ⟨z.val,z.property,rfl⟩
       rw [← SlashAction.slash_mul, he, SlashAction.slash_mul, SlashInvariantFormClass.slash_action_eq f _ hz']
@@ -147,18 +140,6 @@ private theorem unramifiedHeckeCusp_rational (n : ℕ) (hn : 0 < n) (i : Unramif
   rw [unramifiedHeckeCusp_val, rationalManinCusp_val, rationalManinCusp_val, OnePoint.map_some]
   simp [heckeAffine, Rat.cast_div, Rat.cast_add, Rat.cast_mul]
 
-private theorem tendsto_mul_nhdsGT_zero {u : ℝ} (hu : 0 < u) :
-    Tendsto (fun t : ℝ ↦ u * t) (𝓝[>] (0 : ℝ)) (𝓝[>] (0 : ℝ)) := by
-  have ht : Tendsto (fun t : ℝ ↦ u * t) (𝓝[>] (0 : ℝ)) (𝓝 0) := by
-    have hcont : Continuous (fun t : ℝ ↦ u * t) := continuous_const.mul continuous_id
-    simpa only [mul_zero] using (hcont.tendsto (0 : ℝ)).mono_left
-      (nhdsWithin_le_nhds : 𝓝[>] (0 : ℝ) ≤ 𝓝 0)
-  change Filter.map (fun t : ℝ ↦ u * t) (𝓝[>] (0 : ℝ)) ≤ 𝓝 0 ⊓ Filter.principal (Set.Ioi 0)
-  refine le_inf ht (le_principal_iff.mpr ?_)
-  change ∀ᶠ t : ℝ in 𝓝[>] (0 : ℝ), 0 < u * t
-  filter_upwards [self_mem_nhdsWithin] with t ht
-  exact mul_pos hu ht
-
 /-- Positive upper-triangular rational matrices carry the normalized
 period at a rational cusp to the period at its affine image. -/
 theorem cuspPeriodValue_translate_upper {Γ : Subgroup (GL (Fin 2) ℝ)} [Γ.IsArithmetic]
@@ -189,7 +170,7 @@ theorem cuspPeriodValue_translate_upper {Γ : Subgroup (GL (Fin 2) ℝ)} [Γ.IsA
     exact div_pos (by exact_mod_cast ha) (by exact_mod_cast hd)
   have hL := tendsto_normalizedPrimitive_at_rational f' r hQ hQi
   have hR := (tendsto_normalizedPrimitive_at_rational f ((a*r+b)/d) hP hPi).comp
-      (tendsto_mul_nhdsGT_zero hs)
+      (tendsto_iff_comap.mpr (comap_mulLeft_nhdsGT_zero hs).ge)
   refine tendsto_nhds_unique hL (hR.congr' ?_)
   filter_upwards [self_mem_nhdsWithin] with t ht
   let z : ℍ := ⟨(r : ℂ) + Complex.I * (t : ℂ), by simpa using (show 0 < t from ht)⟩

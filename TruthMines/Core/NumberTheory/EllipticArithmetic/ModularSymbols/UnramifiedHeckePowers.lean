@@ -289,10 +289,6 @@ theorem unramifiedHeckeRepresentative_det_ne_zero (n : ℕ) (hn : 0 < n) (i : Un
 @[no_expose] def unramifiedHeckeMatrix (n : ℕ) (hn : 0 < n) (i : UnramifiedHeckeIndex n) : Gq :=
   ratGL (unramifiedHeckeRepresentative n i) (unramifiedHeckeRepresentative_det_ne_zero n hn i)
 
-theorem unramifiedHeckeMatrix_det (n : ℕ) (hn : 0 < n) (i : UnramifiedHeckeIndex n) :
-    (unramifiedHeckeMatrix n hn i).det.val = (n : ℚ) := by
-  rw [unramifiedHeckeMatrix,ratGL_det_val,hnfAt_det,Int.cast_natCast]
-
 theorem unramifiedHeckeMatrix_val (n : ℕ) (hn : 0 < n) (i : UnramifiedHeckeIndex n) :
     (unramifiedHeckeMatrix n hn i).val =
       (Int.castRingHom ℚ).mapMatrix (unramifiedHeckeRepresentative n i) := by
@@ -371,7 +367,7 @@ theorem weightTwoHecke_apply_mk (N n : ℕ) (hn : 0 < n) (hcop : Nat.Coprime N n
 
 /-- Action of a normalized determinant-n representative on actual cusps. -/
 @[no_expose] def unramifiedHeckeCusp (n : ℕ) (hn : 0 < n) (i : UnramifiedHeckeIndex n) (x : ManinCusps) :
-    ManinCusps := rationalCuspTranslate (ratGL (unramifiedHeckeRepresentative n i) (unramifiedHeckeRepresentative_det_ne_zero n hn i)) x
+    ManinCusps := rationalCuspTranslate (unramifiedHeckeMatrix n hn i) x
 
 /-- On individual cusp points the existing right level action permutes the
 Hecke representatives, with a left level change at each representative. -/
@@ -402,7 +398,7 @@ theorem unramifiedHeckeCusp_val (n : ℕ) (hn : 0 < n) (i : UnramifiedHeckeIndex
   have hd : i.1.val ∣ n := (Nat.mem_divisors.mp i.1.property).1
   have hdn : i.1.val ≠ 0 := fun he => hn.ne' (by simpa [he] using hd)
   have hdz : (i.1.val : ℤ) ≠ 0 := by exact_mod_cast hdn
-  simpa only [unramifiedHeckeCusp, unramifiedHeckeRepresentative, upperInt, Int.cast_natCast] using
+  simpa only [unramifiedHeckeCusp, unramifiedHeckeMatrix, unramifiedHeckeRepresentative, upperInt, Int.cast_natCast] using
     upperCusp_val (n / i.1.val : ℕ) i.2.val i.1.val hdz
       (unramifiedHeckeRepresentative_det_ne_zero n hn i) x
 
