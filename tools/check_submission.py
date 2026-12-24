@@ -164,15 +164,6 @@ CORE_SUBJECT_DIRS: frozenset[str] = frozenset(
     }
 )
 
-# Open transition PRs (#999, #1368, #1375) that predated the `TruthMines/Results/<Pkg>/` split.
-LEGACY_TRANSITION_RESULT_PACKAGES: frozenset[str] = frozenset(
-    {
-        "RotatingDegenerateHawkingRigidity",
-        "FanoThreefold43Manin",
-        "CycleColoring",
-    }
-)
-
 _NON_NEWLINE_RE = re.compile(r"[^\n]")
 _LEAN_CODE_TOKEN_RE = re.compile(r'--|/-|r#*"|"|\'')
 _LEAN_BLOCK_TOKEN_RE = re.compile(r"/-|-/")
@@ -201,6 +192,7 @@ class ResolvedTargets:
     target_labels: tuple[str, ...]
     added_lean_files: frozenset[Path] = frozenset()
     diff_base: str | None = None
+    deleted_paths: frozenset[str] = frozenset()
     deleted_lean_paths: frozenset[str] = frozenset()
 
 
@@ -1368,7 +1360,7 @@ def check_lean_static(
                 top_pkg = parts[1][: -len(".lean")]
             elif len(parts) >= 3 and parts[1] not in {"Core", "Results"}:
                 top_pkg = parts[1]
-            if top_pkg is not None and top_pkg not in LEGACY_TRANSITION_RESULT_PACKAGES:
+            if top_pkg is not None:
                 if top_pkg not in top_pkg_existed_cache:
                     top_pkg_existed_cache[top_pkg] = _git_base_has_lean_files(
                         root,
@@ -1780,7 +1772,7 @@ def _git_added_files(root: Path, diff_base: str) -> set[Path]:
     return paths
 
 
-def _git_deleted_lean_paths(root: Path, diff_base: str) -> frozenset[str]:
+def _git_deleted_paths(root: Path, diff_base: str) -> frozenset[str]:
     diff_proc = subprocess.run(
         ["git", "-C", str(root), "diff", "--no-renames", "--name-only", "--diff-filter=D", diff_base],
         capture_output=True,
@@ -1793,7 +1785,7 @@ def _git_deleted_lean_paths(root: Path, diff_base: str) -> frozenset[str]:
     return frozenset(
         line.strip()
         for line in diff_proc.stdout.splitlines()
-        if line.strip().endswith(".lean")
+        if line.strip()
     )
 
 
@@ -1833,6 +1825,7 @@ def resolve_targets(
     resolved_root = root.resolve()
     files: set[Path] = set()
     added_files: set[Path] = set()
+    deleted_paths: frozenset[str] = frozenset()
     deleted_lean_paths: frozenset[str] = frozenset()
     labels: list[str] = []
 
@@ -1841,7 +1834,8 @@ def resolve_targets(
         for changed in _git_changed_files(resolved_root, diff_base):
             files.add(changed)
         added_files.update(_git_added_files(resolved_root, diff_base))
-        deleted_lean_paths = _git_deleted_lean_paths(resolved_root, diff_base)
+        deleted_paths = _git_deleted_paths(resolved_root, diff_base)
+        deleted_lean_paths = frozenset(p for p in deleted_paths if p.endswith(".lean"))
 
     for raw_target in targets:
         raw_path = Path(raw_target)
@@ -1864,6 +1858,7 @@ def resolve_targets(
         target_labels=tuple(dict.fromkeys(labels)),
         added_lean_files=added_lean_files,
         diff_base=diff_base,
+        deleted_paths=deleted_paths,
         deleted_lean_paths=deleted_lean_paths,
     )
 
@@ -2004,7 +1999,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"Error: {exc}", file=sys.stderr)
         return 2
 
-    if not resolved.files and not resolved.lean_files and not resolved.deleted_lean_paths:
+    if (
+        not resolved.files
+        and not resolved.lean_files
+        and not resolved.deleted_paths
+        and not resolved.deleted_lean_paths
+    ):
         print("Error: no targets resolved to check.", file=sys.stderr)
         return 2
 

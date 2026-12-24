@@ -877,7 +877,7 @@ class GitDiffAndCliTest(unittest.TestCase):
         code, out, err = run_cli(["--root", str(self.root), "--diff", "HEAD", "--json"])
         self.assertEqual(code, 0, err or out)
 
-    def test_top_level_package_block_grandfathering_and_module_ratchet(self) -> None:
+    def test_top_level_package_block_and_module_ratchet(self) -> None:
         self._write_file("TruthMines/OldPkg/Basic.lean", "theorem old_thm : True := trivial\n")
         self._write_file("TruthMines/OldPkg/Modern.lean", "module\npublic theorem mod_thm : True := trivial\n")
         self._write_file(
@@ -891,22 +891,29 @@ class GitDiffAndCliTest(unittest.TestCase):
         )
         self._git_commit("Base packages")
 
-        # 1. Existing legacy package can add new files; brand-new top-level package is blocked; grandfathered ones pass.
+        # 1. Existing legacy package can add new files; any brand-new top-level package is blocked.
         extra_old = self._write_file("TruthMines/OldPkg/Extra.lean", "theorem e : True := trivial\n")
-        gf = self._write_file("TruthMines/CycleColoring/Main.lean", "theorem g : True := trivial\n")
         code, out, err = run_cli(["--root", str(self.root), "--diff", "HEAD", "--json"])
         self.assertEqual(code, 0, err or out)
         extra_old.unlink()
-        gf.unlink()
 
         brand_new = self._write_file("TruthMines/BrandNew/Main.lean", "theorem bn : True := trivial\n")
         brand_new_file = self._write_file("TruthMines/BrandNewSingle.lean", "theorem bns : True := trivial\n")
+        former_transition = self._write_file("TruthMines/CycleColoring/Main.lean", "theorem g : True := trivial\n")
         code, out, _ = run_cli(["--root", str(self.root), "--diff", "HEAD", "--json"])
         self.assertEqual(code, 1)
         paths_blocked = {f["path"] for f in json.loads(out)["findings"] if "New top-level package" in f["message"]}
-        self.assertEqual(paths_blocked, {"TruthMines/BrandNew/Main.lean", "TruthMines/BrandNewSingle.lean"})
+        self.assertEqual(
+            paths_blocked,
+            {
+                "TruthMines/BrandNew/Main.lean",
+                "TruthMines/BrandNewSingle.lean",
+                "TruthMines/CycleColoring/Main.lean",
+            },
+        )
         brand_new.unlink()
         brand_new_file.unlink()
+        former_transition.unlink()
 
         # 2. Proof-side module ratchet under Results/<Pkg>/:
         #    (a) Omitting module with no legacy non-module dep -> ERROR.
@@ -971,6 +978,51 @@ class GitDiffAndCliTest(unittest.TestCase):
         )
         # And R1/Solution.lean must NOT emit a conflicting ratchet warning alongside the anti-regression error.
         self.assertEqual(payload["warning_count"], 0)
+
+    def test_diff_deletion_only_and_empty_diff_handling(self) -> None:
+        doc = self._write_file("docs/obsolete.md", "# Obsolete\n")
+        stmt = self._write_file(
+            "TruthMines/Results/R1/Statement.lean",
+            "module\n@[expose] public section\nnamespace TruthMines.Results.R1\ndef Claim.c : Prop := True\nend TruthMines.Results.R1\n",
+        )
+        sol = self._write_file(
+            "TruthMines/Results/R1/Solution.lean",
+            "module\npublic import TruthMines.Results.R1.Statement\nnamespace TruthMines.Results.R1\n"
+            "public theorem c : Claim.c := trivial\nend TruthMines.Results.R1\n",
+        )
+        self._git_commit("Initial files for deletion tests")
+
+        # 1. Truly empty diff -> exit code 2.
+        code, _, err = run_cli(["--root", str(self.root), "--diff", "HEAD", "--json"])
+        self.assertEqual(code, 2)
+        self.assertIn("no targets resolved", err)
+
+        # 2. Deleting only a tracked non-Lean file -> passes cleanly (exit code 0).
+        doc.unlink()
+        code, out, err = run_cli(["--root", str(self.root), "--diff", "HEAD", "--json"])
+        self.assertEqual(code, 0, err or out)
+        payload = json.loads(out)
+        self.assertTrue(payload["passed"])
+        self.assertEqual(payload["error_count"], 0)
+        self._write_file("docs/obsolete.md", "# Obsolete\n")
+
+        # 3. Deleting only Results/R1/Statement.lean while Solution.lean remains -> exit code 1.
+        stmt.unlink()
+        code, out, _ = run_cli(["--root", str(self.root), "--diff", "HEAD", "--json"])
+        self.assertEqual(code, 1)
+        payload = json.loads(out)
+        self.assertTrue(
+            any("Statement.lean" in f["message"] for f in payload["findings"] if f["severity"] == "error"),
+            payload,
+        )
+
+        # 4. Deleting both Statement.lean and Solution.lean (entire package removed) -> exit code 0.
+        sol.unlink()
+        code, out, err = run_cli(["--root", str(self.root), "--diff", "HEAD", "--json"])
+        self.assertEqual(code, 0, err or out)
+        payload = json.loads(out)
+        self.assertTrue(payload["passed"])
+        self.assertEqual(payload["error_count"], 0)
 
 
 if __name__ == "__main__":
