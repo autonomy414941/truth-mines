@@ -121,7 +121,9 @@ private theorem exists_continuation_of_partialSums (f : ℕ → ℂ) (c : ℂ) (
     (hsum : ∀ s : ℂ, 1 < s.re → LSeriesSummable f s) :
     ∃ H : ℂ → ℂ, DifferentiableOn ℂ H {s | 0 < s.re} ∧
       (∀ s : ℂ, 0 < s.re → ‖H s‖ ≤ (B + 1) / s.re) ∧
-      ∀ s : ℂ, 1 < s.re → LSeries f s = c * s / (s - 1) + s * H s := by
+      (∀ s : ℂ, 1 < s.re → LSeries f s = c * s / (s - 1) + s * H s) ∧
+      ∀ s : ℂ, H s = ∫ t : ℝ in Ioi 1,
+        (t : ℂ)^(-s-1) * ((∑ k ∈ Finset.Icc 1 ⌊t⌋₊, f k)-c*t) := by
   let g : ℝ → ℂ := (Ioi (1 : ℝ)).indicator fun t => ∑ k ∈ Finset.Icc 1 ⌊t⌋₊, f k - c * t
   have hgB (t : ℝ) : ‖g t‖ ≤ B + 1 := by
     by_cases ht : t ∈ Ioi (1 : ℝ)
@@ -164,7 +166,7 @@ private theorem exists_continuation_of_partialSums (f : ℕ → ℂ) (c : ℂ) (
   have hH (s : ℂ) : mellin g (-s) = ∫ t : ℝ in Ioi 1,
       (t : ℂ) ^ (-s - 1) * (∑ k ∈ Finset.Icc 1 ⌊t⌋₊, f k - c * t) := by
     rw [mellin, hind, setIntegral_indicator measurableSet_Ioi, hsub]
-  refine ⟨fun s => mellin g (-s), fun s hs => ?_, fun s hs => ?_, fun s hs => ?_⟩
+  refine ⟨fun s => mellin g (-s), fun s hs => ?_, fun s hs => ?_, fun s hs => ?_, hH⟩
   · have h := mellin_differentiableAt_of_isBigO_rpow (s := -s) (b := -s.re - 1) hgl hgtop
       (by simpa using hs) (hgbot _) (by simp)
     exact (h.comp s differentiableAt_id.neg).differentiableWithinAt
@@ -226,6 +228,95 @@ private theorem exists_continuation_of_partialSums (f : ℕ → ℂ) (c : ℂ) (
     field_simp
     ring
 
+private theorem nonprincipal_eqOn_continuation {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N)
+    (hχ : χ ≠ 1) {H : ℂ → ℂ} (hHd : DifferentiableOn ℂ H {s | 0 < s.re})
+    (hHs : ∀ s : ℂ, 1 < s.re → LSeries (fun n => χ n) s = s * H s) :
+    EqOn (LFunction χ) (fun s => s*H s) {s | 0 < s.re} := by
+  let U : Set ℂ := {s | 0 < s.re}
+  have hU : IsOpen U := isOpen_lt continuous_const continuous_re
+  have hUc : IsPreconnected U := (convex_halfSpace_re_gt _).isPreconnected
+  have h2 : (2:ℂ) ∈ U := by norm_num [U]
+  have hL := (differentiable_LFunction hχ).differentiableOn.analyticOnNhd hU
+  have hHa := hHd.analyticOnNhd hU
+  refine hL.eqOn_of_preconnected_of_eventuallyEq (analyticOnNhd_id.mul hHa) hUc h2 ?_
+  filter_upwards [(isOpen_lt continuous_const continuous_re).mem_nhds
+    (show (1:ℝ) < (2:ℂ).re by norm_num)] with z hz
+  rw [LFunction_eq_LSeries χ hz,hHs z hz]
+
+/-- The same partial-summation continuation used for the polynomial growth estimate,
+made explicit for a nonprincipal character. Its periodic mean is zero. -/
+theorem nonprincipal_LFunction_eq_partialSum_integral {N : ℕ} [NeZero N]
+    (χ : DirichletCharacter ℂ N) (hχ : χ ≠ 1) {s : ℂ} (hs : 0 < s.re) :
+    LFunction χ s = s * ∫ t : ℝ in Ioi 1,
+      (t:ℂ)^(-s-1) * (∑ k ∈ Finset.Icc 1 ⌊t⌋₊, χ k) := by
+  have hf (m : ℕ) : ‖∑ k ∈ Finset.Icc 1 m, χ k - (0:ℂ)*m‖ ≤ 2*N := by
+    simpa [χ.sum_eq_zero_of_ne_one hχ] using norm_sum_sub_mean_le χ χ.norm_le_one m
+  obtain ⟨H,hHd,_,hHs,hHi⟩ := exists_continuation_of_partialSums (fun n => χ n) 0 (2*N)
+    (by positivity) hf (by simp) (fun z hz => LSeriesSummable_of_one_lt_re χ hz)
+  have he : ∀ z : ℂ, 1 < z.re → LSeries (fun n => χ n) z = z*H z := by
+    intro z hz
+    simpa using hHs z hz
+  rw [nonprincipal_eqOn_continuation χ hχ hHd he hs]
+  change s*H s = _
+  rw [hHi s]
+  simp
+
+/-- Small-power growth near the line `Re s = 1` for nonprincipal characters.
+Interpolate the two elementary bounds for periodic partial sums, avoiding any
+ERH or zero-free hypothesis. This is the growth input for the classical Siegel
+argument and its derivative estimate. -/
+theorem norm_LFunction_nonprincipal_small_power {N : ℕ} [NeZero N]
+    (χ : DirichletCharacter ℂ N) (hχ : χ ≠ 1) {η : ℝ}
+    (hη : 0 < η) (hη1 : η ≤ 1) {s : ℂ} (hs : 1-η/2 ≤ s.re) :
+    ‖LFunction χ s‖ ≤ ‖s‖*(2/η)*(2*(N:ℝ))^η := by
+  let T : ℝ := 2*(N:ℝ)
+  have hN : (0:ℝ) < N := by exact_mod_cast NeZero.pos N
+  have hT : 0 < T := by dsimp [T]; positivity
+  have hσ : 0 < s.re := by linarith
+  have hden : 0 < s.re+η-1 := by linarith
+  have hExp : -s.re-η < -1 := by linarith
+  have hf (t : ℝ) (ht : 1 < t) :
+      ‖∑ k ∈ Finset.Icc 1 ⌊t⌋₊, χ k‖ ≤ T^η*t^(1-η) := by
+    let S := ∑ k ∈ Finset.Icc 1 ⌊t⌋₊, χ k
+    have ht0 : 0 < t := by linarith
+    have hST : ‖S‖ ≤ T := by
+      simpa [S,T,χ.sum_eq_zero_of_ne_one hχ] using norm_sum_sub_mean_le χ χ.norm_le_one ⌊t⌋₊
+    have hSt : ‖S‖ ≤ t := by
+      dsimp [S]
+      calc _ ≤ (⌊t⌋₊ : ℝ) := (norm_sum_le_of_le (Finset.Icc 1 ⌊t⌋₊) (fun k _ => χ.norm_le_one k)).trans (by simp)
+        _ ≤ _ := Nat.floor_le ht0.le
+    change ‖S‖ ≤ _
+    by_cases h : t ≤ T
+    · calc ‖S‖ ≤ t := hSt
+        _ = t^η*t^(1-η) := by
+          rw [← Real.rpow_add ht0,show η+(1-η)=1 by ring,Real.rpow_one]
+        _ ≤ _ := mul_le_mul_of_nonneg_right (Real.rpow_le_rpow ht0.le h hη.le) (by positivity)
+    · calc ‖S‖ ≤ T := hST
+        _ = T^η*T^(1-η) := by
+          rw [← Real.rpow_add hT,show η+(1-η)=1 by ring,Real.rpow_one]
+        _ ≤ _ := mul_le_mul_of_nonneg_left
+          (Real.rpow_le_rpow hT.le (le_of_not_ge h) (sub_nonneg.mpr hη1)) (by positivity)
+  have hI : IntegrableOn (fun t : ℝ => T^η*t^(-s.re-η)) (Ioi 1) :=
+    (integrableOn_Ioi_rpow_of_lt hExp one_pos).const_mul _
+  have hval : ∫ t : ℝ in Ioi 1, T^η*t^(-s.re-η) = T^η/(s.re+η-1) := by
+    rw [integral_const_mul,integral_Ioi_rpow_of_lt hExp one_pos]
+    simp only [Real.one_rpow]
+    field_simp [hden.ne',show -s.re-η+1 ≠ 0 by linarith]; ring
+  have hnorm : ‖∫ t : ℝ in Ioi 1, (t:ℂ)^(-s-1)*(∑ k ∈ Finset.Icc 1 ⌊t⌋₊, χ k)‖ ≤
+      T^η/(s.re+η-1) := by
+    rw [← hval]
+    refine norm_integral_le_of_norm_le hI ?_
+    filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
+    have ht0 : (0:ℝ) < t := by linarith [mem_Ioi.mp ht]
+    rw [norm_mul,Complex.norm_cpow_eq_rpow_re_of_pos ht0,sub_re,neg_re,one_re]
+    calc _ ≤ t^(-s.re-1)*(T^η*t^(1-η)) := mul_le_mul_of_nonneg_left (hf t ht) (by positivity)
+      _ = T^η*(t^(-s.re-1)*t^(1-η)) := by ring
+      _ = T^η*t^(-s.re-η) := by rw [← Real.rpow_add ht0,show -s.re-1+(1-η) = -s.re-η by ring]
+  rw [nonprincipal_LFunction_eq_partialSum_integral χ hχ hσ,norm_mul]
+  calc _ ≤ ‖s‖*(T^η/(s.re+η-1)) := mul_le_mul_of_nonneg_left hnorm (norm_nonneg s)
+    _ ≤ ‖s‖*(T^η/(η/2)) := by gcongr; linarith
+    _ = _ := by dsimp [T]; field_simp [hη.ne']
+
 /-- A uniform polynomial bound for the entire, pole-removed character function on any
 closed right half-plane `Re s ≥ ε > 0`. One can take `A = (2N+1)/ε` when this is at least one. -/
 theorem norm_poleFreeLFunction_le_of_re {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N)
@@ -237,7 +328,7 @@ theorem norm_poleFreeLFunction_le_of_re {N : ℕ} [NeZero N] (χ : DirichletChar
     simp only [c]
     rw [norm_div, Complex.norm_natCast, div_le_one (by linarith)]
     exact (norm_sum_le_of_le _ fun a _ => χ.norm_le_one a).trans (by simp)
-  obtain ⟨H, hHd, hHb, hHs⟩ := exists_continuation_of_partialSums (fun n => χ n) c (2 * N)
+  obtain ⟨H, hHd, hHb, hHs, _⟩ := exists_continuation_of_partialSums (fun n => χ n) c (2 * N)
     (by positivity) (norm_sum_sub_mean_le χ χ.norm_le_one) hc
     fun s hs => LSeriesSummable_of_one_lt_re χ hs
   let U : Set ℂ := {s | 0 < s.re}
@@ -274,12 +365,10 @@ theorem norm_poleFreeLFunction_le_of_re {N : ℕ} [NeZero N] (χ : DirichletChar
       _ ≤ 1 * ‖s‖ + (‖s‖ + 1) * (‖s‖ * (A)) := by gcongr
       _ ≤ A * (‖s‖ + 1) ^ 2 := by nlinarith [mul_nonneg hns hns]
   · have hc0 : c = 0 := by simp only [c]; rw [χ.sum_eq_zero_of_ne_one hχ, zero_div]
-    have heq : EqOn (poleFreeLFunction χ) (fun z => z * H z) U := by
-      refine hL.eqOn_of_preconnected_of_eventuallyEq (analyticOnNhd_id.mul hHa) hUc h2 ?_
-      filter_upwards [hev] with z hz
-      rw [poleFreeLFunction, ite_eq_right hχ, LFunction_eq_LSeries χ hz, hHs z hz, hc0]
-      simp
-    rw [heq hsU, norm_mul]
+    have he : ∀ z : ℂ, 1 < z.re → LSeries (fun n => χ n) z = z*H z := by
+      intro z hz
+      simpa [hc0] using hHs z hz
+    rw [poleFreeLFunction,ite_eq_right hχ,nonprincipal_eqOn_continuation χ hχ hHd he hs,norm_mul]
     calc ‖s‖ * ‖H s‖ ≤ ‖s‖ * (A) := by gcongr
       _ ≤ A * (‖s‖ + 1) ^ 2 := by nlinarith [mul_nonneg hns hns]
 
