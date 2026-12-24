@@ -73,6 +73,33 @@ theorem realize_boundary_gram {B : Type*} (v : B → I → H) (K : B → B → �
       (𝓝 (inner ℂ (V x) (V y))) := ((hV x).comp tendsto_fst).inner ((hV y).comp tendsto_snd)
   exact tendsto_nhds_unique h (hK x y)
 
+/-- Joint continuity of the genuine mixed Gram implies strong
+continuity on the same Hilbert space, also on a restricted domain. -/
+theorem continuousOn_of_mixed_gram {X : Type*} [TopologicalSpace X]
+    {S : Set X} (v : X → H) (K : X × X → ℂ)
+    (hK : ContinuousOn K (S ×ˢ S))
+    (hG : ∀ x y, x ∈ S → y ∈ S → inner ℂ (v x) (v y) = K (x,y)) :
+    ContinuousOn v S := by
+  intro x hx
+  let l : Filter X := 𝓝[S] x
+  haveI : l.NeBot := mem_closure_iff_nhdsWithin_neBot.mp (subset_closure hx)
+  have hKT : Tendsto K (l ×ˢ l) (𝓝 (K (x,x))) := by
+    rw [←nhdsWithin_prod_eq]
+    exact hK _ ⟨hx,hx⟩
+  have hEq : K =ᶠ[l ×ˢ l] (fun w => inner ℂ (v w.1) (v w.2)) := by
+    filter_upwards [tendsto_fst.eventually_mem (self_mem_nhdsWithin : S ∈ l),
+      tendsto_snd.eventually_mem (self_mem_nhdsWithin : S ∈ l)] with w wp wq
+    exact (hG w.1 w.2 wp wq).symm
+  obtain ⟨y,hy⟩ := has_norm_limit_of_double_gram v (K (x,x)) (hKT.congr' hEq)
+  have hY : Tendsto v (pure x) (𝓝 y) := hy.mono_left (pure_le_nhdsWithin hx)
+  have hX : Tendsto v (pure x) (𝓝 (v x)) := by
+    change Filter.map v (pure x) ≤ _
+    rw [Filter.map_pure]
+    exact (show (pure : H → Filter H) ≤ 𝓝 from pure_le_nhds) (v x)
+  change Tendsto v l (𝓝 (v x))
+  rw [←tendsto_nhds_unique hY hX]
+  exact hy
+
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.BoundaryGram
 namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.PointGramGeometry
 
