@@ -98,22 +98,4 @@ theorem coefficientTrace_freeChart (t : P ⟶ P) (U : Cᵒᵖ)
   rw [coefficientTrace_projectiveChart, LinearMap.trace_eq_contract']
   rfl
 
-omit [∀ U, Module.Finite (R.obj U) (P.obj U)] [∀ U, Module.Projective (R.obj U) (P.obj U)] in
-/-- The trace contraction commutes with all morphisms of value
-presheaves; this allows its application to complexes of values. -/
-theorem coefficientContraction_naturality {N N' : PresheafOfModulesOfCommRing.{u} R}
-    (t : N ⟶ N') :
-    (dualPresheaf P h ◁ (t ▷ P)) ≫ coefficientContraction P h N' =
-      coefficientContraction P h N ≫ t := by
-  apply PresheafOfModules.hom_ext
-  intro U
-  apply ModuleCat.MonoidalCategory.tensor_ext
-  intro φ z
-  induction z using TensorProduct.inductionOn with
-  | add x y hx hy => simp only [TensorProduct.tmul_add, map_add, hx, hy]
-  | tmul n p =>
-    change (show Module.Dual (R.obj U) (P.obj U) from φ) p • t.app U n =
-      t.app U ((show Module.Dual (R.obj U) (P.obj U) from φ) p • n)
-    exact ((t.app U).hom.map_smul _ _).symm
-
 end TruthMines.Core.Geometry.Hodge.Hochschild.KernelAction

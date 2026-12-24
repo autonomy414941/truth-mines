@@ -31,9 +31,6 @@ def coefficientHKRChain :
   coefficientBarToHochschild f M ≫ ((tensorRight M).mapHomologicalComplex (.down ℕ)).map
     ((siteScalarBarChainIso f).hom ≫ siteSignedComparison f)
 
-theorem coefficientHKRChain_f (n : ℕ) :
-    (coefficientHKRChain f M).f n = coefficientHKRComponent f M n := rfl
-
 /-- Independent closedness uses only the chain map and the zero
 differential on forms. No identification with powers of jets is used. -/
 theorem coefficientHKRComponent_closed (P : ProjectiveResolution M)
@@ -105,30 +102,6 @@ def componentTrace (n : ℕ) :
     (fun x y => by
       simp only [sheafifyCoefficientComponent, ordinaryBundleTraceToCohomology, bundleExtTrace,
         Ext.mapExactFunctor_add, Ext.comp_add, Ext.add_comp, map_add])
-
-/-- The trace of the native exterior jet powers agrees, with the explicit
-chain-to-cochain sign, with the trace of the independent Hochschild
-characteristic component. Both sides are elements of ordinary
-`Hⁿ(X,Ωⁿ)`; the bundle need only be finite projective on the affine
-basis and need not be globally free. -/
-theorem bundleJetTrace_eq_signedHochschildTrace (n : ℕ)
-    (A : ProjectiveResolution (bundleSections P)) (c : A.complex ⟶ coefficientBarComplex f (bundleSections P))
-    (hc : Homotopy (c ≫ coefficientBarToSingle f (bundleSections P)) A.π) :
-    componentTrace f P hP n (coefficientNormalizedPower f (bundleSections P) n) =
-      (jetSign n : ℤ) • componentTrace f P hP n (coefficientHKRClass f (bundleSections P) A c n) := by
-  rw [jetPower_eq_signedHKR f _ A c hc, map_zsmul]
-
-/-- On every chart bundle there is a single unconditional choice of
-comparison for all degrees. No arbitrary decomposition into globally
-free summands and no projective resolution in sheaves is involved. -/
-theorem exists_bundleHodgeTraceComparison :
-    ∃ (A : ProjectiveResolution (bundleSections P)) (c : A.complex ⟶ coefficientBarComplex f (bundleSections P)),
-      QuasiIso c ∧ ∀ n, componentTrace f P hP n (coefficientNormalizedPower f (bundleSections P) n) =
-        (jetSign n : ℤ) • componentTrace f P hP n (coefficientHKRClass f (bundleSections P) A c n) := by
-  have := modulePresheaf_enoughProjectives (siteRings X ⋙ forget₂ CommRingCat RingCat)
-  let A := ProjectiveResolution.of (bundleSections P)
-  obtain ⟨c, hq, ⟨hc⟩⟩ := exists_coefficientComparison f (bundleSections P) A
-  exact ⟨A, c, hq, fun n => bundleJetTrace_eq_signedHochschildTrace f P hP n A c hc⟩
 
 end Bundles
 end TruthMines.Core.Geometry.Hodge.Hochschild.KernelAction

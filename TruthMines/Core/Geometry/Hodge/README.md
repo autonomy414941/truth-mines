@@ -892,6 +892,37 @@ The previously constructed geometric HKR map takes the result in degree
 contribute the sign `(-1)^(n+1)` at each successor. This is equality of
 global derived morphisms, not a chartwise comparison of Ext classes. It is
 a degreewise formula, not an assembled map into a direct sum. Comparing
-the Hochschild Chern character of a perfect complex still needs its kernel
-action and trace; no Chern character, Todd-corrected product or Hodge
-conjecture is claimed here.
+the Hochschild Chern character of arbitrary perfect complexes still needs a derived trace, not merely the universal diagonal formula. The next section treats ordinary vector bundles.
+
+
+### The scheme Hochschild character of a vector bundle
+
+[SchemeAtiyahCharacter](HKR/SchemeAtiyahCharacter.lean) gives the
+vector-bundle case of [Buchweitz–Flenner, §§5.1 and 6.2](https://arxiv.org/abs/math/0606730).
+For a smooth scheme over an affine characteristic-zero field base, let
+the coefficient be a Cartesian module sheaf that is finite projective on
+every affine chart. It need not be globally free. In each degree
+`schemeBundleCharacter_eq_expAtiyah` computes the Hochschild
+character in ordinary sheaf cohomology as the trace of
+`(-1)^n At(P)^n / n!`, with the ordered tensor factors sent to exterior
+forms. The new cotangent factor is placed on the left, with the
+output-minus-coefficient convention for the conormal differential.
+
+The Hochschild side starts with a diagonal adjunction-unit bar roof in
+the derived category of all scheme module sheaves. It is defined without
+inverting HKR or consulting a jet class.
+[`geometricCharacteristic_comparison`](HKR/GeometricBundleCharacter.lean)
+identifies that entire arrow with the sheafified basis roof before taking
+a component. The Atiyah side composes tensor translates of the given
+bundle's own first principal-parts extension. A negative Yoneda boundary
+square changes the successive jets of different tensor coefficients into
+these genuine powers: its sign is `(-1)^(n choose 2)`, distinct from the
+chain-to-cochain normalization `(-1)^(n*(n+1)/2)`. Their product is
+`(-1)^n`; the factorial occurs only in the exterior projection.
+[`bundleExtTrace_mk₀` and `bundleExtTrace_identity_rank`](HKR/BundleTraceNormalization.lean)
+identify the degree-zero duality trace with ordinary contraction and, for
+the identity on a free chart, with the rank.
+
+This is a degreewise bundle theorem. It does not assert a simultaneous
+direct-sum formula, a trace for all locally perfect complexes, the
+Serre-adjoint Mukai-pairing characterization, or the Hodge conjecture.

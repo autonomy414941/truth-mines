@@ -85,11 +85,4 @@ def rightBarAugmentedIso : rightRestrictedAugmented A ≅ rightUnderModuleAugmen
   Comma.isoMk (NatIso.ofComponents (rightBarLevelIso A) (fun _ => by ext x; rfl))
     (rightBarPointIso A) (by ext J x; rfl)
 
-/-- Any ordinary module, including a nonflat module, can be tensored
-into this right-linear extra degeneracy. No false envelope-linear
-splitting of the underlying jet or bar is introduced. -/
-def rightCoefficientBarContraction (M : ModuleCat.{u} A) :=
-  (((SimplicialObject.Augmented.ExtraDegeneracy.ofIso (rightBarAugmentedIso A).symm
-    ((rightUnderExtra A).map (underModuleFunctor A))).map (MonoidalCategory.tensorRight M))).homotopyEquiv
-
 end TruthMines.Core.Geometry.Hodge.Hochschild.KernelAction
