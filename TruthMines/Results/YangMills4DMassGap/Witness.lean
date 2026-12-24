@@ -5,6 +5,7 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 public import Mathlib.Topology.Algebra.OpenSubgroup
 public import TruthMines.Core.Geometry.QuaternionRotation
 public import TruthMines.Core.MeasureTheory.GaugeTheory.BalancedTubeBlockSpin
+public import TruthMines.Core.MeasureTheory.GaugeTheory.TimeReflectionAction
 public import TruthMines.Results.YangMills4DMassGap.Statement
 
 /-!
@@ -12,9 +13,16 @@ public import TruthMines.Results.YangMills4DMassGap.Statement
 
 Machine-checked sanity and bridge theorems (`0 sorry`) accompanying
 `TruthMines.Results.YangMills4DMassGap.Statement`:
-* `wilsonActionG_sun_eq`, `wilsonMeasureG_sun_eq`, `oneLoopSlopeSUN_two_eq`, `latticeSchwinger_apply`:
-  definitional agreement with `Core` on `SUN N`, exact `SU(2)` 1-loop slope `11 / (3 π²)`, and
-  public integral evaluation of `latticeSchwinger`.
+* `wilsonActionG_sun_eq`, `wilsonMeasureG_sun_eq`, `siteReflectConfigG_sun_eq`,
+  `periodicLift_siteReflectConfig`, `oneLoopSlopeSUN_two_eq`, `latticeSchwinger_apply`:
+  definitional agreement with `Core` on `SUN N`, intertwining of `siteReflectConfig` with
+  `reflection` under `periodicLift`, exact `SU(2)` 1-loop slope `11 / (3 π²)`, and public integral
+  evaluation of `latticeSchwinger`.
+* `isTimeReflectionClosed_of_singleShift`, `plaquettePlaneRaw_reflection`,
+  `isTimeReflectionClosed_curvatureWitnessObs`, and `not_isTimeReflectionClosed_oppositeParityMix`:
+  positive satisfiability witnesses of `IsTimeReflectionClosed` across all 6 spacetime curvature
+  planes and the 6-plaquette scalar `plaquetteScalarRaw` channel, alongside constructive exclusion
+  of unclosed `0^{++} + Z_k · 0^{-+}` opposite-parity mixtures (`Theorem W8-125(a,b)`).
 * `wilson4D_continuum_os_mass_gap` & `wilson4D_continuum_os_mass_gap_of_wrapAround`: bridges uniform
   half-torus (`2 * n ≤ L_k(0)`) or periodic wrap-around exponential decay of `latticePolyConnected`
   under `periodicWilsonLaw` across any dense test-polynomial family (e.g. non-coincident positive-time
@@ -422,5 +430,242 @@ theorem elementaryGaussianWick_not_NotWickGaussianOffDiagonal (F : Schwinger.Fam
   rintro (⟨f, _, hne⟩ | ⟨f, _, hne⟩)
   · apply hne; unfold ursell3; simp only [h1, h2, h3]; ring
   · apply hne; unfold ursell4 ursell3 ursell2; simp only [h1, h2, h3, h4]; ring
+
+/-! ## 3. `siteReflectConfig` Intertwining, Curvature `IsTimeReflectionClosed` Witnesses & Opposite-Parity Exclusion -/
+
+def siteReflectConfigG {G : Type} [Inv G] {L : Fin 4 → ℕ} (U : Link4D L → G) : Link4D L → G :=
+  fun e => if e.2 = 0 then (U (reflectPartnerLink e))⁻¹ else U (reflectPartnerLink e)
+
+theorem siteReflectConfigG_sun_eq {N : ℕ} {L : Fin 4 → ℕ} (U : GaugeConfig N L) :
+    siteReflectConfigG U = siteReflectConfig U := rfl
+
+theorem periodicLift_siteReflectConfigG {G : Type} [Inv G] {L : Fin 4 → ℕ} (U : Link4D L → G) :
+    periodicLift (siteReflectConfigG U) = reflection (periodicLift U) := by
+  funext ⟨x, μ⟩
+  by_cases hμ : μ = 0
+  · subst hμ
+    simp only [periodicLift, siteReflectConfigG, reflectPartnerLink, reflection, ↓reduceIte]
+    congr 1; congr 1; apply Prod.ext
+    · funext ν
+      by_cases hν : ν = 0
+      · subst hν; simp [siteReflectShift, timeSite, reflectSite]; ring
+      · simp [siteReflectShift, timeSite, reflectSite, Function.update_of_ne hν]
+    · rfl
+  · simp only [periodicLift, siteReflectConfigG, reflectPartnerLink, reflection, hμ, ↓reduceIte]
+    congr 1; apply Prod.ext
+    · funext ν
+      by_cases hν : ν = 0
+      · subst hν; simp [siteReflect, reflectSite]
+      · simp [siteReflect, reflectSite, Function.update_of_ne hν]
+    · rfl
+
+theorem periodicLift_siteReflectConfig {N : ℕ} {L : Fin 4 → ℕ} (U : GaugeConfig N L) :
+    periodicLift (siteReflectConfig U) = reflection (periodicLift U) :=
+  periodicLift_siteReflectConfigG U
+
+theorem isTimeReflectionClosed_of_singleShift {G Label' : Type} [Inv G] [TopologicalSpace G]
+    (O' : ℕ → Label' → C(LinkField G, ℂ)) (reflLabel : Label' → Label') (shift : Label' → SiteZ4)
+    (h : ∀ k l u, star (O' k l (reflection u)) = O' k (reflLabel l) (latticeTranslate (shift l) u)) :
+    IsTimeReflectionClosed O' := by
+  classical
+  refine ⟨fun l => Finsupp.single (reflLabel l, shift l) 1, fun k l u => ?_⟩
+  have hsup : (Finsupp.single (reflLabel l, shift l) (1 : ℂ)).support = {(reflLabel l, shift l)} := by
+    ext q; simp [eq_comm]
+  rw [hsup, Finset.sum_singleton, Finsupp.single_eq_same, one_mul, h]
+
+theorem plaquettePlaneRaw_reflection {G : Type} [Group G] {d : ℕ}
+    (ρ : G →* Matrix.unitaryGroup (Fin d) ℂ) {μ ν : Fin 4} (hμν : μ < ν) (u : LinkField G) :
+    plaquettePlaneRaw ρ μ ν (reflection u) =
+      plaquettePlaneRaw ρ μ ν (latticeTranslate (if μ = 0 then timeSite (-1) 0 else 0) u) := by
+  have hν0 : ν ≠ 0 := by intro h; subst h; exact (Nat.not_lt_zero μ.val hμν)
+  by_cases hμ0 : μ = 0
+  · subst hμ0
+    simp only [↓reduceIte, plaquettePlaneRaw]
+    set z : SiteZ4 := timeSite (-1) 0
+    have hz1 : reflectSite (0 : SiteZ4) = 0 := by
+      ext α; by_cases hα : α = 0 <;> simp [reflectSite, hα]
+    have hz2 : reflectSite (shiftSiteZ4 0 0) = z := by
+      ext α; by_cases hα : α = 0
+      · subst hα; simp [reflectSite, shiftSiteZ4, z, timeSite]
+      · simp [reflectSite, shiftSiteZ4, z, timeSite, Function.update_of_ne hα]
+    have hz3 : timeSite (-1) (reflectSite (shiftSiteZ4 0 ν)) = shiftSiteZ4 0 ν + z := by
+      ext α; by_cases hα : α = 0
+      · subst hα; simp [timeSite, reflectSite, shiftSiteZ4, z, Function.update_of_ne (Ne.symm hν0)]
+      · simp [timeSite, reflectSite, shiftSiteZ4, z, Function.update_of_ne hα]
+    have hz4 : (0 : SiteZ4) = shiftSiteZ4 0 0 + z := by
+      ext α; by_cases hα : α = 0
+      · subst hα; simp [shiftSiteZ4, z, timeSite]
+      · simp [shiftSiteZ4, z, timeSite, Function.update_of_ne hα]
+    set A := latticeTranslate z u (0, 0)
+    set B := latticeTranslate z u (shiftSiteZ4 0 0, ν)
+    set C := latticeTranslate z u (shiftSiteZ4 0 ν, 0)
+    set D := latticeTranslate z u (0, ν)
+    have hL : plaquetteHolonomyZ4 (reflection u) 0 0 ν = A⁻¹ * D * C * B⁻¹ := by
+      unfold plaquetteHolonomyZ4
+      have e1 : reflection u (0, 0) = A⁻¹ := by simp [reflection, hz1, A, latticeTranslate, z]
+      have e2 : reflection u (shiftSiteZ4 0 0, ν) = D := by simp [reflection, hν0, hz2, D, latticeTranslate]
+      have e3 : (reflection u (shiftSiteZ4 0 ν, 0))⁻¹ = C := by simp [reflection, hz3, C, latticeTranslate]
+      have e4 : (reflection u (0, ν))⁻¹ = B⁻¹ := by
+        simp only [reflection, hν0, ↓reduceIte, hz1]; congr 1
+        simp [B, latticeTranslate, ← hz4]
+      rw [e1, e2, e3, e4]
+    have hR : plaquetteHolonomyZ4 (latticeTranslate z u) 0 0 ν = A * B * C⁻¹ * D⁻¹ := rfl
+    have hgrp : A * (A⁻¹ * D * C * B⁻¹) * A⁻¹ = (A * B * C⁻¹ * D⁻¹)⁻¹ := by group
+    have hmul_inv (g : G) : (ρ g⁻¹).1 * (ρ g).1 = 1 := by
+      have hg : ρ g⁻¹ * ρ g = 1 := by rw [← ρ.map_mul, inv_mul_cancel, ρ.map_one]
+      exact congrArg Subtype.val hg
+    have hinv_rho (g : G) : (ρ g⁻¹).1 = star (ρ g).1 := by
+      calc (ρ g⁻¹).1 = (ρ g⁻¹).1 * ((ρ g).1 * star (ρ g).1) := by
+            rw [(Matrix.mem_unitaryGroup_iff.mp (ρ g).2), Matrix.mul_one]
+        _ = ((ρ g⁻¹).1 * (ρ g).1) * star (ρ g).1 := (Matrix.mul_assoc _ _ _).symm
+        _ = star (ρ g).1 := by rw [hmul_inv g, Matrix.one_mul]
+    have htr : ((ρ (A⁻¹ * D * C * B⁻¹)).1.trace).re = ((ρ (A * B * C⁻¹ * D⁻¹)).1.trace).re := by
+      have hc : (ρ (A * (A⁻¹ * D * C * B⁻¹) * A⁻¹)).1.trace = (ρ (A⁻¹ * D * C * B⁻¹)).1.trace := by
+        have hm : (ρ (A * (A⁻¹ * D * C * B⁻¹) * A⁻¹)).1 =
+            (ρ A).1 * ((ρ (A⁻¹ * D * C * B⁻¹)).1 * (ρ A⁻¹).1) := by
+          simp [map_mul, Matrix.mul_assoc]
+        rw [hm, Matrix.trace_mul_comm, Matrix.mul_assoc, hmul_inv A, Matrix.mul_one]
+      rw [← hc, hgrp, hinv_rho]
+      simp [Matrix.trace, Matrix.diag]
+    rw [hL, hR, htr]
+  · simp only [hμ0, ↓reduceIte, latticeTranslate_zero]
+    have hr0 : reflectSite (0 : SiteZ4) = 0 := by
+      ext α; by_cases hα : α = 0 <;> simp [reflectSite, hα]
+    have hrμ : reflectSite (shiftSiteZ4 0 μ) = shiftSiteZ4 0 μ := by
+      ext α; by_cases hα : α = 0
+      · subst hα; simp [reflectSite, shiftSiteZ4, Function.update_of_ne (Ne.symm hμ0)]
+      · simp [reflectSite, shiftSiteZ4, Function.update_of_ne hα]
+    have hrν : reflectSite (shiftSiteZ4 0 ν) = shiftSiteZ4 0 ν := by
+      ext α; by_cases hα : α = 0
+      · subst hα; simp [reflectSite, shiftSiteZ4, Function.update_of_ne (Ne.symm hν0)]
+      · simp [reflectSite, shiftSiteZ4, Function.update_of_ne hα]
+    have hhol : plaquetteHolonomyZ4 (reflection u) 0 μ ν = plaquetteHolonomyZ4 u 0 μ ν := by
+      simp [plaquetteHolonomyZ4, reflection, hμ0, hν0, hr0, hrμ, hrν]
+    simp [plaquettePlaneRaw, hhol]
+
+abbrev CurvaturePlaneLabel : Type := Option {p : Fin 4 × Fin 4 // p.1 < p.2}
+
+lemma continuous_plaquettePlaneRaw {G : Type} [Group G] [TopologicalSpace G]
+    [IsTopologicalGroup G] {d : ℕ} (ρ : G →* Matrix.unitaryGroup (Fin d) ℂ) (hρ : Continuous ρ)
+    (μ ν : Fin 4) : Continuous (plaquettePlaneRaw ρ μ ν) := by
+  have hcT : Continuous (fun M : Matrix.unitaryGroup (Fin d) ℂ => M.1.trace.re) := by
+    rw [show (fun M : Matrix.unitaryGroup (Fin d) ℂ => M.1.trace.re) =
+      fun M => ∑ i : Fin d, (M.1 i i).re from funext fun _ => map_sum Complex.reAddGroupHom _ _]
+    exact continuous_finsetSum _ fun i _ => Complex.continuous_re.comp (continuous_subtype_val.matrix_elem i i)
+  unfold plaquettePlaneRaw plaquetteHolonomyZ4
+  exact continuous_const.sub ((hcT.comp (hρ.comp (by fun_prop))).div_const _)
+
+noncomputable def curvatureWitnessObs {G : Type} [Group G] [TopologicalSpace G]
+    [IsTopologicalGroup G] {d : ℕ} (ρ : G →* Matrix.unitaryGroup (Fin d) ℂ) (hρ : Continuous ρ)
+    (Z c : ℕ → ℝ) (k : ℕ) : CurvaturePlaneLabel → C(LinkField G, ℂ)
+  | none =>
+      ⟨fun u => ((Z k * plaquetteScalarRaw ρ u - c k : ℝ) : ℂ), by
+        have hsc : Continuous (plaquetteScalarRaw ρ) := by
+          unfold plaquetteScalarRaw
+          refine continuous_finsetSum _ fun μ _ => continuous_finsetSum _ fun ν _ => ?_
+          by_cases h : μ < ν
+          · simpa [h] using continuous_plaquettePlaneRaw ρ hρ μ ν
+          · simpa [h] using continuous_const
+        exact Complex.continuous_ofReal.comp ((continuous_const.mul hsc).sub continuous_const)⟩
+  | some p =>
+      ⟨fun u => ((Z k * plaquettePlaneRaw ρ p.1.1 p.1.2 u - c k / 6 : ℝ) : ℂ),
+        Complex.continuous_ofReal.comp
+          ((continuous_const.mul (continuous_plaquettePlaneRaw ρ hρ p.1.1 p.1.2)).sub continuous_const)⟩
+
+theorem isTimeReflectionClosed_curvatureWitnessObs {G : Type} [Group G] [TopologicalSpace G]
+    [IsTopologicalGroup G] {d : ℕ} (ρ : G →* Matrix.unitaryGroup (Fin d) ℂ) (hρ : Continuous ρ)
+    (Z c : ℕ → ℝ) :
+    IsTimeReflectionClosed (curvatureWitnessObs ρ hρ Z c) := by
+  classical
+  let shiftOf (p : {p : Fin 4 × Fin 4 // p.1 < p.2}) : SiteZ4 :=
+    if p.1.1 = 0 then timeSite (-1) 0 else 0
+  let cMap : CurvaturePlaneLabel → Finsupp (CurvaturePlaneLabel × SiteZ4) ℂ
+    | some p => Finsupp.single (some p, shiftOf p) 1
+    | none => (Finset.univ : Finset {p : Fin 4 × Fin 4 // p.1 < p.2}).sum fun p =>
+        Finsupp.single (some p, shiftOf p) 1
+  refine ⟨cMap, fun k l u => ?_⟩
+  cases l with
+  | some p =>
+      have hsup : (cMap (some p)).support = {(some p, shiftOf p)} := by
+        ext q; simp [cMap, eq_comm]
+      rw [hsup, Finset.sum_singleton]
+      simp only [cMap, Finsupp.single_eq_same, one_mul, curvatureWitnessObs, ContinuousMap.coe_mk,
+        Complex.star_def, Complex.conj_ofReal, plaquettePlaneRaw_reflection ρ p.2 u, shiftOf]
+  | none =>
+      have hinj : Function.Injective (fun p : {p : Fin 4 × Fin 4 // p.1 < p.2} => (some p, shiftOf p)) :=
+        fun a b hab => Option.some_injective _ (congrArg Prod.fst hab)
+      let fPair (q : CurvaturePlaneLabel × SiteZ4) : ℂ :=
+        cMap none q * curvatureWitnessObs ρ hρ Z c k q.1 (latticeTranslate q.2 u)
+      have hsup : (cMap none).support ⊆
+          (Finset.univ : Finset {p : Fin 4 × Fin 4 // p.1 < p.2}).image (fun p => (some p, shiftOf p)) := by
+        intro q hq
+        rw [Finsupp.mem_support_iff] at hq
+        dsimp [cMap] at hq
+        rw [Finsupp.finsetSum_apply] at hq
+        obtain ⟨p, _, hp⟩ := Finset.exists_ne_zero_of_sum_ne_zero hq
+        have hp_eq : (some p, shiftOf p) = q := by
+          by_contra hne; exact hp (Finsupp.single_eq_of_ne (Ne.symm hne))
+        exact Finset.mem_image.mpr ⟨p, Finset.mem_univ _, hp_eq⟩
+      have hsum_eq : ∑ q ∈ (cMap none).support, fPair q =
+          ∑ p : {p : Fin 4 × Fin 4 // p.1 < p.2},
+            curvatureWitnessObs ρ hρ Z c k (some p) (latticeTranslate (shiftOf p) u) := by
+        rw [Finset.sum_subset hsup (fun q _ hnot => by
+          dsimp [fPair]; rw [Finsupp.notMem_support_iff.mp hnot, zero_mul]),
+          Finset.sum_image (fun a _ b _ h => hinj h)]
+        refine Finset.sum_congr rfl fun p _ => ?_
+        have hc1 : cMap none (some p, shiftOf p) = 1 := by
+          dsimp [cMap]; rw [Finsupp.finsetSum_apply]
+          rw [Finset.sum_eq_single p (fun b _ hb => Finsupp.single_eq_of_ne (fun h => hb (hinj h.symm)))
+            (fun h => (h (Finset.mem_univ p)).elim), Finsupp.single_eq_same]
+        dsimp [fPair]; rw [hc1, one_mul]
+      change star (curvatureWitnessObs ρ hρ Z c k none (reflection u)) = ∑ q ∈ (cMap none).support, fPair q
+      rw [hsum_eq]
+      simp only [curvatureWitnessObs, ContinuousMap.coe_mk, Complex.star_def, Complex.conj_ofReal]
+      have hcard : ((Finset.univ : Finset {p : Fin 4 × Fin 4 // p.1 < p.2}).card : ℝ) = 6 := by
+        have hc : (Finset.univ : Finset {p : Fin 4 × Fin 4 // p.1 < p.2}).card = 6 := by decide
+        exact_mod_cast hc
+      have hsc : plaquetteScalarRaw ρ (reflection u) =
+          ∑ p : {p : Fin 4 × Fin 4 // p.1 < p.2}, plaquettePlaneRaw ρ p.1.1 p.1.2 (latticeTranslate (shiftOf p) u) := by
+        unfold plaquetteScalarRaw
+        rw [← Finset.sum_product']
+        have hsub : ∑ q ∈ (Finset.univ ×ˢ Finset.univ : Finset (Fin 4 × Fin 4)),
+            (if q.1 < q.2 then plaquettePlaneRaw ρ q.1 q.2 (reflection u) else 0) =
+            ∑ p : {p : Fin 4 × Fin 4 // p.1 < p.2}, plaquettePlaneRaw ρ p.1.1 p.1.2 (reflection u) := by
+          rw [← Finset.sum_filter, ← Finset.sum_coe_sort (s := (Finset.univ ×ˢ Finset.univ).filter (fun q : Fin 4 × Fin 4 => q.1 < q.2))]
+          refine Finset.sum_bij (fun p _ => ⟨p.1, (Finset.mem_filter.mp p.2).2⟩) (fun _ _ => Finset.mem_univ _)
+            (fun a _ b _ h => Subtype.ext (congrArg (fun x : {p : Fin 4 × Fin 4 // p.1 < p.2} => x.1) h))
+            (fun b _ => ⟨⟨b.1, Finset.mem_filter.mpr ⟨Finset.mem_product.mpr ⟨Finset.mem_univ _, Finset.mem_univ _⟩, b.2⟩⟩,
+              Finset.mem_univ _, rfl⟩) (fun _ _ => rfl)
+        rw [hsub]
+        refine Finset.sum_congr rfl fun p _ => plaquettePlaneRaw_reflection ρ p.2 u
+      rw [hsc, ← Complex.ofReal_sum]
+      congr 1
+      rw [Finset.sum_sub_distrib, ← Finset.mul_sum, Finset.sum_const, nsmul_eq_mul, hcard]
+      ring
+
+theorem not_isTimeReflectionClosed_oppositeParityMix {G : Type} [Group G] [TopologicalSpace G]
+    (Φeven Φodd : C(LinkField G, ℝ)) (Z : ℕ → ℝ) (hZ0 : Z 0 = 0) (hZ1 : Z 1 = 1)
+    (u₀ u₁ : LinkField G)
+    (h_tr0 : ∀ z : SiteZ4, latticeTranslate z u₀ = u₀) (h_ref0 : reflection u₀ = u₀)
+    (he0 : Φeven u₀ ≠ 0)
+    (h_tr1 : ∀ z : SiteZ4, latticeTranslate z u₁ = u₁)
+    (he1 : Φeven (reflection u₁) = Φeven u₁)
+    (ho1 : Φodd (reflection u₁) = -Φodd u₁) (ho1_ne : Φodd u₁ ≠ 0) :
+    ¬ IsTimeReflectionClosed (fun k (_ : Unit) =>
+      ⟨fun u => ((Φeven u + Z k * Φodd u : ℝ) : ℂ), by fun_prop⟩) := by
+  rintro ⟨c, hc⟩
+  let S : ℂ := ∑ p ∈ (c ()).support, c () p
+  have h0 := hc 0 () u₀
+  simp only [ContinuousMap.coe_mk, h_ref0, hZ0, zero_mul, add_zero, Complex.star_def,
+    Complex.conj_ofReal, h_tr0, ← Finset.sum_mul] at h0
+  have he0C : (Φeven u₀ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr he0
+  have hS1 : S = 1 := mul_right_cancel₀ he0C (by simpa [S, one_mul] using h0.symm)
+  have h1 := hc 1 () u₁
+  simp only [ContinuousMap.coe_mk, hZ1, one_mul, he1, ho1, Complex.star_def,
+    Complex.conj_ofReal, h_tr1, ← Finset.sum_mul] at h1
+  rw [show ∑ x ∈ (c ()).support, (c ()) x = S from rfl, hS1, one_mul] at h1
+  have hre := congrArg Complex.re h1
+  simp only [Complex.ofReal_re] at hre
+  exact ho1_ne (by linarith)
 
 end TruthMines.Results.YangMills4DMassGap

@@ -34,8 +34,9 @@ and Mass Gap* (A. Jaffe and E. Witten, *Quantum Yang–Mills Theory*, Clay Mathe
    Wick/translation unitary intertwining + Minkowski `massiveForwardCone Δ` spectral gap),
    `NotWickGaussianOffDiagonal` on both `F₀` and `W` (excluding elementary and generalized-free
    Gaussian Wick fields), and `HasOSTimeMassGap` enforced uniformly with gap `Δ > 0` across every
-   strictly monotone subsequence `φ : ℕ → ℕ` and every multi-label fixed-stencil gauge-invariant
-   local observable family `(Label', supp', O')` admitting a continuum `ScalarOSTimeData` limit.
+   strictly monotone subsequence `φ : ℕ → ℕ` and every time-reflection-closed (`IsTimeReflectionClosed`)
+   multi-label fixed-stencil gauge-invariant local observable family `(Label', supp', O')`
+   admitting a continuum `ScalarOSTimeData` limit.
 
 ## Scope & Prior-Art Note
 * **Relation to Jaffe–Witten §4**: Compared to Jaffe–Witten §4, this specification is stronger in
@@ -172,6 +173,15 @@ noncomputable def plaquetteScalarRaw {G : Type} [Group G] {d : ℕ}
     (ρ : G →* Matrix.unitaryGroup (Fin d) ℂ) (u : LinkField G) : ℝ :=
   ∑ μ : Fin 4, ∑ ν : Fin 4, if μ < ν then plaquettePlaneRaw ρ μ ν u else 0
 
+/-- Lattice site-hyperplane Euclidean time-reflection closure of a multi-label observable family
+up to a `k`-independent finite linear combination of spacetime lattice translations (`reflection`
+on `LinkField G`, matching `periodicLift (siteReflectConfig U)` on periodic 4D tori). -/
+def IsTimeReflectionClosed {G Label' : Type} [Inv G] [TopologicalSpace G]
+    (O' : ℕ → Label' → C(LinkField G, ℂ)) : Prop :=
+  ∃ c : Label' → Finsupp (Label' × SiteZ4) ℂ, ∀ k l u,
+    star (O' k l (reflection u)) =
+      ∑ p ∈ (c l).support, c l p * O' k p.1 (latticeTranslate p.2 u)
+
 def UniformlyNonCoincident {n : ℕ} (f : Schwinger.Test n) : Prop :=
   ∃ δ : ℝ, 0 < δ ∧ ∀ x ∈ tsupport (f : _ → ℂ), ∀ i j : Fin n, i ≠ j → δ ≤ ‖x i - x j‖
 
@@ -298,6 +308,7 @@ def HasYangMills4DMassGapWithSlope (G : Type) [Group G] [TopologicalSpace G] [Is
       (φ : ℕ → ℕ) (_hφ : StrictMono φ) (F' : Schwinger.Family Label')
       (hOS' : Schwinger.ScalarOSTimeData F'),
       (∀ k l, GaugeInvariant (O' k l) ∧ DependsOn (fun u => O' k l u) (supp' l : Set LinkZ4)) →
+      IsTimeReflectionClosed O' →
       (∀ n w (f : Schwinger.Test n), UniformlyNonCoincident f →
         let _ := hTr.neZero; let _ : Fact (Continuous ρ) := ⟨hρ⟩
         Tendsto (fun k => latticeSchwinger (periodicWilsonLaw ρ (L (φ k)) (β (φ k)))
