@@ -90,7 +90,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 **Full entry-point maps and per-file tables live in [NumberTheory/README.md](NumberTheory/README.md).**
 
 * [Analytic/](NumberTheory/Analytic/README.md) — large sieve, Brun–Titchmarsh, prime exponential sums, Siegel–Walfisz / Bombieri–Vinogradov / Goldbach
-* [Automorphic/](NumberTheory/Automorphic/README.md) — $\mathrm{GL}_n$ Iwasawa/Cartan, Satake parameters, Hecke induction & base change, Whittaker / Rankin–Selberg / Shintani
+* [Automorphic/](NumberTheory/Automorphic/README.md) — $\mathrm{GL}_n$ Iwasawa/Cartan, Satake parameters and actual twist/contragredient actions, Hecke induction & base change, Whittaker / Rankin–Selberg / Shintani
 * [EllipticArithmetic/](NumberTheory/EllipticArithmetic/README.md) — Galois descent, Kummer sequence, Mordell–Weil over number fields, modular curves & Manin symbols
 * [PadicHodge/](NumberTheory/PadicHodge/README.md) — Fontaine's $\theta$, period rings $B_{\mathrm{dR}}^+$ / $B_{\mathrm{dR}}$, cyclotomic action on $t = \log[\varepsilon]$, Ax–Sen–Tate, Galois invariants of $\mathbb{C}_p(n)$ and $B_{\mathrm{dR}}$, $A_{\mathrm{cris}}$ and $B_{\mathrm{cris}}$ with their Frobenius, admissible, Hodge–Tate, de Rham and crystalline representations
 * **Root modules**: [AdelicPlaceCharges](NumberTheory/AdelicPlaceCharges.lean), [DedekindIdealAndDiscriminantBounds](NumberTheory/DedekindIdealAndDiscriminantBounds.lean), [MinkowskiFractionalIdealAndCovering](NumberTheory/MinkowskiFractionalIdealAndCovering.lean), [ModPow](NumberTheory/ModPow.lean) *(CI smoke)*, [NumberFieldHeightsAndSUnits](NumberTheory/NumberFieldHeightsAndSUnits.lean)

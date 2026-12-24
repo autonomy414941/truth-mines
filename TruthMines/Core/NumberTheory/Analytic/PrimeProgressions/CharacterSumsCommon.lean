@@ -93,14 +93,14 @@ private theorem sum_residueClass_eq {N : ℕ} [NeZero N] {a : ZMod N} (ha : IsUn
   rw [sum_comm]
   simp only [mul_sum, mul_assoc]
 
-/-- A uniform character-sum bound transfers with the same error to each
-unit residue class, by native character orthogonality. -/
-theorem abs_sum_residueClass_sub_le_of_character_bound {N : ℕ} [NeZero N]
-    {a : ZMod N} (ha : IsUnit a) {x E : ℝ}
-    (hbound : ∀ χ : DirichletCharacter ℂ N,
+/-- Character orthogonality bounds the error in a unit residue class by the average
+of the actual character errors, without imposing a uniform bound on the characters. -/
+theorem abs_sum_residueClass_sub_le_average {N : ℕ} [NeZero N]
+    {a : ZMod N} (ha : IsUnit a) (x : ℝ) :
+    |∑ n ∈ Ioc 0 ⌊x⌋₊, ArithmeticFunction.vonMangoldt.residueClass a n - x / N.totient| ≤
+      (N.totient : ℝ)⁻¹ * ∑ χ : DirichletCharacter ℂ N,
         ‖∑ n ∈ Ioc 0 ⌊x⌋₊, χ n * (ArithmeticFunction.vonMangoldt n : ℂ) -
-          (if χ = 1 then (x:ℂ) else 0)‖ ≤ E) :
-    |∑ n ∈ Ioc 0 ⌊x⌋₊, ArithmeticFunction.vonMangoldt.residueClass a n - x / N.totient| ≤ E := by
+          (if χ = 1 then (x : ℂ) else 0)‖ := by
   have hφ : (0 : ℝ) < N.totient := by exact_mod_cast Nat.totient_pos.mpr (NeZero.pos N)
   have hφ' : (N.totient : ℂ) ≠ 0 := by exact_mod_cast hφ.ne'
   have ha' : IsUnit a⁻¹ := isUnit_of_dvd_one ⟨a, (ZMod.inv_mul_of_unit a ha).symm⟩
@@ -114,16 +114,27 @@ theorem abs_sum_residueClass_sub_le_of_character_bound {N : ℕ} [NeZero N]
     simp only [mul_ite, mul_zero, sum_ite_eq', mem_univ, ite_true, MulChar.one_apply ha', one_mul]
     push_cast
     field_simp
-  rw [← Real.norm_eq_abs, ← norm_real, h1, norm_mul, norm_inv, Complex.norm_natCast,
-    inv_mul_le_iff₀ hφ]
-  calc _ ≤ ∑ _χ : DirichletCharacter ℂ N, E := by
-        refine norm_sum_le_of_le _ fun χ _ => ?_
-        rw [norm_mul]
-        refine (mul_le_of_le_one_left (norm_nonneg _) (χ.norm_le_one _)).trans ?_
-        exact hbound χ
+  rw [← Real.norm_eq_abs, ← norm_real, h1, norm_mul, norm_inv, Complex.norm_natCast]
+  refine mul_le_mul_of_nonneg_left (norm_sum_le_of_le _ fun χ _ => ?_) (by positivity)
+  rw [norm_mul]
+  exact mul_le_of_le_one_left (norm_nonneg _) (χ.norm_le_one _)
+
+/-- A uniform character-sum bound transfers with the same error to each
+unit residue class, by native character orthogonality. -/
+theorem abs_sum_residueClass_sub_le_of_character_bound {N : ℕ} [NeZero N]
+    {a : ZMod N} (ha : IsUnit a) {x E : ℝ}
+    (hbound : ∀ χ : DirichletCharacter ℂ N,
+        ‖∑ n ∈ Ioc 0 ⌊x⌋₊, χ n * (ArithmeticFunction.vonMangoldt n : ℂ) -
+          (if χ = 1 then (x:ℂ) else 0)‖ ≤ E) :
+    |∑ n ∈ Ioc 0 ⌊x⌋₊, ArithmeticFunction.vonMangoldt.residueClass a n - x / N.totient| ≤ E := by
+  have hφ : (0 : ℝ) < N.totient := by exact_mod_cast Nat.totient_pos.mpr (NeZero.pos N)
+  refine (abs_sum_residueClass_sub_le_average ha x).trans ?_
+  rw [inv_mul_le_iff₀ hφ]
+  calc
+    _ ≤ ∑ _χ : DirichletCharacter ℂ N, E := sum_le_sum fun χ _ => hbound χ
     _ = N.totient * E := by
-        rw [sum_const, card_univ, nsmul_eq_mul, ← Nat.card_eq_fintype_card,
-          DirichletCharacter.card_eq_totient_of_hasEnoughRootsOfUnity]
+      rw [sum_const, card_univ, nsmul_eq_mul, ← Nat.card_eq_fintype_card,
+        DirichletCharacter.card_eq_totient_of_hasEnoughRootsOfUnity]
 
 /-- A smoothed von Mangoldt bound transfers to the actual twisted prime
 sum, with the explicit loss from removing the smoothing and subtracting
