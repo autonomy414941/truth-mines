@@ -5844,8 +5844,6 @@ private theorem maximal_ext_disjoint_openErgoregion3
       isCompact_Icc.prod (P.H0_compact.prod (isCompact_univ_pi fun _ => isCompact_Icc))
     let packMap : ℝ × Vec3 × Vec4 → (Fin 8 → ℝ) :=
       fun p => pack44 (spacetimePoint4 p.1 p.2.1) p.2.2
-    have hpack44_unpack44 : ∀ z : Fin 8 → ℝ, pack44 (unpackX44 z) (unpackV44 z) = z := by
-      intro z; ext k; fin_cases k <;> simp [pack44, unpackX44, unpackV44]
     have hpackMap_cont : Continuous packMap := by
       refine continuous_pi fun k => ?_
       dsimp [packMap, pack44]
@@ -5903,7 +5901,7 @@ private theorem maximal_ext_disjoint_openErgoregion3
       intro s hzs
       have hQ : γ_g s ∈ stationaryCylinder4 S.Q := hV8_U8 hzs
       have hpack_zg : ∀ t : ℝ, pack44 (γ_g t) (v_g t) = z_g t :=
-        fun t => hpack44_unpack44 (z_g t)
+        fun t => pack44_unpack (z_g t)
       have hode8 : ∀ k : Fin 8,
           HasDerivAt (fun t => pack44 (γ_g t) (v_g t) k)
             (pack44 (v_g s) (euclidGeodAccelVec4 S.g (γ_g s) (v_g s)) k) s := by
@@ -6059,7 +6057,7 @@ private theorem maximal_ext_disjoint_openErgoregion3
          hfam.H_sub_H0 hq_sp_H, fun μ _ => ?_⟩, ?_⟩
       · have h1 := hv_coord_le1 hsp_unit μ
         exact ⟨by linarith [abs_le.mp h1], by linarith [abs_le.mp h1]⟩
-      · dsimp [packMap]; rw [spacetimePoint4_eta]; exact hpack44_unpack44 (z_g s_plus)
+      · dsimp [packMap]; rw [spacetimePoint4_eta]; exact pack44_unpack (z_g s_plus)
     have hz_sp_V8 : z_g s_plus ∈ V8 := hK8_V8 hz_sp_K8
     have hsp_in_T : s_plus ∈ T_reach := by
       refine ⟨le_of_lt hsp_pos, hsp_le_max, fun s hs => ?_⟩

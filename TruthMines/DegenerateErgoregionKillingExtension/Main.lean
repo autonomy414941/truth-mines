@@ -11,7 +11,9 @@ Main entry point for `TruthMines.DegenerateErgoregionKillingExtension`, advancin
 symmetry-extension problem into the degenerate/extremal (`κ = 0`) rotating regime under orthogonal
 nontrapping (`NT`), beyond the non-degenerate bifurcate (`κ > 0`) horizon hypotheses of
 Radu (`arXiv:2609.23872v3`, Dec 2026, Theorem 1.2 & Proposition 5.2, under `NT`) and
-Alexakis (`arXiv:2612.32747v1`, Dec 2026, Theorems 1.1–1.2, without `NT` for `κ ≠ 0`), and toward
+Alexakis (`arXiv:2612.32747v1`, Dec 2026, Theorems 1.1–1.2, without `NT` for `κ ≠ 0` under
+condition `(E)`, a non-vanishing gradient condition on the ergosurface, and for Theorem 1.2 the
+absence of ergoregion islands), and toward
 the smooth degenerate rotating uniqueness problem noted in Huang–Li–Li–Zhu (`arXiv:2611.16853v1`,
 Nov 2026, §1.3, p. 5):
 

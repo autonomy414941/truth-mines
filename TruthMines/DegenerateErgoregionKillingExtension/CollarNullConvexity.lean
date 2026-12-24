@@ -22,7 +22,7 @@ for any smooth (`C^∞`) 4D stationary pure-vacuum spacetime `S : RotatingDegene
    with `R = 0` radial derivative `1 / (1 + y_S(w)²)`, all `R⁰, R¹, R²` Taylor orders of
    `(D²σ)(X, X)` on `T`-orthogonal null tangent vectors cancel identically, and normalized
    subsequential limits converge to the strictly negative `R³` coefficient
-   `-16 / (U_tot² (1 + y_*)³) < 0`, establishing `(D²σ)(X, X) < 0` on a uniform collar
+   `-16 / (U_tot² (1 + y_*²)³) < 0`, establishing `(D²σ)(X, X) < 0` on a uniform collar
    neighborhood up to and across its transverse intersection with `E₀ = {g(T, T) = 0}`.
 -/
 

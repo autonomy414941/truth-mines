@@ -116,10 +116,7 @@ lemma eq_zero_of_timelike_orth_causal4
     rw [ht₀_norm] at h; linarith
   have hcs : (bilinForm4 M u₀ v) ^ 2 ≤ quadForm4 M u₀ * quadForm4 M v := by
     by_cases hv0 : v = 0
-    · rw [hv0]
-      have hb0 : bilinForm4 M u₀ 0 = 0 := by unfold bilinForm4; simp
-      have hq0 : quadForm4 M 0 = 0 := by unfold quadForm4 bilinForm4; simp
-      rw [hb0, hq0]; norm_num
+    · rw [hv0, bilinForm4_zero_right, quadForm4_zero]; norm_num
     · have hqv_pos : 0 < quadForm4 M v := ht₀_pos v hv_orth hv0
       let c : ℝ := bilinForm4 M u₀ v / quadForm4 M v
       let z : Vec4 := u₀ - c • v
@@ -3299,8 +3296,7 @@ private lemma admissible_ext_axis_point_local_structure
     have hle : quadForm4 (S.g p) (A u) ≤ 0 := not_lt.mp hnot
     have horth : bilinForm4 (S.g p) V_inv (A u) = 0 := by
       have hsk := hA_skew V_inv u
-      rw [hA_V_inv] at hsk
-      have h0 : bilinForm4 (S.g p) 0 u = 0 := by unfold bilinForm4; simp
+      rw [hA_V_inv, bilinForm4_zero_left] at hsk
       linarith
     exact hAu_ne (eq_zero_of_timelike_orth_causal4 (hgW.lorentzian p hp) hV_inv_timelike hle horth)
   obtain ⟨u₁, hu₁_ne⟩ := hA_ne_zero
@@ -3308,16 +3304,14 @@ private lemma admissible_ext_axis_point_local_structure
   have he₂_pos : 0 < quadForm4 (S.g p) e₂ := hAu_pos u₁ hu₁_ne
   have he₂_orthT : bilinForm4 (S.g p) (stationaryVec4 p) e₂ = 0 := by
     have hsk := hA_skew (stationaryVec4 p) u₁
-    rw [hA_T] at hsk
-    have h0 : bilinForm4 (S.g p) 0 u₁ = 0 := by unfold bilinForm4; simp
+    rw [hA_T, bilinForm4_zero_left] at hsk
     linarith
   let e₁ : Vec4 := A e₂
   have he₁_ne : e₁ ≠ 0 := by
     intro h0
     have hsk := hA_skew e₂ u₁
     change bilinForm4 (S.g p) e₁ u₁ + quadForm4 (S.g p) e₂ = 0 at hsk
-    rw [h0] at hsk
-    have hz : bilinForm4 (S.g p) 0 u₁ = 0 := by unfold bilinForm4; simp
+    rw [h0, bilinForm4_zero_left] at hsk
     linarith
   have he₁_pos : 0 < quadForm4 (S.g p) e₁ := hAu_pos e₂ he₁_ne
   have he₁_e₂_orth : bilinForm4 (S.g p) e₁ e₂ = 0 := by

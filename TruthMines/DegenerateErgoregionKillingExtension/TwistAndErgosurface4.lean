@@ -390,74 +390,6 @@ lemma isPathConnected_unitSphere3 : IsPathConnected unitSphere3 := by
     exact (joinedIn_unitSphere3_of_add_ne_zero he₀ he₁ h1).trans
       (joinedIn_unitSphere3_of_add_ne_zero he₁ hv h2)
 
-lemma isPathConnected_exteriorBall3 {R : ℝ} (hR : 0 ≤ R) :
-    IsPathConnected (exteriorBall3 R) := by
-  let p₀ : Vec3 := (R + 1) • mkVec3 1 0 0
-  have hp₀ : p₀ ∈ exteriorBall3 R := by
-    show R ^ 2 < euclidNormSq3 p₀
-    dsimp only [p₀]
-    rw [euclidNormSq3_smul]
-    have he : euclidNormSq3 (mkVec3 1 0 0) = 1 := by
-      simp [euclidNormSq3, mkVec3, Fin.sum_univ_three]
-    rw [he, mul_one]
-    nlinarith
-  refine ⟨p₀, hp₀, fun u hu => ?_⟩
-  have hu_pos : 0 < euclidNorm3 u := by
-    unfold euclidNorm3
-    exact Real.sqrt_pos.mpr (lt_of_le_of_lt (sq_nonneg R) hu)
-  have hu_ne : euclidNorm3 u ≠ 0 := ne_of_gt hu_pos
-  let u_hat : Vec3 := (euclidNorm3 u)⁻¹ • u
-  have hu_hat_sphere : u_hat ∈ unitSphere3 := by
-    show euclidNormSq3 u_hat = 1
-    dsimp [u_hat]
-    rw [euclidNormSq3_smul, inv_pow, ← sq_euclidNorm3, inv_mul_cancel₀ (pow_ne_zero 2 hu_ne)]
-  have hj_sphere : JoinedIn unitSphere3 (mkVec3 1 0 0) u_hat :=
-    isPathConnected_unitSphere3.joinedIn _
-      (by simp [unitSphere3, euclidNormSq3, mkVec3, Fin.sum_univ_three]) u_hat hu_hat_sphere
-  have hj_scaled : JoinedIn (exteriorBall3 R) p₀ ((R + 1) • u_hat) := by
-    rcases hj_sphere with ⟨γs, hγs⟩
-    let φs : ℝ → Vec3 := fun t => (R + 1) • (γs (Set.projIcc (0 : ℝ) 1 zero_le_one t) : Vec3)
-    have hφs_cont : Continuous φs :=
-      (continuous_const : Continuous fun _ : ℝ => R + 1).smul (γs.continuous.comp continuous_projIcc)
-    refine joinedIn_of_continuousOn φs hφs_cont.continuousOn
-      (by simp [φs, p₀])
-      (by simp [φs]) ?_
-    intro t _
-    show R ^ 2 < euclidNormSq3 (φs t)
-    dsimp only [φs]
-    have ht1 : euclidNormSq3 (γs (Set.projIcc (0 : ℝ) 1 zero_le_one t)) = 1 := hγs _
-    rw [euclidNormSq3_smul, ht1, mul_one]
-    nlinarith
-  have hj_rad : JoinedIn (exteriorBall3 R) ((R + 1) • u_hat) u := by
-    let r_u := euclidNorm3 u
-    have hru_gt : R < r_u := by
-      have hsq : R ^ 2 < r_u ^ 2 := by rw [sq_euclidNorm3]; exact hu
-      nlinarith
-    let γr : ℝ → Vec3 := fun t => ((1 - t) * (R + 1) + t * r_u) • u_hat
-    have hγr_cont : Continuous γr :=
-      (((continuous_const.sub continuous_id).mul continuous_const).add
-        (continuous_id.mul continuous_const)).smul continuous_const
-    refine joinedIn_of_continuousOn γr hγr_cont.continuousOn (by simp [γr]) ?_ ?_
-    · dsimp only [γr, r_u, u_hat]
-      ext i
-      simp only [Pi.smul_apply, smul_eq_mul]
-      field_simp [hu_ne]
-      ring
-    · intro t ht
-      show R ^ 2 < euclidNormSq3 (γr t)
-      dsimp only [γr]
-      rw [euclidNormSq3_smul, show euclidNormSq3 u_hat = 1 from hu_hat_sphere, mul_one]
-      have hrad_gt : R < (1 - t) * (R + 1) + t * r_u := by
-        have ht1 : 0 ≤ t := ht.1
-        have ht2 : 0 ≤ 1 - t := sub_nonneg.mpr ht.2
-        have hmul_pos : 0 ≤ t * (r_u - R) := mul_nonneg ht1 (le_of_lt (sub_pos.mpr hru_gt))
-        rcases eq_or_lt_of_le ht1 with rfl | ht_pos
-        · linarith
-        · have hstrict : 0 < t * (r_u - R) := mul_pos ht_pos (sub_pos.mpr hru_gt)
-          linarith
-      nlinarith
-  exact hj_scaled.trans hj_rad
-
 /-- Straight-line segment in `S_off = {u ∈ exteriorBall3 R | u 0 ≠ 0 ∨ u 1 ≠ 0}` when one of the
 horizontal coordinates has absolute value at least `R + 1` along the entire segment. -/
 private lemma joinedIn_off_zAxis_line {R : ℝ} (hR : 0 ≤ R) (a b : Vec3)
@@ -1212,7 +1144,7 @@ lemma pderiv4_metric_spacetimePoint4_eq {q : Vec3} (hq : q ∈ S.Ω₃) (t : ℝ
       ext β
       refine Fin.cases ?_ ?_ β
       · simp [shift, basisVec4_apply]; ring
-      · intro i; simp [shift, basisVec4_apply, spatialProj4]
+      · intro i; simp [shift, basisVec4_apply, spatialProj4, spacetimePoint4_succ_coord]
     rw [hshift_eq, S.metric_spacetimePoint4_eq hy (y 0 - t),
         ← S.metric_spacetimePoint4_eq hy (y 0), spacetimePoint4_eta]
   rw [pderiv4_eq_of_eventuallyEq hev α]
@@ -1220,7 +1152,8 @@ lemma pderiv4_metric_spacetimePoint4_eq {q : Vec3} (hq : q ∈ S.Ω₃) (t : ℝ
     simpa [stationaryCylinder4] using hq
   have hshift_pt : shift (spacetimePoint4 t q) = spacetimePoint4 0 q := by
     ext β
-    refine Fin.cases ?_ ?_ β <;> simp [shift, basisVec4_apply]
+    refine Fin.cases ?_ ?_ β <;>
+      simp [shift, basisVec4_apply, spacetimePoint4_zero_coord, spacetimePoint4_succ_coord]
   have hg_diff0 : DifferentiableAt ℝ (fun y => S.g y μ ν) (shift (spacetimePoint4 t q)) := by
     rw [hshift_pt]
     exact (((S.vacuum.smooth μ ν).contDiffAt
