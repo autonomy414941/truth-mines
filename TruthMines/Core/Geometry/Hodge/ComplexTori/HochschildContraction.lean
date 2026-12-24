@@ -50,7 +50,8 @@ equivalences and intertwining theorems with the shared `Prod`-based
    together with its smooth-form contraction pairing `torusPolyvectorCap`
    (`HT^{p, q} → H^{r, s} → H^{r - q, s + p}`), its degree-`k` and total `ℂ`-linear equivalences
    `torusPolyvectorDegreeEquiv` and `torusPolyvectorToHochschildEquiv` under `[IsZLattice ℝ L]`,
-   and exact agreement `torusPolyvectorToHochschildEquiv_action` with `torusHochschildAction L`.
+   and the graded and total action formulas `torusPolyvectorDegreeEquiv_action` and
+   `torusPolyvectorToHochschildEquiv_action`; `torusPolyvectorDegreeEquiv_lof` identifies their summands.
 4. `torusExteriorToDolbeaultEquiv` and `coordDolbeaultEquiv`: canonical basis-free and
    complex-basis `ℂ`-linear equivalences identifying `ExteriorAlgebra ℂ (TorusInvOneForms E)` and
    `CoordDolbeaultCohomology ℂ d = ExteriorAlgebra ℂ ((Fin d → ℂ) × (Fin d → ℂ))` with
@@ -790,28 +791,6 @@ public def torusPolyvectorDolbeaultTensorEquiv :
       (Submodule.Quotient.equiv _ _ (polyvectorClosedTensorEquiv L (p + 1) q)
         (map_range_succ_polyvectorExact L p q))
 
-private theorem rTensor_equiv_symm_zero_tmul (q : ℕ)
-    (a : torusDolbeaultClosed L 0 0) (v : ↥(⋀[ℂ]^q E)) :
-    (rTensor.equiv ↥(⋀[ℂ]^q E) (exact_zero_dolbeaultMkQ L)
-        (Submodule.mkQ_surjective _)).symm
-      ((torusDolbeaultExact L 0 0).mkQ a ⊗ₜ[ℂ] v) =
-      Submodule.Quotient.mk (a ⊗ₜ[ℂ] v) := by
-  apply (rTensor.equiv ↥(⋀[ℂ]^q E) (exact_zero_dolbeaultMkQ L)
-    (Submodule.mkQ_surjective _)).injective
-  rw [LinearEquiv.apply_symm_apply]
-  rfl
-
-private theorem rTensor_equiv_symm_succ_tmul (p q : ℕ)
-    (a : torusDolbeaultClosed L 0 (p + 1)) (v : ↥(⋀[ℂ]^q E)) :
-    (rTensor.equiv ↥(⋀[ℂ]^q E) (exact_succ_dolbeaultMkQ L p)
-        (Submodule.mkQ_surjective _)).symm
-      ((torusDolbeaultExact L 0 (p + 1)).mkQ a ⊗ₜ[ℂ] v) =
-      Submodule.Quotient.mk (a ⊗ₜ[ℂ] v) := by
-  apply (rTensor.equiv ↥(⋀[ℂ]^q E) (exact_succ_dolbeaultMkQ L p)
-    (Submodule.mkQ_surjective _)).injective
-  rw [LinearEquiv.apply_symm_apply]
-  rfl
-
 private theorem torusPolyvectorDolbeaultTensorEquiv_zero_mkQ_tmul (q : ℕ)
     (a : torusDolbeaultClosed L 0 0) (v : ↥(⋀[ℂ]^q E)) :
     torusPolyvectorDolbeaultTensorEquiv L 0 q
@@ -822,8 +801,9 @@ private theorem torusPolyvectorDolbeaultTensorEquiv_zero_mkQ_tmul (q : ℕ)
       ((rTensor.equiv ↥(⋀[ℂ]^q E) (exact_zero_dolbeaultMkQ L)
           (Submodule.mkQ_surjective _)).symm
         ((torusDolbeaultExact L 0 0).mkQ a ⊗ₜ[ℂ] v)) = _
-  rw [rTensor_equiv_symm_zero_tmul L q a v, Submodule.Quotient.equiv_apply]
-  rfl
+  exact congrArg (Submodule.Quotient.equiv _ _ (polyvectorClosedTensorEquiv L 0 q)
+    (map_range_zero_polyvectorExact L q)) (rTensor.inverse_apply ↥(⋀[ℂ]^q E) (exact_zero_dolbeaultMkQ L)
+      (Submodule.mkQ_surjective _) (a ⊗ₜ[ℂ] v))
 
 private theorem torusPolyvectorDolbeaultTensorEquiv_succ_mkQ_tmul (p q : ℕ)
     (a : torusDolbeaultClosed L 0 (p + 1)) (v : ↥(⋀[ℂ]^q E)) :
@@ -836,8 +816,9 @@ private theorem torusPolyvectorDolbeaultTensorEquiv_succ_mkQ_tmul (p q : ℕ)
       ((rTensor.equiv ↥(⋀[ℂ]^q E) (exact_succ_dolbeaultMkQ L p)
           (Submodule.mkQ_surjective _)).symm
         ((torusDolbeaultExact L 0 (p + 1)).mkQ a ⊗ₜ[ℂ] v)) = _
-  rw [rTensor_equiv_symm_succ_tmul L p q a v, Submodule.Quotient.equiv_apply]
-  rfl
+  exact congrArg (Submodule.Quotient.equiv _ _ (polyvectorClosedTensorEquiv L (p + 1) q)
+    (map_range_succ_polyvectorExact L p q)) (rTensor.inverse_apply ↥(⋀[ℂ]^q E) (exact_succ_dolbeaultMkQ L p)
+      (Submodule.mkQ_surjective _) (a ⊗ₜ[ℂ] v))
 
 @[simp]
 public theorem torusPolyvectorDolbeaultTensorEquiv_mkQ_tmul (p q : ℕ)
@@ -1027,17 +1008,10 @@ public def torusPolyvectorSmoothCap (p q r s : ℕ) (hq : q ≤ r) :
       TorusSmoothForm L (r + s) →ₗ[ℂ] TorusSmoothForm L ((r - q) + (s + p)) :=
   TensorProduct.lift (smoothCapOuter L p q r s hq)
 
-omit [FiniteDimensional ℝ E] in
-private theorem castClosed_mem {m₁ m₂ s : ℕ} (hm : m₁ = m₂)
-    (b : torusDolbeaultClosed L m₁ s) :
-    TorusSmoothForm.castForm L (congrArg (· + s) hm) b.val ∈ torusDolbeaultClosed L m₂ s := by
-  cases hm
-  rw [TorusSmoothForm.castForm_rfl]
-  exact b.property
-
 private def castDolbeaultClosed {m₁ m₂ s : ℕ} (hm : m₁ = m₂)
     (b : torusDolbeaultClosed L m₁ s) : torusDolbeaultClosed L m₂ s :=
-  ⟨TorusSmoothForm.castForm L (congrArg (· + s) hm) b.val, castClosed_mem L hm b⟩
+  ⟨TorusSmoothForm.castForm L (congrArg (· + s) hm) b.val,
+    TorusSmoothForm.castForm_mem_dolbeaultClosed L hm rfl b.property⟩
 
 omit [FiniteDimensional ℝ E] in
 private theorem lof_mkQ_castDolbeaultClosed {m₁ m₂ s : ℕ} (hm : m₁ = m₂)
@@ -1147,9 +1121,7 @@ private theorem smoothTangentAction_on_closed (q m s : ℕ) (v : ↥(⋀[ℂ]^q 
     let e_in : (m + q) + s = (m + s) + q := by omega
     let ω' := smoothPolyvectorInterior L q (m + s) v (TorusSmoothForm.castForm L e_in b.val)
     ∃ hω' : ω' ∈ torusDolbeaultClosed L m s,
-      smoothTangentAction L v.val (DirectSum.lof ℂ ℕ _ ((m + q) + s) b.val) =
-          DirectSum.lof ℂ ℕ _ (m + s) ω' ∧
-        torusHochschildAction L
+      torusHochschildAction L
             (ExteriorAlgebra.map (LinearMap.inl ℂ E ↥(torusPureCovectors (E := E) 0 1)) v.val)
             (torusTotalDolbeaultLof L (m + q) s ((torusDolbeaultExact L (m + q) s).mkQ b)) =
           torusTotalDolbeaultLof L m s ((torusDolbeaultExact L m s).mkQ ⟨ω', hω'⟩) := by
@@ -1170,15 +1142,6 @@ private theorem smoothTangentAction_on_closed (q m s : ℕ) (v : ↥(⋀[ℂ]^q 
     exact LinearMap.congr_fun hclosed_map u
   let closedMap : ↥(⋀[ℂ]^q E) →ₗ[ℂ] torusDolbeaultClosed L m s :=
     intMap.codRestrict (torusDolbeaultClosed L m s) hmem
-  let sLhs : ↥(⋀[ℂ]^q E) →ₗ[ℂ] TorusTotalSmoothForm L :=
-    (LinearMap.applyₗ (DirectSum.lof ℂ ℕ _ ((m + q) + s) b.val)).comp
-      ((smoothTangentAction L).toLinearMap.comp (⋀[ℂ]^q E).subtype)
-  let sRhs : ↥(⋀[ℂ]^q E) →ₗ[ℂ] TorusTotalSmoothForm L :=
-    (DirectSum.lof ℂ ℕ _ (m + s)).comp intMap
-  have hs_map : sLhs = sRhs :=
-    exteriorPower.linearMap_ext (AlternatingMap.ext fun g =>
-      (smoothTangentAction_ιMulti_on_closed L q g
-        (ExteriorAlgebra.ιMulti_range ℂ q (Set.mem_range_self g)) m s b).2.1)
   let hLhs : ↥(⋀[ℂ]^q E) →ₗ[ℂ] TorusTotalDolbeault L :=
     (LinearMap.applyₗ
       (torusTotalDolbeaultLof L (m + q) s ((torusDolbeaultExact L (m + q) s).mkQ b))).comp
@@ -1192,7 +1155,7 @@ private theorem smoothTangentAction_on_closed (q m s : ℕ) (v : ↥(⋀[ℂ]^q 
     exteriorPower.linearMap_ext (AlternatingMap.ext fun g =>
       (smoothTangentAction_ιMulti_on_closed L q g
         (ExteriorAlgebra.ιMulti_range ℂ q (Set.mem_range_self g)) m s b).2.2)
-  exact ⟨hmem v, LinearMap.congr_fun hs_map v, LinearMap.congr_fun hh_map v⟩
+  exact ⟨hmem v, LinearMap.congr_fun hh_map v⟩
 
 private theorem smoothTangentAction_component_mkQ (q r s : ℕ) (hq : q ≤ r)
     (v : ⋀[ℂ]^q E) (b : torusDolbeaultClosed L r s) :
@@ -1211,7 +1174,7 @@ private theorem smoothTangentAction_component_mkQ (q r s : ℕ) (hq : q ≤ r)
       (torusDolbeaultExact L (r - q) s).mkQ ⟨_, hc⟩ := by
   have hm : (r - q) + q = r := Nat.sub_add_cancel hq
   let b' : torusDolbeaultClosed L ((r - q) + q) s := castDolbeaultClosed L hm.symm b
-  obtain ⟨hc', _, hh⟩ := smoothTangentAction_on_closed L q (r - q) s v b'
+  obtain ⟨hc', hh⟩ := smoothTangentAction_on_closed L q (r - q) s v b'
   have hω'_eq :
       smoothPolyvectorInterior L q ((r - q) + s) v
         (TorusSmoothForm.castForm L (by omega : r + s = ((r - q) + s) + q) b.val) =
@@ -1384,45 +1347,27 @@ private theorem polyvectorSmoothCap_exact_left (p q r s : ℕ) (hq : q ≤ r)
       rw [hadd_sub]
       exact add_mem (h₁ hc₁) (h₂ hc₂))
     intro η₀ v hc_y
-    change (⟨_, hc_y⟩ : torusDolbeaultClosed L (r - q) ((s + p₀) + 1)) ∈
-      torusDolbeaultExact L (r - q) ((s + p₀) + 1)
-    rw [mem_torusDolbeaultExact_succ_iff]
-    obtain ⟨hω'_mem, _, _⟩ := smoothTangentAction_component_mkQ L q r s hq v b
-    let ω' := smoothPolyvectorInterior L q ((r - q) + s) v
-      (TorusSmoothForm.castForm L (by omega : r + s = ((r - q) + s) + q) b.val)
-    have hω'_split := (mem_torusDolbeaultClosed_iff L (r - q) s ω').1 hω'_mem
-    let e₀ : (0 + p₀) + ((r - q) + s) = (r - q) + (s + p₀) := by omega
-    let primRaw := TorusSmoothForm.castForm L e₀ (TorusSmoothForm.wedge L η₀.val ω')
-    have hprim_pure : primRaw ∈ torusPureForms L (r - q) := by
-      have hw :=
-        TorusSmoothForm.castForm_mem_pure L e₀
-          (TorusSmoothForm.wedge_mem_pure L η₀.property hω'_split.1)
-      rwa [Nat.zero_add] at hw
-    refine ⟨⟨primRaw, hprim_pure⟩, ?_⟩
-    dsimp only [primRaw]
-    rw [TorusSmoothForm.dTypeMinus_castForm]
-    have hd_zero_eq :
-        TorusDolbeault.dTypeMinus (r - q) (TorusSmoothForm.wedge L η₀.val ω') =
-          TorusDolbeault.dTypeMinus (0 + (r - q)) (TorusSmoothForm.wedge L η₀.val ω') :=
-      congrFun (congrArg (fun m => TorusDolbeault.dTypeMinus m) (Nat.zero_add (r - q)).symm)
-        (TorusSmoothForm.wedge L η₀.val ω')
-    have hd_wedge :=
-      TorusDolbeault.dTypeMinus_wedge L (Nat.zero_le (0 + p₀)) (Nat.le_add_right (r - q) s)
-        η₀.val η₀.property ω' hω'_split.1
-    rw [hd_zero_eq, hd_wedge, hω'_split.2,
-      show TorusSmoothForm.wedge L η₀.val (0 : TorusSmoothForm L ((r - q) + s + 1)) = 0 by
-        simpa using
-          TorusSmoothForm.wedge_smul_right L (0 : ℂ) η₀.val
-            (0 : TorusSmoothForm L ((r - q) + s + 1)),
-      map_zero, smul_zero, add_zero,
-      torusPolyvectorDifferential_tmul]
-    dsimp only [torusPolyvectorSmoothCap, smoothCapOuter, smoothCapCurried, smoothCapApply]
-    change TorusSmoothForm.castForm L _
-        (TorusSmoothForm.castForm L _
-          (TorusSmoothForm.wedge L (TorusDolbeault.dTypeMinus 0 η₀.val) ω')) =
-      TorusSmoothForm.castForm L _
-        (TorusSmoothForm.wedge L (TorusDolbeault.differential 0 p₀ η₀).val ω')
-    rw [TorusDolbeault.differential_val, TorusSmoothForm.castForm_trans]
+    obtain ⟨hc, _, _⟩ := smoothTangentAction_component_mkQ L q r s hq v b
+    let a := dolbeaultIncoming L 0 p₀ η₀
+    have ha : (torusDolbeaultExact L 0 (p₀ + 1)).mkQ a = 0 := by
+      apply (Submodule.Quotient.mk_eq_zero _).2
+      rw [torusDolbeaultExact_succ]
+      exact ⟨η₀, rfl⟩
+    have hzero :
+        torusDolbeaultCastEquiv L (Nat.zero_add (r - q)) (Nat.add_comm (p₀ + 1) s)
+          (torusDolbeaultWedge L 0 (p₀ + 1) (r - q) s
+            ((torusDolbeaultExact L 0 (p₀ + 1)).mkQ a)
+            ((torusDolbeaultExact L (r - q) s).mkQ ⟨_, hc⟩)) = 0 := by
+      rw [ha, LinearMap.map_zero, LinearMap.zero_apply, LinearEquiv.map_zero]
+    apply (Submodule.Quotient.mk_eq_zero _).1
+    change (torusDolbeaultExact L (r - q) (s + (p₀ + 1))).mkQ ⟨_, hc_y⟩ = 0
+    rw [← hzero, torusDolbeaultWedge_mkQ, torusDolbeaultCastEquiv_mkQ]
+    congr 1
+    apply Subtype.ext
+    dsimp only
+    rw [torusPolyvectorDifferential_tmul, torusDolbeaultClosedWedge_val]
+    change TorusSmoothForm.castForm L _ (TorusSmoothForm.wedge L a.val _) = _
+    rw [TorusSmoothForm.castForm_trans]
 
 private def polyvectorClosedCapRaw (p q r s : ℕ) (hq : q ≤ r) :
     torusPolyvectorClosed L p q →ₗ[ℂ]
@@ -3414,6 +3359,17 @@ public def polyvectorBidegreeToHochschildPower (p q : ℕ) :
     (((LinearEquiv.rTensor ↥(⋀[ℂ]^q E) (antiPowerToDolbeaultEquiv L p).symm).toLinearMap).comp
       (torusPolyvectorDolbeaultTensorEquiv L p q).symm.toLinearMap)
 
+/-- On a decomposable class the HKR comparison wedges the antiholomorphic covector first. -/
+public theorem polyvectorBidegreeToHochschildPower_tmul (p q : ℕ)
+    (β : TorusDolbeaultCohomology L 0 p) (v : ↥(⋀[ℂ]^q E)) :
+    (polyvectorBidegreeToHochschildPower L p q
+      (torusPolyvectorDolbeaultTensorEquiv L p q (β ⊗ₜ[ℂ] v))).val =
+        ExteriorAlgebra.map (LinearMap.inr ℂ E ↥(torusPureCovectors (E := E) 0 1))
+          ((antiPowerToDolbeaultEquiv L p).symm β).val *
+        ExteriorAlgebra.map (LinearMap.inl ℂ E ↥(torusPureCovectors (E := E) 0 1)) v.val := by
+  unfold polyvectorBidegreeToHochschildPower
+  simp [hochschildPowerBilinear, exteriorPower.wedge]
+
 /-- **Total smooth Dolbeault polyvector equivalence**:
 `⨁_{(p, q) ∈ ℕ × ℕ} HT^{p, q}_{\bar\partial}(E ⧸ L) ≃ₗ[ℂ] TorusHochschildPolyvectors E`. -/
 public def torusPolyvectorToHochschildEquiv :
@@ -3482,21 +3438,22 @@ private def polyvectorDegreeEmbed (k : ℕ) :
     DirectSum.lof ℂ (ℕ × ℕ)
       (fun rs => TorusPolyvectorDolbeaultCohomology L rs.1 rs.2) pq.val
 
+private theorem polyvectorDegreeFwd_compatible (k : ℕ) :
+    (⋀[ℂ]^k (TorusHochschildGen E)).subtype.comp (polyvectorDegreeFwd L k) =
+      (torusPolyvectorToHochschildEquiv L).toLinearMap.comp (polyvectorDegreeEmbed L k) := by
+  apply DirectSum.linearMap_ext ℂ
+  rintro ⟨⟨p, q⟩, rfl⟩; apply LinearMap.ext; intro κ
+  simp only [polyvectorDegreeFwd, polyvectorDegreeEmbed, LinearMap.comp_apply,
+    DirectSum.toModule_lof, Submodule.coe_subtype, LinearEquiv.coe_coe]
+  rw [torusPolyvectorToHochschildEquiv_lof]
+  rfl
+
 private theorem polyvectorDegreeFwd_injective (k : ℕ) :
     Function.Injective (polyvectorDegreeFwd L k) := by
   let projK :=
     DFinsupp.subtypeDomainLinearMap ℂ
       (fun pq : ℕ × ℕ => TorusPolyvectorDolbeaultCohomology L pq.1 pq.2)
       (fun pq => pq.1 + pq.2 = k)
-  have hcoe :
-      (⋀[ℂ]^k (TorusHochschildGen E)).subtype.comp (polyvectorDegreeFwd L k) =
-        (torusPolyvectorToHochschildEquiv L).toLinearMap.comp (polyvectorDegreeEmbed L k) := by
-    apply DirectSum.linearMap_ext ℂ
-    rintro ⟨⟨p, q⟩, rfl⟩; apply LinearMap.ext; intro κ
-    simp only [polyvectorDegreeFwd, polyvectorDegreeEmbed, LinearMap.comp_apply,
-      DirectSum.toModule_lof, Submodule.coe_subtype, LinearEquiv.coe_coe]
-    rw [torusPolyvectorToHochschildEquiv_lof]
-    rfl
   have hleft : projK.comp (polyvectorDegreeEmbed L k) = LinearMap.id := by
     apply DirectSum.linearMap_ext ℂ
     rintro pq'; apply LinearMap.ext; intro κ
@@ -3512,8 +3469,8 @@ private theorem polyvectorDegreeFwd_injective (k : ℕ) :
       rw [DirectSum.of_eq_of_ne _ _ _ (Ne.symm hval),
         DirectSum.of_eq_of_ne _ _ _ (Ne.symm he)]
   intro u₁ u₂ h
-  have h₁ := LinearMap.congr_fun hcoe u₁
-  have h₂ := LinearMap.congr_fun hcoe u₂
+  have h₁ := LinearMap.congr_fun (polyvectorDegreeFwd_compatible L k) u₁
+  have h₂ := LinearMap.congr_fun (polyvectorDegreeFwd_compatible L k) u₂
   dsimp only [LinearMap.comp_apply, Submodule.coe_subtype, LinearEquiv.coe_coe] at h₁ h₂
   rw [h] at h₁
   have hemb : polyvectorDegreeEmbed L k u₁ = polyvectorDegreeEmbed L k u₂ :=
@@ -3593,6 +3550,27 @@ public def torusPolyvectorDegreeEquiv (k : ℕ) :
   LinearEquiv.ofBijective (polyvectorDegreeFwd L k)
     ⟨polyvectorDegreeFwd_injective L k, polyvectorDegreeFwd_surjective L k⟩
 
+/-- On every homogeneous summand the graded comparison is the restriction of the total HKR map. -/
+@[simp] public theorem torusPolyvectorDegreeEquiv_lof (p q : ℕ)
+    (κ : TorusPolyvectorDolbeaultCohomology L p q) :
+    (torusPolyvectorDegreeEquiv L (p + q)
+        (DirectSum.lof ℂ {ij : ℕ × ℕ // ij.1 + ij.2 = p + q}
+          (fun ij => TorusPolyvectorDolbeaultCohomology L ij.val.1 ij.val.2) ⟨(p, q), rfl⟩ κ)).val =
+      torusPolyvectorToHochschildEquiv L
+        (DirectSum.lof ℂ (ℕ × ℕ) (fun ij => TorusPolyvectorDolbeaultCohomology L ij.1 ij.2)
+          (p, q) κ) := by
+  let x := DirectSum.lof ℂ {ij : ℕ × ℕ // ij.1 + ij.2 = p + q}
+    (fun ij => TorusPolyvectorDolbeaultCohomology L ij.val.1 ij.val.2) ⟨(p, q), rfl⟩ κ
+  calc
+    _ = (polyvectorDegreeFwd L (p + q) x).val := by
+      exact congrArg Subtype.val
+        (LinearEquiv.ofBijective_apply (polyvectorDegreeFwd L (p + q))
+          (hf := ⟨polyvectorDegreeFwd_injective L _, polyvectorDegreeFwd_surjective L _⟩) x)
+    _ = _ := by
+      simpa only [x, LinearMap.comp_apply, Submodule.coe_subtype, LinearEquiv.coe_coe,
+        polyvectorDegreeEmbed, DirectSum.toModule_lof] using
+        LinearMap.congr_fun (polyvectorDegreeFwd_compatible L (p + q)) x
+
 omit [IsZLattice ℝ L] in
 private theorem hochschildAction_inl_ιMulti_lt_zero (s : ℕ) :
     ∀ (q' : ℕ) (g : Fin q' → E) (r' : ℕ), r' < q' →
@@ -3612,7 +3590,7 @@ private theorem hochschildAction_inl_ιMulti_lt_zero (s : ℕ) :
       obtain ⟨b₀, rfl⟩ := (torusDolbeaultExact L r' s).mkQ_surjective α'
       let b₀' : torusDolbeaultClosed L (0 + r') s :=
         castDolbeaultClosed L (Nat.zero_add r').symm b₀
-      obtain ⟨_, _, hh₀⟩ := smoothTangentAction_on_closed L r' 0 s
+      obtain ⟨_, hh₀⟩ := smoothTangentAction_on_closed L r' 0 s
         ⟨ExteriorAlgebra.ιMulti ℂ r' (Matrix.vecTail g),
           ExteriorAlgebra.ιMulti_range ℂ r' (Set.mem_range_self _)⟩ b₀'
       rw [lof_mkQ_castDolbeaultClosed L (Nat.zero_add r').symm b₀] at hh₀
@@ -3653,14 +3631,7 @@ public theorem torusPolyvectorToHochschildEquiv_action (p q : ℕ)
   let u := (antiPowerToDolbeaultEquiv L p).symm β
   have hβ : antiPowerToDolbeaultEquiv L p u = β :=
     (antiPowerToDolbeaultEquiv L p).apply_symm_apply β
-  have hval :
-      (polyvectorBidegreeToHochschildPower L p q
-          (torusPolyvectorDolbeaultTensorEquiv L p q (β ⊗ₜ[ℂ] v))).val =
-        ExteriorAlgebra.map (LinearMap.inr ℂ E ↥(torusPureCovectors (E := E) 0 1)) u.val *
-          ExteriorAlgebra.map (LinearMap.inl ℂ E ↥(torusPureCovectors (E := E) 0 1)) v.val := by
-    unfold polyvectorBidegreeToHochschildPower
-    simp [hochschildPowerBilinear, exteriorPower.wedge, u]
-  rw [hval, _root_.map_mul, Module.End.mul_apply]
+  rw [polyvectorBidegreeToHochschildPower_tmul, _root_.map_mul, Module.End.mul_apply]
   by_cases hq : q ≤ r
   · rw [torusPolyvectorTotalAction_lof_of_le L p q r s hq,
       torusPolyvectorCap_tensorEquiv_tmul L p q r s hq β v α]
@@ -3684,6 +3655,15 @@ public theorem torusPolyvectorToHochschildEquiv_action (p q : ℕ)
           hochschildAction_inl_ιMulti_lt_zero L s q g r hlt α)
       exact LinearMap.congr_fun hmap v
     rw [hvan, LinearMap.map_zero]
+
+/-- The graded HKR equivalence intertwines each homogeneous summand with its smooth cap action. -/
+public theorem torusPolyvectorDegreeEquiv_action (p q : ℕ)
+    (κ : TorusPolyvectorDolbeaultCohomology L p q) :
+    torusHochschildAction L (torusPolyvectorDegreeEquiv L (p + q)
+        (DirectSum.lof ℂ {ij : ℕ × ℕ // ij.1 + ij.2 = p + q}
+          (fun ij => TorusPolyvectorDolbeaultCohomology L ij.val.1 ij.val.2) ⟨(p, q), rfl⟩ κ)).val =
+      torusPolyvectorTotalAction L p q κ := by
+  rw [torusPolyvectorDegreeEquiv_lof, torusPolyvectorToHochschildEquiv_action]
 
 end PolyvectorToHochschildBridge
 end CompactTorusEquivalencesAndRank

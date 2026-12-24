@@ -115,56 +115,20 @@ public theorem torusClosedPure_mem_exact_iff_dolbeaultExact (p q : ℕ)
     torusDolbeaultEquiv_symm_eq_formCoeff_zero L b p q a_dolb]
   rfl
 
-private theorem pureCovector_mem_pureClasses (p q : ℕ)
-    (c : torusPureCovectors (E := E) p q) :
-    torusDeRhamEquiv L (p + q) c.val ∈ torusPureClasses (k := p + q) L p := by
-  let p_fin : Fin ((p + q) + 1) := ⟨p, Nat.lt_succ_of_le (Nat.le_add_right p q)⟩
-  apply (torusDeRham_type_iff_constant L p_fin _).2
-  rw [LinearEquiv.symm_apply_apply]
-  exact (mem_torusPureCovectors_iff p q c.val).1 c.property
+private theorem pureCovectors_map_deRhamEquiv (p q : ℕ) :
+    (torusPureCovectors (E := E) p q).map (torusDeRhamEquiv L (p + q)).toLinearMap =
+      torusPureClasses (k := p + q) L p := by
+  ext β
+  rw [Submodule.mem_map_equiv, mem_torusPureCovectors_iff]
+  exact (torusDeRham_type_iff_constant L
+    (⟨p, Nat.lt_succ_of_le (Nat.le_add_right p q)⟩ : Fin ((p + q) + 1)) β).symm
 
 /-- **Canonical Dolbeault–de Rham `(p, q)`-Hodge isomorphism** on a compact complex torus
 `ComplexTorus L = E ⧸ L`: `H^{p, q}_{\bar\partial}(E ⧸ L) ≃ₗ[ℂ] H^{p, q}_{\mathrm{dR}}(E ⧸ L)`. -/
 public def torusDolbeaultDeRhamEquiv (p q : ℕ) :
-    TorusDolbeaultCohomology L p q ≃ₗ[ℂ] ↥(torusPureClasses (k := p + q) L p) where
-  toFun α :=
-    let c := (torusDolbeaultEquiv L p q).symm α
-    ⟨torusDeRhamEquiv L (p + q) c.val, pureCovector_mem_pureClasses L p q c⟩
-  map_add' α β := by
-    apply Subtype.ext
-    simp only [map_add, Submodule.coe_add]
-  map_smul' z α := by
-    apply Subtype.ext
-    simp only [map_smul, Submodule.coe_smul, RingHom.id_apply]
-  invFun β :=
-    let p_fin : Fin ((p + q) + 1) := ⟨p, Nat.lt_succ_of_le (Nat.le_add_right p q)⟩
-    let c : Alt (p + q) E := (torusDeRhamEquiv L (p + q)).symm β.val
-    have hc : c ∈ torusPureCovectors (E := E) p q :=
-      (mem_torusPureCovectors_iff p q c).2
-        ((torusDeRham_type_iff_constant L p_fin β.val).1 β.property)
-    torusDolbeaultEquiv L p q ⟨c, hc⟩
-  left_inv α := by
-    dsimp only
-    let p_fin : Fin ((p + q) + 1) := ⟨p, Nat.lt_succ_of_le (Nat.le_add_right p q)⟩
-    have hc : (torusDeRhamEquiv L (p + q)).symm
-        (torusDeRhamEquiv L (p + q) ((torusDolbeaultEquiv L p q).symm α).val) ∈
-        torusPureCovectors (E := E) p q := by
-      rw [LinearEquiv.symm_apply_apply]
-      exact ((torusDolbeaultEquiv L p q).symm α).property
-    have hsub :
-        (⟨(torusDeRhamEquiv L (p + q)).symm
-          (torusDeRhamEquiv L (p + q) ((torusDolbeaultEquiv L p q).symm α).val), hc⟩ :
-            torusPureCovectors (E := E) p q) =
-          (torusDolbeaultEquiv L p q).symm α := by
-      apply Subtype.ext
-      exact (torusDeRhamEquiv L (p + q)).symm_apply_apply _
-    exact (congrArg (torusDolbeaultEquiv L p q) hsub).trans
-      ((torusDolbeaultEquiv L p q).apply_symm_apply α)
-  right_inv β := by
-    apply Subtype.ext
-    dsimp only
-    rw [LinearEquiv.symm_apply_apply]
-    exact (torusDeRhamEquiv L (p + q)).apply_symm_apply β.val
+    TorusDolbeaultCohomology L p q ≃ₗ[ℂ] ↥(torusPureClasses (k := p + q) L p) :=
+  (torusDolbeaultEquiv L p q).symm.trans
+    ((torusDeRhamEquiv L (p + q)).ofSubmodules _ _ (pureCovectors_map_deRhamEquiv L p q))
 
 @[simp]
 public theorem torusDolbeaultDeRhamEquiv_class (p q : ℕ) (c : torusPureCovectors (E := E) p q) :

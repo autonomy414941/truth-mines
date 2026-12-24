@@ -332,8 +332,10 @@ the smooth Dolbeault polyvector complex
 pairing `torusPolyvectorCap`
 (`HT^{p, q} → H^{r, s} → H^{r - q, s + p}`), and the degree-`k` and
 total equivalences `torusPolyvectorDegreeEquiv` and
-`torusPolyvectorToHochschildEquiv` intertwining `torusPolyvectorCap`
-with `torusHochschildAction` (`torusPolyvectorToHochschildEquiv_action`),
+`torusPolyvectorToHochschildEquiv`. On each homogeneous summand their comparison is
+`torusPolyvectorDegreeEquiv_lof`; the corresponding smooth cap action agrees with
+`torusHochschildAction` by `torusPolyvectorDegreeEquiv_action` and
+`torusPolyvectorToHochschildEquiv_action`. The package also
 proves that `torusHochschildAction` restricts along pure holomorphic
 tangent polyvectors to `leftDualExteriorAction`
 (`torusModelHochschildAction_inl_inl`, `torusHochschildAction_inl_holo`),
