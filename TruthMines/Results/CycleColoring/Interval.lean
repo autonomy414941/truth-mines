@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.CycleColoring.Recursion
+public import TruthMines.Results.CycleColoring.Recursion
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Tactic.LinearCombination
 
@@ -15,7 +15,7 @@ an extra letter added to all the variables at once.
 
 @[expose] public noncomputable section
 
-namespace TruthMines.CycleColoring
+namespace TruthMines.Results.CycleColoring
 
 open Series
 
@@ -172,4 +172,4 @@ theorem unique (hX : p.Letters X) (hc : p.Solves X c) (hd : p.Solves X d) : c = 
   (p.triangular hX).unique hc.one hd.one ((p.solves_iff.mp hc).2) ((p.solves_iff.mp hd).2)
 
 end Tuning
-end TruthMines.CycleColoring
+end TruthMines.Results.CycleColoring

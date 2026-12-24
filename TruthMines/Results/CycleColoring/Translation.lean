@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.CycleColoring.Interval
+public import TruthMines.Results.CycleColoring.Interval
 
 /-!
 # Translation covariance
@@ -12,7 +12,7 @@ the left are compared with the sum of the corrections on the right.
 
 @[expose] public noncomputable section
 
-namespace TruthMines.CycleColoring.Tuning
+namespace TruthMines.Results.CycleColoring.Tuning
 
 open Series
 
@@ -146,4 +146,4 @@ theorem Letters.add (hX : p.Letters X) (hy : cf y [] = 0) (h : scale p.t y = p.t
     p.Letters (fun i => X i + y) :=
   ⟨fun i => by simp [hX.zero i, hy], fun i => by rw [map_add, hX.linear i, h, smul_add]⟩
 
-end TruthMines.CycleColoring.Tuning
+end TruthMines.Results.CycleColoring.Tuning

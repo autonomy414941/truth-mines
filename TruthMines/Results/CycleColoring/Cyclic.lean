@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.CycleColoring.Gap
+public import TruthMines.Results.CycleColoring.Gap
 
 /-!
 # Euler logarithmic derivatives and cyclic traces
@@ -13,7 +13,7 @@ summing over one unspecified site.
 
 @[expose] public noncomputable section
 
-namespace TruthMines.CycleColoring
+namespace TruthMines.Results.CycleColoring
 
 open Series
 
@@ -812,4 +812,4 @@ theorem cyc_cyclicSeries_reverse {C : Series (Fin q)} (hc : p.Solves letter C)
 end HoleExtraction
 
 end Tuning
-end TruthMines.CycleColoring
+end TruthMines.Results.CycleColoring

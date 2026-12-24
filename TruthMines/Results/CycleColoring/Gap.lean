@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.CycleColoring.Substitution
+public import TruthMines.Results.CycleColoring.Substitution
 
 /-!
 # Factoring across missing sites
@@ -12,7 +12,7 @@ marginals then has the full joint independence property.
 
 @[expose] public noncomputable section
 
-namespace TruthMines.CycleColoring
+namespace TruthMines.Results.CycleColoring
 
 open Series
 
@@ -126,4 +126,4 @@ theorem marginal_cycle (gap : ∀ u v, ∑ i, c (u ++ i :: v) = c u * c v)
 
 end
 
-end TruthMines.CycleColoring
+end TruthMines.Results.CycleColoring

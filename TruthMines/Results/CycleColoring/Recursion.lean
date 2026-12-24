@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.CycleColoring.Series
+public import TruthMines.Results.CycleColoring.Series
 
 /-!
 # Solving identities degree by degree
@@ -12,7 +12,7 @@ weights, and for auxiliary series in the positivity argument.
 
 @[expose] public noncomputable section
 
-namespace TruthMines.CycleColoring.Series
+namespace TruthMines.Results.CycleColoring.Series
 
 variable {α : Type}
 
@@ -209,4 +209,4 @@ theorem Agree.inv (h : Agree n f g) (hf : cf f [] = 1) (hg : cf g [] = 1) :
     Agree n f⁻¹ g⁻¹ := fun w hw =>
   sub_eq_zero.mp ((h.inv_diff hf hg w hw.le).trans (sub_eq_zero.mpr (h w hw).symm))
 
-end TruthMines.CycleColoring.Series
+end TruthMines.Results.CycleColoring.Series

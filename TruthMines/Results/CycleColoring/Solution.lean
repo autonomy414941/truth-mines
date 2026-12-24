@@ -1,25 +1,24 @@
 module
 
-public import TruthMines.CycleColoring.Statement
-import TruthMines.CycleColoring.Positivity
+public import TruthMines.Results.CycleColoring.Statement
+import TruthMines.Results.CycleColoring.Positivity
 
 /-!
 # The one-dependent case of the cycle coloring problem
 
-An affirmative answer for (1,q), every q ≥ 5, in Holroyd, Hutchcroft and
-Levy, *Finitely dependent cycle coloring*, §6(i), Electron. Commun. Probab. 23 (2018), Paper No. 64, arXiv:1707.09374.
+An affirmative answer for `(1, q)`, every `q ≥ 5`, in Holroyd, Hutchcroft and
+Levy, *Finitely dependent cycle coloring*, §6(i), Electron. Commun. Probab. 23
+(2018), Paper No. 64, `arXiv:1707.09374`.
 -/
 
-public section
-
-namespace TruthMines.CycleColoring
+namespace TruthMines.Results.CycleColoring
 
 open Series
 
-/-- For every q ≥ 5 there are dihedral- and color-symmetric one-dependent
-proper q-colorings of all cycles, with common interval marginals. -/
-theorem one_dependent_cycles (q : ℕ) (hq : 5 ≤ q) :
-    ∃ p c : List (Fin q) → ℝ, CycleLaws p c := by
+/-- For every `q ≥ 5` there are dihedral- and color-symmetric one-dependent
+proper `q`-colorings of all cycles, with common interval marginals. -/
+public theorem one_dependent_cycles : Claim.one_dependent_cycles := by
+  intro q hq
   obtain ⟨t⟩ := Tuning.exists_tuning hq
   obtain ⟨C, hc⟩ := t.solve t.alphabet
   let p_law : List (Fin q) → ℝ := fun w =>
@@ -52,4 +51,4 @@ theorem one_dependent_cycles (q : ℕ) (hq : 5 ≤ q) :
           ← Finset.sum_mul, t.sum_cyc_cyclicSeries hc w]
         rw [mul_comm (t.mult (w.length + 1)) (cf C w), mul_inv_cancel_right₀ (t.mult_pos hlen).ne'] }
 
-end TruthMines.CycleColoring
+end TruthMines.Results.CycleColoring

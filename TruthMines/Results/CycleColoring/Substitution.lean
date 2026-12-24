@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.CycleColoring.Translation
+public import TruthMines.Results.CycleColoring.Translation
 
 /-!
 # Substitutions of letters
@@ -12,7 +12,7 @@ possible colors at a missing site.
 
 @[expose] public noncomputable section
 
-namespace TruthMines.CycleColoring
+namespace TruthMines.Results.CycleColoring
 
 namespace Series
 
@@ -183,4 +183,4 @@ theorem relabel_letter (e : Equiv.Perm α) (i : α) :
 
 end Series
 
-end TruthMines.CycleColoring
+end TruthMines.Results.CycleColoring

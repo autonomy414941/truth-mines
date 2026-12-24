@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.CycleColoring.Statement
+public import TruthMines.Results.CycleColoring.Statement
 public import Mathlib.Algebra.Algebra.Pi
 public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 public import Mathlib.Tactic.Linarith
@@ -19,7 +19,7 @@ calculations, with no bound on the number of letters in an input.
 
 @[expose] public noncomputable section
 
-namespace TruthMines.CycleColoring
+namespace TruthMines.Results.CycleColoring
 
 def Series (α : Type) := List α → ℝ
 
@@ -130,4 +130,4 @@ instance : Algebra ℝ (Series α) := Algebra.ofModule left_scale (by
   simp only [cf_mul, cf_smul, Finset.mul_sum, mul_left_comm x])
 
 end Series
-end TruthMines.CycleColoring
+end TruthMines.Results.CycleColoring

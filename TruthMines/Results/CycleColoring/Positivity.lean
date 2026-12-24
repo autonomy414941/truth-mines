@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.CycleColoring.Cyclic
+public import TruthMines.Results.CycleColoring.Cyclic
 public import Mathlib.Algebra.Ring.Parity
 
 /-!
@@ -13,7 +13,7 @@ coefficients are nonnegative and supported on proper color paths.
 
 @[expose] public noncomputable section
 
-namespace TruthMines.CycleColoring
+namespace TruthMines.Results.CycleColoring
 
 open Series
 
@@ -1188,4 +1188,4 @@ theorem cyc_cyclicSeries_proper {C : Series (Fin q)} (hc : p.Solves letter C)
   rw [htr, mul_zero]
 
 end Tuning
-end TruthMines.CycleColoring
+end TruthMines.Results.CycleColoring
