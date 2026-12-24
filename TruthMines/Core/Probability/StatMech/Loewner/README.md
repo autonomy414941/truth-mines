@@ -7,8 +7,9 @@ This directory belongs to Target 3 (*Critical scaling limits & Loewner evolution
 the namespace `TruthMines.Core.Probability.StatMech`. It treats the chordal Loewner equation in the
 upper half-plane `ℍ` for a continuous driving function, and chordal `SLE_κ`, which is the case of
 the driving function `√κ B` for a Brownian motion `B`. The main theorem is Schramm's
-characterization of the laws of `SLE_κ` by scale invariance and the domain Markov property. The
-theorems are classical, and no new result is claimed.
+characterization of the laws of `SLE_κ` by scale invariance and the domain Markov property, and the
+theorem of Rohde and Schramm that `SLE_κ` swallows real points if and only if `κ > 4`. The theorems
+are classical, and no new result is claimed.
 
 ## The Loewner equation
 
@@ -85,6 +86,38 @@ Items 4 and 5 are also proved, in another way, in the Lean project
 [`brownian-motion`](https://github.com/RemyDegenne/brownian-motion) by R. Degenne et al. The proofs
 here are independent of it.
 
+## The phases of SLE on the real line
+
+The Loewner equation can also be solved for a real point `x ≠ U_0`. The solution stays on the real
+line and ends when it meets `U`.
+
+1. For every continuous driving function `U`, every `t ≥ 0` and every real `x ≠ U_0`, the point `x`
+   is in the closure of `K_t` if and only if the solution from `x` does not exist up to time `t`
+   (`mem_closure_loewnerHull_iff`).
+2. For `κ ≤ 4`, almost surely no hull of `SLE_κ` has a real point other than `0` in its closure
+   (`ae_forall_notMem_closure_hull`).
+3. For `κ > 4`, almost surely every real point is in the closure of `K_t` for some `t`
+   (`ae_forall_exists_mem_closure_hull`).
+
+These are results of Rohde and Schramm. Their Lemma 6.2 (in the arXiv version) states item 2 for the
+trace, and their Lemma 6.5 states for each fixed point of the closed half-plane other than `0` that
+it is almost surely swallowed if `κ > 4`. Here only real points are treated, but item 3 holds for all
+of them at the same time. The statements are about the hulls, and the existence of the trace is not
+used.
+
+Up to the time when it meets `U`, the distance `X` of the solution from `U` satisfies the Bessel
+equation `dX = 2 / X dt ± √κ dB`. Mathlib has no stochastic calculus at the pinned version, and none
+is developed here: the noise is additive, so the equation can be solved path by path. The tool which
+replaces Itô's formula is the following.
+
+4. Let `K` be a compact set in a finite-dimensional space, let `z ∈ K`, and let `b` be a vector field
+   of class `C¹` near `K`. For each `t ≥ 0` there are a measurable random time `σ ≤ t` and a solution
+   of `Z_s = z + ∫₀ˢ b(Z_r) dr + (B_s - B_0) v` on `[0, σ]` with values in `K`, such that `σ = t` or
+   `Z_σ` is in the boundary of `K`. If `F` is of class `C³` near `K` and
+   `∂_b F + ½ ∂_v ∂_v F ≤ c` on `K`, then `E F(Z_σ) ≤ F(z) + c E σ` (`exists_exit`).
+
+Items 2 and 3 follow from item 4 for the functions `x² - log x`, `x ^ (1 - 4 / κ)` and `-x²`.
+
 ## Modules
 
 For the Loewner equation:
@@ -109,22 +142,38 @@ For Schramm–Loewner evolution:
 - [`ChainSpace.lean`](ChainSpace.lean): item 1.
 - [`SchrammLoewner.lean`](SchrammLoewner.lean): items 2 and 3.
 
+For the phases on the real line:
+
+- [`AdditiveNoise.lean`](AdditiveNoise.lean): solutions of equations with additive noise, and their
+  continuous dependence on the noise.
+- [`ShortTime.lean`](ShortTime.lean): the generator, and the mean of a function of the solution after
+  a short time, from Taylor's formula.
+- [`ExitTime.lean`](ExitTime.lean): the exit time from a compact set, and its approximation on a grid.
+- [`ExitFormula.lean`](ExitFormula.lean): item 4.
+- [`BoundaryPoints.lean`](BoundaryPoints.lean): item 1.
+- [`RealTrajectories.lean`](RealTrajectories.lean): order and reflection of real solutions.
+- [`BesselFlow.lean`](BesselFlow.lean): items 2 and 3 for the Bessel equation.
+- [`RealPhases.lean`](RealPhases.lean): items 2 and 3.
+
 ## Not treated here
 
 - The existence of a mapping-out function for every hull, and the converse direction of Loewner's
   theorem: that every family of hulls with the local growth property and half-plane capacity `2 t`
   comes from a continuous driving function.
-- The equation on the real line and the swallowing of boundary points.
-- The trace of `SLE_κ` (Rohde–Schramm) and its phases, and `SLE_κ` in other domains.
+- The order in which `SLE_κ` with `κ > 4` swallows two real points, and Cardy's formula for `SLE_6`.
+- The trace of `SLE_κ` (Rohde–Schramm) and its phases in `ℍ`, and `SLE_κ` in other domains.
 
 ## References
 
 - N. Berestycki, J. R. Norris,
   [*Lectures on Schramm–Loewner Evolution*](https://www.statslab.cam.ac.uk/~james/Lectures/sle.pdf),
-  2016, Theorem 4.3, Section 7.1, Propositions 8.1 and 8.2, Theorems 8.5 and 9.1.
+  2016, Theorem 4.3, Section 7.1, Propositions 8.1 and 8.2, Theorems 8.5 and 9.1, Propositions 10.1
+  and 10.3.
 - G. F. Lawler, *Conformally Invariant Processes in the Plane*, Mathematical Surveys and Monographs
   114, AMS, 2005, Sections 4.1 and 4.7.
 - D. Revuz, M. Yor, *Continuous Martingales and Brownian Motion*, 3rd ed., Springer, 1999, Sections
   I.1 to I.3 and Theorem I.2.1.
 - O. Schramm, *Scaling limits of loop-erased random walks and uniform spanning trees*, Israel J.
   Math. 118 (2000) 221–288.
+- S. Rohde, O. Schramm, [*Basic properties of SLE*](https://arxiv.org/abs/math/0106036), Ann. of
+  Math. 161 (2005) 883–924, Section 6.
