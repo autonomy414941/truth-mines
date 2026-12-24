@@ -145,48 +145,6 @@ open TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger
 open TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger.Cut
 open TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.CellCutoff TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.ForwardAtlas
 
-private theorem leftCut_sub_norm {m n : ℕ} (x X : Tuples (m+n)) :
-    ‖(cutL x : Tuples m)-cutL X‖ ≤ ‖x-X‖ := by
-  rw [pi_norm_le_iff_of_nonneg (norm_nonneg _)]
-  intro i
-  change ‖timeFlip (x (Fin.castAdd n i.rev)) - timeFlip (X (Fin.castAdd n i.rev))‖ ≤ _
-  rw [← map_sub timeFlip,LinearIsometryEquiv.norm_map]
-  exact norm_le_pi_norm (x-X) _
-
-private theorem rightCut_sub_norm {m n : ℕ} (x X : Tuples (m+n)) :
-    ‖(cutR x : Tuples n)-cutR X‖ ≤ ‖x-X‖ := by
-  rw [pi_norm_le_iff_of_nonneg (norm_nonneg _)]
-  intro i
-  exact norm_le_pi_norm (x-X) (Fin.natAdd m i)
-
-theorem reflected_pair_centred_support {m n : ℕ} (X : Tuples (m+n))
-    (a : Test m) (b : Test n) {r : ℝ} (hr : 0 ≤ r)
-    (ha : tsupport (a : Tuples m → ℂ) ⊆ Metric.closedBall (cutL X) r)
-    (hb : tsupport (b : Tuples n → ℂ) ⊆ Metric.closedBall (cutR X) r) :
-    tsupport (reflectedTestPair timeFlip a b : Tuples (m+n) → ℂ) ⊆ Metric.closedBall X r := by
-  apply closure_minimal _ Metric.isClosed_closedBall
-  intro x hx
-  have hp : reflectedTestPair timeFlip a b x ≠ 0 := hx
-  rw [reflectedTestPair_apply,mul_ne_zero_iff] at hp
-  have hL : ‖(cutL x : Tuples m)-cutL X‖ ≤ r := by
-    rw [← dist_eq_norm]
-    apply ha (subset_tsupport a _)
-    intro he
-    apply hp.1
-    change star (a (cutL x : Tuples m)) = 0
-    rw [he,star_zero]
-  have hR : ‖(cutR x : Tuples n)-cutR X‖ ≤ r := by
-    rw [← dist_eq_norm]
-    exact hb (subset_tsupport b hp.2)
-  rw [Metric.mem_closedBall,dist_eq_norm,pi_norm_le_iff_of_nonneg hr]
-  intro j
-  refine Fin.addCases (fun i => ?_) (fun i => ?_) j
-  · have hh := (norm_le_pi_norm ((cutL x : Tuples m)-cutL X) i.rev).trans hL
-    change ‖timeFlip (x (Fin.castAdd n i.rev.rev))-timeFlip (X (Fin.castAdd n i.rev.rev))‖ ≤ r at hh
-    change ‖x (Fin.castAdd n i)-X (Fin.castAdd n i)‖ ≤ r
-    simpa only [Fin.rev_rev,← map_sub timeFlip,LinearIsometryEquiv.norm_map] using hh
-  · exact (norm_le_pi_norm ((cutR x : Tuples n)-cutR X) i).trans hR
-
 /-- The actual two reflected masks have one quantitative fundamental box.
 Both masks use the full E0′ derivative orders chosen by the caller. -/
 theorem calibrated_physical_cut_geometry {m n : ℕ} (Y : Tuples (m+n)) {τ : ℝ} (hτ : 0 < τ)

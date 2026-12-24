@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.CalibratedCuts
 public import Mathlib.LinearAlgebra.Matrix.AbsoluteValue
+public import TruthMines.Core.Geometry.EuclideanUnitCube
 
 @[expose] public section
 
@@ -47,31 +48,16 @@ def flatGramCut (m n : ℕ) : Flat (m+n) ≃ₗᵢ[ℝ] WithLp 2 (Flat m × Flat
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.PointGramGeometry
 namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.QuantifiedCellMeasures
 
-def openCell (d : ℕ) : Set (Eucl d) := {x | ∀ i, x i ∈ Ioo (0:ℝ) 1}
-
-theorem openCell_measurable (d : ℕ) : MeasurableSet (openCell d) := by
-  rw [show openCell d = ⋂ i : Fin d, {x | x i ∈ Ioo (0:ℝ) 1} by
-    ext x
-    simp only [openCell,mem_ofPred_eq,mem_iInter]]
-  exact MeasurableSet.iInter fun i => measurableSet_Ioo.preimage
-    (PiLp.continuous_apply 2 (fun _ : Fin d => ℝ) i).measurable
-
-theorem volume_openCell (d : ℕ) : volume (openCell d) = 1 := by
-  rw [← (PiLp.volume_preserving_toLp (Fin d)).measure_preimage (openCell_measurable d).nullMeasurableSet]
-  have he : (WithLp.toLp 2 ⁻¹' openCell d) = Set.pi Set.univ (fun _ : Fin d => Ioo (0:ℝ) 1) := by
-    ext x
-    simp [openCell,Set.mem_pi]
-  rw [he]
-  exact (Real.volume_pi_Ioo (a := (0 : Fin d → ℝ)) (b := 1)).trans (by simp)
+open TruthMines.Core.Geometry
 
 /-- The calibrated Fourier cell has unit volume; the cost of all
 coordinate derivatives is bounded by the genuine supremum of the jets. -/
 theorem unitCell_direction_integral_bound {d : ℕ} (f : 𝓢(Eucl d,ℂ)) (v : Eucl d) (j : ℕ)
-    (hv : ‖v‖ ≤ 1) (hf : tsupport (f : Eucl d → ℂ) ⊆ openCell d)
+    (hv : ‖v‖ ≤ 1) (hf : tsupport (f : Eucl d → ℂ) ⊆ openUnitCube d)
     (M : ℝ) (hD : ∀ x, ‖iteratedFDeriv ℝ j (f : Eucl d → ℂ) x‖ ≤ M) :
     (∫ x, ‖((fun g : 𝓢(Eucl d,ℂ) => ∂_{v} g)^[j]) f x‖) ≤ M := by
   let g := ((fun f : 𝓢(Eucl d,ℂ) => ∂_{v} f)^[j]) f
-  have hgs : tsupport (g : Eucl d → ℂ) ⊆ openCell d := by
+  have hgs : tsupport (g : Eucl d → ℂ) ⊆ openUnitCube d := by
     dsimp only [g]
     rw [← iteratedLineDerivOp_const_eq_iter_lineDerivOp]
     exact (SchwartzMap.tsupport_iteratedLineDerivOp_subset _ _).trans hf
@@ -81,10 +67,10 @@ theorem unitCell_direction_integral_bound {d : ℕ} (f : 𝓢(Eucl d,ℂ)) (v : 
     refine ((iteratedFDeriv ℝ j (f : Eucl d → ℂ) x).le_opNorm _).trans ?_
     simp only [Finset.prod_const,Finset.card_univ,Fintype.card_fin]
     exact (mul_le_of_le_one_right (norm_nonneg _) (pow_le_one₀ (norm_nonneg _) hv)).trans (hD x)
-  let U := openCell d
+  let U := openUnitCube d
   have hI : Integrable (U.indicator (fun _ => M)) (volume : Measure (Eucl d)) := by
-    rw [integrable_indicator_iff (openCell_measurable d)]
-    exact integrableOn_const (by simp [volume_openCell])
+    rw [integrable_indicator_iff (measurableSet_openUnitCube d)]
+    exact integrableOn_const (by simp [volume_openUnitCube])
   have hh (x : Eucl d) : ‖g x‖ ≤ U.indicator (fun _ => M) x := by
     by_cases hx : x ∈ U
     · rw [indicator_of_mem hx]
@@ -92,8 +78,8 @@ theorem unitCell_direction_integral_bound {d : ℕ} (f : 𝓢(Eucl d,ℂ)) (v : 
     · rw [indicator_of_notMem hx,image_eq_zero_of_notMem_tsupport (fun he => hx (hgs he)),norm_zero]
   change (∫ x, ‖g x‖) ≤ _
   refine (integral_mono g.integrable.norm hI hh).trans_eq ?_
-  rw [integral_indicator_const _ (openCell_measurable d)]
-  simp [measureReal_def, volume_openCell]
+  rw [integral_indicator_const _ (measurableSet_openUnitCube d)]
+  simp [measureReal_def, volume_openUnitCube]
 
 theorem grid_weight_factorizes (d : ℕ) :
     (∑' j : KVec d, ∏ i, intWeight (j i)) = (∑' k : ℤ, intWeight k)^d := by

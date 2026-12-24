@@ -151,29 +151,29 @@ private theorem mode_nonneg (n p : ℕ) (A b : ℝ) {R τ : ℝ} (hR : 0≤R) :
 private theorem mode_scale (n p : ℕ) {A b R τ : ℝ} (hτ : 0<τ) (ht : τ≤1) (hR : 0≤R) :
     physicalCutModeBudget n p A b R (τ/4) ≤ physicalCutModeBudget n p A b 1 (1/4)*(inverseGapGrowthScale R τ)^(n*p) := by
   let D := 2*Real.pi*((n:ℝ)*4+1)
-  let degreeScale := (((n+n:ℕ):ℝ)+1)
+  let twoBlockDegree := (((n+n:ℕ):ℝ)+1)
   let P := Real.sqrt (A*((n+n).factorial:ℝ)^b)
   have hD : 0≤D := by dsimp [D]; positivity
   have hW : 0≤ inverseGapGrowthScale R τ := zero_le_one.trans (W_one_le hτ ht hR)
-  have hQ : 0≤degreeScale := by dsimp [degreeScale]; positivity
+  have hQ : 0≤twoBlockDegree := by dsimp [twoBlockDegree]; positivity
   have h₁ : 0≤cutMaskJet n p (τ/4)+D := add_nonneg (zero_le_one.trans (le_max_left _ _)) hD
   have h₂ : cutMaskJet n p (τ/4)+D ≤ (cutMaskJet n p (1/4)+D)*τ⁻¹ := by
     rw [add_mul]
     exact add_le_add (mask_scale n p hτ ht)
       (le_mul_of_one_le_right hD (one_le_inv_iff₀.2 ⟨hτ,ht⟩))
-  have hI : degreeScale*(3*R+1)*(2*(cutMaskJet n p (τ/4)+D)) ≤
-      (degreeScale*4*(2*(cutMaskJet n p (1/4)+D)))*inverseGapGrowthScale R τ := by
+  have hI : twoBlockDegree*(3*R+1)*(2*(cutMaskJet n p (τ/4)+D)) ≤
+      (twoBlockDegree*4*(2*(cutMaskJet n p (1/4)+D)))*inverseGapGrowthScale R τ := by
     have hR' : 3*R+1 ≤ 4*(1+R) := by linarith
     calc
-      _ ≤ degreeScale*(4*(1+R))*(2*(cutMaskJet n p (τ/4)+D)) :=
+      _ ≤ twoBlockDegree*(4*(1+R))*(2*(cutMaskJet n p (τ/4)+D)) :=
         mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hR' hQ) (by positivity)
-      _ ≤ degreeScale*(4*(1+R))*(2*((cutMaskJet n p (1/4)+D)*τ⁻¹)) :=
+      _ ≤ twoBlockDegree*(4*(1+R))*(2*((cutMaskJet n p (1/4)+D)*τ⁻¹)) :=
         mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left h₂ (by norm_num)) (by positivity)
       _ = _ := by unfold inverseGapGrowthScale; rw [div_eq_mul_inv]; ring
-  change P*(degreeScale*(3*R+1)*(2*(cutMaskJet n p (τ/4)+D)))^(n*p) ≤
-    P*(degreeScale*(3*1+1)*(2*(cutMaskJet n p (1/4)+D)))^(n*p)*(inverseGapGrowthScale R τ)^(n*p)
+  change P*(twoBlockDegree*(3*R+1)*(2*(cutMaskJet n p (τ/4)+D)))^(n*p) ≤
+    P*(twoBlockDegree*(3*1+1)*(2*(cutMaskJet n p (1/4)+D)))^(n*p)*(inverseGapGrowthScale R τ)^(n*p)
   rw [show (3:ℝ)*1+1=4 by norm_num]
-  apply (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (show 0≤degreeScale*(3*R+1)*(2*(cutMaskJet n p (τ/4)+D)) by positivity)
+  apply (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (show 0≤twoBlockDegree*(3*R+1)*(2*(cutMaskJet n p (τ/4)+D)) by positivity)
     hI _) (Real.sqrt_nonneg _)).trans_eq
   rw [mul_pow,← mul_assoc]
 

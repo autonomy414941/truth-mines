@@ -60,29 +60,6 @@ theorem osGrowthNorm_compact_jet_envelope {n k : ℕ} (f : Test n)
       rw [he,zero_apply,norm_zero,mul_zero]
       positivity
 
-private def leftCutOp (m n : ℕ) : Tuples (m+n) →L[ℝ] Tuples m :=
-  ContinuousLinearMap.pi fun i => timeFlip.toContinuousLinearMap.comp
-    (ContinuousLinearMap.proj (Fin.castAdd n i.rev))
-
-private def rightCutOp (m n : ℕ) : Tuples (m+n) →L[ℝ] Tuples n :=
-  ContinuousLinearMap.pi fun i => ContinuousLinearMap.proj (Fin.natAdd m i)
-
-private theorem leftCutOp_norm (m n : ℕ) : ‖leftCutOp m n‖ ≤ 1 := by
-  apply ContinuousLinearMap.opNorm_le_bound _ zero_le_one
-  intro x
-  rw [one_mul,pi_norm_le_iff_of_nonneg (norm_nonneg x)]
-  intro i
-  change ‖timeFlip (x (Fin.castAdd n i.rev))‖ ≤ ‖x‖
-  rw [LinearIsometryEquiv.norm_map]
-  exact norm_le_pi_norm x _
-
-private theorem rightCutOp_norm (m n : ℕ) : ‖rightCutOp m n‖ ≤ 1 := by
-  apply ContinuousLinearMap.opNorm_le_bound _ zero_le_one
-  intro x
-  rw [one_mul,pi_norm_le_iff_of_nonneg (norm_nonneg x)]
-  intro i
-  exact norm_le_pi_norm x (Fin.natAdd m i)
-
 private theorem cut_norm_jet {E G : Type*} [NormedAddCommGroup E] [NormedAddCommGroup G]
     [NormedSpace ℝ E] [NormedSpace ℝ G] (L : E →L[ℝ] G) (hL : ‖L‖ ≤ 1)
     (f : 𝓢(G,ℂ)) (k : ℕ) (x : E) :
@@ -99,18 +76,18 @@ theorem reflected_pair_jet_envelope {m n k : ℕ} (a : Test m) (b : Test n) (B D
     ∀ j ≤ k, ∀ x, ‖iteratedFDeriv ℝ j (reflectedTestPair timeFlip a b :
       Tuples (m+n) → ℂ) x‖ ≤ (B+D)^j := by
   intro j hj x
-  let f := (a : Tuples m → ℂ) ∘ leftCutOp m n
-  let g := (b : Tuples n → ℂ) ∘ rightCutOp m n
+  let f := (a : Tuples m → ℂ) ∘ reflectedSlots m n
+  let g := (b : Tuples n → ℂ) ∘ forwardSlots m n
   let F := Complex.conjLIE ∘ f
-  have hf : ContDiff ℝ ∞ f := a.smooth'.comp (leftCutOp m n).contDiff
-  have hg : ContDiff ℝ ∞ g := b.smooth'.comp (rightCutOp m n).contDiff
+  have hf : ContDiff ℝ ∞ f := a.smooth'.comp (reflectedSlots m n).contDiff
+  have hg : ContDiff ℝ ∞ g := b.smooth'.comp (forwardSlots m n).contDiff
   have hF : ContDiff ℝ ∞ F := Complex.conjCLE.contDiff.comp hf
   have hleft (i : ℕ) (hi : i ≤ k) : ‖iteratedFDeriv ℝ i F x‖ ≤ B^i := by
     change ‖iteratedFDeriv ℝ i (Complex.conjLIE ∘ f) x‖ ≤ _
     rw [Complex.conjLIE.norm_iteratedFDeriv_comp_left]
-    exact (cut_norm_jet _ (leftCutOp_norm m n) a _ _).trans (ha i hi _)
+    exact (cut_norm_jet _ (reflectedSlots_norm m n) a _ _).trans (ha i hi _)
   have hright (i : ℕ) (hi : i ≤ k) : ‖iteratedFDeriv ℝ i g x‖ ≤ D^i :=
-    (cut_norm_jet _ (rightCutOp_norm m n) b _ _).trans (hb i hi _)
+    (cut_norm_jet _ (forwardSlots_norm m n) b _ _).trans (hb i hi _)
   have he : (reflectedTestPair timeFlip a b : Tuples (m+n) → ℂ) = fun x => F x*g x := by
     funext x
     rw [reflectedTestPair_apply]
@@ -126,28 +103,70 @@ theorem reflected_pair_jet_envelope {m n k : ℕ} (a : Test m) (b : Test n) (B D
     (mul_le_mul (hleft i (hle.trans hj)) (hright (j-i) ((Nat.sub_le _ _).trans hj))
       (norm_nonneg _) (pow_nonneg hB i)) (by positivity)
 
+theorem leftCut_sub_norm {m n : ℕ} (x X : Tuples (m+n)) :
+    ‖(cutL x : Tuples m)-cutL X‖ ≤ ‖x-X‖ := by
+  change ‖reflectedSlots m n x-reflectedSlots m n X‖ ≤ ‖x-X‖
+  rw [← map_sub]
+  exact (ContinuousLinearMap.le_opNorm _ _).trans
+    (mul_le_of_le_one_left (norm_nonneg _) (reflectedSlots_norm m n))
+
+theorem rightCut_sub_norm {m n : ℕ} (x X : Tuples (m+n)) :
+    ‖(cutR x : Tuples n)-cutR X‖ ≤ ‖x-X‖ := by
+  change ‖forwardSlots m n x-forwardSlots m n X‖ ≤ ‖x-X‖
+  rw [← map_sub]
+  exact (ContinuousLinearMap.le_opNorm _ _).trans
+    (mul_le_of_le_one_left (norm_nonneg _) (forwardSlots_norm m n))
+
+theorem reflected_pair_centred_support {m n : ℕ} (X : Tuples (m+n))
+    (a : Test m) (b : Test n) {r : ℝ} (hr : 0 ≤ r)
+    (ha : tsupport (a : Tuples m → ℂ) ⊆ Metric.closedBall (cutL X) r)
+    (hb : tsupport (b : Tuples n → ℂ) ⊆ Metric.closedBall (cutR X) r) :
+    tsupport (reflectedTestPair timeFlip a b : Tuples (m+n) → ℂ) ⊆ Metric.closedBall X r := by
+  apply closure_minimal _ Metric.isClosed_closedBall
+  intro x hx
+  have hp : reflectedTestPair timeFlip a b x ≠ 0 := hx
+  rw [reflectedTestPair_apply,mul_ne_zero_iff] at hp
+  have hL : ‖(cutL x : Tuples m)-cutL X‖ ≤ r := by
+    rw [← dist_eq_norm]
+    apply ha (subset_tsupport a _)
+    intro he
+    apply hp.1
+    change star (a (cutL x : Tuples m)) = 0
+    rw [he,star_zero]
+  have hR : ‖(cutR x : Tuples n)-cutR X‖ ≤ r := by
+    rw [← dist_eq_norm]
+    exact hb (subset_tsupport b hp.2)
+  rw [Metric.mem_closedBall,dist_eq_norm,pi_norm_le_iff_of_nonneg hr]
+  intro j
+  refine Fin.addCases (fun i => ?_) (fun i => ?_) j
+  · have hh := (norm_le_pi_norm ((cutL x : Tuples m)-cutL X) i.rev).trans hL
+    change ‖timeFlip (x (Fin.castAdd n i.rev.rev))-timeFlip (X (Fin.castAdd n i.rev.rev))‖ ≤ r at hh
+    change ‖x (Fin.castAdd n i)-X (Fin.castAdd n i)‖ ≤ r
+    simpa only [Fin.rev_rev,← map_sub timeFlip,LinearIsometryEquiv.norm_map] using hh
+  · exact (norm_le_pi_norm ((cutR x : Tuples n)-cutR X) i).trans hR
+
+/-- The zero-centered case of the same reflected support estimate. -/
 theorem reflected_pair_radial_support {m n : ℕ} (a : Test m) (b : Test n) {R : ℝ} (hR : 0 ≤ R)
     (ha : ∀ x ∈ tsupport (a : Tuples m → ℂ), ‖x‖ ≤ R)
     (hb : ∀ x ∈ tsupport (b : Tuples n → ℂ), ‖x‖ ≤ R) :
     ∀ x ∈ tsupport (reflectedTestPair timeFlip a b : Tuples (m+n) → ℂ), ‖x‖ ≤ R := by
-  suffices tsupport (reflectedTestPair timeFlip a b : Tuples (m+n) → ℂ) ⊆ Metric.closedBall 0 R by
+  have hL : cutL (0 : Tuples (m+n)) = (0 : Tuples m) := by
+    change reflectedSlots m n 0 = 0
+    exact map_zero _
+  have hR' : cutR (0 : Tuples (m+n)) = (0 : Tuples n) := by
+    change forwardSlots m n 0 = 0
+    exact map_zero _
+  have ha' : tsupport (a : Tuples m → ℂ) ⊆ Metric.closedBall (cutL (0 : Tuples (m+n))) R := by
     intro x hx
-    simpa only [Metric.mem_closedBall,dist_zero_right] using this hx
-  apply closure_minimal _ Metric.isClosed_closedBall
+    rw [hL,Metric.mem_closedBall,dist_zero_right]
+    exact ha x hx
+  have hb' : tsupport (b : Tuples n → ℂ) ⊆ Metric.closedBall (cutR (0 : Tuples (m+n))) R := by
+    intro x hx
+    rw [hR',Metric.mem_closedBall,dist_zero_right]
+    exact hb x hx
   intro x hx
-  have hV : (reflectedTestPair timeFlip a b) x ≠ 0 := hx
-  rw [reflectedTestPair_apply,mul_ne_zero_iff] at hV
-  have hL : ‖(cutL x : Tuples m)‖ ≤ R :=
-    ha _ (subset_tsupport a (fun h => hV.1 (by
-      change star (a (cutL x : Tuples m)) = 0
-      rw [h,star_zero])))
-  have hR' : ‖(cutR x : Tuples n)‖ ≤ R := hb _ (subset_tsupport b hV.2)
-  rw [Metric.mem_closedBall,dist_zero_right,pi_norm_le_iff_of_nonneg hR]
-  intro i
-  refine Fin.addCases (fun j => ?_) (fun j => ?_) i
-  · have he := (norm_le_pi_norm (cutL x : Tuples m) j.rev).trans hL
-    simpa only [cutL,Fin.rev_rev,LinearIsometryEquiv.norm_map] using he
-  · exact (norm_le_pi_norm (cutR x : Tuples n) j).trans hR'
+  have h := reflected_pair_centred_support (0 : Tuples (m+n)) a b hR ha' hb' hx
+  simpa only [Metric.mem_closedBall,dist_zero_right] using h
 
 /-- The genuine diagonal Gram datum can be tested with quantitative masks
 at an arbitrary degree. This is the E0′ input to the explicit mode bound. -/

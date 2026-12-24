@@ -465,7 +465,9 @@ or ambient extension.
   The existing [SchwingerPhysicalCut](SchwingerPhysicalCut.lean)
   proof is factored into its explicit prescribed-mask version and
   its original qualitative compact-chart corollary, so both use
-  the same actual Fourier and semigroup expansion.
+  the same actual Fourier and semigroup expansion. Collision-flat and
+  quantitative tests reuse the same reflected/forward continuous linear
+  projections, and the radial support estimate is the zero-centered case.
 * [CalibratedMasks](Wightman/EuclideanAnalytic/CalibratedMasks.lean)
   and [CalibratedCuts](Wightman/EuclideanAnalytic/CalibratedCuts.lean)
   choose genuine compact positive-time masks with explicit separation,
@@ -476,7 +478,8 @@ or ambient extension.
   and [QuantitativeAtlas](Wightman/EuclideanAnalytic/QuantitativeAtlas.lean)
   turn these into one common source chart with a controlled inverse norm
   and an explicit Fourier-cost bound. The absolute Fubini formula uses
-  Core's existing finite product sum; the Jacobian uses Mathlib's
+  Core's existing finite product sum and the same open unit cube as
+  the Radó lattice-counting foundation; the Jacobian uses Mathlib's
   determinant bound.
 * [QuantitativeDensity](Wightman/EuclideanAnalytic/QuantitativeDensity.lean)
   retains the pointwise estimate from the already adopted analytic

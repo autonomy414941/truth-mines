@@ -7,6 +7,7 @@ public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.Euclid
 set_option autoImplicit false
 noncomputable section
 
+open TruthMines.Core.Geometry
 open Set Filter Function MeasureTheory LineDeriv
 open scoped BigOperators SchwartzMap Topology ContDiff NNReal ENNReal InnerProductSpace FourierTransform
 open TruthMines.Core.OperatorTheory.OsterwalderSchrader
@@ -267,7 +268,7 @@ theorem weightedTorusCost_affine_from_unitJet {E : Type*} [NormedAddCommGroup E]
     {d : ℕ} (hd : 0 < d) (m : ℕ) (f : 𝓢(E,ℂ)) (g : 𝓢(Eucl d,ℂ))
     (A : Eucl d →L[ℝ] E) (b : E)
     (hcomp : (g : Eucl d → ℂ) = fun x => f (A x+b))
-    (hg : tsupport (g : Eucl d → ℂ) ⊆ openCell d)
+    (hg : tsupport (g : Eucl d → ℂ) ⊆ openUnitCube d)
     {M L : ℝ} (hM : 0 ≤ M) (hL : 1 ≤ L) (hA : ‖A‖ ≤ L)
     (hf : ∀ j ≤ m+2*d, ∀ x, ‖iteratedFDeriv ℝ j (f : E → ℂ) x‖ ≤ M) :
     weightedTorusCost g m ≤
@@ -345,7 +346,7 @@ theorem corrected_E0_rotated_affine_cauchy {F : ScalarFamily} (h : ScalarOSAnaly
   let P := packedJetCoefficient N p L
   let B := cutNumericalCoefficient (m+1) (n+1) p A b R τ
   have hD' : ∀ i ≤ k, ∀ y, ‖iteratedFDeriv ℝ i (f : Eucl (N*4) → ℂ) y‖ ≤ M := hD
-  have hg' : tsupport (g : Eucl (N*4) → ℂ) ⊆ openCell (N*4) := hg
+  have hg' : tsupport (g : Eucl (N*4) → ℂ) ⊆ openUnitCube (N*4) := hg
   have hn : 0 < N*4 := by dsimp only [N]; positivity
   have hG := weightedTorusCost_affine_from_unitJet hn (N*p) f g C d he hg' hM hL (hC.trans hE) hD'
   have hG' : weightedTorusCost g ((m+1)*p+(n+1)*p) ≤ P*M := by
