@@ -42,8 +42,12 @@ structure ConvexNormalFamily (D : Conn) (c : OpenPartialHomeomorph M E) (B : Set
   smooth_inverse : ContDiffOn ℝ ∞ (endpoints.symm : E × E → E × E) endpoints.target
   base : ∀ z ∈ endpoints.source, (endpoints z).1 = z.1
   zero : ∀ x ∈ B, (x,0) ∈ endpoints.source ∧ endpoints (x,0) = (x,x)
+  derivative_zero : ∀ x ∈ B, HasFDerivAt (fun v : E => (endpoints (x,v)).2)
+    (ContinuousLinearMap.id ℝ E) 0
   star : ∀ z ∈ endpoints.source, ∀ s ∈ Icc (0:ℝ) 1, (z.1,s • z.2) ∈ endpoints.source
   interpolation : ℝ × (E × E) → E
+  radial : ∀ z ∈ endpoints.source, ∀ s ∈ Icc (0:ℝ) 1,
+    (endpoints (z.1,s • z.2)).2 = interpolation (s,endpoints z)
   smooth_interpolation : ContDiffOn ℝ ∞ interpolation (Ioo (-2:ℝ) 2 ×ˢ (B ×ˢ B))
   smooth_actual : ContMDiffOn 𝓘(ℝ,ℝ × (E × E)) I₀ ∞ (fun q => c.symm (interpolation q))
     (Ioo (-2:ℝ) 2 ×ˢ (B ×ˢ B))
@@ -263,7 +267,20 @@ theorem whitehead_convex_normal_neighborhood (D : Conn)
       rw [show e (x,0) = F.endpointPair τ (x,0) from congrFun he _]
       simp [SprayFlow.endpointPair,F.endpoint_zero c.open_target sm htτ db]
     exact ⟨inN es (ez.symm ▸ ⟨hx,hx⟩),ez⟩
-  have nstar (z : E × E) (hz : z ∈ n.source) (t : ℝ) (ht' : t ∈ Icc 0 1) : (z.1,t • z.2) ∈ n.source := by
+  have nder (x : E) (hx : x ∈ B) :
+      HasFDerivAt (fun v : E => (n (x,v)).2) (ContinuousLinearMap.id ℝ E) 0 := by
+    have H := edomain (ns (x,0) (nzero x hx).1)
+    have hx' : (x,(0:E)) ∈ ball (x₀,0) F.r := by
+      simpa [SprayFlow.endpointDomain,scalePhase] using H
+    have eq : (fun v : E => (n (x,v)).2) = F.endpoint τ x := by
+      funext v
+      change (e (x,v)).2 = _
+      rw [he]
+      rfl
+    rw [eq]
+    exact F.endpoint_hasFDerivAt_zero c.open_target sm htτ τpos.ne' hx'
+  have nstar (z : E × E) (hz : z ∈ n.source) (t : ℝ) (ht' : t ∈ Icc 0 1) :
+      (z.1,t • z.2) ∈ n.source ∧ (n (z.1,t • z.2)).2 = interp (t,n z) := by
     let q := n z
     have qt : q ∈ B ×ˢ B := nt ▸ n.map_source hz
     have zq : e.symm q = z := n.left_inv hz
@@ -280,12 +297,16 @@ theorem whitehead_convex_normal_neighborhood (D : Conn)
     rw [zq] at ginside
     have se := scaled_endpoint F c.open_target sm htτ (edomain eorig) ht' (edomain es)
     change F.endpoint τ z.1 (t • z.2) = Q (z,t) at se
-    apply inN es
-    rw [show e (z.1,t • z.2) = F.endpointPair τ (z.1,t • z.2) from congrFun he _]
-    change z.1 ∈ B ∧ F.endpoint τ z.1 (t • z.2) ∈ B
-    refine ⟨?_,se.symm ▸ ginside⟩
-    rw [← nbase z hz]
-    exact qt.1
+    refine ⟨?_,?_⟩
+    · apply inN es
+      rw [show e (z.1,t • z.2) = F.endpointPair τ (z.1,t • z.2) from congrFun he _]
+      change z.1 ∈ B ∧ F.endpoint τ z.1 (t • z.2) ∈ B
+      refine ⟨?_,se.symm ▸ ginside⟩
+      rw [← nbase z hz]
+      exact qt.1
+    · change (e (z.1,t • z.2)).2 = Q (e.symm q,t)
+      rw [zq,show e (z.1,t • z.2) = F.endpointPair τ (z.1,t • z.2) from congrFun he _]
+      exact se
   have uniqueness (q : E × E) (hq : q ∈ B ×ˢ B)
       (l u : ℝ) (hl : l < 0) (hu : 1 < u) (η : ℝ → M)
       (eta : IsGeodesicOn D η (Ioo l u)) (eta0 : η 0 = c.symm q.1) (eta1 : η 1 = c.symm q.2)
@@ -338,8 +359,10 @@ theorem whitehead_convex_normal_neighborhood (D : Conn)
     smooth_inverse := einv.mono (nt.symm ▸ BBt)
     base := nbase
     zero := nzero
-    star := nstar
+    derivative_zero := nder
+    star := fun z hz t ht => (nstar z hz t ht).1
     interpolation := interp
+    radial := fun z hz t ht => (nstar z hz t ht).2
     smooth_interpolation := smi
     smooth_actual := sactual
     chart_domain := fun x hx y hy t ht' => Qtarget (e.symm (x,y)) (e.map_target (BBt ⟨hx,hy⟩)) t ht'
