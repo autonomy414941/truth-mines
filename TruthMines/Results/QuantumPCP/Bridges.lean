@@ -21,10 +21,11 @@ Connects candidate affirmative and refutation propositions directly to
    `PromisePolyTimeReducible.toQuantum`,
    `quantumPCPConjecture_of_karp : QuantumPCPConjecture_Karp → Claim.QuantumPCPConjecture`,
    and `promiseP_eq_inQMA_implies_quantumPCP_karp`.
-3. **Classical-Witness (`Promise-NP`) Containment Collapse Bridge**:
+3. **Classical-Witness (`Promise-NP` and `Promise-QCMA`) Containment Collapse Bridges**:
    `PromiseInNP`, `promiseInNP_language_iff_inNP`, `PromiseInNP.of_reducible`,
-   `AllConstantGapLHInNP`, `constantGapLH_in_NP_collapses_QMA_karp`, and
-   `constantGapLH_in_NP_collapses_QMA_languages`.
+   `AllConstantGapLHInNP`, `constantGapLH_in_NP_collapses_QMA_karp`,
+   `constantGapLH_in_NP_collapses_QMA_languages`, `PromiseInQCMA`, `PromiseInQCMA.of_reducible`,
+   `AllConstantGapLHInQCMA`, and `constantGapLH_in_QCMA_collapses_QMA_karp`.
 4. **Affirmative Gap-Amplification Bridge from `ThresholdLHPromise`**:
    `ThresholdLHPromise`, `localHamiltonianPromise_reduces_to_thresholdLH`,
    `quantumPCPConjecture_karp_of_thresholdLH_reduction`, and
@@ -882,6 +883,85 @@ theorem constantGapLH_in_NP_collapses_QMA_languages
     ∀ L : Language Bool, InQMA (languageToPromise L) → InNP L := by
   intro L hL
   exact (promiseInNP_language_iff_inNP L).mp (constantGapLH_in_NP_collapses_QMA_karp hLH hPCP _ hL)
+
+/-- Computational-basis bitstring `c : QubitBasis D.n` vanishes on the leading `D.ancillaCount`
+clean ancilla wires of `D : QMAVerifierData`. -/
+def QMAVerifierData.IsClassicalWitness (D : QMAVerifierData) (c : QubitBasis D.n) : Prop :=
+  ∀ j : Fin D.n, j.val < D.ancillaCount → c j = false
+
+/-- Unit computational-basis state vector `|c⟩` associated with classical witness `c`. -/
+def QMAVerifierData.classicalWitnessVec (D : QMAVerifierData) (c : QubitBasis D.n) :
+    QubitBasis D.n → ℂ :=
+  fun x => if x = c then 1 else 0
+
+theorem classicalWitnessVec_allowed (D : QMAVerifierData) {c : QubitBasis D.n}
+    (hc : D.IsClassicalWitness c) : D.IsAllowedWitness (D.classicalWitnessVec c) := by
+  intro x ⟨j, hj, hxj⟩
+  simp only [QMAVerifierData.classicalWitnessVec, ite_eq_right_iff]
+  intro hxc; subst hxc
+  have hfalse := hc j hj
+  rw [hfalse] at hxj; cases hxj
+
+theorem classicalWitnessVec_normSq (D : QMAVerifierData) (c : QubitBasis D.n) :
+    Kitaev.vectorNormSq (D.classicalWitnessVec c) = 1 := by
+  unfold Kitaev.vectorNormSq QMAVerifierData.classicalWitnessVec
+  rw [Finset.sum_eq_single c]
+  · simp
+  · intro x _ hne; simp [hne]
+  · intro hm; exact False.elim (hm (Finset.mem_univ c))
+
+/-- Uniform `Promise-QCMA` (`completeness ≥ 2/3`, `soundness ≤ 1/3` over classical computational-
+basis witnesses fed into a polynomial-time generated universal quantum verifier circuit `D`). -/
+def PromiseInQCMA {αΓ : Type} (P : PromiseProblem (List αΓ)) : Prop :=
+  ∃ (pN pGates : Polynomial ℕ) (gen : List αΓ → QMAVerifierData),
+    Nonempty (TM2ComputableInPolyTime (id : List αΓ → List αΓ) encodeQMAVerifier gen) ∧
+    (∀ x : List αΓ,
+      (gen x).n ≤ pN.eval x.length ∧ (gen x).gates.length ≤ pGates.eval x.length) ∧
+    (∀ x ∈ P.yes, ∃ c : QubitBasis (gen x).n,
+      (gen x).IsClassicalWitness c ∧
+      (2 : ℝ) / 3 ≤ (gen x).acceptProb ((gen x).classicalWitnessVec c)) ∧
+    (∀ x ∈ P.no, ∀ c : QubitBasis (gen x).n,
+      (gen x).IsClassicalWitness c →
+      (gen x).acceptProb ((gen x).classicalWitnessVec c) ≤ (1 : ℝ) / 3)
+
+/-- `PromiseInQCMA` is closed under polynomial-time many-one promise reductions across arbitrary
+finite alphabets (`P₁ ≤_p P₂` and `P₂ ∈ Promise-QCMA` imply `P₁ ∈ Promise-QCMA`). -/
+theorem PromiseInQCMA.of_reducible {αΓ βΓ : Type}
+    [Fintype αΓ] [Inhabited αΓ] [Fintype βΓ] [Inhabited βΓ]
+    {P₁ : PromiseProblem (List αΓ)} {P₂ : PromiseProblem (List βΓ)}
+    (hred : PromisePolyTimeReducible P₁ P₂) (hQCMA : PromiseInQCMA P₂) :
+    PromiseInQCMA P₁ := by
+  rcases hred with ⟨f, hy, hn, ⟨hf_tm⟩⟩
+  rcases hQCMA with ⟨pN, pGates, gen, ⟨hgen_tm⟩, hBounds, hYes, hNo⟩
+  refine ⟨pN.comp (outLenPoly hf_tm), pGates.comp (outLenPoly hf_tm), gen ∘ f,
+    ⟨compComputableInPolyTime hf_tm hgen_tm⟩, ?_, ?_, ?_⟩
+  · intro x
+    have hfx : (f x).length ≤ (outLenPoly hf_tm).eval x.length := by
+      simpa using tm2ComputableInPolyTime_output_length_le hf_tm x
+    obtain ⟨h1, h2⟩ := hBounds (f x)
+    simp only [Function.comp_apply, Polynomial.eval_comp]
+    exact ⟨le_trans h1 (poly_eval_mono pN hfx), le_trans h2 (poly_eval_mono pGates hfx)⟩
+  · intro x hx
+    exact hYes (f x) (hy x hx)
+  · intro x hx
+    exact hNo (f x) (hn x hx)
+
+/-- Hypothesis that every constant-promise-gap `(k, d)`-local Hamiltonian problem admits a
+classical-witness quantum verifier (`Promise-QCMA`, e.g. polynomial-size state-preparation
+circuit witnesses). -/
+def AllConstantGapLHInQCMA : Prop :=
+  ∀ (k d : ℕ) (a b : ℝ) (hd : 2 ≤ d) (hab : a < b),
+    1 ≤ k → 0 ≤ a → b ≤ 1 → PromiseInQCMA (LocalHamiltonianPromise d k a b hd hab)
+
+/-- Refutation / complexity-collapse bridge: if every constant-gap `(k, d)`-local Hamiltonian
+problem lies in `PromiseInQCMA`, then `QuantumPCPConjecture_Karp` collapses all of `InQMA` into
+`PromiseInQCMA`. -/
+theorem constantGapLH_in_QCMA_collapses_QMA_karp
+    (hLH : AllConstantGapLHInQCMA) (hPCP : QuantumPCPConjecture_Karp) :
+    ∀ P : PromiseProblem (List Bool), InQMA P → PromiseInQCMA P := by
+  rcases hPCP with ⟨k, d, a, b, hd, hab, hk, ha, hb, hhard⟩
+  intro P hP
+  exact PromiseInQCMA.of_reducible (hhard P hP) (hLH k d a b hd hab hk ha hb)
 
 /-! ## 4. Uniform Inverse-Polynomial-Gap Baseline and Gap-Amplification Bridges -/
 
