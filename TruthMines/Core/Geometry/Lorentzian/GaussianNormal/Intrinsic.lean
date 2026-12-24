@@ -30,18 +30,16 @@ local notation "Conn" => CovariantDerivative Iₘ V (TangentSpace Iₘ : M → T
 /-- The classical local Gaussian normal coordinate theorem, relative to
 a chosen spatial chart of a genuine spacelike hypersurface. The metric
 has unit lapse, zero shift and positive spatial part, and the time lines
-are the actual affine geodesics of the constructed Levi-Civita connection.
+are the actual affine geodesics of the chosen compatible, torsion-free connection.
 All initial derivatives agree with the original marking and unit normal. -/
-theorem SpacelikeMarking.exists_gaussianCoordinatesOn (m : SpacelikeMarking G X S)
+theorem SpacelikeMarking.gaussianCoordinatesOn_of_compatible_torsionFree (m : SpacelikeMarking G X S)
     (dim : Module.finrank ℝ (ℝ × X) = Module.finrank ℝ V)
-    (u : OpenPartialHomeomorph S X) (hu : u ∈ IsManifold.maximalAtlas Iₛ ∞ S) {p : S} (pu : p ∈ u.source) :
-    ∃ (D : Conn) (e : OpenPartialHomeomorph M (ℝ × X)) (δ : ℝ) (W : Set X),
-      G.toPseudoRiemannianMetric.Compatible D ∧ D.torsion = 0 ∧
-      (∀ U : Set M, IsOpen U → ContMDiffCovariantDerivativeOn V ∞ D.toFun U) ∧
+    (u : OpenPartialHomeomorph S X) (hu : u ∈ IsManifold.maximalAtlas Iₛ ∞ S) {p : S} (pu : p ∈ u.source)
+    (D : Conn) (hmet : G.toPseudoRiemannianMetric.Compatible D) (htor : D.torsion = 0) :
+    ∃ (e : OpenPartialHomeomorph M (ℝ × X)) (δ : ℝ) (W : Set X),
       0 < δ ∧ u p ∈ W ∧ e.target = Ioo (-δ) δ ×ˢ W ∧ m.NormalCoordinatesOn u e W ∧
       (∀ y ∈ W, IsGeodesicOn D (fun t => e.symm (t,y)) (Ioo (-δ) δ)) ∧ G.GaussianMetricForm e := by
   let g := G.toPseudoRiemannianMetric
-  obtain ⟨D,hmet,htor⟩ := AtlasConnection.existsCompatibleTorsionFree g
   have hreg := g.compatible_torsionFree_smooth D hmet htor
   let c := chartAt V (m.map p)
   have hc : c ∈ IsManifold.maximalAtlas Iₘ ∞ M := IsManifold.chart_mem_maximalAtlas _
@@ -62,6 +60,23 @@ theorem SpacelikeMarking.exists_gaussianCoordinatesOn (m : SpacelikeMarking G X 
     have hyk : ((0:ℝ),y) ∈ k.source := ks ▸ ⟨⟨by linarith,hδ⟩,hy⟩
     exact ⟨uy,mc,hyk,hk,hj⟩
   have hg : ∀ y ∈ W, IsGeodesicOn D (fun t => e.symm (t,y)) (Ioo (-δ) δ) := hgeo
-  exact ⟨D,e,δ,W,hmet,htor,hreg,hδ,qp,et,H,hg,m.gaussianMetric_of_normalGeodesics dim H hδ et D hmet htor hg⟩
+  exact ⟨e,δ,W,hδ,qp,et,H,hg,m.gaussianMetric_of_normalGeodesics dim H hδ et D hmet htor hg⟩
+
+/-- The classical local Gaussian normal coordinate theorem, with the
+Levi-Civita connection constructed from the Lorentzian metric. -/
+theorem SpacelikeMarking.exists_gaussianCoordinatesOn (m : SpacelikeMarking G X S)
+    (dim : Module.finrank ℝ (ℝ × X) = Module.finrank ℝ V)
+    (u : OpenPartialHomeomorph S X) (hu : u ∈ IsManifold.maximalAtlas Iₛ ∞ S) {p : S} (pu : p ∈ u.source) :
+    ∃ (D : Conn) (e : OpenPartialHomeomorph M (ℝ × X)) (δ : ℝ) (W : Set X),
+      G.toPseudoRiemannianMetric.Compatible D ∧ D.torsion = 0 ∧
+      (∀ U : Set M, IsOpen U → ContMDiffCovariantDerivativeOn V ∞ D.toFun U) ∧
+      0 < δ ∧ u p ∈ W ∧ e.target = Ioo (-δ) δ ×ˢ W ∧ m.NormalCoordinatesOn u e W ∧
+      (∀ y ∈ W, IsGeodesicOn D (fun t => e.symm (t,y)) (Ioo (-δ) δ)) ∧ G.GaussianMetricForm e := by
+  let g := G.toPseudoRiemannianMetric
+  obtain ⟨D,hmet,htor⟩ := AtlasConnection.existsCompatibleTorsionFree g
+  obtain ⟨e,δ,W,hδ,qp,et,H,hgeo,hG⟩ :=
+    m.gaussianCoordinatesOn_of_compatible_torsionFree dim u hu pu D hmet htor
+  exact ⟨D,e,δ,W,hmet,htor,g.compatible_torsionFree_smooth D hmet htor,
+    hδ,qp,et,H,hgeo,hG⟩
 
 end TruthMines.Core.Geometry.Lorentzian

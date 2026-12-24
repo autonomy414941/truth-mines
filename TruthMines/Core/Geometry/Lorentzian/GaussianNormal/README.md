@@ -26,8 +26,39 @@ not assume a coordinate metric of the desired block form.
   standard codimension-one condition; the ambient and spatial model
   spaces may differ.
 
+The whole-hypersurface extension follows the classical normal tubular
+neighborhood theorem (B. O'Neill, *Semi-Riemannian Geometry*, Academic
+Press, 1983, Proposition 7.26), including the metric portion of
+C. Gérard, [Microlocal Analysis of Quantum Fields on Curved Spacetimes](https://arxiv.org/abs/1901.10175),
+§5.4.3, Proposition 5.4.7.
+
+* `LocalPatch.lean`: passes from the local Gaussian coordinates for one
+  fixed smooth compatible torsion-free connection to maps on the
+  actual product of time with the hypersurface, including their exact
+  initial differential and Gaussian metric block.
+* `PatchGluing.lean`: proves that the local normal-geodesic maps agree as
+  germs on their common initial slice by uniqueness of the genuine
+  chart geodesic equation. Existing whole-marking gluing then produces
+  a single open partial homeomorphism with both forward and inverse
+  local germs.
+* `TubeWidth.lean`: uses Mathlib's smooth convex selection theorem
+  (partition of unity) to select a strictly positive smooth radius on
+  the whole hypersurface in any open neighborhood of the zero section.
+* `GlobalCollar.lean`: `SpacelikeMarking.exists_globalGaussianCollar`
+  constructs the genuine smooth Levi-Civita connection, a smooth
+  positive radius $δ(s)$, and one smooth diffeomorphism from
+  $\{(t,s):|t|<\delta(s)\}$ onto an open ambient neighborhood of
+  the whole embedded spacelike hypersurface, inside any prescribed
+  open neighborhood of the marking. The actual geodesic equation
+  holds throughout every time fiber; the full initial derivative,
+  unit lapse, zero shift, positive spatial metric and smooth spatial
+  coefficients in actual product charts are all proved. The surface
+  may be noncompact, and no Cauchy hypothesis is required.
+
 The package reuses the intrinsic geodesic spray and its atlas transfer,
 `SmoothMetricConnection`, the shared smooth flow, `SpacelikeCollar` and
-`SpacelikeMarking`. The result is local; it makes no assertion about a
-uniform collar of a noncompact hypersurface, global injectivity of the
-normal exponential, or geodesic completeness.
+`SpacelikeMarking` and `NeighborhoodGluing`. The global neighborhood
+is global over the entire hypersurface, but is small in the normal
+direction. It makes no claim of a uniform width for noncompact
+hypersurfaces, geodesic completeness, causal compatibility, or a global
+Einstein evolution theorem.
