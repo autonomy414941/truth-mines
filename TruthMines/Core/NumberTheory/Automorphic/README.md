@@ -496,11 +496,15 @@ Fourier theory:
   It also supplies the actual twisted centralizer algebra, the scalar
   extension isomorphism from its fixed algebra
   (`twistedCentralizerAlgebra_baseChange`), the centralizer-unit
-  isomorphism, and the exact norm-image criterion in the matrix
-  centralizer (`rationalNormClasses_mem_range_iff`).
+  isomorphism, and an exact-representative reformulation of norm-class membership
+  (`rationalNormClasses_mem_range_iff_exactRepresentative`): the chosen
+  representative itself is an ordered norm of a commuting element, not
+  just conjugate to one. It is not an arithmetic norm-solvability test.
   [FiniteCompatibility](Global/CyclicBaseChange/FiniteCompatibility.lean)
   identifies the finite Frobenius classes and rational representative
-  with the existing residue Shintani norm. No first-formalization claim
+  with the existing residue Shintani norm; the existing finite-field
+  conjugacy descent now invokes the general reflection theorem while
+  the stronger finite-ring descent remains intact. No first-formalization claim
   is made: compare the field-level theorems in
   [Langlands-lib, revision 20124de5, CyclicNormLemma](https://github.com/math-yiluo/Langlands-lib/blob/20124de54138ba3e96c8689cdaaf934ff299d2ba/Langlands/BaseChange/CyclicNormLemma.lean)
   and the [CslibFrontier rational canonical form](https://github.com/cslib-community/cslib-frontier/tree/7c25159ebb6c524deab1ccb0128ec99b9b4c1baf/CslibFrontier/Foundations/LinearAlgebra).
@@ -509,19 +513,32 @@ Fourier theory:
 - [Arith/Adele/GaloisDescent.lean](../Arith/Adele/GaloisDescent.lean)
   proves the actual restricted-product adele-ring map and fixed-element
   characterization `A_E^{Γ} = A_F` for finite Galois number-field
-  extensions. [AdelicAction](Global/CyclicBaseChange/AdelicAction.lean)
+  extensions, and identifies the induced unit-group map and Galois
+  action with the established idelic maps. [AdelicAction](Global/CyclicBaseChange/AdelicAction.lean)
   lifts this to the actual `AdelicGL` (both a matrix and its inverse
   descend), gives the continuous Galois action on the genuine rational
   automorphic quotient, and identifies the rational norm with the
-  ambient adelic norm and its local evaluations.
+  ambient adelic norm. The all-place formula `adelicGLEval_twistedNorm`
+  retains the ordered product of transported local components also at
+  split places, and `adelicGLEval_twistedNorm_fixed` gives the genuine
+  completion-automorphism norm at a fixed place.
   [AdelicOrbit](Global/CyclicBaseChange/AdelicOrbit.lean) constructs the
   actual closed twisted stabilizer and continuous injective orbit map
   on its quotient, identifies the rational points in each rational
   twisted orbit (`rationalGL_mem_adelicTwistedOrbit_iff`), and proves
   that finite Galois automorphisms preserve every ambient Borel Haar
-  normalization (`adelicGalois_preservesHaar`). These results establish
-  the algebraic and ambient-group geometry entering the global twisted
-  trace calculation; they do not assert the local-global norm criterion
+  normalization (`adelicGalois_preservesHaar`). The shared
+  [AdelicGroup/Measure](AdelicGroup/Measure.lean) instances use the actual
+  locally compact, second-countable unit topology and its Borel sigma
+  algebra. [DiscreteQuotient](../../MeasureTheory/DiscreteQuotient.lean)
+  constructs exact Borel domains for discrete subgroup actions from
+  the local quotient covering. On the actual rational automorphic
+  quotient, `automorphicMeasure` is independent of the fundamental
+  domain; `automorphicMeasure_Weil` gives the counting-fiber Weil
+  integral, and `galQuotientAction_preservesMeasure` proves the Galois
+  action preserves this actual quotient measure. These results establish
+  the algebraic and measured ambient-group geometry entering the global
+  twisted trace calculation; they do not assert the local-global norm criterion
   of I §2, orbital-integral matching, the twisted trace identity, or
   global automorphic induction or descent.
 - [Global/RationalLattice.lean](Global/RationalLattice.lean) defines the

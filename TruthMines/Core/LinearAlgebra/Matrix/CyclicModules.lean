@@ -18,7 +18,7 @@ import Mathlib.RingTheory.UniqueFactorizationDomain.GCDMonoid
 We use the native PID module structure theorem and improve its unordered
 cyclic factors by a two-factor Bézout equivalence. The construction works
 directly with the cyclic polynomial quotient modules, not a matrix Smith
-algorithm. 
+algorithm.
 -/
 
 @[expose] public section

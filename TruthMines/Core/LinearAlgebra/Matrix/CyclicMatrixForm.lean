@@ -105,7 +105,7 @@ private theorem blockMatrix_eq_toMatrix {ι κ : Type*} [Fintype ι] [DecidableE
 
 /-- The polynomial module associated to a matrix acting on the actual
 coordinate vector space. -/
-abbrev MatrixModule {κ : Type*} [Fintype κ] [DecidableEq κ] (A : Matrix κ κ K) :=
+abbrev MatrixModule {R κ : Type*} [CommRing R] [Fintype κ] [DecidableEq κ] (A : Matrix κ κ R) :=
   Module.AEval' (Matrix.toLin' A)
 
 set_option maxHeartbeats 600000 in
@@ -261,6 +261,26 @@ theorem isConj_map_iff {κ : Type*} [Fintype κ] [DecidableEq κ]
         (listModuleEquiv l hl g).symm⟩
     exact he.trans (hh.trans hg.symm)
   · exact isConj_map_forward f
+
+/-- The ordinary conjugacy relation on matrix units agrees with
+ordinary conjugacy in the matrix ring. -/
+theorem matrix_conj_iff {κ : Type*} [Fintype κ] [DecidableEq κ]
+    (a b : GeneralLinearGroup κ K) :
+    IsConj (a : Matrix κ κ K) b ↔ IsConj a b := by
+  constructor
+  · rintro ⟨c,hc⟩
+    apply isConj_iff.mpr
+    refine ⟨c,Units.ext ?_⟩
+    change c.val * a.val * c⁻¹.val = b.val
+    rw [hc.eq,mul_assoc,Units.mul_inv,mul_one]
+  · exact fun h => (Units.coeHom (Matrix κ κ K)).map_isConj h
+
+/-- The same scalar-extension reflection on the actual general linear group. -/
+theorem generalLinear_isConj_map_iff {κ : Type*} [Fintype κ] [DecidableEq κ]
+    (f : K →+* L) (a b : GeneralLinearGroup κ K) :
+    IsConj (GeneralLinearGroup.map f a) (GeneralLinearGroup.map f b) ↔ IsConj a b :=
+  (matrix_conj_iff _ _).symm.trans
+    ((isConj_map_iff f a.val b.val).trans (matrix_conj_iff a b))
 
 private theorem list_fixed_of_map_eq {T : Type*} (f : T → T) (l : List T) (h : l.map f = l) :
     ∀ t ∈ l, f t = t := by

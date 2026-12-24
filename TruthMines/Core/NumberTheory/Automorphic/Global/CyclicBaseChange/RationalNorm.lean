@@ -66,17 +66,6 @@ private theorem coeff_base {σ : Gal(E/F)} {n : ℕ}
   ext i j
   exact σ.commutes (u i j)
 
-private theorem matrix_conj_iff {K : Type*} [Field K] {n : ℕ}
-    (a b : GeneralLinearGroup (Fin n) K) :
-    IsConj (a : Matrix (Fin n) (Fin n) K) b ↔ IsConj a b := by
-  constructor
-  · rintro ⟨c,hc⟩
-    apply isConj_iff.mpr
-    refine ⟨c,Units.ext ?_⟩
-    change c.val * a.val * c⁻¹.val = b.val
-    rw [hc.eq, mul_assoc, Units.mul_inv, mul_one]
-  · exact fun h => (Units.coeHom (Matrix (Fin n) (Fin n) K)).map_isConj h
-
 private theorem fixed_in_base [FiniteDimensional F E] [IsGalois F E]
     (σ : Gal(E/F)) (hσ : Subgroup.zpowers σ = ⊤)
     (z : E) (hz : σ z = z) : z ∈ Set.range (algebraMap F E) := by
@@ -120,8 +109,7 @@ the scalar-extension homomorphism. -/
 theorem rationalConj_iff_extension {n : ℕ} (a b : GeneralLinearGroup (Fin n) F) :
     IsConj (GeneralLinearGroup.map (algebraMap F E) a)
       (GeneralLinearGroup.map (algebraMap F E) b) ↔ IsConj a b :=
-  (matrix_conj_iff _ _).symm.trans
-    ((isConj_map_iff (algebraMap F E) a.val b.val).trans (matrix_conj_iff a b))
+  generalLinear_isConj_map_iff (algebraMap F E) a b
 
 private theorem det_eval_line {n : ℕ} (A B : Matrix (Fin n) (Fin n) E) (r : E) :
     ((A.map Polynomial.C + (Polynomial.X : E[X]) • B.map Polynomial.C).det).eval r =
@@ -693,11 +681,12 @@ def twistedCentralizerUnitsEquiv (σ : Gal(E/F)) (n : ℕ)
   map_mul' z w := Subtype.ext (Units.ext rfl)
 
 
-/-- The rational norm image is exactly the set of classes whose
-representative is an ordered norm inside its own extension centralizer.
-This is the norm-image criterion at the general matrix level, without
-assuming that the centralizer is an elliptic torus. -/
-theorem rationalNormClasses_mem_range_iff [FiniteDimensional F E] [IsGalois F E] [Infinite F]
+/-- Membership of a rational class in the norm image gives an exact
+ordered-norm representative, not merely a conjugate of the chosen matrix.
+The witness necessarily commutes with that matrix after scalar extension.
+This is an exact-representative reformulation, not a test for arithmetic
+norm solvability. -/
+theorem rationalNormClasses_mem_range_iff_exactRepresentative [FiniteDimensional F E] [IsGalois F E] [Infinite F]
     (σ : Gal(E/F)) (hσ : Subgroup.zpowers σ = ⊤) (n : ℕ)
     (u : GeneralLinearGroup (Fin n) F) :
     ConjClasses.mk u ∈ Set.range (rationalNormClasses σ hσ n) ↔

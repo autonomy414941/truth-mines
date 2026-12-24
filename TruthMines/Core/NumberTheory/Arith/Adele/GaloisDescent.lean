@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.NumberTheory.Arith.Adele.Defs
+public import TruthMines.Core.NumberTheory.Arith.Adele.Norm
 public import TruthMines.Core.NumberTheory.Arith.Place.LocalGlobal
 
 /-!
@@ -47,6 +47,19 @@ theorem mapRing_apply (i : K →+* L) (x : Adele K) (w : Place L) :
 theorem mapRing_apply_of (i : K →+* L) {v : Place K} {w : Place L}
     (h : w.comap i = v) (x : Adele K) :
     mapRing i x w = Place.map i h (x v) := by subst v; rfl
+
+/-- On ideles the new ring map is exactly the existing placewise
+idele map. Both use the native map on the completion units. -/
+@[simp] theorem mapRing_toAdele (i : K →+* L) (x : Idele K) :
+    mapRing i (Idele.toAdele x) = Idele.toAdele (Idele.map i x) :=
+  Adele.ext fun _ => rfl
+
+/-- Compatibility with the existing equivalence between ideles and
+units of the adele ring. -/
+theorem units_mapRing (i : K →+* L) (x : Idele K) :
+    Units.map (mapRing i).toMonoidHom (Idele.unitsEquiv x) =
+      Idele.unitsEquiv (Idele.map i x) :=
+  Units.ext (mapRing_toAdele i x)
 
 theorem mapRing_injective (i : K →+* L) :
     Function.Injective (mapRing i) := by
@@ -123,6 +136,12 @@ def galRingAut : Gal(L/K) →* (Adele L ≃+* Adele L) where
 omit [NumberField K] in
 theorem galRingAut_apply (σ : Gal(L/K)) (x : Adele L) :
     galRingAut σ x = mapRing σ.toRingHom x := rfl
+
+omit [NumberField K] in
+/-- The Galois action restricts to the existing idelic action. -/
+@[simp] theorem galRingAut_toAdele (σ : Gal(L/K)) (x : Idele L) :
+    galRingAut σ (Idele.toAdele x) = Idele.toAdele (σ • x) :=
+  mapRing_toAdele σ.toRingHom x
 
 @[simp] theorem galRingAut_mapRing (σ : Gal(L/K)) (x : Adele K) :
     galRingAut σ (mapRing (algebraMap K L) x) = mapRing (algebraMap K L) x := by

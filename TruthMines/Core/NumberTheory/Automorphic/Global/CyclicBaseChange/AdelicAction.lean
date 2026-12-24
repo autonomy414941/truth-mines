@@ -97,6 +97,41 @@ theorem adelicGalois_eval (σ : Gal(E/F)) (n : ℕ) (v : Place E)
   intro i j
   rfl
 
+/-- At any place, including a split place, evaluation of the adelic
+ordered norm is the ordered product of the transported local components.
+The order of the factors is retained; no commutativity is assumed. -/
+theorem adelicGLEval_twistedNorm (σ : Gal(E/F)) (n m : ℕ) (v : Place E)
+    (g : AdelicGL n E) :
+    adelicGLEval n v (twistedNorm (adelicGalois n σ) m g) =
+      ((List.range m).map (fun j =>
+        GeneralLinearGroup.map (Place.map (σ ^ j).toRingHom rfl)
+          (adelicGLEval n (v.comap (σ ^ j).toRingHom) g))).prod := by
+  induction m with
+  | zero => simp [twistedNorm]
+  | succ m ih =>
+      rw [twistedNorm,map_mul,ih,List.range_succ,List.map_append,List.prod_append]
+      simp only [List.map_singleton,List.prod_cons,List.prod_nil,mul_one]
+      rw [← map_pow,adelicGalois_eval]
+
+/-- The actual local general linear group automorphism induced by a field
+automorphism fixing the given place. -/
+def placeGalois (σ : Gal(E/F)) (n : ℕ) (v : Place E)
+    (h : v.comap σ.toRingHom = v) : MulAut (PlaceGL n v) :=
+  Units.mapEquiv ((Place.mapEquiv σ.toRingEquiv h).mapMatrix.toMulEquiv)
+
+/-- At a fixed place (in particular at the inert places of a cyclic
+extension), the ordinary ordered norm is exactly the norm for the actual
+completion automorphism. -/
+theorem adelicGLEval_twistedNorm_fixed (σ : Gal(E/F)) (n m : ℕ) (v : Place E)
+    (h : v.comap σ.toRingHom = v) (g : AdelicGL n E) :
+    adelicGLEval n v (twistedNorm (adelicGalois n σ) m g) =
+      twistedNorm (placeGalois σ n v h) m (adelicGLEval n v g) := by
+  apply twistedNorm_map_intertwining
+  intro x
+  apply Units.ext
+  ext i j
+  exact Adele.mapRing_apply_of σ.toRingHom h (x i j)
+
 /-- The adelic ordered norm of a rational matrix is the rational diagonal
 of the rational ordered norm. This is the actual global norm bridge, not
 a formula for a finite residue quotient. -/

@@ -3,16 +3,20 @@ module
 
 public import TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.AdelicAction
 public import Mathlib.MeasureTheory.Measure.Haar.Unique
+public import TruthMines.Core.NumberTheory.Automorphic.AdelicGroup.Measure
+public import TruthMines.Core.MeasureTheory.DiscreteQuotient
 import Mathlib.Topology.Algebra.Group.Units
 
 /-!
-# Actual global twisted orbits and Galois-invariant Haar
+# Actual global twisted orbits and Galois-invariant quotient measures
 
 The twisted stabilizer and quotient orbit map are on the existing
 adelic general linear group. The rational stabilizer is exactly reflected
 by its diagonal embedding. Finite Galois actions preserve every ambient
 Borel Haar normalization; a Galois-invariant positive compact set permits
 using the native Haar uniqueness theorem without choosing a scaling.
+The genuine rational automorphic quotient has its counting-fiber Weil
+measure, which is preserved by the actual Galois action.
 -/
 
 @[expose] public section
@@ -20,6 +24,7 @@ set_option autoImplicit false
 noncomputable section
 
 open NumberField Topology TopologicalSpace Set MeasureTheory MeasureTheory.Measure
+open scoped ENNReal
 open TruthMines.Core.NumberTheory.Arith
 open TruthMines.Core.NumberTheory.Automorphic.Shintani
 open TruthMines.Core.MeasureTheory.InverseCoset
@@ -111,10 +116,13 @@ rational twisted conjugacy class among rational points. Taking the ordered
 norm and evaluating at a single genuine completion detects the ordinary
 rational conjugacy class, which in turn detects the rational twisted
 class by Arthur–Clozel I.1.1. -/
-theorem rationalGL_mem_adelicTwistedOrbit_iff [FiniteDimensional F E] [Infinite F]
+theorem rationalGL_mem_adelicTwistedOrbit_iff [FiniteDimensional F E]
     (σ : Gal(E/F)) (n : ℕ) (a b : Matrix.GeneralLinearGroup (Fin n) E) :
     rationalGL n E b ∈ Set.range (adelicTwistedOrbitMap σ n (rationalGL n E a)) ↔
       (cyclicTwistedSetoid σ n).r a b := by
+  let : CharZero F :=
+    ⟨fun a b h => Nat.cast_injective (R:=E) (by
+      simpa only [map_natCast] using congrArg (algebraMap F E) h)⟩
   constructor
   · rintro ⟨q,hq⟩
     obtain ⟨g,rfl⟩ := inverseCoset_surj (adelicTwistedCentralizer σ n (rationalGL n E a)) q
@@ -138,32 +146,6 @@ theorem rationalGL_mem_adelicTwistedOrbit_iff [FiniteDimensional F E] [Infinite 
     obtain ⟨g,hg⟩ := (cyclicTwistedSetoid_iff σ n a b).mp h
     refine ⟨inverseCoset _ (rationalGL n E g),?_⟩
     rw [adelicTwistedOrbitMap_apply,adelicGalois_rationalGL,← map_inv,← map_mul,← map_mul,hg]
-
-/-- The canonical Borel sigma algebra on actual adelic GL, whose units
-topology may be stronger than the topology of the matrix-value image. -/
-abbrev adelicGLBorelSpace (n : ℕ) (E : Type*) [Field E] [NumberField E] :
-    MeasurableSpace (AdelicGL n E) := borel _
-
-attribute [local instance] adelicGLBorelSpace
-
-local instance (n : ℕ) : BorelSpace (AdelicGL n E) := ⟨rfl⟩
-
-local instance (n : ℕ) : LocallyCompactSpace (Matrix (Fin n) (Fin n) (Adele E)) :=
-  inferInstanceAs (LocallyCompactSpace (Fin n → Fin n → Adele E))
-
-local instance (n : ℕ) : SecondCountableTopology (Matrix (Fin n) (Fin n) (Adele E)) :=
-  inferInstanceAs (SecondCountableTopology (Fin n → Fin n → Adele E))
-
-local instance (n : ℕ) : LocallyCompactSpace (AdelicGL n E) :=
-  inferInstanceAs (LocallyCompactSpace (Matrix (Fin n) (Fin n) (Adele E))ˣ)
-
-local instance (n : ℕ) : SecondCountableTopology (AdelicGL n E) := by
-  let M := Matrix (Fin n) (Fin n) (Adele E)
-  let : SecondCountableTopology M :=
-    inferInstanceAs (SecondCountableTopology (Fin n → Fin n → Adele E))
-  let : SecondCountableTopology Mᵐᵒᵖ := MulOpposite.opHomeomorph.symm.secondCountableTopology
-  let : SecondCountableTopology (M × Mᵐᵒᵖ) := inferInstance
-  exact Units.isEmbedding_embedProduct.secondCountableTopology
 
 private theorem finiteAction_preservesHaar {Γ G : Type*} [Group Γ] [Finite Γ]
     [Group G] [TopologicalSpace G] [IsTopologicalGroup G] [LocallyCompactSpace G]
@@ -215,5 +197,87 @@ theorem adelicGalois_preservesHaar [FiniteDimensional F E] (σ : Gal(E/F)) (n : 
     (μ : Measure (AdelicGL n E)) [μ.IsHaarMeasure] :
     μ.map (adelicGalois n σ) = μ :=
   finiteAction_preservesHaar (adelicGalois n) (fun τ => continuous_adelicGalois τ n) σ μ
+
+open TruthMines.Core.MeasureTheory.DiscreteQuotient
+
+/-- The genuine measure of the automorphic quotient of adelic GL by its
+discrete rational subgroup, with counting measure on the rational fibers.
+The ambient Haar normalization is unchanged. -/
+def automorphicMeasure (n : ℕ) (μ : Measure (AdelicGL n E)) :
+    Measure (automorphicQuotient n E) :=
+  leftQuotientMeasure (rationalGL n E).range μ
+
+theorem measurable_galQuotientMap (σ : Gal(E/F)) (n : ℕ) :
+    Measurable (galQuotientMap σ n) :=
+  measurable_descend _ ((measurable_inverseCoset _).comp (continuous_adelicGalois σ n).measurable) _
+
+/-- The quotient measure on the genuine rational automorphic quotient
+is independent of the choice of measurable fundamental domain. -/
+theorem automorphicMeasure_eq_map_restrict (n : ℕ) (μ : Measure (AdelicGL n E))
+    [μ.IsHaarMeasure] {D : Set (AdelicGL n E)}
+    (hD : IsFundamentalDomain (rationalGL n E).range D μ) :
+    automorphicMeasure n μ =
+      (μ.restrict D).map (inverseCoset (rationalGL n E).range) := by
+  let H := (rationalGL n E).range
+  let : SecondCountableTopology H := Topology.IsInducing.subtypeVal.secondCountableTopology
+  let : Countable H := countable_of_Lindelof_of_discrete
+  exact leftQuotientMeasure_eq_map_restrict H μ hD
+
+/-- The Weil formula for the true adelic automorphic quotient, with
+counting measure on the rational fibers and the given ambient Haar
+measure. This is the orbital summation measure used in the geometric
+side of the twisted trace formula. -/
+theorem automorphicMeasure_Weil (n : ℕ) (μ : Measure (AdelicGL n E))
+    [μ.IsHaarMeasure] {f : AdelicGL n E → ℝ≥0∞} (hf : Measurable f) :
+    (∫⁻ q, orbitSum (rationalGL n E).range f q ∂automorphicMeasure n μ) =
+      ∫⁻ g, f g ∂μ := by
+  let H := (rationalGL n E).range
+  let : SecondCountableTopology H := Topology.IsInducing.subtypeVal.secondCountableTopology
+  let : Countable H := countable_of_Lindelof_of_discrete
+  exact lintegral_orbitSum H μ hf
+
+/-- The actual Galois action preserves the counting-normalized Haar
+measure of the automorphic quotient. This is the measure on which the
+global automorphic representation and the twisted trace act. -/
+theorem galQuotientAction_preservesMeasure [FiniteDimensional F E]
+    (σ : Gal(E/F)) (n : ℕ) (μ : Measure (AdelicGL n E)) [μ.IsHaarMeasure] :
+    (automorphicMeasure n μ).map (galQuotientAction n σ) =
+      automorphicMeasure n μ := by
+  let H := (rationalGL n E).range
+  let D := exactDomain H
+  let e := adelicGaloisHomeomorph σ n
+  let em := e.toHomeomorph.toMeasurableEquiv
+  have hm : MeasurePreserving em μ μ :=
+    ⟨em.measurable,adelicGalois_preservesHaar σ n μ⟩
+  have hh (τ : Gal(E/F)) (u : H) : adelicGalois n τ u.val ∈ H := by
+    obtain ⟨a,ha⟩ := u.property
+    rw [← ha,adelicGalois_rationalGL]
+    exact ⟨_,rfl⟩
+  let eh : H ≃ H :=
+    { toFun u := ⟨adelicGalois n σ⁻¹ u.val,hh σ⁻¹ u⟩
+      invFun u := ⟨adelicGalois n σ u.val,hh σ u⟩
+      left_inv u := by
+        apply Subtype.ext
+        change adelicGalois n σ (adelicGalois n σ⁻¹ u.val) = u.val
+        rw [← MulAut.mul_apply,← map_mul,mul_inv_cancel,map_one,MulAut.one_apply]
+      right_inv u := by
+        apply Subtype.ext
+        change adelicGalois n σ⁻¹ (adelicGalois n σ u.val) = u.val
+        rw [← MulAut.mul_apply,← map_mul,inv_mul_cancel,map_one,MulAut.one_apply] }
+  have hD' : IsFundamentalDomain H (em '' D) μ :=
+    (isFundamentalDomain_exactDomain H μ).image_of_equiv em.toEquiv
+      (hm.symm em).quasiMeasurePreserving eh (by
+        intro u x
+        change adelicGalois n σ (adelicGalois n σ⁻¹ u.val * x) =
+          u.val * adelicGalois n σ x
+        rw [map_mul,← MulAut.mul_apply,← map_mul,mul_inv_cancel,map_one,MulAut.one_apply])
+  have hmap := em.restrict_map μ (em '' D)
+  rw [hm.map_eq,preimage_image_eq _ em.injective] at hmap
+  change ((μ.restrict D).map (inverseCoset H)).map (galQuotientMap σ n) = _
+  have hg : galQuotientMap σ n ∘ inverseCoset H = inverseCoset H ∘ em :=
+    funext (galQuotientMap_apply σ n)
+  rw [Measure.map_map (measurable_galQuotientMap σ n) (measurable_inverseCoset H),
+    hg,← Measure.map_map (measurable_inverseCoset H) em.measurable,← hmap]
+  exact (automorphicMeasure_eq_map_restrict n μ hD').symm
 
 end TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange
