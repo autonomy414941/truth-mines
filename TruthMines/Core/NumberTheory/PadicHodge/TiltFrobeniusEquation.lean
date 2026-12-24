@@ -105,6 +105,7 @@ private theorem approximate_frobPolynomial_root (a b y : O)
   rw [hnorm] at hprod
   exact hprod.trans (by simpa [f] using hy)
 
+omit [CompleteSpace C] in
 private theorem frob_roots_image_finite (a b : O) :
     ((fun x : Q => x ^ p) '' {x | x ^ p - q a * x = q b}).Finite := by
   classical
@@ -131,6 +132,7 @@ private theorem frob_roots_image_finite (a b : O) :
     rw [map_pow, map_sub, sub_pow_char, sub_eq_zero] at hz₁
     exact hz₁.symm
 
+omit [NormedAlgebra ℚ_[p] C] [CompleteSpace C] in
 private theorem frob_roots_nonempty (a b : Q) : ({x | x^p - a*x = b} : Set Q).Nonempty := by
   obtain ⟨a,rfl⟩ := Ideal.Quotient.mk_surjective a
   obtain ⟨b,rfl⟩ := Ideal.Quotient.mk_surjective b
