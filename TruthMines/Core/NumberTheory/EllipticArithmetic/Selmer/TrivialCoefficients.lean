@@ -30,8 +30,9 @@ For prime `n = p` and `A ≅ (ℤ/p)²` the last statement gives `#ι ≤ 2`.
 
 ## References
 
-* J. H. Silverman, *The Arithmetic of Elliptic Curves*, 2nd ed., Lemma VIII.1.1 and its proof
-  (the reduction to a finite extension), Lemma X.4.3, Corollary X.4.4 and Example X.4.5.1.
+* J. H. Silverman, *The Arithmetic of Elliptic Curves*, 2nd ed., Lemma VIII.1.1.1 and its proof
+  (the reduction to a finite Galois extension; `L/K` need not be Galois here), Lemma X.4.3,
+  Corollary X.4.4 and Example X.4.5.1.
 -/
 
 @[expose] public section

@@ -27,16 +27,18 @@ factor `n ^ rank W(F)` bounds the rank only for `n ≥ 2`.
 
 Silverman's Exercise 8.1 states, for `n ≥ 2` and `E[n] ⊆ E(K)`,
 `rank_{ℤ/n} E(K)/nE(K) ≤ 2 #S' + 2 rank_{ℤ/n} Cl(K)[n]`, where `S'` consists of all infinite
-places, the places of bad reduction and the places dividing `n`. Here the infinite places are
-counted by `r_F + 1`, and the finite places by `S`, which contains the places above `n` and every
-place where the given equation does not have good reduction, hence the finite part of `S'`; the
-two agree when the equation has integral coefficients and unit discriminant at every place of good
-reduction not dividing `n`, a comparison that is not formalized here. For prime `n = p` and
-`#W(F)[p] ≤ p²`, taking `d = 2` and using `E(F)/pE(F) ↪ Sel_p` gives Silverman's inequality with
-`S' = S ∪ {infinite places}`. Core does not prove `#W[n] = n²` or `W[n] ≅ (ℤ/n)²`, so the exponent
-is `d` with `#W(F)[n] ≤ p ^ d`; for composite `n` the equality `#W(F)[n] = n²` only gives
-`d ≥ 2 · log_p n`. `card_pointSelmerN_le_of_injective` gives the exponent `2` for every `n` once
-an embedding `W[n] ↪ (ℤ/n)²` is available.
+places, the places of bad reduction and the places dividing `n`. For prime `n = p` and
+`#W(F)[p] ≤ p²`, the case `d = 2` together with `E(F)/pE(F) ↪ Sel_p` is a variant of this
+inequality, not that statement: `S'` is replaced by `S` and the `r_F + 1` infinite places. The set
+`S` contains the places above `p` and every place where the given equation does not have good
+reduction, hence the finite part of `S'`, but it can be strictly larger for two reasons. It
+consists of all primes of `F` above the rational primes in `s`, including primes of good reduction
+above the same rational prime as a place of bad reduction, and any further primes of `s`; and it
+is defined by the given equation, which need not be minimal. So the bound can be strictly weaker
+than Silverman's, even for a globally minimal equation. Core does not prove `#W[n] = n²` or
+`W[n] ≅ (ℤ/n)²`, so the exponent is `d` with `#W(F)[n] ≤ p ^ d`; for composite `n` the equality
+`#W(F)[n] = n²` only gives `d ≥ 2 · log_p n`. `card_pointSelmerN_le_of_injective` gives the
+exponent `2` for every `n` once an embedding `W[n] ↪ (ℤ/n)²` is available.
 
 ## Main statements
 

@@ -44,9 +44,9 @@ of `W[n]` (`exists_GKrel_eq`); it is not constructed explicitly.
 
 ## References
 
-* J. H. Silverman, *The Arithmetic of Elliptic Curves*, 2nd ed., Lemma VIII.1.1 and its proof (the
-  reduction to a finite extension, whose kernel is bounded by maps `Gal(L/K) → E[m]`) and the proof
-  of Theorem X.4.2(b).
+* J. H. Silverman, *The Arithmetic of Elliptic Curves*, 2nd ed., Lemma VIII.1.1.1 and its proof
+  (the reduction to a finite Galois extension, whose kernel is bounded by maps `Gal(L/K) → E[m]`;
+  `L/F` need not be Galois here) and the proof of Theorem X.4.2(b).
 -/
 
 @[expose] public section
