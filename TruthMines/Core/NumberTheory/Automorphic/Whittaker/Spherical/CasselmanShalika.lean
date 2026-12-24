@@ -5,6 +5,7 @@ import TruthMines.Core.NumberTheory.Arith.Place.ValuationProducts
 import TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.OppositeCoordinates
 public import TruthMines.Core.NumberTheory.Automorphic.FlagReindexing
 import TruthMines.Core.LinearAlgebra.Unitriangular.Determinant
+import TruthMines.Core.MeasureTheory.GaugeTheory.CompactGroupHausdorffYoung
 public import TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.TrailingBlock
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.SchurShape
 public import TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical.LocalCoefficient.Functional
@@ -343,39 +344,7 @@ open Whittaker.StableJacquet Whittaker.UniformJacquet
 
 open Whittaker.Genericity Whittaker.Support
 
-private theorem integral_eq_sum_over_finite_fibers
-    {Ω T : Type*} [MeasurableSpace Ω] (μ : Measure Ω) (J : Set Ω) (hJ : MeasurableSet J)
-    (E : Ω → T) (S : Finset T) (hS : ∀ u ∈ J, E u ∈ S)
-    (hE : ∀ e, MeasurableSet (E ⁻¹' {e})) (W : Ω → ℂ) (hW : IntegrableOn W J μ)
-    (χ : T → ℂ) :
-    (∫ u in J, W u * χ (E u) ∂μ) =
-      ∑ e ∈ S, (∫ u in J ∩ E ⁻¹' {e}, W u ∂μ) * χ e := by
-  classical
-  let C (e : T) := J ∩ E ⁻¹' {e}
-  have hm (e : T) : MeasurableSet (C e) := hJ.inter (hE e)
-  have heq (u : Ω) : J.indicator (fun u => W u * χ (E u)) u =
-      ∑ e ∈ S, (C e).indicator W u * χ e := by
-    by_cases hu : u ∈ J
-    · rw [Set.indicator_of_mem hu,Finset.sum_eq_single_of_mem (E u) (hS u hu)]
-      · rw [Set.indicator_of_mem (show u ∈ C (E u) from ⟨hu,rfl⟩)]
-      · intro e he hne
-        have hnot : u ∉ C e := fun h => hne h.2.symm
-        rw [Set.indicator_of_notMem hnot,zero_mul]
-    · rw [Set.indicator_of_notMem hu]
-      symm
-      apply Finset.sum_eq_zero
-      intro e _
-      rw [Set.indicator_of_notMem (fun h : u ∈ C e => hu h.1),zero_mul]
-  rw [← integral_indicator hJ]
-  simp only [heq]
-  rw [integral_finsetSum]
-  · apply Finset.sum_congr rfl
-    intro e _
-    rw [integral_mul_const,integral_indicator (hm e)]
-  · intro e he
-    apply Integrable.mul_const
-    rw [integrable_indicator_iff (hm e)]
-    exact hW.mono_set Set.inter_subset_left
+open TruthMines.Core.MeasureTheory.GaugeTheory.FourierInterpolation
 
 local notation "μ" => inversionUnipotentHaar v L
 
@@ -402,8 +371,17 @@ theorem exists_sphericalWhittaker_laurent (ψ : Nv →* ℂˣ) (hψ : IsConducto
   have hJc : IsCompact J := unipotentLevel_isCompact v M
   have hJo : IsOpen J := (unipotentLevel v M).isOpen
   have hf : (E '' J).Finite := isCompact_iff_finite.mp (hJc.image hE.continuous)
-  let S := hf.toFinset
-  let b (e : Exponent n) := ∫ u in J ∩ E ⁻¹' {e}, W u ∂μ
+  let F : SimpleFunc Nv (Exponent n) := by
+    refine ⟨J.indicator E, fun e => ?_, (hf.insert 0).subset ?_⟩
+    · exact (hE.continuous.measurable.indicator hJo.measurableSet) (measurableSet_singleton e)
+    · rintro _ ⟨u,rfl⟩
+      by_cases hu : u ∈ J
+      · rw [Set.indicator_of_mem hu]
+        exact Or.inr ⟨u,hu,rfl⟩
+      · simp [Set.indicator_of_notMem hu]
+  have hFE (u : Nv) (hu : u ∈ J) : F u = E u := Set.indicator_of_mem hu _
+  let S := F.range
+  let b (e : Exponent n) := ∫ u in F ⁻¹' {e}, W u ∂(Measure.restrict μ J)
   let IntU := inversionUnipotentIntegers v L
   have hzero (u : Nv) : E u = 0 ↔ u ∈ IntU := by
     change iwasawaOrders v (w₀ * (u⁻¹).val) = 0 ↔ _
@@ -414,14 +392,15 @@ theorem exists_sphericalWhittaker_laurent (ψ : Nv →* ℂˣ) (hψ : IsConducto
     apply unipotentLevel_monotone v (Nat.zero_le M)
     change contraction v 0 u ∈ (IntU : Set Nv)
     simpa only [contraction_zero] using hu
-  have h0j : J ∩ E ⁻¹' {(0 : Exponent n)} = (IntU : Set Nv) := by
+  have h0j : F ⁻¹' {(0 : Exponent n)} ∩ J = (IntU : Set Nv) := by
     ext u
-    exact ⟨fun h => (hzero u).mp h.2,fun h => ⟨hIntU h,(hzero u).mpr h⟩⟩
-  have h0S : (0 : Exponent n) ∈ S := hf.mem_toFinset.mpr
-    ⟨1,hIntU IntU.one_mem,(hzero 1).mpr IntU.one_mem⟩
+    exact ⟨fun ⟨he,hu⟩ => (hzero u).mp ((hFE u hu).symm.trans he),
+      fun hu => ⟨(hFE u (hIntU hu)).trans ((hzero u).mpr hu), hIntU hu⟩⟩
+  have hFone : F 1 = 0 := (hFE 1 (hIntU IntU.one_mem)).trans ((hzero 1).mpr IntU.one_mem)
+  have h0S : (0 : Exponent n) ∈ S := hFone ▸ F.mem_range_self 1
   have h0b : b 0 = 1 := by
-    change (∫ u in J ∩ E ⁻¹' {0}, W u ∂μ) = _
-    rw [h0j]
+    change (∫ u in F ⁻¹' {0}, W u ∂(Measure.restrict μ J)) = _
+    rw [Measure.restrict_restrict (F.measurableSet_fiber 0),h0j]
     have hmeas : MeasurableSet (IntU : Set Nv) := (inversionUnipotentIntegers_isOpen v L).measurableSet
     have hW1 (u : Nv) (hu : u ∈ IntU) : W u = 1 := by
       change (ψ u : ℂ)*value v (fun _ : Fin n => 1) (w₀*u.val⁻¹)
@@ -436,10 +415,14 @@ theorem exists_sphericalWhittaker_laurent (ψ : Nv →* ℂˣ) (hψ : IsConducto
         simp
   refine ⟨S,b,?_,h0S,h0b,?_⟩
   · intro e he
-    obtain ⟨u,hu,heu⟩ := hf.mem_toFinset.mp he
-    rw [← heu]
-    exact iwasawaOrders_positiveCone v u⁻¹
+    obtain ⟨u,rfl⟩ := SimpleFunc.mem_range.mp he
+    by_cases hu : u ∈ J
+    · rw [hFE u hu]
+      exact iwasawaOrders_positiveCone v u⁻¹
+    · change PositiveCone (J.indicator E u)
+      simp [Set.indicator_of_notMem hu,PositiveCone]
   · intro α
+    let χ (e : Exponent n) := monomialValue e (fun i => (α i : ℂ))
     have hW (u : Nv) : HaarIntegral.jacquetIntegrand v α ψ (normalizedSphericalVector v α).val u =
         W u * monomialValue (E u) (fun i => (α i : ℂ)) := by
       change (ψ u : ℂ) * value v α (w₀*u.val⁻¹) (normalizedSphericalVector v α).val = _
@@ -452,10 +435,18 @@ theorem exists_sphericalWhittaker_laurent (ψ : Nv →* ℂˣ) (hψ : IsConducto
         simp [sphericalWhittaker]
       _ = ∫ u in J, HaarIntegral.jacquetIntegrand v α ψ (normalizedSphericalVector v α).val u ∂μ :=
         (hM M le_rfl α).symm
-      _ = ∫ u in J, W u * monomialValue (E u) (fun i => (α i : ℂ)) ∂μ := by simp only [hW]
-      _ = _ := integral_eq_sum_over_finite_fibers μ J hJo.measurableSet E S
-        (fun u hu => hf.mem_toFinset.mpr ⟨u,hu,rfl⟩) (fun e => ((IsLocallyConstant.iff_isOpen_fiber.mp hE) e).measurableSet)
-        W hWI (fun e => monomialValue e (fun i => (α i : ℂ)))
+      _ = ∫ u in J, χ (F u) • W u ∂μ := by
+        apply setIntegral_congr_fun hJo.measurableSet
+        intro u hu
+        change _ = χ (F u) * W u
+        rw [hW u,hFE u hu]
+        exact mul_comm _ _
+      _ = ∑ e : fiberIndex F, χ e.val • ∫ u in fiberSet F e, W u ∂(Measure.restrict μ J) :=
+        integral_fiberApply_smul F (fun e => χ e.val) hWI
+      _ = _ := by
+        change (∑ e : ↥S, χ e.val * b e.val) = ∑ e ∈ S, b e * χ e
+        rw [Finset.sum_coe_sort S (fun e => χ e * b e)]
+        exact Finset.sum_congr rfl fun _ _ => mul_comm _ _
 
 end
 
