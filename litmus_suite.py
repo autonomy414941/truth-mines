@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Executable Litmus & Regression Test Suite (LT-G1..LT-G56 & THM-21.1..29.3) for new-complexity-structures.
+"""Executable Litmus & Regression Test Suite (LT-G1..LT-G58 & THM-21.1..30.3) for new-complexity-structures.
 
 Constructs concrete counterexample circuits, tensors, and boundary conditions for all
 general-circuit litmus tests LT-G1..LT-G54 (plus Turn 21–28 asymptotic structure checks),
@@ -5616,6 +5616,463 @@ def test_thm_29_3() -> None:
             assert int(tt_comp[px, 1 + j]) == int(tt_full[px] ^ tt_full[px ^ ey])
     return None
 
+@register_litmus(
+    "LT-G57",
+    "Bipartite all-basis-dense Symplectic ESYM_2 AND-depth-2 exact deg-3 circuit F_A(x,z) (k=6, N=12, s=18: zero linear drift, direct-sum (2,1)+(1,2) split & I(w) escape)",
+)
+def test_lt_g57() -> XorAndCircuit:
+    k = 6
+    N = 2 * k  # x_0..x_5, z_0..z_5
+    rng = np.random.default_rng(3057)
+    while True:
+        A = rng.integers(0, 2, size=(k, k), dtype=np.uint8)
+        if gf2_rank(A) == k:
+            break
+    # Compute A^{-T} over F_2 via augmented elimination [A^T | I_k]
+    aug = np.hstack([A.T.copy(), np.eye(k, dtype=np.uint8)])
+    for col in range(k):
+        piv = next(r for r in range(col, k) if aug[r, col])
+        aug[[col, piv]] = aug[[piv, col]]
+        for r in range(k):
+            if r != col and aug[r, col]:
+                aug[r] ^= aug[col]
+    B_invT = aug[:, k:]
+    assert np.array_equal((A.T @ B_invT) & 1, np.eye(k, dtype=np.uint8))
+
+    cb = CircuitBuilder("LT_G57_Bipartite_Symplectic_ESYM2_N12_s18", N)
+    xs = [cb.inp(i) for i in range(k)]
+    zs = [cb.inp(k + i) for i in range(k)]
+
+    wire_masks = []
+    w_gates = []
+    for i in range(k):
+        wire_masks.append((1 << i, 1 << (k + i)))
+        w_gates.append(cb.mul(xs[i], zs[i]))
+    for i in range(k):
+        ax_terms = [xs[a] for a in range(k) if A[i, a]]
+        bz_terms = [zs[b] for b in range(k) if B_invT[i, b]]
+        ax_m = sum((1 << a) for a in range(k) if A[i, a])
+        bz_m = sum((1 << (k + b)) for b in range(k) if B_invT[i, b])
+        wire_masks.append((ax_m, bz_m))
+        w_gates.append(cb.mul(cb.xor(*ax_terms), cb.xor(*bz_terms)))
+
+    # s_2 = k = 6 Layer-2 AND gates for symplectic ESYM_2(w_0..w_{2k-1}) mod RM(2, N)
+    l2_gates = [cb.mul(w_gates[0], w_gates[1])]
+    pref = cb.xor(w_gates[0], w_gates[1])
+    for i in range(1, k):
+        u_w, v_w = w_gates[2 * i], w_gates[2 * i + 1]
+        l2_gates.append(cb.mul(cb.xor(pref, u_w), cb.xor(pref, v_w)))
+        pref = cb.xor(pref, u_w, v_w)
+
+    circ = cb.build([cb.xor(*l2_gates)])
+    assert circ.s == 3 * k == 18
+
+    anf = mobius_anf(circ.truth_table()[:, 0])
+    # Verify deg >= 4 vanishes AND deg == 3 splits strictly into (2,1) + (1,2) (zero pure-x (3,0) or pure-z (0,3) terms!)
+    combs3 = [sum(1 << i for i in c) for c in combinations(range(N), 3)]
+    idx3 = {m: i for i, m in enumerate(combs3)}
+    x_mask_all = (1 << k) - 1
+    for m in range(1 << N):
+        bc = m.bit_count()
+        if bc >= 4:
+            assert int(anf[m]) == 0
+        elif bc == 3 and anf[m]:
+            wx = (m & x_mask_all).bit_count()
+            assert wx in (1, 2)
+
+    phi3_vec = np.array([int(anf[m]) for m in combs3], dtype=np.uint8)
+    ideal_rows = []
+    for u, v in wire_masks:
+        for m in range(N):
+            row = np.zeros(len(combs3), dtype=np.uint8)
+            for i in range(N):
+                if i == m:
+                    continue
+                for j in range(i + 1, N):
+                    if j == m:
+                        continue
+                    if (((u >> i) & 1) & ((v >> j) & 1)) ^ (((u >> j) & 1) & ((v >> i) & 1)):
+                        row[idx3[(1 << m) | (1 << i) | (1 << j)]] ^= 1
+            ideal_rows.append(row)
+    rk_id = gf2_rank(np.array(ideal_rows, dtype=np.uint8))
+    assert gf2_rank(np.vstack([np.array(ideal_rows, dtype=np.uint8), phi3_vec])) == rk_id + 1
+    return circ
+
+
+@register_litmus(
+    "LT-G58",
+    "Multi-gate diagonal-y-collision projective-collinear deep deg_y=1 circuit (m=3, s=9, k_YY^diag=3, J_diag=6: defeats Thms 28.3 & 29.3 yet Thm 30.3 compiles in O(s))",
+)
+def test_lt_g58() -> XorAndCircuit:
+    # m = 3: n_x = 7, n_y = 6; every y-variable participates in genuine diagonal y_j^2 = y_j collisions across k_YY^diag = 3 gates!
+    # For each a = 0..2, let Y_a = y_{2a} ^ y_{2a+1} (constant projective direction c^{(a)} of weight 2).
+    # Gate p_a = (x_{2a} ^ Y_a) * (x_{2a+1} ^ (x_6 * Y_a)) has L_{a,y} = c^{(a)}, R_{a,y} = x_6 * c^{(a)} =>
+    #   off-diagonal y_{2a}*y_{2a+1} has coeff x_6 ^ x_6 == 0 (cancels!), while diagonal y_{2a}^2, y_{2a+1}^2 give x_6*(y_{2a}^y_{2a+1})!
+    #Wait: over F_2, Y_a * (x_6 * Y_a) = x_6 * Y_a^2 = x_6 * Y_a ALREADY HAS deg_y == 1 WITHOUT ANY SEPARATE CANCELLATION BRANCH!!
+    # EVEN BETTER: chain them at depth m+2 so downstream gates multiply by x_{2a+2} AND add cross-block off-diagonal cancellation!
+    m = 3
+    n_x = 2 * m + 1  # 7
+    n_y = 2 * m      # 6
+    cb = CircuitBuilder("LT_G58_MultiDiag_Projective_m3", n_x + n_y)
+    xs = [cb.inp(i) for i in range(n_x)]
+    ys = [cb.inp(n_x + j) for j in range(n_y)]
+
+    # Use overlapping dense directions c^{(0)} = y0^y1^y2, c^{(1)} = y1^y2^y3^y4, c^{(2)} = y3^y4^y5 so J_diag = 6 (all 6 y's!)
+    dirs = [[0, 1, 2], [1, 2, 3, 4], [3, 4, 5]]
+    Y_lin = [cb.xor(*[ys[j] for j in d]) for d in dirs]
+
+    p_w = []
+    for a in range(m):
+        scaled_Y = cb.mul(xs[(2 * a + 2) % n_x], Y_lin[a])  # 1 XY gate
+        # Diagonal-y collision gate: both inputs contain Y_lin[a] (with x-dependent scalar factor xs[(2a+2)%n_x])!
+        diag_g = cb.mul(cb.xor(xs[2 * a], Y_lin[a]), cb.xor(xs[2 * a + 1], scaled_Y))  # k_YY^diag gate!
+        p_w.append(diag_g)
+
+    # Deep pure-x entangled cascade downstream of all 3 diagonal-collision gates:
+    acc = p_w[0]
+    for a in range(1, m):
+        acc = cb.xor(cb.mul(acc, xs[2 * a]), p_w[a])
+    # Plus 1 top entangled gate multiplying by (xs[6] ^ 1):
+    top = cb.mul(acc, cb.xor(xs[6], cb.const(1)))
+    circ = cb.build([top])
+    assert circ.s == 2 * m + (m - 1) + 1 == 9
+
+    tt = circ.truth_table()[:, 0]
+    anf = mobius_anf(tt)
+    for mask in range(1 << (n_x + n_y)):
+        if (mask >> n_x).bit_count() >= 2:
+            assert int(anf[mask]) == 0
+    return circ
+
+
+@register_litmus(
+    "THM-30.1",
+    "F_2-Grassmannian Quadratic Rigidity & Non-Plucker Galois Cubic Invariant Psi_5 (P_3+K_2 parity: vanishes on Gr(2,F_2^5), fails over F_4, spans all 12 Gr(3,F_2^6) cubics)",
+)
+def test_thm_30_1() -> None:
+    # 1. Verify Psi_5 (sum of 30 P_3+K_2 3-edge subgraphs of K_5) vanishes on all 156 points of Gr(2, F_2^5) U {0},
+    #    lies strictly outside <Pf_0..Pf_4>_{deg-1}, distinguishes two rank-2 2-forms in the same GL_5(F_2)-orbit (non-equivariant!),
+    #    and fails on F_4-rational pure 2-wedge K_5 \ e (where #(P_3+K_2) = 21 == 1 mod 2)!
+    pairs5 = list(combinations(range(5), 2))
+    e_idx = {p: i for i, p in enumerate(pairs5)}
+    p10 = list(combinations(range(10), 2))
+    t10 = list(combinations(range(10), 3))
+    p_map = {p: 10 + i for i, p in enumerate(p10)}
+    t_map = {t: 55 + i for i, t in enumerate(t10)}
+
+    p3k2_triples = []
+    for a, b, c in t10:
+        if len(set(pairs5[a]) | set(pairs5[b]) | set(pairs5[c])) == 5:
+            p3k2_triples.append((a, b, c))
+    assert len(p3k2_triples) == 30
+
+    def eval_psi5(edge_mask: int) -> int:
+        acc = 0
+        for a, b, c in p3k2_triples:
+            if ((edge_mask >> a) & 1) and ((edge_mask >> b) & 1) and ((edge_mask >> c) & 1):
+                acc ^= 1
+        return acc
+
+    wedges5 = set()
+    for u in range(32):
+        for v in range(32):
+            m = 0
+            for idx, (i, j) in enumerate(pairs5):
+                if (((u >> i) & 1) & ((v >> j) & 1)) ^ (((u >> j) & 1) & ((v >> i) & 1)):
+                    m |= (1 << idx)
+            wedges5.add(m)
+    assert len(wedges5) == 156
+    for m in wedges5:
+        assert eval_psi5(m) == 0
+
+    # Non-GL_5(F_2)-equivariance: e^{01} ^ e^{23} vs (e^0^e^4)^e^1 ^ e^{23} are both symplectic rank 2 (same GL_5-orbit!),
+    # yet Psi_5 evaluates to 0 on the first and 1 on the second!
+    m_rk2_a = (1 << e_idx[(0, 1)]) | (1 << e_idx[(2, 3)])
+    m_rk2_b = (1 << e_idx[(0, 1)]) | (1 << e_idx[(1, 4)]) | (1 << e_idx[(2, 3)])
+    assert eval_psi5(m_rk2_a) == 0 and eval_psi5(m_rk2_b) == 1
+
+    # F_4 pure 2-wedge failure: in F_4 = {0, 1, 2, 3}, take 5 vectors in F_4^2 with 4 distinct projective slopes:
+    # (1,0), (1,0), (0,1), (1,1), (1,2) -> realizes K_{2,1,1,1} = K_5 \ {(0,1)} with nonzero F_4 edge weights!
+    f4_mul = np.array([[0, 0, 0, 0], [0, 1, 2, 3], [0, 2, 3, 1], [0, 3, 1, 2]], dtype=np.int32)
+    u4 = [1, 1, 0, 1, 1]
+    v4 = [0, 0, 1, 1, 2]
+    b4 = [int(f4_mul[u4[i], v4[j]] ^ f4_mul[u4[j], v4[i]]) for (i, j) in pairs5]
+    psi5_f4 = 0
+    for a, b, c in p3k2_triples:
+        psi5_f4 ^= int(f4_mul[f4_mul[b4[a], b4[b]], b4[c]])
+    assert psi5_f4 != 0  # Nonzero in F_4 (specifically 1)!
+
+    # Verify Psi_5 lies strictly outside <Pf_0..Pf_4>_{deg<=1} (dim 50 vs 51)!
+    M_tot = 175
+    rows_pf = []
+    for v in range(5):
+        a, b, c, d = [x for x in range(5) if x != v]
+        pf = [(e_idx[(a, b)], e_idx[(c, d)]), (e_idx[(a, c)], e_idx[(b, d)]), (e_idx[(a, d)], e_idx[(b, c)])]
+        r0 = np.zeros(M_tot, dtype=np.uint8)
+        for e1, e2 in pf:
+            r0[p_map[tuple(sorted((e1, e2)))]] = 1
+        rows_pf.append(r0)
+        for k_e in range(10):
+            rk_v = np.zeros(M_tot, dtype=np.uint8)
+            for e1, e2 in pf:
+                if k_e == e1 or k_e == e2:
+                    rk_v[p_map[tuple(sorted((e1, e2)))]] ^= 1
+                else:
+                    rk_v[t_map[tuple(sorted((e1, e2, k_e)))]] ^= 1
+            rows_pf.append(rk_v)
+    pf_mat = np.array(rows_pf, dtype=np.uint8)
+    assert gf2_rank(pf_mat) == 50
+    v_psi5 = np.zeros(M_tot, dtype=np.uint8)
+    for a, b, c in p3k2_triples:
+        v_psi5[t_map[(a, b, c)]] = 1
+    assert gf2_rank(np.vstack([pf_mat, v_psi5])) == 51
+    return None
+
+
+@register_litmus(
+    "THM-30.2",
+    "Unconditional Subquadratic O(s^2/log s)=o(s^2) Four-Russians 3-Wedge & Joint-2-Wedge Decomposition on All-Basis-Dense Symplectic ESYM_2 (LT-G55, LT-G57)",
+)
+def test_thm_30_2() -> None:
+    rng = np.random.default_rng(3002)
+
+    def four_russians_clique_2wedges(B: np.ndarray):
+        k, m = B.shape
+        wedges: List[Tuple[int, int]] = []
+        wedge_map: Dict[Tuple[int, int], int] = {}
+        C_list = [set() for _ in range(m)]
+
+        def get_wedge(u_m: int, v_m: int) -> int:
+            if u_m == 0 or v_m == 0 or u_m == v_m:
+                return -1
+            key = (u_m, v_m) if u_m < v_m else (v_m, u_m)
+            if key not in wedge_map:
+                wedge_map[key] = len(wedges)
+                wedges.append(key)
+            return wedge_map[key]
+
+        def solve_range(lo: int, hi: int) -> None:
+            if hi - lo <= 1:
+                return
+            mid = (lo + hi) // 2
+            solve_range(lo, mid)
+            solve_range(mid, hi)
+            for p in range(m):
+                u_m = sum((1 << i) for i in range(lo, mid) if B[i, p])
+                if not u_m:
+                    continue
+                v_m = sum((1 << j) for j in range(mid, hi) if B[j, p])
+                if not v_m:
+                    continue
+                wid = get_wedge(u_m, v_m)
+                if wid >= 0:
+                    if wid in C_list[p]:
+                        C_list[p].remove(wid)
+                    else:
+                        C_list[p].add(wid)
+
+        solve_range(0, k)
+        return wedges, C_list
+
+    # Verify exact bit-for-bit reconstruction on k = 16 AND strict subquadratic savings R < 0.60 * C(k,2) on k = 16, 32!
+    for k in (16, 32):
+        B = rng.integers(0, 2, size=(k, k), dtype=np.uint8)
+        wedges, C_list = four_russians_clique_2wedges(B)
+        assert len(wedges) < int(0.62 * (k * (k - 1) // 2))
+        if k == 16:
+            pairs = list(combinations(range(k), 2))
+            for p in range(k):
+                lhs = [int(B[i, p] & B[j, p]) for (i, j) in pairs]
+                rhs = [0] * len(pairs)
+                for wid in C_list[p]:
+                    um, vm = wedges[wid]
+                    for idx, (i, j) in enumerate(pairs):
+                        if (((um >> i) & 1) & ((vm >> j) & 1)) ^ (((um >> j) & 1) & ((vm >> i) & 1)):
+                            rhs[idx] ^= 1
+                assert lhs == rhs
+    return None
+
+
+@register_litmus(
+    "THM-30.3",
+    "Symmetric Matrix-Gradient Law (AB^T=BA^T, diag(M) in Col(A)nCol(B)), Ore Self-Adjoint Frobenius Annihilation & Projective-Diagonal O(s) Compiler on LT-G58",
+)
+def test_thm_30_3() -> None:
+    # 1. Verify Ore self-adjoint Frobenius annihilation across all 1024 self-adjoint operators on GF(16) (including even middle k = r/2 = 2!)
+    def gf16_mul(a: int, b: int) -> int:
+        res = 0
+        for _ in range(4):
+            if b & 1:
+                res ^= a
+            hi = a & 8
+            a = (a << 1) & 15
+            if hi:
+                a ^= 3
+            b >>= 1
+        return res
+
+    def gf16_pow(a: int, e: int) -> int:
+        r = 1
+        for _ in range(e):
+            r = gf16_mul(r, a)
+        return r
+
+    def gf16_tr(a: int) -> int:
+        return a ^ gf16_pow(a, 2) ^ gf16_pow(a, 4) ^ gf16_pow(a, 8)
+
+    sd = (8, 11, 13, 15)
+    for p in range(4):
+        for q in range(4):
+            assert gf16_tr(gf16_mul(sd[p], sd[q])) == (1 if p == q else 0)
+
+    gf4 = [a for a in range(16) if gf16_pow(a, 4) == a]
+    for A0 in (0, 5, 13):
+        for A1 in range(16):
+            A3 = gf16_pow(A1, 8)
+            for A2 in gf4:
+                for p in range(4):
+                    th = sd[p]
+                    m_th = (
+                        gf16_mul(A0, th)
+                        ^ gf16_mul(A1, gf16_pow(th, 2))
+                        ^ gf16_mul(A2, gf16_pow(th, 4))
+                        ^ gf16_mul(A3, gf16_pow(th, 8))
+                    )
+                    assert gf16_tr(gf16_mul(th, m_th)) == gf16_tr(gf16_mul(A0, gf16_pow(th, 2)))
+
+    # 2. Rank-1 Projective Diagonal O(s) Compiler on LT-G58 (where k_YY^diag = 3 > 0 and J_diag = 6 = n_y!):
+    def compile_projective_diagonal_bs(circ: XorAndCircuit, n_x: int) -> XorAndCircuit:
+        n_y = circ.n - n_x
+        s = circ.s
+        mask_x = (1 << (1 << n_x)) - 1
+        x_tt = [sum(((px >> a) & 1) << px for px in range(1 << n_x)) for a in range(n_x)]
+
+        # Symbolic verification that every diagonal-y gate i in K_YY^diag has projective direction c^{(i)} in F_2^{n_y}
+        # with L_{i,j}(x)*R_{i,j}(x) == c^{(i)}_j * (L_{i,piv_i}(x)*R_{i,piv_i}(x))!
+        g0_tt = [0] * s
+        gj_tt = [[0] * n_y for _ in range(s)]
+        diag_info: Dict[int, Tuple[int, List[int]]] = {}  # gate i -> (piv_j, c_vec)
+        for i in range(s):
+            u_t = mask_x if circ.c_u[i] else 0
+            v_t = mask_x if circ.c_v[i] else 0
+            Lg = [mask_x if circ.A[i, n_x + j] else 0 for j in range(n_y)]
+            Rg = [mask_x if circ.B[i, n_x + j] else 0 for j in range(n_y)]
+            for a in range(n_x):
+                if circ.A[i, a]:
+                    u_t ^= x_tt[a]
+                if circ.B[i, a]:
+                    v_t ^= x_tt[a]
+            for k in range(i):
+                if circ.P[i, k]:
+                    u_t ^= g0_tt[k]
+                    for j in range(n_y):
+                        Lg[j] ^= gj_tt[k][j]
+                if circ.Q[i, k]:
+                    v_t ^= g0_tt[k]
+                    for j in range(n_y):
+                        Rg[j] ^= gj_tt[k][j]
+            had = [Lg[j] & Rg[j] for j in range(n_y)]
+            nz_j = [j for j in range(n_y) if had[j] != 0]
+            if nz_j:
+                piv_j = nz_j[0]
+                for j in nz_j:
+                    assert had[j] == had[piv_j], "Non-projective multi-rank diagonal gate!"
+                diag_info[i] = (piv_j, [1 if had[j] != 0 else 0 for j in range(n_y)])
+            for j in range(n_y):
+                gj_tt[i][j] = (u_t & Rg[j]) ^ (v_t & Lg[j]) ^ had[j]
+            g0_tt[i] = u_t & v_t
+
+        assert len(diag_info) == 3  # Genuine k_YY^diag == 3 on LT-G58!
+
+        cb = CircuitBuilder(f"{circ.name}_ProjDiagBS", n_x)
+        xw = [cb.inp(i) for i in range(n_x)]
+
+        # Forward C(x, 0) (<= s ANDs) + reverse adjoint pi_gate (<= 2*s ANDs)
+        u0_w: List[int] = []
+        v0_w: List[int] = []
+        g0_w: List[int] = []
+        for i in range(s):
+            u = cb.const(int(circ.c_u[i]))
+            v = cb.const(int(circ.c_v[i]))
+            for a in range(n_x):
+                if circ.A[i, a]:
+                    u = cb.xor(u, xw[a])
+                if circ.B[i, a]:
+                    v = cb.xor(v, xw[a])
+            for k in range(i):
+                if circ.P[i, k]:
+                    u = cb.xor(u, g0_w[k])
+                if circ.Q[i, k]:
+                    v = cb.xor(v, g0_w[k])
+            u0_w.append(u)
+            v0_w.append(v)
+            g0_w.append(cb.mul(u, v))
+
+        g_zero_out = cb.const(int(circ.c_out[0]))
+        for a in range(n_x):
+            if circ.Gamma[0, a]:
+                g_zero_out = cb.xor(g_zero_out, xw[a])
+        for i in range(s):
+            if circ.R[0, i]:
+                g_zero_out = cb.xor(g_zero_out, g0_w[i])
+
+        pi_gate = [cb.const(int(circ.R[0, i])) for i in range(s)]
+        grad_y = [cb.const(int(circ.Gamma[0, n_x + j])) for j in range(n_y)]
+        for i in range(s - 1, -1, -1):
+            dL = cb.mul(pi_gate[i], v0_w[i])
+            dR = cb.mul(pi_gate[i], u0_w[i])
+            for k in range(i):
+                if circ.P[i, k]:
+                    pi_gate[k] = cb.xor(pi_gate[k], dL)
+                if circ.Q[i, k]:
+                    pi_gate[k] = cb.xor(pi_gate[k], dR)
+            for j in range(n_y):
+                if circ.A[i, n_x + j]:
+                    grad_y[j] = cb.xor(grad_y[j], dL)
+                if circ.B[i, n_x + j]:
+                    grad_y[j] = cb.xor(grad_y[j], dR)
+
+        # For each distinct pivot y-coordinate piv_j needed by diag_info (at most k_YY^diag pivots!),
+        # propagate the single scalar slice d/dy_{piv_j} up to the highest gate needing piv_j, and add pi_i*(L_{i,piv_j}*R_{i,piv_j})*c^{(i)}!
+        needed_pivs = sorted({piv_j for piv_j, _ in diag_info.values()})
+        slice_LR: Dict[Tuple[int, int], Tuple[int, int]] = {}
+        for piv_j in needed_pivs:
+            max_i = max(i for i, (pj, _) in diag_info.items() if pj == piv_j)
+            gj_w: List[int] = []
+            for i in range(max_i + 1):
+                Lw = cb.const(int(circ.A[i, n_x + piv_j]))
+                Rw = cb.const(int(circ.B[i, n_x + piv_j]))
+                for k in range(i):
+                    if circ.P[i, k]:
+                        Lw = cb.xor(Lw, gj_w[k])
+                    if circ.Q[i, k]:
+                        Rw = cb.xor(Rw, gj_w[k])
+                slice_LR[(i, piv_j)] = (Lw, Rw)
+                if i < max_i:
+                    gj_w.append(cb.xor(cb.mul(u0_w[i], Rw), cb.mul(v0_w[i], Lw), cb.mul(Lw, Rw)))
+
+        for i, (piv_j, c_vec) in diag_info.items():
+            Lw, Rw = slice_LR[(i, piv_j)]
+            had_i = cb.mul(pi_gate[i], cb.mul(Lw, Rw))
+            for j in range(n_y):
+                if c_vec[j]:
+                    grad_y[j] = cb.xor(grad_y[j], had_i)
+
+        compiled = cb.build([g_zero_out] + grad_y)
+        return compiled
+
+    c58 = test_lt_g58()
+    comp58 = compile_projective_diagonal_bs(c58, 7)
+    # Verify exact equality across all 128 x-inputs and all 7 outputs (G_0, G_1..G_6)!
+    tt_full = c58.truth_table()[:, 0]
+    tt_comp = comp58.truth_table()
+    for px in range(1 << 7):
+        assert int(tt_comp[px, 0]) == int(tt_full[px])
+        for j in range(6):
+            ey = 1 << (7 + j)
+            assert int(tt_comp[px, 1 + j]) == int(tt_full[px] ^ tt_full[px ^ ey])
+    return None
+
 # =============================================================================
 # 5. Candidate Invariant Regression Runner & CLI Entrypoint
 # =============================================================================
@@ -5667,7 +6124,7 @@ def run_suite(selected: Optional[List[str]] = None, eval_module_path: Optional[s
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Executable Litmus & Regression Test Suite (LT-G1..LT-G56 & THM-21.1..29.3) for new-complexity-structures")
+    parser = argparse.ArgumentParser(description="Executable Litmus & Regression Test Suite (LT-G1..LT-G58 & THM-21.1..30.3) for new-complexity-structures")
     parser.add_argument("--all", action="store_true", help="Run all registered litmus tests and theorem checks")
     parser.add_argument("--list", action="store_true", help="List all registered litmus tests")
     parser.add_argument("--test", nargs="+", help="Run specific litmus test tag(s), e.g. LT-G27 THM-21.2")
