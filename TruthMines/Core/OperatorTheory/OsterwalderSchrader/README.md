@@ -547,7 +547,37 @@ and flat collision boundaries.
   cut-volume isometry are shared with the existing distribution
   tensor-testing and canonical Fourier-cut machinery.
 
-The complex-time angular induction (OS II Theorems 4.2--4.3) and the
-remaining Wightman axiom transfer are separate subsequent classical
-stages. This result does not assert a Yang--Mills continuum limit or
-physical mass gap.
+## Bounded logarithmic angular envelopes (OS II V.2)
+
+[BochnerTube/](Wightman/EuclideanAnalytic/BochnerTube) proves the
+bounded degenerate-tube and ordinary overlapping-tube extension used
+in the complex-time angular induction (OS II V.2, pp. 293--296;
+the underlying flat-tube construction is described in V.1, p. 292).
+The initial positive real-time data may have only one analytically
+continued coordinate at a time.
+
+* [FourierShift](Wightman/EuclideanAnalytic/BochnerTube/FourierShift.lean)
+  proves the actual Gaussian-regulated multidimensional contour shift
+  by orthogonal Fubini and the real Fourier exponential margin.
+* [ConvexExtension](Wightman/EuclideanAnalytic/BochnerTube/ConvexExtension.lean)
+  constructs the canonical analytic Fourier--Laplace lift over the
+  open convex angular hull, preserving its original real trace,
+  exact uniform bound and joint continuity in external real
+  parameters. The exact bound is proved by extending the reciprocal
+  of the bounded seed minus a putative out-of-range value and using
+  the identity theorem; the bound is not assumed on the hull.
+* [AngularEnvelope](Wightman/EuclideanAnalytic/BochnerTube/AngularEnvelope.lean)
+  proves `actual_first_physical_center_envelope` (the exact open
+  angular diamond in principal-log coordinates, with every original
+  coordinate-strip coefficient recovered) and
+  `actual_physical_cut_regulated_envelope` (the exact joint analytic
+  union of genuine overlapping physical seed charts, agreeing on
+  each original chart). These use the existing positive product
+  time tube and actual complex exponential/logarithm. In all positive
+  arities the convex hull of the axis strips is precisely the open
+  ℓ¹ angular diamond, not merely a neighborhood of zero.
+
+The actual construction of the complex OS packet states, the global
+angle exhaustion and all-degree TE induction, and the remaining
+Wightman axiom transfer are separate classical stages. These results
+do not construct Yang--Mills continuum data or a physical mass gap.
