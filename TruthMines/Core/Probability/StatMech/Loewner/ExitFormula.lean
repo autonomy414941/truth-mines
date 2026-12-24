@@ -1,6 +1,6 @@
 module
 
-public import Mathlib.Geometry.Manifold.PartitionOfUnity
+public import TruthMines.Core.Probability.StatMech.Loewner.ExitTime
 public import TruthMines.Core.Probability.StatMech.Loewner.ShortTime
 
 /-!
@@ -31,132 +31,6 @@ namespace TruthMines.Core.Probability.StatMech
 
 open Set Filter Topology MeasureTheory ProbabilityTheory
 open scoped NNReal
-
-/-! ## Exit times on a grid -/
-
-section ExitTime
-
-variable {X : Type*} {K : Set X} {t : ℝ≥0} {Z : ℝ → X}
-
-/-- The exit time from `K`, or `t` if this is earlier. -/
-noncomputable def exitTime (K : Set X) (t : ℝ≥0) (Z : ℝ → X) : ℝ≥0 :=
-  sInf ({s : ℝ≥0 | Z s ∉ K} ∪ {t})
-
-open Classical in
-/-- The first time `k ≤ n` when a sequence is not in `K`, or `n` if there is no such time. -/
-noncomputable def exitIndex (K : Set X) (Y : ℕ → X) : ℕ → ℕ
-  | 0 => 0
-  | n + 1 => if ∀ i ≤ n, Y i ∈ K then n + 1 else exitIndex K Y n
-
-theorem exitIndex_spec (K : Set X) (Y : ℕ → X) (n : ℕ) :
-    exitIndex K Y n ≤ n ∧ (∀ i < exitIndex K Y n, Y i ∈ K) ∧
-      (exitIndex K Y n < n → Y (exitIndex K Y n) ∉ K) := by
-  induction n with
-  | zero => simp [exitIndex]
-  | succ n ih =>
-    rw [exitIndex]
-    split_ifs with h
-    · exact ⟨le_rfl, fun i hi ↦ h i (Nat.lt_succ_iff.1 hi), fun hi ↦ absurd hi (lt_irrefl _)⟩
-    · refine ⟨ih.1.trans n.le_succ, ih.2.1, fun _ hmem ↦ h fun i hi ↦ ?_⟩
-      rcases ih.1.lt_or_eq with h1 | h1
-      · exact absurd hmem (ih.2.2 h1)
-      · rcases hi.lt_or_eq with h2 | h2
-        · exact ih.2.1 i (h2.trans_eq h1.symm)
-        · rwa [h2, ← h1]
-
-theorem exitIndex_of_forall {Y : ℕ → X} {n : ℕ} (h : ∀ i < n, Y i ∈ K) : exitIndex K Y n = n := by
-  cases n with
-  | zero => rfl
-  | succ n => rw [exitIndex, ite_eq_left fun i hi ↦ h i (Nat.lt_succ_iff.2 hi)]
-
-theorem exitTime_le (K : Set X) (t : ℝ≥0) (Z : ℝ → X) : exitTime K t Z ≤ t :=
-  csInf_le (OrderBot.bddBelow _) (Or.inr rfl)
-
-theorem exitTime_le_of_notMem {s : ℝ≥0} (h : Z s ∉ K) : exitTime K t Z ≤ s :=
-  csInf_le (OrderBot.bddBelow _) (Or.inl h)
-
-variable [TopologicalSpace X]
-
-theorem mem_of_le_exitTime (hK : IsClosed K) (hZ : ContinuousOn Z (Ici 0)) (h0 : Z 0 ∈ K)
-    {s : ℝ} (hs0 : 0 ≤ s) (hs : s ≤ exitTime K t Z) : Z s ∈ K := by
-  rcases hs0.eq_or_lt with rfl | hpos
-  · exact h0
-  have h1 : ContinuousWithinAt Z (Ico 0 s) s := (hZ s hs0).mono Ico_subset_Ici_self
-  have h2 : s ∈ closure (Ico 0 s) := by
-    rw [closure_Ico hpos.ne]
-    exact ⟨hs0, le_rfl⟩
-  refine hK.closure_subset_iff.2 ?_ (h1.mem_closure_image h2)
-  rintro _ ⟨r, hr, rfl⟩
-  lift r to ℝ≥0 using hr.1
-  by_contra hr'
-  exact absurd (NNReal.coe_le_coe.2 (exitTime_le_of_notMem (t := t) hr'))
-    (not_le.2 (hr.2.trans_le hs))
-
-theorem exitTime_eq_or_mem_frontier (hK : IsClosed K) (hZ : ContinuousOn Z (Ici 0))
-    (h0 : Z 0 ∈ K) : exitTime K t Z = t ∨ Z (exitTime K t Z) ∈ frontier K := by
-  refine or_iff_not_imp_left.2 fun h ↦ ?_
-  have hZ' : Continuous fun s : ℝ≥0 ↦ Z s := hZ.comp_continuous (by fun_prop) fun s ↦ s.2
-  rw [frontier_eq_closure_inter_closure]
-  refine ⟨subset_closure (mem_of_le_exitTime hK hZ h0 (NNReal.coe_nonneg _) le_rfl), ?_⟩
-  have h1 : exitTime K t Z ∈ closure ({s : ℝ≥0 | Z s ∉ K} ∪ {t}) :=
-    csInf_mem_closure ⟨t, Or.inr rfl⟩ (OrderBot.bddBelow _)
-  rw [closure_union, closure_singleton] at h1
-  rcases h1 with h1 | h1
-  · exact map_mem_closure (f := fun s : ℝ≥0 ↦ Z s) hZ' h1 fun s hs ↦ hs
-  · exact absurd h1 h
-
-/-- On finer and finer grids, the exit times converge to the exit time. -/
-theorem tendsto_exitIndex (hK : IsClosed K) (hZ : ContinuousOn Z (Ici 0)) :
-    Tendsto (fun N : ℕ ↦ t / (N + 1 : ℕ) *
-      (exitIndex K (fun i ↦ Z ((t / (N + 1 : ℕ) * i : ℝ≥0) : ℝ)) (N + 1) : ℝ≥0)) atTop
-        (𝓝 (exitTime K t Z)) := by
-  have hZ' : Continuous fun s : ℝ≥0 ↦ Z s := hZ.comp_continuous (by fun_prop) fun s ↦ s.2
-  have hle (N : ℕ) (k : ℕ) (hk : k ≤ N + 1) : t / (N + 1 : ℕ) * (k : ℝ≥0) ≤ t := by
-    calc t / (N + 1 : ℕ) * (k : ℝ≥0) ≤ t / (N + 1 : ℕ) * (N + 1 : ℕ) := by gcongr
-      _ = t := div_mul_cancel₀ _ (by positivity)
-  refine tendsto_order.2 ⟨fun a ha ↦ Eventually.of_forall fun N ↦ ha.trans_le ?_, fun a ha ↦ ?_⟩
-  · -- the exit time on the grid is not earlier
-    set Y : ℕ → X := fun i ↦ Z ((t / (N + 1 : ℕ) * i : ℝ≥0) : ℝ) with hY
-    obtain ⟨h1, -, h3⟩ := exitIndex_spec K Y (N + 1)
-    rcases h1.lt_or_eq with h | h
-    · exact exitTime_le_of_notMem (h3 h)
-    · rw [h]
-      refine (exitTime_le K t Z).trans_eq ?_
-      exact (div_mul_cancel₀ _ (by positivity)).symm
-  · obtain ⟨s, hs, hsa⟩ := (csInf_lt_iff (OrderBot.bddBelow _) ⟨t, Or.inr rfl⟩).1 ha
-    rcases le_or_gt t s with hts | hts
-    · exact Eventually.of_forall fun N ↦
-        ((hle N _ (exitIndex_spec K _ (N + 1)).1).trans hts).trans_lt hsa
-    replace hs : Z s ∉ K := hs.resolve_right hts.ne
-    have h1 : ∀ᶠ r : ℝ≥0 in 𝓝 s, Z r ∉ K ∧ r < a :=
-      (hZ'.continuousAt.eventually_mem (hK.isOpen_compl.mem_nhds hs)).and (eventually_lt_nhds hsa)
-    -- the grid points `h ⌈s / h⌉` converge to `s`
-    have h2 : Tendsto (fun N : ℕ ↦ t / (N + 1 : ℕ)) atTop (𝓝 0) := by
-      have h : Tendsto (fun N : ℕ ↦ t / (N : ℝ≥0)) atTop (𝓝 0) := by
-        rw [← NNReal.tendsto_coe]
-        simpa using tendsto_const_div_atTop_nhds_zero_nat (t : ℝ)
-      exact h.comp (tendsto_add_atTop_nat 1)
-    have hpos (N : ℕ) : 0 < t / (N + 1 : ℕ) := div_pos (zero_le.trans_lt hts) (by positivity)
-    have h3 : Tendsto (fun N : ℕ ↦ t / (N + 1 : ℕ) * (⌈s / (t / (N + 1 : ℕ))⌉₊ : ℝ≥0)) atTop
-        (𝓝 s) := by
-      refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
-        (by simpa using tendsto_const_nhds.add h2 : Tendsto (fun N : ℕ ↦ s + t / (N + 1 : ℕ))
-          atTop (𝓝 s)) (fun N ↦ ?_) fun N ↦ ?_
-      · rw [← div_le_iff₀' (hpos N)]
-        exact Nat.le_ceil _
-      · calc t / (N + 1 : ℕ) * (⌈s / (t / (N + 1 : ℕ))⌉₊ : ℝ≥0) ≤
-            t / (N + 1 : ℕ) * (s / (t / (N + 1 : ℕ)) + 1) := by
-              gcongr
-              exact (Nat.ceil_lt_add_one zero_le).le
-          _ = s + t / (N + 1 : ℕ) := by
-              rw [mul_add, mul_one, mul_div_cancel₀ _ (hpos N).ne']
-    filter_upwards [h3.eventually h1] with N hN
-    refine lt_of_le_of_lt ?_ hN.2
-    gcongr
-    by_contra! hlt
-    exact hN.1 ((exitIndex_spec K _ (N + 1)).2.1 _ hlt)
-
-end ExitTime
 
 /-! ## The estimate on a grid -/
 
@@ -280,8 +154,7 @@ theorem integral_exitIndex_le [CompleteSpace E] (hK : IsClosed K) (hb : Lipschit
       ext B
       have h2 := (isNoiseSolution_noiseFlow hb hM (continuous_noise v B) 0 z).eq_add 0
         ⟨le_rfl, le_rfl⟩
-      have h3 : noise v B 0 = 0 := by simpa using noise_coe v B 0
-      rw [h3] at h2
+      rw [noise_zero] at h2
       simp only [G, exitIndex, Y]
       simp [h2]
     rw [h1]
@@ -351,32 +224,6 @@ section Exit
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {b : E → E} {v z : E} {K Ω : Set E}
 
-/-- A function of class `Cⁿ` on an open set `Ω` agrees near a compact subset of `Ω` with a function
-of class `Cⁿ` with compact support. -/
-theorem exists_contDiff_eventuallyEq {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G] {n : ℕ}
-    (hΩ : IsOpen Ω) (hK : IsCompact K) (hKΩ : K ⊆ Ω) {f : E → G} (hf : ContDiffOn ℝ n f Ω) :
-    ∃ g : E → G, ContDiff ℝ n g ∧ HasCompactSupport g ∧ ∀ x ∈ K, g =ᶠ[𝓝 x] f := by
-  obtain ⟨L₁, hL₁, hKL₁, hL₁Ω⟩ := exists_compact_between hK hΩ hKΩ
-  obtain ⟨L₂, hL₂, hL₁L₂, hL₂Ω⟩ := exists_compact_between hL₁ hΩ hL₁Ω
-  obtain ⟨χ, hχ, -, hsupp, hone⟩ := exists_contDiff_support_eq_eq_one_iff (n := n)
-    (isOpen_interior (s := L₂)) hL₁.isClosed hL₁L₂
-  refine ⟨fun x ↦ χ x • f x, contDiff_iff_contDiffAt.2 fun x ↦ ?_, ?_, fun x hx ↦ ?_⟩
-  · by_cases hx : x ∈ Ω
-    · exact hχ.contDiffAt.smul (hf.contDiffAt (hΩ.mem_nhds hx))
-    · refine (contDiffAt_const (c := (0 : G))).congr_of_eventuallyEq ?_
-      filter_upwards [hL₂.isClosed.isOpen_compl.mem_nhds fun h ↦ hx (hL₂Ω h)] with y hy
-      have : χ y = 0 := by
-        rw [← Function.notMem_support, hsupp]
-        exact fun h ↦ hy (interior_subset h)
-      rw [this, zero_smul]
-  · refine HasCompactSupport.intro hL₂ fun x hx ↦ ?_
-    have : χ x = 0 := by
-      rw [← Function.notMem_support, hsupp]
-      exact fun h ↦ hx (interior_subset h)
-    rw [this, zero_smul]
-  · filter_upwards [isOpen_interior.mem_nhds (hKL₁ hx)] with y hy
-    rw [(hone y).1 (interior_subset hy), one_smul]
-
 omit [FiniteDimensional ℝ E] in
 theorem noiseGenerator_congr {b₁ : E → E} {F F₁ : E → ℝ} {x : E} (hb : b₁ x = b x)
     (hF : F₁ =ᶠ[𝓝 x] F) : noiseGenerator b₁ v F₁ x = noiseGenerator b v F x := by
@@ -407,17 +254,9 @@ theorem exists_exit (hΩ : IsOpen Ω) (hK : IsCompact K) (hKΩ : K ⊆ Ω) (hb :
   have hKc := hK.isClosed
   let Z : C(ℝ≥0, ℝ) → ℝ → E := fun B ↦ noiseFlow b₁ (noise v B) z
   let σ : C(ℝ≥0, ℝ) → ℝ≥0 := fun B ↦ exitTime K t (Z B)
-  have hZ (B) (T : ℝ) : IsNoiseSolution b₁ (noise v B) T z (Z B) :=
-    isNoiseSolution_noiseFlow hΛ hM (continuous_noise v B) T z
-  have hZc (B) : ContinuousOn (Z B) (Ici 0) := fun s hs ↦
-    ((hZ B (s + 1)).continuousOn s ⟨hs, by linarith⟩).mono_of_mem_nhdsWithin
-      (mem_of_superset (inter_mem_nhdsWithin _ (Iic_mem_nhds (by linarith : s < s + 1)))
-        fun r hr ↦ hr)
-  have hZ0 (B) : Z B 0 = z := by
-    have h3 : noise v B 0 = 0 := by simpa using noise_coe v B 0
-    rw [(hZ B 0).eq_add 0 ⟨le_rfl, le_rfl⟩, h3]
-    simp
-  have hZ0K (B) : Z B 0 ∈ K := by rwa [hZ0]
+  have hexit (B) := isNoiseSolution_exitTime hKc hΛ hM (fun x hx ↦ (hb₁K x hx).eq_of_nhds)
+    (continuous_noise v B) (noise_zero v B) hz t
+  have hZc (B) : ContinuousOn (Z B) (Ici 0) := (hexit B).1
   have hZm (s : ℝ≥0) : Measurable fun B ↦ Z B s :=
     ((continuous_noiseFlow hΛ hM v s).comp (by fun_prop : Continuous fun B : C(ℝ≥0, ℝ) ↦
       (B, z))).measurable
@@ -455,14 +294,7 @@ theorem exists_exit (hΩ : IsOpen Ω) (hK : IsCompact K) (hKΩ : K ⊆ Ω) (hb :
     exact (h1.tendsto _).comp (hSlim B)
   have hσm : Measurable σ := measurable_of_tendsto_metrizable hSm (tendsto_pi_nhds.2 hSlim)
   refine ⟨σ, Z, hσm, measurable_of_tendsto_metrizable hZSm (tendsto_pi_nhds.2 hZSlim),
-    fun B ↦ ⟨exitTime_le K t _, ⟨(hZ B _).continuousOn, fun s hs ↦ ?_⟩,
-      fun s hs ↦ mem_of_le_exitTime hKc (hZc B) (hZ0K B) hs.1 hs.2,
-      exitTime_eq_or_mem_frontier hKc (hZc B) (hZ0K B)⟩, fun F c hF hc ↦ ?_⟩
-  · rw [(hZ B _).eq_add s hs]
-    congr 2
-    refine intervalIntegral.integral_congr fun r hr ↦ ?_
-    rw [uIcc_of_le hs.1] at hr
-    exact (hb₁K _ (mem_of_le_exitTime hKc (hZc B) (hZ0K B) hr.1 (hr.2.trans hs.2))).eq_of_nhds
+    fun B ↦ ⟨exitTime_le K t _, (hexit B).2⟩, fun F c hF hc ↦ ?_⟩
   obtain ⟨F₁, hF₁, hF₁c, hF₁K⟩ := exists_contDiff_eventuallyEq (n := 3) hΩ hK hKΩ
     (by simpa using hF)
   replace hF₁ : ContDiff ℝ 3 F₁ := by simpa using hF₁
@@ -504,8 +336,7 @@ theorem exists_exit (hΩ : IsOpen Ω) (hK : IsCompact K) (hKΩ : K ⊆ Ω) (hb :
   have h1 : ∀ᶠ N : ℕ in atTop, t / (N + 1 : ℕ) ≤ 1 := hh.eventually_le_const zero_lt_one
   have h2 := le_of_tendsto_of_tendsto hlim1 hlim2 (h1.mono fun N hN ↦ hgrid z _ hN (N + 1))
   have hFz (x) (hx : x ∈ K) : F₁ x = F x := (hF₁K x hx).eq_of_nhds
-  have hσK (B) : Z B (σ B) ∈ K :=
-    mem_of_le_exitTime hKc (hZc B) (hZ0K B) (NNReal.coe_nonneg _) le_rfl
+  have hσK (B) : Z B (σ B) ∈ K := (hexit B).2.2.1 _ ⟨NNReal.coe_nonneg _, le_rfl⟩
   have hi1 : Integrable (fun B ↦ F₁ (Z B (σ B))) wienerMeasure :=
     Integrable.of_bound (hF₁.continuous.measurable.comp (measurable_of_tendsto_metrizable hZSm
       (tendsto_pi_nhds.2 hZSlim))).aestronglyMeasurable R (ae_of_all _ fun B ↦ hR _)

@@ -68,12 +68,12 @@ theorem intervalIntegrable (hZ : IsNoiseSolution b β T z Z) (hb : Continuous b)
     ((ordConnected_Icc.uIcc_subset hs ht))).intervalIntegrable
 
 /-- Without the noise, a solution solves an ordinary differential equation. -/
-theorem hasDerivWithinAt [CompleteSpace E] (hZ : IsNoiseSolution b β T z Z) (hb : Continuous b)
-    (ht : t ∈ Icc 0 T) :
+theorem hasDerivWithinAt [CompleteSpace E] (hZ : IsNoiseSolution b β T z Z)
+    (hb : ContinuousOn (fun r ↦ b (Z r)) (Icc 0 T)) (ht : t ∈ Icc 0 T) :
     HasDerivWithinAt (fun r ↦ Z r - β r) (b (Z t)) (Icc 0 T) t := by
   have hT : (0 : ℝ) ≤ T := ht.1.trans ht.2
   have hc : Continuous fun r ↦ b (Z (projIcc 0 T hT r)) :=
-    hb.comp (continuousOn_iff_continuous_domRestrict.1 hZ.continuousOn |>.comp continuous_projIcc)
+    (continuousOn_iff_continuous_domRestrict.1 hb).comp continuous_projIcc
   have h1 : HasDerivAt (fun r ↦ z + ∫ s in (0 : ℝ)..r, b (Z (projIcc 0 T hT s)))
       (b (Z (projIcc 0 T hT t))) t :=
     (intervalIntegral.integral_hasDerivAt_right (hc.intervalIntegrable _ _)
@@ -108,11 +108,11 @@ theorem norm_sub_le [CompleteSpace E] (hZ : IsNoiseSolution b β T z Z)
     (fun r ↦ LipschitzWith.of_dist_le_mul fun x y ↦ by
       simpa using hb.dist_le_mul (x + β r) (y + β r))
     (hZ.continuousOn.sub hβ)
-    (fun r hr ↦ (hZ.hasDerivWithinAt hb.continuous ⟨hr.1, hr.2.le⟩).mono_of_mem_nhdsWithin
+    (fun r hr ↦ (hZ.hasDerivWithinAt (hb.continuous.comp_continuousOn hZ.continuousOn) ⟨hr.1, hr.2.le⟩).mono_of_mem_nhdsWithin
       (hmem hr))
     (fun r _ ↦ by simp)
     (hW.continuousOn.sub hγ)
-    (fun r hr ↦ (hW.hasDerivWithinAt hb.continuous ⟨hr.1, hr.2.le⟩).mono_of_mem_nhdsWithin
+    (fun r hr ↦ (hW.hasDerivWithinAt (hb.continuous.comp_continuousOn hW.continuousOn) ⟨hr.1, hr.2.le⟩).mono_of_mem_nhdsWithin
       (hmem hr))
     (fun r hr ↦ by
       refine (hb.dist_le_mul _ _).trans ?_
@@ -226,6 +226,9 @@ theorem continuous_noise (v : E) (B : C(ℝ≥0, ℝ)) : Continuous (noise v B) 
 omit [CompleteSpace E] in
 theorem noise_coe (v : E) (B : C(ℝ≥0, ℝ)) (t : ℝ≥0) : noise v B t = (B t - B 0) • v := by
   rw [noise, drivingExt_coe]
+
+omit [CompleteSpace E] in
+theorem noise_zero (v : E) (B : C(ℝ≥0, ℝ)) : noise v B 0 = 0 := by simpa using noise_coe v B 0
 
 /-- The solution at time `t` is a continuous function of the starting point and of the path. -/
 theorem continuous_noiseFlow (hb : LipschitzWith Λ b) (hM : ∀ x, ‖b x‖ ≤ M) (v : E) (t : ℝ≥0) :
