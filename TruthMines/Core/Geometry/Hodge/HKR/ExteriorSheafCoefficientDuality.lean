@@ -32,7 +32,8 @@ private theorem polyComparison (q : ℕ) {U V : X.AffineZariskiSiteᵒᵖ} (e : 
   let := siteExtComparisonIso f q e
   exact cartesianComparison_of_iso (siteExtHKRIso f q) e
 
-private theorem formSheafPreserves (q : ℕ) :
+/-- Tensoring affine-chart sections with smooth exterior forms preserves the sheaf condition. -/
+theorem formSheafPreserves (q : ℕ) :
     TensorPreservesSheaves (siteCommRingSheaf X) (siteFormsPresheaf f q) := by
   intro M
   exact tensor_isSheaf_of_projective _ M.val _ (fun {_ _} e => formsCompareIso f q e)
