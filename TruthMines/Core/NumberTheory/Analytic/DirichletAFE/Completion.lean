@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.Analytic.DirichletAFE.GammaRatio
-public import Mathlib.NumberTheory.LSeries.DirichletContinuation
+public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.Reflection
 import TruthMines.Core.NumberTheory.Analytic.LargeSieve.Multiplicative
 import Mathlib.Analysis.SpecialFunctions.Gamma.Deriv
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
@@ -40,21 +40,14 @@ theorem gammaFactor_inv (χ:DirichletCharacter ℂ q) (s:ℂ) : gammaFactor χ�
     rw [MulChar.inv_apply_eq_inv', inv_eq_one]
   simp [gammaFactor,he]
 
-omit [NeZero q] in
-theorem gammaFactor_ne_zero (χ:DirichletCharacter ℂ q) {s:ℂ} (hs:0<s.re) :
-    gammaFactor χ s≠0 := by
-  rcases χ.even_or_odd with h|h
-  · rw [h.gammaFactor_def]; exact Gammaℝ_ne_zero_of_re_pos hs
-  · rw [h.gammaFactor_def]; apply Gammaℝ_ne_zero_of_re_pos; simp; linarith
-
 theorem archFactor_ne_zero (χ:DirichletCharacter ℂ q) {s:ℂ} (hs:0<s.re) : archFactor χ s≠0 :=
-  mul_ne_zero (cpow_ne_zero_iff.mpr (Or.inl cast_q_ne_zero)) (gammaFactor_ne_zero χ hs)
+  mul_ne_zero (cpow_ne_zero_iff.mpr (Or.inl cast_q_ne_zero)) (gammaFactor_ne_of_re_pos χ hs)
 
 theorem normalizedCompletion_eq (χ:DirichletCharacter ℂ q) {s:ℂ} (hs:0<s.re) :
     normalizedCompletion χ s=archFactor χ s*LFunction χ s := by
   have hz : s≠0 := by intro hz; simp [hz] at hs
   rw [normalizedCompletion,archFactor,LFunction_eq_completed_div_gammaFactor χ s (Or.inl hz)]
-  field_simp [gammaFactor_ne_zero χ hs]
+  field_simp [gammaFactor_ne_of_re_pos χ hs]
 
 /-- The normalized native primitive functional equation. -/
 theorem normalizedCompletion_fe {χ:DirichletCharacter ℂ q} (hχ:χ.IsPrimitive) (s:ℂ) :
@@ -89,7 +82,7 @@ theorem dualMultiplier_explicit (χ:DirichletCharacter ℂ q) {s:ℂ} (hs:0<s.re
   unfold dualMultiplier archFactor
   rw [show (1/2-s:ℂ)=(1-s)/2-s/2 by ring,cpow_sub _ _ cast_q_ne_zero]
   have hn : (q:ℂ)^(s/2)≠0 := cpow_ne_zero_iff.mpr (Or.inl cast_q_ne_zero)
-  field_simp [hn,gammaFactor_ne_zero χ hs]
+  field_simp [hn,gammaFactor_ne_of_re_pos χ hs]
 
 theorem norm_dualMultiplier_critical (χ:DirichletCharacter ℂ q) (hχ:χ.IsPrimitive) {s:ℂ}
     (hs:s.re=1/2) : ‖dualMultiplier χ s‖=1 := by
@@ -104,7 +97,7 @@ theorem norm_dualMultiplier_critical (χ:DirichletCharacter ℂ q) (hχ:χ.IsPri
     show (q:ℂ)=((q:ℝ):ℂ) by push_cast; rfl, norm_cpow_eq_rpow_re_of_pos (cast_q_pos (q:=q))]
   rw [show (1/2-s:ℂ).re=0 by simp [sub_re,hs],
     Real.rpow_zero,one_mul,one_mul]
-  exact div_self (norm_ne_zero_iff.mpr (gammaFactor_ne_zero χ hz))
+  exact div_self (norm_ne_zero_iff.mpr (gammaFactor_ne_of_re_pos χ hz))
 
 /-- Entire completion obtained by clearing the possible simple poles at zero and one.
 This is defined using the native entire part, not by assigning a value to a pole. -/

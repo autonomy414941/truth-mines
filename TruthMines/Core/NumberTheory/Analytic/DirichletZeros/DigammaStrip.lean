@@ -50,7 +50,7 @@ private lemma sum_inv_natCast_add_one (n : ℕ) :
   rfl
 
 /-- The partial sums of the series `∑ 1 / (m + 1)` are the harmonic numbers, real version. -/
-private lemma sum_inv_natCast_add_one_real (n : ℕ) :
+lemma sum_inv_natCast_add_one_real (n : ℕ) :
     ∑ m ∈ Finset.range n, ((m : ℝ) + 1)⁻¹ = ((harmonic n : ℚ) : ℝ) := by
   rw [harmonic]
   push_cast
@@ -111,7 +111,7 @@ private lemma norm_inv_add_one_sub_inv_le' {a : ℝ} (ha : 0 < a) (ha1 : a ≤ 1
         linarith
 
 /-- Summability of the comparison series `∑ 1 / (m + 1) ^ 2`. -/
-private lemma summable_one_div_natCast_add_one_sq :
+lemma summable_one_div_natCast_add_one_sq :
     Summable (fun m : ℕ => 1 / ((m : ℝ) + 1) ^ 2) := by
   have h := Real.summable_one_div_nat_pow.mpr (one_lt_two : (1 : ℕ) < 2)
   exact ((summable_nat_add_iff 1).mpr h).congr fun n => by push_cast; ring

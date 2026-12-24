@@ -42,11 +42,8 @@ private theorem norm_digamma_tail_le {a:ℝ} (ha:0<a) (ha1:a≤1)
     ‖∑' n:ℕ,digammaSummand z (n+N)‖ ≤ (‖z‖+1)/(a*N) := by
   let c:ℝ:=(‖z‖+1)/a
   have hc:0≤c := by positivity
-  have hs:Summable (fun n:ℕ=>1/((n:ℝ)+1)^2) :=
-    ((summable_nat_add_iff 1).mpr (Real.summable_one_div_nat_pow.mpr (by decide : 1<(2:ℕ)))).congr
-      fun n=>by push_cast; ring
   have hss:Summable (fun n:ℕ=>c*(1/(((n+N:ℕ):ℝ)+1)^2)) :=
-    ((summable_nat_add_iff N).mpr hs).mul_left c
+    ((summable_nat_add_iff N).mpr summable_one_div_natCast_add_one_sq).mul_left c
   have hbound (n:ℕ) : ‖digammaSummand z (n+N)‖≤c*(1/(((n+N:ℕ):ℝ)+1)^2) := by
     have h:=norm_inv_add_one_sub_inv_le ha ha1 hza (le_rfl:‖z‖≤‖z‖) (n+N)
     exact h.trans_eq (by unfold c; field_simp [ha.ne'])
@@ -138,11 +135,7 @@ theorem digamma_vertical_strip {a b:ℝ} (ha:0<a) (hab:a≤b) :
     rw [show (∑ n∈range N,digammaSummand z n).im =
       ∑ n∈range N,(digammaSummand z n).im from map_sum Complex.imCLM _ _] at him
     simp_rw [digammaSummand_im] at him
-    have hH : (∑ n∈range N,((n:ℝ)+1)⁻¹)=(harmonic N:ℝ) := by
-      rw [harmonic]
-      push_cast
-      rfl
-    rw [hH] at hre
+    rw [sum_inv_natCast_add_one_real] at hre
     have hHl:Real.log (1+Y)≤(harmonic N:ℝ) := by
       have h:=log_add_one_le_harmonic N
       exact (Real.log_le_log (by positivity) (by push_cast; linarith)).trans h

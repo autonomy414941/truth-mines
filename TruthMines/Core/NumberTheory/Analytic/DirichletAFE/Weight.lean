@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.Analytic.DirichletAFE.AnalyticBounds
+public import Mathlib.Analysis.MellinTransform
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 /-!
@@ -36,6 +37,17 @@ noncomputable def weightKernel (χ:DirichletCharacter ℂ q) (s:ℂ) (k:ℕ) (x:
 /-- Smooth weight on the right-hand contour. -/
 noncomputable def smoothWeight (χ:DirichletCharacter ℂ q) (s:ℂ) (k:ℕ) (x:ℝ) : ℂ :=
   verticalIntegral (fun w=>weightKernel χ s k x w/w) 1
+
+/-- The same weight expressed directly through Mathlib's inverse Mellin transform. -/
+theorem smoothWeight_eq_mellinInv (χ:DirichletCharacter ℂ q) (s:ℂ) (k:ℕ) (x:ℝ) :
+    smoothWeight χ s k x=mellinInv 1
+      (fun w=>testKernel s k w*(archFactor χ (s+w)/archFactor χ s)^k/w) x := by
+  unfold smoothWeight verticalIntegral mellinInv weightKernel verticalPoint
+  rw [Complex.real_smul]
+  push_cast
+  congr 1
+  apply integral_congr_ae
+  exact Eventually.of_forall fun t=>by rw [smul_eq_mul]; ring
 
 theorem weightKernel_zero (χ:DirichletCharacter ℂ q) {s:ℂ} (hs:0<s.re) (k:ℕ) (x:ℝ) :
     weightKernel χ s k x 0=1 := by

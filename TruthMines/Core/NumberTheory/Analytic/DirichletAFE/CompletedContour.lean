@@ -51,7 +51,7 @@ private theorem normalizedCompletion_bound_right (χ:DirichletCharacter ℂ q) :
       ‖normalizedCompletion χ z‖≤D*Real.exp (B*|z.im|)*(1+|z.im|)^2 := by
   obtain ⟨A,B,hA,hB,hg⟩:=gammaFactor_ratio (a:=1/2) (b:=2) (by norm_num) (by norm_num)
   let D:ℝ:=(q:ℝ)*A*‖gammaFactor χ 1‖*(9*(4*(q:ℝ)+2))
-  have hγ : 0<‖gammaFactor χ 1‖ := norm_pos_iff.mpr (gammaFactor_ne_zero χ (by simp))
+  have hγ : 0<‖gammaFactor χ 1‖ := norm_pos_iff.mpr (gammaFactor_ne_of_re_pos χ (by simp))
   have hq0 : 0<(q:ℝ) := by exact_mod_cast NeZero.pos q
   refine ⟨D,B,by dsimp [D]; positivity,hB,?_⟩
   intro z hz hz' ht
