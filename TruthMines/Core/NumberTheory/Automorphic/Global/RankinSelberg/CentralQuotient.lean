@@ -2,6 +2,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.Automorphic.Global.CuspidalPetersson
+public import TruthMines.Core.NumberTheory.Automorphic.Global.MirabolicEisenstein.RowAction
 
 /-! # The actual full central automorphic quotient and its idele class fiber
 Normalize the determinant modulus using the canonical split center. The leftover central
