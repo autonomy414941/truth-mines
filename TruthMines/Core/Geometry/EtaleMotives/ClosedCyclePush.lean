@@ -22,16 +22,20 @@ universe u v
 
 variable {X Y : Scheme.{u}}
 
-/-- A stalk-surjective morphism induces extensions of residue fields of degree one. -/
-theorem residueDegree_of_surjective_stalk (f : X ⟶ Y) [SurjectiveOnStalks f] (x : X) :
-    f.residueDegree x = 1 := by
-  let := (f.residueFieldMap x).hom.toAlgebra
-  apply Module.finrank_of_bijective_algebraMap
+/-- A stalk-surjective morphism induces an isomorphism on residue fields. -/
+theorem residueFieldMap_bijective (f : X ⟶ Y) [SurjectiveOnStalks f] (x : X) :
+    Function.Bijective (f.residueFieldMap x) := by
   refine ⟨(f.residueFieldMap x).hom.injective, ?_⟩
   intro a
   obtain ⟨b, rfl⟩ := X.residue_surjective x a
   obtain ⟨d, rfl⟩ := f.stalkMap_surjective x b
   exact ⟨Y.residue (f x) d, congr($(CommRingCat.hom_ext_iff.mp (Scheme.residue_residueFieldMap f x)) d)⟩
+
+/-- The corresponding residue-field extension has degree one. -/
+theorem residueDegree_of_surjective_stalk (f : X ⟶ Y) [SurjectiveOnStalks f] (x : X) :
+    f.residueDegree x = 1 := by
+  let := (f.residueFieldMap x).hom.toAlgebra
+  exact Module.finrank_of_bijective_algebraMap (residueFieldMap_bijective f x)
 
 /-- The closed inclusion has extension by zero as its genuine algebraic-cycle
 pushforward for any compatible grading. -/

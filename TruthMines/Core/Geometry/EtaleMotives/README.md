@@ -111,3 +111,18 @@ smooth base change, Poincaré duality for smooth projective varieties, and the
     Tag 03PH (Lemma 59.27.2), Tag 03PI (Definition 59.27.3).
   - Tag 03PK (Section 59.28), Tag 03PL (Lemma 59.28.1).
   - Tag 03QU (Lemma 59.59.2), Tag 03QV (Example 59.59.3).
+
+### Integral Chow groups and closed–open localization
+
+`FieldChowLocalization.lean` proves Fulton's localization sequence
+`CHₖ(Z) → CHₖ(X) → CHₖ(U) → 0` for every integer degree and every finite type
+scheme over a field, including nonreduced and nonequidimensional schemes. No
+dimension function is an input: the construction uses the transcendence
+degree of the actual point residue field, and verifies its change by one at
+every immediate specialization using Noether normalization, going-down and
+the height-one hypersurface calculation. Closed and open restrictions agree
+with their intrinsic gradings. The more general Noetherian version with a
+chosen dimension function is `ChowLocalization.lean`. These groups quotient
+native integral cycles by full principal divisors on integral closed
+subschemes. No intersection product, cycle-class map or numerical quotient
+is claimed here.
