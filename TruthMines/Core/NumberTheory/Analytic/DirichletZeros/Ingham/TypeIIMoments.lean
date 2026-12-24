@@ -171,7 +171,7 @@ private theorem shifted_height_integral_le {F:ℝ→ℝ} (hF:Continuous F) (hF0:
     (∫ t in Icc (-(T+1)) (T+1),F (t+v))≤
       ∫ t in Icc (-(T+1+|v|)) (T+1+|v|),F t := by
   simp_rw [add_comm _ v]
-  rw [setIntegral_translate (by linarith : -(T+1)≤T+1)]
+  rw [ingham_setIntegral_translate (by linarith : -(T+1)≤T+1)]
   apply setIntegral_mono_set hF.continuousOn.integrableOn_Icc (Filter.Eventually.of_forall hF0)
   exact Filter.Eventually.of_forall (Icc_subset_Icc (by linarith [neg_abs_le v]) (by linarith [le_abs_self v]))
 
@@ -234,7 +234,7 @@ theorem exists_ingham_typeII_moments {K:ℝ} (hK:1≤K) :
       unfold G
       simp_rw [Finset.mul_sum]
       exact integrable_finsetSum _ fun q _=>integrable_finsetSum _ fun χ _=>
-        integrable_shifted_section_swap (hFc q χ) _ _ _ _
+        ingham_integrable_shifted_section_swap (hFc q χ) _ _ _ _
     have hp (v:ℝ) (hv:v∈W) :
         G v≤(2*C*B*L^j)*(1+v^2)⁻¹ := by
       have hv' : |v|≤V+1 := abs_le.mpr (mem_Icc.mp hv)

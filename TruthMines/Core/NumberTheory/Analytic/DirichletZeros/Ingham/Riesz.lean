@@ -24,10 +24,6 @@ open scoped Nat
 noncomputable def rieszNumerator (k : ℕ) (z : ℂ) : ℂ :=
   k ! / ∏ j ∈ range k, (z + (j:ℂ) + 1)
 
-/-- The Mellin transform of the order-k Riesz weight. -/
-noncomputable def rieszMellinKernel (k : ℕ) (z : ℂ) : ℂ :=
-  k ! / ∏ j ∈ range (k+1), (z + (j:ℂ))
-
 theorem rieszMellinKernel_eq (k:ℕ) (z:ℂ) :
     rieszMellinKernel k z=rieszNumerator k z/z := by
   rw [rieszMellinKernel,rieszNumerator,Finset.prod_range_succ']

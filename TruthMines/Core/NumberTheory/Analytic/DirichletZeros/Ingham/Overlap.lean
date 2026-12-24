@@ -21,7 +21,7 @@ open scoped Classical
 
 /-- Finite weighted overlap inequality for measurable subsets of a
 common integration domain. -/
-theorem weighted_setIntegral_le {ι E:Type*} [MeasurableSpace E]
+theorem ingham_weighted_setIntegral_le {ι E:Type*} [MeasurableSpace E]
     {μ:Measure E} (S:Finset ι) (w:ι→ℝ) (R:ι→Set E) (D:Set E) (hDm:MeasurableSet D)
     {f:E→ℝ} (hf:IntegrableOn f D μ) (hf0:∀ x∈D,0≤f x)
     (hRm:∀ i∈S,MeasurableSet (R i)) (hRD:∀ i∈S,R i⊆D)
@@ -108,7 +108,7 @@ theorem weighted_rectangle_means_le {q:ℕ} [NeZero q] (χ:DirichletCharacter �
     (hW:∀ t:ℝ,|t|≤T+1→
       (∑ z∈S with |z.im-t|≤1,(analyticOrderNatAt (poleFreeLFunction χ) z:ℝ))≤C)
     (f:ℂ→ℂ) (hf:Continuous f) :
-    (∑ z∈S,(analyticOrderNatAt (poleFreeLFunction χ) z:ℝ)*rectangleNormSquare f z.re z.im δ)≤
+    (∑ z∈S,(analyticOrderNatAt (poleFreeLFunction χ) z:ℝ)*inghamRectangleNormSquare f z.re z.im δ)≤
       C*(∫ x in Icc σ (1+δ),∫ y in Icc (-T) (T+δ),‖f ((x:ℂ)+(y:ℂ)*I)‖^2) := by
   let R (z:ℂ) := Icc z.re (z.re+δ) ×ˢ Icc z.im (z.im+δ)
   let D := Icc σ (1+δ) ×ˢ Icc (-T) (T+δ)
@@ -131,7 +131,7 @@ theorem weighted_rectangle_means_le {q:ℕ} [NeZero q] (χ:DirichletCharacter �
     obtain ⟨hzS,hzp⟩:=Finset.mem_filter.mp hz
     have hin := mem_Icc.mp hzp.2
     exact Finset.mem_filter.mpr ⟨hzS,abs_le.mpr ⟨by linarith [hin.2],by linarith [hin.1]⟩⟩
-  have he := weighted_setIntegral_le (C:=C) S w R D (measurableSet_Icc.prod measurableSet_Icc)
+  have he := ingham_weighted_setIntegral_le (C:=C) S w R D (measurableSet_Icc.prod measurableSet_Icc)
     hi (fun p _=>by unfold F; positivity)
     (fun _ _=>measurableSet_Icc.prod measurableSet_Icc) hRD (fun p hp=>by
       convert! hww p hp using 1
@@ -140,7 +140,7 @@ theorem weighted_rectangle_means_le {q:ℕ} [NeZero q] (χ:DirichletCharacter �
       intro z hz
       by_cases hz':p∈R z <;> simp [hz'])
   have hrect (z:ℂ) : (∫ p in R z,F p ∂(volume.prod volume:Measure (ℝ×ℝ))) =
-      rectangleNormSquare f z.re z.im δ := integral_rect f hf _ _ _ _
+      inghamRectangleNormSquare f z.re z.im δ := integral_rect f hf _ _ _ _
   simp_rw [hrect] at he
   rw [show (∫ p in D,F p ∂(volume.prod volume:Measure (ℝ×ℝ)))=
       ∫ x in Icc σ (1+δ),∫ y in Icc (-T) (T+δ),‖f ((x:ℂ)+(y:ℂ)*I)‖^2 from

@@ -11,18 +11,25 @@ The classical Ingham exponent for primitive Dirichlet L-functions
 follows from Möbius-mollified zero detection, the hybrid large sieve,
 and Montgomery's near-central fourth moment. Both types of detection
 retain the exact analytic multiplicities. Balancing the Riesz length
-(Yasymp (Q^2(T+1))^{3/(4-2\sigma)}) gives the asserted exponent.
+`Y ≍ (Q²(T+1))^(3/(4−2σ))` gives the asserted exponent.
 
-This formalization uses the Ingham branch of the classical result,
-not the stronger higher-(\sigma) branch or the density hypothesis.
+The normalization agrees with the first branch (4) of Montgomery's
+Theorem 1 (the logarithmic power there is 13). The source states that
+branch on the interval [1/2,4/5] for T at least 2. We give its weaker
+extension through 1 and include 1 ≤ T < 2 by using T+1.
+The stronger second branch (5), Huxley's later exponent, and the
+density hypothesis are not claimed. The logarithmic power is
+deliberately not optimized.
 
 ## References
 
 * H. L. Montgomery, *Zeros of L-functions*, Inventiones Mathematicae
   **8** (1969), 346--354, Theorem 1, equation (4),
-  DOI: 10.1007/BF01404638.
+  DOI: 10.1007/BF01404638. The Russian translation, *Matematika*
+  **14** (1970), no. 5, p. 133, displays both formulae (4) and (5)
+  with logarithmic power 13: <https://www.mathnet.ru/eng/mat564>.
 * A. E. Ingham, *On the estimation of N(\sigma,T)*, Quarterly
-  Journal of Mathematics, Oxford Series **11** (1940), 201--202.
+  Journal of Mathematics, Oxford Series **11** (1940), 291--292.
 -/
 
 @[expose] public section

@@ -57,7 +57,7 @@ private theorem weightedIntegral_const_mul {Q:ℕ} {σ T V:ℝ} (c:ℝ)
     integral_const_mul]
 
 /-- Cauchy--Schwarz in the positive weighted zero functional. -/
-theorem familyWeightedIntegral_cauchy {Q:ℕ} {σ T V:ℝ}
+private theorem familyWeightedIntegral_cauchy {Q:ℕ} {σ T V:ℝ}
     (f g:∀ q:ℕ,DirichletCharacter ℂ q→ℂ→ℝ→ℝ)
     (hf:∀ q χ z,Continuous (f q χ z)) (hg:∀ q χ z,Continuous (g q χ z)) :
     (familyWeightedIntegral Q σ T V (fun q χ z v=>f q χ z v*g q χ z v))^2≤

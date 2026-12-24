@@ -24,7 +24,7 @@ namespace TruthMines.Core.NumberTheory.Analytic
 /-- Endpoint evaluation of a continuously differentiable function costs
 the reciprocal interval length times its squared norm and the interval
 length times its derivative's squared norm. -/
-theorem norm_sq_endpoint_le_integral {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+private theorem norm_sq_endpoint_le_integral {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     {f g : ℝ → F} (hf : ∀ x, HasDerivAt f (g x) x) (hg : Continuous g)
     (a : ℝ) {δ : ℝ} (hδ : 0 < δ) :
     ‖f a‖^2 ≤ (2/δ)*(∫ t in Icc a (a+δ),‖f t‖^2) +
@@ -89,11 +89,11 @@ theorem norm_sq_endpoint_le_integral {F : Type*} [NormedAddCommGroup F] [NormedS
 /-- Integrated squared norms of a holomorphic function over the
 one-sided rectangle starting at a+ib with horizontal and vertical
 side length δ. -/
-noncomputable def rectangleNormSquare (f : ℂ→ℂ) (a b δ : ℝ) : ℝ :=
+noncomputable def inghamRectangleNormSquare (f : ℂ→ℂ) (a b δ : ℝ) : ℝ :=
   ∫ x in Icc a (a+δ),∫ y in Icc b (b+δ),‖f ((x:ℂ)+(y:ℂ)*Complex.I)‖^2
 
 /-- Sectionwise mean-square integrability on a compact rectangle. -/
-theorem integrable_rectangle_section (f : ℂ→ℂ) (hf : Continuous f) (a b c d:ℝ) :
+theorem ingham_integrable_rectangle_section (f : ℂ→ℂ) (hf : Continuous f) (a b c d:ℝ) :
     IntegrableOn (fun x : ℝ=>∫ y in Icc c d,‖f ((x:ℂ)+(y:ℂ)*Complex.I)‖^2)
       (Icc a b) := by
   have hc : Continuous (fun p:ℝ×ℝ=>‖f ((p.1:ℂ)+(p.2:ℂ)*Complex.I)‖^2) := by fun_prop
@@ -106,12 +106,12 @@ theorem integrable_rectangle_section (f : ℂ→ℂ) (hf : Continuous f) (a b c 
 /-- A holomorphic point value is bounded by rectangular mean squares of
 the function and its first and second complex derivatives. No uniform
 separation of the evaluation points' real parts is needed. -/
-theorem norm_sq_rectangle_le_integral {f g k : ℂ→ℂ}
+theorem ingham_norm_sq_rectangle_le_integral {f g k : ℂ→ℂ}
     (hf:∀ z,HasDerivAt f (g z) z) (hg:∀ z,HasDerivAt g (k z) z) (hk:Continuous k)
     (a b:ℝ) {δ:ℝ} (hδ:0<δ) :
     ‖f ((a:ℂ)+(b:ℂ)*Complex.I)‖^2 ≤
-      (4/δ^2)*rectangleNormSquare f a b δ+
-      8*rectangleNormSquare g a b δ+4*δ^2*rectangleNormSquare k a b δ := by
+      (4/δ^2)*inghamRectangleNormSquare f a b δ+
+      8*inghamRectangleNormSquare g a b δ+4*δ^2*inghamRectangleNormSquare k a b δ := by
   let _ : NormedSpace ℝ ℂ := NormedSpace.complexToReal
   have hfc : Continuous f := continuous_iff_continuousAt.mpr fun z=>(hf z).continuousAt
   have hgc : Continuous g := continuous_iff_continuousAt.mpr fun z=>(hg z).continuousAt
@@ -151,10 +151,10 @@ theorem norm_sq_rectangle_le_integral {f g k : ℂ→ℂ}
     unfold P
     exact (by fun_prop : Continuous fun x:ℝ=>‖l ((x:ℂ)+(b:ℂ)*Complex.I)‖^2).continuousOn.integrableOn_Icc
   have hI (l:ℂ→ℂ) (hl:Continuous l) : IntegrableOn (fun x:ℝ=>∫ y in T,P l x y) S :=
-    integrable_rectangle_section l hl a (a+δ) b (b+δ)
+    ingham_integrable_rectangle_section l hl a (a+δ) b (b+δ)
   have hY (l m:ℂ→ℂ) (hl:Continuous l) (hm:Continuous m)
       (h:∀ x,P l x b≤(2/δ)*(∫ y in T,P l x y)+(2*δ)*∫ y in T,P m x y) :
-      (∫ x in S,P l x b)≤(2/δ)*rectangleNormSquare l a b δ+(2*δ)*rectangleNormSquare m a b δ := by
+      (∫ x in S,P l x b)≤(2/δ)*inghamRectangleNormSquare l a b δ+(2*δ)*inghamRectangleNormSquare m a b δ := by
     have hi : IntegrableOn (fun x=> (2/δ)*(∫ y in T,P l x y)+(2*δ)*∫ y in T,P m x y) S :=
       ((hI l hl).const_mul (2/δ)).add ((hI m hm).const_mul (2*δ))
     have hh := integral_mono (hPi l hl) hi h
@@ -165,8 +165,8 @@ theorem norm_sq_rectangle_le_integral {f g k : ℂ→ℂ}
   have hgx := hY g k hgc hk hyg
   calc
     _ ≤ (2/δ)*(∫ x in S,P f x b)+(2*δ)*(∫ x in S,P g x b) := hx
-    _ ≤ (2/δ)*((2/δ)*rectangleNormSquare f a b δ+(2*δ)*rectangleNormSquare g a b δ)+
-          (2*δ)*((2/δ)*rectangleNormSquare g a b δ+(2*δ)*rectangleNormSquare k a b δ) :=
+    _ ≤ (2/δ)*((2/δ)*inghamRectangleNormSquare f a b δ+(2*δ)*inghamRectangleNormSquare g a b δ)+
+          (2*δ)*((2/δ)*inghamRectangleNormSquare g a b δ+(2*δ)*inghamRectangleNormSquare k a b δ) :=
       add_le_add (mul_le_mul_of_nonneg_left hfx (by positivity)) (mul_le_mul_of_nonneg_left hgx (by positivity))
     _ = _ := by field_simp; ring
 

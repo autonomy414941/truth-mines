@@ -43,7 +43,7 @@ private theorem exists_tail_rectangle_mean :
     ∫ t in Icc (-T) (T+δ),‖inghamPolynomial χ N a ((x:ℂ)+(t:ℂ)*I)‖^2
   let G (x:ℝ) := ∑ q∈Finset.Icc 1 Q,∑ χ:DirichletCharacter ℂ q with χ.IsPrimitive,F q χ x
   have hFi (q:ℕ) (χ:DirichletCharacter ℂ q) : IntegrableOn (F q χ) (Icc σ (1+δ)) :=
-    integrable_rectangle_section _ (continuous_inghamPolynomial χ N a) _ _ _ _
+    ingham_integrable_rectangle_section _ (continuous_inghamPolynomial χ N a) _ _ _ _
   have hGi : IntegrableOn G (Icc σ (1+δ)) := integrable_finsetSum _ fun q _=>
     integrable_finsetSum _ fun χ _=>hFi q χ
   let D:=4*C*(1+Real.log Y)^4*Y^(2-2*σ)*(Real.log Y)^(2*j)
@@ -137,15 +137,15 @@ theorem exists_ingham_typeI_mean :
       hW (F q χ j) (hcont q χ j)
     rw [zeroWeightedSum_eq]
     calc
-      _ ≤ ∑ z∈S,m z*((4/δ^2)*rectangleNormSquare (F q χ 0) z.re z.im δ+
-          8*rectangleNormSquare (F q χ 1) z.re z.im δ+
-          (4*δ^2)*rectangleNormSquare (F q χ 2) z.re z.im δ) := by
+      _ ≤ ∑ z∈S,m z*((4/δ^2)*inghamRectangleNormSquare (F q χ 0) z.re z.im δ+
+          8*inghamRectangleNormSquare (F q χ 1) z.re z.im δ+
+          (4*δ^2)*inghamRectangleNormSquare (F q χ 2) z.re z.im δ) := by
         refine sum_le_sum fun z _=>mul_le_mul_of_nonneg_left ?_ (by positivity)
-        have h := norm_sq_rectangle_le_integral (hder q χ 0) (hder q χ 1) (hcont q χ 2) z.re z.im hδ
+        have h := ingham_norm_sq_rectangle_le_integral (hder q χ 0) (hder q χ 1) (hcont q χ 2) z.re z.im hδ
         simpa only [Complex.re_add_im, hp, Nat.zero_add, Nat.reduceAdd] using h
-      _ = (4/δ^2)*(∑ z∈S,m z*rectangleNormSquare (F q χ 0) z.re z.im δ)+
-          8*(∑ z∈S,m z*rectangleNormSquare (F q χ 1) z.re z.im δ)+
-          (4*δ^2)*(∑ z∈S,m z*rectangleNormSquare (F q χ 2) z.re z.im δ) := by
+      _ = (4/δ^2)*(∑ z∈S,m z*inghamRectangleNormSquare (F q χ 0) z.re z.im δ)+
+          8*(∑ z∈S,m z*inghamRectangleNormSquare (F q χ 1) z.re z.im δ)+
+          (4*δ^2)*(∑ z∈S,m z*inghamRectangleNormSquare (F q χ 2) z.re z.im δ) := by
         simp_rw [mul_sum,← sum_add_distrib]
         exact sum_congr rfl fun _ _=>by ring
       _ ≤ (4/δ^2)*(C₂*L*R q χ 0)+8*(C₂*L*R q χ 1)+(4*δ^2)*(C₂*L*R q χ 2) :=

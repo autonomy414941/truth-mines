@@ -35,7 +35,7 @@ theorem inghamWeight_translate_le {v u:ℝ} (h:|v-u|≤1) :
     _ ≤ 9/(1+u^2)^2 := (div_le_div_iff₀ (by positivity) (by positivity)).mpr (by nlinarith)
     _ = _ := by rw [div_eq_mul_inv]
 
-theorem setIntegral_translate {f:ℝ→ℝ} {a b:ℝ} (hab:a≤b) (c:ℝ) :
+theorem ingham_setIntegral_translate {f:ℝ→ℝ} {a b:ℝ} (hab:a≤b) (c:ℝ) :
     (∫ x in Icc a b,f (c+x))=∫ x in Icc (c+a) (c+b),f x := by
   rw [integral_Icc_eq_integral_Ioc,integral_Icc_eq_integral_Ioc,
     ← intervalIntegral.integral_of_le hab,← intervalIntegral.integral_of_le (by linarith : c+a≤c+b),
@@ -52,7 +52,7 @@ theorem ingham_shifted_integral_le {F:ℝ→ℝ} (hF:Continuous F) (hF0:∀ x,0�
   have he (a R:ℝ) (hR:0≤R) :
       (∫ v in Icc (-R) R,inghamWeight v*F (a+v)) =
         ∫ u in Icc (a-R) (a+R),inghamWeight (u-a)*F u := by
-    rw [sub_eq_add_neg a R,← setIntegral_translate (f:=fun u=>inghamWeight (u-a)*F u) (by linarith : -R≤R) a]
+    rw [sub_eq_add_neg a R,← ingham_setIntegral_translate (f:=fun u=>inghamWeight (u-a)*F u) (by linarith : -R≤R) a]
     simp only [add_sub_cancel_left]
   rw [he γ V hV,he t (V+1) (by linarith)]
   have hs : Icc (γ-V) (γ+V)⊆Icc (t-(V+1)) (t+(V+1)) := by
@@ -92,7 +92,7 @@ private theorem integral_shifted_swap {F:ℝ→ℝ} (hF:Continuous F) (a b c d:�
   rw [integral_integral_swap hi]
   simp_rw [integral_const_mul]
 
-theorem integrable_shifted_section_swap {F:ℝ→ℝ} (hF:Continuous F) (a b c d:ℝ) :
+theorem ingham_integrable_shifted_section_swap {F:ℝ→ℝ} (hF:Continuous F) (a b c d:ℝ) :
     IntegrableOn (fun v:ℝ=>inghamWeight v*(∫ t in Icc a b,F (t+v))) (Icc c d) := by
   have hc : Continuous (fun p:ℝ×ℝ=>inghamWeight p.2*F (p.1+p.2)) :=
     (continuous_inghamWeight.comp continuous_snd).mul (hF.comp (continuous_fst.add continuous_snd))
@@ -148,7 +148,7 @@ private theorem weighted_shifted_mean_char {q:ℕ} [NeZero q] (χ:DirichletChara
       ring
     rw [hconst,integral_const_mul] at hmono
     linarith
-  have hover := weighted_setIntegral_le (C:=C) S m R D measurableSet_Icc hGi
+  have hover := ingham_weighted_setIntegral_le (C:=C) S m R D measurableSet_Icc hGi
     (fun t _=>hG0 t) (fun _ _=>measurableSet_Icc) hRD (fun t ht=>by
       convert! hww t ht using 1
       simp only [Finset.sum_filter]
@@ -188,7 +188,7 @@ theorem exists_ingham_weighted_zero_mean :
   let G (q:ℕ) (χ:DirichletCharacter ℂ q) (v:ℝ) :=
     inghamWeight v*(∫ t in Icc (-(T+1)) (T+1),F q χ (t+v))
   have hGi (q:ℕ) (hq:q∈Finset.Icc 1 Q) (χ:DirichletCharacter ℂ q) (hχ:χ.IsPrimitive) :
-      IntegrableOn (G q χ) W := integrable_shifted_section_swap (hFc q hq χ hχ) _ _ _ _
+      IntegrableOn (G q χ) W := ingham_integrable_shifted_section_swap (hFc q hq χ hχ) _ _ _ _
   have hchar (q:ℕ) (hq:q∈Finset.Icc 1 Q) (χ:DirichletCharacter ℂ q) (hχ:χ.IsPrimitive) :
       zeroWeightedSum χ σ T (fun z=>∫ v in Icc (-V) V,inghamWeight v*F q χ (z.im+v))≤
         9*(C*L)*(∫ v in W,G q χ v) := by
