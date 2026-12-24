@@ -213,7 +213,9 @@ continuous, and locality holds on the actual invariant domain.
 [The spectrum theorem](Wightman/Spectrum.lean) tests actual Hilbert translations
 against the four-dimensional Fourier transform of every Schwartz function
 supported outside the closed Minkowski forward cone. This is the
-partial-momentum test convention (suffix momenta; the normalization of
+partial-momentum test convention (suffix momenta). The finite Schwartz
+seminorm growth estimates prove integrability of every full distribution
+spectral pairing, not just elementary products. The normalization of
 the Fourier transform by (2\pi) does not change this cone), not just
 positive spectrum of the time generator. Spacelike clustering implies
 the unique translation-invariant vacuum ray, and matching Gram matrices

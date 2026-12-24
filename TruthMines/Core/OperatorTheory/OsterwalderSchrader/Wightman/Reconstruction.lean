@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.Locality
 public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.VacuumUniqueness
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.SpectralTestIntegration
 public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwartzIntegration.Separability
 
 /-!
@@ -144,6 +145,7 @@ structure Reconstructed (d : Axioms W) : Prop where
     Continuous (fun f : Test n => (field (positivity d) ⟨n,f⟩ v : Hilbert (positivity d)))
   poincare_action : ∀ g h z, unitary d g (unitary d h z) = unitary d (g.comp h) z
   poincare_identity : ∀ z, unitary d Poincare.identity z = z
+  poincare_inverse : ∀ g z, unitary d g (unitary d g.inverse z) = z
   poincare_continuous : ∀ z : Hilbert (positivity d), Continuous (fun g : Poincare => unitary d g z)
   vacuum_invariant : ∀ g, unitary d g (vacuum (positivity d) : Hilbert (positivity d)) =
       (vacuum (positivity d) : Hilbert (positivity d))
@@ -152,6 +154,8 @@ structure Reconstructed (d : Axioms W) : Prop where
   locality : ∀ f g : Test 1, SpacelikeSeparated f g →
     (smearedField (positivity d) f).comp (smearedField (positivity d) g) =
       (smearedField (positivity d) g).comp (smearedField (positivity d) f)
+  spectrum_test_integrable : ∀ (m n : ℕ) (f : Test (m+n)) (g : 𝓢(Euclidean4,ℂ)),
+    Integrable (fun a : Euclidean4 => W (m+n) (suffixTranslation m n a f) * (𝓕 g) a)
   spectrum : ∀ (g : 𝓢(Euclidean4,ℂ)), tsupport (g : Euclidean4 → ℂ) ⊆ forwardConeᶜ →
     spectralIntegral d g = 0
   unique_vacuum : ∀ z : Hilbert (positivity d),
@@ -174,10 +178,12 @@ theorem wightman_reconstruction (d : Axioms W) : Reconstructed d where
   smearing_continuous := field_test_continuous (positivity d)
   poincare_action := unitary_comp d
   poincare_identity := unitary_identity d
+  poincare_inverse := unitary_inverse d
   poincare_continuous := unitary_strong_continuous d
   vacuum_invariant := unitary_vacuum d
   covariance := field_covariance d
   locality := spacelike_commutativity d
+  spectrum_test_integrable := suffix_spectrum_pairing_integrable W
   spectrum := forward_spectrum d
   unique_vacuum := invariant_vacuum_unique d
 
