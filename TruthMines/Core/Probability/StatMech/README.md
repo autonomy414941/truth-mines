@@ -19,8 +19,11 @@ Ising model, it covers the random-cluster representation, the phase transition o
 with its sharpness, the critical inverse temperature `log (1 + √q)` on `ℤ²`, and the Gibbs measures
 in infinite volume, with a criterion for uniqueness. The cluster expansion for abstract polymer
 systems and the hard-core lattice gas are in [`ClusterExpansion/`](ClusterExpansion/README.md).
+Classical gases with continuous pair potentials at small activity are in
+[`ContinuousGas/`](ContinuousGas/README.md).
 Target 3 is in [`Loewner/`](Loewner/README.md) (the Loewner equation and Schramm's theorem on
-`SLE_κ`), [`TriangularLattice/`](TriangularLattice/README.md) (Cardy's formula) and
+`SLE_κ`), [`RandomCurves/`](RandomCurves/README.md) (tightness of random curves),
+[`TriangularLattice/`](TriangularLattice/README.md) (Cardy's formula and the exploration path) and
 [`SelfAvoidingWalk/`](SelfAvoidingWalk/README.md) (the connective constant of the honeycomb
 lattice).
 
@@ -59,6 +62,8 @@ only on `E`, because the edges off `E` are given by the boundary condition.
 - [`SharpThreshold.lean`](SharpThreshold.lean): sequences of functions with
   `n θ_n (1 - θ_n) ≤ 2 (θ_0 + … + θ_{n-1}) θ_n'` have a sharp threshold
   (`IsThresholdFamily.exp_decay_or_le_lim`).
+- [`Menger.lean`](Menger.lean): **Menger's theorem** for finite sets of directed edges, with paths
+  between two sets of vertices. It is used for disjoint arms in percolation.
 - [`Percolation/Basic.lean`](Percolation/Basic.lean): open paths (`ConnectedIn`, `Escapes`), open
   clusters, the percolation probability `theta`, the critical probability
   `criticalProbability = sup {p | θ(p) = 0}`, and the finite edge sets exploring these events.
@@ -206,6 +211,19 @@ Target 2 of the track: the **theorem of Kotecký and Preiss** for abstract polym
 truncated correlations, and the analytic pressure of the hard-core lattice gas on `ℤ^d` at small
 activity.
 
+## Classical gases with pair potentials
+
+The directory [`ContinuousGas/`](ContinuousGas/README.md) covers continuous pair potentials in
+Target 2 of the track: the **theorem of Penrose and Ruelle** for stable and regular potentials. For
+small complex activities the pressure exists along van Hove families
+(`PairPotential.tendstoUniformlyOn_mayerSeries_div`) and is analytic, and the correlation functions
+converge in the thermodynamic limit and factorize for distant groups of particles
+(`PairPotential.tendsto_infiniteCorrelation_append`). It applies to potentials of Lennard-Jones type
+at every temperature (`PairPotential.IsLennardJonesType.exists_pressure`). The polymer systems of
+`ClusterExpansion/` on a countable type with weights of the form `z m(x)`, where `m(x) ≥ 0` and `z`
+is one complex number, are gases on a discrete space (`fixedPartition_hardCoreFactor`,
+`logCoeff_hardCoreFactor`). General complex weights are not of this form.
+
 ## The phase transition on `ℤ^d`
 
 1. The rectangle `[0, n + 1] × [0, n]` of `ℤ²` is crossed by an open path from left to right with
@@ -292,13 +310,22 @@ of `SLE_κ` for some `κ ≥ 0` if and only if it is scale invariant and has the
 (`exists_eq_sleMeasure_iff`). It also proves Kolmogorov's continuity criterion on `[0, ∞)` and the
 existence of Brownian motion.
 
+## Random curves
+
+The directory [`RandomCurves/`](RandomCurves/README.md) belongs to Target 3, too. It treats the
+space of curves modulo reparametrization and characterizes its relatively compact sets
+(`isCompact_closure_image_mk_iff`) and its tight families of laws (`isTightMeasureSet_curve_iff`).
+It proves the **theorem of Aizenman and Burchard** that power bounds for the probabilities that a
+random curve crosses an annulus many times imply tightness (`isTightMeasureSet_of_crosses`).
+
 ## Site percolation on the triangular lattice
 
 The directory [`TriangularLattice/`](TriangularLattice/README.md) belongs to Target 3, too. It
 treats site percolation at `p = 1 / 2` on the triangular lattice: the Russo–Seymour–Welsh theorem
 and the one-arm estimate, Smirnov's theorem on the scaling limit of the separation probabilities in
 an equilateral triangle (`tendsto_separation`), and **Cardy's formula** for this triangle
-(`cardy_formula_triangular`).
+(`cardy_formula_triangular`). It also proves that the laws of the rescaled exploration paths in these
+triangles are tight (`isTightMeasureSet_explorationCurve`).
 
 ## Self-avoiding walks on the honeycomb lattice
 

@@ -9,7 +9,7 @@
 * [ChartIndex.lean](ChartIndex.lean) uses nondegeneracy, not positivity, to prove that the metric matrix in a finite tangent basis is invertible and raises covector components.
 * [AtlasReference.lean](AtlasReference.lean) builds a torsion-free pointwise reference on actual tangent spaces. [MetricConnection.lean](MetricConnection.lean) constructs a compatible torsion-free covariant derivative using the [existing algebraic musical isomorphism](BelRobinson.lean) and the [continuous bilinear metric correction](MetricAdjustment.lean). No regularity of the reference connection, or positivity of the metric, is assumed.
 * [ConnectionRegularity.lean](ConnectionRegularity.lean) identifies the local action in Mathlib's Hom-bundle trivialization and proves that a smooth chart coefficient field carries a smooth vector field to a smooth endomorphism-valued section at the chart center.
-* The [four-dimensional chart theorem](../../../BlackHoleUniqueness/ManifoldConnection.lean), `intrinsicChartLeviCivita4_holds`, proves existence of a **smooth** compatible torsion-free connection for every smooth nondegenerate metric on a manifold modeled on ℝ⁴. It gives uniqueness on differentiable tangent-field germs and identifies its coefficients with the application's original `christoffel4` in every maximal-atlas chart. Curvature, the Ricci trace and Killing fields are separate stages.
+* [SmoothMetricConnection](SmoothMetricConnection.lean) proves that the existing compatible torsion-free connection is smooth on every open set in arbitrary finite-dimensional models. The actual chart metric is an invertible map to the continuous dual; its smooth inverse, differentiated pairing and the intrinsic Koszul identity give the actual smooth connection symbol. The [four-dimensional chart theorem](../../../BlackHoleUniqueness/ManifoldConnection.lean), `intrinsicChartLeviCivita4_holds`, identifies the coefficients with the application's original `christoffel4` in every maximal-atlas chart, and now uses the shared chart-regularity argument. Curvature, the Ricci trace and Killing fields are separate stages.
 
 ## Intrinsic curvature and the vacuum Ricci tensor
 
@@ -50,6 +50,8 @@ the global black-hole boundary conditions.
 ## Intrinsic geodesics and exponential coordinates
 
 [GeodesicExponential/](GeodesicExponential/README.md) constructs actual smooth affine geodesics and the intrinsic local exponential map with identity differential; its joint endpoint inverse solves the short two-point problem in an open initial-velocity neighborhood. The proofs use the existing intrinsic covariant derivative, shared smooth ODE flow and real atlas transition law.
+
+[GaussianNormal/](GaussianNormal/README.md) constructs true Gaussian normal coordinates from any smooth marked spacelike hypersurface with its prescribed unit normal, locally in a two-sided product neighborhood. The entire pulled-back metric has unit lapse, zero shift and positive spatial part, not just its initial slice; the time lines obey the actual affine geodesic equation. The smooth Levi–Civita connection is constructed, not assumed.
 
 ## Marked spacelike developments: pointwise comparison and rigidity
 

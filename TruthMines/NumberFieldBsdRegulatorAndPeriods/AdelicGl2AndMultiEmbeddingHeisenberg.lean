@@ -2400,7 +2400,7 @@ private theorem eq_zero_of_infinite_eval_zero {p : Polynomial ℂ} {y_seq : ℕ 
 
 /-- Any complex polynomial `P` of positive degree (`1 ≤ P.natDegree`) takes infinitely many distinct
 values along `m ↦ (m : ℂ) * κ` (`κ ≠ 0`). -/
-private theorem infinite_range_poly_eval_nat_mul {P : Polynomial ℂ} (hdeg : 1 ≤ P.natDegree)
+theorem infinite_range_poly_eval_nat_mul {P : Polynomial ℂ} (hdeg : 1 ≤ P.natDegree)
     {κ : ℂ} (hκ : κ ≠ 0) :
     (Set.range fun m : ℕ ↦ P.eval ((m : ℂ) * κ)).Infinite := by
   intro hfin
@@ -2431,7 +2431,7 @@ private theorem infinite_range_poly_eval_nat_mul {P : Polynomial ℂ} (hdeg : 1 
 /-- Universal motivic `LoopD.DQual.assembled` step adjoining `y : ℝ` to an algebraically independent
 tuple `s : Fin n → ℝ` whenever `y` moves through an infinite Galois-orbit value set `y_seq` while
 `s` and the clearing denominator `Ω_y ≠ 0` remain invariant. -/
-private theorem algebraicIndependent_cons_of_motivic_orbit
+theorem algebraicIndependent_cons_of_motivic_orbit
     {L : IntermediateField ℚ ℂ} [NumberField L]
     {ι : Type} [Fintype ι] [DecidableEq ι]
     (V : Drive.Vertex L ι) (hReady : V.Ready False) (hCont : Continuous V.gal)
@@ -2770,7 +2770,7 @@ private theorem mapShortPointRingHom_comp_apply
     rw [mapShortPointRingHom_some, mapShortPointRingHom_some, mapShortPointRingHom_some]
     rfl
 
-private theorem periodMatNF_col_two
+theorem periodMatNF_col_two
     {L : IntermediateField ℚ ℂ} [NumberField L]
     {A B : ℤ} [(shortWeierstrassCurve (A : ℚ) (B : ℚ)).IsElliptic]
     {ω₁ : ℝ} {hω₁ : 0 < ω₁} {τ : UpperHalfPlane}
@@ -2782,7 +2782,7 @@ private theorem periodMatNF_col_two
   unfold AnalyticPointDataNF.periodMat
   fin_cases a <;> simp
 
-private theorem periodMatNF_mul_heisenberg4_center
+theorem periodMatNF_mul_heisenberg4_center
     {L : IntermediateField ℚ ℂ} [NumberField L]
     {A B : ℤ} [(shortWeierstrassCurve (A : ℚ) (B : ℚ)).IsElliptic]
     {ω₁ : ℝ} {hω₁ : 0 < ω₁} {τ : UpperHalfPlane}
