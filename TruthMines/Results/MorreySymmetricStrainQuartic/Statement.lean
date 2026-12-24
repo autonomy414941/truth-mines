@@ -6,11 +6,11 @@ public import TruthMines.Results.MorreyAnisotropicDM.Statement
 # Problem Statements: Symmetric Morrey Equivalence and `SQC \ PCS` Classification for `O(2)`-Invariant Homogeneous Quartic Strain Energies on `ℝ^{2×2}_Sym`
 
 This module formulates and resolves the planar symmetric (linearized-elasticity) Morrey equivalence
-`SQC ↔ SRC` together with the exact symmetric-polyconvexity (`SPC`) and polyconvexity-at-symmetric-
-matrices (`PCS`) classification across the class of `O(2)`-invariant homogeneous quartic polynomials
-on `2 × 2` real symmetric matrices `ℝ^{2×2}_Sym` (addressing the `O(2)`-invariant homogeneous
-quartic case of the general two-dimensional symmetric problem noted in
-[Gammer (`arXiv:2611.35338`, Section 5.2)](https://arxiv.org/abs/2611.35338)).
+`SQC ↔ SRC` together with the exact symmetric-polyconvexity (`SPC`) classification across all
+`O(2)`-invariant homogeneous quartic polynomials on `2 × 2` real symmetric matrices `ℝ^{2×2}_Sym`
+and the exact polyconvexity-at-symmetric-matrices (`PCS`) classification within `SQC` (addressing
+the `O(2)`-invariant homogeneous quartic case of the general two-dimensional symmetric problem noted
+in [Gammer (`arXiv:2611.35338`, Section 5.2)](https://arxiv.org/abs/2611.35338)).
 
 In three dimensions (`ℝ^{3×3}_Sym`), symmetric rank-one convexity fails to imply symmetric
 quasiconvexity: [Conti, Dolzmann, and Dondl (`arXiv:2610.31886`, Theorem 2.1)](https://arxiv.org/abs/2610.31886)
@@ -31,9 +31,9 @@ Here we establish:
    `W_{a, b, c}(S) = a (Tr S)⁴ + b (Tr S)² det S + c (det S)²` across all `(a, b, c) ∈ ℝ³`;
 2. Exact semi-algebraic characterizations of symmetric polyconvexity (`SPC`, defined via Ball
    polyconvexity of `W ∘ symPart` following [Boussaid, Kreisbeck, and Schlömerkemper
-   (`arXiv:1806.06434`, Definition 1.1 and Theorem 4.1)](https://arxiv.org/abs/1806.06434) and
-   [Gammer (`arXiv:2610.35216`, Definition 2.2 and Lemma 2.3)](https://arxiv.org/abs/2610.35216))
-   and of `PCS` within `SQC`, exhibiting the relatively open subcone
+   (`arXiv:1806.06434`, Definition 2.1 and Proposition 2.2)](https://arxiv.org/abs/1806.06434) and
+   [Gammer (`arXiv:2610.35216`, Definition 2.2 and Lemma 2.3(ii))](https://arxiv.org/abs/2610.35216))
+   across all `(a, b, c) ∈ ℝ³` and of `PCS` within `SQC`, exhibiting the relatively open subcone
    `SymStrainSRCRegion a b c ∧ 16 a + 4 b + c < 0` (with nonempty interior in `ℝ³`) of explicit
    `O(2)`-invariant homogeneous quartic polynomials in `SQC \ PCS`.
 -/
@@ -66,7 +66,7 @@ noncomputable def symRankOne (a b : Fin 2 → ℝ) : Mat2 :=
 
 /-- Symmetric quasiconvexity (`SQC`) on `ℝ^{2×2}_Sym`, tested against `C¹` displacement fields
 `φ : ℝ² → ℝ²` compactly supported in `(0, 1)²` via symmetrized gradients `ε(φ) = symGrad φ`
-([Gammer (`arXiv:2610.35216`, Definition 2.2(ii))](https://arxiv.org/abs/2610.35216)). -/
+([Gammer (`arXiv:2610.35216`, Definition 2.2 and Lemma 2.3(iii))](https://arxiv.org/abs/2610.35216)). -/
 def SymmetricQuasiconvex (W : Mat2 → ℝ) : Prop :=
   ∀ (S : Mat2), IsSymMat2 S → ∀ (φ : (Fin 2 → ℝ) → (Fin 2 → ℝ)),
     ContDiff ℝ 1 φ → tsupport φ ⊆ unitSquare →
@@ -74,16 +74,16 @@ def SymmetricQuasiconvex (W : Mat2 → ℝ) : Prop :=
 
 /-- Symmetric rank-one convexity (`SRC`) on `ℝ^{2×2}_Sym`: convexity along every symmetrized
 rank-one line `t ↦ S + t (a ⊙ b)` through any `S ∈ ℝ^{2×2}_Sym`
-([Gammer (`arXiv:2610.35216`, Definition 2.2(iii))](https://arxiv.org/abs/2610.35216)). -/
+([Gammer (`arXiv:2610.35216`, Definition 2.2 and Lemma 2.3(iv))](https://arxiv.org/abs/2610.35216)). -/
 def SymmetricRankOneConvex (W : Mat2 → ℝ) : Prop :=
   ∀ (S : Mat2), IsSymMat2 S → ∀ (a b : Fin 2 → ℝ),
     ConvexOn ℝ Set.univ (fun t : ℝ => W (S + t • symRankOne a b))
 
 /-- Symmetric polyconvexity (`SPC`) on `ℝ^{2×2}_Sym`: Ball polyconvexity of the lifted integrand
 `X ↦ W(π_S(X))` on `ℝ^{2×2}`
-([Boussaid, Kreisbeck, and Schlömerkemper (`arXiv:1806.06434`, Definition 1.1 and
-Theorem 4.1)](https://arxiv.org/abs/1806.06434);
-[Gammer (`arXiv:2610.35216`, Definition 2.2(i) and Lemma 2.3)](https://arxiv.org/abs/2610.35216)). -/
+([Boussaid, Kreisbeck, and Schlömerkemper (`arXiv:1806.06434`, Definition 2.1 and
+Proposition 2.2)](https://arxiv.org/abs/1806.06434);
+[Gammer (`arXiv:2610.35216`, Definition 2.2 and Lemma 2.3(ii))](https://arxiv.org/abs/2610.35216)). -/
 def SymmetricPolyconvex (W : Mat2 → ℝ) : Prop :=
   Polyconvex (fun X : Mat2 => W (symPart X))
 

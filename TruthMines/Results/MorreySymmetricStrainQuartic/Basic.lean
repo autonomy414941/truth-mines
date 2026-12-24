@@ -66,7 +66,9 @@ lemma symPart_smul (r : ℝ) (X : Mat2) : symPart (r • X) = r • symPart X :=
 
 /-- Equivalence of `SymmetricQuasiconvex W` on `ℝ^{2×2}_Sym` with Morrey `Quasiconvex` of the
 full-gradient lift `X ↦ W(symPart X)` on `ℝ^{2×2}`
-([Gammer (`arXiv:2610.35216`, Lemma 2.3(ii))](https://arxiv.org/abs/2610.35216)). -/
+([Boussaid, Kreisbeck, and Schlömerkemper (`arXiv:1806.06434`, Definition 2.1 and
+Proposition 2.2)](https://arxiv.org/abs/1806.06434);
+[Gammer (`arXiv:2610.35216`, Lemma 2.3(iii))](https://arxiv.org/abs/2610.35216)). -/
 theorem symmetricQuasiconvex_iff_quasiconvex_lift (W : Mat2 → ℝ) :
     SymmetricQuasiconvex W ↔ Quasiconvex (fun X => W (symPart X)) := by
   constructor
@@ -89,7 +91,9 @@ theorem symmetricQuasiconvex_iff_quasiconvex_lift (W : Mat2 → ℝ) :
 
 /-- Equivalence of `SymmetricRankOneConvex W` on `ℝ^{2×2}_Sym` with `RankOneConvex` of the
 full-gradient lift `X ↦ W(symPart X)` on `ℝ^{2×2}`
-([Gammer (`arXiv:2610.35216`, Lemma 2.3(iii))](https://arxiv.org/abs/2610.35216)). -/
+([Boussaid, Kreisbeck, and Schlömerkemper (`arXiv:1806.06434`, Definition 2.1 and
+Proposition 2.2)](https://arxiv.org/abs/1806.06434);
+[Gammer (`arXiv:2610.35216`, Lemma 2.3(iv))](https://arxiv.org/abs/2610.35216)). -/
 theorem symmetricRankOneConvex_iff_rankOneConvex_lift (W : Mat2 → ℝ) :
     SymmetricRankOneConvex W ↔ RankOneConvex (fun X => W (symPart X)) := by
   constructor

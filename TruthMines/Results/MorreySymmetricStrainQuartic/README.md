@@ -3,11 +3,12 @@
 ## Overview
 
 This package formulates and resolves the planar symmetric (linearized-elasticity) Morrey equivalence
-`SQC ↔ SRC` together with the exact symmetric-polyconvexity (`SPC`) and polyconvexity-at-symmetric-
-matrices (`PCS`) classification across the entire class of `O(2)`-conjugation-invariant homogeneous
-quartic polynomials on `2 × 2` real symmetric matrices `ℝ^{2×2}_Sym`. This settles the
-`O(2)`-invariant homogeneous quartic case of the general two-dimensional symmetric Morrey question
-noted in [Gammer (`arXiv:2611.35338`, Section 5.2)](https://arxiv.org/abs/2611.35338) (the general
+`SQC ↔ SRC`, the exact symmetric-polyconvexity (`SPC`) classification across all `(a, b, c) ∈ ℝ³`,
+and the exact polyconvexity-at-symmetric-matrices (`PCS`) classification within `SQC` for the class
+of `O(2)`-conjugation-invariant homogeneous quartic polynomials on `2 × 2` real symmetric matrices
+`ℝ^{2×2}_Sym`. This settles the `O(2)`-invariant homogeneous quartic case of the general
+two-dimensional symmetric Morrey question posed in
+[Gammer (`arXiv:2611.35338`, Section 5.2)](https://arxiv.org/abs/2611.35338) (the general
 inhomogeneous / non-`O(2)`-invariant 2D symmetric Morrey problem remains open).
 
 In three dimensions (`ℝ^{3×3}_Sym`), symmetric rank-one convexity fails to imply symmetric
@@ -24,7 +25,7 @@ the implicit symmetric quasiconvex envelope of the squared distance to a three-p
 `ℝ^{2×2}_Sym`, [Guerra (`arXiv:2608.23388`, Theorem 1.1 and Corollary 1.3)](https://arxiv.org/abs/2608.23388)
 established *Hessian quasiconvexity* (`HQC`, tested against scalar-potential Hessians `D² u` via
 Morse theory) for a separating integrand `L` and for the `p`-homogeneous symmetric Burkholder
-functional `B_p` (`p ≥ 2`); as noted in
+functional `B_p` (`1 < p < ∞`); as noted in
 [Boussaid, Kreisbeck, and Schlömerkemper (`arXiv:1806.06434`, Remark 2.3(b))](https://arxiv.org/abs/1806.06434)
 and [Gammer (`arXiv:2610.35216`, Section 2)](https://arxiv.org/abs/2610.35216), `HQC` is strictly
 weaker than `SQC` (tested against symmetrized vector gradients `ε(φ)`).
@@ -40,11 +41,15 @@ invariance (`c₁ ‖X‖_F⁴ + c₂ ‖X‖_F² det X + c₃ (det X)²` in
 `α = 1` and `γ ≠ 0` the factor `Q_1(X) - 4 γ det X` varies with the skew part `ω = X₁₀ - X₀₁`
 through `det X` (e.g. `anisoDM 1 γ (I₂ + s rot90) = 16 - 8 γ (1 + s²)`), while `anisoDM 1 0` is a
 single nonnegative convex ray `(1 / 4) Q_1(X)²`. Along the extreme boundary arc
-`E_t(S) = (3 t² / 8) (Tr S)⁴ - t (Tr S)² det S + (1 - t) (det S)²` (`t ∈ [1/3, 2/3]`), evolving
-periodic Jacobian perturbations under the vector heat equation `∂_t = Δ` and calibrating by a
-four-parameter polynomial combination of periodic Jacobian null Lagrangians cancels all skew-spin
-terms `(∂₁ ω, ∂₂ ω)` identically and decouples into positive Bernstein-polynomial sums of squares
-on `[1/3, 2/3]`.
+`E_t(S) = (3 t² / 8) (Tr S)⁴ - t (Tr S)² det S + (1 - t) (det S)²` (`t ∈ [1/3, 2/3]`, non-convex for
+`1/3 < t < 2/3`), evolving periodic Jacobian perturbations under the vector heat equation `∂_t = Δ`
+and calibrating by a four-parameter polynomial combination of periodic Jacobian null Lagrangians
+yields a state-space form that is independent of the basepoint skew value `ω = X₁₀ - X₀₁` and
+`SO(2)`-conjugation-invariant; on the rotated diagonal slice `shearOff X' = 0`, the curl-free jet
+compatibility relations `D₁ 0 1 = D₂ 0 0` and `D₁ 1 1 = D₂ 1 0` (`IsCurlFreeJet`) combine the
+curl-derivative contributions of null-Lagrangian pairs `8` and `10` with the symmetric-Hessian
+dissipation so that the calibrated dissipation decouples into two positive Bernstein-polynomial SOS
+blocks on `[1/3, 2/3]`.
 
 ## Headline Claims (`Statement.lean` and `Solution.lean`)
 
@@ -59,8 +64,10 @@ on `[1/3, 2/3]`.
 - `symmetricPolyconvex_and_polyconvexAtSym_symStrainQuartic_iff`:
   For all `a, b, c ∈ ℝ`, `SymmetricPolyconvex (symStrainQuartic a b c)` (defined as Ball
   polyconvexity of `W ∘ symPart` following [Boussaid, Kreisbeck, and Schlömerkemper
-  (`arXiv:1806.06434`, Definition 1.1 and Theorem 4.1)](https://arxiv.org/abs/1806.06434) and
-  [Gammer (`arXiv:2610.35216`, Definition 2.2 and Lemma 2.3)](https://arxiv.org/abs/2610.35216))
+  (`arXiv:1806.06434`, Definition 2.1 and Proposition 2.2)](https://arxiv.org/abs/1806.06434) and
+  [Gammer (`arXiv:2610.35216`, Definition 2.2 and Lemma 2.3(ii))](https://arxiv.org/abs/2610.35216),
+  and evaluating in closed semi-algebraic form the general 2D symmetric-polyconvexity criterion of
+  [Boussaid et al. (`arXiv:1806.06434`, Theorem 4.1)](https://arxiv.org/abs/1806.06434) on `W_{a, b, c}`)
   holds if and only if `SymStrainSRCRegion a b c ∧ 0 ≤ 16 a + 4 b + c`; moreover, within `SQC`,
   `PolyconvexAtSym (symStrainQuartic a b c) ↔ 0 ≤ 16 a + 4 b + c`. In particular, every `(a, b, c)`
   in the relatively open subcone `SymStrainSRCRegion a b c ∧ 16 a + 4 b + c < 0` (which has nonempty
@@ -83,8 +90,9 @@ on `[1/3, 2/3]`.
   calibrated periodic heat-flow dissipation on `t ∈ [1/3, 2/3]` and 6-square polyconvexity
   subgradient identity `polyconvex_extremeLift_subgradient_nonneg` on `t ∈ [1/2, 2/3]`.
 - `HeatFlow.lean`: Shared `(A, B, C)` directional-derivative and continuity helpers, `SO(2)`
-  equivariance of `extremeSymStrainQuarticLift t`, exact cancellation of skew-gradient terms
-  `(∂₁ ω, ∂₂ ω)`, diagonal-slice reduction, and application of the general periodic heat-flow bridge
+  equivariance and basepoint-skew independence of the calibrated dissipation of
+  `extremeSymStrainQuarticLift t`, diagonal-slice decoupling under curl-free jet compatibility
+  (`IsCurlFreeJet`), and application of the general periodic heat-flow bridge
   `quasiconvex_of_anisoNullPair_heatFlow` consolidated in `MorreyAnisotropicDM/HeatFlow.lean`.
 - `AlgebraicClassification.lean`: Convex sub-cone `b + 2 c ≤ 0`, cone decomposition onto `(Tr X)⁴`
   and `E_t` (`t ∈ [1/3, 2/3]`), sharp symmetrized rank-one necessity (`SymmetricRankOneConvex →

@@ -9,8 +9,9 @@ import Mathlib.Tactic.Ring
 # Closed-Form Bernstein / SOS Certificates for Periodic Vector Heat Flow and `t ≥ 1/2` Polyconvexity
 
 This module records and kernel-verifies the two exact polynomial positivity identities underlying
-the non-convex `SQC` boundary family
-`E_t(S) = (3 t² / 8) (Tr S)⁴ - t (Tr S)² det S + (1 - t) (det S)²` (`t ∈ [1 / 3, 2 / 3]`):
+the extreme `SQC` boundary family
+`E_t(S) = (3 t² / 8) (Tr S)⁴ - t (Tr S)² det S + (1 - t) (det S)²` (`t ∈ [1 / 3, 2 / 3]`,
+non-convex for `1 / 3 < t < 2 / 3` and convex at the endpoints `t ∈ {1 / 3, 2 / 3}`):
 
 1. **Calibrated periodic vector heat-flow certificate (`t ∈ [1 / 3, 2 / 3]`)**:
    With the four `O(2)`-invariant Jacobian null Lagrangians
