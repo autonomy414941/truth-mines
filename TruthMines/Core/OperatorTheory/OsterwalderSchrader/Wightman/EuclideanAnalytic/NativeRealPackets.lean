@@ -48,7 +48,6 @@ theorem realSharpPacket_joint_continuous {F : ScalarFamily} (h : ScalarOSAnalyti
           (Fin.append (fun i : Fin m => -p.2 i.rev) (Fin.cons (q.1-p.1) q.2))) :
     ContinuousOn (fun w : ℝ≥0×PacketSpace m×(Fin m→ℝ) => realSharpPacket h V w.1 w.2.1 w.2.2)
       (Ioi (0:ℝ≥0) ×ˢ ((univ : Set (PacketSpace m)) ×ˢ positiveRealCutoffs m)) := by
-  let H := FormDomain.PhysicalHilbert (schwingerForm F h.reflected)
   let P := ℝ≥0 × PacketSpace m × (Fin m→ℝ)
   let S : Set P := Ioi (0:ℝ≥0) ×ˢ (univ ×ˢ positiveRealCutoffs m)
   let I (w : P×P) : (Fin (m+(m+1))→ℝ)×(Fin (m+(m+1))→SpatialGap) :=
@@ -91,26 +90,9 @@ theorem realSharpPacket_joint_continuous {F : ScalarFamily} (h : ScalarOSAnalyti
   let K (w : P×P) := actualRealSchwinger h (I w).1 (I w).2
   have hK : ContinuousOn K (S×ˢ S) :=
     (actualRealSchwinger_analytic h _).continuousOn.comp hIc.continuousOn hIm
-  intro x hx
-  let l : Filter P := 𝓝[S] x
-  haveI : l.NeBot := mem_closure_iff_nhdsWithin_neBot.mp (subset_closure hx)
-  have hKT : Tendsto K (l×ˢ l) (𝓝 (K (x,x))) := by
-    rw [←nhdsWithin_prod_eq]
-    exact hK _ ⟨hx,hx⟩
-  let v (w : P) := realSharpPacket h V w.1 w.2.1 w.2.2
-  have hEq : K =ᶠ[l ×ˢ l] (fun w => inner ℂ (v w.1) (v w.2)) := by
-    filter_upwards [tendsto_fst.eventually_mem (self_mem_nhdsWithin : S ∈ l),
-      tendsto_snd.eventually_mem (self_mem_nhdsWithin : S ∈ l)] with w wp wq
-    exact (hGram w.1.1 w.2.1 w.1.2.1 w.2.2.1 w.1.2.2 w.2.2.2 wp.1 wq.1 wp.2.2 wq.2.2).symm
-  obtain ⟨y,hy⟩ := BoundaryGram.has_norm_limit_of_double_gram v (K (x,x)) (hKT.congr' hEq)
-  have hY : Tendsto v (pure x) (𝓝 y) := hy.mono_left (pure_le_nhdsWithin hx)
-  have hX : Tendsto v (pure x) (𝓝 (v x)) := by
-    change Filter.map v (pure x) ≤ _
-    rw [Filter.map_pure]
-    exact (show (pure : H→Filter H) ≤ 𝓝 from pure_le_nhds) (v x)
-  change Tendsto v l (𝓝 (v x))
-  rw [←tendsto_nhds_unique hY hX]
-  exact hy
+  exact BoundaryGram.continuousOn_of_mixed_gram
+    (fun w : P => realSharpPacket h V w.1 w.2.1 w.2.2) K hK
+    (fun p q hp hq => hGram p.1 q.1 p.2.1 q.2.1 p.2.2 q.2.2 hp.1 hq.1 hp.2.2 hq.2.2)
 
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.AbsoluteNormalization
 
