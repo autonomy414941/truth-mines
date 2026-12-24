@@ -10,25 +10,29 @@ public import TruthMines.FanoThreefold43Manin.Torsor
 public import TruthMines.FanoThreefold43Manin.PeyreConstant
 
 /-!
-# Thin Split-Fiber Lower Bounds, Zariski-Closed Complement Bounds, and Small-`z` / Square Tails
+# Smooth Split Square Fiber Lower Bound on Principal Zariski-Open Subsets
 
-This module establishes the arithmetic and geometric estimates on thin fibers and divisors of
-smooth Fano threefold **No. 4-3** (`X = Bl_C((ℙ¹_ℚ)³)`):
+This module establishes the thin split-fiber lower bound used in `fano43_zariski_open_peyre_excess`
+for smooth Fano threefold **No. 4-3** (`X = Bl_C((ℙ¹_ℚ)³)`):
 
-1. **Off-`E_C` rational perturbation and split square fiber specialization**:
-   For every non-empty Zariski-open `U ⊆ X(ℚ)` (`IsNonemptyZariskiOpen U`), `U` meets a split
-   square fiber `S_{[a² : 1]}` (`a ≥ 1`) in a dense open subset where the specialized anticanonical
-   hypersurface polynomial is nonzero (`exists_split_square_fiber_nonvanishing`).
-2. **Globally injective `6`-variable toric family on `S_{[a² : 1]} ∩ U`**:
-   Produces `≥ 2 c_U B (log B)³` (`c_U > 0`) thin points of bounded anticanonical height inside
-   `U ∩ Z_LST(X)` (`thin_split_fiber_zariski_open_lower_bound`).
-3. **Zariski-closed complement bound on `X(ℚ) \ Z_LST(X)`**:
-   Shows `#((X(ℚ) \ Z_LST(X)) \ U ∩ {H ≤ B}) = o(B (log B)³)` (`thinComplement_zariski_closed_o_bound`),
-   yielding `fano43_zariski_open_peyre_excess` once combined with `fano43_thin_manin_peyre_asymptotic`.
-4. **Universal primitive `2D` sublattice bound, square-fiber tail, and non-square small-`z` slab**:
-   Establishes the `O(B / (log B)²)` square-fiber tail (`MaxNorm2 z > (log B)⁶`) and the
-   `O(B (log B)² (log log B)²)` non-square small-`z` slab (`MaxNorm2 z ≤ (log B)⁶`) via periodic
-   Jacobi-symbol Abel partial summation.
+1. **Off-`E_C` rational perturbation and smooth split square fiber selection**:
+   For every subset `U ⊆ X(ℚ)` containing a non-empty principal projective open
+   (`ContainsNonemptyZariskiOpen U`), `exists_split_square_fiber_nonvanishing` selects an integer
+   `a ≥ 1` such that `U \ E_C` meets the smooth split square fiber `S_{[a² : 1]}`
+   (`[a² : 1] ∉ {[1 : 0], [0 : 1]}`) in a non-empty open locus where the specialized anticanonical
+   hypersurface polynomial is nonzero.
+2. **Globally injective `6`-parameter toric family on `(S_{[a² : 1]} \ E_C)(ℚ) ∩ U`**:
+   `thin_split_fiber_zariski_open_lower_bound` constructs an injective family of rational points off
+   the accumulating `-K_X`-lines on that single selected smooth split fiber `S_{[a² : 1]}`,
+   producing eventually `≥ 2 c_U B (log B)³` (`c_U > 0`) thin points of anticanonical height `≤ B`
+   inside `{ P ∈ zariskiOpenBoundedHeight U B | InThinLST P }`.
+
+(Companion upper bounds live in dedicated modules: `ZariskiComplement.lean` proves the
+`O_U(B (log B)² (log log B)²)` bound `thinComplement_zariskiClosed_le` on `(X(ℚ) \ InThinLST) \ U`;
+square fibers `IsSquare (z₀ z₁)` belong to `InThinLST` and are excluded from `openTriplesFinset B` in
+`Torsor.lean`; `SmallZSlab.lean` proves the non-square fourth-power cutoff `MaxNorm2 z ≤ (log B)⁴`
+in `card_small_z_openTriples_le`; and `LatticeShaving.lean` proves the folded extended non-square
+cutoff `MaxNorm2 z ≤ Z_cut B` in `card_small_z_cut_folded_le`.)
 -/
 
 open Filter
@@ -1869,11 +1873,12 @@ private lemma toric_box_good_card {a i0 M0 al be ga : ℕ}
     linarith
   exact_mod_cast hGood_real
 
-/-- **Split Square Fiber Lower Bound on Every Non-Empty Zariski-Open `U ⊆ X(ℚ)`**:
-Produces `≥ 2 c_U B (log B)³` (`c_U > 0`) thin points of bounded anticanonical height inside
+/-- **Selected Smooth Split Square Fiber Lower Bound on `U ⊆ X(ℚ)`**:
+On a single selected smooth split fiber `S_{[a² : 1]}` (`a ≥ 1`, off `E_C`), produces eventually
+`≥ 2 c_U B (log B)³` (`c_U > 0`) thin points of bounded anticanonical height inside
 `{ P ∈ zariskiOpenBoundedHeight U B | InThinLST P }`. -/
 theorem thin_split_fiber_zariski_open_lower_bound
-    {U : Set Fano43Point} (hU : IsNonemptyZariskiOpen U) :
+    {U : Set Fano43Point} (hU : ContainsNonemptyZariskiOpen U) :
     ∃ c_U : ℝ, 0 < c_U ∧
       ∀ᶠ B : ℝ in atTop,
         2 * c_U * B * (Real.log B) ^ 3 ≤

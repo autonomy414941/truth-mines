@@ -15,8 +15,9 @@ polarized by the `ℤ`-saturated `20`-section very ample anticanonical embedding
 
 `Z_LST(X) = Z_a(X) ∪ { P ∈ X(ℚ) : IsSquare (z₀ z₁) }` (`InThinLST`)
 
-be the thin Lehmann–Sengupta–Tanimoto geometric exceptional set classified by Runxuan Gao
-(*The geometric exceptional set for Fano threefolds*, `arXiv:2610.23024v1`, Table 1 and Theorem 6.4).
+be the explicit thin Lehmann–Sengupta–Tanimoto exceptional set derived for this `ℚ`-model from
+Runxuan Gao (*The geometric exceptional set for Fano threefolds*, `arXiv:2610.23024`, Proposition 5.2,
+Lemma 5.5, Theorem 5.7, and Lemma 6.1; cf. Table 1 and Theorem 6.4).
 
 This module proves:
 
@@ -27,11 +28,14 @@ This module proves:
    `∃ C > 0, ∀ B ≥ 3, |#(thinComplementBoundedHeight B) - c_Peyre(X) B (log B)³| ≤ C B (log B)² (log log B)²`.
 3. **Thin-set Manin–Peyre asymptotic (`fano43_thin_manin_peyre_asymptotic`)**:
    `#(thinComplementBoundedHeight B) / (B (log B)³) → c_Peyre(X)` as `B → ∞`.
-4. **Failure of Zariski-open Manin–Peyre (`fano43_zariski_open_peyre_excess`)**:
-   For **every** non-empty Zariski-open subset `U ⊆ X(ℚ)` (`IsNonemptyZariskiOpen U`), there exists
-   `c_U > 0` such that eventually `#(zariskiOpenBoundedHeight U B) ≥ (c_Peyre(X) + c_U) B (log B)³`,
-   so removing a genuinely thin non-Zariski-closed subset is strictly necessary on smooth Fano
-   threefold No. 4-3.
+4. **Failure of Zariski-open Manin–Peyre with Peyre's constant (`fano43_zariski_open_peyre_excess`)**:
+   For **every** subset `U ⊆ X(ℚ)` containing a non-empty principal projective open
+   (`ContainsNonemptyZariskiOpen U`), there exists `c_U > 0` such that eventually
+   `#(zariskiOpenBoundedHeight U B) ≥ (c_Peyre(X) + c_U) B (log B)³`. Because the smooth split fibers
+   have Picard rank `4 = ρ(X)` (contributing the same `B (log B)³` order once accumulating `-K_X`-lines
+   are removed, rather than an extra power of `log B`), this refutes the Zariski-open Manin–Peyre
+   prediction with Peyre's leading constant `c_Peyre(X)` without contradicting the `B (log B)³`
+   order of growth on line-free open subsets.
 -/
 
 open Filter
@@ -111,14 +115,15 @@ theorem fano43_thin_manin_peyre_asymptotic :
   rw [Real.dist_eq, sub_zero, abs_of_nonneg hnonneg] at hB_lt
   exact lt_of_le_of_lt hbound hB_lt
 
-/-- **Failure of Zariski-Open Manin–Peyre on Smooth Fano Threefold No. 4-3**:
-Because the split square fibers `S_{[a² : b²]} ⊂ Z_LST(X)` of the degree-`6` del Pezzo fibration
-`π₃ : X → ℙ¹_ℚ` form a Zariski-dense family of split toric surfaces (`ρ(S_z) = ρ(X) = 4`), **every**
-non-empty Zariski-open subset `U ⊆ X(ℚ)` (`IsNonemptyZariskiOpen U`) meets infinitely many split
-square fibers in open subsets that each contribute `≍ B (log B)³`, forcing
-`liminf_{B → ∞} N(U, B) / (B (log B)³) > c_Peyre(X)`. -/
+/-- **Failure of Zariski-Open Manin–Peyre with Peyre's Constant on Smooth Fano Threefold No. 4-3**:
+For every subset `U ⊆ X(ℚ)` containing a non-empty principal projective open
+(`ContainsNonemptyZariskiOpen U`), selecting one smooth split square fiber `S_{[a² : 1]}` (`a ≥ 1`,
+where `[a² : 1] ∉ {[1 : 0], [0 : 1]}`) meeting `U \ E_C` (`thin_split_fiber_zariski_open_lower_bound`)
+yields `≥ 2 c_U B (log B)³` thin points in `U ∩ InThinLST` off the accumulating `-K_X`-lines,
+forcing `#(zariskiOpenBoundedHeight U B) ≥ (c_Peyre(X) + c_U) B (log B)³` eventually and refuting
+the Zariski-open Manin–Peyre prediction with Peyre's constant `c_Peyre(X)`. -/
 theorem fano43_zariski_open_peyre_excess :
-    ∀ {U : Set Fano43Point}, IsNonemptyZariskiOpen U →
+    ∀ {U : Set Fano43Point}, ContainsNonemptyZariskiOpen U →
       ∃ c_U : ℝ, 0 < c_U ∧
         ∀ᶠ B : ℝ in atTop,
           (peyreConstant + c_U) * B * (Real.log B) ^ 3 ≤

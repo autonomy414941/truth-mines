@@ -61,13 +61,22 @@ Every curve `L ⊂ X_ℚ̄` not contained in `E_C ∪ D₁₂ ∪ D₁₃ ∪ D�
 (`d₁ + d₂ + d₃ ≥ 1`) and `m = E_C · L ≤ d₁ + d₂`, hence `-K_X · L = 2(d₁ + d₂ + d₃) - m ≥ d₁ + d₂ + 2 d₃`;
 equality `-K_X · L = 1` forces `d₃ = 0, d₁ + d₂ = 1, m = 1`, which forces `π(L)` to meet `C` along a
 fiber with `z₁ y₀² - z₀ y₁² = 0` or `z₁ x₀² - z₀ x₁² = 0`, contradicting `L ⊄ D₁₃ ∪ D₂₃`. Thus
-`Z_a(X) = E_C ∪ D₁₂ ∪ D₁₃ ∪ D₂₃` (`InHigherALocus`) contains every `-K_X`-line on `X_ℚ̄`.
+`Z_a(X) = E_C ∪ D₁₂ ∪ D₁₃ ∪ D₂₃` (`InHigherALocusCoord`) contains every `-K_X`-line on `X_ℚ̄`.
 
-By Runxuan Gao (*The geometric exceptional set for Fano threefolds*, `arXiv:2610.23024v1`, Table 1
-and Theorem 6.4), the degree-`6` del Pezzo fibration `π₃ : X → ℙ¹_ℚ` acquires split toric fibers
-`ρ(S_z) = 4` along the degree-`2` genus-`0` cover `[s : t] ↦ [s² : t²]`, so the thin
-Lehmann–Sengupta–Tanimoto geometric exceptional set of `X` is
-`Z_LST(X) = Z_a(X) ∪ { P ∈ X(ℚ) : IsSquare (z₀ z₁) }` (`InThinLST`).
+Specializing the fibration decomposition of Runxuan Gao (*The geometric exceptional set for Fano
+threefolds*, `arXiv:2610.23024`, Proposition 5.2, Lemma 5.5, Theorem 5.7, Lemma 6.1, and Table 1 /
+Theorem 6.4) to this split `ℚ`-model of No. 4-3:
+* Under `π₁, π₂ : X → ℙ¹_ℚ`, every fiber is the blow-up of `ℙ¹ × ℙ¹` at one rational point
+  (a smooth degree-`7` del Pezzo surface of constant Picard rank `3 < 4 = ρ(X)`).
+* Under `π₃ : X → ℙ¹_ℚ`, the two branch fibers over `[1 : 0]` and `[0 : 1]` (`z₀ z₁ = 0`) are
+  singular weak del Pezzo surfaces (Gao, Lemma 6.1) already satisfying `IsSquare (z₀ z₁)`. Over
+  `[z₀ : z₁] ∉ {[1 : 0], [0 : 1]}`, the fiber `S_z` is a smooth degree-`6` del Pezzo surface of
+  geometric Picard rank `4 = ρ(X)`, which splits from `ℚ`-Picard rank `3` to `4` iff `z₀ z₁` is a
+  rational square; any breaking dominant base change of `π₃` factors through the splitting double
+  cover `[s : t] ↦ [s² : t²]` of the `(-1)`-curves of the generic fiber (Lemma 5.5 and Theorem 5.7),
+  whose rational image is likewise `{[z₀ : z₁] : IsSquare (z₀ z₁)}`.
+We define `InThinLST` explicitly as `Z_a(X) ∪ { P ∈ X(ℚ) : IsSquare (z₀ z₁) }` and prove all
+counting formulas directly for its complement `X(ℚ) \ InThinLST`.
 -/
 
 open Finset Filter MeasureTheory
@@ -742,10 +751,11 @@ lemma inHigherALocusCoord_congr {a b : Fano43Coord} (h : Fano43Rel a b) :
   have hly2 : (ly : ℚ) ^ 2 ≠ 0 := pow_ne_zero 2 hly
   simp only [InHigherALocusCoord, h1, h2, h3, mul_eq_zero, hlx, hly, hlz, hlx2, hly2, false_or]
 
-/-- Coordinate predicate for the Lehmann–Sengupta–Tanimoto thin geometric exceptional set
-`Z_LST(X) = Z_a(X) ∪ { P ∈ X(ℚ) : IsSquare (z₀ z₁) }` (Gao, `arXiv:2610.23024v1`, Table 1 and
-Theorem 6.4), where `[z₀ : z₁]` belongs to the image `{[s² : t²] : [s : t] ∈ ℙ¹(ℚ)}` of the
-genus-`0` cover `C → ℙ¹_ℚ` iff `IsSquare (z₀ * z₁)` in `ℚ`. -/
+/-- Coordinate predicate for the explicit thin exceptional set
+`Z_a(X) ∪ { P ∈ X(ℚ) : IsSquare (z₀ z₁) }` derived from Gao (`arXiv:2610.23024`, Proposition 5.2,
+Lemma 5.5, Theorem 5.7, and Lemma 6.1; cf. Table 1 and Theorem 6.4), where `[z₀ : z₁]` belongs to
+the image `{[s² : t²] : [s : t] ∈ ℙ¹(ℚ)}` of the genus-`0` splitting cover (including the two
+singular branch values `[1 : 0]` and `[0 : 1]` with `z₀ * z₁ = 0`) iff `IsSquare (z₀ * z₁)` in `ℚ`. -/
 def InThinLSTCoord (a : Fano43Coord) : Prop :=
   InHigherALocusCoord a ∨ IsSquare (a.z.1 * a.z.2)
 
@@ -822,12 +832,12 @@ def basicProjectiveOpen (G : MvPolynomial (Fin 20) ℚ) (deg : ℕ)
       Quotient.lift (fun a => MvPolynomial.eval (anticanonicalSection20 a) G ≠ 0)
         (fun _ _ h => propext (eval_homogeneous_anticanonical_ne_zero_congr hG h)) P }
 
-/-- A subset `U ⊆ X(ℚ)` is a non-empty Zariski-open subset of `X ↪ ℙ¹⁹_ℚ` if `U` contains a
-non-empty principal projective open `D_+(G) ∩ X(ℚ)` for some homogeneous polynomial
-`G ∈ ℚ[T₀, …, T₁₉]` not vanishing identically on `X(ℚ)` (since `X` is rational over `ℚ`,
-`X(ℚ)` is Zariski-dense in `X_ℚ̄`, so every scheme-theoretic non-empty Zariski-open subscheme
-`𝒰 ⊆ X` satisfies `IsNonemptyZariskiOpen 𝒰(ℚ)`). -/
-def IsNonemptyZariskiOpen (U : Set Fano43Point) : Prop :=
+/-- Predicate stating that `U ⊆ X(ℚ)` contains a non-empty principal projective open
+`D_+(G) ∩ X(ℚ)` of `X ↪ ℙ¹⁹_ℚ` for some homogeneous polynomial `G ∈ ℚ[T₀, …, T₁₉]` not vanishing
+identically on `X(ℚ)`. Because `X` is rational over `ℚ`, `X(ℚ)` is Zariski-dense in `X_ℚ̄`, so the
+`ℚ`-points `𝒰(ℚ)` of every non-empty Zariski-open subscheme `𝒰 ⊆ X` satisfy
+`ContainsNonemptyZariskiOpen 𝒰(ℚ)`. -/
+def ContainsNonemptyZariskiOpen (U : Set Fano43Point) : Prop :=
   ∃ (deg : ℕ) (G : MvPolynomial (Fin 20) ℚ) (hG : G.IsHomogeneous deg),
     (∃ P₀ : Fano43Point, P₀ ∈ basicProjectiveOpen G deg hG) ∧
     basicProjectiveOpen G deg hG ⊆ U

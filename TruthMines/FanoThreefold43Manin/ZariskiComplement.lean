@@ -9,7 +9,7 @@ public import TruthMines.FanoThreefold43Manin.SmallZSlab
 /-!
 # Zariski-Closed Complement Bound Outside the Thin Exceptional Set on Smooth Fano Threefold No. 4-3
 
-For every non-empty Zariski-open subset `U ⊆ X(ℚ)` (`IsNonemptyZariskiOpen U`) of smooth Fano
+For every non-empty Zariski-open subset `U ⊆ X(ℚ)` (`ContainsNonemptyZariskiOpen U`) of smooth Fano
 threefold **No. 4-3** (`X = Bl_C((ℙ¹_ℚ)³)`), this module proves that rational points of bounded
 anticanonical height `H_{-K_X}(P) ≤ B` lying **outside** the thin Lehmann–Sengupta–Tanimoto set
 `Z_LST(X)` (`¬ InThinLST P`) and **outside** `U` (`P ∉ U`) satisfy
@@ -2230,10 +2230,10 @@ theorem card_zariskiClosed_openTriples_le
     _ = (C₁ + C₂) * B * (Real.log B) ^ 2 * (Real.log (Real.log B)) ^ 2 := by ring
 
 /-- **Zariski-Closed Complement Bound Outside `Z_LST(X)`**:
-For every non-empty Zariski-open subset `U ⊆ X(ℚ)` (`IsNonemptyZariskiOpen U`), rational points of
+For every non-empty Zariski-open subset `U ⊆ X(ℚ)` (`ContainsNonemptyZariskiOpen U`), rational points of
 anticanonical height `H_{-K_X}(P) ≤ B` outside `Z_LST(X)` and outside `U` satisfy
 `#({ P ∈ thinComplementBoundedHeight B | P ∉ U }) = O_U(B (log B)² (log log B)²)` for all `B ≥ 3`. -/
-theorem thinComplement_zariskiClosed_le {U : Set Fano43Point} (hU : IsNonemptyZariskiOpen U) :
+theorem thinComplement_zariskiClosed_le {U : Set Fano43Point} (hU : ContainsNonemptyZariskiOpen U) :
     ∃ C_U : ℝ, 0 < C_U ∧ ∀ B : ℝ, 3 ≤ B →
       (({ P ∈ thinComplementBoundedHeight B | P ∉ U }).ncard : ℝ) ≤
         C_U * B * (Real.log B) ^ 2 * (Real.log (Real.log B)) ^ 2 := by
