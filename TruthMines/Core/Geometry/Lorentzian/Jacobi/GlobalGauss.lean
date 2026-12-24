@@ -24,6 +24,7 @@ variable {E M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [ChartedSpace E M] [IsManifold 𝓘(ℝ,E) ∞ M] [T2Space M]
 local notation "I₀" => 𝓘(ℝ,E)
 local notation "TM" => TangentBundle 𝓘(ℝ,E) M
+attribute [local instance] tangentProductCharts tangentProductManifold tangentProductT2
 variable (g : PseudoRiemannianMetric 𝓘(ℝ,E) M)
 variable (D : CovariantDerivative 𝓘(ℝ,E) E (TangentSpace 𝓘(ℝ,E) : M → Type _))
 variable (hreg : ∀ U : Set M, IsOpen U → ContMDiffCovariantDerivativeOn E ∞ D.toFun U)
