@@ -112,7 +112,7 @@ def diagonalToPrincipalParts : diagonalSES k A ⟶ principalPartsSES k A where
       (-(KaehlerDifferential.fromIdeal k A r))) = _
     rw [map_neg, neg_neg]
     rfl
-  comm₂₃ := by ext
+  comm₂₃ := by ext; rfl
 
 /-- Independently identify the jet extension with the existing geometric
 degree-one functional, including the change of conormal convention. -/
