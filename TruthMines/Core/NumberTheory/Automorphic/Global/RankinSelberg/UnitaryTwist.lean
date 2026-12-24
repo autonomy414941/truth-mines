@@ -146,6 +146,15 @@ theorem globalRankinSelbergUnitary_pole_at_one_parameters (hn : 1 ≤ n)
     exact ht (Complex.ofReal_eq_zero.mp ((mul_eq_zero.mp hnum).resolve_right Complex.I_ne_zero))
   · exact (hbad (fun he => (hω he).elim)).elim
 
+/-- Ratio factor evaluated on the logarithmic split section of the adelic center. -/
+def splitCenterCharacterFactor (n : ℕ) (ω : CFT.Hecke K) (τ t : ℝ) : ℂ :=
+  (ω (realCenterIdele (K := K) (t / ((Module.finrank ℚ K : ℝ) * (n : ℝ)))) : ℂ) *
+    Complex.exp (mirabolicUnitaryShift n τ * (t : ℂ))
+
+@[simp] theorem splitCenterCharacterFactor_one_zero (n : ℕ) (t : ℝ) :
+    splitCenterCharacterFactor n (1 : CFT.Hecke K) 0 t = 1 := by
+  simp [splitCenterCharacterFactor,mirabolicUnitaryShift]
+
 private theorem cuspUnitaryPoleParameters (hn : 1 ≤ n)
     {Φ : (Fin n → Adele K) → ℂ} (hΦ : Φ ∈ SchwartzBruhat (Fin n) K)
     (ω : CFT.Hecke K) (τ : ℝ) (f h : squareIntegrableCusp μ)
@@ -174,8 +183,7 @@ theorem cuspPair_unitary_pole_at_one_implies_equivalent (hn : 1 ≤ n)
     (hf : HasQuotientHeightMoments μ f.val.val) (hh : HasQuotientHeightMoments μ h.val.val)
     (x : S) (y : T) (hx : x.val.val = cuspToL2 μ f) (hy : y.val.val = cuspToL2 μ h)
     (hchars : ∀ t : ℝ, (χ₁ (Multiplicative.ofAdd t) : ℂ) =
-      (ω (realCenterIdele (K := K) (t / (Module.finrank ℚ K * n))) : ℂ) *
-      Complex.exp (mirabolicUnitaryShift n τ * (t : ℂ)) * (χ₂ (Multiplicative.ofAdd t) : ℂ))
+      splitCenterCharacterFactor n ω τ t * (χ₂ (Multiplicative.ofAdd t) : ℂ))
     (hp : ¬ AnalyticAt ℂ (globalRankinSelbergUnitary Φ ω τ
       (GlobalRapidInput.ofCusp μ f hf) (GlobalRapidInput.ofCusp μ h hh)) 1) :
     ω = 1 ∧ τ = 0 ∧ χ₁ = χ₂ ∧
@@ -186,8 +194,10 @@ theorem cuspPair_unitary_pole_at_one_implies_equivalent (hn : 1 ≤ n)
   have hω : ω = 1 := hpar.1
   have hτ : τ = 0 := hpar.2
   have hc : χ₁ = χ₂ := by
-    ext x
-    simpa [hω,hτ,mirabolicUnitaryShift] using hchars x.toAdd
+    apply MonoidHom.ext
+    intro x
+    apply Subtype.ext
+    simpa only [hω,hτ,splitCenterCharacterFactor_one_zero,one_mul] using hchars x.toAdd
   subst χ₂
   have h0 : ¬ AnalyticAt ℂ (globalRankinSelberg Φ 1
     (GlobalRapidInput.ofCusp μ f hf) (GlobalRapidInput.ofCusp μ h hh)) 1 := by
