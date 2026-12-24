@@ -2,7 +2,7 @@ module
 
 import TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.IntegralGroupVolume
 import TruthMines.Core.NumberTheory.Arith.Place.ValuationProducts
-import TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.UnipotentCoordinates
+import TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.OppositeCoordinates
 public import TruthMines.Core.NumberTheory.Automorphic.FlagReindexing
 import TruthMines.Core.LinearAlgebra.Unitriangular.Determinant
 public import TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.TrailingBlock
@@ -431,9 +431,9 @@ theorem exists_sphericalWhittaker_laurent (ψ : Nv →* ℂˣ) (hψ : IsConducto
     calc
       _ = ∫ _ in (IntU : Set Nv), (1:ℂ) ∂μ := setIntegral_congr_fun hmeas hW1
       _ = 1 := by
-        rw [setIntegral_const,measureReal_def]
-        have hm : μ (IntU : Set Nv) = 1 := inversionUnipotentHaar_integers v L
-        exact congrArg (fun l : ENNReal => l.toReal • (1 : ℂ)) hm |>.trans (by simp)
+        rw [setIntegral_const,measureReal_def,
+          show μ (IntU : Set Nv) = 1 from inversionUnipotentHaar_integers v L]
+        simp
   refine ⟨S,b,?_,h0S,h0b,?_⟩
   · intro e he
     obtain ⟨u,hu,heu⟩ := hf.mem_toFinset.mp he
@@ -546,19 +546,12 @@ def casselmanShalikaEuler (α : Fin n → ℂˣ) : ℂ :=
 theorem casselmanShalikaEuler_eq_denominator (α : Fin n → ℂˣ) :
     casselmanShalikaEuler v α = denominator q⁻¹ (fun i => (α i : ℂ)) := by
   classical
-  let e : Intertwining.WeylInversion (Fin.revPerm (n := n)) ≃
-      {p : Fin n × Fin n // p ∈ positiveRootPairs n} :=
-    { toFun p := ⟨(Fin.rev p.val.2, Fin.rev p.val.1), mem_positiveRootPairs.mpr (by
-        have h : p.val.1 < p.val.2 := p.property.1
-        change Fin.rev p.val.2 < Fin.rev p.val.1
-        simpa using h)⟩
-      invFun p := ⟨(Fin.rev p.val.2, Fin.rev p.val.1), by
-        have h := mem_positiveRootPairs.mp p.property
-        change Fin.rev p.val.2 < Fin.rev p.val.1 ∧
-          Fin.rev (Fin.rev p.val.1) < Fin.rev (Fin.rev p.val.2)
-        simpa using h⟩
-      left_inv p := by apply Subtype.ext; ext <;> simp
-      right_inv p := by apply Subtype.ext; ext <;> simp }
+  let u : WeylInversion (Fin.revPerm (n := n)) ≃ LinearAlgebra.Unitriangular.UpperIndex n :=
+    Equiv.subtypeEquivRight fun p => by
+      change (p.1 < p.2 ∧ p.2.rev < p.1.rev) ↔ p.1 < p.2
+      simp only [Fin.rev_lt_rev, and_self]
+  let e := u.trans ((RealWhittaker.flipRoot n).trans
+    (Equiv.subtypeEquivRight fun _ => mem_positiveRootPairs.symm))
   rw [casselmanShalikaEuler, Intertwining.Smooth.normalizedWeylDenominator, denominator]
   rw [Finset.prod_subtype (positiveRootPairs n) (fun _ => Iff.rfl)]
   apply Fintype.prod_equiv e _ _

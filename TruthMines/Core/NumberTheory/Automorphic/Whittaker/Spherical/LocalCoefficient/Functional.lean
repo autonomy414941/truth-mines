@@ -263,13 +263,9 @@ theorem upperUnipotentRoot_mem_integral_iff {i j : Fin n} (h : i < j) (x : Fv) :
 private theorem contraction_simpleRoot {i j : Fin n} (h : IsSimpleRoot i j) (x : Fv) (m : ℕ) :
     contraction v m (upperUnipotentRoot h.lt x) = upperUnipotentRoot h.lt (π^m*x) := by
   let b : Fin n → ℤ := fun k => ((m*k.val : ℕ) : ℤ)
-  let d := Gn.diag (diagonalPowers (n := n) v m)
-  have he : iwasawaDiagonal v b = d := by
-    unfold iwasawaDiagonal
-    apply congrArg (Gn.diag : (Fin n → Fvˣ) → _)
-    funext k
-    change v.uniformizer ^ ((m*k.val : ℕ) : ℤ) = v.uniformizer ^ (m*k.val)
-    rw [zpow_natCast]
+  have hd : Gn.diag (diagonalPowers v m) = iwasawaDiagonal v b := by
+    simp only [iwasawaDiagonal,b,zpow_natCast]
+    rfl
   have hj : b j-b i = (m : ℤ) := by
     change i.val+1 = j.val at h
     simp only [b,← h,Nat.mul_add,mul_one,Nat.cast_add]
@@ -277,9 +273,7 @@ private theorem contraction_simpleRoot {i j : Fin n} (h : IsSimpleRoot i j) (x :
   apply Subtype.ext
   change (Gn.diag (diagonalPowers v m)⁻¹ * (upperUnipotentRoot h.lt x).val *
     (Gn.diag (diagonalPowers v m)⁻¹)⁻¹) = _
-  rw [map_inv]
-  change d⁻¹ * (upperUnipotentRoot h.lt x).val * d⁻¹⁻¹ = _
-  rw [inv_inv,← he,torusDiagonal_conj_upperRoot v b h.lt x,hj,zpow_natCast]
+  rw [map_inv,inv_inv,hd,torusDiagonal_conj_upperRoot v b h.lt x,hj,zpow_natCast]
 
 theorem upperUnipotentRoot_mem_level_iff {i j : Fin n} (h : IsSimpleRoot i j)
     (t : Fv) (m : ℕ) :
@@ -453,24 +447,15 @@ theorem simpleSeed_cutoff_integral (h : IsSimpleRoot i j) (hr : ‖r‖<1)
           (longSplit_integral_iff v h' 0 z).mpr ⟨(Place.fin v).subring.zero_mem,hz⟩
         rw [hmul,map_mul,hψ.trivial_integral _ hI,one_mul]
         rfl
-      by_cases ht : t∈B
-      · simp only [H,Ht,Hz,Set.indicator_of_mem (hcut.mpr ht),Set.indicator_of_mem ht,
-          Set.indicator_of_mem hz,hvalue,ite_eq_left hz,hchar,mul_one]
-      · have hn : e (t,z) ∉ J := fun h => ht (hcut.mp h)
-        simp [H,Ht,Hz,hn,ht,hz]
-    · by_cases ht : e (t,z) ∈ J
-      · simp only [H,Hz,Set.indicator_of_mem ht,Set.indicator_of_notMem hz,hvalue,ite_eq_right hz,mul_zero]
-      · simp [H,Hz,ht,hz]
+      simp [H,Ht,Hz,Set.indicator_apply,hcut,hvalue,hchar,hz]
+    · simp [H,Hz,Set.indicator_apply,hvalue,hz]
 
   have hHz : (∫ z, Hz z ∂ν) = 1 := by
-    have hzmeas : MeasurableSet OOld := (inversionUnipotentIntegers_isOpen v w).measurableSet
     change (∫ z, OOld.indicator (fun _ => (1 : ℂ)) z ∂ν) = _
-    rw [integral_indicator_const (1 : ℂ) hzmeas]
-    change ((haarN w)
-      (InvInt w : Set Z)).toReal • (1 : ℂ) = 1
-    have hmass : (haarN w)
-      (InvInt w : Set Z) = 1 := inversionUnipotentHaar_integers v w
-    exact congrArg (fun l : ENNReal => l.toReal • (1 : ℂ)) hmass |>.trans (by simp)
+    rw [integral_indicator_const (1 : ℂ) (inversionUnipotentIntegers_isOpen v w).measurableSet]
+    change (haarN w (InvInt w : Set Z)).toReal • (1 : ℂ) = 1
+    rw [inversionUnipotentHaar_integers v w]
+    simp
   have heμ : MeasurePreserving e (Measure.prod μ ν) (haarN L) :=
     longSplit_measurePreserving v h'
   change (∫ u in J, (ψ u : ℂ)*M.val.val (w₀*u.val⁻¹) ∂haarN L) = _

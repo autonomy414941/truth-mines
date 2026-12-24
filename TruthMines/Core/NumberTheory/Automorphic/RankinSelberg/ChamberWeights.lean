@@ -4,7 +4,6 @@ module
 public import TruthMines.Core.NumberTheory.Automorphic.RankinSelberg.ChamberRowTest
 public import TruthMines.Core.NumberTheory.Automorphic.RankinSelberg.LocalZetaKernel
 public import Mathlib.Order.Interval.Finset.Fin
-import TruthMines.Core.Algebra.IntegerPowerProducts
 
 /-! # Arithmetic modulus and determinant in root-difference coordinates -/
 
@@ -72,6 +71,11 @@ variable {K : Type*} [Field K] [NumberField K] (v : FinPlace K) {n : ℕ}
 
 local notation "Fv" => Place.Completion (Place.fin v)
 
+private theorem zpow_sum_units {ι M : Type*} [CommGroup M] (s : Finset ι)
+    (u : M) (f : ι → ℤ) : u ^ (∑ i ∈ s, f i) = ∏ i ∈ s, u ^ f i := by
+  simpa only [zpowersHom_apply,toAdd_prod,toAdd_ofAdd] using
+    (map_prod (zpowersHom M u) (fun i => Multiplicative.ofAdd (f i)) s)
+
 /-- The full determinant module on the true chamber diagonal is
 exactly the arithmetic residue-cardinality power (not a topology norm). -/
 theorem finitePlaceDetModule_chamberCoordinates (b : Fin (n+1) → ℤ) :
@@ -81,7 +85,7 @@ theorem finitePlaceDetModule_chamberCoordinates (b : Fin (n+1) → ℤ) :
       v.uniformizer ^ (∑ i, chamberExponent b i) := by
     change Gn.det (Gn.diag (chamberCoordinates v b)) = _
     rw [Gn.det_diag]
-    exact (TruthMines.Core.Algebra.zpow_sum_units Finset.univ v.uniformizer (chamberExponent b)).symm
+    exact (zpow_sum_units Finset.univ v.uniformizer (chamberExponent b)).symm
   change (Place.fin v).moduleCharacter
     (Matrix.GeneralLinearGroup.det (Gn.diag (chamberCoordinates v b)) : Fv) = _
   rw [hd, moduleCharacter_uniformizer_zpow, chamberExponent_sum]
@@ -157,7 +161,7 @@ theorem chamberSpectralWeight_shift (L : Fin (n+1) → ℤ) (a : Fin (n+1) → �
       t ^ chamberDetOrder (fun i => L i + a i) =
       (Q ^ chamberModulusOrder L * t ^ chamberDetOrder L) *
       ∏ i, (Q ^ ((i.val+1)*(n-i.val)) * t ^ (i.val+1)) ^ (a i) := by
-    rw [hM, hD, _root_.zpow_add, _root_.zpow_add, TruthMines.Core.Algebra.zpow_sum_units, TruthMines.Core.Algebra.zpow_sum_units,
+    rw [hM, hD, _root_.zpow_add, _root_.zpow_add, zpow_sum_units, zpow_sum_units,
       mul_mul_mul_comm, ← prod_mul_distrib]
     congr 1
     refine prod_congr rfl fun i _ => ?_

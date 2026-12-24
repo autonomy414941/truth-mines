@@ -39,6 +39,10 @@ def stepTuple (I : Finset (Fin n)) (i : Fin n) : ℤ := if i ∈ I then 1 else 0
 
 def torusUnits (m : Fin n → ℤ) (i : Fin n) : Fvˣ := v.uniformizer ^ m i
 
+private theorem torusUnits_add (m l : Fin n → ℤ) :
+    torusUnits v (m+l) = torusUnits v m * torusUnits v l :=
+  funext fun _ => zpow_add _ _ _
+
 theorem borel_diag_orders (m : Fin n → ℤ) :
     (fun i => v.ord (upperBorelDiagonal n (diagonalInBorel (torusUnits v m)) i)) = m := by
   funext i
@@ -52,10 +56,8 @@ private theorem minusculeDiagonal_eq_torus (I : Finset (Fin n)) :
 
 theorem torusDiagonal_mul (m l : Fin n → ℤ) :
     iwasawaDiagonal v (m + l) = iwasawaDiagonal v m * iwasawaDiagonal v l := by
-  rw [iwasawaDiagonal,iwasawaDiagonal,iwasawaDiagonal,← map_mul]
-  congr 1
-  funext i
-  simp [Pi.add_apply, _root_.zpow_add]
+  change Gn.diag (torusUnits v (m+l)) = Gn.diag (torusUnits v m) * Gn.diag (torusUnits v l)
+  rw [torusUnits_add,map_mul]
 
 theorem conj_dominant_integral (m : Fin n → ℤ) (hm : Antitone m)
     (u : Nv) (hu : u ∈ Nint) : diagConjUpper v (torusUnits v m) u ∈ Nint := by
@@ -156,10 +158,7 @@ private theorem torusHalf_ne_zero (m : Fin n → ℤ) : torusHalf v m ≠ 0 :=
 /-- The spherical half modulus is multiplicative on the torus exponents. -/
 theorem torusHalf_add (m k : Fin n → ℤ) :
     torusHalf v (m+k) = torusHalf v m * torusHalf v k := by
-  have h : torusUnits v (m+k) = torusUnits v m * torusUnits v k := by
-    funext i
-    exact zpow_add _ _ _
-  simp only [torusHalf, h, diagonalInBorel_mul, map_mul, Units.val_mul]
+  simp only [torusHalf,torusUnits_add,diagonalInBorel_mul,map_mul,Units.val_mul]
 
 private theorem torusHalf_step (I : Finset (Fin n)) :
     (v.asIdeal.absNorm : ℂ)^(minusculeFreePositions I).card * torusHalf v (stepTuple I) =

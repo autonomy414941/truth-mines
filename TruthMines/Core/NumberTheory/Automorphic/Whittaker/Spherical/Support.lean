@@ -78,6 +78,7 @@ theorem conductorScaledCharacter_isConductorZero (a : Fvˣ)
   · intro u hu
     exact Units.ext (hk _ (simpleRootSum_integral v u hu))
 
+/-- The conductor hypothesis of the spherical formula is nonvacuous at every finite place. -/
 theorem exists_conductorZero_character : ∃ ψ : Nv →* ℂˣ, IsConductorZero v ψ := by
   obtain ⟨a,ha⟩ := Place.exists_dual_radius v
   exact ⟨_,conductorScaledCharacter_isConductorZero v a ha⟩
@@ -115,38 +116,17 @@ theorem sphericalWhittaker_right (ψ : Nv →* ℂˣ) (hψ : SmoothGeneric ψ) (
     (normalizedSphericalVector v α).val at hu
   rw [hu]
 
-private theorem diagonal_conjugate_transvection {F : Type*} [Field F]
-    (a : Fin n → Fˣ) {i j : Fin n} (h : i ≠ j) (x : F) :
-    Gn.diag a * GeneralLinearGroup.transvection i j h x * (Gn.diag a)⁻¹ =
-      GeneralLinearGroup.transvection i j h ((a i / a j).val*x) := by
-  apply Units.ext
-  ext r s
-  rw [Gn.diag_conj]
-  change (a r / a s).val * Matrix.transvection i j x r s =
-    Matrix.transvection i j ((a i / a j).val*x) r s
-  by_cases hrs : r = s
-  · subst s
-    have hne : ¬(i = r ∧ j = r) := fun he => h (he.1.trans he.2.symm)
-    simp [Matrix.transvection,hne]
-  · by_cases he : i = r ∧ j = s
-    · obtain ⟨rfl,rfl⟩ := he
-      simp [Matrix.transvection,hrs]
-    · simp [Matrix.transvection,Matrix.one_apply_ne hrs,he]
-
 theorem torusDiagonal_conj_upperRoot (m : Fin n → ℤ) {i j : Fin n} (h : i < j) (x : Fv) :
     (iwasawaDiagonal v m)⁻¹ * (upperUnipotentRoot h x).val * iwasawaDiagonal v m =
       (upperUnipotentRoot h (π ^ (m j - m i) * x)).val := by
   let a : Fin n → Fvˣ := fun k => v.uniformizer ^ m k
   change (Gn.diag a)⁻¹ * GeneralLinearGroup.transvection i j h.ne x * Gn.diag a =
     GeneralLinearGroup.transvection i j h.ne (π ^ (m j-m i) * x)
-  have he : ((a⁻¹ i / a⁻¹ j : Fvˣ)).val = π ^ (m j-m i) := by
-    change ((a i)⁻¹ / (a j)⁻¹ : Fvˣ).val = _
-    rw [inv_div_inv]
+  rw [diagonal_inv_conj_transvection]
+  have he : (a j / a i).val = π ^ (m j - m i) := by
     change (v.uniformizer ^ m j / v.uniformizer ^ m i).val = _
     rw [div_eq_mul_inv,← _root_.zpow_sub,Units.val_zpow_eq_zpow_val]
-  rw [← map_inv]
-  have hr : Gn.diag a = (Gn.diag a⁻¹)⁻¹ := by rw [← map_inv,inv_inv]
-  rw [hr,diagonal_conjugate_transvection a⁻¹ h.ne x,he]
+  rw [he]
 
 /-- Adjacent dominance obstruction on the actual spherical Whittaker function. -/
 theorem sphericalWhittaker_torus_eq_zero_of_adjacent_ascent (ψ : Nv →* ℂˣ)
