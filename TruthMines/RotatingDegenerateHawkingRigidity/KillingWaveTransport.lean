@@ -36,11 +36,13 @@ transport ODE Carleman inequality of `SingularRadialCarleman.lean`):
    for any differentiable Killing vector field `K` (`ℒ_K g = 0`) of a symmetric nonsingular 4D
    metric `g`, `∂_α(g(K, K)) = -2 g_{ασ} (∇_K K)^σ`, so `d(g(K, K))|_H = 0` implies
    `∇_K K|_H = 0`.
-3. **Scaled regular-frame wave-transport closure
-   (`collar_killing_extension_of_equivariant_boosted_collar`)**:
+3. **Coupled 4D variable-coefficient sphere-phase wave–transport unique continuation and subcollar
+   Killing assembly (`coupled_varcoeff_sphere_phase_wave_transport_unique_continuation_4d` &
+   `periodicFlow_and_degenerateHorizon_of_subcollar_killing`)**:
    combining `weighted_radial_ode_carleman_scalar`, `singular_radial_am_gm_gain`, and
-   `carlemanWeightPsi_sub_ge_half` forces `W = U = 0` and `ℒ_Z g = 0` on a `T`-invariant open
-   collar `U' ⊆ U` around `H`.
+   `carlemanWeightPsi_sub_ge_half` forces `W = U = 0` from all-order horizon flatness and upgrades
+   `IsKillingField4 Z g U'` on an invariant subcollar `U'` to `IsEffectivePeriodicKillingFlow4` and
+   `IsDegenerateKillingHorizon4`.
 -/
 
 @[expose] public section
@@ -1857,9 +1859,9 @@ theorem pullbackSym2_4_eq_of_isKillingField4
     rw [hJ0 x hx, hΦ_zero x hx, Matrix.transpose_one, Matrix.one_mul, Matrix.mul_one]
   rw [hconst, h0_eq]
 
-/-- **4D Degenerate Killing Horizon & Periodic Killing Flow Assembly (`0 sorry`)**:
+/-- **4D Degenerate Killing Horizon & Periodic Killing Flow Assembly**:
 Once `IsKillingField4 Z g U'` (`ℒ_Z g = 0`) is established on any `ΦT`-, `ΦZ`-invariant open
-sub-collar `U' ⊆ U` around `H` inside an `EquivariantBoostedCollar4`, finite flow isometry
+sub-collar `U' ⊆ U` around `H`, finite flow isometry
 `ΦZ_θ^* g = g`, Killingness of `K = T - Ω_rot • Z`, second-order vanishing `d(g(K, K))|_H = 0`
 (zero surface gravity), and all predicates of `IsEffectivePeriodicKillingFlow4` and
 `IsDegenerateKillingHorizon4` follow automatically. -/
@@ -16596,197 +16598,5 @@ theorem coupled_varcoeff_sphere_phase_wave_transport_unique_continuation_4d
         (continuous_fst.prodMk ((continuous_fst.comp continuous_snd).prodMk
           (continuous_snd.comp continuous_snd)))))
       hEUj0 y hy φ hφ ψ hψ
-
-
-/-- **4D Vacuum Bianchi Wave–Transport Killing-Radius Core Lemma**:
-Instantiates the scaled regular-frame Ionescu–Klainerman curvature/deformation PDE system on an
-`EquivariantBoostedCollar4` around `H` in a 4D pure-vacuum spacetime (`Ric(g) = 0`) within the
-strictly spacelike boosted regime `0 < r₁ ≤ min r₀ (1 / (2 * C_collar))`
-(`boosted_collar_spacelike_gradNormSq_bounds`) and applies `circle_invariant_weyl_mode_l2_bound`,
-`circle_projection_variable_coeff_commutator_l2`, `coupled_wave_transport_carleman_estimate_3d`,
-`boosted_collar_jet_flatness_along_geodesic`, and
-`carleman_unique_continuation_from_all_order_flatness` on both sides `0 < r_fn < r₁` and
-`-r₁ < r_fn < 0` of `H` to obtain `IsKillingField4 Z g (boostedSubcollar4 U r_fn r₁)`. -/
-lemma exists_killing_radius_of_equivariant_boosted_collar
-    {g : Sym2Field4} {T Z L₀ : VecField4} {ΦT ΦZ : ℝ → Vec4 → Vec4}
-    {Ω H U : Set Vec4} {f_H r_aff r_fn Γ_DL : Vec4 → ℝ} {ι : Vec3 → Vec4}
-    {Ω_rot a₀ r₀ C_collar : ℝ}
-    (hData : RotatingMeanDegenerateHorizonData4 g T ΦT Ω H f_H ι)
-    (hOpen : IsOpen U) (hU_Ω : U ⊆ Ω) (hH_U : H ⊆ U)
-    (hΩ_ne : Ω_rot ≠ 0) (ha₀ : 0 < a₀) (hr₀ : 0 < r₀) (hCc : 0 < C_collar)
-    (hΦT_U : ∀ s : ℝ, MapsTo (ΦT s) U U)
-    (hZ_sm : ContDiffOn ℝ (⊤ : ℕ∞) Z U)
-    (hL₀_sm : ContDiffOn ℝ (⊤ : ℕ∞) L₀ U)
-    (hra_sm : ContDiffOn ℝ (⊤ : ℕ∞) r_aff U)
-    (hrf_sm : ContDiffOn ℝ (⊤ : ℕ∞) r_fn U)
-    (hΓ_sm : ContDiffOn ℝ (⊤ : ℕ∞) Γ_DL U)
-    (hH_rf : H = {x ∈ U | r_fn x = 0})
-    (hH_ra : H = {x ∈ U | r_aff x = 0})
-    (hrf_lt : ∀ x ∈ U, |r_fn x| < r₀)
-    (hrf_reg : ∀ x ∈ H, ∃ μ : Fin 4, pderiv4 μ r_fn x ≠ 0)
-    (hrf_null : ∀ x ∈ H, gradNormSq4 g r_fn x = 0)
-    (hΓ_bds : ∀ x ∈ U, a₀ ^ 2 ≤ Γ_DL x ∧ Γ_DL x ≤ 2 * a₀ ^ 2)
-    (hrf_def : ∀ x ∈ U, r_fn x = r_aff x / Γ_DL x)
-    (hra_ΦT : ∀ s : ℝ, ∀ x ∈ U, r_aff (ΦT s x) = r_aff x)
-    (hra_ΦZ : ∀ θ : ℝ, ∀ x ∈ U, r_aff (ΦZ θ x) = r_aff x)
-    (hΓ_ΦT : ∀ s : ℝ, ∀ x ∈ U, Γ_DL (ΦT s x) = Γ_DL x)
-    (hΓ_ΦZ : ∀ θ : ℝ, ∀ x ∈ U, Γ_DL (ΦZ θ x) = Γ_DL x)
-    (hT_Γ : ∀ x ∈ U, ∑ μ : Fin 4, T x μ * pderiv4 μ Γ_DL x = 0)
-    (hZ_Γ : ∀ x ∈ U, ∑ μ : Fin 4, Z x μ * pderiv4 μ Γ_DL x = 0)
-    (hL₀_Γ : ∀ x ∈ U, ∑ μ : Fin 4, L₀ x μ * pderiv4 μ Γ_DL x = 0)
-    (hboost_norm : ∀ x ∈ U, |Γ_DL x * gradNormSq4 g r_fn x - (r_fn x) ^ 2| ≤ C_collar * |r_fn x| ^ 3)
-    (hΦZ_sm : ContDiffOn ℝ (⊤ : ℕ∞) (Function.uncurry ΦZ) ((Set.univ : Set ℝ) ×ˢ U))
-    (hΦZ_U : ∀ θ : ℝ, MapsTo (ΦZ θ) U U)
-    (hΦZ_H : ∀ θ : ℝ, MapsTo (ΦZ θ) H H)
-    (hΦZ_zero : ∀ x ∈ U, ΦZ 0 x = x)
-    (hΦZ_add : ∀ θ₁ θ₂ : ℝ, ∀ x ∈ U, ΦZ (θ₁ + θ₂) x = ΦZ θ₁ (ΦZ θ₂ x))
-    (hΦZ_per : ∀ x ∈ U, ΦZ (2 * Real.pi) x = x)
-    (hΦZ_eff : ∀ θ ∈ Ioo (0 : ℝ) (2 * Real.pi), ∃ x ∈ H, ΦZ θ x ≠ x)
-    (hΦZ_gen : ∀ x ∈ U, ∀ σ : Fin 4, HasDerivAt (fun θ => ΦZ θ x σ) (Z x σ) 0)
-    (hTZ : ∀ x ∈ U, lieBracket4 T Z x = 0)
-    (hFlows : ∀ s θ : ℝ, ∀ x ∈ U, ΦT s (ΦZ θ x) = ΦZ θ (ΦT s x))
-    (hL₀_cal : ∀ x ∈ U, ∑ μ : Fin 4, L₀ x μ * pderiv4 μ r_aff x = 1)
-    (hKL₀ : ∀ x ∈ H, bilinForm4 (g x) (T x - Ω_rot • Z x) (L₀ x) = 1)
-    (hL₀_null : ∀ x ∈ U, quadForm4 (g x) (L₀ x) = 0)
-    (hL₀_geod : ∀ x ∈ U, covDerivVec4 g L₀ L₀ x = 0)
-    (hL₀Z : ∀ x ∈ U, lieBracket4 L₀ Z x = 0)
-    (hL₀T : ∀ x ∈ U, lieBracket4 L₀ T x = 0)
-    (hL₀_gauge : ∀ x ∈ U, ∀ ν : Fin 4, ∑ μ : Fin 4, L₀ x μ * lieDerivMetric4 Z g x μ ν = 0)
-    (hK_ne : ∀ x ∈ H, (T x - Ω_rot • Z x) ≠ 0)
-    (hK_null : ∀ x ∈ H, quadForm4 (g x) (T x - Ω_rot • Z x) = 0)
-    (hK_norm : ∀ x ∈ H, ∃ α : ℝ, α ≠ 0 ∧
-      ∀ ν : Fin 4, (∑ μ : Fin 4, g x μ ν * (T x - Ω_rot • Z x) μ) = α * pderiv4 ν r_fn x)
-    (hK_geod : ∀ x ∈ H,
-      covDerivVec4 g (fun z => T z - Ω_rot • Z z) (fun z => T z - Ω_rot • Z z) x = 0)
-    (hjets : ∀ m : ℕ, ∀ x ∈ H, ∀ μ ν : Fin 4,
-      iterLieScalar4 m L₀ (fun z => lieDerivMetric4 Z g z μ ν) x = 0) :
-    ∃ r₁ : ℝ,
-      0 < r₁ ∧
-      r₁ ≤ min r₀ (1 / (2 * C_collar)) ∧
-      IsKillingField4 Z g (boostedSubcollar4 U r_fn r₁) := by
-  sorry
-
-/-- **4D Vacuum Bianchi Wave–Transport Subcollar Killing Theorem (`0 sorry` assembly over
-`r_fn_flow_invariant_of_boosted_collar`, `subcollar_open_and_equivariant_of_boosted_collar`, and
-`exists_killing_radius_of_equivariant_boosted_collar`)**:
-Produces an open `(ΦT, ΦZ)`-invariant sub-collar `U' = boostedSubcollar4 U r_fn r₁ ⊆ U` around `H`
-on which `ℒ_Z g = 0`. -/
-theorem exists_killing_subcollar_of_equivariant_boosted_collar
-    {g : Sym2Field4} {T Z L₀ : VecField4} {ΦT ΦZ : ℝ → Vec4 → Vec4}
-    {Ω H U : Set Vec4} {f_H r_aff r_fn Γ_DL : Vec4 → ℝ} {ι : Vec3 → Vec4}
-    {Ω_rot a₀ r₀ C_collar : ℝ}
-    (hData : RotatingMeanDegenerateHorizonData4 g T ΦT Ω H f_H ι)
-    (hOpen : IsOpen U) (hU_Ω : U ⊆ Ω) (hH_U : H ⊆ U)
-    (hΩ_ne : Ω_rot ≠ 0) (ha₀ : 0 < a₀) (hr₀ : 0 < r₀) (hCc : 0 < C_collar)
-    (hΦT_U : ∀ s : ℝ, MapsTo (ΦT s) U U)
-    (hZ_sm : ContDiffOn ℝ (⊤ : ℕ∞) Z U)
-    (hL₀_sm : ContDiffOn ℝ (⊤ : ℕ∞) L₀ U)
-    (hra_sm : ContDiffOn ℝ (⊤ : ℕ∞) r_aff U)
-    (hrf_sm : ContDiffOn ℝ (⊤ : ℕ∞) r_fn U)
-    (hΓ_sm : ContDiffOn ℝ (⊤ : ℕ∞) Γ_DL U)
-    (hH_rf : H = {x ∈ U | r_fn x = 0})
-    (hH_ra : H = {x ∈ U | r_aff x = 0})
-    (hrf_lt : ∀ x ∈ U, |r_fn x| < r₀)
-    (hrf_reg : ∀ x ∈ H, ∃ μ : Fin 4, pderiv4 μ r_fn x ≠ 0)
-    (hrf_null : ∀ x ∈ H, gradNormSq4 g r_fn x = 0)
-    (hΓ_bds : ∀ x ∈ U, a₀ ^ 2 ≤ Γ_DL x ∧ Γ_DL x ≤ 2 * a₀ ^ 2)
-    (hrf_def : ∀ x ∈ U, r_fn x = r_aff x / Γ_DL x)
-    (hra_ΦT : ∀ s : ℝ, ∀ x ∈ U, r_aff (ΦT s x) = r_aff x)
-    (hra_ΦZ : ∀ θ : ℝ, ∀ x ∈ U, r_aff (ΦZ θ x) = r_aff x)
-    (hΓ_ΦT : ∀ s : ℝ, ∀ x ∈ U, Γ_DL (ΦT s x) = Γ_DL x)
-    (hΓ_ΦZ : ∀ θ : ℝ, ∀ x ∈ U, Γ_DL (ΦZ θ x) = Γ_DL x)
-    (hT_Γ : ∀ x ∈ U, ∑ μ : Fin 4, T x μ * pderiv4 μ Γ_DL x = 0)
-    (hZ_Γ : ∀ x ∈ U, ∑ μ : Fin 4, Z x μ * pderiv4 μ Γ_DL x = 0)
-    (hL₀_Γ : ∀ x ∈ U, ∑ μ : Fin 4, L₀ x μ * pderiv4 μ Γ_DL x = 0)
-    (hboost_norm : ∀ x ∈ U, |Γ_DL x * gradNormSq4 g r_fn x - (r_fn x) ^ 2| ≤ C_collar * |r_fn x| ^ 3)
-    (hΦZ_sm : ContDiffOn ℝ (⊤ : ℕ∞) (Function.uncurry ΦZ) ((Set.univ : Set ℝ) ×ˢ U))
-    (hΦZ_U : ∀ θ : ℝ, MapsTo (ΦZ θ) U U)
-    (hΦZ_H : ∀ θ : ℝ, MapsTo (ΦZ θ) H H)
-    (hΦZ_zero : ∀ x ∈ U, ΦZ 0 x = x)
-    (hΦZ_add : ∀ θ₁ θ₂ : ℝ, ∀ x ∈ U, ΦZ (θ₁ + θ₂) x = ΦZ θ₁ (ΦZ θ₂ x))
-    (hΦZ_per : ∀ x ∈ U, ΦZ (2 * Real.pi) x = x)
-    (hΦZ_eff : ∀ θ ∈ Ioo (0 : ℝ) (2 * Real.pi), ∃ x ∈ H, ΦZ θ x ≠ x)
-    (hΦZ_gen : ∀ x ∈ U, ∀ σ : Fin 4, HasDerivAt (fun θ => ΦZ θ x σ) (Z x σ) 0)
-    (hTZ : ∀ x ∈ U, lieBracket4 T Z x = 0)
-    (hFlows : ∀ s θ : ℝ, ∀ x ∈ U, ΦT s (ΦZ θ x) = ΦZ θ (ΦT s x))
-    (hL₀_cal : ∀ x ∈ U, ∑ μ : Fin 4, L₀ x μ * pderiv4 μ r_aff x = 1)
-    (hKL₀ : ∀ x ∈ H, bilinForm4 (g x) (T x - Ω_rot • Z x) (L₀ x) = 1)
-    (hL₀_null : ∀ x ∈ U, quadForm4 (g x) (L₀ x) = 0)
-    (hL₀_geod : ∀ x ∈ U, covDerivVec4 g L₀ L₀ x = 0)
-    (hL₀Z : ∀ x ∈ U, lieBracket4 L₀ Z x = 0)
-    (hL₀T : ∀ x ∈ U, lieBracket4 L₀ T x = 0)
-    (hL₀_gauge : ∀ x ∈ U, ∀ ν : Fin 4, ∑ μ : Fin 4, L₀ x μ * lieDerivMetric4 Z g x μ ν = 0)
-    (hK_ne : ∀ x ∈ H, (T x - Ω_rot • Z x) ≠ 0)
-    (hK_null : ∀ x ∈ H, quadForm4 (g x) (T x - Ω_rot • Z x) = 0)
-    (hK_norm : ∀ x ∈ H, ∃ α : ℝ, α ≠ 0 ∧
-      ∀ ν : Fin 4, (∑ μ : Fin 4, g x μ ν * (T x - Ω_rot • Z x) μ) = α * pderiv4 ν r_fn x)
-    (hK_geod : ∀ x ∈ H,
-      covDerivVec4 g (fun z => T z - Ω_rot • Z z) (fun z => T z - Ω_rot • Z z) x = 0)
-    (hjets : ∀ m : ℕ, ∀ x ∈ H, ∀ μ ν : Fin 4,
-      iterLieScalar4 m L₀ (fun z => lieDerivMetric4 Z g z μ ν) x = 0) :
-    ∃ U' : Set Vec4,
-      IsOpen U' ∧ U' ⊆ U ∧ H ⊆ U' ∧
-      (∀ s : ℝ, MapsTo (ΦT s) U' U') ∧
-      (∀ θ : ℝ, MapsTo (ΦZ θ) U' U') ∧
-      IsKillingField4 Z g U' := by
-  rcases exists_killing_radius_of_equivariant_boosted_collar hData
-    hOpen hU_Ω hH_U hΩ_ne ha₀ hr₀ hCc hΦT_U
-    hZ_sm hL₀_sm hra_sm hrf_sm hΓ_sm
-    hH_rf hH_ra hrf_lt hrf_reg hrf_null
-    hΓ_bds hrf_def hra_ΦT hra_ΦZ hΓ_ΦT hΓ_ΦZ hT_Γ hZ_Γ hL₀_Γ hboost_norm
-    hΦZ_sm hΦZ_U hΦZ_H hΦZ_zero hΦZ_add hΦZ_per hΦZ_eff hΦZ_gen hTZ hFlows
-    hL₀_cal hKL₀ hL₀_null hL₀_geod hL₀Z hL₀T hL₀_gauge
-    hK_ne hK_null hK_norm hK_geod hjets with
-    ⟨r₁, hr₁_pos, _, hKillZ⟩
-  have hrf_inv := r_fn_flow_invariant_of_boosted_collar
-    hΦT_U hΦZ_U hrf_def hra_ΦT hra_ΦZ hΓ_ΦT hΓ_ΦZ
-  have hSub := subcollar_open_and_equivariant_of_boosted_collar
-    hOpen hr₁_pos hrf_sm.continuousOn hH_rf hΦT_U hΦZ_U hrf_inv.1 hrf_inv.2
-  exact ⟨boostedSubcollar4 U r_fn r₁, hSub.1, hSub.2.1, hSub.2.2.1, hSub.2.2.2.1, hSub.2.2.2.2,
-    hKillZ⟩
-
-/-- **Step 4 Theorem (Unique Continuation from Formal `∞`-Jet Axisymmetry to Genuine `C^∞` Collar
-Isometry — `0 sorry` assembly over `exists_killing_subcollar_of_equivariant_boosted_collar` and
-`periodicFlow_and_degenerateHorizon_of_subcollar_killing`)**:
-Given full smooth 4D pure-vacuum rotating mean-degenerate horizon data
-`RotatingMeanDegenerateHorizonData4 g T ΦT Ω H f_H ι` together with a calibrated two-sided
-equivariant boosted Gaussian null collar around `H` (`EquivariantBoostedCollar4 g T ΦT Ω H`),
-there exist a `T`-invariant open collar neighborhood `U' ⊆ Ω` containing `H`, a smooth vector field
-`Z` with effective `2π`-periodic `S¹` Killing flow `ΦZ` on `U'` commuting with `(T, ΦT)`, and a
-nonzero angular velocity `Ω_rot ≠ 0` such that `K := fun x => T x - Ω_rot • Z x` makes `H` a
-degenerate (`κ = 0`) Killing horizon on `U'` with affinely geodesic null generators. -/
-theorem collar_killing_extension_of_equivariant_boosted_collar
-    {g : Sym2Field4} {T : VecField4} {ΦT : ℝ → Vec4 → Vec4}
-    {Ω H : Set Vec4} {f_H : Vec4 → ℝ} {ι : Vec3 → Vec4}
-    (hData : RotatingMeanDegenerateHorizonData4 g T ΦT Ω H f_H ι)
-    (hCollar : EquivariantBoostedCollar4 g T ΦT Ω H) :
-    ∃ (U' : Set Vec4) (Z : VecField4) (ΦZ : ℝ → Vec4 → Vec4) (Ω_rot : ℝ),
-      U' ⊆ Ω ∧
-      Ω_rot ≠ 0 ∧
-      IsEffectivePeriodicKillingFlow4 g T ΦT Z ΦZ U' H ∧
-      IsDegenerateKillingHorizon4 g (fun x => T x - Ω_rot • Z x) U' H := by
-  rcases hCollar.exists_collar with
-    ⟨U, Z, L₀, ΦZ, r_aff, r_fn, Γ_DL, Ω_rot, a₀, r₀, C_collar,
-     hOpen, hU_Ω, hH_U, hΩ_ne, ha₀, hr₀, hCc, hΦT_U,
-     hZ_sm, hL₀_sm, hra_sm, hrf_sm, hΓ_sm,
-     hH_rf, hH_ra, hrf_lt, hrf_reg, hrf_null,
-     hΓ_bds, hrf_def, hra_ΦT, hra_ΦZ, hΓ_ΦT, hΓ_ΦZ, hT_Γ, hZ_Γ, hL₀_Γ, hboost_norm,
-     hΦZ_sm, hΦZ_U, hΦZ_H, hΦZ_zero, hΦZ_add, hΦZ_per, hΦZ_eff, hΦZ_gen, hTZ, hFlows,
-     hL₀_cal, hKL₀, hL₀_null, hL₀_geod, hL₀Z, hL₀T, hL₀_gauge,
-     hK_ne, hK_null, hK_norm, hK_geod, hjets⟩
-  rcases exists_killing_subcollar_of_equivariant_boosted_collar hData
-    hOpen hU_Ω hH_U hΩ_ne ha₀ hr₀ hCc hΦT_U
-    hZ_sm hL₀_sm hra_sm hrf_sm hΓ_sm
-    hH_rf hH_ra hrf_lt hrf_reg hrf_null
-    hΓ_bds hrf_def hra_ΦT hra_ΦZ hΓ_ΦT hΓ_ΦZ hT_Γ hZ_Γ hL₀_Γ hboost_norm
-    hΦZ_sm hΦZ_U hΦZ_H hΦZ_zero hΦZ_add hΦZ_per hΦZ_eff hΦZ_gen hTZ hFlows
-    hL₀_cal hKL₀ hL₀_null hL₀_geod hL₀Z hL₀T hL₀_gauge
-    hK_ne hK_null hK_norm hK_geod hjets with
-    ⟨U', hOpen', hU'_U, hH_U', hΦT_U', hΦZ_U', hKillZ⟩
-  have hAsm := periodicFlow_and_degenerateHorizon_of_subcollar_killing hData
-    hOpen' hU'_U hU_Ω hH_U' hΦT_U' hΦZ_U' hZ_sm hrf_sm hH_rf hrf_reg hrf_null
-    hΦZ_sm hΦZ_H hΦZ_zero hΦZ_add hΦZ_per hΦZ_eff hΦZ_gen hTZ hFlows
-    hK_ne hK_null hK_norm hK_geod hKillZ
-  exact ⟨U', Z, ΦZ, Ω_rot, Subset.trans hU'_U hU_Ω, hΩ_ne, hAsm.1, hAsm.2⟩
 
 end TruthMines.RotatingDegenerateHawkingRigidity

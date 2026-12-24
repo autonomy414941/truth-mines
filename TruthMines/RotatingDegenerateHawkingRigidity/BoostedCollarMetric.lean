@@ -6,8 +6,7 @@ public import TruthMines.RotatingDegenerateHawkingRigidity.BoostedCollarFrame
 # Step 4C: Stationary Gaussian Null Collar Handoff, Two-Sided MVT Quotients, Corotating GNC Inverse Metric Factorization, and Global `C¹(ℝ × ℝ)` Sphere Profile Lifting
 
 Establishes:
-1. `StationaryGaussianNullCollar4` and its forgetful projection `toEquivariantBoostedCollar4`,
-   together with NHEK horizon regular-frame nonsingularity
+1. `StationaryGaussianNullCollar4` together with NHEK horizon regular-frame nonsingularity
    `collarRegFrameMat4_det_ne_zero_of_nhek_horizon`.
 2. Two-sided 1D mean-value quotient bounds (`mvt_abs_le_pow_succ`, `mvt_abs_le_mul_abs`,
    `mvt_abs_le_half_mul_sq`, `mvt_deriv_div_le`) across `r = 0`.
@@ -32,9 +31,9 @@ namespace TruthMines.RotatingDegenerateHawkingRigidity
 /-! ### Section C2: Stationary Gaussian Null Collar Handoff, Hadamard Quotients, and GNC Inverse Metric Factorization (`0 sorry`) -/
 
 /-- Calibrated two-sided stationary Gaussian null collar around a rotating mean-degenerate 4D
-pure-vacuum horizon `H ⊆ Ω`, extending `EquivariantBoostedCollar4` with the stationary Gaussian
-null geodesic map `Ψ₀ : ℝ → Vec3 → Vec4` on `Ioo (-r₀) r₀ ×ˢ O_S2`, the NHEK cross-section
-calibration on `Ψ₀ 0`, and the stationary Ionescu–Klainerman auxiliary `2`-form `A_aux`. -/
+pure-vacuum horizon `H ⊆ Ω`, equipped with the stationary Gaussian null geodesic map
+`Ψ₀ : ℝ → Vec3 → Vec4` on `Ioo (-r₀) r₀ ×ˢ O_S2`, the NHEK cross-section calibration on `Ψ₀ 0`,
+and the stationary Ionescu–Klainerman auxiliary `2`-form `A_aux`. -/
 structure StationaryGaussianNullCollar4
     (g : Sym2Field4) (T : VecField4) (ΦT : ℝ → Vec4 → Vec4)
     (Ω H : Set Vec4) : Prop where
@@ -136,28 +135,8 @@ structure StationaryGaussianNullCollar4
           (∑ μ : Fin 4, covDerivVec10_4 g L₀ z τ μ * lieDerivMetric4 Z g z ν μ) -
           (∑ μ : Fin 4, covDerivVec10_4 g L₀ z ν μ * lieDerivMetric4 Z g z τ μ))
 
-/-- Forgetful projection from `StationaryGaussianNullCollar4` to `EquivariantBoostedCollar4`
-(`0 sorry`). -/
-theorem StationaryGaussianNullCollar4.toEquivariantBoostedCollar4
-    {g : Sym2Field4} {T : VecField4} {ΦT : ℝ → Vec4 → Vec4} {Ω H : Set Vec4}
-    (hGnc : StationaryGaussianNullCollar4 g T ΦT Ω H) :
-    EquivariantBoostedCollar4 g T ΦT Ω H := by
-  rcases hGnc.exists_gnc_collar with
-    ⟨U, Z, L₀, ΦZ, r_aff, r_fn, Γ_DL, _A_aux, _Ψ₀, _O_S2, Ω_rot, a₀, r₀, C_collar,
-     h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18,
-     h19, h20, h21, h22, h23, h24, h25, h26, h27, h28,
-     h29, h30, h31, h32, h33, h34, h35, h36, h37, h38,
-     h39, h40, h41, h42, h43, h44, h45,
-     h46, h47, h48, h49, h50, _rest⟩
-  exact ⟨⟨U, Z, L₀, ΦZ, r_aff, r_fn, Γ_DL, Ω_rot, a₀, r₀, C_collar,
-    h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18,
-    h19, h20, h21, h22, h23, h24, h25, h26, h27, h28,
-    h29, h30, h31, h32, h33, h34, h35, h36, h37, h38,
-    h39, h40, h41, h42, h43, h44, h45,
-    h46, h47, h48, h49, h50⟩⟩
-
 /-- Horizon nonsingularity `(collarRegFrameMat4 T Z L₀ Ω_rot Ψ₀ 0 q).det ≠ 0` deduced from the
-NHEK horizon cross-section calibration and horizon normal property (`0 sorry`). -/
+NHEK horizon cross-section calibration and horizon normal property. -/
 lemma collarRegFrameMat4_det_ne_zero_of_nhek_horizon
     {U H : Set Vec4} (hOpenU : IsOpen U)
     {g : Sym2Field4} {T Z L₀ : VecField4} {r_fn : Vec4 → ℝ}

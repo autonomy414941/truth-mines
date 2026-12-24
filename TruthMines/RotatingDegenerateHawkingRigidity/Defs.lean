@@ -32,10 +32,12 @@ rotating mean-degenerate (`⟨κ⟩ = 0`) horizon component in 4D pure-vacuum ge
   real analyticity, **no** bifurcation sphere, **no** small-spin or near-Kerr closeness, and **no**
   non-trapping hypothesis, following P. T. Chruściel (`arXiv:2305.07329`, §3, eq. (3.7) and
   Proposition 3.1) and S. Hollands and A. Ishibashi (*Commun. Math. Phys.* **291** (2009),
-  443–471, `arXiv:0809.2659`, §2).
-* Asymptotically flat stationary exterior end predicate (`HasAsymptoticallyFlatStationaryEnd4`) and
-  the explicit pole-free 4D Kerr–Schild extremal Kerr spacetime (`kerrSchildExtremalKerrMetric4`,
-  `M = a > 0`) serving as the global non-vacuity and model-fidelity witness.
+  443–471, `arXiv:0809.2659`, §2). Because any smooth tubular collar `ℝ × S² × (-ε, ε)` around a
+  single connected horizon component `H ≅ ℝ × S²` embeds smoothly as an open subset `Ω ⊆ ℝ⁴`
+  (embedding `S² × (-ε, ε)` as an open spherical shell in `ℝ³ \ {0}`), formulating the local collar
+  rigidity theorem on an open domain `Ω ⊆ ℝ⁴` captures full `4`-manifold generality.
+* Explicit pole-free 4D Kerr–Schild extremal Kerr spacetime (`kerrSchildExtremalKerrMetric4`,
+  `M = a > 0`) serving as the global entry and exit non-vacuity and model-fidelity witness.
 -/
 
 @[expose] public section
@@ -439,22 +441,6 @@ structure RotatingMeanDegenerateHorizonData4
 /-- Standard Minkowski metric `η = diag(-1, 1, 1, 1)` on `ℝ⁴`. -/
 def minkowskiMat4 : Matrix (Fin 4) (Fin 4) ℝ :=
   Matrix.diagonal ![-1, 1, 1, 1]
-
-/-- Spatial Euclidean radius `|x⃗| = √(x₁² + x₂² + x₃²)` of `x = (x₀, x₁, x₂, x₃) ∈ ℝ⁴`. -/
-def spatialRadius4 (x : Vec4) : ℝ :=
-  Real.sqrt ((x 1) ^ 2 + (x 2) ^ 2 + (x 3) ^ 2)
-
-/-- Asymptotically flat exterior end in `(Ω, g, T)` where `T = ∂₀` is timelike and
-`|g_{μν}(x) - η_{μν}| ≤ C / |x⃗|` on `{x ∈ ℝ⁴ | R₀ < |x⃗|} ⊆ Ω`. -/
-structure HasAsymptoticallyFlatStationaryEnd4
-    (g : Sym2Field4) (T : VecField4) (Ω : Set Vec4) : Prop where
-  exists_end :
-    ∃ R₀ C : ℝ, 0 < R₀ ∧ 0 < C ∧
-      {x : Vec4 | R₀ < spatialRadius4 x} ⊆ Ω ∧
-      (∀ x : Vec4, R₀ < spatialRadius4 x → T x = basisVec4 0) ∧
-      (∀ x : Vec4, R₀ < spatialRadius4 x → killingNorm4 T g x < 0) ∧
-      (∀ x : Vec4, R₀ < spatialRadius4 x → ∀ μ ν : Fin 4,
-        |g x μ ν - minkowskiMat4 μ ν| ≤ C / spatialRadius4 x)
 
 /-! ### 4. Explicit global pole-free 4D Kerr–Schild extremal Kerr witness (`M = a > 0`) -/
 
