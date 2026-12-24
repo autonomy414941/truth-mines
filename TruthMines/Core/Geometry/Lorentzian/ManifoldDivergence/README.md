@@ -83,7 +83,8 @@ parallel metric proxies or re-implemented partitions of unity:
   `HasNonNullBoundary`, `IsRiemannian`, induced `boundaryGram` and
   `boundaryVolumeDensity`, `outwardUnitNormal`, `boundarySign` (`g(ν, ν) ∈ {±1}`,
   equal to `1` via `boundarySign_eq_one_of_isRiemannian`), boundary transition
-  invariance, and `boundary_flux_chart_identity`.
+  invariance, the full transverse coordinate law
+  `chartCoordEquiv_normal_transform`, and `boundary_flux_chart_identity`.
 * [Measures.lean](Measures.lean): intrinsic
   `metricVolumeMeasure` and `boundaryMeasure` assembled via
   `SmoothPartitionOfUnity` (with partition-independence theorems
@@ -92,22 +93,55 @@ parallel metric proxies or re-implemented partitions of unity:
   `boundaryMeasure_integral_eq_sum_chartIntegral_on_boundary`, and
   chart-independent `metricDivergence` agreeing with `chartDivergence` in every
   maximal-atlas chart (`metricDivergence_eq_chartDivergence`).
+* [BoundaryFluxDensity.lean](BoundaryFluxDensity.lean): the actual directed
+  outward density `chartBoundaryFluxDensity`, its boundary Jacobian
+  transformation, its tangential kernel, genuinely integrable partition
+  summands, and the boundary-local integral `boundaryFluxIntegral` assembled
+  from `boundaryFluxIntegralFrom` without using the volume divergence.
 * [GlobalTheorem.lean](GlobalTheorem.lean): single-chart and
   global divergence theorems (`chart_divergence_integral_eq_zero_boundaryless`,
   `boundaryless_divergence_eq_zero`,
+  `chart_divergence_integral_eq_boundary_density`, `global_divergence_theorem_density`,
+  `boundaryFluxIntegral_eq_of_partition`, `boundaryFluxIntegral_eq_nonNull`,
   `chart_divergence_integral_eq_boundary_flux`, `global_divergence_theorem`,
   `riemannian_divergence_theorem`, `lorentzian_divergence_theorem`,
   `global_divergence_eq_zero_of_boundary_empty`),
   `metricVolumeMeasure_boundary_eq_zero`, the Levi-Civita bridge
   (`NullOptics.expansion`, `ConnectionCoefficients.differentiate_coefficients`, `metricDivergence_eq_covDivergence`,
+  `global_divergence_theorem_density_of_leviCivita`,
   `global_divergence_theorem_of_leviCivita`,
   `boundaryless_divergence_eq_zero_of_leviCivita`), and non-vacuity witnesses on
   `Set.Icc (0 : ℝ) 1` (`riemannian_divergence_witness_Icc` with `g = dx²`,
   `boundarySign = 1`, integral `= 1`, and `lorentzian_divergence_witness_Icc`
   with `g = -dt²`, `boundarySign = -1`, integral `= 1`).
+* [NullBoundaryWitness.lean](NullBoundaryWitness.lean): constructs an actual
+  flat Lorentzian two-dimensional half-space with metric `du dv + dv du`.
+  At its boundary the induced Gram determinant vanishes, yet the smooth
+  transverse coordinate field has directed outward flux density `-1`
+  (`null_boundary_flux_witness_halfSpace`). This is a local model witness,
+  not a compact-manifold example.
 
 ## Headline theorems
 
+* `global_divergence_theorem_density`: on every compact Hausdorff smooth
+  manifold with boundary (`𝓡∂ (m + 1)`), every smooth pseudo-Riemannian metric
+  `g` and `C¹` tangent field `X` satisfy
+  $$\int_M \operatorname{div}_g(X)\, dV_g = \int_{\partial M} \mathcal{F}_g(X).$$
+  The signed density `𝓕_g(X)` is defined in actual half-space charts by
+  `-X⁰ √|det g|`, using the full ambient metric determinant. Boundary
+  transitions have positive transverse derivative and their boundary
+  Jacobian transforms this density with its absolute determinant. The
+  integral is assembled directly from these chart densities, and
+  `boundaryFluxIntegral_eq_of_partition` proves that any subordinate finite
+  smooth partition yields the same integral for `C¹` fields. Every such
+  summand is genuinely integrable (`boundaryFluxIntegralFrom_integrable_summands`),
+  and changing a field only away from the boundary does not change its flux
+  (`boundaryFluxIntegral_congr_on_boundary`).
+  `global_divergence_theorem_density_of_leviCivita` gives the actual
+  covariant-divergence version. No induced boundary determinant or unit
+  normal occurs in these theorems, so null and mixed-signature boundaries
+  are included. `boundaryFluxIntegral_eq_nonNull` recovers the original
+  unit-normal formula exactly.
 * `global_divergence_theorem`: on a compact Hausdorff smooth manifold with
   boundary (`𝓡∂ (m + 1)`) equipped with a smooth pseudo-Riemannian metric `g`
   satisfying `HasNonNullBoundary g` and a `C¹` tangent field `X`,
@@ -141,8 +175,9 @@ parallel metric proxies or re-implemented partitions of unity:
   spacetime, expressing `∇ₐ vᵃ = |g|⁻¹/² ∂ₐ(|g|¹/² vᵃ)` and relating the
   volume integral to the boundary flux with induced density and unit normal).
 * E. Poisson, *A Relativist's Toolkit: The Mathematics of Black-Hole Mechanics*
-  (Cambridge University Press, 2004), Section 3.3 (Gauss–Stokes theorem with
-  sign factor `ε = g(ν, ν) ∈ {±1}` for non-null hypersurfaces).
+  (Cambridge University Press, 2004), [§3.2 Eq. (3.15) and §3.3 Eq. (3.22)](https://strangebeautiful.com/other-texts/poisson-rel-toolkit.pdf#page=85)
+  (directed surface element and Gauss theorem, including null hypersurfaces;
+  the unit-normal sign-factor expression is its non-null specialization).
 
 `HasNonNullBoundary g` states that the induced boundary Gram matrix `g∂` is
 nondegenerate at every boundary point (equivalently `(g⁻¹)₀₀ ≠ 0` in half-space
@@ -165,14 +200,15 @@ matrix:
 * Manifolds are compact Hausdorff `C∞` manifolds modeled on
   `EuclideanHalfSpace (m + 1)` (with boundary) or `EuclideanSpace ℝ (Fin n)`
   (boundaryless), and vector fields are `C¹`.
-* The boundary-flux theorems assume `HasNonNullBoundary g` so the induced
-  boundary volume density and unit outward normal are well defined; null
-  boundaries and manifolds with corners of codimension `≥ 2` are out of scope.
+* The directed-density theorem requires no `HasNonNullBoundary` hypothesis.
+  The induced boundary metric may be degenerate, including at every
+  boundary point. Only the older unit-normal specialization assumes
+  `HasNonNullBoundary g`. Manifolds with corners of codimension `≥ 2` and
+  nonsmooth boundaries are out of scope.
 * `AtlasConnection.existsCompatibleTorsionFree` (`MetricConnection.lean`)
   currently proves existence of a compatible torsion-free connection for
   boundaryless models `𝓘(ℝ, E)`, so `metricDivergence_eq_covDivergence` and
   `global_divergence_theorem_of_leviCivita` quantify over any compatible
   torsion-free `CovariantDerivative`.
-* All six Lean modules build with zero `sorry`, zero `native_decide`, zero
-  warnings, and depend only on standard axioms (`propext`, `Classical.choice`,
-  `Quot.sound`).
+* The mathematical proofs use zero `sorry`, zero `native_decide`, and only
+  standard axioms (`propext`, `Classical.choice`, `Quot.sound`).

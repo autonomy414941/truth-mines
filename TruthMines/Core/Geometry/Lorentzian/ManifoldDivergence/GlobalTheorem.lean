@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.Geometry.Lorentzian.ManifoldDivergence.Measures
+public import TruthMines.Core.Geometry.Lorentzian.ManifoldDivergence.BoundaryFluxDensity
 public import TruthMines.Core.Geometry.Lorentzian.NullOptics.Expansion
 import TruthMines.Core.Geometry.Lorentzian.ConnectionCoefficients
 public import Mathlib.Geometry.Manifold.Instances.Real
@@ -20,7 +20,11 @@ chart-independent divergence `metricDivergence` into the global divergence / Sto
 theorems on compact Hausdorff smooth manifolds with boundary (`𝓡∂ (m + 1)`) and without boundary
 (`𝓘(ℝ, EuclideanSpace ℝ (Fin n))`):
 
-1. `global_divergence_theorem`: for any pseudo-Riemannian metric with non-null boundary,
+1. `global_divergence_theorem_density`: for any pseudo-Riemannian metric, including null and
+   mixed-signature boundaries, `∫ x, metricDivergence g X x ∂(metricVolumeMeasure g) =
+   boundaryFluxIntegral g X`. The actual directed density is integrated over each boundary
+   chart independently of the volume divergence, with arbitrary subordinate finite partitions.
+   `global_divergence_theorem`: for any pseudo-Riemannian metric with non-null boundary,
    `∫ x, metricDivergence g X x ∂(metricVolumeMeasure g) =
     ∫ x, boundarySign g x * g.form x (X x) (outwardUnitNormal g x) ∂(boundaryMeasure g)`.
 2. `riemannian_divergence_theorem`: the positive-definite specialization with `boundarySign = 1`.
@@ -317,23 +321,17 @@ private lemma mem_extend_target_nhdsWithin_halfSpace (e : OpenPartialHomeomorph 
   exact extend_target_mem_nhdsWithin_range e hy
 
 omit [MeasurableSpace M] [BorelSpace M] in
-/-- Single-chart divergence and boundary-flux theorem on a half-space manifold: for a `C¹` vector
-field compactly supported in a single chart `e`, the coordinate divergence integral equals the
-signed outward boundary-flux integral over `boundaryDom e`. -/
-theorem chart_divergence_integral_eq_boundary_flux
-    (g : PseudoRiemannianMetric I∂ M) (hnn : HasNonNullBoundary g)
+/-- Single-chart divergence theorem with the directed boundary density of the
+ambient metric. No condition on the induced boundary metric is needed. -/
+theorem chart_divergence_integral_eq_boundary_density
+    (g : PseudoRiemannianMetric I∂ M)
     {e : OpenPartialHomeomorph M H∂} (he : e ∈ IsManifold.maximalAtlas I∂ ∞ M)
     {X : PseudoRiemannianMetric.TangentField I∂ M}
     (hX : ContMDiff I∂ (𝓡∂ (m + 1)).tangent 1 (T% X))
     (hsupp : HasCompactSupport X) (hsub : tsupport X ⊆ e.source) :
     ∫ y in (e.extend I∂).target,
         chartVolumeDensity g e y * chartDivergence g e X ((e.extend I∂).symm y) ∂volume =
-      ∫ y' in boundaryDom e,
-        boundaryVolumeDensity g e y' *
-          (boundarySign g ((e.extend I∂).symm (halfSpaceEmbedding m y')) *
-            g.form ((e.extend I∂).symm (halfSpaceEmbedding m y'))
-              (X ((e.extend I∂).symm (halfSpaceEmbedding m y')))
-              (outwardUnitNormal g ((e.extend I∂).symm (halfSpaceEmbedding m y')))) ∂volume := by
+      ∫ y' in boundaryDom e, chartBoundaryFluxDensity g e X y' ∂volume := by
   classical
   let F : EucH → EucH := fun y =>
     if y ∈ (e.extend I∂).target then chartVolumeDensity g e y • chartVecCoord e X y else 0
@@ -413,25 +411,41 @@ theorem chart_divergence_integral_eq_boundary_flux
         rw [hev.fderivWithin_eq_of_mem hyh, fderivWithin_const_apply, zero_apply]
       · rw [Set.indicator_of_notMem hyh]
   have hrhs : -∫ y' : EucB, F (halfSpaceEmbedding m y') 0 ∂volume =
+      ∫ y' in boundaryDom e, chartBoundaryFluxDensity g e X y' ∂volume := by
+    rw [← integral_neg, ← integral_indicator (isOpen_boundaryDom e).measurableSet]
+    refine integral_congr_ae (Filter.Eventually.of_forall fun y' => ?_)
+    by_cases hy' : y' ∈ boundaryDom e
+    · rw [Set.indicator_of_mem hy']
+      dsimp only
+      rw [hF_mem _ hy', PiLp.smul_apply, smul_eq_mul, chartBoundaryFluxDensity]
+      ring
+    · rw [Set.indicator_of_notMem hy']
+      dsimp only
+      rw [hF_nmem _ hy', PiLp.zero_apply, neg_zero]
+  rw [← hlhs, hdiv, hrhs]
+
+omit [MeasurableSpace M] [BorelSpace M] in
+/-- Single-chart divergence and boundary-flux theorem on a half-space manifold: for a `C¹` vector
+field compactly supported in a single chart `e`, the coordinate divergence integral equals the
+signed outward boundary-flux integral over `boundaryDom e`. -/
+theorem chart_divergence_integral_eq_boundary_flux
+    (g : PseudoRiemannianMetric I∂ M) (hnn : HasNonNullBoundary g)
+    {e : OpenPartialHomeomorph M H∂} (he : e ∈ IsManifold.maximalAtlas I∂ ∞ M)
+    {X : PseudoRiemannianMetric.TangentField I∂ M}
+    (hX : ContMDiff I∂ (𝓡∂ (m + 1)).tangent 1 (T% X))
+    (hsupp : HasCompactSupport X) (hsub : tsupport X ⊆ e.source) :
+    ∫ y in (e.extend I∂).target,
+        chartVolumeDensity g e y * chartDivergence g e X ((e.extend I∂).symm y) ∂volume =
       ∫ y' in boundaryDom e,
         boundaryVolumeDensity g e y' *
           (boundarySign g ((e.extend I∂).symm (halfSpaceEmbedding m y')) *
             g.form ((e.extend I∂).symm (halfSpaceEmbedding m y'))
               (X ((e.extend I∂).symm (halfSpaceEmbedding m y')))
               (outwardUnitNormal g ((e.extend I∂).symm (halfSpaceEmbedding m y')))) ∂volume := by
-    rw [← integral_neg, ← integral_indicator (isOpen_boundaryDom e).measurableSet]
-    refine integral_congr_ae (Filter.Eventually.of_forall fun y' => ?_)
-    by_cases hy' : y' ∈ boundaryDom e
-    · rw [Set.indicator_of_mem hy']
-      have hbd_id := boundary_flux_chart_identity g hnn he X hy'
-      dsimp only
-      rw [hF_mem _ hy', PiLp.smul_apply, smul_eq_mul,
-        mul_comm (boundaryVolumeDensity g e y'), hbd_id]
-      ring
-    · rw [Set.indicator_of_notMem hy']
-      dsimp only
-      rw [hF_nmem _ hy', PiLp.zero_apply, neg_zero]
-  rw [← hlhs, hdiv, hrhs]
+  rw [chart_divergence_integral_eq_boundary_density g he hX hsupp hsub]
+  refine setIntegral_congr_fun (isOpen_boundaryDom e).measurableSet fun y' hy' => ?_
+  rw [chartBoundaryFluxDensity, ← boundary_flux_chart_identity g hnn he X hy']
+  ring
 
 omit [MeasurableSpace M] [BorelSpace M] in
 private lemma boundaryFlux_continuousOn
@@ -502,6 +516,97 @@ private lemma boundaryFlux_continuousOn
       with q hq
     exact heq_on q hq) (heq_on p ⟨hps, hp⟩)
 
+/-- The divergence theorem holds for the directed boundary integral in any
+subordinate finite smooth partition of unity, without a non-nullness assumption. -/
+theorem integral_metricDivergence_eq_boundaryFluxIntegralFrom [CompactSpace M] [T2Space M]
+    (g : PseudoRiemannianMetric I∂ M)
+    {X : PseudoRiemannianMetric.TangentField I∂ M}
+    (hX : ContMDiff I∂ (𝓡∂ (m + 1)).tangent 1 (T% X))
+    {ι : Type*} {e : ι → OpenPartialHomeomorph M H∂}
+    {ρ : SmoothPartitionOfUnity ι I∂ M univ} {s : Finset ι}
+    (he : ∀ i ∈ s, e i ∈ IsManifold.maximalAtlas I∂ ∞ M)
+    (hsub : ∀ i, tsupport (ρ i) ⊆ (e i).source)
+    (hfin : ∀ x : M, ∑ i ∈ s, ρ i x = 1) :
+    ∫ x, metricDivergence g X x ∂(metricVolumeMeasure g) =
+      boundaryFluxIntegralFrom g X e ρ s := by
+  have hadm : AdmissibleModel I∂ M := admissibleModel_halfSpace
+  have hX_i : ∀ i ∈ s, ContMDiff I∂ (𝓡∂ (m + 1)).tangent 1 (T% (fun q => ρ i q • X q)) := fun i _ =>
+    ((ρ i).contMDiff.of_le (by simp)).smul_section hX
+  rw [integral_metricDivergence_eq_sum_partition hadm g hX ρ s hfin]
+  unfold boundaryFluxIntegralFrom
+  refine Finset.sum_congr rfl fun i hi => ?_
+  have hzero_out : ∀ x, x ∉ tsupport (ρ i) →
+      metricDivergence g (fun q => ρ i q • X q) x = 0 :=
+    fun x hx => metricDivergence_smul_eq_zero_of_notMem_tsupport g (ρ i) X hx
+  have htsupp_div : tsupport (metricDivergence g (fun q => ρ i q • X q)) ⊆ (e i).source :=
+    (closure_minimal (fun x hx => by by_contra hn; exact hx (hzero_out x hn))
+      (isClosed_tsupport (ρ i))).trans (hsub i)
+  rw [metricVolumeMeasure_integral_eq_chartIntegral hadm g (he i hi)
+    (metricDivergence_continuous hadm g (hX_i i hi)) htsupp_div]
+  have hcongr : ∫ y in ((e i).extend I∂).target,
+      chartVolumeDensity g (e i) y *
+        metricDivergence g (fun q => ρ i q • X q) (((e i).extend I∂).symm y) ∂volume =
+      ∫ y in ((e i).extend I∂).target,
+        chartVolumeDensity g (e i) y *
+          chartDivergence g (e i) (fun q => ρ i q • X q) (((e i).extend I∂).symm y) ∂volume := by
+    refine setIntegral_congr_fun (measurableSet_extend_target (e i)) fun y hy => ?_
+    congr 1
+    exact metricDivergence_eq_chartDivergence hadm g (he i hi) (hX_i i hi)
+      (((e i).extend_source (I := I∂)) ▸ ((e i).extend I∂).map_target hy)
+  rw [hcongr]
+  have htsupp_X : tsupport (fun q => ρ i q • X q) ⊆ (e i).source :=
+    (tsupport_smul_subset_left (f := fun q => ρ i q) (g := fun q => X q)).trans (hsub i)
+  rw [chart_divergence_integral_eq_boundary_density g (he i hi) (hX_i i hi)
+    (HasCompactSupport.of_compactSpace _) htsupp_X]
+  exact setIntegral_congr_fun (isOpen_boundaryDom _).measurableSet fun y' _ =>
+    chartBoundaryFluxDensity_smul g (e i) X (ρ i) y'
+
+/-- The global pseudo-Riemannian divergence theorem with actual directed
+boundary density, including null and mixed-signature boundaries. -/
+theorem global_divergence_theorem_density [CompactSpace M] [T2Space M]
+    (g : PseudoRiemannianMetric I∂ M)
+    {X : PseudoRiemannianMetric.TangentField I∂ M}
+    (hX : ContMDiff I∂ (𝓡∂ (m + 1)).tangent 1 (T% X)) :
+    ∫ x, metricDivergence g X x ∂(metricVolumeMeasure g) = boundaryFluxIntegral g X := by
+  let h := exists_finite_chart_partition (I := I∂) (M := M)
+  exact integral_metricDivergence_eq_boundaryFluxIntegralFrom g hX
+    (fun i _ => IsManifold.chart_mem_maximalAtlas i)
+    h.choose_spec.choose_spec.1 h.choose_spec.choose_spec.2
+
+/-- The directed boundary integral of a continuously differentiable field is
+independent of the charts and subordinate finite partition chosen. -/
+theorem boundaryFluxIntegral_eq_of_partition [CompactSpace M] [T2Space M]
+    (g : PseudoRiemannianMetric I∂ M)
+    {X : PseudoRiemannianMetric.TangentField I∂ M}
+    (hX : ContMDiff I∂ (𝓡∂ (m + 1)).tangent 1 (T% X))
+    {ι : Type*} {e : ι → OpenPartialHomeomorph M H∂}
+    {ρ : SmoothPartitionOfUnity ι I∂ M univ} {s : Finset ι}
+    (he : ∀ i ∈ s, e i ∈ IsManifold.maximalAtlas I∂ ∞ M)
+    (hsub : ∀ i, tsupport (ρ i) ⊆ (e i).source)
+    (hfin : ∀ x : M, ∑ i ∈ s, ρ i x = 1) :
+    boundaryFluxIntegral g X = boundaryFluxIntegralFrom g X e ρ s :=
+  (global_divergence_theorem_density g hX).symm.trans
+    (integral_metricDivergence_eq_boundaryFluxIntegralFrom g hX he hsub hfin)
+
+/-- In the non-null case the directed density integral agrees exactly with
+the existing signed unit-normal and induced boundary-measure formula. -/
+theorem boundaryFluxIntegral_eq_nonNull [CompactSpace M] [T2Space M]
+    (g : PseudoRiemannianMetric I∂ M) (hnn : HasNonNullBoundary g)
+    {X : PseudoRiemannianMetric.TangentField I∂ M}
+    (hX : ContMDiff I∂ (𝓡∂ (m + 1)).tangent 1 (T% X)) :
+    boundaryFluxIntegral g X =
+      ∫ x, boundarySign g x * g.form x (X x) (outwardUnitNormal g x) ∂(boundaryMeasure g) := by
+  let h := exists_finite_chart_partition (I := I∂) (M := M)
+  change boundaryFluxIntegralFrom g X (fun i => chartAt H∂ i) h.choose h.choose_spec.choose = _
+  rw [boundaryMeasure_integral_eq_sum_chartIntegral_on_boundary g
+    (fun i _ => IsManifold.chart_mem_maximalAtlas i)
+    h.choose_spec.choose_spec.1 h.choose_spec.choose_spec.2 (boundaryFlux_continuousOn g hnn hX)]
+  unfold boundaryFluxIntegralFrom
+  refine Finset.sum_congr rfl fun i _ => ?_
+  refine setIntegral_congr_fun (isOpen_boundaryDom _).measurableSet fun y' hy' => ?_
+  rw [chartBoundaryFluxDensity, ← boundary_flux_chart_identity g hnn (IsManifold.chart_mem_maximalAtlas i) X hy']
+  ring
+
 /-- **Global pseudo-Riemannian manifold divergence and boundary-flux theorem**: on a compact
 Hausdorff smooth manifold with boundary (`𝓡∂ (m + 1)`) equipped with a pseudo-Riemannian metric
 `g` whose boundary is non-null, the volume integral of `metricDivergence g X` equals the signed
@@ -512,57 +617,33 @@ theorem global_divergence_theorem [CompactSpace M] [T2Space M]
     (hX : ContMDiff I∂ (𝓡∂ (m + 1)).tangent 1 (T% X)) :
     ∫ x, metricDivergence g X x ∂(metricVolumeMeasure g) =
       ∫ x, boundarySign g x * g.form x (X x) (outwardUnitNormal g x) ∂(boundaryMeasure g) := by
-  have hadm : AdmissibleModel I∂ M := admissibleModel_halfSpace
-  obtain ⟨ρ, s, hsub, hfin⟩ := exists_finite_chart_partition (I := I∂) (M := M)
-  have hX_i : ∀ i ∈ s, ContMDiff I∂ (𝓡∂ (m + 1)).tangent 1 (T% (fun q => ρ i q • X q)) := fun i _ =>
-    ((ρ i).contMDiff.of_le (by simp)).smul_section hX
+  exact (global_divergence_theorem_density g hX).trans (boundaryFluxIntegral_eq_nonNull g hnn hX)
+
+/-- A field everywhere tangent to the boundary has zero total divergence,
+including at null boundary points. -/
+theorem global_divergence_eq_zero_of_boundary_tangent [CompactSpace M] [T2Space M]
+    (g : PseudoRiemannianMetric I∂ M)
+    {X : PseudoRiemannianMetric.TangentField I∂ M}
+    (hX : ContMDiff I∂ (𝓡∂ (m + 1)).tangent 1 (T% X))
+    (hT : ∀ p : M, I∂.IsBoundaryPoint p → IsTangentialVector p (X p)) :
+    ∫ x, metricDivergence g X x ∂(metricVolumeMeasure g) = 0 := by
+  rw [global_divergence_theorem_density g hX]
+  let h := exists_finite_chart_partition (I := I∂) (M := M)
+  change boundaryFluxIntegralFrom g X (fun i => chartAt H∂ i) h.choose h.choose_spec.choose = 0
+  unfold boundaryFluxIntegralFrom
+  refine Finset.sum_eq_zero fun i _ => ?_
   calc
-    ∫ x, metricDivergence g X x ∂(metricVolumeMeasure g)
-      = ∑ i ∈ s, ∫ x, metricDivergence g (fun q => ρ i q • X q) x ∂(metricVolumeMeasure g) :=
-        integral_metricDivergence_eq_sum_partition hadm g hX ρ s hfin
-    _ = ∑ i ∈ s, ∫ y' in boundaryDom (chartAt H∂ i),
-          boundaryVolumeDensity g (chartAt H∂ i) y' *
-            (ρ i (((chartAt H∂ i).extend I∂).symm (halfSpaceEmbedding m y')) *
-              (boundarySign g (((chartAt H∂ i).extend I∂).symm (halfSpaceEmbedding m y')) *
-                g.form (((chartAt H∂ i).extend I∂).symm (halfSpaceEmbedding m y'))
-                  (X (((chartAt H∂ i).extend I∂).symm (halfSpaceEmbedding m y')))
-                  (outwardUnitNormal g
-                    (((chartAt H∂ i).extend I∂).symm (halfSpaceEmbedding m y'))))) ∂volume := by
-        refine Finset.sum_congr rfl fun i hi => ?_
-        have hzero_out : ∀ x, x ∉ tsupport (ρ i) →
-            metricDivergence g (fun q => ρ i q • X q) x = 0 :=
-          fun x hx => metricDivergence_smul_eq_zero_of_notMem_tsupport g (ρ i) X hx
-        have htsupp_div : tsupport (metricDivergence g (fun q => ρ i q • X q)) ⊆
-            (chartAt H∂ i).source :=
-          (closure_minimal (fun x hx => by by_contra hn; exact hx (hzero_out x hn))
-            (isClosed_tsupport (ρ i))).trans (hsub i)
-        rw [metricVolumeMeasure_integral_eq_chartIntegral hadm g (IsManifold.chart_mem_maximalAtlas i)
-          (metricDivergence_continuous hadm g (hX_i i hi)) htsupp_div]
-        have hcongr : ∫ y in ((chartAt H∂ i).extend I∂).target,
-            chartVolumeDensity g (chartAt H∂ i) y *
-              metricDivergence g (fun q => ρ i q • X q) (((chartAt H∂ i).extend I∂).symm y)
-              ∂volume =
-            ∫ y in ((chartAt H∂ i).extend I∂).target,
-              chartVolumeDensity g (chartAt H∂ i) y *
-                chartDivergence g (chartAt H∂ i) (fun q => ρ i q • X q)
-                  (((chartAt H∂ i).extend I∂).symm y) ∂volume := by
-          refine setIntegral_congr_fun (measurableSet_extend_target (chartAt H∂ i)) fun y hy => ?_
-          congr 1
-          exact metricDivergence_eq_chartDivergence hadm g (IsManifold.chart_mem_maximalAtlas i)
-            (hX_i i hi)
-            (((chartAt H∂ i).extend_source (I := I∂)) ▸ ((chartAt H∂ i).extend I∂).map_target hy)
-        rw [hcongr]
-        have htsupp_X : tsupport (fun q => ρ i q • X q) ⊆ (chartAt H∂ i).source :=
-          (tsupport_smul_subset_left (f := fun q => ρ i q) (g := fun q => X q)).trans (hsub i)
-        rw [chart_divergence_integral_eq_boundary_flux g hnn (IsManifold.chart_mem_maximalAtlas i)
-          (hX_i i hi) (HasCompactSupport.of_compactSpace _) htsupp_X]
-        refine setIntegral_congr_fun (isOpen_boundaryDom _).measurableSet fun y' _ => ?_
-        rw [map_smul, smul_apply, smul_eq_mul]
-        ring
-    _ = ∫ x, boundarySign g x * g.form x (X x) (outwardUnitNormal g x) ∂(boundaryMeasure g) :=
-        (boundaryMeasure_integral_eq_sum_chartIntegral_on_boundary g
-          (fun i _ => IsManifold.chart_mem_maximalAtlas i) hsub hfin
-          (boundaryFlux_continuousOn g hnn hX)).symm
+    _ = ∫ y' in boundaryDom (chartAt H∂ i), (0 : ℝ) ∂volume := by
+      refine setIntegral_congr_fun (isOpen_boundaryDom _).measurableSet fun y' hy' => ?_
+      let e := chartAt H∂ i
+      let p := (e.extend I∂).symm (halfSpaceEmbedding m y')
+      have he : e ∈ IsManifold.maximalAtlas I∂ ∞ M := IsManifold.chart_mem_maximalAtlas i
+      have hp : p ∈ e.source := (e.extend_source (I := I∂)) ▸ (e.extend I∂).map_target hy'
+      have hbd : I∂.IsBoundaryPoint p :=
+        (isBoundaryPoint_iff_extend_zero he hp).mpr (by
+          rw [(e.extend I∂).right_inv hy']; exact halfSpaceEmbedding_zero m y')
+      rw [(chartBoundaryFluxDensity_eq_zero_iff_tangential g he X hy').2 (hT p hbd), mul_zero]
+    _ = 0 := by simp
 
 /-- **Global Riemannian divergence theorem** on a compact Hausdorff smooth manifold with boundary:
 `∫_M div_g(X) dV_g = ∫_{∂M} g(X, ν) dS_g`. -/
@@ -998,6 +1079,29 @@ theorem metricDivergence_eq_covDivergence (hadm : AdmissibleModel I M) [T2Space 
       have hne := hρ_pos.ne'
       field_simp [hne]
 
+/-- Global directed boundary flux for the actual Levi-Civita divergence,
+with no assumption on the signature of the induced metric. -/
+theorem global_divergence_theorem_density_of_leviCivita {m : ℕ} {M' : Type*} [TopologicalSpace M']
+    [ChartedSpace (EuclideanHalfSpace (m + 1)) M'] [IsManifold (𝓡∂ (m + 1)) ∞ M']
+    [MeasurableSpace M'] [BorelSpace M'] [CompactSpace M'] [T2Space M']
+    (g : PseudoRiemannianMetric (𝓡∂ (m + 1)) M')
+    (cov : CovariantDerivative (𝓡∂ (m + 1)) (EuclideanSpace ℝ (Fin (m + 1)))
+      (TangentSpace (𝓡∂ (m + 1)) : M' → Type _))
+    (hc : g.Compatible cov) (ht : cov.torsion = 0)
+    {X : PseudoRiemannianMetric.TangentField (𝓡∂ (m + 1)) M'}
+    (hX : ContMDiff (𝓡∂ (m + 1)) (𝓡∂ (m + 1)).tangent 1 (T% X)) :
+    ∫ x, NullOptics.expansion cov X x ∂(metricVolumeMeasure g) = boundaryFluxIntegral g X := by
+  rw [← global_divergence_theorem_density g hX]
+  refine integral_congr_ae ?_
+  rw [Filter.EventuallyEq, ae_iff]
+  refine measure_mono_null (fun x hx => ?_) (metricVolumeMeasure_boundary_eq_zero g)
+  by_contra hnb
+  have hpi : (𝓡∂ (m + 1)).IsInteriorPoint x := by
+    change x ∈ (𝓡∂ (m + 1)).interior M'
+    rw [← ModelWithCorners.compl_boundary]
+    exact hnb
+  exact hx (metricDivergence_eq_covDivergence admissibleModel_halfSpace g cov hc ht hX hpi).symm
+
 /-- **Global divergence theorem in terms of the Levi-Civita connection** on a compact Hausdorff
 smooth manifold with non-null boundary. -/
 theorem global_divergence_theorem_of_leviCivita {m : ℕ} {M' : Type*} [TopologicalSpace M']
@@ -1011,16 +1115,8 @@ theorem global_divergence_theorem_of_leviCivita {m : ℕ} {M' : Type*} [Topologi
     (hX : ContMDiff (𝓡∂ (m + 1)) (𝓡∂ (m + 1)).tangent 1 (T% X)) :
     ∫ x, NullOptics.expansion cov X x ∂(metricVolumeMeasure g) =
       ∫ x, boundarySign g x * g.form x (X x) (outwardUnitNormal g x) ∂(boundaryMeasure g) := by
-  rw [← global_divergence_theorem g hnn hX]
-  refine integral_congr_ae ?_
-  rw [Filter.EventuallyEq, ae_iff]
-  refine measure_mono_null (fun x hx => ?_) (metricVolumeMeasure_boundary_eq_zero g)
-  by_contra hnb
-  have hpi : (𝓡∂ (m + 1)).IsInteriorPoint x := by
-    change x ∈ (𝓡∂ (m + 1)).interior M'
-    rw [← ModelWithCorners.compl_boundary]
-    exact hnb
-  exact hx (metricDivergence_eq_covDivergence admissibleModel_halfSpace g cov hc ht hX hpi).symm
+  exact (global_divergence_theorem_density_of_leviCivita g cov hc ht hX).trans
+    (boundaryFluxIntegral_eq_nonNull g hnn hX)
 
 /-- **Closed-manifold divergence theorem in terms of the Levi-Civita connection**. -/
 theorem boundaryless_divergence_eq_zero_of_leviCivita {M' : Type*} [TopologicalSpace M']
