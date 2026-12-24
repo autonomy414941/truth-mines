@@ -76,9 +76,6 @@ private def coordinateScale {d : ℕ} (r : Fin d → ℝ) :
     (Fin d → ℂ) →L[ℂ] (Fin d → ℂ) :=
   ContinuousLinearMap.pi fun i => (r i : ℂ) • ContinuousLinearMap.proj i
 
-private theorem coordinateScale_apply {d : ℕ} (r : Fin d → ℝ) (z : Fin d → ℂ) (i : Fin d) :
-    coordinateScale r z i = (r i:ℂ)*z i := rfl
-
 private def physicalScale {d : ℕ} (c r : Fin d → ℝ) (z : Fin d → ℂ) : Fin d → ℂ :=
   realVectorCutoff c + coordinateScale r z
 
@@ -225,7 +222,7 @@ and staying in the same sector. This is the doubled Gram chart choice
 for the OS strong Hilbert Taylor construction. -/
 theorem real_centered_closed_disk_in_sector {z : ℂ} {T : ℝ}
     (hT : 0 < T) (ha : 0 < z.re) (hθ : |z.im| < T*z.re) :
-    ∃ c r : ℝ, 0 < c ∧ 0 < r ∧ r < c ∧ ‖z-(c:ℂ)‖ < r ∧
+    ∃ c r : ℝ, 0 < r ∧ ‖z-(c:ℂ)‖ < r ∧
       ∀ w : ℂ, ‖w-(c:ℂ)‖ ≤ r → 0 < w.re ∧ |w.im| < T*w.re := by
   let a := z.re
   let b := z.im
@@ -254,14 +251,9 @@ theorem real_centered_closed_disk_in_sector {z : ℂ} {T : ℝ}
     by_contra! hy
     exact (not_le_of_gt hB) (pow_le_pow_left₀ (mul_nonneg hc.le hT.le) hy _)
   have hU : ‖z-(c:ℂ)‖ < cap := (lt_div_iff₀ hs).2 hB'
-  have hsT : T<s := by
-    by_contra! h
-    have ht := pow_le_pow_left₀ hs.le h 2
-    linarith only [hs2,ht]
-  have hcap : cap<c := (div_lt_iff₀ hs).2 (mul_lt_mul_of_pos_left hsT hc)
   obtain ⟨r,hr1,hr2⟩ := exists_between hU
   have hr : 0<r := (norm_nonneg _).trans_lt hr1
-  refine ⟨c,r,hc,hr,hr2.trans hcap,hr1,?_⟩
+  refine ⟨c,r,hr,hr1,?_⟩
   intro w hw
   let X := w.re-c
   let Y := |w.im|
@@ -331,7 +323,7 @@ theorem solid_double_chart_real_discs {d : ℕ} {B : Set (Fin (d+d) → ℝ)} (h
     apply (div_lt_iff₀ (hz i)).1
     have h := show u i < R i from by dsimp [R]; linarith
     simpa only [u,physicalSlope,abs_div,abs_of_pos (hz i)] using h
-  choose c r hc hr hRC hIn hDisk using (fun i =>
+  choose c r hr hIn hDisk using (fun i =>
     TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.BochnerTube.NativePackets.Sector.real_centered_closed_disk_in_sector (hR i) (hz i) (hSlope i))
   refine ⟨c,r,hr,hIn,fun q hq w hw => ?_⟩
   have hq' i := hDisk i (q i) (hq i)
