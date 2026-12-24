@@ -40,7 +40,9 @@ theorem globalRankinSelbergUnitary_eq_integral (hn : 1 ≤ n) {Φ : (Fin n → A
   rw [globalRankinSelbergUnitary,globalRankinSelberg_eq_integral_mirabolicEisenstein hn hΦ ω f h hs]
   apply integral_congr_ae
   refine Filter.Eventually.of_forall fun g => ?_
-  rw [mirabolicEisensteinUnitaryTwist,show determinantModulus n K g.val = 1 from g.property]
+  change _ * mirabolicEisenstein Φ ω g.val (s + mirabolicUnitaryShift n τ) =
+    _ * (((determinantModulus n K g.val : ℝ) : ℂ)^(-mirabolicUnitaryShift n τ) * _)
+  rw [show determinantModulus n K g.val = 1 from g.property]
   simp
 
 private theorem scalarModulus_cpow_neg_shift (hn : 1 ≤ n) (τ : ℝ) {x : ℝ} (hx : 0 < x) :
@@ -124,8 +126,10 @@ theorem globalRankinSelbergUnitary_pole_at_one_parameters (hn : 1 ≤ n)
   let δ := mirabolicUnitaryShift n τ
   have hbad : ¬ (ω = 1 → (1 : ℂ)+δ ≠ 0 ∧ (1 : ℂ)+δ ≠ 1) := by
     intro he
-    exact hp ((analyticAt_globalRankinSelberg hn hΦ ω f h he).comp
-      (analyticAt_id.add (analyticAt_const (v := δ))))
+    have ht : AnalyticAt ℂ (fun z : ℂ => z + δ) 1 := analyticAt_id.add analyticAt_const
+    apply hp
+    exact AnalyticAt.comp (f := fun z : ℂ => z + δ) (x := (1 : ℂ))
+      (analyticAt_globalRankinSelberg hn hΦ ω f h he) ht
   have hzero : (1 : ℂ)+δ ≠ 0 := by
     intro e
     have he := congrArg Complex.re e
@@ -167,15 +171,16 @@ theorem cuspPair_unitary_pole_at_one_implies_equivalent (hn : 1 ≤ n)
     ω = 1 ∧ τ = 0 ∧ χ₁ = χ₂ ∧
       ∃ U : S ≃ₗᵢ[ℂ] T, ∀ g v, U (closedAction (cuspHilbertAction μ hn χ₁) S hS g v) =
         closedAction (cuspHilbertAction μ hn χ₂) T hT g (U v) := by
-  obtain ⟨rfl,rfl⟩ := globalRankinSelbergUnitary_pole_at_one_parameters hn hΦ ω τ _ _ hp
+  obtain ⟨hω,hτ⟩ := globalRankinSelbergUnitary_pole_at_one_parameters hn hΦ ω τ
+    (GlobalRapidInput.ofCusp μ f hf) (GlobalRapidInput.ofCusp μ h hh) hp
   have hc : χ₁ = χ₂ := by
     ext x
-    simpa [mirabolicUnitaryShift] using hchars x.toAdd
+    simpa [hω,hτ,mirabolicUnitaryShift] using hchars x.toAdd
   subst χ₂
   have h0 : ¬ AnalyticAt ℂ (globalRankinSelberg Φ 1
     (GlobalRapidInput.ofCusp μ f hf) (GlobalRapidInput.ofCusp μ h hh)) 1 := by
-    simpa [globalRankinSelbergUnitary,mirabolicUnitaryShift] using hp
-  exact ⟨rfl,rfl,rfl,(cuspPair_not_analytic_implies_equivalent hn χ₁ S T hS hT hIrS hIrT
+    simpa [globalRankinSelbergUnitary,hω,hτ,mirabolicUnitaryShift] using hp
+  exact ⟨hω,hτ,rfl,(cuspPair_not_analytic_implies_equivalent hn χ₁ S T hS hT hIrS hIrT
     hΦ 1 f h hf hh x y hx hy h0).2.2⟩
 
 end TruthMines.Core.NumberTheory.Automorphic.Global

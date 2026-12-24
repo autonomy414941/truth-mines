@@ -37,6 +37,7 @@ def squareCuspDetTwist (η : CFT.Hecke K) (f : squareIntegrableCusp μ) :
       change ‖f.val.val g.val‖ = ‖(heckeDetCharacter n η g.val : ℂ) * f.val.val g.val‖
       rw [norm_mul,norm_heckeDetCharacter,one_mul])⟩
 
+omit [μ.IsHaarMeasure] in
 /-- The unitary determinant character preserves every intrinsic height moment. -/
 theorem heightMoments_detTwist (η : CFT.Hecke K) (f : squareIntegrableCusp μ)
     (hf : HasQuotientHeightMoments μ f.val.val) :
@@ -68,7 +69,7 @@ theorem globalRankinSelberg_detTwist_both (η ω : CFT.Hecke K) (Φ : (Fin n →
   change ((u * f.val.val g.val) * starRingEnd ℂ (u * h.val.val g.val)) * _ =
     (f.val.val g.val * starRingEnd ℂ (h.val.val g.val)) * _
   have hu : starRingEnd ℂ u * u = 1 := by
-    rw [Complex.conj_mul',norm_heckeDetCharacter,one_pow]
+    rw [Complex.conj_mul',norm_heckeDetCharacter]
     norm_num
   rw [map_mul]
   linear_combination (f.val.val g.val * starRingEnd ℂ (h.val.val g.val) *
