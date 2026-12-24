@@ -25,7 +25,7 @@ target category. -/
 theorem mapSingleRepresentative {P : CochainComplex C ℤ} {M : C}
     {p q n p' : ℤ} (h : p+n=q) (hp : p'+1=p) (v : P.X p ⟶ M)
     (hv : P.d p' p ≫ v = 0) :
-    ∃ hv', (Cocycle.equivHomShift.symm (Cocycle.toSingleMk v h p' hp hv)).map
+    ∃ hv', ShiftedHom.map (Cocycle.equivHomShift.symm (Cocycle.toSingleMk v h p' hp hv))
           (F.mapHomologicalComplex (.up ℤ)) ≫ ((F.mapCochainComplexSingleFunctor q).hom.app M)⟦n⟧' =
       Cocycle.equivHomShift.symm (Cocycle.toSingleMk
         (K := (F.mapHomologicalComplex (.up ℤ)).obj P) (F.map v) h p' hp hv') := by
@@ -39,8 +39,12 @@ theorem mapSingleRepresentative {P : CochainComplex C ℤ} {M : C}
       Functor.mapHomologicalComplex_map_f, Functor.mapHomologicalComplex_commShiftIso_hom_app_f,
       Category.comp_id, shiftedCocycle_f, Cocycle.toSingleMk_coe, Cochain.toSingleMk_v,
       Functor.mapCochainComplexSingleFunctor, singleMapHomologicalComplex_hom_app_self,
-      Functor.map_comp, Category.assoc, ← F.map_comp_assoc, Iso.inv_hom_id,
-      F.map_id, Category.id_comp]
+      Functor.map_comp, Category.assoc, Iso.inv_hom_id_map_assoc, Iso.inv_hom_id_assoc,
+      Iso.inv_hom_id, F.map_id, Category.id_comp]
+    let e := singleObjXSelf (.up ℤ) (p+n) M
+    change F.map v ≫ F.map e.inv ≫ 𝟙 (F.obj _) ≫ F.map e.hom ≫
+      (singleObjXSelf (.up ℤ) (p+n) (F.obj M)).inv = _
+    rw [Category.id_comp, Iso.inv_hom_id_map_assoc]
   · exact (isZero_single_obj_X (.up ℤ) (p+n) (F.obj M) (l+n) (by omega)).eq_of_tgt _ _
 
 /-- Applying an exact functor to a roof is computed by applying it to the
@@ -63,7 +67,8 @@ theorem exactFunctorExtRoof {X Y : C} {n : ℕ} {P : CochainComplex C ℤ}
   let SY := (CochainComplex.singleFunctor C 0).obj Y
   have hX : Q.map (i.hom.app X) ≫ j.inv.app X = e.inv.app SX := by
     rw [← F.mapDerivedCategoryFactors_inv_app_mapDerivedCategorySingleFunctor_hom_app]
-    simp only [j, Category.assoc, Iso.hom_inv_id_app, Category.comp_id]
+    simp only [j, Category.assoc, Iso.hom_inv_id_app]
+    exact Category.comp_id _
   have hY : j.hom.app Y = e.hom.app SY ≫ Q.map (i.hom.app Y) := by
     rw [← F.mapDerivedCategoryFactors_inv_app_mapDerivedCategorySingleFunctor_hom_app]
     simp only [j, Category.assoc, Iso.hom_inv_id_app_assoc, e, SY]
@@ -71,6 +76,7 @@ theorem exactFunctorExtRoof {X Y : C} {n : ℕ} {P : CochainComplex C ℤ}
   have hx : A.map (Q.map π) ≫ x.hom.map A = (v.map Q).map A := by
     change A.map (Q.map π) ≫ A.map x.hom ≫ _ = A.map (v.map Q) ≫ _
     rw [← A.map_comp_assoc, h]
+    rfl
   have hn := ShiftedHom.map_naturality_1 v e
   simp only [ShiftedHom.mk₀_comp, ShiftedHom.comp_mk₀, ShiftedHom.comp_map] at hn
   rw [Ext.mapExactFunctor_hom, Q.map_comp, Category.assoc]

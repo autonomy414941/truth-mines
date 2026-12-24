@@ -41,6 +41,10 @@ private theorem injectiveDerivedSingleIso_natural {C : Type u} [Category.{v} C] 
       (Q.map φ.hom') := Q.map_commSq ⟨φ.ι'_comp_hom'.symm⟩
   exact p.vert_inv.vert_comp (show CommSq _ _ _ _ from ⟨e.hom.naturality k⟩)
 
+private theorem homCongr_add_apply {C : Type*} [Category* C] [Preadditive C]
+    {A A' B B' : C} (a : A ≅ A') (b : B ≅ B') (z : A ⟶ B) :
+    (Linear.homCongr ℤ a b).toAddEquiv z = (a.inv ≫ z) ≫ b.hom := rfl
+
 private theorem homCongr_postcomp {C : Type*} [Category* C] [Preadditive C]
     {A A' B B' D D' : C} (a : A ≅ A') (b : B ≅ B') (d : D ≅ D')
     {v : B ⟶ D} {w : B' ⟶ D'} (s : CommSq v b.hom d.hom w) (z : A ⟶ B) :
@@ -182,17 +186,13 @@ theorem geometricDiagonalExtToDerivedExterior_eq_of_resolutions (R : CommRingCat
     (CochainComplex.IsKInjective (J.cocomplex.extend ComplexShape.embeddingUpNat))
   have : I.cochainComplex.IsKInjective := inferInstanceAs
     (CochainComplex.IsKInjective (I.cocomplex.extend ComplexShape.embeddingUpNat))
-  let E := geometricResolutionExteriorIso f P
-  let T := (shiftFunctor _ (i : ℤ)).mapIso (injectiveDerivedSingleIso I)
-  let U := geometricResolutionUnitIso f P
-  let H := derivedCoefficientSectionIso f (Fact.out : IsField (baseGlobalSections S)) M I J
-  let B := resolvedAdjointHomEquiv (diagonalCoefficientAdj f) P.cochainComplex I.cochainComplex (i : ℤ)
-  let A := resolvedAdjointHomEquiv (geometricEnvelopeSheafificationAdj f) P.cochainComplex J.cochainComplex (i : ℤ)
-  let z := (geometricDiagonalExtOverEnvelope R eS f (SheafOfModules.unit X.ringCatSheaf) M i x).hom
-  let v := A ((U.hom ≫ z) ≫ (injectiveDerivedSingleIso J).inv⟦(i : ℤ)⟧')
-  have h' : v ≫ H.hom⟦(i : ℤ)⟧' = B (E.hom ≫ y ≫ T.inv) := h P I J
-  change (E.inv ≫ B.symm ((𝟙 _ ≫ v) ≫ H.hom⟦(i : ℤ)⟧')) ≫ T.hom = y
-  rw [Category.id_comp, h', AddEquiv.symm_apply_apply]
-  simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id, Iso.inv_hom_id_assoc]
+  simp only [geometricDiagonalExtToDerivedExterior, AddEquiv.trans_apply, Abelian.Ext.homAddEquiv_apply,
+    homCongr_add_apply, Iso.symm_inv, Iso.refl_inv, Iso.symm_hom, Functor.mapIso_hom, Category.id_comp]
+  have hh := h P I J
+  rw [hh, AddEquiv.symm_apply_apply]
+  simp only [P, I, Category.assoc, Iso.inv_hom_id_assoc, ← Functor.map_comp, Iso.inv_hom_id,
+    Functor.map_id, Category.comp_id]
+  exact (congrArg (fun z => y ≫ z) ((shiftFunctor (DerivedCategory X.Modules) (i : ℤ)).map_id
+    ((DerivedCategory.singleFunctor X.Modules 0).obj M))).trans (Category.comp_id y)
 
 end TruthMines.Core.Geometry.Hodge.Hochschild.GlobalHKR
