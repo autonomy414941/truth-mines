@@ -308,34 +308,6 @@ theorem chartVolumeDensity_transform (g : PseudoRiemannianMetric I M)
   rw [chartGram_transform g he₁ he₂ hy, sqrt_abs_det_congruence, transitionJac_det]
 
 omit [IsManifold I ∞ M] in
-/-- Transformation law for coordinate components of a tangent vector field. -/
-theorem chartVecCoord_transform (X : PseudoRiemannianMetric.TangentField I M)
-    {e₁ e₂ : OpenPartialHomeomorph M H}
-    (he₁ : e₁ ∈ IsManifold.maximalAtlas I ∞ M)
-    (he₂ : e₂ ∈ IsManifold.maximalAtlas I ∞ M)
-    {y : Euc} (hy : y ∈ (I.extendCoordChange e₁ e₂).source) :
-    chartVecCoord e₂ X (I.extendCoordChange e₁ e₂ y) =
-      fderivWithin ℝ (I.extendCoordChange e₁ e₂) (range I) y (chartVecCoord e₁ X y) := by
-  have he₁1 : e₁ ∈ IsManifold.maximalAtlas I 1 M :=
-    IsManifold.maximalAtlas_subset_of_le (by simp : (1 : ℕ∞ω) ≤ ∞) he₁
-  have h1 := mfderivWithin_transition_eq_comp he₁ he₂ hy
-  have hbase : (e₂.extend I).symm (I.extendCoordChange e₁ e₂ y) = (e₁.extend I).symm y := by
-    change (e₂.extend I).symm (e₂.extend I ((e₁.extend I).symm y)) = (e₁.extend I).symm y
-    exact (e₂.extend I).left_inv hy.2
-  have he1s : (e₁.extend I).symm y ∈ e₁.source :=
-    (e₁.extend_source (I := I)) ▸ (e₁.extend I).map_target hy.1
-  rw [h1]
-  change mfderiv I 𝓘(ℝ, Euc) (e₂.extend I) ((e₂.extend I).symm (I.extendCoordChange e₁ e₂ y))
-      (X ((e₂.extend I).symm (I.extendCoordChange e₁ e₂ y))) =
-    mfderiv I 𝓘(ℝ, Euc) (e₂.extend I) ((e₁.extend I).symm y)
-      (mfderiv[range I] (e₁.extend I).symm y (chartVecCoord e₁ X y))
-  rw [hbase]
-  congr 1
-  have hid := mfderivWithin_extend_symm_comp_mfderiv_extend' he₁1 he1s
-  rw [(e₁.extend I).right_inv hy.1] at hid
-  exact (congrArg (fun L => L (X ((e₁.extend I).symm y))) hid).symm
-
-omit [IsManifold I ∞ M] in
 lemma contMDiffWithinAt_extend_symm_range {e : OpenPartialHomeomorph M H}
     (he : e ∈ IsManifold.maximalAtlas I ∞ M) {y₀ : Euc} (hy₀ : y₀ ∈ (e.extend I).target) :
     ContMDiffWithinAt 𝓘(ℝ, Euc) I ∞ (e.extend I).symm (range I) y₀ := by
@@ -350,97 +322,30 @@ theorem chartGram_contDiffOn (g : PseudoRiemannianMetric I M)
     {e : OpenPartialHomeomorph M H} (he : e ∈ IsManifold.maximalAtlas I ∞ M) (i j : Fin n) :
     ContDiffOn ℝ ∞ (fun y => chartGram g e y i j) (e.extend I).target := by
   intro y₀ hy₀
-  set x₀ : M := (e.extend I).symm y₀
-  have hx₀ : x₀ ∈ (chartAt H x₀).source := mem_chart_source H x₀
-  have hy₀_ov : y₀ ∈ (I.extendCoordChange e (chartAt H x₀)).source :=
-    ⟨hy₀, (chartAt H x₀).extend_source (I := I) ▸ hx₀⟩
-  have hov_eq : (I.extendCoordChange e (chartAt H x₀)).source =ᶠ[𝓝 y₀] range I :=
-    extendCoordChange_source_eventuallyEq_range (I := I) e (chartAt H x₀) hy₀_ov
-  have hφ_cd : ContDiffOn ℝ ∞ (I.extendCoordChange e (chartAt H x₀))
-      ((I.extendCoordChange e (chartAt H x₀)).source) :=
-    I.contDiffOn_extendCoordChange he (IsManifold.chart_mem_maximalAtlas x₀)
-  have hJ_cd : ContDiffWithinAt ℝ ∞
-      (fun y => fderivWithin ℝ (I.extendCoordChange e (chartAt H x₀)) (range I) y)
-      (range I) y₀ := by
-    have h1 := hφ_cd.fderivWithin (I.uniqueDiffOn_extendCoordChange_source) (m := (∞ : ℕ∞ω)) (by simp)
-    have h2 : ContDiffWithinAt ℝ ∞
-        (fun y => fderivWithin ℝ (I.extendCoordChange e (chartAt H x₀))
-          ((I.extendCoordChange e (chartAt H x₀)).source) y) (range I) y₀ :=
-      (h1 y₀ hy₀_ov).congr_set hov_eq
-    refine h2.congr_of_eventuallyEq ?_ (fderivWithin_congr_set hov_eq.symm)
-    filter_upwards [I.extendCoordChange_source_mem_nhdsWithin hy₀_ov] with y hy
-    exact fderivWithin_congr_set (extendCoordChange_source_eventuallyEq_range (I := I) e (chartAt H x₀) hy).symm
-  have hB_cmd : ContMDiffAt I 𝓘(ℝ, Euc →L[ℝ] Euc →L[ℝ] ℝ) ∞
-      (fun x => ContinuousLinearMap.inCoordinates Euc (TangentSpace I) (Euc →L[ℝ] ℝ)
-        (fun x => TangentSpace I x →L[ℝ] ℝ) x₀ x x₀ x (g.form x)) x₀ :=
-    ((contMDiffAt_hom_bundle _).mp (g.smooth_form x₀)).2
-  have hB_cd : ContDiffWithinAt ℝ ∞
-      (fun y => ContinuousLinearMap.inCoordinates Euc (TangentSpace I) (Euc →L[ℝ] ℝ)
-        (fun x => TangentSpace I x →L[ℝ] ℝ) x₀ ((e.extend I).symm y) x₀ ((e.extend I).symm y)
-        (g.form ((e.extend I).symm y))) (range I) y₀ :=
-    contMDiffWithinAt_iff_contDiffWithinAt.mp
-      (hB_cmd.comp_contMDiffWithinAt y₀ (contMDiffWithinAt_extend_symm_range he hy₀))
-  have hvec_cd : ∀ k : Fin n, ContDiffWithinAt ℝ ∞
-      (fun y => fderivWithin ℝ (I.extendCoordChange e (chartAt H x₀)) (range I) y
-        (EuclideanSpace.single k 1)) (range I) y₀ := fun k =>
-    (ContinuousLinearMap.apply ℝ Euc (EuclideanSpace.single k 1) :
-      (Euc →L[ℝ] Euc) →L[ℝ] Euc).contDiff.comp_contDiffWithinAt hJ_cd
-  have hprod : ContDiffWithinAt ℝ ∞
-      (fun y =>
-        (ContinuousLinearMap.inCoordinates Euc (TangentSpace I) (Euc →L[ℝ] ℝ)
-          (fun x => TangentSpace I x →L[ℝ] ℝ) x₀ ((e.extend I).symm y) x₀ ((e.extend I).symm y)
-          (g.form ((e.extend I).symm y)))
-          (fderivWithin ℝ (I.extendCoordChange e (chartAt H x₀)) (range I) y
-            (EuclideanSpace.single i 1))
-          (fderivWithin ℝ (I.extendCoordChange e (chartAt H x₀)) (range I) y
-            (EuclideanSpace.single j 1)))
-      (range I) y₀ :=
-    (hB_cd.clm_apply (hvec_cd i)).clm_apply (hvec_cd j)
-  have hmatch : ∀ y ∈ (I.extendCoordChange e (chartAt H x₀)).source,
-      chartGram g e y i j =
-      (ContinuousLinearMap.inCoordinates Euc (TangentSpace I) (Euc →L[ℝ] ℝ)
-        (fun x => TangentSpace I x →L[ℝ] ℝ) x₀ ((e.extend I).symm y) x₀ ((e.extend I).symm y)
-        (g.form ((e.extend I).symm y)))
-        (fderivWithin ℝ (I.extendCoordChange e (chartAt H x₀)) (range I) y
-          (EuclideanSpace.single i 1))
-        (fderivWithin ℝ (I.extendCoordChange e (chartAt H x₀)) (range I) y
-          (EuclideanSpace.single j 1)) := by
-    intro y hy
-    have hi := mfderivWithin_extend_symm_eq_comp_transition
-      he (IsManifold.chart_mem_maximalAtlas x₀) hy (EuclideanSpace.single i 1)
-    have hj := mfderivWithin_extend_symm_eq_comp_transition
-      he (IsManifold.chart_mem_maximalAtlas x₀) hy (EuclideanSpace.single j 1)
-    have hpt : (e.extend I).symm y ∈ (chartAt H x₀).source :=
-      (chartAt H x₀).extend_source (I := I) ▸ hy.2
-    change g.form ((e.extend I).symm y)
-        (mfderiv[range I] (e.extend I).symm y (EuclideanSpace.single i 1))
-        (mfderiv[range I] (e.extend I).symm y (EuclideanSpace.single j 1)) = _
-    rw [hi, hj]
-    have hclm : ∀ (α : TangentSpace I ((e.extend I).symm y) →L[ℝ] ℝ) (w : Euc),
-        ((trivializationAt (Euc →L[ℝ] ℝ) (fun x => TangentSpace I x →L[ℝ] ℝ) x₀).continuousLinearMapAt ℝ
-          ((e.extend I).symm y) α) w =
-        α ((trivializationAt Euc (TangentSpace I) x₀).symmL ℝ ((e.extend I).symm y) w) := by
-      intro α w
-      have hbase : (e.extend I).symm y ∈
-          (trivializationAt (Euc →L[ℝ] ℝ) (fun x => TangentSpace I x →L[ℝ] ℝ) x₀).baseSet :=
-        ⟨hpt, mem_univ _⟩
-      have hr : (trivializationAt ℝ (fun _ : M => ℝ) x₀).continuousLinearMapAt ℝ
-          ((e.extend I).symm y) = ContinuousLinearMap.id ℝ ℝ := by
-        ext; simp
-      change ((trivializationAt (Euc →L[ℝ] ℝ) (fun x => TangentSpace I x →L[ℝ] ℝ) x₀).continuousLinearMapAt ℝ
-          ((e.extend I).symm y) α) w = _
-      simp only [Trivialization.continuousLinearMapAt_apply,
-        Trivialization.linearMapAt_apply, hbase,
-        hom_trivializationAt_apply, ContinuousLinearMap.inCoordinates, hr]
-      simp
-      rfl
-    simp only [ContinuousLinearMap.inCoordinates, ContinuousLinearMap.comp_apply]
-    rw [hclm]
-    rw [TangentBundle.symmL_trivializationAt hpt]
-    rfl
-  refine (hprod.congr_of_eventuallyEq ?_ (hmatch y₀ hy₀_ov)).mono e.extend_target_subset_range
-  filter_upwards [I.extendCoordChange_source_mem_nhdsWithin hy₀_ov] with y hy
-  exact hmatch y hy
+  have hsymm := contMDiffWithinAt_extend_symm_range he hy₀
+  have hv_cmd : ∀ v : Euc,
+      ContMDiffWithinAt 𝓘(ℝ, Euc) I.tangent ∞
+        (fun y : Euc => Bundle.TotalSpace.mk' Euc ((e.extend I).symm y)
+          (mfderiv[range I] (e.extend I).symm y v)) (range I) y₀ := fun v =>
+    (ContMDiffWithinAt.contMDiffWithinAt_tangentMapWithin
+      (x₀ := (⟨y₀, v⟩ : TangentBundle 𝓘(ℝ, Euc) Euc))
+      (s := range I)
+      (show (⟨y₀, v⟩ : TangentBundle 𝓘(ℝ, Euc) Euc) ∈ Bundle.TotalSpace.proj ⁻¹' range I from
+        e.extend_target_subset_range hy₀)
+      hsymm (by simp) I.uniqueMDiffOn).comp y₀
+      (contMDiffWithinAt_vectorSpace_iff_contDiffWithinAt.mpr contDiffWithinAt_const)
+      (fun _ hy => hy)
+  have hg_cmd : ContMDiffWithinAt 𝓘(ℝ, Euc)
+      (I.prod 𝓘(ℝ, Euc →L[ℝ] Euc →L[ℝ] ℝ)) ∞
+      (fun y : Euc => Bundle.TotalSpace.mk' (Euc →L[ℝ] Euc →L[ℝ] ℝ)
+        (E := fun x => TangentSpace I x →L[ℝ] TangentSpace I x →L[ℝ] ℝ)
+        ((e.extend I).symm y) (g.form ((e.extend I).symm y))) (range I) y₀ :=
+    (g.smooth_form ((e.extend I).symm y₀)).comp_contMDiffWithinAt y₀ hsymm
+  have heval := ContMDiffWithinAt.clm_bundle_apply₂
+    (F₃ := ℝ) (E₃ := fun _ : M => ℝ) hg_cmd
+    (hv_cmd (EuclideanSpace.single i 1)) (hv_cmd (EuclideanSpace.single j 1))
+  exact (contMDiffWithinAt_iff_contDiffWithinAt.mp
+    ((contMDiffWithinAt_totalSpace.mp heval).2)).mono e.extend_target_subset_range
 
 /-- Smoothness of `chartVolumeDensity` on the extended chart target. -/
 theorem chartVolumeDensity_contDiffOn (g : PseudoRiemannianMetric I M)
@@ -465,92 +370,16 @@ theorem chartVecCoord_contDiffOn {e : OpenPartialHomeomorph M H}
     (hX : ContMDiff I I.tangent 1 (T% X)) :
     ContDiffOn ℝ 1 (chartVecCoord e X) (e.extend I).target := by
   intro y₀ hy₀
-  set x₀ : M := (e.extend I).symm y₀
-  have hx₀ : x₀ ∈ (chartAt H x₀).source := mem_chart_source H x₀
-  have hy₀_ov : y₀ ∈ (I.extendCoordChange e (chartAt H x₀)).source :=
-    ⟨hy₀, (chartAt H x₀).extend_source (I := I) ▸ hx₀⟩
-  have hov_eq : (I.extendCoordChange e (chartAt H x₀)).source =ᶠ[𝓝 y₀] range I :=
-    extendCoordChange_source_eventuallyEq_range (I := I) e (chartAt H x₀) hy₀_ov
-  have hφ_cd : ContDiffOn ℝ ∞ (I.extendCoordChange e (chartAt H x₀))
-      ((I.extendCoordChange e (chartAt H x₀)).source) :=
-    I.contDiffOn_extendCoordChange he (IsManifold.chart_mem_maximalAtlas x₀)
-  have hψ_cd : ContDiffOn ℝ ∞ (I.extendCoordChange (chartAt H x₀) e)
-      ((I.extendCoordChange (chartAt H x₀) e).source) :=
-    I.contDiffOn_extendCoordChange (IsManifold.chart_mem_maximalAtlas x₀) he
-  have hsymm_cmd := contMDiffWithinAt_extend_symm_range he hy₀
-  have hX_triv : ContDiffWithinAt ℝ 1
-      (fun y => chartVecCoord (chartAt H x₀) X (I.extendCoordChange e (chartAt H x₀) y))
-      (range I) y₀ := by
-    have hX0 := ((contMDiffAt_section x₀).mp (hX x₀))
-    have hcomp := contMDiffWithinAt_iff_contDiffWithinAt.mp
-      (hX0.comp_contMDiffWithinAt y₀ (hsymm_cmd.of_le (by simp)))
-    refine hcomp.congr_of_eventuallyEq ?_ ?_
-    · filter_upwards [I.extendCoordChange_source_mem_nhdsWithin hy₀_ov] with y hy
-      have hpt : (e.extend I).symm y ∈ (chartAt H x₀).source :=
-        (chartAt H x₀).extend_source (I := I) ▸ hy.2
-      have hL : ((chartAt H x₀).extend I).symm ((chartAt H x₀).extend I ((e.extend I).symm y)) =
-          (e.extend I).symm y :=
-        ((chartAt H x₀).extend I).left_inv ((chartAt H x₀).extend_source (I := I) ▸ hpt)
-      dsimp only [chartVecCoord]
-      rw [show I.extendCoordChange e (chartAt H x₀) y = (chartAt H x₀).extend I ((e.extend I).symm y) from rfl, hL]
-      rw [show (chartAt H x₀).extend I = extChartAt I x₀ from rfl,
-        ← TangentBundle.continuousLinearMapAt_trivializationAt (I := I) (𝕜 := ℝ) hpt]
-      exact Trivialization.continuousLinearMapAt_apply_of_mem ℝ (trivializationAt Euc (TangentSpace I) x₀) hpt _
-    · have hL : ((chartAt H x₀).extend I).symm ((chartAt H x₀).extend I ((e.extend I).symm y₀)) =
-          (e.extend I).symm y₀ :=
-        ((chartAt H x₀).extend I).left_inv ((chartAt H x₀).extend_source (I := I) ▸ hx₀)
-      dsimp only [chartVecCoord]
-      rw [show I.extendCoordChange e (chartAt H x₀) y₀ =
-          (chartAt H x₀).extend I ((e.extend I).symm y₀) from rfl, hL]
-      rw [show (chartAt H x₀).extend I = extChartAt I x₀ from rfl,
-        ← TangentBundle.continuousLinearMapAt_trivializationAt (I := I) (𝕜 := ℝ) hx₀]
-      exact Trivialization.continuousLinearMapAt_apply_of_mem ℝ (trivializationAt Euc (TangentSpace I) x₀) hx₀ _
-  have hz₀ : I.extendCoordChange e (chartAt H x₀) y₀ ∈
-      (I.extendCoordChange (chartAt H x₀) e).source := by
-    rw [← I.extendCoordChange_symm]
-    exact (I.extendCoordChange e (chartAt H x₀)).map_source hy₀_ov
-  have hov_z := extendCoordChange_source_eventuallyEq_range (I := I) (chartAt H x₀) e hz₀
-  have hJ_cd : ContDiffWithinAt ℝ ∞
-      (fun y => fderivWithin ℝ (I.extendCoordChange (chartAt H x₀) e) (range I)
-        (I.extendCoordChange e (chartAt H x₀) y))
-      (range I) y₀ := by
-    have hJ0 := hψ_cd.fderivWithin (I.uniqueDiffOn_extendCoordChange_source) (m := (∞ : ℕ∞ω)) (by simp)
-    have hJ_at : ContDiffWithinAt ℝ ∞
-        (fun z => fderivWithin ℝ (I.extendCoordChange (chartAt H x₀) e) (range I) z)
-        (range I) (I.extendCoordChange e (chartAt H x₀) y₀) :=
-      ((hJ0 _ hz₀).congr_set hov_z).congr_of_eventuallyEq
-        (by filter_upwards [I.extendCoordChange_source_mem_nhdsWithin hz₀] with z hz
-            exact fderivWithin_congr_set
-              (extendCoordChange_source_eventuallyEq_range (I := I) (chartAt H x₀) e hz).symm)
-        (fderivWithin_congr_set hov_z.symm)
-    exact hJ_at.comp y₀ ((hφ_cd y₀ hy₀_ov).congr_set hov_eq)
-      (fun _ _ => mem_range_self _)
-  have hprod : ContDiffWithinAt ℝ 1
-      (fun y => fderivWithin ℝ (I.extendCoordChange (chartAt H x₀) e) (range I)
-        (I.extendCoordChange e (chartAt H x₀) y)
-        (chartVecCoord (chartAt H x₀) X (I.extendCoordChange e (chartAt H x₀) y)))
-      (range I) y₀ :=
-    (hJ_cd.of_le (by simp)).clm_apply hX_triv
-  have hback_eq : ∀ y ∈ (I.extendCoordChange e (chartAt H x₀)).source,
-      I.extendCoordChange (chartAt H x₀) e (I.extendCoordChange e (chartAt H x₀) y) = y := by
-    intro y hy
-    have hpt : (e.extend I).symm y ∈ (chartAt H x₀).source :=
-      (chartAt H x₀).extend_source (I := I) ▸ hy.2
-    change e.extend I ((chartAt H x₀).extend I |>.symm
-      (((chartAt H x₀).extend I) ((e.extend I).symm y))) = y
-    rw [((chartAt H x₀).extend I).left_inv (by simpa using hy.2), (e.extend I).right_inv hy.1]
-  refine (hprod.congr_of_eventuallyEq ?_ ?_).mono e.extend_target_subset_range
-  · filter_upwards [I.extendCoordChange_source_mem_nhdsWithin hy₀_ov] with y hy
-    have hz : I.extendCoordChange e (chartAt H x₀) y ∈
-        (I.extendCoordChange (chartAt H x₀) e).source := by
-      rw [← I.extendCoordChange_symm]
-      exact (I.extendCoordChange e (chartAt H x₀)).map_source hy
-    have htr := chartVecCoord_transform X (IsManifold.chart_mem_maximalAtlas x₀) he hz
-    rw [hback_eq y hy] at htr
-    exact htr
-  · have htr := chartVecCoord_transform X (IsManifold.chart_mem_maximalAtlas x₀) he hz₀
-    rw [hback_eq y₀ hy₀_ov] at htr
-    exact htr
+  have hpt : (e.extend I).symm y₀ ∈ e.source := (e.extend_source (I := I)) ▸ (e.extend I).map_target hy₀
+  have htm := ((e.contMDiffOn_extend (I := I) he).contMDiffAt
+    (e.open_source.mem_nhds hpt)).contMDiffAt_tangentMap
+    (X := ⟨(e.extend I).symm y₀, X ((e.extend I).symm y₀)⟩)
+    (by simp : (1 : ℕ∞ω) + 1 ≤ ∞)
+  have hX_symm := (hX ((e.extend I).symm y₀)).comp_contMDiffWithinAt y₀
+    ((contMDiffWithinAt_extend_symm_range he hy₀).of_le (by simp))
+  have hsnd := (contMDiff_snd_tangentBundle_modelSpace Euc 𝓘(ℝ, Euc)).contMDiffAt.comp_contMDiffWithinAt
+    y₀ (htm.comp_contMDiffWithinAt y₀ hX_symm)
+  exact (contMDiffWithinAt_iff_contDiffWithinAt.mp hsnd).mono e.extend_target_subset_range
 
 /-- Continuity of `chartDivergence g e X` on `e.source` for a `C¹` vector field `X`. -/
 theorem chartDivergence_continuousOn (g : PseudoRiemannianMetric I M)

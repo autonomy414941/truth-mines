@@ -125,10 +125,7 @@ private lemma metricDivergence_smul_eq_zero_of_notMem_tsupport
         ((isClosed_tsupport φ).isOpen_compl.mem_nhds (by
           change (e.extend I).symm (e.extend I p) ∉ tsupport φ
           rwa [hleft]))
-    have hnhds_eq : 𝓝[(e.extend I).target] (e.extend I p) = 𝓝[range I] (e.extend I p) :=
-      le_antisymm (nhdsWithin_mono _ e.extend_target_subset_range)
-        (le_inf nhdsWithin_le_nhds (le_principal_iff.mpr (extend_target_mem_nhdsWithin_range e hy_t)))
-    rwa [hnhds_eq] at hnb
+    rwa [e.nhdsWithin_extend_target_eq hps] at hnb
   suffices hsum : ∑ i : Fin n, fderivWithin ℝ
       (fun y => chartVolumeDensity g e y * chartVecCoord e (fun q => φ q • X q) y i)
       (range I) (e.extend I p) (EuclideanSpace.single i 1) = 0 by
@@ -153,6 +150,32 @@ private lemma metricDivergence_smul_eq_zero_of_notMem_tsupport
         (by dsimp only; rw [h0, zero_smul])).trans (map_zero _)
     rw [hcv, PiLp.zero_apply, mul_zero]
   rw [hev.fderivWithin_eq hval, fderivWithin_const_apply, zero_apply]
+
+private lemma integral_metricDivergence_eq_sum_partition {ι : Type*} [MeasurableSpace M] [BorelSpace M] [CompactSpace M] [T2Space M]
+    (hadm : AdmissibleModel I M) (g : PseudoRiemannianMetric I M)
+    {X : PseudoRiemannianMetric.TangentField I M}
+    (hX : ContMDiff I I.tangent 1 (T% X))
+    (ρ : SmoothPartitionOfUnity ι I M univ) (s : Finset ι)
+    (hfin : ∀ x : M, ∑ i ∈ s, ρ i x = 1) :
+    ∫ x, metricDivergence g X x ∂(metricVolumeMeasure g) =
+      ∑ i ∈ s, ∫ x, metricDivergence g (fun q => ρ i q • X q) x ∂(metricVolumeMeasure g) := by
+  have : IsFiniteMeasure (metricVolumeMeasure g) := isFiniteMeasure_metricVolumeMeasure g
+  have hX_i : ∀ i ∈ s, ContMDiff I I.tangent 1 (T% (fun q => ρ i q • X q)) := fun i _ =>
+    ((ρ i).contMDiff.of_le (by simp)).smul_section hX
+  have hsum_eq : ∀ x : M,
+      metricDivergence g X x = ∑ i ∈ s, metricDivergence g (fun q => ρ i q • X q) x := by
+    intro x
+    rw [metricDivergence_eq_chartDivergence hadm g (IsManifold.chart_mem_maximalAtlas x) hX
+      (mem_chart_source H x)]
+    rw [← chartDivergence_finsetSum_smul g (IsManifold.chart_mem_maximalAtlas x)
+      (fun i _ => (ρ i).contMDiff.of_le (by simp)) hfin hX (mem_chart_source H x)]
+    exact Finset.sum_congr rfl fun i hi =>
+      (metricDivergence_eq_chartDivergence hadm g (IsManifold.chart_mem_maximalAtlas x)
+        (hX_i i hi) (mem_chart_source H x)).symm
+  simp_rw [hsum_eq]
+  exact integral_finsetSum s fun i hi =>
+    (metricDivergence_continuous hadm g (hX_i i hi)).integrable_of_hasCompactSupport
+      (HasCompactSupport.of_compactSpace _)
 
 end SharedHelpers
 
@@ -201,10 +224,7 @@ theorem chart_divergence_integral_eq_zero_boundaryless
   have hF_comp : HasCompactSupport F :=
     HasCompactSupport.of_support_subset_isCompact hK_comp fun y hy => by
       by_contra hn; exact hy (hF_zero_out y hn)
-  have hopen_t : IsOpen (e.extend I₀).target := by
-    have : (e.extend I₀).target = e.target := by
-      ext y; simp
-    rw [this]; exact e.open_target
+  have hopen_t : IsOpen (e.extend I₀).target := e.isOpen_extend_target
   have hF_c1 : ContDiff ℝ 1 F := by
     rw [contDiff_iff_contDiffAt]
     intro y
@@ -254,23 +274,9 @@ theorem boundaryless_divergence_eq_zero [CompactSpace M] [T2Space M]
     ∫ x, metricDivergence g X x ∂(metricVolumeMeasure g) = 0 := by
   have hadm : AdmissibleModel I₀ M := admissibleModel_boundaryless
   obtain ⟨ρ, s, hsub, hfin⟩ := exists_finite_chart_partition (I := I₀) (M := M)
-  have : IsFiniteMeasure (metricVolumeMeasure g) := isFiniteMeasure_metricVolumeMeasure g
   have hX_i : ∀ i ∈ s, ContMDiff I₀ (𝓘(ℝ, Euc)).tangent 1 (T% (fun q => ρ i q • X q)) := fun i _ =>
     ((ρ i).contMDiff.of_le (by simp)).smul_section hX
-  have hsum_eq : ∀ x : M,
-      metricDivergence g X x = ∑ i ∈ s, metricDivergence g (fun q => ρ i q • X q) x := by
-    intro x
-    rw [metricDivergence_eq_chartDivergence hadm g (IsManifold.chart_mem_maximalAtlas x) hX
-      (mem_chart_source Euc x)]
-    rw [← chartDivergence_finsetSum_smul g (IsManifold.chart_mem_maximalAtlas x)
-      (fun i _ => (ρ i).contMDiff.of_le (by simp)) hfin hX (mem_chart_source Euc x)]
-    exact Finset.sum_congr rfl fun i hi =>
-      (metricDivergence_eq_chartDivergence hadm g (IsManifold.chart_mem_maximalAtlas x)
-        (hX_i i hi) (mem_chart_source Euc x)).symm
-  simp_rw [hsum_eq]
-  rw [integral_finsetSum s fun i hi =>
-    (metricDivergence_continuous hadm g (hX_i i hi)).integrable_of_hasCompactSupport
-      (HasCompactSupport.of_compactSpace _)]
+  rw [integral_metricDivergence_eq_sum_partition hadm g hX ρ s hfin]
   refine Finset.sum_eq_zero fun i hi => ?_
   have hzero_out : ∀ x, x ∉ tsupport (ρ i) →
       metricDivergence g (fun q => ρ i q • X q) x = 0 :=
@@ -522,26 +528,12 @@ theorem global_divergence_theorem [CompactSpace M] [T2Space M]
       ∫ x, boundarySign g x * g.form x (X x) (outwardUnitNormal g x) ∂(boundaryMeasure g) := by
   have hadm : AdmissibleModel I∂ M := admissibleModel_halfSpace
   obtain ⟨ρ, s, hsub, hfin⟩ := exists_finite_chart_partition (I := I∂) (M := M)
-  have : IsFiniteMeasure (metricVolumeMeasure g) := isFiniteMeasure_metricVolumeMeasure g
   have hX_i : ∀ i ∈ s, ContMDiff I∂ (𝓡∂ (m + 1)).tangent 1 (T% (fun q => ρ i q • X q)) := fun i _ =>
     ((ρ i).contMDiff.of_le (by simp)).smul_section hX
-  have hsum_eq : ∀ x : M,
-      metricDivergence g X x = ∑ i ∈ s, metricDivergence g (fun q => ρ i q • X q) x := by
-    intro x
-    rw [metricDivergence_eq_chartDivergence hadm g (IsManifold.chart_mem_maximalAtlas x) hX
-      (mem_chart_source H∂ x)]
-    rw [← chartDivergence_finsetSum_smul g (IsManifold.chart_mem_maximalAtlas x)
-      (fun i _ => (ρ i).contMDiff.of_le (by simp)) hfin hX (mem_chart_source H∂ x)]
-    exact Finset.sum_congr rfl fun i hi =>
-      (metricDivergence_eq_chartDivergence hadm g (IsManifold.chart_mem_maximalAtlas x)
-        (hX_i i hi) (mem_chart_source H∂ x)).symm
   calc
     ∫ x, metricDivergence g X x ∂(metricVolumeMeasure g)
-      = ∑ i ∈ s, ∫ x, metricDivergence g (fun q => ρ i q • X q) x ∂(metricVolumeMeasure g) := by
-        simp_rw [hsum_eq]
-        exact integral_finsetSum s fun i hi =>
-          (metricDivergence_continuous hadm g (hX_i i hi)).integrable_of_hasCompactSupport
-            (HasCompactSupport.of_compactSpace _)
+      = ∑ i ∈ s, ∫ x, metricDivergence g (fun q => ρ i q • X q) x ∂(metricVolumeMeasure g) :=
+        integral_metricDivergence_eq_sum_partition hadm g hX ρ s hfin
     _ = ∑ i ∈ s, ∫ y' in boundaryDom (chartAt H∂ i),
           boundaryVolumeDensity g (chartAt H∂ i) y' *
             (ρ i (((chartAt H∂ i).extend I∂).symm (halfSpaceEmbedding m y')) *
@@ -1141,15 +1133,7 @@ private lemma icc_fderivWithin_left_to_right {q : Icc01}
       funext y; apply PiLp.ext; intro i; rw [Subsingleton.elim i 0]; rfl
     rw [hfun]
     simpa using (hasFDerivWithinAt_id ((IccLeftChart 0 1).extend I₁ q) (range I₁)).const_sub c1
-  have hval : ((IccRightChart 0 1).extend I₁ (((IccLeftChart 0 1).extend I₁).symm
-      ((IccLeftChart 0 1).extend I₁ q))) =
-      WithLp.toLp 2 (fun _ : Fin (0 + 1) => 1 - ((IccLeftChart 0 1).extend I₁ q) 0) := by
-    apply PiLp.ext; intro i; rw [Subsingleton.elim i 0]
-    have hsym : (((I₁).symm ((IccLeftChart 0 1).extend I₁ q)).val 0) = q.val := by
-      simpa [IccLeftChart] using congrArg (fun p => p.val 0) (modelWithCornersEuclideanHalfSpace_symm_apply_of_le (x := (IccLeftChart 0 1).extend I₁ q) (by change 0 ≤ q.val - 0; linarith [q.2.1]))
-    change 1 - min (((I₁).symm ((IccLeftChart 0 1).extend I₁ q)).val 0 + 0) 1 = 1 - (q.val - 0)
-    rw [hsym, add_zero, sub_zero, min_eq_left hgt.le]
-  rw [heq.fderivWithin_eq hval,
+  rw [heq.fderivWithin_eq_of_mem (mem_range_self _),
     hfd.fderivWithin ((modelWithCornersEuclideanHalfSpace (0 + 1)).uniqueDiffOn _ (mem_range_self _))]
 
 /-- Transition derivative from `IccRightChart 0 1` to `IccLeftChart 0 1` is `-id`. -/
@@ -1178,15 +1162,7 @@ private lemma icc_fderivWithin_right_to_left {q : Icc01}
       funext y; apply PiLp.ext; intro i; rw [Subsingleton.elim i 0]; rfl
     rw [hfun]
     simpa using (hasFDerivWithinAt_id ((IccRightChart 0 1).extend I₁ q) (range I₁)).const_sub c1
-  have hval : ((IccLeftChart 0 1).extend I₁ (((IccRightChart 0 1).extend I₁).symm
-      ((IccRightChart 0 1).extend I₁ q))) =
-      WithLp.toLp 2 (fun _ : Fin (0 + 1) => 1 - ((IccRightChart 0 1).extend I₁ q) 0) := by
-    apply PiLp.ext; intro i; rw [Subsingleton.elim i 0]
-    have hsym : (((I₁).symm ((IccRightChart 0 1).extend I₁ q)).val 0) = 1 - q.val := by
-      simpa [IccRightChart] using congrArg (fun p => p.val 0) (modelWithCornersEuclideanHalfSpace_symm_apply_of_le (x := (IccRightChart 0 1).extend I₁ q) (by change 0 ≤ 1 - q.val; linarith [q.2.2]))
-    change max (1 - ((I₁).symm ((IccRightChart 0 1).extend I₁ q)).val 0) 0 - 0 = 1 - (1 - q.val)
-    rw [hsym, sub_zero, max_eq_left (by linarith)]
-  rw [heq.fderivWithin_eq hval,
+  rw [heq.fderivWithin_eq_of_mem (mem_range_self _),
     hfd.fderivWithin ((modelWithCornersEuclideanHalfSpace (0 + 1)).uniqueDiffOn _ (mem_range_self _))]
 
 private lemma icc_coordChange_eq_id_or_neg_id (p q : Icc01)
@@ -1462,12 +1438,7 @@ private lemma iccMetric_div_eq_one (σ : ℝ) (hσ : σ ≠ 0) :
         (fun y : Euc1 => Real.sqrt |σ| * y 0) := by
       filter_upwards [extend_target_mem_nhdsWithin_range (IccLeftChart 0 1) hp_t] with y hy
       rw [hdens y hy, hcv y hy]
-    have hval : chartVolumeDensity (iccMetric σ hσ) (IccLeftChart 0 1)
-          ((IccLeftChart 0 1).extend I₁ p) *
-        chartVecCoord (IccLeftChart 0 1) iccVecField ((IccLeftChart 0 1).extend I₁ p) 0 =
-        Real.sqrt |σ| * ((IccLeftChart 0 1).extend I₁ p) 0 := by
-      rw [hdens _ hp_t, hcv _ hp_t]
-    rw [hev.fderivWithin_eq hval]
+    rw [hev.fderivWithin_eq_of_mem (mem_range_self _)]
     have hfd : HasFDerivWithinAt (fun y : Euc1 => Real.sqrt |σ| * y 0)
         (Real.sqrt |σ| • EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin (0 + 1)))
         (range I₁) ((IccLeftChart 0 1).extend I₁ p) :=
@@ -1523,12 +1494,7 @@ private lemma iccMetric_div_eq_one (σ : ℝ) (hσ : σ ≠ 0) :
         (fun y : Euc1 => Real.sqrt |σ| * (y 0 - 1)) := by
       filter_upwards [extend_target_mem_nhdsWithin_range (IccRightChart 0 1) hp_t] with y hy
       rw [hdens y hy, hcv y hy]
-    have hval : chartVolumeDensity (iccMetric σ hσ) (IccRightChart 0 1)
-          ((IccRightChart 0 1).extend I₁ p) *
-        chartVecCoord (IccRightChart 0 1) iccVecField ((IccRightChart 0 1).extend I₁ p) 0 =
-        Real.sqrt |σ| * (((IccRightChart 0 1).extend I₁ p) 0 - 1) := by
-      rw [hdens _ hp_t, hcv _ hp_t]
-    rw [hev.fderivWithin_eq hval]
+    rw [hev.fderivWithin_eq_of_mem (mem_range_self _)]
     have hfd : HasFDerivWithinAt (fun y : Euc1 => Real.sqrt |σ| * (y 0 - 1))
         (Real.sqrt |σ| • EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin (0 + 1)))
         (range I₁) ((IccRightChart 0 1).extend I₁ p) :=
@@ -1545,12 +1511,8 @@ private lemma iccMetric_integral_one (σ : ℝ) (hσ : σ ≠ 0) (habs : |σ| = 
     (fun i _ => IsManifold.chart_mem_maximalAtlas i) hsub hfin
     (continuous_const (y := (1 : ℝ)))]
   have hsqrt1 : Real.sqrt |σ| = 1 := by rw [habs, Real.sqrt_one]
-  let clamp : ℝ → Icc01 := fun t => ⟨min (max t 0) 1, by
-    constructor
-    · exact le_min (le_max_right t 0) (by norm_num)
-    · exact min_le_right _ 1⟩
-  have hclamp_cont : Continuous clamp :=
-    Continuous.subtype_mk ((continuous_id.max continuous_const).min continuous_const) _
+  let clamp : ℝ → Icc01 := Set.projIcc 0 1 (by norm_num)
+  have hclamp_cont : Continuous clamp := continuous_projIcc
   let e1 : Euc1 ≃ᵐ ℝ :=
     (MeasurableEquiv.toLp 2 (Fin (0 + 1) → ℝ)).symm.trans (MeasurableEquiv.funUnique (Fin (0 + 1)) ℝ)
   have hmp : MeasurePreserving e1 volume volume :=
@@ -1598,8 +1560,8 @@ private lemma iccMetric_integral_one (σ : ℝ) (hσ : σ ≠ 0) (habs : |σ| = 
         have hy1 : y 0 < 1 := by
           have h2 : (((I₁).symm y).val 0) < 1 := by simpa [IccLeftChart] using hy.2
           linarith
-        change min (((I₁).symm y).val 0 + 0) 1 = min (max (y 0) 0) 1
-        rw [hsym, add_zero, max_eq_left hy0]
+        change min (((I₁).symm y).val 0 + 0) 1 = max 0 (min 1 (y 0))
+        rw [hsym, add_zero, min_eq_left hy1.le, min_eq_right hy1.le, max_eq_right hy0]
       rw [setIntegral_congr_fun (measurableSet_extend_target _) hfn, htgt,
         hmp.setIntegral_preimage_emb e1.measurableEmbedding (fun t => ρ i (clamp t)) (Ico 0 1)]
     · have hch : chartAt (EuclideanHalfSpace (0 + 1)) i = IccRightChart 0 1 := by
@@ -1629,8 +1591,9 @@ private lemma iccMetric_integral_one (σ : ℝ) (hσ : σ ≠ 0) (habs : |σ| = 
         have hy1 : y 0 < 1 := by
           have h2 : (((I₁).symm y).val 0) < 1 := by simpa [IccRightChart] using hy.2
           linarith
-        change max (1 - ((I₁).symm y).val 0) 0 = min (max (1 - y 0) 0) 1
-        rw [hsym, max_eq_left (by linarith : 0 ≤ 1 - y 0), min_eq_left (by linarith : 1 - y 0 ≤ 1)]
+        change max (1 - ((I₁).symm y).val 0) 0 = max 0 (min 1 (1 - y 0))
+        rw [hsym, max_eq_left (by linarith : 0 ≤ 1 - y 0),
+          min_eq_right (by linarith : 1 - y 0 ≤ 1), max_eq_right (by linarith : 0 ≤ 1 - y 0)]
       rw [setIntegral_congr_fun (measurableSet_extend_target _) hfn, htgt,
         hmp.setIntegral_preimage_emb e1.measurableEmbedding
           (fun t => ρ i (clamp (1 - t))) (Ico 0 1)]

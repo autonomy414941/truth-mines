@@ -40,8 +40,13 @@ parallel metric proxies or re-implemented partitions of unity:
   `DifferentiableAt.mem_interior_convex_of_surjective_fderiv`,
   `OpenPartialHomeomorph.interior_extend_target_subset_interior_range`,
   `fderivWithin_extChartAt_comp_extChartAt_symm_range`,
-  `modelWithCornersEuclideanHalfSpace_symm_apply_of_le`, and the Jacobian
-  change-of-variables formula.
+  `modelWithCornersEuclideanHalfSpace_symm_apply_of_le`,
+  `ContMDiffWithinAt.contMDiffWithinAt_tangentMapWithin`,
+  `ContMDiffAt.contMDiffAt_tangentMap`, `ContMDiffWithinAt.clm_bundle_apply₂`,
+  `contMDiff_snd_tangentBundle_modelSpace`, `nhdsWithin_extend_target_eq`,
+  `isOpen_extend_target`, `continuousAt_extend_symm'`,
+  `Filter.EventuallyEq.fderivWithin_eq_of_mem`, `Set.projIcc` /
+  `continuous_projIcc`, and the Jacobian change-of-variables formula.
 
 ## Module layout
 

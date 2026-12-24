@@ -49,19 +49,18 @@ variable {n : ℕ} {H M : Type*} [TopologicalSpace H]
 
 local notation "Euc" => EuclideanSpace ℝ (Fin n)
 
-
-
 private lemma setLIntegral_eq_of_subset_of_ae_sdiff_eq_zero {α : Type*} [MeasurableSpace α]
     {μ : Measure α} {s₁ s₂ : Set α} {f : α → ℝ≥0∞}
     (hs₁ : MeasurableSet s₁) (hs₂ : MeasurableSet s₂) (hsub : s₁ ⊆ s₂)
     (hzero : ∀ᵐ x ∂μ, x ∈ s₂ \ s₁ → f x = 0) :
     ∫⁻ x in s₁, f x ∂μ = ∫⁻ x in s₂, f x ∂μ := by
-  have hunion : s₁ ∪ (s₂ \ s₁) = s₂ := union_sdiff_cancel hsub
-  have hdisj : Disjoint s₁ (s₂ \ s₁) := disjoint_sdiff_self_right
-  rw [← hunion, lintegral_union (hs₂.diff hs₁) hdisj]
-  have h0 : ∫⁻ x in s₂ \ s₁, f x ∂μ = 0 := by
-    rw [lintegral_congr_ae ((ae_restrict_iff' (hs₂.diff hs₁)).mpr hzero), lintegral_zero]
-  rw [h0, add_zero]
+  rw [← lintegral_indicator hs₁, ← lintegral_indicator hs₂]
+  refine lintegral_congr_ae (hzero.mono fun x hx => ?_)
+  by_cases h1 : x ∈ s₁
+  · simp [h1, hsub h1]
+  · by_cases h2 : x ∈ s₂
+    · simp [h1, h2, hx ⟨h2, h1⟩]
+    · simp [h1, h2]
 
 /-- Regularity assumptions satisfied by both the boundaryless model `𝓘(ℝ, Euc)` and the
 half-space model `𝓡∂ (m + 1)`: the frontier of `range I` has zero Lebesgue measure, transition maps
@@ -95,7 +94,12 @@ theorem admissibleModel_halfSpace {m : ℕ} {N : Type*} [TopologicalSpace N]
         y ∈ { y | 0 ≤ y.ofLp 0 })
     have h2 : 0 ≤ ((𝓡∂ (m + 1)).extendCoordChange e₁ e₂ y).ofLp 0 :=
       (range_modelWithCornersEuclideanHalfSpace (m + 1) ▸
-        e₂.extend_target_subset_range (by rw [← (𝓡∂ (m + 1)).extendCoordChange_symm]; exact ((𝓡∂ (m + 1)).extendCoordChange e₁ e₂).map_source hy : (𝓡∂ (m + 1)).extendCoordChange e₁ e₂ y ∈ ((𝓡∂ (m + 1)).extendCoordChange e₂ e₁).source).1 :
+        e₂.extend_target_subset_range
+          (by
+            rw [← (𝓡∂ (m + 1)).extendCoordChange_symm]
+            exact ((𝓡∂ (m + 1)).extendCoordChange e₁ e₂).map_source hy :
+            (𝓡∂ (m + 1)).extendCoordChange e₁ e₂ y ∈
+              ((𝓡∂ (m + 1)).extendCoordChange e₂ e₁).source).1 :
         (𝓡∂ (m + 1)).extendCoordChange e₁ e₂ y ∈ { y | 0 ≤ y.ofLp 0 })
     change 0 < ((𝓡∂ (m + 1)).extendCoordChange e₁ e₂ y).ofLp 0 ↔ 0 < y.ofLp 0
     rw [lt_iff_le_and_ne, lt_iff_le_and_ne]
@@ -140,7 +144,8 @@ private lemma extend_mem_interior_range_of_isInteriorPoint (hadm : AdmissibleMod
     exact hxs
   have hi := (hadm.transition_interior_iff (IsManifold.chart_mem_maximalAtlas x) he
     ((chartAt H x).extend I x) hmem_ov).mpr hxi_r
-  simpa [ModelWithCorners.extendCoordChange, PartialEquiv.coe_trans, Function.comp_apply, hcl] using hi
+  simpa [ModelWithCorners.extendCoordChange, PartialEquiv.coe_trans,
+    Function.comp_apply, hcl] using hi
 
 /-- Non-negative coordinate Lebesgue integral of `f : M → ℝ≥0∞` weighted by `√|det g|`. -/
 def chartLIntegral (g : PseudoRiemannianMetric I M) (e : OpenPartialHomeomorph M H)
@@ -162,7 +167,8 @@ lemma isOpen_extendCoordChange_source_inter_interior (e₁ e₂ : OpenPartialHom
       ((I.symm ⁻¹' e₁.target) ∩ (fun z : Euc => e₁.symm (I.symm z)) ⁻¹' e₂.source) ∩
         interior (range I) := by
     ext y
-    simp only [ModelWithCorners.extendCoordChange, PartialEquiv.trans_source, PartialEquiv.symm_source, mem_inter_iff, mem_extend_target_iff, mem_preimage]
+    simp only [ModelWithCorners.extendCoordChange, PartialEquiv.trans_source,
+      PartialEquiv.symm_source, mem_inter_iff, mem_extend_target_iff, mem_preimage]
     constructor
     · rintro ⟨⟨⟨_, h1⟩, h2⟩, hi⟩
       exact ⟨⟨h1, (e₂.extend_source (I := I)) ▸ h2⟩, hi⟩
@@ -787,12 +793,8 @@ theorem chartDivergence_eq_of_mem_inter (hadm : AdmissibleModel I M)
           have hdiv0 : chartDivergence g ec (fun x => φ x • X x) ((ec.extend I).symm y) = 0 := by
             rw [chartDivergence_smul g hec (hφ_smooth.of_le (by simp)) hX
               ((ec.extend_source (I := I)) ▸ (ec.extend I).map_target hy), hnt_φ, zero_mul, zero_add]
-            have hcomp_ev : φ ∘ (ec.extend I).symm =ᶠ[𝓝[range I] y] 0 := by
-              have hcont := (ec.continuousOn_extend_symm).continuousWithinAt hy
-              have htend : Tendsto (ec.extend I).symm (𝓝[range I] y) (𝓝 ((ec.extend I).symm y)) :=
-                hcont.tendsto.mono_left (nhdsWithin_eq_iff_eventuallyEqSet.mpr
-                  (extend_target_eventuallyEq_range (I := I) ec hy)).symm.le
-              filter_upwards [htend.eventually hφ_ev] with z hz; exact hz
+            have hcomp_ev : φ ∘ (ec.extend I).symm =ᶠ[𝓝[range I] y] 0 :=
+              nhdsWithin_le_nhds ((ec.continuousAt_extend_symm' hy).eventually hφ_ev)
             have hrt := (ec.extend I).right_inv hy
             rw [hrt, (hasFDerivWithinAt_const (0 : ℝ) y (range I) |>.congr_of_eventuallyEq
               hcomp_ev hnt_φ).fderivWithin (I.uniqueDiffOn y (ec.extend_target_subset_range hy))]
@@ -1427,7 +1429,6 @@ theorem boundaryMeasure_integral_eq_sum_chartIntegral_on_boundary
     (ρ i.1 (((e i.1).extend I∂).symm (halfSpaceEmbedding m y')) *
       ((𝓡∂ (m + 1)).boundary M).indicator f (((e i.1).extend I∂).symm (halfSpaceEmbedding m y'))) = _
   rw [Set.indicator_of_mem hbd_mem]
-
 
 theorem boundaryMeasure_eq_zero_of_boundary_empty [CompactSpace M] [T2Space M]
     (g : PseudoRiemannianMetric I∂ M) (hempty : I∂.boundary M = ∅) :
