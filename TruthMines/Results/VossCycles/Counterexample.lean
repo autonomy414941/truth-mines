@@ -1,4 +1,6 @@
-import TruthMines.VossCycles.Defs
+module
+
+public import TruthMines.Results.VossCycles.Statement
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.Fintype.BigOperators
@@ -34,11 +36,39 @@ Taking `a = r - 1` and `m = max 2 ℓ` disproves Voss's conjecture for `k = 5` a
 (as well as every `k ≥ 6` and every `r ≥ 2k`), for every longest cycle and every `D_ℓ` threshold `ℓ`.
 -/
 
-set_option autoImplicit false
+@[expose] public section
 
-namespace TruthMines.VossCycles
+namespace TruthMines.Results.VossCycles
 
 open SimpleGraph Finset
+
+/-- In a finite graph, `c.supp.ncard` coincides with `Fintype.card c.supp`. -/
+lemma connectedComponent_supp_ncard_eq_card {V : Type*} [Fintype V] {G : SimpleGraph V}
+    (c : G.ConnectedComponent) [Fintype c.supp] :
+    c.supp.ncard = Fintype.card c.supp := by
+  rw [Set.ncard_eq_toFinset_card', Set.toFinset_card]
+
+/-- Every cycle in a finite graph has length at most `Fintype.card V`. -/
+lemma cycle_length_le_card {V : Type*} [Fintype V] {G : SimpleGraph V} {a : V}
+    (C : G.Walk a a) (hC : C.IsCycle) : C.length ≤ Fintype.card V := by
+  have hnodup : C.support.tail.Nodup := hC.support_nodup
+  have hlen : C.support.tail.length = C.length := by
+    rw [List.length_tail, C.length_support]; omega
+  rw [← hlen]
+  exact hnodup.length_le_card
+
+/-- If `m` is an upper bound on all cycle lengths in `G` and is attained by some cycle, then
+`circumference G = m`. -/
+lemma circumference_eq_of_bounds {V : Type*} [Fintype V] [DecidableEq V]
+    {G : SimpleGraph V} [DecidableRel G.Adj] {m : ℕ}
+    (h_att : ∃ (a : V) (C : G.Walk a a), C.IsCycle ∧ C.length = m)
+    (h_ub : ∀ (a : V) (C : G.Walk a a), C.IsCycle → C.length ≤ m) :
+    circumference G = m := by
+  unfold circumference
+  have hmem : m ∈ cycleLengths G := h_att
+  have hbdd : BddAbove (cycleLengths G) := ⟨m, fun _ ⟨_, _, hC, hlen⟩ => hlen ▸ h_ub _ _ hC⟩
+  exact le_antisymm (csSup_le ⟨m, hmem⟩ fun _ ⟨_, _, hC, hlen⟩ => hlen ▸ h_ub _ _ hC)
+    (le_csSup hbdd hmem)
 
 /-- Vertices of `K_a ∨ (a + 1) K_{1, m}`:
 - `Sum.inl i` (`i : Fin a`): vertex `i` of the central clique `K_a`;
@@ -830,4 +860,4 @@ theorem voss_conjecture_counterexample_k5_59 :
   · intro u C hC
     exact vossGraph_not_isDlCycle (by omega) C hC
 
-end TruthMines.VossCycles
+end TruthMines.Results.VossCycles
