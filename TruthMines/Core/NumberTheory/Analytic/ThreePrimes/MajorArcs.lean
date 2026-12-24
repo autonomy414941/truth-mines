@@ -37,7 +37,7 @@ theorem mem_reducedFractions {Q : ℕ} {i : Σ _ : ℕ, ℕ} :
     i ∈ reducedFractions Q ↔ (0 < i.1 ∧ i.1 ≤ Q) ∧ i.2 < i.1 ∧ i.2.Coprime i.1 := by
   simp [reducedFractions]
 
-private theorem card_reducedFractions_le (Q : ℕ) : #(reducedFractions Q) ≤ Q * Q := by
+theorem card_reducedFractions_le (Q : ℕ) : #(reducedFractions Q) ≤ Q * Q := by
   rw [reducedFractions, card_sigma]
   calc _ ≤ ∑ _q ∈ Ioc 0 Q, Q := sum_le_sum fun q hq ↦
         (card_filter_le _ _).trans (by rw [card_range]; exact (mem_Ioc.1 hq).2)
@@ -221,7 +221,7 @@ private theorem sum_coprime_fourierChar_neg {q : ℕ} (hq : 0 < q) (n : ℕ) :
   congr 3
   ring
 
-private theorem norm_pow_sub_pow_le {x y : ℂ} {B : ℝ} (hx : ‖x‖ ≤ B) (hy : ‖y‖ ≤ B) (k : ℕ) :
+theorem norm_pow_sub_pow_le {x y : ℂ} {B : ℝ} (hx : ‖x‖ ≤ B) (hy : ‖y‖ ≤ B) (k : ℕ) :
     ‖x ^ (k + 1) - y ^ (k + 1)‖ ≤ ‖x - y‖ * ((k + 1) * B ^ k) := by
   have hB : 0 ≤ B := (norm_nonneg x).trans hx
   induction k with

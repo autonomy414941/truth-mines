@@ -1,6 +1,7 @@
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.NumberTheory.ArithmeticFunction.Moebius
 import TruthMines.DegreeTwoIndexTwoManin.LocalDensities
+import TruthMines.Core.NumberTheory.Sieve.DivisorSubpower
 
 /-!
 # GCD Stratification, Double Möbius Truncation, and Power-Saving Tail Estimates
@@ -71,236 +72,6 @@ lemma moebius_sum_divisors_eq {n : ℕ} (_hn : 1 ≤ n) :
     congrArg Int.cast h1
   push_cast at hcast
   simpa using hcast
-
-private lemma card_divisors_mul_le {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b) :
-    #((a * b).divisors) ≤ #(a.divisors) * #(b.divisors) := by
-  rw [← Finset.card_product]
-  let f : ℕ → ℕ × ℕ := fun k => (Nat.gcd k a, k / Nat.gcd k a)
-  refine Finset.card_le_card_of_injOn f (fun k hk => ?_) (fun k₁ _ k₂ _ hfeq => ?_)
-  · simp only [Finset.mem_coe] at hk ⊢
-    rw [Nat.mem_divisors] at hk
-    rcases hk with ⟨hkab, _⟩
-    have hg_pos : 0 < Nat.gcd k a := Nat.gcd_pos_of_pos_right k ha
-    have hg_dvd_k : Nat.gcd k a ∣ k := Nat.gcd_dvd_left k a
-    have hg_dvd_a : Nat.gcd k a ∣ a := Nat.gcd_dvd_right k a
-    rw [Finset.mem_product, Nat.mem_divisors, Nat.mem_divisors]
-    refine ⟨⟨hg_dvd_a, by omega⟩, ⟨?_, by omega⟩⟩
-    have hcop : Nat.Coprime (k / Nat.gcd k a) (a / Nat.gcd k a) :=
-      Nat.coprime_div_gcd_div_gcd hg_pos
-    have hmul_dvd : (k / Nat.gcd k a) ∣ (a / Nat.gcd k a) * b := by
-      rcases hkab with ⟨q, hq⟩
-      refine ⟨q, ?_⟩
-      apply Nat.eq_of_mul_eq_mul_left hg_pos
-      calc Nat.gcd k a * ((a / Nat.gcd k a) * b)
-          = (Nat.gcd k a * (a / Nat.gcd k a)) * b := by ring
-        _ = a * b := by rw [Nat.mul_div_cancel' hg_dvd_a]
-        _ = k * q := hq
-        _ = (Nat.gcd k a * (k / Nat.gcd k a)) * q := by rw [Nat.mul_div_cancel' hg_dvd_k]
-        _ = Nat.gcd k a * ((k / Nat.gcd k a) * q) := by ring
-    exact hcop.dvd_of_dvd_mul_left hmul_dvd
-  · have h1 : (f k₁).1 = (f k₂).1 := congrArg Prod.fst hfeq
-    have h2 : (f k₁).2 = (f k₂).2 := congrArg Prod.snd hfeq
-    dsimp [f] at h1 h2
-    calc k₁ = Nat.gcd k₁ a * (k₁ / Nat.gcd k₁ a) := (Nat.mul_div_cancel' (Nat.gcd_dvd_left _ _)).symm
-      _ = Nat.gcd k₂ a * (k₂ / Nat.gcd k₂ a) := by rw [h2, h1]
-      _ = k₂ := Nat.mul_div_cancel' (Nat.gcd_dvd_left _ _)
-
-private lemma card_divisors_prime_pow_le {p : ℕ} (hp : p.Prime) (e : ℕ) :
-    #((p ^ e).divisors) ≤ e + 1 := by
-  have hsub : (p ^ e).divisors ⊆ (Finset.range (e + 1)).image (fun j => p ^ j) := by
-    intro k hk
-    rw [Nat.mem_divisors] at hk
-    obtain ⟨j, hj, rfl⟩ := (Nat.dvd_prime_pow hp).mp hk.1
-    exact Finset.mem_image.mpr ⟨j, Finset.mem_range.mpr (Nat.lt_succ_of_le hj), rfl⟩
-  calc #((p ^ e).divisors)
-      ≤ #((Finset.range (e + 1)).image (fun j => p ^ j)) := Finset.card_le_card hsub
-    _ ≤ #(Finset.range (e + 1)) := Finset.card_image_le
-    _ = e + 1 := Finset.card_range (e + 1)
-
-private lemma exists_max_prime_pow_dvd {p n : ℕ} (hp : p.Prime) (hn : 1 ≤ n) :
-    ∃ e m : ℕ, n = p ^ e * m ∧ 1 ≤ m ∧ ¬ (p ∣ m) := by
-  induction n using Nat.strong_induction_on with
-  | h n ih =>
-    by_cases hdvd : p ∣ n
-    · rcases hdvd with ⟨k, rfl⟩
-      have hk_pos : 1 ≤ k := by
-        rcases Nat.eq_zero_or_pos k with rfl | hk
-        · simp at hn
-        · exact hk
-      have hk_lt : k < p * k := lt_mul_of_one_lt_left hk_pos hp.one_lt
-      obtain ⟨e, m, hkm, hm_pos, hp_ndvd⟩ := ih k hk_lt hk_pos
-      refine ⟨e + 1, m, ?_, hm_pos, hp_ndvd⟩
-      rw [hkm, pow_succ']; ring
-    · exact ⟨0, n, by simp, hn, hdvd⟩
-
-private lemma finset_one_le_prod_real {α : Type*} (s : Finset α) (f : α → ℝ)
-    (hf : ∀ x ∈ s, 1 ≤ f x) : 1 ≤ ∏ x ∈ s, f x := by
-  induction s using Finset.induction_on with
-  | empty => simp
-  | @insert a s ha ih =>
-    rw [Finset.prod_insert ha]
-    have h1 : 1 ≤ f a := hf a (Finset.mem_insert_self a s)
-    have h2 : 1 ≤ ∏ x ∈ s, f x := ih (fun x hx => hf x (Finset.mem_insert_of_mem hx))
-    nlinarith
-
-private lemma finset_prod_le_prod_of_subset_real {α : Type*} [DecidableEq α]
-    {s t : Finset α} (hst : s ⊆ t) (f : α → ℝ) (hf : ∀ x ∈ t, 1 ≤ f x) :
-    (∏ x ∈ s, f x) ≤ ∏ x ∈ t, f x := by
-  have hunion : s ∪ (t \ s) = t := Finset.union_sdiff_of_subset hst
-  rw [← hunion, Finset.prod_union Finset.disjoint_sdiff]
-  have h1 : 0 ≤ ∏ x ∈ s, f x :=
-    le_trans zero_le_one (finset_one_le_prod_real s f (fun x hx => hf x (hst hx)))
-  have h2 : 1 ≤ ∏ x ∈ t \ s, f x :=
-    finset_one_le_prod_real (t \ s) f (fun x hx => hf x (Finset.sdiff_subset hx))
-  nlinarith
-
-/-- Explicit `O_ε(n^ε)` divisor bound: for every `ε > 0`, there exists `C ≥ 1` such that
-`#(n.divisors) ≤ C * n^ε` for all `n ≥ 1`. -/
-lemma card_divisors_le_rpow {ε : ℝ} (hε : 0 < ε) :
-    ∃ C : ℝ, 1 ≤ C ∧ ∀ n : ℕ, 1 ≤ n → (#(n.divisors) : ℝ) ≤ C * (n : ℝ) ^ ε := by
-  set P₀ : ℕ := max 2 (Nat.ceil ((2 : ℝ) ^ (1 / ε)))
-  let S₀ : Finset ℕ := (Finset.range (P₀ + 1)).filter Nat.Prime
-  let f : ℕ → ℝ := fun p => 1 + 1 / (ε * Real.log (p : ℝ))
-  have hf_ge1 : ∀ p ∈ S₀, 1 ≤ f p := by
-    intro p hp
-    have hp_prime : p.Prime := (Finset.mem_filter.mp hp).2
-    have hlog_pos : 0 < Real.log (p : ℝ) :=
-      Real.log_pos (by exact_mod_cast hp_prime.one_lt)
-    dsimp [f]
-    have : 0 ≤ 1 / (ε * Real.log (p : ℝ)) := by positivity
-    linarith
-  refine ⟨∏ p ∈ S₀, f p, finset_one_le_prod_real S₀ f hf_ge1, ?_⟩
-  suffices hmain : ∀ n : ℕ, 1 ≤ n →
-      (#(n.divisors) : ℝ) ≤ (∏ p ∈ S₀.filter (· ∣ n), f p) * (n : ℝ) ^ ε by
-    intro n hn
-    calc (#(n.divisors) : ℝ)
-        ≤ (∏ p ∈ S₀.filter (· ∣ n), f p) * (n : ℝ) ^ ε := hmain n hn
-      _ ≤ (∏ p ∈ S₀, f p) * (n : ℝ) ^ ε := by
-          refine mul_le_mul_of_nonneg_right ?_ (Real.rpow_nonneg (Nat.cast_nonneg _) _)
-          exact finset_prod_le_prod_of_subset_real (Finset.filter_subset _ _) f hf_ge1
-  intro n
-  induction n using Nat.strong_induction_on with
-  | h n ih =>
-    intro hn
-    rcases eq_or_lt_of_le hn with rfl | hn_gt1
-    · simp
-      exact finset_one_le_prod_real _ f (fun p hp => hf_ge1 p (Finset.mem_filter.mp hp).1)
-    · set p : ℕ := n.minFac
-      have hp_prime : p.Prime := Nat.minFac_prime hn_gt1.ne'
-      have hp_dvd_n : p ∣ n := Nat.minFac_dvd n
-      obtain ⟨e, m, hnm, hm_pos, hp_ndvd_m⟩ := exists_max_prime_pow_dvd hp_prime hn
-      have he_pos : 1 ≤ e := by
-        rcases Nat.eq_zero_or_pos e with rfl | he
-        · simp at hnm; subst hnm; exact (hp_ndvd_m hp_dvd_n).elim
-        · exact he
-      have hpe_gt1 : 1 < p ^ e := one_lt_pow₀ hp_prime.one_lt (by omega)
-      have hm_lt : m < n := by
-        rw [hnm]
-        exact lt_mul_of_one_lt_left hm_pos hpe_gt1
-      have hih_m := ih m hm_lt hm_pos
-      have hdiv_le : (#(n.divisors) : ℝ) ≤ ((e : ℝ) + 1) * (#(m.divisors) : ℝ) := by
-        rw [hnm]
-        have h1 := card_divisors_mul_le (Nat.one_le_pow e p hp_prime.pos) hm_pos
-        have h2 := card_divisors_prime_pow_le hp_prime e
-        have hle_nat : #((p ^ e * m).divisors) ≤ (e + 1) * #(m.divisors) :=
-          le_trans h1 (Nat.mul_le_mul_right _ h2)
-        exact_mod_cast hle_nat
-      have hp_pos : (0 : ℝ) < (p : ℝ) := Nat.cast_pos.mpr hp_prime.pos
-      have hpe_rpow : (((p ^ e : ℕ) : ℝ)) ^ ε = ((p : ℝ) ^ ε) ^ e := by
-        push_cast
-        rw [← Real.rpow_natCast (p : ℝ) e, ← Real.rpow_mul hp_pos.le, mul_comm,
-          Real.rpow_mul hp_pos.le, Real.rpow_natCast]
-      have hn_rpow : (n : ℝ) ^ ε = (((p ^ e : ℕ) : ℝ) ^ ε) * (m : ℝ) ^ ε := by
-        rw [hnm, Nat.cast_mul, Real.mul_rpow (Nat.cast_nonneg _) (Nat.cast_nonneg _)]
-      by_cases hpP : p ≤ P₀
-      · have hp_mem_S₀ : p ∈ S₀ :=
-          Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (Nat.lt_succ_of_le hpP), hp_prime⟩
-        have hp_mem_fn : p ∈ S₀.filter (· ∣ n) :=
-          Finset.mem_filter.mpr ⟨hp_mem_S₀, hp_dvd_n⟩
-        have hsub_filt : S₀.filter (· ∣ m) ⊆ (S₀.filter (· ∣ n)).erase p := by
-          intro q hq
-          rw [Finset.mem_erase, Finset.mem_filter]
-          rw [Finset.mem_filter] at hq
-          refine ⟨fun hqp => hp_ndvd_m (hqp ▸ hq.2), hq.1, ?_⟩
-          rw [hnm]; exact dvd_mul_of_dvd_right hq.2 _
-        have hprod_le : f p * (∏ q ∈ S₀.filter (· ∣ m), f q) ≤
-            ∏ q ∈ S₀.filter (· ∣ n), f q := by
-          rw [← Finset.mul_prod_erase (S₀.filter (· ∣ n)) f hp_mem_fn]
-          refine mul_le_mul_of_nonneg_left ?_ (le_trans zero_le_one (hf_ge1 p hp_mem_S₀))
-          exact finset_prod_le_prod_of_subset_real hsub_filt f
-            (fun q hq => hf_ge1 q (Finset.mem_filter.mp (Finset.mem_of_mem_erase hq)).1)
-        have he_bound : ((e : ℝ) + 1) ≤ f p * (((p ^ e : ℕ) : ℝ) ^ ε) := by
-          have hlog_pos : 0 < Real.log (p : ℝ) :=
-            Real.log_pos (by exact_mod_cast hp_prime.one_lt)
-          set η : ℝ := ε * Real.log (p : ℝ)
-          have hη_pos : 0 < η := mul_pos hε hlog_pos
-          have hexp_eq : Real.exp (η * (e : ℝ)) = (((p ^ e : ℕ) : ℝ) ^ ε) := by
-            rw [hpe_rpow, Real.rpow_def_of_pos hp_pos, ← Real.exp_nat_mul]
-            congr 1; dsimp [η]; ring
-          have hexp_ge : η * (e : ℝ) + 1 ≤ (((p ^ e : ℕ) : ℝ) ^ ε) := by
-            rw [← hexp_eq]; exact Real.add_one_le_exp (η * (e : ℝ))
-          have hpe_ge1 : (1 : ℝ) ≤ (((p ^ e : ℕ) : ℝ) ^ ε) := by
-            linarith [mul_nonneg hη_pos.le (Nat.cast_nonneg (α := ℝ) e)]
-          have he_div : (e : ℝ) ≤ (1 / η) * (((p ^ e : ℕ) : ℝ) ^ ε) := by
-            rw [one_div, inv_mul_eq_div, le_div_iff₀ hη_pos, mul_comm]
-            linarith
-          calc (e : ℝ) + 1
-              ≤ (1 / η) * (((p ^ e : ℕ) : ℝ) ^ ε) + (((p ^ e : ℕ) : ℝ) ^ ε) :=
-                add_le_add he_div hpe_ge1
-            _ = f p * (((p ^ e : ℕ) : ℝ) ^ ε) := by dsimp [f, η]; ring
-        calc (#(n.divisors) : ℝ)
-            ≤ ((e : ℝ) + 1) * (#(m.divisors) : ℝ) := hdiv_le
-          _ ≤ (f p * (((p ^ e : ℕ) : ℝ) ^ ε)) *
-                ((∏ q ∈ S₀.filter (· ∣ m), f q) * (m : ℝ) ^ ε) :=
-              mul_le_mul he_bound hih_m (Nat.cast_nonneg _)
-                (mul_nonneg (le_trans zero_le_one (hf_ge1 p hp_mem_S₀))
-                  (Real.rpow_nonneg (Nat.cast_nonneg _) _))
-          _ = (f p * ∏ q ∈ S₀.filter (· ∣ m), f q) * (n : ℝ) ^ ε := by
-              rw [hn_rpow]; ring
-          _ ≤ (∏ q ∈ S₀.filter (· ∣ n), f q) * (n : ℝ) ^ ε :=
-              mul_le_mul_of_nonneg_right hprod_le (Real.rpow_nonneg (Nat.cast_nonneg _) _)
-      · have hp_gt : P₀ < p := lt_of_not_ge hpP
-        have hsub_filt : S₀.filter (· ∣ m) ⊆ S₀.filter (· ∣ n) := by
-          intro q hq
-          rw [Finset.mem_filter] at hq ⊢
-          exact ⟨hq.1, by rw [hnm]; exact dvd_mul_of_dvd_right hq.2 _⟩
-        have hprod_le : (∏ q ∈ S₀.filter (· ∣ m), f q) ≤ ∏ q ∈ S₀.filter (· ∣ n), f q :=
-          finset_prod_le_prod_of_subset_real hsub_filt f
-            (fun q hq => hf_ge1 q (Finset.mem_filter.mp hq).1)
-        have hp_eps_ge2 : (2 : ℝ) ≤ (p : ℝ) ^ ε := by
-          have hp_ge_ceil : Nat.ceil ((2 : ℝ) ^ (1 / ε)) ≤ p :=
-            le_trans (le_max_right _ _) hp_gt.le
-          have hp_ge_pow : (2 : ℝ) ^ (1 / ε) ≤ (p : ℝ) :=
-            le_trans (Nat.le_ceil _) (by exact_mod_cast hp_ge_ceil)
-          calc (2 : ℝ)
-              = ((2 : ℝ) ^ (1 / ε)) ^ ε := by
-                rw [← Real.rpow_mul (by norm_num : (0 : ℝ) ≤ 2), one_div_mul_cancel hε.ne',
-                  Real.rpow_one]
-            _ ≤ (p : ℝ) ^ ε :=
-                Real.rpow_le_rpow (Real.rpow_nonneg (by norm_num) _) hp_ge_pow hε.le
-        have he_two : (e : ℝ) + 1 ≤ (2 : ℝ) ^ e := by
-          have hnat : ∀ t : ℕ, t + 1 ≤ 2 ^ t := by
-            intro t
-            induction t with
-            | zero => norm_num
-            | succ k ihk =>
-              have h2k : 1 ≤ 2 ^ k := Nat.one_le_two_pow
-              rw [pow_succ]
-              omega
-          exact_mod_cast hnat e
-        have he_bound : (e : ℝ) + 1 ≤ (((p ^ e : ℕ) : ℝ) ^ ε) := by
-          rw [hpe_rpow]
-          exact le_trans he_two (pow_le_pow_left₀ (by norm_num) hp_eps_ge2 e)
-        calc (#(n.divisors) : ℝ)
-            ≤ ((e : ℝ) + 1) * (#(m.divisors) : ℝ) := hdiv_le
-          _ ≤ (((p ^ e : ℕ) : ℝ) ^ ε) *
-                ((∏ q ∈ S₀.filter (· ∣ m), f q) * (m : ℝ) ^ ε) :=
-              mul_le_mul he_bound hih_m (Nat.cast_nonneg _)
-                (Real.rpow_nonneg (Nat.cast_nonneg _) _)
-          _ = (∏ q ∈ S₀.filter (· ∣ m), f q) * (n : ℝ) ^ ε := by
-              rw [hn_rpow]; ring
-          _ ≤ (∏ q ∈ S₀.filter (· ∣ n), f q) * (n : ℝ) ^ ε :=
-              mul_le_mul_of_nonneg_right hprod_le (Real.rpow_nonneg (Nat.cast_nonneg _) _)
 
 /-- Exponents `θ = 5/8 + 1/9600`, `α = (1 + 2θ)/3 = 3/4 + 1/14400`, `β = 2θ = 5/4 + 1/4800`
 used in the unified geometric-mean height bound. -/
@@ -2136,7 +1907,7 @@ private lemma exists_outerFiberIndex_weight_bound :
           (1 / ((idx.2.2.1 : ℝ) ^ coneExpAlpha *
             ((max idx.2.2.1 idx.2.2.2.natAbs : ℕ) : ℝ) ^ coneExpBeta))) ≤ C := by
   obtain ⟨C₂, hC₂_ge1, hC₂⟩ := exists_sum_2d_cone_weight_bound
-  obtain ⟨C_u, hCu_ge1, hCu⟩ := card_divisors_le_rpow (ε := (1 : ℝ) / 360) (by norm_num)
+  obtain ⟨C_u, hCu_ge1, hCu⟩ := TruthMines.Core.NumberTheory.Sieve.card_divisors_le_rpow (ε := (1 : ℝ) / 360) (by norm_num)
   set q : ℝ := 14683 / 14400
   have hq_gt1 : 1 < q := by dsimp [q]; norm_num
   have hsum_l : Summable fun l : ℕ => ((l : ℝ) ^ q)⁻¹ :=
@@ -2240,7 +2011,7 @@ lemma tail_G_bound {d : ℤ} (hd : ¬ IsSquare d) :
         C * B ^ ((3 : ℝ) / 2 - 1 / 800) := by
   have hd_ne : d ≠ 0 := ne_zero_of_not_isSquare hd
   obtain ⟨C_out, hCout_ge1, hCout⟩ := exists_outerFiberIndex_weight_bound
-  obtain ⟨C_q, hCq_ge1, hCq⟩ := card_divisors_le_rpow (ε := (1 : ℝ) / 38400) (by norm_num)
+  obtain ⟨C_q, hCq_ge1, hCq⟩ := TruthMines.Core.NumberTheory.Sieve.card_divisors_le_rpow (ε := (1 : ℝ) / 38400) (by norm_num)
   set K_d : ℝ := ((1 + d.natAbs : ℕ) : ℝ) ^ 2
   have hKd_pos : 0 < K_d := by dsimp [K_d]; positivity
   set C_G : ℝ := 4 * ((d.natAbs ^ 2 : ℕ) : ℝ) * C_q * (K_d ^ ((1 : ℝ) / 38400)) * C_out
@@ -2525,7 +2296,7 @@ lemma tail_h_bound {d : ℤ} (hd : ¬ IsSquare d) :
         C * B ^ ((3 : ℝ) / 2 - 1 / 800) := by
   have hd_ne : d ≠ 0 := ne_zero_of_not_isSquare hd
   obtain ⟨C_out, hCout_ge1, hCout⟩ := exists_outerFiberIndex_weight_bound
-  obtain ⟨C_q, hCq_ge1, hCq⟩ := card_divisors_le_rpow (ε := (1 : ℝ) / 76800) (by norm_num)
+  obtain ⟨C_q, hCq_ge1, hCq⟩ := TruthMines.Core.NumberTheory.Sieve.card_divisors_le_rpow (ε := (1 : ℝ) / 76800) (by norm_num)
   set K_d : ℝ := ((1 + d.natAbs : ℕ) : ℝ) ^ 2
   have hKd_pos : 0 < K_d := by dsimp [K_d]; positivity
   set C_h : ℝ := 4 * ((d.natAbs ^ 2 : ℕ) : ℝ) * (C_q ^ 2) * (K_d ^ ((1 : ℝ) / 38400)) * C_out

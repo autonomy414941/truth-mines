@@ -22,7 +22,7 @@ local notation "I₀" => 𝓘(ℝ,E)
 local notation "Field" => PseudoRiemannianMetric.TangentField I₀ M
 local notation "Conn" => CovariantDerivative I₀ E (TangentSpace I₀ : M → Type _)
 
-private theorem transition_velocity (c d : OpenPartialHomeomorph M E)
+theorem transition_velocity (c d : OpenPartialHomeomorph M E)
     (hc : c ∈ IsManifold.maximalAtlas I₀ ∞ M) {p : M} (hp : p ∈ c.source)
     (v : TangentSpace I₀ p) :
     fderiv ℝ (fun y => d (c.symm y)) (c p) (mvfderiv I₀ c p v) = mvfderiv I₀ d p v := by
@@ -81,6 +81,64 @@ def IsGeodesicOn (D : Conn) (γ : ℝ → M) (J : Set ℝ) : Prop :=
           (D (AtlasChart.field c (chartVelocity c γ t)) (γ t)
             (AtlasChart.field c (chartVelocity c γ t) (γ t)))) t
 
+/-- Components of an arbitrary native tangent field along a curve. -/
+def chartField (c : OpenPartialHomeomorph M E) (γ : ℝ → M)
+    (V : (t : ℝ) → TangentSpace I₀ (γ t)) (t : ℝ) : E :=
+  mvfderiv I₀ c (γ t) (V t)
+
+/-- Covariant differentiation of an arbitrary field along a curve,
+in components. The transition correction is the derivative of the
+genuine chart transition; this is also the geodesic rate law. -/
+theorem chart_field_rate_transfer (c d : OpenPartialHomeomorph M E)
+    (hc : c ∈ IsManifold.maximalAtlas I₀ ∞ M) (hd : d ∈ IsManifold.maximalAtlas I₀ ∞ M)
+    (D : Conn) (γ : ℝ → M) (V : (t : ℝ) → TangentSpace I₀ (γ t))
+    (t : ℝ) (hg : ContMDiffAt 𝓘(ℝ,ℝ) I₀ ∞ γ t)
+    (hp : γ t ∈ c.source) (hq : γ t ∈ d.source) (w : E)
+    (hr : HasDerivAt (chartField c γ V) w t) :
+    HasDerivAt (chartField d γ V)
+      (fderiv ℝ (fun y => d (c.symm y)) (c (γ t))
+        (w + AtlasChart.connectionSymbol b c D (γ t) (chartField c γ V t) (chartVelocity c γ t)) -
+        AtlasChart.connectionSymbol b d D (γ t) (chartField d γ V t) (chartVelocity d γ t)) t := by
+  let f : E → E := fun y => d (c.symm y)
+  let u := chartField c γ V t
+  let v := chartVelocity c γ t
+  let x := c (γ t)
+  let L : E → E →L[ℝ] E := fderiv ℝ f
+  have ev : ∀ᶠ s : ℝ in 𝓝 t, γ s ∈ c.source :=
+    hg.continuousAt.preimage_mem_nhds (c.open_source.mem_nhds hp)
+  have e : (fun s => L (c (γ s)) (chartField c γ V s)) =ᶠ[𝓝 t] chartField d γ V := by
+    filter_upwards [ev] with s hs
+    exact transition_velocity c d hc hs (V s)
+  have hu : L x u = chartField d γ V t := transition_velocity c d hc hp (V t)
+  have hv : L x v = chartVelocity d γ t :=
+    transition_velocity c d hc hp (curveVelocity (I := I₀) γ t)
+  have hchart : HasDerivAt (fun s => c (γ s)) v t :=
+    chart_curve_hasDerivAt (contMDiffAt_of_mem_maximalAtlas hc hp) hg
+  have hs : ContMDiffAt I₀ I₀ ∞ d (c.symm x) := by
+    dsimp [x]; rw [c.left_inv hp]
+    exact contMDiffAt_of_mem_maximalAtlas hd hq
+  have hf : ContDiffAt ℝ ∞ f x :=
+    (hs.comp x (contMDiffAt_symm_of_mem_maximalAtlas hc (c.map_source hp))).contDiffAt
+  have hL : DifferentiableAt ℝ L x := (hf.fderiv_right (m := 1) (by simp)).differentiableAt one_ne_zero
+  have hLc : HasDerivAt (fun s => L (c (γ s))) (fderiv ℝ L x v) t :=
+    hL.hasFDerivAt.comp_hasDerivAt t hchart
+  have h := hLc.clm_apply hr
+  have hEval' : fderiv ℝ (fun y => L y u) x v = fderiv ℝ L x v u := by
+    have he := hL.hasFDerivAt.clm_apply (hasFDerivAt_const x (c := u))
+    rw [he.fderiv]
+    simp
+  have law := transition_symbol b c d hc hd D hp hq u v
+  change L x (AtlasChart.connectionSymbol b c D (γ t) u v) =
+    fderiv ℝ (fun y => L y u) x v + AtlasChart.connectionSymbol b d D (γ t) (L x u) (L x v) at law
+  rw [hEval',hu,hv] at law
+  have heq : fderiv ℝ L x v u + L x w =
+      L x (w + AtlasChart.connectionSymbol b c D (γ t) u v) -
+        AtlasChart.connectionSymbol b d D (γ t) (chartField d γ V t) (chartVelocity d γ t) := by
+    rw [map_add,law]
+    abel
+  rw [heq] at h
+  exact h.congr_of_eventuallyEq e.symm
+
 /-- The coordinate geodesic rate is independent of the chosen chart. -/
 theorem chart_rate_transfer (c d : OpenPartialHomeomorph M E)
     (hc : c ∈ IsManifold.maximalAtlas I₀ ∞ M) (hd : d ∈ IsManifold.maximalAtlas I₀ ∞ M)
@@ -90,43 +148,12 @@ theorem chart_rate_transfer (c d : OpenPartialHomeomorph M E)
       (-AtlasChart.connectionSymbol b c D (γ t) (chartVelocity c γ t) (chartVelocity c γ t)) t) :
     HasDerivAt (chartVelocity d γ)
       (-AtlasChart.connectionSymbol b d D (γ t) (chartVelocity d γ t) (chartVelocity d γ t)) t := by
-  let f : E → E := fun y => d (c.symm y)
-  let u := chartVelocity c γ t
-  let v := chartVelocity d γ t
-  let x := c (γ t)
-  let L : E → E →L[ℝ] E := fderiv ℝ f
-  have ev : ∀ᶠ s : ℝ in 𝓝 t, γ s ∈ c.source :=
-    hg.continuousAt.preimage_mem_nhds (c.open_source.mem_nhds hp)
-  have e : (fun s => L (c (γ s)) (chartVelocity c γ s)) =ᶠ[𝓝 t] chartVelocity d γ := by
-    filter_upwards [ev] with s hs
-    exact transition_velocity c d hc hs (curveVelocity (I := I₀) γ s)
-  have hv : L x u = v := transition_velocity c d hc hp (curveVelocity (I := I₀) γ t)
-  have hchart : HasDerivAt (fun s => c (γ s)) u t :=
-    chart_curve_hasDerivAt (contMDiffAt_of_mem_maximalAtlas hc hp) hg
-  have hs : ContMDiffAt I₀ I₀ ∞ d (c.symm x) := by
-    dsimp [x]; rw [c.left_inv hp]
-    exact contMDiffAt_of_mem_maximalAtlas hd hq
-  have hf : ContDiffAt ℝ ∞ f x :=
-    (hs.comp x (contMDiffAt_symm_of_mem_maximalAtlas hc (c.map_source hp))).contDiffAt
-  have hL : DifferentiableAt ℝ L x := (hf.fderiv_right (m := 1) (by simp)).differentiableAt one_ne_zero
-  have hLc : HasDerivAt (fun s => L (c (γ s))) (fderiv ℝ L x u) t := by
-    exact hL.hasFDerivAt.comp_hasDerivAt t hchart
-  have h := hLc.clm_apply hgeo
-  have hEval' : fderiv ℝ (fun y => L y u) x u = fderiv ℝ L x u u := by
-    have he := hL.hasFDerivAt.clm_apply (hasFDerivAt_const x (c := u))
-    rw [he.fderiv]
-    simp
-  have law := transition_symbol b c d hc hd D hp hq u u
-  change L x (AtlasChart.connectionSymbol b c D (γ t) u u) =
-    fderiv ℝ (fun y => L y u) x u + AtlasChart.connectionSymbol b d D (γ t) (L x u) (L x u) at law
-  rw [hEval',hv] at law
-  have heq : fderiv ℝ L x u u + L x (-AtlasChart.connectionSymbol b c D (γ t) u u) =
-      -AtlasChart.connectionSymbol b d D (γ t) v v := by
-    rw [map_neg,law]; abel
-  have h' : HasDerivAt (fun s => L (c (γ s)) (chartVelocity c γ s))
-      (-AtlasChart.connectionSymbol b d D (γ t) v v) t := by
-    rw [← heq]
-    exact h
-  exact h'.congr_of_eventuallyEq e.symm
+  have h := chart_field_rate_transfer b c d hc hd D γ (curveVelocity (I := I₀) γ)
+    t hg hp hq _ hgeo
+  change HasDerivAt (chartVelocity d γ)
+    (fderiv ℝ (fun y => d (c.symm y)) (c (γ t)) (-AtlasChart.connectionSymbol b c D (γ t) (chartVelocity c γ t) (chartVelocity c γ t) +
+      AtlasChart.connectionSymbol b c D (γ t) (chartVelocity c γ t) (chartVelocity c γ t)) -
+        AtlasChart.connectionSymbol b d D (γ t) (chartVelocity d γ t) (chartVelocity d γ t)) t at h
+  simpa only [neg_add_cancel,map_zero,zero_sub] using h
 
 end TruthMines.Core.Geometry.Lorentzian.GeodesicExponential

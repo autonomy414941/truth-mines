@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Analysis.ContourShift
 public import Mathlib.Analysis.Calculus.FDeriv.Defs
 public import Mathlib.NumberTheory.LSeries.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
@@ -133,45 +134,46 @@ theorem integral_line_eq {G : ℂ → ℂ} {σ τ L : ℝ} (hστ : σ ≤ τ)
     (hG : DifferentiableOn ℂ G {s | σ ≤ s.re ∧ s.re ≤ τ})
     (hb : ∀ s : ℂ, σ ≤ s.re → s.re ≤ τ → ‖G s‖ ≤ L * (1 + |s.im|) ^ (-(3 / 2) : ℝ)) :
     Integrable (fun t : ℝ => G (σ + t * I)) ∧ ∫ t : ℝ, G (σ + t * I) = ∫ t : ℝ, G (τ + t * I) := by
-  have hint (x : ℝ) (h1 : σ ≤ x) (h2 : x ≤ τ) : Integrable (fun t : ℝ => G (x + t * I)) := by
+  have hint (x : ℝ) (h1 : σ ≤ x) (h2 : x ≤ τ) :
+      Integrable (fun t : ℝ => G (x + t * I)) := by
     refine Integrable.mono' ((integrable_one_add_norm (E := ℝ) (μ := volume) (r := 3 / 2)
       (by norm_num)).const_mul L) ?_ (Eventually.of_forall fun t => ?_)
-    · refine Continuous.aestronglyMeasurable ?_
-      exact hG.continuousOn.comp_continuous (by fun_prop) fun t => by simp [h1, h2]
+    · exact (hG.continuousOn.comp_continuous (by fun_prop) fun t => by simp [h1, h2]).aestronglyMeasurable
     · simpa using hb (x + t * I) (by simpa using h1) (by simpa using h2)
-  refine ⟨hint σ le_rfl hστ, ?_⟩
-  have hlim (x : ℝ) (h1 : σ ≤ x) (h2 : x ≤ τ) :
-      Tendsto (fun T : ℝ => ∫ t in (-T)..T, G (x + t * I)) atTop (𝓝 (∫ t : ℝ, G (x + t * I))) :=
-    intervalIntegral_tendsto_integral (hint x h1 h2) tendsto_neg_atTop_atBot tendsto_id
-  have hdec : Tendsto (fun T : ℝ => L * (1 + |T|) ^ (-(3 / 2) : ℝ) * |τ - σ|) atTop (𝓝 0) := by
-    have h1 : Tendsto (fun T : ℝ => 1 + |T|) atTop atTop :=
+  refine ⟨hint σ le_rfl hστ,?_⟩
+  let f : ℂ→ℂ := fun z => G ((τ:ℂ)+z*I)
+  have hMap : MapsTo (fun z : ℂ => (τ:ℂ)+z*I) {z | z.im∈Icc 0 (τ-σ)}
+      {s | σ≤s.re ∧ s.re≤τ} := by
+    intro z hz
+    change σ≤((τ:ℂ)+z*I).re ∧ ((τ:ℂ)+z*I).re≤τ
+    simp only [Complex.add_re,Complex.ofReal_re,Complex.mul_re,Complex.I_re,Complex.I_im,mul_zero,mul_one,zero_sub]
+    exact ⟨by linarith [hz.2],by linarith [hz.1]⟩
+  have hf : DifferentiableOn ℂ f {z | z.im∈Icc 0 (τ-σ)} :=
+    hG.comp (by fun_prop) hMap
+  have he (t v : ℝ) : (τ:ℂ)+((t:ℂ)+v*I)*I=((τ-v:ℝ):ℂ)+t*I := by
+    apply Complex.ext <;> simp [Complex.mul_re,Complex.mul_im] <;> ring
+  have h0 : Integrable (fun t : ℝ => f (t:ℂ)) := hint τ hστ le_rfl
+  have h1 : Integrable (fun t : ℝ => f ((t:ℂ)+((τ-σ:ℝ):ℂ)*I)) := by
+    simp only [f,← Complex.ofReal_sub,he,sub_sub_cancel]
+    exact hint σ le_rfl hστ
+  let M (t : ℝ) := L*(1+|t|)^(-(3/2):ℝ)
+  have hB (t v : ℝ) (hv : v∈Icc 0 (τ-σ)) : ‖f (t+v*I)‖≤M t := by
+    change ‖G ((τ:ℂ)+((t:ℂ)+v*I)*I)‖≤_
+    rw [he]
+    simpa only [M,Complex.add_im,Complex.ofReal_im,Complex.mul_im,Complex.ofReal_re,
+      Complex.I_im,Complex.I_re,mul_one,mul_zero,add_zero,zero_add] using
+      hb (((τ-v:ℝ):ℂ)+t*I) (by simpa using (show σ≤τ-v by linarith [hv.2]))
+        (by simpa using (show τ-v≤τ by linarith [hv.1]))
+  have hpos : Tendsto M atTop (𝓝 0) := by
+    have ht : Tendsto (fun t : ℝ => 1+|t|) atTop atTop :=
       tendsto_atTop_add_const_left _ _ tendsto_abs_atTop_atTop
-    simpa using (((tendsto_rpow_neg_atTop (show (0 : ℝ) < 3 / 2 by norm_num)).comp h1).const_mul
-      L).mul_const |τ - σ|
-  have hedge (T : ℝ) : ‖∫ x in σ..τ, G (x + T * I)‖ ≤ L * (1 + |T|) ^ (-(3 / 2) : ℝ) * |τ - σ| := by
-    refine intervalIntegral.norm_integral_le_of_norm_le_const fun x hx => ?_
-    rw [uIoc_of_le hστ] at hx
-    simpa using hb (x + T * I) (by simpa using hx.1.le) (by simpa using hx.2)
-  have hedge1 : Tendsto (fun T : ℝ => ∫ x in σ..τ, G (x + T * I)) atTop (𝓝 0) :=
-    squeeze_zero_norm hedge hdec
-  have hedge2 : Tendsto (fun T : ℝ => ∫ x in σ..τ, G (x + (-T : ℝ) * I)) atTop (𝓝 0) :=
-    squeeze_zero_norm (fun T => by simpa only [abs_neg] using hedge (-T)) hdec
-  have hrect (T : ℝ) : I * (∫ t in (-T)..T, G (τ + t * I)) - I * (∫ t in (-T)..T, G (σ + t * I)) =
-      (∫ x in σ..τ, G (x + T * I)) - ∫ x in σ..τ, G (x + (-T : ℝ) * I) := by
-    have h := integral_boundary_rect_eq_zero_of_differentiableOn G (σ + (-T : ℝ) * I) (τ + T * I)
-      (hG.mono fun s hs => by
-        have h1 := (mem_reProdIm.mp hs).1
-        simp only [add_re, ofReal_re, mul_re, I_re, mul_zero, ofReal_im, I_im, mul_one, sub_self,
-          add_zero, uIcc_of_le hστ] at h1
-        exact h1)
-    simp only [add_re, ofReal_re, mul_re, I_re, mul_zero, ofReal_im, I_im, mul_one, sub_self,
-      add_zero, add_im, mul_im, zero_add, smul_eq_mul] at h
-    linear_combination h
-  have h1 := ((hlim τ hστ le_rfl).const_mul I).sub ((hlim σ le_rfl hστ).const_mul I)
-  have h2 := (hedge1.sub hedge2).congr fun T => (hrect T).symm
-  have h3 := tendsto_nhds_unique h1 h2
-  rw [sub_zero, ← mul_sub, mul_eq_zero, or_iff_right I_ne_zero, sub_eq_zero] at h3
-  exact h3.symm
+    simpa only [M,Function.comp_def,mul_zero] using
+      (((tendsto_rpow_neg_atTop (show (0:ℝ)<3/2 by norm_num)).comp ht).const_mul L)
+  have hneg : Tendsto M atBot (𝓝 0) := by
+    refine (hpos.comp tendsto_neg_atBot_atTop).congr (fun t => ?_)
+    simp [M,Function.comp_def]
+  have H := TruthMines.Core.Analysis.ContourShift.horizontal_contour_shift f (sub_nonneg.mpr hστ) hf h0 h1 M hB hpos hneg
+  simpa only [f,← Complex.ofReal_sub,he,sub_sub_cancel] using H.symm
 
 /-! ## The smoothed formula on `Re s = 2` -/
 
