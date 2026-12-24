@@ -89,6 +89,15 @@ References for the standard constructions:
   criterion `geometricTateInvariant_iff` identifies the existing
   invariant submodule for twist one with classes fixed by the
   geometric automorphisms on the true rational Tate cohomology.
+- [GeometricTatePrimitiveBasis.lean](GeometricTatePrimitiveBasis.lean):
+  uses the existing [arithmetic primitive Tate tower](../../NumberTheory/PadicHodge/TatePrimitiveTower.lean)
+  to supply the compatible primitive roots in every separable closure,
+  proving compatibility with all geometric power transitions.
+  `geometricIntegralTateBasis_galois`,
+  `geometricRationalTateBasis_galois`, and
+  `geometricRationalTateBasis_invariant_iff` give the cohomology
+  comparison and the fixed-class equivalence without assuming that
+  the user supplies such a tower.
 
 The initial finite root-sheaf construction and geometric constant
 comparison are universe-polymorphic. The finite field power tower
