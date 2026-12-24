@@ -10,9 +10,11 @@ Constructs the local transverse and meridional coordinate charts on any smooth (
 NHEK gluing and pole determination in `HorizonNHEKDetermination4.lean`:
 
 1. **Local Smooth Inverse-Function Theorem (`exists_smooth_local_inverse3`) & Quadratic Transverse
-   Geodesic-Jet Map (`transverseJet4`)**: Builds the `C^∞` `S¹`-equivariant second-order outward
-   null geodesic-jet map `S.transverseJet4` with vanishing `R = 0` geodesic acceleration
-   (`geodesicAccel4_transverseJet4_zero`).
+   Geodesic-Jet Map (`transverseJet4`)**: Builds the `C^∞` coordinate-quadratic outward null
+   geodesic-jet map `S.transverseJet4`, whose second-order jet at `R = 0` matches the
+   `S¹`-equivariant horizon initial data `(S.horizonEmbed4, S.outwardNull4)` with vanishing `R = 0`
+   geodesic acceleration (`geodesicAccel4_transverseJet4_zero`; exact off-horizon `S¹`-invariance is
+   established downstream by `S¹`-averaging in `CollarTubularChart4.lean`).
 2. **`S¹`-Invariant Horizon Redshift and Twist Profiles (`horizonRedshiftCoeff3`,
    `horizonTwistForm3`, `horizonTwistMeridional3`, `horizonTwistAxial3`)**: Defines and proves
    smoothness and `S.sphereFlow3`-invariance of the second-order horizon generator norm coefficient

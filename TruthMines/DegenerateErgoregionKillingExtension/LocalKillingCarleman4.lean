@@ -13,8 +13,8 @@ Proves the smooth (`C^∞`, non-analytic) `T`-conditional Carleman energy inequa
 extension theorem (`local_killing_extension_of_strict_T_null_convex`, Ionescu–Klainerman
 `Surv. Differ. Geom.` 20 (2015), Theorem 2.4 & Radu `arXiv:2609.23872v3`, Proposition 2.8; building
 on the Carleman and wave–transport framework of Ionescu–Klainerman `Invent. Math.` 175 (2009),
-Proposition 3.3, Alexakis–Ionescu–Klainerman `Comm. Math. Phys.` 299 (2010), Lemma 5.3 &
-Lemmas 5.5–5.8, and Ionescu–Klainerman `J. Amer. Math. Soc.` 26 (2013), Lemma 2.6, Proposition 2.9,
+Proposition 3.3, Alexakis–Ionescu–Klainerman `Comm. Math. Phys.` 299 (2010), Lemma 5.3,
+Definition 5.6, & Lemmas 5.5, 5.7–5.8, and Ionescu–Klainerman `J. Amer. Math. Soc.` 26 (2013), Lemma 2.6, Proposition 2.9,
 & Lemmas 2.10–2.11, whose 2013 extension theorem assumes strong pseudoconvexity for all tangent
 null directions) under `IsStrictlyTNullConvexAt4`, consuming the closed wave–transport system
 `exists_closed_wave_transport_killing_system` from `LocalKillingExtension4.lean` (and feeding into

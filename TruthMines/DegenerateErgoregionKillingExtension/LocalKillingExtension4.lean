@@ -12,7 +12,7 @@ public import TruthMines.DegenerateErgoregionKillingExtension.CollarTubularChart
 
 Establishes the differential-geometric PDE and ODE reduction underlying smooth (`C^∞`, non-analytic)
 local Killing continuation (Ionescu–Klainerman `Invent. Math.` 175 (2009) §2 & `J. Amer. Math. Soc.`
-26 (2013) Lemmas 2.5–2.7; Alexakis–Ionescu–Klainerman `Comm. Math. Phys.` 299 (2010) §5.1),
+26 (2013) Definition 2.5 & Lemmas 2.6–2.7; Alexakis–Ionescu–Klainerman `Comm. Math. Phys.` 299 (2010) §5.1),
 consumed by `LocalKillingCarleman4.lean` and `PeriodicKillingGluing4.lean`:
 
 1. **Smooth Parametric ODE Flows (`exists_smooth_ode_flow`,
