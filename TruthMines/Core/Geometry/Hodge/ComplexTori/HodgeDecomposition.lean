@@ -260,7 +260,7 @@ public theorem conjCoeff_smul (z : ℂ) (a : Alt k E) :
   simp only [conjCoeff_apply, ContinuousAlternatingMap.smul_apply, smul_eq_mul, map_mul]
 
 omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
-public theorem conjCoeff_involutive (a : Alt k E) : conjCoeff (conjCoeff a) = a := by
+theorem conjCoeff_involutive (a : Alt k E) : conjCoeff (conjCoeff a) = a := by
   ext v
   rw [conjCoeff_apply, conjCoeff_apply]
   exact star_star _

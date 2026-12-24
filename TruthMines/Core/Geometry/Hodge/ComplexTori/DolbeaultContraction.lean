@@ -38,7 +38,7 @@ References:
 - C. Birkenhake and H. Lange, *Complex Abelian Varieties*, 2nd ed., §1.3–§1.4.
 - D. Huybrechts, *Fourier–Mukai Transforms in Algebraic Geometry*, §5.2–§5.3.
 - A. Căldăraru, *The Mukai pairing, II: The Hochschild–Kostant–Rosenberg isomorphism*,
-  Adv. Math. 191 (2005), 34–79.
+  Adv. Math. 194 (2005), 34–66.
 -/
 
 namespace TruthMines.Core.Geometry.Hodge
@@ -1438,8 +1438,7 @@ public theorem torusDolbeaultAntiWedge_eq_wedge (p q : ℕ)
         (torusDolbeaultWedge L 0 1 p q (torusDolbeaultClass L 0 1 ξ) α) := by
   obtain ⟨a, rfl⟩ := (torusDolbeaultExact L p q).mkQ_surjective α
   rw [torusDolbeaultAntiWedge_mkQ,
-    torusDolbeaultClass_eq_mkQ_constant L 0 1 ξ
-      (constant_pureCovector_mem_dolbeaultClosed L 0 1 ξ),
+    torusDolbeaultClass_eq_mkQ_dolbeaultConstantClosed L 0 1 ξ,
     torusDolbeaultWedge_mkQ, torusDolbeaultCastEquiv_mkQ]
   congr 1
   apply Subtype.ext
@@ -1462,8 +1461,7 @@ public theorem torusDolbeaultHoloWedge_eq_wedge (p q : ℕ)
         (torusDolbeaultWedge L 1 0 p q (torusDolbeaultClass L 1 0 ζ) α) := by
   obtain ⟨a, rfl⟩ := (torusDolbeaultExact L p q).mkQ_surjective α
   rw [torusDolbeaultHoloWedge_mkQ,
-    torusDolbeaultClass_eq_mkQ_constant L 1 0 ζ
-      (constant_pureCovector_mem_dolbeaultClosed L 1 0 ζ),
+    torusDolbeaultClass_eq_mkQ_dolbeaultConstantClosed L 1 0 ζ,
     torusDolbeaultWedge_mkQ, torusDolbeaultCastEquiv_mkQ]
   congr 1
   apply Subtype.ext

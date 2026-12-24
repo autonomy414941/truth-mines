@@ -372,6 +372,18 @@ def leftCoordinate (i : Fin n) : E →L[ℝ] ℂ :=
 def rightCoordinate (i : Fin n) : E →L[ℝ] ℂ :=
   TorusLefschetzWedge.coordinate (realFrame B) (pairIndex n (i,true))
 
+def holomorphicCoordinate (i : Fin n) : E →L[ℝ] ℂ :=
+  ((B.coord i).restrictScalars ℝ).toContinuousLinearMap
+
+theorem holomorphicCoordinate_apply (i : Fin n) (v : E) :
+    holomorphicCoordinate B i v = B.repr v i := rfl
+
+def conjugateCoordinate (i : Fin n) : E →L[ℝ] ℂ :=
+  Complex.conjCLE.toContinuousLinearMap.comp (holomorphicCoordinate B i)
+
+theorem conjugateCoordinate_apply (i : Fin n) (v : E) :
+    conjugateCoordinate B i v = star (B.repr v i) := rfl
+
 theorem image_erase_pair (i : Fin n) (s : Finset (Index (Fin n))) :
     (erasePair i s).map (pairIndex n).toEmbedding =
       ((s.map (pairIndex n).toEmbedding).erase (pairIndex n (i,false))).erase

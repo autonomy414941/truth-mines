@@ -70,16 +70,6 @@ public def torusClosedPureToDolbeault (p q : ℕ) (η : TorusSmoothForm L (p + q
     torusDolbeaultClosed L p q :=
   ⟨η, torusClosedPure_mem_dolbeaultClosed L p q η hpure hclosed⟩
 
-/-- Constant pure covectors give `∂̄`-closed constant smooth forms. -/
-public theorem constant_pureCovector_mem_dolbeaultClosed (p q : ℕ)
-    (c : torusPureCovectors (E := E) p q) :
-    TorusSmoothForm.constant L (p + q) c.val ∈ torusDolbeaultClosed L p q :=
-  torusClosedPure_mem_dolbeaultClosed L p q (TorusSmoothForm.constant L (p + q) c.val)
-    ((mem_torusPureForms_iff L p _).2 fun x => by
-      rw [TorusSmoothForm.lift_constant]
-      exact (mem_torusPureCovectors_iff p q c.val).1 c.property)
-    (TorusSmoothForm.exteriorD_constant L c.val)
-
 variable [FiniteDimensional ℝ E] [IsZLattice ℝ L]
 
 private theorem torusDolbeaultEquiv_symm_eq_formCoeff_zero
@@ -88,14 +78,13 @@ private theorem torusDolbeaultEquiv_symm_eq_formCoeff_zero
     ((torusDolbeaultEquiv L p q).symm ((torusDolbeaultExact L p q).mkQ a)).val =
       TorusFourierSynthesis.formCoeff L b a.val (0 : ι → ℤ) := by
   let c := (torusDolbeaultEquiv L p q).symm ((torusDolbeaultExact L p q).mkQ a)
-  have hc_mem := constant_pureCovector_mem_dolbeaultClosed L p q c
-  let c_closed : torusDolbeaultClosed L p q := ⟨TorusSmoothForm.constant L (p + q) c.val, hc_mem⟩
+  let c_closed : torusDolbeaultClosed L p q := dolbeaultConstantClosed L p q c
   have hdiff : a - c_closed ∈ torusDolbeaultExact L p q := by
     apply (Submodule.Quotient.mk_eq_zero (torusDolbeaultExact L p q)).1
     change (torusDolbeaultExact L p q).mkQ (a - c_closed) = 0
     rw [LinearMap.map_sub]
     have hc : (torusDolbeaultExact L p q).mkQ c_closed = torusDolbeaultEquiv L p q c := by
-      rw [torusDolbeaultEquiv_apply, torusDolbeaultClass_eq_mkQ_constant L p q c hc_mem]
+      rw [torusDolbeaultEquiv_apply, torusDolbeaultClass_eq_mkQ_dolbeaultConstantClosed L p q c]
     rw [hc, LinearEquiv.apply_symm_apply, sub_self]
   have hf := exact_zero_coefficient L b p q (a - c_closed) hdiff
   have hsub_val : (a - c_closed).val = a.val - TorusSmoothForm.constant L (p + q) c.val := rfl
@@ -321,12 +310,13 @@ public theorem TorusSmoothForm.dTypeMinus_castForm {k₁ k₂ : ℕ} (h : k₁ =
   rfl
 
 omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
-private theorem wedgeCovector_complex_smul_left {k l : ℕ} (z : ℂ) (a : Alt k E) (b : Alt l E) :
-    wedgeCovector (z • a) b = z • wedgeCovector a b := by
+private theorem wedgeAlt_eval_congr_smul {k l : ℕ} (z : ℂ) (a' a : Alt k E) (b' b : Alt l E)
+    (h : ∀ (u : Fin k → E) (w : Fin l → E), a' u * b' w = z * (a u * b w)) :
+    wedgeCovector a' b' = z • wedgeCovector a b := by
   classical
   apply ContinuousAlternatingMap.ext
   intro v
-  change wedgeAlt (z • a) b v = z * wedgeAlt a b v
+  change wedgeAlt a' b' v = z * wedgeAlt a b v
   simp only [wedgeAlt, LinearMap.compAlternatingMap_apply, AlternatingMap.domDomCongr_apply,
     AlternatingMap.domCoprod_apply, _root_.sum_apply, map_sum, Finset.mul_sum]
   apply Finset.sum_congr rfl
@@ -337,38 +327,28 @@ private theorem wedgeCovector_complex_smul_left {k l : ℕ} (z : ℂ) (a : Alt k
       MultilinearMap.domDomCongr_apply, MultilinearMap.domCoprod_apply, map_zsmul_unit,
       LinearMap.mul'_apply, Function.comp_apply]
     change (Equiv.Perm.sign σ : ℤ) •
-        ((z * a (fun i => v (finSumFinEquiv (σ (Sum.inl i))))) *
-          b (fun i => v (finSumFinEquiv (σ (Sum.inr i))))) =
+        (a' (fun i => v (finSumFinEquiv (σ (Sum.inl i)))) *
+          b' (fun i => v (finSumFinEquiv (σ (Sum.inr i))))) =
       z * ((Equiv.Perm.sign σ : ℤ) •
         (a (fun i => v (finSumFinEquiv (σ (Sum.inl i)))) *
           b (fun i => v (finSumFinEquiv (σ (Sum.inr i))))))
+    rw [h]
     simp only [zsmul_eq_mul]
     ring
 
 omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
+private theorem wedgeCovector_complex_smul_left {k l : ℕ} (z : ℂ) (a : Alt k E) (b : Alt l E) :
+    wedgeCovector (z • a) b = z • wedgeCovector a b :=
+  wedgeAlt_eval_congr_smul z (z • a) a b b fun u w => by
+    change (z * a u) * b w = z * (a u * b w)
+    exact mul_assoc z (a u) (b w)
+
+omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
 private theorem wedgeCovector_complex_smul_right {k l : ℕ} (z : ℂ) (a : Alt k E) (b : Alt l E) :
-    wedgeCovector a (z • b) = z • wedgeCovector a b := by
-  classical
-  apply ContinuousAlternatingMap.ext
-  intro v
-  change wedgeAlt a (z • b) v = z * wedgeAlt a b v
-  simp only [wedgeAlt, LinearMap.compAlternatingMap_apply, AlternatingMap.domDomCongr_apply,
-    AlternatingMap.domCoprod_apply, _root_.sum_apply, map_sum, Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro q _
-  induction q using Quotient.inductionOn' with
-  | _ σ =>
-    simp only [AlternatingMap.domCoprod.summand_mk'', _root_.smul_apply,
-      MultilinearMap.domDomCongr_apply, MultilinearMap.domCoprod_apply, map_zsmul_unit,
-      LinearMap.mul'_apply, Function.comp_apply]
-    change (Equiv.Perm.sign σ : ℤ) •
-        (a (fun i => v (finSumFinEquiv (σ (Sum.inl i)))) *
-          (z * b (fun i => v (finSumFinEquiv (σ (Sum.inr i)))))) =
-      z * ((Equiv.Perm.sign σ : ℤ) •
-        (a (fun i => v (finSumFinEquiv (σ (Sum.inl i)))) *
-          b (fun i => v (finSumFinEquiv (σ (Sum.inr i))))))
-    simp only [zsmul_eq_mul]
-    ring
+    wedgeCovector a (z • b) = z • wedgeCovector a b :=
+  wedgeAlt_eval_congr_smul z a a (z • b) b fun u w => by
+    change a u * (z * b w) = z * (a u * b w)
+    exact mul_left_comm (a u) z (b w)
 
 private theorem K_cast {k l : ℕ} (h : k = l) (p : ℕ) (a : Alt k E)
     (ha : K a = weight k p • a) :
@@ -842,13 +822,10 @@ public theorem torusDolbeaultWedge_class (p₁ q₁ p₂ q₂ : ℕ)
     torusDolbeaultWedge L p₁ q₁ p₂ q₂
         (torusDolbeaultClass L p₁ q₁ c₁) (torusDolbeaultClass L p₂ q₂ c₂) =
       torusDolbeaultClass L (p₁ + p₂) (q₁ + q₂) (pureCovectorWedge p₁ q₁ p₂ q₂ c₁ c₂) := by
-  rw [torusDolbeaultClass_eq_mkQ_constant L p₁ q₁ c₁
-      (constant_pureCovector_mem_dolbeaultClosed L p₁ q₁ c₁),
-    torusDolbeaultClass_eq_mkQ_constant L p₂ q₂ c₂
-      (constant_pureCovector_mem_dolbeaultClosed L p₂ q₂ c₂),
-    torusDolbeaultClass_eq_mkQ_constant L (p₁ + p₂) (q₁ + q₂) _
-      (constant_pureCovector_mem_dolbeaultClosed L (p₁ + p₂) (q₁ + q₂)
-        (pureCovectorWedge p₁ q₁ p₂ q₂ c₁ c₂)),
+  rw [torusDolbeaultClass_eq_mkQ_dolbeaultConstantClosed L p₁ q₁ c₁,
+    torusDolbeaultClass_eq_mkQ_dolbeaultConstantClosed L p₂ q₂ c₂,
+    torusDolbeaultClass_eq_mkQ_dolbeaultConstantClosed L (p₁ + p₂) (q₁ + q₂)
+      (pureCovectorWedge p₁ q₁ p₂ q₂ c₁ c₂),
     torusDolbeaultWedge_mkQ]
   congr 1
   apply Subtype.ext
@@ -997,8 +974,7 @@ public theorem torusDolbeaultWedge_one_left (p q : ℕ)
         (torusDolbeaultWedge L 0 0 p q (torusDolbeaultUnit L) α) = α := by
   obtain ⟨a, rfl⟩ := (torusDolbeaultExact L p q).mkQ_surjective α
   rw [torusDolbeaultUnit,
-    torusDolbeaultClass_eq_mkQ_constant L 0 0 torusPureUnitCovector
-      (constant_pureCovector_mem_dolbeaultClosed L 0 0 torusPureUnitCovector),
+    torusDolbeaultClass_eq_mkQ_dolbeaultConstantClosed L 0 0 torusPureUnitCovector,
     torusDolbeaultWedge_mkQ, torusDolbeaultCastEquiv_mkQ]
   congr 1
   apply Subtype.ext
@@ -1007,7 +983,7 @@ public theorem torusDolbeaultWedge_one_left (p q : ℕ)
   apply ContinuousAlternatingMap.ext
   intro v
   simp only [torusDolbeaultClosedWedge_val, TorusSmoothForm.lift_castForm_apply,
-    TorusSmoothForm.lift_wedge, TorusSmoothForm.lift_constant]
+    TorusSmoothForm.lift_wedge, dolbeaultConstantClosed_val, TorusSmoothForm.lift_constant]
   have h1 := wedgeCovector_degreeZero_eval torusPureUnitCovector.val (a.val.lift x) v
   have hv : ((v ∘ finCongr (by omega : 0 + p + (0 + q) = p + q)) ∘
       finCongr (Nat.add_add_add_comm 0 0 p q)) =
@@ -1026,8 +1002,7 @@ public theorem torusDolbeaultWedge_one_right (p q : ℕ)
     torusDolbeaultWedge L p q 0 0 α (torusDolbeaultUnit L) = α := by
   obtain ⟨a, rfl⟩ := (torusDolbeaultExact L p q).mkQ_surjective α
   rw [torusDolbeaultUnit,
-    torusDolbeaultClass_eq_mkQ_constant L 0 0 torusPureUnitCovector
-      (constant_pureCovector_mem_dolbeaultClosed L 0 0 torusPureUnitCovector),
+    torusDolbeaultClass_eq_mkQ_dolbeaultConstantClosed L 0 0 torusPureUnitCovector,
     torusDolbeaultWedge_mkQ]
   congr 1
   apply Subtype.ext
@@ -1036,7 +1011,7 @@ public theorem torusDolbeaultWedge_one_right (p q : ℕ)
   apply ContinuousAlternatingMap.ext
   intro v
   simp only [torusDolbeaultClosedWedge_val, TorusSmoothForm.lift_castForm_apply,
-    TorusSmoothForm.lift_wedge, TorusSmoothForm.lift_constant]
+    TorusSmoothForm.lift_wedge, dolbeaultConstantClosed_val, TorusSmoothForm.lift_constant]
   have hswap := wedgeCovector_swap_eval torusPureUnitCovector.val (a.val.lift x)
     (v ∘ finCongr (Nat.zero_add (p + q)))
   have hv :

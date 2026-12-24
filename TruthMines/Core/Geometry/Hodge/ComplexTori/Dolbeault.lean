@@ -108,7 +108,9 @@ public theorem mem_torusPureCovectors_iff (p q : ℕ) (c : Alt (p+q) E) :
   rw [torusPureCovectors, LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.smul_apply,
     LinearMap.id_apply, sub_eq_zero]
 
-private def dolbeaultConstantClosed (p q : ℕ) :
+/-- Constant pure covectors give `∂̄`-closed constant smooth forms on `ComplexTorus L`. -/
+@[expose]
+public def dolbeaultConstantClosed (p q : ℕ) :
     torusPureCovectors (E := E) p q →ₗ[ℂ] torusDolbeaultClosed L p q where
   toFun c := ⟨TorusSmoothForm.constant L (p+q) c.val, (mem_torusDolbeaultClosed_iff L p q _).2
     ⟨(mem_torusPureForms_iff L p _).2 (by
@@ -130,6 +132,19 @@ private def dolbeaultConstantClosed (p q : ℕ) :
 public def torusDolbeaultClass (p q : ℕ) :
     torusPureCovectors (E := E) p q →ₗ[ℂ] TorusDolbeaultCohomology L p q :=
   (torusDolbeaultExact L p q).mkQ.comp (dolbeaultConstantClosed L p q)
+
+/-- `torusDolbeaultClass` is the quotient projection of `dolbeaultConstantClosed`. -/
+public theorem torusDolbeaultClass_eq_mkQ_dolbeaultConstantClosed (p q : ℕ)
+    (c : torusPureCovectors (E := E) p q) :
+    torusDolbeaultClass L p q c =
+      (torusDolbeaultExact L p q).mkQ (dolbeaultConstantClosed L p q c) := by
+  rfl
+
+@[simp]
+public theorem dolbeaultConstantClosed_val (p q : ℕ)
+    (c : torusPureCovectors (E := E) p q) :
+    (dolbeaultConstantClosed L p q c).val = TorusSmoothForm.constant L (p + q) c.val := by
+  rfl
 
 /-- The Dolbeault class of a constant pure covector is the quotient class of its constant form. -/
 public theorem torusDolbeaultClass_eq_mkQ_constant (p q : ℕ)
