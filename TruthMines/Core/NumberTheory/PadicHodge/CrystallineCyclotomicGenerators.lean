@@ -38,7 +38,7 @@ local notation "π₁" => cyclotomicPi p C eps 1
 local notation "ω" => cyclotomicOmega eps
 
 omit [IsAlgClosed C] in
-private theorem exists_cyclotomicOmega_correction (heps : IsTateGenerator eps) :
+theorem exists_cyclotomicOmega_correction (heps : IsTateGenerator eps) :
     ∃ u : W, ω = π₁^(p-1) + (p : W)*u := by
   have h₀ : ω-π₁^(p-1) ∈ span {(p : W)} := by
     rw [← WittVector.ker_constantCoeff,RingHom.mem_ker,map_sub,map_pow]
