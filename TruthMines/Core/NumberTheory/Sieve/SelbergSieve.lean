@@ -1141,30 +1141,11 @@ theorem linearFormsPrimeCount_le_of_cutoff {k : ℕ} (hk : 1 ≤ k) (a b : Fin k
                 conv_lhs => rw [← Nat.prod_primeFactors_of_squarefree hL_sq]
                 exact s.selbergTerms_isMultiplicative.map_prod_of_subset_primeFactors L L.primeFactors subset_rfl
               rw [hω, hL_eq, hs_eq, ← Finset.prod_div_distrib, ← Finset.prod_mul_distrib]
-              refine (show ∀ T : Finset ℕ, T ⊆ L.primeFactors →
-                  ∏ p ∈ T, (k : ℝ) / (p : ℝ) * ((1 - (p : ℝ)⁻¹)⁻¹) ^ k ≤
-                    ∏ p ∈ T, s.selbergTerms p from fun T ↦ by
-                induction T using Finset.induction_on with
-                | empty => intro _; simp
-                | @insert p T hpT ih =>
-                  intro hsub
-                  rw [Finset.prod_insert hpT, Finset.prod_insert hpT]
-                  have hp := Nat.prime_of_mem_primeFactors (hsub (Finset.mem_insert_self p T))
-                  have hnn_p : 0 ≤ (k : ℝ) / (p : ℝ) * ((1 - (p : ℝ)⁻¹)⁻¹) ^ k :=
-                    mul_nonneg (by positivity) (pow_nonneg (inv_nonneg.mpr
-                      (sub_pos.mpr (inv_lt_one_of_one_lt₀ (by exact_mod_cast hp.one_lt))).le) k)
-                  have hnn_T : 0 ≤ ∏ q ∈ T, (k : ℝ) / (q : ℝ) * ((1 - (q : ℝ)⁻¹)⁻¹) ^ k :=
-                    Finset.prod_nonneg fun q hq ↦
-                      mul_nonneg (by positivity) (pow_nonneg (inv_nonneg.mpr
-                        (sub_pos.mpr (inv_lt_one_of_one_lt₀
-                          (by exact_mod_cast (Nat.prime_of_mem_primeFactors
-                            (hsub (Finset.mem_insert_of_mem hq))).one_lt))).le) k)
-                  exact mul_le_mul (hg_P' p hp ((Nat.dvd_of_mem_primeFactors
-                    (hsub (Finset.mem_insert_self p T))).trans hL_dvd))
-                    (ih fun q hq ↦ hsub (Finset.mem_insert_of_mem hq)) hnn_T
-                    (s.selbergTerms_pos (((Nat.dvd_of_mem_primeFactors
-                      (hsub (Finset.mem_insert_self p T))).trans hL_dvd).trans
-                      (hs_prod ▸ dvd_mul_left P' E'))).le) L.primeFactors subset_rfl
+              refine Finset.prod_le_prod₀ (fun p hp ↦ ?_) fun p hp ↦
+                hg_P' p (Nat.prime_of_mem_primeFactors hp) ((Nat.dvd_of_mem_primeFactors hp).trans hL_dvd)
+              have hp' := Nat.prime_of_mem_primeFactors hp
+              exact mul_nonneg (by positivity) (pow_nonneg (inv_nonneg.mpr
+                (sub_pos.mpr (inv_lt_one_of_one_lt₀ (by exact_mod_cast hp'.one_lt))).le) k)
             exact (mul_le_mul_of_nonneg_left hw_ub (by positivity)).trans hg_L
     exact hharm.trans (hstep1.trans (hstep2.trans
       (mul_le_mul_of_nonneg_right
@@ -1271,23 +1252,15 @@ theorem linearFormsPrimeCount_le_of_cutoff {k : ℕ} (hk : 1 ≤ k) (a b : Fin k
       have h1 := abs_linearFormsBoundingSieve_rem_le k a b y P hP_sq hpos hlt hd1
       have hsq_d : Squarefree d := hP_sq.squarefree_of_dvd hdP
       have hrho_le : linearFormSolutionCount k a b d ≤ k ^ ω d := by
-        have hmul : ∀ S : Finset ℕ, (∀ p ∈ S, p.Prime) →
-            linearFormSolutionCount k a b (∏ p ∈ S, p) =
-              ∏ p ∈ S, linearFormSolutionCount k a b p := fun S hS ↦ by
-          induction S using Finset.induction_on with
-          | empty =>
-            rw [Finset.prod_empty, Finset.prod_empty]
-            simp [linearFormSolutionCount]
-          | @insert p T hpT ih =>
-            have hp := hS p (Finset.mem_insert_self p T)
-            have hT := fun q hq ↦ hS q (Finset.mem_insert_of_mem hq)
-            have hcop : p.Coprime (∏ q ∈ T, q) :=
-              Nat.coprime_prod_right_iff.mpr fun q hq ↦
-                (Nat.coprime_primes hp (hT q hq)).mpr fun h ↦ hpT (h ▸ hq)
-            rw [Finset.prod_insert hpT, Finset.prod_insert hpT,
-              linearFormSolutionCount_mul_of_coprime k a b hcop, ih hT]
-        rw [← Nat.prod_primeFactors_of_squarefree hsq_d,
-          hmul d.primeFactors fun p hp ↦ Nat.prime_of_mem_primeFactors hp]
+        let ρ : ArithmeticFunction ℕ :=
+          ⟨linearFormSolutionCount k a b, by simp [linearFormSolutionCount]⟩
+        have hρ : ρ.IsMultiplicative :=
+          ⟨by simp [ρ, linearFormSolutionCount],
+            fun h ↦ linearFormSolutionCount_mul_of_coprime k a b h⟩
+        have hmul : linearFormSolutionCount k a b (∏ p ∈ d.primeFactors, p) =
+            ∏ p ∈ d.primeFactors, linearFormSolutionCount k a b p :=
+          hρ.map_prod_of_prime d.primeFactors fun p hp ↦ Nat.prime_of_mem_primeFactors hp
+        rw [← Nat.prod_primeFactors_of_squarefree hsq_d, hmul]
         calc ∏ p ∈ d.primeFactors, linearFormSolutionCount k a b p
             ≤ ∏ _p ∈ d.primeFactors, k := Finset.prod_le_prod fun p hp ↦
               linearFormSolutionCount_le_of_lt a b (Nat.prime_of_mem_primeFactors hp)

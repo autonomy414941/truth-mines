@@ -118,8 +118,8 @@ Mathlib's `BoundingSieve` and `SelbergLinearForms` with:
   `maynardS1`, `maynardS2m`, `maynardS2`, `maynardSum`,
   `exists_prime_tuple_count_ge_of_maynardSum_pos` (pigeonhole criterion: assuming **`0 ≤ ρ`**,
   `0 < maynardSum` implies some `n ∈ (N, 2N]` with `n ≡ v₀ (mod W)` has at least `⌊ρ⌋₊ + 1` prime
-  shifts `n + h m`; `0 ≤ ρ` is necessary, since a negative `ρ` makes `S(N, ρ) > 0` even when all
-  eligible integers are composite).
+  shifts `n + h m`; `0 ≤ ρ` is necessary, since a negative `ρ` can make `S(N, ρ) > 0` even when
+  all eligible integers are composite, whereas zero weights give `S₁ = S₂ = 0`).
 - Arithmetic helpers (reusing Mathlib's `primorial` / `D#`, `primorial_pos`,
   `UniqueFactorizationMonoid.radical`, `UniqueFactorizationMonoid.squarefree_radical`,
   `Nat.totient_eq_div_primeFactors_mul`, `ArithmeticFunction.cardDistinctFactors_prod`,
@@ -130,6 +130,10 @@ Mathlib's `BoundingSieve` and `SelbergLinearForms` with:
   `Nat.chineseRemainderOfFinset`,
   `Finset.prod_dvd_of_coprime`, `Finset.prod_dvd_of_isRelPrime`, `Finset.prod_primes_dvd`,
   `Nat.Prime.dvd_primorial_iff`, `MeasureTheory.integrableOn_finset_iUnion`,
+  `ArithmeticFunction.IsMultiplicative.map_prod`,
+  `ArithmeticFunction.IsMultiplicative.map_prod_of_prime`,
+  `ArithmeticFunction.IsMultiplicative.prodPrimeFactors`,
+  `Finset.prod_le_prod₀`, `Finset.prod_le_one₀`,
   `Nat.factorization_eq_one_of_squarefree`, `Nat.factorization_lcm`,
   `Nat.squarefree_iff_factorization_le_one`, `Finset.squarefree_prod_of_pairwise_isCoprime`,
   `sum_Ioo_inv_sq_le`,
