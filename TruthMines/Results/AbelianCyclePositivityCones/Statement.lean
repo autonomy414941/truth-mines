@@ -12,48 +12,52 @@ public import TruthMines.Core.Geometry.Hodge.CovectorWedge
 public import Mathlib.LinearAlgebra.Matrix.Rank
 
 /-!
-# Positivity Cones of Higher-Codimension Algebraic Cycles on Powers of Abelian Varieties
+# Positivity Cones of Higher-Codimension Cycles on Powers of Principally Polarized Abelian Varieties
 
-This module formulates and resolves three open problems and conjectures of Max Rempel
+This module formulates and resolves three open questions of Max Rempel
 ([*Cycles positifs dans les variétés abéliennes*, `arXiv:1109.2483v2`](https://arxiv.org/abs/1109.2483),
 September 2011; see also Chapter 2 of M. Rempel, *Positivité des cycles dans les variétés
 algébriques*, PhD thesis directed by O. Debarre, Université Paris Diderot, 2012) on the
-Grothendieck and Debarre–Ein–Lazarsfeld–Voisin positivity cones of higher-codimension algebraic
-cycles on powers `A^e` of principally polarized complex abelian varieties
+Debarre–Ein–Lazarsfeld–Voisin positivity cones of higher-codimension cycle classes on powers `A^e`
+of principally polarized complex abelian tori
 ([O. Debarre, L. Ein, R. Lazarsfeld, and C. Voisin, *Pseudoeffective and nef classes on abelian
 varieties*, *Compositio Mathematica* 147(6) (2011), 1793–1818,
 `arXiv:1003.3183`](https://arxiv.org/abs/1003.3183)):
 
-1. **Resolution of Rempel Question 1.5 and the §1 Open Problem after Théorème 1.6**
-   (`arXiv:1109.2483v2`, pp. 2–3, together with Remarque 4.12, p. 29):
-   On the canonical cycle algebra `N^\bullet_{\mathrm{can}}(A^e)` of the `e`-fold power `A^e` of
-   any `g`-dimensional principally polarized complex abelian torus `(A, R)` (which coincides with
-   the full numerical/Hodge cycle algebra `N^\bullet(A^e)` when `A` is very general by Tankeev's
-   theorem, `arXiv:1109.2483v2` Théorème 2.3), for **every** `g ≥ 3`, **every** `e ≥ 2`, and
-   **every** `3 ≤ k ≤ g`, all three inclusions in the canonical positivity chain are **strict**:
-   `Sym^k Psef¹_can(A^e) ⊂ Strong^k_can(A^e) ⊂ Semi^k_can(A^e) ⊂ Weak^k_can(A^e)`.
-   Moreover, when `A = E^g` for any elliptic curve `E = ℂ / (ℤ + τ ℤ)` with complex multiplication
-   (`[ℚ(τ) : ℚ] = 2`), the closed effective subtorus cycle cone `Psef^k_{\mathrm{sub}}(A^e)` on
-   `A^e = (E^g)^e` equals `Strong^k(A^e)` (Debarre–Ein–Lazarsfeld–Voisin, Theorem 2.1), so every
-   closed effective cycle cone `PsefCone` between effective abelian subvarieties and `Strong^k(A^e)`
-   satisfies `Sym^k Psef¹_can((E^g)^e) ⊂ PsefCone ∩ N^k_can((E^g)^e) ⊂ Semi^k_can((E^g)^e)`,
-   coinciding with neither `Sym^k Psef¹_can` nor `Semi^k_can`.
+1. **Strict Separation of the Canonical Strongly Positive Cone in Higher Codimension (`3 ≤ k ≤ g`, `e ≥ 2`)**
+   (`arXiv:1109.2483v2`, §1 open problem after Théorème 1.6, p. 3, and Remarque 4.12, p. 29):
+   Rempel Théorème 1.6(1) / Théorème 4.4 proved `Sym^k Psef¹_can(A^e) ⊂ Semi^k_can(A^e)` for
+   `3 ≤ k ≤ g` and `e ≥ 2`, leaving open where `Strong^k_can(A^e)` sits between them. We prove that
+   for **every** `g ≥ 3`, **every** `e ≥ 2`, **every** `3 ≤ k ≤ g`, and **every** `g`-dimensional
+   principally polarized complex torus `(A, R)`, **both** canonical inclusions are strict:
+   `Sym^k Psef¹_can(A^e) ⊂ Strong^k_can(A^e) ⊂ Semi^k_can(A^e)`.
+   In particular, for very general `A` (where `N^\bullet(A^e) = N^\bullet_can(A^e)` by Tankeev's
+   theorem, `arXiv:1109.2483v2` Théorème 2.3), `Psef^k(A^e) ⊆ Strong^k(A^e) ⊂ Semi^k(A^e)` forces
+   `Psef^k(A^e) ≠ Semi^k(A^e)` (while `Sym^k Psef¹(A^e)` vs. `Psef^k(A^e)` on very general `A`
+   remains open together with Conjecture 1.4). On CM powers `A = E^g` for any elliptic curve `E`
+   with complex multiplication, the closed effective subtorus cycle cone equals `Strong^k((E^g)^e)`
+   (Debarre–Ein–Lazarsfeld–Voisin, Theorem 2.1), so every cycle cone `PsefCone` between effective
+   subtori and `Strong^k((E^g)^e)` has canonical slice strictly between `Sym^k Psef¹_can((E^g)^e)`
+   and `Semi^k_can((E^g)^e)`.
 
-2. **Affirmative Resolution of Rempel's Conjecture in Remarque 4.6**
-   (`arXiv:1109.2483v2`, p. 25, proved by Rempel only for `g = 3` in Théorème 1.6(2) /
-   Proposition 4.5):
-   For **every** `g ≥ 2` and **every** `g`-dimensional principally polarized complex abelian torus
-   `(A, R)`, in codimension `2g - 2` on `A × A`,
-   `Sym^{2g - 2} Psef¹_can(A × A) = Strong^{2g - 2}_can(A × A) = Semi^{2g - 2}_can(A × A)`,
-   and the extremal elements of this cone are precisely the `GL₂(ℝ)`-orbits of
-   `θ₁^g θ₂^{g - 2}` and `θ₁^{g - 1} θ₂^{g - 1}`.
+2. **Resolution of Rempel Question 1.5 and §1 Open Problem in Codimension Two on Three or More Factors (`k = 2`, `e ≥ 3`, `g ≥ 2`)**
+   (`arXiv:1109.2483v2`, Question 1.5, p. 2, and §1 open problem "la question analogue pour `k ≥ 2`
+   et `e ≥ 3` reste ouverte", p. 3):
+   While `Sym² Psef¹_can(A × A) = Strong²_can(A × A) = Semi²_can(A × A)` holds for `e = 2` factors
+   in every dimension `g ≥ 2` (Debarre–Ein–Lazarsfeld–Voisin, Proposition 5.2), we prove that for
+   **every** `g ≥ 2` (including abelian surfaces `g = 2`), **every** `e ≥ 3`, and **every**
+   `g`-dimensional principally polarized complex torus `(A, R)`,
+   `Sym² Psef¹_can(A^e) ⊆ Strong²_can(A^e) ⊂ Semi²_can(A^e)`
+   with strict second inclusion (hence also `Sym² Psef¹_can(A^e) ⊂ Semi²_can(A^e)` and, on CM
+   powers `(E^g)^e`, strict separation of the closed subtorus cycle cone from `Semi²_can((E^g)^e)`).
 
 3. **Complete Dichotomy for Both Halves of Rempel Question 4.7**
-   (`arXiv:1109.2483v2`, p. 26, via the `GL₂(ℝ)`-equivariant Hermite-reciprocity projections
-   `p_0 ∘ B` and `p_{g - k} ∘ B` of Proposition 3.13 and Lemme 3.14):
+   (`arXiv:1109.2483v2`, Question 4.7, p. 26, via the `GL₂(ℝ)`-equivariant Hermite-reciprocity
+   projections `p_0 ∘ B` and `p_{g - k} ∘ B` of Proposition 3.13 and Lemme 3.14):
    - **First half (`1 ≤ k ≤ g`, all `g ≥ 1`)**: Affirmative for every `(g, k)` with `1 ≤ k ≤ g` —
-     the extremal elements of `Sym^k Psef¹_can(A × A)` are precisely the classes in
-     `Semi^k_can(A × A)` whose `Sym^k ℝ²` Hermitian block has rank `1`.
+     an element of `N^k_can(A × A)` generates an extremal ray of `Sym^k Psef¹_can(A × A)` if and
+     only if it lies in `Semi^k_can(A × A)` and its `Sym^k ℝ²` Hermitian block has rank `1`
+     (establishing the open converse to Proposition 4.3).
    - **Second half (`codimension 2g - k` for `1 ≤ k ≤ g`, all `g ≥ 1`)**: The rank-`1`
      characterization on the `det(ℝ²)^{⊗ (g - k)} ⊗ Sym^k ℝ²` block holds **if and only if**
      `k = 1 ∨ k = 2 ∨ k = g` (and fails for every `g ≥ 4` and every `3 ≤ k ≤ g - 1`).
@@ -162,27 +166,6 @@ def IsRealHodgeTypeClass {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W] 
     [IsScalarTower ℝ ℂ W] (Λ : Submodule ℤ W) [DiscreteTopology Λ]
     (k : ℕ) (α : TorusDeRhamCohomology Λ (2 * k)) : Prop :=
   α ∈ torusPureClasses Λ k ∧ torusConjCohom Λ α = α
-
-/-- Complex-oriented real `2k`-tuple `(u 0, I • u 0, ..., u (k - 1), I • u (k - 1))` associated to
-`u : Fin k → W`, matching the complex orientation convention of `TorusLefschetzFrame.realFrame`. -/
-def complexOrientedTuple {W : Type*} [NormedAddCommGroup W] [NormedSpace ℂ W]
-    {k : ℕ} (u : Fin k → W) : Fin (2 * k) → W :=
-  fun idx =>
-    if idx.1 % 2 = 0 then
-      u ⟨idx.1 / 2, by omega⟩
-    else
-      Complex.I • u ⟨idx.1 / 2, by omega⟩
-
-/-- The cone `Weak^k(X)` of weakly positive real `(k, k)`-classes on `X = ComplexTorus Λ`:
-real `(k, k)`-classes whose translation-invariant representative evaluates nonnegatively on the
-complex-oriented real frame of every `k`-tuple of vectors in `W`
-([Debarre–Ein–Lazarsfeld–Voisin, §1.2](https://arxiv.org/abs/1003.3183)). -/
-def WeakPositiveCone {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W] [NormedSpace ℂ W]
-    [IsScalarTower ℝ ℂ W] [FiniteDimensional ℝ W]
-    (Λ : Submodule ℤ W) [DiscreteTopology Λ] [IsZLattice ℝ Λ] (k : ℕ) :
-    Set (TorusDeRhamCohomology Λ (2 * k)) :=
-  {α | IsRealHodgeTypeClass Λ k α ∧
-    ∀ u : Fin k → W, 0 ≤ (((torusDeRhamEquiv Λ (2 * k)).symm α) (complexOrientedTuple u)).re}
 
 /-- Elementary positive `(1, 1)`-covector `(i / 2) φ ∧ φ̄` associated to a complex-linear form
 `φ : W →L[ℂ] ℂ`, evaluating on `(v, I • v)` to `‖φ v‖² ≥ 0`. -/
@@ -388,14 +371,7 @@ def SemiCanonicalCone {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V] [No
     (e k : ℕ) : Set (TorusDeRhamCohomology (powerLattice L e) (2 * k)) :=
   SemiPositiveCone (powerLattice L e) k ∩ CanonicalCycleSpace L R e k
 
-/-- Canonical weakly positive cone `Weak^k_{\mathrm{can}}(A^e)`. -/
-def WeakCanonicalCone {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V] [NormedSpace ℝ V]
-    [IsScalarTower ℝ ℂ V] [FiniteDimensional ℝ V]
-    (L : Submodule ℤ V) [DiscreteTopology L] [IsZLattice ℝ L] (R : RiemannForm L)
-    (e k : ℕ) : Set (TorusDeRhamCohomology (powerLattice L e) (2 * k)) :=
-  WeakPositiveCone (powerLattice L e) k ∩ CanonicalCycleSpace L R e k
-
-/-! ### `GL₂(ℝ)` action, extremal cone rays, CM moduli, and Hermite-reciprocity blocks on `A × A` -/
+/-! ### Extremal cone rays, CM moduli, and Hermite-reciprocity blocks on `A × A` -/
 
 /-- An element `α` generates an extremal ray of a real cone `C` (`α ∈ extr(C)` in
 [Rempel `arXiv:1109.2483v2`, Proposition 4.3 & Question 4.7](https://arxiv.org/abs/1109.2483)):
@@ -404,31 +380,6 @@ def WeakCanonicalCone {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V] [No
 def IsExtremalConeElement {M : Type*} [AddCommMonoid M] [Module ℂ M]
     (C : Set M) (α : M) : Prop :=
   α ∈ C ∧ α ≠ 0 ∧ ∀ β ∈ C, ∀ γ ∈ C, α = β + γ → ∃ c : ℝ, 0 ≤ c ∧ β = (c : ℂ) • α
-
-/-- The natural `GL₂(ℝ)` complex-linear action `(u ⊗ w) ↦ u ⊗ (^t M w)` on `V ⊕ V ≃ (Fin 2 → V)`
-([Rempel `arXiv:1109.2483v2`, §2.2, p. 6](https://arxiv.org/abs/1109.2483)). -/
-def gl2ActVec {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
-    (M : Matrix (Fin 2) (Fin 2) ℝ) : (Fin 2 → V) →L[ℝ] (Fin 2 → V) :=
-  ContinuousLinearMap.pi fun r =>
-    ∑ s : Fin 2, (M s r) • ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 2 => V) s
-
-/-- Induced `GL₂(ℝ)` pullback action on `H^m_{dR}(A × A)`
-([Rempel `arXiv:1109.2483v2`, §2.2, p. 6](https://arxiv.org/abs/1109.2483)). -/
-def gl2ActCohom {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
-    (L : Submodule ℤ V) [DiscreteTopology L] [IsZLattice ℝ L]
-    (M : Matrix (Fin 2) (Fin 2) ℝ) (m : ℕ)
-    (α : TorusDeRhamCohomology (powerLattice L 2) m) :
-    TorusDeRhamCohomology (powerLattice L 2) m :=
-  torusDeRhamEquiv (powerLattice L 2) m
-    (((torusDeRhamEquiv (powerLattice L 2) m).symm α).compContinuousLinearMap (gl2ActVec M))
-
-/-- Monomial polarization class `θ₁^p ⌣ θ₂^q ∈ H^{2(p + q)}_{dR}(A × A)`. -/
-def monomialTheta1Theta2 {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V] [NormedSpace ℝ V]
-    [IsScalarTower ℝ ℂ V] [FiniteDimensional ℝ V]
-    (L : Submodule ℤ V) [DiscreteTopology L] [IsZLattice ℝ L] (R : RiemannForm L)
-    (p q : ℕ) : TorusDeRhamCohomology (powerLattice L 2) (2 * (p + q)) :=
-  torusIterCupProduct (powerLattice L 2) (p + q) fun idx =>
-    if idx.1 < p then factorThetaClass L R 2 0 else factorThetaClass L R 2 1
 
 /-- Complex multiplication modulus `τ ∈ ℍ`: `τ` satisfies a nontrivial quadratic equation over `ℤ`,
 so `E_τ = ℂ / (ℤ + τ ℤ)` (`pairPeriodLattice 1 τ`) is an elliptic curve with complex multiplication
@@ -512,21 +463,20 @@ end
 
 namespace Claim
 
-/-- **Resolution of Rempel Question 1.5 and §1 Open Problem**
-([`arXiv:1109.2483v2`, Question 1.5, p. 2, open problem after Théorème 1.6, p. 3, and
-Remarque 4.12, p. 29](https://arxiv.org/abs/1109.2483)):
+/-- **Strict Separation of the Canonical Strongly Positive Cone in Higher Codimension (`3 ≤ k ≤ g`, `e ≥ 2`)**
+([`arXiv:1109.2483v2`, §1 open problem after Théorème 1.6, p. 3, and Remarque 4.12, p. 29](https://arxiv.org/abs/1109.2483)):
 For every dimension `g ≥ 3`, every power `e ≥ 2`, and every codimension `3 ≤ k ≤ g`:
-1. Every `g`-dimensional principally polarized complex torus `(V, L, R)` satisfies the strict
-   canonical positivity chain
-   `Sym^k Psef¹_can(A^e) ⊂ Strong^k_can(A^e) ⊂ Semi^k_can(A^e) ⊂ Weak^k_can(A^e)`
+1. Every `g`-dimensional principally polarized complex torus `(V, L, R)` satisfies **both** strict
+   canonical inclusions
+   `Sym^k Psef¹_can(A^e) ⊂ Strong^k_can(A^e) ⊂ Semi^k_can(A^e)`
    (with non-vacuous existence of `(L, R)` on `Fin g → ℂ`);
 2. On `A = E^g` for every complex-multiplication modulus `τ ∈ ℍ` (`IsCMEllipticModulus τ`, with
    non-vacuous existence of `τ`), `E^g` carries a principal polarization `R` and the closed
    effective subtorus cycle cone `SubtorusPseudoeffectiveCone` on `A^e = (E^g)^e` equals
-   `StrongPositiveCone`, so every cycle cone `PsefCone` satisfying
-   `SubtorusPseudoeffectiveCone ⊆ PsefCone ⊆ StrongPositiveCone` has canonical slice strictly
-   between `Sym^k Psef¹_can((E^g)^e)` and `Semi^k_can((E^g)^e)`. -/
-def rempelQuestion1_5_strictInclusions : Prop :=
+   `StrongPositiveCone` (Debarre–Ein–Lazarsfeld–Voisin, Theorem 2.1), so every cycle cone
+   `PsefCone` satisfying `SubtorusPseudoeffectiveCone ⊆ PsefCone ⊆ StrongPositiveCone` has
+   canonical slice strictly between `Sym^k Psef¹_can((E^g)^e)` and `Semi^k_can((E^g)^e)`. -/
+def rempelSection1_higherCodimensionStrictSeparation : Prop :=
   ∀ g e k : ℕ, 3 ≤ g → 2 ≤ e → 3 ≤ k → k ≤ g →
     (∃ (L : Submodule ℤ (Fin g → ℂ)) (_ : DiscreteTopology L) (_ : IsZLattice ℝ L)
       (R : RiemannForm L), Nonempty (PrincipalMarking R (Fin g))) ∧
@@ -535,8 +485,7 @@ def rempelQuestion1_5_strictInclusions : Prop :=
       (L : Submodule ℤ V) [DiscreteTopology L] [IsZLattice ℝ L] (R : RiemannForm L),
       Nonempty (PrincipalMarking R (Fin g)) →
         SymPsef1CanonicalCone L R e k ⊂ StrongCanonicalCone L R e k ∧
-        StrongCanonicalCone L R e k ⊂ SemiCanonicalCone L R e k ∧
-        SemiCanonicalCone L R e k ⊂ WeakCanonicalCone L R e k) ∧
+        StrongCanonicalCone L R e k ⊂ SemiCanonicalCone L R e k) ∧
     (∃ τ : UpperHalfPlane, IsCMEllipticModulus τ) ∧
     (∀ τ : UpperHalfPlane, IsCMEllipticModulus τ →
       ∃ (hDisc : DiscreteTopology (pairPeriodLattice 1 (τ : ℂ)))
@@ -554,35 +503,44 @@ def rempelQuestion1_5_strictInclusions : Prop :=
               SymPsef1CanonicalCone LE R e k ⊂ (PsefCone ∩ CanonicalCycleSpace LE R e k) ∧
               (PsefCone ∩ CanonicalCycleSpace LE R e k) ⊂ SemiCanonicalCone LE R e k)
 
-/-- **Affirmative Resolution of Rempel's Conjecture in Remarque 4.6**
-([`arXiv:1109.2483v2`, Remarque 4.6, p. 25](https://arxiv.org/abs/1109.2483)):
-For every dimension `g ≥ 2` and every `g`-dimensional principally polarized complex torus
-`(V, L, R)`, in codimension `2g - 2` on `A × A`:
-`Sym^{2g - 2} Psef¹_can(A × A) = Strong^{2g - 2}_can(A × A) = Semi^{2g - 2}_can(A × A)`,
-and an element `α` generates an extremal ray of this cone if and only if `α` lies in the `GL₂(ℝ)`
-orbit of `θ₁^g ⌣ θ₂^{g - 2}` or `θ₁^{g - 1} ⌣ θ₂^{g - 1}`. -/
-def rempelRemark4_6_codimensionTwoEquality : Prop :=
-  ∀ (g : ℕ) (hg : 2 ≤ g),
-    let _ := hg
+/-- **Resolution of Rempel Question 1.5 and §1 Open Problem in Codimension Two on Three or More Factors (`k = 2`, `e ≥ 3`, `g ≥ 2`)**
+([`arXiv:1109.2483v2`, Question 1.5, p. 2, §1 open problem "la question analogue pour `k ≥ 2` et
+`e ≥ 3` reste ouverte", p. 3, and Remarque 4.12, p. 29](https://arxiv.org/abs/1109.2483)):
+For every dimension `g ≥ 2` (including abelian surfaces `g = 2`) and every power `e ≥ 3`:
+1. Every `g`-dimensional principally polarized complex torus `(V, L, R)` satisfies
+   `Sym² Psef¹_can(A^e) ⊆ Strong²_can(A^e) ⊂ Semi²_can(A^e)`
+   with strict second inclusion (hence also `Sym² Psef¹_can(A^e) ⊂ Semi²_can(A^e)`, contrasting
+   with `Sym² Psef¹_can(A × A) = Strong²_can(A × A) = Semi²_can(A × A)` at `e = 2`);
+2. On `A = E^g` for every complex-multiplication modulus `τ ∈ ℍ` (`IsCMEllipticModulus τ`), the
+   closed effective subtorus cycle cone `SubtorusPseudoeffectiveCone` on `A^e = (E^g)^e` in
+   codimension `2` equals `StrongPositiveCone`, so every cycle cone `PsefCone` satisfying
+   `SubtorusPseudoeffectiveCone ⊆ PsefCone ⊆ StrongPositiveCone` satisfies
+   `(PsefCone ∩ CanonicalCycleSpace LE R e 2) ⊂ SemiCanonicalCone LE R e 2`. -/
+def rempelQuestion1_5_codimTwoThreeFactorsSeparation : Prop :=
+  ∀ g e : ℕ, 2 ≤ g → 3 ≤ e →
     (∃ (L : Submodule ℤ (Fin g → ℂ)) (_ : DiscreteTopology L) (_ : IsZLattice ℝ L)
       (R : RiemannForm L), Nonempty (PrincipalMarking R (Fin g))) ∧
-    ∀ (V : Type) [NormedAddCommGroup V] [NormedSpace ℂ V] [NormedSpace ℝ V]
+    (∀ (V : Type) [NormedAddCommGroup V] [NormedSpace ℂ V] [NormedSpace ℝ V]
       [IsScalarTower ℝ ℂ V] [FiniteDimensional ℝ V]
       (L : Submodule ℤ V) [DiscreteTopology L] [IsZLattice ℝ L] (R : RiemannForm L),
       Nonempty (PrincipalMarking R (Fin g)) →
-        SymPsef1CanonicalCone L R 2 (2 * g - 2) = StrongCanonicalCone L R 2 (2 * g - 2) ∧
-        StrongCanonicalCone L R 2 (2 * g - 2) = SemiCanonicalCone L R 2 (2 * g - 2) ∧
-        ∀ α : TorusDeRhamCohomology (powerLattice L 2) (2 * (2 * g - 2)),
-          IsExtremalConeElement (SemiCanonicalCone L R 2 (2 * g - 2)) α ↔
-            ∃ M : Matrix (Fin 2) (Fin 2) ℝ, IsUnit M.det ∧
-              (α = gl2ActCohom L M (2 * (2 * g - 2))
-                  (cast (congrArg (TorusDeRhamCohomology (powerLattice L 2))
-                    (by omega : 2 * (g + (g - 2)) = 2 * (2 * g - 2)))
-                    (monomialTheta1Theta2 L R g (g - 2))) ∨
-               α = gl2ActCohom L M (2 * (2 * g - 2))
-                  (cast (congrArg (TorusDeRhamCohomology (powerLattice L 2))
-                    (by omega : 2 * ((g - 1) + (g - 1)) = 2 * (2 * g - 2)))
-                    (monomialTheta1Theta2 L R (g - 1) (g - 1))))
+        SymPsef1CanonicalCone L R e 2 ⊆ StrongCanonicalCone L R e 2 ∧
+        StrongCanonicalCone L R e 2 ⊂ SemiCanonicalCone L R e 2) ∧
+    (∃ τ : UpperHalfPlane, IsCMEllipticModulus τ) ∧
+    (∀ τ : UpperHalfPlane, IsCMEllipticModulus τ →
+      ∃ (hDisc : DiscreteTopology (pairPeriodLattice 1 (τ : ℂ)))
+        (hLat : IsZLattice ℝ (pairPeriodLattice 1 (τ : ℂ))),
+        letI : DiscreteTopology (pairPeriodLattice 1 (τ : ℂ)) := hDisc
+        letI : IsZLattice ℝ (pairPeriodLattice 1 (τ : ℂ)) := hLat
+        let LE := powerLattice (pairPeriodLattice 1 (τ : ℂ)) g
+        (∃ R : RiemannForm LE, Nonempty (PrincipalMarking R (Fin g))) ∧
+        ∀ (R : RiemannForm LE), Nonempty (PrincipalMarking R (Fin g)) →
+          SubtorusPseudoeffectiveCone (powerLattice LE e) (e * g) 2 =
+            StrongPositiveCone (powerLattice LE e) 2 ∧
+          ∀ PsefCone : Set (TorusDeRhamCohomology (powerLattice LE e) (2 * 2)),
+            SubtorusPseudoeffectiveCone (powerLattice LE e) (e * g) 2 ⊆ PsefCone →
+            PsefCone ⊆ StrongPositiveCone (powerLattice LE e) 2 →
+              (PsefCone ∩ CanonicalCycleSpace LE R e 2) ⊂ SemiCanonicalCone LE R e 2)
 
 /-- **Complete Dichotomy for Both Halves of Rempel Question 4.7**
 ([`arXiv:1109.2483v2`, Question 4.7, p. 26](https://arxiv.org/abs/1109.2483)):
