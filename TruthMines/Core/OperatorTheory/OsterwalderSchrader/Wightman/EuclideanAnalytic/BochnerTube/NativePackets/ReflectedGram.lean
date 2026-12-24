@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.BochnerTube.NativePackets.PacketCharts
 public import Mathlib.Analysis.InnerProductSpace.Calculus
+public import Mathlib.Topology.Algebra.Module.Star
 
 /-! Compensation of reflected conjugate-linearity and actual analytic mixed Gram. -/
 
@@ -66,27 +67,6 @@ namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanA
 open Set Filter TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.BochnerTube.NativePackets.PhysicalCharts
 open scoped Topology InnerProductSpace
 
-private def conjugateTuple (d : ℕ) : (Fin d → ℂ) →L⋆[ℂ] (Fin d → ℂ) where
-  toFun := fun z i => star (z i)
-  map_add' := by intro x y; funext i; exact star_add (x i) (y i)
-  map_smul' := by
-    intro a z
-    funext i
-    change star (a*z i) = (starRingEnd ℂ a)*star (z i)
-    simp only [star_mul,starRingEnd_apply]
-    ring
-  cont := continuous_pi fun i => Complex.continuous_conj.comp (continuous_apply i)
-
-private def conjugateTupleR (d : ℕ) : (Fin d → ℂ) →L[ℝ] (Fin d → ℂ) :=
-  ContinuousLinearMap.pi fun i => Complex.conjLIE.toContinuousLinearEquiv.toContinuousLinearMap.comp
-    (ContinuousLinearMap.proj i)
-
-private theorem conjugateTuple_real (d : ℕ) (x : Fin d → ℝ) :
-    conjugateTuple d (realVectorCutoff x) = realVectorCutoff x := by
-  funext i
-  change (starRingEnd ℂ) ((x i:ℝ):ℂ) = (x i:ℂ)
-  exact Complex.conj_ofReal _
-
 def physicalLeftBlock (m n : ℕ) : (Fin (m+n) → ℂ) →L[ℂ] (Fin m → ℂ) :=
   ContinuousLinearMap.pi fun i => ContinuousLinearMap.proj (Fin.castAdd n i)
 
@@ -113,8 +93,8 @@ theorem actual_mixed_state_gram_from_real {m n : ℕ}
     (hVertical : ∀ z ∈ D, ∀ t ∈ Icc (0:ℝ) 1, physicalVertical z ((t:ℂ)*Complex.I) ∈ D) :
     EqOn K (fun z => inner ℂ (Wl (physicalLeftBlock m n (fun i => star (z i))))
       (Wr (physicalRightBlock m n z))) D := by
-  let C := conjugateTuple (m+n)
-  let CR := conjugateTupleR (m+n)
+  let C := (starL ℂ : (Fin (m+n)→ℂ) ≃L⋆[ℂ] (Fin (m+n)→ℂ)).toContinuousLinearMap
+  let CR := (starL' ℝ : (Fin (m+n)→ℂ) ≃L[ℝ] (Fin (m+n)→ℂ)).toContinuousLinearMap
   have hCC (z : Fin (m+n) → ℂ) : CR z = C z := by funext i; rfl
   have hG : DifferentiableOn ℂ
       (fun z => inner ℂ (Wl (physicalLeftBlock m n (C z))) (Wr (physicalRightBlock m n z))) D := by
@@ -129,7 +109,7 @@ theorem actual_mixed_state_gram_from_real {m n : ℕ}
   have hReal' (x : Fin (m+n) → ℝ) (hx : realVectorCutoff x ∈ D) :
       K (realVectorCutoff x) =
         inner ℂ (Wl (physicalLeftBlock m n (C (realVectorCutoff x)))) (Wr (physicalRightBlock m n (realVectorCutoff x))) := by
-    rw [show C (realVectorCutoff x) = realVectorCutoff x from conjugateTuple_real (m+n) x]
+    rw [show C (realVectorCutoff x) = realVectorCutoff x from star_realCoord x]
     exact hReal x hx
   intro z hz
   exact eq_of_real_along_physical_vertical hD hK hG hReal' (hVertical z hz)

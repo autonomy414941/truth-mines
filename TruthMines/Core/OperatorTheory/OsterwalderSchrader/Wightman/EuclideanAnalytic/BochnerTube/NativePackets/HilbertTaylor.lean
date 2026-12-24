@@ -34,8 +34,11 @@ def jetSum {d : ℕ} (c : MultiIndex d → H) (z : Fin d → ℂ) : H :=
 
 private theorem summable_degree_geometric {d : ℕ} {r : ℝ} (hr₀ : 0 ≤ r) (hr : r < 1) :
     Summable (fun a : MultiIndex d => r ^ deg a) := by
-  simpa only [deg,Finset.prod_pow_eq_pow_sum] using
-    TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.BochnerTube.NativePackets.ComplexJets.summable_coordinate_geometric (fun _ : Fin d => r) (fun _ => hr₀) (fun _ => hr)
+  have h := (TruthMines.Core.Analysis.summable_norm_prod_and_tsum
+    (fun (_ : Fin d) (n : ℕ) => r^n) (fun _ =>
+      (summable_geometric_of_lt_one hr₀ hr).congr
+        (fun n => (Real.norm_of_nonneg (pow_nonneg hr₀ n)).symm))).1.of_norm
+  simpa only [deg,Finset.prod_pow_eq_pow_sum] using h
 
 private theorem monomial_norm_le {d : ℕ} (a : MultiIndex d) {z : Fin d → ℂ} {r : ℝ}
     (_hr : 0 ≤ r) (hz : ‖z‖ ≤ r) : ‖monomial a z‖ ≤ r ^ deg a := by
@@ -350,7 +353,7 @@ private def realDirections {d : ℕ} (a : Fin d → ℕ) : List (Fin d → ℝ) 
 private theorem mapped_realDirections {d : ℕ} {Y : Type*} (f : (Fin d → ℝ) → Y) (a : Fin d → ℕ) :
     (realDirections a).map f =
       ((List.ofFn fun i => List.replicate (a i) (f ((Pi.single i (1:ℝ))))).reverse).flatten := by
-  simp only [realDirections,map_flatten_for_dirs,List.map_reverse,List.map_ofFn,
+  simp only [realDirections,List.map_flatten,List.map_reverse,List.map_ofFn,
     Function.comp_def,List.map_replicate]
 
 @[simp] private theorem realVectorCutoff_zero' (d : ℕ) :
@@ -408,7 +411,7 @@ private theorem realPair_box {d : ℕ} {x y : Fin d → ℝ} (hx : ‖x‖ < 1) 
   · simpa only [Pi.zero_apply,sub_zero,Fin.append_right,realVectorCutoff,Complex.norm_real]
       using (norm_le_pi_norm y i).trans_lt hy
 
-private theorem star_realCoord {d : ℕ} (x : Fin d → ℝ) :
+theorem star_realCoord {d : ℕ} (x : Fin d → ℝ) :
     (fun i => star (realVectorCutoff x i)) = realVectorCutoff x := by
   funext i
   rw [realVectorCutoff]

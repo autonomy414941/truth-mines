@@ -5,6 +5,7 @@ public import Mathlib.Analysis.Complex.TaylorSeries
 public import Mathlib.Analysis.Complex.CauchyIntegral
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 public import Mathlib.Topology.Algebra.InfiniteSum.Real
+public import TruthMines.Core.Analysis.FiniteProductSum
 
 /-! Mixed scalar coordinate Cauchy estimates and exact several-variable polydisc Taylor expansion. -/
 
@@ -89,10 +90,8 @@ private def complexLine (x e : W) (z : ℂ) : W := x+z • e
 
 private theorem derivative_complexLine (x e : W) (z : ℂ) :
     HasDerivAt (complexLine x e) e z := by
-  let L : ℂ →L[ℂ] W := (ContinuousLinearMap.id ℂ ℂ).smulRight e
   change HasDerivAt (fun t : ℂ => x+t • e) e z
-  simpa only [L,ContinuousLinearMap.smulRight_apply,ContinuousLinearMap.id_apply,one_smul]
-    using (show HasDerivAt L (L 1) z from L.hasDerivAt).const_add x
+  simpa only [one_smul,id_eq] using ((hasDerivAt_id z).smul_const e).const_add x
 
 private theorem complexLine_partial {K : W → ℂ} (x e : W) (z : ℂ)
     (hK : AnalyticAt ℂ K (complexLine x e z)) :
@@ -214,33 +213,6 @@ theorem poly_mixed_jet_cauchy {d : ℕ} {U : Set (Fin d → ℂ)} (hU : IsOpen U
 
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.BochnerTube.NativePackets.ComplexJets
 
-namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.BochnerTube.NativePackets.ComplexJets
-theorem summable_coordinate_geometric {d : ℕ} (r : Fin d → ℝ)
-    (hr₀ : ∀ i, 0 ≤ r i) (hr : ∀ i, r i < 1) :
-    Summable (fun a : Fin d → ℕ => ∏ i, r i ^ a i) := by
-  induction d with
-  | zero => exact (hasSum_fintype _).summable
-  | succ d ih =>
-    let e := Fin.consEquiv (fun _ : Fin (d+1) => ℕ)
-    let w (a : Fin d → ℕ) := ∏ i, r i.succ ^ a i
-    have hw := ih (fun i => r i.succ) (fun i => hr₀ _) (fun i => hr _)
-    apply e.summable_iff.mp
-    have hE : (fun p : ℕ × (Fin d → ℕ) => ∏ i, r i ^ e p i) =
-        fun p => r 0 ^ p.1 * w p.2 := by
-      funext p
-      rw [Fin.prod_univ_succ]
-      rfl
-    change Summable (fun p : ℕ × (Fin d → ℕ) => ∏ i, r i ^ e p i)
-    rw [hE]
-    have hnn (p : ℕ × (Fin d → ℕ)) : 0 ≤ r 0^p.1 * w p.2 :=
-      mul_nonneg (pow_nonneg (hr₀ 0) _) (Finset.prod_nonneg (fun i _ => pow_nonneg (hr₀ i.succ) _))
-    refine (summable_prod_of_nonneg hnn).mpr ⟨fun k : ℕ => hw.mul_left (r 0 ^ k),?_⟩
-    have he (k : ℕ) : (∑' a, r 0 ^ k * w a) = r 0 ^ k * ∑' a, w a := tsum_mul_left
-    simp_rw [he]
-    exact (summable_geometric_of_lt_one (hr₀ 0) (hr 0)).mul_right _
-
-
-end TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.BochnerTube.NativePackets.ComplexJets
 open Set Filter
 open scoped BigOperators Topology
 namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.BochnerTube.NativePackets.ComplexJets
@@ -475,8 +447,11 @@ theorem unit_polydisc_hasSum {m d : ℕ} {U : Set (Fin d → ℂ)} (hU : IsOpen 
       exact (polyBox_compact c (fun _ => 1)).exists_bound_of_continuousOn
         (hK.continuousOn.mono hB)
     have hS : Summable (unitScalarTerm K e c x) := by
-      refine ((summable_coordinate_geometric (fun j => ‖x (e j)-c (e j)‖)
-        (fun _ => norm_nonneg _) (fun j => hx (e j))).mul_left M).of_norm_bounded fun a => ?_
+      have hs := (TruthMines.Core.Analysis.summable_norm_prod_and_tsum
+        (fun (j : Fin (m+1)) (n : ℕ) => ‖x (e j)-c (e j)‖^n)
+        (fun j => (summable_geometric_of_lt_one (norm_nonneg _) (hx (e j))).congr
+          (fun n => (Real.norm_of_nonneg (pow_nonneg (norm_nonneg _) n)).symm))).1.of_norm
+      refine (hs.mul_left M).of_norm_bounded fun a => ?_
       exact norm_unitScalarTerm_le e c x a
         (unit_coordinate_bound hU hK hB (fun i => (hx i).le) hM e a)
     have hFiber (n : ℕ) :
@@ -520,17 +495,11 @@ theorem polydiscDirections_by_slots {m d : ℕ} (e : Fin m ↪ Fin d) (a : Fin m
       List.flatten_nil,List.append_nil]
     rfl
 
-theorem map_flatten_for_dirs {X Y : Type*} (f : X → Y) (l : List (List X)) :
-    l.flatten.map f = (l.map (List.map f)).flatten := by
-  induction l with
-  | nil => rfl
-  | cons l r ih => simp only [List.flatten_cons,List.map_append,List.map_cons,ih]
-
 theorem map_polydiscDirections {m d : ℕ} {Y : Type*} (F : (Fin d → ℂ) → Y)
     (e : Fin m ↪ Fin d) (a : Fin m → ℕ) :
     (polydiscDirections e a).map F =
       ((List.ofFn fun j => List.replicate (a j) (F ((Pi.single (e j) (1:ℂ))))).reverse).flatten := by
-  simp only [polydiscDirections_by_slots,map_flatten_for_dirs,List.map_reverse,List.map_ofFn,
+  simp only [polydiscDirections_by_slots,List.map_flatten,List.map_reverse,List.map_ofFn,
     Function.comp_def,List.map_replicate]
 
 def leftPad {m n : ℕ} (x : Fin m → ℂ) : Fin (m+n) → ℂ :=

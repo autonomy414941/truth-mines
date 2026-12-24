@@ -3,6 +3,7 @@ module
 public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.NativePointGram
 public import Mathlib.Analysis.Calculus.FDeriv.Analytic
 public import Mathlib.Analysis.Calculus.Deriv.Slope
+public import Mathlib.Analysis.Calculus.LineDeriv.Basic
 public import Mathlib.Analysis.InnerProductSpace.Calculus
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 public import Mathlib.Analysis.Calculus.ContDiff.Operations
@@ -220,12 +221,9 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 def stateGram (u v : E → H) (p : E × E) : ℂ :=
   inner ℂ (u p.1) (v p.2)
 
-def stateDir (e : E) (v : E → H) (x : E) : H :=
-  deriv (fun t : ℝ => v (x+t • e)) 0
-
 def stateJet (v : E → H) : List E → E → H
   | [] => v
-  | e :: es => stateDir e (stateJet v es)
+  | e :: es => fun x => _root_.lineDeriv ℝ (stateJet v es) x e
 
 /-- The same real directional derivative is used for the original Gram and
 the real restriction of its complex continuation. -/
@@ -245,7 +243,7 @@ private theorem affine_analytic (x e : E) :
 from its original analytic Gram germ. -/
 theorem hasDerivAt_stateDir {v : E → H} {x : E}
     (h : AnalyticAt ℝ (stateGram v v) (x,x)) (e : E) :
-    HasDerivAt (fun t : ℝ => v (x+t • e)) (stateDir e v x) 0 := by
+    HasDerivAt (fun t : ℝ => v (x+t • e)) (_root_.lineDeriv ℝ v x e) 0 := by
   let f (p : ℝ × ℝ) := (x+p.1 • e,x+p.2 • e)
   have h₁ : AnalyticAt ℝ (fun p : ℝ × ℝ => p.1) (0,0) :=
     (ContinuousLinearMap.fst ℝ ℝ ℝ).analyticAt (0,0)
@@ -258,7 +256,7 @@ theorem hasDerivAt_stateDir {v : E → H} {x : E}
   have hg := h.comp_of_eq hf hx
   obtain ⟨V,hV⟩ :=
     TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.BochnerTube.NativePackets.StrongPointTaylor.hasDerivAt_of_analytic_gram (fun t : ℝ => v (x+t • e)) hg
-  unfold stateDir
+  unfold _root_.lineDeriv
   rwa [hV.deriv]
 
 private theorem apply_kernelDir_analytic {S : Set (E×E)} {K : E×E → ℂ}
@@ -269,21 +267,16 @@ private theorem apply_kernelDir_analytic {S : Set (E×E)} {K : E×E → ℂ}
   change AnalyticAt ℝ (J ∘ fderiv ℝ K) p
   exact (J.analyticAt _).comp (hK.fderiv p hp)
 
-private theorem lineDeriv (x e : E) :
-    HasDerivAt (fun t : ℝ => x+t • e) e 0 := by
-  let L : ℝ →L[ℝ] E := (ContinuousLinearMap.id ℝ ℝ).smulRight e
-  simpa only [L,ContinuousLinearMap.smulRight_apply,ContinuousLinearMap.id_apply,one_smul] using
-    (show HasDerivAt L (L 1) (0:ℝ) from L.hasDerivAt).const_add x
-
 omit [CompleteSpace H] in
 private theorem stateGram_right {u v : E → H} {x y : E} (e : E)
     (hK : AnalyticAt ℝ (stateGram u v) (x,y))
-    (hv : HasDerivAt (fun t : ℝ => v (y+t • e)) (stateDir e v y) 0) :
-    stateGram u (stateDir e v) (x,y) = kernelDir (0,e) (stateGram u v) (x,y) := by
+    (hv : HasDerivAt (fun t : ℝ => v (y+t • e)) (_root_.lineDeriv ℝ v y e) 0) :
+    stateGram u (fun z => _root_.lineDeriv ℝ v z e) (x,y) = kernelDir (0,e) (stateGram u v) (x,y) := by
   have h₁ := (hasDerivAt_const (0:ℝ) (u x)).inner ℂ hv
   simp only [inner_zero_left,add_zero] at h₁
   have hL : HasDerivAt (fun t : ℝ => (x,y+t • e)) (0,e) 0 :=
-    (hasDerivAt_const (0:ℝ) x).prodMk (lineDeriv y e)
+    (hasDerivAt_const (0:ℝ) x).prodMk (show HasDerivAt (fun t : ℝ => y+t • e) e 0 from by
+      simpa only [one_smul,id_eq] using ((hasDerivAt_id (0:ℝ)).smul_const e).const_add y)
   have hEq : (x,y) = (x,y+(0:ℝ) • e) := by simp
   have h' : HasFDerivAt (stateGram u v) (fderiv ℝ (stateGram u v) (x,y)) (x,y) :=
     hK.differentiableAt.hasFDerivAt
@@ -297,12 +290,13 @@ private theorem stateGram_right {u v : E → H} {x y : E} (e : E)
 omit [CompleteSpace H] in
 private theorem stateGram_left {u v : E → H} {x y : E} (e : E)
     (hK : AnalyticAt ℝ (stateGram u v) (x,y))
-    (hu : HasDerivAt (fun t : ℝ => u (x+t • e)) (stateDir e u x) 0) :
-    stateGram (stateDir e u) v (x,y) = kernelDir (e,0) (stateGram u v) (x,y) := by
+    (hu : HasDerivAt (fun t : ℝ => u (x+t • e)) (_root_.lineDeriv ℝ u x e) 0) :
+    stateGram (fun z => _root_.lineDeriv ℝ u z e) v (x,y) = kernelDir (e,0) (stateGram u v) (x,y) := by
   have h₁ := hu.inner ℂ (hasDerivAt_const (0:ℝ) (v y))
   simp only [inner_zero_right,zero_add] at h₁
   have hL : HasDerivAt (fun t : ℝ => (x+t • e,y)) (e,0) 0 :=
-    (lineDeriv x e).prodMk (hasDerivAt_const (0:ℝ) y)
+    (show HasDerivAt (fun t : ℝ => x+t • e) e 0 from by
+      simpa only [one_smul,id_eq] using ((hasDerivAt_id (0:ℝ)).smul_const e).const_add x).prodMk (hasDerivAt_const (0:ℝ) y)
   have hEq : (x,y) = (x+(0:ℝ) • e,y) := by simp
   have h' : HasFDerivAt (stateGram u v) (fderiv ℝ (stateGram u v) (x,y)) (x,y) :=
     hK.differentiableAt.hasFDerivAt
@@ -316,7 +310,7 @@ private theorem stateGram_left {u v : E → H} {x y : E} (e : E)
 private theorem analytic_stateGram_right {U : Set E} (hU : IsOpen U) {u v : E → H}
     (hK : AnalyticOnNhd ℝ (stateGram u v) (U ×ˢ U))
     (hv : AnalyticOnNhd ℝ (stateGram v v) (U ×ˢ U)) (e : E) :
-    AnalyticOnNhd ℝ (stateGram u (stateDir e v)) (U ×ˢ U) := by
+    AnalyticOnNhd ℝ (stateGram u (fun z => _root_.lineDeriv ℝ v z e)) (U ×ˢ U) := by
   intro p hp
   apply (apply_kernelDir_analytic hK (0,e) p hp).congr
   filter_upwards [(hU.prod hU).mem_nhds hp] with q hq
@@ -325,7 +319,7 @@ private theorem analytic_stateGram_right {U : Set E} (hU : IsOpen U) {u v : E �
 private theorem analytic_stateGram_left {U : Set E} (hU : IsOpen U) {u v : E → H}
     (hK : AnalyticOnNhd ℝ (stateGram u v) (U ×ˢ U))
     (hu : AnalyticOnNhd ℝ (stateGram u u) (U ×ˢ U)) (e : E) :
-    AnalyticOnNhd ℝ (stateGram (stateDir e u) v) (U ×ˢ U) := by
+    AnalyticOnNhd ℝ (stateGram (fun z => _root_.lineDeriv ℝ u z e) v) (U ×ˢ U) := by
   intro p hp
   apply (apply_kernelDir_analytic hK (e,0) p hp).congr
   filter_upwards [(hU.prod hU).mem_nhds hp] with q hq
