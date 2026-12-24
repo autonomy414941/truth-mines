@@ -34,8 +34,7 @@ local notation "S" => BSt p
 local notation "e" => semistablePolynomialEquiv p
 
 /-- The semistable period ring contains the actual p-adic scalars. -/
-noncomputable instance algebraPadicBSt : Algebra ℚ_[p] S :=
-  ((algebraMap A S).comp (algebraMap ℚ_[p] A)).toAlgebra
+noncomputable instance algebraPadicBSt : Algebra ℚ_[p] S := (BSt p).algebra'
 
 instance isScalarTower_padic_bCris_bSt : IsScalarTower ℚ_[p] A S :=
   .of_algebraMap_eq fun _ ↦ rfl
@@ -52,9 +51,12 @@ variable (K : IntermediateField ℚ_[p] (Qpbar p))
 
 local notation "F₀" => crystallineBase K
 
-/-- The crystalline fixed-field candidate acts on the actual semistable ring. -/
-noncomputable instance algebraCrystallineBaseBSt : Algebra F₀ S :=
-  ((algebraMap A S).comp (algebraMap F₀ A)).toAlgebra
+instance isScalarTower_crystallineBase_bCris_bDeRham : IsScalarTower F₀ A B :=
+  .of_algebraMap_eq fun _ ↦ rfl
+
+/-- The crystalline fixed-field candidate acts on the actual semistable ring,
+using the standard Mathlib subalgebra instance. -/
+noncomputable instance algebraCrystallineBaseBSt : Algebra F₀ S := (BSt p).algebra'
 
 instance isScalarTower_crystallineBase_bCris_bSt : IsScalarTower F₀ A S :=
   .of_algebraMap_eq fun _ ↦ rfl

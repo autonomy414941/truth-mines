@@ -49,13 +49,19 @@ crystalline.
 
 **The semistable period ring `B_st`** (Fontaine). For `C = ℂ_p`, set `u = log([p♭]/p) = log(1 + ξ/p)` in the
 actual de Rham period ring, using the same compatible roots of `p` as above. This element is transcendental over
-the fraction field of `B_cris`. Thus the subalgebra `B_st = B_cris[u] ⊂ B_dR` is canonically a polynomial
-algebra over `B_cris`. It carries the Galois action of `B_dR`, Frobenius extending crystalline Frobenius with
+the fraction field of `B_cris`. Thus the subalgebra `B_st = B_cris[u] ⊂ B_dR` is a polynomial
+algebra over `B_cris` once the compatible roots are fixed. The subalgebra itself is independent of that choice.
+It carries the Galois action of `B_dR`, Frobenius extending crystalline Frobenius with
 `φ(u) = p u`, and the monodromy derivation `N = -d/du`. Frobenius and monodromy commute with Galois, and
-`N φ = p φ N`. The sequence `0 → B_cris → B_st → B_st → 0` with last map `N` is exact.
+`N φ = p φ N`. Here we use the negative-derivative convention; Brinon–Conrad §9.2 instead uses the positive sign.
+The sequence `0 → B_cris → B_st → B_st → 0` with last map `N` is exact.
 For every finite `K/ℚ_p`, the fixed ring is `B_st^{G_K} = B_cris^{G_K} = K ∩ B_cris`. The actual invariant
 period module `D_st(V) = (B_st ⊗ V)^{G_K}` has crystalline periods exactly as its monodromy kernel.
-Crystalline representations are semistable and semistable representations are de Rham.
+The induced Frobenius of the actual fixed field is an automorphism; the Frobenius actions on both invariant
+period modules are semilinear over it and satisfy the same `N φ = p φ N` relation on `D_st`.
+Crystalline representations are precisely the semistable representations with zero monodromy on their
+actual invariant periods, and semistable representations are de Rham. The converse descends the comparison
+map along evaluation at zero in the actual polynomial presentation.
 
 In the table, `R` is a commutative ring which is `p`-adically complete (and separated) and in which `p` is not a unit. These
 hypotheses hold in every statement about the tilt `R♭ = PreTilt R p`, about `θ` and about `B_dR⁺`, and the table lists only the
@@ -94,12 +100,13 @@ additional ones. `C` is an ultrametric normed field extension of `ℚ_p`, and `�
 | [CrystallinePeriod.lean](CrystallinePeriod.lean) | For `ε` in the Tate module, `log [ε]` is an element of `A_cris` (`periodLog_mem_aCris`), and **`φ(log [ε]) = p log [ε]`** (`frobeniusACris_periodLog`); it is a multiple of `t` by an element of `ℤ_p` (`IsTateGenerator.exists_periodLog_eq`) |
 | [BCris.lean](BCris.lean) | The ring `B_cris = A_cris[1/t]` in `B_dR` (`BCris`, `isLocalizationAway_tCris`), independent of the choice of `t` (`mem_bCris_iff`); its Frobenius endomorphism (`frobeniusBCris`), which commutes with the Galois group (`frobeniusBCris_smul`); **the elements of `B_cris` fixed by the absolute Galois group of `ℚ_p` are those of `ℚ_p`** (`forall_smul_eq_iff_bCris`) |
 | [CrystallineRepresentation.lean](CrystallineRepresentation.lean) | For `K` finite over `ℚ_p`: `B_cris^{G_K} = K ∩ B_cris` (`isInvariant_bCris`), `D_cris(V)` (`crystallineModule`), crystalline representations (`IsCrystalline`); **crystalline representations are de Rham** (`IsCrystalline.isDeRham`); the powers of the cyclotomic character are crystalline (`isCrystalline_of_forall_apply_eq_cyc_zpow_smul`) |
-
 | [BoundedPeriodSeries.lean](BoundedPeriodSeries.lean) | The actual bounded series ring `W(𝒪♭)[[ξ/p]] ⊂ B_dR⁺` (`boundedPeriodRing`); `A_cris` lies in this ring (`aCris_le_boundedPeriodRing`); separation and division by uniformizer powers |
 | [SemistableLogarithm.lean](SemistableLogarithm.lean) | The actual logarithm `u = log([p♭]/p)` (`semistableLog`); multiplication by `u` sends every nonzero bounded series outside the bounded ring (`semistableLog_mul_not_mem`) |
-| [SemistableTranscendence.lean](SemistableTranscendence.lean) | For `C = ℂ_p`: fractional nonmembership, actual Galois translation by an element of `B_cris`, and **`u` transcendental over `Frac(B_cris)`** (`transcendental_semistableLog`) |
-| [SemistableRing.lean](SemistableRing.lean) | The actual subalgebra `B_st` (`BSt`), its polynomial isomorphism (`semistablePolynomialEquiv`), commuting Galois and Frobenius actions, monodromy and **`N φ = p φ N`** (`monodromyBSt_frobenius`); the exact sequence and surjective monodromy (`monodromyBSt_exact`, `monodromyBSt_surjective`) |
+| [SemistableTranscendence.lean](SemistableTranscendence.lean) | For `C = ℂ_p`: fractional nonmembership, actual change-of-root logarithm translation and Galois translation by an element of `B_cris`, and **`u` transcendental over `Frac(B_cris)`** (`transcendental_semistableLog`) |
+| [SemistableRing.lean](SemistableRing.lean) | The actual subalgebra `B_st` (`BSt`), its actual fraction-ring localization and polynomial isomorphism (`isFractionRing_crystallineFractionField`, `semistablePolynomialEquiv`), independence of the root choice (`bSt_eq_adjoin_of_untilt_eq`), commuting Galois and Frobenius actions, monodromy and **`N φ = p φ N`** (`monodromyBSt_frobenius`); the exact sequence and surjective monodromy (`monodromyBSt_exact`, `monodromyBSt_surjective`) |
 | [SemistableRepresentation.lean](SemistableRepresentation.lean) | For `K` finite over `ℚ_p`: the fixed ring (`isInvariant_bSt`), the actual invariant module `semistableModule`, **crystalline implies semistable implies de Rham** (`IsCrystalline.isSemistable`, `IsSemistable.isDeRham`), and **crystalline periods are exactly the monodromy-zero semistable periods** (`semistableMonodromy_exact`) |
+| [SemistableFrobenius.lean](SemistableFrobenius.lean) | The actual crystalline Frobenius fixes `ℚ_p` (`frobeniusBCris_algebraMap_padic`), is an automorphism of the actual finite fixed field (`frobeniusCrystallineBaseEquiv`); the induced semilinear Frobenius on `D_cris` and `D_st` (`crystallineFrobenius_semilinear`, `semistableFrobenius_semilinear`), and **`N φ = p φ N` on actual invariant periods** (`semistableMonodromy_frobenius`) |
+| [SemistableCriterion.lean](SemistableCriterion.lean) | The natural comparison base-change square with the actual invariant modules (`semistableComparison_square`), and **crystalline if and only if semistable with zero monodromy** (`isCrystalline_iff_isSemistable_monodromy_zero`) via descent of the bijective comparison map |
 
 ## Generality
 
@@ -109,13 +116,13 @@ is a field.
 
 The Galois action is stated for `integers ℂ_[p]`, on which `Arith/Local` defines the action of `GQp p`.
 
-The statements about `D_B`, `D_dR`, `D_HT` and `D_cris` hold for every representation. Continuity, which is part of the usual definition of a `p`-adic
+The statements about `D_B`, `D_dR`, `D_HT`, `D_cris` and `D_st` hold for every representation. Continuity, which is part of the usual definition of a `p`-adic
 representation, is not assumed.
 
 Not covered here: the topology of `B_dR⁺`, continuity of the Galois action, the filtration of `D_dR(V)`, Hodge–Tate
 weights, Fontaine's identification of `B_cris^{G_K}` with the maximal unramified extension of `ℚ_p` in `K`, regularity of
-`B_cris` and `B_st`, the action of `φ` on `D_cris(V)` and `D_st(V)`, the crystalline fundamental exact sequence
-for `1-φ`, and the Colmez–Fontaine admissibility theorem. The construction above does not assert these further results.
+`B_cris` and `B_st`, invertibility of Frobenius on admissible period modules, injectivity of `K ⊗_{K₀} B_st → B_dR`,
+the crystalline fundamental exact sequence for `1-φ`, and the Colmez–Fontaine admissibility theorem. The construction above does not assert these further results.
 
 
 ## Continuous Galois Kummer theory (Track 12.2)

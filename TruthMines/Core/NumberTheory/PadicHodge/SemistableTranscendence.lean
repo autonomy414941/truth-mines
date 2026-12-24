@@ -105,18 +105,39 @@ private theorem normalizedTeich_pFlat :
   rw [crystallineBeta, xi, map_sub, map_natCast, mul_sub, mul_comm _ (p : B⁺), h]
   ring
 
+/-- The actual logarithm with a specified compatible root system, using
+`log(p) = 0` for the normalization. -/
+noncomputable def semistableLogOf (ϖ : PreTilt O p) : B⁺ :=
+  adicLog 𝔪 (algebraMap ℚ_[p] B⁺ ((p : ℚ_[p])⁻¹) * ι (teichmuller p ϖ))
+
+theorem semistableLogOf_pFlat : semistableLogOf p (pFlat p ℂ_[p]) = L⁺ := by
+  rw [semistableLogOf, ← normalizedTeich_pFlat, semistableLog]
+
+/-- Changing the compatible roots of `p` translates the logarithm by
+a crystalline cyclotomic period. -/
+theorem exists_semistableLogOf_eq {ϖ : PreTilt O p} (hϖ : ϖ.untilt = p) :
+    ∃ ε : PreTilt O p, ε.untilt = 1 ∧ semistableLogOf p ϖ = L⁺ + periodLog ε := by
+  have hdvd : pFlat p ℂ_[p] ∣ ϖ := by
+    rw [dvd_iff_untilt_dvd, untilt_pFlat, hϖ]
+  obtain ⟨ε,hε⟩ := hdvd
+  have hε1 : ε.untilt = 1 := by
+    have h := congrArg PreTilt.untilt hε
+    rw [hϖ, map_mul, untilt_pFlat] at h
+    exact mul_left_cancel₀ (p_int_ne_zero p ℂ_[p]) (by simpa using h.symm)
+  refine ⟨ε,hε1,?_⟩
+  have hβ : (1+β : B⁺)-1 ∈ 𝔪 := by simpa using crystallineBeta_mem_maximalIdeal p ℂ_[p]
+  rw [semistableLogOf, hε, map_mul, map_mul, ← mul_assoc, ← normalizedTeich_pFlat,
+    adicLog_mul 𝔪 hβ (wittToBDeRhamPlus_teichmuller_sub_one_mem hε1)]
+  rfl
+
 /-- Galois translates the true logarithm by the crystalline logarithm of the quotient
 of the two compatible root systems. -/
 theorem exists_smul_semistableLog_eq (g : GQp p) :
     ∃ ε : PreTilt O p, ε.untilt = 1 ∧ g • L⁺ = L⁺ + periodLog ε := by
   let f : O →+* O := MulSemiringAction.toRingHom (GQp p) O g
-  have hdvd : pFlat p ℂ_[p] ∣ tiltMap p f (pFlat p ℂ_[p]) := by
-    rw [dvd_iff_untilt_dvd, untilt_tiltMap, untilt_pFlat, map_natCast]
-  obtain ⟨ε,hε⟩ := hdvd
-  have hε1 : ε.untilt = 1 := by
-    have h := congrArg PreTilt.untilt hε
-    rw [untilt_tiltMap, untilt_pFlat, map_natCast, map_mul, untilt_pFlat] at h
-    exact mul_left_cancel₀ (p_int_ne_zero p ℂ_[p]) (by simpa using h.symm)
+  have hϖ : (tiltMap p f (pFlat p ℂ_[p])).untilt = p := by
+    rw [untilt_tiltMap, untilt_pFlat, map_natCast]
+  obtain ⟨ε,hε1,he⟩ := exists_semistableLogOf_eq p hϖ
   refine ⟨ε,hε1,?_⟩
   have hf : 𝔪 ≤ Ideal.comap (bDeRhamPlusMap p f) 𝔪 := by
     intro x hx
@@ -124,13 +145,10 @@ theorem exists_smul_semistableLog_eq (g : GQp p) :
     change thetaDeRham O p ℂ_[p] (g • x) = 0
     rw [thetaDeRham_smul_cp, mem_maximalIdeal_bDeRhamPlus_iff.mp hx, smul_zero]
   have hβ : (1+β : B⁺)-1 ∈ 𝔪 := by simpa using crystallineBeta_mem_maximalIdeal p ℂ_[p]
-  have hmap : bDeRhamPlusMap p f (1+β) = (1+β) * ι (teichmuller p ε) := by
-    rw [normalizedTeich_pFlat, map_mul, bDeRhamPlusMap_algebraMap,
-      bDeRhamPlusMap_wittToBDeRhamPlus, wittMap_teichmuller, hε, map_mul, map_mul, ← mul_assoc]
   change bDeRhamPlusMap p f (adicLog 𝔪 (1+β)) = _
-  rw [map_adicLog 𝔪 _ hf hβ, hmap, adicLog_mul 𝔪 hβ
-    (wittToBDeRhamPlus_teichmuller_sub_one_mem hε1)]
-  rfl
+  rw [map_adicLog 𝔪 _ hf hβ, normalizedTeich_pFlat, map_mul,
+    bDeRhamPlusMap_algebraMap, bDeRhamPlusMap_wittToBDeRhamPlus, wittMap_teichmuller]
+  exact he
 
 /-- The translation of the semistable period is an actual element of `B_cris`. -/
 noncomputable def semistableShift (g : GQp p) : A :=
