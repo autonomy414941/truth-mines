@@ -14,6 +14,14 @@ Setting: one layer `θ = -sin z` with tilt `δ`, coordinates `y` along and `z` a
 | `full_stage.py` | Does a tiny wave turn into the next, steeper layer when evolved forward from explicit data (nonlinear)? | Yes. The envelope error halves when the frequency ratio `R` doubles, and the change of the mean falls like `R⁻²` |
 | `slow_series.py` | Does the expansion in slow derivatives converge? | No. The ratios of successive coefficients keep growing up to order 26 |
 
+Three scripts study how the tilt of the next layer depends on the rotation of the background. There `kap = Ω/(δ² √G)`, where `Ω` is the rotation, `δ` the tilt and `G` the density gradient of the layer.
+
+| Script | Question | Result |
+|---|---|---|
+| `tilt_limit.py` | Which tilt does the next layer have in the limit `δ → 0`? | The ratio of the new tilt to the old one falls from 0.500 at `kap = 0` to 0.268, 0.110, 0.0144 and 0.0013 at `kap = 0.15, 0.20, 0.21, 0.21017` |
+| `stage_rays.py` | Do the full ray equations at positive tilt agree with the limit? | Yes: at `kap = 0.20` the ratio is 0.1106 for `δ = 0.03` and 0.1105 for `δ` from 0.01 to 0.0003. The wave grows by `e^{c/√δ}` with `c` between 2.0 and 2.5 |
+| `tilt_barrier.py` | Are there explicit barriers at `kap = 0.19` (the flux returns) and `kap = 0.23` (it does not)? | Yes: quadratic polynomials with denominator 100, checked on a grid here. Such barriers are proved in Lean in `TiltBarrier.lean`, `TiltInner.lean` and `TiltReturn.lean` on the branch `boussinesq-plane-blowup` |
+
 The error in `modulated_layer.py` matches a leading-order formula: the flux `⟨Uθ⟩` along the layer builds up a mean density, which accelerates the fluid across the layer. This gives
 
 `sup |θ - θ(0)| ≈ κ δ t⁴ max_Y |a sin Y (1 + a cos Y)²| / 24`.
@@ -27,4 +35,4 @@ python3 slow_series.py 0.6 26 60          # tilt, order, time steps
 python3 modulated_layer.py 0.02 0.001 0.5 0
 ```
 
-The other scripts take no arguments. All need NumPy and SciPy.
+The other scripts take no arguments. All need NumPy and SciPy; `tilt_limit.py` and `tilt_barrier.py` also need SymPy.
