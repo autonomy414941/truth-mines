@@ -53,12 +53,8 @@ private theorem factorBasis_apply (q : K[X]) (hq : q.Monic) (d : ℕ)
     factorBasis q hq d hd j = Ideal.Quotient.mk _ (X^j.val) := by
   subst d
   change (AdjoinRoot.powerBasisAux' hq) j = AdjoinRoot.mk q (X^j.val)
-  rw [← Basis.repr_symm_single_one,AdjoinRoot.powerBasisAux'_repr_symm_apply]
-  rw [Finset.sum_eq_single j]
-  · simp [monomial_one_right_eq_X_pow]
-  · intro k _ hk
-    simp [Finsupp.single_eq_of_ne hk]
-  · simp
+  rw [show AdjoinRoot.powerBasisAux' hq j = AdjoinRoot.root q ^ j.val from
+    (AdjoinRoot.powerBasis' hq).basis_eq_pow j, ← AdjoinRoot.mk_X, ← map_pow]
 
 private theorem factorBasis_repr (q : K[X]) (hq : q.Monic) (d : ℕ)
     (hd : q.natDegree = d) (i : Fin d) (t : K[X]) :
@@ -130,13 +126,15 @@ private def blockModuleEquiv {ι κ : Type*} [Fintype ι] [DecidableEq ι]
   rw [hv] at h
   exact h
 
-private theorem isConj_iff_matrixModuleEquiv {κ : Type*} [Fintype κ] [DecidableEq κ]
-    (A B : Matrix κ κ K) :
-    IsConj A B ↔ Nonempty (MatrixModule A ≃ₗ[K[X]] MatrixModule B) := by
+/-- Similarity of matrices over a commutative ring is exactly isomorphism
+of their polynomial modules. -/
+theorem isConj_iff_matrixModuleEquiv {R : Type*} [CommRing R] {κ : Type*} [Fintype κ] [DecidableEq κ]
+    (A B : Matrix κ κ R) :
+    IsConj A B ↔ Nonempty (MatrixModule A ≃ₗ[R[X]] MatrixModule B) := by
   constructor
   · rintro ⟨g,hg⟩
     let e := (Matrix.GeneralLinearGroup.toLin g).toLinearEquiv
-    have h (v : κ → K) : e (Matrix.toLin' A v) = Matrix.toLin' B (e v) := by
+    have h (v : κ → R) : e (Matrix.toLin' A v) = Matrix.toLin' B (e v) := by
       change Matrix.toLin' g.val (Matrix.toLin' A v) = Matrix.toLin' B (Matrix.toLin' g.val v)
       rw [← Matrix.toLin'_mul_apply,hg.eq,Matrix.toLin'_mul_apply]
     refine ⟨LinearEquiv.ofAEval _ (e.trans (Module.AEval'.of (Matrix.toLin' B))) ?_⟩
@@ -146,8 +144,8 @@ private theorem isConj_iff_matrixModuleEquiv {κ : Type*} [Fintype κ] [Decidabl
     rw [h,Module.AEval'.X_smul_of]
   · rintro ⟨f⟩
     let e := (Module.AEval'.of (Matrix.toLin' A)).trans
-      ((f.restrictScalars K).trans (Module.AEval'.of (Matrix.toLin' B)).symm)
-    let g : GeneralLinearGroup κ K := Matrix.GeneralLinearGroup.toLin.symm
+      ((f.restrictScalars R).trans (Module.AEval'.of (Matrix.toLin' B)).symm)
+    let g : GeneralLinearGroup κ R := Matrix.GeneralLinearGroup.toLin.symm
       (LinearMap.GeneralLinearGroup.ofLinearEquiv e)
     refine ⟨g,?_⟩
     apply Matrix.toLin'.injective
@@ -256,16 +254,16 @@ theorem isConj_map_iff {κ : Type*} [Fintype κ] [DecidableEq κ]
 
 /-- The ordinary conjugacy relation on matrix units agrees with
 ordinary conjugacy in the matrix ring. -/
-theorem matrix_conj_iff {κ : Type*} [Fintype κ] [DecidableEq κ]
-    (a b : GeneralLinearGroup κ K) :
-    IsConj (a : Matrix κ κ K) b ↔ IsConj a b := by
+theorem matrix_conj_iff {R : Type*} [CommRing R] {κ : Type*} [Fintype κ] [DecidableEq κ]
+    (a b : GeneralLinearGroup κ R) :
+    IsConj (a : Matrix κ κ R) b ↔ IsConj a b := by
   constructor
   · rintro ⟨c,hc⟩
     apply isConj_iff.mpr
     refine ⟨c,Units.ext ?_⟩
     change c.val * a.val * c⁻¹.val = b.val
     rw [hc.eq,mul_assoc,Units.mul_inv,mul_one]
-  · exact fun h => (Units.coeHom (Matrix κ κ K)).map_isConj h
+  · exact fun h => (Units.coeHom (Matrix κ κ R)).map_isConj h
 
 /-- The same scalar-extension reflection on the actual general linear group. -/
 theorem generalLinear_isConj_map_iff {κ : Type*} [Fintype κ] [DecidableEq κ]

@@ -58,7 +58,9 @@ def leftQuotientMeasure (μ : Measure G) : Measure (G ⧸ H) :=
   (μ.restrict (exactDomain H)).map (inverseCoset H)
 
 /-- The measure does not depend on the choice of measurable fundamental
-domain. The actual inverse-coset projection is used on both sides. -/
+domain. This is the inverse-coset presentation of Mathlib's
+`IsFundamentalDomain.quotientMeasure_eq`; the actual inverse-coset
+projection is used on both sides. -/
 theorem leftQuotientMeasure_eq_map_restrict (μ : Measure G) [Countable H]
     [SMulInvariantMeasure H G μ] [MeasurableInv G] {D : Set G}
     (hD : IsFundamentalDomain H D μ) :

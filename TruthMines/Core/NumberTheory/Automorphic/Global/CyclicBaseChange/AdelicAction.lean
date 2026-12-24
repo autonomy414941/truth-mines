@@ -4,6 +4,7 @@ module
 public import TruthMines.Core.NumberTheory.Arith.Adele.GaloisDescent
 public import TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.RationalNorm
 public import TruthMines.Core.NumberTheory.Automorphic.Global.RationalLattice
+public import TruthMines.Core.NumberTheory.Automorphic.Shintani.MatrixFixed
 public import TruthMines.Core.MeasureTheory.InverseCoset
 
 /-!
@@ -34,7 +35,7 @@ def adelicGLMap [NumberField F] (n : ℕ) : AdelicGL n F →* AdelicGL n E :=
   GeneralLinearGroup.map (Adele.mapRing (algebraMap F E))
 
 theorem adelicGLMap_injective [NumberField F] (n : ℕ) : Function.Injective (adelicGLMap (F:=F) (E:=E) n) :=
-  Units.map_injective (Matrix.map_injective (Adele.mapRing_injective (algebraMap F E)))
+  glMap_injective _ (Adele.mapRing_injective (algebraMap F E)) n
 
 /-- The Galois group acts on the actual adelic general linear group. -/
 def adelicGalois (n : ℕ) : Gal(E/F) →* MulAut (AdelicGL n E) where
@@ -162,21 +163,8 @@ theorem adelicGL_mem_range_iff_galFixed [NumberField F] [IsGalois F E] (n : ℕ)
       apply (Adele.mem_range_mapRing_iff_galFixed _).mpr
       intro σ
       simpa only [adelicGalois_entry] using congrArg (fun a : AdelicGL n E => a i j) (hh σ)
-    choose a ha using hf g hg
-    choose b hb using hf g⁻¹ (fun σ => by rw [map_inv,hg σ])
-    let A : Matrix (Fin n) (Fin n) (Adele F) := Matrix.of a
-    let B : Matrix (Fin n) (Fin n) (Adele F) := Matrix.of b
-    have hA : A.map f = g.val := Matrix.ext ha
-    have hB : B.map f = g⁻¹.val := Matrix.ext hb
-    have hAB : A * B = 1 := by
-      apply Matrix.map_injective (Adele.mapRing_injective (algebraMap F E))
-      change (A*B).map f = (1 : Matrix (Fin n) (Fin n) (Adele F)).map f
-      rw [Matrix.map_mul,hA,hB,Units.mul_inv,Matrix.map_one f (map_zero f) (map_one f)]
-    have hBA : B * A = 1 := by
-      apply Matrix.map_injective (Adele.mapRing_injective (algebraMap F E))
-      change (B*A).map f = (1 : Matrix (Fin n) (Fin n) (Adele F)).map f
-      rw [Matrix.map_mul,hA,hB,Units.inv_mul,Matrix.map_one f (map_zero f) (map_one f)]
-    exact ⟨⟨A,B,hAB,hBA⟩,Units.ext hA⟩
+    exact gl_mem_range_of_entries f (Adele.mapRing_injective (algebraMap F E)) g
+      (hf g hg) (hf g⁻¹ (fun σ => by rw [map_inv,hg σ]))
 
 /-- Genuine automorphic left quotient, in the inverse-coset presentation
 of the existing rational subgroup. -/

@@ -493,7 +493,9 @@ Fourier theory:
   uniqueness in [CyclicModules](../../LinearAlgebra/Matrix/CyclicModules.lean)
   and the coefficient-extension-compatible actual matrices in
   [CyclicMatrixForm](../../LinearAlgebra/Matrix/CyclicMatrixForm.lean).
-  It also supplies the actual twisted centralizer algebra, the scalar
+  It also supplies the actual twisted centralizer algebra, its
+  inclusion into the ordinary norm centralizer
+  (`twistedCentralizer_le_normCentralizer`), the scalar
   extension isomorphism from its fixed algebra
   (`twistedCentralizerAlgebra_baseChange`), the centralizer-unit
   isomorphism, and an exact-representative reformulation of norm-class membership
@@ -507,7 +509,11 @@ Fourier theory:
   identifies the finite Frobenius twisted setoid, centralizer subgroup,
   and rational representative with the existing Shintani constructions; the existing finite-field
   conjugacy descent now invokes the general reflection theorem while
-  the stronger finite-ring descent remains intact. No first-formalization claim
+  the stronger finite-ring descent remains intact. Both descent routes
+  use the same commutative-ring polynomial-module conjugacy criterion.
+  The native matrix-unit entry-lifting lemma in
+  [MatrixFixed](Shintani/MatrixFixed.lean) is shared by Shintani fixed groups
+  and adelic descent. No first-formalization claim
   is made: compare the field-level theorems in
   [Langlands-lib, revision 20124de5, CyclicNormLemma](https://github.com/math-yiluo/Langlands-lib/blob/20124de54138ba3e96c8689cdaaf934ff299d2ba/Langlands/BaseChange/CyclicNormLemma.lean)
   and the [CslibFrontier rational canonical form](https://github.com/cslib-community/cslib-frontier/tree/7c25159ebb6c524deab1ccb0128ec99b9b4c1baf/CslibFrontier/Foundations/LinearAlgebra).

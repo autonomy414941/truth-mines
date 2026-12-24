@@ -141,6 +141,7 @@ private theorem gcdLcmEquiv (p q : K[X]) (hp : p.Monic) (hq : q.Monic) :
   refine ⟨?_⟩
   change (Block p × Block q) ≃ₗ[K[X]] Block d × Block (lcm p q)
   exact e
+
 /-- A finite product of native polynomial cyclic modules. -/
 abbrev Blocks (l : List K[X]) := ∀ i : Fin l.length, Block (l.get i)
 
@@ -154,14 +155,8 @@ def consEquiv (p : K[X]) (l : List K[X]) :
     Blocks (p::l) ≃ₗ[K[X]] (Block p × Blocks l) :=
   (Fin.consLinearEquiv K[X] (fun i : Fin (l.length+1) => Block ((p::l).get i))).symm
 
-private theorem block_one_subsingleton : Subsingleton (Block (1 : K[X])) := by
-  constructor
-  intro x y
-  have hx : ∀ x : Block (1 : K[X]), x = 0 := by
-    intro x
-    obtain ⟨p,rfl⟩ := blockMk_surjective x
-    exact blockMk_eq_zero.mpr (one_dvd p)
-  rw [hx x,hx y]
+private theorem block_one_subsingleton : Subsingleton (Block (1 : K[X])) :=
+  Ideal.Quotient.subsingleton_iff.mpr Ideal.span_singleton_one
 
 private def insertFactor (p : K[X]) : List K[X] → List K[X]
   | [] => if p = 1 then [] else [p]

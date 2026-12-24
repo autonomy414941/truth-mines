@@ -99,25 +99,8 @@ theorem isConj_generalLinear_of_isConj_map_of_basis {n : ℕ} [Nonempty I]
   let : Finite (MatrixModule B₀) :=
     Finite.of_equiv (Fin n → k) (Module.AEval.of k _ (Matrix.toLin' B₀)).toEquiv
   obtain ⟨g⟩ := finite_modules_cancel_pi _ e
-  let i := Module.AEval.of k (Fin n → k) (Matrix.toLin' A₀)
-  let l := Module.AEval.of k (Fin n → k) (Matrix.toLin' B₀)
-  let G := (i.trans (g.restrictScalars k)).trans l.symm
-  have hG (v : Fin n → k) : G (A₀ *ᵥ v) = B₀ *ᵥ G v := by
-    have hh := congrArg l.symm (g.map_smul (Polynomial.X : k[X]) (i v))
-    change l.symm (g ((Polynomial.X : k[X]) • Module.AEval.of k _ (Matrix.toLin' A₀) v)) =
-      l.symm ((Polynomial.X : k[X]) • g (i v)) at hh
-    rw [Module.AEval.X_smul_of, Module.AEval.of_symm_X_smul] at hh
-    exact hh
-  let U := GeneralLinearGroup.toLin.symm (LinearMap.GeneralLinearGroup.ofLinearEquiv G)
-  have hU : GeneralLinearGroup.toLin U = LinearMap.GeneralLinearGroup.ofLinearEquiv G :=
-    GeneralLinearGroup.toLin.apply_symm_apply _
-  have hc : U * A = B * U := by
-    apply GeneralLinearGroup.toLin.injective
-    rw [map_mul, map_mul, hU]
-    apply Units.ext
-    apply LinearMap.ext
-    exact hG
-  exact isConj_iff.mpr ⟨U, mul_inv_eq_iff_eq_mul.mpr hc⟩
+  exact (TruthMines.Core.LinearAlgebra.CyclicModules.matrix_conj_iff A B).mp
+    ((TruthMines.Core.LinearAlgebra.CyclicModules.isConj_iff_matrixModuleEquiv A₀ B₀).mpr ⟨g⟩)
 
 end
 

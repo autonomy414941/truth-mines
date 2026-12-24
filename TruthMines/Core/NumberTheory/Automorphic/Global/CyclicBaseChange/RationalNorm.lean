@@ -435,23 +435,6 @@ theorem mem_twistedCentralizer_iff {σ : Gal(E/F)} {n : ℕ}
   rw [MulAut.mul_apply,MulAut.conj_apply]
   exact mul_inv_eq_iff_eq_mul
 
-/-- The twisted centralizer lies in the ordinary centralizer of the norm
-(Arthur–Clozel I.1). This remains true for a non-semisimple norm. -/
-theorem twistedCentralizer_le_normCentralizer {σ : Gal(E/F)} {n : ℕ}
-    (a : GeneralLinearGroup (Fin n) E) :
-    twistedCentralizer σ n a ≤ Subgroup.centralizer ({cyclicNorm σ n a} : Set _) := by
-  intro g hg
-  have h := mem_twistedCentralizer_iff.mp hg
-  have he : g⁻¹ * a * glCoefficients n σ g = a := by
-    rw [mul_assoc,h,← mul_assoc,inv_mul_cancel,one_mul]
-  have he' := orderedNorm_twisted_conjugate (glCoefficients n σ) g a (orderOf σ)
-  rw [he,coeff_cycle σ n,MulAut.one_apply] at he'
-  apply Subgroup.mem_centralizer_singleton_iff.mpr
-  change g * cyclicNorm σ n a = cyclicNorm σ n a * g
-  calc
-    _ = g * (g⁻¹ * cyclicNorm σ n a * g) := congrArg (g * ·) he'
-    _ = _ := by group
-
 /-- A rational norm target forces the element to lie in its own ordinary
 centralizer; the ordered matrix norm therefore restricts to that group. -/
 theorem mem_rationalNorm_centralizer {σ : Gal(E/F)} {n : ℕ}
@@ -530,6 +513,18 @@ private theorem norm_commutes_of_twistedFixed {σ : Gal(E/F)} {n : ℕ}
   rw [hm] at he
   rw [← mul_one ((cyclicNorm σ n a).val * t),
     ← Units.inv_mul (cyclicNorm σ n a),← mul_assoc,← he]
+
+/-- The twisted centralizer lies in the ordinary centralizer of the norm
+(Arthur–Clozel I.1). This remains true for a non-semisimple norm. -/
+theorem twistedCentralizer_le_normCentralizer {σ : Gal(E/F)} {n : ℕ}
+    (a : GeneralLinearGroup (Fin n) E) :
+    twistedCentralizer σ n a ≤ Subgroup.centralizer ({cyclicNorm σ n a} : Set _) := by
+  intro g hg
+  apply Subgroup.mem_centralizer_singleton_iff.mpr
+  apply Units.ext
+  exact (norm_commutes_of_twistedFixed (mem_twistedCentralizerAlgebra_iff.mp
+    (show g.val ∈ twistedCentralizerAlgebra σ n a from
+      congrArg Units.val (mem_twistedCentralizer_iff.mp hg)))).symm
 
 /-- The actual twisted centralizer algebra is an E/F-form of the ordinary
 norm centralizer. Scalar extension gives a genuine E-algebra equivalence,
