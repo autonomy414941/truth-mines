@@ -3,7 +3,7 @@ module
 
 public import TruthMines.Core.NumberTheory.Automorphic.Global.CuspidalPetersson
 public import TruthMines.Core.NumberTheory.Automorphic.Global.MirabolicEisenstein.RowAction
-public import Mathlib.MeasureTheory.Measure.Haar.MulEquivHaarChar
+public import TruthMines.Core.MeasureTheory.HaarAutomorphism
 
 /-! # Inverse-transpose and Petersson measure on the genuine norm-one quotient -/
 
@@ -22,23 +22,6 @@ open scoped Classical BigOperators NNReal ENNReal Pointwise RestrictedProduct
 open TruthMines.Core.MeasureTheory.DiscreteQuotient TruthMines.Core.MeasureTheory.InverseCoset
 
 namespace TruthMines.Core.NumberTheory.Automorphic.Global
-
-variable {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
-  [LocallyCompactSpace G] [SecondCountableTopology G] [MeasurableSpace G] [BorelSpace G]
-private theorem map_involutive_group_haar (μ : Measure G) [μ.IsHaarMeasure] (e : G ≃ₜ* G)
-    (h : Function.Involutive e) : μ.map e = μ := by
-  let : μ.Regular := by
-    rw [isMulLeftInvariant_eq_smul μ haar]
-    infer_instance
-  have he : e.trans e = ContinuousMulEquiv.refl G := by ext x; exact h x
-  have hsq : mulEquivHaarChar e * mulEquivHaarChar e = 1 := by
-    rw [← mulEquivHaarChar_trans, he, mulEquivHaarChar_refl]
-  have hc : mulEquivHaarChar e = 1 := by
-    apply NNReal.eq
-    have hs := congrArg NNReal.toReal hsq
-    simp only [NNReal.coe_one, NNReal.coe_mul] at hs
-    exact (mul_self_inj_of_nonneg (mulEquivHaarChar e).coe_nonneg zero_le_one).mp (by simpa using hs)
-  simpa only [hc,one_smul] using mulEquivHaarChar_smul_map μ e
 
 variable {K : Type*} [Field K] [NumberField K] {n : ℕ}
 /-- The canonical inverse-transpose is continuous in the adelic unit-group topology. -/
@@ -72,7 +55,7 @@ theorem measurePreserving_normOneInverseTranspose (μ : Measure (normOneGL n K))
     [μ.IsHaarMeasure] :
     MeasurePreserving (normOneInverseTranspose n K) μ μ :=
   ⟨(normOneInverseTranspose n K).continuous.measurable,
-    map_involutive_group_haar μ _ (fun _ => rfl)⟩
+    TruthMines.Core.MeasureTheory.HaarAutomorphism.map_involutive_group_haar μ _ (fun _ => rfl)⟩
 
 @[simp] theorem tinv_rationalGL (γ : GeneralLinearGroup (Fin n) K) :
     Gn.tinv (rationalGL n K γ) = rationalGL n K (Gn.tinv γ) := rfl

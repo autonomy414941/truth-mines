@@ -66,6 +66,55 @@ def normalizedCutSlots {m n : ℕ} (L : Tuples (m+1)) (R : Tuples (n+1)) :
     Tuples ((m+(n+1))+1) :=
   fun i => gluedPoint L R (Fin.cast (normalizedCutSlots_arity m n) i)
 
+/-- Ordinary reversed-left concatenation, with no time reversal. The same
+slot geometry also underlies the reflected Euclidean cut. -/
+def normalizedJoinedSlots {m n : ℕ} (L : Tuples (m+1)) (R : Tuples (n+1)) :
+    Tuples ((m+(n+1))+1) :=
+  fun i=>Fin.append (fun j : Fin (m+1)=>L j.rev) R (Fin.cast (normalizedCutSlots_arity m n) i)
+
+private theorem normalizedCutSlots_eq_joined {m n : ℕ} (L : Tuples (m+1)) (R : Tuples (n+1)) :
+    normalizedCutSlots L R=normalizedJoinedSlots (fun j=>timeFlip (L j)) R := by
+  funext i
+  change gluedPoint L R (Fin.cast (normalizedCutSlots_arity m n) i)=
+    Fin.append (fun j : Fin (m+1)=>timeFlip (L j.rev)) R (Fin.cast (normalizedCutSlots_arity m n) i)
+  refine Fin.addCases (fun j=>?_) (fun j=>?_) (Fin.cast (normalizedCutSlots_arity m n) i)
+  · rw [gluedPoint_left_eval,Fin.append_left]
+  · rw [gluedPoint_right_eval,Fin.append_right]
+
+theorem normalized_joined_all_increments {m n : ℕ} (L : Tuples (m+1)) (R : Tuples (n+1)) :
+    let X := normalizedJoinedSlots L R
+    (fun j : Fin (m+(n+1)) => X j.succ-X j.castSucc) =
+      Fin.append (fun i : Fin m => -(L i.rev.succ-L i.rev.castSucc))
+        (Fin.cons (R 0-L 0) (fun j : Fin n => R j.succ-R j.castSucc)) := by
+  dsimp only
+  funext j
+  let h := normalizedCutSlots_arity m n
+  change Fin.append (fun i : Fin (m+1)=>L i.rev) R (Fin.cast h j.succ) -
+    Fin.append (fun i : Fin (m+1)=>L i.rev) R (Fin.cast h j.castSucc)=_
+  refine Fin.addCases (fun i : Fin m => ?_) (fun i : Fin (n+1) => ?_) j
+  · have e₀ : Fin.cast h (Fin.castAdd (n+1) i).castSucc = Fin.castAdd (n+1) i.castSucc := Fin.ext rfl
+    have e₁ : Fin.cast h (Fin.castAdd (n+1) i).succ = Fin.castAdd (n+1) i.succ := Fin.ext rfl
+    rw [e₀,e₁,Fin.append_left,Fin.append_left,Fin.append_left,Fin.rev_succ,Fin.rev_castSucc,neg_sub]
+  · refine Fin.cases ?_ (fun i : Fin n => ?_) i
+    · have e₀ : Fin.cast h (Fin.natAdd m (0:Fin (n+1))).castSucc = Fin.castAdd (n+1) (Fin.last m) := by
+        apply Fin.ext
+        change m+0=m
+        omega
+      have e₁ : Fin.cast h (Fin.natAdd m (0:Fin (n+1))).succ = Fin.natAdd (m+1) (0:Fin (n+1)) := by
+        apply Fin.ext
+        change m+0+1=m+1+0
+        omega
+      rw [e₀,e₁,Fin.append_right,Fin.append_left,Fin.append_right,Fin.cons_zero,Fin.rev_last]
+    · have e₀ : Fin.cast h (Fin.natAdd m i.succ).castSucc = Fin.natAdd (m+1) i.castSucc := by
+        apply Fin.ext
+        change m+(i.val+1)=m+1+i.val
+        omega
+      have e₁ : Fin.cast h (Fin.natAdd m i.succ).succ = Fin.natAdd (m+1) i.succ := by
+        apply Fin.ext
+        change m+(i.val+1)+1=m+1+(i.val+1)
+        omega
+      rw [e₀,e₁,Fin.append_right,Fin.append_right,Fin.append_right,Fin.cons_succ]
+
 private theorem negativeMirror_increment (t : ℝ) (p : SpatialGap) :
     -timeFlip (spacetimePoint t p)=spacetimePoint t (-p) := by
   ext i
@@ -97,39 +146,18 @@ theorem real_normalized_cut_all_increments {m n : ℕ}
   let L := anchoredPacket (spacetimePoint a p) tL xL
   let R := anchoredPacket (spacetimePoint b q) tR xR
   change (fun j : Fin (m+(n+1)) => normalizedCutSlots L R j.succ-normalizedCutSlots L R j.castSucc) = _
+  rw [normalizedCutSlots_eq_joined,normalized_joined_all_increments]
   funext j
-  let h := normalizedCutSlots_arity m n
-  change gluedPoint L R (Fin.cast h j.succ)-gluedPoint L R (Fin.cast h j.castSucc) = _
   refine Fin.addCases (fun i : Fin m => ?_) (fun i : Fin (n+1) => ?_) j
-  · have e₀ : Fin.cast h (Fin.castAdd (n+1) i).castSucc = Fin.castAdd (n+1) i.castSucc := Fin.ext rfl
-    have e₁ : Fin.cast h (Fin.castAdd (n+1) i).succ = Fin.castAdd (n+1) i.succ := Fin.ext rfl
-    rw [e₀,e₁,gluedPoint_left_eval,gluedPoint_left_eval,Fin.append_left,
-      Fin.rev_succ,Fin.rev_castSucc]
-    calc
-      _ = -timeFlip (L i.rev.succ-L i.rev.castSucc) := by rw [map_sub,neg_sub]
-      _ = _ := by rw [anchoredPacket_adjacent (spacetimePoint a p) tL xL,negativeMirror_increment]
+  · rw [Fin.append_left,Fin.append_left,←map_sub,
+      anchoredPacket_adjacent (spacetimePoint a p) tL xL,negativeMirror_increment]
   · refine Fin.cases ?_ (fun i : Fin n => ?_) i
-    · have e₀ : Fin.cast h (Fin.natAdd m (0:Fin (n+1))).castSucc = Fin.castAdd (n+1) (Fin.last m) := by
-        apply Fin.ext
-        change m+0=m
-        omega
-      have e₁ : Fin.cast h (Fin.natAdd m (0:Fin (n+1))).succ = Fin.natAdd (m+1) (0:Fin (n+1)) := by
-        apply Fin.ext
-        change m+0+1=m+1+0
-        omega
+    · rw [Fin.append_right,Fin.append_right,Fin.cons_zero,Fin.cons_zero]
       have hP : L 0=spacetimePoint a p := by simp [L,anchoredPacket,positiveAbsoluteLift_zero]
       have hQ : R 0=spacetimePoint b q := by simp [R,anchoredPacket,positiveAbsoluteLift_zero]
-      rw [e₀,e₁,gluedPoint_right_eval,gluedPoint_left_eval,Fin.append_right,Fin.cons_zero,Fin.rev_last,hP,hQ]
+      rw [hP,hQ]
       exact betweenAnchors_increment a b p q
-    · have e₀ : Fin.cast h (Fin.natAdd m i.succ).castSucc = Fin.natAdd (m+1) i.castSucc := by
-        apply Fin.ext
-        change m+(i.val+1)=m+1+i.val
-        omega
-      have e₁ : Fin.cast h (Fin.natAdd m i.succ).succ = Fin.natAdd (m+1) i.succ := by
-        apply Fin.ext
-        change m+(i.val+1)+1=m+1+(i.val+1)
-        omega
-      rw [e₀,e₁,gluedPoint_right_eval,gluedPoint_right_eval,Fin.append_right,Fin.cons_succ]
+    · rw [Fin.append_right,Fin.append_right,Fin.cons_succ,Fin.cons_succ]
       exact anchoredPacket_adjacent (spacetimePoint b q) tR xR i
 
 /-- Exact cutoff-word parametrization needed to compare the actual
