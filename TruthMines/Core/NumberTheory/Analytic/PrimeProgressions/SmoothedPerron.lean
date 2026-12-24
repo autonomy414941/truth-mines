@@ -62,7 +62,7 @@ private theorem integrable_inv_norm_sq {c : ℝ} (hc : 0 < c) :
   nlinarith [min_le_left (c ^ 2) 1, min_le_right (c ^ 2) 1, sq_nonneg t]
 
 /-- Mellin inversion for `(1 - u)₊ᵏ`, whose Mellin transform is `k! / (s (s + 1) ⋯ (s + k))`. -/
-private theorem integral_kernel {k : ℕ} (hk : 1 ≤ k) {c y : ℝ} (hc : 0 < c) (hy : 0 < y) :
+theorem riesz_mellin_inversion {k : ℕ} (hk : 1 ≤ k) {c y : ℝ} (hc : 0 < c) (hy : 0 < y) :
     1 / (2 * π) * ∫ t : ℝ, (y : ℂ) ^ (-(c + t * I)) *
       (k ! / ∏ j ∈ Finset.range (k + 1), (c + t * I + j)) = ((max (1 - y) 0) ^ k : ℝ) := by
   let kern : ℝ → ℂ := fun u => ((max (1 - u) 0) ^ k : ℝ)
@@ -206,7 +206,7 @@ private theorem integrable_rieszKernel {X : ℝ} (hX : 0 < X) :
 private theorem integral_cpow_mul_rieszKernel {n X : ℝ} (hn : 0 < n) (hX : 0 < X) :
     1 / (2 * π) * ∫ t : ℝ, (n : ℂ) ^ (-lineTwo t) * rieszKernel X (lineTwo t) =
       (max (X - n) 0 : ℝ) := by
-  have h := integral_kernel (k := 1) le_rfl two_pos (div_pos hn hX)
+  have h := riesz_mellin_inversion (k := 1) le_rfl two_pos (div_pos hn hX)
   have hX' : (X : ℂ) ≠ 0 := ofReal_ne_zero.mpr hX.ne'
   have hmax : max (X - n) 0 = X * (max (1 - n / X) 0) ^ 1 := by
     rw [pow_one, mul_max_of_nonneg _ _ hX.le, mul_zero, mul_sub, mul_one, mul_div_cancel₀ _ hX.ne']
@@ -225,7 +225,7 @@ private theorem integral_pole_mul_rieszKernel {X : ℝ} (hX : 1 ≤ X) :
     1 / (2 * π) * ∫ t : ℝ, 1 / (lineTwo t - 1) * rieszKernel X (lineTwo t) =
       ((X - 1) ^ 2 / 2 : ℝ) := by
   have hX0 : 0 < X := by linarith
-  have h := integral_kernel (k := 2) one_le_two one_pos (div_pos one_pos hX0)
+  have h := riesz_mellin_inversion (k := 2) one_le_two one_pos (div_pos one_pos hX0)
   have hX' : (X : ℂ) ≠ 0 := ofReal_ne_zero.mpr hX0.ne'
   have hmax : (X - 1) ^ 2 / 2 = X ^ 2 / 2 * (max (1 - 1 / X) 0) ^ 2 := by
     rw [max_eq_left (by rw [sub_nonneg, div_le_one hX0]; exact hX)]
