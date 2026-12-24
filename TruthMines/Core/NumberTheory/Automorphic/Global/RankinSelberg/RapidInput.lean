@@ -69,6 +69,7 @@ theorem hasQuotientHeightMoments_of_pointwise_decay
   apply (hL1.norm.mul_const C).mono_nonneg hm.aestronglyMeasurable
   · exact Filter.Eventually.of_forall fun g => mul_nonneg (sq_nonneg _) (pow_nonneg (quotientGLHeight_pos g.val).le N)
   · refine Filter.Eventually.of_forall fun g => ?_
+    change ‖φ g.val‖ ^ 2 * (quotientGLHeight g.val) ^ N ≤ ‖φ g.val‖ * C
     simpa only [sq, mul_assoc] using mul_le_mul_of_nonneg_left (hC g) (norm_nonneg (φ g.val))
 
 /-- The integral argument needs continuity only on norm one and rational left invariance.

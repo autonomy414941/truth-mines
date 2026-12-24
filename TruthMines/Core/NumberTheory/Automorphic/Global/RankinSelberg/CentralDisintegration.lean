@@ -87,8 +87,8 @@ theorem measurePreserving_compactCenterTranslate (μ : Measure (normOneGL n K)) 
     MeasurePreserving (compactCenterTranslate n c) (normOneAutomorphicMeasure n μ)
       (normOneAutomorphicMeasure n μ) := by
   induction c using Quotient.ind' with | _ t =>
-    simpa only [compactCenterTranslate_mk] using
-      (measurePreserving_smul (unitIdeleScalar n t) (normOneAutomorphicMeasure n μ))
+    change MeasurePreserving (fun q : normOneAutomorphicQuotient n K => unitIdeleScalar n t • q) _ _
+    exact measurePreserving_smul (unitIdeleScalar n t) (normOneAutomorphicMeasure n μ)
 
 theorem compactCenterTranslate_mul (c d : normOneIdeleClass K)
     (q : normOneAutomorphicQuotient n K) :
