@@ -1,0 +1,77 @@
+# Étale site, étale cohomology, and the Kummer exact sequence
+
+Maintainer-approved Core foundation track: `padic-hodge-and-motives`
+(Track 12, item 2 in [FOUNDATIONS.md](../../FOUNDATIONS.md)).
+
+## Scope
+
+This package establishes the first stage of Track 12.2 directly on Mathlib's
+`AlgebraicGeometry.Scheme`, `Scheme.smallEtaleTopology`, `StandardEtalePair`,
+`CategoryTheory.Sheaf.H`, and `groupCohomology`:
+
+- [EtaleSite.lean](EtaleSite.lean):
+  - `etalePrecoverage_le_fppfPrecoverage`, `etaleTopology_le_fppfTopology`, and
+    the `Scheme.etaleTopology.Subcanonical` instance.
+  - Terminal object `terminalEtale X` (`isTerminalEtale X`), covering criterion
+    `ofArrows_singleton_mem_smallEtaleTopology`, and continuity of the forgetful
+    functor `Scheme.Etale.forget X` (`isContinuous_etaleForget`).
+  - Abbreviation `etaleH X F q : Type u := CategoryTheory.Sheaf.H F q` for
+    degree-`q` étale sheaf cohomology of an abelian sheaf `F` on
+    `X.smallEtaleTopology` (via `IsGrothendieckAbelian`).
+- [KummerSheaf.lean](KummerSheaf.lean):
+  - Multiplicative group sheaf `gmSheaf X` (`U ↦ Γ(U, 𝒪_U)ˣ`, written
+    additively), shown to be an étale sheaf via representability by
+    `Spec (ULift ℤ)[T;T⁻¹]` and subcanonicity of `Scheme.etaleTopology`.
+  - The `n`-th power endomorphism `gmPowHom X n` and the sheaf of `n`-th roots
+    of unity `muSheaf X n` (`U ↦ rootsOfUnity n Γ(U, 𝒪_U)`), proved to be its
+    categorical kernel (`isLimitMuSheaf`).
+  - Standard étale Kummer covers `kummerStandardEtalePair` for
+    `Spec R[T]/(T^n - u) ⟶ Spec R` when `IsUnit (n : R)` and `0 < n`, proved
+    étale (`etale_spec_kummerStandardEtalePair`) and surjective
+    (`surjective_spec_kummerStandardEtalePair`).
+  - For any scheme `X : Scheme.{u}` and `n : ℕ` with `IsUnit (n : Γ(X, ⊤))`,
+    local surjectivity (`isLocallySurjective_gmPowHom`), epimorphism
+    (`epi_gmPowHom`), and short exactness (`kummerShortComplex_shortExact`) of
+    `0 → μ_n → 𝔾_m → 𝔾_m → 0` on `X.smallEtaleTopology` (note that for
+    `n = 0`, `IsUnit (0 : Γ(X, ⊤))` implies `X` is empty, where the empty cover
+    suffices).
+  - Resulting Kummer long exact sequence (`kummerLongSequence_exact`) and
+    low-degree exactness statements (`kummerConnecting`,
+    `kummerConnecting_eq_zero_iff`, `kummer_exact_at_H1_mu`,
+    `kummer_exact_at_H1_gm`).
+- [FieldCohomology.lean](FieldCohomology.lean):
+  - Acyclicity of separably closed fields
+    (`globalSections_surjective_of_epi_isSepClosed`,
+    `subsingleton_etaleH_succ_of_isSepClosed`): for any `[Field Ω] [IsSepClosed Ω]`,
+    `q : ℕ`, and étale abelian sheaf `F` on `Spec Ω`,
+    `H^{q+1}_ét(Spec Ω, F) = 0`.
+  - Finite Galois refinement of étale covers of `Spec k`
+    (`etaleCover_exists_galois_mem`), the tensor-product isomorphism
+    `galoisTensorEquivPi : (L ⊗[k] L) ≃ₐ[L] (Gal(L/k) → L)`, and Galois descent
+    (`galois_descent_existsUnique`).
+  - Hilbert's Theorem 90 for étale cohomology
+    (`subsingleton_etaleH1_gm_spec_field`): for every field `k : Type u`,
+    `H¹_ét(Spec k, 𝔾_m) = 0`.
+  - Kummer isomorphism over a field (`kummerFieldEquiv`): for any field
+    `k : Type u` and `n : ℕ` with `(n : k) ≠ 0`,
+    `kˣ ⧸ (kˣ)^n ≃* Multiplicative (etaleH (Spec (.of k)) (muSheaf (Spec (.of k)) n) 1)`.
+  - Non-vacuous witness `nontrivial_etaleH1_mu_two_rat`
+    (`H¹_ét(Spec ℚ, μ₂)` is nontrivial, witnessed by `-1`) and vanishing witness
+    `subsingleton_etaleH1_mu_of_isSepClosed` (`H¹_ét(Spec Ω, μ_n) = 0` for all
+    `n : ℕ`).
+
+## What is not yet included
+
+Later Track 12.2 PRs will build `ℤ_ℓ` / `ℚ_ℓ` coefficients (complementing
+Mathlib's pro-étale `AlgebraicGeometry.Scheme.ElladicCohomology`), proper and
+smooth base change, Poincaré duality for smooth projective varieties, and the
+`ℓ`-adic cycle-class map.
+
+## References
+
+- J. S. Milne, *Étale Cohomology*, Ch. II, §§1–3 and Ch. III, §§1, 4 (Prop. 4.9).
+- The Stacks Project:
+  - Tag 023Q (Lemma 35.13.7), Tag 03O4 (Remark 59.15.9),
+    Tag 03PH (Lemma 59.27.2), Tag 03PI (Definition 59.27.3).
+  - Tag 03PK (Section 59.28), Tag 03PL (Lemma 59.28.1).
+  - Tag 03QU (Lemma 59.59.2), Tag 03QV (Example 59.59.3).
