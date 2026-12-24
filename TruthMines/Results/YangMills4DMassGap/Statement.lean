@@ -1,0 +1,299 @@
+/- SPDX-License-Identifier: MIT -/
+module
+
+public import TruthMines.Core.MeasureTheory.GaugeTheory.BoundarySchwingerFamily
+public import TruthMines.Core.MeasureTheory.GaugeTheory.FiniteVolumeWilsonMeasure
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.PhysicalScaleLimit
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerTimeSemigroup
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.Reconstruction
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.WickStoneIdentification
+
+/-!
+# Result Statement: 4D Yang–Mills Existence and Mass Gap (Jaffe–Witten, Clay 2000)
+
+Formalizes *Yang–Mills Existence and Mass Gap* (A. Jaffe and E. Witten, *Quantum Yang–Mills
+Theory*, Clay Mathematics Institute, 2000, §4, "The Problem", p. 6) directly atop
+`TruthMines.Core`, informed by 2026 public Lean scaling-limit specifications (`OpenAI-YM-20261028`
+and the `yang-mills-group/YM` Nov 2026 assessment, where 4D continuum Wightman existence is
+constructed while a uniform positive mass gap `Δ > 0` remains open).
+
+## Clauses Formalized
+1. **Compact Simple Non-Abelian Lie Gauge Groups & 4D `(G, ρ)`-Wilson Laws**:
+   `IsCompactSimpleGaugeGroup G`, `wilsonActionG`, `wilsonMeasureG`, and `periodicWilsonProbLaw`
+   (matching `Core`'s `wilsonAction` and `wilsonMeasure` definitionally on `SUN N`; positive
+   satisfiability witness `IsCompactSimpleGaugeGroup (SUN 2)` and exclusions live in `Witness.lean`).
+2. **Asymptotic-Freedom Scaling & Fixed-Stencil Local Curvature Family**:
+   `YangMillsScalingTrajectory` (`0 < a_k → 0`, `a_k * L_k(μ) → +∞`, and 1-loop asymptotic-freedom
+   running `β_k / log(a_k⁻¹) → b₀ > 0`) and `FixedStencilCurvatureLimit` (`k`-independent finite
+   lattice link stencils `supp : Label → Finset LinkZ4`, explicit 6-plaquette `SO(4)`-symmetric
+   `Tr F²` scalar channel `l₀`, explicit coverage of all 6 oriented spacetime plaquette planes
+   `μ < ν`, and off-diagonal `UniformlyNonCoincident` convergence of `latticeSchwinger`).
+3. **All-Arity OS–Wightman Continuation, Non-Triviality & Universal All-Stencil Mass Gap `Δ > 0`**:
+   `ScalarWightmanContinuation` (multi-time `OSWightmanLaplaceMatched` correlation matching + 4D
+   Wick/translation unitary intertwining + Minkowski `massiveForwardCone Δ` spectral gap),
+   `NotWickGaussianOffDiagonal` on both `F₀` and `W` (excluding elementary and generalized-free
+   Gaussian Wick fields; composite Wick powers such as `:φ²:` pass `NotWickGaussianOffDiagonal`
+   alone, while `plaquetteScalarRaw` and asymptotic-freedom scaling tie the limit to 4D Wilson
+   gauge theory), and `HasOSTimeMassGap` enforced both on the full labelled Hilbert space and
+   universally across every convergent fixed-stencil gauge-invariant local channel.
+
+## Scope Note
+Full-space `Schwinger.ScalarOsterwalderSchrader` requires a tempered contact extension across
+coincident diagonals; explicit covariant Lorentz tensor Wightman multiplets beyond the scalar
+sector and stress-tensor/OPE Ward identities are omitted from this statement module.
+-/
+
+@[expose] public section
+set_option autoImplicit false
+set_option relaxedAutoImplicit false
+
+namespace TruthMines.Results.YangMills4DMassGap
+
+open Filter Set MeasureTheory
+open TruthMines.Core.MeasureTheory.GaugeTheory
+open TruthMines.Core.OperatorTheory.OsterwalderSchrader
+open scoped BigOperators Matrix Topology NNReal ENNReal SchwartzMap
+
+/-! ## 1. Compact Simple Non-Abelian Gauge Groups & 4D Periodic `(G, ρ)`-Wilson Law -/
+
+def IsCompactSimpleGaugeGroup (G : Type) [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
+    [CompactSpace G] [T2Space G] : Prop :=
+  ConnectedSpace G ∧ (∃ g h : G, g * h ≠ h * g) ∧
+    (∀ H : Subgroup G, H.Normal → IsClosed (H : Set G) → H = ⊤ ∨ (H : Set G).Finite) ∧
+    ∃ (d : ℕ), 2 ≤ d ∧ ∃ ρ : G →* Matrix.unitaryGroup (Fin d) ℂ, Continuous ρ ∧ Function.Injective ρ
+
+section GeneralWilson
+variable {G : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G]
+  [MeasurableSpace G] [BorelSpace G] {d : ℕ} (ρ : G →* Matrix.unitaryGroup (Fin d) ℂ)
+  (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)]
+
+noncomputable def groupHaar (G : Type) [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
+    [CompactSpace G] [MeasurableSpace G] [BorelSpace G] : Measure G :=
+  Measure.haarMeasure ⟨⟨Set.univ, isCompact_univ⟩, by simp⟩
+instance instProbGroupHaar : IsProbabilityMeasure (groupHaar G) := ⟨Measure.haarMeasure_self⟩
+
+def plaquetteHolonomyG {G : Type} [Group G] {L : Fin 4 → ℕ} (U : Link4D L → G) (p : Plaquette4D L) : G :=
+  U (p.1.1, p.1.2.1) * U (shiftSite p.1.1 p.1.2.1, p.1.2.2) *
+    (U (shiftSite p.1.1 p.1.2.2, p.1.2.1))⁻¹ * (U (p.1.1, p.1.2.2))⁻¹
+
+noncomputable def wilsonActionG {G : Type} [Group G] {d : ℕ} (ρ : G →* Matrix.unitaryGroup (Fin d) ℂ)
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] (β : ℝ) (U : Link4D L → G) : ℝ :=
+  β * ∑ p : Plaquette4D L, (1 - ((ρ (plaquetteHolonomyG U p)).1.trace.re) / (d : ℝ))
+
+noncomputable def configHaarG (G : Type) [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
+    [CompactSpace G] [MeasurableSpace G] [BorelSpace G] (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)] :
+    Measure (Link4D L → G) := Measure.pi fun _ => groupHaar G
+instance instProbConfigHaarG : IsProbabilityMeasure (configHaarG G L) := by unfold configHaarG; infer_instance
+
+noncomputable def partitionFunctionG (β : ℝ) : ℝ :=
+  ∫ U : Link4D L → G, Real.exp (-wilsonActionG ρ β U) ∂(configHaarG G L)
+
+noncomputable def wilsonMeasureG (β : ℝ) : Measure (Link4D L → G) :=
+  (configHaarG G L).withDensity fun U =>
+    ENNReal.ofReal (Real.exp (-wilsonActionG ρ β U) / partitionFunctionG ρ L β)
+
+def periodicLift {G : Type} {L : Fin 4 → ℕ} (U : Link4D L → G) : LinkField G :=
+  fun e => U (fun μ => (e.1 μ : ZMod (L μ)), e.2)
+
+noncomputable def periodicWilsonLaw (β : ℝ) : Measure (LinkField G) :=
+  (wilsonMeasureG ρ L β).map periodicLift
+
+instance instProbPeriodicWilsonLaw [SecondCountableTopology G]
+    [hρ : Fact (Continuous ρ)] (β : ℝ) : IsProbabilityMeasure (periodicWilsonLaw ρ L β) := ⟨by
+  have hcT : Continuous (fun M : Matrix.unitaryGroup (Fin d) ℂ => M.1.trace.re) := by
+    rw [show (fun M : Matrix.unitaryGroup (Fin d) ℂ => M.1.trace.re) =
+      fun M => ∑ i : Fin d, (M.1 i i).re from funext fun _ => map_sum Complex.reAddGroupHom _ _]
+    exact continuous_finsetSum _ fun i _ => Complex.continuous_re.comp (continuous_subtype_val.matrix_elem i i)
+  have hcB : Continuous (fun U : Link4D L → G => Real.exp (-wilsonActionG ρ β U)) := by
+    unfold wilsonActionG plaquetteHolonomyG
+    exact Real.continuous_exp.comp (continuous_const.mul <| continuous_finsetSum _ fun _ _ =>
+      continuous_const.sub ((hcT.comp (hρ.out.comp (by fun_prop))).div_const _)).neg
+  have hint := hcB.integrable_of_hasCompactSupport (μ := configHaarG G L) (.of_compactSpace _)
+  obtain ⟨U₀, _, hU₀⟩ := isCompact_univ.exists_isMinOn Set.univ_nonempty hcB.continuousOn
+  have hZ : 0 < partitionFunctionG ρ L β := lt_of_lt_of_le (Real.exp_pos (-wilsonActionG ρ β U₀))
+    ((by simp [Measure.real] : ∫ _ : Link4D L → G, Real.exp (-wilsonActionG ρ β U₀)
+      ∂(configHaarG G L) = _).symm.le.trans <| integral_mono (integrable_const _) hint fun U => hU₀ (Set.mem_univ U))
+  have hw : wilsonMeasureG ρ L β Set.univ = 1 := by
+    rw [wilsonMeasureG, withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ,
+      ← ofReal_integral_eq_lintegral_ofReal (hint.div_const _) (ae_of_all _ fun _ => div_nonneg (Real.exp_pos _).le hZ.le),
+      integral_div, show ∫ U, Real.exp (-wilsonActionG ρ β U) ∂configHaarG G L = partitionFunctionG ρ L β from rfl,
+      div_self hZ.ne', ENNReal.ofReal_one]
+  have hLift : Measurable (@periodicLift G L) := (continuous_pi fun _ => continuous_apply _).measurable
+  rw [periodicWilsonLaw, Measure.map_apply hLift MeasurableSet.univ, Set.preimage_univ, hw]⟩
+end GeneralWilson
+
+/-! ## 2. Named Scaling, Fixed-Stencil Curvature, OS–Wightman & Mass-Gap Structures -/
+
+noncomputable def latticeCorrelation {G Label : Type} [TopologicalSpace G] [MeasurableSpace G]
+    (μ : Measure (LinkField G)) (O : Label → C(LinkField G, ℂ)) (a : ℝ) {n : ℕ}
+    (w : Fin n → Label) (x : Fin n → Schwinger.Euclidean4) : ℂ :=
+  ∫ u, (∏ j : Fin n, O (w j) (latticeTranslate (fun μ₀ => ⌊x j μ₀ / a⌋) u)) ∂μ
+
+@[no_expose] noncomputable def latticeSchwinger {G Label : Type} [TopologicalSpace G]
+    [CompactSpace G] [MeasurableSpace G] (μ : Measure (LinkField G)) [IsProbabilityMeasure μ]
+    (O : Label → C(LinkField G, ℂ)) (a : ℝ) : Schwinger.Family Label := fun _n w =>
+  letI : Fact (1 ≤ (⊤ : ℝ≥0∞)) := ⟨le_top⟩; letI := Schwinger.testVolumeHasTemperateGrowth _n
+  have hm : Measurable (fun x : Fin _n → Schwinger.Euclidean4 => fun j μ₀ => ⌊x j μ₀ / a⌋) :=
+    measurable_pi_iff.mpr fun j => measurable_pi_iff.mpr fun μ₀ => Int.measurable_floor.comp
+      (((EuclideanSpace.proj μ₀).continuous.comp (continuous_apply j)).measurable.div_const a)
+  have hmem : MemLp (latticeCorrelation μ O a w) ⊤ volume :=
+    memLp_top_of_bound ((measurable_of_countable (fun z : Fin _n → SiteZ4 =>
+        ∫ u, (∏ j : Fin _n, O (w j) (latticeTranslate (z j) u)) ∂μ)).comp hm).aestronglyMeasurable
+      (∏ j : Fin _n, ‖O (w j)‖) (ae_of_all _ fun _ => by
+        simpa [latticeCorrelation] using norm_integral_le_of_norm_le_const (μ := μ) (ae_of_all μ fun _ =>
+          (norm_prod _ _).le.trans <| Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _) fun _ _ => ContinuousMap.norm_coe_le_norm _ _))
+  Lp.toTemperedDistribution (hmem.toLp (latticeCorrelation μ O a w))
+
+def plaquetteHolonomyZ4 {G : Type} [Group G] (u : LinkField G) (x : SiteZ4) (μ ν : Fin 4) : G :=
+  u (x, μ) * u (shiftSiteZ4 x μ, ν) * (u (shiftSiteZ4 x ν, μ))⁻¹ * (u (x, ν))⁻¹
+
+noncomputable def plaquettePlaneRaw {G : Type} [Group G] {d : ℕ}
+    (ρ : G →* Matrix.unitaryGroup (Fin d) ℂ) (μ ν : Fin 4) (u : LinkField G) : ℝ :=
+  1 - ((ρ (plaquetteHolonomyZ4 u 0 μ ν)).1.trace.re) / (d : ℝ)
+
+noncomputable def plaquetteScalarRaw {G : Type} [Group G] {d : ℕ}
+    (ρ : G →* Matrix.unitaryGroup (Fin d) ℂ) (u : LinkField G) : ℝ :=
+  ∑ μ : Fin 4, ∑ ν : Fin 4, if μ < ν then plaquettePlaneRaw ρ μ ν u else 0
+
+def UniformlyNonCoincident {n : ℕ} (f : Schwinger.Test n) : Prop :=
+  ∃ δ : ℝ, 0 < δ ∧ ∀ x ∈ tsupport (f : _ → ℂ), ∀ i j : Fin n, i ≠ j → δ ≤ ‖x i - x j‖
+
+def OSWightmanLaplaceMatched {n : ℕ} (f g : Schwinger.Test (n + 1)) : Prop :=
+  Schwinger.PositiveOrdered f ∧ UniformlyNonCoincident f ∧
+    ∀ (E : Fin n → ℝ) (x : Fin (n + 1) → Schwinger.Euclidean4), (∀ r, 0 ≤ E r) → (∀ j, x j 0 = 0) →
+      ∫ s : Fin (n + 1) → ℝ, g (fun j => x j + Schwinger.timeVector (s j)) *
+        Complex.exp (Complex.I * ((∑ r : Fin n, E r * (s r.succ - s r.castSucc) : ℝ) : ℂ)) =
+      ∫ τ : Fin (n + 1) → ℝ, f (fun j => x j + Schwinger.timeVector (τ j)) *
+        (Real.exp (-∑ r : Fin n, E r * (τ r.succ - τ r.castSucc)) : ℂ)
+
+noncomputable def spatialShiftWord {L : Type*} (a : Schwinger.Euclidean4) (ha : a 0 = 0)
+    (w : Schwinger.PositiveWord L) : Schwinger.PositiveWord L where
+  degree := w.degree; labels := w.labels; test := Schwinger.translationTest w.degree (-a) w.test
+  future x hx := by
+    let e : Fin w.degree → Schwinger.Euclidean4 := fun _ => a
+    have he : (Schwinger.translationTest w.degree (-a) w.test : _ → ℂ) = fun y => w.test (y - e) :=
+      funext fun y => by rw [Schwinger.translationTest_apply]; rfl
+    have hb : ¬ Schwinger.PositiveTimeChamber (x - e) := fun hc => hx
+      ⟨fun j => by simpa [e, ha] using hc.1 j, fun {j k} hjk => by simpa [e, ha] using hc.2 hjk⟩
+    exact ⟨(congrFun he x).trans (w.future (x - e) hb).1,
+      fun k => by rw [he, iteratedFDeriv_comp_sub]; exact (w.future (x - e) hb).2 k⟩
+
+noncomputable def ursell2 (F : Schwinger.Family Unit) (f g : Schwinger.Test 1) : ℂ :=
+  F 2 (fun _ => ()) (Schwinger.combineTests f g) - F 1 (fun _ => ()) f * F 1 (fun _ => ()) g
+
+noncomputable def ursell3 (F : Schwinger.Family Unit) (f₀ f₁ f₂ : Schwinger.Test 1) : ℂ :=
+  let s1 := F 1 (fun _ => ()); let s2 (a b) := F 2 (fun _ => ()) (Schwinger.combineTests a b)
+  F 3 (fun _ => ()) (Schwinger.combineTests (Schwinger.combineTests f₀ f₁) f₂) -
+    s1 f₀ * s2 f₁ f₂ - s1 f₁ * s2 f₀ f₂ - s1 f₂ * s2 f₀ f₁ + 2 * s1 f₀ * s1 f₁ * s1 f₂
+
+noncomputable def ursell4 (F : Schwinger.Family Unit) (f₀ f₁ f₂ f₃ : Schwinger.Test 1) : ℂ :=
+  let s1 := F 1 (fun _ => ()); let u2 := ursell2 F; let u3 := ursell3 F
+  F 4 (fun _ => ()) (Schwinger.combineTests (Schwinger.combineTests (Schwinger.combineTests f₀ f₁) f₂) f₃) -
+    (s1 f₀ * u3 f₁ f₂ f₃ + s1 f₁ * u3 f₀ f₂ f₃ + s1 f₂ * u3 f₀ f₁ f₃ + s1 f₃ * u3 f₀ f₁ f₂) -
+    (u2 f₀ f₁ * u2 f₂ f₃ + u2 f₀ f₂ * u2 f₁ f₃ + u2 f₀ f₃ * u2 f₁ f₂) -
+    (s1 f₀ * s1 f₁ * u2 f₂ f₃ + s1 f₀ * s1 f₂ * u2 f₁ f₃ + s1 f₀ * s1 f₃ * u2 f₁ f₂ +
+      s1 f₁ * s1 f₂ * u2 f₀ f₃ + s1 f₁ * s1 f₃ * u2 f₀ f₂ + s1 f₂ * s1 f₃ * u2 f₀ f₁) - s1 f₀ * s1 f₁ * s1 f₂ * s1 f₃
+
+def NotWickGaussianOffDiagonal (F : Schwinger.Family Unit) : Prop :=
+  (∃ f : Fin 3 → Schwinger.Test 1, (∀ i j, i ≠ j → Disjoint (tsupport (f i : _ → ℂ)) (tsupport (f j : _ → ℂ))) ∧
+    ursell3 F (f 0) (f 1) (f 2) ≠ 0) ∨
+  (∃ f : Fin 4 → Schwinger.Test 1, (∀ i j, i ≠ j → Disjoint (tsupport (f i : _ → ℂ)) (tsupport (f j : _ → ℂ))) ∧
+    ursell4 F (f 0) (f 1) (f 2) (f 3) ≠ 0)
+
+def massiveForwardCone (Δ : ℝ) : Set Schwinger.Euclidean4 :=
+  {k | 0 ≤ k 0 ∧ Δ ^ 2 ≤ Wightman.minkowskiSq ((2 * Real.pi) • k)}
+
+def HasOSTimeMassGap {Label : Type*} {F : Schwinger.Family Label}
+    (hOS : Schwinger.ScalarOSTimeData F) (Δ : ℝ) : Prop :=
+  ∀ t : ℝ≥0, spectrum ℝ (vacuumRestriction (Schwinger.intrinsicT hOS t)
+    (Schwinger.intrinsicVacuum hOS)) ⊆ Set.Icc 0 (Real.exp (-Δ * (t : ℝ)))
+
+structure YangMillsScalingTrajectory (a β : ℕ → ℝ) (L : ℕ → Fin 4 → ℕ) : Prop where
+  neZero : ∀ k μ, NeZero (L k μ)
+  mesh_pos : ∀ k, 0 < a k
+  mesh_zero : Tendsto a atTop (𝓝 0)
+  phys_vol : ∀ μ : Fin 4, Tendsto (fun k => a k * (L k μ : ℝ)) atTop atTop
+  asymp_freedom : ∃ b₀ : ℝ, 0 < b₀ ∧ Tendsto (fun k => β k / Real.log (a k)⁻¹) atTop (𝓝 b₀)
+
+structure FixedStencilCurvatureLimit {G : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
+    [CompactSpace G] [MeasurableSpace G] [BorelSpace G] [SecondCountableTopology G] {d : ℕ}
+    (ρ : G →* Matrix.unitaryGroup (Fin d) ℂ) (hρ : Continuous ρ) {a β : ℕ → ℝ} {L : ℕ → Fin 4 → ℕ}
+    (hTr : YangMillsScalingTrajectory a β L) {Label : Type} (l₀ : Label)
+    (O : ℕ → Label → C(LinkField G, ℂ)) (F : Schwinger.Family Label) : Prop where
+  fixed_stencil : ∃ supp : Label → Finset LinkZ4, ∀ k l,
+    GaugeInvariant (O k l) ∧ DependsOn (fun u => O k l u) (supp l : Set LinkZ4)
+  scalar_traceSq : ∃ (Z : ℕ → ℝ) (c : ℕ → ℂ), (∀ k, 0 < Z k) ∧
+    ∀ k u, O k l₀ u = (Z k : ℂ) * (plaquetteScalarRaw ρ u : ℂ) - c k
+  all_planes : ∀ μ ν : Fin 4, μ < ν → ∃ (l : Label) (Z : ℕ → ℝ) (c : ℕ → ℂ), (∀ k, 0 < Z k) ∧
+    ∀ k u, O k l u = (Z k : ℂ) * (plaquettePlaneRaw ρ μ ν u : ℂ) - c k
+  offDiag_limit : ∀ n w (f : Schwinger.Test n), UniformlyNonCoincident f →
+    let _ := hTr.neZero; let _ : Fact (Continuous ρ) := ⟨hρ⟩
+    Tendsto (fun k => latticeSchwinger (periodicWilsonLaw ρ (L k) (β k))
+      (O k) (a k) n w f) atTop (𝓝 (F n w f))
+
+structure ScalarWightmanContinuation (F₀ : Schwinger.Family Unit)
+    (hOS₀ : Schwinger.ScalarOsterwalderSchrader F₀) (W : Wightman.DistributionFamily)
+    (dW : Wightman.Axioms W) (Δ : ℝ)
+    (Φ : FormDomain.PhysicalHilbert (Schwinger.schwingerForm F₀ hOS₀.reflected) ≃ₗᵢ[ℂ]
+      Wightman.Hilbert (Wightman.positivity dW)) : Prop where
+  laplace_match : ∀ (n : ℕ) (f g : Schwinger.Test (n + 1)),
+    OSWightmanLaplaceMatched f g → F₀ (n + 1) (fun _ => ()) f = W (n + 1) g
+  vacuum_map : Φ (Schwinger.intrinsicVacuum hOS₀.timeData) = (Wightman.vacuum (Wightman.positivity dW) : _)
+  time_wick : ∀ (s : ℝ) (x : FormDomain.PhysicalHilbert (Schwinger.schwingerForm F₀ hOS₀.reflected)),
+    Wightman.unitary dW (Wightman.Poincare.translate (Schwinger.timeVector s)) (Φ x) =
+      Φ (Wick.evolution (Schwinger.intrinsicT hOS₀.timeData 1) (Schwinger.intrinsicT_isPositive hOS₀.timeData 1)
+        (Schwinger.intrinsicT_norm hOS₀.timeData 1) ((-s : ℂ) * Complex.I) x)
+  space_shift : ∀ (b : Schwinger.Euclidean4) (hb : b 0 = 0) (w : Schwinger.PositiveWord Unit),
+    let q₀ := FormDomain.quantize (Schwinger.schwingerForm F₀ hOS₀.reflected)
+    Wightman.unitary dW (Wightman.Poincare.translate b) (Φ (q₀ (Finsupp.single w 1))) =
+      Φ (q₀ (Finsupp.single (spatialShiftWord b hb w) 1))
+  minkowski_gap : ∀ (g : 𝓢(Schwinger.Euclidean4, ℂ))
+    (z : vacuumOrthogonal (Wightman.vacuum (Wightman.positivity dW) : _)),
+    tsupport (g : Schwinger.Euclidean4 → ℂ) ⊆ (massiveForwardCone Δ)ᶜ →
+      Wightman.spectralIntegral dW g (z : _) = 0
+
+def HasYangMills4DMassGapWithRep (G : Type) [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
+    [CompactSpace G] [T2Space G] [MeasurableSpace G] [BorelSpace G] [SecondCountableTopology G]
+    (d : ℕ) (_hd : 2 ≤ d) (ρ : G →* Matrix.unitaryGroup (Fin d) ℂ) (hρ : Continuous ρ) : Prop :=
+  ∃ (Δ : ℝ) (a β : ℕ → ℝ) (L : ℕ → Fin 4 → ℕ) (hTr : YangMillsScalingTrajectory a β L)
+    (Label : Type) (l₀ : Label) (O : ℕ → Label → C(LinkField G, ℂ)) (F : Schwinger.Family Label)
+    (_hCurv : FixedStencilCurvatureLimit ρ hρ hTr l₀ O F) (hOSTime : Schwinger.ScalarOSTimeData F)
+    (hOS₀ : Schwinger.ScalarOsterwalderSchrader (fun n _ => F n (fun _ => l₀)))
+    (W : Wightman.DistributionFamily) (dW : Wightman.Axioms W)
+    (Φ : FormDomain.PhysicalHilbert (Schwinger.schwingerForm _ hOS₀.reflected) ≃ₗᵢ[ℂ]
+      Wightman.Hilbert (Wightman.positivity dW)),
+    0 < Δ ∧ ScalarWightmanContinuation (fun n _ => F n (fun _ => l₀)) hOS₀ W dW Δ Φ ∧
+    (∃ ψ : vacuumOrthogonal (Schwinger.intrinsicVacuum hOS₀.timeData), ψ ≠ 0) ∧
+    NotWickGaussianOffDiagonal (fun n _ => F n (fun _ => l₀)) ∧
+    NotWickGaussianOffDiagonal (fun n _ => W n) ∧
+    HasOSTimeMassGap hOSTime Δ ∧
+    ∀ (S : Finset LinkZ4) (O' : ℕ → C(LinkField G, ℂ)) (F' : Schwinger.Family Unit)
+      (hOS' : Schwinger.ScalarOSTimeData F'),
+      (∀ k, GaugeInvariant (O' k) ∧ DependsOn (fun u => O' k u) (S : Set LinkZ4)) →
+      (∀ n w (f : Schwinger.Test n), UniformlyNonCoincident f →
+        let _ := hTr.neZero; let _ : Fact (Continuous ρ) := ⟨hρ⟩
+        Tendsto (fun k => latticeSchwinger (periodicWilsonLaw ρ (L k) (β k))
+          (fun _ => O' k) (a k) n w f) atTop (𝓝 (F' n w f))) →
+      HasOSTimeMassGap hOS' Δ
+
+def YangMills4DMassGapSUN (N : ℕ) (hN : 2 ≤ N) : Prop :=
+  HasYangMills4DMassGapWithRep (SUN N) N hN
+    (CompactGraph.sunUnitaryInclusion N) (CompactGraph.continuous_sunUnitaryInclusion N)
+
+/-! ## 3. Canonical Argument-Free `Claim.*` Propositions -/
+
+namespace Claim
+
+/-- The Jaffe–Witten 4D Yang–Mills Existence and Mass Gap Conjecture across all compact simple
+non-Abelian Lie gauge groups `G` and faithful continuous unitary representations `ρ`. -/
+def yangMills4DMassGap : Prop :=
+  ∀ (G : Type) [Group G] [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [T2Space G]
+    [MeasurableSpace G] [BorelSpace G] [SecondCountableTopology G], IsCompactSimpleGaugeGroup G →
+      ∀ (d : ℕ) (hd : 2 ≤ d) (ρ : G →* Matrix.unitaryGroup (Fin d) ℂ) (hρ : Continuous ρ),
+        Function.Injective ρ → HasYangMills4DMassGapWithRep G d hd ρ hρ
+
+/-- The Jaffe–Witten 4D Yang–Mills Existence and Mass Gap Conjecture for `SU(2)`. -/
+def yangMills4DMassGapSU2 : Prop := YangMills4DMassGapSUN 2 le_rfl
+
+end Claim
+end TruthMines.Results.YangMills4DMassGap
