@@ -20,7 +20,7 @@ namespace TruthMines.Core.Geometry.EtaleMotives
 universe u
 variable (K : Type u) [Field K]
 
-private theorem trdeg_eq_of_integral_injection {R S : Type u} [CommRing R] [IsDomain R]
+theorem trdeg_eq_of_integral_injection {R S : Type u} [CommRing R] [IsDomain R]
     [CommRing S] [IsDomain S] [Algebra K R] [Algebra K S] (f : R →ₐ[K] S)
     (hi : Injective f) (hf : f.IsIntegral) : trdeg K S = trdeg K R := by
   algebraize [f.toRingHom]

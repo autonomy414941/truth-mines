@@ -1,5 +1,7 @@
 module
 
+public import TruthMines.Core.Geometry.EtaleMotives.DominantFunctionField
+
 public import TruthMines.Core.Geometry.EtaleMotives.PrincipalDivisor
 public import TruthMines.Core.Geometry.EtaleMotives.LocalOrderTransport
 
@@ -30,18 +32,8 @@ def openFunctionFieldIso : X.functionField ≅ V.functionField :=
 /-- The restriction on function fields agrees with the map of local rings. -/
 theorem openFunctionFieldIso_algebraMap (v : V) (a : X.presheaf.stalk (j v)) :
     (openFunctionFieldIso j).hom (algebraMap (X.presheaf.stalk (j v)) X.functionField a) =
-      algebraMap (V.presheaf.stalk v) V.functionField (j.stalkMap v a) := by
-  let h := (genericPoint_spec V).specializes (Set.mem_univ v)
-  have hh : X.presheaf.stalkSpecializes ((genericPoint_spec X).specializes (Set.mem_univ (j v))) ≫
-      (openFunctionFieldIso j).hom = j.stalkMap v ≫ V.presheaf.stalkSpecializes h := by
-    let hX := (genericPoint_spec X).specializes (Set.mem_univ (j v))
-    let hg : j (genericPoint V) ⤳ genericPoint X :=
-      (.of_eq (genericPoint_eq_of_isOpenImmersion j) : Inseparable _ _).le
-    change X.presheaf.stalkSpecializes hX ≫ X.presheaf.stalkSpecializes hg ≫ _ = _
-    exact (Category.assoc _ _ _).symm.trans
-      ((congrArg (fun m => m ≫ j.stalkMap (genericPoint V))
-        (X.presheaf.stalkSpecializes_comp hg hX)).trans (j.stalkSpecializes_stalkMap _ _ h))
-  exact congr($(CommRingCat.hom_ext_iff.mp hh) a)
+      algebraMap (V.presheaf.stalk v) V.functionField (j.stalkMap v a) :=
+  functionFieldMapOfGeneric_algebraMap j (genericPoint_eq_of_isOpenImmersion j) v a
 
 variable [IsLocallyNoetherian V] [IsLocallyNoetherian X]
 
