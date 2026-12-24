@@ -14,7 +14,7 @@ finite continuous sets for the Krull Galois group.
 The inverse sends a finite Galois set to its algebra of equivariant functions
 and an equivariant morphism to pullback. Both comparison isomorphisms come
 from evaluation. This proves the finite part of Stacks Project, Lemma 58.2.2
-(03QR), equivalently the field case of Lemma 58.6.3 (0BNE).
+(03QR), the same equivalence as the finite-set assertion of Lemma 58.6.3 (0BNE).
 -/
 
 @[expose] public section
@@ -137,7 +137,7 @@ def galoisDescentCounit :
       (by
         intro g
         ext x
-        exact setEvaluation_smul K Ω X.obj.V g x))
+        exact setEvaluationEquiv_smul K Ω X.obj.V g x))
   refine (NatIso.ofComponents i (fun {X Y} f ↦ ?_)).symm
   ext x
   change setEvaluation K Ω Y.obj.V (f.hom.hom x) =
@@ -149,7 +149,21 @@ def galoisDescentCounit :
 explicit inverse by equivariant functions and the canonical evaluations. -/
 def finiteEtaleGaloisEquivalence :
     (CommAlgCat.FiniteEtale.{u} K)ᵒᵖ ≌ FiniteGaloisAction K Ω :=
-  CategoryTheory.Equivalence.mk (galoisFiber K Ω) (galoisDescentFunctor K Ω)
-    (galoisDescentUnit K Ω) (galoisDescentCounit K Ω)
+  { functor := galoisFiber K Ω
+    inverse := galoisDescentFunctor K Ω
+    unitIso := galoisDescentUnit K Ω
+    counitIso := galoisDescentCounit K Ω
+    functor_unitIso_comp A := by
+      ext ψ
+      let X := (galoisFiber K Ω).obj A
+      apply (setEvaluationEquiv K Ω X.obj.V).injective
+      change (setEvaluationEquiv K Ω X.obj.V)
+        ((setEvaluationEquiv K Ω X.obj.V).symm
+          (ψ.comp (descentEvaluationEquiv (K := K) (Ω := Ω) A.unop).symm.toAlgHom)) =
+        setEvaluationEquiv K Ω X.obj.V ψ
+      rw [Equiv.apply_symm_apply]
+      ext f
+      exact congrArg (fun z ↦ z.val ψ)
+        ((descentEvaluationEquiv (K := K) (Ω := Ω) A.unop).apply_symm_apply f) }
 
 end TruthMines.Core.Geometry.EtaleMotives

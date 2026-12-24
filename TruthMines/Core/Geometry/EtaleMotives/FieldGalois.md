@@ -1,7 +1,7 @@
 # Finite étale Galois theory over a field
 
 Foundation track 12, item 2. This package formalizes the finite étale
-fundamental-group equivalence over an arbitrary field and its interface with
+Galois equivalence over an arbitrary field and its interface with
 the small étale site. It uses Mathlib's actual `CommAlgCat.FiniteEtale`,
 `AlgebraicGeometry.Scheme`, `Scheme.AffineEtale` and `ContAction FintypeCat`
 categories. All Galois actions use the Krull topology.
@@ -41,8 +41,9 @@ categories. All Galois actions use the Krull topology.
   over the field is finite. `affineEtaleGaloisEquiv` identifies the native
   small affine étale site with finite continuous Galois sets; for perfect
   base fields `affineEtaleAbsoluteGaloisEquiv` uses exactly
-  `Field.absoluteGaloisGroup K`, also used by the absolute Galois
-  cohomology of the elliptic arithmetic infrastructure.
+  `Field.absoluteGaloisGroup K`, the same group type used by the absolute
+  Galois cohomology of the elliptic arithmetic infrastructure; it does not
+  assert a comparison of cohomology groups.
 * [FieldEtaleCovers.lean](FieldEtaleCovers.lean):
   `fieldEtale_cover_iff_geometric` identifies covers in the small étale
   site of a field with jointly surjective families on its geometric
@@ -51,21 +52,32 @@ categories. All Galois actions use the Krull topology.
   families correspond exactly to jointly surjective equivariant maps under
   the Galois equivalence.
 
+* [FieldGaloisSite.lean](FieldGaloisSite.lean):
+  the transported Grothendieck topology on finite continuous Galois sets
+  has precisely the jointly surjective covering families, and the site
+  equivalence induces an equivalence of abelian sheaves. The geometric
+  fibre is identified with the native étale point and the fibre of
+  `galoisSpecObj` in [FieldCohomology.lean](FieldCohomology.lean), with
+  compatibility of the automorphisms `galoisAutMor` used for finite
+  Galois descent; finite Galois refinements carry geometric points.
+
 The construction works also over imperfect fields: the main theorem
 uses a separable closure, not a putative identification of the fixed
 field inside an algebraic closure. Empty finite étale schemes and empty
 finite Galois sets are admitted.
 
-The correspondence of covers supplies the site-level input for the
-comparison of étale sheaves with discrete Galois modules. This package
-does not yet claim that sheaf comparison, higher cohomology of fields,
-smooth/proper base change, Poincaré duality, or cycle-class maps.
+The correspondence of covers and sheaf categories supplies the site-level
+input for the comparison of étale sheaves with discrete Galois modules.
+The package does not yet claim that module comparison, higher cohomology
+of fields, smooth/proper base change, Poincaré duality, or cycle-class maps.
 
 ## References
 
 * Stacks Project, [Tag 03QR, Lemma 58.2.2](https://stacks.math.columbia.edu/tag/03QR):
   schemes étale over a point and continuous discrete Galois sets.
 * Stacks Project, [Tag 0BNE, Lemma 58.6.3](https://stacks.math.columbia.edu/tag/0BNE):
-  the finite étale fundamental group over a field.
+  the assertion identifying finite étale schemes with finite Galois sets;
+  the further profinite group isomorphism with the abstract fundamental
+  group of the scheme is not included here.
 * Stacks Project, [Section 59.56](https://stacks.math.columbia.edu/tag/03QW):
   the Galois interpretation of étale sheaves over a field.

@@ -13,7 +13,8 @@ Mathlib's actual small affine étale site of the field with finite
 continuous Galois sets. The affine site is already a dense subsite of
 the small étale site, by Mathlib.
 
-Reference: Stacks Project, Lemmas 58.2.2 (03QR) and 58.6.3 (0BNE).
+Reference: Stacks Project, Lemma 58.2.2 (03QR), and the finite-set equivalence
+assertion of Lemma 58.6.3 (0BNE).
 -/
 
 @[expose] public section
@@ -89,9 +90,9 @@ def affineEtaleGaloisEquiv :
   (affineEtaleFiniteSchemeEquiv K).trans (finiteEtaleSchemeGaloisEquivalence K Ω)
 
 /-- For perfect base fields (in particular number fields and finite fields),
-the algebraic closure is a separable closure. The site equivalence uses
-exactly the native absolute Galois group of the continuous cohomology
-theory, not a competing group definition. -/
+the algebraic closure is a separable closure. The underlying category equivalence uses
+the same group type as the continuous cohomology theory, not a competing
+definition; no cohomology comparison is asserted here. -/
 def affineEtaleAbsoluteGaloisEquiv [PerfectField K] :
     (Spec (CommRingCat.of K)).AffineEtale ≌
       ContAction FintypeCat.{u} (Field.absoluteGaloisGroup K) :=

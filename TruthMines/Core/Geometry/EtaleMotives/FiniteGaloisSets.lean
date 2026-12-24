@@ -11,7 +11,8 @@ Consequently the descent algebra of a finite continuous Galois set is finite
 étale over the base field. Its geometric points are exactly the original
 points, with their original Galois action.
 
-Reference: Stacks Project, Lemmas 58.2.2 (03QR) and 58.6.3 (0BNE).
+Reference: Stacks Project, Lemma 58.2.2 (03QR), and the finite-set equivalence
+assertion of Lemma 58.6.3 (0BNE).
 -/
 
 @[expose] public section

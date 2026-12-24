@@ -14,7 +14,7 @@ spectrum equivalence restricts to the category of finite étale schemes. The
 points of its fibres are the actual morphisms from the separable closure
 over the base point, not an abstract finite set of equal cardinality.
 
-Reference: Stacks Project, Lemma 58.6.3 (0BNE).
+Reference: Stacks Project, the finite-set equivalence assertion of Lemma 58.6.3 (0BNE).
 -/
 
 @[expose] public section
@@ -159,7 +159,7 @@ def schemePointAction (X : FiniteEtaleScheme K) :
 
 variable [IsSepClosure K Ω]
 
-/-- The field case of the finite étale fundamental-group equivalence,
+/-- The Galois equivalence for finite étale schemes over a field,
 on the genuine native scheme category. -/
 def finiteEtaleSchemeGaloisEquivalence :
     FiniteEtaleScheme K ≌ FiniteGaloisAction K Ω :=
@@ -174,13 +174,6 @@ def schemePointsEquiv (X : FiniteEtaleScheme K) :
     (finiteEtaleSpecEquiv K).counitIso.app X
   (algebraSchemePointsEquiv K Ω ((finiteEtaleSpecEquiv K).inverse.obj X).unop).trans
     (((finiteEtaleSchemeProperty K).ι.mapIso e).homToEquiv)
-
-/-- The geometric points of any finite étale scheme over the field point
-form a finite set. -/
-instance finiteSchemePoints (X : FiniteEtaleScheme K) :
-    Finite (geometricPoint K Ω ⟶ X.obj) :=
-  Finite.of_equiv _ (schemePointsEquiv K Ω X)
-
 
 /-- The fibre comparison is natural in the actual scheme morphisms. -/
 theorem schemePointsEquiv_natural {X Y : FiniteEtaleScheme K} (f : X ⟶ Y)

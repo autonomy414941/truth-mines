@@ -4,7 +4,8 @@ public import Mathlib.RingTheory.Etale.Finite
 public import Mathlib.FieldTheory.Galois.Infinite
 public import Mathlib.CategoryTheory.Action.Concrete
 public import Mathlib.CategoryTheory.Action.Continuous
-import Mathlib.Algebra.BigOperators.Pi
+import Mathlib.RingTheory.Spectrum.Prime.RingHom
+import Mathlib.RingTheory.Ideal.Quotient.Operations
 import Mathlib.Topology.Algebra.OpenSubgroup
 
 /-!
@@ -40,85 +41,29 @@ factors uniquely through one of the component fields. -/
 theorem existsUnique_product_factor (f : (∀ i, L i) →ₐ[K] Ω) :
     ∃! p : Σ i, L i →ₐ[K] Ω, f = p.2.comp (Pi.evalAlgHom K L p.1) := by
   classical
-  let : Fintype I := Fintype.ofFinite I
-  let e (i : I) : ∀ j, L j := Pi.single i 1
-  have he_sum : ∑ i, e i = 1 := by
-    ext j
-    rw [Fintype.sum_apply, Fintype.sum_eq_single j]
-    · simp [e]
-    · intro i hi
-      simp [e, Pi.single_eq_of_ne (Ne.symm hi)]
-  have he_idem (i : I) : e i * e i = e i := by
-    ext j
-    by_cases h : j = i
-    · subst j
-      simp [e]
-    · simp [e, Pi.single_eq_of_ne h]
-  have he_orth (i j : I) (hij : i ≠ j) : e i * e j = 0 := by
-    ext k
-    by_cases h : k = i
-    · subst k
-      simp [e, Pi.single_eq_of_ne hij]
-    · simp [e, Pi.single_eq_of_ne h]
-  have hn (i : I) : f (e i) = 0 ∨ f (e i) = 1 := by
-    have h := congrArg f (he_idem i)
-    rw [map_mul] at h
-    have h' : f (e i) * (f (e i) - 1) = 0 := by rw [mul_sub, mul_one, h, sub_self]
-    rcases mul_eq_zero.mp h' with h' | h'
-    · exact Or.inl h'
-    · exact Or.inr (sub_eq_zero.mp h')
-  obtain ⟨i, hi⟩ : ∃ i, f (e i) = 1 := by
-    by_contra! h
-    have hz (i : I) : f (e i) = 0 := (hn i).resolve_right (h i)
-    have hs := congrArg f he_sum
-    rw [map_sum, map_one, Finset.sum_eq_zero (fun j _ ↦ hz j)] at hs
-    exact zero_ne_one hs
-  have hem (a : ∀ j, L j) : e i * a = Pi.single i (a i) := by
-    ext j
-    by_cases h : j = i
-    · subst j; simp [e]
-    · simp [e, Pi.single_eq_of_ne h]
-  let φ : L i →ₐ[K] Ω :=
-    { toFun := fun a ↦ f (Pi.single i a)
-      map_one' := hi
-      map_zero' := by simp
-      map_add' := by
-        intro a b
-        have h : (Pi.single i (a + b) : ∀ j, L j) = Pi.single i a + Pi.single i b := by
-          ext j
-          by_cases h : j = i
-          · subst j; simp
-          · simp [Pi.single_eq_of_ne h]
-        rw [h, map_add]
-      map_mul' := by
-        intro a b
-        have h : (Pi.single i (a * b) : ∀ j, L j) = Pi.single i a * Pi.single i b := by
-          ext j
-          by_cases h : j = i
-          · subst j; simp
-          · simp [Pi.single_eq_of_ne h]
-        rw [h, map_mul]
-      commutes' := by
-        intro k
-        change f (Pi.single i ((algebraMap K (∀ j, L j) k) i)) = algebraMap K Ω k
-        rw [← hem (algebraMap K (∀ j, L j) k), map_mul, hi, one_mul, AlgHom.commutes] }
-  have hf : f = φ.comp (Pi.evalAlgHom K L i) := by
-    ext a
-    change f a = f (Pi.single i (a i))
-    rw [← hem, map_mul, hi, one_mul]
+  let p : PrimeSpectrum (∀ i, L i) := ⟨RingHom.ker f.toRingHom, RingHom.ker_isPrime _⟩
+  obtain ⟨i, q, hq⟩ := PrimeSpectrum.exists_comap_evalRingHom_eq p
+  let ev := Pi.evalAlgHom K L i
+  have hker : RingHom.ker ev.toRingHom ≤ RingHom.ker f.toRingHom := by
+    have hp := congrArg PrimeSpectrum.asIdeal hq
+    change q.asIdeal.comap (Pi.evalRingHom L i) = RingHom.ker f.toRingHom at hp
+    rw [← hp]
+    exact Ideal.ker_le_comap (Pi.evalRingHom L i)
+  let φ := ev.liftOfSurjective (Function.surjective_eval i) f hker
+  have hf : f = φ.comp ev := (AlgHom.liftOfSurjective_comp ev _ f hker).symm
   refine ⟨⟨i, φ⟩, hf, ?_⟩
-  rintro ⟨j, ψ⟩ hψ
+  rintro ⟨j, ψ⟩ hj
+  have hpoint (a : ∀ i, L i) : ψ (a j) = φ (a i) :=
+    DFunLike.congr_fun (hj.symm.trans hf) a
   have hij : j = i := by
     by_contra h
-    have hj : f (e j) = 1 := by rw [hψ]; simp [e]
-    have hh := congrArg f (he_orth i j (Ne.symm h))
-    rw [map_mul, hi, hj, one_mul, map_zero] at hh
-    exact one_ne_zero hh
+    have hh := hpoint (Pi.single i 1)
+    rw [Pi.single_eq_of_ne h, Pi.single_eq_same, map_zero, map_one] at hh
+    exact zero_ne_one hh
   subst j
-  have hh : ψ = φ := by
+  have heq : ψ = φ := by
     ext a
-    have h := DFunLike.congr_fun (hψ.symm.trans hf) (Pi.single i a)
-    simpa using h
+    simpa using hpoint (Pi.single i a)
   subst ψ
   rfl
 
@@ -164,13 +109,11 @@ variable [IsSepClosure K Ω]
 to an automorphism of that closure. -/
 theorem exists_automorphism_extending (E : IntermediateField K Ω) (f : E →ₐ[K] Ω) :
     ∃ g : Ω ≃ₐ[K] Ω, g.toAlgHom.comp E.val = f := by
-  have : IsSepClosed Ω := IsSepClosure.sep_closed K
-  have : Algebra.IsSeparable E Ω := Algebra.isSeparable_tower_top_of_isSeparable K E Ω
-  obtain ⟨φ, hφ⟩ := IsSepClosed.surjective_domRestrict_of_isSeparable (M := Ω) (E := Ω) E f
+  let φ := f.liftNormal Ω
   let g := AlgEquiv.ofBijective φ (AlgHom.normal_bijective K Ω Ω φ)
   refine ⟨g, ?_⟩
   ext a
-  exact DFunLike.congr_fun hφ a
+  exact f.liftNormal_commutes Ω a
 
 /-- All embeddings of a finite separable extension form one Galois orbit. -/
 theorem exists_automorphism_between_embeddings {L : Type u} [Field L] [Algebra K L]
