@@ -11,6 +11,8 @@ No new open-problem result is claimed.
   and identifies the image with locally constant classes in abstract Mathlib
   H¹. This lets the proof reuse Mathlib's abstract exact sequence without
   exposing a separate continuous-cohomology model.
+  `nativeH1_map_eq_zero_iff` reads the vanishing of an induced class on a
+  locally constant cocycle representing it.
 - **GaloisPoints.lean** supplies the discrete coefficient module of
   nonsingular Mathlib Weierstrass points over the algebraic numbers,
   with the absolute Galois action from Core Arith. The point at infinity
@@ -190,6 +192,31 @@ so the count reads `0 = 0` if both groups are infinite.
 [Tau Ceti](https://github.com/TauCetiProject/TauCeti) documents a proof of
 that finiteness for its own Selmer group; it is not a dependency and no
 comparison with it is made.
+
+[Selmer/RestrictedRamification.lean](Selmer/RestrictedRamification.lean)
+proves the Galois-cohomological input of that finiteness (Silverman, Lemma
+X.4.3). For a number field `K`, a finite set `s` of rational primes and a
+finite discrete `G_K`-module `A`:
+
+- `finite_galChar_unramifiedOutside`: `K` has finitely many Galois
+  characters `χ` with `χ^e = 1` that are unramified at every finite place
+  above a prime outside `s`. Core class field theory turns them into Hecke
+  characters that are trivial on an open subgroup of the idele group
+  containing the principal ideles, and such a subgroup has finite index;
+- `unramifiedOutside A s`: the classes in `H¹(G_K, A)` whose restriction to
+  the inertia subgroup of every embedding `ℚ̄ → ℚ̄_p` with `p ∉ s` is zero;
+- `finite_unramifiedOutside`: this group is finite. The kernel `N` of the
+  action is `G_L` for a number field `L`. Restriction to `N` has finite
+  kernel by inflation–restriction, and an unramified class restricts to a
+  homomorphism `G_L → A`, which the characters of `A` turn into characters
+  of the first kind.
+
+The set `s` consists of rational primes, so the condition is imposed only at
+the places of `K` above the primes outside `s`. This file does not mention
+elliptic curves. Two further inputs are not proved: that the classes of
+`Sel_n(W/F)` are unramified outside a finite set, and that the geometric
+`n`-torsion module is finite. The finiteness of `Sel_n(W/F)` is therefore
+still not proved.
 
 No computation of generators or of the torsion subgroup, no rank bound for
 curves without full rational two-torsion, no rank bound in terms of the
