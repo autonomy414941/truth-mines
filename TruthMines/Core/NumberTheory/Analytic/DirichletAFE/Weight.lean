@@ -45,6 +45,7 @@ theorem smoothWeight_eq_mellinInv (χ:DirichletCharacter ℂ q) (s:ℂ) (k:ℕ) 
   unfold smoothWeight verticalIntegral mellinInv weightKernel verticalPoint
   rw [Complex.real_smul]
   push_cast
+  rw [one_div]
   congr 1
   apply integral_congr_ae
   exact Eventually.of_forall fun t=>by rw [smul_eq_mul]; ring
