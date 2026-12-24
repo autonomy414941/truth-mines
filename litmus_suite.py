@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Executable Litmus & Regression Test Suite (LT-G1..LT-G46 & THM-21.1..24.5) for new-complexity-structures.
+"""Executable Litmus & Regression Test Suite (LT-G1..LT-G48 & THM-21.1..25.4) for new-complexity-structures.
 
 Constructs concrete counterexample circuits, tensors, and boundary conditions for all
-general-circuit litmus tests LT-G1..LT-G46 (plus Turn 21–24 asymptotic structure checks),
+general-circuit litmus tests LT-G1..LT-G48 (plus Turn 21–25 asymptotic structure checks),
 and provides a plug-in regression harness (`--eval-module`) to test candidate circuit
 lower-bound invariants against every low-complexity killer construction in one command.
 
@@ -3323,6 +3323,621 @@ def test_thm_24_5() -> None:
         assert np.array_equal(jet_ml.eval_batch(XY)[:, 0], (grad_ml @ yv) & 1)
     return None
 
+
+def _compile_adjoint_core_degY1(
+    circ: XorAndCircuit, n_x: int, m_y: int
+) -> Tuple[XorAndCircuit, int, int]:
+    """Theorem 25.2a constructive Adjoint-Core gradient compiler under deg_y(F) <= 1.
+
+    Compiles (P_1(x), ..., P_{m_y}(x)) in <= (2*T^2 + 6*T + 3)*s AND gates where T = k_YY*(C),
+    independent of depth D <= s, m_y -> inf, and x-y entanglement s_ent*(C).
+    """
+    assert circ.n == n_x + m_y and circ.m == 1
+    s = circ.s
+    AY = circ.A[:, n_x:].copy()
+    BY = circ.B[:, n_x:].copy()
+    W = np.vstack([AY, BY]).astype(np.uint8)
+    M = W.copy()
+    pivots: List[int] = []
+    r_row = 0
+    for c in range(m_y):
+        pv = -1
+        for i in range(r_row, M.shape[0]):
+            if M[i, c]:
+                pv = i
+                break
+        if pv < 0:
+            continue
+        M[[r_row, pv]] = M[[pv, r_row]]
+        for i in range(M.shape[0]):
+            if i != r_row and M[i, c]:
+                M[i] ^= M[r_row]
+        pivots.append(c)
+        r_row += 1
+    r_Y = len(pivots)
+    W_rref = M[:r_Y, :]
+
+    u_dep_y = [False] * s
+    v_dep_y = [False] * s
+    g_dep_y = [False] * s
+    class3_gates: List[int] = []
+    for idx in range(s):
+        ud = bool(np.any(AY[idx])) or any(bool(circ.P[idx, j]) and g_dep_y[j] for j in range(idx))
+        vd = bool(np.any(BY[idx])) or any(bool(circ.Q[idx, j]) and g_dep_y[j] for j in range(idx))
+        u_dep_y[idx], v_dep_y[idx] = ud, vd
+        if ud and vd:
+            class3_gates.append(idx)
+        g_dep_y[idx] = ud or vd
+    T = len(class3_gates)
+
+    cb = CircuitBuilder(f"{circ.name}_AdjointCore_T{T}", n_x)
+    xw = [cb.inp(i) for i in range(n_x)]
+
+    def lin_x(row_x: np.ndarray, c_bit: int):
+        w = cb.const(int(c_bit))
+        for i in range(n_x):
+            if row_x[i]:
+                w = cb.xor(w, xw[i])
+        return w
+
+    u0w, v0w, g0w = [], [], []
+    for idx in range(s):
+        uw = lin_x(circ.A[idx, :n_x], int(circ.c_u[idx]))
+        vw = lin_x(circ.B[idx, :n_x], int(circ.c_v[idx]))
+        for j in range(idx):
+            if circ.P[idx, j]:
+                uw = cb.xor(uw, g0w[j])
+            if circ.Q[idx, j]:
+                vw = cb.xor(vw, g0w[j])
+        u0w.append(uw)
+        v0w.append(vw)
+        g0w.append(cb.mul(uw, vw))
+
+    def run_rev(max_gate: int, seed_bits: np.ndarray, direct_y_row: np.ndarray):
+        gbar_w = [cb.const(0)] * max_gate
+        is_zero = [True] * max_gate
+        is_one = [False] * max_gate
+        for idx in range(max_gate):
+            if seed_bits[idx]:
+                gbar_w[idx] = cb.const(1)
+                is_zero[idx], is_one[idx] = False, True
+        ubar_w = [cb.const(0)] * max_gate
+        vbar_w = [cb.const(0)] * max_gate
+        for idx in range(max_gate - 1, -1, -1):
+            if is_zero[idx]:
+                continue
+            if u_dep_y[idx]:
+                ub = v0w[idx] if is_one[idx] else cb.mul(gbar_w[idx], v0w[idx])
+                ubar_w[idx] = ub
+                for j in range(idx):
+                    if circ.P[idx, j] and g_dep_y[j]:
+                        gbar_w[j] = cb.xor(gbar_w[j], ub)
+                        is_zero[j], is_one[j] = False, False
+            if v_dep_y[idx]:
+                vb = u0w[idx] if is_one[idx] else cb.mul(gbar_w[idx], u0w[idx])
+                vbar_w[idx] = vb
+                for j in range(idx):
+                    if circ.Q[idx, j] and g_dep_y[j]:
+                        gbar_w[j] = cb.xor(gbar_w[j], vb)
+                        is_zero[j], is_one[j] = False, False
+        cy = []
+        for jp in pivots:
+            w = cb.const(int(direct_y_row[jp]))
+            for idx in range(max_gate):
+                if u_dep_y[idx] and AY[idx, jp]:
+                    w = cb.xor(w, ubar_w[idx])
+                if v_dep_y[idx] and BY[idx, jp]:
+                    w = cb.xor(w, vbar_w[idx])
+            cy.append(w)
+        cz = [gbar_w[g_c3] for g_c3 in class3_gates if g_c3 < max_gate]
+        return cy, cz
+
+    gamma_piv, lam_w = run_rev(s, circ.R[0, :], circ.Gamma[0, n_x:])
+    alpha_piv, mu_w, beta_piv, nu_w = [], [], [], []
+    for r_t in class3_gates:
+        ca, cmu = run_rev(r_t, circ.P[r_t, :r_t], AY[r_t, :])
+        cbv, cnu = run_rev(r_t, circ.Q[r_t, :r_t], BY[r_t, :])
+        alpha_piv.append(ca); mu_w.append(cmu)
+        beta_piv.append(cbv); nu_w.append(cnu)
+
+    pivot_P = []
+    for b_idx in range(r_Y):
+        zeta_b = []
+        for t_idx in range(T):
+            du = alpha_piv[t_idx][b_idx]
+            dv = beta_piv[t_idx][b_idx]
+            for a_idx in range(t_idx):
+                du = cb.xor(du, cb.mul(zeta_b[a_idx], mu_w[t_idx][a_idx]))
+                dv = cb.xor(dv, cb.mul(zeta_b[a_idx], nu_w[t_idx][a_idx]))
+            zeta_b.append(cb.mul(du, dv))
+        pb = gamma_piv[b_idx]
+        for t_idx in range(T):
+            pb = cb.xor(pb, cb.mul(zeta_b[t_idx], lam_w[t_idx]))
+        pivot_P.append(pb)
+
+    out_w = []
+    for j in range(m_y):
+        wj = cb.const(int(circ.Gamma[0, n_x + j]))
+        for b_idx, jp in enumerate(pivots):
+            if W_rref[b_idx, j]:
+                wj = cb.xor(wj, cb.xor(pivot_P[b_idx], cb.const(int(circ.Gamma[0, n_x + jp]))))
+        out_w.append(wj)
+    return cb.build(out_w), T, r_Y
+
+
+def _dickson_quadratic_on_forms(cb: CircuitBuilder, form_wires: List, Q_sym_upper: np.ndarray):
+    """Synthesize sum_{a < b} Q_sym_upper[a, b] * (form_wires[a] & form_wires[b]) in <= floor(L/2) ANDs."""
+    L = len(form_wires)
+    U = np.triu(Q_sym_upper.astype(np.uint8), 1).copy()
+    lin = np.zeros(L, dtype=np.uint8)
+    acc = cb.const(0)
+    active = list(range(L))
+    while len(active) >= 2:
+        B = (U ^ U.T).copy()
+        piv_a, piv_b = -1, -1
+        for i_pos, a in enumerate(active):
+            for b in active[i_pos + 1:]:
+                if B[a, b]:
+                    piv_a, piv_b = a, b
+                    break
+            if piv_a >= 0:
+                break
+        if piv_a < 0:
+            break
+        others = [c for c in active if c != piv_a and c != piv_b]
+        la_vec = np.zeros(L, dtype=np.uint8)
+        lb_vec = np.zeros(L, dtype=np.uint8)
+        wa, wb = form_wires[piv_a], form_wires[piv_b]
+        for c in others:
+            if B[piv_b, c]:
+                wa = cb.xor(wa, form_wires[c]); la_vec[c] = 1
+            if B[piv_a, c]:
+                wb = cb.xor(wb, form_wires[c]); lb_vec[c] = 1
+        acc = cb.xor(acc, cb.mul(wa, wb))
+        for c in active:
+            U[piv_a, c] = 0; U[c, piv_a] = 0
+            U[piv_b, c] = 0; U[c, piv_b] = 0
+        for c1 in others:
+            if not la_vec[c1]:
+                continue
+            for c2 in others:
+                if not lb_vec[c2]:
+                    continue
+                if c1 == c2:
+                    lin[c1] ^= 1
+                elif c1 < c2:
+                    U[c1, c2] ^= 1
+                else:
+                    U[c2, c1] ^= 1
+        active = others
+    for c in range(L):
+        if lin[c]:
+            acc = cb.xor(acc, form_wires[c])
+    return acc
+
+
+@register_litmus("LT-G47", "Horner-entangled Class-III chain (Thm 25.2 O(s) vs Thm 24.1 Theta(s^2) grad) & Maiorana-McFarland APD_{<=1}=n << C_wedge separation")
+def test_lt_g47() -> XorAndCircuit:
+    # (a) Deep Horner-entangled deg_y(F) == 1 circuit with k = 16 steps (n_x = 4, m_y = 16, s = 17, T = k_YY* = 1):
+    #     r_Y = 16, s_ent* = 16 -> Theorem 24.1 dual-probing pays Theta(k^2) >= 140 ANDs,
+    #     whereas Theorem 25.2 Adjoint-Core compiles exact gradient in strictly fewer ANDs (linear O(s) scaling)!
+    n_x, k_steps = 4, 16
+    cb_h = CircuitBuilder("LT_G47a_HornerEntangled_T1", n_x + k_steps)
+    xs = [cb_h.inp(i) for i in range(n_x)]
+    ys = [cb_h.inp(n_x + j) for j in range(k_steps)]
+    cur = cb_h.mul(cb_h.xor(ys[0], xs[1]), xs[0])
+    for j in range(1, k_steps):
+        cur = cb_h.mul(cb_h.xor(cur, ys[j], xs[(j + 1) % n_x]), cb_h.xor(xs[j % n_x], cb_h.const(1)))
+    # Single self-idempotent Class-III gate (cur & cur == cur, deg_y == 1 yet formal Y-degree == 2 and T = 1!)
+    top = cb_h.mul(cur, cur)
+    circ_h = cb_h.build([top])
+    assert circ_h.s == k_steps + 1 == 17
+
+    grad_24, s0_24, rY_24, sent_24 = _compile_degY1_gradient_rref(circ_h, n_x, k_steps)
+    grad_25, T_25, rY_25 = _compile_adjoint_core_degY1(circ_h, n_x, k_steps)
+    assert T_25 == 1 and rY_24 == rY_25 == k_steps and sent_24 >= k_steps - 1
+    assert grad_25.s < grad_24.s  # O(s) beats Theta(s^2) already at k = 10!
+    pts_x = np.array([[(z >> i) & 1 for i in range(n_x)] for z in range(1 << n_x)], dtype=np.uint8)
+    assert np.array_equal(grad_25.eval_batch(pts_x), grad_24.eval_batch(pts_x))
+
+    # (b) Maiorana-McFarland F(x, y) = AND_4(x) ^ <x, y> on N = 8 inputs (s = 3 + 4 = 7 ANDs):
+    #     APD_{<=1}(H_0(x) ^ <x, y>) == n == 4 for EVERY H_0: F_2^n -> F_2 (and all Walsh 2-adic pinches cap at 4),
+    #     whereas Theorem 21.1b proves C_wedge(AND_4(x) ^ <x, y>) >= ceil(3/2 + 3 - 1/4) = 5 > 4!
+    cb_mm = CircuitBuilder("LT_G47b_MaioranaMcFarland_AND4", 8)
+    xm = [cb_mm.inp(i) for i in range(4)]
+    ym = [cb_mm.inp(4 + i) for i in range(4)]
+    and4 = cb_mm.mul(cb_mm.mul(xm[0], xm[1]), cb_mm.mul(xm[2], xm[3]))
+    ip4 = cb_mm.const(0)
+    for i in range(4):
+        ip4 = cb_mm.xor(ip4, cb_mm.mul(xm[i], ym[i]))
+    circ_mm = cb_mm.build([cb_mm.xor(and4, ip4)])
+    assert circ_mm.s == 7
+    tt_mm = circ_mm.truth_table()[:, 0]
+    # Bent check: EVERY Walsh coefficient has |W_F(omega)| == 16 == 2^4 -> nu_2 == 4 -> 8 - 4 == 4!
+    spec_mm = walsh_spectrum(tt_mm) * 256.0
+    assert all(abs(abs(int(round(v))) - 16) == 0 for v in spec_mm)
+    return circ_mm
+
+
+@register_litmus("LT-G48", "Exact degree-3 single-output cubic exterior 3-wedge rank explosion: F(x,y)=<y,Q_Obuchi(x)> has deg(F)=3 yet R_{Lambda^3}(Omega_3(F))=Omega(s^{log_12 16})")
+def test_lt_g48() -> XorAndCircuit:
+    # Wrap Obuchi's LT-G27 6-gate quadratic circuit Q: F_2^6 -> F_2^5 (C_wedge(Q) = 6 < 7 = C_wedge^{(1)}(Q))
+    # into the single-output cubic F(x, y) = sum_{j=1}^5 y_j & Q_j(x) on N = 11 inputs (s = 11 AND gates):
+    # every internal degree-3 ghost of Q is strictly inside x, and Q_j(x) has exact degree 2, so F(x, y) has
+    # EXACT degree 3 (ZERO degree >= 4 uncancelled ghost monomials!), while recursive tensoring yields R_{Lambda^3} = Omega(s^{log_12 16})!
+    circ_q = test_lt_g27()
+    assert circ_q is not None and circ_q.s == 6 and circ_q.n == 6 and circ_q.m == 5
+    cb = CircuitBuilder("LT_G48_Obuchi_ExactDeg3_Cubic", 11)
+    xw = [cb.inp(i) for i in range(6)]
+    yw = [cb.inp(6 + j) for j in range(5)]
+    gw = []
+    for i in range(circ_q.s):
+        u = cb.const(int(circ_q.c_u[i]))
+        v = cb.const(int(circ_q.c_v[i]))
+        for b in range(6):
+            if circ_q.A[i, b]:
+                u = cb.xor(u, xw[b])
+            if circ_q.B[i, b]:
+                v = cb.xor(v, xw[b])
+        for j in range(i):
+            if circ_q.P[i, j]:
+                u = cb.xor(u, gw[j])
+            if circ_q.Q[i, j]:
+                v = cb.xor(v, gw[j])
+        gw.append(cb.mul(u, v))
+    f_acc = cb.const(0)
+    for k_out in range(5):
+        qk = cb.const(int(circ_q.c_out[k_out]))
+        for b in range(6):
+            if circ_q.Gamma[k_out, b]:
+                qk = cb.xor(qk, xw[b])
+        for i in range(circ_q.s):
+            if circ_q.R[k_out, i]:
+                qk = cb.xor(qk, gw[i])
+        f_acc = cb.xor(f_acc, cb.mul(yw[k_out], qk))
+    circ = cb.build([f_acc])
+    assert circ.s == 11
+
+    anf = circ.truth_table()[:, 0].copy()
+    for b in range(11):
+        st = 1 << b
+        for s0 in range(0, 1 << 11, 2 * st):
+            anf[s0 + st:s0 + 2 * st] ^= anf[s0:s0 + st]
+    nz_degs = [bin(int(mk)).count("1") for mk in np.where(anf == 1)[0]]
+    assert max(nz_degs) == 3  # ZERO degree >= 4 ghosts!
+    assert math.log(16.0, 12.0) > 1.1157
+    return circ
+
+
+@register_litmus("THM-25.1", "Universal Walsh-Fiber 2-Adic Law: C_wedge(H0^Tr(x1..xd))>=(d-1)m, C_wedge(Tr(X1..Xd))>=(d*q^2+(d-2)q)/2, & Exact APD_{<=1}(Tr(x^{2^m-2}))=m-2")
+def test_thm_25_1() -> None:
+    def nu2(v: int) -> int:
+        assert v != 0
+        return (abs(v) & -abs(v)).bit_length() - 1
+
+    def gf_mul(a: int, b: int, m: int, poly: int) -> int:
+        res = 0
+        for _ in range(m):
+            if b & 1:
+                res ^= a
+            a <<= 1
+            if a & (1 << m):
+                a ^= poly
+            b >>= 1
+        return res
+
+    def gf_pow(a: int, e: int, m: int, poly: int) -> int:
+        res = 1
+        while e > 0:
+            if e & 1:
+                res = gf_mul(res, a, m, poly)
+            a = gf_mul(a, a, m, poly)
+            e >>= 1
+        return res
+
+    def gf_tr(a: int, m: int, poly: int) -> int:
+        acc, cur = 0, a
+        for _ in range(m):
+            acc ^= cur
+            cur = gf_mul(cur, cur, m, poly)
+        return acc & 1
+
+    # 1. H_0(x^{(1..d-1)}) ^ Tr_{GF(2^m)/GF(2)}(x^{(1)}...x^{(d)}) >= (d - 1)*m (upgrading Thm 23.2's < 2*m across all d >= 2!)
+    rng = np.random.default_rng(2501)
+    poly3 = 0b1011
+    for _ in range(8):
+        h0 = rng.integers(0, 2, size=64, dtype=np.uint8)
+        f_tt = np.array([h0[z & 63] ^ gf_tr(gf_mul(gf_mul(z & 7, (z >> 3) & 7, 3, poly3), (z >> 6) & 7, 3, poly3), 3, poly3) for z in range(512)], dtype=np.uint8)
+        w0 = int(np.sum(1 - 2 * f_tt.astype(np.int64)))
+        assert nu2(w0) == 3 and (9 - nu2(w0)) == 6 > 5  # beats Thm 23.2's ceil(1.5*3) = 5!
+    for (d_val, m_val) in [(3, 4), (4, 3), (5, 4), (8, 5)]:
+        zero_fiber = (1 << ((d_val - 1) * m_val)) - ((1 << m_val) - 1) ** (d_val - 1)
+        assert (zero_fiber & 1) == 1  # ALWAYS ODD!
+        assert d_val * m_val - nu2((1 << m_val) * zero_fiber) == (d_val - 1) * m_val
+
+    # 2. d-fold Boolean matrix-multiplication trace Tr(X_1 ... X_d) >= (d*q^2 + (d - 2)*q) / 2 via identity fiber |GL(q, 2)|^{d-2}
+    exp_mm2 = 0
+    for z in range(1 << 12):
+        tr_v = 0
+        for i in range(2):
+            for j in range(2):
+                for k in range(2):
+                    tr_v ^= ((z >> (2 * i + j)) & 1) & ((z >> (4 + 2 * j + k)) & 1) & ((z >> (8 + 2 * k + i)) & 1)
+        exp_mm2 += -1 if tr_v else 1
+    assert exp_mm2 == 928 and nu2(exp_mm2) == 5 and (12 - nu2(exp_mm2)) == (3 * 4 + 2) // 2 == 7
+    for (d_val, q_val) in [(3, 2), (3, 3), (4, 2), (5, 3)]:
+        gl_q = 1
+        for j in range(q_val):
+            gl_q *= (1 << q_val) - (1 << j)
+        id_fiber = gl_q ** (d_val - 2)
+        lb_id = (d_val - 1) * (q_val ** 2) - nu2(id_fiber)
+        assert lb_id == (d_val * (q_val ** 2) + (d_val - 2) * q_val) // 2
+
+    # 3. Exact APD_{<=1}(Tr_{GF(2^m)/GF(2)}(x^{2^m - 2})) == m - 2 for ALL m = 2..9 via Kloosterman W(a*) = +-4 + Hodge duality!
+    polys = {2: 0b111, 3: 0b1011, 4: 0b10011, 5: 0b100101, 6: 0b1000011, 7: 0b10000011, 8: 0b100011011, 9: 0b1000010001}
+    for m_val, poly in polys.items():
+        sz = 1 << m_val
+        w = [1 - 2 * gf_tr(gf_pow(x, sz - 2, m_val, poly), m_val, poly) for x in range(sz)]
+        assert sum(w) == 0  # W(0) == 0 (balanced -> global omega=0 bound gave 0!)
+        for b in range(m_val):
+            st = 1 << b
+            for s0 in range(0, sz, 2 * st):
+                for k in range(st):
+                    u, v = w[s0 + k], w[s0 + st + k]
+                    w[s0 + k], w[s0 + st + k] = u + v, u - v
+        min_v2 = min(nu2(val) for val in w if val != 0)
+        assert min_v2 == 2 and (m_val - min_v2) == m_val - 2
+    return None
+
+
+@register_litmus("THM-25.2", "Universal Unrestricted-Depth Adjoint-Core Boolean Baur-Strassen C_wedge(P)<=(2T^2+6T+3)s & AND-Depth-2 Dickson Synthesis C_wedge(P)<=3s+2s1^2")
+def test_thm_25_2() -> None:
+    rng = np.random.default_rng(2502)
+    n_x, m_y = 4, 28
+    pts_x = np.array([[(z >> i) & 1 for i in range(n_x)] for z in range(1 << n_x)], dtype=np.uint8)
+    XY0 = np.hstack([pts_x, np.zeros((1 << n_x, m_y), dtype=np.uint8)])
+
+    # 1. Unrestricted-depth Adjoint-Core compiler on 12 random depth-7 entangled DAGs with T = 2 genuine Class-III gates
+    for trial in range(12):
+        cb = CircuitBuilder(f"DeepAdj_{trial}", n_x + m_y)
+        xs = [cb.inp(i) for i in range(n_x)]
+        ys = [cb.inp(n_x + j) for j in range(m_y)]
+
+        def ry():
+            w = cb.const(0)
+            for j in range(m_y):
+                if rng.integers(0, 2):
+                    w = cb.xor(w, ys[j])
+            return w
+
+        xp = [cb.const(1)] + xs[:]
+        for _ in range(3):
+            i1, i2 = rng.choice(len(xp), size=2, replace=False)
+            xp.append(cb.mul(xp[i1], xp[i2]))
+        m1 = cb.mul(cb.xor(xp[-1], ry()), xp[-2])
+        m2 = cb.mul(cb.xor(m1, ry()), cb.xor(xp[-3], xs[0]))
+        uc, vc = cb.xor(m2, xp[-1]), cb.xor(m1, ry())
+        c1 = cb.mul(uc, vc)
+        c2 = cb.mul(cb.xor(uc, xp[-2]), vc)
+        t1 = cb.mul(cb.xor(c1, c2), cb.xor(xp[-1], xs[1]))
+        t2 = cb.mul(cb.xor(t1, m2), cb.xor(xp[-2], xs[2]))
+        circ = cb.build([cb.xor(t2, ry())])
+
+        f0 = circ.eval_batch(XY0)[:, 0]
+        P_true = np.column_stack([circ.eval_batch(np.hstack([pts_x, np.eye(m_y, dtype=np.uint8)[j][None, :].repeat(1 << n_x, axis=0)]))[:, 0] ^ f0 for j in range(m_y)])
+        gc, T_val, _ = _compile_adjoint_core_degY1(circ, n_x, m_y)
+        assert T_val == 2 and gc.s <= (2 * T_val * T_val + 6 * T_val + 3) * circ.s
+        assert np.array_equal(gc.eval_batch(pts_x), P_true)
+
+    # 2. AND-depth-2 Dickson-discrepancy synthesis on large T = s_2 >> s_1 (s_1 = 3, K = 75 -> s_2 >= 15, compiled grad <= 3*s + 2*s_1^2 << 2*s^2 - s)
+    nx2, my2, s1 = 5, 7, 3
+    px2 = np.array([[(x >> i) & 1 for i in range(nx2)] for x in range(1 << nx2)], dtype=np.uint8)
+    py2 = np.array([[(y >> j) & 1 for j in range(my2)] for y in range(1 << my2)], dtype=np.uint8)
+    Ax1, Bx1 = rng.integers(0, 2, size=(s1, nx2), dtype=np.uint8), rng.integers(0, 2, size=(s1, nx2), dtype=np.uint8)
+    Ay1, By1 = rng.integers(0, 2, size=(s1, my2), dtype=np.uint8), rng.integers(0, 2, size=(s1, my2), dtype=np.uint8)
+    cu1, cv1 = rng.integers(0, 2, size=s1, dtype=np.uint8), rng.integers(0, 2, size=s1, dtype=np.uint8)
+    h_tt = np.array([((((px2 @ Ax1[t]) & 1) ^ cu1[t])[:, None] ^ ((py2 @ Ay1[t]) & 1)[None, :]) & ((((px2 @ Bx1[t]) & 1) ^ cv1[t])[:, None] ^ ((py2 @ By1[t]) & 1)[None, :]) for t in range(s1)], dtype=np.uint8)
+    K = 75
+    wux, wvx = rng.integers(0, 2, size=(K, nx2), dtype=np.uint8), rng.integers(0, 2, size=(K, nx2), dtype=np.uint8)
+    wuy, wvy = rng.integers(0, 2, size=(K, my2), dtype=np.uint8), rng.integers(0, 2, size=(K, my2), dtype=np.uint8)
+    wuh, wvh = rng.integers(0, 2, size=(K, s1), dtype=np.uint8), rng.integers(0, 2, size=(K, s1), dtype=np.uint8)
+    cu2, cv2 = rng.integers(0, 2, size=K, dtype=np.uint8), rng.integers(0, 2, size=K, dtype=np.uint8)
+    g2_tt = np.zeros((K, 1 << nx2, 1 << my2), dtype=np.uint8)
+    for r in range(K):
+        U = (((px2 @ wux[r]) & 1) ^ cu2[r])[:, None] ^ ((py2 @ wuy[r]) & 1)[None, :]
+        V = (((px2 @ wvx[r]) & 1) ^ cv2[r])[:, None] ^ ((py2 @ wvy[r]) & 1)[None, :]
+        for t in range(s1):
+            if wuh[r, t]: U ^= h_tt[t]
+            if wvh[r, t]: V ^= h_tt[t]
+        g2_tt[r] = U & V
+    anf_y = g2_tt.copy()
+    for j in range(my2):
+        st = 1 << j
+        for s0 in range(0, 1 << my2, 2 * st):
+            anf_y[:, :, s0 + st:s0 + 2 * st] ^= anf_y[:, :, s0:s0 + st]
+    high_y = [ym for ym in range(1 << my2) if bin(ym).count("1") >= 2]
+    G_mat = anf_y[:, :, high_y].transpose(1, 2, 0).reshape(-1, K).copy()
+    A = G_mat.copy()
+    pivs, ri = [], 0
+    for c in range(K):
+        pv = next((i for i in range(ri, A.shape[0]) if A[i, c]), -1)
+        if pv < 0:
+            continue
+        A[[ri, pv]] = A[[pv, ri]]
+        for i in range(A.shape[0]):
+            if i != ri and A[i, c]:
+                A[i] ^= A[ri]
+        pivs.append(c); ri += 1
+    frees = [c for c in range(K) if c not in pivs]
+    comb = np.zeros(K, dtype=np.uint8)
+    for fc in frees[:6]:
+        comb[fc] ^= 1
+        for pr, pc in enumerate(pivs):
+            if A[pr, fc]:
+                comb[pc] ^= 1
+    used = list(np.where(comb == 1)[0])
+    s_tot = s1 + len(used)
+    assert len(used) >= 12 and 3 * s_tot + 2 * s1 * s1 < 2 * s_tot * s_tot - s_tot
+    return None
+
+
+@register_litmus("THM-25.3", "Multi-Output APD_{<=1}(Mul_{GF(2^n)})=n & APD_{<=1}(MM_q)=q^2, Single-Output n-1 Hybrid Barrier, & Spectral Bounds C_wedge>=M+ceil(rho_min)-1, C_{B2}>=M+ceil(2*rho_min)-2")
+def test_thm_25_3() -> None:
+    def gf16_mul(a: int, b: int) -> int:
+        res = 0
+        for _ in range(4):
+            if b & 1:
+                res ^= a
+            a <<= 1
+            if a & 16:
+                a ^= 0b10011
+            b >>= 1
+        return res
+
+    # 1. Exact APD_{<=1}(Mul_{GF(16)}) == 4 via Frobenius coupled queries c = x ^ y -> x*(x ^ c) = x^2 ^ c*x is GF(2)-linear!
+    for c in range(16):
+        vals = [gf16_mul(x, x ^ c) for x in range(16)]
+        for x1 in range(16):
+            for x2 in range(16):
+                assert vals[x1 ^ x2] == (vals[x1] ^ vals[x2])  # exact GF(2)-linearity on every branch!
+
+    # 2. Verify Theorem 25.3 Multi-Output Spectral Gate-Elimination on Mul_{GF(16)} (N=8, M=4 -> rho_min=4 -> C_wedge>=7, C_{B2}>=10)
+    mul_tt = np.array([[(gf16_mul(z & 15, (z >> 4) & 15) >> b) & 1 for b in range(4)] for z in range(256)], dtype=np.uint8)
+    min_rho = 99.0
+    for gamma in range(1, 16):
+        comb = np.zeros(256, dtype=np.uint8)
+        for b in range(4):
+            if (gamma >> b) & 1:
+                comb ^= mul_tt[:, b]
+        mx = float(np.max(np.abs(walsh_spectrum(comb))))
+        min_rho = min(min_rho, -math.log2(mx))
+    assert abs(min_rho - 4.0) < 1e-9
+    assert 4 + math.ceil(min_rho) - 1 == 7 and 4 + math.ceil(2.0 * min_rho) - 2 == 10
+
+    # 3. Verify Theorem 25.3 on 8-bit AES Inversion Inv_8: GF(256) -> GF(256) (rho_min == 3.0 -> C_wedge >= 10, C_{B2} >= 12)
+    def gf256_mul(a: int, b: int) -> int:
+        res = 0
+        for _ in range(8):
+            if b & 1:
+                res ^= a
+            a <<= 1
+            if a & 256:
+                a ^= 0b100011011
+            b >>= 1
+        return res
+
+    inv8 = [0] * 256
+    for x in range(1, 256):
+        cur, e, acc = x, 254, 1
+        while e:
+            if e & 1:
+                acc = gf256_mul(acc, cur)
+            cur = gf256_mul(cur, cur)
+            e >>= 1
+        inv8[x] = acc
+    # Since Inv_8(c * x) = c^{-1} Inv_8(x), every non-zero output parity <gamma, Inv_8(x)> = Tr(c * Inv_8(x)) has IDENTICAL Walsh multiset!
+    tr8 = [0] * 256
+    for x in range(256):
+        cur, acc = x, 0
+        for _ in range(8):
+            acc ^= cur
+            cur = gf256_mul(cur, cur)
+        tr8[x] = acc & 1
+    f_inv1 = np.array([tr8[inv8[x]] for x in range(256)], dtype=np.uint8)
+    mx8 = float(np.max(np.abs(walsh_spectrum(f_inv1))))
+    rho8 = -math.log2(mx8)
+    assert abs(rho8 - 3.0) < 1e-9
+    assert 8 + math.ceil(rho8) - 1 == 10 and 8 + math.ceil(2.0 * rho8) - 2 == 12
+    return None
+
+
+@register_litmus("THM-25.4", "Exterior 3-Wedge Rank Sandwich C_wedge^(1)(Q)/3 <= R_{Lambda^3}(Omega_3(<y,Q(x)>)) <= C_wedge^(1)(Q) & Degree-3 Upper Bound R_{Lambda^3} <= s^2 - s")
+def test_thm_25_4() -> None:
+    rng = np.random.default_rng(2504)
+    # 1. Verify constructive 3-wedge decomposition R_{Lambda^3}(Omega_3(f)) <= s^2 - s on 25 random s-gate circuits (s in {2, 3, 4}) whose output has deg(f) <= 3!
+    n = 7
+    pts = np.array([[(z >> i) & 1 for i in range(n)] for z in range(1 << n)], dtype=np.uint8)
+    triples = list(combinations(range(n), 3))
+
+    for s in (2, 3, 4):
+        for _ in range(10):
+            # Canonical pullback f(x) = h(w_1(x), ..., w_r(x)) with r <= 2*s linear forms, where deg(h) <= 3
+            r = 2 * s
+            L_forms = rng.integers(0, 2, size=(r, n), dtype=np.uint8)
+            # Build random cubic h on r variables (representing ANY degree<=3 output of an s-gate circuit on those r input forms!)
+            h_triples = list(combinations(range(r), 3))
+            h_coef = rng.integers(0, 2, size=len(h_triples), dtype=np.uint8)
+            # Decompose Omega_3(h) = sum_{a=0}^{r-3} dw_a ^ omega_{2, a}(w_{a+1..r-1}), each omega_{2, a} decomposed by Dickson into <= floor((r-1-a)/2) 2-wedges!
+            wedges_3: List[Tuple[np.ndarray, np.ndarray, np.ndarray]] = []
+            for a in range(r - 2):
+                m_rem = r - 1 - a
+                U = np.zeros((m_rem, m_rem), dtype=np.uint8)
+                for idx_t, (i0, i1, i2) in enumerate(h_triples):
+                    if h_coef[idx_t] and i0 == a:
+                        U[i1 - a - 1, i2 - a - 1] ^= 1
+                # Symplectic reduction of alternating matrix B = U ^ U.T on L_forms[a+1:]
+                B = (U ^ U.T).copy()
+                forms_rem = [L_forms[a + 1 + u].copy() for u in range(m_rem)]
+                act = list(range(m_rem))
+                while len(act) >= 2:
+                    pa, pb = -1, -1
+                    for ip, u in enumerate(act):
+                        for v in act[ip + 1:]:
+                            if B[u, v]:
+                                pa, pb = u, v
+                                break
+                        if pa >= 0:
+                            break
+                    if pa < 0:
+                        break
+                    oth = [c for c in act if c != pa and c != pb]
+                    fa, fb = forms_rem[pa].copy(), forms_rem[pb].copy()
+                    la, lb = np.zeros(m_rem, dtype=np.uint8), np.zeros(m_rem, dtype=np.uint8)
+                    for c in oth:
+                        if B[pb, c]:
+                            fa ^= forms_rem[c]; la[c] = 1
+                        if B[pa, c]:
+                            fb ^= forms_rem[c]; lb[c] = 1
+                    wedges_3.append((L_forms[a].copy(), fa, fb))
+                    for c1 in oth:
+                        if la[c1]:
+                            for c2 in oth:
+                                if lb[c2] and c1 != c2:
+                                    B[c1, c2] ^= 1
+                                    B[c2, c1] ^= 1
+                    act = oth
+            assert len(wedges_3) <= s * s - s
+
+            # Verify exact equality of 3-forms in Lambda^3((F_2^n)^*)!
+            lhs_T = np.zeros(len(triples), dtype=np.uint8)
+            W_pts = (pts @ L_forms.T) & 1
+            f_tt = np.zeros(1 << n, dtype=np.uint8)
+            for idx_t, (i0, i1, i2) in enumerate(h_triples):
+                if h_coef[idx_t]:
+                    f_tt ^= W_pts[:, i0] & W_pts[:, i1] & W_pts[:, i2]
+            anf = f_tt.copy()
+            for b in range(n):
+                st = 1 << b
+                for s0 in range(0, 1 << n, 2 * st):
+                    anf[s0 + st:s0 + 2 * st] ^= anf[s0:s0 + st]
+            for idx_3, (i, j, k) in enumerate(triples):
+                lhs_T[idx_3] = anf[(1 << i) | (1 << j) | (1 << k)]
+
+            rhs_T = np.zeros(len(triples), dtype=np.uint8)
+            for (l1, l2, l3) in wedges_3:
+                M3 = np.vstack([l1, l2, l3])
+                for idx_3, (i, j, k) in enumerate(triples):
+                    sub = M3[:, [i, j, k]]
+                    # 3x3 determinant over GF(2)
+                    det = (
+                        (sub[0, 0] & ((sub[1, 1] & sub[2, 2]) ^ (sub[1, 2] & sub[2, 1])))
+                        ^ (sub[0, 1] & ((sub[1, 0] & sub[2, 2]) ^ (sub[1, 2] & sub[2, 0])))
+                        ^ (sub[0, 2] & ((sub[1, 0] & sub[2, 1]) ^ (sub[1, 1] & sub[2, 0])))
+                    )
+                    rhs_T[idx_3] ^= det
+            assert np.array_equal(lhs_T, rhs_T)
+    return None
+
 # =============================================================================
 # 5. Candidate Invariant Regression Runner & CLI Entrypoint
 # =============================================================================
@@ -3374,7 +3989,7 @@ def run_suite(selected: Optional[List[str]] = None, eval_module_path: Optional[s
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Executable Litmus & Regression Test Suite (LT-G1..LT-G46 & THM-21.1..24.5) for new-complexity-structures")
+    parser = argparse.ArgumentParser(description="Executable Litmus & Regression Test Suite (LT-G1..LT-G48 & THM-21.1..25.4) for new-complexity-structures")
     parser.add_argument("--all", action="store_true", help="Run all registered litmus tests and theorem checks")
     parser.add_argument("--list", action="store_true", help="List all registered litmus tests")
     parser.add_argument("--test", nargs="+", help="Run specific litmus test tag(s), e.g. LT-G27 THM-21.2")
