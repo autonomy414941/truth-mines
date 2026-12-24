@@ -101,23 +101,14 @@ theorem twistedCentralizer_eq_fixedCentralizer_of_commuting_norm
     rw [hu, (hc u hy).eq]
     group
 
-private theorem twistedCentralizer_of_period (F : MulAut G) (m : ℕ) (hF : F ^ m = 1)
-    (x : fixedGroup (F ^ m)) :
-    twistedCentralizer F m x = fixedGroup (MulAut.conj (x : G) * F) := by
-  ext z
-  change ((F ^ m) z = z ∧ _) ↔ _
-  simp only [hF, MulAut.one_apply, true_and]
-  rfl
-
 private theorem twistedCentralizerRelatedEquiv (F : MulAut G) (m : ℕ) (hF : F ^ m = 1)
     {x y : fixedGroup (F ^ m)} (h : TwistedRelated F m x y) :
     Nonempty (twistedCentralizer F m x ≃* twistedCentralizer F m y) := by
   obtain ⟨a, ha⟩ := h
   let e := MulAut.conj ((a : G)⁻¹)
   have hiff (z : G) : z ∈ twistedCentralizer F m x ↔ e z ∈ twistedCentralizer F m y := by
-    rw [twistedCentralizer_of_period F m hF, twistedCentralizer_of_period F m hF]
-    change (x : G) * F z * (x : G)⁻¹ = z ↔ (y : G) * F (e z) * (y : G)⁻¹ = e z
-    rw [mul_inv_eq_iff_eq_mul, mul_inv_eq_iff_eq_mul]
+    rw [mem_twistedCentralizer_iff_of_period F m hF,
+      mem_twistedCentralizer_iff_of_period F m hF]
     have hk₁ : (y : G) * F (e z) = (a : G)⁻¹ * ((x : G) * F z) * F (a : G) := by
       rw [← ha]
       dsimp [e]
@@ -134,14 +125,6 @@ private theorem twistedCentralizerRelatedEquiv (F : MulAut G) (m : ℕ) (hF : F 
     rw [Subgroup.mem_map_equiv, hiff, MulEquiv.apply_symm_apply]
   exact ⟨(e.subgroupMap _).trans (MulEquiv.subgroupCongr hmap)⟩
 
-private theorem norm_isConj_of_related (F : MulAut G) (d : ℕ)
-    {x y : fixedGroup (F ^ d)} (hxy : TwistedRelated F d x y) :
-    IsConj (twistedNorm F d (x : G)) (twistedNorm F d (y : G)) := by
-  obtain ⟨a, ha⟩ := hxy
-  apply isConj_iff.mpr
-  refine ⟨(a : G)⁻¹, ?_⟩
-  have hap : (F ^ d) (a : G) = a := a.property
-  rw [← ha, orderedNorm_twisted_conjugate, hap, inv_inv]
 
 private def fixedCentralizerBaseEquiv (F : MulAut G) (i : H →* G)
     (hi : Function.Injective i) (hfix : ∀ z : G, F z = z ↔ ∃ a : H, i a = z) (a : H) :
