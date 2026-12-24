@@ -53,7 +53,7 @@ private theorem radial_interval {U : Set E} (oU : IsOpen U) (zU : (0:E) ∈ U)
 /-- A smooth symmetric bilinear metric in normal coordinates has constant
 radial pairing, provided the actual metric-compatible symmetric connection
 symbol vanishes on the radial direction twice. This is independent of the
-signature of the metric and is used below on the intrinsic chart metric. -/
+signature of the metric and is used for the intrinsic chart metric. -/
 theorem radial_pairing_star {B : E → Form} {Γ : E → Symbol} {U : Set E}
     (oU : IsOpen U) (b0 : (0:E) ∈ U) (star : StarConvex ℝ 0 U)
     (sm : ContDiffOn ℝ ∞ B U)
@@ -146,19 +146,5 @@ theorem radial_pairing_star {B : E → Form} {Γ : E → Symbol} {U : Set E}
     (show (1:ℝ) ∈ Ioo lo hi from ⟨by linarith,hhi⟩)
     (show (0:ℝ) ∈ Ioo lo hi from ⟨hlo,by linarith⟩)
   simpa [sub_eq_zero] using eq
-
-
-/-- The radial pairing on a normal coordinate ball is the star-domain theorem. -/
-theorem radial_pairing {B : E → Form} {Γ : E → Symbol} {r : ℝ} (hr : 0 < r)
-    (sm : ContDiffOn ℝ ∞ B (ball 0 r))
-    (symB : ∀ y ∈ ball 0 r, ∀ u w : E, B y u w = B y w u)
-    (symΓ : ∀ y ∈ ball 0 r, ∀ u w : E, Γ y u w = Γ y w u)
-    (Γ0 : Γ 0 = 0)
-    (rad : ∀ y ∈ ball 0 r, Γ y y y = 0)
-    (rate : ∀ y ∈ ball 0 r, ∀ s u w : E,
-      fderiv ℝ B y s u w = B y (Γ y u s) w + B y (Γ y w s) u) :
-    ∀ v ∈ ball 0 r, ∀ w : E, B v v w = B 0 v w :=
-  radial_pairing_star isOpen_ball (Metric.mem_ball_self hr)
-    ((convex_ball (0:E) r).starConvex (Metric.mem_ball_self hr)) sm symB symΓ Γ0 rad rate
 
 end TruthMines.Core.Geometry.Lorentzian.GeodesicExponential.GaussMetricAlgebra

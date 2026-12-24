@@ -80,6 +80,7 @@ structure NormalChartAt (G : LorentzianMetric I₀ M) (p : M) where
     ∃ γ : ℝ → M, IsGeodesicOn connection γ (Ioo a b) ∧
       γ 0 = p ∧ (curveVelocity (I := I₀) γ 0 : E) = v ∧ γ 1 = exp v ∧
       ∀ t ∈ Icc (0:ℝ) 1, γ t = exp (t • v)
+
 /-- The intrinsic Gauss identity is a theorem of every such genuine normal
 chart, obtained from its affine geodesics and compatible torsion-free
 connection on the open star-shaped domain. -/
