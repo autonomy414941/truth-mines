@@ -38,6 +38,11 @@ Mathlib's `BoundingSieve` and `SelbergLinearForms` with:
 - `sum_tail_inv_mul_sqrt_le`: generalized telescoping tail bound `∑_{n=D+1}^M (n √n)⁻¹ ≤ 2 / √D`
   (with `sum_Icc_two_inv_mul_sqrt_le` derived directly from the `D = 1` case), reused by
   `MaynardTaoSieve.lean`.
+- `prod_primeFactors_one_add_eq_sum_filter_squarefree`: general squarefree Euler-product expansion
+  (via Mathlib's `Nat.sum_divisors_filter_squarefree`), used by
+  `prod_primeFactors_one_add_div_eq_sum_filter_squarefree` and `MaynardTaoSieve.lean`.
+- `siftedSum_le_mainSum_add_weighted`: weighted Selberg $\Lambda^2$ upper bound, from which
+  `siftedSum_le_div_selbergSum_add` is derived directly (and reused by `SelbergSieve.lean`).
 - `sum_inv_primeFactors_subset_le`: exposed public bound reused directly by `SelbergSieve.lean`.
 
 ### General Selberg Sieve (`SelbergSieve.lean`)
@@ -54,11 +59,12 @@ Mathlib's `BoundingSieve` and `SelbergLinearForms` with:
   with `w 1 = 1` and `w d = 0` for `z < d`, and iff characterization of the optimal weights
   `selbergWeight s z` **on divisors `d ∣ P` with `d ≤ z`** (changing a weight at a nondivisor
   below `z` preserves optimality).
-- Reuses Mathlib's `Nat.card_pair_lcm_eq`, `Nat.disjoint_primeFactors`,
-  `Nat.gcd_mul_gcd_eq_iff_dvd_mul_of_coprime`, and `ArithmeticFunction.moebius_sq_eq_one_of_squarefree`.
-- `siftedSum_le_mainSum_add_weighted`, `siftedSum_le_div_selbergSum_add_three_pow_omega`,
-  `siftedSum_le_div_selbergSum_add_of_rem_le`: general Selberg upper bounds with `3 ^ ω(d)`
-  remainder weighting.
+- Reuses Mathlib's `Nat.card_pair_lcm_eq`, `Nat.finMulAntidiag_eq_piFinset_divisors_filter`,
+  `Nat.disjoint_primeFactors`, `Nat.gcd_mul_gcd_eq_iff_dvd_mul_of_coprime`, and
+  `ArithmeticFunction.moebius_sq_eq_one_of_squarefree`.
+- `siftedSum_le_div_selbergSum_add_three_pow_omega`, `siftedSum_le_div_selbergSum_add_of_rem_le`:
+  general Selberg upper bounds with `3 ^ ω(d)` remainder weighting (reusing
+  `SelbergLinearForms.siftedSum_le_div_selbergSum_add` and Mathlib's `Nat.card_pair_lcm_eq`).
 - `log_pow_div_factorial_le_sum_pi_inv_prod`, `linearFormSolutionCount_le_of_lt`,
   `linearFormSolutionCount_eq_of_not_dvd`, `linearFormsPrimeCount_le_of_cutoff`: unconditional
   Halberstam–Richert Theorem 5.7-type Selberg upper bound for simultaneous prime values of `k ≥ 1`
@@ -110,7 +116,10 @@ Mathlib's `BoundingSieve` and `SelbergLinearForms` with:
   `UniqueFactorizationMonoid.radical`, `UniqueFactorizationMonoid.squarefree_radical`,
   `Nat.totient_eq_div_primeFactors_mul`, `ArithmeticFunction.cardDistinctFactors_prod`,
   `ArithmeticFunction.moebius_sq_eq_one_of_squarefree`, `Nat.card_pair_lcm_eq`,
-  `Nat.card_finMulAntidiag_of_squarefree`, `Nat.chineseRemainderOfFinset`,
+  `Nat.finMulAntidiag_eq_piFinset_divisors_filter`, `Nat.card_finMulAntidiag_of_squarefree`,
+  `Nat.sum_divisors_filter_squarefree`, `Finset.offDiag`, `Measure.restrict_pi_pi`,
+  `integral_fintype_prod_eq_pow`, `integral_fintype_prod_eq_prod`,
+  `Nat.chineseRemainderOfFinset`,
   `Finset.prod_dvd_of_coprime`, `Nat.Ioc_filter_modEq_card`,
   `SelbergLinearForms.sum_tail_inv_mul_sqrt_le`, and `SelbergSieve.card_primeFactors_eq_omega`): `g2`,
   `totient_eq_prod_primeFactors_of_squarefree`, `sum_divisors_g2_eq_totient`,

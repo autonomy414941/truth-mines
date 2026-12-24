@@ -11,6 +11,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 import Mathlib.MeasureTheory.Function.LocallyIntegrable
 import Mathlib.Topology.Compactness.Compact
+import Mathlib.MeasureTheory.Integral.Pi
 
 /-!
 # Maynard–Tao Variational Functional and Asymptotic Lower Bound
@@ -691,20 +692,6 @@ lemma continuous_insertNth_left {k : ℕ} (i : Fin (k + 1)) (t : Fin k → ℝ) 
         funext fun s ↦ by simp [Fin.insertNth_apply_succAbove]
       rw [h]; exact continuous_const) l
 
-private abbrev insertNthEquiv {k : ℕ} (i : Fin (k + 1)) :
-    (ℝ × (Fin k → ℝ)) ≃ᵐ (Fin (k + 1) → ℝ) :=
-  (MeasurableEquiv.piFinSuccAbove (fun _ : Fin (k + 1) ↦ ℝ) i).symm
-
-private lemma insertNthEquiv_apply {k : ℕ} (i : Fin (k + 1)) (s : ℝ) (t : Fin k → ℝ) :
-    insertNthEquiv i (s, t) = i.insertNth s t := by
-  show (Fin.insertNthEquiv (fun _ : Fin (k + 1) ↦ ℝ) i) (s, t) = i.insertNth s t
-  rfl
-
-private lemma volume_preserving_insertNth {k : ℕ} (i : Fin (k + 1)) :
-    MeasurePreserving (insertNthEquiv i) (volume.prod volume) volume :=
-  (MeasureTheory.volume_preserving_piFinSuccAbove (fun _ : Fin (k + 1) ↦ ℝ) i).symm
-
-
 theorem continuousOn_marginalFiberIntegral {k : ℕ} {F : (Fin (k + 1) → ℝ) → ℝ}
     (hF : ContinuousOn F (standardSimplex (k + 1))) (i : Fin (k + 1)) :
     ContinuousOn (marginalFiberIntegral 1 i F) (standardSimplex k) := by
@@ -874,107 +861,69 @@ theorem continuousOn_marginalFiberIntegral {k : ℕ} {F : (Fin (k + 1) → ℝ) 
 private lemma integral_setPi_Icc_prod {n : ℕ} {T : ℝ} {f : ℝ → ℝ} :
     ∫ u in Set.univ.pi (fun _ : Fin n ↦ Set.Icc (0 : ℝ) T), ∏ i, f (u i) =
       (∫ s in Set.Icc (0 : ℝ) T, f s) ^ n := by
-  induction n with
-  | zero =>
-    simp [Measure.real]
-  | succ m ih =>
-    have hmp := volume_preserving_insertNth (k := m) 0
-    let Qm : Set (Fin m → ℝ) := Set.univ.pi fun _ ↦ Set.Icc (0 : ℝ) T
-    let Qs : Set (Fin (m + 1) → ℝ) := Set.univ.pi fun _ ↦ Set.Icc (0 : ℝ) T
-    have hQ : ∀ s u, (0 : Fin (m + 1)).insertNth (α := fun _ ↦ ℝ) s u ∈ Qs ↔ s ∈ Set.Icc 0 T ∧ u ∈ Qm :=
-      fun s u ↦ by
-        simp only [Qs, Qm, Set.mem_univ_pi]
-        exact ⟨fun h ↦ ⟨by simpa using h 0, fun j ↦ by simpa using h j.succ⟩,
-          fun ⟨hs, hu⟩ l ↦ Fin.cases (by simpa using hs) (fun j ↦ by simpa using hu j) l⟩
-    have hind : (fun p : ℝ × (Fin m → ℝ) ↦ Qs.indicator (fun x ↦ ∏ i, f (x i))
-          (insertNthEquiv 0 p)) =
-        fun p ↦ (Set.Icc (0 : ℝ) T).indicator f p.1 *
-          Qm.indicator (fun u ↦ ∏ j, f (u j)) p.2 := funext fun ⟨s, u⟩ ↦ by
-      have hmem : insertNthEquiv (0 : Fin (m + 1)) (s, u) ∈ Qs ↔ s ∈ Set.Icc 0 T ∧ u ∈ Qm := hQ s u
-      by_cases hs : s ∈ Set.Icc 0 T <;> by_cases hu : u ∈ Qm
-      · rw [Set.indicator_of_mem (hmem.mpr ⟨hs, hu⟩), Set.indicator_of_mem hs,
-          Set.indicator_of_mem hu, Fin.prod_univ_succ]
-        simp [insertNthEquiv]
-      · rw [Set.indicator_of_notMem (mt hmem.mp (by tauto)), Set.indicator_of_notMem hu, mul_zero]
-      · rw [Set.indicator_of_notMem (mt hmem.mp (by tauto)), Set.indicator_of_notMem hs, zero_mul]
-      · rw [Set.indicator_of_notMem (mt hmem.mp (by tauto)), Set.indicator_of_notMem hs, zero_mul]
-    rw [← MeasureTheory.integral_indicator (MeasurableSet.univ_pi fun _ ↦ measurableSet_Icc),
-      ← hmp.integral_comp' (g := Qs.indicator fun x ↦ ∏ i, f (x i)),
-      hind, MeasureTheory.integral_prod_mul,
-      MeasureTheory.integral_indicator measurableSet_Icc,
-      MeasureTheory.integral_indicator (MeasurableSet.univ_pi fun _ ↦ measurableSet_Icc),
-      ih, pow_succ']
+  rw [show (volume : Measure (Fin n → ℝ)) = Measure.pi (fun _ : Fin n ↦ volume) from rfl,
+    Measure.restrict_pi_pi,
+    MeasureTheory.integral_fintype_prod_eq_pow (μ := volume.restrict (Set.Icc (0 : ℝ) T)),
+    Fintype.card_fin]
 
 private lemma integral_setPi_Icc_coord_mul_prod {n : ℕ} {T : ℝ} {f h : ℝ → ℝ} (j : Fin n) :
     ∫ u in Set.univ.pi (fun _ : Fin n ↦ Set.Icc (0 : ℝ) T), h (u j) * ∏ i, f (u i) =
       (∫ s in Set.Icc (0 : ℝ) T, h s * f s) * (∫ s in Set.Icc (0 : ℝ) T, f s) ^ (n - 1) := by
-  cases n with
-  | zero => exact j.elim0
-  | succ m =>
-    have hmp := volume_preserving_insertNth j
-    let Qm : Set (Fin m → ℝ) := Set.univ.pi fun _ ↦ Set.Icc (0 : ℝ) T
-    let Qs : Set (Fin (m + 1) → ℝ) := Set.univ.pi fun _ ↦ Set.Icc (0 : ℝ) T
-    have hQ : ∀ s u, j.insertNth s u ∈ Qs ↔ s ∈ Set.Icc 0 T ∧ u ∈ Qm := fun s u ↦ by
-      simp only [Qs, Qm, Set.mem_univ_pi]
-      exact ⟨fun h ↦ ⟨by simpa using h j, fun l ↦ by simpa using h (j.succAbove l)⟩,
-        fun ⟨hs, hu⟩ l ↦ j.succAboveCases (by simpa using hs) (fun r ↦ by simpa using hu r) l⟩
-    have hind : (fun p : ℝ × (Fin m → ℝ) ↦
-          Qs.indicator (fun x ↦ h (x j) * ∏ i, f (x i)) (insertNthEquiv j p)) =
-        fun p ↦ (Set.Icc (0 : ℝ) T).indicator (fun s ↦ h s * f s) p.1 *
-          Qm.indicator (fun u ↦ ∏ r, f (u r)) p.2 := funext fun ⟨s, u⟩ ↦ by
-      have happ : insertNthEquiv j (s, u) = j.insertNth s u := insertNthEquiv_apply j s u
-      rw [happ]
-      by_cases hs : s ∈ Set.Icc 0 T <;> by_cases hu : u ∈ Qm
-      · rw [Set.indicator_of_mem ((hQ s u).mpr ⟨hs, hu⟩), Set.indicator_of_mem hs,
-          Set.indicator_of_mem hu, Fin.prod_univ_succAbove _ j]
-        simp only [Fin.insertNth_apply_same, Fin.insertNth_apply_succAbove]; ring
-      · rw [Set.indicator_of_notMem (mt (hQ s u).mp (by tauto)), Set.indicator_of_notMem hu, mul_zero]
-      · rw [Set.indicator_of_notMem (mt (hQ s u).mp (by tauto)), Set.indicator_of_notMem hs, zero_mul]
-      · rw [Set.indicator_of_notMem (mt (hQ s u).mp (by tauto)), Set.indicator_of_notMem hs, zero_mul]
-    rw [← MeasureTheory.integral_indicator (MeasurableSet.univ_pi fun _ ↦ measurableSet_Icc),
-      ← hmp.integral_comp' (g := Qs.indicator fun x ↦ h (x j) * ∏ i, f (x i)),
-      hind, MeasureTheory.integral_prod_mul,
-      MeasureTheory.integral_indicator measurableSet_Icc,
-      MeasureTheory.integral_indicator (MeasurableSet.univ_pi fun _ ↦ measurableSet_Icc),
-      integral_setPi_Icc_prod]
-    simp
+  let g : Fin n → ℝ → ℝ := fun i s ↦ if i = j then h s * f s else f s
+  have hpt : ∀ u : Fin n → ℝ, h (u j) * ∏ i, f (u i) = ∏ i, g i (u i) := fun u ↦ by
+    rw [← Finset.mul_prod_erase Finset.univ (fun i ↦ f (u i)) (Finset.mem_univ j),
+      ← Finset.mul_prod_erase Finset.univ (fun i ↦ g i (u i)) (Finset.mem_univ j)]
+    simp only [g, ite_true, mul_assoc]
+    congr 1; congr 1
+    exact Finset.prod_congr rfl fun i hi ↦ by
+      rw [ite_eq_right (Finset.ne_of_mem_erase hi)]
+  simp_rw [hpt]
+  rw [show (volume : Measure (Fin n → ℝ)) = Measure.pi (fun _ : Fin n ↦ volume) from rfl,
+    Measure.restrict_pi_pi,
+    MeasureTheory.integral_fintype_prod_eq_prod
+      (μ := fun _ : Fin n ↦ volume.restrict (Set.Icc (0 : ℝ) T)),
+    ← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ j)]
+  have hprod_rest : ∏ i ∈ Finset.univ.erase j, ∫ s in Set.Icc (0 : ℝ) T, g i s =
+      (∫ s in Set.Icc (0 : ℝ) T, f s) ^ (n - 1) := by
+    rw [Finset.prod_congr rfl (g := fun _ ↦ ∫ s in Set.Icc (0 : ℝ) T, f s) fun i hi ↦ by
+      simp only [g, ite_eq_right (Finset.ne_of_mem_erase hi)], Finset.prod_const,
+      Finset.card_erase_of_mem (Finset.mem_univ j), Finset.card_fin]
+  simp only [g, ite_true, hprod_rest]
 
 private lemma integral_setPi_Icc_two_coords_mul_prod {n : ℕ} {T : ℝ} {f h : ℝ → ℝ}
     {j l : Fin n} (hjl : j ≠ l) :
     ∫ u in Set.univ.pi (fun _ : Fin n ↦ Set.Icc (0 : ℝ) T), h (u j) * h (u l) * ∏ i, f (u i) =
       (∫ s in Set.Icc (0 : ℝ) T, h s * f s) ^ 2 * (∫ s in Set.Icc (0 : ℝ) T, f s) ^ (n - 2) := by
-  cases n with
-  | zero => exact j.elim0
-  | succ m =>
-    obtain ⟨r, rfl⟩ := Fin.exists_succAbove_eq hjl.symm
-    have hmp := volume_preserving_insertNth j
-    let Qm : Set (Fin m → ℝ) := Set.univ.pi fun _ ↦ Set.Icc (0 : ℝ) T
-    let Qs : Set (Fin (m + 1) → ℝ) := Set.univ.pi fun _ ↦ Set.Icc (0 : ℝ) T
-    have hQ : ∀ s u, j.insertNth s u ∈ Qs ↔ s ∈ Set.Icc 0 T ∧ u ∈ Qm := fun s u ↦ by
-      simp only [Qs, Qm, Set.mem_univ_pi]
-      exact ⟨fun h ↦ ⟨by simpa using h j, fun t ↦ by simpa using h (j.succAbove t)⟩,
-        fun ⟨hs, hu⟩ t ↦ j.succAboveCases (by simpa using hs) (fun t' ↦ by simpa using hu t') t⟩
-    have hind : (fun p : ℝ × (Fin m → ℝ) ↦
-          Qs.indicator (fun x ↦ h (x j) * h (x (j.succAbove r)) * ∏ i, f (x i))
-            (insertNthEquiv j p)) =
-        fun p ↦ (Set.Icc (0 : ℝ) T).indicator (fun s ↦ h s * f s) p.1 *
-          Qm.indicator (fun u ↦ h (u r) * ∏ t, f (u t)) p.2 := funext fun ⟨s, u⟩ ↦ by
-      have happ : insertNthEquiv j (s, u) = j.insertNth s u := insertNthEquiv_apply j s u
-      rw [happ]
-      by_cases hs : s ∈ Set.Icc 0 T <;> by_cases hu : u ∈ Qm
-      · rw [Set.indicator_of_mem ((hQ s u).mpr ⟨hs, hu⟩), Set.indicator_of_mem hs,
-          Set.indicator_of_mem hu, Fin.prod_univ_succAbove _ j]
-        simp only [Fin.insertNth_apply_same, Fin.insertNth_apply_succAbove]; ring
-      · rw [Set.indicator_of_notMem (mt (hQ s u).mp (by tauto)), Set.indicator_of_notMem hu, mul_zero]
-      · rw [Set.indicator_of_notMem (mt (hQ s u).mp (by tauto)), Set.indicator_of_notMem hs, zero_mul]
-      · rw [Set.indicator_of_notMem (mt (hQ s u).mp (by tauto)), Set.indicator_of_notMem hs, zero_mul]
-    rw [← MeasureTheory.integral_indicator (MeasurableSet.univ_pi fun _ ↦ measurableSet_Icc),
-      ← hmp.integral_comp' (g := Qs.indicator fun x ↦ h (x j) * h (x (j.succAbove r)) * ∏ i, f (x i)),
-      hind, MeasureTheory.integral_prod_mul,
-      MeasureTheory.integral_indicator measurableSet_Icc,
-      MeasureTheory.integral_indicator (MeasurableSet.univ_pi fun _ ↦ measurableSet_Icc),
-      integral_setPi_Icc_coord_mul_prod r]
-    rw [show m + 1 - 2 = m - 1 by omega]; ring
+  let g : Fin n → ℝ → ℝ := fun i s ↦ if i = j ∨ i = l then h s * f s else f s
+  have hl_mem : l ∈ Finset.univ.erase j := Finset.mem_erase.mpr ⟨hjl.symm, Finset.mem_univ l⟩
+  have hpt : ∀ u : Fin n → ℝ, h (u j) * h (u l) * ∏ i, f (u i) = ∏ i, g i (u i) := fun u ↦ by
+    rw [← Finset.mul_prod_erase Finset.univ (fun i ↦ f (u i)) (Finset.mem_univ j),
+      ← Finset.mul_prod_erase (Finset.univ.erase j) (fun i ↦ f (u i)) hl_mem,
+      ← Finset.mul_prod_erase Finset.univ (fun i ↦ g i (u i)) (Finset.mem_univ j),
+      ← Finset.mul_prod_erase (Finset.univ.erase j) (fun i ↦ g i (u i)) hl_mem]
+    have hrest : ∏ i ∈ (Finset.univ.erase j).erase l, g i (u i) =
+        ∏ i ∈ (Finset.univ.erase j).erase l, f (u i) :=
+      Finset.prod_congr rfl fun i hi ↦ by
+        have hil := Finset.ne_of_mem_erase hi
+        have hij := Finset.ne_of_mem_erase (Finset.mem_of_mem_erase hi)
+        simp [g, hij, hil]
+    simp only [g, true_or, or_true, ite_true, hrest]; ring
+  simp_rw [hpt]
+  rw [show (volume : Measure (Fin n → ℝ)) = Measure.pi (fun _ : Fin n ↦ volume) from rfl,
+    Measure.restrict_pi_pi,
+    MeasureTheory.integral_fintype_prod_eq_prod
+      (μ := fun _ : Fin n ↦ volume.restrict (Set.Icc (0 : ℝ) T)),
+    ← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ j),
+    ← Finset.mul_prod_erase (Finset.univ.erase j) _ hl_mem]
+  have hprod_rest : ∏ i ∈ (Finset.univ.erase j).erase l, ∫ s in Set.Icc (0 : ℝ) T, g i s =
+      (∫ s in Set.Icc (0 : ℝ) T, f s) ^ (n - 2) := by
+    rw [Finset.prod_congr rfl (g := fun _ ↦ ∫ s in Set.Icc (0 : ℝ) T, f s) fun i hi ↦ by
+      have hil := Finset.ne_of_mem_erase hi
+      have hij := Finset.ne_of_mem_erase (Finset.mem_of_mem_erase hi)
+      simp [g, hij, hil], Finset.prod_const,
+      Finset.card_erase_of_mem hl_mem, Finset.card_erase_of_mem (Finset.mem_univ j),
+      Finset.card_fin, Nat.sub_sub]
+  simp only [g, true_or, or_true, ite_true, hprod_rest]; ring
 
 private lemma chebyshev_cube_lower_bound {m : ℕ} {T : ℝ} {g : ℝ → ℝ}
     (hg : Continuous g)
@@ -1863,9 +1812,6 @@ theorem standardMaynardConstant_gt_log_sub_two_log_log_sub_two {k : ℕ} (hk : 1
   exact hgt.trans_le (le_csSup (bddAbove_standardMaynardSet k)
     ⟨F, isAdmissibleSimplexTest_of_continuousOn hcont hpos, rfl⟩)
 
-/-- For every real threshold `B`, there exist a dimension `k + 1` and a continuous
-coordinate-symmetric test function on `standardSimplex (k + 1)` with strictly positive `L²` energy
-whose Rayleigh quotient exceeds `B`. -/
 private lemma tendsto_log_sub_two_log_log_sub_two_atTop :
     Tendsto (fun k : ℕ ↦ Real.log ((k + 1 : ℕ) : ℝ) -
       2 * Real.log (Real.log ((k + 1 : ℕ) : ℝ)) - 2) atTop atTop := by
@@ -1882,6 +1828,9 @@ private lemma tendsto_log_sub_two_log_log_sub_two_atTop :
   exact hlog.comp (Real.tendsto_log_atTop.comp
     (tendsto_natCast_atTop_atTop.comp (tendsto_add_atTop_nat 1)))
 
+/-- For every real threshold `B`, there exist a dimension `k + 1` and a continuous
+coordinate-symmetric test function on `standardSimplex (k + 1)` with strictly positive `L²` energy
+whose Rayleigh quotient exceeds `B`. -/
 theorem exists_continuousOn_standardSimplex_ratio_gt_bound (B : ℝ) :
     ∃ (k : ℕ) (F : (Fin (k + 1) → ℝ) → ℝ),
       IsCoordSymmetric F ∧

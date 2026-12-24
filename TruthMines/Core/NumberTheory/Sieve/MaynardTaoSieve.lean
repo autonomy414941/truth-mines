@@ -438,34 +438,19 @@ lemma totient_eq_prod_primeFactors_of_squarefree {n : ℕ} (hn : Squarefree n) :
   exact Finset.prod_congr rfl fun p hp ↦ by
     rw [Nat.cast_sub (Nat.prime_of_mem_primeFactors hp).one_le, Nat.cast_one]
 
+private lemma prod_primeFactors_one_add_eq_sum_divisors {n : ℕ} (hn : Squarefree n) (g : ℕ → ℝ) :
+    ∏ p ∈ n.primeFactors, (1 + g p) = ∑ r ∈ n.divisors, ∏ p ∈ r.primeFactors, g p := by
+  rw [prod_primeFactors_one_add_eq_sum_filter_squarefree g hn.ne_zero,
+    Nat.divisors_filter_squarefree_of_squarefree hn]
+
 /-- For every odd squarefree `n`, `∑_{r ∣ n} g₂(r) = φ(n)`. -/
 theorem sum_divisors_g2_eq_totient {n : ℕ} (hn : Squarefree n) (_hodd : Odd n) :
     ∑ r ∈ n.divisors, g2 r = (Nat.totient n : ℝ) := by
   have h1 : ∏ p ∈ n.primeFactors, (1 + ((p : ℝ) - 2)) = (Nat.totient n : ℝ) := by
     rw [totient_eq_prod_primeFactors_of_squarefree hn]
     exact Finset.prod_congr rfl fun _ _ ↦ by ring
-  rw [← h1, Finset.prod_one_add]
-  have hsub_eq : ∑ t ∈ n.primeFactors.powerset, ∏ p ∈ t, ((p : ℝ) - 2) =
-      ∑ r ∈ n.divisors, g2 r := by
-    refine Finset.sum_bij (fun t _ ↦ ∏ p ∈ t, p) (fun t ht ↦ ?_)
-      (fun t₁ ht₁ t₂ ht₂ heq ↦ ?_) (fun r hr ↦ ?_) (fun t ht ↦ ?_)
-    · rw [Finset.mem_powerset] at ht
-      exact Nat.mem_divisors.mpr
-        ⟨(Finset.prod_dvd_prod_of_subset _ _ id ht).trans
-          (Nat.prod_primeFactors_of_squarefree hn).dvd, hn.ne_zero⟩
-    · rw [Finset.mem_powerset] at ht₁ ht₂
-      have hpf1 := Nat.primeFactors_prod fun p hp ↦ Nat.prime_of_mem_primeFactors (ht₁ hp)
-      have hpf2 := Nat.primeFactors_prod fun p hp ↦ Nat.prime_of_mem_primeFactors (ht₂ hp)
-      rw [← hpf1, ← hpf2, heq]
-    · have hrd := Nat.dvd_of_mem_divisors hr
-      have hrsq := hn.squarefree_of_dvd hrd
-      refine ⟨r.primeFactors, Finset.mem_powerset.mpr fun p hp ↦ ?_,
-        Nat.prod_primeFactors_of_squarefree hrsq⟩
-      exact Nat.mem_primeFactors.mpr
-        ⟨Nat.prime_of_mem_primeFactors hp, (Nat.dvd_of_mem_primeFactors hp).trans hrd, hn.ne_zero⟩
-    · rw [Finset.mem_powerset] at ht
-      rw [g2, Nat.primeFactors_prod fun p hp ↦ Nat.prime_of_mem_primeFactors (ht hp)]
-  exact hsub_eq.symm
+  rw [← h1, prod_primeFactors_one_add_eq_sum_divisors hn]
+  rfl
 
 lemma gt_of_prime_dvd_coprime_primorial {D n p : ℕ} (hcop : n.Coprime (primorial D))
     (hp : p.Prime) (hpn : p ∣ n) : D < p := by
@@ -743,6 +728,15 @@ lemma g2_mul_self_div_totient_sq_le_one {r : ℕ} (hr : Squarefree r) (hodd : Od
       have := Nat.dvd_of_mem_primeFactors hp; omega
     have := hp_p.two_le; omega
 
+private lemma self_div_totient_sq_le_inv_g2 {r : ℕ} (hr : Squarefree r) (hodd : Odd r) :
+    (r : ℝ) / (Nat.totient r : ℝ) ^ 2 ≤ (g2 r)⁻¹ := by
+  have hg : 0 < g2 r := g2_pos_of_odd hodd
+  have h1 := g2_mul_self_div_totient_sq_le_one hr hodd
+  calc (r : ℝ) / (Nat.totient r : ℝ) ^ 2
+      = (g2 r)⁻¹ * (g2 r * (r : ℝ) / (Nat.totient r : ℝ) ^ 2) := by field_simp [hg.ne']
+    _ ≤ (g2 r)⁻¹ * 1 := mul_le_mul_of_nonneg_left h1 (inv_nonneg.mpr hg.le)
+    _ = (g2 r)⁻¹ := mul_one _
+
 lemma sum_sqfree_inv_g2_le_two_mul {D M : ℕ} (hD : 6 ≤ D) :
     ∑ r ∈ (Finset.Icc 1 M).filter (fun r ↦ Squarefree r ∧ r.Coprime (primorial D)), (g2 r)⁻¹ ≤
       2 * ∑ r ∈ (Finset.Icc 1 M).filter (fun r ↦ Squarefree r ∧ r.Coprime (primorial D)),
@@ -765,24 +759,8 @@ lemma sum_sqfree_inv_g2_le_two_mul {D M : ℕ} (hD : 6 ≤ D) :
         have hp3 : (3 : ℝ) ≤ (p : ℝ) := by
           have := (Nat.prime_of_mem_primeFactors hp).two_le; exact_mod_cast (by omega : 3 ≤ p)
         field_simp [(show (p : ℝ) - 2 ≠ 0 by linarith)]; ring
-      rw [h1, Finset.prod_one_add]
-      refine Finset.sum_bij (fun t _ ↦ ∏ p ∈ t, p) (fun t ht ↦ ?_)
-        (fun t₁ ht₁ t₂ ht₂ heq ↦ ?_) (fun u hu ↦ ?_) (fun t ht ↦ ?_)
-      · rw [Finset.mem_powerset] at ht
-        exact Nat.mem_divisors.mpr
-          ⟨(Finset.prod_dvd_prod_of_subset _ _ id ht).trans
-            (Nat.prod_primeFactors_of_squarefree hsq).dvd, hsq.ne_zero⟩
-      · rw [Finset.mem_powerset] at ht₁ ht₂
-        rw [← Nat.primeFactors_prod fun p hp ↦ Nat.prime_of_mem_primeFactors (ht₁ hp),
-          ← Nat.primeFactors_prod fun p hp ↦ Nat.prime_of_mem_primeFactors (ht₂ hp), heq]
-      · have hud := Nat.dvd_of_mem_divisors hu
-        refine ⟨u.primeFactors, Finset.mem_powerset.mpr fun p hp ↦
-          Nat.mem_primeFactors.mpr ⟨Nat.prime_of_mem_primeFactors hp,
-            (Nat.dvd_of_mem_primeFactors hp).trans hud, hsq.ne_zero⟩,
-          Nat.prod_primeFactors_of_squarefree (hsq.squarefree_of_dvd hud)⟩
-      · rw [Finset.mem_powerset] at ht
-        rw [g2, Nat.primeFactors_prod fun p hp ↦ Nat.prime_of_mem_primeFactors (ht hp),
-          Finset.prod_inv_distrib]
+      rw [h1, prod_primeFactors_one_add_eq_sum_divisors hsq]
+      exact Finset.sum_congr rfl fun u _ ↦ by rw [g2, Finset.prod_inv_distrib]
     rw [← hprod]; field_simp [hg_pos.ne', hphi_pos.ne']
   calc ∑ r ∈ S, (g2 r)⁻¹
       = ∑ r ∈ S, ∑ u ∈ S, if u ∣ r then (Nat.totient r : ℝ)⁻¹ * (g2 u)⁻¹ else 0 := by
@@ -852,98 +830,11 @@ lemma sum_sqfree_self_div_totient_sq_le_two_mul {D M : ℕ} (hD : 6 ≤ D) :
     ∑ r ∈ (Finset.Icc 1 M).filter (fun r ↦ Squarefree r ∧ r.Coprime (primorial D)),
       (r : ℝ) / (Nat.totient r : ℝ) ^ 2 ≤
       2 * ∑ r ∈ (Finset.Icc 1 M).filter (fun r ↦ Squarefree r ∧ r.Coprime (primorial D)),
-        (Nat.totient r : ℝ)⁻¹ := by
-  let S := (Finset.Icc 1 M).filter (fun r ↦ Squarefree r ∧ r.Coprime (primorial D))
-  have hdecomp : ∀ r ∈ S, (r : ℝ) / (Nat.totient r : ℝ) ^ 2 =
-      (Nat.totient r : ℝ)⁻¹ * ∑ u ∈ r.divisors, (Nat.totient u : ℝ)⁻¹ := fun r hr ↦ by
-    rcases Finset.mem_filter.mp hr with ⟨hrM, hsq, _⟩
-    have hr_pos : 0 < r := (Finset.mem_Icc.mp hrM).1
-    have hphi_pos : (0 : ℝ) < (Nat.totient r : ℝ) := by exact_mod_cast Nat.totient_pos.mpr hr_pos
-    have hprod : (r : ℝ) / (Nat.totient r : ℝ) = ∑ u ∈ r.divisors, (Nat.totient u : ℝ)⁻¹ := by
-      have h1 : (r : ℝ) / (Nat.totient r : ℝ) = ∏ p ∈ r.primeFactors, (1 + ((p : ℝ) - 1)⁻¹) := by
-        have hr_eq : (r : ℝ) = ∏ p ∈ r.primeFactors, (p : ℝ) := by
-          rw [← Nat.cast_prod]
-          exact congrArg (Nat.cast : ℕ → ℝ) (Nat.prod_primeFactors_of_squarefree hsq).symm
-        rw [hr_eq, totient_eq_prod_primeFactors_of_squarefree hsq, ← Finset.prod_div_distrib]
-        refine Finset.prod_congr rfl fun p hp ↦ ?_
-        have hp2 : (2 : ℝ) ≤ (p : ℝ) := by exact_mod_cast (Nat.prime_of_mem_primeFactors hp).two_le
-        field_simp [(show (p : ℝ) - 1 ≠ 0 by linarith)]; ring
-      rw [h1, Finset.prod_one_add]
-      refine Finset.sum_bij (fun t _ ↦ ∏ p ∈ t, p) (fun t ht ↦ ?_)
-        (fun t₁ ht₁ t₂ ht₂ heq ↦ ?_) (fun u hu ↦ ?_) (fun t ht ↦ ?_)
-      · rw [Finset.mem_powerset] at ht
-        exact Nat.mem_divisors.mpr
-          ⟨(Finset.prod_dvd_prod_of_subset _ _ id ht).trans
-            (Nat.prod_primeFactors_of_squarefree hsq).dvd, hsq.ne_zero⟩
-      · rw [Finset.mem_powerset] at ht₁ ht₂
-        rw [← Nat.primeFactors_prod fun p hp ↦ Nat.prime_of_mem_primeFactors (ht₁ hp),
-          ← Nat.primeFactors_prod fun p hp ↦ Nat.prime_of_mem_primeFactors (ht₂ hp), heq]
-      · have hud := Nat.dvd_of_mem_divisors hu
-        refine ⟨u.primeFactors, Finset.mem_powerset.mpr fun p hp ↦
-          Nat.mem_primeFactors.mpr ⟨Nat.prime_of_mem_primeFactors hp,
-            (Nat.dvd_of_mem_primeFactors hp).trans hud, hsq.ne_zero⟩,
-          Nat.prod_primeFactors_of_squarefree (hsq.squarefree_of_dvd hud)⟩
-      · rw [Finset.mem_powerset] at ht
-        have htsq : Squarefree (∏ p ∈ t, p) :=
-          hsq.squarefree_of_dvd ((Finset.prod_dvd_prod_of_subset _ _ id ht).trans
-            (Nat.prod_primeFactors_of_squarefree hsq).dvd)
-        rw [totient_eq_prod_primeFactors_of_squarefree htsq,
-          Nat.primeFactors_prod fun p hp ↦ Nat.prime_of_mem_primeFactors (ht hp),
-          Finset.prod_inv_distrib]
-
-    rw [← hprod]; field_simp [hphi_pos.ne']
-  calc ∑ r ∈ S, (r : ℝ) / (Nat.totient r : ℝ) ^ 2
-      = ∑ r ∈ S, ∑ u ∈ S, if u ∣ r then (Nat.totient r : ℝ)⁻¹ * (Nat.totient u : ℝ)⁻¹ else 0 := by
-        refine Finset.sum_congr rfl fun r hr ↦ ?_
-        rw [hdecomp r hr, Finset.mul_sum, ← Finset.sum_filter]
-        refine Finset.sum_bij (fun u _ ↦ u) (fun u hu ↦ ?_) (fun _ _ _ _ h ↦ h)
-          (fun u hu ↦ ?_) (fun _ _ ↦ rfl)
-        · rcases Finset.mem_filter.mp hr with ⟨hrM, hsq, hcop⟩
-          have hur := Nat.dvd_of_mem_divisors hu
-          have hpos := Nat.pos_of_dvd_of_pos hur (Finset.mem_Icc.mp hrM).1
-          exact Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr
-            ⟨Finset.mem_Icc.mpr ⟨hpos, (Nat.le_of_dvd (Finset.mem_Icc.mp hrM).1 hur).trans
-              (Finset.mem_Icc.mp hrM).2⟩, hsq.squarefree_of_dvd hur, hcop.coprime_dvd_left hur⟩, hur⟩
-        · exact ⟨u, Nat.mem_divisors.mpr ⟨(Finset.mem_filter.mp hu).2,
-            (Finset.mem_filter.mp hr).2.1.ne_zero⟩, rfl⟩
-    _ = ∑ u ∈ S, (Nat.totient u : ℝ)⁻¹ ^ 2 *
-          ∑ v ∈ S, if u * v ∈ S then (Nat.totient v : ℝ)⁻¹ else 0 := by
-        rw [Finset.sum_comm]
-        refine Finset.sum_congr rfl fun u hu ↦ ?_
-        rcases Finset.mem_filter.mp hu with ⟨huM, _, _⟩
-        rw [Finset.mul_sum]
-        simp_rw [mul_ite, mul_zero]
-        rw [← Finset.sum_filter (p := fun x ↦ u ∣ x), ← Finset.sum_filter (p := fun v ↦ u * v ∈ S)]
-        refine Finset.sum_bij (fun r _ ↦ r / u) (fun r hr ↦ ?_) (fun r₁ hr₁ r₂ hr₂ heq ↦ ?_)
-          (fun v hv ↦ ?_) (fun r hr ↦ ?_)
-        · rcases Finset.mem_filter.mp hr with ⟨hrS, hur⟩
-          rcases Finset.mem_filter.mp hrS with ⟨hrM, hrsq, hrcop⟩
-          have hvd : r / u ∣ r := Nat.div_dvd_of_dvd hur
-          have hv_pos := Nat.pos_of_dvd_of_pos hvd (Finset.mem_Icc.mp hrM).1
-          have hvS : r / u ∈ S := Finset.mem_filter.mpr
-            ⟨Finset.mem_Icc.mpr ⟨hv_pos, (Nat.le_of_dvd (Finset.mem_Icc.mp hrM).1 hvd).trans
-              (Finset.mem_Icc.mp hrM).2⟩, hrsq.squarefree_of_dvd hvd, hrcop.coprime_dvd_left hvd⟩
-          exact Finset.mem_filter.mpr ⟨hvS, by rwa [Nat.mul_div_cancel' hur]⟩
-        · rw [← Nat.mul_div_cancel' (Finset.mem_filter.mp hr₁).2,
-            ← Nat.mul_div_cancel' (Finset.mem_filter.mp hr₂).2, heq]
-        · rcases Finset.mem_filter.mp hv with ⟨_, huvS⟩
-          exact ⟨u * v, Finset.mem_filter.mpr ⟨huvS, dvd_mul_right u v⟩,
-            Nat.mul_div_cancel_left v (Finset.mem_Icc.mp huM).1⟩
-        · rcases Finset.mem_filter.mp hr with ⟨hrS, hur⟩
-          have hmul_sq : Squarefree (u * (r / u)) := by
-            rw [Nat.mul_div_cancel' hur]; exact (Finset.mem_filter.mp hrS).2.1
-          have hcop_uv := (Nat.squarefree_mul_iff.mp hmul_sq).1
-          have hphi : (Nat.totient r : ℝ) = (Nat.totient u : ℝ) * (Nat.totient (r / u) : ℝ) := by
-            conv_lhs => rw [← Nat.mul_div_cancel' hur]
-            exact_mod_cast Nat.totient_mul hcop_uv
-          rw [hphi, mul_inv]; ring
-    _ ≤ (∑ u ∈ S, (Nat.totient u : ℝ)⁻¹ ^ 2) * ∑ v ∈ S, (Nat.totient v : ℝ)⁻¹ := by
-        rw [Finset.sum_mul]
-        refine Finset.sum_le_sum fun u _ ↦ mul_le_mul_of_nonneg_left
-          (Finset.sum_le_sum fun v _ ↦ by split_ifs with h <;> [exact le_rfl; exact by positivity]) (by positivity)
-    _ ≤ 2 * ∑ v ∈ S, (Nat.totient v : ℝ)⁻¹ :=
-        mul_le_mul_of_nonneg_right (sum_sqfree_inv_totient_sq_le_two hD)
-          (Finset.sum_nonneg fun _ _ ↦ by positivity)
+        (Nat.totient r : ℝ)⁻¹ :=
+  (Finset.sum_le_sum fun _ hr ↦ by
+    rcases (Finset.mem_filter.mp hr).2 with ⟨hsq, hcop⟩
+    exact self_div_totient_sq_le_inv_g2 hsq (odd_of_coprime_primorial (by omega) hcop)).trans
+    (sum_sqfree_inv_g2_le_two_mul hD)
 
 private lemma card_ap_Ioc_sub_le (N q a : ℕ) (hq : 0 < q) :
     |(((Finset.Ioc N (2 * N)).filter (fun n ↦ n % q = a % q)).card : ℝ) - (N : ℝ) / (q : ℝ)| ≤ 1 := by
@@ -1090,10 +981,6 @@ private lemma primeCountingResidueClass_sub_eq_card_Ioc (N q a : ℕ) :
 @[expose] def HasLevelOfDistribution (θ : ℝ) : Prop :=
   ∀ A : ℝ, 0 < A → ∃ C : ℝ, 0 < C ∧ ∀ N : ℕ, 2 ≤ N →
     ∑ q ∈ Finset.Icc 1 ⌊(N : ℝ) ^ θ⌋₊, primeAPMaxErr N q ≤ C * (N : ℝ) / (Real.log (N : ℝ)) ^ A
-
-/-- Off-diagonal index pairs `{(i, j) : Fin k × Fin k | i ≠ j}`. -/
-private def offDiagPairs (k : ℕ) : Finset (Fin k × Fin k) :=
-  Finset.univ.filter fun e : Fin k × Fin k ↦ e.1 ≠ e.2
 
 /-- First Maynard–Tao main term (with pairwise coprimality enforced across coordinates). -/
 @[expose] def maynardS1Main (k : ℕ) (R : ℝ) (W N : ℕ) (lam : (Fin k → ℕ) → ℝ) : ℝ :=
@@ -1280,7 +1167,7 @@ lemma add_one_pow_sub_one_le {x : ℝ} {m : ℕ} (hx : 0 ≤ x) (hmx : (m : ℝ)
 private lemma sum_dvd_moebius_prod_eq_coprime {k : ℕ} {R : ℝ} {W : ℕ}
     {d₁ d₂ : Fin k → ℕ} (hd₁ : d₁ ∈ maynardSupportFinset k R W)
     (hd₂ : d₂ ∈ maynardSupportFinset k R W) :
-    let P := offDiagPairs k
+    let P := (Finset.univ : Finset (Fin k)).offDiag
     let Aset := (Fintype.piFinset fun _ : P ↦ Finset.Icc 1 ⌊R⌋₊).filter fun a ↦
       Squarefree (∏ e : P, a e) ∧ (∏ e : P, a e).Coprime W
     (if (∀ i j : Fin k, i ≠ j → (d₁ i).Coprime (d₂ j)) then (1 : ℝ) else 0) =
@@ -1295,10 +1182,10 @@ private lemma sum_dvd_moebius_prod_eq_coprime {k : ℕ} {R : ℝ} {W : ℕ}
     simp_rw [hfac]
     by_cases h : ∀ i j : Fin k, i ≠ j → (d₁ i).Coprime (d₂ j)
     · rw [ite_eq_left h]
-      exact (Finset.prod_eq_one fun e _ ↦ ite_eq_left (h e.val.1 e.val.2 (Finset.mem_filter.mp (show e.1 ∈ offDiagPairs k from e.2)).2)).symm
+      exact (Finset.prod_eq_one fun e _ ↦ ite_eq_left (h e.val.1 e.val.2 (Finset.mem_offDiag.mp e.2).2.2)).symm
     · rw [ite_eq_right h]
       push Not at h; rcases h with ⟨i, j, hij, hnc⟩
-      have he : (i, j) ∈ P := Finset.mem_filter.mpr ⟨Finset.mem_univ _, hij⟩
+      have he : (i, j) ∈ P := Finset.mem_offDiag.mpr ⟨Finset.mem_univ _, Finset.mem_univ _, hij⟩
       exact (Finset.prod_eq_zero (Finset.mem_univ ⟨(i, j), he⟩) (ite_eq_right hnc)).symm
   rw [hprod, Finset.prod_univ_sum]
   let box := Fintype.piFinset fun e : P ↦ (Nat.gcd (d₁ e.val.1) (d₂ e.val.2)).divisors
@@ -1402,7 +1289,7 @@ theorem abs_maynardS1Main_sub_diag_le {k D₀ : ℕ} {R : ℝ} (hD : 6 ≤ D₀)
       (N : ℝ) / (W : ℝ) * M ^ 2 * Sφ ^ k * (2 * ((k * k : ℕ) : ℝ) * (2 / Real.sqrt (D₀ : ℝ))) := by
   intro W Sφ
   let S := maynardSupportFinset k R W
-  let P := offDiagPairs k
+  let P := (Finset.univ : Finset (Fin k)).offDiag
   let Aset := (Fintype.piFinset fun _ : P ↦ Finset.Icc 1 ⌊R⌋₊).filter fun a ↦
     Squarefree (∏ e : P, a e) ∧ (∏ e : P, a e).Coprime W
   let A1 : (P → ℕ) → Fin k → ℕ := fun a l ↦ ∏ e ∈ Finset.univ.filter (fun e : P ↦ e.val.1 = l), a e
@@ -1676,7 +1563,7 @@ theorem abs_maynardS1Main_sub_diag_le {k D₀ : ℕ} {R : ℝ} (hD : 6 ≤ D₀)
       refine ⟨fun i ↦ Nat.coprime_prod_right_iff.mpr fun e he ↦ ?_,
               fun i ↦ Nat.coprime_prod_right_iff.mpr fun e he ↦ ?_⟩
       · have h1 : e.val.1 = i := (Finset.mem_filter.mp he).2
-        have hne : i ≠ e.val.2 := h1 ▸ (Finset.mem_filter.mp e.property).2
+        have hne : i ≠ e.val.2 := h1 ▸ (Finset.mem_offDiag.mp e.property).2.2
         have hc : (Nat.lcm (u i) (A2 a i)).Coprime (Nat.lcm (u e.val.2) (A2 a e.val.2)) :=
           coprime_coords_of_mem_maynardSupport hu2 hne
         have hdvd : a e ∣ A2 a e.val.2 :=
@@ -1685,7 +1572,7 @@ theorem abs_maynardS1Main_sub_diag_le {k D₀ : ℕ} {R : ℝ} (hD : 6 ≤ D₀)
         exact hc.coprime_dvd_left (Nat.dvd_lcm_left _ _)
           |>.coprime_dvd_right (hdvd.trans (Nat.dvd_lcm_right _ _))
       · have h2 : e.val.2 = i := (Finset.mem_filter.mp he).2
-        have hne : i ≠ e.val.1 := h2 ▸ (Finset.mem_filter.mp e.property).2.symm
+        have hne : i ≠ e.val.1 := h2 ▸ (Finset.mem_offDiag.mp e.property).2.2.symm
         have hc : (Nat.lcm (u i) (A1 a i)).Coprime (Nat.lcm (u e.val.1) (A1 a e.val.1)) :=
           coprime_coords_of_mem_maynardSupport hu1 hne
         have hdvd : a e ∣ A1 a e.val.1 :=
@@ -1811,11 +1698,9 @@ theorem abs_maynardS1Main_sub_diag_le {k D₀ : ℕ} {R : ℝ} (hD : 6 ≤ D₀)
               linarith [sum_sqfree_gt_one_inv_totient_sq_le (M := ⌊R⌋₊) hD]
       have hcardP : Fintype.card P ≤ k * k := by
         rw [Fintype.card_coe]
-        change (offDiagPairs k).card ≤ k * k
-        unfold offDiagPairs
-        calc (Finset.univ.filter fun e : Fin k × Fin k ↦ e.1 ≠ e.2).card
-            ≤ (Finset.univ : Finset (Fin k × Fin k)).card := Finset.card_filter_le _ _
-          _ = k * k := by simp [Fintype.card_prod]
+        change ((Finset.univ : Finset (Fin k)).offDiag).card ≤ k * k
+        rw [Finset.offDiag_card, Finset.card_fin]
+        exact Nat.sub_le _ _
       have hsqrt_nn : (0 : ℝ) ≤ 2 / Real.sqrt (D₀ : ℝ) := div_nonneg (by norm_num) (Real.sqrt_nonneg _)
       have hprod_nn : ∀ a : P → ℕ, 0 ≤ ∏ e : P, (Nat.totient (a e) : ℝ)⁻¹ ^ 2 :=
         fun a ↦ Finset.prod_nonneg fun _ _ ↦ sq_nonneg _
@@ -1916,32 +1801,16 @@ private lemma sum_divisors_moebius_mul_self_div_totient {r t : ℕ} (ht : Square
     have hrhs : ∏ p ∈ q.primeFactors, (1 - (p : ℝ) / ((p : ℝ) - 1)) =
         ∏ p ∈ q.primeFactors, (1 + (-(p : ℝ) / ((p : ℝ) - 1))) :=
       Finset.prod_congr rfl fun _ _ ↦ by ring
-    rw [hrhs, Finset.prod_one_add]
-    refine (Finset.sum_bij (fun t _ ↦ ∏ p ∈ t, p) (fun t ht ↦ ?_)
-      (fun t₁ ht₁ t₂ ht₂ heq ↦ ?_) (fun c hc ↦ ?_) (fun t ht ↦ ?_)).symm
-    · rw [Finset.mem_powerset] at ht
-      exact Nat.mem_divisors.mpr
-        ⟨(Finset.prod_dvd_prod_of_subset _ _ id ht).trans
-          (Nat.prod_primeFactors_of_squarefree hqsq).dvd, hq0⟩
-    · rw [Finset.mem_powerset] at ht₁ ht₂
-      rw [← Nat.primeFactors_prod fun p hp ↦ Nat.prime_of_mem_primeFactors (ht₁ hp),
-        ← Nat.primeFactors_prod fun p hp ↦ Nat.prime_of_mem_primeFactors (ht₂ hp), heq]
-    · have hcd := Nat.dvd_of_mem_divisors hc
-      refine ⟨c.primeFactors, Finset.mem_powerset.mpr fun p hp ↦
-        Nat.mem_primeFactors.mpr ⟨Nat.prime_of_mem_primeFactors hp,
-          (Nat.dvd_of_mem_primeFactors hp).trans hcd, hq0⟩,
-        Nat.prod_primeFactors_of_squarefree (hqsq.squarefree_of_dvd hcd)⟩
-    · rw [Finset.mem_powerset] at ht
-      have htsq : Squarefree (∏ p ∈ t, p) :=
-        hqsq.squarefree_of_dvd ((Finset.prod_dvd_prod_of_subset _ _ id ht).trans
-          (Nat.prod_primeFactors_of_squarefree hqsq).dvd)
-      have hpf := Nat.primeFactors_prod fun p hp ↦ Nat.prime_of_mem_primeFactors (ht hp)
-      rw [moebius_apply_of_squarefree_pf htsq, hpf,
-        totient_eq_prod_primeFactors_of_squarefree htsq, hpf]
-      push_cast
-      rw [show (∏ p ∈ t, (p : ℝ)) = ∏ p ∈ t, (p : ℝ) from rfl,
-        ← Finset.prod_const, ← Finset.prod_mul_distrib, ← Finset.prod_div_distrib]
-      refine Finset.prod_congr rfl fun p _ ↦ by ring
+    rw [hrhs, prod_primeFactors_one_add_eq_sum_divisors hqsq]
+    refine Finset.sum_congr rfl fun c hc ↦ ?_
+    have hcsq : Squarefree c := hqsq.squarefree_of_dvd (Nat.dvd_of_mem_divisors hc)
+    have hc_eq : (c : ℝ) = ∏ p ∈ c.primeFactors, (p : ℝ) := by
+      rw [← Nat.cast_prod]
+      exact congrArg (Nat.cast : ℕ → ℝ) (Nat.prod_primeFactors_of_squarefree hcsq).symm
+    rw [moebius_apply_of_squarefree_pf hcsq, totient_eq_prod_primeFactors_of_squarefree hcsq, hc_eq]
+    push_cast
+    rw [← Finset.prod_const, ← Finset.prod_mul_distrib, ← Finset.prod_div_distrib]
+    exact Finset.prod_congr rfl fun _ _ ↦ by ring
   rw [hprod, moebius_apply_of_squarefree_pf hqsq, totient_eq_prod_primeFactors_of_squarefree hqsq]
   push_cast
   rw [← Finset.prod_const, ← Finset.prod_div_distrib]
@@ -3931,24 +3800,6 @@ theorem abs_maynardS2m_sub_main_of_levelOfDistribution {k D₀ : ℕ} {h : Fin k
           (by positivity)
 
 
-private lemma self_div_totient_sq_le_inv_g2 {r : ℕ} (hr : Squarefree r) (hodd : Odd r) :
-    (r : ℝ) / (Nat.totient r : ℝ) ^ 2 ≤ (g2 r)⁻¹ := by
-  have hr_eq : (r : ℝ) = ∏ p ∈ r.primeFactors, (p : ℝ) := by
-    rw [← Nat.cast_prod]
-    exact congrArg (Nat.cast : ℕ → ℝ) (Nat.prod_primeFactors_of_squarefree hr).symm
-  rw [hr_eq, totient_eq_prod_primeFactors_of_squarefree hr, g2,
-    ← Finset.prod_pow, ← Finset.prod_div_distrib, ← Finset.prod_inv_distrib]
-  refine Finset.prod_le_prod₀ (fun _ _ ↦ by positivity) fun p hp ↦ ?_
-  have hp_prime := Nat.prime_of_mem_primeFactors hp
-  have hp_odd : Odd p := hodd.of_dvd_nat (Nat.dvd_of_mem_primeFactors hp)
-  have hp3 : (3 : ℝ) ≤ (p : ℝ) := by
-    exact_mod_cast (by
-      have := hp_prime.two_le
-      have : p ≠ 2 := by intro h2; subst h2; exact (by decide : ¬Odd 2) hp_odd
-      omega : 3 ≤ p)
-  rw [div_le_iff₀ (pow_pos (by linarith : (0 : ℝ) < (p : ℝ) - 1) 2), inv_mul_eq_div, le_div_iff₀ (by linarith)]
-  nlinarith
-
 /-- Explicit off-diagonal error bound for the diagonal approximation of `maynardS2mMain` by
 `maynardS2mDiag` (cf. Maynard 2015, Lemma 5.2, which states the full asymptotic for `S₂^{(m)}`): the
 cross-coordinate non-coprime terms are bounded explicitly at rate `O_k(1 / √D₀)`. -/
@@ -3965,7 +3816,7 @@ theorem abs_maynardS2mMain_sub_diag_le {k D₀ : ℕ} {R : ℝ} (hD : 6 ≤ D₀
         (2 * ((k * k : ℕ) : ℝ) * (2 / Real.sqrt (D₀ : ℝ))) := by
   intro W Sφ
   let S := maynardSupportFinset k R W
-  let P := (offDiagPairs k).filter fun e ↦ e.1 ≠ m ∧ e.2 ≠ m
+  let P := ((Finset.univ : Finset (Fin k)).offDiag).filter fun e ↦ e.1 ≠ m ∧ e.2 ≠ m
   let Em : Finset (Fin k) := Finset.univ.erase m
   let Aset := (Fintype.piFinset fun _ : P ↦ Finset.Icc 1 ⌊R⌋₊).filter fun a ↦
     Squarefree (∏ e : P, a e) ∧ (∏ e : P, a e).Coprime W
@@ -4046,14 +3897,14 @@ theorem abs_maynardS2mMain_sub_diag_le {k D₀ : ℕ} {R : ℝ} (hD : 6 ≤ D₀
     by_cases hcop : ∀ i j : Fin k, i ≠ j → (d₁ i).Coprime (d₂ j)
     · rw [ite_eq_left hcop]
       exact Finset.prod_eq_one fun e _ ↦
-        ite_eq_left (hcop e.val.1 e.val.2 (Finset.mem_filter.mp (Finset.mem_filter.mp e.property).1).2).gcd_eq_one
+        ite_eq_left (hcop e.val.1 e.val.2 (Finset.mem_offDiag.mp (Finset.mem_filter.mp e.property).1).2.2).gcd_eq_one
     · rw [ite_eq_right hcop]
       push Not at hcop
       rcases hcop with ⟨i, j, hij, hnc⟩
       have him : i ≠ m := fun hi ↦ hnc (by rw [hi, h1m]; exact Nat.coprime_one_left _)
       have hjm : j ≠ m := fun hj ↦ hnc (by rw [hj, h2m]; exact Nat.coprime_one_right _)
       have he_mem : (i, j) ∈ P :=
-        Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _, hij⟩, him, hjm⟩
+        Finset.mem_filter.mpr ⟨Finset.mem_offDiag.mpr ⟨Finset.mem_univ _, Finset.mem_univ _, hij⟩, him, hjm⟩
       exact Finset.prod_eq_zero (Finset.mem_univ ⟨(i, j), he_mem⟩) (ite_eq_right hnc)
   have hgcd_inv : ∀ d₁ d₂ : Fin k → ℕ, d₁ ∈ S → d₂ ∈ S → d₁ m = 1 → d₂ m = 1 →
       (∏ i ∈ Em, (Nat.totient (Nat.lcm (d₁ i) (d₂ i)) : ℝ))⁻¹ =
@@ -4587,7 +4438,7 @@ theorem abs_maynardS2mMain_sub_diag_le {k D₀ : ℕ} {R : ℝ} (hD : 6 ≤ D₀
             have hc1 : ∀ i ∈ Em, (u i).Coprime (A1 a i) := fun i _ ↦
               Nat.coprime_prod_right_iff.mpr fun e he ↦ by
                 have h1 : e.val.1 = i := (Finset.mem_filter.mp he).2
-                have hne : i ≠ e.val.2 := h1 ▸ (Finset.mem_filter.mp (Finset.mem_filter.mp e.property).1).2
+                have hne : i ≠ e.val.2 := h1 ▸ (Finset.mem_offDiag.mp (Finset.mem_filter.mp e.property).1).2.2
                 have hc : (Nat.lcm (u i) (A2 a i)).Coprime (Nat.lcm (u e.val.2) (A2 a e.val.2)) :=
                   coprime_coords_of_mem_maynardSupport hu2 hne
                 have hdvd : a e ∣ A2 a e.val.2 :=
@@ -4598,7 +4449,7 @@ theorem abs_maynardS2mMain_sub_diag_le {k D₀ : ℕ} {R : ℝ} (hD : 6 ≤ D₀
             have hc2 : ∀ i ∈ Em, (u i).Coprime (A2 a i) := fun i _ ↦
               Nat.coprime_prod_right_iff.mpr fun e he ↦ by
                 have h2 : e.val.2 = i := (Finset.mem_filter.mp he).2
-                have hne : i ≠ e.val.1 := h2 ▸ (Finset.mem_filter.mp (Finset.mem_filter.mp e.property).1).2.symm
+                have hne : i ≠ e.val.1 := h2 ▸ (Finset.mem_offDiag.mp (Finset.mem_filter.mp e.property).1).2.2.symm
                 have hc : (Nat.lcm (u i) (A1 a i)).Coprime (Nat.lcm (u e.val.1) (A1 a e.val.1)) :=
                   coprime_coords_of_mem_maynardSupport hu1 hne
                 have hdvd : a e ∣ A1 a e.val.1 :=
@@ -4731,7 +4582,7 @@ theorem abs_maynardS2mMain_sub_diag_le {k D₀ : ℕ} {R : ℝ} (hD : 6 ≤ D₀
       have hcardP : Fintype.card P ≤ k * k := by
         rw [Fintype.card_coe]
         calc P.card ≤ (Finset.univ : Finset (Fin k × Fin k)).card :=
-              Finset.card_le_card ((Finset.filter_subset _ _).trans (Finset.filter_subset _ _))
+              Finset.card_le_card ((Finset.filter_subset _ _).trans (Finset.subset_univ _))
           _ = k * k := by simp [Fintype.card_prod]
       calc ∑ a ∈ Aset.erase a1, ∏ e : P, (g2 (a e))⁻¹ ^ 2
           ≤ ∑ a ∈ (Fintype.piFinset fun _ : P ↦ T).erase a1, ∏ e : P, (g2 (a e))⁻¹ ^ 2 :=
@@ -6991,7 +6842,7 @@ private lemma maynardS2mDiag_riemann_lower {k L D₀ : ℕ} {R γ η M δ η_uc 
     let badPair : Fin k × Fin k → Finset (Fin k → ℕ) := fun e ↦
       Pset.biUnion fun p ↦ (Fintype.piFinset fun _ : Fin k ↦ T).filter fun r0 ↦ p ∣ r0 e.1 ∧ p ∣ r0 e.2
     have hsub_bad : (intGrid k L).biUnion (fun a ↦ boxk a \ goodBox a) ⊆
-        (offDiagPairs k).biUnion badPair := fun r0 hr0 ↦ by
+        ((Finset.univ : Finset (Fin k)).offDiag).biUnion badPair := fun r0 hr0 ↦ by
       obtain ⟨a, _, hr0a⟩ := Finset.mem_biUnion.mp hr0
       rcases Finset.mem_sdiff.mp hr0a with ⟨hin, hnot⟩
       have hr0_T : r0 ∈ Fintype.piFinset fun _ : Fin k ↦ T :=
@@ -7011,18 +6862,18 @@ private lemma maynardS2mDiag_riemann_lower {k L D₀ : ℕ} {R γ η M δ η_uc 
       rcases Finset.mem_filter.mp (Fintype.mem_piFinset.mp hr0_T j₁) with ⟨hI1, _, hcop1⟩
       have hpgt : D₀ < p := gt_of_prime_dvd_coprime_primorial hcop1 hp hp1
       have hple : p ≤ ⌊R⌋₊ := (Nat.le_of_dvd (Finset.mem_Icc.mp hI1).1 hp1).trans (Finset.mem_Icc.mp hI1).2
-      exact Finset.mem_biUnion.mpr ⟨(j₁, j₂), Finset.mem_filter.mpr ⟨Finset.mem_univ _, hne⟩,
+      exact Finset.mem_biUnion.mpr ⟨(j₁, j₂), Finset.mem_offDiag.mpr ⟨Finset.mem_univ _, Finset.mem_univ _, hne⟩,
         Finset.mem_biUnion.mpr ⟨p, Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨by omega, hple⟩, hp⟩,
           Finset.mem_filter.mpr ⟨hr0_T, hp1, hp2⟩⟩⟩
     rw [← Finset.sum_biUnion hdisj_bad]
-    calc _ ≤ ∑ e ∈ offDiagPairs k, ∑ p ∈ Pset,
+    calc _ ≤ ∑ e ∈ (Finset.univ : Finset (Fin k)).offDiag, ∑ p ∈ Pset,
               ∑ r0 ∈ (Fintype.piFinset fun _ : Fin k ↦ T).filter (fun r0 ↦ p ∣ r0 e.1 ∧ p ∣ r0 e.2),
                 (∏ j : Fin k, (Nat.totient (r0 j) : ℝ))⁻¹ :=
           (Finset.sum_le_sum_of_subset_of_nonneg hsub_bad fun _ _ _ ↦ inv_nonneg.mpr (Finset.prod_nonneg fun _ _ ↦ Nat.cast_nonneg _)).trans
             ((sum_biUnion_le_of_nonneg fun _ ↦ inv_nonneg.mpr (Finset.prod_nonneg fun _ _ ↦ Nat.cast_nonneg _)).trans (Finset.sum_le_sum fun _ _ ↦ sum_biUnion_le_of_nonneg fun _ ↦ inv_nonneg.mpr (Finset.prod_nonneg fun _ _ ↦ Nat.cast_nonneg _)))
-      _ ≤ ∑ e ∈ offDiagPairs k, ∑ p ∈ Pset, Sφ ^ k * ((p - 1 : ℕ) : ℝ)⁻¹ ^ 2 :=
+      _ ≤ ∑ e ∈ (Finset.univ : Finset (Fin k)).offDiag, ∑ p ∈ Pset, Sφ ^ k * ((p - 1 : ℕ) : ℝ)⁻¹ ^ 2 :=
           Finset.sum_le_sum fun e he ↦ Finset.sum_le_sum fun p hp ↦ by
-            have hne : e.1 ≠ e.2 := (Finset.mem_filter.mp he).2
+            have hne : e.1 ≠ e.2 := (Finset.mem_offDiag.mp he).2.2
             have hpp := (Finset.mem_filter.mp hp).2
             have hfact : ∑ r0 ∈ (Fintype.piFinset fun _ : Fin k ↦ T).filter (fun r0 ↦ p ∣ r0 e.1 ∧ p ∣ r0 e.2),
                 (∏ j : Fin k, (Nat.totient (r0 j) : ℝ))⁻¹ =
@@ -7074,17 +6925,18 @@ private lemma maynardS2mDiag_riemann_lower {k L D₀ : ℕ} {R γ η M δ η_uc 
                     (Finset.sum_nonneg fun _ _ ↦ by positivity) (by positivity)
               _ = (Sφ ^ (k - 2) * Sφ * Sφ) * ((p - 1 : ℕ) : ℝ)⁻¹ ^ 2 := by ring
               _ = Sφ ^ k * ((p - 1 : ℕ) : ℝ)⁻¹ ^ 2 := by rw [← pow_succ, ← pow_succ, hk2]
-      _ ≤ ∑ _e ∈ offDiagPairs k, Sφ ^ k * (2 / (D₀ : ℝ)) :=
+      _ ≤ ∑ _e ∈ (Finset.univ : Finset (Fin k)).offDiag, Sφ ^ k * (2 / (D₀ : ℝ)) :=
           Finset.sum_le_sum fun _ _ ↦ by
             rw [← Finset.mul_sum]
             exact mul_le_mul_of_nonneg_left
               ((Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _) fun _ _ _ ↦ sq_nonneg _).trans
                 (sum_inv_pred_sq_tail_le (by omega))) (by positivity)
-      _ = ((offDiagPairs k).card : ℝ) * (Sφ ^ k * (2 / (D₀ : ℝ))) := by simp
+      _ = (((Finset.univ : Finset (Fin k)).offDiag).card : ℝ) * (Sφ ^ k * (2 / (D₀ : ℝ))) := by simp
       _ ≤ ((k * k : ℕ) : ℝ) * Sφ ^ k * (2 / (D₀ : ℝ)) := by
-          have hcp : (offDiagPairs k).card ≤ k * k :=
-            (Finset.card_filter_le _ _).trans_eq (by simp [Fintype.card_prod])
-          have : ((offDiagPairs k).card : ℝ) ≤ ((k * k : ℕ) : ℝ) := by exact_mod_cast hcp
+          have hcp : ((Finset.univ : Finset (Fin k)).offDiag).card ≤ k * k := by
+            rw [Finset.offDiag_card, Finset.card_fin]
+            exact Nat.sub_le _ _
+          have : (((Finset.univ : Finset (Fin k)).offDiag).card : ℝ) ≤ ((k * k : ℕ) : ℝ) := by exact_mod_cast hcp
           nlinarith only [this, mul_nonneg (pow_nonneg hSφ_nn k) (by positivity : (0 : ℝ) ≤ 2 / (D₀ : ℝ))]
   have hbox_lo : ∀ a : Fin k → Fin L,
       ((1 - η) * (γ / (L : ℝ))) ^ k ≤ ∑ r0 ∈ boxk a, (∏ j : Fin k, (Nat.totient (r0 j) : ℝ))⁻¹ :=

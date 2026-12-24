@@ -103,19 +103,30 @@ theorem sum_Icc_two_inv_mul_sqrt_le (M : ℕ) :
   simpa only [one_div, Nat.cast_one, Real.sqrt_one, div_one] using
     sum_tail_inv_mul_sqrt_le (D := 1) (M := M) le_rfl
 
+/-- Finite Euler-product expansion over squarefree divisors of `n ≠ 0`: for any function
+`g : ℕ → α` into a commutative semiring,
+`∏_{p ∈ n.primeFactors} (1 + g p) = ∑_{d ∈ n.divisors, Squarefree d} ∏_{p ∈ d.primeFactors} g p`. -/
+theorem prod_primeFactors_one_add_eq_sum_filter_squarefree {α : Type*} [CommSemiring α]
+    (g : ℕ → α) {n : ℕ} (hn : n ≠ 0) :
+    ∏ p ∈ n.primeFactors, (1 + g p) =
+      ∑ d ∈ n.divisors.filter Squarefree, ∏ p ∈ d.primeFactors, g p := by
+  have hnorm : (UniqueFactorizationMonoid.normalizedFactors n).toFinset = n.primeFactors := by
+    rw [Nat.factors_eq, List.toFinset_coe, Nat.toFinset_factors]
+  rw [Finset.prod_one_add, Nat.sum_divisors_filter_squarefree hn, hnorm]
+  refine Finset.sum_congr rfl fun s hs ↦ ?_
+  rw [Finset.mem_powerset] at hs
+  have hs_prime : ∀ p ∈ s, p.Prime := fun p hp ↦ Nat.prime_of_mem_primeFactors (hs hp)
+  rw [s.prod_val, Function.id_def, Nat.primeFactors_prod hs_prime]
+
 /-- Finite Euler-product expansion over squarefree divisors: for `c : ℝ` and `d ≠ 0`,
 `∏_{p ∈ d.primeFactors} (1 + c / p) = ∑_{a ∈ d.divisors, Squarefree a} c^{ω(a)} / a`. -/
 theorem prod_primeFactors_one_add_div_eq_sum_filter_squarefree (c : ℝ) {d : ℕ} (hd : d ≠ 0) :
     ∏ p ∈ d.primeFactors, (1 + c / (p : ℝ)) =
       ∑ a ∈ d.divisors.filter Squarefree, c ^ a.primeFactors.card / (a : ℝ) := by
-  have hnorm : (UniqueFactorizationMonoid.normalizedFactors d).toFinset = d.primeFactors := by
-    rw [Nat.factors_eq, List.toFinset_coe, Nat.toFinset_factors]
-  rw [Finset.prod_one_add, Nat.sum_divisors_filter_squarefree hd, hnorm]
-  refine Finset.sum_congr rfl fun s hs ↦ ?_
-  rw [Finset.mem_powerset] at hs
-  have hs_prime : ∀ p ∈ s, p.Prime := fun p hp ↦ Nat.prime_of_mem_primeFactors (hs hp)
-  rw [s.prod_val, Function.id_def, Nat.primeFactors_prod hs_prime]
-  simp only [Finset.prod_div_distrib, Finset.prod_const, Nat.cast_prod]
+  rw [prod_primeFactors_one_add_eq_sum_filter_squarefree (fun p ↦ c / (p : ℝ)) hd]
+  refine Finset.sum_congr rfl fun a ha ↦ ?_
+  rw [Finset.prod_div_distrib, Finset.prod_const, ← Nat.cast_prod,
+    Nat.prod_primeFactors_of_squarefree (Finset.mem_filter.mp ha).2]
 
 private lemma filter_dvd_Icc_eq_image_mul {a : ℕ} (ha : 0 < a) (M : ℕ) :
     (Finset.Icc 1 M).filter (a ∣ ·) = (Finset.Icc 1 (M / a)).image (a * ·) := by
@@ -369,40 +380,40 @@ theorem abs_selbergWeight_le_one (s : BoundingSieve) (z d : ℕ) : |selbergWeigh
       _ = 1 := one_div_mul_cancel (mul_pos hnu hS).ne'
   · simp
 
-/-- Fundamental Selberg $\Lambda^2$-sieve upper bound for any `BoundingSieve` `s` and `z ≥ 1`. -/
-theorem siftedSum_le_div_selbergSum_add (s : BoundingSieve) {z : ℕ} (hz : 1 ≤ z) :
-    s.siftedSum ≤ s.totalMass / selbergSum s z +
+/-- Weighted Selberg $\Lambda^2$ upper bound for arbitrary weights `w` with `w 1 = 1` and
+`w d = 0` for `d > z`. -/
+theorem siftedSum_le_mainSum_add_weighted (s : BoundingSieve) {w : ℕ → ℝ} {z : ℕ}
+    (hw1 : w 1 = 1) (hw_supp : ∀ d, z < d → w d = 0) :
+    s.siftedSum ≤ s.totalMass * s.mainSum (BoundingSieve.lambdaSquared w) +
       ∑ d₁ ∈ s.prodPrimes.divisors.filter (fun d ↦ d ≤ z),
-        ∑ d₂ ∈ s.prodPrimes.divisors.filter (fun d ↦ d ≤ z), |s.rem (d₁.lcm d₂)| := by
+        ∑ d₂ ∈ s.prodPrimes.divisors.filter (fun d ↦ d ≤ z),
+          |w d₁| * |w d₂| * |s.rem (d₁.lcm d₂)| := by
   have hmain := s.siftedSum_le_mainSum_errSum_of_upperMoebius _
-    (BoundingSieve.upperMoebius_lambdaSquared _ (selbergWeight_one s hz))
-  rw [mainSum_lambdaSquared_selbergWeight s hz, ← div_eq_mul_inv] at hmain
+    (BoundingSieve.upperMoebius_lambdaSquared w hw1)
   refine hmain.trans (add_le_add_right ?_ _)
   rw [BoundingSieve.errSum]
   have herr_term : ∀ d ∈ s.prodPrimes.divisors,
-      |BoundingSieve.lambdaSquared (selbergWeight s z) d| * |s.rem d| ≤
+      |BoundingSieve.lambdaSquared w d| * |s.rem d| ≤
         ∑ d₁ ∈ s.prodPrimes.divisors.filter (fun d₁ ↦ d₁ ≤ z),
           ∑ d₂ ∈ s.prodPrimes.divisors.filter (fun d₂ ↦ d₂ ≤ z),
-            if d = d₁.lcm d₂ then |s.rem (d₁.lcm d₂)| else 0 := fun d hd ↦ by
-    have htri : |BoundingSieve.lambdaSquared (selbergWeight s z) d| ≤ ∑ d₁ ∈ d.divisors,
-        ∑ d₂ ∈ d.divisors, if d₁ ≤ z ∧ d₂ ≤ z ∧ d = d₁.lcm d₂ then (1 : ℝ) else 0 := by
+            if d = d₁.lcm d₂ then |w d₁| * |w d₂| * |s.rem (d₁.lcm d₂)| else 0 := fun d hd ↦ by
+    have htri : |BoundingSieve.lambdaSquared w d| ≤
+        ∑ d₁ ∈ d.divisors, ∑ d₂ ∈ d.divisors,
+          if d₁ ≤ z ∧ d₂ ≤ z ∧ d = d₁.lcm d₂ then |w d₁| * |w d₂| else 0 := by
       rw [BoundingSieve.lambdaSquared]
       refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun d₁ _ ↦ ?_)
       refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun d₂ _ ↦ ?_)
       by_cases hlcm : d = d₁.lcm d₂
       · by_cases h1 : d₁ ≤ z
-        · by_cases h2 : d₂ ≤ z <;> simp only [hlcm, h1, h2, and_true, and_false, ↓reduceIte]
-          · rw [abs_mul]
-            nlinarith [abs_selbergWeight_le_one s z d₁, abs_selbergWeight_le_one s z d₂,
-              abs_nonneg (selbergWeight s z d₁)]
-          · rw [selbergWeight_eq_zero_of_lt s (not_le.mp h2), mul_zero, abs_zero]
-        · simp only [hlcm, h1, false_and, ↓reduceIte]
-          rw [selbergWeight_eq_zero_of_lt s (not_le.mp h1), zero_mul, abs_zero]
+        · by_cases h2 : d₂ ≤ z
+          · simp [hlcm, h1, h2, abs_mul]
+          · simp [hlcm, h1, h2, hw_supp d₂ (not_le.mp h2)]
+        · simp [hlcm, h1, hw_supp d₁ (not_le.mp h1)]
       · simp [hlcm]
     refine (mul_le_mul_of_nonneg_right htri (abs_nonneg _)).trans ?_
     have hdP := Nat.mem_divisors.mp hd
-    simp_rw [Finset.sum_mul, ite_mul, one_mul, zero_mul,
-      ← Nat.divisors_filter_dvd_of_dvd hdP.2 hdP.1, Finset.sum_filter]
+    simp_rw [Finset.sum_mul, ite_mul, zero_mul, ← Nat.divisors_filter_dvd_of_dvd hdP.2 hdP.1,
+      Finset.sum_filter]
     refine le_of_eq (Finset.sum_congr rfl fun d₁ _ ↦ ?_)
     by_cases hd₁ : d₁ ∣ d <;> by_cases h1z : d₁ ≤ z <;> simp only [hd₁, h1z, ↓reduceIte]
     · exact Finset.sum_congr rfl fun d₂ _ ↦ by
@@ -423,6 +434,21 @@ theorem siftedSum_le_div_selbergSum_add (s : BoundingSieve) {z : ℕ} (hz : 1 �
     (d₁.lcm d₂) _ (Nat.mem_divisors.mpr ⟨Nat.lcm_dvd
       (Nat.dvd_of_mem_divisors (Finset.mem_filter.mp hd₁).1)
       (Nat.dvd_of_mem_divisors (Finset.mem_filter.mp hd₂).1), s.prodPrimes_ne_zero⟩)
+
+/-- Fundamental Selberg $\Lambda^2$-sieve upper bound for any `BoundingSieve` `s` and `z ≥ 1`. -/
+theorem siftedSum_le_div_selbergSum_add (s : BoundingSieve) {z : ℕ} (hz : 1 ≤ z) :
+    s.siftedSum ≤ s.totalMass / selbergSum s z +
+      ∑ d₁ ∈ s.prodPrimes.divisors.filter (fun d ↦ d ≤ z),
+        ∑ d₂ ∈ s.prodPrimes.divisors.filter (fun d ↦ d ≤ z), |s.rem (d₁.lcm d₂)| := by
+  have h := siftedSum_le_mainSum_add_weighted s (selbergWeight_one s hz)
+    (fun _ hd ↦ selbergWeight_eq_zero_of_lt s hd)
+  rw [mainSum_lambdaSquared_selbergWeight s hz, ← div_eq_mul_inv] at h
+  refine h.trans (add_le_add_right (Finset.sum_le_sum fun d₁ _ ↦ Finset.sum_le_sum fun d₂ _ ↦ ?_) _)
+  have h1 := abs_selbergWeight_le_one s z d₁
+  have h2 := abs_selbergWeight_le_one s z d₂
+  have hm : |selbergWeight s z d₁| * |selbergWeight s z d₂| ≤ 1 := by
+    nlinarith [abs_nonneg (selbergWeight s z d₁)]
+  nlinarith [abs_nonneg (s.rem (d₁.lcm d₂))]
 
 /-! ### 3. Simultaneous $g$-linear-form sifting on $[1, \lfloor y \rfloor_+]$ -/
 

@@ -24,7 +24,7 @@ Theorem 5.7; Friedlander–Iwaniec *Opera de Cribro* Ch. 7):
      `selbergWeight s z` on `{d ∣ P : d ≤ z}` (`mainSum_lambdaSquared_eq_inv_selbergSum_iff`).
 
 2. **Sharp $\tau_3(d) = 3^{\omega(d)}$ remainder bound**:
-   * Weighted upper bound (`siftedSum_le_mainSum_add_weighted`), sharp $\tau_3$ upper bound
+   * Sharp $\tau_3$ upper bound (via `SelbergLinearForms.siftedSum_le_div_selbergSum_add`)
      (reusing Mathlib's `Nat.card_pair_lcm_eq`)
      (`siftedSum_le_div_selbergSum_add_three_pow_omega`), and divisor-power remainder corollary
      (`siftedSum_le_div_selbergSum_add_of_rem_le`) via `DivisorHarmonicBounds`.
@@ -279,85 +279,13 @@ theorem mainSum_lambdaSquared_eq_inv_selbergSum_iff (s : BoundingSieve) {w : ℕ
 
 /-! ### 2. Sharp $\tau_3(d) = 3^{\omega(d)}$ remainder bound on `BoundingSieve` -/
 
-/-- Weighted Selberg $\Lambda^2$ upper bound for arbitrary weights `w` with `w 1 = 1` and
-`w d = 0` for `d > z`. -/
-theorem siftedSum_le_mainSum_add_weighted (s : BoundingSieve) {w : ℕ → ℝ} {z : ℕ}
-    (hw1 : w 1 = 1) (hw_supp : ∀ d, z < d → w d = 0) :
-    s.siftedSum ≤ s.totalMass * s.mainSum (BoundingSieve.lambdaSquared w) +
-      ∑ d₁ ∈ s.prodPrimes.divisors.filter (fun d ↦ d ≤ z),
-        ∑ d₂ ∈ s.prodPrimes.divisors.filter (fun d ↦ d ≤ z),
-          |w d₁| * |w d₂| * |s.rem (d₁.lcm d₂)| := by
-  have hmain := s.siftedSum_le_mainSum_errSum_of_upperMoebius _
-    (BoundingSieve.upperMoebius_lambdaSquared w hw1)
-  refine hmain.trans (add_le_add_right ?_ _)
-  rw [BoundingSieve.errSum]
-  have herr_term : ∀ d ∈ s.prodPrimes.divisors,
-      |BoundingSieve.lambdaSquared w d| * |s.rem d| ≤
-        ∑ d₁ ∈ s.prodPrimes.divisors.filter (fun d₁ ↦ d₁ ≤ z),
-          ∑ d₂ ∈ s.prodPrimes.divisors.filter (fun d₂ ↦ d₂ ≤ z),
-            if d = d₁.lcm d₂ then |w d₁| * |w d₂| * |s.rem (d₁.lcm d₂)| else 0 := fun d hd ↦ by
-    have htri : |BoundingSieve.lambdaSquared w d| ≤
-        ∑ d₁ ∈ d.divisors, ∑ d₂ ∈ d.divisors,
-          if d₁ ≤ z ∧ d₂ ≤ z ∧ d = d₁.lcm d₂ then |w d₁| * |w d₂| else 0 := by
-      rw [BoundingSieve.lambdaSquared]
-      refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun d₁ _ ↦ ?_)
-      refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun d₂ _ ↦ ?_)
-      by_cases hlcm : d = d₁.lcm d₂
-      · by_cases h1 : d₁ ≤ z
-        · by_cases h2 : d₂ ≤ z
-          · simp [hlcm, h1, h2, abs_mul]
-          · simp [hlcm, h1, h2, hw_supp d₂ (not_le.mp h2)]
-        · simp [hlcm, h1, hw_supp d₁ (not_le.mp h1)]
-      · simp [hlcm]
-    refine (mul_le_mul_of_nonneg_right htri (abs_nonneg _)).trans ?_
-    have hdP := Nat.mem_divisors.mp hd
-    simp_rw [Finset.sum_mul, ite_mul, zero_mul, ← Nat.divisors_filter_dvd_of_dvd hdP.2 hdP.1,
-      Finset.sum_filter]
-    refine le_of_eq (Finset.sum_congr rfl fun d₁ _ ↦ ?_)
-    by_cases hd₁ : d₁ ∣ d <;> by_cases h1z : d₁ ≤ z <;> simp only [hd₁, h1z, ↓reduceIte]
-    · exact Finset.sum_congr rfl fun d₂ _ ↦ by
-        rcases eq_or_ne d (d₁.lcm d₂) with rfl | hlcm
-        · simp [Nat.dvd_lcm_right]
-        · simp [hlcm]
-    · exact Finset.sum_eq_zero fun d₂ _ ↦ by
-        rcases eq_or_ne d (d₁.lcm d₂) with rfl | hlcm <;> simp [*]
-    · exact (Finset.sum_eq_zero fun d₂ _ ↦ by
-        by_cases hlcm : d = d₁.lcm d₂
-        · exact False.elim (hd₁ (hlcm ▸ Nat.dvd_lcm_left d₁ d₂))
-        · simp [hlcm]).symm
-  refine (Finset.sum_le_sum herr_term).trans (le_of_eq ?_)
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun d₁ hd₁ ↦ ?_
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun d₂ hd₂ ↦ ?_
-  rw [Finset.sum_ite_eq_of_mem' s.prodPrimes.divisors (d₁.lcm d₂) _
-    (Nat.mem_divisors.mpr ⟨Nat.lcm_dvd
-      (Nat.dvd_of_mem_divisors (Finset.mem_filter.mp hd₁).1)
-      (Nat.dvd_of_mem_divisors (Finset.mem_filter.mp hd₂).1), s.prodPrimes_ne_zero⟩)]
-
 /-- Sharp Selberg $\Lambda^2$-sieve upper bound with $\tau_3(d) = 3^{\omega(d)}$ remainder
 multiplicity (Halberstam–Richert Theorem 3.1 / Friedlander–Iwaniec Theorem 7.1). -/
 theorem siftedSum_le_div_selbergSum_add_three_pow_omega (s : BoundingSieve) {z : ℕ} (hz : 1 ≤ z) :
     s.siftedSum ≤ s.totalMass / selbergSum s z +
       ∑ d ∈ s.prodPrimes.divisors.filter (fun d ↦ d ≤ z ^ 2),
         (3 : ℝ) ^ ω d * |s.rem d| := by
-  have h := siftedSum_le_mainSum_add_weighted s (selbergWeight_one s hz)
-    (fun _ hd ↦ selbergWeight_eq_zero_of_lt s hd)
-  rw [mainSum_lambdaSquared_selbergWeight s hz, ← div_eq_mul_inv] at h
-  refine h.trans (add_le_add_right ?_ _)
-  have hle1 :
-      ∑ d₁ ∈ s.prodPrimes.divisors.filter (fun d ↦ d ≤ z),
-        ∑ d₂ ∈ s.prodPrimes.divisors.filter (fun d ↦ d ≤ z),
-          |selbergWeight s z d₁| * |selbergWeight s z d₂| * |s.rem (d₁.lcm d₂)| ≤
-      ∑ d₁ ∈ s.prodPrimes.divisors.filter (fun d ↦ d ≤ z),
-        ∑ d₂ ∈ s.prodPrimes.divisors.filter (fun d ↦ d ≤ z), |s.rem (d₁.lcm d₂)| :=
-    Finset.sum_le_sum fun d₁ _ ↦ Finset.sum_le_sum fun d₂ _ ↦ by
-      have h1 := abs_selbergWeight_le_one s z d₁
-      have h2 := abs_selbergWeight_le_one s z d₂
-      have hm : |selbergWeight s z d₁| * |selbergWeight s z d₂| ≤ 1 := by
-        nlinarith [abs_nonneg (selbergWeight s z d₁)]
-      nlinarith [abs_nonneg (s.rem (d₁.lcm d₂))]
-  refine hle1.trans ?_
+  refine (siftedSum_le_div_selbergSum_add s hz).trans (add_le_add_right ?_ _)
   rw [← Finset.sum_product']
   have hgroup :
       ∑ p ∈ (s.prodPrimes.divisors.filter (fun d ↦ d ≤ z)) ×ˢ
@@ -745,22 +673,20 @@ theorem linearFormSolutionCount_eq_of_not_dvd {k : ℕ} (a b : Fin k → ℤ) {p
       exact Finset.prod_eq_zero (Finset.mem_univ i) (hroot i)
   rw [hset, Finset.card_image_of_injective _ hinj, Finset.card_univ, Fintype.card_fin]
 
-private def kDivisorCount (k m : ℕ) : ℕ :=
-  ((Fintype.piFinset fun _ : Fin k ↦ m.divisors).filter fun a ↦ ∏ i, a i = m).card
-
-private lemma kDivisorCount_mul_of_coprime {k m n : ℕ} (hm0 : m ≠ 0) (hn0 : n ≠ 0)
+private lemma card_finMulAntidiag_mul_of_coprime {k m n : ℕ} (hm0 : m ≠ 0) (hn0 : n ≠ 0)
     (hcop : m.Coprime n) :
-    kDivisorCount k (m * n) = kDivisorCount k m * kDivisorCount k n := by
+    (Nat.finMulAntidiag k (m * n)).card =
+      (Nat.finMulAntidiag k m).card * (Nat.finMulAntidiag k n).card := by
   classical
   have hmn0 : m * n ≠ 0 := mul_ne_zero hm0 hn0
-  rw [kDivisorCount, kDivisorCount, kDivisorCount, ← Finset.card_product]
+  rw [← Finset.card_product]
   refine Finset.card_bij
     (fun a _ ↦ (fun i ↦ Nat.gcd (a i) m, fun i ↦ Nat.gcd (a i) n))
     (fun a ha ↦ ?_) (fun a₁ ha₁ a₂ ha₂ heq ↦ ?_) (fun p hp ↦ ?_)
-  · rcases Finset.mem_filter.mp ha with ⟨_, hprod⟩
+  · have hprod : ∏ i, a i = m * n := Nat.prod_eq_of_mem_finMulAntidiag ha
     have hsplit : ∀ i, a i = Nat.gcd (a i) m * Nat.gcd (a i) n := fun i ↦
-      have hd : a i ∣ m * n := hprod ▸ Finset.dvd_prod_of_mem a (Finset.mem_univ i)
-      ((Nat.gcd_mul_gcd_eq_iff_dvd_mul_of_coprime hcop).mpr hd).symm
+      ((Nat.gcd_mul_gcd_eq_iff_dvd_mul_of_coprime hcop).mpr
+        (Nat.dvd_of_mem_finMulAntidiag ha i)).symm
     have hmn_eq : (∏ i, Nat.gcd (a i) m) * (∏ i, Nat.gcd (a i) n) = m * n := by
       rw [← Finset.prod_mul_distrib, ← Finset.prod_congr rfl fun i _ ↦ hsplit i, hprod]
     have hpm : ∏ i, Nat.gcd (a i) m = m := by
@@ -774,16 +700,11 @@ private lemma kDivisorCount_mul_of_coprime {k m n : ℕ} (hm0 : m ≠ 0) (hn0 : 
           hcop.coprime_dvd_right (Nat.gcd_dvd_right (a i) n)).dvd_of_dvd_mul_right h2
     have hpn : ∏ i, Nat.gcd (a i) n = n := mul_left_cancel₀ hm0 (by rwa [hpm] at hmn_eq)
     exact Finset.mem_product.mpr
-      ⟨Finset.mem_filter.mpr ⟨Fintype.mem_piFinset.mpr fun i ↦
-          Nat.mem_divisors.mpr ⟨Nat.gcd_dvd_right _ _, hm0⟩, hpm⟩,
-       Finset.mem_filter.mpr ⟨Fintype.mem_piFinset.mpr fun i ↦
-          Nat.mem_divisors.mpr ⟨Nat.gcd_dvd_right _ _, hn0⟩, hpn⟩⟩
-  · rcases Finset.mem_filter.mp ha₁ with ⟨_, hp1⟩
-    rcases Finset.mem_filter.mp ha₂ with ⟨_, hp2⟩
-    funext i
+      ⟨Nat.mem_finMulAntidiag.mpr ⟨hpm, hm0⟩, Nat.mem_finMulAntidiag.mpr ⟨hpn, hn0⟩⟩
+  · funext i
     rw [Prod.mk.injEq] at heq
-    have hd1 : a₁ i ∣ m * n := hp1 ▸ Finset.dvd_prod_of_mem a₁ (Finset.mem_univ i)
-    have hd2 : a₂ i ∣ m * n := hp2 ▸ Finset.dvd_prod_of_mem a₂ (Finset.mem_univ i)
+    have hd1 := Nat.dvd_of_mem_finMulAntidiag ha₁ i
+    have hd2 := Nat.dvd_of_mem_finMulAntidiag ha₂ i
     calc a₁ i = Nat.gcd (a₁ i) m * Nat.gcd (a₁ i) n :=
           ((Nat.gcd_mul_gcd_eq_iff_dvd_mul_of_coprime hcop).mpr hd1).symm
       _ = Nat.gcd (a₂ i) m * Nat.gcd (a₂ i) n := by
@@ -791,14 +712,12 @@ private lemma kDivisorCount_mul_of_coprime {k m n : ℕ} (hm0 : m ≠ 0) (hn0 : 
       _ = a₂ i :=
           (Nat.gcd_mul_gcd_eq_iff_dvd_mul_of_coprime hcop).mpr hd2
   · rcases Finset.mem_product.mp hp with ⟨hp1, hp2⟩
-    rcases Finset.mem_filter.mp hp1 with ⟨hmem1, hprod1⟩
-    rcases Finset.mem_filter.mp hp2 with ⟨hmem2, hprod2⟩
-    have h1d : ∀ i, p.1 i ∣ m := fun i ↦ Nat.dvd_of_mem_divisors (Fintype.mem_piFinset.mp hmem1 i)
-    have h2d : ∀ i, p.2 i ∣ n := fun i ↦ Nat.dvd_of_mem_divisors (Fintype.mem_piFinset.mp hmem2 i)
+    have h1d : ∀ i, p.1 i ∣ m := Nat.dvd_of_mem_finMulAntidiag hp1
+    have h2d : ∀ i, p.2 i ∣ n := Nat.dvd_of_mem_finMulAntidiag hp2
     refine ⟨fun i ↦ p.1 i * p.2 i,
-      Finset.mem_filter.mpr ⟨Fintype.mem_piFinset.mpr fun i ↦
-        Nat.mem_divisors.mpr ⟨mul_dvd_mul (h1d i) (h2d i), hmn0⟩,
-        by rw [Finset.prod_mul_distrib, hprod1, hprod2]⟩, ?_⟩
+      Nat.mem_finMulAntidiag.mpr ⟨by
+        rw [Finset.prod_mul_distrib, Nat.prod_eq_of_mem_finMulAntidiag hp1,
+          Nat.prod_eq_of_mem_finMulAntidiag hp2], hmn0⟩, ?_⟩
     refine Prod.ext (funext fun i ↦ ?_) (funext fun i ↦ ?_)
     · dsimp only
       refine Nat.dvd_antisymm ?_ (Nat.dvd_gcd (dvd_mul_right _ _) (h1d i))
@@ -809,20 +728,15 @@ private lemma kDivisorCount_mul_of_coprime {k m n : ℕ} (hm0 : m ≠ 0) (hn0 : 
       exact ((hcop.symm.coprime_dvd_right (h1d i)).coprime_dvd_left (Nat.gcd_dvd_right _ _)).dvd_of_dvd_mul_left
         (Nat.gcd_dvd_left _ _)
 
-private lemma kDivisorCount_prime_mul_le {k p m : ℕ} (hp : p.Prime) (hm : m ≠ 0) :
-    kDivisorCount k (p * m) ≤ k * kDivisorCount k m := by
+private lemma card_finMulAntidiag_prime_mul_le {k p m : ℕ} (hp : p.Prime) (hm : m ≠ 0) :
+    (Nat.finMulAntidiag k (p * m)).card ≤ k * (Nat.finMulAntidiag k m).card := by
   classical
-  rw [kDivisorCount, kDivisorCount]
-  let S := (Finset.univ : Finset (Fin k)) ×ˢ
-    ((Fintype.piFinset fun _ : Fin k ↦ m.divisors).filter fun b ↦ ∏ i, b i = m)
-  have hcard : S.card = k *
-      ((Fintype.piFinset fun _ : Fin k ↦ m.divisors).filter fun b ↦ ∏ i, b i = m).card := by
-    simp [S]
+  let S := (Finset.univ : Finset (Fin k)) ×ˢ Nat.finMulAntidiag k m
+  have hcard : S.card = k * (Nat.finMulAntidiag k m).card := by simp [S]
   rw [← hcard]
-  have hsub :
-      (Fintype.piFinset fun _ : Fin k ↦ (p * m).divisors).filter (fun a ↦ ∏ i, a i = p * m) ⊆
+  have hsub : Nat.finMulAntidiag k (p * m) ⊆
       S.image fun q ↦ Function.update q.2 q.1 (p * q.2 q.1) := fun a ha ↦ by
-    rcases Finset.mem_filter.mp ha with ⟨_, hprod⟩
+    have hprod : ∏ i, a i = p * m := Nat.prod_eq_of_mem_finMulAntidiag ha
     rcases (hp.prime.dvd_finsetProd_iff a).mp (hprod ▸ dvd_mul_right p m) with ⟨i₀, _, hi₀⟩
     let b : Fin k → ℕ := Function.update a i₀ (a i₀ / p)
     have hpb : a = Function.update b i₀ (p * b i₀) := funext fun i ↦ by
@@ -839,17 +753,17 @@ private lemma kDivisorCount_prime_mul_le {k p m : ℕ} (hp : p.Prime) (hm : m �
           Finset.prod_congr rfl fun x hx ↦ Function.update_of_ne (Finset.ne_of_mem_erase hx) _ _
         rw [heq_erase]; ring
       exact mul_left_cancel₀ hp.ne_zero (h1.trans hprod)
-    exact Finset.mem_image.mpr ⟨(i₀, b), Finset.mem_product.mpr ⟨Finset.mem_univ i₀,
-      Finset.mem_filter.mpr ⟨Fintype.mem_piFinset.mpr fun i ↦
-        Nat.mem_divisors.mpr ⟨hprodb ▸ Finset.dvd_prod_of_mem b (Finset.mem_univ i), hm⟩,
-        hprodb⟩⟩, hpb.symm⟩
+    exact Finset.mem_image.mpr ⟨(i₀, b),
+      Finset.mem_product.mpr ⟨Finset.mem_univ i₀, Nat.mem_finMulAntidiag.mpr ⟨hprodb, hm⟩⟩,
+      hpb.symm⟩
   exact (Finset.card_le_card hsub).trans Finset.card_image_le
 
-private lemma kDivisorCount_sqfree_mul_le {k L w : ℕ} (hL : Squarefree L) (hw : w ≠ 0) :
-    kDivisorCount k (L * w) ≤ k ^ ω L * kDivisorCount k w := by
+private lemma card_finMulAntidiag_sqfree_mul_le {k L w : ℕ} (hL : Squarefree L) (hw : w ≠ 0) :
+    (Nat.finMulAntidiag k (L * w)).card ≤ k ^ ω L * (Nat.finMulAntidiag k w).card := by
   classical
   have hmain : ∀ S : Finset ℕ, (∀ q ∈ S, q.Prime) →
-      kDivisorCount k ((∏ q ∈ S, q) * w) ≤ k ^ S.card * kDivisorCount k w := by
+      (Nat.finMulAntidiag k ((∏ q ∈ S, q) * w)).card ≤
+        k ^ S.card * (Nat.finMulAntidiag k w).card := by
     intro S hS
     induction S using Finset.induction_on with
     | empty => simp
@@ -859,29 +773,32 @@ private lemma kDivisorCount_sqfree_mul_le {k L w : ℕ} (hL : Squarefree L) (hw 
       rw [Finset.prod_insert hpT, mul_assoc, Finset.card_insert_of_notMem hpT, pow_succ']
       have hTw : (∏ q ∈ T, q) * w ≠ 0 :=
         mul_ne_zero (Finset.prod_ne_zero_iff.mpr fun q hq ↦ (hT q hq).ne_zero) hw
-      calc kDivisorCount k (p * ((∏ q ∈ T, q) * w))
-          ≤ k * kDivisorCount k ((∏ q ∈ T, q) * w) := kDivisorCount_prime_mul_le hp hTw
-        _ ≤ k * (k ^ T.card * kDivisorCount k w) := Nat.mul_le_mul_left k (ih hT)
-        _ = k * k ^ T.card * kDivisorCount k w := by ring
+      calc (Nat.finMulAntidiag k (p * ((∏ q ∈ T, q) * w))).card
+          ≤ k * (Nat.finMulAntidiag k ((∏ q ∈ T, q) * w)).card :=
+            card_finMulAntidiag_prime_mul_le hp hTw
+        _ ≤ k * (k ^ T.card * (Nat.finMulAntidiag k w).card) := Nat.mul_le_mul_left k (ih hT)
+        _ = k * k ^ T.card * (Nat.finMulAntidiag k w).card := by ring
   have h := hmain L.primeFactors (fun q hq ↦ Nat.prime_of_mem_primeFactors hq)
   rw [Nat.prod_primeFactors_of_squarefree hL, card_primeFactors_eq_omega] at h
   exact h
 
-private lemma sum_kDivisorCount_div_primeFactors_subset_le {k : ℕ} {S : Finset ℕ}
+private lemma sum_card_finMulAntidiag_div_primeFactors_subset_le {k : ℕ} {S : Finset ℕ}
     (hS : ∀ q ∈ S, q.Prime) (M : ℕ) :
     ∑ u ∈ (Finset.Icc 1 M).filter (fun u : ℕ ↦ u.primeFactors ⊆ S),
-        (kDivisorCount k u : ℝ) / (u : ℝ) ≤
+        ((Nat.finMulAntidiag k u).card : ℝ) / (u : ℝ) ≤
       ∏ q ∈ S, ((1 - (q : ℝ)⁻¹)⁻¹) ^ k := by
   classical
   let U := (Finset.Icc 1 M).filter (fun u : ℕ ↦ u.primeFactors ⊆ S)
-  calc ∑ u ∈ U, (kDivisorCount k u : ℝ) / (u : ℝ)
+  calc ∑ u ∈ U, ((Nat.finMulAntidiag k u).card : ℝ) / (u : ℝ)
       = ∑ u ∈ U, ∑ a ∈ Fintype.piFinset (fun _ : Fin k ↦ U),
           if ∏ i, a i = u then (u : ℝ)⁻¹ else 0 := by
         refine Finset.sum_congr rfl fun u hu ↦ ?_
         rcases Finset.mem_filter.mp hu with ⟨huM, hupf⟩
         rcases Finset.mem_Icc.mp huM with ⟨hu1, hu_le⟩
         rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul, div_eq_mul_inv]
-        congr 1; congr 1; rw [kDivisorCount]; congr 1; ext a
+        congr 1; congr 1
+        rw [Nat.finMulAntidiag_eq_piFinset_divisors_filter dvd_rfl (by omega : u ≠ 0)]
+        congr 1; ext a
         simp only [Finset.mem_filter, Fintype.mem_piFinset, U, Finset.mem_Icc, Nat.mem_divisors]
         exact ⟨fun ⟨_, hprod⟩ ↦ ⟨fun i ↦ by
             have hdvd : a i ∣ u := hprod ▸ Finset.dvd_prod_of_mem a (Finset.mem_univ i)
@@ -1029,16 +946,18 @@ theorem linearFormsPrimeCount_le_of_cutoff {k : ℕ} (hk : 1 ≤ k) (a b : Fin k
     have hstep1 :
         (∑ v ∈ Fintype.piFinset (fun _ : Fin k ↦ Finset.Icc 1 M),
           if (∏ i, (v i : ℝ)) ≤ (z : ℝ) / E then ∏ i, (v i : ℝ)⁻¹ else 0) ≤
-        ∑ m ∈ Finset.Icc 1 M, (kDivisorCount k m : ℝ) / (m : ℝ) := by
+        ∑ m ∈ Finset.Icc 1 M, ((Nat.finMulAntidiag k m).card : ℝ) / (m : ℝ) := by
       have hrew :
-          (∑ m ∈ Finset.Icc 1 M, (kDivisorCount k m : ℝ) / (m : ℝ)) =
+          (∑ m ∈ Finset.Icc 1 M, ((Nat.finMulAntidiag k m).card : ℝ) / (m : ℝ)) =
           ∑ v ∈ Fintype.piFinset (fun _ : Fin k ↦ Finset.Icc 1 M),
             ∑ m ∈ Finset.Icc 1 M, if ∏ i, v i = m then (m : ℝ)⁻¹ else 0 := by
         rw [Finset.sum_comm]
         refine Finset.sum_congr rfl fun m hm ↦ ?_
         rcases Finset.mem_Icc.mp hm with ⟨hm1, hmM⟩
         rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul, div_eq_mul_inv]
-        congr 1; congr 1; rw [kDivisorCount]; congr 1; ext v
+        congr 1; congr 1
+        rw [Nat.finMulAntidiag_eq_piFinset_divisors_filter dvd_rfl (by omega : m ≠ 0)]
+        congr 1; ext v
         simp only [Finset.mem_filter, Fintype.mem_piFinset, Finset.mem_Icc, Nat.mem_divisors]
         exact ⟨fun ⟨_, hp⟩ ↦ ⟨fun i ↦ by
             have hd := hp ▸ Finset.dvd_prod_of_mem v (Finset.mem_univ i)
@@ -1119,14 +1038,14 @@ theorem linearFormsPrimeCount_le_of_cutoff {k : ℕ} (hk : 1 ≤ k) (a b : Fin k
     let T_set := (U_E ×ˢ (P'.divisors.filter (fun l ↦ l ≤ M))).sigma fun p ↦
       (Finset.Icc 1 M).filter (fun w : ℕ ↦ w.primeFactors ⊆ p.2.primeFactors)
     have hstep2 :
-        ∑ m ∈ Finset.Icc 1 M, (kDivisorCount k m : ℝ) / (m : ℝ) ≤
-          (∑ u ∈ U_E, (kDivisorCount k u : ℝ) / (u : ℝ)) *
+        ∑ m ∈ Finset.Icc 1 M, ((Nat.finMulAntidiag k m).card : ℝ) / (m : ℝ) ≤
+          (∑ u ∈ U_E, ((Nat.finMulAntidiag k u).card : ℝ) / (u : ℝ)) *
             ∑ L ∈ P'.divisors.filter (fun l ↦ l ≤ M), s.selbergTerms L := by
-      have hterm : ∀ m ∈ Finset.Icc 1 M, (kDivisorCount k m : ℝ) / (m : ℝ) ≤
+      have hterm : ∀ m ∈ Finset.Icc 1 M, ((Nat.finMulAntidiag k m).card : ℝ) / (m : ℝ) ≤
           ∑ t ∈ T_set, if t.1.1 * (t.1.2 * t.2) = m then
-            ((kDivisorCount k t.1.1 : ℝ) / (t.1.1 : ℝ)) *
+            (((Nat.finMulAntidiag k t.1.1).card : ℝ) / (t.1.1 : ℝ)) *
               ((k : ℝ) ^ ω t.1.2 / (t.1.2 : ℝ)) *
-              ((kDivisorCount k t.2 : ℝ) / (t.2 : ℝ)) else 0 := fun m hm ↦ by
+              (((Nat.finMulAntidiag k t.2).card : ℝ) / (t.2 : ℝ)) else 0 := fun m hm ↦ by
         rcases hfactor m hm with ⟨u, hu, L, hL, w, hw, heq⟩
         let t₀ : Σ p : ℕ × ℕ, ℕ := ⟨(u, L), w⟩
         have ht₀ : t₀ ∈ T_set := Finset.mem_sigma.mpr ⟨Finset.mem_product.mpr ⟨hu, hL⟩, hw⟩
@@ -1146,71 +1065,71 @@ theorem linearFormsPrimeCount_le_of_cutoff {k : ℕ} (hk : 1 ≤ k) (a b : Fin k
           (hdisj_uL.mono_right (Finset.mem_filter.mp hw).2)
         have hL_sq : Squarefree L := hP'_sq.squarefree_of_dvd
           (Nat.dvd_of_mem_divisors (Finset.mem_filter.mp hL).1)
-        have htau : kDivisorCount k m ≤ kDivisorCount k u * (k ^ ω L * kDivisorCount k w) := by
-          rw [heq, kDivisorCount_mul_of_coprime hu0 (mul_ne_zero hL0 hw0) (hcop_uL.mul_right hcop_uw)]
-          exact Nat.mul_le_mul_left _ (kDivisorCount_sqfree_mul_le hL_sq hw0)
-        have hval : (kDivisorCount k m : ℝ) / (m : ℝ) ≤
-            ((kDivisorCount k u : ℝ) / (u : ℝ)) * ((k : ℝ) ^ ω L / (L : ℝ)) *
-              ((kDivisorCount k w : ℝ) / (w : ℝ)) := by
-          have htauR : (kDivisorCount k m : ℝ) ≤
-              (kDivisorCount k u : ℝ) * ((k : ℝ) ^ ω L * (kDivisorCount k w : ℝ)) := by
+        have htau : (Nat.finMulAntidiag k m).card ≤ (Nat.finMulAntidiag k u).card * (k ^ ω L * (Nat.finMulAntidiag k w).card) := by
+          rw [heq, card_finMulAntidiag_mul_of_coprime hu0 (mul_ne_zero hL0 hw0) (hcop_uL.mul_right hcop_uw)]
+          exact Nat.mul_le_mul_left _ (card_finMulAntidiag_sqfree_mul_le hL_sq hw0)
+        have hval : ((Nat.finMulAntidiag k m).card : ℝ) / (m : ℝ) ≤
+            (((Nat.finMulAntidiag k u).card : ℝ) / (u : ℝ)) * ((k : ℝ) ^ ω L / (L : ℝ)) *
+              (((Nat.finMulAntidiag k w).card : ℝ) / (w : ℝ)) := by
+          have htauR : ((Nat.finMulAntidiag k m).card : ℝ) ≤
+              ((Nat.finMulAntidiag k u).card : ℝ) * ((k : ℝ) ^ ω L * ((Nat.finMulAntidiag k w).card : ℝ)) := by
             exact_mod_cast htau
           have hmR : (m : ℝ) = (u : ℝ) * ((L : ℝ) * (w : ℝ)) := by exact_mod_cast heq
           rw [hmR]
-          calc (kDivisorCount k m : ℝ) / ((u : ℝ) * ((L : ℝ) * (w : ℝ)))
-              ≤ ((kDivisorCount k u : ℝ) * ((k : ℝ) ^ ω L * (kDivisorCount k w : ℝ))) /
+          calc ((Nat.finMulAntidiag k m).card : ℝ) / ((u : ℝ) * ((L : ℝ) * (w : ℝ)))
+              ≤ (((Nat.finMulAntidiag k u).card : ℝ) * ((k : ℝ) ^ ω L * ((Nat.finMulAntidiag k w).card : ℝ))) /
                   ((u : ℝ) * ((L : ℝ) * (w : ℝ))) :=
                 div_le_div_of_nonneg_right htauR (by positivity)
             _ = _ := by ring
-        calc (kDivisorCount k m : ℝ) / (m : ℝ)
-            ≤ ((kDivisorCount k u : ℝ) / (u : ℝ)) * ((k : ℝ) ^ ω L / (L : ℝ)) *
-                ((kDivisorCount k w : ℝ) / (w : ℝ)) := hval
+        calc ((Nat.finMulAntidiag k m).card : ℝ) / (m : ℝ)
+            ≤ (((Nat.finMulAntidiag k u).card : ℝ) / (u : ℝ)) * ((k : ℝ) ^ ω L / (L : ℝ)) *
+                (((Nat.finMulAntidiag k w).card : ℝ) / (w : ℝ)) := hval
           _ = if t₀.1.1 * (t₀.1.2 * t₀.2) = m then
-                ((kDivisorCount k t₀.1.1 : ℝ) / (t₀.1.1 : ℝ)) *
+                (((Nat.finMulAntidiag k t₀.1.1).card : ℝ) / (t₀.1.1 : ℝ)) *
                   ((k : ℝ) ^ ω t₀.1.2 / (t₀.1.2 : ℝ)) *
-                  ((kDivisorCount k t₀.2 : ℝ) / (t₀.2 : ℝ)) else 0 := by simp [t₀, heq.symm]
+                  (((Nat.finMulAntidiag k t₀.2).card : ℝ) / (t₀.2 : ℝ)) else 0 := by simp [t₀, heq.symm]
           _ ≤ _ := Finset.single_le_sum (f := fun t ↦
             if t.1.1 * (t.1.2 * t.2) = m then
-              ((kDivisorCount k t.1.1 : ℝ) / (t.1.1 : ℝ)) *
+              (((Nat.finMulAntidiag k t.1.1).card : ℝ) / (t.1.1 : ℝ)) *
                 ((k : ℝ) ^ ω t.1.2 / (t.1.2 : ℝ)) *
-                ((kDivisorCount k t.2 : ℝ) / (t.2 : ℝ)) else 0) (fun _ _ ↦ by
+                (((Nat.finMulAntidiag k t.2).card : ℝ) / (t.2 : ℝ)) else 0) (fun _ _ ↦ by
             split_ifs
             · exact mul_nonneg (mul_nonneg (div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))
                 (div_nonneg (pow_nonneg (Nat.cast_nonneg _) _) (Nat.cast_nonneg _)))
                 (div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))
             · exact le_rfl) ht₀
-      calc ∑ m ∈ Finset.Icc 1 M, (kDivisorCount k m : ℝ) / (m : ℝ)
+      calc ∑ m ∈ Finset.Icc 1 M, ((Nat.finMulAntidiag k m).card : ℝ) / (m : ℝ)
           ≤ ∑ t ∈ T_set, ∑ m ∈ Finset.Icc 1 M,
               if t.1.1 * (t.1.2 * t.2) = m then
-                ((kDivisorCount k t.1.1 : ℝ) / (t.1.1 : ℝ)) *
+                (((Nat.finMulAntidiag k t.1.1).card : ℝ) / (t.1.1 : ℝ)) *
                   ((k : ℝ) ^ ω t.1.2 / (t.1.2 : ℝ)) *
-                  ((kDivisorCount k t.2 : ℝ) / (t.2 : ℝ)) else 0 := by
+                  (((Nat.finMulAntidiag k t.2).card : ℝ) / (t.2 : ℝ)) else 0 := by
             rw [Finset.sum_comm]; exact Finset.sum_le_sum hterm
-        _ ≤ ∑ t ∈ T_set, ((kDivisorCount k t.1.1 : ℝ) / (t.1.1 : ℝ)) *
-              ((k : ℝ) ^ ω t.1.2 / (t.1.2 : ℝ)) * ((kDivisorCount k t.2 : ℝ) / (t.2 : ℝ)) :=
+        _ ≤ ∑ t ∈ T_set, (((Nat.finMulAntidiag k t.1.1).card : ℝ) / (t.1.1 : ℝ)) *
+              ((k : ℝ) ^ ω t.1.2 / (t.1.2 : ℝ)) * (((Nat.finMulAntidiag k t.2).card : ℝ) / (t.2 : ℝ)) :=
             Finset.sum_le_sum fun t _ ↦ by
               simp_rw [eq_comm (a := t.1.1 * (t.1.2 * t.2))]
               by_cases hm : t.1.1 * (t.1.2 * t.2) ∈ Finset.Icc 1 M
               · rw [Finset.sum_ite_eq_of_mem' _ _ _ hm]
               · rw [Finset.sum_ite_eq', ite_eq_right hm]; positivity
-        _ = (∑ u ∈ U_E, (kDivisorCount k u : ℝ) / (u : ℝ)) *
+        _ = (∑ u ∈ U_E, ((Nat.finMulAntidiag k u).card : ℝ) / (u : ℝ)) *
               ∑ L ∈ P'.divisors.filter (fun l ↦ l ≤ M),
                 ((k : ℝ) ^ ω L / (L : ℝ)) *
                   ∑ w ∈ (Finset.Icc 1 M).filter (fun w : ℕ ↦ w.primeFactors ⊆ L.primeFactors),
-                    (kDivisorCount k w : ℝ) / (w : ℝ) := by
+                    ((Nat.finMulAntidiag k w).card : ℝ) / (w : ℝ) := by
             rw [Finset.sum_sigma, Finset.sum_product, Finset.sum_mul]
             refine Finset.sum_congr rfl fun u _ ↦ ?_
             rw [Finset.mul_sum]
             refine Finset.sum_congr rfl fun L _ ↦ ?_
             rw [Finset.mul_sum, Finset.mul_sum]
             exact Finset.sum_congr rfl fun w _ ↦ by ring
-        _ ≤ (∑ u ∈ U_E, (kDivisorCount k u : ℝ) / (u : ℝ)) *
+        _ ≤ (∑ u ∈ U_E, ((Nat.finMulAntidiag k u).card : ℝ) / (u : ℝ)) *
               ∑ L ∈ P'.divisors.filter (fun l ↦ l ≤ M), s.selbergTerms L := by
             refine mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun L hL ↦ ?_)
               (Finset.sum_nonneg fun _ _ ↦ by positivity)
             have hL_dvd : L ∣ P' := Nat.dvd_of_mem_divisors (Finset.mem_filter.mp hL).1
             have hL_sq : Squarefree L := hP'_sq.squarefree_of_dvd hL_dvd
-            have hw_ub := sum_kDivisorCount_div_primeFactors_subset_le (k := k) (S := L.primeFactors)
+            have hw_ub := sum_card_finMulAntidiag_div_primeFactors_subset_le (k := k) (S := L.primeFactors)
               (fun p hp ↦ Nat.prime_of_mem_primeFactors hp) M
             have hg_L : ((k : ℝ) ^ ω L / (L : ℝ)) *
                 ∏ p ∈ L.primeFactors, ((1 - (p : ℝ)⁻¹)⁻¹) ^ k ≤ s.selbergTerms L := by
@@ -1250,7 +1169,7 @@ theorem linearFormsPrimeCount_le_of_cutoff {k : ℕ} (hk : 1 ≤ k) (a b : Fin k
             exact (mul_le_mul_of_nonneg_left hw_ub (by positivity)).trans hg_L
     exact hharm.trans (hstep1.trans (hstep2.trans
       (mul_le_mul_of_nonneg_right
-        (sum_kDivisorCount_div_primeFactors_subset_le (k := k) (S := E.primeFactors)
+        (sum_card_finMulAntidiag_div_primeFactors_subset_le (k := k) (S := E.primeFactors)
           (fun p hp ↦ Nat.prime_of_mem_primeFactors hp) M)
         (Finset.sum_nonneg fun L hL ↦
           (s.selbergTerms_pos ((Nat.dvd_of_mem_divisors (Finset.mem_filter.mp hL).1).trans (hs_prod ▸ dvd_mul_left P' E'))).le))))
