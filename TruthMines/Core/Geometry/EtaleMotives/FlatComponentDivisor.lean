@@ -108,4 +108,38 @@ theorem flatComponentDivisor_at_vertical [IsLocallyNoetherian X] (q : X.function
   let η := stalkMinimalComponents z p
   exact (geometric_summand j z hz a b ha hb' p η.1 rfl η.2).symm
 
+/-- Every horizontal coefficient vanishes, including on singular intersections
+of distinct components of the flat source. -/
+theorem flatComponentDivisor_at_horizontal (q : X.functionField) (hq : q ≠ 0)
+    (z : T) (hz : j z = genericPoint X) : flatComponentDivisor j q z = 0 := by
+  rw [principalSum_apply]
+  apply Finset.sum_eq_zero
+  intro η _
+  apply mul_eq_zero_of_right
+  let W := pointClosure T η.1.val
+  obtain ⟨w,hw⟩ : z ∈ Set.range W.inclusion := by
+    rw [pointClosure_range]
+    exact η.2.mem_closure
+  refine (congrArg (fun x ↦ componentPrincipalCycle j η.1 q x) hw.symm).trans ?_
+  exact (cycleExtend_apply_image (X := W.carrier) (Y := T)
+    ⟨W.inclusion,W.inclusion.isClosedEmbedding.injective⟩ (principalCycle _) w).trans
+    (ord_pullback_horizontal (W.inclusion ≫ j) (flat_component_generic j η.1) w ((congrArg j hw).trans hz) q hq)
+
+/-- The weighted full component divisor is already a rational equivalence
+in its true degree whenever the flat source is pure in that degree plus one. -/
+theorem flatComponentDivisor_is_relation (δ : CycleDimensionFunction T) (k : ℤ)
+    (hd : ∀ η : genericPoints T, δ.dim η.val = k+1) (q : X.functionField) (hq : q ≠ 0) :
+    ∃ c : degreeCycles δ k, c.val = flatComponentDivisor j q ∧ c ∈ rationalEquivalences δ k := by
+  let W (η : genericPoints T) := pointClosure T η.val
+  have h (η : genericPoints T) : δ.dim ((W η).inclusion (genericPoint (W η).carrier)) = k+1 :=
+    (congrArg δ.dim (pointClosure_generic η.val)).trans (hd η)
+  let p (η : genericPoints T) := functionFieldMapOfGeneric ((W η).inclusion ≫ j) (flat_component_generic j η)
+  let c (η : genericPoints T) := (W η).divisorInDegree δ k (h η) (p η q)
+  refine ⟨∑ η : genericPoints T, (genericMultiplicity T η.val : ℤ) • c η, ?_, ?_⟩
+  · exact map_sum (degreeCycles δ k).subtype _ _ |>.trans (by simp [c,flatComponentDivisor,componentPrincipalCycle,W,p,IntegralSubscheme.divisorInDegree])
+  · apply (rationalEquivalences δ k).sum_mem
+    intro η _
+    apply (rationalEquivalences δ k).zsmul_mem
+    exact AddSubgroup.subset_closure ⟨W η,h η,p η q,(map_ne_zero (p η).hom).mpr hq,rfl⟩
+
 end TruthMines.Core.Geometry.EtaleMotives

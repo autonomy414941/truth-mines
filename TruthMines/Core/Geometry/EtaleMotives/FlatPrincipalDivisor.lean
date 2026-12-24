@@ -112,12 +112,12 @@ private theorem unit_at_generic (z : X) (hz : z = genericPoint X) (a : X.functio
   change X.presheaf.stalkSpecializes _ a = a
   simp
 
-omit [IsLocallyNoetherian X] in
-/-- A horizontal prime divisor has zero coefficient in the pullback of a
-rational function from the base. -/
-theorem ord_pullback_over_generic (v : V) (hz : j v = genericPoint X)
-    (a : X.functionField) (ha : a ≠ 0) :
-    V.ord (functionFieldMapOfGeneric j (generic_image_flat j) a) v = 0 := by
+omit [AlgebraicGeometry.Flat j] [IsLocallyNoetherian X] in
+/-- A horizontal point has zero order for any nonzero rational function
+pulled back by a generically dominant morphism, even without flatness. -/
+theorem ord_pullback_horizontal (h : j (genericPoint V) = genericPoint X)
+    (v : V) (hz : j v = genericPoint X) (a : X.functionField) (ha : a ≠ 0) :
+    V.ord (functionFieldMapOfGeneric j h a) v = 0 := by
   by_cases hv : coheight v = 1
   · obtain ⟨b,rfl⟩ := unit_at_generic _ hz a ha
     rw [functionFieldMapOfGeneric_algebraMap]
@@ -129,6 +129,12 @@ theorem ord_pullback_over_generic (v : V) (hz : j v = genericPoint X)
     exact Ring.ordFrac_of_isUnit hu
   · exact V.ord_eq_zero_of_coheight_neq_one hv _
 
+
+omit [IsLocallyNoetherian X] in
+theorem ord_pullback_over_generic (v : V) (hz : j v = genericPoint X)
+    (a : X.functionField) (ha : a ≠ 0) :
+    V.ord (functionFieldMapOfGeneric j (generic_image_flat j) a) v = 0 :=
+  ord_pullback_horizontal j (generic_image_flat j) v hz a ha
 
 /-- Every coefficient of the genuine principal cycle of a flat pullback is
 the closed-fibre length times the coefficient below it in codimension one;
