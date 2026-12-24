@@ -120,6 +120,7 @@ private theorem offset_ray_positive {k : ℕ} {b : Fin k→ℂ} (hb : b∈positi
     {v : Fin k→ℝ} (hv : ∀ i,0≤v i) {t : ℝ} (ht : 0≤t) :
     rayCutoff b v (t:ℂ)∈positiveProductTube k := by
   intro i
+  change 0 < (rayCutoff b v (t:ℂ) i).re
   simp only [rayCutoff,Complex.add_re,Complex.mul_re,Complex.ofReal_re,Complex.ofReal_im,zero_mul,sub_zero]
   exact add_pos_of_pos_of_nonneg (hb i) (mul_nonneg ht (hv i))
 

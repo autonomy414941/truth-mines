@@ -177,6 +177,7 @@ private theorem shiftedTimes_re {k : ℕ} (z : Fin k→ℂ) (w : RelativeVariabl
 theorem shiftedTimes_maps {k : ℕ} {z : Fin k→ℂ} (hz : z∈positiveProductTube k)
     (w : RelativeVariables k) : shiftedTimes z w∈positiveProductTube k := by
   intro i
+  change 0 < (shiftedTimes z w i).re
   rw [shiftedTimes_re]
   exact hz i
 

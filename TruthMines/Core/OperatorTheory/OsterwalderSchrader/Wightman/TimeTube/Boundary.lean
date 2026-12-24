@@ -337,7 +337,7 @@ private theorem direction_continuous {k : ℕ} (K : Regulator k E) (f : 𝓢(E,�
       fun v => ∑ i : Fin k,v i • timeGradient (K.lift (Pi.single i 1)) f := by
     funext v
     ext w
-    simp only [timeGradient,ContinuousLinearMap.comp_apply,SchwartzMap.evalCLM_apply_apply,
+    simp only [timeGradient,SchwartzMap.lineDerivOpCLM_eq,ContinuousLinearMap.comp_apply,SchwartzMap.evalCLM_apply_apply,
       SchwartzMap.fderivCLM_apply,SchwartzMap.sum_apply,SchwartzMap.smul_apply]
     rw [hVec v,map_sum]
     exact Finset.sum_congr rfl (fun i _ => map_smul ..)
@@ -347,7 +347,7 @@ private theorem direction_continuous {k : ℕ} (K : Regulator k E) (f : 𝓢(E,�
 private theorem gradient_at_zero {k : ℕ} (K : Regulator k E) (f : 𝓢(E,ℂ)) :
     timeGradient (K.lift (0:Fin k→ℝ)) f=0 := by
   ext w
-  simp [timeGradient,SchwartzMap.evalCLM_apply_apply]
+  simp [timeGradient,SchwartzMap.lineDerivOpCLM_eq,SchwartzMap.evalCLM_apply_apply]
 
 private theorem cube_comparison {k : ℕ} (K : Regulator k E) (B : 𝓢(E,ℂ)→ℝ)
     (hB : ∀ f e,e∈smallCutoffCube k → ‖testedPair K f (realVectorCutoff e)‖≤B f)
@@ -406,6 +406,7 @@ theorem smallCutoff_eventually (k : ℕ) :
   filter_upwards [self_mem_nhdsWithin (s:=positiveRealCutoffs k) (a:=(0:Fin k→ℝ)),
     nhdsWithin_le_nhds (hQ.mem_nhds hQ₀)] with e he hqe
   exact fun i => ⟨he i,(mem_iInter.mp hqe i).le⟩
+
 theorem joint_boundary {k : ℕ} (K : Regulator k E) :
     ∃ W : 𝓢(E,ℂ)→L[ℂ]ℂ, ∀ f,
       Tendsto (fun e : Fin k→ℝ => testedPair K f (realVectorCutoff e))

@@ -43,6 +43,7 @@ theorem jointCutoff_re {k : ℕ} (z : Fin k→ℂ) (a : TemporalMomentum k) (i :
 theorem jointCutoff_mem {k : ℕ} {z : Fin k→ℂ} (hz : z∈positiveProductTube k)
     (a : TemporalMomentum k) : jointCutoff z a∈positiveProductTube k := by
   intro i
+  change 0 < (jointCutoff z a i).re
   rw [jointCutoff_re]
   exact hz i
 

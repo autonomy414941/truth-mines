@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.WickModel
 public import Mathlib.Analysis.Distribution.SchwartzSpace.Deriv
 public import Mathlib.Analysis.Calculus.ParametricIntegral
 public import Mathlib.Analysis.Complex.RealDeriv
@@ -33,12 +34,12 @@ open scoped Topology Interval BigOperators SchwartzMap
 
 namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.TimeTube
 
-def positiveProductTube (k : ℕ) : Set (Fin k → ℂ) :=
-  {z | ∀ j, 0 < (z j).re}
+abbrev positiveProductTube (k : ℕ) : Set (Fin k → ℂ) :=
+  Wick.tube ComplexTime.openHalf k
 
 theorem positiveProductTube_open (k : ℕ) : IsOpen (positiveProductTube k) := by
   rw [show positiveProductTube k = ⋂ i : Fin k, {z | 0 < (z i).re} by
-    ext z; simp [positiveProductTube] ]
+    ext z; simp [positiveProductTube, Wick.tube, ComplexTime.openHalf] ]
   exact isOpen_iInter_of_finite fun i =>
     isOpen_lt continuous_const (Complex.continuous_re.comp (continuous_apply i))
 
@@ -47,7 +48,7 @@ def realVectorCutoff {k : ℕ} (s : Fin k → ℝ) : Fin k → ℂ := fun i => (
 theorem realVectorCutoff_mem {k : ℕ} {s : Fin k → ℝ} (hs : ∀ i, 0 < s i) :
     realVectorCutoff s ∈ positiveProductTube k := by
   intro i
-  simpa [realVectorCutoff] using hs i
+  simpa [realVectorCutoff, ComplexTime.openHalf] using hs i
 
 def rayCutoff {k : ℕ} (b : Fin k → ℂ) (v : Fin k → ℝ) (q : ℂ) : Fin k → ℂ :=
   fun i => b i + q * (v i : ℂ)
@@ -414,10 +415,9 @@ private theorem schwartz_rapid_constant (g : 𝓢(E,ℂ)) (r : ℕ) :
     (SchwartzMap.norm_le_seminorm ℂ g w) (by simpa using SchwartzMap.norm_pow_mul_le_seminorm ℂ g r w)
   simpa only [pow_zero,one_mul,A] using h
 
-def timeGradient (d : E) :
+abbrev timeGradient (d : E) :
     𝓢(E,ℂ)→L[ℂ]𝓢(E,ℂ) :=
-  (SchwartzMap.evalCLM ℂ (E) ℂ d).comp
-    (SchwartzMap.fderivCLM ℂ (E) ℂ)
+  LineDeriv.lineDerivOpCLM ℂ 𝓢(E,ℂ) d
 
 private theorem shifted_test_deriv (d : E) (f : 𝓢(E,ℂ))
     (w : E) (s : ℝ) :

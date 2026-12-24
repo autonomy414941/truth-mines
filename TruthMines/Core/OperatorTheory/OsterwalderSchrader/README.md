@@ -193,8 +193,9 @@ classical neutral scalar reconstruction theorem of A. S. Wightman,
 Phys. Rev. 101 (1956), 860–866](https://doi.org/10.1103/PhysRev.101.860).
 The standard spacelike cluster axiom supplies the uniqueness of the vacuum.
 The inputs are the actual tempered distributions on Mathlib Schwartz spaces
-over the full (4n)-dimensional spacetime coordinate spaces; normalization, Hermiticity, simultaneous Poincaré
-covariance, Wightman positivity, adjacent spacelike locality, the full
+over the full (4n)-dimensional spacetime coordinate spaces; normalization,
+Hermiticity, simultaneous Poincaré covariance, Wightman positivity,
+adjacent spacelike locality, the full
 suffix-translation momentum cone condition and spacelike clustering are
 stated on these distributions.
 
@@ -238,7 +239,13 @@ boundary step of
 Section IV.2, (4.6)--(4.7)](https://doi.org/10.1007/BF01608978), using the
 classical Fourier--Laplace boundary theorem of Vladimirov. The input
 is a jointly holomorphic time tube with actual real spatial gaps and
-the polynomial inverse-distance estimate of linear arity order.
+the polynomial inverse-distance estimate of linear arity order. In the
+notation of the implemented input, the estimate is
+$A\exp(Bk^2)[(1+\lVert x\rVert)(1+\sum_i|z_i|)
+(1+\sum_i(\operatorname{Re}z_i)^{-1})]^{mk}$. This is the
+post-continuation tube estimate, not the original factorial growth
+condition on the Euclidean distributions. A constant tube family
+(evaluation $1$, $m=B=0$, $A=1$) already satisfies the analytic input.
 
 There is a unique actual absolute tempered distribution family, with
 the normalized zero-point entry and the full simultaneous limit as
@@ -253,7 +260,8 @@ one-gap marginals.
 The joint temporal-momentum distribution is paired against the
 Euclidean Fourier transform (including its actual factor $2\pi$)
 of every Schwartz test of all successive physical time shifts. Compact
-exponential packet transport gives the exact Fourier--Laplace pairing,
+exponential packet transport gives the exact Fourier--Laplace pairing
+for real positive cutoffs and compactly supported frequency tests,
 and the distribution vanishes on every test supported outside the
 closed nonnegative time-momentum orthant. Both regulated and boundary
 pairings are true integrals. The original spacetime family and the
