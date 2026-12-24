@@ -100,12 +100,24 @@ compatible with this geometric fibre.
 
 [GaloisKummerComparison.lean](GaloisKummerComparison.lean) compares the existing field Kummer isomorphism with the native continuous-cohomology isomorphism for the actual Galois action on roots of unity, using the same quotient by powers. It sends the existing étale connecting class to the Galois connecting class. At integral coefficient level [GaloisTateComparison.lean](GaloisTateComparison.lean) identifies the compatible roots representation with muTateGlobal over the separable closure, respecting automorphisms via muTateGlobalMap. See [the continuous Galois Kummer package](../../NumberTheory/PadicHodge/README.md#continuous-galois-kummer-theory-track-122) for the integral continuous H¹ theorem. These are Kummer-coefficient comparisons, not a general comparison theorem for all sheaves.
 
+## Adic cohomology and geometric Galois actions
+
+The next stage, described in [AdicCohomology.md](AdicCohomology.md), provides
+the exact inverse image of abelian sheaves on the native small pro-étale
+sites, its canonical constant and topological coefficient comparisons,
+and the functorial linear pullback in every degree. The integral
+cohomology specializes definitionally to Mathlib's
+`Scheme.EllAdicCohomology`; rational cohomology uses the actual sheaf of
+continuous functions into the adic field. The geometric Galois action
+comes from the actual base-change scheme, with a cyclotomic twist and
+invariant submodule at the representation level.
+
 ## What is not yet included
 
-Later Track 12.2 PRs will build the general geometric theory of `ℤ_ℓ` / `ℚ_ℓ` coefficients (complementing
-Mathlib's pro-étale `AlgebraicGeometry.Scheme.EllAdicCohomology`), proper and
-smooth base change, Poincaré duality for smooth projective varieties, and the
-`ℓ`-adic cycle-class map.
+For general geometric cohomology, the classical finite-level inverse-system
+comparison, rationalization, proper and smooth base change, Poincaré duality for smooth projective
+varieties, continuity of higher geometric Galois actions, and the
+l-adic cycle-class map remain separate goals.
 
 ## References
 
