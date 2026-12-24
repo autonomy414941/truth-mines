@@ -618,7 +618,6 @@ lemma rainichProj_identities {μ : ℝ} {G TM : Matrix (Fin 4) (Fin 4) ℝ}
     ring
   exact ⟨hsum, hpp, hmm, hpm, hmp, hsa_p, hsa_m, hbil_p, hbil_m, hquad⟩
 
-
 /-! ### 2. Horizon Rainich Evaluation, Axis-Pole Calibration, and Uniform Transition Bound -/
 
 /-- Mixed `(1, 1)` Papapetrou operator `M(x) = (g(x))⁻¹ * F(x)`. -/
@@ -1977,7 +1976,6 @@ private lemma modelNonpole_g_cp_horizon_and_derivs
       hrow_u hboost_norm hw hw1 hg22 hg23 hg33 hg02 hg03 hg00).1
   exact ⟨hg22, hg23, hg32, hg33, hg02, hg20, hg03, hg30, hg00, hdr_02, hdr_03, hdr_00⟩
 
-
 private lemma matAct4_smul (A : Matrix (Fin 4) (Fin 4) ℝ) (c : ℝ) (v : Vec4) :
     matAct4 A (c • v) = c • matAct4 A v := by
   ext i
@@ -2622,7 +2620,6 @@ private lemma abs_le_mul_pow_of_hasDerivAt_zero_cc {f f' : ℝ → ℝ} {r M : �
             (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (abs_nonneg c) hc_abs k) hM)
             (abs_nonneg r)
       _ = M * (|r| ^ k * |r|) := by ring
-
 
 private def rotZMat4_cc (θ : ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
   !![(1 : ℝ), 0, 0, 0;
@@ -5868,8 +5865,6 @@ lemma modelShell_rainich_collar_calibration
       _ < ε * |r| ^ 3 := by nlinarith only [hε, hr3_pos]
   exact ⟨hlim_Q, hlim_pdQ, hlim_Ψ⟩
 
-
-
 private lemma forall_fin4_sc {P : Fin 4 → Prop}
     (h0 : P 0) (h1 : P 1) (h2 : P 2) (h3 : P 3) : ∀ i : Fin 4, P i
   | ⟨0, _⟩ => h0
@@ -6953,7 +6948,6 @@ private lemma poleRainichFrameMat4_properties
     simpa only [smul_zero, zero_add, add_zero] using h1
   · intro L
     rw [Matrix.mul_assoc, hFFi, Matrix.mul_one]
-
 
 private lemma pole_beta_sign_of_bounds
     {a₀ s₁ s₂ α β Q B₁ B₂ Ψ_t rat X Y : ℝ}
@@ -9271,7 +9265,6 @@ lemma exists_smooth_inverse_on_modelShellCollar
       exact hbij_H2.mapsTo hzH2
   exact ⟨Ξ_inv, hOpenUΩ, (hΞ_maps.mono_left hU₃_sub).image_subset, hH_sub,
     hInj.bijOn_image, hcd_inv, hmaps_inv, hleft, hright, hJ_inv, hdet_inv, hH_iff⟩
-
 
 /-! ### Section 4: Diffeomorphic Pushforward of the Axisymmetric Model Collar Witness -/
 

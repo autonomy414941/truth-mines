@@ -28,7 +28,7 @@ open scoped ContDiff Real Topology
 
 namespace TruthMines.RotatingDegenerateHawkingRigidity
 
-/-! ### Section C2: Stationary Gaussian Null Collar Handoff, Hadamard Quotients, and GNC Inverse Metric Factorization (`0 sorry`) -/
+/-! ### Section C2: Stationary Gaussian Null Collar Handoff, Hadamard Quotients, and GNC Inverse Metric Factorization -/
 
 /-- Calibrated two-sided stationary Gaussian null collar around a rotating mean-degenerate 4D
 pure-vacuum horizon `H ⊆ Ω`, equipped with the stationary Gaussian null geodesic map
@@ -223,7 +223,7 @@ lemma collarRegFrameMat4_det_ne_zero_of_nhek_horizon
       rw [hre]; positivity
     linarith
 
-/-! ### 1D Two-Sided Mean-Value Smooth Quotient Bounds across `r = 0` (`0 sorry`) -/
+/-! ### 1D Two-Sided Mean-Value Smooth Quotient Bounds across `r = 0` -/
 
 /-- General two-sided power bound from `f 0 = 0` and `|f' s| ≤ (k + 1) * C * |s| ^ k` on
 `[-r_max, r_max]`. -/
@@ -347,67 +347,7 @@ lemma mvt_abs_le_mul_abs {f f' : ℝ → ℝ} {r_max M : ℝ}
   rw [abs_div, div_le_iff₀ (abs_pos.mpr hr_ne)]
   exact h1 r hr
 
-/-- Second-order two-sided MVT bound (`|f r| ≤ (M₂ / 2) * r²`) and quotient bound
-(`|f r / r²| ≤ M₂ / 2`) when `f 0 = 0` and `f' 0 = 0`. -/
-lemma mvt_abs_le_half_mul_sq {f f' f'' : ℝ → ℝ} {r_max M₂ : ℝ}
-    (hr_max : 0 ≤ r_max) (hM₂ : 0 ≤ M₂)
-    (hderiv1 : ∀ s ∈ Icc (-r_max) r_max, HasDerivAt f (f' s) s)
-    (hderiv2 : ∀ s ∈ Icc (-r_max) r_max, HasDerivAt f' (f'' s) s)
-    (hf0 : f 0 = 0) (hf'0 : f' 0 = 0)
-    (hbd2 : ∀ s ∈ Icc (-r_max) r_max, |f'' s| ≤ M₂) :
-    (∀ r ∈ Icc (-r_max) r_max, |f r| ≤ (M₂ / 2) * r ^ 2) ∧
-    (∀ r ∈ Icc (-r_max) r_max, r ≠ 0 → |f r / r ^ 2| ≤ M₂ / 2) := by
-  have h1 := (mvt_abs_le_mul_abs hr_max hM₂ hderiv2 hf'0 hbd2).1
-  have h2 : ∀ r ∈ Icc (-r_max) r_max, |f r| ≤ (M₂ / 2) * r ^ 2 := by
-    intro r hr
-    have hm := mvt_abs_le_pow_succ f f' 1 hr_max (by positivity : 0 ≤ M₂ / 2) hderiv1 hf0
-      (fun s hs => by
-        have hs1 := h1 s hs
-        push_cast; linarith) r hr
-    rwa [sq_abs] at hm
-  refine ⟨h2, fun r hr hr_ne => ?_⟩
-  have hr2_pos : 0 < r ^ 2 := sq_pos_of_ne_zero hr_ne
-  rw [abs_div, abs_of_pos hr2_pos, div_le_iff₀ hr2_pos]
-  exact h2 r hr
-
-/-- Uniform bound on the radial derivative `(r * f' r - f r) / r²` of `f r / r` when `f 0 = 0` and
-`|f'' s| ≤ M₂`. -/
-lemma mvt_deriv_div_le {f f' f'' : ℝ → ℝ} {r_max M₂ : ℝ}
-    (hr_max : 0 ≤ r_max) (hM₂ : 0 ≤ M₂)
-    (hderiv1 : ∀ s ∈ Icc (-r_max) r_max, HasDerivAt f (f' s) s)
-    (hderiv2 : ∀ s ∈ Icc (-r_max) r_max, HasDerivAt f' (f'' s) s)
-    (hf0 : f 0 = 0)
-    (hbd2 : ∀ s ∈ Icc (-r_max) r_max, |f'' s| ≤ M₂) :
-    ∀ r ∈ Icc (-r_max) r_max, r ≠ 0 →
-      HasDerivAt (fun s => f s / s) ((r * f' r - f r) / r ^ 2) r ∧
-      |(r * f' r - f r) / r ^ 2| ≤ M₂ / 2 := by
-  let N_fn : ℝ → ℝ := fun s => s * f' s - f s
-  have hN_deriv : ∀ s ∈ Icc (-r_max) r_max, HasDerivAt N_fn (s * f'' s) s := by
-    intro s hs
-    have hmul := (hasDerivAt_id' s).fun_mul (hderiv2 s hs)
-    have hsub := hmul.fun_sub (hderiv1 s hs)
-    convert hsub using 1
-    ring
-  have hN0 : N_fn 0 = 0 := by simp [N_fn, hf0]
-  have hN_bd : ∀ r ∈ Icc (-r_max) r_max, |N_fn r| ≤ (M₂ / 2) * r ^ 2 := by
-    intro r hr
-    have hm := mvt_abs_le_pow_succ N_fn (fun s => s * f'' s) 1 hr_max
-      (by positivity : 0 ≤ M₂ / 2) hN_deriv hN0
-      (fun s hs => by
-        rw [abs_mul, pow_one]
-        have hm' := mul_le_mul_of_nonneg_left (hbd2 s hs) (abs_nonneg s)
-        push_cast; linarith) r hr
-    rwa [sq_abs] at hm
-  intro r hr hr_ne
-  refine ⟨?_, ?_⟩
-  · have hd := (hderiv1 r hr).fun_div (hasDerivAt_id' r) hr_ne
-    convert hd using 1
-    ring
-  · have hr2_pos : 0 < r ^ 2 := sq_pos_of_ne_zero hr_ne
-    rw [abs_div, abs_of_pos hr2_pos, div_le_iff₀ hr2_pos]
-    exact hN_bd r hr
-
-/-! ### Corotating Gaussian Null Jacobian and Inverse Metric Factorization (`0 sorry`) -/
+/-! ### Corotating Gaussian Null Jacobian and Inverse Metric Factorization -/
 
 /-- `4 × 4` column Jacobian matrix `J_corot(r, y, θ)` of the corotating Gaussian null map
 `(v_K, r, y, θ̃) ↦ ΦT v_K (Ψ₀ r (sphereChart2 y (θ̃ - Ω_rot v_K)))` at `v_K = 0`:
@@ -452,7 +392,7 @@ lemma inner_sphereChart2_sphereChartDphi3 (y θ : ℝ) :
 `J_corot(r, y, θ)ᵀ * g(Ψ₀ r q) * J_corot(r, y, θ) = boostedGncMat4 r Γ₀ F h₁ h₂ g₁₁ g₁₂ g₂₂`
 and exact contravariant inverse metric factorization
 `(g(Ψ₀ r q))⁻¹ = J_corot(r, y, θ) * boostedGncInvMat4 r Γ₀ F h₁ h₂ g₁₁ g₁₂ g₂₂ * J_corot(r, y, θ)ᵀ`
-without requiring any chart inversion (`0 sorry`). -/
+without requiring any chart inversion. -/
 theorem corotGncJacMat4_gram_and_inv_metric_eq
     {g : Sym2Field4} {T Z L₀ : VecField4} {Γ_DL : Vec4 → ℝ}
     {Ψ₀ : ℝ → Vec3 → Vec4} {Ω_rot r y θ F h₁ h₂ : ℝ}
@@ -582,7 +522,7 @@ theorem corotGncJacMat4_gram_and_inv_metric_eq
     _ = J * Ginv * J.transpose := by
         rw [Matrix.nonsing_inv_mul _ (isUnit_iff_ne_zero.mpr hdet_g), Matrix.one_mul]
 
-/-! ### Smooth Even-in-`q₀` Sphere Profiles Lifted to Global `C¹(ℝ × ℝ)` `(t, y)` Coefficients (`0 sorry`) -/
+/-! ### Smooth Even-in-`q₀` Sphere Profiles Lifted to Global `C¹(ℝ × ℝ)` `(t, y)` Coefficients -/
 
 /-- Extended `y`-derivative on `Ioo (-r_reg) r_reg ×ˢ Icc (-1) 1` of `y ↦ F (r, mkVec3 √(1-y²) 0 y)`
 for any `C²` function `F : ℝ × Vec3 → ℝ` satisfying `F (r, mkVec3 (-u) 0 y) = F (r, mkVec3 u 0 y)`. -/
@@ -633,11 +573,6 @@ lemma meridianArc2_subset_unitSphere2 : meridianArc2 ⊆ unitSphere2 := by
 lemma mkVec3_sqrt_mem_meridianArc2 {y : ℝ} (hy : y ∈ Icc (-1 : ℝ) 1) :
     mkVec3 (Real.sqrt (1 - y ^ 2)) 0 y ∈ meridianArc2 :=
   ⟨y, hy, rfl⟩
-
-lemma mkVec3_pole_mem_unitSphere2 (σ : ℝ) (hσ : σ = 1 ∨ σ = -1) :
-    mkVec3 0 0 σ ∈ unitSphere2 := by
-  rcases hσ with rfl | rfl <;>
-    simp [unitSphere2, EuclideanSpace.norm_eq, Fin.sum_univ_three, mkVec3]
 
 lemma mkVec3_pole_mem_meridianArc2 (σ : ℝ) (hσ : σ = 1 ∨ σ = -1) :
     mkVec3 0 0 σ ∈ meridianArc2 := by
@@ -717,7 +652,7 @@ lemma fderiv_even_q0_eq_zero_at_axis
   linarith
 
 /-- Continuity of `evenSphereDerivY F` on `Ioo (-r_reg) r_reg ×ˢ Icc (-1) 1` across both poles
-`y = ±1` (`0 sorry`). -/
+`y = ±1`. -/
 lemma continuousOn_evenSphereDerivY
     {r_reg : ℝ} {O_reg : Set Vec3} (hOpen_O : IsOpen O_reg) (hS2_O : meridianArc2 ⊆ O_reg)
     {F : ℝ × Vec3 → ℝ}
@@ -920,7 +855,7 @@ lemma continuousOn_evenSphereDerivY
 
 /-- `evenSphereExtY F r y` agrees with the integral representation
 `F (r, mkVec3 1 0 0) + ∫ u in 0..y, evenSphereDerivYClamped F r u` for all `y ∈ ℝ`, yielding
-`HasDerivAt (evenSphereExtY F r) (evenSphereDerivYClamped F r y) y` everywhere on `ℝ` (`0 sorry`). -/
+`HasDerivAt (evenSphereExtY F r) (evenSphereDerivYClamped F r y) y` everywhere on `ℝ`. -/
 lemma hasDerivAt_evenSphereExtY_y
     {r_reg : ℝ} {O_reg : Set Vec3} (hOpen_O : IsOpen O_reg) (hS2_O : meridianArc2 ⊆ O_reg)
     {F : ℝ × Vec3 → ℝ}
@@ -1095,7 +1030,7 @@ lemma hasDerivAt_evenSphereExtY_y
   rw [h_ext_eq]
   exact hH_deriv y
 
-/-- Joint continuity of `evenSphereExtY F` on `Ioo (-r_reg) r_reg ×ˢ univ` (`0 sorry`). -/
+/-- Joint continuity of `evenSphereExtY F` on `Ioo (-r_reg) r_reg ×ˢ univ`. -/
 lemma continuousOn_evenSphereExtY
     {r_reg : ℝ} {O_reg : Set Vec3} (hOpen_O : IsOpen O_reg) (hS2_O : meridianArc2 ⊆ O_reg)
     {F : ℝ × Vec3 → ℝ}
@@ -1269,7 +1204,7 @@ lemma continuousOn_evenSphereExtY
             (by simp [Function.uncurry, evenSphereExtY, hy_lt, hy_gt])
 
 /-- Radial `r`-derivative `HasDerivAt (fun s => evenSphereExtY F s y) (evenSphereExtDr F r y) r`
-for any `C^∞` even-in-`q₀` profile `F` on `Ioo (-r_reg) r_reg ×ˢ O_reg` (`0 sorry`). -/
+for any `C^∞` even-in-`q₀` profile `F` on `Ioo (-r_reg) r_reg ×ˢ O_reg`. -/
 lemma hasDerivAt_evenSphereExtY_r
     {r_reg : ℝ} {O_reg : Set Vec3} (hOpen_O : IsOpen O_reg) (hS2_O : meridianArc2 ⊆ O_reg)
     {F : ℝ × Vec3 → ℝ}
@@ -1449,7 +1384,7 @@ lemma even_q0_fderiv_r
     exact hF_even s hs u y hu hnu
   exact (hd1.congr_of_eventuallyEq hev.symm).unique hd2
 
-/-- **Global `C¹(ℝ × ℝ)` `(t, y)` Coefficient Lifting Theorem (`0 sorry`)**:
+/-- **Global `C¹(ℝ × ℝ)` `(t, y)` Coefficient Lifting Theorem**:
 For any `C^∞` profile `F : ℝ × Vec3 → ℝ` on `Ioo (-r_reg) r_reg ×ˢ O_reg` even in `q₀`
 (`F (r, mkVec3 (-u) 0 y) = F (r, mkVec3 u 0 y)`), lifting along
 `r_cl(t) = σ_side * Real.exp (clampUpperC2 b₀ t)` (`σ_side ^ 2 = 1`, `Real.exp (b₀ + 1) ≤ r_reg / 2`)

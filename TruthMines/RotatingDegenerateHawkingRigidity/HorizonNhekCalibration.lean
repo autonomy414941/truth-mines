@@ -2739,7 +2739,7 @@ theorem corotating_affine_gnc_metric_properties
   exact ⟨h00, hp00, h02, (hsym 2 0).trans h02, h03, (hsym 3 0).trans h03,
     h22, h23, (hsym 3 2).trans h23, h33, hJ_det_ne⟩
 
-/-! ### Part 3: Near-Horizon Vacuum Ricci Evaluation, NHEK Identification, and All-Order Transverse Axial Jet Induction (`0 sorry`) -/
+/-! ### Part 3: Near-Horizon Vacuum Ricci Evaluation, NHEK Identification, and All-Order Transverse Axial Jet Induction -/
 
 /-- Horizon jet flatness up to transverse order `m` on an open set `V ⊆ Vec4`: `f` is `C^∞` on `V`
 and `iterPderiv4 L f z = 0` for all `z ∈ V` with `z 1 = 0` whenever `L` contains at most `m` copies
@@ -4799,7 +4799,7 @@ private lemma affineGnc_axial_jet_step3
   exact upgrade_of_pderiv0_pderiv1_flat_and_periodic hΩ_ne hOpen_reg hV_sub hhor_mem
     (hG_sm B A) (hG_helix_entry B A) (hG_per_entry B A) (ih B A) hp01_BA
 
-/-- **All-Order `C^∞` Transverse Axial Jet Induction on `affineGncRegSet4` (`0 sorry`)**:
+/-- **All-Order `C^∞` Transverse Axial Jet Induction on `affineGncRegSet4`**:
 Given the `m = 1` base case `∀ α β : Fin 4, IsAxialFlatUpTo V_reg 1 (fun w => G_aff w α β)` on a
 pure-vacuum corotating affine Gaussian null pullback metric `G_aff`, `IsAxialFlatUpTo V_reg m`
 holds for **every** order `m ∈ ℕ` and all components `α, β : Fin 4`. -/
@@ -4942,7 +4942,7 @@ theorem affineGnc_all_order_axial_jets
   | zero => exact (hbase1 α β).mono_nat (Nat.zero_le 1)
   | succ m' => exact hsucc_all m' α β
 
-/-! ### Part 3B: `m = 1` Base-Case Ricci Evaluation, Pole Continuity of `h_y`, and NHEK Calibration (`0 sorry`) -/
+/-! ### Part 3B: `m = 1` Base-Case Ricci Evaluation, Pole Continuity of `h_y`, and NHEK Calibration -/
 
 /-- Base-case `m = 0` axial flatness for all `(α, β)` and `m = 1` axial flatness for all non-angular
 entries (`α ∈ {0, 1}` or `β ∈ {0, 1}`), established from `ricci4 G_aff z 0 A = 0` (`A ∈ {2, 3}`)
@@ -5528,7 +5528,7 @@ private lemma exists_smooth_meridian_shift_numer
 
 /-- Extraction of the 1D corotating horizon shift profiles `h_y, h_φ : ℝ → ℝ` on `(-1, 1)` together
 with global pole continuity `ContinuousOn h_y (Icc (-1) 1)` from the meridian oddness identities
-`m (-s) = Φ_tilde π (m s)` and `m (L_mer + s) = Φ_tilde π (m (L_mer - s))` (`0 sorry`). -/
+`m (-s) = Φ_tilde π (m s)` and `m (L_mer + s) = Φ_tilde π (m (L_mer - s))`. -/
 private lemma affineGnc_shift_pole_continuity
     {g : Sym2Field4} {T : VecField4} {ΦT : ℝ → Vec4 → Vec4}
     {Ω H : Set Vec4} {f_H : Vec4 → ℝ} {ι_HI : Vec3 → Vec4}
@@ -6464,7 +6464,7 @@ private lemma affineGnc_horizon_christoffel_profiles
 /-- Evaluation of the angular pure-vacuum Ricci equations `Ric_{23} = Ric_{22} = Ric_{33} = 0`
 at `{z ∈ V_reg | z 1 = 0}`, upgrading `IsAxialFlatUpTo V_reg 1 (fun w => G_aff w α β)` for **all**
 `(α, β)` and simultaneously deriving the three 1D near-horizon vacuum ODEs `(heq_yφ, heq_yy, heq_φφ)`
-on `Ioo (-1) 1` (`0 sorry`). -/
+on `Ioo (-1) 1`. -/
 private lemma affineGnc_angular_ricci_and_base1
     {g G_aff : Sym2Field4} {Ξ_aff : Vec4 → Vec4} {Ω : Set Vec4}
     {r_aff0 R_0_sq Ω_rot : ℝ} {P h_y h_φ : ℝ → ℝ}
@@ -7005,7 +7005,7 @@ private lemma affineGnc_angular_ricci_and_base1
 
 /-- Identification of the exact extremal Kerr / NHEK horizon profiles `(P, h_y, h_φ)` via
 `near_horizon_axisymmetric_vacuum_ode_unique` together with evaluation of `Ric_{01} = 0` at
-`{z ∈ V_reg | z 1 = 0}` and `near_horizon_extremal_kerr_radial_calibration` (`0 sorry`). -/
+`{z ∈ V_reg | z 1 = 0}` and `near_horizon_extremal_kerr_radial_calibration`. -/
 private lemma affineGnc_ricci01_and_nhek_calibration
     {g G_aff : Sym2Field4} {Ξ_aff : Vec4 → Vec4} {Ω : Set Vec4}
     {r_aff0 R_0_sq a₀ : ℝ} {P h_y h_φ : ℝ → ℝ}
@@ -7415,7 +7415,7 @@ that:
    the exact extremal Kerr / NHEK radial boost calibration
    `4 a₀² (1 - y²) / (1 + y²) - (a₀² (1 + y²))² * ((1 / 2) ∂_1² G_{00}(z)) = a₀² (1 + y²)`;
 3. `IsAxialFlatUpTo (affineGncRegSet4 G_aff Ξ_aff r_aff0) k (fun w => G_aff w α β)` holds for
-   **all transverse orders `k ∈ ℕ`** and all `α, β : Fin 4` (`0 sorry`). -/
+   **all transverse orders `k ∈ ℕ`** and all `α, β : Fin 4`. -/
 theorem exists_calibrated_affine_gnc_horizon_data
     {g : Sym2Field4} {T : VecField4} {ΦT : ℝ → Vec4 → Vec4}
     {Ω H : Set Vec4} {f_H : Vec4 → ℝ} {ι : Vec3 → Vec4}

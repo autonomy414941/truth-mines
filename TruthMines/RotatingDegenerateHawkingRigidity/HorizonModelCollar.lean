@@ -368,7 +368,6 @@ lemma modelNonpole_boostedGnc_entries
        norm_num;
        try ring)
 
-
 /-! ### 2. Stationary Invariance, Boosted Null Frame Identities, and Horizon Generator Properties -/
 
 /-- Stationary invariance, Killing equation `IsKillingField4 modelShellT4 g_W`, and pushforward
@@ -2956,7 +2955,7 @@ private lemma modelShell_boosted_radial_norm_nonpole_vanish
     ring
   exact ⟨hΦ0, hd1_0, hd2_0⟩
 
-/-- **Exact NHEK Boosted Radial Gradient Norm Cubic Bound (`0 sorry`)**:
+/-- **Exact NHEK Boosted Radial Gradient Norm Cubic Bound**:
 On `modelShellCollar4 (r₁ / 2)`, the NHEK `Ric_{00}` calibration identity forces the `r^0`, `r^1`,
 and `r^2` Taylor coefficients of `Γ_DL_W · gradNormSq4 g_W r_fn - r_fn²` to vanish identically
 across all of `unitSphere2` (including the poles `q 2 = ±1`), yielding a uniform constant
@@ -3470,7 +3469,7 @@ private lemma initVec20_coords (x : Vec3) :
   rcases fin20Idx_ne_low ν τ with ⟨_, hne1, hne2, hne3⟩
   simp [initVec20, hne1, hne2, hne3]
 
-/-- **Parametric Radial ODE Solution for the Skew-Symmetric Auxiliary Tensor `A_aux_W` (`0 sorry`)**:
+/-- **Parametric Radial ODE Solution for the Skew-Symmetric Auxiliary Tensor `A_aux_W`**:
 Integrates the linear radial transport equation `∇_{L₀_W} A_aux_W = (∇ L₀_W) ∧ (ℒ_{Z_W} g_W)`
 across a neighborhood `modelShellCollar4 r_col` (`0 < r_col ≤ r₁ / 2`) with `A_aux_W = 0` on
 `modelShellHorizon4 r_col`, skew-symmetry `A_aux_W + A_aux_Wᵀ = 0`, and `modelShellFlowT4`-invariance. -/
@@ -3885,7 +3884,6 @@ lemma exists_modelShell_aux_tensor
           rw [hAraw_ode z hz ν τ, hAraw_ode z hz τ ν]
     _ = S_U ν τ z := by rw [hS_skew ν τ z]; ring
 
-
 /-! ### 5. Master Axisymmetric Model Shell Collar Construction (`exists_axisymmetric_modelShellCollar`) -/
 
 /-- Monotonicity / radius-shrinking of `StationaryGaussianNullCollarWitness4` on `modelShellCollar4`:
@@ -4179,7 +4177,7 @@ private lemma modelShell_KZ_radial_deriv_at_horizon
     rw [hv] at hc
     exact hc.congr_of_eventuallyEq hev
 
-/-- **Master Axisymmetric Model Shell Collar Construction (`0 sorry`)**:
+/-- **Master Axisymmetric Model Shell Collar Construction**:
 For any smooth (`C^∞`) pure-vacuum rotating mean-degenerate Killing horizon
 `RotatingMeanDegenerateHorizonData4 g T ΦT Ω H f_H ι`, constructs a nonsingular local-diffeomorphism
 model shell collar `Ξ_shell : modelShellCollar4 r₂ → Ω` (`0 < r₂ ≤ 1 / 2`) on which the pullback

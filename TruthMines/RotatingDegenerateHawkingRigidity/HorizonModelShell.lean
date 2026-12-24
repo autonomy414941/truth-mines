@@ -151,10 +151,6 @@ def modelShellL04 (a₀ : ℝ) : VecField4 :=
 def modelShellPsi04 (r : ℝ) (x : Vec3) : Vec4 :=
   mkShell4 0 ((2 + r) • radProjS2 x)
 
-/-- Model global `C^∞` linear `S²` horizon cross-section embedding `ι_W q = (0, 2 • q)`. -/
-def modelShellSection4 (q : Vec3) : Vec4 :=
-  mkShell4 0 (2 • q)
-
 lemma isOpen_modelShellCollar4 (r₀ : ℝ) : IsOpen (modelShellCollar4 r₀) := by
   have hc : Continuous (fun z : Vec4 => |shellRadius4 z - 2|) :=
     ((continuous_norm.comp contDiff_spatialVec3.continuous).sub continuous_const).abs
@@ -266,19 +262,6 @@ lemma contDiff_modelShellFlowZ4 :
     (((hc.mul hp1).sub (hs.mul hp2)).smul contDiff_const)).add
     (((hs.mul hp1).add (hc.mul hp2)).smul contDiff_const)).add
     (hp3.smul contDiff_const))
-
-lemma contDiff_modelShellSection4 : ContDiff ℝ (⊤ : ℕ∞) modelShellSection4 := by
-  have heq : modelShellSection4 = fun q : Vec3 =>
-      (2 * q 0) • basisVec4 1 + (2 * q 1) • basisVec4 2 + (2 * q 2) • basisVec4 3 := by
-    ext q μ; fin_cases μ <;> simp [modelShellSection4, mkShell4, mkVec4, basisVec4]
-  rw [heq]
-  have h0 : ContDiff ℝ (⊤ : ℕ∞) (fun q : Vec3 => 2 * q 0) :=
-    contDiff_const.mul (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 3)).contDiff
-  have h1 : ContDiff ℝ (⊤ : ℕ∞) (fun q : Vec3 => 2 * q 1) :=
-    contDiff_const.mul (EuclideanSpace.proj (𝕜 := ℝ) (1 : Fin 3)).contDiff
-  have h2 : ContDiff ℝ (⊤ : ℕ∞) (fun q : Vec3 => 2 * q 2) :=
-    contDiff_const.mul (EuclideanSpace.proj (𝕜 := ℝ) (2 : Fin 3)).contDiff
-  exact ((h0.smul contDiff_const).add (h1.smul contDiff_const)).add (h2.smul contDiff_const)
 
 lemma contDiffOn_modelShell_fields {r₀ a₀ : ℝ} (hr₀ : r₀ ≤ 1 / 2) (ha₀ : 0 < a₀) :
     let U := modelShellCollar4 r₀

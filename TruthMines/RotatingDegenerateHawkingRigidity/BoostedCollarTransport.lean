@@ -27,7 +27,7 @@ open scoped ContDiff Real Topology
 
 namespace TruthMines.RotatingDegenerateHawkingRigidity
 
-/-! ### Section 1: Pure `Fin 4` Frame Contraction Algebra & Linearity (`0 sorry`) -/
+/-! ### Section 1: Pure `Fin 4` Frame Contraction Algebra & Linearity -/
 
 lemma frame_insert_one_tr {E Ei : Matrix (Fin 4) (Fin 4) ℝ}
     (hEmul : E * Ei = 1) (f g : Fin 4 → ℝ) :
@@ -140,7 +140,7 @@ lemma tensorFrame13_smul_tr (E Ei : Matrix (Fin 4) (Fin 4) ℝ)
   rw [Finset.mul_sum]
   refine Finset.sum_congr rfl fun ν _ => by ring
 
-/-! ### Section 2: Reusable `Fin 4` Frame Contraction Identities & Bounds (`0 sorry`) -/
+/-! ### Section 2: Reusable `Fin 4` Frame Contraction Identities & Bounds -/
 
 /-- Bounds `|tensorFrame13 E Ei (endomorphAct13_4 M R x) A B C D| ≤ 4 * K_R * ∑ P, Q, |M_E P Q|`. -/
 lemma abs_tensorFrame13_endomorphAct_le_tr
@@ -544,18 +544,6 @@ lemma tensorFrame12_sum_mul_tr (E Ei : Matrix (Fin 4) (Fin 4) ℝ)
   rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun σ _ => ?_
   rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun c _ => ?_
   rw [Finset.sum_comm]; exact Finset.sum_congr rfl fun b _ => Finset.sum_congr rfl fun μ _ => by ring
-
-lemma tensorFrame13_sum_mul_tr (E Ei : Matrix (Fin 4) (Fin 4) ℝ)
-    (W : Fin 4 → ℝ) (F : Fin 4 → Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℝ) (P Q R' T' : Fin 4) :
-    tensorFrame13 E Ei (fun σ c b α => ∑ μ : Fin 4, W μ * F μ σ c b α) P Q R' T' =
-      ∑ μ : Fin 4, W μ * tensorFrame13 E Ei (F μ) P Q R' T' := by
-  symm
-  unfold tensorFrame13
-  simp only [Finset.mul_sum, Finset.sum_mul]
-  rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun σ _ => ?_
-  rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun c _ => ?_
-  rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun b _ => ?_
-  rw [Finset.sum_comm]; exact Finset.sum_congr rfl fun α _ => Finset.sum_congr rfl fun μ _ => by ring
 
 lemma tensorFrame12_sum_tr (E Ei : Matrix (Fin 4) (Fin 4) ℝ)
     (F : Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℝ) (P Q R' : Fin 4) :
@@ -1032,7 +1020,7 @@ lemma tr_bound_curl_BR_12
   refine (abs_add_le _ _).trans ?_
   linarith
 
-/-! ### Section 3A: Pointwise Radial Transport ODE Closure Across All 6 Blocks (`0 sorry`) -/
+/-! ### Section 3A: Pointwise Radial Transport ODE Closure Across All 6 Blocks -/
 
 lemma covDeriv11_const_mul_tr (g : Sym2Field4) (c : ℝ)
     {M : Vec4 → Fin 4 → Fin 4 → ℝ} {x : Vec4}
@@ -1296,7 +1284,7 @@ lemma collarTransportSumAbs4_blocks_le
   exact ⟨by dsimp only [SU, collarTransportSumAbs4]; linarith, hpt, hb1, hb2, hb3, hb4, hb5, hb6⟩
 
 /-- Pointwise radial covariant derivative closure for all 6 blocks of the Ionescu–Klainerman
-transport hierarchy in the boosted phase frame `(E, Ei)` at `x = Ψ₀ r_star (rotZ3 ψ q)` (`0 sorry`). -/
+transport hierarchy in the boosted phase frame `(E, Ei)` at `x = Ψ₀ r_star (rotZ3 ψ q)`. -/
 lemma collarTransport_ode_S1_pointwise_bound
     {U : Set Vec4} (hOpenU : IsOpen U)
     {g A_aux : Sym2Field4} {T Z L₀ : VecField4} {Ψ₀ : ℝ → Vec3 → Vec4}
@@ -2359,7 +2347,7 @@ lemma collarCovWeylSumAbs4_eq_sum_idx
   simp only [WaveIdx4, Fintype.sum_prod_type]
 
 /-- Pointwise radial derivative bound on `|(U_tr j).ut t y φ ψ|` across all `480` transport
-profiles (`0 sorry`). -/
+profiles. -/
 lemma collarTransportProfile_ut_pointwise_le
     {U : Set Vec4} (hOpenU : IsOpen U)
     {g A_aux : Sym2Field4} {T Z L₀ : VecField4} {ΦT ΦZ : ℝ → Vec4 → Vec4}
@@ -2916,7 +2904,7 @@ lemma collarTransportProfile_ut_pointwise_le
             hKpb_nn)
       _ ≤ K_pt * (SU_ψ + SW_ψ + SdW_ψ) := by rw [hKpt_eq]; linarith [hSall_nn]
 
-/-- **Part 4C-3 Main Theorem (`0 sorry`)**:
+/-- **Part 4C-3 Main Theorem**:
 Uniform integrated `(φ, ψ)`-`L²` radial derivative bound across all `480` pole-free boosted
 phase-frame transport profiles `U_tr j` (`j : Fin 480`):
 `intPhiPsi4D ((U_tr j).ut ^ 2) t y ≤ C_UW * intPhiPsi4D (uncutoffVarSystemJetDensity4D W U_tr) t y`

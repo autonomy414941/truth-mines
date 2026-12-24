@@ -282,7 +282,7 @@ def sectionShiftVec4 (g : Sym2Field4) (T : VecField4) (ι : Vec3 → Vec4) (q : 
   fderiv ℝ ι q (sectionShiftParam3 g T ι q)
 
 /-- Pole-free slicing-normalized null generator `n₀(q) = T(ι q) - s₀(q)` along `Σ₀ = ι '' unitSphere2`
-(Hollands–Ishibashi `arXiv:0809.2659`, §2, eq. (21)–(22); Chruściel `arXiv:2305.07329`, §3,
+(Hollands–Ishibashi `arXiv:0809.2659`, §2, eq. (4); Chruściel `arXiv:2305.07329`, §3,
 eq. (3.6)–(3.7)). -/
 def sectionGeneratorVec4 (g : Sym2Field4) (T : VecField4) (ι : Vec3 → Vec4) (q : Vec3) : Vec4 :=
   T (ι q) - sectionShiftVec4 g T ι q
@@ -323,18 +323,23 @@ def horizonChartDv4 (ΦT : ℝ → Vec4 → Vec4) (ι : Vec3 → Vec4) (v y φ :
   (WithLp.equiv 2 (Fin 4 → ℝ)).symm fun σ =>
     deriv (fun s => horizonChart4 ΦT ι s y φ σ) v
 
-/-- Tangent vector `∂_y Ψ_H(v, y, φ)` along a horizon cross-section `Σ_v`. -/
+/-- Tangent vector `∂_y Ψ_H(v, y, φ)` along a horizon cross-section `Σ_v` (retained for
+calibrating the pole-free definitions against the `(y, φ)` spherical chart in
+`SectionCalibration.lean`). -/
 def horizonChartDy4 (ΦT : ℝ → Vec4 → Vec4) (ι : Vec3 → Vec4) (v y φ : ℝ) : Vec4 :=
   (WithLp.equiv 2 (Fin 4 → ℝ)).symm fun σ =>
     deriv (fun z => horizonChart4 ΦT ι v z φ σ) y
 
-/-- Tangent vector `∂_φ Ψ_H(v, y, φ)` along a horizon cross-section `Σ_v`. -/
+/-- Tangent vector `∂_φ Ψ_H(v, y, φ)` along a horizon cross-section `Σ_v` (retained for
+calibrating the pole-free definitions against the `(y, φ)` spherical chart in
+`SectionCalibration.lean`). -/
 def horizonChartDphi4 (ΦT : ℝ → Vec4 → Vec4) (ι : Vec3 → Vec4) (v y φ : ℝ) : Vec4 :=
   (WithLp.equiv 2 (Fin 4 → ℝ)).symm fun σ =>
     deriv (fun ψ => horizonChart4 ΦT ι v y ψ σ) φ
 
 /-- Determinant `Δ_γ(y, φ) = γ_{yy} γ_{φφ} - γ_{yφ}²` of the induced 2D Riemannian metric on
-`Σ₀ = ι '' unitSphere2` in `(y, φ)` coordinates (shown in `SectionCalibration.lean` to equal
+`Σ₀ = ι '' unitSphere2` in `(y, φ)` coordinates (retained as a spherical-chart calibration target
+and proved in `SectionCalibration.lean` to equal
 `(sectionGramMat3 g ι (sphereChart2 y φ)).det` everywhere on `(-1, 1) × ℝ`). -/
 def sectionMetricDet2 (g : Sym2Field4) (ΦT : ℝ → Vec4 → Vec4) (ι : Vec3 → Vec4)
     (y φ : ℝ) : ℝ :=
@@ -347,7 +352,8 @@ def sectionMetricDet2 (g : Sym2Field4) (ΦT : ℝ → Vec4 → Vec4) (ι : Vec3 
   g11 * g22 - g12 ^ 2
 
 /-- Coordinates `(s^y(y, φ), s^φ(y, φ))` of the canonical `g`-orthogonal projection `s` of `T`
-onto `T Σ_v` away from the poles `y = ±1`. -/
+onto `T Σ_v` away from the poles `y = ±1` (retained for spherical-chart calibration in
+`SectionCalibration.lean`). -/
 def slicingShiftCoords2 (g : Sym2Field4) (ΦT : ℝ → Vec4 → Vec4) (ι : Vec3 → Vec4)
     (y φ : ℝ) : ℝ × ℝ :=
   let p := horizonChart4 ΦT ι 0 y φ
@@ -363,9 +369,9 @@ def slicingShiftCoords2 (g : Sym2Field4) (ΦT : ℝ → Vec4 → Vec4) (ι : Vec
   ((g22 * b1 - g12 * b2) / detG, (g11 * b2 - g12 * b1) / detG)
 
 /-- Coordinate expression `n(v, y, φ) = ∂_v Ψ_H - s^y ∂_y Ψ_H - s^φ ∂_φ Ψ_H` of the
-slicing-normalized null generator away from the poles `y = ±1` (shown in `SectionCalibration.lean`
-to agree identically at `v = 0` with `sectionGeneratorVec4 g T ι (sphereChart2 y φ)` on
-`(-1, 1) × ℝ`). -/
+slicing-normalized null generator away from the poles `y = ±1` (retained as a spherical-chart
+calibration target and proved in `SectionCalibration.lean` to agree identically at `v = 0` with
+`sectionGeneratorVec4 g T ι (sphereChart2 y φ)` on `(-1, 1) × ℝ`). -/
 def slicingGeneratorChart4 (g : Sym2Field4) (ΦT : ℝ → Vec4 → Vec4) (ι : Vec3 → Vec4)
     (v y φ : ℝ) : Vec4 :=
   let sc := slicingShiftCoords2 g ΦT ι y φ
@@ -389,7 +395,11 @@ def totalSurfaceGravityIntegral4 (g : Sym2Field4) (T : VecField4) (ι : Vec3 →
 mean-degenerate horizon component `H ⊆ Ω` with compact `S²` cross-sections `Σ₀ = ι '' unitSphere2`:
 * `SatisfiesEinsteinVacuum4 g Ω` (`C^∞`, signature `(-, +, +, +)`, `Ric(g) = 0`),
 * smooth complete stationary Killing flow `(T, ΦT)` on `Ω`,
-* smooth `T`-invariant embedded regular non-expanding null horizon `H = {x ∈ Ω | f_H x = 0}`,
+* smooth embedded regular non-expanding null horizon `H = {x ∈ Ω | f_H x = 0}` cut out by a smooth
+  `ΦT`-invariant defining function `f_H` on `Ω` (`fH_stationary : ∀ s, ∀ x ∈ Ω, f_H (ΦT s x) = f_H x`;
+  on any stationary black hole horizon collar `Ω ≅ ℝ × (Σ ∩ Ω)` admitting a `T`-transverse partial
+  Cauchy slice `Σ`, dragging a smooth spatial defining function of `H ∩ Σ` in `Σ` along `ΦT`
+  furnishes such a `ΦT`-invariant `f_H`, as realized globally by `kerrSchildHorizonDefFn4`),
 * smooth compact spacelike `S²` cross-section `Σ₀ = ι '' unitSphere2 ⊆ H` (`section_mapsTo`)
   globally slicing `H` transversely under `ΦT` (smooth across both poles of `S²`),
 * **nonzero induced rotation** (`T` is not everywhere tangent to the null generators of `H`), and

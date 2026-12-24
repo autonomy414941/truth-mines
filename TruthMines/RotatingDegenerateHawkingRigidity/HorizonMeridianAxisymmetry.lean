@@ -5,7 +5,7 @@ public import TruthMines.RotatingDegenerateHawkingRigidity.HorizonSectionIsometr
 /-!
 # Step 1B-2A: Intrinsic Cylindrical Geodesic Flow, Pole-to-Pole Meridian Shooting, and Axisymmetric Sphere Decomposition
 
-From `RotatingMeanDegenerateHorizonData4` and `exists_periodic_section_killing_flow` (`0 sorry`):
+From `RotatingMeanDegenerateHorizonData4` and `exists_periodic_section_killing_flow`:
 1. **3D Cylindrical Product Metric `cylMetricMat3` on `shellO_S2 = {1/2 < ‖q‖ < 3/2}`**:
    combines the dilation-invariant radial part `(q_i q_j) / ‖q‖⁴` with the `0`-homogeneous angular
    pullback `(ι ∘ radProjS2)^* g`, yielding a globally `C^∞` positive-definite `3 × 3` Riemannian
@@ -64,11 +64,6 @@ lemma norm_rotZ3 (θ : ℝ) (q : Vec3) : ‖rotZ3 θ q‖ = ‖q‖ := by
   have h1 : 0 ≤ ‖rotZ3 θ q‖ := norm_nonneg _
   have h2 : 0 ≤ ‖q‖ := norm_nonneg _
   nlinarith
-
-lemma mapsTo_rotZ3_shellO_S2 (θ : ℝ) : MapsTo (rotZ3 θ) shellO_S2 shellO_S2 := by
-  intro q hq
-  exact ⟨by change (1 / 2 : ℝ) < ‖rotZ3 θ q‖; rw [norm_rotZ3]; exact hq.1,
-         by change ‖rotZ3 θ q‖ < (3 / 2 : ℝ); rw [norm_rotZ3]; exact hq.2⟩
 
 /-- Radial projection `π_S(q) = ‖q‖⁻¹ • q` onto `unitSphere2`. -/
 def radProjS2 (q : Vec3) : Vec3 :=
@@ -201,16 +196,6 @@ def cylMetricMat3 (g : Sym2Field4) (ι : Vec3 → Vec4) (q : Vec3) : Matrix (Fin
 
 lemma vec3_eq_sum_basis (u : Vec3) : u = ∑ i : Fin 3, u i • basisVec3 i := by
   ext j; fin_cases j <;> simp [Fin.sum_univ_three, basisVec3]
-
-lemma bilin3_symm {M : Matrix (Fin 3) (Fin 3) ℝ} (hM : M.IsSymm) (u w : Vec3) :
-    bilin3 M u w = bilin3 M w u := by
-  unfold bilin3
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun i _ => ?_
-  have hij : M j i = M i j := by
-    have h := congr_fun (congr_fun hM i) j
-    simpa [Matrix.transpose_apply] using h
-  rw [hij]; ring
 
 lemma bilin3_add_left (M : Matrix (Fin 3) (Fin 3) ℝ) (u₁ u₂ w : Vec3) :
     bilin3 M (u₁ + u₂) w = bilin3 M u₁ w + bilin3 M u₂ w := by
@@ -502,7 +487,6 @@ lemma contDiffOn_christoffel3_cylMetricMat3
   unfold christoffel3
   exact contDiffOn_const.mul (ContDiffOn.sum fun r _ =>
     (hinv_sm k r).mul (((hp_sm i j r).add (hp_sm j i r)).sub (hp_sm r i j)))
-
 
 /-! ### Part 2: Radial Killing Symmetry, Conserved Lyapunov Invariants, and Complete `C^∞` Sphere Geodesic Flow -/
 
@@ -882,7 +866,6 @@ lemma hasDerivAt_cylRestored_invariants
       push_cast; ring
     rwa [hval] at hd
 
-
 /-- 6D Euclidean state space `ℝ⁶` carrying `(q, v) ∈ Vec3 × Vec3` for `InnerProductSpace` global
 ODE flow application. -/
 abbrev Vec6 : Type := EuclideanSpace ℝ (Fin 6)
@@ -1107,7 +1090,7 @@ def cylInvDomain6 (g : Sym2Field4) (ι : Vec3 → Vec4) : Set Vec6 :=
     (Real.log ‖fst6 x‖) ^ 2 +
       bilin3 (cylMetricMat3 g ι (fst6 x)) (snd6 x) (snd6 x) < 16}
 
-/-- **Complete Global `C^∞` Geodesic Flow on `(unitSphere2, γ_ι)` (`0 sorry`)**:
+/-- **Complete Global `C^∞` Geodesic Flow on `(unitSphere2, γ_ι)`**:
 There exists a `C^∞` global flow `Φ6 : ℝ → Vec6 → Vec6` on `univ ×ˢ cylInvDomain6 g ι` solving
 `x' = cylRestoredVecField6 g ι x` for all `t ∈ ℝ`, such that every initial `(q₀, v₀)` with
 `q₀ ∈ unitSphere2`, `⟨q₀, v₀⟩ = 0`, and `γ_ι(q₀)(v₀, v₀) < 16` satisfies `pack6 q₀ v₀ ∈ cylInvDomain6 g ι`,
@@ -1391,7 +1374,7 @@ theorem exists_complete_sphere_geodesic_flow
     simp only [WithLp.equiv_symm_apply, hlog_t, zero_mul, sub_zero]
   rwa [hacc_eq] at hvk
 
-/-- **3D Koszul Second-Derivative Pullback PDE (`0 sorry`)**:
+/-- **3D Koszul Second-Derivative Pullback PDE**:
 If `F : Vec3 → Vec3` is `C^∞` on open `D₃`, maps `D₃` into open `U₃`, and pulls back a smooth
 symmetric nonsingular `3 × 3` metric `G` (`bilin3 (G (F z)) (fderiv ℝ F z u) (fderiv ℝ F z w) =
 bilin3 (G z) u w` on `D₃`), then at every `x ∈ D₃` and `k a b : Fin 3`:
@@ -1619,7 +1602,7 @@ lemma koszul_3d_pullback_pde
   dsimp only [Δ_vec, J] at hΔk
   linarith
 
-/-- **Geodesic Flow Velocity-Rescaling Homogeneity on `(unitSphere2, γ_ι)` (`0 sorry`)**:
+/-- **Geodesic Flow Velocity-Rescaling Homogeneity on `(unitSphere2, γ_ι)`**:
 For any sphere geodesic flow `Φ6` satisfying the conclusions of `exists_complete_sphere_geodesic_flow`,
 rescaling initial tangent velocity `v₀ ↦ c • v₀` rescales time `t ↦ c * t`:
 `Φ6 t (pack6 q₀ (c • v₀)) = pack6 (fst6 (Φ6 (c * t) (pack6 q₀ v₀))) (c • snd6 (Φ6 (c * t) (pack6 q₀ v₀)))`. -/
@@ -1736,7 +1719,7 @@ lemma sphere_geodesic_flow_rescaling
     (fun s _ => ⟨hΦ6_mem s _ hx1_mem, hΦ6_ode s _ hx1_mem⟩)
     (fun s _ => ⟨hγ₂_mem s, hγ₂_ode s⟩) hinit ht_ab
 
-/-- **3D Isometry Equivariance of the Sphere Geodesic Flow (`0 sorry`)**:
+/-- **3D Isometry Equivariance of the Sphere Geodesic Flow**:
 Any `C^∞` norm-preserving `cylMetricMat3`-isometry `F : Vec3 → Vec3` on `shellO_S2` intertwines
 the sphere geodesic flow `Φ6`:
 `Φ6 t (pack6 (F q₀) (fderiv ℝ F q₀ v₀)) =
@@ -1969,7 +1952,7 @@ lemma sphere_geodesic_flow_isometry_equivariant
 
 /-! ### Part 3: Clairaut Conservation, 2D Intrinsic Oriented Normal `spherePerp3`, Local `Vec3` Surjectivity, and Pole-to-Pole Meridian Decomposition -/
 
-/-- **3D Clairaut Conservation Along Sphere Geodesics (`0 sorry`)**:
+/-- **3D Clairaut Conservation Along Sphere Geodesics**:
 If `Φ_tilde : ℝ → Vec3 → Vec3` is a `C^∞` flow on `univ ×ˢ shellO_S2` with generator `Z_rad` on
 `shellO_S2` (`Φ_tilde 0 q = q`, `(d/dθ)|_{θ=0} Φ_tilde θ q = Z_rad q`) such that each `Φ_tilde θ`
 is a 3D `cylMetricMat3`-isometry on `shellO_S2`, then along every smooth curve `(q(t), v(t))` in
@@ -2227,7 +2210,7 @@ lemma clairaut_conservation_along_sphere_geodesic
   rwa [hval_zero] at hsum_s
 
 /-- Orthonormal expansion of any tangent vector `u ∈ T_q S²` in a `γ_ι(q)`-orthonormal tangent
-basis `(f₁, f₂)` (`0 sorry`). -/
+basis `(f₁, f₂)`. -/
 lemma tangent_eq_orthonormal_expansion
     {g : Sym2Field4} {T : VecField4} {ΦT : ℝ → Vec4 → Vec4}
     {Ω H : Set Vec4} {f_H : Vec4 → ℝ} {ι : Vec3 → Vec4}
@@ -2386,7 +2369,7 @@ lemma spherePerp3_orthonormal
     rw [hN_neg, hraw_neg, smul_neg]
   exact ⟨hraw_pos, hq_perp, hperp_v, hv_perp, hperp_sq, hperp_neg⟩
 
-/-- **Orientation Invariance of `spherePerp3` Under Connected `SO(2)` Isometry Flow `Φ_tilde` (`0 sorry`)**:
+/-- **Orientation Invariance of `spherePerp3` Under Connected `SO(2)` Isometry Flow `Φ_tilde`**:
 For every `θ ∈ ℝ` and `(q, v) ∈ UT S²`,
 `fderiv ℝ (Φ_tilde θ) q (spherePerp3 g ι ε_or q v) =
   spherePerp3 g ι ε_or (Φ_tilde θ q) (fderiv ℝ (Φ_tilde θ) q v)`. -/
@@ -2541,7 +2524,7 @@ lemma spherePerp3_equivariant_of_connected_isometry_flow
   rw [hκ_eq_one, one_smul] at hexp_θ
   exact hexp_θ
 
-/-- **Shared `Vec3` Local Inverse-Function-Theorem Sphere Surjectivity Helper (`0 sorry`)**:
+/-- **Shared `Vec3` Local Inverse-Function-Theorem Sphere Surjectivity Helper**:
 If `Ξ : Vec3 → Vec3` is `C^∞` on an open neighborhood `W₀` of `0`, maps `0 ↦ p_* ∈ unitSphere2`,
 takes the radial-spherical form `Ξ w = (1 + w 0) • z(w)` with `z(w) ∈ unitSphere2` for `w ∈ W₀`,
 and its derivative at `0` maps `(e₀, e₁, e₂)` to `(p_*, v₁, v₂)` where `v₁, v₂ ∈ T_{p_*} S²` are
@@ -2724,7 +2707,7 @@ lemma local_vec3_sphere_surj_of_orthogonal_deriv
      by nlinarith [hw12_sq, sq_nonneg (w 2 - ε), sq_nonneg (w 1), hε]⟩
   exact ⟨w 1, w 2, abs_lt.mp hw1_abs, abs_lt.mp hw2_abs, hw12_sq, by rwa [← hw_mk]⟩
 
-/-- **Global Radial `2π`-Periodic `SO(2)` Killing Flow `Φ_tilde` on `shellO_S2` (`0 sorry`)**:
+/-- **Global Radial `2π`-Periodic `SO(2)` Killing Flow `Φ_tilde` on `shellO_S2`**:
 Lifts `exists_periodic_section_killing_flow` from `unitSphere2` to the entire open spherical shell
 `shellO_S2 = {1/2 < ‖q‖ < 3/2}` via `Φ_tilde θ q = ‖q‖ • Φ_S2 θ (radProjS2 q)` and
 `Z_rad q = ‖q‖ • (Ω_rot⁻¹ • sectionShiftTan3 g T ι (radProjS2 q))`, establishing exact 3D
@@ -3105,7 +3088,7 @@ lemma exists_radial_periodic_killing_flow_on_shellO_S2
     hp_pole, hZ_pole, hpole_param0, hΦtilde_pole,
     hpe₁, hpe₂, he₁_sq, he₂_sq, he₁₂, hdf_tilde_e₁, hdf_tilde_e₂⟩
 
-/-- **`SO(2)` Pole Differential Rotation at Any Zero of `Z_rad` on `unitSphere2` (`0 sorry`)**:
+/-- **`SO(2)` Pole Differential Rotation at Any Zero of `Z_rad` on `unitSphere2`**:
 At any point `p₀ ∈ unitSphere2` where `Z_rad p₀ = 0`, `Φ_tilde θ p₀ = p₀` for all `θ ∈ ℝ`, and in
 any oriented `γ_ι(p₀)`-orthonormal basis `(f₁, f₂)` with `f₂ = spherePerp3 g ι ε_or p₀ f₁`
 (`ε_or ^ 2 = 1`), the angular frequency `ω₀ = bilin3 (cylMetricMat3 g ι p₀) (fderiv ℝ Z_rad p₀ f₁) f₂`
@@ -3610,7 +3593,7 @@ lemma pole_differential_rotation_of_zero_killing
   have hω_sq : ω₀ ^ 2 = 1 := by rw [← sq_abs, habs_eq_one]; norm_num
   exact ⟨hfix, hω_sq, hdf_f₁, hdf_f₂⟩
 
-/-- **Normal Geodesic Ball Local Surjectivity Around Any Point `p₀ ∈ unitSphere2` (`0 sorry`)**:
+/-- **Normal Geodesic Ball Local Surjectivity Around Any Point `p₀ ∈ unitSphere2`**:
 For any `p₀ ∈ unitSphere2`, any `γ_ι(p₀)`-orthonormal tangent basis `(f₁, f₂)` of `T_{p₀} S²`, and
 any `0 < ε` (`ε ≤ 2`), there exists an open neighborhood `V₀ ⊆ Vec3` of `p₀` such that every
 `q ∈ V₀ ∩ unitSphere2` has the form `q = fst6 (Φ6 1 (pack6 p₀ (u₁ • f₁ + u₂ • f₂)))` with
@@ -3815,7 +3798,7 @@ lemma sphere_normal_ball_surj
   have _ := hε_le
   exact hΞq
 
-/-- **Cylindrical Meridian-Orbit Strip Local Surjectivity Around Any Non-Pole Point (`0 sorry`)**:
+/-- **Cylindrical Meridian-Orbit Strip Local Surjectivity Around Any Non-Pole Point**:
 For any `p₀ ∈ unitSphere2` with `Z_rad p₀ ≠ 0`, any `γ_ι(p₀)`-unit `e₀ ∈ T_{p₀} S²` orthogonal to
 `Z_rad p₀`, and any `0 < ε`, there exists an open neighborhood `V₀ ⊆ Vec3` of `p₀` such that every
 `q ∈ V₀ ∩ unitSphere2` has the form `q = Φ_tilde θ (fst6 (Φ6 u (pack6 p₀ e₀)))` with
@@ -4035,7 +4018,7 @@ private lemma contDiffOn_cylRestoredVecField6_cylInvDomain6
 
 /-- **Step 1B-2A Main Theorem: Pole-to-Pole Meridian Shooting, Jacobi Circumference Radius
 `R_jac`, Smooth Normal-Coordinate Pole Charts, and Global Axisymmetric Decomposition of
-`unitSphere2` (`0 sorry`)**
+`unitSphere2`**
 
 For any smooth 4D stationary pure-vacuum rotating mean-degenerate horizon cross-section
 `(g, T, ΦT, Ω, H, f_H, ι)`, there exist:

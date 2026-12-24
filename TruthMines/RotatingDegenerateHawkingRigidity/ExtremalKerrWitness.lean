@@ -13,13 +13,12 @@ Establishes non-vacuity and model fidelity (`REVIEW.md` Item 3) for
 `IsDegenerateKillingHorizon4` via the exact 4D Kerr–Schild extremal Kerr spacetime (`M = a > 0`) on
 `Ω_KS(a) = {x ∈ ℝ⁴ | a / 2 < r_KS(x)}`:
 
-1. **Exact algebraic Kerr–Schild inverse, unit negative determinant, and Lorentzian signature
-   (`0 sorry`)**:
+1. **Exact algebraic Kerr–Schild inverse, unit negative determinant, and Lorentzian signature**:
    for any Minkowski-null covector `ℓ` (`-ℓ₀² + ℓ₁² + ℓ₂² + ℓ₃² = 0`) and non-negative profile
    `H ≥ 0`, `M = η + 2 H ℓ ℓᵀ` satisfies `M * (η - 2 H (η ℓ)(η ℓ)ᵀ) = 1`, `det M = -1`, and
    `IsLorentzianMatrix4 M` (signature `(-, +, +, +)`).
 2. **Exact oblate spheroidal identity, Minkowski-nullity of `kerrSchildNullCov4`, and global
-   Lorentzian metricity (`0 sorry`)**:
+   Lorentzian metricity**:
    on `{x ∈ ℝ⁴ | 0 < r_KS(x)}`, `r² (r² + a²) = r² (x₁² + x₂²) + (r² + a²) x₃²`, so
    `kerrSchildNullCov4 a x` is Minkowski-null with `|ℓ_μ(x)| ≤ 1`, and
    `kerrSchildExtremalKerrMetric4 a` satisfies `IsLorentzianMetric4` on `kerrSchildDomain4 a`.
@@ -48,7 +47,7 @@ def kerrSchildRank1InvMat4 (H : ℝ) (l : Fin 4 → ℝ) : Matrix (Fin 4) (Fin 4
   let s : Fin 4 → ℝ := ![-1, 1, 1, 1]
   fun μ ν => minkowskiMat4 μ ν - 2 * H * (s μ * l μ) * (s ν * l ν)
 
-/-- **Exact Kerr–Schild closed-form inverse (`0 sorry`)**: when `-ℓ₀² + ℓ₁² + ℓ₂² + ℓ₃² = 0`,
+/-- **Exact Kerr–Schild closed-form inverse**: when `-ℓ₀² + ℓ₁² + ℓ₂² + ℓ₃² = 0`,
 `(η + 2 H ℓ ℓᵀ) * (η - 2 H (η ℓ)(η ℓ)ᵀ) = I₄`. -/
 theorem kerrSchildRank1Mat4_mul_inv {H : ℝ} {l : Fin 4 → ℝ}
     (hnull : -(l 0) ^ 2 + (l 1) ^ 2 + (l 2) ^ 2 + (l 3) ^ 2 = 0) :
@@ -68,7 +67,7 @@ theorem kerrSchildRank1Mat4_mul_inv {H : ℝ} {l : Fin 4 → ℝ}
     simp only [hl3_qu, hl3_cu, hl3_sq] <;>
     ring
 
-/-- **Exact Kerr–Schild determinant `det(η + 2 H ℓ ℓᵀ) = -1` (`0 sorry`)**. -/
+/-- **Exact Kerr–Schild determinant `det(η + 2 H ℓ ℓᵀ) = -1`**. -/
 theorem kerrSchildRank1Mat4_det {H : ℝ} {l : Fin 4 → ℝ}
     (hnull : -(l 0) ^ 2 + (l 1) ^ 2 + (l 2) ^ 2 + (l 3) ^ 2 = 0) :
     (kerrSchildRank1Mat4 H l).det = -1 := by
@@ -77,7 +76,7 @@ theorem kerrSchildRank1Mat4_det {H : ℝ} {l : Fin 4 → ℝ}
   simp [kerrSchildRank1Mat4, minkowskiMat4, Fin.succAbove]
   linear_combination -2 * H * hnull
 
-/-- **Exact 4D Lorentzian signature `(-, +, +, +)` of Kerr–Schild matrices (`0 sorry`)** whenever
+/-- **Exact 4D Lorentzian signature `(-, +, +, +)` of Kerr–Schild matrices** whenever
 `ℓ` is Minkowski-null with `ℓ₀ = 1` and `H ≥ 0`. -/
 theorem isLorentzianMatrix4_kerrSchildRank1Mat4 {H : ℝ} {l : Fin 4 → ℝ}
     (hH : 0 ≤ H) (hl0 : l 0 = 1)
@@ -131,7 +130,7 @@ theorem isLorentzianMatrix4_kerrSchildRank1Mat4 {H : ℝ} {l : Fin 4 → ℝ}
       mul_nonneg (by linarith) (sq_nonneg _)
     linarith
 
-/-! ### Oblate spheroidal Kerr–Schild identities and asymptotic flatness (`0 sorry`) -/
+/-! ### Oblate spheroidal Kerr–Schild identities and asymptotic flatness -/
 
 lemma kerrSchildRadiusSq4_nonneg (a : ℝ) (x : Vec4) :
     0 ≤ kerrSchildRadiusSq4 a x := by
@@ -148,7 +147,7 @@ lemma sq_kerrSchildRadius4 (a : ℝ) (x : Vec4) :
     (kerrSchildRadius4 a x) ^ 2 = kerrSchildRadiusSq4 a x :=
   Real.sq_sqrt (kerrSchildRadiusSq4_nonneg a x)
 
-/-- **Exact polynomial oblate spheroidal equation (`0 sorry`)**: everywhere on `ℝ⁴`,
+/-- **Exact polynomial oblate spheroidal equation**: everywhere on `ℝ⁴`,
 `r² (r² + a²) = r² (x₁² + x₂²) + (r² + a²) x₃²` for `r = kerrSchildRadius4 a x`. -/
 theorem kerrSchild_oblate_poly_eq (a : ℝ) (x : Vec4) :
     let r := kerrSchildRadius4 a x
@@ -167,7 +166,7 @@ theorem kerrSchild_oblate_poly_eq (a : ℝ) (x : Vec4) :
   dsimp [ρ2] at hquad
   linarith
 
-/-- **Minkowski-nullity and unit component bound for `kerrSchildNullCov4` (`0 sorry`)**. -/
+/-- **Minkowski-nullity and unit component bound for `kerrSchildNullCov4`**. -/
 theorem kerrSchildNullCov4_null_and_abs_le_one {a : ℝ} (ha : 0 < a) {x : Vec4}
     (hr : 0 < kerrSchildRadius4 a x) :
     -(kerrSchildNullCov4 a x 0) ^ 2 + (kerrSchildNullCov4 a x 1) ^ 2 +
@@ -205,7 +204,7 @@ theorem kerrSchildNullCov4_null_and_abs_le_one {a : ℝ} (ha : 0 < a) {x : Vec4}
     _ = 1 := Real.sqrt_one
 
 /-- **Global 4D Lorentzian signature `(-, +, +, +)` of `kerrSchildExtremalKerrMetric4 a` on
-`kerrSchildDomain4 a` (`0 sorry`)**. -/
+`kerrSchildDomain4 a`**. -/
 theorem isLorentzianMetric4_kerrSchildExtremalKerr {a : ℝ} (ha : 0 < a) :
     IsLorentzianMetric4 (kerrSchildExtremalKerrMetric4 a) (kerrSchildDomain4 a) := by
   intro x hx
@@ -218,7 +217,7 @@ theorem isLorentzianMetric4_kerrSchildExtremalKerr {a : ℝ} (ha : 0 < a) :
   have hnull := (kerrSchildNullCov4_null_and_abs_le_one ha hr).1
   exact isLorentzianMatrix4_kerrSchildRank1Mat4 hH rfl hnull
 
-/-- **Exact ellipsoidal `S²` horizon radius (`0 sorry`)**: for every `a > 0` and every
+/-- **Exact ellipsoidal `S²` horizon radius**: for every `a > 0` and every
 `q ∈ unitSphere2`, `kerrSchildRadius4 a (kerrSchildSphereEmbed4 a q) = a`. -/
 theorem kerrSchildRadius4_sphereEmbed {a : ℝ} (ha : 0 < a) {q : Vec3} (hq : q ∈ unitSphere2) :
     kerrSchildRadius4 a (kerrSchildSphereEmbed4 a q) = a := by
@@ -471,7 +470,7 @@ lemma pderiv4_comm {f : Vec4 → ℝ} {x : Vec4}
   rw [hp μ ν, hp ν μ]
   exact hsymm.eq (basisVec4 μ) (basisVec4 ν)
 
-/-- **Exact implicit partial derivatives of `kerrSchildRadius4` (`0 sorry`)**: on
+/-- **Exact implicit partial derivatives of `kerrSchildRadius4`**: on
 `{x ∈ ℝ⁴ | 0 < r_KS(x)}`, differentiating the polynomial oblate spheroidal identity
 `r⁴ + a² r² - r² (x₁² + x₂²) - (r² + a²) x₃² = 0` avoids differentiating nested square roots and
 gives `∂₀ r = 0`, `∂₁ r = r³ x₁ / (r⁴ + a² x₃²)`, `∂₂ r = r³ x₂ / (r⁴ + a² x₃²)`, and
@@ -604,7 +603,7 @@ theorem pderiv4_kerrSchildRadius4 (a : ℝ) {x : Vec4} (hx : x ∈ kerrSchildPos
         _ = 0 := by rw [h, mul_zero]
     linarith
 
-/-- **Exact Minkowski gradient norm and d'Alembertian of `kerrSchildRadius4` (`0 sorry`)**:
+/-- **Exact Minkowski gradient norm and d'Alembertian of `kerrSchildRadius4`**:
 on `{x ∈ ℝ⁴ | 0 < r_KS(x)}`,
 1. `∑_μ η_{μμ} (∂_μ r)² = r² (r² + a²) / (r⁴ + a² x₃²)`, and
 2. `□_η r = ∑_μ η_{μμ} ∂_μ ∂_μ r = 2 r³ / (r⁴ + a² x₃²)`. -/
@@ -842,7 +841,7 @@ theorem kerrSchildRadius4_minkowski_grad_and_box (a : ℝ) {x : Vec4}
     linarith
   linarith
 
-/-! ### Exact Kerr–Schild inverse, horizon gradient, and Killing vector fields (`0 sorry`) -/
+/-! ### Exact Kerr–Schild inverse, horizon gradient, and Killing vector fields -/
 
 lemma fin4_cases (k : Fin 4) : k = 0 ∨ k = 1 ∨ k = 2 ∨ k = 3 := by
   decide +revert
@@ -858,7 +857,7 @@ theorem kerrSchildExtremalKerrMetric4_inv {a : ℝ} (ha : 0 < a) {x : Vec4}
   have hnull := (kerrSchildNullCov4_null_and_abs_le_one ha hx).1
   exact Matrix.inv_eq_right_inv (kerrSchildRank1Mat4_mul_inv hnull)
 
-/-- Exact Minkowski null-radial contraction `∑_μ η_{μμ} ℓ_μ ∂_μ r_KS = 1` (`0 sorry`). -/
+/-- Exact Minkowski null-radial contraction `∑_μ η_{μμ} ℓ_μ ∂_μ r_KS = 1`. -/
 theorem kerrSchild_etal_dot_dr {a : ℝ} (ha : 0 < a) {x : Vec4}
     (hx : x ∈ kerrSchildPosDomain4 a) :
     (∑ μ : Fin 4,
@@ -903,7 +902,7 @@ def kerrSchildResidualGradVec4 (a : ℝ) : VecField4 :=
       (r ^ 3 * ((r - a) * x 2 - (r + a) * x 1) / ((r ^ 2 + a ^ 2) * S_KS))
       (r * (r - a) * x 3 / S_KS)
 
-/-- **Exact Lorentz gradient and squared gradient norm of `kerrSchildHorizonDefFn4` (`0 sorry`)**:
+/-- **Exact Lorentz gradient and squared gradient norm of `kerrSchildHorizonDefFn4`**:
 everywhere on `{0 < r_KS}`,
 1. `(∇^♯ (r_KS - a))^μ = η_{μμ} ∂_μ r_KS - 2 H η_{μμ} ℓ_μ`,
 2. `|∇(r_KS - a)|_g² = r_KS² (r_KS - a)² / (r_KS⁴ + a² x₃²)`, and
@@ -1028,7 +1027,7 @@ theorem kerrSchild_lorentzGrad_and_gradNormSq {a : ℝ} (ha : 0 < a) {x : Vec4}
     ring
 
 /-- Explicit first partial derivatives of `kerrSchildProfile4` and `kerrSchildNullCov4` on
-`kerrSchildPosDomain4 a` (`0 sorry`). -/
+`kerrSchildPosDomain4 a`. -/
 lemma pderiv4_kerrSchildProfile_and_nullCov {a : ℝ} (_ha : 0 < a) {x : Vec4}
     (hx : x ∈ kerrSchildPosDomain4 a) (μ : Fin 4) :
     let r := kerrSchildRadius4 a x
@@ -1125,7 +1124,7 @@ lemma pderiv4_kerrSchildProfile_and_nullCov {a : ℝ} (_ha : 0 < a) {x : Vec4}
     dsimp [r, dr]
     ring
 
-/-- **Killing equations for `T_KS`, `Z_KS`, and `K_KS` (`0 sorry`)**. -/
+/-- **Killing equations for `T_KS`, `Z_KS`, and `K_KS`**. -/
 theorem isKillingField4_kerrSchildStationaryVec4 {a : ℝ} (ha : 0 < a) :
     IsKillingField4 kerrSchildStationaryVec4 (kerrSchildExtremalKerrMetric4 a)
       (kerrSchildPosDomain4 a) := by
@@ -1306,9 +1305,9 @@ theorem isKillingField4_kerrSchildHorizonGenVec4 {a : ℝ} (ha : 0 < a) :
     (isKillingField4_kerrSchildStationaryVec4 ha)
     (isKillingField4_kerrSchildAxialVec4 ha)
 
-/-! ### Horizon geometry, non-expansion, and zero mean surface gravity (`0 sorry`) -/
+/-! ### Horizon geometry, non-expansion, and zero mean surface gravity -/
 
-/-- Universal 4D Killing skew-symmetry identity (`0 sorry`): for any Killing vector field `K` of a
+/-- Universal 4D Killing skew-symmetry identity: for any Killing vector field `K` of a
 symmetric nonsingular 4D metric `g` on an open set `U`, `g_x((∇_E K)(x), E) = 0` for every tangent
 vector `E ∈ ℝ⁴` and every `x ∈ U`. -/
 theorem bilinForm4_covDerivAlongVec4_killing_self
@@ -1573,7 +1572,7 @@ private lemma differentiableAt_fun_div {E : Type*} [NormedAddCommGroup E] [Norme
   rw [hfn]
   exact hf₁.fun_mul (((hasDerivAt_inv hne).differentiableAt).comp x hf₂)
 
-/-- **Exact null second fundamental form vanishing on `Σ₀ = ι_KS '' unitSphere2` (`0 sorry`)**:
+/-- **Exact null second fundamental form vanishing on `Σ₀ = ι_KS '' unitSphere2`**:
 `g_p(∇_E (∇^♯ f_KS), E) = 0` for every `q ∈ unitSphere2` and every `E ∈ T_p Σ₀`. -/
 theorem kerrSchild_secondFundamentalForm_eq_zero {a : ℝ} (ha : 0 < a) {q : Vec3}
     (hq : q ∈ unitSphere2) {E : Vec4}
@@ -1767,7 +1766,7 @@ def kerrSchildKillingNormCofactor4 (a : ℝ) (x : Vec4) : ℝ :=
       3 * a ^ 2 * r ^ 2 * (x 3) ^ 2 - a ^ 2 * (x 3) ^ 4) /
     (4 * a ^ 2 * r ^ 2 * S_KS)
 
-/-- **Exact `(r_KS - a)²` factorization of `killingNorm4 (kerrSchildHorizonGenVec4 a)` (`0 sorry`)**,
+/-- **Exact `(r_KS - a)²` factorization of `killingNorm4 (kerrSchildHorizonGenVec4 a)`**,
 immediately forcing `∇_{K_KS} K_KS = 0` along `kerrSchildHorizon4 a`. -/
 theorem kerrSchildHorizonGenVec4_killingNorm_and_geodesic {a : ℝ} (ha : 0 < a) :
     (∀ x ∈ kerrSchildPosDomain4 a,
@@ -1965,7 +1964,7 @@ private lemma differentiableAt_mat3InvExplicit {M : Vec3 → Matrix (Fin 3) (Fin
 
 /-- **Exact identification of `sectionShiftParam3`, `sectionGeneratorVec4`, and vanishing of
 `sectionGeneratorAccel4`, `sectionSurfaceGravity3`, and `totalSurfaceGravityIntegral4` across all
-of `unitSphere2` (including both poles) (`0 sorry`)**. -/
+of `unitSphere2` (including both poles)**. -/
 theorem kerrSchild_sectionSurfaceGravity_and_totalIntegral_eq_zero {a : ℝ} (ha : 0 < a) :
     let g := kerrSchildExtremalKerrMetric4 a
     let T := kerrSchildStationaryVec4
@@ -2369,7 +2368,7 @@ theorem kerrSchild_sectionSurfaceGravity_and_totalIntegral_eq_zero {a : ℝ} (ha
   rw [intervalIntegral.integral_congr hinner_zero]
   simp
 
-/-! ### Xanthopoulos + Newman–Janis harmonic proof of `Ric(g_KS) = 0` (`0 sorry`) -/
+/-! ### Xanthopoulos + Newman–Janis harmonic proof of `Ric(g_KS) = 0` -/
 
 private lemma contDiffAt_pderiv4 {f : Vec4 → ℝ} {x : Vec4}
     (hf : ContDiffAt ℝ (⊤ : ℕ∞) f x) (μ : Fin 4) :
@@ -2512,7 +2511,7 @@ private lemma minkowskiBox4_of_radial_decomp (a : ℝ) {Φ α : Vec4 → ℝ}
   simp only [Fin.sum_univ_four]
   ring
 
-/-- **Newman–Janis Minkowski harmonicity of `kerrSchildProfile4` and `kerrSchildNullCov4` (`0 sorry`)**:
+/-- **Newman–Janis Minkowski harmonicity of `kerrSchildProfile4` and `kerrSchildNullCov4`**:
 on `kerrSchildPosDomain4 a`, `□_η H = 0`, `□_η ℓ_0 = 0`, and `□_η ℓ_i = -(2 r² / Σ_KS) ℓ_i` for
 `i = 1, 2, 3`. -/
 private lemma kerrSchild_minkowskiBox_H_and_l {a : ℝ} (ha : 0 < a) {x : Vec4}
@@ -2957,7 +2956,7 @@ private lemma kerrSchild_minkowskiBox_H_and_l {a : ℝ} (ha : 0 < a) {x : Vec4}
     ring
 
 /-- Differentiated nullness and affinely geodesic congruence properties of `kerrSchildNullCov4`
-on `kerrSchildPosDomain4 a` (`0 sorry`). -/
+on `kerrSchildPosDomain4 a`. -/
 private lemma kerrSchildNullCov4_dnull_and_geodesic {a : ℝ} (ha : 0 < a) {x : Vec4}
     (hx : x ∈ kerrSchildPosDomain4 a) :
     (∀ μ : Fin 4,
@@ -3728,7 +3727,7 @@ private lemma kerrSchild_div_nonlin_and_lin {a : ℝ} (ha : 0 < a) {x : Vec4}
     rw [hsum_split, hp_div_pert μ ν, hp_div_pert ν μ]
 
 /-- Exact closed-form evaluation of `ksDhDotL4`, `ksVecDiv4`, and the twist-vorticity square
-`∑_{σ,λ} η_{σσ} η_{λλ} (∂_σ ℓ_λ - ∂_λ ℓ_σ)²` on `kerrSchildPosDomain4 a` (`0 sorry`). -/
+`∑_{σ,λ} η_{σσ} η_{λλ} (∂_σ ℓ_λ - ∂_λ ℓ_σ)²` on `kerrSchildPosDomain4 a`. -/
 private lemma kerrSchild_scalars_eval {a : ℝ} (ha : 0 < a) {x : Vec4}
     (hx : x ∈ kerrSchildPosDomain4 a) :
     let r := kerrSchildRadius4 a x
@@ -3833,7 +3832,7 @@ private lemma kerrSchild_scalars_eval {a : ℝ} (ha : 0 < a) {x : Vec4}
     · rw [hP0, mul_zero]
 
 /-- Exact nonlinear Ricci cancellation `∑_σ η_{σσ} ∂_σ (2 H (ℓ·∂H) ℓ_σ) = 2 (ℓ·∂H)² - H² ω²`
-on `kerrSchildPosDomain4 a` (`0 sorry`). -/
+on `kerrSchildPosDomain4 a`. -/
 private lemma kerrSchild_nonlin_ricci_zero {a : ℝ} (ha : 0 < a) {x : Vec4}
     (hx : x ∈ kerrSchildPosDomain4 a) :
     (∑ σ : Fin 4, minkowskiMat4 σ σ *
@@ -3971,8 +3970,7 @@ private lemma kerrSchild_nonlin_ricci_zero {a : ℝ} (ha : 0 < a) {x : Vec4}
   · field_simp [hr_pos.ne', hra_pos.ne', hS_pos.ne']; ring
   · rw [hP0, mul_zero]
 
-/-- Exact linear Ricci vector and symmetric matrix cancellations on `kerrSchildPosDomain4 a`
-(`0 sorry`). -/
+/-- Exact linear Ricci vector and symmetric matrix cancellations on `kerrSchildPosDomain4 a`. -/
 private lemma kerrSchild_lin_vec_and_mat_zero {a : ℝ} (ha : 0 < a) {x : Vec4}
     (hx : x ∈ kerrSchildPosDomain4 a) :
     (∀ m : Fin 4,
@@ -4268,7 +4266,7 @@ private lemma kerrSchild_lin_vec_and_mat_zero {a : ℝ} (ha : 0 < a) {x : Vec4}
       ring
     rw [hfactor, hmat_core m n, mul_zero]
 
-/-- **Exact 4D pure-vacuum Einstein equation `Ric(g_KS) = 0` for Kerr–Schild extremal Kerr (`0 sorry`)**. -/
+/-- **Exact 4D pure-vacuum Einstein equation `Ric(g_KS) = 0` for Kerr–Schild extremal Kerr**. -/
 theorem kerrSchildExtremalKerr_ricci_zero {a : ℝ} (ha : 0 < a) :
     ∀ x ∈ kerrSchildDomain4 a, ∀ μ ν : Fin 4,
       ricci4 (kerrSchildExtremalKerrMetric4 a) x μ ν = 0 := by
@@ -4672,7 +4670,7 @@ lemma kerrSchildRadius4_axialFlow (a θ : ℝ) (x : Vec4) :
     rw [h12, h3]
   rw [hρ, h3]
 
-/-- **Exit-Conclusion Non-Vacuity & Model-Fidelity Theorem (`0 sorry`)**:
+/-- **Exit-Conclusion Non-Vacuity & Model-Fidelity Theorem**:
 For every spin parameter `a > 0`, the global pole-free 4D Kerr–Schild extremal Kerr spacetime
 (`M = a`) on `kerrSchildDomain4 a` with axial rotation `(kerrSchildAxialVec4, kerrSchildAxialFlow4)`
 and nonzero horizon angular velocity `Ω_rot = -1 / (2 * a) ≠ 0` satisfies the full conclusion

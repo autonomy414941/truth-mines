@@ -23,10 +23,10 @@ open scoped ContDiff Real Topology
 
 namespace TruthMines.RotatingDegenerateHawkingRigidity
 
-/-! ### Section C2B: Smooth Parametric Interval Integrals, Hadamard Quotients in `r` and `q₀`, and Global `S¹`-Averaged Wave Coefficients (`0 sorry`) -/
+/-! ### Section C2B: Smooth Parametric Interval Integrals, Hadamard Quotients in `r` and `q₀`, and Global `S¹`-Averaged Wave Coefficients -/
 
 /-- Elementary 1D differentiation under `∫ s in a..b, φ t s` (`a ≤ b`) via uniform continuity on
-compact `[t₀ - δ, t₀ + δ] × [a, b]` (`0 sorry`, zero `RCLike` diamonds). -/
+compact `[t₀ - δ, t₀ + δ] × [a, b]` (zero `RCLike` diamonds). -/
 lemma hasDerivAt_intervalIntegral_1d
     {a b t₀ δ : ℝ} (hab : a ≤ b) (hδ : 0 < δ)
     {φ φ_t : ℝ → ℝ → ℝ}
@@ -167,7 +167,7 @@ lemma hasDerivAt_intervalIntegral_1d
     exact lt_of_le_of_lt hmul_le hlt_eps
 
 /-- Finite-dimensional partial-to-Fréchet differentiability lemma: continuous directional
-derivatives along a finite dual spanning frame `(e, proj)` assemble into `HasFDerivAt` (`0 sorry`). -/
+derivatives along a finite dual spanning frame `(e, proj)` assemble into `HasFDerivAt`. -/
 lemma hasFDerivAt_of_span_continuous_partials
     {H : Type*} [NormedAddCommGroup H] [NormedSpace ℝ H]
     {m : ℕ} (e : Fin m → H) (proj : Fin m → (H →L[ℝ] ℝ))
@@ -425,7 +425,7 @@ lemma hasFDerivAt_of_span_continuous_partials
       exact lt_of_le_of_lt hdiv_le hlt_eps
 
 /-- First Fréchet derivative under `∫ s in a..b, F (x, s)` on any open subset `U` of a normed
-space `H` admitting a finite dual spanning frame `(e, proj)` (`a ≤ b`, `0 sorry`). -/
+space `H` admitting a finite dual spanning frame `(e, proj)` (`a ≤ b`). -/
 lemma hasFDerivAt_intervalIntegral_of_span
     {H : Type*} [NormedAddCommGroup H] [NormedSpace ℝ H]
     {m : ℕ} (e : Fin m → H) (proj : Fin m → (H →L[ℝ] ℝ))
@@ -551,7 +551,7 @@ lemma hasFDerivAt_intervalIntegral_of_span
   rw [map_smul, smul_eq_mul]
 
 /-- Smoothness (`ContDiffOn ℝ (⊤ : ℕ∞)`) of `x ↦ ∫ s in a..b, F (x, s)` on any open subset `U`
-of a normed space `H` admitting an explicit finite dual spanning frame (`0 sorry`). -/
+of a normed space `H` admitting an explicit finite dual spanning frame. -/
 theorem contDiffOn_intervalIntegral_of_span
     {H : Type*} [NormedAddCommGroup H] [NormedSpace ℝ H]
     {m : ℕ} (e : Fin m → H) (proj : Fin m → (H →L[ℝ] ℝ))
@@ -667,17 +667,7 @@ theorem contDiffOn_intervalIntegral_r_vec3
   rcases exists_dual_span_r_vec3 with ⟨e, proj, hSpan⟩
   exact contDiffOn_intervalIntegral_of_span e proj hSpan hOpen hab hF
 
-/-- Smoothness (`ContDiffOn ℝ (⊤ : ℕ∞)`) of `p ↦ ∫ s in a..b, F (p, s)` on open
-`U ⊆ DomVec3Phase`. -/
-theorem contDiffOn_intervalIntegral_domVec3Phase
-    {U : Set DomVec3Phase} (hOpen : IsOpen U) {a b : ℝ} (hab : a ≤ b)
-    {F : DomVec3Phase × ℝ → ℝ}
-    (hF : ContDiffOn ℝ (⊤ : ℕ∞) F (U ×ˢ Ioo (a - 1) (b + 1))) :
-    ContDiffOn ℝ (⊤ : ℕ∞) (fun p => ∫ s in a..b, F (p, s)) U := by
-  rcases exists_dual_span_domVec3Phase with ⟨e, proj, hSpan⟩
-  exact contDiffOn_intervalIntegral_of_span e proj hSpan hOpen hab hF
-
-/-! ### Smooth Radial Hadamard Quotient across `r = 0` (`0 sorry`) -/
+/-! ### Smooth Radial Hadamard Quotient across `r = 0` -/
 
 /-- Smooth radial Hadamard quotient `∫ s in 0..1, ∂_r F (s * r, q) ds` on `Ioo (-r_reg) r_reg ×ˢ O_reg`
 (using a clamped weight `clampIcc (-1/2) 1 s` outside `[0, 1]` so the integrand maps into
@@ -687,7 +677,7 @@ def hadamardQuotR (F : ℝ × Vec3 → ℝ) (p : ℝ × Vec3) : ℝ :=
 
 /-- On `Ioo (-(r_reg / 3)) (r_reg / 3) ×ˢ O_reg`, `(s * r, q) ∈ Ioo (-r_reg) r_reg ×ˢ O_reg` for all
 `s ∈ Ioo (-1) 2`, so `hadamardQuotR F` is `C^∞`, agrees with `F (r, q) / r` whenever `F (0, q) = 0`
-and `r ≠ 0`, and preserves evenness in `q₀` (`0 sorry`). -/
+and `r ≠ 0`, and preserves evenness in `q₀`. -/
 theorem hadamardQuotR_properties
     {r_reg : ℝ} (hr_reg : 0 < r_reg) {O_reg : Set Vec3} (hOpen_O : IsOpen O_reg)
     {F : ℝ × Vec3 → ℝ}
@@ -795,13 +785,13 @@ theorem hadamardQuotR_properties
         · linarith [mul_nonpos_of_nonneg_of_nonpos hs.1 hr0, hr.2]
     exact hd_even (s * r) hsr u y hu hnu
 
-/-! ### Global Continuous `(1 - y²)` Pole Quotient Constructor (`0 sorry`) -/
+/-! ### Global Continuous `(1 - y²)` Pole Quotient Constructor -/
 
 /-- For any globally `C¹`-in-`y` continuous profile `g : ℝ → ℝ → ℝ` with continuous `y`-derivative
 `g_y : ℝ → ℝ → ℝ` vanishing at both poles (`g t 1 = 0` and `g t (-1) = 0` for all `t : ℝ`),
 `g t y / (1 - y²)` extends across `y = ±1` to a globally continuous function `q_diff : ℝ → ℝ → ℝ`
 (`Continuous (Function.uncurry q_diff)`) satisfying `g t y = (1 - y²) * q_diff t y` everywhere on
-`ℝ × ℝ` (`0 sorry`). -/
+`ℝ × ℝ`. -/
 def poleOneSubSqQuot (g g_y : ℝ → ℝ → ℝ) (t y : ℝ) : ℝ :=
   if y = 1 then
     -(1 / 2 : ℝ) * g_y t 1
@@ -984,7 +974,7 @@ theorem poleOneSubSqQuot_spec
             (continuousAt_const.sub (continuousAt_snd.pow 2)) hne
         exact hc.congr_of_eventuallyEq hev
 
-/-! ### Smooth `q₀`-Hadamard Pole Quotient (`q0Quot` and `evenQ0SqQuot`) on `meridianArc2` (`0 sorry`) -/
+/-! ### Smooth `q₀`-Hadamard Pole Quotient (`q0Quot` and `evenQ0SqQuot`) on `meridianArc2` -/
 
 /-- Smooth 1D `q₀`-quotient `F(r, q₀, 0, q₂) / q₀` extended across `q₀ = 0` by
 `∂_{q₀} F(r, 0, 0, q₂)`. -/
@@ -1001,7 +991,7 @@ def evenQ0SqQuot (F : ℝ × Vec3 → ℝ) : ℝ × Vec3 → ℝ :=
 /-- Constructs an open `q₀`-reflection-symmetric neighborhood `O_merid ⊆ O_reg` containing
 `meridianArc2` on which `q0Quot F` is `C^∞`, agrees with `F(r, q₀, 0, q₂) / q₀` for `q₀ ≠ 0`, and
 maps odd-in-`q₀` profiles to even-in-`q₀` profiles and axis-vanishing even-in-`q₀` profiles to
-odd-in-`q₀` profiles (`0 sorry`). -/
+odd-in-`q₀` profiles. -/
 theorem exists_open_meridian_q0Quot
     {r_reg : ℝ} {O_reg : Set Vec3}
     (hOpen_O : IsOpen O_reg)
@@ -1361,7 +1351,7 @@ theorem exists_open_meridian_q0Quot
       rw [hF_even r hr u y huO hnuO]
       ring
 
-/-- **Double `q₀`-Quotient Theorem (`evenQ0SqQuot F = F / (1 - y²)` on `meridianArc2`, `0 sorry`)**:
+/-- **Double `q₀`-Quotient Theorem (`evenQ0SqQuot F = F / (1 - y²)` on `meridianArc2`)**:
 Applies `exists_open_meridian_q0Quot` twice to produce an open `q₀`-symmetric neighborhood
 `O_merid2 ⊆ O_reg` containing `meridianArc2` on which `evenQ0SqQuot F` is `C^∞`, even in `q₀`,
 agrees with `F(r, mkVec3 (√(1 - y²)) 0 y) / (1 - y²)` on `y ∈ (-1, 1)`, and vanishes on

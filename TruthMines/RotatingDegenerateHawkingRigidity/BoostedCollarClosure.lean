@@ -40,9 +40,6 @@ lemma isOpen_nonzeroSphereShell3 {O_reg : Set Vec3} (hOpen : IsOpen O_reg) :
       (((EuclideanSpace.proj (𝕜 := ℝ) (2 : Fin 3)).continuous).pow 2)
   exact hOpen.inter (isOpen_lt continuous_const hcont)
 
-lemma nonzeroSphereShell3_subset (O_reg : Set Vec3) :
-    nonzeroSphereShell3 O_reg ⊆ O_reg := fun _ hq => hq.1
-
 lemma unitSphere2_subset_nonzeroSphereShell3 {O_reg : Set Vec3}
     (hS2 : unitSphere2 ⊆ O_reg) :
     unitSphere2 ⊆ nonzeroSphereShell3 O_reg := by
@@ -50,14 +47,6 @@ lemma unitSphere2_subset_nonzeroSphereShell3 {O_reg : Set Vec3}
   refine ⟨hS2 hq, ?_⟩
   rw [unitSphere2_sq_sum hq]
   norm_num
-
-lemma mapsTo_rotZ3_nonzeroSphereShell3 {O_reg : Set Vec3}
-    (hrot : ∀ θ : ℝ, MapsTo (rotZ3 θ) O_reg O_reg) (θ : ℝ) :
-    MapsTo (rotZ3 θ) (nonzeroSphereShell3 O_reg) (nonzeroSphereShell3 O_reg) := by
-  intro q hq
-  refine ⟨hrot θ hq.1, ?_⟩
-  rw [rotZ3_norm_sq]
-  exact hq.2
 
 lemma norm_sq_ne_zero_of_mem_nonzeroSphereShell3 {O_reg : Set Vec3} {q : Vec3}
     (hq : q ∈ nonzeroSphereShell3 O_reg) :
@@ -864,10 +853,6 @@ lemma isOpen_openSphereShell3 : IsOpen openSphereShell3 :=
 lemma unitSphere2_subset_openSphereShell3 : unitSphere2 ⊆ openSphereShell3 :=
   unitSphere2_subset_nonzeroSphereShell3 (subset_univ _)
 
-lemma mapsTo_rotZ3_openSphereShell3 (θ : ℝ) :
-    MapsTo (rotZ3 θ) openSphereShell3 openSphereShell3 :=
-  mapsTo_rotZ3_nonzeroSphereShell3 (fun _ => mapsTo_univ _ _) θ
-
 /-- Smooth degree-0 radial projection `q ↦ (√(q₀² + q₁² + q₂²))⁻¹ • q` onto `unitSphere2`. -/
 def unitSphereProj3 (q : Vec3) : Vec3 :=
   ((Real.sqrt ((q 0) ^ 2 + (q 1) ^ 2 + (q 2) ^ 2))⁻¹) • q
@@ -888,13 +873,6 @@ lemma unitSphereProj3_eq_self {q : Vec3} (hq : q ∈ unitSphere2) :
   unfold unitSphereProj3
   rw [unitSphere2_sq_sum hq, Real.sqrt_one, inv_one, one_smul]
 
-lemma unitSphereProj3_rotZ3 (θ : ℝ) (q : Vec3) :
-    unitSphereProj3 (rotZ3 θ q) = rotZ3 θ (unitSphereProj3 q) := by
-  unfold unitSphereProj3
-  rw [rotZ3_norm_sq]
-  ext i
-  fin_cases i <;> simp [rotZ3, mkVec3] <;> ring
-
 lemma contDiffOn_unitSphereProj3 :
     ContDiffOn ℝ (⊤ : ℕ∞) unitSphereProj3 openSphereShell3 := by
   have hsq : ContDiffOn ℝ (⊤ : ℕ∞) (fun q : Vec3 => (q 0) ^ 2 + (q 1) ^ 2 + (q 2) ^ 2)
@@ -911,42 +889,6 @@ lemma contDiffOn_unitSphereProj3 :
       Real.sqrt ((q 0) ^ 2 + (q 1) ^ 2 + (q 2) ^ 2) ≠ 0 := fun q hq =>
     (Real.sqrt_pos.mpr (lt_trans (by norm_num) hq.2)).ne'
   exact (hsqrt.inv hsqrt_nz).smul contDiffOn_id
-
-/-- Radial homogeneity: `fderiv ℝ (F ∘ unitSphereProj3) q q = 0` at every `q ∈ unitSphere2`. -/
-lemma fderiv_comp_unitSphereProj3_self_eq_zero
-    {F : Vec3 → ℝ} {q : Vec3} (hq : q ∈ unitSphere2) (hF : DifferentiableAt ℝ F q) :
-    fderiv ℝ (fun w => F (unitSphereProj3 w)) q q = 0 := by
-  have hq_sh : q ∈ openSphereShell3 := unitSphere2_subset_openSphereShell3 hq
-  have hP_d : DifferentiableAt ℝ unitSphereProj3 q :=
-    (contDiffOn_unitSphereProj3.contDiffAt
-      (isOpen_openSphereShell3.mem_nhds hq_sh)).differentiableAt (by simp)
-  have hF_d' : DifferentiableAt ℝ F (unitSphereProj3 q) := by
-    rwa [unitSphereProj3_eq_self hq]
-  have hγ : HasDerivAt (fun τ : ℝ => (1 + τ) • q) q (0 : ℝ) := by
-    simpa using (((hasDerivAt_id (0 : ℝ)).const_add 1).smul_const q)
-  have h0_pt : ((1 : ℝ) + 0) • q = q := by simp
-  have hcomp : HasDerivAt (fun τ : ℝ => F (unitSphereProj3 ((1 + τ) • q)))
-      (fderiv ℝ (fun w => F (unitSphereProj3 w)) q q) (0 : ℝ) := by
-    let G : Vec3 → ℝ := fun w => F (unitSphereProj3 w)
-    have hG_d : DifferentiableAt ℝ G q := hF_d'.comp q hP_d
-    have hdf : HasFDerivAt G (fderiv ℝ G q) (((1 : ℝ) + 0) • q) := by
-      rw [h0_pt]; exact hG_d.hasFDerivAt
-    exact HasFDerivAt.comp_hasDerivAt (l := G) (f := fun τ : ℝ => (1 + τ) • q) (0 : ℝ) hdf hγ
-  have hev : (fun τ : ℝ => F (unitSphereProj3 ((1 + τ) • q))) =ᶠ[𝓝 (0 : ℝ)]
-      fun _ => F q := by
-    filter_upwards [lt_mem_nhds (by norm_num : (-1 / 2 : ℝ) < 0)] with τ hτ
-    have h1 : 0 < 1 + τ := by linarith
-    have hproj : unitSphereProj3 ((1 + τ) • q) = q := by
-      unfold unitSphereProj3
-      have hsum : (((1 + τ) • q) 0) ^ 2 + (((1 + τ) • q) 1) ^ 2 + (((1 + τ) • q) 2) ^ 2 =
-          (1 + τ) ^ 2 := by
-        simp only [PiLp.smul_apply, smul_eq_mul]
-        linear_combination (1 + τ) ^ 2 * unitSphere2_sq_sum hq
-      rw [hsum, Real.sqrt_sq h1.le, smul_smul, inv_mul_cancel₀ h1.ne', one_smul]
-    rw [hproj]
-  have hconst : HasDerivAt (fun τ : ℝ => F (unitSphereProj3 ((1 + τ) • q))) 0 (0 : ℝ) :=
-    (hasDerivAt_const (0 : ℝ) (F q)).congr_of_eventuallyEq hev
-  exact hcomp.unique hconst
 
 /-- Flow Jacobian value `1`, derivative `∂Z`, and inverse derivative `-∂Z` at `h = 0`, together
 with global invertibility `(jacobianMat4 (Φ h) y).det ≠ 0`. -/
@@ -1576,13 +1518,6 @@ def tensorFrame13 (E E_inv : Matrix (Fin 4) (Fin 4) ℝ)
   ∑ σ : Fin 4, ∑ ρ : Fin 4, ∑ μ : Fin 4, ∑ ν : Fin 4,
     E_inv A σ * T σ ρ μ ν * E ρ B * E μ C * E ν D
 
-/-- `(1, 4)` covariant-derivative-style `(c, σ, ρ, μ, ν)` evaluation in a frame `(E, E_inv)`:
-first lower index `F` contracts `c`, upper index `A` contracts `σ`, lower `B, C, D` contract `ρ, μ, ν`. -/
-def tensorFrameCov13 (E E_inv : Matrix (Fin 4) (Fin 4) ℝ)
-    (T : Fin 4 → Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℝ) (F A B C D : Fin 4) : ℝ :=
-  ∑ α : Fin 4, ∑ σ : Fin 4, ∑ ρ : Fin 4, ∑ μ : Fin 4, ∑ ν : Fin 4,
-    E α F * E_inv A σ * T α σ ρ μ ν * E ρ B * E μ C * E ν D
-
 lemma collarPhaseFrame_two_pi
     (T Z L₀ : VecField4) (Ω_rot : ℝ) (Ψ₀ : ℝ → Vec3 → Vec4)
     (r : ℝ) (q : Vec3) (ψ : ℝ) :
@@ -1817,10 +1752,9 @@ theorem hasDerivAt_riemann_phaseFrame_psi
     ext ψ; simp only [Function.comp_apply, F_sh, sub_fn, add_sub_cancel]
   rwa [← hfn]
 
-
 /-- Derivative at `θ = 0` of the contravariant pullback metric `(pullbackSym2_4 (ΦZ θ) g x₀)⁻¹`
 along the flow `ΦZ` generated by `Z`, expressed both via `lieDerivMetric4 Z g x₀` and via
-`ikDeformB4 g Z A_aux x₀` (`0 sorry`). -/
+`ikDeformB4 g Z A_aux x₀`. -/
 lemma hasDerivAt_pullbackSym2_inv_zero
     {U : Set Vec4} (hOpenU : IsOpen U)
     {g A_aux : Sym2Field4} {Z : VecField4} {ΦZ : ℝ → Vec4 → Vec4}
@@ -1936,8 +1870,7 @@ lemma hasDerivAt_pullbackSym2_inv_zero
   rwa [hsolve, hik] at hd_fin
 
 /-- Exact `ψ`-derivative of the contravariant metric in the phase-rotated boosted frame `(E, E_inv)`:
-`∂_ψ (E_inv * g⁻¹ * E_invᵀ)_{A B} = - ∑_C (B_E(A, C) * g_inv_E(C, B) + g_inv_E(A, C) * B_E(B, C))`
-(`0 sorry`). -/
+`∂_ψ (E_inv * g⁻¹ * E_invᵀ)_{A B} = - ∑_C (B_E(A, C) * g_inv_E(C, B) + g_inv_E(A, C) * B_E(B, C))`. -/
 theorem hasDerivAt_invMetric_phaseFrame_psi
     {U : Set Vec4} (hOpenU : IsOpen U)
     {g A_aux : Sym2Field4} {T Z L₀ : VecField4} {ΦT ΦZ : ℝ → Vec4 → Vec4} {Γ_DL : Vec4 → ℝ}
@@ -2095,7 +2028,6 @@ theorem hasDerivAt_invMetric_phaseFrame_psi
     ext ψ; simp only [Function.comp_apply, F_sh, sub_fn, add_sub_cancel]
   rwa [← hfn]
 
-
 private lemma integral_two_pi_sum_fin4 {F : Fin 4 → ℝ → ℝ}
     (hF : ∀ i : Fin 4, Continuous (F i)) :
     (∫ ψ in (0 : ℝ)..(2 * Real.pi), ∑ i : Fin 4, F i ψ) =
@@ -2109,7 +2041,7 @@ private lemma integral_two_pi_sum_fin4 {F : Fin 4 → ℝ → ℝ}
 
 /-- Pointwise factorization of the phase-frame contravariant metric into `boostScaleMat4 r⁻¹ q`
 and the `SO(2)`-conjugated regular-frame contravariant metric `regInvMetricMat4`, together with
-its exact `S¹` average `circleAvg` in terms of `avgRegInvMetricMat4` (`0 sorry`). -/
+its exact `S¹` average `circleAvg` in terms of `avgRegInvMetricMat4`. -/
 lemma circleAvg_invMetric_phaseFrame_eq
     {U : Set Vec4} {g : Sym2Field4} {T Z L₀ : VecField4} {ΦZ : ℝ → Vec4 → Vec4}
     {Ψ₀ : ℝ → Vec3 → Vec4} {O_S2 O_reg : Set Vec3}
@@ -2271,7 +2203,7 @@ private lemma l2_circleAvg_and_pythagoras_of_pt_sq_le
 /-- Exact `S¹`-average cancellation of `(ℒ_Z Riem)_E` inside `W_E = (ikModifiedCurvature4)_E`:
 `circleAvg (W_E A B C D) = circleAvg ((endomorphAct13_4 B_IK Riem)_E A B C D)` identically, and
 `∫_0^{2π} (W_E A B C D ψ)² dψ` is controlled by `2 ∫_0^{2π} (circleFluct (W_E A B C D) ψ)² dψ`
-plus `O(C_geom²) ∑_{P, Q} ∫_0^{2π} (B_E P Q ψ)² dψ` (`0 sorry`). -/
+plus `O(C_geom²) ∑_{P, Q} ∫_0^{2π} (B_E P Q ψ)² dψ`. -/
 theorem phaseFrame_weyl_circleAvg_eq_and_l2_bound
     {U : Set Vec4} (hOpenU : IsOpen U)
     {g A_aux : Sym2Field4} {T Z L₀ : VecField4} {ΦT ΦZ : ℝ → Vec4 → Vec4} {Γ_DL : Vec4 → ℝ}
@@ -2538,11 +2470,10 @@ theorem phaseFrame_weyl_circleAvg_eq_and_l2_bound
   refine ⟨hW_avg, hl2.1, ?_⟩
   simpa only [show (2 : ℝ) * (256 * C_geom ^ 2) = 512 * C_geom ^ 2 by ring] using hl2.2
 
-
 /-! ### Part 4A: `ΦT`-Isometry Invariance, Boosted-Dilation Pullback Factorization, and Row/Column-0 Null Gauge of `g_pb⁻¹` -/
 
 /-- Stationary isometry `ΦT s` preserves `ikDeformB4`, `ikCurlP4`, and `ikModifiedCurvature4`
-everywhere on `U` (`0 sorry`). -/
+everywhere on `U`. -/
 theorem ikSystem_flowT_pullback_eq
     {U : Set Vec4} (hOpenU : IsOpen U)
     {g A_aux : Sym2Field4} {T Z : VecField4} {ΦT ΦZ : ℝ → Vec4 → Vec4}
@@ -2740,7 +2671,7 @@ theorem ikSystem_flowT_pullback_eq
 
 /-- Exact factorization of the `(1, 3)` boosted-dilation pullback of `ikModifiedCurvature4`
 everywhere on `dilationBox4` into the `r_*`-independent chart adapter `sphereGraphAdapterMat4`
-and the phase-frame evaluation `W_E(r_* w₁, κ(w₂, w₃), ψ - Ω_rot r_*⁻¹ w₀)` (`0 sorry`). -/
+and the phase-frame evaluation `W_E(r_* w₁, κ(w₂, w₃), ψ - Ω_rot r_*⁻¹ w₀)`. -/
 theorem boostDilation_pullback13_ikModifiedCurvature4_eq
     {U : Set Vec4} (hOpenU : IsOpen U)
     {g A_aux : Sym2Field4} {T Z L₀ : VecField4} {ΦT ΦZ : ℝ → Vec4 → Vec4} {Γ_DL : Vec4 → ℝ}
@@ -2872,8 +2803,7 @@ theorem boostDilation_pullback13_ikModifiedCurvature4_eq
   rw [hcongr]
 
 /-- Exact `ψ`-independence of row `0` and column `0` of `(pullbackSym2_4 Ξ_ψ g z_base)⁻¹` on
-`dilationBaseSlice4`, forcing `circleFluct ((g_pb(·) z_base)⁻¹ β α) = 0` whenever `β = 0` or `α = 0`
-(`0 sorry`). -/
+`dilationBaseSlice4`, forcing `circleFluct ((g_pb(·) z_base)⁻¹ β α) = 0` whenever `β = 0` or `α = 0`. -/
 theorem boostDilation_gpb_inv_row0_col0_eq
     {U : Set Vec4} {g : Sym2Field4} {T Z L₀ : VecField4} {ΦT ΦZ : ℝ → Vec4 → Vec4}
     {Ψ₀ : ℝ → Vec3 → Vec4} {O_S2 : Set Vec3} (hS2_O : unitSphere2 ⊆ O_S2)
@@ -3625,7 +3555,7 @@ lemma contDiffOn_collarPhaseFrame_and_xMap_on_dom
     contDiffOn_collarEi_on_dom hS2_O hσ hb_reg hMinv_sm⟩
 
 /-- Joint `C^∞` smoothness of the `256` wave profiles `FW`, `480` transport profiles `FU`, and
-zero-`S¹`-mean property of `FW` on `Iio b_ext ×ˢ (openSphereShell3 ×ˢ univ)` (`0 sorry`). -/
+zero-`S¹`-mean property of `FW` on `Iio b_ext ×ˢ (openSphereShell3 ×ˢ univ)`. -/
 theorem collarWaveTransportProfiles_smooth_and_zero_mean
     {U : Set Vec4} (hOpenU : IsOpen U)
     {g A_aux : Sym2Field4} {T Z L₀ : VecField4}
@@ -4053,7 +3983,7 @@ private lemma uniform_fintype_jet_flatness_on_sphere
       (pow_nonneg (abs_nonneg r) N))
 
 /-- Simultaneous all-order `O(|r|^N)` horizon decay across `[-r_max, r_max] × unitSphere2` for
-`B_IK, ∇B_IK, Ḃ_IK, ∇Ḃ_IK, P_IK, ∇P_IK, W_IK, ∂W_IK, ∂²W_IK` (`0 sorry`). -/
+`B_IK, ∇B_IK, Ḃ_IK, ∇Ḃ_IK, P_IK, ∇P_IK, W_IK, ∂W_IK, ∂²W_IK`. -/
 theorem ikSystem_all_order_sphere_flatness
     {U H : Set Vec4} (hOpen : IsOpen U)
     {g A_aux : Sym2Field4} {Z L₀ : VecField4} {r_aff Γ_DL : Vec4 → ℝ}
@@ -4168,7 +4098,6 @@ theorem ikSystem_all_order_sphere_flatness
     fun α σ ρ μ ν => (hB8 (α, σ, ρ, μ, ν) r hr q hq).trans (hle (by dsimp [C_tot]; linarith)),
     fun β α σ ρ μ ν =>
       (hB9 (β, α, σ, ρ, μ, ν) r hr q hq).trans (hle (by dsimp [C_tot]; linarith))⟩
-
 
 /-! ### Part 4B-3c: Master Compact `C²` Scaled Weyl Bounds, Uniform `dilationBox4` `C²` Bound, and All-Order System Horizon Flatness -/
 
@@ -4785,7 +4714,7 @@ private noncomputable def dilationScaledSum4
 
 /-- Uniform bound on `pderiv4 β (pderiv4 α (W_pb ψ · e a b d)) z_base` across all `6` hemisphere
 charts `(k, σ_s)`, all `z_base ∈ dilationBaseSlice4`, all `0 < |r_star| ≤ min 1 (r_reg / 3)`,
-all `ψ ∈ [0, 2π]`, and all `9` spatial coordinate pairs `α, β ∈ {1, 2, 3}` (`0 sorry`). -/
+all `ψ ∈ [0, 2π]`, and all `9` spatial coordinate pairs `α, β ∈ {1, 2, 3}`. -/
 theorem boostDilation_pderiv2_weyl_uniform_bound
     {U H : Set Vec4} (hOpenU : IsOpen U)
     {g A_aux : Sym2Field4} {T Z L₀ : VecField4} {ΦT ΦZ : ℝ → Vec4 → Vec4}
@@ -5700,7 +5629,7 @@ private lemma uncutoffVarWaveModeJet4D_le_of_c1_bound
     (by rw [hWi_eq.2.2.2.2]; exact hdir_le _ hn_azi)
 
 /-- All-order `O(e^{2 N t})` horizon flatness of `uncutoffVarSystemJetDensity4D` for the coupled
-`256`-wave / `480`-transport boosted phase-frame system (`0 sorry`). -/
+`256`-wave / `480`-transport boosted phase-frame system. -/
 theorem collarWaveTransport_all_order_flatness
     {U H : Set Vec4} (hOpenU : IsOpen U)
     {g A_aux : Sym2Field4} {T Z L₀ : VecField4}
@@ -6415,21 +6344,6 @@ lemma abs_tensorFrame13_le_sum
     _ ≤ (K * K * K * K) * |R σ ρ μ ν| := mul_le_mul_of_nonneg_right p3 (abs_nonneg _)
     _ = K ^ 4 * |R σ ρ μ ν| := by ring
 
-lemma exp_mem_half_three_halves_of_abs_lt_quarter
-    {s : ℝ} (hs : s ∈ Ioo (-1 / 4 : ℝ) (1 / 4)) :
-    Real.exp s ∈ Ioo (1 / 2 : ℝ) (3 / 2) := by
-  have h1 : (3 / 4 : ℝ) < Real.exp s := by
-    have ha := Real.add_one_le_exp s
-    linarith [hs.1]
-  have h2 : Real.exp s < 3 / 2 := by
-    have hb := Real.add_one_le_exp (-s)
-    have hpos : (3 / 4 : ℝ) < Real.exp (-s) := by linarith [hs.2]
-    have hmul : Real.exp s * (3 / 4) < Real.exp s * Real.exp (-s) :=
-      mul_lt_mul_of_pos_left hpos (Real.exp_pos s)
-    rw [← Real.exp_add, add_neg_cancel, Real.exp_zero] at hmul
-    linarith
-  exact ⟨by linarith, h2⟩
-
 lemma fderiv_et_eq_pderiv4_one_of_exp_curve
     {b_ext : ℝ} {G : DomVec3Phase → ℝ} {H : Vec4 → ℝ}
     (hG : ContDiffOn ℝ 1 G (Iio b_ext ×ˢ (openSphereShell3 ×ˢ (Set.univ : Set ℝ))))
@@ -6489,7 +6403,7 @@ lemma fderiv_et_eq_pderiv4_one_of_exp_curve
   exact hd1.unique (hd2.congr_of_eventuallyEq hev)
 
 /-- Exact boosted-dilation Jacobian and frame identity on the `w₀ = 0` hyperplane of
-`dilationBox4` (`0 sorry`, needing no `ΦT`-invariance of the target tensor). -/
+`dilationBox4` (needing no `ΦT`-invariance of the target tensor). -/
 lemma boostDilation_z0_zero_frame_eq
     {U : Set Vec4} (hOpenU : IsOpen U)
     {T Z L₀ : VecField4} {ΦT ΦZ : ℝ → Vec4 → Vec4} {Γ_DL : Vec4 → ℝ}
@@ -9429,8 +9343,7 @@ private lemma covDeriv13_pullback_le_of_adapter_frame
 
 /-- **Part 4C-2 Main Bound**: `S¹`-integrated `L²` control of every boosted phase-frame covariant
 derivative `(∇ W_IK)_E(σ_side e^t, sphereChart2 y φ, ψ)_{F_i A B C_i D_i}` by
-`C_dW * ∫_0^{2π} uncutoffVarSystemJetDensity4D W U_tr t y φ ψ dψ`, together with continuity in `ψ`
-(`0 sorry`). -/
+`C_dW * ∫_0^{2π} uncutoffVarSystemJetDensity4D W U_tr t y φ ψ dψ`, together with continuity in `ψ`. -/
 theorem phaseFrame_covDeriv_weyl_l2_bound
     {U : Set Vec4} (hOpenU : IsOpen U)
     {g A_aux : Sym2Field4} {T Z L₀ : VecField4} {ΦT ΦZ : ℝ → Vec4 → Vec4}

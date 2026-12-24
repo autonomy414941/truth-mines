@@ -8,7 +8,7 @@ public import TruthMines.RotatingDegenerateHawkingRigidity.BoostedCollarQuotient
 Constructs `avgRotZMat4`, `regInvMetricMat4`, `avgRegInvMetricMat4`, `meridianAdapterMat4`,
 `meridianAdapterInvMat4`, `corotGncInvMat4_eq_adapterInv_regInvMetric`,
 `phiRR_approx_and_nhek_horizon_on_meridian`, and
-`exists_varCoeffSphereWaveCoeffs_of_regFrame_shell` (`0 sorry`).
+`exists_varCoeffSphereWaveCoeffs_of_regFrame_shell`.
 -/
 
 @[expose] public section
@@ -23,7 +23,7 @@ open scoped ContDiff Real Topology
 
 namespace TruthMines.RotatingDegenerateHawkingRigidity
 
-/-! ### Section C2C: Regular Contravariant `S¹`-Averaged Metric, Meridian Adapter Factorization, and Global `VarCoeffSphereWaveCoeffs` Extraction (`0 sorry`) -/
+/-! ### Section C2C: Regular Contravariant `S¹`-Averaged Metric, Meridian Adapter Factorization, and Global `VarCoeffSphereWaveCoeffs` Extraction -/
 
 lemma rotZMat4_add (θ₁ θ₂ : ℝ) :
     rotZMat4 (θ₁ + θ₂) = rotZMat4 θ₁ * rotZMat4 θ₂ := by
@@ -290,7 +290,7 @@ lemma avgRotZMat4_rotZ3
 
 /-- Axis quarter-turn identities: at any `z`-axis point `mkVec3 0 0 z ∈ O_reg`,
 `(avgRotZMat4 G r (mkVec3 0 0 z)) 0 0 = (avgRotZMat4 G r (mkVec3 0 0 z)) 1 1` and, when
-`avgRotZMat4 G r (mkVec3 0 0 z)` is symmetric, `(avgRotZMat4 G r (mkVec3 0 0 z)) 0 1 = 0` (`0 sorry`). -/
+`avgRotZMat4 G r (mkVec3 0 0 z)` is symmetric, `(avgRotZMat4 G r (mkVec3 0 0 z)) 0 1 = 0`. -/
 lemma avgRotZMat4_axis_entries
     {O_reg : Set Vec3} {r_reg r z : ℝ}
     {G : ℝ → Vec3 → Matrix (Fin 4) (Fin 4) ℝ}
@@ -376,7 +376,7 @@ lemma contDiffOn_regInvMetricMat4
   exact ContDiffOn.sum fun μ _ => ContDiffOn.sum fun ν _ =>
     ((hMinv_sm a μ).mul (hginv_S μ ν)).mul (hMinv_sm b ν)
 
-/-! ### Exact Action of `collarRegFrameMat4` and Meridian Adapter Factorization (`0 sorry`) -/
+/-! ### Exact Action of `collarRegFrameMat4` and Meridian Adapter Factorization -/
 
 lemma collarRegFrameMat4_mulVec_rad
     {T Z L₀ : VecField4} {Ω_rot r : ℝ} {Ψ₀ : ℝ → Vec3 → Vec4} {q : Vec3}
@@ -510,7 +510,7 @@ lemma mul_meridianAdapterInvMat4 {Γ₀ y : ℝ} (hΓ : Γ₀ ≠ 0) (hy : y ∈
 
 /-- Exact meridian adapter factorization
 `corotGncJacMat4 T Z L₀ Γ_DL Ω_rot Ψ₀ r y θ = M_reg(r, sphereChart2 y θ) * rotZMat4 θ * A(Γ₀, y)`
-for all `y ∈ Ioo (-1, 1)` and `θ ∈ ℝ` (`0 sorry`). -/
+for all `y ∈ Ioo (-1, 1)` and `θ ∈ ℝ`. -/
 theorem corotGncJacMat4_eq_regFrame_mul_adapter
     {T Z L₀ : VecField4} {Γ_DL : Vec4 → ℝ} {Ψ₀ : ℝ → Vec3 → Vec4}
     {Ω_rot r y θ : ℝ} (hy : y ∈ Ioo (-1 : ℝ) 1)
@@ -554,8 +554,7 @@ theorem corotGncJacMat4_eq_regFrame_mul_adapter
 /-- Pointwise contravariant GNC metric adapter conjugation:
 whenever `M_reg(r, sphereChart2 y θ)` and `g(Ψ₀ r (sphereChart2 y θ))` are nonsingular,
 `g₁₁ * g₂₂ - g₁₂ ^ 2 ≠ 0` automatically holds and
-`boostedGncInvMat4 r Γ₀ F h₁ h₂ g₁₁ g₁₂ g₂₂ = A_inv * (rotZMat4 (-θ) * G_reg_inv(r, sphereChart2 y θ) * rotZMat4 θ) * A_invᵀ`
-(`0 sorry`). -/
+`boostedGncInvMat4 r Γ₀ F h₁ h₂ g₁₁ g₁₂ g₂₂ = A_inv * (rotZMat4 (-θ) * G_reg_inv(r, sphereChart2 y θ) * rotZMat4 θ) * A_invᵀ`. -/
 theorem corotGncInvMat4_eq_adapterInv_regInvMetric
     {g : Sym2Field4} {T Z L₀ : VecField4} {Γ_DL : Vec4 → ℝ}
     {Ψ₀ : ℝ → Vec3 → Vec4} {Ω_rot r y θ F h₁ h₂ : ℝ}
@@ -673,7 +672,7 @@ def wMerScaled4 (q : Vec3) : Fin 4 → ℝ := ![-q 2 * q 0, -q 2 * q 1, (q 0) ^ 
 def wAziScaled4 (q : Vec3) : Fin 4 → ℝ := ![-q 1, q 0, 0, 0]
 
 /-- Exact algebraic entries of `A(Γ₀, y)⁻¹ * M * (A(Γ₀, y)⁻¹)ᵀ` at `q₀ = mkVec3 (√(1 - y²)) 0 y`
-for any `4 × 4` matrix `M` and any `y ∈ Ioo (-1, 1)` (`0 sorry`). -/
+for any `4 × 4` matrix `M` and any `y ∈ Ioo (-1, 1)`. -/
 lemma meridianAdapterInvMat4_conj_entries
     (M : Matrix (Fin 4) (Fin 4) ℝ) {Γ₀ y : ℝ} (hΓ : Γ₀ ≠ 0) (hy : y ∈ Ioo (-1 : ℝ) 1) :
     let q₀ := mkVec3 (Real.sqrt (1 - y ^ 2)) 0 y
@@ -741,7 +740,7 @@ lemma meridianAdapterInvMat4_conj_entries
   · field_simp [hs_ne]; nlinarith [hsq]
   · field_simp [hs_ne, hy_ne]; linear_combination -(f 1 1) * hsq
 
-/-! ### Smooth Quadratic Wave Coefficient Profiles, `q₀`-Evenness, Axis Vanishing, and Horizon Limits (`0 sorry`) -/
+/-! ### Smooth Quadratic Wave Coefficient Profiles, `q₀`-Evenness, Axis Vanishing, and Horizon Limits -/
 
 def phiRR (a₀ : ℝ) (G_avg : ℝ → Vec3 → Matrix (Fin 4) (Fin 4) ℝ) (p : ℝ × Vec3) : ℝ :=
   quadMat4 (G_avg p.1 p.2) (wRad4 p.2) (wRad4 p.2) / (a₀ ^ 2 * (1 + (p.2 2) ^ 2))
@@ -812,7 +811,7 @@ lemma contDiffOn_quadMat4_of_vecs
     ((hG a b).mul ((hu a).comp contDiff_snd).contDiffOn).mul
       ((hv b).comp contDiff_snd).contDiffOn
 
-/-- `q₀`-evenness of all 6 quadratic forms of an `SO(2)`-equivariant matrix family `G_avg` (`0 sorry`). -/
+/-- `q₀`-evenness of all 6 quadratic forms of an `SO(2)`-equivariant matrix family `G_avg`. -/
 private def flipXYVec4 (v : Fin 4 → ℝ) : Fin 4 → ℝ :=
   ![-v 0, -v 1, v 2, v 3]
 
@@ -868,7 +867,7 @@ lemma quadMat4_even_q0_of_rotZ3_pi
 satisfies `|F (r, q) - r ^ 2| ≤ C * |r| ^ 3` for all `r ∈ Ioo (-r_reg) r_reg` at a point `q ∈ O_reg`,
 then `F (0, q) = 0`, `hadamardQuotR F (0, q) = 0`, `hadamardQuotR F (r, q) = F (r, q) / r` for
 `r ≠ 0`, `hadamardQuotR (hadamardQuotR F) (0, q) = 1`, and for `r ∈ Ioo (-(r_reg / 3)) (r_reg / 3)`
-with `r ≠ 0`, `hadamardQuotR (hadamardQuotR F) (r, q) = F (r, q) / r ^ 2` (`0 sorry`). -/
+with `r ≠ 0`, `hadamardQuotR (hadamardQuotR F) (r, q) = F (r, q) / r ^ 2`. -/
 lemma double_hadamard_of_sq_approx
     {r_reg C : ℝ} (hr_reg : 0 < r_reg) {O_reg : Set Vec3} (hOpen_O : IsOpen O_reg)
     {F : ℝ × Vec3 → ℝ} (hF_sm : ContDiffOn ℝ (⊤ : ℕ∞) F (Ioo (-r_reg) r_reg ×ˢ O_reg))
@@ -1002,7 +1001,7 @@ lemma double_hadamard_of_sq_approx
   rw [hQ2.2.1 r hr q hq hQ1_0 hr_ne, hQ1_div r hr_full hr_ne, div_div, ← sq]
 
 /-- On the horizon `r = 0`, `K(Ψ₀ 0 q)` is `g`-orthogonal to `d(Ψ₀ 0)_q u` for every `q ∈ O_S2` and
-every `u : Vec3` (`0 sorry`). -/
+every `u : Vec3`. -/
 lemma horizon_gen_orth_psi0
     {U H : Set Vec4} (hOpenU : IsOpen U)
     {g : Sym2Field4} {T Z : VecField4} {r_fn : Vec4 → ℝ}
@@ -1097,7 +1096,7 @@ lemma gammaDL_psi0_eq_at_zero
 `Ioo (-r_reg) r_reg ×ˢ O_reg` (`O_reg` `rotZ3`-invariant) and for every `θ : ℝ` the curve
 `r ↦ quadMat4 (rotZMat4 (-θ) * G_reg r (rotZ3 θ q₀) * rotZMat4 θ) u v` has derivative `0` at
 `r = 0`, then `p ↦ quadMat4 (avgRotZMat4 G_reg p.1 p.2) (u_fn p.2) (v_fn p.2)` (when `u_fn q₀ = u`
-and `v_fn q₀ = v`) has `hadamardQuotR` equal to `0` at `(0, q₀)` (`0 sorry`). -/
+and `v_fn q₀ = v`) has `hadamardQuotR` equal to `0` at `(0, q₀)`. -/
 private lemma hadamardQuotR_quadMat4_avg_eq_zero_at_horizon
     {O_reg : Set Vec3} {r_reg : ℝ} (hr_reg : 0 < r_reg)
     (hOpen_O : IsOpen O_reg) (hrot_O : ∀ θ : ℝ, MapsTo (rotZ3 θ) O_reg O_reg)
@@ -1307,8 +1306,7 @@ private lemma quadMat4_avgRotZMat4_eq_integral
       (((hentry_c a b).mul continuous_const).mul continuous_const)).intervalIntegrable _ _
 
 /-- Radial square approximation `|phiRR (r, q₀) - r ^ 2| ≤ C_collar * |r| ^ 3` and exact NHEK
-horizon evaluation of all 6 profile functions along the open meridian arc `y ∈ Ioo (-1, 1)`
-(`0 sorry`). -/
+horizon evaluation of all 6 profile functions along the open meridian arc `y ∈ Ioo (-1, 1)`. -/
 theorem phiRR_approx_and_nhek_horizon_on_meridian
     {U H : Set Vec4} (hOpenU : IsOpen U)
     {g : Sym2Field4} {T Z L₀ : VecField4} {ΦT ΦZ : ℝ → Vec4 → Vec4}
@@ -1970,7 +1968,6 @@ theorem phiRR_approx_and_nhek_horizon_on_meridian
     exact hd_quot.congr_of_eventuallyEq hev_eq
   exact ⟨hphiRR_bd, halpha0, hdh.2.2.2.2, hayy0, hwp0, hphiMA0, hphiRA0, hphiRM_q0⟩
 
-
 /-- Continuous extension from `y ∈ Ioo (-1, 1)` to `y ∈ Icc (-1, 1)` along `meridianArc2`. -/
 private lemma eq_on_Icc_meridian_of_Ioo
     {O : Set Vec3} (hArc : meridianArc2 ⊆ O)
@@ -2152,7 +2149,7 @@ lemma avgRotZMat4_apply (G : ℝ → Vec3 → Matrix (Fin 4) (Fin 4) ℝ) (r : �
 attribute [irreducible] avgRotZMat4
 
 /-- Pointwise contravariant meridian-adapter principal-symbol identities on `t ≤ b₀`,
-`y ∈ Ioo (-1, 1)` for `Gbar = A_inv * G_avg r q₀ * A_invᵀ` (`0 sorry`). -/
+`y ∈ Ioo (-1, 1)` for `Gbar = A_inv * G_avg r q₀ * A_invᵀ`. -/
 private lemma gbar_principal_symbol_identities
     {U H : Set Vec4} (hOpenU : IsOpen U)
     {g : Sym2Field4} {T Z L₀ : VecField4} {ΦZ : ℝ → Vec4 → Vec4}
@@ -2504,7 +2501,7 @@ private lemma gbar_principal_symbol_identities
     rw [h33, hwp_def]
     field_simp [hα_ne, hy_ne]
 
-/-- **Step 4D Main Theorem: Variable-Coefficient Sphere Wave Package Constructor (`0 sorry`)**:
+/-- **Step 4D Main Theorem: Variable-Coefficient Sphere Wave Package Constructor**:
 Constructs a threshold `b₀ ≤ -1`, a complete `VarCoeffSphereWaveCoeffs b₀` package `C₀`, and a
 globally continuous pole-isotropy quotient `q_diff : ℝ → ℝ → ℝ` from the `S¹`-averaged regular-frame
 inverse metric `avgRegInvMetricMat4`, together with all exact contravariant meridian-adapter

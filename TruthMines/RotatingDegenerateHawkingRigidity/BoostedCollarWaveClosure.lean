@@ -6,7 +6,7 @@ public import TruthMines.RotatingDegenerateHawkingRigidity.BoostedCollarTranspor
 # Step 4E (Parts 4D & 4E): Boosted Phase-Frame Modified Curvature Wave `L²` Closure and Subcollar Killing Unique Continuation
 
 Completes Step 4 of smooth (`C^∞`) local Hawking rigidity at a rotating mean-degenerate 4D
-pure-vacuum horizon (`0 sorry`):
+pure-vacuum horizon:
 1. **Part 4D (`collarWaveProfiles_l2_wave_op_bound`)**: establishes the derivative-loss-free
    `S¹ × S¹`-integrated `L²` wave-operator inequality `h_wave_int_le` for all `256` zero-mean
    boosted phase-frame modified Weyl curvature profiles `collarWaveProfile4` against `(U_tr, W)`.
@@ -28,7 +28,7 @@ open scoped ContDiff Real Topology
 
 namespace TruthMines.RotatingDegenerateHawkingRigidity
 
-/-! ### Section 1: Boosted Phase-Frame Contraction Bound for `(□_g W_IK)_E` (`0 sorry`) -/
+/-! ### Section 1: Boosted Phase-Frame Contraction Bound for `(□_g W_IK)_E` -/
 
 /-- Exact reconstruction of a `(2, 0)` contravariant matrix `Ginv` from its coframe representation
 `Ei * Ginv * Eiᵀ` when `E * Ei = 1`. -/
@@ -120,18 +120,9 @@ private lemma factor_sum2_4 (a : Fin 4 → Fin 4 → ℝ) (b : Fin 4 → Fin 4 �
       ∑ j1 : Fin 4, ∑ j2 : Fin 4, ∑ j3 : Fin 4, ∑ j4 : Fin 4, a i1 i2 * b j1 j2 j3 j4 := by
   simp_rw [Finset.sum_mul, Finset.mul_sum]
 
-/-- Reorders a `6`-fold `Fin 4` sum `(β, α, σ, ρ, μ, ν)` to any permutation by commuting `Finset.sum`
-pairs symbolically (zero `Fin.sum_univ_four` expansion). -/
-private lemma sum6_swap23 {f : Fin 4 → Fin 4 → Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℝ} :
-    (∑ x1 : Fin 4, ∑ x2 : Fin 4, ∑ x3 : Fin 4, ∑ x4 : Fin 4, ∑ x5 : Fin 4, ∑ x6 : Fin 4,
-      f x1 x2 x3 x4 x5 x6) =
-    ∑ x1 : Fin 4, ∑ x3 : Fin 4, ∑ x2 : Fin 4, ∑ x4 : Fin 4, ∑ x5 : Fin 4, ∑ x6 : Fin 4,
-      f x1 x2 x3 x4 x5 x6 :=
-  Finset.sum_congr rfl fun _ _ => Finset.sum_comm
-
 /-- Frame contraction bound for the bilinear Penrose `(1, 5)` curvature form `penroseQuadForm4`:
 `|∑ β, ∑ α, E β G' * E α F' * tensorFrame13 E Ei (penroseQuadForm4 R₁ R₂ 0 β α) A B C D| ≤
-  32 * K₁ * K₂` (`0 sorry`). -/
+  32 * K₁ * K₂`. -/
 lemma abs_tensorFrame13_penroseQuadForm_le
     {E Ei : Matrix (Fin 4) (Fin 4) ℝ} (hEmul : E * Ei = 1)
     {K₁ K₂ : ℝ} (hK₁ : 0 ≤ K₁) (_hK₂ : 0 ≤ K₂)
@@ -533,7 +524,7 @@ lemma abs_tensorFrame13_penroseQuadForm_le
 
 /-- Frame contraction bound for `christoffelAct14_4 Γ0 S0`:
 `|∑ β, ∑ α, E β G' * E α F' * tensorFrame13 E Ei (christoffelAct14_4 Γ0 S0 0 β α) A B C D| ≤
-  20 * K_Γ * K_S` (`0 sorry`). -/
+  20 * K_Γ * K_S`. -/
 lemma abs_tensorFrame13_christoffelAct14_le
     {E Ei : Matrix (Fin 4) (Fin 4) ℝ} (hEmul : E * Ei = 1)
     {K_Γ K_S : ℝ} (hKΓ : 0 ≤ K_Γ) (_hKS : 0 ≤ K_S)
@@ -1357,8 +1348,7 @@ private lemma ikWaveRHS_S2_bound
 
 /-- Pointwise phase-frame bound for `(□_g W_IK)_E`: every component of
 `tensorFrame13 E Ei (fun σ ρ μ ν => ∑ α, ∑ β, (g x)⁻¹ β α * covDeriv14_4 g (covDeriv13_4 g W_IK) x β α σ ρ μ ν)`
-is bounded in absolute value by `8192 * C_geom ^ 3 * (collarTransportSumAbs4 + collarWeylSumAbs4)`
-(`0 sorry`). -/
+is bounded in absolute value by `8192 * C_geom ^ 3 * (collarTransportSumAbs4 + collarWeylSumAbs4)`. -/
 lemma ikWaveRHS_phaseFrame_pointwise_le
     {Ω U : Set Vec4} {g A_aux : Sym2Field4} {T Z L₀ : VecField4} {Ψ₀ : ℝ → Vec3 → Vec4}
     (hVac : SatisfiesEinsteinVacuum4 g Ω)
@@ -1802,10 +1792,10 @@ lemma ikWaveRHS_phaseFrame_pointwise_le
   have hSW_c3 : 0 ≤ C_geom ^ 3 * SW := by positivity
   linarith only [hSW_c3]
 
-/-! ### Section 2: Pullback Wave Identity & Lower-Order Decomposition on `dilationBaseSlice4` (`0 sorry`) -/
+/-! ### Section 2: Pullback Wave Identity & Lower-Order Decomposition on `dilationBaseSlice4` -/
 
 /-- Exact pullback-to-phase-frame invariance of the `(1, 3)` covariant wave operator `□_g R` at
-`z_base ∈ dilationBaseSlice4` when `jacobianMat4 Ξ z_base = E * D_zb` (`0 sorry`). -/
+`z_base ∈ dilationBaseSlice4` when `jacobianMat4 Ξ z_base = E * D_zb`. -/
 lemma box13_pullback_phaseFrame_eq
     {U : Set Vec4} (hOpenU : IsOpen U)
     {Ξ : Vec4 → Vec4} (hΞ : ContDiffOn ℝ (⊤ : ℕ∞) Ξ dilationBox4)
@@ -2002,7 +1992,7 @@ private lemma pderiv4_add_cl {f₁ f₂ : Vec4 → ℝ} {z : Vec4}
   rw [fderiv_add hf₁ hf₂, _root_.add_apply]
 
 /-- Lower-order Christoffel remainder bound for `covDeriv14_4 g_pb (covDeriv13_4 g_pb T_pb)` minus
-the second partial derivative `pderiv4 f (pderiv4 c T_pb)` on `dilationBaseSlice4` (`0 sorry`). -/
+the second partial derivative `pderiv4 f (pderiv4 c T_pb)` on `dilationBaseSlice4`. -/
 lemma covDeriv14_covDeriv13_sub_pderiv2_le
     {g_pb : Sym2Field4} {T_pb : Vec4 → Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℝ}
     {C_chart : ℝ} (hCc : 1 ≤ C_chart)
@@ -2370,7 +2360,7 @@ private lemma pderiv2_mul4_chart_bounds
 
 /-- Second-derivative commutator bound for `tensorFrame13 (D w) (D w)⁻¹ (H · w)` on
 `dilationBaseSlice4`: pulling `D` and `D⁻¹` outside `pderiv4 f (pderiv4 c ...)` produces only
-`0`-th and `1`-st derivatives of `H` (`0 sorry`). -/
+`0`-th and `1`-st derivatives of `H`. -/
 lemma pderiv2_tensorFrame13_adapter_sub_le
     {a₀ C_chart : ℝ} (ha₀ : 0 < a₀) (hCc : 1 ≤ C_chart)
     (k : Fin 3) (σ_s : Bool) {z_base : Vec4} (hzb : z_base ∈ dilationBaseSlice4)
@@ -2513,7 +2503,7 @@ lemma pderiv2_tensorFrame13_adapter_sub_le
         have hCc4_nn : 0 ≤ C_chart ^ 4 := by positivity
         nlinarith
 
-/-! ### Section 3: Variable-Coefficient Sphere-Phase Wave `L²` Operator Bound (`0 sorry`) -/
+/-! ### Section 3: Variable-Coefficient Sphere-Phase Wave `L²` Operator Bound -/
 
 /-- Uniform pole-isotropy quotient bound `|q_diff t y| ≤ 2 * C.K_var` on `t ≤ b`, `y ∈ Ioo (-1, 1)`
 deduced via 1D Mean Value Theorem from vanishing of `C.wp t z - C.ayy t z = (1 - z²) q_diff t z`
@@ -2641,7 +2631,7 @@ private lemma zero_integral_of_deriv_1d
 since `∫_0^{2π} W.w t' y' φ' ψ dψ = 0` for all `t' ≤ b, y' ∈ [-1, 1], φ' ∈ ℝ`, differentiating
 under the `ψ`-integral and using `2π`-periodicity in `ψ` yields
 `circleAvg (fun ψ => physicalVarSpherePhaseWaveOp4D W t y φ ψ) = 0` for all `t ≤ b`,
-`y ∈ Ioo (-1, 1)`, and `φ ∈ ℝ` (`0 sorry`). -/
+`y ∈ Ioo (-1, 1)`, and `φ ∈ ℝ`. -/
 lemma zero_mean_psi_physicalVarSpherePhaseWaveOp4D
     {b : ℝ} {C : VarCoeffSphereWaveCoeffs b}
     (W : UncutoffVarCoeffSpherePhaseWaveProfile4D b C)
@@ -2913,8 +2903,7 @@ private lemma hasDerivAt_rotZMat4_entry (φ : ℝ) (a b : Fin 4) :
 /-- Exact `SO(2)` spin-commutator bound for `collarWaveProfile4`:
 on `t ≤ b`, `y ∈ Ioo (-1, 1)`, `(∂_φ - ∂_ψ) (W_i.wt)(t, y, φ, ψ)` cancels all second derivatives
 and equals the infinitesimal `rotZGenMat4` action on the 4 frame indices of `W_l.wt(t, y, φ, ψ)`,
-yielding `|(W i).wtp t y φ ψ - (W i).wts t y φ ψ| ≤ 4 * ∑ l : Fin 256, |(W l).wt t y φ ψ|`
-(`0 sorry`). -/
+yielding `|(W i).wtp t y φ ψ - (W i).wts t y φ ψ| ≤ 4 * ∑ l : Fin 256, |(W l).wt t y φ ψ|`. -/
 lemma wtp_sub_wts_collarWaveProfile_le
     {U : Set Vec4} (hOpenU : IsOpen U)
     {g A_aux : Sym2Field4} {T Z L₀ : VecField4}
@@ -3487,7 +3476,7 @@ lemma wtp_sub_wts_collarWaveProfile_le
 profile `F` that is radially degree-`0` homogeneous (`F t' (unitSphereProj3 w) ψ' = F t' w ψ'`)
 on `openSphereShell3`: the radial component `(0, sphereChart2 y φ, 0)` vanishes identically, and
 every `v : Vec3` is controlled by `(|v 0| + |v 1| + |v 2|) * (|wy_norm| + |wp_norm|)` uniformly
-across all `y ∈ [-1, 1]` including both poles (`0 sorry`). -/
+across all `y ∈ [-1, 1]` including both poles. -/
 private lemma fderiv_vec3_homog_le
     {b_ext : ℝ} {F : ℝ → Vec3 → ℝ → ℝ}
     (hC2 : ContDiffOn ℝ 2 (fun p : DomVec3Phase => F p.1 p.2.1 p.2.2)
@@ -3638,7 +3627,7 @@ private def dilationWaveHessVec4
 
 /-- Exact first- and second-order chain-rule decomposition of `G ∘ dilationWaveCurve4` on
 `dilationBaseSlice4`, with `ψ`-independent tangent/Hessian vectors and uniform `O(1)` control of
-the lower-order term `fderiv ℝ G (t, q, ψ) (dilationWaveHessVec4 k σ_s ξ₁ ξ₂ f c)` (`0 sorry`). -/
+the lower-order term `fderiv ℝ G (t, q, ψ) (dilationWaveHessVec4 k σ_s ξ₁ ξ₂ f c)`. -/
 private lemma pderiv2_comp_dilationWaveCurve4_decomp
     {b b_ext : ℝ} (hb_ext : b + 1 / 2 < b_ext)
     {F : ℝ → Vec3 → ℝ → ℝ}
@@ -4316,7 +4305,7 @@ for `M_avg = P_mat * Gbar * P_matᵀ` (`P_mat = D_zb⁻¹ * boostScaleMat4 r_sta
 meridianAdapterMat4 Γ₀ y`), multiplying `∑ f, ∑ c, M_avg f c * pderiv4 f (pderiv4 c (G ∘ γ)) z_base`
 by `μ_scale = Γ₀ / α_rr` reproduces `physicalVarSpherePhaseWaveOp4D W_i t y φ ψ` up to the
 `SO(2)` spin commutator `W_i.wtp - W_i.wts` and `O(1)` multiples of `|W_i.wt|`, `|W_i.wy_norm|`,
-and `|W_i.wp_norm|` (`0 sorry`). -/
+and `|W_i.wp_norm|`. -/
 private lemma principal_symbol_avg_invMetric_sub_waveOp_le
     {b b_ext : ℝ} (hb0 : b ≤ 0) (hb_ext : b + 1 / 2 < b_ext)
     (C : VarCoeffSphereWaveCoeffs b)
@@ -6539,7 +6528,7 @@ private lemma collarWave_weylRaw_and_SB_l2_le
       _ = (C_B3 * 8704) * J_int := by ring
   exact ⟨hI1_le, hB0_sq_le, hI3_le⟩
 
-/-- **Part 4C-4 Main Theorem (`0 sorry`)**:
+/-- **Part 4C-4 Main Theorem**:
 Uniform integrated `(φ, ψ)`-`L²` principal wave operator bound across all `256` pole-free boosted
 phase-frame zero-mean wave profiles `W i` (`i : Fin 256`):
 `intPhiPsi4D ((physicalVarSpherePhaseWaveOp4D (W i)) ^ 2) t y ≤
@@ -7640,12 +7629,11 @@ theorem collarWaveProfiles_l2_wave_op_bound
         (intPhiPsi4D_finsetSum hW_c t y))
   exact hint_tot.trans_eq ((congrArg (C_tot * ·) hsplit_D).trans (mul_add C_tot _ _))
 
-
-/-! ### Section 4: Two-Sided Subcollar Unique Continuation and Smooth (`C^∞`) Killing Extension (`0 sorry`) -/
+/-! ### Section 4: Two-Sided Subcollar Unique Continuation and Smooth (`C^∞`) Killing Extension -/
 
 /-- Algebraic uniform bound `|(Γ₀ / α_rr) * (1 / r) * Gbar 1 3| ≤ 2 * |Ω_rot| * C_collar + C₀.K₀`
 on `t ≤ b₀`, `y ∈ Ioo (-1, 1)` deduced from the principal-symbol drift identity and the Dunajski–Lucietti
-meridian `phiRR` cubic approximation (`0 sorry`). -/
+meridian `phiRR` cubic approximation. -/
 private lemma collarGbar13_spin_bound
     {b₀ σ_side Ω_rot a₀ C_collar t y : ℝ}
     {C₀ : VarCoeffSphereWaveCoeffs b₀}
@@ -7741,9 +7729,8 @@ private lemma collarGbar13_spin_bound
     _ ≤ (2 * |Ω_rot|) * C_collar + C₀.K₀ :=
           add_le_add (mul_le_mul hΩ_div_le hquot_le (abs_nonneg _) (by positivity)) hk_le
 
-
 /-- One-sided unique continuation closure (`σ_side ^ 2 = 1`) for the coupled `256`-wave /
-`480`-transport boosted phase-frame system on `{t ≤ b}` (`0 sorry`). -/
+`480`-transport boosted phase-frame system on `{t ≤ b}`. -/
 private theorem collarTransportProfiles_eq_zero_one_side
     {Ω U H : Set Vec4} {g A_aux : Sym2Field4} {T Z L₀ : VecField4} {ΦT ΦZ : ℝ → Vec4 → Vec4}
     (hVac : SatisfiesEinsteinVacuum4 g Ω)
@@ -8076,7 +8063,6 @@ private theorem collarTransportProfiles_eq_zero_one_side
     hwp_decomp hqdiff_cont hFW_C2 hFW_per hFW_mean hFU_C1
     hCWW_nn hCWU_nn hCUW_nn hb_kv hb_om h_wave_int_le h_trans_int_le h_flat
   exact ⟨b, hb0, hb_rg, hUC.2⟩
-
 
 /-- Explicit witness predicate unpacking the fields of `StationaryGaussianNullCollar4` for a fixed
 collar tuple `(U, Z, L₀, ΦZ, r_aff, r_fn, Γ_DL, A_aux, Ψ₀, O_S2, Ω_rot, a₀, r₀, C_collar)`. -/

@@ -5,7 +5,7 @@ public import TruthMines.RotatingDegenerateHawkingRigidity.KillingWaveTransport
 /-!
 # Step 4A: 4D Pole-Free `ℝ × Vec3 × ℝ` Carleman Lift, Stationary Isometry Propagation, and Uniform Collar Jet Flatness
 
-Provides the `0 sorry` analytical and geometric foundation for closing unique continuation on a
+Provides the analytical and geometric foundation for closing unique continuation on a
 two-sided equivariant boosted Gaussian null collar:
 
 1. Orthogonal `SO(2)` axial rotation `rotZ3` on `ℝ³` intertwining azimuthal shifts on `sphereChart2`.
@@ -26,7 +26,7 @@ open scoped ContDiff Real Topology
 
 namespace TruthMines.RotatingDegenerateHawkingRigidity
 
-/-! ### 4D Pole-Free `ℝ × Vec3 × ℝ` Lifting Constructors (`0 sorry`) -/
+/-! ### 4D Pole-Free `ℝ × Vec3 × ℝ` Lifting Constructors -/
 
 private lemma hasDerivAt_pair4 {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F] {f : ℝ → E} {g : ℝ → F} {f' : E} {g' : F} {x : ℝ}
@@ -57,11 +57,6 @@ lemma rotZ3_sphereChart2 (θ y φ : ℝ) :
   ext i
   fin_cases i <;> simp [rotZ3, sphereChart2, mkVec3, Real.cos_add, Real.sin_add] <;> ring
 
-lemma rotZ3_sphereChartClamped2 (θ y φ : ℝ) :
-    rotZ3 θ (sphereChartClamped2 y φ) = sphereChartClamped2 y (φ + θ) := by
-  unfold sphereChartClamped2
-  exact rotZ3_sphereChart2 θ (clampLat1 y) φ
-
 lemma rotZ3_mem_unitSphere2 (θ : ℝ) {q : Vec3} (hq : q ∈ unitSphere2) :
     rotZ3 θ q ∈ unitSphere2 := by
   change ‖rotZ3 θ q‖ = 1
@@ -78,30 +73,9 @@ lemma rotZ3_mem_unitSphere2 (θ : ℝ) {q : Vec3} (hq : q ∈ unitSphere2) :
     nlinarith [hq2, htrig]
   nlinarith [norm_nonneg (rotZ3 θ q), hr2]
 
-lemma contDiff_rotZ3 : ContDiff ℝ (⊤ : ℕ∞) (Function.uncurry rotZ3) := by
-  have hrew : Function.uncurry rotZ3 = fun p : ℝ × Vec3 =>
-      (Real.cos p.1 * p.2 0 - Real.sin p.1 * p.2 1) • basisVec3 0 +
-      (Real.sin p.1 * p.2 0 + Real.cos p.1 * p.2 1) • basisVec3 1 +
-      (p.2 2) • basisVec3 2 := by
-    ext p i; fin_cases i <;> simp [Function.uncurry, rotZ3, mkVec3, basisVec3]
-  rw [hrew]
-  have hp0 : ContDiff ℝ (⊤ : ℕ∞) (fun p : ℝ × Vec3 => p.2 0) :=
-    (EuclideanSpace.proj (𝕜 := ℝ) (0 : Fin 3)).contDiff.comp contDiff_snd
-  have hp1 : ContDiff ℝ (⊤ : ℕ∞) (fun p : ℝ × Vec3 => p.2 1) :=
-    (EuclideanSpace.proj (𝕜 := ℝ) (1 : Fin 3)).contDiff.comp contDiff_snd
-  have hp2 : ContDiff ℝ (⊤ : ℕ∞) (fun p : ℝ × Vec3 => p.2 2) :=
-    (EuclideanSpace.proj (𝕜 := ℝ) (2 : Fin 3)).contDiff.comp contDiff_snd
-  have hcos : ContDiff ℝ (⊤ : ℕ∞) (fun p : ℝ × Vec3 => Real.cos p.1) :=
-    Real.contDiff_cos.comp contDiff_fst
-  have hsin : ContDiff ℝ (⊤ : ℕ∞) (fun p : ℝ × Vec3 => Real.sin p.1) :=
-    Real.contDiff_sin.comp contDiff_fst
-  exact ((((hcos.mul hp0).sub (hsin.mul hp1)).smul contDiff_const).add
-    (((hsin.mul hp0).add (hcos.mul hp1)).smul contDiff_const)).add
-    (hp2.smul contDiff_const)
-
 /-- Lifts any `C¹` profile `F : ℝ → Vec3 → ℝ → ℝ` on `Iio b_ext ×ˢ O_S2 ×ˢ univ`
 (`b + 1/2 < b_ext`, `IsOpen O_S2`, `unitSphere2 ⊆ O_S2`) into an `UncutoffTransportProfile4D` via
-`(t, y, φ, ψ) ↦ F (clampUpperC2 b t) (sphereChartClamped2 y φ) ψ` (`0 sorry`). -/
+`(t, y, φ, ψ) ↦ F (clampUpperC2 b t) (sphereChartClamped2 y φ) ψ`. -/
 def mkUncutoffTransportProfile4D_of_C1Vec3Phase (F : ℝ → Vec3 → ℝ → ℝ)
     {b b_ext : ℝ} {O_S2 : Set Vec3}
     (hb_ext : b + 1 / 2 < b_ext) (hOpen_O : IsOpen O_S2) (hS2_O : unitSphere2 ⊆ O_S2)
@@ -600,7 +574,7 @@ lemma lift4_derivs_s {b b_ext : ℝ} {O_S2 : Set Vec3} {G : DomVec3Phase → ℝ
     exact h2
   refine ⟨c2_first_deriv_along4 hOpen_S hC2 hmem hγ, (hgen lift4Et).const_mul (c' t), hgen⟩
 
-/-- **4D Pole-Free `ℝ × Vec3 × ℝ` Wave Profile Lifting Constructor (`0 sorry`)**:
+/-- **4D Pole-Free `ℝ × Vec3 × ℝ` Wave Profile Lifting Constructor**:
 Lifts any `C²` `2π`-phase-periodic zero-`ψ`-mean profile `F : ℝ → Vec3 → ℝ → ℝ` on
 `Iio b_ext ×ˢ (O_S2 ×ˢ univ)` (`b + 1/2 < b_ext`, `IsOpen O_S2`, `unitSphere2 ⊆ O_S2`) and any
 `VarCoeffSphereWaveCoeffs b` satisfying the pole-isotropy decomposition
@@ -877,9 +851,8 @@ def mkUncutoffVarWaveProfile4D_of_C2Vec3Phase {b : ℝ} (C : VarCoeffSphereWaveC
       simp_rw [hc_eq, hq_eq]
       exact h_zero_mean_s t ht (sphereChart2 y φ) (sphereChart2_mem_unitSphere2 hy φ) }
 
-
 /-- Every point `q ∈ unitSphere2` lies in the image of `[-1, 1] × [0, 2π]` under `sphereChart2`
-(`0 sorry`, proved via intermediate value theorem without inverse-trig imports). -/
+(proved via intermediate value theorem without inverse-trig imports). -/
 lemma sphereChart2_surj_on_unitSphere2 {q : Vec3} (hq : q ∈ unitSphere2) :
     ∃ y ∈ Icc (-1 : ℝ) 1, ∃ φ ∈ Icc (0 : ℝ) (2 * Real.pi), sphereChart2 y φ = q := by
   have hq1 : ‖q‖ = 1 := hq
@@ -953,7 +926,7 @@ lemma sphereChart2_surj_on_unitSphere2 {q : Vec3} (hq : q ∈ unitSphere2) :
       · rfl
 
 /-- Exact field and physical wave-operator agreement of
-`mkUncutoffVarWaveProfile4D_of_C2Vec3Phase` on `t ≤ b` (`0 sorry`). -/
+`mkUncutoffVarWaveProfile4D_of_C2Vec3Phase` on `t ≤ b`. -/
 theorem mkUncutoffVarWaveProfile4D_of_C2Vec3Phase_on_collar {b : ℝ} (C : VarCoeffSphereWaveCoeffs b)
     (F : ℝ → Vec3 → ℝ → ℝ)
     {q_diff : ℝ → ℝ → ℝ}
@@ -1033,7 +1006,7 @@ theorem mkUncutoffVarWaveProfile4D_of_C2Vec3Phase_on_collar {b : ℝ} (C : VarCo
     · unfold physicalVarSpherePhaseWaveOp4D
       rw [W.ang_div_eq t y hy φ ψ]
 
-/-- **4D Pole-Free `ℝ × Vec3 × ℝ` Coupled Unique Continuation Theorem (`0 sorry`)**:
+/-- **4D Pole-Free `ℝ × Vec3 × ℝ` Coupled Unique Continuation Theorem**:
 Applies `coupled_varcoeff_sphere_phase_wave_transport_unique_continuation_4d` to `C²` wave profiles
 `FW : Fin NW → ℝ → Vec3 → ℝ → ℝ` and `C¹` transport profiles `FU : Fin NU → ℝ → Vec3 → ℝ → ℝ` on
 `Iio b_ext ×ˢ (O_S2 ×ˢ univ)`, concluding `FW i t q ψ = 0` and `FU j t q ψ = 0` across all of
@@ -1115,7 +1088,6 @@ theorem coupled_varcoeff_vec3_phase_unique_continuation_4d
     rw [← hq_eq, ← hu_eq]
     exact hUC.2 j t ht y hy φ hφ ψ hψ
 
-
 /-- Monotonic restriction of `VarCoeffSphereWaveCoeffs b₀` to any smaller threshold `b ≤ b₀`,
 preserving `Ω_rot, K₀, K_var` unchanged while allowing `e^{b/2}` to be made arbitrarily small. -/
 def restrictVarCoeffSphereWaveCoeffs {b b₀ : ℝ} (hle : b ≤ b₀)
@@ -1174,8 +1146,7 @@ def restrictVarCoeffSphereWaveCoeffs {b b₀ : ℝ} (hle : b ≤ b₀)
   bds_ayp := fun t ht y hy => C₀.bds_ayp t (le_trans ht hle) y hy
   bds_cty := fun t ht y hy => C₀.bds_cty t (le_trans ht hle) y hy
 
-/-- Pointwise control of `(W.ws)²` and `(W.wt)²` by `uncutoffVarWaveModeJet4D W` on `t ≤ b ≤ 0`
-(`0 sorry`). -/
+/-- Pointwise control of `(W.ws)²` and `(W.wt)²` by `uncutoffVarWaveModeJet4D W` on `t ≤ b ≤ 0`. -/
 lemma wt_sq_and_ws_sq_le_uncutoffVarWaveModeJet4D {b : ℝ} {C : VarCoeffSphereWaveCoeffs b}
     (W : UncutoffVarCoeffSpherePhaseWaveProfile4D b C) (hb0 : b ≤ 0)
     {t y : ℝ} (ht : t ≤ b) (hy : y ∈ Icc (-1 : ℝ) 1) (φ ψ : ℝ) :
@@ -1281,9 +1252,7 @@ lemma wt_sq_and_ws_sq_le_uncutoffVarWaveModeJet4D {b : ℝ} {C : VarCoeffSphereW
     show 4 * (J + J + (C.K₀ ^ 2 / C.Ω_rot ^ 2) * J + C.K_var ^ 2 * J) =
       4 * (2 + C.K₀ ^ 2 / C.Ω_rot ^ 2 + C.K_var ^ 2) * J by ring]
 
-
-/-- Chain rule for `4 × 4` Jacobian matrices `jacobianMat4 (Ψ ∘ Φ) x = jacobianMat4 Ψ (Φ x) * jacobianMat4 Φ x`
-(`0 sorry`). -/
+/-- Chain rule for `4 × 4` Jacobian matrices `jacobianMat4 (Ψ ∘ Φ) x = jacobianMat4 Ψ (Φ x) * jacobianMat4 Φ x`. -/
 lemma jacobianMat4_comp {Ψ Φ : Vec4 → Vec4} {x : Vec4}
     (hΨ : DifferentiableAt ℝ Ψ (Φ x)) (hΦ : DifferentiableAt ℝ Φ x) :
     jacobianMat4 (Ψ ∘ Φ) x = jacobianMat4 Ψ (Φ x) * jacobianMat4 Φ x := by
@@ -1320,7 +1289,7 @@ lemma jacobianMat4_comp {Ψ Φ : Vec4 → Vec4} {x : Vec4}
   ring
 
 /-- Derivative at `θ = 0` of the `(0, 2)` metric pullback `pullbackSym2_4 (Φ θ) g y` along any
-smooth flow `Φ` generated by `Z` equals `lieDerivMetric4 Z g y` (`0 sorry`). -/
+smooth flow `Φ` generated by `Z` equals `lieDerivMetric4 Z g y`. -/
 lemma hasDerivAt_pullbackSym2_4_zero
     {g : Sym2Field4} {Z : VecField4} {Φ : ℝ → Vec4 → Vec4} {U : Set Vec4}
     (hOpen : IsOpen U)
@@ -1587,7 +1556,7 @@ private lemma flow_pullbackSym2_4_comm_conj
           rw [hiso]
   rw [h1, h2, h3]
 
-/-- **Stationary Isometry Propagation of `ℒ_Z g = 0` (`0 sorry`)**:
+/-- **Stationary Isometry Propagation of `ℒ_Z g = 0`**:
 When `ΦT` is a smooth Killing flow (`IsKillingField4 T g U`) commuting with the smooth flow `ΦZ`
 generated by `Z`, vanishing of `(ℒ_Z g)(x₀) = 0` at a cross-section point `x₀ ∈ U` implies
 `(ℒ_Z g)(ΦT s x₀) = 0` along the entire `ΦT`-orbit `s ∈ ℝ`. -/
@@ -1774,7 +1743,7 @@ private lemma flat_ode_chain_power_bound (G : ℕ → ℝ → ℝ) {r_max : ℝ}
           (hderiv m) (hzero m) hstep r hr
   exact hdown N 0 fun s hs => by rw [Nat.zero_add]; exact htop s hs
 
-/-- **Uniform Sphere-Wide Boosted-Collar All-Order Jet Flatness (`0 sorry`)**:
+/-- **Uniform Sphere-Wide Boosted-Collar All-Order Jet Flatness**:
 For any smooth scalar `f ∈ C^∞(U)` with vanishing transverse jets `(D_{L₀})^m f|_H = 0` (`∀ m : ℕ`),
 there exist uniform constants `C_N ≥ 0` (independent of `q ∈ unitSphere2`) such that
 `|f (Ψ₀ r q)| ≤ C_N * |r| ^ N` for all `r ∈ [-r_max, r_max]` and all `q ∈ unitSphere2`. -/

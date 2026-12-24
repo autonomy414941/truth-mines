@@ -13,7 +13,7 @@ public import TruthMines.RotatingDegenerateHawkingRigidity.HorizonMeridianAxisym
 # Step 1B-2B: Pure-Vacuum Orbit-Mean Surface-Gravity Vanishing and Intrinsic Hollands–Ishibashi Horizon Reslicing
 
 Completes Step 1B-2B of smooth (`C^∞`) local Hawking rigidity at a rotating mean-degenerate
-(`⟨κ⟩ = 0`) 4D pure-vacuum horizon (`0 sorry`):
+(`⟨κ⟩ = 0`) 4D pure-vacuum horizon:
 
 1. **General `SO(2)` Cohomology Operator and Twisted Diffeomorphism Inversion on `shellO_S2`**:
    lifts `solveRotZCohomology3` and `exists_contDiffOn_rotZTwist_inverse` to any `C^∞` `2π`-periodic
@@ -75,7 +75,7 @@ lemma contDiffOn_solvePhiCohomology3 {O_S2 : Set Vec3} (hOpen : IsOpen O_S2)
   exact ((contDiffOn_const (c := (1 / (2 * Real.pi) : ℝ))).smul
     (contDiffOn_parametric_twoPi_integral hOpen hK)).congr fun _ _ => rfl
 
-/-- Exact `Φ_tilde`-orbital derivative of `solvePhiCohomology3 Φ_tilde F` at every `q ∈ O_S2` (`0 sorry`). -/
+/-- Exact `Φ_tilde`-orbital derivative of `solvePhiCohomology3 Φ_tilde F` at every `q ∈ O_S2`. -/
 theorem hasDerivAt_phi_solvePhiCohomology3 {O_S2 : Set Vec3} (hOpen : IsOpen O_S2)
     {Φ_tilde : ℝ → Vec3 → Vec3}
     (hΦ_sm : ContDiffOn ℝ (⊤ : ℕ∞) (Function.uncurry Φ_tilde)
@@ -206,7 +206,7 @@ theorem hasDerivAt_phi_solvePhiCohomology3 {O_S2 : Set Vec3} (hOpen : IsOpen O_S
   rw [htarget] at hd_comb
   exact hd_comb.congr_of_eventuallyEq (Filter.Eventually.of_forall hrew)
 
-/-- **Global `C^∞` Inverse of a `Φ_tilde`-Twisted Diffeomorphism `Θ(p) = Φ_tilde (w p) p` (`0 sorry`)**:
+/-- **Global `C^∞` Inverse of a `Φ_tilde`-Twisted Diffeomorphism `Θ(p) = Φ_tilde (w p) p`**:
 On any `Φ_tilde`-invariant open set `O_S2 ⊆ Vec3`, if `Φ_tilde` is a smooth `2π`-periodic flow on
 `O_S2` and `w : Vec3 → ℝ` is `C^∞` on `O_S2` satisfying `1 + (d/dα)|_{α=0} w(Φ_tilde α p) > 0`
 for all `p ∈ O_S2`, then `Θ(p) := Φ_tilde (w p) p` has global `C^∞` inverse
@@ -485,7 +485,6 @@ theorem exists_contDiffOn_phiTwist_inverse {O_S2 : Set Vec3}
     rw [← hτ_eq_w q hq, ← hΦ_add (τ_inv q) (-τ_inv q) q hq, add_neg_cancel, hΦ_zero q hq]
   · intro p hp
     rw [hτ_comp p hp, ← hΦ_add (-w p) (w p) p hp, neg_add_cancel, hΦ_zero p hp]
-
 
 /-! ### Part 2: Global Hájíček Connection 1-Form and Pure-Vacuum Ricci Identity Along `(m(s), Φ_tilde θ)` -/
 
@@ -1302,7 +1301,6 @@ theorem sectionGeneratorAccel4_and_surfaceGravity_of_collinear
         mul_div_cancel_right₀ _ (pow_ne_zero 2 (norm_ne_zero_iff.mpr (hn_ne_S2 q hq)))]
   refine ⟨hcq_ne, hnq_col, ?_, hsg_eq⟩
   rw [hsg_eq]; exact hacc_eq
-
 
 /-- Frobenius tangency: the Lie bracket `[X, Y]` of two smooth vector fields annihilated by `df_H`
 on `horizonRegDomain4 Ω f_H` is also annihilated by `df_H`. -/
@@ -2567,7 +2565,6 @@ theorem orbit_integral_sectionSurfaceGravity3_eq_twoPi_pole
   rw [hshift_int, horbit_eq_hajicek (m s₀) hms₀]
   change I_mer s₀ = _
   rw [hI_const s₀, hI_zero_val]
-
 
 /-! ### Part 3: 3D Spherical-Shell Jacobian Proof of `α_0(p_minus) = 0` and Vanishing Orbit-Mean Surface Gravity -/
 

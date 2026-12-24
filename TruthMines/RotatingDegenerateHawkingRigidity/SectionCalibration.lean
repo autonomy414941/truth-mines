@@ -9,28 +9,29 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 public import TruthMines.RotatingDegenerateHawkingRigidity.Defs
 
 /-!
-# Pole-Free `S²` Section Calibration and Spherical-Chart Equivalence (`0 sorry`)
+# Pole-Free `S²` Section Calibration and Spherical-Chart Equivalence
 
 Establishes full geometric consistency, pole-free regularity, and spherical-chart equivalence for
 the intrinsic `S²` horizon section definitions in `Defs.lean`:
 
 1. **`RotatingMeanDegenerateHorizonData4.horizon_subset_domain`, `section_mapsTo_domain`,
-   `horizonChart4_zero_eq`, `horizonChartDv4_zero_eq` (`0 sorry`)**:
+   `horizonChart4_zero_eq`, `horizonChartDv4_zero_eq`**:
    `Σ₀ = ι '' unitSphere2 ⊆ H ⊆ Ω`, so `ΦT 0 (ι q) = ι q ∈ H` and `∂_v Ψ_H(0, y, φ) = T(ι q)`
    hold unconditionally on `[-1, 1] × ℝ`.
-2. **`sectionGramMat3_det_pos` (`0 sorry`)**:
+2. **`sectionGramMat3_det_pos`**:
    for every `q ∈ unitSphere2` (including both poles `q = (0, 0, ±1)`), `sectionGramMat3 g ι q` is
    symmetric with strictly positive determinant `0 < (sectionGramMat3 g ι q).det` and strictly
    positive area density `0 < sectionAreaDensity3 g ι q`.
-3. **`sectionGeneratorVec4_orthog_and_ne_zero` (`0 sorry`)**:
+3. **`sectionGeneratorVec4_orthog_and_ne_zero`**:
    for every `q ∈ unitSphere2` (including both poles), `sectionShiftVec4 g T ι q ∈ T_{ι(q)} Σ₀`,
    `sectionGeneratorVec4 g T ι q` is `g`-orthogonal to `T_{ι(q)} Σ₀`, and
    `sectionGeneratorVec4 g T ι q ≠ 0` (so `‖n₀(q)‖² > 0` never vanishes on `unitSphere2`).
-4. **`sectionMetricDet2_eq_sectionGramMat3_det` & `slicingGeneratorChart4_eq_sectionGeneratorVec4`
-   (`0 sorry`)**:
-   everywhere away from the two measure-zero poles (`y ∈ (-1, 1)`, `φ ∈ ℝ`), the `(y, φ)`-chart
-   area determinant `sectionMetricDet2` and generator `slicingGeneratorChart4` agree identically
-   with `(sectionGramMat3 g ι (sphereChart2 y φ)).det` and
+4. **`sectionMetricDet2_eq_sectionGramMat3_det` & `slicingGeneratorChart4_eq_sectionGeneratorVec4`**
+   (*deliberate definition-calibration theorems*):
+   retained as standalone specification-calibration results verifying that everywhere away from the
+   two measure-zero poles (`y ∈ (-1, 1)`, `φ ∈ ℝ`), the classical `(y, φ)`-chart area determinant
+   `sectionMetricDet2` and generator `slicingGeneratorChart4` agree identically with the pole-free
+   definitions `(sectionGramMat3 g ι (sphereChart2 y φ)).det` and
    `sectionGeneratorVec4 g T ι (sphereChart2 y φ)`.
 -/
 
@@ -61,7 +62,7 @@ lemma unitSphere2_inner_self {q : Vec3} (hq : q ∈ unitSphere2) :
   rw [real_inner_self_eq_norm_sq, show ‖q‖ = 1 from hq]
   norm_num
 
-/-- `sphereChart2 y φ ∈ unitSphere2` for all `(y, φ) ∈ [-1, 1] × ℝ` (`0 sorry`). -/
+/-- `sphereChart2 y φ ∈ unitSphere2` for all `(y, φ) ∈ [-1, 1] × ℝ`. -/
 theorem sphereChart2_mem_unitSphere2 {y : ℝ} (hy : y ∈ Icc (-1 : ℝ) 1) (φ : ℝ) :
     sphereChart2 y φ ∈ unitSphere2 := by
   have hy2 : 0 ≤ 1 - y ^ 2 := by nlinarith [hy.1, hy.2]
@@ -78,7 +79,7 @@ theorem sphereChart2_mem_unitSphere2 {y : ℝ} (hy : y ∈ Icc (-1 : ℝ) 1) (φ
       _ = 1 := by ring
   nlinarith [norm_nonneg (sphereChart2 y φ), hsq]
 
-/-- `sphereChart2` is globally continuous on `ℝ × ℝ` (`0 sorry`). -/
+/-- `sphereChart2` is globally continuous on `ℝ × ℝ`. -/
 theorem continuous_sphereChart2 : Continuous (Function.uncurry sphereChart2) := by
   have hfn : Function.uncurry sphereChart2 = fun p : ℝ × ℝ =>
       (Real.sqrt (1 - p.1 ^ 2) * Real.cos p.2) • basisVec3 0 +
@@ -224,8 +225,7 @@ lemma bilinForm4_sum_right {ι' : Type*} (s : Finset ι') (M : Matrix (Fin 4) (F
       rw [Finset.sum_insert ha, bilinForm4_add_right, ih, Finset.sum_insert ha]
 
 /-- Given any `ℝ³`-orthonormal frame `(q, u₁, u₂)` at `q ∈ unitSphere2`, `det(sectionGramMat3 g ι q)`
-equals the 2D Riemannian Gram determinant `g(dι u₁, dι u₁) g(dι u₂, dι u₂) - g(dι u₁, dι u₂)²`
-(`0 sorry`). -/
+equals the 2D Riemannian Gram determinant `g(dι u₁, dι u₁) g(dι u₂, dι u₂) - g(dι u₁, dι u₂)²`. -/
 theorem sectionGramMat3_det_eq_orthog_frame {g : Sym2Field4} {ι : Vec3 → Vec4}
     {q u₁ u₂ : Vec3} (hq : q ∈ unitSphere2)
     (hSymm : (g (ι q)).IsSymm)
@@ -320,7 +320,7 @@ theorem sectionGramMat3_det_eq_orthog_frame {g : Sym2Field4} {ι : Vec3 → Vec4
     ring
   rw [← hdet_lhs, hQGQ, hdet_B]
 
-/-- **Pole-free positivity of `det(sectionGramMat3 g ι q)` across all of `unitSphere2` (`0 sorry`)**. -/
+/-- **Pole-free positivity of `det(sectionGramMat3 g ι q)` across all of `unitSphere2`**. -/
 theorem sectionGramMat3_det_pos {g : Sym2Field4} {ι : Vec3 → Vec4} {q : Vec3}
     (hq : q ∈ unitSphere2) (hSymm : (g (ι q)).IsSymm)
     (hSpace : ∀ u : Vec3, @inner ℝ Vec3 _ q u = 0 → u ≠ 0 →
@@ -416,8 +416,7 @@ theorem sectionGramMat3_det_pos {g : Sym2Field4} {ι : Vec3 → Vec4} {q : Vec3}
       field_simp [hr_pos.ne']
       ring
 
-/-- **Pole-free `g`-orthogonality and non-vanishing of `sectionGeneratorVec4` across `unitSphere2`
-(`0 sorry`)**. -/
+/-- **Pole-free `g`-orthogonality and non-vanishing of `sectionGeneratorVec4` across `unitSphere2`**. -/
 theorem sectionGeneratorVec4_orthog_and_ne_zero
     {g : Sym2Field4} {T : VecField4} {ι : Vec3 → Vec4} {q : Vec3}
     (hq : q ∈ unitSphere2) (hSymm : (g (ι q)).IsSymm)
@@ -536,7 +535,7 @@ theorem sectionGeneratorVec4_orthog_and_ne_zero
     unfold sectionGeneratorVec4 at hzero
     exact (sub_eq_zero.mp hzero).symm
 
-/-! ### 3. Spherical-chart equivalence on `(-1, 1) × ℝ` (`0 sorry`) -/
+/-! ### 3. Spherical-chart equivalence on `(-1, 1) × ℝ` -/
 
 lemma hasDerivAt_sphereChart2_y {y : ℝ} (hy : y ∈ Ioo (-1 : ℝ) 1) (φ : ℝ) :
     let s := Real.sqrt (1 - y ^ 2)
@@ -656,7 +655,7 @@ lemma horizonChartDphi4_zero_eq {g : Sym2Field4} {T : VecField4} {ΦT : ℝ → 
   simp_rw [h0]
   exact (hasDerivAt_vec4_coord hcomp σ).deriv
 
-/-- **Exact spherical-chart area equivalence (`0 sorry`)**: everywhere away from the poles
+/-- **Exact spherical-chart area equivalence**: everywhere away from the poles
 (`y ∈ (-1, 1)`, `φ ∈ ℝ`), `sectionMetricDet2 g ΦT ι y φ = (sectionGramMat3 g ι (sphereChart2 y φ)).det`. -/
 theorem sectionMetricDet2_eq_sectionGramMat3_det
     {g : Sym2Field4} {T : VecField4} {ΦT : ℝ → Vec4 → Vec4}
@@ -710,7 +709,7 @@ theorem sectionMetricDet2_eq_sectionGramMat3_det
   simp only [quadForm4, bilinForm4_smul_left, bilinForm4_smul_right]
   field_simp [hs_pos.ne']
 
-/-- **Exact spherical-chart generator equivalence (`0 sorry`)**: everywhere away from the poles
+/-- **Exact spherical-chart generator equivalence**: everywhere away from the poles
 (`y ∈ (-1, 1)`, `φ ∈ ℝ`), `slicingGeneratorChart4 g ΦT ι 0 y φ = sectionGeneratorVec4 g T ι (sphereChart2 y φ)`. -/
 theorem slicingGeneratorChart4_eq_sectionGeneratorVec4
     {g : Sym2Field4} {T : VecField4} {ΦT : ℝ → Vec4 → Vec4}

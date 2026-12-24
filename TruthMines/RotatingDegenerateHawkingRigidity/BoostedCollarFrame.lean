@@ -22,7 +22,7 @@ open scoped ContDiff Real Topology
 
 namespace TruthMines.RotatingDegenerateHawkingRigidity
 
-/-! ### Section C1: Boost-Invariant Regular Collar Frame and `SO(2)` Equivariance (`0 sorry`) -/
+/-! ### Section C1: Boost-Invariant Regular Collar Frame and `SO(2)` Equivariance -/
 
 /-- Orthogonal `4 × 4` block `SO(2)` rotation matrix `diag([[cos θ, -sin θ], [sin θ, cos θ]], 1, 1)`
 defined directly by pattern matching on `Fin 4` for fast definitional reduction. -/
@@ -34,10 +34,6 @@ def rotZMat4 (θ : ℝ) : Matrix (Fin 4) (Fin 4) ℝ := fun a b =>
   else if a = 2 ∧ b = 2 then 1
   else if a = 3 ∧ b = 3 then 1
   else 0
-
-lemma rotZMat4_zero : rotZMat4 0 = 1 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [rotZMat4]
 
 lemma rotZMat4_transpose (θ : ℝ) : (rotZMat4 θ).transpose = rotZMat4 (-θ) := by
   ext i j
@@ -210,75 +206,6 @@ lemma boostScaleMat4_rotZ3_comm (θ r : ℝ) (q : Vec3) :
      try rw [hsin2];
      try ring)
 
-lemma boostScaleMat4_entry_bound {r : ℝ} {q : Vec3}
-    (hr_pos : 0 < |r|) (hr_le1 : |r| ≤ 1)
-    (hq_lo : (1 / 2 : ℝ) ≤ (q 0) ^ 2 + (q 1) ^ 2 + (q 2) ^ 2)
-    (hq_hi : (q 0) ^ 2 + (q 1) ^ 2 + (q 2) ^ 2 ≤ 2)
-    (a b : Fin 4) :
-    |boostScaleMat4 r q a b| ≤ 10 / |r| ∧
-    |boostScaleMat4 r⁻¹ q a b| ≤ 10 / |r| := by
-  have hr_inv_ge1 : (1 : ℝ) ≤ |r|⁻¹ := by
-    have h := (one_le_div hr_pos).mpr hr_le1
-    rwa [one_div] at h
-  have h10 : 10 * |r|⁻¹ = 10 / |r| := by ring
-  have hpad_sq : ∀ k : Fin 4, (padVec3_4 q k) ^ 2 ≤ 2 := by
-    intro k
-    fin_cases k <;> simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk,
-      padVec3_4_zero, padVec3_4_one, padVec3_4_two, padVec3_4_three]
-    · nlinarith [sq_nonneg (q 1), sq_nonneg (q 2), hq_hi]
-    · nlinarith [sq_nonneg (q 0), sq_nonneg (q 2), hq_hi]
-    · nlinarith [sq_nonneg (q 0), sq_nonneg (q 1), hq_hi]
-    · norm_num
-  have hprod_le : |padVec3_4 q a * padVec3_4 q b| ≤ 2 := by
-    rw [abs_mul]
-    nlinarith [hpad_sq a, hpad_sq b, sq_abs (padVec3_4 q a), sq_abs (padVec3_4 q b),
-      sq_nonneg (|padVec3_4 q a| - |padVec3_4 q b|),
-      abs_nonneg (padVec3_4 q a), abs_nonneg (padVec3_4 q b)]
-  have hc1 : |(r - 1) / ((q 0) ^ 2 + (q 1) ^ 2 + (q 2) ^ 2)| ≤ 4 := by
-    rw [abs_div, abs_of_pos (by linarith : 0 < (q 0) ^ 2 + (q 1) ^ 2 + (q 2) ^ 2)]
-    have hnum : |r - 1| ≤ 2 := by
-      have h1 := abs_sub r 1; norm_num at h1; linarith
-    rw [div_le_iff₀ (by linarith)]; linarith
-  have hc2 : |(r⁻¹ - 1) / ((q 0) ^ 2 + (q 1) ^ 2 + (q 2) ^ 2)| ≤ 4 * |r|⁻¹ := by
-    rw [abs_div, abs_of_pos (by linarith : 0 < (q 0) ^ 2 + (q 1) ^ 2 + (q 2) ^ 2)]
-    have hnum : |r⁻¹ - 1| ≤ 2 * |r|⁻¹ := by
-      have h1 := abs_sub r⁻¹ 1
-      rw [abs_inv] at h1; norm_num at h1; linarith [hr_inv_ge1]
-    rw [div_le_iff₀ (by linarith)]; nlinarith [hq_lo, hr_inv_ge1, hnum]
-  have he1 : |((r - 1) / ((q 0) ^ 2 + (q 1) ^ 2 + (q 2) ^ 2)) * padVec3_4 q a * padVec3_4 q b| ≤
-      8 * |r|⁻¹ := by
-    rw [mul_assoc, abs_mul]
-    have hm := mul_le_mul hc1 hprod_le (abs_nonneg _) (by norm_num)
-    nlinarith [hr_inv_ge1]
-  have he2 : |((r⁻¹ - 1) / ((q 0) ^ 2 + (q 1) ^ 2 + (q 2) ^ 2)) * padVec3_4 q a * padVec3_4 q b| ≤
-      8 * |r|⁻¹ := by
-    rw [mul_assoc, abs_mul]
-    have hm := mul_le_mul hc2 hprod_le (abs_nonneg _) (by positivity)
-    linarith
-  rw [← h10]
-  dsimp only [boostScaleMat4]
-  refine ⟨?_, ?_⟩
-  · split_ifs with h33 hd
-    · rw [abs_inv]; linarith [hr_inv_ge1]
-    · have htri := abs_add_le (1 : ℝ)
-        (((r - 1) / ((q 0) ^ 2 + (q 1) ^ 2 + (q 2) ^ 2)) * padVec3_4 q a * padVec3_4 q b)
-      norm_num at htri
-      have htri' : |1 + (r - 1) / ((q 0) ^ 2 + (q 1) ^ 2 + (q 2) ^ 2) * padVec3_4 q a * padVec3_4 q b| ≤
-          1 + |((r - 1) / ((q 0) ^ 2 + (q 1) ^ 2 + (q 2) ^ 2)) * padVec3_4 q a * padVec3_4 q b| := by
-        simpa [abs_mul] using htri
-      linarith [htri', he1, hr_inv_ge1]
-    · rw [zero_add]; linarith [he1, hr_inv_ge1]
-  · split_ifs with h33 hd
-    · rw [inv_inv]; linarith [hr_le1, hr_inv_ge1]
-    · have htri := abs_add_le (1 : ℝ)
-        (((r⁻¹ - 1) / ((q 0) ^ 2 + (q 1) ^ 2 + (q 2) ^ 2)) * padVec3_4 q a * padVec3_4 q b)
-      norm_num at htri
-      have htri' : |1 + (r⁻¹ - 1) / ((q 0) ^ 2 + (q 1) ^ 2 + (q 2) ^ 2) * padVec3_4 q a * padVec3_4 q b| ≤
-          1 + |((r⁻¹ - 1) / ((q 0) ^ 2 + (q 1) ^ 2 + (q 2) ^ 2)) * padVec3_4 q a * padVec3_4 q b| := by
-        simpa [abs_mul] using htri
-      linarith [htri', he2, hr_inv_ge1]
-    · rw [zero_add]; linarith [he2, hr_inv_ge1]
-
 lemma contDiff_sphereTangentProj3 (i : Fin 3) :
     ContDiff ℝ (⊤ : ℕ∞) (fun q : Vec3 => sphereTangentProj3 q (basisVec3 i)) := by
   have hpi : ∀ j : Fin 3, ContDiff ℝ (⊤ : ℕ∞) (fun q : Vec3 => q j) :=
@@ -353,7 +280,7 @@ lemma contDiffOn_collarRegFrameMat4
   · exact hproj4.comp_contDiffOn ((htan 2).add ((hq_coord 2).smul hL₀_comp))
   · exact hproj4.comp_contDiffOn hK_comp
 
-/-- Non-degeneracy of `collarRegFrameMat4` at `{0} × unitSphere2` (`0 sorry`):
+/-- Non-degeneracy of `collarRegFrameMat4` at `{0} × unitSphere2`:
 whenever `L₀` and `K = T - Ω_rot • Z` form a calibrated transverse null pair (`g(L₀, L₀) = 0`,
 `g(K, K) = 0`, `g(K, L₀) = 1`) orthogonal to `d(Ψ₀ 0)_q (T_q S²)` and `(Σ̃₀, g|_{Σ̃₀})` is
 spacelike, `(collarRegFrameMat4 T Z L₀ Ω_rot Ψ₀ 0 q).det ≠ 0` for every `q ∈ unitSphere2`. -/
@@ -454,7 +381,7 @@ lemma collarRegFrameMat4_det_ne_zero_on_horizon
 
 /-- Pushforward invariance of `(T, Z, L₀)` under `ΦZ θ` derived directly by differentiating the
 flow commutation identities `ΦT s ∘ ΦZ θ = ΦZ θ ∘ ΦT s`, `ΦZ (θ + τ) = ΦZ τ ∘ ΦZ θ`, and
-`ΦZ θ (Ψ₀ s q) = Ψ₀ s (rotZ3 θ q)` (`0 sorry`). -/
+`ΦZ θ (Ψ₀ s q) = Ψ₀ s (rotZ3 θ q)`. -/
 lemma fderiv_flow_preserves_T_Z_L0
     {U : Set Vec4} (hOpenU : IsOpen U)
     {T Z L₀ : VecField4} {ΦT ΦZ : ℝ → Vec4 → Vec4} {Γ_DL : Vec4 → ℝ}
@@ -533,7 +460,7 @@ lemma fderiv_flow_preserves_T_Z_L0
     exact (smul_right_injective Vec4 hΓ_ne) heq
 
 /-- Exact `SO(2)` equivariance of `collarRegFrameMat4`:
-`jacobianMat4 (ΦZ θ) (Ψ₀ r q) * M_reg(r, q) = M_reg(r, rotZ3 θ q) * rotZMat4 θ` (`0 sorry`). -/
+`jacobianMat4 (ΦZ θ) (Ψ₀ r q) * M_reg(r, q) = M_reg(r, rotZ3 θ q) * rotZMat4 θ`. -/
 lemma collarRegFrameMat4_rotZ3_equivariant
     {U : Set Vec4} (hOpenU : IsOpen U)
     {T Z L₀ : VecField4} {ΦT ΦZ : ℝ → Vec4 → Vec4} {Γ_DL : Vec4 → ℝ}
@@ -751,7 +678,7 @@ lemma flow_jacobianMat4_mul_inv_on
 
 /-- Existence of an open `rotZ3`-invariant nonsingular collar shell `(-r_reg, r_reg) × O_reg` around
 `{0} × unitSphere2` on which `collarRegFrameMat4` is `C^∞` and invertible with `C^∞` inverse and
-uniform matrix bounds (`0 sorry`). -/
+uniform matrix bounds. -/
 lemma exists_nonsingular_regFrame_shell
     {U : Set Vec4} (hOpenU : IsOpen U)
     {T Z L₀ : VecField4} {ΦT ΦZ : ℝ → Vec4 → Vec4} {Γ_DL : Vec4 → ℝ}
@@ -1076,7 +1003,7 @@ lemma boostFrameMat4_inv_mul
           rw [Matrix.mul_one, boostScaleMat4_inv_mul hr hq]
 
 /-- Exact `SO(2)` equivariance of `boostFrameMat4`:
-`jacobianMat4 (ΦZ θ) (Ψ₀ r q) * M_F(r, q) = M_F(r, rotZ3 θ q) * rotZMat4 θ` (`0 sorry`). -/
+`jacobianMat4 (ΦZ θ) (Ψ₀ r q) * M_F(r, q) = M_F(r, rotZ3 θ q) * rotZMat4 θ`. -/
 lemma boostFrameMat4_rotZ3_equivariant
     {U : Set Vec4} (hOpenU : IsOpen U)
     {T Z L₀ : VecField4} {ΦT ΦZ : ℝ → Vec4 → Vec4} {Γ_DL : Vec4 → ℝ}
@@ -1107,143 +1034,5 @@ lemma boostFrameMat4_rotZ3_equivariant
         hΦT_zero hΦT_gen hΦZ_sm hΦZ_U hΦZ_zero hΦZ_add hΦZ_gen hFlows hΓ_bds hΓ_ΦZ
         hΨ₀_sm hΨ₀_U hΨ₀_deriv hΨ₀_eq hrot_O θ hr hq,
       Matrix.mul_assoc, ← boostScaleMat4_rotZ3_comm θ r q, ← Matrix.mul_assoc]
-
-/-- Exact `SO(2)` equivariance of `boostFrameInvMat4`:
-`M_F⁻¹(r, rotZ3 θ q) * jacobianMat4 (ΦZ θ) (Ψ₀ r q) = rotZMat4 θ * M_F⁻¹(r, q)` (`0 sorry`). -/
-lemma boostFrameInvMat4_rotZ3_equivariant
-    {U : Set Vec4} (hOpenU : IsOpen U)
-    {T Z L₀ : VecField4} {ΦT ΦZ : ℝ → Vec4 → Vec4} {Γ_DL : Vec4 → ℝ}
-    {Ψ₀ : ℝ → Vec3 → Vec4} {O_S2 : Set Vec3} (hOpen_O : IsOpen O_S2)
-    {Ω_rot a₀ r₀ : ℝ} (ha₀ : 0 < a₀) (hr₀ : 0 < r₀)
-    (hΦT_zero : ∀ x ∈ U, ΦT 0 x = x)
-    (hΦT_gen : ∀ x ∈ U, ∀ σ : Fin 4, HasDerivAt (fun s => ΦT s x σ) (T x σ) 0)
-    (hΦZ_sm : ContDiffOn ℝ (⊤ : ℕ∞) (Function.uncurry ΦZ) ((Set.univ : Set ℝ) ×ˢ U))
-    (hΦZ_U : ∀ θ : ℝ, MapsTo (ΦZ θ) U U)
-    (hΦZ_zero : ∀ x ∈ U, ΦZ 0 x = x)
-    (hΦZ_add : ∀ θ₁ θ₂ : ℝ, ∀ x ∈ U, ΦZ (θ₁ + θ₂) x = ΦZ θ₁ (ΦZ θ₂ x))
-    (hΦZ_gen : ∀ x ∈ U, ∀ σ : Fin 4, HasDerivAt (fun θ => ΦZ θ x σ) (Z x σ) 0)
-    (hFlows : ∀ s θ : ℝ, ∀ x ∈ U, ΦT s (ΦZ θ x) = ΦZ θ (ΦT s x))
-    (hΓ_bds : ∀ x ∈ U, a₀ ^ 2 ≤ Γ_DL x ∧ Γ_DL x ≤ 2 * a₀ ^ 2)
-    (hΓ_ΦZ : ∀ θ : ℝ, ∀ x ∈ U, Γ_DL (ΦZ θ x) = Γ_DL x)
-    (hΨ₀_sm : ContDiffOn ℝ (⊤ : ℕ∞) (Function.uncurry Ψ₀) (Ioo (-r₀) r₀ ×ˢ O_S2))
-    (hΨ₀_U : ∀ r ∈ Ioo (-r₀) r₀, ∀ q ∈ O_S2, Ψ₀ r q ∈ U)
-    (hΨ₀_deriv : ∀ r ∈ Ioo (-r₀) r₀, ∀ q ∈ O_S2,
-      HasDerivAt (fun s => Ψ₀ s q) (Γ_DL (Ψ₀ 0 q) • L₀ (Ψ₀ r q)) r)
-    (hΨ₀_eq : ∀ θ : ℝ, ∀ r ∈ Ioo (-r₀) r₀, ∀ q ∈ O_S2, ΦZ θ (Ψ₀ r q) = Ψ₀ r (rotZ3 θ q))
-    (hrot_O : ∀ θ : ℝ, MapsTo (rotZ3 θ) O_S2 O_S2)
-    (θ : ℝ) {r : ℝ} (hr : r ∈ Ioo (-r₀) r₀) (hr_ne : r ≠ 0) {q : Vec3} (hq : q ∈ O_S2)
-    (hq_nsq : (q 0) ^ 2 + (q 1) ^ 2 + (q 2) ^ 2 ≠ 0)
-    (hdet : (collarRegFrameMat4 T Z L₀ Ω_rot Ψ₀ r q).det ≠ 0)
-    (hdet_rot : (collarRegFrameMat4 T Z L₀ Ω_rot Ψ₀ r (rotZ3 θ q)).det ≠ 0) :
-    boostFrameInvMat4 T Z L₀ Ω_rot Ψ₀ r (rotZ3 θ q) * jacobianMat4 (ΦZ θ) (Ψ₀ r q) =
-      rotZMat4 θ * boostFrameInvMat4 T Z L₀ Ω_rot Ψ₀ r q := by
-  have heq := boostFrameMat4_rotZ3_equivariant (Ω_rot := Ω_rot) hOpenU hOpen_O ha₀ hr₀
-    hΦT_zero hΦT_gen hΦZ_sm hΦZ_U hΦZ_zero hΦZ_add hΦZ_gen hFlows hΓ_bds hΓ_ΦZ
-    hΨ₀_sm hΨ₀_U hΨ₀_deriv hΨ₀_eq hrot_O θ hr hq
-  have hnsq_rot : (rotZ3 θ q 0) ^ 2 + (rotZ3 θ q 1) ^ 2 + (rotZ3 θ q 2) ^ 2 ≠ 0 := by
-    rw [rotZ3_norm_sq]; exact hq_nsq
-  calc boostFrameInvMat4 T Z L₀ Ω_rot Ψ₀ r (rotZ3 θ q) * jacobianMat4 (ΦZ θ) (Ψ₀ r q)
-      = boostFrameInvMat4 T Z L₀ Ω_rot Ψ₀ r (rotZ3 θ q) * jacobianMat4 (ΦZ θ) (Ψ₀ r q) *
-          (boostFrameMat4 T Z L₀ Ω_rot Ψ₀ r q * boostFrameInvMat4 T Z L₀ Ω_rot Ψ₀ r q) := by
-          rw [boostFrameMat4_mul_inv hr_ne hq_nsq hdet, Matrix.mul_one]
-    _ = boostFrameInvMat4 T Z L₀ Ω_rot Ψ₀ r (rotZ3 θ q) *
-          (jacobianMat4 (ΦZ θ) (Ψ₀ r q) * boostFrameMat4 T Z L₀ Ω_rot Ψ₀ r q) *
-          boostFrameInvMat4 T Z L₀ Ω_rot Ψ₀ r q := by
-          simp only [Matrix.mul_assoc]
-    _ = (boostFrameInvMat4 T Z L₀ Ω_rot Ψ₀ r (rotZ3 θ q) *
-          boostFrameMat4 T Z L₀ Ω_rot Ψ₀ r (rotZ3 θ q)) *
-          rotZMat4 θ * boostFrameInvMat4 T Z L₀ Ω_rot Ψ₀ r q := by
-          rw [heq]; simp only [Matrix.mul_assoc]
-    _ = rotZMat4 θ * boostFrameInvMat4 T Z L₀ Ω_rot Ψ₀ r q := by
-          rw [boostFrameMat4_inv_mul hr_ne hnsq_rot hdet_rot, Matrix.one_mul]
-
-lemma contDiffOn_boostScaleMat4 {S : Set (ℝ × Vec3)}
-    (hr_ne : ∀ p ∈ S, p.1 ≠ 0)
-    (hq_ne : ∀ p ∈ S, (p.2 0) ^ 2 + (p.2 1) ^ 2 + (p.2 2) ^ 2 ≠ 0)
-    (a b : Fin 4) :
-    ContDiffOn ℝ (⊤ : ℕ∞) (fun p : ℝ × Vec3 => boostScaleMat4 p.1 p.2 a b) S ∧
-    ContDiffOn ℝ (⊤ : ℕ∞) (fun p : ℝ × Vec3 => boostScaleMat4 p.1⁻¹ p.2 a b) S := by
-  have hr : ContDiffOn ℝ (⊤ : ℕ∞) (fun p : ℝ × Vec3 => p.1) S := contDiffOn_fst
-  have hr_inv : ContDiffOn ℝ (⊤ : ℕ∞) (fun p : ℝ × Vec3 => p.1⁻¹) S := hr.inv hr_ne
-  have hqi : ∀ i : Fin 3, ContDiffOn ℝ (⊤ : ℕ∞) (fun p : ℝ × Vec3 => p.2 i) S := fun i =>
-    ((EuclideanSpace.proj (𝕜 := ℝ) i).contDiff.comp contDiff_snd).contDiffOn
-  have hnsq : ContDiffOn ℝ (⊤ : ℕ∞)
-      (fun p : ℝ × Vec3 => (p.2 0) ^ 2 + (p.2 1) ^ 2 + (p.2 2) ^ 2) S :=
-    (((hqi 0).pow 2).add ((hqi 1).pow 2)).add ((hqi 2).pow 2)
-  have hpad : ∀ k : Fin 4, ContDiffOn ℝ (⊤ : ℕ∞) (fun p : ℝ × Vec3 => padVec3_4 p.2 k) S := by
-    intro k
-    fin_cases k <;> simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk,
-      padVec3_4_zero, padVec3_4_one, padVec3_4_two, padVec3_4_three]
-    · exact hqi 0
-    · exact hqi 1
-    · exact hqi 2
-    · exact contDiffOn_const
-  by_cases h33 : a = 3 ∧ b = 3
-  · refine ⟨?_, ?_⟩
-    · have hfn : (fun p : ℝ × Vec3 => boostScaleMat4 p.1 p.2 a b) = fun p => p.1⁻¹ := by
-        ext p; simp [boostScaleMat4, h33]
-      rw [hfn]; exact hr_inv
-    · have hfn : (fun p : ℝ × Vec3 => boostScaleMat4 p.1⁻¹ p.2 a b) = fun p => p.1 := by
-        ext p; simp [boostScaleMat4, h33]
-      rw [hfn]; exact hr
-  · refine ⟨?_, ?_⟩
-    · have hfn : (fun p : ℝ × Vec3 => boostScaleMat4 p.1 p.2 a b) =
-          fun p => (if a ≠ 3 ∧ a = b then (1 : ℝ) else 0) +
-            ((p.1 - 1) / ((p.2 0) ^ 2 + (p.2 1) ^ 2 + (p.2 2) ^ 2)) *
-              padVec3_4 p.2 a * padVec3_4 p.2 b := by
-        ext p; simp [boostScaleMat4, h33]
-      rw [hfn]
-      exact contDiffOn_const.add
-        ((((hr.sub contDiffOn_const).div hnsq hq_ne).mul (hpad a)).mul (hpad b))
-    · have hfn : (fun p : ℝ × Vec3 => boostScaleMat4 p.1⁻¹ p.2 a b) =
-          fun p => (if a ≠ 3 ∧ a = b then (1 : ℝ) else 0) +
-            ((p.1⁻¹ - 1) / ((p.2 0) ^ 2 + (p.2 1) ^ 2 + (p.2 2) ^ 2)) *
-              padVec3_4 p.2 a * padVec3_4 p.2 b := by
-        ext p; simp [boostScaleMat4, h33]
-      rw [hfn]
-      exact contDiffOn_const.add
-        ((((hr_inv.sub contDiffOn_const).div hnsq hq_ne).mul (hpad a)).mul (hpad b))
-
-/-- Entrywise `O(1 / |r|)` bound on both `boostFrameMat4` and `boostFrameInvMat4`:
-`|M_F(r, q)_{μ, a}| ≤ 40 * C_reg / |r|` and `|M_F⁻¹(r, q)_{a, μ}| ≤ 40 * C_reg / |r|` (`0 sorry`). -/
-lemma boostFrameMat4_entry_bound
-    {T Z L₀ : VecField4} {Ω_rot C_reg r : ℝ} {Ψ₀ : ℝ → Vec3 → Vec4} {q : Vec3}
-    (hC_nn : 0 ≤ C_reg) (hr_pos : 0 < |r|) (hr_le1 : |r| ≤ 1)
-    (hq_lo : (1 / 2 : ℝ) ≤ (q 0) ^ 2 + (q 1) ^ 2 + (q 2) ^ 2)
-    (hq_hi : (q 0) ^ 2 + (q 1) ^ 2 + (q 2) ^ 2 ≤ 2)
-    (hM_bd : ∀ a b : Fin 4,
-      |collarRegFrameMat4 T Z L₀ Ω_rot Ψ₀ r q a b| ≤ C_reg ∧
-      |(collarRegFrameMat4 T Z L₀ Ω_rot Ψ₀ r q)⁻¹ a b| ≤ C_reg)
-    (a b : Fin 4) :
-    |boostFrameMat4 T Z L₀ Ω_rot Ψ₀ r q a b| ≤ 40 * C_reg / |r| ∧
-    |boostFrameInvMat4 T Z L₀ Ω_rot Ψ₀ r q a b| ≤ 40 * C_reg / |r| := by
-  refine ⟨?_, ?_⟩
-  · unfold boostFrameMat4
-    rw [Matrix.mul_apply]
-    calc |∑ k : Fin 4, collarRegFrameMat4 T Z L₀ Ω_rot Ψ₀ r q a k * boostScaleMat4 r q k b|
-        ≤ ∑ k : Fin 4, |collarRegFrameMat4 T Z L₀ Ω_rot Ψ₀ r q a k * boostScaleMat4 r q k b| :=
-          Finset.abs_sum_le_sum_abs _ _
-      _ ≤ ∑ _k : Fin 4, (C_reg * (10 / |r|)) := by
-          refine Finset.sum_le_sum fun k _ => ?_
-          rw [abs_mul]
-          exact mul_le_mul (hM_bd a k).1
-            (boostScaleMat4_entry_bound hr_pos hr_le1 hq_lo hq_hi k b).1
-            (abs_nonneg _) hC_nn
-      _ = 40 * C_reg / |r| := by
-          simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-          ring
-  · unfold boostFrameInvMat4
-    rw [Matrix.mul_apply]
-    calc |∑ k : Fin 4, boostScaleMat4 r⁻¹ q a k * (collarRegFrameMat4 T Z L₀ Ω_rot Ψ₀ r q)⁻¹ k b|
-        ≤ ∑ k : Fin 4, |boostScaleMat4 r⁻¹ q a k * (collarRegFrameMat4 T Z L₀ Ω_rot Ψ₀ r q)⁻¹ k b| :=
-          Finset.abs_sum_le_sum_abs _ _
-      _ ≤ ∑ _k : Fin 4, ((10 / |r|) * C_reg) := by
-          refine Finset.sum_le_sum fun k _ => ?_
-          rw [abs_mul]
-          exact mul_le_mul (boostScaleMat4_entry_bound hr_pos hr_le1 hq_lo hq_hi a k).2
-            (hM_bd k b).2 (abs_nonneg _) (by positivity)
-      _ = 40 * C_reg / |r| := by
-          simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-          ring
 
 end TruthMines.RotatingDegenerateHawkingRigidity

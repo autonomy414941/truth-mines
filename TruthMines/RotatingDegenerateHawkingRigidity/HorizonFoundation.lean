@@ -9,18 +9,19 @@ public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 public import TruthMines.RotatingDegenerateHawkingRigidity.BoostedCollarMetric
 
 /-!
-# Step 1A Foundation: `C^∞` Parametric ODE Flows, Pole-Free `SO(2)` Cohomology, Sphere Zeros, and 1D Near-Horizon Einstein ODE Classification
+# Step 1A Foundation: `C^∞` Parametric ODE Flows, Parametric `2π`-Integrals, Sphere Zeros, and 1D Near-Horizon Einstein ODE Classification
 
-Provides four `0 sorry` analytical pillars for constructing the calibrated two-sided stationary
-Gaussian null collar (`StationaryGaussianNullCollar4`) from `RotatingMeanDegenerateHorizonData4`:
+Provides four analytical pillars for constructing the calibrated two-sided stationary Gaussian null
+collar (`StationaryGaussianNullCollar4`) from `RotatingMeanDegenerateHorizonData4`:
 
-1. **Banach-IFT `C^∞` Parametric ODE Flow Theorem (`exists_contDiffOn_ode_flow_on_compact`)**:
-   proves existence, uniqueness, local flow group law, and joint `ContDiffOn ℝ (⊤ : ℕ∞)` smoothness
-   of `(t, x) ↦ Φ t x` for any `C^∞` vector field on an open subset of an inner-product space
-   around any compact initial set `K`.
-2. **Pole-Free `C^∞(O_S2)` `SO(2)` Cohomological Integral Operator (`solveRotZCohomology3`)**:
-   globally smooth `(θ - π)` integral solver for `(d/dα)|_{α=0} G(rotZ3 α q) = F(q)` across both
-   poles of `unitSphere2`.
+1. **Banach-IFT `C^∞` Parametric ODE Flow Theorems (`exists_contDiffOn_ode_flow_on_compact`,
+   `exists_global_contDiffOn_ode_flow_on_open_invariant`)**:
+   proves existence, uniqueness, local/global flow group law, and joint `ContDiffOn ℝ (⊤ : ℕ∞)`
+   smoothness of `(t, x) ↦ Φ t x` for any `C^∞` vector field on an open subset of an inner-product
+   space.
+2. **Smooth Parametric `[0, 2π]`-Averaging Operator (`contDiffOn_parametric_twoPi_integral`)**:
+   establishes `ContDiffOn ℝ (⊤ : ℕ∞)` regularity of parametric `[0, 2π]` integrals used in the
+   intrinsic Hollands–Ishibashi periodic reslicing and `S¹` orbit averaging.
 3. **Calculus Hairy Ball Theorem on `unitSphere2` (`exists_zero_of_smooth_tangent_field_on_unitSphere2`)**:
    Milnor's 3D spherical-shell Jacobian polynomial proof that every `C¹` tangent vector field on
    `unitSphere2` vanishes at some pole `p₀ ∈ unitSphere2`.
@@ -42,7 +43,7 @@ open scoped ContDiff NNReal Pointwise Real Topology
 
 namespace TruthMines.RotatingDegenerateHawkingRigidity
 
-/-! ### Part 1: Banach Inverse Function Theorem & `C^∞` Parametric ODE Flows (`0 sorry`) -/
+/-! ### Part 1: Banach Inverse Function Theorem & `C^∞` Parametric ODE Flows -/
 
 /-- Closed unit parameter interval `[-1, 1]` for rescaled ODE trajectories. -/
 abbrev OdeUnitIcc : Type := Icc (-1 : ℝ) 1
@@ -325,7 +326,7 @@ private lemma contDiff_nat_postCompOdePath {E : Type}
       simpa [Nat.cast_add, Nat.cast_one] using h_res
 
 /-- The `ω`-lemma on `OdePath E`: postcomposition by any globally `C^∞` map `G : E → W` on
-a proper real normed space `E` is `C^∞` on `OdePath E` (`0 sorry`). -/
+a proper real normed space `E` is `C^∞` on `OdePath E`. -/
 lemma contDiff_postCompOdePath {E W : Type}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [ProperSpace E]
     [NormedAddCommGroup W] [NormedSpace ℝ W]
@@ -334,7 +335,7 @@ lemma contDiff_postCompOdePath {E W : Type}
   contDiff_infty.mpr fun k => contDiff_nat_postCompOdePath k (hG.of_le (by simp))
 
 /-- Smooth global extension of a `C^∞` vector field `F` on an open set `Ω_E` around `x₀ ∈ Ω_E`,
-agreeing with `F` on `closedBall x₀ rIn` and supported inside `ball x₀ rOut ⊆ Ω_E` (`0 sorry`). -/
+agreeing with `F` on `closedBall x₀ rIn` and supported inside `ball x₀ rOut ⊆ Ω_E`. -/
 lemma exists_global_contDiff_cutoff_vecField {E : Type}
     [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
     {Ω_E : Set E} (hOpen : IsOpen Ω_E) {F : E → E} (hF : ContDiffOn ℝ (⊤ : ℕ∞) F Ω_E)
@@ -380,7 +381,7 @@ lemma exists_global_contDiff_cutoff_vecField {E : Type}
   dsimp [F_χ]
   rw [φ.one_of_mem_closedBall hx, one_smul]
 
-/-- **Pointwise `C^∞` Local ODE Flow Theorem via Banach Inverse Function Theorem (`0 sorry`)**:
+/-- **Pointwise `C^∞` Local ODE Flow Theorem via Banach Inverse Function Theorem**:
 For any `C^∞` vector field `F : E → E` on an open subset `Ω_E` of a finite-dimensional real
 inner-product space `E` and any `x₀ ∈ Ω_E`, there exist `ε > 0`, `δ > 0`, and a smooth local flow
 `ϕ : ℝ → E → E` on `Ioo (-ε) ε ×ˢ ball x₀ δ` solving `(d/dt) ϕ(t, x) = F(ϕ(t, x))`, `ϕ(0, x) = x`
@@ -738,7 +739,7 @@ theorem exists_contDiffOn_ode_flow_nhds {E : Type}
     rw [hg_val] at hd_G
     exact hd_G.congr_of_eventuallyEq hev_eq
 
-/-- **Global Autonomous ODE Uniqueness on Any Open Interval `Ioo a b` (`0 sorry`)**:
+/-- **Global Autonomous ODE Uniqueness on Any Open Interval `Ioo a b`**:
 Any two trajectories `γ₁, γ₂ : ℝ → E` in an open set `Ω_E` of a `C¹` vector field `F` that agree
 at `t₀ ∈ Ioo a b` agree on all of `Ioo a b`. -/
 theorem ode_solution_unique_on_Ioo {E : Type}
@@ -830,7 +831,7 @@ theorem ode_solution_unique_on_Ioo {E : Type}
     have hmem : (⟨t, ht⟩ : Ioo a b) ∈ S := by rw [hUniv]; trivial
     exact hmem
 
-/-- **Uniform `C^∞` Local ODE Flow on an Open Neighborhood of Any Compact Set `K ⊆ Ω_E` (`0 sorry`)**:
+/-- **Uniform `C^∞` Local ODE Flow on an Open Neighborhood of Any Compact Set `K ⊆ Ω_E`**:
 Given an open set `Ω_E ⊆ E`, a compact subset `K ⊆ Ω_E`, and a `C^∞` vector field `F` on `Ω_E`,
 there exist `ε > 0`, an open neighborhood `W` (`K ⊆ W ⊆ Ω_E`), and a smooth local flow
 `Φ : ℝ → E → E` on `Ioo (-ε) ε ×ˢ W` satisfying `(d/dt) Φ(t, x) = F(Φ(t, x))`, `Φ(0, x) = x`,
@@ -960,7 +961,7 @@ theorem exists_contDiffOn_ode_flow_on_compact {E : Type}
       fun _ hx => False.elim hx, fun _ _ _ hx => False.elim hx,
       fun _ _ _ hx => False.elim hx⟩
 
-/-- **Complete Global `C^∞` ODE Flow on an Open Invariant Set Inside a Compact Set (`0 sorry`)**:
+/-- **Complete Global `C^∞` ODE Flow on an Open Invariant Set Inside a Compact Set**:
 If `U_inv ⊆ K ⊆ Ω_E` (`IsOpen U_inv`, `IsCompact K`) and every local trajectory starting in `U_inv`
 stays inside `U_inv` (for instance, an open spherical shell `{r₁ < ‖x‖ < r₂}` for a vector field
 satisfying `⟨x, F x⟩ = 0`), then `F` generates a complete global `C^∞` flow `Φ : ℝ → E → E` on
@@ -1251,9 +1252,9 @@ theorem exists_global_contDiffOn_ode_flow_on_open_invariant {E : Type}
     (by rw [zero_add, hΦ_zero (Φ s x) (hΦ_mem s x hx)])
     ht_big
 
-/-! ### Part 2: `C^∞` Parametric `[0, 2π]` Integration, Pole-Free `SO(2)` Cohomology, and Twisted Reslicing Diffeomorphism (`0 sorry`) -/
+/-! ### Part 2: `C^∞` Parametric `[0, 2π]` Integration, Pole-Free `SO(2)` Cohomology, and Twisted Reslicing Diffeomorphism -/
 
-/-- **All-Order `C^∞` Smoothness of Parametric `[0, 2π]` Integrals (`0 sorry`)**:
+/-- **All-Order `C^∞` Smoothness of Parametric `[0, 2π]` Integrals**:
 For any `C^∞` map `K : E × ℝ → W` on `Ω_E ×ˢ univ` (`IsOpen Ω_E`, `E` finite-dimensional inner
 product space, `W` Banach space), `x ↦ ∫ θ in 0..(2π), K(x, θ)` is `ContDiffOn ℝ (⊤ : ℕ∞)` on
 `Ω_E`. Proved by smooth compact bump extension + `contDiff_postCompOdePath` + `volterraOdeCLM`. -/
@@ -1386,429 +1387,10 @@ theorem contDiffOn_parametric_twoPi_integral {E W : Type}
     rw [φ_x.one_of_mem_closedBall hx_cb, φ_θ.one_of_mem_closedBall hθ_cb, one_mul, one_smul]
   exact (hIχ_sm.contDiffAt.congr_of_eventuallyEq hev_eq).contDiffWithinAt
 
-/-- **Pole-Free `SO(2)` Cohomological Integral Operator (`0 sorry`)**:
-`solveRotZCohomology3 F q = (1 / (2π)) ∫_0^{2π} (θ - π) F(rotZ3 θ q) dθ`.
-Globally `C^∞` across both poles of `unitSphere2` and solves `(d/dα)|_{α=0} G(rotZ3 α q) = F q`
-whenever `F` has zero `SO(2)` orbit mean. -/
-def solveRotZCohomology3 (F : Vec3 → ℝ) (q : Vec3) : ℝ :=
-  (1 / (2 * Real.pi)) * ∫ θ in (0 : ℝ)..(2 * Real.pi), (θ - Real.pi) * F (rotZ3 θ q)
-
-lemma contDiffOn_solveRotZCohomology3 {O_S2 : Set Vec3} (hOpen : IsOpen O_S2)
-    (hrot : ∀ θ : ℝ, MapsTo (rotZ3 θ) O_S2 O_S2)
-    {F : Vec3 → ℝ} (hF : ContDiffOn ℝ (⊤ : ℕ∞) F O_S2) :
-    ContDiffOn ℝ (⊤ : ℕ∞) (solveRotZCohomology3 F) O_S2 := by
-  have hrot_swap0 : ContDiff ℝ (⊤ : ℕ∞) (Function.uncurry rotZ3 ∘ fun p : Vec3 × ℝ => (p.2, p.1)) :=
-    contDiff_rotZ3.comp (contDiff_snd.prodMk contDiff_fst)
-  have hrot_swap : ContDiff ℝ (⊤ : ℕ∞) (fun p : Vec3 × ℝ => rotZ3 p.2 p.1) := hrot_swap0
-  have hF_comp : ContDiffOn ℝ (⊤ : ℕ∞) (fun p : Vec3 × ℝ => F (rotZ3 p.2 p.1))
-      (O_S2 ×ˢ (Set.univ : Set ℝ)) :=
-    (hF.comp hrot_swap.contDiffOn fun ⟨q, θ⟩ ⟨hq, _⟩ => hrot θ hq).congr fun _ _ => rfl
-  have hK : ContDiffOn ℝ (⊤ : ℕ∞)
-      (fun p : Vec3 × ℝ => (p.2 - Real.pi) * F (rotZ3 p.2 p.1))
-      (O_S2 ×ˢ (Set.univ : Set ℝ)) :=
-    ((contDiff_snd.sub contDiff_const).contDiffOn.smul hF_comp).congr fun _ _ => rfl
-  exact ((contDiffOn_const (c := (1 / (2 * Real.pi) : ℝ))).smul
-    (contDiffOn_parametric_twoPi_integral hOpen hK)).congr fun _ _ => rfl
-
-/-- Exact `SO(2)` rotational derivative of `solveRotZCohomology3 F` at every `q ∈ O_S2`,
-including both poles (`0 sorry`). -/
-theorem hasDerivAt_rotZ3_solveRotZCohomology3 {O_S2 : Set Vec3} (hOpen : IsOpen O_S2)
-    (hrot : ∀ θ : ℝ, MapsTo (rotZ3 θ) O_S2 O_S2)
-    {F : Vec3 → ℝ} (hF : ContDiffOn ℝ (⊤ : ℕ∞) F O_S2)
-    {q : Vec3} (hq : q ∈ O_S2) :
-    HasDerivAt (fun α => solveRotZCohomology3 F (rotZ3 α q))
-      (F q - (1 / (2 * Real.pi)) * ∫ θ in (0 : ℝ)..(2 * Real.pi), F (rotZ3 θ q)) 0 := by
-  let _ := hOpen
-  let g₂ : ℝ → ℝ := fun u => F (rotZ3 u q)
-  have hg₂_cont : Continuous g₂ := by
-    have hF_cont : ContinuousOn F O_S2 := hF.continuousOn
-    have hpair : Continuous (fun u : ℝ => (u, q)) := continuous_id.prodMk continuous_const
-    have hpath : Continuous (fun u : ℝ => rotZ3 u q) := contDiff_rotZ3.continuous.comp hpair
-    exact continuousOn_univ.mp (hF_cont.comp hpath.continuousOn fun u _ => hrot u hq)
-  let g₁ : ℝ → ℝ := fun u => (u - Real.pi) * g₂ u
-  have hg₁_cont : Continuous g₁ := (continuous_id.sub continuous_const).mul hg₂_cont
-  let J₁ : ℝ → ℝ := fun α =>
-    (∫ u in (0 : ℝ)..(2 * Real.pi + α), g₁ u) - (∫ u in (0 : ℝ)..α, g₁ u)
-  let J₂ : ℝ → ℝ := fun α =>
-    (∫ u in (0 : ℝ)..(2 * Real.pi + α), g₂ u) - (∫ u in (0 : ℝ)..α, g₂ u)
-  have hrew : ∀ α : ℝ,
-      solveRotZCohomology3 F (rotZ3 α q) = (1 / (2 * Real.pi)) * (J₁ α - α * J₂ α) := by
-    intro α
-    dsimp [solveRotZCohomology3]
-    congr 1
-    have hrot_eq :
-        (∫ θ in (0 : ℝ)..(2 * Real.pi), (θ - Real.pi) * F (rotZ3 θ (rotZ3 α q))) =
-          ∫ θ in (0 : ℝ)..(2 * Real.pi), ((θ + α - Real.pi) * g₂ (θ + α) - α * g₂ (θ + α)) := by
-      refine intervalIntegral.integral_congr fun θ _ => ?_
-      dsimp [g₂]
-      rw [← rotZ3_add θ α q]
-      ring
-    have hc_a : Continuous (fun θ : ℝ => (θ + α - Real.pi) * g₂ (θ + α)) :=
-      ((continuous_id.add continuous_const).sub continuous_const).mul
-        (hg₂_cont.comp (continuous_id.add continuous_const))
-    have hc_b : Continuous (fun θ : ℝ => α * g₂ (θ + α)) :=
-      continuous_const.mul (hg₂_cont.comp (continuous_id.add continuous_const))
-    rw [hrot_eq, intervalIntegral.integral_sub
-      (hc_a.intervalIntegrable 0 (2 * Real.pi)) (hc_b.intervalIntegrable 0 (2 * Real.pi))]
-    have hshift₁ := intervalIntegral.integral_comp_add_right g₁ α (a := (0 : ℝ)) (b := 2 * Real.pi)
-    have hshift₂ := intervalIntegral.integral_comp_add_right g₂ α (a := (0 : ℝ)) (b := 2 * Real.pi)
-    rw [zero_add] at hshift₁ hshift₂
-    have hmul_α :
-        (∫ θ in (0 : ℝ)..(2 * Real.pi), α * g₂ (θ + α)) =
-          α * ∫ θ in (0 : ℝ)..(2 * Real.pi), g₂ (θ + α) :=
-      intervalIntegral.integral_const_mul α _
-    rw [hmul_α, hshift₂]
-    have hg₁_comp : (fun θ : ℝ => (θ + α - Real.pi) * g₂ (θ + α)) = fun θ => g₁ (θ + α) := rfl
-    rw [hg₁_comp, hshift₁]
-    have hadj₁ : J₁ α = ∫ u in α..(2 * Real.pi + α), g₁ u := by
-      dsimp [J₁]
-      rw [sub_eq_iff_eq_add', ← intervalIntegral.integral_add_adjacent_intervals
-        (hg₁_cont.intervalIntegrable 0 α) (hg₁_cont.intervalIntegrable α (2 * Real.pi + α))]
-    have hadj₂ : J₂ α = ∫ u in α..(2 * Real.pi + α), g₂ u := by
-      dsimp [J₂]
-      rw [sub_eq_iff_eq_add', ← intervalIntegral.integral_add_adjacent_intervals
-        (hg₂_cont.intervalIntegrable 0 α) (hg₂_cont.intervalIntegrable α (2 * Real.pi + α))]
-    rw [← hadj₁, ← hadj₂]
-  have hd_J₁ : HasDerivAt J₁ (2 * Real.pi * F q) 0 := by
-    let P₁ : ℝ → ℝ := fun w => ∫ u in (0 : ℝ)..w, g₁ u
-    have hd_a : HasDerivAt (fun α : ℝ => P₁ (2 * Real.pi + α)) (g₁ (2 * Real.pi + 0)) 0 := by
-      have hp : HasDerivAt P₁ (g₁ (2 * Real.pi + 0)) (2 * Real.pi + 0) :=
-        intervalIntegral.integral_hasDerivAt_right
-          (hg₁_cont.intervalIntegrable 0 (2 * Real.pi + 0))
-          (hg₁_cont.stronglyMeasurableAtFilter volume (𝓝 (2 * Real.pi + 0)))
-          hg₁_cont.continuousAt
-      have hsh : HasDerivAt (fun α : ℝ => 2 * Real.pi + α) 1 0 := by
-        have h1 := (hasDerivAt_id (0 : ℝ)).const_add (2 * Real.pi)
-        exact h1
-      have hc := hp.scomp (0 : ℝ) hsh
-      rw [one_smul] at hc
-      exact hc
-    have hd_b : HasDerivAt P₁ (g₁ 0) 0 :=
-      intervalIntegral.integral_hasDerivAt_right
-        (hg₁_cont.intervalIntegrable 0 0)
-        (hg₁_cont.stronglyMeasurableAtFilter volume (𝓝 0))
-        hg₁_cont.continuousAt
-    have hd_sub := hd_a.sub hd_b
-    have hval : g₁ (2 * Real.pi + 0) - g₁ 0 = 2 * Real.pi * F q := by
-      dsimp [g₁, g₂]
-      rw [add_zero, rotZ3_two_pi, rotZ3_zero]
-      ring
-    rwa [hval] at hd_sub
-  have hd_J₂ : HasDerivAt J₂ 0 0 := by
-    let P₂ : ℝ → ℝ := fun w => ∫ u in (0 : ℝ)..w, g₂ u
-    have hd_a : HasDerivAt (fun α : ℝ => P₂ (2 * Real.pi + α)) (g₂ (2 * Real.pi + 0)) 0 := by
-      have hp : HasDerivAt P₂ (g₂ (2 * Real.pi + 0)) (2 * Real.pi + 0) :=
-        intervalIntegral.integral_hasDerivAt_right
-          (hg₂_cont.intervalIntegrable 0 (2 * Real.pi + 0))
-          (hg₂_cont.stronglyMeasurableAtFilter volume (𝓝 (2 * Real.pi + 0)))
-          hg₂_cont.continuousAt
-      have hsh : HasDerivAt (fun α : ℝ => 2 * Real.pi + α) 1 0 := by
-        have h1 := (hasDerivAt_id (0 : ℝ)).const_add (2 * Real.pi)
-        exact h1
-      have hc := hp.scomp (0 : ℝ) hsh
-      rw [one_smul] at hc
-      exact hc
-    have hd_b : HasDerivAt P₂ (g₂ 0) 0 :=
-      intervalIntegral.integral_hasDerivAt_right
-        (hg₂_cont.intervalIntegrable 0 0)
-        (hg₂_cont.stronglyMeasurableAtFilter volume (𝓝 0))
-        hg₂_cont.continuousAt
-    have hd_sub := hd_a.sub hd_b
-    have hval : g₂ (2 * Real.pi + 0) - g₂ 0 = 0 := by
-      dsimp [g₂]
-      rw [add_zero, rotZ3_two_pi, rotZ3_zero, sub_self]
-    rwa [hval] at hd_sub
-  have hd_prod : HasDerivAt (fun α : ℝ => α * J₂ α) (J₂ 0) 0 := by
-    have hm : HasDerivAt (fun α : ℝ => α • J₂ α) ((0 : ℝ) • (0 : ℝ) + (1 : ℝ) • J₂ 0) 0 :=
-      (hasDerivAt_id (0 : ℝ)).smul hd_J₂
-    have hv : (0 : ℝ) • (0 : ℝ) + (1 : ℝ) • J₂ 0 = J₂ 0 := by simp
-    rw [hv] at hm
-    exact hm
-  have hJ₂_0 : J₂ 0 = ∫ θ in (0 : ℝ)..(2 * Real.pi), F (rotZ3 θ q) := by
-    dsimp [J₂, g₂]
-    rw [add_zero, intervalIntegral.integral_same, sub_zero]
-  rw [hJ₂_0] at hd_prod
-  have hd_comb := (hd_J₁.sub hd_prod).const_mul (1 / (2 * Real.pi))
-  have hpi_ne : 2 * Real.pi ≠ 0 := mul_ne_zero two_ne_zero Real.pi_ne_zero
-  have htarget :
-      (1 / (2 * Real.pi)) * (2 * Real.pi * F q - ∫ θ in (0 : ℝ)..(2 * Real.pi), F (rotZ3 θ q)) =
-        F q - (1 / (2 * Real.pi)) * ∫ θ in (0 : ℝ)..(2 * Real.pi), F (rotZ3 θ q) := by
-    rw [mul_sub, ← mul_assoc, one_div_mul_cancel hpi_ne, one_mul]
-  rw [htarget] at hd_comb
-  exact hd_comb.congr_of_eventuallyEq (Filter.Eventually.of_forall hrew)
-
-/-- **Global `C^∞` Inverse of an `SO(2)`-Twisted Diffeomorphism `Θ(p) = rotZ3 (w p) p` (`0 sorry`)**:
-On any `SO(2)`-invariant open shell `O_S2 ⊆ Vec3`, if `w : Vec3 → ℝ` is `C^∞` on `O_S2` and
-satisfies `1 + (d/dα)|_{α=0} w(rotZ3 α p) > 0` for all `p ∈ O_S2`, then `Θ(p) := rotZ3 (w p) p`
-is a global `C^∞` diffeomorphism of `O_S2` onto `O_S2` (and of `unitSphere2` onto `unitSphere2`),
-with inverse `Θ_inv(q) := rotZ3 (-τ_inv q) q` where `τ_inv : Vec3 → ℝ` is `C^∞` on `O_S2` and
-satisfies `τ_inv(Θ p) = w p` and `τ_inv q = w(Θ_inv q)`. -/
-theorem exists_contDiffOn_rotZTwist_inverse {O_S2 : Set Vec3}
-    (hOpen : IsOpen O_S2) (hrot : ∀ θ : ℝ, MapsTo (rotZ3 θ) O_S2 O_S2)
-    {w : Vec3 → ℝ} (hw : ContDiffOn ℝ (⊤ : ℕ∞) w O_S2)
-    (hdw_pos : ∀ p ∈ O_S2, ∃ dw : ℝ, HasDerivAt (fun α => w (rotZ3 α p)) dw 0 ∧ 0 < 1 + dw) :
-    ∃ τ_inv : Vec3 → ℝ,
-      ContDiffOn ℝ (⊤ : ℕ∞) τ_inv O_S2 ∧
-      (∀ q ∈ O_S2, τ_inv q = w (rotZ3 (-τ_inv q) q)) ∧
-      (∀ p ∈ O_S2, τ_inv (rotZ3 (w p) p) = w p) ∧
-      (∀ q ∈ O_S2, rotZ3 (w (rotZ3 (-τ_inv q) q)) (rotZ3 (-τ_inv q) q) = q) ∧
-      (∀ p ∈ O_S2, rotZ3 (-τ_inv (rotZ3 (w p) p)) (rotZ3 (w p) p) = p) := by
-  classical
-  have hdw_all : ∀ p : Vec3,
-      ∃ dw : ℝ, p ∈ O_S2 → HasDerivAt (fun α => w (rotZ3 α p)) dw 0 ∧ 0 < 1 + dw := by
-    intro p
-    by_cases hp : p ∈ O_S2
-    · rcases hdw_pos p hp with ⟨dw, h⟩
-      exact ⟨dw, fun _ => h⟩
-    · exact ⟨0, fun h => (hp h).elim⟩
-  choose dw_fn hdw_spec using hdw_all
-  have hdw_deriv : ∀ p ∈ O_S2, HasDerivAt (fun α => w (rotZ3 α p)) (dw_fn p) 0 :=
-    fun p hp => (hdw_spec p hp).1
-  have hdw_gt : ∀ p ∈ O_S2, 0 < 1 + dw_fn p :=
-    fun p hp => (hdw_spec p hp).2
-  -- Step 1: For every q ∈ O_S2, τ ↦ g_q(τ) := τ - w(rotZ3 (-τ) q) has derivative 1 + dw > 0,
-  -- is strictly increasing on ℝ, and takes negative and positive values, hence has a unique zero.
-  have hg_deriv : ∀ q ∈ O_S2, ∀ τ : ℝ,
-      HasDerivAt (fun s => s - w (rotZ3 (-s) q)) (1 + dw_fn (rotZ3 (-τ) q)) τ := by
-    intro q hq τ
-    let p_τ : Vec3 := rotZ3 (-τ) q
-    have hp_τ : p_τ ∈ O_S2 := hrot (-τ) hq
-    have hd0 : HasDerivAt (fun α => w (rotZ3 α p_τ)) (dw_fn p_τ) 0 := hdw_deriv p_τ hp_τ
-    let sh : ℝ → ℝ := fun s => τ - s
-    have hsh0 : sh τ = 0 := sub_self τ
-    have hd0' : HasDerivAt (fun α => w (rotZ3 α p_τ)) (dw_fn p_τ) (sh τ) := by rwa [hsh0]
-    have hsh_d : HasDerivAt sh (-1) τ := by
-      have h1 : HasDerivAt sh (0 - 1) τ := (hasDerivAt_const τ τ).sub (hasDerivAt_id τ)
-      have hv : (0 : ℝ) - 1 = -1 := by norm_num
-      rwa [hv] at h1
-    have hc : HasDerivAt (fun s => w (rotZ3 (sh s) p_τ)) ((-1 : ℝ) • dw_fn p_τ) τ :=
-      hd0'.scomp τ hsh_d
-    have hcongr : (fun s => w (rotZ3 (sh s) p_τ)) = fun s => w (rotZ3 (-s) q) := by
-      ext s; dsimp [sh, p_τ]; rw [← rotZ3_add (τ - s) (-τ) q]; ring_nf
-    rw [hcongr] at hc
-    have hsub : HasDerivAt (fun s => s - w (rotZ3 (-s) q)) (1 - (-1 : ℝ) • dw_fn p_τ) τ :=
-      (hasDerivAt_id τ).sub hc
-    have hval : 1 - (-1 : ℝ) • dw_fn p_τ = 1 + dw_fn (rotZ3 (-τ) q) := by
-      dsimp [p_τ]; ring
-    rwa [hval] at hsub
-  have hg_strictMono : ∀ q ∈ O_S2, StrictMono (fun s : ℝ => s - w (rotZ3 (-s) q)) := by
-    intro q hq
-    refine strictMono_of_deriv_pos ?_
-    intro τ
-    rw [(hg_deriv q hq τ).deriv]
-    exact hdw_gt (rotZ3 (-τ) q) (hrot (-τ) hq)
-  have hexists_root : ∀ q ∈ O_S2, ∃! τ : ℝ, τ - w (rotZ3 (-τ) q) = 0 := by
-    intro q hq
-    have hpath_neg0 : Continuous (Function.uncurry rotZ3 ∘ fun s : ℝ => (-s, q)) :=
-      contDiff_rotZ3.continuous.comp (continuous_neg.prodMk continuous_const)
-    have hpath_neg : Continuous (fun s : ℝ => rotZ3 (-s) q) := hpath_neg0
-    have hw_cont : Continuous (fun s : ℝ => w (rotZ3 (-s) q)) :=
-      continuousOn_univ.mp
-        ((hw.continuousOn.comp hpath_neg.continuousOn fun s _ => hrot (-s) hq).congr
-          fun _ _ => rfl)
-    let K_orb : Set Vec3 := (fun θ : ℝ => rotZ3 θ q) '' Set.Icc (0 : ℝ) (2 * Real.pi)
-    have hpath_id0 : Continuous (Function.uncurry rotZ3 ∘ fun θ : ℝ => (θ, q)) :=
-      contDiff_rotZ3.continuous.comp (continuous_id.prodMk continuous_const)
-    have hpath_id : Continuous (fun θ : ℝ => rotZ3 θ q) := hpath_id0
-    have hK_comp : IsCompact K_orb := isCompact_Icc.image hpath_id
-    have hK_sub : K_orb ⊆ O_S2 := by
-      rintro _ ⟨θ, _, rfl⟩; exact hrot θ hq
-    rcases hK_comp.exists_bound_of_continuousOn (hw.continuousOn.mono hK_sub) with ⟨M, hM⟩
-    let R_b : ℝ := max M 0 + 1
-    have hbound_all : ∀ s : ℝ, |w (rotZ3 (-s) q)| ≤ max M 0 := by
-      intro s
-      have hpi_pos : 0 < 2 * Real.pi := by positivity
-      let θ₀ : ℝ := (-s) - (2 * Real.pi) * (Int.floor ((-s) / (2 * Real.pi)) : ℝ)
-      have hθ₀_mem : θ₀ ∈ Set.Icc (0 : ℝ) (2 * Real.pi) := by
-        refine ⟨?_, ?_⟩
-        · have hle := (le_div_iff₀ hpi_pos).mp (Int.floor_le ((-s) / (2 * Real.pi)))
-          dsimp [θ₀]; linarith
-        · have hlt := (div_lt_iff₀ hpi_pos).mp (Int.lt_floor_add_one ((-s) / (2 * Real.pi)))
-          dsimp [θ₀]; linarith
-      have hrot_per : ∀ k : ℤ, ∀ α : ℝ, rotZ3 (α + (2 * Real.pi) * (k : ℝ)) q = rotZ3 α q := by
-        intro k α
-        have hmul : (2 * Real.pi) * (k : ℝ) = (k : ℝ) * (2 * Real.pi) := mul_comm _ _
-        rw [hmul]
-        ext i; fin_cases i <;>
-          simp [rotZ3, mkVec3, Real.cos_add_int_mul_two_pi, Real.sin_add_int_mul_two_pi]
-      have hrot_eq : rotZ3 (-s) q = rotZ3 θ₀ q := by
-        have hsum : -s = θ₀ + (2 * Real.pi) * (Int.floor ((-s) / (2 * Real.pi)) : ℝ) := by
-          dsimp [θ₀]; ring
-        conv_lhs => rw [hsum]
-        exact hrot_per _ θ₀
-      rw [hrot_eq, ← Real.norm_eq_abs]
-      exact le_trans (hM (rotZ3 θ₀ q) ⟨θ₀, hθ₀_mem, rfl⟩) (le_max_left M 0)
-    let g_q : ℝ → ℝ := fun s => s - w (rotZ3 (-s) q)
-    have hg_cont : Continuous g_q := continuous_id.sub hw_cont
-    have hg_neg : g_q (-R_b) ≤ 0 := by
-      have hb := (abs_le.mp (hbound_all (-R_b))).1
-      dsimp [g_q, R_b]; linarith
-    have hg_pos : 0 ≤ g_q R_b := by
-      have hb := (abs_le.mp (hbound_all R_b)).2
-      dsimp [g_q, R_b]; linarith
-    have hR_le : -R_b ≤ R_b := by
-      have h0 : 0 ≤ max M 0 := le_max_right M 0
-      dsimp [R_b]; linarith
-    have hzero_mem : (0 : ℝ) ∈ Set.Icc (g_q (-R_b)) (g_q R_b) := ⟨hg_neg, hg_pos⟩
-    rcases intermediate_value_Icc hR_le hg_cont.continuousOn hzero_mem with ⟨τ₀, _, hτ₀⟩
-    exact ⟨τ₀, hτ₀, fun τ₁ hτ₁ => (hg_strictMono q hq).injective (hτ₁.trans hτ₀.symm)⟩
-  let τ_inv : Vec3 → ℝ := fun q =>
-    if hq : q ∈ O_S2 then Classical.choose (hexists_root q hq) else 0
-  have hτ_root : ∀ q ∈ O_S2, τ_inv q - w (rotZ3 (-τ_inv q) q) = 0 := by
-    intro q hq
-    dsimp [τ_inv]
-    rw [dite_eq_left_of_eq_true (eq_true hq)]
-    exact (Classical.choose_spec (hexists_root q hq)).1
-  have hτ_uniq : ∀ q ∈ O_S2, ∀ τ : ℝ, τ - w (rotZ3 (-τ) q) = 0 → τ = τ_inv q := by
-    intro q hq τ hτ
-    dsimp [τ_inv]
-    rw [dite_eq_left_of_eq_true (eq_true hq)]
-    exact (Classical.choose_spec (hexists_root q hq)).2 τ hτ
-  -- Step 2: Smoothness ContDiffOn ℝ ⊤ τ_inv O_S2 via Inverse Function Theorem on Vec3 × ℝ
-  have hτ_sm : ContDiffOn ℝ (⊤ : ℕ∞) τ_inv O_S2 := by
-    intro q₀ hq₀
-    let τ₀ : ℝ := τ_inv q₀
-    let U_dom : Set (Vec3 × ℝ) := O_S2 ×ˢ (Set.univ : Set ℝ)
-    have hOpen_U : IsOpen U_dom := hOpen.prod isOpen_univ
-    have hu₀_U : (q₀, τ₀) ∈ U_dom := ⟨hq₀, trivial⟩
-    let Φ_map : Vec3 × ℝ → Vec3 × ℝ :=
-      fun u => (u.1, u.2 - w (rotZ3 (-u.2) u.1))
-    have hrot_neg0 : ContDiff ℝ (⊤ : ℕ∞)
-        (Function.uncurry rotZ3 ∘ fun u : Vec3 × ℝ => (-u.2, u.1)) :=
-      contDiff_rotZ3.comp (contDiff_snd.neg.prodMk contDiff_fst)
-    have hrot_neg : ContDiff ℝ (⊤ : ℕ∞) (fun u : Vec3 × ℝ => rotZ3 (-u.2) u.1) := hrot_neg0
-    have hw_comp_rn : ContDiffOn ℝ (⊤ : ℕ∞) (fun u : Vec3 × ℝ => w (rotZ3 (-u.2) u.1)) U_dom :=
-      (hw.comp hrot_neg.contDiffOn fun ⟨q, s⟩ ⟨hq, _⟩ => hrot (-s) hq).congr fun _ _ => rfl
-    have hΦ_sm : ContDiffOn ℝ (⊤ : ℕ∞) Φ_map U_dom :=
-      contDiff_fst.contDiffOn.prodMk (contDiff_snd.contDiffOn.sub hw_comp_rn)
-    have hΦ_at : ContDiffAt ℝ (⊤ : ℕ∞) Φ_map (q₀, τ₀) :=
-      hΦ_sm.contDiffAt (hOpen_U.mem_nhds hu₀_U)
-    -- Derivative of Φ_map at (q₀, τ₀) has form (δq, δs) ↦ (δq, A δq + c₀ δs) with c₀ > 0
-    have hdΦ_diff : DifferentiableAt ℝ Φ_map (q₀, τ₀) := hΦ_at.differentiableAt (by simp)
-    let L : Vec3 × ℝ →L[ℝ] Vec3 × ℝ := fderiv ℝ Φ_map (q₀, τ₀)
-    have hdΦ_L : HasFDerivAt Φ_map L (q₀, τ₀) := hdΦ_diff.hasFDerivAt
-    have hL_fst : ∀ v : Vec3 × ℝ, (L v).1 = v.1 := by
-      intro v
-      have h1 : HasFDerivAt (Prod.fst ∘ Φ_map)
-          ((ContinuousLinearMap.fst ℝ Vec3 ℝ).comp L) (q₀, τ₀) :=
-        (ContinuousLinearMap.fst ℝ Vec3 ℝ).hasFDerivAt.comp (q₀, τ₀) hdΦ_L
-      have h2 : HasFDerivAt (fun u : Vec3 × ℝ => u.1)
-          (ContinuousLinearMap.fst ℝ Vec3 ℝ) (q₀, τ₀) :=
-        (ContinuousLinearMap.fst ℝ Vec3 ℝ).hasFDerivAt
-      exact congr_arg (fun T => T v) (h1.unique h2)
-    let c₀ : ℝ := 1 + dw_fn (rotZ3 (-τ₀) q₀)
-    have hc₀_pos : 0 < c₀ := hdw_gt (rotZ3 (-τ₀) q₀) (hrot (-τ₀) hq₀)
-    have hc₀_ne : c₀ ≠ 0 := hc₀_pos.ne'
-    have hL_01 : (L (0, 1)).2 = c₀ := by
-      have hcurve : HasDerivAt (fun s : ℝ => (q₀, s)) ((0 : Vec3), (1 : ℝ)) τ₀ :=
-        (hasDerivAt_const τ₀ q₀).prodMk (hasDerivAt_id τ₀)
-      have hcomp : HasDerivAt (fun s : ℝ => (Φ_map (q₀, s)).2)
-          (((ContinuousLinearMap.snd ℝ Vec3 ℝ).comp L) ((0 : Vec3), (1 : ℝ))) τ₀ :=
-        (((ContinuousLinearMap.snd ℝ Vec3 ℝ).hasFDerivAt.comp (q₀, τ₀) hdΦ_L).comp_hasDerivAt
-          τ₀ hcurve)
-      exact hcomp.unique (hg_deriv q₀ hq₀ τ₀)
-    let A_q : Vec3 →L[ℝ] ℝ :=
-      ((ContinuousLinearMap.snd ℝ Vec3 ℝ).comp L).comp (ContinuousLinearMap.inl ℝ Vec3 ℝ)
-    have hL_snd : ∀ v : Vec3 × ℝ, (L v).2 = A_q v.1 + c₀ * v.2 := by
-      intro ⟨dq, ds⟩
-      have hdecomp : (dq, ds) = (dq, (0 : ℝ)) + ds • ((0 : Vec3), (1 : ℝ)) := by
-        ext <;> simp
-      calc (L (dq, ds)).2
-          = (L ((dq, (0 : ℝ)) + ds • ((0 : Vec3), (1 : ℝ)))).2 := by rw [← hdecomp]
-        _ = (L (dq, 0)).2 + ds * (L (0, 1)).2 := by
-              rw [map_add, map_smul]; rfl
-        _ = A_q dq + c₀ * ds := by
-              rw [hL_01, mul_comm ds c₀]; rfl
-    let L_inv : Vec3 × ℝ →L[ℝ] Vec3 × ℝ :=
-      (ContinuousLinearMap.fst ℝ Vec3 ℝ).prod
-        (c₀⁻¹ • (ContinuousLinearMap.snd ℝ Vec3 ℝ -
-          A_q.comp (ContinuousLinearMap.fst ℝ Vec3 ℝ)))
-    let L_equiv : (Vec3 × ℝ) ≃L[ℝ] (Vec3 × ℝ) :=
-      ContinuousLinearEquiv.equivOfInverse L L_inv
-        (fun ⟨dq, ds⟩ => by
-          refine Prod.ext (hL_fst (dq, ds)) ?_
-          change c₀⁻¹ * ((L (dq, ds)).2 - A_q (L (dq, ds)).1) = ds
-          rw [hL_fst, hL_snd]
-          field_simp [hc₀_ne]
-          ring)
-        (fun ⟨dq, dw_v⟩ => by
-          have hfst := hL_fst (L_inv (dq, dw_v))
-          have hLinv1 : (L_inv (dq, dw_v)).1 = dq := rfl
-          have hLinv2 : (L_inv (dq, dw_v)).2 = c₀⁻¹ * (dw_v - A_q dq) := rfl
-          refine Prod.ext (hfst.trans hLinv1) ?_
-          rw [hL_snd, hLinv1, hLinv2]
-          field_simp [hc₀_ne]
-          ring)
-    have hL_coe : (L_equiv : Vec3 × ℝ →L[ℝ] Vec3 × ℝ) = L :=
-      ContinuousLinearMap.ext fun _ => rfl
-    have hdΦ_equiv : HasFDerivAt Φ_map (L_equiv : Vec3 × ℝ →L[ℝ] Vec3 × ℝ) (q₀, τ₀) := by
-      rwa [hL_coe]
-    let e₀ := hΦ_at.toOpenPartialHomeomorph Φ_map hdΦ_equiv (by simp)
-    have hgood : (fderiv ℝ Φ_map (q₀, τ₀)).IsInvertible := ⟨L_equiv, rfl⟩
-    have hfd_contAt : ContinuousAt (fderiv ℝ Φ_map) (q₀, τ₀) :=
-      (hΦ_sm.continuousOn_fderiv_of_isOpen hOpen_U (by simp)).continuousAt
-        (hOpen_U.mem_nhds hu₀_U)
-    have hev_inv : ∀ᶠ u in 𝓝 (q₀, τ₀), (fderiv ℝ Φ_map u).IsInvertible :=
-      hfd_contAt.tendsto.eventually hgood.eventually_nhds
-    rcases _root_.mem_nhds_iff.mp (Filter.inter_mem (hOpen_U.mem_nhds hu₀_U) hev_inv) with
-      ⟨W_inv, hW_sub, hOpenW, hu₀_W⟩
-    let e := e₀.restrOpen W_inv hOpenW
-    have hu₀_src : (q₀, τ₀) ∈ e.source :=
-      ⟨hΦ_at.mem_toOpenPartialHomeomorph_source hdΦ_equiv (by simp), hu₀_W⟩
-    have hΦ_u0 : Φ_map (q₀, τ₀) = (q₀, 0) := Prod.ext rfl (hτ_root q₀ hq₀)
-    have hv₀_tgt : (q₀, (0 : ℝ)) ∈ e.target := by
-      have hm := e.map_source hu₀_src
-      change Φ_map (q₀, τ₀) ∈ e.target at hm
-      rwa [hΦ_u0] at hm
-    have he_symm_sm : ContDiffOn ℝ (⊤ : ℕ∞) (e.symm : Vec3 × ℝ → Vec3 × ℝ) e.target := by
-      intro z hz
-      have hy : e.symm z ∈ e.source := e.map_target hz
-      have hy_U : e.symm z ∈ U_dom := (hW_sub hy.2).1
-      rcases (hW_sub hy.2).2 with ⟨Q_eq, hQ⟩
-      have hΦ_y : ContDiffAt ℝ (⊤ : ℕ∞) Φ_map (e.symm z) :=
-        hΦ_sm.contDiffAt (hOpen_U.mem_nhds hy_U)
-      have hdy : HasFDerivAt (e : Vec3 × ℝ → Vec3 × ℝ)
-          (Q_eq : Vec3 × ℝ →L[ℝ] Vec3 × ℝ) (e.symm z) := by
-        change HasFDerivAt Φ_map (Q_eq : Vec3 × ℝ →L[ℝ] Vec3 × ℝ) (e.symm z)
-        rw [hQ]
-        exact (hΦ_y.differentiableAt (by simp)).hasFDerivAt
-      exact (e.contDiffAt_symm hz hdy hΦ_y).contDiffWithinAt
-    let ins0 : Vec3 →L[ℝ] Vec3 × ℝ := ContinuousLinearMap.inl ℝ Vec3 ℝ
-    let O_q : Set Vec3 := O_S2 ∩ ins0 ⁻¹' e.target
-    have hOpen_Oq : IsOpen O_q := hOpen.inter (e.open_target.preimage ins0.continuous)
-    have hq₀_Oq : q₀ ∈ O_q := ⟨hq₀, hv₀_tgt⟩
-    let σ_loc : Vec3 → ℝ := fun q => (e.symm (ins0 q)).2
-    have hσ_at : ContDiffAt ℝ (⊤ : ℕ∞) σ_loc q₀ :=
-      (contDiff_snd.comp_contDiffOn
-        (he_symm_sm.comp ins0.contDiff.contDiffOn fun _ hq => hq.2)).contDiffAt
-        (hOpen_Oq.mem_nhds hq₀_Oq)
-    have hev_τ : τ_inv =ᶠ[𝓝 q₀] σ_loc := by
-      filter_upwards [hOpen_Oq.mem_nhds hq₀_Oq] with q hq
-      have hrinv : Φ_map (e.symm (q, 0)) = (q, 0) := e.right_inv hq.2
-      have h1 : (e.symm (q, 0)).1 = q := congr_arg Prod.fst hrinv
-      have h2 : (e.symm (q, 0)).2 - w (rotZ3 (-(e.symm (q, 0)).2) (e.symm (q, 0)).1) = 0 :=
-        congr_arg Prod.snd hrinv
-      rw [h1] at h2
-      exact (hτ_uniq q hq.1 (σ_loc q) h2).symm
-    exact (hσ_at.congr_of_eventuallyEq hev_τ).contDiffWithinAt
-  -- Step 3: Algebraic inverse identities
-  have hτ_eq_w : ∀ q ∈ O_S2, τ_inv q = w (rotZ3 (-τ_inv q) q) :=
-    fun q hq => sub_eq_zero.mp (hτ_root q hq)
-  have hτ_comp : ∀ p ∈ O_S2, τ_inv (rotZ3 (w p) p) = w p := by
-    intro p hp
-    have hΘp : rotZ3 (w p) p ∈ O_S2 := hrot (w p) hp
-    refine (hτ_uniq (rotZ3 (w p) p) hΘp (w p) ?_).symm
-    rw [← rotZ3_add (-w p) (w p) p, neg_add_cancel, rotZ3_zero, sub_self]
-  refine ⟨τ_inv, hτ_sm, hτ_eq_w, hτ_comp, ?_, ?_⟩
-  · intro q hq
-    rw [← hτ_eq_w q hq, ← rotZ3_add (τ_inv q) (-τ_inv q) q, add_neg_cancel, rotZ3_zero]
-  · intro p hp
-    rw [hτ_comp p hp, ← rotZ3_add (-w p) (w p) p, neg_add_cancel, rotZ3_zero]
-
-/-! ### Part 3: Calculus Hairy Ball Theorem on `unitSphere2` (`0 sorry`) -/
+/-! ### Part 3: Calculus Hairy Ball Theorem on `unitSphere2` -/
 
 /-- `(√(1 + t²))³` cannot agree with any cubic polynomial `c₀ + c₁ t + c₂ t² + c₃ t³` on `(-δ, δ)`
-for `δ > 0` (`0 sorry`). -/
+for `δ > 0`. -/
 private lemma not_sqrt_one_add_sq_cubed_eq_cubic {c₀ c₁ c₂ c₃ δ : ℝ}
     (hδ : 0 < δ)
     (hpoly : ∀ t : ℝ, |t| < δ →
@@ -1930,7 +1512,7 @@ private lemma abs_clmMat3_entry_le (A : Vec3 →L[ℝ] Vec3) (i j : Fin 3) :
     _ ≤ ‖A‖ * ‖ob j‖ := A.le_opNorm (ob j)
     _ = ‖A‖ := by rw [ob.orthonormal.1 j, mul_one]
 
-/-- **Milnor's 3D Calculus Hairy Ball Theorem on `unitSphere2` (`0 sorry`)**:
+/-- **Milnor's 3D Calculus Hairy Ball Theorem on `unitSphere2`**:
 Every `C¹` vector field `u_s : Vec3 → Vec3` on an open neighborhood `O_S2` of `unitSphere2` that
 is everywhere tangent to `unitSphere2` (`⟨q, u_s q⟩ = 0` for all `q ∈ unitSphere2`) vanishes at
 some point `q ∈ unitSphere2`. -/
@@ -2392,9 +1974,9 @@ theorem exists_zero_of_smooth_tangent_field_on_unitSphere2
     _ = 1 + I₁ / V₀ * t + I₂ / V₀ * t ^ 2 + I₃ / V₀ * t ^ 3 := by
           field_simp [hV₀_ne]
 
-/-! ### Part 4: 1D Pure-Vacuum Near-Horizon ODE Classification (`0 sorry`) -/
+/-! ### Part 4: 1D Pure-Vacuum Near-Horizon ODE Classification -/
 
-/-- Derivative of a quadratic polynomial `s ↦ a + b * s + c * s ^ 2` (`0 sorry`). -/
+/-- Derivative of a quadratic polynomial `s ↦ a + b * s + c * s ^ 2`. -/
 private lemma hasDerivAt_quad (a b c y : ℝ) :
     HasDerivAt (fun s : ℝ => a + b * s + c * s ^ 2) (b + 2 * c * y) y := by
   have hp_id : HasDerivAt (fun s : ℝ => b * s) (b * 1) y :=
@@ -2409,7 +1991,7 @@ private lemma hasDerivAt_quad (a b c y : ℝ) :
   push_cast
   ring
 
-/-- Derivative of an affine-linear polynomial `s ↦ a + b * s` (`0 sorry`). -/
+/-- Derivative of an affine-linear polynomial `s ↦ a + b * s`. -/
 private lemma hasDerivAt_lin (a b y : ℝ) :
     HasDerivAt (fun s : ℝ => a + b * s) b y := by
   have h := hasDerivAt_quad a b 0 y
@@ -2452,7 +2034,7 @@ private lemma eqOn_Icc_of_eqOn_Ioo {f g : ℝ → ℝ}
   exact ⟨⟨y', Ioo_subset_Icc_self hy'_Ioo⟩, hball hdist, hy'_Ioo⟩
 
 /-- Any scalar function on `Ioo (-1, 1)` with vanishing derivative everywhere on `Ioo (-1, 1)`
-equals its value at `0` on `Ioo (-1, 1)` (`0 sorry`). -/
+equals its value at `0` on `Ioo (-1, 1)`. -/
 private lemma eq_at_zero_of_hasDerivAt_zero_Ioo {f : ℝ → ℝ}
     (hdf : ∀ y ∈ Ioo (-1 : ℝ) 1, HasDerivAt f 0 y) :
     ∀ y ∈ Ioo (-1 : ℝ) 1, f y = f 0 := by
@@ -2469,7 +2051,7 @@ private lemma eq_at_zero_of_hasDerivAt_zero_Ioo {f : ℝ → ℝ}
   exact (convex_Ioo (-1 : ℝ) 1).is_const_of_fderivWithin_eq_zero hdiff hfderiv0 hy h0
 
 /-- Any continuous function on `Icc (-1, 1)` whose 3rd derivative vanishes on `Ioo (-1, 1)` is a
-quadratic polynomial `A₀ + A₁ y + A₂ y²` on all of `Icc (-1, 1)` (`0 sorry`). -/
+quadratic polynomial `A₀ + A₁ y + A₂ y²` on all of `Icc (-1, 1)`. -/
 private lemma eq_quadratic_on_Icc_of_third_deriv_zero {f : ℝ → ℝ}
     (hf_cont : ContinuousOn f (Icc (-1 : ℝ) 1))
     (hf_d1 : ∀ y ∈ Ioo (-1 : ℝ) 1, DifferentiableAt ℝ f y)
@@ -2522,7 +2104,7 @@ private lemma eq_quadratic_on_Icc_of_third_deriv_zero {f : ℝ → ℝ}
   exact eqOn_Icc_of_eqOn_Ioo hf_cont hQ_cont (fun y hy => hf_Ioo y hy)
 
 /-- Integrating-factor reduction (`Γ(y) = exp(-∫_0^y h_y)`) for the 1D near-horizon pure-vacuum
-ODE system: proves `Γ(y) = 1 + A₁ y + A₂ y²` on `[-1, 1]` with constant `k² = 4 A₂ - A₁²` (`0 sorry`). -/
+ODE system: proves `Γ(y) = 1 + A₁ y + A₂ y²` on `[-1, 1]` with constant `k² = 4 A₂ - A₁²`. -/
 private lemma near_horizon_integrating_factor_quadratic
     {P h_y h_φ : ℝ → ℝ}
     (hhy_cont : ContinuousOn h_y (Icc (-1 : ℝ) 1))
@@ -2712,7 +2294,7 @@ private lemma near_horizon_integrating_factor_quadratic
     rw [← hΓ_poly y (Ioo_subset_Icc_self hy)]
     exact hΓ_hφ y hy
 
-/-- **1D Pure-Vacuum Axisymmetric Degenerate Horizon ODE Uniqueness (`0 sorry`)**:
+/-- **1D Pure-Vacuum Axisymmetric Degenerate Horizon ODE Uniqueness**:
 Any smooth axisymmetric 2-sphere horizon geometry `γ_0 = R_0² (dy² / P(y) + P(y) dφ²)` with regular
 poles (`P(±1) = 0`, `P'(-1) = 2`, `P'(1) = -2`, `P > 0` on `(-1, 1)`) and corotating shift 1-form
 `(h_y(y), h_φ(y))` satisfying the 4D pure-vacuum near-horizon Ricci equations on `(-1, 1)` is
@@ -3002,7 +2584,7 @@ theorem near_horizon_axisymmetric_vacuum_ode_unique
 with `P(y) = 2(1 - y²)/(1 + y²)`, `h_y(y) = -2y/(1 + y²)`, `h_φ(y) = ±4(1 - y²)/(1 + y²)²`,
 `R_0² = 2 a₀²`, `Γ_DL(y) = a₀²(1 + y²)`, and
 `F_aff(y) = (1/2) |h|_{γ_0}² - (1/2) ∂_y ((P / (2 a₀²)) h_y)`, the boosted radial invariant
-`|h_boost|_{γ_0}² - Γ_DL(y)² * F_aff(y)` equals `+Γ_DL(y) = a₀²(1 + y²)` identically (`0 sorry`). -/
+`|h_boost|_{γ_0}² - Γ_DL(y)² * F_aff(y)` equals `+Γ_DL(y) = a₀²(1 + y²)` identically. -/
 lemma near_horizon_extremal_kerr_radial_calibration {a₀ σ y : ℝ}
     (ha₀ : a₀ ≠ 0) (hσ : σ = 1 ∨ σ = -1) :
     let P := 2 * (1 - y ^ 2) / (1 + y ^ 2)

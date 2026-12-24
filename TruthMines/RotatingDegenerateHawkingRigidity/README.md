@@ -30,69 +30,78 @@ is a central open problem in mathematical general relativity:
   - P. T. Chruściel ([`arXiv:2305.07329`](https://arxiv.org/abs/2305.07329), May 2023, §3, p. 4 fn.
     1, Proposition 3.1, and Theorem 3.2) formulated the coordinate-invariant **zero mean surface
     gravity** condition (`⟨κ⟩ = 0`) without assuming a second Killing vector field, obtaining the
-    extremal Kerrian **near-horizon limit** (via M. Dunajski and J. Lucietti,
-    [`arXiv:2306.17512`](https://arxiv.org/abs/2306.17512), Theorem 1.2) while noting that smooth
+    extremal Kerrian **near-horizon limit** (citing P. Hájíček and J. Lewandowski–T. Pawłowski,
+    refs. `[15, 25]`; see also M. Dunajski and J. Lucietti,
+    [`arXiv:2306.17512`](https://arxiv.org/abs/2306.17512), June 2023, Theorem 1.2, for the
+    independent intrinsic 4D vacuum extremal horizon classification) while noting that smooth
     spacetime extension of the rotational Killing symmetry off `H` was established only for
     `κ ≠ 0`.
   - Y. Zhou ([`arXiv:2611.11495v2`](https://arxiv.org/abs/2611.11495), Dec 2026, *Finite
     Determination of Einstein Metrics near Degenerate Killing Horizons*, §1–2, pp. 2 and 5,
-    Theorems 1.1–1.2, and Proposition 3.5) proves finite jet determination and torus-symmetry
-    extension under **two hypotheses disjoint from the 4D pure-vacuum (`Λ = 0`) Hawking rigidity
-    problem**:
+    Theorems 1.1–1.2, and Lemma 2.1) proves finite jet determination and torus-symmetry extension
+    under **two hypotheses disjoint from the 4D pure-vacuum (`Λ = 0`) Hawking rigidity problem**:
     1. Zhou assumes **at entry** that `K` already generates a **degenerate Killing horizon**
        (`ℒ_K g = 0` on a two-sided collar, `K|_H ≠ 0`, `∇_K K|_H = 0`), whereas in Hawking's
        rigidity problem for a rotating black hole only the stationary Killing field `T` (not null on
        `H`) and zero mean surface gravity `⟨κ⟩ = 0` are given at entry;
     2. Zhou imposes the **spacelike-graph condition** `F - |h + dψ|²_γ > 0` on `S` (eq. (2.3),
-       `A > 0` in Lemma 2.1), which strictly forces **`Λ > 0`** (p. 5: *"Thus `Λ > 0`. In particular
-       our setting is disjoint from the asymptotically flat static problem... selects the
-       cosmological branch in the extremal Kerr–de Sitter family"*) so that `t = -log|r| + ψ` is a
-       **timelike** function (`g⁻¹(dt, dt) < 0`, eq. (2.4)) admitting hyperbolic backward energy
-       estimates (Proposition 3.5). By contrast, in **4D pure vacuum (`Λ = 0`)** (and on black hole
-       event horizons), Dunajski–Lucietti normalization gives `A < 0`, i.e.
+       `A > 0` in Lemma 2.1), which selects the cosmological branch in the extremal Kerr–de Sitter
+       family (p. 2) and strictly forces **`Λ > 0`** (p. 5: *"Thus `Λ > 0`. In particular our
+       setting is disjoint from the asymptotically flat static problem"*) so that
+       `t = -log|r| + ψ` is a **timelike** function (`g⁻¹(dt, dt) < 0`, eq. (2.4)) admitting
+       hyperbolic backward energy estimates. By contrast, in **4D pure vacuum (`Λ = 0`)** (and on
+       black hole event horizons), Dunajski–Lucietti normalization gives `A < 0`, i.e.
        `Γ_DL g⁻¹(dr, dr) = +r² + O(|r|³) > 0` (`dr` is **spacelike** on both sides of `H`), so
        hyperbolic energy estimates in `-log|r|` fail and our singular radial Carleman weight
-       `ψ(t) = t - e^{t/2}` with rotational `τ^{13/5}` gain plus `S¹`-average curvature cancellation
-       `Π(ℒ_Z Riem) = 0` is required.
+       `ψ(t) = t - e^{t/2}` with rotational `τ^{13/5}` gain plus boosted regular-frame `S¹`-average
+       curvature cancellation is required.
   - Y. Huang, J. Li, J. Li, and X.-P. Zhu ([`arXiv:2611.16853v1`](https://arxiv.org/abs/2611.16853),
     Nov 2026, §1.3, p. 5) and A. F. Radu ([`arXiv:2609.23872v3`](https://arxiv.org/abs/2609.23872),
     [`arXiv:2610.09729v1`](https://arxiv.org/abs/2610.09729), Oct 2026) treat connected
     non-degenerate (`κ > 0`) bifurcate black holes and leave smooth (`C^∞`) degenerate (`κ = 0`)
     rotating black holes without analyticity open.
 
-## Local `4`-Manifold Generality on `Ω ⊆ ℝ⁴`
+## Scope of `fH_stationary` and Local `4`-Manifold Embedding on `Ω ⊆ ℝ⁴`
 
-Under `RotatingMeanDegenerateHorizonData4`, a single connected smooth stationary horizon component
-`H` sliced by a compact `2`-sphere cross-section `Σ₀ = ι '' unitSphere2 ⊆ H` along the complete
-`T`-flow `ΦT` is diffeomorphic to `ℝ × S²`, and any smooth two-sided tubular collar neighborhood of
-`H` in an arbitrary smooth `4`-manifold is diffeomorphic to `ℝ × S² × (-ε, ε)`. Because
-`S² × (-ε, ε)` embeds smoothly as an open spherical shell `{x ∈ ℝ³ | 2 - ε < ‖x‖ < 2 + ε} ⊂ ℝ³ \ {0}`,
-the entire `T`-invariant tubular collar `ℝ × S² × (-ε, ε)` embeds smoothly as an open subset
-`Ω ⊆ ℝ × ℝ³ = ℝ⁴` (`Vec4`). Formulating the local Hawking collar rigidity theorem on an open subset
-`Ω ⊆ ℝ⁴` therefore captures the full local differential-geometric generality of a connected `S²`
-horizon component in any smooth `4`-dimensional Lorentzian manifold without coordinate singularities
-at the poles of `S²`.
+In `RotatingMeanDegenerateHorizonData4`, the horizon `H = {x ∈ Ω | f_H x = 0}` is cut out by a
+smooth **`ΦT`-invariant defining function** `f_H` on `Ω` (`fH_stationary : ∀ s, ∀ x ∈ Ω,
+f_H (ΦT s x) = f_H x`). Preservation of the zero set `ΦT_s(H) = H` alone need not extend to an
+invariant defining function on a general `ΦT`-invariant collar if `ΦT` has recurrent orbits off `H`.
+However, in every stationary black hole horizon collar admitting a `T`-transverse partial Cauchy
+slice `Σ` (including every `I^+`-regular asymptotically flat stationary black hole exterior,
+Chruściel–Costa *Astérisque* **321** (2008), Theorem 4.5; Huang–Li–Li–Zhu `arXiv:2611.16853v1`,
+Definition 1.1; Hollands–Ishibashi `arXiv:0809.2659`, §2; and our global Kerr–Schild witness
+`kerrSchildHorizonDefFn4`), flowing a transverse spatial shell `Σ ∩ Ω ≅ S² × (-ε, ε)` along the
+complete `T`-flow `ΦT` yields a product collar `Ω ≅ ℝ × S² × (-ε, ε)` on which pulling back a
+smooth spatial defining function of `H ∩ Σ` in `Σ` along the `ΦT`-projection automatically supplies
+a smooth `ΦT`-invariant defining function `f_H ∘ ΦT_s = f_H`. Because `S² × (-ε, ε)` embeds
+smoothly as an open spherical shell `{x ∈ ℝ³ | 2 - ε < ‖x‖ < 2 + ε} ⊂ ℝ³ \ {0}`, any such collar
+`ℝ × S² × (-ε, ε)` embeds smoothly as an open subset `Ω ⊆ ℝ × ℝ³ = ℝ⁴` (`Vec4`) without coordinate
+singularities at the poles of `S²`.
 
 ## Main Theorem and Calibration (`Main.lean`)
 
 1. **`smooth_hawking_rigidity_rotating_mean_degenerate_horizon`**:
    For any smooth (`C^∞`) 4D pure-vacuum (`Ric(g) = 0`) spacetime `(Ω, g)` admitting a complete
-   stationary Killing flow `(T, ΦT)` and a smooth `T`-invariant regular non-expanding null horizon
-   `H ⊆ Ω` globally sliced by a compact spacelike `S²` cross-section `Σ₀ = ι '' unitSphere2 ⊆ H`
-   with nonzero induced rotation (`T` not everywhere tangent to the null generators of `H`) and zero
-   mean surface gravity (`∫_{Σ₀} α dμ_γ = 0`), there exist a `T`-invariant open collar `U ⊆ Ω`
-   containing `H`, a smooth effective `2π`-periodic `S¹` Killing flow `(Z, ΦZ)` on `U` commuting
-   with `(T, ΦT)`, and a nonzero constant `Ω_rot ≠ 0` such that `K = T - Ω_rot • Z` makes `H` a
-   degenerate (`κ = 0`) Killing horizon with affinely geodesic null generators (`∇_K K|_H = 0`).
+   stationary Killing flow `(T, ΦT)` and a smooth regular non-expanding null horizon
+   `H = {x ∈ Ω | f_H x = 0}` cut out by a smooth `ΦT`-invariant defining function `f_H` on `Ω`
+   (`f_H ∘ ΦT_s = f_H`) and globally sliced by a compact spacelike `S²` cross-section
+   `Σ₀ = ι '' unitSphere2 ⊆ H` with nonzero induced rotation (`T` not everywhere tangent to the null
+   generators of `H`) and zero mean surface gravity (`∫_{Σ₀} α dμ_γ = 0`), there exist a
+   `T`-invariant open collar `U ⊆ Ω` containing `H`, a smooth effective `2π`-periodic `S¹` Killing
+   flow `(Z, ΦZ)` on `U` commuting with `(T, ΦT)`, and a nonzero constant `Ω_rot ≠ 0` such that
+   `K = T - Ω_rot • Z` makes `H` a degenerate (`κ = 0`) Killing horizon with affinely geodesic null
+   generators (`∇_K K|_H = 0`).
 2. **`kerrSchildExtremalKerr_rotating_mean_degenerate_witness`** and
    **`kerrSchildExtremalKerr_hawking_rigidity_conclusion_witness`**:
-   Complete entry **and** exit non-vacuity and model-fidelity calibration on the global pole-free 4D
-   Kerr–Schild extremal Kerr spacetime (`M = a > 0`) on `{x ∈ ℝ⁴ | a / 2 < r_KS(x)}`, including the
-   exact 4D vacuum Einstein equation `Ric(g_KS) = 0`, vanishing null second fundamental form
+   Complete entry **and** explicit non-existential exit calibration on the global pole-free 4D
+   Kerr–Schild extremal Kerr spacetime (`M = a > 0`) on `U = kerrSchildDomain4 a = {x ∈ ℝ⁴ |
+   a / 2 < r_KS(x)}`, including the exact 4D vacuum Einstein equation `Ric(g_KS) = 0`,
+   `ΦT`-invariance of `kerrSchildHorizonDefFn4`, vanishing null second fundamental form
    `B_{AB} = 0`, `(r_KS - a)²` Killing-norm factorization (`∇_K K|_H = 0`), pole-free zero surface
-   gravity `α ≡ 0` across all of `unitSphere2` (including both poles),
-   `IsEffectivePeriodicKillingFlow4`, and `IsDegenerateKillingHorizon4` for
-   `T - (-1 / (2 * a)) • Z`.
+   gravity `α ≡ 0` across all of `unitSphere2` (including both poles), and the explicit exit tuple
+   `(Z, ΦZ, Ω_rot) = (kerrSchildAxialVec4, kerrSchildAxialFlow4, -1 / (2 * a))` satisfying
+   `IsEffectivePeriodicKillingFlow4` and `IsDegenerateKillingHorizon4`.
 
 ## Proof Architecture and Module Layout
 
@@ -103,46 +112,55 @@ at the poles of `S²`.
   `RotatingMeanDegenerateHorizonData4`, and exact Kerr–Schild extremal Kerr definitions.
 - `SectionCalibration.lean` — Pole-free positivity of `det(sectionGramMat3)` across all of
   `unitSphere2` (including both poles), `g`-orthogonality and non-vanishing of
-  `sectionGeneratorVec4`, global continuity of `sphereChart2`, and equivalence with the `(y, φ)`
-  spherical-chart area determinant and generator on `(-1, 1) × ℝ`.
-- `GaussianNullJets.lean` — Step 1 foundation: Raychaudhuri zero-shear upgrade, stationary-to-intrinsic
-  horizon shift decomposition, zero orbit-mean surface gravity, Hollands–Ishibashi periodic
-  reslicing ODE, `4 × 4` boosted Gaussian null matrix inverse and pure-vacuum (`Λ = 0`)
-  Dunajski–Lucietti spacelike `dr_fn` identity, all-order axial jet vanishing induction, and
-  two-sided all-order Taylor flatness along calibrated transverse null geodesics.
-- `SingularRadialCarleman.lean` — Steps 2–3: singular radial Carleman weight `ψ(t) = t - e^{t/2}`,
-  quantitative monotonicity gap `ψ(t₁) - ψ(t₂) ≥ (t₁ - t₂) / 2`, 5-term AM-GM rotational gain
-  `τ^{13/5}`, Wirtinger `S¹`-zero-mean Poincaré inequality, pole-free `S²` `C²` belt-exhaustion
-  singular wave Carleman inequality across both poles, and weighted radial transport ODE Carleman
-  inequality.
-- `KillingWaveTransport.lean` — Step 4 core PDE & curvature tensor algebra: 4D Yano–Palatini
-  identities, second Bianchi identity, pure-vacuum Penrose–Eddington curvature wave equation
+  `sectionGeneratorVec4`, global continuity of `sphereChart2`, plus the deliberate
+  definition-calibration theorems (`sectionMetricDet2_eq_sectionGramMat3_det`,
+  `slicingGeneratorChart4_eq_sectionGeneratorVec4`) equating the pole-free definitions with the
+  classical `(y, φ)` spherical chart on `(-1, 1) × ℝ`.
+- `GaussianNullJets.lean` — Algebraic and horizon-kinematic helpers consumed by Steps 1 and 4:
+  closed-form `4 × 4` boosted Gaussian null matrix inverse (`boostedGncMat4_inv_eq`), smoothness of
+  iterated directional Lie derivatives, periodic constant-rate vanishing, `g`-orthogonality of `T`
+  to `∇f_H`, collinearity of `sectionGeneratorVec4` with `lorentzGrad4 g f_H`, and existence of a
+  nonzero shift point on rotating horizons (`exists_nonzero_sectionShiftVec4_of_rotating`).
+- `SingularRadialCarleman.lean` — Steps 2–3 analytic Carleman core: singular radial Carleman weight
+  `ψ(t) = t - e^{t/2}`, quantitative monotonicity gap `ψ(t₁) - ψ(t₂) ≥ (t₁ - t₂) / 2`, 5-term AM-GM
+  rotational gain `τ^{13/5}`, Wirtinger `S¹`-zero-mean Poincaré inequality, and the 4D
+  variable-coefficient sphere-phase singular wave Carleman inequality
+  (`weighted_two_sided_varcoeff_sphere_phase_carleman_4d`) across both poles `y = ±1` of `S²`.
+- `KillingWaveTransport.lean` — Step 4 PDE & curvature tensor algebra: 4D Yano–Palatini identities,
+  second Bianchi identity, pure-vacuum Penrose–Eddington curvature wave equation
   `□_g Riem = Riem * Riem`, Ionescu–Klainerman modified curvature deformation-curl Palatini
-  cancellation, derivative-loss-free wave–transport system for `(B_IK, ∇B_IK, Ḃ_IK, ∇Ḃ_IK, P_IK, ∇P_IK, W_IK)`,
-  `S¹`-orbit curvature-deformation cancellation, coupled 4D variable-coefficient sphere-phase
-  singular wave–transport unique continuation (`coupled_varcoeff_sphere_phase_wave_transport_unique_continuation_4d`),
-  and subcollar Killing-to-degenerate-horizon assembly (`periodicFlow_and_degenerateHorizon_of_subcollar_killing`).
+  cancellation, derivative-loss-free wave–transport system for
+  `(B_IK, ∇B_IK, Ḃ_IK, ∇Ḃ_IK, P_IK, ∇P_IK, W_IK)`, 4D radial transport ODE Carleman inequality
+  (`weighted_radial_ode_carleman_4d`), coupled 4D variable-coefficient sphere-phase singular
+  wave–transport unique continuation
+  (`coupled_varcoeff_sphere_phase_wave_transport_unique_continuation_4d`), and subcollar
+  Killing-to-degenerate-horizon assembly (`periodicFlow_and_degenerateHorizon_of_subcollar_killing`).
 - `BoostedCollarBase.lean`, `BoostedCollarFrame.lean`, `BoostedCollarMetric.lean`,
   `BoostedCollarQuotients.lean`, `BoostedCollarWaveCoeffs.lean`, `BoostedCollarGeometry.lean`,
   `BoostedCollarClosure.lean`, `BoostedCollarTransport.lean`, `BoostedCollarWaveClosure.lean` —
-  Step 4 boosted regular-frame collar lift and unique-continuation closure: `StationaryGaussianNullCollar4`,
-  unit-determinant Lorentz boost frame `boostFrameMat4` with `SO(2)` equivariance, Hadamard radial
-  and polar quotients across `r = 0` and `q = (0, 0, ±1)`, regular contravariant `S¹`-averaged
-  metric and meridian adapter factorization, `480`-component radial transport hierarchy `L²` bounds,
-  `256`-component modified Weyl wave `L²` bounds, and subcollar Killing closure
-  (`collar_killing_extension_of_stationary_gnc_collar`).
+  Step 4 boosted regular-frame collar lift and unique-continuation closure:
+  `StationaryGaussianNullCollar4`, unit-determinant Lorentz boost frame `boostFrameMat4` with
+  `SO(2)` equivariance, Hadamard radial and polar quotients across `r = 0` and `q = (0, 0, ±1)`,
+  regular contravariant `S¹`-averaged metric and meridian adapter factorization, boosted-frame
+  `S¹`-average Weyl cancellation (`phaseFrame_weyl_circleAvg_eq_and_l2_bound`), `480`-component
+  radial transport hierarchy `L²` bounds, `256`-component modified Weyl wave `L²` bounds, and
+  subcollar Killing closure (`collar_killing_extension_of_stationary_gnc_collar`).
 - `HorizonFoundation.lean`, `HorizonSectionIsometry.lean`, `HorizonMeridianAxisymmetry.lean`,
   `HorizonIntrinsicAxisymmetry.lean`, `HorizonNhekCalibration.lean`, `HorizonSphereDiffeo.lean`,
   `HorizonModelShell.lean`, `HorizonModelCollar.lean`, `HorizonCollarConstruction.lean` —
-  Step 1 physical Gaussian null collar construction: Banach-IFT `C^∞` parametric ODE flows,
-  pure-vacuum horizon Raychaudhuri zero-shear and intrinsic `2π`-periodic `S¹` section isometry
-  flow, pole-to-pole meridian geodesic shooting, intrinsic Hollands–Ishibashi `α̃ ≡ 0` cross-section
-  reslicing, near-horizon extremal Kerr (NHEK) ODE calibration and global pole-free `C^∞` `S²`
-  diffeomorphism, `4D` model spherical shell collar pullback Killing symmetry, `4 × 4`
-  Papapetrou–Rainich–Maxwell projector transition bound, global collar injectivity, smooth inverse
-  diffeomorphism, and pushforward construction (`exists_stationary_gnc_collar`).
+  Step 1 geometric Gaussian null collar construction: Banach-IFT `C^∞` parametric ODE flows,
+  pure-vacuum horizon Raychaudhuri zero-shear (`horizon_second_fundamental_form_zero`) and intrinsic
+  `2π`-periodic `S¹` section isometry flow, pole-to-pole meridian geodesic shooting, zero orbit-mean
+  surface gravity (`orbit_integral_sectionSurfaceGravity3_eq_zero`) and intrinsic Hollands–Ishibashi
+  `α̃ ≡ 0` cross-section reslicing (`exists_hollands_ishibashi_resliced_section`), near-horizon
+  extremal Kerr (NHEK) ODE calibration, all-order transverse axial jet vanishing
+  (`affineGnc_all_order_axial_jets`), global pole-free `C^∞` `S²` diffeomorphism, `4D` model
+  spherical shell collar pullback Killing symmetry, `4 × 4` Papapetrou–Rainich–Maxwell projector
+  transition bound, global collar injectivity, smooth inverse diffeomorphism, and pushforward
+  construction (`exists_stationary_gnc_collar`).
 - `ExtremalKerrWitness.lean` — Global pole-free 4D Kerr–Schild extremal Kerr witness (`M = a > 0`):
   closed-form inverse, `det = -1`, Lorentzian signature, Xanthopoulos–Newman–Janis proof of
-  `Ric(g_KS) = 0`, all 23 fields of `RotatingMeanDegenerateHorizonData4`, and full exit conclusion.
+  `Ric(g_KS) = 0`, all 23 fields of `RotatingMeanDegenerateHorizonData4`, and full exit conclusion
+  (`kerrSchildExtremalKerr_hawking_rigidity_conclusion`).
 - `Main.lean` — Public headline theorem (`smooth_hawking_rigidity_rotating_mean_degenerate_horizon`)
-  and complete entry + exit Kerr–Schild extremal Kerr calibration witnesses.
+  and complete entry + explicit exit Kerr–Schild extremal Kerr calibration theorems.

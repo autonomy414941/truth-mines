@@ -2108,8 +2108,6 @@ theorem covDeriv14_pullbackSym2_4_eq
   unfold covDeriv13_4
   ring
 
-
-
 /-! ### Part 3: Iterated Metric Lie Derivatives, Flow Pullback Derivatives, and Horizon Jet Flatness -/
 
 /-- Iterated metric Lie derivative `(ℒ_Z)^m g` on `ℝ⁴`:
@@ -2142,26 +2140,6 @@ lemma contDiffOn_iterLieMetric4 {U : Set Vec4} (hOpen : IsOpen U)
     ∀ (m : ℕ) (μ ν : Fin 4), ContDiffOn ℝ (⊤ : ℕ∞) (fun x => iterLieMetric4 m Z g x μ ν) U
   | 0, μ, ν => hg μ ν
   | m + 1, μ, ν => contDiffOn_lieDerivMetric4 hOpen hZ (contDiffOn_iterLieMetric4 hOpen hZ hg m) μ ν
-
-/-- Iterated partial derivatives `iterPderiv4 α f` preserve all-order transverse `L₀`-jet vanishing
-along `H = {z ∈ U | r_aff z = 0}`. -/
-lemma all_transverse_jets_iterPderiv4_eq_zero
-    {U H : Set Vec4} (hOpen : IsOpen U)
-    {L₀ : VecField4} {r_aff : Vec4 → ℝ}
-    (hH_ra : H = {z ∈ U | r_aff z = 0})
-    (hL₀_sm : ContDiffOn ℝ (⊤ : ℕ∞) L₀ U)
-    (hra_sm : ContDiffOn ℝ (⊤ : ℕ∞) r_aff U)
-    (hL₀_cal : ∀ x ∈ H, ∑ μ : Fin 4, L₀ x μ * pderiv4 μ r_aff x = 1)
-    {f : Vec4 → ℝ} (hf_sm : ContDiffOn ℝ (⊤ : ℕ∞) f U)
-    (hjets : ∀ j : ℕ, ∀ x ∈ H, iterLieScalar4 j L₀ f x = 0) :
-    ∀ (α : List (Fin 4)) (m : ℕ), ∀ x ∈ H, iterLieScalar4 m L₀ (iterPderiv4 α f) x = 0
-  | [], m, x, hx => hjets m x hx
-  | μ :: β, m, x, hx =>
-      all_transverse_jets_pderiv4_eq_zero hOpen hH_ra hL₀_sm hra_sm hL₀_cal
-        (contDiffOn_iterPderiv4 hOpen hf_sm β)
-        (fun j y hy => all_transverse_jets_iterPderiv4_eq_zero hOpen hH_ra hL₀_sm hra_sm hL₀_cal
-          hf_sm hjets β j y hy)
-        m μ x hx
 
 /-- Vanishing of all transverse `L₀`-jets of `ℒ_Z g` along `H` propagates to all higher metric Lie
 derivatives `(ℒ_Z)^(m+1) g` (`∀ m : ℕ`) along `H`. -/
@@ -2848,7 +2826,6 @@ theorem compact_iterPderiv4_le_pow6_of_param_flat7
           _ = M * ((m + 1 : ℕ) : ℝ) * |t| ^ m := by ring
   simpa [Nat.sub_self, iterPderivParamR, Fβ] using hdown 6 le_rfl r hr
 
-
 /-! ### Part 4A: 6-Hemisphere Graph Atlas on `unitSphere2` and Chart Adapter Matrix `D_chart` -/
 
 /-- Sign `±1` encoding positive/negative hemisphere (`true ↦ 1`, `false ↦ -1`). -/
@@ -3278,7 +3255,6 @@ lemma exists_uniform_sphereGraphAdapterMat4_bounds {a₀ : ℝ} (ha₀ : 0 < a�
   dsimp only [C_ad]
   exact ⟨by linarith, by linarith⟩
 
-
 /-! ### Part 4B: Phase-Rotated Boosted Frame, Stationary Flow Pushforward, Horizon Second-Order Nullness, and Boosted Dilation Jacobian -/
 
 /-- Phase-rotated pole-free boosted frame
@@ -3292,10 +3268,6 @@ def collarPhaseFrameMat4 (T Z L₀ : VecField4) (Ω_rot : ℝ) (Ψ₀ : ℝ → 
 def collarPhaseFrameInvMat4 (T Z L₀ : VecField4) (Ω_rot : ℝ) (Ψ₀ : ℝ → Vec3 → Vec4)
     (r : ℝ) (q : Vec3) (ψ : ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
   rotZMat4 (-ψ) * boostFrameInvMat4 T Z L₀ Ω_rot Ψ₀ r (rotZ3 ψ q)
-
-lemma abs_rotZMat4_le_one (θ : ℝ) (a b : Fin 4) : |rotZMat4 θ a b| ≤ 1 := by
-  fin_cases a <;> fin_cases b <;>
-    dsimp only [rotZMat4] <;> simp [Real.abs_cos_le_one, Real.abs_sin_le_one]
 
 lemma collarPhaseFrameMat4_mul_inv
     {T Z L₀ : VecField4} {Ω_rot : ℝ} {Ψ₀ : ℝ → Vec3 → Vec4} {r : ℝ} {q : Vec3} (ψ : ℝ)
@@ -3875,8 +3847,6 @@ lemma horizon_collarHorizonGen4_norm_and_deriv_zero
     rwa [hval] at hc
   exact hdF_r.unique hdF_0
 
-
-
 lemma boostScaleMat4_det_eq_one {r : ℝ} (hr : r ≠ 0) {q : Vec3} (hq : q ∈ unitSphere2) :
     (boostScaleMat4 r q).det = 1 := by
   have hq_sum : (q 0) ^ 2 + (q 1) ^ 2 + (q 2) ^ 2 = 1 := unitSphere2_sq_sum hq
@@ -3984,7 +3954,7 @@ private lemma fderiv_apply_eq_jacobianMat4_mulVec {F : Vec4 → Vec4} {x : Vec4}
   rw [hfn, fderiv_comp x proj.differentiableAt hFd, proj.fderiv, ContinuousLinearMap.comp_apply,
       mul_comm]
 
-/-- **6-Hemisphere Boosted Collar Dilation Map `Ξ_{k, σ_s, ψ, r_*}` (`0 sorry`)**:
+/-- **6-Hemisphere Boosted Collar Dilation Map `Ξ_{k, σ_s, ψ, r_*}`**:
 Maps `z ∈ dilationBox4` to `ΦT (r_*⁻¹ z₀) (ΦZ (ψ - Ω_rot r_*⁻¹ z₀) (Ψ₀ (r_* z₁) (κ_{k, σ_s}(z₂, z₃))))`. -/
 def collarBoostDilation4 (ΦT ΦZ : ℝ → Vec4 → Vec4) (Ψ₀ : ℝ → Vec3 → Vec4)
     (Ω_rot : ℝ) (k : Fin 3) (σ_s : Bool) (ψ r_star : ℝ) (z : Vec4) : Vec4 :=
@@ -4061,7 +4031,7 @@ lemma contDiffOn_collarBoostDilation4
   exact hΦT_sm.comp (hs_sm.prodMk hp1_sm) fun z hz =>
     ⟨trivial, hΦZ_U _ (hΨ₀_U _ (hΨ_maps hz).1 _ (hΨ_maps hz).2)⟩
 
-/-- **Exact Boosted-Dilation Jacobian Factorization & Basepoint Frame Identity (`0 sorry`)**:
+/-- **Exact Boosted-Dilation Jacobian Factorization & Basepoint Frame Identity**:
 On `dilationBox4`, `jacobianMat4 Ξ z = J(ΦT s) p₁ * J(ΦZ θ) p₀ * boostFrameMat4 r q * D_chart z`,
 at any `z_base ∈ dilationBaseSlice4` (`z₀ = 0, z₁ = 1`) `jacobianMat4 Ξ z_base = collarPhaseFrameMat4 r_* q ψ * D_chart z_base`,
 and `pullbackVec4 Ξ (r_* • L₀) z = mkVec4 0 (a₀²(1 + q₂²))⁻¹ 0 0` globally on `dilationBox4`. -/
@@ -4645,7 +4615,6 @@ theorem jacobianMat4_and_pullbackVec4_collarBoostDilation4_eq
       _ = Γ₀⁻¹ * (1 : Matrix (Fin 4) (Fin 4) ℝ) e 1 := by rw [hJinvJ]
       _ = (mkVec4 0 Γ₀⁻¹ 0 0) e := by
             fin_cases e <;> simp [mkVec4, Matrix.one_apply]
-
 
 /-- Open `ψ`-augmented parameter box `(-1, 2π + 1) × (1/2, 3/2) × D_{7/8}` (putting `ψ₀ ∈ [0, 2π]` in slot `0`). -/
 def paramAngleBox4 : Set Vec4 :=
@@ -6190,7 +6159,7 @@ lemma exists_collarBoostDilation4_metric_deriv_bound
     have hm_mul := mul_le_mul_of_nonneg_left hle_sum (show 0 ≤ (1 + |Ω_rot|) ^ 4 by positivity)
     dsimp only [B_g]; linarith
 
-/-- **Uniform Boosted-Dilation Chart Curvature, Connection & Null-Generator Bounds (`0 sorry`)**:
+/-- **Uniform Boosted-Dilation Chart Curvature, Connection & Null-Generator Bounds**:
 On a sub-radius `0 < r_geom ≤ min (1/2) (r_reg / 27)`, for all `r_star ∈ [-r_geom, r_geom] \ {0}`,
 all `ψ ∈ ℝ`, all 6 hemisphere charts `(k, σ_s)`, and all `z_base ∈ dilationBaseSlice4`,
 `g_pb = pullbackSym2_4 Ξ g` and `L_pb = pullbackVec4 Ξ (r_star • L₀)` satisfy uniform `O(1)` bounds
@@ -6725,7 +6694,7 @@ private lemma sum_change_6 (T : Fin 4 → Fin 4 → Fin 4 → Fin 4 → Fin 4 �
     rw [Finset.mul_sum]; conv_rhs => rw [Finset.mul_sum]
     refine Finset.sum_congr rfl fun α6 _ => by ring
 
-/-- **Global Pole-Free Phase-Rotated Boosted Frame Curvature & Null-Generator Bounds (`0 sorry`)**:
+/-- **Global Pole-Free Phase-Rotated Boosted Frame Curvature & Null-Generator Bounds**:
 For every `r_star ∈ [-r_geom, r_geom] \ {0}`, every `q ∈ unitSphere2`, and every `ψ ∈ ℝ`,
 the pole-free phase-rotated boosted frame `E = collarPhaseFrameMat4 T Z L₀ Ω_rot Ψ₀ r_star q ψ`
 and coframe `E_inv = collarPhaseFrameInvMat4 T Z L₀ Ω_rot Ψ₀ r_star q ψ` at `x = ΦZ ψ (Ψ₀ r_star q)`
