@@ -22,8 +22,6 @@ convective form `b_div(u, v, w)` on `𝕋³`.
 Main results:
 * `isDivFree_iff_lerayProjCLM_eq_self` and `isDivFree_iff_divCLM_eq_zero`: characterizations of
   spectral incompressibility.
-* `inner_eq_re_of_isRealVec`: Hermitian inner products of real-valued periodic vector fields are
-  real.
 * `lerayConvCLM`: bounded bilinear convective operator `H⁰(𝕋³)³ →L[ℂ] H⁰(𝕋³)³ →L[ℂ] H^{-r}(𝕋³)³`
   for `5 < 2 * r`, preserving reality symmetry (`isRealVec_lerayConvCLM`).
 * `convectiveCoeff_eq_divConvectiveCoeff`: equivalence of convective `(u · ∇) v` and divergence
@@ -228,30 +226,6 @@ theorem isDivFree_iff_divCLM_eq_zero {s : ℝ} (u : PeriodicSobolevVec 3 (s + 1)
     IsDivFree u ↔ divCLM 3 s u = 0 := by
   rw [isDivFree_iff_lerayProjCLM_eq_self, lerayProjCLM_eq_self_iff_divCLM_eq_zero]
 
-/-- For real-valued periodic vector fields `u, v ∈ H^s(𝕋³)³`, their Hermitian inner product is
-real-valued. -/
-theorem inner_eq_re_of_isRealVec {s : ℝ} {u v : PeriodicSobolevVec 3 s}
-    (hu : IsRealVec u) (hv : IsRealVec v) :
-    ⟪u, v⟫_ℂ = ((⟪u, v⟫_ℂ).re : ℂ) := by
-  have hconj : conj ⟪u, v⟫_ℂ = ⟪u, v⟫_ℂ := by
-    rw [PiLp.inner_apply, map_sum]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [PeriodicSobolev.inner_eq_tsum (u i) (v i)]
-    have hhas := (PeriodicSobolev.hasSum_inner_eq (u i) (v i)).map
-      Complex.conjCLE.toAddMonoidHom Complex.conjCLE.continuous
-    have hts : conj (∑' k : Fin 3 → ℤ,
-          (((1 + ‖torusFreq k‖ ^ 2) ^ s : ℝ) : ℂ) * conj ((u i).coeff k) * (v i).coeff k) =
-        ∑' k : Fin 3 → ℤ,
-          conj ((((1 + ‖torusFreq k‖ ^ 2) ^ s : ℝ) : ℂ) * conj ((u i).coeff k) * (v i).coeff k) := by
-      rw [(PeriodicSobolev.hasSum_inner_eq (u i) (v i)).tsum_eq]
-      exact hhas.tsum_eq.symm
-    rw [hts]
-    conv_rhs => rw [← (Equiv.neg (Fin 3 → ℤ)).tsum_eq]
-    refine tsum_congr fun k => ?_
-    simp only [Equiv.neg_apply, map_mul, Complex.conj_ofReal, starRingEnd_self_apply,
-      torusFreq_neg, norm_neg, hu i k, hv i k]
-  exact (Complex.conj_eq_iff_re.mp hconj).symm
-
 /-! ## `H¹` Gradient Seminorm and Lifting -/
 
 /-- Squared `L²` gradient seminorm `‖∇ u‖_{L²}² = ∑' k, ‖2π k‖² ∑_i |û_i(k)|²`. -/
@@ -310,7 +284,7 @@ theorem norm_sq_h1_eq (v : PeriodicSobolevVec 3 1) :
       apply PeriodicSobolev.ext_coeff; intro k; simp
     rw [h0]
 
-/-- Every `u ∈ L²(𝕋³)³` with finite gradient seminorm lifts uniquely to `H¹(𝕋³)³`. -/
+/-- Every `u ∈ L²(𝕋³)³` with finite gradient seminorm lifts to `H¹(𝕋³)³`. -/
 def h1Lift (u : PeriodicSobolevVec 3 0) (hu : HasFiniteGradNorm u) : PeriodicSobolevVec 3 1 :=
   WithLp.toLp 2 fun i : Fin 3 =>
     PeriodicSobolev.ofCoeff 1 (u i).coeff <| by

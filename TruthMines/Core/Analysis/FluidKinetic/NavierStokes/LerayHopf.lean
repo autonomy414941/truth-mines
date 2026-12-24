@@ -1132,20 +1132,20 @@ private theorem exists_ae_subseq_of_tendsto_L2 {M : ℝ}
   rw [hunion, ae_restrict_iUnion_iff]
   exact hIcc
 
+private theorem continuous_coeff_vec (i : Fin 3) (k : Fin 3 → ℤ) :
+    Continuous fun v : PeriodicSobolevVec 3 0 => (v i).coeff k := by
+  have heq' : (fun v : PeriodicSobolevVec 3 0 => (v i).coeff k) =
+      fun v => conj ⟪v, modeVec 0 i k⟫_ℂ := funext fun v => by
+    rw [inner_modeVec_right, Real.rpow_zero, Complex.ofReal_one, one_mul, Complex.conj_conj]
+  rw [heq']
+  exact Complex.conjCLE.continuous.comp (continuous_id.inner continuous_const)
+
 private theorem continuousOn_gM_of_continuousOn {s : Set ℝ} {M : ℕ}
     {f : ℝ → PeriodicSobolevVec 3 0} (hf : ContinuousOn f s) :
     ContinuousOn (fun τ => gM M (f τ)) s :=
   continuousOn_finsetSum _ fun k _ =>
     continuousOn_const.mul <| continuousOn_finsetSum _ fun i _ =>
-      (continuous_norm.comp_continuousOn (by
-        have hc : Continuous fun v : PeriodicSobolevVec 3 0 => (v i).coeff k := by
-          have heq' : (fun v : PeriodicSobolevVec 3 0 => (v i).coeff k) =
-              fun v => conj ⟪v, modeVec 0 i k⟫_ℂ := funext fun v => by
-            rw [inner_modeVec_right, Real.rpow_zero, Complex.ofReal_one, one_mul,
-              Complex.conj_conj]
-          rw [heq']
-          exact Complex.conjCLE.continuous.comp (continuous_id.inner continuous_const)
-        exact hc.comp_continuousOn hf)).pow 2
+      (continuous_norm.comp_continuousOn ((continuous_coeff_vec i k).comp_continuousOn hf)).pow 2
 
 private theorem tendsto_pM_norm_sq (v : PeriodicSobolevVec 3 0) :
     Tendsto (fun M : ℕ => pM M v) atTop (nhds (‖v‖ ^ 2)) := by
@@ -1308,17 +1308,7 @@ theorem exists_lerayHopf_weak_solution_with_approximation {ν : ℝ} (hν : 0 < 
         dsimp only [uN]
         rw [← hproj, coeff_galerkinProj]; simp [hk]
       simp [hz]
-    refine ContinuousOn.congr ?_ heq
-    exact continuousOn_finsetSum _ fun k _ =>
-      continuousOn_const.mul <| continuousOn_finsetSum _ fun i _ =>
-        (continuous_norm.comp_continuousOn (by
-          have hc : Continuous fun v : PeriodicSobolevVec 3 0 => (v i).coeff k := by
-            have heq' : (fun v : PeriodicSobolevVec 3 0 => (v i).coeff k) =
-                fun v => conj ⟪v, modeVec 0 i k⟫_ℂ := funext fun v => by
-              rw [inner_modeVec_right, Real.rpow_zero, Complex.ofReal_one, one_mul, Complex.conj_conj]
-            rw [heq']
-            exact Complex.conjCLE.continuous.comp (continuous_id.inner continuous_const)
-          exact hc.comp_continuousOn (huN_cont N))).pow 2
+    exact (continuousOn_gM_of_continuousOn (huN_cont N)).congr heq
   -- Enumerate nonnegative rationals and extract a diagonal subsequence converging in H⁻³.
   have hQ_ne : Nonempty {r : ℚ // 0 ≤ r} := ⟨⟨0, le_rfl⟩⟩
   obtain ⟨qsub, hqsurj⟩ := exists_surjective_nat {r : ℚ // 0 ≤ r}
@@ -1538,13 +1528,7 @@ theorem exists_lerayHopf_weak_solution_with_approximation {ν : ℝ} (hν : 0 < 
     have h1 := (hcoeff_unif 0 le_rfl i k).tendsto_at ⟨le_rfl, le_rfl⟩
     have h2 : Tendsto (fun n => (galerkinProj (φ n) 0 u₀ i).coeff k) atTop (nhds ((u₀ i).coeff k)) := by
       have hp := (tendsto_galerkinProj hu₀_div).comp hφ_mono.tendsto_atTop
-      have hc : Continuous fun v : PeriodicSobolevVec 3 0 => (v i).coeff k := by
-        have heq' : (fun v : PeriodicSobolevVec 3 0 => (v i).coeff k) =
-            fun v => conj ⟪v, modeVec 0 i k⟫_ℂ := funext fun v => by
-          rw [inner_modeVec_right, Real.rpow_zero, Complex.ofReal_one, one_mul, Complex.conj_conj]
-        rw [heq']
-        exact Complex.conjCLE.continuous.comp (continuous_id.inner continuous_const)
-      exact hc.continuousAt.tendsto.comp hp
+      exact (continuous_coeff_vec i k).continuousAt.tendsto.comp hp
     have h1' : Tendsto (fun n => (galerkinProj (φ n) 0 u₀ i).coeff k)
         atTop (nhds ((U 0 i).coeff k)) :=
       h1.congr fun n => by
@@ -1752,17 +1736,7 @@ theorem exists_lerayHopf_weak_solution_with_approximation {ν : ℝ} (hν : 0 < 
         (hgM_unif T hT M) (ε / (T + 1)) (by positivity))
       refine ⟨n₀, fun n hn => ?_⟩
       have hcont_n : ContinuousOn (fun s => gM M (uN (φ n) s)) (Icc 0 T) :=
-        continuousOn_finsetSum _ fun k _ =>
-          continuousOn_const.mul <| continuousOn_finsetSum _ fun i _ =>
-            (continuous_norm.comp_continuousOn (by
-              have hc : Continuous fun v : PeriodicSobolevVec 3 0 => (v i).coeff k := by
-                have heq' : (fun v : PeriodicSobolevVec 3 0 => (v i).coeff k) =
-                    fun v => conj ⟪v, modeVec 0 i k⟫_ℂ := funext fun v => by
-                  rw [inner_modeVec_right, Real.rpow_zero, Complex.ofReal_one, one_mul,
-                    Complex.conj_conj]
-                rw [heq']
-                exact Complex.conjCLE.continuous.comp (continuous_id.inner continuous_const)
-              exact hc.comp_continuousOn ((huN_cont (φ n)).mono Icc_subset_Ici_self))).pow 2
+        continuousOn_gM_of_continuousOn ((huN_cont (φ n)).mono Icc_subset_Ici_self)
       have hsub : (∫ s in (0 : ℝ)..T, gM M (uN (φ n) s)) - (∫ s in (0 : ℝ)..T, gM M (u s)) =
           ∫ s in (0 : ℝ)..T, (gM M (uN (φ n) s) - gM M (u s)) :=
         (intervalIntegral.integral_sub (hcont_n.intervalIntegrable_of_Icc hT)
@@ -1788,17 +1762,7 @@ theorem exists_lerayHopf_weak_solution_with_approximation {ν : ℝ} (hν : 0 < 
     have h2 : ∫ s in (0 : ℝ)..T, gM M (uN (φ n) s) ≤
         ∫ s in (0 : ℝ)..T, gradNormSq (uN (φ n) s) := by
       have hcont_n : ContinuousOn (fun s => gM M (uN (φ n) s)) (Icc 0 T) :=
-        continuousOn_finsetSum _ fun k _ =>
-          continuousOn_const.mul <| continuousOn_finsetSum _ fun i _ =>
-            (continuous_norm.comp_continuousOn (by
-              have hc : Continuous fun v : PeriodicSobolevVec 3 0 => (v i).coeff k := by
-                have heq' : (fun v : PeriodicSobolevVec 3 0 => (v i).coeff k) =
-                    fun v => conj ⟪v, modeVec 0 i k⟫_ℂ := funext fun v => by
-                  rw [inner_modeVec_right, Real.rpow_zero, Complex.ofReal_one, one_mul,
-                    Complex.conj_conj]
-                rw [heq']
-                exact Complex.conjCLE.continuous.comp (continuous_id.inner continuous_const)
-              exact hc.comp_continuousOn ((huN_cont (φ n)).mono Icc_subset_Ici_self))).pow 2
+        continuousOn_gM_of_continuousOn ((huN_cont (φ n)).mono Icc_subset_Ici_self)
       exact intervalIntegral.integral_mono_on hT
         (hcont_n.intervalIntegrable_of_Icc hT)
         (((huN_grad_cont (φ n)).mono Icc_subset_Ici_self).intervalIntegrable_of_Icc hT)
@@ -1898,19 +1862,8 @@ theorem exists_lerayHopf_weak_solution_with_approximation {ν : ℝ} (hν : 0 < 
       have heq2 : ∫ s in (0 : ℝ)..T, gradNormSq (u s) = ∫ s in Icc 0 T, gradNormSq (u s) := by
         rw [intervalIntegral.integral_of_le hT, integral_Icc_eq_integral_Ioc]
       simpa only [heq1, heq2] using hset
-    have hpM_lim : Tendsto (fun M => pM M (u T)) atTop (nhds (‖u T‖ ^ 2)) := by
-      have hsum_t : Summable fun k : Fin 3 → ℤ => ∑ i : Fin 3, ‖(u T i).coeff k‖ ^ 2 :=
-        summable_sum fun i _ => by
-          simpa only [Real.rpow_zero, one_mul] using PeriodicSobolev.summable_norm_sq (u T i)
-      have heq : ‖u T‖ ^ 2 = ∑' k : Fin 3 → ℤ, ∑ i : Fin 3, ‖(u T i).coeff k‖ ^ 2 := by
-        rw [PiLp.norm_sq_eq_of_L2 (fun _ : Fin 3 => PeriodicSobolev 3 0)]
-        have hi : ∀ i : Fin 3, ‖u T i‖ ^ 2 = ∑' k : Fin 3 → ℤ, ‖(u T i).coeff k‖ ^ 2 := fun i => by
-          rw [PeriodicSobolev.norm_sq_eq_tsum]; exact tsum_congr fun k => by simp
-        simp_rw [hi]
-        exact (Summable.tsum_finsetSum fun i _ => by
-          simpa only [Real.rpow_zero, one_mul] using PeriodicSobolev.summable_norm_sq (u T i)).symm
-      rw [heq]
-      exact tendsto_sum_freqCube_of_summable hsum_t
+    have hpM_lim : Tendsto (fun M => pM M (u T)) atTop (nhds (‖u T‖ ^ 2)) :=
+      tendsto_pM_norm_sq (u T)
     have henergy := le_of_tendsto ((hpM_lim.const_mul (1 / 2 : ℝ)).add (hgM_int_lim.const_mul ν))
       (eventually_atTop.mpr ⟨0, fun M _ => hfin_en T hT M⟩)
     exact ⟨hae_fin, hgrad_int, henergy⟩
@@ -1987,13 +1940,7 @@ theorem exists_lerayHopf_weak_solution_with_approximation {ν : ℝ} (hν : 0 < 
         unfold pM
         refine Finset.aestronglyMeasurable_fun_sum _ fun k _ =>
           Finset.aestronglyMeasurable_fun_sum _ fun i _ => ?_
-        have hc : Continuous fun v : PeriodicSobolevVec 3 0 => (v i).coeff k := by
-          have heq' : (fun v : PeriodicSobolevVec 3 0 => (v i).coeff k) =
-              fun v => conj ⟪v, modeVec 0 i k⟫_ℂ := funext fun v => by
-            rw [inner_modeVec_right, Real.rpow_zero, Complex.ofReal_one, one_mul, Complex.conj_conj]
-          rw [heq']
-          exact Complex.conjCLE.continuous.comp (continuous_id.inner continuous_const)
-        exact (hc.comp_aestronglyMeasurable
+        exact ((continuous_coeff_vec i k).comp_aestronglyMeasurable
           ((((huN_cont (φ n)).mono Icc_subset_Ici_self).aestronglyMeasurable measurableSet_Icc).sub
             (hu_meas T hT))).norm.pow 2
       refine (integrable_const ((2 * ‖u₀‖) ^ 2)).mono' hm ?_

@@ -25,10 +25,10 @@ polynomials supported on the frequency cube `[-N, N]³`.
 
 Main results:
 * `galerkinProj` and `galerkinLift`: Fourier–Leray truncation operators with idempotence,
-  symmetry, contractivity, reality/divergence-free preservation, and strong convergence
-  `tendsto_galerkinProj`.
-* `GalerkinSpace N`: the closed real Hilbert subspace of real divergence-free fields supported
-  on `[-N, N]³`.
+  reality/divergence-free preservation, boundedness of `galerkinLift`, and contractivity and
+  strong convergence (`tendsto_galerkinProj`) of same-order `galerkinProj`.
+* `GalerkinSpace N`: the closed, complete real Hilbert subspace of real divergence-free fields
+  supported on `[-N, N]³` (no `FiniteDimensional` instance is formalized here).
 * `galerkinStokesCLM`, `galerkinConvCLM`, `galerkinRHS`: `C¹` autonomous Galerkin vector field
   with exact energy cancellation `re_inner_galerkinConvCLM_self` and dissipation
   `re_inner_galerkinStokesCLM_self`.
@@ -64,48 +64,98 @@ private theorem re_inner_smul_real_left {s : ℝ} (c : ℝ) (u w : PeriodicSobol
   rw [inner_smul_left, Complex.conj_ofReal, Complex.mul_re, Complex.ofReal_re,
       Complex.ofReal_im, zero_mul, sub_zero]
 
+theorem exists_subset_freqCube (S : Finset (Fin 3 → ℤ)) :
+    ∃ R : ℕ, S ⊆ freqCube 3 R := by
+  let R : ℕ := S.sup fun k => Finset.univ.sup fun i : Fin 3 => (k i).natAbs
+  refine ⟨R, fun k hk => ?_⟩
+  rw [mem_freqCube_iff]
+  intro i
+  have h1 : (k i).natAbs ≤ R :=
+    (Finset.le_sup (f := fun i : Fin 3 => (k i).natAbs) (Finset.mem_univ i)).trans
+      (Finset.le_sup (f := fun k => Finset.univ.sup fun i : Fin 3 => (k i).natAbs) hk)
+  rw [← Int.natCast_natAbs]; exact_mod_cast h1
+
+theorem tendsto_sum_freqCube_of_summable {f : (Fin 3 → ℤ) → ℝ} (hf : Summable f) :
+    Tendsto (fun R : ℕ => ∑ k ∈ freqCube 3 R, f k) atTop (𝓝 (∑' k, f k)) :=
+  hf.hasSum.comp <| tendsto_atTop.mpr fun S => by
+    obtain ⟨R, hR⟩ := exists_subset_freqCube S
+    refine eventually_atTop.mpr ⟨R, fun r hr k hk => ?_⟩
+    rw [mem_freqCube_iff]
+    intro i
+    exact (mem_freqCube_iff.mp (hR hk) i).trans (by exact_mod_cast hr)
+
+/-- Componentwise Fourier cube truncation `H^s(𝕋³)³ →L[ℂ] H^t(𝕋³)³`. -/
+noncomputable def freqCutoffVec (s t : ℝ) (R : ℕ) :
+    PeriodicSobolevVec 3 s →L[ℂ] PeriodicSobolevVec 3 t :=
+  LinearMap.mkContinuous
+    { toFun := fun u => WithLp.toLp 2 fun i => freqCutoffCLM s t R (u i)
+      map_add' := fun u v => PiLp.ext fun i => by simp [map_add]
+      map_smul' := fun c u => PiLp.ext fun i => by simp [map_smul] }
+    ‖freqCutoffCLM (d := 3) s t R‖
+    fun u => by
+      have hsq : ‖WithLp.toLp 2 (fun i : Fin 3 => freqCutoffCLM s t R (u i))‖ ^ 2 ≤
+          (‖freqCutoffCLM (d := 3) s t R‖ * ‖u‖) ^ 2 := by
+        rw [PiLp.norm_sq_eq_of_L2 (fun _ : Fin 3 => PeriodicSobolev 3 t), mul_pow,
+          PiLp.norm_sq_eq_of_L2 (fun _ : Fin 3 => PeriodicSobolev 3 s), Finset.mul_sum]
+        refine Finset.sum_le_sum fun i _ => ?_
+        have h := (freqCutoffCLM (d := 3) s t R).le_opNorm (u i)
+        exact (pow_le_pow_left₀ (norm_nonneg _) h 2).trans_eq (mul_pow _ _ 2)
+      exact le_of_sq_le_sq hsq (mul_nonneg (norm_nonneg _) (norm_nonneg _))
+
+@[simp]
+theorem coeff_freqCutoffVec (s t : ℝ) (R : ℕ) (u : PeriodicSobolevVec 3 s)
+    (i : Fin 3) (k : Fin 3 → ℤ) :
+    (freqCutoffVec s t R u i).coeff k = if k ∈ freqCube 3 R then (u i).coeff k else 0 :=
+  coeff_freqCutoffCLM s t R (u i) k
+
+/-- Strong convergence of componentwise Fourier cube truncations in `H^s(𝕋³)³`. -/
+theorem tendsto_freqCutoffVec {s : ℝ} (u : PeriodicSobolevVec 3 s) :
+    Tendsto (fun R : ℕ => freqCutoffVec s s R u) atTop (𝓝 u) := by
+  have hsq : Tendsto (fun R : ℕ => ‖freqCutoffVec s s R u - u‖ ^ 2) atTop (𝓝 0) := by
+    have hcoord : ∀ i : Fin 3,
+        Tendsto (fun R : ℕ => ‖freqCutoffCLM s s R (u i) - u i‖ ^ 2) atTop (𝓝 0) := fun i => by
+      have hsum := PeriodicSobolev.summable_norm_sq (u i)
+      have hnorm : ∀ R : ℕ, ‖freqCutoffCLM s s R (u i) - u i‖ ^ 2 =
+          (∑' k : Fin 3 → ℤ, (1 + ‖torusFreq k‖ ^ 2) ^ s * ‖(u i).coeff k‖ ^ 2) -
+            ∑ k ∈ freqCube 3 R, (1 + ‖torusFreq k‖ ^ 2) ^ s * ‖(u i).coeff k‖ ^ 2 := fun R => by
+        rw [PeriodicSobolev.norm_sq_eq_tsum]
+        have hsplit := (hsum.sum_add_tsum_compl (s := freqCube 3 R)).symm
+        have htail : (∑' k : Fin 3 → ℤ,
+            (1 + ‖torusFreq k‖ ^ 2) ^ s * ‖(freqCutoffCLM s s R (u i) - u i).coeff k‖ ^ 2) =
+            ∑' k : ↥((freqCube 3 R : Set (Fin 3 → ℤ))ᶜ),
+              (1 + ‖torusFreq (k : Fin 3 → ℤ)‖ ^ 2) ^ s * ‖(u i).coeff k‖ ^ 2 := by
+          rw [show (∑' k : ↥((freqCube 3 R : Set (Fin 3 → ℤ))ᶜ),
+              (1 + ‖torusFreq (k : Fin 3 → ℤ)‖ ^ 2) ^ s * ‖(u i).coeff k‖ ^ 2) =
+            ∑' k : Fin 3 → ℤ, ((freqCube 3 R : Set (Fin 3 → ℤ))ᶜ).indicator
+              (fun k => (1 + ‖torusFreq k‖ ^ 2) ^ s * ‖(u i).coeff k‖ ^ 2) k from
+            tsum_subtype ((freqCube 3 R : Set (Fin 3 → ℤ))ᶜ)
+              (fun k => (1 + ‖torusFreq k‖ ^ 2) ^ s * ‖(u i).coeff k‖ ^ 2)]
+          refine tsum_congr fun k => ?_
+          rw [PeriodicSobolev.coeff_sub, coeff_freqCutoffCLM]
+          by_cases hk : k ∈ freqCube 3 R
+          · simp [hk]
+          · simp [hk]
+        linarith [hsplit, htail]
+      simp_rw [hnorm]
+      have hc : Tendsto
+          (fun _ : ℕ => ∑' k : Fin 3 → ℤ, (1 + ‖torusFreq k‖ ^ 2) ^ s * ‖(u i).coeff k‖ ^ 2)
+          atTop (𝓝 (∑' k : Fin 3 → ℤ, (1 + ‖torusFreq k‖ ^ 2) ^ s * ‖(u i).coeff k‖ ^ 2)) :=
+        tendsto_const_nhds
+      simpa only [sub_self] using hc.sub (tendsto_sum_freqCube_of_summable hsum)
+    have heq : ∀ R : ℕ, ‖freqCutoffVec s s R u - u‖ ^ 2 =
+        ∑ i : Fin 3, ‖freqCutoffCLM s s R (u i) - u i‖ ^ 2 := fun R =>
+      PiLp.norm_sq_eq_of_L2 (fun _ : Fin 3 => PeriodicSobolev 3 s) _
+    simp_rw [heq]
+    simpa using tendsto_finsetSum Finset.univ fun i _ => hcoord i
+  rw [tendsto_iff_norm_sub_tendsto_zero]
+  have := (Real.continuous_sqrt.tendsto 0).comp hsq
+  simpa only [Function.comp_def, Real.sqrt_sq (norm_nonneg _), Real.sqrt_zero] using this
+
 /-- The Galerkin lift operator `P_N : H^s(𝕋³)³ → H^t(𝕋³)³`, applying the Leray–Helmholtz
 projection and truncating to frequencies in `freqCube 3 N`. -/
 noncomputable def galerkinLift (N : ℕ) {s t : ℝ} :
     PeriodicSobolevVec 3 s →L[ℂ] PeriodicSobolevVec 3 t :=
-  LinearMap.mkContinuous
-    { toFun := fun u =>
-        (WithLp.linearEquiv 2 ℂ (Fin 3 → PeriodicSobolev 3 t)).symm
-          (fun i => freqCutoffCLM (d := 3) s t N (lerayProjCLM 3 s u i))
-      map_add' := fun u v => PiLp.ext fun i => by
-        change freqCutoffCLM (d := 3) s t N (lerayProjCLM 3 s (u + v) i) =
-          freqCutoffCLM (d := 3) s t N (lerayProjCLM 3 s u i) +
-            freqCutoffCLM (d := 3) s t N (lerayProjCLM 3 s v i)
-        rw [map_add]
-        exact map_add (freqCutoffCLM (d := 3) s t N) _ _
-      map_smul' := fun c u => PiLp.ext fun i => by
-        change freqCutoffCLM (d := 3) s t N (lerayProjCLM 3 s (c • u) i) =
-          c • freqCutoffCLM (d := 3) s t N (lerayProjCLM 3 s u i)
-        rw [map_smul]
-        exact map_smul (freqCutoffCLM (d := 3) s t N) c _ }
-    ‖freqCutoffCLM (d := 3) s t N‖
-    (fun u => by
-      have h1 : ∑ i : Fin 3, ‖freqCutoffCLM (d := 3) s t N (lerayProjCLM 3 s u i)‖ ^ 2 ≤
-          ‖freqCutoffCLM (d := 3) s t N‖ ^ 2 * ‖lerayProjCLM 3 s u‖ ^ 2 := by
-        calc ∑ i : Fin 3, ‖freqCutoffCLM (d := 3) s t N (lerayProjCLM 3 s u i)‖ ^ 2
-            ≤ ∑ i : Fin 3, (‖freqCutoffCLM (d := 3) s t N‖ * ‖lerayProjCLM 3 s u i‖) ^ 2 :=
-              Finset.sum_le_sum fun i _ =>
-                pow_le_pow_left₀ (norm_nonneg _)
-                  ((freqCutoffCLM (d := 3) s t N).le_opNorm _) 2
-          _ = ‖freqCutoffCLM (d := 3) s t N‖ ^ 2 *
-                ∑ i : Fin 3, ‖lerayProjCLM 3 s u i‖ ^ 2 := by
-              simp_rw [mul_pow]; rw [← Finset.mul_sum]
-          _ = ‖freqCutoffCLM (d := 3) s t N‖ ^ 2 * ‖lerayProjCLM 3 s u‖ ^ 2 := by
-              rw [PiLp.norm_sq_eq_of_L2]
-      have hsq : ‖(WithLp.linearEquiv 2 ℂ (Fin 3 → PeriodicSobolev 3 t)).symm
-            (fun i => freqCutoffCLM (d := 3) s t N (lerayProjCLM 3 s u i))‖ ^ 2 ≤
-          (‖freqCutoffCLM (d := 3) s t N‖ * ‖u‖) ^ 2 := by
-        rw [PiLp.norm_sq_eq_of_L2]
-        exact h1.trans (by
-          rw [mul_pow]
-          exact mul_le_mul_of_nonneg_left
-            (pow_le_pow_left₀ (norm_nonneg _) (norm_lerayProjCLM_le s u) 2) (sq_nonneg _))
-      exact le_of_sq_le_sq hsq (by positivity))
+  (freqCutoffVec s t N).comp (lerayProjCLM 3 s)
 
 /-- The Fourier–Leray Galerkin projection `P_N : H^s(𝕋³)³ → H^s(𝕋³)³`. -/
 noncomputable def galerkinProj (N : ℕ) (s : ℝ) :
@@ -203,93 +253,6 @@ theorem isDivFree_galerkinProj (N : ℕ) (s : ℝ) (u : PeriodicSobolevVec 3 s) 
     IsDivFree (galerkinProj N s u) :=
   isDivFree_galerkinLift N u
 
-theorem exists_subset_freqCube (S : Finset (Fin 3 → ℤ)) :
-    ∃ R : ℕ, S ⊆ freqCube 3 R := by
-  let R : ℕ := S.sup fun k => Finset.univ.sup fun i : Fin 3 => (k i).natAbs
-  refine ⟨R, fun k hk => ?_⟩
-  rw [mem_freqCube_iff]
-  intro i
-  have h1 : (k i).natAbs ≤ R :=
-    (Finset.le_sup (f := fun i : Fin 3 => (k i).natAbs) (Finset.mem_univ i)).trans
-      (Finset.le_sup (f := fun k => Finset.univ.sup fun i : Fin 3 => (k i).natAbs) hk)
-  rw [← Int.natCast_natAbs]; exact_mod_cast h1
-
-theorem tendsto_sum_freqCube_of_summable {f : (Fin 3 → ℤ) → ℝ} (hf : Summable f) :
-    Tendsto (fun R : ℕ => ∑ k ∈ freqCube 3 R, f k) atTop (𝓝 (∑' k, f k)) :=
-  hf.hasSum.comp <| tendsto_atTop.mpr fun S => by
-    obtain ⟨R, hR⟩ := exists_subset_freqCube S
-    refine eventually_atTop.mpr ⟨R, fun r hr k hk => ?_⟩
-    rw [mem_freqCube_iff]
-    intro i
-    exact (mem_freqCube_iff.mp (hR hk) i).trans (by exact_mod_cast hr)
-
-/-- Componentwise Fourier cube truncation `H^s(𝕋³)³ →L[ℂ] H^t(𝕋³)³`. -/
-noncomputable def freqCutoffVec (s t : ℝ) (R : ℕ) :
-    PeriodicSobolevVec 3 s →L[ℂ] PeriodicSobolevVec 3 t :=
-  LinearMap.mkContinuous
-    { toFun := fun u => WithLp.toLp 2 fun i => freqCutoffCLM s t R (u i)
-      map_add' := fun u v => PiLp.ext fun i => by simp [map_add]
-      map_smul' := fun c u => PiLp.ext fun i => by simp [map_smul] }
-    ‖freqCutoffCLM (d := 3) s t R‖
-    fun u => by
-      have hsq : ‖WithLp.toLp 2 (fun i : Fin 3 => freqCutoffCLM s t R (u i))‖ ^ 2 ≤
-          (‖freqCutoffCLM (d := 3) s t R‖ * ‖u‖) ^ 2 := by
-        rw [PiLp.norm_sq_eq_of_L2 (fun _ : Fin 3 => PeriodicSobolev 3 t), mul_pow,
-          PiLp.norm_sq_eq_of_L2 (fun _ : Fin 3 => PeriodicSobolev 3 s), Finset.mul_sum]
-        refine Finset.sum_le_sum fun i _ => ?_
-        have h := (freqCutoffCLM (d := 3) s t R).le_opNorm (u i)
-        exact (pow_le_pow_left₀ (norm_nonneg _) h 2).trans_eq (mul_pow _ _ 2)
-      exact le_of_sq_le_sq hsq (mul_nonneg (norm_nonneg _) (norm_nonneg _))
-
-@[simp]
-theorem coeff_freqCutoffVec (s t : ℝ) (R : ℕ) (u : PeriodicSobolevVec 3 s)
-    (i : Fin 3) (k : Fin 3 → ℤ) :
-    (freqCutoffVec s t R u i).coeff k = if k ∈ freqCube 3 R then (u i).coeff k else 0 :=
-  coeff_freqCutoffCLM s t R (u i) k
-
-/-- Strong convergence of componentwise Fourier cube truncations in `H^s(𝕋³)³`. -/
-theorem tendsto_freqCutoffVec {s : ℝ} (u : PeriodicSobolevVec 3 s) :
-    Tendsto (fun R : ℕ => freqCutoffVec s s R u) atTop (𝓝 u) := by
-  have hsq : Tendsto (fun R : ℕ => ‖freqCutoffVec s s R u - u‖ ^ 2) atTop (𝓝 0) := by
-    have hcoord : ∀ i : Fin 3,
-        Tendsto (fun R : ℕ => ‖freqCutoffCLM s s R (u i) - u i‖ ^ 2) atTop (𝓝 0) := fun i => by
-      have hsum := PeriodicSobolev.summable_norm_sq (u i)
-      have hnorm : ∀ R : ℕ, ‖freqCutoffCLM s s R (u i) - u i‖ ^ 2 =
-          (∑' k : Fin 3 → ℤ, (1 + ‖torusFreq k‖ ^ 2) ^ s * ‖(u i).coeff k‖ ^ 2) -
-            ∑ k ∈ freqCube 3 R, (1 + ‖torusFreq k‖ ^ 2) ^ s * ‖(u i).coeff k‖ ^ 2 := fun R => by
-        rw [PeriodicSobolev.norm_sq_eq_tsum]
-        have hsplit := (hsum.sum_add_tsum_compl (s := freqCube 3 R)).symm
-        have htail : (∑' k : Fin 3 → ℤ,
-            (1 + ‖torusFreq k‖ ^ 2) ^ s * ‖(freqCutoffCLM s s R (u i) - u i).coeff k‖ ^ 2) =
-            ∑' k : ↥((freqCube 3 R : Set (Fin 3 → ℤ))ᶜ),
-              (1 + ‖torusFreq (k : Fin 3 → ℤ)‖ ^ 2) ^ s * ‖(u i).coeff k‖ ^ 2 := by
-          rw [show (∑' k : ↥((freqCube 3 R : Set (Fin 3 → ℤ))ᶜ),
-              (1 + ‖torusFreq (k : Fin 3 → ℤ)‖ ^ 2) ^ s * ‖(u i).coeff k‖ ^ 2) =
-            ∑' k : Fin 3 → ℤ, ((freqCube 3 R : Set (Fin 3 → ℤ))ᶜ).indicator
-              (fun k => (1 + ‖torusFreq k‖ ^ 2) ^ s * ‖(u i).coeff k‖ ^ 2) k from
-            tsum_subtype ((freqCube 3 R : Set (Fin 3 → ℤ))ᶜ)
-              (fun k => (1 + ‖torusFreq k‖ ^ 2) ^ s * ‖(u i).coeff k‖ ^ 2)]
-          refine tsum_congr fun k => ?_
-          rw [PeriodicSobolev.coeff_sub, coeff_freqCutoffCLM]
-          by_cases hk : k ∈ freqCube 3 R
-          · simp [hk]
-          · simp [hk]
-        linarith [hsplit, htail]
-      simp_rw [hnorm]
-      have hc : Tendsto
-          (fun _ : ℕ => ∑' k : Fin 3 → ℤ, (1 + ‖torusFreq k‖ ^ 2) ^ s * ‖(u i).coeff k‖ ^ 2)
-          atTop (𝓝 (∑' k : Fin 3 → ℤ, (1 + ‖torusFreq k‖ ^ 2) ^ s * ‖(u i).coeff k‖ ^ 2)) :=
-        tendsto_const_nhds
-      simpa only [sub_self] using hc.sub (tendsto_sum_freqCube_of_summable hsum)
-    have heq : ∀ R : ℕ, ‖freqCutoffVec s s R u - u‖ ^ 2 =
-        ∑ i : Fin 3, ‖freqCutoffCLM s s R (u i) - u i‖ ^ 2 := fun R =>
-      PiLp.norm_sq_eq_of_L2 (fun _ : Fin 3 => PeriodicSobolev 3 s) _
-    simp_rw [heq]
-    simpa using tendsto_finsetSum Finset.univ fun i _ => hcoord i
-  rw [tendsto_iff_norm_sub_tendsto_zero]
-  have := (Real.continuous_sqrt.tendsto 0).comp hsq
-  simpa only [Function.comp_def, Real.sqrt_sq (norm_nonneg _), Real.sqrt_zero] using this
-
 /-- Strong convergence of Galerkin projections `P_N u → u` in `H^s(𝕋³)³` for any
 divergence-free field `u`. -/
 theorem tendsto_galerkinProj {s : ℝ} {u : PeriodicSobolevVec 3 s} (hdiv : IsDivFree u) :
@@ -303,8 +266,9 @@ theorem tendsto_galerkinProj {s : ℝ} {u : PeriodicSobolevVec 3 s} (hdiv : IsDi
 
 /-! ## Closed Real Hilbert Subspace `GalerkinSpace N` -/
 
-/-- The finite-dimensional real subspace of `H⁰(𝕋³)³` consisting of real-valued,
-divergence-free trigonometric polynomials supported on `[-N, N]³`. -/
+/-- The closed, complete real subspace of `H⁰(𝕋³)³` consisting of real-valued,
+divergence-free trigonometric polynomials supported on `[-N, N]³` (only closedness and
+completeness are formalized here; no `FiniteDimensional` instance is provided). -/
 noncomputable def GalerkinSpace (N : ℕ) : Submodule ℝ (PeriodicSobolevVec 3 0) where
   carrier := {u | galerkinProj N 0 u = u ∧ IsRealVec u}
   add_mem' := by
@@ -456,34 +420,9 @@ theorem re_inner_galerkinConvCLM_eq_trilin (N : ℕ) (u v : PeriodicSobolevVec 3
       exact h.congr fun k => by simp
     have hR : ∀ i : Fin 3, Summable fun k : Fin 3 → ℤ =>
         conj ((galerkinProj N 3 w i).coeff k) *
-          ((lerayConvCLM (by norm_num : (5 : ℝ) < 2 * 3) u v) i).coeff k := fun i => by
-      refine Summable.of_norm ?_
-      have hprod : ∀ k : Fin 3 → ℤ, sobolevWeight 3 k * sobolevWeight (-3) k = 1 := fun k => by
-        rw [← sobolevWeight_add]; simp
-      have hrew : ∀ k : Fin 3 → ℤ,
-          ‖conj ((galerkinProj N 3 w i).coeff k) *
-            ((lerayConvCLM (by norm_num : (5 : ℝ) < 2 * 3) u v) i).coeff k‖ =
-          ‖(galerkinProj N 3 w i).toWeighted k‖ *
-            ‖((lerayConvCLM (by norm_num : (5 : ℝ) < 2 * 3) u v) i).toWeighted k‖ := fun k => by
-        rw [norm_mul, Complex.norm_conj, PeriodicSobolev.norm_toWeighted_eq,
-            PeriodicSobolev.norm_toWeighted_eq]
-        calc ‖(galerkinProj N 3 w i).coeff k‖ *
-              ‖((lerayConvCLM (by norm_num : (5 : ℝ) < 2 * 3) u v) i).coeff k‖
-            = (sobolevWeight 3 k * sobolevWeight (-3) k) *
-                (‖(galerkinProj N 3 w i).coeff k‖ *
-                  ‖((lerayConvCLM (by norm_num : (5 : ℝ) < 2 * 3) u v) i).coeff k‖) := by
-              rw [hprod k, one_mul]
-          _ = _ := by ring
-      simp_rw [hrew]
-      have hw : Summable fun k : Fin 3 → ℤ => ‖(galerkinProj N 3 w i).toWeighted k‖ ^ (2 : ℝ) :=
-        (lp.hasSum_norm (p := 2) (by norm_num : (0 : ℝ) < (2 : ℝ≥0∞).toReal)
-          (galerkinProj N 3 w i).toWeighted).summable
-      have hf : Summable fun k : Fin 3 → ℤ =>
-          ‖((lerayConvCLM (by norm_num : (5 : ℝ) < 2 * 3) u v) i).toWeighted k‖ ^ (2 : ℝ) :=
-        (lp.hasSum_norm (p := 2) (by norm_num : (0 : ℝ) < (2 : ℝ≥0∞).toReal)
-          ((lerayConvCLM (by norm_num : (5 : ℝ) < 2 * 3) u v) i).toWeighted).summable
-      exact (Real.summable_and_inner_le_Lp_mul_Lq_tsum_of_nonneg Real.HolderConjugate.two_two
-        (fun _ => norm_nonneg _) (fun _ => norm_nonneg _) hw hf).1
+          ((lerayConvCLM (by norm_num : (5 : ℝ) < 2 * 3) u v) i).coeff k := fun i =>
+      summable_sobolevPairing_term 3
+        ((lerayConvCLM (by norm_num : (5 : ℝ) < 2 * 3) u v) i) (galerkinProj N 3 w i)
     have hlhs_eq : ∑ i : Fin 3,
           ⟪inclusionVec (by norm_num : (0 : ℝ) ≤ 3) w i, (galerkinConvCLM N u v) i⟫_ℂ =
         ∑ i : Fin 3, ∑' k : Fin 3 → ℤ,
