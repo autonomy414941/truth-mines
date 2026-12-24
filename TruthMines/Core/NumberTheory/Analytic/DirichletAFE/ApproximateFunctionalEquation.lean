@@ -121,11 +121,12 @@ theorem hasSum_smoothTerm {χ:DirichletCharacter ℂ q} {s:ℂ} (hs:0<s.re) (hs'
       LSeries.term coeff s n*(weightKernel χ s k n ((((1:ℝ):ℂ)+(t:ℂ)*I))/(((1:ℝ):ℂ)+(t:ℂ)*I)) := by
     by_cases hn:n=0
     · subst n; simp [F]
-    unfold F H weightKernel
+    unfold F H
+    rw [weightKernel_factor χ s k n]
     simp_rw [LSeries.term_def₀ (show coeff 0=0 from ArithmeticFunction.map_zero)]
     have hn' : (n:ℂ)≠0 := by exact_mod_cast hn
     rw [show -(s+(((1:ℝ):ℂ)+(t:ℂ)*I))=-s+(-(((1:ℝ):ℂ)+(t:ℂ)*I)) by ring,
-      cpow_add _ _ hn',Complex.ofReal_one,one_cpow,mul_one]
+      cpow_add _ _ hn']
     push_cast
     ring
   have hterm (n:ℕ) : N*(∫ t:ℝ,F n t)=smoothTerm χ s k n := by

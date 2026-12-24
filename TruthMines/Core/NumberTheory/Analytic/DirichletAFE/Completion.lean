@@ -84,15 +84,22 @@ theorem dualMultiplier_explicit (χ:DirichletCharacter ℂ q) {s:ℂ} (hs:0<s.re
   have hn : (q:ℂ)^(s/2)≠0 := cpow_ne_zero_iff.mpr (Or.inl cast_q_ne_zero)
   field_simp [hn,gammaFactor_ne_of_re_pos χ hs]
 
+omit [NeZero q] in
+/-- The two native archimedean parity factors respect complex conjugation. -/
+theorem gammaFactor_conj (χ:DirichletCharacter ℂ q) (s:ℂ) :
+    gammaFactor χ (conj s)=conj (gammaFactor χ s) := by
+  rcases χ.even_or_odd with h|h
+  · rw [h.gammaFactor_def,h.gammaFactor_def,Gammaℝ_conj]
+  · rw [h.gammaFactor_def,h.gammaFactor_def,← Gammaℝ_conj]
+    congr 1
+    simp
+
 theorem norm_dualMultiplier_critical (χ:DirichletCharacter ℂ q) (hχ:χ.IsPrimitive) {s:ℂ}
     (hs:s.re=1/2) : ‖dualMultiplier χ s‖=1 := by
   have hz : 0<s.re := by linarith
   have hc : 1-s=conj s := by apply Complex.ext <;> norm_num [hs,sub_re]
   have hγ : gammaFactor χ⁻¹ (1-s)=conj (gammaFactor χ s) := by
-    rw [gammaFactor_inv,hc]
-    rcases χ.even_or_odd with h|h
-    · rw [h.gammaFactor_def,h.gammaFactor_def,Gammaℝ_conj]
-    · rw [h.gammaFactor_def,h.gammaFactor_def,← Gammaℝ_conj]; congr 1; simp
+    rw [gammaFactor_inv,hc,gammaFactor_conj]
   rw [dualMultiplier_explicit χ hz,norm_div,norm_mul,norm_mul,norm_rootNumber χ hχ,hγ,norm_conj,
     show (q:ℂ)=((q:ℝ):ℂ) by push_cast; rfl, norm_cpow_eq_rpow_re_of_pos (cast_q_pos (q:=q))]
   rw [show (1/2-s:ℂ).re=0 by simp [sub_re,hs],

@@ -32,8 +32,6 @@ theorem exists_mellin_polynomial_majorant {q : ℕ} [NeZero q] {M : ℕ}
       (∀ χ t, 0 ≤ G χ t) ∧
       (∀ χ, IntegrableOn (G χ) (Set.Icc (-U) U)) ∧
       (∀ (χ : DirichletCharacter ℂ q) (t : ℝ) (K : ℝ → ℂ),
-        Integrable (fun v => K v * (∑ n ∈ S, a n * χ (n : ZMod q) *
-          exp ((-(Real.log n) : ℝ) * I * ((t + v : ℝ) : ℂ)))) →
         (∀ v, ‖K v‖ ≤ D * (1+v^2)⁻¹) →
         ‖(2*(Real.pi:ℂ))⁻¹ * ∫ v, K v * (∑ n ∈ S, a n * χ (n : ZMod q) *
           exp ((-(Real.log n) : ℝ) * I * ((t + v : ℝ) : ℂ)))‖^2 ≤ G χ t) ∧
@@ -87,8 +85,7 @@ theorem exists_mellin_polynomial_majorant {q : ℕ} [NeZero q] {M : ℕ}
   have hG0 (χ : DirichletCharacter ℂ q) (t : ℝ) : 0 ≤ G χ t :=
     mul_nonneg hC (integral_nonneg (hJp χ t))
   refine ⟨G,hG0,hGi,?_,?_⟩
-  · intro χ t K hKi hK
-    change Integrable (fun v => K v * P χ (t+v)) at hKi
+  · intro χ t K hK
     change ‖(2*(Real.pi:ℂ))⁻¹ * ∫ v, K v*P χ (t+v)‖^2 ≤ G χ t
     let f (v : ℝ) := Real.sqrt (w v)
     let g (v : ℝ) := f v * ‖P χ (t+v)‖
@@ -121,7 +118,8 @@ theorem exists_mellin_polynomial_majorant {q : ℕ} [NeZero q] {M : ℕ}
     have hnorm := (norm_integral_le_integral_norm (fun v => K v * P χ (t+v))).trans
       (show (∫ v, ‖K v*P χ (t+v)‖) ≤ D*(∫ v, w v*‖P χ (t+v)‖) by
         rw [← integral_const_mul]
-        apply integral_mono hKi.norm (hNormI.const_mul D)
+        apply integral_mono_of_nonneg (Eventually.of_forall fun v=>norm_nonneg _) (hNormI.const_mul D)
+        apply Eventually.of_forall
         intro v
         change ‖K v * P χ (t+v)‖ ≤ D*(w v*‖P χ (t+v)‖)
         rw [norm_mul,← mul_assoc]

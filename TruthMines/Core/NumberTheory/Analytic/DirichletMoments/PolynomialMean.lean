@@ -135,7 +135,7 @@ private theorem log_gap_of_residue {q M n m : ℕ} [NeZero q]
 
 open Classical in
 /-- A Dirichlet polynomial with arbitrary finite support below M has mean
-square at one modulus bounded by the conductor times the separated-frequency
+square at one modulus bounded by its totient times the separated-frequency
 estimate. The shift v is arbitrary, including shifts depending on an
 independent integration variable. -/
 theorem dirichlet_polynomial_mean_square_le {q : ℕ} [NeZero q] {M : ℕ}

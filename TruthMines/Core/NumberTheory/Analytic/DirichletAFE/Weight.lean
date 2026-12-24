@@ -35,6 +35,12 @@ theorem analyticLength_pos (hq:0<q) (s:ℂ) (k:ℕ) : 0<analyticLength q s k := 
 noncomputable def weightKernel (χ:DirichletCharacter ℂ q) (s:ℂ) (k:ℕ) (x:ℝ) (w:ℂ) : ℂ :=
   testKernel s k w*(archFactor χ (s+w)/archFactor χ s)^k*(x:ℂ)^(-w)
 
+omit [NeZero q] in
+/-- Separates the argument dependence of the weight from its conductor-gamma kernel. -/
+theorem weightKernel_factor (χ:DirichletCharacter ℂ q) (s:ℂ) (k:ℕ) (x:ℝ) (w:ℂ) :
+    weightKernel χ s k x w=weightKernel χ s k 1 w*(x:ℂ)^(-w) := by
+  simp only [weightKernel,ofReal_one,one_cpow,mul_one]
+
 /-- Smooth weight on the right-hand contour. -/
 noncomputable def smoothWeight (χ:DirichletCharacter ℂ q) (s:ℂ) (k:ℕ) (x:ℝ) : ℂ :=
   verticalIntegral (fun w=>weightKernel χ s k x w/w) 1
