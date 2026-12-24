@@ -51,15 +51,18 @@ variable (f : X ⟶ Spec (.of K)) (g : Y ⟶ Spec (.of K)) [LocallyOfFiniteType 
 abbrev pointBasisOne (T : Scheme.{u}) [CompactSpace T] (x : T) : AlgebraicCycle T ℤ :=
   (cycleFiniteEquiv T).symm (Finsupp.single x 1)
 
+/-- The integral fundamental cycle is precisely the point cycle of the generic point. -/
+theorem fundamentalCycle_eq_pointBasisOne (T : Scheme.{u}) [IsIntegral T] [AlgebraicGeometry.IsNoetherian T] :
+    fundamentalCycle T = pointBasisOne T (genericPoint T) := by
+  ext t
+  change fundamentalCycle T t = Finsupp.single (genericPoint T) (1:ℤ) t
+  rw [fundamentalCycle_of_integral,Finsupp.single_apply]
+  split_ifs <;> simp_all
+
 private theorem extend_fundamental (B : IntegralSubscheme Y) :
     cycleExtend (X := B.carrier) (Y := Y) ⟨B.inclusion,B.inclusion.isClosedEmbedding.injective⟩
       (fundamentalCycle B.carrier) = pointBasisOne Y (B.inclusion (genericPoint B.carrier)) := by
-  have h : fundamentalCycle B.carrier = pointBasisOne B.carrier (genericPoint B.carrier) := by
-    ext y
-    change fundamentalCycle B.carrier y = Finsupp.single (genericPoint B.carrier) (1:ℤ) y
-    rw [fundamentalCycle_of_integral,Finsupp.single_apply]
-    split_ifs <;> simp_all
-  rw [h]
+  rw [fundamentalCycle_eq_pointBasisOne B.carrier]
   apply (cycleFiniteEquiv Y).injective
   simp [pointBasisOne,cycleExtend,Finsupp.mapDomain_single]
 

@@ -3,6 +3,7 @@ module
 
 public import TruthMines.Core.Geometry.EtaleMotives.ExteriorDescentLeft
 public import TruthMines.Core.Geometry.EtaleMotives.ExteriorSymmetry
+public import TruthMines.Core.Geometry.EtaleMotives.FieldChowLocalization
 
 /-! # The integral exterior product on Chow groups over a field
 
@@ -12,7 +13,7 @@ cycle of their product, with local lengths at all components. There is no
 perfectness, separability, geometric integrality, smoothness or projectivity
 assumption. This is not the intersection product on one scheme.
 
-References: Fulton, *Intersection Theory*, §1.10; Stacks Project, Tag 0EPH.
+References: Fulton, *Intersection Theory*, §1.10; Stacks Project, Tags 0FBV and 0EPH.
 -/
 @[expose] public noncomputable section
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
@@ -84,5 +85,27 @@ previously defined scheme-theoretic exterior cycle. -/
 @[simp] theorem chowExterior_mk (i j : ℤ) (a : degreeCycles (.ofField f) i) (b : degreeCycles (.ofField g) j) :
     chowExterior f g i j (QuotientAddGroup.mk' _ a) (QuotientAddGroup.mk' _ b) =
       QuotientAddGroup.mk' _ (gradedExteriorCycle f g i j a b) := rfl
+
+open scoped TensorProduct
+
+omit [AlgebraicGeometry.IsNoetherian X] [AlgebraicGeometry.IsNoetherian Y] [AlgebraicGeometry.IsNoetherian (pullback f g)] in
+/-- Stacks, Tag 0FBV, in its integral tensor-product form. For finite type
+schemes over an arbitrary field the Noetherian instances on both factors
+and their product are constructed, not supplied by the caller. -/
+def chowExteriorTensor [QuasiCompact f] [QuasiCompact g] (i j : ℤ) :
+    letI := noetherianOverField f
+    letI := noetherianOverField g
+    letI := noetherianOverField (pullback.fst f g ≫ f)
+    (ChowGroup (.ofField f) i ⊗[ℤ] ChowGroup (.ofField g) j) →ₗ[ℤ]
+      ChowGroup (.ofField (pullback.fst f g ≫ f)) (i+j) := by
+  let := noetherianOverField f
+  let := noetherianOverField g
+  let := noetherianOverField (pullback.fst f g ≫ f)
+  exact TensorProduct.lift (LinearMap.mk₂ ℤ (fun a b ↦ chowExterior f g i j a b)
+    (by intros; simp) (by intros; simp) (by intros; simp) (by intros; simp))
+
+@[simp] theorem chowExteriorTensor_tmul [QuasiCompact f] [QuasiCompact g] (i j : ℤ)
+    (a : ChowGroup (.ofField f) i) (b : ChowGroup (.ofField g) j) :
+    chowExteriorTensor f g i j (a ⊗ₜ[ℤ] b) = chowExterior f g i j a b := rfl
 
 end TruthMines.Core.Geometry.EtaleMotives
