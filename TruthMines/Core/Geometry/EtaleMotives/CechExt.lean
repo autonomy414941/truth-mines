@@ -67,7 +67,7 @@ theorem lift_coboundary {P : Type w} {A : Type w'} [AddCommGroup A]
 
 private theorem free_eq_zero_of_empty {P : Type w} (h : ¬ Nonempty P)
     (x : FreeAbelianGroup P) : x = 0 := by
-  letI : IsEmpty P := ⟨fun p => h ⟨p⟩⟩
+  haveI : IsEmpty P := ⟨fun p => h ⟨p⟩⟩
   exact Subsingleton.elim x 0
 
 section Presheaf
@@ -107,6 +107,13 @@ structure Cocycle where
   cocycle : ∀ U p q r, val U p q + val U q r = val U p r
   naturality : ∀ {U V : Cᵒᵖ} (f : U ⟶ V) p q,
     A.map f (val U p q) = val V (P.map f p) (P.map f q)
+
+@[ext]
+theorem Cocycle.ext {c d : Cocycle P A} (h : c.val = d.val) : c = d := by
+  cases c
+  cases d
+  cases h
+  rfl
 
 abbrev augmentationKernel := kernel (augmentationPresheaf P)
 
@@ -456,6 +463,25 @@ theorem cocycleClass_refine (hP : LocallyInhabited P J) (hQ : LocallyInhabited Q
   rw [cocycleClass, cocycleClass, cocycleSheafMap_refine, ← Ext.mk₀_comp_mk₀,
     ← Ext.comp_assoc_of_second_deg_zero, h]
 
+
+/-- A compatible global choice trivializes every one-cocycle class. -/
+theorem cocycleClass_zero_of_section (hP : LocallyInhabited P J) (c : Cocycle P B.obj)
+    (s : ∀ U, P.obj U) (hs : ∀ {U V : Cᵒᵖ} (f : U ⟶ V), P.map f (s U) = s V) :
+    cocycleClass P J B hP c = 0 := by
+  let b : P ⟶ B.obj ⋙ forget Ab.{w} :=
+    { app U := ↾fun p => c.val U (s U) p
+      naturality U V f := by
+        apply ConcreteCategory.hom_ext
+        intro p
+        change c.val V (s V) (P.map f p) = B.obj.map f (c.val U (s U) p)
+        rw [c.naturality, hs] }
+  have e : c = cocycleCoboundary b := by
+    apply Cocycle.ext
+    funext U p q
+    change c.val U p q = c.val U (s U) q - c.val U (s U) p
+    rw [← c.cocycle U (s U) p q]
+    abel
+  rw [e, cocycleClass_coboundary]
 
 end ExtClass
 
