@@ -112,8 +112,7 @@ different structure.
   `VossConjecture (k : ℕ)`, `VossConjectureAtFive`, `VossConjectureFailsForAllKGeFive`, and the
   closed claims
   `Claim.vossConjectureAtFive_disproved` and `Claim.vossConjectureFailsForAllKGeFive`.
-- `Counterexample.lean`: `module` proof file containing the helper lemmas
-  `connectedComponent_supp_ncard_eq_card`, `cycle_length_le_card`, and
+- `Counterexample.lean`: `module` proof file containing the helper lemma
   `circumference_eq_of_bounds`, together with `vossGraph`, connectivity, minimum degree, exact
   circumference `4a`, universal missed-star theorem, and main parametric and concrete disproof
   theorems (`voss_conjecture_counterexample_all_ge_five`, `voss_conjecture_counterexample_k5_59`).

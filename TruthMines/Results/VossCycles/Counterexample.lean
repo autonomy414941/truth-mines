@@ -42,21 +42,6 @@ namespace TruthMines.Results.VossCycles
 
 open SimpleGraph Finset
 
-/-- In a finite graph, `c.supp.ncard` coincides with `Fintype.card c.supp`. -/
-lemma connectedComponent_supp_ncard_eq_card {V : Type*} [Fintype V] {G : SimpleGraph V}
-    (c : G.ConnectedComponent) [Fintype c.supp] :
-    c.supp.ncard = Fintype.card c.supp := by
-  rw [Set.ncard_eq_toFinset_card', Set.toFinset_card]
-
-/-- Every cycle in a finite graph has length at most `Fintype.card V`. -/
-lemma cycle_length_le_card {V : Type*} [Fintype V] {G : SimpleGraph V} {a : V}
-    (C : G.Walk a a) (hC : C.IsCycle) : C.length ≤ Fintype.card V := by
-  have hnodup : C.support.tail.Nodup := hC.support_nodup
-  have hlen : C.support.tail.length = C.length := by
-    rw [List.length_tail, C.length_support]; omega
-  rw [← hlen]
-  exact hnodup.length_le_card
-
 /-- If `m` is an upper bound on all cycle lengths in `G` and is attained by some cycle, then
 `circumference G = m`. -/
 lemma circumference_eq_of_bounds {V : Type*} [Fintype V] [DecidableEq V]
