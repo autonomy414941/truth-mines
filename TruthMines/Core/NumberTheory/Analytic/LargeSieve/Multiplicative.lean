@@ -31,7 +31,7 @@ open Finset ComplexConjugate
 namespace TruthMines.Core.NumberTheory.Analytic.LargeSieve
 
 /-- A sum over residues of a function supported on units. -/
-private lemma sum_eq_sum_units {q : ℕ} [NeZero q] {G : ZMod q → ℂ}
+lemma sum_eq_sum_units {q : ℕ} [NeZero q] {G : ZMod q → ℂ}
     (hG : ∀ a, ¬ IsUnit a → G a = 0) :
     ∑ a, G a = ∑ a : (ZMod q)ˣ, G a := by
   symm
@@ -92,7 +92,7 @@ theorem norm_gaussSum_sq {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q} (h
   exact mul_left_cancel₀ hpos.ne' this
 
 /-- Parseval for Dirichlet characters. -/
-private lemma sum_char_parseval {q : ℕ} [NeZero q] (F : ZMod q → ℂ) :
+lemma sum_char_parseval {q : ℕ} [NeZero q] (F : ZMod q → ℂ) :
     ∑ χ : DirichletCharacter ℂ q, ‖∑ a : (ZMod q)ˣ, χ a * F a‖ ^ 2 =
       q.totient * ∑ a : (ZMod q)ˣ, ‖F a‖ ^ 2 := by
   classical
