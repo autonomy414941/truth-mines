@@ -9,8 +9,8 @@ and adele ring.
   subgroup, the Iwasawa decomposition statement and the adelic evaluation map.
 - `Spherical.lean` defines finite-place fixed vectors and the multiset
   convention for Satake eigenvalue data and its inverse Euler polynomial.
-  The existence of Satake parameters for unramified representations and the
-  Satake isomorphism are not part of this initial interface.
+  The existence and uniqueness of the unramified parameters and the Satake
+  isomorphism are proved in the normalized spherical modules below.
 
 - `Iwasawa.lean` proves Iwasawa decomposition for all matrix ranks over an
   arbitrary valuation subring, and specializes it to each Core finite place.
@@ -23,7 +23,8 @@ and adele ring.
   order (`d j / d i` integral for `i ≤ j`), and specializes it to each Core
   finite place. It instantiates the shared elimination framework of
   `Core.LinearAlgebra.GeneralLinear.Bruhat` with the valuation as pivot
-  weight. Uniqueness of the dominant diagonal is not asserted.
+  weight. For a Core finite place the ordered uniformizer exponents are
+  unique by `Spherical.diagonal_exponents_unique`.
 - `RankOne.lean` identifies the inverse Euler factor of the resulting
   rank-one parameter convention with the existing unramified
   `CFT.Hecke.eulerDen` from Core's Tate thesis modules.
@@ -153,9 +154,73 @@ coordinates. Each cell has `q^d` representatives with the same Borel
 weight. The root count cancels the pattern-dependent exponent; the
 remaining square-free sum is the native Euler coefficient, including
 when inducing values coincide. Evaluation at the identity is sufficient
-by the existing fixed-line theorem. The package does not use or claim
-the whole Satake isomorphism, arbitrary spherical irreducibles, or a
-global multiplicity-one theorem.
+by the existing fixed-line theorem. This elementary calculation feeds the
+full normalized isomorphism below; it does not prove global multiplicity one.
+
+## Normalized spherical Satake isomorphism
+
+[Spherical/NormalizedSatake.lean](Spherical/NormalizedSatake.lean) gives
+`Spherical.finitePlaceNormalizedSatake`: for every positive rank and every
+finite place of a number field, the complex spherical Hecke algebra for
+the actual standard integral subgroup is isomorphic to the algebra of
+permutation-invariant Laurent polynomials. No Cartan-decomposition
+hypothesis is required from callers: the proof applies the existing
+`finitePlace_cartan` in uniformizer coordinates of the same finite place.
+
+[CompactOpenHecke.lean](CompactOpenHecke.lean) shares the finite right-coset
+sum with the existing minuscule operators. The opposite endomorphism
+algebra of Mathlib's coset representation realizes finite convolution;
+evaluation at the identity coset gives finitely supported coefficients on
+true double cosets. The pinned Mathlib `HeckeRing` supplies the coset module,
+not a convolution algebra. Valuations of the exterior minors bound the Cartan labels of
+products; their top coefficient is a nonzero coset count. Induction in
+the dominance filtration then identifies monomials of the minuscule
+operators and the invertible central operator with a triangular basis.
+
+A minuscule operator of degree `r` maps to `(√q)^(r(n-r)) e_r`; the
+central uniformizer class maps to the product of the torus variables.
+This is the normalization of
+[Gross, Proposition 3.6 and (3.14)](https://people.math.harvard.edu/~gross/preprints/sat.pdf).
+[Spherical/Satake.lean](Spherical/Satake.lean)'s `finitePlaceNormalizedSatake_eigenvalue` identifies evaluation
+of the transform at the existing unramified inducing values with the
+action of **every** convolution operator on the normalized
+principal-series fixed line, not just the minuscule generators. This is
+a spectral construction; identification with the unipotent orbital integral
+in Gross (3.4) is not asserted.
+
+[Spherical/AdelicParameter.lean](Spherical/AdelicParameter.lean) supplies
+`Spherical.existsUnique_adelicSatakeParameter`. In an irreducible unitary
+Hilbert representation of the actual adelic group, every finite place with
+nonzero hyperspecial-fixed space has a unique unordered Core
+`SatakeParameter`. The normalized transform evaluated on that multiset is
+the eigenvalue of **every** spherical Hecke operator on the **entire**
+fixed space. The minuscule and determinant double cosets give every signed
+coefficient of its Euler polynomial, including the leading coefficient.
+The predicate explicitly requires a nonzero fixed space. As a calibration,
+`existsUnique_trivialAdelicSatakeParameter` proves in every rank that the
+trivial representation on the complex line satisfies the hypotheses and
+that every true double-coset eigenvalue is its right-coset count.
+The **local** character-to-parameter correspondence is
+[Gross, §6, (6.1)–(6.3)](https://people.math.harvard.edu/~gross/preprints/sat.pdf#page=11);
+the adelic assertion follows separately by the direct argument below.
+
+Restriction to one place is not assumed irreducible. Orthogonal compression
+identifies a double-coset sum with the number of its right cosets times
+the compressed translate. The complementary places commute with the local
+action, so the operator is scalar by Hilbert-space irreducibility, even
+when the single-place fixed space is infinite dimensional. The symmetric
+Laurent character determines the nonzero roots with multiplicities;
+repeated roots need no genericity assumption.
+
+[Spherical/CofiniteParameter.lean](Spherical/CofiniteParameter.lean) proves
+`Spherical.eventually_existsUnique_adelicSatakeParameter`: for a nonzero,
+strongly continuous irreducible unitary adelic representation, **all but
+finitely many finite places** have nonzero hyperspecial-fixed vectors and
+the parameter above. Indeed every integral single-place translate tends
+uniformly to the identity outside finite sets, so normalized compact Haar
+averaging of a nonzero vector cannot vanish there. This conclusion does
+not assert that the representation is automorphic, or that equality of
+its parameters almost everywhere determines the global representation.
 
 ## Unramified Casselman–Shalika
 
@@ -526,6 +591,57 @@ Fourier theory:
   and the [CslibFrontier rational canonical form](https://github.com/cslib-community/cslib-frontier/tree/7c25159ebb6c524deab1ccb0128ec99b9b4c1baf/CslibFrontier/Foundations/LinearAlgebra).
   This implementation uses native Mathlib cyclic quotients and independent
   MIT proofs rather than importing or adapting those implementations.
+- [Global/CyclicBaseChange/EllipticNorm.lean](Global/CyclicBaseChange/EllipticNorm.lean)
+  proves Arthur–Clozel I §1 Lemma 1.3(i)–(ii) using the actual
+  characteristic field of an invertible matrix with irreducible
+  characteristic polynomial. Its centralizer after extension is
+  the genuine cyclic étale tensor algebra (`extensionCentralizerEquiv`),
+  and its actual group of units is identified by `ellipticCentralizerUnitsEquiv`.
+  The specified matrix has an exact ordered cyclic norm preimage precisely
+  when the characteristic root is a tensor-algebra norm; if the characteristic
+  field contains the extension by an F-embedding, such a preimage exists;
+  in particular the isomorphism hypothesis stated in Lemma 1.3(ii), p. 8, suffices.
+  [TensorNorm](Global/CyclicBaseChange/TensorNorm.lean) compares the actual
+  determinant norm with the ordered Galois product, and decomposes the
+  scalar-extension algebra into the compositum factors via normal bases.
+  [LocalNormReciprocity](../Arith/CFT/LocalNormReciprocity.lean)
+  derives local norm compatibility from the existing class field
+  theory and globalization of finite-order local Galois characters.
+  Its arithmetic interface is parameterized by the existing `CFT.Reciprocity`;
+  `PadicEllipticNorm` instantiates it with the already proved class field
+  theory when establishing the unconditional local criterion.
+  [FieldTransport](Global/CyclicBaseChange/FieldTransport.lean) transports
+  ordered matrix norms and scalar norms along compatible field isomorphisms,
+  directly using the universe-polymorphic existing
+  [`Square.gal`](../ExtendedRiemannHypothesis/LFunction/Galois.lean)
+  and `Square.gal_apply_top` from the Artin infrastructure.
+  [PadicEllipticNorm](Global/CyclicBaseChange/PadicEllipticNorm.lean) and
+  [ArchimedeanEllipticNorm](Global/CyclicBaseChange/ArchimedeanEllipticNorm.lean)
+  prove the regular elliptic Lemma 1.4 for arbitrary abstract finite extensions of a p-adic field
+  and of the real field respectively, including ramified and non-disjoint
+  characteristic fields (characteristic-zero local fields only). In each case an actual matrix is an exact ordered
+  norm if and only if its determinant is an actual scalar field norm.
+  [CompletionEllipticNorm](Global/CyclicBaseChange/CompletionEllipticNorm.lean)
+  applies the criterion to the actual `PlaceGL` and scalar `Place.normMap`
+  at every finite and infinite number-field place, using the canonical
+  decomposition-group equivalence. It also proves the determinant characterization
+  of the image of the full ambient adelic ordered norm on any regular
+  elliptic completion component, including split and partially split
+  places (`adelic_padicComponent_norm_iff_det`,
+  `adelic_infinityComponent_norm_iff_det`). The first return of the
+  global generator yields its decomposition-group generator; the witness
+  is embedded at that place in the genuine restricted product. These
+  results are for cyclic extensions (or for a cyclic decomposition group
+  in the local criteria), not simultaneous rational norm membership at
+  all places.
+  For norm classes use the existing `rationalNormClasses_mem_range_iff_exactRepresentative`
+  directly with these exact criteria, without a second class-map interface.
+  These are classical local results (also compare the regular tensor and
+  elliptic criteria of [Langlands-lib, revision 20124de5](https://github.com/math-yiluo/Langlands-lib/tree/20124de54138ba3e96c8689cdaaf934ff299d2ba/Langlands/BaseChange));
+  this implementation connects them through independent proofs to the
+  native Core cyclic norm, CFT, and completions. The global local–global
+  matrix norm criterion, orbital matching, and automorphic descent
+  existence are not asserted.
 - [Arith/Adele/GaloisDescent.lean](../Arith/Adele/GaloisDescent.lean)
   proves the actual restricted-product adele-ring map and fixed-element
   characterization `A_E^{Γ} = A_F` for finite Galois number-field
@@ -557,7 +673,7 @@ Fourier theory:
   the algebraic and measured ambient-group geometry entering the global
   twisted trace calculation (on the full rational quotient, not a finite-volume
   central reduction); they do not assert the local-global norm criterion
-  of I §1, Lemma 1.2, the elliptic criteria of Lemmas 1.3–1.4, orbital-integral matching, the twisted trace identity, or
+  of I §1, Lemma 1.2, orbital-integral matching, the twisted trace identity, or
   global automorphic induction or descent.
 - [Global/RationalLattice.lean](Global/RationalLattice.lean) defines the
   diagonal rational embedding `rationalGL n K : GeneralLinearGroup (Fin n) K →* AdelicGL n K`

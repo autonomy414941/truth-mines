@@ -12,8 +12,8 @@ Let `K` be a number field containing a primitive `n`-th root of unity `ζ`, and 
 set of rational primes. This file counts the Galois characters `χ` of `K` with `χ ^ n = 1` that
 are unramified at every finite place above a prime outside `s`: there are at most
 `#K⟮S, n⟯ ≤ n ^ (#S + r + 1) · #Cl(K)[n]` of them, where `S` is the set of primes of `𝓞 K` above
-`s` and `r` is the unit rank. For `n = 2` no root of unity is needed. This makes
-`finite_galChar_unramifiedOutside` quantitative when `μ_n ⊆ K`.
+`s` and `r` is the unit rank. This makes `finite_galChar_unramifiedOutside` quantitative when
+`μ_n ⊆ K`.
 
 ## Main statements
 
@@ -24,8 +24,7 @@ are unramified at every finite place above a prime outside `s`: there are at mos
   hypothesis on the residue characteristic of `v`.
 * `card_galChar_unramifiedOutside_le`: the characters above inject into Mathlib's Selmer group
   `K⟮S, n⟯`.
-* `card_galChar_unramifiedOutside_le_pow`, `card_quadraticChar_unramifiedOutside_le_pow`: the
-  explicit bounds.
+* `card_galChar_unramifiedOutside_le_pow`: the explicit bound.
 
 ## Proof
 
@@ -40,8 +39,8 @@ above `v` has ramification index `1` (`Char.IsUnramified.relE`), so
 
 ## References
 
-* J. Neukirch, *Algebraic Number Theory*, Chapter IV, Proposition 3.3 (Kummer theory) and
-  Chapter V, Proposition 3.3 (ramification in Kummer extensions).
+* J. Neukirch, *Algebraic Number Theory*, Chapter IV, Theorem 3.3 (Kummer theory) and
+  Chapter V, Lemma 3.3 (ramification in tame Kummer extensions).
 * J. H. Silverman, *The Arithmetic of Elliptic Curves*, 2nd ed., proof of Proposition VIII.1.6.
 -/
 
@@ -152,14 +151,5 @@ theorem card_galChar_unramifiedOutside_le_pow (hζ : IsPrimitiveRoot ζ n) {s : 
         Nat.card (powMonoidHom n : ClassGroup (𝓞 K) →* ClassGroup (𝓞 K)).ker :=
   (card_galChar_unramifiedOutside_le hζ hs).trans
     (card_selmerGroup_le (finite_setOf_resPrime_mem hs) (Nat.pos_of_neZero n))
-
-/-- **The number of quadratic characters with restricted ramification.** A number field has at
-most `2 ^ (#S + r + 1) · #Cl(K)[2]` Galois characters `χ` with `χ ^ 2 = 1` unramified at every
-finite place above a prime outside the finite set `s`. -/
-theorem card_quadraticChar_unramifiedOutside_le_pow {s : Set Nat.Primes} (hs : s.Finite) :
-    Nat.card {χ : GalChar K // χ ^ 2 = 1 ∧ ∀ v : FinPlace K, v.resPrime ∉ s → χ.IsUnramified v} ≤
-      2 ^ ({v : FinPlace K | v.resPrime ∈ s}.ncard + Units.rank K + 1) *
-        Nat.card (powMonoidHom 2 : ClassGroup (𝓞 K) →* ClassGroup (𝓞 K)).ker :=
-  card_galChar_unramifiedOutside_le_pow (IsPrimitiveRoot.neg_one 0 (by decide)) hs
 
 end TruthMines.Core.NumberTheory.EllipticArithmetic.Selmer
