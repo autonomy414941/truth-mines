@@ -526,6 +526,35 @@ Fourier theory:
   and the [CslibFrontier rational canonical form](https://github.com/cslib-community/cslib-frontier/tree/7c25159ebb6c524deab1ccb0128ec99b9b4c1baf/CslibFrontier/Foundations/LinearAlgebra).
   This implementation uses native Mathlib cyclic quotients and independent
   MIT proofs rather than importing or adapting those implementations.
+- [Global/CyclicBaseChange/EllipticNorm.lean](Global/CyclicBaseChange/EllipticNorm.lean)
+  proves Arthur–Clozel I §1 Lemma 1.3(i)–(ii) using the actual
+  characteristic field of an invertible matrix with irreducible
+  characteristic polynomial. Its centralizer after extension is
+  the genuine cyclic étale tensor algebra (`extensionCentralizerEquiv`),
+  and its actual group of units is identified by `ellipticCentralizerUnitsEquiv`.
+  The specified matrix has an exact ordered cyclic norm preimage precisely
+  when the characteristic root is a tensor-algebra norm; if the characteristic
+  field is isomorphic to the extension, such a preimage exists.
+  [TensorNorm](Global/CyclicBaseChange/TensorNorm.lean) compares the actual
+  determinant norm with the ordered Galois product, and decomposes the
+  scalar-extension algebra into the compositum factors via normal bases.
+  [LocalNormReciprocity](Global/CyclicBaseChange/LocalNormReciprocity.lean)
+  derives local norm compatibility from the existing class field
+  theory and globalization of finite-order local Galois characters.
+  [FieldTransport](Global/CyclicBaseChange/FieldTransport.lean) transports
+  ordered matrix norms and scalar norms along compatible field isomorphisms.
+  [PadicEllipticNorm](Global/CyclicBaseChange/PadicEllipticNorm.lean) and
+  [ArchimedeanEllipticNorm](Global/CyclicBaseChange/ArchimedeanEllipticNorm.lean)
+  prove Lemma 1.4 for arbitrary abstract finite extensions of a p-adic field
+  and of the real field respectively, including ramified and non-disjoint
+  characteristic fields. In each case an actual matrix is an exact ordered
+  norm if and only if its determinant is an actual scalar field norm.
+  These are classical local results (also compare the regular tensor and
+  elliptic criteria of [Langlands-lib, revision 20124de5](https://github.com/math-yiluo/Langlands-lib/tree/20124de54138ba3e96c8689cdaaf934ff299d2ba/Langlands/BaseChange));
+  this implementation connects them through independent proofs to the
+  native Core cyclic norm, CFT, and completions. The global local–global
+  matrix norm criterion, orbital matching, and automorphic descent
+  existence are not asserted.
 - [Arith/Adele/GaloisDescent.lean](../Arith/Adele/GaloisDescent.lean)
   proves the actual restricted-product adele-ring map and fixed-element
   characterization `A_E^{Γ} = A_F` for finite Galois number-field
@@ -557,7 +586,7 @@ Fourier theory:
   the algebraic and measured ambient-group geometry entering the global
   twisted trace calculation (on the full rational quotient, not a finite-volume
   central reduction); they do not assert the local-global norm criterion
-  of I §1, Lemma 1.2, the elliptic criteria of Lemmas 1.3–1.4, orbital-integral matching, the twisted trace identity, or
+  of I §1, Lemma 1.2, orbital-integral matching, the twisted trace identity, or
   global automorphic induction or descent.
 - [Global/RationalLattice.lean](Global/RationalLattice.lean) defines the
   diagonal rational embedding `rationalGL n K : GeneralLinearGroup (Fin n) K →* AdelicGL n K`
