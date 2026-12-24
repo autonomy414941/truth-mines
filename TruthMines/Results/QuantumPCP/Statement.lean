@@ -15,10 +15,11 @@ public import TruthMines.Core.OperatorTheory.ManyBody.Kitaev.Verifier
 # Target Statement Specification: The Quantum PCP Conjecture (Open Quantum Problem A6)
 
 Self-contained formal specification of the constant-promise-gap Quantum PCP Conjecture
-(Aharonov, Arad, and Vidick, *ACM SIGACT News* **44**(2), 47–79 (2013), `arXiv:1309.7495`,
-Conjecture 1.3 and Footnote 2; Buhrman, Helsen, and Weggemans, *Quantum* **9**, 1791 (2025),
-`arXiv:2403.04841`, Section 1.2.2; Open Quantum Problem A6), depending exclusively on `Mathlib.*`
-and `TruthMines.Core.*`:
+(Open Quantum Problem A6; fixed-threshold normalized `0 ≼ h_i ≼ I` strengthening of Aharonov, Arad,
+and Vidick, *ACM SIGACT News* **44**(2), 47–79 (2013), `arXiv:1309.7495`, Definition 1.1 (p. 4),
+Conjecture 1.3 (p. 6), and the paragraph after Conjecture 1.4 with Footnote 5 (p. 6); Buhrman,
+Helsen, and Weggemans, *Quantum* **9**, 1791 (2025), `arXiv:2403.04841`, Section 1.2.2), depending
+exclusively on `Mathlib.*` and `TruthMines.Core.*`:
 
 * `PromiseProblem`, `UnivGate`, `evalUnivGate`, `evalUnivCircuit`, `CircuitSym`: self-contained
   promise-problem container and exact universal elementary gate set
@@ -160,11 +161,10 @@ def encodeUnivGate {N : ℕ} (g : UnivGate N) : List CircuitSym :=
 /-! ## 2. Qudit `k`-Local Hamiltonians `H = m⁻¹ ∑_{i=1}^m h_i` (`0 ≼ h_i ≼ I`) -/
 
 /-- Exact matrix entry `(r₀ + r₁ √2) + i (s₀ + s₁ √2) ∈ ℚ(i, √2) ⊂ ℂ`.
-In the affirmative (`QMA`-hardness) direction, restricting target local-term entries to `ℚ(i, √2)`
-makes `Claim.QuantumPCPConjecture` at least as strong as formulations over general polynomial-bit
-algebraic or complex entries (while directly covering Clifford+T and Feynman–Kitaev terms); for
-dense rational/dyadic approximation stability of constant-gap containment statements across general
-complex Hermitian terms, see `psd_perturbation_energy_abs_sub_le` in `Bridges.lean`. -/
+Restricting target local-term entries to `ℚ(i, √2)` defines a subproblem of general polynomial-bit
+algebraic or rational-imaginary local Hamiltonians (while directly covering Clifford+T and
+Feynman–Kitaev terms), so proving `QMA`-hardness (`Claim.QuantumPCPConjecture`) over `ℚ(i, √2)`
+implies `QMA`-hardness for larger entry families. -/
 abbrev AlgEntry : Type := ℚ × ℚ × ℚ × ℚ
 
 /-- Complex evaluation of an `AlgEntry`. -/
@@ -561,9 +561,11 @@ def encodeBQPSampler (S : BQPSamplerData) : List CircuitSym :=
   (S.initBits.map fun b => if b then CircuitSym.opX else CircuitSym.opZ) ++
     [CircuitSym.stageSep] ++ (S.gates.flatMap encodeUnivGate)
 
-/-- Uniform quantum polynomial-time (`BQP`) promise reduction (`AAV13` Conjecture 1.3; `BHW25`
-Section 1.2.2): a polynomial-time generated quantum circuit outputs an `LHSym` instance in `Q.yes`
-with probability `≥ 2/3` on `x ∈ P.yes` and in `Q.no` with probability `≥ 2/3` on `x ∈ P.no`. -/
+/-- Uniform quantum polynomial-time (`BQP`) promise reduction (`AAV13` Conjecture 1.3 and p. 6,
+Footnote 5; `BHW25` Section 1.2.2): a polynomial-time generated quantum circuit outputs a single
+sampled `LHSym` instance (decoded from full-register computational-basis measurement) lying in
+`Q.yes` with probability `≥ 2/3` on `x ∈ P.yes` and in `Q.no` with probability `≥ 2/3` on
+`x ∈ P.no` (fixing a two-sided success threshold strictly above the trivial `1/2` coin-flip bound). -/
 def QuantumPolyTimeReducible
     (P : PromiseProblem (List Bool)) (Q : PromiseProblem (List LHSym)) : Prop :=
   ∃ gen : List Bool → BQPSamplerData,
@@ -572,16 +574,17 @@ def QuantumPolyTimeReducible
     (∀ x ∈ P.no, (2 : ℝ) / 3 ≤ (gen x).outputProbIn Q.no)
 
 /-- `QMA`-hardness under uniform quantum polynomial-time (`BQP`) promise reductions (`AAV13`
-Conjecture 1.3). -/
+Conjecture 1.3 and p. 6, Footnote 5). -/
 def QMAHardQuantum (Q : PromiseProblem (List LHSym)) : Prop :=
   ∀ P : PromiseProblem (List Bool), InQMA P → QuantumPolyTimeReducible P Q
 
-/-- **The Quantum PCP Conjecture (Aharonov, Arad, and Vidick, arXiv:1309.7495, Conjecture 1.3;
-Open Quantum Problem A6)**:
+/-- **The Quantum PCP Conjecture (Open Quantum Problem A6; fixed-threshold normalized `0 ≼ h_i ≼ I`
+formulation strengthening Aharonov, Arad, and Vidick, arXiv:1309.7495, Definition 1.1 &
+Conjecture 1.3)**:
 There exist fixed `k ≥ 1`, fixed finite local dimension `d ≥ 2`, and constants `0 ≤ a < b ≤ 1`
 (constant promise gap `b - a > 0`) such that distinguishing `λ_min(H) ≤ a` from `λ_min(H) ≥ b`
-for `k`-local Hamiltonians `H = m⁻¹ ∑_{i=1}^m h_i` (`0 ≼ h_i ≼ I`, `n ≥ 1`, `m ≥ 1`) is `QMA`-hard
-under quantum polynomial-time reductions. -/
+for `k`-local Hamiltonians `H = m⁻¹ ∑_{i=1}^m h_i` (`0 ≼ h_i ≼ I`, `n ≥ 1`, `m ≥ 1`, entries in
+`ℚ(i, √2)`) is `QMA`-hard under quantum polynomial-time reductions. -/
 def Claim.QuantumPCPConjecture : Prop :=
   ∃ (k d : ℕ) (a b : ℝ) (hd : 2 ≤ d) (hab : a < b),
     1 ≤ k ∧ 0 ≤ a ∧ b ≤ 1 ∧
