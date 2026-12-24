@@ -6,7 +6,7 @@ public import TruthMines.Core.MeasureTheory.GaugeTheory.FiniteVolumeWilsonMeasur
 /-!
 # Center sheets in the genuine periodic SU(2) Wilson integral
 
-A link sign changes the four bordering plaquette signs by a cellular coboundary,
+The signs on the four boundary links multiply to the sign change of each plaquette,
 including repeated sides on short tori. The same change of variables preserves
 product Haar, not necessarily the Wilson Gibbs measure. Consequently a twisted
 partition function depends only on the sheet modulo such coboundaries.

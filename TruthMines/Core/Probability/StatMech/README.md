@@ -20,7 +20,8 @@ with its sharpness, the critical inverse temperature `log (1 + √q)` on `ℤ²`
 in infinite volume, with a criterion for uniqueness. The cluster expansion for abstract polymer
 systems and the hard-core lattice gas are in [`ClusterExpansion/`](ClusterExpansion/README.md).
 Target 3 is in [`Loewner/`](Loewner/README.md) (the Loewner equation and Schramm's theorem on
-`SLE_κ`), [`TriangularLattice/`](TriangularLattice/README.md) (Cardy's formula) and
+`SLE_κ`), [`RandomCurves/`](RandomCurves/README.md) (tightness of random curves),
+[`TriangularLattice/`](TriangularLattice/README.md) (Cardy's formula and the exploration path) and
 [`SelfAvoidingWalk/`](SelfAvoidingWalk/README.md) (the connective constant of the honeycomb
 lattice).
 
@@ -59,6 +60,8 @@ only on `E`, because the edges off `E` are given by the boundary condition.
 - [`SharpThreshold.lean`](SharpThreshold.lean): sequences of functions with
   `n θ_n (1 - θ_n) ≤ 2 (θ_0 + … + θ_{n-1}) θ_n'` have a sharp threshold
   (`IsThresholdFamily.exp_decay_or_le_lim`).
+- [`Menger.lean`](Menger.lean): **Menger's theorem** for finite sets of directed edges, with paths
+  between two sets of vertices. It is used for disjoint arms in percolation.
 - [`Percolation/Basic.lean`](Percolation/Basic.lean): open paths (`ConnectedIn`, `Escapes`), open
   clusters, the percolation probability `theta`, the critical probability
   `criticalProbability = sup {p | θ(p) = 0}`, and the finite edge sets exploring these events.
@@ -292,13 +295,22 @@ of `SLE_κ` for some `κ ≥ 0` if and only if it is scale invariant and has the
 (`exists_eq_sleMeasure_iff`). It also proves Kolmogorov's continuity criterion on `[0, ∞)` and the
 existence of Brownian motion.
 
+## Random curves
+
+The directory [`RandomCurves/`](RandomCurves/README.md) belongs to Target 3, too. It treats the
+space of curves modulo reparametrization and characterizes its relatively compact sets
+(`isCompact_closure_image_mk_iff`) and its tight families of laws (`isTightMeasureSet_curve_iff`).
+It proves the **theorem of Aizenman and Burchard** that power bounds for the probabilities that a
+random curve crosses an annulus many times imply tightness (`isTightMeasureSet_of_crosses`).
+
 ## Site percolation on the triangular lattice
 
 The directory [`TriangularLattice/`](TriangularLattice/README.md) belongs to Target 3, too. It
 treats site percolation at `p = 1 / 2` on the triangular lattice: the Russo–Seymour–Welsh theorem
 and the one-arm estimate, Smirnov's theorem on the scaling limit of the separation probabilities in
 an equilateral triangle (`tendsto_separation`), and **Cardy's formula** for this triangle
-(`cardy_formula_triangular`).
+(`cardy_formula_triangular`). It also proves that the laws of the rescaled exploration paths in these
+triangles are tight (`isTightMeasureSet_explorationCurve`).
 
 ## Self-avoiding walks on the honeycomb lattice
 
