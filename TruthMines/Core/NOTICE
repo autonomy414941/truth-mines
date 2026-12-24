@@ -594,3 +594,14 @@ Quadratic/QuadraticLogTranslation, and the DensityHybrid and DensityWindow modul
 under the [Apache License 2.0](LICENSE-APACHE). The present proof uses the existing Core
 weighted multiplicative sieve on translated integer intervals, preserves the arithmetic
 weight through localization, and states the result for ordinary Dirichlet complex powers.
+
+## Ordered Smith and Frobenius rational canonical forms (Apache-2.0 portions)
+
+`LinearAlgebra/Matrix/{OrderedSmith,CauchyBinet,SmithDivisors,RationalCanonical}.lean`
+adapt the needed proofs from Samuel Schlesinger,
+[cslib-frontier revision 7c25159ebb6c](https://github.com/cslib-community/cslib-frontier/tree/7c25159ebb6c524deab1ccb0128ec99b9b4c1baf/CslibFrontier/Foundations/LinearAlgebra)
+under the [Apache License 2.0](LICENSE-APACHE). The port omits the unrelated
+integer Hermite, Diophantine, lattice and centralizer results, updates imports
+and namespaces to Core and Mathlib 4.35, and adds field-extension compatibility
+and fixed-class descent on the actual Frobenius invariants. The upstream
+copyright notice and Apache-2.0 designation are retained in each source file.
