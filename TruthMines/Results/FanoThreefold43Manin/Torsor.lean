@@ -3,7 +3,7 @@ module
 public import Mathlib.Algebra.Order.Floor.Ring
 public import Mathlib.Data.Int.Interval
 public import Mathlib.Data.Nat.GCD.BigOperators
-public import TruthMines.FanoThreefold43Manin.Model
+public import TruthMines.Results.FanoThreefold43Manin.Model
 
 /-!
 # Universal Torsor Bijection and `20`-Section `ℤ`-Saturation for Smooth Fano Threefold No. 4-3
@@ -35,7 +35,7 @@ open scoped Classical
 
 @[expose] public noncomputable section
 
-namespace TruthMines.FanoThreefold43Manin
+namespace TruthMines.Results.FanoThreefold43Manin
 
 /-! ### Canonical Sign-Normalized Primitive Integer Pairs `IsCanon2` -/
 
@@ -997,6 +997,6 @@ lemma zariskiOpenBoundedHeight_finite (U : Set Fano43Point) (B : ℝ) :
     (zariskiOpenBoundedHeight U B).Finite :=
   (northcott_finite B).subset fun _ h => h.2
 
-end TruthMines.FanoThreefold43Manin
+end TruthMines.Results.FanoThreefold43Manin
 
 end

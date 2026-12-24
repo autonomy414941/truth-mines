@@ -5,8 +5,8 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 public import Mathlib.Data.Nat.Squarefree
 public import Mathlib.NumberTheory.ArithmeticFunction.Moebius
 public import Mathlib.NumberTheory.LegendreSymbol.QuadraticChar.Basic
-public import TruthMines.FanoThreefold43Manin.PeyreConstant
-public import TruthMines.FanoThreefold43Manin.SmallZSlab
+public import TruthMines.Results.FanoThreefold43Manin.PeyreConstant
+public import TruthMines.Results.FanoThreefold43Manin.SmallZSlab
 
 /-!
 # Pólya–Vinogradov Character Bounds for Jacobi Symbols and `chiZ`
@@ -23,7 +23,7 @@ open scoped Classical
 
 @[expose] public noncomputable section
 
-namespace TruthMines.FanoThreefold43Manin
+namespace TruthMines.Results.FanoThreefold43Manin
 
 /-! ### Section 1: Additive Characters `eAdd m a = exp(2 π i a / m)` and Trigonometric Bounds -/
 
@@ -1712,6 +1712,6 @@ theorem abs_sum_chiZ_div_Icc_polya_le {D : ℤ} (hD : D ≠ 0) (hnsq : ¬ IsSqua
   · rw [Finset.Icc_eq_empty hle, Finset.sum_empty, abs_zero]
     exact div_nonneg hB_nn hK₁_pos.le
 
-end TruthMines.FanoThreefold43Manin
+end TruthMines.Results.FanoThreefold43Manin
 
 end

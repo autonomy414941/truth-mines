@@ -1,8 +1,11 @@
-import TruthMines.FanoThreefold43Manin.Torsor
-import TruthMines.FanoThreefold43Manin.PeyreConstant
-import TruthMines.FanoThreefold43Manin.ThinFibers
-import TruthMines.FanoThreefold43Manin.ZariskiComplement
-import TruthMines.FanoThreefold43Manin.ConeAssembly
+module
+
+public import TruthMines.Results.FanoThreefold43Manin.Statement
+import TruthMines.Results.FanoThreefold43Manin.Torsor
+import TruthMines.Results.FanoThreefold43Manin.PeyreConstant
+import TruthMines.Results.FanoThreefold43Manin.ThinFibers
+import TruthMines.Results.FanoThreefold43Manin.ZariskiComplement
+import TruthMines.Results.FanoThreefold43Manin.ConeAssembly
 
 /-!
 # Thin-Set Manin–Peyre Asymptotic and Zariski-Open Peyre Excess for Smooth Fano Threefold No. 4-3
@@ -42,20 +45,17 @@ open scoped Topology
 
 noncomputable section
 
-namespace TruthMines.FanoThreefold43Manin
+namespace TruthMines.Results.FanoThreefold43Manin
 
 /-- **Strict Positivity of Peyre's Constant for Smooth Fano Threefold No. 4-3**:
 `c_Peyre(X) = (5 / 144) · ω_∞(X(ℝ)) · ∏_p τ_p(X) > 0`. -/
-theorem peyreConstant_pos : 0 < peyreConstant := peyreConstant_pos_impl
+public theorem peyreConstant_pos : Claim.peyreConstant_pos := peyreConstant_pos_impl
 
 /-- **Quantitative Thin-Set Manin–Peyre Formula for Smooth Fano Threefold No. 4-3**:
 Counting rational points `P ∈ X(ℚ) \ Z_LST(X)` of anticanonical height `H_{-K_X}(P) ≤ B` outside the
 thin Lehmann–Sengupta–Tanimoto exceptional set satisfies
 `|N(X(ℚ) \ Z_LST(X), B) - c_Peyre(X) B (log B)³| = O(B (log B)² (log log B)²)` for all `B ≥ 3`. -/
-theorem fano43_thin_manin_peyre_error :
-    ∃ C : ℝ, 0 < C ∧ ∀ B : ℝ, 3 ≤ B →
-      |((thinComplementBoundedHeight B).ncard : ℝ) - peyreConstant * B * (Real.log B) ^ 3| ≤
-        C * B * (Real.log B) ^ 2 * (Real.log (Real.log B)) ^ 2 :=
+public theorem fano43_thin_manin_peyre_error : Claim.fano43_thin_manin_peyre_error :=
   fano43_thin_manin_peyre_error_impl
 
 private lemma tendsto_log_log_sq_div_log :
@@ -67,10 +67,9 @@ private lemma tendsto_log_log_sq_div_log :
 
 /-- **Thin-Set Manin–Peyre Asymptotic for Smooth Fano Threefold No. 4-3**:
 `N(X(ℚ) \ Z_LST(X), B) / (B (log B)³) → c_Peyre(X)` as `B → ∞`. -/
-theorem fano43_thin_manin_peyre_asymptotic :
-    Tendsto
-      (fun B : ℝ => ((thinComplementBoundedHeight B).ncard : ℝ) / (B * (Real.log B) ^ 3))
-      atTop (𝓝 peyreConstant) := by
+public theorem fano43_thin_manin_peyre_asymptotic :
+    Claim.fano43_thin_manin_peyre_asymptotic := by
+  unfold Claim.fano43_thin_manin_peyre_asymptotic
   obtain ⟨C, hC_pos, herr⟩ := fano43_thin_manin_peyre_error
   rw [Metric.tendsto_nhds]
   intro ε hε
@@ -122,12 +121,9 @@ identically (`thin_split_fiber_zariski_open_lower_bound`) yields `≥ 2 c_U B (l
 `U ∩ InThinLST` off the accumulating `-K_X`-lines, forcing
 `#(zariskiOpenBoundedHeight U B) ≥ (c_Peyre(X) + c_U) B (log B)³` eventually and refuting the
 Zariski-open Manin–Peyre prediction with Peyre's constant `c_Peyre(X)`. -/
-theorem fano43_zariski_open_peyre_excess :
-    ∀ {U : Set Fano43Point}, ContainsNonemptyZariskiOpen U →
-      ∃ c_U : ℝ, 0 < c_U ∧
-        ∀ᶠ B : ℝ in atTop,
-          (peyreConstant + c_U) * B * (Real.log B) ^ 3 ≤
-            ((zariskiOpenBoundedHeight U B).ncard : ℝ) := by
+public theorem fano43_zariski_open_peyre_excess :
+    Claim.fano43_zariski_open_peyre_excess := by
+  unfold Claim.fano43_zariski_open_peyre_excess
   intro U hU
   obtain ⟨c_U, hc_pos, hev_thin⟩ := thin_split_fiber_zariski_open_lower_bound hU
   obtain ⟨C_main, hCm_pos, herr_main⟩ := fano43_thin_manin_peyre_error
@@ -213,6 +209,6 @@ theorem fano43_zariski_open_peyre_excess :
     herr_zar B hB3
   linarith
 
-end TruthMines.FanoThreefold43Manin
+end TruthMines.Results.FanoThreefold43Manin
 
 end

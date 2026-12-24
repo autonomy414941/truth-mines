@@ -1,7 +1,7 @@
 module
 
-public import TruthMines.FanoThreefold43Manin.PolyaVinogradov
-public import TruthMines.FanoThreefold43Manin.XZHyperbola
+public import TruthMines.Results.FanoThreefold43Manin.PolyaVinogradov
+public import TruthMines.Results.FanoThreefold43Manin.XZHyperbola
 
 /-!
 # Step 4c-1: Prime-Power Cyclic Sublattice Partition & Squarefull Remainder Bounds
@@ -21,7 +21,7 @@ open MeasureTheory
 
 @[expose] public noncomputable section
 
-namespace TruthMines.FanoThreefold43Manin
+namespace TruthMines.Results.FanoThreefold43Manin
 
 /-! ### Section 1: Cyclic Linear Sublattices & CRT Vector Lifting -/
 
@@ -3143,6 +3143,6 @@ theorem sum_sqfull_divisors_pow4_div_le {M N : ℕ} (hM : 1 ≤ M) (hN : 1 ≤ N
     _ = (3 * divisorsPow16Const * (1 + Real.log (N : ℝ))) /
           Real.sqrt (Real.sqrt (M : ℝ)) := by ring
 
-end TruthMines.FanoThreefold43Manin
+end TruthMines.Results.FanoThreefold43Manin
 
 end

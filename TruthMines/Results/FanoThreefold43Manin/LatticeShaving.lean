@@ -1,7 +1,7 @@
 module
 
 public import Mathlib.NumberTheory.ArithmeticFunction.Moebius
-public import TruthMines.FanoThreefold43Manin.PolyaVinogradov
+public import TruthMines.Results.FanoThreefold43Manin.PolyaVinogradov
 
 /-!
 # Boundary Shavings and Möbius Truncation for Smooth Fano Threefold No. 4-3
@@ -18,7 +18,7 @@ open scoped Classical
 
 @[expose] public noncomputable section
 
-namespace TruthMines.FanoThreefold43Manin
+namespace TruthMines.Results.FanoThreefold43Manin
 
 /-! ### Section 1: Shaving Cutoffs, Main Congruence Domain, and General `τ(n)^m` Bound -/
 
@@ -3743,6 +3743,6 @@ lemma sum_z_b_wBad_tail_le {L : ℝ} (hL : 32 ≤ L) (Z₀ R : ℕ) :
         add_le_add hsum_hi hsum_lo
     _ = wBadTailConst * (Z₀ : ℝ) / L ^ 2 := by unfold wBadTailConst; ring
 
-end TruthMines.FanoThreefold43Manin
+end TruthMines.Results.FanoThreefold43Manin
 
 end

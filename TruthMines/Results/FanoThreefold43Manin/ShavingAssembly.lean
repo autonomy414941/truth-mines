@@ -1,12 +1,12 @@
 module
 
-public import TruthMines.FanoThreefold43Manin.LatticeShaving
+public import TruthMines.Results.FanoThreefold43Manin.LatticeShaving
 
 open scoped Classical
 
 @[expose] public noncomputable section
 
-namespace TruthMines.FanoThreefold43Manin
+namespace TruthMines.Results.FanoThreefold43Manin
 
 /-!
 # Section 3c–4: Quadratic-`x` Lattice Cancellation, Dyadic Shell Sum & Möbius Shaving
@@ -4622,6 +4622,6 @@ theorem card_small_f1_folded_le :
           hlo_total
     _ = C_sm * B * L ^ 2 * LL ^ 2 := by dsimp [C_sm]; ring
 
-end TruthMines.FanoThreefold43Manin
+end TruthMines.Results.FanoThreefold43Manin
 
 end

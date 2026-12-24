@@ -4,8 +4,8 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Set
 public import Mathlib.MeasureTheory.Integral.Prod
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
-public import TruthMines.FanoThreefold43Manin.YFiberIntegral
-import TruthMines.FanoThreefold43Manin.PolyaVinogradov
+public import TruthMines.Results.FanoThreefold43Manin.YFiberIntegral
+import TruthMines.Results.FanoThreefold43Manin.PolyaVinogradov
 
 /-!
 # Continuous `y`-Fiber Variation, Cramer Perturbation & 2D Gauss–Lagrange Sublattice Reduction
@@ -32,7 +32,7 @@ open MeasureTheory
 
 @[expose] public noncomputable section
 
-namespace TruthMines.FanoThreefold43Manin
+namespace TruthMines.Results.FanoThreefold43Manin
 
 /-! ### Section 1: Continuous `y`-Fiber Area, Support Bounds & Bounded Variation in `E` -/
 
@@ -3042,6 +3042,6 @@ lemma iUnion_sublatticeCell_eq_univ {u w : ℤ × ℤ} {m : ℕ} (hm : 1 ≤ m)
   have hb2 : (b : ℝ) < (y.2 - 1 / 2) + 1 := Int.ceil_lt_add_one _
   exact ⟨⟨by linarith, by linarith⟩, ⟨by linarith, by linarith⟩⟩
 
-end TruthMines.FanoThreefold43Manin
+end TruthMines.Results.FanoThreefold43Manin
 
 end

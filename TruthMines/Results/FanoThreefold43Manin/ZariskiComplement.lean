@@ -2,9 +2,9 @@ module
 
 public import Mathlib.Algebra.MvPolynomial.Funext
 public import Mathlib.Algebra.Polynomial.Roots
-public import TruthMines.FanoThreefold43Manin.ThinFibers
-public import TruthMines.FanoThreefold43Manin.FiberBounds
-public import TruthMines.FanoThreefold43Manin.SmallZSlab
+public import TruthMines.Results.FanoThreefold43Manin.ThinFibers
+public import TruthMines.Results.FanoThreefold43Manin.FiberBounds
+public import TruthMines.Results.FanoThreefold43Manin.SmallZSlab
 
 /-!
 # Zariski-Closed Complement Bound Outside the Thin Exceptional Set on Smooth Fano Threefold No. 4-3
@@ -28,7 +28,7 @@ open scoped Classical
 
 @[expose] public noncomputable section
 
-namespace TruthMines.FanoThreefold43Manin
+namespace TruthMines.Results.FanoThreefold43Manin
 
 /-! ### Section 1: Homogeneous Anticanonical Polynomial Algebra and `x ↔ y` Symmetry -/
 
@@ -2280,6 +2280,6 @@ theorem thinComplement_zariskiClosed_le {U : Set Fano43Point} (hU : ContainsNone
   exact (show (({ P ∈ thinComplementBoundedHeight B | P ∉ U }).ncard : ℝ) ≤ (T_zero.card : ℝ) by
     exact_mod_cast hncard_le).trans (hCG B hB3)
 
-end TruthMines.FanoThreefold43Manin
+end TruthMines.Results.FanoThreefold43Manin
 
 end

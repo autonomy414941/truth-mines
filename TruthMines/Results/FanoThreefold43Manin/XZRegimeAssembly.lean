@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.FanoThreefold43Manin.XZQuadPartition
+public import TruthMines.Results.FanoThreefold43Manin.XZQuadPartition
 
 /-!
 # Step 4c-2a: Unified Regime 1 & Regime 2 Dyadic Sublattice-to-Integral Assembly
@@ -19,7 +19,7 @@ open MeasureTheory
 
 @[expose] public noncomputable section
 
-namespace TruthMines.FanoThreefold43Manin
+namespace TruthMines.Results.FanoThreefold43Manin
 
 /-! ### Section 1: Unified Dyadic Hyperbola Terms, Fubini Slices & Local Sieve Density -/
 
@@ -5783,6 +5783,6 @@ theorem abs_discHypSum_sub_cont_of_x_le_z {B : ℝ} (hB : Real.exp 32 ≤ B)
     _ = (10 : ℝ) ^ 152 * (divisorsPow16Const ^ 2) * B := by
         generalize (10 : ℝ) ^ 152 = c; ring
 
-end TruthMines.FanoThreefold43Manin
+end TruthMines.Results.FanoThreefold43Manin
 
 end

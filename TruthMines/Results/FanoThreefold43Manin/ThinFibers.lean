@@ -6,8 +6,8 @@ public import Mathlib.NumberTheory.LegendreSymbol.JacobiSymbol
 public import Mathlib.NumberTheory.LegendreSymbol.QuadraticChar.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-public import TruthMines.FanoThreefold43Manin.Torsor
-public import TruthMines.FanoThreefold43Manin.PeyreConstant
+public import TruthMines.Results.FanoThreefold43Manin.Torsor
+public import TruthMines.Results.FanoThreefold43Manin.PeyreConstant
 
 /-!
 # Smooth Split Square Fiber Lower Bound on Principal Zariski-Open Subsets
@@ -40,7 +40,7 @@ open scoped Topology BigOperators
 
 @[expose] public noncomputable section
 
-namespace TruthMines.FanoThreefold43Manin
+namespace TruthMines.Results.FanoThreefold43Manin
 
 /-! ### Section 1: Off-`E_C` Perturbation and Split Square Fiber Non-Vanishing -/
 
@@ -2273,6 +2273,6 @@ theorem thin_split_fiber_zariski_open_lower_bound
     _ ≤ (({ P ∈ zariskiOpenBoundedHeight U B | InThinLST P }).ncard : ℝ) := by
         exact_mod_cast hncard_ge
 
-end TruthMines.FanoThreefold43Manin
+end TruthMines.Results.FanoThreefold43Manin
 
 end

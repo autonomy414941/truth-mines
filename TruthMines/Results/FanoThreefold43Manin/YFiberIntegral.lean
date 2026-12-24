@@ -6,8 +6,8 @@ public import Mathlib.LinearAlgebra.Matrix.ToLin
 public import Mathlib.MeasureTheory.Group.Prod
 public import Mathlib.MeasureTheory.Integral.Prod
 public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
-public import TruthMines.FanoThreefold43Manin.PeyreConstant
-public import TruthMines.FanoThreefold43Manin.MobiusReduction
+public import TruthMines.Results.FanoThreefold43Manin.PeyreConstant
+public import TruthMines.Results.FanoThreefold43Manin.MobiusReduction
 
 /-!
 # Step 3: `y`-Fiber `SL₂(ℤ)` Lattice-to-Integral Reduction
@@ -22,7 +22,7 @@ open scoped Classical ENNReal Pointwise
 
 @[expose] public noncomputable section
 
-namespace TruthMines.FanoThreefold43Manin
+namespace TruthMines.Results.FanoThreefold43Manin
 
 /-! ### Subsection 3.1: 1D Convex, Difference-of-Convex & Sign-Chamber Lattice Counting -/
 
@@ -5955,6 +5955,6 @@ theorem abs_openTriples_sub_yTruncArea_sum_le :
     _ ≤ C_mob * B * L ^ 2 * LL ^ 2 + C_y * B * L ^ 2 * LL ^ 2 := add_le_add h1 hdiff_area
     _ = (C_mob + C_y) * B * L ^ 2 * LL ^ 2 := by ring
 
-end TruthMines.FanoThreefold43Manin
+end TruthMines.Results.FanoThreefold43Manin
 
 end

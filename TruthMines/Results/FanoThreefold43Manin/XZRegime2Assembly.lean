@@ -1,5 +1,7 @@
-import TruthMines.FanoThreefold43Manin.PolyaVinogradov
-import TruthMines.FanoThreefold43Manin.XZRegime2Inner
+module
+
+public import TruthMines.Results.FanoThreefold43Manin.PolyaVinogradov
+public import TruthMines.Results.FanoThreefold43Manin.XZRegime2Inner
 
 /-!
 # Regime 2 (`Z_lo < X_lo`) Non-Principal Cancellation, Shifted `z`-Grid & Full Dyadic Assembly
@@ -17,12 +19,12 @@ and Regime 2 (`Z_lo < X_lo`) into the universal dyadic hyperbola theorem `abs_di
 5. Unconditional dyadic hyperbola theorem `abs_discHypSum_sub_cont_le` across all `(X_lo, X_hi) × (Z_lo, Z_hi)`.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open scoped BigOperators Classical
 open MeasureTheory
 
-namespace TruthMines.FanoThreefold43Manin
+namespace TruthMines.Results.FanoThreefold43Manin
 
 /-! ### Section 1: Cutoffs, Squarefull Counting & Dual Pólya–Vinogradov Sieve -/
 
@@ -66,11 +68,11 @@ lemma floor_log_pow_bounds {B : ℝ} (hB : Real.exp 32 ≤ B) {k : ℕ} (hk : 1 
     linarith only [h2, hlt]
   exact ⟨hpos, hlo, hhi⟩
 
-private def r2SqfA (m : ℕ) : ℕ :=
+def r2SqfA (m : ℕ) : ℕ :=
   ∏ p ∈ m.primeFactors,
     p ^ ((m.factorization p - (if m.factorization p % 2 = 1 then 3 else 0)) / 2)
 
-private def r2SqfB (m : ℕ) : ℕ :=
+def r2SqfB (m : ℕ) : ℕ :=
   ∏ p ∈ m.primeFactors,
     p ^ (if m.factorization p % 2 = 1 then 1 else 0)
 
@@ -4673,6 +4675,6 @@ theorem sum_Icc_zNsq_quadSublatWeight_le {B : ℝ} (hB : Real.exp 32 ≤ B)
       simp only [Finset.Icc_eq_empty (by omega : ¬ (1 ≤ 0)), Finset.sum_empty]
       exact hrhs_nn
 
-end TruthMines.FanoThreefold43Manin
+end TruthMines.Results.FanoThreefold43Manin
 
 end

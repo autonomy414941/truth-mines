@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.FanoThreefold43Manin.XZSublattice
+public import TruthMines.Results.FanoThreefold43Manin.XZSublattice
 
 /-!
 # Step 4b: Divisor-Moment Square-`u` Bounds, Dirichlet Hyperbola & 2D Sublattice Counting
@@ -27,7 +27,7 @@ open MeasureTheory
 
 @[expose] public noncomputable section
 
-namespace TruthMines.FanoThreefold43Manin
+namespace TruthMines.Results.FanoThreefold43Manin
 
 /-! ### Section 1: Divisor Fourth Moment & Unified `∑ τ(|sQuad u x|)` Bound -/
 
@@ -5840,6 +5840,6 @@ theorem abs_xSublattice_sum_sub_integral_le {B H : ℝ}
           div_le_div_of_nonneg_right (by linarith) (by positivity)
   exact (htiling.trans (add_le_add hterm1 hterm2)).trans_eq (by ring)
 
-end TruthMines.FanoThreefold43Manin
+end TruthMines.Results.FanoThreefold43Manin
 
 end

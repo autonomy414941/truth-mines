@@ -3,8 +3,8 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Data.Nat.Log
 public import Mathlib.NumberTheory.LegendreSymbol.JacobiSymbol
-public import TruthMines.FanoThreefold43Manin.PeyreConstant
-public import TruthMines.FanoThreefold43Manin.ThinFibers
+public import TruthMines.Results.FanoThreefold43Manin.PeyreConstant
+public import TruthMines.Results.FanoThreefold43Manin.ThinFibers
 /-!
 # Torsor Conic Fiber Bounds, Non-Square Small-`z` Slab, and Zariski-Closed Complement Bounds
 This module develops the quantitative torsor fiber upper bounds on `openTriplesFinset B` required
@@ -28,7 +28,7 @@ error-term shavings in the quantitative thin-set Manin–Peyre asymptotic
 open Finset Filter
 open scoped Topology Classical
 @[expose] public noncomputable section
-namespace TruthMines.FanoThreefold43Manin
+namespace TruthMines.Results.FanoThreefold43Manin
 
 /-! ### Section 1: Bézout Norm Inequalities and `SL₂(ℤ)` Partner Coordinates -/
 
@@ -2018,5 +2018,5 @@ theorem card_prim_sublattice_shear_le {L : Set (ℤ × ℤ)} {α W₁ W₂ : ℝ
     rw [Finset.not_nonempty_iff_eq_empty.mp hSne, Finset.card_empty, Nat.cast_zero]
     positivity
 
-end TruthMines.FanoThreefold43Manin
+end TruthMines.Results.FanoThreefold43Manin
 end

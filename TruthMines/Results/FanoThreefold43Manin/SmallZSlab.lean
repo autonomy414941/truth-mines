@@ -4,7 +4,7 @@ public import Mathlib.Data.ZMod.Basic
 public import Mathlib.NumberTheory.Divisors
 public import Mathlib.NumberTheory.LegendreSymbol.Basic
 public import Mathlib.NumberTheory.LegendreSymbol.JacobiSymbol
-public import TruthMines.FanoThreefold43Manin.FiberBounds
+public import TruthMines.Results.FanoThreefold43Manin.FiberBounds
 /-!
 # Non-Square Small-`z` Slab Bound via Jacobi Character Cancellation
 This module proves that the small-`z` non-square slab
@@ -19,7 +19,7 @@ of the real character `χ_z(n) = J(z₀ z₁ | n)` (`Nat.Coprime n (2 |z₀ z₁
 open Finset Filter
 open scoped Topology Classical
 @[expose] public noncomputable section
-namespace TruthMines.FanoThreefold43Manin
+namespace TruthMines.Results.FanoThreefold43Manin
 
 /-! ### Section 1: Elementary Logarithmic, Harmonic, and Divisor Power Bounds -/
 
@@ -5652,5 +5652,5 @@ theorem card_small_z_openTriples_le :
           have : C₂ ≤ max C₁ C₂ := le_max_right _ _
           nlinarith [show 0 ≤ B * (Real.log B) ^ 2 * (Real.log (Real.log B)) ^ 2 by positivity]
 
-end TruthMines.FanoThreefold43Manin
+end TruthMines.Results.FanoThreefold43Manin
 end

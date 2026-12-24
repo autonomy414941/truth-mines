@@ -17,7 +17,7 @@ $$X = \operatorname{Bl}_C\bigl(\mathbb{P}^1_{\mathbb{Q}} \times \mathbb{P}^1_{\m
   `h^{1,2}(X) = 0`, and connected automorphism group `Aut⁰(X_ℚ̄) ≅ 𝔾_m` of dimension `1 < 3`
   (complexity `2`). In particular, `X` is non-toric, non-spherical, not a product of lower-dimensional
   varieties, and not an equivariant compactification of any `3`-dimensional algebraic group.
-  *(Convention note: `Model.lean` sets `alphaPeyre = 5 / 24` for the `4D` dual-cone Laplace integral
+  *(Convention note: `Statement.lean` sets `alphaPeyre = 5 / 24` for the `4D` dual-cone Laplace integral
   `∫_{Eff(X)^∨} e^{-⟨-K_X, y⟩} dy` on `Eff(X) = ⟨H₁, H₂, H₃, E_C, D₁₂, D₁₃, D₂₃⟩`, and divides by
   `(ρ(X) - 1)! = 3! = 6` to obtain the `3D` cross-section volume `alphaPeyre / 6 = 5 / 144` in
   `peyreConstant`.)*
@@ -55,7 +55,7 @@ $$X = \operatorname{Bl}_C\bigl(\mathbb{P}^1_{\mathbb{Q}} \times \mathbb{P}^1_{\m
     (constant Picard rank `3 < 4`), and by Gao's Proposition 5.2 (with Lemma 5.5 and Theorem 5.7; cf.
     Table 1 and Theorem 6.4 over `ℂ`), any breaking dominant base change of `π₃` factors through the
     splitting double cover `[s : t] ↦ [s² : t²]`.
-  Accordingly, `Model.lean` defines the explicit thin predicate
+  Accordingly, `Statement.lean` defines the explicit thin predicate
   `Z_LST(X) = Z_a(X) ∪ { P ∈ X(ℚ) : IsSquare (z₀ z₁) }` (`InThinLST`), where
   `Z_a(X) = E_C ∪ D₁₂ ∪ D₁₃ ∪ D₂₃` (`InHigherALocusCoord`) contains every `-K_X`-line on `X_ℚ̄`
   (note that `D₁₃` and `D₂₃` already force `IsSquare (z₀ z₁)` and are thus subsumed by the square-fiber clause).
@@ -112,22 +112,23 @@ $$X = \operatorname{Bl}_C\bigl(\mathbb{P}^1_{\mathbb{Q}} \times \mathbb{P}^1_{\m
         `U ⊆ X \ Z_a(X)`—where equal fiber Picard rank `ρ(S_z) = ρ(X)` does not by itself preclude an
         extra logarithmic factor, cf. II.29 in `arXiv:2203.14841`—is not proved in this package.)*
 
-## Main Theorems (`Main.lean`)
+## Main Claims (`Statement.lean`) and Theorems (`Solution.lean`)
 
-* `TruthMines.FanoThreefold43Manin.peyreConstant_pos`:
+* `TruthMines.Results.FanoThreefold43Manin.peyreConstant_pos : Claim.peyreConstant_pos`:
   `0 < peyreConstant`
-* `TruthMines.FanoThreefold43Manin.fano43_thin_manin_peyre_error`:
+* `TruthMines.Results.FanoThreefold43Manin.fano43_thin_manin_peyre_error : Claim.fano43_thin_manin_peyre_error`:
   `∃ C : ℝ, 0 < C ∧ ∀ B : ℝ, 3 ≤ B → |((thinComplementBoundedHeight B).ncard : ℝ) - peyreConstant * B * (Real.log B) ^ 3| ≤ C * B * (Real.log B) ^ 2 * (Real.log (Real.log B)) ^ 2`
-* `TruthMines.FanoThreefold43Manin.fano43_thin_manin_peyre_asymptotic`:
+* `TruthMines.Results.FanoThreefold43Manin.fano43_thin_manin_peyre_asymptotic : Claim.fano43_thin_manin_peyre_asymptotic`:
   `Tendsto (fun B : ℝ => ((thinComplementBoundedHeight B).ncard : ℝ) / (B * (Real.log B) ^ 3)) atTop (𝓝 peyreConstant)`
-* `TruthMines.FanoThreefold43Manin.fano43_zariski_open_peyre_excess`:
+* `TruthMines.Results.FanoThreefold43Manin.fano43_zariski_open_peyre_excess : Claim.fano43_zariski_open_peyre_excess`:
   `∀ {U : Set Fano43Point}, ContainsNonemptyZariskiOpen U → ∃ c_U : ℝ, 0 < c_U ∧ ∀ᶠ B : ℝ in atTop, (peyreConstant + c_U) * B * (Real.log B) ^ 3 ≤ ((zariskiOpenBoundedHeight U B).ncard : ℝ)`
 
 ## Proof Architecture
 
 | Module | Role |
 | :--- | :--- |
-| `Model.lean` | Global Koszul blow-up quotient `Fano43Point`, `20`-section anticanonical map `anticanonicalEmbedding` (`anticanonicalEmbedding_injective` on `ℚ`-points), projective `ℓ_∞` Weil height `anticanonicalHeight`, `InHigherALocusCoord`, `InThinLST`, `ContainsNonemptyZariskiOpen`, and `peyreConstant` (`alphaPeyre = 5 / 24`, `alphaPeyre / 6 = 5 / 144`). |
+| `Statement.lean` | Formal model and closed `Claim.*` propositions: global Koszul blow-up quotient `Fano43Point`, `20`-section anticanonical map `anticanonicalEmbedding`, projective `ℓ_∞` Weil height `anticanonicalHeight`, `InHigherALocusCoord`, `InThinLST`, `ContainsNonemptyZariskiOpen`, `peyreConstant` (`alphaPeyre = 5 / 24`, `alphaPeyre / 6 = 5 / 144`), and `Claim.{peyreConstant_pos, fano43_thin_manin_peyre_error, fano43_thin_manin_peyre_asymptotic, fano43_zariski_open_peyre_excess}`. |
+| `Model.lean` | Proof-side model lemmas: global injectivity `anticanonicalEmbedding_injective` of `Ψ : X(ℚ) → ℙ¹⁹(ℚ)` across `X \ E_C` and `E_C`, and integral height evaluation `projHeight20_intCast`. |
 | `Torsor.lean` | Canonical primitive pairs `IsCanon2`, `20`-section `ℤ`-saturation `anticanonicalHeightNat_coordOfIntTriple`, Bézout GCD interchange `gcd_F1Int_F2Int_eq_sQuad_right`, global Northcott finiteness `northcott_finite`, and exact torsor bijection `ncard_thinComplementBoundedHeight_eq` (excluding `InThinLST`, including all square `z`-parameters). |
 | `PeyreConstant.lean` | Integrability and positivity `0 < omegaInfty`, exact `3D` folded effective-cone cross-section volume `5 / 144 = alphaPeyre / 6` (`foldedConeIntegral_eq_alphaPeyre_div_six`), Euler-product convergence `0 < eulerProductAdic`, and `peyreConstant_pos_impl`. |
 | `ThinFibers.lean` | Selection of a smooth split square fiber `S_{[a² : 1]}` (`a ≥ 1`) on which the witnessing polynomial of `ContainsNonemptyZariskiOpen U` does not vanish identically, and injective `6`-parameter toric lower bound `≥ 2 c_U B (log B)³` (`thin_split_fiber_zariski_open_lower_bound`) inside `U ∩ InThinLST`. |
@@ -139,4 +140,4 @@ $$X = \operatorname{Bl}_C\bigl(\mathbb{P}^1_{\mathbb{Q}} \times \mathbb{P}^1_{\m
 | `XZRegimeAssembly.lean`, `XZRegime2Inner.lean`, `XZRegime2Assembly.lean`, `XZRegime2Main.lean` | Dyadic `(x, z)` lattice-to-integral asymptotic dispatching directly on `X_lo ≤ Z_lo` versus `Z_lo < X_lo`, combining sublattice geometry of numbers with quadratic character cancellation in `z` over non-square discriminants. |
 | `XZLatticeCount.lean` | Eight local sieve states indexed by squarefree `(k, g, d)` divisibility choices and prime-by-prime local density factorization recovering `eulerProductAdic * shavedConeIntegral B + O(B (log B)² (log log B)²)`. |
 | `ConeAssembly.lean` | `7D` Tonelli half-plane polar coordinate transformation, exact `(Z, E)` scale integration, `5`-piece `O(1 / log B)` parameter tail bound, logarithmic cone evaluation `(alphaPeyre / 6) ω_∞ B (log B)³`, and extension to all `B ≥ 3` (`fano43_thin_manin_peyre_error_impl`). |
-| `Main.lean` | Final assembly of `peyreConstant_pos`, `fano43_thin_manin_peyre_error`, `fano43_thin_manin_peyre_asymptotic`, and `fano43_zariski_open_peyre_excess`. |
+| `Solution.lean` | Public theorem assembly of `peyreConstant_pos`, `fano43_thin_manin_peyre_error`, `fano43_thin_manin_peyre_asymptotic`, and `fano43_zariski_open_peyre_excess`. |

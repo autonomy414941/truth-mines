@@ -1,6 +1,8 @@
-import TruthMines.FanoThreefold43Manin.Torsor
-import TruthMines.FanoThreefold43Manin.PeyreConstant
-import TruthMines.FanoThreefold43Manin.XZLatticeCount
+module
+
+public import TruthMines.Results.FanoThreefold43Manin.Torsor
+public import TruthMines.Results.FanoThreefold43Manin.PeyreConstant
+public import TruthMines.Results.FanoThreefold43Manin.XZLatticeCount
 
 /-!
 # Effective-Cone Asymptotic Evaluation and Quantitative Thin-Set Manin–Peyre Assembly
@@ -15,9 +17,9 @@ bound down to all `B ≥ 3` (`fano43_thin_manin_peyre_error_impl`).
 open MeasureTheory Filter
 open scoped ENNReal Topology
 
-noncomputable section
+@[expose] public noncomputable section
 
-namespace TruthMines.FanoThreefold43Manin
+namespace TruthMines.Results.FanoThreefold43Manin
 
 /-! ### Section 1: 1D Scaling, Half-Plane Polar Coordinates, and `7D` Tonelli Identity -/
 
@@ -125,7 +127,7 @@ private lemma volume_eq_two_mul_halfPlane {S : Set (ℝ × ℝ)} (hS : Measurabl
 
 /-- Polar ray parametrization `polarVec u X = ((X / max |u| 1) * u, X / max |u| 1)` on `{q | 0 < q.2}`
 with supremum norm `realNorm2 (polarVec u X) = X` for `0 < X`. -/
-private def polarVec (u X : ℝ) : ℝ × ℝ :=
+def polarVec (u X : ℝ) : ℝ × ℝ :=
   ((X / max |u| 1) * u, X / max |u| 1)
 
 private lemma continuous_polarVec : Continuous fun p : ℝ × ℝ => polarVec p.1 p.2 := by
@@ -328,7 +330,7 @@ private lemma heightProd_polarVec_eq_omegaDenom {u v w X Y Z : ℝ}
 /-! #### `4D` Polar Cone Fiber Set, `ENNReal` Kernel, and `7D` Tonelli Identity -/
 
 /-- `4D` polar scale fiber `(X, Y, E, Z)` at fixed projective slope parameter `p = (u, v, w)`. -/
-private def polarConeSet (B : ℝ) (p : ℝ × ℝ × ℝ) : Set (ℝ × ℝ × ℝ × ℝ) :=
+def polarConeSet (B : ℝ) (p : ℝ × ℝ × ℝ) : Set (ℝ × ℝ × ℝ × ℝ) :=
   let u := p.1; let v := p.2.1; let w := p.2.2
   let U := max |u| 1; let V := max |v| 1; let W := max |w| 1
   let H := (Nat.floor B : ℝ)
@@ -414,7 +416,7 @@ private lemma measurableSet_polarConeJoint (B : ℝ) :
   exact m1.inter (m2.inter (m3.inter (m4.inter (m5.inter (m6.inter (m7.inter (m8.inter m9)))))))
 
 /-- `ENNReal`-valued `4D` polar scale integral at fixed `p = (u, v, w)`. -/
-private def polarConeENN (B : ℝ) (p : ℝ × ℝ × ℝ) : ENNReal :=
+def polarConeENN (B : ℝ) (p : ℝ × ℝ × ℝ) : ENNReal :=
   let U := max |p.1| 1; let V := max |p.2.1| 1; let W := max |p.2.2| 1
   ∫⁻ X : ℝ, ∫⁻ Y : ℝ, ∫⁻ E : ℝ, ∫⁻ Z : ℝ,
     (polarConeSet B p).indicator
@@ -423,7 +425,7 @@ private def polarConeENN (B : ℝ) (p : ℝ × ℝ × ℝ) : ENNReal :=
       (X, (Y, (E, Z)))
 
 /-- Real-valued polar scale kernel `(polarConeENN B p).toReal`. -/
-private def polarConeReal (B : ℝ) (p : ℝ × ℝ × ℝ) : ℝ :=
+def polarConeReal (B : ℝ) (p : ℝ × ℝ × ℝ) : ℝ :=
   (polarConeENN B p).toReal
 
 private lemma measurable_polarConeENN (B : ℝ) : Measurable (polarConeENN B) := by
@@ -505,7 +507,7 @@ private lemma measurable_polarConeReal (B : ℝ) : Measurable (polarConeReal B) 
   (measurable_polarConeENN B).ennreal_toReal
 
 /-- `7D` Cartesian shaved cone domain `(ξ, ζ, E, η)` prior to polar transformation. -/
-private def cartConeSet (B : ℝ) : Set ((ℝ × ℝ) × (ℝ × ℝ) × ℝ × (ℝ × ℝ)) :=
+def cartConeSet (B : ℝ) : Set ((ℝ × ℝ) × (ℝ × ℝ) × ℝ × (ℝ × ℝ)) :=
   let H : ℝ := (Nat.floor B : ℝ)
   { t |
     (X_cut B : ℝ) < realNorm2 t.1 ∧ realNorm2 t.1 ≤ H ∧
@@ -554,7 +556,7 @@ private lemma measurableSet_cartConeSet (B : ℝ) : MeasurableSet (cartConeSet B
                     (((cnξ.mul cnη).mul cnζ).mul ((cf1.mul cnζ).max cf2))
                     (cE.mul continuous_const)).measurableSet)))))))
 
-private def cartConeENN (B : ℝ) (t : (ℝ × ℝ) × (ℝ × ℝ) × ℝ × (ℝ × ℝ)) : ENNReal :=
+def cartConeENN (B : ℝ) (t : (ℝ × ℝ) × (ℝ × ℝ) × ℝ × (ℝ × ℝ)) : ENNReal :=
   (cartConeSet B).indicator (fun q => ENNReal.ofReal (2 / q.2.2.1 ^ 2)) t
 
 private lemma measurable_cartConeENN (B : ℝ) : Measurable (cartConeENN B) := by
@@ -894,7 +896,7 @@ private lemma ofReal_shavedConeIntegral_eq_cartConeENN {B : ℝ} (hB : Real.exp 
     rw [hz, lintegral_zero]
 
 /-- Top-level `(E, v, Y)` polar slice integral at fixed `(ξ, ζ)` so `rw` / `congr` never unfolds `let`s. -/
-private def polarEYSliceENN (B : ℝ) (ξ ζ : ℝ × ℝ) : ENNReal :=
+def polarEYSliceENN (B : ℝ) (ξ ζ : ℝ × ℝ) : ENNReal :=
   ∫⁻ E : ℝ, ∫⁻ v : ℝ, ∫⁻ Y : ℝ,
     (Set.Ioi (0 : ℝ)).indicator
       (fun Y => ENNReal.ofReal (Y / (max |v| 1) ^ 2) *
@@ -938,7 +940,7 @@ private lemma measurable_polarEYSliceENN (B : ℝ) :
     (ν := (volume : Measure ℝ))
 
 /-- Top-level `(w, Z, E, v, Y)` polar slice integral at fixed `ξ`. -/
-private def polarZEYSliceENN (B : ℝ) (ξ : ℝ × ℝ) : ENNReal :=
+def polarZEYSliceENN (B : ℝ) (ξ : ℝ × ℝ) : ENNReal :=
   ∫⁻ w : ℝ, ∫⁻ Z : ℝ,
     (Set.Ioi (0 : ℝ)).indicator
       (fun Z => ENNReal.ofReal (Z / (max |w| 1) ^ 2) *
@@ -972,7 +974,7 @@ private lemma measurable_polarZEYSliceENN (B : ℝ) : Measurable (polarZEYSliceE
     (ν := (volume : Measure ℝ))
 
 /-- Top-level `7D` polar integrand `polarJointENN B (p, q)` so `isDefEq` never unfolds a local `let`. -/
-private def polarJointENN (B : ℝ) (pq : (ℝ × ℝ × ℝ) × (ℝ × ℝ × ℝ × ℝ)) : ENNReal :=
+def polarJointENN (B : ℝ) (pq : (ℝ × ℝ × ℝ) × (ℝ × ℝ × ℝ × ℝ)) : ENNReal :=
   ({ pq' : (ℝ × ℝ × ℝ) × (ℝ × ℝ × ℝ × ℝ) | pq'.2 ∈ polarConeSet B pq'.1 }).indicator
     (fun pq' => ENNReal.ofReal
       ((2 / ((max |pq'.1.1| 1) ^ 2 * (max |pq'.1.2.1| 1) ^ 2 * (max |pq'.1.2.2| 1) ^ 2)) *
@@ -1000,7 +1002,7 @@ private lemma measurable_polarJointENN (B : ℝ) : Measurable (polarJointENN B) 
 
 /-- Top-level `(Y, E, Z)` slice of `polarJointENN B` taking a single tuple `t = ((v, w), X)`
 so `Measurable.comp` unifies syntactically in 1 heartbeat without unfolding `lintegral`. -/
-private def polarXSliceENN (B : ℝ) (u : ℝ) (t : (ℝ × ℝ) × ℝ) : ENNReal :=
+def polarXSliceENN (B : ℝ) (u : ℝ) (t : (ℝ × ℝ) × ℝ) : ENNReal :=
   ∫⁻ Y : ℝ, ∫⁻ E : ℝ, ∫⁻ Z : ℝ, polarJointENN B ((u, (t.1.1, t.1.2)), (t.2, (Y, (E, Z))))
 
 private lemma measurable_polarXSliceENN (B : ℝ) (u : ℝ) :
@@ -1100,7 +1102,7 @@ private lemma lintegral_polarJointENN_swap (B : ℝ) (u : ℝ) :
   rw [Measure.volume_eq_prod, lintegral_prod _ hm_vw.aemeasurable]
 
 /-- Top-level `Y`-integral slice taking `Ev : ℝ × ℝ` directly so `Measurable.comp` is instant. -/
-private def polarYSliceENN (B : ℝ) (ξ ζ : ℝ × ℝ) (Ev : ℝ × ℝ) : ENNReal :=
+def polarYSliceENN (B : ℝ) (ξ ζ : ℝ × ℝ) (Ev : ℝ × ℝ) : ENNReal :=
   ∫⁻ Y : ℝ,
     (Set.Ioi (0 : ℝ)).indicator
       (fun Y => ENNReal.ofReal (Y / (max |Ev.2| 1) ^ 2) *
@@ -1429,19 +1431,19 @@ private lemma lintegral_Ioo_const_le {c a b : ℝ} (hc : 0 ≤ c) (ha : 0 < a) :
 
 /-! #### Slope Invariants and Scale Fiber Endpoints -/
 
-private def coneAlpha1 (p : ℝ × ℝ × ℝ) : ℝ :=
+def coneAlpha1 (p : ℝ × ℝ × ℝ) : ℝ :=
   |p.1 - p.2.1| / (max |p.1| 1 * max |p.2.1| 1)
 
-private def coneAlphaS (p : ℝ × ℝ × ℝ) : ℝ :=
+def coneAlphaS (p : ℝ × ℝ × ℝ) : ℝ :=
   |p.1 ^ 2 - p.2.2| / ((max |p.1| 1) ^ 2 * max |p.2.2| 1)
 
-private def coneKappa (p : ℝ × ℝ × ℝ) : ℝ :=
+def coneKappa (p : ℝ × ℝ × ℝ) : ℝ :=
   (max |p.1| 1) ^ 2 * (max |p.2.1| 1) ^ 2 * (max |p.2.2| 1) ^ 2 * omegaIntegrand p
 
-private def coneELo (B : ℝ) (p : ℝ × ℝ × ℝ) (X Y : ℝ) : ℝ :=
+def coneELo (B : ℝ) (p : ℝ × ℝ × ℝ) (X Y : ℝ) : ℝ :=
   max (1 : ℝ) (((Z_cut B : ℝ) ^ 2 * X ^ 2 * Y ^ 2) / ((Nat.floor B : ℝ) * coneKappa p))
 
-private def coneEHi (B : ℝ) (p : ℝ × ℝ × ℝ) (X Y : ℝ) : ℝ :=
+def coneEHi (B : ℝ) (p : ℝ × ℝ × ℝ) (X Y : ℝ) : ℝ :=
   min ((coneAlpha1 p / (K_w B : ℝ)) * X * Y)
     ((coneAlphaS p ^ 2 * (Nat.floor B : ℝ) * coneKappa p * X ^ 2) / Y ^ 2)
 
@@ -1614,16 +1616,16 @@ private lemma cone_XY_Zhi_lt_of_ELo_lt_EHi {B : ℝ} (hB : Real.exp 32 ≤ B)
 
 /-! #### Main `(X, Y)` Kernel After Exact `(Z, E)` Integration -/
 
-private def polarConeMainIntegrand (B : ℝ) (p : ℝ × ℝ × ℝ) (X Y : ℝ) : ℝ :=
+def polarConeMainIntegrand (B : ℝ) (p : ℝ × ℝ × ℝ) (X Y : ℝ) : ℝ :=
   ((Nat.floor B : ℝ) * omegaIntegrand p) *
     (max 0 (Real.log (coneEHi B p X Y / coneELo B p X Y))) / (X * Y)
 
-private def polarConeMainENN (B : ℝ) (p : ℝ × ℝ × ℝ) : ENNReal :=
+def polarConeMainENN (B : ℝ) (p : ℝ × ℝ × ℝ) : ENNReal :=
   ∫⁻ X in Set.Ioc (X_cut B : ℝ) B,
     ∫⁻ Y in Set.Ioc ((K_diag B : ℝ) * X) B,
       ENNReal.ofReal (polarConeMainIntegrand B p X Y)
 
-private def polarConeMainReal (B : ℝ) (p : ℝ × ℝ × ℝ) : ℝ :=
+def polarConeMainReal (B : ℝ) (p : ℝ × ℝ × ℝ) : ℝ :=
   (polarConeMainENN B p).toReal
 
 /-- Universal `2 * B * (log B)³ * omegaIntegrand p` upper bound on `polarConeMainENN B p`. -/
@@ -1745,7 +1747,7 @@ private lemma polarConeMainENN_le_univ {B : ℝ} (hB : Real.exp 32 ≤ B)
         congr 1; ring
 
 /-- Exact `Z`-slice `lintegral` evaluation at fixed `(X, Y, E)`. -/
-private def polarZSliceENN (B : ℝ) (p : ℝ × ℝ × ℝ) (X Y E : ℝ) : ENNReal :=
+def polarZSliceENN (B : ℝ) (p : ℝ × ℝ × ℝ) (X Y E : ℝ) : ENNReal :=
   let U := max |p.1| 1; let V := max |p.2.1| 1; let W := max |p.2.2| 1
   ∫⁻ Z : ℝ,
     (polarConeSet B p).indicator
@@ -2479,7 +2481,7 @@ private lemma abs_polarConeReal_sub_main_le {B : ℝ} (hB : Real.exp 32 ≤ B)
 /-! ### Section 3: Truncated Good Parameter Domain and `5`-Piece `O(1 / L)` Tail Bound -/
 
 /-- Truncated parameter box away from infinity, the diagonal `u = v`, and the parabola `w = u²`. -/
-private def goodParamSet (L : ℝ) : Set (ℝ × ℝ × ℝ) :=
+def goodParamSet (L : ℝ) : Set (ℝ × ℝ × ℝ) :=
   { p : ℝ × ℝ × ℝ |
     |p.1| ≤ L ^ 8 ∧
     |p.2.1| ≤ L ^ 8 ∧
@@ -2727,15 +2729,15 @@ private lemma max_ge_rpow_geom_tail {A B θ : ℝ} (hA : 0 ≤ A) (hB : 0 ≤ B)
 
 /-- `w`-fiber `lintegral` bound for `omegaIntegrand (u, (v, w))` at `v ≠ u`, together with its
 `v`-integrated `(max |u| 1) ^ (-5/4)` bound. -/
-private def tailCw1 : ℝ :=
+def tailCw1 : ℝ :=
   (2 : ℝ) ^ (7 / 4 : ℝ) *
     ((2 : ℝ) ^ (1 + (1 / 4 : ℝ)) / (1 - (2 : ℝ) ^ ((1 / 4 : ℝ) - 1))) *
     ((1 / 2 : ℝ) ^ (3 / 4 : ℝ))
 
-private def tailCw2 : ℝ :=
+def tailCw2 : ℝ :=
   (2 : ℝ) ^ (1 / 2 : ℝ) * (2 + 4 / (1 - (2 : ℝ) ^ (1 - (3 / 2 : ℝ))))
 
-private def tailKuv (u v : ℝ) : ENNReal :=
+def tailKuv (u v : ℝ) : ENNReal :=
   let U := max |u| 1; let V := max |v| 1; let M := max |u * v| 1
   ENNReal.ofReal (tailCw1 / (U * V * M * |u - v| ^ (3 / 4 : ℝ))) +
     ENNReal.ofReal (tailCw2 / (U * V * M ^ (1 / 2 : ℝ) * |u - v| ^ (1 / 2 : ℝ)))
@@ -4037,7 +4039,7 @@ private lemma log_max_pos {u v : ℝ} (hu : 0 < u) (hv : 0 < v) :
   · rw [max_eq_left h, max_eq_left (Real.log_le_log hv h)]
 
 /-- Perturbed normalized cone thickness in logarithmic variables `(a, b) = (log X / L, log Y / L)`. -/
-private def g_pert (c₁ c₂ c₃ a b : ℝ) : ℝ :=
+def g_pert (c₁ c₂ c₃ a b : ℝ) : ℝ :=
   max 0 (min (a + b + c₁) (1 + 2 * a - 2 * b + c₂) - max 0 (2 * a + 2 * b - 1 + c₃))
 
 private lemma g_pert_nonneg (c₁ c₂ c₃ a b : ℝ) : 0 ≤ g_pert c₁ c₂ c₃ a b :=
@@ -5004,6 +5006,6 @@ theorem fano43_thin_manin_peyre_error_impl :
       dsimp [C_big]; positivity
     linarith
 
-end TruthMines.FanoThreefold43Manin
+end TruthMines.Results.FanoThreefold43Manin
 
 end

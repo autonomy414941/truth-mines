@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.FanoThreefold43Manin.ShavingAssembly
+public import TruthMines.Results.FanoThreefold43Manin.ShavingAssembly
 
 /-!
 # Symmetry Folding and Truncated Möbius Reduction for Smooth Fano Threefold No. 4-3
@@ -17,7 +17,7 @@ open scoped Classical
 
 @[expose] public noncomputable section
 
-namespace TruthMines.FanoThreefold43Manin
+namespace TruthMines.Results.FanoThreefold43Manin
 
 /-! ### Subsection 4a: `x ↔ y` Symmetry Folding onto `mainShavedTriples B` -/
 
@@ -2362,6 +2362,6 @@ theorem abs_openTriples_sub_two_mobius_main_le :
         add_le_add le_rfl (mul_le_mul_of_nonneg_left hB_le_err hCtl_pos.le)
     _ = (C_sh + C_tl) * B * L ^ 2 * LL ^ 2 := by ring
 
-end TruthMines.FanoThreefold43Manin
+end TruthMines.Results.FanoThreefold43Manin
 
 end

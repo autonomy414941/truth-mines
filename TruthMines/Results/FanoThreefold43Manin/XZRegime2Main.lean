@@ -1,4 +1,6 @@
-import TruthMines.FanoThreefold43Manin.XZRegime2Assembly
+module
+
+public import TruthMines.Results.FanoThreefold43Manin.XZRegime2Assembly
 
 /-!
 # Regime 2 Continuous Slice Variation, Principal Shifted `z`-Grid & Full Hyperbola Assembly
@@ -25,9 +27,9 @@ Completes the Regime 2 (`Z_lo < X_lo`) hyperbola count and combines it with Regi
 open scoped BigOperators Classical
 open MeasureTheory
 
-noncomputable section
+@[expose] public noncomputable section
 
-namespace TruthMines.FanoThreefold43Manin
+namespace TruthMines.Results.FanoThreefold43Manin
 
 /-! ## Section 3: Unshaved Fiber Bound, `xContZSlice` Variation & `z`-Shift Lipschitz Bound -/
 
@@ -3803,6 +3805,6 @@ theorem abs_discHypSum_sub_cont_le {B : ℝ} (hB : Real.exp 32 ≤ B)
       hX_cut hX_le hX_hi hX_B hZ_cut hZ_le hZ_hi hZ_B hZX
       hM₀ hM₀_hi hN_max hE₀_nn hc_nn hS_ge1 hE_ge1 hS_mono hE_dir
 
-end TruthMines.FanoThreefold43Manin
+end TruthMines.Results.FanoThreefold43Manin
 
 end

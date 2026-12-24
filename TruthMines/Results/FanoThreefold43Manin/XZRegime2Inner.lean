@@ -1,5 +1,7 @@
-import TruthMines.FanoThreefold43Manin.XZQuadPartition
-import TruthMines.FanoThreefold43Manin.XZRegimeAssembly
+module
+
+public import TruthMines.Results.FanoThreefold43Manin.XZQuadPartition
+public import TruthMines.Results.FanoThreefold43Manin.XZRegimeAssembly
 
 /-!
 # Regime 2 (`Z_lo < X_lo`) Inner `x`-Sublattice & Quadratic Multiplicity Infrastructure
@@ -20,12 +22,12 @@ This module establishes:
 6. Complete Regime 2 inner `x`-sublattice reduction `abs_regime2_discHyp_sub_quadWeight_slice_le`.
 -/
 
-noncomputable section
+@[expose] public noncomputable section
 
 open scoped BigOperators Classical
 open MeasureTheory
 
-namespace TruthMines.FanoThreefold43Manin
+namespace TruthMines.Results.FanoThreefold43Manin
 
 /-! ### Section 1: Arithmetic Helpers, `modQuadWeight` Periodicity & CRT Multiplicity -/
 
@@ -1035,25 +1037,25 @@ lemma card_quadSublats_dvd_mul_le {z u₀ : ℤ × ℤ}
     _ ≤ (R.divisors.card) ^ 2 := Nat.pow_le_pow_left h2pow 2
 
 /-- Local exponent valuation `k_p(z)` matching the branch split in `primePowQuadSublats z p a`. -/
-private def zPrimeVal (z : ℤ × ℤ) (p : ℕ) : ℕ :=
+def zPrimeVal (z : ℤ × ℤ) (p : ℕ) : ℕ :=
   if (p : ℤ) ∣ z.1 then z.1.natAbs.factorization p else z.2.natAbs.factorization p
 
 /-- At most two candidate prime-power exponents `a ≥ 1` producing `dv_p.1 = p ^ t`. -/
-private def candQuadExps (z : ℤ × ℤ) (p t : ℕ) : Finset ℕ :=
+def candQuadExps (z : ℤ × ℤ) (p t : ℕ) : Finset ℕ :=
   let k := zPrimeVal z p
   if 2 * t - 1 ≤ k then ({2 * t - 1, 2 * t} : Finset ℕ).filter (1 ≤ ·)
   else ({t + k / 2} : Finset ℕ).filter (1 ≤ ·)
 
 /-- Local candidate pairs `(p ^ a, dv_p)` with `dv_p ∈ primePowQuadSublats z p a`, `dv_p.1 = p ^ t`,
 and `(dv_p.1 : ℤ) ∣ (R : ℤ) * F1Int dv_p.2 u₀`. -/
-private def localQuadPairs (z u₀ : ℤ × ℤ) (R p t : ℕ) : Finset (ℕ × (ℕ × (ℤ × ℤ))) :=
+def localQuadPairs (z u₀ : ℤ × ℤ) (R p t : ℕ) : Finset (ℕ × (ℕ × (ℤ × ℤ))) :=
   (candQuadExps z p t).biUnion fun a =>
     (((primePowQuadSublats z p a).toFinset).filter
       (fun dv_p => dv_p.1 = p ^ t ∧
         (dv_p.1 : ℤ) ∣ (R : ℤ) * F1Int dv_p.2 u₀)).image (fun dv_p => (p ^ a, dv_p))
 
 /-- Recursive CRT enumeration of candidate pairs `(m_ps, dv_ps)` along a prime list `ps`. -/
-private def quadSublatPairsAux (z u₀ : ℤ × ℤ) (R d : ℕ) :
+def quadSublatPairsAux (z u₀ : ℤ × ℤ) (R d : ℕ) :
     List ℕ → Finset (ℕ × (ℕ × (ℤ × ℤ)))
   | [] => {(1, (1, (1, 0)))}
   | p :: rs =>
@@ -2950,7 +2952,7 @@ private lemma abs_regime2_x_series_tail_le {B : ℝ} (hB : Real.exp 32 ≤ B)
           (pow_pos hL_pos 6)
           (pow_le_pow_right₀ (by linarith only [hL]) (by omega))
 
-private def r2GaussBasis (v : ℤ × ℤ) (d' : ℕ) : (ℤ × ℤ) × (ℤ × ℤ) :=
+def r2GaussBasis (v : ℤ × ℤ) (d' : ℕ) : (ℤ × ℤ) × (ℤ × ℤ) :=
   if h : Int.gcd v.1 v.2 = 1 ∧ 1 ≤ d' then
     let hex := exists_gaussReducedBasis h.1 h.2
     (hex.choose, hex.choose_spec.choose)
@@ -2975,7 +2977,7 @@ private lemma r2GaussBasis_spec (v : ℤ × ℤ) (hv : Int.gcd v.1 v.2 = 1)
   rw [dite_eq_left_of_eq_true (eq_true hc)]
   exact (exists_gaussReducedBasis hc.1 hc.2).choose_spec.choose_spec
 
-private def isWellXBasis (B : ℝ) (X_lo ℓ_x : ℕ) (v : ℤ × ℤ) (d' : ℕ) : Prop :=
+def isWellXBasis (B : ℝ) (X_lo ℓ_x : ℕ) (v : ℤ × ℤ) (d' : ℕ) : Prop :=
   let uw := r2GaussBasis v d'
   (1 / 2 : ℝ) * (ℓ_x : ℝ) * ((MaxNorm2 uw.1 : ℝ) + (MaxNorm2 uw.2 : ℝ)) ≤
     (X_lo : ℝ) / (512 * (Real.log B) ^ 11)
@@ -4990,6 +4992,6 @@ theorem abs_regime2_discHyp_sub_quadWeight_slice_le {B C_avg : ℝ}
         hB_pos.le)
       (pow_nonneg hL_pos.le 5))
 
-end TruthMines.FanoThreefold43Manin
+end TruthMines.Results.FanoThreefold43Manin
 
 end

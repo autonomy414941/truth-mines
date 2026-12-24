@@ -9,7 +9,7 @@ public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 public import Mathlib.Data.Nat.Factorization.Basic
 public import Mathlib.MeasureTheory.Integral.Bochner.Set
 public import Mathlib.MeasureTheory.Integral.Prod
-public import TruthMines.FanoThreefold43Manin.Torsor
+public import TruthMines.Results.FanoThreefold43Manin.Torsor
 
 /-!
 # Positivity and Structure of Peyre's Constant `c_Peyre(X)` for Smooth Fano Threefold No. 4-3
@@ -39,7 +39,7 @@ open scoped Topology ENNReal Classical
 
 @[expose] public noncomputable section
 
-namespace TruthMines.FanoThreefold43Manin
+namespace TruthMines.Results.FanoThreefold43Manin
 
 /-! ### Section 1: Non-Archimedean Euler Product `0 < eulerProductAdic` -/
 
@@ -1469,6 +1469,6 @@ lemma foldedConeIntegral_eq_alphaPeyre_div_six :
   unfold alphaPeyre
   norm_num
 
-end TruthMines.FanoThreefold43Manin
+end TruthMines.Results.FanoThreefold43Manin
 
 end
