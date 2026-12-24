@@ -41,37 +41,67 @@ namespace TruthMines.Core.NumberTheory.Sieve
 
 /-! ### 1. Finite Euler-product expansion and $3/2$-power telescoping bounds -/
 
+/-- Telescoping tail bound `∑_{n=D+1}^M (n √n)⁻¹ ≤ 2 / √D` for every `D ≥ 1` and `M : ℕ`. -/
+lemma sum_tail_inv_mul_sqrt_le {D M : ℕ} (hD : 1 ≤ D) :
+    ∑ n ∈ Finset.Icc (D + 1) M, ((n : ℝ) * Real.sqrt (n : ℝ))⁻¹ ≤ 2 / Real.sqrt (D : ℝ) := by
+  have hstep : ∀ n : ℕ, 2 ≤ n →
+      ((n : ℝ) * Real.sqrt (n : ℝ))⁻¹ ≤
+        2 / Real.sqrt ((n - 1 : ℕ) : ℝ) - 2 / Real.sqrt (n : ℝ) := fun n hn ↦ by
+    have hnR : (2 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
+    have hn1 : ((n - 1 : ℕ) : ℝ) = (n : ℝ) - 1 := by exact_mod_cast Nat.cast_sub (by omega : 1 ≤ n)
+    rw [hn1]
+    have hs1 : 0 < Real.sqrt ((n : ℝ) - 1) := Real.sqrt_pos.mpr (by linarith)
+    have hs2 : 0 < Real.sqrt (n : ℝ) := Real.sqrt_pos.mpr (by linarith)
+    have hdiff : (Real.sqrt (n : ℝ) - Real.sqrt ((n : ℝ) - 1)) *
+        (Real.sqrt (n : ℝ) + Real.sqrt ((n : ℝ) - 1)) = 1 := by
+      nlinarith [Real.sq_sqrt (show 0 ≤ (n : ℝ) by linarith),
+        Real.sq_sqrt (show 0 ≤ (n : ℝ) - 1 by linarith)]
+    have hle_sum : Real.sqrt (n : ℝ) + Real.sqrt ((n : ℝ) - 1) ≤ 2 * Real.sqrt (n : ℝ) := by
+      have : Real.sqrt ((n : ℝ) - 1) ≤ Real.sqrt (n : ℝ) := Real.sqrt_le_sqrt (by linarith)
+      linarith
+    have hle_prod : Real.sqrt ((n : ℝ) - 1) * Real.sqrt (n : ℝ) ≤ (n : ℝ) := by
+      have : Real.sqrt ((n : ℝ) - 1) ≤ Real.sqrt (n : ℝ) := Real.sqrt_le_sqrt (by linarith)
+      nlinarith [Real.sq_sqrt (show 0 ≤ (n : ℝ) by linarith)]
+    rw [div_sub_div _ _ hs1.ne' hs2.ne', inv_eq_one_div,
+      div_le_div_iff₀ (mul_pos (by linarith) hs2) (mul_pos hs1 hs2)]
+    have hmul : (n : ℝ) * Real.sqrt (n : ℝ) * (2 * Real.sqrt (n : ℝ) - 2 * Real.sqrt ((n : ℝ) - 1)) =
+        2 * (n : ℝ) * Real.sqrt (n : ℝ) * (Real.sqrt (n : ℝ) - Real.sqrt ((n : ℝ) - 1)) := by ring
+    have hge1 : Real.sqrt ((n : ℝ) - 1) * Real.sqrt (n : ℝ) ≤
+        2 * (n : ℝ) * Real.sqrt (n : ℝ) * (Real.sqrt (n : ℝ) - Real.sqrt ((n : ℝ) - 1)) := by
+      have hpos_d : 0 < Real.sqrt (n : ℝ) - Real.sqrt ((n : ℝ) - 1) := by
+        nlinarith [Real.sq_sqrt (show 0 ≤ (n : ℝ) by linarith),
+          Real.sq_sqrt (show 0 ≤ (n : ℝ) - 1 by linarith)]
+      have hmul2 : (Real.sqrt (n : ℝ) + Real.sqrt ((n : ℝ) - 1)) *
+          (Real.sqrt ((n : ℝ) - 1) * Real.sqrt (n : ℝ)) ≤ 2 * (n : ℝ) * Real.sqrt (n : ℝ) := by
+        nlinarith [mul_le_mul hle_sum hle_prod (by positivity) (by positivity)]
+      nlinarith
+    linarith
+  have htel : ∀ M : ℕ, D ≤ M →
+      ∑ n ∈ Finset.Icc (D + 1) M, ((n : ℝ) * Real.sqrt (n : ℝ))⁻¹ ≤
+        2 / Real.sqrt (D : ℝ) - 2 / Real.sqrt (M : ℝ) := by
+    intro M hDM
+    induction M with
+    | zero => omega
+    | succ m ih =>
+      by_cases hDm : D ≤ m
+      · have heq : Finset.Icc (D + 1) (m + 1) = insert (m + 1) (Finset.Icc (D + 1) m) := by
+          ext u; simp only [Finset.mem_Icc, Finset.mem_insert]; omega
+        rw [heq, Finset.sum_insert (by simp)]
+        have hs := hstep (m + 1) (by omega)
+        simp only [Nat.add_sub_cancel] at hs
+        linarith [ih hDm]
+      · have : m + 1 = D := by omega
+        subst this; simp
+  by_cases hDM : D ≤ M
+  · exact (htel M hDM).trans (by linarith [div_nonneg (by norm_num : (0 : ℝ) ≤ 2) (Real.sqrt_nonneg (M : ℝ))])
+  · have : Finset.Icc (D + 1) M = ∅ := Finset.Icc_eq_empty (by omega)
+    rw [this, Finset.sum_empty]; positivity
+
 /-- Telescoping upper bound `∑_{m=2}^M 1 / (m √m) ≤ 2` for every `M : ℕ`. -/
 theorem sum_Icc_two_inv_mul_sqrt_le (M : ℕ) :
     ∑ m ∈ Finset.Icc 2 M, 1 / ((m : ℝ) * Real.sqrt m) ≤ 2 := by
-  have hsub : Finset.Icc 2 M ⊆ (Finset.range M).map ⟨(· + 2), add_left_injective 2⟩ := by
-    intro k hk
-    rcases Finset.mem_Icc.mp hk with ⟨hk2, hkM⟩
-    exact Finset.mem_map.mpr ⟨k - 2, Finset.mem_range.mpr (by omega), by dsimp; omega⟩
-  have h1 := (Finset.sum_le_sum_of_subset_of_nonneg hsub fun _ _ _ ↦ by positivity).trans_eq
-    (Finset.sum_map _ _ (fun m : ℕ ↦ 1 / ((m : ℝ) * Real.sqrt m)))
-  have h2 : ∑ j ∈ Finset.range M, 1 / (((j + 2 : ℕ) : ℝ) * Real.sqrt ((j + 2 : ℕ) : ℝ)) ≤
-      2 / Real.sqrt ((0 + 1 : ℕ) : ℝ) - 2 / Real.sqrt ((M + 1 : ℕ) : ℝ) := by
-    rw [← Finset.sum_range_sub' (fun j ↦ 2 / Real.sqrt ((j + 1 : ℕ) : ℝ)) M]
-    refine Finset.sum_le_sum fun j _ ↦ ?_
-    set a := Real.sqrt ((j + 1 : ℕ) : ℝ)
-    set b := Real.sqrt ((j + 2 : ℕ) : ℝ)
-    have ha : 0 < a := Real.sqrt_pos.mpr (by positivity)
-    have hb : 0 < b := Real.sqrt_pos.mpr (by positivity)
-    have hab : a ≤ b := Real.sqrt_le_sqrt (by exact_mod_cast Nat.le_succ (j + 1))
-    have hb2 : b * b = ((j + 2 : ℕ) : ℝ) := Real.mul_self_sqrt (by positivity)
-    have hsq : b ^ 2 - a ^ 2 = 1 := by
-      rw [Real.sq_sqrt (by positivity), Real.sq_sqrt (by positivity)]
-      push_cast; ring
-    have hdiff : 2 / a - 2 / b = 2 / (a * b * (b + a)) := by
-      field_simp [ha.ne', hb.ne', (by positivity : 0 < b + a).ne']
-      nlinarith
-    have hj : j + 1 + 1 = j + 2 := by omega
-    rw [hj, hdiff, div_le_div_iff₀ (by positivity) (by positivity)]
-    nlinarith [mul_le_mul_of_nonneg_right hab hb.le]
-  simp only [zero_add, Nat.cast_one, Real.sqrt_one, div_one] at h2
-  have hnonneg : (0 : ℝ) ≤ 2 / Real.sqrt ((M + 1 : ℕ) : ℝ) := by positivity
-  linarith [h1.trans h2, hnonneg]
+  simpa only [one_div, Nat.cast_one, Real.sqrt_one, div_one] using
+    sum_tail_inv_mul_sqrt_le (D := 1) (M := M) le_rfl
 
 /-- Finite Euler-product expansion over squarefree divisors: for `c : ℝ` and `d ≠ 0`,
 `∏_{p ∈ d.primeFactors} (1 + c / p) = ∑_{a ∈ d.divisors, Squarefree a} c^{ω(a)} / a`. -/

@@ -1866,32 +1866,12 @@ theorem standardMaynardConstant_gt_log_sub_two_log_log_sub_two {k : ℕ} (hk : 1
 /-- For every real threshold `B`, there exist a dimension `k + 1` and a continuous
 coordinate-symmetric test function on `standardSimplex (k + 1)` with strictly positive `L²` energy
 whose Rayleigh quotient exceeds `B`. -/
-theorem exists_continuousOn_standardSimplex_ratio_gt_bound (B : ℝ) :
-    ∃ (k : ℕ) (F : (Fin (k + 1) → ℝ) → ℝ),
-      IsCoordSymmetric F ∧
-      ContinuousOn F (standardSimplex (k + 1)) ∧
-      0 < standardSimplexEnergy (k + 1) F ∧
-      B < totalStandardMarginalEnergy F / standardSimplexEnergy (k + 1) F := by
+private lemma tendsto_log_sub_two_log_log_sub_two_atTop :
+    Tendsto (fun k : ℕ ↦ Real.log ((k + 1 : ℕ) : ℝ) -
+      2 * Real.log (Real.log ((k + 1 : ℕ) : ℝ)) - 2) atTop atTop := by
   have hlog : Tendsto (fun x : ℝ ↦ x - 2 * Real.log x - 2) atTop atTop := by
-    have h1 : Tendsto (fun x : ℝ ↦ Real.log x / x) atTop (𝓝 0) := by
-      have hsq : Tendsto (fun x : ℝ ↦ 2 / Real.sqrt x) atTop (𝓝 0) := by
-        simpa [div_eq_mul_inv] using (tendsto_inv_atTop_zero.comp Real.tendsto_sqrt_atTop).const_mul (2 : ℝ)
-      refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hsq ?_ ?_
-      · filter_upwards [eventually_ge_atTop (1 : ℝ)] with x hx
-        exact div_nonneg (Real.log_nonneg hx) (by linarith)
-      · filter_upwards [eventually_ge_atTop (1 : ℝ)] with x hx
-        have hpos : 0 < x := by linarith
-        have hspos : 0 < Real.sqrt x := Real.sqrt_pos.mpr hpos
-        have hle : Real.log x ≤ 2 * Real.sqrt x := by
-          have h1' : Real.log (Real.sqrt x) ≤ Real.sqrt x - 1 :=
-            Real.log_le_sub_one_of_pos hspos
-          rw [Real.log_sqrt hpos.le] at h1'
-          linarith
-        calc Real.log x / x ≤ 2 * Real.sqrt x / x :=
-              div_le_div_of_nonneg_right hle hpos.le
-          _ = 2 / Real.sqrt x := by
-              have hsqeq : Real.sqrt x * Real.sqrt x = x := Real.mul_self_sqrt hpos.le
-              field_simp [hpos.ne', hspos.ne']; linarith
+    have h1 : Tendsto (fun x : ℝ ↦ Real.log x / x) atTop (𝓝 0) :=
+      Real.isLittleO_log_id_atTop.tendsto_div_nhds_zero
     have h2 : Tendsto (fun x : ℝ ↦ x * (1 - 2 * (Real.log x / x)) - 2) atTop atTop := by
       refine (Tendsto.atTop_mul_pos (by norm_num : (0 : ℝ) < 1) tendsto_id ?_).atTop_add
         tendsto_const_nhds
@@ -1899,11 +1879,16 @@ theorem exists_continuousOn_standardSimplex_ratio_gt_bound (B : ℝ) :
     refine h2.congr' ?_
     filter_upwards [eventually_gt_atTop (0 : ℝ)] with x hx
     field_simp [hx.ne']
-  have hcomp : Tendsto (fun k : ℕ ↦ Real.log ((k + 1 : ℕ) : ℝ) -
-      2 * Real.log (Real.log ((k + 1 : ℕ) : ℝ)) - 2) atTop atTop :=
-    hlog.comp (Real.tendsto_log_atTop.comp
-      (tendsto_natCast_atTop_atTop.comp (tendsto_add_atTop_nat 1)))
-  obtain ⟨K, hK⟩ := (tendsto_atTop_atTop.mp hcomp) B
+  exact hlog.comp (Real.tendsto_log_atTop.comp
+    (tendsto_natCast_atTop_atTop.comp (tendsto_add_atTop_nat 1)))
+
+theorem exists_continuousOn_standardSimplex_ratio_gt_bound (B : ℝ) :
+    ∃ (k : ℕ) (F : (Fin (k + 1) → ℝ) → ℝ),
+      IsCoordSymmetric F ∧
+      ContinuousOn F (standardSimplex (k + 1)) ∧
+      0 < standardSimplexEnergy (k + 1) F ∧
+      B < totalStandardMarginalEnergy F / standardSimplexEnergy (k + 1) F := by
+  obtain ⟨K, hK⟩ := (tendsto_atTop_atTop.mp tendsto_log_sub_two_log_log_sub_two_atTop) B
   let k := max K 104
   obtain ⟨F, hsym, hcont, hpos, hgt⟩ := exists_continuousOn_standardSimplex_ratio_gt (k := k) (by omega)
   exact ⟨k, F, hsym, hcont, hpos, (hK k (le_max_left K 104)).trans_lt hgt⟩
@@ -1911,38 +1896,7 @@ theorem exists_continuousOn_standardSimplex_ratio_gt_bound (B : ℝ) :
 /-- The Maynard–Tao variational constants diverge: `M_{k+1} → +∞` as `k → ∞`. -/
 theorem tendsto_standardMaynardConstant_atTop : Tendsto standardMaynardConstant atTop atTop := by
   refine tendsto_atTop_atTop.mpr fun B ↦ ?_
-  have hlog : Tendsto (fun x : ℝ ↦ x - 2 * Real.log x - 2) atTop atTop := by
-    have h1 : Tendsto (fun x : ℝ ↦ Real.log x / x) atTop (𝓝 0) := by
-      have hsq : Tendsto (fun x : ℝ ↦ 2 / Real.sqrt x) atTop (𝓝 0) := by
-        simpa [div_eq_mul_inv] using (tendsto_inv_atTop_zero.comp Real.tendsto_sqrt_atTop).const_mul (2 : ℝ)
-      refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hsq ?_ ?_
-      · filter_upwards [eventually_ge_atTop (1 : ℝ)] with x hx
-        exact div_nonneg (Real.log_nonneg hx) (by linarith)
-      · filter_upwards [eventually_ge_atTop (1 : ℝ)] with x hx
-        have hpos : 0 < x := by linarith
-        have hspos : 0 < Real.sqrt x := Real.sqrt_pos.mpr hpos
-        have hle : Real.log x ≤ 2 * Real.sqrt x := by
-          have h1' : Real.log (Real.sqrt x) ≤ Real.sqrt x - 1 :=
-            Real.log_le_sub_one_of_pos hspos
-          rw [Real.log_sqrt hpos.le] at h1'
-          linarith
-        calc Real.log x / x ≤ 2 * Real.sqrt x / x :=
-              div_le_div_of_nonneg_right hle hpos.le
-          _ = 2 / Real.sqrt x := by
-              have hsqeq : Real.sqrt x * Real.sqrt x = x := Real.mul_self_sqrt hpos.le
-              field_simp [hpos.ne', hspos.ne']; linarith
-    have h2 : Tendsto (fun x : ℝ ↦ x * (1 - 2 * (Real.log x / x)) - 2) atTop atTop := by
-      refine (Tendsto.atTop_mul_pos (by norm_num : (0 : ℝ) < 1) tendsto_id ?_).atTop_add
-        tendsto_const_nhds
-      simpa using tendsto_const_nhds.sub (h1.const_mul 2)
-    refine h2.congr' ?_
-    filter_upwards [eventually_gt_atTop (0 : ℝ)] with x hx
-    field_simp [hx.ne']
-  have hcomp : Tendsto (fun k : ℕ ↦ Real.log ((k + 1 : ℕ) : ℝ) -
-      2 * Real.log (Real.log ((k + 1 : ℕ) : ℝ)) - 2) atTop atTop :=
-    hlog.comp (Real.tendsto_log_atTop.comp
-      (tendsto_natCast_atTop_atTop.comp (tendsto_add_atTop_nat 1)))
-  obtain ⟨K, hK⟩ := (tendsto_atTop_atTop.mp hcomp) B
+  obtain ⟨K, hK⟩ := (tendsto_atTop_atTop.mp tendsto_log_sub_two_log_log_sub_two_atTop) B
   refine ⟨max K 104, fun k hk ↦ ?_⟩
   exact (hK k ((le_max_left K 104).trans hk)).trans
     (standardMaynardConstant_gt_log_sub_two_log_log_sub_two (by omega)).le

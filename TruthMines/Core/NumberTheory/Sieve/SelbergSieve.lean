@@ -24,8 +24,8 @@ Theorem 5.7; Friedlander–Iwaniec *Opera de Cribro* Ch. 7):
      `selbergWeight s z` on `{d ∣ P : d ≤ z}` (`mainSum_lambdaSquared_eq_inv_selbergSum_iff`).
 
 2. **Sharp $\tau_3(d) = 3^{\omega(d)}$ remainder bound**:
-   * Combinatorial identity `card_lcm_eq_eq_three_pow_omega`.
    * Weighted upper bound (`siftedSum_le_mainSum_add_weighted`), sharp $\tau_3$ upper bound
+     (reusing Mathlib's `Nat.card_pair_lcm_eq`)
      (`siftedSum_le_div_selbergSum_add_three_pow_omega`), and divisor-power remainder corollary
      (`siftedSum_le_div_selbergSum_add_of_rem_le`) via `DivisorHarmonicBounds`.
 
@@ -49,40 +49,6 @@ namespace TruthMines.Core.NumberTheory.Sieve
 lemma card_primeFactors_eq_omega (n : ℕ) : n.primeFactors.card = ω n := by
   rw [ArithmeticFunction.cardDistinctFactors_apply, ← Nat.toFinset_factors,
     List.card_toFinset]
-
-private lemma coprime_of_disjoint_primeFactors {m n : ℕ} (hm : m ≠ 0) (hn : n ≠ 0)
-    (h : Disjoint m.primeFactors n.primeFactors) : m.Coprime n := by
-  rw [Nat.Coprime]
-  by_contra hne
-  obtain ⟨p, hp, hpd⟩ := Nat.exists_prime_and_dvd hne
-  exact Finset.disjoint_left.mp h
-    (Nat.mem_primeFactors.mpr ⟨hp, hpd.trans (Nat.gcd_dvd_left m n), hm⟩)
-    (Nat.mem_primeFactors.mpr ⟨hp, hpd.trans (Nat.gcd_dvd_right m n), hn⟩)
-
-private lemma gcd_mul_gcd_of_dvd_mul_coprime {a m n : ℕ} (ha0 : a ≠ 0) (hm0 : m ≠ 0)
-    (hn0 : n ≠ 0) (hcop : m.Coprime n) (hdvd : a ∣ m * n) : a.gcd m * a.gcd n = a := by
-  have hcop_g : (a.gcd m).Coprime (a.gcd n) :=
-    (hcop.coprime_dvd_left (Nat.gcd_dvd_right a m)).coprime_dvd_right (Nat.gcd_dvd_right a n)
-  refine Nat.dvd_antisymm (hcop_g.mul_dvd_of_dvd_of_dvd (Nat.gcd_dvd_left a m) (Nat.gcd_dvd_left a n)) ?_
-  have hgm0 : a.gcd m ≠ 0 := (Nat.pos_of_dvd_of_pos (Nat.gcd_dvd_left a m) (Nat.pos_of_ne_zero ha0)).ne'
-  have hgn0 : a.gcd n ≠ 0 := (Nat.pos_of_dvd_of_pos (Nat.gcd_dvd_left a n) (Nat.pos_of_ne_zero ha0)).ne'
-  refine (Nat.factorization_le_iff_dvd ha0 (mul_ne_zero hgm0 hgn0)).mp fun p ↦ ?_
-  by_cases hp : p.Prime
-  · rw [Nat.factorization_mul hgm0 hgn0, Finsupp.add_apply,
-      Nat.factorization_gcd ha0 hm0, Nat.factorization_gcd ha0 hn0,
-      Finsupp.inf_apply, Finsupp.inf_apply]
-    have hle : a.factorization p ≤ m.factorization p + n.factorization p := by
-      have := (Nat.factorization_le_iff_dvd ha0 (mul_ne_zero hm0 hn0)).mpr hdvd p
-      rwa [Nat.factorization_mul hm0 hn0, Finsupp.add_apply] at this
-    change a.factorization p ≤ min (a.factorization p) (m.factorization p) +
-      min (a.factorization p) (n.factorization p)
-    by_cases hpm : p ∣ m
-    · have hpn : ¬ p ∣ n := fun hpn ↦ hp.not_dvd_one (hcop.gcd_eq_one ▸ Nat.dvd_gcd hpm hpn)
-      rw [Nat.factorization_eq_zero_of_not_dvd hpn] at hle ⊢
-      omega
-    · rw [Nat.factorization_eq_zero_of_not_dvd hpm] at hle ⊢
-      omega
-  · simp [Nat.factorization_eq_zero_of_not_prime _ hp]
 
 /-! ### 1. Exact diagonalization, Möbius recovery, and optimality of Selberg weights -/
 
@@ -188,12 +154,6 @@ private lemma selbergTransform_eq_zero_of_lt (s : BoundingSieve) {w : ℕ → �
     rw [hw d (by omega), mul_zero]
   · rfl
 
-private lemma moebius_sq_eq_one_of_dvd_prodPrimes (s : BoundingSieve) {l : ℕ}
-    (hl : l ∣ s.prodPrimes) : (μ l : ℝ) ^ 2 = 1 := by
-  rw [← sq_abs, ← Int.cast_abs,
-    ArithmeticFunction.abs_moebius_eq_one_of_squarefree (s.squarefree_of_dvd_prodPrimes hl),
-    Int.cast_one, one_pow]
-
 /-- Exact Pythagorean excess identity for the Selberg quadratic form: for any `w` with `w 1 = 1`
 and `w d = 0` for `d > z`, the excess of `mainSum (λ²)` over `(selbergSum s z)⁻¹` is a sum of
 weighted squares centered at the optimal Selberg transform. -/
@@ -239,7 +199,8 @@ theorem mainSum_lambdaSquared_sub_inv_selbergSum_eq (s : BoundingSieve) {w : ℕ
     refine Finset.sum_congr rfl fun l hl ↦ ?_
     have hlP : l ∣ s.prodPrimes := Nat.dvd_of_mem_divisors (Finset.mem_filter.mp hl).1
     have hg : s.selbergTerms l ≠ 0 := (s.selbergTerms_pos hlP).ne'
-    have hmu : (μ l : ℝ) ^ 2 = 1 := moebius_sq_eq_one_of_dvd_prodPrimes s hlP
+    have hmu : (μ l : ℝ) ^ 2 = 1 := by
+      exact_mod_cast ArithmeticFunction.moebius_sq_eq_one_of_squarefree (s.squarefree_of_dvd_prodPrimes hlP)
     field_simp [hg, hS_ne]
     nlinarith [hmu]
   rw [hmain, hexp, hlin, show (∑ l ∈ s.prodPrimes.divisors.filter (fun l ↦ l ≤ z),
@@ -317,127 +278,6 @@ theorem mainSum_lambdaSquared_eq_inv_selbergSum_iff (s : BoundingSieve) {w : ℕ
     rw [htr l]
 
 /-! ### 2. Sharp $\tau_3(d) = 3^{\omega(d)}$ remainder bound on `BoundingSieve` -/
-
-/-- For every nonzero squarefree `d`, the number of ordered divisor pairs `(d₁, d₂)` with
-`lcm(d₁, d₂) = d` is exactly `3^{ω(d)}`. -/
-theorem card_lcm_eq_eq_three_pow_omega {d : ℕ} (hd : Squarefree d) :
-    ((d.divisors ×ˢ d.divisors).filter fun p : ℕ × ℕ ↦ p.1.lcm p.2 = d).card = 3 ^ ω d := by
-  classical
-  have hd0 : d ≠ 0 := hd.ne_zero
-  let S := d.primeFactors
-  let f : ℕ × ℕ → S → Fin 3 := fun p q ↦
-    if (q : ℕ) ∣ p.1 then (if (q : ℕ) ∣ p.2 then 2 else 0) else 1
-  have heq_dvd : ∀ {a b : ℕ}, a ∈ d.divisors → b ∈ d.divisors →
-      (∀ q ∈ S, (q ∣ a ↔ q ∣ b)) → a = b := fun ha hb hiff ↦ by
-    have ha_sq := hd.squarefree_of_dvd (Nat.dvd_of_mem_divisors ha)
-    have hb_sq := hd.squarefree_of_dvd (Nat.dvd_of_mem_divisors hb)
-    rw [← Nat.prod_primeFactors_of_squarefree ha_sq,
-      ← Nat.prod_primeFactors_of_squarefree hb_sq]
-    congr 1; ext q
-    simp only [Nat.mem_primeFactors]
-    constructor
-    · rintro ⟨hq, hqa, _⟩
-      exact ⟨hq, (hiff q (Nat.mem_primeFactors.mpr
-        ⟨hq, hqa.trans (Nat.dvd_of_mem_divisors ha), hd0⟩)).mp hqa,
-        (Nat.pos_of_mem_divisors hb).ne'⟩
-    · rintro ⟨hq, hqb, _⟩
-      exact ⟨hq, (hiff q (Nat.mem_primeFactors.mpr
-        ⟨hq, hqb.trans (Nat.dvd_of_mem_divisors hb), hd0⟩)).mpr hqb,
-        (Nat.pos_of_mem_divisors ha).ne'⟩
-  have hbij : ((d.divisors ×ˢ d.divisors).filter fun p : ℕ × ℕ ↦ p.1.lcm p.2 = d).card =
-      (Finset.univ : Finset (S → Fin 3)).card := by
-    refine Finset.card_bij (fun p _ ↦ f p) (fun _ _ ↦ Finset.mem_univ _) ?_ ?_
-    · intro p₁ hp₁ p₂ hp₂ hfeq
-      rcases Finset.mem_filter.mp hp₁ with ⟨hmem₁, hlcm₁⟩
-      rcases Finset.mem_filter.mp hp₂ with ⟨hmem₂, hlcm₂⟩
-      rcases Finset.mem_product.mp hmem₁ with ⟨h11, h12⟩
-      rcases Finset.mem_product.mp hmem₂ with ⟨h21, h22⟩
-      have hcoord : ∀ q ∈ S, (q ∣ p₁.1 ↔ q ∣ p₂.1) ∧ (q ∣ p₁.2 ↔ q ∣ p₂.2) := fun q hq ↦ by
-        have hqp : q.Prime := Nat.prime_of_mem_primeFactors hq
-        have hqd : q ∣ d := Nat.dvd_of_mem_primeFactors hq
-        have hor₁ : q ∣ p₁.1 ∨ q ∣ p₁.2 :=
-          hqp.prime.dvd_or_dvd ((hlcm₁ ▸ hqd).trans (Nat.lcm_dvd_mul p₁.1 p₁.2))
-        have hor₂ : q ∣ p₂.1 ∨ q ∣ p₂.2 :=
-          hqp.prime.dvd_or_dvd ((hlcm₂ ▸ hqd).trans (Nat.lcm_dvd_mul p₂.1 p₂.2))
-        have h := congrFun hfeq ⟨q, hq⟩
-        have h1_iff : ∀ (p : ℕ × ℕ), q ∣ p.1 ↔ f p ⟨q, hq⟩ ≠ 1 := fun p ↦ by
-          dsimp only [f]
-          by_cases a1 : q ∣ p.1
-          · by_cases a2 : q ∣ p.2 <;> simp [a1, a2]
-          · simp [a1]
-        have h2_iff : ∀ (p : ℕ × ℕ), (q ∣ p.1 ∨ q ∣ p.2) → (q ∣ p.2 ↔ f p ⟨q, hq⟩ ≠ 0) :=
-          fun p hor ↦ by
-            dsimp only [f]
-            by_cases a1 : q ∣ p.1
-            · by_cases a2 : q ∣ p.2 <;> simp [a1, a2]
-            · simp [a1, hor.resolve_left a1]
-        exact ⟨by rw [h1_iff p₁, h1_iff p₂, h], by rw [h2_iff p₁ hor₁, h2_iff p₂ hor₂, h]⟩
-      refine Prod.ext (heq_dvd h11 h21 fun q hq ↦ (hcoord q hq).1)
-        (heq_dvd h12 h22 fun q hq ↦ (hcoord q hq).2)
-    · intro g _
-      let d₁ := ∏ q ∈ S.attach.filter (fun q ↦ g q ≠ 1), (q : ℕ)
-      let d₂ := ∏ q ∈ S.attach.filter (fun q ↦ g q ≠ 0), (q : ℕ)
-      have hattach_prod : ∏ q ∈ S.attach, (q : ℕ) = d := by
-        rw [Finset.prod_attach S (fun q : ℕ ↦ q), Nat.prod_primeFactors_of_squarefree hd]
-      have hd₁_dvd : d₁ ∣ d := hattach_prod ▸
-        Finset.prod_dvd_prod_of_subset _ _ (fun q : S ↦ (q : ℕ)) (Finset.filter_subset _ _)
-      have hd₂_dvd : d₂ ∣ d := hattach_prod ▸
-        Finset.prod_dvd_prod_of_subset _ _ (fun q : S ↦ (q : ℕ)) (Finset.filter_subset _ _)
-      have hlcm : d₁.lcm d₂ = d := by
-        refine Nat.dvd_antisymm (Nat.lcm_dvd hd₁_dvd hd₂_dvd) ?_
-        have hsq_lcm : Squarefree (d₁.lcm d₂) :=
-          hd.squarefree_of_dvd (Nat.lcm_dvd hd₁_dvd hd₂_dvd)
-        rw [← Nat.prod_primeFactors_of_squarefree hd, ← Nat.prod_primeFactors_of_squarefree hsq_lcm]
-        refine Finset.prod_dvd_prod_of_subset _ _ id fun p hp ↦ ?_
-        have hp' := Nat.mem_primeFactors.mp hp
-        have hq : p ∈ S := Nat.mem_primeFactors.mpr ⟨hp'.1, hp'.2.1, hd0⟩
-        have hmem : p ∣ d₁ ∨ p ∣ d₂ := by
-          by_cases h1 : g ⟨p, hq⟩ = 1
-          · exact Or.inr (Finset.dvd_prod_of_mem (fun q : S ↦ (q : ℕ))
-              (Finset.mem_filter.mpr ⟨Finset.mem_attach S ⟨p, hq⟩, by dsimp; rw [h1]; decide⟩))
-          · exact Or.inl (Finset.dvd_prod_of_mem (fun q : S ↦ (q : ℕ))
-              (Finset.mem_filter.mpr ⟨Finset.mem_attach S ⟨p, hq⟩, h1⟩))
-        exact Nat.mem_primeFactors.mpr ⟨hp'.1,
-          hmem.elim (fun h ↦ h.trans (Nat.dvd_lcm_left _ _))
-            (fun h ↦ h.trans (Nat.dvd_lcm_right _ _)), hsq_lcm.ne_zero⟩
-      have hdvd_d1 : ∀ q : S, (q : ℕ) ∣ d₁ ↔ g q ≠ 1 := fun q ↦
-        ⟨fun h ↦ by
-          rcases ((Nat.prime_of_mem_primeFactors q.2).prime.dvd_finsetProd_iff
-            (fun r : S ↦ (r : ℕ))).mp h with ⟨r, hr, hqr⟩
-          have hrq : r = q := Subtype.ext ((Nat.prime_of_mem_primeFactors r.2).dvd_iff_eq
-            (Nat.prime_of_mem_primeFactors q.2).ne_one |>.mp hqr)
-          exact hrq ▸ (Finset.mem_filter.mp hr).2,
-        fun h ↦ Finset.dvd_prod_of_mem (fun r : S ↦ (r : ℕ))
-          (Finset.mem_filter.mpr ⟨Finset.mem_attach _ _, h⟩)⟩
-      have hdvd_d2 : ∀ q : S, (q : ℕ) ∣ d₂ ↔ g q ≠ 0 := fun q ↦
-        ⟨fun h ↦ by
-          rcases ((Nat.prime_of_mem_primeFactors q.2).prime.dvd_finsetProd_iff
-            (fun r : S ↦ (r : ℕ))).mp h with ⟨r, hr, hqr⟩
-          have hrq : r = q := Subtype.ext ((Nat.prime_of_mem_primeFactors r.2).dvd_iff_eq
-            (Nat.prime_of_mem_primeFactors q.2).ne_one |>.mp hqr)
-          exact hrq ▸ (Finset.mem_filter.mp hr).2,
-        fun h ↦ Finset.dvd_prod_of_mem (fun r : S ↦ (r : ℕ))
-          (Finset.mem_filter.mpr ⟨Finset.mem_attach _ _, h⟩)⟩
-      refine ⟨(d₁, d₂), Finset.mem_filter.mpr ⟨Finset.mem_product.mpr
-        ⟨Nat.mem_divisors.mpr ⟨hd₁_dvd, hd0⟩, Nat.mem_divisors.mpr ⟨hd₂_dvd, hd0⟩⟩, hlcm⟩, ?_⟩
-      funext q
-      dsimp only [f]
-      by_cases h1 : (q : ℕ) ∣ d₁ <;> by_cases h2 : (q : ℕ) ∣ d₂
-      · rw [ite_eq_left h1, ite_eq_left h2]
-        have g1 : g q ≠ 1 := (hdvd_d1 q).mp h1
-        have g0 : g q ≠ 0 := (hdvd_d2 q).mp h2
-        have h0 : (g q).val ≠ 0 := fun e ↦ g0 (Fin.ext e)
-        have h1' : (g q).val ≠ 1 := fun e ↦ g1 (Fin.ext e)
-        have hlt := (g q).isLt
-        exact Fin.ext (by change 2 = (g q).val; omega)
-      · have g0 : g q = 0 := by_contra fun h ↦ h2 ((hdvd_d2 q).mpr h)
-        simp [h1, h2, g0]
-      · have g1 : g q = 1 := by_contra fun h ↦ h1 ((hdvd_d1 q).mpr h)
-        simp [h1, g1]
-      · have g1 : g q = 1 := by_contra fun h ↦ h1 ((hdvd_d1 q).mpr h)
-        simp [h1, g1]
-  rw [hbij, Finset.card_univ, Fintype.card_fun, Fintype.card_fin, Fintype.card_coe,
-    card_primeFactors_eq_omega]
 
 /-- Weighted Selberg $\Lambda^2$ upper bound for arbitrary weights `w` with `w 1 = 1` and
 `w d = 0` for `d > z`. -/
@@ -556,7 +396,7 @@ theorem siftedSum_le_div_selbergSum_add_three_pow_omega (s : BoundingSieve) {z :
       ⟨Nat.mem_divisors.mpr ⟨hlcm ▸ Nat.dvd_lcm_left _ _, hd0⟩,
        Nat.mem_divisors.mpr ⟨hlcm ▸ Nat.dvd_lcm_right _ _, hd0⟩⟩, hlcm⟩
   have hcard_le := (Finset.card_le_card hsub).trans_eq
-    (card_lcm_eq_eq_three_pow_omega (s.squarefree_of_mem_divisors_prodPrimes
+    (Nat.card_pair_lcm_eq (s.squarefree_of_mem_divisors_prodPrimes
       (Finset.mem_filter.mp hd).1))
   exact_mod_cast hcard_le
 
@@ -920,7 +760,7 @@ private lemma kDivisorCount_mul_of_coprime {k m n : ℕ} (hm0 : m ≠ 0) (hn0 : 
   · rcases Finset.mem_filter.mp ha with ⟨_, hprod⟩
     have hsplit : ∀ i, a i = Nat.gcd (a i) m * Nat.gcd (a i) n := fun i ↦
       have hd : a i ∣ m * n := hprod ▸ Finset.dvd_prod_of_mem a (Finset.mem_univ i)
-      (gcd_mul_gcd_of_dvd_mul_coprime (ne_zero_of_dvd_ne_zero hmn0 hd) hm0 hn0 hcop hd).symm
+      ((Nat.gcd_mul_gcd_eq_iff_dvd_mul_of_coprime hcop).mpr hd).symm
     have hmn_eq : (∏ i, Nat.gcd (a i) m) * (∏ i, Nat.gcd (a i) n) = m * n := by
       rw [← Finset.prod_mul_distrib, ← Finset.prod_congr rfl fun i _ ↦ hsplit i, hprod]
     have hpm : ∏ i, Nat.gcd (a i) m = m := by
@@ -945,11 +785,11 @@ private lemma kDivisorCount_mul_of_coprime {k m n : ℕ} (hm0 : m ≠ 0) (hn0 : 
     have hd1 : a₁ i ∣ m * n := hp1 ▸ Finset.dvd_prod_of_mem a₁ (Finset.mem_univ i)
     have hd2 : a₂ i ∣ m * n := hp2 ▸ Finset.dvd_prod_of_mem a₂ (Finset.mem_univ i)
     calc a₁ i = Nat.gcd (a₁ i) m * Nat.gcd (a₁ i) n :=
-          (gcd_mul_gcd_of_dvd_mul_coprime (ne_zero_of_dvd_ne_zero hmn0 hd1) hm0 hn0 hcop hd1).symm
+          ((Nat.gcd_mul_gcd_eq_iff_dvd_mul_of_coprime hcop).mpr hd1).symm
       _ = Nat.gcd (a₂ i) m * Nat.gcd (a₂ i) n := by
           rw [congrFun heq.1 i, congrFun heq.2 i]
       _ = a₂ i :=
-          gcd_mul_gcd_of_dvd_mul_coprime (ne_zero_of_dvd_ne_zero hmn0 hd2) hm0 hn0 hcop hd2
+          (Nat.gcd_mul_gcd_eq_iff_dvd_mul_of_coprime hcop).mpr hd2
   · rcases Finset.mem_product.mp hp with ⟨hp1, hp2⟩
     rcases Finset.mem_filter.mp hp1 with ⟨hmem1, hprod1⟩
     rcases Finset.mem_filter.mp hp2 with ⟨hmem2, hprod2⟩
@@ -1301,8 +1141,8 @@ theorem linearFormsPrimeCount_le_of_cutoff {k : ℕ} (hk : 1 ≤ k) (a b : Fin k
               (hpL.2.1.trans (Nat.dvd_of_mem_divisors (Finset.mem_filter.mp hL).1)) with ⟨r, hr, hpr⟩
             have hre := ((hP_set_prime r hr).dvd_iff_eq hpL.1.ne_one).mp hpr
             exact (Finset.mem_filter.mp (hre.symm ▸ hr)).2.2 (Nat.dvd_of_mem_primeFactors hpE)
-        have hcop_uL : u.Coprime L := coprime_of_disjoint_primeFactors hu0 hL0 hdisj_uL
-        have hcop_uw : u.Coprime w := coprime_of_disjoint_primeFactors hu0 hw0
+        have hcop_uL : u.Coprime L := (Nat.disjoint_primeFactors hu0 hL0).mp hdisj_uL
+        have hcop_uw : u.Coprime w := (Nat.disjoint_primeFactors hu0 hw0).mp
           (hdisj_uL.mono_right (Finset.mem_filter.mp hw).2)
         have hL_sq : Squarefree L := hP'_sq.squarefree_of_dvd
           (Nat.dvd_of_mem_divisors (Finset.mem_filter.mp hL).1)

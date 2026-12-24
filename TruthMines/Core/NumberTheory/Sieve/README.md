@@ -35,6 +35,9 @@ Mathlib's `BoundingSieve` and `SelbergLinearForms` with:
 - `mobius_indicator`: Möbius divisor-sum indicator `∑_{d ∣ n} μ(d) = [n = 1]` in `ℝ`, reused by
   `Campana/EllipseSieve.lean` (via `export`), `SelbergSieve.lean`, and `MaynardTaoSieve.lean`.
 - `sum_moebius_divisors_dvd_dvd`: exposed interval Möbius sum reused directly by `MaynardTaoSieve.lean`.
+- `sum_tail_inv_mul_sqrt_le`: generalized telescoping tail bound `∑_{n=D+1}^M (n √n)⁻¹ ≤ 2 / √D`
+  (with `sum_Icc_two_inv_mul_sqrt_le` derived directly from the `D = 1` case), reused by
+  `MaynardTaoSieve.lean`.
 - `sum_inv_primeFactors_subset_le`: exposed public bound reused directly by `SelbergSieve.lean`.
 
 ### General Selberg Sieve (`SelbergSieve.lean`)
@@ -51,7 +54,8 @@ Mathlib's `BoundingSieve` and `SelbergLinearForms` with:
   with `w 1 = 1` and `w d = 0` for `z < d`, and iff characterization of the optimal weights
   `selbergWeight s z` **on divisors `d ∣ P` with `d ≤ z`** (changing a weight at a nondivisor
   below `z` preserves optimality).
-- `card_lcm_eq_eq_three_pow_omega`: `|{d₁, d₂ : [d₁, d₂] = d}| = 3 ^ ω(d)` for squarefree `d`.
+- Reuses Mathlib's `Nat.card_pair_lcm_eq`, `Nat.disjoint_primeFactors`,
+  `Nat.gcd_mul_gcd_eq_iff_dvd_mul_of_coprime`, and `ArithmeticFunction.moebius_sq_eq_one_of_squarefree`.
 - `siftedSum_le_mainSum_add_weighted`, `siftedSum_le_div_selbergSum_add_three_pow_omega`,
   `siftedSum_le_div_selbergSum_add_of_rem_le`: general Selberg upper bounds with `3 ^ ω(d)`
   remainder weighting.
@@ -104,10 +108,14 @@ Mathlib's `BoundingSieve` and `SelbergLinearForms` with:
   eligible integers are composite).
 - Arithmetic helpers (reusing Mathlib's `primorial` / `D#`, `primorial_pos`,
   `UniqueFactorizationMonoid.radical`, `UniqueFactorizationMonoid.squarefree_radical`,
-  `Nat.totient_eq_div_primeFactors_mul`, and `SelbergSieve.card_primeFactors_eq_omega`): `g2`,
-  `sum_divisors_g2_eq_totient`, `gt_of_prime_dvd_coprime_primorial`, `odd_of_coprime_primorial`,
-  `totient_eq_prod_primeFactors_of_squarefree`, `self_div_totient_le_two_pow_omega`,
-  `sum_tail_inv_mul_sqrt_le`, `sum_sqfree_gt_one_inv_g2_sq_le`, `sum_sqfree_inv_g2_sq_le_two`,
+  `Nat.totient_eq_div_primeFactors_mul`, `ArithmeticFunction.cardDistinctFactors_prod`,
+  `ArithmeticFunction.moebius_sq_eq_one_of_squarefree`, `Nat.card_pair_lcm_eq`,
+  `Nat.card_finMulAntidiag_of_squarefree`, `Nat.chineseRemainderOfFinset`,
+  `Finset.prod_dvd_of_coprime`, `Nat.Ioc_filter_modEq_card`,
+  `SelbergLinearForms.sum_tail_inv_mul_sqrt_le`, and `SelbergSieve.card_primeFactors_eq_omega`): `g2`,
+  `totient_eq_prod_primeFactors_of_squarefree`, `sum_divisors_g2_eq_totient`,
+  `gt_of_prime_dvd_coprime_primorial`, `odd_of_coprime_primorial`,
+  `self_div_totient_le_two_pow_omega`, `sum_sqfree_gt_one_inv_g2_sq_le`, `sum_sqfree_inv_g2_sq_le_two`,
   `sum_sqfree_inv_totient_sq_le_two`, `sum_sqfree_inv_g2_le_two_mul`,
   `sum_sqfree_self_div_totient_sq_le_two_mul`, `abs_sum_sqfree_inv_totient_sub_le`,
   `chebyshev_primes_Ioc_bounds` (via `TruthMines.Core.NumberTheory.ExplicitPrimeBounds.ChebyshevEffective`).
