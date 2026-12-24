@@ -84,7 +84,7 @@ theorem upperSemicontinuous_quotientGLHeight_normOne {n : ℕ} {K : Type*}
     [Field K] [NumberField K] :
     UpperSemicontinuous (fun g : normOneGL n K => quotientGLHeight g.val) :=
   upperSemicontinuous_ciInf (fun g => bddBelow_adelicGLHeight_rationalOrbit g.val)
-    fun γ => (continuous_adelicGLHeight.comp
+    fun _ => (continuous_adelicGLHeight.comp
       (continuous_const.mul continuous_subtype_val)).upperSemicontinuous
 
 theorem measurable_quotientGLHeight_normOne {n : ℕ} {K : Type*} [Field K] [NumberField K] :
