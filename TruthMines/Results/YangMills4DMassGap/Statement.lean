@@ -9,38 +9,51 @@ public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.Recons
 public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.WickStoneIdentification
 
 /-!
-# Result Statement: 4D Yang–Mills Existence and Mass Gap (Jaffe–Witten, Clay 2000)
+# Result Statement: 4D Wilson-Lattice Scaling-Limit Formulation of Yang–Mills Existence and Mass Gap
 
-Formalizes *Yang–Mills Existence and Mass Gap* (A. Jaffe and E. Witten, *Quantum Yang–Mills
-Theory*, Clay Mathematics Institute, 2000, §4, "The Problem", p. 6) directly atop
-`TruthMines.Core`, informed by 2026 public Lean scaling-limit specifications (`OpenAI-YM-20261028`
-and the `yang-mills-group/YM` Nov 2026 assessment, where 4D continuum Wightman existence is
-constructed while a uniform positive mass gap `Δ > 0` remains open).
+Formalizes a 4D periodic-torus Wilson-lattice scaling-limit formulation of *Yang–Mills Existence
+and Mass Gap* (A. Jaffe and E. Witten, *Quantum Yang–Mills Theory*, Clay Mathematics Institute,
+2000, §4, "The Problem", p. 6) directly atop `TruthMines.Core`.
 
 ## Clauses Formalized
 1. **Compact Simple Non-Abelian Lie Gauge Groups & 4D `(G, ρ)`-Wilson Laws**:
-   `IsCompactSimpleGaugeGroup G`, `wilsonActionG`, `wilsonMeasureG`, and `periodicWilsonProbLaw`
+   `IsCompactSimpleGaugeGroup G`, `wilsonActionG`, `wilsonMeasureG`, and `periodicWilsonLaw`
    (matching `Core`'s `wilsonAction` and `wilsonMeasure` definitionally on `SUN N`; positive
    satisfiability witness `IsCompactSimpleGaugeGroup (SUN 2)` and exclusions live in `Witness.lean`).
 2. **Asymptotic-Freedom Scaling & Fixed-Stencil Local Curvature Family**:
-   `YangMillsScalingTrajectory` (`0 < a_k → 0`, `a_k * L_k(μ) → +∞`, and 1-loop asymptotic-freedom
-   running `β_k / log(a_k⁻¹) → b₀ > 0`) and `FixedStencilCurvatureLimit` (`k`-independent finite
-   lattice link stencils `supp : Label → Finset LinkZ4`, explicit 6-plaquette `SO(4)`-symmetric
-   `Tr F²` scalar channel `l₀`, explicit coverage of all 6 oriented spacetime plaquette planes
-   `μ < ν`, and off-diagonal `UniformlyNonCoincident` convergence of `latticeSchwinger`).
-3. **All-Arity OS–Wightman Continuation, Non-Triviality & Universal All-Stencil Mass Gap `Δ > 0`**:
+   `YangMillsScalingTrajectory a β L b₀` (`0 < b₀`, `0 < a_k → 0`, `a_k * L_k(μ) → +∞`, and
+   asymptotic-freedom running `β_k / log(a_k⁻¹) → b₀`, pinned on `SUN N` to the exact 1-loop
+   fundamental Wilson coefficient `oneLoopSlopeSUN N = 11 * N^2 / (12 * π^2)`) and
+   `FixedStencilCurvatureLimit` (`k`-independent finite lattice link stencils
+   `supp : Label → Finset LinkZ4`, `SO(4)`-symmetric 6-plaquette `Tr F²` scalar channel `l₀`,
+   all 6 oriented spacetime plaquette planes `μ < ν` allowing independent multiplicative
+   renormalization `Z₁ k > 0` of traceless spin-2 components mixed with `plaquetteScalarRaw`,
+   and off-diagonal `UniformlyNonCoincident` convergence of `latticeSchwinger`).
+3. **All-Arity OS–Wightman Continuation, Non-Triviality & Multi-Label Subsequential Mass Gap `Δ > 0`**:
    `ScalarWightmanContinuation` (multi-time `OSWightmanLaplaceMatched` correlation matching + 4D
    Wick/translation unitary intertwining + Minkowski `massiveForwardCone Δ` spectral gap),
    `NotWickGaussianOffDiagonal` on both `F₀` and `W` (excluding elementary and generalized-free
-   Gaussian Wick fields; composite Wick powers such as `:φ²:` pass `NotWickGaussianOffDiagonal`
-   alone, while `plaquetteScalarRaw` and asymptotic-freedom scaling tie the limit to 4D Wilson
-   gauge theory), and `HasOSTimeMassGap` enforced both on the full labelled Hilbert space and
-   universally across every convergent fixed-stencil gauge-invariant local channel.
+   Gaussian Wick fields), and `HasOSTimeMassGap` enforced uniformly with gap `Δ > 0` across every
+   strictly monotone subsequence `φ : ℕ → ℕ` and every multi-label fixed-stencil gauge-invariant
+   local observable family `(Label', supp', O')` admitting a continuum `ScalarOSTimeData` limit.
 
-## Scope Note
-Full-space `Schwinger.ScalarOsterwalderSchrader` requires a tempered contact extension across
-coincident diagonals; explicit covariant Lorentz tensor Wightman multiplets beyond the scalar
-sector and stress-tensor/OPE Ward identities are omitted from this statement module.
+## Scope & Prior-Art Note
+* **Relation to Jaffe–Witten §4**: Compared to Jaffe–Witten §4, this specification is stronger in
+  requiring the continuum theory to arise as a scaling limit of 4D periodic-torus Wilson lattice
+  gauge theory (for some faithful continuous unitary representation `ρ` in `Claim.yangMills4DMassGap`,
+  and specifically the fundamental `SU(2)` Wilson action in `Claim.yangMills4DMassGapSU2`), and
+  narrower in omitting coincident-diagonal contact renormalization beyond `UniformlyNonCoincident`
+  lattice convergence, short-distance operator-product-expansion / stress-tensor Ward-identity
+  matching, and covariant higher-spin Lorentz Wightman multiplets beyond the scalar sector.
+* **2026 Public Lean Prior Art**: Informed by `OpenAI-YM-20261028` (`ChallengeSpec.lean`) and the
+  November 2026 `yang-mills-group/YM` code and 25/30 November 2026 status assessments, where
+  subsequential 4D continuum existence limits (potentially mixtures of phases) are constructed in
+  Lean without claiming or proving a positive mass gap `Δ > 0`; `ScalarOsterwalderSchrader`,
+  `Wightman.Axioms`, and `HasOSTimeMassGap` here require a pure clustering vacuum with `Δ > 0`.
+* **Anchor Branch Note**: Both general-`G` and `SU(2)` claims are recorded on this specification
+  anchor branch (`0 sorry`, not submitted as a definition-only PR); a proof package targeting
+  `SU(2)` alone should expose only the solved claim under `TruthMines/Results/` to satisfy 1-to-1
+  `Statement.lean` / `Solution.lean` bijection.
 -/
 
 @[expose] public section
@@ -129,20 +142,24 @@ noncomputable def latticeCorrelation {G Label : Type} [TopologicalSpace G] [Meas
     (w : Fin n → Label) (x : Fin n → Schwinger.Euclidean4) : ℂ :=
   ∫ u, (∏ j : Fin n, O (w j) (latticeTranslate (fun μ₀ => ⌊x j μ₀ / a⌋) u)) ∂μ
 
-@[no_expose] noncomputable def latticeSchwinger {G Label : Type} [TopologicalSpace G]
+theorem latticeCorrelation_memLp {G Label : Type} [TopologicalSpace G]
+    [CompactSpace G] [MeasurableSpace G] (μ : Measure (LinkField G)) [IsProbabilityMeasure μ]
+    (O : Label → C(LinkField G, ℂ)) (a : ℝ) {n : ℕ} (w : Fin n → Label) :
+    MemLp (latticeCorrelation μ O a w) ⊤ volume :=
+  have hm : Measurable (fun x : Fin n → Schwinger.Euclidean4 => fun j μ₀ => ⌊x j μ₀ / a⌋) :=
+    measurable_pi_iff.mpr fun j => measurable_pi_iff.mpr fun μ₀ => Int.measurable_floor.comp
+      (((EuclideanSpace.proj μ₀).continuous.comp (continuous_apply j)).measurable.div_const a)
+  memLp_top_of_bound ((measurable_of_countable (fun z : Fin n → SiteZ4 =>
+      ∫ u, (∏ j : Fin n, O (w j) (latticeTranslate (z j) u)) ∂μ)).comp hm).aestronglyMeasurable
+    (∏ j : Fin n, ‖O (w j)‖) (ae_of_all _ fun _ => by
+      simpa [latticeCorrelation] using norm_integral_le_of_norm_le_const (μ := μ) (ae_of_all μ fun _ =>
+        (norm_prod _ _).le.trans <| Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _) fun _ _ => ContinuousMap.norm_coe_le_norm _ _))
+
+noncomputable def latticeSchwinger {G Label : Type} [TopologicalSpace G]
     [CompactSpace G] [MeasurableSpace G] (μ : Measure (LinkField G)) [IsProbabilityMeasure μ]
     (O : Label → C(LinkField G, ℂ)) (a : ℝ) : Schwinger.Family Label := fun _n w =>
   letI : Fact (1 ≤ (⊤ : ℝ≥0∞)) := ⟨le_top⟩; letI := Schwinger.testVolumeHasTemperateGrowth _n
-  have hm : Measurable (fun x : Fin _n → Schwinger.Euclidean4 => fun j μ₀ => ⌊x j μ₀ / a⌋) :=
-    measurable_pi_iff.mpr fun j => measurable_pi_iff.mpr fun μ₀ => Int.measurable_floor.comp
-      (((EuclideanSpace.proj μ₀).continuous.comp (continuous_apply j)).measurable.div_const a)
-  have hmem : MemLp (latticeCorrelation μ O a w) ⊤ volume :=
-    memLp_top_of_bound ((measurable_of_countable (fun z : Fin _n → SiteZ4 =>
-        ∫ u, (∏ j : Fin _n, O (w j) (latticeTranslate (z j) u)) ∂μ)).comp hm).aestronglyMeasurable
-      (∏ j : Fin _n, ‖O (w j)‖) (ae_of_all _ fun _ => by
-        simpa [latticeCorrelation] using norm_integral_le_of_norm_le_const (μ := μ) (ae_of_all μ fun _ =>
-          (norm_prod _ _).le.trans <| Finset.prod_le_prod₀ (fun _ _ => norm_nonneg _) fun _ _ => ContinuousMap.norm_coe_le_norm _ _))
-  Lp.toTemperedDistribution (hmem.toLp (latticeCorrelation μ O a w))
+  Lp.toTemperedDistribution ((latticeCorrelation_memLp μ O a w).toLp (latticeCorrelation μ O a w))
 
 def plaquetteHolonomyZ4 {G : Type} [Group G] (u : LinkField G) (x : SiteZ4) (μ ν : Fin 4) : G :=
   u (x, μ) * u (shiftSiteZ4 x μ, ν) * (u (shiftSiteZ4 x ν, μ))⁻¹ * (u (x, ν))⁻¹
@@ -208,24 +225,33 @@ def HasOSTimeMassGap {Label : Type*} {F : Schwinger.Family Label}
   ∀ t : ℝ≥0, spectrum ℝ (vacuumRestriction (Schwinger.intrinsicT hOS t)
     (Schwinger.intrinsicVacuum hOS)) ⊆ Set.Icc 0 (Real.exp (-Δ * (t : ℝ)))
 
-structure YangMillsScalingTrajectory (a β : ℕ → ℝ) (L : ℕ → Fin 4 → ℕ) : Prop where
+/-- Exact 1-loop asymptotic-freedom slope `β / log(a⁻¹) → 11 N² / (12 π²)` for 4D `SU(N)`
+fundamental Wilson lattice gauge theory (`wilsonAction`, where `β = 2 N / g₀²` and
+`g₀⁻²(a) ~ (11 N / (24 π²)) log(a⁻¹)`). -/
+noncomputable def oneLoopSlopeSUN (N : ℕ) : ℝ :=
+  11 * (N : ℝ) ^ 2 / (12 * Real.pi ^ 2)
+
+structure YangMillsScalingTrajectory (a β : ℕ → ℝ) (L : ℕ → Fin 4 → ℕ) (b₀ : ℝ) : Prop where
+  slope_pos : 0 < b₀
   neZero : ∀ k μ, NeZero (L k μ)
   mesh_pos : ∀ k, 0 < a k
   mesh_zero : Tendsto a atTop (𝓝 0)
   phys_vol : ∀ μ : Fin 4, Tendsto (fun k => a k * (L k μ : ℝ)) atTop atTop
-  asymp_freedom : ∃ b₀ : ℝ, 0 < b₀ ∧ Tendsto (fun k => β k / Real.log (a k)⁻¹) atTop (𝓝 b₀)
+  asymp_freedom : Tendsto (fun k => β k / Real.log (a k)⁻¹) atTop (𝓝 b₀)
 
 structure FixedStencilCurvatureLimit {G : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
     [CompactSpace G] [MeasurableSpace G] [BorelSpace G] [SecondCountableTopology G] {d : ℕ}
     (ρ : G →* Matrix.unitaryGroup (Fin d) ℂ) (hρ : Continuous ρ) {a β : ℕ → ℝ} {L : ℕ → Fin 4 → ℕ}
-    (hTr : YangMillsScalingTrajectory a β L) {Label : Type} (l₀ : Label)
+    {b₀ : ℝ} (hTr : YangMillsScalingTrajectory a β L b₀) {Label : Type} (l₀ : Label)
     (O : ℕ → Label → C(LinkField G, ℂ)) (F : Schwinger.Family Label) : Prop where
   fixed_stencil : ∃ supp : Label → Finset LinkZ4, ∀ k l,
     GaugeInvariant (O k l) ∧ DependsOn (fun u => O k l u) (supp l : Set LinkZ4)
   scalar_traceSq : ∃ (Z : ℕ → ℝ) (c : ℕ → ℂ), (∀ k, 0 < Z k) ∧
     ∀ k u, O k l₀ u = (Z k : ℂ) * (plaquetteScalarRaw ρ u : ℂ) - c k
-  all_planes : ∀ μ ν : Fin 4, μ < ν → ∃ (l : Label) (Z : ℕ → ℝ) (c : ℕ → ℂ), (∀ k, 0 < Z k) ∧
-    ∀ k u, O k l u = (Z k : ℂ) * (plaquettePlaneRaw ρ μ ν u : ℂ) - c k
+  all_planes : ∀ μ ν : Fin 4, μ < ν → ∃ (l : Label) (Z₁ Z₂ : ℕ → ℝ) (c : ℕ → ℂ),
+    (∀ k, 0 < Z₁ k) ∧ ∀ k u,
+      O k l u = (Z₁ k : ℂ) * (plaquettePlaneRaw ρ μ ν u : ℂ) +
+        (Z₂ k : ℂ) * (plaquetteScalarRaw ρ u : ℂ) - c k
   offDiag_limit : ∀ n w (f : Schwinger.Test n), UniformlyNonCoincident f →
     let _ := hTr.neZero; let _ : Fact (Continuous ρ) := ⟨hρ⟩
     Tendsto (fun k => latticeSchwinger (periodicWilsonLaw ρ (L k) (β k))
@@ -252,10 +278,11 @@ structure ScalarWightmanContinuation (F₀ : Schwinger.Family Unit)
     tsupport (g : Schwinger.Euclidean4 → ℂ) ⊆ (massiveForwardCone Δ)ᶜ →
       Wightman.spectralIntegral dW g (z : _) = 0
 
-def HasYangMills4DMassGapWithRep (G : Type) [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
+def HasYangMills4DMassGapWithSlope (G : Type) [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
     [CompactSpace G] [T2Space G] [MeasurableSpace G] [BorelSpace G] [SecondCountableTopology G]
-    (d : ℕ) (_hd : 2 ≤ d) (ρ : G →* Matrix.unitaryGroup (Fin d) ℂ) (hρ : Continuous ρ) : Prop :=
-  ∃ (Δ : ℝ) (a β : ℕ → ℝ) (L : ℕ → Fin 4 → ℕ) (hTr : YangMillsScalingTrajectory a β L)
+    (d : ℕ) (_hd : 2 ≤ d) (ρ : G →* Matrix.unitaryGroup (Fin d) ℂ) (hρ : Continuous ρ)
+    (b₀ : ℝ) : Prop :=
+  ∃ (Δ : ℝ) (a β : ℕ → ℝ) (L : ℕ → Fin 4 → ℕ) (hTr : YangMillsScalingTrajectory a β L b₀)
     (Label : Type) (l₀ : Label) (O : ℕ → Label → C(LinkField G, ℂ)) (F : Schwinger.Family Label)
     (_hCurv : FixedStencilCurvatureLimit ρ hρ hTr l₀ O F) (hOSTime : Schwinger.ScalarOSTimeData F)
     (hOS₀ : Schwinger.ScalarOsterwalderSchrader (fun n _ => F n (fun _ => l₀)))
@@ -267,32 +294,44 @@ def HasYangMills4DMassGapWithRep (G : Type) [Group G] [TopologicalSpace G] [IsTo
     NotWickGaussianOffDiagonal (fun n _ => F n (fun _ => l₀)) ∧
     NotWickGaussianOffDiagonal (fun n _ => W n) ∧
     HasOSTimeMassGap hOSTime Δ ∧
-    ∀ (S : Finset LinkZ4) (O' : ℕ → C(LinkField G, ℂ)) (F' : Schwinger.Family Unit)
+    ∀ (Label' : Type) (supp' : Label' → Finset LinkZ4) (O' : ℕ → Label' → C(LinkField G, ℂ))
+      (φ : ℕ → ℕ) (_hφ : StrictMono φ) (F' : Schwinger.Family Label')
       (hOS' : Schwinger.ScalarOSTimeData F'),
-      (∀ k, GaugeInvariant (O' k) ∧ DependsOn (fun u => O' k u) (S : Set LinkZ4)) →
+      (∀ k l, GaugeInvariant (O' k l) ∧ DependsOn (fun u => O' k l u) (supp' l : Set LinkZ4)) →
       (∀ n w (f : Schwinger.Test n), UniformlyNonCoincident f →
         let _ := hTr.neZero; let _ : Fact (Continuous ρ) := ⟨hρ⟩
-        Tendsto (fun k => latticeSchwinger (periodicWilsonLaw ρ (L k) (β k))
-          (fun _ => O' k) (a k) n w f) atTop (𝓝 (F' n w f))) →
+        Tendsto (fun k => latticeSchwinger (periodicWilsonLaw ρ (L (φ k)) (β (φ k)))
+          (O' (φ k)) (a (φ k)) n w f) atTop (𝓝 (F' n w f))) →
       HasOSTimeMassGap hOS' Δ
 
+def HasYangMills4DMassGapWithRep (G : Type) [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
+    [CompactSpace G] [T2Space G] [MeasurableSpace G] [BorelSpace G] [SecondCountableTopology G]
+    (d : ℕ) (hd : 2 ≤ d) (ρ : G →* Matrix.unitaryGroup (Fin d) ℂ) (hρ : Continuous ρ) : Prop :=
+  ∃ b₀ : ℝ, HasYangMills4DMassGapWithSlope G d hd ρ hρ b₀
+
 def YangMills4DMassGapSUN (N : ℕ) (hN : 2 ≤ N) : Prop :=
-  HasYangMills4DMassGapWithRep (SUN N) N hN
+  HasYangMills4DMassGapWithSlope (SUN N) N hN
     (CompactGraph.sunUnitaryInclusion N) (CompactGraph.continuous_sunUnitaryInclusion N)
+    (oneLoopSlopeSUN N)
 
 /-! ## 3. Canonical Argument-Free `Claim.*` Propositions -/
 
 namespace Claim
 
-/-- The Jaffe–Witten 4D Yang–Mills Existence and Mass Gap Conjecture across all compact simple
-non-Abelian Lie gauge groups `G` and faithful continuous unitary representations `ρ`. -/
+/-- 4D periodic-torus Wilson-lattice scaling-limit formulation of the Jaffe–Witten Yang–Mills
+Existence and Mass Gap problem across all compact simple non-Abelian Lie gauge groups `G` (requiring
+existence of a faithful continuous unitary Wilson regularization `(d, ρ)` with positive uniform mass
+gap `Δ > 0`; without short-distance OPE / stress-tensor Ward-identity matching or higher-spin
+covariant Lorentz Wightman multiplets). -/
 def yangMills4DMassGap : Prop :=
   ∀ (G : Type) [Group G] [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [T2Space G]
     [MeasurableSpace G] [BorelSpace G] [SecondCountableTopology G], IsCompactSimpleGaugeGroup G →
-      ∀ (d : ℕ) (hd : 2 ≤ d) (ρ : G →* Matrix.unitaryGroup (Fin d) ℂ) (hρ : Continuous ρ),
-        Function.Injective ρ → HasYangMills4DMassGapWithRep G d hd ρ hρ
+      ∃ (d : ℕ) (hd : 2 ≤ d) (ρ : G →* Matrix.unitaryGroup (Fin d) ℂ) (hρ : Continuous ρ),
+        Function.Injective ρ ∧ HasYangMills4DMassGapWithRep G d hd ρ hρ
 
-/-- The Jaffe–Witten 4D Yang–Mills Existence and Mass Gap Conjecture for `SU(2)`. -/
+/-- 4D periodic-torus fundamental Wilson-lattice scaling-limit formulation of the Jaffe–Witten
+Yang–Mills Existence and Mass Gap problem for `SU(2)` with 1-loop asymptotic-freedom slope
+`11 / (3 π²)` (`oneLoopSlopeSUN 2`). -/
 def yangMills4DMassGapSU2 : Prop := YangMills4DMassGapSUN 2 le_rfl
 
 end Claim
