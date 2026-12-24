@@ -15,6 +15,7 @@ public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 public import Mathlib.Topology.Algebra.InfiniteSum.Real
 public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerTestFunctions
 public import TruthMines.Core.Geometry.TorusSpectralDual
+public import TruthMines.Core.Geometry.EuclideanUnitCube
 public import TruthMines.Core.Analysis.FourierWeights
 
 @[expose] public section
@@ -615,7 +616,7 @@ open Set
 fundamental cell after an exact invertible scalar affine change of chart. -/
 theorem compact_fits_open_cell {d : ℕ} {K : Set (Eucl d)} (hK : IsCompact K) :
     ∃ (L : Eucl d ≃L[ℝ] Eucl d) (a : Eucl d),
-      {x | L x+a ∈ K} ⊆ {x | ∀ i, x i ∈ Ioo (0:ℝ) 1} := by
+      {x | L x+a ∈ K} ⊆ TruthMines.Core.Geometry.openUnitCube d := by
   obtain ⟨b,hb⟩ := hK.isBounded.subset_closedBall (0 : Eucl d)
   let M : ℝ := 2*(1+max b 0)
   have hM : 0 < M := by dsimp [M]; linarith [le_max_right b 0]

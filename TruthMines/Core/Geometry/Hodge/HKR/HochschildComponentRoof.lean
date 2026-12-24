@@ -84,14 +84,4 @@ theorem normalizedPower_eq_intrinsicHKR (n : ℕ) :
   rw [intrinsicHKRClass_comparison f M A c hc]
   exact jetPower_eq_signedHKR f M A c hc n
 
-/-- No comparison, projective resolution or cover occurs in the final
-bundle formula in ordinary sheaf cohomology. -/
-theorem intrinsicBundleTrace [IsAffine S] [Smooth f] (P : basisModuleSheaf X)
-    (hP : ∀ ⦃U V : X.AffineZariskiSiteᵒᵖ⦄ (e : U ⟶ V), IsIso (comparison (basisSections P) e))
-    [∀ U, Module.Finite ((siteCommRingSheaf X).obj.obj U) ((basisSections P).obj U)]
-    [∀ U, Module.Projective ((siteCommRingSheaf X).obj.obj U) ((basisSections P).obj U)] (n : ℕ) :
-    componentTrace f P hP n (coefficientNormalizedPower f (bundleSections P) n) =
-      (jetSign n : ℤ) • componentTrace f P hP n (intrinsicHKRClass f (bundleSections P) n) := by
-  rw [normalizedPower_eq_intrinsicHKR, map_zsmul]
-
 end TruthMines.Core.Geometry.Hodge.Hochschild.KernelAction

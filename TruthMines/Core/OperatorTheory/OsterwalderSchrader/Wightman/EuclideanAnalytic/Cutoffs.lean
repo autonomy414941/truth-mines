@@ -1,42 +1,10 @@
 module
 
-public import Mathlib.MeasureTheory.Group.Integral
-public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
-public import Mathlib.Analysis.Analytic.Linear
-public import Mathlib.Analysis.Analytic.Constructions
-public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerTestFunctions
-public import Mathlib.Analysis.Distribution.SchwartzSpace.Deriv
 public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
-public import Mathlib.Analysis.Calculus.Deriv.Slope
-public import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
-public import Mathlib.Analysis.Complex.RealDeriv
-public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerCutCauchy
-public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerOSII
-public import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
-public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-public import Mathlib.Algebra.Algebra.Bilinear
-public import Mathlib.MeasureTheory.Integral.DominatedConvergence
-public import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
-public import Mathlib.MeasureTheory.Measure.OpenPos
 public import Mathlib.Analysis.Calculus.TaylorIntegral
-public import Mathlib.Analysis.Analytic.Basic
-public import Mathlib.Analysis.SpecificLimits.Normed
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-public import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerCutFourier
-public import Mathlib.Analysis.Calculus.ContDiff.Bounds
 public import Mathlib.Analysis.Calculus.BumpFunction.Normed
-public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
-public import Mathlib.MeasureTheory.Integral.Prod
-public import Mathlib.Analysis.Normed.Ring.InfiniteSum
-public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
-public import Mathlib.Analysis.Normed.Lp.PiLp
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Analysis.Real.Pi.Bounds
-public import Mathlib.Data.Nat.Choose.Bounds
-public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SchwingerPhysicalCut
-public import Mathlib.MeasureTheory.Constructions.Pi
 
 @[expose] public section
 

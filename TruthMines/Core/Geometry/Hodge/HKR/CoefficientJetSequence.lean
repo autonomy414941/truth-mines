@@ -173,13 +173,4 @@ def coefficientJetSequenceIso :
 theorem actJets_shortExact : (actJets f N M).ShortExact :=
   ShortComplex.shortExact_of_iso (coefficientJetSequenceIso f N M) (basisFirstJetSequence_shortExact f _)
 
-/-- The extension classes agree through the two endpoint identifications
-of the sequence isomorphism, in native Yoneda Ext (not just fibers). -/
-theorem actJets_extClass :
-    (basisFirstJetSequence_shortExact f (N ⊗ M)).extClass.comp
-        (CategoryTheory.Abelian.Ext.mk₀ (actJetLeft f N M).hom) (add_zero 1) =
-      (CategoryTheory.Abelian.Ext.mk₀ (actJetRight f N M).hom).comp
-        (actJets_shortExact f N M).extClass (zero_add 1) :=
-  ShortComplex.ShortExact.extClass_naturality _ _ (coefficientJetSequenceIso f N M).hom
-
 end TruthMines.Core.Geometry.Hodge.Hochschild.KernelAction

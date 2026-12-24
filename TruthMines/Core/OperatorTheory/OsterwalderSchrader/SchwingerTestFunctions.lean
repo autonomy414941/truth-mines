@@ -139,18 +139,33 @@ open ContinuousLinearMap
 
 namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.Schwinger
 
+/-- All cutoff jets move through the actual affine pullback with the
+explicit power of the affine linear part, including order zero. -/
+theorem affine_jet_le {E G : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup G] [NormedSpace ℝ G]
+    (f : 𝓢(G,ℂ)) (L : E →L[ℝ] G) (b : G) (j : ℕ) (x : E) :
+    ‖iteratedFDeriv ℝ j (fun y => f (L y+b)) x‖ ≤
+      ‖iteratedFDeriv ℝ j (f : G → ℂ) (L x+b)‖ * ‖L‖^j := by
+  let g : G → ℂ := fun y => f (y+b)
+  have hg : ContDiff ℝ ∞ g := f.smooth'.comp (contDiff_id.add contDiff_const)
+  change ‖iteratedFDeriv ℝ j (g ∘ L.toLinearMap) x‖ ≤ _
+  have he : g ∘ L.toLinearMap = g ∘ L := rfl
+  rw [he,L.iteratedFDeriv_comp_right hg x (by simp)]
+  apply (ContinuousMultilinearMap.norm_compContinuousLinearMap_le _ _).trans_eq
+  simp only [g,iteratedFDeriv_comp_add_right,Finset.prod_const,Finset.card_univ,Fintype.card_fin]
+
 variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [NormedAddCommGroup F] [NormedSpace ℝ F]
 
-private theorem norm_iterated_comp_contraction {V : Type*}
+/-- The affine jet bound on a linear contraction. -/
+theorem norm_iterated_comp_contraction {V : Type*}
     [NormedAddCommGroup V] [NormedSpace ℝ V] (L : V →L[ℝ] E)
     (hL : ‖L‖ ≤ 1) (f : 𝓢(E, ℂ)) (n : ℕ) (x : V) :
     ‖iteratedFDeriv ℝ n (f ∘ L) x‖ ≤ ‖iteratedFDeriv ℝ n f (L x)‖ := by
-  have hS : ContDiff ℝ ∞ (f : E → ℂ) := f.smooth'
-  rw [L.iteratedFDeriv_comp_right (f := (f : E → ℂ)) hS x (i := n) (by simp)]
-  refine (ContinuousMultilinearMap.norm_compContinuousLinearMap_le _ _).trans ?_
-  simp only [Finset.prod_const, Finset.card_univ, Fintype.card_fin]
-  exact mul_le_of_le_one_right (norm_nonneg _) (pow_le_one₀ (norm_nonneg _) hL)
+  have he := affine_jet_le f L (0:E) n x
+  simp only [add_zero] at he
+  exact he.trans (mul_le_of_le_one_right (norm_nonneg _)
+    (pow_le_one₀ (norm_nonneg _) hL))
 
 omit [NormedSpace ℝ E] [NormedSpace ℝ F] in
 private theorem prod_pow_le_sum (x : E × F) (k : ℕ) :
