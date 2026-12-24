@@ -39,10 +39,7 @@ private theorem canonical_density_point_le {F : ScalarFamily}
     (hg : Continuous g) {B : ℝ} (hB : ‖g x‖≤B)
     (hr : ∀ f : 𝓢(Eucl (n*4),ℂ), tsupport (f : Eucl (n*4) → ℂ) ⊆ V →
       canonicalAbsoluteDistribution F n f = ∫ y, g y*f y) : ‖u x‖≤B := by
-  have he : EqOn u g (canonicalChronological n ∩ V) :=
-    continuous_representatives_eqOn ((canonicalChronological_isOpen n).inter hV)
-      (hu.mono inter_subset_left) hg.continuousOn (fun f hc hf =>
-        (hU f hc (hf.trans inter_subset_left)).symm.trans (hr f (hf.trans inter_subset_right)))
+  have he := canonical_OS_density_eq_local hu hU hV hg.continuousOn hr
   rw [he ⟨hx,hxV⟩]
   exact hB
 
