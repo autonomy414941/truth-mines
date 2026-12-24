@@ -30,19 +30,6 @@ local notation "Conn" => CovariantDerivative Iₘ V (TangentSpace Iₘ : M → T
 
 namespace SpacelikeMarking
 
-/-- Select actual local Gaussian patches for one compatible torsion-free
-connection on the ambient manifold. -/
-theorem exists_gaussianPatch (m : SpacelikeMarking G X S)
-    (dim : Module.finrank ℝ (ℝ × X) = Module.finrank ℝ V)
-    (D : Conn) (hmet : G.toPseudoRiemannianMetric.Compatible D) (htor : D.torsion = 0)
-    (s : S) : ∃ A : GaussianPatch m D, s ∈ A.domain := by
-  let u := chartAt X s
-  have hu : u ∈ IsManifold.maximalAtlas Iₛ ∞ S := IsManifold.chart_mem_maximalAtlas _
-  have su : s ∈ u.source := mem_chart_source X _
-  obtain ⟨e,δ,W,hδ,qp,et,H,hgeo,hG⟩ :=
-    m.gaussianCoordinatesOn_of_compatible_torsionFree dim u hu su D hmet htor
-  exact ⟨⟨u,hu,e,δ,W,hδ,et,H,hgeo,hG⟩,⟨su,qp⟩⟩
-
 namespace GaussianPatch
 variable {m : SpacelikeMarking G X S}
   {D : CovariantDerivative 𝓘(ℝ,V) V (TangentSpace 𝓘(ℝ,V) : M → Type _)}

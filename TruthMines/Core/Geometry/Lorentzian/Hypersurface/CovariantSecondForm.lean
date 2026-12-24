@@ -201,6 +201,7 @@ theorem covariantSecondForm_tensorial
   rw [evB (T b a) w,evB b (T w a)]
   ring
 
+omit [CompleteSpace V] [FiniteDimensional ℝ V] in
 /-- The actual tensorial derivative on tangent vectors agrees with the
 ordinary derivative on any chosen differentiable field extensions. -/
 theorem covariantSecondForm_eqAt
