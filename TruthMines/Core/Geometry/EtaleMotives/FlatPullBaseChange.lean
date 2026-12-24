@@ -73,6 +73,45 @@ private theorem fiberPointCycle_square {l : P ⟶ T} {s : P ⟶ Z} {j : T ⟶ X}
   exact congrArg (fun n : ℕ∞ ↦ (n.toNat : ℤ))
     (length_of_ringEquiv (asIso (F.stalkMap w)).commRingCatIsoToRingEquiv).symm
 
+/-- The projection of any Cartesian square of schemes has the same point
+image as the inverse image of the opposite projection's range. -/
+theorem range_of_pullback_square {l : P ⟶ T} {s : P ⟶ Z} {j : T ⟶ X} {i : Z ⟶ X}
+    (sq : IsPullback l s j i) : Set.range l = j ⁻¹' Set.range i := by
+  rw [← sq.isoPullback_hom_fst]
+  change Set.range (((pullback.fst j i) : _ → _) ∘ (sq.isoPullback.hom : _ → _)) = _
+  rw [Set.range_comp,sq.isoPullback.hom.surjective.range_eq,Set.image_univ,Scheme.Pullback.range_fst]
+
+/-- Flat-cycle base change through any Cartesian presentation with closed
+immersions. This also applies to the natural squares of affine bundles. -/
+theorem fiberPullCycle_closed_square {l : P ⟶ T} {s : P ⟶ Z} {j : T ⟶ X} {i : Z ⟶ X}
+    (sq : IsPullback l s j i) [IsClosedImmersion i] [IsClosedImmersion l]
+    [LocallyOfFiniteType j] [QuasiCompact j] [LocallyOfFiniteType s] [QuasiCompact s]
+    [CompactSpace X] [CompactSpace T] [CompactSpace Z] [CompactSpace P] (a : AlgebraicCycle Z ℤ) :
+    fiberPullCycle j (cycleExtend (X := Z) (Y := X) ⟨i,i.isClosedEmbedding.injective⟩ a) =
+      cycleExtend (X := P) (Y := T) ⟨l,l.isClosedEmbedding.injective⟩ (fiberPullCycle s a) := by
+  ext t
+  by_cases ht : t ∈ Set.range l
+  · obtain ⟨u,rfl⟩ := ht
+    have hv : j (l u) = i (s u) := congrArg (fun b : P ⟶ X ↦ b u) sq.w
+    let e : Z ↪ X := ⟨i,i.isClosedEmbedding.injective⟩
+    let e' : P ↪ T := ⟨l,l.isClosedEmbedding.injective⟩
+    calc
+      _ = (cycleExtend e a) (j (l u)) * fiberPointCycle j (j (l u)) (l u) := fiberPullCycle_at j _ _
+      _ = a (s u) * fiberPointCycle s (s u) u := by
+        rw [hv]
+        have he := fiberPointCycle_square sq (s u) (s.asFiber u)
+        have he' : fiberPointCycle j (i (s u)) (l u) = fiberPointCycle s (s u) u :=
+          (congrArg (fun t ↦ fiberPointCycle j (i (s u)) (l t) = fiberPointCycle s (s u) t)
+            (s.fiberι_asFiber u)).mp he.symm
+        exact congrArg₂ (·*·) (cycleExtend_apply_image (X := Z) (Y := X) e a (s u)) he'
+      _ = fiberPullCycle s a u := (fiberPullCycle_at s a u).symm
+      _ = _ := (cycleExtend_apply_image (X := P) (Y := T) e' (fiberPullCycle s a) u).symm
+  · have hji : j t ∉ Set.range i := by
+      rwa [range_of_pullback_square sq] at ht
+    rw [cycleExtend_apply_outside (X := P) (Y := T) _ _ ht, fiberPullCycle_at,
+      cycleExtend_apply_outside (X := Z) (Y := X) _ _ hji,zero_mul]
+
+
 /-- Exact closed-immersion base change on ordinary integer cycles, including
 multiplicities at nonsmooth and inseparable fibres. -/
 theorem fiberPullCycle_closed (j : T ⟶ X) (i : Z ⟶ X) [IsClosedImmersion i]
@@ -80,29 +119,7 @@ theorem fiberPullCycle_closed (j : T ⟶ X) (i : Z ⟶ X) [IsClosedImmersion i]
     [CompactSpace (pullback j i : Scheme.{u})] (a : AlgebraicCycle Z ℤ) :
     fiberPullCycle j (cycleExtend (X := Z) (Y := X) ⟨i,i.isClosedEmbedding.injective⟩ a) =
       cycleExtend (X := pullback j i) (Y := T)
-        ⟨pullback.fst j i,(pullback.fst j i).isClosedEmbedding.injective⟩ (fiberPullCycle (pullback.snd j i) a) := by
-  let l := pullback.fst j i
-  let s := pullback.snd j i
-  ext t
-  by_cases ht : t ∈ Set.range l
-  · obtain ⟨u,rfl⟩ := ht
-    have hv : j (l u) = i (s u) := congrArg (fun b : pullback j i ⟶ X ↦ b u) pullback.condition
-    let e : Z ↪ X := ⟨i,i.isClosedEmbedding.injective⟩
-    let e' : ↑(pullback j i : Scheme.{u}) ↪ T := ⟨l,l.isClosedEmbedding.injective⟩
-    calc
-      _ = (cycleExtend e a) (j (l u)) * fiberPointCycle j (j (l u)) (l u) := fiberPullCycle_at j _ _
-      _ = a (s u) * fiberPointCycle s (s u) u := by
-        rw [hv]
-        have he := fiberPointCycle_square (IsPullback.of_hasPullback j i) (s u) (s.asFiber u)
-        have he' : fiberPointCycle j (i (s u)) (l u) = fiberPointCycle s (s u) u :=
-          (congrArg (fun t ↦ fiberPointCycle j (i (s u)) (l t) = fiberPointCycle s (s u) t)
-            (s.fiberι_asFiber u)).mp he.symm
-        exact congrArg₂ (·*·) (cycleExtend_apply_image (X := Z) (Y := X) e a (s u)) he'
-      _ = fiberPullCycle s a u := (fiberPullCycle_at s a u).symm
-      _ = _ := (cycleExtend_apply_image (X := pullback j i) (Y := T) e' (fiberPullCycle s a) u).symm
-  · have hji : j t ∉ Set.range i := by
-      rwa [show Set.range l = j ⁻¹' Set.range i from Scheme.Pullback.range_fst j i] at ht
-    rw [cycleExtend_apply_outside (X := pullback j i) (Y := T) _ _ ht, fiberPullCycle_at,
-      cycleExtend_apply_outside (X := Z) (Y := X) _ _ hji,zero_mul]
+        ⟨pullback.fst j i,(pullback.fst j i).isClosedEmbedding.injective⟩ (fiberPullCycle (pullback.snd j i) a) :=
+  fiberPullCycle_closed_square (IsPullback.of_hasPullback j i) a
 
 end TruthMines.Core.Geometry.EtaleMotives

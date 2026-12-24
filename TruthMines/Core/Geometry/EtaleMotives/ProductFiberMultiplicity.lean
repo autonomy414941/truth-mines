@@ -18,7 +18,9 @@ namespace TruthMines.Core.Geometry.EtaleMotives
 universe u
 variable {P X Z Y : Scheme.{u}}
 
-private theorem generic_residue_flat (Z : Scheme.{u}) [IsIntegral Z] :
+/-- The residue-field spectrum at the generic point of an integral scheme
+is flat over the scheme itself. -/
+theorem generic_residue_flat (Z : Scheme.{u}) [IsIntegral Z] :
     AlgebraicGeometry.Flat (Z.fromSpecResidueField (genericPoint Z)) := by
   let e := genericPoint Z
   have hr : IsIso (Z.residue e) := by

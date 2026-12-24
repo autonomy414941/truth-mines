@@ -65,6 +65,26 @@ def FibersOfPureDimension (j : X ⟶ Y) [LocallyOfFiniteType j] (r : ℕ) : Prop
   ∀ y : Y, @PureFieldDimension (Y.residueField y) _ (j.fiber y) (j.fiberToSpecResidueField y)
     (fiber_locallyOfFiniteType j y) r
 
+/-- Absolute point degree splits into the base degree and the relative
+degree of the same point on the true scheme fibre. -/
+theorem fieldDimension_fiber (j : X ⟶ Y) [LocallyOfFiniteType j]
+    (f : Y ⟶ Spec (.of k)) [LocallyOfFiniteType f] (y : Y) (w : j.fiber y) :
+    (CycleDimensionFunction.ofField (j ≫ f)).dim (j.fiberι y w) =
+      (CycleDimensionFunction.ofField f).dim y +
+      (@CycleDimensionFunction.ofField (Y.residueField y) _ (j.fiber y)
+        (j.fiberToSpecResidueField y) (fiber_locallyOfFiniteType j y)).dim w := by
+  let A := pointTranscendenceDegree f y
+  let B := @pointTranscendenceDegree (Y.residueField y) _ (j.fiber y)
+    (j.fiberToSpecResidueField y) w
+  have hA : A < ℵ₀ := pointTranscendenceDegree_lt_aleph0 f y
+  have hB : B < ℵ₀ := @pointTranscendenceDegree_lt_aleph0 (Y.residueField y) _
+    (j.fiber y) (j.fiberToSpecResidueField y) (fiber_locallyOfFiniteType j y) w
+  have he : pointTranscendenceDegree (j ≫ f) (j.fiberι y w) = A + B :=
+    pointTranscendenceDegree_fiber j f y w
+  exact (congrArg (fun c : Cardinal ↦ (c.toNat : ℤ)) he).trans (by
+    change ((A + B).toNat : ℤ) = (A.toNat : ℤ) + (B.toNat : ℤ)
+    rw [Cardinal.toNat_add hA hB,Nat.cast_add])
+
 /-- The absolute degree of a generic fibre component, valid at every
 base point without a flatness or dominance assumption. -/
 theorem fieldDimension_at_fiber_component (j : X ⟶ Y) [LocallyOfFiniteType j]
@@ -73,17 +93,6 @@ theorem fieldDimension_at_fiber_component (j : X ⟶ Y) [LocallyOfFiniteType j]
     (w : genericPoints (j.fiber y)) :
     (CycleDimensionFunction.ofField (j ≫ f)).dim (j.fiberι y w.val) =
       (CycleDimensionFunction.ofField f).dim y + r := by
-  let A := pointTranscendenceDegree f y
-  let B := @pointTranscendenceDegree (Y.residueField y) _ (j.fiber y)
-    (j.fiberToSpecResidueField y) w.val
-  have hA : A < ℵ₀ := pointTranscendenceDegree_lt_aleph0 f y
-  have hB : B < ℵ₀ := @pointTranscendenceDegree_lt_aleph0 (Y.residueField y) _
-    (j.fiber y) (j.fiberToSpecResidueField y) (fiber_locallyOfFiniteType j y) w.val
-  have he : pointTranscendenceDegree (j ≫ f) (j.fiberι y w.val) = A + B :=
-    pointTranscendenceDegree_fiber j f y w.val
-  have hb : (B.toNat : ℤ) = r := h y w
-  exact (congrArg (fun c : Cardinal ↦ (c.toNat : ℤ)) he).trans (by
-    change ((A + B).toNat : ℤ) = (A.toNat : ℤ) + r
-    rw [Cardinal.toNat_add hA hB,Nat.cast_add,hb])
+  exact (fieldDimension_fiber j f y w.val).trans (congrArg (_ + ·) (h y w))
 
 end TruthMines.Core.Geometry.EtaleMotives
