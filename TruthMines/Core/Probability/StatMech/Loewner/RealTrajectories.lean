@@ -32,7 +32,7 @@ def Survives (U : ℝ → ℝ) (t : ℝ) (z : ℂ) : Prop := ∃ u, IsLoewnerTra
 theorem Survives.mono (h : Survives U t z) (hst : s ≤ t) : Survives U s z :=
   h.imp fun _ hu ↦ hu.mono hst
 
-/-- **The swallowing of real points**, for `Survives`. -/
+/-- **Hull-closure membership of real points**, for `Survives`. -/
 theorem mem_closure_loewnerHull_iff_not_survives (hU : Continuous U) (ht : 0 ≤ t) (hx : x ≠ U 0) :
     (x : ℂ) ∈ closure (loewnerHull U t) ↔ ¬ Survives U t x :=
   mem_closure_loewnerHull_iff hU ht hx

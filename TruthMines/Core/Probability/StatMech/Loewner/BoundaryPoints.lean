@@ -10,7 +10,7 @@ public import TruthMines.Core.Probability.StatMech.Loewner.ExitTime
 
 Let `U` be a continuous driving function with the hulls `K_t`. The Loewner equation can also be
 solved for a real point `x ≠ U_0`. The trajectory of `x` stays on the real line, and it ends when it
-meets `U`. The main theorem is that this happens at the time when `x` is swallowed by the hulls:
+meets `U`. The main theorem characterizes membership in the closure of the hulls by finite lifetime:
 `x` is in the closure of `K_t` if and only if the trajectory of `x` does not exist up to time `t`
 (`mem_closure_loewnerHull_iff`).
 
@@ -23,8 +23,11 @@ for all times `s` in an interval and each small `η > 0`, the point `U_s` is wit
 the image under `g_s` of the horizontal segment at height `η` near `x`. Hence the mean over this
 segment of the integral above is at least a constant times `1 / η`, which is a contradiction.
 
-Reference: G. F. Lawler, *Conformally Invariant Processes in the Plane*, Mathematical Surveys and
-Monographs 114, AMS, 2005, Sections 4.1 and 6.2.
+References:
+- G. F. Lawler, *Conformally Invariant Processes in the Plane*, Mathematical Surveys and
+  Monographs 114, AMS, 2005, Sections 4.1 and 6.2.
+- N. Berestycki, J. R. Norris, *Lectures on Schramm–Loewner Evolution*, 2016, Proposition 8.4
+  (stated there for `t > 0`; proved here for all `t ≥ 0` and `x ≠ U_0`).
 -/
 
 @[expose] public section
@@ -435,7 +438,7 @@ theorem exists_mul_le_re_sub {y₁ y₂ η₁ η₂ a b : ℝ} (hy : y₁ ≤ y�
 
 end HalfDisc
 
-/-! ## The swallowing of real points -/
+/-! ## Hull-closure membership of real points -/
 
 /-- If the trajectory of `x` meets `U` up to time `t`, then every half-disc about `x` meets the
 hull `K_t`. -/
@@ -739,7 +742,7 @@ theorem mem_closure_loewnerHull_of_not_exists (hU : Continuous U) (ht : 0 ≤ t)
   rw [mul_div_assoc', div_le_iff₀ hη0] at h3
   linarith
 
-/-- **The swallowing of real points.** A real point `x ≠ U_0` is in the closure of the hull `K_t` if
+/-- **Hull-closure membership of real points.** A real point `x ≠ U_0` is in the closure of the hull `K_t` if
 and only if the trajectory of `x` does not exist up to time `t`. -/
 theorem mem_closure_loewnerHull_iff (hU : Continuous U) (ht : 0 ≤ t) (hx : x ≠ U 0) :
     (x : ℂ) ∈ closure (loewnerHull U t) ↔ ¬ ∃ u, IsLoewnerTrajectory U t x u := by

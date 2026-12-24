@@ -91,53 +91,59 @@ theorem integral_indicator_shiftPath_le {X : Type*} [TopologicalSpace X] (s : �
   · simpa [Φ, Ψ, hp] using hle p hp
   · simp [Φ, Ψ, hp]
 
-theorem integral_exitIndex_le [CompleteSpace E] (hK : IsClosed K) (hb : LipschitzWith Λ b)
+theorem integral_hittingBtwn_le [CompleteSpace E] (hK : IsClosed K) (hb : LipschitzWith Λ b)
     (hM : ∀ x, ‖b x‖ ≤ M) (hF : ContDiff ℝ 3 F) (hFc : HasCompactSupport F)
     (hc : ∀ x ∈ K, noiseGenerator b v F x ≤ c) :
     ∃ C, 0 ≤ C ∧ ∀ (z : E) (h : ℝ≥0), h ≤ 1 → ∀ n : ℕ,
-      ∫ B, (F (noiseFlow b (noise v B) z ((h * (exitIndex K (fun i ↦
-          noiseFlow b (noise v B) z ((h * i : ℝ≥0) : ℝ)) n : ℝ≥0) : ℝ≥0) : ℝ)) -
-        c * (h * (exitIndex K (fun i ↦
-          noiseFlow b (noise v B) z ((h * i : ℝ≥0) : ℝ)) n : ℝ≥0) : ℝ≥0)) ∂wienerMeasure ≤
+      let Y : ℕ → C(ℝ≥0, ℝ) → E := fun i B ↦ noiseFlow b (noise v B) z ((h * i : ℝ≥0) : ℝ)
+      let τ := hittingBtwn Y Kᶜ 0 n
+      ∫ B, (F (Y (τ B) B) - c * (h * ((τ B : ℕ) : ℝ≥0) : ℝ≥0)) ∂wienerMeasure ≤
         F z + n * (C * (h * √(h : ℝ))) := by
   obtain ⟨C, hC, hshort⟩ := exists_integral_noiseFlow_le hb hM hF hFc v
   obtain ⟨R, hR⟩ := hFc.exists_bound_of_continuous hF.continuous
   have hR0 : 0 ≤ R := (norm_nonneg _).trans (hR 0)
   refine ⟨C, hC, fun z h hh n ↦ ?_⟩
-  set Y : C(ℝ≥0, ℝ) → ℕ → E := fun B i ↦ noiseFlow b (noise v B) z ((h * i : ℝ≥0) : ℝ) with hY
-  have hYc (i : ℕ) : Continuous fun B ↦ Y B i :=
+  set Y : ℕ → C(ℝ≥0, ℝ) → E := fun i B ↦ noiseFlow b (noise v B) z ((h * i : ℝ≥0) : ℝ) with hY
+  have hYc (i : ℕ) : Continuous fun B ↦ Y i B :=
     (continuous_noiseFlow hb hM v (h * i)).comp (by fun_prop : Continuous fun B : C(ℝ≥0, ℝ) ↦
       (B, z))
-  let A : ℕ → Set C(ℝ≥0, ℝ) := fun n ↦ {B | ∀ i ≤ n, Y B i ∈ K}
+  let A : ℕ → Set C(ℝ≥0, ℝ) := fun n ↦ {B | ∀ i ≤ n, Y i B ∈ K}
   have hA (n : ℕ) : MeasurableSet (A n) := by
     simp only [A, ofPred_forall]
     exact MeasurableSet.iInter fun i ↦ MeasurableSet.iInter fun _ ↦
       (hK.preimage (hYc i)).measurableSet
-  have hYs {i n : ℕ} (hi : i ≤ n) (B : C(ℝ≥0, ℝ)) : Y (stopPath (h * n) B) i = Y B i :=
+  have hYs {i n : ℕ} (hi : i ≤ n) (B : C(ℝ≥0, ℝ)) : Y i (stopPath (h * n) B) = Y i B :=
     noiseFlow_stopPath hb hM v B z (by gcongr)
   let G : ℕ → C(ℝ≥0, ℝ) → ℝ := fun n B ↦
-    F (Y B (exitIndex K (Y B) n)) - c * (h * (exitIndex K (Y B) n : ℝ≥0) : ℝ≥0)
+    F (Y (hittingBtwn Y Kᶜ 0 n B) B) - c * (h * ((hittingBtwn Y Kᶜ 0 n B : ℕ) : ℝ≥0) : ℝ≥0)
   have hstep (n : ℕ) (B : C(ℝ≥0, ℝ)) : G (n + 1) B = G n B +
-      ((A n).indicator (fun B ↦ F (Y B (n + 1))) B -
-        (A n).indicator (fun B ↦ F (Y B n) + c * h) B) := by
+      ((A n).indicator (fun B ↦ F (Y (n + 1) B)) B -
+        (A n).indicator (fun B ↦ F (Y n B) + c * h) B) := by
     by_cases hB : B ∈ A n
-    · have h1 : exitIndex K (Y B) n = n := exitIndex_of_forall fun i hi ↦ hB i hi.le
-      have h2 : exitIndex K (Y B) (n + 1) = n + 1 :=
-        exitIndex_of_forall fun i hi ↦ hB i (Nat.lt_succ_iff.1 hi)
+    · have h1 : hittingBtwn Y Kᶜ 0 n B = n :=
+        hittingBtwn_eq_end_iff.2 fun ⟨j, hj, hj'⟩ ↦ absurd (hB j hj.2) hj'
+      have h2 : hittingBtwn Y Kᶜ 0 (n + 1) B = n + 1 := by
+        by_contra hne
+        have hlt : hittingBtwn Y Kᶜ 0 (n + 1) B < n + 1 := lt_of_le_of_ne (hittingBtwn_le B) hne
+        obtain ⟨j, hj, hj'⟩ := (hittingBtwn_lt_iff (n + 1) le_rfl).1 hlt
+        exact hj' (hB j (Nat.lt_succ_iff.1 hj.2))
       simp only [G, h1, h2, indicator_of_mem hB]
       push_cast
       ring
-    · have h1 : exitIndex K (Y B) (n + 1) = exitIndex K (Y B) n := by
-        rw [exitIndex]
-        exact ite_eq_right hB
+    · have hex : ∃ j ∈ Icc 0 n, Y j B ∈ Kᶜ := by
+        simp only [A, mem_ofPred_eq, not_forall] at hB
+        obtain ⟨j, hj, hj'⟩ := hB
+        exact ⟨j, ⟨Nat.zero_le _, hj⟩, hj'⟩
+      have h1 : hittingBtwn Y Kᶜ 0 (n + 1) B = hittingBtwn Y Kᶜ 0 n B :=
+        (hittingBtwn_eq_hittingBtwn_of_exists n.le_succ hex).symm
       simp only [G, h1, indicator_of_notMem hB]
       ring
   have hGi (n : ℕ) : Integrable (G n) wienerMeasure := by
     induction n with
     | zero =>
-      have h1 : G 0 = fun B ↦ F (Y B 0) := by
+      have h1 : G 0 = fun B ↦ F (Y 0 B) := by
         ext B
-        simp [G, exitIndex]
+        simp [G, hittingBtwn_of_le (le_refl (0 : ℕ))]
       rw [h1]
       exact Integrable.of_bound (hF.continuous.comp (hYc 0)).aestronglyMeasurable R
         (ae_of_all _ fun B ↦ hR _)
@@ -156,24 +162,24 @@ theorem integral_exitIndex_le [CompleteSpace E] (hK : IsClosed K) (hb : Lipschit
       have h2 := (isNoiseSolution_noiseFlow hb hM (continuous_noise v B) 0 z).eq_add 0
         ⟨le_rfl, le_rfl⟩
       rw [noise_zero] at h2
-      simp only [G, exitIndex, Y]
+      simp only [G, hittingBtwn_of_le (le_refl (0 : ℕ)), Y]
       simp [h2]
     rw [h1]
     simp
   | succ n ih =>
-    have hi1 : Integrable ((A n).indicator fun B ↦ F (Y B (n + 1))) wienerMeasure :=
+    have hi1 : Integrable ((A n).indicator fun B ↦ F (Y (n + 1) B)) wienerMeasure :=
       (Integrable.of_bound (hF.continuous.comp (hYc (n + 1))).aestronglyMeasurable R
         (ae_of_all _ fun B ↦ hR _)).indicator (hA n)
-    have hi2 : Integrable ((A n).indicator fun B ↦ F (Y B n) + c * h) wienerMeasure :=
+    have hi2 : Integrable ((A n).indicator fun B ↦ F (Y n B) + c * h) wienerMeasure :=
       ((Integrable.of_bound (hF.continuous.comp (hYc n)).aestronglyMeasurable R
         (ae_of_all _ fun B ↦ hR _)).add (integrable_const _)).indicator (hA n)
     have hi3 : Integrable ((A n).indicator fun _ ↦ C * (h * √(h : ℝ))) wienerMeasure :=
       (integrable_const _).indicator (hA n)
-    have hkey : ∫ B, (A n).indicator (fun B ↦ F (Y B (n + 1))) B ∂wienerMeasure ≤
-        ∫ B, (A n).indicator (fun B ↦ F (Y B n) + c * h + C * (h * √(h : ℝ))) B
+    have hkey : ∫ B, (A n).indicator (fun B ↦ F (Y (n + 1) B)) B ∂wienerMeasure ≤
+        ∫ B, (A n).indicator (fun B ↦ F (Y n B) + c * h + C * (h * √(h : ℝ))) B
           ∂wienerMeasure := by
-      have h1 (B : C(ℝ≥0, ℝ)) : F (Y B (n + 1)) =
-          F (noiseFlow b (noise v (shiftPath (h * n) B)) (Y B n) h) := by
+      have h1 (B : C(ℝ≥0, ℝ)) : F (Y (n + 1) B) =
+          F (noiseFlow b (noise v (shiftPath (h * n) B)) (Y n B) h) := by
         rw [← noiseFlow_add hb hM]
         simp only [Y]
         congr 3
@@ -190,12 +196,12 @@ theorem integral_exitIndex_le [CompleteSpace E] (hK : IsClosed K) (hb : Lipschit
       · exact forall₂_congr fun i hi ↦ by rw [hYs hi]
       · rw [add_assoc]
         exact (norm_add_le _ _).trans (by gcongr; exacts [hR x, le_rfl])
-      · refine (hshort (Y B n) h hh).trans ?_
-        have h2 := hc (Y B n) (hB n le_rfl)
+      · refine (hshort (Y n B) h hh).trans ?_
+        have h2 := hc (Y n B) (hB n le_rfl)
         have h3 := mul_le_mul_of_nonneg_left h2 h.coe_nonneg
         linarith
-    have hsplit : (A n).indicator (fun B ↦ F (Y B n) + c * h + C * (h * √(h : ℝ))) =
-        fun B ↦ (A n).indicator (fun B ↦ F (Y B n) + c * h) B +
+    have hsplit : (A n).indicator (fun B ↦ F (Y n B) + c * h + C * (h * √(h : ℝ))) =
+        fun B ↦ (A n).indicator (fun B ↦ F (Y n B) + c * h) B +
           (A n).indicator (fun _ ↦ C * (h * √(h : ℝ))) B := by
       ext B
       by_cases hB : B ∈ A n <;> simp [hB]
@@ -206,10 +212,10 @@ theorem integral_exitIndex_le [CompleteSpace E] (hK : IsClosed K) (hb : Lipschit
       simp
     rw [hsplit, integral_add hi2 hi3] at hkey
     have hsum : ∫ B, G (n + 1) B ∂wienerMeasure = ∫ B, G n B ∂wienerMeasure +
-        (∫ B, (A n).indicator (fun B ↦ F (Y B (n + 1))) B ∂wienerMeasure -
-          ∫ B, (A n).indicator (fun B ↦ F (Y B n) + c * h) B ∂wienerMeasure) := by
-      have hi4 : Integrable (fun B ↦ (A n).indicator (fun B ↦ F (Y B (n + 1))) B -
-        (A n).indicator (fun B ↦ F (Y B n) + c * h) B) wienerMeasure := hi1.sub hi2
+        (∫ B, (A n).indicator (fun B ↦ F (Y (n + 1) B)) B ∂wienerMeasure -
+          ∫ B, (A n).indicator (fun B ↦ F (Y n B) + c * h) B ∂wienerMeasure) := by
+      have hi4 : Integrable (fun B ↦ (A n).indicator (fun B ↦ F (Y (n + 1) B)) B -
+        (A n).indicator (fun B ↦ F (Y n B) + c * h) B) wienerMeasure := hi1.sub hi2
       rw [← integral_sub hi1 hi2, ← integral_add (hGi n) hi4]
       exact integral_congr_ae (ae_of_all _ (hstep n))
     rw [hsum]
@@ -255,53 +261,84 @@ theorem exists_exit (hΩ : IsOpen Ω) (hK : IsCompact K) (hKΩ : K ⊆ Ω) (hb :
   obtain ⟨M, hM⟩ := hb₁c.exists_bound_of_continuous hb₁.continuous
   have hKc := hK.isClosed
   let Z : C(ℝ≥0, ℝ) → ℝ → E := fun B ↦ noiseFlow b₁ (noise v B) z
-  let σ : C(ℝ≥0, ℝ) → ℝ≥0 := fun B ↦ exitTime K t (Z B)
-  have hexit (B) := isNoiseSolution_exitTime hKc hΛ hM (fun x hx ↦ (hb₁K x hx).eq_of_nhds)
-    (continuous_noise v B) (noise_zero v B) hz t
+  let σ : C(ℝ≥0, ℝ) → ℝ≥0 := hittingBtwn (fun s B ↦ Z B s) Kᶜ 0 t
+  have hexit (B) : ContinuousOn (Z B) (Ici 0) ∧
+      IsNoiseSolution b (noise v B) (σ B) z (Z B) ∧
+      (∀ s ∈ Icc (0 : ℝ) (σ B), Z B s ∈ K) ∧ (σ B = t ∨ Z B (σ B) ∈ frontier K) := by
+    have h := isNoiseSolution_hittingBtwn hKc hΛ hM (fun x hx ↦ (hb₁K x hx).eq_of_nhds)
+      (continuous_noise v B) (noise_zero v B) hz t
+    have heq : hittingBtwn (fun (s : ℝ≥0) (_ : Unit) ↦ noiseFlow b₁ (noise v B) z s) Kᶜ 0 t () =
+        σ B := by
+      simp only [σ, Z, hittingBtwn_def]
+    simpa only [Z, heq] using h
   have hZc (B) : ContinuousOn (Z B) (Ici 0) := (hexit B).1
+  have hZnn (B) : Continuous fun s : ℝ≥0 ↦ Z B s :=
+    (hZc B).comp_continuous (by fun_prop) fun s ↦ s.2
   have hZm (s : ℝ≥0) : Measurable fun B ↦ Z B s :=
     ((continuous_noiseFlow hΛ hM v s).comp (by fun_prop : Continuous fun B : C(ℝ≥0, ℝ) ↦
       (B, z))).measurable
   -- the exit times on the grids
-  let I : ℕ → C(ℝ≥0, ℝ) → ℕ := fun N B ↦
-    exitIndex K (fun i ↦ Z B ((t / (N + 1 : ℕ) * i : ℝ≥0) : ℝ)) (N + 1)
+  let I : ℕ → C(ℝ≥0, ℝ) → ℕ := fun N ↦
+    hittingBtwn (fun (i : ℕ) B ↦ Z B ((t / (N + 1 : ℕ) * (i : ℝ≥0) : ℝ≥0) : ℝ)) Kᶜ (0 : ℕ) (N + 1)
   have hIm (N : ℕ) : Measurable (I N) := by
-    have h1 (n : ℕ) : Measurable fun B ↦
-        exitIndex K (fun i ↦ Z B ((t / (N + 1 : ℕ) * i : ℝ≥0) : ℝ)) n := by
-      induction n with
-      | zero => exact measurable_const
-      | succ n ih =>
-        simp only [exitIndex]
-        refine Measurable.ite ?_ measurable_const ih
-        simp only [ofPred_forall]
-        exact MeasurableSet.iInter fun i ↦ MeasurableSet.iInter fun _ ↦ hZm _ hKc.measurableSet
-    exact h1 _
-  let S : ℕ → C(ℝ≥0, ℝ) → ℝ≥0 := fun N B ↦ t / (N + 1 : ℕ) * (I N B : ℝ≥0)
+    have hle_m (k : ℕ) : MeasurableSet {B | I N B ≤ k} := by
+      rcases le_or_gt (N + 1) k with hk | hk
+      · convert MeasurableSet.univ
+        exact eq_univ_of_forall fun B ↦ (hittingBtwn_le B).trans hk
+      · have hset : {B | I N B ≤ k} =
+            ⋃ j ∈ Icc 0 k, (fun B ↦ Z B ((t / (N + 1 : ℕ) * (j : ℝ≥0) : ℝ≥0) : ℝ)) ⁻¹' Kᶜ := by
+          ext B
+          simpa only [mem_ofPred_eq, mem_iUnion, mem_preimage, I, exists_prop] using
+            hittingBtwn_le_iff_of_lt (u := fun (i : ℕ) B ↦
+              Z B ((t / (N + 1 : ℕ) * (i : ℝ≥0) : ℝ≥0) : ℝ)) (s := Kᶜ) (n := 0) (ω := B) k hk
+        rw [hset]
+        exact MeasurableSet.iUnion fun j ↦ MeasurableSet.iUnion fun _ ↦
+          hZm _ hKc.measurableSet.compl
+    have hsing (k : ℕ) : MeasurableSet (I N ⁻¹' {k}) := by
+      cases k with
+      | zero =>
+        convert hle_m 0 using 1
+        ext B
+        simp
+      | succ k =>
+        convert (hle_m (k + 1)).diff (hle_m k) using 1
+        ext B
+        simp only [mem_preimage, mem_singleton_iff, Set.mem_sdiff, mem_ofPred_eq, not_le]
+        omega
+    intro s _
+    have hs : I N ⁻¹' s = ⋃ k ∈ s, I N ⁻¹' {k} := by
+      ext B
+      simp
+    rw [hs]
+    exact MeasurableSet.biUnion (to_countable s) fun k _ ↦ hsing k
+  let S : ℕ → C(ℝ≥0, ℝ) → ℝ≥0 := fun N B ↦ t / (N + 1 : ℕ) * ((I N B : ℕ) : ℝ≥0)
   have hSm (N : ℕ) : Measurable (S N) :=
     measurable_const.mul (measurable_from_nat.comp (hIm N))
-  have hSlim (B) : Tendsto (fun N ↦ S N B) atTop (𝓝 (σ B)) := tendsto_exitIndex hKc (hZc B)
+  have hSlim (B) : Tendsto (fun N ↦ S N B) atTop (𝓝 (σ B)) := by
+    have h := tendsto_hittingBtwn_grid (u := fun (s : ℝ≥0) B ↦ Z B s) (ω := B) hKc (hZnn B) t
+    exact h
   have hSle (N B) : S N B ≤ t := by
+    have hIle : I N B ≤ N + 1 := hittingBtwn_le B
     calc S N B ≤ t / (N + 1 : ℕ) * (N + 1 : ℕ) := by
           simp only [S]
           gcongr
-          exact (exitIndex_spec K _ (N + 1)).1
       _ = t := div_mul_cancel₀ _ (by positivity)
   have hZSm (N : ℕ) : Measurable fun B ↦ Z B (S N B) := by
     have h1 : Measurable fun p : C(ℝ≥0, ℝ) × ℕ ↦ Z p.1 ((t / (N + 1 : ℕ) * p.2 : ℝ≥0) : ℝ) :=
       measurable_from_prod_countable_left fun i ↦ hZm (t / (N + 1 : ℕ) * i)
     exact h1.comp (measurable_id.prodMk (hIm N))
-  have hZSlim (B) : Tendsto (fun N ↦ Z B (S N B)) atTop (𝓝 (Z B (σ B))) := by
-    have h1 : Continuous fun s : ℝ≥0 ↦ Z B s :=
-      (hZc B).comp_continuous (by fun_prop) fun s ↦ s.2
-    exact (h1.tendsto _).comp (hSlim B)
+  have hZSlim (B) : Tendsto (fun N ↦ Z B (S N B)) atTop (𝓝 (Z B (σ B))) :=
+    ((hZnn B).tendsto _).comp (hSlim B)
   have hσm : Measurable σ := measurable_of_tendsto_metrizable hSm (tendsto_pi_nhds.2 hSlim)
-  refine ⟨σ, Z, hσm, measurable_of_tendsto_metrizable hZSm (tendsto_pi_nhds.2 hZSlim),
-    fun B ↦ ⟨exitTime_le K t _, (hexit B).2⟩, fun F c hF hc ↦ ?_⟩
+  have hσle (B) : σ B ≤ t := hittingBtwn_le B
+  have hZσm : Measurable (fun B ↦ Z B (σ B)) :=
+    measurable_of_tendsto_metrizable hZSm (tendsto_pi_nhds.2 hZSlim)
+  refine ⟨σ, Z, hσm, hZσm, fun B ↦ ⟨hσle B, (hexit B).2⟩, fun F c hF hc ↦ ?_⟩
   obtain ⟨F₁, hF₁, hF₁c, hF₁K⟩ := exists_contDiff_eventuallyEq (n := 3) hΩ hK hKΩ
     (by simpa using hF)
   replace hF₁ : ContDiff ℝ 3 F₁ := by simpa using hF₁
   obtain ⟨R, hR⟩ := hF₁c.exists_bound_of_continuous hF₁.continuous
-  obtain ⟨C, hC, hgrid⟩ := integral_exitIndex_le (v := v) (c := c) hKc hΛ hM hF₁ hF₁c fun x hx ↦
+  obtain ⟨C, hC, hgrid⟩ := integral_hittingBtwn_le (v := v) (c := c) hKc hΛ hM hF₁ hF₁c fun x hx ↦
     (noiseGenerator_congr (hb₁K x hx).eq_of_nhds (hF₁K x hx)).trans_le (hc x hx)
   -- the limit of the estimates on the grids
   have hh : Tendsto (fun N : ℕ ↦ t / (N + 1 : ℕ)) atTop (𝓝 0) := by
@@ -346,7 +383,7 @@ theorem exists_exit (hΩ : IsOpen Ω) (hK : IsCompact K) (hKΩ : K ⊆ Ω) (hb :
     (Integrable.of_bound hσm.coe_nnreal_real.aestronglyMeasurable (t : ℝ)
       (ae_of_all _ fun B ↦ by
         rw [Real.norm_of_nonneg (NNReal.coe_nonneg _)]
-        exact NNReal.coe_le_coe.2 (exitTime_le K t _))).const_mul c
+        exact NNReal.coe_le_coe.2 (hσle B))).const_mul c
   rw [integral_sub hi1 hi2, integral_const_mul, hFz z hz] at h2
   simp only [fun B ↦ hFz _ (hσK B)] at h2
   linarith

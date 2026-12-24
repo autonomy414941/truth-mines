@@ -6,8 +6,8 @@ public import TruthMines.Core.Probability.StatMech.Loewner.SchrammLoewner
 /-!
 # The phases of SLE on the real line
 
-Let `K_t` be the hulls of `SLE_κ`. We prove the theorem of Rohde and Schramm on the real points
-which are swallowed:
+Let `K_t` be the hulls of `SLE_κ`. We prove the Rohde–Schramm dichotomy for finite lifetime
+(equivalently, hull-closure membership) of real points:
 
 * if `κ ≤ 4`, then almost surely no real point `x ≠ 0` lies in the closure of a hull `K_t`
   (`ae_forall_notMem_closure_hull`);
@@ -15,10 +15,15 @@ which are swallowed:
   (`ae_forall_exists_mem_closure_hull`).
 
 The hulls are defined by the Loewner equation, so the statements and the proofs do not use the
-existence of the trace.
+existence of the trace, and the second statement does not exclude points on the trace. In Rohde and
+Schramm's terminology (arXiv math/0106036, p. 29), a point `z` is *swallowed* only when
+`z ∉ γ[0, ∞)` and `z ∈ K_t` for some `t`; their Theorem 6.4 shows that almost surely no point of
+`ℍ̄ \ {0}` is swallowed when `κ ∉ (4, 8)`, while Lemma 6.5 establishes finite lifetime
+(`P[τ(z) < ∞] = 1`) for `κ > 4`.
 
 Reference: S. Rohde, O. Schramm, *Basic properties of SLE*, Ann. of Math. 161 (2005), 883–924,
-Section 6 (Lemmas 6.2 and 6.5 in the arXiv version math/0106036).
+Section 6 (Lemma 6.2, Theorem 6.4, and Lemma 6.5 with the remark following it in arXiv
+math/0106036).
 -/
 
 @[expose] public section
@@ -93,8 +98,9 @@ theorem ae_forall_notMem_closure_hull {κ : ℝ≥0} (hκ : κ ≤ 4) :
   · exact h2 _ (abs_pos.2 hx) t
   · exact h1 _ (abs_pos.2 hx) t
 
-/-- **The swallowing phase on the real line.** For `κ > 4`, almost surely every real point lies in
-the closure of some hull of `SLE_κ`. -/
+/-- **The finite-lifetime (hull-closure) phase on the real line.** For `κ > 4`, almost surely
+every real point lies in the closure of some hull of `SLE_κ`. (This does not exclude points on the
+trace, so for `κ ≥ 8` it is not swallowing in Rohde–Schramm's sense.) -/
 theorem ae_forall_exists_mem_closure_hull {κ : ℝ≥0} (hκ : 4 < κ) :
     ∀ᵐ K ∂sleMeasure κ, ∀ x : ℝ, ∃ t : ℝ≥0, (x : ℂ) ∈ closure (K.hull t) := by
   have hκ' : 4 < (κ : ℝ) := by exact_mod_cast hκ

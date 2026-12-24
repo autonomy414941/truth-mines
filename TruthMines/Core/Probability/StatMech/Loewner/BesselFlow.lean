@@ -12,10 +12,13 @@ solution `X_t = u_t + v (B_t - B_0)` of the Bessel equation
 
 `dX = 2 / X dt + v dB`, `X_0 = x`,
 
-up to the time when `X` hits `0`. This time is the swallowing time of `x`. We prove:
+up to the time when `X` hits `0`. This time is the lifetime of the trajectory from `x`
+(equivalently, the first time `x` lies in the closure of a hull; unlike Rohde–Schramm's swallowing
+time, this does not exclude points on the trace). We prove:
 
-* if `v² ≤ 4`, then almost surely no `x > 0` is ever swallowed (`ae_forall_survives`);
-* if `v² > 4`, then almost surely every `x > 0` is swallowed (`ae_forall_exists_not_survives`).
+* if `v² ≤ 4`, then almost surely every `x > 0` survives for all times (`ae_forall_survives`);
+* if `v² > 4`, then almost surely every `x > 0` fails to survive to some finite time
+  (`ae_forall_exists_not_survives`).
 
 The proofs apply the exit formula `exists_exit` to `x² - log x`, `x ^ (1 - 4 / v²)` and `-x²`.
 
@@ -110,7 +113,7 @@ theorem IsNoiseSolution.eq_of_isLoewnerTrajectory {X : ℝ → ℝ} {σ s t : �
 private theorem contDiffOn_two_div : ContDiffOn ℝ 1 (fun x : ℝ ↦ 2 / x) (Ioi 0) :=
   contDiffOn_const.div contDiffOn_id fun _ hx ↦ (ne_of_gt hx)
 
-/-- If `v² ≤ 4`, then a point `x > 0` is not swallowed up to time `t`. -/
+/-- If `v² ≤ 4`, then a point `x > 0` survives up to time `t`. -/
 theorem measure_not_survives_eq_zero (hv : v ^ 2 ≤ 4) (hx : 0 < x) (t : ℝ≥0) :
     wienerMeasure {B | ¬ Survives (besselDriving v B) t x} = 0 := by
   let F : ℝ → ℝ := fun x ↦ x ^ 2 - Real.log x
@@ -183,7 +186,7 @@ theorem measure_not_survives_eq_zero (hv : v ^ 2 ≤ 4) (hx : 0 < x) (t : ℝ≥
       ((Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).const_div_atTop C)
   exact le_antisymm (ge_of_tendsto hlim key) bot_le
 
-/-- If `v² > 4`, then a point `x > 0` is swallowed. -/
+/-- If `v² > 4`, then a point `x > 0` fails to survive to some finite time. -/
 theorem measure_forall_survives_eq_zero (hv : 4 < v ^ 2) (hx : 0 < x) :
     wienerMeasure {B | ∀ t, Survives (besselDriving v B) t x} = 0 := by
   let p : ℝ := 1 - 4 / v ^ 2
@@ -300,7 +303,7 @@ theorem measure_forall_survives_eq_zero (hv : 4 < v ^ 2) (hx : 0 < x) :
     (pow_pos (by exact_mod_cast hn0) 3))
   exact hB _
 
-/-- If `v² ≤ 4`, then almost surely no point `x > 0` is ever swallowed. -/
+/-- If `v² ≤ 4`, then almost surely every point `x > 0` survives for all times. -/
 theorem ae_forall_survives (hv : v ^ 2 ≤ 4) :
     ∀ᵐ B ∂wienerMeasure, ∀ x : ℝ, 0 < x → ∀ t : ℝ, Survives (besselDriving v B) t x := by
   have h1 : ∀ᵐ B ∂wienerMeasure, ∀ q : ℚ, 0 < q → ∀ n : ℕ,
@@ -314,7 +317,7 @@ theorem ae_forall_survives (hv : v ^ 2 ≤ 4) :
   exact (hB q (by exact_mod_cast hq0) n).of_lt (continuous_besselDriving v B) n.cast_nonneg
     (by rwa [besselDriving_zero]) hqx
 
-/-- If `v² > 4`, then almost surely every point `x > 0` is swallowed. -/
+/-- If `v² > 4`, then almost surely every point `x > 0` fails to survive to some finite time. -/
 theorem ae_forall_exists_not_survives (hv : 4 < v ^ 2) :
     ∀ᵐ B ∂wienerMeasure, ∀ x : ℝ, 0 < x → ∃ t : ℝ, 0 ≤ t ∧ ¬ Survives (besselDriving v B) t x := by
   have h1 : ∀ᵐ B ∂wienerMeasure, ∀ q : ℚ, 0 < q →

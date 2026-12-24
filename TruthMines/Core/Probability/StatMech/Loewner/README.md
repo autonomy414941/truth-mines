@@ -8,7 +8,9 @@ the namespace `TruthMines.Core.Probability.StatMech`. It treats the chordal Loew
 upper half-plane `ℍ` for a continuous driving function, and chordal `SLE_κ`, which is the case of
 the driving function `√κ B` for a Brownian motion `B`. The main theorem is Schramm's
 characterization of the laws of `SLE_κ` by scale invariance and the domain Markov property, and the
-theorem of Rohde and Schramm that `SLE_κ` swallows real points if and only if `κ > 4`. The theorems
+Rohde–Schramm finite-lifetime (hull-closure) dichotomy on the real line: almost surely, no real
+point `x ≠ 0` lies in the closure of any hull `K_t` if `κ ≤ 4`, and every real point lies in the
+closure of some `K_t` if `κ > 4`. The theorems
 are classical, and no new result is claimed.
 
 ## The Loewner equation
@@ -99,11 +101,19 @@ line and ends when it meets `U`.
 3. For `κ > 4`, almost surely every real point is in the closure of `K_t` for some `t`
    (`ae_forall_exists_mem_closure_hull`).
 
-These are results of Rohde and Schramm. Their Lemma 6.2 (in the arXiv version) states item 2 for the
-trace, and their Lemma 6.5 states for each fixed point of the closed half-plane other than `0` that
-it is almost surely swallowed if `κ > 4`. Here only real points are treated, but item 3 holds for all
-of them at the same time. The statements are about the hulls, and the existence of the trace is not
-used.
+Item 1 is Proposition 8.4 in the notes by Berestycki and Norris (for `t > 0`; proved here for all
+`t ≥ 0` and `x ≠ U_0`). Items 2 and 3 correspond to Lemmas 6.2 and 6.5 of Rohde and Schramm
+(Section 6 in the arXiv version math/0106036): Lemma 6.2 states item 2 for the trace, and Lemma 6.5
+states that for each fixed `z ∈ ℍ̄ \ {0}` and `κ > 4`, the lifetime `τ(z)` is almost surely finite
+(`P[τ(z) < ∞] = 1`). Directly after Lemma 6.5, Rohde and Schramm remark that for `κ > 4` the
+simultaneous statement `τ(z) < ∞` for all `z ∈ ℍ̄` holds almost surely as well, via their
+Theorem 7.1 (and its extension to `κ = 8`). Unlike hull-closure membership, Rohde and Schramm
+(p. 29) define `z` to be *swallowed* only when `z ∉ γ[0, ∞)` and `z ∈ K_t` for some `t`, and their
+Theorem 6.4 states that almost surely no `z ∈ ℍ̄ \ {0}` is swallowed when `κ ∉ (4, 8)`. Berestycki
+and Norris likewise reserve *swallowing* for `κ ∈ (4, 8)` (Theorem 11.2), and their Proposition
+10.3(c) states that `ℝ ⊆ γ[0, ∞)` almost surely for `κ ≥ 8`. Here only real points are treated,
+item 3 is proved directly for all of them simultaneously, and the statements are about the hulls
+without using the existence of the trace.
 
 Up to the time when it meets `U`, the distance `X` of the solution from `U` satisfies the Bessel
 equation `dX = 2 / X dt ± √κ dB`. Mathlib has no stochastic calculus at the pinned version, and none
@@ -148,7 +158,7 @@ For the phases on the real line:
   continuous dependence on the noise.
 - [`ShortTime.lean`](ShortTime.lean): the generator, and the mean of a function of the solution after
   a short time, from Taylor's formula.
-- [`ExitTime.lean`](ExitTime.lean): the exit time from a compact set, and its approximation on a grid.
+- [`ExitTime.lean`](ExitTime.lean): grid approximation and boundary exit properties for Mathlib's `MeasureTheory.hittingBtwn`, and solutions up to the exit from a compact set.
 - [`ExitFormula.lean`](ExitFormula.lean): item 4.
 - [`BoundaryPoints.lean`](BoundaryPoints.lean): item 1.
 - [`RealTrajectories.lean`](RealTrajectories.lean): order and reflection of real solutions.
@@ -160,15 +170,15 @@ For the phases on the real line:
 - The existence of a mapping-out function for every hull, and the converse direction of Loewner's
   theorem: that every family of hulls with the local growth property and half-plane capacity `2 t`
   comes from a continuous driving function.
-- The order in which `SLE_κ` with `κ > 4` swallows two real points, and Cardy's formula for `SLE_6`.
+- The order in which real points enter the closures of the hulls of `SLE_κ` with `κ > 4` (their finite-lifetime order; Rohde–Schramm swallowing applies for `κ ∈ (4, 8)`), and Cardy's formula for `SLE_6`.
 - The trace of `SLE_κ` (Rohde–Schramm) and its phases in `ℍ`, and `SLE_κ` in other domains.
 
 ## References
 
 - N. Berestycki, J. R. Norris,
   [*Lectures on Schramm–Loewner Evolution*](https://www.statslab.cam.ac.uk/~james/Lectures/sle.pdf),
-  2016, Theorem 4.3, Section 7.1, Propositions 8.1 and 8.2, Theorems 8.5 and 9.1, Propositions 10.1
-  and 10.3.
+  2016, Theorem 4.3, Section 7.1, Propositions 8.1, 8.2 and 8.4, Theorems 8.5 and 9.1, Propositions
+  10.1 and 10.3, Theorem 11.2.
 - G. F. Lawler, *Conformally Invariant Processes in the Plane*, Mathematical Surveys and Monographs
   114, AMS, 2005, Sections 4.1 and 4.7.
 - D. Revuz, M. Yor, *Continuous Martingales and Brownian Motion*, 3rd ed., Springer, 1999, Sections
@@ -176,4 +186,4 @@ For the phases on the real line:
 - O. Schramm, *Scaling limits of loop-erased random walks and uniform spanning trees*, Israel J.
   Math. 118 (2000) 221–288.
 - S. Rohde, O. Schramm, [*Basic properties of SLE*](https://arxiv.org/abs/math/0106036), Ann. of
-  Math. 161 (2005) 883–924, Section 6.
+  Math. 161 (2005) 883–924, Section 6 (Lemma 6.2, Theorem 6.4, Lemma 6.5).
