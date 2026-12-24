@@ -59,7 +59,7 @@ def normOneAutomorphicMeasure (n : ℕ) (μ : Measure (normOneGL n K)) :
     Measure (normOneAutomorphicQuotient n K) :=
   leftQuotientMeasure (rationalNormOneGL n K).range μ
 
-private instance rationalNormOneCountable (n : ℕ) : Countable (rationalNormOneGL n K).range := by
+instance rationalNormOneCountable (n : ℕ) : Countable (rationalNormOneGL n K).range := by
   let H := (rationalNormOneGL n K).range
   let : SecondCountableTopology H := Topology.IsInducing.subtypeVal.secondCountableTopology
   exact countable_of_Lindelof_of_discrete
