@@ -494,7 +494,7 @@ theorem actual_physical_cut_regulated_envelope {d : ℕ} {J P : Type*}
     (hF : ∀ j p,DifferentiableOn ℂ (F j p) (rightGapChart (A j)))
     (hC : ∀ j,ContinuousOn (fun w : P×(Fin d→ℂ) => F j w.1 w.2) ((univ : Set P)×ˢ rightGapChart (A j)))
     (hReal : ∀ j p x,F j p (fun i => ((Real.exp (x i):ℝ):ℂ))=g p x)
-    {M R : ℝ} (hM : 0≤M) (hR : 0≤R) (hRad : ∀ j y,y∈A j→‖y‖≤R)
+    {M : ℝ} (hM : 0≤M)
     (hBd : ∀ j p z,z∈rightGapChart (A j)→‖F j p z‖≤M) :
     let B := ⋃ j, A j
     ∃ G : P→(Fin d→ℂ)→ℂ,
@@ -504,6 +504,19 @@ theorem actual_physical_cut_regulated_envelope {d : ℕ} {J P : Type*}
       (∀ p z,z∈rightGapChart B → ‖G p z‖≤M) ∧
       ∀ j p,EqOn (G p) (F j p) (rightGapChart (A j)) := by
   let B := ⋃ j,A j
+  let R := Real.sqrt ((d:ℝ)*(Real.pi/2)^2)
+  have hRad (j : J) (v : RealLog d) (hv : v∈A j) : ‖v‖≤R := by
+    have h : 0≤(d:ℝ)*(Real.pi/2)^2 := by positivity
+    apply (sq_le_sq₀ (norm_nonneg _) (Real.sqrt_nonneg _)).mp
+    rw [Real.sq_sqrt h,
+      PiLp.norm_sq_eq_of_L2]
+    calc
+      _ ≤ ∑ _ : Fin d,(Real.pi/2)^2 := by
+        apply Finset.sum_le_sum
+        intro i _
+        rw [Real.norm_eq_abs]
+        exact pow_le_pow_left₀ (abs_nonneg _) (hAng j v hv i).le _
+      _ = _ := by simp [nsmul_eq_mul]
   have hMap (j : J) : MapsTo physicalExp (angularChartTube (A j)) (rightGapChart (A j)) := by
     intro w hw
     have hθ : ∀ i,|(w i).im|<Real.pi/2 := hAng j _ hw
@@ -521,7 +534,7 @@ theorem actual_physical_cut_regulated_envelope {d : ℕ} {J P : Type*}
     exact (hC j).comp hZ.continuousOn (fun w hw => ⟨mem_univ _,hMap j hw.2⟩)
   obtain ⟨H,hHA,hHJ,hHB,hHE⟩ := actual_regulated_cut_envelope_differentiable j₀ A hA hCv h₀ U g hD hU
     (fun j p x => (congrArg (F j p) (physicalExp_real_at x)).trans (hReal j p x))
-    hM hR (fun j p w hw => hBd j p _ (hMap j hw)) hRad
+    hM (Real.sqrt_nonneg _) (fun j p w hw => hBd j p _ (hMap j hw)) hRad
   have hTr (p : P) (x : RealLog d) : H p (ofRealLog x)=g p x := by
     have hx : ofRealLog x ∈ angularChartTube (A j₀) := by
       change logIm (ofRealLog x) ∈ A j₀

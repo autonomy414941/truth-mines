@@ -3,7 +3,6 @@ module
 public import TruthMines.Core.Analysis.ContourShift
 public import TruthMines.Core.Analysis.GaussianIntegral
 public import Mathlib.Analysis.Complex.CauchyIntegral
-public import Mathlib.Analysis.Complex.TaylorSeries
 public import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 public import Mathlib.Analysis.Fourier.Inversion
 public import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
@@ -21,14 +20,12 @@ public import Mathlib.Analysis.Convex.Hull
 public import Mathlib.Analysis.Convex.Topology
 public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
-public import Mathlib.Analysis.Complex.Liouville
 public import Mathlib.Analysis.Analytic.IsolatedZeros
 public import Mathlib.Analysis.Calculus.FDeriv.Pow
 public import Mathlib.Analysis.Calculus.FDeriv.Analytic
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.Analysis.Calculus.FDeriv.RestrictScalars
 public import Mathlib.Analysis.Complex.RealDeriv
-public import Mathlib.Analysis.Calculus.ContDiff.Bounds
 public import Mathlib.Analysis.InnerProductSpace.LinearMap
 public import Mathlib.Analysis.Normed.Ring.InfiniteSum
 public import Mathlib.Topology.Algebra.InfiniteSum.Real
@@ -214,13 +211,13 @@ namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanA
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace E]
   [BorelSpace E] [SecondCountableTopology E]
 
-/-- The Fourier majorant survives every polynomial derivative needed
-for the holomorphic inverse integral on an interior convex tube. -/
-theorem integrable_norm_pow_exp_neg_mul_norm (μ : Measure E) [μ.HasTemperateGrowth]
-    {δ : ℝ} (hδ : 0 < δ) (k : ℕ) :
-    Integrable (fun x : E => ‖x‖^k*Real.exp (-(δ*‖x‖))) μ := by
+/-- Exponential Fourier margins are integrable for the temperate-growth measures
+used in the inverse integral. -/
+theorem integrable_exp_neg_mul_norm (μ : Measure E) [μ.HasTemperateGrowth]
+    {δ : ℝ} (hδ : 0 < δ) :
+    Integrable (fun x : E => Real.exp (-(δ*‖x‖))) μ := by
   let f (x : E) := Real.exp (-(δ*‖x‖))
-  let l := k+μ.integrablePower
+  let l := μ.integrablePower
   have h₁ (x : E) : ‖f x‖ ≤ 1 := by
     rw [Real.norm_of_nonneg (Real.exp_pos _).le]
     exact Real.exp_le_one_iff.mpr (neg_nonpos.mpr (by positivity))
@@ -239,10 +236,9 @@ theorem integrable_norm_pow_exp_neg_mul_norm (μ : Measure E) [μ.HasTemperateGr
     convert he using 1
     ring
   have hm : AEStronglyMeasurable f μ := (show Continuous f by dsimp [f]; fun_prop).aestronglyMeasurable
-  have hI := integrable_of_le_of_pow_mul_le (μ := μ) h₁ h₂ hm
-  convert hI using 1
-  ext x
-  rw [Real.norm_of_nonneg (Real.exp_pos _).le]
+  have hI := integrable_of_le_of_pow_mul_le (μ := μ) (k := 0) h₁
+    (fun x => by simpa only [Nat.zero_add,l] using h₂ x) hm
+  simpa only [pow_zero,one_mul,Real.norm_of_nonneg (Real.exp_pos _).le,f] using hI
 
 
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wightman.EuclideanAnalytic.BochnerTube

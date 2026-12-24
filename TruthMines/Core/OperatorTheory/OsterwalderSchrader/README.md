@@ -547,37 +547,54 @@ and flat collision boundaries.
   cut-volume isometry are shared with the existing distribution
   tensor-testing and canonical Fourier-cut machinery.
 
-## Bounded logarithmic angular envelopes (OS II V.2)
+## Actual first angular continuation (OS II V.1–V.2)
 
-[BochnerTube/](Wightman/EuclideanAnalytic/BochnerTube) proves the
-bounded degenerate-tube and ordinary overlapping-tube extension used
-in the complex-time angular induction (OS II V.2, pp. 293--296;
-the underlying flat-tube construction is described in V.1, p. 292).
-The initial positive real-time data may have only one analytically
-continued coordinate at a time.
+[BochnerTube/](Wightman/EuclideanAnalytic/BochnerTube) constructs the
+first positive angular continuation of the original collision-flat
+scalar Schwinger data from OS II's real-stage assumptions (E0-prime,
+E1 and E2). It realizes the Malgrange–Zerner degenerate tube construction
+(V.1, p. 292, including (5.8)) and the bounded Bochner continuation in the
+positive angular coordinates (V.2, pp. 293–296), with the actual
+quantitative regulator from the reflected Gram data.
 
 * [FourierShift](Wightman/EuclideanAnalytic/BochnerTube/FourierShift.lean)
-  proves the actual Gaussian-regulated multidimensional contour shift
-  by orthogonal Fubini and the real Fourier exponential margin.
+  proves the Gaussian-regulated multidimensional contour shift by
+  orthogonal Fubini and the exponential Fourier margin. The generic
+  contour rectangle and shifted Gaussian inputs are shared directly
+  with the existing smoothed Perron and Maxwellian integrations.
 * [ConvexExtension](Wightman/EuclideanAnalytic/BochnerTube/ConvexExtension.lean)
-  constructs the canonical analytic Fourier--Laplace lift over the
-  open convex angular hull, preserving its original real trace,
-  exact uniform bound and joint continuity in external real
-  parameters. The exact bound is proved by extending the reciprocal
-  of the bounded seed minus a putative out-of-range value and using
-  the identity theorem; the bound is not assumed on the hull.
+  constructs the bounded canonical Fourier–Laplace lift over the
+  interior of the convex hull of the union of angular bases, preserving
+  the exact original real trace, the uniform bound and joint external
+  parameter continuity. The sharp bound is proved by extending the
+  reciprocal of the seed minus a putative out-of-range value and using
+  the identity theorem; it is not assumed on the hull.
 * [AngularEnvelope](Wightman/EuclideanAnalytic/BochnerTube/AngularEnvelope.lean)
-  proves `actual_first_physical_center_envelope` (the exact open
-  angular diamond in principal-log coordinates, with every original
-  coordinate-strip coefficient recovered) and
-  `actual_physical_cut_regulated_envelope` (the exact joint analytic
-  union of genuine overlapping physical seed charts, agreeing on
-  each original chart). These use the existing positive product
-  time tube and actual complex exponential/logarithm. In all positive
-  arities the convex hull of the axis strips is precisely the open
-  ℓ¹ angular diamond, not merely a neighborhood of zero.
+  proves the exact degenerate coordinate-strip envelope and bounded
+  overlapping open cut envelope in principal-log coordinates. For every
+  positive arity the initial physical angle domain is precisely
+  `Re zᵢ > 0, ∑ᵢ |arg zᵢ| < π/2`, not merely a neighborhood of zero.
+* [Regulator](Wightman/EuclideanAnalytic/BochnerTube/Regulator.lean) removes
+  the common positive real time shift by exact identity on overlapping
+  physical domains; it does not take an unproved limiting continuation.
+  [StageBounds](Wightman/EuclideanAnalytic/BochnerTube/StageBounds.lean)
+  proves the reflected-cut weighted arithmetic/geometric mean estimate
+  with its correct regulator and arity factors, starting from the
+  canonical real TE0 estimate.
+* [ActualCenter](Wightman/EuclideanAnalytic/BochnerTube/ActualCenter.lean)
+  proves `primitive_OS_first_angular_stage` from the original data:
+  the actual reflected Hilbert packet contraction gives a holomorphic
+  center coefficient, the common positive cutoff bounds all center
+  directions, and the degenerate tube continuation gives a jointly
+  continuous holomorphic function agreeing with the true positive
+  real density and every actual single-complex-gap Hilbert coefficient.
+  It preserves the original chronological Schwartz trace
+  and native packet data, and gives a uniform all-positive-arity
+  polynomial bound for every positive regulator. The analytic
+  representative is unique on this entire first angular domain.
 
-The actual construction of the complex OS packet states, the global
-angle exhaustion and all-degree TE induction, and the remaining
-Wightman axiom transfer are separate classical stages. These results
-do not construct Yang--Mills continuum data or a physical mass gap.
+This finishes the first positive angular stage, not the global angle
+exhaustion. Complex Hilbert packets on the new angular domains,
+the subsequent OS II induction to the full joint time tube and the
+remaining Wightman axiom transfer belong to later stages. These results
+do not construct Yang–Mills continuum data or prove a physical mass gap.

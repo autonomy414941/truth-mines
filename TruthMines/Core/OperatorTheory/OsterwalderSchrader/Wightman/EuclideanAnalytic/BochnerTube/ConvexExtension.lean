@@ -63,8 +63,8 @@ theorem tube_inverse_analytic_at (μ : Measure E) [μ.HasTemperateGrowth]
   let a (x : E) := f x*Complex.exp (L x z₀)
   let g (x : E) := M * Real.exp (-((δ/2)*‖x‖))
   have hg : Integrable g μ := by
-    have h := (integrable_norm_pow_exp_neg_mul_norm μ (show 0<δ/2 by positivity) 0).const_mul M
-    simpa only [g,pow_zero,one_mul] using h
+    have h := (integrable_exp_neg_mul_norm μ (show 0<δ/2 by positivity)).const_mul M
+    simpa only [g] using h
   have hEva (z : H) : Continuous (fun x : E => L x z) :=
     (ContinuousLinearMap.apply ℂ ℂ z).continuous.comp hL
   have hA : AEStronglyMeasurable a μ :=
@@ -258,7 +258,7 @@ theorem bounded_log_seed_analytic_extension {d : ℕ} (B : Set (RealLog d))
   have hfmeas := hfc.aestronglyMeasurable (μ := (volume : Measure (RealLog d)))
   have hf : Integrable f := by
     obtain ⟨δ,hδ,h⟩ := log_frequency_margin B f hD hDec hOrigin
-    apply ((integrable_norm_pow_exp_neg_mul_norm volume hδ 0).const_mul D).mono' hfmeas
+    apply ((integrable_exp_neg_mul_norm volume hδ).const_mul D).mono' hfmeas
     apply Eventually.of_forall
     intro q
     simpa using h q
@@ -472,8 +472,8 @@ theorem tube_inverse_joint_continuous_at (μ : Measure E) [μ.HasTemperateGrowth
     Complex.continuous_exp.comp ((ContinuousLinearMap.apply ℂ ℂ z).continuous.comp hL)
   have hMeas (p : P×H) : AEStronglyMeasurable (F p) μ := (hf p.1).mul (hFc p.2).aestronglyMeasurable
   have hDom : Integrable (fun x : E => M*Real.exp (-((δ/2)*‖x‖))) μ := by
-    simpa only [pow_zero,one_mul] using
-      (integrable_norm_pow_exp_neg_mul_norm μ (show 0 < δ/2 by positivity) 0).const_mul M
+    exact
+      (integrable_exp_neg_mul_norm μ (show 0 < δ/2 by positivity)).const_mul M
   have hC : ∀ᵐ x ∂μ, ContinuousAt (fun a : P×H => F a x) (p₀,z₀) := by
     apply Eventually.of_forall
     intro x
@@ -542,7 +542,7 @@ rotated Gaussian bound is used on every cut. -/
 theorem actual_parametric_log_lift_continuous_at {d : ℕ} {P : Type*}
     [TopologicalSpace P] [FirstCountableTopology P]
     (B : Set (RealLog d)) (F : P → RealLog d → RealLog d → ℂ)
-    {M R : ℝ} (hM : 0 ≤ M) (_hR : 0 ≤ R)
+    {M R : ℝ} (hM : 0 ≤ M)
     (hRad : ∀ v ∈ B, ‖v‖ ≤ R)
     (hCont : ∀ p y, y ∈ rayHull B → Continuous (fun x => F p x y))
     (hF : ∀ p y, y ∈ rayHull B → ∀ x, ‖F p x y‖ ≤ M)
@@ -631,7 +631,7 @@ theorem actual_parametric_bounded_log_extension {d : ℕ} {P : Type*}
       ((univ : Set P) ×ˢ logTube B) := by
   have hjoint : ContinuousOn (fun a : P×ComplexLog d => actualParametricLogLift F a.1 a.2)
       ((univ : Set P) ×ˢ logTube B) :=
-    fun w hw => (actual_parametric_log_lift_continuous_at B F hM hR hRad hCont hF hHol
+    fun w hw => (actual_parametric_log_lift_continuous_at B F hM hRad hCont hF hHol
       (hP w.1) hw.2).continuousWithinAt
   have h (p : P) := bounded_log_seed_analytic_extension_with_exact_bound B hOrigin
     (F p) hM hR hRad (hCont p) (hF p) (hHol p)
