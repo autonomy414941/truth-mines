@@ -468,16 +468,6 @@ lemma isInducing_unitization_starMap {φ : I →⋆ₙₐ[ℂ] A} (hφ : Functio
     NonUnitalStarAlgHom.norm_map (Unitization.starMap φ).toNonUnitalStarAlgHom
       (Unitization.starMap_injective hφ) x).isEmbedding.isInducing
 
-lemma surj_unitization_starMap {ψ : A →⋆ₙₐ[ℂ] B} (hψ : Function.Surjective ψ) :
-    Function.Surjective (Unitization.starMap ψ) := fun y => by
-  cases y using Unitization.ind with
-  | inl_add_inr c b =>
-    obtain ⟨a, rfl⟩ := hψ b
-    exact ⟨Unitization.inl c + (a : Unitization ℂ A), by
-      rw [map_add, Unitization.starMap_inl, Unitization.starMap_inr,
-        Algebra.algebraMap_eq_smul_one, ← Unitization.inl_one, ← Unitization.inl_smul,
-        smul_eq_mul, mul_one]⟩
-
 lemma lift_mat_of_exact_scalar {φ : I →⋆ₙₐ[ℂ] A} {ψ : A →⋆ₙₐ[ℂ] B}
     (hex : Function.Exact φ ψ) {n : ℕ} (M : Mat n (Unitization ℂ A)) (S : Mat n ℂ)
     (hM : mapMat n (Unitization.starMap ψ) M =
@@ -756,7 +746,7 @@ theorem halfExact {φ : I →⋆ₙₐ[ℂ] A} {ψ : A →⋆ₙₐ[ℂ] B}
     let u' : unitary (Mat k (Unitization ℂ A)) := unitaryEmbedTo hnk u
     have hu'_pc : unitaryMapMat (Unitization.starMap ψ) u' ∈ pathComponent 1 := by
       rwa [unitaryMapMat_unitaryEmbedTo]
-    obtain ⟨w, hw_pc, hw_eq⟩ := unitary_lift_pathComponentOne_mat (surj_unitization_starMap hψ) hu'_pc
+    obtain ⟨w, hw_pc, hw_eq⟩ := unitary_lift_pathComponentOne_mat (Unitization.starMap_surjective hψ) hu'_pc
     let v : unitary (Mat k (Unitization ℂ A)) := w⁻¹ * u'
     have hψv : mapMat k (Unitization.starMap ψ) v.1 =
         mapMat k (StarAlgHom.ofId ℂ (Unitization ℂ B)) (1 : Mat k ℂ) := by
@@ -888,7 +878,7 @@ lemma exists_lift_diagSum_star (hψ : Function.Surjective ψ) {n : ℕ}
         unitaryMapMat (Unitization.starMap ψ) w = unitaryDiagSum u (star u) := by
   have hpc : unitaryDiagSum u (star u) ∈ pathComponent 1 := by
     rw [Unitary.star_eq_inv]; exact (whitehead_joined u).symm
-  obtain ⟨w, hw_pc, hw_eq⟩ := unitary_lift_pathComponentOne_mat (surj_unitization_starMap hψ) hpc
+  obtain ⟨w, hw_pc, hw_eq⟩ := unitary_lift_pathComponentOne_mat (Unitization.starMap_surjective hψ) hpc
   exact ⟨w, hw_pc, Subtype.ext hw_eq⟩
 
 private lemma mapMat_conj_eq_diagSum_one_zero {n : ℕ}
@@ -1003,7 +993,7 @@ lemma indexMapRaw_eq_of_joined (hφ : Function.Injective φ) (hψ : Function.Sur
   obtain ⟨w, -, hw⟩ := exists_lift_diagSum_star hψ u
   obtain ⟨p₀, hp₀, hp₀_eq, hsc₀⟩ := exists_indexProj hφ hex u w hw
   have hpc : u' * u⁻¹ ∈ pathComponent 1 := joined_iff_mul_inv_mem_pathComponentOne.mp hj
-  obtain ⟨z, hz_pc, hz_eq⟩ := unitary_lift_pathComponentOne_mat (surj_unitization_starMap hψ) hpc
+  obtain ⟨z, hz_pc, hz_eq⟩ := unitary_lift_pathComponentOne_mat (Unitization.starMap_surjective hψ) hpc
   let w' : unitary (Mat (n + n) (Unitization ℂ A)) :=
     unitaryDiagSum z 1 * w * unitaryDiagSum 1 (star z)
   have hw' : unitaryMapMat (Unitization.starMap ψ) w' = unitaryDiagSum u' (star u') := by

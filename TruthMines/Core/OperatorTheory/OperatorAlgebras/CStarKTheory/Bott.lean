@@ -1169,7 +1169,7 @@ def linDiagBlock {A : Type*} [Ring A] (d n : ℕ) (p : Mat n A) (q : Mat n A) : 
     else if 1 ≤ r.val ∧ r = c then q
     else 0
 
-lemma unblock_linDiagBlock_one {A : Type*} [Ring A] [StarRing A] [Algebra ℂ A]
+lemma matMulEquiv_linDiagBlock_one {A : Type*} [Ring A] [StarRing A] [Algebra ℂ A]
     {d n : ℕ} (p : Mat n A) :
     matMulEquiv _ _ (linDiagBlock d n p 1) =
       castMat (show n + d * n = (d + 1) * n by ring) (diagSum p (1 : Mat (d * n) A)) := by
@@ -1640,11 +1640,6 @@ end Linearization
 
 section SpectralIdempotent
 
-private lemma circleIntegrable_of_cont {R : Type*} [NormedRing R] [NormedAlgebra ℂ R]
-    {c : ℂ} {r : ℝ} (hr : 0 ≤ r) {f : ℂ → R} (hf : ContinuousOn f (sphere c r)) :
-    CircleIntegrable f c r :=
-  (show ContinuousOn f (sphere c |r|) by rwa [abs_of_nonneg hr]).circleIntegrable'
-
 private lemma circleIntegral_const_mul {R : Type*} [NormedRing R] [NormedAlgebra ℂ R]
     [CompleteSpace R] {c : ℂ} {r : ℝ} (a : R) {f : ℂ → R} (hf : CircleIntegrable f c r) :
     (∮ z in C(c, r), a * f z) = a * ∮ z in C(c, r), f z := by
@@ -1703,10 +1698,10 @@ private lemma continuousOn_circleIntegral_of_compact {X R : Type*}
     (div_pos hε hden)
   refine ⟨δ, hδ, fun x hx hdist => ?_⟩
   have hcx : CircleIntegrable (F x) c r :=
-    circleIntegrable_of_cont hr (hF.comp (continuousOn_const.prodMk continuousOn_id)
+    ContinuousOn.circleIntegrable hr (hF.comp (continuousOn_const.prodMk continuousOn_id)
       fun z hz => ⟨hx, hz⟩)
   have hcx₀ : CircleIntegrable (F x₀) c r :=
-    circleIntegrable_of_cont hr (hF.comp (continuousOn_const.prodMk continuousOn_id)
+    ContinuousOn.circleIntegrable hr (hF.comp (continuousOn_const.prodMk continuousOn_id)
       fun z hz => ⟨hx₀, hz⟩)
   rw [dist_eq_norm, ← circleIntegral.integral_sub hcx hcx₀]
   have hbound : ∀ z ∈ sphere c r, ‖F x z - F x₀ z‖ ≤ ε / (2 * Real.pi * r + 1) := fun z hz => by
@@ -1944,19 +1939,19 @@ private lemma pencil_idem_aux {R : Type*} [NormedRing R] [NormedAlgebra ℂ R] [
     ((continuousOn_snd.sub continuousOn_fst).inv₀ fun p hp => hne p.1 hp.1 p.2 hp.2).smul
       (hcont2.comp continuousOn_snd fun p hp => hp.2)
   have ho1 : CircleIntegrable (fun z => ∮ ζ in C(0, r₂), (ζ - z)⁻¹ • f z) 0 1 :=
-    circleIntegrable_of_cont (by norm_num)
+    ContinuousOn.circleIntegrable (by norm_num)
       (continuousOn_circleIntegral_of_compact (isCompact_sphere 0 1) (by linarith) hpair_cont1)
   have ho2 : CircleIntegrable (fun z => ∮ ζ in C(0, r₂), (ζ - z)⁻¹ • f ζ) 0 1 :=
-    circleIntegrable_of_cont (by norm_num)
+    ContinuousOn.circleIntegrable (by norm_num)
       (continuousOn_circleIntegral_of_compact (isCompact_sphere 0 1) (by linarith) hpair_cont2)
   have hdbl : (∮ z in C(0, 1), f z) * (∮ ζ in C(0, r₂), f ζ) =
       (2 * Real.pi * I : ℂ) • ∮ z in C(0, 1), f z := by
-    rw [← circleIntegral_mul_const _ (circleIntegrable_of_cont (by norm_num) hcont1)]
+    rw [← circleIntegral_mul_const _ (ContinuousOn.circleIntegrable (by norm_num) hcont1)]
     calc
       (∮ z in C(0, 1), f z * ∮ ζ in C(0, r₂), f ζ)
         = ∮ z in C(0, 1), ∮ ζ in C(0, r₂), f z * f ζ :=
             circleIntegral.integral_congr (by norm_num) fun z _ =>
-              (circleIntegral_const_mul (f z) (circleIntegrable_of_cont (by linarith) hcont2)).symm
+              (circleIntegral_const_mul (f z) (ContinuousOn.circleIntegrable (by linarith) hcont2)).symm
       _ = ∮ z in C(0, 1), ∮ ζ in C(0, r₂), ((ζ - z)⁻¹ • f z - (ζ - z)⁻¹ • f ζ) := by
             refine circleIntegral.integral_congr (by norm_num) fun z hz => ?_
             refine circleIntegral.integral_congr (by linarith) fun ζ hζ => ?_
@@ -1969,9 +1964,9 @@ private lemma pencil_idem_aux {R : Type*} [NormedRing R] [NormedAlgebra ℂ R] [
             rw [← circleIntegral.integral_sub ho1 ho2]
             refine circleIntegral.integral_congr (by norm_num) fun z hz => ?_
             exact circleIntegral.integral_sub
-              (circleIntegrable_of_cont (by linarith)
+              (ContinuousOn.circleIntegrable (by linarith)
                 (hpair_cont1.comp (continuousOn_const.prodMk continuousOn_id) fun ζ hζ => ⟨hz, hζ⟩))
-              (circleIntegrable_of_cont (by linarith)
+              (ContinuousOn.circleIntegrable (by linarith)
                 (hpair_cont2.comp (continuousOn_const.prodMk continuousOn_id) fun ζ hζ => ⟨hz, hζ⟩))
       _ = (2 * Real.pi * I : ℂ) • ∮ z in C(0, 1), f z := by
             have hT1 : (∮ z in C(0, 1), ∮ ζ in C(0, r₂), (ζ - z)⁻¹ • f z) =
@@ -2042,9 +2037,9 @@ lemma b_mul_pencilProj {R : Type*} [NormedRing R] [NormedAlgebra ℂ R] [Complet
   simp only [pencilProj, pencilQ, mul_smul_comm, smul_mul_assoc]
   congr 1
   rw [← circleIntegral_const_mul b (f := fun z => pencilRes a b z * b)
-      (circleIntegrable_of_cont (by norm_num) (hcont.mul continuousOn_const)),
+      (ContinuousOn.circleIntegrable (by norm_num) (hcont.mul continuousOn_const)),
     ← circleIntegral_mul_const b (f := fun z => b * pencilRes a b z)
-      (circleIntegrable_of_cont (by norm_num) (continuousOn_const.mul hcont))]
+      (ContinuousOn.circleIntegrable (by norm_num) (continuousOn_const.mul hcont))]
   exact circleIntegral.integral_congr (by norm_num) fun z _ => by simp only [mul_assoc]
 
 lemma a_mul_pencilProj {R : Type*} [NormedRing R] [NormedAlgebra ℂ R] [CompleteSpace R]
@@ -2056,9 +2051,9 @@ lemma a_mul_pencilProj {R : Type*} [NormedRing R] [NormedAlgebra ℂ R] [Complet
   simp only [pencilProj, pencilQ, mul_smul_comm, smul_mul_assoc]
   congr 1
   rw [← circleIntegral_const_mul a (f := fun z => pencilRes a b z * b)
-      (circleIntegrable_of_cont (by norm_num) (hcont.mul continuousOn_const)),
+      (ContinuousOn.circleIntegrable (by norm_num) (hcont.mul continuousOn_const)),
     ← circleIntegral_mul_const a (f := fun z => b * pencilRes a b z)
-      (circleIntegrable_of_cont (by norm_num) (continuousOn_const.mul hcont))]
+      (ContinuousOn.circleIntegrable (by norm_num) (continuousOn_const.mul hcont))]
   refine circleIntegral.integral_congr (by norm_num) fun z hz => ?_
   have hn : ‖z‖ = 1 := by simpa [mem_sphere] using hz
   have hu := hunit z (by linarith) (by linarith)
@@ -2109,12 +2104,12 @@ lemma pencilSMinus_mul_pencil {R : Type*} [NormedRing R] [NormedAlgebra ℂ R] [
   · have hrad := circleIntegral_pencilRes_radius hδlt hunit (r₁ := 1) (r₂ := r₂)
       (by linarith) (by linarith) (by linarith)
     simp only [pencilSMinus, pencilProj, smul_mul_assoc, ← hrad]
-    rw [← circleIntegral_mul_const (a + w • b) (f := fun ζ => (ζ - w)⁻¹ • pencilRes a b ζ) (circleIntegrable_of_cont (by linarith) hcS)]
+    rw [← circleIntegral_mul_const (a + w • b) (f := fun ζ => (ζ - w)⁻¹ • pencilRes a b ζ) (ContinuousOn.circleIntegrable (by linarith) hcS)]
     have hEq : (∮ ζ in C(0, r₂), (ζ - w)⁻¹ • pencilRes a b ζ * (a + w • b)) =
         (∮ ζ in C(0, r₂), (ζ - w)⁻¹ • (1 : R)) - ∮ ζ in C(0, r₂), pencilRes a b ζ * b := by
       rw [← circleIntegral.integral_sub (g := fun ζ => pencilRes a b ζ * b)
-        (circleIntegrable_of_cont (by linarith) hc_inv)
-        (circleIntegrable_of_cont (by linarith) (hc2.mul continuousOn_const))]
+        (ContinuousOn.circleIntegrable (by linarith) hc_inv)
+        (ContinuousOn.circleIntegrable (by linarith) (hc2.mul continuousOn_const))]
       refine circleIntegral.integral_congr (by linarith) fun ζ hζ => ?_
       have hn : ‖ζ‖ = r₂ := by simpa [mem_sphere] using hζ
       have hu := hunit ζ (by linarith) (by linarith)
@@ -2126,12 +2121,12 @@ lemma pencilSMinus_mul_pencil {R : Type*} [NormedRing R] [NormedAlgebra ℂ R] [
   · have hrad := circleIntegral_b_pencilRes_radius hδlt hunit (r₁ := 1) (r₂ := r₂)
       (by linarith) (by linarith) (by linarith)
     simp only [pencilSMinus, pencilQ, mul_smul_comm, ← hrad]
-    rw [← circleIntegral_const_mul (a + w • b) (f := fun ζ => (ζ - w)⁻¹ • pencilRes a b ζ) (circleIntegrable_of_cont (by linarith) hcS)]
+    rw [← circleIntegral_const_mul (a + w • b) (f := fun ζ => (ζ - w)⁻¹ • pencilRes a b ζ) (ContinuousOn.circleIntegrable (by linarith) hcS)]
     have hEq : (∮ ζ in C(0, r₂), (a + w • b) * ((ζ - w)⁻¹ • pencilRes a b ζ)) =
         (∮ ζ in C(0, r₂), (ζ - w)⁻¹ • (1 : R)) - ∮ ζ in C(0, r₂), b * pencilRes a b ζ := by
       rw [← circleIntegral.integral_sub (g := fun ζ => b * pencilRes a b ζ)
-        (circleIntegrable_of_cont (by linarith) hc_inv)
-        (circleIntegrable_of_cont (by linarith) (continuousOn_const.mul hc2))]
+        (ContinuousOn.circleIntegrable (by linarith) hc_inv)
+        (ContinuousOn.circleIntegrable (by linarith) (continuousOn_const.mul hc2))]
       refine circleIntegral.integral_congr (by linarith) fun ζ hζ => ?_
       have hn : ‖ζ‖ = r₂ := by simpa [mem_sphere] using hζ
       have hu := hunit ζ (by linarith) (by linarith)
@@ -2175,14 +2170,14 @@ lemma pencilTPlus_mul_pencil {R : Type*} [NormedRing R] [NormedAlgebra ℂ R] [C
   · have hrad := circleIntegral_pencilRes_radius hδlt hunit (r₁ := r₀) (r₂ := 1)
       (by linarith) (by linarith) (by linarith)
     simp only [pencilTPlus, pencilProj, smul_mul_assoc, hrad]
-    rw [← circleIntegral_mul_const ((t : ℂ) • a + z • b) (f := fun ζ => (z - (t : ℂ) * ζ)⁻¹ • pencilRes a b ζ) (circleIntegrable_of_cont (by linarith) hcT)]
+    rw [← circleIntegral_mul_const ((t : ℂ) • a + z • b) (f := fun ζ => (z - (t : ℂ) * ζ)⁻¹ • pencilRes a b ζ) (ContinuousOn.circleIntegrable (by linarith) hcT)]
     congr 1
     have hEq : (∮ ζ in C(0, r₀), (z - (t : ℂ) * ζ)⁻¹ • pencilRes a b ζ * ((t : ℂ) • a + z • b)) =
         (∮ ζ in C(0, r₀), ((z - (t : ℂ) * ζ)⁻¹ * (t : ℂ)) • (1 : R)) +
           ∮ ζ in C(0, r₀), pencilRes a b ζ * b := by
       rw [← circleIntegral.integral_add (g := fun ζ => pencilRes a b ζ * b)
-        (circleIntegrable_of_cont (by linarith) hc_first)
-        (circleIntegrable_of_cont (by linarith) (hc0.mul continuousOn_const))]
+        (ContinuousOn.circleIntegrable (by linarith) hc_first)
+        (ContinuousOn.circleIntegrable (by linarith) (hc0.mul continuousOn_const))]
       refine circleIntegral.integral_congr (by linarith) fun ζ hζ => ?_
       have hn : ‖ζ‖ = r₀ := by simpa [mem_sphere] using hζ
       have hu := hunit ζ (by linarith) (by linarith)
@@ -2194,14 +2189,14 @@ lemma pencilTPlus_mul_pencil {R : Type*} [NormedRing R] [NormedAlgebra ℂ R] [C
   · have hrad := circleIntegral_b_pencilRes_radius hδlt hunit (r₁ := r₀) (r₂ := 1)
       (by linarith) (by linarith) (by linarith)
     simp only [pencilTPlus, pencilQ, mul_smul_comm, hrad]
-    rw [← circleIntegral_const_mul ((t : ℂ) • a + z • b) (f := fun ζ => (z - (t : ℂ) * ζ)⁻¹ • pencilRes a b ζ) (circleIntegrable_of_cont (by linarith) hcT)]
+    rw [← circleIntegral_const_mul ((t : ℂ) • a + z • b) (f := fun ζ => (z - (t : ℂ) * ζ)⁻¹ • pencilRes a b ζ) (ContinuousOn.circleIntegrable (by linarith) hcT)]
     congr 1
     have hEq : (∮ ζ in C(0, r₀), ((t : ℂ) • a + z • b) * ((z - (t : ℂ) * ζ)⁻¹ • pencilRes a b ζ)) =
         (∮ ζ in C(0, r₀), ((z - (t : ℂ) * ζ)⁻¹ * (t : ℂ)) • (1 : R)) +
           ∮ ζ in C(0, r₀), b * pencilRes a b ζ := by
       rw [← circleIntegral.integral_add (g := fun ζ => b * pencilRes a b ζ)
-        (circleIntegrable_of_cont (by linarith) hc_first)
-        (circleIntegrable_of_cont (by linarith) (continuousOn_const.mul hc0))]
+        (ContinuousOn.circleIntegrable (by linarith) hc_first)
+        (ContinuousOn.circleIntegrable (by linarith) (continuousOn_const.mul hc0))]
       refine circleIntegral.integral_congr (by linarith) fun ζ hζ => ?_
       have hn : ‖ζ‖ = r₀ := by simpa [mem_sphere] using hζ
       have hu := hunit ζ (by linarith) (by linarith)
@@ -2728,7 +2723,7 @@ private lemma pencilProj_cstarMat_entry {A : Type*} [CStarAlgebra A] [PartialOrd
       ((matMulEquiv _ _).trans CStarMatrix.ofMatrixStarAlgEquiv)
   obtain ⟨δ, hδpos, _, hunit⟩ := exists_annulus_isUnit huC
   have hcont : CircleIntegrable (fun z => pencilRes aC bC z * bC) 0 1 :=
-    circleIntegrable_of_cont (by norm_num)
+    ContinuousOn.circleIntegrable (by norm_num)
       ((continuousOn_pencilRes_sphere hunit (by linarith) (by linarith)).mul continuousOn_const)
   let L := cstarMat_entry_clm (A := A) (finProdFinEquiv (r, i)) (finProdFinEquiv (c, j))
   change L (pencilProj aC bC) = _
@@ -3166,24 +3161,13 @@ private def diagSumHom (A : Type*) [Ring A] [StarRing A] [Algebra ℂ A] (m n : 
     change diagSum (star p.1) (star p.2) = star (diagSum p.1 p.2)
     exact (diagSum_star p.1 p.2).symm
 
-private lemma starAlgHom_map_ringInverse {R S : Type*} [Ring R] [StarRing R] [Algebra ℂ R]
-    [Ring S] [StarRing S] [Algebra ℂ S] (φ : R →⋆ₐ[ℂ] S) {x : R} (hx : IsUnit x) :
-    φ (Ring.inverse x) = Ring.inverse (φ x) := by
-  have hφx : IsUnit (φ x) := hx.map φ
-  rw [← isUnit_inv_val_eq_ringInverse hx, ← isUnit_inv_val_eq_ringInverse hφx]
-  have hmul : φ x * φ (hx.unit⁻¹ : Rˣ).val = 1 := by
-    rw [← map_mul, isUnit_mul_inv_val hx, map_one]
-  have h1 := congrArg (fun y => (hφx.unit⁻¹ : Sˣ).val * y) hmul
-  rw [← mul_assoc, isUnit_inv_val_mul hφx, one_mul, mul_one] at h1
-  exact h1
-
 private lemma idemToProj_map_starAlgHom {R S : Type*}
     [CStarAlgebra R] [PartialOrder R] [StarOrderedRing R]
     [CStarAlgebra S] [PartialOrder S] [StarOrderedRing S]
     (φ : R →⋆ₐ[ℂ] S) (e : R) :
     φ (idemToProj e) = idemToProj (φ e) := by
   simp only [idemToProj, map_mul, map_star]
-  rw [starAlgHom_map_ringInverse φ (isUnit_one_add_star_mul_self (e - star e))]
+  rw [(isUnit_one_add_star_mul_self (e - star e)).map_ringInverse φ]
   simp only [map_add, map_one, map_mul, map_star, map_sub]
 
 private lemma idemToProj_diagSum {A : Type*} [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
@@ -4737,7 +4721,7 @@ private lemma continuous_circleCStarMatEquiv (A : Type*) [CStarAlgebra A]
     (ContinuousMap.continuous_of_continuous_uncurry _
       (CStarMatrix.ofMatrixL.symm.continuous.comp continuous_eval)))
 
-private lemma isUnit_unblock_of_isUnit {A : Type*} [Ring A] [StarRing A] [Algebra ℂ A]
+private lemma isUnit_matMulEquiv_of_isUnit {A : Type*} [Ring A] [StarRing A] [Algebra ℂ A]
     {d n : ℕ} {M : Mat (d + 1) (Mat n A)} (hM : IsUnit M) : IsUnit (matMulEquiv _ _ M) := by
   obtain ⟨N, h1, h2⟩ := isUnit_iff_exists.mp hM
   refine isUnit_iff_exists.mpr ⟨matMulEquiv _ _ N, ?_, ?_⟩
@@ -4837,7 +4821,7 @@ theorem bottMapUnital_surjective_ker (A : Type*) [CStarAlgebra A]
     (isUnit_linPolyB_iff a (z : ℂ)).mpr (hpoly_u z)
   have hL_loop_u : IsUnit (CStarMatrix.ofMatrixStarAlgEquiv (linPolyLoop a)) :=
     (isUnit_circleMat_iff (linPolyLoop a)).mpr fun z =>
-      isUnit_unblock_of_isUnit (hL_u_pt z)
+      isUnit_matMulEquiv_of_isUnit (hL_u_pt z)
   let linU : unitary (Mat m C(Circle, A)) := polarMat (linPolyLoop a) hL_loop_u
   have hlin_path1 : K1Unital.classOf linU =
       ((d : ℕ) : ℤ) • bottMapUnital A (K0Unital.classOf (1 : Mat n A) (IsStarProjection.one _)) +
@@ -4887,7 +4871,7 @@ theorem bottMapUnital_surjective_ker (A : Type*) [CStarAlgebra A]
             smul_zero, add_zero, add_sub_cancel_right],
           by simp only [sub_mul, mul_add, one_mul, mul_one, smul_mul_smul_comm, linNR_mul_self,
             smul_zero, sub_zero, sub_add_cancel]⟩
-      exact isUnit_unblock_of_isUnit ((hE.mul (hL_u_pt z)).mul hR)
+      exact isUnit_matMulEquiv_of_isUnit ((hE.mul (hL_u_pt z)).mul hR)
     have hj1 := joined_polarMat_of_path ⟨F1, hF1_cont⟩ hF1_u
     let F2 : unitInterval → Mat m C(Circle, A) := fun t =>
       Matrix.of fun p q =>
@@ -4919,7 +4903,7 @@ theorem bottMapUnital_surjective_ker (A : Type*) [CStarAlgebra A]
         rw [mul_sub, mul_one, mul_smul_comm, linDiagBlock_mul_linS]
       change IsUnit (matMulEquiv _ _ (linDiagBlock (2 * d) n (polyEval a (z : ℂ)) 1 - _))
       rw [hfac]
-      exact isUnit_unblock_of_isUnit
+      exact isUnit_matMulEquiv_of_isUnit
         ((isUnit_linDiagBlock_one (hpoly_u z)).mul
           (isUnit_one_sub_smul_linS (2 * d) n (((1 - t.1 : ℝ) : ℂ) * (z : ℂ))))
     have hj2 := joined_polarMat_of_path ⟨F2, hF2_cont⟩ hF2_u
@@ -4938,7 +4922,7 @@ theorem bottMapUnital_surjective_ker (A : Type*) [CStarAlgebra A]
       have hblk : F2 1 p q z =
           matMulEquiv _ _ (linDiagBlock (2 * d) n (polyEval a (z : ℂ)) 1) p q := by
         simp [F2]
-      rw [hblk, unblock_linDiagBlock_one]
+      rw [hblk, matMulEquiv_linDiagBlock_one]
       have hpe : polyEval a (z : ℂ) =
           evalMat z ((circlePowUnitary A d n).1 * laurentLoop a) := by
         rw [polyEval_eq_zpow_mul_laurentLoop a z]
@@ -5074,7 +5058,7 @@ theorem bottMapUnital_surjective_ker (A : Type*) [CStarAlgebra A]
     have hEq : aR + z • bR = CStarMatrix.ofMatrixStarAlgEquiv (matMulEquiv _ _ (linPolyB a (zc : ℂ))) := by
       simp only [aR, bR, linPolyB, ← map_smul, ← map_add]; rfl
     rw [hEq]
-    exact isUnit_cstarMat_of_isUnit (isUnit_unblock_of_isUnit (hL_u_pt zc))
+    exact isUnit_cstarMat_of_isUnit (isUnit_matMulEquiv_of_isUnit (hL_u_pt zc))
   let eCM := circleCStarMatEquiv A m
   let u0 : (C(Circle, R))ˣ := Units.map eCM.symm.toMonoidHom hL_loop_u.unit
   have hu0_val : ∀ z : Circle, u0.val z = aR + (z : ℂ) • bR := fun z => by
