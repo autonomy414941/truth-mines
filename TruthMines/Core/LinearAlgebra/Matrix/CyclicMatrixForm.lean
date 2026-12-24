@@ -44,7 +44,7 @@ theorem blockMatrix_map {ι κ : Type*} [DecidableEq ι] (p : ι → K[X]) (d : 
   · rw [← coeff_map, map_modByMonic f (hp _),Polynomial.map_pow,Polynomial.map_X]
   · exact map_zero f
 
-private def factorBasis (q : K[X]) (hq : q.Monic) (d : ℕ) (hd : q.natDegree = d) :
+def factorBasis (q : K[X]) (hq : q.Monic) (d : ℕ) (hd : q.natDegree = d) :
     Basis (Fin d) K (Block q) :=
   (AdjoinRoot.powerBasisAux' hq).reindex (finCongr hd)
 
@@ -63,13 +63,13 @@ private theorem factorBasis_repr (q : K[X]) (hq : q.Monic) (d : ℕ)
   change (AdjoinRoot.powerBasisAux' hq).repr (AdjoinRoot.mk q t) i = _
   rw [AdjoinRoot.powerBasisAux'_repr_apply_to_fun,AdjoinRoot.modByMonicHom_mk]
 
-private def familyBasis {ι κ : Type*} [Fintype ι] (p : ι → K[X]) (d : ι → ℕ)
+def familyBasis {ι κ : Type*} [Fintype ι] (p : ι → K[X]) (d : ι → ℕ)
     (e : (Σ i,Fin (d i)) ≃ κ) (hp : ∀ i,(p i).Monic)
     (hd : ∀ i,(p i).natDegree = d i) :
     Basis κ K (∀ i,Block (p i)) :=
   (Pi.basis fun i => factorBasis (p i) (hp i) (d i) (hd i)).reindex e
 
-private theorem blockMatrix_eq_toMatrix {ι κ : Type*} [Fintype ι] [DecidableEq ι]
+theorem blockMatrix_eq_toMatrix {ι κ : Type*} [Fintype ι] [DecidableEq ι]
     [Fintype κ] [DecidableEq κ] (p : ι → K[X]) (d : ι → ℕ)
     (e : (Σ i, Fin (d i)) ≃ κ) (hp : ∀ i, (p i).Monic) (hd : ∀ i, (p i).natDegree = d i) :
     blockMatrix p d e = LinearMap.toMatrix (familyBasis p d e hp hd)
@@ -106,7 +106,7 @@ abbrev MatrixModule {R κ : Type*} [CommRing R] [Fintype κ] [DecidableEq κ] (A
   Module.AEval' (Matrix.toLin' A)
 
 set_option maxHeartbeats 600000 in
-private def blockModuleEquiv {ι κ : Type*} [Fintype ι] [DecidableEq ι]
+def blockModuleEquiv {ι κ : Type*} [Fintype ι] [DecidableEq ι]
     [Fintype κ] [DecidableEq κ] (p : ι → K[X]) (d : ι → ℕ)
     (e : (Σ i, Fin (d i)) ≃ κ) (hp : ∀ i, (p i).Monic) (hd : ∀ i, (p i).natDegree = d i) :
     MatrixModule (blockMatrix p d e) ≃ₗ[K[X]] (∀ i, Block (p i)) := by
@@ -306,4 +306,211 @@ theorem exists_conj_of_invariant_class {κ : Type*} [Fintype κ] [DecidableEq κ
   rw [hq']
   exact he
 
+
+/-- The native block polynomial-module isomorphism has the actual power
+basis coordinates of the matrix on each factor. -/
+private theorem blockModuleEquiv_repr_apply {ι κ : Type*} [Fintype ι] [DecidableEq ι]
+    [Fintype κ] [DecidableEq κ]
+    (p : ι → K[X]) (d : ι → ℕ) (e : (Σ i, Fin (d i)) ≃ κ)
+    (hp : ∀ i, (p i).Monic) (hd : ∀ i, (p i).natDegree = d i)
+    (v : κ → K) (i : ι) (j : Fin (d i)) :
+    (factorBasis (p i) (hp i) (d i) (hd i)).repr
+      ((blockModuleEquiv p d e hp hd) ((Module.AEval'.of (Matrix.toLin' (blockMatrix p d e))) v) i) j =
+      v (e ⟨i,j⟩) := by
+  let b := familyBasis p d e hp hd
+  change (factorBasis (p i) (hp i) (d i) (hd i)).repr (b.equivFun.symm v i) j = _
+  have hh := congrFun (b.equivFun.apply_symm_apply v) (e ⟨i,j⟩)
+  change b.repr (b.equivFun.symm v) (e ⟨i,j⟩) = v (e ⟨i,j⟩) at hh
+  conv at hh => lhs; unfold b familyBasis
+  rw [Basis.repr_reindex] at hh
+  simp only [Finsupp.equivMapDomain_apply,Equiv.symm_apply_apply,Pi.basis_repr] at hh
+  exact hh
+
+/-- The coordinates of each block factor are the coefficients of the
+canonical monic remainder. This makes coefficient compatibility a
+statement about the actual block matrix module, without a second basis. -/
+theorem blockModuleEquiv_modByMonic_coeff {ι κ : Type*} [Fintype ι] [DecidableEq ι]
+    [Fintype κ] [DecidableEq κ]
+    (p : ι → K[X]) (d : ι → ℕ) (e : (Σ i, Fin (d i)) ≃ κ)
+    (hp : ∀ i, (p i).Monic) (hd : ∀ i, (p i).natDegree = d i)
+    (v : κ → K) (i : ι) (j : Fin (d i)) (t : K[X])
+    (ht : ((blockModuleEquiv p d e hp hd)
+      ((Module.AEval'.of (Matrix.toLin' (blockMatrix p d e))) v) i) = Ideal.Quotient.mk _ t) :
+    (t %ₘ p i).coeff j.val = v (e ⟨i,j⟩) := by
+  have hh := blockModuleEquiv_repr_apply p d e hp hd v i j
+  rw [ht,factorBasis_repr] at hh
+  exact hh
+
+
+/-- A coefficient automorphism of the actual field, fixing the monic
+factors, is compatible with the actual block-module coordinate maps.
+The factor automorphisms are specified by their effect on quotient
+polynomial representatives, so no alternate coefficient model enters. -/
+theorem blockModuleEquiv_coefficients {ι κ : Type*} [Fintype ι] [DecidableEq ι]
+    [Fintype κ] [DecidableEq κ]
+    (p : ι → K[X]) (d : ι → ℕ) (e : (Σ i, Fin (d i)) ≃ κ)
+    (hp : ∀ i, (p i).Monic) (hd : ∀ i, (p i).natDegree = d i)
+    (hn : ∀ i, p i ≠ 1) (σ : K ≃+* K)
+    (hfix : ∀ i, (p i).map σ = p i)
+    (aut : ∀ i, Block (p i) ≃+* Block (p i))
+    (haut : ∀ i t, aut i (Ideal.Quotient.mk _ t) = Ideal.Quotient.mk _ (t.map σ))
+    (v : κ → K) (i : ι) :
+    aut i ((blockModuleEquiv p d e hp hd)
+      ((Module.AEval'.of (Matrix.toLin' (blockMatrix p d e))) v) i) =
+      (blockModuleEquiv p d e hp hd)
+        ((Module.AEval'.of (Matrix.toLin' (blockMatrix p d e))) (fun j => σ (v j))) i := by
+  let g := blockModuleEquiv p d e hp hd
+  let h := Module.AEval'.of (Matrix.toLin' (blockMatrix p d e))
+  obtain ⟨t,ht⟩ := Ideal.Quotient.mk_surjective (g (h v) i)
+  obtain ⟨u,hu⟩ := Ideal.Quotient.mk_surjective (g (h (fun j => σ (v j))) i)
+  change aut i (g (h v) i) = _
+  rw [← ht,← hu,haut]
+  apply (AdjoinRoot.mk_leftInverse (hp i)).injective
+  change AdjoinRoot.modByMonicHom (hp i) (AdjoinRoot.mk (p i) (t.map σ)) =
+    AdjoinRoot.modByMonicHom (hp i) (AdjoinRoot.mk (p i) u)
+  rw [AdjoinRoot.modByMonicHom_mk,AdjoinRoot.modByMonicHom_mk]
+  ext n
+  by_cases hnd : n < d i
+  · let j : Fin (d i) := ⟨n,hnd⟩
+    have h₁ := blockModuleEquiv_modByMonic_coeff p d e hp hd v i j t ht.symm
+    have h₂ := blockModuleEquiv_modByMonic_coeff p d e hp hd (fun j => σ (v j)) i j u hu.symm
+    have hm : (t.map σ) %ₘ p i = (t %ₘ p i).map σ := by
+      have hh : (t %ₘ p i).map σ.toRingHom = t.map σ.toRingHom %ₘ (p i).map σ.toRingHom :=
+        Polynomial.map_modByMonic σ.toRingHom (hp i)
+      have hfix' : (p i).map σ.toRingHom = p i := hfix i
+      rw [hfix'] at hh
+      exact hh.symm
+    rw [hm,Polynomial.coeff_map]
+    change σ ((t %ₘ p i).coeff j.val) = (u %ₘ p i).coeff j.val
+    rw [h₁,h₂]
+  · have htdeg := natDegree_modByMonic_lt (t.map σ) (hp i) (hn i)
+    have hudeg := natDegree_modByMonic_lt u (hp i) (hn i)
+    rw [hd] at htdeg hudeg
+    rw [coeff_eq_zero_of_natDegree_lt (lt_of_lt_of_le htdeg (Nat.le_of_not_gt hnd)),
+      coeff_eq_zero_of_natDegree_lt (lt_of_lt_of_le hudeg (Nat.le_of_not_gt hnd))]
+
+end TruthMines.Core.LinearAlgebra.CyclicModules
+
+
+noncomputable section
+open Polynomial Module
+open TruthMines.Core.LinearAlgebra.CyclicModules
+universe u v
+namespace TruthMines.Core.LinearAlgebra.CyclicModules
+variable {K : Type u} [Field K]
+
+/-- Remove the zero-length summands in the native prime-power PID decomposition. -/
+private def stripZeros {ι : Type*} (p : ι → K[X]) (k : ι → ℕ) :
+    ((i : ι) → Block (p i ^ k i)) ≃ₗ[K[X]]
+      ((i : {i : ι // 0 < k i}) → Block (p i.val ^ k i.val)) where
+  toFun f i := f i.val
+  invFun g i := if h : 0 < k i then g ⟨i,h⟩ else 0
+  left_inv f := by
+    funext i
+    by_cases h : 0 < k i
+    · simp [h]
+    · have he : k i = 0 := Nat.eq_zero_of_not_pos h
+      simp only [dite_eq_right h]
+      have hs : Subsingleton (Block (p i ^ k i)) := by
+        rw [he,pow_zero]
+        exact Ideal.Quotient.subsingleton_iff.mpr (by simp)
+      exact Subsingleton.elim _ _
+  right_inv g := by funext i; simp [i.property]
+  map_add' f g := rfl
+  map_smul' r f := rfl
+
+open scoped DirectSum in
+/-- Group the genuine monic prime powers of the native PID decomposition
+by the irreducible polynomial and its positive length. -/
+theorem primaryDecomposition {M : Type v} [AddCommGroup M] [Module K[X] M]
+    [Module.Finite K[X] M] (hM : Module.IsTorsion K[X] M) :
+    ∃ (β : Type u) (_ : Fintype β) (p : β → K[X]) (k m : β → ℕ),
+      (∀ b, (p b).Monic ∧ Irreducible (p b)) ∧ (∀ b, 0 < k b) ∧ (∀ b, 0 < m b) ∧
+      Function.Injective (fun b => (p b,k b)) ∧
+      Nonempty (M ≃ₗ[K[X]] ((i : Σ b,Fin (m b)) → Block (p i.1 ^ k i.1))) := by
+  classical
+  obtain ⟨ι,_,p,hp,k,⟨e⟩⟩ := Module.equiv_directSum_of_isTorsion hM
+  let p' : ι → K[X] := fun i => normalize (p i)
+  have hmonic (i : ι) : (p' i).Monic := monic_normalize (hp i).ne_zero
+  have hirr (i : ι) : Irreducible (p' i) := (associated_normalize (p i)).irreducible_iff.mp (hp i)
+  let g : ((i : ι) → Block (p i ^ k i)) ≃ₗ[K[X]] ((i : ι) → Block (p' i ^ k i)) :=
+    LinearEquiv.piCongrRight fun i => Submodule.quotEquivOfEq _ _
+      (congrArg (fun I : Ideal K[X] => (I : Submodule K[X] K[X]))
+        (Ideal.span_singleton_eq_span_singleton.mpr (show Associated (p i ^ k i) (p' i ^ k i) from by
+          obtain ⟨u,hu⟩ := associated_normalize (p i)
+          refine ⟨u ^ k i,?_⟩
+          rw [Units.val_pow_eq_pow_val,← mul_pow,hu])))
+  let J := {i : ι // 0 < k i}
+  let key : J → K[X] × ℕ := fun i => (p' i.val,k i.val)
+  let β := Set.range key
+  let : Fintype β := Fintype.ofFinite β
+  let a : J → β := fun i => ⟨key i,⟨i,rfl⟩⟩
+  let p₀ : β → K[X] := fun b => b.val.1
+  let k₀ : β → ℕ := fun b => b.val.2
+  let m₀ : β → ℕ := fun b => Fintype.card {i : J // a i = b}
+  let E : (Σ b : β, Fin (m₀ b)) ≃ J :=
+    (Equiv.sigmaCongrRight fun b => (Fintype.equivFin {i : J // a i = b}).symm).trans
+      (Equiv.sigmaFiberEquiv a)
+  have hE (i : Σ b : β,Fin (m₀ b)) : a (E i) = i.1 := by
+    change a ((Fintype.equivFin {j : J // a j = i.1}).symm i.2).val = i.1
+    exact ((Fintype.equivFin {j : J // a j = i.1}).symm i.2).property
+  have hpE (i : Σ b : β,Fin (m₀ b)) : p' (E i).val = p₀ i.1 := by
+    exact congrArg p₀ (hE i)
+  have hkE (i : Σ b : β,Fin (m₀ b)) : k (E i).val = k₀ i.1 := by
+    exact congrArg k₀ (hE i)
+  let g₀ := e.trans (DFinsupp.linearEquivFunOnFintype.trans (g.trans (stripZeros p' k)))
+  let g₁ := (LinearEquiv.piCongrLeft K[X] (fun i : J => Block (p' i.val ^ k i.val)) E).symm
+  let g₂ : ((i : Σ b : β,Fin (m₀ b)) → Block (p' (E i).val ^ k (E i).val)) ≃ₗ[K[X]]
+      ((i : Σ b : β,Fin (m₀ b)) → Block (p₀ i.1 ^ k₀ i.1)) :=
+    LinearEquiv.piCongrRight fun i => Submodule.quotEquivOfEq _ _ (by rw [hpE,hkE])
+  refine ⟨β,inferInstance,p₀,k₀,m₀,?_,?_,?_,?_,⟨g₀.trans (g₁.trans g₂)⟩⟩
+  · intro b
+    obtain ⟨i,hi⟩ := b.property
+    have h : a i = b := Subtype.ext hi
+    rw [← h]
+    exact ⟨hmonic i.val,hirr i.val⟩
+  · intro b
+    obtain ⟨i,hi⟩ := b.property
+    have h : a i = b := Subtype.ext hi
+    rw [← h]
+    exact i.property
+  · intro b
+    obtain ⟨i,hi⟩ := b.property
+    exact Fintype.card_pos_iff.mpr ⟨⟨i,Subtype.ext hi⟩⟩
+  · intro b c h
+    exact Subtype.ext h
+end TruthMines.Core.LinearAlgebra.CyclicModules
+
+namespace TruthMines.Core.LinearAlgebra.CyclicModules
+
+variable {K : Type u} [Field K]
+
+/-- The genuine matrix of any finite-dimensional operator can be grouped
+by its monic irreducible polynomial and positive primary length. -/
+theorem exists_primaryBlockMatrix {κ : Type*} [Fintype κ] [DecidableEq κ]
+    (A : Matrix κ κ K) :
+    ∃ (β : Type u) (_ : Fintype β) (_ : DecidableEq β) (p : β → K[X]) (k m : β → ℕ),
+      (∀ b, (p b).Monic ∧ Irreducible (p b)) ∧ (∀ b, 0 < k b) ∧ (∀ b, 0 < m b) ∧
+      Function.Injective (fun b => (p b,k b)) ∧
+      ∃ (e : (Σ i : Σ b, Fin (m b), Fin ((p i.1 ^ k i.1).natDegree)) ≃ κ),
+        IsConj A (blockMatrix (fun i : Σ b, Fin (m b) => p i.1 ^ k i.1)
+          (fun i : Σ b, Fin (m b) => (p i.1 ^ k i.1).natDegree) e) := by
+  classical
+  obtain ⟨β,_,p,k,m,hp,hk,hm,hinj,⟨g⟩⟩ := primaryDecomposition
+    (Module.AEval.isTorsion_of_finiteDimensional K (κ → K) (Matrix.toLin' A))
+  let q : (Σ b,Fin (m b)) → K[X] := fun i => p i.1 ^ k i.1
+  have hq (i : Σ b,Fin (m b)) : (q i).Monic := (hp i.1).1.pow (k i.1)
+  let J := Σ i : Σ b,Fin (m b), Fin ((q i).natDegree)
+  let b : Basis J K ((i : Σ b,Fin (m b)) → Block (q i)) :=
+    Pi.basis fun i => factorBasis (q i) (hq i) _ rfl
+  have hc : Fintype.card J = Fintype.card κ := by
+    calc
+      _ = Module.finrank K ((i : Σ b,Fin (m b)) → Block (q i)) := (Module.finrank_eq_card_basis b).symm
+      _ = Module.finrank K (MatrixModule A) := (g.restrictScalars K).finrank_eq.symm
+      _ = Module.finrank K (κ → K) := (Module.AEval'.of (Matrix.toLin' A)).finrank_eq.symm
+      _ = _ := Module.finrank_fintype_fun_eq_card K
+  let e := Fintype.equivOfCardEq hc
+  refine ⟨β,inferInstance,Classical.decEq β,p,k,m,hp,hk,hm,hinj,e,?_⟩
+  exact (isConj_iff_matrixModuleEquiv _ _).mpr
+    ⟨g.trans (blockModuleEquiv q (fun i => (q i).natDegree) e hq (fun _ => rfl)).symm⟩
 end TruthMines.Core.LinearAlgebra.CyclicModules
