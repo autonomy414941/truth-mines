@@ -32,6 +32,7 @@ theorem area_ratio_lt_one_iff (β : ℝ) :
 
 variable {Λ : ℕ → Fin 4 → ℕ} [∀ n i, NeZero (Λ n i)]
 
+omit [∀ n i, NeZero (Λ n i)] in
 /-- The explicit transverse prefactor is absorbed by the exponential along
 any sequence whose two normal periods have growing product. -/
 theorem errorBudget_tendsto_zero (d : Fin 4) {β : ℝ} (hβ : 0 ≤ β)
@@ -88,8 +89,11 @@ theorem electricFlux_tendsto_zero (d : Fin 4) (hd : d ≠ 0) {β : ℝ} (hβ : 0
     Tendsto (fun n => electricFlux (L := Λ n) β d (v n)) atTop (𝓝 0) := by
   have hr := twistRatio_tendsto_one d hd hβ hsmall p hg ht
   have h := ((tendsto_const_nhds (x := (1:ℝ))).sub hr).div_const 2
-  simpa only [electricFlux_eq_zero_sheet β d hd, electricFlux, twistRatio,
-    sub_self, zero_div] using h
+  have hsheet : (fun n => electricFlux (L := Λ n) β d (v n)) =
+      (fun n => electricFlux (L := Λ n) β d 0) :=
+    funext fun n => electricFlux_eq_zero_sheet β d hd (v n)
+  rw [hsheet]
+  simpa only [electricFlux, twistRatio, sub_self, zero_div] using h
 
 /-- Every area rate strictly between the geometric ratio and one eventually
 bounds the fourth power of the actual winding half-period rectangle. This is

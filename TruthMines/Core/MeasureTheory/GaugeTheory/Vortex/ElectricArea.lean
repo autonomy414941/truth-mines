@@ -116,5 +116,4 @@ theorem electricFlux_strongCoupling_area {β : ℝ} (hβ : 0 ≤ β) (d : Fin 4)
   convert h using 1
   unfold electricFlux
   field_simp
-  <;> ring
 end TruthMines.Core.MeasureTheory.GaugeTheory.CenterFlux.Vortex

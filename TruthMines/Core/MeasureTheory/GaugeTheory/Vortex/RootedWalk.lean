@@ -22,14 +22,6 @@ open scoped BigOperators
 
 variable {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
 
-omit [Fintype V] [DecidableEq V] in
-private theorem closed_reachable {S : Finset V}
-    (hS : ∀ x ∈ S, ∀ y, G.Adj x y → y ∈ S) {u v : V}
-    (w : G.Walk u v) (h : u ∈ S) : v ∈ S := by
-  induction w with
-  | nil => exact h
-  | cons e _ ih => exact ih (hS _ h _ e)
-
 omit [Fintype V] in
 private theorem tour_extend {r a b : V} (w : G.Walk r r)
     (ha : a ∈ w.support) (hab : G.Adj a b) (hb : b ∉ w.support) :
@@ -70,8 +62,9 @@ theorem exists_rooted_tour (r : V) (k : ℕ) [DecidablePred (G.Reachable r)]
       by_contra! hclosed
       have sub : Finset.univ.filter (G.Reachable r) ⊆ S := by
         intro y hy
-        obtain ⟨p⟩ := (Finset.mem_filter.mp hy).2
-        exact closed_reachable G hclosed p (by simp [S])
+        have hr := (Finset.mem_filter.mp hy).2
+        exact hr.mem_subgraphVerts (H := (⊤ : G.Subgraph).induce (S : Set V))
+          (fun x hx y hxy => ⟨hx, hclosed x hx y hxy, hxy⟩) (by simp [S])
       have hh := Finset.card_le_card sub
       change _ ≤ w.support.toFinset.card at hh
       omega
