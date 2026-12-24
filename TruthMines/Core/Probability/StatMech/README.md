@@ -310,7 +310,12 @@ the conformal maps `g_t`, the hulls and their half-plane capacity `2 t`, the Mar
 scaling, and the recovery of the driving function from the hulls. It defines the law of chordal
 `SLE_κ` for `κ ≥ 0`, and proves **Schramm's theorem**: the law of a random Loewner chain is the law
 of `SLE_κ` for some `κ ≥ 0` if and only if it is scale invariant and has the domain Markov property
-(`exists_eq_sleMeasure_iff`). It also proves Kolmogorov's continuity criterion on `[0, ∞)` and the
+(`exists_eq_sleMeasure_iff`). For the hulls of `SLE_κ`, it proves the theorem of **Rohde and Schramm**
+on finite lifetime (hull-closure membership) of real points: almost surely, no real point `x ≠ 0`
+lies in the closure of any hull `K_t` if `κ ≤ 4` (`ae_forall_notMem_closure_hull`), and every real
+point lies in the closure of some `K_t` if `κ > 4` (`ae_forall_exists_mem_closure_hull`). (In
+Rohde–Schramm's terminology, which excludes points on the trace, swallowing occurs only for
+`κ ∈ (4, 8)`.) It also proves Kolmogorov's continuity criterion on `[0, ∞)` and the
 existence of Brownian motion.
 
 ## Random curves
