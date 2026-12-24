@@ -454,17 +454,20 @@ theorem shiftedPoint_chamber {n : ℕ} {X : Tuples n}
 def PointWord.advance (w : PointWord) (t : ℝ≥0) : PointWord :=
   ⟨w.1,⟨shiftedPoint w.config t,shiftedPoint_chamber w.2.property t⟩⟩
 
-def PointMasks.advance {n : ℕ} {X : Tuples n} (A : PointMasks X) (t : ℝ≥0) :
-    PointMasks (shiftedPoint X t) := by
-  let a : Tuples n := fun _ => timeVector t
-  let d : Flat n := flat n a
-  let test (k : ℕ) : Test n := translationTest n (-timeVector t) (A.test k)
+/-- Normalize and translate the same point masks under a displacement
+that preserves the forward test chamber. This includes nonnegative
+time advances and all zero-time spatial displacements. -/
+def PointMasks.translate {n : ℕ} {X : Tuples n} (A : PointMasks X) (a : Euclidean4)
+    (hFuture : ∀ f : Test n, PositiveOrdered f → PositiveOrdered (translationTest n (-a) f)) :
+    PointMasks (X+(fun _=>a)) := by
+  let c : Tuples n := fun _=>a
+  let d : Flat n := flat n c
+  let test (k : ℕ) : Test n := translationTest n (-a) (A.test k)
   have hval (k : ℕ) (y : Flat n) : test k ((flat n).symm y) = A.test k ((flat n).symm (y-d)) := by
-    change translationTest n (-timeVector t) (A.test k) ((flat n).symm y) = _
-    rw [translationTest_apply,map_sub,show (flat n).symm d = a from (flat n).symm_apply_apply a]
+    change translationTest n (-a) (A.test k) ((flat n).symm y) = _
+    rw [translationTest_apply,map_sub,show (flat n).symm d = c from (flat n).symm_apply_apply c]
     congr 1
-
-  refine ⟨test,A.radius,A.radiusTendsto,fun k => translationTest_future t (A.forward k),
+  refine ⟨test,A.radius,A.radiusTendsto,fun k => hFuture (A.test k) (A.forward k),
     fun k y => hval k y ▸ A.pos k (y-d),fun k y => hval k y ▸ A.real k (y-d),?_,?_⟩
   · intro k
     apply closure_minimal _ Metric.isClosed_closedBall
@@ -475,13 +478,17 @@ def PointMasks.advance {n : ℕ} {X : Tuples n} (A : PointMasks X) (t : ℝ≥0)
     have hB := A.support k (subset_closure hmem)
     rw [Metric.mem_closedBall,dist_eq_norm] at hB ⊢
     convert hB using 2
-    simp only [shiftedPoint,map_add]
-    dsimp [a,d]
+    simp only [map_add]
+    dsimp [c,d]
     abel
   · intro k
     change (∫ y : Flat n, (test k ((flat n).symm y)).re) = 1
     simp_rw [hval,sub_eq_add_neg]
     exact (integral_add_right_eq_self (fun z : Flat n => (A.test k ((flat n).symm z)).re) (-d)).trans (A.mass k)
+
+def PointMasks.advance {n : ℕ} {X : Tuples n} (A : PointMasks X) (t : ℝ≥0) :
+    PointMasks (shiftedPoint X t) :=
+  A.translate (timeVector t) (fun _ hf=>translationTest_future t hf)
 
 def maskVector {F : Family PUnit} (h : ReflectedOSTimeData F) {n : ℕ} {X : Tuples n}
     (A : PointMasks X) (k : ℕ) : Hilb h :=
