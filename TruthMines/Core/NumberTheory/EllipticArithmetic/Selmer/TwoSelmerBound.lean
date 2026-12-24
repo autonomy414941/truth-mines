@@ -156,7 +156,8 @@ theorem card_pointSelmerN_two_le (W : WeierstrassCurve F) [W.IsElliptic]
       ⟨P, fun g ↦ pointGaloisMap_eq_of_two_nsmul h g hP⟩,
       congrArg Subtype.val ((basePointsEquivInvariants W).apply_symm_apply _)⟩
   refine card_pointSelmerN_le F W (IsPrimitiveRoot.neg_one 0 (by decide)) htor hs (fun p hp ↦ ?_)
-    hW ((card_wTorsion_eq_of_rational htor).symm.trans_le (card_wTorsion_two_le h))
+    hW (((card_wTorsion_eq_of_rational htor).symm.trans_le (card_wTorsion_two_le h)).trans_eq
+      (by rw [Nat.prime_two.minFac_eq]))
   rwa [show p = ⟨2, Nat.prime_two⟩ from
     Subtype.ext ((Nat.prime_dvd_prime_iff_eq p.2 Nat.prime_two).mp hp)]
 
